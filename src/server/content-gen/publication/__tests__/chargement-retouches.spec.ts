@@ -9,7 +9,6 @@ vi.mock("@/server/actions/content-gen/_auth", () => ({ requireAdmin: () => requi
 import { ZodError } from "zod";
 import { controlerSurfacePublication } from "../../quality/barrieres-publication";
 import {
-  CLE_RETOUCHE_CHARGEE_LE,
   fusionnerRetouche,
   messageErreurChargement,
   NOTE_ECARTEMENT,
@@ -18,6 +17,7 @@ import {
   apercevoirRetouches,
   type PortChargement,
 } from "../chargement-retouches";
+import { CLE_RETOUCHE_CHARGEE_LE } from "../marqueur-retouche";
 
 interface Fiche {
   id: string;
@@ -194,6 +194,22 @@ describe("chargement des retouches", () => {
     for (const champ of ["meta_description", "reponse_directe", "point_cle"]) {
       await expect(apercevoirRetouches(db, [retouche("a", { [champ]: "  " })])).rejects.toThrow();
     }
+  });
+
+  it("zod rogne les espaces : une FAQ « blanche » est refusée, une FAQ avec espaces est rognée", async () => {
+    const { db } = monde([fiche("a")]);
+    await expect(
+      apercevoirRetouches(db, [retouche("a", { faq: [{ question: "   ", answer: "R." }] })]),
+    ).rejects.toThrow();
+    await expect(
+      apercevoirRetouches(db, [retouche("a", { faq: [{ question: "Q ?", answer: " \n " }] })]),
+    ).rejects.toThrow();
+    const f = fiche("b");
+    const { db: db2 } = monde([f]);
+    await appliquerRetouches(db2, [
+      retouche("b", { faq: [{ question: "  Q ?  ", answer: "  R.  " }] }),
+    ]);
+    expect(f.raw["faq"]).toEqual([{ question: "Q ?", answer: "R." }]);
   });
 
   it("avertissement quand la fiche a un reviewedBy", async () => {
@@ -410,6 +426,27 @@ describe("retouche : marqueur et doublon de titre", () => {
     expect(libre.lignes[0]!.probleme).toBeNull();
     const inchange = await apercevoirRetouches(db, [retouche("a", { titre: "Titre de test" })]);
     expect(inchange.lignes[0]!.probleme).toBeNull();
+  });
+
+  it("compare aussi les titres d'un même lot entre eux", async () => {
+    const { db } = monde([fiche("a"), fiche("b")]);
+    const r = await apercevoirRetouches(db, [
+      retouche("a", { titre: "Guide fictif des gadgets" }),
+      retouche("b", { titre: "Guide fictif des gadgets" }),
+    ]);
+    expect(r.lignes[0]!.probleme).toBeNull();
+    expect(r.lignes[1]!.action).toBe("refusée");
+    expect(r.lignes[1]!.probleme).toMatch(/^doublon : .*ce chargement/);
+  });
+
+  it("base de comparaison en panne : l'entrée passe (échec ouvert) mais avec un avertissement", async () => {
+    const { db } = monde([fiche("a")]);
+    (db as unknown as { corpusDoublons: unknown }).corpusDoublons = async () => {
+      throw new Error("panne");
+    };
+    const r = await apercevoirRetouches(db, [retouche("a", { titre: "Un titre neuf inventé" })]);
+    expect(r.lignes[0]!.probleme).toBeNull();
+    expect(r.lignes[0]!.avertissements.join(" ")).toMatch(/doublon de titre non effectué/);
   });
 
   it("lit le corpus AVANT la transaction (une seule fois) quand un titre change", async () => {

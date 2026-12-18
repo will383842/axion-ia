@@ -10,6 +10,7 @@ import { formatDateFrShort } from "@/lib/format-date-fr";
 import { bulkApproveReviews, bulkRejectReviews } from "@/server/actions/content-gen/review";
 import { retryAllFailed } from "@/server/actions/content-gen/jobs";
 import { ChargerRetouches } from "./ChargerRetouches";
+import { MentionRetouchee } from "./MentionRetouchee";
 import { rattraperPublicationsApprouvees } from "@/server/actions/content-gen/rattrapage-publication";
 import {
   AGE_MAX_ACTUALITE_JOURS,
@@ -326,14 +327,7 @@ function TableauRattrapage({
                 <tr key={f.id}>
                   <td>
                     {f.titre ?? "Sans titre"}
-                    {f.retoucheLe ? (
-                      <>
-                        <br />
-                        <span className="admin-meta-small">
-                          Retouchée le {formatDateFrShort(new Date(f.retoucheLe))} · déjà chargée
-                        </span>
-                      </>
-                    ) : null}
+                    <MentionRetouchee retoucheLe={f.retoucheLe} />
                   </td>
                   <td>{contentTypeLabelFr(f.contentType)}</td>
                   <td>{formatDateFrShort(f.createdAt)}</td>
