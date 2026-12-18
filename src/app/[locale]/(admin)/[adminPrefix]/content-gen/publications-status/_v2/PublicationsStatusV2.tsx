@@ -28,10 +28,13 @@ import {
   WHERE_ARTICLES_EN_LIGNE,
   WHERE_EN_RELECTURE,
 } from "@/server/content-gen/shared/filtres-suivi-publications";
+import { LIMITE_APPROBATION_MASSE } from "@/server/content-gen/shared/limite-approbation-masse";
 import {
-  LIMITE_APPROBATION_MASSE,
-  messageConfirmationApprobationMasse,
-} from "@/server/content-gen/shared/limite-approbation-masse";
+  approuverEnMasseDepuisSaisie,
+  rejeterEnMasseDepuisSaisie,
+  type ResultatGroupe,
+} from "@/server/content-gen/shared/lire-score-saisi";
+import { ActionsGroupees } from "./ActionsGroupees";
 import { ConfirmSubmitButton } from "@/components/admin/ui/ConfirmSubmitButton";
 
 interface Props {
@@ -100,15 +103,17 @@ export async function PublicationsStatusV2({ adminPrefix }: Props): Promise<Reac
 
   const base = `/fr/${adminPrefix}/content-gen`;
 
-  async function doBulkApprove(formData: FormData) {
+  async function doBulkApprove(_etat: ResultatGroupe | null, formData: FormData) {
     "use server";
-    const min = Number(formData.get("minScore") ?? 75);
-    await bulkApproveReviews(min, LIMITE_APPROBATION_MASSE);
+    return approuverEnMasseDepuisSaisie(formData.get("minScore"), (min) =>
+      bulkApproveReviews(min, LIMITE_APPROBATION_MASSE),
+    );
   }
-  async function doBulkReject(formData: FormData) {
+  async function doBulkReject(_etat: ResultatGroupe | null, formData: FormData) {
     "use server";
-    const max = Number(formData.get("maxScore") ?? 50);
-    await bulkRejectReviews(max, 100);
+    return rejeterEnMasseDepuisSaisie(formData.get("maxScore"), (max) =>
+      bulkRejectReviews(max, 100),
+    );
   }
   async function doRattrapage() {
     "use server";
@@ -143,49 +148,12 @@ export async function PublicationsStatusV2({ adminPrefix }: Props): Promise<Reac
           100. L&apos;approbation en masse est limitée à {LIMITE_APPROBATION_MASSE} fiches par
           passage ; relancez-la pour les suivantes.
         </p>
+        <ActionsGroupees
+          approuver={doBulkApprove}
+          rejeter={doBulkReject}
+          limite={LIMITE_APPROBATION_MASSE}
+        />
         <div className="flex flex-wrap items-center gap-[var(--space-admin-4)]">
-          <form action={doBulkApprove} className="flex items-center gap-[var(--space-admin-2)]">
-            <label htmlFor="bulkMin" className="admin-meta">
-              Score min
-            </label>
-            <input
-              id="bulkMin"
-              type="number"
-              name="minScore"
-              defaultValue={75}
-              min={0}
-              max={100}
-              className="admin-input"
-              style={{ width: 60 }}
-            />
-            <ConfirmSubmitButton
-              className="admin-button"
-              confirmMessage={messageConfirmationApprobationMasse()}
-            >
-              Approuver {LIMITE_APPROBATION_MASSE} fiches au plus (score ≥ min)
-            </ConfirmSubmitButton>
-          </form>
-          <form action={doBulkReject} className="flex items-center gap-[var(--space-admin-2)]">
-            <label htmlFor="bulkMax" className="admin-meta">
-              Score max
-            </label>
-            <input
-              id="bulkMax"
-              type="number"
-              name="maxScore"
-              defaultValue={50}
-              min={0}
-              max={100}
-              className="admin-input"
-              style={{ width: 60 }}
-            />
-            <ConfirmSubmitButton
-              className="admin-button-ghost"
-              confirmMessage="Rejeter en masse tous les contenus en relecture dont le score est inférieur ou égal au maximum saisi ? Ces contenus, déjà générés et payés, ne seront pas publiés."
-            >
-              Rejeter en masse (score ≤ max)
-            </ConfirmSubmitButton>
-          </form>
           {aRattraper && aRattraper.nombre > 0 ? (
             <form action={doRattrapage}>
               <ConfirmSubmitButton
