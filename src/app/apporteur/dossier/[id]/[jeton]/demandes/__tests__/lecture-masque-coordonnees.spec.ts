@@ -37,7 +37,8 @@ vi.mock("@/lib/prisma", () => ({
 }));
 
 import { avecGardes } from "../garde-lecture";
-import { coordonneesMasquees, lireDemandesPourEspace } from "../lecture";
+import { coordonneesMasquees } from "@/lib/equipe/coordonnees-masquees";
+import { lireDemandesPourEspace } from "../lecture";
 
 const NOW = new Date("2026-12-16T12:00:00Z");
 const ligne = (p: Record<string, unknown>) => ({

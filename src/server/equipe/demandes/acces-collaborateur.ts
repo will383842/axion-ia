@@ -6,12 +6,13 @@
  *    (décision du 11/11/2026, `ecarterPourDemandeEffacement`). Aucune migration, aucune écriture ici hors
  *    de cette fonction unique.
  *
- * Jamais exportés : `verification*`, `derogation*`, SIREN/SIRET, empreintes (notes internes, données de tiers, art. 15.4).
+ * Jamais exportés : `verification*`, `derogation*`, SIREN/SIRET, empreintes (notes internes, données de tiers, art. 15.4),
+ * ni, tant que le masque du régime de l'offre tient (`coordonneesMasquees`), le nom, les coordonnées et l'entreprise du client.
  * Interrupteur : `equipe.acces_demandes_contact` (éteint par défaut), relu par les appelants.
  */
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
-import { coordonneesMasquees } from "@/app/apporteur/dossier/[id]/[jeton]/demandes/lecture";
+import { coordonneesMasquees } from "@/lib/equipe/coordonnees-masquees";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { ecarterPourDemandeEffacement } from "@/server/rgpd/ecarter-au-lieu-d-effacer";
 
