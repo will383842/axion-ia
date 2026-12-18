@@ -53,10 +53,13 @@ function eurosEnCents(saisie: string): number | null {
 export function EncaisserRapideButton({
   factureId,
   resteDuCents,
+  libelleBouton = "Encaisser",
 }: {
   factureId: string;
   /** Reste dû NET en centimes (TTC + avoirs − encaissés), pré-calculé serveur. */
   resteDuCents: number;
+  /** Libellé du bouton (ex. « Virement de l'acompte reçu » sur la fiche devis). */
+  libelleBouton?: string;
 }): React.ReactElement {
   const router = useRouter();
   const idBase = useId();
@@ -133,7 +136,7 @@ export function EncaisserRapideButton({
         }}
         aria-expanded={ouvert}
       >
-        Encaisser
+        {libelleBouton}
       </AdminButton>
 
       {ouvert && (

@@ -20,18 +20,21 @@ export function DevisSuiviLivraison({
   peutDemarrer,
   peutLivrer,
   peutDemanderAvis = false,
+  demarrageBloqueMotif = null,
 }: {
   devisId: string;
   peutDemarrer: boolean;
   peutLivrer: boolean;
   /** Bouton manuel « Demander un avis » (chantier Avis) : devis accepté ou transformé. */
   peutDemanderAvis?: boolean;
+  /** Motif affiché quand « Démarrer la livraison » est bloqué (acompte non reçu). */
+  demarrageBloqueMotif?: string | null;
 }) {
   const router = useRouter();
   const [enCours, startTransition] = useTransition();
   const [erreur, setErreur] = useState<string | null>(null);
 
-  if (!peutDemarrer && !peutLivrer && !peutDemanderAvis) return null;
+  if (!peutDemarrer && !peutLivrer && !peutDemanderAvis && !demarrageBloqueMotif) return null;
 
   function lancer(action: (id: string) => Promise<{ data: { id: string } } | { error: string }>) {
     setErreur(null);
@@ -53,6 +56,20 @@ export function DevisSuiviLivraison({
         >
           Démarrer la livraison
         </button>
+      )}
+      {demarrageBloqueMotif && (
+        <>
+          <button
+            type="button"
+            disabled
+            className="rounded border border-[color:var(--color-admin-border)] px-3 py-1.5 text-[length:var(--text-admin-sm)] disabled:opacity-50"
+          >
+            Démarrer la livraison
+          </button>
+          <span className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-soft)]">
+            {demarrageBloqueMotif}
+          </span>
+        </>
       )}
       {peutLivrer && (
         <button

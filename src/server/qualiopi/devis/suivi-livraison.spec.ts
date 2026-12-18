@@ -45,9 +45,18 @@ describe("etapeSuiviDevis", () => {
 
 describe("transitions", () => {
   it("démarrer : devis accepté, pas encore démarré", () => {
-    expect(peutDemarrerLivraison({ statut: "accepte" })).toBe(true);
-    expect(peutDemarrerLivraison({ statut: "accepte", livraisonDebutAt: T0 })).toBe(false);
-    expect(peutDemarrerLivraison({ statut: "envoye" })).toBe(false);
+    expect(peutDemarrerLivraison({ statut: "accepte", etapePaiement: "reserve" })).toBe(true);
+    expect(
+      peutDemarrerLivraison({ statut: "accepte", etapePaiement: "reserve", livraisonDebutAt: T0 }),
+    ).toBe(false);
+    expect(peutDemarrerLivraison({ statut: "envoye", etapePaiement: "reserve" })).toBe(false);
+  });
+  it("démarrer : refusé avant le virement d'acompte (CGV 6.5), accepté sans acompte", () => {
+    for (const etapePaiement of ["acompte_a_facturer", "acompte_attendu"] as const) {
+      expect(peutDemarrerLivraison({ statut: "accepte", etapePaiement })).toBe(false);
+    }
+    expect(peutDemarrerLivraison({ statut: "accepte" })).toBe(false);
+    expect(peutDemarrerLivraison({ statut: "accepte", etapePaiement: "sans_acompte" })).toBe(true);
   });
   it("livrer : seulement après le début, une seule fois", () => {
     expect(peutMarquerLivre({ statut: "accepte" })).toBe(false);

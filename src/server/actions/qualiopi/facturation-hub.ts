@@ -18,6 +18,8 @@
 
 import { FACTURE_HORS_ESSAI } from "@/server/qualiopi/essai/perimetre";
 import { z } from "zod";
+import * as Sentry from "@sentry/nextjs";
+import { propagerAcompteRecu } from "@/server/qualiopi/devis/etape-paiement-serveur";
 import { prisma } from "@/lib/prisma";
 import { dayKeyInParis } from "@/lib/calendar-grid";
 import {
@@ -562,6 +564,16 @@ export async function enregistrerPaiementFactureAction(
       },
       session,
     });
+    // Acompte de devis soldé → acompteRecu sur la session / mission liée. Échec doux : l'encaissement est acté.
+    if (result.statut === "payee") {
+      try {
+        await propagerAcompteRecu(input.factureId);
+      } catch (err) {
+        Sentry.captureException(err, {
+          tags: { action: "enregistrerPaiementFacture:acompteRecu" },
+        });
+      }
+    }
     return { data: result };
   } catch (err) {
     return { error: err instanceof Error ? err.message : "Encaissement impossible." };
