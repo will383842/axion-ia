@@ -146,6 +146,11 @@ export interface PersonneACreer {
   readonly origine: ContactOrigine;
   readonly estContactFacturation: boolean;
   readonly creeParId: string | null;
+  /** V8 : d'où vient la personne (liste d'équipe d'un questionnaire pré-audit). Facultatif. */
+  readonly provenancePreaudit?: {
+    readonly questionnaireId: string;
+    readonly membreEmpreinte: string | null;
+  };
 }
 
 type TxPersonnes = Pick<Prisma.TransactionClient, "clientContact" | "clientContactAdresse">;
@@ -188,6 +193,12 @@ export async function creerOuRetrouverPersonne(
       origine: p.origine,
       estContactFacturation: p.estContactFacturation,
       creeParId: p.creeParId,
+      ...(p.provenancePreaudit !== undefined
+        ? {
+            preauditQuestionnaireId: p.provenancePreaudit.questionnaireId,
+            preauditMembreEmpreinte: p.provenancePreaudit.membreEmpreinte,
+          }
+        : {}),
     },
     select: PERSONNE_CHOISIE,
   });

@@ -162,6 +162,10 @@ export interface PersonneDuDossier extends PersonneDuClient {
   readonly oppositionIaLe: Date | null;
   readonly adresses: ReadonlyArray<{ email: string; nature: "pro" | "perso" }>;
   readonly roles: ReadonlyArray<{ projetId: string; role: RoleDansProjet }>;
+  /** V8 : née de la liste d'équipe d'un questionnaire pré-audit (art. 14). */
+  readonly depuisQuestionnaire?: boolean;
+  /** V8 : une autre personne de la fiche porte la même adresse (jamais fusionnées d'office). */
+  readonly doublonPossible?: boolean;
 }
 
 export async function lirePersonnesDuClient(clientId: string): Promise<PersonneDuDossier[]> {
@@ -175,10 +179,11 @@ export async function lirePersonnesDuClient(clientId: string): Promise<PersonneD
       statut: true,
       estContactFacturation: true,
       oppositionIaLe: true,
+      preauditQuestionnaireId: true,
       // Plan 39-4 : une adresse neutralisée (effacement RGPD) n'est plus affichée comme contactable.
       adresses: {
         where: { effaceLe: null },
-        select: { email: true, nature: true },
+        select: { email: true, nature: true, emailHash: true },
         orderBy: { ajouteeLe: "asc" },
       },
     },
@@ -197,8 +202,17 @@ export async function lirePersonnesDuClient(clientId: string): Promise<PersonneD
       select: { contactId: true, projetId: true, role: true },
     }),
   ]);
-  return contacts.map((c) => ({
+  const porteurs = new Map<string, number>();
+  for (const c of contacts) {
+    for (const h of new Set(c.adresses.map((a) => a.emailHash))) {
+      porteurs.set(h, (porteurs.get(h) ?? 0) + 1);
+    }
+  }
+  return contacts.map(({ preauditQuestionnaireId, ...c }) => ({
     ...c,
+    adresses: c.adresses.map(({ email, nature }) => ({ email, nature })),
+    depuisQuestionnaire: preauditQuestionnaireId !== null,
+    doublonPossible: c.adresses.some((a) => (porteurs.get(a.emailHash) ?? 0) > 1),
     rencontree: presences.some((p) => p.contactId === c.id && p._count._all > 0),
     roles: roles
       .filter((r) => r.contactId === c.id)

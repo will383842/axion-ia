@@ -629,6 +629,15 @@ export async function exigerSirenLibre(
 // « Ajouter cette personne à la fiche X »
 // ─────────────────────────────────────────────────────────────────────────────
 
+/** V8 : l'origine (jamais une nouvelle valeur d'énumération) et la provenance de la personne ajoutée. */
+export interface OptionsAjoutPersonne {
+  readonly origine?: ContactOrigine;
+  readonly provenance?: {
+    readonly questionnaireId: string;
+    readonly membreEmpreinte: string | null;
+  };
+}
+
 /**
  * Ajoute une personne à une fiche EXISTANTE — l'alternative à une seconde
  * fiche. Si la personne y est déjà (même adresse), rien n'est créé.
@@ -638,6 +647,7 @@ export async function ajouterPersonneAFiche(
   clientId: string,
   personne: PersonneSaisie,
   parAdminId: string | null,
+  options: OptionsAjoutPersonne = {},
 ): Promise<{ contactId: string; cree: boolean }> {
   const nom = personne.nom?.trim() ?? "";
   const email = personne.email?.trim() ? normalizeEmail(personne.email) : null;
@@ -653,9 +663,10 @@ export async function ajouterPersonneAFiche(
       email,
       telephone: personne.telephone?.trim() || null,
       fonction: personne.fonction?.trim() || null,
-      origine: "saisie",
+      origine: options.origine ?? "saisie",
       estContactFacturation: false,
       creeParId: parAdminId,
+      ...(options.provenance !== undefined ? { provenancePreaudit: options.provenance } : {}),
     });
     return { contactId: r.personne.id, cree: r.cree };
   });

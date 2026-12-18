@@ -34,6 +34,7 @@
 
 import { idsPiecesDevisAContresigner } from "@/server/qualiopi/documents/signature/pieces-en-attente";
 import * as E from "@/components/admin/dossier-client/fiche/emplacements";
+import { PropositionAdresseCollaborateur } from "@/components/admin/dossier-client/PropositionAdresseCollaborateur";
 import { FilDesEchanges } from "@/components/admin/dossier-client/FilDesEchanges";
 import { peutVoirEmailsDesFiches } from "@/features/admin-emails/emails-de-la-personne";
 import {
@@ -536,6 +537,7 @@ export default async function FicheClient360Page({ params, searchParams }: PageP
           erreur={sp.retirer ? null : erreur}
           message={lireMessageDeRetour(sp, "message")}
           retrait={(personneId) => <E.ActionsDeLaPersonne ctx={ctx} personneId={personneId} />}
+          proposition={(personneId) => <PropositionAdresseCollaborateur contactId={personneId} />}
         />
         {/* Chantier visio (PR 4, A3) : fusion déclenchée par Will, réversible. */}
         <FusionDeFiches

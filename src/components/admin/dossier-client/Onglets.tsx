@@ -444,6 +444,7 @@ export function OngletPersonnes({
   erreur,
   message = null,
   retrait,
+  proposition,
 }: {
   clientId: string;
   personnes: ReadonlyArray<PersonneDuDossier>;
@@ -453,6 +454,8 @@ export function OngletPersonnes({
   message?: string | null;
   /** Le bloc « Retirer cette personne » (rendu par la page : il lit la base une fois ouvert). */
   retrait?: (personneId: string) => React.ReactNode;
+  /** V8 : la proposition « Reprendre cette adresse » (rendue par la page, elle lit la base). */
+  proposition?: (personneId: string) => React.ReactNode;
 }): React.ReactElement {
   return (
     <div>
@@ -485,6 +488,12 @@ export function OngletPersonnes({
                   ) : null}
                   {!p.rencontree ? (
                     <AdminBadge tone="outline">jamais vue en rendez-vous</AdminBadge>
+                  ) : null}
+                  {p.depuisQuestionnaire === true ? (
+                    <AdminBadge tone="outline">déclarée au questionnaire</AdminBadge>
+                  ) : null}
+                  {p.doublonPossible === true ? (
+                    <AdminBadge tone="warning">doublon possible (même adresse)</AdminBadge>
                   ) : null}
                 </div>
                 {p.adresses.length > 0 ? (
@@ -527,6 +536,9 @@ export function OngletPersonnes({
                       : "Lever l'opposition"}
                   </AdminButton>
                 </form>
+                {proposition && p.depuisQuestionnaire === true && p.adresses.length === 0
+                  ? proposition(p.id)
+                  : null}
                 {retrait ? retrait(p.id) : null}
               </li>
             ))}

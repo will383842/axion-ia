@@ -17,6 +17,8 @@
  *     est ajoutée SANS adresse (la trace le dit) ; l'adresse reste dans le questionnaire ;
  *   · une adresse invalide est ignorée, le reste de la complétion continue ; une personne sans
  *     adresse n'est pas ajoutée deux fois (même nom déjà sur la fiche) ;
+ *   · V8 : les collaborateurs de la liste d'équipe deviennent des personnes de la fiche
+ *     (`contacts-equipe.ts`, origine « mention », art. 14), sans envoi ni suppression ;
  *   · non copiés, gardés dans le questionnaire : l'effectif (une TRANCHE, « 20 à 49 », alors que
  *     la fiche attend un nombre qui gouverne des seuils), les outils et les sites (aucun champ de
  *     la fiche) ;
@@ -40,6 +42,9 @@ import { codeDirigeantPreauditValide } from "@/server/visio/questionnaire-en-lig
 import { dansLaTransaction } from "@/features/dossier-client/base";
 import { ficheVivante } from "./de-la-fiche";
 import { reessayerSiInterblocage } from "./interblocage";
+import { collaborateursAContacts } from "./contacts-equipe";
+import { lireEquipe } from "./personnes";
+import { memeNom } from "./nom-personne";
 
 export const ACTION_COMPLETE_DEPUIS_QUESTIONNAIRE = "client.complete_depuis_questionnaire";
 
@@ -58,6 +63,18 @@ interface PersonneProposee {
   readonly email?: string;
   readonly telephone?: string;
   readonly fonction?: string;
+}
+
+/** L'équipe déclarée par le dirigeant (liste `equipe` de ses réponses). PUR ; une réponse illisible → vide. */
+export function equipeDeclaree(json: string, estCodeDirigeant: (m: string) => boolean) {
+  try {
+    const o = JSON.parse(json) as { donnees?: unknown };
+    const d = o.donnees;
+    if (typeof d !== "object" || d === null || Array.isArray(d)) return [];
+    return lireEquipe(d as Record<string, unknown>, estCodeDirigeant).personnes;
+  } catch {
+    return [];
+  }
 }
 
 /** Ce qui n'est jamais copié, gardé dans le questionnaire (le dire dans la trace). */
@@ -160,12 +177,7 @@ export function sirenAProposer(
   return { siren: c.siren, siret: c.siret ?? null };
 }
 
-/** Le même nom, sans casse, accents ni espaces superflus. PUR. */
-export function memeNom(a: string, b: string): boolean {
-  const n = (x: string) =>
-    x.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
-  return n(a) !== "" && n(a) === n(b);
-}
+export { memeNom };
 
 /**
  * La personne à ajouter : son adresse n'est gardée que si elle est DÉJÀ liée à la fiche (celle
@@ -238,6 +250,9 @@ export async function completerFicheDepuisReponse(
     ].filter((h): h is string => typeof h === "string" && h !== ""),
   );
   const { personne, adresseNonReprise } = personneAAjouter(champs.personne, adressesSures);
+  const equipe = equipeDeclaree(reponse.json, (m) =>
+    codeDirigeantPreauditValide(questionnaireId, m),
+  );
 
   return reessayerSiInterblocage(() =>
     prisma.$transaction(async (tx): Promise<IssueCompletion> => {
@@ -254,6 +269,7 @@ export async function completerFicheDepuisReponse(
           adresseCodePostal: true,
           adresseVille: true,
           secteur: true,
+          contactEmail: true,
         },
       });
       if (fiche === null) return { statut: "ignoree", raison: "sans_fiche" };
@@ -279,9 +295,27 @@ export async function completerFicheDepuisReponse(
           personneAjoutee = r.cree;
         }
       }
+      // V8 : les collaborateurs déclarés deviennent des personnes de la fiche (après la personne à
+      // contacter). Rien n'est supprimé ni envoyé ; voir `contacts-equipe.ts`.
+      const collab = await collaborateursAContacts(tx, clientId, equipe, {
+        questionnaireId,
+        emailsDuDirigeant: [champs.personne?.email, fiche.contactEmail].filter(
+          (e): e is string => typeof e === "string" && e.trim() !== "",
+        ),
+        hashesExclus: [...adressesSures],
+      });
       // Axion Partners : un fait seulement si la fiche a changé.
-      if (copies.length > 0 || personneAjoutee) await emettreFaitClient(tx, clientId, { avant });
-      if (copies.length > 0 || personneAjoutee || propose !== null || adresseNonReprise) {
+      if (copies.length > 0 || personneAjoutee || collab.collaborateursAjoutes > 0) {
+        await emettreFaitClient(tx, clientId, { avant });
+      }
+      if (
+        copies.length > 0 ||
+        personneAjoutee ||
+        propose !== null ||
+        adresseNonReprise ||
+        collab.collaborateursAjoutes > 0 ||
+        collab.adressesNonReprises > 0
+      ) {
         await tx.activityLog.create({
           data: {
             adminUserId: null,
@@ -298,6 +332,13 @@ export async function completerFicheDepuisReponse(
               sirenPropose: propose?.siren ?? null,
               siretPropose: propose?.siret ?? null,
               adresseNonReprise,
+              // V8 : aucune adresse en clair dans le journal, seulement des comptes.
+              collaborateursAjoutes: collab.collaborateursAjoutes,
+              adressesNonReprises: collab.adressesNonReprises,
+              adressesProposees: collab.adressesProposees,
+              motifsNonReprise: collab.motifs,
+              doublonsPossibles: collab.doublonsPossibles,
+              baseLegale: "6.1.f_art14",
               nonCopies: [...NON_COPIES],
             },
           },

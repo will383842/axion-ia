@@ -55,7 +55,11 @@ vi.mock("@/lib/prisma", () => ({
     rendezVousSuivi: { updateMany: (...a: unknown[]) => suiviUpdateMany(...a) },
     // Questionnaire de pré-audit (2026-10-24) : réponses effacées avec la personne.
     questionnaireAvantAuditEnvoi: { deleteMany: (...a: unknown[]) => preDeleteMany(...a) },
-    questionnaireAvantAudit: { updateMany: (...a: unknown[]) => preParentUpdateMany(...a) },
+    questionnaireAvantAudit: {
+      updateMany: (...a: unknown[]) => preParentUpdateMany(...a),
+      // V8 : les personnes de la fiche nées de sa déclaration sont cherchées par questionnaire (aucune ici).
+      findMany: async () => [],
+    },
     questionnaireAvantAuditBrouillon: {
       deleteMany: (...a: unknown[]) => brouillonDeleteMany(...a),
     },

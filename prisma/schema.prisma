@@ -14382,6 +14382,12 @@ model ClientContact {
   /// dictée refusés pour sa fiche.
   oppositionIaLe        DateTime?      @map("opposition_ia_le")
   creeParId             String?        @map("cree_par_id") @db.Uuid
+  /// V8 : questionnaire pré-audit dont la liste d'équipe a fait naître cette personne (art. 14). NULL
+  /// pour toute autre personne. SET NULL : la suppression du questionnaire ne supprime jamais la personne.
+  preauditQuestionnaireId String?      @map("preaudit_questionnaire_id") @db.Uuid
+  preauditQuestionnaire QuestionnaireAvantAudit? @relation("ClientContactPreaudit", fields: [preauditQuestionnaireId], references: [id], onDelete: SetNull)
+  /// V8 : empreinte (sha-256) du code de ce collaborateur, jamais le code. Sert l'effacement « par code ».
+  preauditMembreEmpreinte String?      @map("preaudit_membre_empreinte") @db.VarChar(64)
   createdAt             DateTime       @default(now()) @map("created_at")
   updatedAt             DateTime       @updatedAt @map("updated_at")
 
@@ -14393,6 +14399,7 @@ model ClientContact {
 
   @@unique([id, clientId])
   @@index([clientId])
+  @@index([preauditQuestionnaireId, preauditMembreEmpreinte], map: "client_contacts_preaudit_idx")
   @@map("client_contacts")
 }
 
@@ -15305,6 +15312,9 @@ model QuestionnaireAvantAudit {
 
   @@index([destinataireHash])
   @@index([clientId])
+  /// V8 : personnes de la fiche nées de la liste d'équipe (relation seule ; SET NULL).
+  contactsEquipe ClientContact[] @relation("ClientContactPreaudit")
+
   @@map("questionnaires_avant_audit")
 }
 
