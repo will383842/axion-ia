@@ -707,3 +707,16 @@ describe("reprise d'un job du plan créé un jour précédent (pas de double com
     expect(enfiles).toHaveLength(0);
   });
 });
+
+describe("console x voie API : l'ordre des bornes", () => {
+  it("console 10 + capacité 2 donne un verrou à 2", async () => {
+    const verrou = vi.fn(async () => true);
+    const { p } = ports({
+      reglagesConsole: async () => ({ allume: true, parJour: 10, journal: [] }),
+      capaciteVoieApi: async () => 2,
+      prendreVerrouJour: verrou,
+    });
+    await tickPlan365(p, PLAN, 3);
+    expect(verrou).toHaveBeenCalledWith("2026-12-10", 2);
+  });
+});

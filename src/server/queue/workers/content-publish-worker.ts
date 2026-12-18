@@ -491,8 +491,9 @@ async function executePublishPipeline(
   // gardes de relecture ci-dessous ; la porte qualité, rendue plus bas, a le dernier mot.
   // Plan éteint (variable ET console) : pas de publication automatique, retour en relecture.
   // Une approbation humaine (reviewedBy) publie toujours : on ne lit alors rien.
-  const planAllume =
-    !existingArticle && !review.reviewedBy ? await planAllumePourPublicationIo(process.env) : false;
+  const origineExigeRelecture =
+    !existingArticle && !review.reviewedBy && relectureExigeeParOrigine(cgJob.inputPayload);
+  const planAllume = origineExigeRelecture ? await planAllumePourPublicationIo(process.env) : false;
   const autoPlan365 =
     !existingArticle &&
     !review.reviewedBy &&
@@ -503,6 +504,26 @@ async function executePublishPipeline(
       output,
       env: process.env,
     }).autorise;
+  if (origineExigeRelecture && !planAllume) {
+    await logStepError(
+      cgJob.id,
+      "validation",
+      "Publication refusée : plan 365 éteint, relecture humaine obligatoire",
+      { plan365_auto: "plan_eteint" },
+    );
+    await prisma.contentGenJob.update({
+      where: { id: cgJob.id },
+      data: { status: "needs_review", errorMessage: "plan365_auto_plan_eteint" },
+    });
+    await prisma.reviewQueue.update({
+      where: { id: reviewQueueId },
+      data: {
+        status: "pending",
+        reviewNotes: "[plan 365] plan éteint : publication automatique arrêtée, relecture humaine",
+      },
+    });
+    return;
+  }
   if (!existingArticle && !review.reviewedBy && !autoPlan365) {
     const politiquesPublication = await readContentGenConfig<PolitiquesRelecture>("policies", {});
     if (relectureObligatoire(politiquesPublication)) {

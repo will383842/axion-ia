@@ -80,7 +80,8 @@ vi.mock("@/lib/prisma", () => ({
 }));
 
 // L'état du plan (variable ET console) est lu par une seule fonction : simulée ici, testée à part.
-vi.mock("@/server/content-gen/plan-365/plan-365-io", () => ({
+vi.mock("@/server/content-gen/plan-365/plan-365-io", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/server/content-gen/plan-365/plan-365-io")>()),
   planAllumePourPublicationIo: planAllumeMock,
 }));
 
@@ -270,6 +271,7 @@ describe("content-publish-worker — plan 365, publication automatique", () => {
     Object.assign(process.env, ENV_AUTO);
     planAllumeMock.mockReset();
     planAllumeMock.mockResolvedValue(true);
+    logStepErrorMock.mockClear();
   });
   afterEach(() => {
     vi.useRealTimers();
@@ -359,21 +361,17 @@ describe("content-publish-worker — plan 365, publication automatique", () => {
     expect(codes()).toContain("relecture_humaine_obligatoire");
   });
 
-  it("plan éteint (console ou variable) : pas de publication automatique, relecture avec motif", async () => {
+  it("plan éteint (console ou variable) : pas de publication automatique, refus plan_eteint", async () => {
     planAllumeMock.mockResolvedValue(false);
     reviewFindMock.mockResolvedValue(revue(true));
     await lancer({ action: "publier", verdict: publiable });
-    expect(codes()).toHaveLength(1);
-    expect(["relecture_humaine_plan_365", "relecture_humaine_obligatoire"]).toContain(codes()[0]);
-    expect(codes()).not.toContain("plan365_auto_porte_eteinte");
-  });
-
-  it("lecture de l'état du plan en échec traitée comme éteint : relecture", async () => {
-    // La fonction réelle avale l'échec (testée à part) ; ici, elle rend « éteint ».
-    planAllumeMock.mockResolvedValue(false);
-    reviewFindMock.mockResolvedValue(revue(true));
-    await lancer({ action: "publier", verdict: publiable });
-    expect(codes()).toHaveLength(1);
+    expect(codes()).toEqual(["plan365_auto_plan_eteint"]);
+    expect(logStepErrorMock).toHaveBeenCalledWith("cg-1", "validation", expect.any(String), {
+      plan365_auto: "plan_eteint",
+    });
+    expect(rqUpdateMock).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ status: "pending" }) }),
+    );
   });
 
   it("approbation humaine, plan éteint : la publication n'est pas retenue et l'état n'est pas lu", async () => {
