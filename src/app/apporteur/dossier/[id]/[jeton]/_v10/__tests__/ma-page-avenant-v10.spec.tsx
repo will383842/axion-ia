@@ -89,15 +89,34 @@ describe("IMP-44 : textes interdits", () => {
 });
 
 describe("Mon avenant", () => {
-  it("écrit la règle 18 h / 11 h, le rappel 1 h avant et la reprise sans commission", () => {
+  it("écrit la règle 18 h / 11 h, le rappel en option et la reprise sans commission", () => {
     const t = texte(renderToStaticMarkup(<VueMonAvenantV10 ctx={CTX} />));
-    expect(t).toContain("entre 9 h et 16 h un jour ouvré");
-    expect(t).toContain("avant 18 h le jour même");
-    expect(t).toContain("avant 11 h le jour ouvré suivant");
-    expect(t).toContain("1 h avant");
+    expect(t).toContain("de 9 h à 16 h (16 h exclu)");
+    expect(t).toContain("jusqu'à 18 h le jour même");
+    expect(t).toContain("y compris avant 9 h, le week-end et un jour férié");
+    expect(t).not.toContain("avant 9 h comprise");
+    expect(t.match(/heure de Paris/g)?.length).toBe(1);
+    expect(t).toContain("jusqu'à 11 h le jour ouvré suivant");
+    expect(t).toContain("en option un rappel 1 h avant");
+    expect(t).toContain("Il est désactivé par défaut");
+    expect(t).toContain("aucune obligation de rappeler");
+    expect(t).not.toMatch(/gardées|répondez/);
     expect(t).toMatch(/Axion-IA\.com reprend la demande/);
     expect(t).toContain("vous ne touchez pas de commission sur cette demande");
     expect(t).not.toContain("Aucune commission n'est due");
+  });
+
+  it("dit comment prendre la demande (libellé réel du bouton), renvoie à l'article 3.5 et pose l'engagement unilatéral", () => {
+    const t = texte(renderToStaticMarkup(<VueMonAvenantV10 ctx={CTX} />));
+    expect(t).toContain("il suffit de cliquer sur « Je prends cette demande » dans votre espace");
+    expect(t).not.toContain("il suffit de la prendre");
+    expect(t).toContain("Cette demande suit alors la règle de l'article 3.5 du contrat.");
+    expect(t).toContain(
+      "L'offre de priorité est un engagement unilatéral d'Axion-IA.com : elle ne crée aucune obligation à votre charge.",
+    );
+    // La signature ne contredit pas l'engagement unilatéral : signer, c'est accepter d'en bénéficier, rien d'autre.
+    expect(t).toContain("Signer l'avenant, c'est seulement accepter d'en bénéficier");
+    expect(t).not.toMatch(/vous vous engagez|vous devez/i);
   });
 
   it("le bouton de signature est désactivé tant que l'interrupteur est éteint, sans formulaire", () => {

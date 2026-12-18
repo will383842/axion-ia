@@ -164,12 +164,13 @@ export async function enregistrerDemandePage(
 
   // Verdict n° 3 (C3) : une demande qui suit le régime naît AVEC son régime (même écriture), pour que la lecture de
   // l'espace la masque même si la pose de l'offre échoue ensuite.
-  // Verdict n° 4 (point 1) : lecture du régime EN ERREUR = échec FERMÉ. On ne sait pas si le régime s'applique : on
-  // l'écrit (la lecture de l'espace masque, `passerOrphelines` reprend la ligne). Si `poserGarde` conclut ensuite
-  // « hors_regime », le régime est effacé (point 2). Jamais bloquant pour la demande.
+  // Lecture du régime EN ERREUR = HORS régime : jamais de régime « garde » écrit sur une lecture ratée (sinon la
+  // demande serait masquée puis reprise par la Société, effet financier, même interrupteur éteint). `regimeDemande` ne
+  // lève pas ; le `catch` est un filet. Si `poserGarde` conclut « hors_regime » après un régime écrit, il est effacé
+  // (point 2). Jamais bloquant pour la demande.
   const suitLeRegime =
     motif === "avec_coordonnees" && siret !== null && membre.apporteurReseauId
-      ? await regimeDemande(membre.apporteurReseauId, maintenant).catch(() => true)
+      ? await regimeDemande(membre.apporteurReseauId, maintenant).catch(() => false)
       : false;
 
   try {

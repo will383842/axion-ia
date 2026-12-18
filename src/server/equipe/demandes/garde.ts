@@ -13,9 +13,10 @@
  *     l'article 3.5 (verdict final G2) : l'entreprise n'est pas déclarable pendant cette prise en charge, pour tous,
  *     datée de l'heure limite. Ce n'est pas une pénalité : aucune perte de commission ailleurs, aucun e-mail à
  *     l'apporteur ni au client ; une alerte interne prévient la Société ;
- *  3. `regimeDemande` : la demande suit-elle ce régime ? Aujourd'hui TOUJOURS non : le régime ne vaut qu'après
- *     l'acceptation du nouvel avenant (lot L8, proposé par le propriétaire seul). Tant que L8 n'existe pas, rien ne
- *     peut entrer dans le régime, même interrupteur allumé.
+ *  3. `regimeDemande` : la demande suit-elle ce régime ? Seulement si l'apporteur a accepté l'avenant « offre de priorité » (sa version propre) AVANT la
+ *     réception ET que l'interrupteur est allumé. Interrupteur éteint : non, sauf pour l'UNIQUE apporteur de
+ *     recette (réglage `CLE_APPORTEUR_RECETTE`), qui doit en plus ressembler à un essai (`ficheDeTestProbable`) :
+ *     jamais un vrai apporteur.
  *
  * Aucun nouveau type de tâche ni nouvelle forme de charge de tâche (deux conteneurs, app et worker, ne servent pas la
  * même version pendant une heure). Idempotent : chaque écriture est conditionnée par l'état de la ligne ; une ligne est
@@ -29,6 +30,7 @@ import { prendreEnCharge } from "@/features/apporteurs-reseau/prise-en-charge-so
 import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
 import { adminPath } from "@/lib/admin-path";
 import { heureLimiteGarde, heureRappelAvant, promesseClient } from "@/lib/equipe/garde-demande";
+import { ficheDeTestProbable } from "@/lib/commercial-application/fiche-de-test-probable";
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { SITE_URL } from "@/lib/site-url";
@@ -54,6 +56,7 @@ type Db = Pick<
   | "teamMember"
   | "apporteurReseau"
   | "siteSetting"
+  | "teamPageAvenant"
 >;
 
 export interface ResultatGardes {
@@ -72,11 +75,9 @@ export async function gardeActive(db: Db = prisma): Promise<boolean> {
 }
 
 /**
- * Verdict n° 3 (C3) : l'interrupteur, avec la panne distinguée de l'extinction. Pour une demande qui SUIT le régime,
- * « éteint » comme « illisible » échouent FERMÉS (aucune coordonnée, la Société reprend) : [X].15 ne permet le retour à
- * la version 1 qu'avec trente jours de préavis, et une lecture en échec ne prouve pas qu'on y est revenu.
- * Verdict n° 4 (point 4) : « éteint » et « illisible » sont ÉQUIVALENTS en production (`interrupteurs.ts` ne lève jamais :
- * son `catch` rend éteint) ; le `catch` ci-dessous ne s'exerce que par des doublures de test. Les deux échouent fermés.
+ * L'interrupteur, avec la panne distinguée de l'extinction. « illisible » n'ouvre jamais le régime (`decisionRegime`) :
+ * en production `interrupteurs.ts` ne lève jamais (son `catch` rend éteint) ; le `catch` ci-dessous ne s'exerce que par
+ * des doublures de test.
  */
 export async function etatInterrupteurGarde(
   db: Db = prisma,
@@ -90,17 +91,112 @@ export async function etatInterrupteurGarde(
   }
 }
 
+/** Réglage `equipe.demandes.apporteur_recette` : `{ "apporteurId": "<uuid>" }`. Absent par défaut : aucun accès de recette. */
+export const CLE_APPORTEUR_RECETTE = "equipe.demandes.apporteur_recette";
+
 /**
- * Cette demande suit-elle le régime garde ? Le régime est FIGÉ à la réception et ne vaut que si l'apporteur a accepté
- * le nouvel avenant avant la réception (lot L8, pas encore écrit) : tant que ce lot n'existe pas, la réponse est
- * toujours « non ». Fonction asynchrone pour que L8 y branche la lecture de l'avenant sans changer les appelants.
+ * Version de l'avenant « offre de priorité » rangée dans `team_page_avenants.version`. Ce n'est PAS l'avenant E9a
+ * (`demandes-page-v1`, `VERSION_AVENANT_PAGE`) : un autre contrat, qui ne vaut pas acceptation de celui-ci (art. 13.1).
+ * ⚠️ BLOQUANT L'ALLUMAGE : aucun texte de cette version n'est encore stocké ni signable (la signature de « Mon avenant »
+ * n'existe pas encore). Tant qu'aucune ligne ne porte cette version, `regimeDemande` rend faux pour tout apporteur.
  */
-export async function regimeDemande(
-  _apporteurId: string | null | undefined,
-  _recueAt: Date,
+export const VERSION_AVENANT_OFFRE_PRIORITE = "offre-priorite-v1";
+
+/**
+ * L'apporteur a-t-il accepté l'avenant « offre de priorité » (cette version seulement) AVANT la réception ?
+ * TOUTE erreur de lecture : non (échec fermé, jamais d'exception).
+ */
+async function avenantAccepteAvant(
+  db: Pick<Db, "teamPageAvenant">,
+  apporteurId: string,
+  recueAt: Date,
 ): Promise<boolean> {
-  return false;
+  try {
+    const a = await db.teamPageAvenant.findFirst({
+      where: {
+        apporteurId,
+        version: VERSION_AVENANT_OFFRE_PRIORITE,
+        statut: "accepte",
+        accepteAt: { lte: recueAt },
+      },
+      select: { id: true },
+    });
+    return a !== null && a !== undefined;
+  } catch (e) {
+    if (!codeAbsent(e)) console.error("[demandes-garde] avenant illisible : hors régime");
+    return false;
+  }
 }
+
+/**
+ * Accès de recette : vrai pour UN seul apporteur, désigné par le réglage, et seulement s'il ressemble à un essai
+ * (nom ou e-mail de la maison / mot « test » ou « essai »). Réglage absent, illisible ou apporteur réel : faux.
+ */
+export async function apporteurDeRecette(
+  apporteurId: string,
+  db: Pick<Db, "siteSetting" | "apporteurReseau"> = prisma,
+): Promise<boolean> {
+  try {
+    const l = await db.siteSetting.findUnique({
+      where: { key: CLE_APPORTEUR_RECETTE },
+      select: { value: true },
+    });
+    const v = l?.value as { apporteurId?: unknown } | null | undefined;
+    if (typeof v?.apporteurId !== "string" || v.apporteurId !== apporteurId) return false;
+    const a = await db.apporteurReseau.findUnique({
+      where: { id: apporteurId },
+      select: { prenom: true, nom: true, email: true },
+    });
+    if (!a) return false;
+    const clair = (x: string | null) => {
+      try {
+        return x ? decryptPii(x) : null;
+      } catch {
+        console.error("[demandes-garde] champ de recette illisible");
+        return null;
+      }
+    };
+    return ficheDeTestProbable({
+      nom: `${clair(a.prenom) ?? ""} ${clair(a.nom) ?? ""}`,
+      email: clair(a.email),
+    });
+  } catch {
+    console.error("[demandes-garde] apporteur de recette illisible");
+    return false;
+  }
+}
+
+/**
+ * Décision unique du régime, lue UNE fois (interrupteur et apporteur de recette) et réutilisée par `poserGarde`.
+ * Le régime est FIGÉ à la réception et ne vaut que si l'apporteur a accepté l'avenant « offre de priorité »
+ * (`VERSION_AVENANT_OFFRE_PRIORITE`) avant la réception. Ne lève jamais : toute erreur de lecture rend faux.
+ *  - interrupteur allumé : oui ;
+ *  - interrupteur éteint : non, SAUF l'apporteur de recette (échec FERMÉ pour tout autre) ;
+ *  - interrupteur illisible : comme éteint pour un vrai apporteur, et REFUS pour la recette (échec fermé).
+ * Interrupteur éteint = pas de rappel, y compris pour l'apporteur de recette (assumé).
+ */
+export async function decisionRegime(
+  apporteurId: string | null | undefined,
+  recueAt: Date,
+  db: Db = prisma,
+): Promise<boolean> {
+  if (!apporteurId) return false;
+  // L'interrupteur EN PREMIER : éteint, seule la recette (désignée ET essai) peut entrer ; jamais d'exception.
+  const etat = await etatInterrupteurGarde(db);
+  if (etat === "allume") return avenantAccepteAvant(db, apporteurId, recueAt);
+  if (etat !== "eteint") return false;
+  try {
+    return (
+      (await apporteurDeRecette(apporteurId, db)) &&
+      (await avenantAccepteAvant(db, apporteurId, recueAt))
+    );
+  } catch {
+    return false;
+  }
+}
+
+/** Cette demande suit-elle le régime garde ? (voir `decisionRegime`.) */
+export const regimeDemande = decisionRegime;
 
 /** Demi-journées fermées (24 et 31/12 si personne n'est là), lues dans le réglage de permanence. Vide sur toute erreur. */
 export async function lireDemiJourneesFermees(
@@ -262,12 +358,12 @@ export async function poserGarde(
   recueAt: Date,
   empreinteEmail: string | null = null,
   db: Db = prisma,
-  /** Injectable pour les tests : tant que L8 n'existe pas, `regimeDemande` rend toujours « non ». */
+  /** Décision du régime, injectable pour les tests (lue une seule fois). */
   suitLeRegime: typeof regimeDemande = regimeDemande,
 ): Promise<IssuePoseGarde> {
   try {
     // Verdict n° 3 (C3) : le RÉGIME se décide d'abord, l'interrupteur ensuite. Hors régime, l'interrupteur ne compte pas.
-    if (!ligne.apporteurId || !(await suitLeRegime(ligne.apporteurId, recueAt))) {
+    if (!ligne.apporteurId || !(await suitLeRegime(ligne.apporteurId, recueAt, db))) {
       return { statut: "hors_regime" };
     }
     // Verdict n° 2 (B1) : AUCUNE offre sans SIREN. Une acceptation sans SIREN n'aurait aucune réservation à créer
@@ -275,13 +371,7 @@ export async function poserGarde(
     // mécanisme. Sans SIREN, la demande suit donc le parcours habituel (« hors_regime », rien n'est écrit).
     if (!ligne.siren) return { statut: "hors_regime" };
 
-    // Sous régime, interrupteur éteint ou illisible : échec FERMÉ. Aucune coordonnée ne sort, aucune fenêtre de 4 h : la
-    // Société reprend la demande (écrit sur la ligne), et la lecture de l'espace la masque.
-    if ((await etatInterrupteurGarde(db)) !== "allume") {
-      return (await reprendreTout(db, ligne, recueAt))
-        ? { statut: "prise_en_charge" }
-        : { statut: "non_ecrit" };
-    }
+    // La décision du régime (interrupteur compris) est lue une seule fois ci-dessus : sous régime, l'offre est posée.
 
     if (
       await occupeeParUnAutre(db, {

@@ -26,11 +26,15 @@ vi.mock("@/lib/prisma", () => ({
     teamMemberEvent: { create: h.evenement },
     teamPageAvenant: { findFirst: h.avenant },
     apporteurReseau: { findUnique: h.apporteur },
+    siteSetting: { findUnique: async () => null },
   },
 }));
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string) => v }));
 vi.mock("@/server/equipe/interrupteurs", () => ({
-  CLES_EQUIPE: { informerCollaborateur: "equipe.informer_collaborateur" },
+  CLES_EQUIPE: {
+    informerCollaborateur: "equipe.informer_collaborateur",
+    gardeDemandes: "equipe.garde_demandes",
+  },
   interrupteurEquipeActif: h.interrupteur,
 }));
 vi.mock("../reglages", () => ({ lireInformation: h.information }));
@@ -108,15 +112,29 @@ describe("enregistrerDemandePage [E2]", () => {
     expect(h.create.mock.calls[0]![0].data).not.toHaveProperty("regime");
   });
 
-  it("point 1 : lecture du régime en erreur = échec FERMÉ : régime écrit, e-mail sans coordonnées (non_ecrit)", async () => {
+  it("point 1 : lecture du régime en erreur = HORS régime : aucun régime écrit (jamais de reprise sur une panne)", async () => {
     h.regime.mockRejectedValue(new Error("avenant illisible"));
-    h.poser.mockResolvedValue({ statut: "non_ecrit" });
     await enregistrerDemandePage(args());
     expect(h.create).toHaveBeenCalledTimes(1);
-    // Le régime est posé : la lecture de l'espace masque (`coordonneesMasquees`) et `passerOrphelines` reprend la ligne.
-    expect(h.create.mock.calls[0]![0].data).toMatchObject({ regime: "garde_v3" });
-    expect(h.informer.mock.calls[0]![3]).toEqual({ statut: "non_ecrit" });
+    expect(h.create.mock.calls[0]![0].data).not.toHaveProperty("regime");
     expect(h.efface).not.toHaveBeenCalled();
+  });
+
+  it("interrupteur garde ÉTEINT + avenant illisible (coupure base) : vrai `regimeDemande`, aucune ligne avec régime", async () => {
+    const reel = await vi.importActual<typeof import("../garde")>("../garde");
+    h.regime.mockImplementation(reel.regimeDemande);
+    h.interrupteur.mockImplementation(async (cle: string) => cle !== "equipe.garde_demandes");
+    h.avenant.mockImplementation(async (a: { where: { version?: string } }) => {
+      if (a.where.version === reel.VERSION_AVENANT_OFFRE_PRIORITE) {
+        throw new Error("Can't reach database server");
+      }
+      return { id: "avenant-1" };
+    });
+    await enregistrerDemandePage(args());
+    expect(h.regime).toHaveBeenCalledTimes(1);
+    await expect(h.regime.mock.results[0]!.value).resolves.toBe(false);
+    expect(h.create).toHaveBeenCalledTimes(1);
+    expect(h.create.mock.calls[0]![0].data).not.toHaveProperty("regime");
   });
 
   it("point 2 : régime écrit puis « hors_regime » : le régime est effacé ; sinon il reste", async () => {
