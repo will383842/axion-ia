@@ -42,7 +42,7 @@ import {
   planifierFacturationDevis,
   estFactureAcompte,
 } from "@/server/qualiopi/financements/facture-libre-pur";
-import type { Prisma } from "@prisma/client";
+import type { Prisma } from "../../../../prisma/generated/client";
 import {
   factureCommissionneeParApporteur,
   MESSAGE_AVOIR_COMMISSION,
