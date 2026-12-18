@@ -72,4 +72,15 @@ describe("page citée par un doublon", () => {
     expect(lirePageCitee("plan365_doublon_publie: x : y")).toBeNull();
     expect(lirePageCitee("plan365_doublon_publie: x [page=faq:Bad Slug]")).toBeNull();
   });
+
+  it("slug de 250 caractères : repère relu en entier, gardé en fin d'un motif tronqué à 500", () => {
+    const slug = "a" + "b".repeat(249);
+    expect(slug).toHaveLength(250);
+    expect(lirePageCitee(`plan365_x [page=article:${slug}]`)).toEqual({ genre: "article", slug });
+    const d = detecter({ titre: TITRE, slug, source: "publie", genre: "article" });
+    const m = motifEcarteDoublon({ ...d, detail: "d".repeat(600) }, "avant publication");
+    expect(m.length).toBeLessThanOrEqual(500);
+    expect(m.endsWith(`[page=article:${slug}]`)).toBe(true);
+    expect(lirePageCitee(m)).toEqual({ genre: "article", slug });
+  });
 });

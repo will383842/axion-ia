@@ -77,15 +77,8 @@ describe("branchement", () => {
   const racine = join(__dirname, "../../../../..");
   const lire = (f: string) => readFileSync(join(racine, f), "utf8");
 
-  it("(f) publication : signaler, voisin après le contrôle et avant la transaction, sans annulation", () => {
-    const s = lire("src/server/queue/workers/content-publish-worker.ts");
-    expect(s).toContain('horsBlog: "signaler"');
-    const garde = s.indexOf("chercherDoublonSujet({");
-    const voisin = s.indexOf("chercherVoisinHorsBlog({");
-    expect(voisin).toBeGreaterThan(garde);
-    expect(voisin).toBeLessThan(s.indexOf("prisma.$transaction"));
-    expect(s.slice(voisin, voisin + 600)).not.toContain("cancelled");
-  });
+  // (f) : le branchement du worker de publication est prouvé par un vrai passage du pipeline, dans
+  // `src/server/queue/workers/__tests__/content-publish-worker-voisin-hors-blog.spec.ts`.
 
   it("(g) rédaction : content-gen-worker inchangé", () => {
     expect(lire("src/server/queue/workers/content-gen-worker.ts")).not.toContain("horsBlog");

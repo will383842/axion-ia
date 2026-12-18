@@ -208,7 +208,7 @@ export function suffixePage(p: PageCitee | null): string {
   return p ? ` [page=${p.genre}:${p.slug}]` : "";
 }
 
-const MOTIF_PAGE_CITEE = /\ \[page=(article|faq):([a-z0-9][a-z0-9-]{0,200})\]$/;
+const MOTIF_PAGE_CITEE = /\ \[page=(article|faq):([a-z0-9][a-z0-9-]{0,254})\]$/;
 
 /** Relit le repère écrit par `suffixePage`, ou `null`. */
 export function lirePageCitee(motif: string): PageCitee | null {
