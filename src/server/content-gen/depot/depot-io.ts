@@ -100,7 +100,7 @@ export function creerPortsDepot(): PortsDepot {
         articleProcheId: r.matchedArticleId ?? null,
       };
     },
-    poserCouverture: async (cle, { motCle, contentType }) => {
+    poserCouverture: async (cle, { motCle, contentType, titre }) => {
       try {
         const job = await prisma.contentGenJob.findUnique({
           where: { idempotencyKey: cle },
@@ -117,6 +117,7 @@ export function creerPortsDepot(): PortsDepot {
         // Lot 10D : alt descriptif en français ; repli sur l'alt du fournisseur, jamais bloquant.
         const altHero = await altImageDescriptif({
           altActuel: hero.alt,
+          ...(titre ? { titre } : {}),
           jobId: job.id,
           contentType,
         });
