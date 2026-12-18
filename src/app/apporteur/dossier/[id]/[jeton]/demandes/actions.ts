@@ -1,5 +1,5 @@
 /**
- * [DEM-1e] L'action « J'ai rappelé le client ».
+ * [DEM-1e] L'action « J'ai parlé au client ».
  *
  * Même garde que `actions-declaration.ts` : limite de débit par IP hachée, puis dossier relu PAR SON
  * LIEN (jeton HMAC) ET statut « signé ». Elle n'écrit QU'UNE colonne (`rappelPersonneAt`, un fait,
@@ -115,6 +115,41 @@ export async function indiquerRappelPersonneAction(fd: FormData): Promise<Result
 }
 
 /**
+ * « J'ai essayé, pas de réponse » : n'écrit QUE l'événement `demande.essai_personne`. Jamais `rappelPersonneAt` : la reprise, les alertes
+ * et les relances continuent. Mêmes contrôles de propriétaire que l'action « J'ai parlé au client ».
+ */
+export async function indiquerEssaiPersonneAction(fd: FormData): Promise<ResultatRappelPersonne> {
+  try {
+    if (!(await debitAutorise())) return refus(T.refus);
+    const dossier = await lireDossierParLien(texte(fd, "id", 100), texte(fd, "jeton", 100));
+    if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") {
+      return refus(T.refus);
+    }
+    const demandeId = texte(fd, "demandeId", 40);
+    if (!UUID.test(demandeId)) return refus(T.refus);
+
+    const ligne = await prisma.teamMemberDemande.findFirst({
+      where: { id: demandeId, apporteurId: dossier.id, informe: "avec_coordonnees" },
+      select: { id: true, memberId: true },
+    });
+    if (!ligne) return refus(T.refus);
+
+    await prisma.teamMemberEvent.create({
+      data: {
+        memberId: ligne.memberId,
+        action: "demande.essai_personne",
+        actor: "collaborateur",
+        details: { demandeId },
+      },
+    });
+    revalidatePath("/apporteur/dossier/[id]/[jeton]/demandes", "page");
+    return { ok: true };
+  } catch {
+    return refus(T.refus);
+  }
+}
+
+/**
  * Régime garde : le bouton « Je prends cette demande ». Même garde que l'action historique : limite de débit, dossier relu par son lien ET signé. Refusé après
  * l'heure limite, côté serveur. Derrière `equipe.garde_demandes`.
  */
@@ -159,6 +194,10 @@ export async function formulaireRappelPersonne(fd: FormData): Promise<void> {
   } catch {
     // Pas de cookie : la page se recharge sans message, comme avant.
   }
+}
+
+export async function formulaireEssaiPersonne(fd: FormData): Promise<void> {
+  await indiquerEssaiPersonneAction(fd);
 }
 
 export async function formulaireClicGarde(fd: FormData): Promise<void> {

@@ -7,7 +7,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
-vi.mock("../actions", () => ({ formulaireRappelPersonne: async () => {} }));
+vi.mock("../actions", () => ({
+  formulaireRappelPersonne: async () => {},
+  formulaireEssaiPersonne: async () => {},
+}));
 
 import { formulesInterdites } from "@/features/apporteurs-reseau/challenge-textes-interdits";
 import type { LigneRappel } from "@/lib/equipe/etat-rappel";
@@ -177,7 +180,7 @@ describe("[DEM-1e] le bloc « rappel » selon l'état", () => {
     });
     const html = rendu([d], new Date("2026-12-08T12:00:00Z"));
     expect(texte(html)).toContain("Axion-IA.com a rappelé ce client le 08/12.");
-    expect(texte(html)).not.toContain("J'ai rappelé le client");
+    expect(texte(html)).not.toContain("J'ai parlé au client");
   });
 
   it("la personne a cliqué : phrase, date et heure, plus de bouton", () => {
@@ -186,19 +189,23 @@ describe("[DEM-1e] le bloc « rappel » selon l'état", () => {
     expect(texte(html)).toContain(
       "Vous avez indiqué avoir rappelé ce client le 07/12 à 11 h 02. Axion-IA.com ne le rappelle pas.",
     );
-    expect(texte(html)).not.toContain("J'ai rappelé le client");
+    expect(texte(html)).not.toContain("J'ai parlé au client");
   });
 });
 
-describe("[DEM-1e] le bouton « J'ai rappelé le client »", () => {
+describe("[DEM-1e] le bouton « J'ai parlé au client »", () => {
   it("présent tant que personne n'a noté d'appel, avec confirmation native sans JavaScript", () => {
     const html = rendu([demande()], MATIN);
     expect(html).toContain("<details");
     const t = texte(html);
-    expect(t).toContain("J'ai rappelé le client");
-    expect(t).toContain("Vous confirmez avoir rappelé Martin SARL ?");
-    expect(t).toContain("Oui, je l'ai rappelé");
+    expect(t).toContain("J'ai parlé au client");
+    expect(t).toContain(
+      "Vous confirmez avoir parlé à Martin SARL (pas seulement laissé un message) ?",
+    );
+    expect(t).toContain("Oui, je lui ai parlé");
     expect(t).toContain("Annuler");
+    expect(t).toContain("J'ai essayé, pas de réponse");
+    expect(t).toContain("Pas de réponse ? Ne cliquez pas : Axion-IA.com rappellera le client.");
     expect(t).toContain(
       "Ce clic évite un double appel. Ce n'est pas une déclaration : pour que l'entreprise vous soit attribuée, déclarez-la depuis votre espace.",
     );
@@ -224,7 +231,7 @@ describe("[DEM-1e] carte sans coordonnées (#17)", () => {
     const html = rendu([d], MATIN);
     const t = texte(html);
     expect(t).toContain("Une demande est arrivée le 07/12. Axion-IA.com s'en occupe.");
-    expect(t).not.toContain("J'ai rappelé le client");
+    expect(t).not.toContain("J'ai parlé au client");
     expect(t).not.toContain("encore");
     expect(html).not.toContain("tel:");
     expect(html).not.toContain("<details");

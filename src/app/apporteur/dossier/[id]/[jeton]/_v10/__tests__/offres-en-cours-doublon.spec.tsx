@@ -11,6 +11,7 @@ vi.mock("../../actions-deconnexion", () => ({
 }));
 vi.mock("../../demandes/actions", () => ({
   formulaireRappelPersonne: Object.assign(vi.fn(), { $$FORM_ACTION: () => ({ action: "/__r" }) }),
+  formulaireEssaiPersonne: Object.assign(vi.fn(), { $$FORM_ACTION: () => ({ action: "/__e" }) }),
 }));
 vi.mock("../../demandes/garde-actions", () => ({
   formulaireGarde: Object.assign(vi.fn(), { $$FORM_ACTION: () => ({ action: "/__garde" }) }),

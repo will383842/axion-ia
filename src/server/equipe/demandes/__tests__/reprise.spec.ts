@@ -88,6 +88,13 @@ describe("passerRepriseDemandes [DEM-1c]", () => {
     });
   });
 
+  it("après un essai « pas de réponse » (rappelPersonneAt reste nul) : la reprise est inscrite à l'échéance", async () => {
+    h.echues = [{ id: "d1", memberId: "m1", fenetreRappelFinAt: FIN }];
+    expect(await passerRepriseDemandes(NOW, db())).toEqual({ reprises: 1 });
+    expect(h.demandeFindMany.mock.calls[0]?.[0].where.rappelPersonneAt).toBeNull();
+    expect(h.demandeUpdateMany.mock.calls[0]?.[0].data).toMatchObject({ repriseAt: FIN });
+  });
+
   it("la lecture exclut les lignes déjà reprises ou rappelées", async () => {
     await passerRepriseDemandes(NOW, db());
     expect(h.demandeFindMany.mock.calls[0]?.[0]).toMatchObject({

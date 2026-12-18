@@ -1,5 +1,5 @@
-// [DEM-1e] « J'ai rappelé le client » : une confirmation native (`<details>`), sans JavaScript.
-import { formulaireRappelPersonne } from "./actions";
+// [DEM-1e] « J'ai parlé au client » : une confirmation native (`<details>`), sans JavaScript.
+import { formulaireEssaiPersonne, formulaireRappelPersonne } from "./actions";
 import { TEXTES_DEMANDES as T } from "./textes-demandes";
 
 export function BoutonRappel({
@@ -50,6 +50,18 @@ export function BoutonRappel({
           </div>
         </form>
       </details>
+      <form action={formulaireEssaiPersonne} className="mt-2">
+        <input type="hidden" name="id" value={id} />
+        <input type="hidden" name="jeton" value={jeton} />
+        <input type="hidden" name="demandeId" value={demandeId} />
+        <button
+          type="submit"
+          className="text-terracotta-deep border-border min-h-[48px] w-full rounded-xl border bg-white px-4 text-left text-[17px] font-bold"
+        >
+          {T.essai}
+        </button>
+      </form>
+      <p className="text-fg-soft mt-2 text-[16px]">{T.pasDeReponse}</p>
       <p className="text-fg-soft mt-2 text-[14px]">{T.sousBouton}</p>
     </div>
   );

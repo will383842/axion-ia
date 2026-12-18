@@ -21,10 +21,13 @@ export const TEXTES_DEMANDES = {
     `Vous avez indiqué avoir rappelé ce client le ${jjmm} à ${heure}. Axion-IA.com ne le rappelle pas.`,
   suivie: "Axion-IA.com s'occupe de cette demande.",
 
-  bouton: "J'ai rappelé le client",
-  confirmer: (entreprise: string) => `Vous confirmez avoir rappelé ${entreprise} ?`,
-  confirmerOui: "Oui, je l'ai rappelé",
+  bouton: "J'ai parlé au client",
+  essai: "J'ai essayé, pas de réponse",
+  confirmer: (entreprise: string) =>
+    `Vous confirmez avoir parlé à ${entreprise} (pas seulement laissé un message) ?`,
+  confirmerOui: "Oui, je lui ai parlé",
   annuler: "Annuler",
+  pasDeReponse: "Pas de réponse ? Ne cliquez pas : Axion-IA.com rappellera le client.",
   sousBouton:
     "Ce clic évite un double appel. Ce n'est pas une déclaration : pour que l'entreprise vous soit attribuée, déclarez-la depuis votre espace.",
 

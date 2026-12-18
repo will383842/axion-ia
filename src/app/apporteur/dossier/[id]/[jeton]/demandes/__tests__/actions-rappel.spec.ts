@@ -36,7 +36,7 @@ vi.mock("@/lib/prisma", () => ({
 }));
 vi.mock("@/server/queue/queues", () => ({ enqueueEmail: h.envoyer }));
 
-import { indiquerRappelPersonneAction } from "../actions";
+import { indiquerEssaiPersonneAction, indiquerRappelPersonneAction } from "../actions";
 
 const APPORTEUR = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
 const DEMANDE = "11111111-1111-4111-8111-111111111111";
@@ -146,5 +146,35 @@ describe("indiquerRappelPersonneAction [DEM-1e]", () => {
   it("erreur de base (P2022…) → refus propre, sans exception", async () => {
     h.maj.mockRejectedValue(Object.assign(new Error("x"), { code: "P2022" }));
     await expect(indiquerRappelPersonneAction(fd())).resolves.toMatchObject({ ok: false });
+  });
+});
+
+describe("indiquerEssaiPersonneAction : « J'ai essayé, pas de réponse »", () => {
+  it("écrit l'événement et JAMAIS rappelPersonneAt", async () => {
+    const r = await indiquerEssaiPersonneAction(fd());
+    expect(r).toEqual({ ok: true });
+    expect(h.maj).not.toHaveBeenCalled();
+    expect(h.evenement).toHaveBeenCalledTimes(1);
+    expect(h.evenement.mock.calls[0]![0].data).toMatchObject({
+      memberId: MEMBRE,
+      action: "demande.essai_personne",
+      actor: "collaborateur",
+      details: { demandeId: DEMANDE },
+    });
+  });
+
+  it("mêmes contrôles de propriétaire : jeton, UUID, demande d'un autre apporteur → rien d'écrit", async () => {
+    h.dossier.mockResolvedValue(null);
+    expect((await indiquerEssaiPersonneAction(fd())).ok).toBe(false);
+    h.dossier.mockResolvedValue({ id: APPORTEUR, statut: "signe", restreint: false });
+    expect((await indiquerEssaiPersonneAction(fd({ demandeId: "x" }))).ok).toBe(false);
+    h.trouve.mockResolvedValue(null);
+    expect((await indiquerEssaiPersonneAction(fd())).ok).toBe(false);
+    expect(h.trouve.mock.calls[0]![0].where).toMatchObject({
+      apporteurId: APPORTEUR,
+      informe: "avec_coordonnees",
+    });
+    expect(h.evenement).not.toHaveBeenCalled();
+    expect(h.maj).not.toHaveBeenCalled();
   });
 });
