@@ -1,8 +1,10 @@
 /**
  * Moteur de l'OFFRE DE PRIORITÉ des demandes de clients (régime « garde_v3 », décision du 17/12/2026).
  *
- * Trois choses, toutes derrière `equipe.garde_demandes` (ÉTEINT par défaut : aucune écriture, aucun e-mail, aucune
- * alerte) :
+ * Trois choses, derrière `equipe.garde_demandes` (ÉTEINT par défaut). Éteint (décision A) : AUCUNE nouvelle offre
+ * n'est posée et aucun rappel ne part ; une offre DÉJÀ posée reste ouverte et prenable jusqu'à son heure limite
+ * (`garde-clic.ts`), puis les passes d'échéance et d'orphelines tournent quand même : sans e-mail à l'apporteur, mais
+ * avec l'alerte interne (Telegram) pour une demande qui revient à la Société :
  *  1. `poserGarde` : à la réception, l'heure limite de l'offre (SOURCE UNIQUE des heures :
  *     `src/lib/equipe/garde-demande.ts`) ;
  *  2. `passerGardes` : passage planifié (tâche existante `demandes-reprise`, toutes les 5 min) — rappel à l'apporteur
@@ -35,7 +37,8 @@ import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupte
 import { envoyerEmailApporteurGarde } from "./emails-garde";
 import { occupeeParUnAutre } from "./garde-occupation";
 import { libelleDate, libelleLimite } from "./garde-libelles";
-import { MOTIF_OFFRE_CADUQUE, REGIME_GARDE } from "./garde-repository";
+import { MOTIF_DOUBLON_CLOS, MOTIF_OFFRE_CADUQUE, REGIME_GARDE } from "./garde-repository";
+import { soumissionsDeTest } from "./garde-test";
 import { apporteursAvecRappel } from "./rappel-garde";
 
 const LOT = 200;
@@ -195,6 +198,20 @@ export async function gardeOuReservationEnCours(
     maintenant: Date;
   },
 ): Promise<boolean> {
+  return (await offreOuReservationEnCours(db, e)) !== null;
+}
+
+/** La garde ou la réservation en cours (l'offre d'origine d'un doublon), avec son heure limite ; `null` si aucune. */
+async function offreOuReservationEnCours(
+  db: Pick<Db, "teamMemberDemande" | "submission">,
+  e: {
+    apporteurId: string;
+    siren: string | null;
+    empreinteEmail: string | null;
+    saufId: string;
+    maintenant: Date;
+  },
+): Promise<{ id: string; gardeJusquAt?: Date | null } | null> {
   let entreprise: Record<string, unknown>;
   if (e.siren) {
     entreprise = { siren: e.siren };
@@ -204,10 +221,10 @@ export async function gardeOuReservationEnCours(
       select: { id: true },
       take: 50,
     });
-    if (subs.length === 0) return false;
+    if (subs.length === 0) return null;
     entreprise = { submissionId: { in: subs.map((x) => x.id) } };
   } else {
-    return false;
+    return null;
   }
   const deja = await db.teamMemberDemande.findFirst({
     where: {
@@ -216,14 +233,18 @@ export async function gardeOuReservationEnCours(
       id: { not: e.saufId },
       regime: REGIME_GARDE,
       repriseAt: null,
+      // Une VRAIE offre (promesse client posée) : un autre doublon n'est jamais l'origine.
+      promesseClientAt: { not: null },
       OR: [
         { gardeJusquAt: { gt: e.maintenant } },
         { rappelPersonneAt: { gt: new Date(e.maintenant.getTime() - RESERVATION_MS) } },
       ],
     },
-    select: { id: true },
+    // Déterministe : l'offre dont l'heure limite est la plus lointaine.
+    orderBy: [{ gardeJusquAt: { sort: "desc", nulls: "last" } }, { id: "asc" }],
+    select: { id: true, gardeJusquAt: true },
   });
-  return deja !== null;
+  return deja;
 }
 
 /**
@@ -275,19 +296,26 @@ export async function poserGarde(
         : { statut: "non_ecrit" };
     }
 
-    if (
-      await gardeOuReservationEnCours(db, {
-        apporteurId: ligne.apporteurId,
-        siren: ligne.siren,
-        empreinteEmail,
-        saufId: ligne.id,
-        maintenant: recueAt,
-      })
-    ) {
-      // Rattachée, mais avec SA propre échéance : `passerEcheances` la voit, le clic l'accepte.
+    const origine = await offreOuReservationEnCours(db, {
+      apporteurId: ligne.apporteurId,
+      siren: ligne.siren,
+      empreinteEmail,
+      saufId: ligne.id,
+      maintenant: recueAt,
+    });
+    if (origine) {
+      // Rattachée, mais avec SA propre échéance (`passerEcheances` la voit) : celle de l'offre d'origine si elle court
+      // encore. Sans promesse client : aucun bouton (« rien de plus à faire »), fermée sans prise en charge ni alerte.
+      const limiteOrigine = origine.gardeJusquAt;
       const n = await db.teamMemberDemande.updateMany({
         where: { id: ligne.id, ...REGIME_LIBRE_OU_POSE, gardeJusquAt: null, repriseAt: null },
-        data: { regime: REGIME_GARDE, gardeJusquAt: heureLimiteGarde(recueAt) },
+        data: {
+          regime: REGIME_GARDE,
+          gardeJusquAt:
+            limiteOrigine instanceof Date && limiteOrigine.getTime() > recueAt.getTime()
+              ? limiteOrigine
+              : heureLimiteGarde(recueAt),
+        },
       });
       return n.count === 1 ? { statut: "doublon" } : { statut: "non_ecrit" };
     }
@@ -489,15 +517,45 @@ async function passerEcheances(maintenant: Date, db: Db, dep: DependancesGardes)
       repriseAt: null,
       gardeJusquAt: { lte: maintenant },
     },
-    select: { id: true, memberId: true, gardeJusquAt: true, siren: true, siret: true },
+    select: {
+      id: true,
+      memberId: true,
+      submissionId: true,
+      gardeJusquAt: true,
+      promesseClientAt: true,
+      siren: true,
+      siret: true,
+    },
     orderBy: { gardeJusquAt: "asc" },
     take: LOT,
   });
+  const tests = await soumissionsDeTest(
+    db,
+    lignes.map((l) => l.submissionId),
+  );
   let reprises = 0;
   for (const l of lignes) {
     try {
       const limite = l.gardeJusquAt;
       if (!limite) continue;
+      // Un DOUBLON (sans promesse client) se ferme avec l'offre d'origine : ni prise en charge, ni alerte.
+      if (l.promesseClientAt === null) {
+        const c = await db.teamMemberDemande.updateMany({
+          where: {
+            id: l.id,
+            regime: REGIME_GARDE,
+            rappelPersonneAt: null,
+            repriseAt: null,
+            promesseClientAt: null,
+            gardeJusquAt: { lte: maintenant },
+          },
+          data: { repriseAt: limite, repriseMotif: MOTIF_DOUBLON_CLOS, reprisePar: "systeme" },
+        });
+        if (c.count === 1) {
+          await tracer(db, l.memberId, "demande.doublon_clos", "systeme", { demandeId: l.id });
+        }
+        continue;
+      }
       // `repriseAt` = l'heure limite, pas l'heure du passage. Écriture conditionnée : une acceptation simultanée
       // l'emporte (même condition côté acceptation : `gardeJusquAt > maintenant`), un seul des deux gagne.
       const n = await db.teamMemberDemande.updateMany({
@@ -555,6 +613,7 @@ async function passerEcheances(maintenant: Date, db: Db, dep: DependancesGardes)
           demandeId: l.id,
         });
       }
+      if (tests.has(l.submissionId)) continue; // demande de test : pas d'alerte Telegram
       await dep
         .alerter({
           demandeId: l.id,
@@ -589,10 +648,14 @@ async function passerOrphelines(maintenant: Date, db: Db, dep: DependancesGardes
       repriseAt: null,
       creeAt: { lte: new Date(maintenant.getTime() - DELAI_ORPHELINE_MS) },
     },
-    select: { id: true, memberId: true, creeAt: true },
+    select: { id: true, memberId: true, submissionId: true, creeAt: true },
     orderBy: { creeAt: "asc" },
     take: LOT,
   });
+  const tests = await soumissionsDeTest(
+    db,
+    lignes.map((l) => l.submissionId),
+  );
   let n = 0;
   for (const l of lignes) {
     try {
@@ -612,6 +675,7 @@ async function passerOrphelines(maintenant: Date, db: Db, dep: DependancesGardes
         demandeId: l.id,
         motif: MOTIF_OFFRE_CADUQUE,
       });
+      if (tests.has(l.submissionId)) continue; // demande de test : pas d'alerte Telegram
       await dep
         .alerter({
           demandeId: l.id,
@@ -634,7 +698,15 @@ export async function passerGardes(
 ): Promise<ResultatGardes> {
   const resultat: ResultatGardes = { rappels: 0, reprises: 0 };
   try {
-    if (!(await gardeActive(db))) return resultat;
+    if (!(await gardeActive(db))) {
+      // Interrupteur ÉTEINT (décision A) : plus de rappel ni de nouvelle offre. Les offres déjà posées restent prenables
+      // jusqu'à leur heure limite (le clic n'est jamais refusé pour cause d'interrupteur), puis se ferment ici. Aucun
+      // e-mail à l'apporteur ; l'alerte INTERNE est gardée : c'est le seul signal qu'une demande revient à la Société.
+      const muet: DependancesGardes = { ...dep, envoyer: async () => "" };
+      resultat.reprises = await passerEcheances(maintenant, db, muet);
+      resultat.reprises += await passerOrphelines(maintenant, db, muet);
+      return resultat;
+    }
     resultat.rappels = await passerRappels(maintenant, db, dep);
     resultat.reprises = await passerEcheances(maintenant, db, dep);
     resultat.reprises += await passerOrphelines(maintenant, db, dep);

@@ -9,6 +9,7 @@
 import { dayKeyInParis } from "@/lib/calendar-grid";
 import { detecterInterditsSurface } from "@/lib/contenu/interdits-publication";
 import { FILE_RELECTURE_MAX } from "../chaine/journee";
+import { slugSeo } from "../chaine/branchement/slug-seo";
 import { detecterDoublonSujet, type ContenuExistant } from "../quality/garde-doublon-sujet";
 import { evaluerSujetCible } from "../sujet-cible";
 import {
@@ -265,6 +266,16 @@ export function preControleSujet(
   ];
   const doublon = detecterDoublonSujet({ titre: s.question, motCle: s.motCle }, corpus);
   if (doublon) return { code: doublon.code, detail: doublon.detail };
+  // 4. Slug déjà pris : refus AVANT tout appel payant. La publication d'un nouvel article ne doit
+  //    jamais produire un « -2 » ; le slug testé est celui que la chaîne donnera (`slugSeo`).
+  const slug = slugSeo(s.motCle);
+  const pris = corpus.find((c) => c.slug === slug);
+  if (pris) {
+    return {
+      code: pris.source === "publie" ? "doublon_publie" : "doublon_en_file",
+      detail: `slug « ${slug} » déjà pris par ${pris.source === "publie" ? "un article publié" : "un contenu déjà en file"}`,
+    };
+  }
   return null;
 }
 

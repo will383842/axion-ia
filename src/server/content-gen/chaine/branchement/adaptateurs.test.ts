@@ -54,6 +54,7 @@ describe("besoinDepuisSujetPlan365", () => {
       longueurCible: 1500,
       liensInternes: ["/fr/implementation/processus", "/fr/glossaire/assistant-ia"],
       sourcesOfficielles: ["Baromètre France Num 2026 (DGE)"],
+      motCle: sujet().motCle,
     });
   });
 
@@ -67,7 +68,13 @@ describe("besoinDepuisSujetPlan365", () => {
       longueurCible: null,
       liensInternes: [],
       sourcesOfficielles: [],
+      motCle: sujet().motCle,
     });
+  });
+
+  it("un motCle fait seulement d'espaces n'est pas imposé : l'ancien comportement (clé absente)", () => {
+    const c = besoinDepuisSujetPlan365(sujet({ motCle: "   " }), "j").strateg.contextePlan;
+    expect(c).not.toHaveProperty("motCle");
   });
 
   it("les liens du plan sont préfixés /fr, dédoublonnés, et jamais /appel ni réservation", () => {
@@ -243,9 +250,9 @@ describe("sortieDepuisContenu", () => {
     expect(egal.chaine.journal).not.toContain("titre_du_brief_remplace_par_la_question_du_plan");
   });
 
-  it("slug = slugify(motCle) ; metaTitle d'au plus 49 caractères", () => {
+  it("slug = slugSeo(motCle) ; metaTitle d'au plus 49 caractères", () => {
     const r = sortieDepuisContenu(contenu(), sujet());
-    expect(r.slug).toBe("automatiser-les-notes-de-frais");
+    expect(r.slug).toBe("automatiser-notes-frais");
     expect(r.metaTitle.length).toBeLessThanOrEqual(49);
     const long = sortieDepuisContenu(
       contenu(),

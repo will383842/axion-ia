@@ -230,6 +230,7 @@ const CLES_EQUIPE_ALLUMEES = [
   "equipe.ma_page_v2",
   "equipe.fenetre_rappel",
   "equipe.acces_demandes_contact",
+  "equipe.accord_provisoire_signature",
 ] as const;
 
 /** Instant figé des cas d'expiration : 70 jours après le dernier envoi (1er octobre 2026). */
@@ -1323,6 +1324,12 @@ const PAGES: PageDef[] = [
     temoin: "rend",
     neutre: "404",
   },
+  {
+    nom: "ma-page/sur-le-site",
+    charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/ma-page/sur-le-site/page") as never,
+    temoin: "rend",
+    neutre: "invalide",
+  },
 ];
 
 describe("isolation A/B : pages de l'espace", () => {
@@ -1503,7 +1510,12 @@ describe("isolation A/B : clic de garde, interrupteur « garde_demandes » ALLUM
     const limite = new Date(Date.now() + 3 * 3_600_000);
     await prisma.teamMemberDemande.updateMany({
       where: { id: { in: [dA.id, dB.id] } },
-      data: { regime: "garde_v3", gardeJusquAt: limite },
+      data: {
+        regime: "garde_v3",
+        gardeJusquAt: limite,
+        // Une vraie offre porte sa promesse client ; sans elle, la ligne est un doublon (clic refusé).
+        promesseClientAt: new Date(limite.getTime() + 3_600_000),
+      },
     });
     try {
       const { formulaireGarde } = await import(`${D}/demandes/garde-actions`);
@@ -1525,7 +1537,12 @@ describe("isolation A/B : clic de garde, interrupteur « garde_demandes » ALLUM
     } finally {
       await prisma.teamMemberDemande.updateMany({
         where: { id: { in: [dA.id, dB.id] } },
-        data: { regime: dA.regime, gardeJusquAt: null, rappelPersonneAt: null },
+        data: {
+          regime: dA.regime,
+          gardeJusquAt: null,
+          promesseClientAt: null,
+          rappelPersonneAt: null,
+        },
       });
       if (poseIci) await prisma.siteSetting.delete({ where: { key: CLE } });
       // Le cache de 30 s garderait « allumé » pour le test suivant.
@@ -2064,6 +2081,30 @@ const ACTIONS: Action[] = [
     attendu: (i) =>
       expect(i).toBe("LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/ma-page?ok=retiree"),
     ecrit: true,
+  },
+  {
+    nom: "accorderSurLeSiteAction",
+    famille: "signe-propre",
+    appel: async (c) => {
+      const { accorderSurLeSiteAction } = await import(`${D}/ma-page/sur-le-site/actions`);
+      return accorderSurLeSiteAction(
+        formulaire({
+          id: c.id,
+          jeton: c.jeton,
+          pageProvisoire: "1",
+          provisoireDepartement: "38",
+        }),
+      );
+    },
+    // Seul le chemin `deja` est testé ici : chaque apporteur semé a déjà une fiche liée (l'accord n'est plus
+    // proposable, rien n'est écrit). L'écriture réelle exigerait de délier la fiche d'un apporteur partagé par
+    // tout le fichier, ce qui fausserait les autres cas ; l'id issu du lien (jamais du formulaire) est couvert
+    // par `sur-le-site.spec.tsx`.
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/ma-page/sur-le-site?e=deja",
+      ),
+    ecrit: false,
   },
   {
     nom: "refuserMaPageAction",

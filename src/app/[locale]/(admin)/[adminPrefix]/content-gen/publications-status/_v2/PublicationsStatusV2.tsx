@@ -10,6 +10,7 @@ import { formatDateFrShort } from "@/lib/format-date-fr";
 import { bulkApproveReviews, bulkRejectReviews } from "@/server/actions/content-gen/review";
 import { retryAllFailed } from "@/server/actions/content-gen/jobs";
 import { ChargerRetouches } from "./ChargerRetouches";
+import { MentionRetouchee } from "./MentionRetouchee";
 import { rattraperPublicationsApprouvees } from "@/server/actions/content-gen/rattrapage-publication";
 import {
   AGE_MAX_ACTUALITE_JOURS,
@@ -324,7 +325,10 @@ function TableauRattrapage({
             <tbody>
               {fiches.map((f) => (
                 <tr key={f.id}>
-                  <td>{f.titre ?? "Sans titre"}</td>
+                  <td>
+                    {f.titre ?? "Sans titre"}
+                    <MentionRetouchee retoucheLe={f.retoucheLe} />
+                  </td>
                   <td>{contentTypeLabelFr(f.contentType)}</td>
                   <td>{formatDateFrShort(f.createdAt)}</td>
                   {avecRaison ? <td>{RAISON_ACTUALITE_PERIMEE}</td> : null}

@@ -276,6 +276,7 @@ export const REGLES_MARQUE_PROMPT = [
   "Aucun prix barré ni ancien prix ; aucune mention de frais de déplacement, d'hébergement ou de repas.",
   "Aucun avocat cité ni « relecture avocat ».",
   "Aucune promesse sur les marchés publics ou les appels d'offres.",
+  "Un seul appel à l'action par contenu (le bloc du gabarit est celui-là) : aucun lien de contact, de devis, de rendez-vous, d'inscription ou de journée IA dans le texte ; les liens d'information restent permis.",
   `Premier pas unique : un échange avec une personne de l'équipe (${PREMIER_CONTACT}), par la page contact ; jamais l'étiquette « Diagnostic IA », jamais de durée. Jamais de lien /appel, de Calendly, de réservation ou de paiement en ligne.`,
   "Public : toutes les organisations (TPE, PME, ETI, grands groupes, administrations et services de l'État), sans pourcentage ni priorité ; écris pour LE PUBLIC VISÉ par ce contenu et son secteur. Axion-IA.com s'occupe de la mise en place : ne jamais conseiller au lecteur de la faire seul.",
 ].join("\n- ");
@@ -309,7 +310,41 @@ const MOTIFS_MARQUE: ReadonlyArray<readonly [string, RegExp]> = [
 
 /** Détection déterministe (code, pas modèle) : rend les codes de règles de marque violées. */
 export function verifierReglesMarque(texte: string): string[] {
-  return MOTIFS_MARQUE.filter(([, motif]) => motif.test(texte)).map(([code]) => code);
+  const codes = MOTIFS_MARQUE.filter(([, motif]) => motif.test(texte)).map(([code]) => code);
+  if (compterAppelsAction(texte) > CTA_MAX) codes.push("cta_multiple");
+  return codes;
+}
+
+/** Un contenu ne porte qu'UN appel à l'action (décision de Will) ; le bloc du gabarit compte. */
+const CTA_MAX = 1;
+
+// Pages d'invitation à agir (contact, devis, rendez-vous, inscription, journée IA), segment exact,
+// avec ou sans préfixe de langue. Un lien d'information (ressource, blog, formation) ne compte pas.
+const CHEMINS_CTA = new Set([
+  "contact",
+  "demande-devis",
+  "request-quote",
+  "rendez-vous",
+  "inscription",
+  "journee-ia",
+]);
+const HOTES_SITE = new Set(["axion-ia.com", "www.axion-ia.com"]);
+
+function estLienAppelAction(href: string): boolean {
+  const h = href.trim().toLowerCase();
+  if (/^(?:mailto|tel):/.test(h)) return true;
+  const m = /^https?:\/\/([^/?#]*)/.exec(h);
+  if (m && !HOTES_SITE.has(m[1] ?? "")) return false;
+  const chemin = h.replace(/^https?:\/\/[^/?#]*/, "").split(/[?#]/)[0] ?? "";
+  const segments = chemin.split("/").filter(Boolean);
+  if (segments[0] === "fr" || segments[0] === "en") segments.shift();
+  return segments.length === 1 && CHEMINS_CTA.has(segments[0]!);
+}
+
+/** Nombre de liens (ou boutons) d'invitation à agir dans un fragment HTML. */
+export function compterAppelsAction(html: string): number {
+  const liens = hrefsDe(html).filter(estLienAppelAction).length;
+  return liens + (html.match(/<button(?=[\s/>])/gi)?.length ?? 0);
 }
 
 /**

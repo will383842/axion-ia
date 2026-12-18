@@ -159,6 +159,8 @@ function ListeAFaire({ demandes, maintenant }: { demandes: DemandeEspace[]; main
       (d) =>
         d.garde?.gardeJusquAt &&
         d.garde.gardeJusquAt.getTime() > maintenant.getTime() &&
+        // Un doublon (sans promesse client) n'est pas une offre à prendre : pas dans « Offres en cours ».
+        d.garde.promesseClientAt !== null &&
         !d.garde.rappelPersonneAt &&
         !d.garde.repriseAt,
     )
@@ -199,6 +201,7 @@ export function VueDemandesV10({
   maintenant,
   contexte,
   rappelCoche = false,
+  avecCaseRappel = true,
 }: {
   dossier: DossierVue;
   /** `null` : la lecture a échoué (état d'erreur avec « Réessayer »). */
@@ -207,6 +210,8 @@ export function VueDemandesV10({
   contexte: ContexteEspace;
   /** Case « rappel une heure avant la fin d'une offre » : état enregistré (non cochée par défaut). */
   rappelCoche?: boolean;
+  /** Interrupteur de l'offre éteint : plus aucun rappel ne part, la case n'est pas montrée. */
+  avecCaseRappel?: boolean;
 }): React.JSX.Element {
   return (
     <EspaceCadre
@@ -222,7 +227,7 @@ export function VueDemandesV10({
         {demandes?.some((d) => d.garde) ? (
           <>
             <ListeAFaire demandes={demandes} maintenant={maintenant} />
-            {contexte.mode === "apporteur" ? (
+            {contexte.mode === "apporteur" && avecCaseRappel ? (
               <CaseRappelGarde id={dossier.id} jeton={contexte.jeton} coche={rappelCoche} />
             ) : null}
           </>

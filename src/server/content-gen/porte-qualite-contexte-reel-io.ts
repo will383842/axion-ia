@@ -20,9 +20,21 @@ import {
   type PortsDeclaration,
 } from "./porte-qualite/declarer-intention";
 import { testerLienSite, type FetchLien } from "./porte-qualite/test-lien";
+import { ID_FAQ_NON_COMPAREE } from "./porte-qualite/criteres/unicite";
 import type { ContenuPorte, ContextePorte, VoisinSemantique } from "./porte-qualite/types";
 
 const VOISINS_RETENUS = 5;
+
+/**
+ * Interrupteur de la comparaison avec la FAQ publiée. ABSENT (ou toute valeur autre que « true ») =
+ * comportement actuel : la FAQ est comparée. Exactement « true » = FAQ NON comparée : aucun appel
+ * d'embeddings pour elle, aucun voisin de type faq.
+ */
+export const VARIABLE_FAQ_DESACTIVEE = "CONTENT_PORTE_B06_FAQ_DESACTIVEE";
+
+export function faqDesactivee(env: Readonly<Record<string, string | undefined>> = process.env) {
+  return env[VARIABLE_FAQ_DESACTIVEE] === "true";
+}
 
 function urlSite(): string {
   return process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://axion-ia.com";
@@ -92,7 +104,18 @@ async function voisinsReels(
   // ne neutralise pas B06 pour les articles et la file. On le journalise et on le dit en preuve.
   let faq: ReadonlyArray<VoisinSemantique>;
   try {
-    faq = await voisinsFaq(vecteur);
+    if (faqDesactivee()) {
+      // Interrupteur actif : faq=[] est voulu, mais jamais silencieux (le journal dit pourquoi la FAQ manque).
+      console.warn(
+        JSON.stringify({
+          event: "porte_qualite.b06_faq_desactivee",
+          variable: VARIABLE_FAQ_DESACTIVEE,
+        }),
+      );
+      faq = [];
+    } else {
+      faq = await voisinsFaq(vecteur);
+    }
   } catch (e) {
     console.warn(
       JSON.stringify({
@@ -100,7 +123,7 @@ async function voisinsReels(
         erreur: e instanceof Error ? e.message : String(e),
       }),
     );
-    faq = [{ id: "FAQ non comparée", type: "faq", url: null, etat: "publie", cosinus: 0 }];
+    faq = [{ id: ID_FAQ_NON_COMPAREE, type: "faq", url: null, etat: "publie", cosinus: 0 }];
   }
   return [...publies, ...faq, ...(await voisinsEnFile(jobId, vecteur))];
 }
@@ -116,8 +139,9 @@ export const FAQ_MAX = 3000;
  * cette levée (la FAQ n'est qu'une alerte) et la remplace par une preuve « FAQ non comparée ».
  *
  * Après un redémarrage du processus, le cache est vide : tous les vecteurs de la FAQ sont
- * recalculés (par lots de TAILLE_LOT) au premier contrôle, puis servis par le cache. Coût accepté,
- * pas de persistance (pas de migration). `CACHE_MAX` doit rester ≥ 2 × (FAQ_MAX + FILE_MAX).
+ * recalculés (par lots de TAILLE_LOT) au premier contrôle, puis servis par le cache, dans la limite
+ * de `EMBEDDINGS_MAX_PAR_DEMARRAGE` textes par démarrage (au-delà : la FAQ est « non comparée »).
+ * Pas de persistance (pas de migration). `CACHE_MAX` doit rester ≥ 2 × (FAQ_MAX + FILE_MAX).
  */
 async function voisinsFaq(
   vecteur: ReadonlyArray<number>,
@@ -141,6 +165,7 @@ async function voisinsFaq(
         bodyText: texteDe(nettoyer(l.answerFr)),
       }),
     ),
+    { plafonne: true },
   );
   // Les plus proches seulement (comme les articles) ; un vecteur illisible reste en tête (NaN).
   return voisinsLesPlusProches(

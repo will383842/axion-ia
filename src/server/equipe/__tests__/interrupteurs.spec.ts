@@ -146,9 +146,9 @@ describe("écriture", () => {
   });
 });
 
-it("(10) 43 clés, toutes préfixées equipe.", () => {
+it("(10) 44 clés, toutes préfixées equipe.", () => {
   const v = Object.values(CLES_EQUIPE);
-  expect(v.length).toBe(43);
+  expect(v.length).toBe(44);
   expect(v).toContain("equipe.apporteur_affiche_journee_ia");
   expect(v).toContain("equipe.kit_google_fiche_officielle");
   expect(v).toContain("equipe.page_fondateur_v2");
@@ -158,6 +158,19 @@ it("(10) 43 clés, toutes préfixées equipe.", () => {
   expect(v).toContain("equipe.examen_pages");
   expect(v.every((c) => c.startsWith("equipe."))).toBe(true);
   expect(v).not.toContain("equipe.email_page_en_ligne");
+});
+
+describe("mention « nouvel arrivant » : derrière son interrupteur, ÉTEINT par défaut", () => {
+  it("la clé existe, avec un libellé, hors de l'allumage des pages, et est éteinte sans ligne", async () => {
+    expect(CLES_EQUIPE.nouvelArrivant).toBe("equipe.nouvel_arrivant");
+    expect(ALLUMAGE_PAGES_COLLABORATEURS as readonly string[]).not.toContain(
+      "equipe.nouvel_arrivant",
+    );
+    expect(LIBELLES_INTERRUPTEURS[CLES_EQUIPE.nouvelArrivant].nom).toMatch(/Vient de rejoindre/);
+    h.lignes = [];
+    const r = await lireInterrupteursEquipe([CLES_EQUIPE.nouvelArrivant]);
+    expect(r[CLES_EQUIPE.nouvelArrivant].actif).toBe(false);
+  });
 });
 
 describe("socle page provisoire, affectation et suivi : cinq interrupteurs ÉTEINTS par défaut", () => {

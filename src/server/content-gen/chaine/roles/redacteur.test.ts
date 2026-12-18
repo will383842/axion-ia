@@ -292,6 +292,24 @@ describe("redigerArticle (R4)", () => {
     expect(ok.problemes.map((p) => p.probleme)).not.toContain("regle_de_marque");
   });
 
+  it("refuse plus d'un appel à l'action sur l'ensemble du corps, accepte un seul", async () => {
+    const cta = (h: string) => `<p><a href="${h}">Nous écrire</a> ${mots(10)}</p>`;
+    const un = await redigerArticle(
+      entree(),
+      appelant({ bodyHtml: corpsValide() + cta("/contact") }),
+      new CompteurCout(),
+    );
+    if (un.verdict !== "redige") throw new Error();
+    expect(un.problemes.map((p) => p.probleme)).not.toContain("regle_de_marque");
+    const deux = await redigerArticle(
+      entree(),
+      appelant({ bodyHtml: corpsValide() + cta("/contact") + cta("/journee-ia") }),
+      new CompteurCout(),
+    );
+    if (deux.verdict !== "redige") throw new Error();
+    expect(deux.problemes.map((p) => p.probleme)).toContain("regle_de_marque");
+  });
+
   it("n'accepte en FAQ que des questions du brief ; omise sous 4 questions, jamais comblée", async () => {
     const r = await redigerArticle(
       entree(),

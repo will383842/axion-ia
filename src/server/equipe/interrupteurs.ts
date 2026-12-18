@@ -75,6 +75,8 @@ export const CLES_EQUIPE = {
   gardeDemandes: "equipe.garde_demandes",
   /** « Ma page » : droit d'accès du collaborateur sur les demandes de contact (liste, export, demande d'effacement = mise à l'écart). Éteint par défaut. */
   accesDemandesContact: "equipe.acces_demandes_contact",
+  /** Mention « Vient de rejoindre Axion-IA.com » (60 jours après la contresignature) sur les cartes et la page. Éteint par défaut. */
+  nouvelArrivant: "equipe.nouvel_arrivant",
 } as const;
 
 export type CleEquipe = (typeof CLES_EQUIPE)[keyof typeof CLES_EQUIPE];
@@ -343,6 +345,12 @@ export const LIBELLES_INTERRUPTEURS: Record<
   CleEquipe,
   { nom: string; allume: string; eteint: string }
 > = {
+  [CLES_EQUIPE.nouvelArrivant]: {
+    nom: "Mention « Vient de rejoindre Axion-IA.com »",
+    allume:
+      "point framboise et mention sur les cartes, la liste, la légende et la page de la personne, 60 jours après la contresignature",
+    eteint: "aucune mention, cartes et pages inchangées",
+  },
   [CLES_EQUIPE.accordProvisoireSignature]: {
     nom: "Page provisoire : case à la signature",
     allume:

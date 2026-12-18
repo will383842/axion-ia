@@ -66,10 +66,14 @@ beforeEach(() => {
 
 import { TAILLE_LOT } from "../../vecteurs-file";
 import { FAQ_MAX, FILE_MAX } from "../../porte-qualite-contexte-reel-io";
-import { CACHE_MAX } from "../../vecteurs-file";
+import {
+  CACHE_MAX,
+  EMBEDDINGS_MAX_PAR_DEMARRAGE,
+  __fixerPlafondEmbeddings,
+} from "../../vecteurs-file";
 
 describe("B06 : FAQ publiée au-delà de la borne", () => {
-  it("plus de FAQ_MAX questions publiées : la source lève (indisponible), jamais ok", async () => {
+  it("plus de FAQ_MAX questions publiées : la FAQ est signalée « non comparée » (alerte seulement), jamais un « ok » trompeur", async () => {
     faqFind.mockResolvedValue(faq(FAQ_MAX + 1));
     const r = await portsContexteReel().voisins(contenu as never, "cur");
     // La FAQ n'étant qu'une alerte, B06 garde les articles et la file : preuve « non comparée ».
@@ -77,6 +81,8 @@ describe("B06 : FAQ publiée au-delà de la borne", () => {
     expect(embedVoyageBatch).not.toHaveBeenCalled();
   });
   it("exactement FAQ_MAX questions : comparées en entier", async () => {
+    // Le plafond d'embeddings par démarrage (1 000) est levé : ce test porte sur la borne FAQ_MAX.
+    __fixerPlafondEmbeddings(FAQ_MAX);
     faqFind.mockResolvedValue(faq(FAQ_MAX));
     await expect(portsContexteReel().voisins(contenu as never, "cur")).resolves.toBeDefined();
     expect(embedVoyageBatch).toHaveBeenCalledTimes(Math.ceil(FAQ_MAX / TAILLE_LOT));
@@ -84,5 +90,32 @@ describe("B06 : FAQ publiée au-delà de la borne", () => {
   it("le cache de vecteurs tient au moins 2 × (FAQ_MAX + FILE_MAX)", () => {
     expect(FAQ_MAX).toBe(3000);
     expect(CACHE_MAX).toBeGreaterThanOrEqual(2 * (FAQ_MAX + FILE_MAX));
+  });
+});
+
+describe("B06 : plafond d'embeddings par démarrage", () => {
+  it("le plafond est de 1 000 textes", () => {
+    expect(EMBEDDINGS_MAX_PAR_DEMARRAGE).toBe(1000);
+  });
+  it("une FAQ de 1 500 questions à froid : jamais plus de 1 000 textes envoyés, FAQ « non comparée »", async () => {
+    faqFind.mockResolvedValue(faq(1500));
+    const r = await portsContexteReel().voisins(contenu as never, "cur");
+    const envoyes = embedVoyageBatch.mock.calls.reduce((n, c) => n + (c[0] as string[]).length, 0);
+    expect(envoyes).toBeLessThanOrEqual(EMBEDDINGS_MAX_PAR_DEMARRAGE);
+    expect(r.filter((v) => v.type === "faq").map((v) => v.id)).toEqual(["FAQ non comparée"]);
+  });
+  it("le compteur est cumulé entre les appels : le plafond mord au contrôle suivant", async () => {
+    faqFind.mockResolvedValue(faq(640));
+    await portsContexteReel().voisins(contenu as never, "cur"); // 640 textes
+    faqFind.mockResolvedValue(
+      faq(1280)
+        .slice(640)
+        .map((f) => ({ ...f, questionFr: `Autre ${f.id}` })),
+    );
+    embedVoyageBatch.mockClear();
+    const r = await portsContexteReel().voisins(contenu as never, "cur"); // 640 de plus > 1 000
+    const envoyes = embedVoyageBatch.mock.calls.reduce((n, c) => n + (c[0] as string[]).length, 0);
+    expect(640 + envoyes).toBeLessThanOrEqual(EMBEDDINGS_MAX_PAR_DEMARRAGE);
+    expect(r.some((v) => v.type === "faq" && v.id === "FAQ non comparée")).toBe(true);
   });
 });

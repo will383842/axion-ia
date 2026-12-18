@@ -27,4 +27,15 @@ describe("deposerArticle avec autresPages", () => {
     });
     expect(r.issue).toBe("essai");
   });
+  it("lecture des autres pages en échec : échec fermé, le dépôt lève et rien n'est créé", async () => {
+    const { ports, creer } = portsFactices({
+      autresPages: async () => {
+        throw new Error("base indisponible");
+      },
+    });
+    await expect(
+      deposerArticle(ports, [SUJET], { id: SUJET.id, markdown: markdownValide(), ecrire: true }),
+    ).rejects.toThrow("base indisponible");
+    expect(creer).not.toHaveBeenCalled();
+  });
 });
