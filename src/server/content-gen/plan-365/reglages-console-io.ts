@@ -56,6 +56,8 @@ import {
   preControleSujet,
 } from "./plan-365";
 import { lireBudgetPlan365 } from "./plan-365-io";
+import { lireDerniereIssuePlan365, type DerniereIssuePlan365 } from "./derniere-issue-io";
+import { PREFIXE_SUSPENSION_PLAN, type BudgetCout } from "./reprise";
 import {
   DRAPEAU_PUBLICATION_AUTO_PLAN_365,
   publicationAutoPlan365Allumee,
@@ -155,6 +157,14 @@ export interface EcranPlan2027 {
   readonly origineParJour: "console" | "environnement" | "defaut";
   /** Valeur de CONTENT_PLAN_365_PAR_JOUR présente mais hors bornes (donc ignorée), sinon null. */
   readonly parJourEnvIgnore: string | null;
+  /** Issue du dernier tick du plan (null : aucun tick enregistré ou lecture impossible). */
+  readonly derniereIssue: DerniereIssuePlan365 | null;
+  /** Jobs du plan reportés par la chaîne (en file, `chaine_reportee`). */
+  readonly reportes: number;
+  /** Jobs du plan suspendus à la main (retour arrière). */
+  readonly suspendus: number;
+  /** Budget restant du jour et du mois ; `non_applicable` hors chemin Claude ; null = illisible. */
+  readonly budgetRestant: BudgetCout | "non_applicable" | null;
 }
 
 function nombreOuNull(v: unknown): number | null {
@@ -258,6 +268,14 @@ export async function lireEcranPlan2027(
           "Voie inconnue : l'état des interrupteurs du serveur n'est pas connu (le worker n'a pas écrit ses drapeaux récemment).",
       };
   const pub = appliquePublication(entrees);
+  const budgetRestant = await lireBudgetPlan365(maintenant);
+  const derniereIssue = await lireDerniereIssuePlan365().catch(() => null);
+  const reportes = lignesPlan.filter(
+    (l) => l.status === "queued" && (l.errorMessage ?? "").startsWith("chaine_reportee"),
+  ).length;
+  const suspendus = lignesPlan.filter(
+    (l) => l.status === "cancelled" && (l.errorMessage ?? "").startsWith(PREFIXE_SUSPENSION_PLAN),
+  ).length;
   const parJourEnvIgnore = parJourEnvHorsBornes(env[ENV_PLAN_365_PAR_JOUR]);
   return {
     etat: etatPlan2027({ coupeCircuitEnvAllume, reglages, serveurInconnu: !serveur.connu }),
@@ -276,7 +294,7 @@ export async function lireEcranPlan2027(
         publicationAutoPlan365Allumee(env),
       ),
       budgetUsd: bud.valeur ?? 0,
-      budgetRestant: await lireBudgetPlan365(maintenant),
+      budgetRestant,
       relectureObligatoire: relectureBrideLePlan(politiques, publicationAutoPlan365Allumee(env)),
       articlesMaxJourSousRelecture: ARTICLES_MAX_JOUR_DEFAUT,
       voie,
@@ -292,6 +310,10 @@ export async function lireEcranPlan2027(
           ? "environnement"
           : "defaut",
     parJourEnvIgnore,
+    derniereIssue,
+    reportes,
+    suspendus,
+    budgetRestant,
     coupeCircuitEnvAllume,
     reglages,
     parJourAffiche: parJourPlan,

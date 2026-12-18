@@ -6,7 +6,6 @@
  * jour de Paris, jamais le même sujet deux fois, une place du plafond global du jour.
  */
 
-import { dayKeyInParis } from "@/lib/calendar-grid";
 import { detecterInterditsSurface } from "@/lib/contenu/interdits-publication";
 import { FILE_RELECTURE_MAX } from "../chaine/journee";
 import { slugSeo } from "../chaine/branchement/slug-seo";
@@ -34,7 +33,10 @@ import {
   parJourEffectif,
   type ReglagesPlan2027,
 } from "./reglages-console";
+import { debutJourParis, jourParis, msDepuisDebutJourParis } from "./jour";
 import type { SujetPlan365 } from "./types";
+
+export { debutJourParis, jourParis, msDepuisDebutJourParis };
 
 export const INTERRUPTEUR_PLAN_365 = "CONTENT_PLAN_365";
 export const PREFIXE_CLE_PLAN_365 = "plan365:v1:";
@@ -91,27 +93,23 @@ export function cleIdempotencePlan365(id: string): string {
   return `${PREFIXE_CLE_PLAN_365}${id}`;
 }
 
-export function jourParis(maintenant: Date): string {
-  return dayKeyInParis(maintenant);
-}
-
 /**
- * Minuit (heure de Paris) du jour civil de `maintenant`, en instant UTC. Écrit ici plutôt
- * qu'importé du domaine Qualiopi (cloisonnement). À minuit UTC, Paris affiche 01:00 (hiver)
- * ou 02:00 (été) : c'est le décalage ; le changement d'heure a lieu la nuit à 2-3 h.
+ * Cadence effective par jour : la demande du plan, bornée par la capacité de la voie API de la
+ * chaîne quand elle traite les jobs du plan (`null` = la chaîne ne les traite pas : pas de borne).
+ * Sans cette borne, le plan enfile plus que la voie n'en accepte (2 par jour par défaut) et le
+ * surplus part en « chaine_reportee », invisible.
  */
-export function debutJourParis(maintenant: Date): Date {
-  const minuitUtc = new Date(`${jourParis(maintenant)}T00:00:00.000Z`);
-  const [h, m] = new Intl.DateTimeFormat("fr-FR", {
-    timeZone: "Europe/Paris",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  })
-    .format(minuitUtc)
-    .split(":")
-    .map(Number);
-  return new Date(minuitUtc.getTime() - ((h ?? 0) * 60 + (m ?? 0)) * 60_000);
+export function cadenceEffectivePlan365(
+  parJour: number,
+  capaciteVoieApi: number | null,
+): { readonly parJour: number; readonly borneeParVoieApi: boolean } {
+  if (capaciteVoieApi === null || !Number.isFinite(capaciteVoieApi)) {
+    return { parJour, borneeParVoieApi: false };
+  }
+  const capacite = Math.max(0, Math.floor(capaciteVoieApi));
+  return capacite < parJour
+    ? { parJour: capacite, borneeParVoieApi: true }
+    : { parJour, borneeParVoieApi: false };
 }
 
 /** Minuit (heure de Paris) du 1er du mois courant, en instant UTC. */
@@ -369,6 +367,29 @@ export interface PortsPlan365 {
   readonly budget: () => Promise<BudgetCout | "non_applicable" | null>;
   readonly derniereSignatureAlerte: () => Promise<string | null>;
   readonly alerter: (signature: string, resume: ResumeEtatPlan, jour: string) => Promise<void>;
+  /**
+   * Capacité de la voie API de la chaîne (contenus par jour) quand elle traite les jobs du plan,
+   * `null` sinon (facultatif : absent = pas de borne). Une erreur de lecture vaut `null` côté réel.
+   */
+  readonly capaciteVoieApi?: () => Promise<number | null>;
+  /**
+   * Jobs du plan en file (`queued`) dont le message commence par `chaine_reportee` : ils se
+   * réveillent seuls à 7 h et prennent une place de la voie API sans passer par le plan
+   * (facultatif : absent = 0). Une erreur de lecture vaut 0 côté appelant.
+   */
+  readonly compterReportesVoieApi?: (debutJour: Date) => Promise<number>;
+  /**
+   * Places Redis du jour moins les jobs du plan créés aujourd'hui (déjà comptés par
+   * `compterPlanCreesDepuis` et le verrou) ; les reprises d'un job d'un jour précédent sont aussi
+   * exclues (déjà au verrou). `null` = lecture impossible (facultatif : absent = 0).
+   */
+  readonly placesPrisesHorsPlanAujourdhui?: (debutJour: Date) => Promise<number | null>;
+  /** Mémorise la dernière issue du tick (facultatif ; ne fait jamais échouer le tick). */
+  readonly enregistrerIssue?: (
+    r: IssueTickDetaillee,
+    jour: string,
+    maintenant: Date,
+  ) => Promise<void>;
   readonly journal: (evenement: string, detail: Record<string, unknown>) => void;
   /**
    * Réglages de la console (interrupteur, sujets par jour). Absent = comportement d'avant
@@ -388,12 +409,20 @@ export type IssueTickPlan365 =
   | "enfile"
   | "repris"
   | "budget_insuffisant"
+  /** La voie API de la chaîne n'accepte aucun contenu aujourd'hui (réglage à 0). */
+  | "voie_api_fermee"
+  /** Les places de la voie API du jour sont déjà prises par des jobs reportés (ils passent d'abord). */
+  | "reportes_prioritaires"
+  /** Le tick a levé une exception (relancée) : l'issue est mémorisée pour l'écran. */
+  | "erreur"
   | "tous_ecartes";
 
 export interface IssueTickDetaillee {
   readonly issue: IssueTickPlan365;
   readonly placesConsommees: 0 | 1;
   readonly id?: string;
+  /** Précision lisible (jamais de texte de contenu) : raison du budget, cadence bornée… */
+  readonly detail?: string;
 }
 
 /**
@@ -408,7 +437,37 @@ export async function tickPlan365(
   plan: ReadonlyArray<SujetPlan365>,
   placesDuJour: number,
 ): Promise<IssueTickDetaillee> {
-  const r = await tickInterne(ports, plan, placesDuJour);
+  let r: IssueTickDetaillee;
+  try {
+    r = await tickInterne(ports, plan, placesDuJour);
+  } catch (e) {
+    // L'écran doit voir l'échec (sinon il garde l'issue d'avant) ; l'exception est relancée telle quelle.
+    const message = e instanceof Error ? e.message : String(e);
+    if (ports.enregistrerIssue) {
+      try {
+        const maintenant = ports.maintenant();
+        await ports.enregistrerIssue(
+          { issue: "erreur", placesConsommees: 0, detail: message.slice(0, 200) },
+          jourParis(maintenant),
+          maintenant,
+        );
+      } catch {
+        // une écriture perdue ne masque jamais l'exception d'origine
+      }
+    }
+    throw e;
+  }
+  if (r.issue !== "eteint" && ports.enregistrerIssue) {
+    // Mémorisée pour l'écran ; une écriture perdue ne fait jamais échouer le tick.
+    try {
+      const maintenant = ports.maintenant();
+      await ports.enregistrerIssue(r, jourParis(maintenant), maintenant);
+    } catch (e) {
+      ports.journal("plan365_issue_non_enregistree", {
+        erreur: e instanceof Error ? e.message : String(e),
+      });
+    }
+  }
   if (r.issue !== "eteint") {
     // Le signalement ne fait jamais échouer le tick : une alerte perdue vaut mieux qu'un sujet perdu.
     try {
@@ -475,8 +534,75 @@ async function tickInterne(
   const cadence = cadencePlan365(ports.env);
   const { avanceJours } = cadence;
   // Plafond de 20 imposé par le code, quelle que soit la source (console, environnement).
-  const parJour = reglages ? parJourEffectif(reglages, cadence.parJour) : cadence.parJour;
+  const parJourDemande = reglages ? parJourEffectif(reglages, cadence.parJour) : cadence.parJour;
   const maintenant = ports.maintenant();
+  // La voie API de la chaîne borne la cadence (lecture fermée : illisible = pas de borne ajoutée
+  // ici, la voie API reporte elle-même le surplus, ce qui reste visible dans la vue).
+  let capacite: number | null = null;
+  if (ports.capaciteVoieApi) {
+    try {
+      capacite = await ports.capaciteVoieApi();
+    } catch {
+      capacite = null;
+    }
+  }
+  // Capacité RESTANTE = capacité - places déjà prises aujourd'hui HORS jobs du plan (déjà comptés par
+  // `compterPlanCreesDepuis` et le verrou du jour ; compteur Redis : les reportés
+  // réveillés à 7 h y sont passés et ne figurent plus « en file ») - reportés qui se réveillent
+  // encore aujourd'hui (en file, reportés AVANT aujourd'hui ; ceux reportés aujourd'hui se
+  // réveillent demain). Lecture illisible = 0 : le surplus reste alors reporté par la voie API,
+  // visible dans la vue, et le tick n'est jamais bloqué par une panne de lecture.
+  let reportesEnFile = 0;
+  let placesPrises = 0;
+  if (capacite !== null) {
+    if (ports.compterReportesVoieApi) {
+      try {
+        reportesEnFile = Math.max(
+          0,
+          await ports.compterReportesVoieApi(debutJourParis(maintenant)),
+        );
+      } catch {
+        reportesEnFile = 0;
+      }
+    }
+    if (ports.placesPrisesHorsPlanAujourdhui) {
+      try {
+        placesPrises = Math.max(
+          0,
+          (await ports.placesPrisesHorsPlanAujourdhui(debutJourParis(maintenant))) ?? 0,
+        );
+      } catch {
+        placesPrises = 0;
+      }
+    }
+  }
+  const capaciteEffective =
+    capacite === null || !Number.isFinite(capacite)
+      ? capacite
+      : Math.max(0, Math.floor(capacite) - placesPrises - reportesEnFile);
+  const { parJour, borneeParVoieApi } = cadenceEffectivePlan365(parJourDemande, capaciteEffective);
+  if (borneeParVoieApi) {
+    ports.journal("plan365_cadence_bornee_voie_api", {
+      demande: parJourDemande,
+      capacite: parJour,
+      reportes: reportesEnFile,
+      placesPrises,
+    });
+    if (parJour < 1) {
+      if (reportesEnFile > 0 || placesPrises > 0) {
+        return {
+          issue: "reportes_prioritaires",
+          placesConsommees: 0,
+          detail: `${placesPrises} place(s) déjà prise(s) aujourd'hui et ${reportesEnFile} contenu(x) reporté(s) qui se réveillent occupent la voie API (capacité ${capacite}) : ils passent d'abord`,
+        };
+      }
+      return {
+        issue: "voie_api_fermee",
+        placesConsommees: 0,
+        detail: `la voie API n'accepte aucun contenu par jour (${parJourDemande} demandés)`,
+      };
+    }
+  }
   if ((await ports.compterPlanCreesDepuis(debutJourParis(maintenant))) >= parJour) {
     return { issue: "deja_fait_aujourdhui", placesConsommees: 0 };
   }
@@ -491,6 +617,10 @@ async function tickInterne(
     return { issue: "rien_a_faire", placesConsommees: 0 };
   }
 
+  // Réserve pilotage (RESERVE_PILOTAGE_JOUR_USD, 2 $) : volontairement NON déduite ici. Le reste du
+  // jour compare le plafond « jour » du chemin blog à la dépense des seuls jobs de contenu
+  // (`sommeAnthropicUsd(..., true)`) ; la dépense de pilotage n'y est pas comptée, donc la réserve
+  // n'est pas entamée par ce reste. La chaîne, elle, déduit la réserve d'un budget global.
   // Pas d'enfilement (ni de reprise) si le budget restant ne permet pas un article : le sujet
   // reste dû, rien n'est consommé, aucun job ne naît pour mourir au premier appel.
   const budget = budgetPermetUnArticle(await ports.budget());
@@ -500,11 +630,18 @@ async function tickInterne(
       repris: aReprendre.length,
       dus: dus.length,
     });
-    return { issue: "budget_insuffisant", placesConsommees: 0 };
+    return {
+      issue: "budget_insuffisant",
+      placesConsommees: 0,
+      // La raison (illisible ou insuffisant) est toujours donnée à l'écran.
+      detail: budget.raison,
+    };
   }
 
   // Lecture fermée AVANT le verrou : une erreur passagère ici fait lever le tick sans
   // avoir pris le jour (D2), rien n'est enfilé.
+  // Un échec de lecture ci-dessous lève le tick (rien d'enfilé). À l'inverse, une lecture ouverte
+  // de la capacité (`null`) laisse passer le surplus, qui finit en `chaine_reportee` côté voie API.
   const publies = await ports.articlesPublies();
   const enFile = ports.contenusEnFile ? await ports.contenusEnFile() : [];
   const autresPages = ports.autresPages ? await ports.autresPages() : [];

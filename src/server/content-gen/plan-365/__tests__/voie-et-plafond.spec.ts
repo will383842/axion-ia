@@ -260,7 +260,8 @@ describe("plafond de génération du plan : la bride de 3 suit PUBLICATION_AUTO"
         budgetRestant: { resteJourUsd: 3, resteMoisUsd: 50 },
       }),
     );
-    expect(horsChaine.limites.find((l) => l.nom === "Budget par jour")?.valeur).toBe(2);
+    // 3 $ restants à 3 $ estimés par article (COUT_ARTICLE_ESTIME_USD) = 1 article.
+    expect(horsChaine.limites.find((l) => l.nom === "Budget par jour")?.valeur).toBe(1);
     const illisible = plafondEffectifPlan(entrees({ parJourPlan: 20, budgetRestant: null }));
     expect(illisible.limites.find((l) => l.nom === "Budget par jour")?.valeur).toBe(0);
   });

@@ -72,6 +72,28 @@ export default async function Plan2027Page({ params }: PageProps): Promise<React
       </AdminCard>
 
       <AdminCard>
+        <h2>Dernier passage et budget</h2>
+        <ul>
+          <li>
+            Dernière issue :{" "}
+            {e.derniereIssue
+              ? `${e.derniereIssue.issue}${e.derniereIssue.id ? ` (${e.derniereIssue.id})` : ""} le ${e.derniereIssue.heure}${e.derniereIssue.detail ? ` — ${e.derniereIssue.detail}` : ""}`
+              : "aucun passage enregistré"}
+          </li>
+          <li>Reportés par la chaîne : {e.reportes}</li>
+          <li>Suspendus à la main : {e.suspendus}</li>
+          <li>
+            Budget restant :{" "}
+            {e.budgetRestant === null
+              ? "illisible"
+              : e.budgetRestant === "non_applicable"
+                ? "ne s'applique pas (hors Claude)"
+                : `${e.budgetRestant.resteJourUsd} $ aujourd'hui, ${e.budgetRestant.resteMoisUsd} $ ce mois`}
+          </li>
+        </ul>
+      </AdminCard>
+
+      <AdminCard>
         <h2>Plafonds</h2>
         <PlafondsPlan
           parJour={e.plafonds.planParJour.valeur}

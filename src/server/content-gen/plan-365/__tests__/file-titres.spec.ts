@@ -64,3 +64,20 @@ describe("file des titres (lecture seule)", () => {
     expect(TITRES_2027_PRIORITE[0]!.id).toBe("C492");
   });
 });
+
+describe("file des titres : abandon de la chaîne et suspension", () => {
+  it("abandon_chaine et suspendu sont bloqués avec leur raison, jamais « à faire »", () => {
+    const jobs = new Map<string, JobTitreVue>([
+      ["C1", { ...job("C1", "cancelled"), errorMessage: "plan365_suspendu : retour arrière" }],
+      ["C2", { ...job("C2", "failed"), errorMessage: "chaine_abandon_plafond de coût" }],
+    ]);
+    const l = construireFileTitres({
+      titres: [s(1, "2026-12-01"), s(2, "2026-12-01")],
+      jobsParSujet: jobs,
+      maintenant: new Date("2026-12-10T10:00:00Z"),
+    });
+    expect(l.map((x) => x.etat)).toEqual(["bloque", "bloque"]);
+    expect(l[0]!.detail).toMatch(/suspendu/);
+    expect(l[1]!.detail).toMatch(/abandonné par la chaîne/);
+  });
+});
