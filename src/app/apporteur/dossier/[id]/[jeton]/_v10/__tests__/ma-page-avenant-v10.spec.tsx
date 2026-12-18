@@ -93,7 +93,9 @@ describe("Mon avenant", () => {
     const t = texte(renderToStaticMarkup(<VueMonAvenantV10 ctx={CTX} />));
     expect(t).toContain("de 9 h à 16 h (16 h exclu)");
     expect(t).toContain("jusqu'à 18 h le jour même");
-    expect(t).toContain("avant 9 h comprise");
+    expect(t).toContain("y compris avant 9 h, le week-end et un jour férié");
+    expect(t).not.toContain("avant 9 h comprise");
+    expect(t.match(/heure de Paris/g)?.length).toBe(1);
     expect(t).toContain("jusqu'à 11 h le jour ouvré suivant");
     expect(t).toContain("en option un rappel 1 h avant");
     expect(t).toContain("Il est désactivé par défaut");

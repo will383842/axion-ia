@@ -12,10 +12,10 @@ export const TEXTES_AVENANT_V10 = {
       "Pour les demandes reçues par votre page, vous avez une offre de priorité : un délai simple pour prendre la demande, sans aucune obligation de rappeler.",
   },
   regle: {
-    titre: "Le délai de réponse",
+    titre: "Le délai de réponse (heure de Paris)",
     lignes: [
       "Demande reçue un jour ouvré de 9 h à 16 h (16 h exclu) : offre de priorité jusqu'à 18 h le jour même.",
-      "Demande reçue à tout autre moment, avant 9 h comprise : offre de priorité jusqu'à 11 h le jour ouvré suivant (heure de Paris).",
+      "Demande reçue à tout autre moment (y compris avant 9 h, le week-end et un jour férié) : offre de priorité jusqu'à 11 h le jour ouvré suivant.",
       "Pour prendre la demande, il suffit de la prendre dans votre espace avant l'heure limite : vous n'avez aucune obligation de rappeler.",
       "Si vous le souhaitez, vous pouvez activer en option un rappel 1 h avant l'heure limite. Il est désactivé par défaut.",
     ],
