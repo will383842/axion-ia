@@ -8,15 +8,23 @@ export function BoutonRappel({
   demandeId,
   entreprise,
   retour,
+  message,
 }: {
   id: string;
   jeton: string;
   demandeId: string;
   entreprise: string;
   retour: string;
+  /** Message rendu par l'action pour cette demande (refus), sinon rien. */
+  message?: string | null;
 }) {
   return (
     <div className="mt-3">
+      {message ? (
+        <p role="alert" className="text-terracotta-deep mb-2 text-[16px] font-bold">
+          {message}
+        </p>
+      ) : null}
       <details className="border-border rounded-xl border bg-white">
         <summary className="text-terracotta-deep flex min-h-[48px] cursor-pointer items-center px-4 text-[17px] font-bold">
           {T.bouton}

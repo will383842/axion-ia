@@ -12,6 +12,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 
 import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature";
@@ -23,6 +24,7 @@ import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupte
 import { ISSUE_ACCEPTEE, REGIME_GARDE } from "@/server/equipe/demandes/garde-repository";
 import { enregistrerClicGarde } from "@/server/equipe/demandes/garde-clic";
 
+import { COOKIE_MESSAGE_RAPPEL, serialiserMessageRappel } from "./message-rappel";
 import { TEXTES_DEMANDES as T } from "./textes-demandes";
 
 export type ResultatRappelPersonne = { ok: true } | { ok: false; message: string };
@@ -139,7 +141,24 @@ export async function indiquerClicGardeAction(fd: FormData): Promise<ResultatRap
 
 /** Pour le formulaire de la page : même action, sans valeur rendue (la page se recharge). */
 export async function formulaireRappelPersonne(fd: FormData): Promise<void> {
-  await indiquerRappelPersonneAction(fd);
+  const r = await indiquerRappelPersonneAction(fd);
+  if (r.ok) return;
+  // Le message rendu n'est plus jeté : un cookie de 30 s, lu par `BoutonRappel` (composant serveur, aucun JavaScript client),
+  // le montre sous le bouton de cette demande. Le message est un texte fixe de l'application, jamais une saisie.
+  try {
+    (await cookies()).set(
+      COOKIE_MESSAGE_RAPPEL,
+      serialiserMessageRappel(texte(fd, "demandeId", 40), r.message),
+      {
+        maxAge: 30,
+        path: "/apporteur",
+        httpOnly: true,
+        sameSite: "lax",
+      },
+    );
+  } catch {
+    // Pas de cookie : la page se recharge sans message, comme avant.
+  }
 }
 
 export async function formulaireClicGarde(fd: FormData): Promise<void> {

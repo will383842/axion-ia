@@ -7,6 +7,7 @@ import { BoutonRappel } from "./BoutonRappel";
 import { CompteARebours } from "./CompteARebours";
 import { dureeCourte, hhmm, jjmm, jourLong, jourRelatif, numeroJourParis } from "./format";
 import { TEXTES_DEMANDES as T } from "./textes-demandes";
+import type { MessageRappel } from "./message-rappel";
 import type { DemandeEspace } from "./types";
 
 /** 9 h 00 (heure de Paris) du jour de `d`, en millisecondes : avant l'ouverture, rien ne s'écoule. */
@@ -72,12 +73,14 @@ function Carte({
   id,
   jeton,
   base,
+  messageRappel,
 }: {
   d: DemandeEspace;
   maintenant: Date;
   id: string;
   jeton: string;
   base: string;
+  messageRappel?: MessageRappel | null | undefined;
 }) {
   if (!d.avecCoordonnees) {
     return (
@@ -102,6 +105,7 @@ function Carte({
           demandeId={d.id}
           entreprise={entreprise}
           retour={`${base}/demandes`}
+          message={messageRappel?.demandeId === d.id ? messageRappel.message : null}
         />
       ) : null}
       <div className="mt-4 space-y-1 text-[17px]">
@@ -137,12 +141,14 @@ export function VueDemandes({
   id,
   jeton,
   base,
+  messageRappel,
 }: {
   demandes: DemandeEspace[];
   maintenant: Date;
   id: string;
   jeton: string;
   base: string;
+  messageRappel?: MessageRappel | null | undefined;
 }) {
   return (
     <div>
@@ -154,7 +160,15 @@ export function VueDemandes({
       ) : (
         <ul className="mt-6 space-y-4">
           {demandes.map((d) => (
-            <Carte key={d.id} d={d} maintenant={maintenant} id={id} jeton={jeton} base={base} />
+            <Carte
+              key={d.id}
+              d={d}
+              maintenant={maintenant}
+              id={id}
+              jeton={jeton}
+              base={base}
+              messageRappel={messageRappel}
+            />
           ))}
         </ul>
       )}
