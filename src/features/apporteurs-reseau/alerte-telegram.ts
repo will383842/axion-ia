@@ -265,8 +265,10 @@ export function alerterPhotoApporteur(e: {
 }
 
 /**
- * L'offre faite à la personne d'une page de collaborateur est caduque (18 h / 11 h : `heureLimiteGarde`) et la demande
- * revient à Axion-IA.com (`etape: "reprise"`) ; la personne n'a aucune obligation de rappeler. Puis la demande n'a
+ * La demande revient à Axion-IA.com (`etape: "reprise"`), pour l'un de trois motifs : `echeance` = la fenêtre de suivi
+ * INTERNE (240 min ouvrées, `fenetre-rappel.ts`) est écoulée sans rappel (aucune heure 18 h / 11 h, jamais promise au
+ * client) ; `garde_echue` = l'offre de priorité est caduque à son heure limite (18 h / 11 h : `heureLimiteGarde`) ;
+ * `email_non_remis`. La personne n'a aucune obligation de rappeler. Puis la demande n'a
  * toujours pas été recontactée par Axion-IA.com après les 2 heures ouvrées suivantes (`etape: "non_recontacte"`). Salon « Clients ». Une alerte par demande et par étape (clé
  * `demande-page-<étape>-<id>`, 7 jours : le passage du worker ne regarde que les reprises récentes).
  *
@@ -287,11 +289,11 @@ export function alerterDemandeNonRappelee(e: {
   const entreprise = e.entreprise ?? "l'entreprise";
   const texte =
     e.etape === "reprise" && e.motif === "garde_echue"
-      ? `⏰ Heure limite passée sans clic : une demande est à appeler par Axion-IA.com. ${e.lienConsole}`
+      ? `⏰ Heure limite passée sans clic (offre caduque, 18 h / 11 h) : une demande est à appeler par Axion-IA.com. ${e.lienConsole}`
       : e.etape === "reprise" && e.motif === "email_non_remis"
         ? `⏰ L'e-mail à ${prenom} n'a pas été remis : la demande de ${entreprise} ne lui est pas parvenue. À Axion-IA.com de reprendre : ${e.lienConsole}`
         : e.etape === "reprise"
-          ? `⏰ L'offre est caduque (18 h / 11 h) : la demande de ${entreprise} (page de ${prenom}) est à Axion-IA.com de reprendre : ${e.lienConsole}`
+          ? `⏰ La fenêtre de suivi interne est écoulée : la demande de ${entreprise} (page de ${prenom}) n'a pas été rappelée. À Axion-IA.com de reprendre : ${e.lienConsole}`
           : `🚨 ${entreprise} (page de ${prenom}) n'est toujours pas recontactée, 2 heures ouvrées après la reprise par Axion-IA.com : ${e.lienConsole}`;
   return alerter(
     `demande-page-${e.etape}-${e.demandeId}`,
