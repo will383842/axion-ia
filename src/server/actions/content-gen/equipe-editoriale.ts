@@ -197,7 +197,10 @@ export async function publierArticleEquipe(
 }
 
 /** « Renvoyer en correction » : un renvoi de plus (`requestEdits`), au plus 1 depuis la console. */
-export async function renvoyerArticleEquipe(reviewId: string, consigne?: string): Promise<void> {
+export async function renvoyerArticleEquipe(
+  reviewId: string,
+  consigne?: string,
+): Promise<{ ok: boolean; message?: string }> {
   const session = await requireAdminWriteRateLimited("equipe-editoriale:renvoyer");
   IdSchema.parse(reviewId);
   const jobId = await verifierARelire(reviewId);
@@ -208,7 +211,9 @@ export async function renvoyerArticleEquipe(reviewId: string, consigne?: string)
     consigne && consigne.trim().length >= 10
       ? consigne.trim()
       : "Renvoi en correction depuis la console Équipe éditoriale (relecture humaine).";
-  await requestEdits(reviewId, texte);
+  const res = await requestEdits(reviewId, texte);
+  // Fiche déjà traitée : rien n'est renvoyé, rien n'est journalisé « renvoyé ».
+  if (!res.ok) return { ok: false, message: res.message };
   await logActivity({
     session,
     action: ACTION_RENVOYER,
@@ -216,4 +221,5 @@ export async function renvoyerArticleEquipe(reviewId: string, consigne?: string)
     changes: { reviewId, jobId },
   });
   revalidatePath(pageEquipe());
+  return { ok: true };
 }

@@ -77,29 +77,38 @@ function QualityIterationsBadge({ attempts }: { attempts: number }): React.React
 export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElement> {
   const id = review.id;
   const articleId = review.job.outputBlogPostId ?? null;
+  const session = await auth();
 
   // P0-11 UI — vérifier si un feedback a déjà été soumis pour cet article
-  const feedbackAlreadyExists =
+  const avisExistant: { userId?: string | null } | null =
     articleId != null
       ? // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        Boolean(await (prisma as any).articleFeedback.findFirst({ where: { articleId } }))
-      : false;
+        ((await (prisma as any).articleFeedback.findFirst({ where: { articleId } })) ?? null)
+      : null;
+  const feedbackAlreadyExists = avisExistant !== null;
+  // « Votre avis » seulement si l'auteur est la personne connectée.
+  const avisEstLeMien =
+    avisExistant !== null &&
+    typeof session?.user?.email === "string" &&
+    avisExistant.userId === session.user.email;
+  // Décisions possibles : approuver, modifier, rejeter si en attente ; promouvoir si en attente ou approuvée.
+  const estEnAttente = review.status === "pending";
+  const peutPromouvoir = estEnAttente || review.status === "approved";
 
   async function approve(_etat: ResultatAction | null, formData: FormData) {
     "use server";
     return approveReview(id, formData.get("notes") ? String(formData.get("notes")) : undefined);
   }
-  async function approveDespiteReserves(formData: FormData) {
+  async function approveDespiteReserves(_etat: ResultatAction | null, formData: FormData) {
     "use server";
     // Le serveur revérifie tout (rôle, motif, réserves) : la case à cocher n'est qu'une confirmation à l'écran.
     if (formData.get("confirme") !== "oui") throw new Error("confirmation_requise");
-    await approveReviewMalgreReserves(
+    return approveReviewMalgreReserves(
       id,
       String(formData.get("motif") ?? ""),
       String(formData.get("reserves") ?? ""),
     );
   }
-  const session = await auth();
   const reserves =
     review.status === "pending" &&
     (session?.user as { role?: string } | undefined)?.role === "super_admin"
@@ -125,17 +134,17 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
   // Sous le seuil : l'approbation ordinaire et la promotion sont MASQUÉES pour tout le monde.
   const sousSeuil =
     aApprouver && review.job.qualityScore !== null && review.job.qualityScore < seuilMin;
-  async function reject(formData: FormData) {
+  async function reject(_etat: ResultatAction | null, formData: FormData) {
     "use server";
-    await rejectReview(id, String(formData.get("notes") ?? ""));
+    return rejectReview(id, String(formData.get("notes") ?? ""));
   }
   async function promote(_etat: ResultatAction | null) {
     "use server";
     return promoteToTier1(id);
   }
-  async function askEdits(formData: FormData) {
+  async function askEdits(_etat: ResultatAction | null, formData: FormData) {
     "use server";
-    await requestEdits(id, String(formData.get("comment") ?? ""));
+    return requestEdits(id, String(formData.get("comment") ?? ""));
   }
   async function submitFeedback(formData: FormData) {
     "use server";
@@ -203,7 +212,9 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
           </p>
           {feedbackAlreadyExists ? (
             <p className="admin-meta-block text-[color:var(--color-admin-success)]">
-              Votre avis a bien été enregistré pour cet article.
+              {avisEstLeMien
+                ? "Votre avis a bien été enregistré pour cet article."
+                : "Un avis a déjà été donné pour cet article."}
             </p>
           ) : (
             <div className="flex gap-[var(--space-admin-4)]">
@@ -277,7 +288,16 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
           </p>
         ) : null}
 
-        {!sousSeuil ? (
+        {!estEnAttente && !peutPromouvoir ? (
+          <p className="admin-meta-block" role="note">
+            {`Cette fiche a déjà été traitée (${
+              REVIEW_STATUS_LABELS_FR[review.status as keyof typeof REVIEW_STATUS_LABELS_FR] ??
+              review.status
+            }). Il n'y a plus rien à décider ici.`}
+          </p>
+        ) : null}
+
+        {estEnAttente && !sousSeuil ? (
           <FormulaireAvecRefus action={approve} className="mb-[var(--space-admin-6)]">
             <div className="admin-field">
               <label htmlFor="approve-notes" className="admin-label">
@@ -297,11 +317,11 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
           </FormulaireAvecRefus>
         ) : null}
 
-        {!sousSeuil && reserves && reserves.etat === "avec_reserve" ? (
-          <form
+        {estEnAttente && !sousSeuil && reserves && reserves.etat === "avec_reserve" ? (
+          <FormulaireAvecRefus
             action={approveDespiteReserves}
             className="mb-[var(--space-admin-6)]"
-            aria-labelledby="reserves-titre"
+            ariaLabelledBy="reserves-titre"
           >
             <h3 id="reserves-titre" className="admin-h2">
               Publier malgré les réserves
@@ -344,10 +364,10 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
             <SubmitButton className="admin-button-ghost" pendingLabel="Envoi…">
               Publier malgré les réserves
             </SubmitButton>
-          </form>
+          </FormulaireAvecRefus>
         ) : null}
 
-        {sousSeuil && estSuperAdmin && review.status === "pending" ? (
+        {sousSeuil && estSuperAdmin && estEnAttente ? (
           <FormulaireAvecRefus
             action={approveDespiteScore}
             className="mb-[var(--space-admin-6)]"
@@ -392,7 +412,7 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
           </FormulaireAvecRefus>
         ) : null}
 
-        {!sousSeuil ? (
+        {peutPromouvoir && !sousSeuil ? (
           <FormulaireAvecRefus action={promote} className="mb-[var(--space-admin-6)]">
             <p className="admin-meta-block">
               Approuve l&apos;article ET le rend <strong>visible sur Google</strong> (indexable) :
@@ -404,45 +424,49 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
           </FormulaireAvecRefus>
         ) : null}
 
-        <form action={askEdits} className="mb-[var(--space-admin-6)]">
-          <div className="admin-field">
-            <label htmlFor="edits-comment" className="admin-label">
-              Demander des modifications — l&apos;IA régénère le contenu (10 caractères min)
-            </label>
-            <textarea
-              id="edits-comment"
-              name="comment"
-              rows={4}
-              minLength={10}
-              maxLength={5000}
-              required
-              className="admin-input"
-              placeholder="Ex. « Réécrire la section H2 #2 en restant AxionIA-centric, ajouter 200 mots sur la formation collective. »"
-            />
-          </div>
-          <SubmitButton className="admin-button-ghost" pendingLabel="Envoi…">
-            Demander des modifications
-          </SubmitButton>
-        </form>
+        {estEnAttente ? (
+          <FormulaireAvecRefus action={askEdits} className="mb-[var(--space-admin-6)]">
+            <div className="admin-field">
+              <label htmlFor="edits-comment" className="admin-label">
+                Demander des modifications — l&apos;IA régénère le contenu (10 caractères min)
+              </label>
+              <textarea
+                id="edits-comment"
+                name="comment"
+                rows={4}
+                minLength={10}
+                maxLength={5000}
+                required
+                className="admin-input"
+                placeholder="Ex. « Réécrire la section H2 #2 en restant AxionIA-centric, ajouter 200 mots sur la formation collective. »"
+              />
+            </div>
+            <SubmitButton className="admin-button-ghost" pendingLabel="Envoi…">
+              Demander des modifications
+            </SubmitButton>
+          </FormulaireAvecRefus>
+        ) : null}
 
-        <form action={reject}>
-          <div className="admin-field">
-            <label htmlFor="reject-notes" className="admin-label">
-              Notes de rejet (min 5 caractères)
-            </label>
-            <textarea
-              id="reject-notes"
-              name="notes"
-              rows={4}
-              minLength={5}
-              required
-              className="admin-input"
-            />
-          </div>
-          <SubmitButton className="admin-button-ghost" pendingLabel="Envoi…">
-            Rejeter
-          </SubmitButton>
-        </form>
+        {estEnAttente ? (
+          <FormulaireAvecRefus action={reject}>
+            <div className="admin-field">
+              <label htmlFor="reject-notes" className="admin-label">
+                Notes de rejet (min 5 caractères)
+              </label>
+              <textarea
+                id="reject-notes"
+                name="notes"
+                rows={4}
+                minLength={5}
+                required
+                className="admin-input"
+              />
+            </div>
+            <SubmitButton className="admin-button-ghost" pendingLabel="Envoi…">
+              Rejeter
+            </SubmitButton>
+          </FormulaireAvecRefus>
+        ) : null}
       </AdminCard>
     </AdminPageShell>
   );

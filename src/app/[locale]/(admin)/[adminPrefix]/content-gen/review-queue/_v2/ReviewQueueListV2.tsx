@@ -51,8 +51,11 @@ export async function ReviewQueueListV2({
   adminPrefix,
   searchParams: sp,
 }: Props): Promise<React.ReactElement> {
-  const status = (sp["status"] as ReviewStatus | undefined) || "pending";
-  const page = Math.max(1, Number(sp["page"] ?? "1") || 1);
+  // Filtre inconnu → « en attente » ; page = entier >= 1 (« 2.5 », « -3 », « abc » → page 1).
+  const statutDemande = sp["status"];
+  const status: ReviewStatus = STATUSES.find((s) => s === statutDemande) ?? "pending";
+  const pageDemandee = /^\d{1,5}$/.test(sp["page"] ?? "") ? Number(sp["page"]) : 1;
+  const page = Math.max(1, pageDemandee);
   const { rows, total, totalPages } = await listReviewPaginated(status, page);
   const base = `/fr/${adminPrefix}/content-gen/review-queue`;
   // Même seuil que les actions (qui refusent, elles aussi) : sous le seuil, pas de bouton « Approuver ».
@@ -64,9 +67,10 @@ export async function ReviewQueueListV2({
     // Le refus (sous le seuil, etc.) est renvoyé et affiché dans le formulaire, jamais ignoré.
     return approveReview(String(formData.get("id")));
   }
-  async function reject(formData: FormData) {
+  async function reject(_etat: ResultatAction | null, formData: FormData) {
     "use server";
-    await rejectReview(
+    // Fiche déjà traitée : le refus est renvoyé et affiché, jamais ignoré.
+    return rejectReview(
       String(formData.get("id")),
       String(formData.get("notes") ?? "Rejet sans note"),
     );
@@ -158,7 +162,11 @@ export async function ReviewQueueListV2({
                       Sous le seuil ({seuilMin}) — voir le détail
                     </span>
                   ) : (
-                    <FormulaireAvecRefus action={approve} className="inline">
+                    <FormulaireAvecRefus
+                      action={approve}
+                      className="inline"
+                      confirmation="Approuver cet article ? Il partira en publication."
+                    >
                       <input type="hidden" name="id" value={r.id} />
                       <SubmitButton
                         variant="ghost"
@@ -169,7 +177,7 @@ export async function ReviewQueueListV2({
                       </SubmitButton>
                     </FormulaireAvecRefus>
                   )}{" "}
-                  <form action={reject} className="inline">
+                  <FormulaireAvecRefus action={reject} className="inline">
                     <input type="hidden" name="id" value={r.id} />
                     <input type="hidden" name="notes" value="Rejet rapide via liste" />
                     <SubmitButton
@@ -179,7 +187,7 @@ export async function ReviewQueueListV2({
                     >
                       Rejeter
                     </SubmitButton>
-                  </form>
+                  </FormulaireAvecRefus>
                 </>
               ) : null}
             </>

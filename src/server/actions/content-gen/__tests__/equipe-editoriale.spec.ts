@@ -5,7 +5,7 @@ const reviewFindUnique = vi.fn();
 const reviewFindMany = vi.fn();
 const activityCount = vi.fn();
 const approveMock = vi.fn();
-const requestEditsMock = vi.fn();
+const requestEditsMock = vi.fn(async (..._a: unknown[]) => ({ ok: true }));
 const logMock = vi.fn();
 const persistMock = vi.fn();
 
@@ -131,6 +131,12 @@ describe("Renvoyer en correction", () => {
     await renvoyerArticleEquipe("r1");
     expect(requestEditsMock).toHaveBeenCalledTimes(1);
     expect(logMock.mock.calls[0]![0]).toMatchObject({ action: "content-gen.equipe.renvoyer" });
+  });
+  it("fiche déjà traitée : refus renvoyé, rien n'est tracé", async () => {
+    requestEditsMock.mockResolvedValueOnce({ ok: false, message: "déjà traitée" } as never);
+    const res = await renvoyerArticleEquipe("r1");
+    expect(res).toEqual({ ok: false, message: "déjà traitée" });
+    expect(logMock).not.toHaveBeenCalled();
   });
   it("au plus 1 renvoi depuis la console", async () => {
     activityCount.mockResolvedValue(1);

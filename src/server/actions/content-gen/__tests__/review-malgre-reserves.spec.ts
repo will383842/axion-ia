@@ -214,7 +214,10 @@ describe("approveReviewMalgreReserves", () => {
 
   it("fiche déjà traitée (course) : refus, aucun marqueur conservé, rien d'enfilé", async () => {
     reviewUpdateMany.mockResolvedValue({ count: 0 });
-    await expect(approuver("rev-1", MOTIF, vue())).rejects.toThrow();
+    expect(await approuver("rev-1", MOTIF, vue())).toEqual({
+      ok: false,
+      message: "Cette fiche a déjà été traitée. Rechargez la page.",
+    });
     expect(jobUpdate).not.toHaveBeenCalled();
     expect(queueAdd).not.toHaveBeenCalled();
   });
