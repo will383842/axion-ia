@@ -36,6 +36,7 @@ import {
 import {
   capaciteVoieApiPlan365,
   compterReportesVoieApiPlan365,
+  noterJobReprisPlan365,
   placesPrisesHorsPlanAujourdhui,
 } from "./capacite-voie-api-io";
 import { enregistrerDerniereIssuePlan365 } from "./derniere-issue-io";
@@ -238,10 +239,12 @@ export function creerPortsPlan365(queue: Queue | null): PortsPlan365 {
         },
       });
       if (!ligne) return false;
-      return requeueContentGenJob(queue, {
+      const repris = await requeueContentGenJob(queue, {
         ...ligne,
         targetSearchIntent: String(ligne.targetSearchIntent),
       });
+      if (repris) await noterJobReprisPlan365(ligne.id);
+      return repris;
     },
     remisEnJeu: async () => {
       const l = await prisma.contentGenConfig.findUnique({

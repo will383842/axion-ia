@@ -48,31 +48,57 @@ export function compterReportesVoieApiPlan365(debutJour: Date): Promise<number> 
   });
 }
 
+/** Ensemble Redis des jobs du plan repris (réenfilés) le jour de Paris donné. */
+export function cleReprisPlan365(jour: string): string {
+  return `plan365:repris:${jour}`;
+}
+
+const EXPIRATION_REPRIS_SECONDES = 3 * 24 * 3600;
+
+/**
+ * Note qu'un job du plan vient d'être repris : il prend sa place au verrou du jour sous son id
+ * d'origine, même créé un jour précédent. Une panne Redis ne fait jamais échouer la reprise.
+ */
+export async function noterJobReprisPlan365(
+  idJob: string,
+  maintenant: Date = new Date(),
+): Promise<void> {
+  try {
+    const cle = cleReprisPlan365(jourParis(maintenant));
+    await redis.sadd(cle, idJob);
+    await redis.expire(cle, EXPIRATION_REPRIS_SECONDES);
+  } catch {
+    // best-effort : au pire le job repris reste compté comme place prise (sous-estimation du plan).
+  }
+}
+
 /**
  * Places de la voie API déjà prises aujourd'hui HORS jobs du plan : membres de l'ensemble Redis
  * `chaine:api:jour:<jour de Paris>` (même clé que `prendrePlaceDuJour`, execution-io.ts) moins ceux
- * qui sont des jobs du plan (créés aujourd'hui, ou repris aujourd'hui après création un jour
- * précédent). Ils sont déjà comptés par `compterPlanCreesDepuis` et/ou par le compteur de
- * `prendreVerrouJour` : les déduire aussi serait une double déduction (la reprise perdait sa place :
- * verrou_perdu). Limite connue : un reporté du plan réveillé à 7 h n'est plus déduit une fois
- * réveillé ; la voie API reporte alors elle-même le surplus, visible dans la vue.
+ * qui sont des jobs du plan CRÉÉS aujourd'hui ou REPRIS aujourd'hui (ensemble `plan365:repris:<jour>`,
+ * alimenté par `reprendreJob`). Ceux-là sont déjà comptés par `compterPlanCreesDepuis` et/ou par le
+ * compteur de `prendreVerrouJour` : les déduire aussi serait une double déduction (la reprise perdait
+ * sa place : verrou_perdu). Un job du plan créé un jour précédent, réveillé après un report et non
+ * repris, reste compté comme place prise : il occupe bien une place de la voie API.
  * Lecture échouée → `null` : on ne bloque pas le tick sur une panne Redis (la voie API reporte
  * elle-même le surplus, visible).
  */
 export async function placesPrisesHorsPlanAujourdhui(
-  _debutJour: Date,
+  debutJour: Date,
   maintenant: Date = new Date(),
 ): Promise<number | null> {
   try {
-    const membres = await redis.smembers(`chaine:api:jour:${jourParis(maintenant)}`);
+    const jour = jourParis(maintenant);
+    const membres = await redis.smembers(`chaine:api:jour:${jour}`);
     if (!Array.isArray(membres)) return null;
     if (membres.length === 0) return 0;
+    const repris = await redis.smembers(cleReprisPlan365(jour));
+    if (!Array.isArray(repris)) return null;
     const duPlan = await prisma.contentGenJob.count({
       where: {
         id: { in: membres },
-        // Tout job du plan, QUELLE QUE SOIT sa date de création : un job créé un jour précédent
-        // puis repris aujourd'hui (même id) a déjà pris sa place au verrou du jour.
         idempotencyKey: { startsWith: PREFIXE_CLE_PLAN_365 },
+        OR: [{ createdAt: { gte: debutJour } }, { id: { in: repris } }],
       },
     });
     return Math.max(0, membres.length - duPlan);

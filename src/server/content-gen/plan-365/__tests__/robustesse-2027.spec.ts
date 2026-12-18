@@ -276,20 +276,70 @@ describe("compterReportesVoieApiPlan365 (vraie requête, Prisma simulé)", () =>
   });
 });
 
+type LigneJob = { id: string; idempotencyKey: string; createdAt: Date };
+type CritereJob = {
+  id?: { in: string[] };
+  idempotencyKey?: { startsWith: string };
+  createdAt?: { gte: Date };
+  OR?: CritereJob[];
+};
+/** `count` qui applique VRAIMENT le `where` (id, préfixe, createdAt, OR) à une table de jobs. */
+function brancherTableJobs(lignes: LigneJob[]) {
+  const ok = (l: LigneJob, w: CritereJob): boolean =>
+    (!w.id || w.id.in.includes(l.id)) &&
+    (!w.idempotencyKey || l.idempotencyKey.startsWith(w.idempotencyKey.startsWith)) &&
+    (!w.createdAt || l.createdAt >= w.createdAt.gte) &&
+    (!w.OR || w.OR.some((c) => ok(l, c)));
+  m.jobCount.mockImplementation(
+    async ({ where }: { where: CritereJob }) => lignes.filter((l) => ok(l, where)).length,
+  );
+}
+function brancherRedis(jour: Record<string, string[]>) {
+  m.smembers.mockImplementation(async (cle: string) => jour[cle] ?? []);
+}
+
 describe("placesPrisesHorsPlanAujourdhui (Redis et Prisma simulés)", () => {
   const debut = new Date("2026-12-09T23:00:00Z");
-  it("membres Redis moins jobs du plan (toute date de création) ; échec → null", async () => {
-    m.smembers.mockResolvedValue(["a", "b", "c"]);
-    m.jobCount.mockResolvedValue(1);
-    expect(await placesPrisesHorsPlanAujourdhui(debut, new Date("2026-12-10T10:00:00Z"))).toBe(2);
-    expect(m.smembers).toHaveBeenCalledWith("chaine:api:jour:2026-12-10");
-    const { where } = m.jobCount.mock.calls[0]![0] as { where: Record<string, unknown> };
-    expect(where).toEqual({
-      id: { in: ["a", "b", "c"] },
-      idempotencyKey: { startsWith: "plan365:v1:" },
-    });
+  const maintenant = new Date("2026-12-10T10:00:00Z");
+  const hier = new Date("2026-12-09T08:00:00Z");
+  const aujourdhui = new Date("2026-12-10T06:30:00Z");
+  const CLE = "chaine:api:jour:2026-12-10";
+  const REPRIS = "plan365:repris:2026-12-10";
+
+  it("plan créé aujourd'hui déduit ; hors plan compté ; échec Redis → null", async () => {
+    brancherRedis({ [CLE]: ["hp", "pn", "pn2"] });
+    brancherTableJobs([
+      { id: "hp", idempotencyKey: "autre:1", createdAt: aujourdhui },
+      { id: "pn", idempotencyKey: "plan365:v1:C001", createdAt: aujourdhui },
+      { id: "pn2", idempotencyKey: "plan365:v1:C002", createdAt: aujourdhui },
+    ]);
+    expect(await placesPrisesHorsPlanAujourdhui(debut, maintenant)).toBe(1);
+    expect(m.smembers).toHaveBeenCalledWith(CLE);
     m.smembers.mockRejectedValue(new Error("redis"));
     expect(await placesPrisesHorsPlanAujourdhui(debut)).toBeNull();
+  });
+
+  it("job du plan créé hier et repris aujourd'hui : déduit (déjà compté par le plan)", async () => {
+    brancherRedis({ [CLE]: ["repris"], [REPRIS]: ["repris"] });
+    brancherTableJobs([{ id: "repris", idempotencyKey: "plan365:v1:C003", createdAt: hier }]);
+    expect(await placesPrisesHorsPlanAujourdhui(debut, maintenant)).toBe(0);
+  });
+
+  it("reporté d'hier réveillé à 7 h, non repris : reste compté comme place prise", async () => {
+    brancherRedis({ [CLE]: ["reveille", "hp"], [REPRIS]: [] });
+    brancherTableJobs([
+      { id: "reveille", idempotencyKey: "plan365:v1:C004", createdAt: hier },
+      { id: "hp", idempotencyKey: "autre:2", createdAt: hier },
+    ]);
+    expect(await placesPrisesHorsPlanAujourdhui(debut, maintenant)).toBe(2);
+  });
+
+  it("ensemble des repris illisible → null (jamais de déduction au hasard)", async () => {
+    m.smembers.mockImplementation(async (cle: string) => {
+      if (cle === REPRIS) throw new Error("redis");
+      return ["a"];
+    });
+    expect(await placesPrisesHorsPlanAujourdhui(debut, maintenant)).toBeNull();
   });
 });
 
@@ -311,8 +361,14 @@ describe("pas de double déduction des jobs du plan", () => {
   });
 
   it("via la vraie lecture : la place Redis du job du plan n'est pas déduite", async () => {
-    m.smembers.mockResolvedValue(["job-plan"]);
-    m.jobCount.mockResolvedValue(1);
+    brancherRedis({ "chaine:api:jour:2026-12-10": ["job-plan"] });
+    brancherTableJobs([
+      {
+        id: "job-plan",
+        idempotencyKey: "plan365:v1:C001",
+        createdAt: new Date("2026-12-10T06:30:00Z"),
+      },
+    ]);
     const verrou = vi.fn(async () => true);
     const { p, enfiles } = ports({
       capaciteVoieApi: async () => 2,
@@ -325,6 +381,14 @@ describe("pas de double déduction des jobs du plan", () => {
     await tickPlan365(p, PLAN, 3);
     expect(verrou).toHaveBeenCalledWith("2026-12-10", 2);
     expect(enfiles).toHaveLength(1);
+    // Le `where` réellement émis : le début du jour de Paris est celui que le tick a transmis.
+    const { where } = m.jobCount.mock.calls[0]![0] as { where: CritereJob };
+    expect(where.id).toEqual({ in: ["job-plan"] });
+    expect(where.idempotencyKey).toEqual({ startsWith: "plan365:v1:" });
+    expect(where.OR).toEqual([
+      { createdAt: { gte: new Date("2026-12-09T23:00:00Z") } },
+      { id: { in: [] } },
+    ]);
   });
 });
 
