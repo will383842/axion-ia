@@ -76,9 +76,9 @@ const EQUIPE_FR = {
         ? `${prenom}, collaborateur Axion-IA.com, en est informé.`
         : `${prenom}, de l'équipe Axion-IA.com, pourra en prendre connaissance.`,
   rappel: (prenom: string, accord: "f" | "m" | undefined, rappelLe?: string) =>
-    `Vous avez indiqué souhaiter, si possible, être rappelé par ${prenom} : ${prenom} est ${accord === "f" ? "informée" : accord === "m" ? "informé" : "informé(e)"} de votre souhait. ${rappelLe ? EQUIPE_FR.rappelLe(rappelLe) : "Axion-IA.com vous rappelle dans tous les cas."}`,
+    `Vous avez indiqué souhaiter, si possible, être rappelé par ${prenom} : ${prenom} est ${accord === "f" ? "informée" : accord === "m" ? "informé" : "informé(e)"} de votre souhait. ${rappelLe ? EQUIPE_FR.rappelLe(rappelLe) : "Axion-IA.com vous rappelle."}`,
   /** [DEM-1g] Phrase F2 de l'e-mail : Axion-IA.com seule, toujours une date. */
-  rappelLe: (jour: string) => `Axion-IA.com vous rappelle le ${jour}, entre 9 h et 19 h.`,
+  rappelLe: (jour: string) => `Vous êtes rappelé le ${jour}, entre 9 h et 19 h.`,
   question: "Une simple question ? Répondez à cet e-mail.",
   cta: "Réserver un appel (45 min, gratuit)",
   /** [L5] Textes validés du régime garde (axion-plans-prive, demandes-garde/emails.md, n° 9). */
