@@ -28,6 +28,7 @@
 
 import React from "react";
 import { Document, View, Text, StyleSheet } from "@react-pdf/renderer";
+import { sansCesure } from "@/server/qualiopi/documents/sans-cesure";
 import { formatEurosFromCents } from "@/server/qualiopi/documents/base-layout";
 import {
   Carte,
@@ -311,7 +312,7 @@ export function FacturePdf({ data }: { data: FactureData }): React.ReactElement 
         </View>
 
         {/* Détail des prestations */}
-        <Text style={styles.sectionTitre} minPresenceAhead={60}>
+        <Text hyphenationCallback={sansCesure} style={styles.sectionTitre} minPresenceAhead={60}>
           Détail des prestations
         </Text>
         <Tableau
@@ -337,7 +338,7 @@ export function FacturePdf({ data }: { data: FactureData }): React.ReactElement 
         {/* Subrogation OPCO */}
         {data.subrogationOpco ? (
           <EncadreDoux titre="Subrogation de paiement OPCO">
-            <Text style={styles.legalLine}>
+            <Text hyphenationCallback={sansCesure} style={styles.legalLine}>
               {`Facture libellée à l'OPCO ${data.subrogationOpco.nomOpco} dans le cadre de la subrogation de paiement — N° dossier : ${data.subrogationOpco.numeroDossier}.`}
             </Text>
           </EncadreDoux>
@@ -353,7 +354,7 @@ export function FacturePdf({ data }: { data: FactureData }): React.ReactElement 
               <LigneChamp label="BIC" value={data.rib.bic} />
               {/* 🔴 La consigne de RÉFÉRENCE, sans laquelle tout rapprochement est une devinette :
                   rendue DANS le bloc RIB (sans coordonnées, la demande n'aurait aucun sens). */}
-              <Text style={styles.noteRib}>
+              <Text hyphenationCallback={sansCesure} style={styles.noteRib}>
                 {`Merci de rappeler la référence « ${data.numero} » dans le libellé de votre virement.`}
               </Text>
             </View>
@@ -364,15 +365,25 @@ export function FacturePdf({ data }: { data: FactureData }): React.ReactElement 
         <EncadreDoux titre="Conditions de règlement et mentions légales">
           {/* Mention de TVA selon le régime (exonération 261-4-4° ou franchise 293 B). En régime
               assujetti : pas de mention d'exonération, la TVA figure dans les totaux. */}
-          {mentionRegimeTva ? <Text style={styles.legalLine}>{mentionRegimeTva}</Text> : null}
+          {mentionRegimeTva ? (
+            <Text hyphenationCallback={sansCesure} style={styles.legalLine}>
+              {mentionRegimeTva}
+            </Text>
+          ) : null}
           {/* 🔴 Les trois mentions ci-dessous relèvent du Code de commerce ENTRE PROFESSIONNELS
               (L.441-10, D.441-5, L.441-9) : pour un particulier elles sont OMISES, pas
               remplacées — on n'invente pas de texte consumériste ici. */}
           {data.client.estPersonnePhysique === true ? null : (
             <>
-              <Text style={styles.legalLine}>{LEGAL_MENTIONS.facturePenalitesRetard}</Text>
-              <Text style={styles.legalLine}>{LEGAL_MENTIONS.factureIndemniteRecouvrement}</Text>
-              <Text style={styles.legalLine}>{LEGAL_MENTIONS.factureEscompte}</Text>
+              <Text hyphenationCallback={sansCesure} style={styles.legalLine}>
+                {LEGAL_MENTIONS.facturePenalitesRetard}
+              </Text>
+              <Text hyphenationCallback={sansCesure} style={styles.legalLine}>
+                {LEGAL_MENTIONS.factureIndemniteRecouvrement}
+              </Text>
+              <Text hyphenationCallback={sansCesure} style={styles.legalLine}>
+                {LEGAL_MENTIONS.factureEscompte}
+              </Text>
             </>
           )}
         </EncadreDoux>

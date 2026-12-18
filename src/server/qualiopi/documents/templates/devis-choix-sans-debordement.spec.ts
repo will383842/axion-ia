@@ -17,7 +17,7 @@ const source = readFileSync(
 
 describe("devis.tsx — mise en page du choix retenu", () => {
   it("le bloc « Formule retenue » est dans un cadre SÉCABLE (choixBox), hors du cadre insécable", () => {
-    const titre = source.indexOf("Formule retenue par le client</Text>");
+    const titre = source.indexOf("Formule retenue par le client\n");
     const debutChoix = source.lastIndexOf("styles.choixBox", titre);
     const debutAccord = source.indexOf("styles.accordBox,", titre);
     const sansChoix = source.indexOf(": styles.accordBox", titre);
@@ -38,6 +38,8 @@ describe("devis.tsx — mise en page du choix retenu", () => {
 
   it("un devis classique garde le cadre « Bon pour accord » inchangé (style accordBox seul)", () => {
     expect(source).toContain(": styles.accordBox");
-    expect(source).toContain("<Text style={styles.accordTitle}>Bon pour accord</Text>");
+    expect(source).toMatch(
+      /<Text[^>]*style=\{styles\.accordTitle\}[^>]*>\s*Bon pour accord\s*<\/Text>/,
+    );
   });
 });

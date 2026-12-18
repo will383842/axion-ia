@@ -111,7 +111,11 @@ const EMPREINTES: Readonly<
     // (v5 — 17/11/2026 : bloc « Conditions particulières », sha d6eb37c8… : voir EMPREINTES_ARCHIVES.)
     // Taux de TVA décimaux à la française (« 5,5 % », 18/11/2026) : v6 PAS ENCORE EN LIGNE,
     // aucun exemplaire signé sous v6 → empreinte reportée SANS incrément (version 6 conservée).
-    sha: "7177c2a2e65e795710c5c7621ec55fcc1400801a93ccffcd5a3b8d18793d57e5",
+    sha: "1ee4aa85dadabf8457972daad3e3d5cf84b5b483adff388c45db9f6a5026199d",
+    // Césure automatique coupée (devis ET facture) : `hyphenationCallback` LOCAL sur chaque
+    // <Text> (aucune césure globale), caractères invisibles (U+00AD, U+200B, U+FEFF) retirés
+    // des conditions particulières. Aucun mot ni montant ne change, seulement les retours à la
+    // ligne : empreinte reportée SANS incrément (règle de `gabarit-versions.ts`).
     version: 6,
   },
   convention: {
@@ -185,7 +189,7 @@ const EMPREINTES: Readonly<
   facture: {
     // v2 — 18/11/2026 : refonte au style de la charte 2027 (mise en page seule, intitulés,
     // montants et mentions inchangés ; facture ET avoir) ; v1 archivée (`archives/facture.v1.tsx`).
-    sha: "1b610d823f1a3e64328eb021e61c698dcebccce5f5b4764d53c8181341d9ce6b",
+    sha: "f314917210aa954d5ca808a7b56522ac490d57d19a3be0d38043071589644bf2",
     version: 2,
   },
 };
