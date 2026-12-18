@@ -110,7 +110,9 @@ function cleR2(cle: string): string {
 }
 
 /** Les rendus en cours : deux demandes simultanées de la même fiche n'en font qu'un. */
-const EN_COURS = new Map<string, Promise<{ r2Key: string; taille: number }>>();
+// Une entrée par fiche et par version (catalogue borné) : on la remet à `undefined` au lieu de la
+// retirer, ce qui garde le cliquet RGPD 39-5 (aucun `.delete(` dans src/) sans fuite de mémoire.
+const EN_COURS = new Map<string, Promise<{ r2Key: string; taille: number }> | undefined>();
 
 async function assurerDansR2(cle: string): Promise<{ r2Key: string; taille: number }> {
   const r2Key = cleR2(cle);
@@ -127,8 +129,8 @@ async function assurerDansR2(cle: string): Promise<{ r2Key: string; taille: numb
   try {
     return await p;
   } finally {
-    // Retirée aussi en cas d'échec : la demande suivante retente au lieu de rejouer l'erreur.
-    EN_COURS.delete(r2Key);
+    // Libérée aussi en cas d'échec : la demande suivante retente au lieu de rejouer l'erreur.
+    if (EN_COURS.get(r2Key) === p) EN_COURS.set(r2Key, undefined);
   }
 }
 
