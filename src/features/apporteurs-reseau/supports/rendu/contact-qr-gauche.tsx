@@ -8,7 +8,17 @@ import { Circle, ClipPath, Defs, Path, Rect, Svg, Text, View } from "@react-pdf/
 
 import { txt } from "@/features/conformite-rgpd/registre-pdf";
 
-import { C, CodeQr, F, GRAS, L, geometrieQr, mm, type Theme } from "../fiche-pdf-primitives";
+import {
+  C,
+  CodeQr,
+  ContactAxion,
+  F,
+  GRAS,
+  L,
+  geometrieQr,
+  mm,
+  type Theme,
+} from "../fiche-pdf-primitives";
 import type { ModeleFiche } from "../modele-fiche";
 
 /** S08 : disque brique + anneau miel, étiquette en texte ; S09 et S10 : disque safran léger + arche braise, pastille. */
@@ -138,6 +148,18 @@ export function ContactQrGauche({
 }) {
   const s08 = variante === "s08";
   const h = hauteur ?? hauteurContactQrGauche(m, { l, marge, tailleBase: tailleNom });
+  if (m.sansApporteur)
+    return (
+      <ContactAxion
+        fp={fp}
+        l={l}
+        marge={marge}
+        hauteur={h}
+        fond={t.contactFond}
+        disque={{ couleur: C.brique, opacite: 0.8 }}
+        idClip="clipContactQrAxion"
+      />
+    );
   const W = mm(l + 2 * fp);
   const HH = mm(h);
   const dx = mm(fp);

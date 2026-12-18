@@ -16,7 +16,8 @@ const LOT = 200;
 // 5 jours civils : la seconde alerte (120 min ouvrées après la reprise) peut tomber 88 h plus tard après un
 // long week-end férié (jeudi 24/12 18 h → lundi 28/12 10 h). La clé Redis dure 7 jours : aucun doublon.
 const FENETRE_REPRISES_MS = 5 * 86_400_000;
-const MOTIFS_ALERTES = ["echeance", "email_non_remis"];
+const MOTIFS_ALERTES = ["echeance", "email_non_remis", "sans_fenetre"];
+// `sans_fenetre` : reprise datée de la réception, pas d'échéance des 4 h ouvrées : on saute l'étape `reprise`.
 
 type Db = Pick<typeof prisma, "teamMemberDemande" | "submission" | "teamMember">;
 
@@ -108,6 +109,7 @@ export async function passerAlertesDemandes(
           lienConsole: `${SITE_URL.replace(/\/+$/, "")}${adminPath("fr", `collaborateurs/demandes/${l.id}`)}`,
         };
         if (
+          l.repriseMotif !== "sans_fenetre" &&
           (await alerter({
             ...base,
             etape: "reprise",
