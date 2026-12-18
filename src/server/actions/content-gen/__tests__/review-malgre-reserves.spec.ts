@@ -102,7 +102,10 @@ describe("approveReviewMalgreReserves", () => {
       ...fiche(AVEC_RESERVE),
       job: { ...fiche(AVEC_RESERVE).job, qualityScore: 60 },
     });
-    await expect(approuver("rev-1", MOTIF, vue())).rejects.toThrow(/sous le seuil/i);
+    expect(await approuver("rev-1", MOTIF, vue())).toMatchObject({
+      ok: false,
+      message: expect.stringMatching(/sous le seuil/i),
+    });
     expect(reviewUpdateMany).not.toHaveBeenCalled();
     expect(jobUpdate).not.toHaveBeenCalled();
     expect(queueAdd).not.toHaveBeenCalled();
@@ -158,8 +161,14 @@ describe("approveReviewMalgreReserves", () => {
   });
 
   it("motif absent ou trop court : refus", async () => {
-    await expect(approuver("rev-1", "", vue())).rejects.toThrow(/motif/i);
-    await expect(approuver("rev-1", "ok pour moi", vue())).rejects.toThrow(/motif/i);
+    expect(await approuver("rev-1", "", vue())).toMatchObject({
+      ok: false,
+      message: expect.stringMatching(/motif/i),
+    });
+    expect(await approuver("rev-1", "ok pour moi", vue())).toMatchObject({
+      ok: false,
+      message: expect.stringMatching(/motif/i),
+    });
     expect(reviewUpdateMany).not.toHaveBeenCalled();
   });
 
@@ -167,7 +176,10 @@ describe("approveReviewMalgreReserves", () => {
     const o = JSON.parse(JSON.stringify(AVEC_RESERVE));
     o.barrieresRelecture[0].detail.contredites = 1;
     jobFindUnique.mockResolvedValue({ contentType: "blog_article", outputJsonRaw: o });
-    await expect(approuver("rev-1", MOTIF, vue())).rejects.toThrow(/contredite/i);
+    expect(await approuver("rev-1", MOTIF, vue())).toMatchObject({
+      ok: false,
+      message: expect.stringMatching(/contredite/i),
+    });
     expect(reviewUpdateMany).not.toHaveBeenCalled();
   });
 
@@ -180,14 +192,17 @@ describe("approveReviewMalgreReserves", () => {
       },
     ]) {
       jobFindUnique.mockResolvedValue({ contentType: "blog_article", outputJsonRaw: o });
-      await expect(approuver("rev-1", MOTIF, vue())).rejects.toThrow();
+      expect(await approuver("rev-1", MOTIF, vue())).toMatchObject({ ok: false });
     }
     expect(reviewUpdateMany).not.toHaveBeenCalled();
   });
 
   it("garde échouée (interdit de publication dans le texte) : refus avant écriture", async () => {
     doctrine.mockReturnValue([{ code: "PRIX", champ: "corps", extrait: "1 490 €" }]);
-    await expect(approuver("rev-1", MOTIF, vue())).rejects.toThrow(/interdit/i);
+    expect(await approuver("rev-1", MOTIF, vue())).toMatchObject({
+      ok: false,
+      message: expect.stringMatching(/interdit/i),
+    });
     expect(reviewUpdateMany).not.toHaveBeenCalled();
     expect(queueAdd).not.toHaveBeenCalled();
   });
@@ -196,13 +211,16 @@ describe("approveReviewMalgreReserves", () => {
     const autre = JSON.parse(JSON.stringify(AVEC_RESERVE));
     autre.barrieresRelecture[0].detail.non_verifiees = 6;
     jobFindUnique.mockResolvedValue({ contentType: "blog_article", outputJsonRaw: autre });
-    await expect(approuver("rev-1", MOTIF, vue())).rejects.toThrow(/changé/i);
+    expect(await approuver("rev-1", MOTIF, vue())).toMatchObject({
+      ok: false,
+      message: expect.stringMatching(/changé/i),
+    });
     expect(reviewUpdateMany).not.toHaveBeenCalled();
     expect(jobUpdate).not.toHaveBeenCalled();
   });
 
   it("empreinte absente ou mal formée : refus", async () => {
-    await expect(approuver("rev-1", MOTIF, "")).rejects.toThrow();
+    expect(await approuver("rev-1", MOTIF, "")).toMatchObject({ ok: false });
   });
 
   it("journal : l'identifiant de fiche (cuid) n'est jamais passé en target_id (UUID)", async () => {

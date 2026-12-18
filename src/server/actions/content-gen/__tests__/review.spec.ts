@@ -344,8 +344,9 @@ describe("promoteToTier1", () => {
     const compensation = reviewUpdateManyMock.mock.calls.map((c) => c[0] as any).at(-1);
     expect(compensation.where.status).toBe("promoted_t1");
     expect(compensation.data).toMatchObject({ status: "pending", promotedToTier1At: null });
-    expect(jobUpdateMock).toHaveBeenLastCalledWith({
-      where: { id: "job-1" },
+    // Promotion depuis « pending » restaurée : le job repart de « publishing » (garde), pas d'ailleurs.
+    expect(jobUpdateManyMock).toHaveBeenLastCalledWith({
+      where: { id: "job-1", status: "publishing" },
       data: { status: "needs_review" },
     });
     expect(activityLogMock).not.toHaveBeenCalled();

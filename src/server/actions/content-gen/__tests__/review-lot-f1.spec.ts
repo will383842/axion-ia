@@ -93,6 +93,14 @@ describe("rejet en masse (M2) — transaction et condition rejouée", () => {
     expect(JSON.stringify(args.where)).toContain('"lte":50');
   });
 
+  it("la relecture des fiches rejetées reprend EXACTEMENT le reviewedAt écrit", async () => {
+    reviewFindMany.mockResolvedValueOnce([{ id: "r1" }]).mockResolvedValueOnce([{ id: "r1" }]);
+    await bulkRejectReviews(50, 100);
+    const ecrit = reviewUpdateMany.mock.calls[0]![0] as { data: { reviewedAt: Date } };
+    const relu = reviewFindMany.mock.calls[1]![0] as { where: { reviewedAt: Date } };
+    expect(relu.where.reviewedAt).toBe(ecrit.data.reviewedAt);
+  });
+
   it("une fiche approuvée entre-temps garde son statut et son job : seuls les jobs des fiches rejetées sont annulés", async () => {
     reviewFindMany
       .mockResolvedValueOnce([{ id: "r1" }, { id: "r2" }])
@@ -219,9 +227,80 @@ describe("promoteToTier1 (M7) — état d'avant restauré à l'identique", () =>
       reviewedAt: avantLe,
       promotedToTier1At: promuLe,
     });
-    expect(jobUpdate).toHaveBeenLastCalledWith({
+    expect(jobUpdateMany).toHaveBeenLastCalledWith({
+      where: { id: "job-1", status: "publishing" },
+      data: { status: "publishing" },
+    });
+  });
+});
+
+describe("rejet unitaire — fiche et job dans une même transaction", () => {
+  it("rejectReview écrit la fiche et annule le job dans UNE transaction interactive", async () => {
+    await rejectReview("rev-1", "notes suffisamment longues");
+    expect(transaction).toHaveBeenCalledTimes(1);
+    expect(transaction.mock.calls[0]![0]).toBeTypeOf("function");
+    expect(jobUpdateMany).toHaveBeenCalledTimes(1);
+  });
+
+  it("fiche déjà décidée : le job n'est pas touché", async () => {
+    reviewUpdateMany.mockResolvedValue({ count: 0 });
+    expect(await rejectReview("rev-1", "notes suffisamment longues")).toEqual({
+      ok: false,
+      message: MESSAGE,
+    });
+    expect(jobUpdateMany).not.toHaveBeenCalled();
+  });
+});
+
+describe("promoteToTier1 — transaction, statut avant note, seuil rejoué, restauration gardée", () => {
+  it("fiche et job passent dans UNE transaction interactive", async () => {
+    await promoteToTier1("rev-1");
+    expect(transaction).toHaveBeenCalledTimes(1);
+    expect(transaction.mock.calls[0]![0]).toBeTypeOf("function");
+    expect(jobUpdate).toHaveBeenCalledWith({
       where: { id: "job-1" },
       data: { status: "publishing" },
+    });
+  });
+
+  it("le statut est contrôlé AVANT la note : fiche rejetée sous le seuil = « déjà traitée »", async () => {
+    reviewFindUnique.mockResolvedValue({
+      jobId: "job-1",
+      status: "rejected",
+      job: { status: "cancelled", qualityScore: 10 },
+    });
+    expect(await promoteToTier1("rev-1")).toEqual({ ok: false, message: MESSAGE });
+    expect(reviewUpdateMany).not.toHaveBeenCalled();
+  });
+
+  it("le seuil est rejoué dans le where de l'écriture atomique", async () => {
+    await promoteToTier1("rev-1");
+    const args = reviewUpdateMany.mock.calls[0]![0] as { where: { job?: unknown } };
+    expect(JSON.stringify(args.where.job)).toContain('"qualityScore":null');
+    expect(JSON.stringify(args.where.job)).toContain('"gte"');
+  });
+
+  it("note tombée sous le seuil entre la lecture et l'écriture : refus lisible, rien en file", async () => {
+    reviewUpdateMany.mockResolvedValue({ count: 0 });
+    reviewFindUnique
+      .mockResolvedValueOnce({ jobId: "job-1", status: "pending", job: { qualityScore: 80 } })
+      .mockResolvedValueOnce({ job: { qualityScore: 80 } }) // premier contrôle de note
+      .mockResolvedValueOnce({ job: { qualityScore: 10 } }) // après l'échec de l'écriture
+      .mockResolvedValueOnce({ status: "pending" });
+    const res = await promoteToTier1("rev-1");
+    expect(res.ok).toBe(false);
+    expect(res).not.toEqual({ ok: false, message: MESSAGE });
+    expect(queueAdd).not.toHaveBeenCalled();
+  });
+
+  it("depuis « pending », envoi en échec : fiche remise en attente, job relu seulement s'il est « publishing »", async () => {
+    queueAdd.mockRejectedValueOnce(new Error("redis down"));
+    await expect(promoteToTier1("rev-1")).rejects.toThrow("publication_non_enfilee");
+    const comp = reviewUpdateMany.mock.calls.at(-1)![0] as { data: Record<string, unknown> };
+    expect(comp.data).toMatchObject({ status: "pending", promotedToTier1At: null });
+    expect(jobUpdateMany).toHaveBeenCalledWith({
+      where: { id: "job-1", status: "publishing" },
+      data: { status: "needs_review" },
     });
   });
 });

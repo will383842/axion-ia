@@ -126,6 +126,21 @@ describe("Publier", () => {
   });
 });
 
+describe("Fiche déjà décidée (statut plus « pending »)", () => {
+  it.each(["approved", "rejected", "promoted_t1"])(
+    "publier et renvoyer répondent « déjà traitée » (statut %s), rien n'est fait",
+    async (status) => {
+      reviewFindUnique.mockResolvedValue({ ...aRelire, status });
+      const attendu = { ok: false, message: "Cette fiche a déjà été traitée. Rechargez la page." };
+      expect(await publierArticleEquipe("r1")).toEqual(attendu);
+      expect(await renvoyerArticleEquipe("r1")).toEqual(attendu);
+      expect(approveMock).not.toHaveBeenCalled();
+      expect(requestEditsMock).not.toHaveBeenCalled();
+      expect(logMock).not.toHaveBeenCalled();
+    },
+  );
+});
+
 describe("Renvoyer en correction", () => {
   it("un renvoi via requestEdits, tracé", async () => {
     await renvoyerArticleEquipe("r1");
