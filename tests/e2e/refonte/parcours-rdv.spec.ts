@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 
-import { activerApercu, axeSansErreur, eteindreApercu, liensDuMain } from "./outils";
+import { activerApercu, axeSansErreur, eteindreApercu, verifierLiensDuMain } from "./outils";
 
 /**
  * Parcours de rendez-vous v2027 (écran 1 et porte 2) : aperçu admin (cookie d'aperçu, projet `chromium` seulement :
@@ -124,10 +124,8 @@ test.describe("Parcours de rendez-vous v2027, aperçu allumé", () => {
 
         if (l === 390 || l === 1440) {
           await axeSansErreur(page);
-          for (const href of await liensDuMain(page)) {
-            const rep = await page.request.get(href, { maxRedirects: 5 });
-            expect(rep.status(), href).toBeLessThan(400);
-          }
+          // Les liens ne dépendent pas de la largeur : contrôle une seule fois (390).
+          if (l === 390) await verifierLiensDuMain(page);
         }
         expect(erreurs).toEqual([]);
       });
