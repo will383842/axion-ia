@@ -10,7 +10,7 @@
  *
  * ## Pourquoi le bouton passe par la console au lieu de pointer sur le lien
  *
- * Mesuré en production le 2026-09-27 sur le rendez-vous TELEOS du 28/09 : ce
+ * Mesuré en production le 2026-09-27 sur le rendez-vous CLIENT_EXEMPLE du 28/09 : ce
  * que Calendly enregistre n'est PAS le lien Meet, c'est une redirection
  * Calendly (`https://calendly.com/events/<uuid>/google_meet` → 302 →
  * `https://meet.google.com/wts-pffy-ktm`). Et cette redirection **jette la
@@ -92,8 +92,8 @@ export function compteOrganisateur(rawPayload: unknown): string | null {
  * Les personnes que l'invité a ajoutées lui-même à la réservation.
  *
  * La colonne `inviteeEmail` ne porte que l'invité principal ; les autres ne
- * vivent que dans la charge brute (`event.event_guests`). Sur TELEOS : Philippe
- * Legrand en invité principal, un collègue en invité supplémentaire.
+ * vivent que dans la charge brute (`event.event_guests`). Sur un cas réel :
+ * Jean Exemple en invité principal, un collègue en invité supplémentaire.
  */
 export function invitesSupplementaires(rawPayload: unknown): string[] {
   return emails(evenementBrut(rawPayload)?.["event_guests"], "email");

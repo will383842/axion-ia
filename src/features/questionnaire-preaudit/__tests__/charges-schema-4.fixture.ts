@@ -1,7 +1,7 @@
 /**
  * Charges « schéma 4 » RÉELLES du questionnaire avant audit (fixture de test).
  *
- * Source: `payload()` du questionnaire HTML de Will (copie `questionnaire-oury/index.html` du
+ * Source: `payload()` du questionnaire HTML de Will (copie `questionnaire-client/index.html` du
  * 24/10/2026, la première à envoyer le bloc `prefill`), exécutée dans jsdom en `?demo=1`, pour
  * les trois parcours : `main` (dirigeant), `emp` (`&s=1&m=m1`, avec le bloc `calc`) et `it`
  * (`&s=2`). Puis, à la main et seulement :

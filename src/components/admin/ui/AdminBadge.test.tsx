@@ -17,7 +17,7 @@ describe("AdminBadge", () => {
   });
 
   /**
-   * 🔴 Vu en production le 2026-08-05 : « Client AXI-CLI-004créé ». L'enveloppe
+   * 🔴 Vu en production le 2026-08-05 : « Client AXI-CLI-999créé ». L'enveloppe
    * est un flex : chaque nœud de texte y devient un flex item dont les espaces
    * de bord sont supprimés, donc tout badge écrivant `Texte {valeur} suite`
    * perdait ses espaces.
@@ -30,7 +30,7 @@ describe("AdminBadge", () => {
    * le libellé forme UN SEUL enfant de l'enveloppe.
    */
   it("enveloppe le libellé dans un unique élément (invariant anti-collage flex)", () => {
-    const numero = "AXI-CLI-004";
+    const numero = "AXI-CLI-999";
     render(
       <AdminBadge tone="success">Client {numero} créé — passez à l&apos;étape suivante</AdminBadge>,
     );
@@ -43,7 +43,7 @@ describe("AdminBadge", () => {
       (n) => n.nodeType === 3 && (n.textContent ?? "").trim() !== "",
     );
     expect(texteDirect).toHaveLength(0);
-    expect(enveloppe!.textContent).toContain("Client AXI-CLI-004 créé");
+    expect(enveloppe!.textContent).toContain("Client AXI-CLI-999 créé");
   });
 
   it("le point de statut reste un item distinct du libellé", () => {

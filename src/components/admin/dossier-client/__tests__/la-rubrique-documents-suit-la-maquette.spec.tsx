@@ -74,7 +74,7 @@ function doc(p: Partial<DocumentDeLaListe> & { id: string; titre: string }): Doc
   };
 }
 
-const TELEOS: DocumentDeLaListe[] = [
+const CLIENT_EXEMPLE: DocumentDeLaListe[] = [
   doc({
     id: "d1",
     titre: "E-mail « Votre journée d'audit IA »",
@@ -145,7 +145,7 @@ function rendre(
 
 describe("la rubrique Documents suit la maquette", () => {
   it("deux groupes comptés, archivés exclus, ancre #documents", () => {
-    const html = rendre(TELEOS);
+    const html = rendre(CLIENT_EXEMPLE);
     expect(html).toContain('id="documents"');
     expect(html).toMatch(/Documents[\s\S]{0,200}aria-label="4 documents"/);
     expect(html).toContain("Envoyé au client · 3");
@@ -154,7 +154,7 @@ describe("la rubrique Documents suit la maquette", () => {
   });
 
   it("le plus récent en haut, par date d'envoi", () => {
-    const html = rendre(TELEOS);
+    const html = rendre(CLIENT_EXEMPLE);
     const a = html.indexOf("Console d&#x27;exemple");
     const b = html.indexOf("Programme de la journée d&#x27;audit<");
     const c = html.indexOf("Votre journée d&#x27;audit IA");
@@ -164,7 +164,7 @@ describe("la rubrique Documents suit la maquette", () => {
   });
 
   it("une ligne dit nature, date, auteur, taille ou domaine", () => {
-    const html = rendre(TELEOS);
+    const html = rendre(CLIENT_EXEMPLE);
     expect(html).toContain("E-mail · envoyé le 28/09/2026 · ajouté par Williams · 18 Ko");
     expect(html).toContain(
       "Page en ligne · envoyé le 30/09/2026 · ajouté par Williams · axion-ia.com",
@@ -173,7 +173,7 @@ describe("la rubrique Documents suit la maquette", () => {
   });
 
   it("un lien s'ouvre dans un nouvel onglet sans transmettre l'origine ; un fichier se télécharge", () => {
-    const html = rendre(TELEOS);
+    const html = rendre(CLIENT_EXEMPLE);
     expect(html).toMatch(
       /href="https:\/\/axion-ia\.com\/fr\/exemple" target="_blank" rel="noopener noreferrer"/,
     );
@@ -184,13 +184,13 @@ describe("la rubrique Documents suit la maquette", () => {
   });
 
   it("chaque document actif a « Archiver » ; aucun « Supprimer » nulle part", () => {
-    const html = rendre(TELEOS);
+    const html = rendre(CLIENT_EXEMPLE);
     expect(html.match(/>Archiver</g)?.length).toBe(4);
     expect(html).not.toMatch(/Supprimer|Modifier/);
   });
 
   it("les archivés sont à part, comptés à part, réaffichables, toujours consultables", () => {
-    const html = rendre(TELEOS);
+    const html = rendre(CLIENT_EXEMPLE);
     expect(html).toContain("Documents archivés (1)");
     expect(html).toContain("archivé le 01/10/2026");
     expect(html.match(/>Réafficher</g)?.length).toBe(1);
@@ -198,7 +198,7 @@ describe("la rubrique Documents suit la maquette", () => {
   });
 
   it("« Copier le lien client » seulement pour la page envoyée, saine et visible", () => {
-    const html = rendre(TELEOS);
+    const html = rendre(CLIENT_EXEMPLE);
     expect(html.match(/Copier le lien client/g)?.length).toBe(1);
     expect(html).toContain("https://axion-ia.com/document/d3/jeton");
     for (const autre of ["d1", "d2", "d4", "d5"]) {
@@ -208,7 +208,7 @@ describe("la rubrique Documents suit la maquette", () => {
 
   it("le producteur ne fabrique un lien public, et ne lit les ouvertures, QUE pour la page partageable", async () => {
     const uuid = (i: number) => `00000000-0000-4000-8000-00000000000${i}`;
-    lectures.documents = TELEOS.map((d, i) => ({ ...d, id: uuid(i + 1) }));
+    lectures.documents = CLIENT_EXEMPLE.map((d, i) => ({ ...d, id: uuid(i + 1) }));
     lectures.ouverturesDemandees = [];
     const element = await DocumentsDuProjet({
       clientId: "11111111-1111-4111-8111-111111111111",
@@ -228,10 +228,12 @@ describe("la rubrique Documents suit la maquette", () => {
   });
 
   it("la ligne du questionnaire mène à sa vue et ne compte pas", () => {
-    const html = rendre(TELEOS);
+    const html = rendre(CLIENT_EXEMPLE);
     expect(html).toContain("Questionnaire de cadrage et réponses du client →");
     expect(html).toContain(`href="${HREF}?vue=questionnaire"`);
-    expect(rendre(TELEOS, { nbQuestionnaires: 0 })).not.toContain("Questionnaire de cadrage");
+    expect(rendre(CLIENT_EXEMPLE, { nbQuestionnaires: 0 })).not.toContain(
+      "Questionnaire de cadrage",
+    );
   });
 
   it("projet vide : la phrase utile, le formulaire déjà ouvert, ni groupes ni archivés", () => {
@@ -245,7 +247,7 @@ describe("la rubrique Documents suit la maquette", () => {
   });
 
   it("un groupe vide dit pourquoi ; tout archivé : les deux phrases et le repli", () => {
-    const html = rendre([TELEOS[4]!]);
+    const html = rendre([CLIENT_EXEMPLE[4]!]);
     expect(html).toContain("Rien d&#x27;envoyé au client pour l&#x27;instant.");
     expect(html).toContain("Aucun document interne pour l&#x27;instant.");
     expect(html).toContain("Documents archivés (1)");
@@ -272,13 +274,13 @@ describe("la rubrique Documents suit la maquette", () => {
   });
 
   it("un message d'erreur rouvre le formulaire, en alerte", () => {
-    const html = rendre(TELEOS, { erreur: "Collez un lien ou choisissez un fichier." });
+    const html = rendre(CLIENT_EXEMPLE, { erreur: "Collez un lien ou choisissez un fichier." });
     expect(html).toMatch(/role="alert"[^>]*>Collez un lien ou choisissez un fichier\./);
     expect(html).toMatch(/<details[^>]*open=""/);
   });
 
   it("après un archivage : le message nomme le document et propose « Annuler »", () => {
-    const html = rendre(TELEOS, { message: "archive:d5" });
+    const html = rendre(CLIENT_EXEMPLE, { message: "archive:d5" });
     expect(html).toContain(
       "« Programme de la journée d&#x27;audit (première version) » est archivé.",
     );

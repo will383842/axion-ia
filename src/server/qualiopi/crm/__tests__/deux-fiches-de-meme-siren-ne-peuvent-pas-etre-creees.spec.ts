@@ -27,7 +27,7 @@ const SIREN = "732829320";
 
 function base() {
   const existante = ficheClient({
-    numero: "AXI-CLI-004",
+    numero: "AXI-CLI-998",
     raisonSociale: "Martin Industrie",
     siren: SIREN,
   });
@@ -45,8 +45,8 @@ describe("⛔ deux fiches de même SIREN ne peuvent pas être créées", () => {
     );
     expect(r.statut).toBe("refuse_siren");
     if (r.statut !== "refuse_siren") return;
-    expect(r.fiche.numero).toBe("AXI-CLI-004");
-    expect(r.message).toContain("AXI-CLI-004");
+    expect(r.fiche.numero).toBe("AXI-CLI-998");
+    expect(r.message).toContain("AXI-CLI-998");
     expect(db.etat.clients).toHaveLength(1);
   });
 
@@ -95,7 +95,7 @@ describe("⛔ deux fiches de même SIREN ne peuvent pas être créées", () => {
     );
     expect(r.statut).toBe("cree");
     if (r.statut !== "cree") return;
-    expect(r.numero).toBe("AXI-CLI-005");
+    expect(r.numero).toBe("AXI-CLI-999");
   });
 
   it("un SIREN à la clé fausse n'entre jamais sans comparaison : la porte refuse de l'écrire", async () => {

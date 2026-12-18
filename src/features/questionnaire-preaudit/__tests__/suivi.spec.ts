@@ -313,7 +313,7 @@ function decor(o: { relancesDemandees?: boolean; dateAudit?: Date | null } = {})
         rencontre: {
           clientId: "cl1",
           client: {
-            raisonSociale: "OURY CRÉATION",
+            raisonSociale: "ENTREPRISE EXEMPLE",
             contactNom: "Sam Martin",
             contactEmail: DIRIGEANT,
           },
@@ -549,7 +549,7 @@ describe("réponses : confirmations et Telegram", () => {
     await passer(new Date("2026-10-27T10:05:00Z"));
     const conf = enfiler.mock.calls.find((c) => c[0] === "questionnaire-avant-audit-confirmation")!;
     expect(conf[1]).toBe(DIRIGEANT);
-    expect(conf[3]).toMatchObject({ role: "dirigeant", societe: "OURY CRÉATION" });
+    expect(conf[3]).toMatchObject({ role: "dirigeant", societe: "ENTREPRISE EXEMPLE" });
     const rep = notifier.mock.calls.find(
       (c) => c[0].category === "QUESTIONNAIRE_PREAUDIT_REPONSE",
     )!;

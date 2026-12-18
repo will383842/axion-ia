@@ -14,7 +14,7 @@ export const SCHEMAS_ACCEPTES: ReadonlySet<unknown> = new Set([3, 4]);
 
 /**
  * 1 000 000 octets (audit des données du 24/10/2026) : TOUTES les cases remplies au maximum
- * pèsent 452 Ko (v2) à 467 Ko (Oury) pour une réponse, et le brouillon (état complet de la page)
+ * pèsent 452 Ko (v2) à 467 Ko (client 1) pour une réponse, et le brouillon (état complet de la page)
  * 586 à 605 Ko — l'ancien plafond de 400 000 octets aurait refusé ces deux cas. 1 Mo les couvre
  * avec une marge de 1,6 fois et reste une BORNE DE SÉCURITÉ : le corps est lu en flux et coupé
  * au plafond (`corps.ts`), chaque lien est limité en débit, et au chiffrement (base64, ×1,33)

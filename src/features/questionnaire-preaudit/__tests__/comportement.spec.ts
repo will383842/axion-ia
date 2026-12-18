@@ -589,7 +589,7 @@ describe("la page publique", () => {
 
   it("la raison sociale de la fiche est posée dans CONFIG.client, échappée", async () => {
     allumer();
-    const nom = "OURY </script><b>CRÉATION";
+    const nom = "EXEMPLE </script><b>CRÉATION";
     const r = await get(
       questionnaire({ rencontre: { clientId: "c1", client: { raisonSociale: nom } } }),
       "?ref=refpreaudit1",
@@ -599,7 +599,7 @@ describe("la page publique", () => {
     // `jsonSur` écrit « < » et « > » en \u003c / \u003e : aucune balise ne sort du script.
     const echappe = (c: string) => `\\u00${c}`;
     expect(page).toContain(
-      `"client":"OURY ${echappe("3c")}/script${echappe("3e")}${echappe("3c")}b${echappe("3e")}CRÉATION"`,
+      `"client":"EXEMPLE ${echappe("3c")}/script${echappe("3e")}${echappe("3c")}b${echappe("3e")}CRÉATION"`,
     );
     expect(page).not.toContain("</script><b>");
     // Sans fiche client : rien n'est injecté, le HTML garde son texte par défaut.
@@ -612,7 +612,7 @@ describe("la page publique", () => {
       { params: Promise.resolve({ id: q["id"] as string, jeton: "faux" }) },
     );
     expect(faux.status).toBe(404);
-    expect(await faux.text()).not.toContain("OURY");
+    expect(await faux.text()).not.toContain("EXEMPLE");
   });
 
   it("impose la référence commune par redirection", async () => {

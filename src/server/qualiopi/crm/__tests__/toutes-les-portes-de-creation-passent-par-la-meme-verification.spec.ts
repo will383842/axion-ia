@@ -76,17 +76,17 @@ describe("⛔ toutes les portes de création passent par la même vérification"
       statut: "refuse_siren",
       fiche: {
         ficheId: "f-4",
-        numero: "AXI-CLI-004",
+        numero: "AXI-CLI-999",
         raisonSociale: "Fictive",
         signal: "siren",
         force: "bloquant",
       },
-      message: "Cette entreprise a déjà la fiche AXI-CLI-004",
+      message: "Cette entreprise a déjà la fiche AXI-CLI-999",
     });
     const r = await createClientAction({ raisonSociale: "Fictive", siren: "732829320" });
     expect(r).toEqual({
-      error: "Cette entreprise a déjà la fiche AXI-CLI-004",
-      proches: [expect.objectContaining({ numero: "AXI-CLI-004" })],
+      error: "Cette entreprise a déjà la fiche AXI-CLI-999",
+      proches: [expect.objectContaining({ numero: "AXI-CLI-999" })],
     });
     expect(d.log).not.toHaveBeenCalled();
   });

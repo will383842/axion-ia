@@ -54,14 +54,14 @@ const CHARGE = {
   schema: 4,
   mode: "emp",
   membre: "a1b2c3d4e5f6",
-  ref: "REF-OURY-1",
-  client: "Oury Création",
+  ref: "REF-EXEMPLE-1",
+  client: "Entreprise Exemple",
   service: "Bureau d'études",
   rempliParLeDirigeant: false,
   envoyeLe: "2026-10-24T08:30:00.000Z",
   consentements: { traitement: true, version: "v2", collaborateursInformes: true },
   donnees: {
-    ent_nom: "Oury",
+    ent_nom: "Exemple",
     ent_ville: "Lyon",
     vide: "",
     equipe: [
@@ -89,8 +89,8 @@ describe("lecture complète d'une réponse (point 10, pur)", () => {
     expect(e["Consentement au traitement"]).toMatch(/^oui \(le 24\/10\/2026 .*\) — version v2$/);
     expect(e["Collaborateurs informés"]).toBe("oui");
     expect(e["Lien personnel (code)"]).toBe("a1b2c3d4e5f6");
-    expect(e["Référence"]).toBe("REF-OURY-1");
-    expect(e["Entreprise"]).toBe("Oury Création");
+    expect(e["Référence"]).toBe("REF-EXEMPLE-1");
+    expect(e["Entreprise"]).toBe("Entreprise Exemple");
     expect(e["Schéma"]).toBe("4");
   });
 

@@ -12,7 +12,7 @@
  * Règle (décision de Will, 2026-10-27) : le texte est un interrupteur PROPRE,
  * `QUESTIONNAIRE_SUIVI_NOTICE_VISIBLE` (absent = éteint, seule la valeur "true" allume). Il est
  * indépendant du suivi (`QUESTIONNAIRE_SUIVI_ENABLED`) : le suivi peut être allumé alors que le
- * texte reste éteint (cas d'Oury). Réserve RGPD : suivre et lire un brouillon sans annoncer le
+ * texte reste éteint (cas d'client 1). Réserve RGPD : suivre et lire un brouillon sans annoncer le
  * suivi heurte l'obligation d'informer (art. 13) ; c'est une décision de Will, assumée.
  * Quand le texte est allumé, les deux phrases (ouvertures et brouillon) s'affichent ensemble.
  *

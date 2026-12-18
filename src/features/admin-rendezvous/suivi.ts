@@ -176,7 +176,7 @@ export function mailtoRelanceAbsent(opts: {
   return `mailto:${encodeURIComponent(opts.email)}?subject=${encodeURIComponent(sujet)}&body=${encodeURIComponent(corps)}`;
 }
 
-/** Premier mot du nom saisi dans Calendly (« Philippe Legrand » → « Philippe »). */
+/** Premier mot du nom saisi dans Calendly (« Jean Exemple » → « Jean »). */
 export function prenomDe(nom: string | null): string | null {
   const t = nom?.trim().split(/\s+/)[0];
   if (!t) return null;

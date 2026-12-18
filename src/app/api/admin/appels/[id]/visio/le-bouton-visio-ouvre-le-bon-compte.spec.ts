@@ -1,7 +1,7 @@
 // « Rejoindre la visio » ouvre la salle sur le compte qui organise (2026-09-27).
 //
 // La charge ci-dessous est la forme RÉELLE lue en production sur le rendez-vous
-// TELEOS du 28/09 (identifiants conservés, adresses remplacées) : Calendly
+// CLIENT_EXEMPLE du 28/09 (identifiants conservés, adresses remplacées) : Calendly
 // enregistre une redirection, pas le lien Meet, et cette redirection perd
 // `?authuser=`. D'où la route, et d'où ces tests.
 
@@ -27,7 +27,7 @@ import {
 } from "@/features/admin-rendezvous/visio";
 import { GET } from "./route";
 
-const REDIRECTION = "https://calendly.com/events/fdf98536-f02d-4be4-ad15-35dfe2ad2ac3/google_meet";
+const REDIRECTION = "https://calendly.com/events/00000000-0000-4000-8000-000000000000/google_meet";
 const MEET = "https://meet.google.com/wts-pffy-ktm";
 const ORGANISATEUR = "organisateur@example.com";
 

@@ -48,7 +48,7 @@ let a: ReturnType<typeof ficheClient>;
 let b: ReturnType<typeof ficheClient>;
 
 beforeEach(() => {
-  a = ficheClient({ numero: "AXI-CLI-004", raisonSociale: "Martin Industrie", siren: SIREN_A });
+  a = ficheClient({ numero: "AXI-CLI-999", raisonSociale: "Martin Industrie", siren: SIREN_A });
   b = ficheClient({ numero: "AXI-CLI-009", raisonSociale: "Martin (gmail)" });
   prisma.etat.clients = [a, b];
   prisma.etat.fusionsVivantes.clear();
@@ -58,7 +58,7 @@ beforeEach(() => {
 describe("⛔ modifier une fiche vers un SIREN déjà pris est refusé", () => {
   it("« C'est elle » (SIREN seul) sur la fiche B : refus qui nomme la fiche A", async () => {
     const r = await updateClientAction({ id: b.id, siren: SIREN_A });
-    expect(r).toEqual({ error: expect.stringContaining("AXI-CLI-004") });
+    expect(r).toEqual({ error: expect.stringContaining("AXI-CLI-999") });
     expect(prisma.etat.clients.find((c) => c.id === b.id)?.siren).toBeNull();
   });
 

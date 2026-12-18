@@ -52,7 +52,7 @@ const MAINTENANT = new Date("2026-10-30T10:00:00Z");
 function entree(surcharge: Partial<EntreeInstantaneCrm> = {}): EntreeInstantaneCrm {
   return {
     clientId: CLIENT,
-    numero: "AXI-CLI-004",
+    numero: "AXI-CLI-999",
     type: "entreprise",
     raisonSociale: "Pharmacie Fictive",
     siren: "123456789",
@@ -353,7 +353,7 @@ describe("lecture du dossier : fiche complète", () => {
     vi.clearAllMocks();
     p.client.findUnique.mockResolvedValue({
       id: CLIENT,
-      numero: "AXI-CLI-004",
+      numero: "AXI-CLI-999",
       type: "entreprise",
       raisonSociale: "Pharmacie Fictive",
       siren: "123456789",
@@ -510,7 +510,7 @@ describe("lecture du dossier : fiche complète", () => {
       expect(Object.keys(d), k).not.toContain(k);
     }
     expect(d.contacts![0]).not.toHaveProperty("role_decision");
-    expect(d).toMatchObject({ statut: "prospect", facture_emise: false, axi_cli: "AXI-CLI-004" });
+    expect(d).toMatchObject({ statut: "prospect", facture_emise: false, axi_cli: "AXI-CLI-999" });
     expect(evenementDossierClient(lu!.entree, 1, MAINTENANT)).not.toBeNull();
   });
 

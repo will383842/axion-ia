@@ -378,7 +378,7 @@ describe("changerTypeClientAction — SIREN facultatif", () => {
     m.sirenLibre.mockRejectedValue(
       new ErreurSirenDejaPris({
         ficheId: AUTRE,
-        numero: "AXI-CLI-004",
+        numero: "AXI-CLI-999",
         raisonSociale: "Martin Industrie",
         signal: "siren",
         force: "bloquant",
@@ -386,7 +386,7 @@ describe("changerTypeClientAction — SIREN facultatif", () => {
     );
     const r = await changerTypeClientAction({ ...versEntreprise, siren: SIREN });
     const message = (r as { error: string }).error;
-    expect(message).toContain("AXI-CLI-004");
+    expect(message).toContain("AXI-CLI-999");
     expect(message).toContain("Fusionner cette fiche");
     expect(message).not.toContain("Martin");
     expect(m.update).not.toHaveBeenCalled();

@@ -3,7 +3,7 @@
 - **Statut** : proposé (PR `feat/documents-projet`, label `schema` — approbation A02 bloquante)
 - **Date** : 2026-10-01
 - **Auteur** : A02 Architecte (spécification) + développeur du chantier (réalisation)
-- **Constat** : premier cas réel, Teleos. Ce qui a été envoyé au client (l'e-mail tel qu'il est parti, le PDF joint, trois liens) et ce qui est interne (guide de l'auditeur, notes, compte rendu, devis) n'est rangé nulle part dans le dossier client. Décision du dirigeant (01/10) : « ça doit être stocké dans la base de données et pas sur un ordinateur ».
+- **Constat** : premier cas réel, client 2. Ce qui a été envoyé au client (l'e-mail tel qu'il est parti, le PDF joint, trois liens) et ce qui est interne (guide de l'auditeur, notes, compte rendu, devis) n'est rangé nulle part dans le dossier client. Décision du dirigeant (01/10) : « ça doit être stocké dans la base de données et pas sur un ordinateur ».
 - **Prolonge** : ADR 0053 (dossier client : projets, clés composées « du même client », fusion réversible A3), ADR 0056 (RGPD du dossier client), ADR 0060 (registre de SQL brut par chantier et garde de dérive).
 - **Référence** : `prisma/schema.prisma` (`DocumentProjet`, `DocumentProjetContenu`, `DocumentProjetOuverture`, enums `CoteDocumentProjet`, `NatureDocumentProjet`, `FormatFichierDocument`, `AnalyseAntivirusDocument`, `OrigineOuvertureDocument`, valeurs `document_*` de `ProjetEvenementAction`) ; route publique `src/app/document/[id]/[jeton]/route.ts` ; migration `prisma/migrations/20261001120000_documents_projet` ; plan d'architecture `_PLAN-SUITE-D-APPEL-2026-09-30/14-documents-projet/1-architecture.md`.
 
@@ -99,7 +99,7 @@ Aucune page statique ne lit ces tables (pages admin `force-dynamic`, routes `for
 
 ### D12. Une PAGE envoyée au client s'ouvre par un lien public (ajout du 01/10)
 
-Décision du chef de projet pour Will (« que tout soit dans la base ») : Teleos ouvre « Programme de la journée d'audit », « Notre intervention » et la console d'exemple depuis axion-ia.com, sans compte, et le contenu vient de la base.
+Décision du chef de projet pour Will (« que tout soit dans la base ») : client 2 ouvre « Programme de la journée d'audit », « Notre intervention » et la console d'exemple depuis axion-ia.com, sans compte, et le contenu vient de la base.
 
 **Ce qui est partageable — et rien d'autre** : un document non archivé, `cote = envoye_au_client`, `nature = page_en_ligne`, `fichier_format = html`, `analyse_antivirus = sain`. Tout autre document (PDF, DOCX, EML, HTML interne…) reste en téléchargement réservé aux administrateurs (D7).
 
