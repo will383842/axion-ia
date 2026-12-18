@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "titre": "Préparer votre projet d'organisation",
+  "intro": "Quelques questions pour comprendre votre structure et vos priorités avant notre échange. Aucune bonne ou mauvaise réponse.",
+  "libellesParties": {
+    "A": "Votre association",
+    "B": "Votre projet",
+    "C": "Votre point de vue sur le quotidien"
+  },
+  "mentionTexteLibre": "Merci de n'indiquer aucun nom de patient ni information de santé.",
+  "equipe": { "apresPartie": "A" },
+  "equipeEnvoiAuto": false,
+  "questions": [
+    {
+      "id": "type_structure",
+      "type": "choix_unique",
+      "libelle": "Quelle est la forme de votre structure ?",
+      "obligatoire": true,
+      "parties": ["A"],
+      "options": [
+        "Association",
+        "Fédération ou union d'associations",
+        "Groupement de professionnels",
+        "Autre forme"
+      ]
+    },
+    {
+      "id": "nb_adherents",
+      "type": "tranche",
+      "libelle": "Combien de membres compte votre structure ?",
+      "obligatoire": true,
+      "parties": ["A"],
+      "options": ["Moins de 20", "20 à 50", "51 à 100", "101 à 300", "Plus de 300"]
+    },
+    {
+      "id": "outils_actuels",
+      "type": "choix_multiple",
+      "libelle": "Quels outils utilisez-vous aujourd'hui pour travailler ensemble ?",
+      "aide": "Cochez tout ce qui est utilisé au moins une fois par semaine.",
+      "obligatoire": true,
+      "parties": ["A"],
+      "autreTexte": true,
+      "options": [
+        "Messagerie e-mail",
+        "Tableur partagé",
+        "Agenda partagé",
+        "Visioconférence",
+        "Application de messagerie instantanée",
+        "Aucune"
+      ]
+    },
+    {
+      "id": "qui_administre",
+      "type": "texte_court",
+      "libelle": "Qui s'occupe de ces outils dans votre structure ?",
+      "parties": ["A"],
+      "memeEcran": true,
+      "condition": { "question": "outils_actuels", "different": "Aucune" }
+    },
+    {
+      "id": "reunions",
+      "type": "choix_unique",
+      "libelle": "À quel rythme se réunit votre bureau ou votre conseil ?",
+      "parties": ["A"],
+      "options": ["Chaque semaine", "Chaque mois", "Chaque trimestre", "Moins souvent"]
+    },
+    {
+      "id": "objectifs",
+      "type": "choix_multiple",
+      "libelle": "Quels sont vos objectifs pour ce projet ?",
+      "aide": "Choisissez-en trois au plus : les plus importants pour vous.",
+      "obligatoire": true,
+      "parties": ["B"],
+      "max": 3,
+      "options": [
+        "Gagner du temps sur les tâches administratives",
+        "Mieux partager l'information entre les membres",
+        "Préparer les réunions plus facilement",
+        "Suivre l'avancement des actions",
+        "Communiquer vers l'extérieur",
+        "Réduire les doubles saisies"
+      ]
+    },
+    {
+      "id": "objectif_urgent",
+      "type": "choix_unique",
+      "libelle": "Parmi vos objectifs, lequel est le plus urgent ?",
+      "obligatoire": true,
+      "parties": ["B"],
+      "optionsDepuis": "objectifs"
+    },
+    {
+      "id": "priorites",
+      "type": "grille_par_choix",
+      "libelle": "Quel niveau de priorité donnez-vous à chacun de ces objectifs ?",
+      "obligatoire": true,
+      "parties": ["B"],
+      "source": "objectifs",
+      "choix": ["Haute", "Moyenne", "Basse"]
+    },
+    {
+      "id": "freins",
+      "type": "texte_long",
+      "libelle": "Qu'est-ce qui pourrait freiner ce projet dans votre structure ?",
+      "parties": ["B"]
+    },
+    {
+      "id": "echeance",
+      "type": "texte_court",
+      "libelle": "Avez-vous une échéance en tête pour démarrer ?",
+      "parties": ["B"]
+    },
+    {
+      "id": "outils_quotidien",
+      "type": "choix_multiple",
+      "libelle": "Quels outils utilisez-vous dans votre quotidien avec la structure ?",
+      "parties": ["C"],
+      "autreTexte": true,
+      "options": [
+        "Messagerie e-mail",
+        "Tableur partagé",
+        "Agenda partagé",
+        "Visioconférence",
+        "Application de messagerie instantanée"
+      ]
+    },
+    {
+      "id": "temps_perdu",
+      "type": "tranche",
+      "libelle": "Combien de temps passez-vous chaque semaine à rechercher ou ressaisir des informations ?",
+      "obligatoire": true,
+      "parties": ["C"],
+      "options": ["Moins d'une heure", "1 à 3 heures", "3 à 5 heures", "Plus de 5 heures"]
+    },
+    {
+      "id": "difficulte",
+      "type": "texte_long",
+      "libelle": "Quelle est votre principale difficulté dans l'organisation actuelle ?",
+      "parties": ["C"]
+    },
+    {
+      "id": "souhait",
+      "type": "texte_court",
+      "libelle": "Si vous pouviez changer une seule chose, ce serait quoi ?",
+      "parties": ["C"]
+    }
+  ]
+}
