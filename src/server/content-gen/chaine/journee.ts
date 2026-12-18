@@ -22,6 +22,12 @@ export const SUJETS_PAR_JOUR_BORNE = 100;
 export const CONTENUS_API_PAR_JOUR_DEFAUT = 2;
 /** On ne produit pas plus vite qu'on ne relit : file arrêtée à 10 contenus en attente. */
 export const FILE_RELECTURE_MAX = 10;
+/**
+ * Réservation par contenu (3 $) : la même constante que le plafond de coût d'un contenu de la
+ * chaîne, relue ici pour que le plan (hors `chaine/roles`, interdit par `contrat-roles.spec`)
+ * estime un article avec la même somme que la réservation.
+ */
+export const RESERVATION_PAR_CONTENU_USD = PLAFOND_COUT_CONTENU_USD;
 /** Part du plafond jour réservée au pilotage SEO/GEO (§ 6.2 : 2 $/jour partagés). */
 export const RESERVE_PILOTAGE_JOUR_USD = 2;
 

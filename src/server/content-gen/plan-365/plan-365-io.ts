@@ -27,6 +27,12 @@ import {
   type BudgetCout,
   type JobPlanVue,
 } from "./reprise";
+import {
+  capaciteVoieApiPlan365,
+  compterReportesVoieApiPlan365,
+  placesPrisesHorsPlanAujourdhui,
+} from "./capacite-voie-api-io";
+import { enregistrerDerniereIssuePlan365 } from "./derniere-issue-io";
 import { lireArticlesPublies, lireAutresPages, lireContenusEnFile } from "./controle-doublon-io";
 import { enrichirPagesCitees } from "./pages-citees-io";
 import { suffixePage } from "../quality/garde-doublon-sujet";
@@ -232,6 +238,10 @@ export function creerPortsPlan365(queue: Queue | null): PortsPlan365 {
       return lireIdsConfig(l?.value);
     },
     budget: () => lireBudgetPlan365(),
+    capaciteVoieApi: () => capaciteVoieApiPlan365(),
+    compterReportesVoieApi: compterReportesVoieApiPlan365,
+    placesPrisesHorsPlanAujourdhui: (debutJour) => placesPrisesHorsPlanAujourdhui(debutJour),
+    enregistrerIssue: enregistrerDerniereIssuePlan365,
     derniereSignatureAlerte: async () => {
       const l = await prisma.contentGenConfig.findUnique({
         where: { key: CLE_ALERTE_PLAN_365 },
