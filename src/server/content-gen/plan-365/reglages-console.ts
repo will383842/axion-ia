@@ -189,7 +189,12 @@ export function validerMontantUsd(
   b: { readonly min: number; readonly max: number },
 ): ValidationNombre {
   const n = enNombre(brut);
-  if (!Number.isFinite(n) || n < b.min || n > b.max || Math.abs(n * 100 - Math.round(n * 100)) > 1e-9) {
+  if (
+    !Number.isFinite(n) ||
+    n < b.min ||
+    n > b.max ||
+    Math.abs(n * 100 - Math.round(n * 100)) > 1e-9
+  ) {
     return {
       ok: false,
       message: `${libelle} : saisissez un montant de ${b.min} à ${b.max} $ (deux décimales au plus). Rien n'a été enregistré.`,
