@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
+import { PREMIER_CONTACT } from "@/content/offre";
 import {
   CompteurCout,
   MODELES_ROLES,
@@ -7,6 +8,7 @@ import {
   PLAFOND_COUT_CONTENU_USD,
   PLAFOND_ROLE_USD,
   PlafondAtteintError,
+  REGLES_MARQUE_PROMPT,
   appelerRole,
   encadrerDonnees,
   hrefInterdit,
@@ -165,6 +167,46 @@ describe("règles de marque (§ 9)", () => {
       "ville_siege",
     );
     expect(verifierReglesMarque("Partout en France")).not.toContain("ville_siege");
+  });
+  it("le premier pas est un échange avec une personne, jamais l'étiquette « Diagnostic IA »", () => {
+    expect(REGLES_MARQUE_PROMPT.replace(/jamais l.étiquette « Diagnostic IA »/, "")).not.toMatch(
+      /diagnostic\s+ia/i,
+    );
+    expect(REGLES_MARQUE_PROMPT).toContain(PREMIER_CONTACT);
+    expect(REGLES_MARQUE_PROMPT).toContain("Axion-IA.com");
+    expect(REGLES_MARQUE_PROMPT).not.toMatch(/Axion-IA(?!\.com)/);
+  });
+  it("promesse_marche_public : attrape la promesse d'obtention", () => {
+    for (const t of [
+      "Remportez plus d'appels d'offres",
+      "Gagnez des marchés publics",
+      "Décrochez un appel d'offres",
+      "Gagner les marchés publics de votre région",
+      "Nous garantissons l'obtention : obtenez des marchés publics",
+      "Réussissez vos appels d'offres",
+      "Remportez votre prochain marché public",
+      "Vous gagnerez des marchés publics",
+      "Vous remporterez plus d'appels d'offres",
+      "Gagnez plus souvent les appels d'offres",
+      "Remportez chaque appel d'offres",
+    ]) {
+      expect(verifierReglesMarque(t), t).toContain("promesse_marche_public");
+    }
+  });
+  it("promesse_marche_public : laisse l'information et le gain de temps", () => {
+    for (const t of [
+      "Préparer les pièces d'un appel d'offres",
+      "Un appel d'offres public se publie sur le profil acheteur",
+      "Les marchés publics imposent un délai de réponse",
+      "Gagnez du temps sur vos appels d'offres",
+      "Gagnez 3 heures sur vos appels d'offres",
+      "gagner du temps pour répondre aux marchés publics",
+      "Le gagnant de l'appel d'offres est désigné par l'acheteur",
+      "Obtenez la liste des pièces d'un marché public",
+      "Obtenez les appels d'offres de votre secteur chaque matin",
+    ]) {
+      expect(verifierReglesMarque(t), t).not.toContain("promesse_marche_public");
+    }
   });
   it("détecte aussi un lien absolu vers /appel", () => {
     expect(verifierReglesMarque('<a href="https://axion-ia.com/fr/appel">x</a>')).toContain(
