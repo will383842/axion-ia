@@ -5,6 +5,8 @@
  * borner sa cadence à cette capacité, sinon le surplus part en « chaine_reportee » sans qu'on le voie.
  */
 
+import { prisma } from "@/lib/prisma";
+import { PREFIXE_CLE_PLAN_365 } from "./plan-365";
 import { readContentGenConfigDirect } from "../config-store";
 import { CLE_REGLAGE_CHAINE, contenusApiParJour, lireReglageChaine } from "../chaine/journee";
 import { chaineDoitTraiter } from "../chaine/branchement/selection";
@@ -27,4 +29,15 @@ export async function capaciteVoieApiPlan365(
   } catch {
     return null;
   }
+}
+
+/** Jobs du plan en file que la chaîne a reportés (ils reprennent seuls et prennent une place du jour). */
+export function compterReportesVoieApiPlan365(): Promise<number> {
+  return prisma.contentGenJob.count({
+    where: {
+      idempotencyKey: { startsWith: PREFIXE_CLE_PLAN_365 },
+      status: "queued",
+      errorMessage: { startsWith: "chaine_reportee" },
+    },
+  });
 }

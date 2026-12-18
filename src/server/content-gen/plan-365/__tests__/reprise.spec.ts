@@ -288,6 +288,7 @@ describe("tickPlan365 — aucun sujet perdu", () => {
     expect(await tickPlan365(w.p, PLAN, 3)).toEqual({
       issue: "budget_insuffisant",
       placesConsommees: 0,
+      detail: expect.stringMatching(/plafond du jour/),
     });
     expect(verrou).not.toHaveBeenCalled();
     expect(enfiler).not.toHaveBeenCalled();

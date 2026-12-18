@@ -176,6 +176,16 @@ export function diagnostiquerJobPlan(job: JobPlanVue): DiagnosticJobPlan {
   }
 
   // failed
+  const sansRemiseEchec = msg.startsWith(PREFIXE_REMISE_EN_JEU)
+    ? msg.slice(PREFIXE_REMISE_EN_JEU.length)
+    : msg;
+  if (sansRemiseEchec.startsWith(PREFIXE_ABANDON_CHAINE)) {
+    return {
+      reprenable: false,
+      categorie: "abandon_chaine",
+      raison: `abandonné par la chaîne (${coupe(sansRemiseEchec.slice(PREFIXE_ABANDON_CHAINE.length))}) : à retitrer ou écarter, pas à remettre en jeu`,
+    };
+  }
   if (msg.startsWith(PREFIXE_INTERROMPU_FIGE)) {
     return reprendre(
       "interrompu_fige",
@@ -244,7 +254,7 @@ export function budgetPermetUnArticle(
       ok: false,
       illisible: true,
       raison:
-        "budget illisible : plafonds du jour, du mois ou de la réserve absents, ou base illisible",
+        "budget illisible : plafonds du jour, du mois ou de la réserve absents, base illisible ou fournisseur désactivé",
     };
   }
   if (b.resteJourUsd < cout) {

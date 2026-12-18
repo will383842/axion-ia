@@ -365,6 +365,12 @@ export interface PortsPlan365 {
    * `null` sinon (facultatif : absent = pas de borne). Une erreur de lecture vaut `null` côté réel.
    */
   readonly capaciteVoieApi?: () => Promise<number | null>;
+  /**
+   * Jobs du plan en file (`queued`) dont le message commence par `chaine_reportee` : ils se
+   * réveillent seuls à 7 h et prennent une place de la voie API sans passer par le plan
+   * (facultatif : absent = 0). Une erreur de lecture vaut 0 côté appelant.
+   */
+  readonly compterReportesVoieApi?: () => Promise<number>;
   /** Mémorise la dernière issue du tick (facultatif ; ne fait jamais échouer le tick). */
   readonly enregistrerIssue?: (
     r: IssueTickDetaillee,
@@ -386,6 +392,10 @@ export type IssueTickPlan365 =
   | "budget_insuffisant"
   /** La voie API de la chaîne n'accepte aucun contenu aujourd'hui (réglage à 0). */
   | "voie_api_fermee"
+  /** Les places de la voie API du jour sont déjà prises par des jobs reportés (ils passent d'abord). */
+  | "reportes_prioritaires"
+  /** Le tick a levé une exception (relancée) : l'issue est mémorisée pour l'écran. */
+  | "erreur"
   | "tous_ecartes";
 
 export interface IssueTickDetaillee {
@@ -408,7 +418,26 @@ export async function tickPlan365(
   plan: ReadonlyArray<SujetPlan365>,
   placesDuJour: number,
 ): Promise<IssueTickDetaillee> {
-  const r = await tickInterne(ports, plan, placesDuJour);
+  let r: IssueTickDetaillee;
+  try {
+    r = await tickInterne(ports, plan, placesDuJour);
+  } catch (e) {
+    // L'écran doit voir l'échec (sinon il garde l'issue d'avant) ; l'exception est relancée telle quelle.
+    const message = e instanceof Error ? e.message : String(e);
+    if (ports.enregistrerIssue) {
+      try {
+        const maintenant = ports.maintenant();
+        await ports.enregistrerIssue(
+          { issue: "erreur", placesConsommees: 0, detail: message.slice(0, 200) },
+          jourParis(maintenant),
+          maintenant,
+        );
+      } catch {
+        // une écriture perdue ne masque jamais l'exception d'origine
+      }
+    }
+    throw e;
+  }
   if (r.issue !== "eteint" && ports.enregistrerIssue) {
     // Mémorisée pour l'écran ; une écriture perdue ne fait jamais échouer le tick.
     try {
@@ -480,13 +509,36 @@ async function tickInterne(
       capacite = null;
     }
   }
-  const { parJour, borneeParVoieApi } = cadenceEffectivePlan365(parJourDemande, capacite);
+  // Les jobs `chaine_reportee` occupent déjà des places de la voie API (compteur Redis du jour)
+  // sans passer par le plan : la borne porte sur la capacité RESTANTE. Lecture illisible = 0 (le
+  // surplus reste alors reporté par la voie API, visible dans la vue).
+  let reportesEnFile = 0;
+  if (capacite !== null && ports.compterReportesVoieApi) {
+    try {
+      reportesEnFile = Math.max(0, await ports.compterReportesVoieApi());
+    } catch {
+      reportesEnFile = 0;
+    }
+  }
+  const capaciteEffective =
+    capacite === null || !Number.isFinite(capacite)
+      ? capacite
+      : Math.max(0, Math.floor(capacite) - reportesEnFile);
+  const { parJour, borneeParVoieApi } = cadenceEffectivePlan365(parJourDemande, capaciteEffective);
   if (borneeParVoieApi) {
     ports.journal("plan365_cadence_bornee_voie_api", {
       demande: parJourDemande,
       capacite: parJour,
+      reportes: reportesEnFile,
     });
     if (parJour < 1) {
+      if (reportesEnFile > 0) {
+        return {
+          issue: "reportes_prioritaires",
+          placesConsommees: 0,
+          detail: `${reportesEnFile} contenu(x) reporté(s) par la chaîne prennent les places de la voie API (capacité ${capacite}) : ils passent d'abord`,
+        };
+      }
       return {
         issue: "voie_api_fermee",
         placesConsommees: 0,
@@ -508,6 +560,10 @@ async function tickInterne(
     return { issue: "rien_a_faire", placesConsommees: 0 };
   }
 
+  // Réserve pilotage (RESERVE_PILOTAGE_JOUR_USD, 2 $) : volontairement NON déduite ici. Le reste du
+  // jour compare le plafond « jour » du chemin blog à la dépense des seuls jobs de contenu
+  // (`sommeAnthropicUsd(..., true)`) ; la dépense de pilotage n'y est pas comptée, donc la réserve
+  // n'est pas entamée par ce reste. La chaîne, elle, déduit la réserve d'un budget global.
   // Pas d'enfilement (ni de reprise) si le budget restant ne permet pas un article : le sujet
   // reste dû, rien n'est consommé, aucun job ne naît pour mourir au premier appel.
   const budget = budgetPermetUnArticle(await ports.budget());
@@ -520,13 +576,15 @@ async function tickInterne(
     return {
       issue: "budget_insuffisant",
       placesConsommees: 0,
-      // « Illisible » (plafonds absents, base en panne) se distingue de « insuffisant » par le détail.
-      ...(budget.illisible ? { detail: budget.raison } : {}),
+      // La raison (illisible ou insuffisant) est toujours donnée à l'écran.
+      detail: budget.raison,
     };
   }
 
   // Lecture fermée AVANT le verrou : une erreur passagère ici fait lever le tick sans
   // avoir pris le jour (D2), rien n'est enfilé.
+  // Un échec de lecture ci-dessous lève le tick (rien d'enfilé). À l'inverse, une lecture ouverte
+  // de la capacité (`null`) laisse passer le surplus, qui finit en `chaine_reportee` côté voie API.
   const publies = await ports.articlesPublies();
   const enFile = ports.contenusEnFile ? await ports.contenusEnFile() : [];
   const autresPages = ports.autresPages ? await ports.autresPages() : [];

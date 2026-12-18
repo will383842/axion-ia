@@ -1033,8 +1033,8 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
   let tickBudget = 0;
   let perTypeDecisions: ReadonlyArray<{ contentType: ContentType; enqueueCount: number }> = [];
   if (hasPerTypeMode) {
-    const startOfDayUtc = new Date();
-    startOfDayUtc.setUTCHours(0, 0, 0, 0);
+    // Jour de Paris, comme le plafond global (850) : pas minuit UTC.
+    const startOfDayUtc = debutJourParis(new Date());
     const createdTodayRaw = await prisma.contentGenJob.groupBy({
       by: ["contentType"],
       where: { createdAt: { gte: startOfDayUtc }, status: { not: "cancelled" } },
@@ -1153,8 +1153,8 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
     if (hasPerTypeMode) {
       perCampaignTick = Math.max(1, Math.floor(tickBudget / runningCampaigns.length));
     } else {
-      const startOfDayUtc = new Date();
-      startOfDayUtc.setUTCHours(0, 0, 0, 0);
+      // Jour de Paris, comme le plafond global (850) : pas minuit UTC.
+      const startOfDayUtc = debutJourParis(new Date());
       const createdToday = await prisma.contentGenJob.count({
         where: {
           campaignId: campaign.id,

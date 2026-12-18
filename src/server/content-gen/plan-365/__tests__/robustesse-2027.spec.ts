@@ -8,7 +8,11 @@ const m = vi.hoisted(() => ({
   jobUpdate: vi.fn(),
   cfgFind: vi.fn(),
   cfgUpsert: vi.fn(),
+  traite: vi.fn(),
+  lireCfg: vi.fn(),
 }));
+vi.mock("../../chaine/branchement/selection", () => ({ chaineDoitTraiter: m.traite }));
+vi.mock("../../config-store", () => ({ readContentGenConfigDirect: m.lireCfg }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     contentGenJob: {
@@ -33,6 +37,8 @@ import { budgetPermetUnArticle, COUT_ARTICLE_ESTIME_USD, diagnostiquerJobPlan } 
 import { remettreJobEnJeu } from "../vue-console-io";
 import { suspendreJobsEnFilePlan365 } from "../suspension-io";
 import { enregistrerDerniereIssuePlan365, lireDerniereIssuePlan365 } from "../derniere-issue-io";
+import { capaciteVoieApiPlan365 } from "../capacite-voie-api-io";
+import { lireVuePlan365 } from "../vue-console-io";
 import type { SujetPlan365 } from "../types";
 
 function sujet(n: number): SujetPlan365 {
@@ -131,6 +137,125 @@ describe("cadence du plan bornée par la voie API", () => {
   });
 });
 
+describe("cadence : places déjà prises par les jobs reportés", () => {
+  it("2 places, 1 reporté en file : une seule place reste pour le plan", async () => {
+    const verrou = vi.fn(async () => true);
+    const { p } = ports({
+      capaciteVoieApi: async () => 2,
+      compterReportesVoieApi: async () => 1,
+      prendreVerrouJour: verrou,
+    });
+    await tickPlan365(p, PLAN, 3);
+    expect(verrou).toHaveBeenCalledWith("2026-12-10", 1);
+  });
+
+  it("reportés >= capacité : issue « reportes_prioritaires », aucune place prise", async () => {
+    const verrou = vi.fn(async () => true);
+    const { p } = ports({
+      capaciteVoieApi: async () => 2,
+      compterReportesVoieApi: async () => 3,
+      prendreVerrouJour: verrou,
+    });
+    const r = await tickPlan365(p, PLAN, 3);
+    expect(r.issue).toBe("reportes_prioritaires");
+    expect(r.detail).toMatch(/3 contenu/);
+    expect(verrou).not.toHaveBeenCalled();
+  });
+
+  it("capacité 0 sans reporté : reste « voie_api_fermee »", async () => {
+    const { p } = ports({ capaciteVoieApi: async () => 0, compterReportesVoieApi: async () => 0 });
+    expect((await tickPlan365(p, PLAN, 3)).issue).toBe("voie_api_fermee");
+  });
+
+  it("lecture des reportés en erreur ou sans borne de voie API : ignorée", async () => {
+    const verrou = vi.fn(async () => true);
+    const a = ports({
+      capaciteVoieApi: async () => 2,
+      compterReportesVoieApi: async () => {
+        throw new Error("db");
+      },
+      prendreVerrouJour: verrou,
+    });
+    await tickPlan365(a.p, PLAN, 3);
+    expect(verrou).toHaveBeenLastCalledWith("2026-12-10", 2);
+    const b = ports({
+      capaciteVoieApi: async () => null,
+      compterReportesVoieApi: async () => 9,
+      prendreVerrouJour: verrou,
+    });
+    await tickPlan365(b.p, PLAN, 3);
+    expect(verrou).toHaveBeenLastCalledWith("2026-12-10", 5);
+  });
+});
+
+describe("erreur du tick mémorisée puis relancée", () => {
+  it("enregistre « erreur » avec un détail coupé et relance l'exception", async () => {
+    const enregistrerIssue = vi.fn(async () => undefined);
+    const { p } = ports({
+      enregistrerIssue,
+      articlesPublies: async () => {
+        throw new Error("x".repeat(500));
+      },
+    });
+    await expect(tickPlan365(p, PLAN, 3)).rejects.toThrow(/^x+$/);
+    const [r] = enregistrerIssue.mock.calls[0] as unknown as [{ issue: string; detail: string }];
+    expect(r.issue).toBe("erreur");
+    expect(r.detail.length).toBeLessThanOrEqual(200);
+  });
+});
+
+describe("capaciteVoieApiPlan365", () => {
+  beforeEach(() => {
+    m.traite.mockReturnValue(true);
+    m.lireCfg.mockResolvedValue({ actif: true });
+  });
+  it("interrupteurs éteints → null", async () => {
+    m.traite.mockReturnValue(false);
+    expect(await capaciteVoieApiPlan365({})).toBeNull();
+  });
+  it("réglage actif:false → null", async () => {
+    m.lireCfg.mockResolvedValue({ actif: false });
+    expect(await capaciteVoieApiPlan365({})).toBeNull();
+  });
+  it("actif:true sans contenusApiParJour → 2 ; réglé → la valeur", async () => {
+    expect(await capaciteVoieApiPlan365({})).toBe(2);
+    m.lireCfg.mockResolvedValue({ actif: true, contenusApiParJour: 4 });
+    expect(await capaciteVoieApiPlan365({})).toBe(4);
+  });
+  it("erreur de lecture → null", async () => {
+    m.lireCfg.mockRejectedValue(new Error("db"));
+    expect(await capaciteVoieApiPlan365({})).toBeNull();
+  });
+});
+
+describe("vue console : jobs reportés par la chaîne", () => {
+  it("un job queued « chaine_reportee: … » apparaît dans reportesVoieApi", async () => {
+    m.jobFindMany.mockResolvedValue([
+      {
+        id: "j9",
+        idempotencyKey: "plan365:v1:C001",
+        status: "queued",
+        errorMessage: "chaine_reportee: plafond du jour atteint",
+        retryCount: 0,
+      },
+      {
+        id: "j8",
+        idempotencyKey: "plan365:v1:C002",
+        status: "queued",
+        errorMessage: null,
+        retryCount: 0,
+      },
+    ]);
+    m.cfgFind.mockResolvedValue(null);
+    const v = await lireVuePlan365(new Date("2026-12-10T10:00:00Z"));
+    expect(v.reportesVoieApi).toHaveLength(1);
+    expect(v.reportesVoieApi[0]).toMatchObject({
+      jobId: "j9",
+      detail: "plafond du jour atteint",
+    });
+  });
+});
+
 describe("budget du plan", () => {
   it("l'estimation est la constante de réservation par contenu de la chaîne", () => {
     expect(COUT_ARTICLE_ESTIME_USD).toBe(RESERVATION_PAR_CONTENU_USD);
@@ -141,14 +266,14 @@ describe("budget du plan", () => {
   it("plafonds absents (null) : « budget_insuffisant » AVEC un détail « illisible » (visible)", async () => {
     const a = await tickPlan365(ports({ budget: async () => null }).p, PLAN, 3);
     expect(a.issue).toBe("budget_insuffisant");
-    expect(a.detail).toMatch(/illisible.*absents/);
+    expect(a.detail).toMatch(/illisible.*absents.*fournisseur désactivé/);
     const b = await tickPlan365(
       ports({ budget: async () => ({ resteJourUsd: 1, resteMoisUsd: 99 }) }).p,
       PLAN,
       3,
     );
     expect(b.issue).toBe("budget_insuffisant");
-    expect(b.detail).toBeUndefined();
+    expect(b.detail).toMatch(/plafond du jour/);
   });
 });
 
@@ -221,7 +346,17 @@ describe("abandon de la chaîne", () => {
   it("chaine_abandon_* est classé « abandon_chaine », non repris, pas « annulé à la main »", () => {
     const d = diagnostiquerJobPlan(job("chaine_abandon_plafond_cout"));
     expect(d).toMatchObject({ categorie: "abandon_chaine", reprenable: false });
-    expect(diagnostiquerJobPlan(job("annulé par Will")).categorie).toBe("annule_a_la_main");
+    expect(diagnostiquerJobPlan(job("annulé à la main")).categorie).toBe("annule_a_la_main");
+  });
+
+  it("statut failed : abandon_chaine aussi, avec ou sans préfixe de remise en jeu", () => {
+    expect(diagnostiquerJobPlan(job("chaine_abandon_plafond_cout", "failed"))).toMatchObject({
+      categorie: "abandon_chaine",
+      reprenable: false,
+    });
+    expect(diagnostiquerJobPlan(job("[remis en jeu] chaine_abandon_x", "failed")).categorie).toBe(
+      "abandon_chaine",
+    );
   });
 
   it("le préfixe de remise en jeu ne le masque pas", () => {
