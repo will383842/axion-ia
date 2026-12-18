@@ -261,3 +261,19 @@ export async function blocagePreavis(
   }
   return null;
 }
+
+/** « 30/10/2026 », comme `refusPourPreavis`. */
+function jourFr(iso: string): string {
+  const [a, m, j] = iso.slice(0, 10).split("-");
+  return `${j}/${m}/${a}`;
+}
+
+/** Une ligne pour la console (page « Enregistreur ») : où en est le préavis. */
+export function etatDuPreavis(maintenant: Date, preavis: Preavis | null): string {
+  if (preavis === null) {
+    return "Préavis pas encore parti : aucun client actif n'est enregistré (notes à la main). Les prospects, oui.";
+  }
+  return preavisEnCours(maintenant, preavis)
+    ? `Pas d'enregistrement des clients actifs avant le ${jourFr(preavis.finLe)}. Les prospects, oui.`
+    : "Préavis échu : les clients actifs s'enregistrent comme les autres.";
+}
