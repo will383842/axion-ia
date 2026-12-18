@@ -376,7 +376,7 @@ export interface PortsPlan365 {
    * Paris que la chaîne), quel que soit le job : plan, reporté réveillé à 7 h, etc. `null` = lecture
    * impossible (facultatif : absent = 0).
    */
-  readonly placesPrisesVoieApiAujourdhui?: () => Promise<number | null>;
+  readonly placesPrisesHorsPlanAujourdhui?: (debutJour: Date) => Promise<number | null>;
   /** Mémorise la dernière issue du tick (facultatif ; ne fait jamais échouer le tick). */
   readonly enregistrerIssue?: (
     r: IssueTickDetaillee,
@@ -515,7 +515,8 @@ async function tickInterne(
       capacite = null;
     }
   }
-  // Capacité RESTANTE = capacité - places déjà prises aujourd'hui (compteur Redis : les reportés
+  // Capacité RESTANTE = capacité - places déjà prises aujourd'hui HORS jobs du plan (déjà comptés par
+  // `compterPlanCreesDepuis` et le verrou du jour ; compteur Redis : les reportés
   // réveillés à 7 h y sont passés et ne figurent plus « en file ») - reportés qui se réveillent
   // encore aujourd'hui (en file, reportés AVANT aujourd'hui ; ceux reportés aujourd'hui se
   // réveillent demain). Lecture illisible = 0 : le surplus reste alors reporté par la voie API,
@@ -533,9 +534,12 @@ async function tickInterne(
         reportesEnFile = 0;
       }
     }
-    if (ports.placesPrisesVoieApiAujourdhui) {
+    if (ports.placesPrisesHorsPlanAujourdhui) {
       try {
-        placesPrises = Math.max(0, (await ports.placesPrisesVoieApiAujourdhui()) ?? 0);
+        placesPrises = Math.max(
+          0,
+          (await ports.placesPrisesHorsPlanAujourdhui(debutJourParis(maintenant))) ?? 0,
+        );
       } catch {
         placesPrises = 0;
       }

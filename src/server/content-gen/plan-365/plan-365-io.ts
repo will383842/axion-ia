@@ -30,7 +30,7 @@ import {
 import {
   capaciteVoieApiPlan365,
   compterReportesVoieApiPlan365,
-  placesPrisesVoieApiAujourdhui,
+  placesPrisesHorsPlanAujourdhui,
 } from "./capacite-voie-api-io";
 import { enregistrerDerniereIssuePlan365 } from "./derniere-issue-io";
 import { lireArticlesPublies, lireAutresPages, lireContenusEnFile } from "./controle-doublon-io";
@@ -240,7 +240,7 @@ export function creerPortsPlan365(queue: Queue | null): PortsPlan365 {
     budget: () => lireBudgetPlan365(),
     capaciteVoieApi: () => capaciteVoieApiPlan365(),
     compterReportesVoieApi: compterReportesVoieApiPlan365,
-    placesPrisesVoieApiAujourdhui: () => placesPrisesVoieApiAujourdhui(),
+    placesPrisesHorsPlanAujourdhui: (debutJour) => placesPrisesHorsPlanAujourdhui(debutJour),
     enregistrerIssue: enregistrerDerniereIssuePlan365,
     derniereSignatureAlerte: async () => {
       const l = await prisma.contentGenConfig.findUnique({

@@ -49,17 +49,30 @@ export function compterReportesVoieApiPlan365(debutJour: Date): Promise<number> 
 }
 
 /**
- * Places de la voie API déjà prises aujourd'hui : cardinal de l'ensemble Redis
- * `chaine:api:jour:<jour de Paris>` (même clé que `prendrePlaceDuJour`, execution-io.ts). Les
- * reportés réveillés y figurent, donc ne sont plus « en file ». Lecture échouée → `null` : on ne
- * bloque pas le tick sur une panne Redis (la voie API reporte elle-même le surplus, visible).
+ * Places de la voie API déjà prises aujourd'hui HORS jobs du plan : membres de l'ensemble Redis
+ * `chaine:api:jour:<jour de Paris>` (même clé que `prendrePlaceDuJour`, execution-io.ts) moins ceux
+ * qui sont des jobs du plan créés aujourd'hui. Ces derniers sont déjà comptés par
+ * `compterPlanCreesDepuis` et par le compteur de `prendreVerrouJour` : les déduire aussi
+ * serait une double déduction. Les reportés réveillés y figurent, donc ne sont plus « en file ».
+ * Lecture échouée → `null` : on ne bloque pas le tick sur une panne Redis (la voie API reporte
+ * elle-même le surplus, visible).
  */
-export async function placesPrisesVoieApiAujourdhui(
+export async function placesPrisesHorsPlanAujourdhui(
+  debutJour: Date,
   maintenant: Date = new Date(),
 ): Promise<number | null> {
   try {
-    const n = await redis.scard(`chaine:api:jour:${jourParis(maintenant)}`);
-    return Number.isFinite(n) ? Number(n) : null;
+    const membres = await redis.smembers(`chaine:api:jour:${jourParis(maintenant)}`);
+    if (!Array.isArray(membres)) return null;
+    if (membres.length === 0) return 0;
+    const duPlan = await prisma.contentGenJob.count({
+      where: {
+        id: { in: membres },
+        idempotencyKey: { startsWith: PREFIXE_CLE_PLAN_365 },
+        createdAt: { gte: debutJour },
+      },
+    });
+    return Math.max(0, membres.length - duPlan);
   } catch {
     return null;
   }
