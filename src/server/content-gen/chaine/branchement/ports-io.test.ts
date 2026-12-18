@@ -15,9 +15,16 @@ vi.mock("../../queue/plafond-jour", () => ({
   verifierPlafondJour: vi.fn(),
 }));
 
+vi.mock("../roles/pages-reelles", async (orig) => ({
+  ...(await orig<typeof import("../roles/pages-reelles")>()),
+  pagesProchesDuTitre: vi.fn(() => []),
+}));
+
+import { pagesProchesDuTitre } from "../roles/pages-reelles";
 import { sendTelegram } from "@/lib/telegram";
 import { chargerCarteRequetes } from "../../strategie/carte-requetes-source";
 import { BlogClaudeRefusError } from "../../providers/blog-claude-ledger";
+import { HOTES_DEFAUT, hotesDepuisUrl } from "../roles/pages-reelles";
 import { PlafondAtteintError } from "../roles/commun";
 import { ChaineEteinteError } from "../roles/interrupteur";
 import {
@@ -266,6 +273,38 @@ describe("creerPortsChaine : l'interrupteur de conviction vaut exactement « tru
     delete process.env.CONTENU_GUIDE_CONVICTION_V1;
     const ports = await creerPortsChaine("j1", "blog_article");
     expect(ports.consignes?.conviction).toBe(false);
+  });
+});
+
+describe("creerPortsChaine : câblage du contrôle d'existence des pages (lot 6)", () => {
+  const carteOk = {
+    carte: new Map([["r", "https://axion-ia.com/fr/a-propos"]]),
+    proprietaire: () => null,
+  };
+  const appeler = async () => {
+    vi.mocked(chargerCarteRequetes).mockResolvedValue(carteOk as never);
+    vi.mocked(pagesProchesDuTitre).mockClear();
+    const ports = await creerPortsChaine("j1", "blog_article");
+    ports.pagesReelles?.("titre");
+    return vi.mocked(pagesProchesDuTitre).mock.calls[0]!;
+  };
+  it("interrupteur éteint : `existe` indéfini, hôtes d'origine", async () => {
+    vi.stubEnv("CONTENU_PAGES_REELLES_V1", "");
+    const [, , , existe, hotes] = await appeler();
+    expect(existe).toBeUndefined();
+    expect(hotes).toEqual(HOTES_DEFAUT);
+    vi.unstubAllEnvs();
+  });
+  it("interrupteur allumé : `existe` fourni (résultat mis en cache), hôtes tirés de l'URL du site", async () => {
+    vi.stubEnv("CONTENU_PAGES_REELLES_V1", "true");
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://exemple.test");
+    const [, , , existe, hotes] = await appeler();
+    expect(existe).toBeTypeOf("function");
+    expect(hotes).toEqual(hotesDepuisUrl("https://exemple.test"));
+    expect(existe!("/fr/a-propos")).toBe(true);
+    expect(existe!("/fr/a-propos")).toBe(true);
+    expect(existe!("/fr/chemin/inexistant")).toBe(false);
+    vi.unstubAllEnvs();
   });
 });
 

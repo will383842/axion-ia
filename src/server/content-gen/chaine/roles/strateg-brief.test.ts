@@ -839,3 +839,31 @@ describe("strategeBrief (R2) : vraies pages du site (lot 6)", () => {
     expect(r).toMatchObject({ verdict: "brief_invalide" });
   });
 });
+
+describe("strategeBrief (R2) : prompt (audit lot 6)", () => {
+  const prompts = async (): Promise<{ system: string; user: string }> => {
+    const vus: Array<{ system: string; user: string }> = [];
+    const appel: AppelModele = async (req) => {
+      vus.push({ system: req.system, user: req.user });
+      return { texte: JSON.stringify(sortie()), coutUsd: 0.3, sources };
+    };
+    await strategeBrief(
+      entree({ pagesReelles: ["/fr/notes-de-frais"] }),
+      appel,
+      new CompteurCout(),
+    );
+    return vus[0]!;
+  };
+
+  it("« diagnostic » et « journee-ia » sont dits identifiants internes, jamais écrits dans le texte", async () => {
+    const { system } = await prompts();
+    expect(system).toMatch(/identifiants internes : ne les écris jamais dans le texte/);
+    expect(system).toContain('appelAction "diagnostic" ou "journee-ia"');
+  });
+
+  it("la marque s'écrit « Axion-IA.com » dans tout le prompt du stratège", async () => {
+    const { system, user } = await prompts();
+    expect(system).not.toMatch(/Axion-IA(?!\.com)/);
+    expect(user).not.toMatch(/Axion-IA(?!\.com)/);
+  });
+});
