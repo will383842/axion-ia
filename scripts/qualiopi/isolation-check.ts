@@ -146,6 +146,11 @@ const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
  * pour rien.
  */
 const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
+  // Questionnaire avant audit, aperçu des devis du client (18/12/2026) — le bloc « Devis de ce client » de la
+  // page d'envoi liste les devis en lecture seule et lie leur PDF avec `urlPdfDevisEmis`
+  // (`server/qualiopi/devis/console-chaine-devis`), la règle unique du lien du PDF émis : jamais recopiée.
+  // N'importe que ce module du domaine, rien d'autre. Nommé seul.
+  "src/features/questionnaire-preaudit/devis-du-client.ts",
   // Campagne de tests par l'interface des apporteurs (27/11/2026) — l'outillage du bac à sable LOCAL pose
   // une identité d'organisme FICTIVE (SIRET, adresse du siège) par `setQualiopiConfig`, seule voie qui
   // chiffre le SIRET comme la production ; sans elle l'émission d'un avoir est refusée par la conformité.
