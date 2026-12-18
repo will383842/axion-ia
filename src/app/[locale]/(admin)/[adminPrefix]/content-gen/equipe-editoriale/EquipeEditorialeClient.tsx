@@ -59,7 +59,12 @@ export function EquipeEditorialeClient({
   const agir = (fn: () => Promise<unknown>, ok: string) =>
     demarrer(async () => {
       try {
-        await fn();
+        const res = await fn();
+        // Refus renvoyé (ex. note sous le seuil) : on l'affiche, on n'annonce pas de succès.
+        if (res && typeof res === "object" && (res as { ok?: unknown }).ok === false) {
+          setMessage(`Refusé : ${(res as { message?: string }).message ?? "refus"}`);
+          return;
+        }
         setMessage(ok);
       } catch (e) {
         setMessage(`Échec : ${e instanceof Error ? e.message : "erreur inconnue"}`);

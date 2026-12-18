@@ -33,7 +33,8 @@ import { requeueContentGenJob } from "@/server/content-gen/recovery/backlog-reco
 import { PREFIXE_CLE_PLAN_365 } from "@/server/content-gen/plan-365/plan-365";
 // Audit UX 2026-08-01 — colonne « Titre » sur la liste des jobs (repli sûr
 // tant que le job n'a pas fini de générer, cf. docblock `extractJobTitle`).
-import { extractJobTitle } from "@/server/content-gen/shared/admin-labels";
+import { CONTENT_TYPE_LABELS_FR, extractJobTitle } from "@/server/content-gen/shared/admin-labels";
+import type { ResultatAction } from "./_roles";
 import { debutFenetreEchecsRecents } from "@/server/content-gen/shared/fenetre-echecs-recents";
 import { requireAdmin, requireSuperAdmin } from "./_auth";
 
@@ -59,17 +60,10 @@ const ContentGenJobStatusSchema = z.enum([
   "quarantined_critical",
   "quarantined_factcheck",
 ]);
-const ContentTypeSchema = z.enum([
-  "landing_ville",
-  "blog_article",
-  "blog_from_rss",
-  "blog_from_keywords",
-  "blog_from_title",
-  "comparison",
-  "guide_pilier",
-  "qa_derived",
-  "faq_standalone",
-]);
+// Les 22 types de l'enum (SSOT des libellés) : l'ancienne liste de 9 faisait échouer le filtre sur les 13 autres.
+const ContentTypeSchema = z.enum(
+  Object.keys(CONTENT_TYPE_LABELS_FR) as [ContentType, ...ContentType[]],
+);
 const ServiceSectorSchema = z.enum([
   "interventions_formations",
   "audits",
@@ -264,7 +258,7 @@ export async function getJob(id: string) {
   return r;
 }
 
-export async function retryJob(id: string): Promise<void> {
+export async function retryJob(id: string): Promise<ResultatAction> {
   const session = await requireAdmin();
   // Sprint Final P1-3 — Zod runtime validation.
   JobIdSchema.parse(id);
@@ -273,6 +267,8 @@ export async function retryJob(id: string): Promise<void> {
     // L'ancien code passait le statut à `queued` PUIS appelait un enqueue qui
     // pouvait refuser en silence (landing_ville CLI-only, REDIS_URL absent,
     // job en vol) : job zombie garanti + faux succès affiché à l'admin.
+    // Lot E2 : un refus métier est RENVOYÉ (Next masque le texte d'une erreur levée) ;
+    // une erreur technique (Redis absent, base) reste levée.
     const dbJob = await prisma.contentGenJob.findUnique({
       where: { id },
       select: {
@@ -286,35 +282,32 @@ export async function retryJob(id: string): Promise<void> {
       },
     });
     if (!dbJob) {
-      throw new Error("job_introuvable : ce job n'existe pas (ou plus) en base.");
+      return { ok: false, message: "Cette génération n'existe plus." };
     }
     if (dbJob.idempotencyKey.startsWith(PREFIXE_CLE_PLAN_365)) {
-      throw new Error(
-        "plan365_non_rejouable_ici : les sujets du plan 365 se remettent en jeu depuis l'écran « Plan 365 » (cadence de 5 par jour, budget et raison visibles).",
-      );
+      return { ok: false, message: "Ce sujet se relance depuis l'écran Plan 365." };
     }
     if (estJobPorteur(dbJob)) {
-      throw new Error(
-        "porteur_non_rejouable : job porteur de la porte de coût, il ne porte aucune génération.",
-      );
+      return {
+        ok: false,
+        message: "Cette ligne sert seulement à réserver la dépense : elle ne se relance pas.",
+      };
     }
-    if (estJobEssaiClaude({ inputPayload: dbJob.inputPayload })) {
-      throw new Error(
-        "essai_non_rejouable : brouillon d'essai Claude, il ne se rejoue jamais (le worker le publierait).",
-      );
+    if (estJobEssaiClaude(dbJob)) {
+      return {
+        ok: false,
+        message: "Ce brouillon d'essai ne se relance jamais : il pourrait être publié par erreur.",
+      };
     }
     if (dbJob.contentType === "landing_ville") {
-      throw new Error(
-        "landing_ville_non_rejouable : ce type de job est généré par CLI uniquement " +
-          "(hors REGISTRY worker) — le rejouer créerait un job que le worker refuserait.",
-      );
+      return { ok: false, message: "Ce type de page ne se relance pas depuis cet écran." };
     }
     if (!RETRYABLE_JOB_STATUSES.includes(dbJob.status)) {
-      throw new Error(
-        `retry_refuse_statut_${dbJob.status} : seuls les jobs en échec, annulés ou en ` +
-          "quarantaine peuvent être rejoués (rejouer un job publié re-générerait et " +
-          "re-publierait par-dessus le contenu en ligne).",
-      );
+      return {
+        ok: false,
+        message:
+          "Seules les générations en échec, annulées ou mises de côté peuvent être relancées.",
+      };
     }
     const queue = getContentGenQueue();
     if (!queue) {
@@ -326,9 +319,10 @@ export async function retryJob(id: string): Promise<void> {
     // job en vol : aucune fenêtre d'état incohérent.
     const enfile = await requeueContentGenJob(queue, dbJob, { effacerBrouillon: true });
     if (!enfile) {
-      throw new Error(
-        "job_deja_en_vol : un job BullMQ actif porte déjà cette clé — rien n'a été modifié.",
-      );
+      return {
+        ok: false,
+        message: "Cette génération est déjà en cours : rien n'a été modifié.",
+      };
     }
     revalidatePath(adminBase());
     revalidatePath(`${adminBase()}/${id}`);
@@ -338,13 +332,14 @@ export async function retryJob(id: string): Promise<void> {
       targetType: "ContentGenJob",
       targetId: id,
     });
+    return { ok: true };
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "retryJob" } });
     throw e;
   }
 }
 
-export async function cancelJob(id: string): Promise<void> {
+export async function cancelJob(id: string): Promise<ResultatAction> {
   const session = await requireAdmin();
   // Sprint Final P1-3 — Zod runtime validation.
   JobIdSchema.parse(id);
@@ -362,10 +357,11 @@ export async function cancelJob(id: string): Promise<void> {
       },
     });
     if (res.count === 0) {
-      throw new Error(
-        "annulation_refusee : job introuvable ou déjà dans un statut terminal " +
-          "(publié, annulé ou en échec) — rien n'a été modifié.",
-      );
+      return {
+        ok: false,
+        message:
+          "Cette génération est introuvable ou déjà terminée (publiée, annulée ou en échec) : rien n'a été modifié.",
+      };
     }
     // Best-effort : si un job BullMQ est encore waiting/delayed, on le purge.
     const queue = getContentGenQueue();
@@ -385,6 +381,7 @@ export async function cancelJob(id: string): Promise<void> {
       targetType: "ContentGenJob",
       targetId: id,
     });
+    return { ok: true };
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "cancelJob" } });
     throw e;

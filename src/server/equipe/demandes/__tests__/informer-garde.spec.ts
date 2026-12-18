@@ -76,6 +76,9 @@ describe("informerCollaborateur : régime garde (L3)", () => {
       expect(p).not.toHaveProperty(k);
     }
     expect(p.rappelSouhaite).toBe(donnees.rappelSouhaite);
+    // Minimisation : le SIRET n'a aucune finalité sous le régime, il ne part pas dans la charge du job.
+    expect(p).not.toHaveProperty("siret");
+    expect(JSON.stringify(p)).not.toContain(demande.siret!);
     expect(JSON.stringify(p)).not.toContain("paul@example.invalid");
     expect(JSON.stringify(p)).not.toContain("0600000000");
     expect(JSON.stringify(p)).not.toContain("Paul Martin");
@@ -89,6 +92,7 @@ describe("informerCollaborateur : régime garde (L3)", () => {
     const p = h.envoyer.mock.calls[0]![0].payload as Record<string, unknown>;
     expect(p.gardeJusqu).toBeUndefined();
     expect(p.contactEmail).toBe("paul@example.invalid");
+    expect(p.siret).toBe(demande.siret);
     expect(p.fenetreRappelFin).toBe("aujourd'hui à 14 h 00");
   });
 });

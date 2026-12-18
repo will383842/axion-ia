@@ -473,24 +473,48 @@ export async function createCampaign(input: CreateCampaignInput): Promise<string
   }
 }
 
-export async function launchCampaign(id: string): Promise<void> {
+/** Statut que l'écran montrait au moment du clic : seuls ces deux-là peuvent être lancés. */
+export type StatutAfficheLancement = "draft" | "scheduled";
+
+export async function launchCampaign(
+  id: string,
+  statutAffiche: StatutAfficheLancement,
+): Promise<void> {
   try {
     const session = await requireAdmin();
     // Sprint Final P1-3 — Zod runtime validation.
     CoverageCampaignIdSchema.parse(id);
+    if (statutAffiche !== "draft" && statutAffiche !== "scheduled") {
+      throw new Error("campaign_changed");
+    }
     const campaign = await prisma.coverageCampaign.findUnique({
       where: { id },
-      select: { recurringSchedule: true },
+      select: { recurringSchedule: true, status: true, startDate: true },
     });
-    await prisma.coverageCampaign.update({
-      where: { id },
-      data: { status: "running", startedAt: new Date() },
+    // Une campagne programmée ne démarre que si l'écran la montrait programmée : un second clic
+    // depuis un écran resté sur « brouillon » ne la démarre pas. Une campagne annulée, terminée
+    // ou en cours n'est jamais relancée ici.
+    if (!campaign || campaign.status !== statutAffiche) {
+      throw new Error("campaign_changed");
+    }
+    // Brouillon à date de début future : programmée. Déjà programmée : « Démarrer maintenant »
+    // la démarre tout de suite. Sans date (ou date passée) : départ immédiat, comme avant.
+    const programmer =
+      campaign.status === "draft" &&
+      campaign.startDate != null &&
+      campaign.startDate.getTime() > Date.now();
+    const statutEcrit = programmer ? "scheduled" : "running";
+    // Écriture gardée sur le statut lu : si la campagne a changé entre-temps, 0 ligne.
+    const ecrit = await prisma.coverageCampaign.updateMany({
+      where: { id, status: campaign.status },
+      data: programmer ? { status: "scheduled" } : { status: "running", startedAt: new Date() },
     });
+    if (ecrit.count === 0) throw new Error("campaign_changed");
 
     // Plus aucun travail `recurring-tick` n'est posé : aucun worker ne sait le traiter
     // (l'orchestrateur fait déjà avancer les campagnes en cours). On retire seulement un
     // ancien répétable éventuel, posé avant ce correctif, pour qu'il ne tourne plus à vide.
-    if (campaign?.recurringSchedule) {
+    if (campaign.recurringSchedule) {
       const queue = getContentGenQueue();
       if (queue) {
         try {
@@ -519,7 +543,7 @@ export async function launchCampaign(id: string): Promise<void> {
       action: "content-gen.campaign.launch",
       targetType: "CoverageCampaign",
       targetId: id,
-      changes: { recurringSchedule: campaign?.recurringSchedule ?? null },
+      changes: { recurringSchedule: campaign.recurringSchedule ?? null, statut: statutEcrit },
     });
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "launchCampaign" } });
@@ -622,7 +646,7 @@ export async function resumeCampaign(id: string): Promise<void> {
   // dans ContentGenConfig pour audit trail au lieu de NULL silencieux.
   const campaign = await prisma.coverageCampaign.findUnique({
     where: { id },
-    select: { pausedAt: true },
+    select: { pausedAt: true, startDate: true, startedAt: true },
   });
   if (campaign?.pausedAt) {
     // Sprint S+4-F 2026-05-18 (audit 06-CROISEMENTS §8.9 P1-1) — bypass corrigé :
@@ -659,9 +683,15 @@ export async function resumeCampaign(id: string): Promise<void> {
       // resume de la campagne (priorité métier : reprendre la prod).
     }
   }
+  // Date de début encore à venir ET campagne jamais démarrée : la reprise reprogramme.
+  // Une campagne déjà démarrée (startedAt) reprend toujours : sa date de début est derrière elle.
+  const reprogrammer =
+    campaign?.startDate != null &&
+    campaign.startDate.getTime() > Date.now() &&
+    campaign.startedAt == null;
   await prisma.coverageCampaign.update({
     where: { id },
-    data: { status: "running", pausedAt: null },
+    data: { status: reprogrammer ? "scheduled" : "running", pausedAt: null },
   });
   revalidatePath(adminBase());
   await logActivity({
@@ -669,6 +699,7 @@ export async function resumeCampaign(id: string): Promise<void> {
     action: "content-gen.campaign.resume",
     targetType: "CoverageCampaign",
     targetId: id,
+    changes: { statut: reprogrammer ? "scheduled" : "running" },
   });
 }
 

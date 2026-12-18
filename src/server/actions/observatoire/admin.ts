@@ -7,6 +7,7 @@
 import * as Sentry from "@sentry/nextjs";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import type { ResultatAction } from "@/server/actions/content-gen/_roles";
 import { requireAdmin } from "@/server/actions/content-gen/_auth";
 import { enqueueDirectGen } from "@/server/actions/content-gen/enqueue";
 import {
@@ -183,6 +184,8 @@ export async function generateBarometerArticle(insightKey?: string): Promise<Gen
       targetSearchIntent: "ai_overview",
       primaryKeyword,
     });
+    // Refus de lancement (file injoignable, coupe-circuit…) : la phrase est montrée telle quelle.
+    if (!res.ok) return { ok: false, error: res.message };
     return { ok: true, jobId: res.jobId };
   } catch (e) {
     Sentry.captureException(e, {
@@ -192,8 +195,15 @@ export async function generateBarometerArticle(insightKey?: string): Promise<Gen
   }
 }
 
-/** Wrapper compatible `<form action>` — lit l'angle optionnel `insightKey`. */
-export async function generateBarometerArticleForm(formData: FormData): Promise<void> {
+/**
+ * Wrapper pour `useActionState` (voir `FormulaireAvecRefus`) — lit l'angle optionnel `insightKey`.
+ * Un refus est RENVOYÉ `{ ok:false, message }` : Next masque le texte d'une erreur levée.
+ */
+export async function generateBarometerArticleForm(
+  _etat: ResultatAction | null,
+  formData: FormData,
+): Promise<ResultatAction> {
   const k = formData.get("insightKey");
-  await generateBarometerArticle(typeof k === "string" && k.length > 0 ? k : undefined);
+  const res = await generateBarometerArticle(typeof k === "string" && k.length > 0 ? k : undefined);
+  return res.ok ? { ok: true } : { ok: false, message: res.error };
 }
