@@ -18,6 +18,7 @@ import {
 } from "@/server/content-gen/plan-365/reglages-console";
 import {
   BoutonArticleTest,
+  BoutonSuspensionPlan,
   ChaineConsole,
   InterrupteurPlan,
   PlafondsPlan,
@@ -191,6 +192,16 @@ export default async function Plan2027Page({ params }: PageProps): Promise<React
           bornes={e.chaine.bornes}
           peutEcrire={peutEcrire}
         />
+      </AdminCard>
+
+      <AdminCard>
+        <h2>Retour arrière</h2>
+        <p>
+          Retire de la file les jobs du plan 2027 qui n&apos;ont pas encore démarré. Les jobs hors
+          plan et ceux déjà en cours ne sont pas touchés. Une confirmation est demandée ; rien ne
+          s&apos;exécute au chargement de la page. Réservé au super administrateur.
+        </p>
+        <BoutonSuspensionPlan peutEcrire={peutEcrire} />
       </AdminCard>
 
       <AdminCard>

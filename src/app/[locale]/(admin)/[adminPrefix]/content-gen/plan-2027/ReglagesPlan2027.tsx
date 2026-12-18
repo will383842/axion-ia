@@ -9,6 +9,8 @@ import {
   changerPlafondsPlan2027Action,
   genererArticleTest2027Action,
 } from "@/server/actions/content-gen/plan-2027-console";
+import { suspendreJobsEnFilePlan365Action } from "@/server/content-gen/plan-365/plan-365-suspension";
+import { ConfirmSubmitButton } from "@/components/admin/ui/ConfirmSubmitButton";
 import type { ResultatReglage } from "@/server/content-gen/plan-365/reglages-console-io";
 
 /** Bornes passées par la page serveur (une seule source : `reglages-console`), jamais recopiées ici. */
@@ -187,6 +189,27 @@ export function BoutonArticleTest({
       >
         Générer l&apos;article test
       </button>
+      <Retour r={r} />
+    </form>
+  );
+}
+
+/** Retour arrière : suspendre les jobs en file du plan. Confirmation navigateur, super_admin seul. */
+export function BoutonSuspensionPlan({ peutEcrire }: { peutEcrire: boolean }): React.ReactElement {
+  const [r, action] = useActionState(suspendreJobsEnFilePlan365Action, null);
+  return (
+    <form action={action}>
+      <input type="hidden" name="confirme" value="oui" />
+      {peutEcrire ? (
+        <ConfirmSubmitButton
+          className="admin-button"
+          confirmMessage="Suspendre tous les jobs du plan 2027 encore en file ? Ceux déjà en cours ne sont pas touchés ; « Remettre en jeu » les reprend."
+        >
+          Suspendre les jobs en file du plan
+        </ConfirmSubmitButton>
+      ) : (
+        <p className="admin-meta-block">Réservé au super administrateur.</p>
+      )}
       <Retour r={r} />
     </form>
   );
