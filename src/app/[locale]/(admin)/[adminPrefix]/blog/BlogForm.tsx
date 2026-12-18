@@ -1,7 +1,7 @@
 "use client";
 // use-client: useActionState + useState pour wizard tabs FR/EN + Tiptap editor bind.
 
-import { useActionState, useRef, useState } from "react";
+import { useActionState, useRef, useState, useTransition } from "react";
 import { upsertArticleAction, type UpsertArticleState } from "@/features/admin-blog/actions";
 import { versSaisieParis } from "@/features/admin-blog/date-paris";
 import { TiptapEditor } from "@/components/admin/TiptapEditor";
@@ -62,6 +62,7 @@ interface Props {
 
 export function BlogForm({ authors, categories, tags, initial }: Props) {
   const [state, formAction, pending] = useActionState(upsertArticleAction, init);
+  const [, demarrer] = useTransition();
   const [activeLocale, setActiveLocale] = useState<"fr" | "en">("fr");
   const [selectedTags, setSelectedTags] = useState<Set<string>>(new Set(initial?.tagIds ?? []));
   // 🔑 Le formulaire n'est PAS re-soumis par du code : on arme le champ cache
@@ -78,6 +79,19 @@ export function BlogForm({ authors, categories, tags, initial }: Props) {
     formRef.current.requestSubmit();
   }
 
+  // 🔑 Envoi par onSubmit + transition, PAS par `<form action>` : React 19 remet un
+  // formulaire à action à ses valeurs initiales dès la fin de l'action, ce qui
+  // effaçait la saisie après un refus. Ici le formulaire n'est jamais réinitialisé.
+  function soumettre(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const donnees = new FormData(form);
+    // Désarme « Écraser » dès l'envoi : le formulaire n'étant plus réinitialisé,
+    // un champ resté à « 1 » contournerait le verrou de version à l'envoi suivant.
+    if (forcerRef.current) forcerRef.current.value = "";
+    demarrer(() => formAction(donnees));
+  }
+
   function toggleTag(tagId: string) {
     setSelectedTags((prev) => {
       const next = new Set(prev);
@@ -88,7 +102,7 @@ export function BlogForm({ authors, categories, tags, initial }: Props) {
   }
 
   return (
-    <form ref={formRef} action={formAction} className="admin-form">
+    <form ref={formRef} onSubmit={soumettre} className="admin-form">
       {initial?.id && <input type="hidden" name="id" value={initial.id} />}
       {/* Verrou optimiste — la version chargee part avec la sauvegarde. */}
       {initial?.updatedAt ? (
