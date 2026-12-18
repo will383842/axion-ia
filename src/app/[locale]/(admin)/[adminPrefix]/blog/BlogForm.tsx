@@ -3,6 +3,7 @@
 
 import { useActionState, useRef, useState } from "react";
 import { upsertArticleAction, type UpsertArticleState } from "@/features/admin-blog/actions";
+import { versSaisieParis } from "@/features/admin-blog/date-paris";
 import { TiptapEditor } from "@/components/admin/TiptapEditor";
 import { AdminConflictDialog } from "@/components/admin/ui";
 import {
@@ -122,14 +123,14 @@ export function BlogForm({ authors, categories, tags, initial }: Props) {
         </div>
         <div className="admin-field">
           <label htmlFor="publishedAt" className="admin-label">
-            Date publication
+            Date publication (heure de Paris)
           </label>
           <input
             id="publishedAt"
             name="publishedAt"
             type="datetime-local"
             defaultValue={
-              initial?.publishedAt ? initial.publishedAt.toISOString().slice(0, 16) : ""
+              initial?.publishedAt ? versSaisieParis(new Date(initial.publishedAt)) : ""
             }
             className="admin-input"
             disabled={pending}
@@ -255,7 +256,7 @@ export function BlogForm({ authors, categories, tags, initial }: Props) {
           onClick={() => setActiveLocale("en")}
           className={activeLocale === "en" ? "admin-tab admin-tab-active" : "admin-tab"}
         >
-          Contenu EN
+          Contenu EN (facultatif)
         </button>
       </div>
 
@@ -325,7 +326,7 @@ function TranslationFields({
             id={`${prefix}_title`}
             name={`${prefix}_title`}
             type="text"
-            required
+            required={prefix === "fr"}
             minLength={3}
             maxLength={255}
             defaultValue={initial?.title ?? ""}
@@ -341,7 +342,7 @@ function TranslationFields({
             id={`${prefix}_slug`}
             name={`${prefix}_slug`}
             type="text"
-            required
+            required={prefix === "fr"}
             pattern="[a-z0-9-]+"
             title="Minuscules, chiffres et tirets uniquement — sans espace ni accent."
             defaultValue={initial?.slug ?? ""}
