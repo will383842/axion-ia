@@ -5343,11 +5343,44 @@ model OffreSite {
   updatedAt                DateTime               @updatedAt @map("updated_at")
 
   formations Formation[]
+  /// Produits du catalogue rattachés à cette offre (relation Prisma seule : aucune colonne ici).
+  produitsCatalogue CatalogueProduit[]
 
   @@index([categorie])
   @@index([actif])
   @@index([gamme])
   @@map("offres_site")
+}
+
+/// Catalogue produits (R0, migration 20261217100000_catalogue_produits_options_devis). ARCHIVAGE seulement :
+/// un trigger SQL refuse tout DELETE/TRUNCATE. `nature` : VARCHAR validé par Zod (pas d'énumération).
+/// `fiche` : `ficheProduitV1` (src/server/qualiopi/catalogue/fiche-produit.ts). Aucun lecteur ni worker en R0.
+/// rgpd: technique — fiches commerciales génériques ; aucune donnée sur une personne
+model CatalogueProduit {
+  id                String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// AXI-PRD-NNN.
+  code              String     @unique @db.VarChar(40)
+  slug              String     @unique @db.VarChar(160)
+  nom               String     @db.VarChar(200)
+  nature            String     @db.VarChar(30)
+  tierId            String?    @map("tier_id") @db.VarChar(80)
+  prixPublicHtCents Int?       @map("prix_public_ht_cents")
+  /// 'fixe' | 'a_partir_de' | 'sur_devis' | 'mensuel' (CHECK en base).
+  tarifType         String     @map("tarif_type") @db.VarChar(12)
+  offreSiteId       String?    @map("offre_site_id") @db.Uuid
+  offreSite         OffreSite? @relation(fields: [offreSiteId], references: [id], onDelete: Restrict)
+  fiche             Json       @default("{}")
+  version           Int        @default(1)
+  aValider          Boolean    @default(true) @map("a_valider")
+  actif             Boolean    @default(false)
+  archiveAt         DateTime?  @map("archive_at") @db.Timestamptz
+  majParAdminId     String?    @map("maj_par_admin_id") @db.Uuid
+  createdAt         DateTime   @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt         DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([nature])
+  @@index([actif])
+  @@map("catalogue_produits")
 }
 
 // ============================================================
@@ -5664,6 +5697,13 @@ model Devis {
   choixSignature     DocumentSignature?  @relation("DevisChoixSignature", fields: [choixSignatureId], references: [id], onDelete: Restrict)
   commandeConsole    ConsoleCommande?
   garantiesJourneeIa GarantieJourneeIa[]
+
+  /// Options du devis (migration 20261217100000_catalogue_produits_options_devis, R0). Tableau d'`optionDevisV1`
+  /// (≤ 10) ; exclusif avec `offre` (CHECK). NULL = devis sans option. Aucun lecteur branché en R0.
+  options           Json?
+  /// Acompte demandé (0-100) et délai (jours) ; NULL = comportement actuel.
+  acomptePct        Int? @map("acompte_pct")
+  acompteDelaiJours Int? @map("acompte_delai_jours")
 
   @@index([clientId])
   @@index([statut])
