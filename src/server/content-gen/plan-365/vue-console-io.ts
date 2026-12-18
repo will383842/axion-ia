@@ -5,6 +5,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { PLAN_COMPLET } from "./plan-complet";
+import { enrichirPagesCitees } from "./pages-citees-io";
 import { PREFIXE_CLE_PLAN_365 } from "./plan-365";
 import { CLE_REMISES_PLAN_365, PREFIXE_REMISE_EN_JEU, type JobPlanVue } from "./reprise";
 import { construireVuePlan365, type VuePlan365 } from "./vue-console";
@@ -29,15 +30,17 @@ export async function lireVuePlan365(maintenant: Date = new Date()): Promise<Vue
     }),
   ]);
   const ids = (config?.value as { ids?: unknown } | null | undefined)?.ids;
-  const jobs: JobPlanVue[] = lignes
-    .filter((l) => l.status === "failed" || l.status === "cancelled")
-    .map((l) => ({
-      id: l.id,
-      idSujet: l.idempotencyKey.slice(PREFIXE_CLE_PLAN_365.length),
-      status: l.status,
-      errorMessage: l.errorMessage,
-      retryCount: l.retryCount,
-    }));
+  const jobs: JobPlanVue[] = await enrichirPagesCitees(
+    lignes
+      .filter((l) => l.status === "failed" || l.status === "cancelled")
+      .map((l) => ({
+        id: l.id,
+        idSujet: l.idempotencyKey.slice(PREFIXE_CLE_PLAN_365.length),
+        status: l.status,
+        errorMessage: l.errorMessage,
+        retryCount: l.retryCount,
+      })),
+  );
   return construireVuePlan365({
     plan: PLAN_COMPLET,
     jobs,

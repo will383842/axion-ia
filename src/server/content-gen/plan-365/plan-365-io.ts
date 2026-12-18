@@ -28,6 +28,7 @@ import {
   type JobPlanVue,
 } from "./reprise";
 import { lireArticlesPublies, lireAutresPages, lireContenusEnFile } from "./controle-doublon-io";
+import { enrichirPagesCitees } from "./pages-citees-io";
 import { suffixePage } from "../quality/garde-doublon-sujet";
 import type { SujetPlan365 } from "./types";
 
@@ -195,13 +196,15 @@ export function creerPortsPlan365(queue: Queue | null): PortsPlan365 {
           retryCount: true,
         },
       });
-      return lignes.map((l): JobPlanVue => ({
-        id: l.id,
-        idSujet: l.idempotencyKey.slice(PREFIXE_CLE_PLAN_365.length),
-        status: l.status,
-        errorMessage: l.errorMessage,
-        retryCount: l.retryCount,
-      }));
+      return enrichirPagesCitees(
+        lignes.map((l): JobPlanVue => ({
+          id: l.id,
+          idSujet: l.idempotencyKey.slice(PREFIXE_CLE_PLAN_365.length),
+          status: l.status,
+          errorMessage: l.errorMessage,
+          retryCount: l.retryCount,
+        })),
+      );
     },
     reprendreJob: async (job: JobPlanVue) => {
       if (!queue) throw new Error("plan365 : file content-gen indisponible (Redis)");
