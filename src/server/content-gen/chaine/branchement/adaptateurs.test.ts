@@ -243,9 +243,9 @@ describe("sortieDepuisContenu", () => {
     expect(egal.chaine.journal).not.toContain("titre_du_brief_remplace_par_la_question_du_plan");
   });
 
-  it("slug = slugify(motCle) ; metaTitle d'au plus 49 caractères", () => {
+  it("slug = slugSeo(motCle) ; metaTitle d'au plus 49 caractères", () => {
     const r = sortieDepuisContenu(contenu(), sujet());
-    expect(r.slug).toBe("automatiser-les-notes-de-frais");
+    expect(r.slug).toBe("automatiser-notes-frais");
     expect(r.metaTitle.length).toBeLessThanOrEqual(49);
     const long = sortieDepuisContenu(
       contenu(),

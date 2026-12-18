@@ -23,7 +23,8 @@ vi.mock("../../dedup/voyage-embedder", () => ({
   VOYAGE_EMBEDDING_DIMENSION: 3,
 }));
 
-import { portsContexteReel } from "../../porte-qualite-contexte-reel-io";
+import { portsContexteReel, VARIABLE_FAQ_DESACTIVEE } from "../../porte-qualite-contexte-reel-io";
+import { ID_FAQ_NON_COMPAREE } from "../criteres/unicite";
 import { __viderCacheVecteursFile } from "../../vecteurs-file";
 
 const contenu = {
@@ -86,14 +87,50 @@ describe("B06 : voisins de la FAQ publiée (sans migration)", () => {
   it("un lot Voyage en échec : B06 garde les articles, la FAQ est signalée « non comparée »", async () => {
     faqFind.mockResolvedValue(faq(3));
     embedVoyageBatch.mockResolvedValue({ ok: false, reason: "rate_limited" });
+    queryRawUnsafe.mockImplementation(async (sql: string) =>
+      sql.includes("count(*)") ? [{ n: 0 }] : [{ id: "a1", similarity: 0.5 }],
+    );
     const v = await portsContexteReel().voisins(contenu as never, "cur");
-    expect(v.filter((x) => x.type === "faq").map((x) => x.id)).toEqual(["FAQ non comparée"]);
+    expect(v.filter((x) => x.type === "faq")).toEqual([
+      { id: ID_FAQ_NON_COMPAREE, type: "faq", url: null, etat: "publie", cosinus: 0 },
+    ]);
+    expect(v.filter((x) => x.type === "article").map((x) => x.id)).toEqual(["a1"]);
   });
 
   it("lecture de la FAQ en échec : FAQ « non comparée », le reste de B06 survit", async () => {
     faqFind.mockRejectedValue(new Error("base"));
+    queryRawUnsafe.mockImplementation(async (sql: string) =>
+      sql.includes("count(*)") ? [{ n: 0 }] : [{ id: "a1", similarity: 0.5 }],
+    );
     const v = await portsContexteReel().voisins(contenu as never, "cur");
-    expect(v.filter((x) => x.type === "faq").map((x) => x.id)).toEqual(["FAQ non comparée"]);
+    expect(v.filter((x) => x.type === "faq")).toEqual([
+      { id: ID_FAQ_NON_COMPAREE, type: "faq", url: null, etat: "publie", cosinus: 0 },
+    ]);
+    expect(v.filter((x) => x.type === "article").map((x) => x.id)).toEqual(["a1"]);
+  });
+
+  it("interrupteur CONTENT_PORTE_B06_FAQ_DESACTIVEE : exactement « true » coupe la FAQ, rien d'autre", async () => {
+    faqFind.mockResolvedValue(faq(3));
+    vi.stubEnv(VARIABLE_FAQ_DESACTIVEE, "TRUE");
+    expect(
+      (await portsContexteReel().voisins(contenu as never, "cur")).some((x) => x.type === "faq"),
+    ).toBe(true);
+    vi.stubEnv(VARIABLE_FAQ_DESACTIVEE, "true");
+    __viderCacheVecteursFile();
+    embedVoyageBatch.mockClear();
+    faqFind.mockClear();
+    const v = await portsContexteReel().voisins(contenu as never, "cur");
+    expect(v.some((x) => x.type === "faq")).toBe(false);
+    expect(faqFind).not.toHaveBeenCalled();
+    expect(embedVoyageBatch).not.toHaveBeenCalled();
+    vi.unstubAllEnvs();
+  });
+
+  it("variable absente : la FAQ est comparée (comportement actuel)", async () => {
+    vi.unstubAllEnvs();
+    faqFind.mockResolvedValue(faq(2));
+    const v = await portsContexteReel().voisins(contenu as never, "cur");
+    expect(v.filter((x) => x.type === "faq").length).toBeGreaterThan(0);
   });
 
   it("aucune FAQ publiée : aucun voisin FAQ, aucun appel de lot", async () => {

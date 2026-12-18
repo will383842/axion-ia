@@ -70,6 +70,10 @@
       "mesure_ko": 132.7,
       "plafond_ko": 137.7
     },
+    "/apporteur/dossier/[id]/[jeton]/ma-page/sur-le-site": {
+      "mesure_ko": 135.1,
+      "plafond_ko": 140.1
+    },
     "/apporteur/dossier/[id]/[jeton]/mes-commissions": {
       "mesure_ko": 132.7,
       "plafond_ko": 137.7

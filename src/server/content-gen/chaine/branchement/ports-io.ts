@@ -8,7 +8,9 @@
  * Contrat « stub.invalid » (ADR 0026) : sous l'URL factice du build, rien ne part.
  */
 
+import { existsSync } from "node:fs";
 import { lookup } from "node:dns/promises";
+import { join } from "node:path";
 import { isIP } from "node:net";
 import { prisma } from "@/lib/prisma";
 import { sendTelegram } from "@/lib/telegram";
@@ -49,6 +51,9 @@ import { BlogClaudeRefusError } from "../../providers/blog-claude-ledger";
 import { PlafondAtteintError, type AppelModele } from "../roles/commun";
 import { ChaineEteinteError } from "../roles/interrupteur";
 import { pagesProchesDuTitre } from "../roles/pages-reelles";
+import { hotesSiteChaine, pagesReellesActif } from "./pages-reelles-env";
+// Copie TS du `pageExiste` du lot 5 (le worker n'embarque pas `scripts/`), gardée en parité par test.
+import { pageExiste } from "./page-existe";
 import { creerAppelModeleChaine } from "./appel-modele-io";
 import { contenuPorteDepuisEntree, sortiePorteDepuisVerdict } from "./porte-adaptateur";
 
@@ -542,6 +547,11 @@ export const NB_REPORTS_CARTE_MAX = 3;
 
 export const MESSAGE_CARTE_INDISPONIBLE = "carte des requêtes indisponible";
 
+/** Les routes vivantes se lisent dans les sources : absentes (image sans `src/app`), pas de contrôle plutôt qu'une liste vide. */
+function sourcesRoutesPresentes(): boolean {
+  return existsSync(join(process.cwd(), "src/app/[locale]"));
+}
+
 /** Ports réels pour un job de génération du plan 365 (voie API). */
 export async function creerPortsChaine(jobId: string, contentType: string): Promise<PortsChaine> {
   // Lecture PARESSEUSE : une carte vide ou illisible ne bloque que l'étape brief (seule à lire la
@@ -562,6 +572,20 @@ export async function creerPortsChaine(jobId: string, contentType: string): Prom
     return carteLue;
   };
   const urlSite = urlSiteChaine();
+  const hotesSite = hotesSiteChaine();
+  // Contrôle d'existence : seulement interrupteur allumé ET sources présentes ; résultats mis en cache par chemin.
+  const dejaVus = new Map<string, boolean>();
+  const existe: ((chemin: string) => boolean) | undefined =
+    pagesReellesActif() && sourcesRoutesPresentes()
+      ? (chemin) => {
+          let v = dejaVus.get(chemin);
+          if (v === undefined) {
+            v = pageExiste(chemin) === true;
+            dejaVus.set(chemin, v);
+          }
+          return v;
+        }
+      : undefined;
   return {
     appel: appelQuiReporte(creerAppelModeleChaine(jobId, contentType)),
     // Interrupteur relu à chaque contenu (valeur exactement « true »).
@@ -570,7 +594,9 @@ export async function creerPortsChaine(jobId: string, contentType: string): Prom
     urlSite,
     urlCouvrante: (requete) => carteOuLever().proprietaire(requete),
     pageProprietaire: (requete) => carteOuLever().proprietaire(requete),
-    pagesReelles: (titre) => pagesProchesDuTitre(carteOuLever().carte, titre),
+    hotesSite,
+    pagesReelles: (titre) =>
+      pagesProchesDuTitre(carteOuLever().carte, titre, undefined, existe, hotesSite),
     testerLien: (url) => testerLienExterne(url),
     appelerPorte: (entree) => appelerPorteReelle(jobId, contentType, entree),
     enregistrerRefus: (l) => enregistrerRefus(jobId, l),

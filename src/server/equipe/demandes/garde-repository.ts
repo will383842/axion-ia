@@ -40,7 +40,9 @@ export function transitionGardeAutorisee(de: EtatGarde, vers: EtatGarde): boolea
 export const ISSUE_ACCEPTEE = "acceptee";
 /** Motif de reprise : l'offre est devenue caduque (aucune acceptation à l'heure limite). */
 export const MOTIF_OFFRE_CADUQUE = "garde_echue";
-export const MOTIFS_REPRISE_GARDE = [MOTIF_OFFRE_CADUQUE] as const;
+/** Motif de fermeture d'un DOUBLON à l'échéance de l'offre d'origine : aucune prise en charge, aucune alerte. */
+export const MOTIF_DOUBLON_CLOS = "garde_doublon_clos";
+export const MOTIFS_REPRISE_GARDE = [MOTIF_OFFRE_CADUQUE, MOTIF_DOUBLON_CLOS] as const;
 
 const dans = <T extends string>(liste: readonly T[], v: unknown): v is T =>
   typeof v === "string" && (liste as readonly string[]).includes(v);

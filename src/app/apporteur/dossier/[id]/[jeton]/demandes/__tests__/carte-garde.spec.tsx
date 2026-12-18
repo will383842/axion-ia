@@ -112,6 +112,38 @@ describe("CarteGarde", () => {
   });
 });
 
+describe("CarteGarde : DOUBLON (même entreprise, aucune offre à prendre)", () => {
+  const doublon: GardeEspace = {
+    ...garde,
+    promesseClientAt: null,
+    origineRecueAt: new Date("2026-12-15T10:00:00Z"),
+  };
+  it("pendant l'offre d'origine : « Même entreprise que votre demande du … : rien de plus à faire », sans bouton ni heure", () => {
+    const h = rendu(doublon);
+    expect(h).toContain("Même entreprise que votre demande du 15/12/2026 : rien de plus à faire.");
+    expect(h).not.toContain("<button");
+    expect(h).not.toContain("Offre ouverte");
+    expect(h).not.toContain("Offre en cours");
+  });
+  it("fermé (garde_doublon_clos) : JAMAIS « Offre terminée » ni l'article 3.5 (aucune prise en charge)", () => {
+    const h = rendu({
+      ...doublon,
+      repriseAt: garde.gardeJusquAt,
+      repriseMotif: "garde_doublon_clos",
+    });
+    expect(h).not.toContain(TEXTES_GARDE.termineeTitre);
+    expect(h).not.toContain("article 3.5");
+    expect(h).not.toContain("s'est occupé de cette demande");
+    expect(h).toContain("rien de plus à faire");
+    expect(h).not.toContain("<button");
+    expect(h).not.toContain("Camille");
+  });
+  it("origine introuvable (sans SIREN) : la phrase reste vraie, sans date", () => {
+    const h = rendu({ ...doublon, origineRecueAt: null });
+    expect(h).toContain("Même entreprise qu'une autre de vos demandes : rien de plus à faire.");
+  });
+});
+
 describe("CaseRappelGarde", () => {
   const html = (coche?: boolean) =>
     renderToStaticMarkup(

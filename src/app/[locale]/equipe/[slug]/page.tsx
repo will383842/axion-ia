@@ -60,6 +60,7 @@ import { LIBELLE_PLUME_IA, SLUG_PLUME_IA } from "@/lib/seo/plume-ia";
 import { cache } from "react";
 import {
   lireReperesFiche,
+  lireNouveauxArrivants,
   resoudreFicheEquipe as resoudreSansCache,
 } from "@/lib/equipe/collaborateurs";
 import { ficheDepuisMembre, type MembrePublic } from "@/lib/equipe/depuis-membre";
@@ -129,6 +130,19 @@ const ficheDuMembre = cache(async (slug: string, membre: MembrePublic) => {
     });
   } catch {
     return ficheDepuisMembre(membre);
+  }
+});
+
+/**
+ * Contrat contresigné depuis moins de 60 jours, ni résilié ni effacé (règle unique : `nouvel-arrivant.ts`).
+ * Interrupteur `equipe.nouvel_arrivant` éteint ou erreur : faux.
+ */
+const membreNouvelArrivant = cache(async (slug: string): Promise<boolean> => {
+  try {
+    if (!(await interrupteurEquipeActif(CLES_EQUIPE.nouvelArrivant))) return false;
+    return (await lireNouveauxArrivants([slug])).has(slug);
+  } catch {
+    return false;
   }
 });
 
@@ -450,6 +464,7 @@ export default async function PublicAuthorPage({ params }: Props) {
     const publique = fichePublique(fiche);
     if (!publique || publique.slug !== fiche.slug) notFound();
     const carteFrance = await carteDesMembres();
+    const nouvelArrivant = await membreNouvelArrivant(slug);
     const contactPage = await interrupteurEquipeActif(CLES_EQUIPE.contactPage);
     // Hub du type, seulement indexable (N ≥ 2) : fil d'Ariane à 4 niveaux. Sinon `undefined` : 3 niveaux, inchangé.
     const hubType = await hubDuMembre(resolu.membre.category);
@@ -466,7 +481,7 @@ export default async function PublicAuthorPage({ params }: Props) {
             filAriane
             contactPage={contactPage}
             promesse={await promesseDuMembre(slug)}
-            fiche={publique}
+            fiche={nouvelArrivant ? { ...publique, nouvelArrivant: true } : publique}
             contenu={contenu}
             indexable
             {...(hub ? { hub } : {})}
