@@ -96,8 +96,8 @@ export function sujetDepuisCharge(
   if (
     typeof motCle === "string" &&
     motCle.trim() !== "" &&
-    motCle !== sujet.motCle &&
-    motCle !== sujet.question
+    motCle.trim() !== sujet.motCle &&
+    motCle.trim() !== sujet.question
   ) {
     return null;
   }

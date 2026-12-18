@@ -43,7 +43,12 @@ export const entreeSchema = z.object({
   meta_description: z.string().trim().min(1).max(300).optional(),
   reponse_directe: z.string().trim().min(1).max(2000).optional(),
   faq: z
-    .array(z.object({ question: z.string().min(1).max(500), answer: z.string().min(1).max(3000) }))
+    .array(
+      z.object({
+        question: z.string().trim().min(1).max(500),
+        answer: z.string().trim().min(1).max(3000),
+      }),
+    )
     .max(20)
     .optional(),
   point_cle: z.string().trim().min(1).max(1000).optional(),
@@ -223,7 +228,9 @@ function evaluer(
   }
   // Seule la doctrine de surface est rejouée ici (et par le worker à la publication). Si la fiche porte
   // un `reviewedBy` (approbation humaine), le worker saute la preuve de fact-check et les gardes
-  // liens/chiffres : le texte collé n'y est alors plus revérifié, d'où l'avertissement ci-dessous.
+  // liens/chiffres, mais aussi la relecture obligatoire, la garde Plan 365, la garde Journée IA et
+  // le contrôle d'honnêteté des études de cas (content-publish-worker.ts : `!review.reviewedBy`).
+  // Le texte collé n'y est alors plus revérifié, d'où l'avertissement ci-dessous.
   // `reviewedBy` et `status` restent intacts.
   // Course possible avec une publication en cours : le verrou porte sur `review_queue`, pas sur le job ;
   // une publication déjà lancée peut avoir lu l'ancien texte (l'Article, une fois créé, refuse ensuite).

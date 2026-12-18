@@ -280,6 +280,11 @@ describe("sujetDepuisCharge / issueTerminaleEcrite", () => {
   it("accepte la nouvelle forme (motCle du plan)", () => {
     expect(sujetDepuisCharge({ plan365: { id: "E04", motCle: sujet.motCle } }, plan)).toBe(sujet);
   });
+  it("compare après trim : un motCle avec espaces (nouvelle ou ancienne forme) est accepté", () => {
+    const f = (motCle: string) => ({ plan365: { id: "E04", motCle } });
+    expect(sujetDepuisCharge(f(`  ${sujet.motCle}  `), [sujet])).toBe(sujet);
+    expect(sujetDepuisCharge(f(`\t${sujet.question}\n`), [sujet])).toBe(sujet);
+  });
   it("refuse un motCle sans rapport avec le plan", () => {
     expect(sujetDepuisCharge({ plan365: { id: "E04", motCle: "sans rapport" } }, plan)).toBeNull();
   });

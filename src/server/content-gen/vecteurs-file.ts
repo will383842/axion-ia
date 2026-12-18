@@ -24,11 +24,27 @@ export const TAILLE_LOT = 64;
  */
 export const CACHE_MAX = 7000;
 
+/**
+ * Textes envoyés à Voyage au plus, par démarrage du processus, pour la comparaison de la FAQ (le
+ * cache repart vide à chaque mise en ligne : jusqu'à 3 000 textes sinon). Les envois de la file
+ * comptent mais ne sont jamais refusés : seule la FAQ (alerte seulement) subit la borne.
+ */
+export const EMBEDDINGS_MAX_PAR_DEMARRAGE = 1000;
+let envoyesDepuisDemarrage = 0;
+let plafondEmbeddings = EMBEDDINGS_MAX_PAR_DEMARRAGE;
+
+/** Test uniquement. */
+export function __fixerPlafondEmbeddings(n: number): void {
+  plafondEmbeddings = n;
+}
+
 const cache = new Map<string, ReadonlyArray<number>>();
 
 /** Test uniquement. */
 export function __viderCacheVecteursFile(): void {
   cache.clear();
+  envoyesDepuisDemarrage = 0;
+  plafondEmbeddings = EMBEDDINGS_MAX_PAR_DEMARRAGE;
 }
 
 const empreinte = (t: string): string => createHash("sha256").update(t).digest("hex");
@@ -41,10 +57,12 @@ function memoriser(cle: string, v: ReadonlyArray<number>): void {
 
 /**
  * Vecteur de chaque texte, dans l'ordre. Doublons de texte : un seul envoi. Lève si un vecteur
- * manque ou n'a pas la bonne dimension.
+ * manque ou n'a pas la bonne dimension. Avec `plafonne`, lève aussi si l'envoi dépasserait
+ * `EMBEDDINGS_MAX_PAR_DEMARRAGE` textes depuis le démarrage (rien n'est alors envoyé pour ce lot).
  */
 export async function vecteursDeLaFile(
   textes: ReadonlyArray<string>,
+  options: { readonly plafonne?: boolean } = {},
 ): Promise<ReadonlyArray<ReadonlyArray<number>>> {
   const cles = textes.map(empreinte);
   const aCalculer = new Map<string, string>(); // clé → texte, sans doublon, hors cache
@@ -61,6 +79,12 @@ export async function vecteursDeLaFile(
     const entrees = [...aCalculer.entries()];
     for (let i = 0; i < entrees.length; i += TAILLE_LOT) {
       const lot = entrees.slice(i, i + TAILLE_LOT);
+      if (options.plafonne && envoyesDepuisDemarrage + lot.length > plafondEmbeddings) {
+        throw new Error(
+          `plafond d'embeddings par démarrage atteint (${plafondEmbeddings} textes) : comparaison incomplète`,
+        );
+      }
+      envoyesDepuisDemarrage += lot.length;
       const r = await embedVoyageBatch(lot.map(([, t]) => t));
       if (!r.ok || r.embeddings.length !== lot.length) {
         throw new Error(
