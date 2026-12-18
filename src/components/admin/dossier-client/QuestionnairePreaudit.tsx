@@ -34,6 +34,7 @@ import {
   MESSAGE_MAX,
   OBJET_PERSO_MAX,
   CORPS_MAX,
+  formaterTaille,
 } from "@/lib/email/questionnaire-avant-audit-texte";
 import {
   ETAT_RELANCES_LISIBLE,
@@ -105,6 +106,16 @@ export async function QuestionnairePreaudit(props: {
   /** Début prévu du rendez-vous : préremplit la date de l'audit s'il est à venir. */
   debutPrevu?: Date | null;
   societe?: string | null;
+  /**
+   * Les fiches client que Will peut joindre (préparées par la page, côté serveur : ce composant ne touche
+   * ni au rendu PDF ni à R2). `pieces` : ce qui partirait avec les cases cochées ; `erreur` : le refus.
+   */
+  fiches?: {
+    joignables: ReadonlyArray<{ cle: string; id: string; titre: string; detail: string }>;
+    cochees: readonly string[];
+    pieces: ReadonlyArray<{ titre: string; taille: number }>;
+    erreur: string | null;
+  };
   /** Saisies de l'aperçu (`?pa_email=&pa_prenom=&pa_date=&pa_lieu=`). */
   apercu: {
     email: string;
@@ -118,6 +129,8 @@ export async function QuestionnairePreaudit(props: {
   } | null;
 }) {
   const { rencontreId, clientId, questionnaireId } = props;
+  // Sans la prop (appelants anciens) : aucune fiche proposée, aucune pièce jointe.
+  const fiches = props.fiches ?? { joignables: [], cochees: [], pieces: [], erreur: null };
   // Le champ caché qui dit aux actions quel questionnaire est visé (rendez-vous, sinon fiche).
   const cible =
     rencontreId !== undefined
@@ -210,7 +223,7 @@ export async function QuestionnairePreaudit(props: {
   if (q !== null && ap !== null && ap.email !== "") {
     try {
       const audit = { dateAudit, lieuAudit };
-      const m = await apercuEnvoi(q.id, ap.email, ap.prenom, audit, texteSaisi);
+      const m = await apercuEnvoi(q.id, ap.email, ap.prenom, audit, texteSaisi, fiches.pieces);
       apercuMail = { sujet: m.subject, html: m.html };
       apercusDuSuivi = (
         await apercusSuivi(q.id, ap.email, ap.prenom, {
@@ -373,6 +386,34 @@ export async function QuestionnairePreaudit(props: {
             <AdminButton type="submit" variant="secondary">
               Mettre à jour l&apos;aperçu
             </AdminButton>
+            {fiches.joignables.length > 0 ? (
+              <fieldset
+                className="flex w-full flex-col gap-[var(--space-admin-1)]"
+                data-bloc="fiches-jointes"
+              >
+                <legend className={mutedCls}>
+                  Fiches jointes à l&apos;e-mail (PDF, version client)
+                </legend>
+                {/* Sentinelle : sans elle, tout est coché ; avec elle, seules les cases cochées comptent. */}
+                <input type="hidden" name="pa_fiches" value="1" />
+                {fiches.joignables.map((f) => (
+                  <label
+                    key={f.cle}
+                    className="flex items-start gap-[var(--space-admin-2)] text-[length:var(--text-admin-sm)]"
+                  >
+                    <input
+                      type="checkbox"
+                      name="pa_fiche"
+                      value={f.cle}
+                      defaultChecked={fiches.cochees.includes(f.cle)}
+                    />
+                    <span>
+                      {f.titre} <span className={mutedCls}>({f.detail})</span>
+                    </span>
+                  </label>
+                ))}
+              </fieldset>
+            ) : null}
           </form>
 
           {erreurApercu !== null ? (
@@ -396,6 +437,31 @@ export async function QuestionnairePreaudit(props: {
                   html={apercuMail.html}
                   titre="Aperçu exact de l'e-mail"
                 />
+              </div>
+              <div className="mb-[var(--space-admin-4)]" data-bloc="pieces-jointes">
+                {fiches.erreur !== null ? (
+                  <p role="alert" className="text-[length:var(--text-admin-sm)]">
+                    {fiches.erreur}
+                  </p>
+                ) : fiches.pieces.length === 0 ? (
+                  <p className={mutedCls}>Aucune pièce jointe.</p>
+                ) : (
+                  <>
+                    <p className="text-[length:var(--text-admin-sm)] font-semibold">
+                      Pièces jointes ({fiches.pieces.length})
+                    </p>
+                    <ul className="text-[length:var(--text-admin-sm)]">
+                      {fiches.pieces.map((p) => (
+                        <li key={p.titre}>
+                          {p.titre} <span className={mutedCls}>({formaterTaille(p.taille)})</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <p className={mutedCls}>
+                      Total : {formaterTaille(fiches.pieces.reduce((n, p) => n + p.taille, 0))}
+                    </p>
+                  </>
+                )}
               </div>
               <h3 className="admin-carte-titre flex items-center gap-[var(--space-admin-3)]">
                 <span className="admin-etape" aria-hidden="true">
@@ -421,6 +487,9 @@ export async function QuestionnairePreaudit(props: {
                   <input type="hidden" name="texte_corps" value={ap.corps || corpsDeBase} />
                   <input type="hidden" name="date_audit" value={dateSaisie} />
                   <input type="hidden" name="lieu_audit" value={lieuAudit ?? ""} />
+                  {fiches.cochees.map((c) => (
+                    <input key={c} type="hidden" name="fiche" value={c} />
+                  ))}
                   <label className="mb-[var(--space-admin-2)] flex items-start gap-[var(--space-admin-2)] text-[length:var(--text-admin-sm)]">
                     <input type="checkbox" name="relances" value="1" defaultChecked />
                     <span>
@@ -587,6 +656,24 @@ export async function QuestionnairePreaudit(props: {
           className="mb-[var(--space-admin-3)] flex flex-wrap items-center gap-[var(--space-admin-2)]"
         >
           {champsCible}
+          {/* Le test de l'invitation reprend EXACTEMENT l'aperçu : texte, date, lieu et fiches jointes. */}
+          {ap !== null ? (
+            <>
+              <input type="hidden" name="prenom" value={ap.prenom} />
+              <input
+                type="hidden"
+                name="texte_objet"
+                value={ap.objet || (gabaritBase.objet ?? "")}
+              />
+              <input type="hidden" name="texte_message" value={ap.message ?? ""} />
+              <input type="hidden" name="texte_corps" value={ap.corps || corpsDeBase} />
+              <input type="hidden" name="date_audit" value={dateSaisie} />
+              <input type="hidden" name="lieu_audit" value={lieuAudit ?? ""} />
+            </>
+          ) : null}
+          {fiches.cochees.map((c) => (
+            <input key={c} type="hidden" name="fiche" value={c} />
+          ))}
           <select name="essai_de" className={inputCls} aria-label="E-mail à tester">
             {ESSAIS.map(([valeur, libelle]) => (
               <option key={valeur} value={valeur}>
