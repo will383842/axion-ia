@@ -308,6 +308,9 @@ export type EmailJobName =
   // réception, enfilées UNIQUEMENT par le balayage du worker (`questionnaire-preaudit/suivi.ts`).
   | "questionnaire-avant-audit-relance"
   | "questionnaire-avant-audit-confirmation"
+  // PR 1b (2026-12-18) — invitation facultative d'un collaborateur par son dirigeant : toujours
+  // RETENUE en corbeille « E-mails à valider » (jamais dans la liste « auto »).
+  | "questionnaire-avant-audit-collaborateur"
   // Lot B10 (2026-10-29) — brouillon au dirigeant, garé « à valider » depuis la fiche client.
   | "questionnaire-relance-equipe"
   // QNC L03 (2026-10-16) — recueil du besoin, temps 1 : questionnaire envoyé à

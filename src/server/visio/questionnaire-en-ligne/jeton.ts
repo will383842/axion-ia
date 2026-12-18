@@ -103,6 +103,25 @@ export function codeDirigeantPreauditValide(id: string, code: unknown): boolean 
 }
 
 /**
+ * Code PERSONNEL d'un collaborateur invité par le dirigeant (2026-12-18, décision de Will :
+ * invitations retenues jusqu'à validation). Domaine HMAC propre, donc ≠ du code du dirigeant ;
+ * dérivé de l'identifiant ET de l'adresse (normalisée : minuscules, sans espace en bordure), donc
+ * déterministe — même adresse, même code, quelle que soit la casse saisie. Même alphabet et même
+ * longueur (24, base64url) que le code du dirigeant : la validation de `m` (`MEMBRE`, 12 à 60
+ * caractères) l'accepte sans changement, et les codes existants de 12 caractères restent valides.
+ * `null` : identifiant invalide, adresse vide, ou production sans secret.
+ */
+const DOMAINE_PREAUDIT_COLLABORATEUR = "questionnaire-preaudit-collaborateur:v1:";
+
+export function codeCollaborateurPreaudit(questionnaireId: string, email: string): string | null {
+  const i = questionnaireId.toLowerCase();
+  const e = typeof email === "string" ? email.trim().toLowerCase() : "";
+  if (!UUID.test(i) || e === "") return null;
+  const k = cle();
+  return k === null ? null : signer(k, `${i}:${e}`, DOMAINE_PREAUDIT_COLLABORATEUR).slice(0, 24);
+}
+
+/**
  * Jeton de la page « Ne plus recevoir de rappel » du pré-audit (2026-10-26) : domaine HMAC PROPRE,
  * donc le jeton du questionnaire n'arrête pas les rappels, et le jeton d'arrêt n'ouvre pas le
  * questionnaire.

@@ -141,6 +141,8 @@ describe("estSollicitationSoumiseAOpposition — table de vérité", () => {
       // 2026-12-16 (audit n°26) : l'invitation au questionnaire porte un List-Unsubscribe.
       "equipe-questionnaire-invitation",
       "lead-apporteur-relance",
+      // 2026-12-18 (PR 1b) : l'invitation d'un collaborateur par son dirigeant (retenue en corbeille).
+      "questionnaire-avant-audit-collaborateur",
       // 2026-10-26 — les relances du questionnaire avant audit (l'invitation et la
       // confirmation restent des messages de service).
       "questionnaire-avant-audit-relance",

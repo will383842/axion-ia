@@ -55,6 +55,29 @@ describe("le questionnaire de pré-audit ne part que par un clic de Will", () =>
     expect(appelants).toEqual(["src/features/questionnaire-preaudit/actions.ts"]);
   });
 
+  it("décision de Will du 18/12/2026 : invitations collaborateurs, retenues jusqu'à validation", () => {
+    // Seul `equipe.ts` met ce gabarit en file, et SEULEMENT avec `exigerValidation` (corbeille),
+    // jamais avec `bypassValidation`.
+    const REGISTRES = [
+      "src/lib/email/templates/index.tsx",
+      "src/server/email/apercu/catalogue.ts",
+      "src/server/email/outbox-policy.ts",
+      "src/server/email/verdict-envoi.ts",
+      "src/server/queue/types.ts",
+    ];
+    const appelants = FICHIERS.filter(
+      (f) =>
+        /["']questionnaire-avant-audit-collaborateur["']/.test(f.src) &&
+        !REGISTRES.includes(f.rel) &&
+        !f.rel.startsWith("src/lib/email/templates/questionnaire-avant-audit"),
+    );
+    expect(appelants.map((f) => f.rel)).toEqual(["src/features/questionnaire-preaudit/equipe.ts"]);
+    const src = appelants[0]!.src;
+    expect(src).toMatch(/exigerValidation:\s*true/);
+    expect(src).not.toMatch(/bypassValidation\s*:/);
+    // (Qu'il ne soit pas dans la liste « auto » est vérifié par `equipe.spec.ts`.)
+  });
+
   it("ni la file, ni le circuit visio, ni Calendly ne connaissent le questionnaire", () => {
     const intrus = FICHIERS.filter(
       (f) =>
@@ -117,6 +140,9 @@ describe("le questionnaire de pré-audit ne part que par un clic de Will", () =>
     expect(ecrivains.sort()).toEqual([
       // Suppression MANUELLE depuis la console (Will, 25/10/2026) : super-admin + mot EFFACER.
       "src/features/dossier-client/suppression-manuelle.ts",
+      // Décision de Will du 18/12/2026 : invitations collaborateurs, retenues jusqu'à validation
+      // (réserve la ligne `invitation_collaborateur`, puis écrit son issue).
+      "src/features/questionnaire-preaudit/equipe.ts",
       "src/features/questionnaire-preaudit/suivi-console.ts",
       "src/features/questionnaire-preaudit/suivi.ts",
       "src/lib/rgpd-erase.ts",

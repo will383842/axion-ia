@@ -105,6 +105,9 @@ export const GABARITS_SOLLICITATION_SOUMIS_A_OPPOSITION: ReadonlySet<string> = n
   // proposition, donc une sollicitation. Retenu / non retenu, eux, RÉPONDENT à
   // l'échange que la personne a elle-même réservé : ils n'y sont pas.
   "apporteur-issue-absent",
+  // 2026-12-18 — l'invitation d'un collaborateur par son dirigeant (PR 1b) : sollicitation adressée à
+  // un tiers qui n'a rien demandé. L'opposition le retient à l'enfilage et au départ.
+  "questionnaire-avant-audit-collaborateur",
   // 2026-10-26 — les relances du questionnaire avant audit : l'opposition globale les arrête
   // aussi. L'invitation (clic de Will) et la confirmation de réception restent des messages
   // de service, hors de cette liste.

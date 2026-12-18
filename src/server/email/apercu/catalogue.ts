@@ -1060,6 +1060,13 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     destinataire: "la personne qui a répondu",
     source: "features/questionnaire-preaudit/suivi.ts",
   },
+  "questionnaire-avant-audit-collaborateur": {
+    categorie: "rendez-vous",
+    quand:
+      "Le dirigeant a déclaré son équipe sur la page du questionnaire de pré-audit : une invitation FACULTATIVE par collaborateur, toujours retenue dans « E-mails à valider » jusqu'à votre clic — jamais automatique",
+    destinataire: "un collaborateur déclaré par le dirigeant",
+    source: "features/questionnaire-preaudit/equipe.ts",
+  },
   "alerte-demande-client": {
     categorie: "rendez-vous",
     quand:
