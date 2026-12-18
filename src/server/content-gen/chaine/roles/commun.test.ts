@@ -257,3 +257,48 @@ describe("règles de marque (§ 9)", () => {
     expect(peutSeReecrire({ section: "global", probleme: "x", attendu: "y" })).toBe(false);
   });
 });
+
+describe("règle de marque cta_multiple : un seul appel à l'action", () => {
+  const lien = (href: string, t = "Texte") => `<a href="${href}">${t}</a>`;
+  it("0 appel à l'action : ok", () => {
+    expect(verifierReglesMarque(`<p>Du fond, ${lien("/ressources/guide")}.</p>`)).not.toContain(
+      "cta_multiple",
+    );
+    expect(verifierReglesMarque("Du texte sans lien")).not.toContain("cta_multiple");
+  });
+  it("1 appel à l'action : ok", () => {
+    expect(verifierReglesMarque(`<p>${lien("/fr/contact")}</p>`)).not.toContain("cta_multiple");
+  });
+  it("2 appels à l'action : refus, quelle que soit la forme", () => {
+    const deux = `<p>${lien("/fr/contact")}</p><p>${lien("/fr/journee-ia")}</p>`;
+    expect(verifierReglesMarque(deux)).toContain("cta_multiple");
+    expect(verifierReglesMarque(`${lien("/contact")}${lien("/contact")}`)).toContain(
+      "cta_multiple",
+    );
+    expect(verifierReglesMarque(`${lien("/en/request-quote")}${lien("/demande-devis")}`)).toContain(
+      "cta_multiple",
+    );
+    expect(verifierReglesMarque(`${lien("/CONTACT/")}${lien("/inscription?x=1")}`)).toContain(
+      "cta_multiple",
+    );
+    expect(
+      verifierReglesMarque(`${lien("https://axion-ia.com/fr/contact")}${lien("mailto:a@b.c")}`),
+    ).toContain("cta_multiple");
+    expect(verifierReglesMarque(`${lien("/rendez-vous")}<button>Go</button>`)).toContain(
+      "cta_multiple",
+    );
+  });
+  it("les liens d'information ne comptent pas", () => {
+    const infos = `${lien("/fr/ressources/guide")}${lien("/fr/blog/article")}${lien("/fr/formations")}${lien("https://exemple.org/contact")}`;
+    expect(verifierReglesMarque(infos + lien("/fr/contact"))).not.toContain("cta_multiple");
+  });
+  it("faux positifs courants : ressemblance de nom, simple texte, ancre", () => {
+    const faux =
+      `${lien("/fr/contacts-utiles")}${lien("/fr/blog/contact-center-ia")}` +
+      `${lien("/fr/blog/inscription-registre")}${lien("#contact")}${lien("/fr/journee-ia-bilan")}`;
+    expect(verifierReglesMarque(`${faux}${lien("/fr/contact")}`)).not.toContain("cta_multiple");
+    expect(
+      verifierReglesMarque("Écrivez via la page contact ou la page contact, ou /contact /contact"),
+    ).not.toContain("cta_multiple");
+  });
+});

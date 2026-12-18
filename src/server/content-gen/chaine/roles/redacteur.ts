@@ -354,6 +354,15 @@ export function analyserArticle(e: EntreeRedaction, a: ArticleRedige): Correctio
   sections.forEach((s, i) => controlerForme(s, sansBalises(s), i));
   for (const f of a.faq)
     controlerForme(`${f.question} ${f.answer}`, `${f.question} ${f.answer}`, "faq");
+  // Un seul appel à l'action pour tout le contenu : les sections ne le voient pas une à une.
+  const toutLeCorps = [a.directAnswer, avant, ...sections, ...a.faq.map((f) => f.answer)].join(" ");
+  if (verifierReglesMarque(toutLeCorps).includes("cta_multiple")) {
+    pb.push({
+      section: "global",
+      probleme: "regle_de_marque",
+      attendu: "Retirer : cta_multiple (un seul appel à l'action dans tout le contenu)",
+    });
+  }
 
   // Longueur.
   const total =
