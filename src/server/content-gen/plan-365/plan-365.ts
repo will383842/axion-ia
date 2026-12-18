@@ -6,7 +6,6 @@
  * jour de Paris, jamais le même sujet deux fois, une place du plafond global du jour.
  */
 
-import { dayKeyInParis } from "@/lib/calendar-grid";
 import { detecterInterditsSurface } from "@/lib/contenu/interdits-publication";
 import { FILE_RELECTURE_MAX } from "../chaine/journee";
 import { slugSeo } from "../chaine/branchement/slug-seo";
@@ -28,7 +27,10 @@ import {
   type ResumeEtatPlan,
 } from "./reprise";
 import { TACHES_PAR_SECTEUR } from "../kb/taches-secteurs";
+import { debutJourParis, jourParis, msDepuisDebutJourParis } from "./jour";
 import type { SujetPlan365 } from "./types";
+
+export { debutJourParis, jourParis, msDepuisDebutJourParis };
 
 export const INTERRUPTEUR_PLAN_365 = "CONTENT_PLAN_365";
 export const PREFIXE_CLE_PLAN_365 = "plan365:v1:";
@@ -84,27 +86,23 @@ export function cleIdempotencePlan365(id: string): string {
   return `${PREFIXE_CLE_PLAN_365}${id}`;
 }
 
-export function jourParis(maintenant: Date): string {
-  return dayKeyInParis(maintenant);
-}
-
 /**
- * Minuit (heure de Paris) du jour civil de `maintenant`, en instant UTC. Écrit ici plutôt
- * qu'importé du domaine Qualiopi (cloisonnement). À minuit UTC, Paris affiche 01:00 (hiver)
- * ou 02:00 (été) : c'est le décalage ; le changement d'heure a lieu la nuit à 2-3 h.
+ * Cadence effective par jour : la demande du plan, bornée par la capacité de la voie API de la
+ * chaîne quand elle traite les jobs du plan (`null` = la chaîne ne les traite pas : pas de borne).
+ * Sans cette borne, le plan enfile plus que la voie n'en accepte (2 par jour par défaut) et le
+ * surplus part en « chaine_reportee », invisible.
  */
-export function debutJourParis(maintenant: Date): Date {
-  const minuitUtc = new Date(`${jourParis(maintenant)}T00:00:00.000Z`);
-  const [h, m] = new Intl.DateTimeFormat("fr-FR", {
-    timeZone: "Europe/Paris",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  })
-    .format(minuitUtc)
-    .split(":")
-    .map(Number);
-  return new Date(minuitUtc.getTime() - ((h ?? 0) * 60 + (m ?? 0)) * 60_000);
+export function cadenceEffectivePlan365(
+  parJour: number,
+  capaciteVoieApi: number | null,
+): { readonly parJour: number; readonly borneeParVoieApi: boolean } {
+  if (capaciteVoieApi === null || !Number.isFinite(capaciteVoieApi)) {
+    return { parJour, borneeParVoieApi: false };
+  }
+  const capacite = Math.max(0, Math.floor(capaciteVoieApi));
+  return capacite < parJour
+    ? { parJour: capacite, borneeParVoieApi: true }
+    : { parJour, borneeParVoieApi: false };
 }
 
 /** Minuit (heure de Paris) du 1er du mois courant, en instant UTC. */
@@ -362,6 +360,17 @@ export interface PortsPlan365 {
   readonly budget: () => Promise<BudgetCout | "non_applicable" | null>;
   readonly derniereSignatureAlerte: () => Promise<string | null>;
   readonly alerter: (signature: string, resume: ResumeEtatPlan, jour: string) => Promise<void>;
+  /**
+   * Capacité de la voie API de la chaîne (contenus par jour) quand elle traite les jobs du plan,
+   * `null` sinon (facultatif : absent = pas de borne). Une erreur de lecture vaut `null` côté réel.
+   */
+  readonly capaciteVoieApi?: () => Promise<number | null>;
+  /** Mémorise la dernière issue du tick (facultatif ; ne fait jamais échouer le tick). */
+  readonly enregistrerIssue?: (
+    r: IssueTickDetaillee,
+    jour: string,
+    maintenant: Date,
+  ) => Promise<void>;
   readonly journal: (evenement: string, detail: Record<string, unknown>) => void;
 }
 
@@ -375,12 +384,16 @@ export type IssueTickPlan365 =
   | "enfile"
   | "repris"
   | "budget_insuffisant"
+  /** La voie API de la chaîne n'accepte aucun contenu aujourd'hui (réglage à 0). */
+  | "voie_api_fermee"
   | "tous_ecartes";
 
 export interface IssueTickDetaillee {
   readonly issue: IssueTickPlan365;
   readonly placesConsommees: 0 | 1;
   readonly id?: string;
+  /** Précision lisible (jamais de texte de contenu) : raison du budget, cadence bornée… */
+  readonly detail?: string;
 }
 
 /**
@@ -396,6 +409,17 @@ export async function tickPlan365(
   placesDuJour: number,
 ): Promise<IssueTickDetaillee> {
   const r = await tickInterne(ports, plan, placesDuJour);
+  if (r.issue !== "eteint" && ports.enregistrerIssue) {
+    // Mémorisée pour l'écran ; une écriture perdue ne fait jamais échouer le tick.
+    try {
+      const maintenant = ports.maintenant();
+      await ports.enregistrerIssue(r, jourParis(maintenant), maintenant);
+    } catch (e) {
+      ports.journal("plan365_issue_non_enregistree", {
+        erreur: e instanceof Error ? e.message : String(e),
+      });
+    }
+  }
   if (r.issue !== "eteint") {
     // Le signalement ne fait jamais échouer le tick : une alerte perdue vaut mieux qu'un sujet perdu.
     try {
@@ -444,8 +468,32 @@ async function tickInterne(
   if ((await ports.compterEnAttenteRelecture()) >= FILE_RELECTURE_MAX_PLAN) {
     return { issue: "file_relecture_pleine", placesConsommees: 0 };
   }
-  const { parJour, avanceJours } = cadencePlan365(ports.env);
+  const { parJour: parJourDemande, avanceJours } = cadencePlan365(ports.env);
   const maintenant = ports.maintenant();
+  // La voie API de la chaîne borne la cadence (lecture fermée : illisible = pas de borne ajoutée
+  // ici, la voie API reporte elle-même le surplus, ce qui reste visible dans la vue).
+  let capacite: number | null = null;
+  if (ports.capaciteVoieApi) {
+    try {
+      capacite = await ports.capaciteVoieApi();
+    } catch {
+      capacite = null;
+    }
+  }
+  const { parJour, borneeParVoieApi } = cadenceEffectivePlan365(parJourDemande, capacite);
+  if (borneeParVoieApi) {
+    ports.journal("plan365_cadence_bornee_voie_api", {
+      demande: parJourDemande,
+      capacite: parJour,
+    });
+    if (parJour < 1) {
+      return {
+        issue: "voie_api_fermee",
+        placesConsommees: 0,
+        detail: `la voie API n'accepte aucun contenu par jour (${parJourDemande} demandés)`,
+      };
+    }
+  }
   if ((await ports.compterPlanCreesDepuis(debutJourParis(maintenant))) >= parJour) {
     return { issue: "deja_fait_aujourdhui", placesConsommees: 0 };
   }
@@ -469,7 +517,12 @@ async function tickInterne(
       repris: aReprendre.length,
       dus: dus.length,
     });
-    return { issue: "budget_insuffisant", placesConsommees: 0 };
+    return {
+      issue: "budget_insuffisant",
+      placesConsommees: 0,
+      // « Illisible » (plafonds absents, base en panne) se distingue de « insuffisant » par le détail.
+      ...(budget.illisible ? { detail: budget.raison } : {}),
+    };
   }
 
   // Lecture fermée AVANT le verrou : une erreur passagère ici fait lever le tick sans

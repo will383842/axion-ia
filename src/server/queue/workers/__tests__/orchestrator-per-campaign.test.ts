@@ -63,6 +63,12 @@ vi.mock("@/server/content-gen/scheduler/anti-burst", async () => {
   };
 });
 
+// Le jour du plan est celui de Paris (`plan-365/jour`) : figé lui aussi à 15 min après minuit.
+vi.mock("@/server/content-gen/plan-365/jour", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/server/content-gen/plan-365/jour")>()),
+  msDepuisDebutJourParis: vi.fn(() => 900_000),
+}));
+
 // Reprise du retard (2026-08-15) — hors sujet ici : neutralisée.
 vi.mock("@/server/content-gen/recovery/backlog-recovery", async (importOriginal) => ({
   // La clause de comptage `requeuedTodayWhere` est PURE : on garde la vraie,

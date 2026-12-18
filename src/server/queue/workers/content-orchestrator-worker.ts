@@ -46,6 +46,7 @@ import {
 } from "@/server/content-gen/recovery/backlog-recovery";
 import { readKillSwitchFailSafe } from "@/server/content-gen/config-store";
 import { publicationAutoPlan365Allumee } from "@/server/content-gen/plan-365/publication-auto";
+import { debutJourParis, msDepuisDebutJourParis } from "@/server/content-gen/plan-365/jour";
 import { tickPlan365 } from "@/server/content-gen/plan-365/plan-365";
 import { creerPortsPlan365 } from "@/server/content-gen/plan-365/plan-365-io";
 import { PLAN_COMPLET } from "@/server/content-gen/plan-365/plan-complet";
@@ -844,8 +845,10 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
     "daily_generation_cap",
     DEFAULT_DAILY_GENERATION_CAP,
   );
-  const startOfDayUtcGlobal = new Date();
-  startOfDayUtcGlobal.setUTCHours(0, 0, 0, 0);
+  // Un seul jour pour tout le plan : le jour de PARIS (celui de la cadence du plan), pas le jour UTC.
+  const maintenantGlobal = new Date();
+  const startOfDayUtcGlobal = debutJourParis(maintenantGlobal);
+  const msDepuisMinuitParis = msDepuisDebutJourParis(maintenantGlobal);
   // Deux natures de consommation à compter : les jobs CRÉÉS aujourd'hui
   // (production neuve) et les jobs RELANCÉS aujourd'hui (reprise). La clause
   // `createdAt` exclut du second comptage les jobs déjà comptés au premier ;
@@ -862,7 +865,7 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
   const allowedNow = computeCampaignTickBudget({
     dailyTarget: capPerDay,
     createdToday: consumedToday,
-    msSinceStartOfDay: msSinceStartOfDay(),
+    msSinceStartOfDay: msDepuisMinuitParis,
     antiBurstEnabled: true,
   });
   let globalRoom = allowedNow;
@@ -876,7 +879,7 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
       publicationAutoPlan365Allumee(process.env),
     ),
     createdToday: consumedToday,
-    msSinceStartOfDay: msSinceStartOfDay(),
+    msSinceStartOfDay: msDepuisMinuitParis,
     antiBurstEnabled: true,
   });
 
@@ -947,7 +950,11 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
     );
     globalRoom = Math.max(0, globalRoom - r.placesConsommees);
     if (r.issue !== "eteint") {
-      console.log(`[orchestrator] plan365 ${r.issue}${r.id ? ` ${r.id}` : ""}`);
+      // Nombres, codes et identifiants seulement. L'issue est aussi mémorisée par `tickPlan365`
+      // (clé `plan365_derniere_issue`), lue par l'écran.
+      console.log(
+        `[orchestrator] plan365 ${r.issue}${r.id ? ` ${r.id}` : ""}${r.detail ? ` (${r.detail})` : ""}`,
+      );
     }
   } catch (err) {
     // Échec ouvert pour les CAMPAGNES (le plan ne bloque jamais la production existante),
