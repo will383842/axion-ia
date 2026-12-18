@@ -36,7 +36,7 @@ Ajouter un test : offre posée, interrupteur coupé, échéance → aucune prise
 L'en-tête du fichier (`garde.ts:4-5`, « éteint : aucune écriture ») est aussi devenu faux.
 
 ### 2. GRAVE — La détection des demandes de TEST lit du texte chiffré : elle ne marche jamais en production
-`src/server/equipe/demandes/garde-test.ts:15` et `:402-406` (diff), `src/server/equipe/demandes/suivi-garde.ts:183`
+`src/server/equipe/demandes/garde-test.ts:15` et `:26-30`, `src/server/equipe/demandes/suivi-garde.ts:183`
 
 `submission.contactName` et `contactEmail` sont stockés chiffrés (`encryptPii`, format `enc:v1:<hex>…`, voir
 `unified-contact/traiter.ts:332-333`). `estSoumissionDeTest` passe la valeur brute de la base à
