@@ -1,7 +1,8 @@
 /**
- * Lecture de l'offre de priorité pour l'espace de l'apporteur. Tout passe par l'interrupteur
- * `equipe.garde_demandes` (éteint : aucune lecture, `garde` reste absent, l'ancienne vue s'affiche telle quelle)
- * et par `lireGarde` du dépôt. Colonne ou table absente : on ne garde rien, jamais d'exception.
+ * Lecture de l'offre de priorité pour l'espace de l'apporteur, par `lireGarde` du dépôt. Interrupteur
+ * `equipe.garde_demandes` éteint : seules les demandes qui relèvent DÉJÀ du régime sont lues (une offre déjà posée reste
+ * prenable jusqu'à son heure limite, décision A) ; les autres gardent l'ancienne vue telle quelle. Colonne ou table
+ * absente : on ne garde rien, jamais d'exception.
  */
 import { lireGarde, REGIME_GARDE } from "@/server/equipe/demandes/garde-repository";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
@@ -27,10 +28,14 @@ export function sansCoordonneesClient(d: DemandeEspace): DemandeEspace {
  * qu'on n'a pas pu qualifier perd ses coordonnées (jamais l'inverse).
  */
 export async function avecGardes(demandes: DemandeEspace[]): Promise<DemandeEspace[]> {
-  if (demandes.length === 0 || !(await gardeAllumee())) return demandes;
+  if (demandes.length === 0) return demandes;
+  const allumee = await gardeAllumee();
+  if (!allumee && !demandes.some((d) => d.regimeOffre)) return demandes;
   try {
-    const vues = await Promise.allSettled(demandes.map((d) => lireGarde(d.id)));
-    return demandes.map((d, i) => {
+    const vues = await Promise.allSettled(
+      demandes.map((d) => (allumee || d.regimeOffre ? lireGarde(d.id) : Promise.resolve(null))),
+    );
+    const lues = demandes.map((d, i) => {
       const r = vues[i]!;
       if (r.status === "rejected") return sansCoordonneesClient(d);
       const v = r.value;
@@ -41,7 +46,27 @@ export async function avecGardes(demandes: DemandeEspace[]): Promise<DemandeEspa
       if (etat !== "RESERVEE") return { ...sansCoordonneesClient(d), garde };
       return { ...d, garde };
     });
+    return avecOrigineDesDoublons(lues);
   } catch {
     return demandes.map(sansCoordonneesClient);
   }
+}
+
+/**
+ * Doublon (sans promesse client) : retrouve, parmi les demandes du même apporteur, la demande d'origine (même SIREN,
+ * vraie offre, reçue avant) pour dire « votre demande du … ». Sans SIREN, rien : le texte reste sans date.
+ */
+export function avecOrigineDesDoublons(demandes: DemandeEspace[]): DemandeEspace[] {
+  return demandes.map((d) => {
+    const g = d.garde;
+    if (!g || g.promesseClientAt !== null || g.rappelPersonneAt || !g.siren) return d;
+    let origine: Date | null = null;
+    for (const autre of demandes) {
+      const o = autre.garde;
+      if (autre.id === d.id || !o || o.siren !== g.siren || o.promesseClientAt === null) continue;
+      if (autre.creeAt.getTime() > d.creeAt.getTime()) continue;
+      if (!origine || autre.creeAt.getTime() > origine.getTime()) origine = autre.creeAt;
+    }
+    return origine ? { ...d, garde: { ...g, origineRecueAt: origine } } : d;
+  });
 }

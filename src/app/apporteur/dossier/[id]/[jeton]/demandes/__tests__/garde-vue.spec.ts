@@ -23,6 +23,17 @@ describe("vueCarteGarde", () => {
     expect(v.pointFrise).toBe(1);
     expect(v.boutons).toBe(true);
   });
+  it("un DOUBLON (sans promesse client) : ni heure limite ni bouton", () => {
+    const v = vueCarteGarde(
+      { ...base, promesseClientAt: null },
+      recue,
+      new Date("2026-12-16T13:45:00Z"),
+      true,
+    );
+    expect(v.etat).toBe("GARDEE");
+    expect(v.limite).toBeNull();
+    expect(v.boutons).toBe(false);
+  });
   it("limite un autre jour : le jour est nommé", () => {
     const g = { ...base, gardeJusquAt: new Date("2026-12-17T10:00:00Z") }; // 11 h Paris, lendemain
     expect(vueCarteGarde(g, recue, new Date("2026-12-16T13:45:00Z"), true).limite).toBe(

@@ -68,10 +68,10 @@ describe("formulaireGarde (« Je prends cette demande »)", () => {
     await formulaireGarde(fd());
     expect(h.clic).toHaveBeenCalledTimes(1);
   });
-  it("interrupteur éteint : rien n'est écrit", async () => {
+  it("interrupteur éteint : une offre déjà posée reste prenable (le moteur tranche, jamais l'interrupteur)", async () => {
     h.allume = false;
     await formulaireGarde(fd());
-    expect(h.clic).not.toHaveBeenCalled();
+    expect(h.clic).toHaveBeenCalledTimes(1);
   });
   it("lien faux : rien n'est écrit", async () => {
     h.lien = false;
@@ -97,6 +97,11 @@ describe("formulaireRappelGarde", () => {
   it("case non cochée (rien envoyé) : le choix est retiré", async () => {
     await formulaireRappelGarde(fd());
     expect(h.rappel).toHaveBeenCalledWith("app1", false);
+  });
+  it("interrupteur éteint : la case de rappel n'écrit rien", async () => {
+    h.allume = false;
+    await formulaireRappelGarde(fd({ rappel: "1" }));
+    expect(h.rappel).not.toHaveBeenCalled();
   });
   it("lien faux : rien n'est écrit", async () => {
     h.lien = false;
