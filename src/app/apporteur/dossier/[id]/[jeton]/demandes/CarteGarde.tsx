@@ -1,6 +1,8 @@
 // Carte d'une offre de priorité (décision du 17/12/2026). Serveur, ZÉRO JavaScript client : l'heure limite est écrite
 // en gros, un seul bouton plein « Je prends cette demande » (56 px de haut, vrai <button>, clavier). Offre terminée :
 // état neutre, sans badge ni date.
+import { JETON_EMPRUNT } from "@/features/apporteurs-reseau/emprunt/jeton-emprunt";
+
 import { formulaireGarde } from "./garde-actions";
 import { dateCourte, type GardeEspace, vueCarteGarde } from "./garde-vue";
 import { TEXTES_GARDE as T } from "./textes-garde";
@@ -79,6 +81,7 @@ export function CarteGarde({
   contactNom = null,
   email = null,
   rappelSouhaite = false,
+  refusCode = null,
 }: {
   garde: GardeEspace;
   creeAt: Date;
@@ -92,6 +95,8 @@ export function CarteGarde({
   contactNom?: string | null;
   email?: string | null;
   rappelSouhaite?: boolean;
+  /** Code du dernier refus du serveur pour CETTE demande (adresse de retour) : une phrase, jamais un texte libre. */
+  refusCode?: string | null;
 }) {
   const v = vueCarteGarde(garde, creeAt, maintenant, jeton !== null);
   // Aucune coordonnée avant l'acceptation (G4) : garde-fou en plus de la lecture, qui ne les fournit pas non plus.
@@ -124,7 +129,19 @@ export function CarteGarde({
 
       {v.pointFrise !== null ? <Frise point={v.pointFrise} /> : null}
 
-      {v.boutons ? (
+      {refusCode ? (
+        <p role="alert" className="bg-sand text-fg mt-3 rounded-2xl p-4 text-[18px] font-bold">
+          {Object.hasOwn(T.refusParCode, refusCode)
+            ? T.refusParCode[refusCode]
+            : T.refusParCode.refus}
+        </p>
+      ) : null}
+
+      {v.boutons && jeton === JETON_EMPRUNT ? (
+        <p className="bg-sand text-fg mt-3 rounded-2xl p-4 text-[18px]">{T.refusParCode.emprunt}</p>
+      ) : null}
+
+      {v.boutons && jeton !== JETON_EMPRUNT ? (
         <form action={formulaireGarde} className="mt-3 grid gap-3">
           <input type="hidden" name="id" value={id} />
           <input type="hidden" name="jeton" value={jeton ?? ""} />

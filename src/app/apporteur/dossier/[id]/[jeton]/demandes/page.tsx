@@ -23,6 +23,7 @@ import { TEXTES } from "../textes";
 import { CaseRappelGarde } from "./CaseRappelGarde";
 import { avecGardes, gardeAllumee } from "./garde-lecture";
 import { fenetreRappelAllumee, lireDemandesPourEspace } from "./lecture";
+import { TEXTES_GARDE as T_GARDE } from "./textes-garde";
 import { TEXTES_DEMANDES } from "./textes-demandes";
 import type { DemandeEspace } from "./types";
 import { VueDemandes } from "./VueDemandes";
@@ -37,10 +38,19 @@ export const metadata: Metadata = {
 
 export default async function DemandesPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string; jeton: string }>;
+  searchParams?: Promise<{ refus?: string | string[]; demande?: string | string[] }>;
 }) {
   const { id, jeton } = await params;
+  const sp = (await searchParams) ?? {};
+  const un = (v: string | string[] | undefined) => (typeof v === "string" ? v : "");
+  // Seul un CODE connu est repris de l'adresse : jamais un texte libre affiché.
+  const refus =
+    Object.hasOwn(T_GARDE.refusParCode, un(sp.refus)) && /^[0-9a-f-]{36}$/i.test(un(sp.demande))
+      ? { demandeId: un(sp.demande), code: un(sp.refus) }
+      : null;
   if (id.toLowerCase() === ID_DOSSIER_EXEMPLE) {
     return (
       <Coquille>
@@ -85,6 +95,7 @@ export default async function DemandesPage({
         contexte={{ mode: "apporteur", id: dossier.id, jeton, base }}
         rappelCoche={rappelCoche}
         avecCaseRappel={gardeEstAllumee}
+        refus={refus}
       />
     ); // V10 : interrupteur éteint = ce fichier tel quel
 

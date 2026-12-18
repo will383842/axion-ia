@@ -68,6 +68,26 @@ describe("CarteGarde", () => {
   it("l'indication de rappel du client est la seule chose dite de lui avant l'acceptation", () => {
     expect(rendu(garde, "J", true)).toContain("Cette entreprise a accepté d'être rappelée.");
   });
+  it("refus du serveur : une phrase dans la carte", () => {
+    const h = renderToStaticMarkup(
+      <CarteGarde
+        garde={garde}
+        creeAt={new Date("2026-12-16T09:05:00Z")}
+        maintenant={new Date("2026-12-16T13:45:00Z")}
+        id="i"
+        jeton="J"
+        demandeId="d1"
+        telephone={null}
+        refusCode="heure"
+      />,
+    ).replaceAll("&#x27;", "'");
+    expect(h).toContain(TEXTES_GARDE.refusParCode.heure);
+  });
+  it("« Agir comme lui » : bouton masqué, phrase claire", () => {
+    const h = rendu(garde, "voir-en-tant-que").replaceAll("&#x27;", "'");
+    expect(h).not.toContain("<button");
+    expect(h).toContain(TEXTES_GARDE.refusParCode.emprunt);
+  });
   it("console : aucun bouton", () => {
     expect(rendu(garde, null)).not.toContain("<button");
   });

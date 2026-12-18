@@ -32,6 +32,16 @@ export const TEXTES_GARDE = {
   heurePasseeRefus:
     "L'offre est terminée : Axion-IA.com s'occupe de cette demande. Une question ? Répondez à l'e-mail reçu.",
   refus: "Cette action n'est pas disponible.",
+  // Un refus du serveur = UNE phrase dans la carte. Clé = code porté par l'adresse de retour (jamais un texte libre).
+  refusParCode: {
+    heure:
+      "L'offre est terminée : Axion-IA.com s'occupe de cette demande. Une question ? Répondez à l'e-mail reçu.",
+    non_reservable: "Cette demande ne peut pas être prise ici : Axion-IA.com s'en occupe.",
+    emprunt:
+      "Vous regardez cet espace à la place de l'apporteur : il doit prendre la demande lui-même, depuis son propre lien.",
+    indisponible: "Cette réponse n'a pas pu être enregistrée pour le moment. Réessayez plus tard.",
+    refus: "Cette réponse n'a pas pu être enregistrée.",
+  } as Record<string, string>,
   nonDisponible: "Cette fonction n'est pas disponible.",
 
   aFaireTitre: "Offres en cours",
