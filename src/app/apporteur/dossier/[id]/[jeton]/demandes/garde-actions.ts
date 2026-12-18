@@ -36,7 +36,9 @@ const LIMITE = {
   surPanne: "laisser-passer",
 } as const satisfies RateLimitConfig;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const refus = (message: string, code = "refus"): ResultatGarde => ({ ok: false, message, code });
+// `code` vide = refus NEUTRE (lien qui n'ouvre rien, demande qui n'est pas la sienne) : aucun retour d'information,
+// jamais un identifiant étranger repris dans une adresse. Un code connu = refus du moteur, affiché dans la carte.
+const refus = (message: string, code = ""): ResultatGarde => ({ ok: false, message, code });
 const PAGE = "/apporteur/dossier/[id]/[jeton]/demandes";
 
 async function debitAutorise(): Promise<boolean> {
@@ -129,7 +131,7 @@ async function rappelAction(fd: FormData): Promise<ResultatGarde> {
 /** Pour le formulaire de la carte : même action, sans valeur rendue (la page se recharge). */
 export async function formulaireGarde(fd: FormData): Promise<void> {
   const r = await prendreDemandeAction(fd);
-  if (r.ok) return;
+  if (r.ok || !r.code) return;
   // Le refus s'affiche en une phrase dans la carte : retour à la page avec le CODE du refus (jamais un texte libre).
   const id = texte(fd, "id", 100);
   const jeton = texte(fd, "jeton", 100);

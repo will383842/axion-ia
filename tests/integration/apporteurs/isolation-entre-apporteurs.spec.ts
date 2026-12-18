@@ -1983,7 +1983,12 @@ const ACTIONS: Action[] = [
         formulaire({ id: c.id, jeton: c.jeton, demandeId: donnees.demandeId!, choix: "acceptee" }),
       );
     },
-    attendu: (i) => expect(i).toBe("undefined"),
+    // Le lien passe ; la demande du sujet neuf n'est pas une offre posée : le moteur refuse (code « refus »), la
+    // carte l'affiche, rien n'est écrit. Le refus NEUTRE (lien ou demande étrangers) reste silencieux : voir 1499.
+    attendu: (i, sujet) =>
+      expect(i).toBe(
+        `LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/demandes?refus=refus&demande=${sujet.demandeId}#demande-${sujet.demandeId}`,
+      ),
     ecrit: false,
   },
   {
