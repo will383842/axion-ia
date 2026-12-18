@@ -698,7 +698,7 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   "garde-collaborateur-arrivee": {
     categorie: "recrutement",
     quand:
-      "Une entreprise écrit depuis la page d'un collaborateur : offre de priorité jusqu'à l'heure limite — interrupteur equipe.garde_demandes éteint, rien ne part",
+      "Une entreprise écrit depuis la page d'un collaborateur : offre de priorité jusqu'à la fin d'offre — interrupteur equipe.garde_demandes éteint, rien ne part",
     destinataire: "le collaborateur concerné",
     // Le scan de `catalogue.spec.ts` voit le nom dans `envois.ts` (liste des gabarits) : même convention que ci-dessus.
     source: "features/apporteurs-reseau/envois.ts",

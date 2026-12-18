@@ -7,7 +7,7 @@ export const TEXTES_DEMANDES = {
   enteteRecue:
     "Quand une entreprise écrit depuis votre page, sa demande arrive ici et vous recevez un e-mail.",
   enteteFenetre:
-    "Si vous le souhaitez, vous pouvez rappeler le client vous-même dans les 4 heures ouvrées qui suivent (du lundi au vendredi, de 9 h à 19 h). Ensuite, Axion-IA.com le rappelle.",
+    "Si vous le souhaitez, vous pouvez rappeler le client vous-même avant l'heure indiquée sur chaque demande. Quand une offre de priorité est ouverte, « Je prends cette demande » la réserve pour vous ; une offre caduque est reprise par Axion-IA.com.",
   entetePasObligation: "C'est une possibilité, pas une obligation : rien ne vous est demandé.",
   recue: (jour: string, heure: string) => `Message reçu le ${jour} à ${heure}`,
 
