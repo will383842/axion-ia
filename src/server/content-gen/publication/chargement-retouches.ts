@@ -11,12 +11,14 @@
  *  - toute entrée est vérifiée d'abord (`apercevoir`) : fiche existante, `approved`, non promue, aucun
  *    Article pour son job. Une entrée en défaut est REFUSÉE seule, sans toucher les autres ;
  *  - `status` et `reviewedAt` ne sont jamais modifiés par une retouche (le rattrapage garde son délai de grâce) ;
+ *    un écartement, lui, renseigne `reviewedAt` et `reviewedBy` (la fiche sort du rattrapage) ;
  *  - idempotent : rejouer une retouche réécrit les mêmes valeurs ; rejouer un écartement ne change rien ;
  *  - fiche verrouillée (FOR UPDATE) pendant la revérification et l'écriture ;
  *  - le journal reçoit l'identifiant seulement, jamais le texte.
  */
-import { z } from "zod";
+import { z, ZodError } from "zod";
 import type { Prisma } from "../../../../prisma/generated/client";
+import { detecterDoublonSujet, type ContenuExistant } from "../quality/garde-doublon-sujet";
 import { controlerSurfacePublication, resumerViolations } from "../quality/barrieres-publication";
 import { financementPublicAutoriseAujourdhui } from "../quality/doctrine-check";
 import { countWords } from "../shared/meta-length";
@@ -55,6 +57,36 @@ export const entreeSchema = z.object({
 });
 export const entreesSchema = z.array(entreeSchema).max(PLAFOND_ENTREES);
 export type EntreeRetouche = z.infer<typeof entreeSchema>;
+
+/**
+ * Marqueur posé dans `outputJsonRaw` par une retouche (date ISO du chargement) : la console s'en sert
+ * pour afficher « retouchée le… ». Il ne change ni la publication ni le statut.
+ */
+export const CLE_RETOUCHE_CHARGEE_LE = "retoucheChargeeLe";
+
+/** Retour des actions serveur : Next.js masque les erreurs lancées en production, on renvoie le message. */
+export type ResultatChargement =
+  { ok: true; bilan: BilanChargement } | { ok: false; erreur: string };
+
+/** Message lisible, en français, pour une erreur de chargement (jamais de détail technique ni de texte collé). */
+export function messageErreurChargement(e: unknown): string {
+  if (e instanceof SyntaxError) {
+    return "Le texte collé n'est pas un JSON valide : vérifiez les guillemets, les virgules et les crochets.";
+  }
+  if (e instanceof ZodError || (e instanceof Error && e.name === "ZodError")) {
+    const z = e as ZodError;
+    const i = z.issues?.[0];
+    if (i?.code === "too_big" && i.path.length === 0) {
+      return `Trop d'entrées : ${PLAFOND_ENTREES} au plus par chargement.`;
+    }
+    const ou = i && i.path.length > 0 ? ` (champ « ${i.path.join(".")} »)` : "";
+    return `Le JSON ne respecte pas le format attendu${ou}. Corrigez-le puis relancez l'aperçu.`;
+  }
+  const m = e instanceof Error ? e.message : "";
+  if (m.startsWith("forbidden")) return "Action réservée aux administrateurs.";
+  if (m === "unauthorized") return "Session expirée : reconnectez-vous.";
+  return "Le chargement a échoué. Rien n'a été publié ; réessayez, ou prévenez l'équipe technique si cela se répète.";
+}
 
 export type ActionPrevue = "remplacer le texte" | "écarter" | "garder" | "déjà écarté" | "refusée";
 
@@ -100,9 +132,24 @@ export interface LectureChargement {
     }): Promise<FicheLue[]>;
     updateMany(args: {
       where: { id: string; status: "approved"; promotedToTier1At: null };
-      data: { status: "rejected"; reviewNotes: string };
+      data: {
+        status: "rejected";
+        reviewNotes: string;
+        reviewedAt: Date;
+        reviewedBy?: string;
+      };
     }): Promise<{ count: number }>;
   };
+  /**
+   * Contenus déjà publiés ou en file (hors le job donné) pour contrôler un nouveau titre.
+   * Facultatif : absent ou en panne, le contrôle est sauté (échec ouvert, comme le worker).
+   */
+  corpusDoublons?(exclureJobId: string): Promise<ReadonlyArray<ContenuExistant>>;
+  /**
+   * Lit d'avance la partie lente du corpus (hors transaction) : une transaction interactive expire vers 5 s.
+   * Facultatif ; une panne est ignorée (le contrôle de doublon échoue ouvert).
+   */
+  prechargerCorpus?(): Promise<void>;
   article: {
     findMany(args: {
       where: { generatedByJobId: { in: string[] } };
@@ -129,6 +176,10 @@ export interface PortChargement extends LectureChargement {
 export interface DepsChargement {
   /** Une ligne de journal par entrée écrite : l'identifiant seulement, jamais le texte. */
   journal?: (id: string, action: ActionPrevue) => Promise<void>;
+  /** Identifiant de l'administrateur : inscrit comme relecteur d'un écartement. */
+  acteur?: string;
+  /** Horloge injectable (tests). */
+  maintenant?: () => Date;
 }
 
 export function lireEntrees(brut: unknown): EntreeRetouche[] {
@@ -155,11 +206,16 @@ function present(v: unknown): boolean {
 export function fusionnerRetouche(
   raw: unknown,
   e: EntreeRetouche,
+  maintenant: Date = new Date(),
 ): { fusion: Record<string, unknown>; avertissements: string[] } {
   const fusion: Record<string, unknown> = { ...(estObjet(raw) ? raw : {}) };
   const avertissements: string[] = [];
   const corps = e.texte_corrige ?? "";
   fusion["bodyHtml"] = corps;
+  // Idempotent : une retouche rejouée garde la date du premier chargement.
+  if (!present(fusion[CLE_RETOUCHE_CHARGEE_LE])) {
+    fusion[CLE_RETOUCHE_CHARGEE_LE] = maintenant.toISOString();
+  }
   if (e.titre !== undefined && e.titre.trim().length > 0) {
     if (e.titre !== fusion["title"]) delete fusion["metaTitle"];
     fusion["title"] = e.titre;
@@ -193,12 +249,31 @@ export function fusionnerRetouche(
   return { fusion, avertissements };
 }
 
-function evaluer(
+/** Détail du doublon si la retouche CHANGE le titre pour un titre déjà pris ; `null` sinon (échec ouvert). */
+async function doublonDuNouveauTitre(
+  db: LectureChargement,
+  e: EntreeRetouche,
+  fiche: FicheLue,
+): Promise<string | null> {
+  const titre = e.titre?.trim() ?? "";
+  if (titre.length === 0 || !db.corpusDoublons) return null;
+  const actuel = estObjet(fiche.job.outputJsonRaw) ? fiche.job.outputJsonRaw["title"] : undefined;
+  if (e.titre === actuel) return null;
+  try {
+    const corpus = await db.corpusDoublons(fiche.jobId);
+    return detecterDoublonSujet({ titre }, corpus)?.detail ?? null;
+  } catch {
+    return null;
+  }
+}
+
+async function evaluer(
+  db: LectureChargement,
   e: EntreeRetouche,
   fiche: FicheLue | undefined,
   publies: Set<string | null>,
   vues: Set<string>,
-): LigneApercu {
+): Promise<LigneApercu> {
   const refus = (probleme: string): LigneApercu => ({
     id: e.id,
     action: "refusée",
@@ -235,6 +310,8 @@ function evaluer(
   // Course possible avec une publication en cours : le verrou porte sur `review_queue`, pas sur le job ;
   // une publication déjà lancée peut avoir lu l'ancien texte (l'Article, une fois créé, refuse ensuite).
   const { fusion, avertissements } = fusionnerRetouche(fiche.job.outputJsonRaw, e);
+  const doublon = await doublonDuNouveauTitre(db, e, fiche);
+  if (doublon !== null) return refus(`doublon : ${doublon}`);
   const violations = controlerSurfacePublication(fusion, {
     actualite: fiche.job.contentType === "blog_from_rss",
     financementPublicAutorise: financementPublicAutoriseAujourdhui(),
@@ -274,7 +351,8 @@ async function evaluerTout(db: LectureChargement, entrees: EntreeRetouche[]) {
         });
   const publies = new Set(articles.map((a) => a.generatedByJobId));
   const vues = new Set<string>();
-  const lignes = entrees.map((e) => evaluer(e, parId.get(e.id), publies, vues));
+  const lignes: LigneApercu[] = [];
+  for (const e of entrees) lignes.push(await evaluer(db, e, parId.get(e.id), publies, vues));
   return { lignes, parId };
 }
 
@@ -303,6 +381,15 @@ export async function appliquerRetouches(
 ): Promise<BilanChargement> {
   const entrees = lireEntrees(brut);
   const { lignes } = await evaluerTout(db, entrees);
+  // Le corpus des publiés est lu UNE fois ici, avant toute transaction (sinon la lecture, faite par le
+  // prisma global, pourrait dépasser le délai de la transaction interactive).
+  if (entrees.some((e) => e.titre !== undefined)) {
+    try {
+      await db.prechargerCorpus?.();
+    } catch {
+      // Échec ouvert, comme le contrôle lui-même.
+    }
+  }
   let ecrites = 0;
   for (let i = 0; i < entrees.length; i++) {
     const e = entrees[i]!;
@@ -322,7 +409,12 @@ export async function appliquerRetouches(
         const note = e.raison ? `${NOTE_ECARTEMENT} — ${e.raison}` : NOTE_ECARTEMENT;
         const r = await tx.reviewQueue.updateMany({
           where: { id: e.id, status: "approved", promotedToTier1At: null },
-          data: { status: "rejected", reviewNotes: note },
+          data: {
+            status: "rejected",
+            reviewNotes: note,
+            reviewedAt: (deps.maintenant ?? (() => new Date()))(),
+            ...(deps.acteur ? { reviewedBy: deps.acteur } : {}),
+          },
         });
         return r.count === 1;
       }
@@ -330,8 +422,11 @@ export async function appliquerRetouches(
       await tx.contentGenJob.update({
         where: { id: fiche.jobId },
         data: {
-          outputJsonRaw: fusionnerRetouche(fiche.job.outputJsonRaw, e)
-            .fusion as Prisma.InputJsonValue,
+          outputJsonRaw: fusionnerRetouche(
+            fiche.job.outputJsonRaw,
+            e,
+            (deps.maintenant ?? (() => new Date()))(),
+          ).fusion as Prisma.InputJsonValue,
         },
       });
       return true;

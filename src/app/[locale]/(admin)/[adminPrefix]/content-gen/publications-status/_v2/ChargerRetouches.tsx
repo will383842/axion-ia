@@ -27,8 +27,15 @@ export function ChargerRetouches() {
   function lancer(mode: "apercu" | "appliquer") {
     demarrer(async () => {
       try {
-        const r =
+        const res =
           mode === "apercu" ? await apercevoirRetouches(json) : await appliquerRetouches(json);
+        if (!res.ok) {
+          setApercuFait(false);
+          setBilan(null);
+          setMessage(res.erreur);
+          return;
+        }
+        const r = res.bilan;
         setBilan(r);
         if (mode === "apercu") {
           setApercuFait(r.sansProbleme);
@@ -37,9 +44,10 @@ export function ChargerRetouches() {
           setApercuFait(false);
           setMessage(`${r.ecrites} fiche(s) mise(s) à jour. Rien n'a été publié.`);
         }
-      } catch (e) {
+      } catch {
         setApercuFait(false);
-        setMessage(e instanceof Error ? e.message : "Erreur inconnue");
+        // Filet : une erreur réseau (les erreurs du serveur arrivent en `{ ok: false }`).
+        setMessage("La connexion a échoué : réessayez dans un instant. Rien n'a été publié.");
       }
     });
   }
