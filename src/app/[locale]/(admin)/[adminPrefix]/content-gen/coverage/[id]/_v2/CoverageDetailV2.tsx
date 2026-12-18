@@ -37,6 +37,7 @@ type ServiceSector = keyof typeof SERVICE_SECTOR_LABELS;
 
 const STATUS_LABELS_FR: Record<string, string> = {
   draft: "Brouillon",
+  scheduled: "Programmée",
   running: "En cours",
   paused: "En pause",
   completed: "Terminée",
@@ -214,7 +215,7 @@ export function CoverageDetailV2({ campaign, adminPrefix }: Props): React.ReactE
         description={`${perimetreCampagneLabelFr(campaign.scope)} · cible ${campaign.totalTargetCount} · statut ${STATUS_LABELS_FR[campaign.status] ?? campaign.status} · créée ${formatDateFrShort(campaign.createdAt)}`}
         actions={
           <div className="flex flex-wrap gap-[var(--space-admin-3)]">
-            {campaign.status === "draft" ? (
+            {campaign.status === "draft" || campaign.status === "scheduled" ? (
               <form action={launch}>
                 <button type="submit" className="admin-button">Lancer</button>
               </form>

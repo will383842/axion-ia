@@ -480,11 +480,17 @@ export async function launchCampaign(id: string): Promise<void> {
     CoverageCampaignIdSchema.parse(id);
     const campaign = await prisma.coverageCampaign.findUnique({
       where: { id },
-      select: { recurringSchedule: true },
+      select: { recurringSchedule: true, status: true, startDate: true },
     });
+    // Brouillon à date de début future : programmée. Déjà programmée : « Lancer » la démarre
+    // tout de suite. Sans date (ou date passée) : départ immédiat, comme avant.
+    const programmer =
+      campaign?.status === "draft" &&
+      campaign.startDate != null &&
+      campaign.startDate.getTime() > Date.now();
     await prisma.coverageCampaign.update({
       where: { id },
-      data: { status: "running", startedAt: new Date() },
+      data: programmer ? { status: "scheduled" } : { status: "running", startedAt: new Date() },
     });
 
     // Plus aucun travail `recurring-tick` n'est posé : aucun worker ne sait le traiter
@@ -622,7 +628,7 @@ export async function resumeCampaign(id: string): Promise<void> {
   // dans ContentGenConfig pour audit trail au lieu de NULL silencieux.
   const campaign = await prisma.coverageCampaign.findUnique({
     where: { id },
-    select: { pausedAt: true },
+    select: { pausedAt: true, startDate: true },
   });
   if (campaign?.pausedAt) {
     // Sprint S+4-F 2026-05-18 (audit 06-CROISEMENTS §8.9 P1-1) — bypass corrigé :
@@ -659,9 +665,11 @@ export async function resumeCampaign(id: string): Promise<void> {
       // resume de la campagne (priorité métier : reprendre la prod).
     }
   }
+  // Date de début encore à venir : la reprise reprogramme au lieu de démarrer.
+  const reprogrammer = campaign?.startDate != null && campaign.startDate.getTime() > Date.now();
   await prisma.coverageCampaign.update({
     where: { id },
-    data: { status: "running", pausedAt: null },
+    data: { status: reprogrammer ? "scheduled" : "running", pausedAt: null },
   });
   revalidatePath(adminBase());
   await logActivity({

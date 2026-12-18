@@ -13,6 +13,7 @@
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
+import { fireEvent } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 
 const createCampaignMock = vi.fn();
@@ -41,7 +42,8 @@ import { CampaignWizardV2 } from "@/app/[locale]/(admin)/[adminPrefix]/content-g
 
 beforeEach(() => {
   vi.clearAllMocks();
-  createCampaignMock.mockResolvedValue({ campaignId: "camp_123", status: "draft" });
+  createCampaignMock.mockResolvedValue({ ok: true, campaignId: "camp_123", status: "draft" });
+  vi.spyOn(window, "confirm").mockReturnValue(true);
 });
 
 describe("CampaignWizardV2 — CONTENT-GEN-UX 2026 (4 étapes)", () => {
@@ -128,6 +130,95 @@ describe("CampaignWizardV2 — CONTENT-GEN-UX 2026 (4 étapes)", () => {
     await vi.waitFor(() => {
       expect(toastSuccessMock).toHaveBeenCalled();
       expect(routerPushMock).toHaveBeenCalled();
+    });
+  });
+
+  async function versEtape3(user: ReturnType<typeof userEvent.setup>, nom?: string) {
+    await user.click(screen.getByText("Suivant →"));
+    await user.click(screen.getByText("Audits IA"));
+    await user.click(screen.getByText("Suivant →"));
+    if (nom) await user.type(screen.getByLabelText("Nom de la campagne"), nom);
+  }
+
+  it("6 — le nombre par jour proposé par défaut est 5", async () => {
+    const user = userEvent.setup();
+    render(<CampaignWizardV2 adminPrefix="admin" />);
+    await versEtape3(user);
+    expect((screen.getByLabelText("Contenus par jour") as HTMLInputElement).value).toBe("5");
+  });
+
+  it("7 — 200 par jour : 9 000 $ affichés (200 x 30 x 1,50) ; 4 par jour : 180 $", async () => {
+    const user = userEvent.setup();
+    render(<CampaignWizardV2 adminPrefix="admin" />);
+    await versEtape3(user);
+    const champ = screen.getByLabelText("Contenus par jour");
+    fireEvent.change(champ, { target: { value: "200" } });
+    expect(screen.getAllByText(/9[\s\u202f\u00a0]000 \$/).length).toBeGreaterThan(0);
+    fireEvent.change(champ, { target: { value: "4" } });
+    expect(screen.getAllByText(/180 \$/).length).toBeGreaterThan(0);
+    expect(screen.getByText(/Environ 1,50 \$ par contenu : estimation prudente/)).toBeTruthy();
+  });
+
+  it("8 — « Lancer » : confirmation refusée, l'action n'est pas appelée", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(window, "confirm").mockReturnValue(false);
+    render(<CampaignWizardV2 adminPrefix="admin" />);
+    await versEtape3(user, "Test campagne");
+    await user.click(screen.getByText("Suivant →"));
+    await user.click(screen.getByText("Lancer la campagne"));
+    expect(window.confirm).toHaveBeenCalledOnce();
+    expect(createCampaignMock).not.toHaveBeenCalled();
+  });
+
+  it("9 — « Lancer » : confirmation acceptée, texte avec nom, volume et coût", async () => {
+    const user = userEvent.setup();
+    render(<CampaignWizardV2 adminPrefix="admin" />);
+    await versEtape3(user, "Test campagne");
+    await user.click(screen.getByText("Suivant →"));
+    await user.click(screen.getByText("Lancer la campagne"));
+    const texte = String(
+      (window.confirm as unknown as { mock: { calls: unknown[][] } }).mock.calls[0]![0],
+    );
+    expect(texte).toContain('Lancer "Test campagne" ?');
+    expect(texte).toContain("5 contenus par jour");
+    expect(texte).toContain("Le plafond de dépense du jour s'applique.");
+    expect(createCampaignMock).toHaveBeenCalledOnce();
+  });
+
+  it("10 — date de fin avant le début : message, aucune création", async () => {
+    const user = userEvent.setup();
+    createCampaignMock.mockResolvedValue({
+      ok: false,
+      message: "La date de fin doit être après la date de début.",
+    });
+    render(<CampaignWizardV2 adminPrefix="admin" />);
+    await versEtape3(user, "Test campagne");
+    await user.click(screen.getByText("Suivant →"));
+    await user.click(screen.getByText("Enregistrer en brouillon"));
+    await vi.waitFor(() => {
+      expect(toastErrorMock).toHaveBeenCalledWith(
+        "La date de fin doit être après la date de début.",
+      );
+    });
+    expect(routerPushMock).not.toHaveBeenCalled();
+    // la saisie est gardée : on peut revenir et le nom est toujours là
+    await user.click(screen.getByText("← Précédent"));
+    expect((screen.getByLabelText("Nom de la campagne") as HTMLInputElement).value).toBe(
+      "Test campagne",
+    );
+  });
+
+  it("11 — campagne programmée : message « elle démarrera le … »", async () => {
+    const user = userEvent.setup();
+    createCampaignMock.mockResolvedValue({ ok: true, campaignId: "c1", status: "scheduled" });
+    render(<CampaignWizardV2 adminPrefix="admin" />);
+    await versEtape3(user, "Test campagne");
+    await user.click(screen.getByText("Suivant →"));
+    await user.click(screen.getByText("Lancer la campagne"));
+    await vi.waitFor(() => {
+      expect(toastSuccessMock).toHaveBeenCalledWith(
+        expect.stringContaining("Campagne programmée : elle démarrera le"),
+      );
     });
   });
 });
