@@ -256,6 +256,7 @@ export const LIBELLE_TEMPLATE_EMAIL: Record<string, string> = {
   "garde-collaborateur-creneau": "Apporteur : le client a choisi un moment de rappel",
   "garde-collaborateur-derogation": "Apporteur : entreprise de nouveau réservée (dérogation)",
   "garde-collaborateur-annulee": "Apporteur : réservation annulée (déclaration inexacte)",
+  "garde-client-temoin": "Client : témoin après l'appel noté par le collaborateur",
   "garde-client-message": "Client : message laissé, choix d'un moment de rappel",
   "entreprise-demande-page-relance": "Entreprise : relance après une demande faite depuis une page",
   "equipe-questionnaire-invitation": "Équipe : invitation au questionnaire de la page",

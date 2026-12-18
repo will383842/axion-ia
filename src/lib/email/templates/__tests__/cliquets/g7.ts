@@ -85,13 +85,14 @@ export const GROUPE_G7 = {
     "equipe-page-en-ligne",
     // Pages des collaborateurs, F1a (livré au worker avant son émetteur).
     "apporteur-page-en-ligne",
-    // Demandes gardées (lot L5) : six pour le collaborateur, un pour le client (livrés au worker avant leurs émetteurs).
+    // Demandes gardées (lot L5) : six pour le collaborateur, deux pour le client (livrés au worker avant leurs émetteurs).
     "garde-collaborateur-arrivee",
     "garde-collaborateur-rappel",
     "garde-collaborateur-reprise",
     "garde-collaborateur-creneau",
     "garde-collaborateur-derogation",
     "garde-collaborateur-annulee",
+    "garde-client-temoin",
     "garde-client-message",
   ] as const,
   dettes: {
@@ -179,6 +180,7 @@ export const GROUPE_G7 = {
       "garde-collaborateur-creneau",
       "garde-collaborateur-derogation",
       "garde-collaborateur-annulee",
+      "garde-client-temoin",
       "garde-client-message",
     ],
     salutationHorsOuverture: [
@@ -259,6 +261,7 @@ export const GROUPE_G7 = {
       "apporteur-apres-echange",
       // Demandes gardées (lot L5) : la salutation est sur la même ligne que la première information dans le
       // gabarit ; c'est le châssis qui la sépare, comme pour tous les e-mails de la famille.
+      "garde-client-temoin",
       "garde-client-message",
     ],
     salutationNomComplet: [],
