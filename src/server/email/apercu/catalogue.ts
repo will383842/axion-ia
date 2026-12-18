@@ -1035,7 +1035,7 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   "questionnaire-avant-audit": {
     categorie: "rendez-vous",
     quand:
-      "Quand Will clique « Envoyer » sur le questionnaire de pré-audit d'une rencontre (aperçu exact avant) — jamais automatique",
+      "Quand Will clique « Envoyer » sur le questionnaire de pré-audit d'une rencontre (aperçu exact avant) — jamais automatique. Joint, au choix de Will (cases à cocher), les fiches client du catalogue en PDF, sans apporteur, et l'affiche Journée IA",
     destinataire: "la personne à qui Will envoie le questionnaire",
     source: "features/questionnaire-preaudit/envoyer.ts",
   },

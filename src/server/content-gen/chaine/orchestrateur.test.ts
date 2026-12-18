@@ -181,6 +181,35 @@ describe("lancerContenu : pages réelles du site (lot 6)", () => {
   });
 });
 
+describe("lancerContenu : avertissements SEO du brief", () => {
+  it("écrit une ligne « brief » du journal avec les avertissements, sans rien refuser", async () => {
+    cheminNominal();
+    vi.mocked(strategeBrief).mockResolvedValue({
+      verdict: "brief_pret",
+      brief: { motCle: "kw", intention: "information" },
+      structure,
+      relectureHumaineObligatoire: false,
+      avertissements: ["h1_sans_mot_cle", "mot_cle_absent_h2"],
+    } as never);
+    const details: Array<{ etat: string; detail: string }> = [];
+    const { p, refus } = ports(async () => porteOk);
+    const r = await lancerContenu(besoin, {
+      ...p,
+      journaliser: async (e) => void details.push({ etat: e.etat, detail: String(e.detail ?? "") }),
+    });
+    expect(
+      details.some(
+        (d) =>
+          d.etat === "brief" &&
+          d.detail.includes("avertissements SEO du brief") &&
+          d.detail.includes("h1_sans_mot_cle, mot_cle_absent_h2"),
+      ),
+    ).toBe(true);
+    expect(r.issue).toBe("a_relire");
+    expect(refus).toHaveLength(0);
+  });
+});
+
 describe("lancerContenu : abandons", () => {
   it("pas de matière : abandon classé, refus enregistré, rien d'autre n'est appelé", async () => {
     vi.mocked(strategeBrief).mockResolvedValue({
@@ -1218,5 +1247,70 @@ describe("lancerContenu : consignes éditoriales (LOT 2)", () => {
     });
     expect(strategeBrief).not.toHaveBeenCalled();
     expect(vi.mocked(redigerArticle).mock.calls[0]![0]).toMatchObject({ consignes });
+  });
+});
+
+// ─── LOT 7 : exemples récents du secteur ──────────────────────────────────────
+
+describe("lancerContenu : exemples récents du secteur (LOT 7)", () => {
+  const exemples = {
+    titresRecents: ["Titre récent"],
+    tachesSecteur: ["Tâche : avant → après."],
+    tachesDejaUtilisees: ["Tâche"],
+  };
+  const besoinSecteur = { ...besoin, secteurSlug: "btp_immobilier" } as Besoin;
+
+  it("port absent : aucune clé exemples n'est ajoutée aux entrées", async () => {
+    const { p } = ports(async () => porteOk);
+    await lancerContenu(besoinSecteur, p);
+    expect(vi.mocked(strategeBrief).mock.calls[0]![0]).not.toHaveProperty("exemples");
+    expect(vi.mocked(redigerArticle).mock.calls[0]![0]).not.toHaveProperty("exemples");
+  });
+
+  it("exemples lus UNE fois, passés au stratège et au rédacteur", async () => {
+    const { p } = ports(async () => porteOk);
+    const lire = vi.fn(async () => exemples);
+    await lancerContenu(besoinSecteur, { ...p, exemplesRecents: lire });
+    expect(lire).toHaveBeenCalledTimes(1);
+    expect(lire).toHaveBeenCalledWith("btp_immobilier");
+    expect(vi.mocked(strategeBrief).mock.calls[0]![0]).toMatchObject({ exemples });
+    expect(vi.mocked(redigerArticle).mock.calls[0]![0]).toMatchObject({ exemples });
+  });
+
+  it("la tâche imposée par le titre n'est jamais « déjà utilisée »", async () => {
+    const { p } = ports(async () => porteOk);
+    const deux = { ...exemples, tachesDejaUtilisees: ["Tâche", "Autre tâche"] };
+    await lancerContenu({ ...besoinSecteur, tacheSujet: "Tâche" } as Besoin, {
+      ...p,
+      exemplesRecents: async () => deux,
+    });
+    const vu = vi.mocked(strategeBrief).mock.calls[0]![0] as unknown as {
+      exemples: typeof exemples;
+    };
+    expect(vu.exemples.tachesDejaUtilisees).toEqual(["Autre tâche"]);
+    const vuRedac = vi.mocked(redigerArticle).mock.calls[0]![0] as unknown as {
+      exemples: typeof exemples;
+    };
+    expect(vuRedac.exemples.tachesDejaUtilisees).toEqual(["Autre tâche"]);
+  });
+
+  it("sujet sans secteur : le port n'est pas appelé", async () => {
+    const { p } = ports(async () => porteOk);
+    const lire = vi.fn(async () => exemples);
+    await lancerContenu(besoin, { ...p, exemplesRecents: lire });
+    expect(lire).not.toHaveBeenCalled();
+    expect(vi.mocked(strategeBrief).mock.calls[0]![0]).not.toHaveProperty("exemples");
+  });
+
+  it("un échec de lecture ne casse jamais la génération", async () => {
+    const { p } = ports(async () => porteOk);
+    const r = await lancerContenu(besoinSecteur, {
+      ...p,
+      exemplesRecents: async () => {
+        throw new Error("base indisponible");
+      },
+    });
+    expect(r.issue).toBe("a_relire");
+    expect(vi.mocked(strategeBrief).mock.calls[0]![0]).not.toHaveProperty("exemples");
   });
 });
