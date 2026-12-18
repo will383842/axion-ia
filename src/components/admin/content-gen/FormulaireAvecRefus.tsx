@@ -10,6 +10,8 @@ interface Props {
   readonly action: (etat: ResultatAction | null, form: FormData) => Promise<ResultatAction | null>;
   readonly className?: string;
   readonly ariaLabelledBy?: string;
+  /** Question posée avant l'envoi ; sans réponse positive, rien n'est envoyé. */
+  readonly confirmation?: string;
   readonly children: ReactNode;
 }
 
@@ -18,6 +20,7 @@ export function FormulaireAvecRefus({
   action,
   className,
   ariaLabelledBy,
+  confirmation,
   children,
 }: Props): React.ReactElement {
   const formRef = useRef<HTMLFormElement>(null);
@@ -59,7 +62,15 @@ export function FormulaireAvecRefus({
   }, [etat]);
 
   return (
-    <form ref={formRef} action={envoyer} className={className} aria-labelledby={ariaLabelledBy}>
+    <form
+      ref={formRef}
+      action={envoyer}
+      className={className}
+      aria-labelledby={ariaLabelledBy}
+      onSubmit={(e) => {
+        if (confirmation && !window.confirm(confirmation)) e.preventDefault();
+      }}
+    >
       {children}
       {etat && !etat.ok ? (
         <p role="alert" className="admin-meta-block">

@@ -85,11 +85,11 @@ describe("ActionsGroupees", () => {
     expect(champ.value).toBe("30");
   });
 
-  it("le bouton de rejet dit « < max », comme le serveur", () => {
+  it("le bouton de rejet dit « ≤ max », comme le serveur (lte)", () => {
     render(<ActionsGroupees approuver={vi.fn()} rejeter={vi.fn()} limite={20} />);
     const bouton = screen.getByRole("button", { name: /Rejeter/ });
-    expect(bouton.textContent).toContain("< max");
-    expect(bouton.textContent).not.toContain("≤");
+    expect(bouton.textContent).toContain("≤ max");
+    expect(bouton.textContent).not.toContain("< max");
   });
 
   it("la confirmation du rejet cite le score saisi", () => {
@@ -98,6 +98,18 @@ describe("ActionsGroupees", () => {
     fireEvent.change(screen.getByLabelText("Score max"), { target: { value: "37" } });
     fireEvent.click(screen.getByRole("button", { name: /Rejeter/ }));
     expect(confirm.mock.calls[0]?.[0]).toContain("37");
+    expect(confirm.mock.calls[0]?.[0]).toContain("inférieur ou égal");
+  });
+
+  it("confirm à false : aucun envoi, ni approbation ni rejet", () => {
+    vi.spyOn(window, "confirm").mockReturnValue(false);
+    const approuver = vi.fn();
+    const rejeter = vi.fn();
+    render(<ActionsGroupees approuver={approuver} rejeter={rejeter} limite={20} />);
+    fireEvent.click(screen.getByRole("button", { name: /Approuver/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Rejeter/ }));
+    expect(approuver).not.toHaveBeenCalled();
+    expect(rejeter).not.toHaveBeenCalled();
   });
 
   it.each(["", "150", "-3"])("aucune confirmation si le champ vaut %j", (valeur) => {

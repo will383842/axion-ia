@@ -65,7 +65,7 @@ import {
 } from "@/server/content-gen/publication/enfiler-publication";
 import { empreinteDuVerdict, empreinteSortie } from "@/server/content-gen/porte-qualite/empreinte";
 import { requireAdmin } from "./_auth";
-import { ReviewAlreadyTransitionedError } from "./review-errors";
+import { MESSAGE_FICHE_DEJA_TRAITEE } from "./review-errors";
 
 // Sprint Final P1-3 — Zod runtime validation des inputs Server Actions.
 const ReviewIdSchema = z.string().min(1).max(64);
@@ -222,6 +222,11 @@ async function readReviewStatus(id: string): Promise<ReviewStatus | undefined> {
   return row?.status;
 }
 
+/** Refus RENVOYÉ (Next masque le texte d'une erreur levée) : la fiche a déjà reçu une décision. */
+function ficheDejaTraitee(): { ok: false; message: string } {
+  return { ok: false, message: MESSAGE_FICHE_DEJA_TRAITEE };
+}
+
 /** Erreurs déjà envoyées à Sentry : l'appelant qui les rattrape ne les renvoie pas une seconde fois. */
 const dejaSignalees = new WeakSet<object>();
 function signalerUneFois(
@@ -323,7 +328,7 @@ export async function approveReview(id: string, notes?: string): Promise<Resulta
       // Fiche encore en attente = c'est la note qui a changé : refus lisible, pas une « transition ».
       const apres = await refusSousSeuil(id);
       if (apres && (await readReviewStatus(id)) === "pending") return { ok: false, message: apres };
-      throw new ReviewAlreadyTransitionedError(await readReviewStatus(id));
+      return ficheDejaTraitee();
     }
     // 2026-06-16 (décision Will « tout contenu publié doit être indexé ») —
     // l'approbation manuelle publie en tier-1 INDEXABLE (sitemap + IndexNow),
@@ -387,16 +392,16 @@ export async function approveReviewMalgreReserves(
   id: string,
   motif: string,
   empreinteReservesVue: string,
-): Promise<void> {
+): Promise<ResultatAction> {
   const session = await requireAdmin();
   if (session.role !== "super_admin") throw new Error("forbidden : réservé au super_admin");
   ReviewIdSchema.parse(id);
   // Même refus que `approveReview` : « malgré les réserves » ne contourne jamais le seuil de note.
   const sousSeuil = await refusSousSeuil(id);
-  if (sousSeuil) throw new Error(sousSeuil);
+  if (sousSeuil) return { ok: false, message: sousSeuil };
   const seuilBoucle = await lireSeuilBoucle();
   if (typeof empreinteReservesVue !== "string" || !/^[0-9a-f]{64}$/.test(empreinteReservesVue)) {
-    throw new Error("Réserves non confirmées à l'écran : rechargez la page.");
+    return { ok: false, message: "Réserves non confirmées à l'écran : rechargez la page." };
   }
   if (typeof motif !== "string" || motif.length > MOTIF_MAX_CARACTERES * 2) {
     throw new Error("motif invalide");
@@ -416,7 +421,7 @@ export async function approveReviewMalgreReserves(
       },
     });
     if (!review) throw new Error("review_not_found");
-    if (review.status !== "pending") throw new ReviewAlreadyTransitionedError(review.status);
+    if (review.status !== "pending") return ficheDejaTraitee();
     const maintenant = new Date();
     // Tout est relu et décidé DANS la transaction, sur la sortie fraîche du job : une vérification
     // terminée entre l'affichage et l'envoi annule la demande, et seule la clé du marqueur est ajoutée.
@@ -435,16 +440,17 @@ export async function approveReviewMalgreReserves(
         maintenant,
         empreinteReservesVue,
       });
-      if (!d.ok) throw new Error(d.raison);
+      // Refus RENVOYÉS (Next masque le texte d'une erreur levée) : rien n'est encore écrit ici.
+      if (!d.ok) return { refus: d.raison };
       // Interdit de publication : refus d'emblée (le worker le rejoue de toute façon).
       const fautes = controlerSurfacePublication(sortie as Record<string, unknown>, {
         actualite: (frais?.contentType ?? review.job.contentType) === "blog_from_rss",
         financementPublicAutorise: financementPublicAutoriseAujourdhui(),
       });
       if (fautes.length > 0) {
-        throw new Error(
-          `Interdit de publication dans le texte (${resumerViolations(fautes)}) : la dérogation ne s'applique pas.`,
-        );
+        return {
+          refus: `Interdit de publication dans le texte (${resumerViolations(fautes)}) : la dérogation ne s'applique pas.`,
+        };
       }
       const res = await tx.reviewQueue.updateMany({
         where: {
@@ -466,7 +472,8 @@ export async function approveReviewMalgreReserves(
       });
       return d.derogation;
     });
-    if (!issue) throw new ReviewAlreadyTransitionedError(await readReviewStatus(id));
+    if (!issue) return ficheDejaTraitee();
+    if ("refus" in issue) return { ok: false, message: issue.refus };
     const derogation = issue;
     try {
       await enqueuePublish(id, true);
@@ -519,6 +526,7 @@ export async function approveReviewMalgreReserves(
       },
     });
     revalidatePath(adminBase());
+    return { ok: true };
   } catch (e) {
     signalerUneFois(e, {
       tags: { area: "content-gen", action: "approveReviewMalgreReserves" },
@@ -563,7 +571,7 @@ export async function approveReviewMalgreScore(
       select: { id: true, status: true, job: { select: { id: true } } },
     });
     if (!review) throw new Error("review_not_found");
-    if (review.status !== "pending") throw new ReviewAlreadyTransitionedError(review.status);
+    if (review.status !== "pending") return ficheDejaTraitee();
 
     // Lectures hors transaction (réglages, dernier verdict de la porte, plafond du jour). Illisible = refus.
     let seuilMin: number;
@@ -651,7 +659,7 @@ export async function approveReviewMalgreScore(
       return d.forcage;
     });
     if (typeof issue === "string") return { ok: false, message: issue };
-    if (!issue) throw new ReviewAlreadyTransitionedError(await readReviewStatus(id));
+    if (!issue) return ficheDejaTraitee();
     const forcage = issue;
     try {
       await enqueuePublish(id, true);
@@ -872,7 +880,12 @@ export async function bulkApproveReviews(
 }
 
 /**
- * Bulk reject reviews (P1-12) — score < maxScore.
+ * Bulk reject reviews (P1-12) — score <= maxScore (le score égal au maximum est rejeté).
+ *
+ * Tout se passe dans une transaction : la condition (en attente, score) est rejouée au moment de
+ * l'écriture, une fiche approuvée entre-temps garde son statut et son job, on relit les fiches
+ * réellement rejetées par CET appel et on n'annule QUE leurs jobs (comme `rejectReview`).
+ * Le nombre renvoyé est le nombre réel de fiches rejetées.
  */
 export async function bulkRejectReviews(
   maxScore: number = 50,
@@ -888,36 +901,57 @@ export async function bulkRejectReviews(
     const candidates = await prisma.reviewQueue.findMany({
       where: {
         status: "pending",
-        job: { qualityScore: { lt: maxScore } },
+        job: { qualityScore: { lte: maxScore } },
       },
       take: limit,
       select: { id: true },
     });
     if (candidates.length === 0) return { rejected: 0 };
-    await prisma.reviewQueue.updateMany({
-      where: { id: { in: candidates.map((c) => c.id) } },
-      data: {
-        status: "rejected",
-        reviewedBy: session.userId,
-        reviewNotes: `[bulk reject] score < ${maxScore}`,
-        reviewedAt: new Date(),
-      },
+    const ids = candidates.map((c) => c.id);
+    const reviewedAt = new Date();
+    const rejected = await prisma.$transaction(async (tx) => {
+      const res = await tx.reviewQueue.updateMany({
+        where: {
+          id: { in: ids },
+          status: "pending",
+          job: { qualityScore: { lte: maxScore } },
+        },
+        data: {
+          status: "rejected",
+          reviewedBy: session.userId,
+          reviewNotes: `[bulk reject] score <= ${maxScore}`,
+          reviewedAt,
+        },
+      });
+      if (res.count === 0) return 0;
+      const rejetees = await tx.reviewQueue.findMany({
+        where: { id: { in: ids }, status: "rejected", reviewedBy: session.userId, reviewedAt },
+        select: { id: true },
+      });
+      await tx.contentGenJob.updateMany({
+        where: {
+          reviewQueue: { id: { in: rejetees.map((r) => r.id) } },
+          status: { in: ["needs_review", "quality_improving"] },
+        },
+        data: { status: "cancelled", errorMessage: "review_rejected" },
+      });
+      return res.count;
     });
     await logActivity({
       session,
       action: "content-gen.review.bulk-reject",
       targetType: "ReviewQueue",
-      changes: { maxScore, count: candidates.length },
+      changes: { maxScore, count: rejected, selected: ids.length },
     });
     revalidatePath(adminBase());
-    return { rejected: candidates.length };
+    return { rejected };
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "bulkRejectReviews" } });
     throw e;
   }
 }
 
-export async function rejectReview(id: string, notes: string): Promise<void> {
+export async function rejectReview(id: string, notes: string): Promise<ResultatAction> {
   const session = await requireAdmin();
   // Sprint Final P1-3 — Zod runtime validation.
   ReviewIdSchema.parse(id);
@@ -925,25 +959,28 @@ export async function rejectReview(id: string, notes: string): Promise<void> {
   if (notes.trim().length < 5) throw new Error("notes_required");
   // P1-C fix audit 2026-05-15 — race atomique (idem approveReview).
   try {
-    const result = await prisma.reviewQueue.updateMany({
-      where: { id, status: "pending" },
-      data: {
-        status: "rejected",
-        reviewedBy: session.userId,
-        reviewNotes: notes,
-        reviewedAt: new Date(),
-      },
+    // Fiche et job dans UNE transaction (comme le rejet groupé) : pas de fiche rejetée au job resté
+    // « à relire ».
+    const rejetee = await prisma.$transaction(async (tx) => {
+      const result = await tx.reviewQueue.updateMany({
+        where: { id, status: "pending" },
+        data: {
+          status: "rejected",
+          reviewedBy: session.userId,
+          reviewNotes: notes,
+          reviewedAt: new Date(),
+        },
+      });
+      if (result.count === 0) return false;
+      // A-P2-04 (audit content-gen 2026-06-05) — aligne le ContentGenJob : une review rejetée →
+      // job `cancelled` (terminal, non publié).
+      await tx.contentGenJob.updateMany({
+        where: { reviewQueue: { id }, status: { in: ["needs_review", "quality_improving"] } },
+        data: { status: "cancelled", errorMessage: "review_rejected" },
+      });
+      return true;
     });
-    if (result.count === 0) {
-      throw new ReviewAlreadyTransitionedError(await readReviewStatus(id));
-    }
-    // A-P2-04 (audit content-gen 2026-06-05) — aligne le ContentGenJob : avant ce
-    // patch il restait bloqué en `needs_review` (orphelin, compteurs faussés).
-    // Une review rejetée → job `cancelled` (terminal, non publié).
-    await prisma.contentGenJob.updateMany({
-      where: { reviewQueue: { id }, status: { in: ["needs_review", "quality_improving"] } },
-      data: { status: "cancelled", errorMessage: "review_rejected" },
-    });
+    if (!rejetee) return ficheDejaTraitee();
     await logActivity({
       session,
       action: "content-gen.review.reject",
@@ -952,6 +989,7 @@ export async function rejectReview(id: string, notes: string): Promise<void> {
       changes: { transition: "pending→rejected", notesLen: notes.length },
     });
     revalidatePath(adminBase());
+    return { ok: true };
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "rejectReview" } });
     throw e;
@@ -970,7 +1008,7 @@ export async function rejectReview(id: string, notes: string): Promise<void> {
  * re-prompted vers le LLM (skeleton). V1.5+ = le quality-improver consomme
  * `reviewNotes` comme system prompt enrichi pour re-générer les sections.
  */
-export async function requestEdits(id: string, comment: string): Promise<void> {
+export async function requestEdits(id: string, comment: string): Promise<ResultatAction> {
   const session = await requireAdmin();
   // Sprint Final P1-3 — Zod runtime validation.
   ReviewIdSchema.parse(id);
@@ -989,7 +1027,7 @@ export async function requestEdits(id: string, comment: string): Promise<void> {
       },
     });
     if (!review) throw new Error("review_not_found");
-    if (review.status !== "pending") throw new Error("review_not_pending");
+    if (review.status !== "pending") return ficheDejaTraitee();
 
     // Fix 2026-08-15 (audit e2e, E4) — garde AVANT la mutation : sans Redis,
     // poser `quality_improving` sans rien enfiler strandait le job à vie (le
@@ -1002,21 +1040,26 @@ export async function requestEdits(id: string, comment: string): Promise<void> {
       );
     }
 
-    await prisma.$transaction([
-      prisma.reviewQueue.update({
-        where: { id },
+    // Deux demandes simultanées : seule la première change la fiche (gardée sur « en attente »),
+    // la seconde ne met RIEN en file.
+    const prise = await prisma.$transaction(async (tx) => {
+      const res = await tx.reviewQueue.updateMany({
+        where: { id, status: "pending" },
         data: {
           status: "needs_edits",
           reviewedBy: session.userId,
           reviewNotes: comment.slice(0, 5000),
           reviewedAt: new Date(),
         },
-      }),
-      prisma.contentGenJob.update({
+      });
+      if (res.count === 0) return false;
+      await tx.contentGenJob.update({
         where: { id: review.jobId },
         data: { status: "quality_improving" },
-      }),
-    ]);
+      });
+      return true;
+    });
+    if (!prise) return ficheDejaTraitee();
 
     // Fix 2026-08-15 (audit e2e, E4) — enfile RÉELLEMENT le job dans la boucle
     // qualité. Le jobId inclut le numéro de tentative (`-a<n>`, même format que
@@ -1046,6 +1089,7 @@ export async function requestEdits(id: string, comment: string): Promise<void> {
       changes: { transition: "pending→needs_edits", commentLen: comment.length },
     });
     revalidatePath(adminBase());
+    return { ok: true };
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "requestEdits" } });
     throw e;
@@ -1056,34 +1100,77 @@ export async function promoteToTier1(id: string): Promise<ResultatAction> {
   const session = await requireAdmin();
   // Sprint Final P1-3 — Zod runtime validation.
   ReviewIdSchema.parse(id);
-  const sousSeuil = await refusSousSeuil(id);
-  if (sousSeuil) return { ok: false, message: sousSeuil };
   // P1-C fix audit 2026-05-15 — promote autorisé depuis `pending` (skip approve)
   // ou `approved` (déjà passé par tier-2). Ne pas autoriser depuis rejected /
   // needs_edits / promoted_t1.
   try {
-    const reviewedAt = new Date();
-    const result = await prisma.reviewQueue.updateMany({
-      where: { id, status: { in: ["pending", "approved"] } },
-      data: {
-        status: "promoted_t1",
-        reviewedBy: session.userId,
-        reviewedAt,
-        promotedToTier1At: reviewedAt,
+    // État d'avant, mémorisé pour le restituer à l'identique si l'envoi échoue.
+    const avant = await prisma.reviewQueue.findUnique({
+      where: { id },
+      select: {
+        jobId: true,
+        status: true,
+        reviewedBy: true,
+        reviewedAt: true,
+        promotedToTier1At: true,
+        job: { select: { status: true } },
       },
     });
-    if (result.count === 0) {
-      throw new ReviewAlreadyTransitionedError(await readReviewStatus(id));
+    // Le statut est contrôlé AVANT la note : une fiche déjà décidée répond « déjà traitée », pas
+    // « note insuffisante ».
+    if (
+      avant &&
+      typeof avant.status === "string" &&
+      avant.status !== "pending" &&
+      avant.status !== "approved"
+    ) {
+      return ficheDejaTraitee();
     }
-    // Bascule ContentGenJob → status `publishing` (transitionnel — le worker
-    // publish met à jour `published` une fois l'Article inséré DB).
-    const review = await prisma.reviewQueue.findUnique({ where: { id }, select: { jobId: true } });
-    if (review) {
-      await prisma.contentGenJob.update({
-        where: { id: review.jobId },
-        data: { status: "publishing" },
+    const sousSeuil = await refusSousSeuil(id);
+    if (sousSeuil) return { ok: false, message: sousSeuil };
+    const seuilBoucle = await lireSeuilBoucle();
+    const reviewedAt = new Date();
+    // Fiche ET job dans UNE transaction : pas de fiche « promue » au job resté en relecture.
+    const promue = await prisma.$transaction(async (tx) => {
+      const result = await tx.reviewQueue.updateMany({
+        // Gardé sur le statut lu : ce qui est restauré est bien l'état d'où l'on part. Le seuil est
+        // rejoué dans la requête atomique, comme `approveReview` (note inconnue : pas de refus).
+        where: {
+          id,
+          status:
+            avant && (avant.status === "pending" || avant.status === "approved")
+              ? avant.status
+              : { in: ["pending", "approved"] },
+          job: { OR: [{ qualityScore: null }, { qualityScore: { gte: seuilBoucle } }] },
+        },
+        data: {
+          status: "promoted_t1",
+          reviewedBy: session.userId,
+          reviewedAt,
+          promotedToTier1At: reviewedAt,
+        },
       });
+      if (result.count === 0) return false;
+      // Bascule ContentGenJob → status `publishing` (transitionnel — le worker publish met à jour
+      // `published` une fois l'Article inséré DB).
+      if (avant) {
+        await tx.contentGenJob.update({
+          where: { id: avant.jobId },
+          data: { status: "publishing" },
+        });
+      }
+      return true;
+    });
+    if (!promue) {
+      // Fiche encore en attente = c'est la note qui a changé : refus lisible, pas une « transition ».
+      const apres = await refusSousSeuil(id);
+      const statut = await readReviewStatus(id);
+      if (apres && (statut === "pending" || statut === "approved")) {
+        return { ok: false, message: apres };
+      }
+      return ficheDejaTraitee();
     }
+    const review = avant ? { jobId: avant.jobId } : null;
     // Enqueue publish-worker en mode tier-1 indexable.
     try {
       await enqueuePublish(id, true);
@@ -1094,12 +1181,18 @@ export async function promoteToTier1(id: string): Promise<ResultatAction> {
         // repasse en relecture que si une ligne a réellement changé.
         const remise = await prisma.reviewQueue.updateMany({
           where: { id, status: "promoted_t1", reviewedBy: session.userId, reviewedAt },
-          data: { status: "pending", reviewedBy: null, reviewedAt: null, promotedToTier1At: null },
+          data: {
+            status: avant?.status === "approved" ? "approved" : "pending",
+            reviewedBy: avant?.reviewedBy ?? null,
+            reviewedAt: avant?.reviewedAt ?? null,
+            promotedToTier1At: avant?.promotedToTier1At ?? null,
+          },
         });
         if (remise.count > 0 && review) {
-          await prisma.contentGenJob.update({
-            where: { id: review.jobId },
-            data: { status: "needs_review" },
+          // Gardé sur `publishing` : un job que le worker a déjà fait avancer n'est pas rétrogradé.
+          await prisma.contentGenJob.updateMany({
+            where: { id: review.jobId, status: "publishing" },
+            data: { status: avant?.job?.status ?? "needs_review" },
           });
         }
       } catch (e2) {
