@@ -8,6 +8,7 @@ import { prisma } from "@/lib/prisma";
 import type { MotifReprise } from "@/lib/equipe/etat-rappel";
 import { coordonneesMasquees, REGIME_OFFRE_LECTURE } from "@/lib/equipe/coordonnees-masquees";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
+import { libelleLimite } from "@/server/equipe/demandes/garde-libelles";
 import { JOB_ID_DEMANDE_VIA_PAGE } from "@/server/equipe/demandes/reprise";
 
 import type { AccueilDemandes, DemandeEspace } from "./types";
@@ -26,12 +27,46 @@ export async function fenetreRappelAllumee(): Promise<boolean> {
   }
 }
 
+/**
+ * Offres de priorité ouvertes pour cette personne (même définition que le rappel du passage planifié : régime posé,
+ * promesse client posée, ni acceptée ni caduque, heure limite à venir). Indépendant de l'interrupteur de la fenêtre :
+ * une offre posée reste prenable jusqu'à son heure limite. Doute ou erreur : aucune offre, jamais d'exception.
+ */
+async function lireOffresEnCours(
+  apporteurId: string,
+  maintenant: Date,
+): Promise<{ offresEnCours: number; offreLimite: string | null }> {
+  try {
+    const lignes = await prisma.teamMemberDemande.findMany({
+      where: {
+        apporteurId,
+        regime: REGIME_OFFRE_LECTURE,
+        promesseClientAt: { not: null },
+        rappelPersonneAt: null,
+        repriseAt: null,
+        gardeJusquAt: { gt: maintenant },
+      },
+      orderBy: { gardeJusquAt: "asc" },
+      take: MAX,
+      select: { gardeJusquAt: true },
+    });
+    const premiere = lignes[0]?.gardeJusquAt ?? null;
+    return {
+      offresEnCours: lignes.length,
+      offreLimite: premiere ? libelleLimite(premiere, maintenant) : null,
+    };
+  } catch {
+    return { offresEnCours: 0, offreLimite: null };
+  }
+}
+
 /** Jamais d'exception pour l'accueil : en cas de doute, ni lien ni encart. */
 export async function lireAccueilDemandes(
   apporteurId: string,
   maintenant: Date,
 ): Promise<AccueilDemandes> {
-  const rien: AccueilDemandes = { lien: false, fenetreOuverte: false };
+  const offres = await lireOffresEnCours(apporteurId, maintenant);
+  const rien: AccueilDemandes = { lien: false, fenetreOuverte: false, ...offres };
   try {
     if (!(await fenetreRappelAllumee())) return rien;
     const n = await prisma.teamMemberDemande.count({
@@ -45,7 +80,7 @@ export async function lireAccueilDemandes(
         rappelAxionAt: null,
       },
     });
-    return { lien: true, fenetreOuverte: n > 0 };
+    return { lien: true, fenetreOuverte: n > 0, ...offres };
   } catch {
     return rien;
   }

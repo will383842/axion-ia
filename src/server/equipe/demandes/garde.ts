@@ -417,6 +417,26 @@ async function lireIdentite(
 /** Succès d'un envoi pour la réservation de ligne : l'e-mail est en file ou garé en validation. */
 const envoiAccepte = (r: string) => r === "envoye" || r === "en-validation";
 
+/** Note au journal d'équipe l'issue EXACTE du rappel (la console la lit). Jamais bloquant, aucune donnée personnelle. */
+async function noterRappel(
+  db: Db,
+  l: { id: string; memberId: string },
+  statut: "envoye" | "non_envoye_retenu" | "non_envoye_sans_adresse",
+): Promise<void> {
+  try {
+    await db.teamMemberEvent.create({
+      data: {
+        memberId: l.memberId,
+        action: "demande.rappel_offre",
+        actor: "systeme",
+        details: { demandeId: l.id, statut },
+      },
+    });
+  } catch {
+    console.error("[demandes-garde] issue du rappel non écrite");
+  }
+}
+
 /**
  * (a) Rappel à l'apporteur, une heure avant la fin de l'offre, SEULEMENT s'il l'a demandé (case non cochée par défaut).
  * Ligne réservée AVANT la mise en file.
@@ -469,11 +489,20 @@ async function passerRappels(maintenant: Date, db: Db, dep: DependancesGardes): 
             entreprise: id.entreprise,
             limite: libelleLimite(l.gardeJusquAt, maintenant),
           });
-          // « retenu » (opposition, fiche retirée) : rien à renvoyer au passage suivant ; seul « indisponible » se retente.
-          accepte = envoi !== "indisponible";
-          if (envoiAccepte(envoi)) rappels += 1;
+          // Statut EXACT : seule une mise en file (ou un garage en validation) vaut « envoyé ». « retenu » (opposition,
+          // rebond) et « fiche retirée » sont définitifs (rien à renvoyer) mais jamais notés « envoyé ». Toute autre
+          // réponse (« indisponible », « interrupteur éteint », « données manquantes », vide) libère la ligne.
+          if (envoiAccepte(envoi)) {
+            accepte = true;
+            rappels += 1;
+            await noterRappel(db, l, "envoye");
+          } else if (envoi === "retenu" || envoi === "fiche-retiree") {
+            accepte = true;
+            await noterRappel(db, l, "non_envoye_retenu");
+          }
         } else {
           accepte = true; // aucune adresse : rien à renvoyer, la ligne est réservée.
+          await noterRappel(db, l, "non_envoye_sans_adresse");
         }
       } finally {
         if (!accepte) {

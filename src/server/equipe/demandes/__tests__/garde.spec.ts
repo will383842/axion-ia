@@ -311,6 +311,53 @@ describe("rappel une heure avant (choix de l'apporteur, non coché par défaut)"
     expect(d.envoyer).toHaveBeenCalledTimes(2);
     expect(h.lignes[0]!.rappelGardeEnvoyeAt).not.toBeNull();
   });
+
+  it.each(["interrupteur-eteint", "donnees-manquantes", "", "indisponible"])(
+    "réponse « %s » : jamais notée « envoyé », la ligne est libérée",
+    async (reponse) => {
+      h.lignes = [ligne()];
+      const d = dep();
+      d.envoyer.mockResolvedValueOnce(reponse);
+      const r = await passerGardes(new Date("2026-12-16T16:10:00.000Z"), db(), d);
+      expect(r.rappels).toBe(0);
+      expect(h.lignes[0]!.rappelGardeEnvoyeAt).toBeNull();
+      expect(h.evenements.filter((e) => e["action"] === "demande.rappel_offre")).toEqual([]);
+    },
+  );
+
+  it.each(["retenu", "fiche-retiree"])(
+    "réponse « %s » : définitif, mais noté « non envoyé » et jamais compté comme envoyé",
+    async (reponse) => {
+      h.lignes = [ligne()];
+      const d = dep();
+      d.envoyer.mockResolvedValueOnce(reponse);
+      const r = await passerGardes(new Date("2026-12-16T16:10:00.000Z"), db(), d);
+      expect(r.rappels).toBe(0);
+      expect(h.lignes[0]!.rappelGardeEnvoyeAt).not.toBeNull();
+      expect(h.evenements.find((e) => e["action"] === "demande.rappel_offre")).toMatchObject({
+        details: { demandeId: "d1", statut: "non_envoye_retenu" },
+      });
+    },
+  );
+
+  it("l'envoi qui lève libère la ligne, sans rien noter", async () => {
+    h.lignes = [ligne()];
+    const d = dep();
+    d.envoyer.mockRejectedValueOnce(new Error("file"));
+    await passerGardes(new Date("2026-12-16T16:10:00.000Z"), db(), d);
+    expect(h.lignes[0]!.rappelGardeEnvoyeAt).toBeNull();
+    expect(h.evenements.filter((e) => e["action"] === "demande.rappel_offre")).toEqual([]);
+  });
+
+  it("mise en file réussie : noté « envoyé » une seule fois", async () => {
+    h.lignes = [ligne()];
+    const d = dep();
+    await passerGardes(new Date("2026-12-16T16:10:00.000Z"), db(), d);
+    await passerGardes(new Date("2026-12-16T16:15:00.000Z"), db(), d);
+    const notes = h.evenements.filter((e) => e["action"] === "demande.rappel_offre");
+    expect(notes).toHaveLength(1);
+    expect(notes[0]).toMatchObject({ details: { demandeId: "d1", statut: "envoye" } });
+  });
 });
 
 describe("offre caduque à l'heure limite", () => {
