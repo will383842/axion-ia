@@ -106,6 +106,19 @@ describe("Mon avenant", () => {
     expect(t).not.toContain("Aucune commission n'est due");
   });
 
+  it("dit comment prendre la demande (libellé réel du bouton), renvoie à l'article 3.5 et pose l'engagement unilatéral", () => {
+    const t = texte(renderToStaticMarkup(<VueMonAvenantV10 ctx={CTX} />));
+    expect(t).toContain("il suffit de cliquer sur « Je prends cette demande » dans votre espace");
+    expect(t).not.toContain("il suffit de la prendre");
+    expect(t).toContain("Cette demande suit alors la règle de l'article 3.5 du contrat.");
+    expect(t).toContain(
+      "L'offre de priorité est un engagement unilatéral d'Axion-IA.com : elle ne crée aucune obligation à votre charge.",
+    );
+    // La signature ne contredit pas l'engagement unilatéral : signer, c'est accepter d'en bénéficier, rien d'autre.
+    expect(t).toContain("Signer l'avenant, c'est seulement accepter d'en bénéficier");
+    expect(t).not.toMatch(/vous vous engagez|vous devez/i);
+  });
+
   it("le bouton de signature est désactivé tant que l'interrupteur est éteint, sans formulaire", () => {
     const html = renderToStaticMarkup(<VueMonAvenantV10 ctx={CTX} />);
     expect(html).toMatch(/<button[^>]*disabled/);

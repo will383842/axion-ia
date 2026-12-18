@@ -13,7 +13,7 @@
  *     l'article 3.5 (verdict final G2) : l'entreprise n'est pas déclarable pendant cette prise en charge, pour tous,
  *     datée de l'heure limite. Ce n'est pas une pénalité : aucune perte de commission ailleurs, aucun e-mail à
  *     l'apporteur ni au client ; une alerte interne prévient la Société ;
- *  3. `regimeDemande` : la demande suit-elle ce régime ? Seulement si l'apporteur a accepté l'avenant AVANT la
+ *  3. `regimeDemande` : la demande suit-elle ce régime ? Seulement si l'apporteur a accepté l'avenant « offre de priorité » (sa version propre) AVANT la
  *     réception ET que l'interrupteur est allumé. Interrupteur éteint : non, sauf pour l'UNIQUE apporteur de
  *     recette (réglage `CLE_APPORTEUR_RECETTE`), qui doit en plus ressembler à un essai (`ficheDeTestProbable`) :
  *     jamais un vrai apporteur.
@@ -94,7 +94,18 @@ export async function etatInterrupteurGarde(
 /** Réglage `equipe.demandes.apporteur_recette` : `{ "apporteurId": "<uuid>" }`. Absent par défaut : aucun accès de recette. */
 export const CLE_APPORTEUR_RECETTE = "equipe.demandes.apporteur_recette";
 
-/** L'apporteur a-t-il accepté l'avenant AVANT la réception de la demande ? Erreur de lecture : non (échec fermé). */
+/**
+ * Version de l'avenant « offre de priorité » rangée dans `team_page_avenants.version`. Ce n'est PAS l'avenant E9a
+ * (`demandes-page-v1`, `VERSION_AVENANT_PAGE`) : un autre contrat, qui ne vaut pas acceptation de celui-ci (art. 13.1).
+ * ⚠️ BLOQUANT L'ALLUMAGE : aucun texte de cette version n'est encore stocké ni signable (la signature de « Mon avenant »
+ * n'existe pas encore). Tant qu'aucune ligne ne porte cette version, `regimeDemande` rend faux pour tout apporteur.
+ */
+export const VERSION_AVENANT_OFFRE_PRIORITE = "offre-priorite-v1";
+
+/**
+ * L'apporteur a-t-il accepté l'avenant « offre de priorité » (cette version seulement) AVANT la réception ?
+ * TOUTE erreur de lecture : non (échec fermé, jamais d'exception).
+ */
 async function avenantAccepteAvant(
   db: Pick<Db, "teamPageAvenant">,
   apporteurId: string,
@@ -102,13 +113,18 @@ async function avenantAccepteAvant(
 ): Promise<boolean> {
   try {
     const a = await db.teamPageAvenant.findFirst({
-      where: { apporteurId, statut: "accepte", accepteAt: { lte: recueAt } },
+      where: {
+        apporteurId,
+        version: VERSION_AVENANT_OFFRE_PRIORITE,
+        statut: "accepte",
+        accepteAt: { lte: recueAt },
+      },
       select: { id: true },
     });
     return a !== null && a !== undefined;
   } catch (e) {
-    if (codeAbsent(e)) return false;
-    throw e;
+    if (!codeAbsent(e)) console.error("[demandes-garde] avenant illisible : hors régime");
+    return false;
   }
 }
 
@@ -152,7 +168,8 @@ export async function apporteurDeRecette(
 
 /**
  * Décision unique du régime, lue UNE fois (interrupteur et apporteur de recette) et réutilisée par `poserGarde`.
- * Le régime est FIGÉ à la réception et ne vaut que si l'apporteur a accepté l'avenant avant la réception.
+ * Le régime est FIGÉ à la réception et ne vaut que si l'apporteur a accepté l'avenant « offre de priorité »
+ * (`VERSION_AVENANT_OFFRE_PRIORITE`) avant la réception. Ne lève jamais : toute erreur de lecture rend faux.
  *  - interrupteur allumé : oui ;
  *  - interrupteur éteint : non, SAUF l'apporteur de recette (échec FERMÉ pour tout autre) ;
  *  - interrupteur illisible : comme éteint pour un vrai apporteur, et REFUS pour la recette (échec fermé).
@@ -164,11 +181,18 @@ export async function decisionRegime(
   db: Db = prisma,
 ): Promise<boolean> {
   if (!apporteurId) return false;
-  if (!(await avenantAccepteAvant(db, apporteurId, recueAt))) return false;
+  // L'interrupteur EN PREMIER : éteint, seule la recette (désignée ET essai) peut entrer ; jamais d'exception.
   const etat = await etatInterrupteurGarde(db);
-  if (etat === "allume") return true;
-  if (etat === "eteint") return apporteurDeRecette(apporteurId, db);
-  return false;
+  if (etat === "allume") return avenantAccepteAvant(db, apporteurId, recueAt);
+  if (etat !== "eteint") return false;
+  try {
+    return (
+      (await apporteurDeRecette(apporteurId, db)) &&
+      (await avenantAccepteAvant(db, apporteurId, recueAt))
+    );
+  } catch {
+    return false;
+  }
 }
 
 /** Cette demande suit-elle le régime garde ? (voir `decisionRegime`.) */

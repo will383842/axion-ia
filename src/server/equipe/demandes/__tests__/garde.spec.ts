@@ -16,6 +16,13 @@ const etat = vi.hoisted(() => ({
   submissionsEmpreinte: [] as Array<{ id: string; contactName?: string; contactEmail?: string }>,
   /** Date d'acceptation de l'avenant de l'apporteur (null = pas accepté). */
   avenantAccepteAt: null as Date | null,
+  /** Version de l'avenant accepté (par défaut celle de l'offre de priorité ; « demandes-page-v1 » = E9a). */
+  avenantVersion: "offre-priorite-v1",
+  /** La lecture de l'avenant lève (coupure base). */
+  avenantErreur: false,
+  /** Appels à `teamPageAvenant.findFirst`. */
+  avenantLectures: 0,
+  avenantWhere: [] as Array<Record<string, unknown>>,
   /** Apporteur désigné par le réglage de recette (null = réglage absent). */
   recetteId: null as string | null,
   apporteurEmail: "a@exemple.invalid",
@@ -45,6 +52,7 @@ import {
   passerGardes,
   poserGarde,
   regimeDemande,
+  VERSION_AVENANT_OFFRE_PRIORITE,
   type DependancesGardes,
 } from "../garde";
 
@@ -162,7 +170,15 @@ function db() {
       }),
     },
     teamPageAvenant: {
-      findFirst: async (a: { where: { accepteAt?: { lte: Date } } }) => {
+      findFirst: async (a: {
+        where: { version?: string; statut?: string; accepteAt?: { lte: Date } };
+      }) => {
+        etat.avenantLectures += 1;
+        if (etat.avenantErreur) throw new Error("Can't reach database server");
+        etat.avenantWhere.push(a.where);
+        // Comme la base : un filtre absent ne filtre pas. La ligne rangée porte `etat.avenantVersion`, statut « accepte ».
+        if (a.where.version !== undefined && a.where.version !== etat.avenantVersion) return null;
+        if (a.where.statut !== undefined && a.where.statut !== "accepte") return null;
         const lim = a.where.accepteAt?.lte;
         return etat.avenantAccepteAt && lim && etat.avenantAccepteAt.getTime() <= lim.getTime()
           ? { id: "av1" }
@@ -194,6 +210,10 @@ beforeEach(() => {
   sig.signaler.mockClear();
   etat.allume = true;
   etat.avenantAccepteAt = null;
+  etat.avenantVersion = "offre-priorite-v1";
+  etat.avenantErreur = false;
+  etat.avenantLectures = 0;
+  etat.avenantWhere = [];
   etat.recetteId = null;
   etat.apporteurEmail = "a@exemple.invalid";
   etat.interrupteurErreur = false;
@@ -511,6 +531,49 @@ describe("poserGarde et régime", () => {
     expect(await regimeDemande("a1", RECUE, db())).toBe(true);
     // Un autre apporteur, même essai : non (un seul désigné).
     expect(await regimeDemande("a2", RECUE, db())).toBe(false);
+  });
+
+  it("la requête de l'avenant filtre sur SA version (offre de priorité) ET sur le statut « accepte »", async () => {
+    etat.allume = true;
+    etat.avenantAccepteAt = new Date("2026-12-16T09:00:00.000Z");
+    expect(await regimeDemande("a1", RECUE, db())).toBe(true);
+    expect(VERSION_AVENANT_OFFRE_PRIORITE).toBe("offre-priorite-v1");
+    expect(etat.avenantWhere[0]).toMatchObject({
+      apporteurId: "a1",
+      version: VERSION_AVENANT_OFFRE_PRIORITE,
+      statut: "accepte",
+    });
+  });
+
+  it("avenant E9a (« demandes-page-v1 ») accepté + interrupteur allumé : régime FAUX (autre contrat, art. 13.1)", async () => {
+    etat.allume = true;
+    etat.avenantVersion = "demandes-page-v1";
+    etat.avenantAccepteAt = new Date("2026-12-16T09:00:00.000Z");
+    expect(await regimeDemande("a1", RECUE, db())).toBe(false);
+  });
+
+  it("interrupteur ÉTEINT + lecture de l'avenant en erreur (coupure base) : faux, sans exception", async () => {
+    etat.allume = false;
+    etat.avenantErreur = true;
+    etat.avenantAccepteAt = new Date("2026-12-16T09:00:00.000Z");
+    await expect(regimeDemande("a1", RECUE, db())).resolves.toBe(false);
+    // Même pour l'apporteur de recette.
+    etat.recetteId = "a1";
+    etat.apporteurEmail = "recette@axion-ia.com";
+    await expect(regimeDemande("a1", RECUE, db())).resolves.toBe(false);
+  });
+
+  it("interrupteur ALLUMÉ + lecture de l'avenant en erreur : faux, sans exception", async () => {
+    etat.allume = true;
+    etat.avenantErreur = true;
+    await expect(regimeDemande("a1", RECUE, db())).resolves.toBe(false);
+  });
+
+  it("interrupteur éteint, apporteur réel : l'avenant n'est même pas lu (l'interrupteur d'abord)", async () => {
+    etat.allume = false;
+    etat.avenantAccepteAt = new Date("2026-12-16T09:00:00.000Z");
+    expect(await regimeDemande("a1", RECUE, db())).toBe(false);
+    expect(etat.avenantLectures).toBe(0);
   });
 
   it("interrupteur illisible : comme éteint pour un vrai apporteur (hors régime)", async () => {
