@@ -170,6 +170,7 @@ export async function lireDemandesPourEspace(
       ville: chaine(d.ville),
       message: masque ? null : chaine(d.message),
       rappelSouhaite: avecCoordonnees ? l.rappelSouhaite : false,
+      regimeOffre: l.regime === REGIME_OFFRE_LECTURE,
     };
   });
 }

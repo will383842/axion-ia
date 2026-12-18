@@ -21,7 +21,7 @@ vi.mock("@/server/equipe/demandes/garde-repository", async (orig) => ({
   },
 }));
 
-import { avecGardes } from "../garde-lecture";
+import { avecGardes, avecOrigineDesDoublons } from "../garde-lecture";
 import type { DemandeEspace } from "../types";
 
 const demande = (): DemandeEspace =>
@@ -128,5 +128,29 @@ describe("avecGardes : coordonnées du client", () => {
     h.allume = false;
     const [d] = await avecGardes([demande()]);
     expect(d!.contactNom).toBe("Camille Démo");
+  });
+  it("décision A : interrupteur éteint, une demande DU RÉGIME garde sa carte (l'offre déjà posée reste prenable)", async () => {
+    h.allume = false;
+    h.ligne = { ...ligne({ promesseClientAt: new Date("2026-12-16T18:00:00Z") }), etat: "GARDEE" };
+    const [d] = await avecGardes([{ ...demande(), regimeOffre: true }]);
+    expect(d!.garde?.gardeJusquAt).toEqual(new Date("2026-12-16T17:00:00Z"));
+    expect(d!.contactNom).toBeNull();
+  });
+});
+
+describe("avecOrigineDesDoublons", () => {
+  const g = (p: Record<string, unknown>) => ({ ...ligne({ siren: "123456789", ...p }) }) as never;
+  it("retrouve la demande d'origine (même SIREN, vraie offre, reçue avant) ; rien sans SIREN", () => {
+    const origine = {
+      ...demande(),
+      id: "d0",
+      creeAt: new Date("2026-12-15T10:00:00Z"),
+      garde: g({ promesseClientAt: new Date() }),
+    };
+    const doublon = { ...demande(), id: "d1", garde: g({}) };
+    const sansSiren = { ...demande(), id: "d2", garde: g({ siren: null }) };
+    const [, d, s] = avecOrigineDesDoublons([origine, doublon, sansSiren]);
+    expect(d!.garde?.origineRecueAt).toEqual(new Date("2026-12-15T10:00:00Z"));
+    expect(s!.garde?.origineRecueAt).toBeUndefined();
   });
 });

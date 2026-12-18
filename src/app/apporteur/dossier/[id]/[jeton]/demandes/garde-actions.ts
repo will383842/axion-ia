@@ -52,18 +52,27 @@ const texte = (fd: FormData, nom: string, max: number): string => {
   return typeof v === "string" ? v.trim().slice(0, max) : "";
 };
 
-/** Dossier relu par son lien, signé, non restreint ; fonction allumée. `null` sinon. */
-async function dossierAutorise(fd: FormData) {
+/** Dossier relu par son lien, signé, non restreint. `null` sinon. */
+async function dossierSigne(fd: FormData) {
   if (!(await debitAutorise())) return null;
   const dossier = await lireDossierParLien(texte(fd, "id", 100), texte(fd, "jeton", 100));
   if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") return null;
+  return dossier;
+}
+
+/** Même chose, fonction allumée en plus (case de rappel : plus aucun rappel ne part interrupteur éteint). */
+async function dossierAutorise(fd: FormData) {
+  const dossier = await dossierSigne(fd);
+  if (!dossier) return null;
   if (!(await interrupteurEquipeActif(CLES_EQUIPE.gardeDemandes))) return null;
   return dossier;
 }
 
 async function prendreDemandeAction(fd: FormData): Promise<ResultatGarde> {
   try {
-    const dossier = await dossierAutorise(fd);
+    // Pas d'interrupteur ici (décision A) : une offre DÉJÀ posée reste prenable jusqu'à son heure limite, même
+    // interrupteur éteint. `enregistrerClicGarde` n'accepte qu'une offre posée et encore ouverte.
+    const dossier = await dossierSigne(fd);
     if (!dossier) return refus(T.refus);
     const demandeId = texte(fd, "demandeId", 40);
     if (!UUID.test(demandeId)) return refus(T.refus);

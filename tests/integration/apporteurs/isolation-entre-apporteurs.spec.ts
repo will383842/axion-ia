@@ -1510,7 +1510,12 @@ describe("isolation A/B : clic de garde, interrupteur « garde_demandes » ALLUM
     const limite = new Date(Date.now() + 3 * 3_600_000);
     await prisma.teamMemberDemande.updateMany({
       where: { id: { in: [dA.id, dB.id] } },
-      data: { regime: "garde_v3", gardeJusquAt: limite },
+      data: {
+        regime: "garde_v3",
+        gardeJusquAt: limite,
+        // Une vraie offre porte sa promesse client ; sans elle, la ligne est un doublon (clic refusé).
+        promesseClientAt: new Date(limite.getTime() + 3_600_000),
+      },
     });
     try {
       const { formulaireGarde } = await import(`${D}/demandes/garde-actions`);
@@ -1532,7 +1537,12 @@ describe("isolation A/B : clic de garde, interrupteur « garde_demandes » ALLUM
     } finally {
       await prisma.teamMemberDemande.updateMany({
         where: { id: { in: [dA.id, dB.id] } },
-        data: { regime: dA.regime, gardeJusquAt: null, rappelPersonneAt: null },
+        data: {
+          regime: dA.regime,
+          gardeJusquAt: null,
+          promesseClientAt: null,
+          rappelPersonneAt: null,
+        },
       });
       if (poseIci) await prisma.siteSetting.delete({ where: { key: CLE } });
       // Le cache de 30 s garderait « allumé » pour le test suivant.

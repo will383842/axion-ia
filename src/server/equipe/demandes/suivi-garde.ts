@@ -11,8 +11,10 @@
  * de la page et l'identifiant du dossier apporteur seulement. Table ou colonne absente (P2021/P2022) : onglet vide.
  */
 import { prisma } from "@/lib/prisma";
+import { estSoumissionDeTest, soumissionsDeTest } from "./garde-test";
 import {
   etatGardeDepuisLigne,
+  MOTIF_DOUBLON_CLOS,
   REGIME_GARDE,
   type EtatGarde,
 } from "@/server/equipe/demandes/garde-repository";
@@ -132,12 +134,13 @@ export function libelleDuree(ms: number): string {
 
 function classer(
   etat: EtatGarde,
-  l: { rappelPersonneAt: Date | null; rappelAxionAt: Date | null },
+  l: { rappelPersonneAt: Date | null; rappelAxionAt: Date | null; repriseMotif?: string | null },
   debutJour: Date,
 ): FiltreEnCours | null {
   switch (etat) {
     case "REPRISE":
-      return "prise_en_charge";
+      // Un doublon fermé n'est PAS une prise en charge : l'entreprise est déjà offerte ou réservée à l'apporteur.
+      return l.repriseMotif === MOTIF_DOUBLON_CLOS ? null : "prise_en_charge";
     case "GARDEE":
       return "offre";
     case "RESERVEE":
@@ -154,6 +157,8 @@ function classer(
 
 interface Identites {
   entreprises: Map<string, string>;
+  /** Soumissions qui ressemblent à un essai (comptées nulle part, mais toujours listées). */
+  tests: Set<string>;
   membres: Map<string, { prenom: string; apporteurId: string | null }>;
 }
 
@@ -166,7 +171,7 @@ async function lireIdentites(
     submissionIds.length
       ? db.submission.findMany({
           where: { id: { in: submissionIds } },
-          select: { id: true, companyName: true },
+          select: { id: true, companyName: true, contactName: true, contactEmail: true },
         })
       : Promise.resolve([]),
     memberIds.length
@@ -177,6 +182,7 @@ async function lireIdentites(
       : Promise.resolve([]),
   ]);
   return {
+    tests: new Set(subs.filter(estSoumissionDeTest).map((x) => x.id)),
     entreprises: new Map(
       subs.map((s) => [s.id, s.companyName?.trim() || "Entreprise non indiquée"]),
     ),
@@ -230,6 +236,8 @@ export async function lireSuiviEnCours(maintenant: Date, db: Db = prisma): Promi
 
     const lignes: LigneEnCours[] = [];
     const compteurs = COMPTEURS_EN_COURS_VIDES();
+    // Les demandes de TEST restent dans la liste (rien n'est caché) mais ne gonflent pas les compteurs.
+    const tests = id.tests;
     for (const d of demandes) {
       const etat = etatGardeDepuisLigne(d);
       const categorie = classer(etat, d, debutJour);
@@ -259,7 +267,7 @@ export async function lireSuiviEnCours(maintenant: Date, db: Db = prisma): Promi
         temps = quand ? `acceptée à ${libelleHeure(quand)}` : "acceptée";
         tri = 1e15 - (quand?.getTime() ?? 0);
       }
-      compteurs[categorie] += 1;
+      if (!tests.has(d.submissionId)) compteurs[categorie] += 1;
       lignes.push({
         id: d.id,
         categorie,
@@ -420,20 +428,44 @@ export async function lireSuiviAVenir(maintenant: Date, db: Db = prisma): Promis
   }
 }
 
-/** Nombre de demandes à traiter par la Société (offres caduques ET demandes acceptées) qui attendent encore notre appel (pastille du menu). */
+/**
+ * Nombre de demandes à traiter par la Société (offres caduques ET demandes acceptées) qui attendent encore notre appel
+ * (pastille du menu). Un DOUBLON fermé (`garde_doublon_clos`) n'en fait pas partie : aucune prise en charge, rien à
+ * appeler. Compte EXACT (`count`), moins les demandes de test (repérées après déchiffrement, donc hors SQL) : elles sont
+ * cherchées parmi au plus `PLAFOND_TESTS` lignes ; au-delà, un test de plus compterait (la pastille déborde vers le haut,
+ * jamais vers le bas).
+ */
+const PLAFOND_TESTS = 1000;
 export async function compterGardesAFaire(
-  db: Pick<typeof prisma, "teamMemberDemande"> = prisma,
+  db: Pick<typeof prisma, "teamMemberDemande" | "submission"> = prisma,
 ): Promise<{ aAppeler: number }> {
   try {
-    const aAppeler = await db.teamMemberDemande.count({
-      where: {
-        regime: REGIME_GARDE,
-        rappelAxionAt: null,
-        // Offre caduque OU demande acceptée : la Société traite dans les deux cas (avenant [X].7).
-        OR: [{ repriseAt: { not: null } }, { rappelPersonneAt: { not: null } }],
-      },
+    const where = {
+      regime: REGIME_GARDE,
+      rappelAxionAt: null,
+      // Offre caduque OU demande acceptée : la Société traite dans les deux cas (avenant [X].7).
+      OR: [
+        {
+          repriseAt: { not: null },
+          OR: [{ repriseMotif: null }, { repriseMotif: { not: MOTIF_DOUBLON_CLOS } }],
+        },
+        { rappelPersonneAt: { not: null } },
+      ],
+    };
+    const total = await db.teamMemberDemande.count({ where });
+    if (total === 0) return { aAppeler: 0 };
+    const lignes = await db.teamMemberDemande.findMany({
+      select: { submissionId: true },
+      take: PLAFOND_TESTS,
+      where,
     });
-    return { aAppeler };
+    // Les demandes de test ne comptent pas dans la pastille (rien n'est supprimé).
+    const tests = await soumissionsDeTest(
+      db,
+      lignes.map((l) => l.submissionId),
+    );
+    const nTests = lignes.filter((l) => tests.has(l.submissionId)).length;
+    return { aAppeler: Math.max(0, total - nTests) };
   } catch (e) {
     if (codeAbsent(e)) return { aAppeler: 0 };
     throw e;

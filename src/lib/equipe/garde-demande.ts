@@ -82,8 +82,8 @@ function ajouterMinutesMurales(d: Date, minutes: number): Date {
 /**
  * Heure limite de la garde.
  * - Jour ouvré de Paris, 09:00:00.000 ≤ heure < 16:00:00.000 (16 h pile exclu) → même jour 18:00.
- * - Sinon → 11:00 du premier jour ouvré dont l'ouverture (09:00) est postérieure à la réception
- *   (une demande reçue un jour ouvré avant 9 h a donc jusqu'à 11 h le jour même).
+ * - Sinon → 11:00 du premier jour ouvré STRICTEMENT suivant (décision tranchée, comme l'avenant :
+ *   une demande reçue un jour ouvré avant 9 h a jusqu'à 11 h le jour ouvré suivant, pas le jour même).
  */
 export function heureLimiteGarde(recueAt: Date): Date {
   if (Number.isNaN(recueAt.getTime())) throw new Error("date de réception invalide");
@@ -92,9 +92,6 @@ export function heureLimiteGarde(recueAt: Date): Date {
   const ouvert = estJourOuvre(p.jour);
   if (ouvert && msDuJour >= DEBUT_FENETRE * 3_600_000 && msDuJour < FIN_FENETRE * 3_600_000) {
     return parisA(p.jour, LIMITE_MEME_JOUR);
-  }
-  if (ouvert && msDuJour < DEBUT_FENETRE * 3_600_000) {
-    return parisA(p.jour, LIMITE_LENDEMAIN);
   }
   return parisA(jourOuvreApres(p.jour), LIMITE_LENDEMAIN);
 }
