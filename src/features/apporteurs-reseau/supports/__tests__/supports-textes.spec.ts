@@ -327,9 +327,10 @@ describe("la mention contractuelle", () => {
 });
 
 describe("le catalogue", () => {
-  it("liste blanche : les 10 fiches validées par Will (S09 fusionnée dans S07, décision du 11/12/2026)", () => {
+  it("liste blanche : les 11 fiches validées par Will (S09 fusionnée dans S07, décision du 11/12/2026)", () => {
     expect(CATALOGUE_FICHES.map((c) => [c.id, c.cle, c.format, c.valideeParWill])).toEqual([
       ["S03", "journee-ia", "A4", true],
+      ["S12", "transformer-structure", "A4", true],
       ["S02", "services", "A4", true],
       ["S05", "formation", "A4", true],
       ["S06", "audit", "A4", true],
@@ -347,15 +348,19 @@ describe("le catalogue", () => {
   it("chaque entrée du catalogue a ses textes ; une clé inconnue n'en a pas", () => {
     // S11 (aide-mémoire de l'apporteur) a son propre gabarit : `textesDeLaFiche` ne le sert jamais.
     for (const c of CATALOGUE_FICHES.filter(
-      (x) => x.cle !== "aide-memoire" && x.cle !== "journee-ia",
+      (x) =>
+        x.cle !== "aide-memoire" && x.cle !== "journee-ia" && x.cle !== "transformer-structure",
     ))
       expect(textesDeLaFiche(c.cle)?.cle).toBe(c.cle);
     // S03 : l'affiche Journée IA a son propre rendu (affiche-journee-ia-pdf), pas de gabarit de fiche.
     expect(textesDeLaFiche("journee-ia")).toBeNull();
+    // S12 : la fiche « Transformer votre structure » a son propre rendu (fiche-transformer-structure-pdf).
+    expect(textesDeLaFiche("transformer-structure")).toBeNull();
     expect(textesDeLaFiche("aide-memoire")).toBeNull();
     expect(textesDeLaFiche("inconnue")).toBeNull();
     for (const c of CATALOGUE_FICHES.filter(
-      (x) => x.cle !== "aide-memoire" && x.cle !== "journee-ia",
+      (x) =>
+        x.cle !== "aide-memoire" && x.cle !== "journee-ia" && x.cle !== "transformer-structure",
     ))
       expect(textesDeLaFiche(c.cle)?.format ?? "A4").toBe(c.format);
   });

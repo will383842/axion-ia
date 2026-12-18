@@ -25,7 +25,12 @@ import {
 } from "@/features/apporteurs-reseau/supports/affiche-journee-ia-donnees";
 import { rendreAfficheJourneeIaPdf } from "@/features/apporteurs-reseau/supports/affiche-journee-ia-pdf";
 import { CLE_AFFICHE_JOURNEE_IA } from "@/features/apporteurs-reseau/supports/affiche-journee-ia";
-import { CLES_REMPLACEES, ficheServie } from "@/features/apporteurs-reseau/supports/catalogue";
+import {
+  CLES_REMPLACEES,
+  CLE_FICHE_TRANSFORMER_STRUCTURE,
+  ficheServie,
+} from "@/features/apporteurs-reseau/supports/catalogue";
+import { rendreFicheTransformerStructurePdf } from "@/features/apporteurs-reseau/supports/fiche-transformer-structure-pdf";
 import { rendreAideMemoirePdf } from "@/features/apporteurs-reseau/supports/aide-memoire-pdf";
 import {
   rendreFichePdf,
@@ -112,6 +117,16 @@ export async function GET(
         sortieAffiche,
       );
       return reponseFichePdf(octets, fiche.cle, q.get("dl") === "1", sortieAffiche, fiche.format);
+    }
+    // La fiche « Transformer votre structure avec l'IA » (une page) : même bande d'appel que l'affiche, au nom de CET apporteur.
+    if (fiche.cle === CLE_FICHE_TRANSFORMER_STRUCTURE) {
+      const sortieFiche = sortieDe(q.get("sortie"));
+      if (!fiche.sorties.includes(sortieFiche)) return introuvable();
+      const octets = await rendreFicheTransformerStructurePdf(
+        await lireModeleAffiche(dossier),
+        sortieFiche,
+      );
+      return reponseFichePdf(octets, fiche.cle, q.get("dl") === "1", sortieFiche, fiche.format);
     }
     const textes = textesDeLaFiche(fiche.cle);
     if (!textes) return introuvable();

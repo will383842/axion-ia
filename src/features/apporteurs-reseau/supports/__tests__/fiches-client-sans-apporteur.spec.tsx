@@ -94,12 +94,16 @@ function qrDecodes(pdf: Buffer): string[] {
   });
 }
 
-const FICHES_A_TESTER = FICHES_JOIGNABLES.filter((f) => f.cle !== "journee-ia");
+// La fiche « Transformer votre structure » a son propre test (`fiche-transformer-structure.spec.tsx`) : en version client elle porte le QR du site.
+const FICHES_A_TESTER = FICHES_JOIGNABLES.filter(
+  (f) => f.cle !== "journee-ia" && f.cle !== "transformer-structure",
+);
 
 describe.skipIf(!poppler)("fiches client jointes : aucune trace d'apporteur", () => {
   it("la liste jointe contient l'affiche et les fiches client, jamais la prochaine étape", () => {
     const cles = FICHES_JOIGNABLES.map((f) => f.cle);
     expect(cles).toContain("journee-ia");
+    expect(cles).toContain("transformer-structure");
     expect(cles).not.toContain("prochaine-etape");
     expect(cles).not.toContain("aide-memoire");
     expect(cles).not.toContain("paiement");
@@ -121,6 +125,15 @@ describe.skipIf(!poppler)("fiches client jointes : aucune trace d'apporteur", ()
     const t = texte(pdf);
     for (const [nom, re] of TRACES) expect(t, nom).not.toMatch(re);
     expect(qrDecodes(pdf)).toEqual([]);
+  });
+
+  it("la fiche Transformer votre structure : version client (sans apporteur), avec le QR du site", async () => {
+    const pdf = await rendreFicheClient("transformer-structure");
+    const t = texte(pdf);
+    for (const [nom, re] of TRACES.filter(([n]) => n !== "« Scannez »"))
+      expect(t, nom).not.toMatch(re);
+    expect(t).toContain("Transformer votre structure");
+    expect(qrDecodes(pdf)).toHaveLength(1);
   });
 
   it("la somme des tailles reste sous la limite des pièces jointes", async () => {
