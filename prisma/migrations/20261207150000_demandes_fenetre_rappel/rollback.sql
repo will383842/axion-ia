@@ -1,1 +1,0 @@
--- Rien à défaire : cinq colonnes nullables inutilisées ne gênent pas (même règle que calendly_events.utm_term, M1b).
