@@ -28,8 +28,11 @@ export function lireScoreSaisi(valeur: unknown): ScoreLu {
 
 export const MESSAGE_AUCUN_ARTICLE = "Aucun article ne correspond à ce score.";
 
+export const MESSAGE_AUCUN_APPROUVE =
+  "Aucun article approuvé : soit aucun n'atteint ce score, soit ils demandent une relecture individuelle ou n'ont pas pu partir en publication.";
+
 export function phraseApprobation(nombre: number): string {
-  if (nombre <= 0) return MESSAGE_AUCUN_ARTICLE;
+  if (nombre <= 0) return MESSAGE_AUCUN_APPROUVE;
   const accord = nombre > 1 ? "articles approuvés" : "article approuvé";
   const pronom = nombre > 1 ? "Ils partiront" : "Il partira";
   return `${nombre} ${accord}. ${pronom} en publication selon les contrôles habituels.`;

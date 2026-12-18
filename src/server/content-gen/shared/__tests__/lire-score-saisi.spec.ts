@@ -61,7 +61,11 @@ describe("actions groupées : le serveur revérifie le score", () => {
     const rej = await rejeterEnMasseDepuisSaisie("50", async () => ({ rejected: 8 }));
     expect(rej).toEqual({ ok: true, message: "8 articles rejetés." });
     const aucun = await approuverEnMasseDepuisSaisie("99", async () => ({ approved: 0 }));
-    expect(aucun).toEqual({ ok: true, message: "Aucun article ne correspond à ce score." });
+    expect(aucun).toEqual({
+      ok: true,
+      message:
+        "Aucun article approuvé : soit aucun n'atteint ce score, soit ils demandent une relecture individuelle ou n'ont pas pu partir en publication.",
+    });
     const aucunR = await rejeterEnMasseDepuisSaisie("1", async () => ({ rejected: 0 }));
     expect(aucunR).toEqual({ ok: true, message: "Aucun article ne correspond à ce score." });
   });

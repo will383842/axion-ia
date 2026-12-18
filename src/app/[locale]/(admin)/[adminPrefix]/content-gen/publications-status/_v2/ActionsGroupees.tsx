@@ -1,7 +1,7 @@
 "use client";
 // use-client: état d'envoi des deux formulaires (useActionState) et confirmation avant action.
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { messageConfirmationApprobationMasse } from "@/server/content-gen/shared/limite-approbation-masse";
 import type { ResultatGroupe } from "@/server/content-gen/shared/lire-score-saisi";
 
@@ -13,16 +13,12 @@ interface Props {
   limite: number;
 }
 
-function Resultat({ etat }: { etat: ResultatGroupe | null }): React.ReactElement | null {
-  if (!etat) return null;
-  return etat.ok ? (
-    <p role="status" className="admin-meta-block">
-      {etat.message}
-    </p>
-  ) : (
-    <p role="alert" className="admin-meta-block">
-      {etat.message}
-    </p>
+/** Zone toujours présente (sinon un lecteur d'écran n'annonce pas ce qui apparaît après coup). */
+function Resultat({ etat }: { etat: ResultatGroupe | null }): React.ReactElement {
+  return (
+    <div data-testid="resultat-groupe" aria-live="polite" className="admin-meta-block">
+      {etat ? <p role={etat.ok ? "status" : "alert"}>{etat.message}</p> : null}
+    </div>
   );
 }
 
@@ -30,6 +26,9 @@ export function ActionsGroupees({ approuver, rejeter, limite }: Props): React.Re
   const [etatApprouver, actionApprouver, enCoursApprouver] = useActionState(approuver, null);
   const [etatRejeter, actionRejeter, enCoursRejeter] = useActionState(rejeter, null);
   const occupe = enCoursApprouver || enCoursRejeter;
+  // Champs contrôlés : React 19 remet un champ non contrôlé à sa valeur initiale après l'envoi.
+  const [min, setMin] = useState("75");
+  const [max, setMax] = useState("50");
 
   function confirmer(
     e: React.MouseEvent<HTMLButtonElement>,
@@ -38,6 +37,12 @@ export function ActionsGroupees({ approuver, rejeter, limite }: Props): React.Re
   ) {
     const saisie =
       (e.currentTarget.form?.elements.namedItem(champ) as HTMLInputElement | null)?.value ?? "";
+    // Champ vide ou hors bornes : on laisse le navigateur le signaler, sans confirmation.
+    if (e.currentTarget.form && !e.currentTarget.form.checkValidity()) {
+      e.preventDefault();
+      e.currentTarget.form.reportValidity();
+      return;
+    }
     if (!window.confirm(texte(saisie.trim()))) e.preventDefault();
   }
 
@@ -52,7 +57,8 @@ export function ActionsGroupees({ approuver, rejeter, limite }: Props): React.Re
             id="bulkMin"
             type="number"
             name="minScore"
-            defaultValue={75}
+            value={min}
+            onChange={(e) => setMin(e.target.value)}
             min={0}
             max={100}
             step={1}
@@ -86,7 +92,8 @@ export function ActionsGroupees({ approuver, rejeter, limite }: Props): React.Re
             id="bulkMax"
             type="number"
             name="maxScore"
-            defaultValue={50}
+            value={max}
+            onChange={(e) => setMax(e.target.value)}
             min={0}
             max={100}
             step={1}
@@ -108,7 +115,7 @@ export function ActionsGroupees({ approuver, rejeter, limite }: Props): React.Re
               )
             }
           >
-            {enCoursRejeter ? "Rejet en cours…" : "Rejeter en masse (score ≤ max)"}
+            {enCoursRejeter ? "Rejet en cours…" : "Rejeter en masse (score < max)"}
           </button>
         </form>
       </div>
