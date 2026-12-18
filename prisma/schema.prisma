@@ -20481,7 +20481,7 @@ model TeamPageInvitation {
 }
 
 /// Demande reçue par une page de collaborateur : une demande = une `Submission`. Sans clé étrangère.
-/// rgpd: technique — identifiants, SIRET/SIREN de l'établissement, dates et états ; aucun nom, téléphone ni message ; seule `affectation_empreinte_email` (empreinte HMAC de l'e-mail de l'interlocuteur, donnée pseudonymisée) est remise à NULL par eraseSubmissionsForEmail, comme `contact_email_hash` (la personne est dans submissions)
+/// rgpd: technique — identifiants, SIRET/SIREN de l'établissement, dates et états (dont état de l'option d'appel, prolongations, envoi C2, mise à l'écart de la campagne : codes et dates seulement) ; aucun nom, téléphone ni message ; seule `affectation_empreinte_email` (empreinte HMAC de l'e-mail de l'interlocuteur, donnée pseudonymisée) est remise à NULL par eraseSubmissionsForEmail, comme `contact_email_hash` (la personne est dans submissions)
 model TeamMemberDemande {
   id                        String    @id @default(uuid()) @db.Uuid
   submissionId              String    @unique @map("submission_id") @db.Uuid
@@ -20557,6 +20557,16 @@ model TeamMemberDemande {
   derogationPar             String?   @map("derogation_par") @db.VarChar(64)
   /// 15 caractères au moins (garde en code), sans nom ni coordonnée.
   derogationMotif           String?   @map("derogation_motif")
+  appelJusquAt              DateTime? @map("appel_jusqu_at") @db.Timestamptz(3)
+  appelProlongations        Int?      @map("appel_prolongations") @db.SmallInt
+  appelContactId            String?   @map("appel_contact_id") @db.Uuid
+  /// État de l'option d'appel : `option` | `essai` | … (liste tenue par le code ; texte, pas d'énumération Postgres).
+  appelEtat                 String?   @map("appel_etat") @db.VarChar(16)
+  c2EnvoyeAt                DateTime? @map("c2_envoye_at") @db.Timestamptz(3)
+  campagneExclueAt          DateTime? @map("campagne_exclue_at") @db.Timestamptz(3)
+  campagneExclueMotif       String?   @map("campagne_exclue_motif") @db.VarChar(20)
+  /// Identifiant d'administrateur, jamais un nom.
+  campagneExcluePar         String?   @map("campagne_exclue_par") @db.VarChar(64)
   /// `en_cours` | `devis` | `commande` | `sans_suite` | `deja_cliente` | `doublon`
   issue                     String    @default("en_cours") @db.VarChar(20)
   issueAt                   DateTime? @map("issue_at") @db.Timestamptz(3)
@@ -20574,6 +20584,9 @@ model TeamMemberDemande {
   @@index([affectation, affectationAt])
   @@index([affectationEmpreinteEmail])
   @@index([gardeJusquAt])
+  /// ⚠️ Index unique PARTIEL en SQL (migration `demandes_appel_reel`), que Prisma ne sait pas déclarer :
+  /// `team_member_demandes_une_option_par_siren` sur (siren) `WHERE appel_etat IN ('option','essai')`.
+  @@index([appelEtat, appelJusquAt])
   @@map("team_member_demandes")
 }
 
@@ -20651,6 +20664,7 @@ model ApporteurAffectationForcee {
 
   @@index([apporteurId])
   @@index([siren])
+  @@index([demandeId])
   @@map("apporteur_affectations_forcees")
 }
 
@@ -20673,6 +20687,43 @@ model ApporteurPageProvisoireAccord {
   majAt           DateTime  @default(now()) @updatedAt @map("maj_at") @db.Timestamptz(3)
 
   @@map("apporteur_page_provisoire_accords")
+}
+
+/// Journal des déclarations d'appel d'une demande (essai ou contact) : une ligne = une déclaration, jamais modifiée sauf contrôle. Sans clé étrangère.
+/// rgpd: dossier-client — déclarations d'essai et de contact (dates, moyen, suite et motif en codes fermés), personne jointe, note et motif de contrôle CHIFFRÉS ; aucune statistique par apporteur
+/// ⚠️ Index unique PARTIEL en SQL (migration `demandes_appel_reel`), que Prisma ne sait pas déclarer :
+/// `team_member_demande_appels_remplace_une_fois` sur (remplace_id) `WHERE remplace_id IS NOT NULL`.
+model TeamMemberDemandeAppel {
+  id                   String    @id @default(uuid()) @db.Uuid
+  demandeId            String    @map("demande_id") @db.Uuid
+  apporteurId          String?   @map("apporteur_id") @db.Uuid
+  /// Valeur fermée tenue par le code.
+  auteur               String    @db.VarChar(10)
+  /// Identifiant d'administrateur, jamais un nom.
+  saisiPar             String?   @map("saisi_par") @db.VarChar(64)
+  nature               String    @db.VarChar(12)
+  faitAt               DateTime  @map("fait_at") @db.Timestamptz(3)
+  declareAt            DateTime  @default(now()) @map("declare_at") @db.Timestamptz(3)
+  moyen                String    @db.VarChar(20)
+  /// Chiffré.
+  personneJointe       String?   @map("personne_jointe")
+  suite                String?   @db.VarChar(20)
+  motifSansSuite       String?   @map("motif_sans_suite") @db.VarChar(20)
+  suiteAt              DateTime? @map("suite_at") @db.Timestamptz(3)
+  /// Chiffrée.
+  note                 String?
+  certificationVersion String?   @map("certification_version") @db.VarChar(20)
+  remplaceId           String?   @map("remplace_id") @db.Uuid
+  controle             String    @db.VarChar(16)
+  controleAt           DateTime? @map("controle_at") @db.Timestamptz(3)
+  /// Identifiant d'administrateur, jamais un nom.
+  controlePar          String?   @map("controle_par") @db.VarChar(64)
+  /// Chiffré.
+  controleMotif        String?   @map("controle_motif")
+
+  @@index([demandeId, declareAt])
+  @@index([controle, declareAt])
+  @@map("team_member_demande_appels")
 }
 
 /// Suivi d'une demande de page par la personne : un geste (joint, pas joint, prévu), son choix, une note facultative de 280 caractères au plus. Sans clé étrangère.
