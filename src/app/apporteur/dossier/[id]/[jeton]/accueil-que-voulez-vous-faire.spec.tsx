@@ -21,6 +21,7 @@ const h = vi.hoisted(() => ({
   iban: true,
   vigilance: false,
   provisoire: false,
+  surLeSite: false,
 }));
 vi.mock("@/lib/prisma", () => ({
   prisma: { apporteurAvenant: { findFirst: vi.fn(async () => h.avenant) } },
@@ -32,6 +33,7 @@ vi.mock("@/features/apporteurs-reseau/page-equipe-lecture", () => ({
 }));
 vi.mock("@/features/apporteurs-reseau/page-provisoire-espace", () => ({
   pageProvisoireEnLigne: async () => h.provisoire,
+  surLeSiteProposable: async () => h.surLeSite,
 }));
 vi.mock("@/features/apporteurs-reseau/resiliation", () => ({
   lireResiliationEnCours: async () => null,
@@ -137,6 +139,7 @@ beforeEach(() => {
   h.iban = true;
   h.vigilance = false;
   h.provisoire = false;
+  h.surLeSite = false;
   delete process.env.APPORTEUR_CHALLENGES_ESPACE_ENABLED;
   delete process.env.APPORTEUR_KIT_RESEAUX_ENABLED;
   process.env.APPORTEUR_SUPPORTS_FICHES_ENABLED = "true";
@@ -155,6 +158,20 @@ describe("accueil simplifié (fiches allumées)", () => {
     const html = await rendre();
     expect(texte(html)).toContain("Retirer ma page du site");
     expect(html).toContain('href="/apporteur/dossier/' + ID + '/jeton-valide/ma-page/retirer"');
+  });
+
+  it("accord proposable (interrupteur allumé, pas d'accord) : l'encart « Votre page sur le site » mène à l'écran", async () => {
+    h.surLeSite = true;
+    const html = await rendre();
+    expect(texte(html)).toContain("Votre page sur le site");
+    expect(html).toContain('href="/apporteur/dossier/' + ID + '/jeton-valide/ma-page/sur-le-site"');
+    expect(texte(html)).not.toMatch(/apporteur/i);
+  });
+
+  it("accord non proposable : aucun encart, l'accueil d'avant", async () => {
+    const html = await rendre();
+    expect(html).not.toContain("ma-page/sur-le-site");
+    expect(texte(html)).not.toContain("Votre page sur le site");
   });
 
   it("aucune page provisoire en ligne : aucun lien de retrait sur l'accueil", async () => {
