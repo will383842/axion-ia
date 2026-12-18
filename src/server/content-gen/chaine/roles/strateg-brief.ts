@@ -21,6 +21,7 @@ import { slugify } from "@/lib/slug";
 import { ORIGINES_QUESTION, briefSchema, type Brief, type Question } from "../../equipe/brief";
 import type { CodeRefus } from "../codes-refus";
 import { avecConsignes, type ConsignesRedaction } from "./consignes-editoriales";
+import { blocsExemplesRecents, type ExemplesRecents } from "./exemples-recents";
 import { PROFILS_BESOIN, type ProfilBesoin } from "./chercheur-besoins";
 import { normaliserLienInterne, retirerLiensHorsListe } from "./pages-reelles";
 import {
@@ -170,6 +171,8 @@ export interface EntreeStrateg {
   readonly noteTerrain: string | null;
   /** Cadrage du plan 365 (angle, longueur, liens, sources à chercher), en DONNÉES. */
   readonly contextePlan?: ContextePlan365;
+  /** Exemples récents du secteur (LOT 7), en DONNÉES ; absent = prompt inchangé. */
+  readonly exemples?: ExemplesRecents;
   /** Questions réelles disponibles (réserve de besoins, Search Console, plan éditorial). */
   readonly questionsConnues: ReadonlyArray<Question>;
   /**
@@ -332,6 +335,7 @@ function construireUser(e: EntreeStrateg, sansNote: boolean): string {
     ...(avecPagesReelles(e)
       ? [encadrerDonnees("pages-reelles-du-site", e.pagesReelles!.join("\n"))]
       : []),
+    ...blocsExemplesRecents(e.exemples),
     encadrerDonnees("questions-connues", connues),
     `Donnée propre Axion-IA.com (type D) disponible : ${e.donneePropreDisponible ? "oui" : "non"}.`,
   ].join("\n\n");

@@ -12,6 +12,7 @@
  */
 
 import type { GeneratorOutput } from "../../generators/types";
+import { tacheDuSujet } from "../../plan-365/plan-365";
 import type { SujetPlan365 } from "../../plan-365/types";
 import {
   appendSourcesSection,
@@ -82,6 +83,7 @@ export function contextePlanDepuisSujet(sujet: SujetPlan365): ContextePlan365 {
  *  - l'angle, la longueur, les liens et les sources du plan passent en DONNÉES (`contextePlan`).
  */
 export function besoinDepuisSujetPlan365(sujet: SujetPlan365, contenuId: string): Besoin {
+  const tacheSujet = tacheDuSujet(sujet);
   return {
     contenuId,
     strateg: {
@@ -96,6 +98,8 @@ export function besoinDepuisSujetPlan365(sujet: SujetPlan365, contenuId: string)
       contextePlan: contextePlanDepuisSujet(sujet),
     },
     sujetSensible: sujetPlan365Sensible(sujet),
+    ...(sujet.secteurSlug ? { secteurSlug: sujet.secteurSlug } : {}),
+    ...(tacheSujet !== null ? { tacheSujet } : {}),
   };
 }
 

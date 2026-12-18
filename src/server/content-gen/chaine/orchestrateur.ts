@@ -37,6 +37,7 @@ import {
 } from "./roles/commun";
 import { collecterFaits, type FaitSource } from "./roles/collecteur-faits";
 import type { ConsignesRedaction } from "./roles/consignes-editoriales";
+import type { ExemplesRecents } from "./roles/exemples-recents";
 import { critiquerArticle } from "./roles/expert-critique";
 import { editerForme } from "./roles/editeur-forme";
 import {
@@ -76,6 +77,10 @@ export interface Besoin {
     Partial<Pick<EntreeStrateg, "urlSite">>;
   /** Sujet d'IA ou de réglementation : sources de moins de 18 mois. */
   readonly sujetSensible: boolean;
+  /** Secteur du sujet (plan 365), `null` ou absent : pas d'exemples récents. */
+  readonly secteurSlug?: string | null;
+  /** Tâche déjà imposée par le titre du sujet : jamais présentée comme « déjà utilisée ». */
+  readonly tacheSujet?: string | null;
 }
 
 export interface LigneRefusChaine {
@@ -130,6 +135,12 @@ export interface PortsChaine {
   readonly appel: AppelModele;
   /** Consignes éditoriales (LOT 2), lues à chaque contenu par l'appelant ; absent = prompts inchangés. */
   readonly consignes?: ConsignesRedaction;
+  /**
+   * Exemples récents du secteur (LOT 7), FACULTATIF : absent = comportement identique octet pour
+   * octet. La lecture se fait dans le port (jamais en base ici) ; un échec rend « aucun exemple »,
+   * il ne casse jamais la génération. Appelé UNE fois par contenu.
+   */
+  readonly exemplesRecents?: (secteurSlug: string) => Promise<ExemplesRecents | null>;
   readonly maintenant: () => Date;
   readonly urlSite: string;
   /** Coût maximal estimé d'un appel à la porte (défaut 0,5 $) : réservé avant l'appel. */
@@ -308,6 +319,27 @@ function sansDoublonCorrections(cs: ReadonlyArray<Correction>): Correction[] {
   });
 }
 
+/** Exemples récents du secteur du besoin ; `undefined` si rien à injecter. Ne lève jamais. */
+async function lireExemplesRecents(
+  besoin: Besoin,
+  ports: PortsChaine,
+): Promise<ExemplesRecents | undefined> {
+  const secteur = besoin.secteurSlug;
+  if (ports.exemplesRecents === undefined || typeof secteur !== "string" || secteur === "") {
+    return undefined;
+  }
+  try {
+    const lus = (await ports.exemplesRecents(secteur)) ?? undefined;
+    if (lus === undefined || typeof besoin.tacheSujet !== "string") return lus;
+    return {
+      ...lus,
+      tachesDejaUtilisees: lus.tachesDejaUtilisees.filter((t) => t !== besoin.tacheSujet),
+    };
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * Un contenu, du besoin à la file de relecture. Toute erreur du cycle devient une issue (abandon
  * ou attente) ; seule une panne des ports d'écriture (journal, refus, file) remonte. Chaque
@@ -367,6 +399,10 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
     }
   };
 
+  // LOT 7 : exemples récents du secteur, lus UNE fois par contenu. Port absent, sujet sans secteur
+  // ou lecture en échec : aucun exemple, la génération continue comme avant.
+  const exemples = await lireExemplesRecents(besoin, ports);
+
   try {
     // ── brief ─────────────────────────────────────────────────────────────
     // Reprise : un brief déjà écrit est relu, R2 n'est pas rappelé (pas de second paiement).
@@ -391,6 +427,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           urlCouvrante: ports.urlCouvrante,
           pageProprietaire: ports.pageProprietaire,
           ...(ports.consignes !== undefined ? { consignes: ports.consignes } : {}),
+          ...(exemples !== undefined ? { exemples } : {}),
         },
         ports.appel,
         compteur,
@@ -452,6 +489,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       faits,
       maintenant: ports.maintenant(),
       ...(ports.consignes !== undefined ? { consignes: ports.consignes } : {}),
+      ...(exemples !== undefined ? { exemples } : {}),
     };
 
     // ── reprise après écriture (R4) : relue seulement avec le brief ET les faits relus ──

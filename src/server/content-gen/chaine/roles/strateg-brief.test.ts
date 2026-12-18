@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { briefSchema } from "../../equipe/brief";
+import { CONSIGNE_EXEMPLES_RECENTS } from "./exemples-recents";
 import { CompteurCout, type AppelModele, type SourceLue } from "./commun";
 import { estBesoinPlan365, strategeBrief, type EntreeStrateg } from "./strateg-brief";
 
@@ -865,5 +866,35 @@ describe("strategeBrief (R2) : prompt (audit lot 6)", () => {
     const { system, user } = await prompts();
     expect(system).not.toMatch(/Axion-IA(?!\.com)/);
     expect(user).not.toMatch(/Axion-IA(?!\.com)/);
+  });
+});
+
+describe("strategeBrief (R2) : exemples récents du secteur (LOT 7)", () => {
+  const lancer = async (o: Partial<EntreeStrateg>) => {
+    const vus: string[] = [];
+    const appel: AppelModele = async (req) => {
+      vus.push(req.user);
+      return { texte: JSON.stringify(sortie()), coutUsd: 0.3, sources };
+    };
+    await strategeBrief(entree(o), appel, new CompteurCout());
+    return vus[0]!;
+  };
+
+  it("sans exemples, le message utilisateur ne contient aucun bloc d'exemples", async () => {
+    const user = await lancer({});
+    expect(user).not.toContain("secteur-articles-recents");
+    expect(user).not.toContain(CONSIGNE_EXEMPLES_RECENTS);
+  });
+
+  it("avec exemples, le bloc et la consigne apparaissent une seule fois", async () => {
+    const user = await lancer({
+      exemples: {
+        titresRecents: ["Titre récent"],
+        tachesSecteur: ["Tâche : avant → après."],
+        tachesDejaUtilisees: ["Tâche"],
+      },
+    });
+    expect(user.split("secteur-articles-recents").length).toBe(2);
+    expect(user.split(CONSIGNE_EXEMPLES_RECENTS).length).toBe(2);
   });
 });
