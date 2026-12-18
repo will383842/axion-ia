@@ -205,7 +205,8 @@ describe("liste prioritaire 2027 — données", () => {
       const s = tous[i]!;
       const avant = tous.slice(0, i).map((e) => ({ titre: e.question, slug: "" }));
       const r = preControleSujet(s, [], { financementPublicAutorise: false, enFile: avant });
-      expect(r?.code === "doublon_en_file" ? `${s.id} : ${r.detail}` : null, `${s.id}`).toBeNull();
+      // Tout refus compte (doublon, règle de marque, financement…) : un titre écarté sans bruit est un trou.
+      expect(r === null ? null : `${s.id} : ${r.code} ${r.detail}`, `${s.id}`).toBeNull();
     }
   });
 });

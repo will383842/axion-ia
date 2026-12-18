@@ -29,6 +29,8 @@ export interface PanneauChaine {
   readonly issue: string;
   readonly voie: "api" | "depot";
   readonly code: string | null;
+  /** Cause écrite par la chaîne (report, repli) : ce que la console montre à la place d'un libellé fixe. */
+  readonly detail: string | null;
   readonly coutUsd: number | null;
   /** Source gardée telle quelle jusqu'à l'écran : illisible = « indisponible », jamais « aucune dépense ». */
   readonly parRole: Source<ReadonlyArray<CoutRoleJob>>;
@@ -87,6 +89,7 @@ export function construirePanneauChaine(
           ? "depot"
           : "api",
       code: texte(c["code"]),
+      detail: texte(c["detail"]),
       coutUsd: nombre(c["coutUsd"]),
       parRole: couts,
       reecritures: nombre(c["reecritures"]),

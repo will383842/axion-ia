@@ -11,6 +11,7 @@
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
 import { prisma } from "@/lib/prisma";
+import { sendTelegram } from "@/lib/telegram";
 import { logStep } from "../../shared/generation-log";
 import { chargerCarteRequetes } from "../../strategie/carte-requetes-source";
 import type { CarteRequetes } from "../../strategie/carte-requetes";
@@ -525,7 +526,19 @@ function alerterCarteIndisponible(
       cause,
     }),
   );
+  // Alerte Telegram : sans elle, la carte vide reporte le job chaque jour sans que personne le sache.
+  // Fire-and-forget : une alerte ne fait jamais échouer le job.
+  void sendTelegram({
+    tag: "MONITORING",
+    body:
+      `[chaine.carte_requetes_indisponible] carte des requêtes indisponible (${cause}). ` +
+      `Job ${contexte.jobId} (${contexte.contentType}) reporté ; après ${NB_REPORTS_CARTE_MAX} reports ` +
+      `consécutifs il passe en relecture humaine.`,
+  }).catch(() => undefined);
 }
+
+/** Reports consécutifs « carte indisponible » tolérés avant de passer le job en `needs_review`. */
+export const NB_REPORTS_CARTE_MAX = 3;
 
 export const MESSAGE_CARTE_INDISPONIBLE = "carte des requêtes indisponible";
 
