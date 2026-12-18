@@ -21,8 +21,12 @@ import {
   listReviewPaginated,
   rejectReview,
 } from "@/server/actions/content-gen/review";
+import { FormulaireAvecRefus } from "@/components/admin/content-gen/FormulaireAvecRefus";
+import type { ResultatAction } from "@/server/actions/content-gen/_roles";
 import { SubmitButton } from "@/components/admin/content-gen/SubmitButton";
 import { formatDateFr } from "@/lib/format-date-fr";
+import { readContentGenConfigDirect } from "@/server/content-gen/config-store";
+import { seuilMinDepuisReglage } from "@/server/content-gen/quality/reglages-boucle-defauts";
 import {
   REVIEW_STATUS_LABELS_FR,
   REVIEW_STATUS_TONE,
@@ -51,10 +55,14 @@ export async function ReviewQueueListV2({
   const page = Math.max(1, Number(sp["page"] ?? "1") || 1);
   const { rows, total, totalPages } = await listReviewPaginated(status, page);
   const base = `/fr/${adminPrefix}/content-gen/review-queue`;
+  // Même seuil que les actions (qui refusent, elles aussi) : sous le seuil, pas de bouton « Approuver ».
+  const reglage = await readContentGenConfigDirect<unknown>("quality_loop", {}).catch(() => ({}));
+  const seuilMin = seuilMinDepuisReglage(reglage);
 
-  async function approve(formData: FormData) {
+  async function approve(_etat: ResultatAction | null, formData: FormData) {
     "use server";
-    await approveReview(String(formData.get("id")));
+    // Le refus (sous le seuil, etc.) est renvoyé et affiché dans le formulaire, jamais ignoré.
+    return approveReview(String(formData.get("id")));
   }
   async function reject(formData: FormData) {
     "use server";
@@ -145,16 +153,22 @@ export async function ReviewQueueListV2({
               </Link>{" "}
               {r.status === "pending" ? (
                 <>
-                  <form action={approve} className="inline">
-                    <input type="hidden" name="id" value={r.id} />
-                    <SubmitButton
-                      variant="ghost"
-                      pendingLabel="Approbation…"
-                      ariaLabel={`Approuver la review ${r.id}`}
-                    >
-                      Approuver
-                    </SubmitButton>
-                  </form>{" "}
+                  {typeof r.jobQualityScore === "number" && r.jobQualityScore < seuilMin ? (
+                    <span className="admin-meta" title={`Note sous le seuil (${seuilMin})`}>
+                      Sous le seuil ({seuilMin}) — voir le détail
+                    </span>
+                  ) : (
+                    <FormulaireAvecRefus action={approve} className="inline">
+                      <input type="hidden" name="id" value={r.id} />
+                      <SubmitButton
+                        variant="ghost"
+                        pendingLabel="Approbation…"
+                        ariaLabel={`Approuver la review ${r.id}`}
+                      >
+                        Approuver
+                      </SubmitButton>
+                    </FormulaireAvecRefus>
+                  )}{" "}
                   <form action={reject} className="inline">
                     <input type="hidden" name="id" value={r.id} />
                     <input type="hidden" name="notes" value="Rejet rapide via liste" />

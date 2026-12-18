@@ -97,6 +97,25 @@ beforeEach(() => {
 });
 
 describe("approveReviewMalgreReserves", () => {
+  it("note 60 sous le seuil (75) : refus, aucune écriture, rien d'enfilé", async () => {
+    reviewFindUnique.mockResolvedValue({
+      ...fiche(AVEC_RESERVE),
+      job: { ...fiche(AVEC_RESERVE).job, qualityScore: 60 },
+    });
+    await expect(approuver("rev-1", MOTIF, vue())).rejects.toThrow(/sous le seuil/i);
+    expect(reviewUpdateMany).not.toHaveBeenCalled();
+    expect(jobUpdate).not.toHaveBeenCalled();
+    expect(queueAdd).not.toHaveBeenCalled();
+  });
+
+  it("le filtre atomique de la fiche porte le seuil de note", async () => {
+    await approuver("rev-1", MOTIF, vue());
+    const fic = reviewUpdateMany.mock.calls[0]![0] as { where: Record<string, unknown> };
+    expect(fic.where).toMatchObject({
+      job: { OR: [{ qualityScore: null }, { qualityScore: { gte: 75 } }] },
+    });
+  });
+
   it("cas nominal : marqueur, fiche approuvée, publication enfilée, journal complet", async () => {
     await approuver("rev-1", MOTIF, vue());
     const maj = jobUpdate.mock.calls[0]![0] as { data: { outputJsonRaw: Record<string, unknown> } };

@@ -12,11 +12,16 @@ import { AdminPageShell, AdminPageHeader, AdminCard } from "@/components/admin/u
 import {
   approveReview,
   approveReviewMalgreReserves,
+  approveReviewMalgreScore,
   promoteToTier1,
   rejectReview,
   requestEdits,
 } from "@/server/actions/content-gen/review";
 import { analyserReserves } from "@/server/content-gen/fact-check/derogation-reserves";
+import { readContentGenConfigDirect } from "@/server/content-gen/config-store";
+import { seuilMinDepuisReglage } from "@/server/content-gen/quality/reglages-boucle-defauts";
+import { FormulaireAvecRefus } from "@/components/admin/content-gen/FormulaireAvecRefus";
+import type { ResultatAction } from "@/server/actions/content-gen/_roles";
 import { createPreviewToken } from "@/server/content-gen/shared/preview-token";
 import {
   REVIEW_STATUS_LABELS_FR,
@@ -80,9 +85,9 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
         Boolean(await (prisma as any).articleFeedback.findFirst({ where: { articleId } }))
       : false;
 
-  async function approve(formData: FormData) {
+  async function approve(_etat: ResultatAction | null, formData: FormData) {
     "use server";
-    await approveReview(id, formData.get("notes") ? String(formData.get("notes")) : undefined);
+    return approveReview(id, formData.get("notes") ? String(formData.get("notes")) : undefined);
   }
   async function approveDespiteReserves(formData: FormData) {
     "use server";
@@ -100,13 +105,33 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
     (session?.user as { role?: string } | undefined)?.role === "super_admin"
       ? analyserReserves(review.job.outputJsonRaw)
       : null;
+  async function approveDespiteScore(_etat: ResultatAction | null, formData: FormData) {
+    "use server";
+    // Le serveur revérifie tout (rôle, motif, note, refus absolus, plafond) : la case n'est qu'une confirmation.
+    return approveReviewMalgreScore(
+      id,
+      String(formData.get("motif") ?? ""),
+      formData.get("confirme") === "oui",
+    );
+  }
+  const estSuperAdmin = (session?.user as { role?: string } | undefined)?.role === "super_admin";
+  // Seuil : même défaut que le worker de boucle et que les actions (qui refusent, elles aussi).
+  let seuilMin = seuilMinDepuisReglage(null);
+  const aApprouver = review.status === "pending" || review.status === "approved";
+  if (aApprouver && review.job.qualityScore !== null) {
+    const reglage = await readContentGenConfigDirect<unknown>("quality_loop", {}).catch(() => ({}));
+    seuilMin = seuilMinDepuisReglage(reglage);
+  }
+  // Sous le seuil : l'approbation ordinaire et la promotion sont MASQUÉES pour tout le monde.
+  const sousSeuil =
+    aApprouver && review.job.qualityScore !== null && review.job.qualityScore < seuilMin;
   async function reject(formData: FormData) {
     "use server";
     await rejectReview(id, String(formData.get("notes") ?? ""));
   }
-  async function promote() {
+  async function promote(_etat: ResultatAction | null) {
     "use server";
-    await promoteToTier1(id);
+    return promoteToTier1(id);
   }
   async function askEdits(formData: FormData) {
     "use server";
@@ -244,25 +269,35 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
       <AdminCard>
         <h2 className="admin-h2">Actions de revue</h2>
 
-        <form action={approve} className="mb-[var(--space-admin-6)]">
-          <div className="admin-field">
-            <label htmlFor="approve-notes" className="admin-label">
-              Notes d&apos;approbation (optionnelles)
-            </label>
-            <input id="approve-notes" name="notes" className="admin-input" />
-          </div>
-          {/* Fix 2026-08-15 (audit e2e, E6) — l'ancien libellé « (en ligne, non
+        {sousSeuil && !estSuperAdmin ? (
+          <p className="admin-meta-block" role="note">
+            La note qualité ({review.job.qualityScore}/100) est sous le seuil minimum ({seuilMin}) :
+            l&apos;approbation et la promotion sont fermées. Seul un super_admin peut publier malgré
+            le score.
+          </p>
+        ) : null}
+
+        {!sousSeuil ? (
+          <FormulaireAvecRefus action={approve} className="mb-[var(--space-admin-6)]">
+            <div className="admin-field">
+              <label htmlFor="approve-notes" className="admin-label">
+                Notes d&apos;approbation (optionnelles)
+              </label>
+              <input id="approve-notes" name="notes" className="admin-input" />
+            </div>
+            {/* Fix 2026-08-15 (audit e2e, E6) — l'ancien libellé « (en ligne, non
               indexé) » mentait : depuis la décision du 2026-06-16 (« tout contenu
               publié doit être indexé »), `approveReview` publie en tier-1
               INDEXABLE (`enqueuePublish(id, true)`), exactement comme le bouton
               ci-dessous. Le libellé dit désormais la vérité — le comportement de
               publication, lui, est inchangé (décision de Will). */}
-          <SubmitButton className="admin-button" pendingLabel="Envoi…">
-            Approuver et publier (visible sur Google)
-          </SubmitButton>
-        </form>
+            <SubmitButton className="admin-button" pendingLabel="Envoi…">
+              Approuver et publier (visible sur Google)
+            </SubmitButton>
+          </FormulaireAvecRefus>
+        ) : null}
 
-        {reserves && reserves.etat === "avec_reserve" ? (
+        {!sousSeuil && reserves && reserves.etat === "avec_reserve" ? (
           <form
             action={approveDespiteReserves}
             className="mb-[var(--space-admin-6)]"
@@ -312,15 +347,62 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
           </form>
         ) : null}
 
-        <form action={promote} className="mb-[var(--space-admin-6)]">
-          <p className="admin-meta-block">
-            Approuve l&apos;article ET le rend <strong>visible sur Google</strong> (indexable) : il
-            pourra apparaître dans les résultats de recherche une fois publié.
-          </p>
-          <SubmitButton className="admin-button" pendingLabel="Envoi…">
-            Approuver + rendre visible sur Google
-          </SubmitButton>
-        </form>
+        {sousSeuil && estSuperAdmin && review.status === "pending" ? (
+          <FormulaireAvecRefus
+            action={approveDespiteScore}
+            className="mb-[var(--space-admin-6)]"
+            ariaLabelledBy="score-titre"
+          >
+            <h3 id="score-titre" className="admin-h2">
+              Publier malgré le score
+            </h3>
+            <p className="admin-meta-block">
+              La note qualité de cet article est <strong>{review.job.qualityScore}</strong>/100,
+              sous le seuil minimum de la boucle (<strong>{seuilMin}</strong>). Un article à la
+              fois, jamais en masse. Refus sans exception : tout critère de la porte qualité en
+              échec ou non évalué (doctrine et interdits, faits canoniques et prix, auteur et dates,
+              texte caché), verdict de la porte antérieur au texte actuel, interdit de publication
+              dans le texte, vérification des faits non réussie, plafond de publications du jour
+              atteint ou illisible.
+            </p>
+            <div className="admin-field">
+              <label htmlFor="score-motif" className="admin-label">
+                Motif (obligatoire, 20 caractères au moins) : il sera enregistré avec votre nom, la
+                date et la note
+              </label>
+              <textarea
+                id="score-motif"
+                name="motif"
+                rows={3}
+                minLength={20}
+                maxLength={1000}
+                required
+                className="admin-input"
+              />
+            </div>
+            <label className="admin-label" htmlFor="score-confirme">
+              <input id="score-confirme" type="checkbox" name="confirme" value="oui" required /> Je
+              confirme : cet article sera publié sous ma responsabilité malgré sa note. Les autres
+              contrôles (coupe-circuit, fenêtre horaire, plafond du jour, porte qualité)
+              s&apos;appliquent encore.
+            </label>
+            <SubmitButton className="admin-button-ghost" pendingLabel="Envoi…">
+              Publier malgré le score
+            </SubmitButton>
+          </FormulaireAvecRefus>
+        ) : null}
+
+        {!sousSeuil ? (
+          <FormulaireAvecRefus action={promote} className="mb-[var(--space-admin-6)]">
+            <p className="admin-meta-block">
+              Approuve l&apos;article ET le rend <strong>visible sur Google</strong> (indexable) :
+              il pourra apparaître dans les résultats de recherche une fois publié.
+            </p>
+            <SubmitButton className="admin-button" pendingLabel="Envoi…">
+              Approuver + rendre visible sur Google
+            </SubmitButton>
+          </FormulaireAvecRefus>
+        ) : null}
 
         <form action={askEdits} className="mb-[var(--space-admin-6)]">
           <div className="admin-field">
