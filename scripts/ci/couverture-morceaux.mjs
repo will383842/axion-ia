@@ -35,8 +35,13 @@ export const TOTAL = 4;
 const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 // `.jsonc` et non `.json` : le fichier liste des chemins de tests, dont certains portent le nom de gabarits
 // d'e-mail en sommeil ; la garde `aucun-e-mail-ne-parle-de-financement-tiers` lit tout `scripts/**/*.json`
-// et rougirait. Le contenu reste du JSON strict.
+// et rougirait. Prettier écrit le `.jsonc` avec des virgules finales : `lireRepartition` les tolère.
 export const FICHIER_REPARTITION = path.join(RACINE, "scripts", "ci", "couverture-morceaux.jsonc");
+
+/** Lit le fichier de répartition (JSON, virgules finales tolérées). */
+export function lireRepartition(chemin = FICHIER_REPARTITION) {
+  return JSON.parse(readFileSync(chemin, "utf8").replace(/,(\s*[}\]])/g, "$1"));
+}
 
 /** Fichiers de test connus de Vitest (include/exclude de vitest.config.ts), chemins relatifs en `/`. */
 export function fichiersDeTest(cwd = RACINE) {
@@ -134,7 +139,7 @@ function principal(args) {
     console.error(`usage: couverture-morceaux.mjs <1..${TOTAL}> | repartir <rapport.json>`);
     process.exit(2);
   }
-  const repartition = JSON.parse(readFileSync(FICHIER_REPARTITION, "utf8"));
+  const repartition = lireRepartition();
   const liste = repartir(fichiersDeTest(), repartition)[n - 1];
   if (!liste.length) {
     console.error(`morceau ${n} vide : refus de lancer une couverture sur rien.`);

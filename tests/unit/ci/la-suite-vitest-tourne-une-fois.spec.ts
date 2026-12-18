@@ -45,7 +45,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import {
-  FICHIER_REPARTITION,
+  lireRepartition,
   TOTAL,
   fichiersDeTest,
   repartir,
@@ -138,7 +138,7 @@ describe("la suite Vitest tourne une fois, en 4 morceaux fusionnés par « Gate 
 
   it("la ligne de commande de chaque morceau reste sous la limite d'un argument (131072 octets)", () => {
     // `pnpm exec` recolle tous les arguments en UN seul : au-delà de 131072 octets, E2BIG.
-    const repartition = JSON.parse(readFileSync(FICHIER_REPARTITION, "utf8")) as unknown;
+    const repartition = lireRepartition() as unknown;
     const liste = repartir(fichiersDeTest(), repartition as Parameters<typeof repartir>[1]);
     for (const [i, fichiers] of liste.entries()) {
       const taille = fichiers.reduce((somme, f) => somme + f.length + 3, 0);
@@ -248,7 +248,7 @@ describe("la suite Vitest tourne une fois, en 4 morceaux fusionnés par « Gate 
 
 describe("la répartition des fichiers de test entre les 4 morceaux (scripts/ci/couverture-morceaux.jsonc)", () => {
   const existants = fichiersDeTest();
-  const repartition = JSON.parse(readFileSync(FICHIER_REPARTITION, "utf8")) as {
+  const repartition = lireRepartition() as {
     total: number;
     morceaux: { fichiers: Record<string, number> }[];
   };
