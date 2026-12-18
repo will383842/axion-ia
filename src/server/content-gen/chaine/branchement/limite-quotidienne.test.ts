@@ -16,9 +16,9 @@ vi.mock("@/lib/redis", () => ({
   },
 }));
 const prismaMock = vi.hoisted(() => ({
-  contentGenJob: { update: vi.fn(async () => ({})) },
+  contentGenJob: { updateMany: vi.fn(async () => ({ count: 1 })) },
   reviewQueue: { upsert: vi.fn(async () => ({})) },
-  $transaction: vi.fn(async (ops: unknown[]) => ops),
+  $transaction: vi.fn(async (fn: (tx: unknown) => unknown) => fn(prismaMock)),
 }));
 vi.mock("@/lib/prisma", () => ({ prisma: prismaMock }));
 
@@ -63,7 +63,7 @@ describe("prendrePlaceDuJour", () => {
 describe("reprendreEnAvalChaine (relecture 1c, défaut 2)", () => {
   it("a_relire après un échec en aval : needs_review + fiche de relecture (upsert), jamais failed", async () => {
     await reprendreEnAvalChaine("job-1", "a_relire", "failed");
-    expect(prismaMock.contentGenJob.update).toHaveBeenCalledWith(
+    expect(prismaMock.contentGenJob.updateMany).toHaveBeenCalledWith(
       expect.objectContaining({ data: expect.objectContaining({ status: "needs_review" }) }),
     );
     expect(prismaMock.reviewQueue.upsert).toHaveBeenCalledWith(
@@ -72,17 +72,17 @@ describe("reprendreEnAvalChaine (relecture 1c, défaut 2)", () => {
   });
   it("abandonne : cancelled", async () => {
     await reprendreEnAvalChaine("job-1", "abandonne", "failed");
-    expect(prismaMock.contentGenJob.update).toHaveBeenCalledWith(
+    expect(prismaMock.contentGenJob.updateMany).toHaveBeenCalledWith(
       expect.objectContaining({ data: expect.objectContaining({ status: "cancelled" }) }),
     );
     expect(prismaMock.reviewQueue.upsert).not.toHaveBeenCalled();
   });
   it("un job déjà en relecture, approuvé ou publié garde son statut", async () => {
     for (const statut of ["needs_review", "approved", "published"]) {
-      prismaMock.contentGenJob.update.mockClear();
+      prismaMock.contentGenJob.updateMany.mockClear();
       await reprendreEnAvalChaine("job-1", "a_relire", statut);
-      expect(prismaMock.contentGenJob.update).toHaveBeenCalledWith({
-        where: { id: "job-1" },
+      expect(prismaMock.contentGenJob.updateMany).toHaveBeenCalledWith({
+        where: { id: "job-1", status: { not: "cancelled" } },
         data: { status: statut },
       });
       expect(prismaMock.reviewQueue.upsert).not.toHaveBeenCalled();

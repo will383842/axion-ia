@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const updateMock = vi.hoisted(() => vi.fn().mockResolvedValue({}));
+const updateMock = vi.hoisted(() => vi.fn().mockResolvedValue({ count: 1 }));
 const alerteMock = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
-vi.mock("@/lib/prisma", () => ({ prisma: { contentGenJob: { update: updateMock } } }));
+vi.mock("@/lib/prisma", () => ({ prisma: { contentGenJob: { updateMany: updateMock } } }));
 vi.mock("@/server/content-gen/shared/content-gen-alerts", () => ({
   alertReportsMax: alerteMock,
 }));

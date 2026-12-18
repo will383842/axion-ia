@@ -207,6 +207,12 @@ import {
 } from "@/server/content-gen/lib/keyword-lock";
 import { slugSujetDejaPris } from "@/server/content-gen/lib/sujet-deja-publie";
 import { inscrirePlafondJob } from "@/server/content-gen/providers/plafond-job";
+import {
+  JobAnnuleError,
+  ecrireSiProprietaire,
+  etatExecution,
+  leverSiAnnule,
+} from "@/server/queue/lib/annulation-job";
 // 2026-06-15 — Branche les ContentTemplate (console) au pipeline (override prompt).
 import {
   resolveTemplateOverride,
@@ -533,6 +539,13 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
       `ContentGenJob ${contentGenJobId} : dépôt manuel, jamais généré par le worker`,
     );
   }
+  // Entrée orpheline d'un job annulé : ni KB, ni réservation, ni passage à `running`.
+  if (dbJob.status === "cancelled") {
+    await logStep(contentGenJobId, "validation", "Job annulé : entrée BullMQ ignorée", {
+      issue: "job_annule",
+    });
+    return;
+  }
   // Sprint A-suite P6 — Item 3. Log correlationId pour traçabilité end-to-end.
   if (dbJob.correlationId) {
     console.log("[gen] correlationId=", dbJob.correlationId, "jobId=", contentGenJobId);
@@ -549,10 +562,12 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
   } catch (err) {
     if (err instanceof KbNotReadyError) {
       await logStepError(contentGenJobId, "kb_retrieve", err.message);
-      await prisma.contentGenJob.update({
-        where: { id: contentGenJobId },
+      const ecrit = await prisma.contentGenJob.updateMany({
+        where: { id: contentGenJobId, startedAt: dbJob.startedAt, status: { not: "cancelled" } },
         data: { status: "failed", errorMessage: err.message },
       });
+      // Annulé ou relancé entre-temps : on s'arrête sans alerte.
+      if (ecrit.count === 0) return;
       // P1-17 fix audit opérationnel : alerte Telegram KB pas prête.
       // Champs minChunks/canonicalRatio approximatifs (audit/log précis dans
       // generationLog). Throttle implicite côté Telegram (rate-limit BullMQ).
@@ -595,6 +610,7 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
         contentType,
         campaignId: dbJob.campaignId,
         motif: "plafond_jour",
+        jeton: dbJob.startedAt,
       });
     }
   }
@@ -610,12 +626,24 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
   let sortieEcrite: GeneratorOutput | undefined;
   let contexteBrouillon: ContexteGeneration | undefined;
   let relacherVerrouMotCle: (() => Promise<void>) | undefined;
+  // Jeton d'exécution = `startedAt` : une relance le remet à `null`, l'ancienne exécution ne peut
+  // plus écrire. Ne pas exiger `queued` : `running`, `failed` et `quality_improving` sont des
+  // entrées légitimes (nouvel essai, régénération).
+  let jeton: Date | null = dbJob.startedAt;
+  // Régénération annulée : la dépense déjà faite compte pour le plafond mensuel de la boucle
+  // qualité, une seule fois (`depenseRepriseComptee`).
+  let depenseRepriseComptee = false;
+  let compterDepenseRepriseAnnulation: (() => Promise<void>) | undefined;
   try {
     // 3. Status → running + dedup pre-IA
-    await prisma.contentGenJob.update({
-      where: { id: contentGenJobId },
-      data: { status: "running", startedAt: new Date() },
-    });
+    const debut = new Date();
+    await ecrireSiProprietaire(contentGenJobId, jeton, { status: "running", startedAt: debut });
+    jeton = debut;
+    // Garde par job, inscrite dès la prise : l'annulation est vérifiée avant chaque appel du
+    // routeur ; le plafond de l'équipe (s'il existe) est composé plus bas.
+    cleanupPlafondJob = inscrirePlafondJob(contentGenJobId, () =>
+      leverSiAnnule(contentGenJobId, jeton),
+    );
 
     // 2026-09-02 — `rssTitle` compris : les news RSS échappaient au contrôle.
     const title = titleOfPayload(inputPayload);
@@ -642,12 +670,10 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
           },
         );
         leverSiDelaiDepasse(contentGenJobId);
-        await prisma.contentGenJob.update({
-          where: { id: contentGenJobId },
-          data: {
-            status: "cancelled",
-            errorMessage: `Dedup pre-IA: ${dedup.reason ?? "unknown"}`,
-          },
+        await leverSiAnnule(contentGenJobId, jeton);
+        await ecrireSiProprietaire(contentGenJobId, jeton, {
+          status: "cancelled",
+          errorMessage: `Dedup pre-IA: ${dedup.reason ?? "unknown"}`,
         });
         return;
       }
@@ -675,9 +701,10 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
             },
           );
           leverSiDelaiDepasse(contentGenJobId);
-          await prisma.contentGenJob.update({
-            where: { id: contentGenJobId },
-            data: { status: "cancelled", errorMessage: motif },
+          await leverSiAnnule(contentGenJobId, jeton);
+          await ecrireSiProprietaire(contentGenJobId, jeton, {
+            status: "cancelled",
+            errorMessage: motif,
           });
           return;
         }
@@ -822,13 +849,11 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
         // le job est marqué cancelled (pas failed) pour éviter pollution
         // métriques "batch fail" Telegram (alertBatchFail).
         leverSiDelaiDepasse(contentGenJobId);
-        await prisma.contentGenJob.update({
-          where: { id: contentGenJobId },
-          data: {
-            status: "cancelled",
-            errorMessage: `Keyword lock held by another worker (concurrent campaign): ${resolvedKeyword}`,
-            completedAt: new Date(),
-          },
+        await leverSiAnnule(contentGenJobId, jeton);
+        await ecrireSiProprietaire(contentGenJobId, jeton, {
+          status: "cancelled",
+          errorMessage: `Keyword lock held by another worker (concurrent campaign): ${resolvedKeyword}`,
+          completedAt: new Date(),
         });
         return;
       }
@@ -865,13 +890,10 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
         if (resolvedKeyword) {
           await releaseKeywordLock(resolvedKeyword, contentGenJobId).catch(() => undefined);
         }
-        await prisma.contentGenJob.update({
-          where: { id: contentGenJobId },
-          data: {
-            status: "cancelled",
-            errorMessage: `Sujet déjà couvert (slug déjà publié) : ${slugPris}`,
-            completedAt: new Date(),
-          },
+        await ecrireSiProprietaire(contentGenJobId, jeton, {
+          status: "cancelled",
+          errorMessage: `Sujet déjà couvert (slug déjà publié) : ${slugPris}`,
+          completedAt: new Date(),
         });
         return;
       }
@@ -928,8 +950,8 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
       // Fail-soft : un échec d'écriture ne doit pas coûter une génération.
       if (!dbJob.templateId) {
         await prisma.contentGenJob
-          .update({
-            where: { id: contentGenJobId },
+          .updateMany({
+            where: { id: contentGenJobId, startedAt: jeton, status: { not: "cancelled" } },
             data: { templateId: templateOverride.templateId },
           })
           .catch(() => undefined);
@@ -941,6 +963,8 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
     // génération : la phase B tournera sans dossier et marquera tout à retirer (fail-closed).
     let dossierPreuves: DossierPreuves | undefined;
     const constituerPhaseA = async (): Promise<{ coutUsd: number; detail?: string }> => {
+      // Hors du try : l'annulation ne doit pas être convertie en « dossier indisponible ».
+      await leverSiAnnule(contentGenJobId, jeton);
       try {
         dossierPreuves = await constituerDossierPreuves({
           jobId: contentGenJobId,
@@ -1029,9 +1053,11 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
         : undefined;
     // Plafond de 3,00 $ vérifié avant CHAQUE appel du routeur de ce job (générateur, réparation de
     // la réponse directe…). Retirée en sortie du traitement (finally plus bas).
-    const retirerPlafondJob = suiviEquipe
-      ? inscrirePlafondJob(contentGenJobId, () => suiviEquipe.verifierPlafond("appel du routeur"))
-      : undefined;
+    // Toujours inscrite : annulation d'abord, puis plafond de l'équipe s'il existe.
+    const retirerPlafondJob = inscrirePlafondJob(contentGenJobId, async () => {
+      await leverSiAnnule(contentGenJobId, jeton);
+      if (suiviEquipe) await suiviEquipe.verifierPlafond("appel du routeur");
+    });
     cleanupPlafondJob = retirerPlafondJob;
     let briefEquipe: Brief | undefined;
     let decisionGardienEquipe: DecisionGardien | undefined;
@@ -1067,12 +1093,14 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
     // Reprise arrêtée avant ou pendant la réécriture : ce qui a été dépensé compte pour le plafond
     // mensuel de la boucle qualité (comme à la fin normale de l'exécution).
     const compterDepenseReprise = async (): Promise<void> => {
-      if (!reprise || !suiviEquipe) return;
+      if (!reprise || !suiviEquipe || depenseRepriseComptee) return;
+      depenseRepriseComptee = true;
       await addQualityLoopSpend(
         await suiviEquipe.depenseExecutionUsd(debutRegistreEquipe),
         contentGenJobId,
       );
     };
+    compterDepenseRepriseAnnulation = compterDepenseReprise;
     // Erreur avant la fin d'une étape de l'équipe : le journal est écrit AVANT l'échec du job
     // (le catch commun ne touche pas à `outputJsonRaw`), puis l'erreur repart telle quelle.
     const journaliserPuisRelancer = async (err: unknown): Promise<never> => {
@@ -1080,8 +1108,8 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
         const raison = err instanceof Error ? err.message : String(err);
         const journal = await suiviEquipe.journal("arret", 0, raison);
         await prisma.contentGenJob
-          .update({
-            where: { id: contentGenJobId },
+          .updateMany({
+            where: { id: contentGenJobId, startedAt: jeton, status: { not: "cancelled" } },
             data: { outputJsonRaw: sortieArret(journal) },
           })
           .catch(() => undefined);
@@ -1107,7 +1135,8 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
                     questions: [],
                   } as unknown as Brief),
               }
-            : produireBrief(
+            : (await leverSiAnnule(contentGenJobId, jeton),
+              produireBrief(
                 {
                   jobId: contentGenJobId,
                   sujet: titreBrief,
@@ -1115,7 +1144,7 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
                   siPossede: "mise-a-jour",
                 },
                 { carte: carte! },
-              ),
+              )),
         gardien: async (brief) =>
           reprise
             ? { decision: "feu_vert" as const, raison: "Reprise de la boucle qualité" }
@@ -1141,18 +1170,16 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
           },
         );
         leverSiDelaiDepasse(contentGenJobId);
-        await prisma.contentGenJob.update({
-          where: { id: contentGenJobId },
-          data: {
-            // Reprise de la boucle qualité : l'article existe déjà, on le garde pour la relecture.
-            status:
-              reprise && (avant.issue === "relecture_humaine" || avant.issue === "plafond")
-                ? "needs_review"
-                : "cancelled",
-            errorMessage: `Équipe éditoriale (${avant.issue}) : ${avant.raison}`.slice(0, 1000),
-            completedAt: new Date(),
-            outputJsonRaw: sortieArret(journal),
-          },
+        await leverSiAnnule(contentGenJobId, jeton);
+        await ecrireSiProprietaire(contentGenJobId, jeton, {
+          // Reprise de la boucle qualité : l'article existe déjà, on le garde pour la relecture.
+          status:
+            reprise && (avant.issue === "relecture_humaine" || avant.issue === "plafond")
+              ? "needs_review"
+              : "cancelled",
+          errorMessage: `Équipe éditoriale (${avant.issue}) : ${avant.raison}`.slice(0, 1000),
+          completedAt: new Date(),
+          outputJsonRaw: sortieArret(journal),
         });
         await compterDepenseReprise();
         if (reprise && (avant.issue === "relecture_humaine" || avant.issue === "plafond")) {
@@ -1175,8 +1202,9 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
     }
 
     const startedAt = Date.now();
-    const genererArticle = (feedbackRenvoi?: string) =>
-      generator.generate({
+    const genererArticle = async (feedbackRenvoi?: string) => {
+      await leverSiAnnule(contentGenJobId, jeton);
+      return generator.generate({
         jobId: contentGenJobId,
         contentType,
         targetSearchIntent,
@@ -1225,24 +1253,29 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
         ...(rssItemSummary ? { rssItemSummary } : {}),
         ...(rssItemLink ? { rssItemLink } : {}),
       });
+    };
     let output: GeneratorOutput;
     let brouillonASauvegarder = false;
     if (parChaine && sujetChaine) {
+      await leverSiAnnule(contentGenJobId, jeton);
       const r = await produireParChaine({
         jobId: contentGenJobId,
         contentType,
         sujet: sujetChaine,
       });
+      // La chaîne peut avaler l'erreur d'annulation (porte « en attente », abandon « autre ») :
+      // on relit l'état avant d'agir sur son issue.
+      await leverSiAnnule(contentGenJobId, jeton);
       if (r.issue === "deja_traite") {
         // Idempotence : issue déjà écrite, rien à repayer, rien à perdre. L'aval a échoué après
         // l'écriture : le job part en relecture humaine (ou reste annulé), jamais en `failed`.
         await logStep(contentGenJobId, "validation", `chaîne : déjà traité (${r.etat})`, {});
-        await reprendreEnAvalChaine(contentGenJobId, r.etat, dbJob.status);
+        await reprendreEnAvalChaine(contentGenJobId, r.etat, dbJob.status, jeton);
         await libererVerrouMotCle();
         return;
       }
       if (r.issue !== "a_relire") {
-        await terminerJobChaine(contentGenJobId, r, startedAt);
+        await terminerJobChaine(contentGenJobId, r, startedAt, jeton);
         await libererVerrouMotCle();
         if (r.issue === "reporte") {
           // Reporté au lendemain matin, aucun essai BullMQ consommé ; reprise aux points de reprise.
@@ -1276,15 +1309,13 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
           issue: "plafond",
         });
         leverSiDelaiDepasse(contentGenJobId);
-        await prisma.contentGenJob.update({
-          where: { id: contentGenJobId },
-          data: {
-            // Reprise de la boucle qualité : l'article existe déjà, on le garde pour la relecture.
-            status: reprise ? "needs_review" : "cancelled",
-            errorMessage: `Équipe éditoriale (plafond) : ${premiere.arret}`.slice(0, 1000),
-            completedAt: new Date(),
-            outputJsonRaw: sortieArret(journal),
-          },
+        await leverSiAnnule(contentGenJobId, jeton);
+        await ecrireSiProprietaire(contentGenJobId, jeton, {
+          // Reprise de la boucle qualité : l'article existe déjà, on le garde pour la relecture.
+          status: reprise ? "needs_review" : "cancelled",
+          errorMessage: `Équipe éditoriale (plafond) : ${premiere.arret}`.slice(0, 1000),
+          completedAt: new Date(),
+          outputJsonRaw: sortieArret(journal),
         });
         await compterDepenseReprise();
         if (reprise) {
@@ -1330,13 +1361,11 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
           // Sinon : annulé, verrou du mot-clé libéré.
           await logStep(contentGenJobId, "validation", err.message, { issue: "plafond_job" });
           leverSiDelaiDepasse(contentGenJobId);
-          await prisma.contentGenJob.update({
-            where: { id: contentGenJobId },
-            data: {
-              status: reprise ? "needs_review" : "cancelled",
-              errorMessage: err.message.slice(0, 1000),
-              completedAt: new Date(),
-            },
+          await leverSiAnnule(contentGenJobId, jeton);
+          await ecrireSiProprietaire(contentGenJobId, jeton, {
+            status: reprise ? "needs_review" : "cancelled",
+            errorMessage: err.message.slice(0, 1000),
+            completedAt: new Date(),
           });
           if (reprise) {
             await creerFicheRelecture(
@@ -1361,6 +1390,7 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
     // Délai maximal : si le job a été abandonné pendant la génération, on s'arrête ici
     // (aucune étape en aval, donc aucun coût ni écriture supplémentaire).
     leverSiDelaiDepasse(contentGenJobId);
+    await leverSiAnnule(contentGenJobId, jeton);
     sortieEcrite = output;
     contexteBrouillon = {
       ...(resolvedKeyword ? { resolvedKeyword } : {}),
@@ -1418,6 +1448,7 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
     const heroKeyword =
       resolvedKeyword ??
       (contentType === "blog_from_rss" ? (rssItemTitle ?? output.title ?? undefined) : undefined);
+    await leverSiAnnule(contentGenJobId, jeton);
     const hero =
       heroFromRss || !heroKeyword
         ? null
@@ -1466,6 +1497,8 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
     // fonction pour pouvoir les rejouer sur le texte d'un renvoi de l'équipe éditoriale.
     const retoucherSortie = async (entree: GeneratorOutput): Promise<GeneratorOutput> => {
       let output = entree;
+      // Hors du try (fail-open) : l'annulation n'est pas une panne à avaler.
+      await leverSiAnnule(contentGenJobId, jeton);
       // 4bis-pre0. Réparation directAnswer (P0 auto-publish 2026-07-03) — le gate de
       // complétude `data-quality-gate` exige ≥ 40 mots ; le PLAN des générateurs le
       // rend parfois trop court et la boucle d'expansion n'étoffe QUE le corps. On
@@ -1574,6 +1607,7 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
         juger: jugerAvecClaude,
         faitsOffre: faitsReferenceOffre,
       };
+      await leverSiAnnule(contentGenJobId, jeton);
       const fin = await apresEcriture<GeneratorOutput>(suiviEquipe, output, {
         verificateurB: async (o) => {
           if (!factCheckClaudeActif(contentType)) {
@@ -1638,6 +1672,7 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
             },
           }),
         renvoyer: async (o, renvois) => {
+          await leverSiAnnule(contentGenJobId, jeton);
           const reecrire = renvois.some((r) =>
             ["redacteur", "architecte", "verificateur"].includes(r.role),
           );
@@ -1655,6 +1690,7 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
           sourcesFactCheck = null;
           barriereB = null;
           leverSiDelaiDepasse(contentGenJobId);
+          await leverSiAnnule(contentGenJobId, jeton);
           const nouveau = await retoucherSortie(await genererArticle(consigneRenvoi(renvois)));
           return {
             output: nouveau,
@@ -1921,6 +1957,7 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
     // publication par défaut. Coût compté dans le budget Claude existant (porte blog-claude).
     let coutFideliteLlmUsd = 0;
     let statutFideliteLlm: string | null = null;
+    await leverSiAnnule(contentGenJobId, jeton);
     if (controleFideliteLlmActif() && !suiviEquipe) {
       let d: DecisionFideliteLlm;
       try {
@@ -1974,6 +2011,7 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
     // vérifiée, une erreur, un plafond atteint ou une recherche indisponible ajoutent une
     // barrière de relecture (article NON publié) ; jamais de repli sur OpenAI/Perplexity.
     // Les sources trouvées (URL) sont gardées dans `sourcesFactCheck` du résultat persisté.
+    await leverSiAnnule(contentGenJobId, jeton);
     if (factCheckClaudeActif(contentType) && !suiviEquipe) {
       const decisionFc = await decisionFactCheckClaude(
         {
@@ -2057,6 +2095,7 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
     // plus tard est comparée aux anciens articles, pas seulement aux ~300
     // récents (~15 j). Hamming 64-bit = négligeable même sur des dizaines de
     // milliers de fingerprints ; la requête ne tourne qu'1×/génération.
+    await leverSiAnnule(contentGenJobId, jeton);
     const topicText = `${output.title}\n\n${output.bodyText}`.slice(0, 4000);
     const topicFingerprint = await computeTopicFingerprint(topicText, {
       jobId: contentGenJobId,
@@ -2415,27 +2454,25 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
     // Dernier point avant l'écriture du résultat : un job abandonné par le délai ne
     // passe jamais en `approved`/`needs_review` (donc jamais publié par erreur).
     leverSiDelaiDepasse(contentGenJobId);
+    await leverSiAnnule(contentGenJobId, jeton);
     const depenseDeclareeUsd = output.totalCostUsd + coutFactCheckUsd + coutFideliteLlmUsd;
     const depenseExecutionUsd =
       suiviEquipe && journalEquipe
         ? Math.max(depenseDeclareeUsd, await suiviEquipe.depenseExecutionUsd(debutRegistreEquipe))
         : depenseDeclareeUsd;
-    await prisma.contentGenJob.update({
-      where: { id: contentGenJobId },
-      data: {
-        status: nextStatus,
-        completedAt: nextStatus === "quality_improving" ? null : new Date(),
-        durationMs: Date.now() - startedAt,
-        qualityScore: output.qualityScore,
-        seoScore: output.seoScore,
-        readabilityScore: output.readabilityScore,
-        plagiarismScore: plagiarism.maxSimilarity,
-        doctrineCheckPassed: !blockingFail,
-        tokensInput: 0, // détaillé via CostLedger
-        tokensOutput: output.totalTokens,
-        costUsd: depenseExecutionUsd,
-        outputJsonRaw: persistedOutput as never,
-      },
+    await ecrireSiProprietaire(contentGenJobId, jeton, {
+      status: nextStatus,
+      completedAt: nextStatus === "quality_improving" ? null : new Date(),
+      durationMs: Date.now() - startedAt,
+      qualityScore: output.qualityScore,
+      seoScore: output.seoScore,
+      readabilityScore: output.readabilityScore,
+      plagiarismScore: plagiarism.maxSimilarity,
+      doctrineCheckPassed: !blockingFail,
+      tokensInput: 0, // détaillé via CostLedger
+      tokensOutput: output.totalTokens,
+      costUsd: depenseExecutionUsd,
+      outputJsonRaw: persistedOutput as never,
     });
     await logStep(contentGenJobId, "validation", `Job persisted to ${nextStatus}`, {
       blocking_fail: blockingFail,
@@ -2458,6 +2495,7 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
     // AUCUN code n'incrémentait cette clé — le cap était une garde morte.
     // Fail-open dans le helper : un échec d'écriture ne casse jamais le job.
     if (improvementFeedback !== undefined) {
+      depenseRepriseComptee = true;
       await addQualityLoopSpend(depenseExecutionUsd, contentGenJobId);
     }
 
@@ -2487,9 +2525,9 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
       } else {
         // Redis absent — fail-soft : remet le job en needs_review pour ne pas
         // bloquer le pipeline (Will pourra le valider manuellement).
-        await prisma.contentGenJob.update({
-          where: { id: contentGenJobId },
-          data: { status: "needs_review", completedAt: new Date() },
+        await ecrireSiProprietaire(contentGenJobId, jeton, {
+          status: "needs_review",
+          completedAt: new Date(),
         });
         await prisma.reviewQueue
           .create({ data: { jobId: contentGenJobId, status: "pending" } })
@@ -2612,6 +2650,35 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
     // Délai dépassé : l'enveloppe a déjà écrit `failed` et le journal. Ne rien réécrire : une
     // relance réutilise le même job et ne doit pas être écrasée par ce travail abandonné.
     if (messageDelaiDepasse(contentGenJobId)) throw err;
+    // Annulation ou relance pendant l'exécution : cette exécution s'arrête, quelle que soit l'erreur
+    // levée (fournisseur, plafond, `JobAnnuleError`). Le `return` clôt l'entrée BullMQ : ni nouvel
+    // essai, ni `failed`, ni Sentry. `errorMessage` n'est pas touché (`reprise.ts` s'en sert pour
+    // ne pas reprendre une annulation manuelle).
+    const etat = await etatExecution(contentGenJobId, jeton);
+    if (etat === "relance") {
+      // Relance : verrou et réservation ont la même clé (`jobId`), la nouvelle exécution les tient.
+      reservationJourPosee = false;
+      return;
+    }
+    if (etat === "annule") {
+      const cout = await coutAEnregistrerPourEchec(contentGenJobId, coutCumuleJobUsd).catch(
+        () => undefined,
+      );
+      if (cout !== undefined) {
+        await prisma.contentGenJob
+          .updateMany({
+            where: { id: contentGenJobId, startedAt: jeton, status: "cancelled" },
+            data: { costUsd: cout },
+          })
+          .catch(() => undefined);
+      }
+      await compterDepenseRepriseAnnulation?.().catch(() => undefined);
+      await relacherVerrouMotCle?.().catch(() => undefined);
+      return;
+    }
+    // Un `JobAnnuleError` sans annulation constatée (lecture en panne) : l'écriture conditionnelle
+    // a refusé, donc le job n'est plus le nôtre — on sort sans alerte.
+    if (err instanceof JobAnnuleError) return;
     // R3 — plafond Claude du jour ou du mois atteint : JAMAIS un échec définitif. Le brouillon déjà
     // payé est sauvé, le job repasse `queued` et est reporté (borné, étalé, avec alerte) : ni l'argent
     // dépensé n'est perdu, ni l'article ne reste en `needs_review` ou `failed` pour toujours.
@@ -2632,6 +2699,7 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
         contentType,
         campaignId: dbJob.campaignId,
         motif: String((err as { code?: unknown }).code),
+        jeton,
         ...(relacherVerrouMotCle ? { apresArret: relacherVerrouMotCle } : {}),
       });
     }
@@ -2642,15 +2710,18 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
     // Appels déjà payés avant l'échec : le coût du registre est inscrit sur le job (sinon la
     // console affiche « Coût : — » alors que de l'argent est parti).
     const coutEchecUsd = await coutAEnregistrerPourEchec(contentGenJobId, coutCumuleJobUsd);
-    await prisma.contentGenJob.update({
-      where: { id: contentGenJobId },
-      data: {
+    try {
+      await ecrireSiProprietaire(contentGenJobId, jeton, {
         status: "failed",
         errorMessage: errMsg,
         completedAt: new Date(),
         ...(coutEchecUsd !== undefined ? { costUsd: coutEchecUsd } : {}),
-      },
-    });
+      });
+    } catch (e) {
+      // Annulé ou relancé entre la lecture d'état et l'écriture : on sort sans alerte.
+      if (e instanceof JobAnnuleError) return;
+      throw e;
+    }
     // P1-17 — alerte batch fail : si 5 jobs failed consécutifs sur même type
     // (5 dernières heures), trigger Telegram pour pause manuelle Will.
     try {

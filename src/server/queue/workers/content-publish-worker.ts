@@ -54,6 +54,7 @@ import { Queue, Worker, DelayedError, type Job } from "bullmq";
 import { reporterPourCoupeCircuit } from "./lib-pause-coupe-circuit";
 import { lirePlafondPublicationEnv, plafondPublicationFixe } from "./plafond-publication-env";
 import { prisma } from "@/lib/prisma";
+import { JobAnnuleError } from "@/server/queue/lib/annulation-job";
 import { redis } from "@/lib/redis";
 import { slugify } from "@/lib/slug";
 import { enrichOutputWithNewsArticleJsonLd } from "@/server/content-gen/generators/blog-from-rss";
@@ -377,6 +378,26 @@ async function executePublishPipeline(
       translations: { where: { locale: "fr" }, take: 1, select: { slug: true } },
     },
   });
+
+  // Un job annulé ne se publie pas : sans article existant, l'annulation vaut refus, sauf
+  // approbation humaine POSTÉRIEURE à l'annulation. La fiche reste visible et relançable
+  // (`pending`, pas `rejected`). Les fiches `promoted_t1` d'un job annulé sont traitées de même.
+  const approuveApres =
+    !!review.reviewedBy &&
+    (!cgJob.completedAt || (!!review.reviewedAt && review.reviewedAt > cgJob.completedAt));
+  if (!existingArticle && cgJob.status === "cancelled" && !approuveApres) {
+    await logStep(
+      cgJob.id,
+      "publish",
+      "Job annulé : publication refusée (aucune approbation humaine postérieure à l'annulation)",
+      { issue: "job_annule", review_queue_id: reviewQueueId },
+    );
+    await retirerFicheApprouvee(reviewQueueId, "pending", "[job annulé] publication refusée", [
+      "approved",
+      "promoted_t1",
+    ]);
+    return;
+  }
 
   // Sprint A-suite P6 — Item 4. Gate factCheckScore avant publication.
   // Si le score fact-check est inférieur au seuil configuré, le job passe en
@@ -1874,15 +1895,23 @@ async function executePublishPipeline(
       });
     }
 
-    // Lien retour ContentGenJob
-    await tx.contentGenJob.update({
-      where: { id: cgJob.id },
-      data: {
-        status: "published",
-        outputBlogPostId: a.id,
-        completedAt: new Date(),
-      },
-    });
+    // Lien retour ContentGenJob. Création d'un article pour un job non annulé à la lecture :
+    // si le job a été annulé depuis, `count === 0`, on lève DANS la transaction et l'article
+    // est défait (rien n'est publié).
+    const donneesPubliees = {
+      status: "published" as const,
+      outputBlogPostId: a.id,
+      completedAt: new Date(),
+    };
+    if (!existingArticle && cgJob.status !== "cancelled") {
+      const lie = await tx.contentGenJob.updateMany({
+        where: { id: cgJob.id, status: { not: "cancelled" } },
+        data: donneesPubliees,
+      });
+      if (lie.count === 0) throw new JobAnnuleError(cgJob.id);
+    } else {
+      await tx.contentGenJob.update({ where: { id: cgJob.id }, data: donneesPubliees });
+    }
 
     return a;
   });
@@ -2119,10 +2148,11 @@ async function retirerFicheApprouvee(
   reviewQueueId: string,
   statut: "pending" | "rejected",
   cause: string,
+  depuis: ReadonlyArray<"approved" | "promoted_t1"> = ["approved"],
 ): Promise<void> {
   try {
     const remise = await prisma.reviewQueue.updateMany({
-      where: { id: reviewQueueId, status: "approved" },
+      where: { id: reviewQueueId, status: { in: [...depuis] } },
       data: { status: statut, reviewNotes: cause.slice(0, 500) },
     });
     // « Publier malgré le score » : la fiche n'est pas publiée, la marque ne doit pas dire « forcé ».
@@ -2179,6 +2209,17 @@ async function processJob(job: Job<PublishJobPayload>): Promise<void> {
     // cap journalier), PAS un échec : re-throw tel quel pour que BullMQ
     // l'intercepte (worker.js), sans marquer le ContentGenJob `failed`.
     if (err instanceof DelayedError) throw err;
+    // Job annulé pendant la transaction de publication : l'article a été défait. Ni `failed`, ni
+    // nouvel essai, ni alerte ; la fiche redevient `pending` (visible et relançable).
+    if (err instanceof JobAnnuleError) {
+      await retirerFicheApprouvee(
+        job.data.reviewQueueId,
+        "pending",
+        "[job annulé] publication défaite",
+        ["approved", "promoted_t1"],
+      );
+      return;
+    }
     const errMsg = err instanceof Error ? err.message : String(err);
     if (errMsg !== "kill_switch_active") {
       await markPublishJobFailed(job.data.reviewQueueId, errMsg);

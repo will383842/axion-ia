@@ -29,8 +29,10 @@ const h = vi.hoisted(() => {
     factCheck: false,
     plafondApresReecriture: false,
   };
+  // Les écritures du worker sont conditionnelles (`updateMany`, jeton d'exécution) : même suivi.
+  const ecriture = vi.fn(async (_a?: unknown) => ({ count: 1 }));
   const prisma = {
-    contentGenJob: { findUnique: vi.fn(), update: vi.fn(async () => ({})) },
+    contentGenJob: { findUnique: vi.fn(), update: ecriture, updateMany: ecriture },
     reviewQueue: {
       create: vi.fn(async () => ({})),
       updateMany: vi.fn(async () => ({ count: 0 })),
@@ -105,6 +107,13 @@ vi.mock("bullmq", () => {
   return { Worker, Queue, UnrecoverableError };
 });
 vi.mock("@/lib/prisma", () => ({ prisma: h.prisma }));
+// Le faux prisma ne rejoue pas `startedAt` : l'état d'exécution est simulé « à nous » (le cas
+// annulation/relance a sa propre suite : annulation-job-worker.spec.ts).
+vi.mock("@/server/queue/lib/annulation-job", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/server/queue/lib/annulation-job")>()),
+  etatExecution: async () => "a_nous" as const,
+  leverSiAnnule: async () => undefined,
+}));
 vi.mock("@/server/content-gen/config-store", () => ({
   readKillSwitchFailSafe: async () => ({ active: false }),
 }));

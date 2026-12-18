@@ -333,6 +333,14 @@ export function prochainMatinParis(maintenant: Date, etalementMinutes = 0): Date
   return new Date(demain.getTime() + 7 * 3_600_000 + Math.max(0, etalementMinutes) * 60_000);
 }
 
+function ouProprietaire(jobId: string, jeton?: Date | null) {
+  return {
+    id: jobId,
+    status: { not: "cancelled" as const },
+    ...(jeton !== undefined ? { startedAt: jeton } : {}),
+  };
+}
+
 /**
  * Écrit la fin d'un job dont la chaîne n'a pas rendu d'article à relire (§ 3.4). Le worker libère
  * ensuite le verrou du mot-clé et s'arrête. `a_relire` et `deja_traite` ne passent pas ici.
@@ -345,20 +353,25 @@ export async function terminerJobChaine(
   jobId: string,
   r: Exclude<IssueChaineJob, { issue: "a_relire" | "deja_traite" }>,
   debutMs: number,
+  jeton?: Date | null,
 ): Promise<void> {
+  // Écritures conditionnelles : un job annulé (ou relancé : `startedAt` ≠ jeton) n'est jamais
+  // réécrit, et rien n'est alors journalisé.
+  const ou = ouProprietaire(jobId, jeton);
   const chaine = {
     version: 1,
     issue: r.issue,
     coutUsd: r.coutUsd,
     ...(r.issue === "abandonne" ? { code: r.code } : { detail: r.detail }),
   };
+  let ecrit: { count: number };
   const commun = { completedAt: new Date(), durationMs: Date.now() - debutMs, costUsd: r.coutUsd };
   if (r.issue === "reporte") {
     // Le job REPASSE `queued` : le worker le reporte au lendemain matin par BullMQ (DelayedError,
     // aucun essai consommé). Aucune issue écrite dans `outputJsonRaw` : la reprise repart des
     // points de reprise (brief et faits), sans rien repayer.
-    await prisma.contentGenJob.update({
-      where: { id: jobId },
+    ecrit = await prisma.contentGenJob.updateMany({
+      where: ou,
       data: {
         status: "queued",
         completedAt: null,
@@ -368,8 +381,8 @@ export async function terminerJobChaine(
       },
     });
   } else if (r.issue === "abandonne") {
-    await prisma.contentGenJob.update({
-      where: { id: jobId },
+    ecrit = await prisma.contentGenJob.updateMany({
+      where: ou,
       data: {
         ...commun,
         status: "cancelled",
@@ -378,8 +391,8 @@ export async function terminerJobChaine(
       },
     });
   } else {
-    await prisma.contentGenJob.update({
-      where: { id: jobId },
+    ecrit = await prisma.contentGenJob.updateMany({
+      where: ou,
       data: {
         ...commun,
         status: "needs_review",
@@ -388,6 +401,7 @@ export async function terminerJobChaine(
       },
     });
   }
+  if (ecrit.count === 0) return;
   // Nombres et codes seulement, jamais de texte de contenu.
   await logStep(jobId, "validation", `chaîne : fin « ${r.issue} »`, {
     cout_usd: r.coutUsd,
@@ -416,31 +430,32 @@ export async function reprendreEnAvalChaine(
   jobId: string,
   etat: string,
   statutAvant: string,
+  jeton?: Date | null,
 ): Promise<void> {
+  const ou = ouProprietaire(jobId, jeton);
   const reprenable = ["failed", "running", "queued", "pending"].includes(statutAvant);
   if (!reprenable) {
-    await prisma.contentGenJob.update({
-      where: { id: jobId },
-      data: { status: statutAvant as never },
-    });
+    await prisma.contentGenJob.updateMany({ where: ou, data: { status: statutAvant as never } });
     return;
   }
   if (etat === "a_relire") {
-    await prisma.$transaction([
-      prisma.contentGenJob.update({
-        where: { id: jobId },
+    await prisma.$transaction(async (tx) => {
+      const r = await tx.contentGenJob.updateMany({
+        where: ou,
         data: { status: "needs_review", completedAt: new Date(), errorMessage: null },
-      }),
-      prisma.reviewQueue.upsert({
+      });
+      // Annulé ou relancé : aucune fiche.
+      if (r.count === 0) return;
+      await tx.reviewQueue.upsert({
         where: { jobId },
         create: { jobId, status: "pending" },
         update: {},
-      }),
-    ]);
+      });
+    });
     return;
   }
-  await prisma.contentGenJob.update({
-    where: { id: jobId },
+  await prisma.contentGenJob.updateMany({
+    where: ou,
     data: { status: "cancelled", completedAt: new Date() },
   });
 }
