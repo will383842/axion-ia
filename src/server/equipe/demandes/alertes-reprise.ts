@@ -1,5 +1,5 @@
 // Alertes Telegram (salon Clients) d'une demande venue de la page d'un collaborateur :
-//  1. à l'échéance des 4 heures ouvrées (reprise `echeance` ou `email_non_remis`) ;
+//  1. quand l'offre est caduque (18 h / 11 h) ou l'e-mail non remis (reprise `echeance` ou `email_non_remis`) ;
 //  2. si Axion-IA.com n'a toujours pas recontacté la personne 2 heures ouvrées après (phase « alerte »).
 // En plus de la pastille console. Une fois chacune : la clé d'idempotence est dans `alerter` (Redis, 7 jours),
 // libérée si l'envoi échoue (reprise au passage suivant) ; on ne regarde que les reprises des 5 derniers jours.

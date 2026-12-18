@@ -72,7 +72,7 @@ import {
 import { PageHubType } from "@/components/equipe/hub-type/PageHubType";
 import { buildHubTypeJsonLd } from "@/lib/seo/hub-type-jsonld";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
-import { promesseQuatreHeures } from "@/server/equipe/demandes/promesse";
+import { promesseInformation } from "@/server/equipe/demandes/promesse";
 import { PageFondateur } from "@/components/equipe/fondateur/PageFondateur";
 import { chargerPageFondateurV2 as chargerFondateurSansCache } from "@/lib/equipe/fondateur/page-v2";
 import { buildGrapheFondateur } from "@/lib/seo/fondateur-jsonld";
@@ -97,11 +97,11 @@ const chargerPageFondateurV2 = cache(() =>
   }),
 );
 
-/** La promesse des 4 heures peut-elle être faite (mêmes conditions serveur que l'information : interrupteurs, pause, accord, opposition) ? Faux au moindre doute. */
+/** L'information de la personne peut-elle être promise (mêmes conditions serveur que l'information : interrupteurs, pause, accord, opposition) ? Faux au moindre doute. */
 const promesseDuMembre = cache(async (slug: string): Promise<boolean> => {
   try {
     const reperes = await lireReperesFiche(slug);
-    return await promesseQuatreHeures(reperes?.memberId);
+    return await promesseInformation(reperes?.memberId);
   } catch {
     return false;
   }
@@ -158,7 +158,7 @@ const carteDesMembres = cache(async (): Promise<DonneesCarte | undefined> => {
   }
 });
 
-// ISR 1 h (était 24 h) : la fiche calcule la promesse des 4 heures au rendu. La pause d'une personne
+// ISR 1 h (était 24 h) : la fiche calcule la promesse d'information au rendu. La pause d'une personne
 // revalide la fiche aussitôt (`basculerInformationAction`) ; les interrupteurs, eux, ne s'écrivent que par la
 // commande du pilote (hors requête, pas de `revalidatePath`) : ils se voient au plus tard 1 h plus tard.
 // `force-dynamic` reste exclu (audit Web Vitals 2026-05-15 — annulait silencieusement le cache).
