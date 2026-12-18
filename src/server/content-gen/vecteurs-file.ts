@@ -30,7 +30,11 @@ export const CACHE_MAX = 7000;
  * comptent mais ne sont jamais refusés : seule la FAQ (alerte seulement) subit la borne.
  */
 export const EMBEDDINGS_MAX_PAR_DEMARRAGE = 1000;
-let envoyesDepuisDemarrage = 0;
+/**
+ * Textes DONT L'ENVOI A ÉTÉ TENTÉ depuis le démarrage (lots refusés ou en panne compris : ils ont coûté
+ * un appel). Ne redescend jamais, sauf `__viderCacheVecteursFile` (tests) : c'est une borne de coût.
+ */
+let envoisTentesDepuisDemarrage = 0;
 let plafondEmbeddings = EMBEDDINGS_MAX_PAR_DEMARRAGE;
 
 /** Test uniquement. */
@@ -43,7 +47,7 @@ const cache = new Map<string, ReadonlyArray<number>>();
 /** Test uniquement. */
 export function __viderCacheVecteursFile(): void {
   cache.clear();
-  envoyesDepuisDemarrage = 0;
+  envoisTentesDepuisDemarrage = 0;
   plafondEmbeddings = EMBEDDINGS_MAX_PAR_DEMARRAGE;
 }
 
@@ -79,12 +83,12 @@ export async function vecteursDeLaFile(
     const entrees = [...aCalculer.entries()];
     for (let i = 0; i < entrees.length; i += TAILLE_LOT) {
       const lot = entrees.slice(i, i + TAILLE_LOT);
-      if (options.plafonne && envoyesDepuisDemarrage + lot.length > plafondEmbeddings) {
+      if (options.plafonne && envoisTentesDepuisDemarrage + lot.length > plafondEmbeddings) {
         throw new Error(
           `plafond d'embeddings par démarrage atteint (${plafondEmbeddings} textes) : comparaison incomplète`,
         );
       }
-      envoyesDepuisDemarrage += lot.length;
+      envoisTentesDepuisDemarrage += lot.length;
       const r = await embedVoyageBatch(lot.map(([, t]) => t));
       if (!r.ok || r.embeddings.length !== lot.length) {
         throw new Error(

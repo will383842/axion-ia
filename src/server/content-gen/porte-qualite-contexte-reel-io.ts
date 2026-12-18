@@ -104,7 +104,18 @@ async function voisinsReels(
   // ne neutralise pas B06 pour les articles et la file. On le journalise et on le dit en preuve.
   let faq: ReadonlyArray<VoisinSemantique>;
   try {
-    faq = faqDesactivee() ? [] : await voisinsFaq(vecteur);
+    if (faqDesactivee()) {
+      // Interrupteur actif : faq=[] est voulu, mais jamais silencieux (le journal dit pourquoi la FAQ manque).
+      console.warn(
+        JSON.stringify({
+          event: "porte_qualite.b06_faq_desactivee",
+          variable: VARIABLE_FAQ_DESACTIVEE,
+        }),
+      );
+      faq = [];
+    } else {
+      faq = await voisinsFaq(vecteur);
+    }
   } catch (e) {
     console.warn(
       JSON.stringify({
