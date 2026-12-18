@@ -1,6 +1,10 @@
 /**
  * Lot 6 · Vraies pages du site (module PUR : aucune entrée-sortie, aucune variable d'environnement).
  *
+ * Interrupteur `CONTENU_PAGES_REELLES_V1` : lu dans `../branchement/pages-reelles-env.ts` (ce module reste pur).
+ * Actif, les hôtes viennent de NEXT_PUBLIC_SITE_URL (`hotes`) et les pages sont croisées avec les routes vivantes
+ * (`existe`, branché sur `pageExiste`, copie TS de celui du lot 5 : branchement/page-existe.ts). Éteint : comportement d'avant.
+ *
  * - `pagesProchesDuTitre` : jusqu'à 40 chemins `/fr/…` du site, les plus proches du titre, tirés de la
  *   carte des requêtes (requête normalisée → URL propriétaire). Jamais /appel, jamais /en.
  * - `normaliserLienInterne` / `retirerLiensHorsListe` : le code retire tout lien interne qui n'est
@@ -11,18 +15,33 @@ import { hrefInterdit } from "./commun";
 
 export const PAGES_REELLES_MAX = 40;
 
-/** Hôtes du site : seuls ceux-ci sont acceptés en URL absolue, jamais un autre domaine. */
-const HOTES_SITE: ReadonlyArray<string> = ["axion-ia.com", "www.axion-ia.com"];
+/** Hôtes d'origine : seuls ceux-ci sont acceptés en URL absolue, jamais un autre domaine. */
+export const HOTES_DEFAUT: ReadonlyArray<string> = ["axion-ia.com", "www.axion-ia.com"];
+
+/** Hôtes d'un site (avec et sans « www. ») ; URL absente ou illisible : liste d'origine. */
+export function hotesDepuisUrl(url: string | undefined): ReadonlyArray<string> {
+  const brut = url?.trim();
+  if (!brut) return HOTES_DEFAUT;
+  try {
+    const hote = new URL(brut).hostname.toLowerCase().replace(/^www\./, "");
+    return hote ? [hote, `www.${hote}`] : HOTES_DEFAUT;
+  } catch {
+    return HOTES_DEFAUT;
+  }
+}
 
 /**
  * Chemin canonique d'un lien interne (« /fr/x »), ou null si ce n'en est pas un. Une URL absolue
  * n'est acceptée que sur l'hôte du site (axion-ia.com) ; un autre domaine donne null.
  */
-export function normaliserLienInterne(lien: string): string | null {
+export function normaliserLienInterne(
+  lien: string,
+  hotes: ReadonlyArray<string> = HOTES_DEFAUT,
+): string | null {
   let chemin = lien.trim();
   const absolu = /^(?:https?:)?\/\/([^/?#:]+)(?::\d+)?/i.exec(chemin);
   if (absolu !== null) {
-    if (!HOTES_SITE.includes((absolu[1] ?? "").toLowerCase())) return null;
+    if (!hotes.includes((absolu[1] ?? "").toLowerCase())) return null;
     chemin = chemin.slice(absolu[0].length);
   }
   chemin = chemin.replace(/[?#].*$/, "");
@@ -96,12 +115,16 @@ export function pagesProchesDuTitre(
   carte: ReadonlyMap<string, string>,
   titre: string,
   max: number = PAGES_REELLES_MAX,
+  /** Contrôle d'existence (routes vivantes) ; absent = aucune vérification (comportement d'avant). */
+  existe?: (chemin: string) => boolean,
+  hotes: ReadonlyArray<string> = HOTES_DEFAUT,
 ): string[] {
   const motsTitre = motsDe(titre);
   const retrouves = new Map<string, Set<string>>();
   for (const [requete, url] of carte) {
-    const chemin = normaliserLienInterne(url);
+    const chemin = normaliserLienInterne(url, hotes);
     if (chemin === null || hrefInterdit(chemin)) continue;
+    if (existe !== undefined && !existe(chemin)) continue;
     for (const m of motsDe(requete)) {
       if (!motsTitre.has(m)) continue;
       let ens = retrouves.get(chemin);
@@ -120,15 +143,16 @@ export function pagesProchesDuTitre(
 export function retirerLiensHorsListe(
   liens: ReadonlyArray<string>,
   autorises: ReadonlyArray<string>,
+  hotes: ReadonlyArray<string> = HOTES_DEFAUT,
 ): string[] {
   const permis = new Set(
-    autorises.map(normaliserLienInterne).filter((c): c is string => c !== null),
+    autorises.map((a) => normaliserLienInterne(a, hotes)).filter((c): c is string => c !== null),
   );
   // Seul le chemin canonique est gardé : une URL absolue du site redevient « /fr/… ».
   // Dédoublonné : « /fr/a » et « https://axion-ia.com/fr/a/ » ne donnent qu'un lien.
   const vus = new Set<string>();
   for (const l of liens) {
-    const c = normaliserLienInterne(l);
+    const c = normaliserLienInterne(l, hotes);
     if (c !== null && permis.has(c)) vus.add(c);
   }
   return [...vus];

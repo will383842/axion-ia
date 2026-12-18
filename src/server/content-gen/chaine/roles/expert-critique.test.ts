@@ -186,3 +186,19 @@ describe("critiquerArticle (R5)", () => {
     expect(r.corrections.find((c) => c.probleme === "conseil_faire_seul")?.section).toBe(2);
   });
 });
+
+describe("critiquerArticle (R5) : prompt (audit lot 6)", () => {
+  it("la marque s'écrit « Axion-IA.com » dans le prompt de l'expert", async () => {
+    const vus: string[] = [];
+    const appel: AppelModele = async (req) => {
+      vus.push(req.system, req.user);
+      return {
+        texte: JSON.stringify({ verdict: "ok", notes: notes(), corrections: [] }),
+        coutUsd: 0.2,
+      };
+    };
+    await critiquerArticle(entree(), appel, new CompteurCout());
+    expect(vus.join("\n")).toContain("Axion-IA.com");
+    for (const p of vus) expect(p).not.toMatch(/Axion-IA(?!\.com)/);
+  });
+});
