@@ -184,6 +184,8 @@ export interface EntreeStrateg {
   /** Une donnée réelle et agrégée d'Axion-IA existe (type D) ; sinon D est indisponible. */
   readonly donneePropreDisponible: boolean;
   readonly urlSite: string;
+  /** Hôtes du site acceptés en URL absolue (lot 6) ; absent = hôtes d'origine. */
+  readonly hotesSite?: ReadonlyArray<string>;
 }
 
 export interface StructureBrief {
@@ -288,7 +290,7 @@ const SYSTEM = [
   "Réserve dès le brief au moins 2 apports originaux distincts parmi : A exemple type étiqueté (jamais un client réel), B chiffre sourcé, C angle PME française (droit, obligations, calendrier), D donnée propre Axion-IA.com (seulement si fournie).",
   "Règles de marque :\n- " + REGLES_MARQUE_PROMPT,
   CONSIGNE_DONNEES,
-  'Réponds uniquement par un objet JSON (verdict "brief", "pas_d_angle" ou "intention_hors_article" ; champs intention, sousIntention, gabaritCible, motCle, h1, lecteur, angleUnique, lacunesConcurrents, pagesLues[{url,format}], questions[{question,origine,reference,principale}], faitsACollecter, planHn[{type,intitule,question,blocAttendu}], faqPrevue, apportsReserves[{type,description}], appelAction "diagnostic" ou "journee-ia", liensInternes, cluster, requetesSecondaires, champSemantique, entites).',
+  'Réponds uniquement par un objet JSON (verdict "brief", "pas_d_angle" ou "intention_hors_article" ; champs intention, sousIntention, gabaritCible, motCle, h1, lecteur, angleUnique, lacunesConcurrents, pagesLues[{url,format}], questions[{question,origine,reference,principale}], faitsACollecter, planHn[{type,intitule,question,blocAttendu}], faqPrevue, apportsReserves[{type,description}], appelAction "diagnostic" ou "journee-ia" (identifiants internes : ne les écris jamais dans le texte, aucun titre, aucune phrase ne les reprend), liensInternes, cluster, requetesSecondaires, champSemantique, entites).',
 ].join("\n\n");
 
 const norme = (s: string) =>
@@ -461,10 +463,11 @@ function valider(
   let s: Sortie = sortieBrute;
   if (avecPagesReelles(e)) {
     const avant = sortieBrute.liensInternes ?? [];
-    const gardes = retirerLiensHorsListe(avant, [
-      ...e.pagesReelles!,
-      ...(e.contextePlan?.liensInternes ?? []),
-    ]);
+    const gardes = retirerLiensHorsListe(
+      avant,
+      [...e.pagesReelles!, ...(e.contextePlan?.liensInternes ?? [])],
+      e.hotesSite,
+    );
     if (gardes.length < avant.length) {
       console.warn(
         JSON.stringify({
@@ -481,7 +484,9 @@ function valider(
     s = {
       ...sortieBrute,
       liensInternes: [
-        ...new Set(sortieBrute.liensInternes.map((l) => normaliserLienInterne(l) ?? l)),
+        ...new Set(
+          sortieBrute.liensInternes.map((l) => normaliserLienInterne(l, e.hotesSite) ?? l),
+        ),
       ],
     };
   }

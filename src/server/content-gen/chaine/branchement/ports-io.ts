@@ -8,7 +8,9 @@
  * Contrat « stub.invalid » (ADR 0026) : sous l'URL factice du build, rien ne part.
  */
 
+import { existsSync } from "node:fs";
 import { lookup } from "node:dns/promises";
+import { join } from "node:path";
 import { isIP } from "node:net";
 import { prisma } from "@/lib/prisma";
 import { sendTelegram } from "@/lib/telegram";
@@ -49,6 +51,9 @@ import { BlogClaudeRefusError } from "../../providers/blog-claude-ledger";
 import { PlafondAtteintError, type AppelModele } from "../roles/commun";
 import { ChaineEteinteError } from "../roles/interrupteur";
 import { pagesProchesDuTitre } from "../roles/pages-reelles";
+import { hotesSiteChaine, pagesReellesActif } from "./pages-reelles-env";
+// Même mécanisme que le lot 5 (titres-2027), non dupliqué.
+import { pageExiste } from "../../../../../scripts/contenu/titres-2027-vers-ts.mjs";
 import { creerAppelModeleChaine } from "./appel-modele-io";
 import { contenuPorteDepuisEntree, sortiePorteDepuisVerdict } from "./porte-adaptateur";
 
@@ -543,6 +548,11 @@ export const NB_REPORTS_CARTE_MAX = 3;
 export const MESSAGE_CARTE_INDISPONIBLE = "carte des requêtes indisponible";
 
 /** Ports réels pour un job de génération du plan 365 (voie API). */
+/** Les routes vivantes se lisent dans les sources : absentes (image sans `src/app`), pas de contrôle plutôt qu'une liste vide. */
+function sourcesRoutesPresentes(): boolean {
+  return existsSync(join(process.cwd(), "src/app/[locale]"));
+}
+
 export async function creerPortsChaine(jobId: string, contentType: string): Promise<PortsChaine> {
   // Lecture PARESSEUSE : une carte vide ou illisible ne bloque que l'étape brief (seule à lire la
   // carte). La voie dépôt (relecture) et les reprises à brief déjà payé n'en dépendent pas : l'erreur
@@ -570,7 +580,17 @@ export async function creerPortsChaine(jobId: string, contentType: string): Prom
     urlSite,
     urlCouvrante: (requete) => carteOuLever().proprietaire(requete),
     pageProprietaire: (requete) => carteOuLever().proprietaire(requete),
-    pagesReelles: (titre) => pagesProchesDuTitre(carteOuLever().carte, titre),
+    hotesSite: hotesSiteChaine(),
+    pagesReelles: (titre) =>
+      pagesProchesDuTitre(
+        carteOuLever().carte,
+        titre,
+        undefined,
+        pagesReellesActif() && sourcesRoutesPresentes()
+          ? (chemin) => pageExiste(chemin) === true
+          : undefined,
+        hotesSiteChaine(),
+      ),
     testerLien: (url) => testerLienExterne(url),
     appelerPorte: (entree) => appelerPorteReelle(jobId, contentType, entree),
     enregistrerRefus: (l) => enregistrerRefus(jobId, l),
