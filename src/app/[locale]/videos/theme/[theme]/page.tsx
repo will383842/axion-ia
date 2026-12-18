@@ -3,6 +3,7 @@
  * (jamais de page mince) ou pour un thème hors de la liste fermée. Intro éditoriale de
  * 150 mots et plus, pages liées. Zéro JS client.
  */
+import { filVideos } from "@/lib/videos/fil-ariane";
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
@@ -72,16 +73,11 @@ export default async function PageTheme({ params }: Props) {
           titre: t.def.titreSeo ?? `Vidéos ${t.def.libelle}`,
           description: t.def.description,
           videos: t.videos,
-          fil: [
-            { name: "Vidéos", href: "/fr/videos" },
-            { name: t.def.libelle, href: `/fr/videos/theme/${t.def.slug}` },
-          ],
+          fil: filVideos({ niveau: "theme", slug: t.def.slug, libelle: t.def.libelle }),
         })}
       />
       <div className="mx-auto w-full max-w-5xl px-4 py-8 md:py-12">
-        <FilAriane
-          etapes={[{ libelle: "Vidéos", href: "/fr/videos" }, { libelle: t.def.libelle }]}
-        />
+        <FilAriane fil={filVideos({ niveau: "theme", slug: t.def.slug, libelle: t.def.libelle })} />
         <EnteteListe titre={t.def.titreSeo ?? `Vidéos ${t.def.libelle}`} intro={t.def.intro} />
         <GrilleVideos videos={t.videos} />
         <ListesProches pages={listesProches({ type: "theme", slug: t.def.slug }, t.toutes)} />

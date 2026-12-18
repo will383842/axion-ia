@@ -2,12 +2,13 @@
  * Page de série /fr/videos/serie/[serie] (lot W3). 404 sous 3 épisodes publiés (décision
  * D3, le même seuil que les thèmes). Épisodes dans l'ordre de leur rang. Zéro JS client.
  */
+import { filVideos } from "@/lib/videos/fil-ariane";
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/marketing/JsonLd";
-import { EnteteListe, GrilleVideos } from "@/components/videos/ListesVideos";
+import { EnteteListe, FilAriane, GrilleVideos } from "@/components/videos/ListesVideos";
 import { routing } from "@/i18n/routing";
 import { buildProductMetadata, SITE_URL } from "@/lib/seo";
 import { buildListeVideosJsonLd } from "@/lib/seo/video-jsonld";
@@ -61,13 +62,11 @@ export default async function PageSerie({ params }: Props) {
           titre: `Série vidéo : ${g.titre}`,
           description,
           videos: g.videos,
-          fil: [
-            { name: "Vidéos", href: "/fr/videos" },
-            { name: g.titre, href: `/fr/videos/serie/${g.slug}` },
-          ],
+          fil: filVideos({ niveau: "serie", slug: g.slug, libelle: g.titre }),
         })}
       />
       <div className="mx-auto w-full max-w-5xl px-4 py-8 md:py-12">
+        <FilAriane fil={filVideos({ niveau: "serie", slug: g.slug, libelle: g.titre })} />
         <EnteteListe titre={`Série : ${g.titre}`} intro={description} />
         <GrilleVideos videos={g.videos} />
       </div>
