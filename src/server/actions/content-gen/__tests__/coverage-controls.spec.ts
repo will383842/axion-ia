@@ -22,6 +22,7 @@ const revalidatePathMock = vi.fn();
 const headersMock = vi.fn();
 const queueAddMock = vi.fn();
 const queueRemoveRepeatableMock = vi.fn();
+const contentGenConfigUpsertMock = vi.fn(async (_a: unknown) => ({ key: "k" }));
 
 vi.mock("@/auth", () => ({ auth: () => authMock() }));
 
@@ -39,7 +40,7 @@ vi.mock("@/lib/prisma", () => ({
     },
     contentGenConfig: {
       findUnique: vi.fn(async () => null),
-      upsert: vi.fn(async () => ({ key: "k" })),
+      upsert: (args: unknown) => contentGenConfigUpsertMock(args),
     },
     contentGenAuditLog: {
       create: vi.fn(async () => ({ id: "audit-1" })),
@@ -388,6 +389,7 @@ describe("launchCampaign / resumeCampaign — date de début", () => {
   it("reprise avec une date de début future et jamais démarrée : programmée (scheduled)", async () => {
     campaignFindUniqueMock.mockResolvedValue({
       pausedAt: null,
+      status: "paused",
       startDate: FUTURE_DATE,
       startedAt: null,
     });
@@ -398,6 +400,7 @@ describe("launchCampaign / resumeCampaign — date de début", () => {
   it("reprise d'une campagne déjà démarrée (startedAt) : running, même si la date de début est future", async () => {
     campaignFindUniqueMock.mockResolvedValue({
       pausedAt: new Date(),
+      status: "paused",
       startDate: FUTURE_DATE,
       startedAt: new Date(Date.now() - 3_600_000),
     });
@@ -408,6 +411,7 @@ describe("launchCampaign / resumeCampaign — date de début", () => {
   it("reprise sans date future : running", async () => {
     campaignFindUniqueMock.mockResolvedValue({
       pausedAt: null,
+      status: "paused",
       startDate: PAST_DATE,
       startedAt: null,
     });
@@ -418,7 +422,7 @@ describe("launchCampaign / resumeCampaign — date de début", () => {
 
 describe("pauseCampaign — recurringSchedule cleanup", () => {
   it("appelle removeRepeatable si campagne a recurringSchedule", async () => {
-    campaignFindUniqueMock.mockResolvedValue({ recurringSchedule: "0 9 * * 1" });
+    campaignFindUniqueMock.mockResolvedValue({ recurringSchedule: "0 9 * * 1", status: "running" });
     await pauseCampaign("campaign-1");
     expect(queueRemoveRepeatableMock).toHaveBeenCalledWith(
       "campaign-campaign-1-recurring",
@@ -461,5 +465,44 @@ describe("lot F2 — resumeCampaign gardée sur le statut lu", () => {
       message: "Cette campagne n'existe plus.",
     });
     expect(campaignUpdateManyMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("pause / reprise : seulement depuis le bon statut, jamais d'exception", () => {
+  it.each(["cancelled", "completed"])("pause d'une campagne lue %s : refus lisible", async (st) => {
+    campaignFindUniqueMock.mockResolvedValue({ recurringSchedule: null, status: st });
+    const r = await pauseCampaign("campaign-1");
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.message).toContain("Rechargez la page");
+    expect(campaignUpdateManyMock).not.toHaveBeenCalled();
+  });
+
+  it.each(["cancelled", "completed"])(
+    "reprise d'une campagne lue %s : refus lisible, aucune écriture ni historique",
+    async (st) => {
+      campaignFindUniqueMock.mockResolvedValue({
+        pausedAt: new Date(),
+        startDate: null,
+        startedAt: null,
+        status: st,
+      });
+      const r = await resumeCampaign("campaign-1");
+      expect(r.ok).toBe(false);
+      if (!r.ok) expect(r.message).toContain("Rechargez la page");
+      expect(campaignUpdateManyMock).not.toHaveBeenCalled();
+      expect(contentGenConfigUpsertMock).not.toHaveBeenCalled();
+    },
+  );
+
+  it("garde échouée (0 ligne) : campaign_pause_history n'est pas écrite", async () => {
+    campaignFindUniqueMock.mockResolvedValue({
+      pausedAt: new Date(),
+      startDate: null,
+      startedAt: null,
+      status: "paused",
+    });
+    campaignUpdateManyMock.mockResolvedValue({ count: 0 });
+    expect((await resumeCampaign("campaign-1")).ok).toBe(false);
+    expect(contentGenConfigUpsertMock).not.toHaveBeenCalled();
   });
 });

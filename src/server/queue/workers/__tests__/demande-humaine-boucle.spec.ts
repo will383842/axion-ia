@@ -162,6 +162,62 @@ describe("boucle qualité : demande humaine", () => {
     expect(h.log.mock.calls[0]![0]).toMatchObject({ level: "error", jobId: "job-1" });
   });
 
+  it("essais au plafond (max = 2) : une demande humaine neuve part (max + 1), l'essai est compté", async () => {
+    h.jobFindUnique.mockResolvedValue(jobEnBase({ qualityImprovementAttempts: 2 }));
+    await passer();
+    expect(h.add).toHaveBeenCalledTimes(1);
+    expect(h.add.mock.calls[0]![2]).toEqual({ jobId: "content-gen-improve-3-job-1" });
+    expect(h.reviewArticle).not.toHaveBeenCalled();
+  });
+
+  it("à max + 1 essais faits : demande humaine refusée, needs_review, rien n'est envoyé", async () => {
+    h.jobFindUnique.mockResolvedValue(jobEnBase({ qualityImprovementAttempts: 3 }));
+    await passer();
+    expect(h.add).not.toHaveBeenCalled();
+    expect(h.jobUpdate).toHaveBeenCalledWith({
+      where: { id: "job-1" },
+      data: { status: "needs_review" },
+    });
+  });
+
+  it("boucle automatique (fiche pending) : toujours arrêtée à max, pas de max + 1", async () => {
+    h.reviewFindUnique.mockResolvedValue({
+      status: "pending",
+      reviewNotes: null,
+      reviewedAt: null,
+    });
+    h.jobFindUnique.mockResolvedValue(jobEnBase({ qualityImprovementAttempts: 2 }));
+    await passer();
+    expect(h.reviewArticle).not.toHaveBeenCalled();
+    expect(h.add).not.toHaveBeenCalled();
+    expect(h.jobUpdate).toHaveBeenCalledWith({
+      where: { id: "job-1" },
+      data: { status: "needs_review" },
+    });
+  });
+
+  it("rejeu, essais au plafond et marqueur présent : rien recompté, même clé, pas de needs_review", async () => {
+    h.jobFindUnique.mockResolvedValue(
+      jobEnBase({
+        qualityImprovementAttempts: 3, // max + 1 : l'essai de la demande est déjà compté
+        outputJsonRaw: { title: "T", judgeIssues: texteDemande(DEMANDE_LE, CONSIGNE) },
+      }),
+    );
+    await passer();
+    expect(h.jobUpdateMany).not.toHaveBeenCalled();
+    expect(h.jobUpdate).not.toHaveBeenCalled();
+    expect(h.add.mock.calls[0]![2]).toEqual({ jobId: "content-gen-improve-3-job-1" });
+  });
+
+  it("échec d'envoi et job annulé entre-temps (0 ligne) : la fiche n'est pas remise en pending", async () => {
+    h.add.mockRejectedValue(new Error("redis coupé"));
+    h.jobUpdateMany
+      .mockResolvedValueOnce({ count: 1 }) // essai compté
+      .mockResolvedValueOnce({ count: 0 }); // retrait du job : annulé entre-temps
+    await passer();
+    expect(h.reviewUpdateMany).not.toHaveBeenCalled();
+  });
+
   it("sans demande humaine (fiche pending) : comportement inchangé, le juge est appelé", async () => {
     h.reviewFindUnique.mockResolvedValue({
       status: "pending",

@@ -1020,7 +1020,13 @@ export async function requestEdits(id: string, comment: string): Promise<Resulta
   // Sprint Final P1-3 — Zod runtime validation.
   ReviewIdSchema.parse(id);
   ReviewNotesRequiredSchema.parse(comment);
-  if (comment.trim().length < 10) throw new Error("comment_required");
+  if (comment.trim().length < 10) {
+    return {
+      ok: false,
+      message:
+        "La consigne est trop courte : détaillez la modification demandée (10 caractères minimum).",
+    };
+  }
 
   try {
     const review = await prisma.reviewQueue.findUnique({
@@ -1074,9 +1080,11 @@ export async function requestEdits(id: string, comment: string): Promise<Resulta
     // 56 jobs figés depuis le 20/07 constatés en prod).
     const queue = getImproverQueue();
     if (!queue) {
-      throw new Error(
-        "redis_indisponible : impossible d'enfiler la demande de modifications — rien n'a été modifié.",
-      );
+      return {
+        ok: false,
+        message:
+          "La file de réécriture est indisponible : la demande n'a pas pu partir. Rien n'a été modifié, réessayez plus tard.",
+      };
     }
 
     // Deux demandes simultanées : seule la première change la fiche (gardée sur « en attente »),

@@ -46,10 +46,11 @@ describe("refusDemande", () => {
     expect(refusDemande({ ...base, depenseMoisUsd: 100 })).toBe(
       MESSAGES_REFUS_DEMANDE.budgetAtteint,
     ));
-  it("essais épuisés (3 pour un guide pilier)", () => {
-    expect(refusDemande({ ...base, essaisFaits: 2 })).toBe(MESSAGES_REFUS_DEMANDE.essaisEpuises);
-    expect(refusDemande({ ...base, contentType: "guide_pilier", essaisFaits: 2 })).toBeNull();
-    expect(refusDemande({ ...base, contentType: "guide_pilier", essaisFaits: 3 })).toBe(
+  it("essais : une demande humaine a droit à max + 1 (accepté à max, refusé à max + 1)", () => {
+    expect(refusDemande({ ...base, essaisFaits: 2 })).toBeNull(); // max = 2 : accepté
+    expect(refusDemande({ ...base, essaisFaits: 3 })).toBe(MESSAGES_REFUS_DEMANDE.essaisEpuises);
+    expect(refusDemande({ ...base, contentType: "guide_pilier", essaisFaits: 3 })).toBeNull();
+    expect(refusDemande({ ...base, contentType: "guide_pilier", essaisFaits: 4 })).toBe(
       MESSAGES_REFUS_DEMANDE.essaisEpuises,
     );
   });

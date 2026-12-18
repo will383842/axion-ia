@@ -42,7 +42,10 @@ import {
   replierEnRelectureHumaine,
 } from "@/server/content-gen/chaine/branchement/repli-depot-io";
 import { CREATEUR_DEPOT } from "@/server/content-gen/depot/depot";
-import { statutSortieSelonFiche } from "@/server/content-gen/quality/demande-humaine-io";
+import {
+  rendreFicheALaRelecture,
+  statutSortieSelonFiche,
+} from "@/server/content-gen/quality/demande-humaine-io";
 import { chaineDoitTraiter } from "@/server/content-gen/chaine/branchement/selection";
 import {
   chaineTraiteCeJob,
@@ -1157,9 +1160,11 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
         });
         await compterDepenseReprise();
         if (reprise && (avant.issue === "relecture_humaine" || avant.issue === "plafond")) {
-          await prisma.reviewQueue
-            .create({ data: { jobId: contentGenJobId, status: "pending" } })
-            .catch(() => undefined);
+          if (!(await rendreFicheALaRelecture(contentGenJobId).catch(() => false))) {
+            await prisma.reviewQueue
+              .create({ data: { jobId: contentGenJobId, status: "pending" } })
+              .catch(() => undefined);
+          }
         } else {
           await libererVerrouMotCle();
         }
@@ -1289,9 +1294,11 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
         });
         await compterDepenseReprise();
         if (reprise) {
-          await prisma.reviewQueue
-            .create({ data: { jobId: contentGenJobId, status: "pending" } })
-            .catch(() => undefined);
+          if (!(await rendreFicheALaRelecture(contentGenJobId).catch(() => false))) {
+            await prisma.reviewQueue
+              .create({ data: { jobId: contentGenJobId, status: "pending" } })
+              .catch(() => undefined);
+          }
         } else {
           await libererVerrouMotCle();
         }
@@ -1340,15 +1347,17 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
             },
           });
           if (reprise) {
-            await creerFicheRelecture(
-              prisma,
-              contentGenJobId,
-              { status: "pending" },
-              (message, e) =>
-                logStepError(contentGenJobId, "error", message, {
-                  error_name: e instanceof Error ? e.name : "Unknown",
-                }),
-            );
+            if (!(await rendreFicheALaRelecture(contentGenJobId).catch(() => false))) {
+              await creerFicheRelecture(
+                prisma,
+                contentGenJobId,
+                { status: "pending" },
+                (message, e) =>
+                  logStepError(contentGenJobId, "error", message, {
+                    error_name: e instanceof Error ? e.name : "Unknown",
+                  }),
+              );
+            }
           } else {
             await libererVerrouMotCle();
           }
@@ -2654,6 +2663,8 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
         ...(coutEchecUsd !== undefined ? { costUsd: coutEchecUsd } : {}),
       },
     });
+    // Régénération demandée par un humain qui échoue : la fiche ne reste pas bloquée en needs_edits.
+    await rendreFicheALaRelecture(contentGenJobId).catch(() => undefined);
     // P1-17 — alerte batch fail : si 5 jobs failed consécutifs sur même type
     // (5 dernières heures), trigger Telegram pour pause manuelle Will.
     try {

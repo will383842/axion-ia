@@ -109,7 +109,7 @@ describe("requestEdits — refus AVANT tout changement d'état", () => {
     ],
     [
       "essais épuisés",
-      () => reviewFindUnique.mockResolvedValue(fiche({ qualityImprovementAttempts: 2 })),
+      () => reviewFindUnique.mockResolvedValue(fiche({ qualityImprovementAttempts: 3 })),
       "Le nombre de réécritures autorisées est atteint. Corrigez à la main ou rejetez.",
     ],
     [
@@ -144,12 +144,37 @@ describe("requestEdits — refus AVANT tout changement d'état", () => {
     },
   );
 
-  it("un guide pilier a droit à 3 essais : 2 essais faits ne refusent pas", async () => {
+  it("à max essais faits, la demande humaine est acceptée (max + 1)", async () => {
+    reviewFindUnique.mockResolvedValue(fiche({ qualityImprovementAttempts: 2 }));
+    expect(await requestEdits("rev-1", COMMENT)).toEqual({ ok: true });
+    expect(queueAdd).toHaveBeenCalledTimes(1);
+  });
+
+  it("un guide pilier a droit à 3 essais + 1 : 3 essais faits ne refusent pas", async () => {
     reviewFindUnique.mockResolvedValue(
-      fiche({ contentType: "guide_pilier", qualityImprovementAttempts: 2 }),
+      fiche({ contentType: "guide_pilier", qualityImprovementAttempts: 3 }),
     );
     expect(await requestEdits("rev-1", COMMENT)).toEqual({ ok: true });
     expect(queueAdd).toHaveBeenCalledTimes(1);
+  });
+
+  it("consigne trop courte : refus lisible, aucune exception, rien changé", async () => {
+    const r = await requestEdits("rev-1", "court");
+    expect(r.ok).toBe(false);
+    expect(r).toMatchObject({ message: expect.stringContaining("trop courte") });
+    expect(reviewUpdateMany).not.toHaveBeenCalled();
+    expect(queueAdd).not.toHaveBeenCalled();
+  });
+
+  it("file Redis absente : refus lisible, aucune exception, fiche inchangée", async () => {
+    // La file est un singleton de module : on recharge `review` sans REDIS_URL.
+    vi.resetModules();
+    delete process.env.REDIS_URL;
+    const { requestEdits: sansFile } = await import("../review");
+    const r = await sansFile("rev-1", COMMENT);
+    expect(r.ok).toBe(false);
+    expect(transaction).not.toHaveBeenCalled();
+    expect(reviewUpdateMany).not.toHaveBeenCalled();
   });
 
   it("sans refus : la fiche passe en needs_edits et la demande part", async () => {

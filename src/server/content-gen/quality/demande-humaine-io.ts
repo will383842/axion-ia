@@ -45,6 +45,39 @@ const objet = (v: unknown): Record<string, unknown> =>
   v !== null && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
 
 /**
+ * Rend la fiche à la relecture : `needs_edits` → `pending`, relecteur et date effacés. À appeler
+ * quand une régénération demandée par un humain s'arrête sans produire de nouvel article.
+ * Rend `true` si une fiche a été remise en attente (sinon : pas de fiche bloquée, rien à faire).
+ */
+export async function rendreFicheALaRelecture(jobId: string): Promise<boolean> {
+  const r = await prisma.reviewQueue.updateMany({
+    where: { jobId, status: "needs_edits" },
+    data: { status: "pending", reviewedBy: null, reviewedAt: null },
+  });
+  return r.count > 0;
+}
+
+/** Demande humaine en cours sur ce job (fiche `needs_edits` avec consigne), sinon `null`. */
+export async function lireDemandeHumaine(
+  jobId: string,
+): Promise<{ reviewedAt: Date; reviewNotes: string } | null> {
+  const fiche = await prisma.reviewQueue.findUnique({
+    where: { jobId },
+    select: { status: true, reviewNotes: true, reviewedAt: true },
+  });
+  if (
+    !fiche ||
+    fiche.status !== "needs_edits" ||
+    !fiche.reviewedAt ||
+    !fiche.reviewNotes ||
+    fiche.reviewNotes.trim().length === 0
+  ) {
+    return null;
+  }
+  return { reviewedAt: fiche.reviewedAt, reviewNotes: fiche.reviewNotes };
+}
+
+/**
  * Appelée par la boucle qualité après la lecture du job et ses gardes. Si la fiche est
  * `needs_edits` avec une consigne : PAS de juge ; la consigne est posée dans `judgeIssues`
  * (marqueur daté), UN essai est compté et UNE régénération part avec la clé de cet essai.
@@ -105,14 +138,17 @@ export async function appliquerDemandeHumaine(
       { jobId: `content-gen-improve-${essai}-${job.id}` },
     );
   } catch (err) {
-    await prisma.contentGenJob.updateMany({
+    const retire = await prisma.contentGenJob.updateMany({
       where: { id: job.id, status: "quality_improving" },
       data: { status: "needs_review" },
     });
-    await prisma.reviewQueue.updateMany({
-      where: { jobId: job.id, status: "needs_edits" },
-      data: { status: "pending", reviewedBy: null, reviewedAt: null },
-    });
+    // Le job a pu être annulé entre-temps : on ne touche alors pas à la fiche.
+    if (retire.count > 0) {
+      await prisma.reviewQueue.updateMany({
+        where: { jobId: job.id, status: "needs_edits" },
+        data: { status: "pending", reviewedBy: null, reviewedAt: null },
+      });
+    }
     await logGeneration({
       jobId: job.id,
       level: "error",

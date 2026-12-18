@@ -13,8 +13,11 @@
  */
 
 import { QUALITY_LOOP_DEFAUTS } from "@/server/content-gen/quality/reglages-boucle-defauts";
-import { essaisMaximum } from "@/server/content-gen/quality/demande-humaine";
-import { appliquerDemandeHumaine } from "@/server/content-gen/quality/demande-humaine-io";
+import { demandeDejaPosee, essaisMaximum } from "@/server/content-gen/quality/demande-humaine";
+import {
+  appliquerDemandeHumaine,
+  lireDemandeHumaine,
+} from "@/server/content-gen/quality/demande-humaine-io";
 import { verifierConditionsAvantPorte } from "@/server/content-gen/plan-365/publication-auto";
 import { Queue, Worker, type Job } from "bullmq";
 import { reporterPourCoupeCircuit } from "./lib-pause-coupe-circuit";
@@ -289,6 +292,22 @@ async function processJob(job: Job<QualityImproveJobPayload>): Promise<void> {
     return reporterPourCoupeCircuit(job);
   }
 
+  const dbJob = await prisma.contentGenJob.findUnique({ where: { id: contentGenJobId } });
+  if (!dbJob) throw new Error(`ContentGenJob ${contentGenJobId} not found`);
+
+  // Rejeu d'une demande humaine DÉJÀ prise en charge (marqueur présent) : traité AVANT les contrôles
+  // de réglage, de budget et de plafond, qui ne doivent pas le faire basculer en needs_review.
+  // Rien n'est recompté ; la même clé de file est renvoyée.
+  const demande =
+    dbJob.status === "quality_improving" ? await lireDemandeHumaine(contentGenJobId) : null;
+  if (
+    demande &&
+    demandeDejaPosee(dbJob.outputJsonRaw, demande.reviewedAt) &&
+    (await appliquerDemandeHumaine(dbJob, getContentGenQueue()))
+  ) {
+    return;
+  }
+
   const settings = await readContentGenConfig<QualityLoopSettings>(
     "quality_loop",
     QUALITY_LOOP_DEFAUTS,
@@ -321,14 +340,14 @@ async function processJob(job: Job<QualityImproveJobPayload>): Promise<void> {
     return;
   }
 
-  const dbJob = await prisma.contentGenJob.findUnique({ where: { id: contentGenJobId } });
-  if (!dbJob) throw new Error(`ContentGenJob ${contentGenJobId} not found`);
-
   // D2 (décision Will 2026-05-21) : 3 itérations pour guide_pilier + landing_ville,
   // 2 pour les autres types (cohérence coût/qualité).
   const effectiveMaxAttempts = essaisMaximum(dbJob.contentType, settings.maxAttemptsAuto);
 
-  if (dbJob.qualityImprovementAttempts >= effectiveMaxAttempts) {
+  // Une demande humaine (needs_edits avec consigne) a droit à UNE réécriture de plus ; la boucle
+  // automatique reste arrêtée à `effectiveMaxAttempts`.
+  const plafond = effectiveMaxAttempts + (demande ? 1 : 0);
+  if (dbJob.qualityImprovementAttempts >= plafond) {
     // Cap atteint → bascule needs_review pour décision manuelle Will
     await prisma.contentGenJob.update({
       where: { id: contentGenJobId },
@@ -339,7 +358,7 @@ async function processJob(job: Job<QualityImproveJobPayload>): Promise<void> {
       jobId: contentGenJobId,
       level: "warn",
       step: "quality_loop_cap_reached",
-      message: `Cap auto ${effectiveMaxAttempts} atteint (score ${previousScore}, type ${dbJob.contentType}). Manual review.`,
+      message: `Cap ${plafond} atteint (score ${previousScore}, type ${dbJob.contentType}). Manual review.`,
     });
     return;
   }

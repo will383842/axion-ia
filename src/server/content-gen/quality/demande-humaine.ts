@@ -74,7 +74,8 @@ export function refusDemande(e: EntreeRefusDemande): string | null {
   if (!e.reglages.enabled) return MESSAGES_REFUS_DEMANDE.boucleDesactivee;
   if (e.depenseMoisUsd >= e.reglages.monthlyBudgetCapUsd)
     return MESSAGES_REFUS_DEMANDE.budgetAtteint;
-  if (e.essaisFaits >= essaisMaximum(e.contentType, e.reglages.maxAttemptsAuto)) {
+  // Une demande humaine a droit à UNE réécriture de plus que la boucle automatique (max + 1).
+  if (e.essaisFaits >= essaisMaximum(e.contentType, e.reglages.maxAttemptsAuto) + 1) {
     return MESSAGES_REFUS_DEMANDE.essaisEpuises;
   }
   return null;

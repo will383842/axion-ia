@@ -496,6 +496,54 @@ describe("worker content-gen : restes de la relecture (3e passe)", () => {
   });
 });
 
+describe("worker content-gen : fiche needs_edits rendue à la relecture (reprise demandée par un humain)", () => {
+  const rendue = {
+    where: { jobId: "job-1", status: "needs_edits" },
+    data: { status: "pending", reviewedBy: null, reviewedAt: null },
+  };
+  beforeEach(() => {
+    h.prisma.reviewQueue.updateMany.mockReset().mockResolvedValue({ count: 1 });
+    h.prisma.reviewQueue.create.mockClear();
+  });
+
+  it("arrêt de l'équipe avant écriture (plafond) : la fiche repasse en pending, pas de création", async () => {
+    await jobEnReprise();
+    h.state.depasseDepuis = 2; // reprise : début (1), plafond avant le stratège (2) → arrêt « plafond »
+    await lancer();
+    expect(sortiePersistee("needs_review")).toBeDefined();
+    expect(h.ordre).toEqual([]);
+    expect(h.prisma.reviewQueue.updateMany).toHaveBeenCalledWith(rendue);
+    expect(h.prisma.reviewQueue.create).not.toHaveBeenCalled();
+  });
+
+  it("plafond de l'équipe à la première écriture : la fiche repasse en pending, pas de création", async () => {
+    await jobEnReprise();
+    h.state.depasseDepuis = 4; // écriture (4) : arrêt de `premiereEcriture`, après le stratège
+    await lancer();
+    expect(h.ordre).not.toContain("generateur");
+    expect(sortiePersistee("needs_review")).toBeDefined();
+    expect(h.prisma.reviewQueue.updateMany).toHaveBeenCalledWith(rendue);
+    expect(h.prisma.reviewQueue.create).not.toHaveBeenCalled();
+  });
+
+  it("plafond du job (BudgetJobEpuiseError, équipe éteinte) : la fiche repasse en pending", async () => {
+    process.env["CONTENT_EQUIPE_EDITORIALE"] = "false";
+    await jobEnReprise();
+    h.state.cout = 1000;
+    await lancer();
+    expect(sortiePersistee("needs_review")).toBeDefined();
+    expect(h.prisma.reviewQueue.updateMany).toHaveBeenCalledWith(rendue);
+    expect(h.prisma.reviewQueue.create).not.toHaveBeenCalled();
+  });
+
+  it("échec définitif (failed) d'une régénération : la fiche n'est pas laissée en needs_edits", async () => {
+    await jobEnReprise();
+    await lancerEtCapter();
+    expect(sortiePersistee("failed")).toBeDefined();
+    expect(h.prisma.reviewQueue.updateMany).toHaveBeenCalledWith(rendue);
+  });
+});
+
 describe("worker content-gen : circuit complet (équipe allumée)", () => {
   beforeEach(() => {
     h.state.generateur = "ok";
