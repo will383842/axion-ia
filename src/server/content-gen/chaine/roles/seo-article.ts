@@ -213,7 +213,7 @@ export function controlerSeo(e: EntreeSeo): ConstatSeo[] {
   }
 
   if (
-    /\bAxion[\s-]?IA\b(?!\.com)/i.test(
+    new RegExp(MARQUE.source, "i").test(
       textesDe(article.directAnswer + " " + article.bodyHtml + " " + faqTexte),
     )
   ) {
@@ -232,8 +232,22 @@ export function controlerSeo(e: EntreeSeo): ConstatSeo[] {
 function textesDe(html: string): string {
   return html
     .split(/(<[^>]+>)/)
-    .filter((s) => !s.startsWith("<"))
+    .map((s, i, tous) => ({ s, code: dansCode(tous, i) }))
+    .filter(({ s, code }) => !s.startsWith("<") && !code)
+    .map(({ s }) => s)
     .join(" ");
+}
+
+/** Vrai si le segment d'index `i` est entre <code>/<pre> ouvrants et fermants (exemples de code). */
+function dansCode(segments: ReadonlyArray<string>, i: number): boolean {
+  let profondeur = 0;
+  for (let k = 0; k < i; k++) {
+    const m = /^<(\/?)(code|pre)\b/i.exec(segments[k]!);
+    if (m === null) continue;
+    profondeur += m[1] === "/" ? -1 : 1;
+    if (profondeur < 0) profondeur = 0;
+  }
+  return profondeur > 0;
 }
 
 /** Seules les corrections ciblées (section connue) : jamais de « global ». */
@@ -246,12 +260,15 @@ export function versCorrections(constats: ReadonlyArray<ConstatSeo>): Correction
   return out;
 }
 
-const MARQUE = /\bAxion[\s-]?IA\b(?!\.com)/gi;
+/** Ni « .com », ni suite de domaine (« .fr »), ni suffixe (« -pro », « IAx ») : un point final reste une marque. */
+const MARQUE = /\bAxion[\s-]?IA\b(?![\w-]|\.\w)/gi;
 
 /** « Axion IA » / « Axion-IA » → « Axion-IA.com » dans les nœuds texte seulement. Idempotent. */
 export function normaliserMarque(html: string): string {
   return html
     .split(/(<[^>]+>)/)
-    .map((s) => (s.startsWith("<") ? s : s.replace(MARQUE, "Axion-IA.com")))
+    .map((s, i, tous) =>
+      s.startsWith("<") || dansCode(tous, i) ? s : s.replace(MARQUE, "Axion-IA.com"),
+    )
     .join("");
 }
