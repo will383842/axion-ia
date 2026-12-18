@@ -9,6 +9,10 @@ import {
   libelleInstructionIA,
   libelleTypeContenu,
 } from "@/components/admin/content-gen/template-labels";
+import { redirect } from "next/navigation";
+import { cheminSuiviJob } from "@/server/content-gen/queue/lancement-manuel-messages";
+import { FormulaireAvecRefus } from "@/components/admin/content-gen/FormulaireAvecRefus";
+import type { ResultatAction } from "@/server/actions/content-gen/_roles";
 import { enqueueDirectGen } from "@/server/actions/content-gen/enqueue";
 import { upsertTemplate } from "@/server/actions/content-gen/templates";
 import {
@@ -46,12 +50,14 @@ interface TemplateData {
 
 interface Props {
   template: TemplateData;
+  adminPrefix: string;
   versions?: ReadonlyArray<VersionAffichee>;
   peutRestaurer?: boolean;
 }
 
 export function TemplatesEditV2({
   template,
+  adminPrefix,
   versions = [],
   peutRestaurer = false,
 }: Props): React.ReactElement {
@@ -91,16 +97,22 @@ export function TemplatesEditV2({
     });
   }
 
-  async function testTemplate(formData: FormData) {
+  async function testTemplate(
+    _etat: ResultatAction | null,
+    formData: FormData,
+  ): Promise<ResultatAction | null> {
     "use server";
     const intent = (formData.get("intent") as SearchIntent | null) ?? "informational";
     const ville = formData.get("ville") ? String(formData.get("ville")).trim() : "";
-    await enqueueDirectGen({
+    const res = await enqueueDirectGen({
       contentType: template.contentType,
       targetSearchIntent: intent,
       templateId: id,
       ...(ville ? { anchorVilleSlug: ville } : {}),
     });
+    if (!res.ok) return res;
+    // Succès : on va voir le job lancé (avant, rien ne se passait à l'écran).
+    redirect(cheminSuiviJob(adminPrefix, res.jobId, res.dejaLance));
   }
 
   async function restaurer(historyId: string) {
@@ -125,52 +137,7 @@ export function TemplatesEditV2({
         <p className="admin-meta-block">
           Lance 1 job de génération qui réutilise ce template. Anti-doublon 60 s.
         </p>
-        <form action={testTemplate} className="admin-filters-grid">
-          <div className="admin-field">
-            <label htmlFor="test-intent" className="admin-label">
-              Intention
-            </label>
-            <select
-              id="test-intent"
-              name="intent"
-              defaultValue="informational"
-              className="admin-input"
-            >
-              {/* B5 (CONTENT-GEN-UX 2026) — toutes les valeurs de l'enum Prisma
-                  SearchIntent (8), libellés FR clairs. Avant : seuls 5 intents,
-                  dont `commercial_investigation` que la validation Zod rejetait. */}
-              <option value="informational">Informationnelle</option>
-              <option value="commercial_investigation">Comparaison / avant-achat</option>
-              <option value="transactional">Transactionnelle</option>
-              <option value="navigational">Navigationnelle</option>
-              <option value="local">Locale (ville)</option>
-              <option value="voice_search">Recherche vocale</option>
-              <option value="ai_overview">Aperçu IA (Google AI Overview)</option>
-              <option value="featured_snippet">Extrait optimisé (position 0)</option>
-            </select>
-          </div>
-          <div className="admin-field">
-            <label htmlFor="test-ville" className="admin-label">
-              Ville (slug, optionnel)
-            </label>
-            <input
-              id="test-ville"
-              name="ville"
-              type="text"
-              placeholder="ex: lyon"
-              className="admin-input"
-            />
-          </div>
-          <div className="admin-filters-actions">
-            <SubmitButton
-              variant="primary"
-              pendingLabel="Mise en file…"
-              ariaLabel="Lancer un test de cette instruction IA"
-            >
-              Tester avec cette instruction
-            </SubmitButton>
-          </div>
-        </form>
+        <TesterGabaritForm action={testTemplate} />
       </AdminCard>
 
       <AdminCard className="mb-[var(--space-admin-5)]">
@@ -186,5 +153,56 @@ export function TemplatesEditV2({
         />
       </AdminCard>
     </AdminPageShell>
+  );
+}
+
+/** Formulaire « Tester avec cette instruction » : le refus de lancement s'affiche dans le formulaire. */
+export function TesterGabaritForm({
+  action,
+}: {
+  readonly action: (etat: ResultatAction | null, fd: FormData) => Promise<ResultatAction | null>;
+}): React.ReactElement {
+  return (
+    <FormulaireAvecRefus action={action} className="admin-filters-grid">
+      <div className="admin-field">
+        <label htmlFor="test-intent" className="admin-label">
+          Intention
+        </label>
+        <select id="test-intent" name="intent" defaultValue="informational" className="admin-input">
+          {/* B5 (CONTENT-GEN-UX 2026) — toutes les valeurs de l'enum Prisma
+                  SearchIntent (8), libellés FR clairs. Avant : seuls 5 intents,
+                  dont `commercial_investigation` que la validation Zod rejetait. */}
+          <option value="informational">Informationnelle</option>
+          <option value="commercial_investigation">Comparaison / avant-achat</option>
+          <option value="transactional">Transactionnelle</option>
+          <option value="navigational">Navigationnelle</option>
+          <option value="local">Locale (ville)</option>
+          <option value="voice_search">Recherche vocale</option>
+          <option value="ai_overview">Aperçu IA (Google AI Overview)</option>
+          <option value="featured_snippet">Extrait optimisé (position 0)</option>
+        </select>
+      </div>
+      <div className="admin-field">
+        <label htmlFor="test-ville" className="admin-label">
+          Ville (slug, optionnel)
+        </label>
+        <input
+          id="test-ville"
+          name="ville"
+          type="text"
+          placeholder="ex: lyon"
+          className="admin-input"
+        />
+      </div>
+      <div className="admin-filters-actions">
+        <SubmitButton
+          variant="primary"
+          pendingLabel="Mise en file…"
+          ariaLabel="Lancer un test de cette instruction IA"
+        >
+          Tester avec cette instruction
+        </SubmitButton>
+      </div>
+    </FormulaireAvecRefus>
   );
 }
