@@ -179,7 +179,7 @@ export const PAGE: PageSurMesure = ({ m, fp }) => {
         />
       </View>
       <View style={{ position: "absolute", left: 0, top: mm(fp + H - HAUTEUR_PIED) }}>
-        <Pied t={t} fp={fp} />
+        <Pied t={t} fp={fp} sansApporteur={m.sansApporteur} />
       </View>
     </View>
   );
