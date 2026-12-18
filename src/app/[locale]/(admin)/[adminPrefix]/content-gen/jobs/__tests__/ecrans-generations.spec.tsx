@@ -98,6 +98,14 @@ describe("liste des générations : adresse tolérante", () => {
     expect(html).toContain("Aucune génération ne correspond à ces filtres.");
   });
 
+  it("?page=99 avec des générations : la page n'existe pas, lien vers la page 1", async () => {
+    m.listJobs.mockResolvedValue({ rows: [], total: 12, page: 99, totalPages: 1 });
+    const html = await rendreListe({ page: "99", status: "failed" });
+    expect(html).toContain("Cette page n&#x27;existe pas");
+    expect(html).not.toContain("Aucune génération — lancez-en une");
+    expect(html).toContain('href="/fr/admin/content-gen/jobs?status=failed"');
+  });
+
   it("filtre actif et des lignes présentes : pas de « aucune ne correspond »", async () => {
     m.listJobs.mockResolvedValue({ ...VIDE, total: 3 });
     const html = await rendreListe({ status: "failed" });

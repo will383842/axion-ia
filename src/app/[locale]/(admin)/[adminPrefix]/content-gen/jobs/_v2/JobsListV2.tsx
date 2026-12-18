@@ -107,6 +107,21 @@ export async function JobsListV2({
   ]);
 
   const base = `/fr/${adminPrefix}/content-gen/jobs`;
+  const filtresSansPage = new URLSearchParams();
+  for (const cle of [
+    "status",
+    "contentType",
+    "templateId",
+    "serviceSector",
+    "anchorVilleSlug",
+    "search",
+    "dateDebut",
+    "dateFin",
+  ]) {
+    const v = sp[cle];
+    if (typeof v === "string" && v !== "") filtresSansPage.set(cle, v);
+  }
+  const lienPage1 = filtresSansPage.size > 0 ? `${base}?${filtresSansPage.toString()}` : base;
 
   async function retryAll() {
     "use server";
@@ -406,7 +421,17 @@ export async function JobsListV2({
       </AdminCard>
 
       <AdminCard variant="compact">
-        {result.rows.length === 0 ? (
+        {result.rows.length === 0 && result.total > 0 ? (
+          <AdminEmptyState
+            title="Cette page n'existe pas."
+            description={`Il y a ${result.total} génération${result.total > 1 ? "s" : ""} sur ${result.totalPages} page${result.totalPages > 1 ? "s" : ""} seulement.`}
+            primaryAction={
+              <Link href={lienPage1} className="admin-button-secondary">
+                Revenir à la page 1
+              </Link>
+            }
+          />
+        ) : result.rows.length === 0 ? (
           <AdminEmptyState
             title={
               filtreActif && result.total === 0
