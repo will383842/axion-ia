@@ -12,6 +12,7 @@
  * pour identifier patterns de re-prompt utiles.
  */
 
+import { QUALITY_LOOP_DEFAUTS } from "@/server/content-gen/quality/reglages-boucle-defauts";
 import { verifierConditionsAvantPorte } from "@/server/content-gen/plan-365/publication-auto";
 import { Queue, Worker, type Job } from "bullmq";
 import { reporterPourCoupeCircuit } from "./lib-pause-coupe-circuit";
@@ -286,13 +287,10 @@ async function processJob(job: Job<QualityImproveJobPayload>): Promise<void> {
     return reporterPourCoupeCircuit(job);
   }
 
-  const settings = await readContentGenConfig<QualityLoopSettings>("quality_loop", {
-    enabled: true,
-    minScoreThreshold: 75,
-    targetScore: 85,
-    maxAttemptsAuto: 2,
-    monthlyBudgetCapUsd: 100,
-  });
+  const settings = await readContentGenConfig<QualityLoopSettings>(
+    "quality_loop",
+    QUALITY_LOOP_DEFAUTS,
+  );
 
   if (!settings.enabled) {
     await prisma.contentGenJob.update({

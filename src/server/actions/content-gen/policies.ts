@@ -10,6 +10,7 @@
 
 "use server";
 
+import { QUALITY_LOOP_DEFAUTS } from "@/server/content-gen/quality/reglages-boucle-defauts";
 import * as Sentry from "@sentry/nextjs";
 
 import { revalidatePath } from "next/cache";
@@ -522,13 +523,8 @@ export interface QualityLoopSettings {
   readonly monthlyBudgetCapUsd: number;
 }
 
-const QUALITY_LOOP_DEFAULTS: QualityLoopSettings = {
-  enabled: true,
-  minScoreThreshold: 60, // D-P5-2 Sprint P5 follow-up : 60/100 conforme décision Will
-  targetScore: 80,
-  maxAttemptsAuto: 2,
-  monthlyBudgetCapUsd: 100,
-};
+// Défauts PARTAGÉS avec le worker de boucle et les actions de relecture (75/85).
+const QUALITY_LOOP_DEFAULTS: QualityLoopSettings = QUALITY_LOOP_DEFAUTS;
 
 export async function getQualityLoop(): Promise<QualityLoopSettings> {
   // Fix 2026-08-15 (audit e2e, E5) — endpoint POST public sans garde sinon.
