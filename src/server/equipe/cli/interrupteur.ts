@@ -19,6 +19,7 @@ import {
   CLES_EQUIPE,
   ecrireInterrupteurEquipe,
   lireInterrupteursEquipe,
+  refusPrerequisAllumage,
   REGLAGES_EQUIPE,
   type CleEquipe,
   type CleReglageEquipe,
@@ -172,6 +173,13 @@ export async function lancer(
     return 0;
   }
   const cleEquipe = cle as CleEquipe | CleReglageEquipe;
+  if (actif) {
+    const refus = await refusPrerequisAllumage(cleEquipe, (c) => lireInterrupteursEquipe(c));
+    if (refus) {
+      sortie(refus);
+      return 1;
+    }
+  }
   const avant = (await lireInterrupteursEquipe([cleEquipe]))[cleEquipe];
   sortie(`${cle} : actuellement ${avant.actif ? "allumé" : "éteint"}.`);
   if (!appliquer) {
