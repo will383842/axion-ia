@@ -17,7 +17,12 @@ import { CONTENT_TYPE_LABELS_FR, JOB_STATUS_LABELS_FR } from "./admin-labels";
 import { SERVICE_SECTORS } from "./editorial-mix-rules";
 import { lireJour } from "./jobs-period";
 
-type Adresse = Readonly<Record<string, string | undefined>>;
+/** Un paramètre répété (`?a=1&a=2`) arrive en tableau : seules les chaînes sont lues. */
+type Adresse = Readonly<Record<string, string | ReadonlyArray<string> | undefined>>;
+
+function chaine(valeur: string | ReadonlyArray<string> | undefined): string | undefined {
+  return typeof valeur === "string" && valeur ? valeur : undefined;
+}
 
 export interface FiltresJobsLus {
   readonly status?: ContentGenJobStatus;
@@ -53,19 +58,25 @@ function parmi<T extends string>(
   return permis.find((p) => p === valeur);
 }
 
-function texteBorne(valeur: string | undefined, max: number): string | undefined {
-  return valeur && valeur.length <= max ? valeur : undefined;
+function texteBorne(
+  valeur: string | ReadonlyArray<string> | undefined,
+  max: number,
+): string | undefined {
+  const v = chaine(valeur);
+  return v && v.length <= max ? v : undefined;
 }
 
 const STATUTS = Object.keys(JOB_STATUS_LABELS_FR) as ReadonlyArray<ContentGenJobStatus>;
 const TYPES = Object.keys(CONTENT_TYPE_LABELS_FR) as ReadonlyArray<ContentType>;
 
 export function lireFiltresJobs(sp: Adresse): LectureFiltresJobs {
-  const status = parmi(sp["status"], STATUTS);
-  const contentType = parmi(sp["contentType"], TYPES);
-  const serviceSector = parmi(sp["serviceSector"], SERVICE_SECTORS);
-  const dateDebut = lireJour(sp["dateDebut"]) ? sp["dateDebut"] : undefined;
-  const dateFin = lireJour(sp["dateFin"]) ? sp["dateFin"] : undefined;
+  const status = parmi(chaine(sp["status"]), STATUTS);
+  const contentType = parmi(chaine(sp["contentType"]), TYPES);
+  const serviceSector = parmi(chaine(sp["serviceSector"]), SERVICE_SECTORS);
+  const jourDebut = chaine(sp["dateDebut"]);
+  const jourFin = chaine(sp["dateFin"]);
+  const dateDebut = jourDebut && lireJour(jourDebut) ? jourDebut : undefined;
+  const dateFin = jourFin && lireJour(jourFin) ? jourFin : undefined;
   // Bornes alignées sur la validation de `listJobs` : trop long = ignoré, jamais une erreur.
   const templateId = texteBorne(sp["templateId"], 64);
   const anchorVilleSlug = texteBorne(sp["anchorVilleSlug"], 120);
@@ -79,7 +90,7 @@ export function lireFiltresJobs(sp: Adresse): LectureFiltresJobs {
     ...(search ? { search } : {}),
     ...(dateDebut ? { dateDebut } : {}),
     ...(dateFin ? { dateFin } : {}),
-    page: lirePage(sp["page"]),
+    page: lirePage(chaine(sp["page"])),
   };
   const { page: _page, ...sansPage } = filtres;
   return { filtres, filtreActif: Object.keys(sansPage).length > 0 };

@@ -409,7 +409,7 @@ export async function JobsListV2({
         {result.rows.length === 0 ? (
           <AdminEmptyState
             title={
-              filtreActif
+              filtreActif && result.total === 0
                 ? "Aucune génération ne correspond à ces filtres."
                 : "Aucune génération — lancez-en une depuis le tableau de bord."
             }

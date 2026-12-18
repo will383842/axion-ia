@@ -111,7 +111,10 @@ function marques(job: JobData): { idempotencyKey: string | null; inputPayload: u
 
 function phraseSansRejeu(job: JobData): string {
   if ((job.idempotencyKey ?? "").startsWith(PREFIXE_CLE_PLAN_365)) {
-    return "Ce sujet se relance depuis l'écran Plan 365.";
+    // Un sujet réussi ou en cours ne « se relance » pas : la phrase n'a de sens qu'après un échec.
+    return job.status === "failed" || job.status === "cancelled"
+      ? "Ce sujet se relance depuis l'écran Plan 365."
+      : "";
   }
   if (estJobPorteur(marques(job))) {
     return "Cette ligne sert seulement à réserver la dépense : elle ne se relance pas.";
@@ -177,7 +180,9 @@ export function JobDetailV2({ job, adminPrefix, dejaLancee = false }: Props): Re
                 </ConfirmSubmitButton>
               </FormulaireAvecRefus>
             ) : null}
-            {jobSansRejeu ? <p className="admin-meta-block">{phraseSansRejeu(job)}</p> : null}
+            {jobSansRejeu && phraseSansRejeu(job) ? (
+              <p className="admin-meta-block">{phraseSansRejeu(job)}</p>
+            ) : null}
             {isRunning ? (
               <FormulaireAvecRefus action={cancel}>
                 <ConfirmSubmitButton

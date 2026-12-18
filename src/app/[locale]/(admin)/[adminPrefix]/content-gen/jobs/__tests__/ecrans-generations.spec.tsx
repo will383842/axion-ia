@@ -74,6 +74,16 @@ describe("liste des générations : adresse tolérante", () => {
     expect(html).not.toContain("Aucune génération ne correspond à ces filtres.");
   });
 
+  it("un paramètre répété (tableau) ne fait pas tomber l'écran", async () => {
+    await rendreListe({
+      search: ["a", "b"] as unknown as string,
+      status: ["failed", "running"] as unknown as string,
+    });
+    const f = filtresEnvoyes();
+    expect(f).not.toHaveProperty("search");
+    expect(f).not.toHaveProperty("status");
+  });
+
   it("des valeurs connues passent", async () => {
     await rendreListe({ status: "failed", contentType: "blog_article", serviceSector: "audits" });
     expect(filtresEnvoyes()).toMatchObject({
@@ -86,6 +96,12 @@ describe("liste des générations : adresse tolérante", () => {
   it("liste vide avec un filtre actif : phrase dédiée", async () => {
     const html = await rendreListe({ status: "failed" });
     expect(html).toContain("Aucune génération ne correspond à ces filtres.");
+  });
+
+  it("filtre actif et des lignes présentes : pas de « aucune ne correspond »", async () => {
+    m.listJobs.mockResolvedValue({ ...VIDE, total: 3 });
+    const html = await rendreListe({ status: "failed" });
+    expect(html).not.toContain("Aucune génération ne correspond à ces filtres.");
   });
 
   it("confirmation de « Relancer tous les échecs » : coût écrit en dur", async () => {
@@ -142,6 +158,18 @@ describe("détail d'une génération", () => {
     const html = detail({ idempotencyKey: "plan365:v1:C002" });
     expect(html).not.toContain("Rejouer");
     expect(html).toContain("Ce sujet se relance depuis l&#x27;écran Plan 365.");
+  });
+
+  it("job du plan 365 réussi : pas de « Rejouer », pas de phrase sur Plan 365", () => {
+    const html = detail({ idempotencyKey: "plan365:v1:C002", status: "published" });
+    expect(html).not.toContain("Rejouer");
+    expect(html).not.toContain("Plan 365");
+  });
+
+  it("job du plan 365 annulé : la phrase s'affiche", () => {
+    expect(detail({ idempotencyKey: "plan365:v1:C002", status: "cancelled" })).toContain(
+      "Plan 365",
+    );
   });
 
   it("job porteur : pas de « Rejouer »", () => {
