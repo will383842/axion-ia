@@ -385,7 +385,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
   let etat: EtatContenu = "besoin";
   /** SEO : une seule tentative de correction ; chaque constat n'est journalisé qu'une fois. */
   let seoReecritureTentee = false;
-  const seoJournalises = new Set<string>();
+  let seoJournalises = new Set<string>();
   /**
    * Passe SEO SEULE (aucune autre correction en attente) : copie de l'article d'avant la passe et
    * constats appliqués. Tant qu'elle est posée, un défaut SEO ne doit jamais coûter l'article.
@@ -731,7 +731,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           (renvoi.length > 0 || reecritures + 1 < MAX_REECRITURES);
         // Constats recalculés à chaque passage : ceux qui ont disparu sont oubliés.
         const presents = new Set(seo.map((c) => `${c.code}:${String(c.section)}`));
-        for (const k of [...seoJournalises]) if (!presents.has(k)) seoJournalises.delete(k);
+        seoJournalises = new Set([...seoJournalises].filter((k) => presents.has(k)));
         for (const c of seo) {
           const cle = `${c.code}:${String(c.section)}`;
           if (seoJournalises.has(cle)) continue;
@@ -1058,7 +1058,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
   const signalees: CorrectionARelire[] = [];
   /** Corrections SEO du dernier passage seulement (recalculées à chaque passage). */
   let seoSignalees: CorrectionARelire[] = [];
-  const seoJournalises = new Set<string>();
+  let seoJournalises = new Set<string>();
 
   const journal = (e: EtatContenu, detail?: string) =>
     ecrire(() =>
@@ -1270,7 +1270,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
       });
       // Constats recalculés à chaque passage : ceux qui ont disparu sont retirés.
       const presents = new Set(constatsSeo.map((c) => `${c.code}:${String(c.section)}`));
-      for (const k of [...seoJournalises]) if (!presents.has(k)) seoJournalises.delete(k);
+      seoJournalises = new Set([...seoJournalises].filter((k) => presents.has(k)));
       for (const c of constatsSeo) {
         const cle = `${c.code}:${String(c.section)}`;
         if (seoJournalises.has(cle)) continue;
