@@ -146,9 +146,9 @@ describe("écriture", () => {
   });
 });
 
-it("(10) 45 clés, toutes préfixées equipe.", () => {
+it("(10) 43 clés, toutes préfixées equipe.", () => {
   const v = Object.values(CLES_EQUIPE);
-  expect(v.length).toBe(45);
+  expect(v.length).toBe(43);
   expect(v).toContain("equipe.apporteur_affiche_journee_ia");
   expect(v).toContain("equipe.kit_google_fiche_officielle");
   expect(v).toContain("equipe.page_fondateur_v2");
@@ -183,13 +183,9 @@ describe("socle page provisoire, affectation et suivi : cinq interrupteurs ÉTEI
   });
 });
 
-describe("demandes de clients, régime garde : trois interrupteurs ÉTEINTS par défaut", () => {
-  const NOUVEAUX = [
-    "equipe.garde_demandes",
-    "equipe.garde_temoin_client",
-    "equipe.indisponibilites",
-  ] as const;
-  it("les trois clés existent, avec un libellé, et ne font pas partie de l'allumage des pages", () => {
+describe("demandes de clients, offre de priorité : un interrupteur ÉTEINT par défaut", () => {
+  const NOUVEAUX = ["equipe.garde_demandes"] as const;
+  it("la clé existe, avec un libellé, et ne font pas partie de l'allumage des pages", () => {
     const v = Object.values(CLES_EQUIPE) as string[];
     for (const k of NOUVEAUX) {
       expect(v).toContain(k);

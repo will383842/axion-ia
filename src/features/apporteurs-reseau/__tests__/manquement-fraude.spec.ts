@@ -32,10 +32,15 @@ const etat = vi.hoisted(() => ({
   appelsR2: 0,
   pdfEchoue: false,
   piecesIllisibles: false,
+  neeDUneAcceptation: false,
 }));
 
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: unknown) => v }));
 vi.mock("../signaler", () => ({ signalerErreurReseau: vi.fn() }));
+vi.mock("../offre-acceptee", async (orig) => ({
+  ...(await orig<typeof import("../offre-acceptee")>()),
+  presentationNeeDUneAcceptation: vi.fn(async () => etat.neeDUneAcceptation),
+}));
 vi.mock("@/lib/destinataires-internes", () => ({
   destinataireAlertesInternes: () => "alertes@exemple.fr",
 }));
@@ -227,10 +232,25 @@ beforeEach(() => {
   etat.appelsR2 = 0;
   etat.pdfEchoue = false;
   etat.piecesIllisibles = false;
+  etat.neeDUneAcceptation = false;
   oublierPiecesFigeesDisponible();
 });
 
 describe("manquement ou fraude (art. 4.5 bis)", () => {
+  it("T3 (c) : aucun constat 3.7 sur une réservation née de l'acceptation d'une offre (vaut échange, avenant [X].3)", async () => {
+    etat.neeDUneAcceptation = true;
+    etat.lignes = [ligne("c1", "due")];
+    const r = await constater();
+    expect(r).toEqual({
+      ok: false,
+      message: "Demande faite depuis la page : vaut échange (avenant [X].3).",
+    });
+    // Rien ne bouge : ni statut, ni commission, ni journal, ni e-mail.
+    expect(etat.lignes[0]!.statut).toBe("due");
+    expect(etat.journal).toHaveLength(0);
+    expect(etat.envoyes).toHaveLength(0);
+  });
+
   it("les faits sont obligatoires : sans eux, rien ne bouge", async () => {
     etat.lignes = [ligne("c1", "due")];
     expect(await constater("court")).toMatchObject({ ok: false });

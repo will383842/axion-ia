@@ -12,12 +12,14 @@ import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-
 import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
+import { rappelGardeActif } from "@/server/equipe/demandes/rappel-garde";
 
 import { VueDemandesV10 } from "../_v10/VueDemandesV10";
 import { Coquille, EcranEtat } from "../Coquille";
 import { EspaceCadre } from "../EspaceCadre";
 import { TEXTES } from "../textes";
-import { absencesAllumees, avecGardes, gardeAllumee } from "./garde-lecture";
+import { CaseRappelGarde } from "./CaseRappelGarde";
+import { avecGardes, gardeAllumee } from "./garde-lecture";
 import { fenetreRappelAllumee, lireDemandesPourEspace } from "./lecture";
 import { TEXTES_DEMANDES } from "./textes-demandes";
 import type { DemandeEspace } from "./types";
@@ -62,6 +64,9 @@ export default async function DemandesPage({
     demandes = null;
   }
 
+  const avecOffres = demandes?.some((d) => d.garde) ?? false;
+  const rappelCoche = avecOffres ? await rappelGardeActif(dossier.id) : false;
+
   if (espaceV10Pour(dossier.id))
     return (
       <VueDemandesV10
@@ -69,7 +74,7 @@ export default async function DemandesPage({
         demandes={demandes}
         maintenant={maintenant}
         contexte={{ mode: "apporteur", id: dossier.id, jeton, base }}
-        avecAbsences={await absencesAllumees()}
+        rappelCoche={rappelCoche}
       />
     ); // V10 : interrupteur éteint = ce fichier tel quel
 
@@ -96,6 +101,11 @@ export default async function DemandesPage({
             base={base}
           />
         )}
+        {avecOffres ? (
+          <div className="mt-6">
+            <CaseRappelGarde id={dossier.id} jeton={jeton} coche={rappelCoche} />
+          </div>
+        ) : null}
         <p className="mt-6 text-[17px] font-bold">
           <a
             href={base}

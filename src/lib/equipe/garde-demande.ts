@@ -1,5 +1,7 @@
 /**
- * Calcul des heures de la règle des demandes (régime « garde », plan § 4, lot L1).
+ * Calcul des heures de l'offre de priorité des demandes (régime « garde », plan § 4, lot L1 ; offre depuis le 17/12/2026).
+ * L'heure limite est la durée de l'offre : 18 h le jour même si la demande arrive un jour ouvré de 9 h à 16 h, sinon 11 h le
+ * jour ouvré suivant (heure de Paris).
  *
  * Module pur : ni base, ni horloge (`maintenant` est toujours un paramètre), ni `server-only`.
  * Fuseau Europe/Paris, calendrier métropolitain (fériés d'Alsace-Moselle et d'outre-mer
@@ -20,20 +22,8 @@ export const RAPPEL_AVANT_MIN = 60;
 const PROMESSE_APRES_LIMITE_MIN = 60;
 /** Une demi-journée fermée commence à midi. */
 const MIDI = 12;
-const FIN_SECOND_ESSAI_MATIN = 12;
-const FIN_SECOND_ESSAI_APRES_MIDI = 18;
-const NB_JOURS_CRENEAUX = 2;
 /** Garde contre une erreur de calendrier : jamais plus de 15 jours civils parcourus. */
 const JOURS_MAX = 15;
-
-export const CRENEAU_PEU_IMPORTE = "peu_importe";
-
-export type CreneauClient = {
-  /** Code fermé : `AAAA-MM-JJ_matin`, `AAAA-MM-JJ_apres_midi` ou `peu_importe`. */
-  code: string;
-  jour: string | null;
-  moment: "matin" | "apres_midi" | null;
-};
 
 const FORMAT_PARIS = new Intl.DateTimeFormat("en-CA", {
   timeZone: "Europe/Paris",
@@ -125,33 +115,4 @@ export function promesseClient(limite: Date, demiJourneesFermees: readonly strin
     return parisA(jourOuvreApres(p.jour), MIDI);
   }
   return ajouterMinutesMurales(limite, PROMESSE_APRES_LIMITE_MIN);
-}
-
-/** Matin et après-midi des 2 jours ouvrés qui suivent le clic, plus « peu importe ». */
-export function creneauxClient(clicAt: Date): CreneauClient[] {
-  let jour = partiesParis(clicAt).jour;
-  const liste: CreneauClient[] = [];
-  for (let i = 0; i < NB_JOURS_CRENEAUX; i += 1) {
-    jour = jourOuvreApres(jour);
-    liste.push({ code: `${jour}_matin`, jour, moment: "matin" });
-    liste.push({ code: `${jour}_apres_midi`, jour, moment: "apres_midi" });
-  }
-  liste.push({ code: CRENEAU_PEU_IMPORTE, jour: null, moment: null });
-  return liste;
-}
-
-/**
- * Fin du second essai : fin du créneau choisi par le client (matin 12:00, après-midi 18:00) ;
- * sinon (« peu importe », absent, ou code qui n'est pas proposé pour ce clic) 18:00 du jour
- * ouvré suivant le clic.
- */
-export function finSecondEssai(clicAt: Date, creneau: string | null | undefined): Date {
-  const choisi = creneau ? creneauxClient(clicAt).find((c) => c.code === creneau) : undefined;
-  if (choisi?.jour && choisi.moment) {
-    return parisA(
-      choisi.jour,
-      choisi.moment === "matin" ? FIN_SECOND_ESSAI_MATIN : FIN_SECOND_ESSAI_APRES_MIDI,
-    );
-  }
-  return parisA(jourOuvreApres(partiesParis(clicAt).jour), FIN_SECOND_ESSAI_APRES_MIDI);
 }

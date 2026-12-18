@@ -1,5 +1,6 @@
-// Vue d'une demande gardée (lot L6) : tout ce que la carte affiche, calculé ici, sans base ni horloge
+// Vue d'une offre de priorité : tout ce que la carte affiche, calculé ici, sans base ni horloge
 // (`maintenant` est un paramètre). L'état vient de `etatGardeDepuisLigne` (dépôt de la garde).
+import { finReservation } from "@/features/apporteurs-reseau/regle-attribution";
 import {
   etatGardeDepuisLigne,
   type EtatGarde,
@@ -10,35 +11,33 @@ import { hhmm, jjmm, jourRelatif, numeroJourParis } from "./format";
 
 export const JOURS_RESERVATION = 60;
 
-/** Ce que la lecture rend pour une demande du régime garde (jamais pour un autre régime). */
-export interface GardeEspace extends LigneGarde {
-  /** Fin du blocage de déclaration, si la demande a été reprise. */
-  declarableLe: Date | null;
-}
+/** Ce que la lecture rend pour une demande du régime (jamais pour un autre régime). */
+export type GardeEspace = LigneGarde;
 
 export interface VueCarteGarde {
   etat: EtatGarde;
-  /** « 18 h 00 » (même jour) ou « demain 11 h 00 ». Seulement en état GARDEE. */
+  /** « 18 h 00 » (même jour) ou « jeudi 11 h 00 ». Seulement pendant l'offre. */
   limite: string | null;
-  /** « 2 h 15 » ; `null` hors état GARDEE ou si l'heure est passée. */
-  restant: string | null;
-  /** 0 à 100 : part de la garde encore devant nous (jauge qui se vide). */
-  pourcentRestant: number;
-  /** Point courant de la frise (0 à 3), `null` si la frise ne s'applique pas. */
+  /** Point courant de la frise (0 à 2), `null` si la frise ne s'applique pas. */
   pointFrise: number | null;
-  /** Les deux boutons ne s'affichent qu'en GARDEE, avant l'heure, et pour l'apporteur (pas en console). */
+  /** Le bouton ne s'affiche que pendant l'offre, avant l'heure, et pour l'apporteur (pas en console). */
   boutons: boolean;
   reserveeJusqua: Date | null;
-}
-
-function duree(minutes: number): string {
-  const m = Math.max(1, Math.round(minutes));
-  if (m < 60) return `${m} min`;
-  return `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}`;
+  /** Acceptée mais SIRET pas encore trouvé : jamais « réservée » avant l'identification. */
+  siretATrouver: boolean;
+  /** Acceptée, entreprise identifiée, mais la réservation existe déjà pour cet apporteur (demande en double). */
+  dejaReservee: boolean;
 }
 
 export function dansJours(d: Date, jours: number): Date {
   return new Date(d.getTime() + jours * 86_400_000);
+}
+
+/** « 18 h 00 » le jour même, sinon « jeudi 11 h 00 ». */
+export function limiteOffre(fin: Date, maintenant: Date): string {
+  return numeroJourParis(fin) === numeroJourParis(maintenant)
+    ? hhmm(fin)
+    : `${jourRelatif(fin, maintenant)} ${hhmm(fin)}`;
 }
 
 export function vueCarteGarde(
@@ -50,37 +49,25 @@ export function vueCarteGarde(
   const etat = etatGardeDepuisLigne(g);
   const fin = g.gardeJusquAt;
   const enCours = etat === "GARDEE" && fin !== null && fin.getTime() > maintenant.getTime();
-  let limite: string | null = null;
-  let restant: string | null = null;
-  let pourcentRestant = 0;
-  if (enCours && fin) {
-    limite =
-      numeroJourParis(fin) === numeroJourParis(maintenant)
-        ? hhmm(fin)
-        : `${jourRelatif(fin, maintenant)} ${hhmm(fin)}`;
-    restant = duree((fin.getTime() - maintenant.getTime()) / 60_000);
-    const total = Math.max(1, fin.getTime() - creeAt.getTime());
-    pourcentRestant = Math.min(
-      100,
-      Math.max(0, ((fin.getTime() - maintenant.getTime()) / total) * 100),
-    );
-  }
-  let pointFrise: number | null = null;
-  if (etat === "GARDEE") pointFrise = 1;
-  else if (etat === "RESERVEE" || etat === "RESERVEE_MESSAGE" || etat === "NOUS_ESSAYONS_AUSSI")
-    pointFrise = 2;
   return {
     etat,
-    limite,
-    restant,
-    pourcentRestant: Math.round(pourcentRestant),
-    pointFrise,
+    limite: enCours && fin ? limiteOffre(fin, maintenant) : null,
+    pointFrise: etat === "GARDEE" ? 1 : etat === "RESERVEE" ? 2 : null,
     boutons: enCours && peutAgir,
-    reserveeJusqua: pointFrise === 2 ? dansJours(creeAt, JOURS_RESERVATION) : null,
+    // Verdict n° 2 (B2) : « SIRET à trouver » se déduit de l'absence de SIREN, JAMAIS de l'absence de présentation
+    // (une demande en double sur une entreprise déjà réservée par l'apporteur n'est pas rattachée à une présentation).
+    siretATrouver: etat === "RESERVEE" && !g.siren,
+    dejaReservee: etat === "RESERVEE" && !!g.siren && g.presentationId === null,
+    // Avenant [X].4 : la réservation court depuis l'ACCEPTATION (même calcul que l'écriture : fin du 60e jour, le jour
+    // d'acceptation comptant pour le premier), jamais depuis la réception.
+    reserveeJusqua:
+      etat === "RESERVEE" && g.presentationId !== null
+        ? finReservation(g.rappelPersonneAt ?? creeAt)
+        : null,
   };
 }
 
-/** Pour la ligne « À faire maintenant » de l'accueil et le texte « Et si je ne clique pas ? ». */
+/** « 14/02/2027 » : date courte pour la réservation. */
 export function dateCourte(d: Date): string {
   return `${jjmm(d)}/${new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", year: "numeric" }).format(d)}`;
 }

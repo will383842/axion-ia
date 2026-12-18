@@ -60,19 +60,31 @@ interface Payload {
    * doublon). « Informé sans boutons » : ni heure limite, ni fenêtre de 4 h. Coordonnées chiffrées comme pour `gardeJusqu`.
    */
   repriseGarde?: boolean;
+  /**
+   * Régime garde, facultatif : pourquoi la demande est « informée sans boutons ». « doublon » = la même entreprise a de
+   * nouveau écrit (déjà offerte ou réservée pour cet apporteur) ; « occupee » (ou absent) = l'entreprise est occupée par
+   * un autre. Aucun des deux textes ne parle de prise en charge par la Société.
+   */
+  repriseMotif?: "doublon" | "occupee";
 }
 
-/** Texte de l'e-mail n° 1 du régime garde (`demandes-garde/emails.md`). */
+/**
+ * Texte de l'e-mail n° 1 de l'offre de priorité (`demandes-garde/emails.md`, version du 17/12/2026, corrigée par le
+ * verdict final G2 et G4) : AUCUNE coordonnée du client avant l'acceptation, et la caducité est la prise en charge
+ * ordinaire de l'article 3.5, « pas une pénalité ».
+ */
 const COPY_DEMANDE_VIA_PAGE_GARDE = {
-  intro: (entreprise: string, quand: string) =>
-    `${entreprise || "Une entreprise"} a écrit à Axion-IA.com depuis votre page${quand ? `, le ${quand}` : ""}.`,
-  gardee: (limite: string) =>
-    `L'entreprise est gardée pour vous jusqu'à ${limite}. Un rappel part une heure avant.`,
-  sansClic: (limite: string) =>
-    `Sans clic à ${limite}, Axion-IA.com appelle l'entreprise, sans commission pour vous sur elle.`,
+  intro: (entreprise: string, ville: string, quand: string) =>
+    `${entreprise || "Une entreprise"}${ville ? ` (${ville})` : ""} a écrit à Axion-IA.com depuis votre page${quand ? `, le ${quand}` : ""}.`,
+  rappelOui: "Cette entreprise a accepté d'être rappelée.",
+  rappelNon: "Cette entreprise n'a pas demandé à être rappelée par téléphone.",
+  offre: (limite: string) =>
+    `Vous pouvez prendre cette demande jusqu'à ${limite}. Si vous ne la prenez pas, Axion-IA.com s'en occupe ; ce n'est pas une pénalité.`,
   bouton: "Ouvrir la demande",
-  reprise:
-    "Axion-IA.com a repris cette demande et appelle l'entreprise, sans commission pour vous sur elle. Rien à faire de votre côté.",
+  repriseDoublon:
+    "Cette entreprise vous a de nouveau écrit depuis votre page. C'est la même offre que la précédente : elle est déjà offerte ou réservée pour vous, vous n'avez rien de plus à faire.",
+  repriseOccupee:
+    "Cette entreprise n'est pas disponible pour vous. Cela n'a aucune conséquence pour vous et ne touche pas vos autres entreprises.",
 } as const;
 
 /** Chiffré (`enc:v1:`) ou, pour une charge d'avant, en clair : jamais d'erreur au rendu. */
@@ -141,6 +153,11 @@ interface Props {
 
 const para = emailStyles.paragraphStyle;
 
+const texteReprise = (p: Payload): string =>
+  p.repriseMotif === "doublon"
+    ? COPY_DEMANDE_VIA_PAGE_GARDE.repriseDoublon
+    : COPY_DEMANDE_VIA_PAGE_GARDE.repriseOccupee;
+
 export function ApporteurDemandeViaPageEmail({ locale, payload }: Props) {
   const p = payload as Payload;
   const c = COPY_DEMANDE_VIA_PAGE;
@@ -160,22 +177,23 @@ export function ApporteurDemandeViaPageEmail({ locale, payload }: Props) {
       >
         <Text style={para}>{salut}</Text>
         <Text style={para}>{c.sans.intro(quand)}</Text>
-        <Text style={para}>
-          {p.repriseGarde === true ? COPY_DEMANDE_VIA_PAGE_GARDE.reprise : c.sans.explication}
-        </Text>
+        <Text style={para}>{p.repriseGarde === true ? texteReprise(p) : c.sans.explication}</Text>
       </EmailLayout>
     );
   }
 
   const entreprise = txt(p.entreprise);
   const siret = txt(p.siret, 40);
-  const contact = txt(lire(p.contactNom));
-  const telephone = txt(lire(p.contactTelephone), 40);
-  const email = txt(lire(p.contactEmail));
-  const ville = txt(p.ville);
-  const message = txt(lire(p.message), 2000);
   const garde = txt(p.gardeJusqu, 80);
   const repris = p.repriseGarde === true && !garde;
+  // Sous l'offre de priorité (garde ou reprise), aucune coordonnée n'est rendue, même présente dans une charge
+  // ancienne : elles ne viennent qu'après l'acceptation.
+  const sousOffre = Boolean(garde) || repris;
+  const contact = sousOffre ? "" : txt(lire(p.contactNom));
+  const telephone = sousOffre ? "" : txt(lire(p.contactTelephone), 40);
+  const email = sousOffre ? "" : txt(lire(p.contactEmail));
+  const ville = txt(p.ville);
+  const message = sousOffre ? "" : txt(lire(p.message), 2000);
   const fin = txt(p.fenetreFin, 20);
   const rappelFin = txt(p.fenetreRappelFin, 80);
   const href = txt(p.lienEspace, 600);
@@ -197,29 +215,41 @@ export function ApporteurDemandeViaPageEmail({ locale, payload }: Props) {
     >
       <Text style={para}>
         {garde || repris
-          ? `${salut} ${COPY_DEMANDE_VIA_PAGE_GARDE.intro(entreprise, quand)}`
+          ? `${salut} ${COPY_DEMANDE_VIA_PAGE_GARDE.intro(entreprise, ville, quand)}`
           : `${salut} ${c.avec.intro(entreprise, quand, rappelFin)}`}
       </Text>
-      <Text style={{ ...para, fontWeight: 600 }}>{c.avec.titreDemande}</Text>
-      {entreprise ? <Text style={para}>{c.avec.entreprise(entreprise, siret)}</Text> : null}
-      {contact ? <Text style={para}>{c.avec.contact(contact)}</Text> : null}
-      {telephone ? <Text style={para}>{c.avec.telephone(telephone)}</Text> : null}
-      {email ? <Text style={para}>{c.avec.email(email)}</Text> : null}
-      {ville ? <Text style={para}>{c.avec.ville(ville)}</Text> : null}
-      {p.rappelSouhaite === true ? <Text style={para}>{c.avec.rappel}</Text> : null}
-      {message ? <Text style={para}>{c.avec.message(message)}</Text> : null}
+      {sousOffre ? null : (
+        <>
+          <Text style={{ ...para, fontWeight: 600 }}>{c.avec.titreDemande}</Text>
+          {entreprise ? <Text style={para}>{c.avec.entreprise(entreprise, siret)}</Text> : null}
+          {contact ? <Text style={para}>{c.avec.contact(contact)}</Text> : null}
+          {telephone ? <Text style={para}>{c.avec.telephone(telephone)}</Text> : null}
+          {email ? <Text style={para}>{c.avec.email(email)}</Text> : null}
+          {ville ? <Text style={para}>{c.avec.ville(ville)}</Text> : null}
+          {p.rappelSouhaite === true ? <Text style={para}>{c.avec.rappel}</Text> : null}
+          {message ? <Text style={para}>{c.avec.message(message)}</Text> : null}
+        </>
+      )}
       {garde ? (
         <>
-          <Text style={para}>{COPY_DEMANDE_VIA_PAGE_GARDE.gardee(garde)}</Text>
-          <Text style={para}>{COPY_DEMANDE_VIA_PAGE_GARDE.sansClic(garde)}</Text>
+          <Text style={para}>
+            {p.rappelSouhaite === true
+              ? COPY_DEMANDE_VIA_PAGE_GARDE.rappelOui
+              : COPY_DEMANDE_VIA_PAGE_GARDE.rappelNon}
+          </Text>
+          <Text style={para}>{COPY_DEMANDE_VIA_PAGE_GARDE.offre(garde)}</Text>
         </>
       ) : repris ? (
-        <Text style={para}>{COPY_DEMANDE_VIA_PAGE_GARDE.reprise}</Text>
+        <Text style={para}>{texteReprise(p)}</Text>
       ) : (
         <Text style={para}>{fin ? c.avec.avecAvenant(fin) : c.avec.sansAvenant}</Text>
       )}
-      <Text style={para}>{c.avec.libre}</Text>
-      <Text style={para}>{c.avec.fins}</Text>
+      {sousOffre ? null : (
+        <>
+          <Text style={para}>{c.avec.libre}</Text>
+          <Text style={para}>{c.avec.fins}</Text>
+        </>
+      )}
     </EmailLayout>
   );
 }

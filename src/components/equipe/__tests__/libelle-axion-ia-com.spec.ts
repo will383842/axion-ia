@@ -21,7 +21,8 @@ describe("libellé « Axion-IA.com » du haut de page (GAB-2)", () => {
   });
 });
 
-// G3 : garde étendue aux sources vues par le client (pages équipe et demande, textes, e-mails).
+// G3 : garde étendue aux sources vues par le client (pages équipe, textes, e-mails). La page client
+// `src/app/[locale]/demande` a été supprimée avec l'offre de priorité (la PR 3990) : plus rien à y parcourir.
 // Sont ignorées : les lignes de commentaire (y compris `{/* … */}` et fin de ligne), « Axion IA SAS »
 // (raison sociale) et les fichiers de garde ou de saisie (liste de mots interdits, formulaires internes).
 // RESTE À FAIRE : `src/lib/email/templates/*` (e-mails client) contient encore « Axion IA » (texte à trancher par Will).
@@ -30,7 +31,6 @@ describe("libellé « Axion-IA.com » du haut de page (GAB-2)", () => {
 describe("mots interdits côté client (G3)", () => {
   const racines = [
     "src/components/equipe",
-    "src/app/[locale]/demande",
     "src/lib/equipe/reponse-courte.ts",
     "src/components/forms/FormulaireEcrireA.tsx",
   ];

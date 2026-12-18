@@ -184,6 +184,7 @@ import { PrismaClient } from "../../../prisma/generated/client";
 import { encryptPii } from "../../../src/lib/pii-crypto";
 import { hashEmailForLookup } from "../../../src/lib/security/email-hash";
 import { prisma as prismaApp } from "../../../src/lib/prisma";
+import { viderCacheInterrupteursEquipe } from "../../../src/server/equipe/interrupteurs";
 import { jetonDossier } from "../../../src/features/apporteurs-reseau/jeton";
 import { PIECES_POUR_SIGNER } from "../../../src/features/apporteurs-reseau/regles-dossier";
 import {
@@ -228,7 +229,6 @@ const INTERRUPTEURS = [
 const CLES_EQUIPE_ALLUMEES = [
   "equipe.ma_page_v2",
   "equipe.fenetre_rappel",
-  "equipe.indisponibilites",
   "equipe.acces_demandes_contact",
 ] as const;
 
@@ -1212,12 +1212,6 @@ const PAGES: PageDef[] = [
     neutre: "404",
   },
   {
-    nom: "absences",
-    charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/absences/page") as never,
-    temoin: "rend",
-    neutre: "404",
-  },
-  {
     nom: "outils",
     charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/outils/page") as never,
     temoin: "rend",
@@ -1502,6 +1496,8 @@ describe("isolation A/B : clic de garde, interrupteur « garde_demandes » ALLUM
         data: { key: CLE, value: { actif: true, depuis: "2026-01-01T00:00:00.000Z" } },
       });
     }
+    // Verdict n° 4 (point 3) : `interrupteurs.ts` garde l'état « éteint » en cache ; sans ce vidage, `gardeActive()` reste faux.
+    viderCacheInterrupteursEquipe();
     const dA = await demandesDe(A.id);
     const dB = await demandesDe(B.id);
     const limite = new Date(Date.now() + 3 * 3_600_000);
@@ -1515,7 +1511,7 @@ describe("isolation A/B : clic de garde, interrupteur « garde_demandes » ALLUM
       const avantLigneB = await demandesDe(B.id);
 
       await formulaireGarde(
-        formulaire({ id: A.id, jeton: A.jeton, demandeId: dB.id, choix: "joint" }),
+        formulaire({ id: A.id, jeton: A.jeton, demandeId: dB.id, choix: "acceptee" }),
       );
       expect(await instantane(B.id)).toEqual(avantB);
       expect(await demandesDe(B.id)).toEqual(avantLigneB);
@@ -1523,7 +1519,7 @@ describe("isolation A/B : clic de garde, interrupteur « garde_demandes » ALLUM
 
       // Témoin : avec SA demande, le clic écrit (sinon la preuve ci-dessus serait creuse).
       await formulaireGarde(
-        formulaire({ id: A.id, jeton: A.jeton, demandeId: dA.id, choix: "joint" }),
+        formulaire({ id: A.id, jeton: A.jeton, demandeId: dA.id, choix: "acceptee" }),
       );
       expect((await demandesDe(A.id)).rappelPersonneAt).not.toBeNull();
     } finally {
@@ -1532,6 +1528,8 @@ describe("isolation A/B : clic de garde, interrupteur « garde_demandes » ALLUM
         data: { regime: dA.regime, gardeJusquAt: null, rappelPersonneAt: null },
       });
       if (poseIci) await prisma.siteSetting.delete({ where: { key: CLE } });
+      // Le cache de 30 s garderait « allumé » pour le test suivant.
+      viderCacheInterrupteursEquipe();
     }
   });
 });
@@ -1938,7 +1936,7 @@ const ACTIONS: Action[] = [
     appel: async (c, donnees) => {
       const { indiquerClicGardeAction } = await import(`${D}/demandes/actions`);
       return indiquerClicGardeAction(
-        formulaire({ id: c.id, jeton: c.jeton, demandeId: donnees.demandeId!, issue: "joint" }),
+        formulaire({ id: c.id, jeton: c.jeton, demandeId: donnees.demandeId!, issue: "acceptee" }),
       );
     },
     attendu: (i) =>
@@ -1951,13 +1949,13 @@ const ACTIONS: Action[] = [
     appel: async (c, donnees) => {
       const { formulaireClicGarde } = await import(`${D}/demandes/actions`);
       return formulaireClicGarde(
-        formulaire({ id: c.id, jeton: c.jeton, demandeId: donnees.demandeId!, issue: "joint" }),
+        formulaire({ id: c.id, jeton: c.jeton, demandeId: donnees.demandeId!, issue: "acceptee" }),
       );
     },
     attendu: (i) => expect(i).toBe("undefined"),
     ecrit: false,
   },
-  // ── demandes/garde-actions.ts et absences/actions.ts (lot L6) ──────────────
+  // ── demandes/garde-actions.ts (lot L6) ──────────────
   {
     // Régime « garde » éteint dans ce banc : le témoin passe le contrôle du lien, rien n'est écrit.
     nom: "formulaireGarde",
@@ -1965,34 +1963,20 @@ const ACTIONS: Action[] = [
     appel: async (c, donnees) => {
       const { formulaireGarde } = await import(`${D}/demandes/garde-actions`);
       return formulaireGarde(
-        formulaire({ id: c.id, jeton: c.jeton, demandeId: donnees.demandeId!, choix: "joint" }),
+        formulaire({ id: c.id, jeton: c.jeton, demandeId: donnees.demandeId!, choix: "acceptee" }),
       );
     },
     attendu: (i) => expect(i).toBe("undefined"),
     ecrit: false,
   },
   {
-    nom: "formulaireAbsence",
+    // Écrit (choix de rappel de l'apporteur) quand le régime est allumé ; éteint dans ce banc : le témoin passe le
+    // contrôle du lien, rien n'est écrit, et le jeton de B ne peut rien écrire chez A (verdict n° 2, B5).
+    nom: "formulaireRappelGarde",
     famille: "signe",
     appel: async (c) => {
-      const { formulaireAbsence } = await import(`${D}/absences/actions`);
-      return formulaireAbsence(
-        formulaire({ id: c.id, jeton: c.jeton, debut: "2027-01-04", fin: "2027-01-15" }),
-      );
-    },
-    // Succès : l'action renvoie vers la page, qui affiche « Absence enregistrée » (`?r=ok`).
-    attendu: (i) =>
-      expect(i).toBe("LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/absences?r=ok"),
-    ecrit: true,
-  },
-  {
-    nom: "formulaireAnnulerAbsence",
-    famille: "signe",
-    appel: async (c) => {
-      const { formulaireAnnulerAbsence } = await import(`${D}/absences/actions`);
-      return formulaireAnnulerAbsence(
-        formulaire({ id: c.id, jeton: c.jeton, absenceId: randomUUID() }),
-      );
+      const { formulaireRappelGarde } = await import(`${D}/demandes/garde-actions`);
+      return formulaireRappelGarde(formulaire({ id: c.id, jeton: c.jeton, rappel: "1" }));
     },
     attendu: (i) => expect(i).toBe("undefined"),
     ecrit: false,
