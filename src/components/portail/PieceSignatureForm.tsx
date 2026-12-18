@@ -257,6 +257,10 @@ export interface PieceSignatureFormProps {
    * et envoi du code désactivés, aucune action serveur appelée. Absent = écran public inchangé.
    */
   apercu?: boolean;
+  /** Aperçu seulement : montre le bloc « code » même sans `demanderCodeAction` (jamais appelée). */
+  avecCode?: boolean;
+  /** Aperçu seulement : ligne de statut « le client verrait … » ajoutée au bandeau. */
+  apercuStatut?: string;
   /** Absente uniquement en mode aperçu. */
   signerAction?: (input: {
     token: string;
@@ -310,6 +314,8 @@ export function PieceSignatureForm({
   formules,
   declaration,
   apercu = false,
+  avecCode: avecCodeApercu = false,
+  apercuStatut,
   signerAction,
   demanderCodeAction,
 }: PieceSignatureFormProps): React.ReactElement {
@@ -331,7 +337,7 @@ export function PieceSignatureForm({
   // la modalité choisie n'a pas produit ce qu'elle doit produire. Sans le second
   // test, un clic sur un pavé vide enverrait `trace` sans image — et le service
   // refuserait en `image_requise`, message que personne ne saurait interpréter.
-  const avecCode = demanderCodeAction !== undefined;
+  const avecCode = demanderCodeAction !== undefined || (apercu && avecCodeApercu);
   const [code, setCode] = useState("");
   const avecDeclaration = declaration === true;
   const [nomSaisi, setNomSaisi] = useState("");
@@ -504,6 +510,11 @@ export function PieceSignatureForm({
           className="border-fg bg-bg sticky top-0 z-10 -mx-4 mb-6 border-b px-4 py-3 text-sm font-semibold"
         >
           APERÇU : rien n&apos;est enregistré ni envoyé
+          {apercuStatut !== undefined && (
+            <span className="mt-1 block font-normal" data-testid="statut-apercu">
+              {apercuStatut}
+            </span>
+          )}
         </p>
       )}
       <h1 className="text-fg text-xl font-semibold">
@@ -1066,7 +1077,7 @@ export function PieceSignatureForm({
               maxLength={6}
               value={code}
               onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-              disabled={enCours}
+              disabled={apercu || enCours}
               className="border-border-field mt-1 min-h-12 w-40 rounded border px-3 text-lg tracking-widest tabular-nums"
             />
           </div>

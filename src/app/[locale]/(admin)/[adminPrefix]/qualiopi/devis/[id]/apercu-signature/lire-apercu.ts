@@ -16,8 +16,10 @@ import { prisma } from "@/lib/prisma";
 import { lienTelechargement } from "@/lib/content-disposition";
 import { estEmailSimple } from "@/lib/email-simple";
 import type { PieceSignatureFormProps } from "@/components/portail/PieceSignatureForm";
+import { devisSignableParFormules } from "@/server/qualiopi/devis/choix-signature";
 import { presenterOffre } from "@/server/qualiopi/devis/choix-affichage";
 import { formulesActives } from "@/server/qualiopi/devis/interrupteur-formules";
+import { sha256Offre } from "@/server/qualiopi/devis/offre-calculs";
 import { offreDevisV1 } from "@/server/qualiopi/devis/offre-devis";
 import { urlPdfDevisEmis } from "@/server/qualiopi/devis/console-chaine-devis";
 import {
@@ -28,6 +30,7 @@ import {
 } from "@/server/qualiopi/documents/donnees-pdf-devis";
 import { getOrganismeIdentite } from "@/server/qualiopi/documents/organisme";
 import {
+  statutBloquantDevis,
   eur,
   formaterDateValiditeCommePdf,
   lireDateValiditeImprimee,
@@ -45,6 +48,13 @@ import {
 } from "@/server/qualiopi/documents/signature/photo-devis";
 import { mentionTva } from "@/server/qualiopi/legal/tva";
 
+const LIBELLE_STATUT_BLOQUANT = {
+  deja_accepte: "déjà accepté",
+  expire: "lien expiré",
+  refuse: "refusé",
+  brouillon: "devis pas encore émis (aucun lien n'existe)",
+} as const;
+
 export type ApercuSignature =
   { ok: true; props: PieceSignatureFormProps } | { ok: false; titre: string; detail: string };
 
@@ -61,6 +71,7 @@ export async function lireApercuSignature(
       ...SELECT_DEVIS_POUR_PDF,
       id: true,
       clientId: true,
+      offreSha256: true,
       documentGenereId: true,
       documentGenere: { select: { numero: true, metadata: true } },
     },
@@ -87,6 +98,7 @@ export async function lireApercuSignature(
   // Devis à formules : l'offre est présentée comme sur la page publique ; le récapitulatif
   // calculé par le serveur n'est pas appelé en aperçu.
   let offreAffichee: ReturnType<typeof presenterOffre> | null = null;
+  let statutClient = "devis signable";
   if (devis.offre != null) {
     if (!(await formulesActives(undefined, { clientId: devis.clientId }))) {
       return {
@@ -100,7 +112,15 @@ export async function lireApercuSignature(
       return { ok: false, titre: "Aperçu impossible", detail: "L'offre du devis est illisible." };
     }
     offreAffichee = presenterOffre(offre.data);
+    // Mêmes contrôles que `/portail/signer/[token]` (ordre inclus) : date, puis empreinte.
+    if (!devisSignableParFormules(devis, new Date())) {
+      statutClient = "lien expiré (date de validité dépassée)";
+    } else if (devis.offreSha256 == null || sha256Offre(offre.data) !== devis.offreSha256) {
+      statutClient = "offre modifiée (« ce devis ne peut pas être affiché »)";
+    }
   }
+  const bloquant = statutBloquantDevis(devis.statut);
+  if (bloquant !== null) statutClient = LIBELLE_STATUT_BLOQUANT[bloquant];
   if (photo === null && offreAffichee === null) {
     return {
       ok: false,
@@ -167,7 +187,8 @@ export async function lireApercuSignature(
       pdfHref: lienTelechargement("/api/cgv"),
     },
     ...(offreAffichee !== null ? { formules: { offre: offreAffichee } } : {}),
-    ...(offreAffichee !== null ? { declaration: true as const } : {}),
+    ...(offreAffichee !== null ? { declaration: true as const, avecCode: true } : {}),
+    apercuStatut: `Le client verrait : ${statutClient}`,
   };
   return { ok: true, props };
 }
