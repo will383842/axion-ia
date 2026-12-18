@@ -6,7 +6,8 @@
  */
 
 import { prisma } from "@/lib/prisma";
-import { PREFIXE_CLE_PLAN_365 } from "./plan-365";
+import { redis } from "@/lib/redis";
+import { PREFIXE_CLE_PLAN_365, jourParis } from "./plan-365";
 import { readContentGenConfigDirect } from "../config-store";
 import { CLE_REGLAGE_CHAINE, contenusApiParJour, lireReglageChaine } from "../chaine/journee";
 import { chaineDoitTraiter } from "../chaine/branchement/selection";
@@ -31,13 +32,35 @@ export async function capaciteVoieApiPlan365(
   }
 }
 
-/** Jobs du plan en file que la chaîne a reportés (ils reprennent seuls et prennent une place du jour). */
-export function compterReportesVoieApiPlan365(): Promise<number> {
+/**
+ * Jobs du plan en file que la chaîne a reportés AVANT aujourd'hui : ils se réveillent aujourd'hui
+ * (7 h + étalement) et prendront une place du jour. Ceux reportés aujourd'hui (`updatedAt` >= début
+ * du jour de Paris) se réveillent demain : ils ne sont pas comptés.
+ */
+export function compterReportesVoieApiPlan365(debutJour: Date): Promise<number> {
   return prisma.contentGenJob.count({
     where: {
       idempotencyKey: { startsWith: PREFIXE_CLE_PLAN_365 },
       status: "queued",
       errorMessage: { startsWith: "chaine_reportee" },
+      updatedAt: { lt: debutJour },
     },
   });
+}
+
+/**
+ * Places de la voie API déjà prises aujourd'hui : cardinal de l'ensemble Redis
+ * `chaine:api:jour:<jour de Paris>` (même clé que `prendrePlaceDuJour`, execution-io.ts). Les
+ * reportés réveillés y figurent, donc ne sont plus « en file ». Lecture échouée → `null` : on ne
+ * bloque pas le tick sur une panne Redis (la voie API reporte elle-même le surplus, visible).
+ */
+export async function placesPrisesVoieApiAujourdhui(
+  maintenant: Date = new Date(),
+): Promise<number | null> {
+  try {
+    const n = await redis.scard(`chaine:api:jour:${jourParis(maintenant)}`);
+    return Number.isFinite(n) ? Number(n) : null;
+  } catch {
+    return null;
+  }
 }

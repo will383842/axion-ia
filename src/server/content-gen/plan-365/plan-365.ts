@@ -370,7 +370,13 @@ export interface PortsPlan365 {
    * réveillent seuls à 7 h et prennent une place de la voie API sans passer par le plan
    * (facultatif : absent = 0). Une erreur de lecture vaut 0 côté appelant.
    */
-  readonly compterReportesVoieApi?: () => Promise<number>;
+  readonly compterReportesVoieApi?: (debutJour: Date) => Promise<number>;
+  /**
+   * Places de la voie API déjà prises AUJOURD'HUI (compteur Redis du jour, même clé et même jour de
+   * Paris que la chaîne), quel que soit le job : plan, reporté réveillé à 7 h, etc. `null` = lecture
+   * impossible (facultatif : absent = 0).
+   */
+  readonly placesPrisesVoieApiAujourdhui?: () => Promise<number | null>;
   /** Mémorise la dernière issue du tick (facultatif ; ne fait jamais échouer le tick). */
   readonly enregistrerIssue?: (
     r: IssueTickDetaillee,
@@ -509,34 +515,50 @@ async function tickInterne(
       capacite = null;
     }
   }
-  // Les jobs `chaine_reportee` occupent déjà des places de la voie API (compteur Redis du jour)
-  // sans passer par le plan : la borne porte sur la capacité RESTANTE. Lecture illisible = 0 (le
-  // surplus reste alors reporté par la voie API, visible dans la vue).
+  // Capacité RESTANTE = capacité - places déjà prises aujourd'hui (compteur Redis : les reportés
+  // réveillés à 7 h y sont passés et ne figurent plus « en file ») - reportés qui se réveillent
+  // encore aujourd'hui (en file, reportés AVANT aujourd'hui ; ceux reportés aujourd'hui se
+  // réveillent demain). Lecture illisible = 0 : le surplus reste alors reporté par la voie API,
+  // visible dans la vue, et le tick n'est jamais bloqué par une panne de lecture.
   let reportesEnFile = 0;
-  if (capacite !== null && ports.compterReportesVoieApi) {
-    try {
-      reportesEnFile = Math.max(0, await ports.compterReportesVoieApi());
-    } catch {
-      reportesEnFile = 0;
+  let placesPrises = 0;
+  if (capacite !== null) {
+    if (ports.compterReportesVoieApi) {
+      try {
+        reportesEnFile = Math.max(
+          0,
+          await ports.compterReportesVoieApi(debutJourParis(maintenant)),
+        );
+      } catch {
+        reportesEnFile = 0;
+      }
+    }
+    if (ports.placesPrisesVoieApiAujourdhui) {
+      try {
+        placesPrises = Math.max(0, (await ports.placesPrisesVoieApiAujourdhui()) ?? 0);
+      } catch {
+        placesPrises = 0;
+      }
     }
   }
   const capaciteEffective =
     capacite === null || !Number.isFinite(capacite)
       ? capacite
-      : Math.max(0, Math.floor(capacite) - reportesEnFile);
+      : Math.max(0, Math.floor(capacite) - placesPrises - reportesEnFile);
   const { parJour, borneeParVoieApi } = cadenceEffectivePlan365(parJourDemande, capaciteEffective);
   if (borneeParVoieApi) {
     ports.journal("plan365_cadence_bornee_voie_api", {
       demande: parJourDemande,
       capacite: parJour,
       reportes: reportesEnFile,
+      placesPrises,
     });
     if (parJour < 1) {
-      if (reportesEnFile > 0) {
+      if (reportesEnFile > 0 || placesPrises > 0) {
         return {
           issue: "reportes_prioritaires",
           placesConsommees: 0,
-          detail: `${reportesEnFile} contenu(x) reporté(s) par la chaîne prennent les places de la voie API (capacité ${capacite}) : ils passent d'abord`,
+          detail: `${placesPrises} place(s) déjà prise(s) aujourd'hui et ${reportesEnFile} contenu(x) reporté(s) qui se réveillent occupent la voie API (capacité ${capacite}) : ils passent d'abord`,
         };
       }
       return {

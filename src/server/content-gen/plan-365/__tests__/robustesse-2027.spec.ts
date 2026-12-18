@@ -10,6 +10,8 @@ const m = vi.hoisted(() => ({
   cfgUpsert: vi.fn(),
   traite: vi.fn(),
   lireCfg: vi.fn(),
+  scard: vi.fn(),
+  jobCount: vi.fn(),
 }));
 vi.mock("../../chaine/branchement/selection", () => ({ chaineDoitTraiter: m.traite }));
 vi.mock("../../config-store", () => ({ readContentGenConfigDirect: m.lireCfg }));
@@ -20,10 +22,12 @@ vi.mock("@/lib/prisma", () => ({
       findMany: m.jobFindMany,
       updateMany: m.jobUpdateMany,
       update: m.jobUpdate,
+      count: m.jobCount,
     },
     contentGenConfig: { findUnique: m.cfgFind, upsert: m.cfgUpsert },
   },
 }));
+vi.mock("@/lib/redis", () => ({ redis: { scard: m.scard } }));
 vi.mock("../pages-citees-io", () => ({ enrichirPagesCitees: async (j: unknown) => j }));
 
 import { RESERVATION_PAR_CONTENU_USD } from "../../chaine/journee";
@@ -37,7 +41,11 @@ import { budgetPermetUnArticle, COUT_ARTICLE_ESTIME_USD, diagnostiquerJobPlan } 
 import { remettreJobEnJeu } from "../vue-console-io";
 import { suspendreJobsEnFilePlan365 } from "../suspension-io";
 import { enregistrerDerniereIssuePlan365, lireDerniereIssuePlan365 } from "../derniere-issue-io";
-import { capaciteVoieApiPlan365 } from "../capacite-voie-api-io";
+import {
+  capaciteVoieApiPlan365,
+  compterReportesVoieApiPlan365,
+  placesPrisesVoieApiAujourdhui,
+} from "../capacite-voie-api-io";
 import { lireVuePlan365 } from "../vue-console-io";
 import type { SujetPlan365 } from "../types";
 
@@ -185,6 +193,95 @@ describe("cadence : places déjà prises par les jobs reportés", () => {
     });
     await tickPlan365(b.p, PLAN, 3);
     expect(verrou).toHaveBeenLastCalledWith("2026-12-10", 5);
+  });
+});
+
+describe("capacité restante : places du jour déjà prises (après 7 h)", () => {
+  it("0 reporté en file, 2 places déjà prises sur 2 : rien d'enfilé", async () => {
+    const verrou = vi.fn(async () => true);
+    const { p, enfiles } = ports({
+      capaciteVoieApi: async () => 2,
+      compterReportesVoieApi: async () => 0,
+      placesPrisesVoieApiAujourdhui: async () => 2,
+      prendreVerrouJour: verrou,
+    });
+    const r = await tickPlan365(p, PLAN, 3);
+    expect(r.issue).toBe("reportes_prioritaires");
+    expect(r.detail).toMatch(/2 place/);
+    expect(verrou).not.toHaveBeenCalled();
+    expect(enfiles).toHaveLength(0);
+  });
+
+  it("1 place prise + 1 reporté qui se réveille : capacité 3 → 1 place", async () => {
+    const verrou = vi.fn(async () => true);
+    const { p } = ports({
+      capaciteVoieApi: async () => 3,
+      compterReportesVoieApi: async () => 1,
+      placesPrisesVoieApiAujourdhui: async () => 1,
+      prendreVerrouJour: verrou,
+    });
+    await tickPlan365(p, PLAN, 3);
+    expect(verrou).toHaveBeenCalledWith("2026-12-10", 1);
+  });
+
+  it("compteur Redis illisible (null ou erreur) : pas de blocage", async () => {
+    const verrou = vi.fn(async () => true);
+    const a = ports({
+      capaciteVoieApi: async () => 2,
+      placesPrisesVoieApiAujourdhui: async () => null,
+      prendreVerrouJour: verrou,
+    });
+    await tickPlan365(a.p, PLAN, 3);
+    expect(verrou).toHaveBeenLastCalledWith("2026-12-10", 2);
+    const b = ports({
+      capaciteVoieApi: async () => 2,
+      placesPrisesVoieApiAujourdhui: async () => {
+        throw new Error("redis");
+      },
+      prendreVerrouJour: verrou,
+    });
+    await tickPlan365(b.p, PLAN, 3);
+    expect(verrou).toHaveBeenLastCalledWith("2026-12-10", 2);
+  });
+});
+
+describe("compterReportesVoieApiPlan365 (vraie requête, Prisma simulé)", () => {
+  it("ne compte que les reportés en file d'AVANT le début du jour de Paris", async () => {
+    m.jobCount.mockResolvedValue(2);
+    const debut = new Date("2026-12-09T23:00:00Z");
+    expect(await compterReportesVoieApiPlan365(debut)).toBe(2);
+    const { where } = m.jobCount.mock.calls[0]![0] as { where: Record<string, unknown> };
+    expect(where.status).toBe("queued");
+    expect(where.errorMessage).toEqual({ startsWith: "chaine_reportee" });
+    expect(where.updatedAt).toEqual({ lt: debut });
+  });
+
+  it("un reporté d'aujourd'hui (updatedAt >= début) est exclu par le filtre, donc non déduit", async () => {
+    const debut = new Date("2026-12-09T23:00:00Z");
+    const jobs = [
+      { updatedAt: new Date("2026-12-09T20:00:00Z") },
+      { updatedAt: new Date("2026-12-10T08:00:00Z") },
+    ];
+    m.jobCount.mockImplementation(
+      async ({ where }: { where: { updatedAt: { lt: Date } } }) =>
+        jobs.filter((j) => j.updatedAt < where.updatedAt.lt).length,
+    );
+    expect(await compterReportesVoieApiPlan365(debut)).toBe(1);
+    // Le tick transmet bien le début du jour de Paris au port.
+    const compter = vi.fn(async () => 0);
+    const { p } = ports({ capaciteVoieApi: async () => 2, compterReportesVoieApi: compter });
+    await tickPlan365(p, PLAN, 3);
+    expect(compter).toHaveBeenCalledWith(new Date("2026-12-09T23:00:00Z"));
+  });
+});
+
+describe("placesPrisesVoieApiAujourdhui (Redis simulé)", () => {
+  it("lit le cardinal de la clé du jour de Paris ; échec → null", async () => {
+    m.scard.mockResolvedValue(2);
+    expect(await placesPrisesVoieApiAujourdhui(new Date("2026-12-10T10:00:00Z"))).toBe(2);
+    expect(m.scard).toHaveBeenCalledWith("chaine:api:jour:2026-12-10");
+    m.scard.mockRejectedValue(new Error("redis"));
+    expect(await placesPrisesVoieApiAujourdhui()).toBeNull();
   });
 });
 

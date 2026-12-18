@@ -847,7 +847,7 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
   );
   // Un seul jour pour tout le plan : le jour de PARIS (celui de la cadence du plan), pas le jour UTC.
   const maintenantGlobal = new Date();
-  const startOfDayUtcGlobal = debutJourParis(maintenantGlobal);
+  const startOfDayParisGlobal = debutJourParis(maintenantGlobal);
   const msDepuisMinuitParis = msDepuisDebutJourParis(maintenantGlobal);
   // Deux natures de consommation à compter : les jobs CRÉÉS aujourd'hui
   // (production neuve) et les jobs RELANCÉS aujourd'hui (reprise). La clause
@@ -855,7 +855,7 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
   // `requeuedTodayWhere` en exclut les jobs seulement CLOS ce jour (fantôme du
   // 2026-09-02 : un job clos à la main comptait comme une relance).
   const { requeuedToday: requeuedTodayAll, consumedToday } =
-    await countConsumedToday(startOfDayUtcGlobal);
+    await countConsumedToday(startOfDayParisGlobal);
   // C2 (2026-11) : relecture obligatoire → plafond abaissé à ARTICLES_MAX_JOUR_DEFAUT (3).
   const politiquesRelecture = await readContentGenConfig<PolitiquesRelecture>("policies", {});
   const capPerDay = plafondGenerationEffectif(
@@ -1034,10 +1034,10 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
   let perTypeDecisions: ReadonlyArray<{ contentType: ContentType; enqueueCount: number }> = [];
   if (hasPerTypeMode) {
     // Jour de Paris, comme le plafond global (850) : pas minuit UTC.
-    const startOfDayUtc = debutJourParis(new Date());
+    const startOfDayParis = debutJourParis(new Date());
     const createdTodayRaw = await prisma.contentGenJob.groupBy({
       by: ["contentType"],
-      where: { createdAt: { gte: startOfDayUtc }, status: { not: "cancelled" } },
+      where: { createdAt: { gte: startOfDayParis }, status: { not: "cancelled" } },
       _count: { _all: true },
     });
     const createdTodayByType: Partial<Record<ContentType, number>> = {};
@@ -1154,11 +1154,11 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
       perCampaignTick = Math.max(1, Math.floor(tickBudget / runningCampaigns.length));
     } else {
       // Jour de Paris, comme le plafond global (850) : pas minuit UTC.
-      const startOfDayUtc = debutJourParis(new Date());
+      const startOfDayParis = debutJourParis(new Date());
       const createdToday = await prisma.contentGenJob.count({
         where: {
           campaignId: campaign.id,
-          createdAt: { gte: startOfDayUtc },
+          createdAt: { gte: startOfDayParis },
           status: { not: "cancelled" },
         },
       });
