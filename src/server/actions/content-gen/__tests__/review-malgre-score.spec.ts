@@ -63,7 +63,6 @@ vi.mock("@/server/content-gen/quality/barrieres-publication", () => ({
 
 import { empreinteSortie } from "@/server/content-gen/porte-qualite/empreinte";
 import { approveReview, approveReviewMalgreScore, promoteToTier1 } from "../review";
-import { ReviewAlreadyTransitionedError } from "../review-errors";
 
 const MOTIF = "Relu à la main : la note est basse sur la lisibilité seulement, le fond est juste.";
 const CRITERES = ["B01", "B03", "B14", "B15", "B02"].map((id) => ({ id, statut: "ok" }));
@@ -256,11 +255,12 @@ describe("approveReviewMalgreScore (action avec Prisma et file simulés)", () =>
     expect(dernier.data.outputJsonRaw.title).toBe("Titre");
   });
 
-  it("second appel : la fiche n'est plus en attente → ReviewAlreadyTransitionedError", async () => {
+  it("second appel : la fiche n'est plus en attente → refus renvoyé", async () => {
     reviewFindUnique.mockResolvedValue({ ...fiche(), status: "approved" });
-    await expect(approveReviewMalgreScore("rev-1", MOTIF, true)).rejects.toBeInstanceOf(
-      ReviewAlreadyTransitionedError,
-    );
+    expect(await approveReviewMalgreScore("rev-1", MOTIF, true)).toEqual({
+      ok: false,
+      message: "Cette fiche a déjà été traitée. Rechargez la page.",
+    });
     expect(queueAdd).not.toHaveBeenCalled();
   });
 });

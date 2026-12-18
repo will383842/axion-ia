@@ -111,11 +111,11 @@ export function ActionsGroupees({ approuver, rejeter, limite }: Props): React.Re
                 e,
                 "maxScore",
                 (s) =>
-                  `Rejeter en masse tous les contenus en relecture dont le score est inférieur au maximum saisi (${s}) ? Ces contenus, déjà générés et payés, ne seront pas publiés.`,
+                  `Rejeter en masse tous les contenus en relecture dont le score est inférieur ou égal au maximum saisi (${s}) ? Ces contenus, déjà générés et payés, ne seront pas publiés.`,
               )
             }
           >
-            {enCoursRejeter ? "Rejet en cours…" : "Rejeter en masse (score < max)"}
+            {enCoursRejeter ? "Rejet en cours…" : "Rejeter en masse (score ≤ max)"}
           </button>
         </form>
       </div>
