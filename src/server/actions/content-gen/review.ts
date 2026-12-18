@@ -391,6 +391,10 @@ export async function approveReviewMalgreReserves(
   const session = await requireAdmin();
   if (session.role !== "super_admin") throw new Error("forbidden : réservé au super_admin");
   ReviewIdSchema.parse(id);
+  // Même refus que `approveReview` : « malgré les réserves » ne contourne jamais le seuil de note.
+  const sousSeuil = await refusSousSeuil(id);
+  if (sousSeuil) throw new Error(sousSeuil);
+  const seuilBoucle = await lireSeuilBoucle();
   if (typeof empreinteReservesVue !== "string" || !/^[0-9a-f]{64}$/.test(empreinteReservesVue)) {
     throw new Error("Réserves non confirmées à l'écran : rechargez la page.");
   }
@@ -443,7 +447,11 @@ export async function approveReviewMalgreReserves(
         );
       }
       const res = await tx.reviewQueue.updateMany({
-        where: { id, status: "pending" },
+        where: {
+          id,
+          status: "pending",
+          job: { OR: [{ qualityScore: null }, { qualityScore: { gte: seuilBoucle } }] },
+        },
         data: {
           status: "approved",
           reviewedBy: session.userId,

@@ -297,7 +297,7 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
           </FormulaireAvecRefus>
         ) : null}
 
-        {reserves && reserves.etat === "avec_reserve" ? (
+        {!sousSeuil && reserves && reserves.etat === "avec_reserve" ? (
           <form
             action={approveDespiteReserves}
             className="mb-[var(--space-admin-6)]"

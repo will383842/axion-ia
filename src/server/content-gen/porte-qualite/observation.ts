@@ -202,7 +202,11 @@ export function ligneDepuisVerdict(
     note: v.note,
     criteres: {
       titre: contenu.titre,
-      empreinte: empreinteTexte(contenu.titre, contenu.corpsHtml),
+      empreinte: empreinteTexte(contenu.titre, contenu.corpsHtml, {
+        metaDescription: contenu.metaDescription,
+        directAnswer: contenu.directAnswer,
+        keyTakeaway: contenu.keyTakeaway,
+      }),
       criteres: v.criteres,
       motifs: v.motifs,
       criteresAbsents: v.criteresAbsents,

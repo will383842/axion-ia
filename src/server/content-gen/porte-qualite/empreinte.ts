@@ -1,5 +1,5 @@
 /**
- * Empreinte du texte jugé par la porte qualité (titre + corps). Écrite avec chaque verdict
+ * Empreinte du texte jugé par la porte qualité (titre + corps + méta-description + réponse directe + point clé). Écrite avec chaque verdict
  * (enveloppe `criteres.empreinte`) et recalculée sur la sortie relue au moment d'un forçage :
  * égales = le verdict juge bien le texte actuel. Ne dépend d'aucune date (`updatedAt` bouge à
  * chaque écriture du worker d'amélioration, même sans changement de texte).
@@ -9,8 +9,25 @@ import { createHash } from "node:crypto";
 
 const texte = (v: unknown): string => (typeof v === "string" && v.trim() ? v : "");
 
-export function empreinteTexte(titre: string, corpsHtml: string): string {
-  return createHash("sha256").update(`${titre}\u0000${corpsHtml}`).digest("hex");
+export interface ChampsEmpreinte {
+  readonly metaDescription?: string | null | undefined;
+  readonly directAnswer?: string | null | undefined;
+  readonly keyTakeaway?: string | null | undefined;
+}
+
+export function empreinteTexte(
+  titre: string,
+  corpsHtml: string,
+  extra: ChampsEmpreinte = {},
+): string {
+  const morceaux = [
+    titre,
+    corpsHtml,
+    extra.metaDescription ?? "",
+    extra.directAnswer ?? "",
+    extra.keyTakeaway ?? "",
+  ];
+  return createHash("sha256").update(morceaux.join("\u0000")).digest("hex");
 }
 
 /** `null` si la sortie n'a pas de corps exploitable. */
@@ -19,7 +36,11 @@ export function empreinteSortie(sortie: unknown): string | null {
   const s = sortie as Record<string, unknown>;
   const corps = texte(s.bodyHtml);
   if (!corps) return null;
-  return empreinteTexte(texte(s.title), corps);
+  return empreinteTexte(texte(s.title), corps, {
+    metaDescription: texte(s.metaDescription),
+    directAnswer: texte(s.directAnswer),
+    keyTakeaway: texte(s.keyTakeaway),
+  });
 }
 
 /** Empreinte écrite dans l'enveloppe `ContentQualityVerdict.criteres` ; `null` si absente (ancien verdict). */

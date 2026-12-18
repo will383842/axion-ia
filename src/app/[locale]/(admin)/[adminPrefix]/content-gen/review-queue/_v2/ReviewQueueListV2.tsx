@@ -21,6 +21,8 @@ import {
   listReviewPaginated,
   rejectReview,
 } from "@/server/actions/content-gen/review";
+import { FormulaireAvecRefus } from "@/components/admin/content-gen/FormulaireAvecRefus";
+import type { ResultatAction } from "@/server/actions/content-gen/_roles";
 import { SubmitButton } from "@/components/admin/content-gen/SubmitButton";
 import { formatDateFr } from "@/lib/format-date-fr";
 import { readContentGenConfigDirect } from "@/server/content-gen/config-store";
@@ -57,9 +59,10 @@ export async function ReviewQueueListV2({
   const reglage = await readContentGenConfigDirect<unknown>("quality_loop", {}).catch(() => ({}));
   const seuilMin = seuilMinDepuisReglage(reglage);
 
-  async function approve(formData: FormData) {
+  async function approve(_etat: ResultatAction | null, formData: FormData) {
     "use server";
-    await approveReview(String(formData.get("id")));
+    // Le refus (sous le seuil, etc.) est renvoyé et affiché dans le formulaire, jamais ignoré.
+    return approveReview(String(formData.get("id")));
   }
   async function reject(formData: FormData) {
     "use server";
@@ -155,7 +158,7 @@ export async function ReviewQueueListV2({
                       Sous le seuil ({seuilMin}) — voir le détail
                     </span>
                   ) : (
-                    <form action={approve} className="inline">
+                    <FormulaireAvecRefus action={approve} className="inline">
                       <input type="hidden" name="id" value={r.id} />
                       <SubmitButton
                         variant="ghost"
@@ -164,7 +167,7 @@ export async function ReviewQueueListV2({
                       >
                         Approuver
                       </SubmitButton>
-                    </form>
+                    </FormulaireAvecRefus>
                   )}{" "}
                   <form action={reject} className="inline">
                     <input type="hidden" name="id" value={r.id} />
