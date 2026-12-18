@@ -97,11 +97,13 @@ export async function lireQuestionnairesDeLaFiche(
     if (envoyes.length > 0) {
       try {
         const b = await prisma.backupRun.findFirst({
-          where: { component: "postgres", status: "success", finishedAt: { not: null } },
-          orderBy: { finishedAt: "desc" },
-          select: { finishedAt: true },
+          // `startedAt` (jamais `finishedAt`) : le script de sauvegarde n'envoie pas la fin, la ligne
+          // est enregistrée avec NULL. Même lecture que `src/server/backups/queries.ts`.
+          where: { component: "postgres", status: "success" },
+          orderBy: { startedAt: "desc" },
+          select: { startedAt: true },
         });
-        derniereSauvegarde = b?.finishedAt ?? null;
+        derniereSauvegarde = b?.startedAt ?? null;
       } catch {
         derniereSauvegarde = "illisible";
       }
