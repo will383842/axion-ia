@@ -49,10 +49,19 @@ const SYSTEM = [
 const PREFIXE = /^(?:une?\s+)?(?:image|photo|photographie|illustration)\s+(?:de|d['’])\s*/i;
 
 function normaliser(brut: string): string {
-  let t = brut.replace(/\s+/g, " ").trim();
+  const t = brut.replace(/\s+/g, " ").trim();
   const sans = t.replace(PREFIXE, "");
-  if (sans !== t && sans.length > 0) t = sans.charAt(0).toUpperCase() + sans.slice(1);
+  if (sans !== t) return sans.length > 0 ? sans.charAt(0).toUpperCase() + sans.slice(1) : "";
   return t;
+}
+
+const MOTS_OUTILS_ANGLAIS = new Set(["the", "of", "and", "with", "on", "in"]);
+
+function motsOutilsAnglais(alt: string): number {
+  return alt
+    .toLowerCase()
+    .split(/[^a-zà-ÿ'’]+/)
+    .filter((m) => MOTS_OUTILS_ANGLAIS.has(m)).length;
 }
 
 export async function reformulerAlt(
@@ -69,7 +78,7 @@ export async function reformulerAlt(
       encadrerDonnees("description-image", description.slice(0, 500)),
       encadrerDonnees("titre-article", (e.titre ?? "").slice(0, 200)),
     ].join("\n\n"),
-    maxTokens: 200,
+    maxTokens: 500,
   });
   const lu = lireJson(reponse.texte, sortieSchema);
   if (!lu.ok) return { alt: null, erreur: `réponse illisible (${lu.raison})` };
@@ -79,6 +88,10 @@ export async function reformulerAlt(
   if (alt.length > LONGUEUR_ALT_MAX) return { alt: null, erreur: "alt trop long" };
   if (/<[^>]*>|https?:\/\/|www\./i.test(alt))
     return { alt: null, erreur: "alt avec HTML ou adresse" };
+  if (/axion/i.test(alt)) return { alt: null, erreur: "nom de marque" };
+  if (alt.toLowerCase() === description.toLowerCase())
+    return { alt: null, erreur: "recopie de la description" };
+  if (motsOutilsAnglais(alt) >= 2) return { alt: null, erreur: "recopie anglaise" };
   if (verifierReglesMarque(alt).length > 0) return { alt: null, erreur: "règle de marque" };
   return { alt, erreur: null };
 }
