@@ -15,6 +15,7 @@
  */
 
 import { z } from "zod";
+import { PREMIER_CONTACT } from "@/content/offre";
 import type { CodeRefus } from "../codes-refus";
 import type { ProfilBesoin } from "./chercheur-besoins";
 import {
@@ -27,6 +28,7 @@ import {
   type CompteurCout,
   type Correction,
 } from "./commun";
+import { avecConsignes, type ConsignesRedaction } from "./consignes-editoriales";
 import { decouperSections } from "./redacteur";
 import { mesurerEquilibre } from "./equilibre-sections";
 import type { Gabarit, TypeSection } from "./structure-hn";
@@ -42,6 +44,8 @@ export const CODES_EXPERT = [
 export type CodeRefusExpert = (typeof CODES_EXPERT)[number];
 
 export interface EntreeExpert {
+  /** Consignes éditoriales (LOT 2) ; absent = prompt inchangé. */
+  readonly consignes?: ConsignesRedaction;
   readonly titre: string;
   readonly lecteur: { readonly profil: ProfilBesoin; readonly metier: string };
   /** Secteur du dirigeant à incarner (ex. « services », « BTP »). */
@@ -126,7 +130,7 @@ const sansBalises = (h: string) =>
 
 const SYSTEM = [
   "Tu es un décideur du secteur indiqué, au profil du lecteur indiqué (dirigeant de TPE, de PME ou d'ETI, direction d'un grand groupe, responsable d'une administration ou d'un service de l'État), exigeant et sans indulgence. Tu lis un article qu'on te soumet. Tu ne connais pas le raisonnement de son auteur : tu juges le texte seul.",
-  "Note de 1 à 5 chaque question : q1 apprends-tu quelque chose que tu ne savais pas ? q2 sais-tu quoi décider ou quoi demander cette semaine ? (Axion-IA s'occupe de la mise en place : un texte qui suggère de la faire seul est mauvais) q3 tout ordre de grandeur cité est-il crédible et sourcé ? (jamais un résultat chiffré attribué à Axion-IA) q4 un conseiller sensé dirait-il la même chose ? q5 y a-t-il du remplissage ? (5 = aucun) q6 que manque-t-il pour décider ? (5 = rien).",
+  "Note de 1 à 5 chaque question : q1 apprends-tu quelque chose que tu ne savais pas ? q2 sais-tu quoi décider ou quoi demander cette semaine ? (Axion-IA.com s'occupe de la mise en place : un texte qui suggère de la faire seul est mauvais) q3 tout ordre de grandeur cité est-il crédible et sourcé ? (jamais un résultat chiffré attribué à Axion-IA.com) q4 un conseiller sensé dirait-il la même chose ? q5 y a-t-il du remplissage ? (5 = aucun) q6 que manque-t-il pour décider ? (5 = rien).",
   "Verdict : ok, reecrire (corrections localisées : section = index du H2 en partant de 0, ou directAnswer, faq, global ; probleme ; attendu) ou abandonner (texte irrécupérable). Une note inférieure à 3 sur q1 ou q3 refuse l'article.",
   "Règles de marque à faire respecter :\n- " + REGLES_MARQUE_PROMPT,
   CONSIGNE_DONNEES,
@@ -155,7 +159,7 @@ export async function critiquerArticle(
 ): Promise<ResultatExpert> {
   const mesures = mesurerEquilibre(e.bodyHtml, e.types, e.gabarit);
   const reponse = await appelerRole(appel, compteur, "expert", {
-    system: SYSTEM,
+    system: avecConsignes(SYSTEM, e.consignes),
     user: userExpert(e, mesures),
     maxTokens: 3000,
   });
@@ -184,8 +188,7 @@ export async function critiquerArticle(
     corrections.push({
       section: FAIRE_SEUL.test(e.directAnswer) ? "directAnswer" : idx >= 0 ? idx : "global",
       probleme: "conseil_faire_seul",
-      attendu:
-        "Ne jamais suggérer de faire seul : Axion-IA s'occupe de la mise en place (Diagnostic IA gratuit)",
+      attendu: `Ne jamais suggérer de faire seul : Axion-IA.com s'occupe de la mise en place (premier pas : ${PREMIER_CONTACT})`,
     });
     forceCode = "non_actionnable";
   }

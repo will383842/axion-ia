@@ -1,6 +1,9 @@
 import { test, expect, type Page } from "@playwright/test";
 import { activerApercu, axeSansErreur, eteindreApercu, liensDuMain } from "./outils";
 
+// CI : chaque page vérifie axe et tous les liens de <main> ; 30 s ne suffisent pas sur un runner chargé (audit du 17/12).
+test.describe.configure({ timeout: 90_000 });
+
 /**
  * « Mise en place de l'IA » v2027 : hub et gabarit par fonction, en APERÇU ADMIN (la clé reste à « ancienne »).
  * Projet `chromium` seulement (cookie d'aperçu `Secure`). Aucun formulaire dans ces pages : aucun envoi.

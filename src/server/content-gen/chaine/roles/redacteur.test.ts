@@ -345,6 +345,55 @@ describe("redigerArticle (R4)", () => {
   });
 });
 
+describe("etiquette_diagnostic", () => {
+  const problemes = async (o: Record<string, unknown>) => {
+    const r = await redigerArticle(
+      entree({ consignes: { conviction: true, registre: "direct" } }),
+      appelant(o),
+      new CompteurCout(),
+    );
+    return r.verdict === "redige" ? r.problemes.map((p) => p.probleme) : [];
+  };
+  const avecSection = (extra: string) => corpsValide().replace("</p>\n", `</p><p>${extra}</p>\n`);
+
+  it("signale « Diagnostic IA » dans une section", async () => {
+    expect(await problemes({ bodyHtml: avecSection("Réservez un Diagnostic IA.") })).toContain(
+      "etiquette_diagnostic",
+    );
+  });
+
+  it("signale « Diagnostic IA » dans la FAQ", async () => {
+    const faq = [
+      { question: "Quels outils choisir ?", answer: `Le Diagnostic IA. ${mots(40, "faq")}` },
+      { question: "Faut-il former les équipes ?", answer: mots(40, "faq") },
+      { question: "Quels justificatifs faut-il conserver ?", answer: mots(40, "faq") },
+      { question: "Combien de temps faut-il pour déployer ?", answer: mots(40, "faq") },
+    ];
+    expect(await problemes({ faq })).toContain("etiquette_diagnostic");
+  });
+
+  it("contrôle inactif quand l'interrupteur est éteint (consignes absentes ou conviction false)", async () => {
+    const bodyHtml = avecSection("Réservez un Diagnostic IA.");
+    for (const consignes of [undefined, { conviction: false, registre: "direct" as const }]) {
+      const r = await redigerArticle(
+        entree(consignes ? { consignes } : {}),
+        appelant({ bodyHtml }),
+        new CompteurCout(),
+      );
+      const pbs = r.verdict === "redige" ? r.problemes.map((p) => p.probleme) : [];
+      expect(pbs).not.toContain("etiquette_diagnostic");
+    }
+  });
+
+  it.each([
+    ['<a href="/fr/diagnostic-ia">notre page</a>'],
+    ["un diagnostic IA de vos processus"],
+    ["un échange avec une personne"],
+  ])("ne signale pas : %s", async (extra) => {
+    expect(await problemes({ bodyHtml: avecSection(extra) })).not.toContain("etiquette_diagnostic");
+  });
+});
+
 describe("réécriture ciblée", () => {
   it("découpe le corps en sections H2", () => {
     const d = decouperSections(corpsValide());

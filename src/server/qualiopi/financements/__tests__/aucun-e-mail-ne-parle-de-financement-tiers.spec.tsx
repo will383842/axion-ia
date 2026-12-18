@@ -170,11 +170,16 @@ const MOTS_INTERDITS: ReadonlyArray<readonly [string, RegExp]> = [
 ];
 
 /**
- * Exceptions : `gabarit` → mots autorisés, avec la raison. Vide aujourd'hui :
+ * Exceptions : `gabarit` → mots autorisés, avec la raison. Vide jusqu'au 17/12/2026 :
  * le balayage du 2026-11-17 n'a trouvé ces mots que dans les deux gabarits en
  * sommeil. Un mot légitime dans un autre gabarit s'ajoute ICI, avec sa raison.
  */
-const EXCEPTIONS_RENDU: Readonly<Record<string, readonly string[]>> = {};
+const EXCEPTIONS_RENDU: Readonly<Record<string, readonly string[]>> = {
+  // Offre de priorité (la PR 3990) : « cette prise en charge » nomme la prise en charge par la Société
+  // de l'article 3.5 du contrat apporteur (texte validé, cf. demande-garde.spec.tsx « n° 3 »),
+  // jamais un financement par un tiers. E-mail à l'apporteur, pas à un stagiaire.
+  "garde-collaborateur-reprise": ["prise en charge"],
+};
 
 /** Les mots interdits trouvés dans un rendu (objet, texte, HTML). */
 export function motsInterditsDans(gabarit: string, rendu: string): string[] {

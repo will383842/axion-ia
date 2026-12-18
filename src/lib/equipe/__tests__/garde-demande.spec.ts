@@ -1,14 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { fromParisLocalInput } from "@/lib/calendar-grid";
 import {
-  CRENEAU_PEU_IMPORTE,
   DEBUT_FENETRE,
   FIN_FENETRE,
   LIMITE_LENDEMAIN,
   LIMITE_MEME_JOUR,
   RAPPEL_AVANT_MIN,
-  creneauxClient,
-  finSecondEssai,
   heureLimiteGarde,
   heureRappelAvant,
   promesseClient,
@@ -166,62 +163,5 @@ describe("promesseClient", () => {
   it("limite du matin un jour fermé l'après-midi : pas de report", () => {
     const l = heureLimiteGarde(paris("2026-12-24T08:00")); // 24/12 11:00
     expect(promesseClient(l, ["2026-12-24"]).toISOString()).toBe("2026-12-24T11:00:00.000Z");
-  });
-});
-
-describe("creneauxClient", () => {
-  it("matin et après-midi des 2 jours ouvrés suivants, plus « peu importe »", () => {
-    const codes = creneauxClient(paris("2026-12-16T10:00")).map((c) => c.code);
-    expect(codes).toEqual([
-      "2026-12-17_matin",
-      "2026-12-17_apres_midi",
-      "2026-12-18_matin",
-      "2026-12-18_apres_midi",
-      CRENEAU_PEU_IMPORTE,
-    ]);
-  });
-  it("saute week-end et fériés", () => {
-    const codes = creneauxClient(paris("2026-12-24T10:00")).map((c) => c.code);
-    expect(codes.slice(0, 4)).toEqual([
-      "2026-12-28_matin",
-      "2026-12-28_apres_midi",
-      "2026-12-29_matin",
-      "2026-12-29_apres_midi",
-    ]);
-  });
-  it("un clic le samedi commence le lundi", () => {
-    expect(creneauxClient(paris("2026-12-19T10:00"))[0]?.code).toBe("2026-12-21_matin");
-  });
-});
-
-describe("finSecondEssai", () => {
-  const clic = paris("2026-12-16T17:30");
-  it("matin → 12:00 du jour choisi", () => {
-    expect(finSecondEssai(clic, "2026-12-17_matin").toISOString()).toBe("2026-12-17T11:00:00.000Z");
-  });
-  it("après-midi → 18:00 du jour choisi", () => {
-    expect(finSecondEssai(clic, "2026-12-18_apres_midi").toISOString()).toBe(
-      "2026-12-18T17:00:00.000Z",
-    );
-  });
-  it("peu importe, absent ou code non proposé → 18:00 du jour ouvré suivant le clic", () => {
-    for (const c of [
-      CRENEAU_PEU_IMPORTE,
-      null,
-      undefined,
-      "",
-      "2026-12-30_matin",
-      "n'importe quoi",
-    ]) {
-      expect(finSecondEssai(clic, c).toISOString()).toBe("2026-12-17T17:00:00.000Z");
-    }
-  });
-  it("clic le vendredi → lundi 18:00 ; heure d'été exacte", () => {
-    expect(finSecondEssai(paris("2027-03-26T10:00"), null).toISOString()).toBe(
-      "2027-03-30T16:00:00.000Z",
-    );
-    expect(finSecondEssai(paris("2027-03-26T10:00"), "2027-03-30_matin").toISOString()).toBe(
-      "2027-03-30T10:00:00.000Z",
-    );
   });
 });

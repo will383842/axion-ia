@@ -8,6 +8,7 @@
  * `presentations.ts` (console, espace) ré-exporte ces noms : ses appelants ne changent pas.
  */
 
+import { MESSAGE_VAUT_ECHANGE, presentationNeeDUneAcceptation } from "./offre-acceptee";
 import { prisma } from "@/lib/prisma";
 import { decryptPii } from "@/lib/pii-crypto";
 import type { StatutPresentation } from "../../../prisma/generated/client";
@@ -153,7 +154,7 @@ function ligneRecoupePerimetre(l: LigneFileAttente, p: Etablissement): boolean {
  * ligne n'est pas encore `informee` : sans ce contrôle, un « Bien reçu » d'un tiers passerait
  * devant le premier rang, qui ne serait jamais prévenu.
  */
-async function premierRangEnAttenteQuiSeraitInforme(
+export async function premierRangEnAttenteQuiSeraitInforme(
   db: Pick<typeof prisma, "presentationEntreprise" | "declarationEnAttente">,
   p: { siren: string; apporteurId: string },
   perimetre: Etablissement,
@@ -460,6 +461,11 @@ export async function appliquerReponse(
 ): Promise<{ ok: true; message: string } | { ok: false; message: string }> {
   const d = await chargerDonneesEnvoi(id);
   if (!d) return { ok: false, message: "Présentation introuvable." };
+  // Verdict n° 2 : « Bien reçu » envoie l'e-mail 7.2 à l'entreprise. Une présentation née de l'acceptation d'une offre de
+  // priorité (avenant [X].3 et [X].7) n'en reçoit aucun : même fermeture que le démenti.
+  if (reponse === "bien_recu" && (await presentationNeeDUneAcceptation(id))) {
+    return { ok: false, message: MESSAGE_VAUT_ECHANGE };
+  }
   if (!d.presentation.personneEmail && reponse === "bien_recu") {
     return { ok: false, message: "La personne présentée n'a pas d'adresse e-mail lisible." };
   }

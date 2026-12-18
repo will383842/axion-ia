@@ -18,6 +18,7 @@ import { slugify } from "@/content/transversal";
 import { listHelpArticles } from "@/lib/help-articles/reader";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { buildProductMetadata, buildWebPageJsonLd, SITE_URL } from "@/lib/seo";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -26,6 +27,11 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  // Refonte 2027 : version nouvelle seulement si la clé vaut « nouvelle », ou en aperçu admin (noindex).
+  if (await pageNouvelle("aide", locale)) {
+    const { metaHubAide } = await import("./_v2027/meta-2027");
+    return avecApercu("aide", await metaHubAide());
+  }
   return buildProductMetadata({
     locale,
     path: "/centre-aide",
@@ -45,6 +51,12 @@ export default async function HelpCenter({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  // Refonte 2027 : nouveau corps (serveur seulement). L'ancien code suit, inchangé.
+  if (await pageNouvelle("aide", locale)) {
+    const { CorpsHubAide2027 } = await import("./_v2027/CorpsAide");
+    const { articlesAide } = await import("./_v2027/donnees");
+    return <CorpsHubAide2027 articles={await articlesAide()} />;
+  }
   const loc = locale as Locale;
   const isFr = loc === "fr";
 

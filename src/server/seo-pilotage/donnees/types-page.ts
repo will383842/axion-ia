@@ -43,6 +43,7 @@ const PAR_SEGMENT: Readonly<Record<string, TypePage>> = {
   actualites: "actualite",
   guides: "guide",
   presse: "institutionnel",
+  "ils-parlent-de-nous": "institutionnel",
   // Aide
   faq: "faq",
   "centre-aide": "faq",

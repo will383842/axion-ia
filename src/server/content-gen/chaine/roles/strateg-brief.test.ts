@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { briefSchema } from "../../equipe/brief";
 import { CompteurCout, type AppelModele, type SourceLue } from "./commun";
 import { estBesoinPlan365, strategeBrief, type EntreeStrateg } from "./strateg-brief";
@@ -724,5 +724,118 @@ describe("strategeBrief (R2) : besoin du plan 365 sans note de terrain", () => {
     expect(vus[0]!.user).toContain('source="note-de-terrain"');
     expect(vus[0]!.user).not.toContain("plan-angle-propose");
     expect(vus[0]!.system).not.toContain("AUCUNE note de terrain");
+  });
+});
+
+describe("strategeBrief (R2) : vraies pages du site (lot 6)", () => {
+  const espion = (reponse: Record<string, unknown> = {}) => {
+    const vus: Array<{ system: string; user: string }> = [];
+    const appel: AppelModele = async (req) => {
+      vus.push({ system: req.system, user: req.user });
+      return { texte: JSON.stringify(sortie(reponse)), coutUsd: 0.3, sources };
+    };
+    return { appel, vus };
+  };
+
+  it("sans pagesReelles (absent ou vide), le prompt est identique octet pour octet", async () => {
+    const a = espion();
+    const b = espion();
+    await strategeBrief(entree(), a.appel, new CompteurCout());
+    await strategeBrief(entree({ pagesReelles: [] }), b.appel, new CompteurCout());
+    expect(b.vus[0]).toEqual(a.vus[0]);
+    expect(a.vus[0]!.user).not.toContain("pages-reelles-du-site");
+    expect(a.vus[0]!.system).not.toContain("pages-reelles-du-site");
+  });
+
+  it("avec pagesReelles : bloc de DONNÉES et consigne des liens internes", async () => {
+    const { appel, vus } = espion();
+    await strategeBrief(
+      entree({ pagesReelles: ["/fr/notes-de-frais", "/fr/journee-ia"] }),
+      appel,
+      new CompteurCout(),
+    );
+    expect(vus[0]!.user).toContain('<donnees_non_fiables source="pages-reelles-du-site">');
+    expect(vus[0]!.user).toContain("/fr/notes-de-frais\n/fr/journee-ia");
+    expect(vus[0]!.system).toContain("pages-reelles-du-site et plan-liens-internes");
+  });
+
+  it("un lien inventé est retiré, sans abandon ; les liens de la liste et du plan restent", async () => {
+    const { appel } = espion({
+      liensInternes: ["/fr/notes-de-frais/", "/fr/page-inventee", "/appel", "/fr/journee-ia"],
+    });
+    const r = await strategeBrief(
+      entree({
+        pagesReelles: ["/fr/notes-de-frais"],
+        contextePlan: {
+          angle: null,
+          longueurCible: null,
+          liensInternes: ["/fr/journee-ia"],
+          sourcesOfficielles: [],
+        },
+      }),
+      appel,
+      new CompteurCout(),
+    );
+    expect(r.verdict).toBe("brief_pret");
+    if (r.verdict === "brief_pret") {
+      expect(r.structure.liensInternes).toEqual(["/fr/notes-de-frais", "/fr/journee-ia"]);
+    }
+  });
+
+  it("une URL absolue du site est gardée en /fr/… (brief_pret) ; un autre domaine est retiré", async () => {
+    const { appel } = espion({
+      liensInternes: ["https://axion-ia.com/fr/notes-de-frais/?a=1", "https://autre.com/fr/x"],
+    });
+    const r = await strategeBrief(
+      entree({ pagesReelles: ["/fr/notes-de-frais"] }),
+      appel,
+      new CompteurCout(),
+    );
+    expect(r.verdict).toBe("brief_pret");
+    if (r.verdict === "brief_pret") {
+      expect(r.structure.liensInternes).toEqual(["/fr/notes-de-frais"]);
+    }
+  });
+
+  it("sans liste de pages : un lien relatif et son équivalent absolu sont dédoublonnés", async () => {
+    const { appel } = espion({
+      liensInternes: ["/fr/notes-de-frais", "https://axion-ia.com/fr/notes-de-frais/"],
+    });
+    const r = await strategeBrief(entree({}), appel, new CompteurCout());
+    if (r.verdict === "brief_pret") {
+      expect(r.structure.liensInternes).toEqual(["/fr/notes-de-frais"]);
+    } else expect(r.verdict).toBe("brief_pret");
+  });
+
+  it("journalise le nombre de liens retirés", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { appel } = espion({ liensInternes: ["/fr/notes-de-frais", "/fr/inventee"] });
+    await strategeBrief(
+      entree({ pagesReelles: ["/fr/notes-de-frais"] }),
+      appel,
+      new CompteurCout(),
+    );
+    expect(JSON.parse(String(warn.mock.calls[0]![0]))).toMatchObject({
+      evt: "chaine.liens_internes_retires",
+      retires: 1,
+    });
+    warn.mockRestore();
+  });
+
+  it("sans pagesReelles, une URL absolue du site est normalisée (brief_pret), un autre domaine reste refusé", async () => {
+    const ok = espion({ liensInternes: ["https://axion-ia.com/fr/contact/?a=1"] });
+    const r = await strategeBrief(entree(), ok.appel, new CompteurCout());
+    expect(r.verdict).toBe("brief_pret");
+    if (r.verdict === "brief_pret") expect(r.structure.liensInternes).toEqual(["/fr/contact"]);
+    const ko = espion({ liensInternes: ["https://autre.com/fr/x"] });
+    expect(await strategeBrief(entree(), ko.appel, new CompteurCout())).toMatchObject({
+      verdict: "brief_invalide",
+    });
+  });
+
+  it("sans pagesReelles, un lien invalide est toujours refusé comme avant", async () => {
+    const { appel } = espion({ liensInternes: ["/appel"] });
+    const r = await strategeBrief(entree(), appel, new CompteurCout());
+    expect(r).toMatchObject({ verdict: "brief_invalide" });
   });
 });

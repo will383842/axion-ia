@@ -36,6 +36,7 @@ import {
   type RoleChaine,
 } from "./roles/commun";
 import { collecterFaits, type FaitSource } from "./roles/collecteur-faits";
+import type { ConsignesRedaction } from "./roles/consignes-editoriales";
 import { critiquerArticle } from "./roles/expert-critique";
 import { editerForme } from "./roles/editeur-forme";
 import {
@@ -127,12 +128,19 @@ export type BriefPret = Extract<ResultatStrateg, { readonly verdict: "brief_pret
 
 export interface PortsChaine {
   readonly appel: AppelModele;
+  /** Consignes éditoriales (LOT 2), lues à chaque contenu par l'appelant ; absent = prompts inchangés. */
+  readonly consignes?: ConsignesRedaction;
   readonly maintenant: () => Date;
   readonly urlSite: string;
   /** Coût maximal estimé d'un appel à la porte (défaut 0,5 $) : réservé avant l'appel. */
   readonly coutMaxPorteUsd?: number;
   readonly urlCouvrante: (requete: string) => string | null;
   readonly pageProprietaire: (requete: string) => string | null;
+  /**
+   * Lot 6, FACULTATIF : vraies pages du site proches du titre (≤ 40 chemins « /fr/… »). Absent ou
+   * vide, le stratège travaille comme avant.
+   */
+  readonly pagesReelles?: (titre: string) => ReadonlyArray<string>;
   readonly testerLien: (url: string) => Promise<ResultatLien>;
   /** Appel à la porte qualité ; une exception est traitée comme une erreur (échec fermé). */
   readonly appelerPorte: (entree: EntreePorte) => Promise<ResultatAppelPorte>;
@@ -198,7 +206,7 @@ export type IssueContenu =
       readonly coutUsd: number;
     }
   /** Plafond du jour ou coupe-circuit (B17) : le contenu attend, ni réécriture ni abandon. */
-  | { readonly issue: "reporte"; readonly coutUsd: number }
+  | { readonly issue: "reporte"; readonly coutUsd: number; readonly detail?: string }
   /** Porte injoignable ou critère non évalué : rien n'est publié, rien n'est détruit. */
   | { readonly issue: "en_attente"; readonly raison: string; readonly coutUsd: number }
   /** Dérogation ou fusion (B05, B06, B07) : un humain tranche. */
@@ -371,12 +379,15 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       brief = briefRelu;
     } else {
       await aller("brief");
+      const pagesReelles = ports.pagesReelles?.(besoin.strateg.besoin.question) ?? [];
       const resultat = await strategeBrief(
         {
           ...besoin.strateg,
+          ...(pagesReelles.length > 0 ? { pagesReelles } : {}),
           urlSite: besoin.strateg.urlSite ?? ports.urlSite,
           urlCouvrante: ports.urlCouvrante,
           pageProprietaire: ports.pageProprietaire,
+          ...(ports.consignes !== undefined ? { consignes: ports.consignes } : {}),
         },
         ports.appel,
         compteur,
@@ -437,6 +448,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       structure,
       faits,
       maintenant: ports.maintenant(),
+      ...(ports.consignes !== undefined ? { consignes: ports.consignes } : {}),
     };
 
     // ── reprise après écriture (R4) : relue seulement avec le brief ET les faits relus ──
@@ -521,6 +533,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
             faq: article.faq,
             types: structure.planHn.map((p) => p.type),
             gabarit: structure.gabaritCible,
+            ...(ports.consignes !== undefined ? { consignes: ports.consignes } : {}),
           },
           ports.appel,
           compteur,
@@ -740,8 +753,8 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
     if (e instanceof PanneEcriture) throw e;
     if (e instanceof ChaineEteinteError) {
       // Éteinte en cours de route : le contenu attend, aucune dépense de plus, aucun abandon.
-      await journal(etat, "chaîne éteinte en cours de route");
-      return { issue: "reporte", coutUsd: total() };
+      await journal(etat, `chaîne éteinte en cours de route : ${e.message}`);
+      return { issue: "reporte", coutUsd: total(), detail: e.message };
     }
     const abandon =
       e instanceof Abandon
@@ -964,6 +977,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
       structure,
       faits,
       maintenant: ports.maintenant(),
+      ...(ports.consignes !== undefined ? { consignes: ports.consignes } : {}),
     };
 
     let article: ArticleRedige = d.article;
@@ -1021,6 +1035,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
           faq: article.faq,
           types: structure.planHn.map((p) => p.type),
           gabarit: structure.gabaritCible,
+          ...(ports.consignes !== undefined ? { consignes: ports.consignes } : {}),
         },
         ports.appel,
         compteur,
@@ -1217,8 +1232,8 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
   } catch (e) {
     if (e instanceof PanneEcriture) throw e;
     if (e instanceof ChaineEteinteError) {
-      await journal(etat, "chaîne éteinte en cours de route");
-      return { issue: "reporte", coutUsd: total() };
+      await journal(etat, `chaîne éteinte en cours de route : ${e.message}`);
+      return { issue: "reporte", coutUsd: total(), detail: e.message };
     }
     const abandon =
       e instanceof Abandon

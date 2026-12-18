@@ -1,0 +1,336 @@
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
+vi.mock("@/lib/prisma", () => ({ prisma: {} }));
+vi.mock("@/server/content-gen/shared/activity-log", () => ({ logActivity: vi.fn() }));
+const requireAdmin = vi.fn();
+vi.mock("@/server/actions/content-gen/_auth", () => ({ requireAdmin: () => requireAdmin() }));
+
+import {
+  NOTE_ECARTEMENT,
+  PLAFOND_ENTREES,
+  appliquerRetouches,
+  apercevoirRetouches,
+  type PortChargement,
+} from "../chargement-retouches";
+
+interface Fiche {
+  id: string;
+  jobId: string;
+  status: string;
+  promotedToTier1At: Date | null;
+  reviewNotes: string | null;
+  reviewedBy?: string | null;
+  reviewedAt: Date;
+  raw: Record<string, unknown>;
+}
+
+function monde(fiches: Fiche[], publies: string[] = []) {
+  const ecritures = { jobs: 0, files: 0, verrous: [] as string[] };
+  const lire = () => ({
+    reviewQueue: {
+      findMany: async ({ where }: { where: { id: { in: string[] } } }) =>
+        fiches
+          .filter((f) => where.id.in.includes(f.id))
+          .map((f) => ({ ...f, job: { outputJsonRaw: f.raw } })),
+      updateMany: async ({
+        where,
+        data,
+      }: {
+        where: { id: string };
+        data: { status: string; reviewNotes: string };
+      }) => {
+        const f = fiches.find((x) => x.id === where.id && x.status === "approved");
+        if (!f) return { count: 0 };
+        f.status = data.status;
+        f.reviewNotes = data.reviewNotes;
+        ecritures.files++;
+        return { count: 1 };
+      },
+    },
+    article: {
+      findMany: async ({ where }: { where: { generatedByJobId: { in: string[] } } }) =>
+        publies
+          .filter((j) => where.generatedByJobId.in.includes(j))
+          .map((j) => ({ generatedByJobId: j })),
+    },
+    contentGenJob: {
+      update: async ({
+        where,
+        data,
+      }: {
+        where: { id: string };
+        data: { outputJsonRaw: Record<string, unknown> };
+      }) => {
+        const f = fiches.find((x) => x.jobId === where.id)!;
+        f.raw = data.outputJsonRaw;
+        ecritures.jobs++;
+      },
+    },
+  });
+  const db = {
+    ...lire(),
+    $transaction: async (fn: (tx: unknown) => unknown) =>
+      fn({
+        ...lire(),
+        verrouiller: async (id: string) => {
+          ecritures.verrous.push(id);
+        },
+      }),
+  };
+  return { db: db as unknown as PortChargement, ecritures };
+}
+
+const fiche = (id: string, extra: Partial<Fiche> = {}): Fiche => ({
+  id,
+  jobId: `job-${id}`,
+  status: "approved",
+  promotedToTier1At: null,
+  reviewNotes: null,
+  reviewedAt: new Date("2026-12-01T10:00:00Z"),
+  raw: {
+    title: "Titre de test",
+    bodyHtml: "<p>Ancien</p>",
+    directAnswer: "Ancienne réponse",
+    metaDescription: "Ancienne méta",
+    metaTitle: "Ancien meta titre",
+    keyTakeaway: "Ancien point clé",
+    wordCount: 1,
+    readingTimeMinutes: 1,
+    faq: [{ question: "q", answer: "a" }],
+    bodyText: "Ancien",
+    heroImageAlt: "alt",
+    primaryKeyword: "mot",
+  },
+  ...extra,
+});
+
+const retouche = (id: string, extra = {}) => ({
+  id,
+  verdict: "RETOUCHE",
+  texte_corrige: "<p>Texte de test</p>",
+  ...extra,
+});
+
+describe("chargement des retouches", () => {
+  it("la fusion garde les autres clés, recalcule les dérivées, ne touche ni status ni reviewedAt", async () => {
+    const f = fiche("a");
+    const avant = { status: f.status, reviewedAt: f.reviewedAt };
+    const { db } = monde([f]);
+    await appliquerRetouches(db, [retouche("a", { titre: "Nouveau titre" })]);
+    expect(f.raw["bodyHtml"]).toBe("<p>Texte de test</p>");
+    expect(f.raw["title"]).toBe("Nouveau titre");
+    expect(f.raw["heroImageAlt"]).toBe("alt");
+    expect(f.raw["primaryKeyword"]).toBe("mot");
+    expect(f.raw["bodyText"]).toBe("Texte de test");
+    expect(f.raw["wordCount"]).toBe(3);
+    expect(f.raw["readingTimeMinutes"]).toBe(1);
+    expect({ status: f.status, reviewedAt: f.reviewedAt }).toEqual(avant);
+  });
+
+  it("metaDescription, directAnswer, faq, keyTakeaway conservés si absents, avec avertissements", async () => {
+    const f = fiche("a");
+    const { db } = monde([f]);
+    const r = await appliquerRetouches(db, [retouche("a")]);
+    expect(f.raw["metaDescription"]).toBe("Ancienne méta");
+    expect(f.raw["directAnswer"]).toBe("Ancienne réponse");
+    expect(f.raw["faq"]).toEqual([{ question: "q", answer: "a" }]);
+    expect(f.raw["keyTakeaway"]).toBe("Ancien point clé");
+    expect(r.lignes[0]!.avertissements).toHaveLength(4);
+  });
+
+  it("les champs facultatifs fournis remplacent l'existant, sans avertissement", async () => {
+    const f = fiche("a");
+    const { db } = monde([f]);
+    const r = await appliquerRetouches(db, [
+      retouche("a", {
+        meta_description: "Nouvelle méta",
+        reponse_directe: "Nouvelle réponse",
+        faq: [{ question: "Q ?", answer: "R." }],
+        point_cle: "Nouveau point",
+      }),
+    ]);
+    expect(f.raw["metaDescription"]).toBe("Nouvelle méta");
+    expect(f.raw["directAnswer"]).toBe("Nouvelle réponse");
+    expect(f.raw["faq"]).toEqual([{ question: "Q ?", answer: "R." }]);
+    expect(f.raw["faqJson"]).toBeUndefined();
+    expect(f.raw["keyTakeaway"]).toBe("Nouveau point");
+    expect(r.lignes[0]!.avertissements).toEqual([]);
+  });
+
+  it("une ancienne clé faqJson est supprimée quand une FAQ est fournie", async () => {
+    const f = fiche("a", {
+      raw: { ...fiche("a").raw, faqJson: [{ question: "vieux", answer: "vieux" }] },
+    });
+    const { db } = monde([f]);
+    await appliquerRetouches(db, [retouche("a", { faq: [{ question: "Q ?", answer: "R." }] })]);
+    expect(f.raw["faq"]).toEqual([{ question: "Q ?", answer: "R." }]);
+    expect(f.raw["faqJson"]).toBeUndefined();
+  });
+
+  it("une FAQ fournie contenant une faute dure est refusée", async () => {
+    const f = fiche("a");
+    const { db, ecritures } = monde([f]);
+    const r = await appliquerRetouches(db, [
+      retouche("a", {
+        faq: [{ question: "Pour qui ?", answer: "Pour les TPE/PME de la région." }],
+      }),
+    ]);
+    expect(r.lignes[0]!.action).toBe("refusée");
+    expect(r.lignes[0]!.probleme).toMatch(/doctrine/);
+    expect(ecritures.jobs).toBe(0);
+    expect(f.raw["faq"]).toEqual([{ question: "q", answer: "a" }]);
+  });
+
+  it("une chaîne vide pour un champ facultatif est refusée (n'efface pas l'existant)", async () => {
+    const { db } = monde([fiche("a")]);
+    for (const champ of ["meta_description", "reponse_directe", "point_cle"]) {
+      await expect(apercevoirRetouches(db, [retouche("a", { [champ]: "  " })])).rejects.toThrow();
+    }
+  });
+
+  it("avertissement quand la fiche a un reviewedBy", async () => {
+    const f = fiche("a", { reviewedBy: "admin" });
+    const { db } = monde([f]);
+    const r = await apercevoirRetouches(db, [retouche("a")]);
+    expect(r.lignes[0]!.avertissements.some((a) => /relue par un humain/.test(a))).toBe(true);
+  });
+
+  it("metaTitle supprimé si le titre change, gardé sinon", async () => {
+    const a = fiche("a");
+    const b = fiche("b");
+    const { db } = monde([a, b]);
+    await appliquerRetouches(db, [
+      retouche("a", { titre: "Autre titre" }),
+      retouche("b", { titre: "Titre de test" }),
+    ]);
+    expect(a.raw["metaTitle"]).toBeUndefined();
+    expect(b.raw["metaTitle"]).toBe("Ancien meta titre");
+  });
+
+  it("le texte collé passe la doctrine : une faute dure est refusée sans écriture", async () => {
+    const f = fiche("a");
+    const { db, ecritures } = monde([f]);
+    const r = await appliquerRetouches(db, [
+      retouche("a", { texte_corrige: "<p>Pour les TPE/PME de la région.</p>" }),
+    ]);
+    expect(r.lignes[0]!.action).toBe("refusée");
+    expect(r.lignes[0]!.probleme).toMatch(/doctrine/);
+    expect(r.ecrites).toBe(0);
+    expect(ecritures.jobs).toBe(0);
+    expect(f.raw["bodyHtml"]).toBe("<p>Ancien</p>");
+  });
+
+  it("la fiche est verrouillée avant l'écriture", async () => {
+    const { db, ecritures } = monde([fiche("a")]);
+    await appliquerRetouches(db, [retouche("a")]);
+    expect(ecritures.verrous).toEqual(["a"]);
+  });
+
+  it("un journal qui échoue n'interrompt pas le chargement", async () => {
+    const { db } = monde([fiche("a"), fiche("b")]);
+    const journal = vi.fn(async () => {
+      throw new Error("journal en panne");
+    });
+    const r = await appliquerRetouches(db, [retouche("a"), retouche("b")], { journal });
+    expect(r.ecrites).toBe(2);
+  });
+
+  it("la note d'écartement est neutre", () => {
+    expect(NOTE_ECARTEMENT).not.toMatch(/Will|décision/i);
+  });
+
+  it("écarter = rejected avec note, sans suppression ; doublon idem", async () => {
+    const a = fiche("a");
+    const b = fiche("b");
+    const { db, ecritures } = monde([a, b]);
+    const r = await appliquerRetouches(db, [
+      { id: "a", verdict: "ECARTER" },
+      { id: "b", verdict: "ECARTER_DOUBLON", raison: "doublon" },
+    ]);
+    expect(r.ecrites).toBe(2);
+    expect(a.status).toBe("rejected");
+    expect(a.reviewNotes).toBe(NOTE_ECARTEMENT);
+    expect(b.reviewNotes).toContain(NOTE_ECARTEMENT);
+    expect(a.raw["bodyHtml"]).toBe("<p>Ancien</p>");
+    expect(ecritures.jobs).toBe(0);
+  });
+
+  it("GARDER n'écrit rien", async () => {
+    const { db, ecritures } = monde([fiche("a")]);
+    const r = await appliquerRetouches(db, [{ id: "a", verdict: "GARDER" }]);
+    expect(r.ecrites).toBe(0);
+    expect({ jobs: ecritures.jobs, files: ecritures.files }).toEqual({ jobs: 0, files: 0 });
+  });
+
+  it("refuse une fiche déjà publiée", async () => {
+    const f = fiche("a");
+    const { db, ecritures } = monde([f], ["job-a"]);
+    const r = await appliquerRetouches(db, [retouche("a")]);
+    expect(r.lignes[0]!.probleme).toMatch(/publiée/);
+    expect(ecritures.jobs).toBe(0);
+    expect(f.raw["bodyHtml"]).toBe("<p>Ancien</p>");
+  });
+
+  it("refuse une fiche non approuvée ou déjà promue", async () => {
+    const { db, ecritures } = monde([
+      fiche("a", { status: "pending" }),
+      fiche("b", { promotedToTier1At: new Date() }),
+    ]);
+    const r = await appliquerRetouches(db, [retouche("a"), retouche("b")]);
+    expect(r.lignes.every((l) => l.action === "refusée")).toBe(true);
+    expect(r.sansProbleme).toBe(false);
+    expect(ecritures.jobs).toBe(0);
+  });
+
+  it("idempotent : rejouer donne le même résultat", async () => {
+    const a = fiche("a");
+    const b = fiche("b");
+    const { db } = monde([a, b]);
+    const entrees = [retouche("a"), { id: "b", verdict: "ECARTER" }];
+    await appliquerRetouches(db, entrees);
+    const photo = JSON.stringify([a, b]);
+    const r = await appliquerRetouches(db, entrees);
+    expect(JSON.stringify([a, b])).toBe(photo);
+    expect(r.lignes[1]!.action).toBe("déjà écarté");
+    expect(r.sansProbleme).toBe(true);
+  });
+
+  it("plafond : plus de 60 entrées est refusé", async () => {
+    const { db } = monde([]);
+    const trop = Array.from({ length: PLAFOND_ENTREES + 1 }, (_, i) => ({
+      id: `x${i}`,
+      verdict: "GARDER",
+    }));
+    await expect(apercevoirRetouches(db, trop)).rejects.toThrow();
+  });
+
+  it("l'aperçu n'écrit rien", async () => {
+    const a = fiche("a");
+    const { db, ecritures } = monde([a, fiche("b")]);
+    const r = await apercevoirRetouches(
+      db,
+      JSON.stringify([retouche("a"), { id: "b", verdict: "ECARTER" }]),
+    );
+    expect(r.ecrites).toBe(0);
+    expect(r.lignes.map((l) => l.action)).toEqual(["remplacer le texte", "écarter"]);
+    expect({ jobs: ecritures.jobs, files: ecritures.files }).toEqual({ jobs: 0, files: 0 });
+    expect(a.raw["bodyHtml"]).toBe("<p>Ancien</p>");
+  });
+
+  it("le journal ne reçoit que l'identifiant et l'action", async () => {
+    const { db } = monde([fiche("a")]);
+    const journal = vi.fn(async () => {});
+    await appliquerRetouches(db, [retouche("a")], { journal });
+    expect(journal).toHaveBeenCalledWith("a", "remplacer le texte");
+  });
+});
+
+describe("actions : garde de rôle", () => {
+  it("refuse un rôle non admin", async () => {
+    requireAdmin.mockResolvedValue({ role: "editor" });
+    const m = await import("@/server/actions/content-gen/chargement-retouches");
+    await expect(m.apercevoirRetouches("[]")).rejects.toThrow(/forbidden/);
+    await expect(m.appliquerRetouches("[]")).rejects.toThrow(/forbidden/);
+  });
+});

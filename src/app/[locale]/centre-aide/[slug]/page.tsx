@@ -22,6 +22,7 @@ import { buildProductMetadata, SITE_EDITORIAL_DATE, buildQAPageJsonLd } from "@/
 import { buildArticleJsonLd } from "@/lib/seo-content-gen-factories";
 import { buildPersonWilliamsJsonLd } from "@/lib/seo/williams-person";
 import { splitTitleEm } from "@/lib/title";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 
 interface Props {
   params: Promise<{ locale: string; slug: string }>;
@@ -58,6 +59,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!hasLocale(routing.locales, locale)) return {};
   const article = await getHelpArticleBySlug(slug, locale as Locale);
   if (!article) return {};
+  // Refonte 2027 : version nouvelle seulement si la clé vaut « nouvelle », ou en aperçu admin (noindex).
+  if (await pageNouvelle("aide-article", locale)) {
+    const { metaArticleAide } = await import("../_v2027/meta-2027");
+    const { vueArticle } = await import("../_v2027/donnees");
+    return avecApercu("aide-article", await metaArticleAide(vueArticle(article)));
+  }
   const copy = article[locale as Locale];
   return buildProductMetadata({
     locale,
@@ -76,6 +83,13 @@ export default async function HelpArticlePage({ params }: Props) {
   const article = await getHelpArticleBySlug(slug, loc);
   if (!article) notFound();
   setRequestLocale(locale);
+  // Refonte 2027 : nouveau corps (serveur seulement). L'ancien code suit, inchangé.
+  if (await pageNouvelle("aide-article", locale)) {
+    const { CorpsArticleAide2027 } = await import("../_v2027/CorpsAide");
+    const { vueArticle, articlesAide, voirAussi } = await import("../_v2027/donnees");
+    const vue = vueArticle(article);
+    return <CorpsArticleAide2027 article={vue} voirAussi={voirAussi(await articlesAide(), vue)} />;
+  }
   const isFr = loc === "fr";
   const copy = article[loc];
 

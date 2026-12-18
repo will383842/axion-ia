@@ -698,58 +698,66 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   "garde-collaborateur-arrivee": {
     categorie: "recrutement",
     quand:
-      "Une entreprise écrit depuis la page d'un collaborateur : demande gardée pour lui jusqu'à l'heure limite — interrupteur equipe.garde_demandes éteint, rien ne part",
+      "Une entreprise écrit depuis la page d'un collaborateur : offre de priorité jusqu'à l'heure limite — interrupteur equipe.garde_demandes éteint, rien ne part",
     destinataire: "le collaborateur concerné",
-    source: "server/equipe/demandes/emails-garde.ts",
+    // Le scan de `catalogue.spec.ts` voit le nom dans `envois.ts` (liste des gabarits) : même convention que ci-dessus.
+    source: "features/apporteurs-reseau/envois.ts",
   },
   "garde-collaborateur-rappel": {
     categorie: "recrutement",
     quand:
-      "Une heure avant l'heure limite, sans clic — interrupteur equipe.garde_demandes éteint, rien ne part",
+      "Une heure avant la fin de l'offre, seulement si le collaborateur a coché le rappel — interrupteur equipe.garde_demandes éteint, rien ne part",
     destinataire: "le collaborateur concerné",
-    source: "server/equipe/demandes/emails-garde.ts",
+    // Le scan de `catalogue.spec.ts` voit le nom dans `envois.ts` (liste des gabarits) : même convention que ci-dessus.
+    source: "features/apporteurs-reseau/envois.ts",
   },
   "garde-collaborateur-reprise": {
     categorie: "recrutement",
     quand:
-      "Heure limite passée sans clic : Axion-IA.com prend le relais — interrupteur equipe.garde_demandes éteint, rien ne part",
+      "Fin d'une offre non acceptée : Axion-IA.com s'en occupe, prise en charge de la règle commune de l'article 3.5, pas une pénalité — non émis par le passage actuel, rien ne part",
     destinataire: "le collaborateur concerné",
-    source: "server/equipe/demandes/emails-garde.ts",
+    // Le scan de `catalogue.spec.ts` voit le nom dans `envois.ts` (liste des gabarits) : même convention que ci-dessus.
+    source: "features/apporteurs-reseau/envois.ts",
   },
   "garde-collaborateur-creneau": {
     categorie: "recrutement",
     quand:
-      "Le client a choisi un moment de rappel sur sa page — interrupteur equipe.garde_temoin_client éteint, rien ne part",
+      "Plus émis depuis le 17/12/2026 (décision : offre de priorité, aucun contrôle envers le client, aucune sanction) — gabarit conservé, rien ne part",
     destinataire: "le collaborateur concerné",
-    source: "server/equipe/demandes/emails-garde.ts",
+    // Le scan de `catalogue.spec.ts` voit le nom dans `envois.ts` (liste des gabarits) : même convention que ci-dessus.
+    source: "features/apporteurs-reseau/envois.ts",
   },
   "garde-collaborateur-derogation": {
     categorie: "recrutement",
     quand:
-      "Dérogation de la Société : l'entreprise lui est de nouveau réservée — interrupteur equipe.garde_demandes éteint, rien ne part",
+      "Plus émis depuis le 17/12/2026 (décision : offre de priorité, aucun contrôle envers le client, aucune sanction) — gabarit conservé, rien ne part",
     destinataire: "le collaborateur concerné",
-    source: "server/equipe/demandes/emails-garde.ts",
+    // Le scan de `catalogue.spec.ts` voit le nom dans `envois.ts` (liste des gabarits) : même convention que ci-dessus.
+    source: "features/apporteurs-reseau/envois.ts",
   },
   "garde-collaborateur-annulee": {
     categorie: "recrutement",
     quand:
-      "Réservation annulée après une déclaration inexacte (article d'avenant à fixer avec l'avocat) — interrupteur equipe.garde_demandes éteint, rien ne part",
+      "Plus émis depuis le 17/12/2026 (décision : offre de priorité, aucun contrôle envers le client, aucune sanction) — gabarit conservé, rien ne part",
     destinataire: "le collaborateur concerné",
-    source: "server/equipe/demandes/emails-garde.ts",
+    // Le scan de `catalogue.spec.ts` voit le nom dans `envois.ts` (liste des gabarits) : même convention que ci-dessus.
+    source: "features/apporteurs-reseau/envois.ts",
   },
   "garde-client-temoin": {
     categorie: "recrutement",
     quand:
-      "Après « Je l'ai eu » : le client reçoit le témoin — interrupteur equipe.garde_temoin_client éteint, rien ne part",
+      "Plus émis depuis le 17/12/2026 (décision : offre de priorité, aucun contrôle envers le client, aucune sanction) — gabarit conservé, rien ne part",
     destinataire: "le client",
-    source: "server/equipe/demandes/emails-garde.ts",
+    // Plus émis : dormant (seul son libellé de console reste, exempté dans `aucun-gabarit-orphelin.spec.ts`).
+    source: null,
   },
   "garde-client-message": {
     categorie: "recrutement",
     quand:
-      "Après « Message laissé » : le client choisit un moment de rappel — interrupteur equipe.garde_temoin_client éteint, rien ne part",
+      "Plus émis depuis le 17/12/2026 (décision : offre de priorité, aucun contrôle envers le client, aucune sanction) — gabarit conservé, rien ne part",
     destinataire: "le client",
-    source: "server/equipe/demandes/emails-garde.ts",
+    // Plus émis : dormant (seul son libellé de console reste, exempté dans `aucun-gabarit-orphelin.spec.ts`).
+    source: null,
   },
   "entreprise-demande-page-relance": {
     categorie: "commerce",

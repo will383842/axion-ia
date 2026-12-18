@@ -2,15 +2,33 @@
  * Lot L4 : façade de la voie API. Aucune base, aucun réseau : dépendances injectées.
  * Conception § 6 : tests 2, 5, 17, 21, 22 (côté façade), 23 ; décisions Q3 (2 par jour).
  */
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("@/lib/prisma", () => ({ prisma: {} }));
+vi.mock("@/lib/telegram", () => ({ sendTelegram: vi.fn(async () => true) }));
+vi.mock("../../shared/generation-log", () => ({ logStep: vi.fn() }));
+vi.mock("../../strategie/carte-requetes-source", () => ({ chargerCarteRequetes: vi.fn() }));
+vi.mock("../../config-store", () => ({ readContentGenConfigDirect: vi.fn() }));
+vi.mock("../../porte-qualite-contexte-reel-io", () => ({ enrichirContexteReel: vi.fn() }));
+vi.mock("../../porte-qualite-coupe-circuit-io", () => ({ lireVueCoupeCircuitIo: vi.fn() }));
+vi.mock("../../queue/plafond-jour", () => ({
+  depenseDuJourParisUsd: vi.fn(),
+  plafondJourUsd: vi.fn(),
+  plafondJourUsdEffectif: vi.fn(async () => 15),
+  verifierPlafondJour: vi.fn(),
+}));
 import type { SujetPlan365 } from "../../plan-365/types";
 import type { ContenuARelire, IssueContenu } from "../orchestrateur";
 import { ChaineEteinteError } from "../roles/interrupteur";
+import { chargerCarteRequetes } from "../../strategie/carte-requetes-source";
+import { lancerContenu } from "../orchestrateur";
+import { MESSAGE_CARTE_INDISPONIBLE, NB_REPORTS_CARTE_MAX, creerPortsChaine } from "./ports-io";
 import {
   CONTENUS_API_PAR_JOUR_MAX,
   issueTerminaleEcrite,
   produireParChaine,
   prochainMatinParis,
+  reportsCarteDepuisMessage,
   sujetDepuisCharge,
   type DependancesFacade,
 } from "./execution-io";
@@ -67,6 +85,7 @@ function montage(
     coutParRole: vi.fn(async () => ({ strateg: 0.3 })),
     lancer,
     maintenant: () => new Date("2026-12-05T10:00:00Z"),
+    lireReportsCarte: vi.fn(async () => 0),
     ...over,
   };
   return { deps, lancer };
@@ -74,6 +93,11 @@ function montage(
 const e = { jobId: "job-1", contentType: "blog_article", sujet };
 
 describe("produireParChaine", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllEnvs();
+  });
+
   it("issue favorable : sortie du worker, marqueur du fact-check Claude JAMAIS posé (test 5)", async () => {
     const { deps } = montage();
     const r = await produireParChaine(e, deps);
@@ -195,6 +219,62 @@ describe("produireParChaine", () => {
     expect((await produireParChaine(e, deps)).issue).toBe("reporte");
   });
 
+  it("carte vide : le VRAI parcours (ports réels + lancerContenu) reporte avec le message de la carte, pas « plafond du jour »", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.mocked(chargerCarteRequetes).mockResolvedValue({
+      carte: new Map(),
+      proprietaire: () => null,
+    } as never);
+    vi.stubEnv("CONTENT_CHAINE_EDITORIALE", "true");
+    vi.stubEnv("CONTENT_CHAINE_ROLE_STRATEG", "true");
+    const { deps } = montage({
+      lancer: async (_s, jobId, contentType) => {
+        const ports = await creerPortsChaine(jobId, contentType);
+        return lancerContenu(
+          { contenuId: jobId, strateg: { besoin: { question: sujet.question } } } as never,
+          { ...ports, journaliser: async () => undefined, relireBrief: async () => null },
+        );
+      },
+    });
+    const r = await produireParChaine(e, deps);
+    expect(r).toMatchObject({ issue: "reporte", detail: MESSAGE_CARTE_INDISPONIBLE });
+  });
+
+  it("carte indisponible : le report est compté ; au 3e report consécutif le job passe à trancher (needs_review)", async () => {
+    const carte = new ChaineEteinteError(MESSAGE_CARTE_INDISPONIBLE);
+    const r1 = await produireParChaine(e, montage({}, carte).deps);
+    expect(r1).toMatchObject({ issue: "reporte", reportsCarte: 1 });
+    const r2 = await produireParChaine(
+      e,
+      montage({ lireReportsCarte: async () => NB_REPORTS_CARTE_MAX - 2 }, carte).deps,
+    );
+    expect(r2).toMatchObject({ issue: "reporte", reportsCarte: NB_REPORTS_CARTE_MAX - 1 });
+    const r3 = await produireParChaine(
+      e,
+      montage({ lireReportsCarte: async () => NB_REPORTS_CARTE_MAX - 1 }, carte).deps,
+    );
+    expect(r3).toMatchObject({ issue: "a_trancher" });
+    expect(NB_REPORTS_CARTE_MAX).toBe(3);
+  });
+
+  it("une autre cause de report n'est jamais comptée", async () => {
+    const lireReportsCarte = vi.fn(async () => 99);
+    const r = await produireParChaine(
+      e,
+      montage({ lireReportsCarte }, new ChaineEteinteError("x")).deps,
+    );
+    expect(r.issue).toBe("reporte");
+    expect(lireReportsCarte).not.toHaveBeenCalled();
+  });
+
+  it("le rang du report se relit dans le message du job", () => {
+    expect(
+      reportsCarteDepuisMessage(`chaine_reportee: ${MESSAGE_CARTE_INDISPONIBLE} [report 2/3]`),
+    ).toBe(2);
+    expect(reportsCarteDepuisMessage("chaine_reportee: limite de contenus par jour")).toBe(0);
+    expect(reportsCarteDepuisMessage(null)).toBe(0);
+  });
+
   it("une panne d'écriture (ou toute autre erreur) remonte : BullMQ retente", async () => {
     const { deps } = montage({}, new Error("base indisponible"));
     await expect(produireParChaine(e, deps)).rejects.toThrow("base indisponible");
@@ -231,6 +311,15 @@ describe("sujetDepuisCharge / issueTerminaleEcrite", () => {
     expect(sujetDepuisCharge({ plan365: { id: "ZZ99" } }, plan)).toBeNull();
     expect(sujetDepuisCharge({ plan365: { id: " " } }, plan)).toBeNull();
     expect(sujetDepuisCharge({ plan365: { id: "E04", motCle: "autre chose" } }, plan)).toBeNull();
+  });
+  it("accepte l'ancienne forme (motCle = question, d'avant #3948)", () => {
+    expect(sujetDepuisCharge({ plan365: { id: "E04", motCle: sujet.question } }, plan)).toBe(sujet);
+  });
+  it("accepte la nouvelle forme (motCle du plan)", () => {
+    expect(sujetDepuisCharge({ plan365: { id: "E04", motCle: sujet.motCle } }, plan)).toBe(sujet);
+  });
+  it("refuse un motCle sans rapport avec le plan", () => {
+    expect(sujetDepuisCharge({ plan365: { id: "E04", motCle: "sans rapport" } }, plan)).toBeNull();
   });
   it("seules a_relire et abandonne ferment le dossier", () => {
     expect(issueTerminaleEcrite({ chaine: { issue: "a_relire" } })).toBe("a_relire");

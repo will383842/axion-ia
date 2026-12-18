@@ -20,12 +20,8 @@ import { prisma } from "@/lib/prisma";
 import { checkRateLimit, type RateLimitConfig } from "@/lib/rate-limit";
 import { hashIp } from "@/lib/security/ip-hash";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
-import { REGIME_GARDE } from "@/server/equipe/demandes/garde-repository";
-import {
-  ISSUES_CLIC,
-  enregistrerClicGarde,
-  type IssueClic,
-} from "@/server/equipe/demandes/garde-clic";
+import { ISSUE_ACCEPTEE, REGIME_GARDE } from "@/server/equipe/demandes/garde-repository";
+import { enregistrerClicGarde } from "@/server/equipe/demandes/garde-clic";
 
 import { TEXTES_DEMANDES as T } from "./textes-demandes";
 
@@ -72,10 +68,14 @@ export async function indiquerRappelPersonneAction(fd: FormData): Promise<Result
     });
     if (!ligne) return refus(T.refus);
 
-    // Régime garde (lot L3) : le bouton historique vaut « Je l'ai eu », avec le refus après l'heure limite (audit,
+    // Régime garde (lot L3) : le bouton historique vaut « Je prends cette demande », avec le refus après l'heure limite (audit,
     // constat 8). Le régime a ses propres interrupteurs, lus dans `enregistrerClicGarde`.
     if (ligne.regime === REGIME_GARDE) {
-      const r = await enregistrerClicGarde({ demandeId, apporteurId: dossier.id, issue: "joint" });
+      const r = await enregistrerClicGarde({
+        demandeId,
+        apporteurId: dossier.id,
+        issue: ISSUE_ACCEPTEE,
+      });
       revalidatePath("/apporteur/dossier/[id]/[jeton]/demandes", "page");
       return r.ok ? { ok: true } : refus(r.message);
     }
@@ -113,8 +113,7 @@ export async function indiquerRappelPersonneAction(fd: FormData): Promise<Result
 }
 
 /**
- * Régime garde : les boutons « Je l'ai eu » et « Pas de réponse, j'ai laissé un message », puis « Toujours pas
- * joint ». Même garde que l'action historique : limite de débit, dossier relu par son lien ET signé. Refusé après
+ * Régime garde : le bouton « Je prends cette demande ». Même garde que l'action historique : limite de débit, dossier relu par son lien ET signé. Refusé après
  * l'heure limite, côté serveur. Derrière `equipe.garde_demandes`.
  */
 export async function indiquerClicGardeAction(fd: FormData): Promise<ResultatRappelPersonne> {
@@ -125,14 +124,11 @@ export async function indiquerClicGardeAction(fd: FormData): Promise<ResultatRap
       return refus(T.refus);
     }
     const demandeId = texte(fd, "demandeId", 40);
-    const issue = texte(fd, "issue", 20);
-    if (!UUID.test(demandeId) || !(ISSUES_CLIC as readonly string[]).includes(issue)) {
-      return refus(T.refus);
-    }
+    if (!UUID.test(demandeId)) return refus(T.refus);
     const r = await enregistrerClicGarde({
       demandeId,
       apporteurId: dossier.id,
-      issue: issue as IssueClic,
+      issue: ISSUE_ACCEPTEE,
     });
     revalidatePath("/apporteur/dossier/[id]/[jeton]/demandes", "page");
     return r.ok ? { ok: true } : refus(r.message);

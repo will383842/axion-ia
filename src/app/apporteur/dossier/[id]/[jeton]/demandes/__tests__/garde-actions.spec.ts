@@ -2,9 +2,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
   allume: true,
-  ligne: null as null | Record<string, unknown>,
-  changer: vi.fn(async () => ({ ok: true, etat: "RESERVEE" })),
   propre: true,
+  clic: vi.fn(async (_e: unknown) => ({ ok: true, deja: false }) as Record<string, unknown>),
+  rappel: vi.fn(async (_id: string, _actif: boolean) => true),
+  lien: true,
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
@@ -12,7 +13,8 @@ vi.mock("@/lib/client-ip", () => ({ getClientIp: async () => "1.1.1.1" }));
 vi.mock("@/lib/security/ip-hash", () => ({ hashIp: () => "h" }));
 vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: async () => ({ allowed: true }) }));
 vi.mock("@/features/apporteurs-reseau/donnees", () => ({
-  lireDossierParLien: async () => ({ id: "app1", restreint: false, statut: "signe" }),
+  lireDossierParLien: async () =>
+    h.lien ? { id: "app1", restreint: false, statut: "signe" } : null,
 }));
 vi.mock("@/features/apporteurs-reseau/signature", () => ({ etatDeLaPage: () => "signe" }));
 vi.mock("@/lib/prisma", () => ({
@@ -22,72 +24,83 @@ vi.mock("@/server/equipe/interrupteurs", () => ({
   CLES_EQUIPE: { gardeDemandes: "equipe.garde_demandes" },
   interrupteurEquipeActif: async () => h.allume,
 }));
-vi.mock("@/server/equipe/demandes/garde-repository", () => ({
-  REGIME_GARDE: "garde_v3",
-  lireGarde: async () => h.ligne,
-  changerEtatGarde: h.changer,
-}));
+vi.mock("@/server/equipe/demandes/garde-repository", () => ({ ISSUE_ACCEPTEE: "acceptee" }));
+vi.mock("@/server/equipe/demandes/garde-clic", () => ({ enregistrerClicGarde: h.clic }));
+vi.mock("@/server/equipe/demandes/rappel-garde", () => ({ choisirRappelGarde: h.rappel }));
 
-import { formulaireGarde } from "../garde-actions";
+import { formulaireGarde, formulaireRappelGarde } from "../garde-actions";
 
 const ID = "11111111-1111-4111-8111-111111111111";
-const fd = (choix: string) => {
+const fd = (extra: Record<string, string> = {}) => {
   const f = new FormData();
   f.set("id", "app1");
   f.set("jeton", "j");
   f.set("demandeId", ID);
-  f.set("choix", choix);
+  for (const [k, v] of Object.entries(extra)) f.set(k, v);
   return f;
 };
-const gardee = (finMs: number) => ({
-  regime: "garde_v3",
-  etat: "GARDEE",
-  gardeJusquAt: new Date(Date.now() + finMs),
+
+beforeEach(() => {
+  h.allume = true;
+  h.propre = true;
+  h.lien = true;
+  h.clic.mockReset();
+  h.clic.mockResolvedValue({ ok: true, deja: false });
+  h.rappel.mockClear();
 });
 
-describe("formulaireGarde", () => {
-  beforeEach(() => {
-    h.allume = true;
-    h.propre = true;
-    h.ligne = gardee(3_600_000);
-    h.changer.mockClear();
+describe("formulaireGarde (« Je prends cette demande »)", () => {
+  it("acceptation avant l'heure : enregistrerClicGarde crée la réservation", async () => {
+    await formulaireGarde(fd({ choix: "acceptee" }));
+    expect(h.clic).toHaveBeenCalledTimes(1);
+    expect(h.clic).toHaveBeenCalledWith({
+      demandeId: ID,
+      apporteurId: "app1",
+      issue: "acceptee",
+    });
+  });
+  it("après l'heure : le refus du moteur est rendu, sans autre écriture", async () => {
+    h.clic.mockResolvedValue({
+      ok: false,
+      raison: "apres_heure",
+      message: "L'offre est terminée : Axion-IA.com s'occupe de cette demande.",
+    });
+    await formulaireGarde(fd());
+    expect(h.clic).toHaveBeenCalledTimes(1);
   });
   it("interrupteur éteint : rien n'est écrit", async () => {
     h.allume = false;
-    await formulaireGarde(fd("joint"));
-    expect(h.changer).not.toHaveBeenCalled();
+    await formulaireGarde(fd());
+    expect(h.clic).not.toHaveBeenCalled();
   });
-  it("« Je l'ai eu » avant l'heure : RESERVEE", async () => {
-    await formulaireGarde(fd("joint"));
-    expect(h.changer).toHaveBeenCalledWith(
-      ID,
-      "RESERVEE",
-      expect.objectContaining({ rappelPersonneIssue: "joint" }),
-    );
-  });
-  it("message laissé : RESERVEE_MESSAGE avec second essai", async () => {
-    await formulaireGarde(fd("message_laisse"));
-    expect(h.changer).toHaveBeenCalledWith(
-      ID,
-      "RESERVEE_MESSAGE",
-      expect.objectContaining({
-        rappelPersonneIssue: "message_laisse",
-        secondEssaiAvantAt: expect.any(Date),
-      }),
-    );
-  });
-  it("après l'heure : refusé côté serveur, message dédié", async () => {
-    h.ligne = gardee(-1000);
-    await formulaireGarde(fd("joint"));
-    expect(h.changer).not.toHaveBeenCalled();
+  it("lien faux : rien n'est écrit", async () => {
+    h.lien = false;
+    await formulaireGarde(fd());
+    expect(h.clic).not.toHaveBeenCalled();
   });
   it("demande d'un autre apporteur : refusé", async () => {
     h.propre = false;
-    await formulaireGarde(fd("joint"));
-    expect(h.changer).not.toHaveBeenCalled();
+    await formulaireGarde(fd());
+    expect(h.clic).not.toHaveBeenCalled();
   });
-  it("choix inconnu : refusé", async () => {
-    await formulaireGarde(fd("autre"));
-    expect(h.changer).not.toHaveBeenCalled();
+  it("identifiant mal formé : refusé", async () => {
+    await formulaireGarde(fd({ demandeId: "pas-un-uuid" }));
+    expect(h.clic).not.toHaveBeenCalled();
+  });
+});
+
+describe("formulaireRappelGarde", () => {
+  it("case cochée : le choix est écrit actif", async () => {
+    await formulaireRappelGarde(fd({ rappel: "1" }));
+    expect(h.rappel).toHaveBeenCalledWith("app1", true);
+  });
+  it("case non cochée (rien envoyé) : le choix est retiré", async () => {
+    await formulaireRappelGarde(fd());
+    expect(h.rappel).toHaveBeenCalledWith("app1", false);
+  });
+  it("lien faux : rien n'est écrit", async () => {
+    h.lien = false;
+    await formulaireRappelGarde(fd({ rappel: "1" }));
+    expect(h.rappel).not.toHaveBeenCalled();
   });
 });

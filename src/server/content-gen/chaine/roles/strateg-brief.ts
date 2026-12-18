@@ -20,7 +20,9 @@ import { z } from "zod";
 import { slugify } from "@/lib/slug";
 import { ORIGINES_QUESTION, briefSchema, type Brief, type Question } from "../../equipe/brief";
 import type { CodeRefus } from "../codes-refus";
+import { avecConsignes, type ConsignesRedaction } from "./consignes-editoriales";
 import { PROFILS_BESOIN, type ProfilBesoin } from "./chercheur-besoins";
+import { normaliserLienInterne, retirerLiensHorsListe } from "./pages-reelles";
 import {
   CONSIGNE_DONNEES,
   REGLES_MARQUE_PROMPT,
@@ -158,6 +160,8 @@ export function estBesoinPlan365(besoin: Question): boolean {
 }
 
 export interface EntreeStrateg {
+  /** Consignes éditoriales (LOT 2) ; absent = prompt inchangé. */
+  readonly consignes?: ConsignesRedaction;
   readonly besoin: Question;
   /**
    * Note de terrain réelle ou constat anonymisé ; sans elle, pas de contenu, SAUF pour un besoin du
@@ -168,6 +172,11 @@ export interface EntreeStrateg {
   readonly contextePlan?: ContextePlan365;
   /** Questions réelles disponibles (réserve de besoins, Search Console, plan éditorial). */
   readonly questionsConnues: ReadonlyArray<Question>;
+  /**
+   * Lot 6, FACULTATIF : vraies pages du site proches du titre (≤ 40 chemins « /fr/… »), en DONNÉES.
+   * Absent ou vide, le prompt reste identique octet pour octet. Jamais stocké (reprises sans repayer).
+   */
+  readonly pagesReelles?: ReadonlyArray<string>;
   /** Carte des requêtes : URL qui couvre déjà cette requête, ou null. */
   readonly urlCouvrante: (requete: string) => string | null;
   /** Page qui sert une intention refusée (registre de la porte, sinon carte), ou null. */
@@ -265,6 +274,10 @@ const CONSIGNE_SANS_NOTE = [
   "Remplis faitsACollecter avec les questions factuelles dont la réponse figure dans des sources officielles.",
 ].join("\n");
 
+/** Ajout au prompt SEULEMENT quand des pages réelles sont fournies (lot 6). */
+const CONSIGNE_PAGES_REELLES =
+  "Liens internes : choisis UNIQUEMENT parmi les chemins des blocs pages-reelles-du-site et plan-liens-internes. N'invente jamais un chemin : le code retire tout lien hors de ces listes.";
+
 const SYSTEM = [
   "Tu es le stratège de brief d'une équipe éditoriale qui écrit pour les décideurs de toutes les organisations (TPE, PME, ETI, grands groupes, administrations et services de l'État), sans ordre de priorité ; chaque brief vise un public et un secteur précis (profil du lecteur : tpe, pme, eti, grand_groupe ou public). Ce sont de vraies questions de décideurs : concrètes, décisionnelles, sans jargon.",
   "Lis avec web_search puis web_fetch les 5 premières pages de résultats pour la question. Note pour chacune son format : " +
@@ -272,7 +285,7 @@ const SYSTEM = [
     ". Tu ne comptes ni mots ni URL : le code le fait.",
   "Cherche l'ANGLE UNIQUE : ce que cette page dira que les concurrentes ne disent pas (chiffre absent, étape sautée, erreur courante). Sans angle, réponds verdict « pas_d_angle ». Si l'intention est transactionnelle (demande de prix incluse), locale ou de navigation, réponds « intention_hors_article » : une page existante la sert.",
   "Plan adapté au sujet (pas de plan fixe) : H2 surtout en vraies questions, 3 à 14 mots, jamais « Introduction », « Conclusion », « En résumé ». Chaque question du plan renvoie à l'index d'une question du brief. N'invente AUCUNE question : n'utilise que celles fournies ou lues dans une page (origine autre-source, référence = URL lue). La question principale est celle du H1 (principale: true).",
-  "Réserve dès le brief au moins 2 apports originaux distincts parmi : A exemple type étiqueté (jamais un client réel), B chiffre sourcé, C angle PME française (droit, obligations, calendrier), D donnée propre Axion-IA (seulement si fournie).",
+  "Réserve dès le brief au moins 2 apports originaux distincts parmi : A exemple type étiqueté (jamais un client réel), B chiffre sourcé, C angle PME française (droit, obligations, calendrier), D donnée propre Axion-IA.com (seulement si fournie).",
   "Règles de marque :\n- " + REGLES_MARQUE_PROMPT,
   CONSIGNE_DONNEES,
   'Réponds uniquement par un objet JSON (verdict "brief", "pas_d_angle" ou "intention_hors_article" ; champs intention, sousIntention, gabaritCible, motCle, h1, lecteur, angleUnique, lacunesConcurrents, pagesLues[{url,format}], questions[{question,origine,reference,principale}], faitsACollecter, planHn[{type,intitule,question,blocAttendu}], faqPrevue, apportsReserves[{type,description}], appelAction "diagnostic" ou "journee-ia", liensInternes, cluster, requetesSecondaires, champSemantique, entites).',
@@ -299,6 +312,10 @@ function blocsPlan(c: ContextePlan365): string[] {
   return blocs;
 }
 
+function avecPagesReelles(e: EntreeStrateg): boolean {
+  return (e.pagesReelles?.length ?? 0) > 0;
+}
+
 function construireUser(e: EntreeStrateg, sansNote: boolean): string {
   const connues = e.questionsConnues
     .map((q, i) => `${i}. ${q.question} [${q.origine} : ${q.reference}]`)
@@ -310,8 +327,11 @@ function construireUser(e: EntreeStrateg, sansNote: boolean): string {
       ? "Note de terrain : aucune. N'en suppose aucune."
       : encadrerDonnees("note-de-terrain", e.noteTerrain ?? ""),
     ...(e.contextePlan ? blocsPlan(e.contextePlan) : []),
+    ...(avecPagesReelles(e)
+      ? [encadrerDonnees("pages-reelles-du-site", e.pagesReelles!.join("\n"))]
+      : []),
     encadrerDonnees("questions-connues", connues),
-    `Donnée propre Axion-IA (type D) disponible : ${e.donneePropreDisponible ? "oui" : "non"}.`,
+    `Donnée propre Axion-IA.com (type D) disponible : ${e.donneePropreDisponible ? "oui" : "non"}.`,
   ].join("\n\n");
 }
 
@@ -365,8 +385,12 @@ export async function strategeBrief(
     };
   }
 
+  const systemBase = sansNotePlan ? `${SYSTEM}\n\n${CONSIGNE_SANS_NOTE}` : SYSTEM;
   const reponse = await appelerRole(appel, compteur, "strateg", {
-    system: sansNotePlan ? `${SYSTEM}\n\n${CONSIGNE_SANS_NOTE}` : SYSTEM,
+    system: avecConsignes(
+      avecPagesReelles(e) ? `${systemBase}\n\n${CONSIGNE_PAGES_REELLES}` : systemBase,
+      e.consignes,
+    ),
     user: construireUser(e, sansNotePlan),
     maxTokens: 6000,
     outils: ["web_search", "web_fetch"],
@@ -423,7 +447,7 @@ export async function strategeBrief(
 
 function valider(
   e: EntreeStrateg,
-  s: Sortie,
+  sortieBrute: Sortie,
   intention: "informational" | "commercial_investigation",
   sourcesLues: ReadonlyArray<{ url: string; texte?: string }>,
 ): ResultatStrateg {
@@ -433,6 +457,34 @@ function valider(
     raison,
     problemes: [...new Set(problemes)],
   });
+  // Lot 6 : avec des pages réelles, tout lien interne hors liste est RETIRÉ (jamais d'abandon).
+  let s: Sortie = sortieBrute;
+  if (avecPagesReelles(e)) {
+    const avant = sortieBrute.liensInternes ?? [];
+    const gardes = retirerLiensHorsListe(avant, [
+      ...e.pagesReelles!,
+      ...(e.contextePlan?.liensInternes ?? []),
+    ]);
+    if (gardes.length < avant.length) {
+      console.warn(
+        JSON.stringify({
+          evt: "chaine.liens_internes_retires",
+          retires: avant.length - gardes.length,
+          gardes: gardes.length,
+        }),
+      );
+    }
+    s = { ...sortieBrute, liensInternes: gardes };
+  } else if (sortieBrute.liensInternes !== undefined) {
+    // Sans liste : un lien absolu du MÊME site est ramené à « /fr/… » au lieu de rendre le brief
+    // invalide ; tout autre lien est laissé tel quel (refusé plus bas, comme avant).
+    s = {
+      ...sortieBrute,
+      liensInternes: [
+        ...new Set(sortieBrute.liensInternes.map((l) => normaliserLienInterne(l) ?? l)),
+      ],
+    };
+  }
 
   const requis = [s.gabaritCible, s.motCle, s.h1, s.lecteur, s.angleUnique, s.planHn, s.questions];
   if (requis.some((v) => v === undefined)) {

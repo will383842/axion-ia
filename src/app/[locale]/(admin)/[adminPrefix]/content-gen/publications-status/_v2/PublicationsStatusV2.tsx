@@ -9,6 +9,7 @@ import { prisma } from "@/lib/prisma";
 import { formatDateFrShort } from "@/lib/format-date-fr";
 import { bulkApproveReviews, bulkRejectReviews } from "@/server/actions/content-gen/review";
 import { retryAllFailed } from "@/server/actions/content-gen/jobs";
+import { ChargerRetouches } from "./ChargerRetouches";
 import { rattraperPublicationsApprouvees } from "@/server/actions/content-gen/rattrapage-publication";
 import {
   AGE_MAX_ACTUALITE_JOURS,
@@ -205,6 +206,7 @@ export async function PublicationsStatusV2({ adminPrefix }: Props): Promise<Reac
             </ConfirmSubmitButton>
           </form>
         </div>
+        <ChargerRetouches />
         <TableauxRattrapage
           publiables={apercuPubliables}
           misesDeCote={apercuMisesDeCote}

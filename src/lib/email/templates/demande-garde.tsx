@@ -37,12 +37,10 @@ interface Payload {
   accordCollaborateur?: "f" | "m" | undefined;
   demandeId?: string;
   entreprise?: string;
-  contact?: string;
-  fonction?: string;
   metier?: string;
   villeEntreprise?: string;
-  telephone?: string;
-  message?: string;
+  /** Le client a accepté d'être rappelé par téléphone (seule indication sur lui avant l'acceptation). */
+  rappelSouhaite?: boolean;
   /** « 18 h 00 » ou « jeudi 11 h 00 ». */
   limite?: string;
   /** « 17 h 00 ». */
@@ -105,58 +103,39 @@ function lienClient(p: Payload): string {
 export const COPY_GARDE = {
   arrivee: {
     objet: (e: string, l: string) =>
-      l ? `${e} vous a écrit · gardée pour vous jusqu'à ${l}` : `${e} vous a écrit`,
+      l ? `${e} vous a écrit · offre jusqu'à ${l}` : `${e} vous a écrit`,
     titre: "Une entreprise vous a écrit",
-    contact: (
-      c: string,
-      fonction: string,
-      e: string,
-      metier: string,
-      ville: string,
-      tel: string,
-    ) => {
+    // Verdict G4 : AUCUNE coordonnée du client avant l'acceptation (ni nom, ni fonction, ni téléphone, ni message).
+    contact: (e: string, metier: string, ville: string) => {
       const lieu = [metier, ville].filter(Boolean).join(", ");
-      const entreprise = e || "Une entreprise";
-      const qui = c
-        ? fonction && e
-          ? `${c}, ${fonction} ${de(e)}`
-          : `${c}, ${entreprise}`
-        : entreprise;
-      return `${qui}${lieu ? ` (${lieu})` : ""}${tel ? ` : ${tel}` : ""}.`;
+      return `${e || "Une entreprise"}${lieu ? ` (${lieu})` : ""}.`;
     },
-    garde: (l: string, rappel: string) =>
-      l
-        ? `L'entreprise est gardée pour vous jusqu'à ${l}.${rappel ? ` Un rappel part à ${rappel}.` : ""}`
-        : "",
+    rappelOui: "Cette entreprise a accepté d'être rappelée.",
+    rappelNon: "Cette entreprise n'a pas demandé à être rappelée par téléphone.",
+    garde: (l: string) => (l ? `Vous pouvez prendre cette demande jusqu'à ${l}.` : ""),
     sansClic: (l: string) =>
       l
-        ? `Sans clic ${aHeure(l)}, Axion-IA.com appelle l'entreprise, sans commission pour vous sur elle.`
-        : "Sans clic, Axion-IA.com appelle l'entreprise, sans commission pour vous sur elle.",
-    bouton: "Ouvrir la demande",
+        ? `Si vous ne la prenez pas ${aHeure(l)}, Axion-IA.com s'en occupe. Ce n'est pas une pénalité.`
+        : "Si vous ne la prenez pas, Axion-IA.com s'en occupe. Ce n'est pas une pénalité.",
+    bouton: "Voir la demande",
     regle: "La règle en une page",
   },
   rappel: {
     objet: (e: string, l: string) =>
-      l ? `${e} : gardée pour vous jusqu'à ${l}` : `${e} : gardée pour vous`,
-    titre: "Une entreprise gardée pour vous",
-    question: (c: string) =>
-      c
-        ? `Vous avez appelé ${c} ? Un clic suffit pour la réserver.`
-        : "Un clic suffit pour la réserver.",
-    garde: (l: string) => (l ? `Gardée pour vous jusqu'à ${l}.` : ""),
-    bouton: "Ouvrir la demande",
+      l ? `${e} : offre jusqu'à ${l}` : `${e} : une offre vous attend`,
+    titre: "Une offre pour vous",
+    question: () => "Vous pouvez prendre cette demande si vous le souhaitez.",
+    garde: (l: string) => (l ? `Offre ouverte jusqu'à ${l}.` : ""),
+    bouton: "Voir la demande",
   },
   reprise: {
-    objet: (e: string) => `${e} : Axion-IA.com prend le relais`,
-    titre: "Axion-IA.com prend le relais",
+    objet: (e: string) => `${e} : Axion-IA.com s'en occupe`,
+    titre: "Axion-IA.com s'en occupe",
     pasDeClic: (l: string, e: string) =>
-      `Pas de clic${l ? ` avant ${l}` : ""} : Axion-IA.com appelle ${e || "l'entreprise"}.`,
-    commission: (d: string) =>
-      d
-        ? `Pas de commission sur cette entreprise, et elle n'est pas déclarable avant le ${d}.`
-        : "Pas de commission sur cette entreprise.",
-    probleme:
-      "Un problème de notre côté vous a empêché de cliquer ? Répondez à cet e-mail aujourd'hui.",
+      `L'offre s'est terminée${l ? ` ${aHeure(l)}` : ""} : Axion-IA.com s'occupe ${e ? de(e) : "de l'entreprise"}.`,
+    commission: () =>
+      "Ce n'est pas une pénalité, et vos autres entreprises ne sont pas touchées. Comme pour toute demande traitée par Axion-IA.com, l'entreprise n'est pas déclarable pendant cette prise en charge (article 3.5 de votre contrat).",
+    probleme: "Une question ? Répondez à cet e-mail.",
     bouton: "Voir la demande",
   },
   creneau: {
@@ -239,11 +218,10 @@ export function ApporteurGardeArriveeEmail({ locale, payload }: Props) {
   const p = lirePayload(payload);
   const c = COPY_GARDE.arrivee;
   const href = lienDemande(p);
-  const message = t(p.message, 300);
   return (
     <EmailLayout
       famille="B"
-      preview={c.garde(t(p.limite, 30), t(p.rappelA, 30)) || c.sansClic("")}
+      preview={c.garde(t(p.limite, 30)) || c.sansClic("")}
       title={c.titre}
       locale={loc(locale)}
       sansReseauxSociaux
@@ -251,19 +229,10 @@ export function ApporteurGardeArriveeEmail({ locale, payload }: Props) {
       {...(href ? { cta: { label: c.bouton, href }, ctaSecret: true } : {})}
     >
       <Text style={para}>
-        {c.contact(
-          t(p.contact, 120),
-          t(p.fonction, 60),
-          t(p.entreprise, 120),
-          t(p.metier, 60),
-          t(p.villeEntreprise, 60),
-          t(p.telephone, 40),
-        )}
+        {c.contact(t(p.entreprise, 120), t(p.metier, 60), t(p.villeEntreprise, 60))}
       </Text>
-      {message ? <Text style={para}>{`« ${message} »`}</Text> : null}
-      {c.garde(t(p.limite, 30), t(p.rappelA, 30)) ? (
-        <Text style={para}>{c.garde(t(p.limite, 30), t(p.rappelA, 30))}</Text>
-      ) : null}
+      <Text style={para}>{p.rappelSouhaite === true ? c.rappelOui : c.rappelNon}</Text>
+      {c.garde(t(p.limite, 30)) ? <Text style={para}>{c.garde(t(p.limite, 30))}</Text> : null}
       <Text style={para}>{c.sansClic(t(p.limite, 30))}</Text>
     </EmailLayout>
   );
@@ -284,14 +253,14 @@ export function ApporteurGardeRappelEmail({ locale, payload }: Props) {
   return (
     <EmailLayout
       famille="B"
-      preview={c.garde(t(p.limite, 30)) || c.question("")}
+      preview={c.garde(t(p.limite, 30)) || c.question()}
       title={c.titre}
       locale={loc(locale)}
       sansReseauxSociaux
       signature="fondateur-court"
       {...(href ? { cta: { label: c.bouton, href }, ctaSecret: true } : {})}
     >
-      <Text style={para}>{c.question(t(p.contact, 120))}</Text>
+      <Text style={para}>{c.question()}</Text>
       {c.garde(t(p.limite, 30)) ? <Text style={para}>{c.garde(t(p.limite, 30))}</Text> : null}
     </EmailLayout>
   );
@@ -310,7 +279,7 @@ export function ApporteurGardeRepriseEmail({ locale, payload }: Props) {
   return (
     <EmailLayout
       famille="B"
-      preview={c.commission(t(p.dateFin, 40))}
+      preview={c.commission()}
       title={c.titre}
       locale={loc(locale)}
       sansReseauxSociaux
@@ -318,7 +287,7 @@ export function ApporteurGardeRepriseEmail({ locale, payload }: Props) {
       {...(href ? { cta: { label: c.bouton, href }, ctaSecret: true } : {})}
     >
       <Text style={para}>{c.pasDeClic(t(p.limite, 30), e)}</Text>
-      <Text style={para}>{c.commission(t(p.dateFin, 40))}</Text>
+      <Text style={para}>{c.commission()}</Text>
       <Text style={para}>{c.probleme}</Text>
     </EmailLayout>
   );
@@ -346,7 +315,7 @@ export function ApporteurGardeCreneauEmail({ locale, payload }: Props) {
       signature="fondateur-court"
       {...(href ? { cta: { label: c.bouton, href }, ctaSecret: true } : {})}
     >
-      <Text style={para}>{c.prefere(t(p.contact, 120), p.accord, t(p.creneauLong, 80))}</Text>
+      <Text style={para}>{c.prefere("", p.accord, t(p.creneauLong, 80))}</Text>
       <Text style={para}>{c.reste}</Text>
       <Text style={para}>{c.action}</Text>
     </EmailLayout>
