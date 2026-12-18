@@ -32,7 +32,7 @@ import {
 import { prisma } from "@/lib/prisma";
 import { decryptPii, encryptPii } from "@/lib/pii-crypto";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
-import { normaliserTelephone } from "@/lib/telephone";
+import { recouperApporteur } from "@/server/equipe/demandes/recoupement-apporteur";
 import type { Prisma, StatutPresentation } from "../../../prisma/generated/client";
 import {
   apresDateCroissante,
@@ -283,14 +283,43 @@ export function estCoordonneeDeLApporteur(
   apporteur: { emailHash: string | null; telephone: string | null },
 ): boolean {
   // Par empreinte (HMAC normalisé, comme l'index de recherche) : pas de déchiffrement de l'e-mail.
-  const miens = hashEmailForLookup(s.personneEmail);
-  if (miens && apporteur.emailHash && miens === apporteur.emailHash) return true;
-  const tel = (v: string | null | undefined) => {
-    const t = (v ?? "").trim();
-    return t ? normaliserTelephone(t) : "";
-  };
-  const sienT = tel(decryptPii(apporteur.telephone));
-  return !!sienT && sienT === tel(s.personneTelephone);
+  return (
+    recouperApporteur({
+      apporteur: {
+        emailHash: apporteur.emailHash,
+        telephone: decryptPii(apporteur.telephone),
+        siren: null,
+      },
+      presentee: {
+        emailHash: hashEmailForLookup(s.personneEmail),
+        telephone: s.personneTelephone,
+        siren: null,
+      },
+    }).certain.length > 0
+  );
+}
+
+/** Même SIREN que celui de l'apporteur : la déclaration reste acceptée, l'équipe est seulement prévenue. */
+export async function signalerMemeSiren(
+  apporteur: { siren: string | null },
+  siren: string,
+  ids: { apporteurId: string; presentationId: string },
+): Promise<void> {
+  try {
+    const r = recouperApporteur({
+      apporteur: { emailHash: null, telephone: null, siren: apporteur.siren },
+      presentee: { emailHash: null, telephone: null, siren },
+    });
+    for (const code of r.aExaminer) {
+      // Identifiants techniques et code de motif seulement.
+      signalerErreurReseau(
+        `coherence ${code} apporteur=${ids.apporteurId} presentation=${ids.presentationId}`,
+        new Error(code),
+      );
+    }
+  } catch {
+    // Le signal ne bloque jamais une déclaration.
+  }
 }
 
 /**
@@ -382,7 +411,13 @@ export async function creerPresentation(
   const recueAt = maintenant;
   const apporteur = await prisma.apporteurReseau.findUnique({
     where: { id: s.apporteurId },
-    select: { statut: true, signatureApporteur: true, emailHash: true, telephone: true },
+    select: {
+      statut: true,
+      signatureApporteur: true,
+      emailHash: true,
+      telephone: true,
+      siren: true,
+    },
   });
   if (!apporteur || apporteur.statut !== "signe") {
     return { ok: false, message: "Choisissez un apporteur dont le contrat est signé." };
@@ -520,6 +555,10 @@ export async function creerPresentation(
   }
   // Ne lève jamais : la présentation est déjà écrite.
   await enregistrerConstat(cree.id, constat, maintenant);
+  await signalerMemeSiren(apporteur, siren, {
+    apporteurId: s.apporteurId,
+    presentationId: cree.id,
+  });
   // Lien de réservation personnel : code posé APRÈS la création, hors transaction et hors verrou (aucune règle de
   // déclaration n'en dépend). Éteint : rien. Colonne absente ou toute erreur : la déclaration reste créée.
   if (lienReservationActif() && !("attente" in cree && cree.attente)) {
