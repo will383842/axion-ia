@@ -95,7 +95,7 @@ export function validiteProlongeeDepuisPdf(
   return dateImprimee !== null && dateImprimee !== formaterDateValiditeCommePdf(dateValidite);
 }
 
-function eur(cents: number): string {
+export function eur(cents: number): string {
   return new Intl.NumberFormat("fr-FR", {
     style: "currency",
     currency: "EUR",

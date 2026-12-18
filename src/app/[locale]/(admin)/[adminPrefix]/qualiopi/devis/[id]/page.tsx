@@ -606,6 +606,12 @@ export default async function QualiopiDevisDetailPage({ params, searchParams }: 
         >
           ← Devis
         </Link>
+        <Link
+          href={`${devisBase}/${devis.id}/apercu-signature`}
+          className="text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-accent)] underline-offset-2 hover:underline"
+        >
+          Aperçu de la page de signature
+        </Link>
       </div>
 
       <AdminPageHeader

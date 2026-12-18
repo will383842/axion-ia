@@ -106,7 +106,8 @@ export interface ChoixFormules {
 /** Devis À FORMULES : l'offre affichée et l'action qui en calcule le récapitulatif. */
 export interface OffreFormulesProps {
   offre: OffreAffichee;
-  apercuAction: (input: {
+  /** Absente en mode aperçu administrateur : aucun appel serveur n'est fait. */
+  apercuAction?: (input: {
     token: string;
     choix: ChoixFormules;
   }) => Promise<{ ok: true; recap: RecapChoix } | { ok: false; message: string }>;
@@ -251,7 +252,13 @@ export interface PieceSignatureFormProps {
    * e-mail (`demanderCodeAction`) l'accompagne ; l'instant de la déclaration est posé par le serveur.
    */
   declaration?: boolean;
-  signerAction: (input: {
+  /**
+   * Aperçu ADMINISTRATEUR (page `apercu-signature` de la console) : bandeau fixe, bouton « Signer »
+   * et envoi du code désactivés, aucune action serveur appelée. Absent = écran public inchangé.
+   */
+  apercu?: boolean;
+  /** Absente uniquement en mode aperçu. */
+  signerAction?: (input: {
     token: string;
     methode: "trace" | "confirmation_accessible";
     imageDataUrl?: string;
@@ -302,6 +309,7 @@ export function PieceSignatureForm({
   cgv,
   formules,
   declaration,
+  apercu = false,
   signerAction,
   demanderCodeAction,
 }: PieceSignatureFormProps): React.ReactElement {
@@ -377,7 +385,7 @@ export function PieceSignatureForm({
 
   const apercuAction = formules?.apercuAction;
   useEffect(() => {
-    if (apercuAction === undefined || choix === null || cleChoix === null) return;
+    if (apercu || apercuAction === undefined || choix === null || cleChoix === null) return;
     let annule = false;
     void apercuAction({ token, choix }).then((res) => {
       if (annule) return;
@@ -408,7 +416,7 @@ export function PieceSignatureForm({
       (nomSaisi.trim().length >= 2 && fonctionSaisie.trim().length >= 2 && pouvoirOk));
 
   function demanderCode() {
-    if (demanderCodeAction === undefined) return;
+    if (apercu || demanderCodeAction === undefined) return;
     setErreur(null);
     startEnvoiCode(async () => {
       const res = await demanderCodeAction({ token });
@@ -418,6 +426,7 @@ export function PieceSignatureForm({
   }
 
   function soumettre() {
+    if (apercu || signerAction === undefined) return;
     setErreur(null);
     startTransition(async () => {
       const res = await signerAction({
@@ -488,6 +497,15 @@ export function PieceSignatureForm({
 
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-10">
+      {apercu && (
+        <p
+          role="status"
+          data-testid="bandeau-apercu"
+          className="border-fg bg-bg sticky top-0 z-10 -mx-4 mb-6 border-b px-4 py-3 text-sm font-semibold"
+        >
+          APERÇU : rien n&apos;est enregistré ni envoyé
+        </p>
+      )}
       <h1 className="text-fg text-xl font-semibold">
         {`${pieceLibelle.charAt(0).toUpperCase()}${pieceLibelle.slice(1)} ${numeroAffiche}`}
       </h1>
@@ -1026,7 +1044,7 @@ export function PieceSignatureForm({
             <button
               type="button"
               onClick={demanderCode}
-              disabled={envoiCodeEnCours || enCours}
+              disabled={apercu || envoiCodeEnCours || enCours}
               className="border-fg mt-3 min-h-12 rounded border px-4 text-sm font-medium disabled:opacity-40"
             >
               {libelleBoutonCode}
@@ -1063,7 +1081,7 @@ export function PieceSignatureForm({
         <button
           type="button"
           onClick={soumettre}
-          disabled={!pretASigner || enCours}
+          disabled={apercu || !pretASigner || enCours}
           className="bg-terracotta hover:bg-terracotta-deep mt-6 rounded px-5 py-2.5 text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40"
         >
           {enCours ? "Enregistrement…" : `Signer ${libelleDefini}`}
