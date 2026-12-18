@@ -94,7 +94,7 @@ describe("la suite Vitest tourne une fois, en 4 morceaux fusionnés par « Gate 
   // 2026-12-18 : la liste des fichiers de chaque morceau vient de scripts/ci/couverture-morceaux.json
   // (équilibrage par durée), lue par scripts/ci/couverture-morceaux.mjs ; plus de `--shard`.
   const LANCE_UN_MORCEAU =
-    'pnpm test:coverage "${FICHIERS[@]}" --reporter=default --reporter=blob --outputFile.blob=rapports-blob/blob-${{ matrix.shard }}-4.json --coverage.thresholds.statements=0 --coverage.thresholds.branches=0 --coverage.thresholds.functions=0 --coverage.thresholds.lines=0 --coverage.reporter=text-summary';
+    'pnpm exec vitest run --coverage "${FICHIERS[@]}" --reporter=default --reporter=blob --outputFile.blob=rapports-blob/blob-${{ matrix.shard }}-4.json --coverage.thresholds.statements=0 --coverage.thresholds.branches=0 --coverage.thresholds.functions=0 --coverage.thresholds.lines=0 --coverage.reporter=text-summary';
   const LISTE_DU_MORCEAU =
     "mapfile -t FICHIERS < <(node scripts/ci/couverture-morceaux.mjs ${{ matrix.shard }})";
   const FUSIONNE = "pnpm exec vitest run --merge-reports=rapports-blob --coverage";
@@ -110,7 +110,7 @@ describe("la suite Vitest tourne une fois, en 4 morceaux fusionnés par « Gate 
     expect(couverture).toMatch(/^\s+name:\s+Gate A · couverture\s*$/m);
   });
 
-  it("la matrice lance pnpm test:coverage sur la liste de fichiers des morceaux 1 à 4, et c'est le seul lancement de la suite", () => {
+  it("la matrice lance `vitest run --coverage` sur la liste de fichiers des morceaux 1 à 4, et c'est le seul lancement de la suite", () => {
     expect(morceaux, `🔴 job « gate-a-couverture-morceau » introuvable dans ${CI}`).not.toBeNull();
     expect(morceaux).toMatch(/^ {8}shard: \[1, 2, 3, 4\]\s*$/m);
     expect(morceaux).toMatch(/^ {6}fail-fast: false\s*$/m);
@@ -134,6 +134,16 @@ describe("la suite Vitest tourne une fois, en 4 morceaux fusionnés par « Gate 
       lignesQuiLancentVitest(couverture!).map((l) => l.replace(/^(?:-\s+)?run:\s*/, "")),
     ).toEqual([FUSIONNE]);
     expect(couverture).not.toMatch(/thresholds/);
+  });
+
+  it("la ligne de commande de chaque morceau reste sous la limite d'un argument (131072 octets)", () => {
+    // `pnpm exec` recolle tous les arguments en UN seul : au-delà de 131072 octets, E2BIG.
+    const repartition = JSON.parse(readFileSync(FICHIER_REPARTITION, "utf8")) as unknown;
+    const liste = repartir(fichiersDeTest(), repartition as Parameters<typeof repartir>[1]);
+    for (const [i, fichiers] of liste.entries()) {
+      const taille = fichiers.reduce((somme, f) => somme + f.length + 3, 0);
+      expect(taille, `morceau ${i + 1}`).toBeLessThan(110000);
+    }
   });
 
   it("pnpm test:coverage lance la suite ENTIÈRE, sans chemin ni filtre", () => {

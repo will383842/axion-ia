@@ -37,12 +37,16 @@ export const FICHIER_REPARTITION = path.join(RACINE, "scripts", "ci", "couvertur
 
 /** Fichiers de test connus de Vitest (include/exclude de vitest.config.ts), chemins relatifs en `/`. */
 export function fichiersDeTest(cwd = RACINE) {
-  const sortie = execFileSync("pnpm", ["exec", "vitest", "list", "--filesOnly"], {
-    cwd,
-    encoding: "utf8",
-    maxBuffer: 64 * 1024 * 1024,
-    stdio: ["ignore", "pipe", "inherit"],
-  });
+  const sortie = execFileSync(
+    process.execPath,
+    [path.join(RACINE, "node_modules/vitest/vitest.mjs"), "list", "--filesOnly"],
+    {
+      cwd,
+      encoding: "utf8",
+      maxBuffer: 64 * 1024 * 1024,
+      stdio: ["ignore", "pipe", "inherit"],
+    },
+  );
   return sortie
     .split("\n")
     .map((l) => l.trim().split(path.sep).join("/"))
