@@ -5,6 +5,7 @@
 // Un marqueur (`relance1At`, `relance2At`) n'est posé QUE si la mise en file a réussi : sinon la
 // relance est reprise au passage suivant. Un arrêt pose `relancesArreteesAt` et `relancesMotif`.
 
+import type { MotifArret } from "@/lib/equipe/etat-rappel";
 import { decryptPii } from "@/lib/pii-crypto";
 import { ajouterJoursOuvres } from "@/lib/jours-ouvres";
 import { prisma } from "@/lib/prisma";
@@ -28,16 +29,6 @@ export interface ResultatRelances {
   envoyees: number;
   arretees: number;
 }
-
-type MotifArret =
-  | "visio"
-  | "joint"
-  | "repondu_ailleurs"
-  | "archivee"
-  | "opposition"
-  | "rappele"
-  | "close"
-  | "retenu";
 
 function recueLe(d: Date): string {
   return new Intl.DateTimeFormat("fr-FR", {

@@ -11,6 +11,7 @@
  */
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
+import { coordonneesMasquees } from "@/app/apporteur/dossier/[id]/[jeton]/demandes/lecture";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { ecarterPourDemandeEffacement } from "@/server/rgpd/ecarter-au-lieu-d-effacer";
 
@@ -70,6 +71,7 @@ export async function lireAccesDemandesContact(
       creeAt: true,
       informe: true,
       rappelSouhaite: true,
+      regime: true,
       rappelPersonneAt: true,
       rappelPersonneIssue: true,
       secondEssaiAt: true,
@@ -95,15 +97,18 @@ export async function lireAccesDemandesContact(
     const avecCoordonnees = l.informe === "avec_coordonnees";
     const s = avecCoordonnees ? parId.get(l.submissionId) : undefined;
     const d = (s?.details ?? {}) as Record<string, unknown>;
+    // Régime de l'offre : nom, téléphone, e-mail et message ne sortent (écran et export) qu'après acceptation,
+    // comme dans l'espace « Demandes » : même filtre.
+    const masque = coordonneesMasquees(l.regime, l.rappelPersonneIssue);
     return {
       recueLe: l.creeAt.toISOString(),
       avecCoordonnees,
       entreprise: s ? txt(s.companyName) : null,
-      contact: s ? txt(decryptPii(s.contactName)) : null,
-      telephone: s?.contactPhone ? txt(decryptPii(s.contactPhone)) : null,
-      email: s ? txt(decryptPii(s.contactEmail)) : null,
+      contact: s && !masque ? txt(decryptPii(s.contactName)) : null,
+      telephone: !masque && s?.contactPhone ? txt(decryptPii(s.contactPhone)) : null,
+      email: s && !masque ? txt(decryptPii(s.contactEmail)) : null,
       ville: txt(d.ville),
-      message: txt(d.message),
+      message: masque ? null : txt(d.message),
       rappelSouhaite: avecCoordonnees ? l.rappelSouhaite : false,
       rappelPersonneLe: iso(l.rappelPersonneAt),
       rappelPersonneIssue: l.rappelPersonneIssue,

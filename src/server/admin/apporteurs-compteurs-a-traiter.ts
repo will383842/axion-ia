@@ -111,9 +111,15 @@ export function totalATraiter(c: CompteursATraiter): number {
   return CLES_FILES_A_TRAITER.reduce((n, cle) => n + c[cle].compte, 0);
 }
 
-/** Le filtre d'adresse d'une file. */
+/**
+ * Files dont l'écran ne lit pas `?file=` : le paramètre y serait mort (l'écran montre toute sa liste).
+ * `/collaborateurs/demandes` n'a pas de filtre par file ; les autres écrans le lisent (`cleDeFile`).
+ */
+const FILES_SANS_FILTRE: ReadonlyArray<CleFileATraiter> = ["demandes-non-rappelees"];
+
+/** Le filtre d'adresse d'une file (vide quand l'écran ne le lit pas). */
 export function filtreDeFile(cle: CleFileATraiter): string {
-  return `?file=${cle}`;
+  return FILES_SANS_FILTRE.includes(cle) ? "" : `?file=${cle}`;
 }
 
 // ── Clauses `where` partagées avec les listes ────────────────────────────────────────────────
