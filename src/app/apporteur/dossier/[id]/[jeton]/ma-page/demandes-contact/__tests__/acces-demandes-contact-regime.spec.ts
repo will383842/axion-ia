@@ -40,6 +40,7 @@ beforeEach(() => {
     {
       id: "s1",
       companyName: "Société Test",
+      siret: "12345678900012",
       contactName: "Jeanne Martin",
       contactPhone: "0600000000",
       contactEmail: "jeanne@example.org",
@@ -52,6 +53,8 @@ describe("lireAccesDemandesContact · régime de l'offre", () => {
   it("masque nom, téléphone, e-mail et message tant que l'offre n'est pas acceptée", async () => {
     m.demandes.findMany.mockResolvedValue([ligne("garde_v3", null)]);
     const [d] = (await lireAccesDemandesContact("a1", new Date(), null)).demandes;
+    expect(d?.entreprise).toBeNull();
+    expect(JSON.stringify(d)).not.toMatch(/Société Test|12345678900012/);
     expect(d?.contact).toBeNull();
     expect(d?.telephone).toBeNull();
     expect(d?.email).toBeNull();
@@ -62,6 +65,7 @@ describe("lireAccesDemandesContact · régime de l'offre", () => {
   it("montre les coordonnées une fois l'offre acceptée", async () => {
     m.demandes.findMany.mockResolvedValue([ligne("garde_v3", "acceptee")]);
     const [d] = (await lireAccesDemandesContact("a1")).demandes;
+    expect(d?.entreprise).toBe("Société Test");
     expect(d?.contact).toBe("Jeanne Martin");
     expect(d?.email).toBe("jeanne@example.org");
     expect(d?.message).toBe("Bonjour");

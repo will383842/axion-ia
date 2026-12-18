@@ -97,13 +97,13 @@ export async function lireAccesDemandesContact(
     const avecCoordonnees = l.informe === "avec_coordonnees";
     const s = avecCoordonnees ? parId.get(l.submissionId) : undefined;
     const d = (s?.details ?? {}) as Record<string, unknown>;
-    // Régime de l'offre : nom, téléphone, e-mail et message ne sortent (écran et export) qu'après acceptation,
+    // Régime de l'offre : nom de l'entreprise, nom, téléphone, e-mail et message ne sortent (écran et export) qu'après acceptation,
     // comme dans l'espace « Demandes » : même filtre.
     const masque = coordonneesMasquees(l.regime, l.rappelPersonneIssue);
     return {
       recueLe: l.creeAt.toISOString(),
       avecCoordonnees,
-      entreprise: s ? txt(s.companyName) : null,
+      entreprise: s && !masque ? txt(s.companyName) : null,
       contact: s && !masque ? txt(decryptPii(s.contactName)) : null,
       telephone: !masque && s?.contactPhone ? txt(decryptPii(s.contactPhone)) : null,
       email: s && !masque ? txt(decryptPii(s.contactEmail)) : null,

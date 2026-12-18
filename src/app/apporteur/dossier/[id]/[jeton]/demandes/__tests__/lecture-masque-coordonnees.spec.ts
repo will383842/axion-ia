@@ -24,6 +24,7 @@ vi.mock("@/lib/prisma", () => ({
         {
           id: "s1",
           companyName: "Atelier Démo",
+          siret: "12345678900012",
           contactName: "Camille Démo",
           contactPhone: "0600000000",
           contactEmail: "camille@exemple.invalid",
@@ -78,7 +79,8 @@ describe("lecture des demandes : masque des coordonnées du régime", () => {
     h.lignes = [ligne({})];
     const [d] = await avecGardes(await lireDemandesPourEspace("a1", NOW));
     expect([d!.contactNom, d!.telephone, d!.email, d!.message]).toEqual([null, null, null, null]);
-    expect(d!.entreprise).toBe("Atelier Démo");
+    expect(d!.entreprise).toBeNull();
+    expect(JSON.stringify(d)).not.toMatch(/Atelier Démo|12345678900012|siret/i);
     expect(d!.ville).toBe("Villefictive");
   });
 
@@ -98,6 +100,7 @@ describe("lecture des demandes : masque des coordonnées du régime", () => {
       }),
     ];
     const [d] = await lireDemandesPourEspace("a1", NOW);
+    expect(d!.entreprise).toBe("Atelier Démo");
     expect(d!.contactNom).toBe("Camille Démo");
     expect(d!.telephone).toBe("0600000000");
     expect(d!.email).toBe("camille@exemple.invalid");
