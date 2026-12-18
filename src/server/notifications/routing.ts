@@ -160,6 +160,12 @@ const ROUTING: Record<NotificationCategory, RoutingEntry> = {
   // une campagne qui rebondirait en masse.
   REPONSE_NON_REMISE: { channels: ["telegram"], severity: "warn", rateLimitPerHour: 30 },
 
+  // --- Pièce à contresigner (signature d'un devis par le client) ---
+  //
+  // `warn` : SONNE (`info` part en silencieux). Le plafond n'est pas posé : l'appelant passe
+  // `force`, et une signature ne doit jamais être jetée par la limite partagée de la surveillance.
+  PIECE_A_CONTRESIGNER: { channels: ["telegram"], severity: "warn" },
+
   // --- Réponse reçue d'une personne qui a écrit par le site (lot L5c, 2026-12) ---
   //
   // `warn` : jamais silencieux. Le dédoublonnage vient de l'appelant (clé `contact-replied:<id>`) ;
@@ -280,6 +286,8 @@ const CATEGORY_GROUP: Record<NotificationCategory, TelegramGroup> = {
   // Réponse reçue d'une personne (L5c) : même règle — salon « Clients », gabarit allégé, aucune
   // donnée personnelle (voir `REPLI_CONTACT_REPLIED`).
   CONTACT_REPLIED: "clients",
+  // Pièce à contresigner : salon « Clients », repli sur 🔧 Technique (voir `REPLI_PIECE_A_CONTRESIGNER`).
+  PIECE_A_CONTRESIGNER: "clients",
 
   // 📅 Calendly — les rendez-vous qui ne sont PAS des clients : candidats
   // apporteurs et formateurs (décision Will 15/10).
@@ -437,6 +445,12 @@ const REPLI_REPONSE_NON_REMISE: Exclude<TelegramGroup, "clients"> = "messages";
  * n'est PAS une `CategorieClient` : jamais de message complet ni de doublon privé.
  */
 const REPLI_CONTACT_REPLIED: Exclude<TelegramGroup, "clients"> = "messages";
+
+/**
+ * Route de la « pièce à contresigner » AVANT le salon « Clients » : le salon 🔧 Technique, où
+ * l'alerte partait (`MONITORING_ALERT`). Pas une `CategorieClient` : ni gabarit complet ni doublon.
+ */
+const REPLI_PIECE_A_CONTRESIGNER: Exclude<TelegramGroup, "clients"> = "system";
 
 /** Vrai si la catégorie est une demande de CLIENT (salon « Clients »). */
 export function estCategorieClient(category: NotificationCategory): category is CategorieClient {
@@ -712,6 +726,9 @@ export function resolveTelegramTargetPourCategorie(
   }
   if (category === "REPONSE_NON_REMISE") {
     return resolveSalonClients() ?? resolveTelegramTarget(REPLI_REPONSE_NON_REMISE);
+  }
+  if (category === "PIECE_A_CONTRESIGNER") {
+    return resolveSalonClients() ?? resolveTelegramTarget(REPLI_PIECE_A_CONTRESIGNER);
   }
   if (category === "CONTACT_REPLIED") {
     return resolveSalonClients() ?? resolveTelegramTarget(REPLI_CONTACT_REPLIED);

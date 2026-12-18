@@ -13,6 +13,19 @@ import type { AccueilDemandes, DemandeEspace } from "./types";
 
 const MAX = 50;
 
+/**
+ * Verdict n° 2 (B3), avenant [X].18 (b) : nom, e-mail, téléphone et message du client d'une demande du régime ne sortent
+ * QU'APRÈS l'acceptation. Le masque est posé ICI, à la lecture, donc il tient interrupteur éteint comme en cas d'erreur
+ * de `lireGarde` (garde-lecture n'est qu'une couche en plus). Valeurs identiques à `garde-repository.ts`
+ * (`REGIME_GARDE`, `ISSUE_ACCEPTEE`) : volontairement recopiées pour ne rien importer du dépôt de la garde ici.
+ */
+export const REGIME_OFFRE_LECTURE = "garde_v3";
+export const ISSUE_OFFRE_ACCEPTEE_LECTURE = "acceptee";
+
+export function coordonneesMasquees(regime: string | null, issue: string | null): boolean {
+  return regime === REGIME_OFFRE_LECTURE && issue !== ISSUE_OFFRE_ACCEPTEE_LECTURE;
+}
+
 function chaine(v: unknown): string | null {
   return typeof v === "string" && v.trim() !== "" ? v : null;
 }
@@ -76,6 +89,8 @@ export async function lireDemandesPourEspace(
       calendlyEventId: true,
       issue: true,
       rappelSouhaite: true,
+      regime: true,
+      rappelPersonneIssue: true,
     },
   });
   if (lignes.length === 0) return [];
@@ -123,6 +138,7 @@ export async function lireDemandesPourEspace(
     const avecCoordonnees = l.informe === "avec_coordonnees";
     const s = avecCoordonnees ? parSubmission.get(l.submissionId) : undefined;
     const d = (s?.details ?? {}) as Record<string, unknown>;
+    const masque = coordonneesMasquees(l.regime, l.rappelPersonneIssue);
     return {
       id: l.id,
       creeAt: l.creeAt,
@@ -148,12 +164,13 @@ export async function lireDemandesPourEspace(
       },
       emailNonRemis: nonRemis.has(`${JOB_ID_DEMANDE_VIA_PAGE}${l.id}`),
       entreprise: s ? chaine(s.companyName) : null,
-      contactNom: s ? chaine(decryptPii(s.contactName)) : null,
-      telephone: s?.contactPhone ? chaine(decryptPii(s.contactPhone)) : null,
-      email: s ? chaine(decryptPii(s.contactEmail)) : null,
+      contactNom: masque || !s ? null : chaine(decryptPii(s.contactName)),
+      telephone: masque || !s?.contactPhone ? null : chaine(decryptPii(s.contactPhone)),
+      email: masque || !s ? null : chaine(decryptPii(s.contactEmail)),
       ville: chaine(d.ville),
-      message: chaine(d.message),
+      message: masque ? null : chaine(d.message),
       rappelSouhaite: avecCoordonnees ? l.rappelSouhaite : false,
+      regimeOffre: l.regime === REGIME_OFFRE_LECTURE,
     };
   });
 }

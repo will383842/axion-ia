@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { ArrowRight, Download, FileJson } from "lucide-react";
 
 import { routing, type Locale } from "@/i18n/routing";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { Link } from "@/i18n/navigation";
 import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
@@ -69,6 +70,12 @@ const JSON_URL = `${SITE_URL}/api/observatoire/export-json`;
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  if (await pageNouvelle("observatoire", locale)) {
+    return avecApercu(
+      "observatoire",
+      await (await import("./_v2027/meta-2027")).metaObservatoire2027(),
+    );
+  }
   const t = await getTranslations({ locale, namespace: "observatoire" });
   return buildProductMetadata({
     locale: locale as Locale,
@@ -91,6 +98,10 @@ export default async function ObservatoirePage({ params, searchParams }: Props) 
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  if (await pageNouvelle("observatoire", locale)) {
+    const { CorpsObservatoire2027 } = await import("./_v2027/Corps");
+    return <CorpsObservatoire2027 searchParams={await searchParams} />;
+  }
   const loc = locale as Locale;
   const isFr = loc === "fr";
   const t = await getTranslations({ locale: loc, namespace: "observatoire" });

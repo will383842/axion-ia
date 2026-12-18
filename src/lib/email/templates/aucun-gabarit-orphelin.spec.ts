@@ -142,6 +142,10 @@ describe("registre des gabarits — les dormants sont vraiment dormants", () => 
         "entreprise-demande-page-relance",
         "apporteur-page-precisions",
         "apporteur-page-en-ligne",
+        // Offre de priorité (la PR 3990, 17/12/2026) : les deux e-mails au client ne sont plus émis
+        // (aucun contrôle envers le client) ; leur libellé de console reste, gabarit conservé.
+        "garde-client-temoin",
+        "garde-client-message",
       ],
       // B3a1 + B6a + F1a : `envois.ts` NOMME les gabarits de l'apporteur (type, listes) sans les émettre ;
       // les émetteurs arrivent avec B3a2, B6b et PUB-1b.

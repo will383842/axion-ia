@@ -48,6 +48,7 @@ import {
 } from "@/lib/seo";
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
 import { Link } from "@/i18n/navigation";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { readLatestSnapshot } from "@/server/observatoire/snapshot";
 import { resolveLegalIdentity } from "@/lib/legal-identity";
 import {
@@ -67,6 +68,10 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  if (await pageNouvelle("presse", locale)) {
+    const { metaPresse2027 } = await import("./_v2027/meta-2027");
+    return avecApercu("presse", await metaPresse2027());
+  }
   const t = await getTranslations({ locale, namespace: "press" });
   return buildProductMetadata({
     locale: locale as Locale,
@@ -86,6 +91,10 @@ export default async function PressePage({ params, searchParams }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  if (await pageNouvelle("presse", locale)) {
+    const { CorpsPresse2027 } = await import("./_v2027/Corps");
+    return <CorpsPresse2027 />;
+  }
   const loc = locale as Locale;
   const isFr = loc === "fr";
   const t = await getTranslations({ locale: loc, namespace: "press" });

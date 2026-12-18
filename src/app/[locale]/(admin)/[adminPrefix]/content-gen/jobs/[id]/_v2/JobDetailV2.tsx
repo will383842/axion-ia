@@ -12,6 +12,7 @@ import {
   AdminCard,
   AdminEtatBooleen,
 } from "@/components/admin/ui";
+import { MESSAGE_DEJA_LANCEE } from "@/server/content-gen/queue/lancement-manuel-messages";
 import { PanneauEquipe } from "./PanneauEquipe";
 import { JobLogStream } from "@/components/admin/content-gen/JobLogStream";
 import { JobsLiveStream } from "@/components/admin/content-gen/JobsLiveStream";
@@ -79,6 +80,8 @@ interface JobData {
 interface Props {
   job: JobData;
   adminPrefix?: string;
+  /** Arrivé par `?deja=1` : le clic a retrouvé un job déjà lancé, rien de neuf n'est parti. */
+  dejaLancee?: boolean;
 }
 
 /** « 6 h 02 min », « 21 s » — pour l'écart création → fin d'un job. */
@@ -92,7 +95,7 @@ function formatDureeHumaine(ms: number): string {
   return `${h} h ${String(m % 60).padStart(2, "0")} min`;
 }
 
-export function JobDetailV2({ job, adminPrefix }: Props): React.ReactElement {
+export function JobDetailV2({ job, adminPrefix, dejaLancee = false }: Props): React.ReactElement {
   async function retry() {
     "use server";
     await retryJob(job.id);
@@ -126,6 +129,11 @@ export function JobDetailV2({ job, adminPrefix }: Props): React.ReactElement {
 
   return (
     <AdminPageShell width="wide">
+      {dejaLancee ? (
+        <p role="status" className="admin-meta-block">
+          {MESSAGE_DEJA_LANCEE}
+        </p>
+      ) : null}
       <AdminPageHeader
         title={`Job ${job.id.slice(0, 12)}…`}
         description={`${contentTypeLabelFr(job.contentType)} · ${jobStatusLabelFr(job.status)} · créé ${formatDateFr(job.createdAt)}`}

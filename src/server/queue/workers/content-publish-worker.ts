@@ -29,6 +29,7 @@
 // tentait de COMPLÉTER un job dont il avait rendu le lock → erreurs « job not
 // in active state » (cf. bullmq/dist/esm/classes/worker.js : DelayedError est
 // intercepté et n'émet PAS l'event `failed`).
+import { CLE_FORCAGE_SOUS_SEUIL } from "@/server/content-gen/quality/forcage-sous-seuil";
 import {
   doubleConditionPlan365Verifiee,
   verifierConditionsAvantPorte,
@@ -40,6 +41,7 @@ import { appliquerSeoAvantPublication } from "@/server/content-gen/quality/seo-a
 import { appliquerFaitsAvantPublication } from "@/server/content-gen/quality/faits-avant-publication-io";
 import {
   chercherDoublonSujet,
+  chercherVoisinHorsBlog,
   estJobDuPlan,
 } from "@/server/content-gen/plan-365/controle-doublon-io";
 import { motifEcarteDoublon } from "@/server/content-gen/quality/garde-doublon-sujet";
@@ -1030,6 +1032,7 @@ async function executePublishPipeline(
       titre: title,
       jobId: cgJob.id,
       jobCreeLe: cgJob.createdAt,
+      horsBlog: "signaler",
     });
     if (doublonSujet) {
       const motif = motifEcarteDoublon(doublonSujet, "avant publication");
@@ -1053,6 +1056,24 @@ async function executePublishPipeline(
       }
       await retirerFicheApprouvee(reviewQueueId, "rejected", `[doublon] ${doublonSujet.detail}`);
       return;
+    }
+    // Un voisin FAQ / glossaire / guide n'annule pas un article déjà écrit : alerte seulement.
+    const voisin = await chercherVoisinHorsBlog({ titre: title });
+    if (voisin) {
+      await logStep(
+        cgJob.id,
+        "validation",
+        `Alerte doublon (publication maintenue) : ${voisin.detail}`,
+        { duplicate: false, alerte: true, regle: voisin.regle, genre: voisin.avec.genre ?? null },
+      );
+      console.warn(
+        JSON.stringify({
+          event: "plan365.voisin_hors_blog_publication",
+          jobId: cgJob.id,
+          regle: voisin.regle,
+          genre: voisin.avec.genre ?? null,
+        }),
+      );
     }
   }
   const wordCount = typeof output.wordCount === "number" ? output.wordCount : null;
@@ -2072,13 +2093,44 @@ async function retirerFicheApprouvee(
   cause: string,
 ): Promise<void> {
   try {
-    await prisma.reviewQueue.updateMany({
+    const remise = await prisma.reviewQueue.updateMany({
       where: { id: reviewQueueId, status: "approved" },
       data: { status: statut, reviewNotes: cause.slice(0, 500) },
     });
+    // « Publier malgré le score » : la fiche n'est pas publiée, la marque ne doit pas dire « forcé ».
+    if (remise?.count > 0) await retirerMarqueForcageSousSeuil(reviewQueueId);
   } catch (e) {
     console.warn(
       `[publish] could not reset review ${reviewQueueId}:`,
+      e instanceof Error ? e.message : String(e),
+    );
+  }
+}
+
+/** Retire la clé `forcageSousSeuil` de la sortie du job de la fiche (sans effet si absente). */
+async function retirerMarqueForcageSousSeuil(reviewQueueId: string): Promise<void> {
+  try {
+    const fiche = await prisma.reviewQueue.findUnique({
+      where: { id: reviewQueueId },
+      select: { jobId: true },
+    });
+    if (!fiche) return;
+    await prisma.$transaction(async (tx) => {
+      const job = await tx.contentGenJob.findUnique({
+        where: { id: fiche.jobId },
+        select: { outputJsonRaw: true },
+      });
+      const o = job?.outputJsonRaw;
+      if (!o || typeof o !== "object" || Array.isArray(o) || !(CLE_FORCAGE_SOUS_SEUIL in o)) return;
+      const { [CLE_FORCAGE_SOUS_SEUIL]: _marque, ...reste } = o as Record<string, unknown>;
+      await tx.contentGenJob.update({
+        where: { id: fiche.jobId },
+        data: { outputJsonRaw: reste as never },
+      });
+    });
+  } catch (e) {
+    console.warn(
+      `[publish] could not clear forcage mark for review ${reviewQueueId}:`,
       e instanceof Error ? e.message : String(e),
     );
   }

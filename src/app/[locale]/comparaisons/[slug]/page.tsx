@@ -4,6 +4,7 @@ import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { Scale, Wallet, ShieldCheck, Zap } from "lucide-react";
 import { routing, STATIC_LOCALES, type Locale } from "@/i18n/routing";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
 import { Cta } from "@/components/marketing/Cta";
@@ -36,6 +37,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!hasLocale(routing.locales, locale)) return {};
   const c = getComparison(slug);
   if (!c) return {};
+  if (await pageNouvelle("comparatif-fiche", locale)) {
+    return avecApercu(
+      "comparatif-fiche",
+      await (await import("./_v2027/meta-2027")).metaFiche2027(slug),
+    );
+  }
   const copy = c[locale as Locale];
   const directAnswer = c.directAnswer?.[locale as Locale];
   return buildProductMetadata({
@@ -53,6 +60,10 @@ export default async function ComparisonPage({ params }: Props) {
   const c = getComparison(slug);
   if (!c) notFound();
   setRequestLocale(locale);
+  if (await pageNouvelle("comparatif-fiche", locale)) {
+    const { CorpsFiche2027 } = await import("./_v2027/Corps");
+    return <CorpsFiche2027 slug={slug} />;
+  }
   const loc = locale as Locale;
   const isFr = loc === "fr";
   const copy = c[loc];

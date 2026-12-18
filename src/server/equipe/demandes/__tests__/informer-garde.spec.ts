@@ -61,7 +61,7 @@ beforeEach(() => {
 });
 
 describe("informerCollaborateur : régime garde (L3)", () => {
-  it("garde posée : aucune coordonnée en clair dans la charge, heure limite annoncée, pas de fenêtre de 4 h", async () => {
+  it("garde posée : AUCUNE coordonnée du client dans la charge (ni claire ni chiffrée), heure limite annoncée, pas de fenêtre de 4 h", async () => {
     const r = await informerCollaborateur(demande, donnees, NOW, {
       statut: "garde",
       gardeJusquAt: new Date("2026-12-16T17:00:00Z"),
@@ -71,9 +71,11 @@ describe("informerCollaborateur : régime garde (L3)", () => {
     const p = h.envoyer.mock.calls[0]![0].payload as Record<string, unknown>;
     expect(p.gardeJusqu).toBe("18 h 00");
     expect(p.fenetreRappelFin).toBeUndefined();
+    // Verdict G4 : nom, e-mail, téléphone et message du client ne partent PAS avant l'acceptation, même chiffrés.
     for (const k of ["contactNom", "contactEmail", "contactTelephone", "message"]) {
-      expect(String(p[k])).toMatch(/^enc:v1:/);
+      expect(p).not.toHaveProperty(k);
     }
+    expect(p.rappelSouhaite).toBe(donnees.rappelSouhaite);
     expect(JSON.stringify(p)).not.toContain("paul@example.invalid");
     expect(JSON.stringify(p)).not.toContain("0600000000");
     expect(JSON.stringify(p)).not.toContain("Paul Martin");
@@ -92,13 +94,13 @@ describe("informerCollaborateur : régime garde (L3)", () => {
 });
 
 describe("informerCollaborateur : tous les statuts du régime (correction 1)", () => {
-  for (const statut of ["bloque", "indisponible", "doublon"] as const) {
-    it(`${statut} : coordonnées chiffrées, aucune fenêtre de 4 h, texte « sans boutons »`, async () => {
+  for (const statut of ["doublon"] as const) {
+    it(`${statut} : aucune coordonnée du client, aucune fenêtre de 4 h, texte « sans boutons »`, async () => {
       const r = await informerCollaborateur(demande, donnees, NOW, { statut });
       expect(r.informe).toBe(true);
       const p = h.envoyer.mock.calls[0]![0].payload as Record<string, unknown>;
       for (const k of ["contactNom", "contactEmail", "contactTelephone", "message"]) {
-        expect(String(p[k])).toMatch(/^enc:v1:/);
+        expect(p).not.toHaveProperty(k);
       }
       expect(JSON.stringify(p)).not.toContain("paul@example.invalid");
       expect(JSON.stringify(p)).not.toContain("0600000000");
@@ -112,10 +114,150 @@ describe("informerCollaborateur : tous les statuts du régime (correction 1)", (
     });
   }
 
-  it("non_ecrit : parcours habituel (la ligne n'a pas été posée)", async () => {
+  // RGPD C1 : un apporteur dont la demande est prise en charge par la Société ne reçoit AUCUNE coordonnée du client (art. 5.1.c).
+  for (const statut of ["prise_en_charge"] as const) {
+    it(`${statut} : ni nom, ni e-mail, ni téléphone, ni message dans la charge`, async () => {
+      const r = await informerCollaborateur(demande, donnees, NOW, { statut });
+      expect(r.informe).toBe(true);
+      const p = h.envoyer.mock.calls[0]![0].payload as Record<string, unknown>;
+      for (const k of [
+        "contactNom",
+        "contactEmail",
+        "contactTelephone",
+        "message",
+        "entreprise",
+        "siret",
+      ]) {
+        expect(p[k]).toBeUndefined();
+      }
+      expect(p.avecCoordonnees).toBe(false);
+      expect(p.repriseGarde).toBe(true);
+      const brut = JSON.stringify(p);
+      for (const v of [
+        donnees.contact.email,
+        donnees.contact.telephone ?? "",
+        donnees.contact.nom,
+        donnees.message,
+      ]) {
+        expect(brut).not.toContain(v);
+      }
+    });
+  }
+
+  // Verdict n° 2, R1 : sous le régime, un échec d'écriture de l'offre échoue FERMÉ (aucune coordonnée), jamais l'ancien envoi.
+  it("R1 non_ecrit : AUCUNE coordonnée ne part (ni claire ni chiffrée), aucune promesse d'offre", async () => {
+    const r = await informerCollaborateur(demande, donnees, NOW, { statut: "non_ecrit" });
+    expect(r.informe).toBe(true);
+    const p = h.envoyer.mock.calls[0]![0].payload as Record<string, unknown>;
+    for (const k of [
+      "contactNom",
+      "contactEmail",
+      "contactTelephone",
+      "message",
+      "entreprise",
+      "siret",
+    ]) {
+      expect(p).not.toHaveProperty(k);
+    }
+    expect(p.avecCoordonnees).toBe(false);
+    expect(p.gardeJusqu).toBeUndefined();
+    // Verdict n° 3 (C3) : fermé ET honnête : « sans boutons », la Société reprend (passage planifié).
+    expect(p.repriseGarde).toBe(true);
+    const brut = JSON.stringify(p);
+    for (const v of [
+      donnees.contact.email,
+      donnees.contact.telephone ?? "",
+      donnees.contact.nom,
+      donnees.message,
+    ]) {
+      expect(brut).not.toContain(v);
+    }
+  });
+
+  it("C3 non_ecrit : AUCUNE fenêtre de 4 h (ni écrite, ni reprise « sans fenêtre »), texte « sans boutons »", async () => {
     await informerCollaborateur(demande, donnees, NOW, { statut: "non_ecrit" });
+    const p = h.envoyer.mock.calls[0]![0].payload as Record<string, unknown>;
+    expect(p.fenetreRappelFin).toBeUndefined();
+    expect(p.repriseMotif).toBe("occupee");
+    expect(h.maj.mock.calls[0]![0].data).toEqual({ transmiseAt: NOW });
+    expect(h.reprendre).not.toHaveBeenCalled();
+  });
+
+  it("hors_regime : parcours habituel, coordonnées transmises comme avant", async () => {
+    await informerCollaborateur(demande, donnees, NOW, { statut: "hors_regime" });
     const p = h.envoyer.mock.calls[0]![0].payload as Record<string, unknown>;
     expect(p.contactEmail).toBe("paul@example.invalid");
     expect(p.repriseGarde).toBeUndefined();
   });
+
+  it("garde absente : parcours habituel, coordonnées transmises comme avant", async () => {
+    await informerCollaborateur(demande, donnees, NOW);
+    const p = h.envoyer.mock.calls[0]![0].payload as Record<string, unknown>;
+    expect(p.contactEmail).toBe("paul@example.invalid");
+  });
+
+  // Verdict n° 2, B4 : deux motifs distincts portés par la charge, pour que le gabarit rende deux textes.
+  it("B4 : doublon → repriseMotif « doublon » ; prise_en_charge (occupée par un autre) → « occupee »", async () => {
+    await informerCollaborateur(demande, donnees, NOW, { statut: "doublon" });
+    expect((h.envoyer.mock.calls[0]![0].payload as Record<string, unknown>).repriseMotif).toBe(
+      "doublon",
+    );
+    h.envoyer.mockClear();
+    await informerCollaborateur(demande, donnees, NOW, { statut: "prise_en_charge" });
+    expect((h.envoyer.mock.calls[0]![0].payload as Record<string, unknown>).repriseMotif).toBe(
+      "occupee",
+    );
+  });
+});
+
+describe("informerCollaborateur : tous les statuts du régime (correction 1)", () => {
+  for (const statut of ["doublon"] as const) {
+    it(`${statut} : aucune coordonnée du client, aucune fenêtre de 4 h, texte « sans boutons »`, async () => {
+      const r = await informerCollaborateur(demande, donnees, NOW, { statut });
+      expect(r.informe).toBe(true);
+      const p = h.envoyer.mock.calls[0]![0].payload as Record<string, unknown>;
+      for (const k of ["contactNom", "contactEmail", "contactTelephone", "message"]) {
+        expect(p).not.toHaveProperty(k);
+      }
+      expect(JSON.stringify(p)).not.toContain("paul@example.invalid");
+      expect(JSON.stringify(p)).not.toContain("0600000000");
+      expect(JSON.stringify(p)).not.toContain("Paul Martin");
+      expect(p.fenetreRappelFin).toBeUndefined();
+      expect(p.gardeJusqu).toBeUndefined();
+      expect(p.repriseGarde).toBe(true);
+      // Pas de fenêtre écrite, pas de reprise « sans fenêtre ».
+      expect(h.maj.mock.calls[0]![0].data).toEqual({ transmiseAt: NOW });
+      expect(h.reprendre).not.toHaveBeenCalled();
+    });
+  }
+
+  // RGPD C1 : un apporteur dont la demande est prise en charge par la Société ne reçoit AUCUNE coordonnée du client (art. 5.1.c).
+  for (const statut of ["prise_en_charge"] as const) {
+    it(`${statut} : ni nom, ni e-mail, ni téléphone, ni message dans la charge`, async () => {
+      const r = await informerCollaborateur(demande, donnees, NOW, { statut });
+      expect(r.informe).toBe(true);
+      const p = h.envoyer.mock.calls[0]![0].payload as Record<string, unknown>;
+      for (const k of [
+        "contactNom",
+        "contactEmail",
+        "contactTelephone",
+        "message",
+        "entreprise",
+        "siret",
+      ]) {
+        expect(p[k]).toBeUndefined();
+      }
+      expect(p.avecCoordonnees).toBe(false);
+      expect(p.repriseGarde).toBe(true);
+      const brut = JSON.stringify(p);
+      for (const v of [
+        donnees.contact.email,
+        donnees.contact.telephone ?? "",
+        donnees.contact.nom,
+        donnees.message,
+      ]) {
+        expect(brut).not.toContain(v);
+      }
+    });
+  }
 });

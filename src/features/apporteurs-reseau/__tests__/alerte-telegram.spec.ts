@@ -272,6 +272,22 @@ describe("alerte Telegram — demande de page non rappelée", () => {
     await alerterDemandeNonRappelee({ ...D, motif: "echeance" });
     expect(texte()).toContain("Les 4 heures ouvrées sont passées : Camille n'a pas rappelé");
   });
+  it("heure limite (garde) : ni prénom ni entreprise dans le texte (RGPD C7)", async () => {
+    await alerterDemandeNonRappelee({ ...D, motif: "garde_echue" });
+    expect(texte()).toContain("Heure limite passée sans clic");
+    expect(texte()).toContain(D.lienConsole);
+    expect(texte()).not.toContain("Camille");
+    expect(texte()).not.toContain("Boulangerie Martin");
+  });
+  it("heure limite (garde) sans identité transmise : texte propre", async () => {
+    await alerterDemandeNonRappelee({
+      demandeId: "d2",
+      etape: "reprise",
+      motif: "garde_echue",
+      lienConsole: D.lienConsole,
+    });
+    expect(texte()).not.toMatch(/undefined|la personne|l'entreprise/);
+  });
   it("e-mail non remis : on ne dit pas que les 4 heures sont passées", async () => {
     await alerterDemandeNonRappelee({ ...D, motif: "email_non_remis" });
     expect(texte()).toContain("L'e-mail à Camille n'a pas été remis");

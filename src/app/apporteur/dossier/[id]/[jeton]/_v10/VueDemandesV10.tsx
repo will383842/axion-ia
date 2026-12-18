@@ -9,6 +9,7 @@ import { etatRappel, type EtatRappel } from "@/lib/equipe/etat-rappel";
 
 import { BoutonRappel } from "../demandes/BoutonRappel";
 import { CarteGarde } from "../demandes/CarteGarde";
+import { CaseRappelGarde } from "../demandes/CaseRappelGarde";
 import { TEXTES_GARDE as G } from "../demandes/textes-garde";
 import { hhmm, jjmm, jourLong, jourRelatif, numeroJourParis } from "../demandes/format";
 import { TEXTES_DEMANDES as D } from "../demandes/textes-demandes";
@@ -94,6 +95,9 @@ function CarteDemande({
             jeton={contexte.mode === "apporteur" ? contexte.jeton : null}
             demandeId={d.id}
             telephone={d.telephone}
+            contactNom={d.contactNom}
+            email={d.email}
+            rappelSouhaite={d.rappelSouhaite}
           />
         </Carte>
       </li>
@@ -148,13 +152,15 @@ function CarteDemande({
   );
 }
 
-/** « À faire maintenant » : une ligne par demande gardée, triée par heure limite. Rien si aucune. */
+/** « Offres en cours » : une ligne par offre ouverte, triée par heure limite. Rien si aucune. */
 function ListeAFaire({ demandes, maintenant }: { demandes: DemandeEspace[]; maintenant: Date }) {
   const lignes = demandes
     .filter(
       (d) =>
         d.garde?.gardeJusquAt &&
         d.garde.gardeJusquAt.getTime() > maintenant.getTime() &&
+        // Un doublon (sans promesse client) n'est pas une offre à prendre : pas dans « Offres en cours ».
+        d.garde.promesseClientAt !== null &&
         !d.garde.rappelPersonneAt &&
         !d.garde.repriseAt,
     )
@@ -194,15 +200,18 @@ export function VueDemandesV10({
   demandes,
   maintenant,
   contexte,
-  avecAbsences = false,
+  rappelCoche = false,
+  avecCaseRappel = true,
 }: {
   dossier: DossierVue;
   /** `null` : la lecture a échoué (état d'erreur avec « Réessayer »). */
   demandes: DemandeEspace[] | null;
   maintenant: Date;
   contexte: ContexteEspace;
-  /** Lien « Mes absences » : seulement si `equipe.indisponibilites` est allumé. */
-  avecAbsences?: boolean;
+  /** Case « rappel une heure avant la fin d'une offre » : état enregistré (non cochée par défaut). */
+  rappelCoche?: boolean;
+  /** Interrupteur de l'offre éteint : plus aucun rappel ne part, la case n'est pas montrée. */
+  avecCaseRappel?: boolean;
 }): React.JSX.Element {
   return (
     <EspaceCadre
@@ -218,15 +227,8 @@ export function VueDemandesV10({
         {demandes?.some((d) => d.garde) ? (
           <>
             <ListeAFaire demandes={demandes} maintenant={maintenant} />
-            {contexte.mode === "apporteur" && avecAbsences ? (
-              <p className="text-[18px] font-bold">
-                <a
-                  href={lienOnglet(contexte, "/absences")}
-                  className="text-terracotta-deep inline-flex min-h-[48px] items-center underline underline-offset-4"
-                >
-                  {G.absencesLien} →
-                </a>
-              </p>
+            {contexte.mode === "apporteur" && avecCaseRappel ? (
+              <CaseRappelGarde id={dossier.id} jeton={contexte.jeton} coche={rappelCoche} />
             ) : null}
           </>
         ) : (

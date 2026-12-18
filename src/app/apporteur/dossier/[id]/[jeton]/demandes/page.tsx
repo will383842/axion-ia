@@ -2,7 +2,9 @@
 // en fait. `/apporteur/dossier/<id>/<jeton>/demandes` : même lien personnel que l'espace.
 //
 //   · lien faux ou révoqué, dossier non signé, mode restreint → 404 neutre ;
-//   · interrupteur `equipe.fenetre_rappel` éteint → 404 neutre (rien n'existe encore) ;
+//   · interrupteurs `equipe.fenetre_rappel` ET `equipe.garde_demandes` éteints → 404 neutre, sauf s'il reste une
+//     demande du régime de l'offre de priorité (une offre déjà posée reste prenable jusqu'à son heure limite) : seules
+//     ces demandes-là s'affichent ;
 //   · le lien d'EXEMPLE de l'aperçu de la console → l'écran d'exemple, jamais un 404.
 
 import type { Metadata } from "next";
@@ -12,12 +14,14 @@ import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-
 import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
+import { rappelGardeActif } from "@/server/equipe/demandes/rappel-garde";
 
 import { VueDemandesV10 } from "../_v10/VueDemandesV10";
 import { Coquille, EcranEtat } from "../Coquille";
 import { EspaceCadre } from "../EspaceCadre";
 import { TEXTES } from "../textes";
-import { absencesAllumees, avecGardes, gardeAllumee } from "./garde-lecture";
+import { CaseRappelGarde } from "./CaseRappelGarde";
+import { avecGardes, gardeAllumee } from "./garde-lecture";
 import { fenetreRappelAllumee, lireDemandesPourEspace } from "./lecture";
 import { TEXTES_DEMANDES } from "./textes-demandes";
 import type { DemandeEspace } from "./types";
@@ -50,8 +54,8 @@ export default async function DemandesPage({
   }
   const dossier = await lireDossierOuAccueil(id, jeton);
   if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") notFound();
-  // Régime « garde » : éteint, rien ne change (seule `equipe.fenetre_rappel` ouvre la page, comme avant).
-  if (!(await fenetreRappelAllumee()) && !(await gardeAllumee())) notFound();
+  const fenetreAllumee = await fenetreRappelAllumee();
+  const gardeEstAllumee = await gardeAllumee();
 
   const maintenant = new Date();
   const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
@@ -61,6 +65,16 @@ export default async function DemandesPage({
   } catch {
     demandes = null;
   }
+  if (!fenetreAllumee && !gardeEstAllumee) {
+    // Les deux éteints : la page n'existe que pour les demandes du régime de l'offre (décision A), et ne montre qu'elles.
+    const duRegime = demandes?.filter((d) => d.garde) ?? [];
+    if (duRegime.length === 0) notFound();
+    demandes = duRegime;
+  }
+
+  const avecOffres = demandes?.some((d) => d.garde) ?? false;
+  // La case de rappel suit l'interrupteur : éteint, aucun rappel ne part.
+  const rappelCoche = avecOffres && gardeEstAllumee ? await rappelGardeActif(dossier.id) : false;
 
   if (espaceV10Pour(dossier.id))
     return (
@@ -69,7 +83,8 @@ export default async function DemandesPage({
         demandes={demandes}
         maintenant={maintenant}
         contexte={{ mode: "apporteur", id: dossier.id, jeton, base }}
-        avecAbsences={await absencesAllumees()}
+        rappelCoche={rappelCoche}
+        avecCaseRappel={gardeEstAllumee}
       />
     ); // V10 : interrupteur éteint = ce fichier tel quel
 
@@ -96,6 +111,11 @@ export default async function DemandesPage({
             base={base}
           />
         )}
+        {avecOffres && gardeEstAllumee ? (
+          <div className="mt-6">
+            <CaseRappelGarde id={dossier.id} jeton={jeton} coche={rappelCoche} />
+          </div>
+        ) : null}
         <p className="mt-6 text-[17px] font-bold">
           <a
             href={base}

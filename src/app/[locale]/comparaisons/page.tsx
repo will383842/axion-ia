@@ -13,6 +13,7 @@ import {
   Building2,
 } from "lucide-react";
 import { routing, type Locale } from "@/i18n/routing";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
 import { HeroBadge } from "@/components/marketing/HeroBadge";
@@ -35,6 +36,12 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  if (await pageNouvelle("comparatifs", locale)) {
+    return avecApercu(
+      "comparatifs",
+      await (await import("./_v2027/meta-2027")).metaComparatifs2027(),
+    );
+  }
   return buildProductMetadata({
     locale,
     path: "/comparaisons",
@@ -54,6 +61,10 @@ export default async function ComparisonsListPage({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  if (await pageNouvelle("comparatifs", locale)) {
+    const { CorpsComparatifs2027 } = await import("./_v2027/Corps");
+    return <CorpsComparatifs2027 />;
+  }
   const loc = locale as Locale;
   const isFr = loc === "fr";
 

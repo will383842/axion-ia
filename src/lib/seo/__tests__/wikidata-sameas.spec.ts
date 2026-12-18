@@ -34,8 +34,8 @@ describe("Phase 10 Wikidata sameAs — fallback safe sans env vars", () => {
     }
   });
 
-  it("W1: env vars absents → arrays vides (fallback safe non-bloquant)", () => {
-    expect(buildOrganizationSameAs()).toEqual([]);
+  it("W1: env vars absents → Q-number du SSOT pour l'org, vide pour Manon", () => {
+    expect(buildOrganizationSameAs()).toEqual(["https://www.wikidata.org/wiki/Q142257889"]);
     expect(buildPersonManonSameAs()).toEqual([]);
   });
 
@@ -49,15 +49,15 @@ describe("Phase 10 Wikidata sameAs — fallback safe sans env vars", () => {
     expect(buildPersonManonSameAs()).toEqual(["https://www.wikidata.org/wiki/Q987654321"]);
   });
 
-  it("W4: env var format invalide (pas Q\\d+) → fallback safe array vide", () => {
+  it("W4: env var format invalide (pas Q\\d+) → retombe sur le Q-number du SSOT", () => {
     process.env.WIKIDATA_QNUMBER_AXIONIA = "invalid-format";
-    expect(buildOrganizationSameAs()).toEqual([]);
+    expect(buildOrganizationSameAs()).toEqual(["https://www.wikidata.org/wiki/Q142257889"]);
     process.env.WIKIDATA_QNUMBER_AXIONIA = "12345"; // pas de Q prefix
-    expect(buildOrganizationSameAs()).toEqual([]);
+    expect(buildOrganizationSameAs()).toEqual(["https://www.wikidata.org/wiki/Q142257889"]);
   });
 
-  it("W5: withSameAs retourne objet vide si pas de Q-number (anti-JSON-LD sale)", () => {
-    expect(withSameAs("axionia")).toEqual({});
+  it("W5: withSameAs ne renvoie jamais de clé vide (anti-JSON-LD sale)", () => {
+    expect(withSameAs("axionia")).toEqual({ sameAs: ["https://www.wikidata.org/wiki/Q142257889"] });
     expect(withSameAs("manon")).toEqual({});
   });
 

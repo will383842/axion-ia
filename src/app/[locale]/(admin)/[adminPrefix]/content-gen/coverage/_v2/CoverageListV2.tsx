@@ -44,7 +44,7 @@ import { perimetreCampagneLabelFr } from "@/server/content-gen/shared/campaign-l
 
 const STATUS_LABELS_FR: Record<string, string> = {
   draft: "Brouillon",
-  scheduled: "Planifiée",
+  scheduled: "Programmée",
   queued: "En file",
   running: "En cours",
   paused: "En pause",
@@ -109,10 +109,10 @@ async function resumeRow(id: string) {
   }
 }
 
-async function launchRow(id: string) {
+async function launchRow(id: string, statutAffiche: "draft" | "scheduled") {
   "use server";
   try {
-    await launchCampaign(id);
+    await launchCampaign(id, statutAffiche);
     return { ok: true as const };
   } catch (e) {
     return { ok: false as const, message: traduireErreurAction(e) };
@@ -382,8 +382,8 @@ export async function CoverageListV2({
                           <Play size={16} />
                         </button>
                       </FormulaireAction>
-                    ) : r.status === "draft" || r.status === "scheduled" ? (
-                      <FormulaireAction action={launchRow.bind(null, r.id)} className="inline">
+                    ) : r.status === "draft" ? (
+                      <FormulaireAction action={launchRow.bind(null, r.id, "draft")} className="inline">
                         <button
                           type="submit"
                           title="Lancer la campagne"
@@ -392,6 +392,20 @@ export async function CoverageListV2({
                         >
                           <PlayCircle size={16} />
                         </button>
+                      </FormulaireAction>
+                    ) : r.status === "scheduled" ? (
+                      <FormulaireAction
+                        action={launchRow.bind(null, r.id, "scheduled")}
+                        className="inline"
+                      >
+                        <ConfirmSubmitButton
+                          confirmMessage={`Démarrer « ${r.name} » maintenant, sans attendre sa date de début ?`}
+                          title="Démarrer maintenant, sans attendre la date de début"
+                          ariaLabel="Démarrer cette campagne maintenant"
+                          className="admin-button-ghost"
+                        >
+                          <PlayCircle size={16} /> Démarrer maintenant
+                        </ConfirmSubmitButton>
                       </FormulaireAction>
                     ) : null}
                     {/* Archiver : masque la campagne de la vue par défaut (réversible). */}

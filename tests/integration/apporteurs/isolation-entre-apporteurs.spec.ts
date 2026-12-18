@@ -184,6 +184,7 @@ import { PrismaClient } from "../../../prisma/generated/client";
 import { encryptPii } from "../../../src/lib/pii-crypto";
 import { hashEmailForLookup } from "../../../src/lib/security/email-hash";
 import { prisma as prismaApp } from "../../../src/lib/prisma";
+import { viderCacheInterrupteursEquipe } from "../../../src/server/equipe/interrupteurs";
 import { jetonDossier } from "../../../src/features/apporteurs-reseau/jeton";
 import { PIECES_POUR_SIGNER } from "../../../src/features/apporteurs-reseau/regles-dossier";
 import {
@@ -201,6 +202,21 @@ import { CASE_AVENANT_PAGE } from "../../../src/features/apporteurs-reseau/avena
 
 const prisma = new PrismaClient();
 
+/**
+ * Nouveau design V10 : « Ma photo », « Photos récentes », la vignette et les actions photo ne s'ouvrent qu'allumé. Allumé
+ * seulement autour des cas qui le portent (`v10: true`) : sinon les redirections des autres écrans changent de base.
+ */
+const INTERRUPTEUR_V10 = "APPORTEUR_ESPACE_V10_ENABLED";
+const avecV10 = (porte: boolean | undefined) => {
+  if (!porte) return;
+  beforeAll(() => {
+    process.env[INTERRUPTEUR_V10] = "true";
+  });
+  afterAll(() => {
+    delete process.env[INTERRUPTEUR_V10];
+  });
+};
+
 const INTERRUPTEURS = [
   "APPORTEUR_MES_COMMISSIONS_ENABLED",
   "APPORTEUR_SUPPORTS_FICHES_ENABLED",
@@ -213,7 +229,8 @@ const INTERRUPTEURS = [
 const CLES_EQUIPE_ALLUMEES = [
   "equipe.ma_page_v2",
   "equipe.fenetre_rappel",
-  "equipe.indisponibilites",
+  "equipe.acces_demandes_contact",
+  "equipe.accord_provisoire_signature",
 ] as const;
 
 /** Instant figé des cas d'expiration : 70 jours après le dernier envoi (1er octobre 2026). */
@@ -485,6 +502,7 @@ async function semer(court: string, o: OptionsSemis = {}): Promise<Apporteur> {
         jobTitle: "Apporteur",
         apporteurReseauId: a.id,
         photoKind: "reelle",
+        photoEtat: "validee",
         photoUrl256: `/api/equipe/photo/${jetonPhoto}/256`,
         photoUrl1024: `/api/equipe/photo/${jetonPhoto}/1024`,
       },
@@ -614,6 +632,8 @@ type Route = {
   enfantAbsent?: Record<string, string>;
   /** Le lien légitime est-il servi avec un 200 dans ce bac à sable ? (toutes : oui, depuis la relecture) */
   temoin200: true;
+  /** Route V10 : interrupteur du nouveau design allumé pour ce cas seulement. */
+  v10?: true;
 };
 
 const ROUTES: Route[] = [
@@ -699,6 +719,13 @@ const ROUTES: Route[] = [
     nom: "ma-page/photo/[taille]",
     appel: faire(() => import("@/app/apporteur/dossier/[id]/[jeton]/ma-page/photo/[taille]/route")),
     fixe: () => ({ taille: "256" }),
+    temoin200: true,
+  },
+  {
+    // Vignette du cadre V10 : la photo de la fiche DU dossier du lien, jamais un identifiant reçu du client.
+    nom: "photo/vignette",
+    v10: true,
+    appel: faire(() => import("@/app/apporteur/dossier/[id]/[jeton]/photo/vignette/route")),
     temoin200: true,
   },
 ];
@@ -964,6 +991,7 @@ beforeEach(() => {
 describe("isolation A/B : routes de l'espace", () => {
   for (const route of ROUTES) {
     describe(route.nom, () => {
+      avecV10(route.v10);
       const ref = (id: string, jeton: string, extra: Record<string, string> = {}): Params => ({
         id,
         jeton,
@@ -1129,6 +1157,8 @@ type PageDef = {
    * pour un identifiant inconnu : il ne dit rien de B).
    */
   neutre: "404" | "reserve" | "invalide";
+  /** Écran V10 : interrupteur du nouveau design allumé pour ce cas seulement. */
+  v10?: true;
 };
 
 const BASE = (a: { id: string; jeton: string }) => `/apporteur/dossier/${a.id}/${a.jeton}`;
@@ -1179,12 +1209,6 @@ const PAGES: PageDef[] = [
   {
     nom: "demandes",
     charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/demandes/page") as never,
-    temoin: "rend",
-    neutre: "404",
-  },
-  {
-    nom: "absences",
-    charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/absences/page") as never,
     temoin: "rend",
     neutre: "404",
   },
@@ -1247,6 +1271,20 @@ const PAGES: PageDef[] = [
     neutre: "404",
   },
   {
+    nom: "photo",
+    v10: true,
+    charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/photo/page") as never,
+    temoin: "rend",
+    neutre: "404",
+  },
+  {
+    nom: "photo/recentes",
+    v10: true,
+    charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/photo/recentes/page") as never,
+    temoin: "rend",
+    neutre: "404",
+  },
+  {
     nom: "ma-page",
     charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/ma-page/page") as never,
     temoin: "rend",
@@ -1278,6 +1316,20 @@ const PAGES: PageDef[] = [
     temoin: "rend",
     neutre: "invalide",
   },
+  {
+    // Droit d'accès aux demandes de contact (H3) : lien qui n'ouvre rien ⇒ 404 neutre.
+    nom: "ma-page/demandes-contact",
+    charger: () =>
+      import("@/app/apporteur/dossier/[id]/[jeton]/ma-page/demandes-contact/page") as never,
+    temoin: "rend",
+    neutre: "404",
+  },
+  {
+    nom: "ma-page/sur-le-site",
+    charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/ma-page/sur-le-site/page") as never,
+    temoin: "rend",
+    neutre: "invalide",
+  },
 ];
 
 describe("isolation A/B : pages de l'espace", () => {
@@ -1304,6 +1356,7 @@ describe("isolation A/B : pages de l'espace", () => {
 
   for (const def of PAGES) {
     describe(def.nom, () => {
+      avecV10(def.v10);
       it("témoin : la page de A, avec son propre jeton, se rend sans erreur et sans rien de B", async () => {
         const mod = await def.charger();
         let sortie: unknown;
@@ -1450,12 +1503,19 @@ describe("isolation A/B : clic de garde, interrupteur « garde_demandes » ALLUM
         data: { key: CLE, value: { actif: true, depuis: "2026-01-01T00:00:00.000Z" } },
       });
     }
+    // Verdict n° 4 (point 3) : `interrupteurs.ts` garde l'état « éteint » en cache ; sans ce vidage, `gardeActive()` reste faux.
+    viderCacheInterrupteursEquipe();
     const dA = await demandesDe(A.id);
     const dB = await demandesDe(B.id);
     const limite = new Date(Date.now() + 3 * 3_600_000);
     await prisma.teamMemberDemande.updateMany({
       where: { id: { in: [dA.id, dB.id] } },
-      data: { regime: "garde_v3", gardeJusquAt: limite },
+      data: {
+        regime: "garde_v3",
+        gardeJusquAt: limite,
+        // Une vraie offre porte sa promesse client ; sans elle, la ligne est un doublon (clic refusé).
+        promesseClientAt: new Date(limite.getTime() + 3_600_000),
+      },
     });
     try {
       const { formulaireGarde } = await import(`${D}/demandes/garde-actions`);
@@ -1463,7 +1523,7 @@ describe("isolation A/B : clic de garde, interrupteur « garde_demandes » ALLUM
       const avantLigneB = await demandesDe(B.id);
 
       await formulaireGarde(
-        formulaire({ id: A.id, jeton: A.jeton, demandeId: dB.id, choix: "joint" }),
+        formulaire({ id: A.id, jeton: A.jeton, demandeId: dB.id, choix: "acceptee" }),
       );
       expect(await instantane(B.id)).toEqual(avantB);
       expect(await demandesDe(B.id)).toEqual(avantLigneB);
@@ -1471,15 +1531,22 @@ describe("isolation A/B : clic de garde, interrupteur « garde_demandes » ALLUM
 
       // Témoin : avec SA demande, le clic écrit (sinon la preuve ci-dessus serait creuse).
       await formulaireGarde(
-        formulaire({ id: A.id, jeton: A.jeton, demandeId: dA.id, choix: "joint" }),
+        formulaire({ id: A.id, jeton: A.jeton, demandeId: dA.id, choix: "acceptee" }),
       );
       expect((await demandesDe(A.id)).rappelPersonneAt).not.toBeNull();
     } finally {
       await prisma.teamMemberDemande.updateMany({
         where: { id: { in: [dA.id, dB.id] } },
-        data: { regime: dA.regime, gardeJusquAt: null, rappelPersonneAt: null },
+        data: {
+          regime: dA.regime,
+          gardeJusquAt: null,
+          promesseClientAt: null,
+          rappelPersonneAt: null,
+        },
       });
       if (poseIci) await prisma.siteSetting.delete({ where: { key: CLE } });
+      // Le cache de 30 s garderait « allumé » pour le test suivant.
+      viderCacheInterrupteursEquipe();
     }
   });
 });
@@ -1559,6 +1626,8 @@ type Action = {
   attendu: (issue: string, sujet: Apporteur) => void;
   /** Le témoin écrit-il en base ? (sinon l'instantané doit rester égal) */
   ecrit: boolean;
+  /** Action V10 : interrupteur du nouveau design allumé pour ce cas seulement. */
+  v10?: true;
 };
 
 /** Les refus « neutres » d'un lien qui n'ouvre rien : un témoin ne doit JAMAIS s'y arrêter. */
@@ -1884,7 +1953,7 @@ const ACTIONS: Action[] = [
     appel: async (c, donnees) => {
       const { indiquerClicGardeAction } = await import(`${D}/demandes/actions`);
       return indiquerClicGardeAction(
-        formulaire({ id: c.id, jeton: c.jeton, demandeId: donnees.demandeId!, issue: "joint" }),
+        formulaire({ id: c.id, jeton: c.jeton, demandeId: donnees.demandeId!, issue: "acceptee" }),
       );
     },
     attendu: (i) =>
@@ -1897,13 +1966,13 @@ const ACTIONS: Action[] = [
     appel: async (c, donnees) => {
       const { formulaireClicGarde } = await import(`${D}/demandes/actions`);
       return formulaireClicGarde(
-        formulaire({ id: c.id, jeton: c.jeton, demandeId: donnees.demandeId!, issue: "joint" }),
+        formulaire({ id: c.id, jeton: c.jeton, demandeId: donnees.demandeId!, issue: "acceptee" }),
       );
     },
     attendu: (i) => expect(i).toBe("undefined"),
     ecrit: false,
   },
-  // ── demandes/garde-actions.ts et absences/actions.ts (lot L6) ──────────────
+  // ── demandes/garde-actions.ts (lot L6) ──────────────
   {
     // Régime « garde » éteint dans ce banc : le témoin passe le contrôle du lien, rien n'est écrit.
     nom: "formulaireGarde",
@@ -1911,34 +1980,20 @@ const ACTIONS: Action[] = [
     appel: async (c, donnees) => {
       const { formulaireGarde } = await import(`${D}/demandes/garde-actions`);
       return formulaireGarde(
-        formulaire({ id: c.id, jeton: c.jeton, demandeId: donnees.demandeId!, choix: "joint" }),
+        formulaire({ id: c.id, jeton: c.jeton, demandeId: donnees.demandeId!, choix: "acceptee" }),
       );
     },
     attendu: (i) => expect(i).toBe("undefined"),
     ecrit: false,
   },
   {
-    nom: "formulaireAbsence",
+    // Écrit (choix de rappel de l'apporteur) quand le régime est allumé ; éteint dans ce banc : le témoin passe le
+    // contrôle du lien, rien n'est écrit, et le jeton de B ne peut rien écrire chez A (verdict n° 2, B5).
+    nom: "formulaireRappelGarde",
     famille: "signe",
     appel: async (c) => {
-      const { formulaireAbsence } = await import(`${D}/absences/actions`);
-      return formulaireAbsence(
-        formulaire({ id: c.id, jeton: c.jeton, debut: "2027-01-04", fin: "2027-01-15" }),
-      );
-    },
-    // Succès : l'action renvoie vers la page, qui affiche « Absence enregistrée » (`?r=ok`).
-    attendu: (i) =>
-      expect(i).toBe("LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/absences?r=ok"),
-    ecrit: true,
-  },
-  {
-    nom: "formulaireAnnulerAbsence",
-    famille: "signe",
-    appel: async (c) => {
-      const { formulaireAnnulerAbsence } = await import(`${D}/absences/actions`);
-      return formulaireAnnulerAbsence(
-        formulaire({ id: c.id, jeton: c.jeton, absenceId: randomUUID() }),
-      );
+      const { formulaireRappelGarde } = await import(`${D}/demandes/garde-actions`);
+      return formulaireRappelGarde(formulaire({ id: c.id, jeton: c.jeton, rappel: "1" }));
     },
     attendu: (i) => expect(i).toBe("undefined"),
     ecrit: false,
@@ -2028,6 +2083,30 @@ const ACTIONS: Action[] = [
     ecrit: true,
   },
   {
+    nom: "accorderSurLeSiteAction",
+    famille: "signe-propre",
+    appel: async (c) => {
+      const { accorderSurLeSiteAction } = await import(`${D}/ma-page/sur-le-site/actions`);
+      return accorderSurLeSiteAction(
+        formulaire({
+          id: c.id,
+          jeton: c.jeton,
+          pageProvisoire: "1",
+          provisoireDepartement: "38",
+        }),
+      );
+    },
+    // Seul le chemin `deja` est testé ici : chaque apporteur semé a déjà une fiche liée (l'accord n'est plus
+    // proposable, rien n'est écrit). L'écriture réelle exigerait de délier la fiche d'un apporteur partagé par
+    // tout le fichier, ce qui fausserait les autres cas ; l'id issu du lien (jamais du formulaire) est couvert
+    // par `sur-le-site.spec.tsx`.
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/ma-page/sur-le-site?e=deja",
+      ),
+    ecrit: false,
+  },
+  {
     nom: "refuserMaPageAction",
     famille: "signe",
     appel: async (c) => {
@@ -2058,6 +2137,48 @@ const ACTIONS: Action[] = [
       expect(i).toBe("LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/ma-page?ok=envoye"),
     ecrit: true,
   },
+  // ── _v10/photo/actions-photo.ts ────────────────────────────────────────────
+  {
+    nom: "changerPhotoAction",
+    v10: true,
+    famille: "signe",
+    appel: async (c) => {
+      const { changerPhotoAction } = await import(`${D}/_v10/photo/actions-photo`);
+      // Sans fichier : le lien est contrôlé AVANT, puis l'écran demande une photo à refaire.
+      return changerPhotoAction(formulaire({ id: c.id, jeton: c.jeton }));
+    },
+    attendu: (i) =>
+      expect(i).toBe("LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/photo?r=a_refaire"),
+    ecrit: false,
+  },
+  {
+    nom: "revenirPhotoAction",
+    v10: true,
+    famille: "signe",
+    appel: async (c) => {
+      const { revenirPhotoAction } = await import(`${D}/_v10/photo/actions-photo`);
+      return revenirPhotoAction(formulaire({ id: c.id, jeton: c.jeton }));
+    },
+    // Circuit photo éteint dans ce bac à sable : « vérification indisponible », après le contrôle du lien.
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/photo?r=verification_indisponible",
+      ),
+    ecrit: false,
+  },
+  {
+    nom: "retirerPhotoAction",
+    v10: true,
+    famille: "signe",
+    appel: async (c) => {
+      const { retirerPhotoAction } = await import(`${D}/_v10/photo/actions-photo`);
+      return retirerPhotoAction(formulaire({ id: c.id, jeton: c.jeton }));
+    },
+    // Le lien passe : la photo de la fiche DU dossier est retirée (jamais une autre), retour à l'écran.
+    attendu: (i) =>
+      expect(i).toBe("LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/photo?r=retiree_par_moi"),
+    ecrit: true,
+  },
   // ── ma-page/actions-corriger.ts ────────────────────────────────────────────
   {
     nom: "corrigerTextesAction",
@@ -2070,6 +2191,23 @@ const ACTIONS: Action[] = [
     },
     attendu: (i) =>
       expect(i).toBe("LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/ma-page/apercu"),
+    ecrit: false,
+  },
+  // ── ma-page/demandes-contact/actions.ts (H3, interrupteur allumé au semis) ──
+  {
+    nom: "demanderEffacementDemandesContactAction",
+    famille: "signe",
+    appel: async (c) => {
+      const { demanderEffacementDemandesContactAction } = await import(
+        `${D}/ma-page/demandes-contact/actions`
+      );
+      // Sans case de confirmation : le témoin s'arrête avant toute écriture.
+      return demanderEffacementDemandesContactAction(formulaire({ id: c.id, jeton: c.jeton }));
+    },
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/ma-page/demandes-contact?e=confirmer",
+      ),
     ecrit: false,
   },
   // ── ma-page/actions-amelioration.ts ────────────────────────────────────────
@@ -2109,6 +2247,7 @@ describe("isolation A/B : Server Actions de l'espace", () => {
 
   for (const action of ACTIONS) {
     describe(action.nom, () => {
+      avecV10(action.v10);
       const [pa, pb] =
         action.famille === "signe"
           ? [() => A, () => B]

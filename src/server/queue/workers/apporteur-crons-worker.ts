@@ -260,7 +260,9 @@ async function passerRetourSansNouvelles(job: Job<ApporteurCronJobData>): Promis
   }
 }
 
-async function noterReussite(nom: "reseau-quotidien" | "reseau-facturation"): Promise<void> {
+async function noterReussite(
+  nom: "reseau-quotidien" | "reseau-facturation" | "demandes-reprise",
+): Promise<void> {
   try {
     const { noterPassageReussi } =
       await import("@/features/apporteurs-reseau/surveillance-passages");
@@ -277,10 +279,26 @@ async function noterReussite(nom: "reseau-quotidien" | "reseau-facturation"): Pr
  */
 async function passerSurveillance(job: Job<ApporteurCronJobData>): Promise<void> {
   try {
-    const { verifierPassages } = await import("@/features/apporteurs-reseau/surveillance-passages");
-    const signales = await verifierPassages();
-    if (signales.length > 0) {
-      console.warn(`[apporteur-crons] passage(s) en retard signalé(s) : ${signales.join(", ")}`);
+    const { verifierPassages, verifierPassageDemandes } =
+      await import("@/features/apporteurs-reseau/surveillance-passages");
+    try {
+      const signales = await verifierPassages();
+      if (signales.length > 0) {
+        console.warn(`[apporteur-crons] passage(s) en retard signalé(s) : ${signales.join(", ")}`);
+      }
+    } catch (err) {
+      console.error("[apporteur-crons] surveillance des passages en échec :", nomErreurNeutre(err));
+      captureWorkerError(
+        "apporteur-crons",
+        APPORTEUR_CRONS_QUEUE_NAME,
+        job,
+        erreurNeutre(err, "apporteur-crons"),
+      );
+    }
+    // Contrôle des demandes à part : sa panne ne masque pas celle des passages d'argent (et inversement).
+    // Il tourne dans CE worker : un worker à l'arrêt complet ne peut pas s'alerter (supervision Coolify).
+    if (await verifierPassageDemandes()) {
+      console.warn("[apporteur-crons] passage des demandes : message envoyé (retard ou rétabli)");
     }
   } catch (err) {
     console.error("[apporteur-crons] surveillance des passages en échec :", nomErreurNeutre(err));
@@ -472,6 +490,8 @@ async function passerReprise(): Promise<void> {
       `[demandes-reprise] alertes : ${a.reprise} échéance(s), ${a.nonRecontacte} non recontactée(s)`,
     );
   }
+  // Fin atteinte sans exception : le passage est « réussi » (surveillé par `verifierPassageDemandes`).
+  await noterReussite("demandes-reprise");
 }
 
 /** E7b : relances J+2 / J+7 de l'entreprise après une demande faite depuis une page. */

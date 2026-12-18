@@ -160,6 +160,19 @@ it("(10) 44 clés, toutes préfixées equipe.", () => {
   expect(v).not.toContain("equipe.email_page_en_ligne");
 });
 
+describe("mention « nouvel arrivant » : derrière son interrupteur, ÉTEINT par défaut", () => {
+  it("la clé existe, avec un libellé, hors de l'allumage des pages, et est éteinte sans ligne", async () => {
+    expect(CLES_EQUIPE.nouvelArrivant).toBe("equipe.nouvel_arrivant");
+    expect(ALLUMAGE_PAGES_COLLABORATEURS as readonly string[]).not.toContain(
+      "equipe.nouvel_arrivant",
+    );
+    expect(LIBELLES_INTERRUPTEURS[CLES_EQUIPE.nouvelArrivant].nom).toMatch(/Vient de rejoindre/);
+    h.lignes = [];
+    const r = await lireInterrupteursEquipe([CLES_EQUIPE.nouvelArrivant]);
+    expect(r[CLES_EQUIPE.nouvelArrivant].actif).toBe(false);
+  });
+});
+
 describe("socle page provisoire, affectation et suivi : cinq interrupteurs ÉTEINTS par défaut", () => {
   const NOUVEAUX = [
     "equipe.accord_provisoire_signature",
@@ -183,13 +196,9 @@ describe("socle page provisoire, affectation et suivi : cinq interrupteurs ÉTEI
   });
 });
 
-describe("demandes de clients, régime garde : trois interrupteurs ÉTEINTS par défaut", () => {
-  const NOUVEAUX = [
-    "equipe.garde_demandes",
-    "equipe.garde_temoin_client",
-    "equipe.indisponibilites",
-  ] as const;
-  it("les trois clés existent, avec un libellé, et ne font pas partie de l'allumage des pages", () => {
+describe("demandes de clients, offre de priorité : un interrupteur ÉTEINT par défaut", () => {
+  const NOUVEAUX = ["equipe.garde_demandes"] as const;
+  it("la clé existe, avec un libellé, et ne font pas partie de l'allumage des pages", () => {
     const v = Object.values(CLES_EQUIPE) as string[];
     for (const k of NOUVEAUX) {
       expect(v).toContain(k);
