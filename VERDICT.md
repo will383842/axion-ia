@@ -1,0 +1,11 @@
+# Verdict PR #4038 (claude/textes-sans-delai, 56d14041) : A CORRIGER
+
+Relecture en lecture seule. Le fond est bon : plus de « 4 heures », plus de « dans tous les cas » dans les textes publics, aucun fichier interdit touché (affectation-demande-regles.ts, alerte-telegram.ts, garde, reprise), aucun renommage, pas de changement de logique, aucun « Grenoble » ni « Aucun gain garanti » ajouté, rien sur une vérification de l'apporteur. Un horaire chiffré reste.
+
+1. `src/lib/email/templates/contact-confirmed.tsx:81` : `rappelLe` écrit encore « entre 9 h et 19 h ». C'est un horaire chiffré promis au client : à retirer (« Vous êtes rappelé le ${jour}. »). Les tests à suivre : `contact-confirmed-rappel-le.spec.tsx` (lignes 25, 49 et `not.toContain("entre 9 h et 19 h")`) et `contact-confirmed-equipe.spec.tsx`.
+2. `src/lib/email/templates/apporteur-demande-via-page.tsx:132` : la phrase « Si vous n'indiquez pas dans votre espace avoir parlé au client, Axion-IA.com le rappelle » n'est plus un simple retrait de délai : elle ajoute une condition nouvelle. À confirmer que c'est vrai dans la logique réelle ; sinon prendre « Axion-IA.com rappelle l'entreprise. » (sans « dans tous les cas »).
+3. `src/lib/email/templates/apporteur-demande-via-page.tsx:127` (non touché par la PR) : « jusqu'au ${fin} … pendant ce délai » donne une date limite chiffrée ; à trancher si cela entre dans la règle (c'est le délai de déclaration de l'apporteur, pas une promesse au client).
+4. `src/lib/email/templates/contact-confirmed.tsx:112` (non touché) : « intervention sous 7 jours » est un délai chiffré dans un texte public (c'est le seuil d'urgence, pas un délai de réponse) ; à trancher.
+5. Commentaires périmés, sans effet sur les textes : `src/lib/equipe/promesse-reponse.ts` (en-tête : « `promesseQuatreHeures` »), `src/lib/equipe/faq-client.ts:6` et `:35` (« fenêtre de 4 heures »), `src/lib/equipe/ecrire-a.ts:19`. Le nom de fonction `promesseQuatreHeures` n'est pas renommé, c'est conforme à la consigne.
+
+Points vérifiés et corrects : `phraseDelai`, `reponseFaqSuite`, `phraseAccroche`, `etapesMiseEnRelation` (« vous recontacte rapidement » / « Sinon, l'équipe Axion-IA.com vous rappelle. ») ; specs mises à jour (formulaire-ecrire-a, promesse-reponse, seo-besoin-ville) sans reste de « 4 heures » ; français simple.
