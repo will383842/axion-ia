@@ -45,7 +45,7 @@ describe("relevé de commission : aucun délai de versement promis", () => {
 describe("SIRET, jamais SIREN, dans ce qu'on demande à l'apporteur", () => {
   it("« contrat signé » : le numéro SIRET de l'établissement visité", async () => {
     const t = await rendu("apporteur-contrat-signe", { contactName: "Claire Martin" });
-    expect(t).toContain("numéro SIRET de l'établissement visité");
+    expect(t).toContain("le numéro SIRET et l'adresse de l'établissement visité");
     expect(t).not.toContain("numéro SIREN");
     expect(t.match(MOTS_INTERDITS)?.[0] ?? null).toBeNull();
   });
