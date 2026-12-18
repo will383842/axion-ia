@@ -89,6 +89,9 @@ describe("CarteGarde", () => {
     expect(h).toContain("<button");
   });
   it("refus « emprunt » : phrase vraie sans dire que l'administrateur ne peut rien faire d'un dossier d'essai", () => {
+    expect(TEXTES_GARDE.refusParCode.emprunt).toBe(
+      "Vous regardez cet espace à la place de l'apporteur : cette demande ne se prend pas d'ici. L'apporteur la prend depuis son propre lien.",
+    );
     expect(TEXTES_GARDE.refusParCode.emprunt).not.toContain("lui-même");
   });
   it("console : aucun bouton", () => {

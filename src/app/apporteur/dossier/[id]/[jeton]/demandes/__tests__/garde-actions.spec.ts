@@ -34,6 +34,7 @@ vi.mock("@/server/equipe/demandes/garde-repository", () => ({ ISSUE_ACCEPTEE: "a
 vi.mock("@/server/equipe/demandes/garde-clic", () => ({ enregistrerClicGarde: h.clic }));
 vi.mock("@/server/equipe/demandes/rappel-garde", () => ({ choisirRappelGarde: h.rappel }));
 
+import { RAISONS_REFUS } from "@/server/equipe/demandes/garde-messages";
 import { TEXTES_GARDE } from "../textes-garde";
 import { formulaireGarde, formulaireRappelGarde } from "../garde-actions";
 
@@ -85,7 +86,7 @@ describe("formulaireGarde (« Je prends cette demande »)", () => {
     expect(h.redir.mock.calls[0]?.[0]).toContain("?refus=emprunt");
   });
   it("chaque raison de refus du moteur a une phrase affichable", async () => {
-    for (const raison of ["apres_heure", "refus", "indisponible", "non_reservable"]) {
+    for (const raison of RAISONS_REFUS) {
       h.redir.mockClear();
       h.clic.mockResolvedValue({ ok: false, raison, message: "x" });
       await formulaireGarde(fd());
