@@ -1,0 +1,187 @@
+/** Plan 2027 : droits super_admin côté serveur, refus hors bornes sans écriture, journalisation, essai. */
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const m = vi.hoisted(() => ({
+  superAdmin: vi.fn(),
+  persist: vi.fn(),
+  lire: vi.fn(),
+  killSwitch: vi.fn(),
+  jobFind: vi.fn(),
+  jobCreate: vi.fn(),
+  jobUpdate: vi.fn(),
+  budget: vi.fn(),
+  publies: vi.fn(),
+  enFile: vi.fn(),
+  add: vi.fn(),
+}));
+
+vi.mock("../_auth", () => ({
+  requireAdmin: async () => ({ userId: "u", email: "a@b.c", role: "admin" }),
+  requireSuperAdminWriteRateLimited: m.superAdmin,
+}));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("@/lib/prisma", () => ({
+  prisma: {
+    contentGenJob: {
+      findUnique: m.jobFind,
+      findMany: vi.fn(async () => []),
+      create: m.jobCreate,
+      update: m.jobUpdate,
+    },
+  },
+}));
+vi.mock("@/server/content-gen/config-store", () => ({
+  persistContentGenConfig: m.persist,
+  readContentGenConfigDirect: m.lire,
+  readKillSwitchFailSafe: m.killSwitch,
+}));
+vi.mock("@/server/content-gen/plan-365/plan-365-io", () => ({ lireBudgetPlan365: m.budget }));
+vi.mock("@/server/content-gen/plan-365/controle-doublon-io", () => ({
+  lireArticlesPublies: m.publies,
+  lireContenusEnFile: m.enFile,
+}));
+vi.mock("bullmq", () => ({ Queue: vi.fn(() => ({ add: m.add })) }));
+
+import {
+  changerInterrupteurPlan2027Action,
+  changerPlafondsPlan2027Action,
+  genererArticleTest2027Action,
+} from "../plan-2027-console";
+import { genererArticleTest2027 } from "@/server/content-gen/plan-365/reglages-console-io";
+
+const SA = { userId: "u1", email: "sa@example.test", role: "super_admin" };
+
+function form(o: Record<string, string>): FormData {
+  const f = new FormData();
+  for (const [k, v] of Object.entries(o)) f.set(k, v);
+  return f;
+}
+const OK = { parJour: "5", generation: "20", budgetUsd: "15" };
+
+beforeEach(() => {
+  for (const f of Object.values(m)) f.mockReset();
+  m.superAdmin.mockResolvedValue(SA);
+  m.lire.mockResolvedValue(null);
+  m.killSwitch.mockResolvedValue({ active: false });
+  m.budget.mockResolvedValue("non_applicable");
+  m.publies.mockResolvedValue([]);
+  m.enFile.mockResolvedValue([]);
+  m.jobFind.mockResolvedValue(null);
+  m.jobCreate.mockResolvedValue({ id: "j1" });
+  m.add.mockResolvedValue(undefined);
+  process.env["REDIS_URL"] = "redis://localhost:6379";
+});
+
+describe("droits : super_admin vérifié côté serveur", () => {
+  it("un non-super_admin est refusé sur les trois actions, sans aucune écriture", async () => {
+    m.superAdmin.mockRejectedValue(new Error("forbidden"));
+    const r1 = await changerInterrupteurPlan2027Action(null, form({ allume: "true" }));
+    const r2 = await changerPlafondsPlan2027Action(null, form(OK));
+    const r3 = await genererArticleTest2027Action(null);
+    for (const r of [r1, r2, r3]) {
+      expect(r.ok).toBe(false);
+      expect(r.message).toMatch(/super administrateur/);
+    }
+    expect(m.persist).not.toHaveBeenCalled();
+    expect(m.jobCreate).not.toHaveBeenCalled();
+  });
+  it("sans session : refusé aussi", async () => {
+    m.superAdmin.mockRejectedValue(new Error("unauthorized"));
+    expect((await changerPlafondsPlan2027Action(null, form(OK))).ok).toBe(false);
+    expect(m.persist).not.toHaveBeenCalled();
+  });
+});
+
+describe("plafonds : hors bornes refusé, rien écrit", () => {
+  it.each([
+    ["parJour 21", { ...OK, parJour: "21" }],
+    ["parJour 1000", { ...OK, parJour: "1000" }],
+    ["parJour 0", { ...OK, parJour: "0" }],
+    ["parJour vide", { ...OK, parJour: "" }],
+    ["generation 1001", { ...OK, generation: "1001" }],
+    ["generation 0", { ...OK, generation: "0" }],
+    ["budget 1001", { ...OK, budgetUsd: "1001" }],
+    ["budget 0", { ...OK, budgetUsd: "0" }],
+    ["budget texte", { ...OK, budgetUsd: "beaucoup" }],
+  ])("%s", async (_n, saisie) => {
+    const r = await changerPlafondsPlan2027Action(null, form(saisie));
+    expect(r.ok).toBe(false);
+    expect(r.message).toMatch(/Rien n'a été enregistré/);
+    expect(m.persist).not.toHaveBeenCalled();
+  });
+
+  it("une seule valeur mauvaise refuse l'ensemble, même si les deux autres sont valides", async () => {
+    await changerPlafondsPlan2027Action(null, form({ ...OK, parJour: "25" }));
+    expect(m.persist).not.toHaveBeenCalled();
+  });
+
+  it("valeurs valides : écrites telles quelles (20 accepté, jamais modifié)", async () => {
+    const r = await changerPlafondsPlan2027Action(
+      null,
+      form({ parJour: "20", generation: "40", budgetUsd: "12.5" }),
+    );
+    expect(r.ok).toBe(true);
+    const ecrit = Object.fromEntries(m.persist.mock.calls.map((c) => [c[0], c[1]]));
+    expect((ecrit["plan_2027_reglages"] as { parJour: number }).parJour).toBe(20);
+    expect(ecrit["daily_generation_cap"]).toEqual({ maxPerDay: 40 });
+    expect(ecrit["generator_daily_budget_usd"]).toBe(12.5);
+  });
+});
+
+describe("interrupteur : journalisé (qui, quand)", () => {
+  it("allumer écrit l'état, l'auteur et l'heure", async () => {
+    const r = await changerInterrupteurPlan2027Action(null, form({ allume: "true" }));
+    expect(r.ok).toBe(true);
+    const [cle, valeur, par, , acteur] = m.persist.mock.calls[0]!;
+    expect(cle).toBe("plan_2027_reglages");
+    expect(par).toBe("u1");
+    expect(acteur).toEqual({ userId: "u1", email: "sa@example.test" });
+    const v = valeur as {
+      allume: boolean;
+      journal: Array<{ qui: string; quand: string; action: string }>;
+    };
+    expect(v.allume).toBe(true);
+    expect(v.journal[0]).toMatchObject({ qui: "sa@example.test", action: "allume" });
+    expect(Number.isNaN(Date.parse(v.journal[0]!.quand))).toBe(false);
+  });
+  it("valeur inconnue : refusée, rien écrit", async () => {
+    expect((await changerInterrupteurPlan2027Action(null, form({ allume: "peut-être" }))).ok).toBe(
+      false,
+    );
+    expect(m.persist).not.toHaveBeenCalled();
+  });
+});
+
+describe("article test C492", () => {
+  it("crée UN job brouillon marqué, par la clé du plan, sans rien publier", async () => {
+    const r = await genererArticleTest2027Action(null);
+    expect(r.ok).toBe(true);
+    const data = (m.jobCreate.mock.calls[0]![0] as { data: Record<string, unknown> }).data;
+    expect(data["idempotencyKey"]).toBe("plan365:v1:C492");
+    expect(data["createdBy"]).toBe("plan-2027-essai");
+    expect((data["inputPayload"] as Record<string, unknown>)["essaiPlan2027"]).toBe(true);
+    expect(m.add).toHaveBeenCalledTimes(1);
+  });
+  it("refus si un test est déjà en cours", async () => {
+    m.jobFind.mockResolvedValue({ id: "x", status: "running", createdBy: "plan-2027-essai" });
+    const r = await genererArticleTest2027Action(null);
+    expect(r).toMatchObject({ ok: false });
+    expect(r.message).toMatch(/déjà en cours/);
+    expect(m.jobCreate).not.toHaveBeenCalled();
+  });
+  it("refus si C492 a déjà un job", async () => {
+    m.jobFind.mockResolvedValue({ id: "x", status: "needs_review", createdBy: "plan-2027-essai" });
+    expect((await genererArticleTest2027Action(null)).ok).toBe(false);
+    expect(m.jobCreate).not.toHaveBeenCalled();
+  });
+  it("garde-fous : arrêt d'urgence, budget illisible, file absente", async () => {
+    m.killSwitch.mockResolvedValue({ active: true });
+    expect((await genererArticleTest2027Action(null)).ok).toBe(false);
+    m.killSwitch.mockResolvedValue({ active: false });
+    m.budget.mockResolvedValue(null);
+    expect((await genererArticleTest2027Action(null)).ok).toBe(false);
+    m.budget.mockResolvedValue("non_applicable");
+    expect((await genererArticleTest2027(null)).ok).toBe(false);
+    expect(m.jobCreate).not.toHaveBeenCalled();
+  });
+});

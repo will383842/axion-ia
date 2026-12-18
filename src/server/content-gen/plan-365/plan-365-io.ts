@@ -27,6 +27,12 @@ import {
   type BudgetCout,
   type JobPlanVue,
 } from "./reprise";
+import { readContentGenConfigDirect } from "../config-store";
+import {
+  CLE_PLAN_2027_REGLAGES,
+  lireReglagesPlan2027,
+  type ReglagesPlan2027,
+} from "./reglages-console";
 import { lireArticlesPublies, lireAutresPages, lireContenusEnFile } from "./controle-doublon-io";
 import { enrichirPagesCitees } from "./pages-citees-io";
 import { suffixePage } from "../quality/garde-doublon-sujet";
@@ -150,6 +156,13 @@ function estContrainteUnique(e: unknown): boolean {
   return typeof e === "object" && e !== null && (e as { code?: unknown }).code === "P2002";
 }
 
+/** Réglages de la console : lecture directe, l'erreur remonte (le tick reste alors éteint). */
+export async function lireReglagesPlan2027Io(): Promise<ReglagesPlan2027> {
+  return lireReglagesPlan2027(
+    await readContentGenConfigDirect<unknown>(CLE_PLAN_2027_REGLAGES, null),
+  );
+}
+
 export function creerPortsPlan365(queue: Queue | null): PortsPlan365 {
   return {
     env: process.env,
@@ -248,6 +261,7 @@ export function creerPortsPlan365(queue: Queue | null): PortsPlan365 {
         update: { value: { signature }, updatedBy: "plan-365" },
       });
     },
+    reglagesConsole: lireReglagesPlan2027Io,
     articlesPublies: lireArticlesPublies,
     autresPages: lireAutresPages,
     contenusEnFile: () => lireContenusEnFile({}),

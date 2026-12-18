@@ -1,0 +1,450 @@
+/**
+ * Plan 2027 piloté depuis la console — lectures et écritures (Prisma). Aucune migration :
+ * `ContentGenConfig` et `ContentGenJob` existants. SANS "use server" : chaque export serait sinon
+ * un point d'entrée appelable ; les droits (super_admin) sont vérifiés par les Server Actions
+ * (`actions/content-gen/plan-2027-console.ts`), qui passent ici l'acteur.
+ *
+ * Rien n'est jamais ramené en silence à un défaut : une valeur hors bornes est refusée AVANT toute
+ * écriture, avec un message.
+ */
+
+import { Queue } from "bullmq";
+import { prisma } from "@/lib/prisma";
+import {
+  persistContentGenConfig,
+  readContentGenConfigDirect,
+  readKillSwitchFailSafe,
+} from "../config-store";
+import {
+  appliqueBudget,
+  appliqueGeneration,
+  CLE_BUDGET_JOUR_USD,
+  CLE_PLAFOND_GENERATION,
+} from "../plafonds-console";
+import { plafondDepuisCapGeneration } from "../porte-qualite/plafond-securite";
+import { CONTENT_GEN_JOB_OPTIONS } from "../queue/job-options";
+import { relectureObligatoire, type PolitiquesRelecture } from "../quality/relecture-obligatoire";
+import { ARTICLES_MAX_JOUR_DEFAUT } from "../scheduler/anti-burst";
+import { lireArticlesPublies, lireContenusEnFile } from "./controle-doublon-io";
+import {
+  construireFileTitres,
+  compterParEtat,
+  type JobTitreVue,
+  type LigneFileTitre,
+} from "./file-titres";
+import {
+  chargeUtilePlan365,
+  cadencePlan365,
+  cleIdempotencePlan365,
+  plan365Allume,
+  PREFIXE_CLE_PLAN_365,
+  preControleSujet,
+} from "./plan-365";
+import { lireBudgetPlan365 } from "./plan-365-io";
+import {
+  DRAPEAU_PUBLICATION_AUTO_PLAN_365,
+  publicationAutoPlan365Allumee,
+} from "./publication-auto";
+import {
+  ajouterAuJournal,
+  BORNES_BUDGET_JOUR_USD,
+  BORNES_PLAFOND_GENERAL,
+  CLE_PLAN_2027_REGLAGES,
+  CREE_PAR_ESSAI_PLAN_2027,
+  etatPlan2027,
+  ID_ARTICLE_TEST_2027,
+  lireReglagesPlan2027,
+  MARQUEUR_ESSAI_PLAN_2027,
+  PLAN_PAR_JOUR,
+  STATUTS_ESSAI_EN_COURS,
+  validerEntier,
+  validerMontantUsd,
+  type EtatPlan2027,
+  type ReglagesPlan2027,
+} from "./reglages-console";
+import { budgetPermetUnArticle } from "./reprise";
+import { PLAN_COMPLET } from "./plan-complet";
+import { TITRES_2027_PRIORITE } from "./titres-2027-donnees";
+
+export type ResultatReglage =
+  | { readonly ok: true; readonly message: string }
+  | { readonly ok: false; readonly message: string };
+
+export interface ActeurConsole {
+  readonly userId: string;
+  readonly email: string;
+}
+
+export interface EcranPlan2027 {
+  readonly etat: EtatPlan2027;
+  readonly coupeCircuitEnvAllume: boolean;
+  readonly reglages: ReglagesPlan2027;
+  readonly parJourAffiche: number;
+  readonly plafonds: {
+    readonly planParJour: { readonly valeur: number; readonly origine: "console" | "defaut" };
+    readonly generation: {
+      readonly saisie: number | null;
+      readonly appliquee: number | null;
+      readonly brideur: string;
+    };
+    readonly budgetUsd: {
+      readonly saisie: number | null;
+      readonly applique: number;
+      readonly brideur: string;
+    };
+  };
+  readonly lectureSeule: {
+    readonly relectureObligatoire: boolean;
+    readonly articlesMaxJourSousRelecture: number;
+    readonly publicationAutoAllumee: boolean;
+    readonly drapeauPublicationAuto: string;
+  };
+  readonly file: ReadonlyArray<LigneFileTitre>;
+  readonly comptes: ReturnType<typeof compterParEtat>;
+  readonly essai: { readonly enCours: boolean; readonly statut: string | null };
+}
+
+function nombreOuNull(v: unknown): number | null {
+  return typeof v === "number" && Number.isFinite(v) && v > 0 ? v : null;
+}
+
+export async function lireEcranPlan2027(
+  env: Readonly<Record<string, string | undefined>> = process.env,
+  maintenant: Date = new Date(),
+): Promise<EcranPlan2027> {
+  const [brutReglages, genBase, budgetBase, politiques, lignes] = await Promise.all([
+    readContentGenConfigDirect<unknown>(CLE_PLAN_2027_REGLAGES, null),
+    readContentGenConfigDirect<unknown>(CLE_PLAFOND_GENERATION, null),
+    readContentGenConfigDirect<unknown>(CLE_BUDGET_JOUR_USD, null),
+    readContentGenConfigDirect<PolitiquesRelecture>("policies", {}),
+    prisma.contentGenJob.findMany({
+      where: { idempotencyKey: { startsWith: PREFIXE_CLE_PLAN_365 } },
+      select: {
+        id: true,
+        idempotencyKey: true,
+        status: true,
+        errorMessage: true,
+        retryCount: true,
+        createdBy: true,
+      },
+    }),
+  ]);
+  const reglages = lireReglagesPlan2027(brutReglages);
+  const coupeCircuitEnvAllume = plan365Allume(env);
+  const entrees = {
+    genereBase: genBase,
+    publieBase: null,
+    budgetBase,
+    politiques,
+    env: { ...env },
+  };
+  const gen = appliqueGeneration(entrees);
+  const bud = appliqueBudget(entrees);
+  const jobsParSujet = new Map<string, JobTitreVue>(
+    lignes.map((l) => [
+      l.idempotencyKey.slice(PREFIXE_CLE_PLAN_365.length),
+      {
+        id: l.id,
+        idSujet: l.idempotencyKey.slice(PREFIXE_CLE_PLAN_365.length),
+        status: l.status,
+        errorMessage: l.errorMessage,
+        retryCount: l.retryCount,
+      },
+    ]),
+  );
+  const file = construireFileTitres({ titres: TITRES_2027_PRIORITE, jobsParSujet, maintenant });
+  const jobEssai = lignes.find(
+    (l) =>
+      l.idempotencyKey === cleIdempotencePlan365(ID_ARTICLE_TEST_2027) &&
+      l.createdBy === CREE_PAR_ESSAI_PLAN_2027,
+  );
+  return {
+    etat: etatPlan2027({ coupeCircuitEnvAllume, reglages }),
+    coupeCircuitEnvAllume,
+    reglages,
+    parJourAffiche: reglages.parJour ?? cadencePlan365(env).parJour,
+    plafonds: {
+      planParJour: {
+        valeur: reglages.parJour ?? cadencePlan365(env).parJour,
+        origine: reglages.parJour === null ? "defaut" : "console",
+      },
+      generation: {
+        saisie: plafondDepuisCapGeneration(genBase),
+        appliquee: gen.valeur,
+        brideur: gen.brideur,
+      },
+      budgetUsd: {
+        saisie: nombreOuNull(budgetBase),
+        applique: bud.valeur ?? 0,
+        brideur: bud.brideur,
+      },
+    },
+    lectureSeule: {
+      relectureObligatoire: relectureObligatoire(politiques),
+      articlesMaxJourSousRelecture: ARTICLES_MAX_JOUR_DEFAUT,
+      publicationAutoAllumee: publicationAutoPlan365Allumee(env),
+      drapeauPublicationAuto: DRAPEAU_PUBLICATION_AUTO_PLAN_365,
+    },
+    file,
+    comptes: compterParEtat(file),
+    essai: {
+      enCours:
+        jobEssai !== undefined &&
+        (STATUTS_ESSAI_EN_COURS as ReadonlyArray<string>).includes(jobEssai.status),
+      statut: jobEssai?.status ?? null,
+    },
+  };
+}
+
+async function reglagesActuels(): Promise<ReglagesPlan2027> {
+  return lireReglagesPlan2027(
+    await readContentGenConfigDirect<unknown>(CLE_PLAN_2027_REGLAGES, null),
+  );
+}
+
+/** Allume ou éteint le plan depuis la console. Journalisé (qui, quand). Le coupe-circuit d'environnement reste maître. */
+export async function changerInterrupteurPlan2027(
+  acteur: ActeurConsole,
+  allume: boolean,
+  maintenant: Date = new Date(),
+): Promise<ResultatReglage> {
+  if (typeof allume !== "boolean") {
+    return { ok: false, message: "Interrupteur : valeur invalide. Rien n'a été enregistré." };
+  }
+  const avant = await reglagesActuels();
+  if (avant.allume === allume) {
+    return {
+      ok: true,
+      message: allume ? "Le plan était déjà allumé dans la console." : "Le plan était déjà éteint.",
+    };
+  }
+  const apres: ReglagesPlan2027 = {
+    ...avant,
+    allume,
+    journal: ajouterAuJournal(avant.journal, {
+      quand: maintenant.toISOString(),
+      qui: acteur.email,
+      action: allume ? "allume" : "eteint",
+      detail: allume ? "interrupteur de la console allumé" : "interrupteur de la console éteint",
+    }),
+  };
+  await persistContentGenConfig(
+    CLE_PLAN_2027_REGLAGES,
+    apres,
+    acteur.userId,
+    allume ? "Plan 2027 : allumé depuis la console" : "Plan 2027 : éteint depuis la console",
+    { userId: acteur.userId, email: acteur.email },
+  );
+  return {
+    ok: true,
+    message: allume
+      ? "Interrupteur allumé dans la console. Le plan ne part que si CONTENT_PLAN_365 est aussi à « true » sur le serveur."
+      : "Plan éteint.",
+  };
+}
+
+export interface SaisiePlafonds {
+  readonly parJour: unknown;
+  readonly generation: unknown;
+  readonly budgetUsd: unknown;
+}
+
+/**
+ * Règle les 3 plafonds d'un coup. Les trois valeurs sont validées AVANT toute écriture : une seule
+ * valeur hors bornes refuse l'ensemble, sans rien écrire et sans rien corriger en silence.
+ */
+export async function changerPlafondsPlan2027(
+  acteur: ActeurConsole,
+  saisie: SaisiePlafonds,
+  maintenant: Date = new Date(),
+): Promise<ResultatReglage> {
+  const pj = validerEntier(saisie.parJour, "Sujets du plan par jour", PLAN_PAR_JOUR);
+  if (!pj.ok) return pj;
+  const gen = validerEntier(
+    saisie.generation,
+    "Plafond général de génération par jour",
+    BORNES_PLAFOND_GENERAL,
+  );
+  if (!gen.ok) return gen;
+  const bud = validerMontantUsd(saisie.budgetUsd, "Budget par jour", BORNES_BUDGET_JOUR_USD);
+  if (!bud.ok) return bud;
+
+  const [avant, genAvant, budAvant] = await Promise.all([
+    reglagesActuels(),
+    readContentGenConfigDirect<unknown>(CLE_PLAFOND_GENERATION, null),
+    readContentGenConfigDirect<unknown>(CLE_BUDGET_JOUR_USD, null),
+  ]);
+  const acteurCfg = { userId: acteur.userId, email: acteur.email };
+  const changes: string[] = [];
+  if (avant.parJour !== pj.valeur) {
+    const apres: ReglagesPlan2027 = {
+      ...avant,
+      parJour: pj.valeur,
+      journal: ajouterAuJournal(avant.journal, {
+        quand: maintenant.toISOString(),
+        qui: acteur.email,
+        action: "par_jour",
+        detail: `sujets par jour : ${avant.parJour ?? "non réglé"} → ${pj.valeur}`,
+      }),
+    };
+    await persistContentGenConfig(
+      CLE_PLAN_2027_REGLAGES,
+      apres,
+      acteur.userId,
+      `Plan 2027 : ${pj.valeur} sujets par jour`,
+      acteurCfg,
+    );
+    changes.push("sujets par jour");
+  }
+  if (plafondDepuisCapGeneration(genAvant) !== gen.valeur) {
+    await persistContentGenConfig(
+      CLE_PLAFOND_GENERATION,
+      { maxPerDay: gen.valeur },
+      acteur.userId,
+      `Articles générés par jour : ${gen.valeur}`,
+      acteurCfg,
+    );
+    changes.push("plafond général");
+  }
+  if (nombreOuNull(budAvant) !== bud.valeur) {
+    await persistContentGenConfig(
+      CLE_BUDGET_JOUR_USD,
+      bud.valeur,
+      acteur.userId,
+      `Budget du générateur par jour : ${bud.valeur} $`,
+      acteurCfg,
+    );
+    changes.push("budget par jour");
+  }
+  return {
+    ok: true,
+    message:
+      changes.length === 0
+        ? "Aucun changement : les valeurs étaient déjà celles-ci."
+        : `Enregistré : ${changes.join(", ")}.`,
+  };
+}
+
+let fileGeneration: Queue | null = null;
+function fileContentGen(): Queue | null {
+  if (fileGeneration) return fileGeneration;
+  const url = process.env["REDIS_URL"];
+  if (!url || url.includes("stub.invalid")) return null;
+  fileGeneration = new Queue("content-gen", {
+    connection: { url },
+    defaultJobOptions: CONTENT_GEN_JOB_OPTIONS,
+  });
+  return fileGeneration;
+}
+
+function estContrainteUnique(e: unknown): boolean {
+  return typeof e === "object" && e !== null && (e as { code?: unknown }).code === "P2002";
+}
+
+/**
+ * Article test : UN titre (C492), brouillon (jamais publié : la marque `essaiPlan2027` ferme la
+ * publication automatique), refus si un test est déjà en cours ou si C492 a déjà un job. Passe par
+ * les garde-fous de la chaîne : arrêt d'urgence, budget, règles de marque et doublons ; puis le worker
+ * applique les siens (plafond du jour, porte qualité, relecture). Les droits sont vérifiés par l'appelant.
+ */
+export async function genererArticleTest2027(
+  file: Queue | null = fileContentGen(),
+): Promise<ResultatReglage> {
+  const sujet = PLAN_COMPLET.find((s) => s.id === ID_ARTICLE_TEST_2027 && s.prioritaire === true);
+  if (!sujet)
+    return { ok: false, message: `Titre ${ID_ARTICLE_TEST_2027} introuvable dans la liste 2027.` };
+
+  if ((await readKillSwitchFailSafe()).active) {
+    return {
+      ok: false,
+      message: "Arrêt d'urgence actif (ou état illisible) : aucun article n'est lancé.",
+    };
+  }
+  const cle = cleIdempotencePlan365(sujet.id);
+  const existant = await prisma.contentGenJob.findUnique({
+    where: { idempotencyKey: cle },
+    select: { id: true, status: true, createdBy: true },
+  });
+  if (existant) {
+    if (
+      existant.createdBy === CREE_PAR_ESSAI_PLAN_2027 &&
+      (STATUTS_ESSAI_EN_COURS as ReadonlyArray<string>).includes(existant.status)
+    ) {
+      return {
+        ok: false,
+        message: "Un article test est déjà en cours : attendez qu'il soit terminé.",
+      };
+    }
+    return {
+      ok: false,
+      message: `${sujet.id} a déjà un job (statut « ${existant.status} ») : aucun second article n'est lancé.`,
+    };
+  }
+  const budget = budgetPermetUnArticle(await lireBudgetPlan365());
+  if (!budget.ok) return { ok: false, message: `Budget insuffisant : ${budget.raison}.` };
+
+  const [publies, enFile] = await Promise.all([lireArticlesPublies(), lireContenusEnFile({})]);
+  const refus = preControleSujet(sujet, publies, { financementPublicAutorise: false, enFile });
+  if (refus)
+    return {
+      ok: false,
+      message: `Titre refusé par les garde-fous (${refus.code}) : ${refus.detail}`,
+    };
+  if (!file)
+    return { ok: false, message: "File de génération indisponible (Redis) : rien n'a été lancé." };
+
+  const c = chargeUtilePlan365(sujet);
+  const inputPayload = { ...c.inputPayload, [MARQUEUR_ESSAI_PLAN_2027]: true };
+  let id: string;
+  try {
+    const cree = await prisma.contentGenJob.create({
+      data: {
+        idempotencyKey: cle,
+        contentType: c.contentType,
+        status: "queued",
+        priority: 4,
+        inputPayload: inputPayload as never,
+        targetLocale: "fr",
+        targetSearchIntent: c.targetSearchIntent,
+        targetAudienceSize: c.targetAudienceSize,
+        primaryProvider: "openai",
+        fallbackProvider: "anthropic",
+        createdBy: CREE_PAR_ESSAI_PLAN_2027,
+      },
+      select: { id: true },
+    });
+    id = cree.id;
+  } catch (e) {
+    if (estContrainteUnique(e))
+      return { ok: false, message: `${sujet.id} vient d'être pris par un autre lancement.` };
+    throw e;
+  }
+  try {
+    await file.add(
+      "generate",
+      {
+        contentGenJobId: id,
+        contentType: c.contentType,
+        targetSearchIntent: c.targetSearchIntent,
+        inputPayload,
+      },
+      { jobId: `gen-${id}` },
+    );
+  } catch (e) {
+    await prisma.contentGenJob.update({
+      where: { id },
+      data: {
+        status: "cancelled",
+        errorMessage: "essai plan 2027 : file indisponible, rien lancé",
+      },
+    });
+    return {
+      ok: false,
+      message: `File de génération indisponible : ${e instanceof Error ? e.message : "erreur"}.`,
+    };
+  }
+  return {
+    ok: true,
+    message: `Article test ${sujet.id} lancé : il restera en brouillon, à relire dans la file de relecture.`,
+  };
+}

@@ -24,6 +24,7 @@ import {
 } from "../fact-check/fact-check-claude-drapeau";
 import type { IssuePointFinal } from "../porte-qualite/point-final";
 import { relectureExigeeParOrigine } from "../quality/relecture-obligatoire";
+import { estEssaiPlan2027 } from "./reglages-console";
 
 export const DRAPEAU_PUBLICATION_AUTO_PLAN_365 = "CONTENT_PLAN_365_PUBLICATION_AUTO";
 
@@ -34,6 +35,7 @@ export function publicationAutoPlan365Allumee(env: Env): boolean {
 }
 
 export type RefusPublicationAuto =
+  | "essai_plan_2027"
   | "pas_plan_365"
   | "reglage_eteint"
   | "fact_check_eteint"
@@ -82,6 +84,8 @@ export function verifierConditionsAvantPorte(args: {
   readonly output: unknown;
   readonly env: Env;
 }): DecisionPublicationAuto {
+  // L'article de test du plan 2027 reste un brouillon : jamais de publication automatique.
+  if (estEssaiPlan2027(args.inputPayload)) return refuse("essai_plan_2027");
   if (!relectureExigeeParOrigine(args.inputPayload)) return refuse("pas_plan_365");
   if (!publicationAutoPlan365Allumee(args.env)) return refuse("reglage_eteint");
   if (!factCheckClaudeActif(args.contentType, args.env)) return refuse("fact_check_eteint");
