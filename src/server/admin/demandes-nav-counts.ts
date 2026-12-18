@@ -10,7 +10,7 @@ import { compterPastilleDemandes } from "@/server/equipe/demandes/console";
 import { JOB_ID_DEMANDE_VIA_PAGE } from "@/server/equipe/demandes/reprise";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 
-type Db = Pick<typeof prisma, "teamMemberDemande" | "emailLog" | "siteSetting">;
+type Db = Pick<typeof prisma, "teamMemberDemande" | "emailLog" | "siteSetting" | "submission">;
 
 export interface CompteDemandes {
   maintenant: number;

@@ -11,6 +11,7 @@
  * de la page et l'identifiant du dossier apporteur seulement. Table ou colonne absente (P2021/P2022) : onglet vide.
  */
 import { prisma } from "@/lib/prisma";
+import { estSoumissionDeTest, soumissionsDeTest } from "./garde-test";
 import {
   etatGardeDepuisLigne,
   REGIME_GARDE,
@@ -154,6 +155,8 @@ function classer(
 
 interface Identites {
   entreprises: Map<string, string>;
+  /** Soumissions qui ressemblent à un essai (comptées nulle part, mais toujours listées). */
+  tests: Set<string>;
   membres: Map<string, { prenom: string; apporteurId: string | null }>;
 }
 
@@ -166,7 +169,7 @@ async function lireIdentites(
     submissionIds.length
       ? db.submission.findMany({
           where: { id: { in: submissionIds } },
-          select: { id: true, companyName: true },
+          select: { id: true, companyName: true, contactName: true, contactEmail: true },
         })
       : Promise.resolve([]),
     memberIds.length
@@ -177,6 +180,7 @@ async function lireIdentites(
       : Promise.resolve([]),
   ]);
   return {
+    tests: new Set(subs.filter(estSoumissionDeTest).map((x) => x.id)),
     entreprises: new Map(
       subs.map((s) => [s.id, s.companyName?.trim() || "Entreprise non indiquée"]),
     ),
@@ -230,6 +234,8 @@ export async function lireSuiviEnCours(maintenant: Date, db: Db = prisma): Promi
 
     const lignes: LigneEnCours[] = [];
     const compteurs = COMPTEURS_EN_COURS_VIDES();
+    // Les demandes de TEST restent dans la liste (rien n'est caché) mais ne gonflent pas les compteurs.
+    const tests = id.tests;
     for (const d of demandes) {
       const etat = etatGardeDepuisLigne(d);
       const categorie = classer(etat, d, debutJour);
@@ -259,7 +265,7 @@ export async function lireSuiviEnCours(maintenant: Date, db: Db = prisma): Promi
         temps = quand ? `acceptée à ${libelleHeure(quand)}` : "acceptée";
         tri = 1e15 - (quand?.getTime() ?? 0);
       }
-      compteurs[categorie] += 1;
+      if (!tests.has(d.submissionId)) compteurs[categorie] += 1;
       lignes.push({
         id: d.id,
         categorie,
@@ -422,10 +428,12 @@ export async function lireSuiviAVenir(maintenant: Date, db: Db = prisma): Promis
 
 /** Nombre de demandes à traiter par la Société (offres caduques ET demandes acceptées) qui attendent encore notre appel (pastille du menu). */
 export async function compterGardesAFaire(
-  db: Pick<typeof prisma, "teamMemberDemande"> = prisma,
+  db: Pick<typeof prisma, "teamMemberDemande" | "submission"> = prisma,
 ): Promise<{ aAppeler: number }> {
   try {
-    const aAppeler = await db.teamMemberDemande.count({
+    const lignes = await db.teamMemberDemande.findMany({
+      select: { submissionId: true },
+      take: 1000,
       where: {
         regime: REGIME_GARDE,
         rappelAxionAt: null,
@@ -433,6 +441,12 @@ export async function compterGardesAFaire(
         OR: [{ repriseAt: { not: null } }, { rappelPersonneAt: { not: null } }],
       },
     });
+    // Les demandes de test ne comptent pas dans la pastille (rien n'est supprimé).
+    const tests = await soumissionsDeTest(
+      db,
+      lignes.map((l) => l.submissionId),
+    );
+    const aAppeler = lignes.filter((l) => !tests.has(l.submissionId)).length;
     return { aAppeler };
   } catch (e) {
     if (codeAbsent(e)) return { aAppeler: 0 };

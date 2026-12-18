@@ -122,12 +122,15 @@ async function accepterOffre(
             submissionId: true,
             creeAt: true,
             gardeJusquAt: true,
+            promesseClientAt: true,
             rappelPersonneAt: true,
             repriseAt: true,
             presentationId: true,
           },
         });
         if (!d || !d.gardeJusquAt) throw new RefusClic("refus");
+        // Un doublon (sans promesse client) n'a pas d'offre à prendre.
+        if (d.promesseClientAt === null) throw new RefusClic("refus");
         if (d.rappelPersonneAt) throw new RefusClic("deja");
         if (d.repriseAt || d.gardeJusquAt.getTime() <= maintenant.getTime()) {
           throw new RefusClic("apres_heure");

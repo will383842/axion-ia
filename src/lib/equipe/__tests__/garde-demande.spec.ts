@@ -37,9 +37,13 @@ describe("heureLimiteGarde", () => {
     ["16:00 pile → jeu 11:00 (Q1, 16 h exclu)", "2026-12-16T16:00", "2026-12-17T10:00:00.000Z"],
     ["15:59:59 → mer 18:00", "2026-12-16T15:59", "2026-12-16T17:00:00.000Z"],
     ["09:00 pile → mer 18:00", "2026-12-16T09:00", "2026-12-16T17:00:00.000Z"],
-    ["08:59 → mer 11:00 le jour même", "2026-12-16T08:59", "2026-12-16T10:00:00.000Z"],
+    [
+      "08:59 → jeu 11:00 (jour ouvré suivant, pas le jour même)",
+      "2026-12-16T08:59",
+      "2026-12-17T10:00:00.000Z",
+    ],
     ["mer 16:30 → jeu 11:00", "2026-12-16T16:30", "2026-12-17T10:00:00.000Z"],
-    ["jeu 02:00 → jeu 11:00", "2026-12-17T02:00", "2026-12-17T10:00:00.000Z"],
+    ["jeu 02:00 → ven 11:00 (jour ouvré suivant)", "2026-12-17T02:00", "2026-12-18T10:00:00.000Z"],
     ["ven 20:00 → lun 21/12 11:00", "2026-12-18T20:00", "2026-12-21T10:00:00.000Z"],
     ["samedi → lun 11:00", "2026-12-19T11:00", "2026-12-21T10:00:00.000Z"],
     ["dimanche → lun 11:00", "2026-12-20T14:00", "2026-12-21T10:00:00.000Z"],
@@ -97,9 +101,9 @@ describe("heureLimiteGarde", () => {
     expect(heureLimiteGarde(utc("2026-12-16T15:00:00.000Z")).toISOString()).toBe(
       "2026-12-17T10:00:00.000Z",
     );
-    // 07:59:59.999Z = 08:59:59.999 à Paris
+    // 07:59:59.999Z = 08:59:59.999 à Paris : avant 9 h → 11 h le jour ouvré SUIVANT
     expect(heureLimiteGarde(utc("2026-12-16T07:59:59.999Z")).toISOString()).toBe(
-      "2026-12-16T10:00:00.000Z",
+      "2026-12-17T10:00:00.000Z",
     );
     expect(heureLimiteGarde(utc("2026-12-16T08:00:00.000Z")).toISOString()).toBe(
       "2026-12-16T17:00:00.000Z",
@@ -161,7 +165,7 @@ describe("promesseClient", () => {
     );
   });
   it("limite du matin un jour fermé l'après-midi : pas de report", () => {
-    const l = heureLimiteGarde(paris("2026-12-24T08:00")); // 24/12 11:00
+    const l = heureLimiteGarde(paris("2026-12-23T16:30")); // 24/12 11:00
     expect(promesseClient(l, ["2026-12-24"]).toISOString()).toBe("2026-12-24T11:00:00.000Z");
   });
 });

@@ -20,7 +20,7 @@ export interface VueCarteGarde {
   limite: string | null;
   /** Point courant de la frise (0 à 2), `null` si la frise ne s'applique pas. */
   pointFrise: number | null;
-  /** Le bouton ne s'affiche que pendant l'offre, avant l'heure, et pour l'apporteur (pas en console). */
+  /** Le bouton ne s'affiche que pendant l'offre, avant l'heure, pour l'apporteur (pas en console), jamais sur un doublon. */
   boutons: boolean;
   reserveeJusqua: Date | null;
   /** Acceptée mais SIRET pas encore trouvé : jamais « réservée » avant l'identification. */
@@ -49,11 +49,13 @@ export function vueCarteGarde(
   const etat = etatGardeDepuisLigne(g);
   const fin = g.gardeJusquAt;
   const enCours = etat === "GARDEE" && fin !== null && fin.getTime() > maintenant.getTime();
+  // Un doublon (sans promesse client) n'a ni heure limite ni bouton : son e-mail dit « rien de plus à faire ».
+  const offrePrenable = enCours && g.promesseClientAt !== null;
   return {
     etat,
-    limite: enCours && fin ? limiteOffre(fin, maintenant) : null,
+    limite: offrePrenable && fin ? limiteOffre(fin, maintenant) : null,
     pointFrise: etat === "GARDEE" ? 1 : etat === "RESERVEE" ? 2 : null,
-    boutons: enCours && peutAgir,
+    boutons: offrePrenable && peutAgir,
     // Verdict n° 2 (B2) : « SIRET à trouver » se déduit de l'absence de SIREN, JAMAIS de l'absence de présentation
     // (une demande en double sur une entreprise déjà réservée par l'apporteur n'est pas rattachée à une présentation).
     siretATrouver: etat === "RESERVEE" && !g.siren,

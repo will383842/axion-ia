@@ -12,7 +12,7 @@ const etat = vi.hoisted(() => ({
   identiteErreur: false,
   dejaFirst: null as null | { id: string },
   demandesFirstWhere: [] as Array<Record<string, unknown>>,
-  submissionsEmpreinte: [] as Array<{ id: string }>,
+  submissionsEmpreinte: [] as Array<{ id: string; contactName?: string; contactEmail?: string }>,
 }));
 vi.mock("../garde-occupation", () => ({
   occupeeParUnAutre: async () => etat.occupee,
@@ -182,14 +182,67 @@ beforeEach(() => {
 });
 
 describe("passerGardes : interrupteur éteint", () => {
-  it("n'écrit rien, n'envoie rien, n'alerte personne", async () => {
+  it("ferme quand même les offres échues (sinon clic refusé et coordonnées masquées), SANS e-mail ni alerte", async () => {
     etat.allume = false;
     h.lignes = [ligne({ gardeJusquAt: new Date("2026-12-16T09:00:00.000Z") })];
     const d = dep();
     const r = await passerGardes(new Date("2026-12-16T17:30:00.000Z"), db(), d);
+    expect(r).toEqual({ rappels: 0, reprises: 1 });
+    expect(h.lignes[0]!.repriseAt).toEqual(new Date("2026-12-16T09:00:00.000Z"));
+    expect(d.envoyer).not.toHaveBeenCalled();
+    expect(d.alerter).not.toHaveBeenCalled();
+  });
+
+  it("reprend aussi une demande orpheline (sans heure limite, plus de 10 min), sans e-mail ni alerte", async () => {
+    etat.allume = false;
+    h.lignes = [ligne({ gardeJusquAt: null, promesseClientAt: null })];
+    const d = dep();
+    const r = await passerGardes(new Date("2026-12-16T17:30:00.000Z"), db(), d);
+    expect(r.reprises).toBe(1);
+    expect(h.lignes[0]!.repriseAt).not.toBeNull();
+    expect(d.envoyer).not.toHaveBeenCalled();
+    expect(d.alerter).not.toHaveBeenCalled();
+  });
+
+  it("n'envoie aucun rappel, même pour une offre qui court encore", async () => {
+    etat.allume = false;
+    h.lignes = [ligne({ gardeJusquAt: new Date("2026-12-16T17:30:00.000Z") })];
+    const d = dep();
+    const r = await passerGardes(new Date("2026-12-16T17:00:00.000Z"), db(), d);
     expect(r).toEqual({ rappels: 0, reprises: 0 });
     expect(h.lignes[0]!.repriseAt).toBeNull();
     expect(d.envoyer).not.toHaveBeenCalled();
+  });
+});
+
+describe("demandes de TEST : pas d'alerte Telegram", () => {
+  const apres = new Date("2026-12-16T17:30:00.000Z");
+  it("une offre caduque de test est reprise (rien n'est supprimé) mais n'alerte pas", async () => {
+    etat.submissionsEmpreinte = [
+      { id: "s1", contactName: "Will", contactEmail: "will@axion-ia.com" },
+    ];
+    h.lignes = [ligne()];
+    const d = dep();
+    const r = await passerGardes(apres, db(), d);
+    expect(r.reprises).toBe(1);
+    expect(h.lignes[0]!.repriseAt).not.toBeNull();
+    expect(d.alerter).not.toHaveBeenCalled();
+  });
+  it("une vraie demande alerte toujours", async () => {
+    etat.submissionsEmpreinte = [
+      { id: "s1", contactName: "Marie Durand", contactEmail: "marie@client.fr" },
+    ];
+    h.lignes = [ligne()];
+    const d = dep();
+    await passerGardes(apres, db(), d);
+    expect(d.alerter).toHaveBeenCalledTimes(1);
+  });
+  it("une orpheline de test n'alerte pas non plus", async () => {
+    etat.submissionsEmpreinte = [{ id: "s1", contactName: "test", contactEmail: "a@b.fr" }];
+    h.lignes = [ligne({ gardeJusquAt: null, promesseClientAt: null })];
+    const d = dep();
+    const r = await passerGardes(apres, db(), d);
+    expect(r.reprises).toBe(1);
     expect(d.alerter).not.toHaveBeenCalled();
   });
 });
@@ -456,6 +509,20 @@ describe("correction 2 : doublons bornés, avec échéance, SIREN sinon empreint
     expect(h.lignes[0]!.gardeJusquAt!.getTime()).toBeGreaterThan(RECUE.getTime());
   });
 
+  it("un doublon se ferme à l'heure limite de l'offre d'origine quand elle court encore", async () => {
+    h.lignes = PAS_GARDEE();
+    const origine = new Date("2026-12-16T17:00:00.000Z");
+    etat.dejaFirst = { id: "d0", gardeJusquAt: origine } as never;
+    await poserGarde(
+      { id: "d1", memberId: "m1", apporteurId: "a1", siren: "123456789" },
+      RECUE,
+      null,
+      db(),
+      OUI,
+    );
+    expect(h.lignes[0]!.gardeJusquAt).toEqual(origine);
+  });
+
   it("suit un doublon de la réception à l'échéance : aucun rappel, aucun e-mail", async () => {
     h.lignes = PAS_GARDEE();
     etat.dejaFirst = { id: "d0" };
@@ -477,12 +544,15 @@ describe("correction 2 : doublons bornés, avec échéance, SIREN sinon empreint
     expect(h.lignes[0]!.rappelGardeEnvoyeAt).toBeNull();
     expect(d.envoyer).not.toHaveBeenCalled();
 
-    // À l'échéance : pris en charge par la Société, sans e-mail.
+    // À l'échéance : fermé avec l'offre d'origine, SANS prise en charge, SANS alerte, sans e-mail.
     etat.dejaFirst = { id: "d0" };
     const apres = await passerGardes(new Date(limite.getTime() + 5 * 60_000), db(), d);
     expect(apres.rappels).toBe(0);
-    expect(apres.reprises).toBe(1);
+    expect(apres.reprises).toBe(0);
     expect(h.lignes[0]!.repriseAt?.getTime()).toBe(limite.getTime());
+    expect(h.lignes[0]!.repriseMotif).toBe("garde_doublon_clos");
+    expect(d.priseEnCharge).not.toHaveBeenCalled();
+    expect(d.alerter).not.toHaveBeenCalled();
     expect(d.envoyer).not.toHaveBeenCalled();
   });
 

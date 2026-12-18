@@ -53,6 +53,34 @@ function base(demandes: unknown[], extra: Record<string, unknown> = {}) {
 }
 
 describe("suivi des offres de priorité, onglet « En cours »", () => {
+  it("une demande de TEST reste listée mais ne gonfle pas les compteurs", async () => {
+    const { db } = base(
+      [
+        demande("vrai", { gardeJusquAt: paris("2026-12-17T18:00"), submissionId: "s-vrai" }),
+        demande("essai", { gardeJusquAt: paris("2026-12-17T18:00"), submissionId: "s-essai" }),
+      ],
+      {
+        sub: vi.fn(async () => [
+          {
+            id: "s-vrai",
+            companyName: "Atelier",
+            contactName: "Marie Durand",
+            contactEmail: "m@client.fr",
+          },
+          {
+            id: "s-essai",
+            companyName: "Atelier",
+            contactName: "Will",
+            contactEmail: "will@axion-ia.com",
+          },
+        ]),
+      },
+    );
+    const r = await lireSuiviEnCours(NOW, db);
+    expect(r.lignes).toHaveLength(2);
+    expect(r.compteurs.offre).toBe(1);
+  });
+
   it("classe chaque état, compte, et met les demandes prises en charge en tête", async () => {
     const { db } = base([
       demande("offre", { gardeJusquAt: paris("2026-12-17T18:00") }),
@@ -197,19 +225,38 @@ describe("suivi des offres de priorité, onglet « À venir »", () => {
   });
 });
 
+const SANS_TEST = { submission: { findMany: async () => [] } };
+const lignesSub = (n: number) => Array.from({ length: n }, (_, i) => ({ submissionId: `s${i}` }));
+
 describe("compteur du menu", () => {
   it("compte les demandes prises en charge qui attendent notre appel", async () => {
-    const count = vi.fn().mockResolvedValueOnce(3);
-    expect(await compterGardesAFaire({ teamMemberDemande: { count } } as never)).toEqual({
-      aAppeler: 3,
-    });
+    const findMany = vi.fn().mockResolvedValueOnce(lignesSub(3));
+    expect(
+      await compterGardesAFaire({ teamMemberDemande: { findMany }, ...SANS_TEST } as never),
+    ).toEqual({ aAppeler: 3 });
+  });
+
+  it("ne compte pas une demande de TEST (rien n'est supprimé)", async () => {
+    const findMany = vi.fn().mockResolvedValueOnce(lignesSub(3));
+    const submission = {
+      findMany: async () => [
+        { id: "s1", contactName: "Will", contactEmail: "will@axion-ia.com" },
+        { id: "s2", contactName: "Marie Durand", contactEmail: "marie@client.fr" },
+      ],
+    };
+    expect(
+      await compterGardesAFaire({ teamMemberDemande: { findMany }, submission } as never),
+    ).toEqual({ aAppeler: 2 });
   });
 });
 
 describe("A3 : la Société traite TOUTE demande acceptée", () => {
   it("la file « à traiter » compte les offres caduques ET les demandes acceptées non appelées", async () => {
-    const compte = vi.fn(async (_a: unknown) => 3);
-    const r = await compterGardesAFaire({ teamMemberDemande: { count: compte } } as never);
+    const compte = vi.fn(async (_a: unknown) => lignesSub(3));
+    const r = await compterGardesAFaire({
+      teamMemberDemande: { findMany: compte },
+      ...SANS_TEST,
+    } as never);
     expect(r).toEqual({ aAppeler: 3 });
     const where = (compte.mock.calls[0]![0] as { where: Record<string, unknown> }).where;
     expect(where.rappelAxionAt).toBeNull();
