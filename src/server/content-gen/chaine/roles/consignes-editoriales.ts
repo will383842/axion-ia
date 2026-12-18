@@ -49,7 +49,7 @@ export function blocConsignes(c: ConsignesRedaction): string {
 
 /**
  * Ajoute le bloc à la fin d'un prompt système. Idempotent PAR PARTIE : chaque partie (guide, formules
- * refusées) n'est ajoutée que si elle manque, même si le prompt repasse par ici (réécriture ciblée). Sans consignes, ou bloc
+ * refusées, presse) n'est ajoutée que si elle manque, même si le prompt repasse par ici (réécriture ciblée). Sans consignes, ou bloc
  * vide : `system` inchangé.
  */
 export function avecConsignes(system: string, consignes?: ConsignesRedaction): string {
@@ -60,6 +60,9 @@ export function avecConsignes(system: string, consignes?: ConsignesRedaction): s
   }
   if (blocConsignes(consignes) !== "" && !system.includes(CONSIGNE_FORMULES_REFUSEES)) {
     parties.push(CONSIGNE_FORMULES_REFUSEES);
+  }
+  if (consignes.registre === "presse" && !system.includes(CONSIGNE_PRESSE)) {
+    parties.push(CONSIGNE_PRESSE);
   }
   if (parties.length === 0) return system;
   return `${system}\n\n${parties.join("\n\n")}`;
