@@ -17,6 +17,12 @@ import {
   ROLES_VOIE_API,
 } from "../chaine/branchement/selection";
 import {
+  relectureObligatoire,
+  plafondGenerationEffectif,
+  type PolitiquesRelecture,
+} from "../quality/relecture-obligatoire";
+import { COUT_ARTICLE_ESTIME_USD, type BudgetCout } from "./reprise";
+import {
   CONTENUS_API_PAR_JOUR_BORNES,
   PLAN_PAR_JOUR,
   validerEntier,
@@ -113,6 +119,8 @@ export interface EntreesPlafondEffectif {
   readonly parJourPlan: number;
   readonly generation: number | null;
   readonly budgetUsd: number;
+  /** Budget RESTANT du plan (règle de `lireBudgetPlan365`), utilisé hors chaîne ; `undefined` = non fourni. */
+  readonly budgetRestant?: BudgetCout | "non_applicable" | null;
   readonly relectureObligatoire: boolean;
   readonly articlesMaxJourSousRelecture: number;
   readonly voie: VoieSuivie;
@@ -121,6 +129,41 @@ export interface EntreesPlafondEffectif {
   readonly publicationAutoAllumee: boolean;
   /** `MAX_PUBLISH_PER_DAY` appliqué (`null` = montée en charge automatique, non chiffrée). */
   readonly publicationParJour: number | null;
+}
+
+/**
+ * Plafond général de génération tel que l'orchestrateur l'applique AU PLAN : la bride de 3 de la
+ * relecture obligatoire est levée quand `CONTENT_PLAN_365_PUBLICATION_AUTO` est allumé
+ * (`plafondGenerationEffectif(…, publicationAuto)`, comme dans le worker).
+ */
+export function generationEffectivePlan(
+  capGeneration: number | null,
+  politiques: PolitiquesRelecture | null | undefined,
+  publicationAutoAllumee: boolean,
+): number {
+  return plafondGenerationEffectif(
+    capGeneration === null ? {} : { maxPerDay: capGeneration },
+    politiques,
+    publicationAutoAllumee,
+  );
+}
+
+/** La relecture obligatoire bride-t-elle le plan ? Non si la publication automatique du plan est allumée. */
+export function relectureBrideLePlan(
+  politiques: PolitiquesRelecture | null | undefined,
+  publicationAutoAllumee: boolean,
+): boolean {
+  return !publicationAutoAllumee && relectureObligatoire(politiques);
+}
+
+/** Places par jour que laisse le budget RESTANT hors chaîne (`budgetPermetUnArticle` : jour ET mois). */
+function placesSurBudgetRestant(b: BudgetCout | "non_applicable" | null): number | null {
+  if (b === "non_applicable") return null;
+  if (b === null || !Number.isFinite(b.resteJourUsd) || !Number.isFinite(b.resteMoisUsd)) return 0;
+  return Math.max(
+    0,
+    Math.floor(Math.min(b.resteJourUsd, b.resteMoisUsd) / COUT_ARTICLE_ESTIME_USD),
+  );
 }
 
 /**
@@ -160,14 +203,23 @@ export function plafondEffectifPlan(e: EntreesPlafondEffectif): PlafondEffectifP
       valeur: Math.max(0, FILE_RELECTURE_MAX - e.enAttenteRelecture),
       detail: `${e.enAttenteRelecture} contenu(x) en attente sur ${FILE_RELECTURE_MAX} : on ne produit pas plus vite qu'on ne relit.`,
     },
-    {
-      nom: "Budget par jour",
-      valeur: Math.max(
-        0,
-        Math.floor((e.budgetUsd - RESERVE_PILOTAGE_JOUR_USD) / PLAFOND_COUT_CONTENU_USD),
-      ),
-      detail: `${e.budgetUsd} $ moins ${RESERVE_PILOTAGE_JOUR_USD} $ réservés au pilotage, à ${PLAFOND_COUT_CONTENU_USD} $ maximum par contenu.`,
-    },
+    e.voie.voie === "chaine"
+      ? {
+          nom: "Budget par jour",
+          valeur: Math.max(
+            0,
+            Math.floor((e.budgetUsd - RESERVE_PILOTAGE_JOUR_USD) / PLAFOND_COUT_CONTENU_USD),
+          ),
+          detail: `${e.budgetUsd} $ moins ${RESERVE_PILOTAGE_JOUR_USD} $ réservés au pilotage, à ${PLAFOND_COUT_CONTENU_USD} $ maximum par contenu (formule de la chaîne).`,
+        }
+      : {
+          nom: "Budget par jour",
+          valeur: e.budgetRestant === undefined ? null : placesSurBudgetRestant(e.budgetRestant),
+          detail:
+            e.budgetRestant === undefined || e.budgetRestant === "non_applicable"
+              ? "ancien générateur : budget restant non limitant ici (règle du plan sur le budget restant)."
+              : `ancien générateur : budget restant du jour et du mois, à ${COUT_ARTICLE_ESTIME_USD} $ estimés par article.`,
+        },
     {
       nom: "Publication par jour (MAX_PUBLISH_PER_DAY)",
       valeur: e.publicationAutoAllumee ? e.publicationParJour : null,

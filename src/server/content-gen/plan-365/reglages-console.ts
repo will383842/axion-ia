@@ -17,8 +17,7 @@ import { BORNES } from "../plafonds-console";
 export const CLE_PLAN_2027_REGLAGES = "plan_2027_reglages";
 /** Le seul article de test autorisé (premier titre de la liste prioritaire 2027). */
 export const ID_ARTICLE_TEST_2027 = "C492";
-/** Marque posée dans `inputPayload` du job de test : jamais publié sans décision humaine. */
-export const MARQUEUR_ESSAI_PLAN_2027 = "essaiPlan2027";
+export { estEssaiPlan2027, MARQUEUR_ESSAI_PLAN_2027 } from "./marqueur-essai";
 export const CREE_PAR_ESSAI_PLAN_2027 = "plan-2027-essai";
 /**
  * Clé d'idempotence de l'article test : DISTINCTE de celle du plan (`plan365:v1:<id>`). Le décompte
@@ -203,11 +202,8 @@ export function validerMontantUsd(
   return { ok: true, valeur: n };
 }
 
-/** Le job porte-t-il la marque de l'article de test ? (lue par la double condition de publication) */
-export function estEssaiPlan2027(inputPayload: unknown): boolean {
-  const o = objet(inputPayload);
-  return o !== null && o[MARQUEUR_ESSAI_PLAN_2027] === true;
-}
+/** Statuts d'un essai qu'on peut relancer : il n'a rien produit à relire. */
+export const STATUTS_ESSAI_RELANCABLES = ["cancelled", "failed"] as const;
 
 /** Statuts d'un job de test « en cours » : refus d'en lancer un second. */
 export const STATUTS_ESSAI_EN_COURS = [

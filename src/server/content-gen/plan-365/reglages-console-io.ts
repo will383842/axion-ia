@@ -39,6 +39,7 @@ import {
   cadencePlan365,
   cleIdempotencePlan365,
   ENV_PLAN_365_PAR_JOUR,
+  FILE_RELECTURE_FENETRE_JOURS,
   plan365Allume,
   PREFIXE_CLE_PLAN_365,
   preControleSujet,
@@ -64,6 +65,7 @@ import {
   PLAN_PAR_JOUR,
   PREFIXE_CLE_ESSAI_PLAN_2027,
   STATUTS_ESSAI_EN_COURS,
+  STATUTS_ESSAI_RELANCABLES,
   validerEntier,
   validerMontantUsd,
   type EtatPlan2027,
@@ -78,8 +80,10 @@ import {
 import {
   parJourEnvHorsBornes,
   parJourEnvValide,
+  generationEffectivePlan,
   plafondEffectifPlan,
   reglageChaineModifie,
+  relectureBrideLePlan,
   validerContenusApi,
   voieSuivie,
   type PlafondEffectifPlan,
@@ -157,7 +161,14 @@ export async function lireEcranPlan2027(
       readContentGenConfigDirect<unknown>(CLE_REGLAGE_CHAINE, null),
       readContentGenConfigDirect<unknown>(CLE_PLAFOND_PUBLICATION, null),
       prisma.contentGenJob.count({
-        where: { status: "needs_review", idempotencyKey: { startsWith: PREFIXE_CLE_PLAN_365 } },
+        where: {
+          status: "needs_review",
+          idempotencyKey: { startsWith: PREFIXE_CLE_PLAN_365 },
+          // Même fenêtre que le worker (`compterEnAttenteRelecture` de plan-365-io) : l'écran compte ce que le plan compte.
+          createdAt: {
+            gte: new Date(maintenant.getTime() - FILE_RELECTURE_FENETRE_JOURS * 86_400_000),
+          },
+        },
       }),
       prisma.contentGenJob.findMany({
         where: {
@@ -222,9 +233,14 @@ export async function lireEcranPlan2027(
     },
     plafondEffectif: plafondEffectifPlan({
       parJourPlan,
-      generation: gen.valeur,
+      generation: generationEffectivePlan(
+        plafondDepuisCapGeneration(genBase),
+        politiques,
+        publicationAutoPlan365Allumee(env),
+      ),
       budgetUsd: bud.valeur ?? 0,
-      relectureObligatoire: relectureObligatoire(politiques),
+      budgetRestant: await lireBudgetPlan365(maintenant),
+      relectureObligatoire: relectureBrideLePlan(politiques, publicationAutoPlan365Allumee(env)),
       articlesMaxJourSousRelecture: ARTICLES_MAX_JOUR_DEFAUT,
       voie,
       reglageChaine,
@@ -326,6 +342,22 @@ export interface SaisiePlafonds {
   readonly parJour: unknown;
   readonly generation: unknown;
   readonly budgetUsd: unknown;
+  /**
+   * Valeurs d'ORIGINE du formulaire (celles préremplies). Un champ dont la saisie est égale à son
+   * origine n'a pas été touché : il n'est pas écrit (sinon une valeur d'environnement ou un défaut
+   * affiché serait recopié en base sans que personne l'ait voulu).
+   */
+  readonly origine?: {
+    readonly parJour?: unknown;
+    readonly generation?: unknown;
+    readonly budgetUsd?: unknown;
+  };
+}
+
+function egalOrigine(origine: unknown, valeur: number): boolean {
+  if (origine === undefined || origine === null || origine === "") return false;
+  const n = typeof origine === "number" ? origine : Number(String(origine).trim());
+  return Number.isFinite(n) && n === valeur;
 }
 
 /**
@@ -356,9 +388,12 @@ export async function changerPlafondsPlan2027(
   const acteurCfg = { userId: acteur.userId, email: acteur.email };
   const changes: string[] = [];
   const quand = maintenant.toISOString();
-  const genChange = plafondDepuisCapGeneration(genAvant) !== gen.valeur;
-  const budChange = nombreOuNull(budAvant) !== bud.valeur;
-  const pjChange = avant.parJour !== pj.valeur;
+  const genChange =
+    !egalOrigine(saisie.origine?.generation, gen.valeur) &&
+    plafondDepuisCapGeneration(genAvant) !== gen.valeur;
+  const budChange =
+    !egalOrigine(saisie.origine?.budgetUsd, bud.valeur) && nombreOuNull(budAvant) !== bud.valeur;
+  const pjChange = !egalOrigine(saisie.origine?.parJour, pj.valeur) && avant.parJour !== pj.valeur;
   let journal = avant.journal;
   if (pjChange) {
     journal = ajouterAuJournal(journal, {
@@ -566,10 +601,22 @@ export async function genererArticleTest2027(
         message: "Un article test est déjà en cours : attendez qu'il soit terminé.",
       };
     }
-    return {
-      ok: false,
-      message: `${sujet.id} a déjà un job (statut « ${existant.status} ») : aucun second article n'est lancé.`,
-    };
+    // Essai échoué ou annulé : rien à relire, on libère la clé pour le relancer (la ligne est
+    // supprimée ; ses dépendances partent en cascade). needs_review, published et les statuts en
+    // cours restent refusés.
+    if (
+      existant.createdBy === CREE_PAR_ESSAI_PLAN_2027 &&
+      (STATUTS_ESSAI_RELANCABLES as ReadonlyArray<string>).includes(existant.status)
+    ) {
+      await prisma.contentGenJob.deleteMany({
+        where: { id: existant.id, createdBy: CREE_PAR_ESSAI_PLAN_2027, status: existant.status },
+      });
+    } else {
+      return {
+        ok: false,
+        message: `${sujet.id} a déjà un job (statut « ${existant.status} ») : aucun second article n'est lancé.`,
+      };
+    }
   }
   const budget = budgetPermetUnArticle(await lireBudgetPlan365());
   if (!budget.ok) return { ok: false, message: `Budget insuffisant : ${budget.raison}.` };

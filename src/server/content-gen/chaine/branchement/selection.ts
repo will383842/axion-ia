@@ -18,7 +18,7 @@
 import { relectureExigeeParOrigine } from "../../quality/relecture-obligatoire";
 import type { RoleChaine } from "../roles/commun";
 import { chaineAllumee, roleAllume } from "../roles/interrupteur";
-import { estEssaiPlan2027 } from "../../plan-365/reglages-console";
+import { estEssaiPlan2027 } from "../../plan-365/marqueur-essai";
 
 /** Réexportés pour la console du plan 2027 (le contrat des rôles interdit de les importer hors de la chaîne). */
 export { PLAFOND_COUT_CONTENU_USD } from "../roles/commun";

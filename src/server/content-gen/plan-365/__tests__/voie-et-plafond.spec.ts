@@ -10,6 +10,8 @@ import {
 } from "../reglages-console";
 import { PREFIXE_CLE_PLAN_365, chargeUtilePlan365, cadencePlan365 } from "../plan-365";
 import {
+  generationEffectivePlan,
+  relectureBrideLePlan,
   parJourEnvHorsBornes,
   parJourEnvValide,
   plafondEffectifPlan,
@@ -125,7 +127,7 @@ describe("plafond effectif : nommé, jamais un « 5 » en dur", () => {
     expect(chaine.effectif).toBe(1);
     expect(chaine.bridePar).toEqual(["Voie API de la chaîne"]);
     const ancien = plafondEffectifPlan(entrees({ parJourPlan: 10, reglageChaine: api }));
-    expect(ancien.effectif).toBe(9); // le budget (30 $) laisse 9
+    expect(ancien.effectif).toBe(10); // hors chaîne, la formule de la chaîne ne s'applique pas
     expect(ancien.limites.find((l) => l.nom === "Voie API de la chaîne")?.valeur).toBeNull();
   });
   it("file de relecture presque pleine bride, et le détail dit combien", () => {
@@ -134,7 +136,10 @@ describe("plafond effectif : nommé, jamais un « 5 » en dur", () => {
     expect(p.bridePar).toContain("File de relecture");
   });
   it("budget : (budget − 2 $ de pilotage) / 3 $ par contenu", () => {
-    const p = plafondEffectifPlan(entrees({ parJourPlan: 20, budgetUsd: 8 }));
+    const api = lireReglageChaine({ actif: true, sujetsParJour: 3, contenusApiParJour: 20 });
+    const p = plafondEffectifPlan(
+      entrees({ parJourPlan: 20, budgetUsd: 8, voie: voieSuivie(TOUT, api), reglageChaine: api }),
+    );
     expect(p.effectif).toBe(2);
     expect(p.bridePar).toEqual(["Budget par jour"]);
   });
@@ -215,5 +220,48 @@ describe("workflow coolify-drapeau : variables posables (constat 7)", () => {
     const garde = yml.split("\n").find((l) => l.includes(cle) && l.includes("=~"));
     expect(garde).toBeDefined();
     expect(garde).toContain('"$CIBLE" != "worker"');
+  });
+});
+
+describe("plafond de génération du plan : la bride de 3 suit PUBLICATION_AUTO", () => {
+  it("bride 3 sans publication auto, levée avec (comme le worker)", () => {
+    expect(generationEffectivePlan(15, {}, false)).toBe(3);
+    expect(generationEffectivePlan(15, {}, true)).toBe(15);
+    expect(generationEffectivePlan(null, {}, true)).toBe(20);
+    expect(relectureBrideLePlan({}, false)).toBe(true);
+    expect(relectureBrideLePlan({}, true)).toBe(false);
+  });
+  it("l'écran n'affiche plus « bridé par Relecture obligatoire » quand la publication auto est allumée", () => {
+    const base = { parJourPlan: 10, budgetUsd: 100, reglageChaine: ETEINT };
+    const sans = plafondEffectifPlan(
+      entrees({
+        ...base,
+        generation: generationEffectivePlan(15, {}, false),
+        relectureObligatoire: relectureBrideLePlan({}, false),
+      }),
+    );
+    const avec = plafondEffectifPlan(
+      entrees({
+        ...base,
+        generation: generationEffectivePlan(15, {}, true),
+        relectureObligatoire: relectureBrideLePlan({}, true),
+      }),
+    );
+    expect(sans.effectif).toBe(3);
+    expect(sans.bridePar).toContain("Relecture obligatoire");
+    expect(avec.effectif).toBeGreaterThan(3);
+    expect(avec.bridePar).not.toContain("Relecture obligatoire");
+  });
+  it("budget par jour : formule de la chaîne seulement si la chaîne est la voie, sinon budget restant", () => {
+    const horsChaine = plafondEffectifPlan(
+      entrees({
+        parJourPlan: 20,
+        budgetUsd: 100,
+        budgetRestant: { resteJourUsd: 3, resteMoisUsd: 50 },
+      }),
+    );
+    expect(horsChaine.limites.find((l) => l.nom === "Budget par jour")?.valeur).toBe(2);
+    const illisible = plafondEffectifPlan(entrees({ parJourPlan: 20, budgetRestant: null }));
+    expect(illisible.limites.find((l) => l.nom === "Budget par jour")?.valeur).toBe(0);
   });
 });

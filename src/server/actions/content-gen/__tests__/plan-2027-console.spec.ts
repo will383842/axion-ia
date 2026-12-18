@@ -9,6 +9,7 @@ const m = vi.hoisted(() => ({
   jobFind: vi.fn(),
   jobCreate: vi.fn(),
   jobUpdate: vi.fn(),
+  jobDeleteMany: vi.fn(),
   budget: vi.fn(),
   publies: vi.fn(),
   enFile: vi.fn(),
@@ -27,6 +28,7 @@ vi.mock("@/lib/prisma", () => ({
       findMany: vi.fn(async () => []),
       create: m.jobCreate,
       update: m.jobUpdate,
+      deleteMany: m.jobDeleteMany,
     },
   },
 }));
@@ -129,6 +131,40 @@ describe("plafonds : hors bornes refusé, rien écrit", () => {
   });
 });
 
+describe("plafonds : seuls les champs modifiés sont écrits", () => {
+  it("saisie égale à l'origine préremplie : aucune écriture de daily_generation_cap ni du budget", async () => {
+    const r = await changerPlafondsPlan2027Action(
+      null,
+      form({
+        ...OK,
+        origineParJour: "5",
+        origineGeneration: "20",
+        origineBudgetUsd: "15",
+      }),
+    );
+    expect(r.ok).toBe(true);
+    const cles = m.persist.mock.calls.map((c) => c[0]);
+    expect(cles).not.toContain("daily_generation_cap");
+    expect(cles).not.toContain("generator_daily_budget_usd");
+    expect(cles).not.toContain("plan_2027_reglages");
+  });
+  it("un seul champ modifié : seul celui-là est écrit", async () => {
+    await changerPlafondsPlan2027Action(
+      null,
+      form({
+        ...OK,
+        generation: "10",
+        origineParJour: "5",
+        origineGeneration: "20",
+        origineBudgetUsd: "15",
+      }),
+    );
+    const cles = m.persist.mock.calls.map((c) => c[0]);
+    expect(cles).toContain("daily_generation_cap");
+    expect(cles).not.toContain("generator_daily_budget_usd");
+  });
+});
+
 describe("interrupteur : journalisé (qui, quand)", () => {
   it("allumer écrit l'état, l'auteur et l'heure", async () => {
     const r = await changerInterrupteurPlan2027Action(null, form({ allume: "true" }));
@@ -176,6 +212,33 @@ describe("article test C492", () => {
     expect(r.message).toMatch(/déjà en cours/);
     expect(m.jobCreate).not.toHaveBeenCalled();
   });
+  it.each(["cancelled", "failed"])(
+    "essai %s : relancé (ligne libérée, nouveau job)",
+    async (statut) => {
+      m.jobFind.mockImplementation(async (a: { where: { idempotencyKey: string } }) =>
+        a.where.idempotencyKey === "plan365-essai:v1:C492"
+          ? { id: "x", status: statut, createdBy: "plan-2027-essai" }
+          : null,
+      );
+      const r = await genererArticleTest2027Action(null);
+      expect(r.ok).toBe(true);
+      expect(m.jobDeleteMany).toHaveBeenCalledTimes(1);
+      expect(m.jobCreate).toHaveBeenCalledTimes(1);
+    },
+  );
+  it.each(["needs_review", "published", "running", "queued"])(
+    "essai %s : jamais relancé",
+    async (statut) => {
+      m.jobFind.mockImplementation(async (a: { where: { idempotencyKey: string } }) =>
+        a.where.idempotencyKey === "plan365-essai:v1:C492"
+          ? { id: "x", status: statut, createdBy: "plan-2027-essai" }
+          : null,
+      );
+      expect((await genererArticleTest2027Action(null)).ok).toBe(false);
+      expect(m.jobDeleteMany).not.toHaveBeenCalled();
+      expect(m.jobCreate).not.toHaveBeenCalled();
+    },
+  );
   it("refus si C492 a déjà un job", async () => {
     m.jobFind.mockImplementation(async (a: { where: { idempotencyKey: string } }) =>
       a.where.idempotencyKey === "plan365-essai:v1:C492"

@@ -112,6 +112,10 @@ export function PlafondsPlan({
   const [r, action, enCours] = useActionState(changerPlafondsPlan2027Action, null);
   return (
     <form action={action}>
+      {/* Valeurs d'origine : un champ laissé tel quel n'est pas réécrit en base. */}
+      <input type="hidden" name="origineParJour" value={parJour} />
+      <input type="hidden" name="origineGeneration" value={generation} />
+      <input type="hidden" name="origineBudgetUsd" value={budgetUsd} />
       <p>
         <label>
           Sujets du plan par jour ({bornes.parJour.min} à {bornes.parJour.max}, défaut{" "}

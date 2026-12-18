@@ -83,6 +83,11 @@ export async function changerPlafondsPlan2027Action(
       parJour: formData.get("parJour"),
       generation: formData.get("generation"),
       budgetUsd: formData.get("budgetUsd"),
+      origine: {
+        parJour: formData.get("origineParJour"),
+        generation: formData.get("origineGeneration"),
+        budgetUsd: formData.get("origineBudgetUsd"),
+      },
     },
   );
   if (r.ok) rafraichir();

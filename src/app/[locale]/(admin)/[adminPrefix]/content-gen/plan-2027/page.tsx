@@ -9,6 +9,7 @@ import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { AdminPageShell, AdminPageHeader, AdminCard } from "@/components/admin/ui";
 import { getEcranPlan2027 } from "@/server/actions/content-gen/plan-2027-console";
 import { LIBELLE_ETAT_TITRE } from "@/server/content-gen/plan-365/file-titres";
+import { GENERATION_JOUR_DEFAUT } from "@/server/content-gen/plafonds-console";
 import {
   BORNES_BUDGET_JOUR_USD,
   BORNES_PLAFOND_GENERAL,
@@ -74,8 +75,8 @@ export default async function Plan2027Page({ params }: PageProps): Promise<React
         <h2>Plafonds</h2>
         <PlafondsPlan
           parJour={e.plafonds.planParJour.valeur}
-          generation={e.plafonds.generation.appliquee ?? e.plafonds.generation.saisie ?? 20}
-          budgetUsd={e.plafonds.budgetUsd.applique}
+          generation={e.plafonds.generation.saisie ?? GENERATION_JOUR_DEFAUT}
+          budgetUsd={e.plafonds.budgetUsd.saisie ?? e.plafonds.budgetUsd.applique}
           bornes={{
             parJour: PLAN_PAR_JOUR,
             generation: BORNES_PLAFOND_GENERAL,
@@ -114,11 +115,17 @@ export default async function Plan2027Page({ params }: PageProps): Promise<React
         ) : null}
         <ul>
           <li>
-            Plafond général de génération : {e.plafonds.generation.appliquee ?? "—"} par jour, bridé
-            par {e.plafonds.generation.brideur}.
+            Plafond général de génération, valeur saisie :{" "}
+            {e.plafonds.generation.saisie ?? `non réglée (défaut ${GENERATION_JOUR_DEFAUT})`} ;
+            appliquée aux campagnes : {e.plafonds.generation.appliquee ?? "—"} par jour, bridé par{" "}
+            {e.plafonds.generation.brideur}.
           </li>
           <li>
-            Budget par jour : {e.plafonds.budgetUsd.applique} $, d&apos;après{" "}
+            Budget par jour, valeur saisie :{" "}
+            {e.plafonds.budgetUsd.saisie === null
+              ? "non réglée"
+              : `${e.plafonds.budgetUsd.saisie} $`}{" "}
+            ; appliqué : {e.plafonds.budgetUsd.applique} $, d&apos;après{" "}
             {e.plafonds.budgetUsd.brideur}.
           </li>
         </ul>
@@ -127,7 +134,11 @@ export default async function Plan2027Page({ params }: PageProps): Promise<React
           <li>
             Relecture obligatoire : {e.lectureSeule.relectureObligatoire ? "active" : "levée"}
             {e.lectureSeule.relectureObligatoire
-              ? ` — au plus ${e.lectureSeule.articlesMaxJourSousRelecture} articles par jour.`
+              ? ` — au plus ${e.lectureSeule.articlesMaxJourSousRelecture} articles par jour pour les campagnes${
+                  e.lectureSeule.publicationAutoAllumee
+                    ? " ; ne bride pas le plan (publication automatique du plan allumée)"
+                    : ""
+                }.`
               : "."}
           </li>
           <li>
@@ -160,7 +171,10 @@ export default async function Plan2027Page({ params }: PageProps): Promise<React
         <p>
           Un seul titre ({ID_ARTICLE_TEST_2027}), jamais publié : il reste en brouillon pour
           relecture. Il ne prend ni place du plan ni place de la voie API. Réservé au super
-          administrateur.
+          administrateur. Tant que l&apos;essai est en attente de relecture, {ID_ARTICLE_TEST_2027}{" "}
+          est retiré du plan (il n&apos;y sera pas écrit une seconde fois). L&apos;essai passe par
+          l&apos;ancien générateur : il ne teste PAS la chaîne éditoriale. Un essai échoué ou annulé
+          peut être relancé.
           {e.essai.statut ? ` Dernier état : ${e.essai.statut}.` : ""}
         </p>
         <BoutonArticleTest peutEcrire={peutEcrire} enCours={e.essai.enCours} />

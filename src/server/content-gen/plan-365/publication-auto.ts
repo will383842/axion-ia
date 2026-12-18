@@ -24,7 +24,7 @@ import {
 } from "../fact-check/fact-check-claude-drapeau";
 import type { IssuePointFinal } from "../porte-qualite/point-final";
 import { relectureExigeeParOrigine } from "../quality/relecture-obligatoire";
-import { estEssaiPlan2027 } from "./reglages-console";
+import { estEssaiPlan2027 } from "./marqueur-essai";
 
 export const DRAPEAU_PUBLICATION_AUTO_PLAN_365 = "CONTENT_PLAN_365_PUBLICATION_AUTO";
 
