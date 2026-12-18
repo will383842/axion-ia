@@ -183,6 +183,8 @@ export async function generateBarometerArticle(insightKey?: string): Promise<Gen
       targetSearchIntent: "ai_overview",
       primaryKeyword,
     });
+    // Refus de lancement (file injoignable, coupe-circuit…) : la phrase est montrée telle quelle.
+    if (!res.ok) return { ok: false, error: res.message };
     return { ok: true, jobId: res.jobId };
   } catch (e) {
     Sentry.captureException(e, {
