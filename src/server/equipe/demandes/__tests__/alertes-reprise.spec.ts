@@ -128,7 +128,7 @@ describe("alertes Telegram d'une demande non rappelée", () => {
   it("la lecture exclut rappelées, visio, issues closes et motifs autres que échéance / e-mail non remis", async () => {
     await passerAlertesDemandes(UNE_HEURE_APRES, db(), vi.fn());
     expect(findMany.mock.calls[0]![0].where).toMatchObject({
-      repriseMotif: { in: ["echeance", "email_non_remis"] },
+      repriseMotif: { in: ["echeance", "email_non_remis", "sans_fenetre"] },
       rappelPersonneAt: null,
       rappelAxionAt: null,
       calendlyEventId: null,
@@ -211,5 +211,24 @@ describe("le worker lance les alertes après la reprise", () => {
     expect(w.indexOf("passerAlertesDemandes(")).toBeGreaterThan(
       w.indexOf("passerRepriseDemandes("),
     );
+  });
+});
+
+describe("demande sans fenêtre de rappel (B2)", () => {
+  // Réception lundi 14/12/2026 10 h Paris = 09:00Z (reprise = réception).
+  const sans = () => [ligne({ repriseMotif: "sans_fenetre", creeAt: REPRISE })];
+  it("2 h 01 ouvrées après la réception : 1 non_recontacte, 0 reprise", async () => {
+    h.lignes = sans();
+    const alerter = vi.fn().mockResolvedValue("envoye");
+    const r = await passerAlertesDemandes(new Date("2026-12-14T11:01:00.000Z"), db(), alerter);
+    expect(r).toEqual({ reprise: 0, nonRecontacte: 1 });
+    expect(alerter.mock.calls.map((c) => c[0].etape)).toEqual(["non_recontacte"]);
+  });
+  it("1 h 59 après la réception : aucune alerte", async () => {
+    h.lignes = sans();
+    const alerter = vi.fn().mockResolvedValue("envoye");
+    const r = await passerAlertesDemandes(new Date("2026-12-14T10:59:00.000Z"), db(), alerter);
+    expect(r).toEqual({ reprise: 0, nonRecontacte: 0 });
+    expect(alerter).not.toHaveBeenCalled();
   });
 });

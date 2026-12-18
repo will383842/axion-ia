@@ -28,7 +28,7 @@ export const INTERRUPTEURS_GARDE: readonly ReglageInterrupteur[] = [
     cle: "equipe.garde_demandes",
     libelle: "Offre de priorité sur les demandes",
     effet:
-      "Offre ouverte jusqu'à 18 h le jour même (demande reçue un jour ouvré, 9 h-16 h) ou 11 h le jour ouvré suivant ; « Je prends cette demande » ; sans acceptation, l'offre devient caduque et la Société s'en charge.",
+      "Offre ouverte jusqu'à 11 h le jour même (demande reçue un jour ouvré avant 9 h), 18 h le jour même (9 h-16 h) ou 11 h le jour ouvré suivant ; « Je prends cette demande » ; sans acceptation, l'offre devient caduque et la Société s'en charge.",
   },
   {
     cle: "equipe.nouvel_arrivant",

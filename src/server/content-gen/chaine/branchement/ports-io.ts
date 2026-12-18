@@ -55,6 +55,7 @@ import { hotesSiteChaine, pagesReellesActif } from "./pages-reelles-env";
 // Copie TS du `pageExiste` du lot 5 (le worker n'embarque pas `scripts/`), gardée en parité par test.
 import { pageExiste } from "./page-existe";
 import { creerAppelModeleChaine } from "./appel-modele-io";
+import { lireExemplesRecentsSecteur } from "./exemples-io";
 import { contenuPorteDepuisEntree, sortiePorteDepuisVerdict } from "./porte-adaptateur";
 
 const SITE_DEFAUT = "https://axion-ia.com";
@@ -590,6 +591,7 @@ export async function creerPortsChaine(jobId: string, contentType: string): Prom
     appel: appelQuiReporte(creerAppelModeleChaine(jobId, contentType)),
     // Interrupteur relu à chaque contenu (valeur exactement « true »).
     consignes: { conviction: guideConvictionActif(), registre: "direct" },
+    exemplesRecents: (secteur) => lireExemplesRecentsSecteur(secteur, jobId),
     maintenant: () => new Date(),
     urlSite,
     urlCouvrante: (requete) => carteOuLever().proprietaire(requete),
