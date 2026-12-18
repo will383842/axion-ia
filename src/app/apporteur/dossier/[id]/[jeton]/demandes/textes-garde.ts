@@ -1,6 +1,9 @@
 // Textes de la carte « offre de priorité » (décision du 17/12/2026). Peu de mots, aucune formule de pression ni de
 // sanction : « offre », « vous pouvez ». « Axion-IA.com » écrit en entier. Lus par le propriétaire avant mise en ligne.
 
+const OFFRE_TERMINEE =
+  "L'offre est terminée : Axion-IA.com s'occupe de cette demande. Une question ? Répondez à l'e-mail reçu.";
+
 export const TEXTES_GARDE = {
   offreJusqua: (limite: string) => `Offre ouverte jusqu'à ${limite}`,
   appeler: "Appeler",
@@ -29,16 +32,14 @@ export const TEXTES_GARDE = {
   rappelOui: "Cette entreprise a accepté d'être rappelée.",
   rappelNon: "Cette entreprise n'a pas demandé à être rappelée par téléphone.",
 
-  heurePasseeRefus:
-    "L'offre est terminée : Axion-IA.com s'occupe de cette demande. Une question ? Répondez à l'e-mail reçu.",
+  heurePasseeRefus: OFFRE_TERMINEE,
   refus: "Cette action n'est pas disponible.",
   // Un refus du serveur = UNE phrase dans la carte. Clé = code porté par l'adresse de retour (jamais un texte libre).
   refusParCode: {
-    heure:
-      "L'offre est terminée : Axion-IA.com s'occupe de cette demande. Une question ? Répondez à l'e-mail reçu.",
+    heure: OFFRE_TERMINEE,
     non_reservable: "Cette demande ne peut pas être prise ici : Axion-IA.com s'en occupe.",
     emprunt:
-      "Vous regardez cet espace à la place de l'apporteur : il doit prendre la demande lui-même, depuis son propre lien.",
+      "Vous regardez cet espace à la place de l'apporteur : cette demande ne se prend pas d'ici. L'apporteur la prend depuis son propre lien.",
     indisponible: "Cette réponse n'a pas pu être enregistrée pour le moment. Réessayez plus tard.",
     refus: "Cette réponse n'a pas pu être enregistrée.",
   } as Record<string, string>,

@@ -10,6 +10,7 @@ vi.mock("../garde-actions", () => ({
 import { CarteGarde } from "../CarteGarde";
 import { CaseRappelGarde } from "../CaseRappelGarde";
 import type { GardeEspace } from "../garde-vue";
+import { JETON_EMPRUNT } from "@/features/apporteurs-reseau/emprunt/jeton-emprunt";
 import { TEXTES_GARDE } from "../textes-garde";
 
 const garde: GardeEspace = {
@@ -83,10 +84,12 @@ describe("CarteGarde", () => {
     ).replaceAll("&#x27;", "'");
     expect(h).toContain(TEXTES_GARDE.refusParCode.heure);
   });
-  it("« Agir comme lui » : bouton masqué, phrase claire", () => {
-    const h = rendu(garde, "voir-en-tant-que").replaceAll("&#x27;", "'");
-    expect(h).not.toContain("<button");
-    expect(h).toContain(TEXTES_GARDE.refusParCode.emprunt);
+  it("« Agir comme lui » : le bouton reste (dossier d'essai possible), le refus serveur tranche", () => {
+    const h = rendu(garde, JETON_EMPRUNT);
+    expect(h).toContain("<button");
+  });
+  it("refus « emprunt » : phrase vraie sans dire que l'administrateur ne peut rien faire d'un dossier d'essai", () => {
+    expect(TEXTES_GARDE.refusParCode.emprunt).not.toContain("lui-même");
   });
   it("console : aucun bouton", () => {
     expect(rendu(garde, null)).not.toContain("<button");

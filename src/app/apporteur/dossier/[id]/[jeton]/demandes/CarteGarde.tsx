@@ -1,8 +1,6 @@
 // Carte d'une offre de priorité (décision du 17/12/2026). Serveur, ZÉRO JavaScript client : l'heure limite est écrite
 // en gros, un seul bouton plein « Je prends cette demande » (56 px de haut, vrai <button>, clavier). Offre terminée :
 // état neutre, sans badge ni date.
-import { JETON_EMPRUNT } from "@/features/apporteurs-reseau/emprunt/jeton-emprunt";
-
 import { formulaireGarde } from "./garde-actions";
 import { dateCourte, type GardeEspace, vueCarteGarde } from "./garde-vue";
 import { TEXTES_GARDE as T } from "./textes-garde";
@@ -137,11 +135,7 @@ export function CarteGarde({
         </p>
       ) : null}
 
-      {v.boutons && jeton === JETON_EMPRUNT ? (
-        <p className="bg-sand text-fg mt-3 rounded-2xl p-4 text-[18px]">{T.refusParCode.emprunt}</p>
-      ) : null}
-
-      {v.boutons && jeton !== JETON_EMPRUNT ? (
+      {v.boutons ? (
         <form action={formulaireGarde} className="mt-3 grid gap-3">
           <input type="hidden" name="id" value={id} />
           <input type="hidden" name="jeton" value={jeton ?? ""} />

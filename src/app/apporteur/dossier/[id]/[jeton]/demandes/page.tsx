@@ -23,7 +23,7 @@ import { TEXTES } from "../textes";
 import { CaseRappelGarde } from "./CaseRappelGarde";
 import { avecGardes, gardeAllumee } from "./garde-lecture";
 import { fenetreRappelAllumee, lireDemandesPourEspace } from "./lecture";
-import { TEXTES_GARDE as T_GARDE } from "./textes-garde";
+import { lireRefusDemande } from "./lecture-refus";
 import { TEXTES_DEMANDES } from "./textes-demandes";
 import type { DemandeEspace } from "./types";
 import { VueDemandes } from "./VueDemandes";
@@ -45,12 +45,7 @@ export default async function DemandesPage({
 }) {
   const { id, jeton } = await params;
   const sp = (await searchParams) ?? {};
-  const un = (v: string | string[] | undefined) => (typeof v === "string" ? v : "");
-  // Seul un CODE connu est repris de l'adresse : jamais un texte libre affiché.
-  const refus =
-    Object.hasOwn(T_GARDE.refusParCode, un(sp.refus)) && /^[0-9a-f-]{36}$/i.test(un(sp.demande))
-      ? { demandeId: un(sp.demande), code: un(sp.refus) }
-      : null;
+  const refus = lireRefusDemande(sp);
   if (id.toLowerCase() === ID_DOSSIER_EXEMPLE) {
     return (
       <Coquille>
