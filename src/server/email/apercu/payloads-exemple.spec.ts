@@ -215,7 +215,8 @@ describe("le jeu de données d'exemple couvre tous les gabarits", () => {
     // RELEVÉ À 115 : `apporteur-email` (changement d'adresse e-mail, lot 1 du plan 2026-12-12, un fichier, cinq
     // gabarits, sans émetteur avant le lot 2). Champs tous facultatifs ; leurs valeurs d'exemple sont déclarées.
     // RELEVÉ À 116 : `demande-garde` (lot L5, huit gabarits dans un fichier) ; champs tous facultatifs, valeurs d'exemple déclarées.
-    expect(tous.length).toBe(116);
+    // RELEVÉ À 115 : retrait du gabarit `payment-link` (paiement en ligne interdit par la doctrine).
+    expect(tous.length).toBe(115);
   });
 
   it.each(tous.map((g) => g.nom))("%s : tous ses champs requis ont une valeur d'exemple", (nom) => {

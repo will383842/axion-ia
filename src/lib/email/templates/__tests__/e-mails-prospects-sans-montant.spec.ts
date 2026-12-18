@@ -36,7 +36,6 @@ const HORS_PROSPECTS: ReadonlySet<string> = new Set([
   "devis-signe-a-contresigner",
   "facture-envoi",
   "facture-pieces-remboursement-opco",
-  "payment-link",
   "payment-receipt",
   "payment-failed",
   "qualiopi-relance-impayee",

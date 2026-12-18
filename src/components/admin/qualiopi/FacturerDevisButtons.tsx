@@ -12,6 +12,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { ACOMPTE_PCT_DEFAUT } from "@/content/pricing";
 import { genererFactureDepuisDevisAction } from "@/server/actions/qualiopi/facturation-hub";
 import type { PalierSuivant } from "@/server/qualiopi/devis/palier-suivant";
 
@@ -33,7 +34,9 @@ export function FacturerDevisButtons({
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [acomptePercent, setAcomptePercent] = useState(
-    palierSuivant !== undefined && !palierSuivant.estSolde ? palierSuivant.pourcentage : 30,
+    palierSuivant !== undefined && !palierSuivant.estSolde
+      ? palierSuivant.pourcentage
+      : ACOMPTE_PCT_DEFAUT,
   );
   const [message, setMessage] = useState<string | null>(null);
 

@@ -7,13 +7,6 @@ import { describe, it, expect } from "vitest";
 import { renderEmailTemplate } from "./index";
 
 const PAYLOADS: Record<string, Record<string, unknown>> = {
-  "payment-link": {
-    contactName: "Jean Dupont",
-    invoiceNumber: "AXION-2026-0001",
-    amountTtc: "1 200 €",
-    checkoutUrl: "https://checkout.stripe.com/c/pay/abc123",
-    expiresAt: "2026-05-15",
-  },
   "payment-receipt": {
     contactName: "Jean Dupont",
     invoiceNumber: "AXION-2026-0001",

@@ -12,8 +12,6 @@
  * de ce fichier.
  */
 export const CHAMPS_VIDES_G4: readonly string[] = [
-  "payment-link|vide|lien-vide", // champ : checkoutUrl (bouton sans href)
-  "payment-link|vide|undefined", // champ : contactName, invoiceNumber, amountTtc, expiresAt
   "payment-receipt|vide|lien-vide", // champ : bookingId (href …/booking/undefined)
   "payment-receipt|vide|undefined", // champ : contactName, amountTtc, invoiceNumber, paidAt, bookingId
   "payment-failed|vide|undefined", // champ : contactName, amountTtc, invoiceNumber

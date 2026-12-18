@@ -9,7 +9,6 @@
  */
 export const GROUPE_G4 = {
   gabarits: [
-    "payment-link",
     "payment-receipt",
     "payment-failed",
     "force-majeure-notice",
@@ -28,7 +27,6 @@ export const GROUPE_G4 = {
   ] as const,
   dettes: {
     nonMigre: [
-      "payment-link",
       "payment-receipt",
       "payment-failed",
       "force-majeure-notice",
@@ -46,7 +44,6 @@ export const GROUPE_G4 = {
       "opco-suivi-entreprise",
     ],
     salutationHorsOuverture: [
-      "payment-link",
       "payment-receipt",
       "payment-failed",
       "force-majeure-notice",
@@ -64,7 +61,6 @@ export const GROUPE_G4 = {
       "opco-suivi-entreprise",
     ],
     salutationNomComplet: [
-      "payment-link",
       "payment-receipt",
       "payment-failed",
       "force-majeure-notice",

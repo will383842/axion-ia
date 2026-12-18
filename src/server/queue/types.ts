@@ -88,7 +88,6 @@ export type EmailJobName =
   // Sprint X.5bis — parcours B (formulaire devis qualifié)
   | "quote-request-received"
   // Sprint X.13 (Booking V1) — paiements Stripe Checkout
-  | "payment-link"
   | "payment-receipt"
   | "payment-failed"
   // Sprint X.13 — A23 force majeure
