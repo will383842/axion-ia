@@ -220,13 +220,17 @@ describe("passerGardes : interrupteur éteint", () => {
     expect(d.alerter).not.toHaveBeenCalled();
   });
 
-  it("n'envoie aucun rappel, même pour une offre qui court encore", async () => {
+  it("n'envoie aucun rappel, même à un apporteur abonné et pour une offre qui court encore", async () => {
     etat.allume = false;
+    // L'apporteur a demandé le rappel et l'offre est dans sa fenêtre (limite 17 h 30, il est 17 h) : seul l'interrupteur
+    // empêche l'envoi. Sans abonné, `passerRappels` rendrait 0 avant toute lecture et le test ne prouverait rien.
+    etat.abonnes = ["a1"];
     h.lignes = [ligne({ gardeJusquAt: new Date("2026-12-16T17:30:00.000Z") })];
     const d = dep();
     const r = await passerGardes(new Date("2026-12-16T17:00:00.000Z"), db(), d);
     expect(r).toEqual({ rappels: 0, reprises: 0 });
     expect(h.lignes[0]!.repriseAt).toBeNull();
+    expect(h.lignes[0]!.rappelGardeEnvoyeAt).toBeNull();
     expect(d.envoyer).not.toHaveBeenCalled();
   });
 });
