@@ -25,6 +25,7 @@ describe("plafonds figés", () => {
       expert: 0.6,
       verificateur: 0.8,
       editeur: 0.4,
+      alt: 0.02,
     });
   });
   it("la voie API est à 2 par jour (décision du propriétaire), sous la limite de journee.ts", () => {
