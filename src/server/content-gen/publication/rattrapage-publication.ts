@@ -18,6 +18,7 @@
  *  - la première erreur Redis (`redis_delai`, `redis_absent`) arrête le lot ; le reste est compté en échec.
  */
 import type { Prisma } from "../../../../prisma/generated/client";
+import { CLE_RETOUCHE_CHARGEE_LE } from "./chargement-retouches";
 import {
   enqueuePublish,
   estErreurRedisIndisponible,
@@ -87,7 +88,7 @@ export interface FicheRattrapage {
   /** Date de génération du contenu (âge pris en compte pour les actualités). */
   createdAt: Date;
   titre: string | null;
-  /** Date ISO du dernier chargement de retouche sur cette fiche (« retouchée le… »), sinon `null`. */
+  /** Date ISO du PREMIER chargement de retouche sur cette fiche (« retouchée le… »), sinon `null` : un rechargement garde la date. */
   retoucheLe: string | null;
 }
 
@@ -129,9 +130,9 @@ function titreDe(raw: unknown): string | null {
   return typeof t === "string" && t.trim().length > 0 ? t : null;
 }
 
-function retoucheLeDe(raw: unknown): string | null {
+export function retoucheLeDe(raw: unknown): string | null {
   if (raw === null || typeof raw !== "object") return null;
-  const d = (raw as Record<string, unknown>)["retoucheChargeeLe"];
+  const d = (raw as Record<string, unknown>)[CLE_RETOUCHE_CHARGEE_LE];
   return typeof d === "string" && !Number.isNaN(Date.parse(d)) ? d : null;
 }
 

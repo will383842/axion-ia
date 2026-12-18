@@ -6,7 +6,12 @@ vi.mock("@/server/content-gen/shared/activity-log", () => ({ logActivity: vi.fn(
 const requireAdmin = vi.fn();
 vi.mock("@/server/actions/content-gen/_auth", () => ({ requireAdmin: () => requireAdmin() }));
 
+import { ZodError } from "zod";
+import { controlerSurfacePublication } from "../../quality/barrieres-publication";
 import {
+  CLE_RETOUCHE_CHARGEE_LE,
+  fusionnerRetouche,
+  messageErreurChargement,
   NOTE_ECARTEMENT,
   PLAFOND_ENTREES,
   appliquerRetouches,
@@ -390,5 +395,50 @@ describe("retouche : marqueur et doublon de titre", () => {
     expect(libre.lignes[0]!.probleme).toBeNull();
     const inchange = await apercevoirRetouches(db, [retouche("a", { titre: "Titre de test" })]);
     expect(inchange.lignes[0]!.probleme).toBeNull();
+  });
+
+  it("lit le corpus AVANT la transaction (une seule fois) quand un titre change", async () => {
+    const { db } = monde([fiche("a")]);
+    const ordre: string[] = [];
+    const brut = db as unknown as {
+      prechargerCorpus: () => Promise<void>;
+      $transaction: (fn: (tx: unknown) => unknown) => Promise<unknown>;
+    };
+    brut.prechargerCorpus = async () => {
+      ordre.push("corpus");
+    };
+    const trans = brut.$transaction.bind(brut);
+    brut.$transaction = (fn) => {
+      ordre.push("transaction");
+      return trans(fn);
+    };
+    await appliquerRetouches(db, [retouche("a", { titre: "Autre titre inventé" })]);
+    expect(ordre).toEqual(["corpus", "transaction"]);
+  });
+
+  it("la clé retoucheChargeeLe est tolérée par la doctrine de surface et gardée au rejeu", () => {
+    const raw = fiche("a").raw;
+    const e = { id: "a", verdict: "RETOUCHE" as const, texte_corrige: "<p>Texte de test</p>" };
+    const { fusion } = fusionnerRetouche(raw, e, new Date("2026-12-10T00:00:00Z"));
+    expect(fusion[CLE_RETOUCHE_CHARGEE_LE]).toBe("2026-12-10T00:00:00.000Z");
+    const avec = controlerSurfacePublication(fusion, {
+      actualite: false,
+      financementPublicAutorise: true,
+    });
+    const sans = controlerSurfacePublication(raw, {
+      actualite: false,
+      financementPublicAutorise: true,
+    });
+    expect(avec.map((v) => v.regle ?? v)).toEqual(sans.map((v) => v.regle ?? v));
+    // Rejeu : la date du premier chargement est conservée.
+    const rejeu = fusionnerRetouche(fusion, e, new Date("2026-12-20T00:00:00Z")).fusion;
+    expect(rejeu[CLE_RETOUCHE_CHARGEE_LE]).toBe("2026-12-10T00:00:00.000Z");
+  });
+
+  it("messageErreurChargement reconnaît une ZodError par son nom", () => {
+    const e = new Error("x");
+    e.name = "ZodError";
+    expect(messageErreurChargement(e)).toMatch(/format attendu/);
+    expect(messageErreurChargement(new ZodError([]))).toMatch(/format attendu/);
   });
 });

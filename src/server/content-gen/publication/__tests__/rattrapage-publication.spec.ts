@@ -11,6 +11,7 @@ import {
   listerFichesARattraper,
   listerFichesMisesDeCote,
   rattraperPublications,
+  retoucheLeDe,
   type PortRattrapage,
 } from "../rattrapage-publication";
 
@@ -143,5 +144,17 @@ describe("compterFichesARattraper", () => {
       nombre: 2,
       plafonne: false,
     });
+  });
+});
+
+describe("retoucheLeDe", () => {
+  it("rend la date valide, ignore une date invalide ou absente", () => {
+    expect(retoucheLeDe({ retoucheChargeeLe: "2026-12-10T00:00:00.000Z" })).toBe(
+      "2026-12-10T00:00:00.000Z",
+    );
+    expect(retoucheLeDe({ retoucheChargeeLe: "pas une date" })).toBeNull();
+    expect(retoucheLeDe({ retoucheChargeeLe: 42 })).toBeNull();
+    expect(retoucheLeDe({ title: "T" })).toBeNull();
+    expect(retoucheLeDe(null)).toBeNull();
   });
 });

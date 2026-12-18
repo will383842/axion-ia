@@ -68,8 +68,9 @@ export function messageErreurChargement(e: unknown): string {
   if (e instanceof SyntaxError) {
     return "Le texte collé n'est pas un JSON valide : vérifiez les guillemets, les virgules et les crochets.";
   }
-  if (e instanceof ZodError) {
-    const i = e.issues[0];
+  if (e instanceof ZodError || (e instanceof Error && e.name === "ZodError")) {
+    const z = e as ZodError;
+    const i = z.issues?.[0];
     if (i?.code === "too_big" && i.path.length === 0) {
       return `Trop d'entrées : ${PLAFOND_ENTREES} au plus par chargement.`;
     }
@@ -139,6 +140,11 @@ export interface LectureChargement {
    * Facultatif : absent ou en panne, le contrôle est sauté (échec ouvert, comme le worker).
    */
   corpusDoublons?(exclureJobId: string): Promise<ReadonlyArray<ContenuExistant>>;
+  /**
+   * Lit d'avance la partie lente du corpus (hors transaction) : une transaction interactive expire vers 5 s.
+   * Facultatif ; une panne est ignorée (le contrôle de doublon échoue ouvert).
+   */
+  prechargerCorpus?(): Promise<void>;
   article: {
     findMany(args: {
       where: { generatedByJobId: { in: string[] } };
@@ -368,6 +374,15 @@ export async function appliquerRetouches(
 ): Promise<BilanChargement> {
   const entrees = lireEntrees(brut);
   const { lignes } = await evaluerTout(db, entrees);
+  // Le corpus des publiés est lu UNE fois ici, avant toute transaction (sinon la lecture, faite par le
+  // prisma global, pourrait dépasser le délai de la transaction interactive).
+  if (entrees.some((e) => e.titre !== undefined)) {
+    try {
+      await db.prechargerCorpus?.();
+    } catch {
+      // Échec ouvert, comme le contrôle lui-même.
+    }
+  }
   let ecrites = 0;
   for (let i = 0; i < entrees.length; i++) {
     const e = entrees[i]!;

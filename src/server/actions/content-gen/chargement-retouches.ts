@@ -36,22 +36,31 @@ async function gardeAdmin() {
 }
 
 /** Publiés + FAQ/glossaire/guides (lus une fois par appel) + en file hors du job retouché. */
-function corpusReel(): (exclureJobId: string) => Promise<ReadonlyArray<ContenuExistant>> {
+function corpusReel(): {
+  corpusDoublons: (exclureJobId: string) => Promise<ReadonlyArray<ContenuExistant>>;
+  prechargerCorpus: () => Promise<void>;
+} {
   let fixe: Promise<ContenuExistant[]> | null = null;
-  return async (exclureJobId) => {
-    fixe ??= Promise.all([lireArticlesPublies(), lireAutresPages().catch(() => [])]).then(
+  const lireFixe = () =>
+    (fixe ??= Promise.all([lireArticlesPublies(), lireAutresPages().catch(() => [])]).then(
       ([publies, autres]) => [
         ...publies.map((p) => ({ ...p, source: "publie" as const })),
         ...autres.map((p) => ({ ...p, source: "publie" as const })),
       ],
-    );
-    const enFile = await lireContenusEnFile({ exclureJobId });
-    return [...(await fixe), ...enFile.map((p) => ({ ...p, source: "en_file" as const }))];
+    ));
+  return {
+    corpusDoublons: async (exclureJobId) => {
+      const enFile = await lireContenusEnFile({ exclureJobId });
+      return [...(await lireFixe()), ...enFile.map((p) => ({ ...p, source: "en_file" as const }))];
+    },
+    prechargerCorpus: async () => {
+      await lireFixe();
+    },
   };
 }
 
 function portReel(): PortChargement {
-  const corpusDoublons = corpusReel();
+  const { corpusDoublons, prechargerCorpus } = corpusReel();
   const base = prisma as unknown as LectureChargement & {
     $transaction<T>(fn: (tx: LectureChargement & { $queryRaw: unknown }) => Promise<T>): Promise<T>;
   };
@@ -60,17 +69,21 @@ function portReel(): PortChargement {
     article: base.article,
     contentGenJob: base.contentGenJob,
     corpusDoublons,
+    prechargerCorpus,
     $transaction: (fn) =>
-      prisma.$transaction(async (tx) =>
-        fn({
-          reviewQueue: (tx as unknown as LectureChargement).reviewQueue,
-          article: (tx as unknown as LectureChargement).article,
-          contentGenJob: (tx as unknown as LectureChargement).contentGenJob,
-          corpusDoublons,
-          verrouiller: async (id: string) => {
-            await tx.$queryRaw`SELECT id FROM review_queue WHERE id = ${id} FOR UPDATE`;
-          },
-        }),
+      prisma.$transaction(
+        async (tx) =>
+          fn({
+            reviewQueue: (tx as unknown as LectureChargement).reviewQueue,
+            article: (tx as unknown as LectureChargement).article,
+            contentGenJob: (tx as unknown as LectureChargement).contentGenJob,
+            corpusDoublons,
+            verrouiller: async (id: string) => {
+              await tx.$queryRaw`SELECT id FROM review_queue WHERE id = ${id} FOR UPDATE`;
+            },
+          }),
+        // Délai explicite : le corpus « en file » est lu dans la transaction.
+        { timeout: 30_000 },
       ),
   };
 }
