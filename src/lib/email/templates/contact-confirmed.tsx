@@ -84,10 +84,16 @@ const EQUIPE_FR = {
   /** [L5] Textes validés du régime garde (axion-plans-prive, demandes-garde/emails.md, n° 9). */
   garde: {
     recu: "Votre message à Axion-IA.com est bien arrivé.",
-    appele: (promesse: string, a: "f" | "m" | undefined) =>
-      `Vous serez ${a === "f" ? "appelée" : a === "m" ? "appelé" : "appelé(e)"} au plus tard ${promesse}.`,
+    /** Jamais d'heure : seul le jour de la promesse est dit (« aujourd'hui », « demain » ou « le jeudi 17 décembre »). */
+    appele: (promesse: string) => {
+      const jour = promesse.replace(/ à \d{1,2} h( \d{2})?$/, "").trim();
+      if (!jour) return "Axion-IA.com vous rappelle.";
+      return /^(aujourd'hui|demain)$/i.test(jour)
+        ? `Vous êtes rappelé ${jour}.`
+        : `Vous êtes rappelé le ${jour}.`;
+    },
     personne: (a: "f" | "m" | undefined) =>
-      `Personne ne vous a ${a === "f" ? "appelée" : a === "m" ? "appelé" : "appelé(e)"} à cette heure ? Répondez à cet e-mail.`,
+      `Personne ne vous a ${a === "f" ? "rappelée" : a === "m" ? "rappelé" : "rappelé(e)"} ? Répondez à cet e-mail.`,
     cta: "Écrire à Axion-IA.com",
   },
 } as const;
@@ -170,9 +176,7 @@ export function ContactConfirmedEmail({
       >
         <Text style={emailStyles.paragraphStyle}>{salutation(p, locale)}</Text>
         <Text style={emailStyles.paragraphStyle}>{g.recu}</Text>
-        <Text style={emailStyles.paragraphStyle}>
-          {g.appele(garde.promesse, garde.accordClient)}
-        </Text>
+        <Text style={emailStyles.paragraphStyle}>{g.appele(garde.promesse)}</Text>
         <Text style={emailStyles.paragraphStyle}>{g.personne(garde.accordClient)}</Text>
       </EmailLayout>
     );

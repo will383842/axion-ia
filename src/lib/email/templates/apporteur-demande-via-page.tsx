@@ -78,8 +78,8 @@ const COPY_DEMANDE_VIA_PAGE_GARDE = {
     `${entreprise || "Une entreprise"}${ville ? ` (${ville})` : ""} a écrit à Axion-IA.com depuis votre page${quand ? `, le ${quand}` : ""}.`,
   rappelOui: "Cette entreprise a accepté d'être rappelée.",
   rappelNon: "Cette entreprise n'a pas demandé à être rappelée par téléphone.",
-  offre: (limite: string) =>
-    `Vous pouvez prendre cette demande jusqu'à ${limite}. Si vous ne la prenez pas, Axion-IA.com s'en occupe ; ce n'est pas une pénalité.`,
+  offre: () =>
+    `Vous pouvez prendre cette demande avant qu'Axion-IA.com ne la reprenne. Si vous ne la prenez pas, Axion-IA.com s'en occupe ; ce n'est pas une pénalité.`,
   bouton: "Ouvrir la demande",
   repriseDoublon:
     "Cette entreprise vous a de nouveau écrit depuis votre page. C'est la même offre que la précédente : elle est déjà offerte ou réservée pour vous, vous n'avez rien de plus à faire.",
@@ -97,10 +97,17 @@ function lire(v: unknown): string {
   }
 }
 
+/** Jamais d'heure dans le texte : « aujourd'hui à 14 h 05 » devient « aujourd'hui » ; « lundi 14 décembre à 12 h 30 », « le lundi 14 décembre ». */
+function jourSansHeure(fin: string): string {
+  const jour = fin.replace(/ à \d{1,2} h( \d{2})?$/, "").trim();
+  if (!jour) return "dès maintenant";
+  return /^(aujourd'hui|demain)$/i.test(jour) ? `d'ici ${jour}` : `d'ici le ${jour}`;
+}
+
 /** Phrase de la fenêtre de rappel (DEM-1d) : une offre, jamais une obligation. */
 const COPY_DEMANDE_VIA_PAGE_FENETRE = {
   phrase: (fin: string) =>
-    `Si vous le souhaitez, vous pouvez rappeler ce client vous-même jusqu'à ${fin}, puis l'indiquer d'un clic dans votre espace (« J'ai rappelé le client »). Ensuite, Axion-IA.com le rappelle.`,
+    `Si vous le souhaitez, vous pouvez rappeler ce client vous-même ${jourSansHeure(fin)}, puis l'indiquer d'un clic dans votre espace (« J'ai rappelé le client »). Ensuite, Axion-IA.com le rappelle.`,
 } as const;
 
 export const COPY_DEMANDE_VIA_PAGE = {
@@ -237,7 +244,7 @@ export function ApporteurDemandeViaPageEmail({ locale, payload }: Props) {
               ? COPY_DEMANDE_VIA_PAGE_GARDE.rappelOui
               : COPY_DEMANDE_VIA_PAGE_GARDE.rappelNon}
           </Text>
-          <Text style={para}>{COPY_DEMANDE_VIA_PAGE_GARDE.offre(garde)}</Text>
+          <Text style={para}>{COPY_DEMANDE_VIA_PAGE_GARDE.offre()}</Text>
         </>
       ) : repris ? (
         <Text style={para}>{texteReprise(p)}</Text>

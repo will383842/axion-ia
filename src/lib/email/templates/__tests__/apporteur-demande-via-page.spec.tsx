@@ -208,7 +208,7 @@ describe(NOM, () => {
       expect(t).not.toContain(v);
     }
     expect(t).toContain("Cette entreprise a accepté d'être rappelée.");
-    expect(t).toContain("Vous pouvez prendre cette demande jusqu'à 18 h 00.");
+    expect(t).toContain("Vous pouvez prendre cette demande avant qu'Axion-IA.com ne la reprenne.");
     expect(t).toContain("ce n'est pas une pénalité");
     expect(t).not.toMatch(/sans commission|aucun blocage|Rien d'autre ne change/i);
   });
