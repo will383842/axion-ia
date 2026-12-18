@@ -187,6 +187,7 @@ import {
 } from "@/server/content-gen/keyword-selector";
 // B.6 P1.5 P0-4 — Assignment hero image depuis image-bank (read-only).
 import { selectHeroImage } from "@/server/content-gen/images/select-hero-image";
+import { altImageDescriptif } from "@/server/content-gen/chaine/branchement/alt-image-io";
 // B.7 P1.5 P0-6 — Outline SimHash dedup (couche A.3 post-IA).
 import { checkOutlineDedup } from "@/server/content-gen/quality/dedup-guard";
 // #2 2026-06-14 — Dedup sémantique cross-entry (topic-fingerprint Voyage SimHash).
@@ -1428,6 +1429,15 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
             ...(dbJob.anchorVilleSlug ? { anchorVilleSlug: dbJob.anchorVilleSlug } : {}),
             ...(dbJob.anchorRegionSlug ? { anchorRegionSlug: dbJob.anchorRegionSlug } : {}),
           });
+    // Lot 10D : alt descriptif en français (éteint par défaut ; repli sur l'alt du fournisseur).
+    const heroAlt = hero
+      ? await altImageDescriptif({
+          altActuel: hero.alt,
+          ...(output.title ? { titre: output.title } : {}),
+          jobId: contentGenJobId,
+          contentType,
+        })
+      : null;
     if (hero) {
       await logStep(contentGenJobId, "hero_image_assigned", `Hero image (${hero.source})`, {
         source: hero.source,
@@ -2242,7 +2252,7 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
       // + featuredImagePhotographerName/Url (attribution CGU §6, Unsplash uniquement).
       heroImageAssetId: hero?.assetId ?? null,
       heroImageFilePath: hero?.url ?? null,
-      heroImageAlt: hero?.alt ?? null,
+      heroImageAlt: heroAlt,
       heroImageSource: hero?.source ?? null,
       heroImagePhotographerName: hero?.photographerName ?? null,
       heroImagePhotographerUrl: hero?.photographerUrl ?? null,
