@@ -54,9 +54,9 @@
  */
 export type EtatComptesRendusVisio = "active" | "pending_activation";
 
-export function lireEtatComptesRendus(env: {
-  readonly COMPTES_RENDUS_VISIO_ETAT?: string | undefined;
-}): EtatComptesRendusVisio {
+export function lireEtatComptesRendus(
+  env: Readonly<Record<string, string | undefined>>,
+): EtatComptesRendusVisio {
   return env.COMPTES_RENDUS_VISIO_ETAT === "active" ? "active" : "pending_activation";
 }
 
@@ -100,8 +100,9 @@ export interface Preavis {
 
 /**
  * `null` tant que le préavis n'est pas parti : TOUS les clients actifs sont
- * alors refusés. Posé par une PR d'une ligne avec la date relevée dans
- * `email_outbox` (LOTS-EXECUTION §6, PR 8, geste 2).
+ * alors refusés. La valeur réelle est LUE dans `email_outbox` à chaque demande
+ * (`lirePreavis`, `preavis-clients-actifs.ts`) ; cette constante n'est plus que
+ * le repli « rien d'envoyé ».
  */
 export const PREAVIS_SOUS_TRAITANTS: Preavis | null = null;
 
