@@ -56,6 +56,8 @@ export function AdHocDispatchV2({ adminPrefix }: Props) {
     e.preventDefault();
     setLoading(true);
     setRefus(null);
+    // L'ancien lien ne doit pas rester affiché pendant (ni après un refus de) ce nouvel envoi.
+    setLastJobId(null);
     try {
       const result = await dispatchAdHocJob({
         contentType: contentType as Parameters<typeof dispatchAdHocJob>[0]["contentType"],

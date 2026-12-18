@@ -14,6 +14,11 @@ export const MESSAGE_LANCEMENT_REUSSI =
 /** Motif écrit sur le job annulé quand la file n'a pas répondu (sert aussi à le reconnaître). */
 export const MOTIF_FILE_INJOIGNABLE = "File injoignable au lancement";
 
+/** Page de suivi d'un job lancé à la main ; `?deja=1` quand le clic a retrouvé un job déjà lancé. */
+export function cheminSuiviJob(adminPrefix: string, jobId: string, dejaLance: boolean): string {
+  return `/fr/${adminPrefix}/content-gen/jobs/${jobId}${dejaLance ? "?deja=1" : ""}`;
+}
+
 export type ResultatLancement =
   | { readonly ok: true; readonly jobId: string; readonly dejaLance: boolean }
   | { readonly ok: false; readonly message: string };

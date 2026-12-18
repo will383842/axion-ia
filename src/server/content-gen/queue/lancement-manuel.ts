@@ -92,9 +92,18 @@ export async function lancerGenerationManuelle(
   }
 
   const file = new Queue("content-gen", {
-    connection: { url: redisUrl },
+    // Redis injoignable : on abandonne vite (pas de reconnexion infinie, pas d'attente sans fin).
+    connection: {
+      url: redisUrl,
+      connectTimeout: 5000,
+      commandTimeout: 5000,
+      maxRetriesPerRequest: 1,
+      retryStrategy: () => null,
+    },
     defaultJobOptions: CONTENT_GEN_JOB_OPTIONS,
   });
+  // Sans écouteur, une erreur de connexion deviendrait une exception non rattrapée.
+  file.on("error", () => undefined);
   try {
     await file.add("generate", demande.chargeFile(jobId), { jobId: `gen-${jobId}` });
     return { ok: true, jobId, dejaLance: false };

@@ -34,6 +34,8 @@ import { enqueueDirectGen } from "@/server/actions/content-gen/enqueue";
 import { regenerateTier1Corpus } from "@/server/actions/content-gen/regenerate";
 import { getCityCoverageProgress, getOrchestratorStats } from "@/server/actions/content-gen/geo";
 import type { ContentType, SearchIntent } from "../../../../../../../prisma/generated/client";
+import { cheminSuiviJob } from "@/server/content-gen/queue/lancement-manuel-messages";
+import { BoutonLancer } from "@/components/admin/content-gen/BoutonLancer";
 import { FormulaireAvecRefus } from "@/components/admin/content-gen/FormulaireAvecRefus";
 import type { ResultatAction } from "@/server/actions/content-gen/_roles";
 import { ConfirmSubmitButton } from "@/components/admin/ui/ConfirmSubmitButton";
@@ -72,7 +74,7 @@ export async function ContentGenDashboardV2({ adminPrefix }: Props): Promise<Rea
     });
     // On ne quitte la page qu'en cas de succès : un refus reste affiché sous le formulaire.
     if (!result.ok) return result;
-    redirect(`/fr/${adminPrefix}/content-gen/jobs/${result.jobId}`);
+    redirect(cheminSuiviJob(adminPrefix, result.jobId, result.dejaLance));
   }
 
   // Régénération EN PLACE (2026-06-22) — relance les N articles tier-1 les plus
@@ -581,9 +583,7 @@ export function QuickGenForm({
           className="admin-input"
         />
       ))}
-      <AdminButton type="submit" iconAfter={ArrowRight}>
-        Lancer
-      </AdminButton>
+      <BoutonLancer />
     </FormulaireAvecRefus>
   );
 }

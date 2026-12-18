@@ -10,6 +10,7 @@ import {
   libelleTypeContenu,
 } from "@/components/admin/content-gen/template-labels";
 import { redirect } from "next/navigation";
+import { cheminSuiviJob } from "@/server/content-gen/queue/lancement-manuel-messages";
 import { FormulaireAvecRefus } from "@/components/admin/content-gen/FormulaireAvecRefus";
 import type { ResultatAction } from "@/server/actions/content-gen/_roles";
 import { enqueueDirectGen } from "@/server/actions/content-gen/enqueue";
@@ -111,7 +112,7 @@ export function TemplatesEditV2({
     });
     if (!res.ok) return res;
     // Succès : on va voir le job lancé (avant, rien ne se passait à l'écran).
-    redirect(`/fr/${adminPrefix}/content-gen/jobs/${res.jobId}`);
+    redirect(cheminSuiviJob(adminPrefix, res.jobId, res.dejaLance));
   }
 
   async function restaurer(historyId: string) {

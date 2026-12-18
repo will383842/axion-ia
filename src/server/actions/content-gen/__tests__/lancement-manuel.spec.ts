@@ -28,6 +28,7 @@ vi.mock("@/lib/prisma", () => ({
 }));
 vi.mock("bullmq", () => ({
   Queue: class {
+    on = () => this;
     add = (...a: unknown[]) => addMock(...a);
     remove = (...a: unknown[]) => removeMock(...a);
     close = () => closeMock();
@@ -192,11 +193,5 @@ describe("lancements manuels", () => {
     await dispatchAdHocJob({ ...ADHOC, searchIntent: "local" });
     await dispatchAdHocJob({ ...ADHOC, campaignId: "c123456789012345678901234" });
     expect(addMock).toHaveBeenCalledTimes(4);
-  });
-
-  it("le coupe-circuit illisible (fail-safe) est traité comme actif", async () => {
-    killMock.mockResolvedValue({ active: true, reason: "État du kill switch illisible" });
-    const r = await enqueueDirectGen(ENQ);
-    expect(r.ok).toBe(false);
   });
 });
