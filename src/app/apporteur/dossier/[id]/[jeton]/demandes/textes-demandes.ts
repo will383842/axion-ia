@@ -27,7 +27,7 @@ export const TEXTES_DEMANDES = {
     `Vous confirmez avoir parlé à ${entreprise} (pas seulement laissé un message) ?`,
   confirmerOui: "Oui, je lui ai parlé",
   annuler: "Annuler",
-  pasDeReponse: "Pas de réponse ? Ne cliquez pas sur « J'ai parlé au client ».",
+  pasDeReponse: "Pas de réponse ? Cliquez sur « J'ai essayé, pas de réponse », pas sur celui-ci.",
   essaiNote: (jjmm: string, heure: string) =>
     `Noté : vous avez essayé le ${jjmm} à ${heure}. Axion-IA.com rappellera le client.`,
   sousBouton:

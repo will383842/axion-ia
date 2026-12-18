@@ -32,7 +32,6 @@ export function BoutonRappel({
           <input type="hidden" name="id" value={id} />
           <input type="hidden" name="jeton" value={jeton} />
           <input type="hidden" name="demandeId" value={demandeId} />
-          <p className="text-fg-soft mb-2 text-[16px]">{T.pasDeReponse}</p>
           <p className="text-[16px]">{T.confirmer(entreprise)}</p>
           <div className="mt-2 flex flex-wrap items-center gap-4">
             <button
@@ -51,6 +50,9 @@ export function BoutonRappel({
           <p className="text-fg-soft mt-2 text-[14px]">{T.sousBouton}</p>
         </form>
       </details>
+      {avecEssai && !essaiAt ? (
+        <p className="text-fg-soft mt-2 text-[16px]">{T.pasDeReponse}</p>
+      ) : null}
       {avecEssai && essaiAt ? (
         <p className="text-fg mt-2 text-[16px] font-semibold">
           {T.essaiNote(jjmm(essaiAt), hhmm(essaiAt))}

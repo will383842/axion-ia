@@ -205,7 +205,9 @@ describe("[DEM-1e] le bouton « J'ai parlé au client »", () => {
     expect(t).toContain("Oui, je lui ai parlé");
     expect(t).toContain("Annuler");
     expect(t).toContain("J'ai essayé, pas de réponse");
-    expect(t).toContain("Pas de réponse ? Ne cliquez pas sur « J'ai parlé au client ».");
+    expect(t).toContain(
+      "Pas de réponse ? Cliquez sur « J'ai essayé, pas de réponse », pas sur celui-ci.",
+    );
     expect(t).not.toContain("Axion-IA.com rappellera le client.");
     expect(t).toContain(
       "Ce clic évite un double appel. Ce n'est pas une déclaration : pour que l'entreprise vous soit attribuée, déclarez-la depuis votre espace.",
@@ -214,6 +216,9 @@ describe("[DEM-1e] le bouton « J'ai parlé au client »", () => {
     const detail = /<details[\s\S]*<\/details>/.exec(html)![0];
     expect(texte(detail)).toContain("Ce clic évite un double appel.");
     expect(texte(html.replace(detail, ""))).not.toContain("Ce clic évite un double appel.");
+    // La consigne est visible AVANT le clic : hors du détail, sous le bouton.
+    expect(texte(detail)).not.toContain("Pas de réponse ?");
+    expect(texte(html.replace(detail, ""))).toContain("Pas de réponse ? Cliquez sur");
     expect(html).toContain('name="demandeId"');
     expect(html).toContain('name="jeton"');
   });
