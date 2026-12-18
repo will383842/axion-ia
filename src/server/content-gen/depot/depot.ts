@@ -34,7 +34,12 @@ import {
   type LigneVerdictEcrite,
 } from "../porte-qualite/observation";
 import { evaluerPorte } from "../porte-qualite/porte";
-import { chargeUtilePlan365, cleIdempotencePlan365, preControleSujet } from "../plan-365/plan-365";
+import {
+  chargeUtilePlan365,
+  cleIdempotencePlan365,
+  preControleSujet,
+  type AutrePagePubliee,
+} from "../plan-365/plan-365";
 import type { SujetPlan365 } from "../plan-365/types";
 import { apportsAConserver, retirerMarqueursApport } from "../porte-qualite/apports";
 import { injectInternalLinks } from "../links/internal-link-catalog";
@@ -64,6 +69,8 @@ export interface PortsDepot {
   /** Job portant déjà cette clé d'idempotence, quel que soit son état (même annulé). */
   readonly jobExistant: (cle: string) => Promise<{ id: string; status: string } | null>;
   readonly articlesPublies: () => Promise<ReadonlyArray<{ titre: string; slug: string }>>;
+  /** FAQ publiée, glossaire, guides (facultatif). */
+  readonly autresPages?: () => Promise<ReadonlyArray<AutrePagePubliee>>;
   /** Doublons de titre avec les jobs récents (même contrôle que la génération, gratuit). */
   readonly doublonJobs: (
     titre: string,
@@ -193,7 +200,11 @@ export async function preparerDepot(
   // doublon avec un article publié).
   const publies = await ports.articlesPublies();
   const autorise = ports.financementPublicAutorise();
-  const pre = preControleSujet(sujet, publies, { financementPublicAutorise: autorise });
+  const autresPages = ports.autresPages ? await ports.autresPages() : [];
+  const pre = preControleSujet(sujet, publies, {
+    financementPublicAutorise: autorise,
+    autresPages,
+  });
   if (pre)
     return refus(sujet.id, cle, [`sujet écarté (${pre.code}) : ${pre.detail}`], avertissements);
   if (publies.some((p) => p.slug === article.slug)) {

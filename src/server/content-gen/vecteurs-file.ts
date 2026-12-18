@@ -18,8 +18,11 @@ import { embedVoyageBatch, VOYAGE_EMBEDDING_DIMENSION } from "./dedup/voyage-emb
 
 /** Textes par appel Voyage (plafond API 128 ; 64 garde chaque requête loin des limites de jetons). */
 export const TAILLE_LOT = 64;
-/** Au plafond, le cache est vidé (≈ 8 Ko par vecteur : 2 000 ≈ 16 Mo). */
-export const CACHE_MAX = 2000;
+/**
+ * Au plafond, le cache est vidé (≈ 8 Ko par vecteur : 7 000 ≈ 56 Mo). Doit rester ≥
+ * 2 × (FAQ_MAX + FILE_MAX) de porte-qualite-contexte-reel-io.ts (verrouillé par un test).
+ */
+export const CACHE_MAX = 7000;
 
 const cache = new Map<string, ReadonlyArray<number>>();
 

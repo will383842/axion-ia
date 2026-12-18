@@ -18,6 +18,7 @@ import { checkDedup, checkOutlineDedup } from "../quality/dedup-guard";
 import { checkDoctrine, financementPublicAutoriseAujourdhui } from "../quality/doctrine-check";
 import { CLE_CONFIG_PORTE } from "../porte-qualite/observation";
 import { chargeUtilePlan365 } from "../plan-365/plan-365";
+import { lireAutresPages } from "../plan-365/controle-doublon-io";
 import { selectHeroImage } from "../images/select-hero-image";
 import { decisionFactCheckClaude } from "../fact-check/fact-check-claude";
 import { MARQUEUR_FACT_CHECK_CLAUDE } from "../fact-check/fact-check-claude-drapeau";
@@ -80,6 +81,7 @@ export function creerPortsDepot(): PortsDepot {
       });
       return lignes.map((l) => ({ titre: l.title, slug: l.slug }));
     },
+    autresPages: lireAutresPages,
     doublonJobs: async (titre, motCle, excludeJobId) => {
       const r = await checkDedup({
         title: titre,
