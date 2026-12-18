@@ -154,7 +154,7 @@ export async function ReviewQueueListV2({
               {r.status === "pending" ? (
                 <>
                   {typeof r.jobQualityScore === "number" && r.jobQualityScore < seuilMin ? (
-                    <span className="admin-text-muted" title={`Note sous le seuil (${seuilMin})`}>
+                    <span className="admin-meta" title={`Note sous le seuil (${seuilMin})`}>
                       Sous le seuil ({seuilMin}) — voir le détail
                     </span>
                   ) : (
