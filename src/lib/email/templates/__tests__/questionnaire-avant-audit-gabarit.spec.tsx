@@ -189,3 +189,41 @@ describe("ordre et interdits", () => {
     expect(liens(avec)).toBe(liens((await rendre()).html));
   });
 });
+
+describe("bloc « Vos devis »", () => {
+  const LIEN_DEVIS = "https://axion-ia.com/fr/portail/signer/jeton-secret-0123456789";
+
+  it("numéro, montant TTC et bouton « Voir et signer en ligne » vers le lien", async () => {
+    const { html } = await rendre({
+      devisASigner: [{ numero: "DEV-2026-001", montantTtcCents: 120000, lien: LIEN_DEVIS }],
+    });
+    expect(html).toContain("VOS DEVIS");
+    expect(html).toContain("DEV-2026-001");
+    expect(html).toContain("Voir et signer en ligne");
+    expect(html).toContain(LIEN_DEVIS);
+    expect(html).toMatch(/1\s?200,00\s?€\s?TTC/);
+  });
+
+  it("l'aperçu porte un lien factice « #apercu »", async () => {
+    const { html } = await rendre({
+      devisASigner: [{ numero: "DEV-1", montantTtcCents: 100, lien: "#apercu" }],
+    });
+    expect(html).toContain('href="#apercu"');
+  });
+
+  it("une charge forgée est ignorée (lien javascript:, pas de numéro)", async () => {
+    const { html } = await rendre({
+      devisASigner: [
+        { numero: "X", montantTtcCents: 1, lien: "javascript:alert(1)" },
+        { numero: "", montantTtcCents: 1, lien: LIEN_DEVIS },
+      ],
+    });
+    expect(html).not.toContain("VOS DEVIS");
+    expect(html).not.toContain("javascript:");
+  });
+
+  it("sans devis : aucun bloc", async () => {
+    const { html } = await rendre();
+    expect(html).not.toContain("VOS DEVIS");
+  });
+});

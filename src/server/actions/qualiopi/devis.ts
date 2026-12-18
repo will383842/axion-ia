@@ -20,7 +20,6 @@ import { proposerPlansApresAcceptation } from "@/server/qualiopi/devis/proposer-
 import * as Sentry from "@sentry/nextjs";
 import type { Prisma } from "../../../../prisma/generated/client";
 import { masquerLienSignaturePayload } from "@/server/email/masquer-lien-signature-payload";
-import React from "react";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import {
@@ -28,11 +27,6 @@ import {
   requireHabilitation,
   logQualiopiActivity,
 } from "@/server/actions/qualiopi/_guards";
-import { computeTotauxFacture, TAUX_TVA_STANDARD } from "@/server/qualiopi/legal/tva";
-import {
-  raisonEcheancierRefuse,
-  TITRE_ECHEANCIER,
-} from "@/server/qualiopi/devis/assistant/conditions-prix-unique";
 import { refusFraisJourneeIa } from "@/server/qualiopi/devis/journee-ia-sans-deplacement";
 import { nextNumero } from "@/server/qualiopi/numbering/allocate";
 import { withNumberRetry } from "@/server/qualiopi/numbering/retry";
@@ -48,16 +42,12 @@ import {
   projetOuvrableDuClient,
   recopierLienProjet,
 } from "@/server/qualiopi/crm/devis-projet";
-import { generateDocument } from "@/server/qualiopi/documents/documents-service";
 import { emettreDevisSigne, transactionDevisSigne } from "@/server/partners-sync/producteurs/devis";
 import { faireMonterLesFichesDesDevisSignes } from "@/features/dossier-client/devis-signe-fait-client";
 import { bandeauPourLeRole } from "@/server/partners/client-attributions";
 import { sirenDuClient } from "@/lib/siret";
-import { DevisPdf, type DevisData } from "@/server/qualiopi/documents/templates/devis";
 import {
-  MSG_VERSION_REMPLACEE_ACCEPTEE,
   MSG_VERSION_REMPLACEE_SIGNEE_ENTRE_TEMPS,
-  versionRemplaceeBloqueEmission,
   VersionRemplaceeSigneeEntreTempsError,
 } from "@/server/qualiopi/devis/version-remplacee";
 import { pasSigneParLeClient } from "@/server/qualiopi/devis/pas-signe-par-le-client";
@@ -65,39 +55,31 @@ import {
   SELECT_SIGNATURES_PIECE,
   signatureClientDuDevis,
 } from "@/server/qualiopi/devis/signature-client-du-devis";
-import { formulesActives } from "@/server/qualiopi/devis/interrupteur-formules";
-import { offreDevisV1 } from "@/server/qualiopi/devis/offre-devis";
-import { refusReglesFormules } from "@/server/qualiopi/devis/regles-commerciales";
 import {
   CLE_SUJET_CHOISI,
   contenuEmailDevis,
   messageEntreeSchema,
   objetEntreeSchema,
 } from "@/server/qualiopi/devis/contenu-email-devis";
-import {
-  donneesPdfDevis,
-  lireContextePdfDevis,
-  OffreDevisInvalideError,
-} from "@/server/qualiopi/documents/donnees-pdf-devis";
-import { publicUrl } from "@/lib/public-url";
 import { resoudreMode } from "@/server/email/outbox-service";
-import {
-  marquerDevisEnvoye,
-  prendreVerrouEnvoiDevis,
-} from "@/server/qualiopi/devis/marquer-devis-envoye";
+import { marquerDevisEnvoye } from "@/server/qualiopi/devis/marquer-devis-envoye";
 import {
   emailDevisEnAttente,
   GABARIT_DEVIS_ENVOI,
   MSG_EMAIL_EN_ATTENTE_MODIF,
 } from "@/server/qualiopi/devis/email-devis-en-attente";
 import { CLE_MARQUEUR } from "@/server/qualiopi/documents/signature/lien-a-l-envoi";
-import {
-  creerTokenDocument,
-  revoquerTokensDocument,
-} from "@/server/qualiopi/documents/signature/token-document";
+import { revoquerTokensDocument } from "@/server/qualiopi/documents/signature/token-document";
 import { sendTelegram } from "@/lib/telegram";
 import { enqueueEmail } from "@/server/queue/queues";
 import type { MotifRetenue } from "@/server/email/verdict-envoi";
+import {
+  EnvoiRefuse,
+  emettreLienSignature,
+  MSG_MAIN_PROPRE,
+  MSG_RIEN_NE_PART,
+  preparerDevisPourEnvoi,
+} from "@/server/qualiopi/devis/preparer-envoi-devis";
 import { genererConventionAction } from "@/server/actions/qualiopi/documents";
 
 type ActionResult<T> = { data: T } | { error: string };
@@ -254,44 +236,9 @@ export async function createDevisAction(
   return { data: { id: created.id, numero: created.numero } };
 }
 
-/** Désignations des lignes d'un devis lues dans la colonne JSON (valeurs inattendues ignorées). */
-function designationsDesLignes(lignes: unknown): Array<{ designation: string }> {
-  if (!Array.isArray(lignes)) return [];
-  return lignes.flatMap((l) =>
-    l !== null &&
-    typeof l === "object" &&
-    typeof (l as { designation?: unknown }).designation === "string"
-      ? [{ designation: (l as { designation: string }).designation }]
-      : [],
-  );
-}
-
-/** Refus d'envoi : le message est celui affiché à l'admin ; `motif` (code court) va au journal. */
-class EnvoiRefuse extends Error {
-  constructor(
-    message: string,
-    readonly motif: string,
-  ) {
-    super(message);
-  }
-}
-/** Le verrou d'envoi de ce devis est déjà pris (autre clic, autre onglet). */
-class EnvoiDejaEnCours extends EnvoiRefuse {}
 /** Le courriel n'est PAS parti (retenu, corbeille ou file indisponible, essai bloqué, exception). */
 class EnvoiNonParti extends EnvoiRefuse {}
 
-const MSG_RIEN_NE_PART = "Rien n'est parti ; le devis reste en brouillon.";
-const MSG_PAS_EMAIL = `Ce client n'a pas d'adresse e-mail de contact. Ajoutez-la sur sa fiche, puis renvoyez le devis. ${MSG_RIEN_NE_PART}`;
-/** Ajoutée aux refus d'un devis CLASSIQUE seulement : un devis à formules se signe en ligne. */
-const MSG_MAIN_PROPRE =
-  " Si vous remettez le devis en main propre, utilisez « Remis en main propre » sur la fiche du devis.";
-const MSG_PDF_RATE = `Le PDF du devis n'a pas pu être créé. ${MSG_RIEN_NE_PART} Réessayez dans un instant.`;
-const MSG_VERROU =
-  "Cet envoi est déjà en cours. Patientez quelques secondes, puis rechargez la page.";
-const MSG_DEJA_ENVOYE =
-  "Ce devis a déjà été envoyé : rien n'a été renvoyé. Pour le transmettre de nouveau, utilisez « Renvoyer par email ».";
-const MSG_DEJA_GARE =
-  "Un e-mail de ce devis attend dans « E-mails à valider » ou est en cours d'envoi. S'il est encore à valider, approuvez-le ou refusez-le ; s'il est en cours d'envoi, patientez quelques minutes puis rechargez la page ; si rien ne change au bout d'une heure, voyez la page « E-mails envoyés » de la console. Rien n'est parti ; le devis reste en brouillon.";
 const MSG_CORBEILLE =
   "La corbeille « E-mails à valider » est indisponible : rien n'est parti ; le devis reste en brouillon. Réessayez quand l'alerte est levée.";
 const MSG_ESSAI =
@@ -302,7 +249,6 @@ const MSG_REGLE_CHANGEE =
   "La règle d'envoi a changé pendant l'envoi : l'e-mail n'est pas parti et le devis reste en brouillon. Réessayez.";
 const MSG_GARE =
   "L'e-mail attend votre validation dans Emails, À valider. Le devis reste en brouillon et aucun lien de signature n'existe tant que l'e-mail n'est pas parti.";
-const MSG_JETON = `Le lien de signature n'a pas pu être créé. ${MSG_RIEN_NE_PART} Réessayez dans un instant.`;
 const MSG_APRES_COURRIEL =
   "L'e-mail est parti (ou attend validation), mais le devis n'a pas pu être marqué envoyé. Ne le renvoyez pas : prévenez le support technique.";
 
@@ -390,228 +336,22 @@ export async function sendDevisAction(
   try {
     const resultat = await prisma.$transaction(
       async (tx) => {
-        // ── 1. Verrou consultatif non bloquant : un 2e envoi simultané est refusé sans attendre.
-        if (!(await prendreVerrouEnvoiDevis(tx, devisId)))
-          throw new EnvoiDejaEnCours(MSG_VERROU, "verrou_pris");
-
-        // ── 2. Relecture DANS la transaction, puis gardes dans l'ordre.
-        const devis = await tx.devis.findUnique({
-          where: { id: devisId },
-          select: {
-            id: true,
-            numero: true,
-            clientId: true,
-            statut: true,
-            // Version lue : l'écriture finale exige qu'elle n'ait pas bougé pendant le PDF.
-            updatedAt: true,
-            lignes: true,
-            // Journée IA : le prix comprend le déplacement (CGV art. 47.5).
-            journeeIa: true,
-            activite: true,
-            refClient: true,
-            replacesDevisId: true,
-            // Devis à formules : l'envoi est refusé tant que la signature des formules n'existe pas.
-            offre: true,
-            // Avec `offre` : un devis CLASSIQUE n'a ni offre ni empreinte (message de refus).
-            offreSha256: true,
-            // Texte imprimé sur le PDF (devis classique) : sans lui, il disparaîtrait de la pièce envoyée.
-            conditionsParticulieres: true,
-            // Pièce de la version REMPLACÉE : son lien de signature doit mourir avec
-            // elle (voir l'écriture plus bas).
-            replacesDevis: { select: { statut: true, documentGenereId: true } },
-            financementSuggere: true,
-            montantTotalHtCents: true,
-            montantOpcoEstimeCents: true,
-            resteAChargeCents: true,
-            dateValidite: true,
-            client: {
-              select: {
-                // 🔴 2026-08-25, cahier D4-3 — sans `type`, le devis d'un particulier
-                // s'intitulait « Raison sociale : Prenom Nom » et lui opposait une
-                // clause sur « toutes conditions d'achat du client », qu'il n'a pas.
-                type: true,
-                raisonSociale: true,
-                siret: true,
-                adresse: true,
-                adresseRue: true,
-                adresseCodePostal: true,
-                adresseVille: true,
-                contactNom: true,
-                // Salutation « Bonjour Madame Dupont, » (B4) : champs saisis à part, jamais découpés.
-                contactCivilite: true,
-                contactPrenom: true,
-                contactNomFamille: true,
-                contactEmail: true,
-                // 🔴 Repris comme QUALITÉ figée du signataire (opposabilité du POUVOIR de
-                // signer au moment de l'engagement).
-                contactFonction: true,
-              },
-            },
+        // ── 1 à 3. Verrou, gardes, données et PDF : `preparerDevisPourEnvoi` (partagé avec le questionnaire).
+        const prep = await preparerDevisPourEnvoi(tx, devisId, etat, {
+          controleContenu: (d) => {
+            if (optsOk === undefined) return;
+            const controle = contenuEmailDevis({
+              devis: d,
+              client: d.client,
+              ...(optsOk.messagePersonnalise !== undefined
+                ? { message: optsOk.messagePersonnalise }
+                : {}),
+              ...(optsOk.sujet !== undefined ? { sujet: optsOk.sujet } : {}),
+            });
+            if (!controle.ok) throw new EnvoiRefuse(controle.error, "contenu_invalide");
           },
         });
-        if (!devis) throw new EnvoiRefuse("Devis introuvable", "introuvable");
-        etat.numeroDevis = devis.numero;
-
-        // (a) Seul un BROUILLON s'envoie. Le renvoi d'un devis déjà émis passe par
-        // envoyerDevisEmailAction (e-mail seul, pas de nouveau lien).
-        if (devis.statut === "envoye") throw new EnvoiRefuse(MSG_DEJA_ENVOYE, "deja_envoye");
-        if (devis.statut !== "brouillon") {
-          throw new EnvoiRefuse(
-            `Seul un devis en brouillon peut être envoyé (statut actuel : ${devis.statut}).`,
-            "statut_non_brouillon",
-          );
-        }
-        // (a ter) Journée IA : un devis d'avant (ou une révision qui en recopie les lignes) peut
-        // porter une ligne de frais de déplacement ; elle ne part jamais chez le client.
-        if (devis.journeeIa === true) {
-          const refus = refusFraisJourneeIa(designationsDesLignes(devis.lignes));
-          if (refus !== null) throw new EnvoiRefuse(refus, "journee_ia_frais_deplacement");
-        }
-        // (a bis) Révision : la version remplacée ne doit être ni signée par le client, ni
-        // acceptée, ni transformée — relu ICI, avant tout effet externe (PDF, jeton, courriel).
-        if (
-          await versionRemplaceeBloqueEmission(tx, {
-            replacesDevisId: devis.replacesDevisId,
-            statutRemplace: devis.replacesDevis?.statut,
-          })
-        ) {
-          throw new EnvoiRefuse(MSG_VERSION_REMPLACEE_ACCEPTEE, "version_remplacee_signee");
-        }
-        // (b) Devis à formules : l'interrupteur `qualiopi.devis_formules.actif` doit être allumé.
-        // Éteint, le PDF ignorerait l'offre et le client recevrait un devis classique vide.
-        const aFormules = devis.offre !== null && devis.offre !== undefined;
-        // L'interrupteur n'est lu qu'UNE fois ici : la valeur est transmise au PDF plus bas
-        // (jamais deux lectures qui pourraient diverger entre la garde et le rendu).
-        const formulesOk = aFormules
-          ? await formulesActives(undefined, { clientId: devis.clientId, tx })
-          : false;
-        if (aFormules && !formulesOk) {
-          throw new EnvoiRefuse(
-            "Ce devis à formules ne peut pas être envoyé tant que les devis à formules sont désactivés dans la configuration. Gardez-le en brouillon.",
-            "formules_eteintes",
-          );
-        }
-        // (b bis) D4/D6, côté serveur : pas de formules pour un particulier, indemnité de sortie
-        // à zéro. Refus AVANT tout PDF, jeton ou courriel. Une offre illisible garde son message
-        // dédié (`offre_invalide`, plus bas) : on ne la juge pas ici.
-        if (aFormules) {
-          const o = offreDevisV1.safeParse(devis.offre);
-          if (o.success) {
-            const msg = refusReglesFormules(o.data, devis.client.type);
-            if (msg) throw new EnvoiRefuse(msg, "regle_formules");
-          }
-        }
-        // (c) Un devis CLASSIQUE à 0,00 € ne part pas en signature (le garde du formulaire ne
-        // protège rien : l'action est appelable depuis un onglet resté ouvert). Un devis à
-        // formules n'a pas de total de lignes : ses formules sont contrôlées plus bas.
-        if (!aFormules && devis.montantTotalHtCents <= 0) {
-          throw new EnvoiRefuse(
-            "Devis à 0,00 € HT : chiffrez les lignes avant l'envoi (une offre sans prix ferme ne pré-remplit aucun montant).",
-            "total_nul",
-          );
-        }
-        // (d) TOUS les devis : sans e-mail de contact, ni courriel ni lien de signature.
-        const contactEmail = devis.client.contactEmail;
-        const classique = devis.offre === null && devis.offreSha256 === null;
-        if (!contactEmail) {
-          throw new EnvoiRefuse(
-            classique ? MSG_PAS_EMAIL + MSG_MAIN_PROPRE : MSG_PAS_EMAIL,
-            "pas_email",
-          );
-        }
-        // (e) Un courriel de ce devis attend déjà dans la corbeille : pas de doublon.
-        // « À valider » ET « approuvé » (en cours d'envoi) : dans les deux cas un e-mail attend.
-        const dejaGare = await emailDevisEnAttente(tx, devisId);
-        if (dejaGare) throw new EnvoiRefuse(MSG_DEJA_GARE, "deja_gare");
-
-        // Objet et message du fondateur relus ICI, avant tout effet externe (PDF, jeton, courriel).
-        if (optsOk !== undefined) {
-          const controle = contenuEmailDevis({
-            devis,
-            client: devis.client,
-            ...(optsOk.messagePersonnalise !== undefined
-              ? { message: optsOk.messagePersonnalise }
-              : {}),
-            ...(optsOk.sujet !== undefined ? { sujet: optsOk.sujet } : {}),
-          });
-          if (!controle.ok) throw new EnvoiRefuse(controle.error, "contenu_invalide");
-        }
-
-        // Données du PDF : même fonction pure que l'aperçu du brouillon.
-        let data: DevisData;
-        try {
-          const contexte = await lireContextePdfDevis(formulesOk);
-          data = donneesPdfDevis(devis, contexte, new Date());
-        } catch (err) {
-          // Offre illisible : le message dit QUOI corriger, pas « PDF non créé ».
-          if (err instanceof OffreDevisInvalideError) {
-            throw new EnvoiRefuse(err.message, "offre_invalide");
-          }
-          console.warn("[sendDevisAction] données du PDF devis non construites", err);
-          throw new EnvoiRefuse(MSG_PDF_RATE, "pdf_rate");
-        }
-        // Échéancier de l'assistant : jamais un PDF dont les versements ≠ le total TTC imprimé.
-        const raisonEcheancier = data.conditionsParticulieres?.startsWith(TITRE_ECHEANCIER)
-          ? raisonEcheancierRefuse(
-              data.conditionsParticulieres,
-              computeTotauxFacture(
-                data.lignes,
-                data.regimeTva,
-                data.tauxTvaStandardPercent ?? TAUX_TVA_STANDARD,
-              ).totalTtcCents,
-              data.regimeTva,
-            )
-          : null;
-        if (raisonEcheancier !== null) {
-          throw new EnvoiRefuse(raisonEcheancier, "echeancier_incoherent");
-        }
-        if (aFormules) {
-          // Interrupteur allumé et offre présente : le PDF DOIT porter les formules.
-          if (data.formules === undefined) {
-            throw new EnvoiRefuse(
-              "Les formules du devis n'ont pas pu être construites : envoi refusé.",
-              "formules_absentes",
-            );
-          }
-          // Remise 100 % — une formule dont le TOTAL est <= 0 est refusée si l'abonnement n'a
-          // aucune période, OU si UNE SEULE période a une mensualité nette <= 0 : le client
-          // choisit sa période, une période à 0 €/mois est un engagement ferme à zéro euro.
-          const formuleVide = data.formules.formules.some((f) => {
-            if (f.totalHtCents > 0) return false;
-            const periodes = f.abonnement?.periodes ?? [];
-            return periodes.length === 0 || periodes.some((p) => p.mensuelNetHtCents <= 0);
-          });
-          if (formuleVide) {
-            throw new EnvoiRefuse(
-              "Une formule du devis est à 0,00 € HT sans mensualité (ou avec une période à 0 €/mois) : chiffrez-la avant l'envoi.",
-              "formule_vide",
-            );
-          }
-        }
-
-        // ── 3. PDF — un échec refuse l'envoi (tous les devis). La pièce numérotée déjà
-        // produite reste telle quelle : rien n'est effacé.
-        let pdfCle: string;
-        let pieceId: string;
-        try {
-          const yearGeneration = new Date().getFullYear();
-          const doc = await generateDocument({
-            type: "devis",
-            // Élément PRÉ-CONSTRUIT : le PDF affiche le numéro du Devis CRM.
-            element: React.createElement(DevisPdf, { data }),
-            identite: data.identite,
-            refs: { clientId: devis.clientId },
-          });
-          if (!doc.id) throw new Error("pièce sans identifiant");
-          // Clé R2 stable (l'URL signée retournée expire en 900 s — on stocke la clé).
-          pdfCle = `documents/${yearGeneration}/devis/${doc.numero}.pdf`;
-          pieceId = doc.id;
-          etat.fichierPdfUrl = pdfCle;
-          etat.documentGenereId = pieceId;
-        } catch (err) {
-          console.warn("[sendDevisAction] génération PDF devis échouée", err);
-          throw new EnvoiRefuse(MSG_PDF_RATE, "pdf_rate");
-        }
+        const { devis, data, pdfCle, pieceId, contactEmail, classique } = prep;
 
         // ── 4. Mode d'envoi, décidé AVANT tout jeton (B2, PR 3).
         //   - validation : l'e-mail est garé SANS lien ; la ligne porte un marqueur, le jeton naît
@@ -623,32 +363,9 @@ export async function sendDevisAction(
         const mode = await resoudreMode(GABARIT_DEVIS_ENVOI, devis.clientId);
         const parValidation = mode === "validation";
 
-        // ── 4 bis. Lien de signature MAISON « bon pour accord » (jeton `/portail/signer/`).
-        // Un devis sans lien de signature ne sert à rien : un échec refuse l'envoi.
-        // ⚠️ DocuSeal n'émet plus rien (30/07/2026) : `docusealSubmissionId` et
-        // `docusealEmbedUrl` restent en base pour les anciens devis, sans nouvelle écriture.
         let signatureUrl: string | undefined;
         if (!parValidation) {
-          try {
-            const { token } = await creerTokenDocument({
-              documentGenereId: pieceId,
-              // Le client est la partie qui reçoit le lien — l'organisme contresigne depuis la
-              // console, authentifié, et n'a donc jamais de jeton.
-              partie: "client",
-              // 🔴 Identité résolue depuis la FICHE CLIENT, côté serveur, et figée.
-              signataireNom: devis.client.contactNom ?? devis.client.raisonSociale,
-              signataireEmail: contactEmail,
-              signataireQualite: devis.client.contactFonction,
-              // La date de validité borne le lien : tenir une offre ferme au-delà n'aurait aucun sens.
-              borneMetier: devis.dateValidite,
-            });
-            signatureUrl = publicUrl(`/fr/portail/signer/${token}`).toString();
-          } catch (err) {
-            // Aucune donnée client dans le journal : le détail reste dans les logs serveur.
-            console.warn("[sendDevisAction] émission du lien de signature échouée", err);
-            throw new EnvoiRefuse(MSG_JETON, "jeton_rate");
-          }
-          etat.jetonCree = true;
+          signatureUrl = await emettreLienSignature(devis, pieceId, contactEmail, etat);
         }
 
         // ── 5. Courriel : DERNIER effet externe, AVANT toute écriture. En validation : « parti »

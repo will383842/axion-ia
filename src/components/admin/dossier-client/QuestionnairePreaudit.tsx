@@ -116,6 +116,16 @@ export async function QuestionnairePreaudit(props: {
     pieces: ReadonlyArray<{ titre: string; taille: number }>;
     erreur: string | null;
   };
+  /**
+   * Les devis du client à signer dans le MÊME e-mail (préparés par la page, côté serveur). Absent ou
+   * sans devis : aucune case. Rien n'est coché par défaut.
+   */
+  devis?: {
+    joignables: ReadonlyArray<{ id: string; numero: string; montantHtCents: number }>;
+    coches: readonly string[];
+    blocs: ReadonlyArray<{ numero: string; montantTtcCents: number; lien: string }>;
+    erreur: string | null;
+  };
   /** Saisies de l'aperçu (`?pa_email=&pa_prenom=&pa_date=&pa_lieu=`). */
   apercu: {
     email: string;
@@ -131,6 +141,7 @@ export async function QuestionnairePreaudit(props: {
   const { rencontreId, clientId, questionnaireId } = props;
   // Sans la prop (appelants anciens) : aucune fiche proposée, aucune pièce jointe.
   const fiches = props.fiches ?? { joignables: [], cochees: [], pieces: [], erreur: null };
+  const devis = props.devis ?? { joignables: [], coches: [], blocs: [], erreur: null };
   // Le champ caché qui dit aux actions quel questionnaire est visé (rendez-vous, sinon fiche).
   const cible =
     rencontreId !== undefined
@@ -223,7 +234,15 @@ export async function QuestionnairePreaudit(props: {
   if (q !== null && ap !== null && ap.email !== "") {
     try {
       const audit = { dateAudit, lieuAudit };
-      const m = await apercuEnvoi(q.id, ap.email, ap.prenom, audit, texteSaisi, fiches.pieces);
+      const m = await apercuEnvoi(
+        q.id,
+        ap.email,
+        ap.prenom,
+        audit,
+        texteSaisi,
+        fiches.pieces,
+        devis.blocs,
+      );
       apercuMail = { sujet: m.subject, html: m.html };
       apercusDuSuivi = (
         await apercusSuivi(q.id, ap.email, ap.prenom, {
@@ -414,6 +433,45 @@ export async function QuestionnairePreaudit(props: {
                 ))}
               </fieldset>
             ) : null}
+            {devis.joignables.length > 0 ? (
+              <fieldset
+                className="flex w-full flex-col gap-[var(--space-admin-1)]"
+                data-bloc="devis-joints"
+              >
+                <legend className={mutedCls}>
+                  Devis à signer dans cet e-mail (bouton « Voir et signer en ligne » + PDF joint)
+                </legend>
+                {devis.joignables.map((d) => (
+                  <label
+                    key={d.id}
+                    className="flex items-start gap-[var(--space-admin-2)] text-[length:var(--text-admin-sm)]"
+                  >
+                    <input
+                      type="checkbox"
+                      name="pa_devis"
+                      value={d.id}
+                      defaultChecked={devis.coches.includes(d.id)}
+                    />
+                    <span>
+                      {d.numero}{" "}
+                      <span className={mutedCls}>
+                        (
+                        {(d.montantHtCents / 100).toLocaleString("fr-FR", {
+                          style: "currency",
+                          currency: "EUR",
+                        })}{" "}
+                        HT, brouillon)
+                      </span>
+                    </span>
+                  </label>
+                ))}
+                {devis.erreur !== null ? (
+                  <p role="alert" className="text-[length:var(--text-admin-sm)]">
+                    {devis.erreur}
+                  </p>
+                ) : null}
+              </fieldset>
+            ) : null}
           </form>
 
           {erreurApercu !== null ? (
@@ -489,6 +547,9 @@ export async function QuestionnairePreaudit(props: {
                   <input type="hidden" name="lieu_audit" value={lieuAudit ?? ""} />
                   {fiches.cochees.map((c) => (
                     <input key={c} type="hidden" name="fiche" value={c} />
+                  ))}
+                  {devis.coches.map((c) => (
+                    <input key={c} type="hidden" name="devis" value={c} />
                   ))}
                   <label className="mb-[var(--space-admin-2)] flex items-start gap-[var(--space-admin-2)] text-[length:var(--text-admin-sm)]">
                     <input type="checkbox" name="relances" value="1" defaultChecked />
@@ -673,6 +734,9 @@ export async function QuestionnairePreaudit(props: {
           ) : null}
           {fiches.cochees.map((c) => (
             <input key={c} type="hidden" name="fiche" value={c} />
+          ))}
+          {devis.coches.map((c) => (
+            <input key={c} type="hidden" name="devis" value={c} />
           ))}
           <select name="essai_de" className={inputCls} aria-label="E-mail à tester">
             {ESSAIS.map(([valeur, libelle]) => (

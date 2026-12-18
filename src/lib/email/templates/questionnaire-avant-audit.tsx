@@ -15,6 +15,8 @@ import { Text } from "@react-email/components";
 import { EmailLayout, emailStyles } from "./_layout";
 import {
   BlocApports,
+  BlocDevis,
+  type DevisAffiche,
   CorpsStructure,
   EncadrePrix,
   ListePiecesJointes,
@@ -54,6 +56,8 @@ interface Payload {
   corpsPerso?: string;
   /** Les fiches jointes en PDF (titre, taille) : listées dans l'e-mail ; les fichiers voyagent à part (R2). */
   fichesJointes?: unknown;
+  /** Les devis à signer (numéro, montant TTC, lien) : bloc « Vos devis » ; charge forgée = entrées ignorées. */
+  devisASigner?: unknown;
 }
 
 const FICHES_MAX = 12;
@@ -71,6 +75,24 @@ function piecesDuPayload(brut: unknown): PieceJointeAffichee[] {
       titre,
       ...(typeof taille === "number" && Number.isFinite(taille) && taille > 0 ? { taille } : {}),
     });
+  }
+  return sortie;
+}
+
+const DEVIS_MAX = 10;
+
+/** Les devis d'un payload : seuls un lien https ou `#apercu` passent (jamais un `javascript:`). */
+function devisDuPayload(brut: unknown): DevisAffiche[] {
+  if (!Array.isArray(brut)) return [];
+  const sortie: DevisAffiche[] = [];
+  for (const e of brut.slice(0, DEVIS_MAX)) {
+    if (e === null || typeof e !== "object") continue;
+    const { numero, montantTtcCents, lien } = e as Record<string, unknown>;
+    const n = assainirLigne(numero, 40);
+    if (n === "" || typeof lien !== "string") continue;
+    if (lien !== "#apercu" && !/^https:\/\/[^\s"'<>]+$/.test(lien)) continue;
+    if (typeof montantTtcCents !== "number" || !Number.isFinite(montantTtcCents)) continue;
+    sortie.push({ numero: n, montantTtcCents, lien });
   }
   return sortie;
 }
@@ -155,6 +177,7 @@ export function QuestionnaireAvantAuditEmail({
   const corps = structurerCorps(remplacerJetonAudit(corpsSaisi || CORPS_PAR_DEFAUT, prevu));
   const titre = assainirLigne(p.objetPerso, OBJET_PERSO_MAX) || TITRE_PAR_DEFAUT;
   const pieces = piecesDuPayload(p.fichesJointes);
+  const devis = devisDuPayload(p.devisASigner);
   return (
     <EmailLayout
       famille="C"
@@ -173,6 +196,7 @@ export function QuestionnaireAvantAuditEmail({
       <CorpsStructure blocs={corps} />
       <BlocApports />
       <EncadrePrix />
+      <BlocDevis devis={devis} />
       <ListePiecesJointes pieces={pieces} />
     </EmailLayout>
   );

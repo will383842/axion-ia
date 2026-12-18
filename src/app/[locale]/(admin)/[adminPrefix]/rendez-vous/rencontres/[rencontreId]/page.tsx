@@ -42,6 +42,7 @@ import { compteRenduEnregistre } from "@/features/dossier-client/compte-rendu-en
 import { lireMessageDeRetour } from "@/features/dossier-client/message-de-retour";
 import { QuestionnairePreaudit } from "@/components/admin/dossier-client/QuestionnairePreaudit";
 import { piecesPourApercu } from "@/features/questionnaire-preaudit/fiches-jointes";
+import { devisPourApercu } from "@/features/questionnaire-preaudit/devis-joints";
 import { SuppressionManuelle } from "@/components/admin/dossier-client/SuppressionManuelle";
 import { AdminEmptyState } from "@/components/admin/ui/AdminEmptyState";
 import { adminPath } from "@/lib/admin-path";
@@ -209,6 +210,7 @@ export default async function RencontrePage({ params, searchParams }: PageProps)
 
       <QuestionnairePreaudit
         fiches={await piecesPourApercu(sp)}
+        devis={await devisPourApercu(sp, r.client?.id ?? null)}
         rencontreId={r.id}
         peutDeposer={acces.role === "super_admin"}
         titulaire={r.titulaire}

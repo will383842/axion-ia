@@ -18,7 +18,9 @@ describe("lot 3 — une seule source de données", () => {
   const renvoi = SANS_COMMENTAIRES(lire("src/server/actions/qualiopi/facturation-emails.ts"));
 
   it("l'aperçu et l'envoi construisent le PDF par donneesPdfDevis + lireContextePdfDevis", () => {
-    for (const src of [route, envoi]) {
+    // Le PDF de l'envoi est construit dans le service partagé (extrait de l'action, 2026-12-18).
+    const service = SANS_COMMENTAIRES(lire("src/server/qualiopi/devis/preparer-envoi-devis.ts"));
+    for (const src of [route, service]) {
       expect(src).toContain("donneesPdfDevis(");
       expect(src).toContain("lireContextePdfDevis(");
     }

@@ -206,6 +206,12 @@ export async function envoyerQuestionnaireAction(fd: FormData): Promise<void> {
   const relances = champ(fd, "relances") === "1";
   try {
     await exigerAccesEchanges();
+    // Un devis à signer est un acte de la console devis : même garde que « Envoyer au client ».
+    const devis = fd.getAll("devis").filter((v): v is string => typeof v === "string");
+    const sessionDevis =
+      devis.length > 0
+        ? await (await import("@/server/actions/qualiopi/_guards")).requireAdminWrite()
+        : null;
     const q = await lireDeLaCible(cible);
     if (q === null) throw new MessagePourWill("Ajoutez d'abord le questionnaire.");
     const maintenant = new Date();
@@ -223,6 +229,15 @@ export async function envoyerQuestionnaireAction(fd: FormData): Promise<void> {
       },
       // Les fiches client cochées par Will (liste blanche côté serveur : une clé forgée est ignorée).
       fiches: fd.getAll("fiche").filter((v): v is string => typeof v === "string"),
+      ...(devis.length > 0
+        ? {
+            devis,
+            journalDevis: async (ids: readonly string[]) => {
+              const { journaliserDevisEnvoyes } = await import("./devis-journal");
+              await journaliserDevisEnvoyes(ids, sessionDevis);
+            },
+          }
+        : {}),
     });
     // L'e-mail est en file : le suivi (relances, date, lieu) ne doit pas faire croire à un échec.
     try {
@@ -313,6 +328,7 @@ export async function demanderEssaiAction(fd: FormData): Promise<void> {
           corps: fd.get("texte_corps"),
         },
         fiches: fd.getAll("fiche").filter((v): v is string => typeof v === "string"),
+        devis: fd.getAll("devis").filter((v): v is string => typeof v === "string"),
       });
       envoiImmediat = true;
     } else {

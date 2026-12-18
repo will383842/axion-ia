@@ -12,6 +12,7 @@ import { prisma } from "@/lib/prisma";
 import { enqueueEmail } from "@/server/queue/queues";
 import { renderEmailTemplate, type RenderedEmail } from "@/lib/email/templates";
 import { questionnaireAvantAuditSubject } from "@/lib/email/templates/questionnaire-avant-audit";
+import type { PieceDevis } from "./devis-joints";
 import { MessagePourWill } from "@/features/dossier-client/message-affichable";
 
 import { SITE_URL } from "@/lib/site-url";
@@ -22,6 +23,7 @@ import { cheminEssaiPreaudit } from "./liens";
 import { annulerEnvoi, reserverEnvoi, urlArretRelances, urlPreaudit } from "./serveur";
 import { payloadCourrier } from "./suivi";
 import { resoudreTexte } from "./gabarit-invitation";
+import type { DevisAffiche } from "@/lib/email/templates/_questionnaire-blocs";
 import type { TextePayload, TexteSaisi } from "@/lib/email/questionnaire-avant-audit-texte";
 
 /** Ce que l'e-mail dit des fiches jointes : le titre et la taille (les fichiers voyagent par R2). */
@@ -40,6 +42,13 @@ async function piecesDe(fiches: readonly string[] | undefined) {
   return preparerPiecesJointes(fiches);
 }
 
+/** Le module des devis (rendu PDF, transaction) n'est chargé que s'il y en a. */
+async function idsDevisDe(devis: readonly string[] | undefined): Promise<string[]> {
+  if (devis === undefined || devis.length === 0) return [];
+  const m = await import("./devis-joints");
+  return m.idsDevisValides(devis);
+}
+
 const adresse = z.string().trim().toLowerCase().email().max(200);
 
 function lienOuRefus(id: string): string {
@@ -55,6 +64,7 @@ function payloadInvitation(
   audit: { dateAudit: Date | null; lieuAudit: string | null },
   texte: TextePayload = {},
   pieces: readonly PieceAnnoncee[] = [],
+  devis: readonly DevisAffiche[] = [],
 ): Record<string, unknown> {
   // Le texte modifiable (objet, message, corps) s'ajoute au payload du calcul commun : l'aperçu et
   // l'envoi passent par ici, donc Will voit EXACTEMENT ce qui part. Le lien n'est jamais modifiable.
@@ -77,6 +87,15 @@ function payloadInvitation(
     ...(pieces.length > 0
       ? { fichesJointes: pieces.map((p) => ({ titre: p.titre, taille: p.taille })) }
       : {}),
+    ...(devis.length > 0
+      ? {
+          devisASigner: devis.map((d) => ({
+            numero: d.numero,
+            montantTtcCents: d.montantTtcCents,
+            lien: d.lien,
+          })),
+        }
+      : {}),
   };
 }
 
@@ -91,6 +110,7 @@ export async function apercuEnvoi(
   },
   texte: TexteSaisi = {},
   pieces: readonly PieceAnnoncee[] = [],
+  devis: readonly DevisAffiche[] = [],
 ): Promise<RenderedEmail> {
   return renderEmailTemplate(
     "questionnaire-avant-audit",
@@ -101,6 +121,7 @@ export async function apercuEnvoi(
       audit,
       await resoudreTexte(texte),
       pieces,
+      devis,
     ),
     { destinataire },
   );
@@ -166,6 +187,10 @@ export async function envoyerQuestionnaire(args: {
   readonly texte?: TexteSaisi;
   /** Clés des fiches client à joindre en PDF (liste blanche du catalogue ; vide = aucune). */
   readonly fiches?: readonly string[];
+  /** Devis du client à signer dans ce même e-mail (identifiants ; vide = aucun). Voir `devis-joints.ts`. */
+  readonly devis?: readonly string[];
+  /** Acteur du geste, pour le journal des devis envoyés. */
+  readonly journalDevis?: (ids: readonly string[]) => Promise<void>;
 }): Promise<"envoye" | "retenu_corbeille"> {
   const refus = refusEnvoiReel();
   if (refus !== null) throw new MessagePourWill(MESSAGE_REFUS[refus]);
@@ -181,6 +206,7 @@ export async function envoyerQuestionnaire(args: {
   // Les pièces jointes (rendu, R2, limite de poids) sont prêtes AVANT toute réservation : un refus
   // (R2 absent, fiches trop lourdes) ne réserve rien et ne laisse aucune trace.
   const pieces = await piecesDe(args.fiches);
+  const idsDevis = await idsDevisDe(args.devis);
   // Réservation AVANT la mise en file : un double clic (ou deux onglets) ne fait partir qu'un e-mail.
   const maintenant = new Date();
   const avant = await reserverEnvoi(q.id, a.data, maintenant);
@@ -192,37 +218,62 @@ export async function envoyerQuestionnaire(args: {
   let garde = false;
   let echec: string | null = null;
   try {
-    const r = await enqueueEmail(
-      "questionnaire-avant-audit",
-      a.data,
-      "fr",
-      payloadInvitation(
-        lien,
-        args.prenom,
+    const clientId = q.rencontre?.clientId ?? q.clientId ?? null;
+    const enfiler = (devis: DevisAffiche[], pjDevis: PieceDevis[]) =>
+      enqueueEmail(
+        "questionnaire-avant-audit",
+        a.data,
+        "fr",
+        payloadInvitation(
+          lien,
+          args.prenom,
+          {
+            dateAudit: args.dateAudit ?? null,
+            lieuAudit: args.lieuAudit ?? null,
+          },
+          texte,
+          pieces,
+          devis,
+        ),
         {
-          dateAudit: args.dateAudit ?? null,
-          lieuAudit: args.lieuAudit ?? null,
+          ...(pieces.length + pjDevis.length > 0
+            ? {
+                attachments: [...pieces, ...pjDevis].map((p) => ({
+                  filename: p.filename,
+                  r2Key: p.r2Key,
+                  contentType: p.contentType,
+                })),
+              }
+            : {}),
+          // Idempotent : le même envoi réservé ne produit jamais deux tâches.
+          jobId: `preaudit-${q.id}-${maintenant.getTime()}`,
+          entityType: "QuestionnaireAvantAudit",
+          entityId: q.id,
+          clientId,
         },
-        texte,
-        pieces,
-      ),
-      {
-        ...(pieces.length > 0
-          ? {
-              attachments: pieces.map((p) => ({
-                filename: p.filename,
-                r2Key: p.r2Key,
-                contentType: p.contentType,
-              })),
-            }
-          : {}),
-        // Idempotent : le même envoi réservé ne produit jamais deux tâches.
-        jobId: `preaudit-${q.id}-${maintenant.getTime()}`,
-        entityType: "QuestionnaireAvantAudit",
-        entityId: q.id,
-        clientId: q.rencontre?.clientId ?? q.clientId ?? null,
-      },
-    );
+      );
+    let r: Awaited<ReturnType<typeof enfiler>>;
+    if (idsDevis.length === 0) {
+      r = await enfiler([], []);
+    } else {
+      // Devis : préparés, mis dans l'e-mail, et marqués envoyés SEULEMENT si l'e-mail est parti.
+      if (clientId === null) throw new MessagePourWill("Ce questionnaire n'a pas de client lié.");
+      const { envoyerAvecDevis } = await import("./devis-joints");
+      const ok = await envoyerAvecDevis({
+        clientId,
+        ids: idsDevis,
+        octetsFiches: pieces.reduce((s, p) => s + p.taille, 0),
+        enfiler,
+      });
+      r = ok.resultat;
+      if (args.journalDevis) {
+        try {
+          await args.journalDevis(idsDevis);
+        } catch {
+          // Le journal ne défait pas un envoi parti.
+        }
+      }
+    }
     // Retenu dans la corbeille « E-mails à valider » : l'e-mail EXISTE et partira à la validation
     // de Will. Le questionnaire reste « envoyé » (sinon : lien 404 après validation, copies à
     // chaque nouvel essai). On ne passe JAMAIS `bypassValidation`.
@@ -247,6 +298,15 @@ export async function envoyerQuestionnaire(args: {
   return garde ? "retenu_corbeille" : "envoye";
 }
 
+/** Le client du questionnaire (rendez-vous lié, sinon fiche) : lecture seule. */
+export async function clientDuQuestionnaire(questionnaireId: string): Promise<string | null> {
+  const q = await prisma.questionnaireAvantAudit.findUnique({
+    where: { id: questionnaireId },
+    select: { clientId: true, rencontre: { select: { clientId: true } } },
+  });
+  return q?.rencontre?.clientId ?? q?.clientId ?? null;
+}
+
 /**
  * « M'envoyer un test » de l'invitation : le MÊME e-mail (texte, fiches jointes), mais à l'adresse
  * d'essai d'Axion IA, jamais au client, objet « [TEST] … ». Aucune écriture en base : ni
@@ -259,6 +319,8 @@ export async function envoyerEssaiInvitation(args: {
   readonly lieuAudit?: string | null;
   readonly texte?: TexteSaisi;
   readonly fiches?: readonly string[];
+  /** Devis du client (identifiants) : bloc « Vos devis » avec lien factice et PDF d'aperçu. */
+  readonly devis?: readonly string[];
 }): Promise<void> {
   const refus = refusEnvoiReel();
   if (refus !== null) throw new MessagePourWill(MESSAGE_REFUS[refus]);
@@ -272,12 +334,25 @@ export async function envoyerEssaiInvitation(args: {
   if (chemin === null) throw new MessagePourWill("Aucun lien sécurisé ne peut être fabriqué ici.");
   const texte = await resoudreTexte(args.texte ?? {});
   const pieces = await piecesDe(args.fiches);
+  // Devis : LECTURE SEULE. Lien factice, PDF filigrané « APERÇU » : aucun jeton, aucun numéro, aucun statut.
+  let blocsDevis: DevisAffiche[] = [];
+  let pjDevis: PieceDevis[] = [];
+  const idsDevis = await idsDevisDe(args.devis);
+  if (idsDevis.length > 0) {
+    const clientId = await clientDuQuestionnaire(args.questionnaireId);
+    if (clientId === null) throw new MessagePourWill("Ce questionnaire n'a pas de client lié.");
+    const m = await import("./devis-joints");
+    const { blocs, rendus } = await m.blocsDevisApercu(clientId, idsDevis);
+    blocsDevis = blocs;
+    pjDevis = await m.pdfApercuDevis(rendus);
+  }
   const payload = payloadInvitation(
     `${SITE_URL}${chemin}`,
     args.prenom,
     { dateAudit: args.dateAudit ?? null, lieuAudit: args.lieuAudit ?? null },
     texte,
     pieces,
+    blocsDevis,
   );
   const sujet = questionnaireAvantAuditSubject("fr", payload);
   const r = await enqueueEmail("questionnaire-avant-audit", destinataire, "fr", payload, {
@@ -285,9 +360,9 @@ export async function envoyerEssaiInvitation(args: {
     entityType: "QuestionnaireAvantAudit",
     entityId: args.questionnaireId,
     sujetForce: `[TEST] ${sujet}`,
-    ...(pieces.length > 0
+    ...(pieces.length + pjDevis.length > 0
       ? {
-          attachments: pieces.map((p) => ({
+          attachments: [...pieces, ...pjDevis].map((p) => ({
             filename: p.filename,
             r2Key: p.r2Key,
             contentType: p.contentType,

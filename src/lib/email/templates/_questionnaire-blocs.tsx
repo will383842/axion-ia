@@ -5,7 +5,7 @@
 // `REGLE_REMBOURSEMENT` : rien n'est écrit en dur ici.
 
 import { Fragment } from "react";
-import { Text } from "@react-email/components";
+import { Button, Text } from "@react-email/components";
 
 import { BRAS_DROIT_IA } from "@/content/bras-droit-ia";
 import { REGLE_REMBOURSEMENT, remplacerJetons } from "@/content/journee-ia-commun";
@@ -168,6 +168,77 @@ export function ListePiecesJointes({ pieces }: { pieces: readonly PieceJointeAff
           return t === "" ? `${p.titre} (PDF)` : `${p.titre} (PDF, ${t})`;
         })}
       />
+    </>
+  );
+}
+
+/** Un devis à signer, tel que l'e-mail l'affiche (le lien vaut signature : jamais journalisé). */
+export interface DevisAffiche {
+  readonly numero: string;
+  readonly montantTtcCents: number;
+  /** Lien de signature, ou `#apercu` (aperçu et test : aucun lien réel n'existe). */
+  readonly lien: string;
+}
+
+const eur = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
+
+/** Le bloc « Vos devis » : numéro, montant TTC, bouton « Voir et signer en ligne » ; rien si vide. */
+export function BlocDevis({ devis }: { devis: readonly DevisAffiche[] }) {
+  if (devis.length === 0) return null;
+  return (
+    <>
+      <Text style={titreStyle}>VOS DEVIS</Text>
+      {devis.map((d) => (
+        <table
+          key={d.numero}
+          role="presentation"
+          cellPadding={0}
+          cellSpacing={0}
+          style={{ width: "100%", borderCollapse: "collapse", margin: "0 0 12px" }}
+        >
+          <tbody>
+            <tr>
+              <td
+                style={{
+                  border: `1px solid ${COLORS.border}`,
+                  borderLeft: `4px solid ${COLORS.terracotta}`,
+                  padding: "12px 16px",
+                  fontFamily: emailStyles.SANS,
+                  fontSize: "15px",
+                  lineHeight: "1.55",
+                  color: COLORS.text,
+                }}
+              >
+                <strong>{`Devis ${d.numero}`}</strong>
+                <br />
+                {`${eur.format(d.montantTtcCents / 100).replace(/\u202f|\u00a0/g, "\u00A0")} TTC`}
+                <br />
+                <Button
+                  href={d.lien}
+                  style={{
+                    display: "inline-block",
+                    marginTop: "8px",
+                    padding: "10px 18px",
+                    backgroundColor: COLORS.terracotta,
+                    color: "#ffffff",
+                    fontFamily: emailStyles.SANS,
+                    fontSize: "15px",
+                    fontWeight: 700,
+                    textDecoration: "none",
+                    borderRadius: "999px",
+                  }}
+                >
+                  Voir et signer en ligne
+                </Button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      ))}
+      <Text style={{ ...emailStyles.paragraphStyle, fontSize: "13px", color: COLORS.textMuted }}>
+        Ces liens vous sont personnels : merci de ne pas les transférer. Chaque devis est aussi
+        joint en PDF.
+      </Text>
     </>
   );
 }
