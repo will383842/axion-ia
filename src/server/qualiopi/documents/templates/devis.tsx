@@ -765,7 +765,7 @@ export function DevisPdf({ data }: { data: DevisData }): React.ReactElement {
               d'adaptation figurent sur la pièce que le client lit et signe. */}
           <Text style={styles.legalLine}>
             {
-              "Situation de handicap : notre référent handicap étudie avec vous, avant la formation, les adaptations possibles (supports, rythme, accès, modalités). Contact : handicap@axion-ia.com."
+              "Situation de handicap : notre référent handicap étudie avec vous, avant l'intervention, les adaptations possibles (supports, rythme, accès, modalités). Contact : handicap@axion-ia.com."
             }
           </Text>
         </EncadreDoux>

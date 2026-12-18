@@ -114,6 +114,9 @@ const devis: DevisData = {
 const MENTION =
   "Situation de handicap : notre référent handicap étudie avec vous, avant la formation, les adaptations possibles (supports, rythme, accès, modalités). Contact : handicap@axion-ia.com.";
 
+// Le devis peut porter une prestation hors formation : sa mention dit « avant l'intervention ».
+const MENTION_DEVIS = MENTION.replace("avant la formation", "avant l'intervention");
+
 const PIECES: ReadonlyArray<readonly [string, () => string]> = [
   ["devis", () => collectPdfTextNormalized(React.createElement(DevisPdf, { data: devis }))],
   [
@@ -138,8 +141,8 @@ describe.each(PIECES)("%s — mention handicap", (_nom, texte) => {
     expect(t).toMatch(/adaptations? possibles?/);
   });
 
-  it("porte le texte exact, identique sur les trois pièces", () => {
-    expect(texte()).toContain(MENTION);
+  it("porte le texte exact (devis : « avant l'intervention », conventions : « avant la formation »)", () => {
+    expect(texte()).toContain(_nom === "devis" ? MENTION_DEVIS : MENTION);
   });
 });
 

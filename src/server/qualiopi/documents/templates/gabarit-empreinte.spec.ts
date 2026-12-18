@@ -111,8 +111,10 @@ const EMPREINTES: Readonly<
     // (v5 — 17/11/2026 : bloc « Conditions particulières », sha d6eb37c8… : voir EMPREINTES_ARCHIVES.)
     // Taux de TVA décimaux à la française (« 5,5 % », 18/11/2026) : v6 PAS ENCORE EN LIGNE,
     // aucun exemplaire signé sous v6 → empreinte reportée SANS incrément (version 6 conservée).
-    sha: "7177c2a2e65e795710c5c7621ec55fcc1400801a93ccffcd5a3b8d18793d57e5",
-    version: 6,
+    // v7 — 18/12/2026 : mention handicap « avant l'intervention » (et non « avant la formation »),
+    // un devis pouvant porter une prestation hors formation ; v6 archivée (`archives/devis.v6.tsx`).
+    sha: "1d6e3d3b585416abb2dff36b5cff010846bcaca3ba2bdad52f525ea6df1872fc",
+    version: 7,
   },
   convention: {
     // v9 — 25/11/2026 : § 3, paragraphe de la garantie de remboursement de la Journée IA
@@ -360,6 +362,9 @@ const EMPREINTES_ARCHIVES: Readonly<Record<string, string>> = {
   // 18/11/2026 : copie conforme du gabarit courant d'avant la refonte charte 2027 (empreinte
   // identique à celle de l'ancienne v5 courante, d6eb37c8…).
   "devis.v5.tsx": "d6eb37c85d2826d7e4518ea54ec80b3ef5ac2908f87dd8c490d7201c2f72a141",
+  // 18/12/2026 : copie conforme du gabarit courant d'avant « avant l'intervention » (empreinte
+  // identique à celle de l'ancienne v6 courante, 7177c2a2…).
+  "devis.v6.tsx": "7177c2a2e65e795710c5c7621ec55fcc1400801a93ccffcd5a3b8d18793d57e5",
   // 18/11/2026 : copie conforme du gabarit courant d'avant la refonte charte 2027.
   "facture.v1.tsx": "457cd2272ed81f208e85388ba401a138dbb48a6b8454a817facdee3b91fc8d39",
   // 18/11/2026 : copies conformes des gabarits courants d'avant la refonte charte 2027 (seule

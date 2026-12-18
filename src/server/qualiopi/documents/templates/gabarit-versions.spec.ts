@@ -98,6 +98,7 @@ describe("le scénario réel qui a motivé le mécanisme", () => {
     // 17/11 : le bloc « Conditions particulières » passe la pièce en v5 ; la v4 (choix imprimé)
     // est archivée telle quelle.
     // 18/11 : la refonte au style de la charte 2027 passe la pièce en v6 ; la v5 est archivée telle quelle.
-    expect(versionGabaritCourante("devis")).toBe(6);
+    // 18/12 : la mention handicap « avant l'intervention » passe la pièce en v7 ; la v6 est archivée telle quelle.
+    expect(versionGabaritCourante("devis")).toBe(7);
   });
 });

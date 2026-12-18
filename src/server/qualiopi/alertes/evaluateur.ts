@@ -2589,13 +2589,21 @@ async function regleDevisExpire(now: Date): Promise<AlerteCandidate[]> {
  * coaching reste légitimement `accepte` sans jamais devenir convention
  * (`createCoachingParcoursAction` s'y adosse tel quel). Sans ces `none`,
  * l'alerte harcèlerait chaque vente 1-to-1 déjà planifiée.
+ *
+ * ⚠️ Et elle ne vaut QUE pour une activité de formation : un devis d'audit,
+ * d'intégration, d'automatisation, d'abonnement ou de conseil n'a ni session ni
+ * convention à créer. `activite: "formation"` l'exige ; `auditMissions: none`
+ * écarte en plus un devis adossé à une mission d'audit (l'audit est son
+ * « objet construit », comme la session pour une formation).
  */
 async function regleDevisSigneConvention(_now: Date): Promise<AlerteCandidate[]> {
   const signes = await prisma.devis.findMany({
     where: {
       statut: "accepte",
+      activite: "formation",
       sessions: { none: {} },
       coachingSessions: { none: {} },
+      auditMissions: { none: {} },
     },
     select: {
       id: true,
@@ -2608,7 +2616,7 @@ async function regleDevisSigneConvention(_now: Date): Promise<AlerteCandidate[]>
     code: "devis_signe_convention",
     niveau: "important" as AlerteNiveau,
     titre: "Devis signé — session et convention à créer",
-    message: `Le devis ${d.numero} (${d.client.raisonSociale}) est signé${d.acceptedAt != null ? ` depuis le ${d.acceptedAt.toLocaleDateString("fr-FR")}` : ""} : créer la session puis générer la convention ; pour un devis 1-to-1 (conseil), créer le parcours — contrat de prestation, pas de convention de formation.`,
+    message: `Le devis ${d.numero} (${d.client.raisonSociale}) est signé${d.acceptedAt != null ? ` depuis le ${d.acceptedAt.toLocaleDateString("fr-FR")}` : ""} : créer la session puis générer la convention ; pour un devis 1-to-1, créer le parcours — contrat de prestation, pas de convention de formation.`,
     cibleType: "Devis",
     cibleId: d.id,
   }));

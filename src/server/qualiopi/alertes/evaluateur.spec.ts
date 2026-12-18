@@ -2572,6 +2572,49 @@ describe("evaluerAlertes — devis_signe_convention", () => {
     expect(where["sessions"]).toEqual({ none: {} });
     expect(where["coachingSessions"]).toEqual({ none: {} });
   });
+
+  it("🔴 ne vise QUE les devis de formation, hors mission d'audit (audit, intégration, abonnement… : aucune convention)", async () => {
+    await evaluerAlertes();
+    const call = mp.devis.findMany.mock.calls.find(
+      (c) => (c[0] as { where: { statut?: string } }).where.statut === "accepte",
+    );
+    const where = (call![0] as { where: Record<string, unknown> }).where;
+    expect(where["activite"]).toBe("formation");
+    expect(where["auditMissions"]).toEqual({ none: {} });
+  });
+
+  it("le filtre, appliqué à des devis réels, laisse passer la formation sans session et écarte l'audit", async () => {
+    const devis = [
+      { id: "d-form", activite: "formation", sessions: 0, coaching: 0, audits: 0 },
+      { id: "d-form-planifiee", activite: "formation", sessions: 1, coaching: 0, audits: 0 },
+      { id: "d-audit", activite: "audit", sessions: 0, coaching: 0, audits: 0 },
+      { id: "d-audit-mission", activite: "formation", sessions: 0, coaching: 0, audits: 1 },
+    ];
+    mp.devis.findMany.mockImplementation(
+      (args: { where: { statut: string; activite?: string; sessions?: unknown } }) => {
+        if (args.where.statut !== "accepte") return Promise.resolve([]);
+        const w = args.where as unknown as Record<string, unknown>;
+        return Promise.resolve(
+          devis
+            .filter(
+              (d) =>
+                (w["activite"] === undefined || w["activite"] === d.activite) &&
+                (w["sessions"] === undefined || d.sessions === 0) &&
+                (w["coachingSessions"] === undefined || d.coaching === 0) &&
+                (w["auditMissions"] === undefined || d.audits === 0),
+            )
+            .map((d) => ({
+              id: d.id,
+              numero: d.id,
+              acceptedAt: null,
+              client: { raisonSociale: "Client test" },
+            })),
+        );
+      },
+    );
+    const alertes = (await evaluerAlertes()).filter((x) => x.code === "devis_signe_convention");
+    expect(alertes.map((a) => a.cibleId)).toEqual(["d-form"]);
+  });
 });
 
 describe("evaluerAlertes — moteur_assemble_a_publier", () => {
