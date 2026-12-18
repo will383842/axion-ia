@@ -3,7 +3,7 @@
  *
  * Interrupteur `CONTENU_PAGES_REELLES_V1` : lu dans `../branchement/pages-reelles-env.ts` (ce module reste pur).
  * Actif, les hôtes viennent de NEXT_PUBLIC_SITE_URL (`hotes`) et les pages sont croisées avec les routes vivantes
- * (`existe`, branché sur `pageExiste` du lot 5 : scripts/contenu/titres-2027-vers-ts.mjs). Éteint : comportement d'avant.
+ * (`existe`, branché sur `pageExiste`, copie TS de celui du lot 5 : branchement/page-existe.ts). Éteint : comportement d'avant.
  *
  * - `pagesProchesDuTitre` : jusqu'à 40 chemins `/fr/…` du site, les plus proches du titre, tirés de la
  *   carte des requêtes (requête normalisée → URL propriétaire). Jamais /appel, jamais /en.
