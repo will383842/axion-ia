@@ -14,6 +14,7 @@ vi.mock("@/server/equipe/interrupteurs", async (importOriginal) => {
   const reel = await importOriginal<typeof import("@/server/equipe/interrupteurs")>();
   return {
     ...reel,
+    lireAutorisesForcage: async () => [],
     lireInterrupteursEquipe: async (cles: string[]) =>
       Object.fromEntries(
         cles.map((c) => [c, { actif: false, depuis: null, modifieLe: null, modifiePar: null }]),
@@ -61,5 +62,16 @@ describe("Interrupteurs du réseau (console)", () => {
     const html = await rendre();
     expect(html).not.toMatch(/Grenoble|Diagnostic IA|Aucun gain garanti/);
     expect(html.replace(/Axion-IA\.com/g, "")).not.toMatch(/Axion-IA(?![\w.-])/);
+  });
+
+  it("regroupe par thème, montre l'effet éteint, les sous-réglages et « Non branché »", async () => {
+    const html = await rendre();
+    expect(html).toContain("Pages publiques");
+    expect(html).toContain("Demandes de clients");
+    expect(html).toContain("Sous-réglages");
+    expect(html).toContain("equipe.examen_pages.vision");
+    expect(html).toContain("equipe.publication_forcee.autorises");
+    expect(html.match(/Non branché/g)?.length).toBe(5);
+    for (const cle of Object.values(CLES_EQUIPE)) expect(html).toContain(`data-cle="${cle}"`);
   });
 });
