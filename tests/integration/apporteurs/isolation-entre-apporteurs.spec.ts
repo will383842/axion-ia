@@ -1946,6 +1946,31 @@ const ACTIONS: Action[] = [
     attendu: (i) => expect(i).toBe("undefined"),
     ecrit: true,
   },
+  // « J'ai essayé, pas de réponse » : n'écrit qu'un événement de journal (table enfant de la fiche, couverte par l'instantané).
+  {
+    nom: "indiquerEssaiPersonneAction",
+    famille: "signe",
+    appel: async (c, donnees) => {
+      const { indiquerEssaiPersonneAction } = await import(`${D}/demandes/actions`);
+      return indiquerEssaiPersonneAction(
+        formulaire({ id: c.id, jeton: c.jeton, demandeId: donnees.demandeId! }),
+      );
+    },
+    attendu: (i) => expect(i).toBe('OK:{"ok":true}'),
+    ecrit: true,
+  },
+  {
+    nom: "formulaireEssaiPersonne",
+    famille: "signe-propre",
+    appel: async (c, donnees) => {
+      const { formulaireEssaiPersonne } = await import(`${D}/demandes/actions`);
+      return formulaireEssaiPersonne(
+        formulaire({ id: c.id, jeton: c.jeton, demandeId: donnees.demandeId! }),
+      );
+    },
+    attendu: (i) => expect(i).toBe("undefined"),
+    ecrit: true,
+  },
   // Régime garde (lot L3) : interrupteur éteint dans ce test, donc refus neutre et aucune écriture.
   {
     nom: "indiquerClicGardeAction",
