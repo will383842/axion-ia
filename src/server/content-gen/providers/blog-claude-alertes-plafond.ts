@@ -22,7 +22,7 @@ const TTL_SEC: Record<PeriodePlafond, number> = {
   mois: 35 * 24 * 60 * 60,
 };
 
-const memoire = new Set<string>();
+const memoire = new Map<string, boolean>();
 
 /** Test uniquement. */
 export function __resetAlertesPlafondMemoire(): void {
@@ -66,18 +66,18 @@ export async function alerterSeuilPlafond(p: {
       return false;
     }
     const cle = `blog-claude:plafond-alerte:${p.periode}:${p.seuil}:${clePeriode(p.periode, p.maintenant ?? new Date())}`;
-    if (memoire.has(cle)) return false;
+    if (memoire.get(cle) === true) return false;
 
     try {
       const ok = await redis.set(cle, "1", "EX", TTL_SEC[p.periode], "NX");
       if (ok !== "OK") {
-        memoire.add(cle);
+        memoire.set(cle, true);
         return false;
       }
     } catch {
       console.warn("[blog-claude] alerte plafond : Redis indisponible, mémoire de processus seule");
     }
-    memoire.add(cle);
+    memoire.set(cle, true);
 
     const depense = p.seuil === 100 ? Math.min(p.depenseUsd, p.plafondUsd) : p.depenseUsd;
     let envoye = false;
@@ -94,7 +94,7 @@ export async function alerterSeuilPlafond(p: {
     }
     if (!envoye) {
       // Échec d'envoi : on libère le marqueur pour permettre un nouvel essai.
-      memoire.delete(cle);
+      memoire.set(cle, false);
       await redis.del(cle).catch(() => undefined);
       console.warn("[blog-claude] alerte plafond : envoi Telegram impossible");
     }
