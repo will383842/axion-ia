@@ -38,6 +38,7 @@ import {
 import { prisma } from "@/lib/prisma";
 import { redis } from "@/lib/redis";
 import { demarrerSurveillanceLimite } from "./email-limite-envoi-alerte";
+import { traiterEmailManuel } from "./email-manuel-worker";
 import { cloturerJournal, marquerAnnule, noterTentativeEchouee } from "@/server/email/email-log";
 import { enregistrerCopieEnvoi } from "@/server/email/copie-envoi";
 import { GABARITS_A_CODE_UNIQUE } from "@/lib/email/gabarits-a-code";
@@ -263,6 +264,16 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
       if (template === "submission-reply") {
         await handleSubmissionReply(payload, contexteEssai);
         return;
+      }
+
+      // Parcours E1 — e-mail écrit à la main depuis la fiche d'un client. Même principe : la charge ne
+      // porte qu'un identifiant, la ligne `emails_manuels` porte l'état, l'adresse est relue en base.
+      if (template === "email-manuel") {
+        return await traiterEmailManuel(payload, {
+          essai: contexteEssai.essai,
+          essaisMax: contexteEssai.essaisMax,
+          classerEchec: classerEchecEnvoi,
+        });
       }
 
       // Lot 1 du chantier recrutement — même mécanique, autre table. Le payload

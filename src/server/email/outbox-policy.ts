@@ -99,6 +99,11 @@ export const EMAILS_AUTOMATIQUES_PAR_DEFAUT: readonly string[] = [
   "qualiopi-presence-confirmation",
   "qualiopi-presence-entreprise",
   "qualiopi-alerte-interne",
+  // Parcours E1 (décision de Will) — un e-mail écrit à la main part TOUT DE SUITE : la validation
+  // est l'aperçu, que l'administrateur a relu et validé avant le clic « Envoyer ». Le garer une
+  // seconde fois en corbeille serait le double garage déjà écarté pour la relance d'impayé.
+  // L'opposition et le rebond dur restent relus par le worker au départ.
+  "email-manuel",
   // Un rappel retenu en validation manque le rendez-vous qu il devait preparer :
   // il part seul, exactement comme la convocation et le rappel J-7.
   "appel-rappel",
@@ -319,6 +324,7 @@ export const LIBELLE_TEMPLATE_EMAIL: Record<string, string> = {
   "formateur-contresignature": "Demande de contresignature de l'émargement au formateur",
   "qualiopi-alerte-interne": "Alerte interne",
   "qualiopi-relance-impayee": "Relance d'impayé",
+  "email-manuel": "E-mail écrit à la main depuis la fiche d'un client",
   "appel-rappel": "Rappel avant un appel de découverte",
   "piece-exemplaire-signe": "Remise de l'exemplaire signé",
   "devis-commande-confirmation": "Confirmation de commande (contresignature d'Axion-IA)",

@@ -1144,6 +1144,13 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     destinataire: "le candidat",
     source: "features/admin-job-applications/reply-actions.ts",
   },
+  "email-manuel": {
+    categorie: "divers",
+    quand:
+      "Message écrit À LA MAIN depuis la fiche d'un client, après validation de l'aperçu — part tout de suite, aucun LLM",
+    destinataire: "un contact de la fiche client",
+    source: "server/email-manuel/envoyer.ts",
+  },
   "candidature-entretien-rappel": {
     categorie: "divers",
     quand: "Rappel d'entretien — la veille, puis une heure avant",
