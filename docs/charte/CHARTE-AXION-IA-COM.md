@@ -163,13 +163,13 @@ En blocs (§ 8 bis) : B1 + B2, B11, B9, B19, B10 et la devise D4, B15, B12.
 
 Seuls ces gris servent au texte. Ne pas en inventer d'autres (les maquettes de la refonte en employaient deux hors charte, `#5c5249` et `#36302a` : à remplacer).
 
-| Usage                     | Code      | Jeton                    | Sur ivoire | Sur blanc | Sur sable | Sur mocha | Sur encre |
-| ------------------------- | --------- | ------------------------ | ---------- | --------- | --------- | --------- | --------- |
-| Texte principal           | `#1a1815` | `--color-fg`             | 16,69:1    | 17,72:1   | 14,66:1   |           |           |
-| Texte secondaire          | `#524b41` | `--color-fg-soft`        | 8,10:1     | 8,60:1    | 7,12:1    |           |           |
-| Texte tertiaire, légendes | `#5a4f44` | `--color-fg-muted`       | 7,50:1     | 7,96:1    | 6,59:1    |           |           |
-| Texte clair sur sombre    | `#f7f3ea` | `--color-mocha-fg`       |            |           |           | 13,70:1   | 17,08:1   |
-| Texte secondaire sur sombre (14 px et plus) | `#b5aa9c` | `--color-mocha-fg-muted` |  |  |  | 6,64:1 | 8,28:1 |
+| Usage                                       | Code      | Jeton                    | Sur ivoire | Sur blanc | Sur sable | Sur mocha | Sur encre |
+| ------------------------------------------- | --------- | ------------------------ | ---------- | --------- | --------- | --------- | --------- |
+| Texte principal                             | `#1a1815` | `--color-fg`             | 16,69:1    | 17,72:1   | 14,66:1   |           |           |
+| Texte secondaire                            | `#524b41` | `--color-fg-soft`        | 8,10:1     | 8,60:1    | 7,12:1    |           |           |
+| Texte tertiaire, légendes                   | `#5a4f44` | `--color-fg-muted`       | 7,50:1     | 7,96:1    | 6,59:1    |           |           |
+| Texte clair sur sombre                      | `#f7f3ea` | `--color-mocha-fg`       |            |           |           | 13,70:1   | 17,08:1   |
+| Texte secondaire sur sombre (14 px et plus) | `#b5aa9c` | `--color-mocha-fg-muted` |            |           |           | 6,64:1    | 8,28:1    |
 
 Règle : tout texte courant atteint 4,5:1 au moins ; un texte de 24 px et plus peut descendre à 3:1, jamais en dessous.
 
@@ -4133,30 +4133,29 @@ Mots : le corps suit la longueur de son gabarit (PLAN) ; hors corps, 250 mots vi
 
 Chaque carte porte UN motif, dessiné en aplats de la touche (§ 10.3) sur son dégradé 135° (couleur « sur ivoire », aplat à 70 %, première forme). 40 % de vide au moins, jamais de texte, aucun bleu. Le motif dépend du titre : même page, même image ; pages voisines, images différentes.
 
-| Motif   | Détail | Composition |
-| ------- | ------ | ----------- |
-| Arches  | D5 | Trois arches alignées en bas, écart de 18 px, hauteurs 70 %, 100 % et 52 % de la zone (78 % de la hauteur de la carte), couleurs : aplat, première forme, pêche vive ; un disque jaune clair de 90 px en haut à droite. |
-| Soleil  | D13 | Disque de 62 % de la largeur, dégradé ivoire → jaune clair → safran, halo de la première forme à 35 % ; une arche de l'aplat en pied à gauche, une arche ivoire en pied à droite. |
-| Galets  | D18 | Cinq disques : aplat (34 % de la largeur), première forme (26 %), pêche vive (22 %), aplat (36 %), jaune clair (12 %). |
-| Vagues  | D19 | Quatre bandes arrondies inclinées de −14° : aplat, première forme, pêche vive, ivoire. |
+| Motif  | Détail | Composition                                                                                                                                                                                                             |
+| ------ | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Arches | D5     | Trois arches alignées en bas, écart de 18 px, hauteurs 70 %, 100 % et 52 % de la zone (78 % de la hauteur de la carte), couleurs : aplat, première forme, pêche vive ; un disque jaune clair de 90 px en haut à droite. |
+| Soleil | D13    | Disque de 62 % de la largeur, dégradé ivoire → jaune clair → safran, halo de la première forme à 35 % ; une arche de l'aplat en pied à gauche, une arche ivoire en pied à droite.                                       |
+| Galets | D18    | Cinq disques : aplat (34 % de la largeur), première forme (26 %), pêche vive (22 %), aplat (36 %), jaune clair (12 %).                                                                                                  |
+| Vagues | D19    | Quatre bandes arrondies inclinées de −14° : aplat, première forme, pêche vive, ivoire.                                                                                                                                  |
 
 #### 10.3 Table rubrique → touche de couleur (§ 5.2)
 
-| Rubrique | Touche | Aplat | « Sur sombre » (mot d'accent) | « Sur ivoire » | Formes |
-| -------- | ------ | ----- | ----------------------------- | -------------- | ------ |
-| générale (par défaut) | brique | `#b23f16` | `#eb8560` | `#b23f16` | safran `#ffb000`, pêche vive `#ffcfb0` |
-| formation, actualité | framboise | `#ff4f7b` | `#ff4f7b` | `#b0174a` | `#b0174a`, safran |
-| audit, ressources | mandarine | `#ff7a1a` | `#ff8a4c` | `#b34200` | brique, jaune clair `#ffd27a` |
-| automatisation | braise | `#ff5a1f` | `#ff5a1f` | `#b23f16` | safran, encre |
-| conseil | ocre | `#e5a419` | `#f2c867` | `#7d4a0a` | brique, jaune clair |
-| métiers, événements | safran | `#ffb000` | `#ffb000` | `#8c3010` | brique, jaune clair |
+| Rubrique              | Touche    | Aplat     | « Sur sombre » (mot d'accent) | « Sur ivoire » | Formes                                 |
+| --------------------- | --------- | --------- | ----------------------------- | -------------- | -------------------------------------- |
+| générale (par défaut) | brique    | `#b23f16` | `#eb8560`                     | `#b23f16`      | safran `#ffb000`, pêche vive `#ffcfb0` |
+| formation, actualité  | framboise | `#ff4f7b` | `#ff4f7b`                     | `#b0174a`      | `#b0174a`, safran                      |
+| audit, ressources     | mandarine | `#ff7a1a` | `#ff8a4c`                     | `#b34200`      | brique, jaune clair `#ffd27a`          |
+| automatisation        | braise    | `#ff5a1f` | `#ff5a1f`                     | `#b23f16`      | safran, encre                          |
+| conseil               | ocre      | `#e5a419` | `#f2c867`                     | `#7d4a0a`      | brique, jaune clair                    |
+| métiers, événements   | safran    | `#ffb000` | `#ffb000`                     | `#8c3010`      | brique, jaune clair                    |
 
 Pour une série de cartes sur un même sujet, on peut se limiter à brique, mandarine et safran (famille chaude) afin de garder l'harmonie ; framboise, ocre et braise restent permises. Le vert n'est jamais une touche de rubrique.
 
 #### 10.4 La pastille inclinée
 
 Une pastille SOUS le titre (jamais au-dessus) : un mot, le libellé de la rubrique (« Audit », « Formation », « Conseil », « Métiers », « Ressources », « Actualité »). Fond : l'aplat de la touche. Texte : encre ou ivoire, le meilleur des deux pour un contraste de 4,5:1 au moins. Manrope 800, 27 px, rayon de 999 px, rembourrage de 0,42 fois la taille en hauteur et 0,8 fois en largeur, **inclinaison de −2,5°** (D12). Une seule pastille par carte.
-
 
 ---
 
@@ -4255,9 +4254,10 @@ Règles communes : fond ivoire ou mocha + **un** aplat d'appoint au plus ; logo 
 Les formats des plateformes changent : les revérifier au moment de créer un gabarit.
 
 **Deux familles de visuels (18/12/2026, lève la contradiction avec le § 10)** :
+
 1. **Les cartes illustrées du système d'images** (articles, rubriques, images de partage, actualités des annuaires) : toujours sur **encre**, recette du § 10 (« plaquette validée »).
 2. **Les visuels éditoriaux faits à la main** (carrousels, épingles, posts, couvertures) : fond **ivoire ou mocha** et un aplat d'appoint, selon le tableau ci-dessus.
-Les deux familles ne se mélangent pas dans un même visuel. [Résolution proposée le 18/12/2026, à valider par la direction.]
+   Les deux familles ne se mélangent pas dans un même visuel. [Résolution proposée le 18/12/2026, à valider par la direction.]
 
 **Images (v3.4)** — règles communes à toute image publiée (cartes, partage, articles, réseaux) :
 
@@ -4466,7 +4466,7 @@ Adapter une page, c'est d'abord **choisir ses blocs** (§ 8 bis), puis les rempl
 | 3.3     | 08/12/2026 | Échelle typographique du fondateur et de Rejoindre (§ 5.5) ; palette du fondateur (§ 5.5 et § 15) : terracotta `#9a3412`, doré `#c9a227` sur nuit `#1c1917`, page `/fr/equipe/williams` seulement ; décision de la direction du 07/12/2026, maquette v8 validée le 08/12/2026.                                                                                                                                 |
 | 3.4     | 15/12/2026 | Images : format 1200 × 675 à zone sûre 1200 × 630, aucun prix ni montant, JPEG ou PNG sous 300 Ko, métadonnées de crédit, `ImageObject` et `alt` soignés, mot « réseau » interdit (§ 13.5) ; articles : illustration de rubrique, fin des photos Unsplash ; style unique des cartes (§ 10).                                                                                                                    |
 | 3.5     | 16/12/2026 | § 13 bis La Journée IA (offre) ; premier contact sans durée (§ 8, exemple « On en parle »).                                                                                                                                                                                                                                                                                                                    |
-| 3.6     | 18/12/2026 | Cartes illustrées : les 4 motifs (arches, soleil, galets, vagues), la table rubrique → touche, la pastille inclinée, le logo et la géométrie des cartes (§ 10.1 à 10.4) ; gris de texte et contrastes mesurés (§ 4 bis) ; deux familles de visuels sur les réseaux, contradiction du § 13.5 levée. |
+| 3.6     | 18/12/2026 | Cartes illustrées : les 4 motifs (arches, soleil, galets, vagues), la table rubrique → touche, la pastille inclinée, le logo et la géométrie des cartes (§ 10.1 à 10.4) ; gris de texte et contrastes mesurés (§ 4 bis) ; deux familles de visuels sur les réseaux, contradiction du § 13.5 levée.                                                                                                             |
 
 ---
 
