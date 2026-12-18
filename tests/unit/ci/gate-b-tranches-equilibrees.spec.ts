@@ -1,11 +1,17 @@
 /**
- * Lot C3 (2026-12-17) : les trois tranches de Gate B doivent rester de durée proche.
+ * Lot C3 (2026-12-17), recalé le 2026-12-18 : les quatre tranches de Gate B doivent rester de durée proche.
  *
  * Le chemin critique d'une PR est la tranche la plus lente. Avant C3, six tranches dont une
  * (« le reste », 455 tests) durait 1337-1580 s, les autres 338-673 s : la tranche lente imposait
  * la durée, les cinq autres attendaient. Cette garde applique les filtres de
  * `scripts/ci/gate-b-matrice.json` à des groupes de specs dont la durée a été RELEVÉE (pas
  * devinée), et refuse un découpage dont la charge estimée s'écarte trop d'une tranche à l'autre.
+ *
+ * RECALAGE (2026-12-18, Gate B passe à quatre tranches) sur le run GitHub 50247810055 (CI de #4024,
+ * trois tranches) : tranche 1 = 1022 s, tranche 2 = 1731 s dont refonte ≈ 1575 s, tranche 3 = 1196 s.
+ * Net = durée − ~120 s. La refonte (321 tests, `playwright test --list`) est répartie au prorata du
+ * nombre de tests : refonte/[a-g] 193 tests ≈ 947 s, le reste 128 tests ≈ 628 s ; les autres groupes
+ * sont remis à l'échelle sur la durée nette de leur tranche.
  *
  * Sources des durées (net = durée du job − ~150 s de mise en place, soit services, checkout,
  * install, Playwright, build restauré) :
@@ -33,38 +39,39 @@ const RACINE = "/home/runner/work/axion-ia/axion-ia/tests/e2e/";
  * garde vérifie le filtre et la charge estimée du groupe, pas chaque spec. Durées ESTIMÉES.
  */
 const GROUPES: { nom: string; fichier: string; secondes: number }[] = [
-  { nom: "le reste (a11y-admin, gabarits, i18n…)", fichier: "a11y-admin.spec.ts", secondes: 255 },
+  { nom: "le reste (a11y-admin, gabarits, i18n…)", fichier: "a11y-admin.spec.ts", secondes: 195 },
   {
     nom: "apporteurs-ui/17-",
     fichier: "apporteurs-ui/17-console-toutes-les-pages.spec.ts",
-    secondes: 509,
+    secondes: 389,
   },
   {
     nom: "apporteurs-ui/12-, 15-, 16-, 18-",
     fichier: "apporteurs-ui/15-console-commissions.spec.ts",
-    secondes: 415,
+    secondes: 318,
   },
-  { nom: "refonte/", fichier: "refonte/audit.spec.ts", secondes: 770 },
+  { nom: "refonte/[a-g] (193 tests)", fichier: "refonte/audit.spec.ts", secondes: 947 },
+  { nom: "refonte/ hors [a-g] (128 tests)", fichier: "refonte/presse.spec.ts", secondes: 628 },
   {
     nom: "flows/, equipe-*, qualiopi/ sauf public-routes",
     fichier: "flows/admin-auth.spec.ts",
-    secondes: 285,
+    secondes: 259,
   },
-  { nom: "qualiopi/public-routes", fichier: "qualiopi/public-routes.spec.ts", secondes: 270 },
+  { nom: "qualiopi/public-routes", fichier: "qualiopi/public-routes.spec.ts", secondes: 245 },
   {
     nom: "apporteurs-ui/ sauf 12/15/16/17/18",
     fichier: "apporteurs-ui/03-rdv-validation.spec.ts",
-    secondes: 359,
+    secondes: 326,
   },
   {
     nom: "score-ia-pme, smoke, sprint-a, visibilite, visite-ui",
     fichier: "smoke.spec.ts",
-    secondes: 272,
+    secondes: 247,
   },
 ];
 
 /** Étapes réservées à une tranche (`matrix.tranche == N`) : parcours 19, second serveur (~2 à 4 min). */
-const ETAPES_PROPRES: Record<number, number> = { 2: 300 }; // 180 parcours 19 + ~120 garde JSON-LD (O3), estimé
+const ETAPES_PROPRES: Record<number, number> = { 2: 40 }; // parcours 19 + garde JSON-LD (O3) : reste mesuré du run 50247810055 (1731 − 120 − 1575)
 
 const tranchesDe = (fichier: string) =>
   MATRICE.complet
@@ -82,7 +89,7 @@ function charges() {
   return c;
 }
 
-describe("Gate B : les trois tranches ont une charge estimée proche", () => {
+describe("Gate B : les quatre tranches ont une charge estimée proche", () => {
   it("chaque groupe mesuré tombe dans UNE tranche", () => {
     for (const g of GROUPES) expect(tranchesDe(g.fichier), g.nom).toHaveLength(1);
   });

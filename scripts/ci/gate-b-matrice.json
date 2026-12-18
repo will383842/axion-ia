@@ -8,17 +8,17 @@
     {
       "tranche": 2,
       "total": 4,
-      "filtre": "tests/e2e/refonte/[a-l]"
+      "filtre": "tests/e2e/refonte/[a-g]"
     },
     {
       "tranche": 3,
       "total": 4,
-      "filtre": "tests/e2e/(flows/|equipe-|qualiopi/|apporteurs-ui/(?!(12|15|16|17|18)-)|score-ia-pme|smoke\\.spec|sprint-a-|visibilite|visite-ui)"
+      "filtre": "tests/e2e/(flows/|equipe-|qualiopi/(?!public-routes)|apporteurs-ui/(?!(12|15|16|17|18)-)|score-ia-pme|smoke\\.spec|sprint-a-|visibilite|visite-ui)"
     },
     {
       "tranche": 4,
       "total": 4,
-      "filtre": "tests/e2e/refonte/[m-z]"
+      "filtre": "tests/e2e/(refonte/(?![a-g])|qualiopi/public-routes)"
     }
   ],
   "pages": [
