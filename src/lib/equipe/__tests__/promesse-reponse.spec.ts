@@ -11,8 +11,8 @@ import {
 } from "../promesse-reponse";
 import { etapesApres, sousTitreEcrireA } from "../ecrire-a";
 
-describe("promesse des 4 heures : une phrase VRAIE", () => {
-  it("promesse permise : prévenu(e) + 4 heures ouvrées + condition entière du SIRET + relais, aux trois accords", () => {
+describe("promesse de recontact : une phrase VRAIE, sans délai chiffré", () => {
+  it("promesse permise : prévenu(e) + recontact rapide + condition entière du SIRET + rappel par l'équipe, aux trois accords", () => {
     for (const [accord, mot] of [
       ["f", "prévenue"],
       ["m", "prévenu"],
@@ -21,11 +21,9 @@ describe("promesse des 4 heures : une phrase VRAIE", () => {
       const e = etapesMiseEnRelation("Camille", accord, true);
       expect(e[0].titre).toBe("Vous écrivez à Camille");
       expect(e[1].titre).toBe(
-        `Camille est ${mot} et dispose de 4 heures ouvrées pour vous répondre, si vous indiquez le numéro SIRET d'une entreprise qui ne travaille pas encore avec Axion-IA.com`,
+        `Camille est ${mot} et vous recontacte rapidement, si vous indiquez le numéro SIRET d'une entreprise qui ne travaille pas encore avec Axion-IA.com`,
       );
-      expect(e[1].texte).toBe(
-        "Dans tous les cas, Axion-IA.com vous répond ; passé ce délai, il prend le relais.",
-      );
+      expect(e[1].texte).toBe("Sinon, l'équipe Axion-IA.com vous rappelle.");
       expect(e[2].titre).toBe(
         "Axion-IA.com étudie le besoin, fait la proposition et réalise le travail",
       );
@@ -58,7 +56,7 @@ describe("promesse des 4 heures : une phrase VRAIE", () => {
 
   it("la page « Écrire à » dit la même chose que la fiche", () => {
     expect(etapesApres("Léo", "m", true)[1]).toContain(
-      "Léo est prévenu et dispose de 4 heures ouvrées pour vous répondre, si vous indiquez le numéro SIRET d'une entreprise qui ne travaille pas encore avec Axion-IA.com",
+      "Léo est prévenu et vous recontacte rapidement, si vous indiquez le numéro SIRET d'une entreprise qui ne travaille pas encore avec Axion-IA.com",
     );
     expect(sousTitreEcrireA("Léo", "m", true)).toContain(
       "qui ne travaille pas encore avec Axion-IA.com",
@@ -71,7 +69,7 @@ describe("promesse des 4 heures : une phrase VRAIE", () => {
     const q = (p: boolean) =>
       faqClient("Camille", "f", { departement: "69" }, p).find((x) => x.id === "faq-client-suite")!;
     expect(q(true).answer).toBe(
-      "Camille est prévenue et dispose de 4 heures ouvrées pour vous répondre si vous indiquez le numéro SIRET d'une entreprise qui ne travaille pas encore avec Axion-IA.com. Dans tous les cas, Axion-IA.com vous répond ; passé ce délai, il prend le relais.",
+      "Camille est prévenue et vous recontacte rapidement si vous indiquez le numéro SIRET d'une entreprise qui ne travaille pas encore avec Axion-IA.com. Sinon, l'équipe Axion-IA.com vous rappelle.",
     );
     expect(q(false).answer).toBe("Axion-IA.com reçoit votre message et vous répond.");
     // défaut = rien promis
