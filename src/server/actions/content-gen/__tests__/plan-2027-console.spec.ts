@@ -14,6 +14,10 @@ const m = vi.hoisted(() => ({
   publies: vi.fn(),
   enFile: vi.fn(),
   add: vi.fn(),
+  jobUpdateMany: vi.fn(),
+  getJob: vi.fn(),
+  count: vi.fn(),
+  upsert: vi.fn(),
 }));
 
 vi.mock("../_auth", () => ({
@@ -29,7 +33,10 @@ vi.mock("@/lib/prisma", () => ({
       create: m.jobCreate,
       update: m.jobUpdate,
       deleteMany: m.jobDeleteMany,
+      updateMany: m.jobUpdateMany,
+      count: m.count,
     },
+    contentGenConfig: { upsert: m.upsert },
   },
 }));
 vi.mock("@/server/content-gen/config-store", () => ({
@@ -42,7 +49,7 @@ vi.mock("@/server/content-gen/plan-365/controle-doublon-io", () => ({
   lireArticlesPublies: m.publies,
   lireContenusEnFile: m.enFile,
 }));
-vi.mock("bullmq", () => ({ Queue: vi.fn(() => ({ add: m.add })) }));
+vi.mock("bullmq", () => ({ Queue: vi.fn(() => ({ add: m.add, getJob: m.getJob })) }));
 
 import {
   changerChaineAction,
@@ -50,7 +57,10 @@ import {
   changerPlafondsPlan2027Action,
   genererArticleTest2027Action,
 } from "../plan-2027-console";
-import { genererArticleTest2027 } from "@/server/content-gen/plan-365/reglages-console-io";
+import {
+  genererArticleTest2027,
+  lireEcranPlan2027,
+} from "@/server/content-gen/plan-365/reglages-console-io";
 
 const SA = { userId: "u1", email: "sa@example.test", role: "super_admin" };
 
@@ -72,6 +82,10 @@ beforeEach(() => {
   m.jobFind.mockResolvedValue(null);
   m.jobCreate.mockResolvedValue({ id: "j1" });
   m.add.mockResolvedValue(undefined);
+  m.getJob.mockResolvedValue(null);
+  m.jobUpdateMany.mockResolvedValue({ count: 1 });
+  m.count.mockResolvedValue(0);
+  m.upsert.mockResolvedValue(undefined);
   process.env["REDIS_URL"] = "redis://localhost:6379";
 });
 
@@ -148,6 +162,24 @@ describe("plafonds : seuls les champs modifiés sont écrits", () => {
     expect(cles).not.toContain("generator_daily_budget_usd");
     expect(cles).not.toContain("plan_2027_reglages");
   });
+  it("budget seul modifié : plan_2027_reglages garde parJour null", async () => {
+    m.lire.mockImplementation(async (k: string) =>
+      k === "plan_2027_reglages" ? { allume: false, parJour: null, journal: [] } : null,
+    );
+    await changerPlafondsPlan2027Action(
+      null,
+      form({
+        ...OK,
+        budgetUsd: "30",
+        origineParJour: "5",
+        origineGeneration: "20",
+        origineBudgetUsd: "15",
+      }),
+    );
+    const ecrit = m.persist.mock.calls.find((c) => c[0] === "plan_2027_reglages");
+    expect(ecrit).toBeDefined();
+    expect((ecrit![1] as { parJour: unknown }).parJour).toBeNull();
+  });
   it("un seul champ modifié : seul celui-là est écrit", async () => {
     await changerPlafondsPlan2027Action(
       null,
@@ -213,7 +245,7 @@ describe("article test C492", () => {
     expect(m.jobCreate).not.toHaveBeenCalled();
   });
   it.each(["cancelled", "failed"])(
-    "essai %s : relancé (ligne libérée, nouveau job)",
+    "essai %s : relancé (même ligne remise en queued, jamais supprimée)",
     async (statut) => {
       m.jobFind.mockImplementation(async (a: { where: { idempotencyKey: string } }) =>
         a.where.idempotencyKey === "plan365-essai:v1:C492"
@@ -222,10 +254,36 @@ describe("article test C492", () => {
       );
       const r = await genererArticleTest2027Action(null);
       expect(r.ok).toBe(true);
-      expect(m.jobDeleteMany).toHaveBeenCalledTimes(1);
-      expect(m.jobCreate).toHaveBeenCalledTimes(1);
+      expect(m.jobDeleteMany).not.toHaveBeenCalled();
+      expect(m.jobCreate).not.toHaveBeenCalled();
+      expect(m.jobUpdateMany).toHaveBeenCalledTimes(1);
+      expect(m.jobUpdateMany.mock.calls[0]![0]).toMatchObject({
+        where: { id: "x" },
+        data: { status: "queued", errorMessage: null },
+      });
+      expect(m.add).toHaveBeenCalledTimes(1);
     },
   );
+  it("essai échoué + budget insuffisant : la ligne n'est pas touchée", async () => {
+    m.jobFind.mockImplementation(async (a: { where: { idempotencyKey: string } }) =>
+      a.where.idempotencyKey === "plan365-essai:v1:C492"
+        ? { id: "x", status: "failed", createdBy: "plan-2027-essai" }
+        : null,
+    );
+    m.budget.mockResolvedValue(null);
+    expect((await genererArticleTest2027Action(null)).ok).toBe(false);
+    expect(m.jobUpdateMany).not.toHaveBeenCalled();
+    expect(m.jobDeleteMany).not.toHaveBeenCalled();
+  });
+  it("essai échoué + Redis absent : la ligne n'est pas touchée", async () => {
+    m.jobFind.mockImplementation(async (a: { where: { idempotencyKey: string } }) =>
+      a.where.idempotencyKey === "plan365-essai:v1:C492"
+        ? { id: "x", status: "failed", createdBy: "plan-2027-essai" }
+        : null,
+    );
+    expect((await genererArticleTest2027(null)).ok).toBe(false);
+    expect(m.jobUpdateMany).not.toHaveBeenCalled();
+  });
   it.each(["needs_review", "published", "running", "queued"])(
     "essai %s : jamais relancé",
     async (statut) => {
@@ -314,5 +372,73 @@ describe("chaîne éditoriale écrite depuis la console (constat 2)", () => {
     m.superAdmin.mockRejectedValue(new Error("forbidden"));
     expect((await changerChaineAction(null, form({ actif: "true" }))).ok).toBe(false);
     expect(m.persist).not.toHaveBeenCalled();
+  });
+});
+
+describe("écran : drapeaux du worker lus par instantané (B2) et plafond de la porte (B3)", () => {
+  const MAINTENANT = new Date("2026-12-18T10:00:00Z");
+  const instantane = (ecart: number, drapeaux: Record<string, string>) => ({
+    ecritLe: new Date(MAINTENANT.getTime() - ecart).toISOString(),
+    drapeaux,
+  });
+  const ALLUME = {
+    CONTENT_PLAN_365: "true",
+    CONTENT_PLAN_365_PUBLICATION_AUTO: "true",
+    CONTENT_CHAINE_EDITORIALE: "true",
+    CONTENT_CHAINE_ROLE_STRATEG: "true",
+    CONTENT_CHAINE_ROLE_COLLECTEUR: "true",
+    CONTENT_CHAINE_ROLE_REDACTEUR: "true",
+    CONTENT_CHAINE_ROLE_EXPERT: "true",
+    CONTENT_CHAINE_ROLE_VERIFICATEUR: "true",
+    CONTENT_CHAINE_ROLE_EDITEUR: "true",
+  };
+  function base(cles: Record<string, unknown>): void {
+    m.lire.mockImplementation(async (k: string, d: unknown) =>
+      k in cles ? cles[k] : k === "policies" ? {} : d === undefined ? null : d,
+    );
+  }
+  it("site vide + instantané allumé : écran allumé, voie chaîne", async () => {
+    base({
+      plan_2027_reglages: { allume: true, parJour: null, journal: [] },
+      chaine_editoriale: { actif: true, sujetsParJour: 5 },
+      plan_2027_drapeaux_worker: instantane(60_000, ALLUME),
+    });
+    const e = await lireEcranPlan2027({}, MAINTENANT);
+    expect(e.etat.allume).toBe(true);
+    expect(e.voie.voie).toBe("chaine");
+    expect(e.lectureSeule.publicationAutoAllumee).toBe(true);
+  });
+  it("instantané absent : serveur inconnu, jamais « éteint »", async () => {
+    base({ plan_2027_reglages: { allume: true, parJour: null, journal: [] } });
+    const e = await lireEcranPlan2027({ CONTENT_PLAN_365: "true" }, MAINTENANT);
+    expect(e.serveur.connu).toBe(false);
+    expect(e.etat).toMatchObject({ allume: false, raison: "serveur_inconnu" });
+  });
+  it("instantané trop vieux : serveur inconnu", async () => {
+    base({ plan_2027_drapeaux_worker: instantane(3 * 3_600_000, ALLUME) });
+    const e = await lireEcranPlan2027({}, MAINTENANT);
+    expect(e.etat).toMatchObject({ raison: "serveur_inconnu" });
+  });
+  it("plafond de sécurité 10 : l'écran annonce 10 (et non 3), publication auto allumée", async () => {
+    base({
+      plan_2027_drapeaux_worker: instantane(1000, ALLUME),
+      porte_plafond_securite: { plafondJour: 10 },
+      daily_generation_cap: { maxPerDay: 50 },
+      MAX_PUBLISH_PER_DAY: 50,
+      policies: { publicationSansRelectureAutorisee: true },
+    });
+    const e = await lireEcranPlan2027({ CONTENT_PORTE_QUALITE: "true" }, MAINTENANT);
+    const pub = e.plafondEffectif.limites.find((l) => l.nom.startsWith("Publication par jour"));
+    expect(pub?.valeur).toBe(10);
+  });
+  it("publication auto éteinte : l'écran la dit éteinte", async () => {
+    base({
+      plan_2027_drapeaux_worker: instantane(1000, {
+        ...ALLUME,
+        CONTENT_PLAN_365_PUBLICATION_AUTO: "false",
+      }),
+    });
+    const e = await lireEcranPlan2027({}, MAINTENANT);
+    expect(e.lectureSeule.publicationAutoAllumee).toBe(false);
   });
 });

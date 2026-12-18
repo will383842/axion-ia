@@ -9,12 +9,20 @@
  */
 
 import { Queue } from "bullmq";
+import type { ContentGenJobStatus } from "../../../../prisma/generated/client";
 import { prisma } from "@/lib/prisma";
 import {
   persistContentGenConfig,
   readContentGenConfigDirect,
   readKillSwitchFailSafe,
 } from "../config-store";
+import {
+  CLE_INSTANTANE_DRAPEAUX_PLAN_2027,
+  construireInstantane,
+  envAvecInstantane,
+  lireInstantane,
+  type LectureInstantane,
+} from "./instantane-drapeaux";
 import {
   appliqueBudget,
   appliqueGeneration,
@@ -23,7 +31,10 @@ import {
   CLE_PLAFOND_GENERATION,
   CLE_PLAFOND_PUBLICATION,
 } from "../plafonds-console";
-import { plafondDepuisCapGeneration } from "../porte-qualite/plafond-securite";
+import {
+  CLE_PLAFOND_SECURITE,
+  plafondDepuisCapGeneration,
+} from "../porte-qualite/plafond-securite";
 import { CONTENT_GEN_JOB_OPTIONS } from "../queue/job-options";
 import { relectureObligatoire, type PolitiquesRelecture } from "../quality/relecture-obligatoire";
 import { ARTICLES_MAX_JOUR_DEFAUT } from "../scheduler/anti-burst";
@@ -105,6 +116,8 @@ export interface ActeurConsole {
 export interface EcranPlan2027 {
   readonly etat: EtatPlan2027;
   readonly coupeCircuitEnvAllume: boolean;
+  /** Drapeaux du worker (instantané daté) : connu, ou « serveur inconnu » (absent / trop vieux). */
+  readonly serveur: LectureInstantane;
   readonly reglages: ReglagesPlan2027;
   readonly parJourAffiche: number;
   readonly plafonds: {
@@ -149,50 +162,66 @@ function nombreOuNull(v: unknown): number | null {
 }
 
 export async function lireEcranPlan2027(
-  env: Readonly<Record<string, string | undefined>> = process.env,
+  envSite: Readonly<Record<string, string | undefined>> = process.env,
   maintenant: Date = new Date(),
 ): Promise<EcranPlan2027> {
-  const [brutReglages, genBase, budgetBase, politiques, brutChaine, publieBase, enAttente, lignes] =
-    await Promise.all([
-      readContentGenConfigDirect<unknown>(CLE_PLAN_2027_REGLAGES, null),
-      readContentGenConfigDirect<unknown>(CLE_PLAFOND_GENERATION, null),
-      readContentGenConfigDirect<unknown>(CLE_BUDGET_JOUR_USD, null),
-      readContentGenConfigDirect<PolitiquesRelecture>("policies", {}),
-      readContentGenConfigDirect<unknown>(CLE_REGLAGE_CHAINE, null),
-      readContentGenConfigDirect<unknown>(CLE_PLAFOND_PUBLICATION, null),
-      prisma.contentGenJob.count({
-        where: {
-          status: "needs_review",
-          idempotencyKey: { startsWith: PREFIXE_CLE_PLAN_365 },
-          // Même fenêtre que le worker (`compterEnAttenteRelecture` de plan-365-io) : l'écran compte ce que le plan compte.
-          createdAt: {
-            gte: new Date(maintenant.getTime() - FILE_RELECTURE_FENETRE_JOURS * 86_400_000),
-          },
+  const [
+    brutReglages,
+    genBase,
+    budgetBase,
+    politiques,
+    brutChaine,
+    publieBase,
+    brutInstantane,
+    porteBase,
+    enAttente,
+    lignes,
+  ] = await Promise.all([
+    readContentGenConfigDirect<unknown>(CLE_PLAN_2027_REGLAGES, null),
+    readContentGenConfigDirect<unknown>(CLE_PLAFOND_GENERATION, null),
+    readContentGenConfigDirect<unknown>(CLE_BUDGET_JOUR_USD, null),
+    readContentGenConfigDirect<PolitiquesRelecture>("policies", {}),
+    readContentGenConfigDirect<unknown>(CLE_REGLAGE_CHAINE, null),
+    readContentGenConfigDirect<unknown>(CLE_PLAFOND_PUBLICATION, null),
+    readContentGenConfigDirect<unknown>(CLE_INSTANTANE_DRAPEAUX_PLAN_2027, null),
+    readContentGenConfigDirect<unknown>(CLE_PLAFOND_SECURITE, null),
+    prisma.contentGenJob.count({
+      where: {
+        status: "needs_review",
+        idempotencyKey: { startsWith: PREFIXE_CLE_PLAN_365 },
+        // Même fenêtre que le worker (`compterEnAttenteRelecture` de plan-365-io) : l'écran compte ce que le plan compte.
+        createdAt: {
+          gte: new Date(maintenant.getTime() - FILE_RELECTURE_FENETRE_JOURS * 86_400_000),
         },
-      }),
-      prisma.contentGenJob.findMany({
-        where: {
-          OR: [
-            { idempotencyKey: { startsWith: PREFIXE_CLE_PLAN_365 } },
-            { idempotencyKey: { startsWith: PREFIXE_CLE_ESSAI_PLAN_2027 } },
-          ],
-        },
-        select: {
-          id: true,
-          idempotencyKey: true,
-          status: true,
-          errorMessage: true,
-          retryCount: true,
-          createdBy: true,
-        },
-      }),
-    ]);
+      },
+    }),
+    prisma.contentGenJob.findMany({
+      where: {
+        OR: [
+          { idempotencyKey: { startsWith: PREFIXE_CLE_PLAN_365 } },
+          { idempotencyKey: { startsWith: PREFIXE_CLE_ESSAI_PLAN_2027 } },
+        ],
+      },
+      select: {
+        id: true,
+        idempotencyKey: true,
+        status: true,
+        errorMessage: true,
+        retryCount: true,
+        createdBy: true,
+      },
+    }),
+  ]);
   const reglages = lireReglagesPlan2027(brutReglages);
+  // Les drapeaux du plan ne sont posés que sur le worker : on lit son instantané, pas l'environnement du site.
+  const serveur = lireInstantane(brutInstantane, maintenant);
+  const env = envAvecInstantane(envSite, serveur);
   const coupeCircuitEnvAllume = plan365Allume(env);
   const entrees = {
     genereBase: genBase,
     publieBase,
     budgetBase,
+    porteBase,
     politiques,
     env: { ...env },
   };
@@ -220,11 +249,19 @@ export async function lireEcranPlan2027(
   const cadence = cadencePlan365(env);
   const parJourPlan = parJourEffectif(reglages, cadence.parJour);
   const reglageChaine = lireReglageChaine(brutChaine);
-  const voie = voieSuivie(env, reglageChaine);
+  const voie: VoieSuivie = serveur.connu
+    ? voieSuivie(env, reglageChaine)
+    : {
+        voie: "ancien_generateur",
+        raison: "serveur_eteint",
+        message:
+          "Voie inconnue : l'état des interrupteurs du serveur n'est pas connu (le worker n'a pas écrit ses drapeaux récemment).",
+      };
   const pub = appliquePublication(entrees);
   const parJourEnvIgnore = parJourEnvHorsBornes(env[ENV_PLAN_365_PAR_JOUR]);
   return {
-    etat: etatPlan2027({ coupeCircuitEnvAllume, reglages }),
+    etat: etatPlan2027({ coupeCircuitEnvAllume, reglages, serveurInconnu: !serveur.connu }),
+    serveur,
     voie,
     chaine: {
       reglage: reglageChaine,
@@ -289,6 +326,35 @@ export async function lireEcranPlan2027(
       statut: jobEssai?.status ?? null,
     },
   };
+}
+
+/**
+ * Appelé par le worker à chaque passage du plan, MÊME plan éteint : écrit l'instantané daté de ses
+ * drapeaux (états utiles seulement, aucun secret) pour l'écran de la console. Sans journal d'audit
+ * (toutes les 15 minutes). Ne lève jamais : un échec ne doit pas arrêter le passage.
+ */
+export async function ecrireInstantaneDrapeauxPlan2027(
+  env: Readonly<Record<string, string | undefined>> = process.env,
+  maintenant: Date = new Date(),
+): Promise<void> {
+  try {
+    const valeur = construireInstantane(env, maintenant);
+    await prisma.contentGenConfig.upsert({
+      where: { key: CLE_INSTANTANE_DRAPEAUX_PLAN_2027 },
+      create: {
+        key: CLE_INSTANTANE_DRAPEAUX_PLAN_2027,
+        value: valeur as never,
+        description: "Plan 2027 : drapeaux vus par le worker (écrit à chaque passage)",
+        updatedBy: "worker",
+      },
+      update: { value: valeur as never, updatedBy: "worker" },
+    });
+  } catch (e) {
+    console.warn(
+      "[plan-2027] instantané des drapeaux non écrit:",
+      e instanceof Error ? e.message : e,
+    );
+  }
 }
 
 async function reglagesActuels(): Promise<ReglagesPlan2027> {
@@ -422,14 +488,15 @@ export async function changerPlafondsPlan2027(
   if (pjChange || genChange || budChange) {
     const apres: ReglagesPlan2027 = {
       ...avant,
-      parJour: pj.valeur,
+      // Seul un changement du nombre par jour l'écrit : un budget modifié seul ne fige pas la valeur affichée.
+      parJour: pjChange ? pj.valeur : avant.parJour,
       journal,
     };
     await persistContentGenConfig(
       CLE_PLAN_2027_REGLAGES,
       apres,
       acteur.userId,
-      `Plan 2027 : ${pj.valeur} sujets par jour`,
+      pjChange ? `Plan 2027 : ${pj.valeur} sujets par jour` : "Plan 2027 : réglages (journal)",
       acteurCfg,
     );
     if (pjChange) changes.push("sujets par jour");
@@ -575,6 +642,7 @@ export async function genererArticleTest2027(
   // Clé DISTINCTE de celle du plan : l'essai ne compte pas dans les places du jour du plan et ne
   // prend pas de place de la voie API (`chaineDoitTraiter` l'écarte par la marque `essaiPlan2027`).
   const cle = cleIdempotenceEssaiPlan2027(sujet.id);
+  let aRelancer: { id: string; status: string } | null = null;
   const [dejaDansLePlan, existant] = await Promise.all([
     prisma.contentGenJob.findUnique({
       where: { idempotencyKey: cleIdempotencePlan365(sujet.id) },
@@ -601,16 +669,14 @@ export async function genererArticleTest2027(
         message: "Un article test est déjà en cours : attendez qu'il soit terminé.",
       };
     }
-    // Essai échoué ou annulé : rien à relire, on libère la clé pour le relancer (la ligne est
-    // supprimée ; ses dépendances partent en cascade). needs_review, published et les statuts en
-    // cours restent refusés.
+    // Essai échoué ou annulé : rien à relire. La MÊME ligne sera remise en file (jamais supprimée :
+    // sa dépense reste dans le budget du jour), mais seulement après les contrôles ci-dessous.
+    // needs_review, published et les statuts en cours restent refusés.
     if (
       existant.createdBy === CREE_PAR_ESSAI_PLAN_2027 &&
       (STATUTS_ESSAI_RELANCABLES as ReadonlyArray<string>).includes(existant.status)
     ) {
-      await prisma.contentGenJob.deleteMany({
-        where: { id: existant.id, createdBy: CREE_PAR_ESSAI_PLAN_2027, status: existant.status },
-      });
+      aRelancer = { id: existant.id, status: existant.status };
     } else {
       return {
         ok: false,
@@ -634,28 +700,50 @@ export async function genererArticleTest2027(
   const c = chargeUtilePlan365(sujet);
   const inputPayload = { ...c.inputPayload, [MARQUEUR_ESSAI_PLAN_2027]: true };
   let id: string;
-  try {
-    const cree = await prisma.contentGenJob.create({
-      data: {
-        idempotencyKey: cle,
-        contentType: c.contentType,
-        status: "queued",
-        priority: 4,
-        inputPayload: inputPayload as never,
-        targetLocale: "fr",
-        targetSearchIntent: c.targetSearchIntent,
-        targetAudienceSize: c.targetAudienceSize,
-        primaryProvider: "openai",
-        fallbackProvider: "anthropic",
+  if (aRelancer) {
+    // Même ligne, remise « queued » (garde sur le statut lu : un autre lancement ne se fait pas écraser).
+    const maj = await prisma.contentGenJob.updateMany({
+      where: {
+        id: aRelancer.id,
         createdBy: CREE_PAR_ESSAI_PLAN_2027,
+        status: aRelancer.status as ContentGenJobStatus,
       },
-      select: { id: true },
+      data: { status: "queued", errorMessage: null },
     });
-    id = cree.id;
-  } catch (e) {
-    if (estContrainteUnique(e))
+    if (maj.count !== 1) {
       return { ok: false, message: `${sujet.id} vient d'être pris par un autre lancement.` };
-    throw e;
+    }
+    id = aRelancer.id;
+    // Une ancienne tâche de même identifiant dans la file ferait ignorer le nouvel ajout.
+    try {
+      await (await file.getJob(`gen-${id}`))?.remove();
+    } catch {
+      // tâche absente ou déjà retirée : rien à faire
+    }
+  } else {
+    try {
+      const cree = await prisma.contentGenJob.create({
+        data: {
+          idempotencyKey: cle,
+          contentType: c.contentType,
+          status: "queued",
+          priority: 4,
+          inputPayload: inputPayload as never,
+          targetLocale: "fr",
+          targetSearchIntent: c.targetSearchIntent,
+          targetAudienceSize: c.targetAudienceSize,
+          primaryProvider: "openai",
+          fallbackProvider: "anthropic",
+          createdBy: CREE_PAR_ESSAI_PLAN_2027,
+        },
+        select: { id: true },
+      });
+      id = cree.id;
+    } catch (e) {
+      if (estContrainteUnique(e))
+        return { ok: false, message: `${sujet.id} vient d'être pris par un autre lancement.` };
+      throw e;
+    }
   }
   try {
     await file.add(

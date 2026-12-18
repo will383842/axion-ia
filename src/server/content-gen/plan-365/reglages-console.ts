@@ -112,7 +112,7 @@ export type EtatPlan2027 =
   | { readonly allume: true }
   | {
       readonly allume: false;
-      readonly raison: "console_eteinte" | "coupe_circuit_env";
+      readonly raison: "console_eteinte" | "coupe_circuit_env" | "serveur_inconnu";
       /** Phrase pour l'écran : ce qui retient le plan. */
       readonly message: string;
     };
@@ -124,7 +124,17 @@ export type EtatPlan2027 =
 export function etatPlan2027(e: {
   readonly coupeCircuitEnvAllume: boolean;
   readonly reglages: ReglagesPlan2027;
+  /** true : l'instantané des drapeaux du worker est absent ou trop vieux. Jamais présenté comme « éteint ». */
+  readonly serveurInconnu?: boolean;
 }): EtatPlan2027 {
+  if (e.serveurInconnu === true) {
+    return {
+      allume: false,
+      raison: "serveur_inconnu",
+      message:
+        "ÉTAT DU SERVEUR INCONNU : le worker n'a pas écrit ses drapeaux récemment. Le plan n'est pas forcément éteint ; l'écran ne peut pas le dire.",
+    };
+  }
   if (!e.coupeCircuitEnvAllume) {
     return {
       allume: false,

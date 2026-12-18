@@ -54,7 +54,7 @@ export default async function Plan2027Page({ params }: PageProps): Promise<React
         </p>
         <p className="admin-meta-block">
           Interrupteur de la console : {e.reglages.allume ? "allumé" : "éteint"} · coupe-circuit du
-          serveur : {e.coupeCircuitEnvAllume ? "armé" : "non armé"}
+          serveur : {!e.serveur.connu ? "inconnu" : e.coupeCircuitEnvAllume ? "armé" : "non armé"}
         </p>
         <InterrupteurPlan allume={e.reglages.allume} peutEcrire={peutEcrire} />
         {e.reglages.journal.length > 0 ? (
@@ -143,7 +143,12 @@ export default async function Plan2027Page({ params }: PageProps): Promise<React
           </li>
           <li>
             {e.lectureSeule.drapeauPublicationAuto} :{" "}
-            {e.lectureSeule.publicationAutoAllumee ? "allumé" : "éteint"} (réglage du serveur).
+            {!e.serveur.connu
+              ? "inconnu"
+              : e.lectureSeule.publicationAutoAllumee
+                ? "allumé"
+                : "éteint"}{" "}
+            (réglage du serveur).
           </li>
         </ul>
       </AdminCard>
