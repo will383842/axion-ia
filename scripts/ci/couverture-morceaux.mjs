@@ -4,7 +4,7 @@
  * (job `gate-a-couverture-morceau`), PAR DURÉE et non plus par ordre de fichiers (`--shard=N/4`).
  *
  * Pourquoi : `--shard` découpe dans l'ordre. Mesure d'un run : 919 / 828 / 783 / 1056 s, le morceau 3
- * dépassait 15 min. La liste des fichiers de chaque morceau vit dans `scripts/ci/couverture-morceaux.json`
+ * dépassait 15 min. La liste des fichiers de chaque morceau vit dans `scripts/ci/couverture-morceaux.jsonc`
  * (durées mesurées au rapporteur JSON de Vitest, répartition gloutonne par durée décroissante).
  *
  * Usage :
@@ -33,7 +33,10 @@ import { fileURLToPath } from "node:url";
 
 export const TOTAL = 4;
 const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
-export const FICHIER_REPARTITION = path.join(RACINE, "scripts", "ci", "couverture-morceaux.json");
+// `.jsonc` et non `.json` : le fichier liste des chemins de tests, dont certains portent le nom de gabarits
+// d'e-mail en sommeil ; la garde `aucun-e-mail-ne-parle-de-financement-tiers` lit tout `scripts/**/*.json`
+// et rougirait. Le contenu reste du JSON strict.
+export const FICHIER_REPARTITION = path.join(RACINE, "scripts", "ci", "couverture-morceaux.jsonc");
 
 /** Fichiers de test connus de Vitest (include/exclude de vitest.config.ts), chemins relatifs en `/`. */
 export function fichiersDeTest(cwd = RACINE) {

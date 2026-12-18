@@ -795,7 +795,7 @@ jobs:
   # d'une machine vierge, rien n'est hérité de Gate A.
   #
   # 2026-10-10 — LA SUITE EST DÉCOUPÉE EN MORCEAUX PARALLÈLES (3 à l'origine, 4 depuis le 13/12 ;
-  # 2026-12-18 : répartis par DURÉE, liste de fichiers dans scripts/ci/couverture-morceaux.json). Le job unique
+  # 2026-12-18 : répartis par DURÉE, liste de fichiers dans scripts/ci/couverture-morceaux.jsonc). Le job unique
   # prenait 22 à 38 min et était le chemin critique de chaque PR (la suite
   # instrumentée sur un seul runner, `maxForks: 3`). Désormais :
   #   1. `gate-a-couverture-morceau` (matrice 1/4 à 4/4) lance CHACUN sa liste
@@ -898,7 +898,7 @@ jobs:
           done
           command -v pdftoppm && command -v zbarimg
       # 2026-12-18 — équilibrage par DURÉE : la liste des fichiers du morceau vient de
-      # scripts/ci/couverture-morceaux.json (via couverture-morceaux.mjs), plus de `--shard`.
+      # scripts/ci/couverture-morceaux.jsonc (via couverture-morceaux.mjs), plus de `--shard`.
       # Un fichier de test absent du JSON est attribué automatiquement ; liste vide = échec franc.
       - name: Vitest (with coverage) — morceau
         run: |

@@ -23,7 +23,7 @@
  *
  * 2026-10-10 — la suite est découpée en 4 morceaux parallèles
  * (`gate-a-couverture-morceau`, 3 avant le 13/12 ; depuis le 2026-12-18 répartis par DURÉE via
- * scripts/ci/couverture-morceaux.json, plus de `--shard=N/4` qui découpait dans l'ordre : 919/828/783/1056 s), fusionnés par
+ * scripts/ci/couverture-morceaux.jsonc, plus de `--shard=N/4` qui découpait dans l'ordre : 919/828/783/1056 s), fusionnés par
  * « Gate A · couverture » (`vitest run --merge-reports --coverage`), qui
  * applique les seuils de vitest.config.ts à la couverture FUSIONNÉE. Ce fichier
  * verrouille en plus :
@@ -91,7 +91,7 @@ describe("la suite Vitest tourne une fois, en 4 morceaux fusionnés par « Gate 
   const couverture = corpsDuJob(ci, "gate-a-couverture");
   const gateA = corpsDuJob(ci, "gate-a");
 
-  // 2026-12-18 : la liste des fichiers de chaque morceau vient de scripts/ci/couverture-morceaux.json
+  // 2026-12-18 : la liste des fichiers de chaque morceau vient de scripts/ci/couverture-morceaux.jsonc
   // (équilibrage par durée), lue par scripts/ci/couverture-morceaux.mjs ; plus de `--shard`.
   const LANCE_UN_MORCEAU =
     'pnpm exec vitest run --coverage "${FICHIERS[@]}" --reporter=default --reporter=blob --outputFile.blob=rapports-blob/blob-${{ matrix.shard }}-4.json --coverage.thresholds.statements=0 --coverage.thresholds.branches=0 --coverage.thresholds.functions=0 --coverage.thresholds.lines=0 --coverage.reporter=text-summary';
@@ -246,7 +246,7 @@ describe("la suite Vitest tourne une fois, en 4 morceaux fusionnés par « Gate 
   });
 });
 
-describe("la répartition des fichiers de test entre les 4 morceaux (scripts/ci/couverture-morceaux.json)", () => {
+describe("la répartition des fichiers de test entre les 4 morceaux (scripts/ci/couverture-morceaux.jsonc)", () => {
   const existants = fichiersDeTest();
   const repartition = JSON.parse(readFileSync(FICHIER_REPARTITION, "utf8")) as {
     total: number;

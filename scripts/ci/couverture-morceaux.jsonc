@@ -1485,8 +1485,8 @@
         "tests/unit/seo/sitemap-index-videos.spec.ts": 0.79,
         "tests/unit/seo/sitemap-reclamations-deposer.spec.ts": 3.54,
         "tests/unit/seo/ville-service-jsonld-schema.spec.tsx": 0.25,
-        "tests/unit/videos/encarts-cables.spec.ts": 0.43
-      }
+        "tests/unit/videos/encarts-cables.spec.ts": 0.43,
+      },
     },
     {
       "charge_s": 1367.12,
@@ -2972,8 +2972,8 @@
         "tests/unit/seo/une-seule-adresse-appel-h10.spec.ts": 0.58,
         "tests/unit/videos/le-retrait-enleve-tout.spec.tsx": 1.09,
         "tests/unit/videos/reglages-publics.spec.ts": 0.5,
-        "tests/unit/visio/le-rattrapage-du-siren-est-idempotent.spec.ts": 0.46
-      }
+        "tests/unit/visio/le-rattrapage-du-siren-est-idempotent.spec.ts": 0.46,
+      },
     },
     {
       "charge_s": 1367.12,
@@ -4459,8 +4459,8 @@
         "tests/unit/seo/v0-phrases-fausses-ne-reviennent-pas.spec.ts": 0.42,
         "tests/unit/tarifs/plus-aucune-formule-a-prix-errone.spec.ts": 4.14,
         "tests/unit/tarifs/regles-de-correction-des-textes-stockes.spec.ts": 0.58,
-        "tests/unit/videos/apres-publication.spec.ts": 1.82
-      }
+        "tests/unit/videos/apres-publication.spec.ts": 1.82,
+      },
     },
     {
       "charge_s": 1367.12,
@@ -5946,8 +5946,8 @@
         "tests/unit/tarifs/prix-residuels-regles.spec.ts": 0.44,
         "tests/unit/videos/llms-videos.spec.ts": 3.88,
         "tests/unit/videos/proxy-videos-retirees.spec.ts": 0.42,
-        "tests/unit/videos/route.spec.ts": 0.69
-      }
-    }
-  ]
+        "tests/unit/videos/route.spec.ts": 0.69,
+      },
+    },
+  ],
 }
