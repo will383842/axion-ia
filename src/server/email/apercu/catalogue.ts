@@ -748,7 +748,7 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     quand:
       "Plus émis depuis le 17/12/2026 (décision : offre de priorité, aucun contrôle envers le client, aucune sanction) — gabarit conservé, rien ne part",
     destinataire: "le client",
-    // Le scan de `catalogue.spec.ts` voit le nom dans `envois.ts` (liste des gabarits) : même convention que ci-dessus.
+    // Plus émis : dormant (seul son libellé de console reste, exempté dans `aucun-gabarit-orphelin.spec.ts`).
     source: null,
   },
   "garde-client-message": {
@@ -756,7 +756,7 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     quand:
       "Plus émis depuis le 17/12/2026 (décision : offre de priorité, aucun contrôle envers le client, aucune sanction) — gabarit conservé, rien ne part",
     destinataire: "le client",
-    // Le scan de `catalogue.spec.ts` voit le nom dans `envois.ts` (liste des gabarits) : même convention que ci-dessus.
+    // Plus émis : dormant (seul son libellé de console reste, exempté dans `aucun-gabarit-orphelin.spec.ts`).
     source: null,
   },
   "entreprise-demande-page-relance": {
