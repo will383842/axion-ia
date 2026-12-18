@@ -44,7 +44,7 @@ export function ChargerRetouches() {
           setApercuFait(false);
           setMessage(`${r.ecrites} fiche(s) mise(s) à jour. Rien n'a été publié.`);
         }
-      } catch (e) {
+      } catch {
         setApercuFait(false);
         // Filet : une erreur réseau (les erreurs du serveur arrivent en `{ ok: false }`).
         setMessage("La connexion a échoué : réessayez dans un instant. Rien n'a été publié.");
