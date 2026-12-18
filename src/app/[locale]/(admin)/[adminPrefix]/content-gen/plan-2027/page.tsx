@@ -199,7 +199,9 @@ export default async function Plan2027Page({ params }: PageProps): Promise<React
         <p>
           Retire de la file les jobs du plan 2027 qui n&apos;ont pas encore démarré. Les jobs hors
           plan et ceux déjà en cours ne sont pas touchés. Une confirmation est demandée ; rien ne
-          s&apos;exécute au chargement de la page. Réservé au super administrateur.
+          s&apos;exécute au chargement de la page. La suspension n&apos;éteint pas le plan :
+          éteignez aussi le plan (interrupteur plus haut), sinon il remet de nouveaux jobs en file.
+          Réservé au super administrateur.
         </p>
         <BoutonSuspensionPlan peutEcrire={peutEcrire} />
       </AdminCard>

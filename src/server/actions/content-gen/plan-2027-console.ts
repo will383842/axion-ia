@@ -17,6 +17,7 @@ import {
   lireEcranPlan2027,
   type EcranPlan2027,
   type ResultatReglage,
+  type SaisieRenvoyee,
 } from "@/server/content-gen/plan-365/reglages-console-io";
 
 const MESSAGE_REFUS_DROITS = "Réservé au super administrateur. Rien n'a été enregistré.";
@@ -41,6 +42,14 @@ async function superAdmin(
 
 function estRefus(r: AdminSession | ResultatReglage): r is ResultatReglage {
   return "ok" in r;
+}
+
+/** Un refus renvoie la saisie (texte) pour que le formulaire la garde à l'écran. */
+function texte(v: FormDataEntryValue | null): string | undefined {
+  return typeof v === "string" ? v : undefined;
+}
+function avecSaisie(r: ResultatReglage, saisie: SaisieRenvoyee): ResultatReglage {
+  return r.ok ? r : { ...r, saisie };
 }
 
 function rafraichir(): void {
@@ -75,8 +84,13 @@ export async function changerPlafondsPlan2027Action(
   _etat: ResultatReglage | null,
   formData: FormData,
 ): Promise<ResultatReglage> {
+  const saisie: { -readonly [K in keyof SaisieRenvoyee]: string } = {};
+  for (const champ of ["parJour", "generation", "budgetUsd"] as const) {
+    const v = texte(formData.get(champ));
+    if (v !== undefined) saisie[champ] = v;
+  }
   const s = await superAdmin("plan2027-plafonds");
-  if (estRefus(s)) return s;
+  if (estRefus(s)) return avecSaisie(s, saisie);
   const r = await changerPlafondsPlan2027(
     { userId: s.userId, email: s.email },
     {
@@ -91,27 +105,32 @@ export async function changerPlafondsPlan2027Action(
     },
   );
   if (r.ok) rafraichir();
-  return r;
+  return avecSaisie(r, saisie);
 }
 
 export async function changerChaineAction(
   _etat: ResultatReglage | null,
   formData: FormData,
 ): Promise<ResultatReglage> {
+  const apiTexte = texte(formData.get("contenusApiParJour"));
+  const saisie: SaisieRenvoyee = apiTexte !== undefined ? { contenusApiParJour: apiTexte } : {};
   const s = await superAdmin("plan2027-chaine");
-  if (estRefus(s)) return s;
+  if (estRefus(s)) return avecSaisie(s, saisie);
   const acteur = { userId: s.userId, email: s.email };
   const actif = formData.get("actif");
   const api = formData.get("contenusApiParJour");
   if (actif !== null && actif !== "true" && actif !== "false") {
-    return { ok: false, message: "Chaîne : valeur invalide. Rien n'a été enregistré." };
+    return avecSaisie(
+      { ok: false, message: "Chaîne : valeur invalide. Rien n'a été enregistré." },
+      saisie,
+    );
   }
   const r = await changerChaineConsole(acteur, {
     ...(actif !== null ? { actif: actif === "true" } : {}),
     ...(api !== null ? { contenusApiParJour: api } : {}),
   });
   if (r.ok) rafraichir();
-  return r;
+  return avecSaisie(r, saisie);
 }
 
 export async function genererArticleTest2027Action(

@@ -24,7 +24,8 @@ let file: Queue | null = null;
 function fileContentGen(): Queue | null {
   if (file) return file;
   const redisUrl = process.env.REDIS_URL;
-  if (!redisUrl) return null;
+  // Même garde que `reglages-console-io` : l'URL factice du build n'ouvre aucune file.
+  if (!redisUrl || redisUrl.includes("stub.invalid")) return null;
   file = new Queue("content-gen", {
     connection: { url: redisUrl },
     defaultJobOptions: CONTENT_GEN_JOB_OPTIONS,
@@ -69,6 +70,6 @@ export async function suspendreJobsEnFilePlan365Action(
   revalidatePath(`/fr/${process.env["ADMIN_URL_PREFIX"] ?? "admin"}/content-gen/plan-2027`);
   return {
     ok: true,
-    message: `${bilan.suspendus} job(s) suspendu(s) sur ${bilan.trouves} en file ; ${bilan.ignores} laissé(s) tel(s) quel(s).`,
+    message: `${bilan.suspendus} job(s) suspendu(s) sur ${bilan.trouves} en file ; ${bilan.ignores} laissé(s) tel(s) quel(s). Le plan reste allumé : éteignez-le aussi.`,
   };
 }

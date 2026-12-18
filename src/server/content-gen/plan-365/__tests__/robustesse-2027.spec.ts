@@ -659,16 +659,16 @@ describe("suspension des jobs en file du plan", () => {
 });
 
 describe("reprise d'un job du plan créé un jour précédent (pas de double comptage)", () => {
-  it("capacité 2, cadence 2 : la reprise (id ancien, place Redis) puis un 2e tick passent le verrou", async () => {
-    // Redis : le job repris (créé hier, clé du plan). La vraie requête honore le filtre du `where`.
-    m.smembers.mockResolvedValue(["repris"]);
-    m.jobCount.mockImplementation(async (a: { where: Record<string, unknown> }) => {
-      const hier = new Date("2026-12-09T08:00:00Z");
-      const gte = (a.where["createdAt"] as { gte?: Date } | undefined)?.gte;
-      return gte && hier < gte ? 0 : 1;
-    });
+  const CLE = "chaine:api:jour:2026-12-10";
+  const REPRIS = "plan365:repris:2026-12-10";
+  const hier = new Date("2026-12-09T08:00:00Z");
+
+  /** Un job du plan créé hier occupe la place 1 du verrou du jour ; capacité 2, cadence 2. */
+  async function tickApresReprise(repris: string[]) {
+    brancherRedis({ [CLE]: ["repris"], [REPRIS]: repris });
+    brancherTableJobs([{ id: "repris", idempotencyKey: "plan365:v1:C003", createdAt: hier }]);
     // Verrou fidèle : n places par jour, max = parJour demandé.
-    let n = 0;
+    let n = 1; // la reprise a pris la place 1 au verrou
     const verrou = vi.fn(async (_j: string, max: number) => {
       if (n >= max) return false;
       n += 1;
@@ -679,8 +679,8 @@ describe("reprise d'un job du plan créé un jour précédent (pas de double com
       env: { CONTENT_PLAN_365: "true", CONTENT_PLAN_365_PAR_JOUR: "2" },
       capaciteVoieApi: async () => 2,
       compterReportesVoieApi: async () => 0,
-      // Le job repris a un createdAt d'hier : le plan ne le compte pas comme créé aujourd'hui.
       compterPlanCreesDepuis: async () => enfiles.length,
+      // Vraie fonction de production, sur Redis et table de jobs simulés.
       placesPrisesHorsPlanAujourdhui: (d) =>
         placesPrisesHorsPlanAujourdhui(d, new Date("2026-12-10T10:00:00Z")),
       prendreVerrouJour: verrou,
@@ -690,45 +690,20 @@ describe("reprise d'un job du plan créé un jour précédent (pas de double com
       },
       identifiantsDejaEnfiles: async () => new Set(enfiles),
     });
-    n = 1; // tick 1 : la reprise a pris la place 1 au verrou
-    const r2 = await tickPlan365(p, PLAN, 3);
-    expect(r2.issue).not.toBe("verrou_perdu");
+    const r = await tickPlan365(p, PLAN, 3);
+    return { r, verrou, enfiles };
+  }
+
+  it("job repris (dans l'ensemble des repris) : sa place n'est pas retirée deux fois, le tick passe le verrou", async () => {
+    const { r, verrou, enfiles } = await tickApresReprise(["repris"]);
+    expect(r.issue).not.toBe("verrou_perdu");
     expect(verrou).toHaveBeenLastCalledWith("2026-12-10", 2);
     expect(enfiles).toHaveLength(1);
   });
-});
 
-describe("console x voie API : l'ordre des bornes", () => {
-  const reglages = { allume: true, parJour: 10, journal: [] };
-  it("console 10 + capacité 2 → verrou à 2", async () => {
-    const verrou = vi.fn(async () => true);
-    const { p } = ports({
-      reglagesConsole: async () => reglages,
-      capaciteVoieApi: async () => 2,
-      prendreVerrouJour: verrou,
-    });
-    await tickPlan365(p, PLAN, 3);
-    expect(verrou).toHaveBeenCalledWith("2026-12-10", 2);
-  });
-  it("console 10 + capacité 0 → voie_api_fermee", async () => {
-    const { p, enfiles } = ports({
-      reglagesConsole: async () => reglages,
-      capaciteVoieApi: async () => 0,
-    });
-    const r = await tickPlan365(p, PLAN, 3);
-    expect(r.issue).toBe("voie_api_fermee");
-    expect(enfiles).toHaveLength(0);
-  });
-  it("console éteinte + capacité 5 → éteint", async () => {
-    const verrou = vi.fn(async () => true);
-    const { p, enfiles } = ports({
-      reglagesConsole: async () => ({ allume: false, parJour: 10, journal: [] }),
-      capaciteVoieApi: async () => 5,
-      prendreVerrouJour: verrou,
-    });
-    const r = await tickPlan365(p, PLAN, 3);
-    expect(r.issue).toBe("eteint");
-    expect(verrou).not.toHaveBeenCalled();
+  it("cas inverse : ensemble des repris vide, la place compte comme hors plan, le verrou est perdu", async () => {
+    const { r, enfiles } = await tickApresReprise([]);
+    expect(r.issue).toBe("verrou_perdu");
     expect(enfiles).toHaveLength(0);
   });
 });

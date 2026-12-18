@@ -17,6 +17,7 @@ import {
   debutMoisParisPlan365,
   FILE_RELECTURE_FENETRE_JOURS,
   PREFIXE_CLE_PLAN_365,
+  plan365Allume,
   SUJETS_PLAN_PAR_JOUR,
   type PortsPlan365,
   type RefusPreControle,
@@ -168,6 +169,22 @@ export async function lireReglagesPlan2027Io(): Promise<ReglagesPlan2027> {
   return lireReglagesPlan2027(
     await readContentGenConfigDirect<unknown>(CLE_PLAN_2027_REGLAGES, null),
   );
+}
+
+/**
+ * Le plan est-il allumé pour publier seul ? Variable d'environnement ET interrupteur de la
+ * console. Lecture en échec = NON (échec fermé).
+ */
+export async function planAllumePourPublicationIo(
+  env: Readonly<Record<string, string | undefined>> = process.env,
+  lire: () => Promise<ReglagesPlan2027> = lireReglagesPlan2027Io,
+): Promise<boolean> {
+  if (!plan365Allume(env)) return false;
+  try {
+    return (await lire()).allume === true;
+  } catch {
+    return false;
+  }
 }
 
 export function creerPortsPlan365(queue: Queue | null): PortsPlan365 {

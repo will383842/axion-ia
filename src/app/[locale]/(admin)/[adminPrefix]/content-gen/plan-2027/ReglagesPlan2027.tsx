@@ -11,7 +11,10 @@ import {
 } from "@/server/actions/content-gen/plan-2027-console";
 import { suspendreJobsEnFilePlan365Action } from "@/server/content-gen/plan-365/plan-365-suspension";
 import { ConfirmSubmitButton } from "@/components/admin/ui/ConfirmSubmitButton";
-import type { ResultatReglage } from "@/server/content-gen/plan-365/reglages-console-io";
+import type {
+  ResultatReglage,
+  SaisieRenvoyee,
+} from "@/server/content-gen/plan-365/reglages-console-io";
 
 /** Bornes passées par la page serveur (une seule source : `reglages-console`), jamais recopiées ici. */
 export interface BornesPlafonds {
@@ -29,6 +32,21 @@ function Retour({ r }: { r: ResultatReglage | null }): React.ReactElement | null
       {r.message}
     </p>
   );
+}
+
+/** Saisie renvoyée par un refus, sinon valeur enregistrée : le formulaire ne perd pas la saisie. */
+function saisieOu(
+  r: ResultatReglage | null,
+  champ: keyof SaisieRenvoyee,
+  enregistree: number,
+): string {
+  return r && !r.ok ? (r.saisie?.[champ] ?? String(enregistree)) : String(enregistree);
+}
+/** Clé liée au résultat : un nouveau refus remonte le champ avec la saisie renvoyée. */
+function cleResultat(r: ResultatReglage | null): string {
+  return r
+    ? `${r.ok ? "ok" : "refus"}:${r.message}:${r.ok ? "" : JSON.stringify(r.saisie ?? {})}`
+    : "initial";
 }
 
 export function InterrupteurPlan({
@@ -84,7 +102,8 @@ export function ChaineConsole({
               min={bornes.min}
               max={bornes.max}
               step={1}
-              defaultValue={contenusApiParJour}
+              key={cleResultat(rApi)}
+              defaultValue={saisieOu(rApi, "contenusApiParJour", contenusApiParJour)}
               disabled={!peutEcrire}
             />
           </label>
@@ -129,7 +148,8 @@ export function PlafondsPlan({
             min={bornes.parJour.min}
             max={bornes.parJour.max}
             step={1}
-            defaultValue={parJour}
+            key={cleResultat(r)}
+            defaultValue={saisieOu(r, "parJour", parJour)}
             disabled={!peutEcrire}
           />
         </label>
@@ -144,7 +164,8 @@ export function PlafondsPlan({
             min={bornes.generation.min}
             max={bornes.generation.max}
             step={1}
-            defaultValue={generation}
+            key={cleResultat(r)}
+            defaultValue={saisieOu(r, "generation", generation)}
             disabled={!peutEcrire}
           />
         </label>
@@ -159,7 +180,8 @@ export function PlafondsPlan({
             min={bornes.budgetUsd.min}
             max={bornes.budgetUsd.max}
             step={0.01}
-            defaultValue={budgetUsd}
+            key={cleResultat(r)}
+            defaultValue={saisieOu(r, "budgetUsd", budgetUsd)}
             disabled={!peutEcrire}
           />
         </label>
@@ -203,7 +225,7 @@ export function BoutonSuspensionPlan({ peutEcrire }: { peutEcrire: boolean }): R
       {peutEcrire ? (
         <ConfirmSubmitButton
           className="admin-button"
-          confirmMessage="Suspendre tous les jobs du plan 2027 encore en file ? Ceux déjà en cours ne sont pas touchés ; « Remettre en jeu » les reprend."
+          confirmMessage="Suspendre tous les jobs du plan 2027 encore en file ? Ceux déjà en cours ne sont pas touchés ; « Remettre en jeu » les reprend. Cela n'éteint pas le plan : éteignez aussi le plan."
         >
           Suspendre les jobs en file du plan
         </ConfirmSubmitButton>

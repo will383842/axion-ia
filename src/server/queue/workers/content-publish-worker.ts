@@ -32,8 +32,10 @@
 import {
   doubleConditionPlan365Verifiee,
   verifierConditionsAvantPorte,
+  verifierPlanAllume,
   verifierPorteSansTolerance,
 } from "@/server/content-gen/plan-365/publication-auto";
+import { planAllumePourPublicationIo } from "@/server/content-gen/plan-365/plan-365-io";
 import { doubleConditionArticleVerifiee } from "@/server/content-gen/quality/double-condition-article";
 import { appliquerPointFinalPorte } from "@/server/content-gen/porte-qualite-point-final-io";
 import { appliquerSeoAvantPublication } from "@/server/content-gen/quality/seo-avant-publication-io";
@@ -486,9 +488,14 @@ async function executePublishPipeline(
   // Plan 365, publication automatique (CONTENT_PLAN_365_PUBLICATION_AUTO, éteint par défaut) :
   // origine + réglage + vérification des faits réussie. Ne libère QUE le plan 365 des deux
   // gardes de relecture ci-dessous ; la porte qualité, rendue plus bas, a le dernier mot.
+  // Plan éteint (variable ET console) : pas de publication automatique, retour en relecture.
+  // Une approbation humaine (reviewedBy) publie toujours : on ne lit alors rien.
+  const planAllume =
+    !existingArticle && !review.reviewedBy ? await planAllumePourPublicationIo(process.env) : false;
   const autoPlan365 =
     !existingArticle &&
     !review.reviewedBy &&
+    verifierPlanAllume(planAllume).autorise &&
     verifierConditionsAvantPorte({
       inputPayload: cgJob.inputPayload,
       contentType: cgJob.contentType,

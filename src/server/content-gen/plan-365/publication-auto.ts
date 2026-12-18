@@ -37,6 +37,7 @@ export function publicationAutoPlan365Allumee(env: Env): boolean {
 export type RefusPublicationAuto =
   | "essai_plan_2027"
   | "pas_plan_365"
+  | "plan_eteint"
   | "reglage_eteint"
   | "fact_check_eteint"
   | "fact_check_absent"
@@ -55,6 +56,15 @@ const refuse = (refus: RefusPublicationAuto): DecisionPublicationAuto => ({
   refus,
 });
 const OK: DecisionPublicationAuto = { autorise: true, refus: null };
+
+/**
+ * Éteindre le plan arrête aussi sa publication automatique : l'appelant lit l'état du plan
+ * (variable d'environnement ET interrupteur de la console ; lecture en échec = éteint) et le
+ * passe ici. Éteint = NON, le contenu retourne en relecture humaine.
+ */
+export function verifierPlanAllume(planAllume: boolean): DecisionPublicationAuto {
+  return planAllume ? OK : refuse("plan_eteint");
+}
 
 /** Texte soumis à la vérification des faits par le worker de génération (mêmes champs, même ordre). */
 export function texteVerifie(output: unknown): string {

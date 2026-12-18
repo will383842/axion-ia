@@ -106,9 +106,20 @@ import { budgetPermetUnArticle } from "./reprise";
 import { PLAN_COMPLET } from "./plan-complet";
 import { TITRES_2027_PRIORITE } from "./titres-2027-donnees";
 
+/**
+ * Saisie d'un formulaire refusé, renvoyée telle quelle (texte) pour que l'écran la ré-affiche :
+ * React 19 remet le formulaire à zéro après toute action, refus compris.
+ */
+export interface SaisieRenvoyee {
+  readonly parJour?: string;
+  readonly generation?: string;
+  readonly budgetUsd?: string;
+  readonly contenusApiParJour?: string;
+}
+
 export type ResultatReglage =
   | { readonly ok: true; readonly message: string }
-  | { readonly ok: false; readonly message: string };
+  | { readonly ok: false; readonly message: string; readonly saisie?: SaisieRenvoyee };
 
 export interface ActeurConsole {
   readonly userId: string;
