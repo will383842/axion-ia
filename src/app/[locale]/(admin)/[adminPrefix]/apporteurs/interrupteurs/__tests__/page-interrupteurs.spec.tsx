@@ -22,6 +22,7 @@ vi.mock("@/server/equipe/interrupteurs", async (importOriginal) => {
   };
 });
 
+import { NON_BRANCHES } from "@/features/apporteurs-reseau/console/interrupteurs-registre";
 import { CLES_EQUIPE } from "@/server/equipe/interrupteurs";
 import Page from "../page";
 
@@ -71,7 +72,10 @@ describe("Interrupteurs du réseau (console)", () => {
     expect(html).toContain("Sous-réglages");
     expect(html).toContain("equipe.examen_pages.vision");
     expect(html).toContain("equipe.publication_forcee.autorises");
-    expect(html.match(/Non branché/g)?.length).toBe(5);
+    for (const cle of NON_BRANCHES) {
+      const ligne = html.split(`data-cle="${cle}"`)[1]?.split("<li")[0] ?? "";
+      expect(ligne).toContain("Non branché");
+    }
     for (const cle of Object.values(CLES_EQUIPE)) expect(html).toContain(`data-cle="${cle}"`);
   });
 });

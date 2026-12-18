@@ -48,8 +48,10 @@ export default async function InterrupteursApporteursPage({
       ) : null}
 
       {vue.groupes.map((g) => (
-        <AdminCard as="section" key={g.id} data-theme={g.id}>
-          <h2 className="mb-[var(--space-admin-3)] font-semibold">{g.titre}</h2>
+        <AdminCard as="section" key={g.id}>
+          <h2 className="mb-[var(--space-admin-3)] font-semibold" data-theme={g.id}>
+            {g.titre}
+          </h2>
           <ul className="flex flex-col gap-[var(--space-admin-4)]">
             {g.lignes.map((i) => (
               <li key={i.cle} className="flex flex-col gap-1" data-cle={i.cle}>
@@ -68,9 +70,6 @@ export default async function InterrupteursApporteursPage({
                 </div>
                 <span>
                   {i.actif ? "Allumé" : "Éteint"} : {i.actif ? i.effet : i.effetEteint}.
-                </span>
-                <span className="text-[length:var(--text-admin-sm)]">
-                  {i.actif ? "Éteint" : "Allumé"} : {i.actif ? i.effetEteint : i.effet}.
                 </span>
                 {i.nonBranche ? (
                   <span>Rien ne le lit encore : l&apos;allumer ne change rien.</span>
