@@ -91,7 +91,16 @@ export function sujetDepuisCharge(
   if (typeof id !== "string" || id.trim() === "") return null;
   const sujet = plan.find((s) => s.id === id.trim());
   if (!sujet) return null;
-  if (typeof motCle === "string" && motCle.trim() !== "" && motCle !== sujet.motCle) return null;
+  // Deux formes acceptées : la nouvelle (`motCle` du plan) et l'ancienne, d'avant #3948, où le
+  // mot-clé du job était la question/le titre. Les jobs et dépôts déjà créés restent lisibles.
+  if (
+    typeof motCle === "string" &&
+    motCle.trim() !== "" &&
+    motCle !== sujet.motCle &&
+    motCle !== sujet.question
+  ) {
+    return null;
+  }
   return sujet;
 }
 

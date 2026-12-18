@@ -274,6 +274,15 @@ describe("sujetDepuisCharge / issueTerminaleEcrite", () => {
     expect(sujetDepuisCharge({ plan365: { id: " " } }, plan)).toBeNull();
     expect(sujetDepuisCharge({ plan365: { id: "E04", motCle: "autre chose" } }, plan)).toBeNull();
   });
+  it("accepte l'ancienne forme (motCle = question, d'avant #3948)", () => {
+    expect(sujetDepuisCharge({ plan365: { id: "E04", motCle: sujet.question } }, plan)).toBe(sujet);
+  });
+  it("accepte la nouvelle forme (motCle du plan)", () => {
+    expect(sujetDepuisCharge({ plan365: { id: "E04", motCle: sujet.motCle } }, plan)).toBe(sujet);
+  });
+  it("refuse un motCle sans rapport avec le plan", () => {
+    expect(sujetDepuisCharge({ plan365: { id: "E04", motCle: "sans rapport" } }, plan)).toBeNull();
+  });
   it("seules a_relire et abandonne ferment le dossier", () => {
     expect(issueTerminaleEcrite({ chaine: { issue: "a_relire" } })).toBe("a_relire");
     expect(issueTerminaleEcrite({ chaine: { issue: "abandonne" } })).toBe("abandonne");
