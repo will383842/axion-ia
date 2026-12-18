@@ -41,7 +41,7 @@ export function fichiersDeTest(cwd = RACINE) {
     cwd,
     encoding: "utf8",
     maxBuffer: 64 * 1024 * 1024,
-    stdio: ["ignore", "pipe", "ignore"],
+    stdio: ["ignore", "pipe", "inherit"],
   });
   return sortie
     .split("\n")

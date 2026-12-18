@@ -273,9 +273,8 @@ describe("la répartition des fichiers de test entre les 4 morceaux (scripts/ci/
   });
 
   it("aucun chemin n'est un fragment d'un autre (Vitest filtre par sous-chaîne)", () => {
-    const ensemble = new Set(existants);
     const fautifs = existants.filter((f) =>
-      existants.some((g) => g !== f && g.endsWith(`/${f}`) && ensemble.has(g)),
+      existants.some((g) => g !== f && g.toLowerCase().includes(f.toLowerCase())),
     );
     expect(fautifs).toEqual([]);
   });

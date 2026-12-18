@@ -834,7 +834,7 @@ jobs:
     name: Gate A · couverture (morceau ${{ matrix.shard }}/4)
     needs: portee
     runs-on: ubuntu-latest
-    # Un quart de la suite : 11 à 20 min mesurées. 30 min laissent une marge
+    # Un quart de la suite : durée à reconstater après le premier run. 30 min laissent une marge
     # réelle (le job unique était plafonné à 40 pour la suite entière).
     # 2026-12-17 (CI-LOT C1, 6) : 30 -> 25 essayé, REMIS à 30 (25 était trop juste face aux 20 min).
     timeout-minutes: 30
