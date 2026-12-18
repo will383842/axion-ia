@@ -8,6 +8,7 @@ const d = vi.hoisted(() => ({
   facturation: vi.fn(),
   noter: vi.fn(),
   verifier: vi.fn(),
+  verifierDemandes: vi.fn(),
 }));
 
 vi.mock("bullmq", () => ({
@@ -47,6 +48,7 @@ vi.mock("@/features/apporteurs-reseau/passage-quotidien", () => ({
 vi.mock("@/features/apporteurs-reseau/surveillance-passages", () => ({
   noterPassageReussi: (...a: unknown[]) => d.noter(...a),
   verifierPassages: (...a: unknown[]) => d.verifier(...a),
+  verifierPassageDemandes: (...a: unknown[]) => d.verifierDemandes(...a),
 }));
 
 import { startApporteurCronsWorker } from "../apporteur-crons-worker";
@@ -64,6 +66,7 @@ beforeEach(() => {
   process.env["REDIS_URL"] = "redis://doublure:6379";
   for (const f of Object.values(d)) if (f !== d.ctor) f.mockReset();
   d.verifier.mockResolvedValue([]);
+  d.verifierDemandes.mockResolvedValue(false);
 });
 
 describe("horodatage du dernier passage réussi", () => {
@@ -92,6 +95,15 @@ describe("contrôle de fraîcheur", () => {
     await proc()({ name: "invitation-auto", data: { type: "invitation-auto" } });
     expect(d.verifier).toHaveBeenCalledTimes(1);
     d.verifier.mockRejectedValueOnce(new Error("redis"));
+    await expect(
+      proc()({ name: "invitation-auto", data: { type: "invitation-auto" } }),
+    ).resolves.toBeUndefined();
+  });
+
+  it("contrôle aussi le passage des demandes ; sa panne ne fait pas échouer le passage", async () => {
+    await proc()({ name: "invitation-auto", data: { type: "invitation-auto" } });
+    expect(d.verifierDemandes).toHaveBeenCalledTimes(1);
+    d.verifierDemandes.mockRejectedValueOnce(new Error("redis"));
     await expect(
       proc()({ name: "invitation-auto", data: { type: "invitation-auto" } }),
     ).resolves.toBeUndefined();

@@ -17,8 +17,12 @@ vi.mock("../alerte-interne", () => ({
     return true;
   }),
 }));
-vi.mock("@/server/notifications/routing", () => ({ resolveTelegramTarget: () => null }));
-vi.mock("@/server/notifications/channels/telegram", () => ({ sendTelegramRaw: vi.fn() }));
+vi.mock("@/server/notifications/routing", () => ({
+  resolveTelegramTarget: (g: string) => (g === "incidents" ? { chatId: "c", botToken: "t" } : null),
+}));
+vi.mock("@/server/notifications/channels/telegram", () => ({
+  sendTelegramRaw: vi.fn(async () => true),
+}));
 vi.mock("@/server/notifications/dedup", () => ({
   isDuplicate: vi.fn(async () => false),
   libererDedup: vi.fn(),
@@ -28,6 +32,9 @@ import {
   enRetard,
   noterPassageReussi,
   verifierPassages,
+  verifierPassageDemandes,
+  demandesEnRetard,
+  texteDemandesAbsent,
   SEUIL_HEURES,
 } from "../surveillance-passages";
 
@@ -80,5 +87,68 @@ describe("verifierPassages", () => {
     const { redis } = await import("@/lib/redis");
     vi.mocked(redis.get).mockRejectedValue(new Error("down"));
     await expect(verifierPassages(MAINT)).resolves.toHaveLength(2);
+  });
+});
+
+describe("passage des demandes (toutes les 5 min, seuil 20 min)", () => {
+  const MIN = 60_000;
+  beforeEach(async () => {
+    // Le test « Redis en panne » précédent laisse `get` en erreur : on le remet sur le magasin.
+    const { redis } = await import("@/lib/redis");
+    vi.mocked(redis.get).mockImplementation(async (k) => d.store.get(String(k)) ?? null);
+  });
+  it("retard > 20 min : en retard ; à l'heure ou clé absente : non", () => {
+    expect(demandesEnRetard(new Date(MAINT.getTime() - 25 * MIN), MAINT)).toBe(true);
+    expect(demandesEnRetard(new Date(MAINT.getTime() - 20 * MIN), MAINT)).toBe(false);
+    expect(demandesEnRetard(new Date(MAINT.getTime() - 5 * MIN), MAINT)).toBe(false);
+    expect(demandesEnRetard(null, MAINT)).toBe(false);
+  });
+
+  it("à l'heure : rien ne part", async () => {
+    const { sendTelegramRaw } = await import("@/server/notifications/channels/telegram");
+    vi.mocked(sendTelegramRaw).mockClear();
+    await noterPassageReussi("demandes-reprise", new Date(MAINT.getTime() - 5 * MIN));
+    expect(await verifierPassageDemandes(MAINT)).toBe(false);
+    expect(sendTelegramRaw).not.toHaveBeenCalled();
+  });
+
+  it("25 min de retard : une alerte, salon Incidents, texte exact et sans donnée personnelle", async () => {
+    const { sendTelegramRaw } = await import("@/server/notifications/channels/telegram");
+    vi.mocked(sendTelegramRaw).mockClear();
+    await noterPassageReussi("demandes-reprise", new Date(MAINT.getTime() - 25 * MIN));
+    expect(await verifierPassageDemandes(MAINT)).toBe(true);
+    expect(sendTelegramRaw).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(sendTelegramRaw).mock.calls[0]![0].text).toBe(
+      "⚠️ PANNE · Le passage des demandes (toutes les 5 min) n'a pas tourné depuis 25 min. Les alertes « à appeler » ne partent plus. Vérifier le worker.",
+    );
+    expect(texteDemandesAbsent(25)).toContain("depuis 25 min");
+  });
+
+  it("dédoublonnage par heure : la clé porte l'heure, une alerte déjà partie ne repart pas", async () => {
+    const { sendTelegramRaw } = await import("@/server/notifications/channels/telegram");
+    const dedup = await import("@/server/notifications/dedup");
+    vi.mocked(sendTelegramRaw).mockClear();
+    vi.mocked(dedup.isDuplicate).mockClear();
+    await noterPassageReussi("demandes-reprise", new Date(MAINT.getTime() - 25 * MIN));
+    await verifierPassageDemandes(MAINT);
+    expect(vi.mocked(dedup.isDuplicate).mock.calls[0]).toEqual([
+      "apporteurs-surveillance",
+      "demandes-reprise-2026-12-01T12",
+      3600,
+    ]);
+    vi.mocked(dedup.isDuplicate).mockResolvedValueOnce(true);
+    vi.mocked(sendTelegramRaw).mockClear();
+    expect(await verifierPassageDemandes(new Date(MAINT.getTime() + 10 * MIN))).toBe(false);
+    expect(sendTelegramRaw).not.toHaveBeenCalled();
+  });
+
+  it("envoi refusé par Telegram : la clé est libérée pour le passage suivant", async () => {
+    const { sendTelegramRaw } = await import("@/server/notifications/channels/telegram");
+    const dedup = await import("@/server/notifications/dedup");
+    vi.mocked(dedup.libererDedup).mockClear();
+    vi.mocked(sendTelegramRaw).mockResolvedValueOnce(false);
+    await noterPassageReussi("demandes-reprise", new Date(MAINT.getTime() - 25 * MIN));
+    expect(await verifierPassageDemandes(MAINT)).toBe(false);
+    expect(dedup.libererDedup).toHaveBeenCalledTimes(1);
   });
 });

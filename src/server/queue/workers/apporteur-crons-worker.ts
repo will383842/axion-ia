@@ -260,7 +260,9 @@ async function passerRetourSansNouvelles(job: Job<ApporteurCronJobData>): Promis
   }
 }
 
-async function noterReussite(nom: "reseau-quotidien" | "reseau-facturation"): Promise<void> {
+async function noterReussite(
+  nom: "reseau-quotidien" | "reseau-facturation" | "demandes-reprise",
+): Promise<void> {
   try {
     const { noterPassageReussi } =
       await import("@/features/apporteurs-reseau/surveillance-passages");
@@ -279,6 +281,11 @@ async function passerSurveillance(job: Job<ApporteurCronJobData>): Promise<void>
   try {
     const { verifierPassages } = await import("@/features/apporteurs-reseau/surveillance-passages");
     const signales = await verifierPassages();
+    const { verifierPassageDemandes } =
+      await import("@/features/apporteurs-reseau/surveillance-passages");
+    if (await verifierPassageDemandes()) {
+      console.warn("[apporteur-crons] passage des demandes en retard signalé");
+    }
     if (signales.length > 0) {
       console.warn(`[apporteur-crons] passage(s) en retard signalé(s) : ${signales.join(", ")}`);
     }
@@ -472,6 +479,8 @@ async function passerReprise(): Promise<void> {
       `[demandes-reprise] alertes : ${a.reprise} échéance(s), ${a.nonRecontacte} non recontactée(s)`,
     );
   }
+  // Fin atteinte sans exception : le passage est « réussi » (surveillé par `verifierPassageDemandes`).
+  await noterReussite("demandes-reprise");
 }
 
 /** E7b : relances J+2 / J+7 de l'entreprise après une demande faite depuis une page. */
