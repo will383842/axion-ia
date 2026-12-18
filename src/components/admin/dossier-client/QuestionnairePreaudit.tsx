@@ -28,6 +28,7 @@ import {
 import { apercuEnvoi, apercusSuivi } from "@/features/questionnaire-preaudit/envoyer";
 import { lireCopiesInvitation } from "@/features/questionnaire-preaudit/copies-envoyees";
 import { lireGabaritBase } from "@/features/questionnaire-preaudit/gabarit-invitation";
+import { eur } from "@/components/admin/apporteurs/releves/format";
 import { adminPath } from "@/lib/admin-path";
 import {
   CORPS_PAR_DEFAUT,
@@ -93,6 +94,20 @@ function quand(d: Date): string {
   return `${formatDateFrShort(d)} à ${timeInParis(d)}`;
 }
 
+/** « Ouvrir » : le PDF version client de la fiche, dans un nouvel onglet (route admin, aucun envoi). */
+function LienOuvrir({ cle }: { cle: string }) {
+  return (
+    <a
+      href={`/api/admin/questionnaire-fiches/${encodeURIComponent(cle)}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="admin-link"
+    >
+      Ouvrir
+    </a>
+  );
+}
+
 export async function QuestionnairePreaudit(props: {
   /** Le rendez-vous du questionnaire. Absent : le questionnaire est celui d'une FICHE (`clientId`). */
   rencontreId?: string;
@@ -113,9 +128,18 @@ export async function QuestionnairePreaudit(props: {
   fiches?: {
     joignables: ReadonlyArray<{ cle: string; id: string; titre: string; detail: string }>;
     cochees: readonly string[];
-    pieces: ReadonlyArray<{ titre: string; taille: number }>;
+    pieces: ReadonlyArray<{ cle?: string; titre: string; taille: number }>;
     erreur: string | null;
   };
+  /** Les devis du client (lecture seule) : absent ou vide, le bloc n'est pas affiché. */
+  devis?: ReadonlyArray<{
+    id: string;
+    numero: string;
+    statut: string;
+    montantHtCents: number;
+    ficheHref: string;
+    pdfHref: string | null;
+  }>;
   /** Saisies de l'aperçu (`?pa_email=&pa_prenom=&pa_date=&pa_lieu=`). */
   apercu: {
     email: string;
@@ -130,6 +154,7 @@ export async function QuestionnairePreaudit(props: {
 }) {
   const { rencontreId, clientId, questionnaireId } = props;
   // Sans la prop (appelants anciens) : aucune fiche proposée, aucune pièce jointe.
+  const devis = props.devis ?? [];
   const fiches = props.fiches ?? { joignables: [], cochees: [], pieces: [], erreur: null };
   // Le champ caché qui dit aux actions quel questionnaire est visé (rendez-vous, sinon fiche).
   const cible =
@@ -408,7 +433,8 @@ export async function QuestionnairePreaudit(props: {
                       defaultChecked={fiches.cochees.includes(f.cle)}
                     />
                     <span>
-                      {f.titre} <span className={mutedCls}>({f.detail})</span>
+                      {f.titre} <span className={mutedCls}>({f.detail})</span>{" "}
+                      <LienOuvrir cle={f.cle} />
                     </span>
                   </label>
                 ))}
@@ -454,6 +480,12 @@ export async function QuestionnairePreaudit(props: {
                       {fiches.pieces.map((p) => (
                         <li key={p.titre}>
                           {p.titre} <span className={mutedCls}>({formaterTaille(p.taille)})</span>
+                          {p.cle ? (
+                            <>
+                              {" "}
+                              <LienOuvrir cle={p.cle} />
+                            </>
+                          ) : null}
                         </li>
                       ))}
                     </ul>
@@ -463,6 +495,44 @@ export async function QuestionnairePreaudit(props: {
                   </>
                 )}
               </div>
+              {devis.length > 0 ? (
+                <div className="mb-[var(--space-admin-4)]" data-bloc="devis-du-client">
+                  <p className="text-[length:var(--text-admin-sm)] font-semibold">
+                    Devis de ce client ({devis.length})
+                  </p>
+                  <ul className="text-[length:var(--text-admin-sm)]">
+                    {devis.map((d) => (
+                      <li key={d.id}>
+                        {d.numero}{" "}
+                        <span className={mutedCls}>
+                          · {d.statut} · {eur(d.montantHtCents)} HT
+                        </span>{" "}
+                        <a
+                          href={d.ficheHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="admin-link"
+                        >
+                          Fiche devis
+                        </a>
+                        {d.pdfHref !== null ? (
+                          <>
+                            {" · "}
+                            <a
+                              href={d.pdfHref}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="admin-link"
+                            >
+                              Aperçu PDF
+                            </a>
+                          </>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
               <h3 className="admin-carte-titre flex items-center gap-[var(--space-admin-3)]">
                 <span className="admin-etape" aria-hidden="true">
                   3

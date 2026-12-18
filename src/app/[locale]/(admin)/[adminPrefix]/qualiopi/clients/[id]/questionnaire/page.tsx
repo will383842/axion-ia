@@ -19,6 +19,7 @@ import { AdminPageShell } from "@/components/admin/ui/AdminPageShell";
 import { gardeLectureEchanges } from "@/features/dossier-client/acces";
 import { lireMessageDeRetour } from "@/features/dossier-client/message-de-retour";
 import { listerQuestionnairesDuClient } from "@/features/questionnaire-preaudit/serveur";
+import { listerDevisPourApercu } from "@/features/questionnaire-preaudit/devis-du-client";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -103,6 +104,10 @@ export default async function EnvoyerQuestionnairePage({ params, searchParams }:
       ) : null}
       <QuestionnairePreaudit
         fiches={await piecesPourApercu(sp)}
+        devis={(await listerDevisPourApercu(client.id)).map((d) => ({
+          ...d,
+          ficheHref: `/${locale}/${adminPrefix}/qualiopi/devis/${d.id}`,
+        }))}
         clientId={client.id}
         {...(questionnaireId !== undefined ? { questionnaireId } : {})}
         peutDeposer={acces.role === "super_admin"}

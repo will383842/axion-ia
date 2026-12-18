@@ -41,6 +41,7 @@ import { lireCircuitDeLaRencontre, lireCompteRendu } from "@/features/dossier-cl
 import { compteRenduEnregistre } from "@/features/dossier-client/compte-rendu-en-preparation";
 import { lireMessageDeRetour } from "@/features/dossier-client/message-de-retour";
 import { QuestionnairePreaudit } from "@/components/admin/dossier-client/QuestionnairePreaudit";
+import { listerDevisPourApercu } from "@/features/questionnaire-preaudit/devis-du-client";
 import { piecesPourApercu } from "@/features/questionnaire-preaudit/fiches-jointes";
 import { SuppressionManuelle } from "@/components/admin/dossier-client/SuppressionManuelle";
 import { AdminEmptyState } from "@/components/admin/ui/AdminEmptyState";
@@ -209,6 +210,14 @@ export default async function RencontrePage({ params, searchParams }: PageProps)
 
       <QuestionnairePreaudit
         fiches={await piecesPourApercu(sp)}
+        devis={
+          r.client
+            ? (await listerDevisPourApercu(r.client.id)).map((d) => ({
+                ...d,
+                ficheHref: `/${locale}/${adminPrefix}/qualiopi/devis/${d.id}`,
+              }))
+            : []
+        }
         rencontreId={r.id}
         peutDeposer={acces.role === "super_admin"}
         titulaire={r.titulaire}

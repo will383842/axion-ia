@@ -175,7 +175,7 @@ export interface FichesPourApercu {
   /** Clés cochées (liste blanche). */
   readonly cochees: readonly string[];
   /** Les pièces telles qu'elles partiraient (titre, taille) ; vide si rien n'est coché ou en cas de refus. */
-  readonly pieces: ReadonlyArray<{ titre: string; taille: number }>;
+  readonly pieces: ReadonlyArray<{ cle: string; titre: string; taille: number }>;
   /** Le refus à montrer à Will (R2 absent, trop lourd, rendu en échec) ; l'aperçu reste affiché sans pièces. */
   readonly erreur: string | null;
 }
@@ -200,7 +200,8 @@ export async function piecesPourApercu(
     return {
       joignables: FICHES_JOIGNABLES,
       cochees,
-      pieces: pieces.map((p) => ({ titre: p.titre, taille: p.taille })),
+      // `preparerPiecesJointes` rend dans l'ordre des clés valides : `cochees[i]` est la clé de `pieces[i]`.
+      pieces: pieces.map((p, i) => ({ cle: cochees[i] ?? "", titre: p.titre, taille: p.taille })),
       erreur: null,
     };
   } catch (e) {
