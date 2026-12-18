@@ -94,7 +94,7 @@ export interface PortsDepot {
    */
   readonly poserCouverture?: (
     cle: string,
-    entree: { readonly motCle: string; readonly contentType: string },
+    entree: { readonly motCle: string; readonly contentType: string; readonly titre?: string },
   ) => Promise<{ readonly source: string } | null>;
   /**
    * Dernier geste, après la couverture : émet la tâche de relecture de la chaîne si le job est
@@ -492,6 +492,7 @@ export async function deposerArticle(
     const c = await ports.poserCouverture(cle, {
       motCle: sujet.question,
       contentType: "blog_from_title",
+      titre,
     });
     couverture = c ? c.source : null;
     if (!c)

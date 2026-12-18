@@ -8,6 +8,8 @@ const d = vi.hoisted(() => ({
   facturation: vi.fn(),
   noter: vi.fn(),
   verifier: vi.fn(),
+  verifierDemandes: vi.fn(),
+  reprise: vi.fn(),
 }));
 
 vi.mock("bullmq", () => ({
@@ -47,6 +49,17 @@ vi.mock("@/features/apporteurs-reseau/passage-quotidien", () => ({
 vi.mock("@/features/apporteurs-reseau/surveillance-passages", () => ({
   noterPassageReussi: (...a: unknown[]) => d.noter(...a),
   verifierPassages: (...a: unknown[]) => d.verifier(...a),
+  verifierPassageDemandes: (...a: unknown[]) => d.verifierDemandes(...a),
+}));
+
+vi.mock("@/server/equipe/demandes/garde", () => ({
+  passerGardes: vi.fn(async () => ({ rappels: 0, reprises: 0 })),
+}));
+vi.mock("@/server/equipe/demandes/reprise", () => ({
+  passerRepriseDemandes: (...a: unknown[]) => d.reprise(...a),
+}));
+vi.mock("@/server/equipe/demandes/alertes-reprise", () => ({
+  passerAlertesDemandes: vi.fn(async () => ({ reprise: 0, nonRecontacte: 0 })),
 }));
 
 import { startApporteurCronsWorker } from "../apporteur-crons-worker";
@@ -64,6 +77,7 @@ beforeEach(() => {
   process.env["REDIS_URL"] = "redis://doublure:6379";
   for (const f of Object.values(d)) if (f !== d.ctor) f.mockReset();
   d.verifier.mockResolvedValue([]);
+  d.verifierDemandes.mockResolvedValue(false);
 });
 
 describe("horodatage du dernier passage réussi", () => {
@@ -95,5 +109,33 @@ describe("contrôle de fraîcheur", () => {
     await expect(
       proc()({ name: "invitation-auto", data: { type: "invitation-auto" } }),
     ).resolves.toBeUndefined();
+  });
+
+  it("contrôle aussi le passage des demandes ; sa panne ne fait pas échouer le passage", async () => {
+    await proc()({ name: "invitation-auto", data: { type: "invitation-auto" } });
+    expect(d.verifierDemandes).toHaveBeenCalledTimes(1);
+    d.verifierDemandes.mockRejectedValueOnce(new Error("redis"));
+    await expect(
+      proc()({ name: "invitation-auto", data: { type: "invitation-auto" } }),
+    ).resolves.toBeUndefined();
+  });
+});
+
+describe("passage des demandes : horodatage « demandes-reprise »", () => {
+  it("posé en fin de passage réussi", async () => {
+    d.reprise.mockResolvedValueOnce({ reprises: 0 });
+    await proc()({ name: "demandes-reprise", data: { type: "demandes-reprise" } });
+    expect(d.reprise).toHaveBeenCalledTimes(1);
+    expect(d.noter).toHaveBeenCalledTimes(1);
+    expect(d.noter.mock.calls[0]![0]).toBe("demandes-reprise");
+  });
+
+  it("pas posé si passerRepriseDemandes lève", async () => {
+    d.reprise.mockRejectedValueOnce(new Error("base"));
+    await Promise.resolve(
+      proc()({ name: "demandes-reprise", data: { type: "demandes-reprise" } }),
+    ).catch(() => undefined);
+    expect(d.reprise).toHaveBeenCalledTimes(1);
+    expect(d.noter).not.toHaveBeenCalled();
   });
 });

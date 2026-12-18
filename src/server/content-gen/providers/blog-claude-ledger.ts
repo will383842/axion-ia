@@ -53,6 +53,8 @@ export class BlogClaudeRefusError extends UnrecoverableError {
   constructor(
     message: string,
     public readonly code: CodeRefusBlogClaude,
+    /** Cumul et plafond lus au refus (plafond jour / mois), pour l'alerte Telegram. */
+    public readonly chiffres?: { readonly cumulUsd: number; readonly plafondUsd: number },
   ) {
     super(message);
     this.name = "BlogClaudeRefusError";
@@ -279,12 +281,14 @@ export async function reserverCout(p: ParamsReservation): Promise<Reservation> {
           throw new BlogClaudeRefusError(
             "Plafond du jour du contenu via Claude atteint",
             "plafond_jour",
+            { cumulUsd: cumulJourUsd, plafondUsd: p.plafondJourUsd },
           );
         }
         if (cumulMoisBlogUsd > p.plafondMoisBlogUsd) {
           throw new BlogClaudeRefusError(
             "Plafond du mois du contenu via Claude atteint",
             "plafond_mois",
+            { cumulUsd: cumulMoisBlogUsd, plafondUsd: p.plafondMoisBlogUsd },
           );
         }
 
