@@ -64,8 +64,8 @@ sans danger. Pas de migration, pas de reprise de données.
    **avant** que `regimeDemande` puisse rendre `true`. La PR le signale honnêtement.
 2. **`src/lib/equipe/__tests__/garde-demande.spec.ts:47` — MINEUR.** Libellé faux : le 02/01/2027 est un
    **samedi**, pas « ven », et le cas ne teste pas un « lendemain de férié » ouvré. L'attendu (lun 04/01 11 h) est
-   juste. Pour couvrir vraiment ce cas, ajouter par exemple mar 26/12/2028… ou plus simplement lun 28/12/2026 08:00
-   → lun 28/12 11:00 (lendemain du week-end de Noël).
+   juste, et le vrai « lendemain de férié ouvré » est déjà couvert par « mar 02/11/2027 08:30 » (1er novembre
+   férié la veille). Corriger seulement le libellé (« sam 02/01/2027 »).
 3. **`src/lib/equipe/garde-demande.ts:96` — MINEUR (lisibilité).** La branche avant 9 h réutilise `LIMITE_LENDEMAIN`
    pour une limite « le jour même » : correct (11 h), mais le nom induit en erreur et lie deux règles qu'une future
    décision pourrait séparer. Une constante `LIMITE_AVANT_FENETRE = 11` (figée par le test des constantes) serait
