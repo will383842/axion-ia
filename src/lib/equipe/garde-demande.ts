@@ -16,6 +16,8 @@ export const DEBUT_FENETRE = 9;
 export const FIN_FENETRE = 16;
 export const LIMITE_MEME_JOUR = 18;
 export const LIMITE_LENDEMAIN = 11;
+/** Limite du jour même pour une demande reçue un jour ouvré avant 9 h (valeur identique à LIMITE_LENDEMAIN, mais règle distincte). */
+export const LIMITE_AVANT_FENETRE = 11;
 export const RAPPEL_AVANT_MIN = 60;
 
 /** Marge annoncée au client après l'heure limite. */
@@ -94,7 +96,7 @@ export function heureLimiteGarde(recueAt: Date): Date {
     return parisA(p.jour, LIMITE_MEME_JOUR);
   }
   if (ouvert && msDuJour < DEBUT_FENETRE * 3_600_000) {
-    return parisA(p.jour, LIMITE_LENDEMAIN);
+    return parisA(p.jour, LIMITE_AVANT_FENETRE);
   }
   return parisA(jourOuvreApres(p.jour), LIMITE_LENDEMAIN);
 }

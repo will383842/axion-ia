@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { fromParisLocalInput } from "@/lib/calendar-grid";
+import { ajouterJoursOuvres, joursFeriesFrance } from "@/lib/jours-ouvres";
 import {
   DEBUT_FENETRE,
   FIN_FENETRE,
+  LIMITE_AVANT_FENETRE,
   LIMITE_LENDEMAIN,
   LIMITE_MEME_JOUR,
   RAPPEL_AVANT_MIN,
@@ -26,8 +28,9 @@ describe("garde : constantes figées (décision de Will)", () => {
       FIN_FENETRE,
       LIMITE_MEME_JOUR,
       LIMITE_LENDEMAIN,
+      LIMITE_AVANT_FENETRE,
       RAPPEL_AVANT_MIN,
-    ]).toEqual([9, 16, 18, 11, 60]);
+    ]).toEqual([9, 16, 18, 11, 11, 60]);
   });
 });
 
@@ -44,7 +47,7 @@ describe("heureLimiteGarde", () => {
     ["ven 16:30 → lun 11:00", "2026-12-18T16:30", "2026-12-21T10:00:00.000Z"],
     ["férié ven 25/12 08:00 → lun 28/12 11:00", "2026-12-25T08:00", "2026-12-28T10:00:00.000Z"],
     [
-      "lendemain de férié ven 02/01/2027 08:00 → 11:00 CET",
+      "samedi 02/01/2027 08:00 (lendemain de férié, week-end) → lun 04/01 11:00 CET",
       "2027-01-02T08:00",
       "2027-01-04T10:00:00.000Z",
     ],
@@ -103,6 +106,40 @@ describe("heureLimiteGarde", () => {
       "2027-06-15T10:00",
       "2027-06-15T16:00:00.000Z",
     ],
+    // lendemain de férié OUVRÉ avant 9 h (Ascension jeu 06/05/2027) → même jour 11:00
+    [
+      "ven 07/05/2027 08:30 (lendemain d'Ascension) → 11:00 CEST",
+      "2027-05-07T08:30",
+      "2027-05-07T09:00:00.000Z",
+    ],
+    // veille de férié ouvrée avant 9 h (25/12/2026 férié) : jamais reportée au lundi
+    [
+      "jeu 24/12/2026 08:30 (veille de férié) → jeu 24/12 11:00",
+      "2026-12-24T08:30",
+      "2026-12-24T10:00:00.000Z",
+    ],
+    [
+      "ven 18/12/2026 08:30 → ven 18/12 11:00 (jamais lundi)",
+      "2026-12-18T08:30",
+      "2026-12-18T10:00:00.000Z",
+    ],
+    // passages d'heure 2026 : dimanches 29/03 et 25/10, lundis ouvrés suivants
+    [
+      "dim 29/03/2026 → lun 30/03 08:30 CEST → 11:00 CEST = 09:00Z",
+      "2026-03-30T08:30",
+      "2026-03-30T09:00:00.000Z",
+    ],
+    [
+      "dim 25/10/2026 → lun 26/10 08:30 CET → 11:00 CET = 10:00Z",
+      "2026-10-26T08:30",
+      "2026-10-26T10:00:00.000Z",
+    ],
+    // été (CEST) : bornes de 9 h exactes, en instants UTC
+    [
+      "2027-06-15 08:59:59.999 CEST → 11:00 CEST = 09:00Z",
+      "2027-06-15T08:59",
+      "2027-06-15T09:00:00.000Z",
+    ],
   ];
   it.each(CAS)("%s", (_nom, local, attendu) => {
     expect(limite(local)).toBe(attendu);
@@ -122,6 +159,26 @@ describe("heureLimiteGarde", () => {
     );
     expect(heureLimiteGarde(utc("2026-12-16T08:00:00.000Z")).toISOString()).toBe(
       "2026-12-16T17:00:00.000Z",
+    );
+  });
+
+  it("été : instants UTC explicites autour de 9 h CEST", () => {
+    expect(heureLimiteGarde(utc("2027-06-15T06:59:59.999Z")).toISOString()).toBe(
+      "2027-06-15T09:00:00.000Z",
+    );
+    expect(heureLimiteGarde(utc("2027-06-15T07:00:00.000Z")).toISOString()).toBe(
+      "2027-06-15T16:00:00.000Z",
+    );
+  });
+
+  const FERIES = [...joursFeriesFrance(2026), ...joursFeriesFrance(2027)].flatMap((j) => [
+    [j, "08:30"],
+    [j, "17:00"],
+  ]);
+  it.each(FERIES)("férié %s à %s → jour ouvré suivant 11:00", (jour, heure) => {
+    const suivant = ajouterJoursOuvres(jour, 1);
+    expect(heureLimiteGarde(paris(`${jour}T${heure}`)).toISOString()).toBe(
+      paris(`${suivant}T11:00`).toISOString(),
     );
   });
 
