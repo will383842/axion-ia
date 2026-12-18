@@ -131,8 +131,7 @@ version actuelle continue de s'appliquer, et vous gardez l'accès à votre espac
 
 **P.2 Durée de l'offre.** L'offre reste ouverte, heure de Paris :
 - si la demande est reçue un jour ouvré de la Société, à partir de 9 h 00 et avant 16 h 00 : jusqu'à **18 h 00 le jour même** ;
-- si elle est reçue un jour ouvré avant 9 h 00 : jusqu'à **11 h 00 le jour même** ;
-- sinon : jusqu'à **11 h 00 le premier jour ouvré suivant**.
+- à tout autre moment, y compris un jour ouvré avant 9 h 00 : jusqu'à **11 h 00 le premier jour ouvré suivant**.
 
 Les jours ouvrés vont du lundi au vendredi, hors jours fériés légaux de France métropolitaine (les fériés propres à l'Alsace-Moselle et à l'outre-mer ne sont pas comptés). L'heure de réception est celle du serveur de la Société ; comme à l'article 3.5, elle fait foi jusqu'à preuve contraire. Cette durée est celle de l'offre : elle ne fixe ni votre horaire ni votre disponibilité. L'heure de fin est écrite dans l'e-mail d'offre et dans votre espace.
 
