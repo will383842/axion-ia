@@ -10,7 +10,7 @@ describe("calculerStatsBoucle", () => {
         { jobId: "a", horodatage: t(2), metadata: { previous_score: 50 } },
         { jobId: "a", horodatage: t(1), metadata: { previous_score: 40 } },
         { jobId: "b", horodatage: t(3), metadata: { previous_score: 70 } },
-        { jobId: "c", horodatage: t(4), metadata: { judge_skipped: true } },
+        { jobId: "c", horodatage: t(4), metadata: { previous_score: 65, judge_skipped: true } },
         { jobId: "d", horodatage: t(4), metadata: null },
       ],
       jobs: [
@@ -22,12 +22,14 @@ describe("calculerStatsBoucle", () => {
       cible: 85,
       coutMoisUsd: 4,
     });
-    expect(s.passes).toBe(2);
-    expect(s.corriges).toEqual({ etat: "ok", valeur: 1 });
+    // « d » n'a pas de note avant (ligne sans previous_score) ; une ligne « juge ignoré » réaliste
+    // (previous_score + judge_skipped) compte comme un passage.
+    expect(s.passes).toBe(3);
+    expect(s.corriges).toEqual({ etat: "ok", valeur: 2 });
     expect(s.sousSeuil).toEqual({ etat: "ok", valeur: 1 });
-    expect(s.scoreMoyenAvant).toEqual({ etat: "ok", valeur: 55 });
-    expect(s.scoreMoyenApres).toEqual({ etat: "ok", valeur: 75 });
-    expect(s.passagesUtilises).toBe(3);
+    expect(s.scoreMoyenAvant).toEqual({ etat: "ok", valeur: 58.3 });
+    expect(s.scoreMoyenApres).toEqual({ etat: "ok", valeur: 83 });
+    expect(s.passagesUtilises).toBe(4);
   });
 
   it("dit « non disponible » avec la raison, jamais 0 inventé", () => {
@@ -54,5 +56,19 @@ describe("calculerStatsBoucle", () => {
     });
     expect(s.cout).toMatchObject({ etat: "indisponible" });
     expect(s.corriges).toMatchObject({ etat: "indisponible" });
+  });
+
+  it("passes = articles retrouvés : une ligne dont l'article a disparu n'est pas comptée", () => {
+    const s = calculerStatsBoucle({
+      lignes: [
+        { jobId: "a", horodatage: t(1), metadata: { previous_score: 50 } },
+        { jobId: "supprime", horodatage: t(2), metadata: { previous_score: 50 } },
+      ],
+      jobs: [{ id: "a", qualityScore: 80, qualityImprovementAttempts: 1 }],
+      seuilMin: 75,
+      cible: 85,
+      coutMoisUsd: null,
+    });
+    expect(s.passes).toBe(1);
   });
 });

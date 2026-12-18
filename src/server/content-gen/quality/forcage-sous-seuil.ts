@@ -15,6 +15,8 @@
  *  - vérification des faits : affirmation contredite, ou preuve absente quand elle est exigée pour
  *    ce type. Les « réserves » ont leur propre dérogation (`derogation-reserves.ts`) : elles ne se
  *    déroge pas ici.
+ * Le verdict de la porte doit être POSTÉRIEUR à la dernière modification du texte (sinon il
+ * jugeait une autre version) : refus « verdict antérieur au texte actuel ».
  * Le plafond de publications du jour est respecté : atteint ou illisible, on refuse.
  */
 
@@ -70,6 +72,10 @@ export interface EntreeForcage {
   readonly fautesSurface: number;
   /** Critères du dernier verdict de la porte (`ContentQualityVerdict.criteres`), `null` = aucun verdict. */
   readonly criteresPorte: unknown;
+  /** Date du dernier verdict de la porte ; `null` = aucun verdict. */
+  readonly verdictCreeLe: Date | null;
+  /** Dernière modification du job (texte régénéré ou corrigé) : le verdict doit lui être postérieur. */
+  readonly jobModifieLe: Date;
   /** Plafond du jour et publications déjà faites ; `null` = illisible. */
   readonly plafond: { readonly plafond: number; readonly publies: number } | null;
   readonly env?: Readonly<Record<string, string | undefined>>;
@@ -124,6 +130,12 @@ export function evaluerForcageSousSeuil(a: EntreeForcage): DecisionForcage {
     return refus(
       "porte",
       "Aucun verdict de la porte qualité : B01, B03, B14 et B15 ne peuvent pas être vérifiés, refus.",
+    );
+  }
+  if (a.verdictCreeLe === null || a.verdictCreeLe.getTime() < a.jobModifieLe.getTime()) {
+    return refus(
+      "porte",
+      "Verdict de la porte antérieur au texte actuel : l'article a été modifié depuis. Attendez le nouveau verdict, puis réessayez.",
     );
   }
   const statuts = statutsCriteres(a.criteresPorte);

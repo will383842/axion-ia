@@ -6,7 +6,10 @@
  *    porte `previous_score` (la ligne « verdict du juge » du worker d'amélioration) ;
  *  - score AVANT = `previous_score` de la PREMIÈRE de ces lignes de la fenêtre pour le job ;
  *  - score APRÈS = note qualité actuelle du job (`ContentGenJob.qualityScore`) ;
- *  - passages utilisés = compteur du job (`qualityImprovementAttempts`) ;
+ *  - passages utilisés = compteur du job (`qualityImprovementAttempts`) : un CUMUL sur toute la vie
+ *    de l'article, pas seulement sur la fenêtre ;
+ *  - « articles passés » = articles ENCORE présents en base qui ont une ligne dans la fenêtre (un
+ *    article supprimé n'est compté dans aucune des mesures) ;
  *  - coût : la boucle ne tient qu'un cumul MENSUEL (`quality_loop_month_spent`), pas de coût par
  *    passage ni par jour : il est rendu « non disponible » sur 7 jours, avec la raison.
  * Seuil et cible sont ceux des réglages ACTUELS (pas ceux en vigueur le jour du passage).
@@ -70,7 +73,7 @@ export function calculerStatsBoucle(a: {
     if (!deja || t < deja.horodatage) parJob.set(l.jobId, { horodatage: t, avant });
   }
   const jobs = a.jobs.filter((j) => parJob.has(j.id));
-  const passes = parJob.size;
+  const passes = jobs.length;
   const notes = jobs.map((j) => j.qualityScore).filter((n): n is number => n !== null);
   const raisonNote = "aucune note qualité enregistrée pour ces articles";
   const avant = moyenne(jobs.map((j) => parJob.get(j.id)!.avant));

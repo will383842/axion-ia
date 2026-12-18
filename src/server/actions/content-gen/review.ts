@@ -28,6 +28,11 @@ import {
 } from "@/server/content-gen/quality/forcage-sous-seuil";
 import { readContentGenConfigDirect } from "@/server/content-gen/config-store";
 import {
+  messageSousSeuil,
+  seuilMinDepuisReglage,
+} from "@/server/content-gen/quality/reglages-boucle-defauts";
+import type { ResultatAction } from "./_roles";
+import {
   compterPubliesAujourdhuiBrut,
   lirePlafondSecuriteJour,
 } from "@/server/content-gen/porte-qualite-point-final-io";
@@ -264,11 +269,31 @@ async function annulerEtSignaler(
   throw levee;
 }
 
-export async function approveReview(id: string, notes?: string): Promise<void> {
+/**
+ * Refus de l'approbation ordinaire et de la promotion quand la note qualité est SOUS le seuil minimum
+ * de la boucle (réglage `quality_loop`, défaut partagé avec le worker). Réglage illisible : défaut
+ * partagé (jamais d'ouverture silencieuse plus large). Note inconnue : pas de refus (rien à comparer).
+ * Renvoie le message à montrer, ou `null`.
+ */
+async function refusSousSeuil(id: string): Promise<string | null> {
+  const fiche = await prisma.reviewQueue.findUnique({
+    where: { id },
+    select: { job: { select: { qualityScore: true } } },
+  });
+  const score = fiche?.job?.qualityScore;
+  if (typeof score !== "number") return null;
+  const reglage = await readContentGenConfigDirect<unknown>("quality_loop", {}).catch(() => ({}));
+  const seuil = seuilMinDepuisReglage(reglage);
+  return score < seuil ? messageSousSeuil(score, seuil) : null;
+}
+
+export async function approveReview(id: string, notes?: string): Promise<ResultatAction> {
   const session = await requireAdmin();
   // Sprint Final P1-3 — Zod runtime validation.
   ReviewIdSchema.parse(id);
   ReviewNotesOptionalSchema.parse(notes);
+  const sousSeuil = await refusSousSeuil(id);
+  if (sousSeuil) return { ok: false, message: sousSeuil };
   // P1-C fix audit 2026-05-15 — `updateMany` atomique avec status='pending'
   // évite l'override d'une review déjà-approuvée par un autre admin (race).
   try {
@@ -307,6 +332,7 @@ export async function approveReview(id: string, notes?: string): Promise<void> {
       changes: { transition: "pending→approved", notes: notes ?? null },
     });
     revalidatePath(adminBase());
+    return { ok: true };
   } catch (e) {
     signalerUneFois(e, { tags: { area: "content-gen", action: "approveReview" } });
     throw e;
@@ -491,18 +517,23 @@ export async function approveReviewMalgreScore(
   id: string,
   motif: string,
   confirme: boolean,
-): Promise<void> {
+): Promise<ResultatAction> {
   const session = await requireAdmin();
-  if (session.role !== "super_admin") throw new Error("forbidden : réservé au super_admin");
+  // Refus RENVOYÉS (et non levés) : Next masque le texte d'une erreur levée par une Server Action.
+  if (session.role !== "super_admin") {
+    return { ok: false, message: "Réservé au rôle super_admin." };
+  }
   ReviewIdSchema.parse(id);
   if (typeof motif !== "string" || motif.length > MOTIF_MAX_FORCAGE * 2) {
-    throw new Error("motif invalide");
+    return { ok: false, message: "Motif invalide." };
   }
   try {
     if (!process.env.REDIS_URL) {
-      throw new Error(
-        "File de publication injoignable (REDIS_URL absent) : rien n'est approuvé, la fiche resterait approuvée sans publication.",
-      );
+      return {
+        ok: false,
+        message:
+          "File de publication injoignable (REDIS_URL absent) : rien n'est approuvé, la fiche resterait approuvée sans publication.",
+      };
     }
     const review = await prisma.reviewQueue.findUnique({
       where: { id },
@@ -516,11 +547,11 @@ export async function approveReviewMalgreScore(
       "quality_loop",
       {},
     );
-    const seuilMin = typeof reglage.minScoreThreshold === "number" ? reglage.minScoreThreshold : 75;
+    const seuilMin = seuilMinDepuisReglage(reglage);
     const verdict = await prisma.contentQualityVerdict.findFirst({
       where: { jobId: review.job.id },
       orderBy: { createdAt: "desc" },
-      select: { criteres: true },
+      select: { criteres: true, createdAt: true },
     });
     let plafond: { plafond: number; publies: number } | null = null;
     try {
@@ -540,6 +571,7 @@ export async function approveReviewMalgreScore(
           outputJsonRaw: true,
           qualityScore: true,
           doctrineCheckPassed: true,
+          updatedAt: true,
         },
       });
       const sortie = frais?.outputJsonRaw;
@@ -565,9 +597,12 @@ export async function approveReviewMalgreScore(
         doctrineCheckPassed: frais?.doctrineCheckPassed ?? null,
         fautesSurface: sortie && typeof sortie === "object" ? fautes.length : 1,
         criteresPorte: verdict ? verdict.criteres : null,
+        verdictCreeLe: verdict ? verdict.createdAt : null,
+        // Sans date de modification connue : on exige un verdict postérieur à « maintenant » (refus).
+        jobModifieLe: frais?.updatedAt ?? maintenant,
         plafond,
       });
-      if (!d.ok) throw new Error(d.raison);
+      if (!d.ok) return d.raison;
       const res = await tx.reviewQueue.updateMany({
         where: { id, status: "pending" },
         data: {
@@ -584,6 +619,7 @@ export async function approveReviewMalgreScore(
       });
       return d.forcage;
     });
+    if (typeof issue === "string") return { ok: false, message: issue };
     if (!issue) throw new ReviewAlreadyTransitionedError(await readReviewStatus(id));
     const forcage = issue;
     try {
@@ -646,6 +682,7 @@ export async function approveReviewMalgreScore(
       },
     });
     revalidatePath(adminBase());
+    return { ok: true };
   } catch (e) {
     signalerUneFois(e, { tags: { area: "content-gen", action: "approveReviewMalgreScore" } });
     throw e;
@@ -982,10 +1019,12 @@ export async function requestEdits(id: string, comment: string): Promise<void> {
   }
 }
 
-export async function promoteToTier1(id: string): Promise<void> {
+export async function promoteToTier1(id: string): Promise<ResultatAction> {
   const session = await requireAdmin();
   // Sprint Final P1-3 — Zod runtime validation.
   ReviewIdSchema.parse(id);
+  const sousSeuil = await refusSousSeuil(id);
+  if (sousSeuil) return { ok: false, message: sousSeuil };
   // P1-C fix audit 2026-05-15 — promote autorisé depuis `pending` (skip approve)
   // ou `approved` (déjà passé par tier-2). Ne pas autoriser depuis rejected /
   // needs_edits / promoted_t1.
@@ -1046,6 +1085,7 @@ export async function promoteToTier1(id: string): Promise<void> {
       changes: { promoted: true },
     });
     revalidatePath(adminBase());
+    return { ok: true };
   } catch (e) {
     signalerUneFois(e, { tags: { area: "content-gen", action: "promoteToTier1" } });
     throw e;

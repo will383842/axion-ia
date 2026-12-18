@@ -22,6 +22,8 @@ const base = (o: Partial<EntreeForcage> = {}): EntreeForcage => ({
   doctrineCheckPassed: true,
   fautesSurface: 0,
   criteresPorte: criteresOk,
+  verdictCreeLe: new Date("2026-12-17T09:30:00Z"),
+  jobModifieLe: new Date("2026-12-17T09:00:00Z"),
   plafond: { plafond: 3, publies: 1 },
   env: {},
   ...o,
@@ -132,5 +134,21 @@ describe("évaluerForcageSousSeuil", () => {
       code: "plafond",
     });
     expect(evaluerForcageSousSeuil(base({ plafond: null }))).toMatchObject({ code: "plafond" });
+  });
+
+  it("refuse un verdict antérieur au texte actuel (ou absent de date)", () => {
+    const r = evaluerForcageSousSeuil(
+      base({
+        verdictCreeLe: new Date("2026-12-17T08:59:59Z"),
+        jobModifieLe: new Date("2026-12-17T09:00:00Z"),
+      }),
+    );
+    expect(r).toMatchObject({ ok: false, code: "porte" });
+    if (!r.ok) expect(r.raison).toContain("antérieur au texte actuel");
+    expect(evaluerForcageSousSeuil(base({ verdictCreeLe: null }))).toMatchObject({ code: "porte" });
+  });
+  it("accepte un verdict daté du même instant que la dernière modification", () => {
+    const t = new Date("2026-12-17T09:00:00Z");
+    expect(evaluerForcageSousSeuil(base({ verdictCreeLe: t, jobModifieLe: t })).ok).toBe(true);
   });
 });

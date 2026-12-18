@@ -66,13 +66,19 @@ export function QualityLoopV2({ cfg, stats }: Props): React.ReactElement {
                 {mesure(stats.stats.sousSeuil)}
               </li>
               <li>
-                <strong>Note moyenne avant :</strong> {mesure(stats.stats.scoreMoyenAvant, "/100")}
+                <strong>Note moyenne avant (au premier passage de la fenêtre) :</strong>{" "}
+                {mesure(stats.stats.scoreMoyenAvant, "/100")}
               </li>
               <li>
-                <strong>Note moyenne après :</strong> {mesure(stats.stats.scoreMoyenApres, "/100")}
+                <strong>Note moyenne après (note actuelle) :</strong>{" "}
+                {mesure(stats.stats.scoreMoyenApres, "/100")}
               </li>
               <li>
-                <strong>Passages utilisés :</strong> {stats.stats.passagesUtilises}
+                <strong>
+                  Passages d&apos;amélioration cumulés de ces articles (toute leur vie, pas
+                  seulement 7 jours) :
+                </strong>{" "}
+                {stats.stats.passagesUtilises}
               </li>
               <li>
                 <strong>Coût de la boucle :</strong> {mesure(stats.stats.cout)}

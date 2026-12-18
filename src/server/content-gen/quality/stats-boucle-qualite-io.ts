@@ -7,7 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { readContentGenConfigDirect } from "@/server/content-gen/config-store";
 import { FENETRE_STATS_JOURS, calculerStatsBoucle, type StatsBoucle } from "./stats-boucle-qualite";
 
-const LIMITE_LIGNES = 5000;
+export const LIMITE_LIGNES = 5000;
 
 export interface StatsBoucleAvecMois {
   readonly stats: StatsBoucle;
@@ -25,15 +25,19 @@ export async function lireStatsBoucle(
   const lignesBrutes = await prisma.generationLog.findMany({
     where: { step: "quality_loop_pass", timestamp: { gte: depuis } },
     select: { jobId: true, timestamp: true, metadata: true },
-    orderBy: { timestamp: "asc" },
+    // Du plus récent au plus ancien : une troncature perd les lignes les plus ANCIENNES de la fenêtre.
+    orderBy: { timestamp: "desc" },
     take: LIMITE_LIGNES + 1,
   });
   const tronque = lignesBrutes.length > LIMITE_LIGNES;
-  const lignes = lignesBrutes.slice(0, LIMITE_LIGNES).map((l) => ({
-    jobId: l.jobId,
-    horodatage: l.timestamp,
-    metadata: l.metadata,
-  }));
+  const lignes = lignesBrutes
+    .slice(0, LIMITE_LIGNES)
+    .reverse()
+    .map((l) => ({
+      jobId: l.jobId,
+      horodatage: l.timestamp,
+      metadata: l.metadata,
+    }));
   const ids = [...new Set(lignes.map((l) => l.jobId))];
   const jobs =
     ids.length === 0
