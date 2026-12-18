@@ -15,7 +15,10 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-const bilan = (sansProbleme: boolean) => ({ lignes: [], ecrites: 0, sansProbleme });
+const bilan = (sansProbleme: boolean) => ({
+  ok: true as const,
+  bilan: { lignes: [], ecrites: 0, sansProbleme },
+});
 
 describe("ChargerRetouches : bouton « Appliquer »", () => {
   it("grisé tant qu'aucun aperçu sans problème n'a été fait", () => {
