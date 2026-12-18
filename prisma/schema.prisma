@@ -20481,7 +20481,7 @@ model TeamPageInvitation {
 }
 
 /// Demande reçue par une page de collaborateur : une demande = une `Submission`. Sans clé étrangère.
-/// rgpd: technique — identifiants, SIRET/SIREN de l'établissement, dates et états (dont état de l'option d'appel, prolongations, envoi C2, mise à l'écart de la campagne : codes et dates seulement) ; aucun nom, téléphone ni message ; seule `affectation_empreinte_email` (empreinte HMAC de l'e-mail de l'interlocuteur, donnée pseudonymisée) est remise à NULL par eraseSubmissionsForEmail, comme `contact_email_hash` (la personne est dans submissions)
+/// rgpd: technique — identifiants, SIRET/SIREN de l'établissement, dates et états (dont état de l'option d'appel, prolongations, envoi C2, prise de l'appel, origine du SIRET, mise à l'écart de la campagne : codes et dates seulement) ; aucun nom, téléphone ni message ; seule `affectation_empreinte_email` (empreinte HMAC de l'e-mail de l'interlocuteur, donnée pseudonymisée) est remise à NULL par eraseSubmissionsForEmail, comme `contact_email_hash` (la personne est dans submissions)
 model TeamMemberDemande {
   id                        String    @id @default(uuid()) @db.Uuid
   submissionId              String    @unique @map("submission_id") @db.Uuid
@@ -20567,6 +20567,12 @@ model TeamMemberDemande {
   campagneExclueMotif       String?   @map("campagne_exclue_motif") @db.VarChar(20)
   /// Identifiant d'administrateur, jamais un nom.
   campagneExcluePar         String?   @map("campagne_exclue_par") @db.VarChar(64)
+  /// Origine du SIRET : `saisi` | `suggestion` | `equipe` (liste tenue par le code) ; vide = ligne ancienne.
+  siretOrigine              String?   @map("siret_origine") @db.VarChar(12)
+  /// Envoi C2 demandé, avant la mise en file (`c2_envoye_at` = mis en file).
+  c2DemandeAt               DateTime? @map("c2_demande_at") @db.Timestamptz(3)
+  /// Date de la prise de l'appel.
+  appelPrisAt               DateTime? @map("appel_pris_at") @db.Timestamptz(3)
   /// `en_cours` | `devis` | `commande` | `sans_suite` | `deja_cliente` | `doublon`
   issue                     String    @default("en_cours") @db.VarChar(20)
   issueAt                   DateTime? @map("issue_at") @db.Timestamptz(3)
@@ -20585,7 +20591,7 @@ model TeamMemberDemande {
   @@index([affectationEmpreinteEmail])
   @@index([gardeJusquAt])
   /// ⚠️ Index unique PARTIEL en SQL (migration `demandes_appel_reel`), que Prisma ne sait pas déclarer :
-  /// `team_member_demandes_une_option_par_siren` sur (siren) `WHERE appel_etat IN ('option','essai')`.
+  /// `team_member_demandes_une_option_par_siret` sur (siret) `WHERE appel_etat IN ('option','essai')` (par établissement ; les lignes sans SIRET ne sont pas couvertes, c'est voulu).
   @@index([appelEtat, appelJusquAt])
   @@map("team_member_demandes")
 }

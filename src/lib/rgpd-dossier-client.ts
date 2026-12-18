@@ -123,7 +123,7 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
   {
     modele: "TeamMemberDemandeAppel",
     motif:
-      "table neuve, vide, aucun écrivain avant le lot 8 (export et neutralisation) : vos déclarations d'essai et de contact seront restituées par l'export (art. 15) livré au lot 8, avant tout écrivain.",
+      "table neuve, vide, aucun écrivain avant le lot 8 (export et neutralisation) : vos déclarations d'essai et de contact seront restituées par l'export (art. 15) livré au lot 8, avant le premier écrivain du journal.",
   },
   {
     modele: "ApporteurIndisponibilite",
