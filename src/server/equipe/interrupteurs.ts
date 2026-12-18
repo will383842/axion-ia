@@ -564,9 +564,9 @@ export const LIBELLES_INTERRUPTEURS: Record<
       "aucune tâche, aucun appel ; le bloc de console dit « Examen avant mise en ligne : éteint » ; « Valider et mettre en ligne » marche comme avant",
   },
   [CLES_EQUIPE.fenetreRappel]: {
-    nom: "Ancien régime : fenêtre de rappel (remplacé par l'offre de priorité, 18 h / 11 h)",
+    nom: "Ancien régime : fenêtre de rappel (remplacé par l'offre de priorité)",
     allume:
-      "la fenêtre de l'ancien régime (remplacé par l'offre de priorité, 18 h / 11 h) est posée à l'envoi de l'e-mail #7 ; la rubrique « Demandes reçues » montre le compte à rebours et le bouton « J'ai rappelé le client » ; à l'échéance Axion-IA.com reprend la main ; file et pastille de la console",
+      "la fenêtre de l'ancien régime est posée à l'envoi de l'e-mail #7 ; la rubrique « Demandes reçues » montre le compte à rebours et le bouton « J'ai rappelé le client » ; à l'échéance Axion-IA.com reprend la main ; file et pastille de la console",
     eteint:
       "aucune fenêtre posée, aucune phrase ajoutée à l'e-mail #7, ni bouton, ni passage de reprise ; la pastille et les textes client restent ceux d'avant",
   },
