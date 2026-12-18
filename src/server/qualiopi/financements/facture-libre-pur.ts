@@ -167,6 +167,15 @@ export type PlanFacturationDevis =
   { ok: true; lignes: LigneFacture[]; estAcompte: boolean } | { ok: false; erreur: string };
 
 /**
+ * Montant HT (centimes) d'un acompte de `pct` % du total HT du devis : `round(total × % / 100)`.
+ * UNE seule formule, partagée par la facturation (hub, `planifierFacturationDevis`) et par le
+ * calcul de l'acompte imprimé sur le devis (`option-prix.ts`) : jamais deux arrondis.
+ */
+export function acompteHtCentsDepuisPourcentage(totalHtCents: number, pct: number): number {
+  return Math.round((totalHtCents * pct) / 100);
+}
+
+/**
  * Décide des LIGNES de la prochaine facture d'un devis (règle fiscale : la
  * facture d'acompte est un document séparé émis à la commande ; la facture de
  * solde reprend les lignes du devis et DÉDUIT les acomptes déjà facturés, au
@@ -217,7 +226,8 @@ export function planifierFacturationDevis(input: {
       };
     }
     const montantAcompteHtCents =
-      input.montantAcompteHtCents ?? Math.round((totalDevisHtCents * input.acomptePercent) / 100);
+      input.montantAcompteHtCents ??
+      acompteHtCentsDepuisPourcentage(totalDevisHtCents, input.acomptePercent);
     if (montantAcompteHtCents <= 0) {
       return { ok: false, erreur: "Montant d'acompte nul." };
     }

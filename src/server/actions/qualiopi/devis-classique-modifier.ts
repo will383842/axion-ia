@@ -20,6 +20,7 @@
  */
 
 import { z } from "zod";
+import { Prisma } from "../../../../prisma/generated/client";
 import { prisma } from "@/lib/prisma";
 import { isQualiopiCertificationObtenue } from "@/server/qualiopi/config/flag";
 import { requireAdminWrite, logQualiopiActivity } from "@/server/actions/qualiopi/_guards";
@@ -32,6 +33,7 @@ import {
   totalHtClassiqueCents,
 } from "@/server/qualiopi/devis/champs-classiques";
 
+import { eurosVersCentsStrict, optionPrixV1 } from "@/server/qualiopi/devis/option-prix";
 import { getQualiopiConfig } from "@/server/qualiopi/config/site-settings";
 import {
   computeTotauxFacture,
@@ -132,6 +134,38 @@ export async function modifierDevisClassiqueBrouillonAction(
     conditions = r.texte;
   }
 
+  // B1 — option de prix partenaire : euros → centimes entiers, relue par `optionPrixV1`, avec les
+  // mêmes refus que le calcul (ligne visée, quantité 1, remise < prix d'origine).
+  let optionPrix: Prisma.InputJsonValue | null | undefined;
+  if (v.optionPartenaire === null) optionPrix = null;
+  else if (v.optionPartenaire !== undefined) {
+    const o = v.optionPartenaire;
+    const cents = eurosVersCentsStrict(o.prixRemiseHtEuros);
+    if (cents === null) {
+      return {
+        error: "Offre partenaire : le prix remisé doit être un montant en euros, au centime près.",
+      };
+    }
+    const cible = v.lignes[o.ligneIndex];
+    if (cible === undefined) return { error: "Offre partenaire : la ligne visée n'existe pas." };
+    if (cible.quantite !== 1) {
+      return { error: "Offre partenaire : la ligne visée doit avoir une quantité de 1." };
+    }
+    if (cents >= cible.prixUnitaireHtCents) {
+      return { error: "Offre partenaire : le prix remisé doit être inférieur au prix d'origine." };
+    }
+    const lu = optionPrixV1.safeParse({
+      v: 1,
+      libelle: o.libelle,
+      ligneIndex: o.ligneIndex,
+      prixUnitaireRemiseHtCents: cents,
+      engagements: o.engagements,
+      atouts: o.atouts,
+    });
+    if (!lu.success) return { error: "Offre partenaire invalide." };
+    optionPrix = lu.data;
+  }
+
   const { count } = await prisma.devis.updateMany({
     where: { id, statut: "brouillon", offreSha256: null, updatedAt: attendu },
     data: {
@@ -155,6 +189,14 @@ export async function modifierDevisClassiqueBrouillonAction(
       // Conditions particulières : même règle. `null` (ou texte vide, normalisé en `null`) efface.
       ...(conditions !== undefined ? { conditionsParticulieres: conditions } : {}),
       ...(v.journeeIa !== undefined ? { journeeIa: v.journeeIa } : {}),
+      // B1 : clé absente = colonne intacte ; null = effacée.
+      ...(v.acompte !== undefined
+        ? {
+            acomptePct: v.acompte?.pct ?? null,
+            acompteDelaiJours: v.acompte?.delaiJours ?? null,
+          }
+        : {}),
+      ...(optionPrix !== undefined ? { optionPrix: optionPrix ?? Prisma.DbNull } : {}),
     },
   });
   if (count === 0) return { error: MSG_PERIME };

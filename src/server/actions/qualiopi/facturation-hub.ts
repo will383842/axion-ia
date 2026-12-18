@@ -37,6 +37,7 @@ import {
   enregistrerDepotDossier,
 } from "@/server/qualiopi/financements/dossier-financement";
 import {
+  acompteHtCentsDepuisPourcentage,
   dateDepartDansLePasse,
   planifierFacturationDevis,
 } from "@/server/qualiopi/financements/facture-libre-pur";
@@ -393,7 +394,8 @@ export async function genererFactureDepuisDevisAction(
     );
     const plafondHtCents = Math.floor((totalHtCents * PLAFOND_ACOMPTE_PARTICULIER_PCT) / 100);
     const demandeHtCents =
-      montantAcompteHtCents ?? Math.round((totalHtCents * parsed.data.acomptePercent) / 100);
+      montantAcompteHtCents ??
+      acompteHtCentsDepuisPourcentage(totalHtCents, parsed.data.acomptePercent);
     if (dejaFactureHtCents + demandeHtCents > plafondHtCents) {
       const eur = (c: number): string => (c / 100).toFixed(2);
       return {

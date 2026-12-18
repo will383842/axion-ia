@@ -137,6 +137,31 @@ export const entreeDevisClassiqueSchema = z.object({
    * CLÉ ABSENTE ≠ `false` : à la modification, l'absence laisse la colonne intacte.
    */
   journeeIa: z.boolean().optional(),
+  /**
+   * B1 — acompte à la signature. CLÉ ABSENTE = colonnes intactes ; `null` = effacées.
+   * Bornes identiques aux CHECK de la migration (1–90 %, 1–60 jours).
+   */
+  acompte: z
+    .object({
+      pct: z.number().int().min(1).max(90),
+      delaiJours: z.number().int().min(1).max(60),
+    })
+    .nullable()
+    .optional(),
+  /**
+   * B1 — offre partenaire (saisie admin). Prix en EUROS : converti en centimes entiers côté
+   * serveur. CLÉ ABSENTE = intacte ; `null` = effacée. Seule l'action de modification l'écrit.
+   */
+  optionPartenaire: z
+    .object({
+      libelle: z.string().min(1).max(120),
+      ligneIndex: z.number().int().min(0),
+      prixRemiseHtEuros: z.number(),
+      engagements: z.array(z.string().min(1).max(300)).min(1).max(6),
+      atouts: z.array(z.string().min(1).max(200)).max(8),
+    })
+    .nullable()
+    .optional(),
 });
 
 export type EntreeDevisClassique = z.infer<typeof entreeDevisClassiqueSchema>;

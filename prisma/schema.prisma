@@ -5644,6 +5644,12 @@ model Devis {
   conditionsParticulieres String?   @map("conditions_particulieres") @db.Text
   /// Journée IA vendue sous ce nom : imprime la garantie de remboursement (CGV art. 47.10). Lu par l'app seulement, jamais par le worker.
   journeeIa               Boolean   @default(false) @map("journee_ia")
+  /// B1 : option de prix partenaire (optionPrixV1) — NULL = aucune. Distinct de `offre` (formules).
+  optionPrix              Json?     @map("option_prix")
+  /// B1 : acompte à la signature, % du total HT (1 à 90), CHECK en base.
+  acomptePct              Int?      @map("acompte_pct") @db.SmallInt
+  /// B1 : délai de règlement de l'acompte en jours (1 à 60), CHECK en base.
+  acompteDelaiJours       Int?      @map("acompte_delai_jours") @db.SmallInt
 
   /// Devis à formules (colonnes posées par la migration 20261104120000_devis_formules).
   /// `offre` NULL = devis classique, comportement INCHANGÉ. Tant que l'interrupteur
