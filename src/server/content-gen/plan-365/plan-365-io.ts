@@ -28,6 +28,8 @@ import {
   type JobPlanVue,
 } from "./reprise";
 import { lireArticlesPublies, lireAutresPages, lireContenusEnFile } from "./controle-doublon-io";
+import { enrichirPagesCitees } from "./pages-citees-io";
+import { suffixePage } from "../quality/garde-doublon-sujet";
 import type { SujetPlan365 } from "./types";
 
 export async function prendreVerrouJourPlan365(
@@ -194,13 +196,15 @@ export function creerPortsPlan365(queue: Queue | null): PortsPlan365 {
           retryCount: true,
         },
       });
-      return lignes.map((l): JobPlanVue => ({
-        id: l.id,
-        idSujet: l.idempotencyKey.slice(PREFIXE_CLE_PLAN_365.length),
-        status: l.status,
-        errorMessage: l.errorMessage,
-        retryCount: l.retryCount,
-      }));
+      return enrichirPagesCitees(
+        lignes.map((l): JobPlanVue => ({
+          id: l.id,
+          idSujet: l.idempotencyKey.slice(PREFIXE_CLE_PLAN_365.length),
+          status: l.status,
+          errorMessage: l.errorMessage,
+          retryCount: l.retryCount,
+        })),
+      );
     },
     reprendreJob: async (job: JobPlanVue) => {
       if (!queue) throw new Error("plan365 : file content-gen indisponible (Redis)");
@@ -249,6 +253,7 @@ export function creerPortsPlan365(queue: Queue | null): PortsPlan365 {
     contenusEnFile: () => lireContenusEnFile({}),
     ecarter: async (s: SujetPlan365, refus: RefusPreControle) => {
       const c = chargeUtilePlan365(s);
+      const repere = "page" in refus && refus.page ? suffixePage(refus.page) : "";
       try {
         await prisma.contentGenJob.create({
           data: {
@@ -262,7 +267,8 @@ export function creerPortsPlan365(queue: Queue | null): PortsPlan365 {
             targetAudienceSize: c.targetAudienceSize,
             primaryProvider: "openai",
             fallbackProvider: "anthropic",
-            errorMessage: `plan365_${refus.code}: ${refus.detail}`.slice(0, 500),
+            errorMessage:
+              `plan365_${refus.code}: ${refus.detail}`.slice(0, 500 - repere.length) + repere,
             createdBy: "plan-365",
           },
         });

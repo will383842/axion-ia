@@ -3,7 +3,10 @@
  * Appelé trois fois, avec les MÊMES règles (`quality/garde-doublon-sujet`) :
  *  1. au choix du sujet (`tickPlan365`, via `articlesPublies` + `autresPages` + `contenusEnFile`) ;
  *  2. juste avant la rédaction payante (`content-gen-worker`) ;
- *  3. juste avant la publication d'un nouvel article (`content-publish-worker`).
+ *  3. juste avant la publication d'un nouvel article (`content-publish-worker`) : là, en mode
+ *     `horsBlog: "signaler"`, seuls les articles publiés et les jobs en file annulent ; un voisin
+ *     FAQ, glossaire ou guide est seulement signalé (`chercherVoisinHorsBlog`), l'article déjà
+ *     écrit et payé n'est pas perdu.
  * Aucune migration. Un doublon est ÉCARTÉ (job `cancelled`, motif `plan365_doublon_*`, jamais
  * repris) et ne bloque jamais le sujet suivant. Échec OUVERT sur panne de lecture : une base
  * illisible ne doit pas arrêter la production (le job est alors contrôlé à l'étape suivante).
@@ -116,21 +119,29 @@ export async function chercherDoublonSujet(args: {
   readonly motCle?: string;
   readonly jobId: string;
   readonly jobCreeLe: Date;
+  /**
+   * `"refuser"` (défaut) : les autres pages (FAQ, glossaire, guides) font partie du corpus.
+   * `"signaler"` : corpus = articles publiés + jobs en file seulement ; les autres pages se
+   * lisent à part, par `chercherVoisinHorsBlog`.
+   */
+  readonly horsBlog?: "refuser" | "signaler";
 }): Promise<DoublonDetecte | null> {
   try {
     const [publies, enFile, autres] = await Promise.all([
       lireArticlesPublies(),
       lireContenusEnFile({ exclureJobId: args.jobId, creesAvant: args.jobCreeLe }),
       // FAQ illisible : on garde le contrôle des articles et de la file (échec ouvert, journalisé).
-      lireAutresPages().catch((e: unknown) => {
-        console.warn(
-          JSON.stringify({
-            event: "plan365.doublon_autres_pages_illisibles",
-            erreur: e instanceof Error ? e.message : String(e),
+      args.horsBlog === "signaler"
+        ? Promise.resolve([] as ReadonlyArray<AutrePagePubliee>)
+        : lireAutresPages().catch((e: unknown) => {
+            console.warn(
+              JSON.stringify({
+                event: "plan365.doublon_autres_pages_illisibles",
+                erreur: e instanceof Error ? e.message : String(e),
+              }),
+            );
+            return [] as ReadonlyArray<AutrePagePubliee>;
           }),
-        );
-        return [] as ReadonlyArray<AutrePagePubliee>;
-      }),
     ]);
     const corpus: ContenuExistant[] = [
       ...publies.map((p) => ({ ...p, source: "publie" as const })),
@@ -142,6 +153,31 @@ export async function chercherDoublonSujet(args: {
       corpus,
     );
   } catch {
+    return null;
+  }
+}
+
+/**
+ * Premier voisin parmi les AUTRES pages publiées (FAQ, glossaire, guides), ou `null`. Sert à
+ * signaler sans annuler (publication). `null` aussi quand la lecture échoue (échec ouvert).
+ */
+export async function chercherVoisinHorsBlog(args: {
+  readonly titre: string;
+  readonly motCle?: string;
+}): Promise<DoublonDetecte | null> {
+  try {
+    const autres = await lireAutresPages();
+    return detecterDoublonSujet(
+      { titre: args.titre, ...(args.motCle ? { motCle: args.motCle } : {}) },
+      autres.map((p) => ({ ...p, source: "publie" as const })),
+    );
+  } catch (e) {
+    console.warn(
+      JSON.stringify({
+        event: "plan365.doublon_autres_pages_illisibles",
+        erreur: e instanceof Error ? e.message : String(e),
+      }),
+    );
     return null;
   }
 }

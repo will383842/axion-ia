@@ -40,6 +40,7 @@ import { appliquerSeoAvantPublication } from "@/server/content-gen/quality/seo-a
 import { appliquerFaitsAvantPublication } from "@/server/content-gen/quality/faits-avant-publication-io";
 import {
   chercherDoublonSujet,
+  chercherVoisinHorsBlog,
   estJobDuPlan,
 } from "@/server/content-gen/plan-365/controle-doublon-io";
 import { motifEcarteDoublon } from "@/server/content-gen/quality/garde-doublon-sujet";
@@ -1030,6 +1031,7 @@ async function executePublishPipeline(
       titre: title,
       jobId: cgJob.id,
       jobCreeLe: cgJob.createdAt,
+      horsBlog: "signaler",
     });
     if (doublonSujet) {
       const motif = motifEcarteDoublon(doublonSujet, "avant publication");
@@ -1053,6 +1055,24 @@ async function executePublishPipeline(
       }
       await retirerFicheApprouvee(reviewQueueId, "rejected", `[doublon] ${doublonSujet.detail}`);
       return;
+    }
+    // Un voisin FAQ / glossaire / guide n'annule pas un article déjà écrit : alerte seulement.
+    const voisin = await chercherVoisinHorsBlog({ titre: title });
+    if (voisin) {
+      await logStep(
+        cgJob.id,
+        "validation",
+        `Alerte doublon (publication maintenue) : ${voisin.detail}`,
+        { duplicate: false, alerte: true, regle: voisin.regle, genre: voisin.avec.genre ?? null },
+      );
+      console.warn(
+        JSON.stringify({
+          event: "plan365.voisin_hors_blog_publication",
+          jobId: cgJob.id,
+          regle: voisin.regle,
+          genre: voisin.avec.genre ?? null,
+        }),
+      );
     }
   }
   const wordCount = typeof output.wordCount === "number" ? output.wordCount : null;

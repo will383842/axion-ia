@@ -49,6 +49,7 @@ export type CategorieJobPlan =
   | "echec_definitif"
   | "ecarte_precontrole"
   | "doublon_avant_ia"
+  | "doublon_page_retiree"
   | "perime_clos"
   | "annule_a_la_main";
 
@@ -59,6 +60,11 @@ export interface JobPlanVue {
   readonly status: string;
   readonly errorMessage: string | null;
   readonly retryCount: number;
+  /**
+   * Page citée par un doublon publié : `false` si elle n'est plus publiée (ni redirigée), `true`
+   * si elle l'est encore, absent si inconnu ou sans repère (jamais repris : échec fermé).
+   */
+  readonly pageCiteePubliee?: boolean;
 }
 
 export interface DiagnosticJobPlan {
@@ -102,6 +108,12 @@ export function diagnostiquerJobPlan(job: JobPlanVue): DiagnosticJobPlan {
       : { reprenable: true, categorie, raison };
 
   if (job.status === "cancelled") {
+    if (msg.startsWith("plan365_doublon_publie") && job.pageCiteePubliee === false) {
+      return reprendre(
+        "doublon_page_retiree",
+        `la page citée n'est plus publiée : ${coupe(msg.replace(/^plan365_/, ""))}`,
+      );
+    }
     if (msg.startsWith("plan365_")) {
       return {
         reprenable: false,
