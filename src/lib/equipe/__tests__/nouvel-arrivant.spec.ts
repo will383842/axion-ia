@@ -6,6 +6,7 @@ const { teamMember, apporteurReseau } = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/prisma", () => ({ prisma: { teamMember, apporteurReseau } }));
 
+import { STATUTS_PARCOURS_PROVISOIRE } from "@/features/apporteurs-reseau/page-provisoire-regles";
 import { lireNouveauxArrivants } from "../collaborateurs";
 import {
   JOURS_NOUVEL_ARRIVANT,
@@ -75,7 +76,7 @@ describe("lireNouveauxArrivants (calcul serveur)", () => {
       where: {
         slug: { in: ["camille", "dominique"] },
         apporteurReseauId: { not: null },
-        status: "publie",
+        status: { in: ["publie", ...STATUTS_PARCOURS_PROVISOIRE] },
         erasureRequestedAt: null,
       },
       select: { slug: true, apporteurReseauId: true },
@@ -102,5 +103,28 @@ describe("lireNouveauxArrivants (calcul serveur)", () => {
     teamMember.findMany.mockResolvedValue([]);
     expect((await lireNouveauxArrivants(["x"], MAINTENANT)).size).toBe(0);
     expect(apporteurReseau.findMany).not.toHaveBeenCalled();
+  });
+
+  it("fiche à page provisoire : couverte, sans effacement ni demande d'effacement", async () => {
+    teamMember.findMany.mockResolvedValue([{ slug: "camille", apporteurReseauId: "a1" }]);
+    apporteurReseau.findMany.mockResolvedValue([{ id: "a1", signeParSocieteAt: ilYA(10) }]);
+    expect([...(await lireNouveauxArrivants(["camille"], MAINTENANT))]).toEqual(["camille"]);
+    const where = teamMember.findMany.mock.calls[0]![0].where;
+    for (const s of ["provisoire", "en_apercu", "en_preparation", "a_valider"])
+      expect(where.status.in).toContain(s);
+    expect(where.erasureRequestedAt).toBeNull();
+    expect(apporteurReseau.findMany.mock.calls[0]![0].where.effaceLe).toBeNull();
+  });
+
+  it("provisoire : 59 jours oui, 60 jours non", async () => {
+    teamMember.findMany.mockResolvedValue([
+      { slug: "a", apporteurReseauId: "a1" },
+      { slug: "b", apporteurReseauId: "a2" },
+    ]);
+    apporteurReseau.findMany.mockResolvedValue([
+      { id: "a1", signeParSocieteAt: ilYA(59) },
+      { id: "a2", signeParSocieteAt: ilYA(60) },
+    ]);
+    expect([...(await lireNouveauxArrivants(["a", "b"], MAINTENANT))]).toEqual(["a"]);
   });
 });

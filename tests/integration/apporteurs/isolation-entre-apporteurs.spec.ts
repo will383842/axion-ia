@@ -2086,7 +2086,10 @@ const ACTIONS: Action[] = [
         }),
       );
     },
-    // Les apporteurs semés ont déjà une fiche liée : l'accord n'est plus proposable (`deja`), rien n'est écrit.
+    // Seul le chemin `deja` est testé ici : chaque apporteur semé a déjà une fiche liée (l'accord n'est plus
+    // proposable, rien n'est écrit). L'écriture réelle exigerait de délier la fiche d'un apporteur partagé par
+    // tout le fichier, ce qui fausserait les autres cas ; l'id issu du lien (jamais du formulaire) est couvert
+    // par `sur-le-site.spec.tsx`.
     attendu: (i) =>
       expect(i).toBe(
         "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/ma-page/sur-le-site?e=deja",

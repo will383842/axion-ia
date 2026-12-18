@@ -283,7 +283,13 @@ export function lireNouveauxArrivants(
     const sortie = new Set<string>();
     if (slugs.length === 0) return sortie;
     const membres = await prisma.teamMember.findMany({
-      where: { slug: { in: [...slugs] }, apporteurReseauId: { not: null }, ...PUBLIE },
+      where: {
+        slug: { in: [...slugs] },
+        apporteurReseauId: { not: null },
+        // Fiches publiées ET fiches à page provisoire (public de l'accord « page sur le site »).
+        status: { in: ["publie", ...STATUTS_PARCOURS_PROVISOIRE] },
+        erasureRequestedAt: null,
+      },
       select: { slug: true, apporteurReseauId: true },
     });
     const ids = membres.flatMap((m) => (m.apporteurReseauId ? [m.apporteurReseauId] : []));

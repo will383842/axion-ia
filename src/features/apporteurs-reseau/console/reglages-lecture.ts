@@ -32,8 +32,9 @@ export const INTERRUPTEURS_GARDE: readonly ReglageInterrupteur[] = [
   },
   {
     cle: "equipe.nouvel_arrivant",
-    libelle: "Nouvel arrivant",
-    effet: "La carte et la page équipe du nouvel arrivant sont affichées.",
+    libelle: "Vient de rejoindre",
+    effet:
+      "Mention « Vient de rejoindre Axion-IA.com » sur les cartes et la page de la personne, 60 jours après la contresignature.",
   },
   {
     cle: CLES_EQUIPE.provisoireSurCarte,
