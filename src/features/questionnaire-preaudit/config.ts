@@ -19,6 +19,9 @@ export const RETENTION_ANS = 5;
 /** Contact RGPD par défaut : celui des mentions légales (`LEGAL_IDENTITY_DEFAULTS.dpoContact`). */
 export const CONTACT_RGPD_DEFAUT = "contact@axion-ia.com";
 
+/** Objet (≤ 45 caractères) de l'invitation d'un collaborateur par son dirigeant (PR 1b, 2026-12-18). */
+export const OBJET_COLLABORATEUR = "Questionnaire avant audit (facultatif)";
+
 /** La phrase « Combien de temps » de la notice (lue après « Combien de temps : »). */
 export const TEXTE_CONSERVATION =
   `${RETENTION_ANS} ans, puis supprimées par notre équipe ; vous pouvez demander leur ` +

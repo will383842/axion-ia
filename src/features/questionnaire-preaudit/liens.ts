@@ -6,6 +6,7 @@
 
 import { SITE_URL } from "@/lib/site-url";
 import {
+  codeCollaborateurPreaudit,
   codeDirigeantPreaudit,
   jetonArretRelancesPreaudit,
   jetonPreaudit,
@@ -44,4 +45,15 @@ export function cheminEssaiPreaudit(id: string): string | null {
   const chemin = cheminPreaudit(id);
   const code = codeDirigeantPreaudit(id);
   return chemin === null || code === null ? null : `${chemin}?m=${code}&essai=1`;
+}
+
+/**
+ * Le lien PERSONNEL d'un collaborateur invité par le dirigeant (2026-12-18) : le chemin public +
+ * son code `m` (déterministe, dérivé de son adresse) + `p=c` (parcours collaborateur). Le brouillon
+ * et le suivi de cette personne se rangent sous ce code. `null` sans secret de production.
+ */
+export function urlCollaborateurPreaudit(id: string, email: string): string | null {
+  const chemin = cheminPreaudit(id);
+  const code = codeCollaborateurPreaudit(id, email);
+  return chemin === null || code === null ? null : `${SITE_URL}${chemin}?m=${code}&p=c`;
 }

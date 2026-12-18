@@ -38,6 +38,7 @@ export const GROUPE_G2 = {
     `questionnaire-avant-audit-relance`,
     "questionnaire-relance-equipe",
     `questionnaire-avant-audit-confirmation`,
+    `questionnaire-avant-audit-collaborateur`,
     "recueil-besoin",
   ] as const,
   dettes: {
@@ -67,6 +68,9 @@ export const GROUPE_G2 = {
       `questionnaire-avant-audit-relance`,
       "questionnaire-relance-equipe",
       `questionnaire-avant-audit-confirmation`,
+      // PR 1b (2026-12-18) : comme tout gabarit du groupe, le châssis n'émet pas `data-destinataire`
+      // et la salutation reste dans le corps (aucune autre règle n'est violée).
+      `questionnaire-avant-audit-collaborateur`,
       "recueil-besoin",
     ],
     salutationHorsOuverture: [
@@ -89,6 +93,9 @@ export const GROUPE_G2 = {
       `questionnaire-avant-audit-relance`,
       "questionnaire-relance-equipe",
       `questionnaire-avant-audit-confirmation`,
+      // PR 1b (2026-12-18) : comme tout gabarit du groupe, le châssis n'émet pas `data-destinataire`
+      // et la salutation reste dans le corps (aucune autre règle n'est violée).
+      `questionnaire-avant-audit-collaborateur`,
       "recueil-besoin",
     ],
     salutationNomComplet: [

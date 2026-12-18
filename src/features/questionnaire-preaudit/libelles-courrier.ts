@@ -9,6 +9,7 @@ export const LIBELLE_NATURE: Readonly<Record<string, string>> = {
   relance_3: "Rappel 3",
   confirmation_dirigeant: "Confirmation au dirigeant",
   confirmation_collaborateur: "Confirmation à un collaborateur",
+  invitation_collaborateur: "Invitation d'un collaborateur (par son dirigeant)",
   telegram_invitation: "Telegram : premier e-mail envoyé",
   telegram_reponse: "Telegram : réponse reçue",
   telegram_relance: "Telegram : rappel envoyé",

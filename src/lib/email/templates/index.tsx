@@ -389,6 +389,10 @@ import {
   QuestionnaireAvantAuditConfirmationEmail,
   questionnaireAvantAuditConfirmationSubject,
 } from "./questionnaire-avant-audit-confirmation";
+import {
+  QuestionnaireAvantAuditCollaborateurEmail,
+  questionnaireAvantAuditCollaborateurSubject,
+} from "./questionnaire-avant-audit-collaborateur";
 import { OpcoSuiviEntrepriseEmail, opcoSuiviEntrepriseSubject } from "./opco-suivi-entreprise";
 import { RecueilBesoinEmail, recueilBesoinSubject } from "./recueil-besoin";
 import {
@@ -1095,6 +1099,13 @@ const TEMPLATES: TemplateMap = {
   "questionnaire-avant-audit-confirmation": {
     subject: questionnaireAvantAuditConfirmationSubject,
     component: QuestionnaireAvantAuditConfirmationEmail,
+  },
+  // PR 1b (2026-12-18, décision de Will) — invitation FACULTATIVE d'un collaborateur par son
+  // dirigeant, enfilée seulement par `features/questionnaire-preaudit/equipe.ts`, RETENUE en
+  // corbeille jusqu'à validation.
+  "questionnaire-avant-audit-collaborateur": {
+    subject: questionnaireAvantAuditCollaborateurSubject,
+    component: QuestionnaireAvantAuditCollaborateurEmail,
   },
   // QNC L03 — recueil du besoin, temps 1 : questionnaire envoyé à l'ENTREPRISE
   // (premier envoi et relances), `server/qualiopi/recueil/envoi-email.ts`.
