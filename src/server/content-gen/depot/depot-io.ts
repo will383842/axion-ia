@@ -20,6 +20,7 @@ import { CLE_CONFIG_PORTE } from "../porte-qualite/observation";
 import { chargeUtilePlan365 } from "../plan-365/plan-365";
 import { lireAutresPages } from "../plan-365/controle-doublon-io";
 import { selectHeroImage } from "../images/select-hero-image";
+import { altImageDescriptif } from "../chaine/branchement/alt-image-io";
 import { decisionFactCheckClaude } from "../fact-check/fact-check-claude";
 import { MARQUEUR_FACT_CHECK_CLAUDE } from "../fact-check/fact-check-claude-drapeau";
 import { CLE_AFFIRMATIONS_VERIFIEES } from "../fact-check/couverture-faits";
@@ -113,11 +114,17 @@ export function creerPortsDepot(): PortsDepot {
           primaryKeyword: motCle,
         });
         if (!hero) return null;
+        // Lot 10D : alt descriptif en français ; repli sur l'alt du fournisseur, jamais bloquant.
+        const altHero = await altImageDescriptif({
+          altActuel: hero.alt,
+          jobId: job.id,
+          contentType,
+        });
         await fusionnerSortie(job.id, (sortie) => ({
           ...sortie,
           heroImageAssetId: hero.assetId,
           heroImageFilePath: hero.url,
-          heroImageAlt: hero.alt,
+          heroImageAlt: altHero,
           heroImageSource: hero.source,
           heroImagePhotographerName: hero.photographerName,
           heroImagePhotographerUrl: hero.photographerUrl,
