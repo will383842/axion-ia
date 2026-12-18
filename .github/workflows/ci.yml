@@ -2358,7 +2358,7 @@ jobs:
       - name: Gate B non requise (portée de la PR)
         if: github.event_name == 'pull_request' && needs.portee.outputs.e2e == 'false'
         run: 'echo "Portée = pas d E2E requis (job portee), Gate B non requise."'
-      - name: Le build et les trois tranches ont réussi
+      - name: Le build et les quatre tranches ont réussi
         if: github.event_name != 'pull_request' || needs.portee.outputs.e2e != 'false'
         env:
           RESULTAT_BUILD: ${{ needs.gate-b-build.result }}
@@ -2388,7 +2388,7 @@ jobs:
           TRANCHES: ${{ needs.portee.outputs.tranches }}
           PAGES: ${{ needs.portee.outputs.pages_seulement }}
         run: |
-          if [ "${PAGES}" = "true" ]; then attendu="2 7"; else attendu="1 2 3"; fi
+          if [ "${PAGES}" = "true" ]; then attendu="2 7"; else attendu="1 2 3 4"; fi
           if [ "${TRANCHES}" != "${attendu}" ]; then
             echo "::error::Tranches annoncées « ${TRANCHES} » ≠ attendues « ${attendu} »."
             exit 1

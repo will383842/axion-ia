@@ -2,18 +2,23 @@
   "complet": [
     {
       "tranche": 1,
-      "total": 3,
+      "total": 4,
       "filtre": "tests/e2e/(?!refonte/|flows/|equipe-|qualiopi/|apporteurs-ui/(?!(12|15|16|17|18)-)|score-ia-pme|smoke\\.spec|sprint-a-|visibilite|visite-ui)"
     },
     {
       "tranche": 2,
-      "total": 3,
-      "filtre": "tests/e2e/refonte/"
+      "total": 4,
+      "filtre": "tests/e2e/refonte/[a-l]"
     },
     {
       "tranche": 3,
-      "total": 3,
+      "total": 4,
       "filtre": "tests/e2e/(flows/|equipe-|qualiopi/|apporteurs-ui/(?!(12|15|16|17|18)-)|score-ia-pme|smoke\\.spec|sprint-a-|visibilite|visite-ui)"
+    },
+    {
+      "tranche": 4,
+      "total": 4,
+      "filtre": "tests/e2e/refonte/[m-z]"
     }
   ],
   "pages": [
