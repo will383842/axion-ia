@@ -12,9 +12,14 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { ACOMPTE_PCT_DEFAUT } from "@/content/pricing";
+import { PLAFOND_ACOMPTE_PARTICULIER_PCT } from "@/server/qualiopi/financements/acompte";
 import { genererFactureDepuisDevisAction } from "@/server/actions/qualiopi/facturation-hub";
 import type { PalierSuivant } from "@/server/qualiopi/devis/palier-suivant";
+
+/** Taux proposé au champ : le défaut du réglage, borné à 30 % pour un particulier. */
+export function proposerAcomptePct(defautPct: number, particulier: boolean): number {
+  return particulier ? Math.min(defautPct, PLAFOND_ACOMPTE_PARTICULIER_PCT) : defautPct;
+}
 
 export function FacturerDevisButtons({
   devisId,
@@ -22,6 +27,8 @@ export function FacturerDevisButtons({
   totalDevisHtCents,
   palierSuivant,
   palierIndisponible,
+  acompteDefautPct,
+  clientParticulier = false,
 }: {
   devisId: string;
   dejaFactureHtCents: number;
@@ -30,13 +37,17 @@ export function FacturerDevisButtons({
   palierSuivant?: PalierSuivant;
   /** Devis à formules dont l'échéancier ne se lit pas : l'acompte est refusé côté serveur. */
   palierIndisponible?: string;
+  /** Réglage `taux_acompte_defaut_pct` lu côté serveur (registre) : seule source du défaut. */
+  acompteDefautPct: number;
+  /** Particulier : le serveur plafonne l'acompte à 30 % (L6353-6), le champ ne propose pas plus. */
+  clientParticulier?: boolean;
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [acomptePercent, setAcomptePercent] = useState(
     palierSuivant !== undefined && !palierSuivant.estSolde
       ? palierSuivant.pourcentage
-      : ACOMPTE_PCT_DEFAUT,
+      : proposerAcomptePct(acompteDefautPct, clientParticulier),
   );
   const [message, setMessage] = useState<string | null>(null);
 

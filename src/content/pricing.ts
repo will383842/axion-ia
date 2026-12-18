@@ -16,14 +16,6 @@
 //   « 1 900 - 3 900 € HT », « dès 12 000 € HT »).
 
 /**
- * Taux d'acompte par défaut (en %), en UN seul endroit : texte public des
- * interventions et valeur pré-remplie du bouton « Facturer l'acompte ».
- * Modifiable à la saisie ; le plafond de 30 % d'un particulier (L6353-6) reste
- * appliqué côté serveur (`PLAFOND_ACOMPTE_PARTICULIER_PCT`).
- */
-export const ACOMPTE_PCT_DEFAUT = 40;
-
-/**
  * Sous-tier d'un format intervention — variations tarifaires par nombre
  * de participants (ex Essentielle 2-4 pers / 5-6 pers / 7-8 pers).
  * Affiché en grille de prix sur la page format dédiée.

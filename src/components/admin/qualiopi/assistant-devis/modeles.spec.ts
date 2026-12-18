@@ -40,6 +40,7 @@ describe("modèles prêts à l'emploi", () => {
     expect(pct("cent")).toEqual([100]);
     expect(pct("moitie")).toEqual([50, 50]);
     expect(pct("trente_trente_solde")).toEqual([30, 30, 40]);
+    expect(pct("quarante_solde")).toEqual([40, 60]);
     expect(pct("composer")).toEqual([100]);
     for (const m of Object.values(MODELES_ECHEANCIER)) {
       expect(m.phases.reduce((s, p) => s + p.pourcentage, 0)).toBe(100);

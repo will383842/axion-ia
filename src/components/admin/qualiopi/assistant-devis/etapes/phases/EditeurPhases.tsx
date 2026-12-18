@@ -31,6 +31,7 @@ export const MODELES_PAR_DEFAUT: readonly ModeleProposable[] = [
   { cle: "cent", modele: MODELES_ECHEANCIER.cent },
   { cle: "moitie", modele: MODELES_ECHEANCIER.moitie },
   { cle: "trente", modele: MODELES_ECHEANCIER.trente_trente_solde },
+  { cle: "quarante", modele: MODELES_ECHEANCIER.quarante_solde },
   { cle: "composer", modele: MODELES_PHASES.composer },
 ];
 
