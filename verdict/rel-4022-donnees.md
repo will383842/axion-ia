@@ -6,10 +6,10 @@ VERDICT = A CORRIGER
 
 ## Défauts
 
-1. **Détection des demandes de TEST inopérante en production** — `src/server/equipe/demandes/garde-test.ts:12-14` et `:26` (aussi `suivi-garde.ts:172-183`).
+1. **Détection des demandes de TEST inopérante en production** — `src/server/equipe/demandes/garde-test.ts:11-16` et `:28` (aussi `suivi-garde.ts:172-183`).
    `Submission.contactName` et `contactEmail` sont chiffrés (`enc:v1:…`, lus ailleurs via `decryptPii`, ex. `garde-clic.ts:217`). `estSoumissionDeTest` passe le texte chiffré à `ficheDeTestProbable` : ni le domaine de la maison, ni le mot « test/essai » ne peuvent y apparaître. Résultat : aucune demande de test n'est jamais repérée, donc elles déclenchent toujours l'alerte Telegram et gonflent compteurs et pastille. Les tests unitaires ne le voient pas : `garde.spec.ts:34` moque `decryptPii` en identité. Correction : déchiffrer (try/catch, lecture impossible = « pas un test »), et tester avec un vrai chiffré.
 
-2. **Doublons fermés comptés comme « à appeler » et classés « prise en charge »** — `suivi-garde.ts:436-441` (`compterGardesAFaire`) et `suivi-garde.ts:~109` (`classer`, cas REPRISE) ; fermeture écrite en `garde.ts:536-550`.
+2. **Doublons fermés comptés comme « à appeler » et classés « prise en charge »** — `suivi-garde.ts:441` (`compterGardesAFaire`) et `suivi-garde.ts:141` (`classer`, cas REPRISE) ; fermeture écrite en `garde.ts:536-550`.
    Un doublon fermé reçoit `repriseAt` (motif `garde_doublon_clos`), `rappelAxionAt` reste nul : il satisfait `repriseAt not null` et entre dans la pastille « à appeler » pour toujours (personne ne l'appellera, il n'a pas de prise en charge). Dans le suivi, `etatGardeDepuisLigne` le range en REPRISE donc « prise en charge ». Contredit « doublon ne déclenche pas prise en charge ». Correction : exclure `repriseMotif = garde_doublon_clos` de la pastille et de la catégorie `prise_en_charge`.
 
 3. **Origine d'un doublon non déterministe** — `garde.ts:227-241` (`findFirst` sans `orderBy`, consommé en `:296-312`).
