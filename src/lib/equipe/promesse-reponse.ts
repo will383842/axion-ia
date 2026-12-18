@@ -6,7 +6,7 @@
  * répond. La promesse de recontact écrit donc la condition entière (`CONDITION_SIRET`), et n'est
  * faite que si `promesse` est vrai : mêmes conditions serveur que `enregistrerDemandePage` (interrupteurs
  * `equipe.informer_collaborateur` et `equipe.fenetre_rappel`, personne non en pause, accord de publication
- * v2 ou v3, pas d'opposition ; lu par `promesseQuatreHeures`). Sinon : rien promis. Jamais plus que la
+ * v2 ou v3, pas d'opposition ; lu par le contrôle de promesse). Sinon : rien promis. Jamais plus que la
  * notice de confidentialité (« Le collaborateur peut être informé… »).
  */
 import type { AccordPersonne } from "./phrase-message-arrive";

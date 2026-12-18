@@ -129,7 +129,7 @@ export const COPY_DEMANDE_VIA_PAGE = {
       "Si vous joignez cette entreprise, vous pouvez la déclarer depuis votre espace ; les règles habituelles de votre contrat s'appliquent.",
     bouton: "Déclarer cette entreprise (facultatif)",
     libre:
-      "Vous êtes libre d'y donner suite. Si vous n'indiquez pas dans votre espace avoir parlé au client, Axion-IA.com le rappelle. L'offre, les prix et les délais se discutent avec Axion-IA.com.",
+      "Vous êtes libre d'y donner suite. Axion-IA.com rappelle l'entreprise. L'offre, les prix et les délais se discutent avec Axion-IA.com.",
     fins: "Ces coordonnées vous sont transmises pour les seules fins de votre contrat (article 7.7) ; elles sont à effacer à la fin de celui-ci.",
   },
   sans: {
