@@ -8,8 +8,8 @@ import {
   changerInterrupteurPlan2027Action,
   changerPlafondsPlan2027Action,
   genererArticleTest2027Action,
-  type ResultatReglage,
 } from "@/server/actions/content-gen/plan-2027-console";
+import type { ResultatReglage } from "@/server/content-gen/plan-365/reglages-console-io";
 
 /** Bornes passées par la page serveur (une seule source : `reglages-console`), jamais recopiées ici. */
 export interface BornesPlafonds {

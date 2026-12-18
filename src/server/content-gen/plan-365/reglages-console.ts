@@ -42,7 +42,7 @@ export const BORNES_BUDGET_JOUR_USD = BORNES.budgetUsd;
 export interface EntreeJournalPlan2027 {
   readonly quand: string; // ISO 8601
   readonly qui: string;
-  readonly action: "allume" | "eteint" | "par_jour" | "chaine";
+  readonly action: "allume" | "eteint" | "par_jour" | "plafond_general" | "budget_jour" | "chaine";
   readonly detail: string;
 }
 
@@ -89,6 +89,8 @@ export function lireReglagesPlan2027(valeur: unknown): ReglagesPlan2027 {
           (action === "allume" ||
             action === "eteint" ||
             action === "par_jour" ||
+            action === "plafond_general" ||
+            action === "budget_jour" ||
             action === "chaine")
         ) {
           return [{ quand, qui, action, detail }];
@@ -187,7 +189,7 @@ export function validerMontantUsd(
   b: { readonly min: number; readonly max: number },
 ): ValidationNombre {
   const n = enNombre(brut);
-  if (!Number.isFinite(n) || n < b.min || n > b.max || Math.round(n * 100) !== n * 100) {
+  if (!Number.isFinite(n) || n < b.min || n > b.max || Math.abs(n * 100 - Math.round(n * 100)) > 1e-9) {
     return {
       ok: false,
       message: `${libelle} : saisissez un montant de ${b.min} à ${b.max} $ (deux décimales au plus). Rien n'a été enregistré.`,

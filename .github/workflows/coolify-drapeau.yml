@@ -444,6 +444,10 @@ jobs:
             fi
           elif [ "$CLE" = "MAJ_ARTICLES_PAR_JOUR" ] || [ "$CLE" = "CAS_REECRITURES_PAR_JOUR" ]; then
             [[ "$VALEUR" =~ ^([1-9][0-9]?|100)$ ]] || { echo "::error::Entier de 1 à 100 attendu"; exit 1; }
+          elif [ "$CLE" = "CONTENT_PLAN_365_PAR_JOUR" ]; then
+            [[ "$VALEUR" =~ ^([1-9]|1[0-9]|20)$ ]] || { echo "::error::Entier de 1 à 20 attendu"; exit 1; }
+          elif [ "$CLE" = "CONTENT_PLAN_365_AVANCE_JOURS" ]; then
+            [[ "$VALEUR" =~ ^([0-9]|[12][0-9]|30)$ ]] || { echo "::error::Entier de 0 à 30 attendu"; exit 1; }
           elif [ "$CLE" = "GUIDES_RESEAU_STOCKAGE" ]; then
             [[ "$VALEUR" =~ ^(volume|r2)$ ]] || { echo "::error::volume ou r2"; exit 1; }
           elif [ "$CLE" = "QUESTIONNAIRE_PREAUDIT_ADRESSE_ESSAI" ]; then

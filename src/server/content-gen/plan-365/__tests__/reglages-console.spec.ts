@@ -189,6 +189,10 @@ describe("validation sans correction muette", () => {
       expect(r.ok, String(v)).toBe(false);
       if (!r.ok) expect(r.message).toMatch(/Rien n'a été enregistré/);
     }
+    expect(validerMontantUsd(12.35, "Budget", BORNES_BUDGET_JOUR_USD)).toEqual({
+      ok: true,
+      valeur: 12.35,
+    });
     expect(validerMontantUsd("15,50", "Budget", BORNES_BUDGET_JOUR_USD)).toEqual({
       ok: true,
       valeur: 15.5,

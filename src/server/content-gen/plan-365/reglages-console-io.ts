@@ -355,16 +355,40 @@ export async function changerPlafondsPlan2027(
   ]);
   const acteurCfg = { userId: acteur.userId, email: acteur.email };
   const changes: string[] = [];
-  if (avant.parJour !== pj.valeur) {
+  const quand = maintenant.toISOString();
+  const genChange = plafondDepuisCapGeneration(genAvant) !== gen.valeur;
+  const budChange = nombreOuNull(budAvant) !== bud.valeur;
+  const pjChange = avant.parJour !== pj.valeur;
+  let journal = avant.journal;
+  if (pjChange) {
+    journal = ajouterAuJournal(journal, {
+      quand,
+      qui: acteur.email,
+      action: "par_jour",
+      detail: `sujets par jour : ${avant.parJour ?? "non réglé"} → ${pj.valeur}`,
+    });
+  }
+  if (genChange) {
+    journal = ajouterAuJournal(journal, {
+      quand,
+      qui: acteur.email,
+      action: "plafond_general",
+      detail: `plafond général par jour : ${plafondDepuisCapGeneration(genAvant) ?? "non réglé"} → ${gen.valeur}`,
+    });
+  }
+  if (budChange) {
+    journal = ajouterAuJournal(journal, {
+      quand,
+      qui: acteur.email,
+      action: "budget_jour",
+      detail: `budget par jour : ${nombreOuNull(budAvant) ?? "non réglé"} → ${bud.valeur} $`,
+    });
+  }
+  if (pjChange || genChange || budChange) {
     const apres: ReglagesPlan2027 = {
       ...avant,
       parJour: pj.valeur,
-      journal: ajouterAuJournal(avant.journal, {
-        quand: maintenant.toISOString(),
-        qui: acteur.email,
-        action: "par_jour",
-        detail: `sujets par jour : ${avant.parJour ?? "non réglé"} → ${pj.valeur}`,
-      }),
+      journal,
     };
     await persistContentGenConfig(
       CLE_PLAN_2027_REGLAGES,
@@ -373,9 +397,9 @@ export async function changerPlafondsPlan2027(
       `Plan 2027 : ${pj.valeur} sujets par jour`,
       acteurCfg,
     );
-    changes.push("sujets par jour");
+    if (pjChange) changes.push("sujets par jour");
   }
-  if (plafondDepuisCapGeneration(genAvant) !== gen.valeur) {
+  if (genChange) {
     await persistContentGenConfig(
       CLE_PLAFOND_GENERATION,
       { maxPerDay: gen.valeur },
@@ -385,7 +409,7 @@ export async function changerPlafondsPlan2027(
     );
     changes.push("plafond général");
   }
-  if (nombreOuNull(budAvant) !== bud.valeur) {
+  if (budChange) {
     await persistContentGenConfig(
       CLE_BUDGET_JOUR_USD,
       bud.valeur,

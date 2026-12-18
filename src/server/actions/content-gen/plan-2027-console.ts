@@ -19,8 +19,6 @@ import {
   type ResultatReglage,
 } from "@/server/content-gen/plan-365/reglages-console-io";
 
-export type { EcranPlan2027, ResultatReglage };
-
 const MESSAGE_REFUS_DROITS = "Réservé au super administrateur. Rien n'a été enregistré.";
 
 /** Super_admin ou refus rendu en message (les autres erreurs, dont le rate-limit, remontent). */
