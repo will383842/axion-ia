@@ -20,6 +20,22 @@ import {
   controlerSurfacePublication,
   resumerViolations,
 } from "@/server/content-gen/quality/barrieres-publication";
+import {
+  CLE_FORCAGE_SOUS_SEUIL,
+  MOTIF_MAX_FORCAGE,
+  evaluerForcageSousSeuil,
+  resumeForcage,
+} from "@/server/content-gen/quality/forcage-sous-seuil";
+import { readContentGenConfigDirect } from "@/server/content-gen/config-store";
+import {
+  messageSousSeuil,
+  seuilMinDepuisReglage,
+} from "@/server/content-gen/quality/reglages-boucle-defauts";
+import type { ResultatAction } from "./_roles";
+import {
+  compterPubliesAujourdhuiBrut,
+  lirePlafondSecuriteJour,
+} from "@/server/content-gen/porte-qualite-point-final-io";
 import { financementPublicAutoriseAujourdhui } from "@/server/content-gen/quality/doctrine-check";
 import { exigeRelectureHumaine } from "@/server/content-gen/quality/relecture-journee-ia";
 import { relectureExigeeParOrigine } from "@/server/content-gen/quality/relecture-obligatoire";
@@ -47,6 +63,7 @@ import {
   ERREUR_PUBLICATION_NON_ENFILEE,
   estErreurRedisIndisponible,
 } from "@/server/content-gen/publication/enfiler-publication";
+import { empreinteDuVerdict, empreinteSortie } from "@/server/content-gen/porte-qualite/empreinte";
 import { requireAdmin } from "./_auth";
 import { ReviewAlreadyTransitionedError } from "./review-errors";
 
@@ -253,17 +270,48 @@ async function annulerEtSignaler(
   throw levee;
 }
 
-export async function approveReview(id: string, notes?: string): Promise<void> {
+/**
+ * Refus de l'approbation ordinaire et de la promotion quand la note qualité est SOUS le seuil minimum
+ * de la boucle (réglage `quality_loop`, défaut partagé avec le worker). Réglage illisible : défaut
+ * partagé (jamais d'ouverture silencieuse plus large). Note inconnue : pas de refus (rien à comparer).
+ * Renvoie le message à montrer, ou `null`.
+ */
+async function lireSeuilBoucle(): Promise<number> {
+  const reglage = await readContentGenConfigDirect<unknown>("quality_loop", {}).catch(() => ({}));
+  return seuilMinDepuisReglage(reglage);
+}
+
+async function refusSousSeuil(id: string): Promise<string | null> {
+  const fiche = await prisma.reviewQueue.findUnique({
+    where: { id },
+    select: { job: { select: { qualityScore: true } } },
+  });
+  const score = fiche?.job?.qualityScore;
+  if (typeof score !== "number") return null;
+  const seuil = await lireSeuilBoucle();
+  return score < seuil ? messageSousSeuil(score, seuil) : null;
+}
+
+export async function approveReview(id: string, notes?: string): Promise<ResultatAction> {
   const session = await requireAdmin();
   // Sprint Final P1-3 — Zod runtime validation.
   ReviewIdSchema.parse(id);
   ReviewNotesOptionalSchema.parse(notes);
+  const sousSeuil = await refusSousSeuil(id);
+  if (sousSeuil) return { ok: false, message: sousSeuil };
+  const seuilBoucle = await lireSeuilBoucle();
   // P1-C fix audit 2026-05-15 — `updateMany` atomique avec status='pending'
   // évite l'override d'une review déjà-approuvée par un autre admin (race).
   try {
     const reviewedAt = new Date();
     const result = await prisma.reviewQueue.updateMany({
-      where: { id, status: "pending" },
+      // Le seuil est rejoué dans la requête atomique : une note qui baisse entre la lecture et
+      // l'écriture ne passe pas. Note inconnue (null) : pas de refus, comme `refusSousSeuil`.
+      where: {
+        id,
+        status: "pending",
+        job: { OR: [{ qualityScore: null }, { qualityScore: { gte: seuilBoucle } }] },
+      },
       data: {
         status: "approved",
         reviewedBy: session.userId,
@@ -272,6 +320,9 @@ export async function approveReview(id: string, notes?: string): Promise<void> {
       },
     });
     if (result.count === 0) {
+      // Fiche encore en attente = c'est la note qui a changé : refus lisible, pas une « transition ».
+      const apres = await refusSousSeuil(id);
+      if (apres && (await readReviewStatus(id)) === "pending") return { ok: false, message: apres };
       throw new ReviewAlreadyTransitionedError(await readReviewStatus(id));
     }
     // 2026-06-16 (décision Will « tout contenu publié doit être indexé ») —
@@ -296,6 +347,7 @@ export async function approveReview(id: string, notes?: string): Promise<void> {
       changes: { transition: "pending→approved", notes: notes ?? null },
     });
     revalidatePath(adminBase());
+    return { ok: true };
   } catch (e) {
     signalerUneFois(e, { tags: { area: "content-gen", action: "approveReview" } });
     throw e;
@@ -339,6 +391,10 @@ export async function approveReviewMalgreReserves(
   const session = await requireAdmin();
   if (session.role !== "super_admin") throw new Error("forbidden : réservé au super_admin");
   ReviewIdSchema.parse(id);
+  // Même refus que `approveReview` : « malgré les réserves » ne contourne jamais le seuil de note.
+  const sousSeuil = await refusSousSeuil(id);
+  if (sousSeuil) throw new Error(sousSeuil);
+  const seuilBoucle = await lireSeuilBoucle();
   if (typeof empreinteReservesVue !== "string" || !/^[0-9a-f]{64}$/.test(empreinteReservesVue)) {
     throw new Error("Réserves non confirmées à l'écran : rechargez la page.");
   }
@@ -391,7 +447,11 @@ export async function approveReviewMalgreReserves(
         );
       }
       const res = await tx.reviewQueue.updateMany({
-        where: { id, status: "pending" },
+        where: {
+          id,
+          status: "pending",
+          job: { OR: [{ qualityScore: null }, { qualityScore: { gte: seuilBoucle } }] },
+        },
         data: {
           status: "approved",
           reviewedBy: session.userId,
@@ -468,6 +528,199 @@ export async function approveReviewMalgreReserves(
 }
 
 /**
+ * « Publier malgré le score » (décision de Will, 2026-12-17). Réservé au super_admin, UN article à la
+ * fois (aucune version en masse), avec un motif écrit (20 caractères au moins) et une confirmation.
+ * Seulement si la note qualité est sous le seuil minimum de la boucle. Refus absolus (B01 doctrine,
+ * B03 faits canoniques et prix, B14 auteur et dates, B15 texte caché, interdits de publication,
+ * vérification des faits non réussie) et plafond du jour : voir `forcage-sous-seuil.ts`. Même file de
+ * publication que l'approbation ordinaire : le worker rejoue TOUTES les gardes. La trace (qui, quand,
+ * note, motif) est dans le journal d'activité ET dans la sortie du job (JSON existant, aucune migration).
+ */
+export async function approveReviewMalgreScore(
+  id: string,
+  motif: string,
+  confirme: boolean,
+): Promise<ResultatAction> {
+  const session = await requireAdmin();
+  // Refus RENVOYÉS (et non levés) : Next masque le texte d'une erreur levée par une Server Action.
+  if (session.role !== "super_admin") {
+    return { ok: false, message: "Réservé au rôle super_admin." };
+  }
+  ReviewIdSchema.parse(id);
+  if (typeof motif !== "string" || motif.length > MOTIF_MAX_FORCAGE * 2) {
+    return { ok: false, message: "Motif invalide." };
+  }
+  try {
+    if (!process.env.REDIS_URL) {
+      return {
+        ok: false,
+        message:
+          "File de publication injoignable (REDIS_URL absent) : rien n'est approuvé, la fiche resterait approuvée sans publication.",
+      };
+    }
+    const review = await prisma.reviewQueue.findUnique({
+      where: { id },
+      select: { id: true, status: true, job: { select: { id: true } } },
+    });
+    if (!review) throw new Error("review_not_found");
+    if (review.status !== "pending") throw new ReviewAlreadyTransitionedError(review.status);
+
+    // Lectures hors transaction (réglages, dernier verdict de la porte, plafond du jour). Illisible = refus.
+    let seuilMin: number;
+    try {
+      const reglage = await readContentGenConfigDirect<{ minScoreThreshold?: unknown }>(
+        "quality_loop",
+        {},
+      );
+      seuilMin = seuilMinDepuisReglage(reglage);
+    } catch {
+      return {
+        ok: false,
+        message: "Réglage de la boucle qualité illisible : seuil inconnu, rien n'est approuvé.",
+      };
+    }
+    const verdict = await prisma.contentQualityVerdict.findFirst({
+      where: { jobId: review.job.id },
+      orderBy: { createdAt: "desc" },
+      select: { criteres: true, createdAt: true },
+    });
+    let plafond: { plafond: number; publies: number } | null = null;
+    try {
+      plafond = {
+        plafond: await lirePlafondSecuriteJour(),
+        publies: await compterPubliesAujourdhuiBrut(),
+      };
+    } catch {
+      plafond = null;
+    }
+    const maintenant = new Date();
+    const issue = await prisma.$transaction(async (tx) => {
+      const frais = await tx.contentGenJob.findUnique({
+        where: { id: review.job.id },
+        select: {
+          contentType: true,
+          outputJsonRaw: true,
+          qualityScore: true,
+          doctrineCheckPassed: true,
+        },
+      });
+      const sortie = frais?.outputJsonRaw;
+      const contentType = frais?.contentType ?? "";
+      const fautes =
+        sortie && typeof sortie === "object"
+          ? controlerSurfacePublication(sortie as Record<string, unknown>, {
+              actualite: contentType === "blog_from_rss",
+              financementPublicAutorise: financementPublicAutoriseAujourdhui(),
+            })
+          : [];
+      const d = evaluerForcageSousSeuil({
+        role: session.role,
+        userId: session.userId,
+        email: session.email,
+        motif,
+        confirme: confirme === true,
+        maintenant,
+        contentType,
+        score: frais?.qualityScore ?? null,
+        seuilMin,
+        sortie,
+        doctrineCheckPassed: frais?.doctrineCheckPassed ?? null,
+        fautesSurface: sortie && typeof sortie === "object" ? fautes.length : 1,
+        criteresPorte: verdict ? verdict.criteres : null,
+        // Fraîcheur par empreinte du texte (titre + corps) relu dans cette transaction, jamais par
+        // `updatedAt` : le worker d'amélioration réécrit le job sans toucher au texte.
+        empreinteVerdict: empreinteDuVerdict(verdict ? verdict.criteres : null),
+        empreinteActuelle: empreinteSortie(sortie),
+        plafond,
+      });
+      if (!d.ok) return d.raison;
+      const res = await tx.reviewQueue.updateMany({
+        where: { id, status: "pending" },
+        data: {
+          status: "approved",
+          reviewedBy: session.userId,
+          reviewNotes: resumeForcage(d.forcage).slice(0, 5000),
+          reviewedAt: maintenant,
+        },
+      });
+      if (res.count === 0) return null;
+      await tx.contentGenJob.update({
+        where: { id: review.job.id },
+        data: { outputJsonRaw: d.sortie as never },
+      });
+      return d.forcage;
+    });
+    if (typeof issue === "string") return { ok: false, message: issue };
+    if (!issue) throw new ReviewAlreadyTransitionedError(await readReviewStatus(id));
+    const forcage = issue;
+    try {
+      await enqueuePublish(id, true);
+    } catch (e) {
+      await annulerEtSignaler(e, {
+        id,
+        userId: session.userId,
+        reviewedAt: maintenant,
+        action: "approveReviewMalgreScore.enqueue",
+        // Fiche revenue en attente : la marque ne doit pas survivre (elle ne vaut pas autorisation,
+        // mais elle ne doit pas dire « forcé » d'un article qui ne l'est pas).
+        apresCompensation: async () => {
+          await prisma.$transaction(async (tx) => {
+            const frais = await tx.contentGenJob.findUnique({
+              where: { id: review.job.id },
+              select: { outputJsonRaw: true },
+            });
+            const o = frais?.outputJsonRaw;
+            if (!o || typeof o !== "object" || Array.isArray(o)) return;
+            const { [CLE_FORCAGE_SOUS_SEUIL]: marque, ...reste } = o as Record<string, unknown>;
+            const m = marque as { par?: unknown; le?: unknown } | undefined;
+            if (m?.par !== forcage.par || m?.le !== forcage.le) return;
+            await tx.contentGenJob.update({
+              where: { id: review.job.id },
+              data: { outputJsonRaw: reste as never },
+            });
+          });
+          await logActivity({
+            session,
+            action: "content-gen.review.approve-malgre-score.annule",
+            targetType: "ReviewQueue",
+            targetId: UUID_JOURNAL.test(id) ? id : null,
+            changes: {
+              reviewId: id,
+              jobId: review.job.id,
+              raison: ERREUR_PUBLICATION_NON_ENFILEE,
+              userId: session.userId,
+              le: new Date().toISOString(),
+            },
+          });
+        },
+      });
+    }
+    await logActivity({
+      session,
+      action: "content-gen.review.approve-malgre-score",
+      targetType: "ReviewQueue",
+      targetId: UUID_JOURNAL.test(id) ? id : null,
+      changes: {
+        transition: "pending→approved",
+        reviewId: id,
+        jobId: review.job.id,
+        score: forcage.score,
+        seuilMin: forcage.seuilMin,
+        motif: forcage.motif,
+        userId: session.userId,
+        email: session.email,
+        le: maintenant.toISOString(),
+      },
+    });
+    revalidatePath(adminBase());
+    return { ok: true };
+  } catch (e) {
+    signalerUneFois(e, { tags: { area: "content-gen", action: "approveReviewMalgreScore" } });
+    throw e;
+  }
+}
+
+/**
  * Bulk approve reviews (P1-12 fix audit opérationnel 2026-05-14).
  *
  * § 12.1 master prompt v1.8 — "Bulk approve : score >= 75 (modifiable admin)".
@@ -486,6 +739,8 @@ export async function bulkApproveReviews(
     LimitSchema.parse(limit);
     if (minScore < 0 || minScore > 100) throw new Error("score_range");
     if (limit < 1 || limit > 500) throw new Error("limit_range");
+    // Jamais sous le seuil minimum de la boucle : minScore=0 ne doit pas ouvrir l'approbation de masse.
+    minScore = Math.max(minScore, await lireSeuilBoucle());
     // Approuver = marquer « relu par un humain » : jamais plus de 20 fiches par passage.
     limit = Math.min(limit, LIMITE_APPROBATION_MASSE);
     // Les contenus écartés (Journée IA, fact-check Claude absent) sont filtrés AVANT la limite :
@@ -797,10 +1052,12 @@ export async function requestEdits(id: string, comment: string): Promise<void> {
   }
 }
 
-export async function promoteToTier1(id: string): Promise<void> {
+export async function promoteToTier1(id: string): Promise<ResultatAction> {
   const session = await requireAdmin();
   // Sprint Final P1-3 — Zod runtime validation.
   ReviewIdSchema.parse(id);
+  const sousSeuil = await refusSousSeuil(id);
+  if (sousSeuil) return { ok: false, message: sousSeuil };
   // P1-C fix audit 2026-05-15 — promote autorisé depuis `pending` (skip approve)
   // ou `approved` (déjà passé par tier-2). Ne pas autoriser depuis rejected /
   // needs_edits / promoted_t1.
@@ -861,6 +1118,7 @@ export async function promoteToTier1(id: string): Promise<void> {
       changes: { promoted: true },
     });
     revalidatePath(adminBase());
+    return { ok: true };
   } catch (e) {
     signalerUneFois(e, { tags: { area: "content-gen", action: "promoteToTier1" } });
     throw e;
