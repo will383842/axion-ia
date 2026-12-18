@@ -17,7 +17,14 @@ import type { ZodType } from "zod";
 import { PREMIER_CONTACT } from "@/content/offre";
 
 export type RoleChaine =
-  "chercheur" | "strateg" | "collecteur" | "redacteur" | "expert" | "verificateur" | "editeur";
+  | "chercheur"
+  | "strateg"
+  | "collecteur"
+  | "redacteur"
+  | "expert"
+  | "verificateur"
+  | "editeur"
+  | "alt";
 
 export const MODELE_SONNET = "claude-sonnet-5-5";
 export const MODELE_OPUS = "claude-opus-5-5";
@@ -31,6 +38,7 @@ export const MODELES_ROLES: Readonly<Record<RoleChaine, string>> = {
   expert: MODELE_OPUS,
   verificateur: MODELE_SONNET,
   editeur: MODELE_SONNET,
+  alt: MODELE_SONNET,
 };
 
 /** Seuls modèles admis : Sonnet 5.5 et Opus 5.5 (ni Fable, ni Haiku, ni autre fournisseur). */
@@ -55,6 +63,8 @@ export const PLAFOND_ROLE_USD: Readonly<Record<RoleChaine, number>> = {
   expert: 0.6,
   verificateur: 0.8,
   editeur: 0.4,
+  /** Lot 10D : texte alternatif d'UNE image (compteur propre à l'image, jamais le contenu). */
+  alt: 0.02,
 };
 
 export class PlafondAtteintError extends Error {
