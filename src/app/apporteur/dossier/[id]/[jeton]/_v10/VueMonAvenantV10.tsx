@@ -1,4 +1,4 @@
-// « MON AVENANT » V10 : l'offre de priorité sur les demandes gardées. SERVEUR, zéro JavaScript client.
+// « MON AVENANT » V10 : l'offre de priorité sur les demandes reçues. SERVEUR, zéro JavaScript client.
 // L'écran n'AFFICHE que le texte : aucun envoi, aucun formulaire. Le bouton de signature est désactivé tant
 // que `signatureOuverte` est faux (interrupteur éteint, son état par défaut).
 import { estConsole, type ContexteEspace } from "../_vues/contexte";

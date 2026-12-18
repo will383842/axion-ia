@@ -89,12 +89,16 @@ describe("IMP-44 : textes interdits", () => {
 });
 
 describe("Mon avenant", () => {
-  it("écrit la règle 18 h / 11 h, le rappel 1 h avant et la reprise sans commission", () => {
+  it("écrit la règle 18 h / 11 h, le rappel en option et la reprise sans commission", () => {
     const t = texte(renderToStaticMarkup(<VueMonAvenantV10 ctx={CTX} />));
-    expect(t).toContain("entre 9 h et 16 h un jour ouvré");
-    expect(t).toContain("avant 18 h le jour même");
-    expect(t).toContain("avant 11 h le jour ouvré suivant");
-    expect(t).toContain("1 h avant");
+    expect(t).toContain("de 9 h à 16 h (16 h exclu)");
+    expect(t).toContain("jusqu'à 18 h le jour même");
+    expect(t).toContain("avant 9 h comprise");
+    expect(t).toContain("jusqu'à 11 h le jour ouvré suivant");
+    expect(t).toContain("en option un rappel 1 h avant");
+    expect(t).toContain("Il est désactivé par défaut");
+    expect(t).toContain("aucune obligation de rappeler");
+    expect(t).not.toMatch(/gardées|répondez/);
     expect(t).toMatch(/Axion-IA\.com reprend la demande/);
     expect(t).toContain("vous ne touchez pas de commission sur cette demande");
     expect(t).not.toContain("Aucune commission n'est due");
