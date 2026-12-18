@@ -402,6 +402,8 @@ export function CampaignWizardV2({
       }
       if (result.status === "scheduled") {
         const date = new Date(state.startDate).toLocaleDateString("fr-FR", {
+          // La date saisie est lue à minuit UTC : on l'affiche à l'heure de Paris, pas du navigateur.
+          timeZone: "Europe/Paris",
           day: "numeric",
           month: "long",
           year: "numeric",

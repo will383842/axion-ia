@@ -22,7 +22,8 @@ import {
   deleteCampaignPermanently,
 } from "@/server/actions/content-gen/coverage";
 import { ConfirmSubmitButton } from "@/components/admin/ui/ConfirmSubmitButton";
-import { formatDateFrShort } from "@/lib/format-date-fr";
+import { traduireErreurAction } from "@/server/actions/content-gen/_roles";
+import { formatDateFr, formatDateFrShort } from "@/lib/format-date-fr";
 import { Pause, RotateCcw } from "lucide-react";
 import {
   WIZARD_COMPANY_SIZES,
@@ -157,9 +158,16 @@ function libelleIntention(cle: string): string {
 export function CoverageDetailV2({ campaign, adminPrefix }: Props): React.ReactElement {
   const id = campaign.id;
 
-  async function launch() {
+  // Le statut passé est celui que cet écran montre : si la campagne a changé entre-temps,
+  // l'action refuse au lieu de la démarrer (« rechargez la page »).
+  async function launch(statutAffiche: "draft" | "scheduled") {
     "use server";
-    await launchCampaign(id);
+    try {
+      await launchCampaign(id, statutAffiche);
+      return { ok: true as const };
+    } catch (e) {
+      return { ok: false as const, message: traduireErreurAction(e) };
+    }
   }
   async function pause() {
     "use server";
@@ -215,10 +223,21 @@ export function CoverageDetailV2({ campaign, adminPrefix }: Props): React.ReactE
         description={`${perimetreCampagneLabelFr(campaign.scope)} · cible ${campaign.totalTargetCount} · statut ${STATUS_LABELS_FR[campaign.status] ?? campaign.status} · créée ${formatDateFrShort(campaign.createdAt)}`}
         actions={
           <div className="flex flex-wrap gap-[var(--space-admin-3)]">
-            {campaign.status === "draft" || campaign.status === "scheduled" ? (
-              <form action={launch}>
+            {campaign.status === "draft" ? (
+              <FormulaireAction action={launch.bind(null, "draft")}>
                 <button type="submit" className="admin-button">Lancer</button>
-              </form>
+              </FormulaireAction>
+            ) : null}
+            {campaign.status === "scheduled" ? (
+              <FormulaireAction action={launch.bind(null, "scheduled")}>
+                <ConfirmSubmitButton
+                  className="admin-button"
+                  title="Démarrer maintenant, sans attendre la date de début"
+                  confirmMessage={`Démarrer « ${campaign.name} » maintenant, sans attendre sa date de début ?`}
+                >
+                  Démarrer maintenant
+                </ConfirmSubmitButton>
+              </FormulaireAction>
             ) : null}
             {campaign.status === "running" ? (
               <form action={pause}>
@@ -434,12 +453,12 @@ export function CoverageDetailV2({ campaign, adminPrefix }: Props): React.ReactE
           <div className="flex flex-wrap gap-2 pt-2">
             {campaign.startDate && campaign.status === "scheduled" && (
               <span className="rounded-full bg-[color:var(--color-admin-info-soft)] px-2 py-0.5 text-xs text-[color:var(--color-admin-info)]">
-                Programmée le {new Date(campaign.startDate).toLocaleString("fr-FR")}
+                Programmée le {formatDateFr(campaign.startDate)}
               </span>
             )}
             {campaign.endDate && (
               <span className="rounded-full bg-[color:var(--color-admin-warning-soft)] px-2 py-0.5 text-xs text-[color:var(--color-admin-warning-fg)]">
-                Auto-stop le {new Date(campaign.endDate).toLocaleString("fr-FR")}
+                Auto-stop le {formatDateFr(campaign.endDate)}
               </span>
             )}
             {campaign.recurringSchedule && (

@@ -170,7 +170,7 @@ describe("CampaignWizardV2 — CONTENT-GEN-UX 2026 (4 étapes)", () => {
     expect(createCampaignMock).not.toHaveBeenCalled();
   });
 
-  it("9 — « Lancer » : confirmation acceptée, texte avec nom, volume et coût", async () => {
+  it("9 — « Lancer » : confirmation acceptée, phrase entière avec nom, volume (150) et coût (225 $)", async () => {
     const user = userEvent.setup();
     render(<CampaignWizardV2 adminPrefix="admin" />);
     await versEtape3(user, "Test campagne");
@@ -178,10 +178,11 @@ describe("CampaignWizardV2 — CONTENT-GEN-UX 2026 (4 étapes)", () => {
     await user.click(screen.getByText("Lancer la campagne"));
     const texte = String(
       (window.confirm as unknown as { mock: { calls: unknown[][] } }).mock.calls[0]![0],
+    ).replace(/[\u202f\u00a0]/g, " ");
+    // 5 par jour x 30 jours = 150 contenus ; 150 x 1,50 $ = 225 $.
+    expect(texte).toBe(
+      'Lancer "Test campagne" ? 5 contenus par jour, environ 150 en 30 jours, soit environ 225 $ si tout est produit. Le plafond de dépense du jour s\'applique.',
     );
-    expect(texte).toContain('Lancer "Test campagne" ?');
-    expect(texte).toContain("5 contenus par jour");
-    expect(texte).toContain("Le plafond de dépense du jour s'applique.");
     expect(createCampaignMock).toHaveBeenCalledOnce();
   });
 
@@ -208,17 +209,26 @@ describe("CampaignWizardV2 — CONTENT-GEN-UX 2026 (4 étapes)", () => {
     );
   });
 
-  it("11 — campagne programmée : message « elle démarrera le … »", async () => {
+  it("11 — campagne programmée : date saisie, phrase entière « elle démarrera le … » (fuseau Paris)", async () => {
     const user = userEvent.setup();
-    createCampaignMock.mockResolvedValue({ ok: true, campaignId: "c1", status: "scheduled" });
-    render(<CampaignWizardV2 adminPrefix="admin" />);
-    await versEtape3(user, "Test campagne");
-    await user.click(screen.getByText("Suivant →"));
-    await user.click(screen.getByText("Lancer la campagne"));
-    await vi.waitFor(() => {
-      expect(toastSuccessMock).toHaveBeenCalledWith(
-        expect.stringContaining("Campagne programmée : elle démarrera le"),
-      );
-    });
+    // Fuseau du navigateur à l'ouest de Paris : la date saisie ne doit pas reculer d'un jour.
+    const tzAvant = process.env.TZ;
+    process.env.TZ = "America/Los_Angeles";
+    try {
+      createCampaignMock.mockResolvedValue({ ok: true, campaignId: "c1", status: "scheduled" });
+      render(<CampaignWizardV2 adminPrefix="admin" />);
+      await versEtape3(user, "Test campagne");
+      fireEvent.change(screen.getByLabelText("Date de début"), { target: { value: "2027-01-15" } });
+      await user.click(screen.getByText("Suivant →"));
+      await user.click(screen.getByText("Lancer la campagne"));
+      await vi.waitFor(() => {
+        expect(toastSuccessMock).toHaveBeenCalledWith(
+          "Campagne programmée : elle démarrera le 15 janvier 2027.",
+        );
+      });
+    } finally {
+      if (tzAvant === undefined) delete process.env.TZ;
+      else process.env.TZ = tzAvant;
+    }
   });
 });
