@@ -276,6 +276,17 @@ describe("traiterChaineRelecture", () => {
     expect(deps.replierEnRelectureHumaine).toHaveBeenCalledTimes(1);
   });
 
+  it("ancienne forme de la charge (motCle = question, d'avant #3948) : la chaîne relit, pas de repli", async () => {
+    const { deps, lancer } = montage({
+      lireJob: async () => ({
+        ...job,
+        inputPayload: { plan365: { id: "E04", motCle: sujet.question } },
+      }),
+    });
+    expect(await traiterChaineRelecture("job-1", dernier, deps)).toBe("a_relire");
+    expect(lancer).toHaveBeenCalledTimes(1);
+  });
+
   it("charge illisible : repli humain", async () => {
     const { deps, lancer } = montage({ lireJob: async () => ({ ...job, inputPayload: {} }) });
     expect(await traiterChaineRelecture("job-1", dernier, deps)).toBe("repli_humain");

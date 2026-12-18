@@ -141,6 +141,8 @@ export interface PortsChaine {
    * vide, le stratège travaille comme avant.
    */
   readonly pagesReelles?: (titre: string) => ReadonlyArray<string>;
+  /** Hôtes du site acceptés en URL absolue (lot 6) ; absent = hôtes d'origine. */
+  readonly hotesSite?: ReadonlyArray<string>;
   readonly testerLien: (url: string) => Promise<ResultatLien>;
   /** Appel à la porte qualité ; une exception est traitée comme une erreur (échec fermé). */
   readonly appelerPorte: (entree: EntreePorte) => Promise<ResultatAppelPorte>;
@@ -385,6 +387,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           ...besoin.strateg,
           ...(pagesReelles.length > 0 ? { pagesReelles } : {}),
           urlSite: besoin.strateg.urlSite ?? ports.urlSite,
+          ...(ports.hotesSite !== undefined ? { hotesSite: ports.hotesSite } : {}),
           urlCouvrante: ports.urlCouvrante,
           pageProprietaire: ports.pageProprietaire,
           ...(ports.consignes !== undefined ? { consignes: ports.consignes } : {}),

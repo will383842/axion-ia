@@ -171,7 +171,15 @@ export function CarteGarde({
           pied={T.priseLigne}
         />
       ) : null}
-      {v.etat === "REPRISE" ? (
+      {v.doublon ? (
+        <Etat
+          ton="sable"
+          icone="•"
+          titre={T.doublonTitre}
+          ligne={T.doublonLigne(garde.origineRecueAt ? dateCourte(garde.origineRecueAt) : null)}
+        />
+      ) : null}
+      {v.etat === "REPRISE" && !v.doublon ? (
         <Etat ton="sable" icone="•" titre={T.termineeTitre} ligne={T.termineeLigne} />
       ) : null}
     </div>
