@@ -609,6 +609,136 @@ describe("strategeBrief (R2) : besoin du plan 365 sans note de terrain", () => {
     return { appel, vus };
   };
 
+  it("mot-clé du plan : imposé par le code, donné au prompt, et le mot-clé du modèle est ignoré", async () => {
+    const { appel, vus } = espion({ motCle: "inventé par le modèle" });
+    const r = await strategeBrief(
+      entreePlan({
+        contextePlan: {
+          angle: null,
+          longueurCible: null,
+          liensInternes: [],
+          sourcesOfficielles: [],
+          motCle: "notes de frais",
+        },
+      }),
+      appel,
+      new CompteurCout(),
+    );
+    expect(vus[0]!.user).toContain("plan-mot-cle");
+    expect(vus[0]!.system).toContain("plan-mot-cle");
+    expect(r.verdict).toBe("brief_pret");
+    if (r.verdict === "brief_pret") expect(r.brief.motCle).toBe("notes de frais");
+  });
+
+  it("mot-clé imposé : règles SEO en AVERTISSEMENT, jamais un refus ; secondaires bornés à 7", async () => {
+    const { appel } = espion({
+      requetesSecondaires: Array.from({ length: 12 }, (_, i) => `requête ${i}`),
+    });
+    const r = await strategeBrief(
+      entreePlan({
+        contextePlan: {
+          angle: null,
+          longueurCible: null,
+          liensInternes: [],
+          sourcesOfficielles: [],
+          motCle: "télétravail hybride",
+        },
+      }),
+      appel,
+      new CompteurCout(),
+    );
+    expect(r.verdict).toBe("brief_pret");
+    if (r.verdict === "brief_pret") {
+      expect(r.avertissements).toEqual(
+        expect.arrayContaining(["h1_sans_mot_cle", "mot_cle_absent_h2"]),
+      );
+      expect(r.brief.requetesSecondaires).toHaveLength(7);
+    }
+  });
+
+  const planAvec = (motCle: string | undefined) =>
+    entreePlan({
+      contextePlan: {
+        angle: null,
+        longueurCible: null,
+        liensInternes: [],
+        sourcesOfficielles: [],
+        ...(motCle === undefined ? {} : { motCle }),
+      },
+    });
+  const planTropDeMotCle = (o: Record<string, unknown> = {}) => {
+    const base = sortie().planHn;
+    return {
+      h1: "Que faut-il savoir pour automatiser les notes de frais ?",
+      motCle: "faut-il",
+      planHn: [
+        { ...base[0]!, intitule: "Quels frais faut-il automatiser en premier ?" },
+        ...base.slice(1),
+      ],
+      ...o,
+    };
+  };
+
+  it("SANS mot-clé de plan : h1_sans_mot_cle et motcle_exact_trop_present restent des REFUS", async () => {
+    const sans = espion({ motCle: "télétravail hybride" });
+    const r = await strategeBrief(planAvec(undefined), sans.appel, new CompteurCout());
+    expect(r.verdict).toBe("brief_invalide");
+    if (r.verdict === "brief_invalide") expect(r.problemes).toContain("h1_sans_mot_cle");
+
+    const trop = espion(planTropDeMotCle());
+    const r2 = await strategeBrief(planAvec(undefined), trop.appel, new CompteurCout());
+    expect(r2.verdict).toBe("brief_invalide");
+    if (r2.verdict === "brief_invalide")
+      expect(r2.problemes).toContain("motcle_exact_trop_present");
+  });
+
+  it("mot-clé imposé : motcle_exact_trop_present devient un avertissement", async () => {
+    const { appel } = espion(planTropDeMotCle({ motCle: "autre chose" }));
+    const r = await strategeBrief(planAvec("faut-il"), appel, new CompteurCout());
+    expect(r.verdict).toBe("brief_pret");
+    if (r.verdict === "brief_pret") {
+      expect(r.brief.motCle).toBe("faut-il");
+      expect(r.avertissements).toContain("motcle_exact_trop_present");
+    }
+  });
+
+  it("mot-clé fait d'espaces : ancien comportement (celui du modèle, refus conservés)", async () => {
+    const { appel } = espion({ motCle: "télétravail hybride" });
+    const r = await strategeBrief(planAvec("   "), appel, new CompteurCout());
+    expect(r.verdict).toBe("brief_invalide");
+    const ok = espion();
+    const r2 = await strategeBrief(planAvec("   "), ok.appel, new CompteurCout());
+    expect(r2.verdict).toBe("brief_pret");
+    if (r2.verdict === "brief_pret") expect(r2.brief.motCle).toBe("automatiser notes de frais");
+  });
+
+  it("secondaires : vides, doublons normalisés et mot-clé imposé sont retirés avant le plafond de 7", async () => {
+    const { appel } = espion({
+      requetesSecondaires: [
+        "Notes de frais",
+        "note de frais PME",
+        "Note de frais PME ",
+        ...Array.from({ length: 9 }, (_, i) => `requête ${i}`),
+      ],
+    });
+    const r = await strategeBrief(planAvec("notes de frais"), appel, new CompteurCout());
+    expect(r.verdict).toBe("brief_pret");
+    if (r.verdict === "brief_pret") {
+      const q = r.brief.requetesSecondaires ?? [];
+      expect(q).toHaveLength(7);
+      expect(q[0]).toBe("note de frais PME");
+      expect(q.map((x) => x.trim().toLowerCase())).not.toContain("notes de frais");
+      expect(new Set(q.map((x) => x.toLowerCase())).size).toBe(7);
+    }
+  });
+
+  it("secondaires insuffisants : avertissement seulement", async () => {
+    const { appel } = espion({ requetesSecondaires: ["a b"] });
+    const r = await strategeBrief(entreePlan(), appel, new CompteurCout());
+    expect(r.verdict).toBe("brief_pret");
+    if (r.verdict === "brief_pret") expect(r.avertissements).toContain("secondaires_insuffisants");
+  });
+
   it("reconnaît le seul besoin du plan 365 : origine « plan » ET référence plan365:v1:<id>", () => {
     expect(estBesoinPlan365(besoinPlan)).toBe(true);
     expect(estBesoinPlan365({ ...besoinPlan, reference: "plan n° 12" })).toBe(false);

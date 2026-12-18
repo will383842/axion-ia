@@ -447,6 +447,9 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       }
     }
     const { structure } = brief;
+    if (brief.avertissements !== undefined && brief.avertissements.length > 0) {
+      await journal("brief", `avertissements SEO du brief : ${brief.avertissements.join(", ")}`);
+    }
 
     // ── faits ─────────────────────────────────────────────────────────────
     // Reprise : relus seulement avec le brief relu (le dossier répond aux questions de CE brief).

@@ -181,6 +181,35 @@ describe("lancerContenu : pages réelles du site (lot 6)", () => {
   });
 });
 
+describe("lancerContenu : avertissements SEO du brief", () => {
+  it("écrit une ligne « brief » du journal avec les avertissements, sans rien refuser", async () => {
+    cheminNominal();
+    vi.mocked(strategeBrief).mockResolvedValue({
+      verdict: "brief_pret",
+      brief: { motCle: "kw", intention: "information" },
+      structure,
+      relectureHumaineObligatoire: false,
+      avertissements: ["h1_sans_mot_cle", "mot_cle_absent_h2"],
+    } as never);
+    const details: Array<{ etat: string; detail: string }> = [];
+    const { p, refus } = ports(async () => porteOk);
+    const r = await lancerContenu(besoin, {
+      ...p,
+      journaliser: async (e) => void details.push({ etat: e.etat, detail: String(e.detail ?? "") }),
+    });
+    expect(
+      details.some(
+        (d) =>
+          d.etat === "brief" &&
+          d.detail.includes("avertissements SEO du brief") &&
+          d.detail.includes("h1_sans_mot_cle, mot_cle_absent_h2"),
+      ),
+    ).toBe(true);
+    expect(r.issue).toBe("a_relire");
+    expect(refus).toHaveLength(0);
+  });
+});
+
 describe("lancerContenu : abandons", () => {
   it("pas de matière : abandon classé, refus enregistré, rien d'autre n'est appelé", async () => {
     vi.mocked(strategeBrief).mockResolvedValue({
