@@ -64,7 +64,7 @@ export interface NotesExpert {
   readonly q4: number;
   readonly q5: number;
   readonly q6: number;
-  /** Q7 (conviction, LOT 3) : absente = 3 (anciens contenus, reprises). Jamais seule cause d'abandon. */
+  /** Q7 (conviction, LOT 3) : absente = 3 (anciens contenus, reprises). Jamais seule cause d'abandon : au plafond de réécritures, l'orchestrateur laisse passer (avertissement `q7_basse`). */
   readonly q7?: number;
 }
 
@@ -75,6 +75,8 @@ export type ResultatExpert =
       readonly corrections: ReadonlyArray<Correction>;
       /** Code de raison de refus quand le verdict n'est pas « ok » ; `null` sinon. */
       readonly codeRefus: CodeRefusExpert | null;
+      /** Vrai quand q7 basse est la SEULE cause de la demande de réécriture. */
+      readonly q7Seule?: boolean;
     }
   | { readonly verdict: "illisible"; readonly raison: string };
 
@@ -221,6 +223,7 @@ export async function critiquerArticle(
     return { verdict: "ok", notes, corrections: [], codeRefus: null };
   }
 
+  const q7Seule = q7Basse && faibles.length === 1 && forceCode === null && corrections.length === 0;
   if (corrections.length === 0) {
     const q = refusDur[0] ?? faibles[0] ?? "q1";
     // q7 seule : correction RÉÉCRIVABLE (la section "global" ferait Abandon("autre") côté orchestrateur).
@@ -244,5 +247,11 @@ export async function critiquerArticle(
   const plusFaible =
     faibles.sort((a, b) => (notes[a] ?? NOTE_Q7_DEFAUT) - (notes[b] ?? NOTE_Q7_DEFAUT))[0] ?? "q1";
   const codeRefus = forceCode ?? CODE_PAR_QUESTION[plusFaible];
-  return { verdict, notes, corrections: corrections.slice(0, MAX_CORRECTIONS), codeRefus };
+  return {
+    verdict,
+    notes,
+    corrections: corrections.slice(0, MAX_CORRECTIONS),
+    codeRefus,
+    ...(q7Seule ? { q7Seule: true } : {}),
+  };
 }

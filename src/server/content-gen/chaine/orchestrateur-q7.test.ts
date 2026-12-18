@@ -6,7 +6,13 @@ vi.mock("./roles/redacteur", () => ({ redigerArticle: vi.fn(), reecrireSections:
 vi.mock("./roles/verificateur-faits", () => ({ verifierFaits: vi.fn() }));
 vi.mock("./roles/editeur-forme", () => ({ editerForme: vi.fn() }));
 
-import { lancerContenu, type Besoin, type PortsChaine } from "./orchestrateur";
+import {
+  lancerContenu,
+  lancerRelecture,
+  type ArticleDepose,
+  type Besoin,
+  type PortsChaine,
+} from "./orchestrateur";
 import { strategeBrief } from "./roles/strateg-brief";
 import { collecterFaits } from "./roles/collecteur-faits";
 import { redigerArticle, reecrireSections } from "./roles/redacteur";
@@ -48,6 +54,7 @@ const porteOk: ResultatAppelPorte = { etat: "ok", sortie: sortie("publiable", 90
 
 function ports(porte: PortsChaine["appelerPorte"]) {
   const journal: string[] = [];
+  const details: string[] = [];
   const refus: Array<{ role: string; code: string }> = [];
   const deposes: unknown[] = [];
   const p: PortsChaine = {
@@ -59,10 +66,13 @@ function ports(porte: PortsChaine["appelerPorte"]) {
     testerLien: vi.fn(),
     appelerPorte: porte,
     enregistrerRefus: async (l) => void refus.push({ role: l.role, code: l.code }),
-    journaliser: async (e) => void journal.push(e.etat),
+    journaliser: async (e) => {
+      journal.push(e.etat);
+      if (e.detail !== undefined) details.push(e.detail);
+    },
     deposerEnRelecture: async (c) => void deposes.push(c),
   };
-  return { p, journal, refus, deposes };
+  return { p, journal, details, refus, deposes };
 }
 
 function cheminNominal() {
@@ -134,5 +144,85 @@ describe("lancerContenu : q7 seule, expert réel (LOT 3)", () => {
     expect(r).toMatchObject({ issue: "a_relire", contenu: { reecrituresFaites: 1 } });
     expect(refus).toEqual([]);
     expect(reecrireSections).toHaveBeenCalledTimes(1);
+  });
+});
+
+const depose: ArticleDepose = {
+  contenuId: "d1",
+  titre: "Comment choisir un outil d'IA ?",
+  article,
+  sourcesDeclarees: [],
+  structure: { ...structure, intention: "informational", faitsACollecter: [] } as never,
+  sujetSensible: false,
+};
+
+const consignes = { conviction: true, registre: "direct" } as const;
+const notesBonnes = { q1: 4, q2: 4, q3: 4, q4: 4, q5: 4, q6: 4 };
+const correctionLocale = { section: 0, probleme: "p", attendu: "a" };
+
+type Voie = "contenu" | "relecture";
+const voies: Voie[] = ["contenu", "relecture"];
+
+describe.each(voies)("q7 et plafond de réécritures (%s)", (voie) => {
+  function lancer(
+    reponseExpert: (n: number) => object,
+    porte: PortsChaine["appelerPorte"] = async () => porteOk,
+  ) {
+    vi.mocked(reecrireSections).mockResolvedValue({
+      verdict: "redige",
+      article,
+      problemes: [],
+    } as never);
+    const f = ports(porte);
+    let n = 0;
+    const appel = vi.fn(async () => ({
+      texte: JSON.stringify(reponseExpert(n++)),
+      coutUsd: 0.1,
+    }));
+    const p = { ...f.p, appel, consignes };
+    const r = voie === "contenu" ? lancerContenu(besoin, p) : lancerRelecture(depose, p);
+    return { r, ...f };
+  }
+
+  it("q7 >= 3 : aucune réécriture", async () => {
+    const { r } = lancer(() => ({
+      verdict: "ok",
+      notes: { ...notesBonnes, q7: 3 },
+      corrections: [],
+    }));
+    expect(await r).toMatchObject({ issue: "a_relire" });
+    expect(reecrireSections).not.toHaveBeenCalled();
+  });
+
+  it("q7 reste à 1 sur toutes les critiques : plafond atteint, pas d'abandon, avertissement q7_basse", async () => {
+    const { r, refus, details } = lancer(() => ({
+      verdict: "ok",
+      notes: { ...notesBonnes, q7: 1 },
+      corrections: [],
+    }));
+    const res = await r;
+    expect(res).toMatchObject({ issue: "a_relire" });
+    expect(reecrireSections).toHaveBeenCalledTimes(2);
+    expect(refus).toEqual([]);
+    expect(details.some((d) => d.includes("q7_basse"))).toBe(true);
+  });
+
+  it("autre cause + q7 basse après le plafond : abandon plafond_atteint inchangé", async () => {
+    const { r } = lancer(() => ({
+      verdict: "reecrire",
+      notes: { ...notesBonnes, q2: 1, q7: 1 },
+      corrections: [correctionLocale],
+    }));
+    expect(await r).toMatchObject({ issue: "abandonne", code: "plafond_atteint" });
+    expect(reecrireSections).toHaveBeenCalledTimes(2);
+  });
+
+  it("correction du modèle + q7 basse seule note faible : le plafond abandonne encore", async () => {
+    const { r } = lancer(() => ({
+      verdict: "reecrire",
+      notes: { ...notesBonnes, q7: 1 },
+      corrections: [correctionLocale],
+    }));
+    expect(await r).toMatchObject({ issue: "abandonne", code: "plafond_atteint" });
   });
 });
