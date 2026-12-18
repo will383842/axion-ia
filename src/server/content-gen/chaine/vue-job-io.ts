@@ -4,6 +4,7 @@
  */
 
 import { prisma } from "@/lib/prisma";
+import { lireDepensesParRoleDuJob } from "@/server/seo-pilotage/lecture-unique/depenses";
 import {
   construireContenusEnCours,
   construirePanneauChaine,
@@ -90,12 +91,7 @@ export async function lirePanneauJob(jobId: string): Promise<PanneauJob> {
     })),
   );
   const couts = await lire<ReadonlyArray<CoutRoleJob>>(async () => {
-    const lignes = await prisma.costLedger.groupBy({
-      by: ["role"],
-      where: { jobId, role: { not: null } },
-      _sum: { costUsd: true },
-    });
-    return lignes.map((l) => ({ role: l.role ?? "(sans rôle)", usd: Number(l._sum.costUsd ?? 0) }));
+    return lireDepensesParRoleDuJob(prisma, jobId);
   });
   return {
     concerne,
