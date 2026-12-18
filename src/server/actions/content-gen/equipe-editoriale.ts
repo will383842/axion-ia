@@ -177,11 +177,15 @@ async function verifierARelire(reviewId: string): Promise<string> {
 }
 
 /** « Publier » : réutilise `approveReview` (file de publication existante). Tracé (qui, quand). */
-export async function publierArticleEquipe(reviewId: string): Promise<void> {
+export async function publierArticleEquipe(
+  reviewId: string,
+): Promise<{ ok: boolean; message?: string }> {
   const session = await requireAdminWriteRateLimited("equipe-editoriale:publier");
   IdSchema.parse(reviewId);
   const jobId = await verifierARelire(reviewId);
-  await approveReview(reviewId, "Relecture humaine (console Équipe éditoriale)");
+  const res = await approveReview(reviewId, "Relecture humaine (console Équipe éditoriale)");
+  // Refus (ex. note sous le seuil) : rien n'est publié, rien n'est journalisé « publié ».
+  if (!res.ok) return { ok: false, message: res.message };
   await logActivity({
     session,
     action: ACTION_PUBLIER,
@@ -189,6 +193,7 @@ export async function publierArticleEquipe(reviewId: string): Promise<void> {
     changes: { reviewId, jobId },
   });
   revalidatePath(pageEquipe());
+  return { ok: true };
 }
 
 /** « Renvoyer en correction » : un renvoi de plus (`requestEdits`), au plus 1 depuis la console. */

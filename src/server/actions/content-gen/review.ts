@@ -63,6 +63,7 @@ import {
   ERREUR_PUBLICATION_NON_ENFILEE,
   estErreurRedisIndisponible,
 } from "@/server/content-gen/publication/enfiler-publication";
+import { empreinteDuVerdict, empreinteSortie } from "@/server/content-gen/porte-qualite/empreinte";
 import { requireAdmin } from "./_auth";
 import { ReviewAlreadyTransitionedError } from "./review-errors";
 
@@ -275,6 +276,11 @@ async function annulerEtSignaler(
  * partagé (jamais d'ouverture silencieuse plus large). Note inconnue : pas de refus (rien à comparer).
  * Renvoie le message à montrer, ou `null`.
  */
+async function lireSeuilBoucle(): Promise<number> {
+  const reglage = await readContentGenConfigDirect<unknown>("quality_loop", {}).catch(() => ({}));
+  return seuilMinDepuisReglage(reglage);
+}
+
 async function refusSousSeuil(id: string): Promise<string | null> {
   const fiche = await prisma.reviewQueue.findUnique({
     where: { id },
@@ -282,8 +288,7 @@ async function refusSousSeuil(id: string): Promise<string | null> {
   });
   const score = fiche?.job?.qualityScore;
   if (typeof score !== "number") return null;
-  const reglage = await readContentGenConfigDirect<unknown>("quality_loop", {}).catch(() => ({}));
-  const seuil = seuilMinDepuisReglage(reglage);
+  const seuil = await lireSeuilBoucle();
   return score < seuil ? messageSousSeuil(score, seuil) : null;
 }
 
@@ -294,12 +299,19 @@ export async function approveReview(id: string, notes?: string): Promise<Resulta
   ReviewNotesOptionalSchema.parse(notes);
   const sousSeuil = await refusSousSeuil(id);
   if (sousSeuil) return { ok: false, message: sousSeuil };
+  const seuilBoucle = await lireSeuilBoucle();
   // P1-C fix audit 2026-05-15 — `updateMany` atomique avec status='pending'
   // évite l'override d'une review déjà-approuvée par un autre admin (race).
   try {
     const reviewedAt = new Date();
     const result = await prisma.reviewQueue.updateMany({
-      where: { id, status: "pending" },
+      // Le seuil est rejoué dans la requête atomique : une note qui baisse entre la lecture et
+      // l'écriture ne passe pas. Note inconnue (null) : pas de refus, comme `refusSousSeuil`.
+      where: {
+        id,
+        status: "pending",
+        job: { OR: [{ qualityScore: null }, { qualityScore: { gte: seuilBoucle } }] },
+      },
       data: {
         status: "approved",
         reviewedBy: session.userId,
@@ -308,6 +320,9 @@ export async function approveReview(id: string, notes?: string): Promise<Resulta
       },
     });
     if (result.count === 0) {
+      // Fiche encore en attente = c'est la note qui a changé : refus lisible, pas une « transition ».
+      const apres = await refusSousSeuil(id);
+      if (apres && (await readReviewStatus(id)) === "pending") return { ok: false, message: apres };
       throw new ReviewAlreadyTransitionedError(await readReviewStatus(id));
     }
     // 2026-06-16 (décision Will « tout contenu publié doit être indexé ») —
@@ -543,11 +558,19 @@ export async function approveReviewMalgreScore(
     if (review.status !== "pending") throw new ReviewAlreadyTransitionedError(review.status);
 
     // Lectures hors transaction (réglages, dernier verdict de la porte, plafond du jour). Illisible = refus.
-    const reglage = await readContentGenConfigDirect<{ minScoreThreshold?: unknown }>(
-      "quality_loop",
-      {},
-    );
-    const seuilMin = seuilMinDepuisReglage(reglage);
+    let seuilMin: number;
+    try {
+      const reglage = await readContentGenConfigDirect<{ minScoreThreshold?: unknown }>(
+        "quality_loop",
+        {},
+      );
+      seuilMin = seuilMinDepuisReglage(reglage);
+    } catch {
+      return {
+        ok: false,
+        message: "Réglage de la boucle qualité illisible : seuil inconnu, rien n'est approuvé.",
+      };
+    }
     const verdict = await prisma.contentQualityVerdict.findFirst({
       where: { jobId: review.job.id },
       orderBy: { createdAt: "desc" },
@@ -571,7 +594,6 @@ export async function approveReviewMalgreScore(
           outputJsonRaw: true,
           qualityScore: true,
           doctrineCheckPassed: true,
-          updatedAt: true,
         },
       });
       const sortie = frais?.outputJsonRaw;
@@ -597,9 +619,10 @@ export async function approveReviewMalgreScore(
         doctrineCheckPassed: frais?.doctrineCheckPassed ?? null,
         fautesSurface: sortie && typeof sortie === "object" ? fautes.length : 1,
         criteresPorte: verdict ? verdict.criteres : null,
-        verdictCreeLe: verdict ? verdict.createdAt : null,
-        // Sans date de modification connue : on exige un verdict postérieur à « maintenant » (refus).
-        jobModifieLe: frais?.updatedAt ?? maintenant,
+        // Fraîcheur par empreinte du texte (titre + corps) relu dans cette transaction, jamais par
+        // `updatedAt` : le worker d'amélioration réécrit le job sans toucher au texte.
+        empreinteVerdict: empreinteDuVerdict(verdict ? verdict.criteres : null),
+        empreinteActuelle: empreinteSortie(sortie),
         plafond,
       });
       if (!d.ok) return d.raison;
@@ -708,6 +731,8 @@ export async function bulkApproveReviews(
     LimitSchema.parse(limit);
     if (minScore < 0 || minScore > 100) throw new Error("score_range");
     if (limit < 1 || limit > 500) throw new Error("limit_range");
+    // Jamais sous le seuil minimum de la boucle : minScore=0 ne doit pas ouvrir l'approbation de masse.
+    minScore = Math.max(minScore, await lireSeuilBoucle());
     // Approuver = marquer « relu par un humain » : jamais plus de 20 fiches par passage.
     limit = Math.min(limit, LIMITE_APPROBATION_MASSE);
     // Les contenus écartés (Journée IA, fact-check Claude absent) sont filtrés AVANT la limite :

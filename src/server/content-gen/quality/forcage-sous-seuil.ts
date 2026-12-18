@@ -15,8 +15,11 @@
  *  - vérification des faits : affirmation contredite, ou preuve absente quand elle est exigée pour
  *    ce type. Les « réserves » ont leur propre dérogation (`derogation-reserves.ts`) : elles ne se
  *    déroge pas ici.
- * Le verdict de la porte doit être POSTÉRIEUR à la dernière modification du texte (sinon il
- * jugeait une autre version) : refus « verdict antérieur au texte actuel ».
+ * Le verdict de la porte doit porter l'EMPREINTE du texte actuel (titre + corps ; sinon il
+ * jugeait une autre version) : refus « verdict d'un autre texte ». Aucune date n'entre en jeu :
+ * `updatedAt` du job bouge à chaque écriture du worker d'amélioration, texte inchangé ou non.
+ * La porte n'écrit de verdict que si `CONTENT_PORTE_OBSERVATION` est « true » : sinon, refus
+ * « aucun verdict ».
  * Le plafond de publications du jour est respecté : atteint ou illisible, on refuse.
  */
 
@@ -72,10 +75,10 @@ export interface EntreeForcage {
   readonly fautesSurface: number;
   /** Critères du dernier verdict de la porte (`ContentQualityVerdict.criteres`), `null` = aucun verdict. */
   readonly criteresPorte: unknown;
-  /** Date du dernier verdict de la porte ; `null` = aucun verdict. */
-  readonly verdictCreeLe: Date | null;
-  /** Dernière modification du job (texte régénéré ou corrigé) : le verdict doit lui être postérieur. */
-  readonly jobModifieLe: Date;
+  /** Empreinte du texte jugé par le dernier verdict ; `null` = verdict sans empreinte. */
+  readonly empreinteVerdict: string | null;
+  /** Empreinte du texte actuel (sortie relue dans la transaction) ; `null` = sortie sans corps. */
+  readonly empreinteActuelle: string | null;
   /** Plafond du jour et publications déjà faites ; `null` = illisible. */
   readonly plafond: { readonly plafond: number; readonly publies: number } | null;
   readonly env?: Readonly<Record<string, string | undefined>>;
@@ -89,9 +92,14 @@ const refus = (code: CodeRefusForcage, raison: string): DecisionForcage => ({
 
 /** Statuts par identifiant ; `null` si la forme n'est pas celle d'une liste de critères. */
 function statutsCriteres(criteres: unknown): Map<string, string> | null {
-  if (!Array.isArray(criteres)) return null;
+  // Le verdict stocké est une enveloppe `{ titre, empreinte, criteres: [...] }` ; la liste nue reste admise.
+  const liste =
+    typeof criteres === "object" && criteres !== null && !Array.isArray(criteres)
+      ? (criteres as Record<string, unknown>).criteres
+      : criteres;
+  if (!Array.isArray(liste)) return null;
   const m = new Map<string, string>();
-  for (const c of criteres) {
+  for (const c of liste) {
     if (typeof c !== "object" || c === null) return null;
     const { id, statut } = c as Record<string, unknown>;
     if (typeof id !== "string" || typeof statut !== "string") return null;
@@ -132,10 +140,14 @@ export function evaluerForcageSousSeuil(a: EntreeForcage): DecisionForcage {
       "Aucun verdict de la porte qualité : B01, B03, B14 et B15 ne peuvent pas être vérifiés, refus.",
     );
   }
-  if (a.verdictCreeLe === null || a.verdictCreeLe.getTime() < a.jobModifieLe.getTime()) {
+  if (
+    a.empreinteVerdict === null ||
+    a.empreinteActuelle === null ||
+    a.empreinteVerdict !== a.empreinteActuelle
+  ) {
     return refus(
       "porte",
-      "Verdict de la porte antérieur au texte actuel : l'article a été modifié depuis. Attendez le nouveau verdict, puis réessayez.",
+      "Le verdict de la porte ne correspond pas au texte actuel (modifié depuis, ou verdict sans empreinte). Attendez le nouveau verdict, puis réessayez.",
     );
   }
   const statuts = statutsCriteres(a.criteresPorte);

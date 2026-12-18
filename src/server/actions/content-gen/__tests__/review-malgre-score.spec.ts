@@ -61,12 +61,13 @@ vi.mock("@/server/content-gen/quality/barrieres-publication", () => ({
   resumerViolations: () => "",
 }));
 
+import { empreinteSortie } from "@/server/content-gen/porte-qualite/empreinte";
 import { approveReview, approveReviewMalgreScore, promoteToTier1 } from "../review";
 import { ReviewAlreadyTransitionedError } from "../review-errors";
 
 const MOTIF = "Relu à la main : la note est basse sur la lisibilité seulement, le fond est juste.";
 const CRITERES = ["B01", "B03", "B14", "B15", "B02"].map((id) => ({ id, statut: "ok" }));
-const session = (role: string) => ({ user: { id: "u-1", email: "will@axion-ia.com", role } });
+const session = (role: string) => ({ user: { id: "u-1", email: "admin@example.test", role } });
 const fiche = (score: number | null = 60) => ({
   id: "rev-1",
   status: "pending",
@@ -81,8 +82,9 @@ beforeEach(() => {
   authMock.mockResolvedValue(session("super_admin"));
   reviewFindUnique.mockResolvedValue(fiche());
   configLue.mockResolvedValue({ minScoreThreshold: 75 });
+  // Le verdict stocké est une enveloppe qui porte l'empreinte du texte jugé.
   verdictFindFirst.mockResolvedValue({
-    criteres: CRITERES,
+    criteres: { titre: "Titre", empreinte: empreinteSortie(SORTIE), criteres: CRITERES },
     createdAt: new Date("2026-12-17T09:30:00Z"),
   });
   jobFindUnique.mockResolvedValue({
@@ -90,7 +92,6 @@ beforeEach(() => {
     outputJsonRaw: SORTIE,
     qualityScore: 60,
     doctrineCheckPassed: true,
-    updatedAt: new Date("2026-12-17T09:00:00Z"),
   });
   plafondJour.mockResolvedValue(5);
   publiesJour.mockResolvedValue(1);
@@ -155,7 +156,6 @@ describe("approveReviewMalgreScore (action avec Prisma et file simulés)", () =>
       outputJsonRaw: SORTIE,
       qualityScore: 80,
       doctrineCheckPassed: true,
-      updatedAt: new Date("2026-12-17T09:00:00Z"),
     });
     const r = await approveReviewMalgreScore("rev-1", MOTIF, true);
     expect(r).toMatchObject({ ok: false });
@@ -164,18 +164,55 @@ describe("approveReviewMalgreScore (action avec Prisma et file simulés)", () =>
     expect(queueAdd).not.toHaveBeenCalled();
   });
 
-  it("verdict antérieur au texte actuel : refus", async () => {
+  it("verdict puis mise à jour du job par le worker d'amélioration (texte inchangé) : forçage ACCEPTÉ", async () => {
+    // Le worker d'amélioration réécrit le job (updatedAt bouge) sans toucher au texte :
+    // la fraîcheur se juge à l'empreinte du texte, jamais à la date.
     jobFindUnique.mockResolvedValue({
       contentType: "blog_article",
-      outputJsonRaw: SORTIE,
+      outputJsonRaw: { ...SORTIE },
       qualityScore: 60,
       doctrineCheckPassed: true,
-      updatedAt: new Date("2026-12-17T10:00:00Z"),
+      updatedAt: new Date("2026-12-17T23:00:00Z"),
+    });
+    expect(await approveReviewMalgreScore("rev-1", MOTIF, true)).toEqual({ ok: true });
+    expect(queueAdd).toHaveBeenCalledTimes(1);
+  });
+
+  it("texte modifié depuis le verdict : refus (verdict d'un autre texte)", async () => {
+    jobFindUnique.mockResolvedValue({
+      contentType: "blog_article",
+      outputJsonRaw: { title: "Titre", bodyHtml: "<p>Texte réécrit.</p>" },
+      qualityScore: 60,
+      doctrineCheckPassed: true,
     });
     const r = await approveReviewMalgreScore("rev-1", MOTIF, true);
     expect(r).toMatchObject({ ok: false });
-    if (!r.ok) expect(r.message).toContain("antérieur au texte actuel");
+    if (!r.ok) expect(r.message).toContain("ne correspond pas au texte actuel");
     expect(reviewUpdateMany).not.toHaveBeenCalled();
+  });
+
+  it("aucun verdict (porte en observation éteinte) : refus lisible, sans crash", async () => {
+    verdictFindFirst.mockResolvedValue(null);
+    const r = await approveReviewMalgreScore("rev-1", MOTIF, true);
+    expect(r).toMatchObject({ ok: false });
+    if (!r.ok) expect(r.message).toContain("Aucun verdict de la porte qualité");
+    expect(reviewUpdateMany).not.toHaveBeenCalled();
+  });
+
+  it("réglage de la boucle illisible : refus lisible, rien d'approuvé", async () => {
+    configLue.mockRejectedValue(new Error("db"));
+    const r = await approveReviewMalgreScore("rev-1", MOTIF, true);
+    expect(r).toMatchObject({ ok: false });
+    expect(reviewUpdateMany).not.toHaveBeenCalled();
+  });
+
+  it("approbation ordinaire : le seuil est rejoué dans l'updateMany atomique", async () => {
+    reviewFindUnique.mockResolvedValue(fiche(80));
+    expect(await approveReview("rev-1")).toEqual({ ok: true });
+    const a = reviewUpdateMany.mock.calls[0]![0] as { where: Record<string, unknown> };
+    expect(a.where).toMatchObject({
+      job: { OR: [{ qualityScore: null }, { qualityScore: { gte: 75 } }] },
+    });
   });
 
   it("plafond du jour illisible : refus renvoyé", async () => {
@@ -191,7 +228,6 @@ describe("approveReviewMalgreScore (action avec Prisma et file simulés)", () =>
       outputJsonRaw: SORTIE,
       qualityScore: 60,
       doctrineCheckPassed: true,
-      updatedAt: new Date("2026-12-17T09:00:00Z"),
     };
     // Après l'écriture de la transaction, le job relu porte la sortie marquée (comme en base).
     jobFindUnique.mockImplementation(async () =>
