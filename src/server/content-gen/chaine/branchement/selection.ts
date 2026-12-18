@@ -18,6 +18,11 @@
 import { relectureExigeeParOrigine } from "../../quality/relecture-obligatoire";
 import type { RoleChaine } from "../roles/commun";
 import { chaineAllumee, roleAllume } from "../roles/interrupteur";
+import { estEssaiPlan2027 } from "../../plan-365/reglages-console";
+
+/** Réexportés pour la console du plan 2027 (le contrat des rôles interdit de les importer hors de la chaîne). */
+export { PLAFOND_COUT_CONTENU_USD } from "../roles/commun";
+export { chaineAllumee, roleAllume };
 
 export type EnvChaine = Readonly<Record<string, string | undefined>>;
 
@@ -53,6 +58,8 @@ function tousAllumes(roles: ReadonlyArray<RoleChaine>, env: EnvChaine): boolean 
  */
 export function chaineDoitTraiter(inputPayload: unknown, env: EnvChaine): boolean {
   if (!chaineAllumee(env)) return false;
+  // L'article test de la console ne prend jamais de place de la voie API : ancien générateur, brouillon.
+  if (estEssaiPlan2027(inputPayload)) return false;
   if (!relectureExigeeParOrigine(inputPayload)) return false;
   return tousAllumes(ROLES_VOIE_API, env);
 }

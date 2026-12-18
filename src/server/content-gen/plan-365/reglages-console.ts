@@ -20,6 +20,16 @@ export const ID_ARTICLE_TEST_2027 = "C492";
 /** Marque posée dans `inputPayload` du job de test : jamais publié sans décision humaine. */
 export const MARQUEUR_ESSAI_PLAN_2027 = "essaiPlan2027";
 export const CREE_PAR_ESSAI_PLAN_2027 = "plan-2027-essai";
+/**
+ * Clé d'idempotence de l'article test : DISTINCTE de celle du plan (`plan365:v1:<id>`). Le décompte
+ * des places du jour du plan lit ce préfixe-là : l'essai n'y est jamais compté.
+ */
+export const PREFIXE_CLE_ESSAI_PLAN_2027 = "plan365-essai:v1:";
+export function cleIdempotenceEssaiPlan2027(id: string): string {
+  return `${PREFIXE_CLE_ESSAI_PLAN_2027}${id}`;
+}
+/** Plafond de la voie API réglable depuis la console : de 0 (voie fermée) à 20, comme le plan. */
+export const CONTENUS_API_PAR_JOUR_BORNES = { min: 0, max: 20, defaut: 2 } as const;
 /** Nombre d'entrées conservées dans le journal des changements. */
 export const JOURNAL_PLAN_2027_MAX = 30;
 
@@ -32,7 +42,7 @@ export const BORNES_BUDGET_JOUR_USD = BORNES.budgetUsd;
 export interface EntreeJournalPlan2027 {
   readonly quand: string; // ISO 8601
   readonly qui: string;
-  readonly action: "allume" | "eteint" | "par_jour";
+  readonly action: "allume" | "eteint" | "par_jour" | "chaine";
   readonly detail: string;
 }
 
@@ -76,7 +86,10 @@ export function lireReglagesPlan2027(valeur: unknown): ReglagesPlan2027 {
           typeof quand === "string" &&
           typeof qui === "string" &&
           typeof detail === "string" &&
-          (action === "allume" || action === "eteint" || action === "par_jour")
+          (action === "allume" ||
+            action === "eteint" ||
+            action === "par_jour" ||
+            action === "chaine")
         ) {
           return [{ quand, qui, action, detail }];
         }

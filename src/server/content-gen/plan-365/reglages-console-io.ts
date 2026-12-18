@@ -18,8 +18,10 @@ import {
 import {
   appliqueBudget,
   appliqueGeneration,
+  appliquePublication,
   CLE_BUDGET_JOUR_USD,
   CLE_PLAFOND_GENERATION,
+  CLE_PLAFOND_PUBLICATION,
 } from "../plafonds-console";
 import { plafondDepuisCapGeneration } from "../porte-qualite/plafond-securite";
 import { CONTENT_GEN_JOB_OPTIONS } from "../queue/job-options";
@@ -36,6 +38,7 @@ import {
   chargeUtilePlan365,
   cadencePlan365,
   cleIdempotencePlan365,
+  ENV_PLAN_365_PAR_JOUR,
   plan365Allume,
   PREFIXE_CLE_PLAN_365,
   preControleSujet,
@@ -50,18 +53,38 @@ import {
   BORNES_BUDGET_JOUR_USD,
   BORNES_PLAFOND_GENERAL,
   CLE_PLAN_2027_REGLAGES,
+  cleIdempotenceEssaiPlan2027,
   CREE_PAR_ESSAI_PLAN_2027,
   etatPlan2027,
   ID_ARTICLE_TEST_2027,
+  CONTENUS_API_PAR_JOUR_BORNES,
   lireReglagesPlan2027,
+  parJourEffectif,
   MARQUEUR_ESSAI_PLAN_2027,
   PLAN_PAR_JOUR,
+  PREFIXE_CLE_ESSAI_PLAN_2027,
   STATUTS_ESSAI_EN_COURS,
   validerEntier,
   validerMontantUsd,
   type EtatPlan2027,
   type ReglagesPlan2027,
 } from "./reglages-console";
+import {
+  CLE_REGLAGE_CHAINE,
+  contenusApiParJour,
+  lireReglageChaine,
+  type ReglageChaine,
+} from "../chaine/journee";
+import {
+  parJourEnvHorsBornes,
+  parJourEnvValide,
+  plafondEffectifPlan,
+  reglageChaineModifie,
+  validerContenusApi,
+  voieSuivie,
+  type PlafondEffectifPlan,
+  type VoieSuivie,
+} from "./voie-et-plafond";
 import { budgetPermetUnArticle } from "./reprise";
 import { PLAN_COMPLET } from "./plan-complet";
 import { TITRES_2027_PRIORITE } from "./titres-2027-donnees";
@@ -102,6 +125,19 @@ export interface EcranPlan2027 {
   readonly file: ReadonlyArray<LigneFileTitre>;
   readonly comptes: ReturnType<typeof compterParEtat>;
   readonly essai: { readonly enCours: boolean; readonly statut: string | null };
+  /** Voie que suivra un sujet : chaîne ou ancien générateur, et pourquoi. */
+  readonly voie: VoieSuivie;
+  readonly chaine: {
+    readonly reglage: ReglageChaine;
+    readonly contenusApiParJour: number;
+    readonly bornes: { readonly min: number; readonly max: number; readonly defaut: number };
+  };
+  /** Plafond EFFECTIF du plan et ce qui le bride (remplace le « 5 » en dur). */
+  readonly plafondEffectif: PlafondEffectifPlan;
+  /** Origine du nombre par jour : base (console), variable d'environnement, ou 5 par défaut. */
+  readonly origineParJour: "console" | "environnement" | "defaut";
+  /** Valeur de CONTENT_PLAN_365_PAR_JOUR présente mais hors bornes (donc ignorée), sinon null. */
+  readonly parJourEnvIgnore: string | null;
 }
 
 function nombreOuNull(v: unknown): number | null {
@@ -112,36 +148,48 @@ export async function lireEcranPlan2027(
   env: Readonly<Record<string, string | undefined>> = process.env,
   maintenant: Date = new Date(),
 ): Promise<EcranPlan2027> {
-  const [brutReglages, genBase, budgetBase, politiques, lignes] = await Promise.all([
-    readContentGenConfigDirect<unknown>(CLE_PLAN_2027_REGLAGES, null),
-    readContentGenConfigDirect<unknown>(CLE_PLAFOND_GENERATION, null),
-    readContentGenConfigDirect<unknown>(CLE_BUDGET_JOUR_USD, null),
-    readContentGenConfigDirect<PolitiquesRelecture>("policies", {}),
-    prisma.contentGenJob.findMany({
-      where: { idempotencyKey: { startsWith: PREFIXE_CLE_PLAN_365 } },
-      select: {
-        id: true,
-        idempotencyKey: true,
-        status: true,
-        errorMessage: true,
-        retryCount: true,
-        createdBy: true,
-      },
-    }),
-  ]);
+  const [brutReglages, genBase, budgetBase, politiques, brutChaine, publieBase, enAttente, lignes] =
+    await Promise.all([
+      readContentGenConfigDirect<unknown>(CLE_PLAN_2027_REGLAGES, null),
+      readContentGenConfigDirect<unknown>(CLE_PLAFOND_GENERATION, null),
+      readContentGenConfigDirect<unknown>(CLE_BUDGET_JOUR_USD, null),
+      readContentGenConfigDirect<PolitiquesRelecture>("policies", {}),
+      readContentGenConfigDirect<unknown>(CLE_REGLAGE_CHAINE, null),
+      readContentGenConfigDirect<unknown>(CLE_PLAFOND_PUBLICATION, null),
+      prisma.contentGenJob.count({
+        where: { status: "needs_review", idempotencyKey: { startsWith: PREFIXE_CLE_PLAN_365 } },
+      }),
+      prisma.contentGenJob.findMany({
+        where: {
+          OR: [
+            { idempotencyKey: { startsWith: PREFIXE_CLE_PLAN_365 } },
+            { idempotencyKey: { startsWith: PREFIXE_CLE_ESSAI_PLAN_2027 } },
+          ],
+        },
+        select: {
+          id: true,
+          idempotencyKey: true,
+          status: true,
+          errorMessage: true,
+          retryCount: true,
+          createdBy: true,
+        },
+      }),
+    ]);
   const reglages = lireReglagesPlan2027(brutReglages);
   const coupeCircuitEnvAllume = plan365Allume(env);
   const entrees = {
     genereBase: genBase,
-    publieBase: null,
+    publieBase,
     budgetBase,
     politiques,
     env: { ...env },
   };
   const gen = appliqueGeneration(entrees);
   const bud = appliqueBudget(entrees);
+  const lignesPlan = lignes.filter((l) => l.idempotencyKey.startsWith(PREFIXE_CLE_PLAN_365));
   const jobsParSujet = new Map<string, JobTitreVue>(
-    lignes.map((l) => [
+    lignesPlan.map((l) => [
       l.idempotencyKey.slice(PREFIXE_CLE_PLAN_365.length),
       {
         id: l.id,
@@ -155,17 +203,48 @@ export async function lireEcranPlan2027(
   const file = construireFileTitres({ titres: TITRES_2027_PRIORITE, jobsParSujet, maintenant });
   const jobEssai = lignes.find(
     (l) =>
-      l.idempotencyKey === cleIdempotencePlan365(ID_ARTICLE_TEST_2027) &&
+      l.idempotencyKey === cleIdempotenceEssaiPlan2027(ID_ARTICLE_TEST_2027) &&
       l.createdBy === CREE_PAR_ESSAI_PLAN_2027,
   );
+  const cadence = cadencePlan365(env);
+  const parJourPlan = parJourEffectif(reglages, cadence.parJour);
+  const reglageChaine = lireReglageChaine(brutChaine);
+  const voie = voieSuivie(env, reglageChaine);
+  const pub = appliquePublication(entrees);
+  const parJourEnvIgnore = parJourEnvHorsBornes(env[ENV_PLAN_365_PAR_JOUR]);
   return {
     etat: etatPlan2027({ coupeCircuitEnvAllume, reglages }),
+    voie,
+    chaine: {
+      reglage: reglageChaine,
+      contenusApiParJour: contenusApiParJour(reglageChaine),
+      bornes: CONTENUS_API_PAR_JOUR_BORNES,
+    },
+    plafondEffectif: plafondEffectifPlan({
+      parJourPlan,
+      generation: gen.valeur,
+      budgetUsd: bud.valeur ?? 0,
+      relectureObligatoire: relectureObligatoire(politiques),
+      articlesMaxJourSousRelecture: ARTICLES_MAX_JOUR_DEFAUT,
+      voie,
+      reglageChaine,
+      enAttenteRelecture: enAttente,
+      publicationAutoAllumee: publicationAutoPlan365Allumee(env),
+      publicationParJour: pub.valeur,
+    }),
+    origineParJour:
+      reglages.parJour !== null
+        ? "console"
+        : parJourEnvValide(env[ENV_PLAN_365_PAR_JOUR])
+          ? "environnement"
+          : "defaut",
+    parJourEnvIgnore,
     coupeCircuitEnvAllume,
     reglages,
-    parJourAffiche: reglages.parJour ?? cadencePlan365(env).parJour,
+    parJourAffiche: parJourPlan,
     plafonds: {
       planParJour: {
-        valeur: reglages.parJour ?? cadencePlan365(env).parJour,
+        valeur: parJourPlan,
         origine: reglages.parJour === null ? "defaut" : "console",
       },
       generation: {
@@ -325,6 +404,80 @@ export async function changerPlafondsPlan2027(
   };
 }
 
+async function chaineActuelle(): Promise<ReglageChaine> {
+  return lireReglageChaine(await readContentGenConfigDirect<unknown>(CLE_REGLAGE_CHAINE, null));
+}
+
+/**
+ * Écrit le réglage `chaine_editoriale` depuis la console : interrupteur de la chaîne et/ou nombre de
+ * contenus par jour de la voie API. Valeur hors bornes REFUSÉE avant toute écriture. Le réglage
+ * `sujetsParJour` n'est jamais touché. L'interrupteur d'environnement reste le coupe-circuit maître.
+ */
+export async function changerChaineConsole(
+  acteur: ActeurConsole,
+  demande: { readonly actif?: unknown; readonly contenusApiParJour?: unknown },
+  maintenant: Date = new Date(),
+): Promise<ResultatReglage> {
+  let actif: boolean | undefined;
+  if (demande.actif !== undefined) {
+    if (typeof demande.actif !== "boolean") {
+      return { ok: false, message: "Chaîne : valeur invalide. Rien n'a été enregistré." };
+    }
+    actif = demande.actif;
+  }
+  let api: number | undefined;
+  if (demande.contenusApiParJour !== undefined) {
+    const v = validerContenusApi(demande.contenusApiParJour);
+    if (!v.ok) return v;
+    api = v.valeur;
+  }
+  const avant = await chaineActuelle();
+  const apres = reglageChaineModifie(avant, {
+    ...(actif !== undefined ? { actif } : {}),
+    ...(api !== undefined ? { contenusApiParJour: api } : {}),
+  });
+  const details: string[] = [];
+  if (apres.actif !== avant.actif) {
+    details.push(apres.actif ? "chaîne allumée dans la console" : "chaîne éteinte dans la console");
+  }
+  if (contenusApiParJour(apres) !== contenusApiParJour(avant)) {
+    details.push(
+      `voie API : ${contenusApiParJour(avant)} → ${contenusApiParJour(apres)} contenus par jour`,
+    );
+  }
+  if (details.length === 0) {
+    return { ok: true, message: "Aucun changement : les valeurs étaient déjà celles-ci." };
+  }
+  const cfg = { userId: acteur.userId, email: acteur.email };
+  await persistContentGenConfig(
+    CLE_REGLAGE_CHAINE,
+    apres,
+    acteur.userId,
+    `Chaîne éditoriale : ${details.join(", ")}`,
+    cfg,
+  );
+  const plan = await reglagesActuels();
+  await persistContentGenConfig(
+    CLE_PLAN_2027_REGLAGES,
+    {
+      ...plan,
+      journal: ajouterAuJournal(plan.journal, {
+        quand: maintenant.toISOString(),
+        qui: acteur.email,
+        action: "chaine",
+        detail: details.join(", "),
+      }),
+    },
+    acteur.userId,
+    "Plan 2027 : journal (chaîne)",
+    cfg,
+  );
+  return {
+    ok: true,
+    message: `Enregistré : ${details.join(", ")}. La chaîne ne part que si CONTENT_CHAINE_EDITORIALE et ses rôles sont aussi à « true » sur le serveur.`,
+  };
+}
+
 let fileGeneration: Queue | null = null;
 function fileContentGen(): Queue | null {
   if (fileGeneration) return fileGeneration;
@@ -360,11 +513,25 @@ export async function genererArticleTest2027(
       message: "Arrêt d'urgence actif (ou état illisible) : aucun article n'est lancé.",
     };
   }
-  const cle = cleIdempotencePlan365(sujet.id);
-  const existant = await prisma.contentGenJob.findUnique({
-    where: { idempotencyKey: cle },
-    select: { id: true, status: true, createdBy: true },
-  });
+  // Clé DISTINCTE de celle du plan : l'essai ne compte pas dans les places du jour du plan et ne
+  // prend pas de place de la voie API (`chaineDoitTraiter` l'écarte par la marque `essaiPlan2027`).
+  const cle = cleIdempotenceEssaiPlan2027(sujet.id);
+  const [dejaDansLePlan, existant] = await Promise.all([
+    prisma.contentGenJob.findUnique({
+      where: { idempotencyKey: cleIdempotencePlan365(sujet.id) },
+      select: { id: true, status: true },
+    }),
+    prisma.contentGenJob.findUnique({
+      where: { idempotencyKey: cle },
+      select: { id: true, status: true, createdBy: true },
+    }),
+  ]);
+  if (dejaDansLePlan) {
+    return {
+      ok: false,
+      message: `${sujet.id} est déjà dans le plan (statut « ${dejaDansLePlan.status} ») : aucun article test n'est lancé.`,
+    };
+  }
   if (existant) {
     if (
       existant.createdBy === CREE_PAR_ESSAI_PLAN_2027 &&

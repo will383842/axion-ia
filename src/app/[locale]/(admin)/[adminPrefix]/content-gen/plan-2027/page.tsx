@@ -15,7 +15,12 @@ import {
   ID_ARTICLE_TEST_2027,
   PLAN_PAR_JOUR,
 } from "@/server/content-gen/plan-365/reglages-console";
-import { BoutonArticleTest, InterrupteurPlan, PlafondsPlan } from "./ReglagesPlan2027";
+import {
+  BoutonArticleTest,
+  ChaineConsole,
+  InterrupteurPlan,
+  PlafondsPlan,
+} from "./ReglagesPlan2027";
 
 export const dynamic = "force-dynamic";
 
@@ -78,11 +83,36 @@ export default async function Plan2027Page({ params }: PageProps): Promise<React
           }}
           peutEcrire={peutEcrire}
         />
+        <h3>Plafond effectif du plan : {e.plafondEffectif.effectif} par jour</h3>
+        <p role="status">
+          {e.plafondEffectif.bridePar.length > 0
+            ? `Bridé par : ${e.plafondEffectif.bridePar.join(", ")}.`
+            : "Aucune limite ne bride le plan."}
+        </p>
         <ul>
-          <li>
-            Sujets du plan par jour : {e.plafonds.planParJour.valeur} (plafond de 20 imposé par le
-            code).
-          </li>
+          {e.plafondEffectif.limites.map((l) => (
+            <li key={l.nom}>
+              {l.nom} : {l.valeur === null ? "ne s'applique pas" : l.valeur}
+              {l.bride ? " ← BRIDE" : ""} — {l.detail}
+            </li>
+          ))}
+        </ul>
+        <p className="admin-meta-block">
+          Nombre par jour du plan : {e.plafonds.planParJour.valeur} (origine :{" "}
+          {e.origineParJour === "console"
+            ? "console, lu en base"
+            : e.origineParJour === "environnement"
+              ? "variable d'environnement CONTENT_PLAN_365_PAR_JOUR, en repli"
+              : "défaut"}
+          ; 20 au plus, imposé par le code).
+        </p>
+        {e.parJourEnvIgnore !== null ? (
+          <p role="alert" className="text-[color:var(--color-admin-destructive)]">
+            CONTENT_PLAN_365_PAR_JOUR vaut « {e.parJourEnvIgnore} » : hors bornes (
+            {PLAN_PAR_JOUR.min} à {PLAN_PAR_JOUR.max}), la valeur est ignorée.
+          </p>
+        ) : null}
+        <ul>
           <li>
             Plafond général de génération : {e.plafonds.generation.appliquee ?? "—"} par jour, bridé
             par {e.plafonds.generation.brideur}.
@@ -108,10 +138,29 @@ export default async function Plan2027Page({ params }: PageProps): Promise<React
       </AdminCard>
 
       <AdminCard>
+        <h2>Chaîne éditoriale</h2>
+        <p role="status">
+          Voie suivie : {e.voie.voie === "chaine" ? "chaîne" : "ancien générateur"}.{" "}
+          {e.voie.message}
+        </p>
+        <p className="admin-meta-block">
+          Interrupteur de la chaîne dans la console : {e.chaine.reglage.actif ? "allumé" : "éteint"}{" "}
+          · voie API : {e.chaine.contenusApiParJour} contenu(x) par jour.
+        </p>
+        <ChaineConsole
+          actif={e.chaine.reglage.actif}
+          contenusApiParJour={e.chaine.contenusApiParJour}
+          bornes={e.chaine.bornes}
+          peutEcrire={peutEcrire}
+        />
+      </AdminCard>
+
+      <AdminCard>
         <h2>Article test</h2>
         <p>
           Un seul titre ({ID_ARTICLE_TEST_2027}), jamais publié : il reste en brouillon pour
-          relecture. Réservé au super administrateur.
+          relecture. Il ne prend ni place du plan ni place de la voie API. Réservé au super
+          administrateur.
           {e.essai.statut ? ` Dernier état : ${e.essai.statut}.` : ""}
         </p>
         <BoutonArticleTest peutEcrire={peutEcrire} enCours={e.essai.enCours} />

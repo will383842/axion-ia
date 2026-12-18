@@ -43,6 +43,7 @@ vi.mock("@/server/content-gen/plan-365/controle-doublon-io", () => ({
 vi.mock("bullmq", () => ({ Queue: vi.fn(() => ({ add: m.add })) }));
 
 import {
+  changerChaineAction,
   changerInterrupteurPlan2027Action,
   changerPlafondsPlan2027Action,
   genererArticleTest2027Action,
@@ -153,25 +154,44 @@ describe("interrupteur : journalisé (qui, quand)", () => {
 });
 
 describe("article test C492", () => {
-  it("crée UN job brouillon marqué, par la clé du plan, sans rien publier", async () => {
+  it("crée UN job brouillon marqué, par une clé DISTINCTE de celle du plan, sans rien publier", async () => {
     const r = await genererArticleTest2027Action(null);
     expect(r.ok).toBe(true);
     const data = (m.jobCreate.mock.calls[0]![0] as { data: Record<string, unknown> }).data;
-    expect(data["idempotencyKey"]).toBe("plan365:v1:C492");
+    expect(data["idempotencyKey"]).toBe("plan365-essai:v1:C492");
+    // Hors du préfixe du plan : aucune place du jour du plan n'est consommée (constat 10).
+    expect(String(data["idempotencyKey"]).startsWith("plan365:v1:")).toBe(false);
     expect(data["createdBy"]).toBe("plan-2027-essai");
     expect((data["inputPayload"] as Record<string, unknown>)["essaiPlan2027"]).toBe(true);
     expect(m.add).toHaveBeenCalledTimes(1);
   });
   it("refus si un test est déjà en cours", async () => {
-    m.jobFind.mockResolvedValue({ id: "x", status: "running", createdBy: "plan-2027-essai" });
+    m.jobFind.mockImplementation(async (a: { where: { idempotencyKey: string } }) =>
+      a.where.idempotencyKey === "plan365-essai:v1:C492"
+        ? { id: "x", status: "running", createdBy: "plan-2027-essai" }
+        : null,
+    );
     const r = await genererArticleTest2027Action(null);
     expect(r).toMatchObject({ ok: false });
     expect(r.message).toMatch(/déjà en cours/);
     expect(m.jobCreate).not.toHaveBeenCalled();
   });
   it("refus si C492 a déjà un job", async () => {
-    m.jobFind.mockResolvedValue({ id: "x", status: "needs_review", createdBy: "plan-2027-essai" });
+    m.jobFind.mockImplementation(async (a: { where: { idempotencyKey: string } }) =>
+      a.where.idempotencyKey === "plan365-essai:v1:C492"
+        ? { id: "x", status: "needs_review", createdBy: "plan-2027-essai" }
+        : null,
+    );
     expect((await genererArticleTest2027Action(null)).ok).toBe(false);
+    expect(m.jobCreate).not.toHaveBeenCalled();
+  });
+  it("refus si C492 est déjà dans le plan (clé du plan) : pas de doublon d'article", async () => {
+    m.jobFind.mockImplementation(async (a: { where: { idempotencyKey: string } }) =>
+      a.where.idempotencyKey === "plan365:v1:C492" ? { id: "p", status: "queued" } : null,
+    );
+    const r = await genererArticleTest2027Action(null);
+    expect(r.ok).toBe(false);
+    expect(r.message).toMatch(/déjà dans le plan/);
     expect(m.jobCreate).not.toHaveBeenCalled();
   });
   it("garde-fous : arrêt d'urgence, budget illisible, file absente", async () => {
@@ -183,5 +203,53 @@ describe("article test C492", () => {
     m.budget.mockResolvedValue("non_applicable");
     expect((await genererArticleTest2027(null)).ok).toBe(false);
     expect(m.jobCreate).not.toHaveBeenCalled();
+  });
+});
+
+describe("chaîne éditoriale écrite depuis la console (constat 2)", () => {
+  it("allumer : écrit `chaine_editoriale` en gardant sujetsParJour, et journalise", async () => {
+    m.lire.mockImplementation(async (cle: string) =>
+      cle === "chaine_editoriale"
+        ? { actif: false, sujetsParJour: 3, contenusApiParJour: 4 }
+        : null,
+    );
+    const r = await changerChaineAction(null, form({ actif: "true" }));
+    expect(r.ok).toBe(true);
+    const ecrit = Object.fromEntries(m.persist.mock.calls.map((c) => [c[0], c[1]]));
+    expect(ecrit["chaine_editoriale"]).toEqual({
+      actif: true,
+      sujetsParJour: 3,
+      contenusApiParJour: 4,
+    });
+    const j = (ecrit["plan_2027_reglages"] as { journal: Array<{ action: string }> }).journal;
+    expect(j[0]).toMatchObject({ action: "chaine" });
+  });
+  it("contenusApiParJour : écrit tel quel (0 accepté), sujetsParJour intact", async () => {
+    m.lire.mockResolvedValue(null);
+    const r = await changerChaineAction(null, form({ contenusApiParJour: "0" }));
+    expect(r.ok).toBe(true);
+    const ecrit = Object.fromEntries(m.persist.mock.calls.map((c) => [c[0], c[1]]));
+    expect(ecrit["chaine_editoriale"]).toEqual({
+      actif: false,
+      sujetsParJour: 3,
+      contenusApiParJour: 0,
+    });
+  });
+  it.each(["21", "-1", "abc", "2.5", ""])(
+    "contenusApiParJour %j hors bornes : REFUSÉ, rien écrit",
+    async (v) => {
+      const r = await changerChaineAction(null, form({ contenusApiParJour: v }));
+      expect(r.ok).toBe(false);
+      expect(m.persist).not.toHaveBeenCalled();
+    },
+  );
+  it("valeur d'interrupteur inconnue : refusée, rien écrit", async () => {
+    expect((await changerChaineAction(null, form({ actif: "oui" }))).ok).toBe(false);
+    expect(m.persist).not.toHaveBeenCalled();
+  });
+  it("réservé au super administrateur", async () => {
+    m.superAdmin.mockRejectedValue(new Error("forbidden"));
+    expect((await changerChaineAction(null, form({ actif: "true" }))).ok).toBe(false);
+    expect(m.persist).not.toHaveBeenCalled();
   });
 });

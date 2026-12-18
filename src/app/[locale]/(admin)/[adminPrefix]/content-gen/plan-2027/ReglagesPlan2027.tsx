@@ -4,6 +4,7 @@
 import { useActionState } from "react";
 
 import {
+  changerChaineAction,
   changerInterrupteurPlan2027Action,
   changerPlafondsPlan2027Action,
   genererArticleTest2027Action,
@@ -45,6 +46,53 @@ export function InterrupteurPlan({
       {!peutEcrire ? <p className="admin-meta-block">Réservé au super administrateur.</p> : null}
       <Retour r={r} />
     </form>
+  );
+}
+
+export function ChaineConsole({
+  actif,
+  contenusApiParJour,
+  bornes,
+  peutEcrire,
+}: {
+  actif: boolean;
+  contenusApiParJour: number;
+  bornes: { readonly min: number; readonly max: number; readonly defaut: number };
+  peutEcrire: boolean;
+}): React.ReactElement {
+  const [r, action, enCours] = useActionState(changerChaineAction, null);
+  const [rApi, actionApi, enCoursApi] = useActionState(changerChaineAction, null);
+  return (
+    <>
+      <form action={action}>
+        <input type="hidden" name="actif" value={actif ? "false" : "true"} />
+        <button type="submit" className="admin-button" disabled={!peutEcrire || enCours}>
+          {actif ? "Éteindre la chaîne" : "Allumer la chaîne"}
+        </button>
+        <Retour r={r} />
+      </form>
+      <form action={actionApi}>
+        <p>
+          <label>
+            Contenus par jour par la voie API ({bornes.min} à {bornes.max}, défaut {bornes.defaut}){" "}
+            <input
+              type="number"
+              name="contenusApiParJour"
+              required
+              min={bornes.min}
+              max={bornes.max}
+              step={1}
+              defaultValue={contenusApiParJour}
+              disabled={!peutEcrire}
+            />
+          </label>
+        </p>
+        <button type="submit" className="admin-button" disabled={!peutEcrire || enCoursApi}>
+          Enregistrer la voie API
+        </button>
+        <Retour r={rApi} />
+      </form>
+    </>
   );
 }
 

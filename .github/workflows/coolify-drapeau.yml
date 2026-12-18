@@ -205,6 +205,10 @@ on:
           # cible « worker ». Valeurs : true | false. ÉTEINT par défaut. Publie sans relecture
           # SEULEMENT si la vérification des faits ET la porte qualité réussissent toutes les deux.
           - "CONTENT_PLAN_365_PUBLICATION_AUTO"
+          # Plan 365, cadence : nombre de sujets par jour (1 à 20, repli quand la console n'en règle pas) et jours
+          # d'avance (0 à 30). Lus par le tick du WORKER seulement : cible « worker ». Un entier hors bornes est ignoré.
+          - "CONTENT_PLAN_365_PAR_JOUR"
+          - "CONTENT_PLAN_365_AVANCE_JOURS"
           # Vérification des faits par Claude (src/server/content-gen/fact-check/fact-check-claude-drapeau.ts) :
           # lue par les workers (génération, vérification) ET par le site (approbation en lot,
           # `actions/content-gen/review.ts`) : cible « les-deux ». Valeurs :
@@ -223,6 +227,9 @@ on:
           - "CONTENT_CHAINE_ROLE_EXPERT"
           - "CONTENT_CHAINE_ROLE_VERIFICATEUR"
           - "CONTENT_CHAINE_ROLE_EDITEUR"
+          # Rôle « alt » (texte alternatif des images, src/server/content-gen/chaine/branchement/alt-image-io.ts) :
+          # lu par le WORKER seulement : cible « worker ». true | false. ÉTEINT par défaut.
+          - "CONTENT_CHAINE_ROLE_ALT"
           # Page et canal d'arrivée du prospect (C7a) : lu par le SITE seulement (bannière cookies, formulaire,
           # réservation d'appel, onglet Prospects). La purge à 13 mois du worker ne lit PAS le drapeau : elle
           # tourne toujours, même éteint. Cible « site ». Valeurs : true | false. ÉTEINT par défaut. Aucun secret.
@@ -393,6 +400,10 @@ jobs:
             echo "::error::$CLE se pose sur « les-deux »"; exit 1
           fi
           if [[ "$CLE" =~ ^CONTENT_CHAINE_ROLE_(STRATEG|COLLECTEUR|REDACTEUR|EXPERT|VERIFICATEUR|EDITEUR)$ ]] && [ "$CIBLE" != "worker" ]; then
+            echo "::error::$CLE se pose sur « worker » seulement"; exit 1
+          fi
+          # Rôle « alt » de la chaîne et cadence du plan 365 : lus par le worker seulement (jamais par le site).
+          if [[ "$CLE" =~ ^(CONTENT_CHAINE_ROLE_ALT|CONTENT_PLAN_365_PAR_JOUR|CONTENT_PLAN_365_AVANCE_JOURS)$ ]] && [ "$CIBLE" != "worker" ]; then
             echo "::error::$CLE se pose sur « worker » seulement"; exit 1
           fi
           # Arrivée du prospect : lue par le site seulement ; la purge du worker tourne sans drapeau.

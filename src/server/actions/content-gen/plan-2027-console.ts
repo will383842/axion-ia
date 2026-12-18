@@ -10,6 +10,7 @@ import { revalidatePath } from "next/cache";
 
 import { requireAdmin, requireSuperAdminWriteRateLimited, type AdminSession } from "./_auth";
 import {
+  changerChaineConsole,
   changerInterrupteurPlan2027,
   changerPlafondsPlan2027,
   genererArticleTest2027,
@@ -86,6 +87,26 @@ export async function changerPlafondsPlan2027Action(
       budgetUsd: formData.get("budgetUsd"),
     },
   );
+  if (r.ok) rafraichir();
+  return r;
+}
+
+export async function changerChaineAction(
+  _etat: ResultatReglage | null,
+  formData: FormData,
+): Promise<ResultatReglage> {
+  const s = await superAdmin("plan2027-chaine");
+  if (estRefus(s)) return s;
+  const acteur = { userId: s.userId, email: s.email };
+  const actif = formData.get("actif");
+  const api = formData.get("contenusApiParJour");
+  if (actif !== null && actif !== "true" && actif !== "false") {
+    return { ok: false, message: "Chaîne : valeur invalide. Rien n'a été enregistré." };
+  }
+  const r = await changerChaineConsole(acteur, {
+    ...(actif !== null ? { actif: actif === "true" } : {}),
+    ...(api !== null ? { contenusApiParJour: api } : {}),
+  });
   if (r.ok) rafraichir();
   return r;
 }
