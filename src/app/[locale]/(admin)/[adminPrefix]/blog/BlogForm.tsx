@@ -1,7 +1,8 @@
 "use client";
 // use-client: useActionState + useState pour wizard tabs FR/EN + Tiptap editor bind.
 
-import { useActionState, useRef, useState, useTransition } from "react";
+import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import { useParams, useRouter } from "next/navigation";
 import { upsertArticleAction, type UpsertArticleState } from "@/features/admin-blog/actions";
 import { versSaisieParis } from "@/features/admin-blog/date-paris";
 import { TiptapEditor } from "@/components/admin/TiptapEditor";
@@ -63,6 +64,23 @@ interface Props {
 export function BlogForm({ authors, categories, tags, initial }: Props) {
   const [state, formAction, pending] = useActionState(upsertArticleAction, init);
   const [, demarrer] = useTransition();
+  const router = useRouter();
+  const params = useParams<{ adminPrefix?: string }>();
+  const adminPrefix = typeof params?.adminPrefix === "string" ? params.adminPrefix : null;
+  // Version de l'article telle que la base la connait : celle du chargement, puis celle que renvoie
+  // chaque enregistrement reussi (sinon le second enregistrement se met en conflit avec le premier).
+  const [version, setVersion] = useState<Date | string | null>(initial?.updatedAt ?? null);
+  const [etatVu, setEtatVu] = useState(state);
+  if (state !== etatVu) {
+    setEtatVu(state);
+    if (state.ok && state.updatedAt) setVersion(state.updatedAt);
+  }
+  // Le formulaire de creation ne porte pas l'id : apres une creation reussie on ouvre la page
+  // d'edition de l'article cree (un second clic en creerait un second).
+  const idCree = state.ok && state.created && !initial?.id ? state.id : null;
+  useEffect(() => {
+    if (idCree && adminPrefix) router.push(`/fr/${adminPrefix}/blog/${idCree}`);
+  }, [idCree, adminPrefix, router]);
   const [activeLocale, setActiveLocale] = useState<"fr" | "en">("fr");
   const [selectedTags, setSelectedTags] = useState<Set<string>>(new Set(initial?.tagIds ?? []));
   // 🔑 Le formulaire n'est PAS re-soumis par du code : on arme le champ cache
@@ -105,11 +123,11 @@ export function BlogForm({ authors, categories, tags, initial }: Props) {
     <form ref={formRef} onSubmit={soumettre} className="admin-form">
       {initial?.id && <input type="hidden" name="id" value={initial.id} />}
       {/* Verrou optimiste — la version chargee part avec la sauvegarde. */}
-      {initial?.updatedAt ? (
+      {version ? (
         <input
           type="hidden"
           name={CHAMP_VERSION_ATTENDUE}
-          value={new Date(initial.updatedAt).toISOString()}
+          value={new Date(version).toISOString()}
         />
       ) : null}
       {/* Arme UNIQUEMENT par le bouton « Ecraser » du dialogue de conflit.
@@ -308,7 +326,7 @@ export function BlogForm({ authors, categories, tags, initial }: Props) {
         </p>
       ) : null}
 
-      <button type="submit" disabled={pending} className="admin-button">
+      <button type="submit" disabled={pending || idCree !== null} className="admin-button">
         {pending ? "Enregistrement…" : initial?.id ? "Mettre à jour" : "Créer"}
       </button>
     </form>

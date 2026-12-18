@@ -414,16 +414,25 @@ export async function getFailedJobsCount(): Promise<number> {
   });
 }
 
-export async function retryAllFailed(): Promise<number> {
+/** Résultat d'un geste « en lot » : le nombre traité, ou un refus lisible (jamais une erreur levée). */
+export type ResultatLot =
+  | { readonly ok: true; readonly count: number; readonly message: string }
+  | { readonly ok: false; readonly message: string };
+
+const pluriel = (n: number, mot: string, fin: string) =>
+  `${n} ${mot}${n > 1 ? "s" : ""} ${fin}${n > 1 ? "s" : ""}`;
+
+export async function retryAllFailed(): Promise<ResultatLot> {
   const session = await requireAdmin();
   try {
     // Fix 2026-08-15 (audit e2e, E1) — REDIS_URL absent : l'ancien chemin muait
     // la DB puis abandonnait en silence job par job. On refuse d'emblée.
     const queue = getContentGenQueue();
     if (!queue) {
-      throw new Error(
-        "redis_indisponible : REDIS_URL absent — impossible d'enfiler les jobs, rien n'a été modifié.",
-      );
+      return {
+        ok: false,
+        message: "La file de génération est injoignable (REDIS_URL absent) : rien n'a été relancé.",
+      };
     }
     // Fix 2026-08-15 (audit e2e, E1/E2) — les `landing_ville` sont exclus dès la
     // requête : CLI-only, l'enqueue les refusait en silence tout en les comptant
@@ -446,7 +455,7 @@ export async function retryAllFailed(): Promise<number> {
     });
     if (failed.length === 0) {
       revalidatePath(adminBase());
-      return 0;
+      return { ok: true, count: 0, message: "Aucun job en échec à relancer." };
     }
     // Fix 2026-08-15 (audit e2e, E2) — plus d'`updateMany` en amont : chaque job
     // ne passe à `queued` qu'au moment de son PROPRE enfilage réussi (via le
@@ -493,7 +502,18 @@ export async function retryAllFailed(): Promise<number> {
         notEnqueued: notEnqueued.length,
       },
     });
-    return enqueued;
+    return {
+      ok: true,
+      count: enqueued,
+      message:
+        `${pluriel(enqueued, "job", "relancé")}.` +
+        (skippedInFlight.length > 0
+          ? ` ${skippedInFlight.length} déjà en cours (non touchés).`
+          : "") +
+        (notEnqueued.length > 0
+          ? ` ${notEnqueued.length} non remis en file (repris par le balayage).`
+          : ""),
+    };
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "retryAllFailed" } });
     throw e;
@@ -544,7 +564,7 @@ export async function countDeletableFailedJobs(): Promise<number> {
  *     le comptage et le clic).
  * Retourne le nombre de jobs supprimés.
  */
-export async function deleteFailedJobs(confirmationCount: number): Promise<number> {
+export async function deleteFailedJobs(confirmationCount: number): Promise<ResultatLot> {
   const session = await requireSuperAdmin();
   z.number().int().min(0).max(1_000_000).parse(confirmationCount);
   try {
@@ -553,13 +573,14 @@ export async function deleteFailedJobs(confirmationCount: number): Promise<numbe
       select: { id: true },
     });
     if (rows.length !== confirmationCount) {
-      throw new Error(
-        `confirmation_invalide : ${rows.length} jobs seraient supprimés définitivement, ` +
-          `mais la confirmation portait sur ${confirmationCount}. Rechargez la page et ` +
-          "retapez le nombre exact affiché.",
-      );
+      return {
+        ok: false,
+        message:
+          `${rows.length} jobs seraient supprimés définitivement, mais la confirmation portait sur ` +
+          `${confirmationCount}. Rien n'a été supprimé : rechargez la page et retapez le nombre exact affiché.`,
+      };
     }
-    if (rows.length === 0) return 0;
+    if (rows.length === 0) return { ok: true, count: 0, message: "Aucun job à supprimer." };
     const res = await prisma.contentGenJob.deleteMany({
       where: { id: { in: rows.map((r) => r.id) } },
     });
@@ -570,7 +591,7 @@ export async function deleteFailedJobs(confirmationCount: number): Promise<numbe
       targetType: "ContentGenJob",
       changes: { count: res.count, confirmationCount },
     });
-    return res.count;
+    return { ok: true, count: res.count, message: `${pluriel(res.count, "job", "supprimé")}.` };
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "deleteFailedJobs" } });
     throw e;

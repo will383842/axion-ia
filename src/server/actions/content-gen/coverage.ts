@@ -27,7 +27,7 @@ import { logActivity } from "@/server/content-gen/shared/activity-log";
 import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options";
 import { BANNED_FROM_EDITORIAL_MIX } from "@/server/content-gen/shared/editorial-mix-rules";
 import { requireAdmin } from "./_auth";
-import { refusEditeur } from "./_roles";
+import { refusEditeur, type ResultatAction } from "./_roles";
 import {
   ACTIVE_CAMPAIGN_STATUSES,
   TERMINAL_CAMPAIGN_STATUSES,
@@ -551,19 +551,29 @@ export async function launchCampaign(
   }
 }
 
-export async function pauseCampaign(id: string): Promise<void> {
+export async function pauseCampaign(id: string): Promise<ResultatAction> {
   const session = await requireAdmin();
   // Sprint Final P1-3 — Zod runtime validation.
   CoverageCampaignIdSchema.parse(id);
   // Sprint Campaign Controls — récupérer recurringSchedule avant l'update pour cleanup BullMQ repeatable
   const campaignBeforePause = await prisma.coverageCampaign.findUnique({
     where: { id },
-    select: { recurringSchedule: true },
+    select: { recurringSchedule: true, status: true },
   });
-  await prisma.coverageCampaign.update({
-    where: { id },
+  if (!campaignBeforePause) return { ok: false, message: "Cette campagne n'existe plus." };
+  // Gardé sur le statut lu : une campagne changée entre-temps (annulée, terminée, déjà en pause)
+  // n'est pas écrasée, et rien n'est purgé de la file.
+  const miseEnPause = await prisma.coverageCampaign.updateMany({
+    where: { id, status: campaignBeforePause.status },
     data: { status: "paused", pausedAt: new Date() },
   });
+  if (miseEnPause.count === 0) {
+    return {
+      ok: false,
+      message:
+        "L'état de la campagne a changé entre-temps. Rechargez la page : rien n'a été mis en pause.",
+    };
+  }
 
   // B.2 P0-10 — purge BullMQ jobs en attente pour cette campagne.
   // Même pattern que cancelCampaign : seuls les jobs `queued` en DB ont un
@@ -636,9 +646,10 @@ export async function pauseCampaign(id: string): Promise<void> {
       removedRecurring: Boolean(campaignBeforePause?.recurringSchedule),
     },
   });
+  return { ok: true };
 }
 
-export async function resumeCampaign(id: string): Promise<void> {
+export async function resumeCampaign(id: string): Promise<ResultatAction> {
   const session = await requireAdmin();
   // Sprint Final P1-3 — Zod runtime validation.
   CoverageCampaignIdSchema.parse(id);
@@ -646,9 +657,10 @@ export async function resumeCampaign(id: string): Promise<void> {
   // dans ContentGenConfig pour audit trail au lieu de NULL silencieux.
   const campaign = await prisma.coverageCampaign.findUnique({
     where: { id },
-    select: { pausedAt: true, startDate: true, startedAt: true },
+    select: { pausedAt: true, startDate: true, startedAt: true, status: true },
   });
-  if (campaign?.pausedAt) {
+  if (!campaign) return { ok: false, message: "Cette campagne n'existe plus." };
+  if (campaign.pausedAt) {
     // Sprint S+4-F 2026-05-18 (audit 06-CROISEMENTS §8.9 P1-1) — bypass corrigé :
     // l'historique `campaign_pause_history` passe désormais par le chokepoint
     // `writeContentGenConfig` qui empile rate-limit (60/min/admin/key) + audit
@@ -689,10 +701,18 @@ export async function resumeCampaign(id: string): Promise<void> {
     campaign?.startDate != null &&
     campaign.startDate.getTime() > Date.now() &&
     campaign.startedAt == null;
-  await prisma.coverageCampaign.update({
-    where: { id },
+  // Gardé sur le statut lu : une campagne annulée ou déjà reprise entre-temps n'est pas relancée.
+  const reprise = await prisma.coverageCampaign.updateMany({
+    where: { id, status: campaign.status },
     data: { status: reprogrammer ? "scheduled" : "running", pausedAt: null },
   });
+  if (reprise.count === 0) {
+    return {
+      ok: false,
+      message:
+        "L'état de la campagne a changé entre-temps. Rechargez la page : rien n'a été repris.",
+    };
+  }
   revalidatePath(adminBase());
   await logActivity({
     session,
@@ -701,6 +721,7 @@ export async function resumeCampaign(id: string): Promise<void> {
     targetId: id,
     changes: { statut: reprogrammer ? "scheduled" : "running" },
   });
+  return { ok: true };
 }
 
 /**

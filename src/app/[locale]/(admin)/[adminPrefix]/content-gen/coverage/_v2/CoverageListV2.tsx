@@ -92,8 +92,7 @@ interface Props {
 async function pauseRow(id: string) {
   "use server";
   try {
-    await pauseCampaign(id);
-    return { ok: true as const };
+    return await pauseCampaign(id);
   } catch (e) {
     return { ok: false as const, message: traduireErreurAction(e) };
   }
@@ -102,8 +101,7 @@ async function pauseRow(id: string) {
 async function resumeRow(id: string) {
   "use server";
   try {
-    await resumeCampaign(id);
-    return { ok: true as const };
+    return await resumeCampaign(id);
   } catch (e) {
     return { ok: false as const, message: traduireErreurAction(e) };
   }

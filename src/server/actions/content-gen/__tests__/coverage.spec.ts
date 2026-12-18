@@ -79,6 +79,7 @@ vi.mock("@/lib/prisma", () => ({
     coverageCampaign: {
       findUnique: (args: unknown) => campaignFindUniqueMock(args),
       update: (args: unknown) => campaignUpdateMock(args),
+      updateMany: (args: unknown) => campaignUpdateMock(args),
     },
     contentGenConfig: {
       findUnique: (args: unknown) => contentGenConfigFindUniqueMock(args),

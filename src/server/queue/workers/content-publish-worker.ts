@@ -69,6 +69,7 @@ import { buildArticlePath } from "@/server/content-gen/indexing/url-builder";
 import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options";
 import { logStep, logStepError } from "@/server/content-gen/shared/generation-log";
 import { readContentGenConfig } from "@/server/actions/content-gen/_settings";
+import { readKillSwitchFailSafe } from "@/server/content-gen/config-store";
 import {
   relectureExigeeParOrigine,
   relectureObligatoire,
@@ -247,9 +248,7 @@ async function runPublishPipeline(job: Job<PublishJobPayload>): Promise<void> {
   // Audit 2026-05-15 P1-8 — kill-switch hard-gate avant publish
   // (publish a un blast radius le plus élevé : Article inséré + IndexNow + ISR
   // revalidate + fact-check enqueue. Pause Will doit l'arrêter immédiatement).
-  const killSwitch = await readContentGenConfig<{ active: boolean }>("kill_switch", {
-    active: false,
-  });
+  const killSwitch = await readKillSwitchFailSafe();
   if (killSwitch.active) {
     console.log(`[content-publish-worker] kill switch active, report review ${reviewQueueId}`);
     // Constat 4 : report 15 min sans compter d'essai (une erreur épuisait les 5 essais).

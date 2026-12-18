@@ -13,6 +13,8 @@
  */
 
 import { QUALITY_LOOP_DEFAUTS } from "@/server/content-gen/quality/reglages-boucle-defauts";
+import { essaisMaximum } from "@/server/content-gen/quality/demande-humaine";
+import { appliquerDemandeHumaine } from "@/server/content-gen/quality/demande-humaine-io";
 import { verifierConditionsAvantPorte } from "@/server/content-gen/plan-365/publication-auto";
 import { Queue, Worker, type Job } from "bullmq";
 import { reporterPourCoupeCircuit } from "./lib-pause-coupe-circuit";
@@ -324,10 +326,7 @@ async function processJob(job: Job<QualityImproveJobPayload>): Promise<void> {
 
   // D2 (décision Will 2026-05-21) : 3 itérations pour guide_pilier + landing_ville,
   // 2 pour les autres types (cohérence coût/qualité).
-  const HIGH_ITERATION_TYPES = new Set<string>(["guide_pilier", "landing_ville"]);
-  const effectiveMaxAttempts = HIGH_ITERATION_TYPES.has(dbJob.contentType ?? "")
-    ? Math.max(settings.maxAttemptsAuto, 3)
-    : settings.maxAttemptsAuto;
+  const effectiveMaxAttempts = essaisMaximum(dbJob.contentType, settings.maxAttemptsAuto);
 
   if (dbJob.qualityImprovementAttempts >= effectiveMaxAttempts) {
     // Cap atteint → bascule needs_review pour décision manuelle Will
@@ -344,6 +343,9 @@ async function processJob(job: Job<QualityImproveJobPayload>): Promise<void> {
     });
     return;
   }
+
+  // Demande de modifications d'un relecteur : consigne injectée, pas de juge (cf. demande-humaine-io).
+  if (await appliquerDemandeHumaine(dbJob, getContentGenQueue())) return;
 
   // B.8 P0-3 P1.5 — LLM-as-judge review (V2).
   // Lit l'output du job, appelle reviewArticle() (gpt-4o), persiste le

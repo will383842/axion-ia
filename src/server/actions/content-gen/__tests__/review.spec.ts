@@ -42,6 +42,8 @@ vi.mock("@/lib/prisma", () => ({
       update: (args: unknown) => jobUpdateMock(args),
       updateMany: (args: unknown) => jobUpdateManyMock(args),
     },
+    // Réglages de la boucle qualité lus par requestEdits : aucune ligne = défauts.
+    contentGenConfig: { findUnique: async () => null },
     $transaction: (ops: unknown) => transactionMock(ops),
   },
 }));

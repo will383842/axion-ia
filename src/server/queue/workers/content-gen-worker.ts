@@ -42,6 +42,7 @@ import {
   replierEnRelectureHumaine,
 } from "@/server/content-gen/chaine/branchement/repli-depot-io";
 import { CREATEUR_DEPOT } from "@/server/content-gen/depot/depot";
+import { statutSortieSelonFiche } from "@/server/content-gen/quality/demande-humaine-io";
 import { chaineDoitTraiter } from "@/server/content-gen/chaine/branchement/selection";
 import {
   chaineTraiteCeJob,
@@ -2407,6 +2408,8 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
     if (rssAutoPublishRequested) nextStatus = "approved";
     else if (eligibleQualityLoop) nextStatus = "quality_improving";
     else if (fullAutoPublishRequested || plan365AutoRequested) nextStatus = "approved";
+    // Fiche `needs_edits` (demande d'un relecteur) ou illisible : ni nouvelle boucle ni publication.
+    nextStatus = await statutSortieSelonFiche(nextStatus, contentGenJobId);
 
     // Dépense de CETTE exécution (coût du job + boucle qualité). Équipe allumée, le registre est
     // cumulatif sur toutes les passes du job : on prend max(somme déclarée par cette exécution,

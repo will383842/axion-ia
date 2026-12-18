@@ -287,7 +287,7 @@ describe("launchCampaign / resumeCampaign — date de début", () => {
     const calls = mock.mock.calls as any[][];
     return calls[calls.length - 1]![0];
   }
-  const lastUpdateData = () => dernierUpdate(campaignUpdateMock).data;
+  const lastUpdateData = () => dernierUpdate(campaignUpdateManyMock).data;
 
   it("brouillon à date de début future : programmée (scheduled), sans startedAt", async () => {
     campaignFindUniqueMock.mockResolvedValue({
@@ -431,5 +431,35 @@ describe("pauseCampaign — recurringSchedule cleanup", () => {
     campaignFindUniqueMock.mockResolvedValue({ recurringSchedule: null });
     await pauseCampaign("campaign-2");
     expect(queueRemoveRepeatableMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("lot F2 — resumeCampaign gardée sur le statut lu", () => {
+  const paused = { pausedAt: null, startDate: null, startedAt: null, status: "paused" };
+
+  it("écriture gardée : where = id + statut lu", async () => {
+    campaignFindUniqueMock.mockResolvedValue(paused);
+    expect(await resumeCampaign("campaign-1")).toEqual({ ok: true });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const arg: any = campaignUpdateManyMock.mock.calls.at(-1)![0];
+    expect(arg.where).toEqual({ id: "campaign-1", status: "paused" });
+  });
+
+  it("0 ligne modifiée (annulée entre-temps) : refus renvoyé, aucun journal", async () => {
+    campaignFindUniqueMock.mockResolvedValue(paused);
+    campaignUpdateManyMock.mockResolvedValue({ count: 0 });
+    const r = await resumeCampaign("campaign-1");
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.message).toContain("Rechargez la page");
+    expect(activityLogCreateMock).not.toHaveBeenCalled();
+  });
+
+  it("campagne introuvable : refus renvoyé", async () => {
+    campaignFindUniqueMock.mockResolvedValue(null);
+    expect(await resumeCampaign("campaign-1")).toEqual({
+      ok: false,
+      message: "Cette campagne n'existe plus.",
+    });
+    expect(campaignUpdateManyMock).not.toHaveBeenCalled();
   });
 });
