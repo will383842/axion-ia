@@ -272,6 +272,21 @@ describe("chargement des retouches", () => {
     expect(f.raw["bodyHtml"]).toBe("<p>Ancien</p>");
   });
 
+  it("un article créé entre l'aperçu et l'écriture : l'aperçu passait, l'application refuse sans rien écrire", async () => {
+    const f = fiche("a");
+    const publies: string[] = [];
+    const { db, ecritures } = monde([f], publies);
+    const apercu = await apercevoirRetouches(db, [retouche("a")]);
+    expect(apercu.sansProbleme).toBe(true);
+    publies.push("job-a"); // la publication a lieu entre les deux
+    const r = await appliquerRetouches(db, [retouche("a")]);
+    expect(r.ecrites).toBe(0);
+    expect(r.sansProbleme).toBe(false);
+    expect(r.lignes[0]!.probleme).toMatch(/publiée/);
+    expect(ecritures.jobs).toBe(0);
+    expect(f.raw["bodyHtml"]).toBe("<p>Ancien</p>");
+  });
+
   it("refuse une fiche non approuvée ou déjà promue", async () => {
     const { db, ecritures } = monde([
       fiche("a", { status: "pending" }),
