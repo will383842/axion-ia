@@ -16,7 +16,7 @@
  * l'admin voie que rien n'a été perdu à la lecture du fichier.
  */
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { analyserReleveAction } from "@/server/actions/qualiopi/rapprochement";
 import type { AnalyseReleveResult, LigneReleveDto } from "@/server/actions/qualiopi/rapprochement";
@@ -81,8 +81,12 @@ export function RapprochementReleve(): React.ReactElement {
     });
   }
 
+  // Un identifiant de saisie par ligne de relevé, conservé tant que l'encaissement n'a pas abouti.
+  const idsSaisie = useRef<Record<string, string>>({});
+
   function rapprocher(ligne: LigneReleveDto, factureId: string) {
     const cle = cleLigne(ligne);
+    const clientRequestId = (idsSaisie.current[cle] ??= crypto.randomUUID());
     setErreursLigne((prev) => {
       if (!(cle in prev)) return prev;
       const reste: Record<string, string> = { ...prev };
@@ -95,6 +99,7 @@ export function RapprochementReleve(): React.ReactElement {
         montantCents: ligne.montantCents,
         paidAt: ligne.dateIso,
         mode: "manual_wire",
+        clientRequestId,
         reference: ligne.reference ?? ligne.contrepartie,
       });
       setAConfirmer(null);
@@ -102,6 +107,7 @@ export function RapprochementReleve(): React.ReactElement {
         setErreursLigne((prev) => ({ ...prev, [cle]: res.error }));
         return;
       }
+      delete idsSaisie.current[cle];
       setEncaissees((prev) => new Set(prev).add(cle));
       router.refresh();
     });

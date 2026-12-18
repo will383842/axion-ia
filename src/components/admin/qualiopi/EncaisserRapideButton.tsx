@@ -71,6 +71,8 @@ export function EncaisserRapideButton({
   const [paidAt, setPaidAt] = useState<string>(todayInput());
   const [mode, setMode] = useState<"manual_wire" | "manual_cash">("manual_wire");
   const [reference, setReference] = useState<string>("");
+  // Identifiant de saisie : stable pendant toute la soumission (un double clic rejoue le même).
+  const [clientRequestId] = useState<string>(() => crypto.randomUUID());
 
   function confirmer() {
     setErreur(null);
@@ -89,6 +91,7 @@ export function EncaisserRapideButton({
         montantCents: cents,
         paidAt,
         mode,
+        clientRequestId,
         ...(reference.trim() !== "" ? { reference: reference.trim() } : {}),
       });
       if ("error" in res) {

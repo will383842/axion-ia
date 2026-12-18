@@ -70,6 +70,7 @@ const paiement = {
   montantCents: 120_000,
   paidAt: new Date("2026-06-01T10:00:00.000Z"),
   mode: "manual_wire" as const,
+  clientRequestId: "6f1c2d3e-0000-4000-8000-00000000000a",
 };
 
 function connecteComme(role: string): void {

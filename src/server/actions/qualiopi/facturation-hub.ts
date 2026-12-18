@@ -29,6 +29,7 @@ import {
   genererFactureLibre,
   genererAvoirFacture,
   enregistrerPaiementFacture,
+  garderUnSeulAcompte,
 } from "@/server/qualiopi/financements/facture-libre";
 import {
   transitionnerDossier,
@@ -39,7 +40,9 @@ import {
 import {
   dateDepartDansLePasse,
   planifierFacturationDevis,
+  estFactureAcompte,
 } from "@/server/qualiopi/financements/facture-libre-pur";
+import type { Prisma } from "@prisma/client";
 import {
   factureCommissionneeParApporteur,
   MESSAGE_AVOIR_COMMISSION,
@@ -233,7 +236,7 @@ export async function genererFactureDepuisDevisAction(
       client: { select: { type: true } },
       facturesFormation: {
         where: { statut: { not: "annulee" }, avoirDeId: null },
-        select: { numero: true, montantHtCents: true, montantTvaCents: true },
+        select: { numero: true, montantHtCents: true, montantTvaCents: true, lignes: true },
       },
     },
   });
@@ -310,6 +313,9 @@ export async function genererFactureDepuisDevisAction(
     montantHtCents: f.montantHtCents,
     tauxEffectifPercent:
       f.montantHtCents > 0 ? Math.round((f.montantTvaCents / f.montantHtCents) * 100) : 0,
+    // Un devis à formules s'échelonne légitimement en plusieurs acomptes (paliers de l'échéancier,
+    // déjà bornés par `lirePalierSuivant`) : la règle « un seul acompte » ne vaut pas pour lui.
+    estAcompte: !devisAFormules && estFactureAcompte(f.lignes),
   }));
 
   // ── Art. L6353-6 — plafond de l'acompte demandé à un PARTICULIER ──
@@ -420,6 +426,13 @@ export async function genererFactureDepuisDevisAction(
       lignes: plan.lignes,
       devisId: devis.id,
       ...(devis.refClient !== null ? { refClient: devis.refClient } : {}),
+      // Deux clics simultanés : la lecture ci-dessus ne voit pas l'acompte que l'autre clic est en
+      // train de créer. On verrouille le devis et on relit DANS la transaction de création.
+      ...(plan.estAcompte && !devisAFormules
+        ? {
+            gardeAvantCreation: (tx: Prisma.TransactionClient) => garderUnSeulAcompte(tx, devis.id),
+          }
+        : {}),
     });
     await logQualiopiActivity({
       action: plan.estAcompte ? "facturation.devis.facturer_acompte" : "facturation.devis.facturer",
@@ -518,6 +531,10 @@ const EnregistrerPaiementSchema = z.object({
   mode: z.enum(["manual_wire", "manual_check", "manual_cash"]),
   reference: z.string().max(120).optional(),
   notes: z.string().max(2000).optional(),
+  /** uuid tiré à l'ouverture du formulaire : un renvoi du même envoi ne double pas l'encaissement. */
+  clientRequestId: z.string().uuid(),
+  /** Confirmation explicite d'un montant supérieur au reste dû. */
+  tropPercu: z.boolean().optional(),
 });
 
 export async function enregistrerPaiementFactureAction(
@@ -549,6 +566,8 @@ export async function enregistrerPaiementFactureAction(
       ...(input.reference !== undefined ? { reference: input.reference } : {}),
       ...(input.notes !== undefined ? { notes: input.notes } : {}),
       recordedByAdminId: session.userId,
+      clientRequestId: input.clientRequestId,
+      ...(input.tropPercu === true ? { tropPercu: true } : {}),
     });
     await logQualiopiActivity({
       action: "facturation.paiement.enregistrer",

@@ -161,6 +161,27 @@ export interface FactureLieeResume {
   montantHtCents: number;
   /** Taux de TVA effectivement FACTURÉ (dérivé de montantTva/montantHt). */
   tauxEffectifPercent: number;
+  /** Vrai si cette facture est une facture d'ACOMPTE (libellé de la 1re ligne : « Acompte… »). */
+  estAcompte?: boolean;
+}
+
+/**
+ * Une facture est « d'acompte » quand le libellé de sa PREMIÈRE ligne commence par « Acompte »
+ * (c'est ce que pose `planifierFacturationDevis`). Les lignes « Acompte déjà facturé — … » d'un
+ * solde sont en fin de facture : elles ne comptent pas.
+ */
+export function estFactureAcompte(lignes: unknown): boolean {
+  if (!Array.isArray(lignes) || lignes.length === 0) return false;
+  const premiere = lignes[0] as { designation?: unknown } | null;
+  return (
+    typeof premiere?.designation === "string" &&
+    premiere.designation.trim().toLowerCase().startsWith("acompte")
+  );
+}
+
+/** Message admin quand un devis porte déjà une facture d'acompte active. */
+export function messageAcompteDejaFacture(numero: string): string {
+  return `Ce devis a déjà une facture d'acompte (${numero}). Une seule facture d'acompte par devis : annulez-la d'abord si elle est erronée, ou facturez le solde.`;
 }
 
 export type PlanFacturationDevis =
@@ -209,6 +230,10 @@ export function planifierFacturationDevis(input: {
   const tauxUniforme = tauxExplicites.size === 1 ? [...tauxExplicites][0] : undefined;
 
   if (input.acomptePercent !== undefined) {
+    const acompteExistant = input.facturesLiees.find((f) => f.estAcompte === true);
+    if (acompteExistant) {
+      return { ok: false, erreur: messageAcompteDejaFacture(acompteExistant.numero) };
+    }
     if (tauxExplicites.size > 1) {
       return {
         ok: false,
