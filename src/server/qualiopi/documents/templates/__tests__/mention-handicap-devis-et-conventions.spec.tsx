@@ -108,14 +108,12 @@ const devis: DevisData = {
   lignes: [
     { designation: "Formation IA appliquée — 2 jours", quantite: 1, prixUnitaireHtCents: 280000 },
   ],
+  activite: "formation",
   regimeTva: "exoneration_261",
 };
 
 const MENTION =
   "Situation de handicap : notre référent handicap étudie avec vous, avant la formation, les adaptations possibles (supports, rythme, accès, modalités). Contact : handicap@axion-ia.com.";
-
-// Le devis peut porter une prestation hors formation : sa mention dit « avant l'intervention ».
-const MENTION_DEVIS = MENTION.replace("avant la formation", "avant l'intervention");
 
 const PIECES: ReadonlyArray<readonly [string, () => string]> = [
   ["devis", () => collectPdfTextNormalized(React.createElement(DevisPdf, { data: devis }))],
@@ -141,8 +139,8 @@ describe.each(PIECES)("%s — mention handicap", (_nom, texte) => {
     expect(t).toMatch(/adaptations? possibles?/);
   });
 
-  it("porte le texte exact (devis : « avant l'intervention », conventions : « avant la formation »)", () => {
-    expect(texte()).toContain(_nom === "devis" ? MENTION_DEVIS : MENTION);
+  it("porte le texte exact, identique sur les trois pièces", () => {
+    expect(texte()).toContain(MENTION);
   });
 });
 
@@ -159,5 +157,46 @@ describe("mention handicap — cohérence", () => {
     // porte la mention, est archivée.
     expect(GABARIT_VERSIONS.convention).toBeGreaterThanOrEqual(6);
     expect(GABARIT_VERSIONS.convention_tripartite).toBeGreaterThanOrEqual(6);
+  });
+});
+
+describe("devis sans formation — mention handicap neutre", () => {
+  const texteAudit = (): string =>
+    collectPdfTextNormalized(
+      React.createElement(DevisPdf, {
+        data: {
+          ...devis,
+          activite: "audit",
+          lignes: [
+            { designation: "Audit de maturité IA", quantite: 1, prixUnitaireHtCents: 90000 },
+          ],
+        },
+      }),
+    );
+
+  it("dit « avant l'intervention », sans « avant la formation »", () => {
+    const t = texteAudit();
+    expect(t).toContain(MENTION.replace("avant la formation", "avant l'intervention"));
+    expect(t).not.toContain("avant la formation");
+  });
+
+  it("un devis d'audit qui porte une ligne d'offre de formation garde le texte d'origine", () => {
+    const t = collectPdfTextNormalized(
+      React.createElement(DevisPdf, {
+        data: {
+          ...devis,
+          activite: "audit",
+          lignes: [
+            {
+              designation: "Atelier",
+              quantite: 1,
+              prixUnitaireHtCents: 90000,
+              offreCode: "AXI-OFF-001",
+            },
+          ],
+        },
+      }),
+    );
+    expect(t).toContain(MENTION);
   });
 });

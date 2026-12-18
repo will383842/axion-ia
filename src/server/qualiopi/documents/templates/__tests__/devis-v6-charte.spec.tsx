@@ -57,6 +57,7 @@ const BASE: DevisData = {
     { designation: "Atelier IA — 2 jours", quantite: 1, prixUnitaireHtCents: 280000 },
     { designation: "Audit de maturité IA", quantite: 2, prixUnitaireHtCents: 90000 },
   ],
+  activite: "formation",
   regimeTva: "assujetti",
   tauxTvaStandardPercent: 20,
 };
@@ -194,7 +195,7 @@ describe("v6 — les phrases qui engagent sont reprises MOT POUR MOT", () => {
     "Conditions du devis",
     "Devis gratuit, valable jusqu'au 05/12/2026. Au-delà de cette date, les conditions (tarifs, disponibilités) sont susceptibles d'être révisées.",
     CGV("https://www.axion-ia.com", true),
-    "Situation de handicap : notre référent handicap étudie avec vous, avant l'intervention, les adaptations possibles (supports, rythme, accès, modalités). Contact : handicap@axion-ia.com.",
+    "Situation de handicap : notre référent handicap étudie avec vous, avant la formation, les adaptations possibles (supports, rythme, accès, modalités). Contact : handicap@axion-ia.com.",
     "Bon pour accord",
     "Le client accepte le présent devis dans son intégralité : désignations, quantités, prix unitaires, taux de TVA et totaux ci-dessus, ainsi que les Conditions générales de vente rappelées ci-dessus, dont il reconnaît avoir pris connaissance.",
     "Pour le client",
@@ -214,9 +215,7 @@ describe("v6 — les phrases qui engagent sont reprises MOT POUR MOT", () => {
       const v6 = texteV6(data);
       for (const p of phrases) {
         const attendu = p.replace(/\s+/g, " ");
-        // Seul écart voulu depuis (v7, 18/12/2026) : « avant l'intervention » ; la v5 dit « avant la formation ».
-        const attenduV5 = attendu.replace("avant l'intervention", "avant la formation");
-        expect(v5, `absente de la v5 (liste fausse) : ${p}`).toContain(attenduV5);
+        expect(v5, `absente de la v5 (liste fausse) : ${p}`).toContain(attendu);
         expect(v6, `changée en v6 : ${p}`).toContain(attendu);
       }
     });

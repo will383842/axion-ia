@@ -111,9 +111,9 @@ const EMPREINTES: Readonly<
     // (v5 — 17/11/2026 : bloc « Conditions particulières », sha d6eb37c8… : voir EMPREINTES_ARCHIVES.)
     // Taux de TVA décimaux à la française (« 5,5 % », 18/11/2026) : v6 PAS ENCORE EN LIGNE,
     // aucun exemplaire signé sous v6 → empreinte reportée SANS incrément (version 6 conservée).
-    // v7 — 18/12/2026 : mention handicap « avant l'intervention » (et non « avant la formation »),
+    // v7 — 18/12/2026 : mention handicap conditionnelle (« avant la formation » si le devis porte de la formation, sinon « avant l'intervention »),
     // un devis pouvant porter une prestation hors formation ; v6 archivée (`archives/devis.v6.tsx`).
-    sha: "1d6e3d3b585416abb2dff36b5cff010846bcaca3ba2bdad52f525ea6df1872fc",
+    sha: "be63cada01b1289eebd193a8d645035e01a9f8a0ca819ba5e0a92666f66ec832",
     version: 7,
   },
   convention: {

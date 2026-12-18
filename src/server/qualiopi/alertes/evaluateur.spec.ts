@@ -2543,6 +2543,8 @@ describe("evaluerAlertes — devis_signe_convention", () => {
               {
                 id: "d-signe",
                 numero: "AXI-DEV-2026-021",
+                activite: "formation",
+                lignes: [],
                 acceptedAt: new Date("2026-08-01T10:00:00Z"),
                 client: { raisonSociale: "INVEST SUN" },
               },
@@ -2573,47 +2575,62 @@ describe("evaluerAlertes — devis_signe_convention", () => {
     expect(where["coachingSessions"]).toEqual({ none: {} });
   });
 
-  it("🔴 ne vise QUE les devis de formation, hors mission d'audit (audit, intégration, abonnement… : aucune convention)", async () => {
-    await evaluerAlertes();
+  const devisAcceptes = (
+    liste: Array<{ id: string; activite: string | null; lignes: unknown }>,
+  ): void => {
+    mp.devis.findMany.mockImplementation((args: { where: { statut: string } }) =>
+      Promise.resolve(
+        args.where.statut === "accepte"
+          ? liste.map((d) => ({
+              ...d,
+              numero: d.id,
+              acceptedAt: null,
+              client: { raisonSociale: "Client test" },
+            }))
+          : [],
+      ),
+    );
+  };
+  const ciblesAlerte = async (): Promise<string[]> =>
+    (await evaluerAlertes())
+      .filter((x) => x.code === "devis_signe_convention")
+      .map((a) => a.cibleId as string);
+
+  it("🔴 part pour un devis de formation, sans session ni parcours", async () => {
+    devisAcceptes([{ id: "d-form", activite: "formation", lignes: [] }]);
+    expect(await ciblesAlerte()).toEqual(["d-form"]);
+  });
+
+  it("🔴 part pour un devis 1-to-1 (activité un_a_un), coachingSessions none rétabli", async () => {
+    devisAcceptes([{ id: "d-1to1", activite: "un_a_un", lignes: [] }]);
+    expect(await ciblesAlerte()).toEqual(["d-1to1"]);
     const call = mp.devis.findMany.mock.calls.find(
       (c) => (c[0] as { where: { statut?: string } }).where.statut === "accepte",
     );
     const where = (call![0] as { where: Record<string, unknown> }).where;
-    expect(where["activite"]).toBe("formation");
-    expect(where["auditMissions"]).toEqual({ none: {} });
+    expect(where["coachingSessions"]).toEqual({ none: {} });
   });
 
-  it("le filtre, appliqué à des devis réels, laisse passer la formation sans session et écarte l'audit", async () => {
-    const devis = [
-      { id: "d-form", activite: "formation", sessions: 0, coaching: 0, audits: 0 },
-      { id: "d-form-planifiee", activite: "formation", sessions: 1, coaching: 0, audits: 0 },
-      { id: "d-audit", activite: "audit", sessions: 0, coaching: 0, audits: 0 },
-      { id: "d-audit-mission", activite: "formation", sessions: 0, coaching: 0, audits: 1 },
-    ];
-    mp.devis.findMany.mockImplementation(
-      (args: { where: { statut: string; activite?: string; sessions?: unknown } }) => {
-        if (args.where.statut !== "accepte") return Promise.resolve([]);
-        const w = args.where as unknown as Record<string, unknown>;
-        return Promise.resolve(
-          devis
-            .filter(
-              (d) =>
-                (w["activite"] === undefined || w["activite"] === d.activite) &&
-                (w["sessions"] === undefined || d.sessions === 0) &&
-                (w["coachingSessions"] === undefined || d.coaching === 0) &&
-                (w["auditMissions"] === undefined || d.audits === 0),
-            )
-            .map((d) => ({
-              id: d.id,
-              numero: d.id,
-              acceptedAt: null,
-              client: { raisonSociale: "Client test" },
-            })),
-        );
+  it("🔴 part pour un devis d'audit qui porte une ligne de formation (offre du catalogue)", async () => {
+    devisAcceptes([
+      {
+        id: "d-mixte",
+        activite: "audit",
+        lignes: [{ designation: "Atelier", offreCode: "AXI-OFF-001" }],
       },
-    );
-    const alertes = (await evaluerAlertes()).filter((x) => x.code === "devis_signe_convention");
-    expect(alertes.map((a) => a.cibleId)).toEqual(["d-form"]);
+      { id: "d-nature", activite: "implementation", lignes: [{ nature: "journee" }] },
+    ]);
+    expect(await ciblesAlerte()).toEqual(["d-mixte", "d-nature"]);
+  });
+
+  it("🔴 ne part PAS pour un devis audit / implémentation / site web sans ligne de formation", async () => {
+    devisAcceptes([
+      { id: "d-audit", activite: "audit", lignes: [{ designation: "Audit" }] },
+      { id: "d-impl", activite: "implementation", lignes: [] },
+      { id: "d-site", activite: "site_web", lignes: [{ designation: "Site" }] },
+      { id: "d-sans", activite: null, lignes: null },
+    ]);
+    expect(await ciblesAlerte()).toEqual([]);
   });
 });
 

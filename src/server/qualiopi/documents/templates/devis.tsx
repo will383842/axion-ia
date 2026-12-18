@@ -55,6 +55,7 @@ import {
   type RegimeTva,
 } from "@/server/qualiopi/legal/tva";
 import type { VueFormule, VueFormules } from "@/server/qualiopi/devis/vue-formules";
+import { devisContientFormation } from "@/server/qualiopi/devis/contient-formation";
 import type { ChoixImprimable } from "@/server/qualiopi/devis/choix-exemplaire";
 
 const G = T.graisses;
@@ -231,6 +232,13 @@ export interface ClientDevis {
   email?: string;
 }
 
+/** Ligne de devis : référence facultative à une offre du catalogue (formation). */
+export type LigneDevis = LigneFacture & {
+  offreCode?: string;
+  offreTierId?: string;
+  nature?: string;
+};
+
 export interface DevisData {
   numero: string;
   dateEmission: string;
@@ -240,7 +248,9 @@ export interface DevisData {
   refClient?: string;
   identite: OrganismeIdentite;
   client: ClientDevis;
-  lignes: LigneFacture[];
+  lignes: LigneDevis[];
+  /** Code d'activité du devis (`formation`, `un_a_un`, `audit`…) — pilote la mention handicap. */
+  activite?: string;
   /**
    * Devis à formules (v3) : vue prête à imprimer des formules A et/ou B. ABSENTE = mise en
    * page historique (détail des prestations + totaux), inchangée.
@@ -764,9 +774,9 @@ export function DevisPdf({ data }: { data: DevisData }): React.ReactElement {
           {/* L15 (NC12, indicateur 26) — le référent handicap et la possibilité
               d'adaptation figurent sur la pièce que le client lit et signe. */}
           <Text style={styles.legalLine}>
-            {
-              "Situation de handicap : notre référent handicap étudie avec vous, avant l'intervention, les adaptations possibles (supports, rythme, accès, modalités). Contact : handicap@axion-ia.com."
-            }
+            {devisContientFormation({ activite: data.activite, lignes: data.lignes })
+              ? "Situation de handicap : notre référent handicap étudie avec vous, avant la formation, les adaptations possibles (supports, rythme, accès, modalités). Contact : handicap@axion-ia.com."
+              : "Situation de handicap : notre référent handicap étudie avec vous, avant l'intervention, les adaptations possibles (supports, rythme, accès, modalités). Contact : handicap@axion-ia.com."}
           </Text>
         </EncadreDoux>
 

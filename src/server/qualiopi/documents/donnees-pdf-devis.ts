@@ -239,6 +239,7 @@ export function donneesPdfDevis(
     regimeTva,
     tauxTvaStandardPercent: tauxStandard,
     ...(devis.refClient !== null ? { refClient: devis.refClient } : {}),
+    ...(devis.activite !== null ? { activite: devis.activite } : {}),
     ...(devis.activite !== null ? { activiteLabel: ACTIVITE_LABELS[devis.activite] } : {}),
     ...(certifie && financementLabel !== undefined ? { financementSuggere: financementLabel } : {}),
     // Sous-lot 8G — les montants d'estimation ne partent au PDF que si la
