@@ -22,12 +22,14 @@
  *    (`|| true`, `|| :`, `; true`, `set +e`…) (revue sécurité, D2).
  *
  * 2026-10-10 — la suite est découpée en 4 morceaux parallèles
- * (`gate-a-couverture-morceau`, `--shard=N/4`, 3 avant le 13/12 : le morceau 3/3 durait 21 min), fusionnés par
+ * (`gate-a-couverture-morceau`, 3 avant le 13/12 ; depuis le 2026-12-18 répartis par DURÉE via
+ * scripts/ci/couverture-morceaux.json, plus de `--shard=N/4` qui découpait dans l'ordre : 919/828/783/1056 s), fusionnés par
  * « Gate A · couverture » (`vitest run --merge-reports --coverage`), qui
  * applique les seuils de vitest.config.ts à la couverture FUSIONNÉE. Ce fichier
  * verrouille en plus :
- *  - que la matrice couvre EXACTEMENT 1/4, 2/4, 3/4 et 4/4 (un morceau oublié =
- *    un tiers de la suite qui ne tourne plus, en vert) ;
+ *  - que la matrice couvre EXACTEMENT les morceaux 1, 2, 3 et 4, et que chaque fichier de test soit
+ *    dans un seul morceau (un morceau ou un fichier oublié = une part de la suite qui ne tourne plus,
+ *    en vert ; un doublon = du temps perdu) ;
  *  - que le job de fusion attende la matrice, tourne TOUJOURS (`always()`) et
  *    rougisse si elle n'est pas `success` (échec, annulation ou saut) ;
  *  - que les seuils ne soient surchargés QUE dans les morceaux, jamais à la
@@ -41,6 +43,13 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 
 import { describe, expect, it } from "vitest";
+
+import {
+  FICHIER_REPARTITION,
+  TOTAL,
+  fichiersDeTest,
+  repartir,
+} from "../../../scripts/ci/couverture-morceaux.mjs";
 
 import { codeYaml, corpsDuJob } from "./lire-un-workflow";
 
@@ -76,14 +85,18 @@ function etapeAutour(corps: string, ligne: string): string {
   return lignes.slice(debut, fin).join("\n");
 }
 
-describe("la suite Vitest tourne une fois, en 3 morceaux fusionnés par « Gate A · couverture »", () => {
+describe("la suite Vitest tourne une fois, en 4 morceaux fusionnés par « Gate A · couverture »", () => {
   const ci = codeYaml(CI);
   const morceaux = corpsDuJob(ci, "gate-a-couverture-morceau");
   const couverture = corpsDuJob(ci, "gate-a-couverture");
   const gateA = corpsDuJob(ci, "gate-a");
 
+  // 2026-12-18 : la liste des fichiers de chaque morceau vient de scripts/ci/couverture-morceaux.json
+  // (équilibrage par durée), lue par scripts/ci/couverture-morceaux.mjs ; plus de `--shard`.
   const LANCE_UN_MORCEAU =
-    "pnpm test:coverage --shard=${{ matrix.shard }}/4 --reporter=default --reporter=blob --outputFile.blob=rapports-blob/blob-${{ matrix.shard }}-4.json --coverage.thresholds.statements=0 --coverage.thresholds.branches=0 --coverage.thresholds.functions=0 --coverage.thresholds.lines=0 --coverage.reporter=text-summary";
+    'pnpm test:coverage "${FICHIERS[@]}" --reporter=default --reporter=blob --outputFile.blob=rapports-blob/blob-${{ matrix.shard }}-4.json --coverage.thresholds.statements=0 --coverage.thresholds.branches=0 --coverage.thresholds.functions=0 --coverage.thresholds.lines=0 --coverage.reporter=text-summary';
+  const LISTE_DU_MORCEAU =
+    "mapfile -t FICHIERS < <(node scripts/ci/couverture-morceaux.mjs ${{ matrix.shard }})";
   const FUSIONNE = "pnpm exec vitest run --merge-reports=rapports-blob --coverage";
   // CONTRÔLE ALLÉGÉ (2026-12-17) : job `tests-cibles`, PR « pages seulement » seulement. Sans
   // couverture : le verdict exige son succès, et la couverture globale reste celle du quotidien.
@@ -97,13 +110,17 @@ describe("la suite Vitest tourne une fois, en 3 morceaux fusionnés par « Gate 
     expect(couverture).toMatch(/^\s+name:\s+Gate A · couverture\s*$/m);
   });
 
-  it("la matrice lance pnpm test:coverage en morceaux 1/4, 2/4, 3/4, 4/4, et c'est le seul lancement de la suite", () => {
+  it("la matrice lance pnpm test:coverage sur la liste de fichiers des morceaux 1 à 4, et c'est le seul lancement de la suite", () => {
     expect(morceaux, `🔴 job « gate-a-couverture-morceau » introuvable dans ${CI}`).not.toBeNull();
     expect(morceaux).toMatch(/^ {8}shard: \[1, 2, 3, 4\]\s*$/m);
     expect(morceaux).toMatch(/^ {6}fail-fast: false\s*$/m);
     expect(
       lignesQuiLancentVitest(morceaux!).map((l) => l.replace(/^(?:-\s+)?run:\s*/, "")),
     ).toEqual([LANCE_UN_MORCEAU]);
+    expect(morceaux).not.toMatch(/--shard/);
+    expect(morceaux).toContain(LISTE_DU_MORCEAU);
+    // Une liste vide ne doit pas lancer `vitest run` SANS filtre : ce serait la suite entière, ×4.
+    expect(morceaux).toContain('test "${#FICHIERS[@]}" -gt 0');
     expect(
       lignesQuiLancentVitest(ci)
         .map((l) => l.replace(/^(?:-\s+)?run:\s*/, ""))
@@ -216,5 +233,57 @@ describe("la suite Vitest tourne une fois, en 3 morceaux fusionnés par « Gate 
 
   it("AVALE_L_ECHEC laisse passer la commande nue", () => {
     expect("run: pnpm test:coverage").not.toMatch(AVALE_L_ECHEC);
+  });
+});
+
+describe("la répartition des fichiers de test entre les 4 morceaux (scripts/ci/couverture-morceaux.json)", () => {
+  const existants = fichiersDeTest();
+  const repartition = JSON.parse(readFileSync(FICHIER_REPARTITION, "utf8")) as {
+    total: number;
+    morceaux: { fichiers: Record<string, number> }[];
+  };
+  const morceaux = repartir(existants, repartition);
+
+  it("compte EXACTEMENT 4 morceaux", () => {
+    expect(TOTAL).toBe(4);
+    expect(repartition.total).toBe(4);
+    expect(repartition.morceaux).toHaveLength(4);
+    expect(morceaux).toHaveLength(4);
+    for (const m of morceaux) expect(m.length).toBeGreaterThan(0);
+  });
+
+  it("chaque fichier de test est dans UN seul morceau : ni oubli, ni doublon", () => {
+    expect(existants.length).toBeGreaterThan(1000);
+    const tous = morceaux.flat();
+    expect(new Set(tous).size, "🔴 un fichier est dans deux morceaux").toBe(tous.length);
+    expect([...tous].sort()).toEqual([...existants].sort());
+  });
+
+  it("un fichier absent de la liste est attribué automatiquement, de façon déterministe", () => {
+    const nouveau = "tests/unit/ci/zz-nouveau-test-fictif.spec.ts";
+    const avec = repartir([...existants, nouveau], repartition);
+    expect(avec.flat().filter((f) => f === nouveau)).toHaveLength(1);
+    expect(avec.flat()).toHaveLength(existants.length + 1);
+    expect(repartir([...existants, nouveau], repartition)).toEqual(avec);
+  });
+
+  it("un fichier supprimé du dépôt mais resté dans le JSON est ignoré", () => {
+    const sans = repartir(existants.slice(1), repartition);
+    expect(sans.flat()).toHaveLength(existants.length - 1);
+  });
+
+  it("aucun chemin n'est un fragment d'un autre (Vitest filtre par sous-chaîne)", () => {
+    const ensemble = new Set(existants);
+    const fautifs = existants.filter((f) =>
+      existants.some((g) => g !== f && g.endsWith(`/${f}`) && ensemble.has(g)),
+    );
+    expect(fautifs).toEqual([]);
+  });
+
+  it("les durées sont équilibrées : le plus lourd ne dépasse pas le plus léger de plus de 5 %", () => {
+    const charges = repartition.morceaux.map((m) =>
+      Object.values(m.fichiers).reduce((a, b) => a + b, 0),
+    );
+    expect(Math.max(...charges) / Math.min(...charges)).toBeLessThan(1.05);
   });
 });
