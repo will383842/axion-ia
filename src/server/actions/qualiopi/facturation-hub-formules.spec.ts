@@ -18,6 +18,7 @@ const h = vi.hoisted(() => ({
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    $transaction: async (fn: (tx: unknown) => unknown) => fn({}),
     devis: { findUnique: (...a: unknown[]) => h.devisFind(...a) },
     documentSignature: { findMany: vi.fn().mockResolvedValue([]) },
     planRecurrent: {
@@ -36,6 +37,7 @@ vi.mock("@/server/qualiopi/financements/facture-libre", () => ({
   genererFactureLibre: (...a: unknown[]) => h.genererFactureLibre(...a),
   genererAvoirFacture: vi.fn(),
   enregistrerPaiementFacture: vi.fn(),
+  garderUnSeulAcompte: vi.fn(async () => undefined),
 }));
 vi.mock("@/server/qualiopi/financements/dossier-financement", () => ({
   transitionnerDossier: vi.fn(),

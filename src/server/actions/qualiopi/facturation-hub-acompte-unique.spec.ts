@@ -9,11 +9,17 @@ const h = vi.hoisted(() => ({
   devisFind: vi.fn(),
   genererFactureLibre: vi.fn(),
   garde: vi.fn(),
+  txOpts: vi.fn(),
+  tx: { marqueur: "tx" },
 }));
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     devis: { findUnique: (...a: unknown[]) => h.devisFind(...a) },
+    $transaction: async (fn: (tx: unknown) => unknown, opts?: unknown) => {
+      h.txOpts(opts);
+      return fn(h.tx);
+    },
     documentSignature: { findMany: vi.fn().mockResolvedValue([]) },
   },
 }));
@@ -74,28 +80,33 @@ describe("deuxième acompte sur un devis", () => {
     expect(h.genererFactureLibre).not.toHaveBeenCalled();
   });
 
-  it("le premier acompte passe, avec une garde sous verrou transmise à la création", async () => {
+  it("le premier acompte passe : garde sous verrou du devis, PUIS création, dans la même transaction englobante", async () => {
     h.devisFind.mockResolvedValue(devis());
+    const ordre: string[] = [];
+    h.garde.mockImplementation(async () => void ordre.push("garde"));
+    h.genererFactureLibre.mockImplementation(async () => {
+      ordre.push("creation");
+      return { factureId: "f", numero: "N", chorusProRequis: false };
+    });
     const r = await genererFactureDepuisDevisAction({ devisId: DEVIS_ID, acomptePercent: 30 });
     expect(r).toHaveProperty("data");
-    expect(h.genererFactureLibre.mock.calls[0]?.[0]).toHaveProperty("gardeAvantCreation");
+    expect(h.garde).toHaveBeenCalledWith(h.tx, DEVIS_ID);
+    expect(ordre).toEqual(["garde", "creation"]);
+    expect(h.txOpts).toHaveBeenCalledWith(expect.objectContaining({ timeout: 120_000 }));
   });
 
-  it("🔴 course : la garde sous verrou du devis est celle qui s'exécute dans la transaction de création", async () => {
+  it("🔴 course : si la garde refuse (l'autre clic a créé l'acompte), rien n'est créé et le message est rendu", async () => {
     h.devisFind.mockResolvedValue(devis());
-    await genererFactureDepuisDevisAction({ devisId: DEVIS_ID, acomptePercent: 30 });
-    const garde = h.genererFactureLibre.mock.calls[0]?.[0].gardeAvantCreation as (
-      tx: unknown,
-    ) => Promise<void>;
-    const tx = {};
-    await garde(tx);
-    expect(h.garde).toHaveBeenCalledWith(tx, DEVIS_ID);
+    h.garde.mockRejectedValue(new Error("Ce devis a déjà une facture d'acompte (AXI-FACT-9)."));
+    const r = await genererFactureDepuisDevisAction({ devisId: DEVIS_ID, acomptePercent: 30 });
+    expect(r).toMatchObject({ error: expect.stringContaining("AXI-FACT-9") });
+    expect(h.genererFactureLibre).not.toHaveBeenCalled();
   });
 
   it("un solde (sans acompte demandé) n'est pas concerné", async () => {
     h.devisFind.mockResolvedValue(devis([acompte]));
     const r = await genererFactureDepuisDevisAction({ devisId: DEVIS_ID });
     expect(r).toHaveProperty("data");
-    expect(h.genererFactureLibre.mock.calls[0]?.[0]).not.toHaveProperty("gardeAvantCreation");
+    expect(h.garde).not.toHaveBeenCalled();
   });
 });

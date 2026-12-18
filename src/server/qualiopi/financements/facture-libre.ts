@@ -93,12 +93,6 @@ export interface GenererFactureLibreInput {
   destinataire?: FactureFormationDestinataire;
   /** Période/date de réalisation affichée sur le PDF (art. 242 nonies A CGI). */
   periodePrestation?: string;
-  /**
-   * Garde exécutée DANS la transaction de création, avant l'insertion (elle peut verrouiller une
-   * ligne et lever une erreur). Présente ⇒ la création a toujours sa propre transaction, quel que
-   * soit l'état du canal partenaires : sans cela le verrou ne tiendrait pas jusqu'au `create`.
-   */
-  gardeAvantCreation?: (tx: Prisma.TransactionClient) => Promise<void>;
 }
 
 export interface GenererFactureLibreResult {
@@ -221,45 +215,35 @@ export async function genererFactureLibre(
     try {
       // INT-T05 : l'émission et `facture.emise` vivent et meurent ensemble. Une collision de
       // numéro (P2002) annule la transaction entière, et la reprise en ouvre une neuve.
-      const facture = await transactionFaitFacturation(
-        prisma,
-        async (tx) => {
-          await input.gardeAvantCreation?.(tx);
-          const creee = await tx.factureFormation.create({
-            data: {
-              numero,
-              activite: input.activite,
-              clientId: client.id,
-              ...(input.devisId !== undefined ? { devisId: input.devisId } : {}),
-              ...(input.auditMissionId !== undefined
-                ? { auditMissionId: input.auditMissionId }
-                : {}),
-              ...(input.refClient !== undefined ? { refClient: input.refClient } : {}),
-              destinataire: input.destinataire ?? "entreprise",
-              destinataireNom: client.raisonSociale,
-              ...(client.siret !== null ? { destinataireSiret: client.siret } : {}),
-              ...(client.tvaIntracom !== null
-                ? { destinataireTvaIntracom: client.tvaIntracom }
-                : {}),
-              ...(destinataireAdresse !== undefined ? { destinataireAdresse } : {}),
-              montantHtCents: totaux.totalHtCents,
-              tvaExoneree: totaux.totalTvaCents === 0,
-              regimeTva,
-              montantTvaCents: totaux.totalTvaCents,
-              montantTtcCents: totaux.totalTtcCents,
-              lignes: lignes as never,
-              statut: "emise",
-              emiseAt: now,
-              echeanceAt: echeance,
-            },
-            select: { id: true, numero: true },
-          });
-          await emettreFaitFacture(tx, creee.id);
-          return creee;
-        },
-        // Une garde (verrou de ligne) exige une vraie transaction, canal partenaires ouvert ou non.
-        input.gardeAvantCreation !== undefined,
-      );
+      const facture = await transactionFaitFacturation(prisma, async (tx) => {
+        const creee = await tx.factureFormation.create({
+          data: {
+            numero,
+            activite: input.activite,
+            clientId: client.id,
+            ...(input.devisId !== undefined ? { devisId: input.devisId } : {}),
+            ...(input.auditMissionId !== undefined ? { auditMissionId: input.auditMissionId } : {}),
+            ...(input.refClient !== undefined ? { refClient: input.refClient } : {}),
+            destinataire: input.destinataire ?? "entreprise",
+            destinataireNom: client.raisonSociale,
+            ...(client.siret !== null ? { destinataireSiret: client.siret } : {}),
+            ...(client.tvaIntracom !== null ? { destinataireTvaIntracom: client.tvaIntracom } : {}),
+            ...(destinataireAdresse !== undefined ? { destinataireAdresse } : {}),
+            montantHtCents: totaux.totalHtCents,
+            tvaExoneree: totaux.totalTvaCents === 0,
+            regimeTva,
+            montantTvaCents: totaux.totalTvaCents,
+            montantTtcCents: totaux.totalTtcCents,
+            lignes: lignes as never,
+            statut: "emise",
+            emiseAt: now,
+            echeanceAt: echeance,
+          },
+          select: { id: true, numero: true },
+        });
+        await emettreFaitFacture(tx, creee.id);
+        return creee;
+      });
       factureCreee = facture;
       break;
     } catch (err: unknown) {

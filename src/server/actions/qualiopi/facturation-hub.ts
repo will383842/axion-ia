@@ -42,7 +42,6 @@ import {
   planifierFacturationDevis,
   estFactureAcompte,
 } from "@/server/qualiopi/financements/facture-libre-pur";
-import type { Prisma } from "../../../../prisma/generated/client";
 import {
   factureCommissionneeParApporteur,
   MESSAGE_AVOIR_COMMISSION,
@@ -420,20 +419,29 @@ export async function genererFactureDepuisDevisAction(
   if (!plan.ok) return { error: plan.erreur };
 
   try {
-    const result = await genererFactureLibre({
-      clientId: devis.clientId,
-      activite: devis.activite,
-      lignes: plan.lignes,
-      devisId: devis.id,
-      ...(devis.refClient !== null ? { refClient: devis.refClient } : {}),
-      // Deux clics simultanés : la lecture ci-dessus ne voit pas l'acompte que l'autre clic est en
-      // train de créer. On verrouille le devis et on relit DANS la transaction de création.
-      ...(plan.estAcompte && !devisAFormules
-        ? {
-            gardeAvantCreation: (tx: Prisma.TransactionClient) => garderUnSeulAcompte(tx, devis.id),
-          }
-        : {}),
-    });
+    const activite = devis.activite; // rétrécie (non nulle) hors de la fermeture ci-dessous
+    const creer = () =>
+      genererFactureLibre({
+        clientId: devis.clientId,
+        activite,
+        lignes: plan.lignes,
+        devisId: devis.id,
+        ...(devis.refClient !== null ? { refClient: devis.refClient } : {}),
+      });
+    // Deux clics simultanés : la lecture ci-dessus ne voit pas l'acompte que l'autre clic est en train
+    // de créer. Une transaction ENGLOBANTE verrouille le devis (FOR UPDATE), relit les factures, puis
+    // crée la facture (qui valide dans sa propre transaction) AVANT de relâcher le verrou : le second
+    // clic attend, relit, et trouve l'acompte. Délai long : la création produit aussi le PDF.
+    const result =
+      plan.estAcompte && !devisAFormules
+        ? await prisma.$transaction(
+            async (tx) => {
+              await garderUnSeulAcompte(tx, devis.id);
+              return creer();
+            },
+            { maxWait: 15_000, timeout: 120_000 },
+          )
+        : await creer();
     await logQualiopiActivity({
       action: plan.estAcompte ? "facturation.devis.facturer_acompte" : "facturation.devis.facturer",
       targetType: "Devis",

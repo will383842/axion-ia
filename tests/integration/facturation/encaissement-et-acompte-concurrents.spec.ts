@@ -132,30 +132,35 @@ describe("acompte simultané sur un même devis, Postgres réel", () => {
     });
     creees.devis.push(devis.id);
 
+    // Même schéma que l'action : transaction englobante (verrou du devis + garde), la facture est
+    // créée et validée sur une AUTRE connexion avant que le verrou ne soit relâché.
     const creerAcompte = (numero: string) =>
-      db.$transaction(async (tx) => {
-        await garderUnSeulAcompte(tx, devis.id);
-        // Laisse l'autre transaction arriver sur le verrou.
-        await new Promise((r) => setTimeout(r, 300));
-        const f = await tx.factureFormation.create({
-          data: {
-            numero,
-            clientId: client.id,
-            devisId: devis.id,
-            destinataire: "entreprise",
-            destinataireNom: "Client test",
-            montantHtCents: 30_000,
-            montantTvaCents: 6_000,
-            montantTtcCents: 36_000,
-            lignes: [{ designation: "Acompte de 30 % — devis TEST" }] as never,
-            statut: "emise",
-            emiseAt: new Date(),
-          },
-          select: { id: true },
-        });
-        creees.factures.push(f.id);
-        return f.id;
-      });
+      db.$transaction(
+        async (tx) => {
+          await garderUnSeulAcompte(tx, devis.id);
+          // Laisse l'autre transaction arriver sur le verrou.
+          await new Promise((r) => setTimeout(r, 300));
+          const f = await db.factureFormation.create({
+            data: {
+              numero,
+              clientId: client.id,
+              devisId: devis.id,
+              destinataire: "entreprise",
+              destinataireNom: "Client test",
+              montantHtCents: 30_000,
+              montantTvaCents: 6_000,
+              montantTtcCents: 36_000,
+              lignes: [{ designation: "Acompte de 30 % — devis TEST" }] as never,
+              statut: "emise",
+              emiseAt: new Date(),
+            },
+            select: { id: true },
+          });
+          creees.factures.push(f.id);
+          return f.id;
+        },
+        { maxWait: 15_000, timeout: 60_000 },
+      );
 
     const res = await Promise.allSettled([
       creerAcompte("TEST-FACT-ACO1"),

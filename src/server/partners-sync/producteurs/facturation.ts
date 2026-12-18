@@ -571,9 +571,7 @@ export async function emettreFaitPaiement(
 export async function transactionFaitFacturation<R>(
   client: PrismaClient,
   travail: (tx: Prisma.TransactionClient) => Promise<R>,
-  /** Vrai : toujours une vraie transaction (le travail pose un verrou de ligne qui doit tenir jusqu'à l'écriture). */
-  forcerTransaction = false,
 ): Promise<R> {
-  if (!forcerTransaction && !canalPartnersOuvert()) return travail(client);
+  if (!canalPartnersOuvert()) return travail(client);
   return client.$transaction((tx) => travail(tx));
 }
