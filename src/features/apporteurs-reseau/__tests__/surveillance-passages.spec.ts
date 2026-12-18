@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const d = vi.hoisted(() => ({
   store: new Map<string, string>(),
+  dedup: new Map<string, number>(),
+  horloge: 0,
   alertes: [] as Array<{ jobId: string; niveau?: string }>,
 }));
 
@@ -9,6 +11,7 @@ vi.mock("@/lib/redis", () => ({
   redis: {
     set: vi.fn(async (k: string, v: string) => void d.store.set(k, v)),
     get: vi.fn(async (k: string) => d.store.get(k) ?? null),
+    del: vi.fn(async (k: string) => (d.store.delete(k) ? 1 : 0)),
   },
 }));
 vi.mock("../alerte-interne", () => ({
@@ -24,8 +27,14 @@ vi.mock("@/server/notifications/channels/telegram", () => ({
   sendTelegramRaw: vi.fn(async () => true),
 }));
 vi.mock("@/server/notifications/dedup", () => ({
-  isDuplicate: vi.fn(async () => false),
-  libererDedup: vi.fn(),
+  // Vrai magasin à durée de vie, sur l'horloge du test (d.horloge).
+  isDuplicate: vi.fn(async (_c: string, k: string, ttl: number) => {
+    const fin = d.dedup.get(k);
+    if (fin !== undefined && fin > d.horloge) return true;
+    d.dedup.set(k, d.horloge + ttl * 1000);
+    return false;
+  }),
+  libererDedup: vi.fn(async (_c: string, k: string) => void d.dedup.delete(k)),
 }));
 
 import {
@@ -35,6 +44,7 @@ import {
   verifierPassageDemandes,
   demandesEnRetard,
   texteDemandesAbsent,
+  texteDemandesRetabli,
   SEUIL_HEURES,
 } from "../surveillance-passages";
 
@@ -44,6 +54,7 @@ const MAINT = new Date("2026-12-01T12:00:00Z");
 beforeEach(() => {
   d.store.clear();
   d.alertes.length = 0;
+  d.dedup.clear();
   delete process.env.REDIS_URL;
 });
 
@@ -112,43 +123,88 @@ describe("passage des demandes (toutes les 5 min, seuil 20 min)", () => {
     expect(sendTelegramRaw).not.toHaveBeenCalled();
   });
 
-  it("25 min de retard : une alerte, salon Incidents, texte exact et sans donnée personnelle", async () => {
+  const envois = async () => {
     const { sendTelegramRaw } = await import("@/server/notifications/channels/telegram");
-    vi.mocked(sendTelegramRaw).mockClear();
-    await noterPassageReussi("demandes-reprise", new Date(MAINT.getTime() - 25 * MIN));
+    return vi.mocked(sendTelegramRaw);
+  };
+  const retardDe = (min: number, a: Date) => new Date(a.getTime() - min * MIN);
+
+  it("25 min de retard : une alerte, salon Incidents, texte exact, sans coordonnée ni tiers", async () => {
+    const send = await envois();
+    send.mockClear();
+    d.horloge = MAINT.getTime();
+    await noterPassageReussi("demandes-reprise", retardDe(25, MAINT));
     expect(await verifierPassageDemandes(MAINT)).toBe(true);
-    expect(sendTelegramRaw).toHaveBeenCalledTimes(1);
-    expect(vi.mocked(sendTelegramRaw).mock.calls[0]![0].text).toBe(
-      "⚠️ PANNE · Le passage des demandes (toutes les 5 min) n'a pas tourné depuis 25 min. Les alertes « à appeler » ne partent plus. Vérifier le worker.",
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(send.mock.calls[0]![0].text).toBe(
+      "⚠️ PANNE · Le passage des demandes n'a pas tourné depuis 25 min. Les relances et alertes des demandes sont en retard. Regarder les travaux en file.",
     );
+    expect(send.mock.calls[0]![0].text).not.toMatch(/@|\d{6}|appeler/);
     expect(texteDemandesAbsent(25)).toContain("depuis 25 min");
   });
 
-  it("dédoublonnage par heure : la clé porte l'heure, une alerte déjà partie ne repart pas", async () => {
-    const { sendTelegramRaw } = await import("@/server/notifications/channels/telegram");
-    const dedup = await import("@/server/notifications/dedup");
-    vi.mocked(sendTelegramRaw).mockClear();
-    vi.mocked(dedup.isDuplicate).mockClear();
-    await noterPassageReussi("demandes-reprise", new Date(MAINT.getTime() - 25 * MIN));
-    await verifierPassageDemandes(MAINT);
-    expect(vi.mocked(dedup.isDuplicate).mock.calls[0]).toEqual([
-      "apporteurs-surveillance",
-      "demandes-reprise-2026-12-01T12",
-      3600,
-    ]);
-    vi.mocked(dedup.isDuplicate).mockResolvedValueOnce(true);
-    vi.mocked(sendTelegramRaw).mockClear();
-    expect(await verifierPassageDemandes(new Date(MAINT.getTime() + 10 * MIN))).toBe(false);
-    expect(sendTelegramRaw).not.toHaveBeenCalled();
+  it("pas de 2e alerte avant 6 h, relance après 6 h", async () => {
+    const send = await envois();
+    send.mockClear();
+    const t0 = MAINT;
+    d.horloge = t0.getTime();
+    await noterPassageReussi("demandes-reprise", retardDe(25, t0));
+    expect(await verifierPassageDemandes(t0)).toBe(true);
+    for (const h of [1, 3, 5.9]) {
+      const t = new Date(t0.getTime() + h * H);
+      d.horloge = t.getTime();
+      expect(await verifierPassageDemandes(t)).toBe(false);
+    }
+    expect(send).toHaveBeenCalledTimes(1);
+    const t6 = new Date(t0.getTime() + 6.1 * H);
+    d.horloge = t6.getTime();
+    expect(await verifierPassageDemandes(t6)).toBe(true);
+    expect(send).toHaveBeenCalledTimes(2);
+    expect(send.mock.calls[1]![0].text).toContain("toujours en cours");
   });
 
-  it("envoi refusé par Telegram : la clé est libérée pour le passage suivant", async () => {
-    const { sendTelegramRaw } = await import("@/server/notifications/channels/telegram");
-    const dedup = await import("@/server/notifications/dedup");
-    vi.mocked(dedup.libererDedup).mockClear();
-    vi.mocked(sendTelegramRaw).mockResolvedValueOnce(false);
-    await noterPassageReussi("demandes-reprise", new Date(MAINT.getTime() - 25 * MIN));
+  it("rétabli : un seul message quand l'horodatage redevient récent, puis silence", async () => {
+    const send = await envois();
+    send.mockClear();
+    d.horloge = MAINT.getTime();
+    await noterPassageReussi("demandes-reprise", retardDe(25, MAINT));
+    await verifierPassageDemandes(MAINT);
+    const t = new Date(MAINT.getTime() + 30 * MIN);
+    d.horloge = t.getTime();
+    await noterPassageReussi("demandes-reprise", retardDe(2, t));
+    expect(await verifierPassageDemandes(t)).toBe(true);
+    expect(send.mock.calls.at(-1)![0].text).toBe(texteDemandesRetabli());
+    expect(send).toHaveBeenCalledTimes(2);
+    const t2 = new Date(t.getTime() + 5 * MIN);
+    d.horloge = t2.getTime();
+    await noterPassageReussi("demandes-reprise", retardDe(1, t2));
+    expect(await verifierPassageDemandes(t2)).toBe(false);
+    expect(send).toHaveBeenCalledTimes(2);
+  });
+
+  it("jamais de « rétabli » sans alerte préalable", async () => {
+    const send = await envois();
+    send.mockClear();
+    await noterPassageReussi("demandes-reprise", retardDe(2, MAINT));
     expect(await verifierPassageDemandes(MAINT)).toBe(false);
-    expect(dedup.libererDedup).toHaveBeenCalledTimes(1);
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("Redis absent (stub) : silence total", async () => {
+    const send = await envois();
+    send.mockClear();
+    process.env.REDIS_URL = "redis://stub.invalid:6379";
+    expect(await verifierPassageDemandes(MAINT)).toBe(false);
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("envoi refusé par Telegram : la clé est libérée, l'alerte repart au passage suivant", async () => {
+    const send = await envois();
+    send.mockClear();
+    send.mockResolvedValueOnce(false);
+    d.horloge = MAINT.getTime();
+    await noterPassageReussi("demandes-reprise", retardDe(25, MAINT));
+    expect(await verifierPassageDemandes(MAINT)).toBe(false);
+    expect(await verifierPassageDemandes(MAINT)).toBe(true);
   });
 });

@@ -279,15 +279,26 @@ async function noterReussite(
  */
 async function passerSurveillance(job: Job<ApporteurCronJobData>): Promise<void> {
   try {
-    const { verifierPassages } = await import("@/features/apporteurs-reseau/surveillance-passages");
-    const signales = await verifierPassages();
-    const { verifierPassageDemandes } =
+    const { verifierPassages, verifierPassageDemandes } =
       await import("@/features/apporteurs-reseau/surveillance-passages");
-    if (await verifierPassageDemandes()) {
-      console.warn("[apporteur-crons] passage des demandes en retard signalé");
+    try {
+      const signales = await verifierPassages();
+      if (signales.length > 0) {
+        console.warn(`[apporteur-crons] passage(s) en retard signalé(s) : ${signales.join(", ")}`);
+      }
+    } catch (err) {
+      console.error("[apporteur-crons] surveillance des passages en échec :", nomErreurNeutre(err));
+      captureWorkerError(
+        "apporteur-crons",
+        APPORTEUR_CRONS_QUEUE_NAME,
+        job,
+        erreurNeutre(err, "apporteur-crons"),
+      );
     }
-    if (signales.length > 0) {
-      console.warn(`[apporteur-crons] passage(s) en retard signalé(s) : ${signales.join(", ")}`);
+    // Contrôle des demandes à part : sa panne ne masque pas celle des passages d'argent (et inversement).
+    // Il tourne dans CE worker : un worker à l'arrêt complet ne peut pas s'alerter (supervision Coolify).
+    if (await verifierPassageDemandes()) {
+      console.warn("[apporteur-crons] passage des demandes : message envoyé (retard ou rétabli)");
     }
   } catch (err) {
     console.error("[apporteur-crons] surveillance des passages en échec :", nomErreurNeutre(err));
