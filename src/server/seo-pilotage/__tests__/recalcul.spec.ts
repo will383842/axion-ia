@@ -4,7 +4,6 @@ import {
   fenetreHistorique,
   historiqueDisponible,
   metriquesPageDepuisHistorique,
-  recalculerKeywordTracking,
   recalculerSiteRoutes,
   tacheRecalcul,
 } from "../recalcul";
@@ -99,7 +98,6 @@ function base(opts: { joursReussis?: number; jourManquant?: string } = {}) {
     gscRequete: table([]),
     gscPageRequeteJour: table([]),
     siteRoute: table([]),
-    keywordTracking: table([]),
     article: table([]),
   };
 }
@@ -292,117 +290,6 @@ describe("recalculerSiteRoutes", () => {
   });
 });
 
-describe("recalculerKeywordTracking", () => {
-  function avecArticle(b: Base) {
-    b.article.lignes.push({
-      id: "art1",
-      status: "published",
-      isNews: false,
-      templateVariant: null,
-      indexationTier: "tier_1_indexable",
-      publishedAt: new Date("2026-10-01T00:00:00Z"),
-      translations: [{ locale: "fr", slug: "mon-article" }],
-    });
-    b.gscRequete.lignes.push(
-      { id: 1, texte: "formation ia entreprise" },
-      { id: 2, texte: "formation ia" },
-    );
-    const det = (jour: string, requeteId: number, clics: number, imp: number, pos: number) =>
-      b.gscPageRequeteJour.lignes.push({
-        date: jourDate(jour),
-        typeRecherche: "web",
-        chemin: "/fr/blog/mon-article",
-        requeteId,
-        clics,
-        impressions: imp,
-        positionSum: pos * imp,
-      });
-    det("2026-11-05", 1, 4, 40, 3);
-    det("2026-11-06", 1, 1, 60, 5); // cumul : 5 clics, 100 imp, position 4,2
-    det("2026-11-06", 2, 0, 50, 12);
-  }
-
-  it("crée les mots-clés depuis l'historique : cumul 28 j, position pondérée, CTR", async () => {
-    const b = base();
-    avecArticle(b);
-    const r = await recalculerKeywordTracking(prismaDe(b), { maintenant: MAINTENANT });
-    expect(r).toMatchObject({ issue: "fait", motsCles: 2 });
-    const kw = b.keywordTracking.lignes.find((l) => l["keyword"] === "formation ia entreprise")!;
-    expect(kw).toMatchObject({
-      targetUrl: "https://axion-ia.com/fr/blog/mon-article",
-      articleId: "art1",
-      clicks: 5,
-      impressions: 100,
-      source: "gsc",
-    });
-    expect(kw["position"]).toBeCloseTo((3 * 40 + 5 * 60) / 100, 10);
-    expect(kw["ctr"]).toBeCloseTo(0.05, 10);
-  });
-
-  it("garde les 10 meilleurs mots-clés par page (clics puis impressions)", async () => {
-    const b = base();
-    avecArticle(b);
-    for (let i = 10; i < 25; i++) {
-      b.gscRequete.lignes.push({ id: i, texte: `requete ${i}` });
-      b.gscPageRequeteJour.lignes.push({
-        date: jourDate("2026-11-07"),
-        typeRecherche: "web",
-        chemin: "/fr/blog/mon-article",
-        requeteId: i,
-        clics: 0,
-        impressions: i,
-        positionSum: 10 * i,
-      });
-    }
-    await recalculerKeywordTracking(prismaDe(b), { maintenant: MAINTENANT });
-    expect(b.keywordTracking.lignes).toHaveLength(10);
-    expect(b.keywordTracking.lignes[0]!["keyword"]).toBe("formation ia entreprise");
-  });
-
-  it("second passage : positionDelta calculé contre la valeur précédente, sans doublon", async () => {
-    const b = base();
-    avecArticle(b);
-    b.keywordTracking.lignes.push({
-      keyword: "formation ia entreprise",
-      targetUrl: "https://axion-ia.com/fr/blog/mon-article",
-      position: 6,
-    });
-    await recalculerKeywordTracking(prismaDe(b), { maintenant: MAINTENANT });
-    const kws = b.keywordTracking.lignes.filter((l) => l["keyword"] === "formation ia entreprise");
-    expect(kws).toHaveLength(1);
-    expect(kws[0]!["positionDelta"]).toBeCloseTo(4.2 - 6, 10);
-  });
-
-  it("mot-clé de plus de 255 caractères ou upsert en échec : ignoré, les autres passent", async () => {
-    const b = base();
-    avecArticle(b);
-    b.gscRequete.lignes[1]!["texte"] = "x".repeat(300);
-    b.keywordTracking.upsert.mockRejectedValueOnce(new Error("base"));
-    const r = await recalculerKeywordTracking(prismaDe(b), { maintenant: MAINTENANT });
-    expect(r).toMatchObject({ issue: "fait", motsCles: 0 });
-    const r2 = await recalculerKeywordTracking(prismaDe(b), { maintenant: MAINTENANT });
-    expect(r2).toMatchObject({ motsCles: 1 });
-  });
-
-  it("requête dont le texte a été purgé : ignorée", async () => {
-    const b = base();
-    avecArticle(b);
-    b.gscRequete.lignes.length = 0;
-    const r = await recalculerKeywordTracking(prismaDe(b), { maintenant: MAINTENANT });
-    expect(r).toMatchObject({ motsCles: 0 });
-  });
-
-  it("historique insuffisant : repli, aucune écriture", async () => {
-    const b = base({ joursReussis: 5 });
-    avecArticle(b);
-    expect(await recalculerKeywordTracking(prismaDe(b), { maintenant: MAINTENANT })).toEqual({
-      issue: "saute",
-      motif: "historique_insuffisant",
-    });
-    expect(b.keywordTracking.upsert).not.toHaveBeenCalled();
-  });
-});
-
 describe("metriquesPageDepuisHistorique (tier-lifecycle)", () => {
   it("même forme que l'ancien appel, sur la fenêtre demandée (14 jours = les 14 derniers)", async () => {
     const b = base();
@@ -451,13 +338,13 @@ describe("metriquesPageDepuisHistorique (tier-lifecycle)", () => {
 });
 
 describe("tacheRecalcul", () => {
-  it("regroupe les deux recalculs ; historique court : saute", async () => {
+  it("recalcule les routes ; historique court : saute", async () => {
     const court = await tacheRecalcul({
       prisma: prismaDe(base({ joursReussis: 3 })),
       maintenant: MAINTENANT,
     });
     expect(court).toEqual({ issue: "saute", motif: "historique_insuffisant" });
     const ok = await tacheRecalcul({ prisma: prismaDe(base()), maintenant: MAINTENANT });
-    expect(ok).toMatchObject({ issue: "fait", routesMisesAJour: 0, motsCles: 0 });
+    expect(ok).toMatchObject({ issue: "fait", routesMisesAJour: 0 });
   });
 });

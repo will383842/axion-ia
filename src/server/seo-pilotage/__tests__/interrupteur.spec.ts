@@ -51,7 +51,7 @@ describe("interrupteur du pilotage SEO", () => {
 });
 
 describe("cadences du robot", () => {
-  it("ne tombent pas sur la minute 0 de site-route-gsc et keyword-sync (04:00 UTC)", () => {
+  it("ne tombent pas sur la minute 0 (créneaux de 04:00 UTC des autres tâches)", () => {
     const minutes = (p: string) => (p.split(" ")[0] as string).split(",").map(Number);
     for (const p of [
       PATTERN_SEO_INGESTION,
@@ -63,12 +63,5 @@ describe("cadences du robot", () => {
       expect(minutes(p)).not.toContain(0);
     }
     expect(FUSEAU_SEO_PILOTAGE).toBe("Europe/Paris");
-  });
-
-  it("les crons existants visés sont bien à 04:00 UTC (le test ne ment pas)", async () => {
-    const { readFileSync } = await import("node:fs");
-    const src = readFileSync("src/server/queue/queues.ts", "utf8");
-    expect(src).toMatch(/pattern: "0 4 \* \* \*" \}, jobId: "site-route-gsc-cron"/);
-    expect(src).toMatch(/pattern: "0 4 \* \* 1" \}, jobId: "content-keyword-sync-cron"/);
   });
 });
