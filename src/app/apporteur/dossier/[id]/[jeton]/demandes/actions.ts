@@ -12,7 +12,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { cookies } from "next/headers";
 
 import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature";
@@ -24,7 +23,6 @@ import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupte
 import { ISSUE_ACCEPTEE, REGIME_GARDE } from "@/server/equipe/demandes/garde-repository";
 import { enregistrerClicGarde } from "@/server/equipe/demandes/garde-clic";
 
-import { COOKIE_MESSAGE_RAPPEL, serialiserMessageRappel } from "./message-rappel";
 import { TEXTES_DEMANDES as T } from "./textes-demandes";
 
 export type ResultatRappelPersonne = { ok: true } | { ok: false; message: string };
@@ -39,14 +37,14 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const refus = (message: string): ResultatRappelPersonne => ({ ok: false, message });
 
-async function debitAutorise(): Promise<boolean> {
+async function debitAutorise(famille: "rappel" | "essai" = "rappel"): Promise<boolean> {
   let ip: string | null = null;
   try {
     ip = hashIp(await getClientIp());
   } catch {
     ip = null; // sel absent : jamais d'IP en clair
   }
-  return (await checkRateLimit(`apporteur-demandes:rappel:${ip ?? "sans-ip"}`, LIMITE)).allowed;
+  return (await checkRateLimit(`apporteur-demandes:${famille}:${ip ?? "sans-ip"}`, LIMITE)).allowed;
 }
 
 const texte = (fd: FormData, nom: string, max: number): string => {
@@ -114,13 +112,16 @@ export async function indiquerRappelPersonneAction(fd: FormData): Promise<Result
   }
 }
 
+/** Un essai déjà noté depuis moins de 15 minutes pour la même demande : le double clic n'écrit rien de plus. */
+const FENETRE_DOUBLON_ESSAI_MS = 15 * 60 * 1000;
+
 /**
  * « J'ai essayé, pas de réponse » : n'écrit QUE l'événement `demande.essai_personne`. Jamais `rappelPersonneAt` : la reprise, les alertes
- * et les relances continuent. Mêmes contrôles de propriétaire que l'action « J'ai parlé au client ».
+ * et les relances continuent. Mêmes garde-fous serveur que « J'ai parlé au client », hors régime garde.
  */
 export async function indiquerEssaiPersonneAction(fd: FormData): Promise<ResultatRappelPersonne> {
   try {
-    if (!(await debitAutorise())) return refus(T.refus);
+    if (!(await debitAutorise("essai"))) return refus(T.refus);
     const dossier = await lireDossierParLien(texte(fd, "id", 100), texte(fd, "jeton", 100));
     if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") {
       return refus(T.refus);
@@ -129,19 +130,38 @@ export async function indiquerEssaiPersonneAction(fd: FormData): Promise<Resulta
     if (!UUID.test(demandeId)) return refus(T.refus);
 
     const ligne = await prisma.teamMemberDemande.findFirst({
-      where: { id: demandeId, apporteurId: dossier.id, informe: "avec_coordonnees" },
-      select: { id: true, memberId: true },
+      where: {
+        id: demandeId,
+        apporteurId: dossier.id,
+        informe: "avec_coordonnees",
+        rappelPersonneAt: null,
+        rappelAxionAt: null,
+        repriseAt: null,
+      },
+      select: { id: true, memberId: true, regime: true },
     });
-    if (!ligne) return refus(T.refus);
+    if (!ligne || ligne.regime === REGIME_GARDE) return refus(T.refus);
+    if (!(await interrupteurEquipeActif(CLES_EQUIPE.fenetreRappel))) return refus(T.nonDisponible);
 
-    await prisma.teamMemberEvent.create({
-      data: {
+    const doublon = await prisma.teamMemberEvent.findFirst({
+      where: {
         memberId: ligne.memberId,
         action: "demande.essai_personne",
-        actor: "collaborateur",
-        details: { demandeId },
+        createdAt: { gte: new Date(Date.now() - FENETRE_DOUBLON_ESSAI_MS) },
+        details: { path: ["demandeId"], equals: demandeId },
       },
+      select: { id: true },
     });
+    if (!doublon) {
+      await prisma.teamMemberEvent.create({
+        data: {
+          memberId: ligne.memberId,
+          action: "demande.essai_personne",
+          actor: "collaborateur",
+          details: { demandeId },
+        },
+      });
+    }
     revalidatePath("/apporteur/dossier/[id]/[jeton]/demandes", "page");
     return { ok: true };
   } catch {
@@ -176,24 +196,7 @@ export async function indiquerClicGardeAction(fd: FormData): Promise<ResultatRap
 
 /** Pour le formulaire de la page : même action, sans valeur rendue (la page se recharge). */
 export async function formulaireRappelPersonne(fd: FormData): Promise<void> {
-  const r = await indiquerRappelPersonneAction(fd);
-  if (r.ok) return;
-  // Le message rendu n'est plus jeté : un cookie de 30 s, lu par `BoutonRappel` (composant serveur, aucun JavaScript client),
-  // le montre sous le bouton de cette demande. Le message est un texte fixe de l'application, jamais une saisie.
-  try {
-    (await cookies()).set(
-      COOKIE_MESSAGE_RAPPEL,
-      serialiserMessageRappel(texte(fd, "demandeId", 40), r.message),
-      {
-        maxAge: 30,
-        path: "/apporteur",
-        httpOnly: true,
-        sameSite: "lax",
-      },
-    );
-  } catch {
-    // Pas de cookie : la page se recharge sans message, comme avant.
-  }
+  await indiquerRappelPersonneAction(fd);
 }
 
 export async function formulaireEssaiPersonne(fd: FormData): Promise<void> {

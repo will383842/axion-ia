@@ -8,6 +8,7 @@ const h = vi.hoisted(() => ({
   trouve: vi.fn(),
   maj: vi.fn(),
   evenement: vi.fn(),
+  doublon: vi.fn(),
   debit: vi.fn(),
   revalider: vi.fn(),
   presentation: vi.fn(),
@@ -30,7 +31,7 @@ vi.mock("@/server/equipe/interrupteurs", () => ({
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     teamMemberDemande: { findFirst: h.trouve, updateMany: h.maj },
-    teamMemberEvent: { create: h.evenement },
+    teamMemberEvent: { create: h.evenement, findFirst: h.doublon },
     presentationEntreprise: { create: h.presentation },
   },
 }));
@@ -59,9 +60,10 @@ beforeEach(() => {
   h.dossier.mockResolvedValue({ id: APPORTEUR, statut: "signe", restreint: false });
   h.interrupteur.mockResolvedValue(true);
   h.debit.mockResolvedValue({ allowed: true });
-  h.trouve.mockResolvedValue({ id: DEMANDE, memberId: MEMBRE });
+  h.trouve.mockResolvedValue({ id: DEMANDE, memberId: MEMBRE, regime: null });
   h.maj.mockResolvedValue({ count: 1 });
   h.evenement.mockResolvedValue({});
+  h.doublon.mockResolvedValue(null);
 });
 
 describe("indiquerRappelPersonneAction [DEM-1e]", () => {
@@ -176,5 +178,58 @@ describe("indiquerEssaiPersonneAction : « J'ai essayé, pas de réponse »", ()
     });
     expect(h.evenement).not.toHaveBeenCalled();
     expect(h.maj).not.toHaveBeenCalled();
+  });
+
+  it("garde-fous serveur de la voisine : aucun appel noté, pas repris", async () => {
+    await indiquerEssaiPersonneAction(fd());
+    expect(h.trouve.mock.calls[0]![0].where).toEqual({
+      id: DEMANDE,
+      apporteurId: APPORTEUR,
+      informe: "avec_coordonnees",
+      rappelPersonneAt: null,
+      rappelAxionAt: null,
+      repriseAt: null,
+    });
+  });
+
+  it("interrupteur éteint → refus neutre, aucune écriture", async () => {
+    h.interrupteur.mockResolvedValue(false);
+    expect((await indiquerEssaiPersonneAction(fd())).ok).toBe(false);
+    expect(h.evenement).not.toHaveBeenCalled();
+  });
+
+  it("régime garde → refus, aucune écriture", async () => {
+    h.trouve.mockResolvedValue({ id: DEMANDE, memberId: MEMBRE, regime: "garde_v3" });
+    expect(await indiquerEssaiPersonneAction(fd())).toEqual({
+      ok: false,
+      message: "Cette action n'est pas disponible.",
+    });
+    expect(h.evenement).not.toHaveBeenCalled();
+  });
+
+  it("double clic : un événement identique de moins de 15 minutes existe → succès, rien d'écrit", async () => {
+    h.doublon.mockResolvedValue({ id: "e1" });
+    expect(await indiquerEssaiPersonneAction(fd())).toEqual({ ok: true });
+    expect(h.evenement).not.toHaveBeenCalled();
+    const w = h.doublon.mock.calls[0]![0].where;
+    expect(w).toMatchObject({ action: "demande.essai_personne", memberId: MEMBRE });
+    expect(w.details).toEqual({ path: ["demandeId"], equals: DEMANDE });
+    const limite = (w.createdAt.gte as Date).getTime();
+    expect(Date.now() - limite).toBeGreaterThanOrEqual(14 * 60 * 1000);
+    expect(Date.now() - limite).toBeLessThanOrEqual(16 * 60 * 1000);
+  });
+
+  it("deux clics de suite : le second ne crée rien de plus", async () => {
+    await indiquerEssaiPersonneAction(fd());
+    h.doublon.mockResolvedValue({ id: "e1" });
+    await indiquerEssaiPersonneAction(fd());
+    expect(h.evenement).toHaveBeenCalledTimes(1);
+  });
+
+  it("clé de débit distincte de « J'ai parlé »", async () => {
+    await indiquerEssaiPersonneAction(fd());
+    await indiquerRappelPersonneAction(fd());
+    expect(h.debit.mock.calls[0]![0]).toBe("apporteur-demandes:essai:iphash");
+    expect(h.debit.mock.calls[1]![0]).toBe("apporteur-demandes:rappel:iphash");
   });
 });

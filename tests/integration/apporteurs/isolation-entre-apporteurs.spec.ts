@@ -1551,6 +1551,36 @@ describe("isolation A/B : clic de garde, interrupteur « garde_demandes » ALLUM
   });
 });
 
+describe("isolation A/B : lien valide de A + demandeId de B (rappel et essai)", () => {
+  const demandesDe = (apporteurId: string) =>
+    prisma.teamMemberDemande.findFirstOrThrow({ where: { apporteurId } });
+
+  it("« J'ai parlé » et « J'ai essayé » : refus neutre, rien ne bouge chez B ; témoin sur la demande de A", async () => {
+    const dA = await demandesDe(A.id);
+    const dB = await demandesDe(B.id);
+    const { indiquerEssaiPersonneAction, indiquerRappelPersonneAction } = await import(
+      `${D}/demandes/actions`
+    );
+    const avantB = await instantane(B.id);
+    const avantLigneB = await demandesDe(B.id);
+
+    for (const action of [indiquerRappelPersonneAction, indiquerEssaiPersonneAction]) {
+      const r = await action(formulaire({ id: A.id, jeton: A.jeton, demandeId: dB.id }));
+      expect(r.ok).toBe(false);
+      expect(await instantane(B.id)).toEqual(avantB);
+      expect(await demandesDe(B.id)).toEqual(avantLigneB);
+    }
+
+    // Témoin : avec SA demande, l'essai écrit (sinon la preuve ci-dessus serait creuse).
+    const avantA = await instantane(A.id);
+    const t = await indiquerEssaiPersonneAction(
+      formulaire({ id: A.id, jeton: A.jeton, demandeId: dA.id }),
+    );
+    expect(t).toEqual({ ok: true });
+    expect(await instantane(A.id)).not.toEqual(avantA);
+  });
+});
+
 describe("isolation A/B : layout du journal des connexions", () => {
   async function connexions(
     id: string,

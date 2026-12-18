@@ -26,7 +26,6 @@ import {
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import { QUESTIONNAIRES, QUESTIONS_COMMUNES_V1 } from "@/lib/equipe/donnees";
 import { prisma } from "@/lib/prisma";
-import { accesDemandesContactAllume } from "@/server/equipe/demandes/acces-collaborateur";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { REDEMANDES_MA_PAGE_PAR_MOIS, debutDuMoisParis } from "@/server/equipe/textes/plafonds";
 
@@ -268,12 +267,6 @@ export default async function MaPageApporteur({ params, searchParams }: PageProp
             {T.retraitLien}
           </a>
         </section>
-      ) : null}
-
-      {(await accesDemandesContactAllume()) ? (
-        <a href={`${base}/ma-page/demandes-contact`} className={`${LIEN} mt-8`}>
-          {T.demandesContactLien}
-        </a>
       ) : null}
 
       <a href={base} className={`${LIEN} mt-8`}>

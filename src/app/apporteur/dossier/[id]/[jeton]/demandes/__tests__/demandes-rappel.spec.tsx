@@ -205,12 +205,52 @@ describe("[DEM-1e] le bouton « J'ai parlé au client »", () => {
     expect(t).toContain("Oui, je lui ai parlé");
     expect(t).toContain("Annuler");
     expect(t).toContain("J'ai essayé, pas de réponse");
-    expect(t).toContain("Pas de réponse ? Ne cliquez pas : Axion-IA.com rappellera le client.");
+    expect(t).toContain("Pas de réponse ? Ne cliquez pas sur « J'ai parlé au client ».");
+    expect(t).not.toContain("Axion-IA.com rappellera le client.");
     expect(t).toContain(
       "Ce clic évite un double appel. Ce n'est pas une déclaration : pour que l'entreprise vous soit attribuée, déclarez-la depuis votre espace.",
     );
     expect(html).toContain('name="demandeId"');
     expect(html).toContain('name="jeton"');
+  });
+});
+
+describe("« J'ai essayé, pas de réponse » : vue, hiérarchie, régime garde", () => {
+  it("régime garde : ni « J'ai parlé » ni « J'ai essayé » sur l'ancienne vue", () => {
+    const t = texte(rendu([demande({ regimeOffre: true })], MATIN));
+    expect(t).not.toContain("J'ai parlé au client");
+    expect(t).not.toContain("J'ai essayé");
+    expect(rendu([demande({ regimeOffre: true })], MATIN)).not.toContain("<form");
+  });
+
+  it("essai noté : la note (date et heure de Paris) remplace le bouton, « J'ai parlé » reste", () => {
+    const html = rendu([demande({ essaiAt: new Date("2026-12-07T10:02:00Z") })], MATIN);
+    const t = texte(html);
+    expect(t).toContain(
+      "Noté : vous avez essayé le 07/12 à 11 h 02. Axion-IA.com rappellera le client.",
+    );
+    expect(t).not.toContain("J'ai essayé, pas de réponse");
+    expect(t).toContain("J'ai parlé au client");
+  });
+
+  it("rappel déjà noté : aucun des deux boutons", () => {
+    const t = texte(
+      rendu(
+        [demande({ ligne: ligne({ rappelPersonneAt: new Date("2026-12-07T10:02:00Z") }) })],
+        MATIN,
+      ),
+    );
+    expect(t).not.toContain("J'ai essayé");
+    expect(t).not.toContain("J'ai parlé au client");
+  });
+
+  it("hiérarchie : « J'ai essayé » est secondaire (contour, pas de fond plein), un seul fond plein hors confirmation", () => {
+    const html = rendu([demande()], MATIN);
+    const bouton = /<button[^>]*class="([^"]*)"[^>]*>J&#x27;ai essayé/.exec(html);
+    expect(bouton).not.toBeNull();
+    expect(bouton![1]).toContain("border");
+    expect(bouton![1]).not.toContain("bg-terracotta");
+    expect(bouton![1]).not.toContain("font-bold");
   });
 });
 

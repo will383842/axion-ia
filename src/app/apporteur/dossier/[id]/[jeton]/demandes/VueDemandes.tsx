@@ -7,7 +7,6 @@ import { BoutonRappel } from "./BoutonRappel";
 import { CompteARebours } from "./CompteARebours";
 import { dureeCourte, hhmm, jjmm, jourLong, jourRelatif, numeroJourParis } from "./format";
 import { TEXTES_DEMANDES as T } from "./textes-demandes";
-import type { MessageRappel } from "./message-rappel";
 import type { DemandeEspace } from "./types";
 
 /** 9 h 00 (heure de Paris) du jour de `d`, en millisecondes : avant l'ouverture, rien ne s'écoule. */
@@ -73,14 +72,12 @@ function Carte({
   id,
   jeton,
   base,
-  messageRappel,
 }: {
   d: DemandeEspace;
   maintenant: Date;
   id: string;
   jeton: string;
   base: string;
-  messageRappel?: MessageRappel | null | undefined;
 }) {
   if (!d.avecCoordonnees) {
     return (
@@ -91,8 +88,12 @@ function Carte({
   }
   const etat = etatRappel(d.ligne, { emailNonRemis: d.emailNonRemis, prenom: "" }, maintenant);
   const entreprise = d.entreprise ?? T.entrepriseSansNom;
+  // Régime garde : ni « J'ai parlé » ni « J'ai essayé » ici ; la carte « Je prends cette demande » de la vue V10 fait foi.
   const aucunAppelNote =
-    d.ligne.rappelPersonneAt === null && d.ligne.rappelAxionAt === null && etat.phase !== "termine";
+    d.ligne.rappelPersonneAt === null &&
+    d.ligne.rappelAxionAt === null &&
+    etat.phase !== "termine" &&
+    !d.regimeOffre;
   return (
     <li id={`demande-${d.id}`} className="bg-paper border-border rounded-2xl border p-4">
       <h2 className="font-serif text-[22px] font-medium">{entreprise}</h2>
@@ -105,7 +106,7 @@ function Carte({
           demandeId={d.id}
           entreprise={entreprise}
           retour={`${base}/demandes`}
-          message={messageRappel?.demandeId === d.id ? messageRappel.message : null}
+          essaiAt={d.essaiAt ?? null}
         />
       ) : null}
       <div className="mt-4 space-y-1 text-[17px]">
@@ -141,14 +142,12 @@ export function VueDemandes({
   id,
   jeton,
   base,
-  messageRappel,
 }: {
   demandes: DemandeEspace[];
   maintenant: Date;
   id: string;
   jeton: string;
   base: string;
-  messageRappel?: MessageRappel | null | undefined;
 }) {
   return (
     <div>
@@ -160,15 +159,7 @@ export function VueDemandes({
       ) : (
         <ul className="mt-6 space-y-4">
           {demandes.map((d) => (
-            <Carte
-              key={d.id}
-              d={d}
-              maintenant={maintenant}
-              id={id}
-              jeton={jeton}
-              base={base}
-              messageRappel={messageRappel}
-            />
+            <Carte key={d.id} d={d} maintenant={maintenant} id={id} jeton={jeton} base={base} />
           ))}
         </ul>
       )}

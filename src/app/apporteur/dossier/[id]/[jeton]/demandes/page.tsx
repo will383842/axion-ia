@@ -23,7 +23,6 @@ import { TEXTES } from "../textes";
 import { CaseRappelGarde } from "./CaseRappelGarde";
 import { avecGardes, gardeAllumee } from "./garde-lecture";
 import { fenetreRappelAllumee, lireDemandesPourEspace } from "./lecture";
-import { lireMessageRappel } from "./message-rappel";
 import { TEXTES_DEMANDES } from "./textes-demandes";
 import type { DemandeEspace } from "./types";
 import { VueDemandes } from "./VueDemandes";
@@ -110,7 +109,6 @@ export default async function DemandesPage({
             id={dossier.id}
             jeton={jeton}
             base={base}
-            messageRappel={await lireMessageRappel()}
           />
         )}
         {avecOffres && gardeEstAllumee ? (

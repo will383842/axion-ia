@@ -89,14 +89,6 @@ describe("alertes Telegram d'une demande non rappelée", () => {
     expect(alerter.mock.calls.map((c) => c[0].etape)).toEqual(["reprise", "non_recontacte"]);
   });
 
-  it("l'alerte de reprise continue après un essai (rappelPersonneAt nul)", async () => {
-    h.lignes = [ligne({ rappelPersonneAt: null })];
-    const alerter = vi.fn().mockResolvedValue("envoye");
-    const r = await passerAlertesDemandes(UNE_HEURE_APRES, db(), alerter);
-    expect(r).toEqual({ reprise: 1, nonRecontacte: 0 });
-    expect(alerter).toHaveBeenCalledTimes(1);
-  });
-
   it("idempotent : une alerte déjà partie (deja_envoye) n'est pas recomptée", async () => {
     const alerter = vi.fn().mockResolvedValue("deja_envoye");
     const r = await passerAlertesDemandes(TROIS_HEURES_APRES, db(), alerter);

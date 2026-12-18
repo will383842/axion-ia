@@ -122,6 +122,8 @@ function CarteDemande({
             demandeId={d.id}
             entreprise={entreprise}
             retour={lienOnglet(contexte, "/demandes")}
+            essaiAt={d.essaiAt ?? null}
+            avecEssai={!d.regimeOffre}
           />
         ) : null}
         <div className="mt-4 space-y-1 text-[18px]">
