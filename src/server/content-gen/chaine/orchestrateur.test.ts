@@ -29,8 +29,8 @@ import type { ResultatAppelPorte, ResultatCritere, SortiePorte } from "./contrat
 import { CRITERES_BLOQUANTS } from "./codes-refus";
 
 const article = {
-  directAnswer: "Réponse.",
-  bodyHtml: "<h2>A</h2><p>x</p>",
+  directAnswer: "Réponse sur kw.",
+  bodyHtml: "<h2>kw ?</h2><p>x</p><ul><li>a</li></ul>",
   faq: [],
   h1DansSortieBrute: false,
 };
@@ -733,9 +733,11 @@ describe("lancerContenu : points de reprise", () => {
 const depose: ArticleDepose = {
   contenuId: "d1",
   titre: "Comment choisir un outil d'IA ?",
+  motCle: "kw",
   article: {
-    directAnswer: "Choisissez selon votre besoin réel.",
-    bodyHtml: "<h2>Critères</h2><p>Environ 60 % des PME testent un outil. Voyez le budget.</p>",
+    directAnswer: "Choisir un outil d'IA se fait selon votre besoin réel.",
+    bodyHtml:
+      "<h2>Comment choisir un outil d'IA ?</h2><p>Environ 60 % des PME testent un outil. Voyez le budget.</p><ul><li>Budget</li></ul>",
     faq: [{ question: "Combien ?", answer: "Entre 20 et 50 euros par mois." }],
     h1DansSortieBrute: false,
   },
@@ -1312,5 +1314,146 @@ describe("lancerContenu : exemples récents du secteur (LOT 7)", () => {
     });
     expect(r.issue).toBe("a_relire");
     expect(vi.mocked(strategeBrief).mock.calls[0]![0]).not.toHaveProperty("exemples");
+  });
+});
+
+// ─── SEO de l'article (lot 10) ───────────────────────────────────────────────
+
+describe("SEO : contrôle après l'éditeur de forme", () => {
+  function portsAvecDetails() {
+    const details: string[] = [];
+    const base = ports(async () => porteOk);
+    const p: PortsChaine = {
+      ...base.p,
+      seoCorrection: true,
+      journaliser: async (e) => {
+        if (e.detail !== undefined) details.push(e.detail);
+      },
+    };
+    return { ...base, p, details };
+  }
+  const edite = (a: typeof article, extra: object = {}) =>
+    ({
+      verdict: "inchange",
+      article: a,
+      motifRejet: null,
+      renvoiR4: [],
+      problemesResiduels: [],
+      avertissements: [],
+      ...extra,
+    }) as never;
+
+  it("réponse directe sans mot-clé : correction directAnswer, aucun abandon", async () => {
+    const mauvais = { ...article, directAnswer: "Une réponse sans rapport." };
+    vi.mocked(editerForme).mockResolvedValueOnce(edite(mauvais));
+    vi.mocked(reecrireSections).mockResolvedValue({
+      verdict: "redige",
+      article,
+      problemes: [],
+    } as never);
+    const { p } = portsAvecDetails();
+    const r = await lancerContenu(besoin, p);
+    expect(r.issue).toBe("a_relire");
+    expect(reecrireSections).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(reecrireSections).mock.calls[0]![2]).toEqual([
+      expect.objectContaining({
+        section: "directAnswer",
+        probleme: "mot_cle_absent_reponse_directe",
+      }),
+    ]);
+  });
+
+  it("corrections de l'éditeur + SEO : une SEULE passe de réécriture, jamais une de plus", async () => {
+    const mauvais = { ...article, directAnswer: "Une réponse sans rapport." };
+    vi.mocked(editerForme)
+      .mockResolvedValueOnce(
+        edite(mauvais, { renvoiR4: [{ section: 0, probleme: "autre", attendu: "x" }] }),
+      )
+      .mockResolvedValue(edite(mauvais));
+    vi.mocked(reecrireSections).mockResolvedValue({
+      verdict: "redige",
+      article,
+      problemes: [],
+    } as never);
+    const { p } = portsAvecDetails();
+    expect((await lancerContenu(besoin, p)).issue).toBe("a_relire");
+    expect(reecrireSections).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(reecrireSections).mock.calls[0]![2]).toHaveLength(2);
+    // L'édition repasse avec un article toujours fautif : aucune passe de plus.
+    expect(editerForme).toHaveBeenCalledTimes(2);
+  });
+
+  it("H2 sans mot-clé : seulement une entrée de journal seo:mot_cle_absent_h2", async () => {
+    const h2sans = { ...article, bodyHtml: "<h2>Autre sujet ?</h2><p>x</p><ul><li>a</li></ul>" };
+    vi.mocked(editerForme).mockResolvedValue(edite(h2sans));
+    const { p, details } = portsAvecDetails();
+    const r = await lancerContenu(besoin, p);
+    expect(r.issue).toBe("a_relire");
+    expect(reecrireSections).not.toHaveBeenCalled();
+    expect(details.filter((d) => d.startsWith("seo: "))).toEqual([
+      expect.stringContaining("seo: mot_cle_absent_h2"),
+    ]);
+  });
+
+  it("« Axion IA » sort en « Axion-IA.com », sans réécriture facturée", async () => {
+    const marque = {
+      ...article,
+      bodyHtml:
+        '<h2>kw ?</h2><p>Axion IA aide. <a href="/fr/x">Axion IA</a></p><ul><li>a</li></ul>',
+    };
+    vi.mocked(editerForme).mockResolvedValue(edite(marque));
+    const { p, deposes } = ports(async () => porteOk);
+    const r = await lancerContenu(besoin, p);
+    expect(r.issue).toBe("a_relire");
+    expect(reecrireSections).not.toHaveBeenCalled();
+    const corps = (deposes[0] as { article: { bodyHtml: string } }).article.bodyHtml;
+    expect(corps).toContain("Axion-IA.com aide.");
+    expect(corps).not.toMatch(/Axion IA/);
+    expect(corps).toContain('href="/fr/x"');
+  });
+});
+
+describe("SEO : voie dépôt", () => {
+  it("réponse directe sans mot-clé : listée en correctionsARelire, jamais appliquée", async () => {
+    vi.mocked(editerForme).mockResolvedValue({
+      verdict: "inchange",
+      article: { ...article, directAnswer: "Une réponse sans rapport." },
+      motifRejet: null,
+      renvoiR4: [],
+      problemesResiduels: [],
+      avertissements: [],
+    } as never);
+    const { p, deposes } = ports(async () => porteOk);
+    const r = await lancerRelecture({ ...depose, motCle: "kw" }, p);
+    expect(r.issue).toBe("a_relire");
+    expect(reecrireSections).not.toHaveBeenCalled();
+    expect(deposes[0]).toMatchObject({
+      correctionsARelire: [
+        expect.objectContaining({ section: "directAnswer", demandeePar: "editeur" }),
+      ],
+    });
+  });
+
+  it("« Axion IA » du texte de l'auteur : jamais modifié, signalé en correctionsARelire", async () => {
+    const auteur = {
+      ...article,
+      bodyHtml: "<h2>kw ?</h2><p>Axion IA aide.</p><ul><li>a</li></ul>",
+    };
+    vi.mocked(editerForme).mockResolvedValue({
+      verdict: "inchange",
+      article: auteur,
+      motifRejet: null,
+      renvoiR4: [],
+      problemesResiduels: [],
+      avertissements: [],
+    } as never);
+    const { p, deposes } = ports(async () => porteOk);
+    await lancerRelecture({ ...depose, motCle: "kw" }, p);
+    const d = deposes[0] as {
+      article: { bodyHtml: string };
+      correctionsARelire: Array<{ probleme: string }>;
+    };
+    expect(d.article.bodyHtml).toContain("Axion IA aide.");
+    expect(d.correctionsARelire.map((c) => c.probleme)).toContain("marque_non_normalisee");
   });
 });
