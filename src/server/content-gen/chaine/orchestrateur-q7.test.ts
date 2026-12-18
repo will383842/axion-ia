@@ -124,6 +124,29 @@ describe("lancerContenu : q7 seule, expert réel (LOT 3)", () => {
   const consignes = { conviction: true, registre: "direct" } as const;
   const notes = { q1: 4, q2: 4, q3: 4, q4: 4, q5: 4, q6: 4 };
 
+  it("q7 seule : reecrireSections reçoit directAnswer ET des sections du corps", async () => {
+    vi.mocked(reecrireSections).mockResolvedValue({
+      verdict: "redige",
+      article,
+      problemes: [],
+    } as never);
+    let appels = 0;
+    const { p } = ports(async () => porteOk);
+    const appel = vi.fn(async () => ({
+      texte: JSON.stringify({
+        verdict: "ok",
+        notes: { ...notes, q7: appels++ === 0 ? 1 : 4 },
+        corrections: [],
+      }),
+      coutUsd: 0.1,
+    }));
+    await lancerContenu(besoin, { ...p, appel, consignes });
+    const passees = vi.mocked(reecrireSections).mock.calls[0]![2].map((c) => c.section);
+    expect(passees).toContain("directAnswer");
+    expect(passees.some((s) => typeof s === "number")).toBe(true);
+    expect(passees).not.toEqual(["directAnswer"]);
+  });
+
   it("q7 = 1 sans correction : réécriture (une), jamais Abandon", async () => {
     vi.mocked(reecrireSections).mockResolvedValue({
       verdict: "redige",

@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { CompteurCout, type AppelModele } from "./commun";
-import { CONSIGNE_Q7, critiquerArticle, type EntreeExpert } from "./expert-critique";
+import {
+  CONSIGNE_Q7,
+  MAX_CORRECTIONS,
+  critiquerArticle,
+  type EntreeExpert,
+} from "./expert-critique";
 
 const mots = (n: number, b = "m") => Array.from({ length: n }, (_, i) => `${b}${i}`).join(" ");
 const sec = (t: string, c = mots(100)) =>
@@ -221,6 +226,32 @@ describe("critiquerArticle (R5)", () => {
         new CompteurCout(),
       );
       expect(r2.verdict).toBe("reecrire");
+    });
+
+    it("q7 seule : corrections = directAnswer + toutes les sections (pas directAnswer seul)", async () => {
+      const r = await critiquerArticle(
+        entree({ consignes: conv }),
+        appelant({ verdict: "ok", notes: notes({ q7: 1 }), corrections: [] }),
+        new CompteurCout(),
+      );
+      if (r.verdict !== "reecrire") throw new Error("reecrire attendu");
+      expect(r.q7Seule).toBe(true);
+      expect(r.corrections.map((c) => c.section)).toEqual(["directAnswer", 0, 1, 2, 3]);
+    });
+
+    it("q7 seule : sections bornées par MAX_CORRECTIONS - 1", async () => {
+      const bodyHtml = Array.from({ length: 14 }, (_, i) => sec(`Question ${i} ?`)).join("");
+      const r = await critiquerArticle(
+        entree({ consignes: conv, bodyHtml, types: Array(14).fill("informatif") }),
+        appelant({ verdict: "ok", notes: notes({ q7: 1 }), corrections: [] }),
+        new CompteurCout(),
+      );
+      if (r.verdict !== "reecrire") throw new Error("reecrire attendu");
+      expect(r.corrections).toHaveLength(MAX_CORRECTIONS);
+      expect(r.corrections.map((c) => c.section)).toEqual([
+        "directAnswer",
+        ...Array.from({ length: MAX_CORRECTIONS - 1 }, (_, i) => i),
+      ]);
     });
 
     it("q7 basse ignorée sans conviction", async () => {

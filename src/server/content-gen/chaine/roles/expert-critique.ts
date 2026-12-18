@@ -227,21 +227,27 @@ export async function critiquerArticle(
   if (corrections.length === 0) {
     const q = refusDur[0] ?? faibles[0] ?? "q1";
     // q7 seule : correction RÉÉCRIVABLE (la section "global" ferait Abandon("autre") côté orchestrateur).
-    corrections.push(
-      q === "q7"
-        ? {
-            section: "directAnswer",
-            probleme: "note insuffisante à la question 7",
-            attendu:
-              "Prendre position nettement : une thèse assumée, argumentée, sans neutralité tiède",
-          }
-        : {
-            section: "global",
-            probleme: `note insuffisante à la question ${q.slice(1)}`,
-            attendu:
-              "Rendre le texte utile à un dirigeant : apport nouveau, décision claire, chiffres sourcés",
-          },
-    );
+    if (q === "q7") {
+      // La conviction se joue sur tout l'article, pas sur 40-60 mots : directAnswer + sections 0 à k.
+      const k = Math.min(MAX_CORRECTIONS - 1, nbSections);
+      const attendu =
+        "Prendre position nettement : une thèse assumée, argumentée, sans neutralité tiède";
+      corrections.push({
+        section: "directAnswer",
+        probleme: "note insuffisante à la question 7",
+        attendu,
+      });
+      for (let i = 0; i < k; i += 1) {
+        corrections.push({ section: i, probleme: "note insuffisante à la question 7", attendu });
+      }
+    } else {
+      corrections.push({
+        section: "global",
+        probleme: `note insuffisante à la question ${q.slice(1)}`,
+        attendu:
+          "Rendre le texte utile à un dirigeant : apport nouveau, décision claire, chiffres sourcés",
+      });
+    }
   }
   faibles = faibles.length ? faibles : refusDur;
   const plusFaible =
