@@ -155,3 +155,14 @@ describe("normaliserMarque", () => {
     expect(verifierReglesMarque("Axion-IA.com accompagne les équipes.")).toEqual([]);
   });
 });
+
+describe("normaliserMarque : cas limites", () => {
+  it("point final normalisé ; domaines, suffixes et blocs de code laissés tels quels", () => {
+    expect(normaliserMarque("<p>Avec Axion IA.</p>")).toBe("<p>Avec Axion-IA.com.</p>");
+    expect(normaliserMarque("<p>axion-ia.fr et Axion-IA-Pro</p>")).toBe(
+      "<p>axion-ia.fr et Axion-IA-Pro</p>",
+    );
+    const code = "<pre><code>Axion IA</code></pre><p>Axion IA</p>";
+    expect(normaliserMarque(code)).toBe("<pre><code>Axion IA</code></pre><p>Axion-IA.com</p>");
+  });
+});

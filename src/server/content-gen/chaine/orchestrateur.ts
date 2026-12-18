@@ -193,6 +193,12 @@ export interface PortsChaine {
    * jour atteint, coupe-circuit B17 actif), sinon `null`. Non appelé quand un article est repris.
    */
   readonly verifierAvantEcriture?: () => Promise<string | null>;
+  /**
+   * SEO : interrupteur de la correction PAYANTE (réécriture ciblée). ÉTEINT par défaut (absent ou
+   * `false`) : les constats sont alors seulement journalisés (« non appliquée »), les
+   * avertissements restent actifs. Voie API seulement. Note : `liensInternesMin` n'est pas branché.
+   */
+  readonly seoCorrection?: boolean;
 }
 
 /** Ce qu'une reprise relit après l'écriture : l'article édité et, s'il existe, le verdict de la porte. */
@@ -308,7 +314,11 @@ function articleMarqueNormalisee(a: ArticleRedige): ArticleRedige {
     ...a,
     directAnswer: normaliserMarque(a.directAnswer),
     bodyHtml: normaliserMarque(a.bodyHtml),
-    faq: a.faq.map((f) => ({ ...f, answer: normaliserMarque(f.answer) })),
+    faq: a.faq.map((f) => ({
+      ...f,
+      question: normaliserMarque(f.question),
+      answer: normaliserMarque(f.answer),
+    })),
   };
 }
 
@@ -342,6 +352,12 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
   /** SEO : une seule tentative de correction ; chaque constat n'est journalisé qu'une fois. */
   let seoReecritureTentee = false;
   const seoJournalises = new Set<string>();
+  /**
+   * Passe SEO SEULE (aucune autre correction en attente) : copie de l'article d'avant la passe et
+   * constats appliqués. Tant qu'elle est posée, un défaut SEO ne doit jamais coûter l'article.
+   */
+  let seoRepli: { article: ArticleRedige; constats: ReadonlyArray<ConstatSeo> } | null = null;
+  let seoPasseEnCours = false;
 
   const aller = async (e: EtatContenu, detail?: string) => {
     // Interrupteur général et interrupteur du rôle relus avant CHAQUE étape payante.
@@ -522,8 +538,35 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
     }
     demandeur = "redacteur";
 
+    /** Revient à l'article d'avant la passe SEO seule et continue vers la porte (jamais d'abandon). */
+    const reculerSeo = async (motif: string): Promise<void> => {
+      const repli = seoRepli!;
+      article = repli.article;
+      aCorriger = [];
+      auPorte = true;
+      seoRepli = null;
+      seoPasseEnCours = false;
+      await journal("edite", `seo: correction annulée, ${motif}`);
+      for (const c of repli.constats) {
+        const cle = `${c.code}:${String(c.section)}`;
+        if (seoJournalises.has(cle)) continue;
+        await journal("edite", detailSeo(c, " (non appliquée)"));
+        seoJournalises.add(cle);
+      }
+    };
+
     for (;;) {
       if (aCorriger.length > 0) {
+        // Plafond atteint après une passe SEO seule : l'article d'avant la passe va à la porte.
+        if (
+          seoRepli !== null &&
+          !seoPasseEnCours &&
+          reecritures >= MAX_REECRITURES &&
+          aCorriger.every(peutSeReecrire)
+        ) {
+          await reculerSeo("plafond de réécritures atteint");
+          continue;
+        }
         exigerReecriture(aCorriger);
         reecritures += 1;
         await aller("redige", `réécriture ${reecritures}`);
@@ -534,13 +577,27 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           ports.appel,
           compteur,
         );
-        if (r.verdict !== "redige") throw new Abandon("autre", r.raison, "redacteur");
+        const passeSeo = seoPasseEnCours;
+        seoPasseEnCours = false;
+        if (r.verdict !== "redige") {
+          if (passeSeo && seoRepli !== null) {
+            await reculerSeo("réécriture en échec");
+            continue;
+          }
+          throw new Abandon("autre", r.raison, "redacteur");
+        }
         article = r.article;
         aCorriger = r.problemes;
         demandeur = "redacteur";
         // Les problèmes de contrat se corrigent avant tout autre appel : on ne paie pas l'expert
         // pour un texte que le code sait déjà non conforme.
-        if (aCorriger.length > 0) continue;
+        if (aCorriger.length > 0) {
+          if (passeSeo && seoRepli !== null) {
+            await reculerSeo("la réécriture a produit un texte non conforme");
+            continue;
+          }
+          continue;
+        }
       }
 
       if (!auPorte) {
@@ -621,24 +678,37 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           faits,
         });
         const corrSeo = versCorrections(seo);
+        // Payant : interrupteur allumé, une seule tentative, et — passe SEO seule — il doit rester
+        // une réécriture AU-DELÀ de celle-ci pour qu'une étape suivante puisse en exiger une.
         const seoPossible =
+          ports.seoCorrection === true &&
           corrSeo.length > 0 &&
           !seoReecritureTentee &&
-          (renvoi.length > 0 || reecritures < MAX_REECRITURES);
+          (renvoi.length > 0 || reecritures + 1 < MAX_REECRITURES);
+        // Constats recalculés à chaque passage : ceux qui ont disparu sont oubliés.
+        const presents = new Set(seo.map((c) => `${c.code}:${String(c.section)}`));
+        for (const k of [...seoJournalises]) if (!presents.has(k)) seoJournalises.delete(k);
         for (const c of seo) {
           const cle = `${c.code}:${String(c.section)}`;
           if (seoJournalises.has(cle)) continue;
-          seoJournalises.add(cle);
           if (c.niveau === "avertir" || !seoPossible) {
             await journal("edite", detailSeo(c, c.niveau === "corriger" ? " (non appliquée)" : ""));
+            seoJournalises.add(cle);
           }
         }
         if (renvoi.length > 0 || seoPossible) {
-          if (seoPossible) seoReecritureTentee = true;
+          if (seoPossible) {
+            seoReecritureTentee = true;
+            if (renvoi.length === 0) {
+              seoRepli = { article, constats: seo.filter((c) => c.niveau === "corriger") };
+              seoPasseEnCours = true;
+            }
+          }
           aCorriger = [...renvoi, ...(seoPossible ? corrSeo : [])];
           demandeur = "editeur";
           continue;
         }
+        seoRepli = null;
       }
       auPorte = false;
 
@@ -942,6 +1012,8 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
   let demandeur: LigneRefusChaine["role"] = "redacteur";
   let etat: EtatContenu = "besoin";
   const signalees: CorrectionARelire[] = [];
+  /** Corrections SEO du dernier passage seulement (recalculées à chaque passage). */
+  let seoSignalees: CorrectionARelire[] = [];
   const seoJournalises = new Set<string>();
 
   const journal = (e: EtatContenu, detail?: string) =>
@@ -1131,8 +1203,19 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
       await aller("edite");
       const edition = await editerForme({ ...entreeRedaction, article }, ports.appel, compteur);
       if (edition.verdict === "illisible") throw new Abandon("autre", edition.raison, "editeur");
-      article = articleMarqueNormalisee(edition.article);
+      // Le texte de l'auteur n'est jamais modifié en silence : l'écart de marque est signalé.
+      article = edition.article;
       const renvoi = [...edition.renvoiR4, ...edition.problemesResiduels];
+      if (JSON.stringify(articleMarqueNormalisee(article)) !== JSON.stringify(article)) {
+        const marque: CorrectionARelire = {
+          section: "global",
+          probleme: "marque_non_normalisee",
+          attendu:
+            "Écrire « Axion-IA.com » à la place de « Axion IA » / « Axion-IA » (texte non modifié)",
+          demandeePar: "editeur",
+        };
+        if (!signalees.some((s) => s.probleme === marque.probleme)) signalees.push(marque);
+      }
       // SEO (voie dépôt) : rien n'est appliqué, tout est signalé à la relecture humaine.
       const constatsSeo = controlerSeo({
         article,
@@ -1141,6 +1224,9 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
         planH2: structure.planHn.map((p) => p.intitule),
         faits,
       });
+      // Constats recalculés à chaque passage : ceux qui ont disparu sont retirés.
+      const presents = new Set(constatsSeo.map((c) => `${c.code}:${String(c.section)}`));
+      for (const k of [...seoJournalises]) if (!presents.has(k)) seoJournalises.delete(k);
       for (const c of constatsSeo) {
         const cle = `${c.code}:${String(c.section)}`;
         if (seoJournalises.has(cle)) continue;
@@ -1149,11 +1235,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
           await journal("edite", detailSeo(c));
         }
       }
-      for (const c of versCorrections(constatsSeo)) {
-        if (!signalees.some((s) => s.section === c.section && s.probleme === c.probleme)) {
-          signalees.push({ ...c, demandeePar: "editeur" });
-        }
-      }
+      seoSignalees = versCorrections(constatsSeo).map((c) => ({ ...c, demandeePar: "editeur" }));
       if (renvoi.length > 0 && demander(renvoi, "editeur")) continue;
 
       // ── porte (échec fermé) ───────────────────────────────────────────
@@ -1240,7 +1322,17 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
           coutUsd: total(),
           // Un article déposé est relu par un humain, quoi que dise la porte.
           relectureObligatoire: true,
-          ...(signalees.length > 0 ? { correctionsARelire: [...signalees] } : {}),
+          ...(signalees.length + seoSignalees.length > 0
+            ? {
+                correctionsARelire: [
+                  ...signalees,
+                  ...seoSignalees.filter(
+                    (c) =>
+                      !signalees.some((s) => s.section === c.section && s.probleme === c.probleme),
+                  ),
+                ],
+              }
+            : {}),
         };
         await ecrire(() => ports.deposerEnRelecture(contenu));
         await journal("a_relire");
