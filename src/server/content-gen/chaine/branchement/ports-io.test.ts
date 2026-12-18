@@ -1,5 +1,5 @@
 /** Lot L4 : parties testables sans base ni réseau des ports réels (conception § 6, tests 18, 19, 23). */
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 vi.mock("../../shared/generation-log", () => ({ logStep: vi.fn() }));
@@ -218,6 +218,36 @@ describe("creerPortsChaine : l'alerte de carte indisponible ne part qu'au premie
       jobId: "j1",
     });
     warn.mockRestore();
+  });
+});
+
+describe("creerPortsChaine : l'interrupteur de conviction vaut exactement « true »", () => {
+  afterEach(() => vi.unstubAllEnvs());
+  it.each([
+    ["true", true],
+    ["TRUE", false],
+    ["1", false],
+    ["false", false],
+    [" true", false],
+    ["", false],
+  ])("CONTENU_GUIDE_CONVICTION_V1=%j → conviction=%s", async (valeur, attendu) => {
+    vi.mocked(chargerCarteRequetes).mockResolvedValue({
+      carte: new Map(),
+      proprietaire: () => null,
+    } as never);
+    vi.stubEnv("CONTENU_GUIDE_CONVICTION_V1", valeur);
+    const ports = await creerPortsChaine("j1", "blog_article");
+    expect(ports.consignes?.conviction).toBe(attendu);
+  });
+  it("variable absente → conviction éteinte", async () => {
+    vi.mocked(chargerCarteRequetes).mockResolvedValue({
+      carte: new Map(),
+      proprietaire: () => null,
+    } as never);
+    vi.stubEnv("CONTENU_GUIDE_CONVICTION_V1", undefined as unknown as string);
+    delete process.env.CONTENU_GUIDE_CONVICTION_V1;
+    const ports = await creerPortsChaine("j1", "blog_article");
+    expect(ports.consignes?.conviction).toBe(false);
   });
 });
 

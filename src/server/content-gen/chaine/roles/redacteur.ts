@@ -134,7 +134,7 @@ const titreH2 = (section: string) =>
 
 // ── Contrôles ───────────────────────────────────────────────────────────────
 
-/** Étiquette refusée (premier pas = un échange humain) ; contrôlée ici, hors `MOTIFS_MARQUE`. */
+/** Étiquette refusée (premier pas = un échange humain) ; contrôlée ici, hors `MOTIFS_MARQUE`, seulement si les consignes de conviction sont actives. */
 const ETIQUETTE_DIAGNOSTIC = /\bDiagnostic\s+IA\b/;
 
 const PRONOMS_DE_REPRISE = /^(elle|elles|cela|ce dernier|celle-ci|celui-ci|ces derniers|ils)\b/i;
@@ -296,7 +296,7 @@ export function analyserArticle(e: EntreeRedaction, a: ArticleRedige): Correctio
         attendu: "Jamais « relu par » sans relecture humaine réelle",
       });
     }
-    if (ETIQUETTE_DIAGNOSTIC.test(texte)) {
+    if (e.consignes?.conviction && ETIQUETTE_DIAGNOSTIC.test(texte)) {
       pb.push({
         section,
         probleme: "etiquette_diagnostic",

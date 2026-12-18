@@ -347,7 +347,11 @@ describe("redigerArticle (R4)", () => {
 
 describe("etiquette_diagnostic", () => {
   const problemes = async (o: Record<string, unknown>) => {
-    const r = await redigerArticle(entree(), appelant(o), new CompteurCout());
+    const r = await redigerArticle(
+      entree({ consignes: { conviction: true, registre: "direct" } }),
+      appelant(o),
+      new CompteurCout(),
+    );
     return r.verdict === "redige" ? r.problemes.map((p) => p.probleme) : [];
   };
   const avecSection = (extra: string) => corpsValide().replace("</p>\n", `</p><p>${extra}</p>\n`);
@@ -366,6 +370,19 @@ describe("etiquette_diagnostic", () => {
       { question: "Combien de temps faut-il pour déployer ?", answer: mots(40, "faq") },
     ];
     expect(await problemes({ faq })).toContain("etiquette_diagnostic");
+  });
+
+  it("contrôle inactif quand l'interrupteur est éteint (consignes absentes ou conviction false)", async () => {
+    const bodyHtml = avecSection("Réservez un Diagnostic IA.");
+    for (const consignes of [undefined, { conviction: false, registre: "direct" as const }]) {
+      const r = await redigerArticle(
+        entree(consignes ? { consignes } : {}),
+        appelant({ bodyHtml }),
+        new CompteurCout(),
+      );
+      const pbs = r.verdict === "redige" ? r.problemes.map((p) => p.probleme) : [];
+      expect(pbs).not.toContain("etiquette_diagnostic");
+    }
   });
 
   it.each([
