@@ -582,6 +582,9 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           ports.appel,
           compteur,
         );
+        if (critique.verdict !== "illisible" && critique.notes.q7 !== undefined) {
+          await journal("critique", `verdict ${critique.verdict}, q7 ${critique.notes.q7}`);
+        }
         if (critique.verdict === "illisible") throw new Abandon("autre", critique.raison, "expert");
         if (critique.verdict === "abandonner") {
           throw new Abandon(
@@ -590,7 +593,14 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
             "expert",
           );
         }
-        if (critique.verdict === "reecrire") {
+        if (
+          critique.verdict === "reecrire" &&
+          critique.q7Seule === true &&
+          reecritures >= MAX_REECRITURES
+        ) {
+          // q7 seule cause et plafond atteint : jamais d'abandon pour elle, on continue.
+          await journal("critique", "avertissement q7_basse : plafond de réécritures atteint");
+        } else if (critique.verdict === "reecrire") {
           aCorriger = critique.corrections;
           demandeur = "expert";
           if (aCorriger.length === 0) {
@@ -1084,6 +1094,9 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
         ports.appel,
         compteur,
       );
+      if (critique.verdict !== "illisible" && critique.notes.q7 !== undefined) {
+        await journal("critique", `verdict ${critique.verdict}, q7 ${critique.notes.q7}`);
+      }
       if (critique.verdict === "illisible") throw new Abandon("autre", critique.raison, "expert");
       if (critique.verdict === "abandonner") {
         throw new Abandon(
@@ -1092,7 +1105,14 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
           "expert",
         );
       }
-      if (critique.verdict === "reecrire") {
+      if (
+        critique.verdict === "reecrire" &&
+        critique.q7Seule === true &&
+        reecritures >= MAX_REECRITURES
+      ) {
+        // q7 seule cause et plafond atteint : jamais d'abandon pour elle, on continue.
+        await journal("critique", "avertissement q7_basse : plafond de réécritures atteint");
+      } else if (critique.verdict === "reecrire") {
         if (critique.corrections.length === 0) {
           throw new Abandon("autre", "Réécriture demandée sans correction localisée", "expert");
         }
