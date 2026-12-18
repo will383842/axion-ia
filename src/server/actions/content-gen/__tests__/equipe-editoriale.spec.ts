@@ -57,6 +57,7 @@ beforeEach(() => {
   reviewFindMany.mockResolvedValue([]);
   reviewFindUnique.mockResolvedValue(aRelire);
   activityCount.mockResolvedValue(0);
+  approveMock.mockResolvedValue({ ok: true });
 });
 
 describe("accès réservé à l'administration", () => {
@@ -112,6 +113,11 @@ describe("Publier", () => {
       action: "content-gen.equipe.publier",
       session: { userId: "u1", email: "a@x.fr" },
     });
+  });
+  it("approveReview refuse (note sous le seuil) : message renvoyé, aucune trace « publié »", async () => {
+    approveMock.mockResolvedValueOnce({ ok: false, message: "Note sous le seuil" });
+    expect(await publierArticleEquipe("r1")).toEqual({ ok: false, message: "Note sous le seuil" });
+    expect(logMock).not.toHaveBeenCalled();
   });
   it("refuse un article qui n'est pas « à relire » de l'équipe", async () => {
     reviewFindUnique.mockResolvedValue({ ...aRelire, job: { outputJsonRaw: { title: "x" } } });

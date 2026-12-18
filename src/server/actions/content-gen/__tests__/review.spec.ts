@@ -366,6 +366,14 @@ describe("promoteToTier1", () => {
 // ─── bulkApproveReviews ───────────────────────────────────────────────────────
 
 describe("bulkApproveReviews", () => {
+  it("minScore=0 est relevé au seuil de la boucle (jamais d'approbation de masse sous le seuil)", async () => {
+    reviewFindManyMock.mockResolvedValue([]);
+    await bulkApproveReviews(0, 50);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const where = (reviewFindManyMock.mock.calls[0]![0] as any).where;
+    expect(where.job.qualityScore.gte).toBeGreaterThanOrEqual(75);
+  });
+
   it("envoi raté : la fiche revient en attente et n'est pas comptée approuvée", async () => {
     reviewFindManyMock.mockResolvedValue([{ id: "rev-1", job: { id: "job-1" } }]);
     queueAddMock.mockRejectedValueOnce(new Error("redis down"));

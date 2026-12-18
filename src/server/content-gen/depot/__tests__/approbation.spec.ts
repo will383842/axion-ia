@@ -18,6 +18,7 @@ const JOB: JobAApprouver = {
   contentType: "blog_from_title",
   sortie: { factCheckClaudePasse: true },
   articleExiste: false,
+  qualityScore: 80,
   review: { id: "r1", status: "pending" },
 };
 const ADMIN: Validateur = { id: "u1", email: "a@axion-ia.com", role: "admin", actif: true };
@@ -26,6 +27,7 @@ function ports(s: Partial<PortsApprobation> = {}): PortsApprobation {
   return {
     chargerJob: vi.fn(async () => JOB),
     trouverValidateur: vi.fn(async () => ADMIN),
+    seuilBoucle: async () => 75,
     fileDisponible: () => true,
     approuver: vi.fn(async () => true),
     enfiler: vi.fn(async () => "enfile" as const),
@@ -57,6 +59,22 @@ describe("approuverJobDepose", () => {
     expect(r.issue).toBe("approuve");
     expect(p.approuver).toHaveBeenCalledWith("r1", "u1");
     expect(ordre).toEqual(["approuver", "enfiler", "journaliser"]);
+  });
+
+  it("refuse une note sous le seuil de la boucle : aucune écriture", async () => {
+    const p = ports({ chargerJob: vi.fn(async () => ({ ...JOB, qualityScore: 60 })) });
+    const r = await approuverJobDepose(p, PLAN, ENTREE);
+    expect(r.issue).toBe("refuse");
+    expect(p.approuver).not.toHaveBeenCalled();
+    expect(p.enfiler).not.toHaveBeenCalled();
+    expect(p.journaliser).not.toHaveBeenCalled();
+  });
+
+  it("note égale au seuil ou inconnue : pas de refus de note", async () => {
+    const egale = ports({ chargerJob: vi.fn(async () => ({ ...JOB, qualityScore: 75 })) });
+    expect((await approuverJobDepose(egale, PLAN, ENTREE)).issue).toBe("approuve");
+    const inconnue = ports({ chargerJob: vi.fn(async () => ({ ...JOB, qualityScore: null })) });
+    expect((await approuverJobDepose(inconnue, PLAN, ENTREE)).issue).toBe("approuve");
   });
 
   it("refuse sans validateur nommé ou inconnu, inactif, ou sans le bon rôle", async () => {
