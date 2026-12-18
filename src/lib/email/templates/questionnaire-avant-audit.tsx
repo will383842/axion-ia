@@ -13,6 +13,13 @@
 import { Fragment } from "react";
 import { Text } from "@react-email/components";
 import { EmailLayout, emailStyles } from "./_layout";
+import {
+  BlocApports,
+  CorpsStructure,
+  EncadrePrix,
+  ListePiecesJointes,
+  type PieceJointeAffichee,
+} from "./_questionnaire-blocs";
 import { OBJET_MAX } from "../objet-email";
 import {
   CORPS_MAX,
@@ -23,6 +30,7 @@ import {
   assainirTexte,
   enParagraphes,
   remplacerJetonAudit,
+  structurerCorps,
 } from "../questionnaire-avant-audit-texte";
 import type { Locale } from "../../../../prisma/generated/client";
 
@@ -44,6 +52,27 @@ interface Payload {
   objetPerso?: string;
   messagePerso?: string;
   corpsPerso?: string;
+  /** Les fiches jointes en PDF (titre, taille) : listées dans l'e-mail ; les fichiers voyagent à part (R2). */
+  fichesJointes?: unknown;
+}
+
+const FICHES_MAX = 12;
+
+/** La liste des pièces jointes d'un payload : charge forgée ou malformée = entrées ignorées. */
+function piecesDuPayload(brut: unknown): PieceJointeAffichee[] {
+  if (!Array.isArray(brut)) return [];
+  const sortie: PieceJointeAffichee[] = [];
+  for (const e of brut.slice(0, FICHES_MAX)) {
+    if (e === null || typeof e !== "object") continue;
+    const titre = assainirLigne((e as { titre?: unknown }).titre, 120);
+    if (titre === "") continue;
+    const taille = (e as { taille?: unknown }).taille;
+    sortie.push({
+      titre,
+      ...(typeof taille === "number" && Number.isFinite(taille) && taille > 0 ? { taille } : {}),
+    });
+  }
+  return sortie;
 }
 
 const texte = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
@@ -62,6 +91,9 @@ export function apresLaDate(lieu: string): string {
 /** L'objet daté s'il tient dans `OBJET_MAX`, sinon l'objet standard. */
 export const objetOuRepli = (date: string, standard: string): string =>
   date.length <= OBJET_MAX ? date : standard;
+
+/** Le titre affiché quand Will n'a pas personnalisé l'objet. */
+export const TITRE_PAR_DEFAUT = "Préparons votre audit ensemble";
 
 export const OBJET_INVITATION = "Préparons votre audit : votre questionnaire";
 export const BOUTON_INVITATION = "Ouvrir mon questionnaire";
@@ -119,13 +151,15 @@ export function QuestionnaireAvantAuditEmail({
   const lieu = texte(p.lieuAudit);
   const prevu = auditTexte === "" ? "" : `, prévu le ${auditTexte}${apresLaDate(lieu)},`;
   const message = enParagraphes(assainirTexte(p.messagePerso, MESSAGE_MAX));
-  const corpsSaisi = enParagraphes(assainirTexte(p.corpsPerso, CORPS_MAX));
-  const corps = corpsSaisi.length > 0 ? corpsSaisi : enParagraphes(CORPS_PAR_DEFAUT);
+  const corpsSaisi = assainirTexte(p.corpsPerso, CORPS_MAX);
+  const corps = structurerCorps(remplacerJetonAudit(corpsSaisi || CORPS_PAR_DEFAUT, prevu));
+  const titre = assainirLigne(p.objetPerso, OBJET_PERSO_MAX) || TITRE_PAR_DEFAUT;
+  const pieces = piecesDuPayload(p.fichesJointes);
   return (
     <EmailLayout
       famille="C"
       preview="Vos réponses nous permettent d'arriver avec des pistes concrètes pour votre entreprise."
-      title="Préparons votre audit ensemble"
+      title={titre}
       {...(lien ? { cta: { label: BOUTON_INVITATION, href: lien } } : {})}
       ctaSecret
       apresCta={<SignatureCorps />}
@@ -136,9 +170,10 @@ export function QuestionnaireAvantAuditEmail({
       {message.map((m, i) => (
         <ParagrapheSaisi key={`m${i}`} contenu={m} />
       ))}
-      {corps.map((c, i) => (
-        <ParagrapheSaisi key={`c${i}`} contenu={remplacerJetonAudit(c, prevu)} />
-      ))}
+      <CorpsStructure blocs={corps} />
+      <BlocApports />
+      <EncadrePrix />
+      <ListePiecesJointes pieces={pieces} />
     </EmailLayout>
   );
 }
