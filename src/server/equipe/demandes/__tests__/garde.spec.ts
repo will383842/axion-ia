@@ -12,6 +12,7 @@ const etat = vi.hoisted(() => ({
   identiteErreur: false,
   dejaFirst: null as null | { id: string },
   demandesFirstWhere: [] as Array<Record<string, unknown>>,
+  demandesFirstOrdre: [] as unknown[],
   submissionsEmpreinte: [] as Array<{ id: string; contactName?: string; contactEmail?: string }>,
 }));
 vi.mock("../garde-occupation", () => ({
@@ -124,8 +125,9 @@ function db() {
         for (const l of cible) Object.assign(l, a.data);
         return { count: cible.length };
       },
-      findFirst: async (a: { where: Record<string, unknown> }) => {
+      findFirst: async (a: { where: Record<string, unknown>; orderBy?: unknown }) => {
         etat.demandesFirstWhere.push(a.where);
+        etat.demandesFirstOrdre.push(a.orderBy);
         return etat.dejaFirst;
       },
     },
@@ -175,6 +177,7 @@ beforeEach(() => {
   etat.identiteErreur = false;
   etat.dejaFirst = null;
   etat.demandesFirstWhere = [];
+  etat.demandesFirstOrdre = [];
   etat.submissionsEmpreinte = [];
   h.lignes = [];
   h.evenements = [];
@@ -182,7 +185,7 @@ beforeEach(() => {
 });
 
 describe("passerGardes : interrupteur éteint", () => {
-  it("ferme quand même les offres échues (sinon clic refusé et coordonnées masquées), SANS e-mail ni alerte", async () => {
+  it("ferme quand même les offres échues, SANS e-mail à l'apporteur mais AVEC l'alerte interne (la demande revient à la Société)", async () => {
     etat.allume = false;
     h.lignes = [ligne({ gardeJusquAt: new Date("2026-12-16T09:00:00.000Z") })];
     const d = dep();
@@ -190,10 +193,10 @@ describe("passerGardes : interrupteur éteint", () => {
     expect(r).toEqual({ rappels: 0, reprises: 1 });
     expect(h.lignes[0]!.repriseAt).toEqual(new Date("2026-12-16T09:00:00.000Z"));
     expect(d.envoyer).not.toHaveBeenCalled();
-    expect(d.alerter).not.toHaveBeenCalled();
+    expect(d.alerter).toHaveBeenCalledTimes(1);
   });
 
-  it("reprend aussi une demande orpheline (sans heure limite, plus de 10 min), sans e-mail ni alerte", async () => {
+  it("reprend aussi une demande orpheline (sans heure limite, plus de 10 min), sans e-mail, avec l'alerte interne", async () => {
     etat.allume = false;
     h.lignes = [ligne({ gardeJusquAt: null, promesseClientAt: null })];
     const d = dep();
@@ -201,6 +204,19 @@ describe("passerGardes : interrupteur éteint", () => {
     expect(r.reprises).toBe(1);
     expect(h.lignes[0]!.repriseAt).not.toBeNull();
     expect(d.envoyer).not.toHaveBeenCalled();
+    expect(d.alerter).toHaveBeenCalledTimes(1);
+  });
+
+  it("décision A : offre posée, interrupteur coupé, acceptée avant l'heure limite → à l'échéance, AUCUNE prise en charge ni caducité", async () => {
+    etat.allume = false;
+    // L'acceptation a eu lieu interrupteur éteint (le clic n'est plus refusé pour cette raison, cf. garde-clic.spec).
+    h.lignes = [ligne({ rappelPersonneAt: new Date("2026-12-16T16:00:00.000Z") })];
+    const d = dep();
+    const r = await passerGardes(new Date("2026-12-16T17:30:00.000Z"), db(), d);
+    expect(r).toEqual({ rappels: 0, reprises: 0 });
+    expect(h.lignes[0]!.repriseAt).toBeNull();
+    expect(h.lignes[0]!.repriseMotif).toBeNull();
+    expect(d.priseEnCharge).not.toHaveBeenCalled();
     expect(d.alerter).not.toHaveBeenCalled();
   });
 
@@ -219,7 +235,7 @@ describe("demandes de TEST : pas d'alerte Telegram", () => {
   const apres = new Date("2026-12-16T17:30:00.000Z");
   it("une offre caduque de test est reprise (rien n'est supprimé) mais n'alerte pas", async () => {
     etat.submissionsEmpreinte = [
-      { id: "s1", contactName: "Will", contactEmail: "will@axion-ia.com" },
+      { id: "s1", contactName: "Prénom Fictif", contactEmail: "prenom.fictif@axion-ia.com" },
     ];
     h.lignes = [ligne()];
     const d = dep();
@@ -490,7 +506,8 @@ describe("correction 2 : doublons bornés, avec échéance, SIREN sinon empreint
     const w = etat.demandesFirstWhere[0] as { OR: Array<Record<string, { gt: Date }>> };
     expect(w.OR[0]!.gardeJusquAt!.gt.getTime()).toBe(RECUE.getTime());
     expect(w.OR[1]!.rappelPersonneAt!.gt.getTime()).toBe(RECUE.getTime() - 60 * 86_400_000);
-    expect(JSON.stringify(w)).not.toContain('"not":null');
+    // La BORNE porte sur le OU (« promesseClientAt not null » filtre l'origine, il ne débride rien).
+    expect(JSON.stringify(w.OR)).not.toContain('"not":null');
   });
 
   it("un doublon reçoit sa PROPRE échéance (sinon personne ne le reprend jamais)", async () => {
@@ -511,8 +528,23 @@ describe("correction 2 : doublons bornés, avec échéance, SIREN sinon empreint
 
   it("un doublon se ferme à l'heure limite de l'offre d'origine quand elle court encore", async () => {
     h.lignes = PAS_GARDEE();
+    // Reçu à 16 h 30 (Paris) : sa PROPRE limite serait le lendemain 11 h ; l'origine finit à 18 h le jour même.
+    const recueSoir = new Date("2026-12-16T15:30:00.000Z");
     const origine = new Date("2026-12-16T17:00:00.000Z");
     etat.dejaFirst = { id: "d0", gardeJusquAt: origine } as never;
+    await poserGarde(
+      { id: "d1", memberId: "m1", apporteurId: "a1", siren: "123456789" },
+      recueSoir,
+      null,
+      db(),
+      OUI,
+    );
+    expect(h.lignes[0]!.gardeJusquAt).toEqual(origine);
+    expect(h.lignes[0]!.gardeJusquAt).not.toEqual(new Date("2026-12-17T10:00:00.000Z"));
+  });
+
+  it("l'origine d'un doublon est DÉTERMINISTE : une vraie offre (promesse posée), l'heure limite la plus lointaine", async () => {
+    h.lignes = PAS_GARDEE();
     await poserGarde(
       { id: "d1", memberId: "m1", apporteurId: "a1", siren: "123456789" },
       RECUE,
@@ -520,7 +552,11 @@ describe("correction 2 : doublons bornés, avec échéance, SIREN sinon empreint
       db(),
       OUI,
     );
-    expect(h.lignes[0]!.gardeJusquAt).toEqual(origine);
+    expect(etat.demandesFirstWhere[0]).toMatchObject({ promesseClientAt: { not: null } });
+    expect(etat.demandesFirstOrdre[0]).toEqual([
+      { gardeJusquAt: { sort: "desc", nulls: "last" } },
+      { id: "asc" },
+    ]);
   });
 
   it("suit un doublon de la réception à l'échéance : aucun rappel, aucun e-mail", async () => {

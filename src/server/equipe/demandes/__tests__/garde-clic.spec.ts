@@ -114,6 +114,7 @@ function base(p: Record<string, unknown> = {}) {
     submissionId: "s1",
     creeAt: RECUE,
     gardeJusquAt: LIMITE,
+    promesseClientAt: new Date("2026-12-16T18:00:00.000Z"),
     rappelPersonneAt: null,
     repriseAt: null,
     presentationId: null,
@@ -272,10 +273,26 @@ describe("« Je prends cette demande » (acceptation de l'offre)", () => {
     expect(etat.ecritures).toHaveLength(0);
   });
 
-  it("interrupteur éteint : aucun effet", async () => {
+  it("interrupteur éteint (décision A) : une offre DÉJÀ posée reste prenable jusqu'à son heure limite", async () => {
     etat.allume = false;
     const r = await enregistrerClicGarde(entree(new Date("2026-12-16T10:00:00.000Z")));
-    expect(r).toMatchObject({ ok: false, raison: "indisponible" });
+    expect(r).toEqual({ ok: true, deja: false });
+    expect(etat.ecritures.find((e) => e.table === "demande")?.data).toMatchObject({
+      rappelPersonneIssue: "acceptee",
+    });
+  });
+
+  it("interrupteur éteint, après l'heure limite : refusé comme d'habitude, rien n'est écrit", async () => {
+    etat.allume = false;
+    const r = await enregistrerClicGarde(entree(LIMITE));
+    expect(r).toMatchObject({ ok: false, raison: "apres_heure" });
+    expect(etat.ecritures).toHaveLength(0);
+  });
+
+  it("DOUBLON (sans promesse client) : le clic est refusé, rien n'est écrit (aucune offre à prendre)", async () => {
+    etat.ligne = base({ promesseClientAt: null });
+    const r = await enregistrerClicGarde(entree(new Date("2026-12-16T10:00:00.000Z")));
+    expect(r).toMatchObject({ ok: false, raison: "refus" });
     expect(etat.ecritures).toHaveLength(0);
   });
 

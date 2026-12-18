@@ -3,6 +3,7 @@
 import { finReservation } from "@/features/apporteurs-reseau/regle-attribution";
 import {
   etatGardeDepuisLigne,
+  MOTIF_DOUBLON_CLOS,
   type EtatGarde,
   type LigneGarde,
 } from "@/server/equipe/demandes/garde-repository";
@@ -12,7 +13,10 @@ import { hhmm, jjmm, jourRelatif, numeroJourParis } from "./format";
 export const JOURS_RESERVATION = 60;
 
 /** Ce que la lecture rend pour une demande du régime (jamais pour un autre régime). */
-export type GardeEspace = LigneGarde;
+export type GardeEspace = LigneGarde & {
+  /** Doublon : réception de la demande d'origine (même entreprise, même apporteur), si on la retrouve. */
+  origineRecueAt?: Date | null;
+};
 
 export interface VueCarteGarde {
   etat: EtatGarde;
@@ -27,6 +31,17 @@ export interface VueCarteGarde {
   siretATrouver: boolean;
   /** Acceptée, entreprise identifiée, mais la réservation existe déjà pour cet apporteur (demande en double). */
   dejaReservee: boolean;
+  /**
+   * DOUBLON (même entreprise qu'une offre en cours ou une réservation de l'apporteur, sans promesse client) : ni offre ni
+   * prise en charge. Pendant comme après la fermeture : « rien de plus à faire », jamais « Offre terminée ».
+   */
+  doublon: boolean;
+}
+
+/** Doublon : jamais accepté, sans promesse client, offre en cours OU fermé avec le motif du doublon. */
+export function estDoublon(g: LigneGarde, etat: EtatGarde = etatGardeDepuisLigne(g)): boolean {
+  if (etat === "RESERVEE" || g.promesseClientAt !== null) return false;
+  return etat === "GARDEE" || (etat === "REPRISE" && g.repriseMotif === MOTIF_DOUBLON_CLOS);
 }
 
 export function dansJours(d: Date, jours: number): Date {
@@ -51,10 +66,12 @@ export function vueCarteGarde(
   const enCours = etat === "GARDEE" && fin !== null && fin.getTime() > maintenant.getTime();
   // Un doublon (sans promesse client) n'a ni heure limite ni bouton : son e-mail dit « rien de plus à faire ».
   const offrePrenable = enCours && g.promesseClientAt !== null;
+  const doublon = estDoublon(g, etat);
   return {
     etat,
+    doublon,
     limite: offrePrenable && fin ? limiteOffre(fin, maintenant) : null,
-    pointFrise: etat === "GARDEE" ? 1 : etat === "RESERVEE" ? 2 : null,
+    pointFrise: doublon ? null : etat === "GARDEE" ? 1 : etat === "RESERVEE" ? 2 : null,
     boutons: offrePrenable && peutAgir,
     // Verdict n° 2 (B2) : « SIRET à trouver » se déduit de l'absence de SIREN, JAMAIS de l'absence de présentation
     // (une demande en double sur une entreprise déjà réservée par l'apporteur n'est pas rattachée à une présentation).

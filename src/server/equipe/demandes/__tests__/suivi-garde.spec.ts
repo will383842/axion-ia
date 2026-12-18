@@ -70,8 +70,8 @@ describe("suivi des offres de priorité, onglet « En cours »", () => {
           {
             id: "s-essai",
             companyName: "Atelier",
-            contactName: "Will",
-            contactEmail: "will@axion-ia.com",
+            contactName: "Prénom Fictif",
+            contactEmail: "prenom.fictif@axion-ia.com",
           },
         ]),
       },
@@ -79,6 +79,21 @@ describe("suivi des offres de priorité, onglet « En cours »", () => {
     const r = await lireSuiviEnCours(NOW, db);
     expect(r.lignes).toHaveLength(2);
     expect(r.compteurs.offre).toBe(1);
+  });
+
+  it("un DOUBLON fermé n'est ni « prise en charge » ni compté (aucune prise en charge n'a été créée)", async () => {
+    const { db } = base([
+      demande("caduque", { repriseAt: paris("2026-12-17T13:00"), repriseMotif: "garde_echue" }),
+      demande("doublon", {
+        promesseClientAt: null,
+        gardeJusquAt: paris("2026-12-17T13:00"),
+        repriseAt: paris("2026-12-17T13:00"),
+        repriseMotif: "garde_doublon_clos",
+      }),
+    ]);
+    const r = await lireSuiviEnCours(NOW, db);
+    expect(r.lignes.map((l) => l.id)).toEqual(["caduque"]);
+    expect(r.compteurs.prise_en_charge).toBe(1);
   });
 
   it("classe chaque état, compte, et met les demandes prises en charge en tête", async () => {
@@ -231,21 +246,41 @@ const lignesSub = (n: number) => Array.from({ length: n }, (_, i) => ({ submissi
 describe("compteur du menu", () => {
   it("compte les demandes prises en charge qui attendent notre appel", async () => {
     const findMany = vi.fn().mockResolvedValueOnce(lignesSub(3));
+    const count = vi.fn(async () => 3);
     expect(
-      await compterGardesAFaire({ teamMemberDemande: { findMany }, ...SANS_TEST } as never),
+      await compterGardesAFaire({ teamMemberDemande: { findMany, count }, ...SANS_TEST } as never),
     ).toEqual({ aAppeler: 3 });
+  });
+
+  it("compte EXACT (count), sans plafond : 1 500 demandes donnent 1 500", async () => {
+    const findMany = vi.fn().mockResolvedValueOnce(lignesSub(1000));
+    const count = vi.fn(async () => 1500);
+    expect(
+      await compterGardesAFaire({ teamMemberDemande: { findMany, count }, ...SANS_TEST } as never),
+    ).toEqual({ aAppeler: 1500 });
+  });
+
+  it("un DOUBLON fermé (garde_doublon_clos) n'est pas « à appeler » : exclu de la requête", async () => {
+    const count = vi.fn(async (_a: unknown) => 0);
+    const findMany = vi.fn(async () => []);
+    await compterGardesAFaire({ teamMemberDemande: { findMany, count }, ...SANS_TEST } as never);
+    const where = (count.mock.calls[0]![0] as { where: { OR: Array<Record<string, unknown>> } })
+      .where;
+    const reprise = where.OR.find((o) => "repriseAt" in o)!;
+    expect(JSON.stringify(reprise)).toContain('"not":"garde_doublon_clos"');
   });
 
   it("ne compte pas une demande de TEST (rien n'est supprimé)", async () => {
     const findMany = vi.fn().mockResolvedValueOnce(lignesSub(3));
+    const count = vi.fn(async () => 3);
     const submission = {
       findMany: async () => [
-        { id: "s1", contactName: "Will", contactEmail: "will@axion-ia.com" },
+        { id: "s1", contactName: "Prénom Fictif", contactEmail: "prenom.fictif@axion-ia.com" },
         { id: "s2", contactName: "Marie Durand", contactEmail: "marie@client.fr" },
       ],
     };
     expect(
-      await compterGardesAFaire({ teamMemberDemande: { findMany }, submission } as never),
+      await compterGardesAFaire({ teamMemberDemande: { findMany, count }, submission } as never),
     ).toEqual({ aAppeler: 2 });
   });
 });
@@ -254,7 +289,7 @@ describe("A3 : la Société traite TOUTE demande acceptée", () => {
   it("la file « à traiter » compte les offres caduques ET les demandes acceptées non appelées", async () => {
     const compte = vi.fn(async (_a: unknown) => lignesSub(3));
     const r = await compterGardesAFaire({
-      teamMemberDemande: { findMany: compte },
+      teamMemberDemande: { findMany: compte, count: async () => 3 },
       ...SANS_TEST,
     } as never);
     expect(r).toEqual({ aAppeler: 3 });

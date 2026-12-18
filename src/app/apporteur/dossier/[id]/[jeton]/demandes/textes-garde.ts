@@ -16,6 +16,11 @@ export const TEXTES_GARDE = {
     "Nous cherchons le numéro SIRET de l'entreprise et vous écrivons dès qu'il est trouvé. La réservation compte alors depuis votre acceptation.",
   dejaReserveeTitre: "Demande prise, déjà réservée pour vous",
   dejaReserveeLigne: "Cette entreprise vous est déjà réservée : rien de plus à faire.",
+  doublonTitre: "Demande en double",
+  doublonLigne: (date: string | null) =>
+    date
+      ? `Même entreprise que votre demande du ${date} : rien de plus à faire.`
+      : "Même entreprise qu'une autre de vos demandes : rien de plus à faire.",
   termineeTitre: "Offre terminée",
   termineeLigne:
     "Axion-IA.com s'est occupé de cette demande. Ce n'est pas une pénalité, et vos autres entreprises ne sont pas touchées. Comme pour toute demande traitée par Axion-IA.com, l'entreprise n'est pas déclarable pendant cette prise en charge (article 3.5 de votre contrat).",

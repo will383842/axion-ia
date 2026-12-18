@@ -1,8 +1,10 @@
 /**
  * Moteur de l'OFFRE DE PRIORITÉ des demandes de clients (régime « garde_v3 », décision du 17/12/2026).
  *
- * Trois choses, toutes derrière `equipe.garde_demandes` (ÉTEINT par défaut : aucune écriture, aucun e-mail, aucune
- * alerte) :
+ * Trois choses, derrière `equipe.garde_demandes` (ÉTEINT par défaut). Éteint (décision A) : AUCUNE nouvelle offre
+ * n'est posée et aucun rappel ne part ; une offre DÉJÀ posée reste ouverte et prenable jusqu'à son heure limite
+ * (`garde-clic.ts`), puis les passes d'échéance et d'orphelines tournent quand même : sans e-mail à l'apporteur, mais
+ * avec l'alerte interne (Telegram) pour une demande qui revient à la Société :
  *  1. `poserGarde` : à la réception, l'heure limite de l'offre (SOURCE UNIQUE des heures :
  *     `src/lib/equipe/garde-demande.ts`) ;
  *  2. `passerGardes` : passage planifié (tâche existante `demandes-reprise`, toutes les 5 min) — rappel à l'apporteur
@@ -231,11 +233,15 @@ async function offreOuReservationEnCours(
       id: { not: e.saufId },
       regime: REGIME_GARDE,
       repriseAt: null,
+      // Une VRAIE offre (promesse client posée) : un autre doublon n'est jamais l'origine.
+      promesseClientAt: { not: null },
       OR: [
         { gardeJusquAt: { gt: e.maintenant } },
         { rappelPersonneAt: { gt: new Date(e.maintenant.getTime() - RESERVATION_MS) } },
       ],
     },
+    // Déterministe : l'offre dont l'heure limite est la plus lointaine.
+    orderBy: [{ gardeJusquAt: { sort: "desc", nulls: "last" } }, { id: "asc" }],
     select: { id: true, gardeJusquAt: true },
   });
   return deja;
@@ -693,13 +699,10 @@ export async function passerGardes(
   const resultat: ResultatGardes = { rappels: 0, reprises: 0 };
   try {
     if (!(await gardeActive(db))) {
-      // Interrupteur ÉTEINT : plus de rappel, mais les offres déjà posées se ferment (sinon clic refusé et coordonnées
-      // masquées pour toujours). SANS aucun e-mail ni alerte.
-      const muet: DependancesGardes = {
-        ...dep,
-        envoyer: async () => "",
-        alerter: async () => "non_configure",
-      };
+      // Interrupteur ÉTEINT (décision A) : plus de rappel ni de nouvelle offre. Les offres déjà posées restent prenables
+      // jusqu'à leur heure limite (le clic n'est jamais refusé pour cause d'interrupteur), puis se ferment ici. Aucun
+      // e-mail à l'apporteur ; l'alerte INTERNE est gardée : c'est le seul signal qu'une demande revient à la Société.
+      const muet: DependancesGardes = { ...dep, envoyer: async () => "" };
       resultat.reprises = await passerEcheances(maintenant, db, muet);
       resultat.reprises += await passerOrphelines(maintenant, db, muet);
       return resultat;

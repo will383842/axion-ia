@@ -21,8 +21,12 @@
  *    nom ou sans e-mail n'empêche rien. Seule une autre occupation survenue entre-temps refuse, avec un message vrai, et
  *    rien n'est écrit : jamais un « réservée » affiché sans réservation.
  *
- * Aucun e-mail ni aucune vérification auprès du client. Derrière `equipe.garde_demandes`. Les coordonnées du client ne
- * sortent ni dans un journal ni dans un message.
+ * Aucun e-mail ni aucune vérification auprès du client. Les coordonnées du client ne sortent ni dans un journal ni dans
+ * un message.
+ *
+ * Interrupteur `equipe.garde_demandes` ÉTEINT (décision A) : seule la POSE de nouvelles offres s'arrête (`poserGarde`).
+ * Une offre DÉJÀ posée reste ouverte jusqu'à son heure limite et le clic reste accepté : la Société ne retire pas une
+ * offre avant son délai, et l'offre ne devient jamais caduque parce que le clic aurait été refusé.
  */
 import { enregistrerEtablissement } from "@/features/apporteurs-reseau/etablissement-presentation";
 import { lireAvenantEnregistre } from "@/features/apporteurs-reseau/avenant/depot";
@@ -37,7 +41,6 @@ import { prisma } from "@/lib/prisma";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 
 import { ISSUE_ACCEPTEE, REGIME_GARDE } from "./garde-repository";
-import { gardeActive } from "./garde";
 import { occupeeParUnAutre } from "./garde-occupation";
 
 export const ISSUES_CLIC = [ISSUE_ACCEPTEE] as const;
@@ -93,7 +96,8 @@ export interface EntreeClicGarde {
 export async function enregistrerClicGarde(e: EntreeClicGarde): Promise<ResultatClicGarde> {
   const maintenant = e.maintenant ?? new Date();
   try {
-    if (!(await gardeActive())) return refus("indisponible");
+    // PAS de garde sur l'interrupteur ici : seule une offre déjà posée (régime, heure limite future, promesse client) peut
+    // être acceptée, et l'interrupteur éteint empêche d'en poser de nouvelles.
     if (!ISSUES_CLIC.includes(e.issue)) return refus("refus");
     return await accepterOffre(e.demandeId, e.apporteurId, maintenant);
   } catch (err) {

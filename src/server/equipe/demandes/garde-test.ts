@@ -4,15 +4,27 @@
  * rien et on ne la cache pas des listes. Lecture impossible : « pas un test » (une vraie demande n'est jamais tue).
  */
 import { ficheDeTestProbable } from "@/lib/commercial-application/fiche-de-test-probable";
+import { decryptPii } from "@/lib/pii-crypto";
 import type { prisma } from "@/lib/prisma";
 
 type DbSubmission = Pick<typeof prisma, "submission">;
 
+/** Déchiffre (`enc:v1:`/`enc:v2:`) ; un clair ancien est rendu tel quel ; illisible = `null` (donc « pas un test »). */
+function clair(v: string | null | undefined): string | null {
+  if (!v) return null;
+  try {
+    return decryptPii(v);
+  } catch {
+    return null;
+  }
+}
+
+/** `contactName` et `contactEmail` sont stockés CHIFFRÉS : on les déchiffre AVANT de les regarder. */
 export function estSoumissionDeTest(s: {
   contactName?: string | null;
   contactEmail?: string | null;
 }): boolean {
-  return ficheDeTestProbable({ nom: s.contactName ?? null, email: s.contactEmail ?? null });
+  return ficheDeTestProbable({ nom: clair(s.contactName), email: clair(s.contactEmail) });
 }
 
 /** Identifiants des soumissions qui ressemblent à un essai, parmi `submissionIds`. */

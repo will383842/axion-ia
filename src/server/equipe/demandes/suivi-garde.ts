@@ -14,6 +14,7 @@ import { prisma } from "@/lib/prisma";
 import { estSoumissionDeTest, soumissionsDeTest } from "./garde-test";
 import {
   etatGardeDepuisLigne,
+  MOTIF_DOUBLON_CLOS,
   REGIME_GARDE,
   type EtatGarde,
 } from "@/server/equipe/demandes/garde-repository";
@@ -133,12 +134,13 @@ export function libelleDuree(ms: number): string {
 
 function classer(
   etat: EtatGarde,
-  l: { rappelPersonneAt: Date | null; rappelAxionAt: Date | null },
+  l: { rappelPersonneAt: Date | null; rappelAxionAt: Date | null; repriseMotif?: string | null },
   debutJour: Date,
 ): FiltreEnCours | null {
   switch (etat) {
     case "REPRISE":
-      return "prise_en_charge";
+      // Un doublon fermé n'est PAS une prise en charge : l'entreprise est déjà offerte ou réservée à l'apporteur.
+      return l.repriseMotif === MOTIF_DOUBLON_CLOS ? null : "prise_en_charge";
     case "GARDEE":
       return "offre";
     case "RESERVEE":
@@ -426,28 +428,44 @@ export async function lireSuiviAVenir(maintenant: Date, db: Db = prisma): Promis
   }
 }
 
-/** Nombre de demandes à traiter par la Société (offres caduques ET demandes acceptées) qui attendent encore notre appel (pastille du menu). */
+/**
+ * Nombre de demandes à traiter par la Société (offres caduques ET demandes acceptées) qui attendent encore notre appel
+ * (pastille du menu). Un DOUBLON fermé (`garde_doublon_clos`) n'en fait pas partie : aucune prise en charge, rien à
+ * appeler. Compte EXACT (`count`), moins les demandes de test (repérées après déchiffrement, donc hors SQL) : elles sont
+ * cherchées parmi au plus `PLAFOND_TESTS` lignes ; au-delà, un test de plus compterait (la pastille déborde vers le haut,
+ * jamais vers le bas).
+ */
+const PLAFOND_TESTS = 1000;
 export async function compterGardesAFaire(
   db: Pick<typeof prisma, "teamMemberDemande" | "submission"> = prisma,
 ): Promise<{ aAppeler: number }> {
   try {
+    const where = {
+      regime: REGIME_GARDE,
+      rappelAxionAt: null,
+      // Offre caduque OU demande acceptée : la Société traite dans les deux cas (avenant [X].7).
+      OR: [
+        {
+          repriseAt: { not: null },
+          OR: [{ repriseMotif: null }, { repriseMotif: { not: MOTIF_DOUBLON_CLOS } }],
+        },
+        { rappelPersonneAt: { not: null } },
+      ],
+    };
+    const total = await db.teamMemberDemande.count({ where });
+    if (total === 0) return { aAppeler: 0 };
     const lignes = await db.teamMemberDemande.findMany({
       select: { submissionId: true },
-      take: 1000,
-      where: {
-        regime: REGIME_GARDE,
-        rappelAxionAt: null,
-        // Offre caduque OU demande acceptée : la Société traite dans les deux cas (avenant [X].7).
-        OR: [{ repriseAt: { not: null } }, { rappelPersonneAt: { not: null } }],
-      },
+      take: PLAFOND_TESTS,
+      where,
     });
     // Les demandes de test ne comptent pas dans la pastille (rien n'est supprimé).
     const tests = await soumissionsDeTest(
       db,
       lignes.map((l) => l.submissionId),
     );
-    const aAppeler = lignes.filter((l) => !tests.has(l.submissionId)).length;
-    return { aAppeler };
+    const nTests = lignes.filter((l) => tests.has(l.submissionId)).length;
+    return { aAppeler: Math.max(0, total - nTests) };
   } catch (e) {
     if (codeAbsent(e)) return { aAppeler: 0 };
     throw e;
