@@ -1,0 +1,112 @@
+/**
+ * Lot C — createCampaignFromWizard : date de début, date de fin, retour sans erreur levée.
+ */
+
+import { describe, it, expect, vi, beforeEach } from "vitest";
+
+const authMock = vi.fn();
+const campaignCreateMock = vi.fn();
+
+vi.mock("@/auth", () => ({ auth: () => authMock() }));
+vi.mock("@/lib/prisma", () => ({
+  prisma: {
+    coverageCampaign: {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      create: (args: any) => campaignCreateMock(args),
+    },
+    activityLog: { create: vi.fn(async () => ({ id: "a1" })) },
+  },
+}));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("next/headers", () => ({ headers: vi.fn(async () => new Headers()) }));
+vi.mock("@/server/content-gen/shared/activity-log", () => ({
+  logActivity: vi.fn(async () => undefined),
+}));
+vi.mock("@/lib/rate-limit", () => ({
+  checkRateLimit: vi.fn(async () => ({
+    allowed: true,
+    count: 1,
+    remaining: 59,
+    resetAt: Date.now() + 60_000,
+  })),
+}));
+
+import { createCampaignFromWizard } from "../campaign-wizard";
+
+const JOUR = 24 * 60 * 60 * 1000;
+const iso = (decalageMs: number): string => new Date(Date.now() + decalageMs).toISOString();
+
+const BASE = {
+  serviceSector: "audits",
+  name: "Test campagne",
+  dailyArticles: 5,
+  targetPerCity: 50,
+  villeScopeMode: "global_queue",
+  customVilleSlugs: [],
+  mixMode: "manual",
+  contentTypeWeights: { blog_from_keywords: 100 },
+  action: "launch",
+};
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  authMock.mockResolvedValue({
+    user: { id: "user-admin-1", email: "admin@axion-ia.com", role: "admin" },
+  });
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  campaignCreateMock.mockImplementation(async (args: any) => ({
+    id: "campaign-new",
+    status: args.data.status,
+  }));
+});
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function donnees(): Record<string, any> {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return (campaignCreateMock.mock.calls[0] as any[])[0].data;
+}
+
+describe("createCampaignFromWizard — lot C", () => {
+  it("lancement à J+3 : scheduled, sans startedAt", async () => {
+    const r = await createCampaignFromWizard({ ...BASE, startDate: iso(3 * JOUR) });
+    expect(r).toEqual({ ok: true, campaignId: "campaign-new", status: "scheduled" });
+    expect(donnees().status).toBe("scheduled");
+    expect(donnees().startedAt).toBeUndefined();
+  });
+
+  it("lancement sans date : running avec startedAt (non-régression)", async () => {
+    const r = await createCampaignFromWizard({ ...BASE });
+    expect(r).toEqual({ ok: true, campaignId: "campaign-new", status: "running" });
+    expect(donnees().startedAt).toBeInstanceOf(Date);
+  });
+
+  it("lancement avec une date passée : départ immédiat", async () => {
+    await createCampaignFromWizard({ ...BASE, startDate: iso(-2 * JOUR) });
+    expect(donnees().status).toBe("running");
+  });
+
+  it("brouillon à date future : reste brouillon", async () => {
+    const r = await createCampaignFromWizard({
+      ...BASE,
+      action: "draft",
+      startDate: iso(3 * JOUR),
+    });
+    expect(r).toMatchObject({ ok: true, status: "draft" });
+  });
+
+  it("date de fin avant le début : message renvoyé, aucune création", async () => {
+    const r = await createCampaignFromWizard({
+      ...BASE,
+      startDate: iso(5 * JOUR),
+      endDate: iso(2 * JOUR),
+    });
+    expect(r).toEqual({ ok: false, message: "La date de fin doit être après la date de début." });
+    expect(campaignCreateMock).not.toHaveBeenCalled();
+  });
+
+  it("date de fin déjà passée : message renvoyé, aucune création", async () => {
+    const r = await createCampaignFromWizard({ ...BASE, endDate: iso(-JOUR) });
+    expect(r).toEqual({ ok: false, message: "La date de fin est déjà passée." });
+    expect(campaignCreateMock).not.toHaveBeenCalled();
+  });
+});
