@@ -224,9 +224,15 @@ describe("traiterChaineRelecture", () => {
   });
 
   it("chaîne éteinte ou plafond en cours de route : repli humain, pas d'erreur", async () => {
-    const { deps, terminer } = montage({}, new ChaineEteinteError("x"));
+    const { deps, terminer } = montage(
+      {},
+      new ChaineEteinteError("plafond du blog Claude atteint"),
+    );
     expect(await traiterChaineRelecture("job-1", dernier, deps)).toBe("repli_humain");
     expect(terminer).toHaveBeenCalledTimes(1);
+    expect(terminer.mock.calls[0]![1].sortie).toMatchObject({
+      chaine: { motif: "reportee", detail: "plafond du blog Claude atteint" },
+    });
   });
 
   it("panne d'écriture : remonte (BullMQ retente) ; à la DERNIÈRE tentative, repli humain (l'article n'est jamais caché)", async () => {

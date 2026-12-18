@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
+vi.mock("@/lib/telegram", () => ({ sendTelegram: vi.fn(async () => true) }));
 vi.mock("../../shared/generation-log", () => ({ logStep: vi.fn() }));
 vi.mock("../../strategie/carte-requetes-source", () => ({ chargerCarteRequetes: vi.fn() }));
 vi.mock("../../config-store", () => ({ readContentGenConfigDirect: vi.fn() }));
@@ -14,6 +15,7 @@ vi.mock("../../queue/plafond-jour", () => ({
   verifierPlafondJour: vi.fn(),
 }));
 
+import { sendTelegram } from "@/lib/telegram";
 import { chargerCarteRequetes } from "../../strategie/carte-requetes-source";
 import { BlogClaudeRefusError } from "../../providers/blog-claude-ledger";
 import { PlafondAtteintError } from "../roles/commun";
@@ -217,6 +219,22 @@ describe("creerPortsChaine : l'alerte de carte indisponible ne part qu'au premie
       evt: "chaine.carte_requetes_indisponible",
       jobId: "j1",
     });
+    warn.mockRestore();
+  });
+
+  it("l'alerte Telegram chaine.carte_requetes_indisponible part avec la cause", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.mocked(sendTelegram).mockClear();
+    await expect(
+      lireCarteOuReporter(async () => ({ carte: new Map() }) as never, {
+        jobId: "j9",
+        contentType: "blog",
+      }),
+    ).rejects.toThrow(MESSAGE_CARTE_INDISPONIBLE);
+    expect(sendTelegram).toHaveBeenCalledTimes(1);
+    const msg = vi.mocked(sendTelegram).mock.calls[0]![0];
+    expect(msg.body).toContain("chaine.carte_requetes_indisponible");
+    expect(msg.body).toContain("j9");
     warn.mockRestore();
   });
 });

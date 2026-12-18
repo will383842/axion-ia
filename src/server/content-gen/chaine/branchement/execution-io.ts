@@ -34,7 +34,12 @@ import { PLAFOND_COUT_CONTENU_USD, type RoleChaine } from "../roles/commun";
 import { chaineAllumee, ChaineEteinteError } from "../roles/interrupteur";
 import { besoinDepuisSujetPlan365, sortieDepuisContenu } from "./adaptateurs";
 import { ROLES_VOIE_API } from "./selection";
-import { creerPortsChaine, estUrlStub } from "./ports-io";
+import {
+  MESSAGE_CARTE_INDISPONIBLE,
+  NB_REPORTS_CARTE_MAX,
+  creerPortsChaine,
+  estUrlStub,
+} from "./ports-io";
 import type { SortieGeneratorChaine } from "./adaptateurs";
 
 /** Défaut (décision Q3) : 2 contenus par jour par la voie API ; réglable (`contenusApiParJour`). */
@@ -68,6 +73,8 @@ export type IssueChaineJob =
       readonly issue: "reporte" | "en_attente" | "a_trancher";
       readonly detail: string;
       readonly coutUsd: number;
+      /** Report « carte indisponible » : rang du report (1, 2…), écrit dans le message du job. */
+      readonly reportsCarte?: number;
     }
   | { readonly issue: "deja_traite"; readonly etat: string };
 
@@ -151,6 +158,17 @@ export interface DependancesFacade {
     contentType: string,
   ) => Promise<IssueContenu>;
   readonly maintenant: () => Date;
+  /** Reports consécutifs « carte indisponible » déjà écrits sur le job (0 si aucun). */
+  readonly lireReportsCarte: (jobId: string) => Promise<number>;
+}
+
+const MARQUE_REPORT_CARTE = /\[report (\d+)\/\d+\]/;
+
+/** Rang du dernier report « carte indisponible » lu dans le message du job ; 0 si c'est une autre cause. */
+export function reportsCarteDepuisMessage(errorMessage: string | null | undefined): number {
+  if (!errorMessage?.startsWith("chaine_reportee: " + MESSAGE_CARTE_INDISPONIBLE)) return 0;
+  const m = MARQUE_REPORT_CARTE.exec(errorMessage);
+  return m ? Number(m[1]) : 0;
 }
 
 const ROLES_API: ReadonlyArray<string> = ROLES_VOIE_API;
@@ -217,6 +235,15 @@ export const dependancesReelles: DependancesFacade = {
       await creerPortsChaine(jobId, contentType),
     ),
   maintenant: () => new Date(),
+  lireReportsCarte: async (jobId) =>
+    reportsCarteDepuisMessage(
+      (
+        await prisma.contentGenJob.findUnique({
+          where: { id: jobId },
+          select: { errorMessage: true },
+        })
+      )?.errorMessage,
+    ),
 };
 
 /**
@@ -253,6 +280,18 @@ export async function produireParChaine(
       // Note : la place du jour prise plus haut n'est PAS rendue. Le job reporté (BullMQ) la garde
       // à la reprise (« un job qui a déjà sa place la garde ») ; elle n'est perdue que s'il ne
       // reprend jamais le même jour, ce qui coûte au plus un contenu de ce jour-là.
+      if (err.message === MESSAGE_CARTE_INDISPONIBLE) {
+        // Une carte vide reportait le job sans fin, chaque jour : au-delà du plafond, un humain tranche.
+        const rang = (await deps.lireReportsCarte(e.jobId).catch(() => 0)) + 1;
+        if (rang >= NB_REPORTS_CARTE_MAX) {
+          return {
+            issue: "a_trancher",
+            detail: `${err.message} : ${rang} reports consécutifs`,
+            coutUsd: 0,
+          };
+        }
+        return { issue: "reporte", detail: err.message, coutUsd: 0, reportsCarte: rang };
+      }
       return { issue: "reporte", detail: err.message, coutUsd: 0 };
     }
     throw err;
@@ -323,7 +362,9 @@ export async function terminerJobChaine(
       data: {
         status: "queued",
         completedAt: null,
-        errorMessage: `chaine_reportee: ${r.detail}`.slice(0, 1000),
+        errorMessage: `chaine_reportee: ${r.detail}${
+          r.reportsCarte ? ` [report ${r.reportsCarte}/${NB_REPORTS_CARTE_MAX}]` : ""
+        }`.slice(0, 1000),
       },
     });
   } else if (r.issue === "abandonne") {

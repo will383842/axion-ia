@@ -5,6 +5,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
+vi.mock("@/lib/telegram", () => ({ sendTelegram: vi.fn(async () => true) }));
 vi.mock("../../shared/generation-log", () => ({ logStep: vi.fn() }));
 vi.mock("../../strategie/carte-requetes-source", () => ({ chargerCarteRequetes: vi.fn() }));
 vi.mock("../../config-store", () => ({ readContentGenConfigDirect: vi.fn() }));
@@ -21,12 +22,13 @@ import type { ContenuARelire, IssueContenu } from "../orchestrateur";
 import { ChaineEteinteError } from "../roles/interrupteur";
 import { chargerCarteRequetes } from "../../strategie/carte-requetes-source";
 import { lancerContenu } from "../orchestrateur";
-import { MESSAGE_CARTE_INDISPONIBLE, creerPortsChaine } from "./ports-io";
+import { MESSAGE_CARTE_INDISPONIBLE, NB_REPORTS_CARTE_MAX, creerPortsChaine } from "./ports-io";
 import {
   CONTENUS_API_PAR_JOUR_MAX,
   issueTerminaleEcrite,
   produireParChaine,
   prochainMatinParis,
+  reportsCarteDepuisMessage,
   sujetDepuisCharge,
   type DependancesFacade,
 } from "./execution-io";
@@ -83,6 +85,7 @@ function montage(
     coutParRole: vi.fn(async () => ({ strateg: 0.3 })),
     lancer,
     maintenant: () => new Date("2026-12-05T10:00:00Z"),
+    lireReportsCarte: vi.fn(async () => 0),
     ...over,
   };
   return { deps, lancer };
@@ -235,6 +238,41 @@ describe("produireParChaine", () => {
     });
     const r = await produireParChaine(e, deps);
     expect(r).toMatchObject({ issue: "reporte", detail: MESSAGE_CARTE_INDISPONIBLE });
+  });
+
+  it("carte indisponible : le report est compté ; au 3e report consécutif le job passe à trancher (needs_review)", async () => {
+    const carte = new ChaineEteinteError(MESSAGE_CARTE_INDISPONIBLE);
+    const r1 = await produireParChaine(e, montage({}, carte).deps);
+    expect(r1).toMatchObject({ issue: "reporte", reportsCarte: 1 });
+    const r2 = await produireParChaine(
+      e,
+      montage({ lireReportsCarte: async () => NB_REPORTS_CARTE_MAX - 2 }, carte).deps,
+    );
+    expect(r2).toMatchObject({ issue: "reporte", reportsCarte: NB_REPORTS_CARTE_MAX - 1 });
+    const r3 = await produireParChaine(
+      e,
+      montage({ lireReportsCarte: async () => NB_REPORTS_CARTE_MAX - 1 }, carte).deps,
+    );
+    expect(r3).toMatchObject({ issue: "a_trancher" });
+    expect(NB_REPORTS_CARTE_MAX).toBe(3);
+  });
+
+  it("une autre cause de report n'est jamais comptée", async () => {
+    const lireReportsCarte = vi.fn(async () => 99);
+    const r = await produireParChaine(
+      e,
+      montage({ lireReportsCarte }, new ChaineEteinteError("x")).deps,
+    );
+    expect(r.issue).toBe("reporte");
+    expect(lireReportsCarte).not.toHaveBeenCalled();
+  });
+
+  it("le rang du report se relit dans le message du job", () => {
+    expect(
+      reportsCarteDepuisMessage(`chaine_reportee: ${MESSAGE_CARTE_INDISPONIBLE} [report 2/3]`),
+    ).toBe(2);
+    expect(reportsCarteDepuisMessage("chaine_reportee: limite de contenus par jour")).toBe(0);
+    expect(reportsCarteDepuisMessage(null)).toBe(0);
   });
 
   it("une panne d'écriture (ou toute autre erreur) remonte : BullMQ retente", async () => {
