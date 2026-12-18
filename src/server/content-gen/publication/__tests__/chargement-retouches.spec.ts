@@ -38,12 +38,14 @@ function monde(fiches: Fiche[], publies: string[] = []) {
         data,
       }: {
         where: { id: string };
-        data: { status: string; reviewNotes: string };
+        data: { status: string; reviewNotes: string; reviewedAt?: Date; reviewedBy?: string };
       }) => {
         const f = fiches.find((x) => x.id === where.id && x.status === "approved");
         if (!f) return { count: 0 };
         f.status = data.status;
         f.reviewNotes = data.reviewNotes;
+        if (data.reviewedAt) f.reviewedAt = data.reviewedAt;
+        if (data.reviewedBy) f.reviewedBy = data.reviewedBy;
         ecritures.files++;
         return { count: 1 };
       },
@@ -330,7 +332,63 @@ describe("actions : garde de rôle", () => {
   it("refuse un rôle non admin", async () => {
     requireAdmin.mockResolvedValue({ role: "editor" });
     const m = await import("@/server/actions/content-gen/chargement-retouches");
-    await expect(m.apercevoirRetouches("[]")).rejects.toThrow(/forbidden/);
-    await expect(m.appliquerRetouches("[]")).rejects.toThrow(/forbidden/);
+    const a = await m.apercevoirRetouches("[]");
+    const b = await m.appliquerRetouches("[]");
+    for (const r of [a, b]) {
+      expect(r).toEqual({ ok: false, erreur: "Action réservée aux administrateurs." });
+    }
+  });
+
+  it("renvoie { ok:false, erreur } lisible au lieu de lancer (JSON invalide, format faux)", async () => {
+    requireAdmin.mockResolvedValue({ role: "admin", userId: "u1", email: "a@b.invalid" });
+    const m = await import("@/server/actions/content-gen/chargement-retouches");
+    const r1 = await m.apercevoirRetouches("{pas du json");
+    expect(r1.ok).toBe(false);
+    if (!r1.ok) expect(r1.erreur).toMatch(/JSON valide/);
+    const r2 = await m.appliquerRetouches('[{"id":"a","verdict":"NIMPORTE"}]');
+    expect(r2.ok).toBe(false);
+    if (!r2.ok) expect(r2.erreur).toMatch(/format attendu/);
+  });
+});
+
+describe("écartement : relecteur et date", () => {
+  it("renseigne reviewedAt et reviewedBy", async () => {
+    const f = fiche("a");
+    const { db } = monde([f]);
+    const t = new Date("2026-12-18T08:00:00Z");
+    await appliquerRetouches(db, [{ id: "a", verdict: "ECARTER" }], {
+      acteur: "admin-fictif",
+      maintenant: () => t,
+    });
+    expect(f).toMatchObject({ status: "rejected", reviewedAt: t, reviewedBy: "admin-fictif" });
+  });
+});
+
+describe("retouche : marqueur et doublon de titre", () => {
+  it("pose retoucheChargeeLe", async () => {
+    const f = fiche("a");
+    const { db } = monde([f]);
+    const t = new Date("2026-12-18T08:00:00Z");
+    await appliquerRetouches(db, [retouche("a")], { maintenant: () => t });
+    expect(f.raw["retoucheChargeeLe"]).toBe(t.toISOString());
+  });
+
+  it("refuse un nouveau titre déjà pris, accepte un titre libre ou inchangé", async () => {
+    const f = fiche("a");
+    const { db } = monde([f]);
+    (db as unknown as { corpusDoublons: unknown }).corpusDoublons = async () => [
+      { titre: "Guide fictif des widgets", slug: "guide-widgets", source: "publie" as const },
+    ];
+    const pris = await apercevoirRetouches(db, [
+      retouche("a", { titre: "Guide fictif des widgets" }),
+    ]);
+    expect(pris.lignes[0]!.action).toBe("refusée");
+    expect(pris.lignes[0]!.probleme).toMatch(/^doublon : /);
+    const libre = await apercevoirRetouches(db, [
+      retouche("a", { titre: "Tout autre sujet inventé" }),
+    ]);
+    expect(libre.lignes[0]!.probleme).toBeNull();
+    const inchange = await apercevoirRetouches(db, [retouche("a", { titre: "Titre de test" })]);
+    expect(inchange.lignes[0]!.probleme).toBeNull();
   });
 });

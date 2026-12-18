@@ -324,7 +324,17 @@ function TableauRattrapage({
             <tbody>
               {fiches.map((f) => (
                 <tr key={f.id}>
-                  <td>{f.titre ?? "Sans titre"}</td>
+                  <td>
+                    {f.titre ?? "Sans titre"}
+                    {f.retoucheLe ? (
+                      <>
+                        <br />
+                        <span className="admin-meta-small">
+                          Retouchée le {formatDateFrShort(new Date(f.retoucheLe))} · déjà chargée
+                        </span>
+                      </>
+                    ) : null}
+                  </td>
                   <td>{contentTypeLabelFr(f.contentType)}</td>
                   <td>{formatDateFrShort(f.createdAt)}</td>
                   {avecRaison ? <td>{RAISON_ACTUALITE_PERIMEE}</td> : null}

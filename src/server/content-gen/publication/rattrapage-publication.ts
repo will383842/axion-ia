@@ -87,6 +87,8 @@ export interface FicheRattrapage {
   /** Date de génération du contenu (âge pris en compte pour les actualités). */
   createdAt: Date;
   titre: string | null;
+  /** Date ISO du dernier chargement de retouche sur cette fiche (« retouchée le… »), sinon `null`. */
+  retoucheLe: string | null;
 }
 
 export interface LigneBrute {
@@ -127,6 +129,12 @@ function titreDe(raw: unknown): string | null {
   return typeof t === "string" && t.trim().length > 0 ? t : null;
 }
 
+function retoucheLeDe(raw: unknown): string | null {
+  if (raw === null || typeof raw !== "object") return null;
+  const d = (raw as Record<string, unknown>)["retoucheChargeeLe"];
+  return typeof d === "string" && !Number.isNaN(Date.parse(d)) ? d : null;
+}
+
 async function listerBrut(
   db: PortRattrapage,
   where: Prisma.ReviewQueueWhereInput,
@@ -164,6 +172,7 @@ async function lister(
     contentType: c.job.contentType,
     createdAt: c.job.createdAt,
     titre: titreDe(c.job.outputJsonRaw),
+    retoucheLe: retoucheLeDe(c.job.outputJsonRaw),
   }));
 }
 
