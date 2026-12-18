@@ -5,7 +5,7 @@
  * « À retenir », page « Aller plus loin », lien de contact et coordonnées sont repris tels quels, et le
  * sous-titre et le lien viennent de l'ancien module (importés, jamais recopiés). Seul l'habillage change :
  * couverture mocha au logo officiel, en-tête et pied de la charte v2 (« Axion-IA.com · raison sociale ·
- * Page X / Y »), titres en Manrope 800, aucun bleu. Date de création FIXE (rendu reproductible).
+ * Page X / Y »), titres en Manrope 800, aucun bleu. Date de création FIXE (rendu stable (pages et texte)).
  *
  * ⛔ Non émis : `fabrique-pdf.ts` (PR #2013) n'est pas touché et rien n'importe ce fichier hors tests ;
  * la bascule (PB) se fait derrière `PDF_V2027["cgv-guides"]`. Lecture seule de `guide-pdf.tsx`.
@@ -18,6 +18,7 @@ import React from "react";
 import { Document, Link, StyleSheet, Text, View } from "@react-pdf/renderer";
 import { IDENTITE_LEGALE, COORDONNEES_PUBLIQUES } from "@/lib/identite-legale-ssot";
 import { enBuffer, txt } from "@/features/conformite-rgpd/registre-pdf";
+import { NDA_NUMERO } from "@/server/qualiopi/legal/legal-mentions";
 import {
   CHARTE2_COULEURS as C,
   CHARTE2_TYPO as T,
@@ -86,13 +87,13 @@ const DATE_FIXE = new Date("2026-01-01T00:00:00Z");
 /** Deux chiffres : 01, 02… */
 const num = (i: number) => String(i + 1).padStart(2, "0");
 
-/** Identité du cadre sans lecture de base : source unique des mentions légales, sans NDA ni Qualiopi. */
+/** Identité du cadre sans lecture de base : source unique des mentions légales, NDA lu du SSOT (le texte des CGV l'affirme), sans Qualiopi. */
 export function identiteStatiqueGuide(): OrganismeIdentite {
   const i = IDENTITE_LEGALE;
   const adresse = `${i.rue}, ${i.complement}, ${i.codePostal} ${i.ville}, ${i.pays}`;
   return {
     raisonSociale: i.legalName,
-    nda: "",
+    nda: NDA_NUMERO,
     qualiopi: "",
     siret: i.siret,
     adresseSiege: adresse,

@@ -27,6 +27,7 @@ import { Document, StyleSheet, Text, View, pdf } from "@react-pdf/renderer";
 import { CGV_VERSION, CGV_VERSION_LIBELLE } from "@/content/cgv-version";
 import { texteArchiveCgv, type TexteCgvFr } from "@/content/cgv-archives";
 import { getLegal } from "@/content/legal";
+import { NDA_NUMERO } from "@/server/qualiopi/legal/legal-mentions";
 import {
   COORDONNEES_PUBLIQUES,
   IDENTITE_LEGALE,
@@ -64,12 +65,12 @@ function paragraphes(texte: string): string[] {
     .filter((l) => l !== "");
 }
 
-/** Identité du pied sans lecture de base : source unique des mentions légales, sans NDA ni Qualiopi. */
+/** Identité du pied sans lecture de base : source unique des mentions légales, NDA lu du SSOT (le texte des CGV l'affirme), sans Qualiopi. */
 export function identiteStatiqueCgv(): OrganismeIdentite {
   const adresse = adresseSiegeUneLigne();
   return {
     raisonSociale: IDENTITE_LEGALE.legalName,
-    nda: "",
+    nda: NDA_NUMERO,
     qualiopi: "",
     siret: IDENTITE_LEGALE.siret,
     adresseSiege: adresse,

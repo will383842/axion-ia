@@ -20,6 +20,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { Readable } from "node:stream";
 import React from "react";
+import { NDA_NUMERO } from "@/server/qualiopi/legal/legal-mentions";
 import { Document } from "@react-pdf/renderer";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
@@ -207,7 +208,9 @@ describe("P6c : le cadre v2 des CGV est complet", () => {
     for (const v of [i.raisonSociale, i.adresseSiege, i.siret, i.email, i.site]) {
       expect(pied).toContain(v);
     }
-    expect(pied).toContain("Déclaration d'activité non encore enregistrée");
+    // Le texte des CGV (art. 1.2) affirme l'enregistrement : le pied ne dit jamais le contraire.
+    expect(pied).toContain(NDA_NUMERO);
+    expect(pied).not.toContain("non encore enregistrée");
   });
 
   it("une identité complète fournie par l'appelant est imprimée (NDA, Qualiopi)", () => {
