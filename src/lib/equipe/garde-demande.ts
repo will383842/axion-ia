@@ -1,7 +1,7 @@
 /**
  * Calcul des heures de l'offre de priorité des demandes (régime « garde », plan § 4, lot L1 ; offre depuis le 17/12/2026).
- * L'heure limite est la durée de l'offre : 18 h le jour même si la demande arrive un jour ouvré de 9 h à 16 h, sinon 11 h le
- * jour ouvré suivant (heure de Paris).
+ * L'heure limite est la durée de l'offre : 11 h le jour même si la demande arrive un jour ouvré avant 9 h, 18 h le jour même
+ * de 9 h à 16 h, sinon 11 h le jour ouvré suivant (heure de Paris).
  *
  * Module pur : ni base, ni horloge (`maintenant` est toujours un paramètre), ni `server-only`.
  * Fuseau Europe/Paris, calendrier métropolitain (fériés d'Alsace-Moselle et d'outre-mer
@@ -16,6 +16,8 @@ export const DEBUT_FENETRE = 9;
 export const FIN_FENETRE = 16;
 export const LIMITE_MEME_JOUR = 18;
 export const LIMITE_LENDEMAIN = 11;
+/** Limite du jour même pour une demande reçue un jour ouvré avant 9 h (valeur identique à LIMITE_LENDEMAIN, mais règle distincte). */
+export const LIMITE_AVANT_FENETRE = 11;
 export const RAPPEL_AVANT_MIN = 60;
 
 /** Marge annoncée au client après l'heure limite. */
@@ -82,8 +84,8 @@ function ajouterMinutesMurales(d: Date, minutes: number): Date {
 /**
  * Heure limite de la garde.
  * - Jour ouvré de Paris, 09:00:00.000 ≤ heure < 16:00:00.000 (16 h pile exclu) → même jour 18:00.
- * - Sinon → 11:00 du premier jour ouvré STRICTEMENT suivant (décision tranchée, comme l'avenant :
- *   une demande reçue un jour ouvré avant 9 h a jusqu'à 11 h le jour ouvré suivant, pas le jour même).
+ * - Jour ouvré de Paris, avant 09:00:00.000 → même jour 11:00 (parole de Will, 18/12/2026).
+ * - Sinon (16 h et après, soir, week-end, férié) → 11:00 du premier jour ouvré STRICTEMENT suivant.
  */
 export function heureLimiteGarde(recueAt: Date): Date {
   if (Number.isNaN(recueAt.getTime())) throw new Error("date de réception invalide");
@@ -92,6 +94,9 @@ export function heureLimiteGarde(recueAt: Date): Date {
   const ouvert = estJourOuvre(p.jour);
   if (ouvert && msDuJour >= DEBUT_FENETRE * 3_600_000 && msDuJour < FIN_FENETRE * 3_600_000) {
     return parisA(p.jour, LIMITE_MEME_JOUR);
+  }
+  if (ouvert && msDuJour < DEBUT_FENETRE * 3_600_000) {
+    return parisA(p.jour, LIMITE_AVANT_FENETRE);
   }
   return parisA(jourOuvreApres(p.jour), LIMITE_LENDEMAIN);
 }
