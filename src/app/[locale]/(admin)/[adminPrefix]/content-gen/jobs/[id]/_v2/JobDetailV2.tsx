@@ -17,6 +17,12 @@ import { PanneauEquipe } from "./PanneauEquipe";
 import { JobLogStream } from "@/components/admin/content-gen/JobLogStream";
 import { JobsLiveStream } from "@/components/admin/content-gen/JobsLiveStream";
 import { cancelJob, retryJob } from "@/server/actions/content-gen/jobs";
+import { FormulaireAvecRefus } from "@/components/admin/content-gen/FormulaireAvecRefus";
+import { ConfirmSubmitButton } from "@/components/admin/ui/ConfirmSubmitButton";
+import type { ResultatAction } from "@/server/actions/content-gen/_roles";
+import { estJobEssaiClaude } from "@/server/content-gen/essai-claude";
+import { estJobPorteur } from "@/server/content-gen/providers/job-porteur";
+import { PREFIXE_CLE_PLAN_365 } from "@/server/content-gen/plan-365/plan-365";
 import { formatDateFr } from "@/lib/format-date-fr";
 import { libelleInstructionIA } from "@/components/admin/content-gen/template-labels";
 import {
@@ -66,6 +72,9 @@ interface JobData {
   tokensOutput: number | null;
   costUsd: unknown;
   errorMessage: string | null;
+  /** Clé et charge du job : servent à masquer « Rejouer » comme le fait le serveur. */
+  idempotencyKey?: string | null;
+  inputPayload?: unknown;
   /** Sortie persistée : seul `equipe` (journal de l'équipe éditoriale) est lu ici. */
   outputJsonRaw?: unknown;
   createdAt: Date;
@@ -95,15 +104,30 @@ function formatDureeHumaine(ms: number): string {
   return `${h} h ${String(m % 60).padStart(2, "0")} min`;
 }
 
+/** Clé et charge du job, dans la forme attendue par les fonctions du serveur. */
+function marques(job: JobData): { idempotencyKey: string | null; inputPayload: unknown } {
+  return { idempotencyKey: job.idempotencyKey ?? null, inputPayload: job.inputPayload };
+}
+
+function phraseSansRejeu(job: JobData): string {
+  if ((job.idempotencyKey ?? "").startsWith(PREFIXE_CLE_PLAN_365)) {
+    return "Ce sujet se relance depuis l'écran Plan 365.";
+  }
+  if (estJobPorteur(marques(job))) {
+    return "Cette ligne sert seulement à réserver la dépense : elle ne se relance pas.";
+  }
+  return "Ce brouillon d'essai ne se relance jamais : il pourrait être publié par erreur.";
+}
+
 export function JobDetailV2({ job, adminPrefix, dejaLancee = false }: Props): React.ReactElement {
-  async function retry() {
+  async function retry(_etat: ResultatAction | null): Promise<ResultatAction> {
     "use server";
-    await retryJob(job.id);
+    return retryJob(job.id);
   }
 
-  async function cancel() {
+  async function cancel(_etat: ResultatAction | null): Promise<ResultatAction> {
     "use server";
-    await cancelJob(job.id);
+    return cancelJob(job.id);
   }
 
   const isRunning =
@@ -120,7 +144,11 @@ export function JobDetailV2({ job, adminPrefix, dejaLancee = false }: Props): Re
   // (`RETRYABLE_JOB_STATUSES` de jobs.ts). Les `landing_ville` restent exclus :
   // CLI-only, le serveur refuse leur rejeu (E1) — on ne montre pas un bouton
   // qui mènerait à coup sûr à une erreur.
+  // Lot E2 — mêmes fonctions que le serveur, qui garde ses refus : plan 365, porteur, essai.
+  const estPlan365 = (job.idempotencyKey ?? "").startsWith(PREFIXE_CLE_PLAN_365);
+  const jobSansRejeu = estPlan365 || estJobPorteur(marques(job)) || estJobEssaiClaude(marques(job));
   const isRetryable =
+    !jobSansRejeu &&
     (job.status === "failed" ||
       job.status === "cancelled" ||
       job.status === "quarantined_critical" ||
@@ -140,18 +168,25 @@ export function JobDetailV2({ job, adminPrefix, dejaLancee = false }: Props): Re
         actions={
           <div className="flex gap-[var(--space-admin-3)]">
             {isRetryable ? (
-              <form action={retry}>
-                <button type="submit" className="admin-button">
+              <FormulaireAvecRefus action={retry}>
+                <ConfirmSubmitButton
+                  className="admin-button"
+                  confirmMessage="Relancer cette génération ? Le brouillon actuel sera remplacé et une nouvelle dépense aura lieu."
+                >
                   Rejouer
-                </button>
-              </form>
+                </ConfirmSubmitButton>
+              </FormulaireAvecRefus>
             ) : null}
+            {jobSansRejeu ? <p className="admin-meta-block">{phraseSansRejeu(job)}</p> : null}
             {isRunning ? (
-              <form action={cancel}>
-                <button type="submit" className="admin-button-ghost">
+              <FormulaireAvecRefus action={cancel}>
+                <ConfirmSubmitButton
+                  className="admin-button-ghost"
+                  confirmMessage="Annuler cette génération ?"
+                >
                   Annuler
-                </button>
-              </form>
+                </ConfirmSubmitButton>
+              </FormulaireAvecRefus>
             ) : null}
           </div>
         }
