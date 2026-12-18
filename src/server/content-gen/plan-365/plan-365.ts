@@ -10,7 +10,12 @@ import { dayKeyInParis } from "@/lib/calendar-grid";
 import { detecterInterditsSurface } from "@/lib/contenu/interdits-publication";
 import { FILE_RELECTURE_MAX } from "../chaine/journee";
 import { slugSeo } from "../chaine/branchement/slug-seo";
-import { detecterDoublonSujet, type ContenuExistant } from "../quality/garde-doublon-sujet";
+import {
+  detecterDoublonSujet,
+  pageCiteeDe,
+  type ContenuExistant,
+  type PageCitee,
+} from "../quality/garde-doublon-sujet";
 import { evaluerSujetCible } from "../sujet-cible";
 import {
   budgetPermetUnArticle,
@@ -168,7 +173,12 @@ export function sujetsPerimes(
 export type RefusPreControle =
   | { readonly code: "regle_de_marque"; readonly detail: string }
   | { readonly code: "interdit_publication"; readonly detail: string }
-  | { readonly code: "doublon_publie" | "doublon_en_file"; readonly detail: string };
+  | {
+      readonly code: "doublon_publie" | "doublon_en_file";
+      readonly detail: string;
+      /** Article ou FAQ publiés cités par le doublon (repère relu à la reprise). */
+      readonly page?: PageCitee;
+    };
 
 function normaliserTexte(t: string): string {
   return t
@@ -260,12 +270,16 @@ export function preControleSujet(
     ...(opts.autresPages ?? []).map((p) => ({
       titre: p.titre,
       slug: "", // jamais le slug d'une autre page (voir AutrePagePubliee.slug)
+      ...(p.slugReel ? { slugReel: p.slugReel } : {}),
       source: "publie" as const,
       genre: p.genre,
     })),
   ];
   const doublon = detecterDoublonSujet({ titre: s.question, motCle: s.motCle }, corpus);
-  if (doublon) return { code: doublon.code, detail: doublon.detail };
+  if (doublon) {
+    const page = pageCiteeDe(doublon);
+    return { code: doublon.code, detail: doublon.detail, ...(page ? { page } : {}) };
+  }
   // 4. Slug déjà pris : refus AVANT tout appel payant. La publication d'un nouvel article ne doit
   //    jamais produire un « -2 » ; le slug testé est celui que la chaîne donnera (`slugSeo`).
   const slug = slugSeo(s.motCle);
