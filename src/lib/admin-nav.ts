@@ -1284,7 +1284,7 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
     {
       href: `${base}/content-gen/plan-2027`,
       label: "Plan 2027 (pilotage)",
-      icon: "CalendarCheck",
+      icon: "CalendarRange",
       group: "content_gen",
       subGroup: "qualite",
       tier: "advanced",

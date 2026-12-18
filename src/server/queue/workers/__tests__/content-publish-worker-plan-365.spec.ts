@@ -126,6 +126,9 @@ vi.mock("@/lib/redis", () => ({
   },
 }));
 
+// Le premier import dynamique du worker (graphe BullMQ/Prisma/plan 365) dépasse 5 s sur le runner CI.
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
+
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
 type PublishJobData = { reviewQueueId: string; promoteToTier1: boolean };
