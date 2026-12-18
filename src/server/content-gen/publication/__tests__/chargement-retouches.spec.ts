@@ -429,7 +429,7 @@ describe("retouche : marqueur et doublon de titre", () => {
       actualite: false,
       financementPublicAutorise: true,
     });
-    expect(avec.map((v) => v.regle ?? v)).toEqual(sans.map((v) => v.regle ?? v));
+    expect(avec.map((v) => v.code)).toEqual(sans.map((v) => v.code));
     // Rejeu : la date du premier chargement est conservée.
     const rejeu = fusionnerRetouche(fusion, e, new Date("2026-12-20T00:00:00Z")).fusion;
     expect(rejeu[CLE_RETOUCHE_CHARGEE_LE]).toBe("2026-12-10T00:00:00.000Z");
