@@ -224,7 +224,8 @@ describe("interrupteur et poids", () => {
   it("l'ancien code suit les blocs, inchangé", () => {
     const src = readFileSync(PAGE, "utf8");
     expect(src).toContain("export default async function TransparencePage");
-    expect(src).toContain("export const revalidate = 86400");
+    // Depuis V1 (interrupteur des comptes rendus IA) : calculée à chaque visite, plus de revalidate.
+    expect(src).toContain('export const dynamic = "force-dynamic"');
     expect(src).toContain('alternates: { fr: "/transparence", en: "/transparency" }');
   });
 });

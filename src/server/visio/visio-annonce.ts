@@ -33,17 +33,34 @@
  */
 
 /**
- * 🔑 L'INTERRUPTEUR. L'entrée « OpenAI, LLC (comptes rendus de rendez-vous) »
- * de `subprocessors.ts` doit porter CETTE valeur dans `activationStatus`
+ * 🔑 L'INTERRUPTEUR, lu au RUNTIME dans `COMPTES_RENDUS_VISIO_ETAT`.
+ *
+ * Seule la valeur EXACTE `active` donne `active` ; absente, vide, `oui`,
+ * `true` ou toute autre valeur donne `pending_activation` (éteint par défaut,
+ * sans migration). L'entrée « OpenAI, LLC (comptes rendus de rendez-vous) » de
+ * `subprocessors.ts` porte CETTE valeur dans `activationStatus`
  * (garde `le-destinataire-des-comptes-rendus-suit-le-module-openai.spec.ts`).
  *
  * Passer à `active` suppose, dans cet ordre (LOTS-EXECUTION §5, PR 8) : le
  * texte « après » LU ET ACCEPTÉ par Will ; le DPA d'OpenAI signé et le partage
- * pour l'entraînement désactivé ; une PR d'une ligne qui change cette constante.
+ * pour l'entraînement désactivé ; puis la variable posée sur l'app ET sur le
+ * worker (Coolify). Plus de PR d'une ligne : on ne change plus de code.
+ *
+ * ⚠️ Les pages qui affichent la notice se calculent à CHAQUE visite
+ * (`dynamic = "force-dynamic"`), sinon la valeur serait figée au build.
+ * Garde : `les-pages-de-la-notice-ne-sont-jamais-figees-au-build.spec.ts`.
+ * Ce module ne doit jamais être importé par un fichier `"use client"` : la
+ * variable n'est pas publique (garde `aucun-composant-client-n-importe-visio-annonce.spec.ts`).
  */
-// `as` et non une annotation : une annotation laisserait TypeScript réduire le
-// type à la seule valeur écrite, et la comparaison ci-dessous ne compilerait plus.
-export const ETAT_COMPTES_RENDUS_VISIO = "pending_activation" as "active" | "pending_activation";
+export type EtatComptesRendusVisio = "active" | "pending_activation";
+
+export function lireEtatComptesRendus(env: {
+  readonly COMPTES_RENDUS_VISIO_ETAT?: string | undefined;
+}): EtatComptesRendusVisio {
+  return env.COMPTES_RENDUS_VISIO_ETAT === "active" ? "active" : "pending_activation";
+}
+
+export const ETAT_COMPTES_RENDUS_VISIO: EtatComptesRendusVisio = lireEtatComptesRendus(process.env);
 
 /** Vrai quand le site annonce l'enregistrement des visios. */
 export const ANNONCE_VISIO_ACTIVE: boolean = ETAT_COMPTES_RENDUS_VISIO === "active";

@@ -272,6 +272,11 @@ function Pill({ badge }: { badge: Badge }) {
   );
 }
 
+// Notice de l'enregistrement des visios : le texte suit la variable
+// `COMPTES_RENDUS_VISIO_ETAT` (`src/server/visio/visio-annonce.ts`), lue au
+// runtime. Page calculée à chaque visite, jamais figée au build.
+export const dynamic = "force-dynamic";
+
 export default async function SubprocessorsPage({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();

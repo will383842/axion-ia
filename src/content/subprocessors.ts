@@ -31,6 +31,7 @@
 // Pour le registre interne RGPD art. 30 avec statut signature DPA, voir
 // `axionia/_AUDIT/DPA-REGISTER.md`.
 
+import { ETAT_COMPTES_RENDUS_VISIO } from "@/server/visio/visio-annonce";
 import { donneesMeet, stockageSonCloudflare } from "./visio-annonce-textes";
 
 /**
@@ -860,9 +861,11 @@ export const SUBPROCESSORS: ReadonlyArray<Subprocessor> = [
   // ───────────────────────────── IA des comptes rendus de rendez-vous (chantier visio, PR 6)
   // Entrée DISTINCTE de l'entrée éditoriale ci-dessus : autre finalité, autres
   // données (le son et la parole des rendez-vous), autre base légale.
-  // `pending_activation` tant que l'enregistrement n'est pas ouvert (drapeau
-  // `ENREGISTREMENT_VISIO_OUVERT`) : la notice publique ne change qu'avec la
-  // PR 8 (garde `la-notice-ne-retarde-pas-sur-la-visio.spec.ts`).
+  // `activationStatus` suit l'interrupteur de la notice (variable
+  // `COMPTES_RENDUS_VISIO_ETAT`, `visio-annonce.ts`) : `pending_activation` tant
+  // qu'elle ne vaut pas exactement `active` (garde
+  // `la-notice-ne-retarde-pas-sur-la-visio.spec.ts`). Les pages qui l'affichent
+  // sont calculées à chaque visite.
   {
     name: "OpenAI, LLC (comptes rendus de rendez-vous)",
     location: "San Francisco, USA",
@@ -876,10 +879,11 @@ export const SUBPROCESSORS: ReadonlyArray<Subprocessor> = [
     dataCategoriesEn:
       "Video-conference audio (client and Axion-IA tracks), audio of Williams's dictation, transcribed text, business information said during the meeting (needs, project, budget, schedule).",
     legalBasis: "6.1.a_consent",
-    dpaStatus: "pending",
+    // « signed » seulement quand l'interrupteur est actif (geste de Will : DPA signé avant).
+    dpaStatus: ETAT_COMPTES_RENDUS_VISIO === "active" ? "signed" : "pending",
     transferFramework: "scc",
     category: "meeting_ai",
-    activationStatus: "pending_activation",
+    activationStatus: ETAT_COMPTES_RENDUS_VISIO,
     documentationUrl: "https://openai.com/policies/data-processing-addendum",
   },
   {

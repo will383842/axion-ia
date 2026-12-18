@@ -14,6 +14,11 @@ interface Props {
   params: Promise<{ locale: string }>;
 }
 
+// Notice de l'enregistrement des visios : le texte suit la variable
+// `COMPTES_RENDUS_VISIO_ETAT` (`src/server/visio/visio-annonce.ts`), lue au
+// runtime. Page calculée à chaque visite, jamais figée au build.
+export const dynamic = "force-dynamic";
+
 const SLUG = "politique-confidentialite" as const;
 // Date de dernière révision de fond de la politique (25 septembre 2026 :
 // l'inscription à la lettre reportée dans l'outil de suivi de la relation
