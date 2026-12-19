@@ -40,6 +40,11 @@ export function lireVersions(sortie: unknown): VersionPrecedente[] {
   );
 }
 
+/** Index de version venu d'un champ de formulaire : entier de 1 à 3 chiffres, sinon `null` (jamais 0 par défaut). */
+export function lireIndexVersion(brut: unknown): number | null {
+  return typeof brut === "string" && /^\d{1,3}$/.test(brut) ? Number(brut) : null;
+}
+
 /** Photographie d'une sortie, sans imbrication de versions ni retour du juge. */
 export function creerVersion(
   sortie: Record<string, unknown>,
