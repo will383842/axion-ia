@@ -18,6 +18,7 @@
  * - ContentGenConfig key="embeddings_last_run" : ISO timestamp + stats du dernier run
  */
 
+import { MAX_DEMARRAGES_CRON } from "@/server/queue/lib/max-demarrages-cron";
 import { Worker, type Job } from "bullmq";
 import OpenAI from "openai";
 import { prisma } from "@/lib/prisma";
@@ -666,7 +667,7 @@ export function startEmbeddingsBackfillWorker(): Worker {
     // Un job répétable (cron) dont le verrou expire échappe à maxStalledCount et est rejoué
     // sans fin (BullMQ, moveStalledJobsToWait). maxStartedAttempts le fait échouer AVANT
     // d'appeler le traitement après 3 démarrages. File en `attempts: 1` : 3 suffit.
-    maxStartedAttempts: 3,
+    maxStartedAttempts: MAX_DEMARRAGES_CRON,
     removeOnComplete: { count: 30 },
     removeOnFail: { count: 14 },
   });

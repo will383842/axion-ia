@@ -187,6 +187,10 @@ describe("embeddings-backfill-worker", () => {
     expect(openaiCall?.dimensions).toBe(1536);
     expect(openaiCall?.input).toHaveLength(3);
 
+    // Corps tronqué côté SQL : jamais le texte entier chargé en mémoire.
+    const sql = String(queryRawUnsafeMock.mock.calls[0]?.[0]);
+    expect(sql).toContain("LEFT(COALESCE(NULLIF(t.body_text, ''), t.body), 6000)");
+
     // 3 écritures DB executeRaw
     expect(executeRawMock).toHaveBeenCalledTimes(3);
 

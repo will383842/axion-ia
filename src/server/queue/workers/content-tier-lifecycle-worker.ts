@@ -14,6 +14,7 @@
  * action (tous noop "no_data"). Activation full = Sprint 10.5.
  */
 
+import { MAX_DEMARRAGES_CRON } from "@/server/queue/lib/max-demarrages-cron";
 import { Worker, type Job } from "bullmq";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
 import { prisma } from "@/lib/prisma";
@@ -251,7 +252,7 @@ export function startTierLifecycleWorker(): Worker {
     // Un job répétable (cron) dont le verrou expire échappe à maxStalledCount et est rejoué
     // sans fin (BullMQ, moveStalledJobsToWait). maxStartedAttempts le fait échouer AVANT
     // d'appeler le traitement après 3 démarrages. File en `attempts: 1` : 3 suffit.
-    maxStartedAttempts: 3,
+    maxStartedAttempts: MAX_DEMARRAGES_CRON,
   });
   workerInstance.on("failed", (job, err) => {
     console.error(`[content-tier-lifecycle-worker] job ${job?.id} failed:`, err);

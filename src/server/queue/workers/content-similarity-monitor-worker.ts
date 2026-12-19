@@ -13,6 +13,7 @@
  * /similarity-monitor admin (Sprint 5).
  */
 
+import { MAX_DEMARRAGES_CRON } from "@/server/queue/lib/max-demarrages-cron";
 import { Worker, type Job } from "bullmq";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
 import { prisma } from "@/lib/prisma";
@@ -121,8 +122,9 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
 
   const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
   // Seul le titre sert : on le lit côté Postgres au lieu de charger `outputJsonRaw`
-  // entier (plusieurs Mo × 2 000 jobs). Mêmes filtres, même limite, pas d'ORDER BY
-  // (comme l'ancien findMany). Titre absent ou non-chaîne → '' (écarté ensuite, < 5).
+  // entier (plusieurs Mo × 2 000 jobs). Mêmes filtres, même limite ; ORDER BY "id" ASC
+  // explicite : Prisma l'ajoutait d'office avec `take`, et sans tri LIMIT rend un
+  // échantillon non déterministe. Titre absent ou non-chaîne → '' (écarté ensuite, < 5).
   const jobs = await prisma.$queryRaw<LigneTitre[]>`
     SELECT
       "id",
@@ -137,6 +139,7 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
     FROM "content_gen_jobs"
     WHERE "status" = ${"published"}::"ContentGenJobStatus"
       AND "completedAt" >= ${thirtyDaysAgo}
+    ORDER BY "id" ASC
     LIMIT ${LIMITE_JOBS}
   `;
 
@@ -180,7 +183,7 @@ export function startSimilarityMonitorWorker(): Worker {
     // Un job répétable (cron) dont le verrou expire échappe à maxStalledCount et est rejoué
     // sans fin (BullMQ, moveStalledJobsToWait). maxStartedAttempts le fait échouer AVANT
     // d'appeler le traitement après 3 démarrages. File en `attempts: 1` : 3 suffit.
-    maxStartedAttempts: 3,
+    maxStartedAttempts: MAX_DEMARRAGES_CRON,
   });
   workerInstance.on("failed", (job, err) => {
     console.error(`[similarity-monitor] job ${job?.id} failed:`, err);

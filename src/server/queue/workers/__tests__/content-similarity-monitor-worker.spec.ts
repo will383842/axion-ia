@@ -263,6 +263,42 @@ describe("content-similarity-monitor-worker — Sprint S+5 P2-10 sub-agent C", (
     expect(obtenu.some((p) => /^(abs|vide|court)-/.test(p.jobIdA + p.jobIdB))).toBe(false);
   });
 
+  it("moins de 100 paires, scores variés : même ordre qu'un tri complet", async () => {
+    // Ensembles de mots emboîtés de tailles diverses : scores de Jaccard variés (1, 0.9, 0.8, …).
+    const mots = [
+      "alpha",
+      "bravo",
+      "charlie",
+      "delta",
+      "echo",
+      "foxtrot",
+      "golf",
+      "hotel",
+      "india",
+      "juliet",
+    ];
+    const tailles = [5, 6, 7, 8, 9, 10, 5, 7, 9, 6, 8, 10];
+    const lignes: Ligne[] = tailles.map((n, i) => ({
+      id: `var-${i}`,
+      contentType: "blog_from_rss",
+      anchorVilleSlug: null,
+      title: mots.slice(0, n).join(" "),
+    }));
+    const attendu = referenceAncienne(lignes);
+    expect(attendu.total).toBeGreaterThan(5);
+    expect(attendu.total).toBeLessThan(100);
+    expect(new Set(attendu.top.map((p) => p.jaccard)).size).toBeGreaterThan(3);
+    queryRawMock.mockResolvedValue(lignes);
+
+    const processor = await getProcessor();
+    await processor(fakeJob());
+
+    const obtenu = writeConfigMock.mock.calls[0]?.[1] as Paire[];
+    expect(obtenu).toHaveLength(attendu.total);
+    const cle = (p: Paire) => [p.jobIdA, p.jobIdB, p.titleA, p.titleB, p.jaccard];
+    expect(obtenu.map(cle)).toEqual(attendu.top.map(cle));
+  });
+
   it("outputJsonRaw entier jamais demandé : titre lu en SQL paramétré, findMany jamais appelé", async () => {
     queryRawMock.mockResolvedValue([]);
 
@@ -280,6 +316,8 @@ describe("content-similarity-monitor-worker — Sprint S+5 P2-10 sub-agent C", (
     expect(sql).not.toMatch(/"outputJsonRaw"\s*(,|AS|\s+FROM)/);
     expect(sql).toContain(`"outputJsonRaw" ->> 'title'`);
     expect(sql).toContain("LIMIT");
+    // Tri explicite : Prisma l'ajoutait d'office avec `take`, sans lui LIMIT n'est pas déterministe.
+    expect(sql).toMatch(/ORDER BY "id" ASC\s+LIMIT/);
     // Paramétré : statut, date et limite passés en valeurs, pas concaténés.
     expect(valeurs).toContain("published");
     expect(valeurs).toContain(2000);
