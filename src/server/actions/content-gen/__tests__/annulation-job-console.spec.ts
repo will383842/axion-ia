@@ -88,4 +88,38 @@ describe("cancelJob", () => {
     await cancelJob("job-1");
     expect(fiche["status"]).toBe("needs_edits");
   });
+
+  describe("annulation selon le statut (condition `notIn` évaluée comme la vraie base)", () => {
+    function base(statut: string) {
+      const ecrit: Array<{ status: string; errorMessage: string; completedAt: Date }> = [];
+      jobUpdateMany.mockImplementation(
+        async (a: {
+          where: { status: { notIn: string[] } };
+          data: { status: string; errorMessage: string; completedAt: Date };
+        }) => {
+          if (a.where.status.notIn.includes(statut)) return { count: 0 };
+          ecrit.push(a.data);
+          return { count: 1 };
+        },
+      );
+      return ecrit;
+    }
+
+    it("job en échec : annulé, motif d'origine, date de fin posée", async () => {
+      const ecrit = base("failed");
+      expect(await cancelJob("job-1")).toEqual({ ok: true });
+      expect(ecrit).toHaveLength(1);
+      expect(ecrit[0]).toMatchObject({
+        status: "cancelled",
+        errorMessage: "Annulé manuellement par admin",
+      });
+      expect(ecrit[0]!.completedAt).toBeInstanceOf(Date);
+    });
+
+    it.each(["published", "cancelled"])("job %s : refusé, rien écrit", async (statut) => {
+      const ecrit = base(statut);
+      expect(await cancelJob("job-1")).toMatchObject({ ok: false });
+      expect(ecrit).toHaveLength(0);
+    });
+  });
 });

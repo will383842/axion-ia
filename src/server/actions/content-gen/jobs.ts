@@ -352,8 +352,10 @@ export async function cancelJob(id: string): Promise<ResultatAction> {
     // terminal : annuler un job `published` écrasait son statut en `cancelled`
     // alors que le contenu reste en ligne (état menteur). `updateMany` filtré
     // = atomique, pas de fenêtre entre lecture et écriture.
+    // Un job `failed` reste annulable : sans cela, le drain des échecs relançables pouvait le
+    // réveiller et il ne s'arrêtait plus.
     const res = await prisma.contentGenJob.updateMany({
-      where: { id, status: { notIn: ["published", "cancelled", "failed"] } },
+      where: { id, status: { notIn: ["published", "cancelled"] } },
       data: {
         status: "cancelled",
         errorMessage: "Annulé manuellement par admin",
@@ -364,7 +366,7 @@ export async function cancelJob(id: string): Promise<ResultatAction> {
       return {
         ok: false,
         message:
-          "Cette génération est introuvable ou déjà terminée (publiée, annulée ou en échec) : rien n'a été modifié.",
+          "Cette génération est introuvable ou déjà terminée (publiée ou annulée) : rien n'a été modifié.",
       };
     }
     // Un texte à corriger ne reste pas bloqué en `needs_edits` derrière un job annulé.
