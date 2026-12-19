@@ -11,8 +11,17 @@
 
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { requireAdminWrite, logQualiopiActivity } from "@/server/actions/qualiopi/_guards";
+import {
+  requireAdminWrite,
+  requireHabilitation,
+  logQualiopiActivity,
+} from "@/server/actions/qualiopi/_guards";
 import { demanderAvisPourDevis } from "@/server/reviews/invitations-clients";
+import { lireEtapePaiementDevis } from "@/server/qualiopi/devis/etape-paiement-serveur";
+import {
+  livraisonAutorisee,
+  MESSAGE_ATTENTE_ACOMPTE,
+} from "@/server/qualiopi/devis/etape-paiement";
 import * as Sentry from "@sentry/nextjs";
 
 type ActionResult<T> = { data: T } | { error: string };
@@ -20,9 +29,15 @@ type ActionResult<T> = { data: T } | { error: string };
 export async function demarrerLivraisonDevisAction(
   id: string,
 ): Promise<ActionResult<{ id: string }>> {
-  const session = await requireAdminWrite();
+  // Même habilitation que les autres actes de facturation : démarrer = engager l'intervention.
+  const session = await requireHabilitation("facturer");
   const idParsed = z.string().uuid().safeParse(id);
   if (!idParsed.success) return { error: "Identifiant invalide" };
+
+  // CGV 6.5 : aucun travail avant réception de l'acompte.
+  if (!livraisonAutorisee(await lireEtapePaiementDevis(idParsed.data))) {
+    return { error: MESSAGE_ATTENTE_ACOMPTE };
+  }
 
   const { count } = await prisma.devis.updateMany({
     where: { id: idParsed.data, statut: "accepte", livraisonDebutAt: null },

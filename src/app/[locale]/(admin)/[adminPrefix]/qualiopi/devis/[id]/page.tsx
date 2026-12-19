@@ -44,6 +44,10 @@ import { signatureClientDuDevis } from "@/server/qualiopi/devis/signature-client
 import { getOrganismeIdentite } from "@/server/qualiopi/documents/organisme";
 import { DevisSuiviLivraison } from "@/components/admin/qualiopi/DevisSuiviLivraison";
 import { peutDemarrerLivraison, peutMarquerLivre } from "@/server/qualiopi/devis/suivi-livraison";
+import { EncaisserRapideButton } from "@/components/admin/qualiopi/EncaisserRapideButton";
+import { etapePaiementDevis, LIBELLE_ETAPE_PAIEMENT } from "@/server/qualiopi/devis/etape-paiement";
+import { libelleFacture } from "@/server/qualiopi/devis/etape-paiement-serveur";
+import { resteDuNetCents } from "@/server/qualiopi/crm/clients";
 import { formulesActives } from "@/server/qualiopi/devis/interrupteur-formules";
 import {
   OffreDevisInvalideError,
@@ -235,10 +239,30 @@ export default async function QualiopiDevisDetailPage({ params, searchParams }: 
   // bloc « Facturer ce devis » (acompte / solde avec déduction).
   const facturesLiees = await prisma.factureFormation.findMany({
     where: { devisId: devis.id, statut: { not: "annulee" }, avoirDeId: null },
-    select: { numero: true, montantHtCents: true },
+    select: {
+      id: true,
+      numero: true,
+      montantHtCents: true,
+      montantTtcCents: true,
+      statut: true,
+      lignes: true,
+      payments: { select: { status: true, amountCents: true } },
+    },
     orderBy: { createdAt: "asc" },
   });
   const dejaFactureHtCents = facturesLiees.reduce((acc, f) => acc + f.montantHtCents, 0);
+
+  // Étape de paiement (CGV 6.5) : l'intervention ne démarre qu'après le virement d'acompte.
+  const facturesPaiement = facturesLiees.map((f) => ({
+    libelle: libelleFacture(f.lignes),
+    statut: String(f.statut),
+  }));
+  const etapePaiement = etapePaiementDevis({}, facturesPaiement);
+  const factureAcompteAttendue = facturesLiees.find(
+    (f) =>
+      etapePaiementDevis({}, [{ libelle: libelleFacture(f.lignes), statut: String(f.statut) }]) ===
+      "acompte_attendu",
+  );
 
   // Devis à formules : palier d'échéancier suivant (pré-remplit le bloc de facturation).
   // Inerte interrupteur éteint ou sans offre/formule retenue : le bloc reste celui d'avant.
@@ -1192,8 +1216,15 @@ export default async function QualiopiDevisDetailPage({ params, searchParams }: 
         ) : null}
         <DevisSuiviLivraison
           devisId={devis.id}
-          peutDemarrer={peutDemarrerLivraison(devis)}
+          peutDemarrer={peutDemarrerLivraison({ ...devis, etapePaiement })}
           peutLivrer={peutMarquerLivre(devis)}
+          demarrageBloqueMotif={
+            devis.statut === "accepte" &&
+            !devis.livraisonDebutAt &&
+            !peutDemarrerLivraison({ ...devis, etapePaiement })
+              ? "En attente du virement d'acompte"
+              : null
+          }
           peutDemanderAvis={
             acces.peutEcrire &&
             (devis.statut === "accepte" || devis.statut === "transforme_convention")
@@ -1220,10 +1251,29 @@ export default async function QualiopiDevisDetailPage({ params, searchParams }: 
               {facturesLiees.map((f) => (
                 <li key={f.numero}>
                   {f.numero} — <span className="tabular-nums">{formatEur(f.montantHtCents)}</span>{" "}
-                  HT
+                  HT · {f.statut === "payee" ? "payée" : "en attente"}
                 </li>
               ))}
             </ul>
+          )}
+          <p className="mb-[var(--space-admin-3)] text-[length:var(--text-admin-sm)]">
+            Paiement : <strong>{LIBELLE_ETAPE_PAIEMENT[etapePaiement]}</strong>
+          </p>
+          {etapePaiement === "acompte_attendu" && factureAcompteAttendue && acces.peutEcrire && (
+            <div className="mb-[var(--space-admin-3)]">
+              <EncaisserRapideButton
+                factureId={factureAcompteAttendue.id}
+                resteDuCents={resteDuNetCents({
+                  statut: factureAcompteAttendue.statut,
+                  avoirDeId: null,
+                  montantHtCents: factureAcompteAttendue.montantHtCents,
+                  montantTtcCents: factureAcompteAttendue.montantTtcCents,
+                  avoirs: [],
+                  payments: factureAcompteAttendue.payments,
+                })}
+                libelleBouton="Virement de l'acompte reçu"
+              />
+            </div>
           )}
           <FacturerDevisButtons
             devisId={devis.id}

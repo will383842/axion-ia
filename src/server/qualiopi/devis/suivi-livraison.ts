@@ -5,6 +5,8 @@
  * 20261104120000_devis_formules). Aucune valeur d'énumération Prisma ajoutée.
  */
 
+import { livraisonAutorisee, type EtapePaiementDevis } from "./etape-paiement";
+
 /** Un devis livré sort de la vue au-delà de cette fenêtre (pas des données). */
 export const FENETRE_LIVRES_JOURS = 30;
 
@@ -15,6 +17,8 @@ export interface DevisPourSuivi {
   aContresigner?: boolean;
   livraisonDebutAt?: Date | null;
   livreAt?: Date | null;
+  /** Étape de paiement (CGV 6.5). Absente = bloqué (fail closed). */
+  etapePaiement?: EtapePaiementDevis;
 }
 
 const STATUTS_ACCEPTES = ["accepte", "transforme_convention"] as const;
@@ -34,7 +38,12 @@ export function etapeSuiviDevis(d: DevisPourSuivi, maintenant: Date): EtapeSuivi
 }
 
 export function peutDemarrerLivraison(d: DevisPourSuivi): boolean {
-  return d.statut === "accepte" && !d.livraisonDebutAt;
+  return (
+    d.statut === "accepte" &&
+    !d.livraisonDebutAt &&
+    d.etapePaiement !== undefined &&
+    livraisonAutorisee(d.etapePaiement)
+  );
 }
 
 export function peutMarquerLivre(d: DevisPourSuivi): boolean {

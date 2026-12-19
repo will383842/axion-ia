@@ -3,10 +3,16 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 const updateMany = vi.fn();
 const logActivity = vi.fn();
 vi.mock("@/lib/prisma", () => ({
-  prisma: { devis: { updateMany: (...a: unknown[]) => updateMany(...a) } },
+  prisma: {
+    devis: { updateMany: (...a: unknown[]) => updateMany(...a) },
+    factureFormation: {
+      findMany: async () => [{ lignes: [{ designation: "Acompte de 30 %" }], statut: "payee" }],
+    },
+  },
 }));
 vi.mock("@/server/actions/qualiopi/_guards", () => ({
   requireAdminWrite: vi.fn(async () => ({ userId: "adm-1" })),
+  requireHabilitation: vi.fn(async () => ({ userId: "adm-1" })),
   logQualiopiActivity: (...a: unknown[]) => logActivity(...a),
 }));
 
