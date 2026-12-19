@@ -124,8 +124,13 @@ export function RssFormClient({ action }: Props): React.ReactElement {
       </div>
       <div className="admin-field">
         <label className="admin-label">
-          <input type="checkbox" name="autoPublish" /> Publication auto si score ≥ seuil
+          <input type="checkbox" name="autoPublish" /> Publication auto
         </label>
+        <p className="admin-meta">
+          Ne publie rien seule : la mise en ligne d&apos;une actualité dépend du réglage général des
+          actualités (publication automatique), de la note minimale et de l&apos;autorisation de
+          publier sans relecture. Sinon, l&apos;article attend en relecture.
+        </p>
       </div>
       <div className="admin-field">
         <label className="admin-label">
