@@ -70,9 +70,7 @@ export function CorpsGlossaire2027() {
           {groupes.map((g) => (
             <li key={g.cat}>
               <a className={`gr-carte ${TEINTES_FAMILLES[g.cat]}`} href={`#famille-${g.cat}`}>
-                <span className="gr-n" aria-hidden="true">
-                  {g.termes.length}
-                </span>
+                <span className="gr-n" aria-hidden="true" data-n={g.termes.length} />
                 <span className="gr-ic">
                   <Picto2027 nom={PICTO_FAMILLE[g.cat]} />
                 </span>

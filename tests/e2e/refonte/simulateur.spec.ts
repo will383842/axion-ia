@@ -80,7 +80,7 @@ test.describe("Simulateur de gains v2027, aperçu allumé", () => {
 
       await expect(page.locator('[data-refonte="2027"][data-page="simulateur"]')).toHaveCount(1);
       await expect(page.locator("h1")).toHaveCount(1);
-      await expect(page.locator("h1")).toContainText("Quelles tâches votre entreprise");
+      await expect(page.locator("h1")).toContainText("Quelles tâches confier à l’IA en premier");
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/fr\/roi$/);
 

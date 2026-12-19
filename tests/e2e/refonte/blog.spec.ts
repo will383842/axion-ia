@@ -12,7 +12,7 @@ const PAGES = [
   { chemin: "/fr/blog", h1: "Le blog de l’IA en entreprise" },
   {
     chemin: "/fr/blog/categorie/blog-implementations-ia",
-    h1: "Mettre l’IA en pratique : les articles",
+    h1: "Gagner du temps avec l’IA : les articles pratiques",
   },
 ] as const;
 const LARGEURS = [390, 768, 1440] as const;

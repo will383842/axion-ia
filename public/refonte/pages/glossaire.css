@@ -101,6 +101,10 @@
   font-size: 4rem;
   pointer-events: none;
 }
+/* Filigrane décoratif : le chiffre vient d'un pseudo-élément, il n'est pas du texte à contraster. */
+.p27 .gr-carte .gr-n::before {
+  content: attr(data-n);
+}
 .p27 .gr-carte .gr-ic {
   display: grid;
   place-items: center;
