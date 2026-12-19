@@ -12,18 +12,20 @@ export function FeuilleContact({
   action,
   demandeId,
   cleEnvoi,
+  dossier,
   contactNom = null,
 }: {
   action: (formData: FormData) => void | Promise<void>;
   demandeId: string;
   cleEnvoi: string;
+  dossier?: { id: string; jeton: string } | undefined;
   /** Nom du contact connu, pour préremplir « Avec qui ? ». */
   contactNom?: string | null | undefined;
 }) {
   return (
     <Feuille titre={K.titre} ouverture={K.titre}>
       <form action={action} className="grid gap-5">
-        <Cachés demandeId={demandeId} cleEnvoi={cleEnvoi} />
+        <Cachés demandeId={demandeId} cleEnvoi={cleEnvoi} dossier={dossier} />
         <Comment legende={K.comment} moyens={K.moyens} />
         <Quand />
         <Groupe legende={K.souhait}>
