@@ -174,7 +174,11 @@ async function loadNewsArticle(slug: string) {
     bodyText: net(translation.bodyText),
     excerpt: net(translation.excerpt),
     metaDescription: net(translation.metaDescription),
-    article: { ...translation.article, keyTakeaway: net(translation.article.keyTakeaway) },
+    article: {
+      ...translation.article,
+      keyTakeaway: net(translation.article.keyTakeaway),
+      expertQuoteText: net(translation.article.expertQuoteText),
+    },
   };
 }
 

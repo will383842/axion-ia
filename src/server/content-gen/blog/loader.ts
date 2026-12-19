@@ -354,7 +354,7 @@ export async function loadBlogArticleForView(
           ? {
               name: catTags.expertQuoteName,
               title: catTags.expertQuoteTitle ?? null,
-              text: catTags.expertQuoteText,
+              text: sansDocumentsInternes(catTags.expertQuoteText),
             }
           : null,
       fsPost: null,

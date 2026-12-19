@@ -192,13 +192,15 @@ export async function loadGuideForView(
     photographerName: translation.article.featuredImagePhotographerName ?? null,
     photographerUrl: translation.article.featuredImagePhotographerUrl ?? null,
     // Chantier templates 2026-06-21 — point clé + citation expert (si remplis).
-    keyTakeaway: translation.article.keyTakeaway ?? null,
+    keyTakeaway: translation.article.keyTakeaway
+      ? sansDocumentsInternes(translation.article.keyTakeaway)
+      : null,
     expertQuote:
       translation.article.expertQuoteName && translation.article.expertQuoteText
         ? {
             name: translation.article.expertQuoteName,
             title: translation.article.expertQuoteTitle ?? null,
-            text: translation.article.expertQuoteText,
+            text: sansDocumentsInternes(translation.article.expertQuoteText),
           }
         : null,
   };

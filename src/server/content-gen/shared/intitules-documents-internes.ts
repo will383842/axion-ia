@@ -32,8 +32,7 @@ export function intitulesDocumentsInternes(
   for (const f of faits) {
     const m = SOURCE_AXION_RE.exec(f.source ?? "");
     const titre = m?.[1];
-    // Un intitulé qui porte une parenthèse sortirait du motif « sans autre parenthèse ».
-    if (titre && titre.length >= 4 && !/[()<>]/.test(titre)) out.add(titre);
+    if (titre && titre.length >= 4 && !/[<>]/.test(titre)) out.add(titre);
   }
   return [...out].sort((a, b) => b.length - a.length);
 }
