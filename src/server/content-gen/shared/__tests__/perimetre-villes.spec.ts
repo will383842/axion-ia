@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import { perimetreCampagneAvecVillesLabelFr } from "../campaign-labels";
 
 describe("perimetreCampagneAvecVillesLabelFr", () => {
-  it("file globale sans ville d'ancrage → toutes les villes", () => {
+  it("file globale sans ville d'ancrage → aucune ville précise", () => {
     expect(
       perimetreCampagneAvecVillesLabelFr({
         scope: "ville",
@@ -16,7 +16,7 @@ describe("perimetreCampagneAvecVillesLabelFr", () => {
         nbVillesChoisies: 0,
         nbVillesAncrees: 0,
       }),
-    ).toBe("Toutes les villes (file globale)");
+    ).toBe("Aucune ville précise (articles nationaux)");
   });
 
   it("sous-ensemble de 3 villes → « Villes choisies (3) »", () => {
