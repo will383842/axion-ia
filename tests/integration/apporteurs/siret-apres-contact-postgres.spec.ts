@@ -288,6 +288,29 @@ describe.skipIf(!jetable)("SIRET après un contact, sur Postgres réel", () => {
     expect(JSON.stringify(traces)).toContain("occupee");
   });
 
+  it("présentation déjà posée par le même apporteur sur cet établissement : on la lie, on n'en crée pas", async () => {
+    const { app, siren, id } = await contactSansSiret();
+    const siret = siretDe(siren);
+    // Une autre demande du même apporteur, sur le même établissement, avec SIRET : sa présentation existe déjà.
+    const autre = await semerOption(app, siren, siret);
+    expect(
+      (
+        await g
+          .creerGestesAppel(() => new Date("2026-12-21T11:15:00Z"))
+          .noterContact({ ...contactDe(autre, app), suite: "rdv", suiteAt: null })
+      ).ok,
+    ).toBe(true);
+    const existante = (await lire(autre)).presentationId;
+    expect(existante).not.toBeNull();
+    expect(await nbPresentations(siren)).toBe(1);
+
+    expect((await ajouter(id, siret)).ok).toBe(true);
+    const d = await lire(id);
+    expect(d.presentationId).toBe(existante);
+    expect(d.affectation).toBe("gardee");
+    expect(await nbPresentations(siren)).toBe(1);
+  });
+
   it("réservation datée du contact déjà finie : à trancher, SIRET écrit, aucune présentation", async () => {
     const { id, siren } = await contactSansSiret();
     const trop = new Date(ra.finReservation(CONTACT_AT).getTime() + 3600_000);

@@ -645,6 +645,61 @@ test.describe.serial("@apporteur parcours 29 — la demande d'appel de bout en b
     await capture(page, "29-g-espace");
   });
 
+  test("(g3) contact noté sans SIRET : l'équipe ajoute le SIRET, la réservation de l'apporteur se pose depuis son appel", async ({
+    page,
+  }) => {
+    const c = creerCollab({ court: "p29-g3" });
+    const d = demandeNeuve();
+    const { id, e } = await clientEcrit(page, c, d, MARDI_10H, MARDI_10H05, "g3");
+    expect(e.regime).toBe("appel_v4");
+    expect(e.siren).toBeNull();
+
+    // L'apporteur prend, puis note son contact : sans SIRET, aucune réservation encore.
+    await page.goto(`${c.lien}/demandes`, { waitUntil: "networkidle" });
+    await refuserCookies(page);
+    const k = carte(page, "Demande reçue");
+    await k.getByRole("button", { name: "Je prends" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "C'est à vous" })).toBeVisible();
+    await k.getByRole("button", { name: "J'ai parlé au client" }).click();
+    await page.getByRole("radio", { name: "Au téléphone" }).check();
+    await page.getByRole("radio", { name: "Être rappelé" }).check();
+    await page.getByRole("checkbox", { name: /Je confirme/ }).check();
+    await page.getByRole("button", { name: "Enregistrer" }).click();
+    await expect(page).toHaveURL(/fait=contact/);
+    await expect(k).toContainText("Axion-IA.com regarde cette demande");
+    expect((await etat(id)).presentations).toEqual([]);
+
+    // L'équipe trouve le SIRET et l'ajoute depuis la fiche.
+    await admin.goto(`${CONSOLE}/${id}`, { waitUntil: "networkidle" });
+    const bloc = admin.locator("#appel");
+    const { siret } = siretFictif();
+    await bloc.getByLabel(/SIRET de l'entreprise/).fill(siret);
+    await bloc.getByRole("button", { name: "Ajouter le SIRET" }).click();
+    await expect
+      .poll(async () => (await etat(id)).siren, { timeout: 30_000 })
+      .toBe(siret.slice(0, 9));
+    await expect(bloc.getByRole("status")).toContainText(/SIRET ajouté/);
+    await expect(bloc.getByRole("status")).toContainText(/réservée à l'apporteur/);
+    await sansMotTechnique(admin, "console, SIRET après contact");
+    await capture(admin, "29-g3-console-siret");
+    expect((await etat(id)).presentations).toContain("reservee:lui");
+
+    // Apporteur : la carte dit jusqu'à quand l'entreprise reste à lui.
+    await page.goto(`${c.lien}/demandes`, { waitUntil: "networkidle" });
+    await expect(k).toContainText(/Cette entreprise reste à vous jusqu'au \d{2}\/\d{2}/);
+    await expect(k).not.toContainText("regarde cette demande");
+    await sansMotTechnique(page, "espace, après le SIRET");
+    await sansDebordement(page, "espace, après le SIRET");
+    await capture(page, "29-g3-espace");
+
+    // Console « À relancer » : la section des rappels sans nouvelles est là, sans total ni classement.
+    await admin.goto(`${CONSOLE}/a-relancer`, { waitUntil: "networkidle" });
+    await expect(
+      admin.getByRole("heading", { name: "Rappels annoncés, sans nouvelles" }),
+    ).toBeVisible();
+    await sansMotTechnique(admin, "console, à relancer");
+  });
+
   test("(h1) double clic : une seule prise, un seul essai, un seul contact", async ({ page }) => {
     const c = creerCollab({ court: "p29-h1" });
     const d = demandeNeuve({ siret: siretFictif().siret });
