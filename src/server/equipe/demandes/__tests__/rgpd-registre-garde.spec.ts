@@ -100,7 +100,7 @@ describe("fiche C6 : les conditions restent écrites", () => {
     expect(t).toMatch(/Retiré le 2026-12-17 : l'e-mail « Rien reçu \? »/);
   });
   // À écrire dans la PR qui branchera l'appel : ce test seul, avec la garde ci-dessus, ne prouve rien tant qu'il n'y a aucun appelant.
-  it.todo("client effacé : aucun e-mail « message laissé » envoyé");
+  it.todo("client effacé : aucun e-mail envoyé");
 });
 
 describe("notice (C8)", () => {

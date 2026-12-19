@@ -19,11 +19,11 @@
 
 > **Retiré le 2026-12-17 : l'e-mail « Rien reçu ? » (témoin) et la réponse « Je n'ai pas été appelé(e) ».** Ils sont contraires aux articles 3.7 et 7.2 du contrat (la Société ne demande à l'entreprise de confirmer aucun échange avec l'apporteur). Les colonnes `client_temoin_envoye_at` et `client_rien_recu_at` restent en base (aucune migration) mais plus rien ne les écrit ; l'export du client continue de rendre ce qu'elles contiennent, le cas échéant.
 
-`envoyerEmailClientGarde` n'a pas encore d'appelant (il ne sert plus qu'à l'e-mail « message laissé »). La PR qui l'appellera doit :
+Toute PR qui branchera un e-mail au client doit :
 
 - lire l'adresse dans la `Submission` ;
 - ne rien envoyer si la demande est anonymisée (effacement), si l'adresse est en opposition ou dans la liste de suppression (retenue `envoi-monde`) ;
-- tester : client effacé, aucun e-mail « message laissé » ne part.
+- tester : client effacé, aucun e-mail ne part.
 
 ## Reste à faire (hors de cette fiche)
 
