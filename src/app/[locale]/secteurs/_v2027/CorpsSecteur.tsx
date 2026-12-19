@@ -17,7 +17,6 @@ import {
   AvantApres,
   BrasDroit,
   CarteTache,
-  Credits,
   Feuille,
   Lexique,
   LienFleche,
@@ -28,6 +27,20 @@ import {
 import { SECTEURS_2027, type Secteur2027 } from "./contenu-2027";
 import { Icone } from "./icones";
 import { jsonLdSecteur } from "./jsonld-2027";
+
+/** Titre « Le vocabulaire du BTP, tel quel » (maquette-secteur.html) : article et nom court de chaque métier. */
+const VOCABULAIRE: Readonly<Record<string, readonly [string, string]>> = {
+  comptabilite_finance: ["de la ", "comptabilité"],
+  btp_immobilier: ["du ", "BTP"],
+  restauration_hotellerie: ["de la ", "restauration"],
+  sante_medecine: ["de la ", "santé"],
+  juridique: ["du ", "droit"],
+  commerce_retail: ["du ", "commerce"],
+  industrie_logistique: ["de l’", "industrie"],
+  artisanat_services: ["de l’", "artisanat"],
+  rh_recrutement: ["des ", "RH"],
+  collectivites_public: ["des ", "collectivités"],
+};
 
 /** Texte citable de la fiche : la phrase d'ancrage du secteur, puis la réponse directe (≤ 40 mots, norme N10). */
 export const enBrefSecteur = (s: Secteur2027): string => s.reponse;
@@ -67,12 +80,6 @@ export function CorpsSecteur2027({ slug }: { slug: string }) {
             </div>
             <figure className="sc-ph">
               <Photo slug={s.slug} taille={1200} alt={s.alt} priorite />
-              <figcaption>
-                Photo d’illustration :{" "}
-                <a href={s.credit.href} rel="nofollow noopener" target="_blank">
-                  {s.credit.nom}, Unsplash
-                </a>
-              </figcaption>
             </figure>
           </div>
         </Section>
@@ -106,18 +113,26 @@ export function CorpsSecteur2027({ slug }: { slug: string }) {
           </div>
         </Section>
 
-        <Section fond="sable" id="vos-mots" etiquette="t-l">
-          <Titre niveau={2} id="t-l" texte={{ avant: "Vos mots, ", accent: "pas du jargon" }} />
-          <Lexique mots={s.lexique} />
-        </Section>
-
-        <Section id="avant-apres" etiquette="t-ap">
+        <Section fond="sable" id="avant-apres" etiquette="t-ap">
           <Titre
             niveau={2}
             id="t-ap"
             texte={{ avant: "Ce qui change, ", accent: "en un coup d’œil" }}
           />
           <AvantApres avant={s.avant} apres={s.apres} />
+        </Section>
+
+        <Section id="vos-mots" etiquette="t-l">
+          <Titre
+            niveau={2}
+            id="t-l"
+            texte={{
+              avant: `Le vocabulaire ${VOCABULAIRE[s.slug]?.[0] ?? "de votre "}`,
+              accent: VOCABULAIRE[s.slug]?.[1] ?? "métier",
+              apres: ", tel quel",
+            }}
+          />
+          <Lexique mots={s.lexique} />
         </Section>
 
         <OffreJournee avecEquipe />
@@ -140,7 +155,6 @@ export function CorpsSecteur2027({ slug }: { slug: string }) {
         </Section>
 
         <AppelFinal depuis={`secteur-${s.slug}-final`} />
-        <Credits secteurs={[s]} />
       </div>
       <JsonLd graphe={jsonLdSecteur(s)} />
     </CadrePage2027>
