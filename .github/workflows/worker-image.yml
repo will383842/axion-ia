@@ -1,0 +1,187 @@
+name: Image du worker (démarrage)
+
+# Aucun autre job de CI ne démarre l'image du worker BullMQ (Dockerfile.worker) : une erreur d'import
+# ou un excès de mémoire au démarrage n'était vu qu'en production. Ce workflow construit l'image, la
+# lance sous --memory=2g (la limite du conteneur Coolify) contre un Postgres et un Redis jetables, et
+# vérifie qu'elle démarre, reste debout et sans redémarrage.
+#
+# Ce que ce workflow NE contrôle PAS : la justesse du healthcheck de l'image (traité par une autre PR).
+# Il exige seulement « healthy » tel que Docker le rend aujourd'hui.
+#
+# Aucun secret : toutes les valeurs sont factices et éphémères ; aucune clé de modèle, aucun relais
+# d'e-mail (SMTP pointe sur un port local où rien n'écoute). Pas exigé pour fusionner.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "Dockerfile.worker"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "src/server/queue/worker.ts"
+      - "src/server/queue/lib/trace-memoire.ts"
+      - "scripts/build-worker.mjs"
+      - ".github/workflows/worker-image.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: worker-image-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "24"
+  PNPM_VERSION: 10.33.4
+  # Même base que Gate D (ci.yml) : pgvector requis par la migration `kb_v4_pgvector_embeddings`.
+  POSTGRES_IMAGE: mirror.gcr.io/pgvector/pgvector:pg16
+  REDIS_IMAGE: mirror.gcr.io/library/redis:7-alpine
+  DATABASE_URL: postgresql://axion_ia_ci:ci_password_dummy@localhost:5432/axion_ia_ci?schema=public
+  DIRECT_URL: postgresql://axion_ia_ci:ci_password_dummy@localhost:5432/axion_ia_ci?schema=public
+
+jobs:
+  demarrage:
+    name: Démarrage de l'image du worker
+    # Pas de CI lourde en brouillon (cf. AGENTS.md « CI : brouillon »). workflow_dispatch : toujours.
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Construire l'image du worker
+        run: docker build -f Dockerfile.worker -t axion-worker:ci .
+
+      - name: Démarrer Postgres et Redis jetables
+        run: |
+          docker run -d --name pg-worker -p 5432:5432 \
+            -e POSTGRES_USER=axion_ia_ci \
+            -e POSTGRES_PASSWORD=ci_password_dummy \
+            -e POSTGRES_DB=axion_ia_ci \
+            "$POSTGRES_IMAGE"
+          docker run -d --name redis-worker --network host "$REDIS_IMAGE"
+          for i in $(seq 1 60); do
+            if docker exec pg-worker pg_isready -U axion_ia_ci >/dev/null 2>&1 \
+              && docker exec redis-worker redis-cli PING 2>/dev/null | grep -q PONG; then
+              echo "postgres et redis prêts après ${i} essais"; exit 0
+            fi
+            sleep 1
+          done
+          echo "::error::postgres ou redis non prêt après 60 s"; exit 1
+
+      - uses: pnpm/action-setup@v5
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: pnpm install --frozen-lockfile
+
+      # Même enchaînement que Gate D (ci.yml) : migrations, puis init du conteneur Postgres.
+      - name: Appliquer les migrations Prisma
+        run: pnpm prisma migrate deploy
+      - name: Appliquer l'init du conteneur (extensions + fr_unaccent)
+        run: |
+          set -e
+          PGPASSWORD=ci_password_dummy psql -h localhost -U axion_ia_ci -d axion_ia_ci \
+            -v ON_ERROR_STOP=1 -f docker/postgres/init.sql
+
+      - name: Lancer l'image du worker (2 Go, valeurs factices)
+        run: |
+          # Valeurs inertes et éphémères, jamais de vraie clé. Contraintes de src/env.ts en production :
+          # AUTH_SECRET et IP_HASH_SALT ≥ 32, PII_ENCRYPTION_KEY = 64 hex, BACKUP ≥ 32, Stripe sk_test_/pk_test_/whsec_.
+          # Absents volontairement : SENTRY_DSN, clés de modèles, jetons Calendly/ZeptoMail/CRM.
+          # SMTP : 127.0.0.1:2525, rien n'y écoute, donc aucun envoi possible.
+          AUTH_SECRET="$(openssl rand -base64 48 | tr -d '\n')"
+          BACKUP_PASS="$(openssl rand -base64 48 | tr -d '\n')"
+          IP_HASH_SALT="$(openssl rand -hex 24)"
+          PII_KEY="$(openssl rand -hex 32)"
+          for v in "$AUTH_SECRET" "$BACKUP_PASS" "$IP_HASH_SALT" "$PII_KEY"; do echo "::add-mask::$v"; done
+          docker run -d --name axion-worker --network host --memory=2g \
+            -e NODE_ENV=production \
+            -e NEXT_PUBLIC_SITE_URL=https://worker-smoke.invalid \
+            -e NEXT_PUBLIC_APP_ENV=production \
+            -e NEXT_PUBLIC_DEFAULT_LOCALE=fr \
+            -e AUTH_SECRET="$AUTH_SECRET" \
+            -e ADMIN_URL_PREFIX=admin-worker-smoke-1234 \
+            -e STRIPE_SECRET_KEY=sk_test_worker_ci_ephemeral \
+            -e STRIPE_PUBLISHABLE_KEY=pk_test_worker_ci_ephemeral \
+            -e STRIPE_WEBHOOK_SECRET=whsec_worker_ci_ephemeral \
+            -e BACKUP_ENCRYPTION_PASSPHRASE="$BACKUP_PASS" \
+            -e IP_HASH_SALT="$IP_HASH_SALT" \
+            -e PII_ENCRYPTION_KEY="$PII_KEY" \
+            -e DATABASE_URL="$DATABASE_URL" \
+            -e DIRECT_URL="$DIRECT_URL" \
+            -e REDIS_URL=redis://127.0.0.1:6379 \
+            -e SMTP_HOST=127.0.0.1 \
+            -e SMTP_PORT=2525 \
+            axion-worker:ci
+
+      - name: Attendre le message de démarrage (120 s au plus)
+        run: |
+          # Message émis par worker.ts une fois les workers lancés et les tâches répétables programmées.
+          MOTIF='workers running. Cron jobs scheduled.'
+          for i in $(seq 1 120); do
+            if docker logs axion-worker 2>&1 | grep -qF "$MOTIF"; then
+              echo "message de démarrage vu après ${i} s"; exit 0
+            fi
+            ETAT=$(docker inspect --format '{{.State.Status}}' axion-worker)
+            if [ "$ETAT" != running ]; then
+              echo "::error::le conteneur n'est plus en marche (état : $ETAT) avant le message de démarrage"; exit 1
+            fi
+            sleep 1
+          done
+          echo "::error::message de démarrage absent après 120 s"; exit 1
+
+      - name: Laisser tourner 60 s de plus
+        run: sleep 60
+
+      - name: Contrôler état, redémarrages et healthcheck
+        run: |
+          ETAT=$(docker inspect --format '{{.State.Status}}' axion-worker)
+          REDEM=$(docker inspect --format '{{.RestartCount}}' axion-worker)
+          SANTE=$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}aucun{{end}}' axion-worker)
+          OOM=$(docker inspect --format '{{.State.OOMKilled}}' axion-worker)
+          echo "état=$ETAT redémarrages=$REDEM santé=$SANTE oom=$OOM"
+          RC=0
+          [ "$ETAT" = running ] || { echo "::error::état attendu running, obtenu $ETAT"; RC=1; }
+          [ "$REDEM" = 0 ] || { echo "::error::RestartCount attendu 0, obtenu $REDEM"; RC=1; }
+          [ "$SANTE" = healthy ] || { echo "::error::healthcheck attendu healthy, obtenu $SANTE"; RC=1; }
+          [ "$OOM" = false ] || { echo "::error::conteneur tué pour mémoire (OOMKilled)"; RC=1; }
+          echo "$ETAT|$REDEM|$SANTE|$OOM" > "$RUNNER_TEMP/verdict.txt"
+          exit $RC
+
+      - name: Résumé du run (mémoire et processus)
+        if: ${{ always() }}
+        run: |
+          lire() { docker exec axion-worker cat "$1" 2>/dev/null || echo "illisible"; }
+          {
+            echo "## Image du worker (2 Go)"
+            echo
+            echo "Verdict (état | redémarrages | santé | OOM) : \`$(cat "$RUNNER_TEMP/verdict.txt" 2>/dev/null || echo non rendu)\`"
+            echo
+            echo "### Mémoire du conteneur (cgroup)"
+            echo '```'
+            echo "memory.current : $(lire /sys/fs/cgroup/memory.current) octets"
+            echo "memory.peak    : $(lire /sys/fs/cgroup/memory.peak) octets"
+            echo "memory.max     : $(lire /sys/fs/cgroup/memory.max)"
+            docker stats --no-stream --format 'docker stats : {{.MemUsage}} ({{.MemPerc}})' axion-worker 2>/dev/null || true
+            echo '```'
+            echo
+            echo "### Processus (docker top)"
+            echo '```'
+            docker top axion-worker 2>&1 || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Journaux du conteneur (échec)
+        if: ${{ failure() }}
+        run: |
+          echo "=== axion-worker : 200 dernières lignes ==="
+          docker logs --tail 200 axion-worker 2>&1 || true
+          echo "=== état ==="
+          docker inspect --format 'état={{.State.Status}} code={{.State.ExitCode}} oom={{.State.OOMKilled}} redémarrages={{.RestartCount}}' axion-worker || true
+
+      - name: Nettoyage
+        if: ${{ always() }}
+        run: docker rm -f axion-worker redis-worker pg-worker 2>/dev/null || true

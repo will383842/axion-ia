@@ -23,6 +23,7 @@ import type {
 } from "../../../../prisma/generated/client";
 import { periodeVersBornes } from "@/server/content-gen/shared/jobs-period";
 import { logActivity } from "@/server/content-gen/shared/activity-log";
+import { rendreFicheSansEchec } from "@/server/content-gen/quality/demande-humaine-io";
 // Fix 2026-08-15 (audit e2e) — options par défaut partagées : sans elles, les
 // files ad-hoc créées ici héritaient du défaut BullMQ (1 seule tentative).
 import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options";
@@ -324,7 +325,8 @@ export async function retryJob(id: string): Promise<ResultatAction> {
     if (!enfile) {
       return {
         ok: false,
-        message: "Cette génération est déjà en cours : rien n'a été modifié.",
+        message:
+          "Relance impossible : la génération est déjà en cours, ou son état n'a pas pu être relu. La relance n'a pas eu lieu (le brouillon a pu être effacé), réessayez.",
       };
     }
     revalidatePath(adminBase());
@@ -351,8 +353,10 @@ export async function cancelJob(id: string): Promise<ResultatAction> {
     // terminal : annuler un job `published` écrasait son statut en `cancelled`
     // alors que le contenu reste en ligne (état menteur). `updateMany` filtré
     // = atomique, pas de fenêtre entre lecture et écriture.
+    // Un job `failed` reste annulable : sans cela, le drain des échecs relançables pouvait le
+    // réveiller et il ne s'arrêtait plus.
     const res = await prisma.contentGenJob.updateMany({
-      where: { id, status: { notIn: ["published", "cancelled", "failed"] } },
+      where: { id, status: { notIn: ["published", "cancelled"] } },
       data: {
         status: "cancelled",
         errorMessage: "Annulé manuellement par admin",
@@ -363,9 +367,11 @@ export async function cancelJob(id: string): Promise<ResultatAction> {
       return {
         ok: false,
         message:
-          "Cette génération est introuvable ou déjà terminée (publiée, annulée ou en échec) : rien n'a été modifié.",
+          "Cette génération est introuvable ou déjà terminée (publiée ou annulée) : rien n'a été modifié.",
       };
     }
+    // Un texte à corriger ne reste pas bloqué en `needs_edits` derrière un job annulé.
+    await rendreFicheSansEchec(id);
     // Best-effort : si un job BullMQ est encore waiting/delayed, on le purge.
     const queue = getContentGenQueue();
     if (queue) {

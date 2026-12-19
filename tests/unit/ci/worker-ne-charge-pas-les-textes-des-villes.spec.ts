@@ -9,12 +9,25 @@ import { describe, expect, it } from "vitest";
  * atteindre ni `src/content/villes/index.ts` ni `src/content/villes/copy/**` :
  * ces fichiers portent ~24 Mo de textes. Les `import()` dynamiques et les
  * imports de types seuls sont ignorés (ils ne chargent rien au démarrage).
+ *
+ * Second volet : les `import()` dynamiques atteignables depuis `worker.ts` ne doivent pas non
+ * plus l'atteindre, car ils chargent ces ~24 Mo dans le conteneur dès que la tâche tourne.
+ * Seules les EXCEPTIONS NOMMÉES ci-dessous sont tolérées ; une nouvelle ligne se justifie ici.
  */
 
 const RACINE = process.cwd();
 const ENTREE = "src/server/queue/worker.ts";
 const INTERDIT_INDEX = "src/content/villes/index.ts";
 const INTERDIT_COPY = "src/content/villes/copy/";
+
+/** Fichiers qui portent déjà un accès aux textes des villes ; le parcours s'arrête à eux. */
+const EXCEPTIONS_NOMMEES: { fichier: string; raison: string }[] = [
+  {
+    fichier: "src/server/content-gen/cities/city-universe-sync.ts",
+    raison:
+      "seedCityUniverse() charge @/content/villes pour amorcer la table City (action admin ponctuelle) ; refreshCityCoverageForSlug, seul appel du worker de publication, ne le charge pas.",
+  },
+];
 
 function sansCommentaires(code: string): string {
   return code.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`])\/\/[^\n]*/g, "$1");
@@ -34,6 +47,12 @@ export function importsStatiques(code: string): string[] {
   const reEffet = /(?:^|\n)\s*import\s*["']([^"']+)["']/g;
   for (const m of propre.matchAll(reEffet)) out.push(m[1] as string);
   return out;
+}
+
+/** Spécificateurs des `import("x")` dynamiques à littéral (hors commentaires). */
+export function importsDynamiques(code: string): string[] {
+  const propre = sansCommentaires(code);
+  return [...propre.matchAll(/\bimport\(\s*["']([^"']+)["']\s*\)/g)].map((m) => m[1] as string);
 }
 
 function estFichier(p: string): boolean {
@@ -62,19 +81,26 @@ function relatif(p: string): string {
 }
 
 /** Parcours en largeur ; rend la chaîne d'imports vers le premier fichier interdit, sinon null. */
-function chaineVersInterdit(): string[] | null {
+function chaineVersInterdit(
+  avecDynamiques = false,
+  ignores: ReadonlySet<string> = new Set(),
+): string[] | null {
   const depart = join(RACINE, ENTREE);
   const parent = new Map<string, string | null>([[depart, null]]);
   const file = [depart];
   while (file.length > 0) {
     const f = file.shift() as string;
     const rel = relatif(f);
+    if (ignores.has(rel)) continue;
     if (rel === INTERDIT_INDEX || rel.startsWith(INTERDIT_COPY)) {
       const chaine: string[] = [];
       for (let c: string | null = f; c; c = parent.get(c) ?? null) chaine.unshift(relatif(c));
       return chaine;
     }
-    for (const spec of importsStatiques(readFileSync(f, "utf8"))) {
+    const code = readFileSync(f, "utf8");
+    const specs = importsStatiques(code);
+    if (avecDynamiques) specs.push(...importsDynamiques(code));
+    for (const spec of specs) {
       const cible = resoudre(f, spec);
       if (cible && !parent.has(cible)) {
         parent.set(cible, f);
@@ -104,5 +130,28 @@ describe("worker : aucun import statique vers les textes des villes", () => {
   it("le graphe statique depuis worker.ts n'atteint ni villes/index.ts ni villes/copy/", () => {
     const chaine = chaineVersInterdit();
     expect(chaine, chaine ? `Chaîne d'imports : ${chaine.join(" -> ")}` : "").toBeNull();
+  });
+
+  it("l'analyseur repère les import() dynamiques à littéral", () => {
+    const code = `
+      const a = await import("@/a");
+      const b = await import(
+        "./b");
+      // await import("@/commentaire");
+      const c = import(variable);
+    `;
+    expect(importsDynamiques(code).sort()).toEqual(["./b", "@/a"]);
+  });
+
+  it("les import() dynamiques atteignables depuis worker.ts n'atteignent pas les textes des villes, sauf exceptions nommées", () => {
+    const chaine = chaineVersInterdit(true, new Set(EXCEPTIONS_NOMMEES.map((e) => e.fichier)));
+    expect(chaine, chaine ? `Chaîne d'imports : ${chaine.join(" -> ")}` : "").toBeNull();
+  });
+
+  it("chaque exception nommée existe encore et est justifiée (sinon la retirer)", () => {
+    for (const e of EXCEPTIONS_NOMMEES) {
+      expect(existsSync(join(RACINE, e.fichier)), e.fichier).toBe(true);
+      expect(e.raison.length).toBeGreaterThan(20);
+    }
   });
 });

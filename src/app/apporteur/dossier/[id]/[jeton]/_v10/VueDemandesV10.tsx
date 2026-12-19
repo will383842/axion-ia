@@ -1,4 +1,4 @@
-// « Demandes de rappel » dans le nouveau design (écran E-04b). Serveur, zéro JavaScript client nouveau :
+// « Demandes reçues » dans le nouveau design (écran E-04b). Serveur, zéro JavaScript client nouveau :
 // l'heure limite (« À rappeler avant 14 h 05 ») est écrite côté serveur À LA PLACE du compte à rebours de
 // l'ancienne vue, qui garde son composant. Rattachée à « Mes entreprises » (et non à « Ma page web »).
 // État de chaque demande = `etatRappel` (dates déjà en base), comme l'ancienne vue. En vue
