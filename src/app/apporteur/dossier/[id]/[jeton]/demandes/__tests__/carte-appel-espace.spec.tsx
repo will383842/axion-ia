@@ -262,6 +262,24 @@ describe("en-tête de la rubrique avec une carte appel", () => {
       expect(h).not.toContain(ANCIEN);
     }
   });
+  it("carte active : la ligne « pas une obligation » est remplacée dans les deux vues, jamais affichée telle quelle", () => {
+    for (const rendre of [ancienne, (d: DemandeEspace) => v10(d)]) {
+      const h = rendre(demande("offre"));
+      expect(h).toContain(
+        "Vous pouvez aussi ne rien faire : Axion-IA.com appelle le client à l'heure indiquée.",
+      );
+      expect(h).not.toContain("pas une obligation");
+      expect(h).not.toContain("rien ne vous est demandé");
+    }
+  });
+  it("carte échue ou sans carte appel : la ligne habituelle reste, inchangée", () => {
+    const HABITUELLE = "C'est une possibilité, pas une obligation : rien ne vous est demandé.";
+    for (const rendre of [ancienne, (d: DemandeEspace) => v10(d)]) {
+      expect(rendre(demande("echue"))).toContain(HABITUELLE);
+      expect(rendre(demande("pris", null))).toContain(HABITUELLE);
+      expect(rendre(demande("pris", null))).not.toContain("ne rien faire");
+    }
+  });
   it("carte échue : aucune consigne « Je prends » ni ancienne consigne", () => {
     for (const rendre of [ancienne, (d: DemandeEspace) => v10(d)]) {
       const h = rendre(demande("echue"));

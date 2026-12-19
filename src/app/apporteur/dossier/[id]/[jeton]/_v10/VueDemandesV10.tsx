@@ -275,7 +275,11 @@ export function VueDemandesV10({
                   : D.enteteFenetre}
               </p>
             )}
-            <p className="mt-2">{D.entetePasObligation}</p>
+            <p className="mt-2">
+              {demandes && enteteAppel(demandes, maintenant) === "actif"
+                ? D.entetePasObligationAppel
+                : D.entetePasObligation}
+            </p>
           </div>
         )}
         {demandes === null ? (

@@ -15,6 +15,9 @@ export const TEXTES_DEMANDES = {
   enteteOffre:
     "Vous avez jusqu'à l'heure indiquée sur chaque demande pour la prendre : touchez « Je prends cette demande » et elle est pour vous. Après cette heure, Axion-IA.com s'en occupe.",
   entetePasObligation: "C'est une possibilité, pas une obligation : rien ne vous est demandé.",
+  // Régime appel actif : remplace la ligne ci-dessus, qui se lit mal juste après « Appuyez sur « Je prends » ».
+  entetePasObligationAppel:
+    "Vous pouvez aussi ne rien faire : Axion-IA.com appelle le client à l'heure indiquée.",
   recue: (jour: string, heure: string) => `Message reçu le ${jour} à ${heure}`,
 
   fenetreDebut: "Si vous le souhaitez, vous pouvez rappeler ce client vous-même jusqu'à ",

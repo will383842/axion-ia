@@ -184,7 +184,11 @@ export function VueDemandes({
               : T.enteteFenetre}
         </p>
       )}
-      <p className="mt-2 text-[17px]">{T.entetePasObligation}</p>
+      <p className="mt-2 text-[17px]">
+        {enteteAppel(demandes, maintenant) === "actif"
+          ? T.entetePasObligationAppel
+          : T.entetePasObligation}
+      </p>
       {demandes.length === 0 ? (
         <p className="bg-paper border-border mt-6 rounded-2xl border p-4 text-[17px]">{T.vide}</p>
       ) : (

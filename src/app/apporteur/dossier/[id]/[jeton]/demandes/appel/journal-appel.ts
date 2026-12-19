@@ -2,8 +2,7 @@
 // La requête est faite par `lecture.ts` (une seule pour toutes les demandes) ; ici on ne garde que les lignes qui comptent.
 //
 // Une ligne ne compte pas si elle a été REMPLACÉE (son id est le `remplaceId` d'une autre ligne) ou si le contrôle l'a
-// écartée. La liste fermée des valeurs de `controle` n'est écrite nulle part dans le code (aucun écrivain n'existe) :
-// on écarte donc les valeurs qui disent « refusé » ; à resserrer en liste fermée quand l'écrivain arrive.
+// écartée. Seule la valeur exacte `non_retenue` écarte : toute autre valeur (y compris une valeur future) laisse la ligne compter.
 import type { NatureJournal } from "./contrat-appel";
 
 export interface LigneJournal {
@@ -22,13 +21,14 @@ export interface JournalDemande {
   contactAt: Date | null;
 }
 
-const ECARTE = /rejet|ecart|écart|refus|non[_ -]?retenu|invalid|annul/i;
+/** Seule valeur fermée de `controle` qui écarte une ligne (liste : coherent, a_controler, doute, non_retenue). */
+const CONTROLE_ECARTE = "non_retenue";
 
 const valide = (d: unknown): d is Date => d instanceof Date && !Number.isNaN(d.getTime());
 
 export function retenue(l: LigneJournal, remplacees: ReadonlySet<string>): boolean {
   if (remplacees.has(l.id)) return false;
-  if (typeof l.controle === "string" && ECARTE.test(l.controle)) return false;
+  if (l.controle === CONTROLE_ECARTE) return false;
   return valide(l.faitAt);
 }
 

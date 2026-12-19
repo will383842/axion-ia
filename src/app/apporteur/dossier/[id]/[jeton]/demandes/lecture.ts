@@ -100,7 +100,9 @@ async function lireJournalAppel(lignes: LigneAppelLue[]): Promise<Map<string, Jo
   try {
     const rows = await prisma.teamMemberDemandeAppel.findMany({
       where: { demandeId: { in: lignes.map((l) => l.id) }, nature: { in: [...NATURES_JOURNAL] } },
-      orderBy: { faitAt: "asc" },
+      // Plus récent d'abord : si le plafond est atteint, ce sont les plus anciennes lignes qui sautent, jamais les récentes.
+      // `journalParDemande` ne dépend pas de l'ordre (il prend le minimum de `faitAt`) : l'affichage ne change pas.
+      orderBy: { faitAt: "desc" },
       take: 1000,
       select: {
         id: true,

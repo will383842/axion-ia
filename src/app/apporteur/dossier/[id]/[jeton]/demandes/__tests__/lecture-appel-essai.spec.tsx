@@ -9,6 +9,7 @@ const h = vi.hoisted(() => ({
   journal: [] as Array<Record<string, unknown>>,
   journalPanne: false,
   requetesJournal: 0,
+  argsJournal: null as null | { orderBy?: unknown; take?: number },
 }));
 
 vi.mock("server-only", () => ({}));
@@ -23,8 +24,9 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     teamMemberDemande: { findMany: async () => h.lignes },
     teamMemberDemandeAppel: {
-      findMany: async () => {
+      findMany: async (args: { orderBy?: unknown; take?: number }) => {
         h.requetesJournal += 1;
+        h.argsJournal = args;
         if (h.journalPanne) throw new Error("panne");
         return h.journal;
       },
@@ -192,11 +194,35 @@ describe("après un premier essai : la carte dit jusqu'à quand, et le second es
   });
   it("ligne non retenue par le contrôle : écartée", async () => {
     h.journal = [
-      rangee({ id: "j0", faitAt: ESSAI, controle: "rejete" }),
+      rangee({ id: "j0", faitAt: ESSAI, controle: "non_retenue" }),
       rangee({ id: "j1", faitAt: new Date(LIMITE.getTime() + 60_000) }),
     ];
     const { html } = await carte(APRES_LIMITE);
     expect(html).not.toContain(SLOT_ESSAI);
+  });
+  it.each(["refus", "annulee", "invalide", "a_controler", "doute", "coherent", "rejete"])(
+    "contrôle « %s » : seule la valeur exacte « non_retenue » écarte, la ligne compte encore",
+    async (controle) => {
+      // Même montage que « non retenue » ci-dessus : si j0 est écartée, seul j1 (après la limite) reste et le lien se ferme.
+      h.journal = [
+        rangee({ id: "j0", faitAt: ESSAI, controle }),
+        rangee({ id: "j1", faitAt: new Date(LIMITE.getTime() + 60_000) }),
+      ];
+      const { html } = await carte(APRES_LIMITE);
+      expect(html).toContain(SLOT_ESSAI);
+    },
+  );
+  it("journal lu du plus récent au plus ancien, et le résultat affiché ne dépend pas de l'ordre des lignes", async () => {
+    h.journal = [rangee({ id: "j0", faitAt: ESSAI })];
+    await carte(APRES_LIMITE);
+    expect(h.argsJournal?.orderBy).toEqual({ faitAt: "desc" });
+    const tard = rangee({ id: "j1", faitAt: new Date(ESSAI.getTime() + 60_000) });
+    const tot = rangee({ id: "j0", faitAt: ESSAI });
+    h.journal = [tard, tot];
+    const a = (await carte(APRES_LIMITE)).html;
+    h.journal = [tot, tard];
+    const b = (await carte(APRES_LIMITE)).html;
+    expect(a).toBe(b);
   });
   it("sans ces écarts, la même ligne bien datée laisse le lien ouvert (preuve que les deux tests ci-dessus testent l'écart)", async () => {
     h.journal = [rangee({ id: "j0", faitAt: ESSAI })];
