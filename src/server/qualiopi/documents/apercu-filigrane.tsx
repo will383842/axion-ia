@@ -26,9 +26,13 @@ const styles = StyleSheet.create({
 
 /**
  * @param document élément racine rendu par un gabarit (`<Document><Page…/></Document>`).
+ * @param mot le mot du filigrane ; « APERÇU » par défaut (les spécimens de la refonte 2027 y posent « SPÉCIMEN »).
  * @returns le même arbre, avec le filigrane ajouté en tête de chaque enfant direct.
  */
-export function avecFiligraneApercu(document: React.ReactElement): React.ReactElement {
+export function avecFiligraneApercu(
+  document: React.ReactElement,
+  mot: string = "APERÇU",
+): React.ReactElement {
   const props = document.props as { children?: React.ReactNode };
   const enfants = React.Children.map(props.children, (enfant) => {
     if (!React.isValidElement(enfant)) return enfant;
@@ -37,7 +41,7 @@ export function avecFiligraneApercu(document: React.ReactElement): React.ReactEl
       el,
       undefined,
       <Text key="filigrane-apercu" style={styles.filigrane} fixed>
-        APERÇU
+        {mot}
       </Text>,
       el.props.children,
     );
