@@ -6,6 +6,7 @@
  * Ne fait jamais : aucun e-mail, aucun message, aucune alerte. Jamais bloquant : la demande est déjà
  * écrite. `repriseAt` d'une demande sans fenêtre vaut sa réception.
  */
+import { HORS_REGIME_APPEL } from "@/features/apporteurs-reseau/option-appel";
 import { prisma } from "@/lib/prisma";
 import { finFenetreRappel } from "@/lib/equipe/fenetre-rappel";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
@@ -79,7 +80,13 @@ export async function reprendreSansFenetre(
   try {
     if (!(actif ?? (await fenetreRappelActive()))) return;
     const n = await prisma.teamMemberDemande.updateMany({
-      where: { id: ligne.id, repriseAt: null, rappelPersonneAt: null, rappelAxionAt: null },
+      where: {
+        id: ligne.id,
+        repriseAt: null,
+        rappelPersonneAt: null,
+        rappelAxionAt: null,
+        ...HORS_REGIME_APPEL,
+      },
       data: { repriseAt: recueAt, repriseMotif: "sans_fenetre", reprisePar: "systeme" },
     });
     if (n.count !== 1) return;

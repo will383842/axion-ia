@@ -1227,6 +1227,12 @@
       "group": "emails"
     },
     {
+      "href": "/fr/p/emails/planche-2027",
+      "label": "Planche 2027",
+      "icon": "Images",
+      "group": "emails"
+    },
+    {
       "href": "/fr/p/emails-envoyes",
       "label": "E-mails envoyés",
       "icon": "MailCheck",
@@ -2653,6 +2659,12 @@
       "href": "/fr/p/emails/gabarits",
       "label": "Gabarits",
       "icon": "Mail",
+      "group": "emails"
+    },
+    {
+      "href": "/fr/p/emails/planche-2027",
+      "label": "Planche 2027",
+      "icon": "Images",
       "group": "emails"
     },
     {
