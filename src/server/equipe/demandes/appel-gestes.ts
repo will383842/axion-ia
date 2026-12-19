@@ -762,6 +762,7 @@ export async function noterContactAppel(
           moyen: e.moyen,
           suite: e.suite,
           presentationId: lieeAt,
+          aControler: apporteurNonHabilite,
         }),
       );
     }
@@ -793,6 +794,9 @@ export async function demanderMessageAppel(
     if (d.appelEtat !== "essai") return refus("non_prenable");
     if (!d.appelJusquAt || d.appelJusquAt.getTime() <= maintenant.getTime())
       return refus("trop_tard");
+    // Apporteur toujours habilité : avant la réservation du message (comme la prise, l'essai et le contact).
+    if (!(await apporteurAutorise(tx, e.apporteurId, sirenNet(d.siren), false)))
+      return refus("non_prenable");
     if (!(await messagesAppelAllumes(tx))) return refus("indisponible");
     if (!(await reserverMessageClient(tx, d.id, maintenant))) return fait("deja", true);
     apres.push(() => envoyerMessageClientReserve(d.id, maintenant));

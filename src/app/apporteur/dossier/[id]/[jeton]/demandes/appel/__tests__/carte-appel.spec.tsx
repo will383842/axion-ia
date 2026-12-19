@@ -326,7 +326,9 @@ describe("carte appel : bandeau de résultat", () => {
       "Essai noté. Vous avez jusqu'à demain 10 h.",
     );
     expect(rendu(CAS_APPEL.contact_fiche, r({ fait: "contact" }))).toContain("C'est noté, merci.");
-    expect(rendu(CAS_APPEL.essai_2, r({ fait: "message" }))).toContain("Message envoyé au client.");
+    expect(rendu(CAS_APPEL.essai_2, r({ fait: "message" }))).toContain(
+      "Message demandé au client.",
+    );
     expect(rendu(CAS_APPEL.pris, r({ fait: "deja" }))).toContain("Déjà enregistré.");
   });
   it("refus : role=alert et textes", () => {

@@ -104,6 +104,19 @@ describe("textes des informations internes", () => {
       `✅ Dominique a parlé à Atelier Démo (le ${p["day"]}/${p["month"]} à 14 h 10, par téléphone). Suite : rendez-vous prévu. Rien à faire. ${LIEN}`,
     );
   });
+  it("apporteur non habilité : « À contrôler. » remplace « Rien à faire. »", () => {
+    const t = texteInfoContact({
+      prenom: "Dominique",
+      entreprise: "Atelier Démo",
+      faitAt: paris(14, 0),
+      moyen: "telephone",
+      suite: "rdv",
+      lien: LIEN,
+      aControler: true,
+    });
+    expect(t).toContain(" À contrôler. ");
+    expect(t).not.toContain("Rien à faire");
+  });
   it("chaque moyen et chaque suite a son libellé", () => {
     const faitAt = paris(14, 0);
     const moyens = {

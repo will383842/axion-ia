@@ -121,10 +121,11 @@ export function texteInfoContact(e: {
   moyen: string;
   suite: string;
   lien: string;
+  aControler?: boolean;
 }): string {
   const moyen = MOYENS_CONTACT[e.moyen] ?? "";
   const suite = SUITES_CONTACT[e.suite] ?? "";
-  return `✅ ${e.prenom} a parlé à ${e.entreprise} (le ${jourCourt(e.faitAt)} à ${libelleHeure(e.faitAt)}${moyen ? `, ${moyen}` : ""}).${suite ? ` Suite : ${suite}.` : ""} Rien à faire. ${e.lien}`;
+  return `✅ ${e.prenom} a parlé à ${e.entreprise} (le ${jourCourt(e.faitAt)} à ${libelleHeure(e.faitAt)}${moyen ? `, ${moyen}` : ""}).${suite ? ` Suite : ${suite}.` : ""} ${e.aControler ? "À contrôler." : "Rien à faire."} ${e.lien}`;
 }
 
 // ───────────────────────── lectures (hors transaction) ─────────────────────────
@@ -243,9 +244,12 @@ export interface ApresEssai {
 
 /** Essai noté : rappel à l'apporteur, message au client (une seule fois), information interne. */
 export async function apresEssai(e: ApresEssai): Promise<void> {
-  if (!(await messagesAppelAllumes())) return;
-  await sansErreur(() => emettreRappeler(e.demandeId, e.numero));
+  const allume = await messagesAppelAllumes();
+  // Une réservation posée dans la transaction est menée à son terme, même si l'interrupteur vient de s'éteindre :
+  // la décision a été prise dans la transaction, et rien d'autre ne la reprendrait.
+  if (allume) await sansErreur(() => emettreRappeler(e.demandeId, e.numero));
   if (e.messageReserveAt) await envoyerMessageClientReserve(e.demandeId, e.messageReserveAt);
+  if (!allume) return;
   await informer(`appel-info-essai-${e.demandeId}-${e.numero}`, "appel-info-essai", async () =>
     texteInfoEssai({
       ...(await noms(e.apporteurId, e.submissionId)),
@@ -266,6 +270,8 @@ export interface ApresContact {
   suite: string;
   /** Présentation réservée ou liée par ce geste (`affectation = 'gardee'`), sinon `null`. */
   presentationId: string | null;
+  /** Apporteur plus habilité : contact enregistré, mais à contrôler par l'équipe. */
+  aControler?: boolean;
 }
 
 /** Fin de réservation d'une présentation : la ligne de réservation, sinon 60 jours après sa réception. */
@@ -296,6 +302,7 @@ export async function apresContact(e: ApresContact): Promise<void> {
       moyen: e.moyen,
       suite: e.suite,
       lien: lienConsole(e.demandeId),
+      aControler: e.aControler === true,
     }),
   );
 }
