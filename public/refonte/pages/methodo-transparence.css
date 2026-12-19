@@ -389,6 +389,22 @@
   font-size: 1.375rem;
   line-height: 1.3;
 }
+.p27 .mt-fin-q {
+  margin: var(--s-2) 0 0;
+}
+.p27 .mt-prod {
+  padding-block: var(--s-3);
+  background: var(--color-bg-sand, var(--color-ivoire));
+  font-size: var(--fs-small);
+  color: var(--color-fg-muted);
+}
+.p27 .mt-prod p {
+  margin: 0;
+}
+.p27 .mt-prod .mt-lien {
+  min-height: 44px;
+  font-weight: 600;
+}
 .p27 .mt-actions + .mt-liens {
   margin-top: var(--s-2);
 }
@@ -409,6 +425,9 @@
   }
   .p27 .mt-gros {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .p27 .mt-gros--deux {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .p27 .mt-formule {
     grid-template-columns: repeat(5, minmax(0, 1fr));

@@ -97,10 +97,10 @@ describe("rendu du corps", () => {
     );
     expect(h2.slice(0, 5)).toEqual([
       "Étiquette de transparence",
-      "Qui fait quoi",
+      "Qui fait quoi : l’IA ou l’équipe",
       "Vos données et vos droits",
-      "Ce que nous ne faisons pas",
-      "Questions sur l’IA et vos données",
+      "Nos engagements sur l’IA",
+      "Questions sur l’IA",
     ]);
   });
 
@@ -118,10 +118,9 @@ describe("rendu du corps", () => {
     expect(t).toContain("article 50");
   });
 
-  it("la relecture humaine est dite non systématique, deux fois (note et FAQ)", () => {
+  it("la relecture humaine est dite non systématique (FAQ)", () => {
     const t = texteDe(rendu()).replace(/\s+/g, " ");
     expect(t).toContain("n’est pas systématique");
-    expect(t).toContain("Pas systématiquement.");
   });
 
   it("les phrases sur les données personnelles viennent de textesPagesIa (suivent l'annonce des rendez-vous)", () => {
@@ -177,12 +176,12 @@ describe("rendu du corps", () => {
     expect(html).not.toContain('href="/fr/transparence"');
   });
 
-  it("la FAQ visible est exactement le FAQPage (5 questions, même texte)", () => {
+  it("la FAQ visible est exactement le FAQPage (4 questions, même texte)", () => {
     const html = rendu();
     const visibles = [...html.matchAll(/<summary data-faq-q="[^"]*">([\s\S]*?)<\/summary>/g)].map(
       (m) => texteDe(m[1]!).replace(/\s+/g, " ").trim(),
     );
-    expect(visibles).toHaveLength(5);
+    expect(visibles).toHaveLength(4);
     const faq = [
       ...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g),
     ]

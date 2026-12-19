@@ -16,6 +16,7 @@ import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
+import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import { SITE_URL, buildWebPageJsonLd } from "@/lib/seo";
 import type { Locale } from "@/i18n/routing";
@@ -212,6 +213,15 @@ export function CorpsLegal2027({
                 <span>de lecture</span>
               </li>
             </ul>
+            {/* « Tout replier » sans JavaScript : case à cocher stylée en bouton (feuille legal.css). « Imprimer ou
+                enregistrer en PDF » de la maquette exige window.print() : non repris (le navigateur imprime par Ctrl/Cmd + P). */}
+            <div className="l-act">
+              <input type="checkbox" id="tout-replier" className="l-replier-c" />
+              <label htmlFor="tout-replier" className="l-bt">
+                <span className="l-bt-a">{isFr ? "Tout replier" : "Collapse all"}</span>
+                <span className="l-bt-b">{isFr ? "Tout déplier" : "Expand all"}</span>
+              </label>
+            </div>
           </div>
           <div className="l-vis">
             <Illustration />
@@ -269,22 +279,9 @@ export function CorpsLegal2027({
         </div>
       </section>
 
-      <section className="l-voir" aria-label={isFr ? "Une question" : "A question"}>
-        <div className="p27-in l-voir-g">
-          <div>
-            <p className="l-voir-t">
-              {isFr ? "Une question sur ce document ?" : "A question about this page?"}
-            </p>
-            <p>
-              {isFr
-                ? "Notre équipe répond à toute demande relative à nos conditions, à vos données ou à nos engagements légaux."
-                : "Our team answers any request about our terms, your data or our legal commitments."}
-            </p>
-            <Link className="p27-btn" href="/fr/contact" prefetch={false}>
-              {isFr ? "Nous écrire" : "Contact us"}
-            </Link>
-          </div>
-          {relatedLinks && relatedLinks.length > 0 ? (
+      {relatedLinks && relatedLinks.length > 0 ? (
+        <section className="l-voir" aria-label={isFr ? "Voir aussi" : "See also"}>
+          <div className="p27-in l-voir-g">
             <nav aria-label={isFr ? "Voir aussi" : "See also"}>
               <p className="l-voir-t">{isFr ? "Voir aussi" : "See also"}</p>
               <ul className="l-lies">
@@ -297,9 +294,29 @@ export function CorpsLegal2027({
                 ))}
               </ul>
             </nav>
-          ) : null}
+          </div>
+        </section>
+      ) : null}
+
+      <Section fond="mocha" etiquette="t-final">
+        <div className="l-final">
+          <Titre
+            niveau={2}
+            id="t-final"
+            texte={
+              isFr
+                ? { avant: "Une question sur ce ", accent: "texte", apres: " ?" }
+                : "A question about this text?"
+            }
+          />
+          <p>
+            {isFr ? "Une personne de l’équipe vous répond." : "A person on the team answers you."}
+          </p>
+          <Link className="p27-btn" href="/fr/contact" prefetch={false}>
+            {isFr ? "Nous écrire" : "Contact us"}
+          </Link>
         </div>
-      </section>
+      </Section>
     </CadrePage2027>
   );
 }

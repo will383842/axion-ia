@@ -32,7 +32,7 @@ import {
   TEMPS,
 } from "./contenu-2027";
 import { jsonLdMethodologie2027 } from "./jsonld-2027";
-import { RouteMethode } from "./visuels";
+import { PiedProduction, RouteMethode } from "./visuels";
 
 const FEUILLE = "methodo-transparence";
 
@@ -120,8 +120,11 @@ export function CorpsMethodologie2027() {
       {/* 4. Le Bras droit IA : la phrase validée, aucune fonction */}
       <Section fond="safran" id="bras-droit" etiquette="t-bd">
         <Titre niveau={2} id="t-bd" large texte={BRAS_DROIT.titre} />
-        <blockquote className="mt-cite">{BRAS_DROIT.phrase}</blockquote>
-        <p className="mt-sous">{BRAS_DROIT.evolue}</p>
+        <details className="mt-detail" open>
+          <summary className="mt-lien">Voir le détail du Bras droit IA</summary>
+          <blockquote className="mt-cite">{BRAS_DROIT.phrase}</blockquote>
+          <p className="mt-sous">{BRAS_DROIT.evolue}</p>
+        </details>
       </Section>
 
       {/* 5. Notre façon de travailler + règle de remboursement */}
@@ -151,7 +154,7 @@ export function CorpsMethodologie2027() {
 
       {/* 6. Questions fréquentes (texte visible = FAQPage) */}
       <Section id="questions" etiquette="t-faq">
-        <Titre niveau={2} id="t-faq" large texte="Questions fréquentes" />
+        <Titre niveau={2} id="t-faq" large texte="Questions sur la méthode" />
         <Faq id="faq-methodologie" questions={FAQ} />
       </Section>
 
@@ -161,7 +164,15 @@ export function CorpsMethodologie2027() {
         <div className="mt-actions">
           <BoutonAppel depuis="methodologie" micro />
         </div>
+        <p className="mt-fin-q">
+          Une question ?{" "}
+          <Link className="mt-lien" href="/fr/contact" prefetch={false}>
+            Nous écrire
+          </Link>
+          .
+        </p>
       </Section>
+      <PiedProduction iso={DATE_MAJ_ISO} lisible={DATE_MAJ_LISIBLE} />
     </CadrePage2027>
   );
 }

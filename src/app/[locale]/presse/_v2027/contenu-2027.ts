@@ -104,7 +104,7 @@ export const FAITS: ReadonlyArray<Fait> = [
   },
 ];
 
-export const TITRE_COMMUNIQUES = { avant: "Communiqués ", accent: "datés" } as const;
+export const TITRE_COMMUNIQUES = { avant: "Le communiqué de ", accent: "lancement" } as const;
 export const COMMUNIQUES_VIDE =
   "Aucun communiqué n’est publié pour le moment. Les prochains s’ajoutent ici, du plus récent au plus ancien.";
 export const COMMUNIQUES_SUITE =
@@ -181,17 +181,70 @@ export const FAQ: ReadonlyArray<QuestionPresse> = [
   },
 ];
 
+/** Final de la maquette : « Une question ? Nous écrire. », une seule action (pas de second lien vers le kit). */
 export const APPEL_FINAL_SALLE = {
-  titre: { avant: "Une question, une ", accent: "demande", apres: " ?" },
-  appui: "Écrivez à la presse. Nous répondons en français et en anglais.",
-  bouton: "Contacter la presse",
-  lien: "Télécharger le kit média",
+  titre: { avant: "Une question ? Nous ", accent: "écrire", apres: "." },
+  appui: `${FOUNDER.fullName} répond lui-même aux journalistes.`,
+  bouton: "Écrire au porte-parole",
+  micro: "Écrit, voix, vidéo, podcast.",
+  objet: "Demande presse — Axion-IA.com",
+} as const;
+
+/** Pied de production de la maquette (rédigé avec l'aide d'une IA, sous la responsabilité du fondateur). */
+export const PIED_PRODUCTION = {
+  avant: `Rédigé par l’équipe Axion-IA.com avec l’aide d’une IA, sous la responsabilité de ${FOUNDER.fullName}, fondateur. Mis à jour le `,
+  lien: { href: "/equipe/williams", texte: "Qui est derrière" },
 } as const;
 
 export const ACTIONS_HERO_SALLE = {
-  kit: "Kit média et contact",
-  mail: "Contacter la presse",
+  kit: "Voir le kit média",
 } as const;
+
+/** Texte de reprise du héros (maquette). Le prix est LU de `pricing.ts`. */
+export const HERO_PITCH_DEBUT =
+  "La salle de presse d’Axion-IA.com réunit faits, communiqué et porte-parole. Axion-IA.com aide entreprises, associations et collectivités à gagner du temps et de la rentabilité, avec l’IA appliquée à leurs propres tâches.";
+export const HERO_PITCH_SUITE = ` Intervention dans les locaux de l’organisation, partout en France. Prix : ${PRIX_HT} (conditions : CGV).`;
+export const HERO_NOTE = {
+  titre: "À savoir pour les lecteurs",
+  texte:
+    "Texte libre de reprise, avec la mention « Axion-IA.com ». Ce prix est celui de la Journée IA ; les autres prestations sont sur devis.",
+} as const;
+export const ALT_LOGO_PREUVE = "Logos Axion-IA.com, à télécharger dans le kit média";
+export const LEGENDE_PREUVES = "Portrait du porte-parole, logo, communiqué et parutions";
+export const PREUVES = {
+  communique: { cle: "Communiqué", valeur: "Lancement" },
+  parutions: { cle: "Parutions", valeur: "FormaVerse" },
+} as const;
+
+/**
+ * « Ce que la presse a publié » : les deux parutions de la maquette `34-presse` (titres et adresses repris tels quels).
+ * Aucune date, aucun chapeau : la maquette n'en porte pas. Les adresses ne sont vérifiables nulle part dans le dépôt.
+ */
+export const TITRE_PARUTIONS = {
+  avant: "Ce que la presse a ",
+  accent: "publié",
+  apres: " sur Axion-IA.com",
+} as const;
+export interface Parution {
+  sujet: string;
+  href: string;
+  libelle: string;
+  aria: string;
+}
+export const PARUTIONS: ReadonlyArray<Parution> = [
+  {
+    sujet: "L’IA et le résultat des entreprises",
+    href: "https://formaverse.fr/article/domaines/data-ia-cybersecurite/ia-et-resultat-des-entreprises",
+    libelle: "Lire sur FormaVerse",
+    aria: "Lire sur FormaVerse, l’article sur le résultat des entreprises",
+  },
+  {
+    sujet: "L’IA et la masse salariale",
+    href: "https://formaverse.fr/article/domaines/data-ia-cybersecurite/ia-et-masse-salariale",
+    libelle: "Lire sur FormaVerse",
+    aria: "Lire sur FormaVerse, l’article sur la masse salariale",
+  },
+];
 export const ACTIONS_PORTE_PAROLE = {
   interview: "Demander une interview",
   fiche: "Voir sa fiche",

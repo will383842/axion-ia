@@ -132,9 +132,9 @@ describe("rendu du corps", () => {
     expect(h2.slice(0, 5)).toEqual([
       "Les 4 temps de la méthode",
       "Chaque gain se calcule",
-      "Le Bras droit IA, dès que vous êtes client",
+      "Le Bras droit IA, votre assistant intelligent",
       "Notre façon de travailler",
-      "Questions fréquentes",
+      "Questions sur la méthode",
     ]);
   });
 
