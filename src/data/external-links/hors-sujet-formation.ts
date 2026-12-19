@@ -25,3 +25,29 @@ export function estLienFinancementFormation(
   if ((link.topics ?? []).some((t) => TOPICS_FINANCEMENT.has(t.toLowerCase()))) return true;
   return MOTS_FINANCEMENT_RE.test(link.title ?? "");
 }
+
+const SUJET_FORMATION_RE =
+  /\b(cpf|opco|rncp|rs|france competences|compte personnel de formation|certification professionnelle|financer (?:une|sa|ses|la|leur|votre) formations?|financement (?:de |d |des |du )?(?:la |une |ses )?formations?|organismes? de formation|plan de developpement des competences|formation professionnelle|qualiopi)\b/;
+
+function normaliser(texte: string): string {
+  return texte
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/['’]/g, " ");
+}
+
+/**
+ * Le SUJET (titre, mot-clé) porte-t-il sur la formation ou son financement ?
+ * À appeler avec titre/mot-clé, jamais avec le corps : un « formation » en
+ * passant ne suffit pas. `verticaleFormation` (si fiable) suffit à lui seul.
+ * Insensible aux accents et à la casse.
+ */
+export function sujetPorteSurFormation(
+  sujet: string | undefined | null,
+  verticaleFormation = false,
+): boolean {
+  if (verticaleFormation) return true;
+  if (!sujet) return false;
+  return SUJET_FORMATION_RE.test(normaliser(sujet));
+}

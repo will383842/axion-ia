@@ -26,6 +26,7 @@ function passesHardFilters(
   link: ExternalLink,
   minAuthority: ExternalLinkAuthority,
   language: "fr" | "en",
+  autoriserFinancementFormation = false,
 ): boolean {
   return (
     (link.status === "active" || link.status === "redirect_acceptable") &&
@@ -35,7 +36,7 @@ function passesHardFilters(
     link.isHttps &&
     link.language === language &&
     link.authority >= minAuthority &&
-    !estLienFinancementFormation(link)
+    (autoriserFinancementFormation || !estLienFinancementFormation(link))
   );
 }
 
@@ -64,11 +65,14 @@ export function selectExternalLinks(opts: SelectExternalLinksOptions): ExternalL
     language = "fr",
     rotationMode = "round_robin",
     maxRecentUsageHours = 24,
+    autoriserFinancementFormation = false,
   } = opts;
 
   // === ÉTAGE 1 — FILTRES DURS QUALITÉ ===
   let candidates = ALL_EXTERNAL_LINKS.filter(
-    (link) => passesHardFilters(link, minAuthority, language) && !excludeIds.includes(link.id),
+    (link) =>
+      passesHardFilters(link, minAuthority, language, autoriserFinancementFormation) &&
+      !excludeIds.includes(link.id),
   );
 
   // === ÉTAGE 2 — FILTRES CONTEXTE ===
