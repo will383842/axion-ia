@@ -41,6 +41,11 @@ import {
 import { planAllumePourPublicationIo } from "@/server/content-gen/plan-365/plan-365-io";
 import { doubleConditionArticleVerifiee } from "@/server/content-gen/quality/double-condition-article";
 import { appliquerPointFinalPorte } from "@/server/content-gen/porte-qualite-point-final-io";
+import { declarerIntentionReelle } from "@/server/content-gen/porte-qualite-contexte-reel-io";
+import {
+  completerSortiePourPorte,
+  motClePourPorte,
+} from "@/server/content-gen/porte-qualite/preparer-sortie";
 import { appliquerSeoAvantPublication } from "@/server/content-gen/quality/seo-avant-publication-io";
 import { appliquerFaitsAvantPublication } from "@/server/content-gen/quality/faits-avant-publication-io";
 import {
@@ -770,10 +775,19 @@ async function executePublishPipeline(
   let doubleConditionVerifiee = false;
   let doubleConditionArticle = false;
   if (!existingArticle) {
+    // Les générateurs habituels n'écrivent ni le mot-clé principal ni les apports, et ne déclarent
+    // pas l'intention : complétés ici, en mémoire. Les critères et les seuils restent les mêmes.
+    let sortiePorte: typeof output = output;
+    if (process.env.CONTENT_PORTE_QUALITE === "true") {
+      const entreeJob = cgJob.inputPayload as Record<string, unknown> | null;
+      sortiePorte = completerSortiePourPorte(output, entreeJob);
+      const motClePorte = motClePourPorte(output, entreeJob);
+      if (motClePorte) await declarerIntentionReelle(cgJob.id, motClePorte);
+    }
     const porte = await appliquerPointFinalPorte(
       cgJob.id,
       cgJob.contentType,
-      output,
+      sortiePorte,
       review.reviewedBy,
     );
     doubleConditionVerifiee =
