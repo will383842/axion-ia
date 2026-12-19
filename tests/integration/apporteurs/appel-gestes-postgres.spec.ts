@@ -176,6 +176,7 @@ describe.skipIf(!jetable)("gestes d'appel sur Postgres réel", () => {
     await prisma.presentationEtablissement.deleteMany({ where: { presentationId: { in: ids } } });
     await prisma.presentationEntreprise.deleteMany({ where: { id: { in: ids } } });
     await prisma.teamMemberDemande.deleteMany({ where: { informe: TAG } });
+    await prisma.apporteurReseauRetrait.deleteMany({ where: { apporteurId: { in: apporteurs } } });
     await prisma.apporteurReseau.deleteMany({ where: { id: { in: apporteurs } } });
     await prisma.$disconnect();
   });
@@ -669,5 +670,310 @@ describe.skipIf(!jetable)("gestes d'appel sur Postgres réel", () => {
     ).toBe(true);
     expect((await lire(id)).presentationId).toBeNull();
     expect(await prisma.presentationEntreprise.count({ where: { apporteurId: app } })).toBe(0);
+  });
+
+  // ─────────────── CORRECTIONS DU VERDICT #4132 ───────────────
+
+  /** Une demande déjà en « essai » (1 prolongation), de limite de départ `garde`, prête pour le 2e essai. */
+  async function semerSecondEssai(apporteurId: string, garde: Date) {
+    const s = nouveauSiren();
+    return semerDemande({
+      apporteurId,
+      siren: s,
+      siret: `${s}00011`,
+      garde,
+      etat: "essai",
+      prisAt: T0,
+      jusqu: new Date("2026-12-22T14:00:50Z"),
+      prolongations: 1,
+    });
+  }
+
+  it("essai : l'heure limite de départ se compare à la MINUTE (secondes ignorées), sans affaiblir le « strictement après »", async () => {
+    const app = await semerApporteur();
+    const maintenant = new Date("2026-12-21T12:30:00Z");
+    const garde = new Date("2026-12-21T12:00:50Z");
+    const id = await semerSecondEssai(app, garde);
+    // Même minute que la limite (12:00), quelles que soient les secondes saisies : trop tôt.
+    for (const faitAt of ["2026-12-21T12:00:00Z", "2026-12-21T12:00:55Z", "2026-12-21T12:00:49Z"]) {
+      expect(
+        await moteur(maintenant).noterEssai(essai(id, app, { vues: 1, faitAt: new Date(faitAt) })),
+      ).toEqual({ ok: false, code: "essai_trop_tot" });
+    }
+    expect(await journal(id)).toHaveLength(0);
+    expect((await lire(id)).appelProlongations).toBe(1);
+    // La minute suivante (avec ou sans secondes) : accepté.
+    expect(
+      (
+        await moteur(maintenant).noterEssai(
+          essai(id, app, { vues: 1, faitAt: new Date("2026-12-21T12:01:30Z") }),
+        )
+      ).ok,
+    ).toBe(true);
+    expect((await lire(id)).appelProlongations).toBe(2);
+    // Limite pile à la minute, heure pile : toujours refusé (strictement après).
+    const id2 = await semerSecondEssai(app, GARDE);
+    expect(
+      await moteur(maintenant).noterEssai(essai(id2, app, { vues: 1, faitAt: GARDE })),
+    ).toEqual({ ok: false, code: "essai_trop_tot" });
+  });
+
+  it("contact : la date de suite est refusée avec « rien » et « ne_plus_contacter », bornée à un an, jamais dans le passé", async () => {
+    const app = await semerApporteur();
+    const maintenant = new Date("2026-12-21T10:45:00Z");
+    const s = nouveauSiren();
+    const id = await semerOption(app, s, `${s}00011`);
+    const suiteAt = new Date("2026-12-22T12:00:00Z");
+    const refuses = [
+      { suite: "rien" as const, motifSansSuite: "budget" as const, suiteAt },
+      { suite: "ne_plus_contacter" as const, motifSansSuite: null, suiteAt },
+      { suite: "rappel" as const, suiteAt: new Date("2027-12-21T10:46:00Z") }, // un an et une minute
+      { suite: "rdv" as const, suiteAt: new Date("3000-01-01T00:00:00Z") },
+      { suite: "documentation" as const, suiteAt: new Date("2026-12-21T10:40:00Z") }, // passé, mais après le fait
+    ];
+    for (const o of refuses) {
+      expect(await moteur(maintenant).noterContact({ ...contact(id, app), ...o })).toEqual({
+        ok: false,
+        code: "saisie",
+      });
+    }
+    expect(await journal(id)).toHaveLength(0);
+    // Facultative pour les autres suites ; à un an pile et à la minute courante : acceptée.
+    const ok = [
+      { suite: "rappel" as const, suiteAt: null },
+      { suite: "rien" as const, motifSansSuite: "moment" as const, suiteAt: null },
+      { suite: "rdv" as const, suiteAt: new Date("2027-12-21T10:45:00Z") },
+      { suite: "documentation" as const, suiteAt: maintenant },
+    ];
+    for (const o of ok) {
+      const s2 = nouveauSiren();
+      const i2 = await semerOption(app, s2, `${s2}00011`);
+      expect((await moteur(maintenant).noterContact({ ...contact(i2, app), ...o })).ok).toBe(true);
+    }
+  });
+
+  it("contact : le même contact renvoyé avec une AUTRE clé d'envoi après succès ne fait aucun double", async () => {
+    const app = await semerApporteur();
+    const s = nouveauSiren();
+    const id = await semerOption(app, s, `${s}00011`);
+    const maintenant = new Date("2026-12-21T10:45:00Z");
+    expect((await moteur(maintenant).noterContact(contact(id, app))).ok).toBe(true);
+    const r = await moteur(new Date(maintenant.getTime() + 60_000)).noterContact(contact(id, app));
+    expect(r).toEqual({ ok: true, fait: "deja", deja: true });
+    expect(await journal(id)).toHaveLength(1);
+    const d = await lire(id);
+    if (d.presentationId) presentations.push(d.presentationId);
+    expect(await prisma.presentationEntreprise.count({ where: { apporteurId: app } })).toBe(1);
+  });
+
+  it("essai après contact : refusé, sans écriture ; trace en code fermé sans donnée personnelle", async () => {
+    const app = await semerApporteur();
+    const s = nouveauSiren();
+    const id = await semerOption(app, s, `${s}00011`);
+    const maintenant = new Date("2026-12-21T10:45:00Z");
+    expect((await moteur(maintenant).noterContact(contact(id, app))).ok).toBe(true);
+    const d0 = await lire(id);
+    if (d0.presentationId) presentations.push(d0.presentationId);
+    const trace = vi.spyOn(prisma.teamMemberEvent, "create").mockResolvedValue({} as never);
+    expect(await moteur(maintenant).noterEssai(essai(id, app))).toEqual({
+      ok: false,
+      code: "refus",
+    });
+    expect(await journal(id)).toHaveLength(1);
+    expect((await lire(id)).appelProlongations).toBe(0);
+    expect(trace).toHaveBeenCalledTimes(1);
+    const data = (trace.mock.calls[0]![0] as { data: { action: string; details: object } }).data;
+    expect(data.action).toBe("demande.appel_essai_refuse");
+    expect(data.details).toEqual({ demandeId: id, code: "refus" });
+  });
+
+  it("contact sur une demande non prise : refus « non_prenable » avec trace en code fermé", async () => {
+    const app = await semerApporteur();
+    const s = nouveauSiren();
+    const id = await semerDemande({ apporteurId: app, siren: s, siret: `${s}00011` });
+    const trace = vi.spyOn(prisma.teamMemberEvent, "create").mockResolvedValue({} as never);
+    expect(await moteur(new Date("2026-12-21T10:45:00Z")).noterContact(contact(id, app))).toEqual({
+      ok: false,
+      code: "non_prenable",
+    });
+    expect(await journal(id)).toHaveLength(0);
+    expect(trace).toHaveBeenCalledTimes(1);
+    const data = (trace.mock.calls[0]![0] as { data: { action: string; details: object } }).data;
+    expect(data.action).toBe("demande.appel_contact_refuse");
+    expect(data.details).toEqual({ demandeId: id, code: "non_prenable" });
+  });
+
+  it("la demande d'un AUTRE apporteur : même refus que pour une demande absente, pour les trois gestes, rien d'écrit", async () => {
+    const proprio = await semerApporteur();
+    const intrus = await semerApporteur();
+    const s = nouveauSiren();
+    const id = await semerOption(proprio, s, `${s}00011`);
+    const s2 = nouveauSiren();
+    const nonPrise = await semerDemande({ apporteurId: proprio, siren: s2, siret: `${s2}00011` });
+    const maintenant = new Date("2026-12-21T10:45:00Z");
+    const absent = randomUUID();
+    const reponses = [
+      await moteur(maintenant).prendre({ demandeId: nonPrise, apporteurId: intrus }),
+      await moteur(maintenant).noterEssai(essai(id, intrus)),
+      await moteur(maintenant).noterContact(contact(id, intrus)),
+    ];
+    const reponsesAbsent = [
+      await moteur(maintenant).prendre({ demandeId: absent, apporteurId: intrus }),
+      await moteur(maintenant).noterEssai(essai(absent, intrus)),
+      await moteur(maintenant).noterContact(contact(absent, intrus)),
+    ];
+    expect(reponses).toEqual([
+      { ok: false, code: "refus" },
+      { ok: false, code: "refus" },
+      { ok: false, code: "refus" },
+    ]);
+    expect(reponses).toEqual(reponsesAbsent);
+    expect(JSON.stringify(reponses)).not.toMatch(new RegExp(`${proprio}|${intrus}`));
+    expect(await journal(id)).toHaveLength(0);
+    expect((await lire(id)).appelEtat).toBe("option");
+    expect((await lire(nonPrise)).appelEtat).toBeNull();
+  });
+
+  it("prise : la traduction P2002 de l'index « une option par SIRET » rend « deja_prise » (SIREN vide, hors verrou SIREN)", async () => {
+    const a1 = await semerApporteur();
+    const a2 = await semerApporteur();
+    const siret = `${nouveauSiren()}00011`;
+    const d1 = await semerDemande({ apporteurId: a1, siren: null, siret });
+    const d2 = await semerDemande({ apporteurId: a2, siren: null, siret });
+    expect((await moteur(T0).prendre({ demandeId: d1, apporteurId: a1 })).ok).toBe(true);
+    // Aucun contrôle d'occupation sans SIREN : seul l'index partiel arrête la seconde, et son erreur est traduite.
+    expect(await moteur(T0).prendre({ demandeId: d2, apporteurId: a2 })).toEqual({
+      ok: false,
+      code: "deja_prise",
+    });
+    expect((await lire(d2)).appelEtat).toBeNull();
+  });
+
+  it("prise : à la prise, la fin de l'option est EXACTEMENT l'heure limite de garde (secondes comprises)", async () => {
+    const app = await semerApporteur();
+    const s = nouveauSiren();
+    const garde = new Date("2026-12-21T12:00:37.250Z");
+    const id = await semerDemande({ apporteurId: app, siren: s, siret: `${s}00011`, garde });
+    expect((await moteur(T0).prendre({ demandeId: id, apporteurId: app })).ok).toBe(true);
+    const d = await lire(id);
+    // Le 2e essai se mesure sur `gardeJusquAt` : tant que les deux sont égaux à la prise, le seuil est celui de l'option.
+    expect(d.appelJusquAt!.getTime()).toBe(d.gardeJusquAt!.getTime());
+    expect(d.appelJusquAt!.toISOString()).toBe(garde.toISOString());
+  });
+
+  // ─── contrôle de l'apporteur au contact et à l'essai (R2) ───
+
+  async function contactApresChangement(
+    changer: (app: string, siren: string) => Promise<void>,
+    o: { sirenApporteur?: string | null } = {},
+  ) {
+    const s = nouveauSiren();
+    const app = await semerApporteur(
+      o.sirenApporteur === undefined ? {} : { siren: o.sirenApporteur },
+    );
+    const id = await semerOption(app, s, `${s}00011`);
+    await changer(app, s);
+    const r = await moteur(new Date("2026-12-21T10:45:00Z")).noterContact(contact(id, app));
+    const d = await lire(id);
+    if (d.presentationId) presentations.push(d.presentationId);
+    return { r, d, app, id };
+  }
+  const sansPresentation = async (x: {
+    r: unknown;
+    d: Awaited<ReturnType<typeof lire>>;
+    app: string;
+    id: string;
+  }) => {
+    expect(x.r).toEqual({ ok: true, fait: "contact", deja: false });
+    expect(x.d.appelEtat).toBe("contact");
+    expect(x.d.presentationId).toBeNull();
+    expect(x.d.affectation).toBe("a_trancher");
+    expect(await journal(x.id)).toHaveLength(1);
+    expect(await prisma.presentationEntreprise.count({ where: { apporteurId: x.app } })).toBe(0);
+  };
+
+  it("contact : apporteur résilié depuis la prise → journal gardé, aucune présentation, affectation à trancher", async () => {
+    await sansPresentation(
+      await contactApresChangement((app) =>
+        prisma.apporteurReseau
+          .update({ where: { id: app }, data: { statut: "resilie" } })
+          .then(() => undefined),
+      ),
+    );
+  });
+
+  it("contact : apporteur avec un retrait ouvert, ou effacé → aucune présentation ; une remise dans le réseau rouvre", async () => {
+    await sansPresentation(
+      await contactApresChangement((app) =>
+        prisma.apporteurReseauRetrait.create({ data: { apporteurId: app } }).then(() => undefined),
+      ),
+    );
+    await sansPresentation(
+      await contactApresChangement((app) =>
+        prisma.apporteurReseau
+          .update({ where: { id: app }, data: { effaceLe: new Date() } })
+          .then(() => undefined),
+      ),
+    );
+    const remis = await contactApresChangement((app) =>
+      prisma.apporteurReseauRetrait
+        .create({ data: { apporteurId: app, remisLe: new Date() } })
+        .then(() => undefined),
+    );
+    expect(remis.d.affectation).toBe("gardee");
+    expect(remis.d.presentationId).not.toBeNull();
+  });
+
+  it("contact : même SIREN que la demande → aucune présentation, affectation à trancher", async () => {
+    const s = nouveauSiren();
+    const app = await semerApporteur({ siren: s });
+    const id = await semerOption(app, s, `${s}00011`);
+    const r = await moteur(new Date("2026-12-21T10:45:00Z")).noterContact(contact(id, app));
+    await sansPresentation({ r, d: await lire(id), app, id });
+  });
+
+  it("contact : un SIREN d'apporteur seulement devenu inactif (vide) ne bloque pas le contact d'un client déjà pris", async () => {
+    const x = await contactApresChangement(async () => undefined, { sirenApporteur: null });
+    expect(x.r).toEqual({ ok: true, fait: "contact", deja: false });
+    expect(x.d.affectation).toBe("gardee");
+    expect(x.d.presentationId).not.toBeNull();
+  });
+
+  it("essai : un apporteur résilié, en retrait ou de même SIREN ne prolonge rien ; un SIREN vide n'y change rien", async () => {
+    const maintenant = new Date("2026-12-21T10:45:00Z");
+    const resilie = await semerApporteur();
+    const s1 = nouveauSiren();
+    const i1 = await semerOption(resilie, s1, `${s1}00011`);
+    await prisma.apporteurReseau.update({ where: { id: resilie }, data: { statut: "resilie" } });
+    expect(await moteur(maintenant).noterEssai(essai(i1, resilie))).toEqual({
+      ok: false,
+      code: "non_prenable",
+    });
+    const retire = await semerApporteur();
+    const s2 = nouveauSiren();
+    const i2 = await semerOption(retire, s2, `${s2}00011`);
+    await prisma.apporteurReseauRetrait.create({ data: { apporteurId: retire } });
+    expect(await moteur(maintenant).noterEssai(essai(i2, retire))).toEqual({
+      ok: false,
+      code: "non_prenable",
+    });
+    const s3 = nouveauSiren();
+    const memeSiren = await semerApporteur({ siren: s3 });
+    const i3 = await semerOption(memeSiren, s3, `${s3}00011`);
+    expect(await moteur(maintenant).noterEssai(essai(i3, memeSiren))).toEqual({
+      ok: false,
+      code: "non_prenable",
+    });
+    for (const i of [i1, i2, i3]) {
+      expect(await journal(i)).toHaveLength(0);
+      const d = await lire(i);
+      expect(d.appelProlongations).toBe(0);
+      expect(d.appelEtat).toBe("option");
+    }
+    const sansSiren = await semerApporteur({ siren: null });
+    const s4 = nouveauSiren();
+    const i4 = await semerOption(sansSiren, s4, `${s4}00011`);
+    expect((await moteur(maintenant).noterEssai(essai(i4, sansSiren))).ok).toBe(true);
+    expect((await lire(i4)).appelProlongations).toBe(1);
   });
 });

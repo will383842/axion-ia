@@ -159,6 +159,14 @@ const sirenNet = (v: string | null | undefined): string | null => {
 const dateOk = (d: unknown): d is Date => d instanceof Date && Number.isFinite(d.getTime());
 /** Minute pleine (secondes et millisecondes à zéro) de l'instant. */
 const minute = (d: Date): number => Math.floor(d.getTime() / 60_000) * 60_000;
+/** Date de suite : jamais dans le passé (à la minute), au plus un an après maintenant. */
+function controlerSuiteAt(suiteAt: Date | null, maintenant: Date): void {
+  if (suiteAt === null) return;
+  const limite = new Date(maintenant.getTime());
+  limite.setUTCFullYear(limite.getUTCFullYear() + 1);
+  if (minute(suiteAt) < minute(maintenant) || suiteAt.getTime() > limite.getTime())
+    throw new RefusGeste("saisie");
+}
 /** Texte borné, sans caractère de contrôle (hors retour à la ligne et tabulation). */
 const texteBorne = (v: string | null, max: number): boolean | string | null => {
   if (v === null) return null;
@@ -183,6 +191,18 @@ async function tracer(
   }
 }
 
+/** Un refus qui laisse une trace : code fermé et identifiant de demande seulement, APRÈS la transaction. */
+function refuserAvecTrace(
+  apres: Apres[],
+  memberId: string | null,
+  demandeId: string,
+  action: string,
+  code: CodeRefusAppel,
+): ResultatGesteAppel {
+  apres.push(() => tracer(memberId, demandeId, action, { code }));
+  return refus(code);
+}
+
 function alerter(contexte: string): void {
   signalerErreurReseau(contexte, new Error(contexte));
 }
@@ -197,6 +217,33 @@ async function lireSirenHorsTx(demandeId: string): Promise<string | null | undef
 }
 
 type Apres = () => Promise<void>;
+
+/**
+ * Contrôle d'apporteur commun à la prise, à l'essai et au contact : signé, non refusé, non résilié, non effacé, sans retrait
+ * ouvert, et SIREN différent de celui de la demande (deux SIREN vides ne sont JAMAIS « le même »).
+ * `sirenExige` : la PRISE exige un SIREN exploitable (pas de contrat actif sans lui) ; l'essai et le contact d'un client
+ * déjà pris, non : un SIREN seulement devenu inactif bloque les nouvelles prises, pas la suite d'une prise déjà faite.
+ */
+async function apporteurAutorise(
+  tx: Tx,
+  apporteurId: string,
+  sirenDemande: string | null,
+  sirenExige: boolean,
+): Promise<boolean> {
+  const a = await tx.apporteurReseau.findUnique({
+    where: { id: apporteurId },
+    select: { statut: true, siren: true, refuseAt: true, resilieAt: true, effaceLe: true },
+  });
+  if (!a || a.statut !== "signe" || a.refuseAt || a.resilieAt || a.effaceLe) return false;
+  const retrait = await tx.apporteurReseauRetrait.findUnique({
+    where: { apporteurId },
+    select: { remisLe: true },
+  });
+  if (retrait && !retrait.remisLe) return false;
+  const sirenApporteur = sirenNet(a.siren);
+  if (!sirenApporteur) return !sirenExige;
+  return !(sirenDemande !== null && sirenDemande === sirenApporteur);
+}
 
 /**
  * Cadre commun : verrou en première requête, relecture du SIREN, `maintenant` relu à chaque relance, traduction des
@@ -302,22 +349,9 @@ export async function prendreAppel(
         return refus("trop_tard");
       if (!d.promesseClientAt) return refus("non_prenable");
 
-      const a = await tx.apporteurReseau.findUnique({
-        where: { id: e.apporteurId },
-        select: { statut: true, siren: true, refuseAt: true, resilieAt: true, effaceLe: true },
-      });
-      if (!a || a.statut !== "signe" || a.refuseAt || a.resilieAt || a.effaceLe)
-        return refus("non_prenable");
-      const retrait = await tx.apporteurReseauRetrait.findUnique({
-        where: { apporteurId: e.apporteurId },
-        select: { remisLe: true },
-      });
-      if (retrait && !retrait.remisLe) return refus("non_prenable");
-      const sirenApporteur = sirenNet(a.siren);
-      if (!sirenApporteur) return refus("non_prenable"); // pas de SIREN exploitable : pas de contrat actif
       const sirenDemande = sirenNet(d.siren);
-      // Deux SIREN vides ne sont JAMAIS « le même » ; seule une égalité de deux valeurs réelles compte.
-      if (sirenDemande !== null && sirenDemande === sirenApporteur) return refus("non_prenable");
+      if (!(await apporteurAutorise(tx, e.apporteurId, sirenDemande, true)))
+        return refus("non_prenable");
 
       if (sirenDemande) {
         const perimetre = {
@@ -359,6 +393,8 @@ export async function prendreAppel(
         data: {
           appelPrisAt: maintenant,
           appelEtat: "option",
+          // À la prise, la fin de l'option EST l'heure limite de garde : le 2e essai se mesure sur `gardeJusquAt`
+          // (« fin initiale »), donc aucun écrivain ne doit la déplacer sous `appel_v4` (test : appelJusquAt = gardeJusquAt).
           appelJusquAt: d.gardeJusquAt,
           appelProlongations: 0,
         },
@@ -412,7 +448,14 @@ export async function noterEssaiAppel(
       return rejeu.controle === CONTROLE_NON_RETENUE ? refus("trop_tard") : fait("essai", true);
     }
     if (d.repriseAt) return refus("reprise_equipe");
-    if (!occupe(d.appelEtat)) return refus(d.appelEtat === null ? "non_prenable" : "refus");
+    if (!occupe(d.appelEtat))
+      return refuserAvecTrace(
+        apres,
+        d.memberId,
+        d.id,
+        "demande.appel_essai_refuse",
+        d.appelEtat === null ? "non_prenable" : "refus",
+      );
     controlerFaitAt(e.faitAt, d.appelPrisAt, maintenant);
 
     const donneesLigne = {
@@ -439,11 +482,17 @@ export async function noterEssaiAppel(
     const dejaFaits = d.appelProlongations ?? 0;
     if (dejaFaits >= ESSAIS_MAX) return refus("essais_epuises");
     if (dejaFaits !== e.prolongationsVues) return refus("conflit"); // l'écran n'est plus à jour
-    // 2e essai : strictement APRÈS l'heure limite de départ.
+    // 2e essai : strictement APRÈS l'heure limite de départ, comparée À LA MINUTE (l'heure déclarée est saisie sans secondes).
     if (dejaFaits === 1) {
       if (!d.gardeJusquAt) return refus("refus");
-      if (e.faitAt.getTime() <= d.gardeJusquAt.getTime()) return refus("essai_trop_tot");
+      if (minute(e.faitAt) <= minute(d.gardeJusquAt)) return refus("essai_trop_tot");
     }
+    // Apporteur toujours habilité (signé, sans retrait ni même SIREN) : avant toute prolongation.
+    if (
+      auteur === "apporteur" &&
+      !(await apporteurAutorise(tx, e.apporteurId, sirenNet(d.siren), false))
+    )
+      return refus("non_prenable");
 
     let nouvelleFin: Date | null = null;
     if (auteur === "apporteur") {
@@ -497,7 +546,6 @@ async function presentationExistante(
     where: { apporteurId, siren, statut: { in: ["reservee", "confirmee"] } },
     select: { id: true },
     orderBy: { recueAt: "asc" },
-    take: 20,
   });
   if (ps.length === 0) return null;
   const etabs = await lireEtablissements(
@@ -550,7 +598,8 @@ async function reserverPresentation(
       select: { signatureApporteur: true },
     })
   )?.signatureApporteur;
-  const avenant = await lireAvenantEnregistre(apporteurId, tx as never).catch(() => null);
+  // Une erreur de lecture n'est jamais avalée : la transaction échoue (fermé, rien d'écrit), comme `garde-clic.ts`.
+  const avenant = await lireAvenantEnregistre(apporteurId, tx as never);
   const regle = regleDe(signature, validationParRendezVousActive(), avenant, declareAt);
   if (regle === "rendez_vous") {
     await tx.presentationReservation.create({
@@ -573,8 +622,12 @@ export async function noterContactAppel(
   if (!(MOYENS_CONTACT_APPEL as readonly string[]).includes(e.moyen)) return refus("saisie");
   if (!(SUITES_CONTACT_APPEL as readonly string[]).includes(e.suite)) return refus("saisie");
   if (e.certifie !== true || !dateOk(e.faitAt)) return refus("saisie");
-  if (e.suiteAt !== null && (!dateOk(e.suiteAt) || e.suiteAt.getTime() < e.faitAt.getTime()))
-    return refus("saisie");
+  if (e.suiteAt !== null) {
+    // Une date de suite n'a de sens que pour une vraie suite : jamais avec « rien » ni « ne_plus_contacter ».
+    if (!dateOk(e.suiteAt) || e.suite === "rien" || e.suite === "ne_plus_contacter")
+      return refus("saisie");
+    if (e.suiteAt.getTime() < e.faitAt.getTime()) return refus("saisie");
+  }
   if (
     e.motifSansSuite !== null &&
     !(MOTIFS_SANS_SUITE_APPEL as readonly string[]).includes(e.motifSansSuite)
@@ -594,9 +647,18 @@ export async function noterContactAppel(
       return rejeu.controle === CONTROLE_NON_RETENUE ? refus("trop_tard") : fait("contact", true);
     }
     if (d.repriseAt) return refus("reprise_equipe");
-    if (d.appelContactId) return fait("contact", true); // un contact est déjà noté (autre envoi)
-    if (!occupe(d.appelEtat)) return refus(d.appelEtat === null ? "non_prenable" : "refus");
+    // Un contact est déjà noté (autre clé d'envoi) : aucun double, réponse « déjà noté ».
+    if (d.appelContactId) return fait("deja", true);
+    if (!occupe(d.appelEtat))
+      return refuserAvecTrace(
+        apres,
+        d.memberId,
+        d.id,
+        "demande.appel_contact_refuse",
+        d.appelEtat === null ? "non_prenable" : "refus",
+      );
     controlerFaitAt(e.faitAt, d.appelPrisAt, maintenant);
+    controlerSuiteAt(e.suiteAt, maintenant);
 
     const base = {
       demandeId: d.id,
@@ -636,12 +698,20 @@ export async function noterContactAppel(
     let presentationId: string | null = d.presentationId;
     let affectation: string | null = null;
     let occupeeEntreTemps = false;
+    let apporteurNonHabilite = false;
     const siren = sirenNet(d.siren);
     const siret = net(d.siret);
     // Une saisie de la Société ne réserve pas ; sans SIRET, aucune présentation (la Société cherche le SIRET).
     if (auteur === "apporteur" && siren && siret && !presentationId) {
-      const existante = await presentationExistante(tx, e.apporteurId, siren, siret);
-      if (existante) {
+      // L'apporteur peut avoir changé depuis la prise (résilié, retrait…) : journal gardé, aucune présentation, l'équipe tranche.
+      const habilite = await apporteurAutorise(tx, e.apporteurId, siren, false);
+      const existante = habilite
+        ? await presentationExistante(tx, e.apporteurId, siren, siret)
+        : null;
+      if (!habilite) {
+        affectation = "a_trancher";
+        apporteurNonHabilite = true;
+      } else if (existante) {
         presentationId = existante; // liée telle quelle : ses dates ne bougent pas
         affectation = "gardee";
       } else if (
@@ -692,6 +762,9 @@ export async function noterContactAppel(
     apres.push(() =>
       tracer(d.memberId, d.id, "demande.appel_contact", { sansSiret: siret === null }),
     );
+    if (apporteurNonHabilite) {
+      apres.push(() => tracer(d.memberId, d.id, "demande.appel_contact_apporteur_refuse"));
+    }
     if (occupeeEntreTemps) {
       apres.push(async () => {
         await tracer(d.memberId, d.id, "demande.appel_contact_occupe");
