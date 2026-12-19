@@ -11,6 +11,7 @@
  * Skeleton V1 — actif mais silencieux si table keyword_tracking vide.
  */
 
+import { MAX_DEMARRAGES_CRON } from "@/server/queue/lib/max-demarrages-cron";
 import { Worker, type Job } from "bullmq";
 import { prisma } from "@/lib/prisma";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
@@ -161,6 +162,10 @@ export function startKeywordOpportunityDetectorWorker(): Worker {
       connection: { url: redisUrl },
       concurrency: 1,
       lockDuration: 120_000,
+      // Un job répétable (cron) dont le verrou expire échappe à maxStalledCount et est rejoué
+      // sans fin (BullMQ, moveStalledJobsToWait). maxStartedAttempts le fait échouer AVANT
+      // d'appeler le traitement après 3 démarrages. File en `attempts: 1` : 3 suffit.
+      maxStartedAttempts: MAX_DEMARRAGES_CRON,
       removeOnComplete: { count: 10 },
       removeOnFail: { count: 7 },
     },
@@ -180,5 +185,9 @@ export function createKeywordOpportunityDetectorWorker(redisUrl: string): Worker
     connection: { url: redisUrl },
     concurrency: 1,
     lockDuration: 120_000,
+    // Un job répétable (cron) dont le verrou expire échappe à maxStalledCount et est rejoué
+    // sans fin (BullMQ, moveStalledJobsToWait). maxStartedAttempts le fait échouer AVANT
+    // d'appeler le traitement après 3 démarrages. File en `attempts: 1` : 3 suffit.
+    maxStartedAttempts: MAX_DEMARRAGES_CRON,
   });
 }

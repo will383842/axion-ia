@@ -75,6 +75,8 @@ import { paiementIntegralLe } from "./paiement-integral";
 import { facturesClientDesLignes } from "./prime-challenge";
 import {
   figerPiece,
+  dateEmissionDeLaPiece,
+  figerPiecesManquantes,
   piecesFigees,
   piecesFigeesDisponible,
   regimeApplicableAu,
@@ -799,6 +801,19 @@ async function signalerSoldeNegatif(
 }
 
 /**
+ * Le régime de TVA applicable AUJOURD'HUI (changement daté, sinon fiche) : celui de l'autofacture à
+ * émettre. Table des pièces figées absente : la fiche, exactement comme avant.
+ */
+async function regimeDuJourOuFiche(
+  apporteurId: string,
+  fiche: "assujetti" | "franchise_293b" | null,
+  maintenant: Date,
+): Promise<"assujetti" | "franchise_293b" | null> {
+  if (!(await piecesFigeesDisponible())) return fiche;
+  return (await regimeApplicableAu(apporteurId, jourParis(maintenant))).regimeTva;
+}
+
+/**
  * Fiche de l'apporteur incomplète pour l'autofacture : marque les commissions dues « en attente »
  * (motif + date du PREMIER blocage, jamais réécrite) et alerte une seule fois. Renvoie le message
  * à afficher, ou `null` quand rien ne manque.
@@ -814,7 +829,7 @@ async function mettreEnAttenteSiIncomplet(
   });
   if (!fiche) return null;
   const manques = donneesManquantesAutofacture({
-    regimeTva: fiche.regimeTva,
+    regimeTva: await regimeDuJourOuFiche(apporteurId, fiche.regimeTva, maintenant),
     siren: fiche.siren,
     adresse: decryptPii(fiche.adresse),
   });
@@ -1117,9 +1132,33 @@ export async function marquerVerse(
   }
   // Le régime de CHAQUE PIÈCE (figé à son émission) : le virement suit le PDF, jamais la fiche.
   // Sans pièce lue (table absente, pièce d'avant), repli sur la fiche : le comportement d'avant.
-  const regimes = await regimesDesPieces(
-    avant.flatMap((c) => [c.autofactureNumero, c.avoirNumero]).filter((n): n is string => !!n),
-  );
+  // Les pièces émises sans ligne figée (ancien worker) sont figées d'abord, au régime du JOUR
+  // D'ÉMISSION : le virement ne se règle jamais sur le régime d'aujourd'hui. Idempotent.
+  // Figer AVANT les derniers refus (montant changé, compte, recalcul) est voulu et sans effet sur l'argent :
+  // la pièce est déjà émise (son PDF existe), la figer n'écrit ni montant ni versement, seulement son régime
+  // au jour d'émission, qu'un second appel retrouverait à l'identique ; un refus ultérieur ne change rien.
+  // Une panne pendant ce rattrapage rend un refus, jamais une exception ; Sentry en est averti.
+  try {
+    await figerPiecesManquantes(apporteurId);
+  } catch (err) {
+    signalerErreurReseau("virement : rattrapage des pièces figées impossible", err);
+    return {
+      ok: false,
+      message: "Aucun versement n'a été confirmé. Réessayez dans un instant.",
+    };
+  }
+  const numerosDesPieces = avant
+    .flatMap((c) => [c.autofactureNumero, c.avoirNumero])
+    .filter((n): n is string => !!n);
+  const regimes = await regimesDesPieces(numerosDesPieces);
+  // Table présente mais régime d'une pièce toujours illisible : on ne devine pas, rien n'est écrit.
+  if ((await piecesFigeesDisponible()) && numerosDesPieces.some((n) => !regimes.has(n))) {
+    return {
+      ok: false,
+      message:
+        "Le régime de TVA d'une des pièces de ce virement est illisible : rien n'est confirmé. Complétez le régime de TVA de l'apporteur, puis recommencez.",
+    };
+  }
   const figees = await piecesFigees([...parFacture.keys()].filter((k) => k !== ""));
   let total = 0;
   for (const [k, lignes] of parFacture) {
@@ -1351,7 +1390,6 @@ export async function lireVirementsAFaire(): Promise<VirementAFaire[]> {
     const numero = l.autofactureNumero!;
     parNumero.set(numero, [...(parNumero.get(numero) ?? []), l]);
     const cur = m.get(numero);
-    const emission = l.autofactureEmiseAt ?? l.majAt;
     const nom = [decryptPii(l.apporteur.prenom), decryptPii(l.apporteur.nom)]
       .filter(Boolean)
       .join(" ");
@@ -1362,13 +1400,12 @@ export async function lireVirementsAFaire(): Promise<VirementAFaire[]> {
         numero,
         totalCents: 0,
         lignes: 1,
-        emissionAt: emission,
+        emissionAt: l.autofactureEmiseAt ?? l.majAt, // remplacée plus bas par la définition commune
         paiementIntegralAt: null,
         siren: l.apporteur.siren ?? null,
       });
     } else {
       cur.lignes += 1;
-      if (emission.getTime() < cur.emissionAt.getTime()) cur.emissionAt = emission;
     }
   }
   const suspendues = await suspenduesParNumero();
@@ -1376,11 +1413,43 @@ export async function lireVirementsAFaire(): Promise<VirementAFaire[]> {
   const regimes = await regimesDesPieces(
     lignes.flatMap((l) => [l.autofactureNumero, l.avoirNumero]).filter((n): n is string => !!n),
   );
+  const tableLue = await piecesFigeesDisponible();
+  const duJour = new Map<string, "assujetti" | "franchise_293b" | null>();
+  // Le jour d'émission se calcule sur TOUTES les lignes de la pièce (suspendues et versées comprises),
+  // comme le rattrapage : on relit donc celles que la liste a écartées.
+  const lignesDeLaPiece = new Map<
+    string,
+    Array<{ autofactureEmiseAt: Date | null; majAt: Date }>
+  >();
+  if (parNumero.size > 0) {
+    const numeros = [...parNumero.keys()];
+    const toutes = await prisma.commissionApporteur.findMany({
+      where: { OR: [{ autofactureNumero: { in: numeros } }, { avoirNumero: { in: numeros } }] },
+      select: { autofactureNumero: true, avoirNumero: true, autofactureEmiseAt: true, majAt: true },
+    });
+    for (const l of toutes) {
+      for (const n of [l.autofactureNumero, l.avoirNumero]) {
+        if (n && parNumero.has(n)) lignesDeLaPiece.set(n, [...(lignesDeLaPiece.get(n) ?? []), l]);
+      }
+    }
+  }
   for (const [numero, ls] of parNumero) {
     const v = m.get(numero);
+    // Une seule définition du jour d'émission, la même que le rattrapage du virement.
+    if (v) v.emissionAt = dateEmissionDeLaPiece(lignesDeLaPiece.get(numero) ?? ls);
     if (v) v.paiementIntegralAt = await paiementIntegralLe(facturesClientDesLignes(ls));
     const fiche = ls[0]!.apporteur.regimeTva;
-    const regimeFacture = regimes.has(numero) ? regimes.get(numero)! : fiche;
+    let regimeFacture = regimes.has(numero) ? regimes.get(numero)! : fiche;
+    if (!regimes.has(numero) && tableLue && v) {
+      // Ligne figée manquante (affichage seulement, rien n'est écrit) : le régime du jour
+      // d'émission de la pièce, jamais celui de la fiche actuelle.
+      const jour = jourParis(v.emissionAt);
+      const cle = `${v.apporteurId}|${jour}`;
+      if (!duJour.has(cle)) {
+        duJour.set(cle, (await regimeApplicableAu(v.apporteurId, jour)).regimeTva);
+      }
+      regimeFacture = duJour.get(cle) ?? fiche;
+    }
     const p = aVirerPartielCents(
       {
         facture: regimeFacture,

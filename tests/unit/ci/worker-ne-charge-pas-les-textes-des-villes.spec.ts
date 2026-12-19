@@ -27,11 +27,6 @@ const EXCEPTIONS_NOMMEES: { fichier: string; raison: string }[] = [
     raison:
       "seedCityUniverse() charge @/content/villes pour amorcer la table City (action admin ponctuelle) ; refreshCityCoverageForSlug, seul appel du worker de publication, ne le charge pas.",
   },
-  {
-    fichier: "src/server/queue/workers/site-route-discovery-worker.ts",
-    raison:
-      "Chargé à la demande (import dynamique) : l'énumération des routes du site lit toutes les villes (route-enumerator) ; dette connue, hors démarrage du worker.",
-  },
 ];
 
 function sansCommentaires(code: string): string {

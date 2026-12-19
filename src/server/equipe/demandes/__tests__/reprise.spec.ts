@@ -22,6 +22,7 @@ vi.mock("@/server/equipe/interrupteurs", () => ({
   interrupteurEquipeActif: async () => h.actif,
 }));
 
+import { finFenetreRappel } from "@/lib/equipe/fenetre-rappel";
 import { JOB_ID_DEMANDE_VIA_PAGE, passerRepriseDemandes } from "../reprise";
 
 const NOW = new Date("2026-12-08T13:00:00.000Z");
@@ -92,6 +93,20 @@ describe("passerRepriseDemandes [DEM-1c]", () => {
         details: { demandeId: "d1", motif: "echeance" },
       },
     });
+  });
+
+  it("deux horloges, une seule par demande : la reprise « échéance » ne lit que les lignes AVEC fenêtre de 4 h ; une demande sous régime garde (aucune fenêtre écrite, `fenetreRappelFinAt` nul) n'est reprise qu'à son heure limite (18 h / 11 h) par `passerGardes`", async () => {
+    await passerRepriseDemandes(NOW, db());
+    // `fenetreRappelFinAt: { lte }` exclut les valeurs nulles : la fenêtre interne de 240 min ouvrées ne touche jamais le régime garde.
+    expect(h.demandeFindMany.mock.calls[0]?.[0].where.fenetreRappelFinAt).toEqual({ lte: NOW });
+  });
+
+  it("l'instant de reprise « échéance » est la fin de fenêtre de 240 min ouvrées (lundi 10 h 05 → 14 h 05), pas 18 h / 11 h", async () => {
+    const fin = finFenetreRappel(new Date("2026-12-07T09:05:00.000Z"));
+    expect(fin.toISOString()).toBe("2026-12-07T13:05:00.000Z");
+    h.echues = [{ id: "d9", memberId: "m1", fenetreRappelFinAt: fin }];
+    await passerRepriseDemandes(new Date("2026-12-07T13:10:00.000Z"), db());
+    expect(h.demandeUpdateMany.mock.calls[0]?.[0].data.repriseAt).toEqual(fin);
   });
 
   it("la lecture exclut les lignes déjà reprises ou rappelées", async () => {

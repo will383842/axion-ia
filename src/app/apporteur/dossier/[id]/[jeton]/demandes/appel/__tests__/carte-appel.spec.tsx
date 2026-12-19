@@ -259,11 +259,13 @@ describe("carte appel : boutons", () => {
 });
 
 describe("carte appel : coordonnées masquées", () => {
-  it("rendues pour pris, essai, contact ; jamais pour un autre état, même fournies", () => {
+  it("rendues pour pris, essai, contact réservé ; jamais pour un autre état, même fournies", () => {
     for (const k of CLES_CAS) {
       const h = rendu(CAS_APPEL[k]);
       const etat = ETAT_DE_CAS[k];
-      const visibles = etat === "pris" || etat === "essai" || etat === "contact";
+      // Contact : coordonnées seulement tant qu'une réservation lisible court (sans fin lisible : masquées).
+      const visibles =
+        etat === "pris" || etat === "essai" || (etat === "contact" && k === "contact_reservee");
       expect(vueCarteAppel(CAS_APPEL[k], MAINTENANT, true).coordonnees !== null, `vue ${k}`).toBe(
         visibles,
       );
@@ -513,6 +515,18 @@ describe("carte appel : corrections de relecture", () => {
       expect(rendu(cas("fiche_a_completer"), { maintenant: ms(fin, delta) })).not.toContain(
         MARQUEURS.entreprise,
       );
+    }
+  });
+
+  it("C5 bis : à l'état contact, fin de réservation absente ou invalide : coordonnées masquées", () => {
+    const base = CAS_APPEL.contact_reservee;
+    const faitAt = base.contact!.faitAt;
+    for (const reserveeJusqua of [null, new Date("pas une date")]) {
+      for (const suite of ["reservee", "fiche_a_completer", "a_trancher"] as const) {
+        const h = rendu({ ...base, contact: { faitAt, reserveeJusqua, suite } });
+        expect(h, `${suite}`).not.toContain(MARQUEURS.entreprise);
+        expect(h, `${suite}`).not.toContain(MARQUEURS.email);
+      }
     }
   });
 

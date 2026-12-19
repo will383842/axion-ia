@@ -1,4 +1,4 @@
-// Trace de redémarrage du conteneur worker (limite mémoire 1 Go).
+// Trace de redémarrage du conteneur worker (limite mémoire 2 Go).
 //
 // Objectif : savoir POURQUOI le worker redémarre, sans accès aux journaux du conteneur.
 // - toutes les 10 s : une mesure (mémoire, files actives) dans le hash Redis
@@ -269,8 +269,8 @@ function memoireProcheDeLaLimite(m: Mesure): boolean {
   if (m.cgCourant !== null && m.cgMax !== null && m.cgMax > 0) {
     return m.cgCourant / m.cgMax >= SEUIL_PROCHE_LIMITE;
   }
-  // Sans cgroup lisible : 1 Go (limite du conteneur) pour le RSS.
-  return m.rss / 1_073_741_824 >= SEUIL_PROCHE_LIMITE;
+  // Sans cgroup lisible : 2 Go (limite du conteneur) pour le RSS.
+  return m.rss / 2_147_483_648 >= SEUIL_PROCHE_LIMITE;
 }
 
 export function calculerVerdict(e: EntreeVerdict): { type: TypeVerdict; detail: string | null } {

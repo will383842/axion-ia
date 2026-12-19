@@ -75,7 +75,10 @@ describe("saisie gardée et bouton désactivé", () => {
     fireEvent.change(champ, { target: { value: "Mon sujet" } });
     fireEvent.click(screen.getByRole("button", { name: /Lancer/ }));
     await waitFor(() => expect(screen.getByRole("alert").textContent).toBe(REFUS.message));
-    expect((screen.getByPlaceholderText("Titre") as HTMLInputElement).value).toBe("Mon sujet");
+    // Le composant remet la valeur dans un effet : on l'attend au lieu de la lire juste après l'alerte.
+    await waitFor(() =>
+      expect((screen.getByPlaceholderText("Titre") as HTMLInputElement).value).toBe("Mon sujet"),
+    );
   });
 
   it("tableau de bord : bouton désactivé pendant l'envoi", async () => {
@@ -112,8 +115,12 @@ describe("saisie gardée et bouton désactivé", () => {
     );
     a.resolve(REFUS);
     await waitFor(() => expect(screen.getByRole("alert").textContent).toBe(REFUS.message));
-    expect((screen.getByLabelText(/Ville/) as HTMLInputElement).value).toBe("lyon");
-    expect((screen.getByLabelText(/Intention/) as HTMLSelectElement).value).toBe("local");
+    await waitFor(() =>
+      expect((screen.getByLabelText(/Ville/) as HTMLInputElement).value).toBe("lyon"),
+    );
+    await waitFor(() =>
+      expect((screen.getByLabelText(/Intention/) as HTMLSelectElement).value).toBe("local"),
+    );
   });
 });
 
