@@ -96,9 +96,24 @@ describe("[DEM-1e] textes mot pour mot", () => {
       "Quand une entreprise écrit depuis votre page, sa demande arrive ici et vous recevez un e-mail.",
     );
     expect(t).toContain(
-      "L'heure indiquée sur chaque demande est l'heure limite. Après, Axion-IA.com s'en occupe.",
+      "Vous pouvez rappeler le client vous-même jusqu'à l'heure indiquée sur la demande. Ensuite, Axion-IA.com s'en occupe.",
     );
     expect(t).toContain("C'est une possibilité, pas une obligation : rien ne vous est demandé.");
+  });
+
+  it("en-tête selon le régime : avec garde = offre (bouton), sans garde = fenêtre de rappel", () => {
+    const garde = {
+      regime: "garde_v3",
+      gardeJusquAt: new Date("2026-12-07T17:00:00Z"),
+    } as unknown as NonNullable<DemandeEspace["garde"]>;
+    const avec = texte(rendu([demande({ garde })], MATIN));
+    expect(avec).toContain(
+      "Vous avez jusqu'à l'heure indiquée sur chaque demande pour la prendre : touchez « Je prends cette demande » et elle est pour vous. Après cette heure, Axion-IA.com s'en occupe.",
+    );
+    expect(avec).not.toContain("Vous pouvez rappeler le client vous-même jusqu'à l'heure indiquée");
+    const sans = texte(rendu([demande()], MATIN));
+    expect(sans).toContain("Vous pouvez rappeler le client vous-même jusqu'à l'heure indiquée");
+    expect(sans).not.toContain("touchez « Je prends cette demande »");
   });
 
   it("état vide", () => {

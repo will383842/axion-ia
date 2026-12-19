@@ -128,6 +128,9 @@ describe("CarteGarde", () => {
     const h = rendu({ ...garde, repriseAt: garde.gardeJusquAt, repriseMotif: "garde_echue" });
     expect(h).toContain("Axion-IA.com s'est occupé de cette demande.");
     expect(h).toContain("Ce n'est pas une pénalité");
+    expect(h).toContain(
+      "Tant qu'Axion-IA.com s'en occupe, vous ne pouvez pas déclarer cette entreprise.",
+    );
     expect(h).not.toContain("article 3.5");
     expect(h).not.toContain("<button");
     expect(h).not.toMatch(

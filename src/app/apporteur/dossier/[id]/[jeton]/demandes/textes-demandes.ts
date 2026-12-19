@@ -8,10 +8,10 @@ export const TEXTES_DEMANDES = {
     "Quand une entreprise écrit depuis votre page, sa demande arrive ici et vous recevez un e-mail.",
   // Ancien régime (equipe.fenetre_rappel seul) : aucun bouton « Je prends cette demande ».
   enteteFenetre:
-    "L'heure indiquée sur chaque demande est l'heure limite. Après, Axion-IA.com s'en occupe.",
+    "Vous pouvez rappeler le client vous-même jusqu'à l'heure indiquée sur la demande. Ensuite, Axion-IA.com s'en occupe.",
   // Régime offre de priorité (equipe.garde_demandes) : le bouton existe.
   enteteOffre:
-    "L'heure indiquée sur chaque demande est l'heure limite. « Je prends cette demande » la réserve pour vous. Si le délai est passé, Axion-IA.com s'en occupe.",
+    "Vous avez jusqu'à l'heure indiquée sur chaque demande pour la prendre : touchez « Je prends cette demande » et elle est pour vous. Après cette heure, Axion-IA.com s'en occupe.",
   entetePasObligation: "C'est une possibilité, pas une obligation : rien ne vous est demandé.",
   recue: (jour: string, heure: string) => `Message reçu le ${jour} à ${heure}`,
 

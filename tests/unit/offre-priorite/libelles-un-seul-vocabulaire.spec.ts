@@ -17,9 +17,9 @@ describe("Lot C : vocabulaire « offre de priorité »", () => {
     expect(t).not.toContain("Je prends cette demande"); // ancien régime : aucun bouton
     const o = TEXTES_DEMANDES.enteteOffre;
     expect(o).not.toMatch(ANCIEN);
-    expect(o).toContain("heure limite");
+    expect(o).toContain("jusqu'à l'heure indiquée");
     expect(o).toContain("Je prends cette demande");
-    expect(o).toContain("le délai est passé");
+    expect(o).toContain("Après cette heure, Axion-IA.com s'en occupe");
   });
 
   it("B6 : le libellé console de l'ancien régime dit qu'il est remplacé, sa clé reste", () => {
