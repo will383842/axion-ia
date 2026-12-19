@@ -6,6 +6,8 @@ vi.mock("web-vitals/attribution", () => ({ onINP }));
 vi.mock("next/web-vitals", () => ({ useReportWebVitals: () => undefined }));
 vi.mock("next/navigation", () => ({ usePathname: () => "/fr/a-propos" }));
 vi.mock("next-intl", () => ({ useLocale: () => "fr" }));
+// `WebVitals` lit le consentement dans `CookieConsent`, qui importe `Link`.
+vi.mock("@/i18n/navigation", () => ({ Link: () => null }));
 
 beforeEach(() => {
   onINP.mockClear();

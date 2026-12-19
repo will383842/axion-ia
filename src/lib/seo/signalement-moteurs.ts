@@ -89,13 +89,27 @@ async function reserverCreneau(
   }
 }
 
-function corpsAlerte(e: EchecSignalement): string {
-  const code = e.statut != null ? `HTTP ${e.statut}` : e.type;
+/** Retire la ponctuation finale : la ligne ajoute son propre point. */
+function sansPointFinal(texte: string): string {
+  return texte.trim().replace(/[\s.;:,]+$/u, "");
+}
+
+/**
+ * Corps de l'alerte, en TEXTE BRUT.
+ *
+ * Le hub échappe le corps (`escapeMarkdownV2`, branche MONITORING_ALERT de
+ * `format.ts`) et pose lui-même l'en-tête « Alerte monitoring » : un `*[…]*`
+ * Markdown s'affichait donc tel quel, astérisques et crochets compris. Le code
+ * HTTP n'est écrit que s'il existe (sinon « timeout (timeout) »), et le détail
+ * ne finit plus par deux points.
+ */
+export function corpsAlerte(e: EchecSignalement): string {
+  const nature = e.statut != null ? `${e.type} (HTTP ${e.statut})` : e.type;
   return (
-    `*[⚠️ SIGNALEMENT BING EN ÉCHEC]* ${e.moteur} — ${e.type} (${code}), ` +
+    `⚠️ Signalement aux moteurs en échec : ${e.moteur}, ${nature}, ` +
     `${e.nbUrls} url(s), contexte « ${e.contexte} ».\n` +
-    `Détail : ${e.detail.slice(0, 200)}.\n` +
-    `Repli : ${e.repli}.\n` +
+    `Détail : ${sansPointFinal(e.detail.slice(0, 200))}.\n` +
+    `Repli : ${sansPointFinal(e.repli)}.\n` +
     (e.fenetreSec != null && e.fenetreSec >= FENETRE_QUOTIDIENNE_SEC
       ? `Une alerte au plus par jour pour ce type.`
       : `Une alerte au plus par heure et par type d'erreur.`)

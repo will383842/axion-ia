@@ -117,6 +117,8 @@ async function computeLive(): Promise<{
   const samples = await prisma.webVitalSample.findMany({
     where: { createdAt: { gte: since } },
     select: { url: true, metric: true, value: true },
+    // Plafond atteint ⇒ on garde les PLUS RÉCENTS, pas un sous-ensemble arbitraire.
+    orderBy: { createdAt: "desc" },
     take: 50_000,
   });
   // Séparateur unit-separator U+001F — mirror du worker pour éviter

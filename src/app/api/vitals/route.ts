@@ -11,6 +11,7 @@ import { z } from "zod";
 import { appendVitalsRecord } from "@/lib/observability/vitals-store";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { ipDepuisEntetes } from "@/lib/client-ip-core";
+import { lireCorpsBorne, TAILLE_MAX_CORPS_VITALS } from "@/lib/observability/lire-corps-borne";
 
 const VitalsSchema = z.object({
   id: z.string().min(1).max(200), // 200 pour accepter les ID INP-attribution + LoAF suffixés
@@ -48,14 +49,28 @@ export async function POST(req: NextRequest): Promise<Response> {
   // 300 ≈ 5/s moyenne = couvre admin lourde + visiteurs publics. Au-delà,
   // probable bot/script malveillant, 429 légitime.
   const ip = getClientIp(req);
-  const rl = await checkRateLimit(`vitals:${ip}`, { limit: 300, windowSec: 60 });
+  //
+  // 🔴 Fermée sur panne Redis (`surPanne: "refuser"`). Ouverte, une panne du
+  // compteur laissait cette route publique écrire sans limite sur le disque
+  // (ndjson) et dans la base. Perdre quelques mesures pendant une panne ne
+  // coûte rien ; la panne reste signalée à Sentry par `checkRateLimit`.
+  const rl = await checkRateLimit(`vitals:${ip}`, {
+    limit: 300,
+    windowSec: 60,
+    surPanne: "refuser",
+  });
   if (!rl.allowed) {
     return new Response(null, { status: 429 });
   }
 
+  const texte = await lireCorpsBorne(req, TAILLE_MAX_CORPS_VITALS);
+  if (texte === null) {
+    return new Response(null, { status: 413 });
+  }
+
   let raw: unknown;
   try {
-    raw = await req.json();
+    raw = JSON.parse(texte);
   } catch {
     // Bad JSON — no logging in prod, swallow silently to avoid log spam from
     // bots and broken clients. 204 keeps Cloudflare/Caddy happy.
