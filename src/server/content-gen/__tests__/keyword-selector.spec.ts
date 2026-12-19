@@ -24,7 +24,7 @@ vi.mock("@/lib/prisma", () => ({
 const visesMock = vi.hoisted(() => ({ charger: vi.fn() }));
 vi.mock("../lib/mot-cle-deja-vise", async (orig) => ({
   ...(await orig<typeof import("../lib/mot-cle-deja-vise")>()),
-  chargerMotsClesDejaVises: () => visesMock.charger(),
+  chargerMotsClesDejaVises: (jobId?: string) => visesMock.charger(jobId),
 }));
 
 import { normaliserRequete } from "../strategie/carte-requetes";
@@ -339,6 +339,12 @@ describe("selectKeywordRich — mots-clés déjà visés (R2)", () => {
     expect(estQuestionDirigeant("Combien coûte un audit IA")).toBe(true);
     expect(estQuestionDirigeant("par où commencer avec l'IA")).toBe(true);
     expect(estQuestionDirigeant("formation IA comptable")).toBe(false);
+  });
+
+  it("transmet l'id du job à la lecture des déjà-visés (exclusion du job courant)", async () => {
+    queryRawMock.mockResolvedValueOnce([{ term: "audit IA RGPD" }]);
+    await selectKeywordRich({ vertical: "audits", jobId: "job-42" });
+    expect(visesMock.charger).toHaveBeenCalledWith("job-42");
   });
 
   it("base en erreur (lecture des déjà-visés) : comportement historique conservé", async () => {

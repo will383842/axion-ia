@@ -28,7 +28,11 @@ import type { KeywordModule } from "@/content/keywords/types";
 import { generateGeoKeywords } from "./keyword-templates";
 import type { CityRef } from "./keyword-templates";
 import { evaluerSujetCible } from "./sujet-cible";
-import { chargerMotsClesDejaVises, motCleDejaVise } from "./lib/mot-cle-deja-vise";
+import {
+  chargerMotsClesDejaVises,
+  motCleDejaVise,
+  noterMotCleAttribue,
+} from "./lib/mot-cle-deja-vise";
 import type { MotsClesDejaVises } from "./lib/mot-cle-deja-vise";
 import { MOTIF_QUESTION_DIRIGEANT_SQL } from "./questions-dirigeants";
 
@@ -112,6 +116,12 @@ export interface SelectKeywordOptions {
    * log structuré `keyword_select_exhausted` (observabilité).
    */
   readonly campaignId?: string;
+  /**
+   * R2 — id du job qui cherche son mot-clé. Il est exclu de la lecture des mots-clés déjà
+   * visés (il ne se compte pas lui-même : une relance doit retrouver son mot-clé), et le
+   * mot-clé rendu lui est attribué dans le cache du processus.
+   */
+  readonly jobId?: string;
 }
 
 interface AtomicSelectResult {
@@ -154,7 +164,7 @@ export interface SelectedKeyword {
 export async function selectKeywordRich(
   options: SelectKeywordOptions,
 ): Promise<SelectedKeyword | null> {
-  const { vertical, campaignId, city, rotationSeed } = options;
+  const { vertical, campaignId, city, rotationSeed, jobId } = options;
 
   // ⚠️ Fix 2026-08-15 — le mode géo était placé ICI, AVANT la base, et il
   // court-circuitait donc le vivier pour TOUT job portant une ville.
@@ -199,13 +209,15 @@ export async function selectKeywordRich(
   // R2 — requêtes déjà visées par un contenu (intentions + jobs en cours/relecture/publiés),
   // lues UNE fois par tirage, comparées par `normaliserRequete`. Lecture en échec ou base
   // muette : filtre vide, comportement historique (une ligne de journal est écrite).
-  const vises = await chargerMotsClesDejaVises();
+  const vises = await chargerMotsClesDejaVises(jobId);
 
   try {
     // Filtre de sujets hors cible (audit blog 24/10/2026) : un candidat écarté
     // est déjà réservé par l'UPDATE atomique (usage_count + 1, last_used_at =
     // NOW) : il passe donc en fin de rotation et ne revient pas au tirage
-    // suivant. Rien n'est supprimé ni modifié d'autre dans la table.
+    // suivant. R2 : écarter AVANT l'UPDATE n'est pas simple — le candidat est choisi
+    // dans la sous-requête SQL, la comparaison « déjà visé » est en JS (normaliserRequete),
+    // et sans cette consommation la boucle retomberait sur la même ligne à chaque essai. Rien n'est supprimé ni modifié d'autre dans la table.
     for (let essai = 0; essai < MAX_SUJETS_ECARTES; essai++) {
       const rows = await prisma.$queryRaw<readonly AtomicSelectResult[]>(Prisma.sql`
       UPDATE keywords
@@ -250,6 +262,7 @@ export async function selectKeywordRich(
       }
       const verdict = evaluerSujetCible(row.term);
       if (verdict.accepte) {
+        noterMotCleAttribue(row.term, jobId);
         return {
           term: row.term,
           searchIntent: row.search_intent ?? null,
@@ -313,6 +326,7 @@ export async function selectKeywordRich(
       for (let k = 0; k < geoKws.length; k++) {
         const kw = geoKws[(index + k) % geoKws.length];
         if (kw && evaluerSujetCible(kw).accepte && !motCleDejaVise(kw, vises)) {
+          noterMotCleAttribue(kw, jobId);
           return { term: kw, searchIntent: null, clusterId: null };
         }
       }
@@ -336,6 +350,7 @@ export async function selectKeywordRich(
     return null;
   }
 
+  noterMotCleAttribue(memTerm, jobId);
   return { term: memTerm, searchIntent: null, clusterId: null };
 }
 
