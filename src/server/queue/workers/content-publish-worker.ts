@@ -30,6 +30,7 @@
 // in active state » (cf. bullmq/dist/esm/classes/worker.js : DelayedError est
 // intercepté et n'émet PAS l'event `failed`).
 import type { ContentGenJobStatus } from "../../../../prisma/generated/client";
+import { motCleDuJob } from "@/server/content-gen/queue/mot-cle-du-job";
 import { CLE_FORCAGE_SOUS_SEUIL } from "@/server/content-gen/quality/forcage-sous-seuil";
 import {
   doubleConditionPlan365Verifiee,
@@ -864,8 +865,8 @@ async function executePublishPipeline(
   // Audit SEO/GEO P5 : coupe à la limite de mot, mot-clé du metaTitle et unicité (corrections sûres
   // seulement, le reste est journalisé). Lecture seule des autres articles ; jamais bloquant.
   const inputPayloadMetas = cgJob.inputPayload as Record<string, unknown> | null;
-  const motCleMetas =
-    typeof inputPayloadMetas?.primaryKeyword === "string" ? inputPayloadMetas.primaryKeyword : null;
+  // Campagne : pas de primaryKeyword en entrée ; repli sur le mot-clé résolu du brouillon.
+  const motCleMetas = motCleDuJob(inputPayloadMetas, output);
   const metasBrutes = {
     title: typeof output.title === "string" ? output.title : "Sans titre",
     metaTitle: typeof output.metaTitle === "string" ? output.metaTitle : "",
@@ -939,8 +940,7 @@ async function executePublishPipeline(
 
   // P1-3 P4 Sprint — Vérifier que metaTitle contient le keyword principal.
   const inputPayloadRaw = cgJob.inputPayload as Record<string, unknown> | null;
-  const primaryKeyword =
-    typeof inputPayloadRaw?.primaryKeyword === "string" ? inputPayloadRaw.primaryKeyword : null;
+  const primaryKeyword = motCleDuJob(inputPayloadRaw, output);
   if (primaryKeyword && !metaTitle.toLowerCase().includes(primaryKeyword.toLowerCase())) {
     await logStep(
       cgJob.id,
