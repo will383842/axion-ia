@@ -41,7 +41,7 @@ export function Feuille({
         popover="auto"
         role="dialog"
         aria-labelledby={`${id}-titre`}
-        className="bg-paper border-border fixed inset-x-0 top-auto bottom-0 m-0 max-h-[85dvh] w-auto max-w-none overflow-y-auto rounded-t-2xl border p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-[0_-12px_32px_-12px_color-mix(in_srgb,var(--color-mocha)_30%,transparent)] backdrop:bg-[color-mix(in_srgb,var(--color-mocha)_45%,transparent)] md:inset-y-0 md:right-0 md:left-auto md:max-h-none md:w-[480px] md:rounded-none md:rounded-l-2xl md:pb-5"
+        className="bg-paper border-border fixed inset-x-0 top-auto bottom-0 m-0 max-h-[85dvh] w-auto max-w-none overflow-y-auto rounded-t-2xl border p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-[0_-12px_32px_-12px_color-mix(in_srgb,var(--color-mocha)_30%,transparent)] backdrop:bg-[color-mix(in_srgb,var(--color-mocha)_45%,transparent)] md:inset-y-0 md:right-0 md:left-auto md:h-dvh md:max-h-dvh md:w-[480px] md:rounded-none md:rounded-l-2xl md:pb-5"
       >
         <div className="bg-paper sticky top-[-1.25rem] z-10 -mx-5 -mt-5 mb-4 flex items-center justify-between gap-3 px-5 pt-5 pb-2">
           <h3 id={`${id}-titre`} className="text-fg text-[22px] font-extrabold">

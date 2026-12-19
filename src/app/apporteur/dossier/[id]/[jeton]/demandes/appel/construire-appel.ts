@@ -92,6 +92,14 @@ export function construireAppel(e: EntreeAppel, maintenant: Date): AppelEspace |
   }
   if (e.repriseAt) return { ...base, etat: "reprise_equipe" };
 
+  // Demande neuve : le moteur ne pose l'état « option » qu'à la prise. Tant que rien n'est écrit (état vide, ni prise ni
+  // contact), la demande est à prendre jusqu'à son heure limite de garde ; sans heure limite lisible : texte neutre.
+  if (e.appelEtat === null && !e.appelPrisAt && e.appelProlongations === null) {
+    const garde = e.gardeJusquAt;
+    if (!(garde instanceof Date) || Number.isNaN(garde.getTime())) return inconnu();
+    return { ...base, etat: "offre", fin: garde, finInitiale: garde, faits: e.faits ?? AUCUN_FAIT };
+  }
+
   const p = e.appelProlongations ?? 0;
   if (e.appelEtat === "option") {
     if (p !== 0) return inconnu();

@@ -138,6 +138,22 @@ describe("lecture : la carte appel", () => {
     });
     expect(plats(d)).toEqual(RIEN);
   });
+  it("1 bis. demande neuve (état vide, comme l'écrit le moteur) : « offre » jusqu'à l'heure limite de garde", async () => {
+    h.lignes = [ligne({ appelEtat: null, appelJusquAt: null, appelProlongations: null })];
+    const d = await lire();
+    expect(d.appel).toMatchObject({
+      etat: "offre",
+      coordonnees: null,
+      fin: AVANT,
+      prolongations: 0,
+    });
+    expect(plats(d)).toEqual(RIEN);
+    // sans heure limite lisible : texte neutre, jamais un bouton
+    h.lignes = [
+      ligne({ appelEtat: null, appelJusquAt: null, appelProlongations: null, gardeJusquAt: null }),
+    ];
+    expect((await lire()).appel!.etat).toBe("inconnu");
+  });
   it("2. pris avant l'heure limite : coordonnées, identiques aux champs à plat", async () => {
     h.lignes = [ligne({ appelPrisAt: PRIS })];
     const d = await lire();
