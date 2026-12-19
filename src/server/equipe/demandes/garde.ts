@@ -13,9 +13,10 @@
  *     l'article 3.5 (verdict final G2) : l'entreprise n'est pas déclarable pendant cette prise en charge, pour tous,
  *     datée de l'heure limite. Ce n'est pas une pénalité : aucune perte de commission ailleurs, aucun e-mail à
  *     l'apporteur ni au client ; une alerte interne prévient la Société ;
- *  3. `regimeDemande` : la demande suit-elle ce régime ? Aujourd'hui TOUJOURS non : le régime ne vaut qu'après
- *     l'acceptation du nouvel avenant (lot L8, proposé par le propriétaire seul). Tant que L8 n'existe pas, rien ne
- *     peut entrer dans le régime, même interrupteur allumé.
+ *  3. `regimeDemande` : la demande suit-elle un régime ? « garde_v3 » : jamais rendu aujourd'hui (le régime ne vaut
+ *     qu'après l'acceptation du nouvel avenant, lot L8). « appel_v4 » : seulement si l'interrupteur
+ *     `equipe.appel_reception` est ALLUMÉ (éteint par défaut), l'apporteur est actif et son avenant de l'option d'appel
+ *     est en vigueur à la réception ; en erreur, jamais « appel_v4 ».
  *
  * Aucun nouveau type de tâche ni nouvelle forme de charge de tâche (deux conteneurs, app et worker, ne servent pas la
  * même version pendant une heure). Idempotent : chaque écriture est conditionnée par l'état de la ligne ; une ligne est
@@ -25,19 +26,38 @@
  * Sans `server-only` : tourne dans le worker.
  */
 import { alerterDemandeNonRappelee } from "@/features/apporteurs-reseau/alerte-telegram";
+import {
+  APPEL_ETATS_OCCUPANT,
+  memeEntrepriseQueLApporteur,
+  offreOuOptionOuverte,
+  REGIME_APPEL_V4,
+  verrouillerDemande,
+} from "@/features/apporteurs-reseau/option-appel";
+import { perimetreOccupe } from "@/features/apporteurs-reseau/occupation";
 import { prendreEnCharge } from "@/features/apporteurs-reseau/prise-en-charge-societe";
+import {
+  avecRelanceSerialisation,
+  ConflitSerialisationError,
+  OPTIONS_SERIALIZABLE,
+} from "@/features/apporteurs-reseau/serialisation";
 import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
 import { adminPath } from "@/lib/admin-path";
 import { heureLimiteGarde, heureRappelAvant, promesseClient } from "@/lib/equipe/garde-demande";
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { SITE_URL } from "@/lib/site-url";
-import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
+import { CLES_EQUIPE, interrupteurEquipeActif, lireValeur } from "@/server/equipe/interrupteurs";
 
 import { envoyerEmailApporteurGarde } from "./emails-garde";
 import { occupeeParUnAutre } from "./garde-occupation";
 import { libelleDate, libelleLimite } from "./garde-libelles";
-import { MOTIF_DOUBLON_CLOS, MOTIF_OFFRE_CADUQUE, REGIME_GARDE } from "./garde-repository";
+import {
+  MOTIF_DOUBLON_CLOS,
+  MOTIF_OCCUPEE_A_LA_RECEPTION,
+  MOTIF_OFFRE_CADUQUE,
+  REGIME_GARDE,
+} from "./garde-repository";
+import { MOTIF_APPEL_SANS_OFFRE } from "./echeance-appel";
 import { apporteursAvecRappel } from "./rappel-garde";
 
 const LOT = 200;
@@ -101,15 +121,83 @@ function suitLaGarde(r: unknown): boolean {
   return r === "garde_v3" || r === true;
 }
 
+/** Le client dont `regimeDemande` a besoin (global ou transaction). */
+type DbRegime = Pick<typeof prisma, "apporteurReseau" | "apporteurAvenant" | "siteSetting"> &
+  Partial<Pick<typeof prisma, "apporteurReseauRetrait">>;
+
+/** Lecture de l'avenant de l'option d'appel : injectable dans les tests pour éprouver la réception. */
+export type AvenantAppelEnVigueur = (
+  apporteurId: string,
+  date: Date,
+  db: DbRegime,
+) => Promise<boolean>;
+
 /**
- * Ne rend JAMAIS « appel_v4 » : aucun écrivain de ce régime n'existe encore (lot suivant). Le type l'annonce déjà, pour que les
- * appelants soient prêts.
+ * L'avenant de l'option d'appel est-il en vigueur pour cet apporteur à cette date ? UNE seule fonction, FERMÉE par
+ * défaut : elle rend toujours `false` pour l'instant. Le marquage réel viendra avec le lot de l'avenant.
+ * Ne JAMAIS lire `apporteur_avenants.version_cible` pour cela : cette colonne ne porte qu'un numéro de version du
+ * contrat (« 2.8 », « 2.11 »), la règle d'attribution et l'acceptation la comparent à des numéros ; aucune valeur non
+ * numérique n'y est admise.
+ */
+export async function avenantAppelEnVigueur(
+  _apporteurId: string,
+  _date: Date,
+  _db: DbRegime,
+): Promise<boolean> {
+  return false;
+}
+
+/**
+ * Le régime d'une demande reçue à `recueAt`. « appel_v4 » seulement si, ensemble :
+ *  · l'interrupteur `equipe.appel_reception` est allumé (clé absente, mal formée ou illisible = éteint = `null`) ;
+ *  · l'apporteur est actif : contrat signé et pas retiré du réseau ;
+ *  · son avenant de l'option d'appel est en vigueur à la réception (`avenantAppelEnVigueur`, fermée par défaut).
+ * Toute erreur de lecture rend `null` : fermé, jamais « appel_v4 ».
+ * « garde_v3 » n'est jamais rendu ici (aucun écrivain de ce régime n'existe encore).
  */
 export async function regimeDemande(
-  _apporteurId: string | null | undefined,
-  _recueAt: Date,
+  apporteurId: string | null | undefined,
+  recueAt: Date,
+  db: DbRegime = prisma,
+  avenantEnVigueur: AvenantAppelEnVigueur = avenantAppelEnVigueur,
 ): Promise<RegimeDemande> {
-  return null;
+  if (!apporteurId) return null;
+  try {
+    return await lireRegimeAppel(apporteurId, recueAt, db, avenantEnVigueur);
+  } catch {
+    // Fermé : une lecture en échec ne prouve ni l'interrupteur, ni l'avenant, ni l'apporteur actif.
+    return null;
+  }
+}
+
+async function lireRegimeAppel(
+  apporteurId: string,
+  recueAt: Date,
+  db: DbRegime,
+  avenantEnVigueur: AvenantAppelEnVigueur,
+): Promise<RegimeDemande> {
+  if (!(await interrupteurEquipeActif(CLES_EQUIPE.appelReception, db as typeof prisma)))
+    return null;
+  const a = await db.apporteurReseau.findUnique({
+    where: { id: apporteurId },
+    select: { statut: true },
+  });
+  if (a?.statut !== "signe") return null;
+  // Délégué absent : on ne peut rien prouver, donc échec fermé (l'appelant retombe sur l'ancien régime).
+  if (typeof db.apporteurReseauRetrait?.findFirst !== "function")
+    throw new Error("delegue apporteurReseauRetrait absent");
+  try {
+    const retrait = await db.apporteurReseauRetrait.findFirst({
+      where: { apporteurId, remisLe: null },
+      select: { apporteurId: true },
+    });
+    if (retrait) return null;
+  } catch (e) {
+    // Table des retraits absente (worker en avance sur la migration) : on ne peut pas prouver que l'apporteur est actif.
+    if (!codeAbsent(e)) throw e;
+    return null;
+  }
+  return (await avenantEnVigueur(apporteurId, recueAt, db)) ? REGIME_APPEL_V4 : null;
 }
 
 /** Demi-journées fermées (24 et 31/12 si personne n'est là), lues dans le réglage de permanence. Vide sur toute erreur. */
@@ -137,6 +225,8 @@ export interface LigneAGarder {
   apporteurId: string | null;
   siren: string | null;
   siret?: string | null;
+  /** Régime écrit sur la ligne à la création (lu ici, jamais recalculé pour « appel_v4 »). */
+  regime?: string | null;
 }
 
 export type IssuePoseGarde =
@@ -152,27 +242,58 @@ export type IssuePoseGarde =
  */
 const REGIME_LIBRE_OU_POSE = { OR: [{ regime: null }, { regime: REGIME_GARDE }] };
 
-async function reprendreTout(db: Db, ligne: LigneAGarder, recueAt: Date): Promise<boolean> {
+/** L'écriture de la reprise seule (sans trace) : réutilisée dans une transaction, où une trace ratée ne doit rien casser. */
+async function ecrireReprise(
+  db: Db,
+  ligne: LigneAGarder,
+  recueAt: Date,
+  regime: string = REGIME_GARDE,
+  motif: string = MOTIF_OFFRE_CADUQUE,
+): Promise<boolean> {
+  // L'heure annoncée au client est écrite aussi quand l'équipe reprend tout de suite : sans elle, la ligne reprise
+  // n'a aucune heure à lire. Même calendrier que l'offre.
+  const promesseClientAt = promesseClient(
+    heureLimiteGarde(recueAt),
+    await lireDemiJourneesFermees(db),
+  );
   const n = await db.teamMemberDemande.updateMany({
     where: {
       id: ligne.id,
-      ...REGIME_LIBRE_OU_POSE,
+      ...(regime === REGIME_GARDE ? REGIME_LIBRE_OU_POSE : { regime }),
       repriseAt: null,
       rappelPersonneAt: null,
       rappelAxionAt: null,
     },
     data: {
-      regime: REGIME_GARDE,
+      regime,
       repriseAt: recueAt,
-      repriseMotif: MOTIF_OFFRE_CADUQUE,
+      repriseMotif: motif,
       reprisePar: "systeme",
+      promesseClientAt,
     },
   });
-  if (n.count !== 1) return false;
+  return n.count === 1;
+}
+
+async function tracerReprise(
+  db: Db,
+  ligne: LigneAGarder,
+  motif: string = MOTIF_OFFRE_CADUQUE,
+): Promise<void> {
   await tracer(db, ligne.memberId, "demande.reprise", "systeme", {
     demandeId: ligne.id,
-    motif: MOTIF_OFFRE_CADUQUE,
+    motif,
   });
+}
+
+async function reprendreTout(
+  db: Db,
+  ligne: LigneAGarder,
+  recueAt: Date,
+  regime: string = REGIME_GARDE,
+): Promise<boolean> {
+  if (!(await ecrireReprise(db, ligne, recueAt, regime))) return false;
+  await tracerReprise(db, ligne);
   return true;
 }
 
@@ -241,13 +362,15 @@ async function offreOuReservationEnCours(
       apporteurId: e.apporteurId,
       ...entreprise,
       id: { not: e.saufId },
-      regime: REGIME_GARDE,
+      regime: { in: [REGIME_GARDE, REGIME_APPEL_V4] },
       repriseAt: null,
       // Une VRAIE offre (promesse client posée) : un autre doublon n'est jamais l'origine.
       promesseClientAt: { not: null },
       OR: [
         { gardeJusquAt: { gt: e.maintenant } },
         { rappelPersonneAt: { gt: new Date(e.maintenant.getTime() - RESERVATION_MS) } },
+        // Une option d'appel, même échue, garde la place tant qu'elle n'est pas reprise.
+        { regime: REGIME_APPEL_V4, appelEtat: { in: [...APPEL_ETATS_OCCUPANT] } },
       ],
     },
     // Déterministe : l'offre dont l'heure limite est la plus lointaine.
@@ -279,6 +402,9 @@ export async function poserGarde(
   ) => Promise<RegimeDemande | boolean> = regimeDemande,
 ): Promise<IssuePoseGarde> {
   try {
+    // Régime « appel_v4 » : celui de la LIGNE, écrit à la création sous interrupteur allumé ; jamais recalculé ici.
+    if (ligne.regime === REGIME_APPEL_V4)
+      return await poserAppel(db, ligne, recueAt, empreinteEmail);
     // Verdict n° 3 (C3) : le RÉGIME se décide d'abord, l'interrupteur ensuite. Hors régime, l'interrupteur ne compte pas.
     if (!ligne.apporteurId || !suitLaGarde(await suitLeRegime(ligne.apporteurId, recueAt))) {
       return { statut: "hors_regime" };
@@ -346,6 +472,146 @@ export async function poserGarde(
     if (!codeAbsent(e)) console.error("[demandes-garde] garde non posée");
     return { statut: "non_ecrit" };
   }
+}
+
+/**
+ * Réception sous le régime « appel_v4 », en UNE transaction Serializable relancée sur conflit :
+ *  · verrou (SIREN puis demande) en toute première requête ; tout est lu avec `tx` ; l'heure est relue à chaque essai ;
+ *  · interrupteur éteint ou illisible, entreprise occupée par une autre personne (présentation, option, offre ouverte,
+ *    prise en charge vivante) ou entreprise de l'apporteur lui-même : la demande est rendue à l'équipe, SANS nouvelle prise
+ *    en charge ni offre, et sans nommer personne ;
+ *  · offre déjà ouverte chez le même apporteur : rattachée avec sa propre échéance (comme le régime garde) ;
+ *  · sinon : heure limite (calendrier existant) et heure annoncée au client ; `fenetreRappelFinAt` reste VIDE.
+ */
+async function poserAppel(
+  db: Db,
+  ligne: LigneAGarder,
+  recueAt: Date,
+  empreinteEmail: string | null,
+  horloge: () => Date = () => new Date(),
+): Promise<IssuePoseGarde> {
+  const racine = db as unknown as Pick<typeof prisma, "$transaction">;
+  const r = await avecRelanceSerialisation(() =>
+    racine.$transaction(async (tx) => {
+      await verrouillerDemande(tx as never, {
+        siren: ligne.siren,
+        demandeId: ligne.id,
+        avecDemande: true,
+      });
+      const t = tx as unknown as Db;
+      const maintenant = horloge();
+      const row = await t.teamMemberDemande.findUnique({
+        where: { id: ligne.id },
+        select: {
+          regime: true,
+          repriseAt: true,
+          gardeJusquAt: true,
+          apporteurId: true,
+          siren: true,
+          siret: true,
+        },
+      });
+      if (!row || row.regime !== REGIME_APPEL_V4 || row.repriseAt || row.gardeJusquAt)
+        return { issue: { statut: "non_ecrit" } as IssuePoseGarde, tracer: null };
+      const apporteurId = row.apporteurId;
+      if (!apporteurId) return { issue: { statut: "non_ecrit" } as IssuePoseGarde, tracer: null };
+      const siren = row.siren;
+
+      let aLEquipe = false;
+      try {
+        // Relu SANS cache, dans la transaction : un interrupteur éteint est vu tout de suite (le cache dure 30 s).
+        const reglage = await t.siteSetting.findUnique({
+          where: { key: CLES_EQUIPE.appelReception },
+          select: { value: true },
+        });
+        aLEquipe = !lireValeur(reglage?.value).actif;
+      } catch {
+        aLEquipe = true;
+      }
+      let motifReprise = MOTIF_OCCUPEE_A_LA_RECEPTION;
+      let sirenApporteur: string | null | undefined;
+      if (!aLEquipe) {
+        const a = await t.apporteurReseau.findUnique({
+          where: { id: apporteurId },
+          select: { siren: true },
+        });
+        sirenApporteur = a?.siren;
+        // Aucun champ d'activité n'est stocké sur l'apporteur (« active » vient d'une lecture du registre public, faite à
+        // l'admission) : seule la présence d'un SIREN est vérifiable ici. Sans SIREN : aucune offre, sans nommer personne.
+        if (!/^\d{9}$/.test((sirenApporteur ?? "").trim())) {
+          aLEquipe = true;
+          motifReprise = MOTIF_APPEL_SANS_OFFRE;
+        }
+      }
+      if (!aLEquipe && siren) {
+        aLEquipe =
+          (await perimetreOccupe(
+            t as never,
+            { siren, siret: row.siret, entreprise: row.siret === null },
+            maintenant,
+            { saufApporteurId: apporteurId, saufDemandeId: ligne.id },
+          )) ||
+          (await offreOuOptionOuverte(t as never, {
+            siren,
+            siret: row.siret,
+            saufApporteurId: apporteurId,
+            saufDemandeId: ligne.id,
+            maintenant,
+          })) ||
+          memeEntrepriseQueLApporteur(sirenApporteur, siren);
+      }
+      if (aLEquipe) {
+        return (await ecrireReprise(t, ligne, recueAt, REGIME_APPEL_V4, motifReprise))
+          ? { issue: { statut: "prise_en_charge" } as IssuePoseGarde, tracer: motifReprise }
+          : { issue: { statut: "non_ecrit" } as IssuePoseGarde, tracer: null };
+      }
+
+      const origine = await offreOuReservationEnCours(t, {
+        apporteurId,
+        siren,
+        empreinteEmail,
+        saufId: ligne.id,
+        maintenant,
+      });
+      if (origine) {
+        const limiteOrigine = origine.gardeJusquAt;
+        const n = await t.teamMemberDemande.updateMany({
+          where: { id: ligne.id, regime: REGIME_APPEL_V4, gardeJusquAt: null, repriseAt: null },
+          data: {
+            gardeJusquAt:
+              limiteOrigine instanceof Date && limiteOrigine.getTime() > recueAt.getTime()
+                ? limiteOrigine
+                : heureLimiteGarde(recueAt),
+          },
+        });
+        return {
+          issue: (n.count === 1
+            ? { statut: "doublon" }
+            : { statut: "non_ecrit" }) as IssuePoseGarde,
+          tracer: null,
+        };
+      }
+
+      const gardeJusquAt = heureLimiteGarde(recueAt);
+      const promesseClientAt = promesseClient(gardeJusquAt, await lireDemiJourneesFermees(t));
+      const n = await t.teamMemberDemande.updateMany({
+        where: { id: ligne.id, regime: REGIME_APPEL_V4, gardeJusquAt: null, repriseAt: null },
+        data: { gardeJusquAt, promesseClientAt },
+      });
+      return {
+        issue: (n.count === 1
+          ? { statut: "garde", gardeJusquAt, promesseClientAt }
+          : { statut: "non_ecrit" }) as IssuePoseGarde,
+        tracer: null,
+      };
+    }, OPTIONS_SERIALIZABLE),
+  ).catch((e: unknown) => {
+    if (e instanceof ConflitSerialisationError) return null;
+    throw e;
+  });
+  if (!r) return { statut: "non_ecrit" };
+  if (r.tracer) await tracerReprise(db, ligne, r.tracer);
+  return r.issue;
 }
 
 // ── Passage planifié ────────────────────────────────────────────────────────────────────────────────────────────
@@ -733,14 +999,17 @@ async function passerRegimesInconnus(
 const DELAI_ORPHELINE_MS = 10 * 60_000;
 
 /**
- * Verdict n° 3 (C3) : une demande née sous le régime dont la pose de l'offre a échoué (`non_ecrit`) n'a ni heure limite,
+ * Verdict n° 3 (C3) : une demande née sous le régime garde dont la pose de l'offre a échoué (`non_ecrit`) n'a ni heure limite,
  * ni reprise : personne ne la traiterait. Au bout de 10 minutes, la Société la reprend (datée de la réception ; même
  * motif que l'offre caduque, la ligne n'ayant jamais eu d'offre : voir le runbook). Idempotent.
+ * Le régime appel_v4 n'est PAS lu ici : sa ligne orpheline est reprise une seule fois, par `echeance-appel.ts`
+ * (motif `appel_sans_offre`, sans prise en charge).
  */
 async function passerOrphelines(maintenant: Date, db: Db, dep: DependancesGardes): Promise<number> {
   const lignes = await db.teamMemberDemande.findMany({
     where: {
       regime: REGIME_GARDE,
+      appelEtat: null,
       gardeJusquAt: null,
       rappelPersonneAt: null,
       repriseAt: null,
@@ -757,6 +1026,7 @@ async function passerOrphelines(maintenant: Date, db: Db, dep: DependancesGardes
         where: {
           id: l.id,
           regime: REGIME_GARDE,
+          appelEtat: null,
           gardeJusquAt: null,
           rappelPersonneAt: null,
           repriseAt: null,

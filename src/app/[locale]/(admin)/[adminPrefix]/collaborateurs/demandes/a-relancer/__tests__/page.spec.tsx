@@ -17,7 +17,11 @@ const introuvable = vi.hoisted(() =>
 );
 
 vi.mock("@/features/dossier-client/acces", () => ({ gardeLectureEchanges: garde }));
-vi.mock("next/navigation", () => ({ notFound: introuvable }));
+vi.mock("next/navigation", () => ({
+  notFound: introuvable,
+  useRouter: () => ({ refresh: vi.fn() }),
+}));
+vi.mock("@/server/actions/equipe/gestes-equipe", () => ({ neplusRelancer: vi.fn() }));
 vi.mock("@/server/equipe/interrupteurs", () => ({
   CLES_EQUIPE: { consoleAppels: "equipe.console_appels" },
   interrupteurEquipeActif: interrupteur,
@@ -160,6 +164,9 @@ describe("écran « À relancer »", () => {
     expect(h).toContain('href="/fr/admin/collaborateurs/demandes/d1#appel"');
     expect(h.match(/>Noter l&#x27;appel</g)).toHaveLength(1);
     expect(h.match(/admin-button"/g) ?? []).toHaveLength(1);
+    // « Ne plus relancer » : un bouton cerclé (jamais un second bouton plein), nommé avec l'entreprise.
+    expect(h.match(/>Ne plus relancer</g)).toHaveLength(1);
+    expect(h).toContain("Ne plus relancer, Boulangerie Dupont");
   });
 
   it("carte sans date de rappel : dernier échange", async () => {

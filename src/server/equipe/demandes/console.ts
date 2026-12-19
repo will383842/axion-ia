@@ -14,6 +14,7 @@ import { libelleLimite } from "@/server/equipe/demandes/garde-libelles";
 import {
   etatGardeDepuisLigne,
   MOTIF_DOUBLON_CLOS,
+  MOTIF_OCCUPEE_A_LA_RECEPTION,
 } from "@/server/equipe/demandes/garde-repository";
 import { JOB_ID_DEMANDE_VIA_PAGE } from "@/server/equipe/demandes/reprise";
 
@@ -617,6 +618,22 @@ async function ajouterOffrePriorite(
   ajout: (quand: Date | null | undefined, texte: string) => void,
 ): Promise<void> {
   try {
+    if (d.regime === "appel_v4") {
+      // Régime appel : on ne dit que ce que la ligne porte (aucune acceptation ni prise en charge n'est supposée).
+      if (d.repriseMotif === MOTIF_OCCUPEE_A_LA_RECEPTION) {
+        ajout(d.repriseAt ?? recueAt, "Entreprise déjà suivie : demande rendue à l'équipe");
+        return;
+      }
+      if (!d.gardeJusquAt) return;
+      const limiteAppel = libelleLimite(d.gardeJusquAt, recueAt);
+      if (d.promesseClientAt === null) {
+        ajout(recueAt, `Doublon rattaché à une offre d'appel en cours, échéance : ${limiteAppel}`);
+      } else {
+        ajout(recueAt, `Offre d'appel posée, heure limite : ${limiteAppel}`);
+        if (d.repriseAt) ajout(d.repriseAt, "Offre d'appel non prise : demande rendue à l'équipe");
+      }
+      return;
+    }
     if (d.regime !== "garde_v3" || !d.gardeJusquAt) return;
     const etat = etatGardeDepuisLigne({ ...d, majAt: recueAt });
     const limite = libelleLimite(d.gardeJusquAt, recueAt);

@@ -43,6 +43,12 @@ export const ISSUE_ACCEPTEE = "acceptee";
 export const MOTIF_OFFRE_CADUQUE = "garde_echue";
 /** Motif de fermeture d'un DOUBLON à l'échéance de l'offre d'origine : aucune prise en charge, aucune alerte. */
 export const MOTIF_DOUBLON_CLOS = "garde_doublon_clos";
+/**
+ * Motif de reprise d'une demande du régime « appel_v4 » rendue à l'équipe À LA RÉCEPTION : l'entreprise était déjà
+ * occupée (offre, option ou prise en charge d'un autre) ou c'est celle de l'apporteur. Aucune offre n'a existé :
+ * ce n'est pas une offre caduque. Texte libre en base, aucune migration ; 20 caractères au plus (colonne `reprise_motif`).
+ */
+export const MOTIF_OCCUPEE_A_LA_RECEPTION = "occupee_a_reception";
 export const MOTIFS_REPRISE_GARDE = [MOTIF_OFFRE_CADUQUE, MOTIF_DOUBLON_CLOS] as const;
 
 const dans = <T extends string>(liste: readonly T[], v: unknown): v is T =>
