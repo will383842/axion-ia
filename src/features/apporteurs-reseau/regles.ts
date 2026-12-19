@@ -315,8 +315,9 @@ export function commandeCouverte(e: {
   /**
    * Date d'émission du devis (`sentAt ?? createdAt`, la plus ancienne de la chaîne de remplacement).
    * Facultatif, lu par la SEULE branche réservation : un devis émis AVANT la saisie ne couvre pas
-   * la commande (il n'est pas le fruit de la présentation). La protection et la commission n'y
-   * touchent pas.
+   * la commande (il n'est pas le fruit de la présentation). La protection n'y touche pas. La
+   * signature (validation) et le paiement (commission d'une présentation non confirmée) le passent
+   * tous les deux, avec les mêmes exceptions (fenêtre de page, devis le plus ancien de la chaîne).
    */
   devisEmisAt?: Date | null;
 }): boolean {

@@ -105,8 +105,12 @@ import {
   lireSiretsDevis,
   ouvrirAAttribuer,
   siretDeLaCommande,
+  siretNet,
+  siretValide,
   type Etablissement,
 } from "./etablissement-presentation";
+import { OPTIONS_SERIALIZABLE, avecRelanceSerialisation } from "./serialisation";
+import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { reprendreApresAvoirsClients } from "./avoir-client";
 import { regenererAvoirsSansPiece } from "./manquement";
 import { alerterHorsGrille } from "./hors-grille";
@@ -1129,7 +1133,26 @@ async function relancerAAttribuer(maintenant: Date): Promise<void> {
  * ATTRIBUER » : Williams est alerté UNE fois et choisit dans la console (art. 3.1 : sous 15 jours
  * de l'encaissement ; la commission reste due et le délai de paiement court de l'attribution).
  */
-async function alerterAAttribuer(factureId: string, siren: string, maintenant: Date) {
+/** Pourquoi une commande dont la présentation est seule candidate passe quand même « à attribuer ». */
+type MotifAAttribuer = "devis" | "societe";
+
+const FIN_ALERTE_A_ATTRIBUER =
+  "dans la console (Apporteurs › Commissions › Commandes à attribuer) dans les 15 jours de l'encaissement (contrat 2.6, art. 3.1)";
+
+function messageAAttribuer(siren: string, motif?: MotifAAttribuer): string {
+  if (motif === "devis")
+    return `Une commande payée de l'entreprise SIREN ${siren} n'a pas été attribuée automatiquement : son devis a été émis avant la déclaration de l'apporteur (même contrôle qu'à la signature). Aucune commission n'a été créée. Choisissez l'apporteur, ou « aucun », ${FIN_ALERTE_A_ATTRIBUER}.`;
+  if (motif === "societe")
+    return `Une commande payée de l'entreprise SIREN ${siren} n'a pas été attribuée automatiquement : l'entreprise était déjà suivie par la Société à la date de la déclaration de l'apporteur (art. 3.5, même contrôle qu'à la signature). Aucune commission n'a été créée. Choisissez l'apporteur, ou « aucun », ${FIN_ALERTE_A_ATTRIBUER}.`;
+  return `Une commande payée de l'entreprise SIREN ${siren} ne correspond exactement à aucun établissement attribué (SIRET absent, autre établissement, ou siège qui paie pour une agence). Choisissez l'apporteur, ou « aucun », ${FIN_ALERTE_A_ATTRIBUER}.`;
+}
+
+async function alerterAAttribuer(
+  factureId: string,
+  siren: string,
+  maintenant: Date,
+  motif?: MotifAAttribuer,
+) {
   const jobId = `apporteur-commande-a-attribuer-${factureId}`;
   try {
     if (await dejaEnvoye(jobId)) return;
@@ -1141,7 +1164,7 @@ async function alerterAAttribuer(factureId: string, siren: string, maintenant: D
         niveau: "important",
         code: "apporteur_commande_a_attribuer",
         titre: "Commande payée à attribuer à un apporteur (sous 15 jours)",
-        message: `Une commande payée de l'entreprise SIREN ${siren} ne correspond exactement à aucun établissement attribué (SIRET absent, autre établissement, ou siège qui paie pour une agence). Choisissez l'apporteur, ou « aucun », dans la console (Apporteurs › Commissions › Commandes à attribuer) dans les 15 jours de l'encaissement (contrat 2.6, art. 3.1).`,
+        message: messageAAttribuer(siren, motif),
         cibleType: "FactureFormation",
         cibleId: factureId,
         createdAt: maintenant.toLocaleDateString("fr-FR"),
@@ -1150,6 +1173,42 @@ async function alerterAAttribuer(factureId: string, siren: string, maintenant: D
     );
   } catch (err) {
     signalerErreurReseau("alerte commande à attribuer", err);
+  }
+}
+
+/**
+ * Commande soldée sans SIREN sur la fiche client ni SIRET valide sur le devis : aucune commission
+ * ne peut être calculée. Une alerte (une par commande) SEULEMENT si une déclaration d'apporteur
+ * porte la même adresse de contact que le client (empreinte de recherche) ; sans lien, la vente est
+ * une vente ordinaire et n'alerte personne. Aucun nom ni adresse dans l'alerte. Panne de lecture :
+ * rien n'est conclu, le passage suivant recommence.
+ */
+async function alerterSansSiren(
+  factureId: string,
+  contactEmail: string | null | undefined,
+  maintenant: Date,
+): Promise<void> {
+  try {
+    const hash = hashEmailForLookup(contactEmail);
+    if (!hash) return;
+    const lien = await prisma.presentationEntreprise.findMany({
+      where: { personneEmailHash: hash, statut: { in: ["reservee", "confirmee", "terminee"] } },
+      select: { id: true },
+      take: 1,
+    });
+    if (lien.length === 0) return;
+    await alerteInterne({
+      jobId: `apporteur-commande-sans-siren-${factureId}`,
+      code: "apporteur_commande_sans_siren",
+      titre: "Commande payée sans SIREN ni SIRET : commission impossible à calculer",
+      message:
+        "Une commande payée n'a ni SIREN sur la fiche client ni SIRET valide sur le devis, et une déclaration d'apporteur existe pour la même personne de contact. Aucune commission n'a été créée. Renseignez le SIREN du client ou le SIRET du devis : le passage suivant reprendra la commande.",
+      cibleType: "FactureFormation",
+      cibleId: factureId,
+      maintenant,
+    });
+  } catch (err) {
+    signalerErreurReseau("alerte commande sans SIREN", err);
   }
 }
 
@@ -1279,6 +1338,8 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
   const presentations = await lirePresentationsProtegees();
   if (presentations.length === 0) return;
   const index = parSiren(presentations);
+  // Une commande signée avant la plus ancienne déclaration ne peut être couverte par aucune.
+  const plusAncienneRecue = new Date(Math.min(...presentations.map((p) => p.recueAt.getTime())));
   // Avenant 2.8 ENREGISTRÉ de chaque apporteur : sa date d'effet bascule la grille (art. 13.5).
   const avenants = await lireAvenantsEnregistres([
     ...new Set(presentations.map((p) => p.apporteurId)),
@@ -1292,7 +1353,19 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
       avoirDeId: null,
       // Règle du 25/11 : rien sur les abonnements ni la maintenance (factures de plan récurrent).
       planRecurrentId: null,
-      client: { siren: { in: [...index.keys()] } },
+      // Un client sans SIREN n'est plus écarté en silence : le SIREN peut venir du SIRET du devis
+      // (lu plus bas), et sans aucun des deux une alerte est possible si un lien apporteur existe.
+      AND: [
+        {
+          OR: [
+            { client: { siren: { in: [...index.keys()] } } },
+            {
+              client: { OR: [{ siren: null }, { siren: "" }] },
+              emiseAt: { gte: plusAncienneRecue },
+            },
+          ],
+        },
+      ],
     },
     select: { id: true, devisId: true },
   });
@@ -1318,9 +1391,18 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
       emiseAt: true,
       lignes: true,
       devis: {
-        select: { acceptedAt: true, montantTotalHtCents: true, journeeIa: true, lignes: true },
+        select: {
+          acceptedAt: true,
+          montantTotalHtCents: true,
+          journeeIa: true,
+          lignes: true,
+          // Contrôle « devis antérieur à la présentation » (le même qu'à la signature).
+          sentAt: true,
+          createdAt: true,
+          replacesDevisId: true,
+        },
       },
-      client: { select: { siren: true, siret: true } },
+      client: { select: { siren: true, siret: true, contactEmail: true } },
     },
   });
   const avoirsLignes = await prisma.factureFormation.findMany({
@@ -1428,12 +1510,20 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
     const f = parId.get(commande.factureCleId);
     if (!f) continue;
     const signeeAt = dateDeCommande(f);
-    const siren = f.client?.siren;
-    if (!signeeAt || !siren) continue;
+    if (!signeeAt) continue;
     const siret = siretDeLaCommande({
       devisSiret: f.devisId ? siretsDevis.get(f.devisId) : null,
       clientSiret: f.client?.siret,
     });
+    // SIREN du client ; à défaut, les 9 premiers chiffres du SIRET du DEVIS s'il est valide.
+    const siretDuDevis = siretNet(f.devisId ? siretsDevis.get(f.devisId) : null);
+    const siren =
+      f.client?.siren ||
+      (siretDuDevis && siretValide(siretDuDevis) ? siretDuDevis.slice(0, 9) : null);
+    if (!siren) {
+      await alerterSansSiren(commande.factureCleId, f.client?.contactEmail, maintenant);
+      continue;
+    }
     const qui = presentationPourEtablissement(
       index.get(siren) ?? [],
       etablissements,
@@ -1442,6 +1532,9 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
     );
     if (!qui) continue;
     let p: (typeof presentations)[number];
+    // Présentation NON confirmée : les mêmes contrôles qu'à la signature (devis antérieur, Société
+    // première) s'appliquent avant l'écriture, sauf commission déjà née ou décision de la console.
+    let controles = false;
     if ("aAttribuer" in qui) {
       // Jamais de perte silencieuse : la commande attend le choix de Williams.
       const d = decisions.get(commande.factureCleId);
@@ -1462,6 +1555,25 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
       p = choisie;
     } else {
       p = qui.presentation;
+      const dejaUneCommission = existantes.some(
+        (e) =>
+          e.apporteurId === p.apporteurId &&
+          !e.parrainage &&
+          commande.factureIds.includes(e.factureId),
+      );
+      if (p.reservation && p.confirmeeAt === null && !dejaUneCommission) {
+        const d = decisions.get(commande.factureCleId);
+        if (d) {
+          // La décision de la console l'emporte sur les deux contrôles : « aucune » est définitif,
+          // une attribution donne UNE commission ; tant qu'elle n'est pas prise, rien ne naît.
+          if (!d.decidee || d.aucune) continue;
+          const choisie = (index.get(siren) ?? []).find((c) => c.id === d.presentationId);
+          if (!choisie) continue;
+          p = choisie;
+        } else {
+          controles = true;
+        }
+      }
     }
     // Règle du 25/11 : maintenance, abonnement, hébergement, licence sur la même facture que la
     // mise en service = 0 € ; seule la mise en service donne 15 %.
@@ -1572,6 +1684,55 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
       await alerterDeuxApporteurs(commande.factureCleId, siren, maintenant);
       continue;
     }
+    // Mêmes contrôles qu'à la signature, seulement quand une commission naîtrait (jamais d'alerte
+    // pour une commande qui ne donne rien). Panne de lecture : reporté au passage suivant, rien
+    // n'est créé ni conclu.
+    if (controles) {
+      let motif: MotifAAttribuer | null = null;
+      try {
+        // Les deux étapes raisonnent sur la MÊME présentation : relue, elle a pu être validée.
+        const rel = await prisma.presentationEntreprise.findUnique({
+          where: { id: p.id },
+          select: { statut: true, confirmeeAt: true, protegeeJusquAt: true },
+        });
+        if (!rel) throw new Error("présentation illisible");
+        if (rel.confirmeeAt) {
+          p.statut = rel.statut;
+          p.confirmeeAt = rel.confirmeeAt;
+          p.protegeeJusquAt = rel.protegeeJusquAt;
+          p.reservation = null;
+          controles = false;
+        } else if (f.devis) {
+          const candidates = index.get(siren) ?? [];
+          const { emisAt, inopposables } = await dateEmissionOpposable(f.devis, candidates);
+          if (emisAt) {
+            const avecDate = presentationPourEtablissement(
+              candidates,
+              etablissements,
+              signeeAt,
+              siret,
+              emisAt,
+              inopposables,
+            );
+            if (!(avecDate && "presentation" in avecDate && avecDate.presentation.id === p.id))
+              motif = "devis";
+          }
+        }
+      } catch (err) {
+        signalerErreurReseau("contrôles de la commission (lecture)", err);
+        continue;
+      }
+      if (motif) {
+        await ouvrirAAttribuer({
+          factureId: commande.factureCleId,
+          siren,
+          siret,
+          candidats: [p.id],
+        });
+        await alerterAAttribuer(commande.factureCleId, siren, maintenant, motif);
+        continue;
+      }
+    }
     if (grille === null)
       // ESCALADE, jamais un 0 € silencieux : la ligne naît « à qualifier » (ci-dessous) et Williams
       // est prévenu une fois.
@@ -1616,34 +1777,65 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
     }
     if (!deja.has(f.id, p.apporteurId, false, commande)) {
       try {
-        if (calc.statut === "calculee") {
-          const v = await statutApresVigilance(p.apporteurId, calc.montantCents, maintenant);
-          await prisma.commissionApporteur.create({
-            data: {
-              ...base,
-              apporteurId: p.apporteurId,
-              palier: calc.palier,
-              prixPublicHtCents: calc.prixPublicCents,
-              montantCents: calc.montantCents,
-              statut: v.statut,
-              regleAppliquee: regle,
-              versionContrat,
-            },
+        const v =
+          calc.statut === "calculee"
+            ? await statutApresVigilance(p.apporteurId, calc.montantCents, maintenant)
+            : null;
+        const ecrire = (db: Pick<typeof prisma, "commissionApporteur">) =>
+          db.commissionApporteur.create({
+            data:
+              calc.statut === "calculee" && v
+                ? {
+                    ...base,
+                    apporteurId: p.apporteurId,
+                    palier: calc.palier,
+                    prixPublicHtCents: calc.prixPublicCents,
+                    montantCents: calc.montantCents,
+                    statut: v.statut,
+                    regleAppliquee: regle,
+                    versionContrat,
+                  }
+                : {
+                    ...base,
+                    apporteurId: p.apporteurId,
+                    statut: "a_qualifier",
+                    palier: palierAQualifier,
+                  },
             select: { id: true },
           });
-          if (v.demander && (await demanderVigilance(p.apporteurId, "premiere")) !== "deja") {
-            bilan.vigilancesDemandees += 1;
+        if (controles) {
+          // « Société première » refait JUSTE AVANT l'écriture, sous le verrou par SIREN de la
+          // saisie et des prises en charge, en Serializable rejoué sur conflit (P2034).
+          let verdict: "cree" | "societe";
+          try {
+            verdict = await avecRelanceSerialisation(() =>
+              prisma.$transaction(async (tx) => {
+                await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`apporteurs-siren:${p.siren}`}))`;
+                if (await societePremiere(p, tx)) return "societe" as const;
+                await ecrire(tx);
+                return "cree" as const;
+              }, OPTIONS_SERIALIZABLE),
+            );
+          } catch (err) {
+            if (estDoublon(err)) throw err;
+            signalerErreurReseau("contrôle Société première de la commission (lecture)", err);
+            continue;
+          }
+          if (verdict === "societe") {
+            await ouvrirAAttribuer({
+              factureId: commande.factureCleId,
+              siren,
+              siret,
+              candidats: [p.id],
+            });
+            await alerterAAttribuer(commande.factureCleId, siren, maintenant, "societe");
+            continue;
           }
         } else {
-          await prisma.commissionApporteur.create({
-            data: {
-              ...base,
-              apporteurId: p.apporteurId,
-              statut: "a_qualifier",
-              palier: palierAQualifier,
-            },
-            select: { id: true },
-          });
+          await ecrire(prisma);
+        }
+        if (v?.demander && (await demanderVigilance(p.apporteurId, "premiere")) !== "deja") {
+          bilan.vigilancesDemandees += 1;
         }
         bilan.commissionsCreees += 1;
         filleulCreeCeTour = true;
@@ -1846,10 +2038,10 @@ async function etapeCommandeSignee(maintenant: Date, bilan: BilanPassageReseau):
         jobId: `apporteur-commande-en-reservation-${d.id}`,
         code: "apporteur_commande_en_reservation",
         titre: `Commande signée pendant la réservation : ${p.denomination}`,
-        message: `${p.denomination} a signé une commande le ${dateEnClair(d.acceptedAt!)}, pendant la réservation de l'apporteur et sans rendez-vous tenu. La commission est due à la facture soldée. ${
+        message: `${p.denomination} a signé une commande le ${dateEnClair(d.acceptedAt!)}, pendant la réservation de l'apporteur et sans rendez-vous tenu. ${
           validee
-            ? `L'entreprise est validée à la date de signature : la protection de six mois part de ce jour.`
-            : `La validation n'a pas pu être enregistrée (déjà traitée, contrat de l'apporteur terminé, ou autre déclaration sur la même entreprise) : la commission reste due pour cette commande ; vérifiez la fiche en console.`
+            ? `L'entreprise est validée à la date de signature : la protection de six mois part de ce jour. La commission est due à la facture soldée.`
+            : `La validation n'a pas pu être enregistrée (déjà traitée, contrat de l'apporteur terminé, ou autre déclaration sur la même entreprise) : aucune commission n'est promise. À la facture soldée, les mêmes contrôles qu'à la signature s'appliquent et la commande passe « à attribuer » s'ils bloquent ; vérifiez la fiche en console.`
         }`,
         cibleType: "PresentationEntreprise",
         cibleId: p.id,
