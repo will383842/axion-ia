@@ -275,6 +275,7 @@
 .p27 .mp-sc .pic svg{width:32px;height:32px}}
 .p27 .mp-fn .pts{display:flex;flex-wrap:wrap;gap:6px}
 .p27 .mp-fn .pts i{font:700 1rem/1.2 var(--font-sans);font-style:normal;padding:5px 10px;border-radius:999px;background:color-mix(in srgb,var(--color-paper) 20%,transparent)}
+.p27 .mp-fn.t1 .pts i{background:color-mix(in srgb,var(--color-ink) 22%,transparent)}
 .p27 .mp-fn.t3 .pts i,.p27 .mp-fn.t4 .pts i{background:color-mix(in srgb,var(--color-ink) 10%,transparent)}
 .p27 .mp-fn.t4 .pts i{background:var(--color-terracotta-soft);color:var(--color-terracotta-deep)}
 @media(max-width:599px){.p27 .mp-fn .pts{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
@@ -355,7 +356,7 @@
 .p27 .mp-stat b{font:800 4.25rem/.85 var(--font-sans);letter-spacing:-.06em}
 .p27 .mp-stat .lb{font:800 1.0625rem/1.1 var(--font-sans)}
 .p27 .mp-stat .pts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.p27 .mp-stat .pts i{font:700 1rem/1.2 var(--font-sans);font-style:normal;padding:6px 12px;border-radius:999px;background:color-mix(in srgb,var(--color-paper) 20%,transparent)}
+.p27 .mp-stat .pts i{font:700 1rem/1.2 var(--font-sans);font-style:normal;padding:6px 12px;border-radius:999px;background:color-mix(in srgb,var(--color-ink) 22%,transparent)}
 .p27 .mp-side .mp-apercu{position:static}
 .p27 .mp-side{position:sticky;top:calc(var(--hdh,72px) + 24px)}}
 .p27 .mp-qv{display:none}

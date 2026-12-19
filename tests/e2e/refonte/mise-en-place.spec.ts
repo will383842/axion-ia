@@ -113,7 +113,7 @@ test.describe("aperçu allumé", () => {
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/fr/implementation/par-fonction/service-client");
-    const questions = page.locator(".mp-faq details");
+    const questions = page.locator(".mp-faq details[name]");
     await questions.nth(0).locator("summary").focus();
     await page.keyboard.press("Enter");
     await expect(questions.nth(0)).toHaveAttribute("open", "");

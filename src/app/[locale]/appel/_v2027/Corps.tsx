@@ -144,13 +144,15 @@ export function CorpsAppel2027({
               <span className="lien-pre">Envie d’en savoir plus avant de réserver ? </span>
               {PIED_FAQ.map((l, i) => (
                 <span key={l.href}>
-                  {i > 0 ? (i === PIED_FAQ.length - 1 ? " ou " : ", ") : ""}
+                  {i > 0 ? (
+                    <span className="sep">{i === PIED_FAQ.length - 1 ? " ou " : ", "}</span>
+                  ) : null}
                   <Link href={l.href} prefetch={false}>
                     {l.libelle}
                   </Link>
                 </span>
               ))}
-              .
+              <span className="sep">.</span>
             </p>
             <p className="maj">Page mise à jour le {DATE_MAJ_LISIBLE}.</p>
           </div>
