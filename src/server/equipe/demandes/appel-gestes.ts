@@ -1,7 +1,7 @@
 /**
  * Moteur des trois gestes d'une demande `appel_v4` : PRENDRE, noter un ESSAI, noter un CONTACT.
  *
- * NON BRANCHÉ : aucune page ni action ne l'importe, aucun interrupteur n'est touché, aucune migration. Il répond à
+ * Branché dans l'espace apporteur par `demandes/appel/gestes.ts` (prise, essai, contact) ; aucun interrupteur n'est touché, aucune migration. Il répond à
  * l'interface `GestesAppel` (contrat de la carte « appel réel ») et à ses codes de refus.
  *
  * Règles communes :

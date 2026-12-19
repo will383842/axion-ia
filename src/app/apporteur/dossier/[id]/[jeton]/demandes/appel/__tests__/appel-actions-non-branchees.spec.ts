@@ -7,7 +7,7 @@ const DOSSIER = "demandes/appel/";
 const RACINE = "src/app/apporteur/dossier/[id]/[jeton]/";
 const PERMIS: Record<string, string[]> = {
   "appel-actions": ["demandes/CarteAppelEspace.tsx"],
-  gestes: [`${DOSSIER}appel-actions.ts`],
+  gestes: [`${DOSSIER}appel-actions.ts`, "demandes/CarteAppelEspace.tsx"],
   "lecture-resultat": [
     "demandes/CarteAppelEspace.tsx",
     "demandes/page.tsx",

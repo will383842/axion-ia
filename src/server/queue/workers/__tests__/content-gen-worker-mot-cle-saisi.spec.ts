@@ -19,11 +19,20 @@ const h = vi.hoisted(() => {
   };
   const updateMany = vi.fn(async (a: { data: Record<string, unknown> }) => {
     etat.ecritures.push(a.data);
+    // La ligne relue ensuite (propriété du job, état) reflète ce qui vient d'être écrit.
+    Object.assign(etat.ligne, a.data);
     return { count: 1 };
   });
   const findUnique = vi.fn(async () => etat.ligne);
+  // F130 — un refresh passe par `articleRegenerable` : article d'origine IA connu, aucun autre
+  // refresh actif sur le même article.
+  const findFirst = vi.fn(async () => null);
+  const articleFindUnique = vi.fn(async () => ({ generatedByJobId: "src" }));
   const prisma = new Proxy(
-    { contentGenJob: { updateMany, findUnique } } as Record<string, unknown>,
+    {
+      contentGenJob: { updateMany, findUnique, findFirst },
+      article: { findUnique: articleFindUnique },
+    } as Record<string, unknown>,
     {
       get(cible, nom: string) {
         if (nom in cible) return cible[nom];
@@ -194,6 +203,8 @@ describe("worker — mot-clé saisi déjà visé", () => {
   it("régénération (refreshArticleId) : non arrêtée par ce contrôle", async () => {
     await lancer({ primaryKeyword: MOT, refreshArticleId: "art-1" });
     expect(annulations()).toHaveLength(0);
+    // Preuve que le job est allé jusqu'au générateur (et non refusé en amont par F130).
+    expect(h.generate).toHaveBeenCalled();
   });
 
   it("régénération qualité (judgeIssues présent) : non arrêtée", async () => {
@@ -208,5 +219,31 @@ describe("worker — mot-clé saisi déjà visé", () => {
     h.etat.vises = { requetes: new Set(["autre sujet"]), titres: [], complet: true };
     await lancer({ primaryKeyword: MOT });
     expect(annulations()).toHaveLength(0);
+  });
+
+  it("F132 : en réécriture, le générateur reçoit l'ancien titre et l'ancien metaTitle", async () => {
+    await lancer(
+      { primaryKeyword: MOT },
+      {
+        outputJsonRaw: {
+          judgeIssues: "Corriger l'introduction",
+          title: "  Mon titre actuel ",
+          metaTitle: "Mon metaTitle actuel",
+        },
+      },
+    );
+    expect(h.generate).toHaveBeenCalled();
+    const entree = (h.generate.mock.calls as unknown as Array<[Record<string, unknown>]>)[0]![0];
+    expect(entree["ancienTitre"]).toBe("Mon titre actuel");
+    expect(entree["ancienMetaTitle"]).toBe("Mon metaTitle actuel");
+  });
+
+  it("F132 : en première génération, ni ancien titre ni ancien metaTitle", async () => {
+    h.etat.vises = { requetes: new Set(["autre sujet"]), titres: [], complet: true };
+    await lancer({ primaryKeyword: MOT });
+    expect(h.generate).toHaveBeenCalled();
+    const entree = (h.generate.mock.calls as unknown as Array<[Record<string, unknown>]>)[0]![0];
+    expect(entree).not.toHaveProperty("ancienTitre");
+    expect(entree).not.toHaveProperty("ancienMetaTitle");
   });
 });

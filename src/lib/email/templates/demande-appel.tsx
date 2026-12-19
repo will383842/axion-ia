@@ -85,46 +85,44 @@ export const PIED_APPORTEUR =
 
 export const COPY_APPEL = {
   offre: {
-    objet: (e: string, l: string) =>
-      `${e} a écrit : vous pouvez prendre cette demande jusqu'à ${l}`,
+    objet: (e: string, l: string) => `${e} a écrit : vous pouvez prendre cette demande d'ici ${l}`,
     titre: "Une entreprise a écrit",
-    preview: "Sans suite de votre part, Axion-IA.com s'en occupe : aucun reproche.",
+    preview: "Sans suite de votre part, Axion-IA.com s'en occupe ; ce n'est pas une sanction.",
     accepte: (e: string, lieu: string) =>
       `${e}${lieu ? ` (${lieu})` : ""} a accepté d'être rappelée.`,
-    besoin: (b: string) => `Besoin : ${finPhrase(b)}`,
-    jusqua: (l: string) => `Vous pouvez prendre cette demande jusqu'à ${l}.`,
+    jusqua: (l: string) => `Vous pouvez prendre cette demande d'ici ${l}.`,
     reste: (n: number) => `Il vous reste environ ${n} h.`,
-    sinon: "Si vous ne la prenez pas, Axion-IA.com s'en occupe ; ce n'est pas un reproche.",
+    sinon: "Si vous ne la prenez pas, Axion-IA.com s'en occupe ; ce n'est pas une sanction.",
     bouton: "Ouvrir la demande",
   },
   rappelOffre: {
-    objet: (e: string, l: string) => `L'offre pour ${e} se termine à ${l}`,
+    objet: (e: string, l: string) => `L'offre pour ${e} se termine ${l}`,
     titre: "Une offre se termine",
     preview: "Vous pouvez la prendre ou la laisser passer.",
     corps: (e: string, l: string) =>
-      `Vous avez choisi de recevoir un rappel. L'offre pour ${e} se termine à ${l}. Vous pouvez la prendre ou la laisser passer.`,
+      `Vous avez choisi de recevoir un rappel. L'offre pour ${e} se termine ${l}. Vous pouvez la prendre ou la laisser passer.`,
   },
   coordonnees: {
     objet: (e: string) => `Coordonnées ${de(e)}`,
     titre: "Coordonnées de l'entreprise",
     preview: "Ses coordonnées vous attendent dans votre espace.",
     corps: (e: string, l: string) =>
-      `Vous avez pris la demande de ${e}. Ses coordonnées sont dans votre espace. Vous pouvez l'appeler jusqu'à ${l}, puis noter ce qui s'est dit. L'entreprise vous est réservée quand vous déclarez lui avoir parlé.`,
+      `Vous avez pris la demande de ${e}. Ses coordonnées sont dans votre espace. Vous pouvez l'appeler d'ici ${l}, puis noter ce qui s'est dit. L'entreprise vous est réservée quand vous déclarez lui avoir parlé.`,
     bouton: "Voir les coordonnées",
   },
   rappeler: {
-    objet: (e: string, l: string) => `${e} : vous pouvez rappeler jusqu'à ${l}`,
+    objet: (e: string, l: string) => `${e} : vous pouvez rappeler d'ici ${l}`,
     titre: "Vous pouvez rappeler",
-    preview: "Ensuite, Axion-IA.com s'en occupe ; ce n'est pas un reproche.",
+    preview: "Ensuite, Axion-IA.com s'en occupe ; ce n'est pas une sanction.",
     corps: (e: string, l: string) =>
-      `Vous avez noté un essai sans réponse. Vous pouvez rappeler ${e} jusqu'à ${l}. Ensuite, Axion-IA.com s'en occupe ; ce n'est pas un reproche.`,
+      `Vous avez noté un essai sans réponse. Vous pouvez rappeler ${e} d'ici ${l}. Ensuite, Axion-IA.com s'en occupe ; ce n'est pas une sanction.`,
   },
   delaiFini: {
     objet: (e: string) => `Axion-IA.com s'occupe ${de(e)}`,
     titre: "Axion-IA.com s'occupe de la demande",
-    preview: "Ce n'est pas un reproche ; vos autres entreprises ne sont pas touchées.",
+    preview: "Ce n'est pas une sanction ; vos autres entreprises ne sont pas touchées.",
     corps: (e: string) =>
-      `Le délai pour ${e} est terminé. Axion-IA.com s'occupe de la demande. Ce n'est pas un reproche, et vos autres entreprises ne sont pas touchées. Vous aviez parlé au client ? Répondez à cet e-mail dans les 7 jours.`,
+      `Le délai pour ${e} est terminé. Axion-IA.com s'occupe de la demande. Ce n'est pas une sanction, et vos autres entreprises ne sont pas touchées. Vous aviez parlé au client ? Répondez à cet e-mail dans les 7 jours.`,
   },
   reservee: {
     objet: (e: string, d: string) => `${e} vous est réservée jusqu'au ${d}`,
@@ -157,7 +155,7 @@ export const COPY_APPEL = {
     titre: "Notre réponse sur l'appel que vous avez noté",
     preview: "Pas d'accord ? Écrivez-nous ; réponse sous 30 jours.",
     corps: (decision: string, motif: string) =>
-      `Notre réponse : ${finPhrase(decision)} Pourquoi : ${finPhrase(motif)} Vous n'êtes pas d'accord ? Écrivez-nous par retour de courrier électronique ; nous vous répondons sous 30 jours.`,
+      `Notre réponse : ${finPhrase(decision)} Pourquoi : ${finPhrase(motif)} Vous n'êtes pas d'accord ? Écrivez-nous en répondant à cet e-mail ; nous vous répondons sous 30 jours.`,
   },
   client: {
     objet: "Nous avons essayé de vous joindre",
@@ -222,10 +220,8 @@ export function DemandeAppelOffreEmail({ locale, payload }: Props) {
   const lieu = [borne(payload["secteur"], 80), borne(payload["departement"], 60)]
     .filter(Boolean)
     .join(", ");
-  // ⚠️ `besoin` part AVANT la prise de la demande : l'émetteur doit fournir un besoin DÉDUIT (une phrase
-  // courte qu'il a lui-même formulée), jamais le texte libre du client (un numéro ou une adresse saisis
-  // partiraient à l'apporteur avant qu'il ait pris la demande). Le gabarit ne peut pas le garantir.
-  const besoin = borne(payload["besoin"], 400);
+  // Le besoin libre du client n'est JAMAIS repris ici : il part avant la prise de la demande et peut porter un
+  // numéro ou une adresse. Un éventuel champ `besoin` dans une charge est ignoré.
   const reste = heuresRestantes(payload["limiteAt"]);
   const href = lienDemande(payload);
   return (
@@ -236,7 +232,6 @@ export function DemandeAppelOffreEmail({ locale, payload }: Props) {
       bouton={href ? { label: c.bouton, href } : null}
     >
       <Text style={para}>{c.accepte(e, lieu)}</Text>
-      {besoin ? <Text style={para}>{c.besoin(besoin)}</Text> : null}
       <Text style={para}>
         {c.jusqua(limite)}
         {reste !== null ? ` ${c.reste(reste)}` : ""}

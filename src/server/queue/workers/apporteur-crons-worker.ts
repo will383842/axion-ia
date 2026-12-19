@@ -491,6 +491,35 @@ async function passerReprise(job: Job<ApporteurCronJobData>): Promise<void> {
       erreurNeutre(err, "demandes-appel"),
     );
   }
+  // Rattrapage des e-mails d'appel jamais partis (processus mort entre la transaction et la mise en file). Éteint avec
+  // `equipe.garde_demandes`. Jamais bloquant : un échec est signalé (nom seulement) et le passage continue.
+  try {
+    const { passerRattrapageEmailsAppel } =
+      await import("@/server/equipe/demandes/rattrapage-emails-appel");
+    // Les abandons sont signalés par le passage lui-même, AVANT l'écriture de leur trace (aucun signalement perdu),
+    // avec leur propre plafond ; seuls les échecs ordinaires sont plafonnés ci-dessous.
+    const t = await passerRattrapageEmailsAppel(new Date(), undefined, {
+      signaler: (echec) =>
+        captureWorkerError("apporteur-crons", APPORTEUR_CRONS_QUEUE_NAME, job, echec),
+    });
+    if (t.rattrapes + t.abandons > 0 || t.interrompu) {
+      console.warn(
+        `[demandes-appel] e-mails d'appel : ${t.rattrapes} remis en file, ${t.abandons} abandonné(s)` +
+          (t.interrompu ? " — passage arrêté à sa borne de durée, repris au suivant" : ""),
+      );
+    }
+    for (const echec of t.echecs.slice(0, 3)) {
+      captureWorkerError("apporteur-crons", APPORTEUR_CRONS_QUEUE_NAME, job, echec);
+    }
+  } catch (err) {
+    console.error("[demandes-appel] rattrapage non terminé :", nomErreurNeutre(err));
+    captureWorkerError(
+      "apporteur-crons",
+      APPORTEUR_CRONS_QUEUE_NAME,
+      job,
+      erreurNeutre(err, "demandes-appel-rattrapage"),
+    );
+  }
   // Alertes internes du régime appel, APRÈS l'échéance et sa réparation : une panne ici n'arrête rien.
   try {
     const { passerAlertesAppel } = await import("@/server/equipe/demandes/alertes-appel");
@@ -502,6 +531,17 @@ async function passerReprise(job: Job<ApporteurCronJobData>): Promise<void> {
     }
   } catch (err) {
     console.error("[demandes-appel] alertes non terminées :", nomErreurNeutre(err));
+  }
+  // Résumé du jour des demandes : jours ouvrés, de 9 h à 12 h (Paris), une fois par jour. APRÈS les alertes d'appel,
+  // dans son propre try/catch : une panne ici n'arrête rien. Hors fenêtre, le module ne lit rien.
+  try {
+    const { passerResumeDuJour } = await import("@/server/equipe/demandes/resume-du-jour");
+    const r = await passerResumeDuJour(new Date());
+    if (r.statut === "envoye" || r.statut === "repli" || r.statut === "echec") {
+      console.warn(`[demandes-resume] ${r.statut}`);
+    }
+  } catch (err) {
+    console.error("[demandes-resume] non terminé :", nomErreurNeutre(err));
   }
   // Régime garde (lot L3) : rappel une heure avant, puis bascule « à appeler par nous ». Éteint par défaut
   // (`equipe.garde_demandes`) : le passage sort sans rien lire. Jamais bloquant pour la reprise habituelle.

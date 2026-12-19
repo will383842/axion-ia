@@ -2,6 +2,7 @@
 import { Feuille } from "../../_v10/blocs/Feuille";
 import { Cachés } from "./champs-appel";
 import { BoutonEnvoi } from "./IlotAppel";
+import { PiegeFeuille } from "./PiegeFeuille";
 import { TEXTES_APPEL } from "./textes-appel";
 
 const T = TEXTES_APPEL.formulaires;
@@ -18,7 +19,12 @@ export function FeuilleMessage({
   dossier?: { id: string; jeton: string } | undefined;
 }) {
   return (
-    <Feuille titre={T.message.titre} ouverture={T.message.titre} variante="lien">
+    <Feuille
+      titre={T.message.titre}
+      ouverture={T.message.titre}
+      variante="lien"
+      piege={<PiegeFeuille />}
+    >
       <form action={action} className="grid gap-5">
         <Cachés demandeId={demandeId} cleEnvoi={cleEnvoi} dossier={dossier} />
         <p className="text-[18px]">{T.message.phrase}</p>

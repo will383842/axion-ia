@@ -42,6 +42,11 @@ import {
   VERSION_CHARGE_APPEL,
 } from "@/lib/email/templates/demande-appel-noms";
 import { decryptPii } from "@/lib/pii-crypto";
+import {
+  MOTIF_ATTRIBUEE_PAR_AXION,
+  motifRetenueAppel,
+  type LigneRegleAppel,
+} from "@/server/email/motif-retenue-appel";
 import { CLES_EQUIPE, interrupteurEquipeActif, lireValeur } from "@/server/equipe/interrupteurs";
 import { CLE_CODE_SIGNATURE } from "@/server/email/code-en-file";
 import { CLE_DEPART_RELANCE, reponsesFormateurs } from "@/server/relances/reponses-formateurs";
@@ -733,27 +738,38 @@ async function adresseOpposee(job: JobAuDepart): Promise<boolean> {
  * Communs à A1 → A9 : interrupteur `equipe.garde_demandes` allumé, apporteur non opposé, apporteur actif
  * (contrat signé, ni résilié ni effacé, ni retrait ni préavis). Rend le motif, ou `null`.
  */
-async function motifCommunAppelApporteur(job: JobAuDepart): Promise<string | null> {
+async function motifCommunAppelApporteur(
+  job: JobAuDepart,
+  /** A9 seulement : l'annonce d'un fait acquis ne dépend pas de l'interrupteur ; tous les autres contrôles restent. */
+  sansInterrupteur = false,
+): Promise<string | null> {
   if (job.entityType !== "ApporteurReseau" || !job.entityId || !UUID_APPEL.test(job.entityId)) {
     chargeInconnue(job, "apporteur absent");
   }
-  const reglage = await prisma.siteSetting.findUnique({
-    where: { key: CLES_EQUIPE.gardeDemandes },
-    select: { value: true },
-  });
-  if (reglage === null || !lireValeur(reglage.value).actif) {
-    return "interrupteur « equipe.garde_demandes » éteint";
+  if (!sansInterrupteur) {
+    const reglage = await prisma.siteSetting.findUnique({
+      where: { key: CLES_EQUIPE.gardeDemandes },
+      select: { value: true },
+    });
+    if (reglage === null || !lireValeur(reglage.value).actif) {
+      return "interrupteur « equipe.garde_demandes » éteint";
+    }
   }
   if (await adresseOpposee(job)) return "l'apporteur s'est opposé aux e-mails";
+  return motifApporteurInactif(job.entityId);
+}
+
+/** Apporteur actif : contrat signé, ni résilié ni effacé, ni retrait ni préavis. Rend le motif, ou `null`. */
+async function motifApporteurInactif(apporteurId: string): Promise<string | null> {
   const a = await prisma.apporteurReseau.findUnique({
-    where: { id: job.entityId },
+    where: { id: apporteurId },
     select: { statut: true, resilieAt: true, effaceLe: true },
   });
   if (a === null || a.statut !== "signe" || a.resilieAt || a.effaceLe) {
     return "l'apporteur n'est plus actif";
   }
-  if (await aUnRetrait(job.entityId)) return "l'apporteur n'est plus actif (retrait)";
-  if (await aUnPreavis(job.entityId)) return "l'apporteur n'est plus actif (préavis)";
+  if (await aUnRetrait(apporteurId)) return "l'apporteur n'est plus actif (retrait)";
+  if (await aUnPreavis(apporteurId)) return "l'apporteur n'est plus actif (préavis)";
   return null;
 }
 
@@ -775,11 +791,12 @@ async function demandeAppel(demandeId: string) {
   });
 }
 
-/** Les deux dates désignent-elles le même instant ? */
-const memeInstant = (a: Date | null, b: Date | null): boolean =>
-  a !== null && b !== null && a.getTime() === b.getTime();
-
 type LigneDemande = NonNullable<Awaited<ReturnType<typeof demandeAppel>>>;
+
+/** La ligne et ce que porte le job, pour la règle partagée (`motif-retenue-appel.ts`). */
+function ligneDuJob(d: LigneDemande, job: JobAuDepart, limiteAt: Date | null): LigneRegleAppel {
+  return { ...d, apporteurAttendu: job.entityId ?? null, limiteCharge: limiteAt };
+}
 
 /** Étape propre à chaque gabarit, après les contrôles communs. `limiteAt` : celle de la charge. */
 type ReglePropre = (
@@ -787,70 +804,27 @@ type ReglePropre = (
   ctx: { job: JobAuDepart; demandeId: string; limiteAt: Date | null; maintenant: Date },
 ) => Promise<string | null> | string | null;
 
-/** Limite effective : la colonne si elle est posée, sinon celle de la charge ; aucune des deux : échec franc. */
-function limiteEffective(job: JobAuDepart, colonne: Date | null, charge: Date | null): Date {
-  const l = colonne ?? charge;
-  if (l === null) chargeInconnue(job, "heure limite absente");
-  return l;
-}
+/** Règle lue dans la ligne seule : celle du module pur, partagée avec le rattrapage. */
+const reglePartagee: ReglePropre = (d, { job, limiteAt, maintenant }) =>
+  motifRetenueAppel(job.template, ligneDuJob(d, job, limiteAt), maintenant);
 
-const reglesOffre: ReglePropre = (d, { job, limiteAt, maintenant }) => {
-  // A1, A2 : arrêt si la demande est prise, reprise, ou l'heure limite passée.
-  if (d.appelEtat !== null || d.appelPrisAt !== null) return "la demande a déjà été prise";
-  if (d.repriseAt !== null) return "la demande a été reprise par Axion-IA.com";
-  if (limiteEffective(job, d.gardeJusquAt, limiteAt).getTime() <= maintenant.getTime()) {
-    return "l'heure limite de l'offre est passée";
-  }
-  return null;
-};
-
-const reglesCoordonnees: ReglePropre = (d, { job, limiteAt, maintenant }) => {
-  // A3 : l'e-mail dit « vous avez pris la demande » : elle doit encore être à cet apporteur, prise, non reprise.
-  if (d.apporteurId !== job.entityId) return "l'apporteur n'est plus chargé de la demande";
-  if (d.appelPrisAt === null) return "la demande n'est pas prise";
-  if (d.repriseAt !== null) return "la demande a été reprise par Axion-IA.com";
-  return limiteEffective(job, d.appelJusquAt, limiteAt).getTime() <= maintenant.getTime()
-    ? "le délai est fini"
-    : null;
-};
-
-const reglesRappeler: ReglePropre = (d, { job, limiteAt, maintenant }) => {
-  if (d.appelContactId !== null) return "le contact est déclaré";
-  if (d.repriseAt !== null) return "la demande a été reprise par Axion-IA.com";
-  if (limiteAt === null) chargeInconnue(job, "heure limite absente");
-  if (d.appelEtat !== "essai") return "l'essai n'est plus en cours";
-  if (!memeInstant(d.appelJusquAt, limiteAt)) return "l'heure limite a changé";
-  if (limiteAt.getTime() <= maintenant.getTime()) return "l'heure limite est passée";
-  return null;
-};
-
-const reglesDelaiFini: ReglePropre = async (d, { job, demandeId }) => {
-  if (d.appelContactId !== null) return "le contact est déclaré";
+const reglesDelaiFini: ReglePropre = async (d, ctx) => {
+  const motif = reglePartagee(d, ctx);
+  if (motif !== null) return motif;
   const forcee = await prisma.apporteurAffectationForcee.findFirst({
-    where: { demandeId, apporteurId: job.entityId! },
+    where: { demandeId: ctx.demandeId, apporteurId: ctx.job.entityId! },
     select: { id: true },
   });
-  return forcee !== null ? "l'entreprise a été attribuée par Axion-IA.com" : null;
+  return forcee !== null ? MOTIF_ATTRIBUEE_PAR_AXION : null;
 };
 
-const reglesReservee: ReglePropre = (d, { job }) =>
-  d.apporteurId !== job.entityId
-    ? "l'apporteur n'est plus chargé de la demande"
-    : d.appelContactId === null || d.affectation !== "gardee"
-      ? "la réservation n'existe pas"
-      : null;
-
-const reglesReponse: ReglePropre = (d, { job }) =>
-  d.apporteurId !== job.entityId || d.affectation === "perdue"
-    ? "l'apporteur n'est plus chargé de la demande"
-    : null;
-
-const reglesAucune: ReglePropre = () => null;
-
-function lecteurApporteurAppel(regle: ReglePropre): LecteurAuDepart {
+function lecteurApporteurAppel(
+  regle: ReglePropre,
+  options: { sansInterrupteur?: boolean } = {},
+): LecteurAuDepart {
   return async (job) => {
     const { demandeId, limiteAt } = chargeAppel(job);
-    const commun = await motifCommunAppelApporteur(job);
+    const commun = await motifCommunAppelApporteur(job, options.sansInterrupteur === true);
     if (commun !== null) return commun;
     const d = await demandeAppel(demandeId);
     if (d === null) return "la demande n'existe plus";
@@ -872,7 +846,10 @@ const relireQuestionDeclaration: LecteurAuDepart = async (job) => {
   return ligne.controleAt !== null ? "la ligne est déjà tranchée" : null;
 };
 
-/** C2 (client) : interrupteur éteint, client opposé, contact déclaré, délai fini ou demande reprise. */
+/**
+ * C2 (client) : interrupteur éteint, client opposé, contact déclaré, délai fini, demande reprise, essai qui n'est plus en
+ * cours, ou apporteur chargé de la demande qui n'est plus actif.
+ */
 const relireClientEssai: LecteurAuDepart = async (job) => {
   const { demandeId, limiteAt } = chargeAppel(job);
   const reglage = await prisma.siteSetting.findUnique({
@@ -885,12 +862,9 @@ const relireClientEssai: LecteurAuDepart = async (job) => {
   if (await adresseOpposee(job)) return "le client s'est opposé aux sollicitations";
   const d = await demandeAppel(demandeId);
   if (d === null) return "la demande n'existe plus";
-  if (d.appelContactId !== null) return "le contact est déclaré";
-  if (d.repriseAt !== null) return "la demande a été reprise par Axion-IA.com";
-  if (limiteEffective(job, d.appelJusquAt, limiteAt).getTime() <= Date.now()) {
-    return "le délai est fini";
-  }
-  return null;
+  const motif = motifRetenueAppel(job.template, ligneDuJob(d, job, limiteAt), new Date());
+  if (motif !== null) return motif;
+  return motifApporteurInactif(d.apporteurId!);
 };
 
 /** Le registre : gabarit → lecteur d'état. */
@@ -923,14 +897,17 @@ export const RELECTURES_AU_DEPART: ReadonlyMap<string, LecteurAuDepart> = new Ma
   ["apporteur-page-invitation", relireInvitationPageRang0],
   ["devis-code-signature", relireCodeDevis],
   // Règle « appel réel » (lot S3) : dormants. Les noms viennent de `demande-appel-noms.ts`.
-  [NOMS_APPEL_APPORTEUR.offre, lecteurApporteurAppel(reglesOffre)],
-  [NOMS_APPEL_APPORTEUR.rappelOffre, lecteurApporteurAppel(reglesOffre)],
-  [NOMS_APPEL_APPORTEUR.coordonnees, lecteurApporteurAppel(reglesCoordonnees)],
-  [NOMS_APPEL_APPORTEUR.rappeler, lecteurApporteurAppel(reglesRappeler)],
+  [NOMS_APPEL_APPORTEUR.offre, lecteurApporteurAppel(reglePartagee)],
+  [NOMS_APPEL_APPORTEUR.rappelOffre, lecteurApporteurAppel(reglePartagee)],
+  [NOMS_APPEL_APPORTEUR.coordonnees, lecteurApporteurAppel(reglePartagee)],
+  [NOMS_APPEL_APPORTEUR.rappeler, lecteurApporteurAppel(reglePartagee)],
   [NOMS_APPEL_APPORTEUR.delaiFini, lecteurApporteurAppel(reglesDelaiFini)],
-  [NOMS_APPEL_APPORTEUR.reservee, lecteurApporteurAppel(reglesReservee)],
-  [NOMS_APPEL_APPORTEUR.reponse, lecteurApporteurAppel(reglesReponse)],
-  [NOMS_APPEL_APPORTEUR.attribuee, lecteurApporteurAppel(reglesAucune)],
+  [NOMS_APPEL_APPORTEUR.reservee, lecteurApporteurAppel(reglePartagee)],
+  [NOMS_APPEL_APPORTEUR.reponse, lecteurApporteurAppel(reglePartagee)],
+  [
+    NOMS_APPEL_APPORTEUR.attribuee,
+    lecteurApporteurAppel(reglePartagee, { sansInterrupteur: true }),
+  ],
   [NOM_APPEL_QUESTION_DECLARATION, relireQuestionDeclaration],
   [NOM_APPEL_CLIENT_ESSAI, relireClientEssai],
 ]);

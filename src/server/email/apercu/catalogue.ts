@@ -762,9 +762,9 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   "demande-appel-offre": {
     categorie: "recrutement",
     quand:
-      "Une entreprise écrit et accepte d'être rappelée : offre jusqu'à l'heure limite (A1) — règle « appel réel », aucun émetteur : rien ne part",
+      "Une entreprise écrit et accepte d'être rappelée : offre jusqu'à l'heure limite (A1) — émis seulement sous la règle « appel réel » : interrupteur éteint, rien ne part",
     destinataire: "le collaborateur concerné",
-    source: null,
+    source: "server/equipe/demandes/emetteurs-appel.ts",
   },
   "demande-appel-rappel-offre": {
     categorie: "recrutement",
@@ -776,44 +776,44 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   "demande-appel-coordonnees": {
     categorie: "recrutement",
     quand:
-      "Le collaborateur a pris la demande : ses coordonnées sont dans son espace (A3) — règle « appel réel », aucun émetteur : rien ne part",
+      "Le collaborateur a pris la demande : ses coordonnées sont dans son espace (A3) — émis seulement sous la règle « appel réel » : interrupteur éteint, rien ne part",
     destinataire: "le collaborateur concerné",
-    source: null,
+    source: "server/equipe/demandes/emetteurs-appel.ts",
   },
   "demande-appel-rappeler": {
     categorie: "recrutement",
     quand:
-      "Un essai sans réponse est noté : il peut rappeler jusqu'à l'heure limite (A5) — règle « appel réel », aucun émetteur : rien ne part",
+      "Un essai sans réponse est noté : il peut rappeler jusqu'à l'heure limite (A5) — émis seulement sous la règle « appel réel » : interrupteur éteint, rien ne part",
     destinataire: "le collaborateur concerné",
-    source: null,
+    source: "server/equipe/demandes/emetteurs-appel.ts",
   },
   "demande-appel-delai-fini": {
     categorie: "recrutement",
     quand:
-      "Le délai est terminé : Axion-IA.com s'occupe de la demande (A6) — règle « appel réel », aucun émetteur : rien ne part",
+      "Le délai est terminé : Axion-IA.com s'occupe de la demande (A6) — émis seulement sous la règle « appel réel » : interrupteur éteint, rien ne part",
     destinataire: "le collaborateur concerné",
-    source: null,
+    source: "server/equipe/demandes/emetteurs-appel.ts",
   },
   "demande-appel-reservee": {
     categorie: "recrutement",
     quand:
-      "L'appel est noté : l'entreprise est réservée (A7) — règle « appel réel », aucun émetteur : rien ne part",
+      "L'appel est noté : l'entreprise est réservée (A7) — émis seulement sous la règle « appel réel » : interrupteur éteint, rien ne part",
     destinataire: "le collaborateur concerné",
-    source: null,
+    source: "server/equipe/demandes/emetteurs-appel.ts",
   },
   "demande-appel-reponse": {
     categorie: "recrutement",
     quand:
-      "L'entreprise a répondu au message (A8) — règle « appel réel », aucun émetteur : rien ne part",
+      "L'entreprise a répondu au message (A8) — émis seulement sous la règle « appel réel » : interrupteur éteint, rien ne part",
     destinataire: "le collaborateur concerné",
-    source: null,
+    source: "server/equipe/demandes/emetteurs-appel.ts",
   },
   "demande-appel-attribuee": {
     categorie: "recrutement",
     quand:
-      "Axion-IA.com attribue l'entreprise au collaborateur (A9) — règle « appel réel », aucun émetteur : rien ne part",
+      "Axion-IA.com attribue l'entreprise au collaborateur (A9) — émis seulement sous la règle « appel réel » : interrupteur éteint, rien ne part",
     destinataire: "le collaborateur concerné",
-    source: null,
+    source: "server/equipe/demandes/emetteurs-appel.ts",
   },
   "demande-appel-question-declaration": {
     categorie: "recrutement",
@@ -832,9 +832,9 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   "demande-appel-client-essai": {
     categorie: "recrutement",
     quand:
-      "Le collaborateur a essayé de joindre le client (C2) — règle « appel réel », aucun émetteur : rien ne part",
+      "Le collaborateur a essayé de joindre le client (C2) — émis seulement sous la règle « appel réel » : interrupteur éteint, rien ne part",
     destinataire: "le client",
-    source: null,
+    source: "server/equipe/demandes/emetteurs-appel.ts",
   },
   "entreprise-demande-page-relance": {
     categorie: "commerce",

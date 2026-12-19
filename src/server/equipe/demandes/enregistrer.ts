@@ -74,6 +74,7 @@ async function informer(
   avenantPageId: string | null,
   maintenant: Date,
   garde?: IssuePoseGarde,
+  regimeLigne: string | null = null,
 ): Promise<boolean> {
   if (
     motif !== "avec_coordonnees" &&
@@ -93,6 +94,7 @@ async function informer(
         siret: args.siret,
         informe: motif,
         avenantPageId,
+        regime: regimeLigne,
       },
       {
         contact: args.contact,
@@ -254,7 +256,16 @@ export async function enregistrerDemandePage(
       garde = await effacerRegime(ligne.id);
     }
     return {
-      informe: await informer(ligne.id, membre, args, motif, avenantPageId, maintenant, garde),
+      informe: await informer(
+        ligne.id,
+        membre,
+        args,
+        motif,
+        avenantPageId,
+        maintenant,
+        garde,
+        appelV4 ? REGIME_APPEL_V4 : null,
+      ),
       avecCoordonnees,
     };
   } catch (err) {
