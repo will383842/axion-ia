@@ -47,7 +47,14 @@ import {
  * range écrit « entre 1 900 et … € » où le « € » est porté par le 2e membre.
  */
 export type PriceTokenMode =
-  "full" | "flat" | "onsite" | "range" | "from" | "entry" | "compact" | "num";
+  | "full"
+  | "flat"
+  | "onsite"
+  | "range"
+  | "from"
+  | "entry"
+  | "compact"
+  | "num";
 
 const VALID_MODES: ReadonlySet<string> = new Set<PriceTokenMode>([
   "full",
@@ -90,7 +97,8 @@ export function hasLabelToken(text: string): boolean {
  * qu'un `priceFlat`). On garde la distinction pour formater au plus juste.
  */
 type RegistryEntry =
-  { kind: "tier"; tier: PricingTier } | { kind: "subTier"; subTier: PricingSubTier };
+  | { kind: "tier"; tier: PricingTier }
+  | { kind: "subTier"; subTier: PricingSubTier };
 
 /**
  * Registre `id → entrée`, construit une seule fois en aplatissant
@@ -336,6 +344,18 @@ export function collapsePriceProseDuplicates(text: string): string {
   );
 }
 
+/**
+ * Le jeton rend déjà « HT » : une phrase qui l'ajoute derrière se lisait
+ * « 1 490 € HT, HT, TVA en sus ». On retire la répétition au rendu, ce qui couvre
+ * aussi les contenus déjà en base.
+ */
+function retirerHtRepete(text: string): string {
+  return text
+    .replace(/(€\s*HT)\s*\(HT\)/g, "$1")
+    .replace(/(€\s*HT\s*\()HT\s*,\s*/g, "$1")
+    .replace(/(€\s*HT)(?:\s*,)?\s+HT(?!\p{L})/gu, "$1");
+}
+
 /** Options de `resolvePriceTokens`. */
 export interface OptionsResolutionPrix {
   /**
@@ -373,7 +393,7 @@ export function resolvePriceTokens(
     }
     return renderEntry(entry, mode, locale, masquer);
   });
-  return recollerSurDevis(resolu, locale);
+  return recollerSurDevis(retirerHtRepete(resolu), locale);
 }
 
 /** Nom d'affichage SSOT d'une entrée registre selon la locale. */
