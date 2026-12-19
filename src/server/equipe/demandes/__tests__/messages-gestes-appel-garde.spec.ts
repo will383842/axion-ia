@@ -1,8 +1,8 @@
 /**
  * @vitest-environment node
  */
-// Gardes des messages d'appel, sans base : le délai fini exige « reprise » ET « échue » ; une réservation du message
-// posée dans la transaction est menée à son terme même si l'interrupteur s'éteint juste après.
+// Gardes des messages d'appel, sans base : le délai fini exige « reprise » ET « échue »
+// (l'essai noté ne met jamais le message au client en file : seul le clic de l'apporteur le fait).
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const m = vi.hoisted(() => ({
@@ -83,29 +83,26 @@ describe("e-mail « délai fini »", () => {
   });
 });
 
-describe("essai noté : interrupteur éteint juste après la transaction", () => {
-  const entree = (messageReserveAt: Date | null) => ({
+describe("essai noté : jamais de message au client", () => {
+  const entree = {
     demandeId: ID,
     apporteurId: ID,
     submissionId: SOUMISSION,
     numero: 1,
     limite: new Date(Date.now() + 3_600_000),
     maintenant: new Date(),
-    messageReserveAt,
+  };
+
+  it("interrupteur allumé : le rappel à l'apporteur part, aucune mise en file du message au client", async () => {
+    m.actif.mockResolvedValue(true);
+    m.ligne.mockResolvedValue(ligne({ appelEtat: "essai", repriseAt: null }));
+    await apresEssai(entree);
+    expect(m.enfiler).not.toHaveBeenCalled();
   });
 
-  it("réservation posée : le message part quand même, sans rappel ni information", async () => {
+  it("interrupteur éteint : rien ne part", async () => {
     m.actif.mockResolvedValue(false);
-    const reserve = new Date();
-    m.ligne.mockResolvedValue(ligne({ appelEtat: "essai", repriseAt: null, c2DemandeAt: reserve }));
-    await apresEssai(entree(reserve));
-    expect(m.enfiler).toHaveBeenCalledTimes(1);
-    expect(m.envoyer).not.toHaveBeenCalled();
-  });
-
-  it("aucune réservation : rien ne part", async () => {
-    m.actif.mockResolvedValue(false);
-    await apresEssai(entree(null));
+    await apresEssai(entree);
     expect(m.enfiler).not.toHaveBeenCalled();
     expect(m.envoyer).not.toHaveBeenCalled();
   });

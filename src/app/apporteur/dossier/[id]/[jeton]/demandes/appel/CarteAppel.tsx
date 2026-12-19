@@ -41,7 +41,7 @@ function Coordonnees({ v }: { v: VueAppel }) {
       {c.entreprise ? <p className="text-fg font-extrabold">{c.entreprise}</p> : null}
       {c.contact ? <p>{c.contact}</p> : null}
       {c.ville ? <p>{c.ville}</p> : null}
-      {tel && !v.lien.appeler ? <p>{numeroGroupe(tel)}</p> : null}
+      {tel && !v.lien.appeler && !v.sansTelephone ? <p>{numeroGroupe(tel)}</p> : null}
       {c.email ? <p>{c.email}</p> : null}
       {c.message ? (
         <p className="text-fg-soft">
@@ -135,6 +135,7 @@ export function CarteAppel({
       <>
         <Coordonnees v={v} />
         {v.etat === "pris" && v.fin ? <p className="text-fg font-bold">{T.prisLigne}</p> : null}
+        {v.sansTelephone ? <p>{T.sansTelephone}</p> : null}
         {v.essai === "premier_avant" && v.fin ? (
           <p className="text-fg font-bold">
             {T.essai1(v.fin)}
@@ -161,6 +162,16 @@ export function CarteAppel({
           >
             <span aria-hidden="true">☎</span> {T.appeler}{" "}
             {numeroGroupe(v.coordonnees?.telephone ?? "")}
+          </a>
+        </Secondaire>
+      ) : null}
+      {v.lien.ecrire ? (
+        <Secondaire>
+          <a
+            href={v.lien.ecrire}
+            className={`text-terracotta-deep inline-flex min-h-[48px] items-center gap-2 font-bold underline underline-offset-4 ${FOCUS}`}
+          >
+            <span aria-hidden="true">✉</span> {T.ecrire}
           </a>
         </Secondaire>
       ) : null}

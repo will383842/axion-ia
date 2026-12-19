@@ -361,21 +361,18 @@ describe.skipIf(!jetable)("messages des gestes d'appel sur Postgres réel", () =
   // ─────────────── ESSAI ───────────────
 
   describe("essai", () => {
-    it("rappel à l'apporteur, message au client UNE fois, information « essai 1 sur 2 » puis « essai 2 sur 2 »", async () => {
+    it("rappel à l'apporteur, AUCUN message au client, information « essai 1 sur 2 » puis « essai 2 sur 2 »", async () => {
       const a = await apporteur();
       const id = await option(a);
       const avant = new Date();
       expect((await moteur().noterEssai(essai(id, a, 0))).ok).toBe(true);
       const l1 = await lire(id);
-      expect(l1.c2DemandeAt).not.toBeNull();
-      expect(l1.c2EnvoyeAt).not.toBeNull();
+      expect(l1.c2DemandeAt).toBeNull();
+      expect(l1.c2EnvoyeAt).toBeNull();
       expect(mailsDe("demande-appel-rappeler").map((m) => m.jobId)).toEqual([
         `demande-appel-rappeler-${id}-1`,
       ]);
-      const client = mailsDe("demande-appel-client-essai");
-      expect(client).toHaveLength(1);
-      expect(client[0]!.jobId).toBe(`demande-appel-client-essai-${id}`);
-      expect(client[0]!.to).toBe(CLIENT_EMAIL);
+      expect(mailsDe("demande-appel-client-essai")).toHaveLength(0);
       expect(infos[0]!.cle).toBe(`appel-info-essai-${id}-1`);
       expect(infos[0]!.silencieux).toBe(true);
       const limite = limiteTexte(l1.appelJusquAt!, avant);
@@ -396,7 +393,16 @@ describe.skipIf(!jetable)("messages des gestes d'appel sur Postgres réel", () =
         `demande-appel-rappeler-${id}-1`,
         `demande-appel-rappeler-${id}-2`,
       ]);
-      expect(mailsDe("demande-appel-client-essai")).toHaveLength(1);
+      expect(mailsDe("demande-appel-client-essai")).toHaveLength(0);
+      // Le bouton « demander le message » envoie, une seule fois.
+      expect(await moteur().demanderMessage({ demandeId: id, apporteurId: a })).toMatchObject({
+        ok: true,
+        fait: "message",
+      });
+      const client = mailsDe("demande-appel-client-essai");
+      expect(client).toHaveLength(1);
+      expect(client[0]!.jobId).toBe(`demande-appel-client-essai-${id}`);
+      expect(client[0]!.to).toBe(CLIENT_EMAIL);
       expect(infos.map((i) => i.cle)).toEqual([
         `appel-info-essai-${id}-1`,
         `appel-info-essai-${id}-2`,
@@ -413,7 +419,7 @@ describe.skipIf(!jetable)("messages des gestes d'appel sur Postgres réel", () =
       ]);
       expect(r.filter((x) => x.ok)).toHaveLength(1);
       expect(mailsDe("demande-appel-rappeler")).toHaveLength(1);
-      expect(mailsDe("demande-appel-client-essai")).toHaveLength(1);
+      expect(mailsDe("demande-appel-client-essai")).toHaveLength(0);
       expect(infos).toHaveLength(1);
     });
 
@@ -424,7 +430,7 @@ describe.skipIf(!jetable)("messages des gestes d'appel sur Postgres réel", () =
       expect((await moteur().noterEssai(e)).ok).toBe(true);
       expect(await moteur().noterEssai(e)).toEqual({ ok: true, fait: "essai", deja: true });
       expect(mailsDe("demande-appel-rappeler")).toHaveLength(1);
-      expect(mailsDe("demande-appel-client-essai")).toHaveLength(1);
+      expect(mailsDe("demande-appel-client-essai")).toHaveLength(0);
       expect(infos).toHaveLength(1);
     });
 
@@ -449,11 +455,12 @@ describe.skipIf(!jetable)("messages des gestes d'appel sur Postgres réel", () =
       expect((await lire(id)).c2DemandeAt).toBeNull();
     });
 
-    it("file REFUSÉE pour le client : c2_envoye_at reste vide, la réservation est levée, le geste réussit", async () => {
+    it("file REFUSÉE pour le client (au clic) : c2_envoye_at reste vide, la réservation est levée, le geste réussit", async () => {
       const a = await apporteur();
       const id = await option(a);
-      file.mode = "refuse";
       expect((await moteur().noterEssai(essai(id, a, 0))).ok).toBe(true);
+      file.mode = "refuse";
+      expect((await moteur().demanderMessage({ demandeId: id, apporteurId: a })).ok).toBe(true);
       const l = await lire(id);
       expect(l.appelEtat).toBe("essai");
       expect(l.c2EnvoyeAt).toBeNull();
@@ -461,11 +468,12 @@ describe.skipIf(!jetable)("messages des gestes d'appel sur Postgres réel", () =
       expect(mailsDe("demande-appel-client-essai")).toHaveLength(0);
     });
 
-    it("file qui LÈVE : le geste réussit quand même, c2_envoye_at reste vide", async () => {
+    it("file qui LÈVE (au clic) : le geste réussit quand même, c2_envoye_at reste vide", async () => {
       const a = await apporteur();
       const id = await option(a);
-      file.mode = "leve";
       expect((await moteur().noterEssai(essai(id, a, 0))).ok).toBe(true);
+      file.mode = "leve";
+      expect((await moteur().demanderMessage({ demandeId: id, apporteurId: a })).ok).toBe(true);
       const l = await lire(id);
       expect(l.c2EnvoyeAt).toBeNull();
       expect(l.c2DemandeAt).toBeNull();

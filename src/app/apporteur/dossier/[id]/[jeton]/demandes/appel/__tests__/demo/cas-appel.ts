@@ -33,6 +33,7 @@ const base: AppelEspace = {
   messageClientAt: null,
   rendezVousAt: null,
   contact: null,
+  rappelSouhaite: true,
 };
 
 export const CAS_APPEL = {

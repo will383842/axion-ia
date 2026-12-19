@@ -423,6 +423,7 @@ export async function lireDemandesPourEspace(
         promesseClientAt: l.promesseClientAt,
         journal: journalAppel.get(l.id) ?? null,
         reserveeJusqua: reservationsAppel.get(l.id) ?? null,
+        rappelSouhaite: avecCoordonnees && l.rappelSouhaite === true,
         pause: pausesAppel === "toutes" ? true : l.memberId !== null && pausesAppel.has(l.memberId),
       },
       maintenant,
