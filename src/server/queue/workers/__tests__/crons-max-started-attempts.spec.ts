@@ -27,6 +27,8 @@ const WORKERS = [
   "keyword-opportunity-detector",
   "content-psi-monitor-worker",
   "seo-pilotage-worker",
+  "retention-purge-worker",
+  "calendly-poll-worker",
 ] as const;
 
 describe("workers de cron — maxStartedAttempts", () => {

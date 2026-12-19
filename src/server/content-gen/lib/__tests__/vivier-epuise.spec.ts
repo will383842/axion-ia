@@ -103,3 +103,34 @@ describe("câblage dans content-gen-worker.ts", () => {
     );
   });
 });
+
+import {
+  filtreVivierVideAujourdhui,
+  sansTypeBloque,
+  typeBloqueParVivierVide,
+  MESSAGE_VIVIER_EPUISE as MSG_F120,
+} from "../vivier-epuise";
+
+describe("F120 — fonctions pures du vivier vide côté orchestrateur", () => {
+  it("retire blog_article seulement quand le vivier est vide", () => {
+    const poids = { blog_article: 70, guide_pilier: 30 };
+    expect(sansTypeBloque(poids, true)).toEqual({ guide_pilier: 30 });
+    expect(sansTypeBloque(poids, false)).toEqual(poids);
+    expect(poids).toEqual({ blog_article: 70, guide_pilier: 30 });
+  });
+  it("ne bloque que blog_article", () => {
+    expect(typeBloqueParVivierVide("blog_article", true)).toBe(true);
+    expect(typeBloqueParVivierVide("blog_article", false)).toBe(false);
+    expect(typeBloqueParVivierVide("guide_pilier", true)).toBe(false);
+  });
+  it("le filtre vise la campagne, le message exact et le jour", () => {
+    const d = new Date("2026-12-19T00:00:00Z");
+    expect(filtreVivierVideAujourdhui("c1", d)).toEqual({
+      campaignId: "c1",
+      contentType: "blog_article",
+      status: "cancelled",
+      errorMessage: MSG_F120,
+      createdAt: { gte: d },
+    });
+  });
+});

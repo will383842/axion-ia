@@ -405,7 +405,7 @@ describe("Orchestrator — per-campaign dailyArticles budget (Phase 4)", () => {
     expect(cityGenerationOrderFindManyMock).not.toHaveBeenCalled();
   });
 
-  it("P5: villeScopeMode=global_queue sans anchors → query CityGenerationOrder", async () => {
+  it("P5: villeScopeMode=global_queue sans anchors → aucune ville (plus de top-200 automatique)", async () => {
     const campaign = makeCampaign({
       villeScopeMode: "global_queue",
       customVilleSlugs: [],
@@ -422,13 +422,13 @@ describe("Orchestrator — per-campaign dailyArticles budget (Phase 4)", () => {
     const fn = getProcessor();
     await fn(MOCK_JOB);
 
-    expect(cityGenerationOrderFindManyMock).toHaveBeenCalled();
+    expect(cityGenerationOrderFindManyMock).not.toHaveBeenCalled();
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const createArg: any = contentGenJobCreateMock.mock.calls[0]?.[0];
-    expect(["marseille", "toulouse"]).toContain(createArg?.data?.anchorVilleSlug);
+    expect(createArg?.data?.anchorVilleSlug ?? null).toBeNull();
   });
 
-  it("national sans ancres → file globale des villes (« partout en France »)", async () => {
+  it("national sans ancres → aucune ville, article national", async () => {
     const campaign = makeCampaign({
       villeScopeMode: "global_queue",
       customVilleSlugs: [],
@@ -445,9 +445,9 @@ describe("Orchestrator — per-campaign dailyArticles budget (Phase 4)", () => {
     const fn = getProcessor();
     await fn(MOCK_JOB);
 
-    expect(cityGenerationOrderFindManyMock).toHaveBeenCalled();
+    expect(cityGenerationOrderFindManyMock).not.toHaveBeenCalled();
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const createArg: any = contentGenJobCreateMock.mock.calls[0]?.[0];
-    expect(["marseille", "toulouse"]).toContain(createArg?.data?.anchorVilleSlug);
+    expect(createArg?.data?.anchorVilleSlug ?? null).toBeNull();
   });
 });

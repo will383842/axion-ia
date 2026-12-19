@@ -122,6 +122,12 @@ export interface SelectKeywordOptions {
    * mot-clé rendu lui est attribué dans le cache du processus.
    */
   readonly jobId?: string;
+  /**
+   * F117b — appelé avec l'erreur quand la lecture en base échoue (le repli géo/mémoire
+   * s'applique quand même). Permet à l'appelant de distinguer « vivier vide » de « base
+   * en panne » quand rien n'est rendu. Jamais appelé si la base répond (même vide).
+   */
+  readonly surErreurBase?: (e: unknown) => void;
 }
 
 interface AtomicSelectResult {
@@ -164,7 +170,7 @@ export interface SelectedKeyword {
 export async function selectKeywordRich(
   options: SelectKeywordOptions,
 ): Promise<SelectedKeyword | null> {
-  const { vertical, campaignId, city, rotationSeed, jobId } = options;
+  const { vertical, campaignId, city, rotationSeed, jobId, surErreurBase } = options;
 
   // ⚠️ Fix 2026-08-15 — le mode géo était placé ICI, AVANT la base, et il
   // court-circuitait donc le vivier pour TOUT job portant une ville.
@@ -297,8 +303,14 @@ export async function selectKeywordRich(
       );
     }
     // DB vide pour cette vertical → fallback géo puis in-memory.
-  } catch {
+  } catch (e) {
     // DB unavailable (build SSG, tests, bootstrap) → fallback géo puis in-memory.
+    // F117b : l'erreur est signalée à l'appelant, qui décide (le repli ne change pas).
+    try {
+      surErreurBase?.(e);
+    } catch {
+      // un signal défaillant ne doit jamais casser la sélection
+    }
   }
 
   // 2. REPLI géo — le vivier est épuisé (ou injoignable) pour cette verticale.
