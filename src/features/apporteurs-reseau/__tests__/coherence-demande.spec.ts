@@ -1,7 +1,37 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const signaler = vi.hoisted(() => vi.fn());
-const sentry = vi.hoisted(() => ({ captureMessage: vi.fn(), captureException: vi.fn() }));
+const recoupement = vi.hoisted(() => ({ panne: false }));
+const evenementFinal = vi.hoisted(() => ({
+  valeur: undefined as Record<string, unknown> | undefined,
+}));
+const sentry = vi.hoisted(() => {
+  const scope = {
+    processeurs: [] as Array<(e: Record<string, unknown>) => Record<string, unknown>>,
+    setUser: vi.fn(),
+    addEventProcessor(f: (e: Record<string, unknown>) => Record<string, unknown>) {
+      scope.processeurs.push(f);
+    },
+  };
+  return {
+    scope,
+    captureMessage: vi.fn((..._a: unknown[]) => {
+      // Événement tel qu'il serait porté par la requête de la console, puis passé aux processeurs du scope.
+      let e: Record<string, unknown> = {
+        message: "coherence meme-siren",
+        request: { data: { nom: "Dupont", siret: "11111111100022" } },
+        user: { email: "x@exemple.fr" },
+      };
+      for (const f of scope.processeurs) e = f(e);
+      evenementFinal.valeur = e;
+    }),
+    captureException: vi.fn(),
+    withScope: vi.fn((f: (s: typeof scope) => void) => {
+      scope.processeurs = [];
+      f(scope);
+    }),
+  };
+});
 vi.mock("@sentry/nextjs", () => sentry);
 vi.mock("../signaler", () => ({ signalerErreurReseau: signaler }));
 vi.mock("@/lib/pii-crypto", () => ({
@@ -9,6 +39,17 @@ vi.mock("@/lib/pii-crypto", () => ({
   encryptPii: (v: string) => v,
 }));
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
+vi.mock("@/server/equipe/demandes/recoupement-apporteur", async (importOriginal) => {
+  const reel =
+    await importOriginal<typeof import("@/server/equipe/demandes/recoupement-apporteur")>();
+  return {
+    ...reel,
+    recouperApporteur: (...a: Parameters<typeof reel.recouperApporteur>) => {
+      if (recoupement.panne) throw new Error("panne du recoupement");
+      return reel.recouperApporteur(...a);
+    },
+  };
+});
 
 import {
   estCoordonneeDeLApporteur,
@@ -20,8 +61,11 @@ import { hashEmailForLookup } from "@/lib/security/email-hash";
 describe("cohérence des demandes", () => {
   beforeEach(() => {
     signaler.mockReset();
-    sentry.captureMessage.mockReset();
+    sentry.captureMessage.mockClear();
     sentry.captureException.mockReset();
+    sentry.withScope.mockClear();
+    recoupement.panne = false;
+    evenementFinal.valeur = undefined;
   });
 
   it("refus par e-mail : majuscules et espaces ignorés", () => {
@@ -88,5 +132,21 @@ describe("cohérence des demandes", () => {
       throw new Error("panne");
     });
     expect(estEntrepriseDeLApporteur({ siren: "111111111" }, "11111111100022")).toBe(true);
+  });
+
+  it("panne du calcul : la déclaration passe et l'erreur est remontée à l'équipe", () => {
+    recoupement.panne = true;
+    expect(estEntrepriseDeLApporteur({ siren: "111111111" }, "11111111100022")).toBe(false);
+    expect(sentry.captureException).toHaveBeenCalledTimes(1);
+    expect(sentry.captureMessage).not.toHaveBeenCalled();
+  });
+
+  it("l'événement émis ne porte ni requête ni utilisateur", () => {
+    expect(estEntrepriseDeLApporteur({ siren: "111111111" }, "11111111100022")).toBe(true);
+    expect(sentry.withScope).toHaveBeenCalledTimes(1);
+    expect(sentry.scope.setUser).toHaveBeenCalledWith(null);
+    expect(evenementFinal.valeur).toBeDefined();
+    expect(evenementFinal.valeur).not.toHaveProperty("request");
+    expect(evenementFinal.valeur).not.toHaveProperty("user");
   });
 });

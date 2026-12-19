@@ -305,7 +305,12 @@ export function estCoordonneeDeLApporteur(
  * Même SIREN que l'entreprise de l'apporteur (SIREN lu côté serveur sur sa fiche, jamais dans le formulaire).
  * Le refus est un cas attendu, pas une panne : trace interne de niveau info, code seul, aucun numéro,
  * aucune donnée de personne, et jamais une erreur Sentry. La décision est calculée hors de toute trace :
- * une panne de la trace ne lève jamais le refus.
+ * une panne de la trace ne lève jamais le refus. La trace est émise dans un scope isolé qui retire la
+ * requête et l'utilisateur de l'événement (saisie de rattrapage de la console comprise).
+ *
+ * Choix assumé, ouvert en cas de panne : si le calcul du recoupement lui-même lève, la déclaration PASSE
+ * (rien n'est refusé sur une panne) et l'erreur est remontée à l'équipe (captureException, sans donnée de
+ * personne). Figé par un test : il rougit si ce `return false` devient `return true`.
  */
 export function estEntrepriseDeLApporteur(
   apporteur: { siren: string | null },
@@ -318,14 +323,27 @@ export function estEntrepriseDeLApporteur(
       presentee: { emailHash: null, telephone: null, siren: siret },
     });
     refus = r.certain.includes("meme-siren");
-  } catch {
+  } catch (e) {
+    try {
+      Sentry.captureException(e, { tags: { coherence_demande: "panne-recoupement" } });
+    } catch {
+      // Remontée à l'équipe : jamais bloquante.
+    }
     return false;
   }
   if (refus) {
     try {
-      Sentry.captureMessage("coherence meme-siren", {
-        level: "info",
-        tags: { coherence_demande: "meme-siren" },
+      Sentry.withScope((scope) => {
+        scope.setUser(null);
+        scope.addEventProcessor((evenement) => {
+          delete evenement.request;
+          delete evenement.user;
+          return evenement;
+        });
+        Sentry.captureMessage("coherence meme-siren", {
+          level: "info",
+          tags: { coherence_demande: "meme-siren" },
+        });
       });
     } catch {
       // Trace interne : jamais bloquante, le refus est maintenu.
