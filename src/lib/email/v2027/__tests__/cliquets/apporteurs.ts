@@ -22,7 +22,7 @@ export const CLIQUET_APPORTEURS: CliquetFamille = {
     opposition: [],
     budgetLiens: [],
     // objet de plus de 60 caractères (texte du gabarit, inchangé par la refonte visuelle)
-    objetTrop60: ["apporteur-apres-echange", "garde-collaborateur-arrivee"],
+    objetTrop60: ["apporteur-apres-echange"],
     objetDiagnosticIA: [],
   },
 };
