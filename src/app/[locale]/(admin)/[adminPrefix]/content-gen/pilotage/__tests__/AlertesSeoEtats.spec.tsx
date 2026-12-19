@@ -46,6 +46,8 @@ describe("AlertesSeoEtats", () => {
     render(<AlertesSeoEtats lignes={lignes} />);
     fireEvent.click(screen.getByRole("button", { name: "Vue" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Droits insuffisants");
+    // Le bouton reste désactivé tant que le premier envoi n'est pas soldé : un clic trop tôt est perdu.
+    await waitFor(() => expect(screen.getByRole("button", { name: "Vue" })).toBeEnabled());
     marquer.mockRejectedValueOnce(new Error("réseau"));
     fireEvent.click(screen.getByRole("button", { name: "Vue" }));
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("a échoué"));

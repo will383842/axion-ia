@@ -5,7 +5,7 @@ import { INTERRUPTEUR_ALT_IMAGE, altImageDescriptif } from "./alt-image-io";
 
 const ALLUME = { CONTENT_CHAINE_EDITORIALE: "true", CONTENT_CHAINE_ROLE_ALT: "true" };
 const base = {
-  altActuel: "a laptop on a desk",
+  altActuel: "Un ordinateur posé sur un bureau",
   titre: "Piloter ses tâches",
   jobId: "j1",
   contentType: "blog_article",
@@ -70,5 +70,61 @@ describe("altImageDescriptif : repli sur l'alt actuel, jamais bloquant", () => {
       },
     });
     expect(r).toBe(base.altActuel);
+  });
+
+  describe("F122 : activé par défaut quand l'alt du fournisseur est anglais", () => {
+    const anglais = { ...base, altActuel: "a man sitting at a desk with a laptop" };
+
+    it("alt anglais, aucun interrupteur posé : un seul appel, alt français", async () => {
+      const appel = appelOk();
+      const r = await altImageDescriptif(anglais, { env: {}, creerAppel: () => appel });
+      expect(r).toBe("Ordinateur portable sur un bureau");
+      expect(appel).toHaveBeenCalledTimes(1);
+    });
+
+    it("alt déjà français, aucun interrupteur : alt actuel, aucun appel", async () => {
+      const appel = appelOk();
+      const alt = "Un homme assis devant un ordinateur";
+      const r = await altImageDescriptif(
+        { ...base, altActuel: alt },
+        { env: {}, creerAppel: () => appel },
+      );
+      expect(r).toBe(alt);
+      expect(appel).not.toHaveBeenCalled();
+    });
+
+    it("coupure explicite (false) : alt actuel, aucun appel", async () => {
+      const appel = appelOk();
+      const r = await altImageDescriptif(anglais, {
+        env: { CONTENT_CHAINE_ROLE_ALT: "false" },
+        creerAppel: () => appel,
+      });
+      expect(r).toBe(anglais.altActuel);
+      expect(appel).not.toHaveBeenCalled();
+    });
+
+    it("appel en échec ou plafond dépassé : repli sur l'alt actuel, sans bloquer", async () => {
+      const echec = vi.fn(async () => {
+        throw new Error("plafond");
+      }) as unknown as AppelModele;
+      expect(await altImageDescriptif(anglais, { env: {}, creerAppel: () => echec })).toBe(
+        anglais.altActuel,
+      );
+      expect(
+        await altImageDescriptif(anglais, {
+          env: {},
+          creerAppel: () => appelOk('{"alt":"Un bureau"}', 0.05),
+        }),
+      ).toBe(anglais.altActuel);
+    });
+
+    it("alt de plus de 125 caractères : refusé, repli", async () => {
+      const long = `Un ${"très ".repeat(40)}grand bureau`;
+      const r = await altImageDescriptif(anglais, {
+        env: {},
+        creerAppel: () => appelOk(JSON.stringify({ alt: long })),
+      });
+      expect(r).toBe(anglais.altActuel);
+    });
   });
 });

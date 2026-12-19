@@ -3,6 +3,12 @@ import { Link } from "@/i18n/navigation";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { dateLisible } from "@/lib/date-lisible";
+import { UnsplashCreditTexte } from "@/components/media/UnsplashCredit";
+import {
+  altIllustrationParCategorie,
+  urlIllustrationArticle,
+} from "@/lib/seo/illustration-article";
+import { estUrlPhotoUnsplash, urlUnsplashLargeur } from "@/lib/images/photo-unsplash";
 import { lienSansPrefixeLangue } from "@/lib/content/liens-internes";
 
 interface ArticleCardProps {
@@ -20,6 +26,8 @@ interface ArticleCardProps {
    */
   imageUrl?: string | null;
   imageAlt?: string | null;
+  /** F122 : crédit d'une photo Unsplash ; sans lui, la carte montre l'illustration de rubrique. */
+  photographerName?: string | null;
   /**
    * Variante dense pour les grilles de hub (jusqu'à 4 colonnes) — réduit padding,
    * taille du titre/extrait et marges. Demande Will 2026-06-24 (« blocs trop gros »).
@@ -38,6 +46,7 @@ export function ArticleCard({
   readingTime,
   imageUrl,
   imageAlt,
+  photographerName,
   compact = false,
   className,
 }: ArticleCardProps) {
@@ -46,6 +55,16 @@ export function ArticleCard({
   const imageSizes = compact
     ? "(max-width: 768px) 100vw, (max-width: 992px) 50vw, 33vw"
     : "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw";
+
+  const unsplash = estUrlPhotoUnsplash(imageUrl);
+  const creditOk = (photographerName ?? "").trim().length > 0;
+  // Photo Unsplash sans crédit : illustration de rubrique. Autre image : comportement inchangé.
+  const illustration = unsplash && !creditOk;
+  const src = illustration
+    ? urlIllustrationArticle(null)
+    : imageUrl && unsplash
+      ? urlUnsplashLargeur(imageUrl, 800)
+      : imageUrl;
 
   return (
     <Link
@@ -58,11 +77,12 @@ export function ArticleCard({
       <Card className="group-hover:border-border-strong group-hover:shadow-elevated flex h-full flex-col overflow-hidden transition duration-200 ease-out group-hover:-translate-y-1">
         {/* Miniature — rendue UNIQUEMENT si une photo existe (ratio 16/9, anti-CLS).
             Zoom doux + voile dégradé au survol (transform only → 0 CLS). */}
-        {imageUrl ? (
+        {src ? (
           <div className="bg-halo-warm relative aspect-[16/9] w-full overflow-hidden">
             <Image
-              src={imageUrl}
-              alt={imageAlt ?? title}
+              src={src}
+              alt={illustration ? altIllustrationParCategorie(null) : (imageAlt ?? title)}
+              unoptimized={unsplash || illustration}
               fill
               loading="lazy"
               sizes={imageSizes}
@@ -114,6 +134,13 @@ export function ArticleCard({
               <span className="transition-transform group-hover:translate-x-0.5">→</span>
             </span>
           </div>
+          {/* Carte déjà cliquable : crédit en texte simple, sans lien imbriqué. */}
+          {unsplash && creditOk ? (
+            <UnsplashCreditTexte
+              photographerName={photographerName}
+              className="text-fg-muted mt-2 text-[12px] leading-[1.4]"
+            />
+          ) : null}
         </CardContent>
       </Card>
     </Link>
