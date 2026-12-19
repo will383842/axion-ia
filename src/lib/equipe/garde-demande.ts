@@ -1,7 +1,8 @@
 /**
  * Calcul des heures de l'offre de priorité des demandes (régime « garde », plan § 4, lot L1 ; offre depuis le 17/12/2026).
  * L'heure limite est la durée de l'offre : 11 h le jour même si la demande arrive un jour ouvré avant 9 h, 18 h le jour même
- * de 9 h à 16 h, sinon 11 h le jour ouvré suivant (heure de Paris).
+ * de 9 h à 16 h, sinon 11 h le jour ouvré suivant (heure de Paris). Une offre peut ensuite être prolongée
+ * (`prolongationApresEssai`).
  *
  * Module pur : ni base, ni horloge (`maintenant` est toujours un paramètre), ni `server-only`.
  * Fuseau Europe/Paris, calendrier métropolitain (fériés d'Alsace-Moselle et d'outre-mer
@@ -15,10 +16,11 @@ import { estJourOuvre } from "@/lib/jours-ouvres";
 export const DEBUT_FENETRE = 9;
 export const FIN_FENETRE = 16;
 export const LIMITE_MEME_JOUR = 18;
-export const LIMITE_LENDEMAIN = 11;
-/** Limite du jour même pour une demande reçue un jour ouvré avant 9 h (valeur identique à LIMITE_LENDEMAIN, mais règle distincte). */
-export const LIMITE_AVANT_FENETRE = 11;
+/** Limite du matin : 11 h le jour ouvré suivant, et 11 h le jour même pour une demande reçue un jour ouvré avant 9 h. */
+export const LIMITE_MATIN = 11;
 export const RAPPEL_AVANT_MIN = 60;
+/** Nombre maximum de prolongations accordées pour une même offre. */
+export const PROLONGATIONS_MAX = 2;
 
 /** Marge annoncée au client après l'heure limite. */
 const PROMESSE_APRES_LIMITE_MIN = 60;
@@ -65,9 +67,10 @@ function jourOuvreApres(jour: string): string {
   throw new Error(`aucun jour ouvré après ${jour}`);
 }
 
-function parisA(jour: string, heure: number): Date {
-  const d = fromParisLocalInput(`${jour}T${String(heure).padStart(2, "0")}:00`);
-  if (!d) throw new Error(`heure invalide : ${jour} ${heure}h`);
+function parisA(jour: string, heure: number, minute = 0): Date {
+  const hhmm = `${String(heure).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+  const d = fromParisLocalInput(`${jour}T${hhmm}`);
+  if (!d) throw new Error(`heure invalide : ${jour} ${hhmm}`);
   return d;
 }
 
@@ -84,7 +87,7 @@ function ajouterMinutesMurales(d: Date, minutes: number): Date {
 /**
  * Heure limite de la garde.
  * - Jour ouvré de Paris, 09:00:00.000 ≤ heure < 16:00:00.000 (16 h pile exclu) → même jour 18:00.
- * - Jour ouvré de Paris, avant 09:00:00.000 → même jour 11:00 (parole de Will, 18/12/2026).
+ * - Jour ouvré de Paris, avant 09:00:00.000 → même jour 11:00.
  * - Sinon (16 h et après, soir, week-end, férié) → 11:00 du premier jour ouvré STRICTEMENT suivant.
  */
 export function heureLimiteGarde(recueAt: Date): Date {
@@ -96,9 +99,9 @@ export function heureLimiteGarde(recueAt: Date): Date {
     return parisA(p.jour, LIMITE_MEME_JOUR);
   }
   if (ouvert && msDuJour < DEBUT_FENETRE * 3_600_000) {
-    return parisA(p.jour, LIMITE_AVANT_FENETRE);
+    return parisA(p.jour, LIMITE_MATIN);
   }
-  return parisA(jourOuvreApres(p.jour), LIMITE_LENDEMAIN);
+  return parisA(jourOuvreApres(p.jour), LIMITE_MATIN);
 }
 
 /** Rappel à l'apporteur : 60 min avant la limite (heure murale). */
@@ -117,4 +120,35 @@ export function promesseClient(limite: Date, demiJourneesFermees: readonly strin
     return parisA(jourOuvreApres(p.jour), MIDI);
   }
   return ajouterMinutesMurales(limite, PROMESSE_APRES_LIMITE_MIN);
+}
+
+/** Résultat d'une demande de prolongation : accordée avec la nouvelle fin, ou refusée avec un motif. */
+export type ProlongationResultat =
+  { accordee: true; nouvelleFin: Date } | { accordee: false; motif: "trop_tard" | "maximum" };
+
+/**
+ * Prolongation d'une offre.
+ * - La nouvelle fin est la MÊME heure murale de Paris, le premier jour ouvré STRICTEMENT suivant la fin ACTUELLE
+ *   (déjà prolongée le cas échéant) : jamais « + 24 h » en durée écoulée.
+ * - Demande à `finActuelle − 1 ms` : acceptée ; à la fin pile ou après : refusée (`trop_tard`).
+ * - Au-delà de `max` prolongations déjà accordées : refusée (`maximum`). Si les deux cas se cumulent, `trop_tard` l'emporte.
+ * - Date invalide ou nombre de prolongations invalide : lève une erreur.
+ */
+export function prolongationApresEssai(
+  finActuelle: Date,
+  prolongationsDejaAccordees: number,
+  maintenant: Date,
+  max: number = PROLONGATIONS_MAX,
+): ProlongationResultat {
+  if (Number.isNaN(finActuelle.getTime())) throw new Error("fin de l'offre invalide");
+  if (Number.isNaN(maintenant.getTime())) throw new Error("date de la demande invalide");
+  if (!Number.isInteger(prolongationsDejaAccordees) || prolongationsDejaAccordees < 0) {
+    throw new Error("nombre de prolongations invalide");
+  }
+  if (maintenant.getTime() >= finActuelle.getTime()) return { accordee: false, motif: "trop_tard" };
+  if (prolongationsDejaAccordees >= max) return { accordee: false, motif: "maximum" };
+  const p = partiesParis(finActuelle);
+  const base = parisA(jourOuvreApres(p.jour), p.heure, p.minute);
+  const nouvelleFin = new Date(base.getTime() + p.seconde * 1000 + p.ms);
+  return { accordee: true, nouvelleFin };
 }

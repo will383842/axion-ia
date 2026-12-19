@@ -28,9 +28,14 @@ import {
 } from "@/server/content-gen/quality/forcage-sous-seuil";
 import { readContentGenConfigDirect } from "@/server/content-gen/config-store";
 import {
+  QUALITY_LOOP_DEFAUTS,
   messageSousSeuil,
   seuilMinDepuisReglage,
+  type ReglagesBoucleQualite,
 } from "@/server/content-gen/quality/reglages-boucle-defauts";
+import { depenseDuMois, refusDemande } from "@/server/content-gen/quality/demande-humaine";
+import { CREATEUR_DEPOT } from "@/server/content-gen/depot/depot";
+import { estJobEssaiClaude } from "@/server/content-gen/essai-claude";
 import type { ResultatAction } from "./_roles";
 import {
   compterPubliesAujourdhuiBrut,
@@ -408,9 +413,11 @@ export async function approveReviewMalgreReserves(
   }
   try {
     if (!process.env.REDIS_URL) {
-      throw new Error(
-        "File de publication injoignable (REDIS_URL absent) : rien n'est approuvé, la fiche resterait approuvée sans publication.",
-      );
+      return {
+        ok: false,
+        message:
+          "File de publication injoignable (REDIS_URL absent) : rien n'est approuvé, la fiche resterait approuvée sans publication.",
+      };
     }
     const review = await prisma.reviewQueue.findUnique({
       where: { id },
@@ -1013,7 +1020,13 @@ export async function requestEdits(id: string, comment: string): Promise<Resulta
   // Sprint Final P1-3 — Zod runtime validation.
   ReviewIdSchema.parse(id);
   ReviewNotesRequiredSchema.parse(comment);
-  if (comment.trim().length < 10) throw new Error("comment_required");
+  if (comment.trim().length < 10) {
+    return {
+      ok: false,
+      message:
+        "La consigne est trop courte : détaillez la modification demandée (10 caractères minimum).",
+    };
+  }
 
   try {
     const review = await prisma.reviewQueue.findUnique({
@@ -1023,11 +1036,43 @@ export async function requestEdits(id: string, comment: string): Promise<Resulta
         status: true,
         // Fix 2026-08-15 (E4) — nécessaires au payload et au jobId de la boucle
         // qualité (cf. enqueue ci-dessous).
-        job: { select: { qualityScore: true, qualityImprovementAttempts: true } },
+        job: {
+          select: {
+            qualityScore: true,
+            qualityImprovementAttempts: true,
+            contentType: true,
+            createdBy: true,
+            idempotencyKey: true,
+            inputPayload: true,
+            outputJsonRaw: true,
+          },
+        },
       },
     });
     if (!review) throw new Error("review_not_found");
     if (review.status !== "pending") return ficheDejaTraitee();
+
+    // Refus AVANT tout changement d'état : la fiche reste `pending`, rien n'est enfilé. Mêmes règles
+    // que le worker de la boucle (module pur partagé), pour ne jamais accepter ici ce qu'il refuserait.
+    const reglages = await readContentGenConfigDirect<ReglagesBoucleQualite>(
+      "quality_loop",
+      QUALITY_LOOP_DEFAUTS,
+    );
+    const depense = await readContentGenConfigDirect<unknown>("quality_loop_month_spent", null);
+    const refus = refusDemande({
+      reglages,
+      depenseMoisUsd: depenseDuMois(depense, new Date()),
+      contentType: review.job.contentType,
+      essaisFaits: review.job.qualityImprovementAttempts,
+      createdBy: review.job.createdBy,
+      createurDepot: CREATEUR_DEPOT,
+      essaiClaude: estJobEssaiClaude({
+        idempotencyKey: review.job.idempotencyKey,
+        inputPayload: review.job.inputPayload,
+      }),
+      sortie: review.job.outputJsonRaw,
+    });
+    if (refus) return { ok: false, message: refus };
 
     // Fix 2026-08-15 (audit e2e, E4) — garde AVANT la mutation : sans Redis,
     // poser `quality_improving` sans rien enfiler strandait le job à vie (le
@@ -1035,9 +1080,11 @@ export async function requestEdits(id: string, comment: string): Promise<Resulta
     // 56 jobs figés depuis le 20/07 constatés en prod).
     const queue = getImproverQueue();
     if (!queue) {
-      throw new Error(
-        "redis_indisponible : impossible d'enfiler la demande de modifications — rien n'a été modifié.",
-      );
+      return {
+        ok: false,
+        message:
+          "La file de réécriture est indisponible : la demande n'a pas pu partir. Rien n'a été modifié, réessayez plus tard.",
+      };
     }
 
     // Deux demandes simultanées : seule la première change la fiche (gardée sur « en attente »),
@@ -1177,24 +1224,27 @@ export async function promoteToTier1(id: string): Promise<ResultatAction> {
     } catch (e) {
       // Pas de fiche « promue » sans publication : retour en attente (si intacte), job en relecture.
       try {
-        // Gardé sur reviewedAt : une fiche re-promue entre-temps n'est pas défaite, et le job ne
-        // repasse en relecture que si une ligne a réellement changé.
-        const remise = await prisma.reviewQueue.updateMany({
-          where: { id, status: "promoted_t1", reviewedBy: session.userId, reviewedAt },
-          data: {
-            status: avant?.status === "approved" ? "approved" : "pending",
-            reviewedBy: avant?.reviewedBy ?? null,
-            reviewedAt: avant?.reviewedAt ?? null,
-            promotedToTier1At: avant?.promotedToTier1At ?? null,
-          },
-        });
-        if (remise.count > 0 && review) {
-          // Gardé sur `publishing` : un job que le worker a déjà fait avancer n'est pas rétrogradé.
-          await prisma.contentGenJob.updateMany({
-            where: { id: review.jobId, status: "publishing" },
-            data: { status: avant?.job?.status ?? "needs_review" },
+        // Fiche PUIS job dans UNE transaction : jamais une fiche restaurée au job resté `publishing`
+        // (ni l'inverse). Gardé sur reviewedAt : une fiche re-promue entre-temps n'est pas défaite, et
+        // le job ne repasse en relecture que si une ligne a réellement changé.
+        await prisma.$transaction(async (tx) => {
+          const remise = await tx.reviewQueue.updateMany({
+            where: { id, status: "promoted_t1", reviewedBy: session.userId, reviewedAt },
+            data: {
+              status: avant?.status === "approved" ? "approved" : "pending",
+              reviewedBy: avant?.reviewedBy ?? null,
+              reviewedAt: avant?.reviewedAt ?? null,
+              promotedToTier1At: avant?.promotedToTier1At ?? null,
+            },
           });
-        }
+          if (remise.count > 0 && review) {
+            // Gardé sur `publishing` : un job que le worker a déjà fait avancer n'est pas rétrogradé.
+            await tx.contentGenJob.updateMany({
+              where: { id: review.jobId, status: "publishing" },
+              data: { status: avant?.job?.status ?? "needs_review" },
+            });
+          }
+        });
       } catch (e2) {
         Sentry.captureException(e2, {
           tags: { area: "content-gen", action: "promoteToTier1.compensation" },
