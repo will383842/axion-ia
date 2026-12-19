@@ -55,6 +55,7 @@ describe.skipIf(!jetable)("réception appel_v4 sur Postgres réel", () => {
   const S7 = "309117242";
   const ids: string[] = [];
   const apporteurs: string[] = [];
+  const members: string[] = [];
   const RECUE = new Date("2026-12-21T09:30:00.000Z");
 
   async function interrupteur(actif: boolean) {
@@ -78,12 +79,24 @@ describe.skipIf(!jetable)("réception appel_v4 sur Postgres réel", () => {
     jusqu?: Date | null;
   }) {
     const id = randomUUID();
+    const memberId = randomUUID();
     ids.push(id);
+    members.push(memberId);
+    // Les traces (`team_member_events`) portent une clé étrangère vers `team_members`.
+    await prisma.teamMember.create({
+      data: {
+        id: memberId,
+        slug: `${TAG}-${memberId}`,
+        category: "test",
+        firstName: "Test",
+        jobTitle: "Test",
+      },
+    });
     await prisma.teamMemberDemande.create({
       data: {
         id,
         submissionId: randomUUID(),
-        memberId: randomUUID(),
+        memberId,
         informe: TAG,
         siren: o.siren,
         siret: o.siret ?? null,
@@ -153,6 +166,8 @@ describe.skipIf(!jetable)("réception appel_v4 sur Postgres réel", () => {
   afterAll(async () => {
     if (!prisma) return;
     await prisma.teamMemberDemande.deleteMany({ where: { informe: TAG } });
+    await prisma.teamMemberEvent.deleteMany({ where: { memberId: { in: members } } });
+    await prisma.teamMember.deleteMany({ where: { id: { in: members } } });
     await prisma.apporteurAvenant.deleteMany({ where: { apporteurId: { in: apporteurs } } });
     await prisma.apporteurReseau.deleteMany({ where: { id: { in: apporteurs } } });
     await prisma.priseEnChargeSociete.deleteMany({
@@ -362,7 +377,7 @@ describe.skipIf(!jetable)("réception appel_v4 sur Postgres réel", () => {
     });
 
     for (const allume of [true, false]) {
-      it(`reprise au passage suivant, interrupteur des gardes ${allume ? "allumé" : "éteint"}, alerte interne seule`, async () => {
+      it(`la réception ne reprend PAS l'orpheline appel_v4 (interrupteur des gardes ${allume ? "allumé" : "éteint"}) : l'échéance est seule à le faire`, async () => {
         if (allume) {
           await prisma.siteSetting.upsert({
             where: { key: "equipe.garde_demandes" },
@@ -379,19 +394,28 @@ describe.skipIf(!jetable)("réception appel_v4 sur Postgres réel", () => {
         const d = dep();
         await g.passerGardes(MAINTENANT, prisma, d as never);
         const l = await ligne(id);
-        expect(l.repriseAt).toBeInstanceOf(Date);
-        expect(l.regime).toBe("appel_v4");
+        expect(l.repriseAt).toBeNull();
         expect(d.envoyer).not.toHaveBeenCalled();
         expect(
           d.alerter.mock.calls.filter(
             (c: unknown[]) => (c[0] as { demandeId?: string } | undefined)?.demandeId === id,
           ),
-        ).toHaveLength(1);
+        ).toHaveLength(0);
         await interrupteurGardeEteint();
       });
     }
 
-    it("panne de pose : la pose échoue, la ligne reste sans heure limite, le passage suivant la rend à l'équipe", async () => {
+    async function echeance() {
+      const e = await import("@/server/equipe/demandes/echeance-appel");
+      return (t: Date) =>
+        e.passerEcheancesAppel(t, prisma as never, {
+          ...e.DEPENDANCES_ECHEANCE,
+          heure: async () => t,
+        });
+    }
+    const APRES = new Date("2026-12-21T12:00:00.000Z");
+
+    it("panne de pose : la ligne reste sans heure limite ; la réception n'y touche pas, l'échéance la reprend UNE fois (appel_sans_offre, sans prise en charge)", async () => {
       const id = await semer({ siren: S1, siret: `${S1}00011` });
       await vieille(id);
       const enPanne = new Proxy(prisma, {
@@ -420,12 +444,52 @@ describe.skipIf(!jetable)("réception appel_v4 sur Postgres réel", () => {
       expect((await ligne(id)).gardeJusquAt).toBeNull();
       const d = dep();
       await g.passerGardes(MAINTENANT, prisma, d as never);
-      expect((await ligne(id)).repriseAt).toBeInstanceOf(Date);
-      expect(
-        d.alerter.mock.calls.filter(
-          (c: unknown[]) => (c[0] as { demandeId?: string } | undefined)?.demandeId === id,
-        ),
-      ).toHaveLength(1);
+      expect((await ligne(id)).repriseAt).toBeNull();
+      const passer = await echeance();
+      const r1 = await passer(APRES);
+      const r2 = await passer(APRES);
+      const l = await ligne(id);
+      expect(l.repriseAt).toBeInstanceOf(Date);
+      expect(l.repriseMotif).toBe("appel_sans_offre");
+      expect(r1.sansOffre).toBeGreaterThanOrEqual(1);
+      expect(r2.sansOffre).toBe(0);
+      expect(await prisma.priseEnChargeSociete.count({ where: { siren: S1 } })).toBe(0);
+      expect(d.alerter).not.toHaveBeenCalled();
+    });
+
+    it("deux passages consécutifs ET simultanés (réception + échéance) : une seule reprise, une seule trace, aucune prise en charge", async () => {
+      for (const simultane of [false, true]) {
+        const id = await semer({ siren: S2, siret: `${S2}00019` });
+        await vieille(id);
+        const d = dep();
+        const passer = await echeance();
+        if (simultane)
+          await Promise.all([
+            g.passerGardes(APRES, prisma, d as never),
+            passer(APRES),
+            passer(APRES),
+            g.passerGardes(APRES, prisma, d as never),
+          ]);
+        else {
+          await g.passerGardes(APRES, prisma, d as never);
+          await passer(APRES);
+          await g.passerGardes(APRES, prisma, d as never);
+          await passer(APRES);
+        }
+        const l = await ligne(id);
+        expect(l.repriseMotif).toBe("appel_sans_offre");
+        expect(
+          d.alerter.mock.calls.filter(
+            (c: unknown[]) => (c[0] as { demandeId?: string } | undefined)?.demandeId === id,
+          ),
+        ).toHaveLength(0);
+        const traces = await prisma.teamMemberEvent.count({
+          where: { action: "demande.reprise", details: { path: ["demandeId"], equals: id } },
+        });
+        expect(traces).toBe(1);
+        expect(await prisma.priseEnChargeSociete.count({ where: { siren: S2 } })).toBe(0);
+        await prisma.teamMemberDemande.delete({ where: { id } });
+      }
     });
 
     it("une option ouverte (appel_etat posé) n'est jamais prise pour une orpheline", async () => {

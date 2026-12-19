@@ -988,14 +988,16 @@ async function passerRegimesInconnus(
 const DELAI_ORPHELINE_MS = 10 * 60_000;
 
 /**
- * Verdict n° 3 (C3) : une demande née sous le régime dont la pose de l'offre a échoué (`non_ecrit`) n'a ni heure limite,
+ * Verdict n° 3 (C3) : une demande née sous le régime garde dont la pose de l'offre a échoué (`non_ecrit`) n'a ni heure limite,
  * ni reprise : personne ne la traiterait. Au bout de 10 minutes, la Société la reprend (datée de la réception ; même
  * motif que l'offre caduque, la ligne n'ayant jamais eu d'offre : voir le runbook). Idempotent.
+ * Le régime appel_v4 n'est PAS lu ici : sa ligne orpheline est reprise une seule fois, par `echeance-appel.ts`
+ * (motif `appel_sans_offre`, sans prise en charge).
  */
 async function passerOrphelines(maintenant: Date, db: Db, dep: DependancesGardes): Promise<number> {
   const lignes = await db.teamMemberDemande.findMany({
     where: {
-      regime: { in: [REGIME_GARDE, REGIME_APPEL_V4] },
+      regime: REGIME_GARDE,
       appelEtat: null,
       gardeJusquAt: null,
       rappelPersonneAt: null,
@@ -1012,7 +1014,7 @@ async function passerOrphelines(maintenant: Date, db: Db, dep: DependancesGardes
       const r = await db.teamMemberDemande.updateMany({
         where: {
           id: l.id,
-          regime: { in: [REGIME_GARDE, REGIME_APPEL_V4] },
+          regime: REGIME_GARDE,
           appelEtat: null,
           gardeJusquAt: null,
           rappelPersonneAt: null,

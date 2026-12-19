@@ -751,16 +751,16 @@ describe("C3 : sous régime, l'interrupteur éteint ou illisible échoue FERMÉ 
     expect((await passerGardes(apres, db(), d)).reprises).toBe(0);
   });
 
-  it("une ligne appel_v4 sans heure limite ni état est reprise comme une orpheline, interrupteur allumé ou éteint", async () => {
+  it("une ligne appel_v4 sans heure limite ni état n'est PAS reprise ici : l'échéance (appel_sans_offre) est seule à la reprendre", async () => {
     for (const allume of [true, false]) {
       etat.allume = allume;
       h.lignes = [ligne({ regime: "appel_v4", gardeJusquAt: null, promesseClientAt: null })];
       const d = dep();
       const r = await passerGardes(new Date("2026-12-16T17:30:00.000Z"), db(), d);
-      expect(r.reprises).toBe(1);
-      expect(h.lignes[0]!.repriseAt).not.toBeNull();
+      expect(r.reprises).toBe(0);
+      expect(h.lignes[0]!.repriseAt).toBeNull();
       expect(d.envoyer).not.toHaveBeenCalled();
-      expect(d.alerter).toHaveBeenCalledTimes(1);
+      expect(d.alerter).not.toHaveBeenCalled();
     }
   });
 
