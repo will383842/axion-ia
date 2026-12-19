@@ -81,6 +81,17 @@ export async function avenantActif(apporteurId: string) {
   );
 }
 
+/**
+ * Les avenants ACCEPTÉS ou ENREGISTRÉS de l'apporteur, du plus ancien au plus récent (« Mes documents » : chaque
+ * pièce remise, jamais seulement la première ligne trouvée).
+ */
+export async function avenantsAcceptes(apporteurId: string) {
+  return prisma.apporteurAvenant.findMany({
+    where: { apporteurId, statut: { in: ["accepte", "enregistre"] } },
+    orderBy: { numero: "asc" },
+  });
+}
+
 /** La ligne EN COURS (`propose` ou `accepte`) de l'apporteur, ou `null` (une seule possible : index unique). */
 export async function avenantEnCours(apporteurId: string) {
   return prisma.apporteurAvenant.findFirst({

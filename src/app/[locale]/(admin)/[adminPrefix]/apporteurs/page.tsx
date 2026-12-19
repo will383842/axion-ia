@@ -17,6 +17,7 @@ import { AdminPagination } from "@/components/admin/ui/AdminPagination";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { NouvelApporteurForm } from "@/components/admin/apporteurs/fiche/BlocsFiche";
 import { ProposerAvenantATous } from "@/components/admin/apporteurs/fiche/ProposerAvenantATous";
+import { contrat2_11Actif } from "@/features/apporteurs-reseau/contrat-v2-11";
 import {
   LIBELLE_STATUT_APPORTEUR,
   PAR_PAGE,
@@ -383,9 +384,21 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
           preservedParams={q ? { onglet: onglet.cle, q } : { onglet: onglet.cle }}
         />
         {onglet.cle === "actifs" ? (
-          <AdminBlocRepliable titre="Avenant 2.8">
-            <ProposerAvenantATous />
-          </AdminBlocRepliable>
+          contrat2_11Actif() ? (
+            // Contrat 2.11 allumé : un bloc PAR avenant, jamais un envoi qui mêle le n° 1 et le n° 2.
+            <>
+              <AdminBlocRepliable titre="Avenant n° 1 (version 2.8)">
+                <ProposerAvenantATous numero={1} />
+              </AdminBlocRepliable>
+              <AdminBlocRepliable titre="Avenant n° 2 (version 2.11)">
+                <ProposerAvenantATous numero={2} />
+              </AdminBlocRepliable>
+            </>
+          ) : (
+            <AdminBlocRepliable titre="Avenant 2.8">
+              <ProposerAvenantATous />
+            </AdminBlocRepliable>
+          )
         ) : null}
       </div>
     </AdminPageShell>

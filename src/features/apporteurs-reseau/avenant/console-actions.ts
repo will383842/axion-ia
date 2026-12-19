@@ -80,14 +80,25 @@ export async function apercuAvenantAction(input: {
   }
 }
 
-export async function apercuTousEligiblesAction(): Promise<
+/** `numero` : 1 ou 2 (contrat 2.11 allumé), sinon ignoré ; toute autre valeur venue du navigateur : refusée. */
+function numeroValide(numero: unknown): numero is 1 | 2 | undefined {
+  return numero === undefined || numero === 1 || numero === 2;
+}
+
+export async function apercuTousEligiblesAction(
+  numero?: 1 | 2,
+): Promise<
   | { ok: true; eligibles: Array<{ id: string; nom: string; versionSignee: string }> }
   | { ok: false; message: string }
 > {
   const a = await acteur();
   if ("erreur" in a) return { ok: false, message: a.erreur };
+  if (!numeroValide(numero)) return { ok: false, message: "Avenant inconnu." };
   try {
-    return { ok: true, eligibles: await lireEligiblesAvenant() };
+    return {
+      ok: true,
+      eligibles: numero ? await lireEligiblesAvenant(numero) : await lireEligiblesAvenant(),
+    };
   } catch (err) {
     Sentry.captureException(erreurNeutre(err, "apporteurs"), {
       tags: { action: "apporteurs-avenant-apercu" },
@@ -96,13 +107,16 @@ export async function apercuTousEligiblesAction(): Promise<
   }
 }
 
-export async function proposerAvenantATousAction(): Promise<
+export async function proposerAvenantATousAction(
+  numero?: 1 | 2,
+): Promise<
   { ok: true; proposes: number; enEchec: number; message: string } | { ok: false; message: string }
 > {
   const a = await acteur();
   if ("erreur" in a) return { ok: false, message: a.erreur };
+  if (!numeroValide(numero)) return { ok: false, message: "Avenant inconnu." };
   try {
-    const r = await proposerAvenantATous();
+    const r = numero ? await proposerAvenantATous(numero) : await proposerAvenantATous();
     if (r.ok) rafraichir();
     return r;
   } catch (err) {

@@ -833,13 +833,15 @@ async function OngletContrat({
     typeof fiche.signature?.["version"] === "string" ? fiche.signature["version"] : null;
   const statutAvenant = avenant?.ligne?.statut ?? null;
   const effetAvenant = dateEffetAvenant(avenant?.ligne ?? null);
+  // La version que la DERNIÈRE ligne met en place (avenant n° 2 : « 2.11 ») ; sans ligne : la cible du n° 1.
+  const cibleAvenant = avenant?.ligne?.versionCible ?? VERSION_AVENANT_CIBLE;
   const libelleVersionSignee =
     versionSignee === null
       ? null
       : statutAvenant === "enregistre" && effetAvenant
-        ? `Contrat ${versionSignee} → ${VERSION_AVENANT_CIBLE} (avenant du ${jour(effetAvenant)})`
+        ? `Contrat ${versionSignee} → ${cibleAvenant} (avenant du ${jour(effetAvenant)})`
         : statutAvenant === "accepte"
-          ? `Contrat ${versionSignee} (avenant ${VERSION_AVENANT_CIBLE} accepté, à enregistrer)`
+          ? `Contrat ${versionSignee} (avenant ${cibleAvenant} accepté, à enregistrer)`
           : `Contrat ${versionSignee}`;
   const lienEspace = d.statut === "a_verifier" || d.statut === "signe";
   // Un dossier fermé (refusé, terminé) ou une fiche retirée du réseau n'envoie plus rien :
@@ -912,8 +914,11 @@ async function OngletContrat({
       </AdminCard>
 
       <AdminCard as="section">
-        <h2 className="mb-[var(--space-admin-2)] font-semibold">Avenant 2.8</h2>
+        <h2 className="mb-[var(--space-admin-2)] font-semibold">
+          {avenant?.aProposer !== undefined ? "Avenants du contrat" : "Avenant 2.8"}
+        </h2>
         <BlocAvenant
+          {...(avenant?.aProposer !== undefined ? { aProposer: avenant.aProposer } : {})}
           apporteurId={d.id}
           eligibilite={avenant?.eligibilite ?? false}
           versionSignee={avenant?.versionSignee ?? null}
@@ -929,6 +934,9 @@ async function OngletContrat({
                     : null,
                   aPreuve: avenant.ligne.aPreuve,
                   pdfHref: avenant.ligne.pdfCle ? `${base}/${d.id}/avenant/pdf` : null,
+                  ...(avenant.aProposer !== undefined
+                    ? { versionCible: avenant.ligne.versionCible }
+                    : {}),
                 }
               : null
           }
