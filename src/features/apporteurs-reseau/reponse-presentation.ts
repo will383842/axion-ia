@@ -199,7 +199,7 @@ export async function premierRangEnAttenteQuiSeraitInforme(
  * SIREN) ne passent pas tous les deux.
  */
 export async function refusBienRecu(
-  db: Pick<typeof prisma, "presentationEntreprise" | "declarationEnAttente">,
+  db: Pick<typeof prisma, "presentationEntreprise" | "declarationEnAttente" | "teamMemberDemande">,
   presentationId: string,
   maintenant: Date,
 ): Promise<string | null> {

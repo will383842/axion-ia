@@ -36,7 +36,11 @@ import {
   verrouillerDemande,
 } from "../option-appel";
 import { lireAutresOccupants, perimetreOccupe } from "../occupation";
-import { avecRelanceSerialisation, estConflitSerialisation } from "../serialisation";
+import {
+  ConflitSerialisationError,
+  avecRelanceSerialisation,
+  estConflitSerialisation,
+} from "../serialisation";
 
 describe("APPEL_ETATS_OCCUPANT", () => {
   it("égale la liste de l'index partiel unique de la migration déjà en base", () => {
@@ -83,8 +87,21 @@ describe("optionAppelOccupe", () => {
     await optionAppelOccupe(db, { ...E, saufApporteurId: "a1", saufDemandeId: "d1" });
     const where = (findMany.mock.calls[0] as unknown as [{ where: Record<string, unknown> }])[0]
       .where;
-    expect(where["OR"]).toEqual([{ apporteurId: null }, { apporteurId: { not: "a1" } }]);
+    expect(where["AND"]).toEqual([{ OR: [{ apporteurId: null }, { apporteurId: { not: "a1" } }] }]);
     expect(where["id"]).toEqual({ not: "d1" });
+  });
+  it("cherche par SIREN OU par SIRET commençant par le SIREN (ligne sans colonne siren)", async () => {
+    const { db, findMany } = demandes([{ siret: E.siret }]);
+    expect(await optionAppelOccupe(db, E)).toBe(true);
+    const where = (findMany.mock.calls[0] as unknown as [{ where: Record<string, unknown> }])[0]
+      .where;
+    expect(where["OR"]).toEqual([{ siren: E.siren }, { siret: { startsWith: E.siren } }]);
+    // Le SIREN se déduit aussi du SIRET seul.
+    const b = demandes([]);
+    await optionAppelOccupe(b.db, { siren: null, siret: E.siret });
+    const w2 = (b.findMany.mock.calls[0] as unknown as [{ where: Record<string, unknown> }])[0]
+      .where;
+    expect(w2["OR"]).toEqual([{ siren: E.siren }, { siret: { startsWith: E.siren } }]);
   });
   it("sans SIREN lisible : rien n'est lu, jamais « occupé »", async () => {
     const { db, findMany } = demandes([{ siret: null }]);
@@ -93,7 +110,7 @@ describe("optionAppelOccupe", () => {
     expect(findMany).not.toHaveBeenCalled();
   });
   it("copie partielle du client (sans le délégué) : libre, sans erreur", async () => {
-    expect(await optionAppelOccupe({}, E)).toBe(false);
+    expect(await optionAppelOccupe({} as never, E)).toBe(false);
   });
   it("rend un booléen : l'autre apporteur n'est jamais nommé", async () => {
     const { db } = demandes([{ siret: E.siret }]);
@@ -165,6 +182,13 @@ describe("causeUnicite", () => {
   });
   it("autre unicité ou autre erreur : null", () => {
     expect(causeUnicite(p2002(["email"]))).toBeNull();
+    // Une colonne `siret` seule d'une AUTRE table (prospection) n'est pas l'option ; sans nom de modèle, elle l'est.
+    expect(
+      causeUnicite({ code: "P2002", meta: { target: ["siret"], modelName: "ProspectEntreprise" } }),
+    ).toBeNull();
+    expect(
+      causeUnicite({ code: "P2002", meta: { target: ["siret"], modelName: "TeamMemberDemande" } }),
+    ).toBe("option_occupee");
     expect(causeUnicite({ code: "P2034" })).toBeNull();
     expect(causeUnicite(null)).toBeNull();
   });
@@ -194,6 +218,25 @@ describe("relance de sérialisation", () => {
       }),
     ).rejects.toMatchObject({ code: "P2002" });
     expect(m).toBe(1);
+  });
+});
+
+describe("relance de sérialisation : épuisement", () => {
+  it("40P01 rejoué jusqu'à épuisement des essais, puis erreur de conflit", async () => {
+    vi.useFakeTimers();
+    try {
+      let n = 0;
+      const p = avecRelanceSerialisation(async () => {
+        n++;
+        throw { code: "P2010", meta: { code: "40P01" } };
+      }, 3);
+      const verdict = expect(p).rejects.toBeInstanceOf(ConflitSerialisationError);
+      await vi.runAllTimersAsync();
+      await verdict;
+      expect(n).toBe(3);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

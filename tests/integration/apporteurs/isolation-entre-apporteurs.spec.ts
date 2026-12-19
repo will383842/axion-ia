@@ -2062,7 +2062,7 @@ const ACTIONS: Action[] = [
     ecrit: false,
   },
   {
-    // Moteur par défaut : « indisponible », rien n'est écrit ; le témoin franchit le contrôle du lien et de la demande.
+    // Vrai moteur : cette demande n'est pas du régime « appel_v4 », il la refuse (non_prenable), rien n'est écrit ; le témoin franchit le contrôle du lien et de la demande.
     nom: "prendreAppel",
     famille: "signe",
     appel: async (c, donnees) => {
@@ -2071,12 +2071,12 @@ const ACTIONS: Action[] = [
     },
     attendu: (i, sujet) =>
       expect(i).toBe(
-        `LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/demandes?refus=indisponible&demande=${sujet.demandeId}`,
+        `LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/demandes?refus=non_prenable&demande=${sujet.demandeId}`,
       ),
     ecrit: false,
   },
   {
-    // Moteur par défaut : « indisponible », rien n'est écrit ; le témoin franchit le contrôle du lien et de la demande.
+    // Vrai moteur : cette demande n'est pas du régime « appel_v4 », il la refuse (non_prenable), rien n'est écrit ; le témoin franchit le contrôle du lien et de la demande.
     nom: "noterEssaiAppel",
     famille: "signe",
     appel: async (c, donnees) => {
@@ -2095,12 +2095,12 @@ const ACTIONS: Action[] = [
     },
     attendu: (i, sujet) =>
       expect(i).toBe(
-        `LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/demandes?refus=indisponible&demande=${sujet.demandeId}`,
+        `LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/demandes?refus=non_prenable&demande=${sujet.demandeId}`,
       ),
     ecrit: false,
   },
   {
-    // Moteur par défaut : « indisponible », rien n'est écrit ; le témoin franchit le contrôle du lien et de la demande.
+    // Vrai moteur : cette demande n'est pas du régime « appel_v4 », il la refuse (non_prenable), rien n'est écrit ; le témoin franchit le contrôle du lien et de la demande.
     nom: "noterContactAppel",
     famille: "signe",
     appel: async (c, donnees) => {
@@ -2120,12 +2120,12 @@ const ACTIONS: Action[] = [
     },
     attendu: (i, sujet) =>
       expect(i).toBe(
-        `LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/demandes?refus=indisponible&demande=${sujet.demandeId}`,
+        `LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/demandes?refus=non_prenable&demande=${sujet.demandeId}`,
       ),
     ecrit: false,
   },
   {
-    // Moteur par défaut : « indisponible », rien n'est écrit ; le témoin franchit le contrôle du lien et de la demande.
+    // Le geste est réel : une demande sans essai est « non_prenable », rien n'est écrit ; le témoin franchit le contrôle du lien et de la demande.
     nom: "demanderMessageAppel",
     famille: "signe",
     appel: async (c, donnees) => {
@@ -2136,7 +2136,7 @@ const ACTIONS: Action[] = [
     },
     attendu: (i, sujet) =>
       expect(i).toBe(
-        `LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/demandes?refus=indisponible&demande=${sujet.demandeId}`,
+        `LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/demandes?refus=non_prenable&demande=${sujet.demandeId}`,
       ),
     ecrit: false,
   },

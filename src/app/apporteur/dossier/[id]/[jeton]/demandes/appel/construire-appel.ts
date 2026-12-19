@@ -1,0 +1,212 @@
+// Construit `AppelEspace` (la carte « appel réel ») depuis les colonnes d'une demande lues en base. PUR : aucun accès à la
+// base, aucune horloge (`maintenant` est un paramètre), pas de server-only. Le seul régime lu est « appel_v4 » ; ailleurs, `null`.
+//
+// Règles, dans l'ordre :
+//  · coordonnées du client : SEULEMENT à l'état « pris », « essai » ou « contact », et si `coordonneesMasquees` (la règle unique, aussi
+//    appelée par l'export) ne les masque pas : appel pris, pas de reprise, et (contact posé OU `maintenant` strictement avant
+//    l'heure limite). À l'heure pile : elles disparaissent ;
+//  · contact déjà noté : état « contact » si le journal le dit, sinon « inconnu » (texte neutre) ; état hors « option » / « essai », nombre de prolongations hors 1 ou 2 à l'état « essai » : « inconnu » ;
+//  · reprise par l'équipe : « reprise_equipe » ;
+//  · faits d'avant la prise : voir `faitsDepuisEntreprise`.
+import { heureLimiteGarde } from "@/lib/equipe/garde-demande";
+import { coordonneesMasquees, REGIME_APPEL_LECTURE } from "@/lib/equipe/masque-coordonnees";
+
+import type { AppelEspace, CoordonneesAppel, FaitsAppel } from "./contrat-appel";
+import type { JournalDemande } from "./journal-appel";
+
+export interface EntreeAppel {
+  regime: string | null;
+  appelEtat: string | null;
+  appelPrisAt: Date | null;
+  appelJusquAt: Date | null;
+  appelProlongations: number | null;
+  appelContactId: string | null;
+  repriseAt: Date | null;
+  /** Demande d'essai : aucun client réel. */
+  test: boolean;
+  /** Coordonnées déjà lues (le masque est ré-appliqué ici : jamais de confiance à l'appelant). */
+  coordonnees: CoordonneesAppel;
+  faits: FaitsAppel | null;
+  /** Heure de réception de la demande (la limite initiale s'en déduit). */
+  creeAt?: Date | null;
+  /** Limite posée à la réception : sert à vérifier la limite déduite. */
+  gardeJusquAt?: Date | null;
+  /** Promesse faite au client : sans elle lisible, la demande n'a jamais été offerte (doublon) : texte neutre. */
+  promesseClientAt?: Date | null;
+  /** Journal lu pour cette demande ; `null` : non lu (erreur de lecture, ou demande absente du journal). */
+  journal?: JournalDemande | null;
+}
+
+/**
+ * Limite de départ (avant tout essai) : celle que `heureLimiteGarde` donne à l'heure de réception, SEULEMENT si c'est bien
+ * elle qui a posé `gardeJusquAt` (même instant) et si le reste est cohérent : elle précède la limite en cours, et le premier
+ * essai (s'il est lu) tombe avant elle. Au moindre doute : `null` (la carte dit jusqu'à quand, sans ouvrir le second essai).
+ */
+export function limiteInitiale(
+  creeAt: Date | null | undefined,
+  gardeJusquAt: Date | null | undefined,
+  fin: Date | null,
+  premierEssaiAt: Date | null | undefined,
+): Date | null {
+  const ok = (d: unknown): d is Date => d instanceof Date && !Number.isNaN(d.getTime());
+  if (!ok(creeAt) || !ok(gardeJusquAt) || !ok(fin)) return null;
+  let calculee: Date;
+  try {
+    calculee = heureLimiteGarde(creeAt);
+  } catch {
+    return null;
+  }
+  if (calculee.getTime() !== gardeJusquAt.getTime()) return null;
+  if (calculee.getTime() >= fin.getTime()) return null;
+  if (ok(premierEssaiAt) && premierEssaiAt.getTime() > calculee.getTime()) return null;
+  return calculee;
+}
+
+const AUCUN_FAIT: FaitsAppel = { secteur: null, effectif: null, departement: null, besoin: null };
+
+export function construireAppel(e: EntreeAppel, maintenant: Date): AppelEspace | null {
+  if (e.regime !== REGIME_APPEL_LECTURE) return null;
+  const fin = e.appelJusquAt;
+  const base = {
+    test: e.test,
+    finInitiale: null as Date | null,
+    fin,
+    prolongations: 0 as 0 | 1 | 2,
+    faits: AUCUN_FAIT,
+    coordonnees: null,
+    messageClientAt: null,
+    rendezVousAt: null,
+    contact: null,
+  };
+  const inconnu = (): AppelEspace => ({ ...base, etat: "inconnu" });
+  if (e.appelContactId) {
+    // Contact déjà noté : lu dans le journal (état « contact » ; coordonnées selon la règle unique : visibles tant que la
+    // reprise par l'équipe n'a pas eu lieu). Journal absent ou muet : texte neutre, jamais celui de la reprise par l'équipe.
+    const at = e.journal?.contactAt ?? null;
+    if (at && !Number.isNaN(at.getTime())) {
+      return {
+        ...base,
+        etat: "contact",
+        coordonnees: visibles(e, maintenant),
+        contact: { faitAt: at, reserveeJusqua: null, suite: "a_trancher" },
+      };
+    }
+    return { ...inconnu(), contactNote: true };
+  }
+  if (e.repriseAt) return { ...base, etat: "reprise_equipe" };
+
+  // Demande neuve : le moteur ne pose l'état « option » qu'à la prise. Tant que rien n'est écrit (état vide, ni prise ni
+  // contact), la demande est à prendre jusqu'à son heure limite de garde ; sans heure limite lisible : texte neutre.
+  if (e.appelEtat === null && !e.appelPrisAt && e.appelProlongations === null) {
+    const garde = e.gardeJusquAt;
+    if (!(garde instanceof Date) || Number.isNaN(garde.getTime())) return inconnu();
+    const promesse = e.promesseClientAt;
+    if (!(promesse instanceof Date) || Number.isNaN(promesse.getTime())) return inconnu();
+    return { ...base, etat: "offre", fin: garde, finInitiale: garde, faits: e.faits ?? AUCUN_FAIT };
+  }
+
+  const p = e.appelProlongations ?? 0;
+  if (e.appelEtat === "option") {
+    if (p !== 0) return inconnu();
+    if (!e.appelPrisAt) return { ...base, etat: "offre", faits: e.faits ?? AUCUN_FAIT };
+    return { ...base, etat: "pris", coordonnees: visibles(e, maintenant) };
+  }
+  if (e.appelEtat === "essai") {
+    if (!e.appelPrisAt || (p !== 1 && p !== 2)) return inconnu();
+    return {
+      ...base,
+      etat: "essai",
+      prolongations: p,
+      finInitiale:
+        p === 1 ? limiteInitiale(e.creeAt, e.gardeJusquAt, fin, e.journal?.premierEssaiAt) : null,
+      coordonnees: visibles(e, maintenant),
+    };
+  }
+  return inconnu();
+}
+
+function visibles(e: EntreeAppel, maintenant: Date): CoordonneesAppel | null {
+  const masque = coordonneesMasquees(
+    e.regime,
+    null,
+    {
+      appelPrisAt: e.appelPrisAt,
+      repriseAt: e.repriseAt,
+      appelJusquAt: e.appelJusquAt,
+      appelContactId: e.appelContactId,
+    },
+    maintenant,
+  );
+  return masque ? null : { ...e.coordonnees };
+}
+
+const SECTEURS: Readonly<Record<string, string | null>> = {
+  btp: "Bâtiment",
+  sante: "Santé",
+  action_sociale: "Action sociale",
+  droit: "Droit",
+  numerique: "Numérique",
+  conseil: "Conseil",
+  finance_assurance: "Finance et assurance",
+  immobilier: "Immobilier",
+  commerce: "Commerce",
+  industrie: "Industrie",
+  agriculture: "Agriculture",
+  transport_logistique: "Transport et logistique",
+  hotellerie_restauration: "Hôtellerie et restauration",
+  enseignement: "Enseignement",
+  administration_publique: "Administration publique",
+  arts_culture_sport: "Arts, culture et sport",
+  services_aux_entreprises: "Services aux entreprises",
+  services_aux_particuliers: "Services aux particuliers",
+  autre: null,
+};
+const TAILLES: Readonly<Record<string, string>> = {
+  TPE: "Très petite entreprise",
+  PME: "Petite ou moyenne entreprise",
+  ETI: "Entreprise de taille intermédiaire",
+  GE: "Grande entreprise",
+};
+const DEPARTEMENT = /^(0[1-9]|[1-8]\d|9[0-5]|2[AB]|97[1-6])$/;
+
+export interface EntrepriseFaits {
+  secteur: string | null;
+  taille: string | null;
+  departement: string | null;
+  statutDiffusion: string | null;
+  oppositionProspectionRNE: boolean;
+  optOut: boolean;
+}
+
+/**
+ * Faits d'avant la prise, lus dans la base d'entreprises par le SIREN. Seulement si l'origine du SIRET est « suggestion » ou
+ * « equipe » (jamais une saisie libre), l'entreprise est diffusible, sans opposition ni désinscription. Valeurs fermées
+ * seulement : toute autre valeur donne `null`. Le besoin du client n'est jamais montré avant la prise : toujours `null`.
+ */
+export function faitsDepuisEntreprise(
+  siretOrigine: string | null,
+  entreprise: EntrepriseFaits | null,
+): FaitsAppel | null {
+  if (siretOrigine !== "suggestion" && siretOrigine !== "equipe") return null;
+  if (!entreprise) return null;
+  if (
+    entreprise.statutDiffusion !== "diffusible" ||
+    entreprise.oppositionProspectionRNE !== false ||
+    entreprise.optOut !== false
+  ) {
+    return null;
+  }
+  const secteur =
+    entreprise.secteur !== null && Object.hasOwn(SECTEURS, entreprise.secteur)
+      ? SECTEURS[entreprise.secteur]!
+      : null;
+  const effectif =
+    entreprise.taille !== null && Object.hasOwn(TAILLES, entreprise.taille)
+      ? TAILLES[entreprise.taille]!
+      : null;
+  const departement =
+    entreprise.departement !== null && DEPARTEMENT.test(entreprise.departement)
+      ? `Département ${entreprise.departement}`
+      : null;
+  return { secteur, effectif, departement, besoin: null };
+}

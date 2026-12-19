@@ -129,12 +129,12 @@ describe("garde commune", () => {
     expect(h.requetes).toHaveLength(1);
     expect((h.requetes[0] as { where: unknown }).where).toEqual({ id: ID, apporteurId: "app1" });
   });
-  it("demande d'un autre apporteur : rien au moteur, aucune redirection", async () => {
+  it("demande d'un autre apporteur : rien au moteur, mais un résultat visible (adresse générique)", async () => {
     h.propre = false;
-    expect(await lancer(prendreAppel, fd())).toBeNull();
+    expect(await lancer(prendreAppel, fd())).toBe(cible("refus=indisponible"));
     expect(m.appels).toHaveLength(0);
   });
-  it("statut non signé, dossier restreint, lien faux, débit dépassé : rien", async () => {
+  it("statut non signé, dossier restreint, lien faux, débit dépassé : rien au moteur, même adresse générique pour tous (rien ne se révèle)", async () => {
     for (const cas of [
       { statut: "brouillon" },
       { restreint: true },
@@ -142,12 +142,20 @@ describe("garde commune", () => {
       { autorise: false },
     ]) {
       Object.assign(h, { statut: "signe", restreint: false, lien: true, autorise: true }, cas);
-      expect(await lancer(prendreAppel, fd())).toBeNull();
+      expect(await lancer(prendreAppel, fd()), JSON.stringify(cas)).toBe(
+        cible("refus=indisponible"),
+      );
     }
     expect(m.appels).toHaveLength(0);
   });
-  it("identifiant de demande invalide : rien", async () => {
-    expect(await lancer(prendreAppel, fd({ demandeId: "x" }))).toBeNull();
+  it("formulaire sans lien (ni id ni jeton) : rien, aucune adresse inventée", async () => {
+    const f = fd();
+    f.set("jeton", "");
+    h.lien = false;
+    expect(await lancer(prendreAppel, f)).toBeNull();
+  });
+  it("identifiant de demande invalide : rien au moteur, retour sans numéro de demande", async () => {
+    expect(await lancer(prendreAppel, fd({ demandeId: "x" }))).toBe(`${BASE}?refus=indisponible`);
     expect(m.appels).toHaveLength(0);
   });
   it("emprunt d'un apporteur réel : code emprunt, le moteur n'est pas appelé", async () => {
@@ -162,13 +170,6 @@ describe("garde commune", () => {
     expect(await lancer(prendreAppel, fd())).toBe(cible("refus=indisponible"));
     expect(log).not.toHaveBeenCalled();
     log.mockRestore();
-  });
-  it("le moteur par défaut refuse « indisponible » sans rien écrire", async () => {
-    const { GESTES_INDISPONIBLES } = await vi.importActual<typeof import("../gestes")>("../gestes");
-    expect(await GESTES_INDISPONIBLES.prendre({ demandeId: ID, apporteurId: "a" })).toEqual({
-      ok: false,
-      code: "indisponible",
-    });
   });
   it("redirect est appelé hors du try : sa levée n'est jamais avalée", async () => {
     await expect(prendreAppel(fd())).rejects.toThrow("NEXT_REDIRECT");

@@ -60,6 +60,11 @@ import { ArticleExpertQuote } from "@/components/content-gen/ArticleExpertQuote"
 import { ArticleShareBar } from "@/components/content-gen/ArticleShareBar";
 import { ArticleTransparencyBlock } from "@/components/content-gen/ArticleTransparencyBlock";
 import { UnsplashCredit } from "@/components/media/UnsplashCredit";
+import {
+  estUrlPhotoUnsplash,
+  photoAffichable,
+  urlUnsplashLargeur,
+} from "@/lib/images/photo-unsplash";
 import { TermesGlossaireLies } from "@/components/marketing/TermesGlossaireLies";
 import { termesPourTexte } from "@/content/maillage-glossaire";
 import { gabaritsV2Actifs } from "@/lib/blog/gabarits-v2";
@@ -334,14 +339,24 @@ export default async function GuidePiliersPage({ params }: Props) {
 
               {/* Chantier templates 2026-06-21 — héros Unsplash (avant : aucune
               image sur /guides). LCP priority, ratio 16/9 réservé (CLS=0). */}
-              {guide.featuredImage ? (
+              {guide.featuredImage &&
+              (!estUrlPhotoUnsplash(guide.featuredImage) ||
+                photoAffichable(guide.featuredImage, {
+                  nom: guide.photographerName,
+                  url: guide.photographerUrl,
+                })) ? (
                 <div className="mt-8">
                   <div className="relative aspect-[16/9] w-full overflow-hidden rounded-lg">
                     <Image
-                      src={guide.featuredImage}
+                      src={
+                        estUrlPhotoUnsplash(guide.featuredImage)
+                          ? urlUnsplashLargeur(guide.featuredImage, 1200)
+                          : guide.featuredImage
+                      }
                       alt={guide.featuredImageAlt ?? guide.title}
                       fill
                       priority
+                      unoptimized={estUrlPhotoUnsplash(guide.featuredImage)}
                       sizes="(max-width: 768px) 100vw, 768px"
                       className="object-cover"
                     />

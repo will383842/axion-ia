@@ -187,7 +187,12 @@ function virements(
   regimeRepli: RegimeTva,
   regimes?: RegimesLus,
   paiements?: PaiementsIntegraux,
+  enExamen?: ReadonlySet<string>,
 ): VirementAVenirVue[] {
+  // Présentation dont l'appel d'origine est en examen ou non retenu : même chemin que le litige (la ligne n'est pas
+  // comptée « à virer »), SANS en dire la raison (aucun libellé, aucun état de ligne ne change).
+  const examen = (l: CommissionLue) =>
+    !!enExamen && l.presentationId !== null && enExamen.has(l.presentationId);
   const parNumero = new Map<string, CommissionLue[]>();
   for (const l of lignes) {
     if (!l.autofactureNumero) continue;
@@ -196,10 +201,11 @@ function virements(
   const out: VirementAVenirVue[] = [];
   for (const [numero, ls] of parNumero) {
     const suspendue = (l: CommissionLue) =>
-      l.statut === "retenue" || (l.statut === "due" && l.litigeDepuis !== null);
+      l.statut === "retenue" || (l.statut === "due" && (l.litigeDepuis !== null || examen(l)));
     const aVirer = ls.filter(
       (l) =>
-        (l.statut === "due" && l.litigeDepuis === null) || (l.statut === "reprise" && !l.verseeAt),
+        (l.statut === "due" && l.litigeDepuis === null && !examen(l)) ||
+        (l.statut === "reprise" && !l.verseeAt),
     );
     if (!aVirer.some((l) => l.statut === "due")) continue;
     const suspendues = ls.filter(suspendue).map((l) => l.montantCents ?? 0);
@@ -254,6 +260,11 @@ export function assemblerEspaceCommissions(e: {
   reservations: readonly ReservationLue[];
   commissions: readonly CommissionLue[];
   tronque: boolean;
+  /**
+   * Présentations dont l'appel d'origine est en examen ou non retenu (`etatExamenPresentations`). Absent ou vide :
+   * résultat strictement identique à avant. Jamais affiché : seul le virement à venir en tient compte.
+   */
+  presentationsSuspendues?: ReadonlySet<string>;
 }): EspaceCommissionsVue {
   const resa = new Map(e.reservations.map((r) => [r.presentationId, r]));
   const propres = new Set(e.presentations.map((p) => p.id));
@@ -381,7 +392,9 @@ export function assemblerEspaceCommissions(e: {
     entreprises,
     horsEntreprise: hors,
     // Lecture tronquée : une autofacture pourrait être coupée, aucun montant de virement n'est donné.
-    virements: e.tronque ? [] : virements(mes, e.regimeTva, e.regimes, e.paiementsIntegraux),
+    virements: e.tronque
+      ? []
+      : virements(mes, e.regimeTva, e.regimes, e.paiementsIntegraux, e.presentationsSuspendues),
     pieces: [...pieces.values()].sort(
       (a, b) =>
         (a.genre === b.genre ? 0 : a.genre === "facture" ? -1 : 1) ||
