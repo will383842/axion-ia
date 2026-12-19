@@ -241,6 +241,14 @@ const EXEMPTIONS: ReadonlyArray<{
     jeton: "identite.qualiopi",
   },
   {
+    chemin: "server/qualiopi/documents/templates/v2027/livret-accueil.tsx",
+    raison:
+      "Version 2027 du livret d'accueil, même garde que le modèle du dépôt : la phrase " +
+      "assertive n'existe que si `identite.qualiopi` est renseigné ; sans numéro, formulation " +
+      "neutre « démarche qualité exigeante ».",
+    jeton: "identite.qualiopi",
+  },
+  {
     chemin: "server/qualiopi/legal/legal-mentions.ts",
     raison:
       "C'est le module qui PRODUIT la mention officielle de la marque Qualiopi — il doit " +
