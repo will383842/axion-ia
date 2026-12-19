@@ -49,6 +49,7 @@ import { idTacheRelecture, replierEnRelectureHumaine } from "../chaine/brancheme
 import { PREFIXE_INTERROMPU_FIGE } from "../plan-365/reprise";
 import { effacerBrouillon } from "../queue/effacer-brouillon";
 import { motifAnnulationHumain } from "../quality/demande-humaine";
+import { rendreFicheSansEchec } from "../quality/demande-humaine-io";
 
 /** Réglages de la reprise, surchargeables via la clé ContentGenConfig `backlog_recovery`. */
 export interface BacklogRecoverySettings {
@@ -619,6 +620,8 @@ export async function closeStuckJob(
       completedAt: new Date(),
     },
   });
+  // Un texte à corriger ne reste pas bloqué en `needs_edits` derrière un job clos.
+  if (count > 0) await rendreFicheSansEchec(jobId);
   return count > 0;
 }
 

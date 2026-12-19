@@ -23,6 +23,7 @@ import type {
 } from "../../../../prisma/generated/client";
 import { periodeVersBornes } from "@/server/content-gen/shared/jobs-period";
 import { logActivity } from "@/server/content-gen/shared/activity-log";
+import { rendreFicheSansEchec } from "@/server/content-gen/quality/demande-humaine-io";
 // Fix 2026-08-15 (audit e2e) — options par défaut partagées : sans elles, les
 // files ad-hoc créées ici héritaient du défaut BullMQ (1 seule tentative).
 import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options";
@@ -366,6 +367,8 @@ export async function cancelJob(id: string): Promise<ResultatAction> {
           "Cette génération est introuvable ou déjà terminée (publiée, annulée ou en échec) : rien n'a été modifié.",
       };
     }
+    // Un texte à corriger ne reste pas bloqué en `needs_edits` derrière un job annulé.
+    await rendreFicheSansEchec(id);
     // Best-effort : si un job BullMQ est encore waiting/delayed, on le purge.
     const queue = getContentGenQueue();
     if (queue) {

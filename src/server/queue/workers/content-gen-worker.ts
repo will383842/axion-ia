@@ -49,6 +49,7 @@ import {
 } from "@/server/content-gen/quality/demande-humaine";
 import {
   rendreFicheALaRelecture,
+  rendreFicheSansEchec,
   statutSortieSelonFiche,
 } from "@/server/content-gen/quality/demande-humaine-io";
 import { chaineDoitTraiter } from "@/server/content-gen/chaine/branchement/selection";
@@ -490,6 +491,8 @@ export async function enregistrerEchecStalled(
       },
     });
     if (count === 0) return false;
+    // Un texte à corriger ne reste pas bloqué en `needs_edits` derrière un job `failed`.
+    await rendreFicheSansEchec(contentGenJobId);
     await logStepError(contentGenJobId, "error", motif, { error_name: "JobStalledError" });
     return true;
   } catch (e) {
@@ -649,6 +652,7 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
       });
       // Annulé ou relancé entre-temps : on s'arrête sans alerte.
       if (ecrit.count === 0) return;
+      await rendreFicheSansEchec(contentGenJobId);
       // P1-17 fix audit opérationnel : alerte Telegram KB pas prête.
       // Champs minChunks/canonicalRatio approximatifs (audit/log précis dans
       // generationLog). Throttle implicite côté Telegram (rate-limit BullMQ).
@@ -761,6 +765,8 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
           errorMessage: `Dedup pre-IA: ${dedup.reason ?? "unknown"}`,
           completedAt: new Date(),
         });
+        // Un texte à corriger ne reste pas bloqué en `needs_edits` derrière un job annulé.
+        await rendreFicheSansEchec(contentGenJobId);
         return;
       }
       await logStep(contentGenJobId, "dedup_check", "Dedup passed");
@@ -793,6 +799,8 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
             errorMessage: motif,
             completedAt: new Date(),
           });
+          // Un texte à corriger ne reste pas bloqué en `needs_edits` derrière un job annulé.
+          await rendreFicheSansEchec(contentGenJobId);
           return;
         }
       }
@@ -942,6 +950,8 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
           errorMessage: `Keyword lock held by another worker (concurrent campaign): ${resolvedKeyword}`,
           completedAt: new Date(),
         });
+        // Un texte à corriger ne reste pas bloqué en `needs_edits` derrière un job annulé.
+        await rendreFicheSansEchec(contentGenJobId);
         return;
       }
       motCleVerrouille = resolvedKeyword;
@@ -983,6 +993,8 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
           errorMessage: `Sujet déjà couvert (slug déjà publié) : ${slugPris}`,
           completedAt: new Date(),
         });
+        // Un texte à corriger ne reste pas bloqué en `needs_edits` derrière un job annulé.
+        await rendreFicheSansEchec(contentGenJobId);
         return;
       }
     }

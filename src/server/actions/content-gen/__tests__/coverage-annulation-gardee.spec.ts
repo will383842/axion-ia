@@ -56,7 +56,16 @@ const h = vi.hoisted(() => {
     },
   );
   const logActivity = vi.fn(async () => undefined);
-  return { etat, campaignUpdateMany, campaignUpdate, jobFindMany, jobUpdateMany, logActivity };
+  const ficheUpdateMany = vi.fn(async (_a: unknown) => ({ count: 1 }));
+  return {
+    ficheUpdateMany,
+    etat,
+    campaignUpdateMany,
+    campaignUpdate,
+    jobFindMany,
+    jobUpdateMany,
+    logActivity,
+  };
 });
 
 vi.mock("@/auth", () => ({
@@ -70,6 +79,7 @@ vi.mock("@/lib/prisma", () => ({
       updateMany: h.campaignUpdateMany,
     },
     contentGenJob: { findMany: h.jobFindMany, updateMany: h.jobUpdateMany },
+    reviewQueue: { updateMany: h.ficheUpdateMany },
   },
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
@@ -134,6 +144,24 @@ describe("cancelCampaign — écritures gardées", () => {
       expect.arrayContaining(["queued", "running", "needs_review"]),
     );
     expect(arg.where.status?.in).not.toContain("published");
+  });
+
+  it("les fiches `needs_edits` des jobs annulés reviennent à la relecture (et seulement elles)", async () => {
+    await cancelCampaign(ID, "running_only");
+    expect(h.ficheUpdateMany).toHaveBeenCalledTimes(1);
+    expect(h.ficheUpdateMany).toHaveBeenCalledWith({
+      where: {
+        status: "needs_edits",
+        job: { id: { in: ["j-queued", "j-running"] }, status: "cancelled" },
+      },
+      data: { status: "pending", reviewedBy: null, reviewedAt: null },
+    });
+  });
+
+  it("aucun job réellement annulé : aucune fiche touchée", async () => {
+    h.jobUpdateMany.mockImplementationOnce(async () => ({ count: 0 }));
+    await cancelCampaign(ID, "running_only");
+    expect(h.ficheUpdateMany).not.toHaveBeenCalled();
   });
 
   it.each(["completed", "failed", "cancelled"])(

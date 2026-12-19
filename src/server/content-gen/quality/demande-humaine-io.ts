@@ -59,6 +59,40 @@ export async function rendreFicheALaRelecture(jobId: string): Promise<boolean> {
   return r.count > 0;
 }
 
+/**
+ * Même remise, en best-effort : une panne de la base ne change jamais l'issue du job (déjà écrit).
+ * Le balayage des fiches reprend ce que cet appel n'a pas pu faire.
+ */
+export async function rendreFicheSansEchec(jobId: string): Promise<boolean> {
+  try {
+    return await rendreFicheALaRelecture(jobId);
+  } catch (err) {
+    console.warn(
+      `[demande-humaine] fiche non remise en relecture job=${jobId}:`,
+      err instanceof Error ? err.message : err,
+    );
+    return false;
+  }
+}
+
+/** Idem pour plusieurs jobs annulés d'un coup (annulation de campagne) ; ne touche que `needs_edits`. */
+export async function rendreFichesDesJobsAnnules(jobIds: readonly string[]): Promise<number> {
+  if (jobIds.length === 0) return 0;
+  try {
+    const r = await prisma.reviewQueue.updateMany({
+      where: { status: "needs_edits", job: { id: { in: [...jobIds] }, status: "cancelled" } },
+      data: { status: "pending", reviewedBy: null, reviewedAt: null },
+    });
+    return r.count;
+  } catch (err) {
+    console.warn(
+      "[demande-humaine] fiches non remises en relecture (annulation de campagne):",
+      err instanceof Error ? err.message : err,
+    );
+    return 0;
+  }
+}
+
 /** Demande humaine en cours sur ce job (fiche `needs_edits` avec consigne), sinon `null`. */
 export async function lireDemandeHumaine(
   jobId: string,
