@@ -27,6 +27,12 @@ import {
   type ResumeEtatPlan,
 } from "./reprise";
 import { TACHES_PAR_SECTEUR } from "../kb/taches-secteurs";
+import {
+  etatPlan2027,
+  PLAN_PAR_JOUR,
+  parJourEffectif,
+  type ReglagesPlan2027,
+} from "./reglages-console";
 import { debutJourParis, jourParis, msDepuisDebutJourParis } from "./jour";
 import type { SujetPlan365 } from "./types";
 
@@ -37,7 +43,8 @@ export const PREFIXE_CLE_PLAN_365 = "plan365:v1:";
 export const CLE_VERROU_JOUR_PLAN_365 = "plan365_dernier_jour";
 /** Cadence par défaut (sujets par jour de Paris). Réglable : `CONTENT_PLAN_365_PAR_JOUR`. */
 export const SUJETS_PLAN_PAR_JOUR = 5;
-export const SUJETS_PLAN_PAR_JOUR_BORNE = 20;
+/** Plafond de sujets par jour : UNE source, `PLAN_PAR_JOUR.max` (reglages-console), imposée par le code. */
+export const SUJETS_PLAN_PAR_JOUR_BORNE = PLAN_PAR_JOUR.max;
 export const ENV_PLAN_365_PAR_JOUR = "CONTENT_PLAN_365_PAR_JOUR";
 /** Jours d'avance autorisés sur `jourCible` (0 par défaut : seuls les sujets échus sont dus). */
 export const ENV_PLAN_365_AVANCE_JOURS = "CONTENT_PLAN_365_AVANCE_JOURS";
@@ -372,9 +379,9 @@ export interface PortsPlan365 {
    */
   readonly compterReportesVoieApi?: (debutJour: Date) => Promise<number>;
   /**
-   * Places de la voie API déjà prises AUJOURD'HUI (compteur Redis du jour, même clé et même jour de
-   * Paris que la chaîne), quel que soit le job : plan, reporté réveillé à 7 h, etc. `null` = lecture
-   * impossible (facultatif : absent = 0).
+   * Places Redis du jour moins les jobs du plan créés aujourd'hui (déjà comptés par
+   * `compterPlanCreesDepuis` et le verrou) ; les reprises d'un job d'un jour précédent sont aussi
+   * exclues (déjà au verrou). `null` = lecture impossible (facultatif : absent = 0).
    */
   readonly placesPrisesHorsPlanAujourdhui?: (debutJour: Date) => Promise<number | null>;
   /** Mémorise la dernière issue du tick (facultatif ; ne fait jamais échouer le tick). */
@@ -384,6 +391,12 @@ export interface PortsPlan365 {
     maintenant: Date,
   ) => Promise<void>;
   readonly journal: (evenement: string, detail: Record<string, unknown>) => void;
+  /**
+   * Réglages de la console (interrupteur, sujets par jour). Absent = comportement d'avant
+   * (environnement seul). Présent : le plan exige l'interrupteur de la console EN PLUS du
+   * coupe-circuit d'environnement ; une lecture qui échoue le laisse éteint.
+   */
+  readonly reglagesConsole?: () => Promise<ReglagesPlan2027>;
 }
 
 export type IssueTickPlan365 =
@@ -498,12 +511,30 @@ async function tickInterne(
   placesDuJour: number,
 ): Promise<IssueTickDetaillee> {
   if (!plan365Allume(ports.env)) return { issue: "eteint", placesConsommees: 0 };
+  let reglages: ReglagesPlan2027 | null = null;
+  if (ports.reglagesConsole) {
+    try {
+      reglages = await ports.reglagesConsole();
+    } catch (e) {
+      // Échec fermé : réglage illisible = plan éteint, rien n'est enfilé.
+      ports.journal("plan365_reglages_illisibles", {
+        erreur: e instanceof Error ? e.message : String(e),
+      });
+      return { issue: "eteint", placesConsommees: 0 };
+    }
+    if (!etatPlan2027({ coupeCircuitEnvAllume: true, reglages }).allume) {
+      return { issue: "eteint", placesConsommees: 0 };
+    }
+  }
   if (!(placesDuJour >= 1)) return { issue: "pas_de_place", placesConsommees: 0 };
 
   if ((await ports.compterEnAttenteRelecture()) >= FILE_RELECTURE_MAX_PLAN) {
     return { issue: "file_relecture_pleine", placesConsommees: 0 };
   }
-  const { parJour: parJourDemande, avanceJours } = cadencePlan365(ports.env);
+  const cadence = cadencePlan365(ports.env);
+  const { avanceJours } = cadence;
+  // Plafond de 20 imposé par le code, quelle que soit la source (console, environnement).
+  const parJourDemande = reglages ? parJourEffectif(reglages, cadence.parJour) : cadence.parJour;
   const maintenant = ports.maintenant();
   // La voie API de la chaîne borne la cadence (lecture fermée : illisible = pas de borne ajoutée
   // ici, la voie API reporte elle-même le surplus, ce qui reste visible dans la vue).
