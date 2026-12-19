@@ -26,6 +26,7 @@
 
 import React from "react";
 import { Document, View, Text, StyleSheet } from "@react-pdf/renderer";
+import { sansCesure, sansCaracteresInvisibles } from "@/server/qualiopi/documents/sans-cesure";
 import {
   formatEurosFromCents,
   SignatureZone,
@@ -317,7 +318,7 @@ const eur = (c: number): string => formatEurosFromCents(c);
 
 function TitreSection({ children }: { children: string }): React.ReactElement {
   return (
-    <Text style={styles.sectionTitre} minPresenceAhead={60}>
+    <Text hyphenationCallback={sansCesure} style={styles.sectionTitre} minPresenceAhead={60}>
       {children}
     </Text>
   );
@@ -336,11 +337,17 @@ function Champ({
   const manque = !value || !value.trim() || value.trim() === "—";
   return (
     <View wrap={false}>
-      <Text style={styles.champLibelle}>{label}</Text>
+      <Text hyphenationCallback={sansCesure} style={styles.champLibelle}>
+        {label}
+      </Text>
       {manque && required ? (
-        <Text style={styles.champManque}>Non renseigné</Text>
+        <Text hyphenationCallback={sansCesure} style={styles.champManque}>
+          Non renseigné
+        </Text>
       ) : (
-        <Text style={styles.champValeur}>{value}</Text>
+        <Text hyphenationCallback={sansCesure} style={styles.champValeur}>
+          {value}
+        </Text>
       )}
     </View>
   );
@@ -349,8 +356,14 @@ function Champ({
 function FRow({ label, value }: { label: string; value?: string }): React.ReactElement {
   return (
     <View style={styles.fRow}>
-      <Text style={styles.fLabel}>{label}</Text>
-      {value !== undefined ? <Text style={styles.fValue}>{value}</Text> : null}
+      <Text hyphenationCallback={sansCesure} style={styles.fLabel}>
+        {label}
+      </Text>
+      {value !== undefined ? (
+        <Text hyphenationCallback={sansCesure} style={styles.fValue}>
+          {value}
+        </Text>
+      ) : null}
     </View>
   );
 }
@@ -360,13 +373,17 @@ function FormuleColonne({ f }: { f: VueFormule }): React.ReactElement {
   const m = f.maintenance;
   return (
     <View style={styles.formuleCol}>
-      <Text style={styles.formuleTitre}>{f.titre}</Text>
+      <Text hyphenationCallback={sansCesure} style={styles.formuleTitre}>
+        {f.titre}
+      </Text>
 
-      <Text style={styles.formuleSousTitre}>Ce qui est compris</Text>
+      <Text hyphenationCallback={sansCesure} style={styles.formuleSousTitre}>
+        Ce qui est compris
+      </Text>
       {f.lignes.map((l, i) => (
         <View key={i}>
           <FRow label={l.designation} value={eur(l.totalHtCents)} />
-          <Text style={styles.fNote}>
+          <Text hyphenationCallback={sansCesure} style={styles.fNote}>
             {`${l.quantite} × ${eur(l.prixUnitaireHtCents)} HT — TVA ${pct(l.tauxTvaPercent)} %${
               l.precision ? ` — ${l.precision}` : ""
             }`}
@@ -376,11 +393,13 @@ function FormuleColonne({ f }: { f: VueFormule }): React.ReactElement {
 
       {f.options.length > 0 ? (
         <View>
-          <Text style={styles.formuleSousTitre}>En option (en plus du total)</Text>
+          <Text hyphenationCallback={sansCesure} style={styles.formuleSousTitre}>
+            En option (en plus du total)
+          </Text>
           {f.options.map((l, i) => (
             <View key={i}>
               <FRow label={l.designation} value={eur(l.totalHtCents)} />
-              <Text style={styles.fNote}>
+              <Text hyphenationCallback={sansCesure} style={styles.fNote}>
                 {`HT — TVA ${pct(l.tauxTvaPercent)} %${l.precision ? ` — ${l.precision}` : ""}`}
               </Text>
             </View>
@@ -394,17 +413,23 @@ function FormuleColonne({ f }: { f: VueFormule }): React.ReactElement {
         <FRow label="Total TTC" value={eur(f.totalTtcCents)} />
       </View>
 
-      <Text style={styles.formuleSousTitre}>Calendrier de paiement, hors abonnement (HT)</Text>
+      <Text hyphenationCallback={sansCesure} style={styles.formuleSousTitre}>
+        Calendrier de paiement, hors abonnement (HT)
+      </Text>
       {f.phases.map((p) => (
         <View key={p.rang}>
           <FRow label={`${p.libelle} — ${p.pourcentage} %`} value={eur(p.montantHtCents)} />
-          <Text style={styles.fNote}>{p.declencheur}</Text>
+          <Text hyphenationCallback={sansCesure} style={styles.fNote}>
+            {p.declencheur}
+          </Text>
         </View>
       ))}
 
       {a ? (
         <View>
-          <Text style={styles.formuleSousTitre}>Abonnement</Text>
+          <Text hyphenationCallback={sansCesure} style={styles.formuleSousTitre}>
+            Abonnement
+          </Text>
           <FRow
             label={`Prix par mois (TVA ${pct(a.tauxTvaPercent)} %)`}
             value={`${eur(a.mensuelCatalogueHtCents)} HT`}
@@ -415,11 +440,18 @@ function FormuleColonne({ f }: { f: VueFormule }): React.ReactElement {
                 label={`${p.mois} mois${p.remisePercent > 0 ? ` — remise ${pct(p.remisePercent)} %` : ""}`}
                 value={`${eur(p.prixPeriodeHtCents)} HT`}
               />
-              <Text style={styles.fNote}>{`soit ${eur(p.mensuelNetHtCents)} HT par mois`}</Text>
+              <Text
+                hyphenationCallback={sansCesure}
+                style={styles.fNote}
+              >{`soit ${eur(p.mensuelNetHtCents)} HT par mois`}</Text>
             </View>
           ))}
-          <Text style={styles.fNote}>{a.terme}</Text>
-          <Text style={styles.fNote}>{a.modeAvance}</Text>
+          <Text hyphenationCallback={sansCesure} style={styles.fNote}>
+            {a.terme}
+          </Text>
+          <Text hyphenationCallback={sansCesure} style={styles.fNote}>
+            {a.modeAvance}
+          </Text>
           <FRow
             label="Engagement"
             value={a.engagementMois > 0 ? `${a.engagementMois} mois` : "Sans engagement"}
@@ -439,11 +471,11 @@ function FormuleColonne({ f }: { f: VueFormule }): React.ReactElement {
 
       {m ? (
         <View>
-          <Text style={styles.formuleSousTitre}>
+          <Text hyphenationCallback={sansCesure} style={styles.formuleSousTitre}>
             {`Maintenance — ${m.obligatoire ? "obligatoire" : "facultative"}`}
           </Text>
           <FRow label="Prix par mois" value={`${eur(m.mensuelHtCents)} HT`} />
-          <Text style={styles.fNote}>
+          <Text hyphenationCallback={sansCesure} style={styles.fNote}>
             {`${m.moisOfferts > 0 ? `${m.moisOfferts} mois offerts. ` : ""}Paiement par périodes de ${m.periodesMois.join(", ")} mois.`}
           </Text>
         </View>
@@ -451,7 +483,9 @@ function FormuleColonne({ f }: { f: VueFormule }): React.ReactElement {
 
       {f.hebergementMensuelHtCents !== null ? (
         <View>
-          <Text style={styles.formuleSousTitre}>Hébergement chez Axion-IA</Text>
+          <Text hyphenationCallback={sansCesure} style={styles.formuleSousTitre}>
+            Hébergement chez Axion-IA
+          </Text>
           <FRow label="Prix par mois" value={`${eur(f.hebergementMensuelHtCents)} HT`} />
         </View>
       ) : null}
@@ -475,7 +509,7 @@ function FormulesBloc({ v }: { v: VueFormules }): React.ReactElement {
       </View>
 
       <Carte titre="Garantie" insecable>
-        <Text style={styles.legalLine}>
+        <Text hyphenationCallback={sansCesure} style={styles.legalLine}>
           {v.garantieJours === null
             ? "Aucune garantie contractuelle n'est prévue."
             : `Corrections gratuites pendant ${v.garantieJours} jours après la livraison.`}
@@ -513,7 +547,7 @@ function FormulesBloc({ v }: { v: VueFormules }): React.ReactElement {
         <Carte titre="Bon à savoir">
           <View>
             {v.textes.map((t, i) => (
-              <Text key={i} style={styles.legalLine}>
+              <Text hyphenationCallback={sansCesure} key={i} style={styles.legalLine}>
                 {t}
               </Text>
             ))}
@@ -542,8 +576,9 @@ export function DevisPdf({ data }: { data: DevisData }): React.ReactElement {
   const mentionRegimeTva = mentionTva(data.regimeTva);
   // Conditions particulières : absent ou blanc = aucun bloc (rendu identique à la v4).
   const conditionsParticulieres =
-    data.conditionsParticulieres !== undefined && data.conditionsParticulieres.trim() !== ""
-      ? data.conditionsParticulieres.trim()
+    data.conditionsParticulieres !== undefined &&
+    sansCaracteresInvisibles(data.conditionsParticulieres).trim() !== ""
+      ? sansCaracteresInvisibles(data.conditionsParticulieres).trim()
       : null;
   const phrasePrimaute =
     data.phrasePrimaute != null && data.phrasePrimaute.trim() !== ""
@@ -723,16 +758,18 @@ export function DevisPdf({ data }: { data: DevisData }): React.ReactElement {
             Carte sécable, jamais un cadre insécable. */}
         {conditionsParticulieres !== null ? (
           <View style={styles.cpBox}>
-            <Text style={styles.cpTitre} minPresenceAhead={60}>
+            <Text hyphenationCallback={sansCesure} style={styles.cpTitre} minPresenceAhead={60}>
               Conditions particulières
             </Text>
             {conditionsParticulieres.split(/\n{2,}/).map((paragraphe, i) => (
-              <Text key={i} style={styles.cpParagraphe}>
+              <Text hyphenationCallback={sansCesure} key={i} style={styles.cpParagraphe}>
                 {paragraphe}
               </Text>
             ))}
             {phrasePrimaute !== null ? (
-              <Text style={styles.cpPrimaute}>{phrasePrimaute}</Text>
+              <Text hyphenationCallback={sansCesure} style={styles.cpPrimaute}>
+                {phrasePrimaute}
+              </Text>
             ) : null}
           </View>
         ) : null}
@@ -742,8 +779,12 @@ export function DevisPdf({ data }: { data: DevisData }): React.ReactElement {
           {/* Mention de TVA selon le régime (exonération 261-4-4° ou franchise
               293 B). En régime assujetti : pas de mention d'exonération, la TVA
               figure dans les totaux. */}
-          {mentionRegimeTva ? <Text style={styles.legalLine}>{mentionRegimeTva}</Text> : null}
-          <Text style={styles.legalLine}>
+          {mentionRegimeTva ? (
+            <Text hyphenationCallback={sansCesure} style={styles.legalLine}>
+              {mentionRegimeTva}
+            </Text>
+          ) : null}
+          <Text hyphenationCallback={sansCesure} style={styles.legalLine}>
             {`Devis gratuit, valable jusqu'au ${data.dateValidite}. Au-delà de cette date, les conditions (tarifs, disponibilités) sont susceptibles d'être révisées.`}
           </Text>
           {/* 🔴 2026-08-14 — le devis ne renvoyait à AUCUNE condition générale.
@@ -760,10 +801,12 @@ export function DevisPdf({ data }: { data: DevisData }): React.ReactElement {
               — pas dans un document séparé qu'on lui aurait éventuellement
               transmis. C'est la même leçon que le circuit « Bon pour accord »
               ci-dessous : on signe ce qu'on a sous les yeux. */}
-          <Text style={styles.legalLine}>{cgvMention}</Text>
+          <Text hyphenationCallback={sansCesure} style={styles.legalLine}>
+            {cgvMention}
+          </Text>
           {/* L15 (NC12, indicateur 26) — le référent handicap et la possibilité
               d'adaptation figurent sur la pièce que le client lit et signe. */}
-          <Text style={styles.legalLine}>
+          <Text hyphenationCallback={sansCesure} style={styles.legalLine}>
             {
               "Situation de handicap : notre référent handicap étudie avec vous, avant la formation, les adaptations possibles (supports, rythme, accès, modalités). Contact : handicap@axion-ia.com."
             }
@@ -785,23 +828,27 @@ export function DevisPdf({ data }: { data: DevisData }): React.ReactElement {
             circuit papier reste ouvert. */}
         {data.choixRetenu !== undefined && (
           <View style={styles.choixBox}>
-            <Text style={styles.choixTitle}>Formule retenue par le client</Text>
-            <Text style={styles.choixLine}>{data.choixRetenu.formuleLibelle}</Text>
+            <Text hyphenationCallback={sansCesure} style={styles.choixTitle}>
+              Formule retenue par le client
+            </Text>
+            <Text hyphenationCallback={sansCesure} style={styles.choixLine}>
+              {data.choixRetenu.formuleLibelle}
+            </Text>
             {data.choixRetenu.automatisations.length > 0 && (
-              <Text style={styles.choixLine}>
+              <Text hyphenationCallback={sansCesure} style={styles.choixLine}>
                 Automatisations retenues : {data.choixRetenu.automatisations.join(", ")}
               </Text>
             )}
-            <Text style={styles.choixLine}>
+            <Text hyphenationCallback={sansCesure} style={styles.choixLine}>
               Total ponctuel : {data.choixRetenu.totalPonctuelHtLisible} HT —{" "}
               {data.choixRetenu.totalPonctuelTtcLisible} TTC
             </Text>
             {data.choixRetenu.recurrent.map((ligne) => (
-              <Text key={ligne} style={styles.choixLine}>
+              <Text hyphenationCallback={sansCesure} key={ligne} style={styles.choixLine}>
                 {ligne}
               </Text>
             ))}
-            <Text style={styles.choixSceau}>
+            <Text hyphenationCallback={sansCesure} style={styles.choixSceau}>
               Choix scellé avec la signature du client - empreinte {data.choixRetenu.empreinteChoix}
             </Text>
           </View>
@@ -814,8 +861,10 @@ export function DevisPdf({ data }: { data: DevisData }): React.ReactElement {
           }
           wrap={false}
         >
-          <Text style={styles.accordTitle}>Bon pour accord</Text>
-          <Text style={styles.accordHint}>
+          <Text hyphenationCallback={sansCesure} style={styles.accordTitle}>
+            Bon pour accord
+          </Text>
+          <Text hyphenationCallback={sansCesure} style={styles.accordHint}>
             {`Le client accepte le présent devis dans son intégralité : désignations, quantités, prix unitaires, taux de TVA et totaux ci-dessus, ${conditionsParticulieres !== null ? "les conditions particulières " : ""}ainsi que les Conditions générales de vente rappelées ci-dessus, dont il reconnaît avoir pris connaissance.`}
           </Text>
           {/* 🔴 L'emplacement de DATE n'est affiché que tant que personne n'a
