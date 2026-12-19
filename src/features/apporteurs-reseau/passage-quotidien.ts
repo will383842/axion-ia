@@ -206,7 +206,7 @@ const OPTIONS_READ_COMMITTED = { isolationLevel: "ReadCommitted" } as const;
  * (SIREN, puis demandes) : jamais de croisement avec l'autofacturation (série, puis demandes) ni avec la clôture.
  * Rend `"ecartee"` quand rien n'a été écrit.
  */
-async function ecrireSousVerrouDeLAppel(
+export async function ecrireSousVerrouDeLAppel(
   presentation: { id: string; siren: string },
   examen: boolean,
   ecrire: (tx: Pick<typeof prisma, "commissionApporteur">) => Promise<unknown>,

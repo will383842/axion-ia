@@ -1,0 +1,1015 @@
+/**
+ * SUITES D'UN EXAMEN D'APPEL SUR LA COMMISSION, CONTRE UN VRAI POSTGRES.
+ *
+ *     pnpm exec vitest run --config vitest.integration.config.ts tests/integration/apporteurs/suites-examen-appel.spec.ts
+ *
+ * Ouverture (alerte si une commission est déjà versée), clôture « ne pas retenir » (présentation « dementie » dans la
+ * transaction, puis suites sur la commission), rejeu, naissance d'une commission sous verrou, et les courses entre ces
+ * gestes et la facturation / le versement, jouées pour de vrai avec deux connexions.
+ *
+ * Sans `DATABASE_URL`, ce fichier ÉCHOUE. Il REFUSE de tourner contre une base qui n'est pas jetable.
+ */
+// @vitest-environment node
+
+import { randomUUID } from "node:crypto";
+
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+
+const env = vi.hoisted(() => {
+  const brut = process.env["DATABASE_URL"];
+  if (!brut) throw new Error("DATABASE_URL absent : ce test exige Postgres");
+  const u = new URL(brut);
+  const base = decodeURIComponent(u.pathname.replace(/^\//, ""));
+  const hoteAdmis = ["localhost", "127.0.0.1", "postgres"].includes(u.hostname);
+  if (!hoteAdmis || !(/test/i.test(base) || base === "axion_ia_ci")) {
+    throw new Error(`REFUS : base non jetable (hôte « ${u.hostname} », base « ${base} »).`);
+  }
+  return { ok: true };
+});
+void env;
+// Le vrai écrivain chiffre le motif : une clé d'essai suffit (jamais une vraie).
+process.env["PII_ENCRYPTION_KEY"] ??= "a".repeat(64);
+
+vi.mock("server-only", () => ({}));
+
+const h = vi.hoisted(() => ({
+  /** Appelée DANS la transaction de la naissance, après le verrou des demandes et avant la relecture. */
+  pauseSousVerrouNaissance: null as null | (() => Promise<void>),
+  /** Appelée DANS la clôture, après l'écriture de la ligne et avant le commit. */
+  pauseDansCloture: null as null | (() => Promise<void>),
+  /** Appelée juste APRÈS la lecture hors transaction de l'état d'examen (facturation, versement). */
+  apresLecture: null as null | (() => Promise<void>),
+  /** Les avoirs émis : libellé de période et numéro. */
+  pdf: [] as Array<{ numero: string; periodeLibelle: string }>,
+  /** Prochains PDF d'avoir refusés (panne simulée). */
+  pdfRefuses: 0,
+  /** Alertes internes demandées : une seule par clé. */
+  alertes: [] as Array<{ jobId: string; code: string }>,
+}));
+
+vi.mock("@/lib/r2-storage", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  getObjectBufferR2: async () => Buffer.from("%PDF-1.4"),
+  isR2Configured: () => true,
+  putObjectR2: async () => undefined,
+  uploadToR2: async () => undefined,
+  deleteObjectR2: async () => undefined,
+  existsInR2: async () => false,
+}));
+vi.mock("@/features/apporteurs-reseau/signaler", () => ({ signalerErreurReseau: () => undefined }));
+vi.mock("@/features/apporteurs-reseau/alerte-interne", () => ({
+  alerteInterne: async (a: { jobId: string; code: string }) => {
+    // Comme le vrai : une seule fois par clé.
+    if (h.alertes.some((x) => x.jobId === a.jobId)) return false;
+    h.alertes.push({ jobId: a.jobId, code: a.code });
+    return true;
+  },
+}));
+vi.mock("@/features/apporteurs-reseau/envoi-argent", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  envoyerEmailArgent: async () => undefined,
+}));
+vi.mock("@/features/apporteurs-reseau/envois", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  envoyer: async () => "envoye",
+}));
+vi.mock("@/features/apporteurs-reseau/commissions", async (importOriginal) => {
+  const reel = await importOriginal<Record<string, unknown>>();
+  const { prisma: base } = await import("@/lib/prisma");
+  const { totalTtcPieceCents } = await import("@/features/apporteurs-reseau/autofacture-donnees");
+  return {
+    ...reel,
+    genererPdfAutofacture: async (e: {
+      apporteurId: string;
+      numero: string;
+      periodeLibelle?: string;
+      commissionIds: string[];
+      tentative?: string;
+    }) => {
+      if (h.pdfRefuses > 0) {
+        h.pdfRefuses -= 1;
+        return null;
+      }
+      h.pdf.push({ numero: e.numero, periodeLibelle: e.periodeLibelle ?? "" });
+      const [ap, lignes] = await Promise.all([
+        base.apporteurReseau.findUniqueOrThrow({
+          where: { id: e.apporteurId },
+          select: { regimeTva: true, numeroTva: true },
+        }),
+        base.commissionApporteur.findMany({
+          where: { id: { in: e.commissionIds } },
+          select: { montantCents: true },
+        }),
+      ]);
+      const ht = lignes.reduce((t, l) => t + Math.abs(l.montantCents ?? 0), 0);
+      const ttc = totalTtcPieceCents(
+        ap.regimeTva,
+        lignes.map((l) => Math.abs(l.montantCents ?? 0)),
+      );
+      return {
+        r2Key: `essai/${e.apporteurId}/${e.numero}.${e.tentative ?? "x"}.pdf`,
+        cleDefinitive: `essai/${e.apporteurId}/${e.numero}.pdf`,
+        buffer: Buffer.from("%PDF-1.4"),
+        filename: `${e.numero}.pdf`,
+        totalTtcCents: ttc,
+        regimeTva: ap.regimeTva as "assujetti" | "franchise_293b",
+        numeroTva: ap.numeroTva ?? null,
+        totalHtCents: ht,
+        totalTvaCents: ttc - ht,
+      };
+    },
+    publierPdfApresCommit: async () => new Map<string, string>(),
+    supprimerPdfTentatives: async () => undefined,
+  };
+});
+vi.mock("@/features/apporteurs-reseau/paiement-telegram/annonce", () => ({
+  annoncerAVirer: async () => undefined,
+}));
+vi.mock("@/features/apporteurs-reseau/annuaire", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  lireEntrepriseParSiren: async (siren: string) => ({
+    ok: true,
+    entreprise: { siren, active: true, francaise: true, naf: "7022Z" },
+  }),
+}));
+vi.mock("@/features/apporteurs-reseau/examen-commission", async (importOriginal) => {
+  const reel =
+    await importOriginal<typeof import("@/features/apporteurs-reseau/examen-commission")>();
+  return {
+    ...reel,
+    etatExamenPresentations: async (...a: Parameters<typeof reel.etatExamenPresentations>) => {
+      const r = await reel.etatExamenPresentations(...a);
+      if (h.apresLecture) {
+        const f = h.apresLecture;
+        h.apresLecture = null; // une seule fois
+        await f();
+      }
+      return r;
+    },
+    etatExamenDansTransaction: async (...a: Parameters<typeof reel.etatExamenDansTransaction>) => {
+      if (h.pauseSousVerrouNaissance) await h.pauseSousVerrouNaissance();
+      return reel.etatExamenDansTransaction(...a);
+    },
+  };
+});
+
+import { encryptPii } from "../../../src/lib/pii-crypto";
+import { hashEmailForLookup } from "../../../src/lib/security/email-hash";
+import { prisma } from "../../../src/lib/prisma";
+import {
+  appliquerAppelNonRetenu,
+  rejouerAppelsNonRetenus,
+} from "../../../src/features/apporteurs-reseau/appel-non-retenu";
+import {
+  CONTROLE_EN_EXAMEN as CONTROLE_EN_EXAMEN_COMMISSION,
+  etatExamenPresentations,
+} from "../../../src/features/apporteurs-reseau/examen-commission";
+import {
+  facturerApporteur,
+  marquerVerse,
+} from "../../../src/features/apporteurs-reseau/facturation";
+import {
+  constaterManquement,
+  regenererAvoirsSansPiece,
+} from "../../../src/features/apporteurs-reseau/manquement";
+import { ecrireSousVerrouDeLAppel } from "../../../src/features/apporteurs-reseau/passage-quotidien";
+import { reserverPresentation } from "../../../src/server/equipe/demandes/appel-reservation";
+import { CONTROLE_EN_EXAMEN as CONTROLE_EN_EXAMEN_EQUIPE } from "../../../src/server/equipe/demandes/appel-equipe";
+import {
+  cloreExamen,
+  depsExamenParDefaut,
+  ouvrirExamen,
+  type DbExamen,
+} from "../../../src/server/equipe/demandes/examen-appel";
+
+const SIREN = "987654324";
+const SIREN_ENTREPRISE = "123456782";
+const IBAN = "FR7630006000011234567890189";
+const PREFIXE = "Suites-examen-";
+const MOTIF = "Motif d'essai suffisamment long";
+
+const apporteurs: string[] = [];
+const presentations: string[] = [];
+let adminId = "";
+
+const attendre = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+/** Une porte : `attendre()` bloque jusqu'à `ouvrir()`. */
+function porte() {
+  let ouvrir!: () => void;
+  const p = new Promise<void>((r) => (ouvrir = r));
+  return { attendre: () => p, ouvrir };
+}
+
+async function semerApporteur(): Promise<string> {
+  const court = randomUUID().slice(0, 8);
+  const email = `${PREFIXE}${court}@example.test`;
+  const maintenant = new Date();
+  const a = await prisma.apporteurReseau.create({
+    data: {
+      prenom: encryptPii("Test")!,
+      nom: encryptPii(court)!,
+      email: encryptPii(email)!,
+      emailHash: hashEmailForLookup(email)!,
+      statut: "signe",
+      telephone: encryptPii("0102030405")!,
+      siren: SIREN,
+      denomination: `${PREFIXE}${court}`,
+      adresse: "1 rue de l'Essai, 75001 Paris",
+      statutJuridique: "micro_entrepreneur",
+      regimeTva: "franchise_293b",
+      iban: encryptPii(IBAN)!,
+      signeParApporteurAt: maintenant,
+      signeParSocieteAt: maintenant,
+      signatureApporteur: { version: "2.6", nom: `Test ${court}` },
+    },
+    select: { id: true },
+  });
+  apporteurs.push(a.id);
+  return a.id;
+}
+
+async function semerPresentation(
+  apporteurId: string,
+  o: { recueAt?: Date; statut?: "reservee" | "confirmee" | "terminee" | "dementie" } = {},
+): Promise<string> {
+  const p = await prisma.presentationEntreprise.create({
+    data: {
+      apporteurId,
+      siren: SIREN_ENTREPRISE,
+      denomination: `${PREFIXE}societe`,
+      personneNom: encryptPii("Personne")!,
+      personneEmail: encryptPii("p@example.test")!,
+      recueAt: o.recueAt ?? new Date(),
+      statut: o.statut ?? "confirmee",
+    },
+    select: { id: true },
+  });
+  presentations.push(p.id);
+  return p.id;
+}
+
+async function semerCommission(
+  apporteurId: string,
+  presentationId: string | null,
+  o: { montant?: number; parrainage?: boolean; versee?: boolean; factureId?: string } = {},
+): Promise<string> {
+  const c = await prisma.commissionApporteur.create({
+    data: {
+      apporteurId,
+      presentationId,
+      factureId: o.factureId ?? randomUUID(),
+      parrainage: o.parrainage ?? false,
+      activite: "formation",
+      factureHtCents: 100000,
+      montantCents: o.montant ?? 10000,
+      statut: o.versee ? "versee" : "due",
+      ...(o.versee
+        ? {
+            verseeAt: new Date(),
+            autofactureNumero: `AXI-APP-2099-${Math.floor(Math.random() * 90_000_000 + 1_000_000)}`,
+            autofactureEmiseAt: new Date(),
+          }
+        : {}),
+    },
+    select: { id: true },
+  });
+  return c.id;
+}
+
+/** Une demande `appel_v4` + sa ligne d'appel, née de l'appel (`recueAt` de la présentation = `declareAt`). */
+async function semerAppel(
+  presentationId: string,
+  o: {
+    controle: string;
+    controleAt?: Date | null;
+    regime?: string;
+    nee?: boolean;
+    forcee?: boolean;
+  },
+): Promise<{ demandeId: string; ligneId: string }> {
+  const p = await prisma.presentationEntreprise.findUniqueOrThrow({
+    where: { id: presentationId },
+    select: { recueAt: true, apporteurId: true },
+  });
+  const demandeId = randomUUID();
+  const ligneId = randomUUID();
+  const declareAt = o.nee === false ? new Date(p.recueAt.getTime() - 3_600_000) : p.recueAt;
+  await prisma.teamMemberDemande.create({
+    data: {
+      id: demandeId,
+      submissionId: randomUUID(),
+      memberId: randomUUID(),
+      informe: "avec_coordonnees",
+      regime: o.regime ?? "appel_v4",
+      presentationId,
+    },
+  });
+  await prisma.teamMemberDemandeAppel.create({
+    data: {
+      id: ligneId,
+      demandeId,
+      auteur: "apporteur",
+      nature: "contact",
+      faitAt: declareAt,
+      declareAt,
+      moyen: "telephone",
+      controle: o.controle,
+      ...(o.controleAt ? { controleAt: o.controleAt } : {}),
+    },
+  });
+  await prisma.teamMemberDemande.update({
+    where: { id: demandeId },
+    data: { appelContactId: ligneId },
+  });
+  if (o.forcee) {
+    await prisma.apporteurAffectationForcee.create({
+      data: {
+        apporteurId: p.apporteurId,
+        siren: SIREN_ENTREPRISE,
+        presentationId,
+        demandeId,
+        motif: "motif d'essai suffisamment long",
+        parId: "admin-test",
+      },
+    });
+  }
+  return { demandeId, ligneId };
+}
+
+const adminPath = (s: string) => s;
+/** Les dépendances de l'examen : vraies, sauf la session, l'interrupteur et le rafraîchissement. */
+function deps(extra: { db?: DbExamen } = {}) {
+  return depsExamenParDefaut({
+    session: async () => ({ userId: adminId, role: "super_admin" }),
+    interrupteur: async () => true,
+    revalider: () => undefined,
+    ...(extra.db ? {} : {}),
+  });
+}
+/** Même chose, avec une pause DANS la transaction de la clôture (après l'écriture de la ligne, avant le commit). */
+function depsAvecPause() {
+  const base = deps();
+  const db: DbExamen = {
+    adminUser: base.db.adminUser,
+    teamMemberEvent: base.db.teamMemberEvent,
+    $transaction: (fn, options) =>
+      base.db.$transaction(async (tx) => {
+        const enveloppe = new Proxy(tx, {
+          get(cible, prop) {
+            if (prop === "presentationEntreprise")
+              return {
+                findUnique: (a: Record<string, unknown>) =>
+                  cible.presentationEntreprise.findUnique(a),
+                updateMany: async (a: Record<string, unknown>) => {
+                  if (h.pauseDansCloture) await h.pauseDansCloture();
+                  return cible.presentationEntreprise.updateMany(a);
+                },
+              };
+            const v = Reflect.get(cible, prop) as unknown;
+            return typeof v === "function" ? (v as (...x: unknown[]) => unknown).bind(cible) : v;
+          },
+        });
+        return fn(enveloppe as never);
+      }, options),
+  };
+  return { ...base, db };
+}
+
+const ouvrir = (demandeId: string, ligneId: string, d = deps()) =>
+  ouvrirExamen({ demandeId, ligneId, derniereLigneId: ligneId, motif: MOTIF }, d, adminPath);
+const clore = (
+  demandeId: string,
+  ligneId: string,
+  decision: "maintenir" | "ne_pas_retenir",
+  d = deps(),
+) =>
+  cloreExamen(
+    { demandeId, ligneId, derniereLigneId: ligneId, motif: MOTIF, decision },
+    d,
+    adminPath,
+  );
+
+async function ligneAppel(id: string) {
+  return prisma.teamMemberDemandeAppel.findUniqueOrThrow({
+    where: { id },
+    select: { controle: true, controleAt: true },
+  });
+}
+async function statutPresentation(id: string) {
+  return (await prisma.presentationEntreprise.findUniqueOrThrow({ where: { id } })).statut;
+}
+async function commission(id: string) {
+  return prisma.commissionApporteur.findUniqueOrThrow({
+    where: { id },
+    select: { statut: true, autofactureNumero: true, verseeAt: true, montantCents: true },
+  });
+}
+async function avoirsDe(commissionId: string) {
+  return prisma.commissionApporteur.findMany({
+    where: { palier: `reprise-de:${commissionId}` },
+    select: { id: true, avoirNumero: true, statut: true, montantCents: true },
+  });
+}
+/** Photographie de toutes les lignes de commission d'une présentation (pour « même état après rejeu »). */
+async function etat(presentationId: string) {
+  const lignes = await prisma.commissionApporteur.findMany({
+    where: { presentationId },
+    orderBy: { id: "asc" },
+    select: {
+      id: true,
+      statut: true,
+      autofactureNumero: true,
+      verseeAt: true,
+      montantCents: true,
+      avoirNumero: true,
+    },
+  });
+  const origines = lignes.map((l) => l.id);
+  const avoirs = await prisma.commissionApporteur.findMany({
+    where: { palier: { in: origines.map((i) => `reprise-de:${i}`) } },
+    orderBy: { id: "asc" },
+    select: { id: true, statut: true, avoirNumero: true, montantCents: true },
+  });
+  return JSON.stringify({ lignes, avoirs });
+}
+async function facturer(apporteurId: string): Promise<string> {
+  const r = await facturerApporteur(apporteurId);
+  if (!r.ok) throw new Error(`facturation refusée : ${r.message}`);
+  return r.numero;
+}
+
+beforeAll(async () => {
+  await prisma.$queryRaw`SELECT 1`;
+  const annee = Number(
+    new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", year: "numeric" }).format(
+      new Date(),
+    ),
+  );
+  // La série repart au-dessus d'un numéro propre à cette exécution (tables en ajout seul).
+  const seq = Math.floor((Date.now() - 1_700_000_000_000) / 1000) * 50;
+  await prisma.commissionApporteur.create({
+    data: {
+      apporteurId: await semerApporteur(),
+      factureId: randomUUID(),
+      activite: "formation",
+      factureHtCents: 0,
+      montantCents: 0,
+      statut: "annulee",
+      autofactureNumero: `AXI-APP-${annee}-${String(seq).padStart(4, "0")}`,
+    },
+  });
+  const a = await prisma.adminUser.create({
+    data: {
+      name: `${PREFIXE}admin`,
+      email: `${PREFIXE}${randomUUID().slice(0, 8)}@example.test`,
+      passwordHash: "x".repeat(60),
+      role: "super_admin",
+      status: "active",
+    },
+    select: { id: true },
+  });
+  adminId = a.id;
+});
+
+beforeEach(() => {
+  h.pauseSousVerrouNaissance = null;
+  h.pauseDansCloture = null;
+  h.apresLecture = null;
+  h.pdf = [];
+  h.pdfRefuses = 0;
+  h.alertes = [];
+});
+
+afterAll(async () => {
+  await prisma.$disconnect();
+});
+
+describe("constante de l'examen", () => {
+  it("la valeur écrite par l'équipe est celle que lit la commission : « doute », et c'est ce que la base porte", async () => {
+    expect(CONTROLE_EN_EXAMEN_EQUIPE).toBe("doute");
+    expect(CONTROLE_EN_EXAMEN_COMMISSION).toBe(CONTROLE_EN_EXAMEN_EQUIPE);
+    const a = await semerApporteur();
+    const p = await semerPresentation(a);
+    await semerCommission(a, p);
+    const { demandeId, ligneId } = await semerAppel(p, { controle: "coherent" });
+    expect(await ouvrir(demandeId, ligneId)).toMatchObject({ ok: true });
+    expect((await ligneAppel(ligneId)).controle).toBe("doute");
+    // Et la commission le voit : la présentation est « en examen ».
+    expect((await etatExamenPresentations(prisma, [p])).enExamen.has(p)).toBe(true);
+  });
+});
+
+describe("ouverture", () => {
+  it("accepte « a_controler » ET « coherent » sans date de contrôle ; refuse un « coherent » déjà daté", async () => {
+    const a = await semerApporteur();
+    const p1 = await semerPresentation(a);
+    const p2 = await semerPresentation(a);
+    const p3 = await semerPresentation(a);
+    const un = await semerAppel(p1, { controle: "a_controler" });
+    const deux = await semerAppel(p2, { controle: "coherent" });
+    const trois = await semerAppel(p3, { controle: "coherent", controleAt: new Date() });
+    expect(await ouvrir(un.demandeId, un.ligneId)).toMatchObject({ ok: true });
+    expect(await ouvrir(deux.demandeId, deux.ligneId)).toMatchObject({ ok: true });
+    expect(await ouvrir(trois.demandeId, trois.ligneId)).toMatchObject({
+      ok: false,
+      code: "deja_clos",
+    });
+    expect((await ligneAppel(un.ligneId)).controle).toBe("doute");
+    expect((await ligneAppel(trois.ligneId)).controle).toBe("coherent");
+  });
+
+  it("une commission déjà versée : UNE alerte interne, la commission n'est pas touchée", async () => {
+    const a = await semerApporteur();
+    const p = await semerPresentation(a);
+    const c = await semerCommission(a, p, { versee: true });
+    const { demandeId, ligneId } = await semerAppel(p, { controle: "a_controler" });
+    await ouvrir(demandeId, ligneId);
+    expect(h.alertes.filter((x) => x.jobId === `appel-examen-deja-verse-${p}`)).toHaveLength(1);
+    expect((await commission(c)).statut).toBe("versee");
+  });
+
+  it("aucune alerte quand rien n'est versé, ni quand la demande n'est pas d'un appel (garde_v3)", async () => {
+    const a = await semerApporteur();
+    const p = await semerPresentation(a);
+    await semerCommission(a, p);
+    const x = await semerAppel(p, { controle: "a_controler" });
+    await ouvrir(x.demandeId, x.ligneId);
+    const q = await semerPresentation(a);
+    await semerCommission(a, q, { versee: true });
+    const y = await semerAppel(q, { controle: "a_controler", regime: "garde_v3" });
+    await ouvrir(y.demandeId, y.ligneId);
+    expect(h.alertes).toEqual([]);
+  });
+});
+
+describe("« ne pas retenir » : la présentation née de l'appel passe « dementie » dans la transaction", () => {
+  it("présentation « dementie » ; « maintenir » ne la touche pas", async () => {
+    const a = await semerApporteur();
+    const p = await semerPresentation(a);
+    const q = await semerPresentation(a);
+    const x = await semerAppel(p, { controle: "doute", controleAt: new Date() });
+    const y = await semerAppel(q, { controle: "doute", controleAt: new Date() });
+    expect(await clore(x.demandeId, x.ligneId, "ne_pas_retenir")).toMatchObject({ ok: true });
+    expect(await clore(y.demandeId, y.ligneId, "maintenir")).toMatchObject({ ok: true });
+    expect(await statutPresentation(p)).toBe("dementie");
+    expect(await statutPresentation(q)).toBe("confirmee");
+  });
+
+  it("si la suite sur la commission échoue après le commit, la clôture et la présentation restent écrites", async () => {
+    const a = await semerApporteur();
+    const p = await semerPresentation(a);
+    const c = await semerCommission(a, p);
+    const x = await semerAppel(p, { controle: "doute", controleAt: new Date() });
+    const d = deps();
+    const avecPanne = {
+      ...d,
+      suites: {
+        apresNonRetenu: async () => {
+          throw new Error("panne simulée");
+        },
+      },
+    };
+    expect(await clore(x.demandeId, x.ligneId, "ne_pas_retenir", avecPanne)).toMatchObject({
+      ok: true,
+    });
+    expect(await statutPresentation(p)).toBe("dementie");
+    expect((await commission(c)).statut).toBe("due"); // pas encore appliquée : le passage quotidien la rejoue
+    expect(await rejouerAppelsNonRetenus(new Date())).toBeGreaterThanOrEqual(1);
+    expect((await commission(c)).statut).toBe("annulee");
+  });
+});
+
+describe("périmètre : rien d'autre n'est jamais touché", () => {
+  it("demande garde_v3, présentation ordinaire, attribution forcée, présentation non née de l'appel", async () => {
+    const a = await semerApporteur();
+    const cas: Array<{ nom: string; p: string; c: string; demandeId?: string; ligneId?: string }> =
+      [];
+    for (const [nom, o] of [
+      ["garde_v3", { controle: "doute", regime: "garde_v3" }],
+      ["forcee", { controle: "doute", forcee: true }],
+      ["pas_nee_de_l_appel", { controle: "doute", nee: false }],
+    ] as const) {
+      const p = await semerPresentation(a);
+      const c = await semerCommission(a, p);
+      const x = await semerAppel(p, { ...o, controleAt: new Date() });
+      cas.push({ nom, p, c, ...x });
+    }
+    // Une présentation ordinaire : aucune demande du tout.
+    const ordinaire = await semerPresentation(a);
+    const cOrd = await semerCommission(a, ordinaire);
+    for (const k of cas) {
+      expect(await clore(k.demandeId!, k.ligneId!, "ne_pas_retenir")).toMatchObject({ ok: true });
+      // Même rejouée explicitement, la fonction ne touche rien : l'appel n'est pas « non retenu » pour la commission.
+      expect((await appliquerAppelNonRetenu(k.p)).applique).toBe(false);
+      expect(await statutPresentation(k.p)).toBe("confirmee");
+      expect((await commission(k.c)).statut).toBe("due");
+    }
+    expect((await appliquerAppelNonRetenu(ordinaire)).applique).toBe(false);
+    expect((await commission(cOrd)).statut).toBe("due");
+  });
+
+  it("le passage quotidien ne rejoue rien pour une présentation hors périmètre", async () => {
+    const a = await semerApporteur();
+    const p = await semerPresentation(a);
+    const c = await semerCommission(a, p);
+    await semerAppel(p, { controle: "non_retenue", controleAt: new Date(), regime: "garde_v3" });
+    await rejouerAppelsNonRetenus(new Date());
+    expect((await commission(c)).statut).toBe("due");
+  });
+
+  it("examen clos « maintenir » : la commission suit son cours (facturée, puis versée)", async () => {
+    const a = await semerApporteur();
+    const p = await semerPresentation(a);
+    const c = await semerCommission(a, p);
+    const x = await semerAppel(p, { controle: "a_controler" });
+    await ouvrir(x.demandeId, x.ligneId);
+    expect((await ligneAppel(x.ligneId)).controle).toBe("doute");
+    await clore(x.demandeId, x.ligneId, "maintenir");
+    expect((await appliquerAppelNonRetenu(p)).applique).toBe(false);
+    const numero = await facturer(a);
+    expect(await marquerVerse(a, new Date(), numero)).toMatchObject({ ok: true });
+    expect((await commission(c)).statut).toBe("versee");
+    expect(h.pdf).toHaveLength(1); // l'autofacture seule : aucun avoir
+  });
+});
+
+describe("suites sur la commission, selon son état", () => {
+  it("non facturée : « annulee », part du parrain comprise ; le rejeu laisse le même état", async () => {
+    const filleul = await semerApporteur();
+    const parrain = await semerApporteur();
+    const p = await semerPresentation(filleul);
+    const facture = randomUUID();
+    const c1 = await semerCommission(filleul, p, { factureId: facture });
+    const c2 = await semerCommission(parrain, p, { factureId: facture, parrainage: true });
+    const x = await semerAppel(p, { controle: "doute", controleAt: new Date() });
+    await clore(x.demandeId, x.ligneId, "ne_pas_retenir");
+    expect((await commission(c1)).statut).toBe("annulee");
+    expect((await commission(c2)).statut).toBe("annulee");
+    const avant = await etat(p);
+    await appliquerAppelNonRetenu(p);
+    await appliquerAppelNonRetenu(p);
+    expect(await etat(p)).toBe(avant);
+  });
+
+  it("facturée non versée : « retenue » + UN avoir au libellé neutre, une seule fois même rejouée 3 fois", async () => {
+    const a = await semerApporteur();
+    const p = await semerPresentation(a);
+    const c = await semerCommission(a, p);
+    const x = await semerAppel(p, { controle: "doute", controleAt: new Date() });
+    // Facturée AVANT la décision : l'autofacture est émise, pas versée. (Un examen ouvert ne bloque pas la facture.)
+    const numero = await facturer(a);
+    h.pdf = [];
+    await clore(x.demandeId, x.ligneId, "ne_pas_retenir");
+    expect((await commission(c)).statut).toBe("retenue");
+    expect((await commission(c)).autofactureNumero).toBe(numero);
+    const apres1 = await etat(p);
+    await appliquerAppelNonRetenu(p);
+    await appliquerAppelNonRetenu(p);
+    expect(await etat(p)).toBe(apres1);
+    const avoirs = await avoirsDe(c);
+    expect(avoirs).toHaveLength(1);
+    expect(avoirs[0]!.montantCents).toBe(-10000);
+    expect(h.pdf).toHaveLength(1); // un seul avoir émis
+    expect(h.pdf[0]!.periodeLibelle).toMatch(/^régularisation de l'autofacture au /);
+    expect(h.pdf[0]!.periodeLibelle).not.toMatch(/manquement|4\.5 bis|appel|examen/i);
+  });
+
+  it("déjà versée : intacte, UNE alerte même rejouée", async () => {
+    const a = await semerApporteur();
+    const p = await semerPresentation(a);
+    const c = await semerCommission(a, p, { versee: true });
+    const x = await semerAppel(p, { controle: "doute", controleAt: new Date() });
+    await clore(x.demandeId, x.ligneId, "ne_pas_retenir");
+    await appliquerAppelNonRetenu(p);
+    await appliquerAppelNonRetenu(p);
+    expect((await commission(c)).statut).toBe("versee");
+    expect(await avoirsDe(c)).toHaveLength(0);
+    expect(h.alertes.filter((y) => y.jobId === `appel-non-retenu-deja-verse-${p}`)).toHaveLength(1);
+  });
+
+  it("la trace ne porte aucun motif", async () => {
+    const a = await semerApporteur();
+    const p = await semerPresentation(a);
+    const c = await semerCommission(a, p);
+    const x = await semerAppel(p, { controle: "doute", controleAt: new Date() });
+    await clore(x.demandeId, x.ligneId, "ne_pas_retenir");
+    const trace = await prisma.activityLog.findFirstOrThrow({
+      where: { targetId: c, action: "commission_apporteur.annulee_appel_non_retenu" },
+    });
+    expect(JSON.stringify(trace.changes)).not.toMatch(/motif/i);
+    expect(JSON.stringify(trace.changes)).not.toContain(MOTIF);
+  });
+
+  it("passage quotidien : rejoue pour une ligne non retenue qui porte encore une commission vivante", async () => {
+    const a = await semerApporteur();
+    const p = await semerPresentation(a);
+    const c = await semerCommission(a, p);
+    await semerAppel(p, { controle: "non_retenue", controleAt: new Date() }); // posée sans passer par la clôture
+    expect(await rejouerAppelsNonRetenus(new Date())).toBeGreaterThanOrEqual(1);
+    expect((await commission(c)).statut).toBe("annulee");
+  });
+});
+
+describe("libellé de l'avoir à la régénération", () => {
+  it("un avoir d'appel non retenu garde son libellé neutre ; un avoir de manquement garde le sien", async () => {
+    const a = await semerApporteur();
+    const p = await semerPresentation(a);
+    const c = await semerCommission(a, p);
+    const x = await semerAppel(p, { controle: "doute", controleAt: new Date() });
+    await facturer(a);
+    h.pdf = [];
+    h.pdfRefuses = 1; // le PDF de l'avoir échoue à l'émission : la régénération le refera
+    await clore(x.demandeId, x.ligneId, "ne_pas_retenir");
+    expect(h.pdf).toHaveLength(0);
+    expect(await avoirsDe(c)).toHaveLength(1);
+    await regenererAvoirsSansPiece(new Date());
+    const numeroAvoir = (await avoirsDe(c))[0]!.avoirNumero;
+    const regenere = h.pdf.filter((y) => y.numero === numeroAvoir);
+    expect(regenere).toHaveLength(1);
+    expect(regenere[0]!.periodeLibelle).toMatch(/^régularisation de l'autofacture au /);
+    expect(regenere[0]!.periodeLibelle).not.toMatch(/manquement|4\.5 bis/);
+
+    // Témoin : une présentation de manquement (sans appel non retenu) garde le libellé du manquement.
+    const b = await semerApporteur();
+    const q = await semerPresentation(b);
+    await semerCommission(b, q);
+    await facturer(b);
+    h.pdf = [];
+    h.pdfRefuses = 1;
+    await constaterManquement({
+      presentationId: q,
+      faits: "Des faits d'essai suffisamment décrits.",
+    });
+    const [ligneQ] = await prisma.commissionApporteur.findMany({ where: { presentationId: q } });
+    const numeroQ = (await avoirsDe(ligneQ!.id))[0]!.avoirNumero;
+    await regenererAvoirsSansPiece(new Date());
+    expect(
+      h.pdf.filter((y) => y.numero === numeroQ).every((y) => /manquement/.test(y.periodeLibelle)),
+    ).toBe(true);
+    expect(h.pdf.some((y) => y.numero === numeroQ)).toBe(true);
+  });
+});
+
+describe("l'écrivain réel de la présentation (appel-reservation.ts)", () => {
+  it("`recueAt` de la présentation = `declareAt` de la ligne : la présentation est bien « née de l'appel »", async () => {
+    const a = await semerApporteur();
+    const sub = await prisma.submission.create({
+      data: {
+        type: "contact",
+        companyName: `${PREFIXE}societe`,
+        contactName: encryptPii("Jean Essai")!,
+        contactEmail: `${PREFIXE}${randomUUID().slice(0, 8)}@example.test`,
+        details: {},
+      },
+      select: { id: true },
+    });
+    const declareAt = new Date();
+    const demandeId = randomUUID();
+    const ligneId = randomUUID();
+    const pid = await prisma.$transaction(async (tx) => {
+      const id = await reserverPresentation(
+        tx,
+        { submissionId: sub.id, siret: `${SIREN_ENTREPRISE}00010` },
+        SIREN_ENTREPRISE,
+        a,
+        declareAt,
+      );
+      await tx.teamMemberDemande.create({
+        data: {
+          id: demandeId,
+          submissionId: sub.id,
+          memberId: randomUUID(),
+          informe: "avec_coordonnees",
+          regime: "appel_v4",
+          presentationId: id,
+        },
+      });
+      await tx.teamMemberDemandeAppel.create({
+        data: {
+          id: ligneId,
+          demandeId,
+          auteur: "apporteur",
+          nature: "contact",
+          faitAt: declareAt,
+          declareAt,
+          moyen: "telephone",
+          controle: "a_controler",
+        },
+      });
+      await tx.teamMemberDemande.update({
+        where: { id: demandeId },
+        data: { appelContactId: ligneId },
+      });
+      return id;
+    });
+    presentations.push(pid);
+    const ecrite = await prisma.presentationEntreprise.findUniqueOrThrow({ where: { id: pid } });
+    expect(ecrite.recueAt.getTime()).toBe(declareAt.getTime());
+    // Ouverture puis clôture par les vrais gestes : le lien tient de bout en bout.
+    expect(await ouvrir(demandeId, ligneId)).toMatchObject({ ok: true });
+    expect((await etatExamenPresentations(prisma, [pid])).enExamen.has(pid)).toBe(true);
+    expect(await clore(demandeId, ligneId, "ne_pas_retenir")).toMatchObject({ ok: true });
+    expect(await statutPresentation(pid)).toBe("dementie");
+  });
+});
+
+describe("FOR UPDATE effectif", () => {
+  it("pendant la clôture, la demande est verrouillée pour toute autre connexion", async () => {
+    const a = await semerApporteur();
+    const p = await semerPresentation(a);
+    const x = await semerAppel(p, { controle: "doute", controleAt: new Date() });
+    const enPause = porte();
+    const liberer = porte();
+    h.pauseDansCloture = async () => {
+      enPause.ouvrir();
+      await liberer.attendre();
+    };
+    const cloture = clore(x.demandeId, x.ligneId, "ne_pas_retenir", depsAvecPause());
+    await enPause.attendre();
+    // Une autre connexion : ni verrou exclusif ni verrou partagé ne s'obtient sans attendre.
+    const tenter = (mode: "UPDATE" | "SHARE") =>
+      prisma.$transaction(async (tx) =>
+        mode === "UPDATE"
+          ? tx.$queryRaw`SELECT id FROM team_member_demandes WHERE id = ${x.demandeId}::uuid FOR UPDATE NOWAIT`
+          : tx.$queryRaw`SELECT id FROM team_member_demandes WHERE id = ${x.demandeId}::uuid FOR SHARE NOWAIT`,
+      );
+    await expect(tenter("UPDATE")).rejects.toThrow();
+    await expect(tenter("SHARE")).rejects.toThrow();
+    liberer.ouvrir();
+    expect(await cloture).toMatchObject({ ok: true });
+    // Après le commit, le verrou est rendu.
+    await expect(tenter("UPDATE")).resolves.toBeDefined();
+  });
+});
+
+describe("naissance d'une commission sous verrou (SIREN, puis demandes, puis relecture)", () => {
+  const naitre = (a: string, p: string, factureId = randomUUID()) =>
+    ecrireSousVerrouDeLAppel({ id: p, siren: SIREN_ENTREPRISE }, true, async (tx) => {
+      await tx.commissionApporteur.create({
+        data: {
+          apporteurId: a,
+          presentationId: p,
+          factureId,
+          activite: "formation",
+          factureHtCents: 100000,
+          montantCents: 10000,
+          statut: "due",
+        },
+      });
+    });
+
+  it("sans examen : la commission naît", async () => {
+    const a = await semerApporteur();
+    const p = await semerPresentation(a);
+    expect(await naitre(a, p)).toBe("ecrite");
+    expect(await prisma.commissionApporteur.count({ where: { presentationId: p } })).toBe(1);
+  });
+
+  it("course ouverture / naissance : l'ouverture attend la naissance, la commission naît non versée", async () => {
+    const a = await semerApporteur();
+    const p = await semerPresentation(a);
+    const x = await semerAppel(p, { controle: "a_controler" });
+    const enPause = porte();
+    const liberer = porte();
+    const ordre: string[] = [];
+    h.pauseSousVerrouNaissance = async () => {
+      h.pauseSousVerrouNaissance = null;
+      enPause.ouvrir();
+      await liberer.attendre();
+    };
+    const naissance = naitre(a, p).then((r) => {
+      ordre.push("naissance");
+      return r;
+    });
+    await enPause.attendre();
+    const ouverture = ouvrir(x.demandeId, x.ligneId).then((r) => {
+      ordre.push("ouverture");
+      return r;
+    });
+    await attendre(400); // l'ouverture a eu le temps de passer si rien ne la retenait
+    expect(ordre).toEqual([]);
+    liberer.ouvrir();
+    expect(await naissance).toBe("ecrite");
+    expect(await ouverture).toMatchObject({ ok: true });
+    expect(ordre).toEqual(["naissance", "ouverture"]);
+    const lignes = await prisma.commissionApporteur.findMany({ where: { presentationId: p } });
+    expect(lignes).toHaveLength(1);
+    expect(lignes[0]!.verseeAt).toBeNull();
+    expect((await etatExamenPresentations(prisma, [p])).enExamen.has(p)).toBe(true);
+  });
+
+  it("course clôture / naissance : la clôture tient la demande, la naissance relit APRÈS et n'écrit rien", async () => {
+    const a = await semerApporteur();
+    const p = await semerPresentation(a);
+    const x = await semerAppel(p, { controle: "doute", controleAt: new Date() });
+    const enPause = porte();
+    const liberer = porte();
+    h.pauseDansCloture = async () => {
+      enPause.ouvrir();
+      await liberer.attendre();
+    };
+    const cloture = clore(x.demandeId, x.ligneId, "ne_pas_retenir", depsAvecPause());
+    await enPause.attendre();
+    let fini = false;
+    const naissance = naitre(a, p).then((r) => {
+      fini = true;
+      return r;
+    });
+    await attendre(400);
+    expect(fini).toBe(false); // la naissance attend le verrou de la demande
+    liberer.ouvrir();
+    expect(await cloture).toMatchObject({ ok: true });
+    expect(await naissance).toBe("ecartee");
+    expect(await prisma.commissionApporteur.count({ where: { presentationId: p } })).toBe(0);
+  });
+
+  it("l'autre ordre : la naissance tient son verrou, la clôture attend, puis annule la commission née", async () => {
+    const a = await semerApporteur();
+    const p = await semerPresentation(a);
+    const x = await semerAppel(p, { controle: "doute", controleAt: new Date() });
+    const enPause = porte();
+    const liberer = porte();
+    h.pauseSousVerrouNaissance = async () => {
+      h.pauseSousVerrouNaissance = null;
+      enPause.ouvrir();
+      await liberer.attendre();
+    };
+    const naissance = naitre(a, p);
+    await enPause.attendre();
+    let finie = false;
+    const cloture = clore(x.demandeId, x.ligneId, "ne_pas_retenir").then((r) => {
+      finie = true;
+      return r;
+    });
+    await attendre(400);
+    expect(finie).toBe(false);
+    liberer.ouvrir();
+    expect(await naissance).toBe("ecrite");
+    expect(await cloture).toMatchObject({ ok: true });
+    const [ligne] = await prisma.commissionApporteur.findMany({ where: { presentationId: p } });
+    expect(ligne!.statut).toBe("annulee");
+  });
+
+  it("une présentation démentie : rien ne naît non plus", async () => {
+    const a = await semerApporteur();
+    const p = await semerPresentation(a, { statut: "dementie" });
+    expect(await naitre(a, p)).toBe("ecartee");
+    expect(await prisma.commissionApporteur.count({ where: { presentationId: p } })).toBe(0);
+  });
+});
+
+describe("courses avec la facturation et le versement", () => {
+  it("course clôture / autofacturation : la décision tombe entre la lecture et la transaction, rien n'est facturé", async () => {
+    const a = await semerApporteur();
+    const p = await semerPresentation(a);
+    const c = await semerCommission(a, p);
+    const x = await semerAppel(p, { controle: "coherent" });
+    h.apresLecture = async () => {
+      await ouvrir(x.demandeId, x.ligneId);
+      await clore(x.demandeId, x.ligneId, "ne_pas_retenir");
+    };
+    const r = await facturerApporteur(a).catch((e: Error) => ({ ok: false, message: e.message }));
+    expect(r.ok).toBe(false);
+    expect((await commission(c)).autofactureNumero).toBeNull();
+    // Les suites ont déjà tout fait : la commission n'a jamais été facturée, elle est annulée.
+    expect((await commission(c)).statut).toBe("annulee");
+  });
+
+  it("course clôture / versement : la décision tombe entre la lecture et la transaction, rien n'est versé", async () => {
+    const a = await semerApporteur();
+    const p = await semerPresentation(a);
+    const c = await semerCommission(a, p);
+    const x = await semerAppel(p, { controle: "coherent" });
+    const numero = await facturer(a);
+    h.apresLecture = async () => {
+      await ouvrir(x.demandeId, x.ligneId);
+      await clore(x.demandeId, x.ligneId, "ne_pas_retenir");
+    };
+    const r = await marquerVerse(a, new Date(), numero).catch((e: Error) => ({
+      ok: false,
+      message: e.message,
+    }));
+    expect(r.ok).toBe(false);
+    const apres = await commission(c);
+    expect(apres.verseeAt).toBeNull();
+    expect(apres.statut).not.toBe("versee");
+    // L'autofacture était émise : la clôture l'a retenue avec un avoir, une seule fois.
+    expect(apres.statut).toBe("retenue");
+    expect(await avoirsDe(c)).toHaveLength(1);
+  });
+
+  it("l'autre ordre : le versement a eu lieu avant la clôture : la commission versée n'est pas touchée, une alerte", async () => {
+    const a = await semerApporteur();
+    const p = await semerPresentation(a);
+    const c = await semerCommission(a, p);
+    const x = await semerAppel(p, { controle: "coherent" });
+    const numero = await facturer(a);
+    expect(await marquerVerse(a, new Date(), numero)).toMatchObject({ ok: true });
+    await ouvrir(x.demandeId, x.ligneId);
+    expect(h.alertes.some((y) => y.jobId === `appel-examen-deja-verse-${p}`)).toBe(true);
+    await clore(x.demandeId, x.ligneId, "ne_pas_retenir");
+    expect((await commission(c)).statut).toBe("versee");
+    expect(await avoirsDe(c)).toHaveLength(0);
+    expect(h.alertes.some((y) => y.jobId === `appel-non-retenu-deja-verse-${p}`)).toBe(true);
+  });
+});
