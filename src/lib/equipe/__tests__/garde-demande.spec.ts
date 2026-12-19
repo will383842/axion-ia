@@ -1,15 +1,18 @@
-import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
 import { fromParisLocalInput } from "@/lib/calendar-grid";
 import { ajouterJoursOuvres, joursFeriesFrance } from "@/lib/jours-ouvres";
 import {
   DEBUT_FENETRE,
   FIN_FENETRE,
-  LIMITE_AVANT_FENETRE,
-  LIMITE_LENDEMAIN,
+  LIMITE_MATIN,
   LIMITE_MEME_JOUR,
+  PROLONGATIONS_MAX,
   RAPPEL_AVANT_MIN,
   heureLimiteGarde,
   heureRappelAvant,
+  prolongationApresEssai,
   promesseClient,
 } from "@/lib/equipe/garde-demande";
 
@@ -27,10 +30,10 @@ describe("garde : constantes figées (décision de Will)", () => {
       DEBUT_FENETRE,
       FIN_FENETRE,
       LIMITE_MEME_JOUR,
-      LIMITE_LENDEMAIN,
-      LIMITE_AVANT_FENETRE,
+      LIMITE_MATIN,
       RAPPEL_AVANT_MIN,
-    ]).toEqual([9, 16, 18, 11, 11, 60]);
+      PROLONGATIONS_MAX,
+    ]).toEqual([9, 16, 18, 11, 60, 2]);
   });
 });
 
@@ -185,6 +188,33 @@ describe("heureLimiteGarde", () => {
   it("refuse une date invalide", () => {
     expect(() => heureLimiteGarde(new Date("x"))).toThrow();
   });
+
+  describe("heure de fin, bornes à la milliseconde", () => {
+    it("mardi 23:59:59.999 → mercredi 11 h", () => {
+      expect(heureLimiteGarde(utc("2026-12-15T22:59:59.999Z")).toISOString()).toBe(
+        "2026-12-16T10:00:00.000Z",
+      );
+    });
+    it("lundi 00:00:00.000 → lundi 11 h", () => {
+      expect(heureLimiteGarde(utc("2026-12-13T23:00:00.000Z")).toISOString()).toBe(
+        "2026-12-14T10:00:00.000Z",
+      );
+    });
+    it("mercredi 05/05/2027 08:59 → 11 h le 05/05", () => {
+      expect(limite("2027-05-05T08:59")).toBe("2027-05-05T09:00:00.000Z");
+    });
+    it("mercredi 05/05/2027 17:00 → vendredi 07/05 11 h (Ascension le 06/05)", () => {
+      expect(limite("2027-05-05T17:00")).toBe("2027-05-07T09:00:00.000Z");
+    });
+    it("lundi de Pâques 29/03/2027 08:00 → mardi 30/03 11 h", () => {
+      expect(limite("2027-03-29T08:00")).toBe("2027-03-30T09:00:00.000Z");
+    });
+    it("24/12/2026 08:00 → 11 h le 24, promesse client 12 h le 24", () => {
+      const l = heureLimiteGarde(paris("2026-12-24T08:00"));
+      expect(l.toISOString()).toBe("2026-12-24T10:00:00.000Z");
+      expect(promesseClient(l, ["2026-12-24"]).toISOString()).toBe("2026-12-24T11:00:00.000Z");
+    });
+  });
 });
 
 describe("heureRappelAvant", () => {
@@ -240,4 +270,130 @@ describe("promesseClient", () => {
     const l = heureLimiteGarde(paris("2026-12-23T16:30")); // 24/12 11:00
     expect(promesseClient(l, ["2026-12-24"]).toISOString()).toBe("2026-12-24T11:00:00.000Z");
   });
+});
+
+describe("prolongationApresEssai", () => {
+  const AVANT = (local: string): Date => new Date(paris(local).getTime() - 3_600_000);
+  const nouvelle = (finLocale: string, deja = 0, max?: number): string => {
+    const r = prolongationApresEssai(paris(finLocale), deja, AVANT(finLocale), max);
+    if (!r.accordee) throw new Error(`refusée : ${r.motif}`);
+    return r.nouvelleFin.toISOString();
+  };
+
+  it("fin vendredi 18 h → lundi 18 h", () => {
+    expect(nouvelle("2026-12-18T18:00")).toBe("2026-12-21T17:00:00.000Z");
+  });
+  it("jeudi 24/12/2026 11 h → lundi 28/12 11 h (25/12 férié)", () => {
+    expect(nouvelle("2026-12-24T11:00")).toBe("2026-12-28T10:00:00.000Z");
+  });
+  it("jeudi 31/12/2026 18 h → lundi 04/01/2027 18 h (01/01 férié)", () => {
+    expect(nouvelle("2026-12-31T18:00")).toBe("2027-01-04T17:00:00.000Z");
+  });
+  it("vendredi 26/03/2027 18 h (hiver) → mardi 30/03 18 h (été), pas + 24 h", () => {
+    expect(nouvelle("2027-03-26T18:00")).toBe("2027-03-30T16:00:00.000Z");
+  });
+  it("mardi → mercredi, même heure murale", () => {
+    expect(nouvelle("2026-12-15T11:00")).toBe("2026-12-16T10:00:00.000Z");
+  });
+  it("conserve minutes, secondes et millisecondes", () => {
+    const fin = new Date(paris("2026-12-15T11:30").getTime() + 12_345);
+    const r = prolongationApresEssai(fin, 0, new Date(fin.getTime() - 1));
+    expect(r.accordee && r.nouvelleFin.getTime()).toBe(
+      paris("2026-12-16T11:30").getTime() + 12_345,
+    );
+  });
+  it("la seconde prolongation part de la fin déjà prolongée", () => {
+    const fin1 = prolongationApresEssai(paris("2026-12-18T18:00"), 0, paris("2026-12-18T10:00"));
+    expect(fin1.accordee && fin1.nouvelleFin.toISOString()).toBe("2026-12-21T17:00:00.000Z");
+    if (!fin1.accordee) throw new Error("attendue accordée");
+    const fin2 = prolongationApresEssai(fin1.nouvelleFin, 1, paris("2026-12-21T10:00"));
+    expect(fin2.accordee && fin2.nouvelleFin.toISOString()).toBe("2026-12-22T17:00:00.000Z");
+  });
+  it("fin − 1 ms : acceptée", () => {
+    const fin = paris("2026-12-18T18:00");
+    expect(prolongationApresEssai(fin, 0, new Date(fin.getTime() - 1)).accordee).toBe(true);
+  });
+  it("fin pile : refusée (trop_tard)", () => {
+    const fin = paris("2026-12-18T18:00");
+    expect(prolongationApresEssai(fin, 0, fin)).toEqual({ accordee: false, motif: "trop_tard" });
+  });
+  it("après la fin : refusée (trop_tard)", () => {
+    const fin = paris("2026-12-18T18:00");
+    expect(prolongationApresEssai(fin, 0, new Date(fin.getTime() + 1))).toEqual({
+      accordee: false,
+      motif: "trop_tard",
+    });
+  });
+  it("la 3e est refusée (maximum)", () => {
+    const fin = paris("2026-12-18T18:00");
+    expect(prolongationApresEssai(fin, 2, AVANT("2026-12-18T18:00"))).toEqual({
+      accordee: false,
+      motif: "maximum",
+    });
+    expect(PROLONGATIONS_MAX).toBe(2);
+  });
+  it("un maximum passé en paramètre est respecté", () => {
+    const fin = paris("2026-12-18T18:00");
+    const avant = AVANT("2026-12-18T18:00");
+    expect(prolongationApresEssai(fin, 1, avant, 1)).toEqual({ accordee: false, motif: "maximum" });
+    expect(prolongationApresEssai(fin, 2, avant, 3).accordee).toBe(true);
+    expect(prolongationApresEssai(fin, 0, avant, 0)).toEqual({ accordee: false, motif: "maximum" });
+  });
+  it("refuse une date invalide ou un compteur invalide", () => {
+    const ok = paris("2026-12-18T18:00");
+    expect(() => prolongationApresEssai(new Date("x"), 0, ok)).toThrow();
+    expect(() => prolongationApresEssai(ok, 0, new Date("x"))).toThrow();
+    expect(() => prolongationApresEssai(ok, -1, ok)).toThrow();
+    expect(() => prolongationApresEssai(ok, 0.5, ok)).toThrow();
+  });
+});
+
+describe("garde : indépendance du fuseau du serveur", () => {
+  const TZ_AVANT = process.env.TZ;
+  afterEach(() => {
+    if (TZ_AVANT === undefined) delete process.env.TZ;
+    else process.env.TZ = TZ_AVANT;
+  });
+
+  const calculer = (): string[] => {
+    const fin = paris("2027-03-26T18:00");
+    const p = prolongationApresEssai(fin, 0, new Date(fin.getTime() - 1));
+    return [
+      limite("2026-12-15T23:59:59"),
+      limite("2027-05-05T17:00"),
+      limite("2027-03-29T08:00"),
+      heureRappelAvant(heureLimiteGarde(paris("2026-12-16T10:00"))).toISOString(),
+      promesseClient(heureLimiteGarde(paris("2026-12-24T08:00")), ["2026-12-24"]).toISOString(),
+      p.accordee ? p.nouvelleFin.toISOString() : "refusée",
+    ];
+  };
+
+  it.each(["Pacific/Kiritimati", "America/Los_Angeles"])("TZ=%s : mêmes instants", (tz) => {
+    const reference = calculer();
+    process.env.TZ = tz;
+    // le fuseau du processus a bien changé (sinon le test ne prouverait rien)
+    const heureLocale = new Date("2026-12-16T12:00:00Z").getHours();
+    expect(heureLocale).toBe(tz === "Pacific/Kiritimati" ? 2 : 4);
+    expect(calculer()).toEqual(reference);
+  });
+});
+
+describe("garde : pas de calcul d'heure dépendant du fuseau du serveur", () => {
+  const RACINE = join(__dirname, "..", "..");
+  const FICHIERS = ["equipe/garde-demande.ts", "jours-ouvres.ts"];
+  const sansCommentaires = (src: string): string =>
+    src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/.*$/gm, "$1");
+
+  it.each(FICHIERS)(
+    "%s : ni getHours, ni getDate(, ni setHours, ni toLocale* sans timeZone",
+    (f) => {
+      const code = sansCommentaires(readFileSync(join(RACINE, f), "utf8"));
+      expect(code).not.toMatch(/\bgetHours\b/);
+      expect(code).not.toMatch(/\.getDate\(/);
+      expect(code).not.toMatch(/\bsetHours\b/);
+      for (const m of code.matchAll(/toLocale\w*\(([^)]*)\)/g)) {
+        expect(m[1], `toLocale* sans timeZone dans ${f}`).toMatch(/timeZone/);
+      }
+    },
+  );
 });

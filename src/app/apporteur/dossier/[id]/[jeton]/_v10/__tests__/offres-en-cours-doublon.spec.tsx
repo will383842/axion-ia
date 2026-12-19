@@ -20,6 +20,7 @@ vi.mock("../../demandes/garde-actions", () => ({
 
 import type { ContexteEspace } from "../../_vues/contexte";
 import type { DemandeEspace } from "../../demandes/types";
+import { TEXTES_GARDE } from "../../demandes/textes-garde";
 import { VueDemandesV10 } from "../VueDemandesV10";
 
 const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
@@ -75,15 +76,16 @@ const demande = (id: string, promesseClientAt: Date | null): DemandeEspace => ({
   },
 });
 
-const rendre = (demandes: DemandeEspace[]) =>
+const rendre = (demandes: DemandeEspace[], refus?: { demandeId: string; code: string }) =>
   renderToStaticMarkup(
     <VueDemandesV10
       dossier={{ id: ID, prenom: "Camille" } as never}
       demandes={demandes}
       maintenant={MAINTENANT}
       contexte={CONTEXTE}
+      refus={refus ?? null}
     />,
-  );
+  ).replaceAll("&#x27;", "'");
 const lignesOffresEnCours = (h: string) => h.match(/href="#demande-[^"]+"/g) ?? [];
 
 describe("« Offres en cours » : un doublon n'y figure pas", () => {
@@ -102,12 +104,29 @@ describe("« Offres en cours » : un doublon n'y figure pas", () => {
   });
 });
 
+describe("refus du serveur : la phrase s'affiche dans la carte de CETTE demande seulement", () => {
+  it("deux demandes, refus « heure » sur la première : une seule occurrence, dans sa carte", () => {
+    const h = rendre(
+      [
+        demande("offre-1", new Date("2026-12-16T18:00:00Z")),
+        demande("offre-2", new Date("2026-12-16T18:00:00Z")),
+      ],
+      { demandeId: "offre-1", code: "heure" },
+    );
+    const phrase = TEXTES_GARDE.refusParCode.heure as string;
+    expect(h.split(phrase)).toHaveLength(2);
+    const [carte1, carte2] = h.split('id="demande-offre-2"') as [string, string];
+    expect(carte1).toContain(phrase);
+    expect(carte2).not.toContain(phrase);
+  });
+});
+
 describe("régime garde sans lecture de la garde : aucun bouton historique", () => {
   it("regimeOffre: true sans garde → aucun formulaire « J'ai parlé » ni « J'ai essayé »", () => {
     const d = { ...demande("offre-1", null), garde: null };
     const h = rendre([d]);
-    expect(h).not.toContain("J&#x27;ai parlé au client");
-    expect(h).not.toContain("J&#x27;ai essayé");
+    expect(h).not.toContain("J'ai parlé au client");
+    expect(h).not.toContain("J'ai essayé");
     expect(h).not.toContain('name="demandeId" value="offre-1"');
   });
 
@@ -121,7 +140,7 @@ describe("régime garde sans lecture de la garde : aucun bouton historique", () 
         ligne: { ...d.ligne, repriseAt: new Date("2026-12-16T12:00:00Z") },
       },
     ]);
-    expect(h).toContain("J&#x27;ai parlé au client");
-    expect(h).not.toContain("J&#x27;ai essayé");
+    expect(h).toContain("J'ai parlé au client");
+    expect(h).not.toContain("J'ai essayé");
   });
 });
