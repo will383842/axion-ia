@@ -61,6 +61,7 @@ export async function lireDemandesPourEspace(
     take: MAX,
     select: {
       id: true,
+      memberId: true,
       submissionId: true,
       creeAt: true,
       informe: true,
@@ -122,6 +123,35 @@ export async function lireDemandesPourEspace(
     }
   }
 
+  // « J'ai essayé, pas de réponse » : le dernier événement par demande (journal), rendu tel quel à la carte.
+  const essais = new Map<string, Date>();
+  const ouvertesSansAppel = avec.filter(
+    (l) => l.rappelPersonneAt === null && l.rappelAxionAt === null,
+  );
+  if (ouvertesSansAppel.length > 0) {
+    try {
+      const evenements = await prisma.teamMemberEvent.findMany({
+        where: {
+          action: "demande.essai_personne",
+          memberId: { in: [...new Set(ouvertesSansAppel.map((l) => l.memberId))] },
+          // Seulement les demandes lues ici : les essais d'autres demandes ne mangent pas le take.
+          OR: ouvertesSansAppel.map((l) => ({
+            details: { path: ["demandeId"], equals: l.id },
+          })),
+        },
+        orderBy: { createdAt: "desc" },
+        take: 200,
+        select: { details: true, createdAt: true },
+      });
+      for (const e of evenements) {
+        const id = (e.details as { demandeId?: unknown } | null)?.demandeId;
+        if (typeof id === "string" && !essais.has(id)) essais.set(id, e.createdAt);
+      }
+    } catch {
+      // Pas de note d'essai : la carte reste juste, sans la ligne.
+    }
+  }
+
   return lignes.map((l): DemandeEspace => {
     const avecCoordonnees = l.informe === "avec_coordonnees";
     const s = avecCoordonnees ? parSubmission.get(l.submissionId) : undefined;
@@ -158,6 +188,7 @@ export async function lireDemandesPourEspace(
       ville: chaine(d.ville),
       message: masque ? null : chaine(d.message),
       rappelSouhaite: avecCoordonnees ? l.rappelSouhaite : false,
+      essaiAt: essais.get(l.id) ?? null,
       regimeOffre: l.regime === REGIME_OFFRE_LECTURE,
     };
   });

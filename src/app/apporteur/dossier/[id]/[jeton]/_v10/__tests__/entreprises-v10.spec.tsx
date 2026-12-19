@@ -56,6 +56,10 @@ vi.mock("../../demandes/actions", () => ({
     vi.fn(async () => {}),
     { $$FORM_ACTION: () => ({ action: "/__rappel" }) },
   ),
+  formulaireEssaiPersonne: Object.assign(
+    vi.fn(async () => {}),
+    { $$FORM_ACTION: () => ({ action: "/__essai" }) },
+  ),
 }));
 vi.mock("../../demandes/lecture", () => ({
   fenetreRappelAllumee: vi.fn(async () => h.fenetre),
@@ -321,10 +325,10 @@ describe("Demandes de rappel", () => {
     expect(html).not.toContain("<script");
   });
 
-  it("« J'ai rappelé le client » inchangé (formulaire existant), absent en console", () => {
-    expect(rendre([demande()])).toContain("J&#x27;ai rappelé le client");
+  it("« J'ai parlé au client » inchangé (formulaire existant), absent en console", () => {
+    expect(rendre([demande()])).toContain("J&#x27;ai parlé au client");
     const c = rendre([demande()], ctxConsole);
-    expect(c).not.toContain("J&#x27;ai rappelé le client");
+    expect(c).not.toContain("J&#x27;ai parlé au client");
     expect(c).not.toContain("<form");
   });
 
