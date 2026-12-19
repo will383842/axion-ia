@@ -1,0 +1,33 @@
+/**
+ * Mot-clé visé par un job, pour les contrôles du metaTitle à la publication.
+ *
+ * Une campagne ne pose pas `inputPayload.primaryKeyword` : le mot-clé est choisi pendant la
+ * génération, passé au générateur, qui le recopie dans `outputJsonRaw.primaryKeyword`. C'est la
+ * seule trace qui reste dans la sortie finale : `contexteGeneration` n'existe que dans le brouillon.
+ * Module PUR ; aucun seuil ici, l'appelant garde sa sévérité.
+ */
+import { contexteDuBrouillon } from "./contexte-brouillon";
+
+/**
+ * Types dont la sortie porte un VRAI mot-clé. Ailleurs `output.primaryKeyword` est le titre imposé
+ * (blog_from_title), la question (qa_derived) ou le sujet (actualités, comparatifs…) : jamais jugé.
+ */
+const TYPES_MOT_CLE_EN_SORTIE: ReadonlySet<string> = new Set([
+  "blog_article",
+  "blog_from_keywords",
+  "guide_pilier",
+]);
+
+const texte = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v : null);
+
+export function motCleDuJob(
+  contentType: string,
+  inputPayload: Record<string, unknown> | null | undefined,
+  outputJsonRaw: Record<string, unknown> | null | undefined,
+): string | null {
+  return (
+    texte(inputPayload?.primaryKeyword) ??
+    (TYPES_MOT_CLE_EN_SORTIE.has(contentType) ? texte(outputJsonRaw?.primaryKeyword) : null) ??
+    texte(contexteDuBrouillon(outputJsonRaw).resolvedKeyword)
+  );
+}

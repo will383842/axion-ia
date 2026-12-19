@@ -232,4 +232,22 @@ describe("régime appel : motifs de reprise lisibles dans la file", () => {
       expect(JSON.stringify(c)).not.toContain("appel_");
     },
   );
+
+  it("appel_sans_offre sur une ligne hors régime appel : « Demande à traiter », jamais le motif brut", () => {
+    const base = entree().ligne;
+    const c = construireCarte(
+      entree({
+        ligne: {
+          ...base,
+          regime: "garde_v3",
+          fenetreRappelFinAt: paris("2026-12-08T09:00"),
+          repriseAt: paris("2026-12-08T10:00"),
+          repriseMotif: "appel_sans_offre",
+        },
+      }),
+      MAINT,
+    );
+    expect(c.motif).toBe("Demande à traiter");
+    expect(JSON.stringify(c)).not.toContain("appel_");
+  });
 });

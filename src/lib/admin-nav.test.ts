@@ -234,7 +234,8 @@ describe("buildAdminNav SSOT", () => {
     // +1 « Commandes » (2026-12-14, épinglée dans le groupe content) : 197 + 1 = 198.
     // +1 « Planche 2027 » (2026-12-17, lot E0 des e-mails 2027, sous E-mails)
     // et +1 « Plan 2027 (pilotage) » (2026-12, pôle Qualité & coûts) : 198 + 2 = 200.
-    expect(items.length).toBe(200);
+    // +1 Backlinks : 200 + 1 = 201.
+    expect(items.length).toBe(201);
   });
 
   it("prefixes all INTERNAL hrefs with /fr/<adminPrefix>", () => {
@@ -854,6 +855,7 @@ const HREFS_AVANT_REFONTE: ReadonlyArray<string> = [
   "/planning/pipeline",
   "/planning/previsionnel",
   "/commandes",
+  "/backlinks",
   "/contacts",
   "/contacts/a-traiter",
   "/contacts/appels",

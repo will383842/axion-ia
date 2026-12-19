@@ -60,6 +60,11 @@ import { findArticleTombstone } from "@/server/content-gen/tombstone";
 import { Tombstone } from "@/components/content-gen/Tombstone";
 import { findArticleSlugRedirect } from "@/server/content-gen/slug-history";
 import { UnsplashCredit } from "@/components/media/UnsplashCredit";
+import {
+  estUrlPhotoUnsplash,
+  photoAffichable,
+  urlUnsplashLargeur,
+} from "@/lib/images/photo-unsplash";
 import { ArticleFaq } from "@/components/content-gen/ArticleFaq";
 import { ArticleSources, aDesSourcesAffichables } from "@/components/content-gen/ArticleSources";
 import { ArticleKeyTakeaway } from "@/components/content-gen/ArticleKeyTakeaway";
@@ -462,11 +467,21 @@ export default async function BlogArticle({ params }: Props) {
   // n'émet pas `aiGenerated` — spread explicite ici pour les articles DB (Manon)
   // et FS (auteur humain : flag reste vrai car pipeline IA-assisté).
   // VIS-08/09 — URL absolue de l'image hero pour le JSON-LD (image ImageObject).
-  const heroImageAbs = view.featuredImage
-    ? view.featuredImage.startsWith("http")
-      ? view.featuredImage
-      : `${SITE_URL}${view.featuredImage}`
-    : undefined;
+  // F122 : une photo Unsplash sans crédit complet n'est pas montrée (illustration de rubrique).
+  const photoHeroOk =
+    !!view.featuredImage &&
+    (!estUrlPhotoUnsplash(view.featuredImage) ||
+      photoAffichable(view.featuredImage, {
+        nom: view.photographerName,
+        url: view.photographerUrl,
+      }));
+  // JSON-LD : seulement l'image réellement montrée (sinon l'illustration de rubrique).
+  const heroImageAbs =
+    photoHeroOk && view.featuredImage
+      ? view.featuredImage.startsWith("http")
+        ? view.featuredImage
+        : `${SITE_URL}${view.featuredImage}`
+      : undefined;
 
   // VIS-09 — Articles DB (content-gen, auteur Manon) → factory BlogPosting
   // (`@type` correct + author @id résolu par le nœud Person + AI Act riche +
@@ -654,6 +669,8 @@ export default async function BlogArticle({ params }: Props) {
             ? {
                 src: view.featuredImage,
                 alt: altImagePourLocale(view.featuredImageAlt, view.title, loc),
+                photographerName: view.photographerName,
+                photographerUrl: view.photographerUrl,
               }
             : null
         }
@@ -789,7 +806,7 @@ export default async function BlogArticle({ params }: Props) {
         // héro »). LCP critique → priority. Ratio 4/3 réservé (CLS = 0). Rendue
         // uniquement si Article.featuredImage existe (articles FS → décoration SVG).
         media={
-          !view.featuredImage ? (
+          !photoHeroOk ? (
             // Nouvel article : illustration de rubrique (PNG 1200 × 675 déjà dimensionné, en cache).
             <figure className="m-0">
               <div className="border-border/60 shadow-card relative aspect-[16/10] w-full overflow-hidden rounded-2xl border">
@@ -808,10 +825,15 @@ export default async function BlogArticle({ params }: Props) {
             <figure className="m-0">
               <div className="border-border/60 shadow-card relative aspect-[16/10] w-full overflow-hidden rounded-2xl border">
                 <Image
-                  src={view.featuredImage}
+                  src={
+                    estUrlPhotoUnsplash(view.featuredImage)
+                      ? urlUnsplashLargeur(view.featuredImage as string, 1200)
+                      : (view.featuredImage as string)
+                  }
                   alt={altImagePourLocale(view.featuredImageAlt, view.title, loc)}
                   fill
                   priority
+                  unoptimized={estUrlPhotoUnsplash(view.featuredImage)}
                   sizes="(max-width: 1024px) 100vw, 45vw"
                   className="object-cover"
                 />
