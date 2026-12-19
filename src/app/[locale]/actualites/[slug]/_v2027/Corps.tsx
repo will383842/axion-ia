@@ -1,3 +1,4 @@
+import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
 import Link from "next/link";
 import type { Prisma } from "../../../../../../prisma/generated/client";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
@@ -114,7 +115,7 @@ export async function CorpsActualite2027({ t, slug }: { t: TraductionActualite; 
   const sommaire = aHtml
     ? buildToc(
         unSeulBlocSources(
-          sanitizeContentGenHtml(t.body),
+          sansDocumentsInternes(sanitizeContentGenHtml(t.body)),
           aDesSourcesAffichables(citations.map((c) => ({ name: c.title, url: c.url }))),
         ),
       )
