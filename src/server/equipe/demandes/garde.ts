@@ -225,7 +225,11 @@ export interface LigneAGarder {
   apporteurId: string | null;
   siren: string | null;
   siret?: string | null;
-  /** Régime écrit sur la ligne à la création (lu ici, jamais recalculé pour « appel_v4 »). */
+  /**
+   * Régime écrit sur la ligne à la création (`null` ou absent : aucun régime écrit). Pour « appel_v4 », il est lu
+   * tel quel, jamais recalculé ; pour les autres, `poserGarde` le décide par `regimeDemande`, dont la lecture est
+   * fermée : une lecture en échec rend « aucun régime », jamais « appel_v4 ».
+   */
   regime?: string | null;
 }
 
