@@ -42,8 +42,15 @@ describe("T-05 gatherKbFactSources", () => {
     for (const s of sources) expect(s.contenu).not.toMatch(/\{\{price:/);
   });
 
-  it("attache une contextualisation mentionnant la source", () => {
-    expect(sources[0]!.contexte).toMatch(/Fait sectoriel.*source/);
+  it("attache une contextualisation mentionnant la source externe", () => {
+    const externe = sources.find((s) => /— source : (?!Axion-IA)/.test(s.contexte));
+    expect(externe?.contexte).toMatch(/Fait sectoriel.*source/);
+  });
+
+  it("ne transmet pas le nom d'un document interne Axion-IA", () => {
+    expect(sources.some((s) => /source : Axion-IA/i.test(s.contexte))).toBe(false);
+    const interne = sources.find((s) => /^Fait sectoriel \([^)]*\)$/.test(s.contexte));
+    expect(interne).toBeDefined();
   });
 });
 

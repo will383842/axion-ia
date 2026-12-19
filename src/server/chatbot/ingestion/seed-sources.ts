@@ -40,6 +40,17 @@ const ALL_KB_FACTS: ReadonlyArray<KbFact> = [
   ...KB_VILLES_ALL,
 ];
 
+/** Source interne : document Axion-IA que le lecteur ne peut pas ouvrir (le nom ne doit pas sortir). */
+function sourceInterneAxion(source: string): boolean {
+  return /^\s*Axion-IA\b/i.test(source);
+}
+
+/** Contexte transmis au modèle : le fait seul pour une source interne, la source nommée sinon. */
+function contexteDuFait(f: KbFact): string {
+  const base = `Fait sectoriel (${f.verticales.join("/")})`;
+  return sourceInterneAxion(f.source) ? base : `${base} — source : ${f.source}`;
+}
+
 /** Sources statiques (KbFacts) — pures, sans DB. Tokens prix résolus. */
 export function gatherKbFactSources(facts: ReadonlyArray<KbFact> = ALL_KB_FACTS): IngestSource[] {
   return facts.map((f) => ({
@@ -47,7 +58,7 @@ export function gatherKbFactSources(facts: ReadonlyArray<KbFact> = ALL_KB_FACTS)
     sourceRef: f.id,
     categorie: f.verticales[0] ?? "general",
     contenu: resolvePriceTokens(f.text, "fr"),
-    contexte: `Fait sectoriel (${f.verticales.join("/")}) — source : ${f.source}`,
+    contexte: contexteDuFait(f),
     confidentiality: "public" as KbConfidentiality,
   }));
 }

@@ -1,3 +1,4 @@
+import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
 import { paliersIndexable } from "@/lib/seo/markdown-alternate";
 import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import type { Metadata } from "next";
@@ -427,7 +428,7 @@ export default async function BlogArticle({ params }: Props) {
   const dbBody = isDbHtml
     ? buildToc(
         unSeulBlocSources(
-          sanitizeContentGenHtml(view.body),
+          sansDocumentsInternes(sanitizeContentGenHtml(view.body)),
           aDesSourcesAffichables(view.citations),
         ),
       )

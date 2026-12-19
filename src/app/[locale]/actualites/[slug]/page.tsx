@@ -15,6 +15,7 @@
  *   n'existait pas → 404 + IndexNow ping mort).
  */
 
+import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
 import { paliersIndexable } from "@/lib/seo/markdown-alternate";
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
@@ -423,7 +424,7 @@ export default async function NewsArticlePage({ params }: Props) {
   const newsBodyToc = hasHtmlBody
     ? buildToc(
         unSeulBlocSources(
-          sanitizeContentGenHtml(t.body),
+          sansDocumentsInternes(sanitizeContentGenHtml(t.body)),
           aDesSourcesAffichables(citations.map((c) => ({ name: c.title, url: c.url }))),
         ),
       )
