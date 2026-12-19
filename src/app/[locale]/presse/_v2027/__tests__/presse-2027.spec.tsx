@@ -335,3 +335,14 @@ describe("interrupteur et poids", () => {
     expect(src).not.toMatch(/^import[^;]*_v2027/m);
   });
 });
+
+describe("méta : rien n'annonce une section retirée", () => {
+  it("ni « en N mots » ni « communiqués » dans le titre, la description, l'alt OG et le JSON-LD", () => {
+    const meta = [contenu.TITRE_META, contenu.DESCRIPTION_META, contenu.OG_IMAGE_ALT].join(" ");
+    expect(meta).not.toMatch(/en \d+ mots/);
+    expect(meta).not.toMatch(/communiqu/i);
+    const ld = JSON.stringify(jsonLdPresse2027([]));
+    expect(ld).not.toMatch(/en \d+ mots/);
+    expect(ld).not.toMatch(/communiqués datés/);
+  });
+});

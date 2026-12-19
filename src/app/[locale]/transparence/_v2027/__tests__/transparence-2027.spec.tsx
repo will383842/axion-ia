@@ -230,3 +230,11 @@ describe("interrupteur et poids", () => {
     expect(src).toContain('alternates: { fr: "/transparence", en: "/transparency" }');
   });
 });
+
+describe("étiquette : relecture humaine", () => {
+  it("dit « quand un contrôle bloque », comme la FAQ", () => {
+    const l = contenu.ETIQUETTE.lignes.map((x) => x.texte).join(" | ");
+    expect(l).toContain("quand un contrôle bloque");
+    expect(l).toContain("sur signalement");
+  });
+});

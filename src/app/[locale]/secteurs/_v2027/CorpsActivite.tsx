@@ -27,6 +27,12 @@ import { ACTIVITES_2027, secteurParSlug, activiteParSlug } from "./contenu-2027"
 import { Icone } from "./icones";
 import Link from "next/link";
 
+/** Met en minuscules sauf les sigles (« BTP & immobilier », « RH & recrutement »). */
+export const minusculeSauSigles = (t: string): string =>
+  t.replace(/[\p{L}\p{N}'’-]+/gu, (m) =>
+    m.length > 1 && m === m.toUpperCase() ? m : m.toLowerCase(),
+  );
+
 /** Première phrase de la réponse directe du secteur. */
 const premierePhrase = (t: string): string => t.split(/(?<=\.)\s/)[0] ?? t;
 
@@ -58,7 +64,7 @@ export function CorpsActivite2027({ secteur, activite }: { secteur: string; acti
                 <span className="pp">
                   <Icone id={a.pic} />
                 </span>
-                Pour le secteur {s.label.toLowerCase()}
+                Pour le secteur {minusculeSauSigles(s.label)}
               </span>
               <Titre niveau={1} id="hero-heading" texte={`${a.nom} : ${s.label}`} />
               <p className="sc-bref" data-en-bref>

@@ -61,7 +61,7 @@ export const ETIQUETTE = {
     { texte: "Rédigés avec l’aide de l’IA", precision: null },
     { texte: "Contrôles automatiques avant publication", precision: null },
     { texte: "Chiffres revérifiés après la mise en ligne", precision: null },
-    { texte: "Relecture humaine sur signalement", precision: null },
+    { texte: "Relecture humaine quand un contrôle bloque, et sur signalement", precision: null },
   ],
 } as const;
 

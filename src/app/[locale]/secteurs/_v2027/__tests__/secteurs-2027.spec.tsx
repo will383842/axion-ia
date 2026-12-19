@@ -310,3 +310,12 @@ describe("interrupteur et poids", () => {
     for (const px of tailles) expect(px).toBeGreaterThanOrEqual(16);
   });
 });
+
+describe("pastille du secteur : les sigles gardent leurs majuscules", () => {
+  it("minusculeSauSigles", async () => {
+    const { minusculeSauSigles } = await import("../CorpsActivite");
+    expect(minusculeSauSigles("BTP & immobilier")).toBe("BTP & immobilier");
+    expect(minusculeSauSigles("RH & recrutement")).toBe("RH & recrutement");
+    expect(minusculeSauSigles("Santé et Social")).toBe("santé et social");
+  });
+});

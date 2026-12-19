@@ -152,6 +152,20 @@ describe("sources", () => {
     expect(trouverInterdits(sansCommentaires(corps).replace(/<[^>]+>/g, " "))).toEqual([]);
   });
 
+  it("legal.css : le dépliage forcé en écran large est gardé par @supports (::details-content)", () => {
+    const css = readFileSync(resolve(RACINE, "public/refonte/pages/legal.css"), "utf8");
+    const garde = css.indexOf("@supports selector(::details-content)");
+    expect(garde).toBeGreaterThan(-1);
+    for (const m of css.matchAll(/::details-content/g)) {
+      if (m.index! < garde) {
+        // seule mention avant la garde : le commentaire d'explication
+        expect(css.lastIndexOf("/*", m.index!)).toBeGreaterThan(css.lastIndexOf("*/", m.index!));
+      }
+    }
+    // le « − » (rubrique dépliée) n'est forcé que dans la même garde
+    expect(css.slice(garde)).toMatch(/\.pl\s*\{/);
+  });
+
   it("la feuille legal.css : tout sous .p27, aucun hex, aucun rgba", () => {
     const css = readFileSync(resolve(RACINE, "public/refonte/pages/legal.css"), "utf8").replace(
       /\/\*[\s\S]*?\*\//g,
