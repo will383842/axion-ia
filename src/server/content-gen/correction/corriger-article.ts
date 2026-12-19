@@ -168,6 +168,29 @@ function passeUtile(reponse: ReponseCorrection, resultat: ResultatRemplacements)
 const memeTexte = (a: string, b: string): boolean => a.trim() === b.trim();
 
 /**
+ * Un même `cherche` proposé deux fois dans une réponse : le premier est gardé. Sans cela, le second
+ * serait refusé comme « chevauchant » et la fusion écarterait les deux. Deux textes différents pour
+ * le même passage : le second est signalé.
+ */
+function sansDoublons(lue: ReponseCorrection): ReponseCorrection {
+  const vus = new Map<string, string>();
+  const nonTraites = [...lue.nonTraites];
+  const remplacements = lue.remplacements.filter((r) => {
+    const k = r.cherche.trim();
+    const deja = vus.get(k);
+    if (deja === undefined) {
+      vus.set(k, r.remplace);
+      return true;
+    }
+    if (deja !== r.remplace) {
+      nonTraites.push(`« ${k.slice(0, 120)} » : deux textes proposés, le premier est gardé`);
+    }
+    return false;
+  });
+  return { ...lue, remplacements, nonTraites };
+}
+
+/**
  * Fusion des deux passes, toujours positionnée sur le HTML d'ORIGINE : remplacements appliqués de la
  * 1re + ceux de la 2e non redondants (même `cherche` = redondant, la 1re réussie est gardée) ; champs
  * (la 2e complète ou corrige la 1re), FAQ, sources et points non traités réunis. Si la fusion est
@@ -186,14 +209,27 @@ function fusionnerPasses(
   const dejaVues = new Set(gardees1.map((r) => r.cherche.trim()));
   const nouvelles2 = seconde.remplacements.filter((r) => !dejaVues.has(r.cherche.trim()));
   const union = [...gardees1, ...nouvelles2];
+  // La 2e passe reprend souvent un refus avec un autre `cherche` : impossible de les apparier à coup
+  // sûr. S'il y a moins de reprises que de refus, ceux qui ne sont pas repris tels quels sont signalés.
+  const reprises = new Set(seconde.remplacements.map((r) => r.cherche.trim()));
+  const nonRepris =
+    nouvelles2.length < r1.refuses.length
+      ? r1.refuses
+          .filter((r) => !reprises.has(r.cherche.trim()))
+          .map((r) => `À vérifier, « ${r.cherche.slice(0, 120)} » : ${r.motif} (1re passe)`)
+      : [];
 
   const faq = new Map<string, { question: string; answer: string }>();
   for (const q of [...(premiere.champs.faq ?? []), ...(seconde.champs.faq ?? [])]) {
+    if (faq.has(cle(q.question)) && !nonVide(q.answer)) continue;
     faq.set(cle(q.question), q);
   }
   const champs = {
     ...premiere.champs,
-    ...Object.fromEntries(Object.entries(seconde.champs).filter(([, v]) => v !== undefined)),
+    // Un champ vide de la 2e réponse n'efface jamais celui de la 1re.
+    ...Object.fromEntries(
+      Object.entries(seconde.champs).filter(([, v]) => typeof v === "string" && nonVide(v)),
+    ),
     ...(faq.size > 0 ? { faq: [...faq.values()] } : {}),
     faqSupprimees: [
       ...new Set([
@@ -216,7 +252,7 @@ function fusionnerPasses(
     partCouverte(htmlAvant, rf.couvert) <= ETENDUE_MAX &&
     rf.refuses.every((x) => !gardees1.some((g) => memeTexte(g.cherche, x.cherche)));
   if (fusionPossible) {
-    return { reponse: fusionnee, resultat: rf, nonTraites: [] };
+    return { reponse: fusionnee, resultat: rf, nonTraites: nonRepris };
   }
   // Fusion impossible : meilleure passe (à égalité, la 1re), le reste est signalé.
   const secondeMieux =
@@ -229,12 +265,14 @@ function fusionnerPasses(
       remplacements: secondeMieux ? seconde.remplacements : premiere.remplacements,
     },
     resultat: gardee,
-    nonTraites:
-      perdus > 0
+    nonTraites: [
+      ...nonRepris,
+      ...(perdus > 0
         ? [
             `Fusion des deux passes impossible : la ${secondeMieux ? "première" : "seconde"} passe n'est pas retenue (${perdus} remplacement(s) à refaire).`,
           ]
-        : [],
+        : []),
+    ],
   };
 }
 
@@ -287,7 +325,7 @@ async function corrigerArticleInterne(
         "La réponse du modèle est illisible : l'ancien texte est conservé.",
       );
     }
-    return lue;
+    return sansDoublons(lue);
   };
 
   const options = { urlsAutoriseesDans: consigne };

@@ -477,6 +477,44 @@ describe("corrigerArticle", () => {
     expect(o.sourcesRetirees).toEqual(["https://ancienne.example/z", "https://source.example/a"]);
   });
 
+  it("doublon dans la 1re réponse : la correction survit à la relance", async () => {
+    const o = await corrigerArticle(
+      entree,
+      ports([
+        rep({
+          remplacements: [
+            BON,
+            BON,
+            { cherche: "passage totalement introuvable ici", remplace: "x" },
+          ],
+        }),
+        rep({
+          remplacements: [
+            { cherche: "parle du sujet de façon générale", remplace: "parle du sujet en détail" },
+          ],
+        }),
+      ]),
+    );
+    expect(o.bodyHtml).toContain(BON.remplace);
+    expect(o.bodyHtml).toContain("parle du sujet en détail");
+  });
+
+  it("un champ vide à la relance n'efface pas celui de la 1re passe", async () => {
+    const refus = { cherche: "passage totalement introuvable ici", remplace: "x" };
+    const o = await corrigerArticle(
+      entree,
+      ports([
+        rep({ remplacements: [BON, refus], champs: { title: "Titre corrigé" } }),
+        rep({ remplacements: [], champs: { title: "" } }),
+      ]),
+    );
+    expect(o.title).toBe("Titre corrigé");
+    // Le refus que la relance n'a pas repris reste signalé.
+    expect(o.correctionHumaine?.pointsNonTraites.join(" ")).toMatch(
+      /passage totalement introuvable/,
+    );
+  });
+
   it("le nom de l'erreur est fixé", () => {
     expect(new CorrectionImpossibleError("x").name).toBe("CorrectionImpossibleError");
   });
