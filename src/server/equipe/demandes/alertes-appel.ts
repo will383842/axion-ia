@@ -19,9 +19,15 @@
  * mise en file). Cet e-mail ne dépend pas de `equipe.garde_demandes`. Le module ne dépend pas non plus de l'interrupteur
  * `fenetreRappel` : il ne lit que des lignes `appel_v4`, qui n'existent que si le régime a été allumé ailleurs.
  *
- * Plafond de 15 : l'envoi réussi et l'échec comptent ; `deja_envoye`, `en_cours`, `sans_garde` et un échec dont le repli
- * est DÉJÀ parti ne comptent pas (une panne de Telegram n'affame pas les alertes suivantes).
- * Un délai de 10 s dépassé est un échec, même si l'envoi aboutit ensuite (voir `envoyerBorne`).
+ * Deux plafonds par passage. Plafond de 15 : l'envoi réussi et l'échec comptent ; `deja_envoye`, `en_cours`,
+ * `sans_garde` et un échec dont le repli est DÉJÀ parti ne comptent pas (une panne de Telegram n'affame pas les
+ * alertes suivantes). Plafond de 30 TENTATIVES (`MAX_TENTATIVES_PAR_PASSAGE`) : chaque essai réel auprès de Telegram
+ * compte, y compris pour une alerte dont le repli est déjà parti, ce qui borne la durée d'un passage (10 s par essai)
+ * pendant une panne qui fait attendre. Les alertes sans échec connu passent AVANT celles déjà en échec : une alerte
+ * nouvelle n'est jamais bloquée par des anciennes.
+ * Un délai de 10 s dépassé est un échec, même si l'envoi aboutit ensuite (voir `envoyerBorne`). Ce délai couvre aussi
+ * la requête « entreprise déjà suivie » (calculée dans `alerterUrgent`) : une base lente peut faire compter un échec
+ * pour une alerte qui partira ensuite. Même cas, même issue acceptée : au pire un e-mail de repli en trop.
  * Aucun repérage de demande « de test » : seules les soumissions effacées sont ignorées.
  *
  * Aucune donnée personnelle dans les messages : l'étape, le lien console, et « entreprise déjà suivie » quand la
@@ -51,6 +57,8 @@ export const ACTION_ALERTE_ECHEC = "demande.alerte_echec";
 export const SEUIL_ECHECS_ALERTE_APPEL = 3;
 /** Au plus 15 alertes envoyées (ou en échec) par passage, les plus anciennes d'abord. */
 export const MAX_ALERTES_PAR_PASSAGE = 15;
+/** Au plus 30 essais réels auprès de Telegram par passage, quel que soit leur résultat. */
+export const MAX_TENTATIVES_PAR_PASSAGE = 30;
 /** Un envoi Telegram qui dépasse ce délai est compté comme un échec. */
 export const DELAI_TELEGRAM_MS = 10_000;
 /** U4 : retard toléré sur une option ou un essai avant de dire que l'échéance est en panne. */
@@ -326,6 +334,7 @@ async function traiter(
   c: Candidate,
   maintenant: Date,
   resultat: ResultatAlertesAppel,
+  essais: { tentatives: number },
 ): Promise<boolean> {
   const t = maintenant.getTime();
   // Redis coupé : seulement si le moment dû tombe dans ]maintenant − 5 min ; maintenant].
@@ -338,6 +347,9 @@ async function traiter(
     groupe: "clients",
     refuserSansGarde: !dansFenetre,
   });
+  // Un essai réel : ni « déjà envoyé », ni « en cours », ni « sans garde » (rien n'a été demandé à Telegram).
+  if (statut === "envoye" || statut === "echec" || statut === "non_configure")
+    essais.tentatives += 1;
   if (statut === "envoye") {
     resultat.envoyees += 1;
     return true;
@@ -368,6 +380,30 @@ async function traiter(
   return true;
 }
 
+/** Les couples « étape:demande » qui ont déjà un échec compté en base (une seule requête). Illisible : aucun tri. */
+async function clesEnEchec(db: Db, maintenant: Date): Promise<Set<string>> {
+  try {
+    const lignes = (await db.teamMemberEvent.findMany({
+      where: {
+        action: ACTION_ALERTE_ECHEC,
+        createdAt: { gte: new Date(maintenant.getTime() - HORIZON_MS) },
+      },
+      select: { details: true },
+      take: 5000,
+    })) as Array<{ details: unknown }>;
+    const cles = new Set<string>();
+    for (const l of lignes) {
+      const d = (l.details ?? {}) as { demandeId?: unknown; etape?: unknown };
+      if (typeof d.demandeId === "string" && typeof d.etape === "string") {
+        cles.add(`${d.etape}:${d.demandeId}`);
+      }
+    }
+    return cles;
+  } catch {
+    return new Set();
+  }
+}
+
 export async function passerAlertesAppel(
   maintenant: Date,
   db: Db = prisma,
@@ -388,12 +424,20 @@ export async function passerAlertesAppel(
         })
       ).map((s) => s.id),
     );
+    const enEchec = await clesEnEchec(db, maintenant);
+    // Les alertes jamais en échec d'abord (ordre d'ancienneté conservé dans chaque groupe).
+    const ordonnees = [
+      ...candidates.filter((c) => !enEchec.has(`${c.etape}:${c.id}`)),
+      ...candidates.filter((c) => enEchec.has(`${c.etape}:${c.id}`)),
+    ];
+    const essais = { tentatives: 0 };
     let comptees = 0;
-    for (const c of candidates) {
+    for (const c of ordonnees) {
       if (comptees >= MAX_ALERTES_PAR_PASSAGE) break;
+      if (essais.tentatives >= MAX_TENTATIVES_PAR_PASSAGE) break;
       if (!vivantes.has(c.submissionId)) continue;
       try {
-        if (await traiter(db, dep, c, maintenant, resultat)) comptees += 1;
+        if (await traiter(db, dep, c, maintenant, resultat, essais)) comptees += 1;
       } catch (e) {
         if (codeAbsent(e)) throw e;
         // Jamais bloquant : la ligne sera revue au passage suivant.

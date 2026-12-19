@@ -61,6 +61,7 @@ import {
   DEPENDANCES_ALERTES_APPEL,
   jobIdRepliAlerteAppel,
   MAX_ALERTES_PAR_PASSAGE,
+  MAX_TENTATIVES_PAR_PASSAGE,
   passerAlertesAppel,
   type DependancesAlertesAppel,
 } from "../alertes-appel";
@@ -133,6 +134,13 @@ function db() {
       findFirst: async (a: { where: Record<string, unknown> }) => {
         const e = bd.evenements.find((r) => correspond(r, a.where));
         return e ? { id: "e" } : null;
+      },
+      findMany: async (a: { where: Record<string, unknown> }) => {
+        // `createdAt` n'est pas simulé : seules l'action compte.
+        const { createdAt: _c, ...where } = a.where;
+        return bd.evenements
+          .filter((r) => correspond(r, where))
+          .map((r) => ({ details: r.details }));
       },
       count: async (a: { where: Record<string, unknown> }) =>
         bd.evenements.filter((r) => correspond(r, a.where)).length,
@@ -406,6 +414,43 @@ describe("alertes internes du régime appel", () => {
           (e.details as { demandeId: string }).demandeId === "p99",
       );
       expect(echecsNouvelle).toHaveLength(1);
+    },
+  );
+
+  it2(
+    "40 alertes en échec puis une nouvelle : la nouvelle est tentée, 30 tentatives au plus",
+    async () => {
+      h.telegramOk = false;
+      let appels = 0;
+      const compteur = dep({
+        alerter: (async (a: Parameters<typeof DEPENDANCES_ALERTES_APPEL.alerter>[0]) => {
+          appels += 1;
+          return DEPENDANCES_ALERTES_APPEL.alerter(a);
+        }) as never,
+      });
+      for (let i = 0; i < 40; i++) {
+        const id = `r${String(i).padStart(2, "0")}`;
+        ligne(id, { repriseAt: min(i % 20) });
+        for (let n = 0; n < 3; n++) {
+          bd.evenements.push({
+            action: ACTION_ALERTE_ECHEC,
+            details: { demandeId: id, etape: "u1" },
+          });
+        }
+        // Repli déjà parti : ces alertes ne comptent pas dans les 15, seul le plafond de tentatives les borne.
+        bd.emailLog.push({ id: `l-${id}`, jobId: jobIdRepliAlerteAppel("u1", id) });
+      }
+      // Plus récente que toutes les autres, jamais tentée.
+      ligne("r99", { repriseAt: min(25) });
+      await passerAlertesAppel(min(30), db(), compteur);
+      const echecsNouvelle = bd.evenements.filter(
+        (e) =>
+          e.action === ACTION_ALERTE_ECHEC &&
+          (e.details as { demandeId: string }).demandeId === "r99",
+      );
+      expect(echecsNouvelle).toHaveLength(1);
+      expect(appels).toBeLessThanOrEqual(MAX_TENTATIVES_PAR_PASSAGE);
+      expect(appels).toBe(MAX_TENTATIVES_PAR_PASSAGE);
     },
   );
 
