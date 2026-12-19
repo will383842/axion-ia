@@ -2,6 +2,7 @@
 // Les pages /blog/categorie/[slug] fusionnent ces articles content-gen (DB) avec
 // les articles file-system existants (transversal.ts) — sans régression FS.
 import { prisma } from "@/lib/prisma";
+import { altFrOuNull } from "@/lib/image-alt-fr";
 import type { Locale } from "@/i18n/routing";
 import { BLOG_CATEGORY_SLUGS } from "@/server/content-gen/lib/category-mapper";
 import { getAllBlogCategorySlugs } from "@/content/transversal";
@@ -179,7 +180,10 @@ export async function getDbArticlesByCategorySlug(
           slug: t.slug,
         }),
         featuredImage: a.featuredImage ?? null,
-        featuredImageAlt: (locale === "fr" ? a.featuredImageAltFr : a.featuredImageAltEn) ?? null,
+        featuredImageAlt:
+          locale === "fr"
+            ? altFrOuNull(a.featuredImageAltFr, t.title)
+            : (a.featuredImageAltEn ?? null),
       },
     ];
   });
