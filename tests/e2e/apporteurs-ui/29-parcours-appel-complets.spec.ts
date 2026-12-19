@@ -226,7 +226,7 @@ test.describe.serial("@apporteur parcours 29 — la demande d'appel de bout en b
     await expect(page.getByRole("status").filter({ hasText: "C'est noté, merci." })).toBeVisible();
     // (a2) la fin réelle de la réservation est lue et dite : « reste à vous jusqu'au JJ/MM ».
     await expect(k).toContainText(
-      /C'est noté\. Vous avez parlé au client le \d{2}\/\d{2}\. Cette entreprise reste à vous jusqu'au \d{2}\/\d{2}\./,
+      /C'est noté\. Vous avez parlé au client le \d{2}\/\d{2}\. Cette entreprise reste à vous jusqu'au \d{2}\/\d{2}(\/\d{4})?\./,
     );
     await expect(k).not.toContainText("regarde cette demande");
     await expect(k.getByText(d.entreprise)).toBeVisible(); // les coordonnées restent lisibles après le contact
@@ -509,7 +509,7 @@ test.describe.serial("@apporteur parcours 29 — la demande d'appel de bout en b
     // Rien n'a été pris, rien n'est prolongé.
     expect(await etat(id)).toMatchObject({ appelEtat: null, appelProlongations: null });
     // À l'heure limite, la demande revient à l'équipe comme avant.
-    decaler(id, -(3 * 60 + 5));
+    decaler(id, -(8 * 60 + 5));
     expect(passage().echecs).toBe(0);
     expect((await etat(id)).repriseAt).not.toBeNull();
   });
