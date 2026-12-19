@@ -246,7 +246,7 @@ export interface OptionsFiche {
   textes?: Readonly<Record<string, string>>;
   /** Contresignature du contrat par Axion-IA.com (`ApporteurReseau.signeParSocieteAt`) ; absente = aucune mention. */
   arriveeLe?: Date;
-  /** Promesse des 4 heures permise (`promesseQuatreHeures`) ; absente = rien promis dans la FAQ. */
+  /** Information de la personne promise (`promesseInformation`) ; absente = rien promis dans la FAQ. */
   promesse?: boolean;
 }
 

@@ -4,7 +4,13 @@
  */
 import { prisma } from "@/lib/prisma";
 import { logGeneration } from "@/server/content-gen/shared/generation-log";
-import { demandeDejaPosee, statutSortieGeneration, texteDemande } from "./demande-humaine";
+import {
+  approuvéeParHumainAvant,
+  demandeDejaPosee,
+  statutSortieGeneration,
+  texteDemande,
+  type FicheSortie,
+} from "./demande-humaine";
 
 /** Statut de la fiche de relecture du job : `null` = pas de fiche, `"illisible"` = erreur de lecture. */
 export async function lireStatutFiche(jobId: string): Promise<string | null> {
@@ -19,12 +25,35 @@ export async function lireStatutFiche(jobId: string): Promise<string | null> {
   }
 }
 
-/** Statut de sortie du générateur, corrigé si le relecteur a demandé des modifications. */
+/** Fiche du job : `null` = pas de fiche, `"illisible"` = erreur de lecture. */
+async function lireFicheSortie(jobId: string): Promise<FicheSortie | null | "illisible"> {
+  try {
+    return await prisma.reviewQueue.findUnique({
+      where: { jobId },
+      select: { status: true, reviewedBy: true, reviewedAt: true },
+    });
+  } catch {
+    return "illisible";
+  }
+}
+
+/**
+ * Statut de sortie du générateur, corrigé si le relecteur a demandé des modifications. Avec
+ * `debut` (début de l'exécution), une fiche approuvée par un humain AVANT ce début impose aussi la
+ * relecture : le texte écrit par cette exécution n'a pas été lu par lui.
+ */
 export async function statutSortieSelonFiche<S extends string>(
   statut: S,
   jobId: string,
+  debut?: Date,
 ): Promise<S | "needs_review"> {
-  return statutSortieGeneration(statut, await lireStatutFiche(jobId));
+  const fiche = await lireFicheSortie(jobId);
+  const ficheStatut = fiche === "illisible" ? "illisible" : (fiche?.status ?? null);
+  if (statutSortieGeneration(statut, ficheStatut) === "needs_review") return "needs_review";
+  if (debut && fiche !== "illisible" && approuvéeParHumainAvant(fiche, debut)) {
+    return "needs_review";
+  }
+  return statut;
 }
 
 export interface JobPourDemande {
@@ -57,6 +86,40 @@ export async function rendreFicheALaRelecture(jobId: string): Promise<boolean> {
     data: { status: "pending", reviewedBy: null, reviewedAt: null },
   });
   return r.count > 0;
+}
+
+/**
+ * Même remise, en best-effort : une panne de la base ne change jamais l'issue du job (déjà écrit).
+ * Le balayage des fiches reprend ce que cet appel n'a pas pu faire.
+ */
+export async function rendreFicheSansEchec(jobId: string): Promise<boolean> {
+  try {
+    return await rendreFicheALaRelecture(jobId);
+  } catch (err) {
+    console.warn(
+      `[demande-humaine] fiche non remise en relecture job=${jobId}:`,
+      err instanceof Error ? err.message : err,
+    );
+    return false;
+  }
+}
+
+/** Idem pour plusieurs jobs annulés d'un coup (annulation de campagne) ; ne touche que `needs_edits`. */
+export async function rendreFichesDesJobsAnnules(jobIds: readonly string[]): Promise<number> {
+  if (jobIds.length === 0) return 0;
+  try {
+    const r = await prisma.reviewQueue.updateMany({
+      where: { status: "needs_edits", job: { id: { in: [...jobIds] }, status: "cancelled" } },
+      data: { status: "pending", reviewedBy: null, reviewedAt: null },
+    });
+    return r.count;
+  } catch (err) {
+    console.warn(
+      "[demande-humaine] fiches non remises en relecture (annulation de campagne):",
+      err instanceof Error ? err.message : err,
+    );
+    return 0;
+  }
 }
 
 /** Demande humaine en cours sur ce job (fiche `needs_edits` avec consigne), sinon `null`. */

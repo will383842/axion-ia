@@ -185,6 +185,26 @@ describe("file de la console et carte (5)", () => {
     expect(c.phase === "axion_maintenant" || c.phase === "alerte").toBe(true);
     expect(c.motif).toBe("Appel non pris");
   });
+  it("option échue, appel non pris, e-mail non remis : le motif le dit d'abord", () => {
+    const c = construireCarte(
+      {
+        id: "d1b",
+        entreprise: "X",
+        prenom: "Camille",
+        lieu: null,
+        recueAt: paris("2026-12-16T09:00"),
+        rappelSouhaite: true,
+        telephone: null,
+        emailNonRemis: true,
+        ligne: demande({
+          regime: "appel_v4",
+          appelJusquAt: paris("2026-12-16T10:00"),
+        }) as never,
+      },
+      NOW,
+    );
+    expect(c.motif).toBe("E-mail à Camille non remis");
+  });
   it("option échue mais appel pris : « Appel pas fait »", () => {
     const c = construireCarte(
       {

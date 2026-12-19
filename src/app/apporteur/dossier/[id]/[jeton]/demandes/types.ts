@@ -33,4 +33,8 @@ export interface DemandeEspace {
 export interface AccueilDemandes {
   lien: boolean;
   fenetreOuverte: boolean;
+  /** Offres de priorité ouvertes pour cette personne (0 si aucune ou en cas de doute). Aucune coordonnée du client. */
+  offresEnCours: number;
+  /** Heure limite de la plus proche, déjà mise en forme (heure de Paris) ; `null` sans offre. */
+  offreLimite: string | null;
 }
