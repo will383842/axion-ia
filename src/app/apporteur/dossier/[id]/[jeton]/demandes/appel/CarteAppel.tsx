@@ -1,10 +1,16 @@
-// Carte « appel réel » de l'espace apporteur. Serveur, ZÉRO JavaScript client. NON BRANCHÉE : les formulaires
-// arrivent par les emplacements (`gestePrendre`, `gesteContact`, `gesteEssai`, `gesteMessage`).
+// Carte « appel réel » de l'espace apporteur. Composant serveur ; le seul JavaScript client est l'îlot (`IlotAppel` : décompte,
+// bouton d'envoi, focus du bandeau). Les formulaires arrivent par les emplacements (`gestePrendre`, `gesteContact`, `gesteEssai`, `gesteMessage`).
 // Un seul bouton plein par carte : la carte place gestePrendre OU gesteContact ; le reste est en liens de 48 px.
 import type { ReactNode } from "react";
 
 import { Echeance, FocusBandeau } from "./IlotAppel";
-import { bandeauResultat, jourEtHeure, vueCarteAppel, type VueAppel } from "./appel-vue";
+import {
+  bandeauResultat,
+  jourEtHeure,
+  numeroGroupe,
+  vueCarteAppel,
+  type VueAppel,
+} from "./appel-vue";
 import type { AppelEspace, ResultatCarte } from "./contrat-appel";
 import { TEXTES_APPEL as T } from "./textes-appel";
 
@@ -35,9 +41,14 @@ function Coordonnees({ v }: { v: VueAppel }) {
       {c.entreprise ? <p className="text-fg font-extrabold">{c.entreprise}</p> : null}
       {c.contact ? <p>{c.contact}</p> : null}
       {c.ville ? <p>{c.ville}</p> : null}
-      {tel && !v.lien.appeler ? <p>{tel}</p> : null}
+      {tel && !v.lien.appeler ? <p>{numeroGroupe(tel)}</p> : null}
       {c.email ? <p>{c.email}</p> : null}
-      {c.message ? <p className="text-fg-soft">{c.message}</p> : null}
+      {c.message ? (
+        <p className="text-fg-soft">
+          <span className="font-bold">{T.sonMessage}</span>
+          {c.message}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -124,11 +135,15 @@ export function CarteAppel({
       <>
         <Coordonnees v={v} />
         {v.etat === "pris" && v.fin ? <p className="text-fg font-bold">{T.prisLigne}</p> : null}
-        {v.essai === "premier_avant" && v.fin && v.finInitiale ? (
+        {v.essai === "premier_avant" && v.fin ? (
           <p className="text-fg font-bold">
             {T.essai1(v.fin)}
-            <br />
-            {T.essai1Autre(v.finInitiale)}
+            {v.finInitiale ? (
+              <>
+                <br />
+                {T.essai1Autre(v.finInitiale)}
+              </>
+            ) : null}
           </p>
         ) : null}
         {v.essai === "premier_apres" && v.fin ? (
@@ -148,7 +163,8 @@ export function CarteAppel({
             href={v.lien.appeler}
             className={`text-terracotta-deep inline-flex min-h-[48px] items-center gap-2 font-bold underline underline-offset-4 ${FOCUS}`}
           >
-            <span aria-hidden="true">☎</span> {T.appeler} {v.coordonnees?.telephone}
+            <span aria-hidden="true">☎</span> {T.appeler}{" "}
+            {numeroGroupe(v.coordonnees?.telephone ?? "")}
           </a>
         </Secondaire>
       ) : null}
@@ -252,7 +268,9 @@ export function CarteAppel({
         </>
       ) : null}
       {v.etat === "reprise_equipe" || v.etat === "inconnu" ? (
-        <p className="text-fg font-bold">{T.repriseEquipe}</p>
+        <p className="text-fg font-bold">
+          {v.etat === "inconnu" && appel.contactNote ? T.contactNeutre : T.repriseEquipe}
+        </p>
       ) : null}
       {v.etat === "deja_prise" ? <p className="text-fg font-bold">{T.dejaPrise}</p> : null}
       {v.etat === "pause" ? <p className="text-fg font-bold">{T.pause}</p> : null}

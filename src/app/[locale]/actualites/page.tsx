@@ -18,6 +18,7 @@ import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { ArrowRight, Rss, Newspaper, ShieldCheck, CalendarClock } from "lucide-react";
 import { routing } from "@/i18n/routing";
+import { altFrOuNull } from "@/lib/image-alt-fr";
 import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
@@ -95,6 +96,7 @@ interface NewsItem {
   readingTime: number | null;
   featuredImage: string | null;
   featuredImageAlt: string | null;
+  photographerName: string | null;
   newsCategory: string | null;
 }
 
@@ -113,6 +115,7 @@ async function fetchPublishedNews(): Promise<NewsItem[]> {
         readingTime: true,
         featuredImage: true,
         featuredImageAltFr: true,
+        featuredImagePhotographerName: true,
         newsCategory: true,
         translations: {
           where: { locale: "fr" },
@@ -132,7 +135,8 @@ async function fetchPublishedNews(): Promise<NewsItem[]> {
           publishedAt: r.publishedAt,
           readingTime: r.readingTime,
           featuredImage: r.featuredImage,
-          featuredImageAlt: r.featuredImageAltFr,
+          featuredImageAlt: altFrOuNull(r.featuredImageAltFr, t.title),
+          photographerName: r.featuredImagePhotographerName ?? null,
           newsCategory: r.newsCategory,
         };
       })
@@ -336,6 +340,9 @@ export default async function ActualitesHub({ params }: Props) {
                       compact
                       {...(item.featuredImage ? { imageUrl: item.featuredImage } : {})}
                       {...(item.featuredImageAlt ? { imageAlt: item.featuredImageAlt } : {})}
+                      {...(item.photographerName
+                        ? { photographerName: item.photographerName }
+                        : {})}
                       {...(publishedStr ? { publishedAt: publishedStr } : {})}
                       {...(readingStr ? { readingTime: readingStr } : {})}
                     />

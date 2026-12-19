@@ -65,9 +65,22 @@ describe("analyserBalisageServi (audit § 6)", () => {
       "partage-incomplet",
     );
   });
-  it("photo Unsplash servie", () => {
+  it("photo Unsplash servie sans crédit du photographe", () => {
     expect(codes(page({ body: '<img src="https://images.unsplash.com/x.jpg">' }))).toContain(
       "image-tierce",
     );
+    expect(
+      codes(
+        page({
+          body: '<img src="https://images.unsplash.com/photo-1-a"><img src="https://images.unsplash.com/photo-2-b"><a href="https://unsplash.com/@jane">Jane</a>',
+        }),
+      ),
+    ).toContain("image-tierce");
+  });
+  it("F122 : photo Unsplash créditée (lien du photographe par photo) : admise", () => {
+    const body =
+      '<img src="https://images.unsplash.com/photo-1-a"><a href="https://unsplash.com/@jane?utm_source=axion-ia">Jane</a>' +
+      '<img src="https://images.unsplash.com/photo-2-b"><a href="https://unsplash.com/@omar">Omar</a>';
+    expect(codes(page({ body }))).not.toContain("image-tierce");
   });
 });

@@ -17,6 +17,7 @@ import { BLOG_POSTS } from "@/content/transversal";
 import { listPublishedArticles } from "@/lib/knowledge/readers";
 import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
 import { resolveTier } from "@/content/blog";
+import { altFrOuNull } from "@/lib/image-alt-fr";
 import { prisma } from "@/lib/prisma";
 import { jetonsArticle } from "@/data/external-links/pertinence-sujet";
 
@@ -311,7 +312,12 @@ async function findRelatedCrossType(opts: {
         source: "db",
         type,
         ...(r.article?.featuredImage ? { imageUrl: r.article.featuredImage } : {}),
-        ...(r.article?.featuredImageAltFr ? { imageAlt: r.article.featuredImageAltFr } : {}),
+        ...(r.article?.featuredImageAltFr
+          ? {
+              imageAlt:
+                altFrOuNull(r.article.featuredImageAltFr, r.title) ?? r.article.featuredImageAltFr,
+            }
+          : {}),
       });
     }
 

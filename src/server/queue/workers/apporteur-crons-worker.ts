@@ -468,6 +468,41 @@ async function passerSonde(): Promise<void> {
 
 /** DEM-1c : inscrit les reprises à l'échéance de la fenêtre de rappel. Ne contacte personne. */
 async function passerReprise(job: Job<ApporteurCronJobData>): Promise<void> {
+  // Offres et options d'appel échues (régime appel_v4) : HORS interrupteur, volontairement (une demande déjà promise
+  // au client doit toujours revenir à l'équipe). Jamais bloquant, même si le chargement du module échoue.
+  try {
+    const { passerEcheancesAppel } = await import("@/server/equipe/demandes/echeance-appel");
+    const e = await passerEcheancesAppel(new Date());
+    if (e.reprises + e.sansOffre + e.repares > 0) {
+      console.warn(
+        `[demandes-appel] ${e.reprises} échéance(s), ${e.sansOffre} sans offre, ${e.repares} prise(s) en charge réparée(s)`,
+      );
+    }
+    // Erreurs déjà neutres (nom seulement) ; au plus trois par passage pour ne pas inonder Sentry.
+    for (const echec of e.echecs.slice(0, 3)) {
+      captureWorkerError("apporteur-crons", APPORTEUR_CRONS_QUEUE_NAME, job, echec);
+    }
+  } catch (err) {
+    console.error("[demandes-appel] passage non terminé :", nomErreurNeutre(err));
+    captureWorkerError(
+      "apporteur-crons",
+      APPORTEUR_CRONS_QUEUE_NAME,
+      job,
+      erreurNeutre(err, "demandes-appel"),
+    );
+  }
+  // Alertes internes du régime appel, APRÈS l'échéance et sa réparation : une panne ici n'arrête rien.
+  try {
+    const { passerAlertesAppel } = await import("@/server/equipe/demandes/alertes-appel");
+    const r = await passerAlertesAppel(new Date());
+    if (r.envoyees + r.echecs > 0) {
+      console.warn(
+        `[demandes-appel] alertes : ${r.envoyees} envoyée(s), ${r.echecs} en échec, ${r.replis} repli(s)`,
+      );
+    }
+  } catch (err) {
+    console.error("[demandes-appel] alertes non terminées :", nomErreurNeutre(err));
+  }
   // Régime garde (lot L3) : rappel une heure avant, puis bascule « à appeler par nous ». Éteint par défaut
   // (`equipe.garde_demandes`) : le passage sort sans rien lire. Jamais bloquant pour la reprise habituelle.
   try {
