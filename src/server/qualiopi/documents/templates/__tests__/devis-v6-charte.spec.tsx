@@ -57,6 +57,7 @@ const BASE: DevisData = {
     { designation: "Atelier IA — 2 jours", quantite: 1, prixUnitaireHtCents: 280000 },
     { designation: "Audit de maturité IA", quantite: 2, prixUnitaireHtCents: 90000 },
   ],
+  activite: "formation",
   regimeTva: "assujetti",
   tauxTvaStandardPercent: 20,
 };

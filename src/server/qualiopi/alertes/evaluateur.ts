@@ -7,6 +7,10 @@
  * Seuils et dates via getQualiopiConfig (jamais en dur).
  */
 
+import {
+  devisContientFormation,
+  type LigneContientFormation,
+} from "@/server/qualiopi/devis/contient-formation";
 import { delaisClientActifs } from "@/server/qualiopi/devis/delai-client";
 import { pasSigneParLeClient } from "@/server/qualiopi/devis/pas-signe-par-le-client";
 import { prisma } from "@/lib/prisma";
@@ -2589,9 +2593,15 @@ async function regleDevisExpire(now: Date): Promise<AlerteCandidate[]> {
  * coaching reste légitimement `accepte` sans jamais devenir convention
  * (`createCoachingParcoursAction` s'y adosse tel quel). Sans ces `none`,
  * l'alerte harcèlerait chaque vente 1-to-1 déjà planifiée.
+ *
+ * ⚠️ Et elle ne vaut QUE pour un devis qui porte de la formation
+ * (`devisContientFormation` : activité `formation` / `un_a_un`, ou ligne référençant
+ * une offre de formation) : un devis d'audit, d'implémentation ou de site web sans
+ * ligne de formation n'a ni session ni convention à créer. Le tri se fait en code
+ * car les lignes sont un JSON.
  */
 async function regleDevisSigneConvention(_now: Date): Promise<AlerteCandidate[]> {
-  const signes = await prisma.devis.findMany({
+  const acceptes = await prisma.devis.findMany({
     where: {
       statut: "accepte",
       sessions: { none: {} },
@@ -2601,14 +2611,22 @@ async function regleDevisSigneConvention(_now: Date): Promise<AlerteCandidate[]>
       id: true,
       numero: true,
       acceptedAt: true,
+      activite: true,
+      lignes: true,
       client: { select: { raisonSociale: true } },
     },
   });
+  const signes = acceptes.filter((d) =>
+    devisContientFormation({
+      activite: d.activite,
+      lignes: Array.isArray(d.lignes) ? (d.lignes as unknown as LigneContientFormation[]) : [],
+    }),
+  );
   return signes.map((d) => ({
     code: "devis_signe_convention",
     niveau: "important" as AlerteNiveau,
     titre: "Devis signé — session et convention à créer",
-    message: `Le devis ${d.numero} (${d.client.raisonSociale}) est signé${d.acceptedAt != null ? ` depuis le ${d.acceptedAt.toLocaleDateString("fr-FR")}` : ""} : créer la session puis générer la convention ; pour un devis 1-to-1 (conseil), créer le parcours — contrat de prestation, pas de convention de formation.`,
+    message: `Le devis ${d.numero} (${d.client.raisonSociale}) est signé${d.acceptedAt != null ? ` depuis le ${d.acceptedAt.toLocaleDateString("fr-FR")}` : ""} : créer la session puis générer la convention ; pour un devis 1-to-1, créer le parcours — contrat de prestation, pas de convention de formation.`,
     cibleType: "Devis",
     cibleId: d.id,
   }));
