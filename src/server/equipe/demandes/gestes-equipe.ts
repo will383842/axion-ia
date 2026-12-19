@@ -19,7 +19,6 @@ import {
   REGIME_APPEL_V4,
   verrouillerDemande,
 } from "@/features/apporteurs-reseau/option-appel";
-import { siretNet, siretValide } from "@/features/apporteurs-reseau/etablissement-presentation";
 import { perimetreOccupeParPresentation } from "@/features/apporteurs-reseau/occupation";
 import {
   prendreEnChargeDansTx,
@@ -31,6 +30,7 @@ import {
   estConflitSerialisation,
 } from "@/features/apporteurs-reseau/serialisation";
 import { prisma } from "@/lib/prisma";
+import { checkSiretFormat } from "@/lib/siret";
 
 import { ACTION_PRISE_EN_CHARGE_REFUSEE, ETAT_APPEL_ECHUE } from "./echeance-appel";
 
@@ -381,8 +381,9 @@ export async function completerSiret(
   const p = siretSchema.safeParse(brut);
   if (!p.success) return refus("saisie_invalide");
   const { demandeId } = p.data;
-  const siret = siretNet(p.data.siret);
-  if (siret === null || !siretValide(siret)) return refus("siret_invalide");
+  const controle = checkSiretFormat(p.data.siret);
+  if (!controle.ok) return refus("siret_invalide");
+  const siret = controle.value;
   const sirenNeuf = siret.slice(0, 9);
 
   let memberId: string;

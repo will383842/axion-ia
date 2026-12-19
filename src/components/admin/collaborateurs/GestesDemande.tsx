@@ -2,7 +2,7 @@
 // use-client: useActionState affiche le résultat de chaque geste, et la page est rechargée après un succès.
 
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useState } from "react";
 
 import type { EtatGeste } from "@/server/actions/equipe/gestes-equipe";
 
@@ -74,6 +74,13 @@ export function GesteReprise({ demandeId, action, disponible = true, titre }: Pr
 /** « Ajouter le SIRET » : un champ, un seul bouton plein. */
 export function GesteSiret({ demandeId, action, disponible = true, titre }: PropsGeste) {
   const { etat, envoyer, enCours } = useGeste(action);
+  const [siret, setSiret] = useState("");
+  const [vu, setVu] = useState<unknown>(null);
+  // Un refus garde la saisie (React vide sinon le champ après l'envoi) ; un succès la vide.
+  if (etat && etat !== vu) {
+    setVu(etat);
+    if (etat.ok) setSiret("");
+  }
   if (!disponible && etat === null) return null;
   const invalide = etat && !etat.ok && etat.code === "siret_invalide";
   return (
@@ -94,6 +101,8 @@ export function GesteSiret({ demandeId, action, disponible = true, titre }: Prop
           aria-invalid={invalide ? true : undefined}
           aria-describedby={invalide ? `siret-erreur-${demandeId}` : undefined}
           className={CHAMP}
+          value={siret}
+          onChange={(e) => setSiret(e.target.value)}
         />
       </label>
       <button type="submit" disabled={enCours || !disponible} className={PLEIN}>
