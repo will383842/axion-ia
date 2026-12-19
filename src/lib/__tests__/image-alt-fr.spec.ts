@@ -13,6 +13,33 @@ describe("altEstAnglais — lexique", () => {
   });
 });
 
+describe("altEstAnglais — faux positifs français et noms de produits", () => {
+  it.each([
+    "Concept d'automatisation",
+    "Concept innovant",
+    "Blue Prism",
+    "Workflow d’automatisation",
+    "Dashboard de suivi",
+    "Chatbot interne",
+  ])("« %s » n'est pas de l'anglais", (alt) => {
+    expect(altEstAnglais(alt)).toBe(false);
+  });
+  it("une lettre accentuée ou une élision écarte la règle du mot unique", () => {
+    expect(altEstAnglais("Screen d’accueil")).toBe(false);
+    expect(altEstAnglais("Hand de l'équipe")).toBe(false);
+  });
+  it.each([
+    "robot hand",
+    "a man at a desk",
+    "smiling woman using laptop",
+    "futuristic background",
+    "close-up of a brain chart",
+    "glowing artificial technology",
+  ])("« %s » reste détecté comme anglais", (alt) => {
+    expect(altEstAnglais(alt)).toBe(true);
+  });
+});
+
 describe("altFrOuNull", () => {
   it("remplace un alt anglais par le repli, garde le reste", () => {
     expect(altFrOuNull("robot hand", "Titre")).toBe("Illustration : Titre");
@@ -64,5 +91,22 @@ describe("franciserAlts", () => {
     const t = Date.now();
     franciserAlts(html, "T");
     expect(Date.now() - t).toBeLessThan(2000);
+  });
+  it("numérote les images suivantes sous un même H2", () => {
+    const html =
+      '<h2>Gagner du temps</h2><img alt="robot hand"><img alt="a man at a desk"><img alt="glowing brain">';
+    const attendu =
+      '<h2>Gagner du temps</h2><img alt="Illustration : Gagner du temps"><img alt="Illustration 2 : Gagner du temps"><img alt="Illustration 3 : Gagner du temps">';
+    expect(franciserAlts(html)).toBe(attendu);
+    expect(franciserAlts(attendu)).toBe(attendu);
+  });
+  it("numérote aussi sans H2 (titre de repli) et reste sans doublon", () => {
+    const html = '<img alt="robot hand"><img alt="robot hand">';
+    const sortie = franciserAlts(html, "Mon article");
+    expect(sortie).toBe(
+      '<img alt="Illustration : Mon article"><img alt="Illustration 2 : Mon article">',
+    );
+    expect(franciserAlts(sortie, "Mon article")).toBe(sortie);
+    expect(franciserAlts(html)).toBe(html);
   });
 });

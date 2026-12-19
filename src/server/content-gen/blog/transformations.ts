@@ -238,7 +238,8 @@ function decoderEntites(texte: string): string {
  * Corps d'article affiché en français : l'alt anglais d'une `<img>` devient
  * « Illustration : <texte du H2 qui précède> » (sans H2 : « Illustration : <titreRepli> », et
  * sans titre de repli l'alt reste tel quel). Seul l'attribut `alt` est réécrit ; le reste du HTML
- * est conservé à l'octet près. Un alt vide (image décorative) est conservé. Idempotente.
+ * est conservé à l'octet près. Deux images d'un article n'ont jamais le même alt de
+ * remplacement : les suivantes portent un numéro (« Illustration 2 : <H2> »). Un alt vide (image décorative) est conservé. Idempotente.
  * Un seul balayage, sans retour arrière coûteux.
  */
 export function franciserAlts(html: string, titreRepli?: string): string {
@@ -248,6 +249,8 @@ export function franciserAlts(html: string, titreRepli?: string): string {
   let sortie = "";
   let curseur = 0;
   let dernierH2 = "";
+  const dejaVus = new Set<string>();
+  const prochainNumero = new Map<string, number>();
   let plusDeFermeture = false;
   let tag: RegExpExecArray | null;
   while ((tag = balises.exec(html)) !== null) {
@@ -276,11 +279,20 @@ export function franciserAlts(html: string, titreRepli?: string): string {
     }
     if (!cible) continue;
     const alt = decoderEntites(cible[2] ?? cible[3] ?? cible[4] ?? "").trim();
-    if (!alt || !altEstAnglais(alt)) continue;
+    if (!alt) continue;
+    if (!altEstAnglais(alt)) {
+      dejaVus.add(alt);
+      continue;
+    }
     const texte = dernierH2 || (titreRepli ?? "").trim();
     if (!texte) continue;
+    let remplacement = `Illustration : ${texte}`;
+    let n = prochainNumero.get(texte) ?? 2;
+    while (dejaVus.has(remplacement)) remplacement = `Illustration ${n++} : ${texte}`;
+    prochainNumero.set(texte, n);
+    dejaVus.add(remplacement);
     const debutAttr = tag.index + 1 + nom.length + (cible.index ?? 0);
-    sortie += html.slice(curseur, debutAttr) + `alt="${echapper("Illustration : " + texte)}"`;
+    sortie += html.slice(curseur, debutAttr) + `alt="${echapper(remplacement)}"`;
     curseur = debutAttr + cible[0].length;
   }
   return sortie + html.slice(curseur);

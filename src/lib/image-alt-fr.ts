@@ -42,13 +42,13 @@ const MOTS_EN = new Set([
 /**
  * Lexique d'appoint : mots anglais sans équivalent graphique en français, qui trahissent
  * un alt court (« robot hand »). Jamais un terme admis en français (machine learning, business,
- * team building, data… restent hors liste).
+ * team building, data… restent hors liste). Aucun mot qui existe aussi en français ou qui
+ * nomme un produit (« concept », « blue » de Blue Prism…).
  */
 const LEXIQUE_EN = new Set([
   "hand",
   "hands",
   "background",
-  "concept",
   "smiling",
   "wooden",
   "screen",
@@ -60,7 +60,6 @@ const LEXIQUE_EN = new Set([
   "glowing",
   "brain",
   "chart",
-  "blue",
   "close-up",
   "closeup",
 ]);
@@ -87,16 +86,31 @@ const MOTS_FR = new Set([
   "bureau",
   "ordinateur",
   "équipe",
+  "à",
+  "par",
+  "sans",
+  "chez",
+  "ou",
+  "ce",
+  "nos",
+  "notre",
+  "votre",
+  "vos",
 ]);
+const LETTRE_ACCENTUEE_FR = /[àâäçéèêëîïôöùûüÿœæ]/;
+/** Élision française (d', l', qu', n', s'), apostrophe droite ou typographique. */
+const ELISION_FR = /(?:^|[^a-zà-ÿ])(?:d|l|qu|n|s)['’](?=[a-zà-ÿ])/;
 
 export function altEstAnglais(alt: string): boolean {
-  const mots = alt.toLowerCase().match(/[a-zà-ÿ']+/g) ?? [];
+  const bas = alt.toLowerCase();
+  const mots = bas.match(/[a-zà-ÿ]+(?:-[a-zà-ÿ]+)*/g) ?? [];
+  const marqueFr = LETTRE_ACCENTUEE_FR.test(bas) || ELISION_FR.test(bas);
   if (mots.length < 2) return false;
   const outils = mots.filter((m) => MOTS_EN.has(m)).length;
   const lexique = mots.filter((m) => LEXIQUE_EN.has(m)).length;
   const fr = mots.filter((m) => MOTS_FR.has(m)).length;
-  // Lexique : un seul mot anglais suffit, à condition qu'aucun mot-outil français ne le contredise.
-  if (lexique >= 1 && fr === 0) return true;
+  // Lexique : un seul mot anglais suffit, sauf mot-outil français, lettre accentuée ou élision.
+  if (lexique >= 1 && fr === 0 && !marqueFr) return true;
   if (mots.length < 3) return false;
   const en = outils + lexique;
   return en >= 2 && en > fr;

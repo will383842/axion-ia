@@ -1,3 +1,4 @@
+// Garde-fou seulement : ce test ne couvre pas le code de la PR « alts français » (R4b), il vérifie que le sitemap images du blog reste en français.
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/prisma", () => ({
