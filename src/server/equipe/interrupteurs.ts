@@ -151,7 +151,7 @@ function dateIsoValide(v: unknown): Date | null {
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
-function lireValeur(value: unknown): { actif: boolean; depuis: Date | null } {
+export function lireValeur(value: unknown): { actif: boolean; depuis: Date | null } {
   if (value === null || typeof value !== "object" || Array.isArray(value)) {
     return { actif: false, depuis: null };
   }

@@ -1739,6 +1739,7 @@ async function processJobInterne(
           intent: targetSearchIntent,
           bodyHtml: output.bodyHtml,
           citations: output.citations,
+          sujet: [output.title, resolvedKeyword].filter(Boolean).join(" "),
           ...(output.selectedExternalLinkIds
             ? { excludeLinkIds: output.selectedExternalLinkIds }
             : {}),
