@@ -8,7 +8,9 @@ import {
   aBlanc,
   appliquer,
   etat,
+  etatCompte,
   lireArguments,
+  parcoursAppliquer,
   type ClientBase,
   type LigneCompte,
 } from "../secours-2fa-logique";
@@ -131,6 +133,23 @@ describe("secours-2fa — logique", () => {
     expect(r.lignes.join("\n")).toMatch(/suspendu/i);
   });
 
+  it("compte suspendu : pas de « reconnectez-vous » après l'application", async () => {
+    const f = faux();
+    f.comptes[0]!.status = "suspended";
+    const r = await appliquer(f.db, "a@example.test", "a@example.test");
+    expect(r.lignes.join("\n")).not.toMatch(/reconnectez-vous/i);
+  });
+
+  it("état avant confirmation : état du compte seul, sans phrase du mode à blanc", async () => {
+    const f = faux();
+    const r = await etatCompte(f.db, "a@example.test");
+    const texte = r.lignes.join("\n");
+    expect(r.code).toBe(0);
+    expect(texte).toContain("a@example.test");
+    expect(texte).not.toMatch(/à blanc|serait|--appliquer|jamais touchés/i);
+    expect(f.ecritures()).toBe(0);
+  });
+
   it("échec du journal : rien n'est modifié", async () => {
     const f = faux({ journalEchoue: true });
     const r = await appliquer(f.db, "a@example.test", "a@example.test");
@@ -144,6 +163,48 @@ describe("secours-2fa — logique", () => {
     expect(lireArguments([])).toHaveProperty("erreur");
     expect(lireArguments(["--etat", "--compte", "a@b.c"])).toHaveProperty("erreur");
     expect(lireArguments(["--compte", "a@b.c", "--appliquer"])).toMatchObject({ appliquer: true });
+  });
+});
+
+describe("secours-2fa — commande avec --appliquer", () => {
+  function lancer(f: ReturnType<typeof faux>, compte: string, reponse: string | null) {
+    const sortie: { ligne: string; erreur: boolean }[] = [];
+    let questions = 0;
+    return parcoursAppliquer(
+      f.db,
+      compte,
+      async () => {
+        questions++;
+        return reponse;
+      },
+      (ligne, erreur) => sortie.push({ ligne, erreur }),
+    ).then((code) => ({ code, sortie, questions }));
+  }
+
+  it("compte inconnu : code 2, aucune question, rien modifié", async () => {
+    const f = faux();
+    const r = await lancer(f, "x@example.test", "x@example.test");
+    expect(r.code).toBe(CODES_SORTIE.compteInconnu);
+    expect(r.questions).toBe(0);
+    expect(r.sortie.every((l) => l.erreur)).toBe(true);
+    expect(f.ecritures()).toBe(0);
+  });
+
+  it("entrée fermée avant la réponse : code 3, rien modifié", async () => {
+    const f = faux();
+    const r = await lancer(f, "a@example.test", null);
+    expect(r.code).toBe(CODES_SORTIE.confirmationDifferente);
+    expect(r.sortie.some((l) => l.erreur && /Entrée fermée/.test(l.ligne))).toBe(true);
+    expect(f.ecritures()).toBe(0);
+    expect(f.comptes[0]!.twoFactorEnabled).toBe(true);
+  });
+
+  it("affiche l'état sans phrase du mode à blanc, puis applique", async () => {
+    const f = faux();
+    const r = await lancer(f, "a@example.test", "a@example.test");
+    expect(r.code).toBe(0);
+    expect(r.sortie.map((l) => l.ligne).join("\n")).not.toMatch(/à blanc|serait/i);
+    expect(f.comptes[0]!.twoFactorEnabled).toBe(false);
   });
 });
 

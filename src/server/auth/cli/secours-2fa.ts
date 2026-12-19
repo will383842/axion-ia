@@ -8,9 +8,9 @@ import {
   AIDE,
   CODES_SORTIE,
   aBlanc,
-  appliquer,
   etat,
   lireArguments,
+  parcoursAppliquer,
   type Resultat,
 } from "./secours-2fa-logique";
 
@@ -52,17 +52,9 @@ async function main(): Promise<number> {
     let r: Resultat;
     if (args.etat) r = await etat(db);
     else if (args.appliquer) {
-      const compte = args.compte as string;
-      const avant = await aBlanc(db, compte);
-      const sortie = avant.code === 0 ? process.stdout : process.stderr;
-      for (const l of avant.lignes) sortie.write(`${l}\n`);
-      if (avant.code !== 0) return avant.code;
-      const retape = await demanderEmail();
-      if (retape === null) {
-        console.error("Entrée fermée avant la réponse : rien n'a été modifié.");
-        return CODES_SORTIE.confirmationDifferente;
-      }
-      r = await appliquer(db, compte, retape);
+      return await parcoursAppliquer(db, args.compte as string, demanderEmail, (l, erreur) =>
+        erreur ? console.error(l) : process.stdout.write(`${l}\n`),
+      );
     } else r = await aBlanc(db, args.compte as string);
     for (const l of r.lignes) {
       if (r.code === 0) process.stdout.write(`${l}\n`);

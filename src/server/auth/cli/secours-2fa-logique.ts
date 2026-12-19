@@ -58,6 +58,24 @@ async function trouver(db: ClientBase, email: string): Promise<LigneCompte | nul
   return db.adminUser.findUnique({ where: { email: normaliser(email) }, select: SELECTION });
 }
 
+function ligneEtatCompte(compte: LigneCompte): string {
+  return `Compte ${compte.email} (rôle ${compte.role}, ${compte.status === "active" ? "actif" : "inactif"}), 2FA ${
+    compte.twoFactorEnabled ? "active" : "non active"
+  }.`;
+}
+
+/** État du compte seul (avant confirmation avec --appliquer) : aucune phrase du mode à blanc. */
+export async function etatCompte(db: ClientBase, email: string): Promise<Resultat> {
+  const compte = await trouver(db, email);
+  if (!compte) {
+    return { code: CODES_SORTIE.compteInconnu, lignes: [`Compte inconnu : ${normaliser(email)}.`] };
+  }
+  return {
+    code: CODES_SORTIE.ok,
+    lignes: [ligneEtatCompte(compte), ...(compte.status === "suspended" ? [LIGNE_SUSPENDU] : [])],
+  };
+}
+
 /** À blanc : n'écrit rien, dit ce qui serait fait. */
 export async function aBlanc(db: ClientBase, email: string): Promise<Resultat> {
   const compte = await trouver(db, email);
@@ -68,9 +86,7 @@ export async function aBlanc(db: ClientBase, email: string): Promise<Resultat> {
     code: CODES_SORTIE.ok,
     lignes: [
       `À blanc : rien n'est modifié.`,
-      `Compte ${compte.email} (rôle ${compte.role}, ${compte.status === "active" ? "actif" : "inactif"}), 2FA ${
-        compte.twoFactorEnabled ? "active" : "non active"
-      }.`,
+      ligneEtatCompte(compte),
       `Avec --appliquer : la 2FA de ce compte serait remise à zéro et une ligne serait écrite au journal.`,
       `Mot de passe et rôle ne sont jamais touchés.`,
       ...(compte.status === "suspended" ? [LIGNE_SUSPENDU] : []),
@@ -119,14 +135,41 @@ export async function appliquer(
       ],
     };
   }
+  const suspendu = compte.status === "suspended";
   return {
     code: CODES_SORTIE.ok,
     lignes: [
       `2FA remise à zéro pour ${compte.email}.`,
-      ...(compte.status === "suspended" ? [LIGNE_SUSPENDU] : []),
-      "La double authentification est désactivée : reconnectez-vous et réactivez-la tout de suite.",
+      ...(suspendu ? [LIGNE_SUSPENDU] : []),
+      suspendu
+        ? "La double authentification est désactivée sur ce compte."
+        : "La double authentification est désactivée : reconnectez-vous et réactivez-la tout de suite.",
     ],
   };
+}
+
+/**
+ * Parcours de --appliquer : état du compte, puis adresse retapée, puis remise à zéro.
+ * `demander` rend l'adresse retapée, ou null si l'entrée se ferme avant la réponse.
+ * `ecrire(ligne, erreur)` reçoit chaque ligne affichée.
+ */
+export async function parcoursAppliquer(
+  db: ClientBase,
+  email: string,
+  demander: () => Promise<string | null>,
+  ecrire: (ligne: string, erreur: boolean) => void,
+): Promise<number> {
+  const avant = await etatCompte(db, email);
+  for (const l of avant.lignes) ecrire(l, avant.code !== 0);
+  if (avant.code !== 0) return avant.code;
+  const retape = await demander();
+  if (retape === null) {
+    ecrire("Entrée fermée avant la réponse : rien n'a été modifié.", true);
+    return CODES_SORTIE.confirmationDifferente;
+  }
+  const r = await appliquer(db, email, retape);
+  for (const l of r.lignes) ecrire(l, r.code !== 0);
+  return r.code;
 }
 
 export const AIDE = `Commande de maintenance : secours de la double authentification (2FA).
