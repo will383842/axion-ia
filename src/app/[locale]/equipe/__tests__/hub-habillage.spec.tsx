@@ -7,6 +7,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { fichePublique } from "@/lib/equipe/regles";
 import type { FichePublique } from "@/lib/equipe";
 
+vi.mock("@/lib/refonte/choix", () => ({
+  pageNouvelle: async () => false,
+  avecApercu: (_: string, meta: unknown) => meta,
+}));
 vi.mock("next-intl/server", () => ({ setRequestLocale: () => undefined }));
 vi.mock("@/i18n/navigation", () => ({
   Link: ({ href, children, ...rest }: { href: unknown; children?: ReactNode }) => (
