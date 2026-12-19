@@ -17,7 +17,7 @@
  * du témoin client, de la vérification et de la dérogation, ainsi que les tables de blocage et d'absence, ne sont plus
  * lues ni écrites.
  */
-import { HORS_REGIME_APPEL } from "@/features/apporteurs-reseau/option-appel";
+import { HORS_REGIME_APPEL, REGIME_APPEL_V4 } from "@/features/apporteurs-reseau/option-appel";
 import { prisma } from "@/lib/prisma";
 
 export const REGIME_GARDE = "garde_v3";
@@ -171,6 +171,9 @@ export async function changerEtatGarde(
       select: SELECTION_GARDE,
     });
     if (!l) return { ok: false, motif: "introuvable" };
+    // Une ligne appel_v4 ne change jamais d'état par ici (le filtre d'écriture la refuserait, et `concurrence`
+    // laisserait croire qu'un nouvel essai peut réussir).
+    if (l.regime === REGIME_APPEL_V4) return { ok: false, motif: "transition_interdite" };
     const de = etatGardeDepuisLigne(l);
     if (!transitionGardeAutorisee(de, vers)) return { ok: false, motif: "transition_interdite" };
     const data = donneesPour(vers, ecriture);

@@ -468,8 +468,29 @@ async function passerSonde(): Promise<void> {
 
 /** DEM-1c : inscrit les reprises à l'échéance de la fenêtre de rappel. Ne contacte personne. */
 async function passerReprise(job: Job<ApporteurCronJobData>): Promise<void> {
-  // Offres et options d'appel échues (régime appel_v4) : jamais bloquant, ne lève pas (le module journalise).
-  await (await import("@/server/equipe/demandes/echeance-appel")).passerEcheancesAppel(new Date());
+  // Offres et options d'appel échues (régime appel_v4) : HORS interrupteur, volontairement (une demande déjà promise
+  // au client doit toujours revenir à l'équipe). Jamais bloquant, même si le chargement du module échoue.
+  try {
+    const { passerEcheancesAppel } = await import("@/server/equipe/demandes/echeance-appel");
+    const e = await passerEcheancesAppel(new Date());
+    if (e.reprises + e.sansOffre + e.repares > 0) {
+      console.warn(
+        `[demandes-appel] ${e.reprises} échéance(s), ${e.sansOffre} sans offre, ${e.repares} prise(s) en charge réparée(s)`,
+      );
+    }
+    // Erreurs déjà neutres (nom seulement) ; au plus trois par passage pour ne pas inonder Sentry.
+    for (const echec of e.echecs.slice(0, 3)) {
+      captureWorkerError("apporteur-crons", APPORTEUR_CRONS_QUEUE_NAME, job, echec);
+    }
+  } catch (err) {
+    console.error("[demandes-appel] passage non terminé :", nomErreurNeutre(err));
+    captureWorkerError(
+      "apporteur-crons",
+      APPORTEUR_CRONS_QUEUE_NAME,
+      job,
+      erreurNeutre(err, "demandes-appel"),
+    );
+  }
   // Régime garde (lot L3) : rappel une heure avant, puis bascule « à appeler par nous ». Éteint par défaut
   // (`equipe.garde_demandes`) : le passage sort sans rien lire. Jamais bloquant pour la reprise habituelle.
   try {
