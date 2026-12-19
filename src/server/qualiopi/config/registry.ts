@@ -437,7 +437,7 @@ export const QUALIOPI_CONFIG_REGISTRY = {
   // (`facturation-service`, `facture-libre`, `plan-recurrent`,
   // `facturation-1to1`) lisent uniquement le réglage global. Voir RESTE-A-FAIRE.
   taux_acompte_defaut_pct: {
-    ...num(30),
+    ...num(40),
     description:
       "Taux d'acompte par défaut, appliqué au RESTE À CHARGE (%). Plafonné à 30 % pour un particulier (art. L6353-6), sans limite entre professionnels.",
   },

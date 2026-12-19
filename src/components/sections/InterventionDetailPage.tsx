@@ -338,7 +338,7 @@ export function InterventionDetailPage({ slug, locale }: Props): ReactNode {
           isFr
             ? isBookable
               ? prixVisible
-                ? `${priceFr} pour ${config.groupSizeFr.toLowerCase()}. Réservez directement votre date sur le calendrier. Acompte 50 % à la confirmation du créneau, solde après l'intervention.`
+                ? `${priceFr} pour ${config.groupSizeFr.toLowerCase()}. Réservez directement votre date sur le calendrier. Acompte à la confirmation du créneau, par virement, solde après l'intervention.`
                 : "Sur devis. Réservez un appel : le devis et le planning suivent, sans engagement."
               : prixVisible
                 ? `${priceFr} pour ${config.groupSizeFr.toLowerCase()}. Un échange gratuit où l'on cadre votre besoin, devis et planning ensuite. Aucun engagement avant signature.`

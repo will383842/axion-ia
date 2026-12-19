@@ -69,7 +69,6 @@ export interface FicheEmail {
    *
    *   gabarit                          | envois 90 j | en file | règles auto
    *   cancellation-confirmed-by-user   |      0      |    0    |      0
-   *   payment-link                     |      0      |    0    |      0
    *   payment-receipt                  |      0      |    0    |      0
    *   payment-failed                   |      0      |    0    |      0
    *   force-majeure-notice             |      0      |    0    |      0
@@ -436,12 +435,6 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     quand: "Formulaire /contact envoyé, demande de devis",
     destinataire: "le demandeur",
     source: "features/unified-contact/traiter.ts",
-  },
-  "payment-link": {
-    categorie: "commerce",
-    quand: "Rien ne l'envoie — Stripe est gelé",
-    destinataire: "—",
-    source: null,
   },
   "payment-receipt": {
     categorie: "commerce",

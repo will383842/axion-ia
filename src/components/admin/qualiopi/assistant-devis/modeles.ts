@@ -137,6 +137,10 @@ export const MODELES_ECHEANCIER = {
       ph("Solde", "", 0, 40, "livraison"),
     ],
   },
+  quarante_solde: {
+    nom: "40 % / solde",
+    phases: [ph("Acompte", "", 0, 40, "signature"), ph("Solde", "", 0, 60, "livraison")],
+  },
   composer: {
     nom: "Composer moi-même",
     phases: [ph("Paiement 1", "", 0, 100, "signature")],

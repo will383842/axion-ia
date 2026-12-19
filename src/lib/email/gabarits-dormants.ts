@@ -25,10 +25,6 @@ export interface GabaritDormant {
 
 export const GABARITS_DORMANTS: readonly GabaritDormant[] = [
   {
-    nom: `payment-link`,
-    motif: "Aucun circuit ne génère de lien de paiement à envoyer par e-mail.",
-  },
-  {
     nom: `payment-receipt`,
     motif:
       "Le reçu de paiement renvoie vers une page qui n'existe pas (audit des e-mails, §7) : à corriger avant tout branchement.",

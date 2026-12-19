@@ -1229,6 +1229,8 @@ export default async function QualiopiDevisDetailPage({ params, searchParams }: 
             devisId={devis.id}
             dejaFactureHtCents={dejaFactureHtCents}
             totalDevisHtCents={devis.montantTotalHtCents}
+            acompteDefautPct={await getQualiopiConfig("taux_acompte_defaut_pct")}
+            clientParticulier={client?.type === "particulier"}
             {...(lecturePalier?.ok === true && lecturePalier.palier !== null
               ? { palierSuivant: lecturePalier.palier }
               : {})}

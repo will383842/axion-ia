@@ -62,7 +62,6 @@ describe("gabarits en sommeil (L6e)", () => {
         "cancellation-confirmed-by-user",
         "force-majeure-notice",
         "payment-failed",
-        "payment-link",
         "payment-receipt",
         "rgpd-effacement-confirme",
       ].sort(),

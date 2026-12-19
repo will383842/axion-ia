@@ -89,7 +89,6 @@ describe("garde de source", () => {
     "lead-apporteur-relance.tsx",
     "opco-suivi-entreprise.tsx",
     "payment-failed.tsx",
-    "payment-link.tsx",
     "payment-receipt.tsx",
     "podcast-demande-recue.tsx",
     "qualiopi-convocation.tsx",

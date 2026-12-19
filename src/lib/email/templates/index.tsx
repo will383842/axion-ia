@@ -44,7 +44,6 @@ import {
 import { CandidatureRecueEmail, candidatureRecueSubject } from "./candidature-recue";
 import { AvisRecuEmail, avisRecuSubject } from "./avis-recu";
 import { QuoteRequestReceivedEmail, quoteRequestReceivedSubject } from "./quote-request-received";
-import { PaymentLinkEmail, paymentLinkSubject } from "./payment-link";
 import { PaymentReceiptEmail, paymentReceiptSubject } from "./payment-receipt";
 import { PaymentFailedEmail, paymentFailedSubject } from "./payment-failed";
 import { ForceMajeureNoticeEmail, forceMajeureNoticeSubject } from "./force-majeure-notice";
@@ -517,10 +516,6 @@ const TEMPLATES: TemplateMap = {
   "quote-request-received": {
     subject: quoteRequestReceivedSubject,
     component: QuoteRequestReceivedEmail,
-  },
-  "payment-link": {
-    subject: paymentLinkSubject,
-    component: PaymentLinkEmail,
   },
   "payment-receipt": {
     subject: paymentReceiptSubject,
