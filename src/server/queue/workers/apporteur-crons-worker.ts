@@ -491,6 +491,29 @@ async function passerReprise(job: Job<ApporteurCronJobData>): Promise<void> {
       erreurNeutre(err, "demandes-appel"),
     );
   }
+  // Rattrapage des e-mails d'appel jamais partis (processus mort entre la transaction et la mise en file). Éteint avec
+  // `equipe.garde_demandes`. Jamais bloquant : un échec est signalé (nom seulement) et le passage continue.
+  try {
+    const { passerRattrapageEmailsAppel } =
+      await import("@/server/equipe/demandes/rattrapage-emails-appel");
+    const t = await passerRattrapageEmailsAppel(new Date());
+    if (t.rattrapes + t.abandons > 0) {
+      console.warn(
+        `[demandes-appel] e-mails d'appel : ${t.rattrapes} remis en file, ${t.abandons} abandonné(s)`,
+      );
+    }
+    for (const echec of t.echecs.slice(0, 3)) {
+      captureWorkerError("apporteur-crons", APPORTEUR_CRONS_QUEUE_NAME, job, echec);
+    }
+  } catch (err) {
+    console.error("[demandes-appel] rattrapage non terminé :", nomErreurNeutre(err));
+    captureWorkerError(
+      "apporteur-crons",
+      APPORTEUR_CRONS_QUEUE_NAME,
+      job,
+      erreurNeutre(err, "demandes-appel-rattrapage"),
+    );
+  }
   // Régime garde (lot L3) : rappel une heure avant, puis bascule « à appeler par nous ». Éteint par défaut
   // (`equipe.garde_demandes`) : le passage sort sans rien lire. Jamais bloquant pour la reprise habituelle.
   try {
