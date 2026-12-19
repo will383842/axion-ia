@@ -768,3 +768,156 @@
     grid-template-columns: 1.1fr 0.9fr;
   }
 }
+
+/* ===== Conformité maquette du 19/12 : marges, largeur utile, héros illustré, appel final illustré ===== */
+.p27 {
+  --sec-v: clamp(72px, 6vw + 2rem, 160px);
+  --pad-h: clamp(16px, 4vw, 48px);
+}
+@media (max-width: 599px) {
+  .p27 {
+    --sec-v: 44px;
+  }
+}
+.p27 section.p27-sec {
+  padding-block: var(--sec-v);
+}
+.p27 .p27-in {
+  width: min(1240px, 100% - 2 * var(--pad-h));
+  max-width: none;
+  padding-inline: 0;
+}
+
+/* Héros : dégradé et liseré de la maquette, carte-coaching-ia.svg en vignette arrondie */
+.p27 .cch-hero {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--color-bg) 0%, var(--color-bg) 38%, var(--color-terracotta-soft) 100%);
+  padding-block: clamp(28px, 2vw, 32px) calc(var(--s-7) + 24px);
+}
+.p27 .cch-hero::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 24px;
+  background: linear-gradient(180deg, var(--color-pep-mandarine) 0 4px, var(--color-terracotta) 4px);
+}
+.p27 .cch-vis {
+  position: relative;
+  margin: 0;
+  width: 100%;
+  max-width: 580px;
+  justify-self: end;
+  align-self: center;
+}
+.p27 .cch-vis img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  border-radius: 28px;
+  background: var(--color-sand);
+  box-shadow: var(--shadow-card);
+}
+@media (max-width: 1023px) {
+  .p27 .cch-vis {
+    justify-self: center;
+  }
+}
+@media (min-width: 900px) {
+  .p27 .cch-hero-in {
+    gap: var(--s-7);
+  }
+}
+/* « En bref » : toujours ouvert dès 768 px (comme la maquette), absent au téléphone */
+@media (min-width: 768px) {
+  .p27 .cch-bref summary {
+    display: none;
+  }
+  .p27 .cch-bref::details-content {
+    content-visibility: visible;
+    display: block;
+  }
+}
+@media (max-width: 767px) {
+  .p27 .cch-vis {
+    max-width: 440px;
+    margin-inline: auto;
+  }
+  .p27 .cch-vis img {
+    border-radius: 22px;
+  }
+  .p27 .cch-bref,
+  .p27 .cch-pf-l,
+  .p27 .cch-lg,
+  .p27 .cch-maj {
+    display: none;
+  }
+}
+
+/* « Nous écrire » du coaching régulier : simple lien souligné */
+.p27 .cch-reg .cch-lien-f {
+  color: inherit;
+  min-height: 44px;
+}
+.p27 .cch-qs details[open] {
+  background: var(--color-terracotta-soft);
+  border-color: transparent;
+}
+
+/* Appel final illustré (nuit) */
+.p27 .cch-nuit {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-ink);
+  color: var(--color-mocha-fg);
+  padding-top: var(--sec-v);
+}
+.p27 .cch-nuit .cch-fin {
+  position: relative;
+  z-index: 2;
+  gap: var(--s-6);
+  text-align: left;
+}
+.p27 .cch-nuit .cch-fin-t {
+  gap: var(--s-5);
+}
+.p27 .cch-nuit .p27-h--2 {
+  max-width: 14ch;
+  margin: 0;
+  color: var(--color-pep-safran);
+}
+.p27 .cch-nuit .p27-acc {
+  color: var(--color-pep-jaune-clair);
+}
+.p27 .cch-nuit .p27-btn {
+  background: var(--color-mocha-fg);
+  color: var(--color-terracotta-deep);
+  font-weight: 800;
+}
+.p27 .cch-nuit .p27-btn:hover {
+  background: var(--color-paper);
+}
+.p27 .cch-nuit picture {
+  display: block;
+  position: relative;
+  z-index: 1;
+  margin-top: var(--s-7);
+}
+.p27 .cch-nuit-fen {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1440 / 300;
+}
+@media (max-width: 767px) {
+  .p27 .cch-nuit-fen {
+    aspect-ratio: 390 / 180;
+  }
+  .p27 .cch-nuit .cch-actions {
+    width: 100%;
+  }
+  .p27 .cch-nuit .p27-btn {
+    width: 100%;
+  }
+}

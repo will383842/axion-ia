@@ -842,3 +842,216 @@
     transform: none;
   }
 }
+
+/* ===== Conformité maquette du 19/12 : marges, largeur utile, héros illustré, appel final illustré ===== */
+.p27 {
+  --sec-v: clamp(72px, 6vw + 2rem, 160px);
+  --pad-h: clamp(16px, 4vw, 48px);
+}
+@media (max-width: 599px) {
+  .p27 {
+    --sec-v: 44px;
+  }
+}
+.p27 section.p27-sec {
+  padding-block: var(--sec-v);
+}
+.p27 .p27-in {
+  width: min(1240px, 100% - 2 * var(--pad-h));
+  max-width: none;
+  padding-inline: 0;
+}
+.p27 .fm-hero .p27-h--1 {
+  font-size: clamp(2.6rem, 0.4rem + 10vw, 5.4rem);
+  max-width: 12ch;
+}
+.p27 .fm-hero .fm-appui {
+  margin-top: var(--s-5);
+  max-width: 24ch;
+  font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  line-height: 1.25;
+}
+.p27 .fm-appui-long {
+  max-width: 52ch;
+  margin: var(--s-3) 0 0;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--color-fg-soft);
+}
+.p27 .fm-act {
+  margin-top: var(--s-6);
+}
+
+/* Héros : carte-formations.svg, les trois tuiles posées dessus (masquées au téléphone, comme la maquette) */
+.p27 .fm-vis {
+  position: relative;
+  margin: 0;
+  width: 100%;
+  max-width: 580px;
+  justify-self: end;
+  align-self: center;
+}
+.p27 .fm-vis > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  border-radius: 28px;
+  background: var(--color-sand);
+  box-shadow: var(--shadow-card);
+}
+.p27 .fm-vis > .fm-fan {
+  position: absolute;
+  left: -18px;
+  bottom: -34px;
+  width: 480px;
+  max-width: none;
+  margin: 0;
+  transform: scale(0.58);
+  transform-origin: 0 100%;
+}
+@media (max-width: 1023px) {
+  .p27 .fm-vis {
+    justify-self: center;
+  }
+}
+@media (max-width: 767px) {
+  .p27 .fm-vis {
+    max-width: 440px;
+    margin-inline: auto;
+  }
+  .p27 .fm-vis > img {
+    border-radius: 22px;
+  }
+  .p27 .fm-vis > .fm-fan,
+  .p27 .fm-appui-long,
+  .p27 .fm-maj {
+    display: none;
+  }
+}
+@media (max-width: 599px) {
+  .p27 .fm-hero .fm-appui,
+  .p27 .fm-hero .p27-fil {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+@media (min-width: 600px) and (max-width: 899px) {
+  .p27 .fm-hero .fm-appui {
+    max-width: 60ch;
+  }
+}
+
+/* Appel final illustré (nuit) */
+.p27 .fm-nuit {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-ink);
+  color: var(--color-mocha-fg);
+  padding-top: var(--sec-v);
+  text-align: center;
+}
+.p27 .fm-nuit-in {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-5);
+}
+.p27 .fm-nuit .p27-h--2 {
+  max-width: 20ch;
+  margin: 0;
+  color: var(--color-pep-safran);
+}
+.p27 .fm-nuit .p27-acc {
+  color: var(--color-pep-jaune-clair);
+}
+.p27 .fm-nuit-st {
+  margin: 0;
+  max-width: 34ch;
+  font-size: clamp(1.1875rem, 1rem + 0.6vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--color-hm-ivoire-doux);
+  text-wrap: pretty;
+}
+.p27 .fm-nuit-act {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-3);
+  margin-top: var(--s-3);
+}
+.p27 .fm-nuit .p27-btn {
+  background: var(--color-mocha-fg);
+  color: var(--color-terracotta-deep);
+  font-weight: 800;
+}
+.p27 .fm-nuit .p27-btn:hover {
+  background: var(--color-paper);
+}
+.p27 .fm-nuit-ecrire {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-mocha-fg);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+.p27 .fm-nuit .fm-liens {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 22px;
+}
+.p27 .fm-nuit .fm-liens a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-hm-ivoire-doux);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+.p27 .fm-nuit .fm-liens a:hover {
+  color: var(--color-paper);
+}
+.p27 .fm-nuit picture {
+  display: block;
+  position: relative;
+  z-index: 1;
+  margin-top: var(--s-7);
+}
+.p27 .fm-nuit-fen {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1440 / 300;
+}
+@media (max-width: 767px) {
+  .p27 .fm-nuit-fen {
+    aspect-ratio: 390 / 180;
+  }
+  .p27 .fm-nuit-act {
+    width: 100%;
+  }
+  .p27 .fm-nuit .p27-btn {
+    width: 100%;
+  }
+  .p27 .fm-nuit .fm-liens {
+    display: none;
+  }
+}

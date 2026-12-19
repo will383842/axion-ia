@@ -7,18 +7,12 @@
  * Prix, déduction et premier contact viennent de `pricing.ts`, `journee-ia-commun.ts` et `offre.ts` : aucun montant
  * n'est tapé ici. Aucun délai chiffré, aucun « abonnement » / « forfait » : « sur devis écrit », délai « précisé au devis ».
  */
-import { PREMIER_CONTACT } from "@/content/offre";
-import { formatTierPrice, JOURNEE_IA_TIER } from "@/content/pricing";
-import {
-  DEDUCTION_JOURNEE_IA,
-  DELAI_DEDUCTION_JOURS,
-  remplacerJetons,
-} from "@/content/journee-ia-commun";
+import { formatAmount, formatTierPrice, JOURNEE_IA_TIER } from "@/content/pricing";
+import { DELAI_DEDUCTION_JOURS, SEUIL_DEVIS_DEDUCTION_EUR } from "@/content/journee-ia-commun";
 import type { QuestionFaq } from "@/components/pages-2027/socle/Faq";
-import type { TexteAccent } from "@/components/pages-2027/socle/texte";
 
-export const DATE_MAJ_ISO = "2026-12-16";
-export const DATE_MAJ_LISIBLE = "16 décembre 2026";
+export const DATE_MAJ_ISO = "2026-12-19";
+export const DATE_MAJ_LISIBLE = "19 décembre 2026";
 export const CHEMIN_HUB = "/implementation";
 export const CHEMIN_FONCTION = "/implementation/par-fonction";
 
@@ -30,34 +24,26 @@ export const HUB = {
     "Mise en place de l’IA dans votre entreprise : service client, ventes, administratif, RH. L’IA est reliée à vos outils, vous validez. Sur devis écrit.",
   nomFil: "Mise en place de l’IA",
   h1: {
-    avant: "Mise en place de l’IA : vos tâches ",
-    accent: "automatisées",
+    avant: "Mise en place de l’IA : la même équipe produit ",
+    accent: "plus",
     apres: ".",
-  } as TexteAccent,
+  },
   appui: "Reliée à vos outils.",
   enBref:
-    "La mise en place de l’IA par Axion-IA.com relie l’IA à vos outils pour automatiser service client, ventes, administratif et RH, dans les entreprises, associations et administrations, partout en France. Sur devis écrit ; l’IA prépare, vous décidez.",
-  fluxLabel: "Vos mails, factures et avis passent par l’IA, qui prépare le travail ; vous relisez.",
-  flux: {
-    outils: [
-      ["t-mail", "Mails"],
-      ["t-bill", "Factures"],
-      ["t-star", "Avis"],
-    ] as const,
-  },
+    "La mise en place de l’IA par Axion-IA.com relie l’IA à vos outils : service client, ventes, administratif, RH. Pour les entreprises, associations et collectivités, partout en France, sur devis écrit.",
   chemin: [
     { titre: "La Journée IA", texte: "Vos tâches classées.", href: "/fr/journee-ia" },
     { titre: "Le devis écrit", texte: "Ce qu’on installe, noir sur blanc." },
-    { titre: "L’installation", texte: "Dans vos outils." },
-    { titre: "Les premières tâches", texte: "En marche chez vous." },
+    { titre: "L’installation", texte: "L’IA branchée sur vos outils actuels." },
+    { titre: "Les premières tâches", texte: "Premières tâches en marche, vous validez." },
   ] as ReadonlyArray<{ titre: string; texte: string; href?: string }>,
-  h2Chemin: { avant: "Du constat à l’", accent: "installation" } as TexteAccent,
-  h2Fonctions: { avant: "Quelle fonction ", accent: "allégez", apres: "-vous ?" } as TexteAccent,
-  h2Briques: { avant: "Neuf façons de ", accent: "brancher", apres: " l’IA" } as TexteAccent,
-  h2Questions: { avant: "Avant de ", accent: "vous lancer" } as TexteAccent,
-  h2Fin: { avant: "Parlons de vos ", accent: "tâches" } as TexteAccent,
+  h2Chemin: { avant: "Du constat aux ", accent: "heures rendues" },
+  h2Fonctions: { avant: "Quelle fonction ", accent: "allégez", apres: "-vous ?" },
+  h2Briques: { avant: "L’IA branchée là où ", accent: "vous gagnez" },
+  h2Questions: { avant: "Vos questions sur la mise en ", accent: "place" },
+  h2Fin: { avant: "Une équipe plus ", accent: "productive", apres: " ?" },
   main: {
-    titre: "Qui décide : l’IA ou vous ?",
+    titre: "L’IA propose, vous validez",
     lignes: [
       { avant: "Elle ", accent: "propose", apres: "." },
       { avant: "Vous ", accent: "validez", apres: "." },
@@ -68,21 +54,33 @@ export const HUB = {
       ["10:43", "Validée par vous"],
       ["10:43", "Envoyée, notée"],
     ] as ReadonlyArray<readonly [string, string]>,
-    lien: { href: "/fr/implementation/agents", libelle: "Voir les agents IA" },
+    fictif: "Exemple fictif",
+    lien: { href: "/fr/implementation/agents", libelle: "Voir les assistants qui agissent" },
   },
-  coches: ["Veille", "Factures", "Planning"],
   liensFin: [
     { href: "/fr/implementation/par-fonction", libelle: "Toutes les fonctions" },
     { href: "/fr/implementation/par-techno", libelle: "Par technologie" },
-    { href: "/fr/contact", libelle: "Nous écrire" },
   ],
 };
+
+/** Formule sous le bouton d'appel (maquette du 19/12). */
+export const MICRO_APPEL = "Un échange, en visio ou par téléphone, gratuit et sans engagement.";
+/** Mention de rédaction (maquette du 19/12). */
+export const MENTION_REDACTION =
+  "Rédigé par l’équipe Axion-IA.com avec l’aide d’une IA, sous la responsabilité de Williams Jullin, fondateur.";
+export const NOM_VISUEL_HERO = "/refonte/pages/mise-en-place/carte-mise-en-place.svg";
+export const VISUEL_NUIT_D = "/refonte/pages/mise-en-place/nuit-d.svg";
+export const VISUEL_NUIT_M = "/refonte/pages/mise-en-place/nuit-m.svg";
 
 export interface BriqueV2027 {
   slug: string;
   nom: string;
+  /** Lecture à voix haute (remplace le petit schéma, masqué aux lecteurs d'écran). */
   apercu: string;
   icone: string;
+  /** Petit schéma « avant → après » : [icône, libellé]. */
+  de: readonly [string, string];
+  vers: readonly [string, string];
 }
 
 /** Les neuf façons de brancher l'IA (fiches `/implementation/<slug>`, non refaites ici : inchangées). */
@@ -92,51 +90,94 @@ export const BRIQUES: ReadonlyArray<BriqueV2027> = [
     nom: "Chatbot et assistant",
     apercu: "« Horaires ? » → réponse",
     icone: "t-chat",
+    de: ["t-chat", "« Horaires ? »"],
+    vers: ["t-spark", "Réponse"],
   },
-  { slug: "agents", nom: "Agents IA", apercu: "Recherche → action", icone: "t-bolt" },
+  {
+    slug: "agents",
+    nom: "Assistants qui agissent",
+    apercu: "Recherche → action",
+    icone: "t-bolt",
+    de: ["t-search", "Recherche"],
+    vers: ["t-bolt", "Action"],
+  },
   {
     slug: "documents",
     nom: "Devis et documents",
-    apercu: "Document prêt à relire",
+    apercu: "Devis prêt à relire",
     icone: "t-doc",
+    de: ["t-mail", "Demande"],
+    vers: ["t-doc", "Devis à relire"],
   },
   {
     slug: "structuration",
     nom: "Factures et PDF",
     apercu: "PDF → tableau",
     icone: "t-folder-check",
+    de: ["t-doc", "PDF"],
+    vers: ["t-chart", "Tableau"],
   },
-  { slug: "crm-erp", nom: "CRM et ERP", apercu: "Fiche enrichie", icone: "t-people" },
-  { slug: "integrations", nom: "Vos outils du quotidien", apercu: "Mail → Slack", icone: "t-box" },
-  { slug: "no-code", nom: "Make, Zapier, n8n", apercu: "Scénario + IA", icone: "t-spark" },
+  {
+    slug: "crm-erp",
+    nom: "Vos logiciels de gestion",
+    apercu: "Fiche enrichie",
+    icone: "t-people",
+    de: ["t-people", "Contact"],
+    vers: ["t-spark", "Fiche enrichie"],
+  },
+  {
+    slug: "integrations",
+    nom: "Vos outils du quotidien",
+    apercu: "Mail → Slack",
+    icone: "t-box",
+    de: ["t-mail", "Mail"],
+    vers: ["t-chat", "Slack"],
+  },
+  {
+    slug: "no-code",
+    nom: "Make, Zapier, n8n",
+    apercu: "Scénario + IA",
+    icone: "t-spark",
+    de: ["t-flag", "Scénario"],
+    vers: ["t-spark", "IA ajoutée"],
+  },
   {
     slug: "processus",
     nom: "Processus et validations",
     apercu: "Validation en 1 clic",
     icone: "t-flag",
+    de: ["t-flag", "Étape"],
+    vers: ["t-shield", "Validée en 1 clic"],
   },
-  { slug: "ia-custom", nom: "IA sur mesure", apercu: "Votre métier, votre IA", icone: "t-pen" },
+  {
+    slug: "ia-custom",
+    nom: "IA sur mesure",
+    apercu: "Votre métier, votre IA",
+    icone: "t-pen",
+    de: ["t-helmet", "Votre métier"],
+    vers: ["t-spark", "Votre IA"],
+  },
 ];
 
-/** Réponses du hub. Le prix et le premier contact sont lus à l'appel (jamais écrits en dur). */
+/** Réponses du hub (maquette du 19/12). Le prix est lu à l'appel (jamais écrit en dur). */
 export function faqHub(): QuestionFaq[] {
   const prix = formatTierPrice(JOURNEE_IA_TIER, "fr");
   return [
     {
-      q: "Combien coûte une mise en place d’IA ?",
-      r: `Une mise en place d’IA est facturée sur devis écrit, fixé avant de commencer, selon les outils à relier et le volume à traiter. Le seul prix affiché sur le site d’Axion-IA.com est celui de la Journée IA : ${prix}. Pour cadrer votre projet, le premier pas est ${PREMIER_CONTACT}.`,
+      q: "Combien coûte la mise en place d’une IA ?",
+      r: `La mise en place d’une IA se fait sur devis écrit, fixé d’avance. Il dépend des outils à relier, des tâches confiées à l’IA et du volume traité. Le seul prix public d’Axion-IA.com est celui de la Journée IA : ${prix}.`,
     },
     {
       q: "Combien de temps prend une mise en place d’IA ?",
-      r: "Une mise en place d’IA prend de quelques jours pour un projet simple à plusieurs mois pour une intégration complexe. Le délai est précisé au devis, avant toute installation, une fois que nous savons quels outils relier, quelles tâches automatiser et combien de personnes l’utiliseront au quotidien.",
+      r: "Une mise en place d’IA prend de quelques jours pour un projet simple à plusieurs mois pour une intégration complexe. Le délai est précisé au devis, avant toute installation, une fois que nous savons quels outils relier, quelles tâches confier à l’IA et combien de personnes l’utiliseront au quotidien.",
     },
     {
       q: "Faut-il commencer par la Journée IA ?",
-      r: "Non, la Journée IA n’est pas obligatoire, mais c’est le chemin le plus court : elle chiffre vos gains tâche par tâche et classe vos priorités, et son rapport recommande ce qui vaut la peine d’être mis en place. Vous savez déjà quoi automatiser ? Réservez un appel et parlons-en directement.",
+      r: "La Journée IA est le chemin le plus court, même si vous pouvez commencer sans elle : elle chiffre vos gains tâche par tâche et classe vos priorités, et son rapport recommande ce qui vaut la peine d’être mis en place. Vous savez déjà quelle tâche confier à l’IA ? Réservez un appel et parlons-en directement.",
     },
     {
       q: "Que fait l’IA, que garde l’humain ?",
-      r: "L’IA prépare le travail répétitif : le tri des e-mails, le rapprochement des factures, la veille, le planning des équipes. Vous gardez la décision, car rien d’important ne part sans votre accord. Pour les agents IA, chaque décision est notée, ce qui permet de relire ce qui a été fait et de corriger les règles.",
+      r: "L’IA prépare le travail répétitif de vos équipes. Vous gardez la décision : rien ne part sans votre accord. Quand un assistant agit, chaque décision est notée dans un journal, ce qui permet de relire ce qui a été fait et de corriger les règles.",
     },
     {
       q: "Qui est propriétaire de ce qui est installé ?",
@@ -144,26 +185,27 @@ export function faqHub(): QuestionFaq[] {
     },
     {
       q: "Faut-il une équipe technique ou une culture IA ?",
-      r: "Non, une mise en place d’IA ne demande ni équipe technique ni culture IA. Nous partons de vos outils actuels et de vos tâches répétitives, pas d’un vocabulaire technique. Aucune compétence particulière n’est nécessaire pour démarrer : il suffit de savoir ce qui vous prend du temps chaque semaine, et la Journée IA aide justement à le mesurer.",
+      r: "Une mise en place d’IA ne demande ni équipe technique ni culture IA. Nous partons de vos outils actuels (messagerie, tableur, logiciel de gestion) et de vos tâches répétitives, pas d’un vocabulaire technique. Pour démarrer, il suffit de savoir quelles tâches reviennent chaque semaine, et la Journée IA aide justement à les mesurer.",
     },
     {
       q: "Mes données restent-elles chez moi ?",
-      r: "Vous décidez avec nous où tourne l’IA et quelles données elle lit, avant toute installation ; le choix est écrit au devis. Vous savez ainsi quels documents, quels mails ou quels fichiers sont lus par l’IA, où ils sont traités et qui peut y accéder dans votre entreprise.",
+      r: "Vos données restent les vôtres : vous décidez avec nous où tourne l’IA et quelles données elle lit, avant toute installation ; le choix est écrit au devis. Vous savez ainsi quels documents, quels mails ou quels fichiers sont lus par l’IA, où ils sont traités et qui peut y accéder dans votre entreprise.",
     },
   ];
 }
 
-/** Bloc « Journée IA déduite sous conditions » : jours, seuil et prix lus dans les sources. */
+/** Bloc « Vos {prix}, déduits » : jours, seuil et prix lus dans les sources. */
 export function deductionHub() {
   const prix = formatTierPrice(JOURNEE_IA_TIER, "fr");
+  const seuil = formatAmount(SEUIL_DEVIS_DEDUCTION_EUR, "fr", { compact: true });
   return {
-    titre: "Journée IA déduite sous conditions",
+    titre: `Vos ${prix}, déduits`,
     jours: `${DELAI_DEDUCTION_JOURS} jours`,
-    sousJours: "après la Journée IA",
     phrase: `Vous nous confiez une automatisation ou une intégration dans les ${DELAI_DEDUCTION_JOURS} jours ? Vos ${prix} sont déduits.`,
-    conditions: remplacerJetons(DEDUCTION_JOURNEE_IA),
+    condition: `Condition : devis recommandé dans le rapport, d’au moins ${seuil} HT hors abonnements, hébergement et maintenance. Une seule fois.`,
+    exclusions:
+      "La déduction ne vaut ni pour les formations ni pour les audits, ni si la journée a été remboursée.",
     lienCgv: { href: "/fr/conditions-generales#article-47", libelle: "CGV, art. 47.7" },
-    lienJournee: { href: "/fr/journee-ia", libelle: "Voir la Journée IA" },
   };
 }
 
@@ -186,17 +228,21 @@ export interface FonctionV2027 {
   icone: string;
   /** Titre de l'onglet : ≤ 60 caractères avec le suffixe. */
   title: string;
-  /** Bénéfice en une phrase ; la méta ajoute « {n} automatisations, sur devis écrit ». */
+  /** Bénéfice en une phrase ; la méta ajoute « {n} tâches mises en place, sur devis écrit ». */
   benefice: string;
   h1: { avant: string; accent: string; apres: string };
   appui: string;
   enBref: string;
   scene: ReadonlyArray<readonly [string, string]>;
+  /** Trois mots-clés de la carte du hub et de la fiche. */
   coches: ReadonlyArray<string>;
   tuiles: ReadonlyArray<TuileV2027>;
-  exemple: { recu: string; detail: string; prepare: string; texte: string; bouton: string };
+  exemple: { recu: string; detail: string; prepare: string; texte: string; etat: string };
   h2Faq: { avant: string; accent: string; apres: string };
-  finAccent: string;
+  /** Fin du H2 « Ce que l’IA prépare … » (ex. « au service client »). */
+  contexte: string;
+  /** Titre de l’appel final (illustré). */
+  fin: { avant: string; accent: string; apres: string };
   faq: ReadonlyArray<QuestionFaq>;
 }
 
@@ -207,13 +253,13 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
     carte: "Répondre jour et nuit",
     teinte: "t1",
     icone: "t-headset",
-    title: "Automatiser votre service client avec l’IA · Axion-IA.com",
+    title: "Confier votre service client à l’IA · Axion-IA.com",
     benefice:
-      "Vos clients obtiennent une réponse jour et nuit : l’IA trie vos mails, répond aux avis, prend les appels.",
-    h1: { avant: "Automatiser votre ", accent: "service client", apres: " avec l’IA." },
+      "Confier votre service client à l’IA : mails triés, avis traités, appels pris, réponse jour et nuit.",
+    h1: { avant: "Service client et IA : la même équipe répond ", accent: "plus vite", apres: "." },
     appui: "Une réponse jour et nuit.",
     enBref:
-      "Le service client est la fonction où l’IA se voit le plus vite : un chatbot qui répond la nuit, des mails triés, des avis Google traités. Axion-IA.com installe ces automatisations dans vos outils, partout en France, sur devis écrit ; vous gardez la décision.",
+      "Le service client est la fonction où l’IA se voit le plus vite. Axion-IA.com met en place chatbot, mails triés et avis traités, pour entreprises, associations et collectivités, partout en France, sur devis écrit.",
     scene: [
       ["t-star", "Un avis arrive"],
       ["t-spark", "L’IA prépare la réponse"],
@@ -230,13 +276,12 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
       },
       {
         titre: "Tri et réponse des mails",
-        texte:
-          "Les mails entrants sont classés et une réponse est préparée. Vous relisez et validez.",
+        texte: "Les mails entrants sont classés et une réponse est préparée pour chacun.",
         public: "Tous secteurs",
         icone: "t-mail",
       },
       {
-        titre: "Standard téléphonique IA",
+        titre: "Accueil des appels",
         texte: "L’IA prend le message, qualifie l’appel et vous envoie un résumé clair.",
         public: "Cabinets, commerces, professions libérales",
         icone: "t-headset",
@@ -249,7 +294,7 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
         icone: "t-bell",
       },
       {
-        titre: "Invitation à laisser un avis",
+        titre: "Relance des avis Google",
         texte: "Chaque client reçoit une invitation à laisser un avis, sans relance à la main.",
         public: "Artisans, commerces, restauration",
         icone: "t-star",
@@ -274,39 +319,40 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
       prepare: "Réponse préparée par l’IA",
       texte:
         "Merci pour votre retour, nous sommes ravis que le plat vous ait plu. Nous regardons comment réduire l’attente.",
-      bouton: "Publier la réponse",
+      etat: "Prête à publier après votre relecture",
     },
     h2Faq: { avant: "Vos ", accent: "questions", apres: " sur le service client" },
-    finAccent: "votre service client",
+    contexte: "au service client",
+    fin: { avant: "Un service client qui répond jour et ", accent: "nuit", apres: " ?" },
     faq: [
       {
         q: "L’IA peut-elle traiter les réclamations de mes clients ?",
-        r: "L’IA lit la réclamation, la classe par motif et prépare une réponse ; elle ne tranche pas un litige à votre place. Les cas sensibles sont transmis à la bonne personne, avec le dossier résumé. Vous fixez ces règles de transmission avec nous, avant l’installation.",
+        r: "L’IA lit la réclamation, la classe par motif et prépare une réponse ; elle ne tranche pas un litige à votre place. Les cas sensibles vont à la bonne personne, dossier résumé à l’appui, selon des règles fixées avec vous avant l’installation.",
       },
       {
         q: "Les mails de mes clients sont-ils lus par une IA ?",
-        r: "Oui, l’IA classe les mails entrants et prépare une réponse que vous relisez avant l’envoi. Quels mails elle lit, dans quelle boîte et où ils sont traités : tout cela est décidé avec vous et écrit au devis, avant que la première automatisation ne soit installée.",
+        r: "Oui, l’IA classe les mails entrants et prépare une réponse que vous relisez avant l’envoi. Quels mails elle lit, dans quelle boîte et où ils sont traités : tout cela est décidé avec vous et écrit au devis, avant la moindre installation.",
       },
       {
         q: "L’IA peut-elle répondre aux avis à ma place ?",
         r: "Oui, l’IA prépare une réponse personnalisée pour chaque avis, qu’il vienne de Google, de Trustpilot ou de TripAdvisor, dans le ton de votre entreprise. Vous validez avant la publication : aucune réponse n’est publiée sans votre accord, même pour un avis très simple.",
       },
       {
-        q: "Par quelle automatisation du service client commencer ?",
-        r: "La première automatisation à installer est celle qui supprime la tâche la plus répétée de vos équipes : souvent le tri des mails ou le chatbot du site. La Journée IA les classe par gain, en heures et en euros, et son rapport recommande l’ordre d’installation.",
+        q: "Par quelle tâche du service client commencer ?",
+        r: "La première tâche à confier à l’IA est celle qui supprime la tâche la plus répétée de vos équipes : souvent le tri des mails ou le chatbot du site. La Journée IA les classe par gain, en heures et en euros, et son rapport recommande l’ordre d’installation. Autre tâche ? Décrivez-la dans une demande de devis.",
       },
     ],
   },
   {
     slug: "ventes-prospection",
     nom: "Ventes et prospection",
-    carte: "Des rendez-vous mieux préparés",
+    carte: "Des devis qui partent à l’heure",
     teinte: "t2",
     icone: "t-handshake",
     title: "Automatiser vos ventes avec l’IA · Axion-IA.com",
     benefice:
       "Des devis préparés, des rappels qui partent, des prospects classés : l’IA allège vos ventes.",
-    h1: { avant: "Automatiser vos ", accent: "ventes", apres: " et votre prospection avec l’IA." },
+    h1: { avant: "Ventes et IA : la même équipe relance ", accent: "plus tôt", apres: "." },
     appui: "Des devis qui partent à l’heure.",
     enBref:
       "Côté ventes, l’IA prépare vos devis, rappelle ceux restés sans réponse et classe vos prospects. Axion-IA.com relie ces automatisations à votre CRM et à vos mails, dans les entreprises, associations et administrations, partout en France, sur devis écrit.",
@@ -315,7 +361,7 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
       ["t-spark", "L’IA prépare le devis"],
       ["t-shield", "Vous relisez, il part"],
     ],
-    coches: ["Devis", "Rappels", "Prospects"],
+    coches: ["Prospects", "Rendez-vous", "Pipeline"],
     tuiles: [
       {
         titre: "Devis automatique",
@@ -367,10 +413,11 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
       detail: "Devis n° 214 envoyé il y a 10 jours, non signé.",
       prepare: "Rappel préparé par l’IA",
       texte: "Bonjour, avez-vous pu regarder notre devis ? Je reste disponible pour en parler.",
-      bouton: "Envoyer le rappel",
+      etat: "Prêt à envoyer après votre relecture",
     },
     h2Faq: { avant: "Vos ", accent: "questions", apres: " sur les ventes" },
-    finAccent: "vos ventes",
+    contexte: "dans les ventes et la prospection",
+    fin: { avant: "Des devis qui partent ", accent: "à l’heure", apres: " ?" },
     faq: [
       {
         q: "L’IA envoie-t-elle des devis sans que je les voie ?",
@@ -398,11 +445,7 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
     icone: "t-megaphone",
     title: "Automatiser votre marketing avec l’IA · Axion-IA.com",
     benefice: "Publications, newsletter, visuels : l’IA prépare, vous relisez avant l’envoi.",
-    h1: {
-      avant: "Automatiser votre ",
-      accent: "marketing",
-      apres: " et votre communication avec l’IA.",
-    },
+    h1: { avant: "Marketing et IA : la même équipe publie ", accent: "plus souvent", apres: "." },
     appui: "Des publications prêtes à relire.",
     enBref:
       "Côté marketing, l’IA prépare vos publications, votre newsletter et vos visuels, et vous les relisez avant qu’ils partent. Axion-IA.com installe ces automatisations dans vos outils, partout en France, sur devis écrit ; vous gardez la décision.",
@@ -468,10 +511,11 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
       prepare: "Publication préparée par l’IA",
       texte:
         "Nouveau en boutique : la gamme d’hiver est arrivée. Venez la découvrir cette semaine.",
-      bouton: "Planifier la publication",
+      etat: "Prête à publier après votre relecture",
     },
     h2Faq: { avant: "Vos ", accent: "questions", apres: " sur le marketing" },
-    finAccent: "votre marketing",
+    contexte: "dans le marketing et la communication",
+    fin: { avant: "Des publications prêtes à ", accent: "relire", apres: " ?" },
     faq: [
       {
         q: "L’IA publie-t-elle sur mes réseaux sans que je relise ?",
@@ -494,13 +538,13 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
   {
     slug: "administratif",
     nom: "Administratif",
-    carte: "Fini la ressaisie",
+    carte: "Des documents qui se rangent",
     teinte: "t4",
     icone: "t-doc",
     title: "Automatiser l’administratif avec l’IA · Axion-IA.com",
     benefice:
       "Factures lues, pièces classées, contrats préremplis, comptes rendus rédigés : l’IA allège votre administratif.",
-    h1: { avant: "Automatiser vos ", accent: "tâches administratives", apres: " avec l’IA." },
+    h1: { avant: "Administratif et IA : la même équipe ressaisit ", accent: "moins", apres: "." },
     appui: "Fini la ressaisie.",
     enBref:
       "L’administratif concentre les tâches que l’IA prépare le mieux : lire une facture, classer une pièce jointe, préremplir un contrat, rédiger un compte rendu. Axion-IA.com les installe dans vos outils, partout en France, sur devis écrit ; vous validez ce qui compte.",
@@ -561,10 +605,11 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
       prepare: "Saisie préparée par l’IA",
       texte:
         "Fournisseur : Dupont SARL · Échéance : 30 jours · Montant conforme au bon de commande. Un champ à vérifier : la TVA.",
-      bouton: "Enregistrer la saisie",
+      etat: "Prête à enregistrer après votre relecture",
     },
     h2Faq: { avant: "Vos ", accent: "questions", apres: " sur l’administratif" },
-    finAccent: "votre administratif",
+    contexte: "dans l’administratif",
+    fin: { avant: "Fini la ", accent: "ressaisie", apres: " ?" },
     faq: [
       {
         q: "L’IA peut-elle se tromper sur une facture ?",
@@ -593,7 +638,7 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
     title: "Automatiser les RH avec l’IA · Axion-IA.com",
     benefice:
       "Candidatures classées, réponses préparées, arrivées organisées : l’IA allège vos ressources humaines.",
-    h1: { avant: "Automatiser vos ", accent: "ressources humaines", apres: " avec l’IA." },
+    h1: { avant: "RH et IA : la même équipe accueille ", accent: "mieux", apres: "." },
     appui: "Des candidatures triées, des arrivées préparées.",
     enBref:
       "Côté ressources humaines, l’IA classe les candidatures, prépare les réponses et répond aux questions courantes des équipes. Axion-IA.com l’installe dans vos outils, partout en France, sur devis écrit ; vous décidez, l’IA prépare.",
@@ -602,7 +647,7 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
       ["t-spark", "L’IA les classe"],
       ["t-shield", "Vous choisissez qui rencontrer"],
     ],
-    coches: ["CV", "Réponses", "Plannings"],
+    coches: ["CV", "Accueil", "Plannings"],
     tuiles: [
       {
         titre: "Tri des CV reçus",
@@ -660,10 +705,11 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
       prepare: "Fiche préparée par l’IA",
       texte:
         "Expérience en vente et en gestion de dossiers. Deux critères du poste à vérifier : le logiciel de gestion et la disponibilité.",
-      bouton: "Garder pour un entretien",
+      etat: "Classée, à valider par vous",
     },
     h2Faq: { avant: "Vos ", accent: "questions", apres: " sur les ressources humaines" },
-    finAccent: "vos ressources humaines",
+    contexte: "dans les ressources humaines",
+    fin: { avant: "Des candidatures triées, des arrivées ", accent: "préparées", apres: " ?" },
     faq: [
       {
         q: "Qui décide de retenir un candidat ?",
@@ -692,7 +738,7 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
     title: "Automatiser votre pilotage avec l’IA · Axion-IA.com",
     benefice:
       "Chiffres réunis, anomalies signalées, prévisions préparées : l’IA éclaire vos décisions.",
-    h1: { avant: "Automatiser vos ", accent: "données", apres: " et votre pilotage avec l’IA." },
+    h1: { avant: "Données et IA : la même équipe pilote ", accent: "plus juste", apres: "." },
     appui: "Votre activité d’un coup d’œil.",
     enBref:
       "L’IA réunit vos chiffres, signale les écarts et prépare des prévisions. Axion-IA.com relie ces automatisations à vos outils, dans les entreprises, associations et administrations, partout en France, sur devis écrit ; vous gardez l’interprétation et la décision.",
@@ -701,7 +747,7 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
       ["t-spark", "L’IA les réunit"],
       ["t-shield", "Vous voyez l’essentiel"],
     ],
-    coches: ["Chiffres", "Alertes", "Prévisions"],
+    coches: ["Tableaux", "Prévisions", "Alertes"],
     tuiles: [
       {
         titre: "Tableau de bord à jour",
@@ -758,10 +804,11 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
       prepare: "Résumé préparé par l’IA",
       texte:
         "Les ventes progressent sur deux produits. Un client important n’a rien commandé depuis deux mois : à rappeler.",
-      bouton: "Voir le tableau de bord",
+      etat: "Prêt après votre relecture",
     },
     h2Faq: { avant: "Vos ", accent: "questions", apres: " sur le pilotage" },
-    finAccent: "votre pilotage",
+    contexte: "dans les données et le pilotage",
+    fin: { avant: "Votre activité d’un ", accent: "coup d’œil", apres: " ?" },
     faq: [
       {
         q: "D’où viennent les chiffres du tableau de bord ?",
@@ -790,7 +837,7 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
     title: "Automatiser votre métier avec l’IA · Axion-IA.com",
     benefice:
       "Chiffrage, commandes, tournées, rapports : l’IA prépare le travail propre à votre métier.",
-    h1: { avant: "Automatiser votre ", accent: "métier et votre production", apres: " avec l’IA." },
+    h1: { avant: "Métier et IA : la même équipe planifie ", accent: "mieux", apres: "." },
     appui: "L’IA dans votre métier.",
     enBref:
       "Chiffrage, commandes, tournées, rapports : l’IA prépare le travail propre à votre métier. Axion-IA.com l’installe dans vos outils, dans les entreprises, associations et administrations, partout en France, sur devis écrit ; le professionnel valide ce qui compte.",
@@ -856,10 +903,11 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
       prepare: "Chiffrage préparé par l’IA",
       texte:
         "Matériaux, main-d’œuvre et marge sont détaillés ligne par ligne. Un point à vérifier : l’accès au chantier.",
-      bouton: "Valider le chiffrage",
+      etat: "Prêt après votre relecture",
     },
     h2Faq: { avant: "Vos ", accent: "questions", apres: " sur votre métier" },
-    finAccent: "votre métier",
+    contexte: "dans votre métier",
+    fin: { avant: "L’IA dans ", accent: "votre métier", apres: " ?" },
     faq: [
       {
         q: "L’IA peut-elle remplacer un diagnostic professionnel ?",
@@ -888,7 +936,11 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
     title: "Automatiser la communication interne · Axion-IA.com",
     benefice:
       "Réponses internes, réunions résumées, documents retrouvés : l’IA aide vos équipes à s’y retrouver.",
-    h1: { avant: "Automatiser votre ", accent: "communication interne", apres: " avec l’IA." },
+    h1: {
+      avant: "Communication interne et IA : la même équipe retrouve ",
+      accent: "plus vite",
+      apres: ".",
+    },
     appui: "Chacun sait où chercher.",
     enBref:
       "En communication interne, l’IA répond aux questions courantes, résume les réunions et retrouve vos documents. Axion-IA.com l’installe dans vos outils, dans les entreprises, associations et administrations, partout en France, sur devis écrit ; vos équipes gardent la main.",
@@ -897,7 +949,7 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
       ["t-spark", "L’IA cherche la réponse"],
       ["t-shield", "L’équipe a sa réponse"],
     ],
-    coches: ["Réponses", "Réunions", "Procédures"],
+    coches: ["Procédures", "Réunions", "Traduction"],
     tuiles: [
       {
         titre: "Assistant interne",
@@ -947,10 +999,11 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
       prepare: "Réponse préparée par l’IA",
       texte:
         "La note est dans le dossier Ressources humaines, à la page 2. Source : note du mois dernier.",
-      bouton: "Envoyer la réponse",
+      etat: "Prête à envoyer après votre relecture",
     },
     h2Faq: { avant: "Vos ", accent: "questions", apres: " sur la communication interne" },
-    finAccent: "votre communication interne",
+    contexte: "dans la communication interne",
+    fin: { avant: "Chacun sait où ", accent: "chercher", apres: " ?" },
     faq: [
       {
         q: "L’assistant interne peut-il se tromper ?",
@@ -978,5 +1031,18 @@ export function fonctionParSlug(slug: string): FonctionV2027 | undefined {
 
 /** Méta description d'une fonction : bénéfice + nombre d'automatisations (lu dans les tuiles, jamais tapé). */
 export function descriptionFonction(f: FonctionV2027): string {
-  return `${f.benefice} ${f.tuiles.length} automatisations, sur devis écrit.`;
+  return `${f.benefice} ${f.tuiles.length} tâches mises en place, sur devis écrit.`;
+}
+
+/** Fin de la 4e réponse de chaque fonction (maquette) : renvoie vers la demande de devis. */
+export const PHRASE_AUTRE_TACHE = "Autre tâche ? Décrivez-la dans une demande de devis.";
+export const LIEN_DEVIS = { libelle: "demande de devis", href: "/fr/demande-devis" } as const;
+
+/** Questions d'une fonction : la dernière se termine par la phrase « Autre tâche ? » (une seule fois). */
+export function faqFonction(f: FonctionV2027): QuestionFaq[] {
+  return f.faq.map((x, i) =>
+    i === f.faq.length - 1 && !x.r.includes(PHRASE_AUTRE_TACHE)
+      ? { q: x.q, r: `${x.r} ${PHRASE_AUTRE_TACHE}` }
+      : { q: x.q, r: x.r },
+  );
 }
