@@ -4,8 +4,8 @@
  * à droite (dessous sur mobile). Rendu partagé : `CarteStyleApporteurs`, aussi utilisé par `CarteRegions`.
  * - `usage="regions"` : les pastilles sont les liens vers les treize régions ; aucune notion de présence ni de place
  *   libre, aucune légende (rien d'affirmé sur une présence) ; cinq territoires d'outre-mer en liens ;
- * - `usage="collaborateurs"` : présence tirée des fiches publiées (jamais écrite ici) ; légende « ● Déjà présent ·
- *   ○ Place libre » ; les personnes en pastilles.
+ * - `usage="collaborateurs"` : présence tirée des fiches publiées (jamais écrite ici) ; aucune légende ni « place libre »
+ *   (pages tournées vers les clients : une région sans fiche reste neutre) ; les personnes en pastilles.
  * Composant SERVEUR, aucun JavaScript client, aucune feuille dédiée. Pastilles et liens ≥ 44 px, texte ≥ 16 px.
  */
 import { REGIONS } from "@/content/regions";
@@ -91,7 +91,7 @@ function Collaborateurs({
             slug: r.slug,
             ...p,
             present,
-            libelle: `${r.nameFr} : ${present ? "déjà présent" : "place libre"}`,
+            libelle: present ? `${r.nameFr} : déjà présent` : r.nameFr,
           },
         ]
       : [];
@@ -101,8 +101,8 @@ function Collaborateurs({
     return {
       slug: r.slug,
       nom: r.nameFr,
-      etat: present ? "present" : "libre",
-      precision: present ? " : déjà présent" : " : place libre",
+      etat: present ? "present" : "neutre",
+      ...(present ? { precision: " : déjà présent" } : {}),
     };
   });
   const personnes: PersonnePastille[] = METROPOLE.flatMap((r) =>
@@ -119,7 +119,6 @@ function Collaborateurs({
       reperes={reperes}
       pastilles={pastilles}
       personnes={personnes}
-      legende
       territoires={territoires(drom, true)}
       libelleListe="Régions"
     />

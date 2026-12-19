@@ -36,7 +36,7 @@ describe("CarteFranceUnique : style apporteurs d'affaires", () => {
     }
   });
 
-  it("collaborateurs : repère plein terracotta, pastille pleine ●, légende, personne en pastille", () => {
+  it("collaborateurs : repère plein terracotta, pastille pleine ●, aucune légende, personne en pastille", () => {
     const html = renderToStaticMarkup(
       <CarteFranceUnique
         usage="collaborateurs"
@@ -47,8 +47,10 @@ describe("CarteFranceUnique : style apporteurs d'affaires", () => {
       2,
     );
     expect((html.match(/data-etat="present"/g) ?? []).length).toBe(1);
-    expect((html.match(/data-etat="libre"/g) ?? []).length).toBe(12);
-    expect(html).toContain("Déjà présent");
+    expect((html.match(/data-etat="lien"/g) ?? []).length).toBe(12);
+    expect(html).not.toContain("Déjà présent");
+    expect(html).not.toContain("Place libre");
+    expect(html).not.toContain("place libre");
     expect(html).toContain('href="/fr/equipe/ana"');
     expect(html).not.toContain('/fr/equipe/li"><span');
   });
