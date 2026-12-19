@@ -1,7 +1,7 @@
 /**
  * Garde — la CMD et le healthcheck de `Dockerfile.worker`.
  *
- * Le conteneur worker (limite 1 Go) redémarrait toutes les 2 à 3 minutes. Deux défauts textuels :
+ * Le conteneur worker (limite 1 Go à l'époque du défaut, 2 Go depuis le 19/12/2026) redémarrait toutes les 2 à 3 minutes. Deux défauts textuels :
  * - aucun plafond de tas explicite, et deux processus (parent `tsx` + enfant) ;
  * - un healthcheck toujours vert : son motif se retrouvait aussi dans la ligne de commande de tini.
  * Seule la source du Dockerfile est vérifiable ici (comme `polices-worker.spec.ts`).
@@ -29,7 +29,7 @@ describe("Dockerfile.worker — plafond mémoire et processus unique", () => {
   it("la CMD lance un seul node avec plafond de tas, tsx en import, et le point d'entrée", () => {
     const cmd = cmdFinale();
     expect(cmd[0]).toBe("node");
-    expect(cmd).toContain("--max-old-space-size=640");
+    expect(cmd).toContain("--max-old-space-size=1280");
     expect(cmd.join(" ")).toContain("--import tsx");
     expect(cmd[cmd.length - 1]).toBe("src/server/queue/worker.ts");
     expect(fs.existsSync(path.join(process.cwd(), "src/server/queue/worker.ts"))).toBe(true);

@@ -2,7 +2,7 @@ name: Image du worker (démarrage)
 
 # Aucun autre job de CI ne démarre l'image du worker BullMQ (Dockerfile.worker) : une erreur d'import
 # ou un excès de mémoire au démarrage n'était vu qu'en production. Ce workflow construit l'image, la
-# lance sous --memory=1g (la limite du conteneur Coolify) contre un Postgres et un Redis jetables, et
+# lance sous --memory=2g (la limite du conteneur Coolify) contre un Postgres et un Redis jetables, et
 # vérifie qu'elle démarre, reste debout et sans redémarrage.
 #
 # Ce que ce workflow NE contrôle PAS : la justesse du healthcheck de l'image (traité par une autre PR).
@@ -86,7 +86,7 @@ jobs:
           PGPASSWORD=ci_password_dummy psql -h localhost -U axion_ia_ci -d axion_ia_ci \
             -v ON_ERROR_STOP=1 -f docker/postgres/init.sql
 
-      - name: Lancer l'image du worker (1 Go, valeurs factices)
+      - name: Lancer l'image du worker (2 Go, valeurs factices)
         run: |
           # Valeurs inertes et éphémères, jamais de vraie clé. Contraintes de src/env.ts en production :
           # AUTH_SECRET et IP_HASH_SALT ≥ 32, PII_ENCRYPTION_KEY = 64 hex, BACKUP ≥ 32, Stripe sk_test_/pk_test_/whsec_.
@@ -97,7 +97,7 @@ jobs:
           IP_HASH_SALT="$(openssl rand -hex 24)"
           PII_KEY="$(openssl rand -hex 32)"
           for v in "$AUTH_SECRET" "$BACKUP_PASS" "$IP_HASH_SALT" "$PII_KEY"; do echo "::add-mask::$v"; done
-          docker run -d --name axion-worker --network host --memory=1g \
+          docker run -d --name axion-worker --network host --memory=2g \
             -e NODE_ENV=production \
             -e NEXT_PUBLIC_SITE_URL=https://worker-smoke.invalid \
             -e NEXT_PUBLIC_APP_ENV=production \
@@ -156,7 +156,7 @@ jobs:
         run: |
           lire() { docker exec axion-worker cat "$1" 2>/dev/null || echo "illisible"; }
           {
-            echo "## Image du worker (1 Go)"
+            echo "## Image du worker (2 Go)"
             echo
             echo "Verdict (état | redémarrages | santé | OOM) : \`$(cat "$RUNNER_TEMP/verdict.txt" 2>/dev/null || echo non rendu)\`"
             echo

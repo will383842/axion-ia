@@ -120,8 +120,9 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
 # Solution : charger tsx (déjà dans node_modules) comme module (`--import tsx`) :
 # les imports TypeScript se résolvent comme sous tsc/vitest/Next.
 #
-# Plafond mémoire EXPLICITE (`--max-old-space-size=640`, conteneur limité à 1 Go) et UN
+# Plafond mémoire EXPLICITE (`--max-old-space-size=1280`, conteneur limité à 2 Go) et UN
 # SEUL processus node (avant : le parent `tsx` + son enfant). Une option en ligne de
-# commande l'emporte sur la variable NODE_OPTIONS de l'hébergeur ; un `ENV NODE_OPTIONS`
-# dans l'image, lui, serait écrasé.
-CMD ["node", "--max-old-space-size=640", "--import", "tsx", "src/server/queue/worker.ts"]
+# commande l'emporte sur un `--max-old-space-size` posé dans NODE_OPTIONS (variable de
+# l'hébergeur), sauf si l'hébergeur y pose la variante en pourcentage
+# (`--max-old-space-size-percentage`) ; un `ENV NODE_OPTIONS` dans l'image, lui, serait écrasé.
+CMD ["node", "--max-old-space-size=1280", "--import", "tsx", "src/server/queue/worker.ts"]

@@ -60,8 +60,9 @@ type MesureDetail = Pick<
 /** Ligne de détail à partir de chiffres déjà enregistrés ; null si la mesure est absente. */
 export function ligneDetailMesure(m: MesureDetail | null | undefined): string | null {
   if (!m) return null;
+  const listeFiles = Array.isArray(m.files) ? m.files : [];
   const files =
-    m.files.length > 0 ? `files en cours : ${m.files.join(", ")}` : "aucune file en cours";
+    listeFiles.length > 0 ? `files en cours : ${listeFiles.join(", ")}` : "aucune file en cours";
   return [
     `Mémoire de travail du programme : ${formatMo(m.heapUsed)} sur ${formatMo(m.heapLimit)}`,
     `mémoire totale du programme : ${formatMo(m.rss)}`,

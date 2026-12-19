@@ -132,6 +132,14 @@ describe("BlocTachesDeFond", () => {
     expect(html).toContain("aucune file en cours");
   });
 
+  it("files absent (ancienne trace sans ce champ) : pas d'erreur, « aucune file en cours »", () => {
+    // `files` volontairement absent : le type l'exige, la donnée stockée peut ne pas l'avoir.
+    const html = renderToStaticMarkup(
+      <BlocTachesDeFond donnees={{ ageS: 5, mesure: mesureBase as never, redemarrages: [] }} />,
+    );
+    expect(html).toContain("aucune file en cours");
+  });
+
   it("sans mesure : aucune ligne de détail, ni pour la mesure ni pour le redémarrage", () => {
     const html = renderToStaticMarkup(
       <BlocTachesDeFond
