@@ -5,7 +5,11 @@
  * « rien reçu ». Jamais `verification*`, `derogation*` ni l'identifiant de l'apporteur : ce sont des notes internes
  * ou des données sur un tiers (art. 15.4). Lecture seule, aucune écriture.
  */
-import { estTableAbsente } from "@/lib/commercial-application/reponse-entrante";
+import { dechiffrerParoleOuNull } from "@/lib/chiffrer-parole";
+import {
+  estTableAbsente,
+  estTableOuColonneAbsente,
+} from "@/lib/commercial-application/reponse-entrante";
 import { prisma } from "@/lib/prisma";
 
 export interface DemandeGardeExportee {
@@ -56,6 +60,87 @@ export async function exporterDemandesGardePour(
     );
   } catch (e) {
     if (estTableAbsente(e)) return []; // table pas encore migrée (fenêtre app/worker)
+    throw e;
+  }
+}
+
+/** Une déclaration du journal d'appel, telle que la voit le client : date, moyen, suite, motif, personne jointe, note. */
+export interface DeclarationAppelExportee {
+  readonly nature: string;
+  readonly faitLe: Date;
+  readonly moyen: string;
+  readonly suite: string | null;
+  readonly motifSansSuite: string | null;
+  /** Déchiffrée : c'est SA donnée (art. 15). */
+  readonly personneJointe: string | null;
+  readonly note: string | null;
+}
+
+export interface DemandeAppelExportee {
+  readonly submissionId: string;
+  readonly etat: string | null;
+  readonly jusquLe: Date | null;
+  readonly prolongations: number | null;
+  readonly prisLe: Date | null;
+  readonly declarations: readonly DeclarationAppelExportee[];
+}
+
+/**
+ * RGPD art. 15 : ses demandes au régime « appel » et les lignes du journal qui les concernent.
+ * Jamais l'identité de l'apporteur (ni son identifiant), `saisi_par`, `auteur`, ni `controle_*` : notes internes
+ * et données sur un tiers (art. 15.4). Lecture seule.
+ */
+export async function exporterAppelsPour(
+  submissionIds: readonly string[],
+): Promise<DemandeAppelExportee[]> {
+  if (submissionIds.length === 0) return [];
+  try {
+    const demandes = await prisma.teamMemberDemande.findMany({
+      where: { submissionId: { in: [...submissionIds] }, regime: "appel" },
+      select: {
+        id: true,
+        submissionId: true,
+        appelEtat: true,
+        appelJusquAt: true,
+        appelProlongations: true,
+        appelPrisAt: true,
+      },
+    });
+    if (demandes.length === 0) return [];
+    const lignes = await prisma.teamMemberDemandeAppel.findMany({
+      where: { demandeId: { in: demandes.map((d) => d.id) } },
+      orderBy: { faitAt: "asc" },
+      select: {
+        demandeId: true,
+        nature: true,
+        faitAt: true,
+        moyen: true,
+        suite: true,
+        motifSansSuite: true,
+        personneJointe: true,
+        note: true,
+      },
+    });
+    return demandes.map((d) => ({
+      submissionId: d.submissionId,
+      etat: d.appelEtat,
+      jusquLe: d.appelJusquAt,
+      prolongations: d.appelProlongations,
+      prisLe: d.appelPrisAt,
+      declarations: lignes
+        .filter((l) => l.demandeId === d.id)
+        .map((l) => ({
+          nature: l.nature,
+          faitLe: l.faitAt,
+          moyen: l.moyen,
+          suite: l.suite,
+          motifSansSuite: l.motifSansSuite,
+          personneJointe: dechiffrerParoleOuNull(l.personneJointe),
+          note: dechiffrerParoleOuNull(l.note),
+        })),
+    }));
+  } catch (e) {
+    if (estTableOuColonneAbsente(e)) return []; // migration pas encore jouée (fenêtre app/worker)
     throw e;
   }
 }

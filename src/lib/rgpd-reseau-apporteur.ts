@@ -1,7 +1,10 @@
 // Export art. 15 du réseau d'apporteurs : module à part de `rgpd-dossier-client.ts`, car
 // ses colonnes sont chiffrées par `encryptPii` (formulaire), pas par `chiffrer-parole`.
 
-import { estTableAbsente } from "@/lib/commercial-application/reponse-entrante";
+import {
+  estTableAbsente,
+  estTableOuColonneAbsente,
+} from "@/lib/commercial-application/reponse-entrante";
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
@@ -86,6 +89,21 @@ export interface ExportReseauApporteur {
       readonly source: string;
       readonly objet: string;
       readonly extrait: string | null;
+    }>;
+    /**
+     * Ses déclarations d'appel (essai, contact) : SES seules lignes du journal. Le nom du client et la personne jointe
+     * sont MASQUÉS (données d'un tiers) ; sa propre note est déchiffrée.
+     */
+    readonly appelsDeclares?: ReadonlyArray<{
+      readonly nature: string;
+      readonly faitLe: Date;
+      readonly declareLe: Date;
+      readonly moyen: string;
+      readonly suite: string | null;
+      readonly motifSansSuite: string | null;
+      readonly note: string | null;
+      readonly client: string;
+      readonly personneJointe: string;
     }>;
     /** Appels de relance (« À appeler ») : date, joint ou non, notes déchiffrées, décision, date de rappel. */
     readonly appelsRelance?: ReadonlyArray<{
@@ -207,6 +225,9 @@ const SELECTION_FICHE = {
   signeParSocieteAt: true,
 } as const;
 
+const MASQUE_CLIENT = "[masqué]";
+const MASQUE_PERSONNE_JOINTE = "[masquée]";
+
 export async function exporterReseauApporteurPour(email: string): Promise<ExportReseauApporteur> {
   const empreinte = hashEmailForLookup(email);
   if (!empreinte)
@@ -310,6 +331,28 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
         }),
       ).catch((e: unknown) => {
         if (estTableAbsente(e)) return [];
+        throw e;
+      })
+    : [];
+  // Journal des déclarations d'appel : SES lignes seulement (jamais celles d'un autre apporteur). Ni le client, ni la
+  // personne jointe, ni `saisi_par`, ni le contrôle ne sont lus. Table ou colonne pas encore migrée : liste vide.
+  const appelsDeclares = a
+    ? await Promise.resolve(
+        prisma.teamMemberDemandeAppel.findMany({
+          where: { apporteurId: a.id },
+          orderBy: { faitAt: "desc" },
+          select: {
+            nature: true,
+            faitAt: true,
+            declareAt: true,
+            moyen: true,
+            suite: true,
+            motifSansSuite: true,
+            note: true,
+          },
+        }),
+      ).catch((e: unknown) => {
+        if (estTableOuColonneAbsente(e)) return [];
         throw e;
       })
     : [];
@@ -535,6 +578,17 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
             source: m.source,
             objet: m.subject,
             extrait: decryptPii(m.excerpt),
+          })),
+          appelsDeclares: appelsDeclares.map((x) => ({
+            nature: x.nature,
+            faitLe: x.faitAt,
+            declareLe: x.declareAt,
+            moyen: x.moyen,
+            suite: x.suite,
+            motifSansSuite: x.motifSansSuite,
+            note: decryptPii(x.note),
+            client: MASQUE_CLIENT,
+            personneJointe: MASQUE_PERSONNE_JOINTE,
           })),
           appelsRelance: appels.map((x) => ({
             le: x.appeleAt,

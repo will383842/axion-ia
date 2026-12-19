@@ -29,6 +29,8 @@ const apporteur = {
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    teamMemberDemande: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
+    teamMemberDemandeAppel: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
     apporteurReseauSiret: { findUnique: async () => null },
     teamPageBrouillon: { findUnique: async () => null },
     teamPageRefus: { findUnique: async () => null },
