@@ -75,6 +75,8 @@ export const CLES_EQUIPE = {
   gardeDemandes: "equipe.garde_demandes",
   /** Demandes de clients : réception sous le régime « appel » (offre, appel réel). Éteint par défaut. */
   appelReception: "equipe.appel_reception",
+  /** Avenant « option d'appel » (`option-appel-v1`) : proposition et acceptation en ligne. Éteint par défaut. */
+  avenantAppel: "equipe.avenant_appel",
   /** « Ma page » : droit d'accès du collaborateur sur les demandes de contact (liste, export, demande d'effacement = mise à l'écart). Éteint par défaut. */
   accesDemandesContact: "equipe.acces_demandes_contact",
   /** Mention « Vient de rejoindre Axion-IA.com » (60 jours après la contresignature) sur les cartes et la page. Éteint par défaut. */
@@ -395,6 +397,13 @@ export const LIBELLES_INTERRUPTEURS: Record<
     allume:
       "une demande reçue par la page d'une personne ayant signé l'avenant appel est reçue sous ce régime : offre posée, ou demande rendue à Axion-IA.com si l'entreprise est déjà occupée",
     eteint: "aucune demande n'est reçue sous ce régime : comportement actuel, rien n'est écrit",
+  },
+  [CLES_EQUIPE.avenantAppel]: {
+    nom: "Avenant « option d'appel » : proposition et acceptation en ligne",
+    allume:
+      "la fiche de l'apporteur permet de lui proposer l'avenant de l'option d'appel ; il le lit et l'accepte depuis son espace ; l'avenant prend effet à l'envoi réussi de l'e-mail de confirmation",
+    eteint:
+      "aucune proposition ni acceptation de cet avenant : la fiche et l'espace restent comme avant ; un avenant déjà accepté reste lu tel quel",
   },
   [CLES_EQUIPE.accesDemandesContact]: {
     nom: "Ma page : accès du collaborateur à ses demandes de contact",

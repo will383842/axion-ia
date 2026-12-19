@@ -16,7 +16,7 @@
  *  3. `regimeDemande` : la demande suit-elle un régime ? « garde_v3 » : jamais rendu aujourd'hui (le régime ne vaut
  *     qu'après l'acceptation du nouvel avenant, lot L8). « appel_v4 » : seulement si l'interrupteur
  *     `equipe.appel_reception` est ALLUMÉ (éteint par défaut), l'apporteur est actif et son avenant de l'option d'appel
- *     est en vigueur à la réception ; en erreur, jamais « appel_v4 ».
+ *     est en vigueur à la réception (`avenantAppelEnVigueur`) ; en erreur, jamais « appel_v4 ».
  *
  * Aucun nouveau type de tâche ni nouvelle forme de charge de tâche (deux conteneurs, app et worker, ne servent pas la
  * même version pendant une heure). Idempotent : chaque écriture est conditionnée par l'état de la ligne ; une ligne est
@@ -26,6 +26,11 @@
  * Sans `server-only` : tourne dans le worker.
  */
 import { alerterDemandeNonRappelee } from "@/features/apporteurs-reseau/alerte-telegram";
+import {
+  envoiReussiDansLeJournal,
+  lireNotifieAt,
+} from "@/features/apporteurs-reseau/avenant-page/notification-appel";
+import { VERSION_AVENANT_APPEL } from "@/features/apporteurs-reseau/avenant-page/texte-option-appel";
 import {
   APPEL_ETATS_OCCUPANT,
   memeEntrepriseQueLApporteur,
@@ -121,9 +126,12 @@ function suitLaGarde(r: unknown): boolean {
   return r === "garde_v3" || r === true;
 }
 
-/** Le client dont `regimeDemande` a besoin (global ou transaction). */
+/**
+ * Le client dont `regimeDemande` a besoin (global ou transaction). `teamPageAvenant` et `emailLog` servent à
+ * `avenantAppelEnVigueur` : facultatifs pour les doublures, leur absence rend « pas en vigueur » (fermé).
+ */
 type DbRegime = Pick<typeof prisma, "apporteurReseau" | "apporteurAvenant" | "siteSetting"> &
-  Partial<Pick<typeof prisma, "apporteurReseauRetrait">>;
+  Partial<Pick<typeof prisma, "apporteurReseauRetrait" | "teamPageAvenant" | "emailLog">>;
 
 /** Lecture de l'avenant de l'option d'appel : injectable dans les tests pour éprouver la réception. */
 export type AvenantAppelEnVigueur = (
@@ -133,25 +141,63 @@ export type AvenantAppelEnVigueur = (
 ) => Promise<boolean>;
 
 /**
- * L'avenant de l'option d'appel est-il en vigueur pour cet apporteur à cette date ? UNE seule fonction, FERMÉE par
- * défaut : elle rend toujours `false` pour l'instant. Le marquage réel viendra avec le lot de l'avenant.
- * Ne JAMAIS lire `apporteur_avenants.version_cible` pour cela : cette colonne ne porte qu'un numéro de version du
- * contrat (« 2.8 », « 2.11 »), la règle d'attribution et l'acceptation la comparent à des numéros ; aucune valeur non
- * numérique n'y est admise.
+ * L'avenant de l'option d'appel (`team_page_avenants`, version `option-appel-v1`) est-il en vigueur pour cet
+ * apporteur à `date` ? Vrai SEULEMENT si une ligne de cette version :
+ *  · a été acceptée (`accepte_at` posé) ;
+ *  · a été NOTIFIÉE strictement avant `date` (article 15.1 : `preuve.notifieAt`, ou à défaut le premier envoi
+ *    réussi du journal des e-mails, cf. `notification-appel.ts`) ;
+ *  · n'est pas finie à `date` (statut `retire` avec `retire_at` <= `date`, article 15.4).
+ * Le contrat terminé (`resilie_at` <= `date`) l'arrête aussi ; pendant le préavis, il reste en vigueur
+ * (article 15.5). Toute erreur de lecture, tout délégué absent : faux. Lit UNIQUEMENT par `db` (transaction).
+ * Ne JAMAIS lire `apporteur_avenants.version_cible` pour cela : cette colonne ne porte qu'un numéro de version
+ * du contrat. Ne lit jamais `demandes-page-v1` : les deux avenants sont étanches.
  */
 export async function avenantAppelEnVigueur(
-  _apporteurId: string,
-  _date: Date,
-  _db: DbRegime,
+  apporteurId: string,
+  date: Date,
+  db: DbRegime,
 ): Promise<boolean> {
-  return false;
+  try {
+    if (!(date instanceof Date) || !Number.isFinite(date.getTime())) return false;
+    const avenants = db.teamPageAvenant;
+    if (typeof avenants?.findMany !== "function") return false;
+    const lignes = await avenants.findMany({
+      where: {
+        apporteurId,
+        version: VERSION_AVENANT_APPEL,
+        statut: { in: ["accepte", "retire"] },
+        accepteAt: { not: null, lt: date },
+      },
+      select: { id: true, statut: true, preuve: true, retireAt: true },
+      orderBy: { accepteAt: "asc" },
+    });
+    if (lignes.length === 0) return false;
+    const a = await db.apporteurReseau.findUnique({
+      where: { id: apporteurId },
+      select: { resilieAt: true },
+    });
+    if (!a) return false;
+    if (a.resilieAt && a.resilieAt.getTime() <= date.getTime()) return false;
+    for (const l of lignes) {
+      if (l.statut === "retire" && (!l.retireAt || l.retireAt.getTime() <= date.getTime()))
+        continue;
+      let notifieAt = lireNotifieAt(l.preuve);
+      if (!notifieAt && db.emailLog && typeof db.emailLog.findFirst === "function") {
+        notifieAt = await envoiReussiDansLeJournal(l.id, { emailLog: db.emailLog });
+      }
+      if (notifieAt && notifieAt.getTime() < date.getTime()) return true;
+    }
+    return false;
+  } catch {
+    return false;
+  }
 }
 
 /**
  * Le régime d'une demande reçue à `recueAt`. « appel_v4 » seulement si, ensemble :
  *  · l'interrupteur `equipe.appel_reception` est allumé (clé absente, mal formée ou illisible = éteint = `null`) ;
  *  · l'apporteur est actif : contrat signé et pas retiré du réseau ;
- *  · son avenant de l'option d'appel est en vigueur à la réception (`avenantAppelEnVigueur`, fermée par défaut).
+ *  · son avenant de l'option d'appel est en vigueur à la réception (`avenantAppelEnVigueur`).
  * Toute erreur de lecture rend `null` : fermé, jamais « appel_v4 ».
  * « garde_v3 » n'est jamais rendu ici (aucun écrivain de ce régime n'existe encore).
  */

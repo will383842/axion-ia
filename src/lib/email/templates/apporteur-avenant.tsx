@@ -9,6 +9,13 @@
 // la règle du rendez-vous ni de la bascule des présentations (verrouillé par
 // `apporteur-avenant.spec.tsx`). Un champ inattendu de la charge n'est jamais rendu.
 //
+// Variante « option d'appel » (`avenant: "option-appel-v1"`) de `apporteur-avenant-enregistre` : la
+// notification de l'article 15.1 de l'avenant d'appel, qui CONTIENT la copie de l'avenant accepté
+// (`texteAvenant`). Sans copie lisible, le rendu ÉCHOUE (le job échoue, aucun « envoyé » n'est journalisé,
+// donc l'avenant ne prend pas effet) : un e-mail qui prétendrait joindre une copie absente ne part pas.
+// ⛔ Un worker antérieur à cette variante rendrait le texte de l'avenant 2.8 : l'interrupteur
+// `equipe.avenant_appel` ne s'allume qu'une fois le worker à jour.
+//
 // `gabaritRepli` : tout émetteur de l'un de ces trois noms DOIT poser dans sa charge
 // `gabaritRepli: GABARIT_REPLI_AVENANT`, avec `lien` = le lien personnel de l'espace et
 // `origine: "console"` (le texte du repli ne dit alors rien de faux : « Voici le lien de votre
@@ -32,6 +39,35 @@ interface Payload {
   lienAvenant?: string;
   /** Acceptation enregistrée : date d'effet, déjà en toutes lettres. */
   dateEffet?: string;
+  /** Variante : `"option-appel-v1"` pour l'avenant de l'option d'appel. */
+  avenant?: string;
+  /** Variante option d'appel : le texte REMPLI de l'avenant accepté (copie). */
+  texteAvenant?: string;
+}
+
+/** Valeur de `avenant` qui choisit la variante « option d'appel ». */
+export const VARIANTE_AVENANT_APPEL = "option-appel-v1" as const;
+
+/** Taille maximale de la copie rendue (caractères) ; au-delà, le rendu échoue. */
+export const TAILLE_MAX_COPIE_AVENANT_APPEL = 80_000;
+
+function estVarianteAppel(payload: Record<string, unknown> | undefined): boolean {
+  return payload?.avenant === VARIANTE_AVENANT_APPEL;
+}
+
+/** La copie de l'avenant, en paragraphes ; LÈVE si elle est absente, vide, trop longue ou d'un autre texte. */
+export function copieAvenantAppel(v: unknown): string[] {
+  if (typeof v !== "string" || v.length > TAILLE_MAX_COPIE_AVENANT_APPEL) {
+    throw new Error("copie de l'avenant d'appel illisible");
+  }
+  const t = v.replace(/\r\n?/g, "\n");
+  if (!t.includes("Version du texte : `option-appel-v1`") || t.includes("{{")) {
+    throw new Error("copie de l'avenant d'appel illisible");
+  }
+  return t
+    .split(/\n\s*\n/)
+    .map((x) => x.trim())
+    .filter((x) => x !== "");
 }
 
 /** Chemin exact de la page de l'avenant : `/apporteur/dossier/<id>/<jeton>/avenant`. */
@@ -60,6 +96,16 @@ export const COPY_AVENANT = {
       "Vous pouvez aussi garder votre version actuelle : cela n'a aucune conséquence pour vous.",
     cta: "Voir la mise à jour",
   },
+  enregistreAppel: {
+    subject: "Votre acceptation de l'avenant est enregistrée",
+    title: "Votre acceptation est enregistrée",
+    preview: "L'avenant « option d'appel » prend effet aujourd'hui. Sa copie est dans ce message.",
+    merci:
+      "Nous avons bien enregistré votre acceptation de l'avenant « Demandes reçues par votre page : option d'appel ».",
+    effet:
+      "Il prend effet aujourd'hui, avec ce message. Il s'applique aux demandes reçues après ce message.",
+    copie: "Voici la copie de l'avenant que vous avez accepté :",
+  },
   enregistre: {
     subject: "Votre acceptation est enregistrée",
     title: "Votre acceptation est enregistrée",
@@ -76,7 +122,13 @@ export const COPY_AVENANT = {
 
 export const apporteurAvenantProposeSubject = (): string => COPY_AVENANT.propose.subject;
 export const apporteurAvenantRelanceSubject = (): string => COPY_AVENANT.relance.subject;
-export const apporteurAvenantEnregistreSubject = (): string => COPY_AVENANT.enregistre.subject;
+export const apporteurAvenantEnregistreSubject = (
+  _locale?: Locale,
+  payload?: Record<string, unknown>,
+): string =>
+  estVarianteAppel(payload)
+    ? COPY_AVENANT.enregistreAppel.subject
+    : COPY_AVENANT.enregistre.subject;
 
 const texte = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
 
@@ -150,7 +202,38 @@ export const ApporteurAvenantProposeEmail = (props: Props) => (
 );
 export const ApporteurAvenantRelanceEmail = (props: Props) => <Proposition {...props} relance />;
 
+function AvenantAppelEnregistre({ locale, payload }: Props) {
+  const p = payload as Partial<Payload>;
+  const prenom = texte(p.prenom);
+  const c = COPY_AVENANT.enregistreAppel;
+  // Lève sans copie lisible : l'e-mail ne part pas, l'avenant ne prend pas effet.
+  const paragraphes = copieAvenantAppel(p.texteAvenant);
+  return (
+    <EmailLayout
+      famille="B"
+      preview={c.preview}
+      title={c.title}
+      locale={locale === "fr" ? "fr" : "en"}
+      sansReseauxSociaux
+      signature="fondateur-court"
+    >
+      <Text style={emailStyles.paragraphStyle}>
+        {salutation({ prenom }, locale)} {c.merci}
+      </Text>
+      <Text style={emailStyles.paragraphStyle}>{c.effet}</Text>
+      <Text style={emailStyles.paragraphStyle}>{c.copie}</Text>
+      {paragraphes.map((x, i) => (
+        <Text key={i} style={{ ...emailStyles.paragraphStyle, whiteSpace: "pre-line" }}>
+          {x}
+        </Text>
+      ))}
+    </EmailLayout>
+  );
+}
+
 export function ApporteurAvenantEnregistreEmail({ locale, payload }: Props) {
+  if (estVarianteAppel(payload))
+    return <AvenantAppelEnregistre locale={locale} payload={payload} />;
   const p = payload as Partial<Payload>;
   const prenom = texte(p.prenom);
   const c = COPY_AVENANT.enregistre;
