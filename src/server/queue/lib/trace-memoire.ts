@@ -4,12 +4,16 @@
 // - toutes les 10 s : une mesure (mémoire, files actives) dans le hash Redis
 //   `worker:trace:<nom d'hôte du conteneur>` : une clé PAR conteneur, car pendant une mise en ligne
 //   l'ancien conteneur écrit encore (jusqu'à 10 min) pendant que le nouveau démarre ;
-// - `worker:trace:courant` désigne le conteneur le plus récent (posé au démarrage, jamais par
-//   l'ancien) : l'écran le lit sans parcourir les clés ;
+// - `worker:trace:courant` désigne le conteneur le plus récent (posé au démarrage si aucune trace
+//   n'existe pour cet hôte, ou si la clé est absente ; sans expiration) : l'écran le lit sans
+//   parcourir les clés ;
 // - à l'arrêt : un petit fichier écrit de façon SYNCHRONE dans os.tmpdir() ;
 // - au démarrage suivant : un verdict tiré de la trace de SON hôte, rangé dans la liste Redis
 //   `worker:redemarrages` (20 au plus) et dans une ligne de journal. Pas de trace pour cet hôte =
-//   nouveau conteneur (mise en ligne), aucune conclusion de mort.
+//   nouveau conteneur (mise en ligne), aucune conclusion de mort. Une lecture ÉCHOUÉE (Redis lent
+//   ou absent) n'est jamais prise pour « aucune trace » : le diagnostic est retenté à chaque tick
+//   dès que Redis est prêt, sans aucune mesure ni verdict tant qu'il n'a pas abouti, et le fichier
+//   de sortie (lu une seule fois, gardé en mémoire) n'est supprimé qu'après l'enregistrement.
 //
 // Règles de sûreté (verrouillées par `__tests__/trace-memoire.spec.ts`) :
 // - on n'écrit JAMAIS de variable d'environnement, de message d'erreur ni de pile : seulement un verdict, un NOM d'erreur assaini et des nombres ;
@@ -97,7 +101,7 @@ export interface RedisTrace {
   /** Statut ioredis : seul « ready » autorise une écriture (sinon elle s'empilerait hors ligne). */
   status?: string;
   get(cle: string): Promise<string | null>;
-  set(cle: string, valeur: string, mode: "EX", secondes: number): Promise<unknown>;
+  set(cle: string, valeur: string): Promise<unknown>;
   hset(cle: string, valeurs: Record<string, string>): Promise<unknown>;
   hgetall(cle: string): Promise<Record<string, string> | null>;
   expire(cle: string, secondes: number): Promise<unknown>;
@@ -349,41 +353,83 @@ const redisPret = (r: RedisTrace | null): r is RedisTrace => !!r && r.status ===
 
 // ── Redis (toujours borné dans le temps, toujours avalé) ──────────────────────────────────
 
-function avecDelai<T>(p: Promise<T>, ms = DELAI_REDIS_MS): Promise<T | null> {
+type Lecture<T> = { ok: true; valeur: T } | { ok: false };
+
+/** Borne dans le temps ET distingue l'échec (délai, rejet) d'une valeur vide. */
+function lireBorne<T>(p: Promise<T>, ms = DELAI_REDIS_MS): Promise<Lecture<T>> {
   return new Promise((resolve) => {
-    const minuteur = setTimeout(() => resolve(null), ms);
+    const minuteur = setTimeout(() => resolve({ ok: false }), ms);
     minuteur.unref?.();
     p.then(
-      (v) => {
+      (valeur) => {
         clearTimeout(minuteur);
-        resolve(v);
+        resolve({ ok: true, valeur });
       },
       () => {
         clearTimeout(minuteur);
-        resolve(null);
+        resolve({ ok: false });
       },
     );
   });
+}
+
+function avecDelai<T>(p: Promise<T>, ms = DELAI_REDIS_MS): Promise<T | null> {
+  return lireBorne(p, ms).then((l) => (l.ok ? l.valeur : null));
+}
+
+/** Ce que le processus lit UNE fois au démarrage, avant d'écrire quoi que ce soit. */
+export interface EntreeDemarrage {
+  sortie: SortieFichier | null;
+  /** Compteur oom_kill du cgroup au démarrage. */
+  oomApres: number | null;
+}
+
+export function lireEntreeDemarrage(cgroup: () => CgroupLu = () => lireCgroup()): EntreeDemarrage {
+  let oomApres: number | null = null;
+  try {
+    oomApres = cgroup().oomKill;
+  } catch {
+    oomApres = null;
+  }
+  return { sortie: lireSortie(), oomApres };
 }
 
 export interface OptionsDiagnostic {
   maintenant?: Date;
   hote?: string;
   cgroup?: () => CgroupLu;
+  /** Lecture déjà faite au démarrage (sinon lue à la création). */
+  entree?: EntreeDemarrage;
 }
 
-/** Diagnostic au démarrage : lit, tranche, enregistre. Ne lève jamais. */
-export async function diagnostiquerRedemarrage(
-  redis: RedisTrace | null,
-  opts: OptionsDiagnostic = {},
-): Promise<Redemarrage | null> {
-  try {
+export interface Diagnostic {
+  /** Une tentative ; true quand tout est enregistré. Ne lève jamais. */
+  essayer(redis: RedisTrace | null): Promise<boolean>;
+  /** true : verdict enregistré (liste, courant) et fichier de sortie supprimé. */
+  readonly fait: boolean;
+  /** Verdict calculé, null tant que la trace n'a pas été réellement lue. */
+  readonly redemarrage: Redemarrage | null;
+}
+
+/**
+ * Diagnostic au démarrage, avec état : lit, tranche, enregistre, chaque étape une seule fois,
+ * même si les tentatives se répètent. Le premier `hgetall` est aussi ce qui ouvre la connexion
+ * (client en lazyConnect) ; les écritures attendent le statut « ready ».
+ */
+export function creerDiagnostic(opts: OptionsDiagnostic = {}): Diagnostic {
+  const hote = opts.hote ?? nomHote();
+  const entree = opts.entree ?? lireEntreeDemarrage(opts.cgroup);
+  let redemarrage: Redemarrage | null = null;
+  let aUneTrace = false;
+  let enregistre = false;
+  let fait = false;
+
+  const construire = (h: Record<string, string> | null): Redemarrage => {
     const maintenant = opts.maintenant ?? new Date();
-    const hote = opts.hote ?? nomHote();
-    const sortie = lireSortie();
-    const h = redis ? await avecDelai(redis.hgetall(cleDeLHote(hote))) : null;
     const derniere = hashVersMesure(h);
+    aUneTrace = derniere !== null;
     const arret = h?.["arret"];
+    const sortie = entree.sortie;
     const signal: "SIGTERM" | "SIGINT" | null =
       arret === "SIGTERM" || arret === "SIGINT"
         ? arret
@@ -391,7 +437,7 @@ export async function diagnostiquerRedemarrage(
           ? sortie.signal
           : null;
     const avant = derniere?.oomKill ?? null;
-    const apres = (opts.cgroup ?? (() => lireCgroup()))().oomKill;
+    const apres = entree.oomApres;
     const oomProuve = avant !== null && apres !== null && apres > avant;
     const { type, detail } = calculerVerdict({
       sortie,
@@ -399,16 +445,14 @@ export async function diagnostiquerRedemarrage(
       oomProuve,
       derniereMesure: derniere,
     });
-    const verdict = libelleVerdict(type, detail);
-    const age = derniere
-      ? Math.max(0, Math.round((maintenant.getTime() - Date.parse(derniere.t)) / 1000))
-      : null;
-    const entree: Redemarrage = {
+    return {
       t: maintenant.toISOString(),
       type,
-      verdict,
+      verdict: libelleVerdict(type, detail),
       detail,
-      ageTraceS: age,
+      ageTraceS: derniere
+        ? Math.max(0, Math.round((maintenant.getTime() - Date.parse(derniere.t)) / 1000))
+        : null,
       mesure: derniere
         ? {
             rss: derniere.rss,
@@ -422,20 +466,56 @@ export async function diagnostiquerRedemarrage(
           }
         : null,
     };
-    console.warn(`[worker] redémarrage précédent : ${verdict}`);
-    supprimerFichiers();
-    if (redisPret(redis)) {
-      await avecDelai(
-        (async () => {
-          await redis.lpush(CLE_REDEMARRAGES, JSON.stringify(entree));
-          await redis.ltrim(CLE_REDEMARRAGES, 0, MAX_REDEMARRAGES - 1);
-          await redis.expire(CLE_REDEMARRAGES, EXPIRATION_REDEMARRAGES_S);
-          // Posé par le nouveau conteneur seulement : l'ancien n'écrit que sa propre clé.
-          await redis.set(CLE_COURANT, hote, "EX", EXPIRATION_TRACE_S);
-        })(),
-      );
-    }
-    return entree;
+  };
+
+  return {
+    get fait() {
+      return fait;
+    },
+    get redemarrage() {
+      return redemarrage;
+    },
+    async essayer(redis) {
+      if (fait) return true;
+      try {
+        if (!redemarrage) {
+          if (!redis) return false;
+          const lu = await lireBorne(redis.hgetall(cleDeLHote(hote)));
+          if (!lu.ok) return false; // lecture échouée : ni verdict, ni journal, ni écriture
+          redemarrage = construire(lu.valeur);
+          console.warn(`[worker] redémarrage précédent : ${redemarrage.verdict}`);
+        }
+        if (!redisPret(redis)) return false;
+        if (!enregistre) {
+          await redis.lpush(CLE_REDEMARRAGES, JSON.stringify(redemarrage));
+          enregistre = true; // une seule fois, quoi qu'il arrive ensuite
+          supprimerFichiers();
+        }
+        await redis.ltrim(CLE_REDEMARRAGES, 0, MAX_REDEMARRAGES - 1);
+        await redis.expire(CLE_REDEMARRAGES, EXPIRATION_REDEMARRAGES_S);
+        // « courant » : seulement pour un conteneur sans trace, ou si la clé est absente. Un
+        // ancien conteneur qui redémarre (trace existante) ne reprend pas la main.
+        if (!aUneTrace || (await redis.get(CLE_COURANT)) === null) {
+          await redis.set(CLE_COURANT, hote);
+        }
+        fait = true;
+        return true;
+      } catch {
+        return false;
+      }
+    },
+  };
+}
+
+/** Diagnostic en une tentative (null : trace non lue, rien d'inventé ni d'écrit). */
+export async function diagnostiquerRedemarrage(
+  redis: RedisTrace | null,
+  opts: OptionsDiagnostic = {},
+): Promise<Redemarrage | null> {
+  try {
+    const d = creerDiagnostic(opts);
+    await d.essayer(redis);
+    return d.redemarrage;
   } catch {
     return null;
   }
@@ -536,51 +616,74 @@ export function demarrerTraceMemoire(
         heure: new Date().toISOString(),
       });
 
-    // Le diagnostic lit les fichiers AVANT que ce processus n'en écrive : exécuté d'abord, sans
-    // bloquer le démarrage (Redis borné à 2 s). La mesure périodique ne démarre qu'après.
+    // Fichier de sortie et oom_kill : lus UNE fois, avant toute écriture de ce processus, et gardés
+    // en mémoire (le fichier n'est supprimé qu'après l'enregistrement du verdict).
+    const diag = creerDiagnostic({ hote, entree: lireEntreeDemarrage(cgroup) });
+    let diagEnCours = false;
+    const essayerDiagnostic = async () => {
+      if (diag.fait || diagEnCours) return;
+      diagEnCours = true;
+      try {
+        await diag.essayer(redis);
+      } finally {
+        diagEnCours = false;
+      }
+      // Un arrêt demandé pendant l'attente n'avait rien écrit : on le consigne maintenant.
+      if (diag.fait && etat.signal) ecrireSortie(null);
+    };
+
+    const tick = () => {
+      // Redis pas prêt : on saute plutôt que d'empiler dans la file hors ligne.
+      if (!redisPret(redis)) return;
+      // Trace précédente pas encore lue/enregistrée : on la retente, et AUCUNE mesure (elle
+      // écraserait la trace de la mort précédente).
+      if (!diag.fait) {
+        void essayerDiagnostic();
+        return;
+      }
+      if (ecritureEnCours) return;
+      ecritureEnCours = true;
+      const r = redis;
+      const files = [...actifs.entries()]
+        .filter(([, n]) => n > 0)
+        .map(([nom]) => nom)
+        .sort();
+      void avecDelai(
+        (async () => {
+          await r.hset(cleDeLHote(hote), mesureVersHash(mesurer(files, cgroup), etat.signal ?? ""));
+          await r.expire(cleDeLHote(hote), EXPIRATION_TRACE_S);
+        })(),
+      ).finally(() => {
+        ecritureEnCours = false;
+      });
+    };
+
+    // Jamais d'attente de Redis au démarrage : tout est en tâche de fond. Le premier `hgetall`
+    // (dans le diagnostic) ouvre la connexion paresseuse ; les ticks retentent ensuite.
+    minuteur = setInterval(tick, opts.intervalleMs ?? INTERVALLE_MESURE_MS);
+    minuteur.unref();
     void (async () => {
       if (opts.redis === undefined) {
         try {
-          // Connexion unique et paresseuse (lazyConnect), déjà utilisée par le worker.
           redis = (await import("@/lib/redis")).redis as unknown as RedisTrace;
         } catch {
           redis = null;
         }
       }
-      await diagnostiquerRedemarrage(redis, { hote, cgroup });
-      if (arrete) return;
-      const tick = () => {
-        // Redis pas prêt : on saute la mesure plutôt que de l'empiler dans la file hors ligne.
-        if (ecritureEnCours || !redisPret(redis)) return;
-        ecritureEnCours = true;
-        const r = redis;
-        const files = [...actifs.entries()]
-          .filter(([, n]) => n > 0)
-          .map(([nom]) => nom)
-          .sort();
-        void avecDelai(
-          (async () => {
-            await r.hset(
-              cleDeLHote(hote),
-              mesureVersHash(mesurer(files, cgroup), etat.signal ?? ""),
-            );
-            await r.expire(cleDeLHote(hote), EXPIRATION_TRACE_S);
-          })(),
-        ).finally(() => {
-          ecritureEnCours = false;
-        });
-      };
-      tick();
-      minuteur = setInterval(tick, opts.intervalleMs ?? INTERVALLE_MESURE_MS);
-      minuteur.unref();
+      await essayerDiagnostic();
+      if (!arrete) tick();
     })().catch(() => undefined);
 
-    const surExit = (code: number) => ecrireSortie(code);
+    // Tant que la trace précédente n'est pas enregistrée, on n'écrit pas le fichier de sortie :
+    // il écraserait ce qu'on n'a pas encore pu lire.
+    const surExit = (code: number) => {
+      if (diag.fait) ecrireSortie(code);
+    };
     process.on("exit", surExit);
     // `uncaughtExceptionMonitor` observe sans changer le comportement (le processus plante comme avant).
     const surErreur = (err: unknown) => {
       etat.erreur = assainirNomErreur((err as { name?: unknown } | null)?.name);
-      ecrireSortie(null);
+      if (diag.fait) ecrireSortie(null);
     };
     process.on("uncaughtExceptionMonitor", surErreur);
 
@@ -603,6 +706,8 @@ export function demarrerTraceMemoire(
       signalerArret(signal) {
         try {
           etat.signal = /^SIG[A-Z0-9]{1,10}$/.test(signal) ? signal : null;
+          // Diagnostic en attente : ni fichier ni marqueur Redis (trace précédente non lue).
+          if (!diag.fait) return;
           ecrireSortie(null);
           if (redisPret(redis) && etat.signal) {
             // Au cas où le conteneur est recréé (fichiers perdus) : marqueur dans la clé de CE

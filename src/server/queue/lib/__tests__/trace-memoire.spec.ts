@@ -238,9 +238,152 @@ describe("deux conteneurs pendant une mise en ligne", () => {
     p.signalerArret("SIGTERM");
     await new Promise((res) => setTimeout(res, 40));
     expect(r.hash("hote-a")["arret"]).toBe("SIGTERM");
-    r.magasin.hashes.get(cleDeLHote("hote-a"))!["arret"] = "RESTE";
-    p.signalerArret("SIGTERM");
     p.arreter();
+  });
+
+  it("arret réécrit : la mesure seule, sans signalerArret, vide un ancien SIGTERM", async () => {
+    const r = doublureRedis({ trace: mesureVersHash(mesure(), "SIGTERM") });
+    const p = demarrerTraceMemoire({
+      forcer: true,
+      redis: r,
+      hote: "hote-a",
+      cgroup: cgSans,
+      intervalleMs: 5,
+    });
+    await new Promise((res) => setTimeout(res, 60));
+    p.arreter();
+    expect(r.hash("hote-a")["arret"]).toBe("");
+    expect(r.liste()).toHaveLength(1);
+    expect(JSON.parse(r.liste()[0]!).type).toBe("sigterm");
+  });
+
+  it("A redémarre après B : « courant » reste B (diagnostic de A réellement appelé)", async () => {
+    const magasin = nouveauMagasin();
+    magasin.hashes.set(cleDeLHote("hote-a"), mesureVersHash(mesure(), ""));
+    magasin.chaines.set(CLE_COURANT, "hote-b");
+    const e = await D(doublureRedis({ magasin }), { hote: "hote-a" });
+    expect(e?.type).toBe("tue-memoire-basse");
+    expect(magasin.chaines.get(CLE_COURANT)).toBe("hote-b");
+  });
+
+  it("trace existante mais « courant » absent : posé ; sans expiration", async () => {
+    const magasin = nouveauMagasin();
+    magasin.hashes.set(cleDeLHote("hote-a"), mesureVersHash(mesure(), ""));
+    const r = doublureRedis({ magasin });
+    await D(r, { hote: "hote-a" });
+    expect(magasin.chaines.get(CLE_COURANT)).toBe("hote-a");
+    expect(r.appels).toContainEqual(["set", CLE_COURANT, "hote-a"]);
+  });
+});
+
+describe("Redis lent au démarrage", () => {
+  it("connecting puis ready après 2 s : verdict unique, courant posé, aucune mesure avant la lecture", async () => {
+    vi.useFakeTimers();
+    const magasin = nouveauMagasin();
+    // Mémoire à 95 % de la limite : « tué sans trace, mémoire proche de la limite ».
+    magasin.hashes.set(
+      cleDeLHote("hote-a"),
+      mesureVersHash(mesure({ cgCourant: 0.95 * 1073741824 })),
+    );
+    const r = doublureRedis({ magasin, status: "connecting" });
+    const lecture = r.hgetall.bind(r);
+    // Redis lent : la lecture n'aboutit qu'une fois la connexion prête (au bout de 3 s).
+    r.hgetall = async (c) => {
+      if (r.status !== "ready") await new Promise((res) => setTimeout(res, 3000));
+      return lecture(c);
+    };
+    ecrire("axion-worker-sortie.json", { code: 7, erreur: null, signal: null, heure: "x" });
+    const p = demarrerTraceMemoire({
+      forcer: true,
+      redis: r,
+      hote: "hote-a",
+      cgroup: cgSans,
+      intervalleMs: 100,
+    });
+    await vi.advanceTimersByTimeAsync(2500); // la première lecture a expiré (2 s)
+    expect(console.warn).not.toHaveBeenCalled();
+    expect(readdirSync(dossier)).toHaveLength(1); // fichier gardé
+    expect(r.appels.filter((a) => ECRITURES.includes(String(a[0])))).toEqual([]);
+    r.status = "ready";
+    await vi.advanceTimersByTimeAsync(5000);
+    p.arreter();
+    expect(r.liste()).toHaveLength(1);
+    expect(JSON.parse(r.liste()[0]!).type).toBe("sortie-code");
+    expect(console.warn).toHaveBeenCalledTimes(1);
+    expect(magasin.chaines.get(CLE_COURANT)).toBe("hote-a");
+    expect(readdirSync(dossier)).toEqual([]);
+    const premierHset = r.appels.findIndex((a) => a[0] === "hset");
+    const dernierLpush = r.appels.findIndex((a) => a[0] === "lpush");
+    expect(premierHset).toBeGreaterThan(dernierLpush);
+  });
+
+  it("trace à 95 % de la limite : verdict « mémoire haute » enregistré une seule fois", async () => {
+    vi.useFakeTimers();
+    const magasin = nouveauMagasin();
+    magasin.hashes.set(
+      cleDeLHote("hote-a"),
+      mesureVersHash(mesure({ cgCourant: 0.95 * 1073741824 })),
+    );
+    const r = doublureRedis({ magasin, status: "connecting" });
+    const p = demarrerTraceMemoire({
+      forcer: true,
+      redis: r,
+      hote: "hote-a",
+      cgroup: cgSans,
+      intervalleMs: 100,
+    });
+    await vi.advanceTimersByTimeAsync(500);
+    expect(r.liste()).toHaveLength(0);
+    expect(r.appels.some((a) => a[0] === "hset")).toBe(false);
+    r.status = "ready";
+    await vi.advanceTimersByTimeAsync(1000);
+    p.arreter();
+    expect(r.liste()).toHaveLength(1);
+    expect(JSON.parse(r.liste()[0]!).type).toBe("tue-memoire-haute");
+  });
+
+  it("set courant échoue après lpush : le verdict n'est pas enregistré deux fois", async () => {
+    vi.useFakeTimers();
+    const r = doublureRedis();
+    const set = r.set.bind(r);
+    let essais = 0;
+    r.set = async (c, v) => {
+      if (++essais === 1) throw new Error("coupure");
+      return set(c, v);
+    };
+    const p = demarrerTraceMemoire({
+      forcer: true,
+      redis: r,
+      hote: "hote-a",
+      cgroup: cgSans,
+      intervalleMs: 100,
+    });
+    await vi.advanceTimersByTimeAsync(1000);
+    p.arreter();
+    expect(r.appels.filter((a) => a[0] === "lpush")).toHaveLength(1);
+    expect(r.magasin.chaines.get(CLE_COURANT)).toBe("hote-a");
+  });
+
+  it("arrêt demandé pendant l'attente : la trace précédente n'est pas écrasée", async () => {
+    vi.useFakeTimers();
+    const magasin = nouveauMagasin();
+    magasin.hashes.set(cleDeLHote("hote-a"), mesureVersHash(mesure(), ""));
+    const r = doublureRedis({ magasin, status: "connecting" });
+    const p = demarrerTraceMemoire({
+      forcer: true,
+      redis: r,
+      hote: "hote-a",
+      cgroup: cgSans,
+      intervalleMs: 100,
+    });
+    ecrire("axion-worker-sortie.json", { code: 9, erreur: null, signal: null, heure: "ancien" });
+    p.signalerArret("SIGTERM");
+    await vi.advanceTimersByTimeAsync(500);
+    p.arreter();
+    expect(JSON.parse(readFileSync(join(dossier, "axion-worker-sortie.json"), "utf8")).code).toBe(
+      9,
+    );
+    expect(magasin.hashes.get(cleDeLHote("hote-a"))!["arret"]).toBe("");
   });
 });
 
@@ -284,19 +427,34 @@ describe("mémoire du conteneur", () => {
 });
 
 describe("pannes avalées", () => {
-  it("Redis qui lève : verdict rendu, aucune exception", async () => {
-    const cassee = new Proxy({}, { get: () => () => Promise.reject(new Error("ECONNREFUSED")) });
+  it("Redis qui lève : aucun verdict inventé, aucune écriture, fichier gardé", async () => {
+    ecrire("axion-worker-sortie.json", { code: 3, erreur: null, signal: null, heure: "x" });
+    const appels: string[] = [];
+    const cassee = new Proxy(
+      {},
+      {
+        get: (_, nom) => () => {
+          appels.push(String(nom));
+          return Promise.reject(new Error("ECONNREFUSED"));
+        },
+      },
+    );
     const e = await D(cassee as unknown as RedisTrace);
-    expect(e?.verdict).toBe("nouveau conteneur (mise en ligne)");
+    expect(e).toBeNull();
+    expect(console.warn).not.toHaveBeenCalled();
+    expect(appels.filter((n) => ["hset", "set", "lpush"].includes(n))).toEqual([]);
+    expect(readdirSync(dossier)).toHaveLength(1);
   });
 
-  it("Redis qui ne répond jamais : borné à 2 s", async () => {
+  it("Redis qui ne répond jamais : borné à 2 s, rien d'inventé ni d'écrit, fichier gardé", async () => {
     vi.useFakeTimers();
+    ecrire("axion-worker-sortie.json", { code: 3, erreur: null, signal: null, heure: "x" });
     const muette = new Proxy({}, { get: () => () => new Promise(() => undefined) });
     const p = D(muette as unknown as RedisTrace);
     await vi.advanceTimersByTimeAsync(2100);
-    await vi.advanceTimersByTimeAsync(2100);
-    expect((await p)?.type).toBe("nouveau-conteneur");
+    expect(await p).toBeNull();
+    expect(console.warn).not.toHaveBeenCalled();
+    expect(readdirSync(dossier)).toHaveLength(1);
   });
 
   it("démarrage avec Redis en panne : poignée rendue, rien ne lève", async () => {
