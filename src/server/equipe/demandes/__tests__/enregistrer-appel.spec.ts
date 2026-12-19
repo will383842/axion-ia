@@ -32,7 +32,6 @@ vi.mock("@/lib/prisma", () => ({
     teamMemberEvent: { create: h.evenement },
     teamPageAvenant: { findFirst: h.avenantPage },
     apporteurReseau: { findUnique: h.apporteur },
-    apporteurAvenant: { findFirst: h.avenantAppel },
     apporteurReseauRetrait: { findFirst: h.retrait },
   },
 }));
@@ -51,11 +50,17 @@ vi.mock("@/server/email/opposition", () => ({ estOpposee: h.opposee }));
 vi.mock("../entreprise-libre", () => ({ entrepriseLibre: h.libre }));
 vi.mock("../informer", () => ({ informerCollaborateur: h.informer }));
 vi.mock("../fenetre", () => ({ reprendreSansFenetre: h.reprise }));
-// `regimeDemande` reste le vrai ; seule la pose de l'offre est doublée.
-vi.mock("../garde", async (orig) => ({
-  ...(await orig<typeof import("../garde")>()),
-  poserGarde: h.poser,
-}));
+// `regimeDemande` reste le vrai, avec la lecture de l'avenant injectée (la vraie est fermée par défaut) ;
+// seule la pose de l'offre est doublée.
+vi.mock("../garde", async (orig) => {
+  const vrai = await orig<typeof import("../garde")>();
+  return {
+    ...vrai,
+    regimeDemande: (a: string | null | undefined, d: Date, db?: never) =>
+      vrai.regimeDemande(a, d, db, async (...x) => Boolean(await h.avenantAppel(...x))),
+    poserGarde: h.poser,
+  };
+});
 vi.mock("../garde-occupation", () => ({ occupeeParUnAutre: async () => false }));
 vi.mock("../rappel-garde", () => ({ apporteursAvecRappel: async () => [] }));
 vi.mock("../emails-garde", () => ({ envoyerEmailApporteurGarde: vi.fn() }));
@@ -122,8 +127,7 @@ describe("réception sous régime appel_v4", () => {
   it("allumé, avenant signé avant la réception : la ligne naît « appel_v4 » et la pose reçoit le régime de la ligne", async () => {
     await enregistrerDemandePage(args(), MAINTENANT);
     expect(donneesCreees()).toMatchObject({ regime: "appel_v4", informe: "avec_coordonnees" });
-    const where = h.avenantAppel.mock.calls[0]![0].where;
-    expect(where.accepteAt).toEqual({ not: null, lt: MAINTENANT });
+    expect(h.avenantAppel.mock.calls[0]!.slice(0, 2)).toEqual([expect.any(String), MAINTENANT]);
     expect(h.poser.mock.calls[0]![0]).toMatchObject({
       id: "demande-1",
       regime: "appel_v4",

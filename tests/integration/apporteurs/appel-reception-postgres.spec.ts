@@ -264,6 +264,8 @@ describe.skipIf(!jetable)("réception appel_v4 sur Postgres réel", () => {
       });
       const r = await recevoir({ siren: S6, siret: `${S6}00011` });
       expect(r.issue.statut).toBe("prise_en_charge");
+      // Motif dédié : aucune offre n'a existé, ce n'est pas une offre caduque.
+      expect((await ligne(r.id)).repriseMotif).toBe("occupee_a_reception");
       expect(await prisma.priseEnChargeSociete.count({ where: { siren: S6 } })).toBe(1);
     });
 
@@ -271,6 +273,7 @@ describe.skipIf(!jetable)("réception appel_v4 sur Postgres réel", () => {
       const lui = await apporteurAvecSiren(S7);
       const r = await recevoir({ siren: S7, siret: `${S7}00018`, apporteurId: lui });
       expect(r.issue.statut).toBe("prise_en_charge");
+      expect((await ligne(r.id)).repriseMotif).toBe("occupee_a_reception");
       const sans = await apporteurAvecSiren(null);
       const v = await recevoir({ siren: null, siret: null, apporteurId: sans });
       expect(v.issue.statut).toBe("garde");
@@ -281,6 +284,35 @@ describe.skipIf(!jetable)("réception appel_v4 sur Postgres réel", () => {
     it("interrupteur éteint au moment de la pose : échec fermé, la demande va à l'équipe, aucune offre", async () => {
       await interrupteur(false);
       const r = await recevoir({ siren: "123456782", siret: "12345678200010" });
+      expect(r.issue.statut).toBe("prise_en_charge");
+      expect((await ligne(r.id)).gardeJusquAt).toBeNull();
+    });
+
+    it("beaucoup d'établissements sur le même SIREN : l'offre du même établissement n'est pas manquée (filtre en base)", async () => {
+      const siren = "552081317";
+      const siret = `${siren}00040`;
+      const autres = await apporteurAvecSiren(null);
+      for (let i = 0; i < 105; i++)
+        await semer({
+          siren,
+          siret: `${siren}${String(100 + i).padStart(5, "0")}`.slice(0, 14),
+          etat: "option",
+          apporteurId: autres,
+        });
+      await semer({ siren, siret, etat: "option", apporteurId: autres });
+      const r = await recevoir({ siren, siret });
+      expect(r.issue.statut).toBe("prise_en_charge");
+    });
+
+    it("interrupteur éteint SANS vider le cache : la pose le relit dans la transaction et rend la demande à l'équipe", async () => {
+      const { interrupteurEquipeActif, CLES_EQUIPE } =
+        await import("@/server/equipe/interrupteurs");
+      expect(await interrupteurEquipeActif(CLES_EQUIPE.appelReception, prisma)).toBe(true); // met le cache à « allumé »
+      await prisma.siteSetting.update({
+        where: { key: CLE },
+        data: { value: { actif: false, depuis: null } },
+      });
+      const r = await recevoir({ siren: "732829320", siret: "73282932000074" });
       expect(r.issue.statut).toBe("prise_en_charge");
       expect((await ligne(r.id)).gardeJusquAt).toBeNull();
     });
@@ -313,6 +345,94 @@ describe.skipIf(!jetable)("réception appel_v4 sur Postgres réel", () => {
       const l = await ligne(id);
       expect(l.regime).toBe("garde_v3");
       expect(l.promesseClientAt).toBeInstanceOf(Date);
+    });
+  });
+
+  describe("passerGardes : ligne appel_v4 dont l'offre n'a pas été posée", () => {
+    const MAINTENANT = new Date("2026-12-21T10:00:00.000Z");
+    const vieille = async (id: string) =>
+      prisma.teamMemberDemande.update({
+        where: { id },
+        data: { creeAt: new Date("2026-12-21T09:00:00.000Z") },
+      });
+    const dep = () => ({
+      envoyer: vi.fn(async () => ""),
+      alerter: vi.fn(async () => undefined),
+      priseEnCharge: vi.fn(async () => ({ ok: true as const })),
+    });
+
+    for (const allume of [true, false]) {
+      it(`reprise au passage suivant, interrupteur des gardes ${allume ? "allumé" : "éteint"}, alerte interne seule`, async () => {
+        if (allume) {
+          await prisma.siteSetting.upsert({
+            where: { key: "equipe.garde_demandes" },
+            create: {
+              key: "equipe.garde_demandes",
+              value: { actif: true, depuis: "2026-12-01T00:00:00.000Z" },
+            },
+            update: { value: { actif: true, depuis: "2026-12-01T00:00:00.000Z" } },
+          });
+          (await import("@/server/equipe/interrupteurs")).viderCacheInterrupteursEquipe();
+        } else await interrupteurGardeEteint();
+        const id = await semer({ siren: null });
+        await vieille(id);
+        const d = dep();
+        await g.passerGardes(MAINTENANT, prisma, d as never);
+        const l = await ligne(id);
+        expect(l.repriseAt).toBeInstanceOf(Date);
+        expect(l.regime).toBe("appel_v4");
+        expect(d.envoyer).not.toHaveBeenCalled();
+        expect(
+          d.alerter.mock.calls.filter(
+            (c: unknown[]) => (c[0] as { demandeId?: string } | undefined)?.demandeId === id,
+          ),
+        ).toHaveLength(1);
+        await interrupteurGardeEteint();
+      });
+    }
+
+    it("panne de pose : la pose échoue, la ligne reste sans heure limite, le passage suivant la rend à l'équipe", async () => {
+      const id = await semer({ siren: S1, siret: `${S1}00011` });
+      await vieille(id);
+      const enPanne = new Proxy(prisma, {
+        get: (cible, nom) =>
+          nom === "$transaction"
+            ? async () => {
+                throw new Error("base indisponible");
+              }
+            : Reflect.get(cible, nom),
+      }) as typeof prisma;
+      await g
+        .poserGarde(
+          {
+            id,
+            memberId: randomUUID(),
+            apporteurId: randomUUID(),
+            siren: S1,
+            siret: `${S1}00011`,
+            regime: "appel_v4",
+          },
+          RECUE,
+          null,
+          enPanne,
+        )
+        .catch(() => undefined);
+      expect((await ligne(id)).gardeJusquAt).toBeNull();
+      const d = dep();
+      await g.passerGardes(MAINTENANT, prisma, d as never);
+      expect((await ligne(id)).repriseAt).toBeInstanceOf(Date);
+      expect(
+        d.alerter.mock.calls.filter(
+          (c: unknown[]) => (c[0] as { demandeId?: string } | undefined)?.demandeId === id,
+        ),
+      ).toHaveLength(1);
+    });
+
+    it("une option ouverte (appel_etat posé) n'est jamais prise pour une orpheline", async () => {
+      const id = await semer({ siren: null, etat: "option" });
+      await vieille(id);
+      await g.passerGardes(MAINTENANT, prisma, dep() as never);
+      expect((await ligne(id)).repriseAt).toBeNull();
     });
   });
 

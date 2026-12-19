@@ -18,7 +18,9 @@ export type MotifReprise =
   | "indisponible"
   | "fausse_declaration"
   // Doublon clos par la garde (`MOTIF_DOUBLON_CLOS`, garde-repository.ts).
-  | "garde_doublon_clos";
+  | "garde_doublon_clos"
+  // Régime appel : entreprise déjà occupée à la réception, demande rendue à l'équipe (`MOTIF_OCCUPEE_A_LA_RECEPTION`).
+  | "occupee_a_reception";
 
 /**
  * Motifs d'arrêt des relances (`relancesMotif`) : la seule liste de référence. Colonne texte libre,

@@ -121,6 +121,8 @@ export async function offreOuOptionOuverte(
       regime: { in: regimes },
       repriseAt: null,
       siren,
+      // Un établissement précis ne dispute que son SIRET : filtré en base (la lecture est bornée à 100 lignes).
+      ...(moi.siret !== null ? { siret: moi.siret } : {}),
       OR: [
         { promesseClientAt: { not: null }, gardeJusquAt: { gt: e.maintenant } },
         { regime: REGIME_APPEL_V4, appelEtat: { in: [...APPEL_ETATS_OCCUPANT] } },

@@ -60,6 +60,7 @@ type Ligne = {
   repriseMotif: string | null;
   reprisePar: string | null;
   creeAt: Date;
+  appelEtat?: string | null;
 };
 
 const LIMITE = new Date("2026-12-16T17:00:00.000Z"); // 18 h 00 à Paris
@@ -86,6 +87,7 @@ function ligne(p: Partial<Ligne> = {}): Ligne {
     repriseMotif: null,
     reprisePar: null,
     creeAt: new Date("2026-12-16T10:00:00.000Z"),
+    appelEtat: null,
     ...p,
   };
 }
@@ -94,7 +96,8 @@ function colle(l: Ligne, where: Record<string, unknown>): boolean {
   return Object.entries(where).every(([k, v]) => {
     const x = (l as Record<string, unknown>)[k];
     if (v !== null && typeof v === "object" && !(v instanceof Date)) {
-      const o = v as { gt?: Date; lte?: Date; not?: unknown };
+      const o = v as { gt?: Date; lte?: Date; not?: unknown; in?: unknown[] };
+      if (o.in) return o.in.includes(x);
       if (o.gt) return x instanceof Date && x.getTime() > o.gt.getTime();
       if (o.lte) return x instanceof Date && x.getTime() <= o.lte.getTime();
       if ("not" in o) return x !== o.not;
@@ -746,6 +749,33 @@ describe("C3 : sous régime, l'interrupteur éteint ou illisible échoue FERMÉ 
     expect(d.alerter).toHaveBeenCalledTimes(1);
     // Idempotent.
     expect((await passerGardes(apres, db(), d)).reprises).toBe(0);
+  });
+
+  it("une ligne appel_v4 sans heure limite ni état est reprise comme une orpheline, interrupteur allumé ou éteint", async () => {
+    for (const allume of [true, false]) {
+      etat.allume = allume;
+      h.lignes = [ligne({ regime: "appel_v4", gardeJusquAt: null, promesseClientAt: null })];
+      const d = dep();
+      const r = await passerGardes(new Date("2026-12-16T17:30:00.000Z"), db(), d);
+      expect(r.reprises).toBe(1);
+      expect(h.lignes[0]!.repriseAt).not.toBeNull();
+      expect(d.envoyer).not.toHaveBeenCalled();
+      expect(d.alerter).toHaveBeenCalledTimes(1);
+    }
+  });
+
+  it("une ligne appel_v4 avec un état d'option n'est jamais prise pour une orpheline", async () => {
+    h.lignes = [
+      ligne({
+        regime: "appel_v4",
+        gardeJusquAt: null,
+        promesseClientAt: null,
+        appelEtat: "option",
+      }),
+    ];
+    const r = await passerGardes(new Date("2026-12-16T17:30:00.000Z"), db(), dep());
+    expect(r.reprises).toBe(0);
+    expect(h.lignes[0]!.repriseAt).toBeNull();
   });
 
   it("avant 10 minutes, la ligne sans offre n'est pas touchée (la pose suit la création)", async () => {

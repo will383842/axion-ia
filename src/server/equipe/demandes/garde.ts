@@ -46,13 +46,17 @@ import { heureLimiteGarde, heureRappelAvant, promesseClient } from "@/lib/equipe
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { SITE_URL } from "@/lib/site-url";
-import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
+import { CLES_EQUIPE, interrupteurEquipeActif, lireValeur } from "@/server/equipe/interrupteurs";
 
 import { envoyerEmailApporteurGarde } from "./emails-garde";
 import { occupeeParUnAutre } from "./garde-occupation";
-import { soumissionsDeTest } from "./garde-test";
 import { libelleDate, libelleLimite } from "./garde-libelles";
-import { MOTIF_DOUBLON_CLOS, MOTIF_OFFRE_CADUQUE, REGIME_GARDE } from "./garde-repository";
+import {
+  MOTIF_DOUBLON_CLOS,
+  MOTIF_OCCUPEE_A_LA_RECEPTION,
+  MOTIF_OFFRE_CADUQUE,
+  REGIME_GARDE,
+} from "./garde-repository";
 import { apporteursAvecRappel } from "./rappel-garde";
 
 const LOT = 200;
@@ -238,6 +242,7 @@ async function ecrireReprise(
   ligne: LigneAGarder,
   recueAt: Date,
   regime: string = REGIME_GARDE,
+  motif: string = MOTIF_OFFRE_CADUQUE,
 ): Promise<boolean> {
   // L'heure annoncée au client est écrite aussi quand l'équipe reprend tout de suite : sans elle, la ligne reprise
   // n'a aucune heure à lire. Même calendrier que l'offre.
@@ -256,7 +261,7 @@ async function ecrireReprise(
     data: {
       regime,
       repriseAt: recueAt,
-      repriseMotif: MOTIF_OFFRE_CADUQUE,
+      repriseMotif: motif,
       reprisePar: "systeme",
       promesseClientAt,
     },
@@ -504,7 +509,12 @@ async function poserAppel(
 
       let aLEquipe = false;
       try {
-        aLEquipe = !(await interrupteurEquipeActif(CLES_EQUIPE.appelReception, tx as never));
+        // Relu SANS cache, dans la transaction : un interrupteur éteint est vu tout de suite (le cache dure 30 s).
+        const reglage = await t.siteSetting.findUnique({
+          where: { key: CLES_EQUIPE.appelReception },
+          select: { value: true },
+        });
+        aLEquipe = !lireValeur(reglage?.value).actif;
       } catch {
         aLEquipe = true;
       }
@@ -532,7 +542,13 @@ async function poserAppel(
         }
       }
       if (aLEquipe) {
-        return (await ecrireReprise(t, ligne, recueAt, REGIME_APPEL_V4))
+        return (await ecrireReprise(
+          t,
+          ligne,
+          recueAt,
+          REGIME_APPEL_V4,
+          MOTIF_OCCUPEE_A_LA_RECEPTION,
+        ))
           ? { issue: { statut: "prise_en_charge" } as IssuePoseGarde, tracer: true }
           : { issue: { statut: "non_ecrit" } as IssuePoseGarde, tracer: false };
       }
@@ -977,7 +993,8 @@ const DELAI_ORPHELINE_MS = 10 * 60_000;
 async function passerOrphelines(maintenant: Date, db: Db, dep: DependancesGardes): Promise<number> {
   const lignes = await db.teamMemberDemande.findMany({
     where: {
-      regime: REGIME_GARDE,
+      regime: { in: [REGIME_GARDE, REGIME_APPEL_V4] },
+      appelEtat: null,
       gardeJusquAt: null,
       rappelPersonneAt: null,
       repriseAt: null,
@@ -993,7 +1010,8 @@ async function passerOrphelines(maintenant: Date, db: Db, dep: DependancesGardes
       const r = await db.teamMemberDemande.updateMany({
         where: {
           id: l.id,
-          regime: REGIME_GARDE,
+          regime: { in: [REGIME_GARDE, REGIME_APPEL_V4] },
+          appelEtat: null,
           gardeJusquAt: null,
           rappelPersonneAt: null,
           repriseAt: null,
