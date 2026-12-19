@@ -359,24 +359,6 @@ export default async function CommissionsApporteursPage({ params, searchParams }
               </li>
             ))}
           </ul>
-          {enExamenSeules.length > 0 ? (
-            <ul className="flex flex-col divide-y divide-[color:var(--color-admin-border)]">
-              {enExamenSeules.map((x) => (
-                <li
-                  key={x.numero}
-                  className="flex flex-col gap-[var(--space-admin-1)] py-[var(--space-admin-3)]"
-                >
-                  <Link
-                    href={`/fr/${adminPrefix}/apporteurs/${x.apporteurId}`}
-                    className="font-medium"
-                  >
-                    {x.apporteur}
-                  </Link>
-                  <AttenteExamen x={x} base={base} />
-                </li>
-              ))}
-            </ul>
-          ) : null}
         </AdminBloc>
       ) : null}
 
@@ -388,6 +370,24 @@ export default async function CommissionsApporteursPage({ params, searchParams }
           <p role="status" className="font-semibold">
             {T_EXAMEN.enTete(enExamen.length)}
           </p>
+        ) : null}
+        {enExamenSeules.length > 0 ? (
+          <ul className="flex flex-col divide-y divide-[color:var(--color-admin-border)]">
+            {enExamenSeules.map((x) => (
+              <li
+                key={x.numero}
+                className="flex flex-col gap-[var(--space-admin-1)] py-[var(--space-admin-3)]"
+              >
+                <Link
+                  href={`/fr/${adminPrefix}/apporteurs/${x.apporteurId}`}
+                  className="font-medium"
+                >
+                  {x.apporteur}
+                </Link>
+                <AttenteExamen x={x} base={base} />
+              </li>
+            ))}
+          </ul>
         ) : null}
         {virements.length === 0 ? (
           enExamenSeules.length === 0 ? (

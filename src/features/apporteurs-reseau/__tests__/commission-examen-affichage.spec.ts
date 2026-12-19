@@ -100,6 +100,27 @@ describe("commission de la PROPRE présentation de l'apporteur", () => {
     expect(dire(c)).toBe("Vérification terminée. Votre commission suit son cours.");
   });
 
+  it("commission suspendue (litige) dont l'examen est clos et maintenu : jamais « Vérification terminée »", () => {
+    const e = new Date("2026-12-01T09:00:00Z");
+    const c = vue([lig({ litigeDepuis: e })], examen([], ["p1"])).entreprises[0]!.commissions[0]!;
+    expect(c.etat).toBe("suspendue");
+    expect(c.verification).toBeUndefined();
+  });
+
+  it("la date limite est celle du jour de Paris : le jour limite lui-même, plus de date promise", () => {
+    const limites = new Map([["p1", new Date("2026-12-10T12:00:00Z")]]);
+    const veille = vue([lig({})], {
+      ...examen(["p1"], [], limites),
+      maintenant: new Date("2026-12-09T22:30:00Z"), // 23 h 30 à Paris le 9 : la date reste promise
+    }).entreprises[0]!.commissions[0]!;
+    expect(dire(veille)).toBe("En cours de vérification. Nous vous répondons avant le 2026-12-10.");
+    const jour = vue([lig({})], {
+      ...examen(["p1"], [], limites),
+      maintenant: new Date("2026-12-09T23:30:00Z"), // 0 h 30 à Paris le 10 : jour limite atteint
+    }).entreprises[0]!.commissions[0]!;
+    expect(dire(jour)).toBe("En cours de vérification. Nous revenons vers vous.");
+  });
+
   it("une commission versée ne porte plus de phrase", () => {
     const v = vue(
       [lig({ statut: "versee", verseeAt: NOW, autofactureNumero: "AXI-APP-2026-0001" })],

@@ -454,6 +454,37 @@ describe("console des versements", () => {
     expect(jourParis(x.limiteLe)).toBe(jourParis(new Date(Date.now() + 5 * JOUR)));
   });
 
+  it("une ligne en litige dont l'examen est ouvert : absente de la console (le litige la retient déjà)", async () => {
+    const a = await semerApporteur();
+    const p = await semerPresentation(a);
+    const numero = numeroPiece();
+    await semerCommission(a, p, { numero, litige: true });
+    await semerAppel(p, { controle: "doute", controleAt: new Date() });
+    const lus = (await lireVersementsEnExamen()).map((x) => x.numero);
+    expect(lus).not.toContain(numero);
+  });
+
+  it("borne des 7 jours : limite à J+7 = rappel daté, J+8 = pas de rappel", async () => {
+    // Dates fixes à midi UTC (aucun passage à l'heure d'été) : émission le 10 janvier, limite le 9 février.
+    const emiseAt = new Date("2030-01-10T12:00:00Z");
+    const a = await semerApporteur();
+    const p7 = await semerPresentation(a);
+    const n7 = numeroPiece();
+    await semerCommission(a, p7, { numero: n7, emiseAt });
+    await semerAppel(p7, { controle: "doute", controleAt: new Date() });
+    const limite7 = (await lireVersementsEnExamen(new Date("2030-02-02T12:00:00Z"))).find(
+      (x) => x.numero === n7,
+    )!;
+    expect(jourParis(limite7.limiteLe)).toBe("2030-02-09");
+    expect(limite7.limiteProche).toBe(true);
+    expect(phraseLimite(limite7)).not.toBeNull();
+    const limite8 = (await lireVersementsEnExamen(new Date("2030-02-01T12:00:00Z"))).find(
+      (x) => x.numero === n7,
+    )!;
+    expect(limite8.limiteProche).toBe(false);
+    expect(phraseLimite(limite8)).toBeNull();
+  });
+
   it("examen clos, non retenu ou forcé : rien n'attend", async () => {
     const a = await semerApporteur();
     const numeros: string[] = [];

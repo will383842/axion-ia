@@ -7,7 +7,7 @@
  * Aucun total, compteur, objectif ni classement n'est produit.
  */
 
-import { echeancePaiement, aVirerPartielCents } from "./autofacture-donnees";
+import { echeancePaiement, aVirerPartielCents, jourParis } from "./autofacture-donnees";
 import { etatPourApporteur, type EtatDeclaration } from "./declaration-regles";
 import {
   etatPrincipal,
@@ -171,15 +171,18 @@ function verificationDe(
   if (!examen || l.presentationId === null || !VERIFIABLE.has(etat)) return {};
   if (examen.enCours.has(l.presentationId)) {
     const limite = examen.limites?.get(l.presentationId) ?? null;
-    // Une date dépassée n'est jamais promise : la phrase sans date.
+    // Une date atteinte n'est jamais promise : la phrase sans date. Comme `delaiDepasse` (examen-appel-delai),
+    // la comparaison se fait en JOURS DE PARIS : la décision se prend AVANT le jour limite.
     return {
       verification: {
         phase: "en_cours",
-        avantLe: limite && limite.getTime() > maintenant.getTime() ? limite : null,
+        avantLe: limite && jourParis(limite) > jourParis(maintenant) ? limite : null,
       },
     };
   }
-  if (examen.termines.has(l.presentationId)) return { verification: { phase: "terminee" } };
+  // « Terminée » sous un statut suspendu (litige) se contredirait : la commission ne « suit pas son cours ».
+  if (examen.termines.has(l.presentationId) && etat !== "suspendue")
+    return { verification: { phase: "terminee" } };
   return {};
 }
 
