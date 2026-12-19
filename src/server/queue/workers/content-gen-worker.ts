@@ -191,6 +191,13 @@ import { readContentGenConfig } from "@/server/actions/content-gen/_settings";
 // (readContentGenConfig avale l'erreur et rend {active:false}).
 import { readKillSwitchFailSafe } from "@/server/content-gen/config-store";
 import { observerJobPorte } from "@/server/content-gen/porte-qualite-io";
+import {
+  bornerReponseDirecte,
+  estArticleDeBlog,
+  garantirLiensInternes,
+  reponseDirecteTropLongue,
+} from "@/server/content-gen/porte-qualite/preparer-sortie";
+import { getCatalogue } from "@/server/content-gen/links/internal-link-catalog";
 // Fix 2026-08-15 (audit e2e, C2) — politique de retries partagée pour les files
 // créées à la volée (sans elle : attempts=1, un throw kill-switch tuait le job).
 import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options";
@@ -1992,9 +1999,28 @@ async function processJobInterne(
       // ré-génère UNIQUEMENT le directAnswer sous plancher via un appel LLM court.
       // Fail-open & non-régressif (cf. ensure-direct-answer.ts) : aucune altération
       // si déjà conforme, jamais plus court que l'original.
+      // Trop longue pour la porte qualité : on retire d'abord la dernière phrase ; si cela ne suffit
+      // pas, on la fait réécrire (le texte d'origine est gardé si la réécriture n'est pas conforme).
+      // Texte corrigé à la demande d'un relecteur : jamais de réécriture, la coupe est journalisée.
+      const corrigeParHumain = output.correctionHumaine !== undefined;
+      if (estArticleDeBlog(contentType) && output.directAnswer) {
+        const bornee = bornerReponseDirecte(output.directAnswer);
+        if (bornee !== output.directAnswer) {
+          output = { ...output, directAnswer: bornee };
+          await logStep(
+            contentGenJobId,
+            "direct_answer_repair",
+            "Réponse directe ramenée à 60 mots au plus (dernières phrases retirées)",
+          );
+        }
+      }
+      const aRaccourcir =
+        estArticleDeBlog(contentType) &&
+        !corrigeParHumain &&
+        reponseDirecteTropLongue(output.directAnswer ?? "");
       try {
         const daRepair = await ensureDirectAnswer({
-          current: output.directAnswer,
+          current: aRaccourcir ? "" : output.directAnswer,
           title: output.title || resolvedKeyword || rssItemTitle || "",
           bodyText: output.bodyText,
           generate: async (req) => {
@@ -2011,7 +2037,9 @@ async function processJobInterne(
             return { output: r.output, costUsd: r.costUsd };
           },
         });
-        if (daRepair.repaired) {
+        if (aRaccourcir && reponseDirecteTropLongue(daRepair.directAnswer)) {
+          output = { ...output, totalCostUsd: output.totalCostUsd + daRepair.costUsd };
+        } else if (daRepair.repaired) {
           output = {
             ...output,
             directAnswer: daRepair.directAnswer,
@@ -2067,6 +2095,18 @@ async function processJobInterne(
         await logStep(contentGenJobId, "intent_enforcement", "Enforcement skipped (fail-open)", {
           error: err instanceof Error ? err.message : String(err),
         });
+      }
+      // Trois pages internes liées au moins (exigence de la porte qualité).
+      if (estArticleDeBlog(contentType)) {
+        const avecLiens = garantirLiensInternes(output.bodyHtml, getCatalogue());
+        if (avecLiens !== output.bodyHtml) {
+          output = { ...output, bodyHtml: avecLiens };
+          await logStep(
+            contentGenJobId,
+            "intent_enforcement",
+            "Liens internes complétés (3 pages)",
+          );
+        }
       }
       return output;
     };

@@ -30,7 +30,8 @@ function hoteInterneOuSousDomaine(href: string, hotes: ReadonlyArray<string>): b
   }
 }
 
-function verifier(
+/** `null` = apport vérifié, sinon le motif du refus. Aussi lu par `preparer-sortie.ts`. */
+export function verifierApport(
   a: ApportMarque,
   donneePropre: boolean,
   hotes: ReadonlyArray<string>,
@@ -113,7 +114,7 @@ export function evaluerB07(c: ContenuPorte, x: ContextePorte, r: ReglagesPorte):
   const valides = new Set<TypeApport>();
   const preuves: string[] = [];
   for (const a of apports) {
-    const refus = verifier(a, x.donneeProprePresente === true, x.hotesInternes);
+    const refus = verifierApport(a, x.donneeProprePresente === true, x.hotesInternes);
     if (refus === null) {
       valides.add(a.type);
       preuves.push(`${a.type} : vérifié`);

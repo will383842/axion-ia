@@ -13,7 +13,11 @@ import { contenuDepuisSortie } from "./porte-qualite/observation";
 import { vecteursDeLaFile } from "./vecteurs-file";
 import { cosinus, voisinsLesPlusProches } from "./porte-qualite/semantique";
 import { chargerCarteRequetes } from "./strategie/carte-requetes-source";
-import { completerContexteReel, type PortsContexteReel } from "./porte-qualite/contexte-reel";
+import {
+  completerContexteReel,
+  prefixeReservation,
+  type PortsContexteReel,
+} from "./porte-qualite/contexte-reel";
 import {
   declarerIntention,
   type IssueDeclaration,
@@ -345,6 +349,28 @@ export async function declarerIntentionReelle(
     return { issue: "non_declarable", raison: "base factice (build)" };
   }
   return declarerIntention(portsDeclarationReels(), { jobId, motCle });
+}
+
+/**
+ * B05 : rend une intention réservée par CE job quand il n'est pas publié. Sans cela, un contenu
+ * retenu puis rejeté bloquerait le mot-clé sans fin. Une nouvelle tentative la déclare de nouveau.
+ * Ne lève jamais ; ne touche ni la réservation d'un autre job, ni une intention couverte.
+ */
+export async function libererIntentionReelle(jobId: string, cle: string): Promise<void> {
+  try {
+    await prisma.contentIntention.updateMany({
+      where: { requeteNormalisee: cle, etat: "reservee", source: prefixeReservation(jobId) },
+      data: { etat: "libre" },
+    });
+  } catch (e) {
+    console.warn(
+      JSON.stringify({
+        event: "porte_qualite.liberation_echouee",
+        jobId,
+        erreur: e instanceof Error ? e.message.slice(0, 160) : "inconnue",
+      }),
+    );
+  }
 }
 
 /** Phrase lisible pour le rapport d'un dépôt ou d'une réparation. */

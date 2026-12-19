@@ -19,7 +19,8 @@ export function linkPhraseOutsideAnchors(
   href: string,
 ): string | null {
   const esc = phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const phraseRe = new RegExp(`\\b${esc}\\b`, "i");
+  // Bornes Unicode : `\b` ignore les accents (« contacté » devenait `<a>contact</a>é`).
+  const phraseRe = new RegExp(`(?<![\\p{L}\\p{N}_])${esc}(?![\\p{L}\\p{N}_])`, "iu");
   // Ancres complètes (non gourmand) + toute autre balise = segments opaques.
   const opaque = /<a\b[^>]*>[\s\S]*?<\/a>|<[^>]+>/gi;
 
