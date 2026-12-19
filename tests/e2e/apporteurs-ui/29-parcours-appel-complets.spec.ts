@@ -678,8 +678,9 @@ test.describe.serial("@apporteur parcours 29 — la demande d'appel de bout en b
     await expect
       .poll(async () => (await etat(id)).siren, { timeout: 30_000 })
       .toBe(siret.slice(0, 9));
-    await expect(bloc.getByRole("status")).toContainText(/SIRET ajouté/);
-    await expect(bloc.getByRole("status")).toContainText(/réservée à l'apporteur/);
+    // Plusieurs zones « status » vides sur la fiche : on vise celle qui porte le résultat.
+    const resultat = bloc.getByRole("status").filter({ hasText: /SIRET ajouté/ });
+    await expect(resultat).toContainText(/réservée à l'apporteur/);
     await sansMotTechnique(admin, "console, SIRET après contact");
     await capture(admin, "29-g3-console-siret");
     expect((await etat(id)).presentations).toContain("reservee:lui");
