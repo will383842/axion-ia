@@ -14,16 +14,18 @@ export function Faq({
   id,
   questions,
   jsonLd = true,
+  premiereOuverte = false,
 }: {
   id: string;
   questions: ReadonlyArray<QuestionFaq>;
   jsonLd?: boolean;
+  premiereOuverte?: boolean;
 }) {
   return (
     <>
       <div className="p27-faq" id={id}>
-        {questions.map((x) => (
-          <details key={x.q} name={id}>
+        {questions.map((x, i) => (
+          <details key={x.q} name={id} open={premiereOuverte && i === 0 ? true : undefined}>
             <summary data-faq-q>{x.q}</summary>
             <p className="p27-rep" data-faq-a>
               {x.r}
