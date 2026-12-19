@@ -96,7 +96,7 @@ test.describe("Coaching IA v2027, aperçu allumé", () => {
       const debordants = await page.evaluate(() => {
         const w = document.documentElement.clientWidth;
         return [...document.querySelectorAll<HTMLElement>(".p27 *")]
-          .filter((e) => !e.closest(".cch-cmp"))
+          .filter((e) => !e.closest(".cch-cmp, .cch-etapes"))
           .filter((e) => {
             const b = e.getBoundingClientRect();
             return b.width > 0 && (b.right > w + 1 || b.left < -1);

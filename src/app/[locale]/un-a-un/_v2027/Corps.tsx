@@ -5,7 +5,7 @@
  * La carte de France est le composant existant du site (`CarteHub`), alimenté par la source unique
  * `lireCarteCollaborateurs()` : membres publiés seulement, jamais un prénom ni une ville écrits ici.
  * CSS : `public/refonte/pages/coaching.css` (fichier statique, sous `.p27`), lié par `FeuillePage2027`.
- * Au téléphone : cartes qui défilent (scroll-snap, CSS seul), FAQ à trois questions puis « Plus de questions ».
+ * Au téléphone : cartes qui défilent (scroll-snap, CSS seul). FAQ : les huit questions dans le HTML, trois visibles puis « Plus de questions » au téléphone (maquette du 19/12).
  */
 import Image from "next/image";
 import Link from "next/link";
@@ -14,6 +14,7 @@ import type { ReactNode } from "react";
 import { CarteHub } from "@/components/equipe/hub-maquette/CarteHub";
 import { HubShell } from "@/components/equipe/hub-maquette/HubShell";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
+import { PliTel, QUESTIONS_VISIBLES_TEL } from "@/components/pages-2027/offres/PliTel";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
@@ -24,7 +25,6 @@ import { getIndexableRegions } from "@/content/regions";
 import { lireCarteCollaborateurs } from "@/lib/equipe/carte-source";
 
 import {
-  ALT_HEROS,
   APPEL_FINAL,
   CHOIX,
   CLE_PAGE,
@@ -34,12 +34,10 @@ import {
   EN_BREF,
   FAQ_TITRE,
   FAQ_VISIBLES,
-  FAQ_VISIBLES_D_EMBLEE,
   FIL,
   H1,
   LIVRABLES,
   PARTOUT,
-  PASTILLE_HEROS,
   PROFILS,
   REGULIER,
   type QuestionCoaching,
@@ -124,9 +122,9 @@ function Reponse({ q }: { q: QuestionCoaching }) {
   return <p>{morceaux}</p>;
 }
 
-function QuestionFaq({ q, ouverte = false }: { q: QuestionCoaching; ouverte?: boolean }) {
+function QuestionFaq({ q }: { q: QuestionCoaching }) {
   return (
-    <details name="faq-coaching" open={ouverte || undefined}>
+    <details name="faq-coaching">
       <summary data-faq-q>{q.q}</summary>
       <div className="cch-rep" data-faq-a>
         <Reponse q={q} />
@@ -137,8 +135,6 @@ function QuestionFaq({ q, ouverte = false }: { q: QuestionCoaching; ouverte?: bo
 
 export async function CorpsCoaching2027() {
   const { fiches } = await lireCarteCollaborateurs();
-  const premieres = FAQ_VISIBLES.slice(0, FAQ_VISIBLES_D_EMBLEE);
-  const autres = FAQ_VISIBLES.slice(FAQ_VISIBLES_D_EMBLEE);
 
   return (
     <CadrePage2027 cle={CLE_PAGE}>
@@ -161,19 +157,16 @@ export async function CorpsCoaching2027() {
               <p data-en-bref>{EN_BREF}</p>
             </details>
           </div>
-          <div className="cch-vis">
+          <figure className="cch-vis" aria-hidden="true">
             <Image
-              src={`${BASE}/duo.svg`}
-              width={560}
-              height={400}
-              alt={ALT_HEROS}
+              src={`${BASE}/carte-coaching-ia.svg`}
+              width={480}
+              height={320}
+              alt=""
               unoptimized
               priority
             />
-            <p className="cch-pastille" aria-hidden="true">
-              {PASTILLE_HEROS}
-            </p>
-          </div>
+          </figure>
         </div>
       </section>
 
@@ -203,7 +196,7 @@ export async function CorpsCoaching2027() {
       {/* 3. Quatre temps */}
       <Section id="deroule" etiquette="t-deroule">
         <Titre niveau={2} id="t-deroule" texte={DEROULE.titre} />
-        <ol className="cch-etapes" aria-label="Les quatre temps du Coaching IA">
+        <ol className="cch-etapes" aria-label="Les quatre temps du Coaching IA" tabIndex={0}>
           {DEROULE.etapes.map((e, i) => (
             <li key={e.titre} className={i === 3 ? "cch-etape cch-dern" : "cch-etape"}>
               <span className="cch-jal" aria-hidden="true">
@@ -278,8 +271,8 @@ export async function CorpsCoaching2027() {
           <div>
             <Titre niveau={2} id="t-regulier" texte={REGULIER.titre} />
             <p className="cch-appui">{REGULIER.appui}</p>
-            <Link className="cch-btn-c" href={REGULIER.lien.href} prefetch={false}>
-              {REGULIER.lien.libelle} <Fleche />
+            <Link className="cch-lien-f" href={REGULIER.lien.href} prefetch={false}>
+              {REGULIER.lien.libelle}
             </Link>
           </div>
           <div className="cch-calw" aria-hidden="true">
@@ -356,22 +349,21 @@ export async function CorpsCoaching2027() {
             </p>
           </div>
           <div className="cch-qs">
-            {premieres.map((q, i) => (
-              <QuestionFaq key={q.q} q={q} ouverte={i === 0} />
+            {FAQ_VISIBLES.slice(0, QUESTIONS_VISIBLES_TEL).map((q) => (
+              <QuestionFaq key={q.q} q={q} />
             ))}
-            <details className="cch-autres" id="plus-de-questions">
-              <summary>Plus de questions</summary>
-              {autres.map((q) => (
+            <PliTel>
+              {FAQ_VISIBLES.slice(QUESTIONS_VISIBLES_TEL).map((q) => (
                 <QuestionFaq key={q.q} q={q} />
               ))}
-            </details>
+            </PliTel>
           </div>
         </div>
       </Section>
 
       {/* 9. Appel final */}
-      <Section fond="mocha" id="appel-final" etiquette="t-final">
-        <div className="cch-fin">
+      <section className="cch-nuit" id="appel-final" aria-labelledby="t-final">
+        <div className="p27-in cch-fin">
           <div className="cch-fin-t">
             <Titre niveau={2} id="t-final" texte={APPEL_FINAL.titre} />
             <div className="cch-actions">
@@ -390,7 +382,24 @@ export async function CorpsCoaching2027() {
             ))}
           </ul>
         </div>
-      </Section>
+        <picture>
+          <source
+            media="(max-width:767px)"
+            srcSet={`${BASE}/nuit-m.svg`}
+            width={390}
+            height={200}
+          />
+          <img
+            className="cch-nuit-fen"
+            src={`${BASE}/nuit-d.svg`}
+            alt=""
+            width={1440}
+            height={300}
+            loading="lazy"
+            decoding="async"
+          />
+        </picture>
+      </section>
     </CadrePage2027>
   );
 }
