@@ -6,7 +6,11 @@
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import type { MotifReprise } from "@/lib/equipe/etat-rappel";
-import { coordonneesMasquees, REGIME_OFFRE_LECTURE } from "@/lib/equipe/coordonnees-masquees";
+import {
+  coordonneesMasquees,
+  ISSUE_OFFRE_ACCEPTEE_LECTURE,
+  REGIME_OFFRE_LECTURE,
+} from "@/lib/equipe/masque-coordonnees";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { libelleLimite } from "@/server/equipe/demandes/garde-libelles";
 import { JOB_ID_DEMANDE_VIA_PAGE } from "@/server/equipe/demandes/reprise";
@@ -14,6 +18,14 @@ import { JOB_ID_DEMANDE_VIA_PAGE } from "@/server/equipe/demandes/reprise";
 import type { AccueilDemandes, DemandeEspace } from "./types";
 
 const MAX = 50;
+
+/**
+ * Verdict n° 2 (B3), avenant [X].18 (b) : nom, e-mail, téléphone et message du client d'une demande sous régime ne sortent
+ * QU'APRÈS la preuve de la prise (garde : acceptation ; appel : appel pris). Le masque est posé ICI, à la lecture, donc il
+ * tient interrupteur éteint comme en cas d'erreur de `lireGarde`. Un régime INCONNU est toujours masqué. La règle est la
+ * fonction unique `coordonneesMasquees` (`src/lib/equipe/masque-coordonnees.ts`), aussi appelée par l'export.
+ */
+export { coordonneesMasquees, REGIME_OFFRE_LECTURE, ISSUE_OFFRE_ACCEPTEE_LECTURE };
 
 function chaine(v: unknown): string | null {
   return typeof v === "string" && v.trim() !== "" ? v : null;
@@ -117,6 +129,11 @@ export async function lireDemandesPourEspace(
       rappelSouhaite: true,
       regime: true,
       rappelPersonneIssue: true,
+      appelPrisAt: true,
+      appelJusquAt: true,
+      appelContactId: true,
+      appelEtat: true,
+      gardeJusquAt: true,
     },
   });
   if (lignes.length === 0) return [];
@@ -138,11 +155,14 @@ export async function lireDemandesPourEspace(
   const parSubmission = new Map(submissions.map((s) => [s.id, s]));
 
   // E-mail #7 rebondi pendant une fenêtre encore ouverte : le tour d'Axion-IA.com a déjà commencé.
+  // Même lecture que la file et la pastille pour une offre `appel_v4` ouverte (`gardeJusquAt` à venir).
   const ouvertes = avec.filter(
     (l) =>
-      l.fenetreRappelFinAt !== null &&
-      l.fenetreRappelFinAt.getTime() > maintenant.getTime() &&
-      l.repriseAt === null,
+      l.repriseAt === null &&
+      ((l.fenetreRappelFinAt !== null && l.fenetreRappelFinAt.getTime() > maintenant.getTime()) ||
+        (l.regime === "appel_v4" &&
+          l.gardeJusquAt !== null &&
+          l.gardeJusquAt.getTime() > maintenant.getTime())),
   );
   let nonRemis = new Set<string>();
   if (ouvertes.length > 0) {
@@ -193,7 +213,17 @@ export async function lireDemandesPourEspace(
     const avecCoordonnees = l.informe === "avec_coordonnees";
     const s = avecCoordonnees ? parSubmission.get(l.submissionId) : undefined;
     const d = (s?.details ?? {}) as Record<string, unknown>;
-    const masque = coordonneesMasquees(l.regime, l.rappelPersonneIssue);
+    const masque = coordonneesMasquees(
+      l.regime,
+      l.rappelPersonneIssue,
+      {
+        appelPrisAt: l.appelPrisAt,
+        repriseAt: l.repriseAt,
+        appelJusquAt: l.appelJusquAt,
+        appelContactId: l.appelContactId,
+      },
+      maintenant,
+    );
     return {
       id: l.id,
       creeAt: l.creeAt,
@@ -216,13 +246,18 @@ export async function lireDemandesPourEspace(
         relancesMotif: l.relancesMotif,
         calendlyEventId: l.calendlyEventId,
         issue: l.issue,
+        regime: l.regime,
+        appelPrisAt: l.appelPrisAt,
+        appelJusquAt: l.appelJusquAt,
+        appelEtat: l.appelEtat,
+        gardeJusquAt: l.gardeJusquAt,
       },
       emailNonRemis: nonRemis.has(`${JOB_ID_DEMANDE_VIA_PAGE}${l.id}`),
       entreprise: masque || !s ? null : chaine(s.companyName),
       contactNom: masque || !s ? null : chaine(decryptPii(s.contactName)),
       telephone: masque || !s?.contactPhone ? null : chaine(decryptPii(s.contactPhone)),
       email: masque || !s ? null : chaine(decryptPii(s.contactEmail)),
-      ville: chaine(d.ville),
+      ville: masque ? null : chaine(d.ville),
       message: masque ? null : chaine(d.message),
       rappelSouhaite: avecCoordonnees ? l.rappelSouhaite : false,
       essaiAt: essais.get(l.id) ?? null,

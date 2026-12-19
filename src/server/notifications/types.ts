@@ -835,6 +835,8 @@ export type NotificationEvent =
         recueLe?: string;
         /** Date de réception de la réponse (ISO 8601). */
         receivedAt: string;
+        /** Option d'appel en cours : heure (ISO 8601) avant laquelle on ne rappelle pas le client. */
+        pasRappelerAvant?: string;
         /** Prospect tant qu'aucun devis n'est accepté. */
         etat: "prospect" | "client";
       };

@@ -317,5 +317,11 @@ export const GROUPE_G7 = {
     ],
     vocabulaire: [],
   },
-  exceptionsDurees: [] as { gabarit: string; constante: string }[],
+  // « d'ici [heure] » : l'heure est écrite par l'émetteur (`libelleLimiteAppel`, « jeudi 17 décembre, 12 h »), jamais une
+  // durée en dur du gabarit. Seul l'exemple fictif de l'aperçu (« 18 h 00 ») ressemble à une durée.
+  exceptionsDurees: [
+    { gabarit: "demande-appel-offre", constante: "libelleLimiteAppel (emetteurs-appel.ts)" },
+    { gabarit: "demande-appel-coordonnees", constante: "libelleLimiteAppel (emetteurs-appel.ts)" },
+    { gabarit: "demande-appel-rappeler", constante: "libelleLimiteAppel (emetteurs-appel.ts)" },
+  ] as { gabarit: string; constante: string }[],
 } as const;

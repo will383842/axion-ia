@@ -172,18 +172,10 @@ describe("le catalogue décrit le code réel", () => {
       // Rappels d'invitation arrêtés le 26/10/2026 : plus aucun passage ne les programme.
       "apporteur-invitation-relance",
       "cancellation-confirmed-by-user",
-      // Règle « appel réel » (lot S3) : onze gabarits dormants, aucun émetteur.
-      "demande-appel-attribuee",
-      "demande-appel-client-essai",
-      "demande-appel-coordonnees",
+      // Règle « appel réel » (lot S3) : trois gabarits encore sans émetteur (A2, A10a, A10b).
       "demande-appel-decision-declaration",
-      "demande-appel-delai-fini",
-      "demande-appel-offre",
       "demande-appel-question-declaration",
       "demande-appel-rappel-offre",
-      "demande-appel-rappeler",
-      "demande-appel-reponse",
-      "demande-appel-reservee",
       "force-majeure-notice",
       // 17/12/2026 : plus aucun e-mail de contrôle envers le client (offre de priorité).
       "garde-client-message",

@@ -73,10 +73,14 @@ export const CLES_EQUIPE = {
   suiviDemandePage: "equipe.suivi_demande_page",
   /** Demandes de clients : offre de priorité (« Je prends cette demande » avant une heure limite). Éteint par défaut. */
   gardeDemandes: "equipe.garde_demandes",
+  /** Demandes de clients : réception sous le régime « appel » (offre, appel réel). Éteint par défaut. */
+  appelReception: "equipe.appel_reception",
   /** « Ma page » : droit d'accès du collaborateur sur les demandes de contact (liste, export, demande d'effacement = mise à l'écart). Éteint par défaut. */
   accesDemandesContact: "equipe.acces_demandes_contact",
   /** Mention « Vient de rejoindre Axion-IA.com » (60 jours après la contresignature) sur les cartes et la page. Éteint par défaut. */
   nouvelArrivant: "equipe.nouvel_arrivant",
+  /** Console des demandes : écran « À appeler maintenant » (file des clients à appeler). Éteint par défaut. */
+  consoleAppels: "equipe.console_appels",
 } as const;
 
 export type CleEquipe = (typeof CLES_EQUIPE)[keyof typeof CLES_EQUIPE];
@@ -386,6 +390,12 @@ export const LIBELLES_INTERRUPTEURS: Record<
       "une demande reçue par la page d'une personne lui est proposée jusqu'à une heure limite ; elle peut la prendre en un clic, sinon, une fois l'heure limite passée, Axion-IA.com s'en occupe",
     eteint: "aucune offre : comportement actuel, aucune heure limite posée",
   },
+  [CLES_EQUIPE.appelReception]: {
+    nom: "Demandes de clients : réception sous le régime appel",
+    allume:
+      "une demande reçue par la page d'une personne ayant signé l'avenant appel est reçue sous ce régime : offre posée, ou demande rendue à Axion-IA.com si l'entreprise est déjà occupée",
+    eteint: "aucune demande n'est reçue sous ce régime : comportement actuel, rien n'est écrit",
+  },
   [CLES_EQUIPE.accesDemandesContact]: {
     nom: "Ma page : accès du collaborateur à ses demandes de contact",
     allume:
@@ -562,6 +572,12 @@ export const LIBELLES_INTERRUPTEURS: Record<
       "la chaîne d'examen tourne au passage « à valider » et sur « Relancer l'examen » ; la mise en ligne demande une page « prête » (examen frais) ou un forçage",
     eteint:
       "aucune tâche, aucun appel ; le bloc de console dit « Examen avant mise en ligne : éteint » ; « Valider et mettre en ligne » marche comme avant",
+  },
+  [CLES_EQUIPE.consoleAppels]: {
+    nom: "Console : écran « À appeler maintenant »",
+    allume:
+      "la rubrique « Demandes reçues » montre la file des clients à appeler (délai promis, cause, bouton « Noter l'appel »), en deux sections : à appeler maintenant, chez un apporteur",
+    eteint: "la rubrique « Demandes reçues » garde l'écran actuel, sans aucune requête de plus",
   },
   [CLES_EQUIPE.fenetreRappel]: {
     nom: "Ancien régime : fenêtre de rappel (remplacé par l'offre de priorité)",

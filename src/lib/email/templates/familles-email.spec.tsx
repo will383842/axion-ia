@@ -288,13 +288,13 @@ const OBJETS_HORS_BORNE: Record<string, string> = {
     "lisible une fois tronqué sur mobile.",
   "demande-appel-rappeler":
     "Objet validé mot pour mot par le dirigeant (règle « appel réel », A5) : « [Entreprise] : vous pouvez " +
-    "rappeler jusqu'à [heure] ». L'entreprise et l'action viennent dès le début, lisibles une fois tronqués.",
+    "rappeler d'ici [heure] ». L'entreprise et l'action viennent dès le début, lisibles une fois tronqués.",
   "demande-appel-reservee":
     "Objet validé mot pour mot par le dirigeant (règle « appel réel », A7) : « [Entreprise] vous est " +
     "réservée jusqu'au [date] ». L'entreprise et l'état viennent dès le début, lisibles une fois tronqués.",
   "demande-appel-offre":
     "Objet validé mot pour mot par le dirigeant (règle « appel réel », A1) : « [Entreprise] a écrit : vous " +
-    "pouvez prendre cette demande jusqu'à [heure] ». L'entreprise et l'événement viennent dès le début.",
+    "pouvez prendre cette demande d'ici [heure] ». L'entreprise et l'événement viennent dès le début.",
   "candidature-commercial-recap":
     "E-mail INTERNE à l'équipe. Le préfixe « [CANDIDATURE COMMERCIAL] » est une " +
     "étiquette de filtrage de boîte, pas une accroche : il doit rester entier.",
