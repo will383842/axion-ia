@@ -169,13 +169,22 @@ export function CoverageDetailV2({ campaign, adminPrefix }: Props): React.ReactE
       return { ok: false as const, message: traduireErreurAction(e) };
     }
   }
+  // Le refus (campagne changée entre-temps) est renvoyé et affiché, jamais levé.
   async function pause() {
     "use server";
-    await pauseCampaign(id);
+    try {
+      return await pauseCampaign(id);
+    } catch (e) {
+      return { ok: false as const, message: traduireErreurAction(e) };
+    }
   }
   async function resume() {
     "use server";
-    await resumeCampaign(id);
+    try {
+      return await resumeCampaign(id);
+    } catch (e) {
+      return { ok: false as const, message: traduireErreurAction(e) };
+    }
   }
   async function cancelRunningOnly() {
     "use server";
@@ -240,14 +249,14 @@ export function CoverageDetailV2({ campaign, adminPrefix }: Props): React.ReactE
               </FormulaireAction>
             ) : null}
             {campaign.status === "running" ? (
-              <form action={pause}>
+              <FormulaireAction action={pause}>
                 <button type="submit" className="admin-button-ghost"><Pause size={14} aria-hidden="true" className="inline-block shrink-0 align-[-0.125em]" /> Pause</button>
-              </form>
+              </FormulaireAction>
             ) : null}
             {campaign.status === "paused" ? (
-              <form action={resume}>
+              <FormulaireAction action={resume}>
                 <button type="submit" className="admin-button">Reprendre</button>
-              </form>
+              </FormulaireAction>
             ) : null}
             {(campaign.status === "running" || campaign.status === "paused") && (
               <form action={addSlots} className="flex items-center gap-[var(--space-admin-2)]">

@@ -34,6 +34,7 @@ vi.mock("@/lib/prisma", () => ({
       count: (args: unknown) => countMock(args),
       update: (args: unknown) => updateMock(args),
     },
+    reviewQueue: { updateMany: async () => ({ count: 0 }) },
   },
 }));
 
