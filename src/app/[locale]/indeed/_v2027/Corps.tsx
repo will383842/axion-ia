@@ -16,7 +16,6 @@ import type { PartenaireSource } from "@/content/recrutement/partenaire-landings
 import { DOSSIER_COMPLET_PATH } from "@/lib/commercial-application/lead-apporteur";
 
 import {
-  APPEL_FINAL,
   CANAUX,
   CLE_PAGE,
   DATE_MAJ_ISO,
@@ -69,7 +68,7 @@ export function CorpsAnnonce2027({ source }: { source: PartenaireSource }) {
                 </span>
                 <div>
                   <h3>{e.titre}</h3>
-                  <p>
+                  <p className="lp-replie">
                     <span className="lp-m">{e.court}</span>
                     <span className="lp-d">{e.long}</span>
                   </p>
@@ -81,19 +80,18 @@ export function CorpsAnnonce2027({ source }: { source: PartenaireSource }) {
 
         <Section id="questions" etiquette="lp-t-faq">
           <Titre niveau={2} id="lp-t-faq" texte={TITRE_FAQ} />
-          <Faq id={`faq-${source}`} questions={c.faq} jsonLd={false} />
+          <Faq id={`faq-${source}`} questions={c.faq.slice(0, 1)} jsonLd={false} />
+          {c.faq.length > 1 ? (
+            <details className="lp-pli">
+              <summary>Autres questions</summary>
+              <Faq id={`faq-${source}-suite`} questions={c.faq.slice(1)} jsonLd={false} />
+            </details>
+          ) : null}
           <p className="lp-maj">
             Mis à jour le <time dateTime={DATE_MAJ_ISO}>{DATE_MAJ_LISIBLE}</time>
           </p>
         </Section>
 
-        <Section fond="mocha" id="dossier" etiquette="lp-t-fin">
-          <div className="lp-final">
-            <Titre niveau={2} id="lp-t-fin" texte={APPEL_FINAL} />
-            <Bouton depuis="annonce" />
-            <p className="p27-micro">{c.micro}</p>
-          </div>
-        </Section>
         <SuiviClicsLanding landing={landing} />
       </div>
     </CadrePage2027>

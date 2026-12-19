@@ -114,4 +114,3 @@ export const CANAUX: Readonly<Record<PartenaireSource, CanalAnnonce>> = {
 
 export const TITRE_ETAPES: TexteAccent = { avant: "Les trois ", accent: "temps" };
 export const TITRE_FAQ: TexteAccent = { avant: "Vos ", accent: "questions" };
-export const APPEL_FINAL: TexteAccent = { avant: "Prêt à ", accent: "commencer" };
