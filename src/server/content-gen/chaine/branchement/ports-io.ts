@@ -8,6 +8,7 @@
  * Contrat « stub.invalid » (ADR 0026) : sous l'URL factice du build, rien ne part.
  */
 
+import { estAnnulationJob } from "../est-annulation-job";
 import { existsSync } from "node:fs";
 import { lookup } from "node:dns/promises";
 import { join } from "node:path";
@@ -186,6 +187,7 @@ export async function appelerPorteReelle(
     const verdict = evaluerPorte(contenu, contexte);
     return { etat: "ok", sortie: sortiePorteDepuisVerdict(verdict), coutUsd: 0 };
   } catch (e) {
+    if (estAnnulationJob(e)) throw e;
     return { etat: "erreur", message: e instanceof Error ? e.message.slice(0, 200) : "erreur" };
   }
 }

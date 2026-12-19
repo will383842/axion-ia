@@ -28,9 +28,15 @@ const h = vi.hoisted(() => {
     depensesBoucle: [] as number[],
     factCheck: false,
     plafondApresReecriture: false,
+    /** Annulation simulée : `leverSiAnnule` lève, `etatExecution` rend « annule ». */
+    annule: false,
+    /** Rôle pendant lequel l'annulation tombe (après son appel, avant le suivant). */
+    annuleDansRole: null as null | "mailleur" | "conformite",
   };
+  // Les écritures du worker sont conditionnelles (`updateMany`, jeton d'exécution) : même suivi.
+  const ecriture = vi.fn(async (_a?: unknown) => ({ count: 1 }));
   const prisma = {
-    contentGenJob: { findUnique: vi.fn(), update: vi.fn(async () => ({})) },
+    contentGenJob: { findUnique: vi.fn(), update: ecriture, updateMany: ecriture },
     reviewQueue: {
       create: vi.fn(async () => ({})),
       updateMany: vi.fn(async () => ({ count: 0 })),
@@ -105,6 +111,18 @@ vi.mock("bullmq", () => {
   return { Worker, Queue, UnrecoverableError };
 });
 vi.mock("@/lib/prisma", () => ({ prisma: h.prisma }));
+// Le faux prisma ne rejoue pas `startedAt` : l'état d'exécution est simulé « à nous » (le cas
+// annulation/relance a sa propre suite : annulation-job-worker.spec.ts).
+vi.mock("@/server/queue/lib/annulation-job", async (importOriginal) => {
+  const reel = await importOriginal<typeof import("@/server/queue/lib/annulation-job")>();
+  return {
+    ...reel,
+    etatExecution: async () => (h.state.annule ? ("annule" as const) : ("a_nous" as const)),
+    leverSiAnnule: async (id: string) => {
+      if (h.state.annule) throw new reel.JobAnnuleError(id);
+    },
+  };
+});
 vi.mock("@/server/content-gen/config-store", () => ({
   readKillSwitchFailSafe: async () => ({ active: false }),
 }));
@@ -192,6 +210,7 @@ vi.mock("./../content-quality-improver-worker", () => ({
 vi.mock("@/server/content-gen/equipe/circuit-article", () => ({
   mailler: vi.fn(async (o: unknown) => {
     h.ordre.push("mailleur");
+    if (h.state.annuleDansRole === "mailleur") h.state.annule = true;
     return { output: o, decision: "maillé", liens: [] };
   }),
   editerSeoSortie: vi.fn(async (_j: string, o: unknown) => {
@@ -200,6 +219,7 @@ vi.mock("@/server/content-gen/equipe/circuit-article", () => ({
   }),
   conformiteSortie: vi.fn(async () => {
     h.ordre.push("conformite");
+    if (h.state.annuleDansRole === "conformite") h.state.annule = true;
     return { decision: "conforme", constats: [], coutUsd: 0 };
   }),
   enChefSortie: vi.fn(async () => {
@@ -277,6 +297,8 @@ beforeEach(() => {
   h.state.factCheck = false;
   h.state.plafondApresReecriture = false;
   h.state.consoleMarche = true;
+  h.state.annule = false;
+  h.state.annuleDansRole = null;
   vi.mocked(addQualityLoopSpend).mockClear();
   h.prisma.contentGenJob.findUnique.mockResolvedValue({
     id: "job-1",
@@ -390,6 +412,37 @@ describe("worker content-gen : équipe éditoriale allumée", () => {
     expect(produireBrief).not.toHaveBeenCalled();
     expect(decider).not.toHaveBeenCalled();
     expect(err.entree?.improvementFeedback).toBeUndefined();
+  });
+});
+
+describe("worker content-gen : annulation en pleine équipe (garde réelle)", () => {
+  beforeEach(() => {
+    h.state.generateur = "ok";
+    h.prisma.reviewQueue.create.mockClear();
+  });
+
+  it("annulation pendant le mailleur : ni conformité ni rédacteur en chef (aucun appel payant ne suit)", async () => {
+    h.state.annuleDansRole = "mailleur";
+    await expect(lancer()).resolves.toBeUndefined();
+    expect(h.ordre).toContain("mailleur");
+    expect(h.ordre).not.toContain("conformite");
+    expect(h.ordre).not.toContain("redacteur-en-chef");
+    // Annulé : ni `failed`, ni fiche de relecture, ni statut de fin écrit.
+    expect(miseAJours().map((m) => m.data["status"])).not.toContain("failed");
+    expect(h.prisma.reviewQueue.create).not.toHaveBeenCalled();
+  });
+
+  it("annulation pendant la conformité : le rédacteur en chef (modèle payant) n'est pas appelé", async () => {
+    h.state.annuleDansRole = "conformite";
+    await expect(lancer()).resolves.toBeUndefined();
+    expect(h.ordre).toContain("conformite");
+    expect(h.ordre).not.toContain("redacteur-en-chef");
+    expect(miseAJours().map((m) => m.data["status"])).not.toContain("failed");
+  });
+
+  it("non-régression : sans annulation, le circuit va jusqu'au rédacteur en chef", async () => {
+    await lancer().catch(() => undefined);
+    expect(h.ordre).toContain("redacteur-en-chef");
   });
 });
 

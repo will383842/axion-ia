@@ -29,7 +29,10 @@ import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options"
 // Fix 2026-08-15 (audit e2e) — motif remove-then-enqueue + DB→queued + retryCount
 // centralisé : la mutation DB n'a lieu qu'APRÈS la vérification d'un job en vol,
 // ce qui élimine la fenêtre « queued en DB, absent de Redis » (zombie).
-import { requeueContentGenJob } from "@/server/content-gen/recovery/backlog-recovery";
+import {
+  requeueContentGenJob,
+  retirerRegenerationQualite,
+} from "@/server/content-gen/recovery/backlog-recovery";
 import { PREFIXE_CLE_PLAN_365 } from "@/server/content-gen/plan-365/plan-365";
 // Audit UX 2026-08-01 — colonne « Titre » sur la liste des jobs (repli sûr
 // tant que le job n'a pas fini de générer, cf. docblock `extractJobTitle`).
@@ -372,6 +375,8 @@ export async function cancelJob(id: string): Promise<ResultatAction> {
       } catch {
         // Le job est peut-être en cours (active) — laisse le worker finir.
       }
+      // Régénération de la boucle qualité éventuellement reportée dans la même file.
+      await retirerRegenerationQualite(queue, id);
     }
     revalidatePath(adminBase());
     revalidatePath(`${adminBase()}/${id}`);

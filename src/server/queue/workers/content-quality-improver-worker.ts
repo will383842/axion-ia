@@ -31,6 +31,7 @@ import { persistContentGenConfig, readKillSwitchFailSafe } from "@/server/conten
 // créées à la volée (sans elle : attempts=1, cf. job-options.ts).
 import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options";
 import { logGeneration, logStep } from "@/server/content-gen/shared/generation-log";
+import { etatExecution } from "@/server/queue/lib/annulation-job";
 // B.8 P1.5 P0-3 — LLM-as-judge (reviewer multi-dim, gpt-4o depuis la décision
 // Will 2026-07-09 « 100% OpenAI » — cf. llm-judge.ts).
 import {
@@ -292,12 +293,40 @@ async function processJob(job: Job<QualityImproveJobPayload>): Promise<void> {
     return reporterPourCoupeCircuit(job);
   }
 
+  // Lu AVANT toute écriture : un job annulé (ou déjà sorti de la boucle) n'est ni jugé ni réécrit.
   const dbJob = await prisma.contentGenJob.findUnique({ where: { id: contentGenJobId } });
   if (!dbJob) throw new Error(`ContentGenJob ${contentGenJobId} not found`);
+  if (dbJob.status !== "quality_improving") {
+    await logStep(
+      contentGenJobId,
+      "quality_loop_pass",
+      `Boucle qualité ignorée : le job est « ${dbJob.status} », plus « quality_improving »`,
+      { issue: "job_hors_boucle", statut: dbJob.status },
+    ).catch(() => undefined);
+    return;
+  }
+  // Écriture conditionnelle de la boucle : même statut, même jeton (`startedAt`), même nombre de
+  // passes qu'à la lecture. Un job annulé, relancé ou déjà traité ailleurs n'est jamais écrasé.
+  // `count === 0` → rien n'a été écrit et l'appelant s'arrête.
+  const ecrireBoucle = async (
+    data: Record<string, unknown>,
+    attendu: { status?: string; tentatives?: number } = {},
+  ): Promise<boolean> => {
+    const r = await prisma.contentGenJob.updateMany({
+      where: {
+        id: contentGenJobId,
+        status: (attendu.status ?? "quality_improving") as never,
+        startedAt: dbJob.startedAt,
+        qualityImprovementAttempts: attendu.tentatives ?? dbJob.qualityImprovementAttempts,
+      },
+      data: data as never,
+    });
+    return r.count > 0;
+  };
 
-  // Rejeu d'une demande humaine DÉJÀ prise en charge (marqueur présent) : traité AVANT les contrôles
-  // de réglage, de budget et de plafond, qui ne doivent pas le faire basculer en needs_review.
-  // Rien n'est recompté ; la même clé de file est renvoyée.
+  // Rejeu d'une demande humaine DÉJÀ prise en charge (marqueur présent) : traité APRÈS la garde
+  // d'annulation et AVANT les contrôles de réglage, de budget et de plafond, qui ne doivent pas le
+  // faire basculer en needs_review. Rien n'est recompté ; la même clé de file est renvoyée.
   const demande =
     dbJob.status === "quality_improving" ? await lireDemandeHumaine(contentGenJobId) : null;
   if (
@@ -314,10 +343,7 @@ async function processJob(job: Job<QualityImproveJobPayload>): Promise<void> {
   );
 
   if (!settings.enabled) {
-    await prisma.contentGenJob.update({
-      where: { id: contentGenJobId },
-      data: { status: "needs_review" },
-    });
+    if (!(await ecrireBoucle({ status: "needs_review" }))) return;
     await ensurePendingReviewRow(contentGenJobId);
     return;
   }
@@ -326,10 +352,7 @@ async function processJob(job: Job<QualityImproveJobPayload>): Promise<void> {
   // Si le cap mensuel est atteint, bascule needs_review au lieu de re-tenter.
   const monthSpentUsd = await getQualityLoopMonthSpent();
   if (monthSpentUsd >= settings.monthlyBudgetCapUsd) {
-    await prisma.contentGenJob.update({
-      where: { id: contentGenJobId },
-      data: { status: "needs_review" },
-    });
+    if (!(await ecrireBoucle({ status: "needs_review" }))) return;
     await ensurePendingReviewRow(contentGenJobId);
     await logGeneration({
       jobId: contentGenJobId,
@@ -349,10 +372,7 @@ async function processJob(job: Job<QualityImproveJobPayload>): Promise<void> {
   const plafond = effectiveMaxAttempts + (demande ? 1 : 0);
   if (dbJob.qualityImprovementAttempts >= plafond) {
     // Cap atteint → bascule needs_review pour décision manuelle Will
-    await prisma.contentGenJob.update({
-      where: { id: contentGenJobId },
-      data: { status: "needs_review" },
-    });
+    if (!(await ecrireBoucle({ status: "needs_review" }))) return;
     await ensurePendingReviewRow(contentGenJobId);
     await logGeneration({
       jobId: contentGenJobId,
@@ -394,6 +414,8 @@ async function processJob(job: Job<QualityImproveJobPayload>): Promise<void> {
   // le porte aussi, mais ne s'ajoute pas au ledger), on somme donc les lignes du ledger de CE job écrites après cet
   // instant. Précis au job près (jobId + timestamp), sans toucher au juge.
   const judgePassStartedAt = new Date();
+  // Annulé pendant les lectures de réglages : le juge (payant) n'est pas appelé.
+  if ((await etatExecution(contentGenJobId, dbJob.startedAt)) !== "a_nous") return;
   if (output && typeof output["title"] === "string" && typeof output["bodyHtml"] === "string") {
     try {
       judge = await reviewArticle(
@@ -520,15 +542,23 @@ async function processJob(job: Job<QualityImproveJobPayload>): Promise<void> {
     ? { ...existingOutput, judgeIssues: judgeFeedback }
     : existingOutput;
 
-  await prisma.contentGenJob.update({
-    where: { id: contentGenJobId },
-    data: {
-      status: nextStatus,
-      qualityImprovementAttempts: { increment: 1 },
-      ...(editorialScoreInt !== null ? { editorialScore: editorialScoreInt } : {}),
-      ...(judgeFeedback ? { outputJsonRaw: updatedOutput as never } : {}),
-    },
+  // Annulé (ou relancé) pendant le juge : ni statut, ni mise en file, ni fiche, ni publication.
+  const tentativesApres = dbJob.qualityImprovementAttempts + 1;
+  const ecrit = await ecrireBoucle({
+    status: nextStatus,
+    qualityImprovementAttempts: { increment: 1 },
+    ...(editorialScoreInt !== null ? { editorialScore: editorialScoreInt } : {}),
+    ...(judgeFeedback ? { outputJsonRaw: updatedOutput as never } : {}),
   });
+  if (!ecrit) {
+    await logStep(
+      contentGenJobId,
+      "quality_loop_pass",
+      "Verdict du juge non appliqué : le job a été annulé ou relancé pendant le juge",
+      { issue: "job_annule_pendant_juge" },
+    ).catch(() => undefined);
+    return;
+  }
   // Chemin le plus fréquent de sortie de boucle (cap atteint, rejet ferme sans
   // P0) : c'est lui qui produisait le gros des orphelins.
   if (nextStatus === "needs_review") await ensurePendingReviewRow(contentGenJobId);
@@ -593,10 +623,14 @@ async function processJob(job: Job<QualityImproveJobPayload>): Promise<void> {
       );
     } else {
       // Redis absent — fail-soft : needs_review sans re-génération.
-      await prisma.contentGenJob.update({
-        where: { id: contentGenJobId },
-        data: { status: "needs_review" },
-      });
+      if (
+        !(await ecrireBoucle(
+          { status: "needs_review" },
+          { status: nextStatus, tentatives: tentativesApres },
+        ))
+      ) {
+        return;
+      }
       await ensurePendingReviewRow(contentGenJobId);
     }
   }
@@ -629,6 +663,14 @@ async function processJob(job: Job<QualityImproveJobPayload>): Promise<void> {
       const shouldPromoteTier1 =
         score >= autoPromoteTier1MinScore && finalTier !== "tier_3_noindex_nofollow";
 
+      // Garde sur le statut du JOB (jamais sur la fiche : après une relance volontaire, la fiche
+      // encore `rejected` doit pouvoir être réapprouvée). Annulé depuis l'écriture : rien n'est
+      // approuvé ni publié.
+      const encore = await prisma.contentGenJob.findUnique({
+        where: { id: contentGenJobId },
+        select: { status: true },
+      });
+      if (encore?.status === "cancelled") return;
       const review = await prisma.reviewQueue.upsert({
         where: { jobId: contentGenJobId },
         create: {
@@ -662,10 +704,14 @@ async function processJob(job: Job<QualityImproveJobPayload>): Promise<void> {
       );
     } else {
       // Redis absent — fail-soft : needs_review, Will publiera manuellement.
-      await prisma.contentGenJob.update({
-        where: { id: contentGenJobId },
-        data: { status: "needs_review" },
-      });
+      if (
+        !(await ecrireBoucle(
+          { status: "needs_review" },
+          { status: nextStatus, tentatives: tentativesApres },
+        ))
+      ) {
+        return;
+      }
       await ensurePendingReviewRow(contentGenJobId);
       await logGeneration({
         jobId: contentGenJobId,

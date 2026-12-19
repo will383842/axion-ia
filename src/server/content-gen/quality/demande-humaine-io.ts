@@ -35,6 +35,8 @@ export interface JobPourDemande {
   readonly inputPayload: unknown;
   readonly outputJsonRaw: unknown;
   readonly qualityImprovementAttempts: number;
+  /** Jeton d'exécution lu avec le job : un job relancé entre-temps n'est plus le nôtre. */
+  readonly startedAt: Date | null;
 }
 
 export interface FileEnvoi {
@@ -111,6 +113,7 @@ export async function appliquerDemandeHumaine(
       where: {
         id: job.id,
         status: "quality_improving",
+        startedAt: job.startedAt,
         qualityImprovementAttempts: job.qualityImprovementAttempts,
       },
       data: {
@@ -139,7 +142,7 @@ export async function appliquerDemandeHumaine(
     );
   } catch (err) {
     const retire = await prisma.contentGenJob.updateMany({
-      where: { id: job.id, status: "quality_improving" },
+      where: { id: job.id, status: "quality_improving", startedAt: job.startedAt },
       data: { status: "needs_review" },
     });
     // Le job a pu être annulé entre-temps : on ne touche alors pas à la fiche.

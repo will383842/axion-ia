@@ -51,7 +51,7 @@ vi.mock("@/server/content-gen/config-store", () => ({
 }));
 vi.mock("@/server/content-gen/shared/generation-log", () => ({
   logGeneration: h.log,
-  logStep: vi.fn(),
+  logStep: vi.fn().mockResolvedValue(undefined),
 }));
 vi.mock("@/server/content-gen/reviewer/llm-judge", () => ({
   reviewArticle: h.reviewArticle,
@@ -66,6 +66,7 @@ vi.mock("@/server/content-gen/publication/enfiler-publication", () => ({
 process.env["REDIS_URL"] = "redis://test.invalid:6379";
 
 const DEMANDE_LE = new Date("2026-12-18T10:00:00.000Z");
+const DEBUT_JOB = new Date("2026-12-18T09:00:00.000Z");
 const CONSIGNE = "Ajoutez trois exemples chiffrés dans la deuxième partie.";
 
 function jobEnBase(over: Record<string, unknown> = {}) {
@@ -77,6 +78,7 @@ function jobEnBase(over: Record<string, unknown> = {}) {
     inputPayload: { primaryKeyword: "ia" },
     outputJsonRaw: { title: "T", bodyHtml: "<p>x</p>" },
     qualityImprovementAttempts: 0,
+    startedAt: DEBUT_JOB,
     qualityScore: 80,
     doctrineCheckPassed: true,
     campaignId: null,
@@ -152,7 +154,7 @@ describe("boucle qualité : demande humaine", () => {
     h.add.mockRejectedValue(new Error("redis coupé"));
     await passer();
     expect(h.jobUpdateMany).toHaveBeenLastCalledWith({
-      where: { id: "job-1", status: "quality_improving" },
+      where: { id: "job-1", status: "quality_improving", startedAt: DEBUT_JOB },
       data: { status: "needs_review" },
     });
     expect(h.reviewUpdateMany).toHaveBeenCalledWith({
@@ -174,8 +176,13 @@ describe("boucle qualité : demande humaine", () => {
     h.jobFindUnique.mockResolvedValue(jobEnBase({ qualityImprovementAttempts: 3 }));
     await passer();
     expect(h.add).not.toHaveBeenCalled();
-    expect(h.jobUpdate).toHaveBeenCalledWith({
-      where: { id: "job-1" },
+    expect(h.jobUpdateMany).toHaveBeenCalledWith({
+      where: {
+        id: "job-1",
+        status: "quality_improving",
+        startedAt: DEBUT_JOB,
+        qualityImprovementAttempts: 3,
+      },
       data: { status: "needs_review" },
     });
   });
@@ -190,8 +197,13 @@ describe("boucle qualité : demande humaine", () => {
     await passer();
     expect(h.reviewArticle).not.toHaveBeenCalled();
     expect(h.add).not.toHaveBeenCalled();
-    expect(h.jobUpdate).toHaveBeenCalledWith({
-      where: { id: "job-1" },
+    expect(h.jobUpdateMany).toHaveBeenCalledWith({
+      where: {
+        id: "job-1",
+        status: "quality_improving",
+        startedAt: DEBUT_JOB,
+        qualityImprovementAttempts: 2,
+      },
       data: { status: "needs_review" },
     });
   });
@@ -215,6 +227,26 @@ describe("boucle qualité : demande humaine", () => {
       .mockResolvedValueOnce({ count: 1 }) // essai compté
       .mockResolvedValueOnce({ count: 0 }); // retrait du job : annulé entre-temps
     await passer();
+    expect(h.reviewUpdateMany).not.toHaveBeenCalled();
+  });
+
+  it("demande humaine et job annulé avant la lecture : rien n'est réécrit ni remis en file", async () => {
+    h.jobFindUnique.mockResolvedValue(jobEnBase({ status: "cancelled" }));
+    await passer();
+    expect(h.jobUpdateMany).not.toHaveBeenCalled();
+    expect(h.jobUpdate).not.toHaveBeenCalled();
+    expect(h.add).not.toHaveBeenCalled();
+    expect(h.reviewUpdateMany).not.toHaveBeenCalled();
+    expect(h.reviewArticle).not.toHaveBeenCalled();
+  });
+
+  it("demande humaine et annulation PENDANT la prise en charge (0 ligne) : rien n'est remis en file", async () => {
+    h.jobUpdateMany.mockResolvedValue({ count: 0 });
+    await passer();
+    const ecriture = h.jobUpdateMany.mock.calls[0]![0] as { where: Record<string, unknown> };
+    // La prise est gardée par le statut ET le jeton lus : un job relancé n'est pas le nôtre.
+    expect(ecriture.where).toMatchObject({ status: "quality_improving", startedAt: DEBUT_JOB });
+    expect(h.add).not.toHaveBeenCalled();
     expect(h.reviewUpdateMany).not.toHaveBeenCalled();
   });
 
@@ -259,7 +291,7 @@ describe("worker de génération : fiche needs_edits", () => {
     const controle = src.indexOf(
       "nextStatus = await statutSortieSelonFiche(nextStatus, contentGenJobId);",
     );
-    const ecriture = src.indexOf("status: nextStatus,\n        completedAt");
+    const ecriture = src.indexOf("status: nextStatus,\n", controle);
     expect(choix).toBeGreaterThan(0);
     expect(controle).toBeGreaterThan(choix);
     expect(ecriture).toBeGreaterThan(controle);

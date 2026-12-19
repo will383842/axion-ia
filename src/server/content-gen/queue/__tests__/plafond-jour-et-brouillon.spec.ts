@@ -11,6 +11,7 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     $queryRaw: queryRawMock,
     contentGenJob: { updateMany: updateManyMock, update: vi.fn() },
+    reviewQueue: { updateMany: vi.fn().mockResolvedValue({ count: 0 }) },
   },
 }));
 
@@ -81,7 +82,7 @@ describe("plafond par jour", () => {
   it("le worker applique le garde avant le passage à running", () => {
     const src = readFileSync("src/server/queue/workers/content-gen-worker.ts", "utf8");
     const iGarde = src.indexOf("reserverPlafondJour(");
-    const iRunning = src.indexOf('data: { status: "running", startedAt');
+    const iRunning = src.indexOf('{ status: "running", startedAt: debut }');
     expect(iGarde).toBeGreaterThan(0);
     expect(iGarde).toBeLessThan(iRunning);
   });

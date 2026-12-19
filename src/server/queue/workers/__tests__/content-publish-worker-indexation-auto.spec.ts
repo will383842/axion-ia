@@ -66,7 +66,10 @@ vi.mock("@/lib/prisma", () => {
       update: vi.fn().mockResolvedValue({}),
       create: vi.fn().mockResolvedValue({}),
     },
-    contentGenJob: { update: vi.fn().mockResolvedValue({}) },
+    contentGenJob: {
+      update: vi.fn().mockResolvedValue({}),
+      updateMany: vi.fn().mockResolvedValue({ count: 1 }),
+    },
   };
   const prisma = {
     article: { count: vi.fn().mockResolvedValue(0), findFirst: vi.fn().mockResolvedValue(null) },

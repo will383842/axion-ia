@@ -18,6 +18,7 @@ import {
   type BriefPret,
   type PortsChaine,
 } from "./orchestrateur";
+import { JobAnnuleError } from "@/server/queue/lib/annulation-job";
 import { PlafondAtteintError } from "./roles/commun";
 import { strategeBrief } from "./roles/strateg-brief";
 import { collecterFaits } from "./roles/collecteur-faits";
@@ -389,6 +390,33 @@ describe("lancerContenu : porte fail-closed", () => {
       issue: "a_trancher",
       criteres: ["B06"],
     });
+  });
+});
+
+describe("lancerContenu : annulation du job en pleine chaîne", () => {
+  it("un rôle lève `JobAnnuleError` : elle remonte telle quelle, aucun abandon, aucun refus", async () => {
+    vi.mocked(redigerArticle).mockRejectedValue(new JobAnnuleError("job-1"));
+    const { p, refus, journal, deposes } = ports(async () => porteOk);
+    await expect(lancerContenu(besoin, p)).rejects.toBeInstanceOf(JobAnnuleError);
+    expect(refus).toHaveLength(0);
+    expect(journal).not.toContain("abandonne");
+    expect(deposes).toHaveLength(0);
+  });
+
+  it("l'appel de la porte lève `JobAnnuleError` : ni « en attente », ni abandon", async () => {
+    const { p, refus, journal } = ports(async () => {
+      throw new JobAnnuleError("job-1");
+    });
+    await expect(lancerContenu(besoin, p)).rejects.toBeInstanceOf(JobAnnuleError);
+    expect(refus).toHaveLength(0);
+    expect(journal).not.toContain("abandonne");
+  });
+
+  it("non-régression : une autre erreur de rôle reste un abandon « autre »", async () => {
+    vi.mocked(redigerArticle).mockRejectedValue(new Error("réseau"));
+    const { p, refus } = ports(async () => porteOk);
+    expect(await lancerContenu(besoin, p)).toMatchObject({ issue: "abandonne", code: "autre" });
+    expect(refus).toHaveLength(1);
   });
 });
 
