@@ -47,9 +47,9 @@ function faux(opts: { journalEchoue?: boolean } = {}) {
       },
     },
   });
-  const db: ClientBase = {
+  const db = {
     ...outils(comptes),
-    $transaction: async (fn) => {
+    $transaction: async (fn: (tx: ReturnType<typeof outils>) => Promise<unknown>) => {
       const copie = structuredClone(comptes);
       const copieJ = [...journal];
       try {
@@ -61,7 +61,7 @@ function faux(opts: { journalEchoue?: boolean } = {}) {
       }
     },
   };
-  return { db, comptes, journal, ecritures: () => ecritures };
+  return { db: db as unknown as ClientBase, comptes, journal, ecritures: () => ecritures };
 }
 
 describe("secours-2fa — logique", () => {
@@ -112,6 +112,25 @@ describe("secours-2fa — logique", () => {
     expect(r.lignes.join("\n")).not.toContain("SECRET");
   });
 
+  it("succès : message final clair, sans mention d'un compte suspendu pour un compte actif", async () => {
+    const f = faux();
+    const r = await appliquer(f.db, "a@example.test", "a@example.test");
+    const texte = r.lignes.join("\n");
+    expect(texte).toContain(
+      "La double authentification est désactivée : reconnectez-vous et réactivez-la tout de suite.",
+    );
+    expect(texte).not.toMatch(/suspendu/i);
+  });
+
+  it("compte suspendu : signalé à blanc et à l'application", async () => {
+    const f = faux();
+    f.comptes[0]!.status = "suspended";
+    expect((await aBlanc(f.db, "a@example.test")).lignes.join("\n")).toMatch(/suspendu/i);
+    const r = await appliquer(f.db, "a@example.test", "a@example.test");
+    expect(r.code).toBe(0);
+    expect(r.lignes.join("\n")).toMatch(/suspendu/i);
+  });
+
   it("échec du journal : rien n'est modifié", async () => {
     const f = faux({ journalEchoue: true });
     const r = await appliquer(f.db, "a@example.test", "a@example.test");
@@ -159,5 +178,18 @@ describe("secours-2fa — démarrage réel", () => {
     );
     expect(r.status).toBe(0);
     expect(r.stdout).toContain("Commande de maintenance");
+  }, 60_000);
+
+  it("--appliquer sans terminal : code 1, message clair, rien modifié", () => {
+    const r = spawnSync(
+      path.join(RACINE, "node_modules/.bin/tsx"),
+      ["src/server/auth/cli/secours-2fa.ts", "--compte", "a@example.test", "--appliquer"],
+      { cwd: RACINE, encoding: "utf8", input: "", env: { ...process.env, DATABASE_URL: "" } },
+    );
+    expect(r.status).not.toBe(0);
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain(
+      "Terminal interactif requis (docker exec -it) : rien n'a été modifié",
+    );
   }, 60_000);
 });

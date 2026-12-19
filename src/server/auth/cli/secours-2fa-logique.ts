@@ -3,6 +3,8 @@
 // Aucun import de `server-only`, direct ou indirect : la commande tourne par `tsx` dans l'image
 // worker. Le client de base est reçu en paramètre ; ce fichier n'importe rien d'autre que des types.
 
+import type { PrismaClient } from "../../../../prisma/generated/client";
+
 export const ACTION_JOURNAL = "user.2fa_reset_cli";
 
 export const CODES_SORTIE = {
@@ -21,19 +23,8 @@ export interface LigneCompte {
   twoFactorEnabled: boolean;
 }
 
-/** Sous-ensemble du client Prisma réellement utilisé : permet un double de test. */
-export interface OutilsBase {
-  adminUser: {
-    findMany(args: unknown): Promise<LigneCompte[]>;
-    findUnique(args: unknown): Promise<LigneCompte | null>;
-    update(args: unknown): Promise<unknown>;
-  };
-  activityLog: { create(args: unknown): Promise<unknown> };
-}
-
-export interface ClientBase extends OutilsBase {
-  $transaction<T>(fn: (tx: OutilsBase) => Promise<T>): Promise<T>;
-}
+/** Sous-ensemble du client Prisma réellement utilisé. */
+export type ClientBase = Pick<PrismaClient, "adminUser" | "activityLog" | "$transaction">;
 
 export type Resultat = { code: number; lignes: string[] };
 
@@ -41,7 +32,15 @@ function normaliser(email: string): string {
   return email.trim().toLowerCase();
 }
 
-const SELECTION = { id: true, email: true, role: true, status: true, twoFactorEnabled: true };
+const SELECTION = {
+  id: true,
+  email: true,
+  role: true,
+  status: true,
+  twoFactorEnabled: true,
+} as const;
+
+const LIGNE_SUSPENDU = "Attention : ce compte est suspendu (il ne peut pas se connecter).";
 
 export async function etat(db: ClientBase): Promise<Resultat> {
   const comptes = await db.adminUser.findMany({ select: SELECTION, orderBy: { email: "asc" } });
@@ -74,6 +73,7 @@ export async function aBlanc(db: ClientBase, email: string): Promise<Resultat> {
       }.`,
       `Avec --appliquer : la 2FA de ce compte serait remise à zéro et une ligne serait écrite au journal.`,
       `Mot de passe et rôle ne sont jamais touchés.`,
+      ...(compte.status === "suspended" ? [LIGNE_SUSPENDU] : []),
     ],
   };
 }
@@ -123,7 +123,8 @@ export async function appliquer(
     code: CODES_SORTIE.ok,
     lignes: [
       `2FA remise à zéro pour ${compte.email}.`,
-      "La personne devra refaire la configuration de la 2FA à sa prochaine connexion.",
+      ...(compte.status === "suspended" ? [LIGNE_SUSPENDU] : []),
+      "La double authentification est désactivée : reconnectez-vous et réactivez-la tout de suite.",
     ],
   };
 }
