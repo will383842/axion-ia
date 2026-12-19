@@ -75,7 +75,13 @@ describe("passerRepriseDemandes [DEM-1c]", () => {
     h.echues = [{ id: "d1", memberId: "m1", fenetreRappelFinAt: FIN }];
     expect(await passerRepriseDemandes(NOW, db())).toEqual({ reprises: 1 });
     expect(h.demandeUpdateMany).toHaveBeenCalledWith({
-      where: { id: "d1", repriseAt: null, rappelPersonneAt: null, rappelAxionAt: null },
+      where: {
+        id: "d1",
+        repriseAt: null,
+        rappelPersonneAt: null,
+        rappelAxionAt: null,
+        AND: [{ OR: [{ regime: null }, { regime: { not: "appel_v4" } }] }],
+      },
       data: { repriseAt: FIN, repriseMotif: "echeance", reprisePar: "systeme" },
     });
     expect(h.eventCreate).toHaveBeenCalledTimes(1);
@@ -143,7 +149,13 @@ describe("passerRepriseDemandes [DEM-1c]", () => {
     expect(await passerRepriseDemandes(NOW, db())).toEqual({ reprises: 1 });
     expect(h.demandeUpdateMany).toHaveBeenCalledTimes(1);
     expect(h.demandeUpdateMany).toHaveBeenCalledWith({
-      where: { id: "d2", repriseAt: null, rappelPersonneAt: null, rappelAxionAt: null },
+      where: {
+        id: "d2",
+        repriseAt: null,
+        rappelPersonneAt: null,
+        rappelAxionAt: null,
+        AND: [{ OR: [{ regime: null }, { regime: { not: "appel_v4" } }] }],
+      },
       data: { repriseAt: NOW, repriseMotif: "email_non_remis", reprisePar: "systeme" },
     });
     expect(h.eventCreate).toHaveBeenCalledWith({

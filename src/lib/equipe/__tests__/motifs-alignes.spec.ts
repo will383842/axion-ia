@@ -28,6 +28,18 @@ describe("motifs : une seule liste de référence", () => {
   });
 });
 
+describe("motifs de reprise du régime appel", () => {
+  it("appel_echu et appel_sans_offre sont des MotifReprise", async () => {
+    const { MOTIF_APPEL_ECHU, MOTIF_APPEL_SANS_OFFRE } =
+      await import("@/server/equipe/demandes/echeance-appel");
+    const motifs: import("@/lib/equipe/etat-rappel").MotifReprise[] = [
+      MOTIF_APPEL_ECHU as "appel_echu",
+      MOTIF_APPEL_SANS_OFFRE as "appel_sans_offre",
+    ];
+    expect(motifs).toEqual(["appel_echu", "appel_sans_offre"]);
+  });
+});
+
 describe("journal de la fiche collaborateur", () => {
   it("traduit les codes connus, laisse passer les inconnus", () => {
     expect(libelleJournalCollaborateur("publication")).toBe("Page mise en ligne");
