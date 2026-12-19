@@ -11,7 +11,9 @@ export function motRappele(accord: AccordPersonne = "n"): string {
   return accord === "f" ? "rappelée" : accord === "m" ? "rappelé" : "rappelé(e)";
 }
 
-export { motInforme } from "./promesse-reponse";
+export function motInforme(accord: AccordPersonne = "n"): string {
+  return accord === "f" ? "informée" : accord === "m" ? "informé" : "informé(e)";
+}
 
 /**
  * 🔑 La promesse de recontact n'est faite que si `promesse` ( interrupteurs allumés,

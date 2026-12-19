@@ -289,7 +289,7 @@ export function alerterDemandeNonRappelee(e: {
   const entreprise = e.entreprise ?? "l'entreprise";
   const texte =
     e.etape === "reprise" && e.motif === "garde_echue"
-      ? `⏰ Heure limite passée sans clic (offre caduque, 18 h / 11 h) : une demande est à appeler par Axion-IA.com. ${e.lienConsole}`
+      ? `⏰ Heure limite passée sans clic (offre caduque) : une demande est à appeler par Axion-IA.com. ${e.lienConsole}`
       : e.etape === "reprise" && e.motif === "email_non_remis"
         ? `⏰ L'e-mail à ${prenom} n'a pas été remis : la demande de ${entreprise} ne lui est pas parvenue. À Axion-IA.com de reprendre : ${e.lienConsole}`
         : e.etape === "reprise"

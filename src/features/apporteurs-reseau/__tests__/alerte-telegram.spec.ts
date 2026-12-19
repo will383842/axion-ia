@@ -276,7 +276,7 @@ describe("alerte Telegram — demande de page non rappelée", () => {
   });
   it("heure limite (garde) : c'est ce motif seul qui parle de 18 h / 11 h", async () => {
     await alerterDemandeNonRappelee({ ...D, motif: "garde_echue" });
-    expect(texte()).toContain("18 h / 11 h");
+    expect(texte()).toContain("offre caduque");
   });
   it("heure limite (garde) : ni prénom ni entreprise dans le texte (RGPD C7)", async () => {
     await alerterDemandeNonRappelee({ ...D, motif: "garde_echue" });

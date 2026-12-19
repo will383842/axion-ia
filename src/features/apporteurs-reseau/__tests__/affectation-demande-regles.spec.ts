@@ -34,6 +34,10 @@ describe("fin de priorité : l'heure limite de l'offre (18 h / 11 h)", () => {
   it("reçue un jour ouvré de 9 h à 16 h : 18 h le même jour", () => {
     expect(finPriorite(RECUE)).toEqual(FIN);
   });
+  it("reçue avant 9 h un jour ouvré : 11 h LE MÊME JOUR", () => {
+    // Mercredi 16 déc. 8 h Paris (07:00Z) → mercredi 16 déc. 11 h Paris (10:00Z).
+    expect(finPriorite(new Date("2026-12-16T07:00:00Z"))).toEqual(new Date("2026-12-16T10:00:00Z"));
+  });
   it("hors plage ou week-end : 11 h le jour ouvré suivant", () => {
     // Vendredi 18 déc. 18 h Paris → lundi 21 déc. 11 h Paris.
     expect(finPriorite(new Date("2026-12-18T17:00:00Z"))).toEqual(new Date("2026-12-21T10:00:00Z"));
