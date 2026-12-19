@@ -174,9 +174,9 @@ describe("salle de presse : rendu", () => {
       expect(prix.startsWith(m) || m === "10 000 €", `montant inattendu : ${m}`).toBe(true);
     }
     expect(t).toMatch(
-      /Au moins 10 000 € HT de gains identifiés par an, sinon la journée est remboursée\. Conditions :\s+CGV/,
+      /Au moins 10 000 € HT de gains identifiés par an\. Sinon, la journée est remboursée intégralement\. Condition : le décideur et les personnes prévues sont présents pendant l’audit\.\s+CGV art\. 47/,
     );
-    expect(html).toContain('href="/fr/conditions-generales"');
+    expect(html).toContain('href="/fr/conditions-generales#article-47"');
     expect(t).not.toMatch(
       /TTC|prix ferme|garanti|tout compris|satisfait ou remboursé|intégralement remboursée/i,
     );

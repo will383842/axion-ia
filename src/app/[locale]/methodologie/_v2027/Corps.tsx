@@ -85,7 +85,10 @@ export function CorpsMethodologie2027() {
                 </span>
                 <h3 id={`et-${i + 1}`}>{t.nom}</h3>
                 <p className="mt-appui">{t.appui}</p>
-                <p>{t.detail}</p>
+                <details className="mt-plus">
+                  <summary>Le détail</summary>
+                  <p>{t.detail}</p>
+                </details>
                 <p className="mt-livre">{t.livre}</p>
                 {t.lien ? (
                   <Link className="mt-lien" href={t.lien.href} prefetch={false}>

@@ -226,3 +226,9 @@
 .p27 .p27-sec--mocha .pr-micro, .p27 .p27-sec--mocha .pr-prod { color: var(--color-mocha-fg-muted); }
 .p27 .pr-prod { margin: var(--s-4) auto 0; max-width: 78ch; text-align: center; }
 .p27 .p27-sec--mocha .pr-prod a { color: var(--color-pep-safran); }
+
+/* Téléphone : les faits défilent latéralement, comme la maquette (une carte et demie à l'écran). */
+@media (max-width: 767px) {
+  .p27 .pr-faits { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; }
+  .p27 .pr-faits > li { flex: 0 0 80%; scroll-snap-align: start; }
+}

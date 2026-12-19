@@ -6,7 +6,7 @@
  * rubrique arrivent tels quels de `legal.ts` (par la page) ; seule la mise en page change. Les ancres sont calculées
  * par le MÊME algorithme que l'ancien gabarit (titre « slugifié », dédoublonné) : tout lien profond existant reste valable.
  *
- * Serveur seulement, sans JavaScript client. Rubriques en `<details open>` : tout le texte reste dans le HTML et
+ * Serveur seulement, sans JavaScript client. Rubriques en `<details>` : tout le texte reste dans le HTML et
  * lisible sans script ; l'impression ouvre tout (feuille `legal.css`).
  */
 import type { ReactNode } from "react";
@@ -235,7 +235,7 @@ export function CorpsLegal2027({
         <div className={`p27-in ${sommaire ? "l-2c" : "l-1c"}`}>
           {sommaire ? (
             <aside className="l-toc">
-              <details open>
+              <details>
                 <summary>
                   <span>{isFr ? "Sommaire" : "Contents"}</span>
                   <span className="pl" aria-hidden="true" />
@@ -255,7 +255,7 @@ export function CorpsLegal2027({
           <div className="l-secs">
             {sections.map((s, i) => (
               <section className="l-sec" id={ids[i]} key={ids[i]}>
-                <details open>
+                <details>
                   <summary>
                     <span className="nb" aria-hidden="true">
                       {i + 1}

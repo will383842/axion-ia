@@ -205,6 +205,18 @@
   gap: 12px;
   padding: 0 20px 22px;
 }
+/* Écran large : rubriques dépliées sans attribut `open` (le téléphone les garde repliées, texte dans le HTML). */
+@media (min-width: 768px) {
+  .p27 .l-sec details::details-content,
+  .p27 .l-toc > details::details-content {
+    content-visibility: visible;
+    display: block;
+  }
+  .p27 .l-sec details > summary .pl,
+  .p27 .l-toc > details > summary .pl {
+    background: linear-gradient(var(--color-terracotta), var(--color-terracotta)) center / 100% 3px no-repeat;
+  }
+}
 @media (min-width: 768px) {
   .p27 .l-sec summary {
     padding-inline: 28px;

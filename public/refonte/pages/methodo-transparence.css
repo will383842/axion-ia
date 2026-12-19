@@ -156,6 +156,21 @@
   font-weight: 600;
 }
 
+/* Téléphone : les quatre temps en rail horizontal (balayage), comme la maquette ; contenu entier dans le HTML. */
+@media (max-width: 767px) {
+  .p27 .mt-cartes {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: var(--s-2);
+    padding-bottom: var(--s-2);
+  }
+  .p27 .mt-cartes > li {
+    flex: 0 0 86%;
+    scroll-snap-align: start;
+  }
+}
+
 /* Méthodologie : formule du gain */
 .p27 .mt-formule {
   list-style: none;
@@ -445,5 +460,26 @@
   }
   .p27 .mt-cartes {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* « Le détail » : replié au téléphone (texte dans le HTML), déplié et sans bouton dès 768 px (maquette du 19/12). */
+.p27 .mt-plus > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  color: var(--color-terracotta-deep);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  cursor: pointer;
+}
+@media (min-width: 768px) {
+  .p27 .mt-plus > summary {
+    display: none;
+  }
+  .p27 .mt-plus::details-content {
+    content-visibility: visible;
+    display: block;
   }
 }

@@ -57,7 +57,11 @@ export const NOTE_PITCH_AVANT =
 export const NOTE_PITCH_APRES =
   ". Ce prix et cette règle valent pour la Journée IA ; les autres prestations sont sur devis.";
 
-export const TITRE_FAITS = { avant: "Les faits, ", accent: "d’un coup d’œil" } as const;
+export const TITRE_FAITS = {
+  avant: "Les faits ",
+  accent: "clés",
+  apres: " sur Axion-IA.com",
+} as const;
 export type IconeFait =
   "societe" | "personne" | "prestations" | "prix" | "remboursement" | "immatriculation";
 export interface Fait {
@@ -67,40 +71,25 @@ export interface Fait {
   lien?: { href: string; libelle: string };
   fort?: boolean;
 }
+/** Trois faits, comme la maquette. Numéro et siège : renvoyés aux mentions légales (jamais répétés hors d'elles). */
 export const FAITS: ReadonlyArray<Fait> = [
   {
     icone: "societe",
     valeur: "AXION IA SAS",
-    texte: "Société par actions simplifiée française. Marque : Axion-IA.com.",
-  },
-  {
-    icone: "personne",
-    valeur: FOUNDER.fullName,
-    texte: "Fondateur et dirigeant. Porte-parole auprès de la presse.",
-  },
-  {
-    icone: "prestations",
-    valeur: "6 prestations",
-    texte:
-      "La Journée IA, Audit IA, Formations IA, Mise en place de l’IA, Coaching IA, Sites web IA.",
+    texte: "Société par actions simplifiée française. Marque : Axion-IA.com. Numéro et siège :",
+    lien: { href: "/mentions-legales", libelle: "mentions légales" },
   },
   {
     icone: "prix",
     valeur: PRIX_HT,
-    texte: "La Journée IA, dans vos locaux, partout en France.",
+    texte: "Prix de la Journée IA.",
     fort: true,
   },
   {
     icone: "remboursement",
-    valeur: `Au moins ${SEUIL} HT`,
-    texte: "de gains identifiés par an, sinon la journée est remboursée. Conditions :",
-    lien: { href: "/conditions-generales", libelle: "CGV" },
-  },
-  {
-    icone: "immatriculation",
-    valeur: "Immatriculation",
-    texte: "Numéro et siège :",
-    lien: { href: "/mentions-legales", libelle: "mentions légales" },
+    valeur: "Règle de remboursement",
+    texte: `Au moins ${SEUIL} HT de gains identifiés par an. Sinon, la journée est remboursée intégralement. Condition : le décideur et les personnes prévues sont présents pendant l’audit.`,
+    lien: { href: "/conditions-generales#article-47", libelle: "CGV art. 47" },
   },
 ];
 
