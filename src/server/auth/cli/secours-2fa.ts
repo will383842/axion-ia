@@ -8,6 +8,7 @@ import {
   AIDE,
   CODES_SORTIE,
   aBlanc,
+  codeErreur,
   etat,
   lireArguments,
   parcoursAppliquer,
@@ -46,7 +47,7 @@ async function main(): Promise<number> {
     return CODES_SORTIE.usage;
   }
 
-  const prisma = new PrismaClient({ log: ["error"] });
+  const prisma = new PrismaClient({ log: [] });
   const db: Pick<PrismaClient, "adminUser" | "activityLog" | "$transaction"> = prisma;
   try {
     let r: Resultat;
@@ -62,7 +63,7 @@ async function main(): Promise<number> {
     }
     return r.code;
   } catch (err) {
-    console.error(`Échec : ${err instanceof Error ? err.message : String(err)}`);
+    console.error(`Échec : ${codeErreur(err)}`);
     return CODES_SORTIE.echecBase;
   } finally {
     await prisma.$disconnect();
@@ -76,7 +77,7 @@ main().then(
     process.exitCode = code;
   },
   (err) => {
-    console.error(err instanceof Error ? err.message : String(err));
+    console.error(`Échec : ${codeErreur(err)}`);
     process.exitCode = CODES_SORTIE.echecBase;
   },
 );

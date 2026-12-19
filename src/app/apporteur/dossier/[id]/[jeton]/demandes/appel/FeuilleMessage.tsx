@@ -10,15 +10,17 @@ export function FeuilleMessage({
   action,
   demandeId,
   cleEnvoi,
+  dossier,
 }: {
   action: (formData: FormData) => void | Promise<void>;
   demandeId: string;
   cleEnvoi: string;
+  dossier?: { id: string; jeton: string } | undefined;
 }) {
   return (
     <Feuille titre={T.message.titre} ouverture={T.message.titre} variante="lien">
       <form action={action} className="grid gap-5">
-        <Cachés demandeId={demandeId} cleEnvoi={cleEnvoi} />
+        <Cachés demandeId={demandeId} cleEnvoi={cleEnvoi} dossier={dossier} />
         <p className="text-[18px]">{T.message.phrase}</p>
         <BoutonEnvoi libelle={T.message.envoyer} enCours={T.commun.enCours} />
       </form>
