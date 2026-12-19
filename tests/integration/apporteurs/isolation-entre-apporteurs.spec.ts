@@ -122,6 +122,7 @@ vi.mock("@/lib/client-ip", () => ({
 vi.mock("@/lib/security/ip-hash", () => ({ hashIp: () => "hash-fixe" }));
 vi.mock("next/cache", () => ({ revalidatePath: () => undefined, revalidateTag: () => undefined }));
 vi.mock("next/navigation", () => ({
+  RedirectType: { push: "push", replace: "replace" },
   // Comme Next : l'erreur porte un `digest` (les actions la relancent telle quelle).
   redirect: (url: string) => {
     throw Object.assign(new Error(`NEXT_REDIRECT:${url}`), { digest: `NEXT_REDIRECT;${url}` });
@@ -322,6 +323,8 @@ function siretValide(siren: string, nic: string): string {
 }
 const SIREN_ESSAI = "123456782";
 const SIRET_ESSAI = siretValide(SIREN_ESSAI, "0001");
+// SIREN fictif valide et DIFFÉRENT de celui des entreprises présentées : un apporteur ne présente pas sa propre entreprise.
+const SIREN_APPORTEUR = "987654324";
 
 /**
  * Les champs d'une déclaration d'entreprise VALIDE, contrôlés par la règle réelle du produit
@@ -391,7 +394,7 @@ async function semer(court: string, o: OptionsSemis = {}): Promise<Apporteur> {
       ...(complet
         ? {
             telephone: encryptPii("0102030405")!,
-            siren: SIREN_ESSAI,
+            siren: SIREN_APPORTEUR,
             denomination: `${PREFIXE_SOCIETE}${court}-${randomUUID()}`,
             adresse: "1 rue de l'Essai, 75001 Paris",
             statutJuridique: "micro_entrepreneur",
@@ -2056,6 +2059,85 @@ const ACTIONS: Action[] = [
       return formulaireRappelGarde(formulaire({ id: c.id, jeton: c.jeton, rappel: "1" }));
     },
     attendu: (i) => expect(i).toBe("undefined"),
+    ecrit: false,
+  },
+  {
+    // Moteur par défaut : « indisponible », rien n'est écrit ; le témoin franchit le contrôle du lien et de la demande.
+    nom: "prendreAppel",
+    famille: "signe",
+    appel: async (c, donnees) => {
+      const { prendreAppel } = await import(`${D}/demandes/appel/appel-actions`);
+      return prendreAppel(formulaire({ id: c.id, jeton: c.jeton, demandeId: donnees.demandeId! }));
+    },
+    attendu: (i, sujet) =>
+      expect(i).toBe(
+        `LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/demandes?refus=indisponible&demande=${sujet.demandeId}`,
+      ),
+    ecrit: false,
+  },
+  {
+    // Moteur par défaut : « indisponible », rien n'est écrit ; le témoin franchit le contrôle du lien et de la demande.
+    nom: "noterEssaiAppel",
+    famille: "signe",
+    appel: async (c, donnees) => {
+      const { noterEssaiAppel } = await import(`${D}/demandes/appel/appel-actions`);
+      return noterEssaiAppel(
+        formulaire({
+          id: c.id,
+          jeton: c.jeton,
+          demandeId: donnees.demandeId!,
+          cleEnvoi: "22222222-2222-4222-8222-222222222222",
+          prolongationsVues: "0",
+          comment: "telephone",
+          quand: "maintenant",
+        }),
+      );
+    },
+    attendu: (i, sujet) =>
+      expect(i).toBe(
+        `LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/demandes?refus=indisponible&demande=${sujet.demandeId}`,
+      ),
+    ecrit: false,
+  },
+  {
+    // Moteur par défaut : « indisponible », rien n'est écrit ; le témoin franchit le contrôle du lien et de la demande.
+    nom: "noterContactAppel",
+    famille: "signe",
+    appel: async (c, donnees) => {
+      const { noterContactAppel } = await import(`${D}/demandes/appel/appel-actions`);
+      return noterContactAppel(
+        formulaire({
+          id: c.id,
+          jeton: c.jeton,
+          demandeId: donnees.demandeId!,
+          cleEnvoi: "22222222-2222-4222-8222-222222222222",
+          comment: "telephone",
+          quand: "maintenant",
+          souhait: "rdv",
+          certifie: "oui",
+        }),
+      );
+    },
+    attendu: (i, sujet) =>
+      expect(i).toBe(
+        `LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/demandes?refus=indisponible&demande=${sujet.demandeId}`,
+      ),
+    ecrit: false,
+  },
+  {
+    // Moteur par défaut : « indisponible », rien n'est écrit ; le témoin franchit le contrôle du lien et de la demande.
+    nom: "demanderMessageAppel",
+    famille: "signe",
+    appel: async (c, donnees) => {
+      const { demanderMessageAppel } = await import(`${D}/demandes/appel/appel-actions`);
+      return demanderMessageAppel(
+        formulaire({ id: c.id, jeton: c.jeton, demandeId: donnees.demandeId! }),
+      );
+    },
+    attendu: (i, sujet) =>
+      expect(i).toBe(
+        `LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/demandes?refus=indisponible&demande=${sujet.demandeId}`,
+      ),
     ecrit: false,
   },
   // ── ma-page/actions.ts ─────────────────────────────────────────────────────
