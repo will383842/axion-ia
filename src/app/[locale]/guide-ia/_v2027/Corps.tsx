@@ -179,9 +179,9 @@ export function CorpsGuideIa2027() {
         <Titre
           niveau={2}
           id="t-ou"
-          texte={{ avant: `${OUTILS.length} outils à `, accent: "recopier" }}
+          texte={{ avant: `${OUTILS.length} outils pour `, accent: "décider vite" }}
         />
-        <p className="gd-appui">Prêts à remplir, avec leur page.</p>
+        <p className="gd-appui">Prêtes à remplir, avec leur page.</p>
         <Outils liste={OUTILS_VISIBLES} />
         <details className="gd-plus">
           <summary>Les {OUTILS_AUTRES.length} autres outils</summary>
@@ -210,10 +210,10 @@ export function CorpsGuideIa2027() {
               <article>
                 <span className="gd-eff">{p.effectif}</span>
                 <h3>{p.nom}</h3>
-                <p>
-                  <b>Lundi matin</b>
-                  {p.lundi}
-                </p>
+                <details className="gd-lundi" open>
+                  <summary>Lundi matin</summary>
+                  <p>{p.lundi}</p>
+                </details>
               </article>
             </li>
           ))}

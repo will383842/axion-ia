@@ -9,7 +9,13 @@ import { activerApercu, axeSansErreur, eteindreApercu, verifierLiensDuMain } fro
  */
 const FEUILLE = "contact-recherche.css";
 const PAGES = [
-  { cle: "contact", url: "/fr/contact", h1: "Contactez", canon: /\/fr\/contact$/, robots: /index/ },
+  {
+    cle: "contact",
+    url: "/fr/contact",
+    h1: "Écrivez à l’équipe Axion-IA.com",
+    canon: /\/fr\/contact$/,
+    robots: /index/,
+  },
   {
     cle: "confirmation",
     url: "/fr/confirmation",

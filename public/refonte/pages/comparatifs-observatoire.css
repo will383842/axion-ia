@@ -881,3 +881,19 @@
 .p27 .p27-sec--mocha .cx-plie .cx-lien {
   color: var(--color-terracotta-deep);
 }
+
+.p27 .cx-part-liste {
+  display: grid;
+  gap: var(--s-3);
+  margin: 0 0 var(--s-4);
+  padding: 0;
+  list-style: none;
+}
+.p27 .cx-part-liste li {
+  display: flex;
+  gap: var(--s-3);
+  align-items: center;
+  font-weight: 800;
+  font-size: 1.125rem;
+  line-height: 1.25;
+}

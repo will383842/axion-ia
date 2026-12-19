@@ -9,8 +9,8 @@ import { activerApercu, axeSansErreur, eteindreApercu, liensDuMain } from "./out
  * sans contenu en base (CI vide), ces deux cas sont ignorés et les deux listes restent testées.
  */
 const LISTES = [
-  { chemin: "/fr/actualites", h1: "Actualités IA pour dirigeants" },
-  { chemin: "/fr/connaissances", h1: "Base de connaissances IA" },
+  { chemin: "/fr/actualites", h1: "Actualités IA pour dirigeants : ce qui sert vos résultats" },
+  { chemin: "/fr/connaissances", h1: "Base de connaissances IA : des repères pour décider" },
 ] as const;
 const LARGEURS = [390, 768, 1440] as const;
 

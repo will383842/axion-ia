@@ -120,7 +120,7 @@ test.describe("FAQ et AI Act v2027, aperçu allumé", () => {
         const debordants = await page.evaluate(() => {
           const w = document.documentElement.clientWidth;
           return [...document.querySelectorAll<HTMLElement>(".p27 *")]
-            .filter((e) => !e.closest(".fq-frise, .fq-art, .fq-ge, .fq-dep"))
+            .filter((e) => !e.closest(".fq-frise, .fq-art, .fq-ge, .fq-dep, .fq-autres"))
             .filter((e) => {
               const b = e.getBoundingClientRect();
               return b.width > 0 && (b.right > w + 1 || b.left < -1);

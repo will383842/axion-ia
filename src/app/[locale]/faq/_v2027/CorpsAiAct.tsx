@@ -334,7 +334,7 @@ export function CorpsAiAct2027() {
         </ul>
       </Section>
 
-      <AppelFinal depuis="ai-act-fin" titre={AI_ACT.finale} appui="Parlons-en." />
+      <AppelFinal depuis="ai-act-fin" titre={AI_ACT.finale} appui="Parlons-en." visuel={false} />
     </CadrePage2027>
   );
 }
