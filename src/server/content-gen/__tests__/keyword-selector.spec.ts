@@ -354,3 +354,41 @@ describe("selectKeywordRich — mots-clés déjà visés (R2)", () => {
     expect(r?.term).toBe("audit IA RGPD");
   });
 });
+
+describe("selectKeywordRich — surErreurBase (F117b)", () => {
+  it("signale l'erreur de base à l'appelant, et le repli mémoire s'applique toujours", async () => {
+    const panne = new Error("ECONNREFUSED");
+    queryRawMock.mockRejectedValue(panne);
+    const surErreurBase = vi.fn();
+    const r = await selectKeywordRich({ vertical: "audits", surErreurBase });
+    expect(surErreurBase).toHaveBeenCalledTimes(1);
+    expect(surErreurBase).toHaveBeenCalledWith(panne);
+    expect(r).not.toBeNull();
+  });
+
+  it("ne signale rien quand la base répond, même avec un vivier vide", async () => {
+    queryRawMock.mockResolvedValue([]);
+    const surErreurBase = vi.fn();
+    await selectKeywordRich({ vertical: "audits", surErreurBase });
+    expect(surErreurBase).not.toHaveBeenCalled();
+  });
+
+  it("ne signale rien quand un mot-clé est rendu par la base", async () => {
+    queryRawMock.mockResolvedValueOnce([{ term: "audit IA conformite RGPD" }]);
+    const surErreurBase = vi.fn();
+    const r = await selectKeywordRich({ vertical: "audits", surErreurBase });
+    expect(r?.term).toBe("audit IA conformite RGPD");
+    expect(surErreurBase).not.toHaveBeenCalled();
+  });
+
+  it("un signal qui lève ne casse pas la sélection", async () => {
+    queryRawMock.mockRejectedValue(new Error("x"));
+    const r = await selectKeywordRich({
+      vertical: "audits",
+      surErreurBase: () => {
+        throw new Error("signal défaillant");
+      },
+    });
+    expect(r).not.toBeNull();
+  });
+});
