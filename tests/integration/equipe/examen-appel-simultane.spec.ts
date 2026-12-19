@@ -173,4 +173,23 @@ describe.skipIf(!URL_BASE)("examen d'un appel : envois simultanés (Postgres)", 
     });
     expect(await ligneBase(2)).toEqual(avant);
   });
+
+  it("un appel noté par l'apporteur (« a_controler », date vide) s'ouvre ; une fois ouvert, il ne se rouvre pas", async () => {
+    const D2 = "11111111-1111-4111-8111-1111111111d2";
+    const L = "00000000-0000-4000-8000-0000000000a1";
+    await db.$executeRawUnsafe(`INSERT INTO team_member_demandes VALUES ('${D2}', '${M}')`);
+    await db.$executeRawUnsafe(
+      `INSERT INTO team_member_demande_appels (id, demande_id, auteur, nature, fait_at, moyen, controle)
+       VALUES ('${L}', '${D2}', 'apporteur', 'contact', now(), 'telephone', 'a_controler')`,
+    );
+    const { m, deps } = await modules();
+    const e = { demandeId: D2, ligneId: L, derniereLigneId: L, motif: MOTIF_OUVERTURE };
+    expect(await m.ouvrirExamen(e, deps, (x) => x)).toMatchObject({ ok: true });
+    const [ligne] = await db.$queryRawUnsafe<{ controle: string; controle_at: Date | null }[]>(
+      `SELECT controle, controle_at FROM team_member_demande_appels WHERE id = '${L}'`,
+    );
+    expect(ligne!.controle).toBe("doute");
+    expect(ligne!.controle_at).not.toBeNull();
+    expect(await m.ouvrirExamen(e, deps, (x) => x)).toMatchObject({ code: "deja_ouvert" });
+  });
 });

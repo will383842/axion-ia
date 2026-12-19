@@ -45,6 +45,7 @@ export type CodeRefus =
   | "introuvable"
   | "deja_corrige"
   | "examen_en_cours"
+  | "examen_clos"
   | "colonne_absente"
   | "demande_effacee"
   | "ligne_non_corrigeable"
@@ -63,6 +64,7 @@ export const MESSAGES_REFUS: Readonly<Record<CodeRefus | "erreur", string>> = {
   introuvable: "Cette demande est introuvable.",
   deja_corrige: "Cet appel a déjà été corrigé.",
   examen_en_cours: "Cet appel est en cours d'examen : il ne peut pas être corrigé maintenant.",
+  examen_clos: "Cet appel a été examiné : il ne se corrige plus.",
   colonne_absente:
     "L'enregistrement des appels n'est pas encore disponible. Rien n'a été écrit : réessayez plus tard.",
   demande_effacee:
@@ -155,6 +157,7 @@ interface LigneLue {
   id: string;
   demandeId: string;
   controle: string;
+  controleAt: Date | null;
   auteur: string;
 }
 
@@ -551,11 +554,14 @@ export async function corrigerLigne(
       const dem = await verrouiller(tx, e.demandeId);
       const ancienne = await tx.teamMemberDemandeAppel.findUnique({
         where: { id: idLigne.data },
-        select: { id: true, demandeId: true, controle: true, auteur: true },
+        select: { id: true, demandeId: true, controle: true, controleAt: true, auteur: true },
       });
       if (!ancienne || ancienne.demandeId !== e.demandeId) throw new Refus("introuvable");
       if (ancienne.auteur !== "societe") throw new Refus("ligne_non_corrigeable");
       if (ancienne.controle === CONTROLE_EN_EXAMEN) throw new Refus("examen_en_cours");
+      // Une ligne déjà examinée (non retenue, ou maintenue après examen) ne se corrige plus.
+      if (ancienne.controle !== "coherent" || ancienne.controleAt != null)
+        throw new Refus("examen_clos");
       const deja = await tx.teamMemberDemandeAppel.findFirst({
         where: { remplaceId: idLigne.data },
         select: { id: true },

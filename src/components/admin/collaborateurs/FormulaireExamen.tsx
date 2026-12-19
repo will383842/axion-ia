@@ -6,6 +6,8 @@ import { useActionState, useEffect, useState } from "react";
 import type { EtatExamen } from "@/server/actions/equipe/examen-appel";
 import {
   delaiDepasse,
+  MOTIF_EXAMEN_MAX,
+  MOTIF_EXAMEN_MIN,
   TEXTE_DELAI_DEPASSE,
   texteDelaiExamen,
 } from "@/server/equipe/demandes/examen-appel-delai";
@@ -22,7 +24,8 @@ interface Props {
   readonly clore: Action;
 }
 
-const CHAMP = "block w-full min-h-11 rounded border border-current/30 bg-white px-3 py-2";
+const CHAMP =
+  "block w-full min-h-11 rounded border border-current/30 bg-[var(--color-bg)] px-3 py-2";
 const BORD = "min-h-11 rounded border border-current px-4 py-2 font-semibold";
 
 export function FormulaireExamen({
@@ -64,12 +67,13 @@ export function FormulaireExamen({
         </p>
       )}
       <label className="block">
-        Motif (15 caractères au moins)
+        Motif ({MOTIF_EXAMEN_MIN} caractères au moins)
         <textarea
           id="examen-motif"
           name="motif"
           rows={3}
-          maxLength={220}
+          maxLength={MOTIF_EXAMEN_MAX}
+          minLength={MOTIF_EXAMEN_MIN}
           required
           aria-required="true"
           aria-invalid={surMotif}

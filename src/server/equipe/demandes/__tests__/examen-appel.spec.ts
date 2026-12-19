@@ -150,7 +150,11 @@ describe("ouvrirExamen", () => {
     expect(r).toMatchObject({ ok: true, ligneId: L1 });
     expect(m.ecritures).toHaveLength(1);
     const e = m.ecritures[0]!;
-    expect(e.where).toMatchObject({ id: L1, controle: "coherent", controleAt: null });
+    expect(e.where).toMatchObject({
+      id: L1,
+      controle: { in: ["coherent", "a_controler"] },
+      controleAt: null,
+    });
     expect(e.data).toMatchObject({
       controle: "doute",
       controleAt: MAINTENANT,
@@ -170,6 +174,53 @@ describe("ouvrirExamen", () => {
       "/fr/console/collaborateurs/demandes",
       `/fr/console/collaborateurs/demandes/${D}`,
     ]);
+  });
+
+  it.each(["coherent", "a_controler"])(
+    "ouvre une ligne %s dont la date de contrôle est vide",
+    async (controle) => {
+      const m = monter({ controle, controleAt: null });
+      expect(await ouvrirExamen(ouverture(), m.deps, chemin)).toMatchObject({ ok: true });
+      expect(m.ecritures[0]!.data).toMatchObject({ controle: "doute", controleAt: MAINTENANT });
+    },
+  );
+
+  it("une ligne « a_controler » déjà datée ne s'ouvre pas", async () => {
+    const m = monter({ controle: "a_controler", controleAt: OUVERT_LE });
+    expect(await ouvrirExamen(ouverture(), m.deps, chemin)).toMatchObject({
+      ok: false,
+      code: "deja_clos",
+    });
+    expect(m.ecritures).toEqual([]);
+  });
+
+  it("le verrou FOR UPDATE est la première requête SQL, sur la demande", async () => {
+    const m = monter();
+    await ouvrirExamen(ouverture(), m.deps, chemin);
+    const [gabarit] = m.tx.$queryRaw.mock.calls[0] as unknown as [TemplateStringsArray];
+    const sql = gabarit.join("?");
+    expect(sql).toContain("FOR UPDATE");
+    expect(sql).toContain("team_member_demandes");
+    expect(m.tx.$queryRaw.mock.invocationCallOrder[0]).toBeLessThan(
+      Math.min(
+        ...m.tx.teamMemberDemande.findUnique.mock.invocationCallOrder,
+        ...m.tx.teamMemberDemandeAppel.findUnique.mock.invocationCallOrder,
+      ),
+    );
+  });
+
+  it("clôture : le même verrou FOR UPDATE part en premier", async () => {
+    const m = monter(enExamen());
+    await cloreExamen(cloture(), m.deps, chemin);
+    const [gabarit] = m.tx.$queryRaw.mock.calls[0] as unknown as [TemplateStringsArray];
+    expect(gabarit.join("?")).toContain("FOR UPDATE");
+  });
+
+  it("un motif de deux lettres séparées par treize espaces est refusé", async () => {
+    const m = monter();
+    expect(
+      await ouvrirExamen(ouverture({ motif: "a" + " ".repeat(13) + "b" }), m.deps, chemin),
+    ).toMatchObject({ ok: false, code: "motif_court" });
   });
 
   it("le verrou de la demande est la PREMIÈRE requête, en Serializable", async () => {

@@ -3,6 +3,9 @@
  * Module PUR (aucun import) : le composant client le charge sans tirer la base.
  */
 export const JOURS_EXAMEN = 15;
+export const MOTIF_EXAMEN_MIN = 15;
+/** Deux motifs, leurs deux étiquettes et leur séparateur tiennent dans les 500 caractères du texte chiffré. */
+export const MOTIF_EXAMEN_MAX = 220;
 
 const jourParis = (d: Date): string =>
   new Intl.DateTimeFormat("en-CA", {

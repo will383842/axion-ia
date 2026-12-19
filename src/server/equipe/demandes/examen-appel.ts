@@ -6,7 +6,7 @@
  *   défaut, injecté) ; 3. validation ; 4. transaction Serializable, relancée sur conflit de sérialisation, verrou de la
  *   demande en PREMIÈRE requête, heure lue dans la fonction relancée ; 5. trace ; 6. rafraîchissement (injecté).
  *
- * Ouverture : `controle` coherent → doute. Clôture : doute → coherent (maintenir) ou non_retenue. La clôture réécrit
+ * Ouverture : `controle` coherent ou a_controler (date vide) → doute. Clôture : doute → coherent (maintenir) ou non_retenue. La clôture réécrit
  * `controle_at` et `controle_par` : la date d'ouverture reste donc dans TeamMemberEvent (date, identifiants, codes) ;
  * le motif d'ouverture reste dans le texte chiffré, où celui de clôture s'ajoute à la suite.
  *
@@ -23,14 +23,16 @@ import {
   OPTIONS_SERIALIZABLE,
 } from "@/features/apporteurs-reseau/serialisation";
 import { CONTROLE_EN_EXAMEN, cheminsARafraichir } from "./appel-equipe";
+import { MOTIF_EXAMEN_MAX, MOTIF_EXAMEN_MIN } from "./examen-appel-delai";
 import { preparerParoleAppel } from "./parole-appel";
 
 export { CONTROLE_EN_EXAMEN };
 export const CONTROLE_COHERENT = "coherent";
+/** Un appel noté par l'apporteur naît « a_controler » : l'équipe peut l'examiner, comme une ligne « coherent ». */
+export const CONTROLE_A_CONTROLER = "a_controler";
+const CONTROLES_OUVRABLES = [CONTROLE_COHERENT, CONTROLE_A_CONTROLER];
 export const CONTROLE_NON_RETENUE = "non_retenue";
-export const MOTIF_EXAMEN_MIN = 15;
-/** Deux motifs, leurs deux étiquettes et leur séparateur tiennent dans les 500 caractères du texte chiffré. */
-export const MOTIF_EXAMEN_MAX = 220;
+export { MOTIF_EXAMEN_MAX, MOTIF_EXAMEN_MIN };
 export const DECISIONS = ["maintenir", "ne_pas_retenir"] as const;
 export type Decision = (typeof DECISIONS)[number];
 
@@ -155,7 +157,9 @@ function valider<S extends z.ZodTypeAny>(schema: S, brut: unknown): Valide<z.inf
   const p = schema.safeParse(brut);
   if (!p.success) return { ok: false, r: refus("saisie_invalide") };
   const motif = ((p.data.motif as string | null) ?? "").replace(/\r\n?/g, "\n").trim();
-  if (motif.length < MOTIF_EXAMEN_MIN) return { ok: false, r: refus("motif_court") };
+  // Les blancs répétés ne comptent que pour un : deux lettres et treize espaces ne font pas un motif.
+  if (motif.replace(/\s+/g, " ").length < MOTIF_EXAMEN_MIN)
+    return { ok: false, r: refus("motif_court") };
   if (motif.length > MOTIF_EXAMEN_MAX) return { ok: false, r: refus("saisie_invalide") };
   return { ok: true, v: p.data, motif };
 }
@@ -273,10 +277,10 @@ export async function ouvrirExamen(
         const maintenant = d.maintenant(); // lue ICI : une relance relit l'heure
         const ligne = await lireLigne(tx, e);
         if (ligne.controle === CONTROLE_EN_EXAMEN) throw new Refus("deja_ouvert");
-        if (ligne.controle !== CONTROLE_COHERENT || ligne.controleAt !== null)
+        if (!CONTROLES_OUVRABLES.includes(ligne.controle) || ligne.controleAt !== null)
           throw new Refus("deja_clos");
         const r = await tx.teamMemberDemandeAppel.updateMany({
-          where: { id: e.ligneId, controle: CONTROLE_COHERENT, controleAt: null },
+          where: { id: e.ligneId, controle: { in: CONTROLES_OUVRABLES }, controleAt: null },
           data: {
             controle: CONTROLE_EN_EXAMEN,
             controleAt: maintenant,

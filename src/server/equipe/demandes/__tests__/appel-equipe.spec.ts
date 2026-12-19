@@ -43,7 +43,12 @@ interface Opts {
   demande?: boolean;
   derniere?: string | null;
   cleDejaVue?: boolean;
-  ancienne?: { demandeId: string; controle: string; auteur?: string } | null;
+  ancienne?: {
+    demandeId: string;
+    controle: string;
+    auteur?: string;
+    controleAt?: Date | null;
+  } | null;
   dejaRemplacee?: boolean;
   createErreur?: unknown;
   rappelAxionAt?: Date | null;
@@ -627,6 +632,30 @@ describe("corrigerLigne", () => {
     const m = monter({ ancienne: { demandeId: D, controle: CONTROLE_EN_EXAMEN } });
     expect(await corrigerLigne(L1, parle(), m.deps, chemin)).toMatchObject({
       code: "examen_en_cours",
+    });
+    expect(m.ecritures).toEqual([]);
+  });
+
+  it.each([
+    ["non retenue", { controle: "non_retenue", controleAt: new Date("2026-12-10T08:00:00Z") }],
+    [
+      "maintenue après examen",
+      { controle: "coherent", controleAt: new Date("2026-12-10T08:00:00Z") },
+    ],
+  ])("examen_clos : une ligne %s ne se corrige plus", async (_n, etat) => {
+    const m = monter({ ancienne: { demandeId: D, ...etat } });
+    expect(await corrigerLigne(L1, parle(), m.deps, chemin)).toMatchObject({
+      ok: false,
+      code: "examen_clos",
+      message: "Cet appel a été examiné : il ne se corrige plus.",
+    });
+    expect(m.ecritures).toEqual([]);
+  });
+
+  it("une ligne de l'apporteur (née « a_controler ») ne se corrige pas depuis la console", async () => {
+    const m = monter({ ancienne: { demandeId: D, controle: "a_controler", auteur: "apporteur" } });
+    expect(await corrigerLigne(L1, parle(), m.deps, chemin)).toMatchObject({
+      code: "ligne_non_corrigeable",
     });
     expect(m.ecritures).toEqual([]);
   });

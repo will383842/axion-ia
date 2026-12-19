@@ -3,12 +3,13 @@
 /**
  * Le super administrateur ouvre ou clôt l'examen d'un appel déclaré. Deux gestes pour `useActionState`. La logique est
  * dans `src/server/equipe/demandes/examen-appel.ts` (ordre : session et rôle, interrupteur, validation, transaction,
- * trace, rafraîchissement). Non branché à une page ; l'interrupteur `equipe.console_appels` reste éteint par défaut.
+ * trace, rafraîchissement). Non branché à une page ; l'interrupteur `equipe.console_appels` est relu à chaque geste, éteint par défaut.
  */
 import { revalidatePath } from "next/cache";
 
 import { adminPath } from "@/lib/admin-path";
 import { auth } from "@/auth";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import {
   cloreExamen,
   depsExamenParDefaut,
@@ -23,6 +24,7 @@ const chemin = (s: string): string => adminPath("fr", s);
 
 function deps(): DepsExamen {
   return depsExamenParDefaut({
+    interrupteur: () => interrupteurEquipeActif(CLES_EQUIPE.consoleAppels),
     session: async () => {
       const session = await auth();
       const id = session?.user?.id;
