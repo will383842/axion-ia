@@ -1780,18 +1780,7 @@ async function etapeCommandeSignee(maintenant: Date, bilan: BilanPassageReseau):
     const candidates = (index.get(d.client.siren ?? "") ?? []).filter(
       (c) => !hors30Jours || c.reservation,
     );
-    const emisAt = await dateEmissionDevis(d);
-    // E9b : un devis émis à partir de l'ouverture d'une fenêtre de page n'est pas opposable à la
-    // déclaration reçue dans cette fenêtre ; une commande signée AVANT la saisie n'est jamais couverte.
-    const inopposables = new Set<string>();
-    if (emisAt) {
-      for (const c of candidates) {
-        if (!c.reservation) continue;
-        const f = await lireFenetrePage(c.id);
-        if (f && optionsFenetre(f, c.recueAt) && emisAt.getTime() >= f.ouverteAt.getTime())
-          inopposables.add(c.id);
-      }
-    }
+    const { emisAt, inopposables } = await dateEmissionOpposable(d, candidates);
     const qui = presentationPourEtablissement(
       candidates,
       etablissements,
@@ -1936,17 +1925,7 @@ async function validerParCommande(
       // Art. 3.5 : même contrôle que `validation-rendez-vous.ts`. Une déclaration reçue pendant une
       // prise en charge de la Société est postérieure : elle ne se valide jamais contre elle, pas
       // non plus par un devis signé. Évalué à la date de réception, avant toute écriture.
-      const perim = (await lireEtablissements([p.id], tx)).get(p.id)!;
-      // E9b : ce que la Société a enregistré après la transmission de la demande n'est pas opposable.
-      const fenetre = await lireFenetrePage(p.id, tx as unknown as DbFenetre);
-      if (
-        await priseEnChargeSocieteOccupe(
-          { siren: p.siren, siret: perim.siret, entreprise: perim.entreprise },
-          p.recueAt,
-          tx as unknown as DbSociete,
-          optionsFenetre(fenetre, p.recueAt),
-        )
-      ) {
+      if (await societePremiere(p, tx)) {
         issue.societePremiere = true;
         return false;
       }
@@ -2003,6 +1982,53 @@ async function annoncerValidation(presentationId: string, apporteurId: string): 
     if (!tableAbsente(err)) throw err;
   }
   await annoncerAttribution(presentationId, "confirmee");
+}
+
+/**
+ * Date d'émission OPPOSABLE d'un devis, pour une liste de présentations candidates (source unique de
+ * la signature et du paiement). `emisAt` : la plus ancienne de la chaîne `replacesDevisId`
+ * (`dateEmissionDevis`). `inopposables` : E9b, un devis émis à partir de l'ouverture d'une fenêtre de
+ * page n'est pas opposable à la déclaration reçue dans cette fenêtre (sa date est alors ignorée) ; une
+ * commande signée AVANT la saisie n'est jamais couverte.
+ */
+async function dateEmissionOpposable(
+  d: { sentAt?: Date | null; createdAt?: Date | null; replacesDevisId?: string | null },
+  candidates: ReadonlyArray<{ id: string; recueAt: Date; reservation?: unknown }>,
+): Promise<{ emisAt: Date | null; inopposables: Set<string> }> {
+  const emisAt = await dateEmissionDevis(d);
+  const inopposables = new Set<string>();
+  if (emisAt) {
+    for (const c of candidates) {
+      if (!c.reservation) continue;
+      const f = await lireFenetrePage(c.id);
+      if (f && optionsFenetre(f, c.recueAt) && emisAt.getTime() >= f.ouverteAt.getTime())
+        inopposables.add(c.id);
+    }
+  }
+  return { emisAt, inopposables };
+}
+
+/**
+ * « Société première » (art. 3.5) : la déclaration a-t-elle été reçue pendant une prise en charge
+ * vivante de la Société sur son périmètre ? Évalué à la date de réception. `db` : la transaction
+ * appelante (lecture dans son instantané) ; à défaut, le client global. E9b : ce que la Société a
+ * enregistré après la transmission de la demande n'est pas opposable. Source unique de la signature
+ * (`validerParCommande`) et du paiement (`etapeCommissions`). Ne lève pas ce que la lecture lève.
+ */
+async function societePremiere(
+  p: { id: string; siren: string; recueAt: Date },
+  db?: unknown,
+): Promise<boolean> {
+  const perim = (
+    await lireEtablissements([p.id], db as Parameters<typeof lireEtablissements>[1])
+  ).get(p.id)!;
+  const fenetre = await lireFenetrePage(p.id, db as DbFenetre | undefined);
+  return priseEnChargeSocieteOccupe(
+    { siren: p.siren, siret: perim.siret, entreprise: perim.entreprise },
+    p.recueAt,
+    db as DbSociete | undefined,
+    optionsFenetre(fenetre, p.recueAt),
+  );
 }
 
 /**
