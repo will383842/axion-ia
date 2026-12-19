@@ -83,6 +83,7 @@ export const CAS_APPEL = {
   pause: { ...base, etat: "pause" },
   inconnu: { ...base, etat: "inconnu" },
   non_prenable: { ...base, etat: "non_prenable" },
+  plus_disponible: { ...base, etat: "plus_disponible" },
   test: { ...base, test: true, fin: heures(8) },
 } satisfies Record<string, AppelEspace>;
 
@@ -105,5 +106,6 @@ export const ETAT_DE_CAS: Record<CleCas, EtatAppel> = {
   pause: "pause",
   inconnu: "inconnu",
   non_prenable: "non_prenable",
+  plus_disponible: "plus_disponible",
   test: "offre",
 };

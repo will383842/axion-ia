@@ -28,6 +28,7 @@ const ICONES: Record<VueAppel["etat"], string> = {
   pause: "•",
   inconnu: "•",
   non_prenable: "•",
+  plus_disponible: "•",
 };
 
 function Coordonnees({ v }: { v: VueAppel }) {
@@ -282,6 +283,9 @@ export function CarteAppel({
       {v.etat === "deja_prise" ? <p className="text-fg font-bold">{T.dejaPrise}</p> : null}
       {v.etat === "pause" ? <p className="text-fg font-bold">{T.pause}</p> : null}
       {v.etat === "non_prenable" ? <p className="text-fg font-bold">{T.nonPrenable}</p> : null}
+      {v.etat === "plus_disponible" ? (
+        <p className="text-fg font-bold">{T.plusDisponible}</p>
+      ) : null}
     </section>
   );
 }

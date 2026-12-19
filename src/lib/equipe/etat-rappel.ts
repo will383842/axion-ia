@@ -29,7 +29,9 @@ export type MotifReprise =
   | "occupee_a_reception"
   // Régime appel (échéance-appel.ts) : offre ou option échue ; ligne sans promesse client rendue sans prise en charge.
   | "appel_echu"
-  | "appel_sans_offre";
+  | "appel_sans_offre"
+  // Régime appel (cloture-autre-declaration.ts) : un autre apporteur a réservé l'entreprise pendant la proposition ou l'option.
+  | "autre_declaration";
 
 /**
  * Motifs d'arrêt des relances (`relancesMotif`) : la seule liste de référence. Colonne texte libre,

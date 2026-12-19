@@ -83,6 +83,8 @@ function motifAxion(l: LigneRappel, e: EntreeCarte): string {
   if (l.regime === "appel_v4") {
     if (l.repriseMotif === "occupee_a_reception")
       return "Entreprise déjà suivie : demande rendue à l'équipe";
+    if (l.repriseMotif === "autre_declaration")
+      return "Entreprise réservée par un autre apporteur : demande rendue à l'équipe";
     if (l.appelPrisAt) return "Appel pas fait";
     return e.emailNonRemis ? `E-mail à ${e.prenom} non remis` : "Appel non pris";
   }

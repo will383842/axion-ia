@@ -668,29 +668,32 @@ describe.skipIf(!jetable)("réception appel_v4 sur Postgres réel", () => {
   });
 
   describe("creerPresentation", () => {
-    it("refuse (texte neutre) dès qu'une offre ou une option appel_v4 est ouverte, y compris pour le titulaire", async () => {
+    it("refuse le TITULAIRE d'une option appel_v4 ouverte (renvoyé à sa demande) ; un autre apporteur : voir declaration-autre-postgres", async () => {
       const siren = S8;
       const siret = avecCle(`${siren}0004`);
       const titulaire = await apporteurAvecSiren(null);
       await semer({ siren, siret, etat: "option", apporteurId: titulaire });
-      const saisie = (apporteurId: string) => ({
-        apporteurId,
-        siret,
-        denomination: "Société d'essai",
-        personneNom: "Test",
-        personneEmail: "personne@example.invalid",
-      });
-      const autre = await apporteurAvecSiren(null);
-      for (const qui of [autre, titulaire]) {
-        const r = await p.creerPresentation(saisie(qui) as never, RECUE);
-        expect(r.ok).toBe(false);
-        if (!r.ok) expect(r.message).toBe(p.MESSAGE_DOUBLON_CONSOLE);
+      const r = await p.creerPresentation(
+        {
+          apporteurId: titulaire,
+          siret,
+          denomination: "Société d'essai",
+          personneNom: "Test",
+          personneEmail: "personne@example.invalid",
+        } as never,
+        RECUE,
+      );
+      expect(r.ok).toBe(false);
+      if (!r.ok) {
+        expect(r.message).toBe(
+          (await import("@/features/apporteurs-reseau/cloture-autre-declaration"))
+            .MESSAGE_DEMANDE_EN_COURS,
+        );
+        expect(r.refus).toBe("demande_en_cours");
       }
-      expect(
-        await prisma.presentationEntreprise.count({
-          where: { apporteurId: { in: [autre, titulaire] } },
-        }),
-      ).toBe(0);
+      expect(await prisma.presentationEntreprise.count({ where: { apporteurId: titulaire } })).toBe(
+        0,
+      );
     });
 
     it("une option reprise ou une offre échue ne retient plus rien", async () => {
