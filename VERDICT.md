@@ -6,7 +6,7 @@
 
 ## Contrôles lancés
 
-`vitest` sur le dossier `demandes/appel` : 7 fichiers, 190 tests verts. La suite `emprunt/verification.spec.ts` ne se charge pas dans mon environnement (client Prisma non généré), à l'identique sur le commit parent : elle n'est donc pas lue ici, à vérifier par la CI. Les 5 autres fichiers d'emprunt sont verts.
+`vitest` sur le dossier `demandes/appel` : 7 fichiers, 190 tests verts. Suites d'emprunt (`src/features/apporteurs-reseau/emprunt`) : 6 fichiers, dont `verification.spec.ts` (41 tests) verts après génération du client Prisma.
 
 ## Constat bloquant
 
