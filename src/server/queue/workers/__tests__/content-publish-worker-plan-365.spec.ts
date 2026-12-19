@@ -23,6 +23,7 @@ const {
   redisExpireMock,
   cgUpdateMock,
   rqUpdateMock,
+  planAllumeMock,
 } = vi.hoisted(() => {
   const captured: { fn: ((job: Job) => Promise<void>) | null } = { fn: null };
   return {
@@ -44,6 +45,7 @@ const {
     redisExpireMock: vi.fn().mockResolvedValue(1),
     cgUpdateMock: vi.fn().mockResolvedValue(undefined),
     rqUpdateMock: vi.fn().mockResolvedValue(undefined),
+    planAllumeMock: vi.fn().mockResolvedValue(true),
   };
 });
 
@@ -75,6 +77,12 @@ vi.mock("@/lib/prisma", () => ({
     reviewQueue2: {},
     $transaction: vi.fn(),
   },
+}));
+
+// L'état du plan (variable ET console) est lu par une seule fonction : simulée ici, testée à part.
+vi.mock("@/server/content-gen/plan-365/plan-365-io", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/server/content-gen/plan-365/plan-365-io")>()),
+  planAllumePourPublicationIo: planAllumeMock,
 }));
 
 vi.mock("@/server/actions/content-gen/_settings", () => ({
@@ -117,6 +125,9 @@ vi.mock("@/lib/redis", () => ({
     expire: redisExpireMock,
   },
 }));
+
+// Le premier import dynamique du worker (graphe BullMQ/Prisma/plan 365) dépasse 5 s sur le runner CI.
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -261,6 +272,9 @@ describe("content-publish-worker — plan 365, publication automatique", () => {
     redisIncrMock.mockResolvedValue(1);
     process.env.MAX_PUBLISH_PER_DAY = "30";
     Object.assign(process.env, ENV_AUTO);
+    planAllumeMock.mockReset();
+    planAllumeMock.mockResolvedValue(true);
+    logStepErrorMock.mockClear();
   });
   afterEach(() => {
     vi.useRealTimers();
@@ -345,6 +359,34 @@ describe("content-publish-worker — plan 365, publication automatique", () => {
   });
 
   it("autre origine que le plan 365 : le réglage n'ouvre rien (relecture obligatoire)", async () => {
+    reviewFindMock.mockResolvedValue(revue(true, false));
+    await lancer({ action: "publier", verdict: publiable });
+    expect(codes()).toContain("relecture_humaine_obligatoire");
+  });
+
+  it("plan éteint (console ou variable) : pas de publication automatique, refus plan_eteint", async () => {
+    planAllumeMock.mockResolvedValue(false);
+    reviewFindMock.mockResolvedValue(revue(true));
+    await lancer({ action: "publier", verdict: publiable });
+    expect(codes()).toEqual(["plan365_auto_plan_eteint"]);
+    expect(logStepErrorMock).toHaveBeenCalledWith("cg-1", "validation", expect.any(String), {
+      plan365_auto: "plan_eteint",
+    });
+    expect(rqUpdateMock).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ status: "pending" }) }),
+    );
+  });
+
+  it("approbation humaine, plan éteint : la publication n'est pas retenue et l'état n'est pas lu", async () => {
+    planAllumeMock.mockResolvedValue(false);
+    reviewFindMock.mockResolvedValue({ ...revue(true), reviewedBy: "will" });
+    await lancer({ action: "publier", verdict: publiable });
+    expect(codes()).not.toContain("relecture_humaine_plan_365");
+    expect(planAllumeMock).not.toHaveBeenCalled();
+  });
+
+  it("contenu hors plan 365, plan éteint : inchangé (relecture obligatoire de la politique)", async () => {
+    planAllumeMock.mockResolvedValue(false);
     reviewFindMock.mockResolvedValue(revue(true, false));
     await lancer({ action: "publier", verdict: publiable });
     expect(codes()).toContain("relecture_humaine_obligatoire");

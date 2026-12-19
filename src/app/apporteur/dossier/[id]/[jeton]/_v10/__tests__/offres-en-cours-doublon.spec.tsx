@@ -11,6 +11,7 @@ vi.mock("../../actions-deconnexion", () => ({
 }));
 vi.mock("../../demandes/actions", () => ({
   formulaireRappelPersonne: Object.assign(vi.fn(), { $$FORM_ACTION: () => ({ action: "/__r" }) }),
+  formulaireEssaiPersonne: Object.assign(vi.fn(), { $$FORM_ACTION: () => ({ action: "/__e" }) }),
 }));
 vi.mock("../../demandes/garde-actions", () => ({
   formulaireGarde: Object.assign(vi.fn(), { $$FORM_ACTION: () => ({ action: "/__garde" }) }),
@@ -98,5 +99,29 @@ describe("« Offres en cours » : un doublon n'y figure pas", () => {
     const h = rendre([demande("double-1", null)]);
     expect(lignesOffresEnCours(h)).toEqual([]);
     expect(h).not.toContain('id="a-faire"');
+  });
+});
+
+describe("régime garde sans lecture de la garde : aucun bouton historique", () => {
+  it("regimeOffre: true sans garde → aucun formulaire « J'ai parlé » ni « J'ai essayé »", () => {
+    const d = { ...demande("offre-1", null), garde: null };
+    const h = rendre([d]);
+    expect(h).not.toContain("J&#x27;ai parlé au client");
+    expect(h).not.toContain("J&#x27;ai essayé");
+    expect(h).not.toContain('name="demandeId" value="offre-1"');
+  });
+
+  it("demande reprise (régime historique) : « J'ai essayé » masqué, « J'ai parlé » reste", () => {
+    const d = demande("hist-1", null);
+    const h = rendre([
+      {
+        ...d,
+        regimeOffre: false,
+        garde: null,
+        ligne: { ...d.ligne, repriseAt: new Date("2026-12-16T12:00:00Z") },
+      },
+    ]);
+    expect(h).toContain("J&#x27;ai parlé au client");
+    expect(h).not.toContain("J&#x27;ai essayé");
   });
 });
