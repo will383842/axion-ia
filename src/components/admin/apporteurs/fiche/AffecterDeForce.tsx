@@ -185,11 +185,7 @@ export function AffecterDeForce({
           </label>
         ) : null}
         <div>
-          <button
-            type="submit"
-            disabled={enCours}
-            className="admin-button-cta min-h-11 w-full sm:w-auto"
-          >
+          <button type="submit" disabled={enCours} className="admin-button-cta min-h-11">
             {enCours
               ? "Un instant…"
               : autreConfirme
