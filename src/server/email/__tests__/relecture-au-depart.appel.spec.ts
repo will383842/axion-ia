@@ -1,0 +1,462 @@
+/**
+ * Règle « appel réel » (lot S3) : les lecteurs au départ des gabarits dormants.
+ *
+ * Trois promesses, dans cet ordre :
+ *  1. un ÉTAT vrai retient l'envoi (clos « annulé ») : interrupteur éteint, opposition, apporteur plus actif,
+ *     et l'arrêt propre à chaque gabarit ;
+ *  2. une lecture qui ÉCHOUE lève (réessai, échec visible) : jamais un arrêt silencieux, jamais un départ ;
+ *  3. une charge inconnue ou ancienne lève aussi : pas de gabarit de repli.
+ */
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const DEMANDE = "11111111-2222-4333-8444-555555555555";
+const APPORTEUR = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee";
+const LIGNE = "99999999-8888-4777-8666-555555555555";
+const DANS_2H = new Date(Date.now() + 2 * 3_600_000);
+const IL_Y_A_1H = new Date(Date.now() - 3_600_000);
+
+const { etat, lire } = vi.hoisted(() => {
+  const etat = {
+    panne: null as null | string,
+    interrupteur: null as null | { value: unknown },
+    opposition: null as null | { id: string },
+    apporteur: null as null | Record<string, unknown>,
+    retrait: null as null | { remisLe: Date | null },
+    preavis: null as null | { executeeAt: Date | null },
+    demande: null as null | Record<string, unknown>,
+    forcee: null as null | { id: string },
+    ligne: null as null | { controleAt: Date | null },
+    lectures: [] as string[],
+  };
+  /** Chaque lecture se note, et lève si `panne` la désigne : on prouve que l'erreur remonte, pas qu'elle est avalée. */
+  const lire =
+    <T>(nom: string, valeur: () => T) =>
+    async (): Promise<T> => {
+      etat.lectures.push(nom);
+      if (etat.panne === nom) throw new Error(`base muette : ${nom}`);
+      return valeur();
+    };
+  return { etat, lire };
+});
+
+vi.mock("@/lib/prisma", () => ({
+  prisma: {
+    siteSetting: { findUnique: lire("interrupteur", () => etat.interrupteur) },
+    emailOpposition: { findUnique: lire("opposition", () => etat.opposition) },
+    apporteurReseau: { findUnique: lire("apporteur", () => etat.apporteur) },
+    apporteurReseauRetrait: { findUnique: lire("retrait", () => etat.retrait) },
+    apporteurResiliation: { findUnique: lire("preavis", () => etat.preavis) },
+    teamMemberDemande: { findUnique: lire("demande", () => etat.demande) },
+    apporteurAffectationForcee: { findFirst: lire("forcee", () => etat.forcee) },
+    teamMemberDemandeAppel: { findUnique: lire("ligne", () => etat.ligne) },
+  },
+}));
+vi.mock("@/lib/security/email-hash", () => ({
+  hashEmailForLookup: (a: string) => `h:${a}`,
+}));
+vi.mock("@/server/email/textes-valides-lecture", () => ({ lireTextesValides: async () => ({}) }));
+
+import {
+  NOM_APPEL_CLIENT_ESSAI,
+  NOM_APPEL_DECISION_DECLARATION,
+  NOM_APPEL_QUESTION_DECLARATION,
+  NOMS_APPEL_APPORTEUR,
+  NOMS_APPEL_TOUS,
+} from "@/lib/email/templates/demande-appel-noms";
+import { RELECTURES_AU_DEPART, type JobAuDepart } from "@/server/email/relecture-au-depart";
+
+const N = NOMS_APPEL_APPORTEUR;
+const A1_A9 = Object.values(N);
+
+const charge = (extra: Record<string, unknown> = {}) => ({
+  v: 1,
+  demandeId: DEMANDE,
+  entreprise: "Atelier Démo",
+  limiteAt: DANS_2H.toISOString(),
+  ...extra,
+});
+
+const jobApporteur = (template: string, extra: Record<string, unknown> = {}): JobAuDepart => ({
+  template,
+  to: "dominique@exemple.fr",
+  entityType: "ApporteurReseau",
+  entityId: APPORTEUR,
+  payload: charge(extra),
+});
+
+const lancer = (job: JobAuDepart) => {
+  const lecteur = RELECTURES_AU_DEPART.get(job.template);
+  if (lecteur === undefined) throw new Error(`aucun lecteur pour ${job.template}`);
+  return lecteur(job);
+};
+
+/** L'état « tout va bien » d'une demande d'appel en cours, du point de vue de A1. */
+beforeEach(() => {
+  etat.panne = null;
+  etat.lectures = [];
+  etat.interrupteur = { value: { actif: true, depuis: "2026-12-18T10:00:00.000Z" } };
+  etat.opposition = null;
+  etat.apporteur = { statut: "signe", resilieAt: null, effaceLe: null };
+  etat.retrait = null;
+  etat.preavis = null;
+  etat.forcee = null;
+  etat.ligne = { controleAt: null };
+  etat.demande = {
+    apporteurId: APPORTEUR,
+    appelEtat: null,
+    appelJusquAt: null,
+    appelContactId: null,
+    appelPrisAt: null,
+    gardeJusquAt: DANS_2H,
+    repriseAt: null,
+    affectation: null,
+  };
+});
+
+describe("le registre porte un lecteur pour chaque gabarit relu", () => {
+  it("A1 à A9, A10a et C2 ont un lecteur ; A10b n'en a aucun (aucun arrêt)", () => {
+    for (const nom of [...A1_A9, NOM_APPEL_QUESTION_DECLARATION, NOM_APPEL_CLIENT_ESSAI]) {
+      expect(RELECTURES_AU_DEPART.has(nom), nom).toBe(true);
+    }
+    expect(RELECTURES_AU_DEPART.has(NOM_APPEL_DECISION_DECLARATION)).toBe(false);
+    expect(NOMS_APPEL_TOUS).toHaveLength(11);
+  });
+});
+
+describe("A1 à A9 : contrôles communs", () => {
+  it.each(A1_A9)(
+    "%s : tout va bien, ou l'état propre au gabarit, mais jamais une exception",
+    async (nom) => {
+      // Un état propre à chaque gabarit : on prépare celui qui laisse partir.
+      etat.demande = {
+        ...(etat.demande as object),
+        appelEtat: nom === N.rappeler ? "essai" : nom === N.coordonnees ? "option" : null,
+        appelJusquAt: nom === N.rappeler || nom === N.coordonnees ? DANS_2H : null,
+        appelContactId: nom === N.reservee ? "c0c0c0c0-0000-4000-8000-000000000000" : null,
+        affectation: nom === N.reservee ? "gardee" : null,
+      };
+      expect(await lancer(jobApporteur(nom))).toBeNull();
+    },
+  );
+
+  it.each(A1_A9)(
+    "%s : interrupteur equipe.garde_demandes ÉTEINT → retenu, sans autre lecture",
+    async (nom) => {
+      etat.interrupteur = { value: { actif: false, depuis: null } };
+      expect(await lancer(jobApporteur(nom))).toMatch(
+        /interrupteur « equipe\.garde_demandes » éteint/,
+      );
+      expect(etat.lectures).toEqual(["interrupteur"]);
+    },
+  );
+
+  it.each(A1_A9)("%s : interrupteur absent de la base → éteint", async (nom) => {
+    etat.interrupteur = null;
+    expect(await lancer(jobApporteur(nom))).toMatch(/éteint/);
+  });
+
+  it.each(A1_A9)(
+    "%s : « actif: true » sans date n'allume rien (même règle que l'équipe)",
+    async (nom) => {
+      etat.interrupteur = { value: { actif: true } };
+      expect(await lancer(jobApporteur(nom))).toMatch(/éteint/);
+    },
+  );
+
+  it.each(A1_A9)("%s : apporteur opposé aux e-mails → retenu", async (nom) => {
+    etat.opposition = { id: "o1" };
+    expect(await lancer(jobApporteur(nom))).toMatch(/opposé/);
+  });
+
+  it.each(A1_A9)(
+    "%s : apporteur résilié, non signé, effacé, en retrait ou en préavis → retenu",
+    async (nom) => {
+      for (const cas of [
+        () => (etat.apporteur = { statut: "resilie", resilieAt: null, effaceLe: null }),
+        () => (etat.apporteur = { statut: "signe", resilieAt: IL_Y_A_1H, effaceLe: null }),
+        () => (etat.apporteur = { statut: "signe", resilieAt: null, effaceLe: IL_Y_A_1H }),
+        () => (etat.apporteur = null),
+        () => (etat.retrait = { remisLe: null }),
+        () => (etat.preavis = { executeeAt: null }),
+      ]) {
+        etat.apporteur = { statut: "signe", resilieAt: null, effaceLe: null };
+        etat.retrait = null;
+        etat.preavis = null;
+        cas();
+        expect(await lancer(jobApporteur(nom)), nom).toMatch(/n'est plus actif/);
+      }
+    },
+  );
+
+  it.each(
+    A1_A9.flatMap((nom) =>
+      ["interrupteur", "opposition", "apporteur", "retrait", "preavis", "demande"].map(
+        (lecture) => [nom, lecture] as const,
+      ),
+    ),
+  )(
+    "%s : si la lecture « %s » échoue, le lecteur LÈVE (réessai), il ne retient ni ne laisse partir",
+    async (nom, lecture) => {
+      // `attribuee` n'a pas de règle propre mais lit quand même la demande : on exige l'échec partout.
+      etat.panne = lecture;
+      await expect(lancer(jobApporteur(nom))).rejects.toThrow(/base muette/);
+    },
+  );
+
+  it.each(A1_A9)(
+    "%s : l'adresse du destinataire manquante lève (opposition invérifiable)",
+    async (nom) => {
+      await expect(lancer({ ...jobApporteur(nom), to: undefined })).rejects.toThrow(/invérifiable/);
+    },
+  );
+});
+
+describe("A1 et A2 : prise, reprise, heure limite", () => {
+  it.each([N.offre, N.rappelOffre])("%s : demande prise → retenu", async (nom) => {
+    etat.demande = { ...(etat.demande as object), appelEtat: "option" };
+    expect(await lancer(jobApporteur(nom))).toMatch(/déjà été prise/);
+    etat.demande = { ...(etat.demande as object), appelEtat: null, appelPrisAt: IL_Y_A_1H };
+    expect(await lancer(jobApporteur(nom))).toMatch(/déjà été prise/);
+  });
+
+  it.each([N.offre, N.rappelOffre])("%s : reprise par Axion-IA.com → retenu", async (nom) => {
+    etat.demande = { ...(etat.demande as object), repriseAt: IL_Y_A_1H };
+    expect(await lancer(jobApporteur(nom))).toMatch(/reprise par Axion-IA\.com/);
+  });
+
+  it.each([N.offre, N.rappelOffre])("%s : heure limite passée → retenu", async (nom) => {
+    etat.demande = { ...(etat.demande as object), gardeJusquAt: IL_Y_A_1H };
+    expect(await lancer(jobApporteur(nom))).toMatch(/heure limite/);
+  });
+
+  it("la colonne l'emporte sur la charge : une limite prolongée en base laisse partir", async () => {
+    etat.demande = { ...(etat.demande as object), gardeJusquAt: DANS_2H };
+    expect(await lancer(jobApporteur(N.offre, { limiteAt: IL_Y_A_1H.toISOString() }))).toBeNull();
+  });
+
+  it("sans limite ni en base ni dans la charge : échec franc", async () => {
+    etat.demande = { ...(etat.demande as object), gardeJusquAt: null };
+    await expect(lancer(jobApporteur(N.offre, { limiteAt: undefined }))).rejects.toThrow(
+      /heure limite absente/,
+    );
+  });
+
+  it("la demande a disparu → retenu (état vrai, pas une panne)", async () => {
+    etat.demande = null;
+    expect(await lancer(jobApporteur(N.offre))).toMatch(/n'existe plus/);
+  });
+});
+
+describe("A3 : délai fini", () => {
+  it("délai fini → retenu ; délai en cours → part", async () => {
+    etat.demande = { ...(etat.demande as object), appelEtat: "option", appelJusquAt: IL_Y_A_1H };
+    expect(await lancer(jobApporteur(N.coordonnees))).toMatch(/délai est fini/);
+    etat.demande = { ...(etat.demande as object), appelJusquAt: DANS_2H };
+    expect(await lancer(jobApporteur(N.coordonnees))).toBeNull();
+  });
+});
+
+describe("A5 : contact, reprise, limite changée ou passée", () => {
+  const essai = (extra: Record<string, unknown> = {}) => {
+    etat.demande = {
+      ...(etat.demande as object),
+      appelEtat: "essai",
+      appelJusquAt: DANS_2H,
+      ...extra,
+    };
+  };
+
+  it("part quand l'essai court toujours avec la limite annoncée", async () => {
+    essai();
+    expect(await lancer(jobApporteur(N.rappeler))).toBeNull();
+  });
+
+  it("contact déclaré → retenu", async () => {
+    essai({ appelContactId: "c0c0c0c0-0000-4000-8000-000000000000" });
+    expect(await lancer(jobApporteur(N.rappeler))).toMatch(/contact est déclaré/);
+  });
+
+  it("demande reprise → retenu", async () => {
+    essai({ repriseAt: IL_Y_A_1H });
+    expect(await lancer(jobApporteur(N.rappeler))).toMatch(/reprise/);
+  });
+
+  it("limite changée en base → retenu", async () => {
+    essai({ appelJusquAt: new Date(DANS_2H.getTime() + 24 * 3_600_000) });
+    expect(await lancer(jobApporteur(N.rappeler))).toMatch(/a changé/);
+  });
+
+  it("limite passée → retenu", async () => {
+    essai({ appelJusquAt: IL_Y_A_1H });
+    expect(await lancer(jobApporteur(N.rappeler, { limiteAt: IL_Y_A_1H.toISOString() }))).toMatch(
+      /passée/,
+    );
+  });
+
+  it("l'essai n'est plus en cours → retenu", async () => {
+    essai({ appelEtat: "option" });
+    expect(await lancer(jobApporteur(N.rappeler))).toMatch(/n'est plus en cours/);
+  });
+
+  it("charge sans heure limite : échec franc", async () => {
+    essai();
+    await expect(lancer(jobApporteur(N.rappeler, { limiteAt: undefined }))).rejects.toThrow(
+      /heure limite absente/,
+    );
+  });
+});
+
+describe("A6 : contact ou attribution forcée", () => {
+  it("part sinon ; contact déclaré → retenu ; attribution forcée → retenu", async () => {
+    expect(await lancer(jobApporteur(N.delaiFini))).toBeNull();
+    etat.demande = {
+      ...(etat.demande as object),
+      appelContactId: "c0c0c0c0-0000-4000-8000-000000000000",
+    };
+    expect(await lancer(jobApporteur(N.delaiFini))).toMatch(/contact est déclaré/);
+    etat.demande = { ...(etat.demande as object), appelContactId: null };
+    etat.forcee = { id: "f1" };
+    expect(await lancer(jobApporteur(N.delaiFini))).toMatch(/attribuée par Axion-IA\.com/);
+  });
+
+  it("une panne de lecture de l'attribution forcée lève", async () => {
+    etat.panne = "forcee";
+    await expect(lancer(jobApporteur(N.delaiFini))).rejects.toThrow(/base muette/);
+  });
+});
+
+describe("A7 : réservation absente", () => {
+  it("sans contact ou sans affectation gardée → retenu ; réservée → part", async () => {
+    expect(await lancer(jobApporteur(N.reservee))).toMatch(/réservation n'existe pas/);
+    etat.demande = {
+      ...(etat.demande as object),
+      appelContactId: "c0c0c0c0-0000-4000-8000-000000000000",
+      affectation: "perdue",
+    };
+    expect(await lancer(jobApporteur(N.reservee))).toMatch(/réservation n'existe pas/);
+    etat.demande = { ...(etat.demande as object), affectation: "gardee" };
+    expect(await lancer(jobApporteur(N.reservee))).toBeNull();
+  });
+});
+
+describe("A8 : l'apporteur n'est plus chargé de la demande", () => {
+  it("autre apporteur ou affectation perdue → retenu ; sinon part", async () => {
+    expect(await lancer(jobApporteur(N.reponse))).toBeNull();
+    etat.demande = { ...(etat.demande as object), apporteurId: "autre" };
+    expect(await lancer(jobApporteur(N.reponse))).toMatch(/plus chargé/);
+    etat.demande = { ...(etat.demande as object), apporteurId: APPORTEUR, affectation: "perdue" };
+    expect(await lancer(jobApporteur(N.reponse))).toMatch(/plus chargé/);
+  });
+});
+
+describe("A9 : aucun arrêt propre, mais les contrôles communs", () => {
+  it("part même si la demande a été reprise ou prise (l'attribution est la fin du circuit)", async () => {
+    etat.demande = { ...(etat.demande as object), repriseAt: IL_Y_A_1H, appelEtat: "option" };
+    expect(await lancer(jobApporteur(N.attribuee))).toBeNull();
+  });
+});
+
+describe("A10a : ligne déjà tranchée", () => {
+  const job = (extra: Record<string, unknown> = {}): JobAuDepart => ({
+    template: NOM_APPEL_QUESTION_DECLARATION,
+    to: "dominique@exemple.fr",
+    entityType: "ApporteurReseau",
+    entityId: APPORTEUR,
+    payload: charge({ appelId: LIGNE, ...extra }),
+  });
+
+  it("non tranchée → part ; tranchée → retenu ; disparue → retenu", async () => {
+    expect(await lancer(job())).toBeNull();
+    etat.ligne = { controleAt: IL_Y_A_1H };
+    expect(await lancer(job())).toMatch(/déjà tranchée/);
+    etat.ligne = null;
+    expect(await lancer(job())).toMatch(/n'existe plus/);
+  });
+
+  it("lecture en panne : lève ; ligne non désignée : échec franc", async () => {
+    etat.panne = "ligne";
+    await expect(lancer(job())).rejects.toThrow(/base muette/);
+    etat.panne = null;
+    await expect(lancer(job({ appelId: undefined }))).rejects.toThrow(/ligne du journal absente/);
+  });
+});
+
+describe("C2 : contact, délai fini, client opposé, demande reprise", () => {
+  const job = (extra: Record<string, unknown> = {}): JobAuDepart => ({
+    template: NOM_APPEL_CLIENT_ESSAI,
+    to: "client@exemple.fr",
+    entityType: "TeamMemberDemande",
+    entityId: DEMANDE,
+    payload: charge(extra),
+  });
+  const essai = (extra: Record<string, unknown> = {}) => {
+    etat.demande = {
+      ...(etat.demande as object),
+      appelEtat: "essai",
+      appelJusquAt: DANS_2H,
+      appelContactId: null,
+      repriseAt: null,
+      ...extra,
+    };
+  };
+
+  it("part quand rien n'est arrivé", async () => {
+    essai();
+    expect(await lancer(job())).toBeNull();
+  });
+
+  it("client opposé → retenu, sans lire la demande", async () => {
+    essai();
+    etat.opposition = { id: "o1" };
+    expect(await lancer(job())).toMatch(/opposé/);
+    expect(etat.lectures).not.toContain("demande");
+  });
+
+  it("contact déclaré, demande reprise, délai fini → retenu", async () => {
+    essai({ appelContactId: "c0c0c0c0-0000-4000-8000-000000000000" });
+    expect(await lancer(job())).toMatch(/contact est déclaré/);
+    essai({ repriseAt: IL_Y_A_1H });
+    expect(await lancer(job())).toMatch(/reprise/);
+    essai({ appelJusquAt: IL_Y_A_1H });
+    expect(await lancer(job())).toMatch(/délai est fini/);
+  });
+
+  it("l'interrupteur n'est PAS lu pour le client (aucun arrêt promis)", async () => {
+    essai();
+    etat.interrupteur = { value: { actif: false, depuis: null } };
+    expect(await lancer(job())).toBeNull();
+  });
+
+  it.each(["opposition", "demande"])("lecture « %s » en panne : lève", async (lecture) => {
+    essai();
+    etat.panne = lecture;
+    await expect(lancer(job())).rejects.toThrow(/base muette/);
+  });
+});
+
+describe("charge inconnue ou ancienne : échec franc, pas de repli", () => {
+  const A_RELIRE = [...A1_A9, NOM_APPEL_QUESTION_DECLARATION, NOM_APPEL_CLIENT_ESSAI];
+
+  it.each(A_RELIRE)("%s : ancienne charge (sans `v`) → lève, avant toute lecture", async (nom) => {
+    const job = jobApporteur(nom, { appelId: LIGNE });
+    const ancienne = { ...job, payload: { entreprise: "Atelier Démo", demandeId: DEMANDE } };
+    await expect(lancer(ancienne)).rejects.toThrow(/charge inconnue ou ancienne/);
+    expect(etat.lectures).toEqual([]);
+  });
+
+  it.each(A_RELIRE)("%s : charge d'une version future (`v: 2`) → lève", async (nom) => {
+    await expect(lancer(jobApporteur(nom, { v: 2 }))).rejects.toThrow(/charge inconnue/);
+  });
+
+  it.each(A_RELIRE)("%s : identifiant de demande illisible → lève", async (nom) => {
+    await expect(lancer(jobApporteur(nom, { demandeId: "pas-un-uuid" }))).rejects.toThrow(
+      /demande absente/,
+    );
+  });
+
+  it.each(A1_A9)("%s : sans apporteur lié → lève", async (nom) => {
+    await expect(lancer({ ...jobApporteur(nom), entityId: undefined })).rejects.toThrow(
+      /apporteur absent/,
+    );
+  });
+});
