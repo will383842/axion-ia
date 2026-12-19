@@ -132,6 +132,17 @@ describe("FormulaireExamen", () => {
     expect(motif.value).toBe("");
   });
 
+  it("dit, près du bouton, ce que « Ne pas retenir » entraîne, et le relie au bouton", () => {
+    monter("2027-01-05T09:00:00Z");
+    const bouton = screen.getByRole("button", { name: "Ne pas retenir" });
+    const id = bouton.getAttribute("aria-describedby");
+    expect(id).toBeTruthy();
+    const phrase = document.getElementById(id as string);
+    expect(phrase?.textContent).toMatch(/présentation liée/);
+    expect(phrase?.textContent).toMatch(/commission/);
+    expect(phrase?.textContent).toMatch(/versée/);
+  });
+
   it("n'écrit aucune balise main et ne demande jamais au client de confirmer", () => {
     const src = readFileSync(
       join(process.cwd(), "src/components/admin/collaborateurs/FormulaireExamen.tsx"),
