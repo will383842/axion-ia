@@ -79,6 +79,7 @@ export function CarteGarde({
   contactNom = null,
   email = null,
   rappelSouhaite = false,
+  refusCode = null,
 }: {
   garde: GardeEspace;
   creeAt: Date;
@@ -92,6 +93,8 @@ export function CarteGarde({
   contactNom?: string | null;
   email?: string | null;
   rappelSouhaite?: boolean;
+  /** Code du dernier refus du serveur pour CETTE demande (adresse de retour) : une phrase, jamais un texte libre. */
+  refusCode?: string | null;
 }) {
   const v = vueCarteGarde(garde, creeAt, maintenant, jeton !== null);
   // Aucune coordonnée avant l'acceptation (G4) : garde-fou en plus de la lecture, qui ne les fournit pas non plus.
@@ -123,6 +126,14 @@ export function CarteGarde({
       ) : null}
 
       {v.pointFrise !== null ? <Frise point={v.pointFrise} /> : null}
+
+      {refusCode ? (
+        <p role="alert" className="bg-sand text-fg mt-3 rounded-2xl p-4 text-[18px] font-bold">
+          {Object.hasOwn(T.refusParCode, refusCode)
+            ? T.refusParCode[refusCode]
+            : T.refusParCode.refus}
+        </p>
+      ) : null}
 
       {v.boutons ? (
         <form action={formulaireGarde} className="mt-3 grid gap-3">

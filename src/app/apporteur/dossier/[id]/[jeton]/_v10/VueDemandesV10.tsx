@@ -62,11 +62,13 @@ function CarteDemande({
   maintenant,
   dossierId,
   contexte,
+  refus,
 }: {
   d: DemandeEspace;
   maintenant: Date;
   dossierId: string;
   contexte: ContexteEspace;
+  refus?: { demandeId: string; code: string } | null;
 }) {
   if (!d.avecCoordonnees) {
     return (
@@ -98,6 +100,7 @@ function CarteDemande({
             contactNom={d.contactNom}
             email={d.email}
             rappelSouhaite={d.rappelSouhaite}
+            refusCode={refus && refus.demandeId === d.id ? refus.code : null}
           />
         </Carte>
       </li>
@@ -207,6 +210,7 @@ export function VueDemandesV10({
   contexte,
   rappelCoche = false,
   avecCaseRappel = true,
+  refus = null,
 }: {
   dossier: DossierVue;
   /** `null` : la lecture a échoué (état d'erreur avec « Réessayer »). */
@@ -217,6 +221,8 @@ export function VueDemandesV10({
   rappelCoche?: boolean;
   /** Interrupteur de l'offre éteint : plus aucun rappel ne part, la case n'est pas montrée. */
   avecCaseRappel?: boolean;
+  /** Dernier refus du serveur (code de l'adresse de retour) : affiché dans la carte de CETTE demande. */
+  refus?: { demandeId: string; code: string } | null;
 }): React.JSX.Element {
   return (
     <EspaceCadre
@@ -256,6 +262,7 @@ export function VueDemandesV10({
                 maintenant={maintenant}
                 dossierId={dossier.id}
                 contexte={contexte}
+                refus={refus}
               />
             ))}
           </ul>

@@ -649,8 +649,12 @@ export async function traiterContactUnifie(
     };
   } catch (err) {
     // Seul un échec de l'écriture DB (capture du lead) arrive ici = vraie erreur.
-    // On logge le message RÉEL (visible dans les logs Coolify) pour diagnostic.
-    console.error("[unified-contact] échec persistance Submission:", err);
+    // Journal : un code court seulement, jamais l'erreur brute (elle peut contenir des données de la demande).
+    // Le détail va à Sentry, qui le filtre.
+    const code = (err as { code?: unknown } | null)?.code;
+    console.error(
+      `[unified-contact] échec persistance Submission (${typeof code === "string" ? code.slice(0, 16) : "sans-code"})`,
+    );
     Sentry.captureException(err, {
       tags: { action: "submitUnifiedContactAction", step: "persist", type: data.type, locale },
     });
