@@ -1128,7 +1128,7 @@ async function processJobInterne(
           contentType,
           inputPayload,
           reprise: contexteRepris !== null || improvementFeedback !== undefined,
-          vises: await chargerMotsClesDejaVises(contentGenJobId),
+          vises: await chargerMotsClesDejaVises(contentGenJobId, dbJob.createdAt),
         });
       } catch {
         motCleVise = null;

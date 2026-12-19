@@ -63,16 +63,32 @@ interface LigneJob {
   readonly id: string;
   readonly mot: string | null;
   readonly titre: string | null;
+  readonly status: string;
+  readonly createdAt: Date;
+}
+
+/** Statuts d'un job pas encore abouti : un job de ce type créé plus tard cède la place. */
+const STATUTS_EN_FILE: ReadonlySet<string> = new Set([
+  "queued",
+  "running",
+  "generating_text",
+  "generating_image",
+  "running_qa",
+  "quality_improving",
+]);
+
+interface JobLu {
+  readonly id: string;
+  readonly requete: string | null;
+  readonly titre: TitreVise | null;
+  readonly status: string;
+  readonly createdAt: Date;
 }
 
 interface InstantaneLu {
   /** Requête normalisée → source de la réservation (`porte:<jobId>` quand elle appartient à un job). */
   readonly intentions: ReadonlyMap<string, string | null>;
-  readonly jobs: ReadonlyArray<{
-    readonly id: string;
-    readonly requete: string | null;
-    readonly titre: TitreVise | null;
-  }>;
+  readonly jobs: ReadonlyArray<JobLu>;
   readonly expire: number;
 }
 
@@ -113,7 +129,9 @@ async function lire(): Promise<InstantaneLu> {
                     "inputPayload"->>'primaryKeyword',
                     CASE WHEN "contentType"::text IN ('blog_article', 'blog_from_keywords', 'guide_pilier')
                          THEN "outputJsonRaw"->>'primaryKeyword' END) AS mot,
-           "inputPayload"->>'title' AS titre
+           "inputPayload"->>'title' AS titre,
+           status AS status,
+           "createdAt" AS "createdAt"
     FROM content_gen_jobs
     WHERE status = ANY(${[...STATUTS_VISANT_UN_MOT_CLE]}::"ContentGenJobStatus"[])
     ORDER BY "createdAt" DESC
@@ -121,12 +139,14 @@ async function lire(): Promise<InstantaneLu> {
   `);
   const jobs = jobsLus.map((j) => {
     const mot = j.mot ? normaliserRequete(j.mot) : "";
-    if (mot) return { id: j.id, requete: mot, titre: null };
+    const meta = { status: j.status, createdAt: new Date(j.createdAt) };
+    if (mot) return { id: j.id, requete: mot, titre: null, ...meta };
     const t = j.titre ? normaliserRequete(j.titre) : "";
     return {
       id: j.id,
       requete: null,
       titre: t ? { normalise: t, mots: new Set(t.split(" ")) } : null,
+      ...meta,
     };
   });
   return { intentions, jobs, expire: Date.now() + DUREE_CACHE_MS };
@@ -135,8 +155,16 @@ async function lire(): Promise<InstantaneLu> {
 /**
  * `jobIdExclu` : le job qui cherche son mot-clé ne se compte pas lui-même (une relance du même
  * job doit pouvoir retrouver son mot-clé). L'exclusion est appliquée après le cache.
+ *
+ * `creeLe` : date de création du job qui cherche. Un job encore en file ou en cours (queued,
+ * running, generating_*, running_qa, quality_improving) créé APRÈS elle (à égalité, `id` plus
+ * grand) n'est pas compté : de deux jobs au même mot-clé, seul le plus récent s'arrête, jamais
+ * les deux. Les jobs en relecture ou publiés comptent toujours. Sans `creeLe` : inchangé.
  */
-export async function chargerMotsClesDejaVises(jobIdExclu?: string): Promise<MotsClesDejaVises> {
+export async function chargerMotsClesDejaVises(
+  jobIdExclu?: string,
+  creeLe?: Date,
+): Promise<MotsClesDejaVises> {
   if (process.env.DATABASE_URL?.includes("stub.invalid")) return AUCUN_MOT_CLE_VISE;
   let complet = true;
   if (!cache || cache.expire <= Date.now()) {
@@ -169,6 +197,11 @@ export async function chargerMotsClesDejaVises(jobIdExclu?: string): Promise<Mot
   const titres: TitreVise[] = [];
   for (const j of cache?.jobs ?? []) {
     if (jobIdExclu && j.id === jobIdExclu) continue;
+    if (creeLe && STATUTS_EN_FILE.has(j.status)) {
+      const t = j.createdAt.getTime();
+      const c = creeLe.getTime();
+      if (t > c || (t === c && jobIdExclu !== undefined && j.id > jobIdExclu)) continue;
+    }
     if (j.requete) requetes.add(j.requete);
     else if (j.titre) titres.push(j.titre);
   }

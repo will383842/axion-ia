@@ -12,7 +12,13 @@ import {
   __reinitialiserCacheMotsClesVises,
 } from "../mot-cle-deja-vise";
 
-type Ligne = { id: string; mot: string | null; titre: string | null };
+type Ligne = {
+  id: string;
+  mot: string | null;
+  titre: string | null;
+  status?: string;
+  createdAt?: Date;
+};
 
 function jobs(...lignes: Ligne[]): void {
   mocks.queryRaw.mockResolvedValue(lignes);
@@ -197,5 +203,57 @@ describe("motCleSaisiDejaVise (arrêt avant génération)", () => {
     expect(motCleSaisiDejaVise({ ...base, vises: v })).toBeNull();
     const autre = await chargerMotsClesDejaVises("quelquun-d-autre");
     expect(motCleSaisiDejaVise({ ...base, vises: autre })).toBe("Audit IA RGPD");
+  });
+});
+
+describe("jobs au même mot-clé, tous deux en file", () => {
+  const ancien = new Date("2026-12-19T10:00:00Z");
+  const recent = new Date("2026-12-19T10:05:00Z");
+
+  it("seul le plus récent s'arrête : le plus ancien ne voit pas le plus récent", async () => {
+    jobs(
+      { id: "A", mot: "audit IA rgpd", titre: null, status: "queued", createdAt: ancien },
+      { id: "B", mot: "audit IA rgpd", titre: null, status: "queued", createdAt: recent },
+    );
+    const vuParA = await chargerMotsClesDejaVises("A", ancien);
+    const vuParB = await chargerMotsClesDejaVises("B", recent);
+    expect(motCleDejaVise("audit IA rgpd", vuParA)).toBe(false);
+    expect(motCleDejaVise("audit IA rgpd", vuParB)).toBe(true);
+  });
+
+  it("à égalité de date, l'id plus grand cède la place", async () => {
+    jobs(
+      { id: "A", mot: "audit IA rgpd", titre: null, status: "running", createdAt: ancien },
+      { id: "B", mot: "audit IA rgpd", titre: null, status: "running", createdAt: ancien },
+    );
+    expect(motCleDejaVise("audit IA rgpd", await chargerMotsClesDejaVises("A", ancien))).toBe(
+      false,
+    );
+    expect(motCleDejaVise("audit IA rgpd", await chargerMotsClesDejaVises("B", ancien))).toBe(true);
+  });
+
+  it("un job publié, même plus récent, compte toujours", async () => {
+    for (const status of ["needs_review", "approved", "publishing", "published"]) {
+      __reinitialiserCacheMotsClesVises();
+      jobs({ id: "P", mot: "audit IA rgpd", titre: null, status, createdAt: recent });
+      const v = await chargerMotsClesDejaVises("A", ancien);
+      expect(motCleDejaVise("audit IA rgpd", v)).toBe(true);
+    }
+  });
+
+  it("sans date de création : comportement inchangé (le plus récent en file compte)", async () => {
+    jobs({ id: "B", mot: "audit IA rgpd", titre: null, status: "queued", createdAt: recent });
+    expect(motCleDejaVise("audit IA rgpd", await chargerMotsClesDejaVises("A"))).toBe(true);
+  });
+
+  it("accents et casse : « Réglementation IA » et « reglementation ia » sont le même mot-clé", async () => {
+    jobs(
+      { id: "A", mot: "Réglementation IA", titre: null, status: "queued", createdAt: ancien },
+      { id: "B", mot: "reglementation ia", titre: null, status: "queued", createdAt: recent },
+    );
+    const vuParA = await chargerMotsClesDejaVises("A", ancien);
+    const vuParB = await chargerMotsClesDejaVises("B", recent);
+    expect(motCleDejaVise("reglementation ia", vuParA)).toBe(false);
+    expect(motCleDejaVise("Réglementation IA", vuParB)).toBe(true);
   });
 });
