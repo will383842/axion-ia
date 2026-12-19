@@ -520,6 +520,36 @@ async function passerReprise(job: Job<ApporteurCronJobData>): Promise<void> {
       erreurNeutre(err, "demandes-appel-rattrapage"),
     );
   }
+  // Courriers d'examen d'appel clos « non retenu » jamais partis : rejoués (une clé d'envoi par ligne, aucun doublon).
+  try {
+    const { rejouerCourriersExamen } =
+      await import("@/server/equipe/demandes/courrier-examen-defavorable");
+    const c = await rejouerCourriersExamen(new Date());
+    if (c.envoyes + c.signales > 0) {
+      console.warn(
+        `[demandes-appel] courriers d'examen : ${c.envoyes} rejoué(s), ${c.signales} signalé(s)`,
+      );
+    }
+    for (const echec of c.echecs.slice(0, 3)) {
+      captureWorkerError("apporteur-crons", APPORTEUR_CRONS_QUEUE_NAME, job, echec);
+    }
+  } catch (err) {
+    console.error("[demandes-appel] courriers d'examen non rejoués :", nomErreurNeutre(err));
+  }
+  // Examens d'appel sans décision à leur borne : le virement redevient « à faire », l'équipe est alertée une fois.
+  try {
+    const { passerBornesVersementsEnExamen } =
+      await import("@/features/apporteurs-reseau/versements-en-examen");
+    const b = await passerBornesVersementsEnExamen(new Date());
+    if (b.liberees > 0) {
+      console.warn(`[demandes-appel] virements en examen : ${b.liberees} de nouveau à faire`);
+    }
+    for (const echec of b.echecs.slice(0, 3)) {
+      captureWorkerError("apporteur-crons", APPORTEUR_CRONS_QUEUE_NAME, job, echec);
+    }
+  } catch (err) {
+    console.error("[demandes-appel] bornes d'examen non passées :", nomErreurNeutre(err));
+  }
   // Alertes internes du régime appel, APRÈS l'échéance et sa réparation : une panne ici n'arrête rien.
   try {
     const { passerAlertesAppel } = await import("@/server/equipe/demandes/alertes-appel");

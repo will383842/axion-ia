@@ -28,6 +28,12 @@ export const CONTROLE_NON_RETENU = "non_retenue";
 /** Valeur d'une ligne contrôlée et maintenue : n'a de sens après examen que si `controleAt` est posé. */
 export const CONTROLE_MAINTENU = "coherent";
 
+/**
+ * Trace (table des événements, aucune migration) posée quand un examen sans décision a atteint sa borne : le virement
+ * redevient « à faire ». Une trace par présentation (`details.presentationId`). Jamais d'écriture sur la commission.
+ */
+export const ACTION_EXAMEN_VIREMENT_LIBERE = "demande.examen_virement_libere";
+
 /** Message à l'équipe quand un virement attend l'examen d'un appel. */
 export const MESSAGE_VERSEMENT_EN_ATTENTE =
   "Versement en attente : un appel est en cours d'examen. Décidez d'abord sur la demande.";
@@ -67,7 +73,10 @@ export type DbExamen = Pick<
   | "teamMemberDemandeAppel"
   | "presentationEntreprise"
   | "apporteurAffectationForcee"
->;
+> & {
+  /** Facultatif : la trace de libération n'est lue que par les appelants qui portent la table des événements. */
+  teamMemberEvent?: Pick<typeof prisma.teamMemberEvent, "findMany">;
+};
 
 /** Table ou colonne absente (migration pas encore passée). */
 function estAbsence(err: unknown): boolean {
@@ -140,6 +149,18 @@ async function lire(
   }
   // Un appel non retenu l'emporte sur un examen ouvert ailleurs : jamais dans les deux ensembles.
   const ouverts = new Set([...enExamen].filter((pid) => !nonRetenues.has(pid)));
+  // Un examen sans décision à sa borne (15e jour ou échéance du virement) ne retient plus le virement : la trace posée par
+  // le passage des bornes le dit. Lecture seule ; rien n'est lu quand aucun examen n'est ouvert.
+  if (ouverts.size > 0 && db.teamMemberEvent) {
+    const traces = await db.teamMemberEvent.findMany({
+      where: { action: ACTION_EXAMEN_VIREMENT_LIBERE },
+      select: { details: true },
+    });
+    for (const t of traces) {
+      const pid = (t.details as { presentationId?: unknown } | null)?.presentationId;
+      if (typeof pid === "string") ouverts.delete(pid);
+    }
+  }
   return {
     enExamen: ouverts,
     nonRetenues,
