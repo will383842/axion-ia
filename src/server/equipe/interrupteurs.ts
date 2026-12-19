@@ -79,6 +79,8 @@ export const CLES_EQUIPE = {
   accesDemandesContact: "equipe.acces_demandes_contact",
   /** Mention « Vient de rejoindre Axion-IA.com » (60 jours après la contresignature) sur les cartes et la page. Éteint par défaut. */
   nouvelArrivant: "equipe.nouvel_arrivant",
+  /** Console des demandes : écran « À appeler maintenant » (file des clients à appeler). Éteint par défaut. */
+  consoleAppels: "equipe.console_appels",
 } as const;
 
 export type CleEquipe = (typeof CLES_EQUIPE)[keyof typeof CLES_EQUIPE];
@@ -570,6 +572,12 @@ export const LIBELLES_INTERRUPTEURS: Record<
       "la chaîne d'examen tourne au passage « à valider » et sur « Relancer l'examen » ; la mise en ligne demande une page « prête » (examen frais) ou un forçage",
     eteint:
       "aucune tâche, aucun appel ; le bloc de console dit « Examen avant mise en ligne : éteint » ; « Valider et mettre en ligne » marche comme avant",
+  },
+  [CLES_EQUIPE.consoleAppels]: {
+    nom: "Console : écran « À appeler maintenant »",
+    allume:
+      "la rubrique « Demandes reçues » montre la file des clients à appeler (délai promis, cause, bouton « Noter l'appel »), en deux sections : à appeler maintenant, chez un apporteur",
+    eteint: "la rubrique « Demandes reçues » garde l'écran actuel, sans aucune requête de plus",
   },
   [CLES_EQUIPE.fenetreRappel]: {
     nom: "Ancien régime : fenêtre de rappel (remplacé par l'offre de priorité)",

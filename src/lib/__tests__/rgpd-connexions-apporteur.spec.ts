@@ -29,6 +29,8 @@ const apporteur = {
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    teamMemberDemande: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
+    teamMemberDemandeAppel: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
     apporteurReseauSiret: { findUnique: async () => null },
     teamPageBrouillon: { findUnique: async () => null },
     teamPageRefus: { findUnique: async () => null },
@@ -64,6 +66,7 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 vi.mock("@/lib/security/email-hash", () => ({ hashEmailForLookup: () => "empreinte" }));
+vi.mock("@/lib/chiffrer-parole", () => ({ dechiffrerParoleOuNull: (v: string | null) => v }));
 vi.mock("@/lib/pii-crypto", () => ({
   decryptPii: (v: string | null) => (v ? v.replace(/^enc:/, "") : null),
 }));

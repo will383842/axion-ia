@@ -6,7 +6,13 @@
  * Le clic de la personne est un fait (`rappelPersonneAt`), jamais l'opérande d'un calcul.
  */
 import { ALERTE_NON_RECONTACTE_MINUTES_OUVREES } from "@/lib/equipe/fenetre-rappel";
-import { minutesOuvreesEntre } from "@/lib/heures-ouvrees";
+import { minutesOuvreesEntre as minutesOuvreesEntreSur } from "@/lib/heures-ouvrees";
+import { calendrierDemandes } from "@/lib/equipe/jours-ouvres-demandes";
+
+/** Minutes ouvrées selon le calendrier des demandes, le même que celui de l'heure annoncée. */
+function minutesOuvreesEntre(a: Date, b: Date): number {
+  return minutesOuvreesEntreSur(a, b, calendrierDemandes);
+}
 
 export type MotifReprise =
   | "echeance"
@@ -18,7 +24,12 @@ export type MotifReprise =
   | "indisponible"
   | "fausse_declaration"
   // Doublon clos par la garde (`MOTIF_DOUBLON_CLOS`, garde-repository.ts).
-  | "garde_doublon_clos";
+  | "garde_doublon_clos"
+  // Régime appel : entreprise déjà occupée à la réception, demande rendue à l'équipe (`MOTIF_OCCUPEE_A_LA_RECEPTION`).
+  | "occupee_a_reception"
+  // Régime appel (échéance-appel.ts) : offre ou option échue ; ligne sans promesse client rendue sans prise en charge.
+  | "appel_echu"
+  | "appel_sans_offre";
 
 /**
  * Motifs d'arrêt des relances (`relancesMotif`) : la seule liste de référence. Colonne texte libre,

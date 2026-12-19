@@ -121,6 +121,8 @@ export async function offreOuOptionOuverte(
       regime: { in: regimes },
       repriseAt: null,
       siren,
+      // Un établissement précis ne dispute que son SIRET : filtré en base (la lecture est bornée à 100 lignes).
+      ...(moi.siret !== null ? { siret: moi.siret } : {}),
       OR: [
         { promesseClientAt: { not: null }, gardeJusquAt: { gt: e.maintenant } },
         { regime: REGIME_APPEL_V4, appelEtat: { in: [...APPEL_ETATS_OCCUPANT] } },
@@ -148,9 +150,6 @@ export function memeEntrepriseQueLApporteur(
   const b = net(sirenDemande);
   return a !== null && b !== null && a === b;
 }
-
-/** Version de l'avenant « appel » dans `apporteur_avenants.version_cible` (texte libre, aucune migration). */
-export const VERSION_AVENANT_APPEL = "appel";
 
 /** Le client minimal du verrou : une transaction. */
 export type DbVerrou = {
@@ -215,3 +214,13 @@ export function causeUnicite(err: unknown): CauseUnicite | null {
   if (morceaux.length === 1 && morceaux[0] === "siret") return "option_occupee";
   return null;
 }
+
+/**
+ * Filtre `where` : la ligne n'est PAS du régime appel_v4. À répandre (`...HORS_REGIME_APPEL`) dans tout écrivain de
+ * `repriseAt` qui ne gère pas l'option d'appel : sinon une reprise écrite sur une ligne en `option`/`essai` laisserait
+ * l'index unique partiel garder la place pour toujours. Écrit en `OR` : `NOT regime = 'appel_v4'` exclurait aussi les
+ * lignes sans régime (NULL).
+ */
+export const HORS_REGIME_APPEL: { AND: Prisma.TeamMemberDemandeWhereInput[] } = {
+  AND: [{ OR: [{ regime: null }, { regime: { not: REGIME_APPEL_V4 } }] }],
+};

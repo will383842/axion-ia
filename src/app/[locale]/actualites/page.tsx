@@ -18,6 +18,7 @@ import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { ArrowRight, Rss, Newspaper, ShieldCheck, CalendarClock } from "lucide-react";
 import { routing } from "@/i18n/routing";
+import { altFrOuNull } from "@/lib/image-alt-fr";
 import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
@@ -30,6 +31,7 @@ import { JsonLd } from "@/components/marketing/JsonLd";
 import { Link } from "@/i18n/navigation";
 import { prisma } from "@/lib/prisma";
 import { SITE_URL, buildProductMetadata, buildCollectionPageJsonLd } from "@/lib/seo";
+import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
 
 export const revalidate = 3600;
 
@@ -127,11 +129,11 @@ async function fetchPublishedNews(): Promise<NewsItem[]> {
         return {
           slug: t.slug,
           title: t.title,
-          excerpt: t.excerpt,
+          excerpt: t.excerpt == null ? null : sansDocumentsInternes(t.excerpt),
           publishedAt: r.publishedAt,
           readingTime: r.readingTime,
           featuredImage: r.featuredImage,
-          featuredImageAlt: r.featuredImageAltFr,
+          featuredImageAlt: altFrOuNull(r.featuredImageAltFr, t.title),
           newsCategory: r.newsCategory,
         };
       })
@@ -216,7 +218,7 @@ export default async function ActualitesHub({ params }: Props) {
     {
       question: "À quelle fréquence les actualités IA sont-elles publiées ?",
       answer:
-        "En continu : le pipeline traite chaque jour les actualités IA marquantes des flux de référence, dans la limite du volume éditorial quotidien. La veille reste fraîche, sans hype.",
+        "Nous publions une sélection de quelques actualités utiles aux dirigeants, chaque semaine au plus. Nous ne promettons pas un nombre fixe : seules les nouvelles qui comptent pour votre activité sont retenues.",
     },
     {
       question: "Ces actualités sont-elles sourcées et fiables ?",

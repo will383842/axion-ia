@@ -15,8 +15,8 @@
  *     l'apporteur ni au client ; une alerte interne prévient la Société ;
  *  3. `regimeDemande` : la demande suit-elle un régime ? « garde_v3 » : jamais rendu aujourd'hui (le régime ne vaut
  *     qu'après l'acceptation du nouvel avenant, lot L8). « appel_v4 » : seulement si l'interrupteur
- *     `equipe.appel_reception` est ALLUMÉ (éteint par défaut), l'apporteur est actif et son avenant « appel » est signé
- *     AVANT la réception ; en erreur, jamais « appel_v4 ».
+ *     `equipe.appel_reception` est ALLUMÉ (éteint par défaut), l'apporteur est actif et son avenant de l'option d'appel
+ *     est en vigueur à la réception ; en erreur, jamais « appel_v4 ».
  *
  * Aucun nouveau type de tâche ni nouvelle forme de charge de tâche (deux conteneurs, app et worker, ne servent pas la
  * même version pendant une heure). Idempotent : chaque écriture est conditionnée par l'état de la ligne ; une ligne est
@@ -32,7 +32,6 @@ import {
   offreOuOptionOuverte,
   REGIME_APPEL_V4,
   verrouillerDemande,
-  VERSION_AVENANT_APPEL,
 } from "@/features/apporteurs-reseau/option-appel";
 import { perimetreOccupe } from "@/features/apporteurs-reseau/occupation";
 import { prendreEnCharge } from "@/features/apporteurs-reseau/prise-en-charge-societe";
@@ -47,13 +46,17 @@ import { heureLimiteGarde, heureRappelAvant, promesseClient } from "@/lib/equipe
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { SITE_URL } from "@/lib/site-url";
-import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
+import { CLES_EQUIPE, interrupteurEquipeActif, lireValeur } from "@/server/equipe/interrupteurs";
 
 import { envoyerEmailApporteurGarde } from "./emails-garde";
 import { occupeeParUnAutre } from "./garde-occupation";
-import { soumissionsDeTest } from "./garde-test";
 import { libelleDate, libelleLimite } from "./garde-libelles";
-import { MOTIF_DOUBLON_CLOS, MOTIF_OFFRE_CADUQUE, REGIME_GARDE } from "./garde-repository";
+import {
+  MOTIF_DOUBLON_CLOS,
+  MOTIF_OCCUPEE_A_LA_RECEPTION,
+  MOTIF_OFFRE_CADUQUE,
+  REGIME_GARDE,
+} from "./garde-repository";
 import { apporteursAvecRappel } from "./rappel-garde";
 
 const LOT = 200;
@@ -121,11 +124,33 @@ function suitLaGarde(r: unknown): boolean {
 type DbRegime = Pick<typeof prisma, "apporteurReseau" | "apporteurAvenant" | "siteSetting"> &
   Partial<Pick<typeof prisma, "apporteurReseauRetrait">>;
 
+/** Lecture de l'avenant de l'option d'appel : injectable dans les tests pour éprouver la réception. */
+export type AvenantAppelEnVigueur = (
+  apporteurId: string,
+  date: Date,
+  db: DbRegime,
+) => Promise<boolean>;
+
+/**
+ * L'avenant de l'option d'appel est-il en vigueur pour cet apporteur à cette date ? UNE seule fonction, FERMÉE par
+ * défaut : elle rend toujours `false` pour l'instant. Le marquage réel viendra avec le lot de l'avenant.
+ * Ne JAMAIS lire `apporteur_avenants.version_cible` pour cela : cette colonne ne porte qu'un numéro de version du
+ * contrat (« 2.8 », « 2.11 »), la règle d'attribution et l'acceptation la comparent à des numéros ; aucune valeur non
+ * numérique n'y est admise.
+ */
+export async function avenantAppelEnVigueur(
+  _apporteurId: string,
+  _date: Date,
+  _db: DbRegime,
+): Promise<boolean> {
+  return false;
+}
+
 /**
  * Le régime d'une demande reçue à `recueAt`. « appel_v4 » seulement si, ensemble :
  *  · l'interrupteur `equipe.appel_reception` est allumé (clé absente, mal formée ou illisible = éteint = `null`) ;
  *  · l'apporteur est actif : contrat signé et pas retiré du réseau ;
- *  · son avenant « appel » est accepté ou enregistré, et accepté AVANT la réception (strictement).
+ *  · son avenant de l'option d'appel est en vigueur à la réception (`avenantAppelEnVigueur`, fermée par défaut).
  * Toute erreur de lecture rend `null` : fermé, jamais « appel_v4 ».
  * « garde_v3 » n'est jamais rendu ici (aucun écrivain de ce régime n'existe encore).
  */
@@ -133,10 +158,11 @@ export async function regimeDemande(
   apporteurId: string | null | undefined,
   recueAt: Date,
   db: DbRegime = prisma,
+  avenantEnVigueur: AvenantAppelEnVigueur = avenantAppelEnVigueur,
 ): Promise<RegimeDemande> {
   if (!apporteurId) return null;
   try {
-    return await lireRegimeAppel(apporteurId, recueAt, db);
+    return await lireRegimeAppel(apporteurId, recueAt, db, avenantEnVigueur);
   } catch {
     // Fermé : une lecture en échec ne prouve ni l'interrupteur, ni l'avenant, ni l'apporteur actif.
     return null;
@@ -147,6 +173,7 @@ async function lireRegimeAppel(
   apporteurId: string,
   recueAt: Date,
   db: DbRegime,
+  avenantEnVigueur: AvenantAppelEnVigueur,
 ): Promise<RegimeDemande> {
   if (!(await interrupteurEquipeActif(CLES_EQUIPE.appelReception, db as typeof prisma)))
     return null;
@@ -162,18 +189,11 @@ async function lireRegimeAppel(
     });
     if (retrait) return null;
   } catch (e) {
+    // Table des retraits absente (worker en avance sur la migration) : on ne peut pas prouver que l'apporteur est actif.
     if (!codeAbsent(e)) throw e;
+    return null;
   }
-  const avenant = await db.apporteurAvenant.findFirst({
-    where: {
-      apporteurId,
-      versionCible: VERSION_AVENANT_APPEL,
-      statut: { in: ["accepte", "enregistre"] },
-      accepteAt: { not: null, lt: recueAt },
-    },
-    select: { id: true },
-  });
-  return avenant ? REGIME_APPEL_V4 : null;
+  return (await avenantEnVigueur(apporteurId, recueAt, db)) ? REGIME_APPEL_V4 : null;
 }
 
 /** Demi-journées fermées (24 et 31/12 si personne n'est là), lues dans le réglage de permanence. Vide sur toute erreur. */
@@ -224,6 +244,7 @@ async function ecrireReprise(
   ligne: LigneAGarder,
   recueAt: Date,
   regime: string = REGIME_GARDE,
+  motif: string = MOTIF_OFFRE_CADUQUE,
 ): Promise<boolean> {
   // L'heure annoncée au client est écrite aussi quand l'équipe reprend tout de suite : sans elle, la ligne reprise
   // n'a aucune heure à lire. Même calendrier que l'offre.
@@ -242,7 +263,7 @@ async function ecrireReprise(
     data: {
       regime,
       repriseAt: recueAt,
-      repriseMotif: MOTIF_OFFRE_CADUQUE,
+      repriseMotif: motif,
       reprisePar: "systeme",
       promesseClientAt,
     },
@@ -490,7 +511,12 @@ async function poserAppel(
 
       let aLEquipe = false;
       try {
-        aLEquipe = !(await interrupteurEquipeActif(CLES_EQUIPE.appelReception, tx as never));
+        // Relu SANS cache, dans la transaction : un interrupteur éteint est vu tout de suite (le cache dure 30 s).
+        const reglage = await t.siteSetting.findUnique({
+          where: { key: CLES_EQUIPE.appelReception },
+          select: { value: true },
+        });
+        aLEquipe = !lireValeur(reglage?.value).actif;
       } catch {
         aLEquipe = true;
       }
@@ -518,7 +544,13 @@ async function poserAppel(
         }
       }
       if (aLEquipe) {
-        return (await ecrireReprise(t, ligne, recueAt, REGIME_APPEL_V4))
+        return (await ecrireReprise(
+          t,
+          ligne,
+          recueAt,
+          REGIME_APPEL_V4,
+          MOTIF_OCCUPEE_A_LA_RECEPTION,
+        ))
           ? { issue: { statut: "prise_en_charge" } as IssuePoseGarde, tracer: true }
           : { issue: { statut: "non_ecrit" } as IssuePoseGarde, tracer: false };
       }
@@ -910,16 +942,12 @@ async function passerRegimesInconnus(
       repriseAt: null,
       gardeJusquAt: { lte: maintenant },
     },
-    select: { id: true, memberId: true, submissionId: true, gardeJusquAt: true, regime: true },
+    select: { id: true, memberId: true, gardeJusquAt: true, regime: true },
     orderBy: { gardeJusquAt: "asc" },
     take: LOT,
   });
   const inconnues = lignes.filter(
     (l) => l.regime && !(REGIMES_CONNUS as readonly string[]).includes(l.regime),
-  );
-  const tests = await soumissionsDeTest(
-    db,
-    inconnues.map((l) => l.submissionId),
   );
   let n = 0;
   for (const l of inconnues) {
@@ -941,7 +969,6 @@ async function passerRegimesInconnus(
         demandeId: l.id,
         motif: MOTIF_OFFRE_CADUQUE,
       });
-      if (tests.has(l.submissionId)) continue;
       await dep
         .alerter({
           demandeId: l.id,
@@ -961,14 +988,17 @@ async function passerRegimesInconnus(
 const DELAI_ORPHELINE_MS = 10 * 60_000;
 
 /**
- * Verdict n° 3 (C3) : une demande née sous le régime dont la pose de l'offre a échoué (`non_ecrit`) n'a ni heure limite,
+ * Verdict n° 3 (C3) : une demande née sous le régime garde dont la pose de l'offre a échoué (`non_ecrit`) n'a ni heure limite,
  * ni reprise : personne ne la traiterait. Au bout de 10 minutes, la Société la reprend (datée de la réception ; même
  * motif que l'offre caduque, la ligne n'ayant jamais eu d'offre : voir le runbook). Idempotent.
+ * Le régime appel_v4 n'est PAS lu ici : sa ligne orpheline est reprise une seule fois, par `echeance-appel.ts`
+ * (motif `appel_sans_offre`, sans prise en charge).
  */
 async function passerOrphelines(maintenant: Date, db: Db, dep: DependancesGardes): Promise<number> {
   const lignes = await db.teamMemberDemande.findMany({
     where: {
       regime: REGIME_GARDE,
+      appelEtat: null,
       gardeJusquAt: null,
       rappelPersonneAt: null,
       repriseAt: null,
@@ -985,6 +1015,7 @@ async function passerOrphelines(maintenant: Date, db: Db, dep: DependancesGardes
         where: {
           id: l.id,
           regime: REGIME_GARDE,
+          appelEtat: null,
           gardeJusquAt: null,
           rappelPersonneAt: null,
           repriseAt: null,

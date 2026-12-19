@@ -32,7 +32,6 @@ vi.mock("@/lib/prisma", () => ({
     teamMemberEvent: { create: h.evenement },
     teamPageAvenant: { findFirst: h.avenantPage },
     apporteurReseau: { findUnique: h.apporteur },
-    apporteurAvenant: { findFirst: h.avenantAppel },
     apporteurReseauRetrait: { findFirst: h.retrait },
   },
 }));
@@ -51,11 +50,17 @@ vi.mock("@/server/email/opposition", () => ({ estOpposee: h.opposee }));
 vi.mock("../entreprise-libre", () => ({ entrepriseLibre: h.libre }));
 vi.mock("../informer", () => ({ informerCollaborateur: h.informer }));
 vi.mock("../fenetre", () => ({ reprendreSansFenetre: h.reprise }));
-// `regimeDemande` reste le vrai ; seule la pose de l'offre est doublée.
-vi.mock("../garde", async (orig) => ({
-  ...(await orig<typeof import("../garde")>()),
-  poserGarde: h.poser,
-}));
+// `regimeDemande` reste le vrai, avec la lecture de l'avenant injectée (la vraie est fermée par défaut) ;
+// seule la pose de l'offre est doublée.
+vi.mock("../garde", async (orig) => {
+  const vrai = await orig<typeof import("../garde")>();
+  return {
+    ...vrai,
+    regimeDemande: (a: string | null | undefined, d: Date, db?: never) =>
+      vrai.regimeDemande(a, d, db, async (...x) => Boolean(await h.avenantAppel(...x))),
+    poserGarde: h.poser,
+  };
+});
 vi.mock("../garde-occupation", () => ({ occupeeParUnAutre: async () => false }));
 vi.mock("../rappel-garde", () => ({ apporteursAvecRappel: async () => [] }));
 vi.mock("../emails-garde", () => ({ envoyerEmailApporteurGarde: vi.fn() }));
@@ -122,8 +127,7 @@ describe("réception sous régime appel_v4", () => {
   it("allumé, avenant signé avant la réception : la ligne naît « appel_v4 » et la pose reçoit le régime de la ligne", async () => {
     await enregistrerDemandePage(args(), MAINTENANT);
     expect(donneesCreees()).toMatchObject({ regime: "appel_v4", informe: "avec_coordonnees" });
-    const where = h.avenantAppel.mock.calls[0]![0].where;
-    expect(where.accepteAt).toEqual({ not: null, lt: MAINTENANT });
+    expect(h.avenantAppel.mock.calls[0]!.slice(0, 2)).toEqual([expect.any(String), MAINTENANT]);
     expect(h.poser.mock.calls[0]![0]).toMatchObject({
       id: "demande-1",
       regime: "appel_v4",
@@ -191,5 +195,52 @@ describe("réception sous régime appel_v4", () => {
     );
     expect(donneesCreees()["regime"]).toBeUndefined();
     expect(donneesCreees()["informe"]).not.toBe("avec_coordonnees");
+  });
+
+  describe("sans SIRET, les autres causes d'exclusion l'emportent (jamais appel_v4, aucune offre posée)", () => {
+    const sansSiret = (sur: Partial<ArgsEnregistrerDemandePage> = {}) =>
+      args({ siret: null, ...sur });
+    const rienDePose = () => {
+      expect(donneesCreees()["regime"]).toBeUndefined();
+      expect(donneesCreees()["informe"]).not.toBe("avec_coordonnees");
+      expect(h.poser).not.toHaveBeenCalled();
+    };
+
+    it("apporteur en pause", async () => {
+      h.information.mockResolvedValue({ etat: "pause", motif: null, depuisAt: null });
+      const r = await enregistrerDemandePage(sansSiret(), MAINTENANT);
+      expect(r.avecCoordonnees).toBe(false);
+      expect(donneesCreees()["informe"]).toBe("non_envoye_pause");
+      rienDePose();
+    });
+
+    it("page provisoire", async () => {
+      const base = args().membre;
+      const r = await enregistrerDemandePage(
+        sansSiret({ membre: { ...base, provisoire: true } }),
+        MAINTENANT,
+      );
+      expect(r.avecCoordonnees).toBe(false);
+      expect(donneesCreees()["informe"]).toBe("non_envoye_page_provisoire");
+      rienDePose();
+    });
+
+    it("opposition du collaborateur", async () => {
+      h.opposee.mockResolvedValue(true);
+      const r = await enregistrerDemandePage(sansSiret(), MAINTENANT);
+      expect(r.avecCoordonnees).toBe(false);
+      expect(donneesCreees()["informe"]).toBe("non_envoye_opposition");
+      rienDePose();
+    });
+  });
+
+  it("double envoi du même formulaire : une seule ligne, aucune seconde offre", async () => {
+    h.create.mockRejectedValue(Object.assign(new Error("unique"), { code: "P2002" }));
+    h.findUnique.mockResolvedValue({ transmiseAt: MAINTENANT, informe: "avec_coordonnees" });
+    const r = await enregistrerDemandePage(args(), MAINTENANT);
+    expect(r).toEqual({ informe: true, avecCoordonnees: true });
+    expect(h.create).toHaveBeenCalledTimes(1);
+    expect(h.poser).not.toHaveBeenCalled();
+    expect(h.informer).not.toHaveBeenCalled();
   });
 });
