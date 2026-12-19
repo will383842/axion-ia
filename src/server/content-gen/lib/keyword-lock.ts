@@ -28,6 +28,7 @@
  */
 
 import { redis } from "@/lib/redis";
+import { normaliserRequete } from "../strategie/carte-requetes";
 
 const KEYWORD_LOCK_PREFIX = "keyword-lock:";
 const DEFAULT_TTL_SEC = 1800; // 30 min — couvre gen + judge + improve + publish
@@ -48,7 +49,10 @@ export const KEYWORD_LOCK_TTL_SEC = DEFAULT_TTL_SEC;
  * échappée pour éviter tout caractère invisible dans la regex source.
  */
 function normalize(s: string): string {
-  return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
+  // R2 — même normalisation que la carte des requêtes (ordre, mots vides, pluriel ignorés),
+  // à l'acquisition ET à la libération : une variante vise la même clé. Repli sur l'ancienne
+  // forme si rien ne reste (terme fait de mots vides), pour ne jamais produire une clé vide.
+  return normaliserRequete(s) || s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
 }
 
 /** Compare-et-supprime atomique : ne supprime la clé que si elle porte le jeton du propriétaire. */

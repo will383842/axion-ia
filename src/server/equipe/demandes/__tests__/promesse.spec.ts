@@ -32,7 +32,7 @@ vi.mock("@/lib/prisma", () => ({
 }));
 
 import { CONSENTEMENT_PAGE_EQUIPE_V2 } from "@/features/apporteurs-reseau/page-equipe-regles";
-import { promesseQuatreHeures } from "../promesse";
+import { promesseInformation } from "../promesse";
 
 beforeEach(() => {
   h.informer = true;
@@ -44,38 +44,38 @@ beforeEach(() => {
   h.membreAbsent = false;
 });
 
-describe("promesseQuatreHeures", () => {
+describe("promesseInformation", () => {
   it("tout allumé, personne active, accord v2, pas d'opposition : promesse permise", async () => {
-    expect(await promesseQuatreHeures("m1")).toBe(true);
+    expect(await promesseInformation("m1")).toBe(true);
   });
   it("interrupteur informer éteint : rien promis", async () => {
     h.informer = false;
-    expect(await promesseQuatreHeures("m1")).toBe(false);
+    expect(await promesseInformation("m1")).toBe(false);
   });
   it("interrupteur fenêtre de rappel éteint : rien promis", async () => {
     h.fenetre = false;
-    expect(await promesseQuatreHeures("m1")).toBe(false);
+    expect(await promesseInformation("m1")).toBe(false);
   });
   it("personne en pause : rien promis", async () => {
     h.etat = "pause";
-    expect(await promesseQuatreHeures("m1")).toBe(false);
+    expect(await promesseInformation("m1")).toBe(false);
   });
   it("accord de publication v1, vide ou absent : rien promis (la demande sortirait en non_envoye_accord_manquant)", async () => {
     for (const v of ["page-equipe-v1", "", null]) {
       h.accord = v;
-      expect(await promesseQuatreHeures("m1")).toBe(false);
+      expect(await promesseInformation("m1")).toBe(false);
     }
   });
   it("opposition de la personne aux e-mails : rien promis", async () => {
     h.oppose = true;
-    expect(await promesseQuatreHeures("m1")).toBe(false);
+    expect(await promesseInformation("m1")).toBe(false);
   });
   it("membre inconnu ou erreur : rien promis", async () => {
-    expect(await promesseQuatreHeures(null)).toBe(false);
+    expect(await promesseInformation(null)).toBe(false);
     h.membreAbsent = true;
-    expect(await promesseQuatreHeures("m1")).toBe(false);
+    expect(await promesseInformation("m1")).toBe(false);
     h.membreAbsent = false;
     h.leve = true;
-    expect(await promesseQuatreHeures("m1")).toBe(false);
+    expect(await promesseInformation("m1")).toBe(false);
   });
 });

@@ -759,6 +759,83 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     // Plus émis : dormant (seul son libellé de console reste, exempté dans `aucun-gabarit-orphelin.spec.ts`).
     source: null,
   },
+  "demande-appel-offre": {
+    categorie: "recrutement",
+    quand:
+      "Une entreprise écrit et accepte d'être rappelée : offre jusqu'à l'heure limite (A1) — règle « appel réel », aucun émetteur : rien ne part",
+    destinataire: "le collaborateur concerné",
+    source: null,
+  },
+  "demande-appel-rappel-offre": {
+    categorie: "recrutement",
+    quand:
+      "Rappel avant la fin de l'offre (A2) — règle « appel réel », aucun émetteur : rien ne part",
+    destinataire: "le collaborateur concerné",
+    source: null,
+  },
+  "demande-appel-coordonnees": {
+    categorie: "recrutement",
+    quand:
+      "Le collaborateur a pris la demande : ses coordonnées sont dans son espace (A3) — règle « appel réel », aucun émetteur : rien ne part",
+    destinataire: "le collaborateur concerné",
+    source: null,
+  },
+  "demande-appel-rappeler": {
+    categorie: "recrutement",
+    quand:
+      "Un essai sans réponse est noté : il peut rappeler jusqu'à l'heure limite (A5) — règle « appel réel », aucun émetteur : rien ne part",
+    destinataire: "le collaborateur concerné",
+    source: null,
+  },
+  "demande-appel-delai-fini": {
+    categorie: "recrutement",
+    quand:
+      "Le délai est terminé : Axion-IA.com s'occupe de la demande (A6) — règle « appel réel », aucun émetteur : rien ne part",
+    destinataire: "le collaborateur concerné",
+    source: null,
+  },
+  "demande-appel-reservee": {
+    categorie: "recrutement",
+    quand:
+      "L'appel est noté : l'entreprise est réservée (A7) — règle « appel réel », aucun émetteur : rien ne part",
+    destinataire: "le collaborateur concerné",
+    source: null,
+  },
+  "demande-appel-reponse": {
+    categorie: "recrutement",
+    quand:
+      "L'entreprise a répondu au message (A8) — règle « appel réel », aucun émetteur : rien ne part",
+    destinataire: "le collaborateur concerné",
+    source: null,
+  },
+  "demande-appel-attribuee": {
+    categorie: "recrutement",
+    quand:
+      "Axion-IA.com attribue l'entreprise au collaborateur (A9) — règle « appel réel », aucun émetteur : rien ne part",
+    destinataire: "le collaborateur concerné",
+    source: null,
+  },
+  "demande-appel-question-declaration": {
+    categorie: "recrutement",
+    quand:
+      "Une question de l'équipe sur une déclaration d'appel (A10a) — règle « appel réel », aucun émetteur : rien ne part",
+    destinataire: "le collaborateur concerné",
+    source: null,
+  },
+  "demande-appel-decision-declaration": {
+    categorie: "recrutement",
+    quand:
+      "La décision de l'équipe sur une déclaration d'appel (A10b) — règle « appel réel », aucun émetteur : rien ne part",
+    destinataire: "le collaborateur concerné",
+    source: null,
+  },
+  "demande-appel-client-essai": {
+    categorie: "recrutement",
+    quand:
+      "Le collaborateur a essayé de joindre le client (C2) — règle « appel réel », aucun émetteur : rien ne part",
+    destinataire: "le client",
+    source: null,
+  },
   "entreprise-demande-page-relance": {
     categorie: "commerce",
     quand:
