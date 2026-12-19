@@ -511,6 +511,54 @@ describe("14. régime lu sur la pièce, jamais sur la fiche d'aujourd'hui", () =
     expect(etat.pieces[0]).toMatchObject({ numero, regimeTva: "franchise_293b" });
   });
 
+  it("liste à virer : le jour d'émission lit aussi les lignes portant le numéro comme numéro d'AVOIR, dont une suspendue plus ancienne", async () => {
+    etat.apporteurs["APP1"] = ASSUJETTI;
+    etat.changements.push(PASSAGE_TVA);
+    const numero = "AXI-APP-2026-0009";
+    etat.lignes = [
+      // Suspendue, émise AVANT le passage à la TVA ; elle ne porte le numéro que comme numéro d'avoir.
+      ligne("c1", "due", 10_000, {
+        autofactureNumero: "AXI-APP-2026-0001",
+        avoirNumero: numero,
+        autofactureEmiseAt: new Date("2026-10-01T09:00:00Z"),
+        litigeDepuis: new Date("2026-10-05T09:00:00Z"),
+      }),
+      // À virer, datée APRÈS le passage.
+      ligne("c2", "due", 50_000, {
+        autofactureNumero: numero,
+        autofactureEmiseAt: new Date("2026-11-02T09:00:00Z"),
+      }),
+    ];
+    const liste = await lireVirementsAFaire();
+    expect(liste).toHaveLength(1);
+    // Même définition que le rattrapage : la plus ancienne des lignes portant le numéro, de facture ou d'avoir.
+    expect(liste[0]!.emissionAt.toISOString()).toBe("2026-10-01T09:00:00.000Z");
+    expect(liste[0]!.totalCents).toBe(50_000);
+    await figerPiecesManquantes("APP1");
+    expect(etat.pieces.find((x) => x.numero === numero)).toMatchObject({
+      regimeTva: "franchise_293b",
+    });
+  });
+
+  it("panne dès la lecture de présence de la table : comportement d'avant (la fiche), sans refus ni écriture", async () => {
+    // Décrit l'état voulu aujourd'hui : la panne de la lecture de présence est indiscernable d'une table
+    // absente (`piecesFigeesDisponible` avale l'erreur) ; seul le rattrapage en cours de route refuse.
+    etat.apporteurs["APP1"] = ASSUJETTI;
+    etat.changements.push(PASSAGE_TVA);
+    etat.lignes = [SANS_LIGNE_FIGEE()];
+    const espion = vi
+      .spyOn(h.prisma.pieceAutofactureApporteur, "findFirst")
+      .mockRejectedValue(new Error("base indisponible"));
+    try {
+      const v = await marquerVerse("APP1", APRES_PASSAGE, "AXI-APP-2026-0007");
+      expect(v).toMatchObject({ ok: true, totalCents: 60_000 });
+    } finally {
+      espion.mockRestore();
+    }
+    expect(etat.pieces).toHaveLength(0);
+    expect(etat.sentry).toHaveLength(0);
+  });
+
   it("deux confirmations simultanées : une seule ligne figée, un seul virement confirmé", async () => {
     etat.apporteurs["APP1"] = ASSUJETTI;
     etat.changements.push(PASSAGE_TVA);

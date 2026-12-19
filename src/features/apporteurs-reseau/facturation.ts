@@ -1137,7 +1137,7 @@ export async function marquerVerse(
   // Figer AVANT les derniers refus (montant changé, compte, recalcul) est voulu et sans effet sur l'argent :
   // la pièce est déjà émise (son PDF existe), la figer n'écrit ni montant ni versement, seulement son régime
   // au jour d'émission, qu'un second appel retrouverait à l'identique ; un refus ultérieur ne change rien.
-  // Une panne de la table pendant ce rattrapage rend un refus, jamais une exception ; Sentry en est averti.
+  // Une panne pendant ce rattrapage rend un refus, jamais une exception ; Sentry en est averti.
   try {
     await figerPiecesManquantes(apporteurId);
   } catch (err) {
