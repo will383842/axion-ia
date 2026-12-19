@@ -56,7 +56,7 @@ function normaliser(brut: string): string {
 }
 
 const MARQUEUR = /^sources?( internes?)? ?: ?/i;
-const AXION = /^axion ?- ?ia(?:\.com)? ?[-,;:] ?/i;
+const AXION = /^axion[ -]{0,3}ia(?:\.com)? ?[-,;:] ?/i;
 const ANNEE_OU_VERSION = /[ ,-]+(?:(?:19|20)\d{2}|v ?\d+(?:\.\d+)*)$/i;
 /** « lancé en 2025 », « depuis 2024 » : une phrase, pas le millésime d'un document. */
 const DATE_DE_PHRASE =
@@ -70,6 +70,10 @@ const NOM_DE_DOCUMENT =
 
 /** « (Axion-IA — La Journée IA) » sans « source » ni année : le nom d'une offre, on garde. */
 const NOM_D_OFFRE = /^(?:la |offre |programme |service |zones )/i;
+
+/** Ce qui suit l'intitulé annonce une autre source (« / INSEE », « et la CNIL », « (INSEE) »). */
+const AUTRE_SOURCE =
+  /[,;:/&+()]| - | (?:et|avec|ainsi que) (?:de |d')?(?:l'|la |le |les )?\p{Lu}|d'après | selon /u;
 
 /** Intitulé sans année ni version, en minuscules : « Livrables audit type 2026 » → « livrables audit type ». */
 function noyau(titre: string): string {
@@ -98,8 +102,8 @@ function estMentionInterne(texte: string, source = false, interne = false): bool
   const document = NOM_DE_DOCUMENT.test(titre);
   const majuscule = /^\p{Lu}/u.test(titre);
   if (connus().has(noyau(titre))) return source || date || (majuscule && !NOM_D_OFFRE.test(titre));
-  // Une autre source dans la même parenthèse (« …, INSEE », « … et INSEE ») : on garde tout.
-  if (/[,;:]| et \p{Lu}/u.test(titre.replace(ANNEE_OU_VERSION, ""))) return false;
+  // Une autre source dans la même parenthèse (« …, INSEE », « … et l'INSEE ») : on garde tout.
+  if (AUTRE_SOURCE.test(titre.replace(ANNEE_OU_VERSION, ""))) return false;
   return document && majuscule && (date || (source && !DATE_DE_PHRASE.test(titre)));
 }
 
@@ -108,11 +112,13 @@ const MISE_EN_FORME = /<(\/?)(?:em|strong|i|b|u|small|span|mark)(?:\s[^<>]*)?>/g
 function balisesSures(contenu: string): boolean {
   if (!contenu.includes("<")) return true;
   let niveau = 0;
+  let orpheline = false;
   const reste = contenu.replace(MISE_EN_FORME, (_t, fin: string) => {
     niveau += fin ? -1 : 1;
+    if (niveau < 0) orpheline = true; // « mot (</em>… » : la balise s'ouvre hors de la parenthèse
     return "";
   });
-  return niveau === 0 && !/<[a-z/!]/i.test(reste);
+  return niveau === 0 && !orpheline && !/<[a-z/!]/i.test(reste);
 }
 
 /** « (sources : INSEE ; Axion-IA — X) » → « (sources : INSEE) ». `null` : rien à changer. */
@@ -181,9 +187,31 @@ function voisinApres(t: string, i: number): string {
   return i >= t.length || /\s/.test(t[i]!) || apres(ESPACE_APRES, t, i) ? "" : t.slice(i, i + 2);
 }
 
+/**
+ * Dernier caractère visible du même bloc, espaces et saut de ligne simple traversés ;
+ * "" = début de bloc, ligne vide, `<br>` ou mention précédente (`min`).
+ */
+function dernierVisible(t: string, i: number, min: number): string {
+  const limite = Math.max(min, i - 2000);
+  for (let sauts = 0; i > limite;) {
+    if (/\s/.test(t[i - 1]!)) {
+      if (t[i - 1] === "\n" && ++sauts > 1) return "";
+      i--;
+      continue;
+    }
+    const b = avant(BALISE_AVANT, t, i, 320, min);
+    if (b && !EN_LIGNE.test(b[2]!)) return "";
+    const saut = b ?? avant(ESPACE_AVANT, t, i, 8, min);
+    if (!saut) return t[i - 1]!;
+    i -= saut[0].length;
+  }
+  return "";
+}
+
 /** Plage à retirer, élargie aux espaces et aux balises qu'elle viderait, et le texte qui la remplace. */
 function raccorder(t: string, a: number, b: number, min: number): [number, number, string] {
   let espace = "";
+  let point = "";
   for (;;) {
     // Espaces HORIZONTAUX seulement : un saut de ligne autour de la mention survit.
     for (
@@ -194,25 +222,36 @@ function raccorder(t: string, a: number, b: number, min: number): [number, numbe
       espace ||= " ";
     for (let e: RegExpExecArray | null, n = 0; (e = apres(ESPACE_APRES, t, b)); b += e[0].length)
       if (n++ === 0) espace = e[0];
-    // « Fin. (mention). Suite » : le second point part avec la mention.
-    if (
-      t[b] === "." &&
-      t[b + 1] !== "." &&
-      /^[.!?…]?$/.test(voisinAvant(t, a)) &&
-      !/[\p{L}\d]/u.test(t[b + 1] ?? "")
-    ) {
-      b++;
-      continue;
-    }
     const o = avant(BALISE_AVANT, t, a, 320, min);
+    if (!point && t[b] === "." && !/[.\p{L}\d]/u.test(t[b + 1] ?? "")) {
+      // « Fin. (mention). Suite » : le second point part avec la mention.
+      if (/^[.!?…]?$/.test(dernierVisible(t, a, min))) {
+        b++;
+        continue;
+      }
+      // Sinon il termine la phrase : on le garde, collé au dernier mot.
+      while (a > min && /\s/.test(t[a - 1]!)) a--;
+      const ferme = o && !o[1] && VIDABLE.test(o[2]!) ? apres(BALISE_APRES, t, b + 1) : null;
+      if (ferme && ferme[1] && ferme[2]!.toLowerCase() === o![2]!.toLowerCase()) {
+        // « mot <em>(mention).</em> suite » : la balise ne contient plus que le point.
+        point = ".";
+        a -= o![0].length;
+        b += 1 + ferme[0].length;
+        continue;
+      }
+    }
     const f = o && !o[1] ? apres(BALISE_APRES, t, b) : null;
     if (!o || !f || !f[1] || o[2]!.toLowerCase() !== f[2]!.toLowerCase() || !VIDABLE.test(o[2]!))
       break;
     a -= o[0].length;
     b += f[0].length;
   }
-  const g = voisinAvant(t, a);
   const d = voisinApres(t, b);
+  if (point) {
+    while (a > min && /\s/.test(t[a - 1]!)) a--;
+    return [a, b, d ? point + espace : point];
+  }
+  const g = voisinAvant(t, a);
   if (!g || !d || /[([«]/.test(g) || /^(?:[,)\]…]|\.(?![\p{L}\d]))/u.test(d)) return [a, b, ""];
   // Aucun espace à l'origine (« mot(mention)suite ») : on en met un seulement entre deux mots.
   return [a, b, espace || (/^[\p{L}\d]/u.test(d) ? " " : "")];
