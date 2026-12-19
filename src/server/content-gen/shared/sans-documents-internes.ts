@@ -1,134 +1,282 @@
 /**
  * Retire du texte public les parenthèses qui citent un document interne d'Axion-IA que le
- * lecteur ne peut pas ouvrir : « (source : Axion-IA — Livrables audit type) »,
- * « (source interne : Livrables audit type) », « (Axion-IA — Catalogue formations 2026) »,
- * « (source : Axion-IA, Méthodologie implémentations 2026) ».
+ * lecteur ne peut pas ouvrir : « (source : Axion-IA — Livrables audit type 2026) ».
  *
- * Fonction pure, serveur uniquement (aucun octet de JS navigateur). Accepte du HTML ou du
- * texte brut (description, résumé, flux RSS, markdown).
+ * Fonction pure, serveur uniquement. Accepte du HTML, du markdown ou du texte brut.
+ * Analyseur en deux temps, sans regex sur le texte entier :
+ *  1. on repère chaque parenthèse hors balise et hors lien, on normalise son contenu (entités,
+ *     tirets, espaces, balises de mise en forme) et `estMentionInterne` décide ;
+ *  2. on retire la plage, puis on recolle : une seule règle d'espace, qui regarde le caractère
+ *     VISIBLE de chaque côté (balises de mise en forme traversées).
  *
- * Deux motifs, dans UNE parenthèse sans autre parenthèse ni balise :
- *  1. l'intitulé est l'un de ceux des fichiers kb (`intitulesDocumentsInternes`), avec ou sans
- *     année / version, préfixé par « source : », « source interne : » et/ou « Axion-IA — » ;
- *  2. repli : « Axion-IA <séparateur> Nom de document … année ou vN » (absent de la kb ; majuscule
- *     initiale, 60 caractères au plus).
- * Jamais : « (source : INSEE) », « document interne » au sens du client, une balise, un attribut,
- * le texte d'un lien.
- *
- * Variantes tolérées : tirets U+2010 à U+2015, espaces insécables (U+00A0, U+202F), entités
- * &nbsp; &#160; &#8209; &#8211; &#8212; &mdash; &ndash; etc.
+ * Deux façons d'être une mention interne :
+ *  - l'intitulé est celui d'un document de la kb, comparé SANS année ni version ;
+ *  - sinon (document hors kb) : il commence par un nom de document (`NOM_DE_DOCUMENT`) avec une
+ *    majuscule, et porte une année ou une version, ou bien le marqueur « source ».
+ * Jamais retirés : « (source : INSEE) », « (source : Axion-IA) », « (Axion-IA, fondée en 2023) »,
+ * un attribut, le texte d'un lien. Laissé tel quel : une mention hors parenthèses.
  */
 import { intitulesDocumentsInternes } from "./intitules-documents-internes";
 
-const ESP = String.raw`(?:[\s\u00a0\u202f]|&nbsp;|&#0*160;|&#x0*a0;|&#0*8239;)`;
-const TIRET = String.raw`(?:[\u2010-\u2015\u2212-]|&(?:mdash|ndash|hyphen|minus);|&#0*(?:8208|8209|8210|8211|8212|8213|8722|45);|&#x0*(?:2010|2011|2012|2013|2014|2015|2212|2d);)`;
-const APOS = String.raw`(?:['\u2019\u02bc]|&#0*(?:39|8217);|&apos;|&rsquo;|&#x0*(?:27|2019);)`;
-const AXION = `Axion${TIRET}IA`;
-const SEP = `${ESP}*(?:${TIRET}|[,;:])${ESP}*`;
-const PREFIXE_SOURCE = `(?:sources?(?:${ESP}+interne)?${ESP}*:${ESP}*)`;
+/** Longueur maximale d'une parenthèse examinée : borne le temps de calcul. */
+const PORTEE = 400;
+const TITRE_MAX = 80;
 
-function echapper(s: string): string {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
-}
+const ENTITES: Record<string, string> = {
+  nbsp: " ",
+  mdash: "-",
+  ndash: "-",
+  hyphen: "-",
+  minus: "-",
+  rsquo: "'",
+  apos: "'",
+  amp: "&",
+  eacute: "é",
+  Eacute: "É",
+  egrave: "è",
+  agrave: "à",
+  ecirc: "ê",
+};
 
-/** Un intitulé littéral → motif tolérant (espaces, tirets, apostrophes typographiques). */
-function motifIntitule(titre: string): string {
-  return titre
-    .split(/(\s+|[\u2010-\u2015-]+|['\u2019])/)
-    .map((p) => {
-      if (/^\s+$/.test(p)) return `${ESP}+`;
-      if (/^[\u2010-\u2015-]+$/.test(p)) return TIRET;
-      if (/^['\u2019]$/.test(p)) return APOS;
-      return echapper(p);
+/** Contenu de parenthèse → texte comparable : sans balise, tirets « - », espaces simples. */
+function normaliser(brut: string): string {
+  return brut
+    .replace(/<[^<>]*>/g, "")
+    .replace(/&(?:#[xX]([0-9a-fA-F]{1,6})|#(\d{1,7})|([a-zA-Z]{2,8}));/g, (tout, hex, dec, nom) => {
+      if (nom) return ENTITES[nom as string] ?? tout;
+      const code = hex ? parseInt(hex as string, 16) : Number(dec);
+      return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : tout;
     })
-    .join("");
+    .normalize("NFC")
+    .replace(/[\u00ad\u200b\u2060*_]/g, "")
+    .replace(/[\u2010-\u2015\u2212]/g, "-")
+    .replace(/[\u2018\u2019\u02bc]/g, "'")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
-// Espaces HORIZONTAUX seulement : un saut de ligne autour de la mention doit survivre
-// (deux paragraphes ou deux puces ne fusionnent pas).
-const ESP_H = String.raw`(?:[ \t\u00a0\u202f]|&nbsp;|&#0*160;|&#x0*a0;|&#0*8239;)`;
-const ANNEE_OU_VERSION = String.raw`(?:\b(?:19|20)\d{2}|\b[vV]\d+(?:\.\d+)*)`;
-const FIN = `${ESP}*\\)`;
-
-let regexConnusCache: RegExp | null | undefined;
-/** Intitulé kb (insensible à la casse). `null` si la kb ne fournit aucun intitulé. */
-function regexConnus(): RegExp | null {
-  if (regexConnusCache !== undefined) return regexConnusCache;
-  const titres = intitulesDocumentsInternes().map(motifIntitule);
-  if (titres.length === 0) return (regexConnusCache = null);
-  const connus = `(?:${titres.join("|")})`;
-  // « (source : Axion-IA — X) », « (Axion-IA — X) », « (source interne : X) », « (source : X) »
-  // où X est un intitulé kb ; « (X) » nu n'est PAS retiré (aucun marqueur de source).
-  const alternatives = [
-    `${PREFIXE_SOURCE}?${AXION}${SEP}${connus}`,
-    `sources?${ESP}+interne${ESP}*:${ESP}*(?:${AXION}${SEP})?${connus}`,
-  ];
-  regexConnusCache = new RegExp(
-    `(${ESP_H}*)\\((?:${alternatives.join("|")})${FIN}(${ESP_H}*)`,
-    "gi",
-  );
-  return regexConnusCache;
-}
-
-let regexRepliCache: RegExp | null = null;
+const MARQUEUR = /^sources?( internes?)? ?: ?/i;
+const AXION = /^axion ?- ?ia(?:\.com)? ?[-,;:] ?/i;
+const ANNEE_OU_VERSION = /[ ,-]+(?:(?:19|20)\d{2}|v ?\d+(?:\.\d+)*)$/i;
+/** « lancé en 2025 », « depuis 2024 » : une phrase, pas le millésime d'un document. */
+const DATE_DE_PHRASE =
+  / (?:en|depuis|dès|fin|début|courant|mi|avant|après|[a-zéû]+ier|mars|avril|mai|juin|juillet|août|[a-zé]+bre) ?-?(?:19|20)\d{2}$/i;
 /**
- * Repli : document inconnu de la kb mais de forme explicite de NOM DE DOCUMENT : après le
- * séparateur, majuscule initiale, 60 caractères au plus, année ou version en fin de parenthèse.
- * Sensible à la casse (la majuscule compte) : « (Axion-IA, fondée en 2023) », « (Axion-IA — 12
- * clients accompagnés en 2025) », « (Axion-IA, depuis 2024) » restent intacts.
+ * Premiers mots d'un intitulé de document de travail. Volontairement absents : étude, enquête,
+ * rapport, baromètre, observatoire, livre blanc (publications que le lecteur peut trouver).
  */
-function regexRepli(): RegExp {
-  if (regexRepliCache) return regexRepliCache;
-  const axion = `[Aa]xion${TIRET}[Ii][Aa]`;
-  const prefixe = `(?:[Ss]ources?(?:${ESP}+[Ii]nterne)?${ESP}*:${ESP}*)`;
-  const nom = `(?=[A-ZÀ-ÖØ-Þ])[^()<>]{2,59}?${ANNEE_OU_VERSION}`;
-  regexRepliCache = new RegExp(
-    `(${ESP_H}*)\\(${prefixe}?${axion}${SEP}(?=[^()<>]{3,60}${FIN})${nom}${FIN}(${ESP_H}*)`,
-    "g",
-  );
-  return regexRepliCache;
+const NOM_DE_DOCUMENT =
+  /^(?:bilan|cahier des charges|catalogue|charte|documentation|dossier|fiche|grille|guide|livrables?|manuel|modalités|modèle|module|méthode|méthodologie|note|offre|plan|politique|processus|procédure|programme|protocole|référentiel|reporting|retours|standards|support|trame)(?![\p{L}\p{N}])/iu;
+
+/** « (Axion-IA — La Journée IA) » sans « source » ni année : le nom d'une offre, on garde. */
+const NOM_D_OFFRE = /^(?:la |offre |programme |service |zones )/i;
+
+/** Intitulé sans année ni version, en minuscules : « Livrables audit type 2026 » → « livrables audit type ». */
+function noyau(titre: string): string {
+  return titre.replace(ANNEE_OU_VERSION, "").replace(ANNEE_OU_VERSION, "").toLowerCase();
 }
 
-const BALISE_RE = /(<[^>]*>)/;
-// Lien markdown [texte](url) : intact, comme un <a>.
-const LIEN_MD_RE = /(\[[^\]]*\]\([^)\s]*(?:\s+"[^"]*")?\))/;
+let connusCache: ReadonlySet<string> | undefined;
+function connus(): ReadonlySet<string> {
+  connusCache ??= new Set(intitulesDocumentsInternes().map((t) => noyau(normaliser(t))));
+  return connusCache;
+}
 
-function retirerAvec(texte: string, re: RegExp): string {
-  re.lastIndex = 0;
-  return texte.replace(re, (tout: string, avant: string, apres: string, offset: number) => {
-    const suite = texte.charAt(offset + tout.length);
-    if (apres === "") return ""; // fin de nœud, saut de ligne ou ponctuation collée
-    if (offset === 0) return ""; // début de nœud
-    if (/[\r\n]/.test(texte.charAt(offset - 1))) return ""; // début de ligne
-    if (suite === "." || suite === ",") return ""; // pas d'espace avant « . » ni « , »
-    return avant || apres; // un seul espace entre les deux mots
+/** `source` / `interne` : marqueurs hérités du début de la parenthèse (« sources : A ; B »). */
+function estMentionInterne(texte: string, source = false, interne = false): boolean {
+  const m = MARQUEUR.exec(texte);
+  if (m) {
+    source = true;
+    interne = interne || m[1] !== undefined;
+    texte = texte.slice(m[0].length);
+  }
+  const a = AXION.exec(texte);
+  if (!a && !interne) return false;
+  const titre = a ? texte.slice(a[0].length) : texte;
+  if (titre.length < 4 || titre.length > TITRE_MAX) return false;
+  const date = ANNEE_OU_VERSION.test(titre) && !DATE_DE_PHRASE.test(titre);
+  const document = NOM_DE_DOCUMENT.test(titre);
+  const majuscule = /^\p{Lu}/u.test(titre);
+  if (connus().has(noyau(titre))) return source || date || (majuscule && !NOM_D_OFFRE.test(titre));
+  // Une autre source dans la même parenthèse (« …, INSEE », « … et INSEE ») : on garde tout.
+  if (/[,;:]| et \p{Lu}/u.test(titre.replace(ANNEE_OU_VERSION, ""))) return false;
+  return document && majuscule && (date || (source && !DATE_DE_PHRASE.test(titre)));
+}
+
+const MISE_EN_FORME = /<(\/?)(?:em|strong|i|b|u|small|span|mark)(?:\s[^<>]*)?>/gi;
+/** Vrai si le contenu n'a aucune balise, ou seulement de la mise en forme ouverte ET fermée dedans. */
+function balisesSures(contenu: string): boolean {
+  if (!contenu.includes("<")) return true;
+  let niveau = 0;
+  const reste = contenu.replace(MISE_EN_FORME, (_t, fin: string) => {
+    niveau += fin ? -1 : 1;
+    return "";
   });
+  return niveau === 0 && !/<[a-z/!]/i.test(reste);
 }
 
-function retirer(texte: string): string {
-  return texte
-    .split(LIEN_MD_RE)
-    .map((morceau, i) => {
-      if (i % 2 === 1) return morceau;
-      const connus = regexConnus();
-      const r = connus ? retirerAvec(morceau, connus) : morceau;
-      return retirerAvec(r, regexRepli());
-    })
-    .join("");
+/** « (sources : INSEE ; Axion-IA — X) » → « (sources : INSEE) ». `null` : rien à changer. */
+function sansSegmentsInternes(contenu: string): string | null {
+  if (!contenu.includes(";") || contenu.includes("<")) return null;
+  // Un « ; » de fin d'entité (« &nbsp; ») ne sépare rien.
+  const segments = contenu.split(/(?<!&#?[a-zA-Z0-9]{1,8});/);
+  if (segments.length < 2) return null;
+  const marque = MARQUEUR.exec(normaliser(contenu));
+  const gardes = segments.filter(
+    (s) => !estMentionInterne(normaliser(s), marque !== null, marque?.[1] !== undefined),
+  );
+  if (gardes.length === segments.length) return null;
+  if (gardes.length === 0) return "";
+  const texte = gardes.join(";").replace(/^(?:\s|&nbsp;)+|(?:\s|&nbsp;)+$/g, "");
+  // Le premier segment portait « source : » : on le remet devant ce qui reste.
+  const prefixe =
+    gardes[0] !== segments[0] && marque ? contenu.slice(0, contenu.indexOf(":") + 1) : "";
+  return prefixe ? `${prefixe} ${texte}` : texte;
 }
+
+/** Index de la parenthèse fermante associée, ou -1 au-delà de PORTEE. */
+function fermante(t: string, debut: number): number {
+  let niveau = 0;
+  const limite = Math.min(t.length, debut + PORTEE);
+  for (let k = debut; k < limite; k++) {
+    const c = t.charCodeAt(k);
+    if (c === 40) niveau++;
+    else if (c === 41 && --niveau === 0) return k;
+  }
+  return -1;
+}
+
+const ESPACE_AVANT = /(?:[ \t\u00a0\u202f]|&nbsp;|&#160;|&#8239;|&#x(?:a0|202f);)$/i;
+const ESPACE_APRES = /(?:[ \t\u00a0\u202f]|&nbsp;|&#160;|&#8239;|&#x(?:a0|202f);)/iy;
+const BALISE_AVANT = /<(\/?)([a-z][a-z0-9]*)(?:\s[^<>]*)?>$/i;
+const BALISE_APRES = /<(\/?)([a-z][a-z0-9]*)(?:\s[^<>]{0,300})?>/iy;
+const EN_LIGNE = /^(?:a|abbr|b|cite|code|del|em|i|ins|mark|q|s|small|span|strong|sub|sup|u)$/i;
+const VIDABLE = /^(?:b|em|i|li|mark|p|small|span|strong|u)$/i;
+
+function avant(
+  re: RegExp,
+  t: string,
+  fin: number,
+  portee: number,
+  min = 0,
+): RegExpExecArray | null {
+  return re.exec(t.slice(Math.max(min, fin - portee), fin));
+}
+function apres(re: RegExp, t: string, debut: number): RegExpExecArray | null {
+  re.lastIndex = debut;
+  return re.exec(t);
+}
+
+/** Caractère visible voisin, balises de mise en forme traversées ; "" = bord, bloc ou espace. */
+function voisinAvant(t: string, i: number): string {
+  for (let b: RegExpExecArray | null; (b = avant(BALISE_AVANT, t, i, 320)); i = i - b[0].length) {
+    if (!EN_LIGNE.test(b[2]!)) return "";
+  }
+  return i === 0 || /\s/.test(t[i - 1]!) || avant(ESPACE_AVANT, t, i, 8) ? "" : t[i - 1]!;
+}
+function voisinApres(t: string, i: number): string {
+  for (let b: RegExpExecArray | null; (b = apres(BALISE_APRES, t, i)); i = i + b[0].length) {
+    if (!EN_LIGNE.test(b[2]!)) return "";
+  }
+  return i >= t.length || /\s/.test(t[i]!) || apres(ESPACE_APRES, t, i) ? "" : t.slice(i, i + 2);
+}
+
+/** Plage à retirer, élargie aux espaces et aux balises qu'elle viderait, et le texte qui la remplace. */
+function raccorder(t: string, a: number, b: number, min: number): [number, number, string] {
+  let espace = "";
+  for (;;) {
+    // Espaces HORIZONTAUX seulement : un saut de ligne autour de la mention survit.
+    for (
+      let e: RegExpExecArray | null;
+      a > min && (e = avant(ESPACE_AVANT, t, a, 8, min));
+      a -= e[0].length
+    )
+      espace ||= " ";
+    for (let e: RegExpExecArray | null, n = 0; (e = apres(ESPACE_APRES, t, b)); b += e[0].length)
+      if (n++ === 0) espace = e[0];
+    // « Fin. (mention). Suite » : le second point part avec la mention.
+    if (
+      t[b] === "." &&
+      t[b + 1] !== "." &&
+      /^[.!?…]?$/.test(voisinAvant(t, a)) &&
+      !/[\p{L}\d]/u.test(t[b + 1] ?? "")
+    ) {
+      b++;
+      continue;
+    }
+    const o = avant(BALISE_AVANT, t, a, 320, min);
+    const f = o && !o[1] ? apres(BALISE_APRES, t, b) : null;
+    if (!o || !f || !f[1] || o[2]!.toLowerCase() !== f[2]!.toLowerCase() || !VIDABLE.test(o[2]!))
+      break;
+    a -= o[0].length;
+    b += f[0].length;
+  }
+  const g = voisinAvant(t, a);
+  const d = voisinApres(t, b);
+  if (!g || !d || /[([«]/.test(g) || /^(?:[,)\]…]|\.(?![\p{L}\d]))/u.test(d)) return [a, b, ""];
+  // Aucun espace à l'origine (« mot(mention)suite ») : on en met un seulement entre deux mots.
+  return [a, b, espace || (/^[\p{L}\d]/u.test(d) ? " " : "")];
+}
+
+// Lien markdown [texte](url "titre") : intact, comme un <a>.
+const LIEN_MD = /\[[^[\]]{0,300}\]\([^()\s]{0,2000}(?:\s+"[^"]{0,300}")?\)/y;
 
 export function sansDocumentsInternes(html: string): string {
-  if (!html || !html.includes("(")) return html;
+  if (!html || !html.includes("(") || !/axion|interne/i.test(html)) return html;
+
+  // 1. Repérage des parenthèses à retirer (ou à alléger), hors balises et hors liens.
+  const plages: Array<[number, number, string]> = [];
+  const jalon = /[(<[]/g;
   let dansLien = 0;
-  return html
-    .split(BALISE_RE)
-    .map((morceau) => {
-      if (morceau.startsWith("<")) {
-        if (/^<a\b/i.test(morceau)) dansLien += 1;
-        else if (/^<\/a\s*>/i.test(morceau)) dansLien = Math.max(0, dansLien - 1);
-        return morceau;
+  let dernierChevron = -2; // -2 : non calculé
+  for (let j: RegExpExecArray | null; (j = jalon.exec(html));) {
+    const i = j.index;
+    if (j[0] === "<") {
+      if (!/[a-z/!]/i.test(html[i + 1] ?? "")) continue;
+      if (dernierChevron === -2) dernierChevron = html.lastIndexOf(">");
+      if (i > dernierChevron) continue; // « < » jamais refermé : du texte
+      const fin = html.indexOf(">", i);
+      if (/^<a[\s>]/i.test(html.slice(i, i + 3))) dansLien++;
+      else if (/^<\/a[\s>]/i.test(html.slice(i, i + 4))) dansLien = Math.max(0, dansLien - 1);
+      jalon.lastIndex = fin + 1;
+      continue;
+    }
+    if (j[0] === "[") {
+      const lien = apres(LIEN_MD, html, i);
+      if (lien) jalon.lastIndex = i + lien[0].length;
+      continue;
+    }
+    if (dansLien > 0) continue;
+    const f = fermante(html, i);
+    if (f < 0) continue;
+    const contenu = html.slice(i + 1, f);
+    if (!/axion|interne/i.test(contenu) || !balisesSures(contenu)) continue;
+    const reste =
+      sansSegmentsInternes(contenu) ?? (estMentionInterne(normaliser(contenu)) ? "" : null);
+    if (reste === null) continue; // parenthèse légitime : on examine celles qu'elle contient
+    plages.push([i, f + 1, reste ? `(${reste})` : ""]);
+    jalon.lastIndex = f + 1;
+  }
+  if (plages.length === 0) return html;
+
+  // 2. Reconstruction : deux mentions qui se suivent sont retirées ensemble.
+  let sortie = "";
+  let curseur = 0;
+  for (let k = 0; k < plages.length; k++) {
+    const [a, b0, remplacement] = plages[k]!;
+    let b = b0;
+    let debut = a;
+    let texte = remplacement;
+    if (!texte) {
+      for (let s = plages[k + 1]; s && !s[2] && s[0] - b < 20; s = plages[k + 1]) {
+        if (!/^(?:\s|&nbsp;)*$/.test(html.slice(b, s[0]))) break;
+        b = s[1];
+        k++;
       }
-      return dansLien > 0 ? morceau : retirer(morceau);
-    })
-    .join("");
+      [debut, b, texte] = raccorder(html, a, b, curseur);
+    }
+    sortie += html.slice(curseur, debut) + texte;
+    curseur = b;
+  }
+  return sortie + html.slice(curseur);
 }
