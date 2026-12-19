@@ -109,4 +109,46 @@ describe("createCampaignFromWizard — lot C", () => {
     expect(r).toEqual({ ok: false, message: "La date de fin est déjà passée." });
     expect(campaignCreateMock).not.toHaveBeenCalled();
   });
+
+  it("types purement locaux sans ville : refus renvoyé, aucune création", async () => {
+    const r = await createCampaignFromWizard({
+      ...BASE,
+      contentTypeWeights: { case_study_local: 50, faq_geo: 50 },
+      mixMode: "percentage",
+    });
+    expect(r).toMatchObject({ ok: false });
+    expect(campaignCreateMock).not.toHaveBeenCalled();
+  });
+
+  it("types purement locaux, villes saisies puis périmètre « aucune ville » : refus", async () => {
+    const r = await createCampaignFromWizard({
+      ...BASE,
+      villeScopeMode: "global_queue",
+      customVilleSlugs: ["lyon"],
+      contentTypeWeights: { case_study_local: 50, faq_geo: 50 },
+      mixMode: "percentage",
+    });
+    expect(r).toMatchObject({ ok: false });
+    expect(campaignCreateMock).not.toHaveBeenCalled();
+  });
+
+  it("types purement locaux avec une ville choisie : accepté", async () => {
+    const r = await createCampaignFromWizard({
+      ...BASE,
+      villeScopeMode: "custom_subset",
+      customVilleSlugs: ["lyon"],
+      contentTypeWeights: { case_study_local: 50, faq_geo: 50 },
+      mixMode: "percentage",
+    });
+    expect(r).toMatchObject({ ok: true });
+  });
+
+  it("mix mêlant local et non-local sans ville : accepté (non purement local)", async () => {
+    const r = await createCampaignFromWizard({
+      ...BASE,
+      contentTypeWeights: { case_study_local: 50, blog_from_keywords: 50 },
+      mixMode: "percentage",
+    });
+    expect(r).toMatchObject({ ok: true });
+  });
 });

@@ -61,6 +61,7 @@
 import { Worker } from "bullmq";
 import { getBullConnectionOrThrow } from "../connection";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
+import { MAX_DEMARRAGES_CRON } from "@/server/queue/lib/max-demarrages-cron";
 import { prisma } from "@/lib/prisma";
 import { purgerOutboxCrm } from "@/server/newsletter/retention";
 import { deleteCv } from "@/server/careers/cv-storage";
@@ -144,7 +145,7 @@ function readMonths(name: string, fallback: number): number {
 /**
  * Traitement d'une passe de purge — EXPORTÉ pour être testable.
  *
- * 🔴 2026-08-20. La fonction vivait en littéral inline dans `new Worker(...)`,
+ * 🔴 2026-08-20. La fonction vivait en littéral inline dans le constructeur du Worker,
  * donc hors de portée de toute suite. Elle est extraite pour qu'une garde
  * puisse rejouer ce qu'elle demande à la base — c'est ce que font
  * `aucun-effacement-automatique-de-personnes.spec.ts` et
@@ -393,6 +394,7 @@ export function startRetentionPurgeWorker(): Worker<RetentionPurgeJobData> {
     connection: getBullConnectionOrThrow(),
     concurrency: 1,
     lockDuration: 120_000,
+    maxStartedAttempts: MAX_DEMARRAGES_CRON,
     // P2-23 audit indexation 2026-05-18 — bornage retention Redis :
     // garde 1000 jobs completed + 5000 jobs failed max (BullMQ purge auto).
     // Évite saturation Redis long-terme sur high-volume workers.
