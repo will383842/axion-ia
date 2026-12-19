@@ -183,7 +183,7 @@ export async function CorpsJourneeIA2027() {
                 <Image src={`${BASE}/tampon.svg`} width={140} height={140} alt="" unoptimized />
               </a>
               <div className="hero-act">
-                <BoutonAppel depuis="journee-ia-heros" classe="btn-p" fleche={<Fleche />} />
+                <BoutonAppel depuis="journee-ia-heros" classe="btn-p p27-btn" fleche={<Fleche />} />
               </div>
             </div>
             <details className="enbref-d" id="enbref">
@@ -266,7 +266,7 @@ export async function CorpsJourneeIA2027() {
             </p>
           </div>
           <p className="g-act">
-            <BoutonAppel depuis="journee-ia-recevez" classe="btn-p" fleche={<Fleche />} />
+            <BoutonAppel depuis="journee-ia-recevez" classe="btn-p p27-btn" fleche={<Fleche />} />
             <span className="g-gr">{RECEVEZ.gratuit}</span>
           </p>
           <p className="g-note">
@@ -561,7 +561,7 @@ export async function CorpsJourneeIA2027() {
           </h2>
           <p className="st">{APPEL_FINAL.appui}</p>
           <div className="actions">
-            <BoutonAppel depuis="journee-ia-fin" classe="btn-p clair" fleche={<Fleche />} />
+            <BoutonAppel depuis="journee-ia-fin" classe="btn-p clair p27-btn" fleche={<Fleche />} />
             <Link className="l lien-f" href={APPEL_FINAL.decide.href} prefetch={false}>
               {APPEL_FINAL.decide.libelle}
             </Link>
