@@ -366,7 +366,7 @@ describe.skipIf(!jetable)("actions d'appel de l'espace sur Postgres réel", () =
 
   it("« demander le message » : refus « indisponible », rien d'écrit (le bouton n'est pas proposé)", async () => {
     const p = await semerApporteur();
-    const d = await semerDemande(p, { etat: "option", prisAt: T0 });
+    const d = await semerDemande(p, { etat: "essai", prisAt: T0 });
     expect(await cliquer(A.demanderMessageAppel, form(p, d, { cleEnvoi: randomUUID() }))).toBe(
       `${base(p, d)}?refus=indisponible&demande=${d}`,
     );

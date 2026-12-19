@@ -593,6 +593,22 @@ describe.skipIf(!jetable)("messages des gestes d'appel sur Postgres réel", () =
       expect(mises).toHaveLength(0);
     });
 
+    it("apporteur plus habilité (résilié) : refusé, aucune réservation, aucun message", async () => {
+      const a = await apporteur();
+      const id = await option(a);
+      await prisma.teamMemberDemande.update({
+        where: { id },
+        data: { appelEtat: "essai", appelProlongations: 1 },
+      });
+      await prisma.apporteurReseau.update({ where: { id: a }, data: { resilieAt: new Date() } });
+      expect(await moteur().demanderMessage({ demandeId: id, apporteurId: a })).toEqual({
+        ok: false,
+        code: "non_prenable",
+      });
+      expect((await lire(id)).c2DemandeAt).toBeNull();
+      expect(mailsDe("demande-appel-client-essai")).toHaveLength(0);
+    });
+
     it("demande d'un AUTRE apporteur : même réponse qu'une demande absente", async () => {
       const a = await apporteur();
       const autre = await apporteur();
