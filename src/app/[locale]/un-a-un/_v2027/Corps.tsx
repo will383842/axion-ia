@@ -109,7 +109,7 @@ function Agenda({ cases }: { cases: ReadonlyArray<string> }) {
 function Reponse({ q }: { q: QuestionCoaching }) {
   let morceaux: ReactNode[] = [q.r];
   for (const l of q.liens ?? []) {
-    morceaux = morceaux.flatMap((m, i) => {
+    morceaux = morceaux.flatMap<ReactNode>((m, i) => {
       if (typeof m !== "string" || !m.includes(l.texte)) return [m];
       const [avant, ...reste] = m.split(l.texte);
       return [

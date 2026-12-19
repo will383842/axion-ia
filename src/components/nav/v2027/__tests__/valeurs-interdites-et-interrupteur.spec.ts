@@ -43,10 +43,10 @@ describe("interrupteur de la refonte", () => {
   it("le layout ne choisit que par REFONTE ou l'aperçu admin, sans cookie ni en-tête de requête", () => {
     const src = sansCommentaires(lire("src/app/[locale]/layout.tsx"));
     expect(src).toMatch(
-      /const nouvelEntete = \(REFONTE\.header as ChoixRefonte\) === "nouvelle" \|\| apercuRefonte/,
+      /const nouvelEntete =\s*\(REFONTE\.header as ChoixRefonte\) === "nouvelle" \|\| UNE_PAGE_NOUVELLE \|\| apercuRefonte/,
     );
     expect(src).toMatch(
-      /const nouveauPied = \(REFONTE\.footer as ChoixRefonte\) === "nouvelle" \|\| apercuRefonte/,
+      /const nouveauPied =\s*\(REFONTE\.footer as ChoixRefonte\) === "nouvelle" \|\| UNE_PAGE_NOUVELLE \|\| apercuRefonte/,
     );
     expect(src).toMatch(/HeaderV2027\s*\?\s*\(?\s*<HeaderV2027 \/>\s*\)?\s*:\s*\(?\s*<Header \/>/);
     expect(src).toMatch(/FooterV2027\s*\?\s*\(?\s*<FooterV2027 \/>\s*\)?\s*:\s*\(?\s*<Footer \/>/);
