@@ -14,15 +14,19 @@ import {
   ENVOI,
   PARCOURS_ALLUME,
   attendreDemandes,
+  carteEspace,
   creerCollab,
   debordement,
   demandeNeuve,
   demandesDe,
   ecrireEtEnvoyer,
   envoyerEtLire,
+  carteConsole,
+  remplirFormulaireEcrire,
+  lireInterrupteurs,
   mondeDemandes,
   poserInterrupteurs,
-  remplirFormulaireEcrire,
+  restaurerInterrupteurs,
   siretFictif,
   viderLimites,
   type Collab,
@@ -48,9 +52,12 @@ test.describe.serial("@apporteur parcours 27 — demandes depuis la page d'un co
   let admin: Page;
   const dA = demandeNeuve();
   let idA = "";
+  let interrupteursAvant: Record<string, unknown> = {}; // l'état d'avant la tranche, remis dans afterAll
 
   test.beforeAll(async ({ browser }) => {
+    test.setTimeout(180_000); // l'attente de 31 s du cache des interrupteurs dépasse le délai par défaut d'un crochet
     await viderLimites();
+    interrupteursAvant = lireInterrupteurs(Object.keys(PARCOURS_ALLUME));
     c = creerCollab({ court: "demandes-a" });
     autre = creerCollab({ court: "demandes-b" });
     await poserInterrupteurs(PARCOURS_ALLUME);
@@ -60,6 +67,7 @@ test.describe.serial("@apporteur parcours 27 — demandes depuis la page d'un co
 
   test.afterAll(async () => {
     await admin?.close();
+    restaurerInterrupteurs(interrupteursAvant);
   });
 
   test("(a) formulaire envoyé : écran de succès juste, une seule demande même en double clic", async ({
@@ -135,23 +143,21 @@ test.describe.serial("@apporteur parcours 27 — demandes depuis la page d'un co
     page,
   }) => {
     await page.goto(`${c.lien}/demandes`, { waitUntil: "networkidle" });
-    const carte = page.locator("li", { hasText: dA.entreprise });
+    const carte = carteEspace(page, dA.entreprise);
     await carte.getByText("J'ai parlé au client").click();
     await expect(carte.getByText(`Vous confirmez avoir parlé à ${dA.entreprise}`)).toBeVisible();
     await carte.getByRole("button", { name: "Oui, je lui ai parlé" }).click();
-    await expect(page.locator("li", { hasText: dA.entreprise })).toContainText(
+    await expect(carteEspace(page, dA.entreprise)).toContainText(
       /Vous avez indiqué avoir rappelé ce client le \d{2}\/\d{2} à \d{2} ?h ?\d{2}/,
       { timeout: 30_000 },
     );
-    await expect(
-      page.locator("li", { hasText: dA.entreprise }).getByText("J'ai parlé au client"),
-    ).toHaveCount(0);
+    await expect(carteEspace(page, dA.entreprise).getByText("J'ai parlé au client")).toHaveCount(0);
     await capture(page, "27c-rappele");
     expect(demandesDe(c.id).find((l) => l.id === idA)?.rappelPersonneAt).not.toBeNull();
 
     // La console l'affiche : « Rappelé par Camille » sur la carte de cette entreprise.
     await admin.goto(CONSOLE, { waitUntil: "networkidle" });
-    const ligne = admin.locator("li, article, tr, div").filter({ hasText: dA.entreprise }).last();
+    const ligne = await carteConsole(admin, dA.entreprise);
     await expect(ligne).toContainText("Rappelé par Camille");
     await capture(admin, "27c-console");
   });
@@ -161,20 +167,17 @@ test.describe.serial("@apporteur parcours 27 — demandes depuis la page d'un co
     const l = await envoyerEtLire(page, c.id, c.slug, dD);
     // Avant : la personne est dans sa fenêtre.
     await admin.goto(CONSOLE, { waitUntil: "networkidle" });
-    await expect(
-      admin.locator("li, article, tr, div").filter({ hasText: dD.entreprise }).last(),
-    ).toContainText("À rappeler par Camille");
+    await expect(await carteConsole(admin, dD.entreprise)).toContainText("À rappeler par Camille");
     // Le délai passe : la fin de fenêtre est dépassée de 30 minutes.
     mondeDemandes("depasser", { demandeId: l.id, minutes: 30 });
     await admin.goto(CONSOLE, { waitUntil: "networkidle" });
-    const carteConsole = admin.locator("li, article, tr, div").filter({ hasText: dD.entreprise });
-    await expect(carteConsole.last()).toContainText(
+    await expect(await carteConsole(admin, dD.entreprise)).toContainText(
       /Axion-IA\.com doit rappeler MAINTENANT|Client non recontacté depuis/,
     );
     await capture(admin, "27d-console-delai");
     // Côté apporteur : l'équipe rappelle, la demande reste lisible.
     await page.goto(`${c.lien}/demandes`, { waitUntil: "networkidle" });
-    await expect(page.locator("li", { hasText: dD.entreprise })).toContainText(
+    await expect(carteEspace(page, dD.entreprise)).toContainText(
       "Axion-IA.com rappelle ce client.",
     );
   });
@@ -202,10 +205,11 @@ test.describe.serial("@apporteur parcours 27 — demandes depuis la page d'un co
     await capture(page, "27e-deja-suivie");
   });
 
-  // DÉFAUT CONSTATÉ sur `main` (écran : « Demandes reçues » de l'apporteur ; attendu : aucune coordonnée, comme pour une
-  // entreprise déjà suivie ; obtenu : la demande est classée « avec coordonnées » et la carte affiche nom, téléphone,
-  // e-mail et message). Le test garde son attendu : il passera quand la règle existera.
-  test.fixme("(f) sa propre entreprise : refus neutre", async ({ page }) => {
+  // À activer avec le nouveau régime : attendu pour sa propre entreprise, aucune coordonnée n'est livrée à l'apporteur,
+  // comme pour une entreprise déjà suivie.
+  test.fixme("(f) sa propre entreprise : refus neutre (à activer avec le nouveau régime)", async ({
+    page,
+  }) => {
     const { siren, siret } = siretFictif();
     const propre = creerCollab({ court: "demandes-propre", siren });
     const dF = demandeNeuve({ siret });
@@ -252,16 +256,34 @@ test.describe.serial("@apporteur parcours 27 — demandes depuis la page d'un co
     const dR = demandeNeuve({ siret: siretFictif().siret });
     await viderLimites();
     await page.goto(`/fr/equipe/${resilie.slug}/contact`, { waitUntil: "networkidle" });
+    // Dossier résilié : le client écrit depuis la page, l'écran de succès est le même que pour tout le monde.
+    await expect(page.locator("#ecrire-message")).toHaveCount(1);
     await remplirFormulaireEcrire(page, dR);
     await page.getByRole("button", { name: ENVOI }).click();
-    await expect(page.getByRole("status").or(page.getByRole("alert")).first()).toBeVisible({
-      timeout: 60_000,
-    });
+    await expect(page.getByText("C'est envoyé, merci.")).toBeVisible({ timeout: 60_000 });
+    await page.waitForTimeout(3000); // laisser une écriture éventuelle arriver avant de relire l'état
+    // À l'écran : l'espace de l'apporteur résilié est un 404 neutre, sans aucune coordonnée du client.
     const rr = await lire(page, `${resilie.lien}/demandes`);
     expect(rr.statut).toBe(404);
     expect(rr.texte).not.toContain(dR.email);
     expect(rr.texte).not.toContain(TEL);
-    for (const l of demandesDe(resilie.id)) expect(l.rappelPersonneAt).toBeNull();
+    expect(rr.texte).not.toContain(dR.entreprise);
+    // En base : aucun rappel noté par lui (une liste vide est le cas normal : on le dit explicitement).
+    expect(demandesDe(resilie.id).filter((l) => l.rappelPersonneAt !== null)).toHaveLength(0);
+  });
+
+  // À activer avec le nouveau régime : pour un apporteur résilié, aucune demande n'est classée « avec coordonnées ».
+  test.fixme("(h2) apporteur résilié : aucune ligne « avec coordonnées » (à activer avec le nouveau régime)", async ({
+    page,
+  }) => {
+    const resilie = creerCollab({ court: "demandes-resilie-2", statut: "resilie" });
+    await envoyerEtLire(
+      page,
+      resilie.id,
+      resilie.slug,
+      demandeNeuve({ siret: siretFictif().siret }),
+    );
+    expect(demandesDe(resilie.id).filter((l) => l.informe === "avec_coordonnees")).toHaveLength(0);
   });
 
   test("(i) mobile 375 px : aucun débordement, et tout se fait au clavier", async ({ page }) => {
@@ -296,7 +318,7 @@ test.describe.serial("@apporteur parcours 27 — demandes depuis la page d'un co
     // Espace : la carte, et « J'ai parlé au client » au clavier.
     await page.goto(`${c.lien}/demandes`, { waitUntil: "networkidle" });
     expect(await debordement(page), "espace à 375 px").toBeLessThanOrEqual(0);
-    const carte = page.locator("li", { hasText: dI.entreprise });
+    const carte = carteEspace(page, dI.entreprise);
     const resume = carte.getByText("J'ai parlé au client");
     await resume.focus();
     await page.keyboard.press("Enter");
@@ -305,7 +327,7 @@ test.describe.serial("@apporteur parcours 27 — demandes depuis la page d'un co
     expect(await debordement(page), "confirmation à 375 px").toBeLessThanOrEqual(0);
     await oui.focus();
     await page.keyboard.press("Enter");
-    await expect(page.locator("li", { hasText: dI.entreprise })).toContainText(
+    await expect(carteEspace(page, dI.entreprise)).toContainText(
       "Vous avez indiqué avoir rappelé ce client",
       { timeout: 30_000 },
     );

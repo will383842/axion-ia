@@ -144,6 +144,30 @@ async function interr(): Promise<unknown> {
   return { ok: true };
 }
 
+/** Valeur actuelle des interrupteurs `equipe.<clé>` cités (`{ cles: [...] }`) ; absente = null. */
+async function interrLire(): Promise<unknown> {
+  const cles = (a["cles"] as string[]).map((c) => `equipe.${c}`);
+  const lignes = await prisma.siteSetting.findMany({ where: { key: { in: cles } } });
+  const rendu: Record<string, unknown> = {};
+  for (const c of a["cles"] as string[]) {
+    rendu[c] = lignes.find((l) => l.key === `equipe.${c}`)?.value ?? null;
+  }
+  return rendu;
+}
+
+/** Remet les valeurs relevées par `interr_lire` ; une valeur null : la ligne créée par la tranche est retirée. */
+async function interrRestaurer(): Promise<unknown> {
+  for (const [court, valeur] of Object.entries(a["avant"] as Record<string, unknown>)) {
+    const key = `equipe.${court}`;
+    if (valeur === null) {
+      await prisma.siteSetting.deleteMany({ where: { key } });
+    } else {
+      await prisma.siteSetting.update({ where: { key }, data: { value: valeur as object } });
+    }
+  }
+  return { ok: true };
+}
+
 /** Une entreprise (SIREN) déjà présentée et protégée pour un AUTRE apporteur. */
 async function suivie(): Promise<unknown> {
   const siren = String(a["siren"] ?? sirenFictif());
@@ -215,6 +239,8 @@ async function depasser(): Promise<unknown> {
 const table: Record<string, () => Promise<unknown> | unknown> = {
   collab,
   interr,
+  interr_lire: interrLire,
+  interr_restaurer: interrRestaurer,
   suivie,
   siret: siret_,
   demandes,

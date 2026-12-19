@@ -64,15 +64,43 @@ export async function poserInterrupteurs(
   await (page ? page.waitForTimeout(31_000) : new Promise((r) => setTimeout(r, 31_000)));
 }
 
-/** Vide les compteurs de débit du Redis LOCAL (jamais les files `bull:*`). */
+/** Relève la valeur actuelle des interrupteurs cités (absente = null), pour les remettre en fin de tranche. */
+export const lireInterrupteurs = (cles: string[]): Record<string, unknown> =>
+  mondeDemandes<Record<string, unknown>>("interr_lire", { cles });
+
+/** Remet les interrupteurs relevés par `lireInterrupteurs` (une valeur null : la ligne est retirée). */
+export const restaurerInterrupteurs = (avant: Record<string, unknown>): void => {
+  mondeDemandes("interr_restaurer", { avant });
+};
+
+/** La carte d'une demande dans l'espace de l'apporteur : l'élément de liste qui porte le nom de l'entreprise. */
+export const carteEspace = (page: Page, entreprise: string) =>
+  page.getByRole("listitem").filter({ hasText: entreprise });
+
+/**
+ * La carte d'une demande dans la console : l'élément `article` qui porte le nom de l'entreprise. Les demandes terminées
+ * sont dans un bloc replié (« Terminées ») : on le déplie d'abord, sinon leurs cartes sont masquées aux rôles.
+ */
+export async function carteConsole(page: Page, entreprise: string) {
+  const termine = page.getByText(/^Terminées \(/);
+  if (await termine.count()) {
+    const bloc = page.locator("details").filter({ has: termine });
+    if ((await bloc.getAttribute("open")) === null) await termine.click();
+  }
+  return page.getByRole("article").filter({ hasText: entreprise });
+}
+
+/** Vide les compteurs de débit du formulaire « Écrire à … » du Redis LOCAL (jamais les files `bull:*`). */
 export async function viderLimites(): Promise<void> {
   const adresse = process.env["REDIS_URL"] ?? "redis://127.0.0.1:6379";
   if (!["localhost", "127.0.0.1", "::1", "[::1]"].includes(new URL(adresse).hostname))
     throw new Error("Redis non local : refus");
   const redis = new Redis(adresse);
   try {
-    const cles = (await redis.keys("*")).filter((k) => !k.startsWith("bull:"));
-    if (cles.length > 0) await redis.del(...cles);
+    for (const motif of ["unified-contact:*", "unified-contact-pieces:*"]) {
+      const cles = await redis.keys(motif);
+      if (cles.length > 0) await redis.del(...cles);
+    }
   } finally {
     redis.disconnect();
   }
