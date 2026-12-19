@@ -45,6 +45,7 @@ import { neutraliserChangementsEmail } from "@/features/apporteurs-reseau/change
 import { neutraliserRappelGarde } from "@/server/equipe/demandes/rappel-garde";
 import { chargeClientAvant, emettreFaitClient } from "@/server/partners-sync/producteurs/client";
 import { hashEmailForLookup, normalizeEmail } from "@/lib/security/email-hash";
+import { empreinteCodeMembre } from "@/lib/security/empreinte-code-membre";
 import { decryptPii, encryptPii, PII_DECRYPT_PLACEHOLDER } from "@/lib/pii-crypto";
 import { deleteFromR2 } from "@/lib/r2-storage";
 import { prefixesStockageEmail } from "@/lib/email-manuel/pieces-jointes";
@@ -3950,6 +3951,37 @@ export async function ecarterQuestionnairePreauditMembre(
 }
 
 /**
+ * V8 — les personnes de fiche nées de la liste d'équipe pour CE collaborateur : nom fictif, fonction,
+ * téléphone et identité vidés, adresses neutralisées (`erased:<empreinte>@erased.local`). Aucune ligne
+ * supprimée. Idempotent. Rend le nombre de personnes touchées.
+ */
+async function pseudonymiserContactsDeLEquipe(ref: string, membre: string): Promise<number> {
+  const questionnaires = await prisma.questionnaireAvantAudit.findMany({
+    where: { ref },
+    select: { id: true },
+  });
+  if (questionnaires.length === 0) return 0;
+  const empreinte = empreinteCodeMembre(membre);
+  return prisma.$transaction(async (tx) => {
+    const contacts = await tx.clientContact.findMany({
+      where: {
+        preauditQuestionnaireId: { in: questionnaires.map((q) => q.id) },
+        preauditMembreEmpreinte: empreinte,
+      },
+      select: { id: true },
+    });
+    const ids = contacts.map((c) => c.id);
+    if (ids.length === 0) return 0;
+    await neutraliserAdressesDe(tx, ids);
+    const r = await tx.clientContact.updateMany({
+      where: { id: { in: ids } },
+      data: CONTACT_PSEUDONYMISE,
+    });
+    return r.count;
+  });
+}
+
+/**
  * Effacement DÉFINITIF des réponses d'UN salarié ou du référent informatique au questionnaire de
  * pré-audit (2026-10-24) : il n'a pas d'adresse dans nos tables, le code `membre` (affiché par la
  * console à côté de sa réponse) et la référence du questionnaire l'identifient. L'adresse qu'il a
@@ -3963,6 +3995,10 @@ export async function eraseQuestionnairePreauditMembre(
   membre: string,
 ): Promise<number> {
   if (ref.trim() === "" || membre.trim() === "") return 0;
+  // V8 : la personne que la liste d'équipe du dirigeant a fait naître sur la fiche (même questionnaire,
+  // même empreinte de code) est pseudonymisée et son adresse neutralisée, jamais supprimée. L'effacement
+  // du DIRIGEANT (autre fonction) ne touche jamais ces personnes.
+  await pseudonymiserContactsDeLEquipe(ref, membre);
   // Son brouillon en cours suit (2026-10-24), dans la MÊME transaction ; le compte rendu reste
   // celui des réponses.
   const ecartees = {

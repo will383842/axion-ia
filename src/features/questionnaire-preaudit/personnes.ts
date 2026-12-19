@@ -274,7 +274,7 @@ function plusRecente(a: EntreeOuverture | null, b: EntreeOuverture): EntreeOuver
 const aDeLActivite = (s: Seau): boolean =>
   s.reponses.length > 0 || s.brouillon !== null || s.ouverture !== null;
 
-interface Declaree {
+export interface Declaree {
   readonly identite: Identite;
   readonly code: string | null;
   readonly email: string | null;
@@ -282,7 +282,7 @@ interface Declaree {
   readonly seau: Seau;
 }
 
-function lireEquipe(
+export function lireEquipe(
   valeurs: Dico,
   estCodeDirigeant: (m: string) => boolean,
 ): { personnes: Declaree[]; sansNom: number } {

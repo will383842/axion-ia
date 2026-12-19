@@ -852,6 +852,13 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   //    d'un clic par la porte unique), la personne passe par `ajouterPersonneAFiche`.
   //    Aucune seconde porte, aucune table nouvelle.
   "src/features/questionnaire-preaudit/completer-fiche.ts",
+  // ── Parcours V8 (2026-12-18) : les collaborateurs déclarés deviennent des personnes de la fiche.
+  //    `contacts-equipe.ts` passe par la porte unique (`ajouterPersonneAFiche`), jamais par un `create`
+  //    direct, comme `completer-fiche.ts`. `actions-collaborateurs.ts` (« Reprendre cette adresse », clic de
+  //    Will) journalise par `logQualiopiActivity` (`_guards`), comme `features/dossier-client/actions.ts`.
+  //    Rien d'autre du domaine. Nommés seuls.
+  "src/features/questionnaire-preaudit/contacts-equipe.ts",
+  "src/features/dossier-client/actions-collaborateurs.ts",
   "scripts/visio/pilote.ts",
   // ── Alertes visio (PR 4, correction anti-doublon A3, 2026-09-29) : AUCUNE
   //    table ni service d'alerte parallèle. Les alertes du circuit visio
