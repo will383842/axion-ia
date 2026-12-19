@@ -409,7 +409,7 @@ export const FAQ_PLUS = {
 // ── Appel final ─────────────────────────────────────────────────────────────────────────────────────────────────────
 
 export const APPEL_FINAL = {
-  titre: { avant: "Où partent vos heures ? ", accent: "Parlons-en." },
+  titre: { avant: "Où partent vos heures\u00a0? ", accent: "Parlons-en." },
   appui: PREMIER_ECHANGE,
   decide: { href: "/fr/contact", libelle: "Déjà décidé ? Fixons la date ensemble" },
 } as const;

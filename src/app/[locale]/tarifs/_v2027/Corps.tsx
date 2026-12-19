@@ -5,6 +5,10 @@
  * Six prestations à égalité : même carte, même taille, même corps pour le prix. Le montant de la Journée IA et la
  * règle de remboursement sont lus dans `pricing.ts` et `journee-ia-commun.ts` (voir `contenu-2027.ts`).
  * CSS : `public/refonte/pages/tarifs.css` (fichier statique, sous `.p27`), lié par `FeuillePage2027`.
+ *
+ * Page modèle (19/12/2026) : héros en deux colonnes sur un dégradé pêche, six tuiles de couleur (ancres), « En bref »
+ * visible (grille A1), cartes à pastille colorée, règle de remboursement à côté du tampon, étapes sur une « feuille »,
+ * FAQ à la première question ouverte (A3), bandeau de nuit commun (`BandeauNuit`).
  */
 import {
   ArrowRight,
@@ -15,9 +19,11 @@ import {
   UserRound,
   Workflow,
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { BandeauNuit } from "@/components/pages-2027/socle/BandeauNuit";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { Faq } from "@/components/pages-2027/socle/Faq";
@@ -45,6 +51,7 @@ import {
   PRESTATIONS,
   TITRE_ETAPES,
   TITRE_PRESTATIONS,
+  TITRE_REGLE,
   type IconePrestation,
 } from "./contenu-2027";
 import { jsonLdTarifs2027 } from "./jsonld-2027";
@@ -64,9 +71,9 @@ export function CorpsTarifs2027() {
       <FeuillePage2027 cle={CLE_PAGE} />
       <JsonLd graphe={[...jsonLdTarifs2027()]} />
 
-      {/* 1. Héros : titre, appui, appel, « En bref », puis les six pictogrammes (ancres vers les cartes) */}
-      <Section etiquette="hero-heading">
-        <div className="tar-hero">
+      {/* 1. Héros : titre, appui, appel, « En bref » visible ; à droite, les six tuiles (ancres vers les cartes) */}
+      <section className="tar-hero" aria-labelledby="hero-heading">
+        <div className="p27-in tar-hero-g">
           <div className="tar-hero-t">
             <FilAriane items={[...FIL]} />
             <Titre niveau={1} id="hero-heading" large texte={H1} />
@@ -74,27 +81,28 @@ export function CorpsTarifs2027() {
             <div className="tar-act">
               <BoutonAppel depuis="tarifs-hero" micro />
             </div>
-            <details className="tar-bref">
-              <summary>En bref</summary>
-              <p data-en-bref>{EN_BREF}</p>
-            </details>
+            <p className="tar-bref" data-en-bref>
+              {EN_BREF}
+            </p>
           </div>
           <ul className="tar-six" aria-label="Les six prestations">
             {PRESTATIONS.map((p) => (
               <li key={p.id}>
-                <a className="tar-pic" href={`#c-${p.id}`} aria-label={p.nom}>
+                <a className="tar-tuile" href={`#c-${p.id}`} aria-label={p.nom}>
                   {ICONES[p.icone]}
                 </a>
-                <span className="tar-lb">{p.nom}</span>
+                <span className="tar-lb" aria-hidden="true">
+                  {p.nom}
+                </span>
               </li>
             ))}
           </ul>
         </div>
-      </Section>
+      </section>
 
       {/* 2. Les six cartes, identiques : prix du code pour la Journée IA, « Sur devis » pour les autres */}
       <Section fond="sable" id="prestations" etiquette="t-prest">
-        <Titre niveau={2} id="t-prest" texte={TITRE_PRESTATIONS} />
+        <Titre niveau={2} id="t-prest" large texte={TITRE_PRESTATIONS} />
         <ul className="tar-liste">
           {PRESTATIONS.map((p) => (
             <li key={p.id} id={`c-${p.id}`} className="tar-carte">
@@ -107,34 +115,55 @@ export function CorpsTarifs2027() {
                 <span className="tar-mo">{p.mode}</span>
                 <span className="tar-bn">{p.benefice}</span>
                 <span className="tar-go">
-                  {p.lien} <ArrowRight aria-hidden="true" focusable="false" />
+                  <span className="tar-go-t">{p.lien}</span>{" "}
+                  <ArrowRight aria-hidden="true" focusable="false" />
                 </span>
               </Link>
             </li>
           ))}
         </ul>
         <p className="tar-note">{NOTE_HT}</p>
-        <p className="tar-note tar-regle">
-          <strong>La règle de remboursement.</strong> {REGLE_REMBOURSEMENT.phrase}{" "}
-          {CONDITION_GARANTIE}{" "}
-          <Link href={`/fr${LIEN_CGV.href}`} prefetch={false}>
-            {LIEN_CGV.texte}
-          </Link>
-          .
-        </p>
+
+        {/* La règle, mot pour mot, avec sa condition et le lien CGV, dans le même bloc que le tampon (A21, V8) */}
+        <div className="tar-regle">
+          <Image
+            className="tar-tampon"
+            src="/refonte/pages/journee-ia/tampon.svg"
+            alt=""
+            width={140}
+            height={140}
+            unoptimized
+            loading="lazy"
+          />
+          <div>
+            <Titre niveau={2} id="t-regle" texte={TITRE_REGLE} />
+            <p>
+              {REGLE_REMBOURSEMENT.phrase} {CONDITION_GARANTIE}{" "}
+              <Link href={`/fr${LIEN_CGV.href}`} prefetch={false}>
+                {LIEN_CGV.texte}
+              </Link>
+              .
+            </p>
+          </div>
+        </div>
       </Section>
 
-      {/* 3. Du premier échange au devis : trois étapes, aucun délai */}
+      {/* 3. Du premier échange au devis : trois étapes sur une feuille, aucun délai */}
       <Section fond="peche" id="devis-etapes" etiquette="t-etapes">
-        <Titre niveau={2} id="t-etapes" texte={TITRE_ETAPES} />
-        <ol className="tar-etapes">
-          {ETAPES.map((e) => (
-            <li key={e}>{e}</li>
-          ))}
-        </ol>
+        <div className="tar-etapes-g">
+          <Titre niveau={2} id="t-etapes" texte={TITRE_ETAPES} />
+          <ol className="tar-papier">
+            {ETAPES.map((e) => (
+              <li key={e}>
+                <i aria-hidden="true" />
+                {e}
+              </li>
+            ))}
+          </ol>
+        </div>
       </Section>
 
-      {/* 4. Questions sur les tarifs : texte visible = FAQPage */}
+      {/* 4. Questions sur les tarifs : texte visible = FAQPage, la première ouverte */}
       <Section id="faq" etiquette="t-faq">
         <div className="tar-faq">
           <div className="tar-faq-t">
@@ -143,20 +172,29 @@ export function CorpsTarifs2027() {
               Mise à jour le <time dateTime={DATE_MAJ_ISO}>{DATE_MAJ_LISIBLE}</time>.
             </p>
           </div>
-          <Faq id="faq-tarifs" questions={FAQ} />
+          <Faq id="faq-tarifs" questions={FAQ} premiereOuverte />
         </div>
       </Section>
 
-      {/* 5. Appel final */}
-      <Section fond="mocha" id="appel-final" etiquette="t-final">
-        <Titre niveau={2} id="t-final" texte={APPEL_FINAL.titre} />
-        <div className="tar-fin-act">
-          <BoutonAppel depuis="tarifs-fin" />
-          <Link className="tar-lien" href={`/fr${APPEL_FINAL.ecrire.href}`} prefetch={false}>
-            {APPEL_FINAL.ecrire.libelle}
-          </Link>
-        </div>
-      </Section>
+      {/* 5. Appel final : bandeau de nuit commun, calendrier à droite (ordinateur) */}
+      <BandeauNuit
+        titre={APPEL_FINAL.titre}
+        visuel={
+          <Image
+            src="/refonte/pages/tarifs/calendrier.svg"
+            alt=""
+            width={360}
+            height={240}
+            unoptimized
+            loading="lazy"
+          />
+        }
+      >
+        <BoutonAppel depuis="tarifs-fin" micro />
+        <Link className="tar-lien" href={`/fr${APPEL_FINAL.ecrire.href}`} prefetch={false}>
+          {APPEL_FINAL.ecrire.libelle}
+        </Link>
+      </BandeauNuit>
     </CadrePage2027>
   );
 }

@@ -1089,7 +1089,20 @@
   max-width: 520px;
   margin-inline: auto;
 }
+/* Sans fiche publiée (base injoignable) : bande compacte, texte et lien sur une ligne, aucune colonne vide. */
+.p27 .jia-vient--seul .jia-vient-t {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-1) var(--s-4);
+}
+.p27 .jia-vient--seul .jia-vient-t > * {
+  margin: 0;
+}
 @media (min-width: 900px) {
+  .p27 .jia-vient.jia-vient--seul {
+    grid-template-columns: 1fr;
+  }
   .p27 .jia-vient {
     grid-template-columns: minmax(0, 1fr) minmax(0, 520px);
     gap: 56px;
@@ -1200,43 +1213,7 @@
   }
 }
 
-/* ── 9. Appel final ───────────────────────────────────────────────── */
-.p27 .jia-final {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: var(--s-2);
-}
-.p27 .jia-final .p27-h--2 {
-  max-width: 20ch;
-  margin-inline: auto;
-}
-.p27 .jia-final .jia-st {
-  color: var(--color-hm-ivoire-doux);
-  margin-inline: auto;
-}
-.p27 .jia-actions {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--s-2);
-  margin-top: var(--s-2);
-  width: 100%;
-}
-.p27 .jia-actions .p27-btn {
-  width: 100%;
-  background: var(--color-mocha-fg);
-  color: var(--color-terracotta-deep);
-}
-.p27 .jia-actions .jia-lien-f {
-  color: var(--color-mocha-fg);
-}
-@media (min-width: 768px) {
-  .p27 .jia-actions .p27-btn {
-    width: auto;
-  }
-}
+/* ── 9. Appel final : bandeau de nuit commun (`BandeauNuit`, socle-2027.css) ── */
 
 /* Titres de section : Manrope 800, le mot d'accent seul en Fraunces italique (maquette). */
 .p27 .p27-h--2 {

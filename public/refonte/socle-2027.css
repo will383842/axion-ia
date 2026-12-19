@@ -7,8 +7,8 @@
 .p27 {
   --fs-body: 1.125rem;
   --fs-small: 1rem;
-  --fs-h1: clamp(2.25rem, 5vw + 1rem, 4.5rem);
-  --fs-h2: clamp(1.85rem, 3vw + 1rem, 3rem);
+  --fs-h1: clamp(2.25rem, 1rem + 5vw, 5rem);
+  --fs-h2: clamp(1.85rem, 1rem + 3vw, 3.5rem);
   --fs-h3: clamp(1.25rem, 1vw + 1rem, 1.5rem);
   --s-1: 0.5rem;
   --s-2: 1rem;
@@ -16,8 +16,12 @@
   --s-4: 2rem;
   --s-6: 3rem;
   --s-8: 5rem;
-  --sec-v: clamp(3rem, 6vw, 6rem);
+  /* Rythme vertical (pages modèles, 19/12) : 40 px au téléphone, 72 px au plus à l'ordinateur ; entre deux bandes,
+     le vide ne dépasse donc jamais 80 px au téléphone ni 144 px à l'ordinateur (seuils 120 / 160 px). */
+  --sec-v: clamp(2.5rem, 1.5rem + 2.6vw, 4.5rem);
   --gutter: 16px;
+  /* Largeur utile (pages modèles, 19/12) : 1 320 px sous 1 280 px, 1 400 px de 1 280 à 1 599 px, puis 1 520 px.
+     Contenu utile : 1 304 px à 1 440 (au lieu de 1 256), 1 424 px à 1 920 (au lieu de 1 256). */
   --container: 1320px;
   --radius-card: 24px;
   --radius-pill: 999px;
@@ -32,6 +36,17 @@
 @media (min-width: 768px) {
   .p27 {
     --gutter: 32px;
+  }
+}
+@media (min-width: 1280px) {
+  .p27 {
+    --gutter: 48px;
+    --container: 1400px;
+  }
+}
+@media (min-width: 1600px) {
+  .p27 {
+    --container: 1520px;
   }
 }
 .p27 :focus-visible {
@@ -70,11 +85,12 @@
   padding-inline: var(--gutter);
 }
 
-/* Titres */
+/* Titres : Manrope 800, un seul mot d'accent en Fraunces italique de couleur (charte § 7, maquettes). */
 .p27 .p27-h {
-  font-family: var(--font-serif);
-  font-weight: 600;
-  line-height: 1.1;
+  font-family: var(--font-sans);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.04;
   margin: 0 0 var(--s-3);
   text-wrap: balance;
 }
@@ -92,6 +108,10 @@
   font-size: var(--fs-h3);
 }
 .p27 .p27-acc {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-variation-settings: "opsz" 144, "SOFT" 100;
+  letter-spacing: -0.01em;
   font-style: italic;
   color: var(--color-terracotta);
 }
@@ -178,5 +198,103 @@
     transition: none !important;
     animation: none !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Bandeau d'appel final « nuit » (BandeauNuit) : encre, titre safran, scène de nuit en pleine largeur. */
+.p27 .p27-nuit {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-ink);
+  color: var(--color-mocha-fg);
+  padding-top: var(--sec-v);
+}
+.p27 .p27-nuit :focus-visible {
+  outline-color: var(--color-pep-safran);
+}
+.p27 .p27-nuit-in {
+  display: grid;
+  gap: var(--s-4);
+  align-items: center;
+}
+.p27 .p27-nuit-t {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-3);
+}
+.p27 .p27-nuit .p27-h {
+  color: var(--color-pep-safran);
+  margin: 0;
+  max-width: 18ch;
+}
+.p27 .p27-nuit .p27-acc {
+  color: var(--color-pep-jaune-clair);
+}
+.p27 .p27-nuit-st {
+  margin: 0;
+  max-width: 40ch;
+  color: var(--color-hm-ivoire-doux);
+}
+.p27 .p27-nuit-act {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-4);
+  width: 100%;
+}
+.p27 .p27-nuit-act a:not(.p27-btn) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-mocha-fg);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.p27 .p27-nuit-vis {
+  display: none;
+}
+.p27 .p27-nuit picture {
+  display: block;
+  margin-top: var(--s-4);
+}
+.p27 .p27-nuit-fen {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 390 / 200;
+}
+@media (max-width: 767px) {
+  .p27 .p27-nuit-act .p27-btn {
+    width: 100%;
+  }
+}
+@media (min-width: 768px) {
+  .p27 .p27-nuit-fen {
+    aspect-ratio: 1440 / 300;
+  }
+}
+@media (min-width: 1024px) {
+  .p27 .p27-nuit-in--vis {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: var(--s-6);
+  }
+  .p27 .p27-nuit-vis {
+    display: block;
+    justify-self: center;
+    width: min(100%, 420px);
+  }
+  .p27 .p27-nuit-vis img,
+  .p27 .p27-nuit-vis svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}
+/* Téléphone : la micro-ligne suit le bouton, le lien secondaire vient ensuite. */
+@media (max-width: 767px) {
+  .p27 .p27-nuit-act a:not(.p27-btn) {
+    order: 4;
   }
 }

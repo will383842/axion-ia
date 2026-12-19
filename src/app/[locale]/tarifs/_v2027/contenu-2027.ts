@@ -19,10 +19,11 @@ import {
   CONDITION_GARANTIE,
   DELAI_RAPPORT_JOURS_OUVRES,
   REGLE_REMBOURSEMENT,
+  SEUIL_REMBOURSEMENT_EUR,
 } from "@/content/journee-ia-commun";
 import { EFFECTIF_MAX } from "@/content/formations/effectif";
 import { PREMIER_CONTACT } from "@/content/offre";
-import { JOURNEE_IA_TIER, formatTierPrice, libelleSurDevis } from "@/content/pricing";
+import { JOURNEE_IA_TIER, formatAmount, formatTierPrice, libelleSurDevis } from "@/content/pricing";
 import type { QuestionFaq } from "@/components/pages-2027/socle/Faq";
 
 export const CLE_PAGE = "tarifs" as const;
@@ -53,7 +54,10 @@ export const FIL = [
   { nom: "Tarifs", href: CHEMIN },
 ] as const;
 
-export const H1 = { avant: "Tarifs IA entreprise : ", accent: "toutes nos prestations" } as const;
+export const H1 = {
+  avant: "Tarifs IA entreprise\u00a0: ",
+  accent: "toutes nos prestations",
+} as const;
 export const APPUI = "Six prestations, un prix affiché, des devis écrits.";
 
 /** « En bref » citable : 40 mots au plus (N10). */
@@ -154,6 +158,11 @@ export const TITRE_PRESTATIONS = {
   accent: "en un coup d’œil",
 } as const;
 export const NOTE_HT = "Prix hors taxes. Les devis sont écrits, après un échange gratuit.";
+/** H2 du bloc de la règle (FICHE-SEO) : « La règle des 10 000 € HT », seuil lu dans `journee-ia-commun.ts`. */
+export const TITRE_REGLE = {
+  avant: "La règle des ",
+  accent: `${formatAmount(SEUIL_REMBOURSEMENT_EUR, "fr", { compact: true })} HT`,
+} as const;
 export const LIEN_CGV = { texte: "CGV, article 47.10", href: "/conditions-generales" } as const;
 
 // ── Du premier échange au devis ─────────────────────────────────────────────────────────────────────────────────────
@@ -203,6 +212,7 @@ export const FAQ: ReadonlyArray<QuestionFaq> = [
 // ── Appel final ─────────────────────────────────────────────────────────────────────────────────────────────────────
 
 export const APPEL_FINAL = {
-  titre: { avant: "Parlons de votre ", accent: "projet" },
+  /** Maquette 23 (bandeau de nuit) : le gain d'abord, l'appel ensuite. */
+  titre: { avant: "Des heures rendues chaque semaine\u00a0? ", accent: "Parlons-en." },
   ecrire: { libelle: "Nous écrire", href: "/contact" },
 } as const;

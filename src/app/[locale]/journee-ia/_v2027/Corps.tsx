@@ -12,6 +12,7 @@ import type { ReactNode } from "react";
 
 import { HubShell } from "@/components/equipe/hub-maquette/HubShell";
 import { CarteHub } from "@/components/equipe/hub-maquette/CarteHub";
+import { BandeauNuit } from "@/components/pages-2027/socle/BandeauNuit";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
@@ -419,7 +420,7 @@ export async function CorpsJourneeIA2027() {
 
       {/* 7. Qui vient chez vous : la carte du site (membres publiés), aucune personne écrite ici */}
       <Section id="qui-vient" etiquette="t-vient">
-        <div className="jia-vient">
+        <div className={`jia-vient${fiches.length > 0 ? "" : "jia-vient--seul"}`}>
           <div className="jia-vient-t">
             <Titre niveau={2} id="t-vient" texte={QUI_VIENT.titre} />
             <p className="jia-fond">{QUI_VIENT.phrase}</p>
@@ -475,19 +476,13 @@ export async function CorpsJourneeIA2027() {
         </div>
       </Section>
 
-      {/* 9. Appel final */}
-      <Section fond="mocha" id="appel-final" etiquette="t-final">
-        <div className="jia-final">
-          <Titre niveau={2} id="t-final" texte={APPEL_FINAL.titre} />
-          <p className="jia-st">{APPEL_FINAL.appui}</p>
-          <div className="jia-actions">
-            <BoutonAppel depuis="journee-ia-fin" />
-            <Link className="jia-lien-f" href={APPEL_FINAL.decide.href} prefetch={false}>
-              {APPEL_FINAL.decide.libelle}
-            </Link>
-          </div>
-        </div>
-      </Section>
+      {/* 9. Appel final : bandeau de nuit commun (scène de nuit de l'accueil, plus riche que celle de la maquette 17) */}
+      <BandeauNuit titre={APPEL_FINAL.titre} appui={APPEL_FINAL.appui}>
+        <BoutonAppel depuis="journee-ia-fin" />
+        <Link className="jia-lien-f" href={APPEL_FINAL.decide.href} prefetch={false}>
+          {APPEL_FINAL.decide.libelle}
+        </Link>
+      </BandeauNuit>
     </CadrePage2027>
   );
 }
