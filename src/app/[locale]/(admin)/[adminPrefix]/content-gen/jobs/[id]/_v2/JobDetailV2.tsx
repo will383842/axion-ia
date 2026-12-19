@@ -139,6 +139,8 @@ export function JobDetailV2({ job, adminPrefix, dejaLancee = false }: Props): Re
     job.status === "generating_text" ||
     job.status === "generating_image" ||
     job.status === "quality_improving";
+  // Même règle que `cancelJob` : tout sauf publié ou annulé ; un échec relançable se laisse arrêter.
+  const peutAnnuler = isRunning || job.status === "failed";
 
   // Fix 2026-08-15 (audit e2e, E8) — les jobs en quarantaine n'avaient AUCUNE
   // issue : le bouton « Rejouer » n'apparaissait que pour failed/cancelled, la
@@ -183,7 +185,7 @@ export function JobDetailV2({ job, adminPrefix, dejaLancee = false }: Props): Re
             {jobSansRejeu && phraseSansRejeu(job) ? (
               <p className="admin-meta-block">{phraseSansRejeu(job)}</p>
             ) : null}
-            {isRunning ? (
+            {peutAnnuler ? (
               <FormulaireAvecRefus action={cancel}>
                 <ConfirmSubmitButton
                   className="admin-button-ghost"

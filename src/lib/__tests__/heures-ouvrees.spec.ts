@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fromParisLocalInput } from "@/lib/calendar-grid";
+import { estJourCivilOuvre } from "@/lib/jours-ouvres";
+import { calendrierDemandes } from "@/lib/equipe/jours-ouvres-demandes";
 import { PLAGE_OUVREE, ajouterMinutesOuvrees, minutesOuvreesEntre } from "@/lib/heures-ouvrees";
 
 const paris = (local: string): Date => {
@@ -78,5 +80,62 @@ describe("heures ouvrées : constantes et propriété (T-C4, T-C5)", () => {
 
   it("une erreur de calendrier ne boucle pas : au-delà de 30 jours, exception", () => {
     expect(() => ajouterMinutesOuvrees(paris("2026-12-07T10:00"), 60 * 10 * 40)).toThrow();
+  });
+});
+
+describe("heures ouvrées : calendrier facultatif", () => {
+  const ENTREES: Array<[string, number]> = [
+    ["2026-12-07T10:05", 240],
+    ["2026-12-11T18:30", 240],
+    ["2026-12-24T10:00", 240],
+    ["2026-12-31T09:30", 600],
+    ["2027-03-26T18:00", 240],
+    ["2027-05-14T17:00", 240],
+    ["2027-05-17T10:00", 60],
+    ["2026-12-12T10:00", 1500],
+  ];
+  it("sans option, ou avec option absente, résultat identique (ajout et mesure)", () => {
+    for (const [l, m] of ENTREES) {
+      const d = paris(l);
+      expect(ajouterMinutesOuvrees(d, m, undefined).getTime()).toBe(
+        ajouterMinutesOuvrees(d, m).getTime(),
+      );
+      const fin = ajouterMinutesOuvrees(d, m);
+      expect(minutesOuvreesEntre(d, fin, undefined)).toBe(minutesOuvreesEntre(d, fin));
+    }
+  });
+  it("un calendrier équivalent au calendrier général donne le même résultat sur 2026 à 2030", () => {
+    const general = { estJourOuvre: estJourCivilOuvre };
+    for (
+      let t = Date.parse("2026-01-01T06:00:00Z");
+      t < Date.parse("2031-01-01T00:00:00Z");
+      t += 37 * 3_600_000
+    ) {
+      const d = new Date(t);
+      expect(ajouterMinutesOuvrees(d, 240, general).getTime()).toBe(
+        ajouterMinutesOuvrees(d, 240).getTime(),
+      );
+    }
+  });
+  it("avec le calendrier des demandes : Pentecôte travaillée", () => {
+    // lundi 17/05/2027 10 h + 1 h : même jour (CEST) ; le calendrier général reporte au mardi
+    expect(
+      ajouterMinutesOuvrees(paris("2027-05-17T10:00"), 60, calendrierDemandes).toISOString(),
+    ).toBe("2027-05-17T09:00:00.000Z");
+    expect(ajouterMinutesOuvrees(paris("2027-05-17T10:00"), 60).toISOString()).toBe(
+      "2027-05-18T08:00:00.000Z",
+    );
+  });
+  it("avec le calendrier des demandes : le 24/12 ferme à 12 h", () => {
+    // 24/12/2026 10 h + 4 h : 2 h le 24 puis 2 h le lundi 28/12 dès 9 h → 11 h
+    expect(
+      ajouterMinutesOuvrees(paris("2026-12-24T10:00"), 240, calendrierDemandes).toISOString(),
+    ).toBe("2026-12-28T10:00:00.000Z");
+    expect(
+      minutesOuvreesEntre(paris("2026-12-24T09:00"), paris("2026-12-28T11:00"), calendrierDemandes),
+    ).toBe(300);
+    expect(minutesOuvreesEntre(paris("2026-12-24T09:00"), paris("2026-12-28T11:00"))).toBe(
+      600 + 120,
+    );
   });
 });
