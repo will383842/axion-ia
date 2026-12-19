@@ -82,7 +82,7 @@ type DbPriseEnCharge = {
 /** Le client d'une transaction : les délégués utiles, et `$executeRaw` pour le verrou. */
 export type TxPriseEnCharge = Pick<
   typeof prisma,
-  "presentationEntreprise" | "declarationEnAttente"
+  "presentationEntreprise" | "declarationEnAttente" | "teamMemberDemande"
 > &
   DbPriseEnCharge & {
     $executeRaw: (chaines: TemplateStringsArray, ...valeurs: unknown[]) => Promise<number>;
@@ -135,6 +135,10 @@ export async function prendreEnCharge(
  *
  * `options.saufDemandeId` : la demande en train d'être close ne compte pas comme occupant (son option
  * d'appel ne bloque pas sa propre prise en charge).
+ *
+ * Deux heures, jamais confondues : `maintenant` sert à TOUS les contrôles (occupation, délai du premier rang) ;
+ * `options.enregistreeAt` (par défaut `maintenant`) est l'heure DÉCLARÉE, écrite telle quelle et seule à fixer la
+ * fin de réservation (`finReservation`).
  */
 export async function prendreEnChargeDansTx(
   tx: TxPriseEnCharge,
@@ -143,8 +147,9 @@ export async function prendreEnChargeDansTx(
   parId: string,
   motif: string | null,
   maintenant: Date,
-  options: { saufDemandeId?: string } = {},
+  options: { saufDemandeId?: string; enregistreeAt?: Date } = {},
 ): Promise<ResultatPriseEnCharge> {
+  const enregistreeAt = options.enregistreeAt ?? maintenant;
   const perimetre = { siren, siret, entreprise: siret === null };
   if (
     await perimetreOccupe(tx, perimetre, maintenant, {
@@ -158,8 +163,8 @@ export async function prendreEnChargeDansTx(
     data: {
       siren,
       siret,
-      enregistreeAt: maintenant,
-      reserveeJusquAt: finReservation(maintenant),
+      enregistreeAt,
+      reserveeJusquAt: finReservation(enregistreeAt),
       parId,
       motif,
     },
