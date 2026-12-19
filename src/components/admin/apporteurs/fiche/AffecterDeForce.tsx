@@ -59,10 +59,12 @@ export function AffecterDeForce({
   const [etatVu, setEtatVu] = useState(etat);
   if (etat !== etatVu) {
     setEtatVu(etat);
-    setConfirme(false);
-    setAutreConfirme(
-      etat.etat === "erreur" && "code" in etat && etat.code === "confirmation_autre_option",
-    );
+    const autreOption =
+      etat.etat === "erreur" && "code" in etat && etat.code === "confirmation_autre_option";
+    // La confirmation « même entreprise » a déjà été jugée par le serveur quand il demande ensuite celle de
+    // l'autre option : la lâcher ferait revenir la première question, et les deux ne finiraient jamais.
+    if (!autreOption) setConfirme(false);
+    setAutreConfirme(autreOption);
   }
   // Le résultat est annoncé et reçoit le focus : l'envoi ne laisse pas la personne devant un écran muet.
   useEffect(() => {
@@ -80,6 +82,9 @@ export function AffecterDeForce({
       >
         {demandeId ? <input type="hidden" name="demandeId" value={demandeId} /> : null}
         {autreConfirme ? <input type="hidden" name="confirmeAutreOption" value="oui" /> : null}
+        {confirme && !demandeConfirmation ? (
+          <input type="hidden" name="confirmeMemeEntreprise" value="oui" />
+        ) : null}
         {evenementId ? <input type="hidden" name="evenementId" value={evenementId} /> : null}
         <label className="flex flex-col gap-1">
           Collaborateur
@@ -192,7 +197,11 @@ export function AffecterDeForce({
                 : "Attribuer l'entreprise"}
           </button>
         </div>
-        <div ref={resultat} tabIndex={-1} className="min-h-[4.5rem] outline-none">
+        <div
+          ref={resultat}
+          tabIndex={-1}
+          className="min-h-[4.5rem] rounded-[var(--radius-admin-md)] focus:ring-2 focus:ring-[color:var(--color-admin-ring)] focus:outline-none"
+        >
           {etat.etat === "ok" ? <p role="status">{etat.message}</p> : null}
           {etat.etat === "erreur" ? (
             <p role="alert" className="rounded border p-[var(--space-admin-2)]">

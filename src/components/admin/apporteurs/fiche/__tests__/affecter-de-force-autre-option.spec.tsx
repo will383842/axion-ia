@@ -72,4 +72,51 @@ describe("AffecterDeForce : l'option d'un autre collaborateur", () => {
     expect(champ()).toBeNull();
     expect(screen.getByRole("status").textContent).toContain("Entreprise attribuée");
   });
+
+  it("deux refus à la suite : la confirmation « même entreprise » reste envoyée avec celle de l'autre option", async () => {
+    action.mockResolvedValueOnce({
+      etat: "erreur",
+      message: "Cette entreprise est celle du collaborateur lui-même.",
+      code: "confirmation_meme_entreprise",
+    });
+    render(
+      <AffecterDeForce
+        collaborateurs={COLLAB}
+        collaborateurId={COLLAB[0]!.id}
+        siret="73282932000074"
+        demandeId="33333333-3333-4333-8333-333333333333"
+      />,
+    );
+    fireEvent.change(screen.getByLabelText(/Motif/), {
+      target: { value: "Décision prise avec la direction." },
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Attribuer l'entreprise" }));
+    });
+    fireEvent.click(screen.getByLabelText(/Je confirme l'attribution/));
+    // 2e envoi : le serveur demande maintenant la confirmation de l'autre option.
+    action.mockResolvedValueOnce({ ...AVERTISSEMENT });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Attribuer l'entreprise" }));
+    });
+    const envoi2 = action.mock.calls[1]![1] as FormData;
+    expect(envoi2.get("confirmeMemeEntreprise")).toBe("oui");
+    expect(champ()).not.toBeNull();
+    // 3e envoi : les DEUX confirmations partent, la case n'est plus redemandée.
+    action.mockResolvedValueOnce({ etat: "ok", message: "Entreprise attribuée à Marie." });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Oui, attribuer quand même" }));
+    });
+    const envoi3 = action.mock.calls[2]![1] as FormData;
+    expect(envoi3.get("confirmeMemeEntreprise")).toBe("oui");
+    expect(envoi3.get("confirmeAutreOption")).toBe("oui");
+    expect(screen.getByRole("status").textContent).toContain("Entreprise attribuée");
+  });
+
+  it("le bloc résultat garde un anneau de focus visible", async () => {
+    await rendreAvecAvertissement();
+    const bloc = screen.getByRole("alert").parentElement!;
+    expect(bloc.className).toContain("focus:ring-2");
+    expect(bloc.className).not.toMatch(/(^|\s)outline-none/);
+  });
 });
