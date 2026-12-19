@@ -63,7 +63,8 @@ export const MESSAGES_REFUS: Readonly<Record<CodeRefus | "erreur", string>> = {
   confirmation_manquante: "Cochez la case pour confirmer que la personne ne sera plus contactée.",
   introuvable: "Cette demande est introuvable.",
   deja_corrige: "Cet appel a déjà été corrigé.",
-  examen_en_cours: "Cet appel est en cours d'examen : il ne peut pas être corrigé maintenant.",
+  examen_en_cours:
+    "Un appel de cette demande est en cours d'examen : la correction attendra la fin de l'examen.",
   examen_clos: "Cet appel a été examiné : il ne se corrige plus.",
   colonne_absente:
     "L'enregistrement des appels n'est pas encore disponible. Rien n'a été écrit : réessayez plus tard.",

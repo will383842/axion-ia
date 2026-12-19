@@ -15,6 +15,7 @@
 import { prisma } from "@/lib/prisma";
 
 import { alerteInterne } from "./alerte-interne";
+import { dejaEnvoye } from "./commissions";
 import { etatExamenPresentations, examenDisponible } from "./examen-commission";
 import { libelleAvoirNeutre, retenir, type LigneAffaire } from "./manquement";
 import { ACTION_RETENUE_APPEL_NON_RETENU } from "./trace-appel-non-retenu";
@@ -23,20 +24,45 @@ import { signalerErreurReseau } from "./signaler";
 /** États d'une commission pas encore facturée (ou facturée mais encore modifiable) : la ligne peut être annulée. */
 const NON_FACTUREES = ["a_qualifier", "due", "en_attente_vigilance"] as const;
 /** États où une commission est « vivante » : le passage quotidien rejoue la fonction tant qu'il en reste une. */
-export const ETATS_VIVANTS = NON_FACTUREES;
+const ETATS_VIVANTS = NON_FACTUREES;
 
-export const ACTION_ANNULEE = "commission_apporteur.annulee_appel_non_retenu";
-export const ACTION_RETENUE = ACTION_RETENUE_APPEL_NON_RETENU;
-export const CODE_ALERTE_DEJA_VERSEE = "apporteur_appel_non_retenu_deja_verse";
-export const CODE_ALERTE_VERSEE_EN_EXAMEN = "apporteur_appel_examen_deja_verse";
+const ACTION_ANNULEE = "commission_apporteur.annulee_appel_non_retenu";
+const ACTION_RETENUE = ACTION_RETENUE_APPEL_NON_RETENU;
+const CODE_ALERTE_DEJA_VERSEE = "apporteur_appel_non_retenu_deja_verse";
+const CODE_ALERTE_VERSEE_EN_EXAMEN = "apporteur_appel_examen_deja_verse";
 
-export interface BilanNonRetenu {
+/**
+ * Une seule alerte par présentation, quelle que soit la porte d'entrée (ouverture d'un examen, ou suites d'un
+ * appel non retenu) : les deux partagent la même clé.
+ * @internal Lu par les essais.
+ */
+export const jobIdDejaVerse = (presentationId: string): string =>
+  `appel-deja-verse-${presentationId}`;
+
+interface BilanNonRetenu {
   /** Faux : la présentation n'est pas déduite « non retenue » à cet instant, rien n'a été lu ni écrit sur les lignes. */
   applique: boolean;
   annulees: number;
   retenues: number;
   dejaVersees: number;
-  avertissements: string[];
+  /** Vrai seulement si l'équipe est réellement prévenue : alerte partie maintenant, ou déjà partie pour cette présentation. */
+  alerte: boolean;
+}
+
+/** Issue d'une alerte « déjà versée » : `envoyee` (partie, ou déjà partie plus tôt), `erreur` (rien n'est parti). */
+export type EtatAlerte = "envoyee" | "erreur";
+
+/**
+ * `alerteInterne` rend faux pour « déjà envoyée » comme pour « mise en file en panne » : on les sépare en relisant la
+ * clé. Une alerte déjà envoyée pour la même présentation compte comme équipe prévenue. Ne lève jamais.
+ */
+async function alerterEtat(a: Parameters<typeof alerteInterne>[0]): Promise<EtatAlerte> {
+  try {
+    if (await alerteInterne(a)) return "envoyee";
+    return (await dejaEnvoye(a.jobId)) ? "envoyee" : "erreur";
+  } catch {
+    return "erreur";
+  }
 }
 
 async function tracer(action: string, commissionId: string, changes: Record<string, unknown>) {
@@ -70,7 +96,7 @@ export async function appliquerAppelNonRetenu(
     annulees: 0,
     retenues: 0,
     dejaVersees: 0,
-    avertissements: [],
+    alerte: false,
   };
   // Aucune écriture d'argent sans la preuve, relue ICI, que l'appel est non retenu (tables absentes = non).
   if (!(await examenDisponible())) return bilan;
@@ -122,7 +148,6 @@ export async function appliquerAppelNonRetenu(
       const r = await retenir(affaire, "", maintenant, libelleAvoirNeutre(maintenant), true);
       if (r.ok) {
         bilan.retenues += 1;
-        if (r.avertissement) bilan.avertissements.push(r.avertissement);
         await tracer(ACTION_RETENUE, l.id, { presentationId, autofacture: l.autofactureNumero });
       }
     } else if (l.statut === "versee") {
@@ -131,37 +156,39 @@ export async function appliquerAppelNonRetenu(
   }
 
   if (bilan.dejaVersees > 0) {
-    await alerteInterne({
-      jobId: `appel-non-retenu-deja-verse-${presentationId}`,
-      code: CODE_ALERTE_DEJA_VERSEE,
-      titre: "Commission déjà versée sur une présentation à régulariser",
-      message:
-        "Une commission déjà versée est liée à une présentation dont la décision a changé. Elle n'a pas été touchée : à examiner dans la console (Apporteurs › Commissions).",
-      cibleType: "PresentationEntreprise",
-      cibleId: presentationId,
-      niveau: "important",
-      chemin: "apporteurs/commissions",
-      maintenant,
-    });
+    bilan.alerte =
+      (await alerterEtat({
+        jobId: jobIdDejaVerse(presentationId),
+        code: CODE_ALERTE_DEJA_VERSEE,
+        titre: "Commission déjà versée sur une présentation à régulariser",
+        message:
+          "Une commission déjà versée est liée à une présentation dont la décision a changé. Elle n'a pas été touchée : à examiner dans la console (Apporteurs › Commissions).",
+        cibleType: "PresentationEntreprise",
+        cibleId: presentationId,
+        niveau: "important",
+        chemin: "apporteurs/commissions",
+        maintenant,
+      })) === "envoyee";
   }
   return bilan;
 }
 
 /**
  * Après l'OUVERTURE d'un examen : si une commission liée est déjà versée, UNE alerte interne (clé stable). Lecture faite
- * HORS de la transaction d'ouverture. Ne lève jamais.
+ * HORS de la transaction d'ouverture. Ne lève jamais ; rend l'état : `rien` (rien de versé), `envoyee` (équipe
+ * prévenue, maintenant ou déjà), `erreur` (lecture ou alerte en panne : l'appelant le traite comme un échec).
  */
 export async function alerterSiDejaVerse(
   presentationId: string,
   maintenant: Date = new Date(),
-): Promise<boolean> {
+): Promise<"envoyee" | "rien" | "erreur"> {
   try {
     const n = await prisma.commissionApporteur.count({
       where: { presentationId, statut: "versee" },
     });
-    if (n === 0) return false;
-    return await alerteInterne({
-      jobId: `appel-examen-deja-verse-${presentationId}`,
+    if (n === 0) return "rien";
+    return await alerterEtat({
+      jobId: jobIdDejaVerse(presentationId),
       code: CODE_ALERTE_VERSEE_EN_EXAMEN,
       titre: "Commission déjà versée sur une présentation en examen",
       message:
@@ -174,7 +201,7 @@ export async function alerterSiDejaVerse(
     });
   } catch (err) {
     signalerErreurReseau("examen d'appel : alerte « déjà versée » (lecture)", err);
-    return false;
+    return "erreur";
   }
 }
 

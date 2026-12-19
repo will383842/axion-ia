@@ -35,7 +35,7 @@ describe.skipIf(!URL_BASE)("noter un appel : envois simultanés (Postgres)", () 
       id UUID PRIMARY KEY, submission_id UUID NOT NULL, member_id UUID NOT NULL, apporteur_id UUID,
       rappel_axion_at TIMESTAMPTZ(3), rappel_axion_par VARCHAR(64), rappel_axion_issue VARCHAR(20),
       issue VARCHAR(20) NOT NULL DEFAULT 'en_cours', issue_at TIMESTAMPTZ(3),
-      campagne_exclue_at TIMESTAMPTZ(3), campagne_exclue_motif VARCHAR(20), campagne_exclue_par VARCHAR(64), maj_at TIMESTAMPTZ(3) NOT NULL DEFAULT now())`);
+      campagne_exclue_at TIMESTAMPTZ(3), campagne_exclue_motif VARCHAR(20), campagne_exclue_par VARCHAR(64), appel_contact_id UUID, maj_at TIMESTAMPTZ(3) NOT NULL DEFAULT now())`);
     // Le DDL de la table du journal est celui de la migration, sans le reste.
     const sql = readFileSync(
       new URL(
@@ -239,5 +239,47 @@ describe.skipIf(!URL_BASE)("noter un appel : envois simultanés (Postgres)", () 
       derniereLigneId: null,
     });
     expect(r).toMatchObject({ ok: false, code: "conflit", derniereLigneId: vraie });
+  });
+
+  it("correction pendant un examen : refus « examen_en_cours », rien n'est écrit (ligne examinée, ou autre ligne de la demande)", async () => {
+    const DE = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+    await db.$executeRawUnsafe(
+      `INSERT INTO team_member_demandes (id, submission_id, member_id) VALUES ('${DE}', '${S2}', gen_random_uuid())`,
+    );
+    const base = { ...entree("bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbb01"), demandeId: DE };
+    expect((await une("enregistrerAppel", base)).r).toMatchObject({ ok: true });
+    const l1 = (await derniere(DE))!;
+    const l2Cle = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbb02";
+    expect(
+      (await une("enregistrerAppel", { ...base, cleEnvoi: l2Cle, derniereLigneId: l1 })).r,
+    ).toMatchObject({ ok: true });
+    const l2 = (await derniere(DE))!;
+    // Tout l'état des lignes de la demande, colonne par colonne, pour prouver qu'aucune n'a bougé.
+    const etat = async () =>
+      await db.$queryRawUnsafe<unknown[]>(
+        `SELECT to_jsonb(t)::text AS ligne FROM team_member_demande_appels t WHERE demande_id = '${DE}'::uuid ORDER BY id`,
+      );
+    // La ligne de contact de la demande (l1) passe en examen ; l2 est une autre ligne de la même demande.
+    await db.$executeRawUnsafe(
+      `UPDATE team_member_demandes SET appel_contact_id = '${l1}'::uuid WHERE id = '${DE}'::uuid`,
+    );
+    await db.$executeRawUnsafe(
+      `UPDATE team_member_demande_appels SET controle = 'doute', controle_at = now() WHERE id = '${l1}'::uuid`,
+    );
+    const avant = JSON.stringify(await etat());
+    const nb = await lignes();
+    const corr = {
+      ...base,
+      cleEnvoi: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbb03",
+      resultat: "sans_reponse",
+      souhait: null,
+    };
+    // 1. la ligne examinée elle-même ; 2. une autre ligne de la même demande.
+    for (const cible of [l1, l2]) {
+      const { r } = await une("corrigerLigne", cible, { ...corr, derniereLigneId: l2 });
+      expect(r).toMatchObject({ ok: false, code: "examen_en_cours" });
+    }
+    expect(JSON.stringify(await etat())).toBe(avant);
+    expect(await lignes()).toBe(nb);
   });
 });

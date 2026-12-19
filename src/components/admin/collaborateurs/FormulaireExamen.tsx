@@ -66,6 +66,12 @@ export function FormulaireExamen({
           {delaiDepasse(date, new Date()) && <strong> {TEXTE_DELAI_DEPASSE}</strong>}
         </p>
       )}
+      {ouvert && (
+        <p id="examen-effet-non-retenu">
+          « Ne pas retenir » met fin à la présentation liée à cet appel, et à sa commission si elle
+          n&apos;est pas encore versée. Une commission déjà versée n&apos;est pas modifiée.
+        </p>
+      )}
       <label className="block">
         Motif ({MOTIF_EXAMEN_MIN} caractères au moins)
         <textarea
@@ -105,10 +111,6 @@ export function FormulaireExamen({
             >
               Ne pas retenir
             </button>
-            <p id="examen-effet-non-retenu" className="basis-full text-sm">
-              « Ne pas retenir » met fin à la présentation liée à cet appel et à sa commission si
-              elle n&apos;est pas encore versée. Une commission déjà versée n&apos;est pas modifiée.
-            </p>
           </>
         ) : (
           <button
