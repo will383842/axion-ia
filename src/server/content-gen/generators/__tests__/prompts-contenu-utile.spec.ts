@@ -66,3 +66,16 @@ describe.each(GENERATEURS)("%s", (f) => {
     expect(s).toContain('${consigneContenuUtile("corps")}');
   });
 });
+
+describe("la consigne précède le format de sortie attendu (le JSON reste la dernière ligne)", () => {
+  it.each([
+    ["qa-derived.ts", '${consigneContenuUtile("questions")}', "## Output attendu (JSON)"],
+    ["faq-standalone.ts", '${consigneContenuUtile("questions")}', "## Output attendu (JSON)"],
+    ["guide-pilier.ts", '${consigneContenuUtile("plan")}', "Rappel : 8-15 sections"],
+    ["v7-phase8-shared.ts", "${blocContenuUtile}", "## Output attendu (JSON strict"],
+  ])("%s", (f, consigne, sortie) => {
+    const s = src(f);
+    expect(s.indexOf(consigne)).toBeGreaterThan(-1);
+    expect(s.indexOf(consigne)).toBeLessThan(s.indexOf(sortie));
+  });
+});

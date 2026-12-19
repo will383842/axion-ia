@@ -125,6 +125,10 @@ vi.mock("@/features/apporteurs-reseau/examen-commission", async (importOriginal)
       if (h.panne) throw new Error("panne de lecture simulée");
       return reel.etatExamenPresentations(...a);
     },
+    detailExamenPresentations: async (...a: Parameters<typeof reel.detailExamenPresentations>) => {
+      if (h.panne) throw new Error("panne de lecture simulée");
+      return reel.detailExamenPresentations(...a);
+    },
     etatExamenDansTransaction: async (...a: Parameters<typeof reel.etatExamenDansTransaction>) => {
       if (h.pauseSousVerrou) await h.pauseSousVerrou();
       return reel.etatExamenDansTransaction(...a);
@@ -610,7 +614,7 @@ describe("espace de l'apporteur : « virement à venir » suit le virement réel
     expect(console.map((v) => v.totalCents)).toEqual([7000]);
   });
 
-  it("panne de lecture de l'examen : la lecture échoue, elle ne montre pas un montant entier", async () => {
+  it("panne de lecture de l'examen : la page ne casse pas, mais ne montre aucun virement (jamais un montant entier)", async () => {
     const a = await semerApporteur();
     const p = await semerPresentation(a);
     await semerCommission(a, p, { montant: 4000 });
@@ -618,7 +622,9 @@ describe("espace de l'apporteur : « virement à venir » suit le virement réel
     await facturer(a);
     h.panne = true;
     try {
-      await expect(lireEspaceCommissions({ id: a, regimeTva: "franchise_293b" })).rejects.toThrow();
+      const v = await lireEspaceCommissions({ id: a, regimeTva: "franchise_293b" });
+      expect(v.virements).toEqual([]);
+      expect(v.entreprises).toHaveLength(1);
     } finally {
       h.panne = false;
     }

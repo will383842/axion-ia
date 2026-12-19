@@ -44,6 +44,7 @@ function buildConfig(
   ctaHref: string,
   ctaLabel: string,
   systemAdditional: string = "",
+  consigneContenuUtile?: V7Phase8GeneratorConfig["consigneContenuUtile"],
 ): V7Phase8GeneratorConfig {
   return {
     contentTypeSlug: slug,
@@ -52,6 +53,7 @@ function buildConfig(
     userPromptFocusSection: focus,
     recommendedCtaHref: ctaHref,
     recommendedCtaLabel: ctaLabel,
+    ...(consigneContenuUtile ? { consigneContenuUtile } : {}),
   };
 }
 
@@ -66,6 +68,8 @@ Body : 1200-1800 mots, structure H2/H3 logique. FAQ × 6 répond aux variations
 de la requête. CTA final : offre Axion-IA « sur devis, parlons-en lors d'un premier échange gratuit et sans engagement » (aucun montant).`,
   "/audit",
   "Demander un audit IA",
+  "",
+  "corps",
 );
 
 const PAIN_POINT_SOLUTION_CONFIG = buildConfig(
@@ -76,6 +80,8 @@ Story arc : présente un pain point métier concret (avec data sectorielle),
 puis la solution IA pas-à-pas. Cas concret anonymisé recommandé. FAQ × 8.`,
   "/formations",
   `Réserver une formation · ${FORMATION_JOUR_CTA_PRICE}`,
+  "",
+  "corps",
 );
 
 const VS_COMPARATOR_CONFIG = buildConfig(
@@ -137,6 +143,8 @@ intervention Axion-IA en alternative pro.`,
   // On recommande directement la destination finale.
   "/formations",
   `Faire faire par Axion-IA · ${FORMATION_JOUR_CTA_PRICE}`,
+  "",
+  "corps",
 );
 
 const BEST_FOR_X_IN_Y_CONFIG = buildConfig(
@@ -182,6 +190,8 @@ Réponse à "Qu'est-ce que X ?" (intent informationnel pur). Direct answer
 de la question. CTA discret en fin.`,
   "/audit",
   "En savoir plus avec Axion-IA",
+  "",
+  "corps",
 );
 
 const FAQ_GEO_CONFIG = buildConfig(
@@ -193,6 +203,8 @@ Speakable JSON-LD émis par template render. Réponses 80-150 mots chacune.
 Pas de body long, juste FAQ.`,
   "/appel",
   "Réserver un appel",
+  "",
+  "questions",
 );
 
 const CASE_STUDY_LOCAL_CONFIG = buildConfig(
@@ -248,6 +260,22 @@ export const glossaryTermGenerator = makeGenerator("glossary_term", GLOSSARY_TER
 export const whatIsXGenerator = makeGenerator("what_is_x", WHAT_IS_X_CONFIG);
 export const faqGeoGenerator = makeGenerator("faq_geo", FAQ_GEO_CONFIG);
 export const caseStudyLocalGenerator = makeGenerator("case_study_local", CASE_STUDY_LOCAL_CONFIG);
+
+/** Exposé pour les tests de garde (registre « contenu utile » par type). */
+export const CONFIGS_PHASE8_POUR_TEST: Readonly<Record<string, V7Phase8GeneratorConfig>> = {
+  long_tail_keyword: LONG_TAIL_KEYWORD_CONFIG,
+  pain_point_solution: PAIN_POINT_SOLUTION_CONFIG,
+  vs_comparator: VS_COMPARATOR_CONFIG,
+  alternative_to: ALTERNATIVE_TO_CONFIG,
+  top_x_in_y: TOP_X_IN_Y_CONFIG,
+  how_to_x_in_y: HOW_TO_X_IN_Y_CONFIG,
+  best_for_x_in_y: BEST_FOR_X_IN_Y_CONFIG,
+  calculator_roi: CALCULATOR_ROI_CONFIG,
+  glossary_term: GLOSSARY_TERM_CONFIG,
+  what_is_x: WHAT_IS_X_CONFIG,
+  faq_geo: FAQ_GEO_CONFIG,
+  case_study_local: CASE_STUDY_LOCAL_CONFIG,
+};
 
 /** Exposé pour les tests de garde (consigne calculator_roi). */
 export const calculatorRoiConfigForTest = CALCULATOR_ROI_CONFIG;

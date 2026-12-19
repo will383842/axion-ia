@@ -56,6 +56,11 @@ function plafondParPersonne(): string {
 
 /** La micro-ligne du premier échange (source : `PREMIER_CONTACT`), première lettre en capitale. */
 export const PREMIER_ECHANGE = `${PREMIER_CONTACT.charAt(0).toUpperCase()}${PREMIER_CONTACT.slice(1)}.`;
+/** La même micro-ligne, écrite comme la maquette : « … gratuit et sans engagement ». */
+export const PREMIER_ECHANGE_ET = PREMIER_ECHANGE.replace(
+  ", sans engagement",
+  " et sans engagement",
+);
 
 export const CLE_PAGE = "journee-ia" as const;
 export const CHEMIN = "/journee-ia";
@@ -81,7 +86,9 @@ export const FIL = [
 // ── Premier écran : titre, quatre piliers, prix, En bref ────────────────────────────────────────────────────────────
 
 export const H1 = {
-  avant: "Journée IA, chez vous : au moins ",
+  /** Première ligne du titre (maquette) : en petit, au-dessus de la promesse. */
+  pre: "Journée IA, chez vous\u00a0:",
+  avant: "au moins ",
   accent: SEUIL_EUR,
   apres: " HT de gains identifiés par an",
 } as const;
@@ -93,7 +100,7 @@ export const PILIERS = [
   {
     id: "p1",
     icone: "j-euro",
-    gros: `Au moins ${SEUIL_EUR}`,
+    gros: SEUIL_EUR,
     court: "HT de gains identifiés par an, sinon remboursée",
     long: null,
     conditions: true,
@@ -188,10 +195,10 @@ export const RECEVEZ = {
   parPersonne: plafondParPersonne(),
   perimetre: "Les autres prestations sont sur devis.",
   rembourse: {
-    fort: `Moins de ${SEUIL_HT} de gains identifiés par an dans votre rapport ? La journée vous est remboursée intégralement.`,
+    fort: `Au moins ${SEUIL_HT} de gains identifiés par an. Sinon, la journée est remboursée intégralement.`,
     detail: `Sur demande écrite, hors heures de dépassement (CGV art. 47.10). ${CONDITION_GARANTIE}`,
   },
-  gratuit: PREMIER_ECHANGE,
+  gratuit: PREMIER_ECHANGE_ET,
   note: {
     lien: "Conditions de remboursement et de la suite",
     suite: ` · devis de mise en place recommandée dans votre rapport, au moins ${eur(SEUIL_DEVIS_DEDUCTION_EUR)} HT hors abonnements, hébergement et maintenance, une seule fois ; ni les formations ni les audits ; pas si la journée est remboursée.`,
@@ -409,7 +416,7 @@ export const FAQ_PLUS = {
 // ── Appel final ─────────────────────────────────────────────────────────────────────────────────────────────────────
 
 export const APPEL_FINAL = {
-  titre: { avant: "Où partent vos heures ? ", accent: "Parlons-en." },
-  appui: PREMIER_ECHANGE,
+  titre: { avant: "Où partent vos heures\u00a0? ", accent: "Parlons-en." },
+  appui: PREMIER_ECHANGE_ET,
   decide: { href: "/fr/contact", libelle: "Déjà décidé ? Fixons la date ensemble" },
 } as const;

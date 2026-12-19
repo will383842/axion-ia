@@ -477,6 +477,12 @@ export async function enregistrerAppel(
               campagneExcluePar: a.s.userId,
             },
           });
+        } else if (dem.campagneExclueMotif === "equipe") {
+          // Écartée par un geste de l'équipe : l'opposition prime et devient le motif (date et auteur gardés).
+          await tx.teamMemberDemande.updateMany({
+            where: { id: e.demandeId, campagneExclueMotif: "equipe" },
+            data: { campagneExclueMotif: "opposition" },
+          });
         } else {
           // Déjà écartée pour un autre motif : on le garde tel quel (jamais écrasé) et la trace le nomme.
           motifAncien = motifFerme(dem.campagneExclueMotif);

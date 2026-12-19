@@ -20,11 +20,13 @@ describe("refreshSansSujet (défense du worker)", () => {
       join(process.cwd(), "src/server/queue/workers/content-gen-worker.ts"),
       "utf8",
     );
-    const defense = src.indexOf("refreshSansSujet(contentType, inputPayload, resolvedKeyword)");
-    const appel = src.indexOf("await selectKeywordRich(");
+    // Le test AVANT le sélecteur est dans `resoudreSujet` (prouvé par ses espions) ; le worker
+    // branche la défense dessus et échoue net, sans throw.
+    const defense = src.indexOf("refreshSansSujet(contentType, inputPayload, motCle)");
+    const echec = src.indexOf("if (sujet.refreshSansSujet)");
     expect(defense).toBeGreaterThan(0);
-    expect(defense).toBeLessThan(appel);
-    const bloc = src.slice(defense, appel);
+    expect(echec).toBeGreaterThan(defense);
+    const bloc = src.slice(echec, echec + 700);
     expect(bloc).toContain('status: "failed"');
     expect(bloc).toContain("return;");
     expect(bloc).not.toContain("throw ");
