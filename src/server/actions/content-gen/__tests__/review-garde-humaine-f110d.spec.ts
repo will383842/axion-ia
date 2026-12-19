@@ -41,7 +41,15 @@ vi.mock("bullmq", () => ({
 }));
 vi.mock("@/server/content-gen/shared/activity-log", () => ({ logActivity: vi.fn() }));
 
-import { approveReview, bulkApproveReviews, bulkRejectReviews, rejectReview } from "../review";
+import {
+  approveReview,
+  approveReviewMalgreReserves,
+  approveReviewMalgreScore,
+  bulkApproveReviews,
+  bulkRejectReviews,
+  promoteToTier1,
+  rejectReview,
+} from "../review";
 
 const MESSAGE_REECRITURE =
   "Ce texte est en cours de réécriture : attendez qu'il soit terminé, puis relisez-le.";
@@ -149,7 +157,78 @@ describe("approuver pendant une réécriture", () => {
     const cherche = reviewFindMany.mock.calls[0]![0] as { where: { job: unknown } };
     expect(JSON.stringify(cherche.where.job)).toContain('"notIn"');
     expect(JSON.stringify(cherche.where.job)).toContain("quality_improving");
-    const ecrit = reviewUpdateMany.mock.calls[0]?.[0] as { where: { job: unknown } } | undefined;
-    if (ecrit) expect(JSON.stringify(ecrit.where.job)).toContain('"notIn"');
+    expect(reviewUpdateMany).toHaveBeenCalled();
+    const ecrit = reviewUpdateMany.mock.calls[0]![0] as { where: { job: unknown } };
+    expect(JSON.stringify(ecrit.where.job)).toContain('"notIn"');
+  });
+});
+
+describe("promotion et approbations dérogatoires pendant une réécriture", () => {
+  beforeEach(() => {
+    authMock.mockResolvedValue({
+      user: { id: "a-1", email: "a@axion-ia.com", role: "super_admin" },
+    });
+  });
+
+  it("promoteToTier1 : job en réécriture à la lecture, refus lisible, rien en file", async () => {
+    ficheAvecJob("running");
+    expect(await promoteToTier1("rev-1")).toEqual({ ok: false, message: MESSAGE_REECRITURE });
+    expect(reviewUpdateMany).not.toHaveBeenCalled();
+    expect(queueAdd).not.toHaveBeenCalled();
+  });
+
+  it("promoteToTier1 : réécriture démarrée entre la lecture et l'écriture, message « en cours de réécriture »", async () => {
+    let demarree = false;
+    reviewUpdateMany.mockImplementation(async () => {
+      demarree = true;
+      return { count: 0 };
+    });
+    reviewFindUnique.mockImplementation(async () => ({
+      jobId: "job-1",
+      status: "pending",
+      job: { status: demarree ? "running" : "needs_review", qualityScore: 80 },
+    }));
+    expect(await promoteToTier1("rev-1")).toEqual({ ok: false, message: MESSAGE_REECRITURE });
+    expect(queueAdd).not.toHaveBeenCalled();
+  });
+
+  it("approveReviewMalgreReserves : job en réécriture, refus lisible", async () => {
+    reviewFindUnique.mockResolvedValue({
+      id: "rev-1",
+      status: "pending",
+      job: {
+        id: "job-1",
+        status: "running",
+        qualityScore: 80,
+        contentType: "blog_article",
+        outputJsonRaw: {},
+      },
+    });
+    expect(
+      await approveReviewMalgreReserves("rev-1", "motif suffisamment long", "a".repeat(64)),
+    ).toEqual({
+      ok: false,
+      message: MESSAGE_REECRITURE,
+    });
+    expect(queueAdd).not.toHaveBeenCalled();
+  });
+
+  it("approveReviewMalgreScore : job en réécriture, refus lisible", async () => {
+    reviewFindUnique.mockResolvedValue({
+      id: "rev-1",
+      status: "pending",
+      job: {
+        id: "job-1",
+        status: "running",
+        qualityScore: 80,
+        contentType: "blog_article",
+        outputJsonRaw: {},
+      },
+    });
+    expect(await approveReviewMalgreScore("rev-1", "motif suffisamment long", true)).toEqual({
+      ok: false,
+      message: MESSAGE_REECRITURE,
+    });
+    expect(queueAdd).not.toHaveBeenCalled();
   });
 });

@@ -132,6 +132,28 @@ export function statutSortieGeneration<S extends string>(
   return ficheStatut !== null && FICHES_EN_RELECTURE.has(ficheStatut) ? "needs_review" : statut;
 }
 
+/** Fiche de relecture, réduite à ce qui décide de la sortie. */
+export interface FicheSortie {
+  readonly status: string;
+  readonly reviewedBy: string | null;
+  readonly reviewedAt: Date | null;
+}
+
+/**
+ * Fiche `approved` ou `promoted_t1` par un HUMAIN (`reviewedBy` non nul) AVANT le début de cette
+ * exécution : l'approbation porte l'ANCIEN texte, jamais celui que cette exécution écrit.
+ * Auto-approuvée (`reviewedBy` nul), approbation donnée pendant l'exécution, ou fiche absente : non.
+ */
+export function approuvéeParHumainAvant(fiche: FicheSortie | null, debut: Date): boolean {
+  return (
+    fiche !== null &&
+    (fiche.status === "approved" || fiche.status === "promoted_t1") &&
+    fiche.reviewedBy !== null &&
+    fiche.reviewedAt !== null &&
+    fiche.reviewedAt.getTime() < debut.getTime()
+  );
+}
+
 /** Motifs d'annulation décidés par un humain (jamais les annulations automatiques). */
 const MOTIFS_ANNULATION_HUMAINE: readonly RegExp[] = [
   /^Annulé manuellement par admin$/,

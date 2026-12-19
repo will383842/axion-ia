@@ -11,6 +11,7 @@ import {
   marqueurDemande,
   refusDemande,
   statutSortieGeneration,
+  approuvéeParHumainAvant,
   motifAnnulationHumain,
   relectureHumaineExigee,
   texteDemande,
@@ -153,5 +154,27 @@ describe("consigneEstDemandeHumaine", () => {
   it("marqueur au milieu ou précédé d'un espace : faux", () => {
     expect(consigneEstDemandeHumaine(`Intro. ${marqueurDemande(date)}`)).toBe(false);
     expect(consigneEstDemandeHumaine(` ${marqueurDemande(date)}`)).toBe(false);
+  });
+});
+
+describe("approuvéeParHumainAvant", () => {
+  const debut = new Date("2026-12-18T10:00:00.000Z");
+  const avant = new Date("2026-12-18T09:00:00.000Z");
+  it.each(["approved", "promoted_t1"])("%s par un humain avant le début : vrai", (status) =>
+    expect(approuvéeParHumainAvant({ status, reviewedBy: "u", reviewedAt: avant }, debut)).toBe(
+      true,
+    ),
+  );
+  it("auto-approuvée, approuvée pendant l'exécution, autre statut, sans fiche : faux", () => {
+    expect(
+      approuvéeParHumainAvant({ status: "approved", reviewedBy: null, reviewedAt: avant }, debut),
+    ).toBe(false);
+    expect(
+      approuvéeParHumainAvant({ status: "approved", reviewedBy: "u", reviewedAt: debut }, debut),
+    ).toBe(false);
+    expect(
+      approuvéeParHumainAvant({ status: "pending", reviewedBy: "u", reviewedAt: avant }, debut),
+    ).toBe(false);
+    expect(approuvéeParHumainAvant(null, debut)).toBe(false);
   });
 });

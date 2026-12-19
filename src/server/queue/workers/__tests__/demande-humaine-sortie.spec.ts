@@ -428,6 +428,58 @@ describe(
       expect(h.etat.fiche!.reviewedBy).toBe("relecteur-1");
     });
 
+    it.each(["approved", "promoted_t1"])(
+      "fiche %s par un humain avant l'exécution, bon score, publication permise : needs_review, fiche pending, rien enfilé",
+      async (statut) => {
+        h.etat.fiche = {
+          id: "rq-1",
+          status: statut,
+          reviewedBy: "relecteur-1",
+          reviewedAt: new Date("2000-01-01T00:00:00.000Z"),
+        };
+        h.etat.note = 95;
+        h.etat.planAutorise = true;
+        await lancer();
+        expect(h.etat.ligne!.status).toBe("needs_review");
+        expect(h.etat.publication).not.toHaveBeenCalled();
+        expect(h.etat.fiche).toEqual({
+          id: "rq-1",
+          status: "pending",
+          reviewedBy: null,
+          reviewedAt: null,
+        });
+      },
+    );
+
+    it("fiche approuvée par un humain avant, sortie prévue quality_improving : needs_review, boucle non lancée", async () => {
+      regeneration("Points à corriger : le titre est trop long.");
+      h.etat.fiche = {
+        id: "rq-1",
+        status: "approved",
+        reviewedBy: "relecteur-1",
+        reviewedAt: new Date("2000-01-01T00:00:00.000Z"),
+      };
+      h.etat.note = 50;
+      await lancer();
+      expect(h.etat.ligne!.status).toBe("needs_review");
+      expect(h.etat.fileBoucle).not.toHaveBeenCalled();
+      expect(h.etat.fiche!.status).toBe("pending");
+    });
+
+    it("fiche auto-approuvée (reviewedBy nul), publication permise : sortie inchangée, publiée", async () => {
+      h.etat.fiche = {
+        id: "rq-1",
+        status: "approved",
+        reviewedBy: null,
+        reviewedAt: new Date("2000-01-01T00:00:00.000Z"),
+      };
+      h.etat.note = 95;
+      h.etat.planAutorise = true;
+      await lancer();
+      expect(h.etat.ligne!.status).toBe("approved");
+      expect(h.etat.publication).toHaveBeenCalledTimes(1);
+    });
+
     it("c bis) boucle automatique au-dessus du seuil, plan permis : publication comme avant", async () => {
       regeneration("Points à corriger : le titre est trop long.");
       // Sans fiche : une fiche en attente impose désormais la relecture humaine (cf. statutSortieGeneration).

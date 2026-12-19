@@ -326,7 +326,7 @@ export async function retryJob(id: string): Promise<ResultatAction> {
       return {
         ok: false,
         message:
-          "Relance impossible : la génération est déjà en cours, ou son état n'a pas pu être relu. Rien n'a été modifié, réessayez.",
+          "Relance impossible : la génération est déjà en cours, ou son état n'a pas pu être relu. La relance n'a pas eu lieu (le brouillon a pu être effacé), réessayez.",
       };
     }
     revalidatePath(adminBase());

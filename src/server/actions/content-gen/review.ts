@@ -1307,6 +1307,9 @@ export async function promoteToTier1(id: string): Promise<ResultatAction> {
       if (apres && (statut === "pending" || statut === "approved")) {
         return { ok: false, message: apres };
       }
+      // Réécriture démarrée entre la lecture et l'écriture : même refus qu'à l'approbation.
+      const reecrit = await refusReecriture(id);
+      if (reecrit && statut === "pending") return { ok: false, message: reecrit };
       return ficheDejaTraitee();
     }
     const review = avant ? { jobId: avant.jobId } : null;

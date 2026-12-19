@@ -2640,7 +2640,7 @@ async function processJobInterne(
     else if (eligibleQualityLoop) nextStatus = "quality_improving";
     else if (fullAutoPublishRequested || plan365AutoRequested) nextStatus = "approved";
     // Fiche `needs_edits` (demande d'un relecteur) ou illisible : ni nouvelle boucle ni publication.
-    nextStatus = await statutSortieSelonFiche(nextStatus, contentGenJobId);
+    nextStatus = await statutSortieSelonFiche(nextStatus, contentGenJobId, debut);
     // Même règle portée par la consigne BRUTE de cette exécution : après un essai échoué la fiche
     // est repassée `pending` (catch), mais la sortie précédente garde la demande du relecteur.
     // Relecture humaine, quel que soit l'état de la fiche. Le marqueur disparaît avec la sortie
