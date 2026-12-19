@@ -93,11 +93,14 @@ describe("CategoryArticleCard — photo et priorité", () => {
         author={article.author}
         imageUrl={article.featuredImage}
         imageAlt={article.featuredImageAlt}
+        photographerName="Jane Doe"
       />,
     );
     const img = container.querySelector("img");
     expect(img).not.toBeNull();
-    expect(img).toHaveAttribute("src", article.featuredImage);
+    // F122 : photo Unsplash servie depuis son URL, largeur adaptée dans l'URL, crédit en texte.
+    expect(img?.getAttribute("src")).toMatch(/^https:\/\/images\.unsplash\.com\/photo-1\?.*w=800/);
+    expect(container.textContent).toContain("Photo : Jane Doe sur Unsplash");
     expect(img).toHaveAttribute("alt", article.featuredImageAlt);
     expect(img).toHaveAttribute("width", "640");
     expect(img).toHaveAttribute("height", "400");

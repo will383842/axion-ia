@@ -13,6 +13,7 @@ import "server-only";
 
 import { prisma } from "@/lib/prisma";
 
+import { etatExamenPresentations } from "./examen-commission";
 import { tableAbsente } from "./reservation-presentation";
 import { paiementIntegralLe } from "./paiement-integral";
 import { facturesClientDesLignes } from "./prime-challenge";
@@ -135,8 +136,18 @@ export async function lireEspaceCommissions(
     apporteurId,
   );
 
+  // Appel d'origine en examen ou non retenu : le virement à venir ne compte pas ces lignes (jamais dit pourquoi).
+  // Même lecture, même traitement de la panne que `examen-commission.ts` : table ou colonne absente = rien en examen,
+  // toute autre panne est relancée. Aucune requête sans présentation sur les lignes lues.
+  const idsPresentations = [
+    ...new Set(mesCommissions.flatMap((c) => (c.presentationId ? [c.presentationId] : []))),
+  ];
+  const examen = await etatExamenPresentations(prisma, idsPresentations);
+  const presentationsSuspendues = new Set([...examen.enExamen, ...examen.nonRetenues]);
+
   return assemblerEspaceCommissions({
     apporteurId,
+    presentationsSuspendues,
     regimeTva: dossier.regimeTva,
     regimes,
     paiementsIntegraux,
