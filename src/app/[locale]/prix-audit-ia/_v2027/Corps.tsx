@@ -6,7 +6,7 @@
 import Link from "next/link";
 
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
-import { Faq } from "@/components/pages-2027/socle/Faq";
+import { FaqPliee } from "@/components/pages-2027/offres/PliTel";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
@@ -93,7 +93,7 @@ export function CorpsPrixAuditIa2027() {
 
       <Section id="questions" etiquette="t-faq">
         <Titre niveau={2} large texte={FAQ_TITRE} id="t-faq" />
-        <Faq id="faq-prix-audit-ia" questions={FAQ} />
+        <FaqPliee id="faq-prix-audit-ia" questions={FAQ} />
         <p className="au-note">
           {NOTE_TVA}{" "}
           <Link href={LIEN_DETAIL.href} prefetch={false}>

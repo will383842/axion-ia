@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
+import { PliTel } from "@/components/pages-2027/offres/PliTel";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
@@ -90,7 +91,7 @@ export function CorpsFonction2027({ slug }: { slug: string }) {
         <div className="mp-corps">
           <div className="mp-cards">
             {f.tuiles.map((t) => (
-              <details key={t.titre} className="mp-card" open>
+              <details key={t.titre} className="mp-card">
                 <summary>
                   <span className="k">
                     <Picto nom={t.icone} />
@@ -115,22 +116,24 @@ export function CorpsFonction2027({ slug }: { slug: string }) {
                 ))}
               </span>
             </div>
-            <figure className="mp-apercu">
-              <figcaption className="ex">Exemple fictif</figcaption>
-              <div className="recu">
-                <b>{f.exemple.recu}</b>
-                <br />
-                {f.exemple.detail}
-              </div>
-              <div className="prep">
-                <small>{f.exemple.prepare}</small>
-                {f.exemple.texte}
-              </div>
-              <p className="val-etat">
-                <Picto nom="t-shield" />
-                {f.exemple.etat}
-              </p>
-            </figure>
+            <PliTel libelle="Un exemple">
+              <figure className="mp-apercu">
+                <figcaption className="ex">Exemple fictif</figcaption>
+                <div className="recu">
+                  <b>{f.exemple.recu}</b>
+                  <br />
+                  {f.exemple.detail}
+                </div>
+                <div className="prep">
+                  <small>{f.exemple.prepare}</small>
+                  {f.exemple.texte}
+                </div>
+                <p className="val-etat">
+                  <Picto nom="t-shield" />
+                  {f.exemple.etat}
+                </p>
+              </figure>
+            </PliTel>
           </aside>
         </div>
       </Bande>

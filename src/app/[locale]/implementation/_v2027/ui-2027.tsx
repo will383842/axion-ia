@@ -4,6 +4,7 @@ import { buildFaqJsonLd } from "@/lib/seo";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { RDV } from "@/components/nav/v2027/nav-registre";
 import type { QuestionFaq } from "@/components/pages-2027/socle/Faq";
+import { PliTel } from "@/components/pages-2027/offres/PliTel";
 import type { TexteAccent } from "@/components/pages-2027/socle/texte";
 import {
   DATE_MAJ_ISO,
@@ -222,31 +223,38 @@ export function FaqMp({
   questions: ReadonlyArray<QuestionFaq>;
   lienDevis?: boolean;
 }) {
+  const VISIBLES = 1;
   const dernier = questions.length - 1;
+  const item = (x: QuestionFaq, i: number) => {
+    const morceaux = lienDevis && i === dernier ? x.r.split(LIEN_DEVIS.libelle) : [x.r];
+    return (
+      <details key={x.q} name={id}>
+        <summary data-faq-q>{x.q}</summary>
+        <p data-faq-a>
+          {morceaux.length === 2 ? (
+            <>
+              {morceaux[0]}
+              <Link className="lien-f" href={LIEN_DEVIS.href} prefetch={false}>
+                {LIEN_DEVIS.libelle}
+              </Link>
+              {morceaux[1]}
+            </>
+          ) : (
+            x.r
+          )}
+        </p>
+      </details>
+    );
+  };
   return (
     <>
       <div className="mp-faq" id={id}>
-        {questions.map((x, i) => {
-          const morceaux = lienDevis && i === dernier ? x.r.split(LIEN_DEVIS.libelle) : [x.r];
-          return (
-            <details key={x.q} name={id}>
-              <summary data-faq-q>{x.q}</summary>
-              <p data-faq-a>
-                {morceaux.length === 2 ? (
-                  <>
-                    {morceaux[0]}
-                    <Link className="lien-f" href={LIEN_DEVIS.href} prefetch={false}>
-                      {LIEN_DEVIS.libelle}
-                    </Link>
-                    {morceaux[1]}
-                  </>
-                ) : (
-                  x.r
-                )}
-              </p>
-            </details>
-          );
-        })}
+        {questions.slice(0, VISIBLES).map((x, i) => item(x, i))}
+        {questions.length > VISIBLES ? (
+          <PliTel libelle="Autres questions">
+            {questions.slice(VISIBLES).map((x, i) => item(x, i + VISIBLES))}
+          </PliTel>
+        ) : null}
       </div>
       <JsonLd
         graphe={[buildFaqJsonLd({ items: questions.map((x) => ({ question: x.q, answer: x.r })) })]}

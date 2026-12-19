@@ -8,7 +8,7 @@ import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { RDV } from "@/components/nav/v2027/nav-registre";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
-import { Faq } from "@/components/pages-2027/socle/Faq";
+import { FaqPliee } from "@/components/pages-2027/offres/PliTel";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
@@ -249,7 +249,7 @@ export function CorpsFormations2027() {
 
       <Section id="questions" etiquette="t-faq">
         <Titre niveau={2} texte={HUB_SECTIONS.faq} large id="t-faq" />
-        <Faq id="faq-formations" questions={FAQ_HUB} jsonLd />
+        <FaqPliee id="faq-formations" questions={FAQ_HUB} />
         <p className="fm-maj">
           Page mise à jour le <time dateTime={DATE_MAJ_2027}>{DATE_MAJ_2027_LISIBLE}</time> ·{" "}
           <Link href="/fr/equipe/williams" prefetch={false}>
