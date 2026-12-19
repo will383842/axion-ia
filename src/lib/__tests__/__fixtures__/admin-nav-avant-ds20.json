@@ -7,6 +7,12 @@
       "group": "visibilite"
     },
     {
+      "href": "/fr/p/backlinks",
+      "label": "Backlinks",
+      "icon": "Link2",
+      "group": "visibilite"
+    },
+    {
       "href": "/fr/p",
       "label": "Tableau de bord",
       "icon": "LayoutDashboard",
@@ -1439,6 +1445,12 @@
       "href": "/fr/p/content-gen/pilotage",
       "label": "Visibilité",
       "icon": "Radar",
+      "group": "visibilite"
+    },
+    {
+      "href": "/fr/p/backlinks",
+      "label": "Backlinks",
+      "icon": "Link2",
       "group": "visibilite"
     },
     {
