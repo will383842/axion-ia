@@ -323,6 +323,8 @@ function siretValide(siren: string, nic: string): string {
 }
 const SIREN_ESSAI = "123456782";
 const SIRET_ESSAI = siretValide(SIREN_ESSAI, "0001");
+// SIREN fictif valide et DIFFÉRENT de celui des entreprises présentées : un apporteur ne présente pas sa propre entreprise.
+const SIREN_APPORTEUR = "987654324";
 
 /**
  * Les champs d'une déclaration d'entreprise VALIDE, contrôlés par la règle réelle du produit
@@ -392,7 +394,7 @@ async function semer(court: string, o: OptionsSemis = {}): Promise<Apporteur> {
       ...(complet
         ? {
             telephone: encryptPii("0102030405")!,
-            siren: SIREN_ESSAI,
+            siren: SIREN_APPORTEUR,
             denomination: `${PREFIXE_SOCIETE}${court}-${randomUUID()}`,
             adresse: "1 rue de l'Essai, 75001 Paris",
             statutJuridique: "micro_entrepreneur",
