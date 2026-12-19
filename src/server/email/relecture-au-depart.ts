@@ -804,10 +804,15 @@ const reglesOffre: ReglePropre = (d, { job, limiteAt, maintenant }) => {
   return null;
 };
 
-const reglesCoordonnees: ReglePropre = (d, { job, limiteAt, maintenant }) =>
-  limiteEffective(job, d.appelJusquAt, limiteAt).getTime() <= maintenant.getTime()
+const reglesCoordonnees: ReglePropre = (d, { job, limiteAt, maintenant }) => {
+  // A3 : l'e-mail dit « vous avez pris la demande » : elle doit encore être à cet apporteur, prise, non reprise.
+  if (d.apporteurId !== job.entityId) return "l'apporteur n'est plus chargé de la demande";
+  if (d.appelPrisAt === null) return "la demande n'est pas prise";
+  if (d.repriseAt !== null) return "la demande a été reprise par Axion-IA.com";
+  return limiteEffective(job, d.appelJusquAt, limiteAt).getTime() <= maintenant.getTime()
     ? "le délai est fini"
     : null;
+};
 
 const reglesRappeler: ReglePropre = (d, { job, limiteAt, maintenant }) => {
   if (d.appelContactId !== null) return "le contact est déclaré";
@@ -828,8 +833,12 @@ const reglesDelaiFini: ReglePropre = async (d, { job, demandeId }) => {
   return forcee !== null ? "l'entreprise a été attribuée par Axion-IA.com" : null;
 };
 
-const reglesReservee: ReglePropre = (d) =>
-  d.appelContactId === null || d.affectation !== "gardee" ? "la réservation n'existe pas" : null;
+const reglesReservee: ReglePropre = (d, { job }) =>
+  d.apporteurId !== job.entityId
+    ? "l'apporteur n'est plus chargé de la demande"
+    : d.appelContactId === null || d.affectation !== "gardee"
+      ? "la réservation n'existe pas"
+      : null;
 
 const reglesReponse: ReglePropre = (d, { job }) =>
   d.apporteurId !== job.entityId || d.affectation === "perdue"
@@ -863,9 +872,16 @@ const relireQuestionDeclaration: LecteurAuDepart = async (job) => {
   return ligne.controleAt !== null ? "la ligne est déjà tranchée" : null;
 };
 
-/** C2 (client) : contact déclaré, délai fini, client opposé ou demande reprise. */
+/** C2 (client) : interrupteur éteint, client opposé, contact déclaré, délai fini ou demande reprise. */
 const relireClientEssai: LecteurAuDepart = async (job) => {
   const { demandeId, limiteAt } = chargeAppel(job);
+  const reglage = await prisma.siteSetting.findUnique({
+    where: { key: CLES_EQUIPE.gardeDemandes },
+    select: { value: true },
+  });
+  if (reglage === null || !lireValeur(reglage.value).actif) {
+    return "interrupteur « equipe.garde_demandes » éteint";
+  }
   if (await adresseOpposee(job)) return "le client s'est opposé aux sollicitations";
   const d = await demandeAppel(demandeId);
   if (d === null) return "la demande n'existe plus";

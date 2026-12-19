@@ -186,7 +186,7 @@ export const PAYLOAD_EXEMPLE: Readonly<Record<string, unknown>> = {
   besoin: "gagner du temps sur les devis",
   dateDeclaration: "17 décembre",
   question: "Quelle était la durée de l'appel ?",
-  decision: "déclaration maintenue",
+  decision: "appel maintenu",
   // `apporteur-file-attente-premier-rang` (gabarit livré avant son émetteur) : exemple FICTIF.
   entreprise: "Société Exemple",
   jusquAu: "12 décembre 2026",

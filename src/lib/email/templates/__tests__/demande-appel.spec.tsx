@@ -24,7 +24,7 @@ const BASE = {
   appelLe: "17 décembre à 14 h 20",
   dateDeclaration: "17 décembre",
   question: "Quelle était la durée de l'appel ?",
-  decision: "déclaration maintenue",
+  decision: "appel maintenu",
   motif: "la durée est cohérente avec l'historique",
   collaborateur: "Dominique",
   // Coordonnées du client : JAMAIS rendues côté apporteur.
@@ -72,7 +72,7 @@ describe("textes exacts : l'apporteur", () => {
     expect(t).toContain("Besoin : gagner du temps sur les devis.");
     expect(t).toContain("Vous pouvez prendre cette demande jusqu'à jeudi 17 décembre à 18 h 00.");
     expect(t).toContain(
-      "Si vous ne la prenez pas, Axion-IA.com s'en occupe ; ce n'est pas une pénalité.",
+      "Si vous ne la prenez pas, Axion-IA.com s'en occupe ; ce n'est pas un reproche.",
     );
     expect(t).toContain("Ouvrir la demande");
     expect(t).toContain(PIED);
@@ -108,7 +108,7 @@ describe("textes exacts : l'apporteur", () => {
       "Atelier Démo : vous pouvez rappeler jusqu'à jeudi 17 décembre à 18 h 00",
     );
     expect(plat(r.text)).toContain(
-      "Vous avez noté un essai sans réponse. Vous pouvez rappeler Atelier Démo jusqu'à jeudi 17 décembre à 18 h 00. Ensuite, Axion-IA.com s'en occupe ; ce n'est pas une pénalité.",
+      "Vous avez noté un essai sans réponse. Vous pouvez rappeler Atelier Démo jusqu'à jeudi 17 décembre à 18 h 00. Ensuite, Axion-IA.com s'en occupe ; ce n'est pas un reproche.",
     );
   });
 
@@ -116,7 +116,7 @@ describe("textes exacts : l'apporteur", () => {
     const r = await rendre(A.a6);
     expect(r.subject).toBe("Axion-IA.com s'occupe d'Atelier Démo");
     expect(plat(r.text)).toContain(
-      "Le délai pour Atelier Démo est terminé. Axion-IA.com s'occupe de la demande. Ce n'est pas une pénalité, et vos autres entreprises ne sont pas touchées. Vous aviez parlé au client ? Répondez à cet e-mail dans les 7 jours.",
+      "Le délai pour Atelier Démo est terminé. Axion-IA.com s'occupe de la demande. Ce n'est pas un reproche, et vos autres entreprises ne sont pas touchées. Vous aviez parlé au client ? Répondez à cet e-mail dans les 7 jours.",
     );
     expect((await rendre(A.a6, { entreprise: "Maison Démo" })).subject).toBe(
       "Axion-IA.com s'occupe de Maison Démo",
@@ -146,20 +146,20 @@ describe("textes exacts : l'apporteur", () => {
 
   it("A10a, A10b", async () => {
     const a = await rendre(A.a10a);
-    expect(a.subject).toBe("Une question sur votre déclaration");
+    expect(a.subject).toBe("Une question sur l'appel que vous avez noté");
     expect(plat(a.text)).toContain(
-      "Nous avons une question sur votre déclaration du 17 décembre : Quelle était la durée de l'appel ? Répondez à cet e-mail ou dans votre espace.",
+      "Nous avons une question sur l'appel que vous avez noté le 17 décembre : Quelle était la durée de l'appel ? Répondez à cet e-mail ou dans votre espace.",
     );
     const b = await rendre(A.a10b);
-    expect(b.subject).toBe("Décision sur votre déclaration");
+    expect(b.subject).toBe("Notre réponse sur l'appel que vous avez noté");
     expect(plat(b.text)).toContain(
-      "Décision : déclaration maintenue. Motif : la durée est cohérente avec l'historique. Vous pouvez la contester par écrit en répondant à cet e-mail ; réponse sous 30 jours.",
+      "Notre réponse : appel maintenu. Pourquoi : la durée est cohérente avec l'historique. Vous n'êtes pas d'accord ? Écrivez-nous par retour de courrier électronique ; nous vous répondons sous 30 jours.",
     );
   });
 
   it("A10a : une question sans point d'interrogation reçoit un point, sans doublon", async () => {
     const t = plat((await rendre(A.a10a, { question: "Précisez la durée" })).text);
-    expect(t).toContain("du 17 décembre : Précisez la durée. Répondez");
+    expect(t).toContain("le 17 décembre : Précisez la durée. Répondez");
     expect(t).not.toContain("..");
   });
 
