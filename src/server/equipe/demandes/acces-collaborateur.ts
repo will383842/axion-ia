@@ -30,6 +30,8 @@ export interface DemandeContactAcces {
   readonly recueLe: string;
   /** Vrai : la personne a reçu les coordonnées de l'entreprise (et peut les relire ici). */
   readonly avecCoordonnees: boolean;
+  /** Vrai : le masque de l'offre tient (offre non prise) ; l'écran n'affiche alors qu'un numéro d'ordre. */
+  readonly masquee: boolean;
   readonly entreprise: string | null;
   readonly contact: string | null;
   readonly telephone: string | null;
@@ -104,6 +106,7 @@ export async function lireAccesDemandesContact(
     return {
       recueLe: l.creeAt.toISOString(),
       avecCoordonnees,
+      masquee: masque,
       entreprise: s && !masque ? txt(s.companyName) : null,
       contact: s && !masque ? txt(decryptPii(s.contactName)) : null,
       telephone: !masque && s?.contactPhone ? txt(decryptPii(s.contactPhone)) : null,

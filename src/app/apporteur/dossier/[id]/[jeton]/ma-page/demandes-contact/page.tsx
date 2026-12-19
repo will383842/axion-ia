@@ -16,7 +16,7 @@ import {
 
 import { EspaceCadre } from "../../EspaceCadre";
 import { demanderEffacementDemandesContactAction } from "./actions";
-import { TEXTES_ACCES_DEMANDES as T } from "./textes";
+import { TEXTES_ACCES_DEMANDES as T, libelleDemandeMasquee } from "./textes";
 
 export const dynamic = "force-dynamic";
 
@@ -98,11 +98,12 @@ export default async function DemandesContactPage({
               </p>
               {d.avecCoordonnees ? (
                 <ul className="mt-1 space-y-1">
+                  {d.masquee ? <li>{libelleDemandeMasquee(i + 1, d.ville)}</li> : null}
                   {d.entreprise ? <li>{d.entreprise}</li> : null}
                   {d.contact ? <li>{d.contact}</li> : null}
                   {d.telephone ? <li>{d.telephone}</li> : null}
                   {d.email ? <li>{d.email}</li> : null}
-                  {d.ville ? <li>{d.ville}</li> : null}
+                  {d.ville && !d.masquee ? <li>{d.ville}</li> : null}
                   {d.message ? <li>{d.message}</li> : null}
                 </ul>
               ) : (

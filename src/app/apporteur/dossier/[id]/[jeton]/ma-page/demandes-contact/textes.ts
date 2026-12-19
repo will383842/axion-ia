@@ -27,3 +27,8 @@ export const TEXTES_ACCES_DEMANDES = {
   emprunt: "Cette demande ne peut être faite que par la personne elle-même.",
   retour: "Retour à Ma page",
 } as const;
+
+/** Demande dont l'offre n'est pas prise : « Demande n° 1 · ville » (ville seulement si déjà disponible). */
+export function libelleDemandeMasquee(numero: number, ville: string | null): string {
+  return ville ? `Demande n° ${numero} · ${ville}` : `Demande n° ${numero}`;
+}
