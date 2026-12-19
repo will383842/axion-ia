@@ -168,7 +168,7 @@ export const PAYLOAD_EXEMPLE: Readonly<Record<string, unknown>> = {
   montantHtLabel: "1 450,00 €",
   montantTvaLabel: "290,00 €",
   montantTtcLabel: "1 740,00 €",
-  // Demandes gardées (lot L5, sans émetteur allumé) : exemple FICTIF, heures et dates déjà mises en forme.
+  // Offres de priorité (lot L5, sans émetteur allumé) : exemple FICTIF, heures et dates déjà mises en forme.
   limite: "18 h 00",
   rappelA: "17 h 00",
   fonction: "gérante",

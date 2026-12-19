@@ -304,6 +304,8 @@ describe("rejectReview", () => {
 // ─── requestEdits ─────────────────────────────────────────────────────────────
 
 describe("requestEdits", () => {
+  beforeEach(() => jobUpdateManyMock.mockResolvedValue({ count: 1 }));
+
   it("appelle $transaction pour update review + job", async () => {
     await requestEdits("rev-1", "veuillez ajouter plus de détails concrets");
     expect(transactionMock).toHaveBeenCalled();
