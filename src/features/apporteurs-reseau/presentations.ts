@@ -20,7 +20,7 @@
 
 import "server-only";
 
-import * as Sentry from "@sentry/nextjs";
+import { emettreSansContexte } from "@/lib/observability/emettre-sans-contexte";
 import { assurerCodeReservation } from "./code-reservation-base";
 import { lienReservationActif } from "./interrupteur-lien-reservation";
 import { MESSAGE_VAUT_ECHANGE, presentationNeeDUneAcceptation } from "./offre-acceptee";
@@ -324,30 +324,18 @@ export function estEntrepriseDeLApporteur(
     });
     refus = r.certain.includes("meme-siren");
   } catch (e) {
-    try {
-      Sentry.captureException(e, { tags: { coherence_demande: "panne-recoupement" } });
-    } catch {
-      // Remontée à l'équipe : jamais bloquante.
-    }
+    emettreSansContexte((sentry) =>
+      sentry.captureException(e, { tags: { coherence_demande: "panne-recoupement" } }),
+    );
     return false;
   }
   if (refus) {
-    try {
-      Sentry.withScope((scope) => {
-        scope.setUser(null);
-        scope.addEventProcessor((evenement) => {
-          delete evenement.request;
-          delete evenement.user;
-          return evenement;
-        });
-        Sentry.captureMessage("coherence meme-siren", {
-          level: "info",
-          tags: { coherence_demande: "meme-siren" },
-        });
-      });
-    } catch {
-      // Trace interne : jamais bloquante, le refus est maintenu.
-    }
+    emettreSansContexte((sentry) =>
+      sentry.captureMessage("coherence meme-siren", {
+        level: "info",
+        tags: { coherence_demande: "meme-siren" },
+      }),
+    );
   }
   return refus;
 }

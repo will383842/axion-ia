@@ -6,6 +6,20 @@ const evenementFinal = vi.hoisted(() => ({
   valeur: undefined as Record<string, unknown> | undefined,
 }));
 const sentry = vi.hoisted(() => {
+  // Événement tel qu'il serait porté par la requête de la console, puis passé aux processeurs du scope.
+  const passerAuxProcesseurs = (
+    processeurs: Array<(e: Record<string, unknown>) => Record<string, unknown>>,
+    message: string,
+  ) => {
+    let e: Record<string, unknown> = {
+      message,
+      request: { data: { nom: "Dupont", siret: "11111111100022" } },
+      user: { email: "x@exemple.fr" },
+      breadcrumbs: [{ message: "saisie", data: { telephone: "0600000000" } }],
+    };
+    for (const f of processeurs) e = f(e);
+    return e;
+  };
   const scope = {
     processeurs: [] as Array<(e: Record<string, unknown>) => Record<string, unknown>>,
     setUser: vi.fn(),
@@ -16,16 +30,11 @@ const sentry = vi.hoisted(() => {
   return {
     scope,
     captureMessage: vi.fn((..._a: unknown[]) => {
-      // Événement tel qu'il serait porté par la requête de la console, puis passé aux processeurs du scope.
-      let e: Record<string, unknown> = {
-        message: "coherence meme-siren",
-        request: { data: { nom: "Dupont", siret: "11111111100022" } },
-        user: { email: "x@exemple.fr" },
-      };
-      for (const f of scope.processeurs) e = f(e);
-      evenementFinal.valeur = e;
+      evenementFinal.valeur = passerAuxProcesseurs(scope.processeurs, "coherence meme-siren");
     }),
-    captureException: vi.fn(),
+    captureException: vi.fn((..._a: unknown[]) => {
+      evenementFinal.valeur = passerAuxProcesseurs(scope.processeurs, "panne du recoupement");
+    }),
     withScope: vi.fn((f: (s: typeof scope) => void) => {
       scope.processeurs = [];
       f(scope);
@@ -62,7 +71,7 @@ describe("cohérence des demandes", () => {
   beforeEach(() => {
     signaler.mockReset();
     sentry.captureMessage.mockClear();
-    sentry.captureException.mockReset();
+    sentry.captureException.mockClear();
     sentry.withScope.mockClear();
     recoupement.panne = false;
     evenementFinal.valeur = undefined;
@@ -139,14 +148,41 @@ describe("cohérence des demandes", () => {
     expect(estEntrepriseDeLApporteur({ siren: "111111111" }, "11111111100022")).toBe(false);
     expect(sentry.captureException).toHaveBeenCalledTimes(1);
     expect(sentry.captureMessage).not.toHaveBeenCalled();
+    // Arguments : l'erreur et une étiquette, aucun numéro.
+    const [erreur, options] = sentry.captureException.mock.calls[0] as [Error, unknown];
+    expect(erreur).toBeInstanceOf(Error);
+    expect(options).toEqual({ tags: { coherence_demande: "panne-recoupement" } });
+    expect(JSON.stringify(options)).not.toMatch(/\d{9}/);
   });
 
-  it("l'événement émis ne porte ni requête ni utilisateur", () => {
+  it("panne du calcul : l'événement final n'a ni requête, ni utilisateur, ni fil d'Ariane", () => {
+    recoupement.panne = true;
+    expect(estEntrepriseDeLApporteur({ siren: "111111111" }, "11111111100022")).toBe(false);
+    expect(sentry.withScope).toHaveBeenCalledTimes(1);
+    expect(sentry.scope.setUser).toHaveBeenCalledWith(null);
+    expect(evenementFinal.valeur).toBeDefined();
+    expect(evenementFinal.valeur).toHaveProperty("message", "panne du recoupement");
+    expect(evenementFinal.valeur).not.toHaveProperty("request");
+    expect(evenementFinal.valeur).not.toHaveProperty("user");
+    expect(evenementFinal.valeur).not.toHaveProperty("breadcrumbs");
+  });
+
+  it("panne du calcul et panne de la remontée : la déclaration passe quand même", () => {
+    recoupement.panne = true;
+    sentry.captureException.mockImplementationOnce(() => {
+      throw new Error("panne Sentry");
+    });
+    expect(estEntrepriseDeLApporteur({ siren: "111111111" }, "11111111100022")).toBe(false);
+  });
+
+  it("l'événement meme-siren n'a ni requête, ni utilisateur, ni fil d'Ariane", () => {
     expect(estEntrepriseDeLApporteur({ siren: "111111111" }, "11111111100022")).toBe(true);
     expect(sentry.withScope).toHaveBeenCalledTimes(1);
     expect(sentry.scope.setUser).toHaveBeenCalledWith(null);
     expect(evenementFinal.valeur).toBeDefined();
+    expect(evenementFinal.valeur).toHaveProperty("message", "coherence meme-siren");
     expect(evenementFinal.valeur).not.toHaveProperty("request");
     expect(evenementFinal.valeur).not.toHaveProperty("user");
+    expect(evenementFinal.valeur).not.toHaveProperty("breadcrumbs");
   });
 });
