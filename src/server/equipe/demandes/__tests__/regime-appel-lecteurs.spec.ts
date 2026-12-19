@@ -442,7 +442,7 @@ describe("relances (4)", () => {
 describe("filet des régimes inconnus (6)", () => {
   type L = Record<string, unknown>;
   const LIMITE = paris("2026-12-16T14:00");
-  function dbG(lignes: L[], evenements: L[] = []) {
+  function dbG(lignes: L[], evenements: L[] = [], soumissions: L[] = []) {
     return {
       teamMemberDemande: {
         findMany: async (a: { where: { regime?: unknown } }) =>
@@ -456,7 +456,7 @@ describe("filet des régimes inconnus (6)", () => {
         },
       },
       teamMemberEvent: { create: async (a: { data: L }) => (evenements.push(a.data), {}) },
-      submission: { findMany: async () => [] },
+      submission: { findMany: async () => soumissions },
       presentationEntreprise: {},
       teamMember: {},
       apporteurReseau: {},
@@ -497,6 +497,12 @@ describe("filet des régimes inconnus (6)", () => {
     const d = dep();
     expect((await passerGardes(NOW, dbG([l]), d)).reprises).toBe(1);
     expect(l["repriseAt"]).toEqual(LIMITE);
+    expect(d.alerter).toHaveBeenCalledTimes(1);
+  });
+  it("le nom ou l'adresse saisis ressemblent à un essai : l'alerte part quand même", async () => {
+    const d = dep();
+    const s = { id: "s1", contactName: "Test Test", contactEmail: "test@axion-ia.com" };
+    expect((await passerGardes(NOW, dbG([inconnue()], [], [s]), d)).reprises).toBe(1);
     expect(d.alerter).toHaveBeenCalledTimes(1);
   });
   it("appel_v4 et garde_v3 ne sont PAS repris par le filet", async () => {
