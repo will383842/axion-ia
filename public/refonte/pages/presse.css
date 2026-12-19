@@ -201,7 +201,7 @@
 .p27 .pv-logo { display: grid; place-items: center; padding: 18px; min-height: 96px; background: var(--color-bg); }
 .p27 .pv-logo img { display: block; width: min(180px, 90%); height: auto; }
 .p27 .pv-com, .p27 .pv-parus { display: flex; flex-direction: column; gap: 2px; padding: 16px; text-decoration: none; color: var(--color-fg); min-height: 96px; justify-content: center; }
-.p27 .pv-com { background: var(--color-mocha); color: var(--color-mocha-fg); border-color: var(--color-mocha); }
+.p27 .pr-preuves .pv-com { background: var(--color-mocha); color: var(--color-mocha-fg); border-color: var(--color-mocha); }
 .p27 .pv-k { font-weight: 800; line-height: 1.2; color: var(--color-pep-safran); }
 .p27 .pv-parus .pv-k { color: var(--color-terracotta-deep); }
 .p27 .pv-com b, .p27 .pv-parus b { font-size: clamp(1.25rem, 1.05rem + 1vw, 1.625rem); line-height: 1.1; font-weight: 800; }
