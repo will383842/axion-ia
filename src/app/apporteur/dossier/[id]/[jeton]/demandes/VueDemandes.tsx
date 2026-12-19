@@ -3,7 +3,10 @@
 import { etatRappel, type EtatRappel } from "@/lib/equipe/etat-rappel";
 import { fromParisLocalInput } from "@/lib/calendar-grid";
 
+import { enteteAppel } from "./appel/appel-vue";
+import type { ResultatLu } from "./appel/lecture-resultat";
 import { BoutonRappel } from "./BoutonRappel";
+import { CarteAppelEspace } from "./CarteAppelEspace";
 import { CompteARebours } from "./CompteARebours";
 import { dureeCourte, hhmm, jjmm, jourLong, jourRelatif, numeroJourParis } from "./format";
 import { TEXTES_DEMANDES as T } from "./textes-demandes";
@@ -72,13 +75,28 @@ function Carte({
   id,
   jeton,
   base,
+  resultat,
 }: {
   d: DemandeEspace;
   maintenant: Date;
   id: string;
   jeton: string;
   base: string;
+  resultat: ResultatLu | null;
 }) {
+  if (d.appel) {
+    // Régime « appel » : la carte d'appel remplace l'ancien bloc. Sans demande de ce régime, rien ne change.
+    return (
+      <li>
+        <CarteAppelEspace
+          d={d}
+          maintenant={maintenant}
+          dossier={{ id, jeton }}
+          resultat={resultat}
+        />
+      </li>
+    );
+  }
   if (!d.avecCoordonnees) {
     return (
       <li className="bg-paper border-border rounded-2xl border p-4">
@@ -145,26 +163,46 @@ export function VueDemandes({
   id,
   jeton,
   base,
+  resultat = null,
 }: {
   demandes: DemandeEspace[];
   maintenant: Date;
   id: string;
   jeton: string;
   base: string;
+  resultat?: ResultatLu | null;
 }) {
   return (
     <div>
       <p className="text-[17px]">{T.enteteRecue}</p>
+      {enteteAppel(demandes, maintenant) === "aucun" ? null : (
+        <p className="mt-2 text-[17px]">
+          {enteteAppel(demandes, maintenant) === "actif"
+            ? T.enteteAppel
+            : demandes.some((d) => d.garde)
+              ? T.enteteOffre
+              : T.enteteFenetre}
+        </p>
+      )}
       <p className="mt-2 text-[17px]">
-        {demandes.some((d) => d.garde) ? T.enteteOffre : T.enteteFenetre}
+        {enteteAppel(demandes, maintenant) === "actif"
+          ? T.entetePasObligationAppel
+          : T.entetePasObligation}
       </p>
-      <p className="mt-2 text-[17px]">{T.entetePasObligation}</p>
       {demandes.length === 0 ? (
         <p className="bg-paper border-border mt-6 rounded-2xl border p-4 text-[17px]">{T.vide}</p>
       ) : (
         <ul className="mt-6 space-y-4">
           {demandes.map((d) => (
-            <Carte key={d.id} d={d} maintenant={maintenant} id={id} jeton={jeton} base={base} />
+            <Carte
+              key={d.id}
+              d={d}
+              maintenant={maintenant}
+              id={id}
+              jeton={jeton}
+              base={base}
+              resultat={resultat}
+            />
           ))}
         </ul>
       )}

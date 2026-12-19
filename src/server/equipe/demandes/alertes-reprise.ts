@@ -24,7 +24,9 @@ const LOT = 200;
 // 5 jours civils : la seconde alerte (120 min ouvrées après la reprise) peut tomber 88 h plus tard après un
 // long week-end férié (jeudi 24/12 18 h → lundi 28/12 10 h). La clé Redis dure 7 jours : aucun doublon.
 const FENETRE_REPRISES_MS = 5 * 86_400_000;
-const MOTIFS_ALERTES = ["echeance", "email_non_remis", "sans_fenetre"];
+// ⛔ JAMAIS `appel_echu` : les alertes du régime appel sont celles de `alertes-appel.ts` (clés `appel-uN:<id>`). Verrouillé
+// par `alertes-appel-motifs.spec.ts`.
+export const MOTIFS_ALERTES = ["echeance", "email_non_remis", "sans_fenetre"];
 // `sans_fenetre` : reprise datée de la réception, pas d'échéance de la fenêtre interne : on saute l'étape `reprise`.
 
 type Db = Pick<typeof prisma, "teamMemberDemande" | "submission" | "teamMember">;
@@ -105,6 +107,7 @@ export async function passerAlertesDemandes(
     const parMembre = new Map(membres.map((m) => [m.id, m]));
 
     for (const l of lignes) {
+      if (l.repriseMotif === "appel_echu") continue;
       try {
         const ligne: LigneRappel = {
           informe: l.informe,

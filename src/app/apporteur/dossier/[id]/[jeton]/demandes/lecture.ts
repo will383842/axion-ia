@@ -9,11 +9,17 @@ import type { MotifReprise } from "@/lib/equipe/etat-rappel";
 import {
   coordonneesMasquees,
   ISSUE_OFFRE_ACCEPTEE_LECTURE,
+  REGIME_APPEL_LECTURE,
   REGIME_OFFRE_LECTURE,
 } from "@/lib/equipe/masque-coordonnees";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { libelleLimite } from "@/server/equipe/demandes/garde-libelles";
+import { soumissionsDeTest } from "@/server/equipe/demandes/garde-test";
 import { JOB_ID_DEMANDE_VIA_PAGE } from "@/server/equipe/demandes/reprise";
+
+import { construireAppel, faitsDepuisEntreprise } from "./appel/construire-appel";
+import { NATURES_JOURNAL, type FaitsAppel } from "./appel/contrat-appel";
+import { journalParDemande, type JournalDemande } from "./appel/journal-appel";
 
 import type { AccueilDemandes, DemandeEspace } from "./types";
 
@@ -29,6 +35,88 @@ export { coordonneesMasquees, REGIME_OFFRE_LECTURE, ISSUE_OFFRE_ACCEPTEE_LECTURE
 
 function chaine(v: unknown): string | null {
   return typeof v === "string" && v.trim() !== "" ? v : null;
+}
+
+type LigneAppelLue = {
+  id: string;
+  submissionId: string;
+  siren: string | null;
+  siretOrigine: string | null;
+};
+
+/** Faits d'avant la prise (secteur, taille, département), par le SIREN. Doute ou erreur : aucun fait, jamais d'exception. */
+async function lireFaitsAppel(lignes: LigneAppelLue[]): Promise<Map<string, FaitsAppel>> {
+  const faits = new Map<string, FaitsAppel>();
+  const candidates = lignes.filter(
+    (l) =>
+      (l.siretOrigine === "suggestion" || l.siretOrigine === "equipe") &&
+      l.siren !== null &&
+      /^\d{9}$/.test(l.siren),
+  );
+  if (candidates.length === 0) return faits;
+  try {
+    const entreprises = await prisma.prospectionCompany.findMany({
+      where: { siren: { in: [...new Set(candidates.map((l) => l.siren as string))] } },
+      select: {
+        siren: true,
+        secteur: true,
+        taille: true,
+        departement: true,
+        statutDiffusion: true,
+        oppositionProspectionRNE: true,
+        optOut: true,
+      },
+    });
+    const parSiren = new Map(entreprises.map((e) => [e.siren, e]));
+    for (const l of candidates) {
+      const f = faitsDepuisEntreprise(l.siretOrigine, parSiren.get(l.siren as string) ?? null);
+      if (f) faits.set(l.id, f);
+    }
+  } catch {
+    faits.clear();
+  }
+  return faits;
+}
+
+/** Soumissions qui ressemblent à un essai (aucun client réel). Erreur : aucune. */
+async function lireTestsAppel(lignes: LigneAppelLue[]): Promise<Set<string>> {
+  if (lignes.length === 0) return new Set();
+  try {
+    return await soumissionsDeTest(
+      prisma,
+      lignes.map((l) => l.submissionId),
+    );
+  } catch {
+    return new Set();
+  }
+}
+
+/**
+ * Journal des déclarations d'appel : UNE requête pour toutes les demandes lues. Les lignes remplacées ou écartées par le
+ * contrôle ne comptent pas (`journalParDemande`). Erreur de lecture : table vide, la page ne casse pas.
+ */
+async function lireJournalAppel(lignes: LigneAppelLue[]): Promise<Map<string, JournalDemande>> {
+  if (lignes.length === 0) return new Map();
+  try {
+    const rows = await prisma.teamMemberDemandeAppel.findMany({
+      where: { demandeId: { in: lignes.map((l) => l.id) }, nature: { in: [...NATURES_JOURNAL] } },
+      // Plus récent d'abord : si le plafond est atteint, ce sont les plus anciennes lignes qui sautent, jamais les récentes.
+      // `journalParDemande` ne dépend pas de l'ordre (il prend le minimum de `faitAt`) : l'affichage ne change pas.
+      orderBy: { faitAt: "desc" },
+      take: 1000,
+      select: {
+        id: true,
+        demandeId: true,
+        nature: true,
+        faitAt: true,
+        remplaceId: true,
+        controle: true,
+      },
+    });
+    return journalParDemande(rows);
+  } catch {
+    return new Map();
+  }
 }
 
 export async function fenetreRappelAllumee(): Promise<boolean> {
@@ -133,10 +221,17 @@ export async function lireDemandesPourEspace(
       appelJusquAt: true,
       appelContactId: true,
       appelEtat: true,
+      appelProlongations: true,
+      siretOrigine: true,
+      siren: true,
       gardeJusquAt: true,
     },
   });
   if (lignes.length === 0) return [];
+  const appels = lignes.filter((l) => l.regime === REGIME_APPEL_LECTURE);
+  const faitsAppel = await lireFaitsAppel(appels);
+  const essaisAppel = await lireTestsAppel(appels);
+  const journalAppel = await lireJournalAppel(appels);
 
   const avec = lignes.filter((l) => l.informe === "avec_coordonnees");
   const submissions = avec.length
@@ -224,6 +319,44 @@ export async function lireDemandesPourEspace(
       },
       maintenant,
     );
+    const brut = {
+      entreprise: masque || !s ? null : chaine(s.companyName),
+      contactNom: masque || !s ? null : chaine(decryptPii(s.contactName)),
+      telephone: masque || !s?.contactPhone ? null : chaine(decryptPii(s.contactPhone)),
+      email: masque || !s ? null : chaine(decryptPii(s.contactEmail)),
+      ville: masque ? null : chaine(d.ville),
+      message: masque ? null : chaine(d.message),
+    };
+    const appel = construireAppel(
+      {
+        regime: l.regime,
+        appelEtat: l.appelEtat,
+        appelPrisAt: l.appelPrisAt,
+        appelJusquAt: l.appelJusquAt,
+        appelProlongations: l.appelProlongations,
+        appelContactId: l.appelContactId,
+        repriseAt: l.repriseAt,
+        test: essaisAppel.has(l.submissionId),
+        coordonnees: {
+          entreprise: brut.entreprise,
+          contact: brut.contactNom,
+          telephone: brut.telephone,
+          email: brut.email,
+          ville: brut.ville,
+          message: brut.message,
+        },
+        faits: faitsAppel.get(l.id) ?? null,
+        creeAt: l.creeAt,
+        gardeJusquAt: l.gardeJusquAt,
+        journal: journalAppel.get(l.id) ?? null,
+      },
+      maintenant,
+    );
+    // Les champs à plat suivent EXACTEMENT la carte : quand elle ne montre pas les coordonnées, eux non plus.
+    if (appel && !appel.coordonnees) {
+      brut.entreprise = brut.contactNom = brut.telephone = brut.email = null;
+      brut.ville = brut.message = null;
+    }
     return {
       id: l.id,
       creeAt: l.creeAt,
@@ -253,15 +386,16 @@ export async function lireDemandesPourEspace(
         gardeJusquAt: l.gardeJusquAt,
       },
       emailNonRemis: nonRemis.has(`${JOB_ID_DEMANDE_VIA_PAGE}${l.id}`),
-      entreprise: masque || !s ? null : chaine(s.companyName),
-      contactNom: masque || !s ? null : chaine(decryptPii(s.contactName)),
-      telephone: masque || !s?.contactPhone ? null : chaine(decryptPii(s.contactPhone)),
-      email: masque || !s ? null : chaine(decryptPii(s.contactEmail)),
-      ville: masque ? null : chaine(d.ville),
-      message: masque ? null : chaine(d.message),
+      entreprise: brut.entreprise,
+      contactNom: brut.contactNom,
+      telephone: brut.telephone,
+      email: brut.email,
+      ville: brut.ville,
+      message: brut.message,
       rappelSouhaite: avecCoordonnees ? l.rappelSouhaite : false,
       essaiAt: essais.get(l.id) ?? null,
       regimeOffre: l.regime === REGIME_OFFRE_LECTURE,
+      ...(appel ? { appel } : {}),
     };
   });
 }
