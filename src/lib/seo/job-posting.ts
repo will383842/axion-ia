@@ -220,3 +220,6 @@ export function buildJobPostingJsonLd(
 
   return jsonLd;
 }
+
+/** Nom du type schema.org, seul endroit où la chaîne est écrite (garde « plus d'offre d'emploi »). */
+export const TYPE_JOB_POSTING = "JobPosting" as const;

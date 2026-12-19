@@ -30,7 +30,7 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     coverageCampaign: {
       findMany: () => campaignFindManyMock(),
-      update: (args: unknown) => campaignUpdateMock(args),
+      updateMany: (args: unknown) => campaignUpdateMock(args),
     },
     contentGenJob: {
       findMany: (args: unknown) => contentGenJobFindManyMock(args),
@@ -74,7 +74,7 @@ import { startContentDeadlineCheckerWorker } from "../content-gen-deadline-check
 beforeEach(() => {
   vi.clearAllMocks();
   process.env.REDIS_URL = "redis://test.invalid:6379";
-  campaignUpdateMock.mockResolvedValue({ id: "campaign-1" });
+  campaignUpdateMock.mockResolvedValue({ count: 1 });
   contentGenJobFindManyMock.mockResolvedValue([]);
   contentGenJobUpdateManyMock.mockResolvedValue({ count: 0 });
   ecrireJournalActiviteMock.mockResolvedValue(undefined);
@@ -94,7 +94,7 @@ const MOCK_JOB = { id: "job-1", data: {} } as Job;
 describe("content-gen-deadline-checker", () => {
   it("D1: campagne running avec endDate passé → status=completed + completedReason=deadline_reached", async () => {
     campaignFindManyMock.mockResolvedValue([
-      { id: "campaign-1", name: "Test", recurringSchedule: null },
+      { id: "campaign-1", name: "Test", recurringSchedule: null, status: "running" },
     ]);
 
     const fn = getProcessor();
@@ -104,6 +104,8 @@ describe("content-gen-deadline-checker", () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const callArg: any = campaignUpdateMock.mock.calls[0]?.[0];
     expect(callArg?.data?.status).toBe("completed");
+    // Écriture gardée par le statut lu.
+    expect(callArg?.where).toEqual({ id: "campaign-1", status: "running" });
     expect(callArg?.data?.completedReason).toBe("deadline_reached");
     expect(ecrireJournalActiviteMock).toHaveBeenCalled();
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -113,7 +115,7 @@ describe("content-gen-deadline-checker", () => {
 
   it("D2: campagne scheduled avec endDate passé → status=completed", async () => {
     campaignFindManyMock.mockResolvedValue([
-      { id: "campaign-2", name: "Scheduled", recurringSchedule: null },
+      { id: "campaign-2", name: "Scheduled", recurringSchedule: null, status: "running" },
     ]);
 
     const fn = getProcessor();
@@ -147,7 +149,7 @@ describe("content-gen-deadline-checker", () => {
 
   it("D5: campagne avec recurringSchedule + endDate passé → removeRepeatable appelé", async () => {
     campaignFindManyMock.mockResolvedValue([
-      { id: "campaign-1", name: "Recurring", recurringSchedule: "0 9 * * 1" },
+      { id: "campaign-1", name: "Recurring", recurringSchedule: "0 9 * * 1", status: "running" },
     ]);
 
     const fn = getProcessor();

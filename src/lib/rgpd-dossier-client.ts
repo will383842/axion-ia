@@ -121,9 +121,14 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
       "votre suivi des demandes reçues par votre page (geste, choix, note, rappel prévu, SIRET) : table créée vide, aucun écran ne l'alimente encore ; son export (art. 15) est livré avec l'écran de suivi (lot suivant).",
   },
   {
+    modele: "TeamMemberDemandeAppel",
+    motif:
+      "table neuve, vide, aucun écrivain avant le lot 8 (export et neutralisation) : vos déclarations d'essai et de contact seront restituées par l'export (art. 15) livré au lot 8, avant le premier écrivain du journal.",
+  },
+  {
     modele: "ApporteurIndisponibilite",
     motif:
-      "vos jours d'absence déclarés (dates de début et de fin seulement) : table créée vide, aucun écran ne l'alimente encore ; son export (art. 15) est livré avec l'écran de déclaration des absences (lot suivant).",
+      "vos jours d'absence déclarés (dates de début et de fin seulement) : rendus dans l'export de votre dossier de collaborateur (rubrique « absences »), annulations comprises.",
   },
   {
     modele: "ApporteurIbanHistorique",

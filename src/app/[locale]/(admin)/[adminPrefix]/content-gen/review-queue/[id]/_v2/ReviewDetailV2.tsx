@@ -4,6 +4,7 @@
 // SP-04 P0-11 UI — boutons feedback disabled après vote (lecture serveur).
 // SP-04 P0-13 — section Historique de décision (4 champs DB reviewedBy/reviewNotes/reviewedAt/promotedToTier1At).
 
+import { SUCCES_DEMANDE_ENVOYEE } from "@/server/content-gen/quality/demande-humaine";
 import { auth } from "@/auth";
 import { ThumbsUp, ThumbsDown } from "lucide-react";
 import { prisma } from "@/lib/prisma";
@@ -12,11 +13,16 @@ import { AdminPageShell, AdminPageHeader, AdminCard } from "@/components/admin/u
 import {
   approveReview,
   approveReviewMalgreReserves,
+  approveReviewMalgreScore,
   promoteToTier1,
   rejectReview,
   requestEdits,
 } from "@/server/actions/content-gen/review";
 import { analyserReserves } from "@/server/content-gen/fact-check/derogation-reserves";
+import { readContentGenConfigDirect } from "@/server/content-gen/config-store";
+import { seuilMinDepuisReglage } from "@/server/content-gen/quality/reglages-boucle-defauts";
+import { FormulaireAvecRefus } from "@/components/admin/content-gen/FormulaireAvecRefus";
+import type { ResultatAction } from "@/server/actions/content-gen/_roles";
 import { createPreviewToken } from "@/server/content-gen/shared/preview-token";
 import {
   REVIEW_STATUS_LABELS_FR,
@@ -72,45 +78,77 @@ function QualityIterationsBadge({ attempts }: { attempts: number }): React.React
 export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElement> {
   const id = review.id;
   const articleId = review.job.outputBlogPostId ?? null;
+  const session = await auth();
 
   // P0-11 UI — vérifier si un feedback a déjà été soumis pour cet article
-  const feedbackAlreadyExists =
+  const avisExistant: { userId?: string | null } | null =
     articleId != null
       ? // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        Boolean(await (prisma as any).articleFeedback.findFirst({ where: { articleId } }))
-      : false;
+        ((await (prisma as any).articleFeedback.findFirst({ where: { articleId } })) ?? null)
+      : null;
+  const feedbackAlreadyExists = avisExistant !== null;
+  // « Votre avis » seulement si l'auteur est la personne connectée.
+  const avisEstLeMien =
+    avisExistant !== null &&
+    typeof session?.user?.email === "string" &&
+    avisExistant.userId === session.user.email;
+  // Décisions possibles : approuver, modifier, rejeter si en attente ; promouvoir si en attente ou approuvée.
+  const estEnAttente = review.status === "pending";
+  const peutPromouvoir = estEnAttente || review.status === "approved";
 
-  async function approve(formData: FormData) {
+  async function approve(_etat: ResultatAction | null, formData: FormData) {
     "use server";
-    await approveReview(id, formData.get("notes") ? String(formData.get("notes")) : undefined);
+    return approveReview(id, formData.get("notes") ? String(formData.get("notes")) : undefined);
   }
-  async function approveDespiteReserves(formData: FormData) {
+  async function approveDespiteReserves(_etat: ResultatAction | null, formData: FormData) {
     "use server";
     // Le serveur revérifie tout (rôle, motif, réserves) : la case à cocher n'est qu'une confirmation à l'écran.
-    if (formData.get("confirme") !== "oui") throw new Error("confirmation_requise");
-    await approveReviewMalgreReserves(
+    if (formData.get("confirme") !== "oui") {
+      return { ok: false, message: "Cochez la case de confirmation avant d'envoyer." };
+    }
+    return approveReviewMalgreReserves(
       id,
       String(formData.get("motif") ?? ""),
       String(formData.get("reserves") ?? ""),
     );
   }
-  const session = await auth();
   const reserves =
     review.status === "pending" &&
     (session?.user as { role?: string } | undefined)?.role === "super_admin"
       ? analyserReserves(review.job.outputJsonRaw)
       : null;
-  async function reject(formData: FormData) {
+  async function approveDespiteScore(_etat: ResultatAction | null, formData: FormData) {
     "use server";
-    await rejectReview(id, String(formData.get("notes") ?? ""));
+    // Le serveur revérifie tout (rôle, motif, note, refus absolus, plafond) : la case n'est qu'une confirmation.
+    return approveReviewMalgreScore(
+      id,
+      String(formData.get("motif") ?? ""),
+      formData.get("confirme") === "oui",
+    );
   }
-  async function promote() {
-    "use server";
-    await promoteToTier1(id);
+  const estSuperAdmin = (session?.user as { role?: string } | undefined)?.role === "super_admin";
+  // Seuil : même défaut que le worker de boucle et que les actions (qui refusent, elles aussi).
+  let seuilMin = seuilMinDepuisReglage(null);
+  const aApprouver = review.status === "pending" || review.status === "approved";
+  if (aApprouver && review.job.qualityScore !== null) {
+    const reglage = await readContentGenConfigDirect<unknown>("quality_loop", {}).catch(() => ({}));
+    seuilMin = seuilMinDepuisReglage(reglage);
   }
-  async function askEdits(formData: FormData) {
+  // Sous le seuil : l'approbation ordinaire et la promotion sont MASQUÉES pour tout le monde.
+  const sousSeuil =
+    aApprouver && review.job.qualityScore !== null && review.job.qualityScore < seuilMin;
+  async function reject(_etat: ResultatAction | null, formData: FormData) {
     "use server";
-    await requestEdits(id, String(formData.get("comment") ?? ""));
+    return rejectReview(id, String(formData.get("notes") ?? ""));
+  }
+  async function promote(_etat: ResultatAction | null) {
+    "use server";
+    return promoteToTier1(id);
+  }
+  async function askEdits(_etat: ResultatAction | null, formData: FormData) {
+    "use server";
+    const r = await requestEdits(id, String(formData.get("comment") ?? ""));
+    return r.ok ? { ok: true, message: SUCCES_DEMANDE_ENVOYEE } : r;
   }
   async function submitFeedback(formData: FormData) {
     "use server";
@@ -178,7 +216,9 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
           </p>
           {feedbackAlreadyExists ? (
             <p className="admin-meta-block text-[color:var(--color-admin-success)]">
-              Votre avis a bien été enregistré pour cet article.
+              {avisEstLeMien
+                ? "Votre avis a bien été enregistré pour cet article."
+                : "Un avis a déjà été donné pour cet article."}
             </p>
           ) : (
             <div className="flex gap-[var(--space-admin-4)]">
@@ -244,29 +284,48 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
       <AdminCard>
         <h2 className="admin-h2">Actions de revue</h2>
 
-        <form action={approve} className="mb-[var(--space-admin-6)]">
-          <div className="admin-field">
-            <label htmlFor="approve-notes" className="admin-label">
-              Notes d&apos;approbation (optionnelles)
-            </label>
-            <input id="approve-notes" name="notes" className="admin-input" />
-          </div>
-          {/* Fix 2026-08-15 (audit e2e, E6) — l'ancien libellé « (en ligne, non
+        {sousSeuil && !estSuperAdmin ? (
+          <p className="admin-meta-block" role="note">
+            La note qualité ({review.job.qualityScore}/100) est sous le seuil minimum ({seuilMin}) :
+            l&apos;approbation et la promotion sont fermées. Seul un super_admin peut publier malgré
+            le score.
+          </p>
+        ) : null}
+
+        {!estEnAttente && !peutPromouvoir ? (
+          <p className="admin-meta-block" role="note">
+            {`Cette fiche a déjà été traitée (${
+              REVIEW_STATUS_LABELS_FR[review.status as keyof typeof REVIEW_STATUS_LABELS_FR] ??
+              review.status
+            }). Il n'y a plus rien à décider ici.`}
+          </p>
+        ) : null}
+
+        {estEnAttente && !sousSeuil ? (
+          <FormulaireAvecRefus action={approve} className="mb-[var(--space-admin-6)]">
+            <div className="admin-field">
+              <label htmlFor="approve-notes" className="admin-label">
+                Notes d&apos;approbation (optionnelles)
+              </label>
+              <input id="approve-notes" name="notes" className="admin-input" />
+            </div>
+            {/* Fix 2026-08-15 (audit e2e, E6) — l'ancien libellé « (en ligne, non
               indexé) » mentait : depuis la décision du 2026-06-16 (« tout contenu
               publié doit être indexé »), `approveReview` publie en tier-1
               INDEXABLE (`enqueuePublish(id, true)`), exactement comme le bouton
               ci-dessous. Le libellé dit désormais la vérité — le comportement de
               publication, lui, est inchangé (décision de Will). */}
-          <SubmitButton className="admin-button" pendingLabel="Envoi…">
-            Approuver et publier (visible sur Google)
-          </SubmitButton>
-        </form>
+            <SubmitButton className="admin-button" pendingLabel="Envoi…">
+              Approuver et publier (visible sur Google)
+            </SubmitButton>
+          </FormulaireAvecRefus>
+        ) : null}
 
-        {reserves && reserves.etat === "avec_reserve" ? (
-          <form
+        {estEnAttente && !sousSeuil && reserves && reserves.etat === "avec_reserve" ? (
+          <FormulaireAvecRefus
             action={approveDespiteReserves}
             className="mb-[var(--space-admin-6)]"
-            aria-labelledby="reserves-titre"
+            ariaLabelledBy="reserves-titre"
           >
             <h3 id="reserves-titre" className="admin-h2">
               Publier malgré les réserves
@@ -309,58 +368,109 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
             <SubmitButton className="admin-button-ghost" pendingLabel="Envoi…">
               Publier malgré les réserves
             </SubmitButton>
-          </form>
+          </FormulaireAvecRefus>
         ) : null}
 
-        <form action={promote} className="mb-[var(--space-admin-6)]">
-          <p className="admin-meta-block">
-            Approuve l&apos;article ET le rend <strong>visible sur Google</strong> (indexable) : il
-            pourra apparaître dans les résultats de recherche une fois publié.
-          </p>
-          <SubmitButton className="admin-button" pendingLabel="Envoi…">
-            Approuver + rendre visible sur Google
-          </SubmitButton>
-        </form>
-
-        <form action={askEdits} className="mb-[var(--space-admin-6)]">
-          <div className="admin-field">
-            <label htmlFor="edits-comment" className="admin-label">
-              Demander des modifications — l&apos;IA régénère le contenu (10 caractères min)
+        {sousSeuil && estSuperAdmin && estEnAttente ? (
+          <FormulaireAvecRefus
+            action={approveDespiteScore}
+            className="mb-[var(--space-admin-6)]"
+            ariaLabelledBy="score-titre"
+          >
+            <h3 id="score-titre" className="admin-h2">
+              Publier malgré le score
+            </h3>
+            <p className="admin-meta-block">
+              La note qualité de cet article est <strong>{review.job.qualityScore}</strong>/100,
+              sous le seuil minimum de la boucle (<strong>{seuilMin}</strong>). Un article à la
+              fois, jamais en masse. Refus sans exception : tout critère de la porte qualité en
+              échec ou non évalué (doctrine et interdits, faits canoniques et prix, auteur et dates,
+              texte caché), verdict de la porte antérieur au texte actuel, interdit de publication
+              dans le texte, vérification des faits non réussie, plafond de publications du jour
+              atteint ou illisible.
+            </p>
+            <div className="admin-field">
+              <label htmlFor="score-motif" className="admin-label">
+                Motif (obligatoire, 20 caractères au moins) : il sera enregistré avec votre nom, la
+                date et la note
+              </label>
+              <textarea
+                id="score-motif"
+                name="motif"
+                rows={3}
+                minLength={20}
+                maxLength={1000}
+                required
+                className="admin-input"
+              />
+            </div>
+            <label className="admin-label" htmlFor="score-confirme">
+              <input id="score-confirme" type="checkbox" name="confirme" value="oui" required /> Je
+              confirme : cet article sera publié sous ma responsabilité malgré sa note. Les autres
+              contrôles (coupe-circuit, fenêtre horaire, plafond du jour, porte qualité)
+              s&apos;appliquent encore.
             </label>
-            <textarea
-              id="edits-comment"
-              name="comment"
-              rows={4}
-              minLength={10}
-              maxLength={5000}
-              required
-              className="admin-input"
-              placeholder="Ex. « Réécrire la section H2 #2 en restant AxionIA-centric, ajouter 200 mots sur la formation collective. »"
-            />
-          </div>
-          <SubmitButton className="admin-button-ghost" pendingLabel="Envoi…">
-            Demander des modifications
-          </SubmitButton>
-        </form>
+            <SubmitButton className="admin-button-ghost" pendingLabel="Envoi…">
+              Publier malgré le score
+            </SubmitButton>
+          </FormulaireAvecRefus>
+        ) : null}
 
-        <form action={reject}>
-          <div className="admin-field">
-            <label htmlFor="reject-notes" className="admin-label">
-              Notes de rejet (min 5 caractères)
-            </label>
-            <textarea
-              id="reject-notes"
-              name="notes"
-              rows={4}
-              minLength={5}
-              required
-              className="admin-input"
-            />
-          </div>
-          <SubmitButton className="admin-button-ghost" pendingLabel="Envoi…">
-            Rejeter
-          </SubmitButton>
-        </form>
+        {peutPromouvoir && !sousSeuil ? (
+          <FormulaireAvecRefus action={promote} className="mb-[var(--space-admin-6)]">
+            <p className="admin-meta-block">
+              Approuve l&apos;article ET le rend <strong>visible sur Google</strong> (indexable) :
+              il pourra apparaître dans les résultats de recherche une fois publié.
+            </p>
+            <SubmitButton className="admin-button" pendingLabel="Envoi…">
+              Approuver + rendre visible sur Google
+            </SubmitButton>
+          </FormulaireAvecRefus>
+        ) : null}
+
+        {estEnAttente ? (
+          <FormulaireAvecRefus action={askEdits} className="mb-[var(--space-admin-6)]">
+            <div className="admin-field">
+              <label htmlFor="edits-comment" className="admin-label">
+                Demander des modifications — l&apos;IA régénère le contenu (10 caractères min)
+              </label>
+              <textarea
+                id="edits-comment"
+                name="comment"
+                rows={4}
+                minLength={10}
+                maxLength={5000}
+                required
+                className="admin-input"
+                placeholder="Ex. « Réécrire la section H2 #2 en restant AxionIA-centric, ajouter 200 mots sur la formation collective. »"
+              />
+            </div>
+            <SubmitButton className="admin-button-ghost" pendingLabel="Envoi…">
+              Demander des modifications
+            </SubmitButton>
+          </FormulaireAvecRefus>
+        ) : null}
+
+        {estEnAttente ? (
+          <FormulaireAvecRefus action={reject}>
+            <div className="admin-field">
+              <label htmlFor="reject-notes" className="admin-label">
+                Notes de rejet (min 5 caractères)
+              </label>
+              <textarea
+                id="reject-notes"
+                name="notes"
+                rows={4}
+                minLength={5}
+                required
+                className="admin-input"
+              />
+            </div>
+            <SubmitButton className="admin-button-ghost" pendingLabel="Envoi…">
+              Rejeter
+            </SubmitButton>
+          </FormulaireAvecRefus>
+        ) : null}
       </AdminCard>
     </AdminPageShell>
   );

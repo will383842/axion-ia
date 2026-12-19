@@ -265,9 +265,11 @@ export function alerterPhotoApporteur(e: {
 }
 
 /**
- * Une demande venue de la page d'un collaborateur n'a pas été rappelée à l'échéance des 4 heures ouvrées
- * (`etape: "reprise"`), puis n'a toujours pas été recontactée par Axion-IA.com après les 2 heures ouvrées
- * suivantes (`etape: "non_recontacte"`). Salon « Clients ». Une alerte par demande et par étape (clé
+ * Une demande venue de la page d'un collaborateur est reprise par Axion-IA.com (`etape: "reprise"`), pour l'un de
+ * deux motifs : `echeance` (les 4 heures ouvrées sont passées sans rappel) ou `email_non_remis` (l'e-mail à la
+ * personne n'est pas arrivé). Puis elle n'est toujours pas recontactée 2 heures ouvrées après la reprise
+ * (`etape: "non_recontacte"`). Le motif `sans_fenetre` (demande sans fenêtre de rappel) ne passe que par la
+ * seconde étape ; `garde_echue` est l'alerte du régime garde, sans identité. Salon « Clients ». Une alerte par demande et par étape (clé
  * `demande-page-<étape>-<id>`, 7 jours : le passage du worker ne regarde que les reprises récentes).
  *
  * 🔴 Prénom de la PERSONNE de la page (jamais son nom), nom de l'entreprise et lien console SEULEMENT :
@@ -278,18 +280,21 @@ export function alerterDemandeNonRappelee(e: {
   etape: "reprise" | "non_recontacte";
   /** Motif de la reprise : `email_non_remis` = l'e-mail n'est jamais arrivé, les 4 heures ne sont pas écoulées. */
   motif?: "echeance" | "email_non_remis" | "garde_echue";
-  prenomPersonne: string;
-  entreprise: string;
+  /** Absents pour `garde_echue` (RGPD C7 : aucune identité dans cette alerte). */
+  prenomPersonne?: string;
+  entreprise?: string;
   lienConsole: string;
 }): Promise<Statut> {
+  const prenom = e.prenomPersonne ?? "la personne";
+  const entreprise = e.entreprise ?? "l'entreprise";
   const texte =
     e.etape === "reprise" && e.motif === "garde_echue"
-      ? `⏰ L'heure limite est passée : ${e.prenomPersonne} n'a pas indiqué avoir appelé ${e.entreprise}. À Axion-IA.com d'appeler : ${e.lienConsole}`
+      ? `⏰ Heure limite passée sans clic : une demande est à appeler par Axion-IA.com. ${e.lienConsole}`
       : e.etape === "reprise" && e.motif === "email_non_remis"
-        ? `⏰ L'e-mail à ${e.prenomPersonne} n'a pas été remis : la demande de ${e.entreprise} ne lui est pas parvenue. À Axion-IA.com de reprendre : ${e.lienConsole}`
+        ? `⏰ L'e-mail à ${prenom} n'a pas été remis : la demande de ${entreprise} ne lui est pas parvenue. À Axion-IA.com de reprendre : ${e.lienConsole}`
         : e.etape === "reprise"
-          ? `⏰ Les 4 heures ouvrées sont passées : ${e.prenomPersonne} n'a pas rappelé ${e.entreprise}. À Axion-IA.com de reprendre : ${e.lienConsole}`
-          : `🚨 ${e.entreprise} (page de ${e.prenomPersonne}) n'est toujours pas recontactée, 2 heures ouvrées après la reprise par Axion-IA.com : ${e.lienConsole}`;
+          ? `⏰ Les 4 heures ouvrées sont passées : ${prenom} n'a pas rappelé ${entreprise}. À Axion-IA.com de reprendre : ${e.lienConsole}`
+          : `🚨 ${entreprise} (page de ${prenom}) n'est toujours pas recontactée, 2 heures ouvrées après la reprise par Axion-IA.com : ${e.lienConsole}`;
   return alerter(
     `demande-page-${e.etape}-${e.demandeId}`,
     texte,

@@ -18,6 +18,7 @@ import {
   resolveTier,
   type BlogServiceType,
 } from "@/content/blog";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { buildProductMetadata, buildCollectionPageJsonLd, SITE_URL } from "@/lib/seo";
 
 interface Props {
@@ -42,6 +43,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const serviceSlugs = getAllBlogServiceTypeSlugs();
   if (!serviceSlugs.includes(slug as BlogServiceType)) return {};
   const label = getServiceTypeLabel(slug as BlogServiceType, isFr ? "fr" : "en");
+  if (await pageNouvelle("blog-facette", locale)) {
+    const { metaFacette } = await import("../../_v2027/facettes");
+    return avecApercu(
+      "blog-facette",
+      await metaFacette({
+        type: "service",
+        chemin: `/blog/service/${slug}`,
+        nom: label,
+        posts: getBlogPostsByServiceType(slug as BlogServiceType),
+        alternates: { fr: `/blog/service/${slug}`, en: `/blog/service/${slug}` },
+      }),
+    );
+  }
   return buildProductMetadata({
     locale,
     path: `/blog/service/${slug}`,
@@ -63,6 +77,23 @@ export default async function BlogServicePage({ params }: Props) {
   const isFr = loc === "fr";
   const label = getServiceTypeLabel(slug as BlogServiceType, isFr ? "fr" : "en");
   const posts = getBlogPostsByServiceType(slug as BlogServiceType);
+  if (await pageNouvelle("blog-facette", locale)) {
+    const { CorpsFacette2027 } = await import("../../_v2027/CorpsFacette");
+    const { carteDepuisPost } = await import("../../_v2027/facettes");
+    return (
+      <CorpsFacette2027
+        type="service"
+        nom={label}
+        chemin={`/blog/service/${slug}`}
+        articles={posts.map(carteDepuisPost)}
+        changer={getAllBlogServiceTypeSlugs().map((s) => ({
+          href: `/fr/blog/service/${s}`,
+          libelle: getServiceTypeLabel(s, "fr"),
+          courant: s === slug,
+        }))}
+      />
+    );
+  }
   const tier1Posts = posts.filter((p) => resolveTier(p) === "tier-1-indexable");
 
   const canonicalServiceHref =

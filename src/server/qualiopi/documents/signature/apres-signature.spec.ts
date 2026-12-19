@@ -40,6 +40,14 @@ vi.mock("./notification-interne-devis", () => ({
   ficheDevisDePiece: h.fiche,
 }));
 vi.mock("@/lib/telegram", () => ({ sendTelegram: h.telegram }));
+// L'alerte « reste à signer » passe désormais par notify() (warn, force, salon Clients) : on la
+// ramène sur le même espion pour garder les assertions sur le texte.
+vi.mock("@/server/notifications", () => ({
+  notify: async (i: { payload: { texte: string } }) => {
+    await h.telegram({ tag: "AUTO", body: i.payload.texte });
+    return { ok: true, channels: { telegram: "sent" } };
+  },
+}));
 vi.mock("./transmission-exemplaire", () => ({
   transmettreExemplaireSigne: h.transmettre,
   transmettreCopiePartielle: h.copie,

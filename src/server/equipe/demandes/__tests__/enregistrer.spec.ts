@@ -15,11 +15,14 @@ const h = vi.hoisted(() => ({
   libre: vi.fn(),
   informer: vi.fn(),
   reprise: vi.fn(),
+  regime: vi.fn(),
+  poser: vi.fn(),
+  efface: vi.fn(),
 }));
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
-    teamMemberDemande: { create: h.create, findUnique: h.findUnique },
+    teamMemberDemande: { create: h.create, findUnique: h.findUnique, updateMany: h.efface },
     teamMemberEvent: { create: h.evenement },
     teamPageAvenant: { findFirst: h.avenant },
     apporteurReseau: { findUnique: h.apporteur },
@@ -35,6 +38,7 @@ vi.mock("@/server/email/opposition", () => ({ estOpposee: h.opposee }));
 vi.mock("../entreprise-libre", () => ({ entrepriseLibre: h.libre }));
 vi.mock("../informer", () => ({ informerCollaborateur: h.informer }));
 vi.mock("../fenetre", () => ({ reprendreSansFenetre: h.reprise }));
+vi.mock("../garde", () => ({ regimeDemande: h.regime, poserGarde: h.poser }));
 
 import { enregistrerDemandePage, type ArgsEnregistrerDemandePage } from "../enregistrer";
 
@@ -68,6 +72,9 @@ beforeEach(() => {
   h.create.mockResolvedValue({ id: "demande-1", transmiseAt: null });
   h.evenement.mockResolvedValue({});
   h.informer.mockResolvedValue({ informe: true, motif: "avec_coordonnees" });
+  h.regime.mockResolvedValue(false);
+  h.poser.mockResolvedValue({ statut: "hors_regime" });
+  h.efface.mockResolvedValue({ count: 1 });
 });
 
 describe("enregistrerDemandePage [E2]", () => {
@@ -88,6 +95,51 @@ describe("enregistrerDemandePage [E2]", () => {
     });
     expect(data).not.toHaveProperty("fenetreFinAt");
     expect(data).not.toHaveProperty("transmiseAt");
+  });
+
+  // Verdict n° 3 (C3) : une demande qui suit le régime naît AVEC son régime, même si la pose de l'offre échoue ensuite.
+  it("C3 : sous régime, le régime est écrit à la création ; hors régime, jamais", async () => {
+    h.regime.mockResolvedValue(true);
+    await enregistrerDemandePage(args());
+    expect(h.create.mock.calls[0]![0].data).toMatchObject({ regime: "garde_v3" });
+    h.create.mockClear();
+    h.regime.mockResolvedValue(false);
+    await enregistrerDemandePage(args());
+    expect(h.create.mock.calls[0]![0].data).not.toHaveProperty("regime");
+  });
+
+  it("point 1 : lecture du régime en erreur = échec FERMÉ : régime écrit, e-mail sans coordonnées (non_ecrit)", async () => {
+    h.regime.mockRejectedValue(new Error("avenant illisible"));
+    h.poser.mockResolvedValue({ statut: "non_ecrit" });
+    await enregistrerDemandePage(args());
+    expect(h.create).toHaveBeenCalledTimes(1);
+    // Le régime est posé : la lecture de l'espace masque (`coordonneesMasquees`) et `passerOrphelines` reprend la ligne.
+    expect(h.create.mock.calls[0]![0].data).toMatchObject({ regime: "garde_v3" });
+    expect(h.informer.mock.calls[0]![3]).toEqual({ statut: "non_ecrit" });
+    expect(h.efface).not.toHaveBeenCalled();
+  });
+
+  it("point 2 : régime écrit puis « hors_regime » : le régime est effacé ; sinon il reste", async () => {
+    h.regime.mockResolvedValue(true);
+    h.poser.mockResolvedValue({ statut: "hors_regime" });
+    await enregistrerDemandePage(args());
+    expect(h.efface).toHaveBeenCalledWith({
+      where: { id: "demande-1", regime: "garde_v3", gardeJusquAt: null, repriseAt: null },
+      data: { regime: null },
+    });
+    expect(h.informer.mock.calls[0]![3]).toEqual({ statut: "hors_regime" });
+    h.efface.mockClear();
+    h.poser.mockResolvedValue({ statut: "prise_en_charge" });
+    await enregistrerDemandePage(args({ submissionId: "11111111-1111-4111-8111-111111111112" }));
+    expect(h.efface).not.toHaveBeenCalled();
+  });
+
+  it("point 2 : effacement raté = échec fermé (non_ecrit), jamais d'e-mail avec fenêtre", async () => {
+    h.regime.mockResolvedValue(true);
+    h.poser.mockResolvedValue({ statut: "hors_regime" });
+    h.efface.mockRejectedValue(new Error("base"));
+    await enregistrerDemandePage(args());
+    expect(h.informer.mock.calls[0]![3]).toEqual({ statut: "non_ecrit" });
   });
 
   it("l'événement « demande.recue » ne porte aucun nom, adresse ni message", async () => {

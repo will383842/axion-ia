@@ -1513,19 +1513,6 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
       signeeAt < DEVELOPPEMENT_WEB_COMMISSIONNE_DEPUIS
     )
       continue;
-    if (grille === null)
-      // ESCALADE, jamais un 0 € silencieux : la ligne naît « à qualifier » (ci-dessous) et Williams
-      // est prévenu une fois.
-      await alerteInterne({
-        jobId: `apporteur-grille-inconnue-${commande.factureCleId}-${p.apporteurId}`,
-        code: "apporteur_grille_inconnue",
-        titre: "Commission à calculer à la main : version du contrat signé inconnue",
-        message: `Une commande payée de l'entreprise SIREN ${siren} revient à un apporteur dont la version de contrat signée n'a pas de grille connue. La commission est « à qualifier » : ${MESSAGE_GRILLE_INCONNUE} (Apporteurs › Commissions).`,
-        cibleType: "FactureFormation",
-        cibleId: commande.factureCleId,
-        niveau: "critique",
-        maintenant,
-      });
     // Journée IA : repérée par `devis.journee_ia` (aucune valeur d'énumération nouvelle).
     // La règle appliquée est posée à la création (relevé mensuel, lot R) : le calcul est celui
     // d'avant, seul un code est ajouté. Jamais rétroactif.
@@ -1585,6 +1572,19 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
       await alerterDeuxApporteurs(commande.factureCleId, siren, maintenant);
       continue;
     }
+    if (grille === null)
+      // ESCALADE, jamais un 0 € silencieux : la ligne naît « à qualifier » (ci-dessous) et Williams
+      // est prévenu une fois.
+      await alerteInterne({
+        jobId: `apporteur-grille-inconnue-${commande.factureCleId}-${p.apporteurId}`,
+        code: "apporteur_grille_inconnue",
+        titre: "Commission à calculer à la main : version du contrat signé inconnue",
+        message: `Une commande payée de l'entreprise SIREN ${siren} revient à un apporteur dont la version de contrat signée n'a pas de grille connue. La commission est « à qualifier » : ${MESSAGE_GRILLE_INCONNUE} (Apporteurs › Commissions).`,
+        cibleType: "FactureFormation",
+        cibleId: commande.factureCleId,
+        niveau: "critique",
+        maintenant,
+      });
     const base = {
       presentationId: p.id,
       factureId: commande.factureCleId,

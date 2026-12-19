@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // Génère src/server/content-gen/plan-365/titres-2027-donnees.ts depuis docs/contenu/titres-2027-priorite.csv.
-// Liste PRIORITAIRE lue par le générateur comme le plan 365, consommée avant lui. Cinq colonnes seulement :
-// identifiant, titre, intention, type, ordre (aucune note interne, aucun montant).
+// Liste PRIORITAIRE lue par le générateur comme le plan 365, consommée avant lui. Dix colonnes :
+// identifiant, titre, intention, type, ordre, motCle, secteur, angle, liens, registre (lot 5 de la chaîne ;
+// aucune note interne, aucun montant). `liens` : chemins « /fr/… » séparés par « | », vérifiés ici contre le code.
 // Usage : pnpm contenu:titres-2027   (le test titres-2027.spec.ts rougit si le module est périmé).
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { lireCsv } from "./plan-365-vers-ts.mjs";
+import { lireCsv, listeDe } from "./plan-365-vers-ts.mjs";
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const entree = path.join(racine, "docs/contenu/titres-2027-priorite.csv");
@@ -14,7 +15,81 @@ const sortie = path.join(racine, "src/server/content-gen/plan-365/titres-2027-do
 
 /** Les sujets prioritaires sont dus tout de suite : un jour cible passé, jamais contraignant. */
 export const JOUR_CIBLE_PRIORITE = "2026-12-01";
-const COLONNES = ["identifiant", "titre", "intention", "type", "ordre"];
+const COLONNES = [
+  "identifiant",
+  "titre",
+  "intention",
+  "type",
+  "ordre",
+  "motCle",
+  "secteur",
+  "angle",
+  "liens",
+  "registre",
+];
+
+/** Sources officielles à rechercher (libellés) pour les deux sujets d'appels d'offres : information, jamais promesse. */
+export const SOURCES_OFFICIELLES_PAR_ID = {
+  C496: [
+    "BOAMP (Bulletin officiel des annonces des marchés publics)",
+    "Profils d'acheteur des acheteurs publics",
+  ],
+  C497: [
+    "BOAMP (Bulletin officiel des annonces des marchés publics)",
+    "Profils d'acheteur des acheteurs publics",
+  ],
+};
+
+const APP = path.join(racine, "src/app/[locale]");
+
+function lireSlugs(fichier, motif) {
+  const t = fs.readFileSync(path.join(racine, fichier), "utf8");
+  return new Set([...t.matchAll(motif)].map((m) => m[1]));
+}
+
+/** Slugs de secteur client (src/content/sectors.ts), lus dans le code : jamais recopiés ici. */
+export function slugsSecteurs() {
+  return lireSlugs("src/content/sectors.ts", /^\s+slug: "([a-z_]+)",/gm);
+}
+
+/**
+ * Une page du site existe-t-elle ? Page statique = un `page.tsx` au chemin ; trois pages dynamiques
+ * sont vérifiées contre leur source (secteurs, fonctions d'automatisation, glossaire) pour que le slug existe.
+ */
+export function pageExiste(chemin) {
+  const segments = chemin
+    .replace(/^\/fr\/?/, "")
+    .split("/")
+    .filter(Boolean);
+  if (segments.length === 0) return true;
+  if (fs.existsSync(path.join(APP, ...segments, "page.tsx"))) return true;
+  const [tete, ...reste] = segments;
+  if (tete === "secteurs" && reste.length === 1) return slugsSecteurs().has(reste[0]);
+  if (tete === "implementation" && reste[0] === "par-fonction" && reste.length === 2) {
+    const t = fs.readFileSync(path.join(racine, "src/content/automatisations.ts"), "utf8");
+    return t.includes(`pathFr: "/implementation/par-fonction/${reste[1]}"`);
+  }
+  // Glossaire : la vraie source des routes est listGlossaryTermSlugs() (src/content/glossary-extension.ts, TypeScript,
+  // non importable depuis ce .mjs sans transpilation). On lit donc les mêmes fiches (glossaire-reference/*.ts) qui
+  // l'alimentent ; titres-2027.spec.ts rejoue le contrôle sur la vraie liste via listGlossaryTermSlugs.
+  if (tete === "glossaire" && reste.length === 1) {
+    const dossier = path.join(racine, "src/content/glossaire-reference");
+    return fs
+      .readdirSync(dossier)
+      .filter((f) => f.endsWith(".ts"))
+      .some((f) => fs.readFileSync(path.join(dossier, f), "utf8").includes(`slug: "${reste[0]}"`));
+  }
+  return false;
+}
+
+/** Un lien de la liste : « /fr/… », jamais /appel, /en ni le blog, vers une page qui existe. */
+export function verifierLien(id, lien) {
+  if (!/^\/fr\/[a-z0-9][a-z0-9/_-]*$/.test(lien))
+    throw new Error(`${id} : lien invalide « ${lien} »`);
+  if (/^\/fr\/(blog|appel)(\/|$)/.test(lien) || /\/appel(\/|$)/.test(lien))
+    throw new Error(`${id} : lien interdit « ${lien} »`);
+  if (!pageExiste(lien)) throw new Error(`${id} : la page « ${lien} » n'existe pas dans le code`);
+}
 
 export function construire(texteCsv) {
   const lignes = lireCsv(texteCsv.replace(/^﻿/, ""));
@@ -23,10 +98,11 @@ export function construire(texteCsv) {
   }
   const ids = new Set();
   const ordres = new Set();
+  const secteurs = slugsSecteurs();
   return lignes.slice(1).map((c, i) => {
     if (c.length !== COLONNES.length)
       throw new Error(`ligne ${i + 2} : ${c.length} colonnes (${COLONNES.length} attendues)`);
-    const [id, titre, intention, type, ordre] = c;
+    const [id, titre, intention, type, ordre, motCle, secteur, angle, liens, registre] = c;
     if (!/^C\d{3}$/.test(id)) throw new Error(`ligne ${i + 2} : identifiant invalide « ${id} »`);
     if (ids.has(id)) throw new Error(`identifiant en double : ${id}`);
     ids.add(id);
@@ -38,20 +114,34 @@ export function construire(texteCsv) {
     const n = Number(ordre);
     if (!Number.isInteger(n) || n < 1 || ordres.has(n)) throw new Error(`${id} : ordre invalide`);
     ordres.add(n);
+    if (!motCle.trim()) throw new Error(`${id} : motCle vide`);
+    if (motCle.trim().toLowerCase() === titre.trim().toLowerCase())
+      throw new Error(`${id} : motCle identique au titre`);
+    if (secteur && !secteurs.has(secteur))
+      throw new Error(`${id} : secteur inconnu « ${secteur} »`);
+    if (!angle.trim()) throw new Error(`${id} : angle vide`);
+    if (registre.trim())
+      throw new Error(`${id} : registre non vide (aucun registre avant le lot 4)`);
+    const liensInternes = listeDe(liens, "|");
+    for (const l of liensInternes) verifierLien(id, l);
+    const sourcesOfficielles = SOURCES_OFFICIELLES_PAR_ID[id];
     return {
       n,
       jourCible: JOUR_CIBLE_PRIORITE,
       id,
       question: titre,
-      motCle: titre,
+      motCle: motCle.trim(),
       intention,
       modele: type,
       cta: "diagnostic",
       cible: "PME",
-      secteurSlug: null,
+      secteurSlug: secteur || null,
       activiteSlug: null,
       titreDate: false,
       prioritaire: true,
+      angle: angle.trim(),
+      ...(liensInternes.length > 0 ? { liensInternes } : {}),
+      ...(sourcesOfficielles ? { sourcesOfficielles } : {}),
     };
   });
 }

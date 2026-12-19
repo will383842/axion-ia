@@ -29,8 +29,15 @@ export interface LigneJobVue extends LigneSujetVue {
   readonly essais: number;
   readonly essaisMax: number;
 }
+/** Job du plan que la voie API de la chaîne a reporté (visible : il repart au matin suivant). */
+export interface LigneReportChaineVue extends LigneSujetVue {
+  readonly jobId: string;
+  readonly detail: string;
+}
 export interface VuePlan365 {
   readonly jour: string;
+  /** Jobs reportés par la chaîne (`chaine_reportee`), jamais silencieux. */
+  readonly reportesVoieApi: ReadonlyArray<LigneReportChaineVue>;
   /** Dus, jamais enfilés, jour cible dépassé : partiront dans l'ordre, les plus anciens d'abord. */
   readonly reportes: ReadonlyArray<LigneReporteVue>;
   /** Interrompus, repris automatiquement et en priorité. */
@@ -57,6 +64,8 @@ export function construireVuePlan365(e: {
   readonly dejaEnfiles: ReadonlySet<string>;
   readonly remisEnJeu: ReadonlySet<string>;
   readonly maintenant: Date;
+  /** Jobs `queued` dont le message commence par `chaine_reportee` (facultatif). */
+  readonly reportesVoieApi?: ReadonlyArray<JobPlanVue>;
 }): VuePlan365 {
   const jour = jourParis(e.maintenant);
   const parId = new Map(e.plan.map((s) => [s.id, s] as const));
@@ -81,6 +90,20 @@ export function construireVuePlan365(e: {
   const parN = (a: LigneSujetVue, b: LigneSujetVue): number => a.n - b.n;
   return {
     jour,
+    reportesVoieApi: (e.reportesVoieApi ?? [])
+      .flatMap((j) => {
+        const s = parId.get(j.idSujet);
+        return s
+          ? [
+              {
+                ...ligne(s),
+                jobId: j.id,
+                detail: (j.errorMessage ?? "").replace(/^chaine_reportee:\s*/, "").slice(0, 240),
+              },
+            ]
+          : [];
+      })
+      .sort(parN),
     reportes: sujetsDus(e.plan, jour, e.dejaEnfiles, e.remisEnJeu)
       .filter((s) => s.jourCible < jour && s.prioritaire !== true)
       .map((s) => ({ ...ligne(s), joursDeRetard: ecart(s.jourCible, jour) })),

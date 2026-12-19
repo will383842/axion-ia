@@ -173,6 +173,9 @@ describe("le catalogue décrit le code réel", () => {
       "apporteur-invitation-relance",
       "cancellation-confirmed-by-user",
       "force-majeure-notice",
+      // 17/12/2026 : plus aucun e-mail de contrôle envers le client (offre de priorité).
+      "garde-client-message",
+      "garde-client-temoin",
       "newsletter-confirm-optin",
       "payment-failed",
       "payment-link",

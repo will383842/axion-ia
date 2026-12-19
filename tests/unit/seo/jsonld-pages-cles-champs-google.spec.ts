@@ -15,6 +15,7 @@ import {
 } from "@/lib/seo-content-gen-factories";
 import { buildVilleServiceJsonLdGraph } from "@/lib/seo/ville-service-jsonld";
 import { buildGrapheCollaborateur } from "@/lib/seo/collaborateur-jsonld";
+import { validerHtml } from "@/server/seo-pilotage/donnees-structurees";
 import { estIndexable, fichePublique, ficheDepuisWilliams } from "@/lib/equipe";
 
 type Noeud = Record<string, unknown>;
@@ -119,6 +120,12 @@ describe("G9 — JSON-LD des pages clés : champs requis par Google", () => {
     trouver(ns, "Service");
     trouver(ns, "FAQPage");
     verifierGoogle(ns, "accueil");
+  });
+
+  it("accueil : le validateur du HTML servi ne trouve aucune erreur (FAQPage = avertissement seul)", () => {
+    const html = `<script type="application/ld+json">${JSON.stringify(jsonLdAccueil())}</script>`;
+    const r = validerHtml(html);
+    expect(r.constats.filter((c) => c.gravite === "erreur")).toEqual([]);
   });
 
   it("article : Article et BlogPosting complets", () => {

@@ -22,23 +22,19 @@ export interface ReglageInterrupteur {
   effet: string;
 }
 
-/** Les cinq interrupteurs de la garde des demandes et de la page provisoire (liste fermée, demandée par IMP-21). */
+/** Les interrupteurs de l'offre des demandes et de la page provisoire (liste fermée, demandée par IMP-21). */
 export const INTERRUPTEURS_GARDE: readonly ReglageInterrupteur[] = [
   {
     cle: "equipe.garde_demandes",
-    libelle: "Garde des demandes",
+    libelle: "Offre de priorité sur les demandes",
     effet:
-      "Heure limite 18 h le jour même (demande reçue un jour ouvré, 9 h-16 h) ou 11 h le jour ouvré suivant ; rappel 1 h avant.",
-  },
-  {
-    cle: "equipe.garde_temoin_client",
-    libelle: "Client témoin",
-    effet: "Le client témoin de la garde est pris en compte.",
+      "Offre ouverte jusqu'à 11 h le jour même (demande reçue un jour ouvré avant 9 h), 18 h le jour même (9 h-16 h) ou 11 h le jour ouvré suivant ; « Je prends cette demande » ; sans acceptation, l'offre devient caduque et la Société s'en charge.",
   },
   {
     cle: "equipe.nouvel_arrivant",
-    libelle: "Nouvel arrivant",
-    effet: "La carte et la page équipe du nouvel arrivant sont affichées.",
+    libelle: "Vient de rejoindre",
+    effet:
+      "Mention « Vient de rejoindre Axion-IA.com » sur les cartes et la page de la personne, 60 jours après la contresignature.",
   },
   {
     cle: CLES_EQUIPE.provisoireSurCarte,

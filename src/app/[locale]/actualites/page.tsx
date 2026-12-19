@@ -18,6 +18,7 @@ import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { ArrowRight, Rss, Newspaper, ShieldCheck, CalendarClock } from "lucide-react";
 import { routing } from "@/i18n/routing";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
 import { HeroBadge } from "@/components/marketing/HeroBadge";
@@ -53,6 +54,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
   if (locale !== "fr") return { robots: { index: false, follow: false } };
+  if (await pageNouvelle("actualites", locale)) {
+    return avecApercu(
+      "actualites",
+      await (await import("./_v2027/meta-2027")).metaActualites2027(),
+    );
+  }
   const base = await buildProductMetadata({
     locale,
     path: "/actualites",
@@ -154,6 +161,10 @@ export default async function ActualitesHub({ params }: Props) {
   if (!hasLocale(routing.locales, locale)) notFound();
   if (locale !== "fr") notFound();
   setRequestLocale(locale);
+  if (await pageNouvelle("actualites", locale)) {
+    const { CorpsActualites2027 } = await import("./_v2027/Corps");
+    return <CorpsActualites2027 />;
+  }
 
   const items = await fetchPublishedNews();
 

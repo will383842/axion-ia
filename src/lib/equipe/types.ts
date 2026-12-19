@@ -84,6 +84,11 @@ export type FichePublique = Omit<FicheCollaborateur, "nomComplet" | "prenom"> & 
   initiales: string;
   /** Une ligne pour la petite fiche de la carte (l'intitulé en vigueur de la personne) ; absente sans réponse. */
   ligneCarte?: string;
+  /**
+   * Contrat contresigné depuis moins de 60 jours (règle unique : `nouvel-arrivant.ts`), calculé côté serveur.
+   * Booléen seulement : la date ne part jamais vers le navigateur. Absent = faux.
+   */
+  nouvelArrivant?: boolean;
 };
 
 export interface Lieu {

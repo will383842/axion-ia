@@ -14,9 +14,17 @@
  */
 
 import type { ZodType } from "zod";
+import { PREMIER_CONTACT } from "@/content/offre";
 
 export type RoleChaine =
-  "chercheur" | "strateg" | "collecteur" | "redacteur" | "expert" | "verificateur" | "editeur";
+  | "chercheur"
+  | "strateg"
+  | "collecteur"
+  | "redacteur"
+  | "expert"
+  | "verificateur"
+  | "editeur"
+  | "alt";
 
 export const MODELE_SONNET = "claude-sonnet-5-5";
 export const MODELE_OPUS = "claude-opus-5-5";
@@ -30,6 +38,7 @@ export const MODELES_ROLES: Readonly<Record<RoleChaine, string>> = {
   expert: MODELE_OPUS,
   verificateur: MODELE_SONNET,
   editeur: MODELE_SONNET,
+  alt: MODELE_SONNET,
 };
 
 /** Seuls modèles admis : Sonnet 5.5 et Opus 5.5 (ni Fable, ni Haiku, ni autre fournisseur). */
@@ -54,6 +63,8 @@ export const PLAFOND_ROLE_USD: Readonly<Record<RoleChaine, number>> = {
   expert: 0.6,
   verificateur: 0.8,
   editeur: 0.4,
+  /** Lot 10D : texte alternatif d'UNE image (compteur propre à l'image, jamais le contenu). */
+  alt: 0.02,
 };
 
 export class PlafondAtteintError extends Error {
@@ -270,14 +281,26 @@ export const CONSIGNE_DONNEES =
 
 /** Règles de marque (§ 9) à inscrire dans le prompt de chaque rôle. */
 export const REGLES_MARQUE_PROMPT = [
-  "Aucune ville d'implantation citée : aucun ancrage local d'Axion-IA (la formule « partout en France » est permise).",
-  "Aucun faux témoignage, aucun cas client inventé, aucun résultat chiffré attribué à Axion-IA, aucun client ni partenaire nommé.",
+  "Aucune ville d'implantation citée : aucun ancrage local d'Axion-IA.com (la formule « partout en France » est permise).",
+  "Aucun faux témoignage, aucun cas client inventé, aucun résultat chiffré attribué à Axion-IA.com, aucun client ni partenaire nommé.",
   "Aucun prix barré ni ancien prix ; aucune mention de frais de déplacement, d'hébergement ou de repas.",
   "Aucun avocat cité ni « relecture avocat ».",
   "Aucune promesse sur les marchés publics ou les appels d'offres.",
-  "Appel à l'action unique : le Diagnostic IA gratuit, sans engagement, par la page contact. Jamais de lien /appel, de Calendly, de réservation ou de paiement en ligne.",
-  "Public : toutes les organisations (TPE, PME, ETI, grands groupes, administrations et services de l'État), sans pourcentage ni priorité ; écris pour LE PUBLIC VISÉ par ce contenu et son secteur. Axion-IA s'occupe de la mise en place : ne jamais conseiller au lecteur de la faire seul.",
+  "Un seul appel à l'action par contenu (le bloc du gabarit est celui-là) : aucun lien de contact, de devis, de rendez-vous, d'inscription ou de journée IA dans le texte ; les liens d'information restent permis.",
+  `Premier pas unique : un échange avec une personne de l'équipe (${PREMIER_CONTACT}), par la page contact ; jamais l'étiquette « Diagnostic IA », jamais de durée. Jamais de lien /appel, de Calendly, de réservation ou de paiement en ligne.`,
+  "Public : toutes les organisations (TPE, PME, ETI, grands groupes, administrations et services de l'État), sans pourcentage ni priorité ; écris pour LE PUBLIC VISÉ par ce contenu et son secteur. Axion-IA.com s'occupe de la mise en place : ne jamais conseiller au lecteur de la faire seul.",
 ].join("\n- ");
+
+// Promesse d'obtenir un marché public : verbe de réussite + objet direct (déterminant, adjectif et
+// adverbe facultatifs) + marché public / appel d'offres. « Obtenir » n'est gardé que devant
+// « marché(s) public(s) » : « Obtenez les appels d'offres de votre secteur » est de la veille.
+// « Gagnez du temps sur vos appels d'offres » ou une mention informative ne déclenchent pas.
+const PROMESSE_ADVERBE = String.raw`(?:(?:plus\s+souvent|plus|davantage|enfin|toujours|syst[ée]matiquement)\s+)?`;
+const PROMESSE_OBJET = String.raw`(?:(?:d['’]|de\s+|des\s+|les\s+|vos\s+|votre\s+|notre\s+|son\s+|sa\s+|leur\s+|ce\s+|cet\s+|chaque\s+|ces\s+|tous\s+(?:les|vos)\s+|un\s+|une\s+|le\s+|l['’]|\d+\s+)(?:nouveaux?\s+|prochains?\s+|futurs?\s+|vrais?\s+|bons?\s+)?)?`;
+const PROMESSE_MARCHE_PUBLIC = new RegExp(
+  String.raw`\b(?:(?:gagne[rz]?|gagnerez|gagnons|remporte[rz]?|remporterez|remportons|d[ée]croche[rz]?|d[ée]crocherez|d[ée]crochons|r[ée]ussi(?:r|ssez|rez)|garanti(?:r|ssons|ssez))\s+${PROMESSE_ADVERBE}${PROMESSE_OBJET}(?:march[ée]s?\s+publics?|appels?\s+d['’]offres?)|(?:obten(?:ir|ez)|obtiendrez)\s+${PROMESSE_ADVERBE}${PROMESSE_OBJET}march[ée]s?\s+publics?)`,
+  "i",
+);
 
 const MOTIFS_MARQUE: ReadonlyArray<readonly [string, RegExp]> = [
   // Lettres séparées (espaces, points, tirets, insécables) ; pas de « e » final pour attraper le gentilé.
@@ -289,11 +312,49 @@ const MOTIFS_MARQUE: ReadonlyArray<readonly [string, RegExp]> = [
   ["avocat", /\bavocats?\b/i],
   ["frais_deplacement", /frais\s+de\s+(d[ée]placement|transport|h[ée]bergement|repas)/i],
   ["prix_barre", /<(s|del|strike)\b|prix\s+barr[ée]|ancien\s+prix/i],
+  // Promesse d'obtenir un marché public : verbe de réussite + objet direct (déterminant, adjectif
+  // facultatifs) + marché public / appel d'offres. « Gagnez du temps sur vos appels d'offres »
+  // ou une simple mention informative ne déclenchent pas.
+  ["promesse_marche_public", PROMESSE_MARCHE_PUBLIC],
 ];
 
 /** Détection déterministe (code, pas modèle) : rend les codes de règles de marque violées. */
 export function verifierReglesMarque(texte: string): string[] {
-  return MOTIFS_MARQUE.filter(([, motif]) => motif.test(texte)).map(([code]) => code);
+  const codes = MOTIFS_MARQUE.filter(([, motif]) => motif.test(texte)).map(([code]) => code);
+  if (compterAppelsAction(texte) > CTA_MAX) codes.push("cta_multiple");
+  return codes;
+}
+
+/** Un contenu ne porte qu'UN appel à l'action (décision de Will) ; le bloc du gabarit compte. */
+const CTA_MAX = 1;
+
+// Pages d'invitation à agir (contact, devis, rendez-vous, inscription, journée IA), segment exact,
+// avec ou sans préfixe de langue. Un lien d'information (ressource, blog, formation) ne compte pas.
+const CHEMINS_CTA = new Set([
+  "contact",
+  "demande-devis",
+  "request-quote",
+  "rendez-vous",
+  "inscription",
+  "journee-ia",
+]);
+const HOTES_SITE = new Set(["axion-ia.com", "www.axion-ia.com"]);
+
+function estLienAppelAction(href: string): boolean {
+  const h = href.trim().toLowerCase();
+  if (/^(?:mailto|tel):/.test(h)) return true;
+  const m = /^https?:\/\/([^/?#]*)/.exec(h);
+  if (m && !HOTES_SITE.has(m[1] ?? "")) return false;
+  const chemin = h.replace(/^https?:\/\/[^/?#]*/, "").split(/[?#]/)[0] ?? "";
+  const segments = chemin.split("/").filter(Boolean);
+  if (segments[0] === "fr" || segments[0] === "en") segments.shift();
+  return segments.length === 1 && CHEMINS_CTA.has(segments[0]!);
+}
+
+/** Nombre de liens (ou boutons) d'invitation à agir dans un fragment HTML. */
+export function compterAppelsAction(html: string): number {
+  const liens = hrefsDe(html).filter(estLienAppelAction).length;
+  return liens + (html.match(/<button(?=[\s/>])/gi)?.length ?? 0);
 }
 
 /**

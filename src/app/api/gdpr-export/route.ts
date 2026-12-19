@@ -45,6 +45,7 @@ import {
   NOTICE_EXCLUSIONS_DOSSIER,
 } from "@/lib/rgpd-dossier-client";
 import { exporterReseauApporteurPour } from "@/lib/rgpd-reseau-apporteur";
+import { exporterDemandesGardePour } from "@/server/equipe/demandes/export-client";
 import { exporterGuideReseauPour } from "@/lib/rgpd-guide-reseau";
 import { exporterFormateurIndependantPour } from "@/lib/rgpd-formateur-independant";
 import { exporterAvisPour } from "@/lib/rgpd-avis";
@@ -295,6 +296,13 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   // Page « Recevoir le guide » (lot S2) : le contact laissé depuis un réseau, prénom déchiffré.
   const guideReseau = await exporterGuideReseauPour(email);
   avertissements.push(...guideReseau.avertissements);
+
+  // RGPD C3 : ce que le régime « garde » des demandes écrit sur la personne (heure de l'appel déclaré, e-mail
+  // témoin, créneau, « rien reçu »). Ni vérification, ni dérogation, ni apporteur : notes internes et tiers.
+  const demandesGarde = await ouAvertir(
+    "demandesGarde",
+    exporterDemandesGardePour(submissions.map((s) => s.id)),
+  );
 
   // Réseau d'apporteurs (2026-10-05) : le dossier de l'apporteur, ou qui a présenté la personne.
   const reseauApporteurs = await exporterReseauApporteurPour(email);
@@ -710,6 +718,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     arriveesRendezVous,
     guideReseau: { contacts: guideReseau.contacts, origines: guideReseau.origines },
     reseauApporteurs,
+    /** Le suivi de vos demandes écrites depuis la page d'un collaborateur (dates d'appel, créneau, réponses). */
+    demandesGarde,
     /** Votre fiche « Équipe » (page demandée depuis l'espace apporteur), si vous en avez une. */
     fichesEquipe,
     /** L'historique de vos photos (états, motifs, dates), sans les fichiers. */

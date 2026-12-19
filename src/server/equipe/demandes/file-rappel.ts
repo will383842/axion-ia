@@ -3,7 +3,12 @@
 // L'état de chaque carte se CALCULE (`etatRappel`) : rien n'est stocké. Les durées affichées sont
 // celles d'Axion-IA.com (reste de la fenêtre offerte, durée de son tour). Aucun envoi, aucune
 // alerte hors console.
-import { etatRappel, type LigneRappel, type MotifReprise } from "@/lib/equipe/etat-rappel";
+import {
+  etatRappel,
+  LIBELLES_MOTIF_ARRET,
+  type LigneRappel,
+  type MotifReprise,
+} from "@/lib/equipe/etat-rappel";
 import { libelleDureeOuvree } from "@/lib/equipe/libelles-duree";
 import { ajouterJoursOuvres } from "@/lib/jours-ouvres";
 import { minutesOuvreesEntre } from "@/lib/heures-ouvrees";
@@ -58,17 +63,6 @@ const PRESENTATION: Record<PhaseCarte, { picto: Picto; ton: Ton }> = {
   relance: { picto: "enveloppe", ton: "neutral" },
   rappele: { picto: "coche", ton: "success" },
   termine: { picto: "drapeau", ton: "neutral" },
-};
-
-const MOTIFS_ARRET: Record<string, string> = {
-  archivee: "demande archivée",
-  opposition: "opposition",
-  repondu_ailleurs: "répondu ailleurs",
-  joint: "client joint",
-  visio: "visio réservée",
-  rappele: "client rappelé",
-  close: "demande close",
-  retenu: "adresse retenue",
 };
 
 function parisJour(d: Date): string {
@@ -159,7 +153,9 @@ export function construireCarte(e: EntreeCarte, maintenant: Date): CarteRappel {
         etiquette = `Terminé · ${i}`;
       } else if (s.motifFin === "relances_finies") etiquette = "Terminé · relances finies";
       else {
-        const m = MOTIFS_ARRET[l.relancesMotif ?? ""] ?? "motif non noté";
+        const m =
+          (LIBELLES_MOTIF_ARRET as Record<string, string>)[l.relancesMotif ?? ""] ??
+          "motif non noté";
         etiquette = `Terminé · relances arrêtées (${m})`;
       }
       tri = -e.recueAt.getTime();

@@ -37,6 +37,7 @@ import { resolvePriceTokensDeep } from "@/content/pricing-tokens";
 import { FAQ_CATEGORIES } from "@/content/faq-categories";
 import { FAQ_CATEGORY_ICONS, FAQ_CATEGORY_ICON_FALLBACK } from "@/content/faq-category-icons";
 import { neutraliserSelonInterrupteur } from "@/components/qualiopi/affirmations-en-base";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -50,6 +51,11 @@ export const revalidate = 3600;
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  // Refonte 2027 : version nouvelle seulement si la clé vaut « nouvelle », ou en aperçu admin (noindex).
+  if (await pageNouvelle("faq", locale)) {
+    const { metaHub } = await import("./_v2027/meta-2027");
+    return avecApercu("faq", await metaHub());
+  }
   const meta = await buildProductMetadata({
     locale,
     path: "/faq",
@@ -79,6 +85,11 @@ export default async function FaqPage({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  // Refonte 2027 : nouveau corps (serveur seulement, corpus 2027, aucune lecture en base). L'ancien code suit, inchangé.
+  if (await pageNouvelle("faq", locale)) {
+    const { CorpsHub2027 } = await import("./_v2027/CorpsHub");
+    return <CorpsHub2027 />;
+  }
   const loc = locale as Locale;
   const isFr = loc === "fr";
 

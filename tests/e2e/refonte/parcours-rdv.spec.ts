@@ -1,0 +1,189 @@
+import { test, expect, type Page } from "@playwright/test";
+
+import { activerApercu, axeSansErreur, eteindreApercu, verifierLiensDuMain } from "./outils";
+
+/**
+ * Parcours de rendez-vous v2027 (écran 1 et porte 2) : aperçu admin (cookie d'aperçu, projet `chromium` seulement :
+ * cookie `Secure`). Aperçu éteint : aucune trace de la nouvelle version, la porte 2 est un 404.
+ *
+ * ⛔ AUCUNE réservation, AUCUN formulaire envoyé : en CI le jeton Calendly est absent (module inerte, créneaux
+ * indisponibles, `RESERVATION_DIRECTE_ACTIVE` éteint) ; le formulaire, le champ piège et la confirmation sont couverts
+ * par les tests unitaires avec un FAUX Calendly (`l-action-accepte-les-deux-formes.spec.ts`, décision D7).
+ */
+const LARGEURS = [
+  { l: 360, h: 740 }, // Galaxy S
+  { l: 375, h: 667 }, // iPhone SE
+  { l: 390, h: 844 },
+  { l: 768, h: 1024 },
+  { l: 1440, h: 900 },
+] as const;
+
+const PAGES = [
+  { chemin: "/fr/appel", h1: "Réserver un appel" },
+  { chemin: "/fr/appel/demande-diagnostic", h1: "Décrivez d’abord votre besoin" },
+] as const;
+
+async function controles(page: Page) {
+  const deborde = await page.evaluate(
+    () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+  );
+  expect(deborde).toBe(false);
+
+  const petits = await page.evaluate(() => {
+    const trop: string[] = [];
+    for (const el of document.querySelectorAll<HTMLElement>(
+      ".p27 :is(p,li,a,span,b,strong,summary,small,label,legend,button)",
+    )) {
+      if (!el.offsetParent) continue;
+      const aTexte = [...el.childNodes].some(
+        (n) => n.nodeType === 3 && (n.textContent ?? "").trim().length > 0,
+      );
+      if (!aTexte) continue;
+      const px = parseFloat(getComputedStyle(el).fontSize);
+      if (px < 16) trop.push(`${el.tagName}.${el.className} ${px}px`);
+    }
+    return trop.slice(0, 5);
+  });
+  expect(petits).toEqual([]);
+
+  // Cibles tactiles : chaque lien et bouton visible du corps fait au moins 44 px de haut.
+  const basses = await page.evaluate(() =>
+    [
+      ...document.querySelectorAll<HTMLElement>(
+        ".p27 :is(a.rd-porte,a.rd-creneau,a.rd-bouton,button,summary)",
+      ),
+    ]
+      .filter((e) => e.offsetParent)
+      .filter((e) => e.getBoundingClientRect().height < 44)
+      .map((e) => `${e.tagName}.${e.className}`)
+      .slice(0, 5),
+  );
+  expect(basses).toEqual([]);
+}
+
+test.describe("Parcours de rendez-vous v2027, aperçu éteint", () => {
+  test("/fr/appel : le public reçoit l'ancienne page", async ({ page }) => {
+    const r = await page.goto("/fr/appel");
+    expect(r?.ok()).toBe(true);
+    const html = await page.content();
+    expect(html).not.toContain('data-refonte="2027"');
+    expect(html).not.toContain("/refonte/pages/appel.css");
+    expect(html).not.toContain("/refonte/socle-2027.css");
+  });
+
+  test("/fr/appel/demande-diagnostic : 404 tant que la nouvelle version n'est pas rendue", async ({
+    page,
+  }) => {
+    const r = await page.goto("/fr/appel/demande-diagnostic");
+    expect(r?.status()).toBe(404);
+  });
+
+  test("/fr/appel?rdv=demande-diagnostic reste l'ancienne page", async ({ page }) => {
+    const r = await page.goto("/fr/appel?rdv=demande-diagnostic");
+    expect(r?.ok()).toBe(true);
+    expect(await page.content()).not.toContain('data-refonte="2027"');
+  });
+});
+
+test.describe("Parcours de rendez-vous v2027, aperçu allumé", () => {
+  test.skip(({ browserName }) => browserName !== "chromium", "cookie d'aperçu Secure : chromium");
+
+  for (const p of PAGES) {
+    for (const { l, h } of LARGEURS) {
+      test(`${p.chemin} à ${l} px : H1, noindex, 0 erreur console, pas de débordement, texte ≥ 16 px, cibles ≥ 44 px`, async ({
+        page,
+      }) => {
+        const erreurs: string[] = [];
+        page.on("pageerror", (e) => erreurs.push(e.message));
+        page.on("console", (m) => {
+          if (m.type() === "error" && !/favicon|Failed to load resource/.test(m.text()))
+            erreurs.push(m.text());
+        });
+
+        await activerApercu(page);
+        await page.setViewportSize({ width: l, height: h });
+        const r = await page.goto(p.chemin);
+        expect(r?.ok()).toBe(true);
+
+        await expect(page.locator('[data-refonte="2027"][data-page="appel"]')).toHaveCount(1);
+        await expect(page.locator("h1")).toHaveCount(1);
+        await expect(page.locator("h1")).toContainText(p.h1);
+        await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+        // Aiguillage et deux portes visibles.
+        for (const lien of ["Nous rejoindre", "Contact presse", "Votre espace", "Nous écrire"])
+          await expect(page.getByRole("link", { name: lien }).first()).toBeVisible();
+        await expect(page.locator("a.rd-porte")).toHaveCount(2);
+        await controles(page);
+
+        const feuille = await page.evaluate(() =>
+          [...document.styleSheets].some(
+            (s) => (s.href ?? "").includes("/appel.css") && s.cssRules.length > 0,
+          ),
+        );
+        expect(feuille).toBe(true);
+
+        if (l === 390 || l === 1440) {
+          await axeSansErreur(page);
+          // Les liens ne dépendent pas de la largeur : contrôle une seule fois (390).
+          if (l === 390) await verifierLiensDuMain(page);
+        }
+        expect(erreurs).toEqual([]);
+      });
+    }
+  }
+
+  test("sans jeton Calendly (CI) : « Écrivez-nous », aucun créneau, aucune iframe, rien ne part chez Calendly", async ({
+    page,
+  }) => {
+    const appelsCalendly: string[] = [];
+    page.on("request", (rq) => {
+      if (/calendly\.com/.test(rq.url())) appelsCalendly.push(rq.url());
+    });
+    await activerApercu(page);
+    await page.goto("/fr/appel");
+    if ((await page.locator("a.rd-creneau").count()) === 0) {
+      await expect(page.getByText("Les créneaux ne s’affichent pas pour le moment.")).toBeVisible();
+      await expect(
+        page.locator("main").getByRole("link", { name: "Nous écrire" }).first(),
+      ).toHaveAttribute("href", "/fr/contact");
+    }
+    await expect(page.locator("iframe")).toHaveCount(0);
+    expect(appelsCalendly).toEqual([]);
+  });
+
+  test("la porte 2 s'ouvre depuis la porte 1 (lien), sans rien réserver", async ({ page }) => {
+    await activerApercu(page);
+    await page.goto("/fr/appel");
+    await page.locator('a.rd-porte[data-porte="demande-diagnostic"]').click();
+    await expect(page).toHaveURL(/\/fr\/appel\/demande-diagnostic/);
+    await expect(page.locator("h1")).toContainText("Décrivez d’abord votre besoin");
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/fr\/appel$/);
+  });
+
+  test("écran 2 sans réservation directe : retour au calendrier, jamais un formulaire vide", async ({
+    page,
+  }) => {
+    await activerApercu(page);
+    const futur = new Date(Date.now() + 3 * 86_400_000).toISOString();
+    await page.goto(`/fr/appel/reserver?debut=${encodeURIComponent(futur)}&rdv=diagnostic`);
+    // `RESERVATION_DIRECTE_ACTIVE` est éteint en CI : l'écran 2 renvoie au calendrier.
+    if (await page.locator("form.rd-form").count()) {
+      await expect(page.locator("h1")).toContainText("Vos coordonnées");
+      await expect(page.locator('input[name="entreprise"]')).toHaveAttribute("required", "");
+      await expect(page.locator('input[name="telephone"]')).toHaveAttribute("required", "");
+      await expect(page.locator('textarea[name="un_mot"]')).toHaveAttribute("maxlength", "500");
+    } else {
+      expect(page.url()).toMatch(/\/fr\/appel/);
+    }
+    await eteindreApercu(page);
+  });
+
+  test("confirmation « en cours de vérification » inchangée (aucun appel extérieur)", async ({
+    page,
+  }) => {
+    await activerApercu(page);
+    await page.goto("/fr/appel/confirme?incertain=1");
+    await expect(page.locator('[data-refonte="2027"]')).toHaveCount(0);
+    await eteindreApercu(page);
+  });
+});

@@ -10,63 +10,134 @@ const base: GardeEspace = {
   promesseClientAt: new Date("2026-12-16T18:00:00Z"),
   rappelPersonneAt: null,
   rappelPersonneIssue: null,
-  secondEssaiAvantAt: null,
-  secondEssaiAt: null,
-  secondEssaiIssue: null,
   repriseAt: null,
   repriseMotif: null,
-  verification: null,
-  derogationAt: null,
-  declarableLe: null,
 };
 const recue = new Date("2026-12-16T09:05:00Z"); // 10 h 05 Paris
 
 describe("vueCarteGarde", () => {
-  it("gardée : heure limite, temps restant, jauge, boutons", () => {
+  it("offre en cours : heure limite, bouton, frise au point 1", () => {
     const v = vueCarteGarde(base, recue, new Date("2026-12-16T13:45:00Z"), true);
     expect(v.etat).toBe("GARDEE");
     expect(v.limite).toBe("18 h 00");
-    expect(v.restant).toBe("3 h 15");
     expect(v.pointFrise).toBe(1);
     expect(v.boutons).toBe(true);
-    expect(v.pourcentRestant).toBeGreaterThan(0);
-    expect(v.pourcentRestant).toBeLessThan(100);
   });
-  it("heure passée : plus de bouton, plus de compte à rebours", () => {
+  it("un DOUBLON (sans promesse client) : ni heure limite ni bouton", () => {
+    const v = vueCarteGarde(
+      { ...base, promesseClientAt: null },
+      recue,
+      new Date("2026-12-16T13:45:00Z"),
+      true,
+    );
+    expect(v.etat).toBe("GARDEE");
+    expect(v.limite).toBeNull();
+    expect(v.boutons).toBe(false);
+  });
+  it("limite un autre jour : le jour est nommé", () => {
+    const g = { ...base, gardeJusquAt: new Date("2026-12-17T10:00:00Z") }; // 11 h Paris, lendemain
+    expect(vueCarteGarde(g, recue, new Date("2026-12-16T13:45:00Z"), true).limite).toBe(
+      "demain 11 h 00",
+    );
+  });
+  it("heure passée : plus de bouton, plus de limite", () => {
     const v = vueCarteGarde(base, recue, new Date("2026-12-16T17:00:00Z"), true);
     expect(v.boutons).toBe(false);
-    expect(v.restant).toBeNull();
+    expect(v.limite).toBeNull();
   });
   it("en console (lecture seule) : jamais de bouton", () => {
     expect(vueCarteGarde(base, recue, new Date("2026-12-16T13:00:00Z"), false).boutons).toBe(false);
   });
-  it("réservée : point 3 de la frise, réservation de 60 jours depuis la réception", () => {
+  it("acceptée : point 2, réservation de 60 jours depuis l'ACCEPTATION (avenant [X].4), pas depuis la réception", () => {
     const g = {
       ...base,
       rappelPersonneAt: new Date("2026-12-16T13:00:00Z"),
-      rappelPersonneIssue: "joint",
+      rappelPersonneIssue: "acceptee",
     };
     const v = vueCarteGarde(g, recue, new Date("2026-12-16T14:00:00Z"), true);
     expect(v.etat).toBe("RESERVEE");
     expect(v.pointFrise).toBe(2);
     expect(v.boutons).toBe(false);
-    expect(v.reserveeJusqua?.toISOString().slice(0, 10)).toBe("2027-02-14");
-  });
-  it("message laissé : état dédié", () => {
-    const g = {
-      ...base,
-      rappelPersonneAt: new Date("2026-12-16T13:00:00Z"),
-      rappelPersonneIssue: "message_laisse",
-    };
-    expect(vueCarteGarde(g, recue, new Date("2026-12-16T14:00:00Z"), true).etat).toBe(
-      "RESERVEE_MESSAGE",
+    // Acceptée le 16/12 : le 16/12 est le jour 1, la réservation va jusqu'à la fin du 13/02/2027 (Paris).
+    expect(v.reserveeJusqua?.toISOString().slice(0, 10)).toBe("2027-02-13");
+    // Reçue le 10/12 mais acceptée le 16/12 : la date de fin ne bouge pas avec la réception.
+    const tot = vueCarteGarde(
+      g,
+      new Date("2026-12-10T09:00:00Z"),
+      new Date("2026-12-16T14:00:00Z"),
+      true,
     );
+    expect(tot.reserveeJusqua?.getTime()).toBe(v.reserveeJusqua?.getTime());
   });
-  it("reprise : aucune frise, aucun bouton", () => {
+  it("offre caduque : aucune frise, aucun bouton", () => {
     const g = { ...base, repriseAt: base.gardeJusquAt, repriseMotif: "garde_echue" };
     const v = vueCarteGarde(g, recue, new Date("2026-12-16T18:30:00Z"), true);
     expect(v.etat).toBe("REPRISE");
     expect(v.pointFrise).toBeNull();
     expect(v.boutons).toBe(false);
+  });
+
+  // Verdict n° 2, B2 : « SIRET à trouver » se déduit de l'absence de SIREN, pas de l'absence de présentation.
+  describe("B2 : SIRET à trouver ou déjà réservée", () => {
+    const acceptee = {
+      ...base,
+      rappelPersonneAt: new Date("2026-12-16T13:00:00Z"),
+      rappelPersonneIssue: "acceptee",
+    };
+    const maintenant = new Date("2026-12-16T14:00:00Z");
+
+    it("sans SIREN : « SIRET à trouver », jamais « réservée »", () => {
+      const v = vueCarteGarde(
+        { ...acceptee, siren: null, presentationId: null },
+        recue,
+        maintenant,
+        true,
+      );
+      expect(v.siretATrouver).toBe(true);
+      expect(v.dejaReservee).toBe(false);
+      expect(v.reserveeJusqua).toBeNull();
+    });
+
+    it("C1 : `siren` OMIS (champ facultatif de LigneGarde) vaut « absent » : SIRET à trouver, pas « déjà réservée »", () => {
+      const { siren: _omis, ...sansSiren } = { ...acceptee, siren: null, presentationId: null };
+      const v = vueCarteGarde(sansSiren, recue, maintenant, true);
+      expect(v.siretATrouver).toBe(true);
+      expect(v.dejaReservee).toBe(false);
+    });
+
+    it("SIREN connu mais demande non rattachée (déjà réservée par l'apporteur) : PAS « SIRET à trouver »", () => {
+      const v = vueCarteGarde(
+        { ...acceptee, siren: "123456789", presentationId: null },
+        recue,
+        maintenant,
+        true,
+      );
+      expect(v.siretATrouver).toBe(false);
+      expect(v.dejaReservee).toBe(true);
+      expect(v.reserveeJusqua).toBeNull();
+    });
+
+    it("SIREN connu et présentation rattachée : date de réservation, ni l'un ni l'autre", () => {
+      const v = vueCarteGarde(
+        { ...acceptee, siren: "123456789", presentationId: "p1" },
+        recue,
+        maintenant,
+        true,
+      );
+      expect(v.siretATrouver).toBe(false);
+      expect(v.dejaReservee).toBe(false);
+      expect(v.reserveeJusqua?.toISOString().slice(0, 10)).toBe("2027-02-13");
+    });
+
+    it("hors acceptation : aucun des deux", () => {
+      const v = vueCarteGarde(
+        { ...base, siren: null, presentationId: null },
+        recue,
+        maintenant,
+        true,
+      );
+      expect(v.siretATrouver).toBe(false);
+      expect(v.dejaReservee).toBe(false);
+    });
   });
 });
