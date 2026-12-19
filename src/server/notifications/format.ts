@@ -1093,9 +1093,15 @@ export function lignesContactReplied(
 ): string[] {
   const recue = dateValide(p.recueLe);
   const reponse = dateValide(p.receivedAt);
+  const avant = p.pasRappelerAvant ? dateValide(p.pasRappelerAvant) : null;
   return [
     `Demande : ${p.typeDemande ?? "non précisée"}${recue ? `, reçue le ${jourMoisParis(recue)}` : ""}`,
     p.etat === "client" ? "Client" : "Prospect",
+    ...(avant
+      ? [
+          `Une option d'appel est en cours : ne pas rappeler avant le ${jourMoisParis(avant)} à ${heureParis(avant)}.`,
+        ]
+      : []),
     reponse
       ? `Réponse reçue le ${jourMoisParis(reponse)} à ${heureParis(reponse)}`
       : "Réponse reçue",
