@@ -45,6 +45,7 @@ import { getBrandVoiceForContentType } from "../brand/brand-voice";
 import { consigneLisibiliteV2 } from "../brand/consigne-lisibilite";
 import { avecConsigneConviction } from "../brand/guide-conviction";
 import { consigneAngle } from "../brand/positionnement";
+import { avecConsigneContenuUtile, consigneContenuUtile } from "../brand/consigne-contenu-utile";
 import { REGLE_CHIFFRES_SOURCES, sectionChiffresVerifies } from "../kb/chiffres-verifies";
 import { pickInternalExpert, buildExpertQuote } from "../brand/expert-bank";
 import { computeReadabilityFr, readabilityFitScore } from "../quality/readability";
@@ -142,6 +143,12 @@ export interface V7Phase8GeneratorConfig {
   /** CTA href recommandé. */
   readonly recommendedCtaHref: string;
   readonly recommendedCtaLabel: string;
+  /**
+   * Consigne « contenu utile » : « corps » (questions de dirigeants, tableau, calcul en heures,
+   * prix par le jeton) pour un long article ; « questions » pour un format court ; absent = aucune
+   * (types exclus avec leur raison dans `consigne-contenu-utile-registre.spec.ts`).
+   */
+  readonly consigneContenuUtile?: "corps" | "questions";
 }
 
 interface ParsedOutput {
@@ -229,11 +236,17 @@ export async function runV7Phase8Pipeline(
 
   // PH3b — augmentation pain-matrix + ancrage local APPENDUE APRÈS la brand-voice
   // (jamais en remplacement). No-op (chaîne vide) si flag QUALITY_PROFILES_ENABLED OFF.
-  const systemPromptWithBrandVoice = composerSystemPromptPhase8(
+  const systemPromptBase = composerSystemPromptPhase8(
     config.systemPromptOverride,
     config.contentTypeSlug,
     `${buildPh3PromptAugmentation(input)}${consigneJourneeIA(input.primaryKeyword, ...(input.secondaryKeywords ?? []), input.rssItemTitle, input.rssItemSummary)}`,
   );
+  const systemPromptWithBrandVoice = config.consigneContenuUtile
+    ? avecConsigneContenuUtile(systemPromptBase, config.consigneContenuUtile)
+    : systemPromptBase;
+  const blocContenuUtile = config.consigneContenuUtile
+    ? `${consigneContenuUtile(config.consigneContenuUtile)}\n\n`
+    : "";
 
   let bestParsed: ParsedOutput | null = null;
   let bestScore = -1;
@@ -299,7 +312,7 @@ label : ${config.recommendedCtaLabel}
 - "expertTake": 1 à 2 phrases = prise de position d'expert (perspective/insight concret), SANS statistique inventée, signée par l'expert nommé ci-dessus.
 
 ${consigneAngle(input.jobId)}
-${sectionChiffresVerifies()}## Output attendu (JSON strict, sans balise markdown)
+${sectionChiffresVerifies()}${blocContenuUtile}## Output attendu (JSON strict, sans balise markdown)
 { title, metaTitle, metaDescription, slug, directAnswer, bodyHtml, faq:[{q,a}×6-8], tags:[string×4-8], keyTakeaway, expertTake }`;
 
     lastPromptHash = hashPrompt(systemPromptWithBrandVoice + userPrompt);

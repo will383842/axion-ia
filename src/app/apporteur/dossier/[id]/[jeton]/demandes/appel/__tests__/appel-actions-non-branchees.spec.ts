@@ -1,17 +1,22 @@
 import { execFileSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
 
-// Ces trois fichiers ne sont importés par aucune page tant que la PR de branchement n'existe pas.
+// Ces trois fichiers ne sont importés que par la carte branchée (`CarteAppelEspace`) et par ce qui lit ?fait= / ?refus=.
 const FICHIERS = ["appel-actions", "gestes", "lecture-resultat"];
 const DOSSIER = "demandes/appel/";
 const RACINE = "src/app/apporteur/dossier/[id]/[jeton]/";
 const PERMIS: Record<string, string[]> = {
-  "appel-actions": [],
+  "appel-actions": ["demandes/CarteAppelEspace.tsx"],
   gestes: [`${DOSSIER}appel-actions.ts`],
-  "lecture-resultat": [],
+  "lecture-resultat": [
+    "demandes/CarteAppelEspace.tsx",
+    "demandes/page.tsx",
+    "demandes/VueDemandes.tsx",
+    "_v10/VueDemandesV10.tsx",
+  ],
 };
 
-describe("gestes de la carte appel : non branchés", () => {
+describe("gestes de la carte appel : branchés seulement où il faut", () => {
   for (const f of FICHIERS) {
     it(`${f} n'est importé que par ce qui est permis (aucune page, aucun composant)`, () => {
       const chercher = (motif: string, dossier: string): string => {

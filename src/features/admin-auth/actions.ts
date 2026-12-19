@@ -9,19 +9,24 @@
 import { redirect } from "next/navigation";
 import { signIn, signOut, auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
-import { generate2FASecret } from "@/lib/auth-2fa";
-import { chiffrerSecret2FA, verifierCode2FAStocke } from "@/lib/auth-2fa-secret";
+import QRCode from "qrcode";
+import { generate2FASecret, otpauthUri } from "@/lib/auth-2fa";
+import { chiffrerSecret2FA, lireSecret2FA, verifierCode2FAStocke } from "@/lib/auth-2fa-secret";
 import { verifyPasswordSafe } from "@/lib/auth-password";
-import { consulterRateLimit, enregistrerTentative } from "@/lib/rate-limit";
+import { checkRateLimit, consulterRateLimit, enregistrerTentative } from "@/lib/rate-limit";
 import {
   LIMITE_CONNEXION_COMPTE,
+  LIMITE_CONFIRMATION_2FA,
   LIMITE_CONNEXION_IP,
+  cleConfirmation2FA,
   cleConnexionCompte,
   cleConnexionIp,
 } from "@/lib/limites-connexion-admin";
 import { getClientIp } from "@/lib/client-ip";
 import { signInSchema, setup2FASchema, disable2FASchema } from "@/lib/schemas/auth";
 import { adminPath } from "@/lib/admin-path";
+
+const MSG_ETAT_MODIFIE = "État du compte modifié, rechargez la page.";
 
 // ============================================================
 // signInAction — login email + password + (optionnel) TOTP
@@ -175,37 +180,66 @@ export async function signOutAction(): Promise<void> {
 // ============================================================
 
 export type Setup2FAStartState =
-  { ok: true; secret: string; otpauthUrl: string } | { ok: false; error: string };
+  { ok: true; secret: string; otpauthUrl: string; qrSvg: string } | { ok: false; error: string };
 
 export async function setup2FAStartAction(): Promise<Setup2FAStartState> {
   const session = await auth();
   if (!session?.user?.id) return { ok: false, error: "Session expirée." };
+  const adminUserId = session.user.id;
 
-  // Sprint 15 fix Fork 3 W6-3 : tx atomique + log activity pour tracer
-  // les races (2 tabs simultanes generent secret en parallele).
+  // Le secret en attente est RÉUTILISÉ à la réouverture ; il n'est régénéré
+  // que s'il est absent ou illisible. L'écriture est conditionnée à la valeur
+  // lue (deux onglets ne s'écrasent pas), puis on relit : c'est la valeur en
+  // base qui est affichée.
   const result = await prisma.$transaction(async (tx) => {
     const user = await tx.adminUser.findUnique({
-      where: { id: session.user.id },
-      select: { email: true, twoFactorEnabled: true },
+      where: { id: adminUserId },
+      select: { email: true, status: true, twoFactorEnabled: true, twoFactorSecret: true },
     });
-    if (!user) return { ok: false as const, error: "Utilisateur introuvable." };
+    if (!user || user.status !== "active")
+      return { ok: false as const, error: "Utilisateur introuvable." };
     if (user.twoFactorEnabled) return { ok: false as const, error: "2FA déjà activée." };
 
-    const { secret, otpauthUrl } = generate2FASecret(user.email);
-    await tx.adminUser.update({
-      where: { id: session.user.id },
-      data: { twoFactorSecret: chiffrerSecret2FA(session.user.id, secret) },
-    });
-    await tx.activityLog.create({
-      data: {
-        adminUserId: session.user.id,
-        action: "auth.2fa.setup_started",
-        ipAddress: await getClientIp(),
-      },
-    });
-    return { ok: true as const, secret, otpauthUrl };
+    let secret = lireSecret2FA(adminUserId, user.twoFactorSecret);
+    if (!secret) {
+      const neuf = generate2FASecret(user.email).secret;
+      const ecrit = await tx.adminUser.updateMany({
+        where: {
+          id: adminUserId,
+          status: "active",
+          twoFactorEnabled: false,
+          twoFactorSecret: user.twoFactorSecret ?? null,
+        },
+        data: { twoFactorSecret: chiffrerSecret2FA(adminUserId, neuf) },
+      });
+      const relu = await tx.adminUser.findUnique({
+        where: { id: adminUserId },
+        select: { twoFactorSecret: true, twoFactorEnabled: true },
+      });
+      if (relu?.twoFactorEnabled) return { ok: false as const, error: "2FA déjà activée." };
+      secret = lireSecret2FA(adminUserId, relu?.twoFactorSecret);
+      if (!secret) return { ok: false as const, error: "Préparation impossible, réessayez." };
+      if (ecrit.count > 0 && secret === neuf) {
+        await tx.activityLog.create({
+          data: {
+            adminUserId,
+            action: "auth.2fa.setup_started",
+            ipAddress: await getClientIp(),
+          },
+        });
+      }
+    }
+    return { ok: true as const, secret, email: user.email };
   });
-  return result;
+  if (!result.ok) return result;
+
+  const otpauthUrl = otpauthUri(result.email, result.secret);
+  const qrSvg = await QRCode.toString(otpauthUrl, {
+    type: "svg",
+    margin: 2,
+    errorCorrectionLevel: "M",
+  });
+  return { ok: true, secret: result.secret, otpauthUrl, qrSvg };
 }
 
 // ============================================================
@@ -221,14 +255,31 @@ export async function setup2FAConfirmAction(
   const session = await auth();
   if (!session?.user?.id) return { ok: false, error: "Session expirée." };
 
+  // 10 essais par 15 minutes et par compte, comptés avant toute lecture du
+  // code. Compteur muet : on refuse, et on le dit.
+  const limite = await checkRateLimit(cleConfirmation2FA(session.user.id), LIMITE_CONFIRMATION_2FA);
+  if (!limite.allowed) {
+    return {
+      ok: false,
+      error: limite.panne
+        ? "Vérification momentanément indisponible. Réessayez dans quelques minutes."
+        : "Trop de tentatives. Réessayez dans 15 minutes.",
+    };
+  }
+
   const parsed = setup2FASchema.safeParse({ code: formData.get("code") });
   if (!parsed.success) return { ok: false, error: "Code invalide." };
 
   const user = await prisma.adminUser.findUnique({
     where: { id: session.user.id },
-    select: { twoFactorSecret: true, twoFactorEnabled: true },
+    select: { twoFactorSecret: true, twoFactorEnabled: true, status: true },
   });
-  if (!user?.twoFactorSecret) return { ok: false, error: "Setup 2FA non initialisé." };
+  if (!user || user.status !== "active") return { ok: false, error: "Utilisateur introuvable." };
+  if (!user.twoFactorSecret)
+    return {
+      ok: false,
+      error: "Ouvrez d'abord la page d'activation pour obtenir votre code QR, puis réessayez.",
+    };
   if (user.twoFactorEnabled) return { ok: false, error: "2FA déjà activée." };
 
   const verification = verifierCode2FAStocke(
@@ -240,25 +291,31 @@ export async function setup2FAConfirmAction(
     return { ok: false, error: "Code 2FA incorrect." };
   }
 
-  // Sprint 15 fix Fork 3 W5-3 : atomique update + activity log dans une tx
+  // Écriture conditionnée à l'état lu : un seul des deux envois simultanés
+  // active le compte et écrit le journal, l'autre est refusé.
+  const adminUserId = session.user.id;
   const ip = await getClientIp();
-  await prisma.$transaction([
-    prisma.adminUser.update({
-      where: { id: session.user.id },
+  const active = await prisma.$transaction(async (tx) => {
+    const ecrit = await tx.adminUser.updateMany({
+      where: {
+        id: adminUserId,
+        status: "active",
+        twoFactorEnabled: false,
+        twoFactorSecret: user.twoFactorSecret,
+      },
       data: {
         twoFactorEnabled: true,
         twoFactorVerified: true,
         ...(verification.aReecrire ? { twoFactorSecret: verification.aReecrire } : {}),
       },
-    }),
-    prisma.activityLog.create({
-      data: {
-        adminUserId: session.user.id,
-        action: "auth.2fa.enabled",
-        ipAddress: ip,
-      },
-    }),
-  ]);
+    });
+    if (ecrit.count === 0) return false;
+    await tx.activityLog.create({
+      data: { adminUserId, action: "auth.2fa.enabled", ipAddress: ip },
+    });
+    return true;
+  });
+  if (!active) return { ok: false, error: MSG_ETAT_MODIFIE };
 
   return { ok: true };
 }
@@ -284,9 +341,18 @@ export async function disable2FAAction(
 
   const user = await prisma.adminUser.findUnique({
     where: { id: session.user.id },
-    select: { passwordHash: true, twoFactorSecret: true, role: true },
+    select: {
+      passwordHash: true,
+      twoFactorSecret: true,
+      twoFactorEnabled: true,
+      status: true,
+      role: true,
+    },
   });
-  if (!user?.twoFactorSecret) return { ok: false, error: "2FA non activée." };
+  if (!user || user.status !== "active") return { ok: false, error: MSG_ETAT_MODIFIE };
+  if (!user.twoFactorSecret || !user.twoFactorEnabled) {
+    return { ok: false, error: "2FA non activée." };
+  }
 
   // Sprint Notif Infra fix 2026-05-27 — Will a désactivé l'enforcement 2FA
   // role-based. Tout admin peut désactiver sa propre 2FA s'il l'avait activée.
@@ -301,23 +367,24 @@ export async function disable2FAAction(
   // Sprint 15 fix Fork 3 W5-3 : update + log atomic — avant: 2 statements
   // separes, crash entre = 2FA disabled sans audit trace.
   const ip = await getClientIp();
-  await prisma.$transaction([
-    prisma.adminUser.update({
-      where: { id: session.user.id },
-      data: {
-        twoFactorEnabled: false,
-        twoFactorVerified: false,
-        twoFactorSecret: null,
+  const adminUserId = session.user.id;
+  const desactive = await prisma.$transaction(async (tx) => {
+    const ecrit = await tx.adminUser.updateMany({
+      where: {
+        id: adminUserId,
+        status: "active",
+        twoFactorEnabled: true,
+        twoFactorSecret: user.twoFactorSecret,
       },
-    }),
-    prisma.activityLog.create({
-      data: {
-        adminUserId: session.user.id,
-        action: "auth.2fa.disabled",
-        ipAddress: ip,
-      },
-    }),
-  ]);
+      data: { twoFactorEnabled: false, twoFactorVerified: false, twoFactorSecret: null },
+    });
+    if (ecrit.count === 0) return false;
+    await tx.activityLog.create({
+      data: { adminUserId, action: "auth.2fa.disabled", ipAddress: ip },
+    });
+    return true;
+  });
+  if (!desactive) return { ok: false, error: MSG_ETAT_MODIFIE };
 
   return { ok: true };
 }

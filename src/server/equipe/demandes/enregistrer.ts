@@ -15,6 +15,7 @@ import { decisionInformation, type Informe } from "./decision";
 import { entrepriseLibre } from "./entreprise-libre";
 import { reprendreSansFenetre } from "./fenetre";
 import { poserGarde, regimeDemande, type IssuePoseGarde } from "./garde";
+import { REGIME_APPEL_V4 } from "@/features/apporteurs-reseau/option-appel";
 import { REGIME_GARDE } from "./garde-repository";
 import { informerCollaborateur } from "./informer";
 import { collaborateurOppose } from "./opposition-collaborateur";
@@ -114,7 +115,14 @@ async function informer(
 
 /** Jamais bloquant : la demande est déjà écrite. */
 async function poserGardeSansBloquer(
-  ligne: { id: string; memberId: string; apporteurId: string | null; siren: string | null },
+  ligne: {
+    id: string;
+    memberId: string;
+    apporteurId: string | null;
+    siren: string | null;
+    siret?: string | null;
+    regime?: string | null;
+  },
   email: string,
   maintenant: Date,
 ): Promise<IssuePoseGarde> {
@@ -151,7 +159,7 @@ export async function enregistrerDemandePage(
   ]);
   const libre = siret ? await entrepriseLibre(siret, maintenant) : null;
 
-  const { motif, avecCoordonnees } = decisionInformation({
+  const decision = decisionInformation({
     interrupteurInformer,
     pageProvisoire: membre.provisoire === true,
     reglage: etat.etat,
@@ -160,6 +168,21 @@ export async function enregistrerDemandePage(
     siret,
     entrepriseLibre: libre,
   });
+  let { motif, avecCoordonnees } = decision;
+
+  // Régime « appel_v4 » (écrit seulement si l'interrupteur dédié est allumé : `regimeDemande` rend sinon `null`) : une
+  // demande SANS SIRET le suit aussi, et naît alors « avec coordonnées » (seul cas où l'absence de SIRET est levée ; toute
+  // autre cause d'exclusion de `decisionInformation` reste). En erreur de lecture : fermé, jamais « appel_v4 ».
+  let appelV4 = false;
+  if (motif === "sans_coordonnees_sans_siret" && siret === null && membre.apporteurReseauId) {
+    appelV4 = await regimeDemande(membre.apporteurReseauId, maintenant)
+      .then((r) => r === REGIME_APPEL_V4)
+      .catch(() => false);
+    if (appelV4) {
+      motif = "avec_coordonnees";
+      avecCoordonnees = true;
+    }
+  }
   const avenantPageId = avecCoordonnees ? await avenantAccepte(membre.apporteurReseauId) : null;
 
   // Verdict n° 3 (C3) : une demande qui suit le régime naît AVEC son régime (même écriture), pour que la lecture de
@@ -167,10 +190,20 @@ export async function enregistrerDemandePage(
   // Verdict n° 4 (point 1) : lecture du régime EN ERREUR = échec FERMÉ. On ne sait pas si le régime s'applique : on
   // l'écrit (la lecture de l'espace masque, `passerOrphelines` reprend la ligne). Si `poserGarde` conclut ensuite
   // « hors_regime », le régime est effacé (point 2). Jamais bloquant pour la demande.
-  const suitLeRegime =
-    motif === "avec_coordonnees" && siret !== null && membre.apporteurReseauId
-      ? await regimeDemande(membre.apporteurReseauId, maintenant).catch(() => true)
-      : false;
+  // « garde_v3 » n'est jamais rendu aujourd'hui ; « appel_v4 » ne s'écrit que si `regimeDemande` le rend (interrupteur
+  // allumé, avenant signé avant la réception, apporteur actif).
+  let regimeEcrit: string | null = appelV4 ? REGIME_APPEL_V4 : null;
+  let suitLeRegime = false;
+  if (!appelV4 && motif === "avec_coordonnees" && siret !== null && membre.apporteurReseauId) {
+    const r = await regimeDemande(membre.apporteurReseauId, maintenant).catch(() => true as const);
+    if (r === REGIME_APPEL_V4) {
+      regimeEcrit = REGIME_APPEL_V4;
+      appelV4 = true;
+    } else if ((r as unknown) === true || r === "garde_v3") {
+      suitLeRegime = true;
+      regimeEcrit = REGIME_GARDE;
+    }
+  }
 
   try {
     const ligne = await prisma.teamMemberDemande.create({
@@ -183,7 +216,7 @@ export async function enregistrerDemandePage(
         rappelSouhaite: args.rappelSouhaite,
         informe: motif satisfies Informe,
         ...(avenantPageId ? { avenantPageId } : {}),
-        ...(suitLeRegime ? { regime: REGIME_GARDE } : {}),
+        ...(regimeEcrit ? { regime: regimeEcrit } : {}),
       },
       select: { id: true },
     });
@@ -208,6 +241,7 @@ export async function enregistrerDemandePage(
               memberId: membre.id,
               apporteurId: membre.apporteurReseauId,
               siren: siret ? siret.slice(0, 9) : null,
+              ...(appelV4 ? { siret, regime: REGIME_APPEL_V4 } : {}),
             },
             args.contact.email,
             maintenant,
