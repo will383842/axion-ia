@@ -19,7 +19,9 @@ export interface VueAppel {
   /** Vrai pour offre, pris, essai : états où l'on peut encore agir. */
   actif: boolean;
   principal: "prendre" | "contact" | null;
-  lien: { appeler: string | null; essai: boolean; message: boolean };
+  lien: { appeler: string | null; ecrire: string | null; essai: boolean; message: boolean };
+  /** Vrai : l'entreprise n'a pas donné son accord pour le téléphone (inconnu = vrai). */
+  sansTelephone: boolean;
   coordonnees: CoordonneesAppel | null;
   faits: string[];
   delai: { jusqua: string; dans: string } | null;
@@ -96,7 +98,8 @@ function fermee(etat: EtatAppel, test: boolean, extra: Partial<VueAppel> = {}): 
     etat,
     actif: false,
     principal: null,
-    lien: { appeler: null, essai: false, message: false },
+    lien: { appeler: null, ecrire: null, essai: false, message: false },
+    sansTelephone: false,
     coordonnees: null,
     faits: [],
     delai: null,
@@ -116,6 +119,10 @@ function href(tel: string | null): string | null {
   if (!tel) return null;
   const net = tel.replace(/[^\d+]/g, "");
   return /\d{6,}/.test(net) ? `tel:${net}` : null;
+}
+
+function hrefEcrire(courriel: string | null): string | null {
+  return courriel && /^[^\s@<>"]+@[^\s@<>"]+$/.test(courriel) ? `mailto:${courriel}` : null;
 }
 
 export function vueCarteAppel(appel: AppelEspace, maintenant: Date, peutAgir: boolean): VueAppel {
@@ -159,15 +166,19 @@ export function vueCarteAppel(appel: AppelEspace, maintenant: Date, peutAgir: bo
         essai && appel.prolongations === 1 && ouvertureEssai !== null && m >= ouvertureEssai;
       const messageAt = valide(appel.messageClientAt) ? appel.messageClientAt : null;
       const tel = texte(appel.coordonnees?.telephone);
+      const accord = appel.rappelSouhaite === true;
+      const courriel = texte(appel.coordonnees?.email);
       return fermee(etatBase, test, {
         actif: true,
         principal: peutAgir ? "contact" : null,
         coordonnees: appel.coordonnees ?? null,
         lien: {
-          appeler: peutAgir ? href(tel) : null,
+          appeler: peutAgir && accord ? href(tel) : null,
+          ecrire: peutAgir && !accord ? hrefEcrire(courriel) : null,
           essai: peutAgir && (!essai || premierApres),
           message: peutAgir && essai && messageAt === null,
         },
+        sansTelephone: !accord,
         delai: {
           jusqua: quand(appel.fin, maintenant),
           dans: dureeCourte(Math.ceil((appel.fin.getTime() - m) / 60_000)),

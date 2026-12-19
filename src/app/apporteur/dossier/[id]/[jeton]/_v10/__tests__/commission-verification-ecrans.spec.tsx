@@ -60,8 +60,8 @@ function vue(examen?: {
         montantCents: 50_000,
         statut: "due",
         releveMois: null,
-        autofactureNumero: null,
-        autofactureEmiseAt: null,
+        autofactureNumero: examen?.limite ? "AXI-APP-2026-0001" : null,
+        autofactureEmiseAt: examen?.limite ? new Date("2026-12-01T09:00:00Z") : null,
         avoirNumero: null,
         autofactureAttenteMotif: null,
         litigeDepuis: null,
@@ -75,7 +75,7 @@ function vue(examen?: {
           examen: {
             enCours: new Set(examen.enCours),
             termines: new Set(examen.termines),
-            ...(examen.limite ? { limites: new Map([["p1", examen.limite]]) } : {}),
+            ...(examen.limite ? { ouvertures: new Map([["p1", examen.limite]]) } : {}),
           },
         }
       : {}),
@@ -113,9 +113,9 @@ describe("deux écrans, la même phrase", () => {
     });
     it(`${nom} : en cours, avec une date à venir`, () => {
       const t = texte(
-        rendre(vue({ enCours: ["p1"], termines: [], limite: new Date("2026-12-20T12:00:00Z") })),
+        rendre(vue({ enCours: ["p1"], termines: [], limite: new Date("2026-12-05T09:00:00Z") })),
       );
-      expect(t).toMatch(/En cours de vérification\. Nous vous répondons avant le .*2026\./);
+      expect(t).toMatch(/Votre virement attend la fin d'un examen, au plus tard le .*2026\./);
     });
     it(`${nom} : terminée`, () => {
       expect(texte(rendre(vue({ enCours: [], termines: ["p1"] })))).toContain(

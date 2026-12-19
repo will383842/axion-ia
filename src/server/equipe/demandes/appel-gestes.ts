@@ -531,9 +531,7 @@ export async function noterEssaiAppel(
       }),
     );
     if (auteur === "apporteur" && nouvelleFin) {
-      // Le message au client se RÉSERVE ici, dans la transaction (écriture conditionnelle `c2DemandeAt null`) : annulée
-      // avec elle, une seule fois par demande. Il est mis en file après.
-      const reserve = await reserverMessageClient(tx, d.id, maintenant);
+      // Aucun message au client ici : il ne part que sur le clic de l'apporteur (`demanderMessageAppel`).
       const numero = dejaFaits + 1;
       const limite = nouvelleFin;
       apres.push(() =>
@@ -544,7 +542,6 @@ export async function noterEssaiAppel(
           numero,
           limite,
           maintenant,
-          messageReserveAt: reserve ? maintenant : null,
         }),
       );
     }

@@ -69,7 +69,7 @@ describe("carte appel : chaque état", () => {
 
   it("offre : phrases, faits, délai, un bouton plein « prendre »", () => {
     const h = rendu(CAS_APPEL.offre);
-    expect(h).toContain("Une entreprise attend un appel.");
+    expect(h).toContain("Une entreprise a fait une demande sur votre page.");
     expect(h).toContain("Bâtiment · 10 à 49 · Département 38 · Site web");
     expect(h).toContain("D'après les informations reçues. À vérifier avec le client.");
     expect(h).toContain("Jusqu'à aujourd'hui 18 h");
@@ -96,7 +96,7 @@ describe("carte appel : chaque état", () => {
     const h = rendu(CAS_APPEL.pris);
     expect(h).toContain(MARQUEURS.entreprise);
     expect(h).toContain(MARQUEURS.email);
-    expect(h).toContain("C'est à vous. Appelez le client.");
+    expect(h).toContain("C'est à vous. Vous pouvez contacter le client.");
     expect(h).toContain("CONTACT-X");
     expect(h).toContain("ESSAI-X");
     expect(h).not.toContain("PRENDRE-X");
@@ -104,6 +104,40 @@ describe("carte appel : chaque état", () => {
     expect(h).toContain("Appeler 06 00 00 00 00"); // groupé par deux à l'écran, le lien tel: reste net
     expect(h).toContain("Son message : ");
     expect(plein(h)).toBe(1);
+  });
+
+  it("sans accord pour le téléphone (ou accord inconnu) : ni lien ni bouton Appeler, « Écrire », phrase, geste « J'ai parlé » gardé", () => {
+    for (const accord of [false, undefined]) {
+      const appel = { ...CAS_APPEL.pris, rappelSouhaite: accord } as AppelEspace;
+      const h = rendu(appel);
+      expect(h).not.toContain("tel:");
+      expect(h).not.toContain("Appeler");
+      expect(h).not.toContain(MARQUEURS.telephone);
+      expect(h).toContain(`href="mailto:${MARQUEURS.email}"`);
+      expect(h).toContain("Écrire");
+      expect(h).toContain("Cette entreprise n'a pas demandé à être rappelée par téléphone.");
+      expect(h).toContain("CONTACT-X");
+      expect(plein(h)).toBe(1);
+    }
+  });
+
+  it("sans accord et sans e-mail : pas d'Écrire, la phrase reste", () => {
+    const appel = {
+      ...CAS_APPEL.pris,
+      rappelSouhaite: false,
+      coordonnees: { ...CAS_APPEL.pris.coordonnees, email: null },
+    } as AppelEspace;
+    const h = rendu(appel);
+    expect(h).not.toContain("mailto:");
+    expect(h).not.toContain("tel:");
+    expect(h).toContain("Cette entreprise n'a pas demandé à être rappelée par téléphone.");
+  });
+
+  it("avec accord : « Appeler » et aucun « Écrire »", () => {
+    const h = rendu(CAS_APPEL.pris);
+    expect(h).toContain('href="tel:0600000000"');
+    expect(h).not.toContain("mailto:");
+    expect(h).not.toContain("n'a pas demandé à être rappelée");
   });
 
   it("essai 1 avant la fin initiale : deux phrases, pas de lien essai, message", () => {

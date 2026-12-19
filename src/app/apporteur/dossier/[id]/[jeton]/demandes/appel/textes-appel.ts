@@ -16,7 +16,7 @@ export const TEXTES_APPEL = {
   titre: (jour: string, heure: string) => `Demande reçue le ${jour} à ${heure}`,
   test: "Demande d'essai. Aucun client réel.",
 
-  offre: "Une entreprise attend un appel.",
+  offre: "Une entreprise a fait une demande sur votre page.",
   faitsSource: "D'après les informations reçues. À vérifier avec le client.",
   faitsAbsents: "Les détails s'affichent quand vous prenez la demande.",
   delaiJusqua: (quand: string) => `Jusqu'à ${quand}`,
@@ -25,9 +25,11 @@ export const TEXTES_APPEL = {
   jePrends: "Je prends",
 
   sonMessage: "Son message : ",
-  prisLigne: "C'est à vous. Appelez le client.",
+  prisLigne: "C'est à vous. Vous pouvez contacter le client.",
   jaiParle: "J'ai parlé au client",
   appeler: "Appeler",
+  ecrire: "Écrire",
+  sansTelephone: "Cette entreprise n'a pas demandé à être rappelée par téléphone.",
   jaiEssaye: "J'ai essayé, pas de réponse",
 
   essai1: (fin: string) => `Essai noté. Vous avez jusqu'à ${fin}.`,

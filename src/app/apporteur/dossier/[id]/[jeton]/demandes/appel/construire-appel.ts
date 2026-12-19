@@ -39,6 +39,8 @@ export interface EntreeAppel {
   reserveeJusqua?: Date | null;
   /** La page du collaborateur est en pause (ou sa lecture a échoué) : une offre pas encore prise ne se prend plus. */
   pause?: boolean;
+  /** Accord de l'entreprise pour le téléphone ; inconnu = absent. */
+  rappelSouhaite?: boolean;
 }
 
 /**
@@ -73,6 +75,7 @@ export function construireAppel(e: EntreeAppel, maintenant: Date): AppelEspace |
   const fin = e.appelJusquAt;
   const base = {
     test: e.test,
+    rappelSouhaite: e.rappelSouhaite === true,
     finInitiale: null as Date | null,
     fin,
     prolongations: 0 as 0 | 1 | 2,

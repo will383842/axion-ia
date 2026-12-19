@@ -222,14 +222,14 @@ afterAll(async () => {
 });
 
 describe("espace de l'apporteur : sa propre présentation", () => {
-  it("pendant l'examen, ouvert aujourd'hui : « Nous vous répondons avant le … » (jour limite du code de l'examen)", async () => {
+  it("pendant l'examen, ouvert aujourd'hui : « Votre virement attend la fin d'un examen, au plus tard le … » (jour limite du code de l'examen)", async () => {
     const a = await semerApporteur();
     const p = await semerPresentation(a);
-    await semerCommission(a, p);
+    await semerCommission(a, p, { numero: numeroPiece() });
     await semerAppel(p, { controle: "doute", controleAt: new Date() });
     const [phrase] = phrases(await vue(a));
     const limite = jourLimiteExamen(new Date());
-    expect(phrase).toBe(`En cours de vérification. Nous vous répondons avant le ${limite}.`);
+    expect(phrase).toBe(`Votre virement attend la fin d'un examen, au plus tard le ${limite}.`);
   });
 
   it("examen ouvert depuis plus longtemps que le délai : « Nous revenons vers vous. »", async () => {
@@ -552,7 +552,7 @@ describe("avec le VRAI écrivain de l'équipe (ouvrir puis clore l'examen)", () 
     // La règle d'argent et l'affichage lisent la même valeur.
     expect([...(await etatExamenPresentations(prisma, [pf])).enExamen]).toEqual([pf]);
     expect(phrases(await vue(filleul))).toEqual([
-      `En cours de vérification. Nous vous répondons avant le ${jourLimiteExamen(ouvert)}.`,
+      `Votre virement attend la fin d'un examen, au plus tard le ${jourLimiteExamen(ouvert)}.`,
     ]);
     expect(delaiDepasse(ouvert, new Date())).toBe(false);
     // Parrain : silence total.

@@ -238,18 +238,12 @@ export interface ApresEssai {
   /** Nouvelle heure limite. */
   limite: Date;
   maintenant: Date;
-  /** `c2DemandeAt` posé par CE geste, dans sa transaction ; `null` si le message au client est déjà réservé. */
-  messageReserveAt: Date | null;
 }
 
-/** Essai noté : rappel à l'apporteur, message au client (une seule fois), information interne. */
+/** Essai noté : rappel à l'apporteur, information interne. Le message au client ne part jamais ici. */
 export async function apresEssai(e: ApresEssai): Promise<void> {
-  const allume = await messagesAppelAllumes();
-  // Une réservation posée dans la transaction est menée à son terme, même si l'interrupteur vient de s'éteindre :
-  // la décision a été prise dans la transaction, et rien d'autre ne la reprendrait.
-  if (allume) await sansErreur(() => emettreRappeler(e.demandeId, e.numero));
-  if (e.messageReserveAt) await envoyerMessageClientReserve(e.demandeId, e.messageReserveAt);
-  if (!allume) return;
+  if (!(await messagesAppelAllumes())) return;
+  await sansErreur(() => emettreRappeler(e.demandeId, e.numero));
   await informer(`appel-info-essai-${e.demandeId}-${e.numero}`, "appel-info-essai", async () =>
     texteInfoEssai({
       ...(await noms(e.apporteurId, e.submissionId)),
