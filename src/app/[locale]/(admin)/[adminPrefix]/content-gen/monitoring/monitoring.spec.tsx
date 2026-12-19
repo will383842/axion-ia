@@ -82,4 +82,77 @@ describe("BlocTachesDeFond", () => {
     expect(html).toContain("tué sans trace, mémoire proche de la limite");
     expect(html).toContain("la mémoire était presque pleine");
   });
+
+  const mesureBase = {
+    t: "2026-12-19T03:00:00.000Z",
+    rss: 700 * 1048576,
+    heapUsed: 600 * 1048576,
+    heapTotal: 650 * 1048576,
+    external: 1,
+    heapLimit: 640 * 1048576,
+    cgCourant: 900 * 1048576,
+    cgMax: 1024 * 1048576,
+    cgBrut: false,
+    oomKill: null,
+  };
+
+  it("ligne de détail : tas, mémoire totale, conteneur et files, pour la mesure et le redémarrage", () => {
+    const html = renderToStaticMarkup(
+      <BlocTachesDeFond
+        donnees={{
+          ageS: 5,
+          mesure: { ...mesureBase, files: ["emails", "visio"] },
+          redemarrages: [
+            {
+              t: "2026-12-19T02:00:00.000Z",
+              type: "tas-plein",
+              verdict: "tas V8 plein",
+              detail: null,
+              ageTraceS: 5,
+              mesure: { ...mesureBase, files: ["visio"] },
+            },
+          ],
+        }}
+      />,
+    );
+    expect(html).toContain("Mémoire de travail du programme : 600 Mo sur 640 Mo");
+    expect(html).toContain("mémoire totale du programme : 700 Mo");
+    expect(html).toMatch(/mémoire du conteneur : 900 Mo sur 1\s024 Mo/);
+    expect(html).toContain("files en cours : emails, visio");
+    expect(html).toContain("Dernière mesure avant l&#x27;arrêt");
+    expect(html).toContain("files en cours : visio");
+  });
+
+  it("files vides : « aucune file en cours »", () => {
+    const html = renderToStaticMarkup(
+      <BlocTachesDeFond
+        donnees={{ ageS: 5, mesure: { ...mesureBase, files: [] }, redemarrages: [] }}
+      />,
+    );
+    expect(html).toContain("aucune file en cours");
+  });
+
+  it("sans mesure : aucune ligne de détail, ni pour la mesure ni pour le redémarrage", () => {
+    const html = renderToStaticMarkup(
+      <BlocTachesDeFond
+        donnees={{
+          ageS: null,
+          mesure: null,
+          redemarrages: [
+            {
+              t: "2026-12-19T02:00:00.000Z",
+              type: "sigterm",
+              verdict: "arrêt demandé",
+              detail: null,
+              ageTraceS: null,
+              mesure: null,
+            },
+          ],
+        }}
+      />,
+    );
+    expect(html).not.toContain("Mémoire de travail du programme");
+    expect(html).not.toContain("taches-fond-mesure-detail");
+    expect(html).not.toContain("taches-fond-redemarrage-detail");
+  });
 });
