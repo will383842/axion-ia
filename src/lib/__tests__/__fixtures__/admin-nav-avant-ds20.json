@@ -463,6 +463,14 @@
       "tier": "advanced"
     },
     {
+      "href": "/fr/p/content-gen/plan-2027",
+      "label": "Plan 2027 (pilotage)",
+      "icon": "CalendarRange",
+      "group": "content_gen",
+      "subGroup": "qualite",
+      "tier": "advanced"
+    },
+    {
       "href": "/fr/p/content-gen/porte-qualite",
       "label": "Porte qualité (observation)",
       "icon": "ShieldCheck",
@@ -1216,6 +1224,12 @@
       "href": "/fr/p/emails/gabarits",
       "label": "Gabarits",
       "icon": "Mail",
+      "group": "emails"
+    },
+    {
+      "href": "/fr/p/emails/planche-2027",
+      "label": "Planche 2027",
+      "icon": "Images",
       "group": "emails"
     },
     {
@@ -1884,6 +1898,14 @@
       "tier": "advanced"
     },
     {
+      "href": "/fr/p/content-gen/plan-2027",
+      "label": "Plan 2027 (pilotage)",
+      "icon": "CalendarRange",
+      "group": "content_gen",
+      "subGroup": "qualite",
+      "tier": "advanced"
+    },
+    {
       "href": "/fr/p/content-gen/porte-qualite",
       "label": "Porte qualité (observation)",
       "icon": "ShieldCheck",
@@ -2637,6 +2659,12 @@
       "href": "/fr/p/emails/gabarits",
       "label": "Gabarits",
       "icon": "Mail",
+      "group": "emails"
+    },
+    {
+      "href": "/fr/p/emails/planche-2027",
+      "label": "Planche 2027",
+      "icon": "Images",
       "group": "emails"
     },
     {

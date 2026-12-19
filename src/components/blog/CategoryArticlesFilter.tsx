@@ -17,6 +17,7 @@ export interface CategoryArticleItem {
   readonly route: "blog" | "actualites" | "guides";
   readonly featuredImage: string | null;
   readonly featuredImageAlt: string | null;
+  readonly photographerName?: string | null;
 }
 
 interface Props {
@@ -109,6 +110,7 @@ export function CategoryArticlesFilter({ items, isFr, locale }: Props) {
                 {...(p.author !== undefined ? { author: p.author } : {})}
                 imageUrl={p.featuredImage}
                 imageAlt={p.featuredImageAlt}
+                photographerName={p.photographerName ?? null}
                 locale={locale}
                 priority={false}
               />

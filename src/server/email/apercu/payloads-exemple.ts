@@ -168,7 +168,7 @@ export const PAYLOAD_EXEMPLE: Readonly<Record<string, unknown>> = {
   montantHtLabel: "1 450,00 €",
   montantTvaLabel: "290,00 €",
   montantTtcLabel: "1 740,00 €",
-  // Demandes gardées (lot L5, sans émetteur allumé) : exemple FICTIF, heures et dates déjà mises en forme.
+  // Offres de priorité (lot L5, sans émetteur allumé) : exemple FICTIF, heures et dates déjà mises en forme.
   limite: "18 h 00",
   rappelA: "17 h 00",
   fonction: "gérante",
@@ -178,6 +178,15 @@ export const PAYLOAD_EXEMPLE: Readonly<Record<string, unknown>> = {
   creneauLong: "jeudi matin (17 décembre)",
   collaborateur: "Dominique",
   appelLe: "aujourd'hui à 14 h 20",
+  // Règle « appel réel » (lot S3, onze gabarits dormants) : version de charge exigée, et les champs que seuls
+  // ces gabarits lisent. Exemples FICTIFS ; aucune coordonnée de client.
+  v: 1,
+  secteur: "menuiserie",
+  departement: "Rhône",
+  besoin: "gagner du temps sur les devis",
+  dateDeclaration: "17 décembre",
+  question: "Quelle était la durée de l'appel ?",
+  decision: "appel maintenu",
   // `apporteur-file-attente-premier-rang` (gabarit livré avant son émetteur) : exemple FICTIF.
   entreprise: "Société Exemple",
   jusquAu: "12 décembre 2026",

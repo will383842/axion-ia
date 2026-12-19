@@ -212,7 +212,10 @@ export async function renvoyerArticleEquipe(
   if ("refus" in verif) return { ok: false, message: verif.refus };
   const { jobId } = verif;
   if ((await renvoisDepuisConsole(reviewId)) >= RENVOIS_CONSOLE_MAX) {
-    throw new Error("renvoi_deja_fait : un seul renvoi en correction depuis la console");
+    return {
+      ok: false,
+      message: "Un renvoi en correction a déjà été fait depuis la console : un seul est permis.",
+    };
   }
   const texte =
     consigne && consigne.trim().length >= 10

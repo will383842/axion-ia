@@ -3,6 +3,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // Option `montantAttenduCents` de marquerVerse (bouton Telegram « Payé », fiche F4) : refus si le total à
 // verser diffère de celui annoncé, rien n'est écrit.
 
+// Ces tests simulent la base : les tables de l'examen d'appel n'y existent pas. « Aucun examen » = comportement d'avant.
+vi.mock("../examen-commission", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  examenDisponible: async () => false,
+}));
 vi.mock("@/lib/prisma", async () => ({ prisma: (await import("./simulateur-tva")).prisma }));
 vi.mock("../annuaire", () => ({
   lireEntrepriseParSiren: vi.fn(async (siren: string) => ({

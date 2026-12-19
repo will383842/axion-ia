@@ -1,0 +1,135 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const mocks = vi.hoisted(() => ({ findMany: vi.fn(), queryRaw: vi.fn() }));
+vi.mock("@/lib/prisma", () => ({
+  prisma: { contentIntention: { findMany: mocks.findMany }, $queryRaw: mocks.queryRaw },
+}));
+
+import {
+  chargerMotsClesDejaVises,
+  motCleDejaVise,
+  noterMotCleAttribue,
+  __reinitialiserCacheMotsClesVises,
+} from "../mot-cle-deja-vise";
+
+type Ligne = { id: string; mot: string | null; titre: string | null };
+
+function jobs(...lignes: Ligne[]): void {
+  mocks.queryRaw.mockResolvedValue(lignes);
+}
+
+beforeEach(() => {
+  mocks.findMany.mockReset();
+  mocks.queryRaw.mockReset();
+  mocks.findMany.mockResolvedValue([]);
+  mocks.queryRaw.mockResolvedValue([]);
+  __reinitialiserCacheMotsClesVises();
+  vi.spyOn(console, "warn").mockImplementation(() => undefined);
+});
+
+describe("voie titre", () => {
+  it("un titre court ne bloque pas un mot-clé de 2 mots (« audit IA »)", async () => {
+    jobs({ id: "j1", mot: null, titre: "Audit IA pour les cabinets comptables" });
+    const v = await chargerMotsClesDejaVises();
+    expect(motCleDejaVise("audit IA", v)).toBe(false);
+  });
+
+  it("un titre qui contient les 3 mots significatifs bloque", async () => {
+    jobs({ id: "j1", mot: null, titre: "Audit IA cabinet comptable : mode d'emploi" });
+    const v = await chargerMotsClesDejaVises();
+    expect(motCleDejaVise("audit IA comptable", v)).toBe(true);
+  });
+
+  it("titre et mot-clé identiques après normalisation bloquent, même à 2 mots", async () => {
+    jobs({ id: "j1", mot: null, titre: "Audit IA" });
+    const v = await chargerMotsClesDejaVises();
+    expect(motCleDejaVise("IA audit", v)).toBe(true);
+  });
+});
+
+describe("job courant", () => {
+  it("exclut le job courant (après cache) : une relance retrouve son mot-clé", async () => {
+    jobs(
+      { id: "moi", mot: "audit IA rgpd", titre: null },
+      { id: "autre", mot: "formation IA", titre: null },
+    );
+    const sans = await chargerMotsClesDejaVises();
+    expect(motCleDejaVise("audit IA rgpd", sans)).toBe(true);
+    const avec = await chargerMotsClesDejaVises("moi");
+    expect(motCleDejaVise("audit IA rgpd", avec)).toBe(false);
+    expect(motCleDejaVise("formation IA", avec)).toBe(true);
+    // une seule lecture : l'exclusion s'applique après le cache
+    expect(mocks.queryRaw).toHaveBeenCalledTimes(1);
+  });
+
+  it("le mot-clé attribué par ce processus au job courant ne le bloque pas lui-même", async () => {
+    await chargerMotsClesDejaVises();
+    noterMotCleAttribue("audit IA rgpd", "moi");
+    expect(motCleDejaVise("audit IA rgpd", await chargerMotsClesDejaVises("moi"))).toBe(false);
+    expect(motCleDejaVise("audit IA rgpd", await chargerMotsClesDejaVises("autre"))).toBe(true);
+  });
+});
+
+describe("requête SQL", () => {
+  it("compare status à un tableau typé de l'énumération, sans cast de la colonne", async () => {
+    await chargerMotsClesDejaVises();
+    const sql = mocks.queryRaw.mock.calls[0]![0] as { sql: string };
+    expect(sql.sql).toContain('::"ContentGenJobStatus"[]');
+    expect(sql.sql).not.toContain("status::text");
+  });
+
+  it("prend en compte les statuts en cours, relecture et publié, pas les échecs", async () => {
+    await chargerMotsClesDejaVises();
+    const sql = mocks.queryRaw.mock.calls[0]![0] as { values: unknown[] };
+    const statuts = sql.values.find(Array.isArray) as string[];
+    for (const s of ["queued", "running", "needs_review", "approved", "publishing", "published"]) {
+      expect(statuts).toContain(s);
+    }
+    for (const s of ["failed", "cancelled", "quarantined_critical"]) {
+      expect(statuts).not.toContain(s);
+    }
+  });
+
+  it("lit les intentions dans un ordre déterministe", async () => {
+    await chargerMotsClesDejaVises();
+    const arg = mocks.findMany.mock.calls[0]![0] as { orderBy?: unknown };
+    expect(arg.orderBy).toBeDefined();
+  });
+});
+
+describe("cache 60 s", () => {
+  it("deuxième appel : pas de nouvelle lecture ; après 60 s : nouvelle lecture", async () => {
+    vi.useFakeTimers();
+    try {
+      await chargerMotsClesDejaVises();
+      await chargerMotsClesDejaVises();
+      expect(mocks.queryRaw).toHaveBeenCalledTimes(1);
+      vi.advanceTimersByTime(61_000);
+      await chargerMotsClesDejaVises();
+      expect(mocks.queryRaw).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("un échec de lecture n'est pas mis en cache et journalise un avertissement", async () => {
+    mocks.queryRaw.mockRejectedValueOnce(new Error("boom"));
+    const v1 = await chargerMotsClesDejaVises();
+    expect(v1.complet).toBe(false);
+    expect(console.warn).toHaveBeenCalledWith(
+      expect.stringContaining("mot_cle_deja_vise_lecture_echec"),
+    );
+    mocks.queryRaw.mockResolvedValue([{ id: "j", mot: "audit IA rgpd", titre: null }]);
+    const v2 = await chargerMotsClesDejaVises();
+    expect(v2.complet).toBe(true);
+    expect(motCleDejaVise("audit IA rgpd", v2)).toBe(true);
+  });
+
+  it("le mot-clé attribué est ajouté au cache et ne sera pas redonné dans la minute", async () => {
+    await chargerMotsClesDejaVises();
+    noterMotCleAttribue("formation IA comptable", "j1");
+    const v = await chargerMotsClesDejaVises("j2");
+    expect(motCleDejaVise("formation IA comptable", v)).toBe(true);
+    expect(mocks.queryRaw).toHaveBeenCalledTimes(1);
+  });
+});

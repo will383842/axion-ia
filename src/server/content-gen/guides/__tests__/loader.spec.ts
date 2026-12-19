@@ -10,6 +10,9 @@ vi.mock("@/lib/prisma", () => ({
     articleTranslation: {
       findFirst: vi.fn(),
     },
+    contentCitation: {
+      findMany: vi.fn(async () => []),
+    },
   },
 }));
 
@@ -160,5 +163,60 @@ describe("loadGuideForView", () => {
 
     const result = await loadGuideForView("article-classique", "fr");
     expect(result).toBeNull();
+  });
+
+  it("retire la mention d'un document interne du point clé et de la citation expert", async () => {
+    const mention = " (source : Axion-IA — Livrables audit type)";
+    mockTranslationFindFirst.mockResolvedValue({
+      slug: "guide-x",
+      title: "Guide",
+      metaDescription: null,
+      body: "Corps du guide.",
+      bodyText: null,
+      updatedAt: new Date("2026-05-10"),
+      locale: "fr",
+      article: {
+        id: "a1",
+        status: "published",
+        templateVariant: "guide-pilier",
+        publishedAt: new Date("2026-05-10"),
+        createdAt: new Date("2026-05-09"),
+        indexationTier: "tier_1_indexable",
+        keyTakeaway: `Un audit dure deux semaines.${mention}`,
+        expertQuoteName: "Expert",
+        expertQuoteTitle: null,
+        expertQuoteText: `Le livrable cadre tout.${mention}`,
+      },
+    } as never);
+
+    const view = await loadGuideForView("guide-x", "fr");
+    expect(view?.keyTakeaway).toBe("Un audit dure deux semaines.");
+    expect(view?.expertQuote?.text).toBe("Le livrable cadre tout.");
+  });
+
+  it("garde keyTakeaway null quand il est vide", async () => {
+    mockTranslationFindFirst.mockResolvedValue({
+      slug: "guide-x",
+      title: "Guide",
+      metaDescription: null,
+      body: "Corps.",
+      bodyText: null,
+      updatedAt: new Date("2026-05-10"),
+      locale: "fr",
+      article: {
+        id: "a1",
+        status: "published",
+        templateVariant: "guide-pilier",
+        publishedAt: new Date("2026-05-10"),
+        createdAt: new Date("2026-05-09"),
+        indexationTier: "tier_1_indexable",
+        keyTakeaway: null,
+        expertQuoteName: null,
+        expertQuoteText: null,
+      },
+    } as never);
+    const view = await loadGuideForView("guide-x", "fr");
+    expect(view?.keyTakeaway).toBeNull();
+    expect(view?.expertQuote).toBeNull();
   });
 });

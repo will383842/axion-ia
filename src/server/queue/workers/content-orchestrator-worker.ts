@@ -16,6 +16,7 @@
  * pour éviter doublons si le worker tick re-trigger plus tôt que prévu.
  */
 
+import { MAX_DEMARRAGES_CRON } from "@/server/queue/lib/max-demarrages-cron";
 import {
   plafondGenerationEffectif,
   type PolitiquesRelecture,
@@ -46,6 +47,12 @@ import {
 } from "@/server/content-gen/recovery/backlog-recovery";
 import { readKillSwitchFailSafe } from "@/server/content-gen/config-store";
 import { publicationAutoPlan365Allumee } from "@/server/content-gen/plan-365/publication-auto";
+import { ecrireInstantaneDrapeauxPlan2027 } from "@/server/content-gen/plan-365/reglages-console-io";
+import {
+  filtreVivierVideAujourdhui,
+  sansTypeBloque,
+  typeBloqueParVivierVide,
+} from "@/server/content-gen/lib/vivier-epuise";
 import { debutJourParis, msDepuisDebutJourParis } from "@/server/content-gen/plan-365/jour";
 import { tickPlan365 } from "@/server/content-gen/plan-365/plan-365";
 import { creerPortsPlan365 } from "@/server/content-gen/plan-365/plan-365-io";
@@ -468,7 +475,7 @@ async function createJobForSlot(opts: {
 /**
  * Résout la liste de villes pour une campagne :
  *  - custom_subset → customVilleSlugs (ou anchorVilleSlugs en fallback)
- *  - global_queue  → top-200 de CityGenerationOrder (pinned d'abord, puis rank)
+ *  - global_queue  → aucune ville (plus de top-200 automatique de CityGenerationOrder)
  *  - (héritage)    → anchorVilleSlugs de la campagne
  */
 async function resolveVilleAnchors(campaign: {
@@ -483,8 +490,7 @@ async function resolveVilleAnchors(campaign: {
   const radiusKm = campaign.villeSurroundingRadiusKm ?? null;
 
   // Listes de villes EXPLICITES (custom_subset / anchors) → on peut étendre aux
-  // alentours (axe 6). La file globale top-200 n'est PAS étendue (déjà large +
-  // explosion combinatoire). « ville & alentours » = choisir des villes précises.
+  // alentours (axe 6). « ville & alentours » = choisir des villes précises.
   if (campaign.villeScopeMode === "custom_subset") {
     const base =
       campaign.customVilleSlugs.length > 0 ? campaign.customVilleSlugs : campaign.anchorVilleSlugs;
@@ -493,14 +499,11 @@ async function resolveVilleAnchors(campaign: {
   if (campaign.anchorVilleSlugs.length > 0) {
     return expandVilleAnchors(campaign.anchorVilleSlugs, surroundingMode, radiusKm);
   }
-  if (campaign.scope === "ville" || campaign.scope === "multi" || campaign.scope === "national") {
-    const rows = await prisma.cityGenerationOrder.findMany({
-      orderBy: [{ pinned: "desc" }, { rank: "asc" }],
-      take: 200,
-      select: { villeSlug: true },
-    });
-    return rows.map((r) => r.villeSlug);
-  }
+  // Sans ville choisie (global_queue, ou héritage sans ancres) : AUCUNE ville.
+  // Avant, une campagne ville/multi/national prenait d'office les 200 plus
+  // grandes villes, d'où le même article recopié ville par ville. Une liste vide
+  // donne un article national sans ville (anchorVilleSlug nul) ; le séquentiel
+  // retombe sur le mode parallèle (voir processSequentialCampaign).
   return [];
 }
 
@@ -532,6 +535,7 @@ async function processSequentialCampaign(
   hasPerTypeMode: boolean,
   remainingByType: Partial<Record<ContentType, number>>,
   villeAnchors: string[],
+  vivierVide = false,
 ): Promise<number> {
   if (villeAnchors.length === 0) {
     // Pas de villes → fallback parallel (scope non-ville)
@@ -542,6 +546,7 @@ async function processSequentialCampaign(
       remainingByType,
       undefined,
       villeAnchors,
+      vivierVide,
     );
   }
 
@@ -630,10 +635,13 @@ async function processSequentialCampaign(
   const cityToEnqueue = Math.min(toEnqueue, cityRoom);
 
   // Ville courante terminée (ou jamais démarrée) → créer les jobs pour cette ville
-  const typeDist = registeredTypeDist(
-    (campaign.contentTypeWeights != null
-      ? campaign.contentTypeWeights
-      : campaign.typeDistribution) as Record<ContentType, number>,
+  const typeDist = sansTypeBloque(
+    registeredTypeDist(
+      (campaign.contentTypeWeights != null
+        ? campaign.contentTypeWeights
+        : campaign.typeDistribution) as Record<ContentType, number>,
+    ),
+    vivierVide,
   );
   const audienceMix = campaign.audienceMix as Record<string, number>;
   const intentMix = campaign.searchIntentMix as Record<SearchIntent, number> | null;
@@ -651,7 +659,9 @@ async function processSequentialCampaign(
     const slotIndex = campaign.generatedCount + i;
     let contentType: ContentType | null;
     if (hasPerTypeMode) {
-      const next = Object.entries(remainingByType).find(([, count]) => (count ?? 0) > 0);
+      const next = Object.entries(remainingByType).find(
+        ([type, count]) => (count ?? 0) > 0 && !typeBloqueParVivierVide(type, vivierVide),
+      );
       if (!next) break;
       contentType = next[0] as ContentType;
       remainingByType[contentType] = (remainingByType[contentType] ?? 1) - 1;
@@ -699,6 +709,19 @@ async function processSequentialCampaign(
  * Mode parallèle : comportement original — toutes les villes simultanément.
  * forcedVilleSlug permet de forcer une ville (appelé depuis sequential pour scope non-ville).
  */
+/**
+ * Retire l'intention « local » d'un mix quand le job n'a pas de ville. Mix vidé
+ * (ex. { local: 100 }) → { informational: 100 }.
+ */
+function sansIntentionLocale(mix: Record<SearchIntent, number>): Record<SearchIntent, number> {
+  const reste = Object.fromEntries(
+    Object.entries(mix).filter(([k, w]) => k !== "local" && w > 0),
+  ) as Record<SearchIntent, number>;
+  return Object.keys(reste).length > 0
+    ? reste
+    : ({ informational: 100 } as Record<SearchIntent, number>);
+}
+
 async function processParallelCampaign(
   campaign: {
     id: string;
@@ -721,11 +744,15 @@ async function processParallelCampaign(
   remainingByType: Partial<Record<ContentType, number>>,
   forcedVilleSlug: string | undefined,
   villeAnchors: string[],
+  vivierVide = false,
 ): Promise<number> {
-  const typeDist = registeredTypeDist(
-    (campaign.contentTypeWeights != null
-      ? campaign.contentTypeWeights
-      : campaign.typeDistribution) as Record<ContentType, number>,
+  const typeDist = sansTypeBloque(
+    registeredTypeDist(
+      (campaign.contentTypeWeights != null
+        ? campaign.contentTypeWeights
+        : campaign.typeDistribution) as Record<ContentType, number>,
+    ),
+    vivierVide,
   );
   const audienceMix = campaign.audienceMix as Record<string, number>;
   const intentMix = campaign.searchIntentMix as Record<SearchIntent, number> | null;
@@ -745,7 +772,9 @@ async function processParallelCampaign(
     const slotIndex = campaign.generatedCount + i;
     let contentType: ContentType | null;
     if (hasPerTypeMode) {
-      const next = Object.entries(remainingByType).find(([, count]) => (count ?? 0) > 0);
+      const next = Object.entries(remainingByType).find(
+        ([type, count]) => (count ?? 0) > 0 && !typeBloqueParVivierVide(type, vivierVide),
+      );
       if (!next) break;
       contentType = next[0] as ContentType;
       remainingByType[contentType] = (remainingByType[contentType] ?? 1) - 1;
@@ -756,7 +785,6 @@ async function processParallelCampaign(
     // Mode « par type » : un type exclu des campagnes (blog_from_rss) est ignoré.
     if (isCampaignExcludedContentType(contentType)) continue;
     const aud = sampleAudienceMix(audienceMix, slotIndex);
-    const searchIntent = intentMix ? sampleWeighted(intentMix, slotIndex, 73) : "informational";
     const serviceSector = sampleServiceSector(
       serviceSectorWeights,
       slotIndex,
@@ -783,6 +811,14 @@ async function processParallelCampaign(
         }
       }
     }
+    // Ancrage calculé AVANT le tirage de l'intention : « local » n'est valide que
+    // si une VILLE précise ancre le job (search-intent-validator le refuse sinon,
+    // après l'appel payant). Un ancrage région/département ne suffit pas.
+    const intentMixTirage =
+      intentMix && !anchorVilleSlug ? sansIntentionLocale(intentMix) : intentMix;
+    const searchIntent = intentMixTirage
+      ? (sampleWeighted(intentMixTirage, slotIndex, 73) ?? "informational")
+      : "informational";
     const ok = await createJobForSlot({
       campaign,
       contentType,
@@ -940,6 +976,8 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
   // Plan 365 (docs/contenu/PROD-365-BRANCHEMENT.md) : au plus CINQ sujets par jour de Paris, sur une
   // place du plafond global du jour (jamais en plus). Éteint par défaut (CONTENT_PLAN_365 === "true").
   // Placé avant le retour « aucune campagne » : le plan part même sans campagne en cours.
+  // Console plan 2027 : instantané daté des drapeaux du worker, écrit MÊME plan éteint (ne lève jamais).
+  await ecrireInstantaneDrapeauxPlan2027(process.env);
   try {
     // Ce que la reprise a déjà pris (allowedNow - globalRoom) est retiré de la place du plan.
     const placePlan365 = Math.max(0, allowedPlan365 - (allowedNow - globalRoom));
@@ -1185,6 +1223,44 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
       break;
     }
     const toEnqueue = Math.min(perCampaignTick, remaining, globalRoom);
+
+    // F120 — vivier de mots-clés vide : un job blog_article de CETTE campagne a déjà été annulé
+    // pour « vivier épuisé » depuis le début du jour de Paris. Un nouveau serait annulé aussitôt
+    // (et la base se remplirait de lignes inutiles) : on n'en enfile plus jusqu'à demain.
+    // Une seule lecture par campagne et par tick ; en cas d'échec, comportement inchangé.
+    let vivierVide = false;
+    try {
+      vivierVide =
+        (await prisma.contentGenJob.count({
+          where: filtreVivierVideAujourdhui(campaign.id, debutJourParis(new Date())),
+        })) > 0;
+    } catch (err) {
+      console.warn(
+        `[orchestrator] campaign=${campaign.id} lecture du vivier vide impossible (non bloquant):`,
+        err instanceof Error ? err.message : err,
+      );
+    }
+    if (vivierVide) {
+      const autresTypes = Object.keys(
+        sansTypeBloque(
+          registeredTypeDist(
+            (campaign.contentTypeWeights != null
+              ? campaign.contentTypeWeights
+              : campaign.typeDistribution) as Record<ContentType, number>,
+          ),
+          true,
+        ),
+      );
+      if (!hasPerTypeMode && autresTypes.length === 0) {
+        console.log(
+          `[orchestrator] campaign=${campaign.id} vivier de mots-clés vide aujourd'hui et aucun autre type à produire — campagne passée jusqu'à demain`,
+        );
+        continue;
+      }
+      console.log(
+        `[orchestrator] campaign=${campaign.id} vivier de mots-clés vide aujourd'hui — plus de blog_article jusqu'à demain`,
+      );
+    }
     const villeAnchors = await resolveVilleAnchors(campaign);
 
     // Sprint Campaign Controls — dispatch selon cityProcessingMode
@@ -1196,6 +1272,7 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
         hasPerTypeMode,
         remainingByType,
         villeAnchors,
+        vivierVide,
       );
     } else {
       enqueued = await processParallelCampaign(
@@ -1205,6 +1282,7 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
         remainingByType,
         undefined,
         villeAnchors,
+        vivierVide,
       );
     }
     totalEnqueued += enqueued;
@@ -1239,6 +1317,10 @@ export function startOrchestratorWorker(): Worker {
     connection: { url: redisUrl },
     concurrency: 1,
     lockDuration: 120_000,
+    // Un job répétable (cron) dont le verrou expire échappe à maxStalledCount et est rejoué
+    // sans fin (BullMQ, moveStalledJobsToWait). maxStartedAttempts le fait échouer AVANT
+    // d'appeler le traitement après 3 démarrages. File en `attempts: 1` : 3 suffit.
+    maxStartedAttempts: MAX_DEMARRAGES_CRON,
   });
   workerInstance.on("failed", (job, err) => {
     console.error(`[content-orchestrator-worker] job ${job?.id} failed:`, err);

@@ -4,6 +4,7 @@
 // SP-04 P0-11 UI — boutons feedback disabled après vote (lecture serveur).
 // SP-04 P0-13 — section Historique de décision (4 champs DB reviewedBy/reviewNotes/reviewedAt/promotedToTier1At).
 
+import { SUCCES_DEMANDE_ENVOYEE } from "@/server/content-gen/quality/demande-humaine";
 import { auth } from "@/auth";
 import { ThumbsUp, ThumbsDown } from "lucide-react";
 import { prisma } from "@/lib/prisma";
@@ -102,7 +103,9 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
   async function approveDespiteReserves(_etat: ResultatAction | null, formData: FormData) {
     "use server";
     // Le serveur revérifie tout (rôle, motif, réserves) : la case à cocher n'est qu'une confirmation à l'écran.
-    if (formData.get("confirme") !== "oui") throw new Error("confirmation_requise");
+    if (formData.get("confirme") !== "oui") {
+      return { ok: false, message: "Cochez la case de confirmation avant d'envoyer." };
+    }
     return approveReviewMalgreReserves(
       id,
       String(formData.get("motif") ?? ""),
@@ -144,7 +147,8 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
   }
   async function askEdits(_etat: ResultatAction | null, formData: FormData) {
     "use server";
-    return requestEdits(id, String(formData.get("comment") ?? ""));
+    const r = await requestEdits(id, String(formData.get("comment") ?? ""));
+    return r.ok ? { ok: true, message: SUCCES_DEMANDE_ENVOYEE } : r;
   }
   async function submitFeedback(formData: FormData) {
     "use server";

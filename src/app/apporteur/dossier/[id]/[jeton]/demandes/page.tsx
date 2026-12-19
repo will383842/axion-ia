@@ -20,9 +20,11 @@ import { VueDemandesV10 } from "../_v10/VueDemandesV10";
 import { Coquille, EcranEtat } from "../Coquille";
 import { EspaceCadre } from "../EspaceCadre";
 import { TEXTES } from "../textes";
+import { lireResultat } from "./appel/lecture-resultat";
 import { CaseRappelGarde } from "./CaseRappelGarde";
-import { avecGardes, gardeAllumee } from "./garde-lecture";
+import { avecGardes, existeDemandeAppel, gardeAllumee } from "./garde-lecture";
 import { fenetreRappelAllumee, lireDemandesPourEspace } from "./lecture";
+import { lireRefusDemande } from "./lecture-refus";
 import { TEXTES_DEMANDES } from "./textes-demandes";
 import type { DemandeEspace } from "./types";
 import { VueDemandes } from "./VueDemandes";
@@ -37,10 +39,19 @@ export const metadata: Metadata = {
 
 export default async function DemandesPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string; jeton: string }>;
+  searchParams?: Promise<{
+    refus?: string | string[];
+    demande?: string | string[];
+    fait?: string | string[];
+  }>;
 }) {
   const { id, jeton } = await params;
+  const sp = (await searchParams) ?? {};
+  const refus = lireRefusDemande(sp);
+  const resultat = lireResultat(sp);
   if (id.toLowerCase() === ID_DOSSIER_EXEMPLE) {
     return (
       <Coquille>
@@ -67,9 +78,10 @@ export default async function DemandesPage({
   }
   if (!fenetreAllumee && !gardeEstAllumee) {
     // Les deux éteints : la page n'existe que pour les demandes du régime de l'offre (décision A), et ne montre qu'elles.
-    const duRegime = demandes?.filter((d) => d.garde) ?? [];
-    if (duRegime.length === 0) notFound();
-    demandes = duRegime;
+    const duRegime = demandes?.filter((d) => d.garde || d.appel) ?? [];
+    // Une demande du régime « appel » garde la rubrique ouverte, même si la lecture a échoué (état d'erreur, jamais un 404).
+    if (duRegime.length === 0 && !(await existeDemandeAppel(dossier.id))) notFound();
+    demandes = demandes === null ? null : duRegime;
   }
 
   const avecOffres = demandes?.some((d) => d.garde) ?? false;
@@ -85,6 +97,8 @@ export default async function DemandesPage({
         contexte={{ mode: "apporteur", id: dossier.id, jeton, base }}
         rappelCoche={rappelCoche}
         avecCaseRappel={gardeEstAllumee}
+        refus={refus}
+        resultat={resultat}
       />
     ); // V10 : interrupteur éteint = ce fichier tel quel
 
@@ -109,6 +123,7 @@ export default async function DemandesPage({
             id={dossier.id}
             jeton={jeton}
             base={base}
+            resultat={resultat}
           />
         )}
         {avecOffres && gardeEstAllumee ? (

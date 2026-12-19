@@ -232,7 +232,9 @@ describe("buildAdminNav SSOT", () => {
     // +1 « Adresses interdites » (2026-12-08, sous les réservations Calendly) : 195 + 1 = 196.
     // +1 « Cartes de visite apporteurs » (sous-onglet QR, dérivé de `QR_CATEGORIES`) : 196 + 1 = 197.
     // +1 « Commandes » (2026-12-14, épinglée dans le groupe content) : 197 + 1 = 198.
-    expect(items.length).toBe(198);
+    // +1 « Planche 2027 » (2026-12-17, lot E0 des e-mails 2027, sous E-mails)
+    // et +1 « Plan 2027 (pilotage) » (2026-12, pôle Qualité & coûts) : 198 + 2 = 200.
+    expect(items.length).toBe(200);
   });
 
   it("prefixes all INTERNAL hrefs with /fr/<adminPrefix>", () => {
@@ -902,6 +904,7 @@ const HREFS_AVANT_REFONTE: ReadonlyArray<string> = [
   "/content-gen/quality",
   "/content-gen/chaine-editoriale",
   "/content-gen/plan-365",
+  "/content-gen/plan-2027",
   "/content-gen/porte-qualite",
   "/content-gen/costs",
   "/content-gen/similarity-monitor",
@@ -1006,6 +1009,7 @@ const HREFS_AVANT_REFONTE: ReadonlyArray<string> = [
   "/chatbot/reglages",
   "/web-vitals",
   "/emails/gabarits",
+  "/emails/planche-2027",
   "/emails-envoyes",
   "/newsletter",
   "/newsletter/demandes-guide",

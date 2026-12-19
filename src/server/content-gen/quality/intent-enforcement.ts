@@ -27,6 +27,8 @@
 
 import type { SearchIntent } from "../../../../prisma/generated/client";
 import { selectExternalLinks } from "@/data/external-links/helpers";
+import { sujetPorteSurFormation } from "@/data/external-links/hors-sujet-formation";
+import { titreSourceLisible } from "../shared/sources-et-chapo";
 
 /** Host canonique — un lien interne n'est PAS une source externe d'autorité. */
 const SITE_HOST = "axion-ia.com";
@@ -108,7 +110,7 @@ function ensureMinExternalSources(
   const items = linksToAdd
     .map(
       (l) =>
-        `<li><a href="${l.url}" target="_blank" rel="noopener noreferrer">${escapeHtml(l.title)}</a></li>`,
+        `<li><a href="${l.url}" target="_blank" rel="noopener noreferrer">${escapeHtml(titreSourceLisible(l.title, l.url))}</a></li>`,
     )
     .join("");
   const sectionRe = /(<section id="sources-axion">[\s\S]*?<ul>)([\s\S]*?)(<\/ul>\s*<\/section>)/i;
@@ -129,6 +131,8 @@ export interface IntentEnforcementInput {
   /** Contexte géo optionnel pour la pertinence des sources injectées. */
   readonly anchorVilleSlug?: string;
   readonly anchorRegionSlug?: string;
+  /** Titre / mot-clé de l'article (jamais le corps) : autorise les sources de financement de formation si le sujet est la formation. */
+  readonly sujet?: string;
 }
 
 export interface IntentEnforcementResult {
@@ -166,6 +170,7 @@ export function enforceIntentRequirements(input: IntentEnforcementInput): Intent
           language: "fr",
           rotationMode: "round_robin",
           excludeIds: [...(input.excludeLinkIds ?? [])],
+          ...(sujetPorteSurFormation(input.sujet) ? { autoriserFinancementFormation: true } : {}),
           ...(input.anchorVilleSlug ? { cityId: input.anchorVilleSlug } : {}),
           ...(input.anchorRegionSlug ? { regionSlug: input.anchorRegionSlug } : {}),
         });

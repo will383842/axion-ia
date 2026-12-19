@@ -3,6 +3,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArticleSources, type ArticleSourceItem } from "@/components/content-gen/ArticleSources";
 import { ArticleTransparencyBlock } from "@/components/content-gen/ArticleTransparencyBlock";
+import { UnsplashCredit } from "@/components/media/UnsplashCredit";
+import {
+  estUrlPhotoUnsplash,
+  photoAffichable,
+  urlUnsplashLargeur,
+} from "@/lib/images/photo-unsplash";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
@@ -39,7 +45,13 @@ export interface PropsArticle2027 {
   /** FAQ rendue par le module existant `ArticleFaq` (réponses nettoyées, FAQPage unique, `dateModified`). */
   readonly faqNode: ReactNode;
   /** Photo de l'article quand il en a une (le BlogPosting la déclare) ; sinon l'illustration de rubrique. */
-  readonly photo: { src: string; alt: string } | null;
+  readonly photo: {
+    src: string;
+    alt: string;
+    /** Photographe Unsplash (F122) : requis pour afficher une photo Unsplash, sinon illustration. */
+    photographerName?: string | null;
+    photographerUrl?: string | null;
+  } | null;
   readonly jsonLd: ReadonlyArray<Record<string, unknown>>;
   readonly fil: ReadonlyArray<{ nom: string; href: string }>;
   readonly sources: ReadonlyArray<ArticleSourceItem>;
@@ -69,6 +81,15 @@ export function CorpsArticle2027(p: PropsArticle2027) {
   const rubriqueLiee = p.fil.length > 3;
   const rubriqueNom = libelleRubrique(p.categorySlug, p.categorie || "Blog");
   const aUnSommaire = p.sommaire.length >= 3;
+  // F122 : une photo Unsplash n'est montrée qu'avec le crédit complet du photographe ; sinon
+  // l'illustration de rubrique. Une image locale garde son comportement.
+  const photoUnsplash = p.photo !== null && estUrlPhotoUnsplash(p.photo.src);
+  const photoRetenue =
+    p.photo &&
+    (!photoUnsplash ||
+      photoAffichable(p.photo.src, { nom: p.photo.photographerName, url: p.photo.photographerUrl }))
+      ? p.photo
+      : null;
 
   return (
     <CadrePage2027 cle="blog-article">
@@ -153,17 +174,32 @@ export function CorpsArticle2027(p: PropsArticle2027) {
               </span>
             </div>
             <figure className="bl-fig">
-              {p.photo ? (
-                <div className="bl-photo">
-                  <Image
-                    className="bl-ph bl-ph--art"
-                    src={p.photo.src}
-                    alt={p.photo.alt}
-                    fill
-                    priority
-                    sizes="(max-width: 1100px) 100vw, 1100px"
-                  />
-                </div>
+              {photoRetenue ? (
+                <>
+                  <div className="bl-photo">
+                    <Image
+                      className="bl-ph bl-ph--art"
+                      src={
+                        photoUnsplash
+                          ? urlUnsplashLargeur(photoRetenue.src, 1200)
+                          : photoRetenue.src
+                      }
+                      alt={photoRetenue.alt}
+                      fill
+                      priority
+                      unoptimized={photoUnsplash}
+                      sizes="(max-width: 1100px) 100vw, 1100px"
+                    />
+                  </div>
+                  {photoUnsplash ? (
+                    <figcaption>
+                      <UnsplashCredit
+                        photographerName={photoRetenue.photographerName}
+                        photographerUrl={photoRetenue.photographerUrl}
+                      />
+                    </figcaption>
+                  ) : null}
+                </>
               ) : (
                 <>
                   <ImageRubrique

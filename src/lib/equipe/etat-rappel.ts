@@ -6,7 +6,13 @@
  * Le clic de la personne est un fait (`rappelPersonneAt`), jamais l'opérande d'un calcul.
  */
 import { ALERTE_NON_RECONTACTE_MINUTES_OUVREES } from "@/lib/equipe/fenetre-rappel";
-import { minutesOuvreesEntre } from "@/lib/heures-ouvrees";
+import { minutesOuvreesEntre as minutesOuvreesEntreSur } from "@/lib/heures-ouvrees";
+import { calendrierDemandes } from "@/lib/equipe/jours-ouvres-demandes";
+
+/** Minutes ouvrées selon le calendrier des demandes, le même que celui de l'heure annoncée. */
+function minutesOuvreesEntre(a: Date, b: Date): number {
+  return minutesOuvreesEntreSur(a, b, calendrierDemandes);
+}
 
 export type MotifReprise =
   | "echeance"
@@ -16,7 +22,29 @@ export type MotifReprise =
   // Régime garde (lot L3) : heure limite passée sans clic, absence annoncée, fausse déclaration.
   | "garde_echue"
   | "indisponible"
-  | "fausse_declaration";
+  | "fausse_declaration"
+  // Doublon clos par la garde (`MOTIF_DOUBLON_CLOS`, garde-repository.ts).
+  | "garde_doublon_clos"
+  // Régime appel (échéance-appel.ts) : offre ou option échue ; ligne sans promesse client rendue sans prise en charge.
+  | "appel_echu"
+  | "appel_sans_offre";
+
+/**
+ * Motifs d'arrêt des relances (`relancesMotif`) : la seule liste de référence. Colonne texte libre,
+ * pas d'énumération en base : toute valeur écrite par `relances.ts` doit figurer ici.
+ */
+export const LIBELLES_MOTIF_ARRET = {
+  visio: "visio réservée",
+  joint: "client joint",
+  repondu_ailleurs: "répondu ailleurs",
+  archivee: "demande archivée",
+  opposition: "opposition",
+  rappele: "client rappelé",
+  close: "demande close",
+  retenu: "adresse retenue",
+} as const;
+
+export type MotifArret = keyof typeof LIBELLES_MOTIF_ARRET;
 
 export interface LigneRappel {
   informe: string;
@@ -33,6 +61,19 @@ export interface LigneRappel {
   relancesMotif: string | null;
   calendlyEventId: string | null;
   issue: string;
+  /** Régime de la ligne (vide = ancienne). Absent des appelants qui ne le lisent pas : traité comme vide. */
+  regime?: string | null;
+  /**
+   * Régime appel : date du clic « Je prends » (PAS celle du contact : le contact, c'est `rappelPersonneAt`). Elle ne décide
+   * d'aucun état ici ; elle ne sert qu'au masque des coordonnées et aux libellés.
+   */
+  appelPrisAt?: Date | null;
+  /** Régime appel : fin de l'option ou de l'essai en cours. */
+  appelJusquAt?: Date | null;
+  /** Régime appel : « option », « essai » ou vide (offre encore ouverte, non prise). */
+  appelEtat?: string | null;
+  /** Régime appel : heure limite de l'offre, tant qu'elle n'est pas prise. */
+  gardeJusquAt?: Date | null;
 }
 
 export interface ContexteRappel {
@@ -79,6 +120,16 @@ function debutDuTour(l: LigneRappel): Date {
   return l.repriseAt ?? l.fenetreRappelFinAt ?? l.creeAt;
 }
 
+function fenetreAppel(fin: Date, maintenant: Date): EtatRappel {
+  return {
+    ...vide(),
+    phase: "fenetre",
+    rang: 3,
+    finFenetre: fin,
+    minutesOuvreesRestantes: minutesOuvreesEntre(maintenant, fin),
+  };
+}
+
 export function etatRappel(l: LigneRappel, contexte: ContexteRappel, maintenant: Date): EtatRappel {
   const fin = motifDeFin(l);
   if (fin) return { ...vide(), phase: "termine", rang: 6, motifFin: fin };
@@ -95,6 +146,40 @@ export function etatRappel(l: LigneRappel, contexte: ContexteRappel, maintenant:
   if (l.rappelAxionIssue === "pas_joint") {
     const sousEtat = l.relance2At ? "j7_envoyee" : l.relance1At ? "j2_envoyee" : "j2_prevue";
     return { ...vide(), phase: "relance", rang: 4, sousEtat };
+  }
+
+  // Régime appel (appel_v4) ou régime INCONNU de cette version : le clic « Je prends » n'est pas un contact. Ordre : 1 fin, 2 rappelé,
+  // 3 pas joint (ci-dessus), 4 reprise → équipe, 5 option/essai en cours → fenêtre, 6 offre ouverte et e-mail remis → fenêtre,
+  // 7 sinon → équipe. Un régime inconnu ne passe jamais par 5 ni 6 : une demande n'est jamais cachée. Vide et garde_v3 : inchangés.
+  if (l.regime && l.regime !== "garde_v3") {
+    if (l.regime === "appel_v4" && !l.repriseAt) {
+      const t = maintenant.getTime();
+      if (
+        (l.appelEtat === "option" || l.appelEtat === "essai") &&
+        l.appelJusquAt &&
+        t < l.appelJusquAt.getTime()
+      ) {
+        return fenetreAppel(l.appelJusquAt, maintenant);
+      }
+      if (
+        !l.appelEtat &&
+        l.gardeJusquAt &&
+        t < l.gardeJusquAt.getTime() &&
+        !contexte.emailNonRemis
+      ) {
+        return fenetreAppel(l.gardeJusquAt, maintenant);
+      }
+    }
+    const debutTour = l.repriseAt ?? l.appelJusquAt ?? l.gardeJusquAt ?? l.creeAt;
+    const minutesTour = minutesOuvreesEntre(debutTour, maintenant);
+    const alerte = minutesTour >= ALERTE_NON_RECONTACTE_MINUTES_OUVREES;
+    return {
+      ...vide(),
+      phase: alerte ? "alerte" : "axion_maintenant",
+      rang: alerte ? 1 : 2,
+      debutTour,
+      minutesOuvreesTourAxion: minutesTour,
+    };
   }
 
   const fenetreOuverte =

@@ -268,9 +268,15 @@ describe("alerte Telegram — demande de page non rappelée", () => {
   });
   const texte = () => (sendTelegramRaw.mock.calls[0]![0] as { text: string }).text;
 
-  it("échéance : « Les 4 heures ouvrées sont passées »", async () => {
+  it("échéance : fenêtre de suivi interne écoulée, sans promettre 18 h / 11 h ni « caduque »", async () => {
     await alerterDemandeNonRappelee({ ...D, motif: "echeance" });
-    expect(texte()).toContain("Les 4 heures ouvrées sont passées : Camille n'a pas rappelé");
+    expect(texte()).toContain("La fenêtre de suivi interne est écoulée");
+    expect(texte()).toContain("À Axion-IA.com de reprendre");
+    expect(texte()).not.toMatch(/18 h|11 h|caduque|4 heures/);
+  });
+  it("heure limite (garde) : c'est ce motif seul qui parle de 18 h / 11 h", async () => {
+    await alerterDemandeNonRappelee({ ...D, motif: "garde_echue" });
+    expect(texte()).toContain("offre caduque");
   });
   it("heure limite (garde) : ni prénom ni entreprise dans le texte (RGPD C7)", async () => {
     await alerterDemandeNonRappelee({ ...D, motif: "garde_echue" });
@@ -288,10 +294,10 @@ describe("alerte Telegram — demande de page non rappelée", () => {
     });
     expect(texte()).not.toMatch(/undefined|la personne|l'entreprise/);
   });
-  it("e-mail non remis : on ne dit pas que les 4 heures sont passées", async () => {
+  it("e-mail non remis : on ne dit pas que l'offre est caduque", async () => {
     await alerterDemandeNonRappelee({ ...D, motif: "email_non_remis" });
     expect(texte()).toContain("L'e-mail à Camille n'a pas été remis");
-    expect(texte()).not.toMatch(/4 heures|n'a pas rappelé/);
+    expect(texte()).not.toMatch(/4 heures|caduque|n'a pas rappelé/);
     expect(texte()).not.toMatch(/@|\+33/);
   });
 });

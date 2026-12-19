@@ -38,7 +38,6 @@ import { envoyerEmailApporteurGarde } from "./emails-garde";
 import { occupeeParUnAutre } from "./garde-occupation";
 import { libelleDate, libelleLimite } from "./garde-libelles";
 import { MOTIF_DOUBLON_CLOS, MOTIF_OFFRE_CADUQUE, REGIME_GARDE } from "./garde-repository";
-import { soumissionsDeTest } from "./garde-test";
 import { apporteursAvecRappel } from "./rappel-garde";
 
 const LOT = 200;
@@ -95,11 +94,22 @@ export async function etatInterrupteurGarde(
  * le nouvel avenant avant la réception (lot L8, pas encore écrit) : tant que ce lot n'existe pas, la réponse est
  * toujours « non ». Fonction asynchrone pour que L8 y branche la lecture de l'avenant sans changer les appelants.
  */
+export type RegimeDemande = "garde_v3" | "appel_v4" | null;
+
+/** Réponse de `regimeDemande` : seul « garde_v3 » fait suivre le régime garde (l'ancienne forme booléenne reste lue par les doublures). */
+function suitLaGarde(r: unknown): boolean {
+  return r === "garde_v3" || r === true;
+}
+
+/**
+ * Ne rend JAMAIS « appel_v4 » : aucun écrivain de ce régime n'existe encore (lot suivant). Le type l'annonce déjà, pour que les
+ * appelants soient prêts.
+ */
 export async function regimeDemande(
   _apporteurId: string | null | undefined,
   _recueAt: Date,
-): Promise<boolean> {
-  return false;
+): Promise<RegimeDemande> {
+  return null;
 }
 
 /** Demi-journées fermées (24 et 31/12 si personne n'est là), lues dans le réglage de permanence. Vide sur toute erreur. */
@@ -263,11 +273,14 @@ export async function poserGarde(
   empreinteEmail: string | null = null,
   db: Db = prisma,
   /** Injectable pour les tests : tant que L8 n'existe pas, `regimeDemande` rend toujours « non ». */
-  suitLeRegime: typeof regimeDemande = regimeDemande,
+  suitLeRegime: (
+    apporteurId: string | null | undefined,
+    recueAt: Date,
+  ) => Promise<RegimeDemande | boolean> = regimeDemande,
 ): Promise<IssuePoseGarde> {
   try {
     // Verdict n° 3 (C3) : le RÉGIME se décide d'abord, l'interrupteur ensuite. Hors régime, l'interrupteur ne compte pas.
-    if (!ligne.apporteurId || !(await suitLeRegime(ligne.apporteurId, recueAt))) {
+    if (!ligne.apporteurId || !suitLaGarde(await suitLeRegime(ligne.apporteurId, recueAt))) {
       return { statut: "hors_regime" };
     }
     // Verdict n° 2 (B1) : AUCUNE offre sans SIREN. Une acceptation sans SIREN n'aurait aucune réservation à créer
@@ -417,6 +430,26 @@ async function lireIdentite(
 /** Succès d'un envoi pour la réservation de ligne : l'e-mail est en file ou garé en validation. */
 const envoiAccepte = (r: string) => r === "envoye" || r === "en-validation";
 
+/** Note au journal d'équipe l'issue EXACTE du rappel (la console la lit). Jamais bloquant, aucune donnée personnelle. */
+async function noterRappel(
+  db: Db,
+  l: { id: string; memberId: string },
+  statut: "envoye" | "non_envoye_retenu" | "non_envoye_sans_adresse",
+): Promise<void> {
+  try {
+    await db.teamMemberEvent.create({
+      data: {
+        memberId: l.memberId,
+        action: "demande.rappel_offre",
+        actor: "systeme",
+        details: { demandeId: l.id, statut },
+      },
+    });
+  } catch {
+    console.error("[demandes-garde] issue du rappel non écrite");
+  }
+}
+
 /**
  * (a) Rappel à l'apporteur, une heure avant la fin de l'offre, SEULEMENT s'il l'a demandé (case non cochée par défaut).
  * Ligne réservée AVANT la mise en file.
@@ -469,11 +502,20 @@ async function passerRappels(maintenant: Date, db: Db, dep: DependancesGardes): 
             entreprise: id.entreprise,
             limite: libelleLimite(l.gardeJusquAt, maintenant),
           });
-          // « retenu » (opposition, fiche retirée) : rien à renvoyer au passage suivant ; seul « indisponible » se retente.
-          accepte = envoi !== "indisponible";
-          if (envoiAccepte(envoi)) rappels += 1;
+          // Statut EXACT : seule une mise en file (ou un garage en validation) vaut « envoyé ». « retenu » (opposition,
+          // rebond) et « fiche retirée » sont définitifs (rien à renvoyer) mais jamais notés « envoyé ». Toute autre
+          // réponse (« indisponible », « interrupteur éteint », « données manquantes », vide) libère la ligne.
+          if (envoiAccepte(envoi)) {
+            accepte = true;
+            rappels += 1;
+            await noterRappel(db, l, "envoye");
+          } else if (envoi === "retenu" || envoi === "fiche-retiree") {
+            accepte = true;
+            await noterRappel(db, l, "non_envoye_retenu");
+          }
         } else {
           accepte = true; // aucune adresse : rien à renvoyer, la ligne est réservée.
+          await noterRappel(db, l, "non_envoye_sans_adresse");
         }
       } finally {
         if (!accepte) {
@@ -529,10 +571,6 @@ async function passerEcheances(maintenant: Date, db: Db, dep: DependancesGardes)
     orderBy: { gardeJusquAt: "asc" },
     take: LOT,
   });
-  const tests = await soumissionsDeTest(
-    db,
-    lignes.map((l) => l.submissionId),
-  );
   let reprises = 0;
   for (const l of lignes) {
     try {
@@ -613,7 +651,6 @@ async function passerEcheances(maintenant: Date, db: Db, dep: DependancesGardes)
           demandeId: l.id,
         });
       }
-      if (tests.has(l.submissionId)) continue; // demande de test : pas d'alerte Telegram
       await dep
         .alerter({
           demandeId: l.id,
@@ -629,6 +666,67 @@ async function passerEcheances(maintenant: Date, db: Db, dep: DependancesGardes)
     }
   }
   return reprises;
+}
+
+/**
+ * Filet : une demande dont le régime est INCONNU de cette version (ni vide, ni garde_v3, ni appel_v4) et dont l'heure limite
+ * est passée n'aurait jamais de traitement (aucun passage ne sait la lire). L'équipe la reprend, datée de l'heure limite, et
+ * une alerte interne prévient (lien de la console seulement : aucune donnée personnelle). Rien d'autre n'est écrit : ni prise
+ * en charge de l'entreprise, ni e-mail. Idempotent. Un régime connu est ignoré, même si le filtre de la base le laissait passer.
+ */
+const REGIMES_CONNUS = [REGIME_GARDE, "appel_v4", ""] as const;
+
+async function passerRegimesInconnus(
+  maintenant: Date,
+  db: Db,
+  dep: DependancesGardes,
+): Promise<number> {
+  const lignes = await db.teamMemberDemande.findMany({
+    where: {
+      regime: { not: null, notIn: [...REGIMES_CONNUS] },
+      repriseAt: null,
+      gardeJusquAt: { lte: maintenant },
+    },
+    select: { id: true, memberId: true, gardeJusquAt: true, regime: true },
+    orderBy: { gardeJusquAt: "asc" },
+    take: LOT,
+  });
+  const inconnues = lignes.filter(
+    (l) => l.regime && !(REGIMES_CONNUS as readonly string[]).includes(l.regime),
+  );
+  let n = 0;
+  for (const l of inconnues) {
+    try {
+      const limite = l.gardeJusquAt;
+      if (!limite || limite.getTime() > maintenant.getTime()) continue;
+      const r = await db.teamMemberDemande.updateMany({
+        where: {
+          id: l.id,
+          regime: l.regime as string,
+          repriseAt: null,
+          gardeJusquAt: { lte: maintenant },
+        },
+        data: { repriseAt: limite, repriseMotif: MOTIF_OFFRE_CADUQUE, reprisePar: "systeme" },
+      });
+      if (r.count !== 1) continue;
+      n += 1;
+      await tracer(db, l.memberId, "demande.reprise", "systeme", {
+        demandeId: l.id,
+        motif: MOTIF_OFFRE_CADUQUE,
+      });
+      await dep
+        .alerter({
+          demandeId: l.id,
+          etape: "reprise",
+          motif: "garde_echue",
+          lienConsole: `${SITE_URL.replace(/\/+$/, "")}${adminPath("fr", `collaborateurs/demandes/${l.id}`)}`,
+        })
+        .catch(() => undefined);
+    } catch (e) {
+      if (codeAbsent(e)) throw e;
+    }
+  }
+  return n;
 }
 
 /** Délai avant qu'une demande du régime sans heure limite soit reprise (la pose de l'offre suit la création de quelques ms). */
@@ -652,10 +750,6 @@ async function passerOrphelines(maintenant: Date, db: Db, dep: DependancesGardes
     orderBy: { creeAt: "asc" },
     take: LOT,
   });
-  const tests = await soumissionsDeTest(
-    db,
-    lignes.map((l) => l.submissionId),
-  );
   let n = 0;
   for (const l of lignes) {
     try {
@@ -675,7 +769,6 @@ async function passerOrphelines(maintenant: Date, db: Db, dep: DependancesGardes
         demandeId: l.id,
         motif: MOTIF_OFFRE_CADUQUE,
       });
-      if (tests.has(l.submissionId)) continue; // demande de test : pas d'alerte Telegram
       await dep
         .alerter({
           demandeId: l.id,
@@ -705,11 +798,13 @@ export async function passerGardes(
       const muet: DependancesGardes = { ...dep, envoyer: async () => "" };
       resultat.reprises = await passerEcheances(maintenant, db, muet);
       resultat.reprises += await passerOrphelines(maintenant, db, muet);
+      resultat.reprises += await passerRegimesInconnus(maintenant, db, muet);
       return resultat;
     }
     resultat.rappels = await passerRappels(maintenant, db, dep);
     resultat.reprises = await passerEcheances(maintenant, db, dep);
     resultat.reprises += await passerOrphelines(maintenant, db, dep);
+    resultat.reprises += await passerRegimesInconnus(maintenant, db, dep);
   } catch (e) {
     // Worker en avance sur la migration : table ou colonne absente. Sortie sans bruit.
     if (!codeAbsent(e)) throw e;

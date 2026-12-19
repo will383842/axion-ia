@@ -1282,6 +1282,14 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
       tier: "advanced",
     },
     {
+      href: `${base}/content-gen/plan-2027`,
+      label: "Plan 2027 (pilotage)",
+      icon: "CalendarRange",
+      group: "content_gen",
+      subGroup: "qualite",
+      tier: "advanced",
+    },
+    {
       href: `${base}/content-gen/porte-qualite`,
       label: "Porte qualité (observation)",
       icon: "ShieldCheck",
@@ -2214,6 +2222,13 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
       href: `${base}/emails/gabarits`,
       label: "Gabarits",
       icon: "Mail",
+      group: "emails",
+    },
+    // Planche 2027 (lot E0) : tous les gabarits dans le châssis 2027, avec des données fictives.
+    {
+      href: `${base}/emails/planche-2027`,
+      label: "Planche 2027",
+      icon: "Images",
       group: "emails",
     },
     // Journal des e-mails reellement partis (2026-08-13). Deplacee de « ops »
