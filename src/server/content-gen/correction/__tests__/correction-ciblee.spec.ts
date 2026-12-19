@@ -145,6 +145,86 @@ describe("appliquerRemplacements", () => {
   });
 });
 
+describe("durcissement F135c", () => {
+  const CH = "Un chiffre faux de 42 pour cent";
+  it("contrôle les liens //hote comme http(s)", () => {
+    const r = appliquerRemplacements(HTML, [{ cherche: CH, remplace: "voir //pirate.invalid/x" }]);
+    expect(r.refuses[0]?.motif).toMatch(/URL/);
+    const ok = appliquerRemplacements(
+      HTML,
+      [{ cherche: CH, remplace: "voir //exemple.invalid/x" }],
+      { urlsAutoriseesDans: "Ajoutez https://exemple.invalid/x" },
+    );
+    expect(ok.appliques).toBe(1);
+  });
+  it("refuse des accolades {{ }} déséquilibrées dans cherche ou remplace", () => {
+    const h = "<p>Le tarif est {{price:formation}} par personne ici.</p>";
+    expect(
+      appliquerRemplacements(h, [{ cherche: "tarif est {{price:formation", remplace: "tarif est" }])
+        .refuses[0]?.motif,
+    ).toMatch(/accolades/);
+    expect(
+      appliquerRemplacements(h, [
+        { cherche: "Le tarif est {{price:formation}} par", remplace: "Le tarif est {{ par" },
+      ]).refuses[0]?.motif,
+    ).toMatch(/accolades/);
+    expect(
+      appliquerRemplacements(h, [{ cherche: "formation}} par personne ici", remplace: "x" }])
+        .refuses,
+    ).toHaveLength(1);
+  });
+  it("ne s'emballe pas sur 200 insécables (pas d'explosion du regex de repli)", () => {
+    const h = `<p>Alpha${"\u00a0".repeat(200)}Gamma sans la suite attendue ici</p>`;
+    const t0 = Date.now();
+    const r = appliquerRemplacements(h, [
+      { cherche: "Alpha Beta Gamma delta epsilon", remplace: "x" },
+    ]);
+    expect(Date.now() - t0).toBeLessThan(500);
+    expect(r.refuses[0]?.motif).toMatch(/introuvable/);
+    const ok = appliquerRemplacements(h, [{ cherche: "Alpha Gamma sans la suite", remplace: "Z" }]);
+    expect(ok.appliques).toBe(1);
+  });
+  it("borne le total inséré (50 % du corps, minimum 4000)", () => {
+    const r = appliquerRemplacements(HTML, [{ cherche: CH, remplace: "y".repeat(4001) }]);
+    expect(r.refuses[0]?.motif).toMatch(/trop long/);
+    const ok = appliquerRemplacements(HTML, [{ cherche: CH, remplace: "y".repeat(4000) }]);
+    expect(ok.appliques).toBe(1);
+    const grand = `<p>${"mot ".repeat(5000)}</p><p>${CH} ici.</p>`;
+    expect(
+      appliquerRemplacements(grand, [{ cherche: CH, remplace: "y".repeat(9000) }]).appliques,
+    ).toBe(1);
+  });
+  it("retire le <p> ou <li> vidé par un remplace vide, pas ceux d'avant", () => {
+    const h =
+      "<p></p><ul><li></li><li>Un élément à supprimer entièrement ici</li><li>Reste</li></ul>" +
+      "<p>Un paragraphe à supprimer entièrement ici</p><p>Fin</p>";
+    const r = appliquerRemplacements(h, [
+      { cherche: "Un élément à supprimer entièrement ici", remplace: "" },
+      { cherche: "Un paragraphe à supprimer entièrement ici", remplace: "" },
+    ]);
+    expect(r.html).toBe("<p></p><ul><li></li><li>Reste</li></ul><p>Fin</p>");
+  });
+  it("ne compte pas un remplacement identique à l'original", () => {
+    const r = appliquerRemplacements(HTML, [{ cherche: CH, remplace: CH }]);
+    expect(r.appliques).toBe(0);
+    expect(r.html).toBe(HTML);
+  });
+  it("retirerSources ne vise pas « Sources de financement »", () => {
+    const h =
+      '<h2>Sources de financement</h2><ul><li><a href="https://a.example/x">A</a></li></ul>' +
+      '<h2>Sources</h2><ul><li><a href="https://a.example/x">A</a></li><li><a href="https://b.example/">B</a></li></ul>';
+    const r = retirerSources(h, ["https://a.example/x"]);
+    expect(r).toContain("<h2>Sources de financement</h2><ul><li>A</li></ul>");
+    expect(r).toContain('<h2>Sources</h2><ul><li><a href="https://b.example/">B</a></li></ul>');
+  });
+  it("retirerSources garde les <li> de la liste avant la section Sources", () => {
+    const h =
+      '<ul><li><a href="https://a.example/x">A</a></li></ul><h2>Sources</h2><ul><li><a href="https://a.example/x">A</a></li></ul>';
+    const r = retirerSources(h, ["https://a.example/x"]);
+    expect(r).toBe("<ul><li>A</li></ul><h2>Sources</h2>");
+  });
+});
+
 describe("retirerSources", () => {
   const h =
     '<p>Voir <a href="https://a.example/x">la page A</a> et <a href="https://b.example/">B</a>.</p>' +

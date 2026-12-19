@@ -21,7 +21,9 @@ import type { GeneratorOutput } from "../generators/types";
 import {
   appliquerRemplacements,
   lireReponseCorrection,
+  motifInterdit,
   normaliserUrl,
+  urlsDe,
   partCouverte,
   promptCorrection,
   retirerSources,
@@ -32,9 +34,14 @@ import {
 
 /** La correction ne peut pas se faire : l'ancien texte reste intact, la fiche revient en relecture. */
 export class CorrectionImpossibleError extends Error {
-  constructor(message: string) {
+  /** Dépense déjà engagée avant l'échec (appels payés cumulés), si elle est connue. */
+  readonly coutUsd?: number;
+  readonly tokens?: number;
+  constructor(message: string, cumul?: { coutUsd?: number; tokens?: number }) {
     super(message);
     this.name = "CorrectionImpossibleError";
+    if (cumul?.coutUsd !== undefined) this.coutUsd = cumul.coutUsd;
+    if (cumul?.tokens !== undefined) this.tokens = cumul.tokens;
   }
 }
 
@@ -77,9 +84,70 @@ function faqDe(v: unknown): { question: string; answer: string }[] {
   });
 }
 
+/** Pose le cumul payé sur l'erreur : un échec après un appel payé ne perd jamais la dépense. */
+function avecCumul(err: unknown, cumul: { coutUsd: number; tokens: number }): unknown {
+  if (cumul.coutUsd <= 0 && cumul.tokens <= 0) return err;
+  if (err instanceof CorrectionImpossibleError) {
+    return new CorrectionImpossibleError(err.message, cumul);
+  }
+  const message = err instanceof Error ? err.message : String(err);
+  const e = new CorrectionImpossibleError(
+    `La correction a échoué après un appel au modèle : ${message}. L'ancien texte est conservé.`,
+    cumul,
+  );
+  (e as { cause?: unknown }).cause = err;
+  return e;
+}
+
+const DANGEREUX =
+  /<\s*(?:script|iframe|object|embed|form|input|style|svg)\b|\son\w+\s*=|javascript:|data:text\/html|srcdoc|\sstyle\s*=/i;
+
+/** Remplacement posé hors de toute balise et sans balise : il n'introduit aucun balisage. */
+function segmentTexte(htmlAvant: string, seg: { debut: number; fin: number; remplace: string }) {
+  if (/[<>]/.test(seg.remplace)) return false;
+  const avant = htmlAvant.slice(0, seg.debut);
+  if (avant.lastIndexOf("<") > avant.lastIndexOf(">")) return false; // dans une balise
+  return !/[<>]/.test(htmlAvant.slice(seg.debut, seg.fin));
+}
+
+/**
+ * HTML final assaini sans réécrire le texte non visé. Si l'ancien corps est déjà un point fixe de
+ * l'assainisseur, assainir le tout ne touche que ce qui a changé. Sinon (entités normalisées…),
+ * le corps assemblé n'est gardé tel quel que si les remplacements sont du texte pur et que rien
+ * de dangereux n'y figure ; dans tous les autres cas, on assainit le tout : la sécurité prime.
+ */
+export function assainirCorrige(
+  htmlAvant: string,
+  assemble: string,
+  segments: ReadonlyArray<{ debut: number; fin: number; remplace: string }>,
+): string {
+  if (sanitizeContentGenHtmlSansH1(htmlAvant) === htmlAvant) {
+    return sanitizeContentGenHtmlSansH1(assemble);
+  }
+  if (!DANGEREUX.test(assemble) && segments.every((x) => segmentTexte(htmlAvant, x))) {
+    return assemble;
+  }
+  return sanitizeContentGenHtmlSansH1(assemble);
+}
+
 export async function corrigerArticle(
   entree: EntreeCorrection,
   ports: PortsCorrection,
+): Promise<GeneratorOutput> {
+  const cumul = { coutUsd: 0, tokens: 0 };
+  try {
+    return await corrigerArticleInterne(entree, ports, cumul);
+  } catch (err) {
+    throw avecCumul(err, cumul);
+  }
+}
+
+const cle = (q: string): string => q.replace(/\s+/g, " ").trim().toLowerCase();
+
+async function corrigerArticleInterne(
+  entree: EntreeCorrection,
+  ports: PortsCorrection,
+  cumul: { coutUsd: number; tokens: number },
 ): Promise<GeneratorOutput> {
   const { prev, consigne } = entree;
   const htmlAvant = str(prev["bodyHtml"]);
@@ -110,6 +178,8 @@ export async function corrigerArticle(
     cout += r.costUsd;
     tokensInput += r.tokensInput;
     tokensOutput += r.tokensOutput;
+    cumul.coutUsd = cout;
+    cumul.tokens = tokensInput + tokensOutput;
     if (r.tronque === true) {
       throw new CorrectionImpossibleError(
         "La réponse du modèle a été coupée : l'ancien texte est conservé. Réessayez ou utilisez Régénérer.",
@@ -138,7 +208,8 @@ export async function corrigerArticle(
         resultat = r2;
       }
     } catch (err) {
-      // Une relance qui échoue ne perd pas la première passe (le coût déjà engagé est compté).
+      // Une relance illisible ou tronquée ne perd pas la première passe (coût déjà compté) ;
+      // toute autre panne (fournisseur) remonte avec le cumul (voir `corrigerArticle`).
       if (!(err instanceof CorrectionImpossibleError)) throw err;
     }
   }
@@ -158,27 +229,69 @@ export async function corrigerArticle(
     ]),
   ];
   const htmlBrut = retirerSources(resultat.html, reponse.sourcesARetirer);
-  const bodyHtml = sanitizeContentGenHtmlSansH1(htmlBrut);
+  // Rien de changé : le corps ancien reste tel quel (pas de normalisation d'un texte non visé).
+  const bodyHtml =
+    htmlBrut === htmlAvant ? htmlAvant : assainirCorrige(htmlAvant, htmlBrut, resultat.segments);
 
+  // Champs : mêmes contrôles que le corps (jetons, URL, « (source : »), contre l'ancienne valeur.
+  const autorisees = new Set(urlsDe(consigne));
   const champs = reponse.champs;
-  const title = nonVide(champs.title) ? champs.title.trim() : str(prev["title"]);
-  const metaTitle = nonVide(champs.metaTitle) ? champs.metaTitle.trim() : str(prev["metaTitle"]);
-  const metaDescription = nonVide(champs.metaDescription)
-    ? champs.metaDescription.trim()
-    : str(prev["metaDescription"]);
-  const directAnswer = nonVide(champs.directAnswer)
-    ? champs.directAnswer.trim()
-    : str(prev["directAnswer"]);
-  const keyTakeaway = nonVide(champs.keyTakeaway)
-    ? champs.keyTakeaway.trim()
-    : str(prev["keyTakeaway"]);
-  const faq =
-    champs.faq && champs.faq.length > 0
-      ? champs.faq.filter((q) => nonVide(q.question) && nonVide(q.answer))
-      : faqDe(prev["faq"]);
+  const nonTraitesChamps: string[] = [];
+  const champTexte = (nom: string, nouveau: string | undefined): string => {
+    const ancien = str(prev[nom]);
+    if (!nonVide(nouveau)) return ancien;
+    const n = nouveau.trim();
+    if (n === ancien.trim()) return ancien;
+    const motif = motifInterdit({ cherche: ancien, remplace: n }, ancien, autorisees);
+    if (motif) {
+      nonTraitesChamps.push(`Champ « ${nom} » conservé : ${motif}`);
+      return ancien;
+    }
+    return n;
+  };
+  const title = champTexte("title", champs.title);
+  const metaTitle = champTexte("metaTitle", champs.metaTitle);
+  const metaDescription = champTexte("metaDescription", champs.metaDescription);
+  const directAnswer = champTexte("directAnswer", champs.directAnswer);
+  const keyTakeaway = champTexte("keyTakeaway", champs.keyTakeaway);
 
-  const nbChamps = Object.values(champs).filter((v) => v !== undefined).length;
-  if (htmlBrut === htmlAvant && nbChamps === 0) {
+  // FAQ : fusion par question ; une question non visée n'est jamais perdue.
+  const faqAvant = faqDe(prev["faq"]);
+  let faq = faqAvant.map((q) => ({ ...q }));
+  const aSupprimer = new Set((champs.faqSupprimees ?? []).map(cle).filter(Boolean));
+  if (aSupprimer.size > 0) faq = faq.filter((q) => !aSupprimer.has(cle(q.question)));
+  for (const q of (champs.faq ?? []).filter((x) => nonVide(x.question) && nonVide(x.answer))) {
+    const i = faq.findIndex((x) => cle(x.question) === cle(q.question));
+    const ancien = i >= 0 ? faq[i]! : { question: "", answer: "" };
+    const nouveau = { question: q.question.trim(), answer: q.answer.trim() };
+    if (i >= 0 && nouveau.answer === ancien.answer.trim()) continue;
+    const motif = motifInterdit(
+      {
+        cherche: `${ancien.question} ${ancien.answer}`.trim(),
+        remplace: `${nouveau.question} ${nouveau.answer}`,
+      },
+      `${ancien.question} ${ancien.answer}`,
+      autorisees,
+    );
+    if (motif) {
+      nonTraitesChamps.push(`FAQ « ${nouveau.question.slice(0, 80)} » conservée : ${motif}`);
+      continue;
+    }
+    if (i >= 0) faq[i] = { question: ancien.question, answer: nouveau.answer };
+    else faq.push(nouveau);
+  }
+  const faqChangee = JSON.stringify(faq) !== JSON.stringify(faqAvant);
+
+  const champsChanges = [
+    title !== str(prev["title"]),
+    metaTitle !== str(prev["metaTitle"]),
+    metaDescription !== str(prev["metaDescription"]),
+    directAnswer !== str(prev["directAnswer"]),
+    keyTakeaway !== str(prev["keyTakeaway"]),
+    faqChangee,
+  ].filter(Boolean).length;
+  const corpsChange = bodyHtml !== htmlAvant;
+  if (!corpsChange && champsChanges === 0) {
     throw new CorrectionImpossibleError(
       "Aucun point n'a pu être corrigé : l'ancien texte est conservé.",
     );
@@ -264,6 +377,7 @@ export async function corrigerArticle(
 
   const nonTraites = [
     ...reponse.nonTraites,
+    ...nonTraitesChamps,
     ...resultat.refuses.map((r) => `« ${r.cherche.slice(0, 120)} » : ${r.motif}`),
   ];
 
@@ -299,6 +413,9 @@ export async function corrigerArticle(
     ...(kbIds ? { kbEntryIds: kbIds } : {}),
     mentionedCities,
     ...(sourcesRetirees.length > 0 ? { sourcesRetirees } : {}),
-    correctionHumaine: { pointsNonTraites: nonTraites, appliques: resultat.appliques },
+    correctionHumaine: {
+      pointsNonTraites: nonTraites,
+      appliques: resultat.appliques + champsChanges,
+    },
   };
 }
