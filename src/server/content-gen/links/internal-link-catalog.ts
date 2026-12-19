@@ -14,7 +14,7 @@
  */
 
 import { routing } from "@/i18n/routing";
-import { getVillesCitablesMaillageHydratees } from "@/content/villes";
+import { getVillesCitablesMaillage } from "@/content/villes/core";
 import { equipeEditorialeActive, estRouteInterneConnue } from "../equipe/maillage";
 import { linkPhraseOutsideAnchors } from "./anchor-safe-link";
 import { titlePhrases } from "./inject-deep-links";
@@ -150,7 +150,7 @@ export function getCatalogue(
   if (!equipeEditorialeActive()) return STATIC_CATALOG;
   return construireCatalogueDynamique({
     routes: Object.keys(routing.pathnames),
-    villes: getVillesCitablesMaillageHydratees(),
+    villes: getVillesCitablesMaillage(),
     articles,
   });
 }

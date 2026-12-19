@@ -12,7 +12,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
+import { refusActeEnEmprunt } from "@/features/apporteurs-reseau/emprunt/garde-acte";
 import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature";
 import { getClientIp } from "@/lib/client-ip";
@@ -26,7 +28,7 @@ import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupte
 
 import { TEXTES_GARDE as T } from "./textes-garde";
 
-type ResultatGarde = { ok: true } | { ok: false; message: string };
+type ResultatGarde = { ok: true } | { ok: false; message: string; code: string };
 
 const LIMITE = {
   limit: 30,
@@ -34,7 +36,9 @@ const LIMITE = {
   surPanne: "laisser-passer",
 } as const satisfies RateLimitConfig;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const refus = (message: string): ResultatGarde => ({ ok: false, message });
+// `code` vide = refus NEUTRE (lien qui n'ouvre rien, demande qui n'est pas la sienne) : aucun retour d'information,
+// jamais un identifiant étranger repris dans une adresse. Un code connu = refus du moteur, affiché dans la carte.
+const refus = (message: string, code = ""): ResultatGarde => ({ ok: false, message, code });
 const PAGE = "/apporteur/dossier/[id]/[jeton]/demandes";
 
 async function debitAutorise(): Promise<boolean> {
@@ -68,6 +72,14 @@ async function dossierAutorise(fd: FormData) {
   return dossier;
 }
 
+const CODE_PAR_RAISON: Record<string, string> = {
+  apres_heure: "heure",
+  non_reservable: "non_reservable",
+  indisponible: "indisponible",
+  refus: "refus",
+};
+const SEGMENT = /^[A-Za-z0-9_-]{1,100}$/;
+
 async function prendreDemandeAction(fd: FormData): Promise<ResultatGarde> {
   try {
     // Pas d'interrupteur ici (décision A) : une offre DÉJÀ posée reste prenable jusqu'à son heure limite, même
@@ -76,6 +88,13 @@ async function prendreDemandeAction(fd: FormData): Promise<ResultatGarde> {
     if (!dossier) return refus(T.refus);
     const demandeId = texte(fd, "demandeId", 40);
     if (!UUID.test(demandeId)) return refus(T.refus);
+    // « Agir comme lui » : l'acceptation vaut déclaration de l'apporteur, l'administrateur ne la fait pas à sa place.
+    const interdit = await refusActeEnEmprunt(
+      dossier.id,
+      texte(fd, "jeton", 100),
+      "acceptation_offre",
+    );
+    if (interdit) return refus(interdit, "emprunt");
 
     const propre = await prisma.teamMemberDemande.findFirst({
       where: { id: demandeId, apporteurId: dossier.id },
@@ -89,7 +108,7 @@ async function prendreDemandeAction(fd: FormData): Promise<ResultatGarde> {
       issue: ISSUE_ACCEPTEE,
     });
     revalidatePath(PAGE, "page");
-    return r.ok ? { ok: true } : refus(r.message);
+    return r.ok ? { ok: true } : refus(r.message, CODE_PAR_RAISON[r.raison] ?? "refus");
   } catch {
     return refus(T.refus);
   }
@@ -111,7 +130,16 @@ async function rappelAction(fd: FormData): Promise<ResultatGarde> {
 
 /** Pour le formulaire de la carte : même action, sans valeur rendue (la page se recharge). */
 export async function formulaireGarde(fd: FormData): Promise<void> {
-  await prendreDemandeAction(fd);
+  const r = await prendreDemandeAction(fd);
+  if (r.ok || !r.code) return;
+  // Le refus s'affiche en une phrase dans la carte : retour à la page avec le CODE du refus (jamais un texte libre).
+  const id = texte(fd, "id", 100);
+  const jeton = texte(fd, "jeton", 100);
+  const demandeId = texte(fd, "demandeId", 40);
+  if (!SEGMENT.test(id) || !SEGMENT.test(jeton) || !UUID.test(demandeId)) return;
+  redirect(
+    `/apporteur/dossier/${id}/${jeton}/demandes?refus=${encodeURIComponent(r.code)}&demande=${demandeId}#demande-${demandeId}`,
+  );
 }
 
 /** Pour la case de rappel de la page des demandes. */
