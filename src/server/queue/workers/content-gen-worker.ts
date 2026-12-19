@@ -118,6 +118,7 @@ import { CLE_AFFIRMATIONS_VERIFIEES } from "@/server/content-gen/fact-check/couv
 import { coutCumuleJobUsd } from "@/server/content-gen/providers/blog-claude-ledger";
 import {
   BudgetJobEpuiseError,
+  CLE_CONTEXTE_GENERATION,
   contexteDuBrouillon,
   creerFicheRelecture,
   erreurNonRelancableOpenAI,
@@ -128,6 +129,13 @@ import {
   type ContexteGeneration,
   verifierBudgetJob,
 } from "@/server/content-gen/queue/reprise-et-budget";
+import {
+  doitSelectionnerUnMotCle,
+  photoDeLArticle,
+  photoDeLaSortie,
+  sujetDeLaReecriture,
+  type PhotoEntete,
+} from "@/server/content-gen/queue/reecriture-fidele";
 import { PLAFOND_COUT_ARTICLE_USD } from "@/server/content-gen/equipe/redacteur-en-chef";
 import { enqueuePublish } from "@/server/content-gen/publication/enfiler-publication";
 import { reporterPourCoupeCircuit } from "./lib-pause-coupe-circuit";
@@ -196,7 +204,7 @@ import {
   validateKeywordInTitle,
 } from "@/server/content-gen/keyword-selector";
 // B.6 P1.5 P0-4 — Assignment hero image depuis image-bank (read-only).
-import { selectHeroImage } from "@/server/content-gen/images/select-hero-image";
+import { selectHeroImage, type SelectedHero } from "@/server/content-gen/images/select-hero-image";
 import { altImagePourLocale } from "@/lib/image-alt-fr";
 import { altImageDescriptif } from "@/server/content-gen/chaine/branchement/alt-image-io";
 // B.7 P1.5 P0-6 — Outline SimHash dedup (couche A.3 post-IA).
@@ -881,15 +889,33 @@ async function processJobInterne(
       reprendreBrouillon(prevOutput, improvementFeedback) !== null
         ? contexteDuBrouillon(prevOutput)
         : null;
+    // F129 — Réécriture (« Demander des modifications », boucle qualité) : le texte est neuf mais le
+    // SUJET reste celui de l'article. `reprendreBrouillon` rend null ici, donc sans ceci un job de
+    // campagne (sans `primaryKeyword`) tirerait un nouveau mot-clé. On reprend le mot-clé du job,
+    // l'intention du contexte rangé, et à défaut le titre ; le sélecteur n'est jamais appelé.
+    const reecriture = improvementFeedback !== undefined;
+    const sujetReecriture =
+      reecriture && contentType !== "blog_from_rss"
+        ? sujetDeLaReecriture(contentType, inputPayload, prevOutput)
+        : null;
     let resolvedKeyword: string | undefined =
       contexteRepris?.resolvedKeyword ??
       (typeof inputPayload["primaryKeyword"] === "string"
         ? inputPayload["primaryKeyword"]
-        : undefined);
-    if (contexteRepris?.targetSearchIntent) {
-      targetSearchIntent = contexteRepris.targetSearchIntent as SearchIntent;
+        : undefined) ??
+      sujetReecriture?.motCle;
+    const intentRepris = contexteRepris?.targetSearchIntent ?? sujetReecriture?.intent;
+    if (intentRepris) {
+      targetSearchIntent = intentRepris as SearchIntent;
     }
-    if (!contexteRepris && !resolvedKeyword && contentType !== "blog_from_rss") {
+    if (
+      doitSelectionnerUnMotCle({
+        reprise: contexteRepris !== null,
+        reecriture,
+        motCle: resolvedKeyword,
+        contentType,
+      })
+    ) {
       // P1 2026-06-13 — Fix bug : le vertical était lu sur un champ INEXISTANT
       // (`dbJob.campaignSector` via cast) → toujours "transversal", donc les
       // pools par vertical (audits/formations/…) n'étaient jamais ciblés. On le
@@ -1133,7 +1159,11 @@ async function processJobInterne(
     // `isActive`), pour que « Tester » teste bien le template affiché. Sinon
     // (campagnes, quick actions) → résolution par contentType+isActive (inchangé).
     const targetTemplateId =
-      explicitTemplateId ?? contexteRepris?.templateId ?? dbJob.templateId ?? undefined;
+      explicitTemplateId ??
+      contexteRepris?.templateId ??
+      sujetReecriture?.templateId ??
+      dbJob.templateId ??
+      undefined;
     const templateOverride = targetTemplateId
       ? await resolveTemplateById(targetTemplateId, contentType)
       : await resolveTemplateOverride(contentType);
@@ -1679,8 +1709,29 @@ async function processJobInterne(
       resolvedKeyword ??
       (contentType === "blog_from_rss" ? (rssItemTitle ?? output.title ?? undefined) : undefined);
     await leverSiAnnule(contentGenJobId, jeton);
-    const hero =
-      heroFromRss || !heroKeyword
+    // F129 — photo d'en-tête COMPLÈTE déjà posée (sortie précédente d'une réécriture, ou article ciblé
+    // d'une régénération) : reprise telle quelle, sans recherche, réservation ni téléchargement.
+    let photoReprise: PhotoEntete | null = null;
+    if (!heroFromRss) {
+      if (improvementFeedback !== undefined) photoReprise = photoDeLaSortie(prevOutput);
+      const idRefresh = inputPayload["refreshArticleId"];
+      if (!photoReprise && typeof idRefresh === "string") {
+        photoReprise = photoDeLArticle(
+          await prisma.article.findUnique({
+            where: { id: idRefresh },
+            select: {
+              featuredImage: true,
+              featuredImageAltFr: true,
+              featuredImagePhotographerName: true,
+              featuredImagePhotographerUrl: true,
+            },
+          }),
+        );
+      }
+    }
+    const hero: SelectedHero | null = photoReprise
+      ? photoReprise
+      : heroFromRss || !heroKeyword
         ? null
         : await selectHeroImage({
             jobId: contentGenJobId,
@@ -1692,20 +1743,23 @@ async function processJobInterne(
           });
     // Lot 10D : alt descriptif en français (éteint par défaut ; repli sur l'alt du fournisseur).
     // F122 : actif PAR DÉFAUT quand l'alt du fournisseur est en anglais ; repli français sinon.
-    const heroAlt = hero
-      ? altImagePourLocale(
-          await altImageDescriptif({
-            altActuel: hero.alt,
-            ...(output.title ? { titre: output.title } : {}),
-            jobId: contentGenJobId,
-            contentType,
-          }),
-          output.title || hero.alt,
-          "fr",
-        )
-      : null;
+    const heroAlt = photoReprise
+      ? photoReprise.alt
+      : hero
+        ? altImagePourLocale(
+            await altImageDescriptif({
+              altActuel: hero.alt,
+              ...(output.title ? { titre: output.title } : {}),
+              jobId: contentGenJobId,
+              contentType,
+            }),
+            output.title || hero.alt,
+            "fr",
+          )
+        : null;
     if (hero) {
       await logStep(contentGenJobId, "hero_image_assigned", `Hero image (${hero.source})`, {
+        ...(photoReprise ? { reprise: true } : {}),
         source: hero.source,
         asset_id: hero.assetId,
         photographer: hero.photographerName,
@@ -2521,6 +2575,11 @@ async function processJobInterne(
     // « ContentGenJob has no outputJsonRaw » en prod.
     const persistedOutput = {
       ...output,
+      // F129 — le contexte (mot-clé, intention, gabarit) survit à la passe : la réécriture suivante
+      // le relit au lieu de resélectionner.
+      ...(contexteBrouillon && Object.keys(contexteBrouillon).length > 0
+        ? { [CLE_CONTEXTE_GENERATION]: contexteBrouillon }
+        : {}),
       // PH1/PH2 dormant : présents UNIQUEMENT si flag(s) ON (sinon clés ABSENTES
       // ⇒ persistedOutput bit-à-bit identique à l'actuel). `qualityProfile` et le
       // calcul benefit sont résolus plus haut (avant blockingFail).
