@@ -121,8 +121,12 @@ export async function reprendreLaMainDemande(
   try {
     const d = await prisma.teamMemberDemande.findUnique({
       where: { id: id.data },
-      select: { memberId: true, fenetreRappelFinAt: true },
+      select: { memberId: true, fenetreRappelFinAt: true, regime: true },
     });
+    // Régime appel ou inconnu : pas de fenêtre à reprendre (la file de la console ne propose pas le bouton non plus).
+    if (d?.regime && d.regime !== "garde_v3") {
+      return { ok: false, erreur: "Aucune fenêtre en cours pour cette demande." };
+    }
     if (!d || !d.fenetreRappelFinAt || d.fenetreRappelFinAt.getTime() <= maintenant.getTime()) {
       return { ok: false, erreur: "Aucune fenêtre en cours pour cette demande." };
     }
