@@ -148,19 +148,21 @@ async function lire(
     if (l.controle === CONTROLE_EN_EXAMEN && l.controleAt) ouvertLe.set(pid, l.controleAt);
   }
   // Un appel non retenu l'emporte sur un examen ouvert ailleurs : jamais dans les deux ensembles.
-  const ouverts = new Set([...enExamen].filter((pid) => !nonRetenues.has(pid)));
+  const sansNonRetenues = [...enExamen].filter((pid) => !nonRetenues.has(pid));
   // Un examen sans décision à sa borne (15e jour ou échéance du virement) ne retient plus le virement : la trace posée par
   // le passage des bornes le dit. Lecture seule ; rien n'est lu quand aucun examen n'est ouvert.
-  if (ouverts.size > 0 && db.teamMemberEvent) {
+  const liberees = new Set<string>();
+  if (sansNonRetenues.length > 0 && db.teamMemberEvent) {
     const traces = await db.teamMemberEvent.findMany({
       where: { action: ACTION_EXAMEN_VIREMENT_LIBERE },
       select: { details: true },
     });
     for (const t of traces) {
       const pid = (t.details as { presentationId?: unknown } | null)?.presentationId;
-      if (typeof pid === "string") ouverts.delete(pid);
+      if (typeof pid === "string") liberees.add(pid);
     }
   }
+  const ouverts = new Set(sansNonRetenues.filter((pid) => !liberees.has(pid)));
   return {
     enExamen: ouverts,
     nonRetenues,
