@@ -17,7 +17,13 @@
 import * as Sentry from "@sentry/nextjs";
 
 import { sendTelegramRaw } from "@/server/notifications/channels/telegram";
-import { isDuplicate, libererDedup } from "@/server/notifications/dedup";
+import {
+  conclureEnvoi,
+  isDuplicate,
+  libererDedup,
+  libererEnvoi,
+  reserverEnvoi,
+} from "@/server/notifications/dedup";
 import { prenomEtInitiale } from "@/server/notifications/personne";
 import { adminPath } from "@/lib/admin-path";
 import { SITE_URL } from "@/lib/site-url";
@@ -77,6 +83,73 @@ export function alerterDemandeARattraper(submissionId: string): Promise<Statut> 
     "demande-page-a-rattraper",
     "incidents",
   );
+}
+
+/** Résultat d'une alerte urgente (clés « en cours » / « envoyé »). */
+export type StatutUrgent = "envoye" | "deja_envoye" | "en_cours" | "non_configure" | "echec";
+
+const CATEGORIE_URGENTE = "alerte-urgente";
+
+/**
+ * Alerte URGENTE, qui ne doit pas se perdre si le worker s'arrête entre la pose de la clé et l'envoi :
+ * clé « en cours » (120 s) puis clé « envoyé » (7 jours) posée seulement après succès. Ne lève jamais.
+ * Un doublon est possible si l'arrêt survient entre l'envoi et la confirmation (la clé « en cours » expire, l'alerte
+ * repart) ou si Redis est indisponible ; jamais une perte.
+ * `silencieux` : false par défaut (l'alerte sonne). `non_configure` et `echec` sont signalés (journal + Sentry,
+ * niveau erreur) : l'appelant urgent doit les traiter comme un échec visible. Aucune donnée personnelle au journal.
+ */
+export async function alerterUrgent(e: {
+  cle: string;
+  texte: string;
+  etape: string;
+  groupe?: TelegramGroup;
+  silencieux?: boolean;
+}): Promise<StatutUrgent> {
+  let reservation: Awaited<ReturnType<typeof reserverEnvoi>> | null = null;
+  try {
+    const cible = resolveTelegramTarget(e.groupe ?? "apporteurs");
+    if (!cible) return signalerUrgent(e.etape, "non_configure");
+    reservation = await reserverEnvoi(CATEGORIE_URGENTE, e.cle);
+    if (reservation.etat === "deja_envoye" || reservation.etat === "en_cours") {
+      return reservation.etat;
+    }
+    const ok = await sendTelegramRaw({
+      text: e.texte,
+      brut: true,
+      silent: e.silencieux ?? false,
+      sansApercuLien: true,
+      chatId: cible.chatId,
+      botToken: cible.botToken,
+    });
+    if (!ok) {
+      await libererEnvoi(reservation);
+      return signalerUrgent(e.etape, "echec");
+    }
+    await conclureEnvoi(reservation);
+    return "envoye";
+  } catch {
+    if (reservation) {
+      try {
+        await libererEnvoi(reservation);
+      } catch {
+        // Expirera d'elle-même.
+      }
+    }
+    return signalerUrgent(e.etape, "echec");
+  }
+}
+
+function signalerUrgent(etape: string, resultat: "non_configure" | "echec"): StatutUrgent {
+  console.error(`[alerte-urgente] alerte Telegram « ${etape} » non partie (${resultat})`);
+  try {
+    Sentry.captureMessage("alerte urgente Telegram non envoyée", {
+      level: "error",
+      tags: { service: "alerte-urgente", etape, resultat },
+    });
+  } catch {
+    // Sentry muet : rien d'autre à faire.
+  }
+  return resultat;
 }
 
 /** Journal et Sentry SANS donnée personnelle : l'étape et le résultat seulement. */
