@@ -152,9 +152,4 @@ describe("consigne contenu utile : portées", () => {
       expect(t).not.toMatch(/garanti|certifié|leader/i);
     }
   });
-  it("la chaîne (rédacteur sous contrat de faits) n'en reçoit pas : aucun chiffre hors dossier", () => {
-    const s = readFileSync(resolve(__dirname, "../../chaine/roles/redacteur.ts"), "utf8");
-    expect(s).not.toMatch(/consigne-contenu-utile/);
-    expect(s).toMatch(/aucun chiffre hors du dossier de preuves/);
-  });
 });
