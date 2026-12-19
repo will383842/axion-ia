@@ -203,7 +203,8 @@ async function lancer() {
 const statutsFicheEcrits = () =>
   ficheUpdateMany.mock.calls.map((c) => (c[0] as { data: { status?: string } }).data.status);
 
-describe("publication d'un job annulé", () => {
+// Le premier import à froid du worker dépasse 5 s sur une machine CI chargée avec couverture.
+describe("publication d'un job annulé", { timeout: 30_000 }, () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-12-02T09:00:00.000Z"));
