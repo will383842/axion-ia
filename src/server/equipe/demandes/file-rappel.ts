@@ -12,6 +12,7 @@ import {
 import { libelleDureeOuvree } from "@/lib/equipe/libelles-duree";
 import { ajouterJoursOuvres } from "@/lib/jours-ouvres";
 import { minutesOuvreesEntre } from "@/lib/heures-ouvrees";
+import { calendrierDemandes } from "@/lib/equipe/jours-ouvres-demandes";
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { hhMm, jjmm, LIBELLES_ISSUE, type IssueDemande } from "@/server/equipe/demandes/console";
@@ -149,7 +150,7 @@ export function construireCarte(e: EntreeCarte, maintenant: Date): CarteRappel {
         etiquette = "Rappelé par Axion-IA.com · joint";
         const debut = l.repriseAt ?? l.fenetreRappelFinAt ?? l.creeAt;
         if (l.rappelAxionAt) {
-          duree = `en ${libelleDureeOuvree(minutesOuvreesEntre(debut, l.rappelAxionAt))}`;
+          duree = `en ${libelleDureeOuvree(minutesOuvreesEntre(debut, l.rappelAxionAt, calendrierDemandes))}`;
         }
       } else if (l.regime && l.regime !== "garde_v3") {
         etiquette = `Appel fait par ${e.prenom}`;

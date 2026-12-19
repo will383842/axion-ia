@@ -2,6 +2,7 @@
 // Les pages /blog/categorie/[slug] fusionnent ces articles content-gen (DB) avec
 // les articles file-system existants (transversal.ts) — sans régression FS.
 import { prisma } from "@/lib/prisma";
+import { altFrOuNull } from "@/lib/image-alt-fr";
 import type { Locale } from "@/i18n/routing";
 import { BLOG_CATEGORY_SLUGS } from "@/server/content-gen/lib/category-mapper";
 import { getAllBlogCategorySlugs } from "@/content/transversal";
@@ -10,6 +11,7 @@ import {
   isRoutableArticleSlug,
   type ArticleRouteSegment,
 } from "@/server/content-gen/blog/resolve-article-route";
+import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
 
 export interface BlogCategoryArticle {
   readonly slug: string;
@@ -171,7 +173,7 @@ export async function getDbArticlesByCategorySlug(
       {
         slug: t.slug,
         title: t.title,
-        excerpt: t.excerpt ?? "",
+        excerpt: sansDocumentsInternes(t.excerpt ?? ""),
         // Date seule (YYYY-MM-DD) : affichée telle quelle dans <time> par
         // ArticleCard (audit SEO 2026-06-24 — évite l'ISO brut « …T07:00:00.000Z »
         // visible à l'écran) ; reste un datePublished valide en JSON-LD.
@@ -183,7 +185,10 @@ export async function getDbArticlesByCategorySlug(
           slug: t.slug,
         }),
         featuredImage: a.featuredImage ?? null,
-        featuredImageAlt: (locale === "fr" ? a.featuredImageAltFr : a.featuredImageAltEn) ?? null,
+        featuredImageAlt:
+          locale === "fr"
+            ? altFrOuNull(a.featuredImageAltFr, t.title)
+            : (a.featuredImageAltEn ?? null),
         photographerName: a.featuredImagePhotographerName ?? null,
         photographerUrl: a.featuredImagePhotographerUrl ?? null,
       },

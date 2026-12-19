@@ -931,7 +931,14 @@ async function processJobInterne(
       // reproductible, là où le compteur en mémoire du worker repartait de zéro
       // à chaque redémarrage (chaque ville reprenait alors au même gabarit).
       const slotSeed = inputPayload["slotIndex"];
+      // F117b — erreur de base avalée par le sélecteur, gardée pour la sonde ci-dessous.
+      let erreurBaseSelecteur: unknown;
+      let erreurBaseSignalee = false;
       const selected = await selectKeywordRich({
+        surErreurBase: (e) => {
+          erreurBaseSignalee = true;
+          erreurBaseSelecteur = e;
+        },
         vertical: campaignSector,
         contentType,
         jobId: dbJob.id,
@@ -971,7 +978,12 @@ async function processJobInterne(
         inputPayload,
         motCleSelectionne: selected?.term ?? null,
         regenerationQualite: improvementFeedback !== undefined,
-        sondeBase: () => prisma.$queryRaw`SELECT 1`,
+        sondeBase: async () => {
+          // F117b : la base a échoué pendant la sélection → on relance cette erreur
+          // (reprise BullMQ) même si la sonde, elle, répondrait maintenant.
+          if (erreurBaseSignalee) throw erreurBaseSelecteur;
+          return prisma.$queryRaw`SELECT 1`;
+        },
       });
       if (verdictVivier === "arreter") {
         await logStep(

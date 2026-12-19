@@ -1,3 +1,6 @@
+import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
+import { franciserAlts } from "@/server/content-gen/blog/transformations";
+import { altFrOuNull } from "@/lib/image-alt-fr";
 import Link from "next/link";
 import type { Prisma } from "../../../../../../prisma/generated/client";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
@@ -116,7 +119,7 @@ export async function CorpsActualite2027({ t, slug }: { t: TraductionActualite; 
   const sommaire = aHtml
     ? buildToc(
         unSeulBlocSources(
-          sanitizeContentGenHtml(t.body),
+          franciserAlts(sansDocumentsInternes(sanitizeContentGenHtml(t.body)), t.title),
           aDesSourcesAffichables(citations.map((c) => ({ name: c.title, url: c.url }))),
         ),
       )
@@ -165,7 +168,7 @@ export async function CorpsActualite2027({ t, slug }: { t: TraductionActualite; 
 
   const photo = article.featuredImage ?? urlIllustrationArticle(article.category?.slug);
   const altPhoto = article.featuredImage
-    ? (article.featuredImageAltFr ?? t.title)
+    ? (altFrOuNull(article.featuredImageAltFr, t.title) ?? t.title)
     : altIllustrationParCategorie(article.category?.slug);
   const lead = chapo(t.excerpt, t.bodyText ?? t.body);
   const sources = citations.filter((c) => sourceAffichable({ name: c.title, url: c.url }));
