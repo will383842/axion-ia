@@ -7,6 +7,7 @@ const h = vi.hoisted(() => ({
   lignes: [] as Array<Record<string, unknown>>,
   entreprises: [] as Array<Record<string, unknown>>,
   entreprisesPanne: false,
+  journal: [] as Array<Record<string, unknown>>,
 }));
 
 vi.mock("server-only", () => ({}));
@@ -35,6 +36,7 @@ vi.mock("@/lib/prisma", () => ({
       ],
     },
     emailLog: { findMany: async () => [] },
+    teamMemberDemandeAppel: { findMany: async () => h.journal },
     prospectionCompany: {
       findMany: async () => {
         if (h.entreprisesPanne) throw new Error("panne");
@@ -81,6 +83,7 @@ const ligne = (p: Record<string, unknown>) => ({
   siretOrigine: null,
   siren: SIREN,
   gardeJusquAt: AVANT,
+  promesseClientAt: new Date("2026-12-18T09:01:00Z"),
   ...p,
 });
 const entreprise = (p: Record<string, unknown> = {}) => ({
@@ -124,6 +127,7 @@ beforeEach(() => {
   h.lignes = [];
   h.entreprises = [];
   h.entreprisesPanne = false;
+  h.journal = [];
 });
 
 describe("lecture : la carte appel", () => {
@@ -137,6 +141,44 @@ describe("lecture : la carte appel", () => {
       prolongations: 0,
     });
     expect(plats(d)).toEqual(RIEN);
+  });
+  it("1 bis. demande neuve (état vide, comme l'écrit le moteur) : « offre » jusqu'à l'heure limite de garde", async () => {
+    h.lignes = [ligne({ appelEtat: null, appelJusquAt: null, appelProlongations: null })];
+    const d = await lire();
+    expect(d.appel).toMatchObject({
+      etat: "offre",
+      coordonnees: null,
+      fin: AVANT,
+      prolongations: 0,
+    });
+    expect(plats(d)).toEqual(RIEN);
+    // sans heure limite lisible : texte neutre, jamais un bouton
+    h.lignes = [
+      ligne({ appelEtat: null, appelJusquAt: null, appelProlongations: null, gardeJusquAt: null }),
+    ];
+    expect((await lire()).appel!.etat).toBe("inconnu");
+  });
+  it("1 ter. demande neuve sans promesse client lisible (doublon jamais offert) : texte neutre, jamais « offre »", async () => {
+    h.lignes = [
+      ligne({
+        appelEtat: null,
+        appelJusquAt: null,
+        appelProlongations: null,
+        promesseClientAt: null,
+      }),
+    ];
+    const d = await lire();
+    expect(d.appel).toMatchObject({ etat: "inconnu", coordonnees: null });
+    expect(plats(d)).toEqual(RIEN);
+    h.lignes = [
+      ligne({
+        appelEtat: null,
+        appelJusquAt: null,
+        appelProlongations: null,
+        promesseClientAt: new Date("pas une date"),
+      }),
+    ];
+    expect((await lire()).appel!.etat).toBe("inconnu");
   });
   it("2. pris avant l'heure limite : coordonnées, identiques aux champs à plat", async () => {
     h.lignes = [ligne({ appelPrisAt: PRIS })];
@@ -162,10 +204,51 @@ describe("lecture : la carte appel", () => {
     expect(await lireDemandesPourEspace("a1", NOW)).toEqual([]);
     expect((await lireDemandesPourEspace("a2", NOW))[0]!.appel!.coordonnees).toEqual(TOUT);
   });
-  it("6. contact déjà noté : « inconnu », rien (carte ET champs à plat)", async () => {
+  it("6. contact déjà noté, journal muet : « inconnu », rien (carte ET champs à plat)", async () => {
     h.lignes = [ligne({ appelPrisAt: PRIS, appelContactId: "c1" })];
     const d = await lire();
     expect(d.appel).toMatchObject({ etat: "inconnu", coordonnees: null });
+    expect(plats(d)).toEqual(RIEN);
+  });
+  it("6 bis. contact noté et lu au journal : « contact », coordonnées visibles même après l'heure limite (règle unique)", async () => {
+    const CONTACT_AT = new Date("2026-12-18T11:00:00Z");
+    h.journal = [
+      {
+        id: "j1",
+        demandeId: "d1",
+        nature: "contact",
+        faitAt: CONTACT_AT,
+        remplaceId: null,
+        controle: null,
+      },
+    ];
+    for (const appelJusquAt of [AVANT, PILE, new Date("2026-12-18T11:30:00Z")]) {
+      h.lignes = [ligne({ appelPrisAt: PRIS, appelContactId: "c1", appelJusquAt })];
+      const d = await lire();
+      expect(d.appel, String(appelJusquAt)).toMatchObject({ etat: "contact", coordonnees: TOUT });
+      expect(plats(d)).toEqual(TOUT);
+    }
+  });
+  it("6 ter. contact noté mais reprise par l'équipe : masqué (reprise)", async () => {
+    h.journal = [
+      {
+        id: "j1",
+        demandeId: "d1",
+        nature: "contact",
+        faitAt: PRIS,
+        remplaceId: null,
+        controle: null,
+      },
+    ];
+    h.lignes = [ligne({ appelPrisAt: PRIS, appelContactId: "c1", repriseAt: PRIS })];
+    const d = await lire();
+    expect(d.appel).toMatchObject({ etat: "contact", coordonnees: null });
+    expect(plats(d)).toEqual(RIEN);
+  });
+  it("6 quater. heure limite passée sans contact : masqué", async () => {
+    h.lignes = [ligne({ appelPrisAt: PRIS, appelJusquAt: new Date("2026-12-18T11:00:00Z") })];
+    const d = await lire();
+    expect(d.appel!.coordonnees).toBeNull();
     expect(plats(d)).toEqual(RIEN);
   });
   it("7. état hors option/essai (ou vide) : « inconnu »", async () => {

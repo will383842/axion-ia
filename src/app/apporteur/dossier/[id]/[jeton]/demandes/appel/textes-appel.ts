@@ -33,6 +33,7 @@ export const TEXTES_APPEL = {
   essai1: (fin: string) => `Essai noté. Vous avez jusqu'à ${fin}.`,
   essai1Autre: (finInitiale: string) =>
     `Vous pourrez noter un autre essai à partir de ${finInitiale}.`,
+  essai1Repli: "Vous pourrez noter un autre essai plus tard.",
   essai2: (fin: string) =>
     `Deuxième essai noté. Vous avez jusqu'à ${fin}. Ensuite, Axion-IA.com appelle le client.`,
   messageEnvoye: (date: string) => `Message envoyé le ${date}.`,
@@ -42,8 +43,11 @@ export const TEXTES_APPEL = {
   contactReservee: (faitLe: string, jusqua: string) =>
     `C'est noté. Vous avez parlé au client le ${faitLe}. Cette entreprise reste à vous jusqu'au ${jusqua}.`,
   contactFiche: "C'est noté. Axion-IA.com s'occupe de la suite. Vous n'avez rien à faire.",
-  contactNeutre: "C'est noté. Axion-IA.com regarde cette demande.",
-  contactATrancher: "C'est noté. Axion-IA.com regarde cette demande et vous répond.",
+  riendAFaire: "Vous n'avez rien à faire pour l'instant.",
+  contactNeutre:
+    "C'est noté. Axion-IA.com regarde cette demande. Vous n'avez rien à faire pour l'instant.",
+  contactATrancher:
+    "C'est noté. Axion-IA.com regarde cette demande et vous répond. Vous n'avez rien à faire pour l'instant.",
   uneErreurDebut: "Une erreur ?",
   ecrivezNous: "Écrivez-nous.",
   uneErreur: "Une erreur ? Écrivez-nous.",
@@ -85,6 +89,7 @@ export const TEXTES_APPEL = {
     saisie: "Il manque une réponse. Répondez à toutes les questions, puis envoyez.",
     emprunt: "Vous ne pouvez pas faire cela ici.",
     indisponible: "Cela n'a pas été enregistré. Réessayez dans un instant.",
+    debit: "Beaucoup de clics en peu de temps. Réessayez dans quelques minutes.",
     conflit: "Axion-IA.com regarde cette demande et vous répond.",
   },
 
@@ -95,6 +100,8 @@ export const TEXTES_APPEL = {
       autreMoment: "À un autre moment",
       dateHeure: "Date et heure",
       detail: "Ajouter un détail",
+      choisir: "Choisissez une réponse.",
+      cocher: "Cochez la case pour continuer.",
       enCours: "Un instant…",
     },
     essai: {
@@ -126,12 +133,13 @@ export const TEXTES_APPEL = {
         ["ne_plus_contacter", "Ne plus être contacté"],
       ],
       rien: "Rien pour l'instant",
+      pourquoi: "Pourquoi ?",
       riens: [
-        ["rien:budget", "Pas le budget"],
-        ["rien:moment", "Pas le moment"],
-        ["rien:equipe", "Déjà équipé"],
-        ["rien:interet", "Pas intéressé"],
-        ["rien:autre", "Autre raison"],
+        ["budget", "Pas le budget"],
+        ["moment", "Pas le moment"],
+        ["equipe", "Déjà équipé"],
+        ["interet", "Pas intéressé"],
+        ["autre", "Autre raison"],
       ],
       datePrevue: "Date prévue",
       note: "Note",

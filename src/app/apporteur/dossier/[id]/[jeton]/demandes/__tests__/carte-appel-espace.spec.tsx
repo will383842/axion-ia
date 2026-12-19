@@ -174,11 +174,12 @@ describe.each(VUES)("carte appel dans la vue %s", (_nom, rendre) => {
     expect(h).toContain("pas de réponse");
     expect(h).toContain('name="prolongationsVues" value="0"');
   });
-  it("essai : coordonnées toujours là, écrire au client proposé, un seul bouton plein", () => {
+  it("essai : coordonnées toujours là, aucun bouton « écrire au client » (le moteur n'a pas ce geste), un seul bouton plein", () => {
     // Sans limite initiale lisible (ici aucune heure de réception ni limite posée), pas de second « J'ai essayé » : le serveur le refuserait aussi.
     const h = rendre(demande("essai"));
     expect(h).toContain(COORD.telephone);
-    expect(h).toContain("Écrire au client");
+    expect(h).not.toContain("Écrire au client");
+    expect(h).not.toContain("/__message");
     expect(h).not.toContain('name="prolongationsVues"');
     expect(plein(h)).toBe(1);
   });
@@ -234,12 +235,12 @@ describe("clés d'envoi : une par formulaire", () => {
     const d = demande("essai");
     return { ...d, appel: { ...d.appel!, finInitiale: heures(-2) } };
   };
-  it("prise, contact, essai et message : quatre clés distinctes, jamais partagées entre formulaires", () => {
+  it("contact et essai : deux clés distinctes (le message n'est pas proposé), jamais partagées entre formulaires", () => {
     for (const rendre of [ancienne, (d: DemandeEspace) => v10(d)]) {
       const cles = [
         ...rendre(apresLimite()).matchAll(/name="cleEnvoi" value="([0-9a-f-]{36})"/g),
       ].map((m) => m[1]!);
-      expect(cles.length).toBeGreaterThanOrEqual(3); // contact, essai, message
+      expect(cles.length).toBeGreaterThanOrEqual(2); // contact, essai
       expect(new Set(cles).size).toBe(cles.length);
     }
   });

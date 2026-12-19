@@ -24,6 +24,9 @@ const AUTORISES: readonly string[] = [
   "src/server/equipe/demandes/export-client.ts", // export art. 15 du client
   "src/lib/rgpd-erase.ts", // effacement
   "src/server/equipe/chiffres/chiffres-page.ts", // chiffres de la page, sans identité
+  // Résumé du jour : TOTAUX GLOBAUX seulement (aucune clé ni regroupement par apporteur, verrouillé par
+  // `telegram-sans-donnees-personnelles.spec.ts` : ni `apporteur_id`, ni `GROUP BY` dans ce fichier).
+  "src/server/equipe/demandes/resume-du-jour.ts",
 ];
 
 const AGREGAT_JOURNAL = /\.\s*teamMemberDemandeAppel\s*\.\s*(groupBy|count|aggregate)\s*\(/g;

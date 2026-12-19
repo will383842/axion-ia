@@ -180,6 +180,12 @@ describe("texte du résumé", () => {
     expect(l).toContain("Société 4");
     expect(l).not.toContain("Société 3");
     expect(l.endsWith("; et 3 autres")).toBe(true);
+    // Lecture bornée : cinq noms lus, le total vient de la base.
+    const borne = texteResumeDuJour(
+      { ...vide, nonAppelees: nonAppelees.slice(0, 5), nonAppeleesTotal: 8 },
+      maintenant,
+    );
+    expect(borne.split("\n").find((x) => x.startsWith("• Toujours"))).toMatch(/; et 3 autres$/);
     const six = texteResumeDuJour({ ...vide, nonAppelees: nonAppelees.slice(0, 6) }, maintenant);
     expect(six).toContain("; et 1 autre\n");
   });
