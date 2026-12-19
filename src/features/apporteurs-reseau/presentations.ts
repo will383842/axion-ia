@@ -89,6 +89,7 @@ import {
 import { annoncerRefus } from "./refus-annonce";
 import { annoncerAttribution } from "./attribution-annonce";
 import { mettreEnAttente } from "./file-attente";
+import { offreOuOptionOuverte, REGIME_APPEL_V4 } from "./option-appel";
 import { priseEnChargeSocieteOccupe, type DbSociete } from "./occupation";
 
 // Déplacés dans `reponse-presentation.ts` (module sans `server-only`, atteint par le worker).
@@ -465,6 +466,17 @@ export async function creerPresentation(
         maintenant,
       });
       if (refus) return { refus: refus.refus, motif: refus.motif };
+      // Régime « appel_v4 » : une offre ou une option ouverte sur le périmètre l'occupe pour TOUS, y compris pour le
+      // titulaire de l'option (aucune exception par apporteur). Même texte neutre que le doublon : on ne nomme personne.
+      if (
+        await offreOuOptionOuverte(tx, {
+          siren,
+          siret: moi.entreprise ? null : siret,
+          regimes: [REGIME_APPEL_V4],
+          maintenant,
+        })
+      )
+        return { refus: MESSAGE_DOUBLON_CONSOLE, motif: "doublon" };
       // Art. 3.5 : une entreprise prise en charge par la Société, À LA DATE DE RÉCEPTION, met
       // l'apporteur en file d'attente. La déclaration naît écartée (`deja_connue`) et en file : elle
       // ne réserve rien, ne peut être payée par aucun chemin (commissions, confirmation tacite,

@@ -85,6 +85,73 @@ export async function optionAppelOccupe(
   );
 }
 
+/** Régime des demandes à offre de priorité (même texte que `REGIME_GARDE` de `garde-repository.ts`, sans l'importer). */
+const REGIME_GARDE_V3 = "garde_v3";
+
+/**
+ * Une offre OU une option d'un autre (ou, sans `saufApporteurId`, de n'importe qui) est-elle ouverte sur le périmètre ?
+ *
+ * · offre ouverte : régime dans `regimes`, pas reprise, promesse client posée et heure limite à venir ;
+ * · option ouverte : état `option`/`essai`, même échue (elle garde la place, comme l'index partiel) ;
+ * · jugement par établissement ; un apporteur vide n'est jamais « le même » qu'un autre vide ;
+ * · tout passe par `tx` ; un délégué absent (copie partielle de test) ne lit rien.
+ * Booléen seulement : on ne nomme jamais l'occupant.
+ */
+export async function offreOuOptionOuverte(
+  tx: DbOptionAppel,
+  e: {
+    siren: string | null;
+    /** SIRET du périmètre ; `null` = toute l'entreprise. */
+    siret: string | null;
+    regimes?: readonly string[];
+    saufApporteurId?: string | null;
+    saufDemandeId?: string | null;
+    maintenant: Date;
+  },
+): Promise<boolean> {
+  const siren = net(e.siren) ?? (net(e.siret) ? net(e.siret)!.slice(0, 9) : null);
+  if (!siren || !/^\d{9}$/.test(siren)) return false;
+  if (typeof tx.teamMemberDemande?.findMany !== "function") return false;
+  const moi: Etablissement = { siret: net(e.siret), entreprise: net(e.siret) === null, exclus: [] };
+  const sauf = net(e.saufApporteurId);
+  const saufDemande = net(e.saufDemandeId);
+  const regimes = [...(e.regimes ?? [REGIME_GARDE_V3, REGIME_APPEL_V4])];
+  const lignes = await tx.teamMemberDemande.findMany({
+    where: {
+      regime: { in: regimes },
+      repriseAt: null,
+      siren,
+      OR: [
+        { promesseClientAt: { not: null }, gardeJusquAt: { gt: e.maintenant } },
+        { regime: REGIME_APPEL_V4, appelEtat: { in: [...APPEL_ETATS_OCCUPANT] } },
+      ],
+      ...(saufDemande ? { id: { not: saufDemande } } : {}),
+      ...(sauf ? { AND: [{ OR: [{ apporteurId: null }, { apporteurId: { not: sauf } }] }] } : {}),
+    },
+    select: { siret: true },
+    take: 100,
+  });
+  return lignes.some((l) =>
+    memePerimetre(moi, { siret: net(l.siret), entreprise: false, exclus: [] }),
+  );
+}
+
+/**
+ * L'entreprise de l'apporteur lui-même ? Même SIREN ; deux valeurs vides ne sont JAMAIS égales (un apporteur sans SIREN
+ * connu n'est pas « le même » qu'une demande sans SIREN).
+ */
+export function memeEntrepriseQueLApporteur(
+  sirenApporteur: string | null | undefined,
+  sirenDemande: string | null | undefined,
+): boolean {
+  const a = net(sirenApporteur);
+  const b = net(sirenDemande);
+  return a !== null && b !== null && a === b;
+}
+
+/** Version de l'avenant « appel » dans `apporteur_avenants.version_cible` (texte libre, aucune migration). */
+export const VERSION_AVENANT_APPEL = "appel";
+
 /** Le client minimal du verrou : une transaction. */
 export type DbVerrou = {
   $executeRaw: (q: TemplateStringsArray, ...v: unknown[]) => Promise<number>;
