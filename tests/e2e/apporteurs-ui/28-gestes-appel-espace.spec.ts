@@ -20,6 +20,8 @@ interface Ligne {
   regime: string | null;
   appelContactId: string | null;
   journal: string[];
+  /** Traces d'équipe écrites par les gestes (actions seulement : jamais une donnée du client). */
+  traces: string[];
   /** Lignes du journal que le moteur a retenues (une ligne tardive reste écrite mais « non retenue »). */
   retenues: string[];
 }
@@ -88,7 +90,8 @@ for (const largeur of [360, 1280] as const) {
       const c = carte(page, "Demande reçue");
       // À prendre : un seul bouton principal, le délai restant en clair, pas encore de coordonnées.
       await expect(c.getByRole("button", { name: "Je prends" })).toBeVisible();
-      await expect(c.getByText(/dans \d+ h/)).toBeVisible();
+      // « dans 2 h », « dans 45 min » ou « dans 3 jours » (espaces insécables)
+      await expect(c.getByText(/dans \d+\s(h|min|jours)/)).toBeVisible();
       await expect(c.getByText(d.entreprise)).toHaveCount(0);
       await ecranPropre(page, c);
       await axe(page);
@@ -100,6 +103,7 @@ for (const largeur of [360, 1280] as const) {
       await expect(page.getByRole("status").filter({ hasText: "C'est à vous" })).toBeVisible();
       await expect(c.getByText(d.entreprise)).toBeVisible();
       expect(lireLigne(d.id)).toMatchObject({ appelEtat: "option", appelProlongations: 0 });
+      expect(lireLigne(d.id).traces).toEqual(["demande.appel_prise"]);
       await ecranPropre(page, c);
       await axe(page);
       await capture(page, `28-${largeur}-prise`);
@@ -107,10 +111,15 @@ for (const largeur of [360, 1280] as const) {
       // 1er essai
       await c.getByRole("button", { name: "J'ai essayé, pas de réponse" }).click();
       await page.getByRole("radio", { name: "Par téléphone" }).check();
-      await page.getByRole("button", { name: "Noter mon essai" }).click();
-      await expect(page).toHaveURL(/fait=essai/);
-      await expect(page.getByRole("status").filter({ hasText: "Essai noté" })).toBeVisible();
+      // Double clic : un seul essai noté (la clé d'envoi de la feuille le garantit)
+      await page.getByRole("button", { name: "Noter mon essai" }).dblclick();
+      await expect(page).toHaveURL(/fait=(essai|deja)/);
+      await expect(
+        page.getByRole("status").filter({ hasText: /Essai noté|Déjà enregistré/ }),
+      ).toBeVisible();
       expect(lireLigne(d.id)).toMatchObject({ appelEtat: "essai", appelProlongations: 1 });
+      expect(lireLigne(d.id).retenues).toEqual(["essai"]);
+      expect(lireLigne(d.id).traces).toEqual(["demande.appel_essai", "demande.appel_prise"]);
       await ecranPropre(page, c);
       await axe(page);
       await capture(page, `28-${largeur}-essai`);
@@ -131,13 +140,17 @@ for (const largeur of [360, 1280] as const) {
       await page.getByRole("radio", { name: "Au téléphone" }).check();
       await page.getByRole("radio", { name: "Être rappelé" }).check();
       await page.getByRole("checkbox", { name: /Je confirme/ }).check();
-      await page.getByRole("button", { name: "Enregistrer" }).click();
-      await expect(page).toHaveURL(/fait=contact/);
+      // Double clic : un seul contact noté
+      await page.getByRole("button", { name: "Enregistrer" }).dblclick();
+      await expect(page).toHaveURL(/fait=(contact|deja)/);
       await expect(
         page.getByRole("status").filter({ hasText: "C'est noté, merci." }),
       ).toBeVisible();
       const fin = lireLigne(d.id);
       expect(fin.retenues).toEqual(["contact", "essai", "essai"]);
+      expect(fin.traces).toContain("demande.appel_contact");
+      // Après un contact noté, les coordonnées restent visibles (règle unique `coordonneesMasquees`)
+      await expect(c.getByText(d.entreprise)).toBeVisible();
       await ecranPropre(page, c);
       await axe(page);
       await capture(page, `28-${largeur}-contact`);

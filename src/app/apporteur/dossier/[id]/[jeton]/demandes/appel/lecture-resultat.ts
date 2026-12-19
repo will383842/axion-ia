@@ -2,7 +2,7 @@
 // Tout ce qui n'est pas une valeur connue, sous forme de texte unique, est ignoré (code inconnu, tableau, nom
 // d'objet comme « toString »). Le résultat ne s'affiche que sur la bonne demande et s'il colle à l'état lu.
 import { bandeauResultat, type VueAppel } from "./appel-vue";
-import { estCodeFait, estCodeRefus, type ResultatCarte } from "./contrat-appel";
+import { estCodeFait, estCodeRefusPage, type ResultatCarte } from "./contrat-appel";
 
 type Valeur = string | string[] | undefined;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -31,7 +31,7 @@ export function lireResultat(
   const refus = unique(params, "refus");
   if (fait !== null && refus !== null) return null; // ambigu : rien
   if (fait !== null && estCodeFait(fait)) return { demandeId, resultat: { fait } };
-  if (refus !== null && estCodeRefus(refus)) return { demandeId, resultat: { refus } };
+  if (refus !== null && estCodeRefusPage(refus)) return { demandeId, resultat: { refus } };
   return null;
 }
 

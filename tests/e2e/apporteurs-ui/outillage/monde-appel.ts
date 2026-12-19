@@ -4,8 +4,6 @@
 //
 // Usage : tsx tests/e2e/apporteurs-ui/outillage/monde-appel.ts <commande> '<json>'   (sortie : une ligne JSON)
 // Garde : mêmes refus que `semer.ts` (APPORTEUR_BAC_A_SABLE=1, base locale, nom de base de test).
-import { randomUUID } from "node:crypto";
-
 import { encryptPii } from "@/lib/pii-crypto";
 import { heureLimiteGarde } from "@/lib/equipe/garde-demande";
 import { prisma } from "@/lib/prisma";
@@ -43,13 +41,29 @@ function sirenFictif(): string {
   }
 }
 
-/** Une demande « appel_v4 » : à prendre, heure limite dans `minutes` minutes. */
+/**
+ * Une demande « appel_v4 » : à prendre, reçue maintenant. L'heure limite est celle que le site pose lui-même
+ * (`heureLimiteGarde`), pour que la carte sache en déduire la limite de départ (phrase du second essai).
+ * Un membre fictif porte la demande : les traces d'équipe s'écrivent pour de bon (clé étrangère respectée).
+ */
 async function demande(): Promise<unknown> {
-  const minutes = Number(a["minutes"] ?? 120);
   const u = `${Date.now()}${Math.floor(Math.random() * 1000)}`;
   const email = `client.${u}@exemple.invalid`;
   const entreprise = `Boulangerie Fictive ${u}`;
   const maintenant = new Date();
+  const garde = heureLimiteGarde(maintenant);
+  const membre = await prisma.teamMember.upsert({
+    where: { slug: "membre-fictif-appel" },
+    update: {},
+    create: {
+      slug: "membre-fictif-appel",
+      category: "apporteur",
+      status: "brouillon",
+      firstName: "Fictif",
+      jobTitle: "Apporteur fictif",
+    },
+    select: { id: true },
+  });
   const s = await prisma.submission.create({
     data: {
       type: "contact",
@@ -66,14 +80,15 @@ async function demande(): Promise<unknown> {
   const d = await prisma.teamMemberDemande.create({
     data: {
       submissionId: s.id,
-      memberId: randomUUID(),
+      memberId: membre.id,
       informe: "avec_coordonnees",
       apporteurId: String(a["apporteurId"]),
       siren: sirenFictif(),
       regime: "appel_v4",
       transmiseAt: maintenant,
-      gardeJusquAt: new Date(maintenant.getTime() + minutes * MIN),
-      promesseClientAt: new Date(maintenant.getTime() + (minutes + 60) * MIN),
+      creeAt: maintenant,
+      gardeJusquAt: garde,
+      promesseClientAt: new Date(garde.getTime() + 60 * MIN),
     },
     select: { id: true },
   });
@@ -121,12 +136,21 @@ async function lire(): Promise<unknown> {
     where: { id: String(a["demandeId"]) },
     select: { appelEtat: true, appelProlongations: true, regime: true, appelContactId: true },
   });
+  // Traces d'équipe : les gestes écrivent « demande.appel_* » avec l'identifiant de la demande (jamais de donnée du client).
+  const traces = await prisma.teamMemberEvent.findMany({
+    where: {
+      action: { startsWith: "demande.appel" },
+      details: { path: ["demandeId"], equals: String(a["demandeId"]) },
+    },
+    select: { action: true },
+  });
   const j = await prisma.teamMemberDemandeAppel.findMany({
     where: { demandeId: String(a["demandeId"]) },
     select: { nature: true, controle: true },
   });
   return {
     ...l,
+    traces: traces.map((t) => t.action).sort(),
     journal: j.map((x) => x.nature).sort(),
     retenues: j
       .filter((x) => x.controle !== "non_retenue")
@@ -138,5 +162,6 @@ async function lire(): Promise<unknown> {
 const commandes: Record<string, () => Promise<unknown>> = { demande, echeance, departPasse, lire };
 const f = commande ? commandes[commande] : undefined;
 if (!f) throw new Error(`commande inconnue : ${commande}`);
+// eslint-disable-next-line no-console -- sortie voulue de l'outil : une ligne JSON de données fictives, lue par le parcours
 console.log(JSON.stringify(await f()));
 await prisma.$disconnect();

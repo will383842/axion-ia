@@ -55,6 +55,9 @@ describe.skipIf(!jetable)("actions d'appel de l'espace sur Postgres réel", () =
   const GARDE = new Date("2026-12-21T12:00:00.000Z");
   const apporteurs: string[] = [];
   const demandes: string[] = [];
+  const soumissions: string[] = [];
+  /** Membre fictif : les traces d'équipe (clé étrangère) s'écrivent pour de bon, et le test les relit. */
+  let membreId = "";
   let siren = 300_000_000 + Math.floor(Math.random() * 600_000_000);
 
   type Proprio = { id: string; jeton: string };
@@ -78,7 +81,15 @@ describe.skipIf(!jetable)("actions d'appel de l'espace sur Postgres réel", () =
 
   async function semerDemande(
     p: Proprio,
-    o: { regime?: string | null; etat?: string | null; prisAt?: Date | null; garde?: Date } = {},
+    o: {
+      regime?: string | null;
+      etat?: string | null;
+      prisAt?: Date | null;
+      garde?: Date;
+      promesse?: Date | null;
+      submissionId?: string;
+      avecCoordonnees?: boolean;
+    } = {},
   ): Promise<string> {
     const id = randomUUID();
     demandes.push(id);
@@ -86,16 +97,16 @@ describe.skipIf(!jetable)("actions d'appel de l'espace sur Postgres réel", () =
     await prisma.teamMemberDemande.create({
       data: {
         id,
-        submissionId: randomUUID(),
-        memberId: randomUUID(),
-        informe: TAG,
+        submissionId: o.submissionId ?? randomUUID(),
+        memberId: membreId,
+        informe: o.avecCoordonnees ? "avec_coordonnees" : TAG,
         apporteurId: p.id,
         siren: s,
         siret: `${s}00011`,
         regime: o.regime === undefined ? "appel_v4" : o.regime,
         transmiseAt: T0,
         gardeJusquAt: o.garde ?? GARDE,
-        promesseClientAt: new Date("2026-12-21T13:00:00Z"),
+        promesseClientAt: o.promesse === undefined ? new Date("2026-12-21T13:00:00Z") : o.promesse,
         appelEtat: o.etat ?? null,
         appelPrisAt: o.prisAt ?? null,
         appelJusquAt: o.etat ? (o.garde ?? GARDE) : null,
@@ -147,6 +158,39 @@ describe.skipIf(!jetable)("actions d'appel de l'espace sur Postgres réel", () =
       ...extra,
     });
 
+  /** Une soumission avec coordonnées chiffrées (données fictives). */
+  async function semerSoumission(): Promise<{ id: string; entreprise: string }> {
+    const { encryptPii } = await import("@/lib/pii-crypto");
+    const { hashEmailForLookup } = await import("@/lib/security/email-hash");
+    const u = randomUUID().slice(0, 8);
+    const email = `client.${TAG}.${u}@exemple.invalid`;
+    const entreprise = `Boulangerie Fictive ${u}`;
+    const s = await prisma.submission.create({
+      data: {
+        type: "contact",
+        locale: "fr",
+        companyName: entreprise,
+        contactName: encryptPii("Alice Fictive")!,
+        contactEmail: encryptPii(email)!,
+        contactEmailHash: hashEmailForLookup(email)!,
+        contactPhone: encryptPii("+33612345678")!,
+        details: { unifiedType: "contact", message: "Bonjour, un essai." },
+      },
+      select: { id: true },
+    });
+    soumissions.push(s.id);
+    return { id: s.id, entreprise };
+  }
+  const traces = async (id: string) =>
+    (
+      await prisma.teamMemberEvent.findMany({
+        where: { details: { path: ["demandeId"], equals: id } },
+        select: { action: true },
+      })
+    )
+      .map((t) => t.action)
+      .sort();
+
   const ligne = (id: string) => prisma.teamMemberDemande.findUniqueOrThrow({ where: { id } });
   const journal = (id: string) =>
     prisma.teamMemberDemandeAppel.findMany({ where: { demandeId: id } });
@@ -158,6 +202,17 @@ describe.skipIf(!jetable)("actions d'appel de l'espace sur Postgres réel", () =
     A = await import("@/app/apporteur/dossier/[id]/[jeton]/demandes/appel/appel-actions");
     ({ jetonDossier } = await import("@/features/apporteurs-reseau/jeton"));
     lire = await import("@/app/apporteur/dossier/[id]/[jeton]/demandes/lecture");
+    const m = await prisma.teamMember.create({
+      data: {
+        slug: `${TAG}-${randomUUID().slice(0, 8)}`,
+        category: "apporteur",
+        status: "brouillon",
+        firstName: "Fictif",
+        jobTitle: "Apporteur fictif",
+      },
+      select: { id: true },
+    });
+    membreId = m.id;
   });
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
@@ -167,8 +222,9 @@ describe.skipIf(!jetable)("actions d'appel de l'espace sur Postgres réel", () =
   afterEach(() => vi.useRealTimers());
   afterAll(async () => {
     if (!prisma) return;
+    await prisma.teamMemberEvent.deleteMany({ where: { memberId: membreId } });
     await prisma.teamMemberDemandeAppel.deleteMany({ where: { demandeId: { in: demandes } } });
-    await prisma.teamMemberDemande.deleteMany({ where: { informe: TAG } });
+    await prisma.teamMemberDemande.deleteMany({ where: { id: { in: demandes } } });
     const ps = await prisma.presentationEntreprise.findMany({
       where: { apporteurId: { in: apporteurs } },
       select: { id: true },
@@ -179,6 +235,8 @@ describe.skipIf(!jetable)("actions d'appel de l'espace sur Postgres réel", () =
     await prisma.presentationEntreprise.deleteMany({ where: { id: { in: ids } } });
     await prisma.apporteurReseauRetrait.deleteMany({ where: { apporteurId: { in: apporteurs } } });
     await prisma.apporteurReseau.deleteMany({ where: { id: { in: apporteurs } } });
+    await prisma.submission.deleteMany({ where: { id: { in: soumissions } } });
+    await prisma.teamMember.deleteMany({ where: { id: membreId } });
     await prisma.$disconnect();
   });
 
@@ -192,6 +250,8 @@ describe.skipIf(!jetable)("actions d'appel de l'espace sur Postgres réel", () =
     expect(l.appelJusquAt?.getTime()).toBe(GARDE.getTime());
     expect(await cliquer(A.prendreAppel, form(p, d))).toBe(`${base(p, d)}?fait=deja&demande=${d}`);
     expect((await ligne(d)).appelPrisAt?.getTime()).toBe(T0.getTime());
+    // la trace d'équipe est écrite (une seule : le second clic n'en ajoute pas)
+    expect(await traces(d)).toEqual(["demande.appel_prise"]);
   });
 
   it("parcours : prise, essai, 2e essai (après l'heure limite), contact", async () => {
@@ -226,6 +286,12 @@ describe.skipIf(!jetable)("actions d'appel de l'espace sur Postgres réel", () =
     );
     expect(await journal(d)).toHaveLength(3);
     expect((await journal(d)).map((j) => j.nature).sort()).toEqual(["contact", "essai", "essai"]);
+    expect(await traces(d)).toEqual([
+      "demande.appel_contact",
+      "demande.appel_essai",
+      "demande.appel_essai",
+      "demande.appel_prise",
+    ]);
   });
 
   it("double envoi : même cleEnvoi = même réponse, une seule ligne de journal ; l'ancien écran (vues 0) est refusé", async () => {
@@ -362,6 +428,58 @@ describe.skipIf(!jetable)("actions d'appel de l'espace sur Postgres réel", () =
       expect(await journal(d)).toHaveLength(0);
     }
     expect(await Promise.all([ancien, offre].map(ligne))).toEqual(avant);
+  });
+
+  it("doublon jamais offert (aucune promesse faite au client) : texte neutre, jamais « à prendre » ; le clic est refusé sans écriture", async () => {
+    const p = await semerApporteur();
+    const d = await semerDemande(p, { promesse: null });
+    const [x] = await lire.lireDemandesPourEspace(p.id, T0);
+    expect(x?.appel?.etat).toBe("inconnu");
+    expect(x?.appel?.coordonnees).toBeNull();
+    expect(await cliquer(A.prendreAppel, form(p, d))).toBe(
+      `${base(p, d)}?refus=non_prenable&demande=${d}`,
+    );
+    expect((await ligne(d)).appelEtat).toBeNull();
+    // une demande neuve avec promesse reste « à prendre »
+    const e = await semerDemande(p);
+    const l = await lire.lireDemandesPourEspace(p.id, T0);
+    expect(l.find((y) => y.id === e)?.appel?.etat).toBe("offre");
+  });
+
+  it("coordonnées : visibles après la prise, restent visibles après un contact noté (même heure limite passée), masquées après une reprise ou une heure passée sans contact", async () => {
+    const p = await semerApporteur();
+    const sub = await semerSoumission();
+    const d = await semerDemande(p, { submissionId: sub.id, avecCoordonnees: true });
+    const vue = async (quand: Date) => {
+      const l = (await lire.lireDemandesPourEspace(p.id, quand)).find((y) => y.id === d)!;
+      return {
+        etat: l.appel?.etat,
+        carte: l.appel?.coordonnees?.entreprise ?? null,
+        plat: l.entreprise,
+      };
+    };
+    await cliquer(A.prendreAppel, form(p, d));
+    expect(await vue(T0)).toEqual({ etat: "pris", carte: sub.entreprise, plat: sub.entreprise });
+    // heure limite passée sans contact : masqué (carte ET champs à plat)
+    expect(await vue(new Date("2026-12-21T12:30:00Z"))).toMatchObject({ carte: null, plat: null });
+    // contact noté avant l'heure : visibles, y compris après l'heure limite
+    heure(new Date("2026-12-21T11:00:00Z"));
+    expect(await cliquer(A.noterContactAppel, contactForm(p, d))).toBe(
+      `${base(p, d)}?fait=contact&demande=${d}`,
+    );
+    for (const quand of ["2026-12-21T11:01:00Z", "2026-12-21T12:30:00Z"]) {
+      expect(await vue(new Date(quand))).toEqual({
+        etat: "contact",
+        carte: sub.entreprise,
+        plat: sub.entreprise,
+      });
+    }
+    // reprise par l'équipe : masqué
+    await prisma.teamMemberDemande.update({
+      where: { id: d },
+      data: { repriseAt: new Date("2026-12-21T12:40:00Z") },
+    });
+    expect(await vue(new Date("2026-12-21T12:45:00Z"))).toMatchObject({ carte: null, plat: null });
   });
 
   it("« demander le message » : refus « indisponible », rien d'écrit (le bouton n'est pas proposé)", async () => {

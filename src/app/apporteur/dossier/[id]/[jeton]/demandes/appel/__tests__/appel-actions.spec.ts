@@ -14,6 +14,8 @@ const h = vi.hoisted(() => ({
   propre: true,
   emprunt: null as string | null,
   autorise: true,
+  autoriseIp: true,
+  cles: [] as string[],
   panne: false,
   requetes: [] as unknown[],
   redirige: vi.fn((_u: string, _t: unknown) => {
@@ -27,7 +29,12 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/lib/client-ip", () => ({ getClientIp: async () => "1.1.1.1" }));
 vi.mock("@/lib/security/ip-hash", () => ({ hashIp: () => "h" }));
-vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: async () => ({ allowed: h.autorise }) }));
+vi.mock("@/lib/rate-limit", () => ({
+  checkRateLimit: async (cle: string) => {
+    h.cles.push(cle);
+    return { allowed: cle.includes("appel-ip:") ? h.autoriseIp : h.autorise };
+  },
+}));
 vi.mock("@/features/apporteurs-reseau/donnees", () => ({
   lireDossierParLien: async () =>
     h.lien ? { id: "app1", restreint: h.restreint, statut: h.statut } : null,
@@ -109,8 +116,10 @@ beforeEach(() => {
     propre: true,
     emprunt: null,
     autorise: true,
+    autoriseIp: true,
     panne: false,
   });
+  h.cles.length = 0;
   h.requetes.length = 0;
   m.vider();
 });
@@ -134,19 +143,39 @@ describe("garde commune", () => {
     expect(await lancer(prendreAppel, fd())).toBe(cible("refus=indisponible"));
     expect(m.appels).toHaveLength(0);
   });
-  it("statut non signé, dossier restreint, lien faux, débit dépassé : rien au moteur, même adresse générique pour tous (rien ne se révèle)", async () => {
-    for (const cas of [
-      { statut: "brouillon" },
-      { restreint: true },
-      { lien: false },
-      { autorise: false },
-    ]) {
+  it("statut non signé, dossier restreint, lien faux : rien au moteur, même adresse générique pour tous (rien ne se révèle)", async () => {
+    for (const cas of [{ statut: "brouillon" }, { restreint: true }, { lien: false }]) {
       Object.assign(h, { statut: "signe", restreint: false, lien: true, autorise: true }, cas);
       expect(await lancer(prendreAppel, fd()), JSON.stringify(cas)).toBe(
         cible("refus=indisponible"),
       );
     }
     expect(m.appels).toHaveLength(0);
+  });
+  it("débit par apporteur dépassé : texte propre au débit, rien au moteur ; la clé est celle de l'apporteur, pas de l'adresse IP", async () => {
+    h.autorise = false;
+    expect(await lancer(prendreAppel, fd())).toBe(cible("refus=debit"));
+    expect(m.appels).toHaveLength(0);
+    expect(h.cles).toContain("apporteur-demandes:appel:app1");
+    expect(TEXTES_APPEL.refus.debit).toBe(
+      "Beaucoup de clics en peu de temps. Réessayez dans quelques minutes.",
+    );
+  });
+  it("deux apporteurs derrière la même adresse IP ne se bloquent pas : seul le plafond de l'apporteur compte tant que l'IP est sous son plafond large", async () => {
+    h.autorise = true;
+    expect(await lancer(prendreAppel, fd())).toBe(cible("fait=pris"));
+    expect(h.cles.some((c) => c.startsWith("apporteur-demandes:appel-ip:"))).toBe(true);
+  });
+  it("plafond large par adresse IP dépassé : même texte de débit, avant toute lecture du dossier", async () => {
+    h.autoriseIp = false;
+    expect(await lancer(prendreAppel, fd())).toBe(cible("refus=debit"));
+    expect(m.appels).toHaveLength(0);
+    expect(h.cles.some((c) => c === "apporteur-demandes:appel:app1")).toBe(false);
+  });
+  it("demande d'un autre apporteur au plafond : adresse générique, le débit ne se dit pas (rien ne se révèle)", async () => {
+    h.propre = false;
+    h.autorise = false;
+    expect(await lancer(prendreAppel, fd())).toBe(cible("refus=indisponible"));
   });
   it("formulaire sans lien (ni id ni jeton) : rien, aucune adresse inventée", async () => {
     const f = fd();
