@@ -164,7 +164,18 @@ async function loadNewsArticle(slug: string) {
       },
     },
   });
-  return translation;
+  if (!translation) return translation;
+  // Toutes les sorties publiques de la brève (corps, chapô, description, TL;DR, point clé) :
+  // aucune mention d'un document interne. La FAQ passe par `parseFaqItems`.
+  const net = (v: string | null): string | null => (v ? sansDocumentsInternes(v) : v);
+  return {
+    ...translation,
+    body: sansDocumentsInternes(translation.body),
+    bodyText: net(translation.bodyText),
+    excerpt: net(translation.excerpt),
+    metaDescription: net(translation.metaDescription),
+    article: { ...translation.article, keyTakeaway: net(translation.article.keyTakeaway) },
+  };
 }
 
 /**

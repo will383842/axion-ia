@@ -16,6 +16,7 @@
  * Search Console avec des "guides" qui sont en fait des landing pages).
  */
 
+import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
 import type { Locale } from "@/i18n/routing";
 import { prisma } from "@/lib/prisma";
 import { tierEffectifArticle } from "@/lib/seo/indexabilite-article";
@@ -151,7 +152,7 @@ export async function loadGuideForView(
     return null;
   }
 
-  const body = translation.body || translation.bodyText || "";
+  const body = sansDocumentsInternes(translation.body || translation.bodyText || "");
   const steps = parseStepsFromBody(body);
 
   // Chantier templates 2026-06-21 — sources citées (visibles + nofollow).
@@ -165,7 +166,7 @@ export async function loadGuideForView(
   return {
     slug: translation.slug,
     title: translation.title,
-    excerpt: translation.metaDescription ?? "",
+    excerpt: sansDocumentsInternes(translation.metaDescription ?? ""),
     body,
     publishedAt: translation.article.publishedAt ?? translation.article.createdAt,
     updatedAt: translation.updatedAt,
@@ -259,7 +260,7 @@ export async function loadGuidesIndexForView(
       views.push({
         slug: t.slug,
         title: t.title,
-        excerpt: t.metaDescription ?? "",
+        excerpt: sansDocumentsInternes(t.metaDescription ?? ""),
         publishedAt: a.publishedAt ?? a.createdAt,
         updatedAt: t.updatedAt,
         readingTimeMinutes: estimateReadingTime(bodyForReadingTime),
