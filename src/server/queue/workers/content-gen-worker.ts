@@ -226,6 +226,10 @@ import {
 } from "@/server/content-gen/lib/keyword-lock";
 import { slugSujetDejaPris } from "@/server/content-gen/lib/sujet-deja-publie";
 import {
+  chargerMotsClesDejaVises,
+  motCleSaisiDejaVise,
+} from "@/server/content-gen/lib/mot-cle-deja-vise";
+import {
   MESSAGE_REFRESH_SANS_SUJET,
   refreshSansSujet,
 } from "@/server/content-gen/lib/refresh-sans-sujet";
@@ -1135,6 +1139,38 @@ async function processJobInterne(
           completedAt: new Date(),
         });
         // Un texte à corriger ne reste pas bloqué en `needs_edits` derrière un job annulé.
+        await rendreFicheSansEchec(contentGenJobId);
+        return;
+      }
+    }
+
+    // Mot-clé saisi à la main déjà visé par un autre contenu : arrêt AVANT l'appel IA, sans
+    // dépense. Comparaison exacte (jamais les titres). Lecture en échec : on laisse passer.
+    if (resolvedKeyword && typeof inputPayload["primaryKeyword"] === "string") {
+      let motCleVise: string | null = null;
+      try {
+        motCleVise = motCleSaisiDejaVise({
+          contentType,
+          inputPayload,
+          reprise: contexteRepris !== null || improvementFeedback !== undefined,
+          vises: await chargerMotsClesDejaVises(contentGenJobId, dbJob.createdAt),
+        });
+      } catch {
+        motCleVise = null;
+      }
+      if (motCleVise) {
+        await logStep(
+          contentGenJobId,
+          "dedup_check",
+          `Sujet déjà couvert : le mot-clé « ${motCleVise} » est déjà visé par un autre contenu — arrêt avant génération`,
+          { keyword: motCleVise, duplicate: true },
+        );
+        await releaseKeywordLock(resolvedKeyword, contentGenJobId).catch(() => undefined);
+        await ecrireSiProprietaire(contentGenJobId, jeton, {
+          status: "cancelled",
+          errorMessage: `Sujet déjà couvert : le mot-clé « ${motCleVise} » est déjà visé par un autre contenu — arrêt avant génération`,
+          completedAt: new Date(),
+        });
         await rendreFicheSansEchec(contentGenJobId);
         return;
       }
