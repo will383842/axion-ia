@@ -30,6 +30,9 @@ interface ArticleInitial {
   authorId: string | null;
   categoryId: string | null;
   featuredImage: string | null;
+  featuredImageAltFr?: string | null;
+  featuredImagePhotographerName?: string | null;
+  featuredImagePhotographerUrl?: string | null;
   status: string;
   publishedAt: Date | null;
   readingTime: number | null;
@@ -81,6 +84,15 @@ export function BlogForm({ authors, categories, tags, initial }: Props) {
   useEffect(() => {
     if (idCree && adminPrefix) router.push(`/fr/${adminPrefix}/blog/${idCree}`);
   }, [idCree, adminPrefix, router]);
+  // F131 — l'URL de la photo pilote les champs de crédit : visibles pour une photo Unsplash, ou
+  // (alt seul) quand l'URL a changé. Préremplis avec l'existant ; l'action refuse une photo
+  // Unsplash changée sans nom, lien et texte alternatif en français.
+  const [urlPhoto, setUrlPhoto] = useState(initial?.featuredImage ?? "");
+  // (Le module d'images ne va jamais dans le navigateur : test d'hôte local ; l'action refait la
+  // vraie vérification côté serveur.)
+  const photoUnsplash = /^https:\/\/images\.unsplash\.com\//i.test(urlPhoto.trim());
+  const photoChangee = urlPhoto.trim() !== (initial?.featuredImage ?? "").trim();
+  const montrerAltPhoto = urlPhoto.trim() !== "" && (photoUnsplash || photoChangee);
   const [activeLocale, setActiveLocale] = useState<"fr" | "en">("fr");
   const [selectedTags, setSelectedTags] = useState<Set<string>>(new Set(initial?.tagIds ?? []));
   // 🔑 Le formulaire n'est PAS re-soumis par du code : on arme le champ cache
@@ -246,13 +258,64 @@ export function BlogForm({ authors, categories, tags, initial }: Props) {
             id="featuredImage"
             name="featuredImage"
             type="url"
-            defaultValue={initial?.featuredImage ?? ""}
+            value={urlPhoto}
+            onChange={(e) => setUrlPhoto(e.target.value)}
             className="admin-input"
             disabled={pending}
             placeholder="https://…"
           />
         </div>
       </div>
+
+      {montrerAltPhoto ? (
+        <div className="admin-form-row">
+          {photoUnsplash ? (
+            <>
+              <div className="admin-field">
+                <label htmlFor="featuredImagePhotographerName" className="admin-label">
+                  Photographe (Unsplash)
+                </label>
+                <input
+                  id="featuredImagePhotographerName"
+                  name="featuredImagePhotographerName"
+                  type="text"
+                  defaultValue={initial?.featuredImagePhotographerName ?? ""}
+                  className="admin-input"
+                  disabled={pending}
+                />
+              </div>
+              <div className="admin-field">
+                <label htmlFor="featuredImagePhotographerUrl" className="admin-label">
+                  Lien de la page du photographe
+                </label>
+                <input
+                  id="featuredImagePhotographerUrl"
+                  name="featuredImagePhotographerUrl"
+                  type="url"
+                  defaultValue={initial?.featuredImagePhotographerUrl ?? ""}
+                  className="admin-input"
+                  disabled={pending}
+                  placeholder="https://unsplash.com/@…"
+                />
+              </div>
+            </>
+          ) : null}
+          <div className="admin-field">
+            <label htmlFor="featuredImageAltFr" className="admin-label">
+              Texte alternatif de la photo (en français)
+            </label>
+            <input
+              id="featuredImageAltFr"
+              name="featuredImageAltFr"
+              type="text"
+              defaultValue={initial?.featuredImageAltFr ?? ""}
+              className="admin-input"
+              disabled={pending}
+              maxLength={255}
+            />
+          </div>
+        </div>
+      ) : null}
 
       {/* Tags */}
       <div className="admin-field">

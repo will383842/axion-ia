@@ -15,6 +15,7 @@
  *   n'existait pas → 404 + IndexNow ping mort).
  */
 
+import { champsImageJsonLd } from "@/lib/images/image-json-ld";
 import { franciserAlts } from "@/server/content-gen/blog/transformations";
 import { altFrOuNull } from "@/lib/image-alt-fr";
 import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
@@ -352,6 +353,21 @@ export default async function NewsArticlePage({ params }: Props) {
   // § 28.3 — citation source obligatoire).
   const imageUrl = t.ogImage ?? article.featuredImage ?? undefined;
   const section = article.newsCategory ?? article.category?.id ?? undefined;
+  // F131 — alt et crédit photo du JSON-LD = ceux de la page (même calcul que le blog). Seulement
+  // quand l'image émise EST la photo de couverture ; une image de partage distincte reste telle
+  // quelle (pas de crédit d'une autre photo). Le nom de la source média reste dans `sourceName`.
+  const imageNews =
+    !t.ogImage || t.ogImage === article.featuredImage
+      ? champsImageJsonLd({
+          src: article.featuredImage,
+          alt: article.featuredImageAltFr,
+          titre: t.title,
+          locale: "fr",
+          photographerName: article.featuredImagePhotographerName,
+          photographerUrl: article.featuredImagePhotographerUrl,
+          siteUrl: SITE_URL,
+        })
+      : null;
 
   // P1-18 — Article.citation[] array depuis les ContentCitation persistées.
   // Query séparée car Article n'expose pas la relation inverse Prisma.
@@ -389,13 +405,15 @@ export default async function NewsArticlePage({ params }: Props) {
     urlSegment: "actualites",
     ...(sourceUrl ? { sourceUrl } : {}),
     ...(sourceName ? { sourceName } : {}),
-    ...(imageUrl
-      ? {
-          imageUrl: imageUrl.startsWith("http")
-            ? imageUrl
-            : `${SITE_URL}${imageUrl.startsWith("/") ? "" : "/"}${imageUrl}`,
-        }
-      : { imagesJsonLd: imagesJsonLdIllustration(article.category?.slug, SITE_URL) }),
+    ...(imageNews
+      ? imageNews
+      : imageUrl
+        ? {
+            imageUrl: imageUrl.startsWith("http")
+              ? imageUrl
+              : `${SITE_URL}${imageUrl.startsWith("/") ? "" : "/"}${imageUrl}`,
+          }
+        : { imagesJsonLd: imagesJsonLdIllustration(article.category?.slug, SITE_URL) }),
     auteur: auteurArticleJsonLd(),
     ...(section ? { section } : {}),
     ...(article.publishedAtDateline ? { dateline: article.publishedAtDateline } : {}),
