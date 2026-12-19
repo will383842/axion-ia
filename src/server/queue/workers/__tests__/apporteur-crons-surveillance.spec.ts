@@ -10,6 +10,7 @@ const d = vi.hoisted(() => ({
   verifier: vi.fn(),
   verifierDemandes: vi.fn(),
   reprise: vi.fn(),
+  resume: vi.fn(async (..._a: unknown[]) => ({ statut: "hors_fenetre" })),
 }));
 
 vi.mock("bullmq", () => ({
@@ -57,6 +58,9 @@ vi.mock("@/server/equipe/demandes/garde", () => ({
 }));
 vi.mock("@/server/equipe/demandes/reprise", () => ({
   passerRepriseDemandes: (...a: unknown[]) => d.reprise(...a),
+}));
+vi.mock("@/server/equipe/demandes/resume-du-jour", () => ({
+  passerResumeDuJour: (...a: unknown[]) => d.resume(...a),
 }));
 vi.mock("@/server/equipe/demandes/alertes-reprise", () => ({
   passerAlertesDemandes: vi.fn(async () => ({ reprise: 0, nonRecontacte: 0 })),
@@ -137,5 +141,37 @@ describe("passage des demandes : horodatage « demandes-reprise »", () => {
     ).catch(() => undefined);
     expect(d.reprise).toHaveBeenCalledTimes(1);
     expect(d.noter).not.toHaveBeenCalled();
+  });
+});
+
+describe("passage des demandes : résumé du jour", () => {
+  beforeEach(() => {
+    d.resume.mockReset();
+    d.resume.mockResolvedValue({ statut: "hors_fenetre" });
+    d.reprise.mockResolvedValue({ reprises: 0 });
+  });
+
+  it("appelé une fois par passage, AVANT l'horodatage", async () => {
+    const ordre: string[] = [];
+    d.resume.mockImplementationOnce(async () => {
+      ordre.push("resume");
+      return { statut: "envoye" };
+    });
+    d.noter.mockImplementationOnce(() => {
+      ordre.push("noter");
+    });
+    await proc()({ name: "demandes-reprise", data: { type: "demandes-reprise" } });
+    expect(d.resume).toHaveBeenCalledTimes(1);
+    expect(ordre).toEqual(["resume", "noter"]);
+  });
+
+  it("une panne du résumé n'arrête rien : le passage est quand même horodaté", async () => {
+    d.noter.mockClear();
+    d.resume.mockRejectedValueOnce(new Error("base"));
+    await expect(
+      proc()({ name: "demandes-reprise", data: { type: "demandes-reprise" } }),
+    ).resolves.toBeUndefined();
+    expect(d.reprise).toHaveBeenCalled();
+    expect(d.noter).toHaveBeenCalledTimes(1);
   });
 });

@@ -46,6 +46,8 @@ export interface DonneesResume {
   passeesAAxion: number;
   /** Demandes toujours pas appelées. */
   nonAppelees: readonly DemandeNonAppelee[];
+  /** Total des demandes non appelées quand `nonAppelees` n'en porte qu'une partie (lecture bornée). */
+  nonAppeleesTotal?: number;
   lienAAppeler: string;
   lienTout: string;
 }
@@ -104,7 +106,11 @@ function depuisLibelle(depuis: Date | null | undefined, aujourdhui: string): str
   return `, depuis ${jour} ${heureCourte(depuis)}`;
 }
 
-function ligneNonAppelees(liste: readonly DemandeNonAppelee[], aujourdhui: string): string | null {
+function ligneNonAppelees(
+  liste: readonly DemandeNonAppelee[],
+  aujourdhui: string,
+  total?: number,
+): string | null {
   const valides = (Array.isArray(liste) ? liste : []).filter((x) => x && typeof x === "object");
   if (valides.length === 0) return null;
   // Les plus anciennes d'abord ; sans date, à la fin.
@@ -121,9 +127,10 @@ function ligneNonAppelees(liste: readonly DemandeNonAppelee[], aujourdhui: strin
     const collab = nomPourTexte(x.collaborateur);
     return `${nom}${collab ? ` (page de ${collab})` : ""}${depuisLibelle(x.depuis, aujourdhui)}`;
   });
-  const reste = triees.length - morceaux.length;
+  const nombre = Math.max(triees.length, entier(total));
+  const reste = nombre - morceaux.length;
   if (reste > 0) morceaux.push(`et ${pluriel(reste, "autre", "autres")}`);
-  const titre = valides.length === 1 ? "Toujours pas appelée" : "Toujours pas appelées";
+  const titre = nombre === 1 ? "Toujours pas appelée" : "Toujours pas appelées";
   return `• ${titre} : ${morceaux.join(" ; ")}`;
 }
 
@@ -151,7 +158,7 @@ export function texteResumeDuJour(donnees: DonneesResume, maintenant: Date): str
 
   const aAppeler = entier(donnees.aAppeler);
   const chez = entier(donnees.chezCollaborateur);
-  const nonAppelees = ligneNonAppelees(donnees.nonAppelees, aujourdhui);
+  const nonAppelees = ligneNonAppelees(donnees.nonAppelees, aujourdhui, donnees.nonAppeleesTotal);
   const periode = lignePeriode(donnees);
 
   if (aAppeler === 0 && chez === 0 && nonAppelees === null && periode === null) {

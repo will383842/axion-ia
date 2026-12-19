@@ -2,7 +2,7 @@
 // base, aucune horloge (`maintenant` est un paramètre), pas de server-only. Le seul régime lu est « appel_v4 » ; ailleurs, `null`.
 //
 // Règles, dans l'ordre :
-//  · coordonnées du client : SEULEMENT à l'état « pris » ou « essai », et si `coordonneesMasquees` (la règle unique, aussi
+//  · coordonnées du client : SEULEMENT à l'état « pris », « essai » ou « contact », et si `coordonneesMasquees` (la règle unique, aussi
 //    appelée par l'export) ne les masque pas : appel pris, pas de reprise, et (contact posé OU `maintenant` strictement avant
 //    l'heure limite). À l'heure pile : elles disparaissent ;
 //  · contact déjà noté : état « contact » si le journal le dit, sinon « inconnu » (texte neutre) ; état hors « option » / « essai », nombre de prolongations hors 1 ou 2 à l'état « essai » : « inconnu » ;
@@ -31,6 +31,8 @@ export interface EntreeAppel {
   creeAt?: Date | null;
   /** Limite posée à la réception : sert à vérifier la limite déduite. */
   gardeJusquAt?: Date | null;
+  /** Promesse faite au client : sans elle lisible, la demande n'a jamais été offerte (doublon) : texte neutre. */
+  promesseClientAt?: Date | null;
   /** Journal lu pour cette demande ; `null` : non lu (erreur de lecture, ou demande absente du journal). */
   journal?: JournalDemande | null;
 }
@@ -78,19 +80,30 @@ export function construireAppel(e: EntreeAppel, maintenant: Date): AppelEspace |
   };
   const inconnu = (): AppelEspace => ({ ...base, etat: "inconnu" });
   if (e.appelContactId) {
-    // Contact déjà noté : lu dans le journal (état « contact », coordonnées jamais montrées : la fin de réservation n'est pas
-    // lue ici). Journal absent ou muet : texte neutre, jamais celui de la reprise par l'équipe.
+    // Contact déjà noté : lu dans le journal (état « contact » ; coordonnées selon la règle unique : visibles tant que la
+    // reprise par l'équipe n'a pas eu lieu). Journal absent ou muet : texte neutre, jamais celui de la reprise par l'équipe.
     const at = e.journal?.contactAt ?? null;
     if (at && !Number.isNaN(at.getTime())) {
       return {
         ...base,
         etat: "contact",
+        coordonnees: visibles(e, maintenant),
         contact: { faitAt: at, reserveeJusqua: null, suite: "a_trancher" },
       };
     }
     return { ...inconnu(), contactNote: true };
   }
   if (e.repriseAt) return { ...base, etat: "reprise_equipe" };
+
+  // Demande neuve : le moteur ne pose l'état « option » qu'à la prise. Tant que rien n'est écrit (état vide, ni prise ni
+  // contact), la demande est à prendre jusqu'à son heure limite de garde ; sans heure limite lisible : texte neutre.
+  if (e.appelEtat === null && !e.appelPrisAt && e.appelProlongations === null) {
+    const garde = e.gardeJusquAt;
+    if (!(garde instanceof Date) || Number.isNaN(garde.getTime())) return inconnu();
+    const promesse = e.promesseClientAt;
+    if (!(promesse instanceof Date) || Number.isNaN(promesse.getTime())) return inconnu();
+    return { ...base, etat: "offre", fin: garde, finInitiale: garde, faits: e.faits ?? AUCUN_FAIT };
+  }
 
   const p = e.appelProlongations ?? 0;
   if (e.appelEtat === "option") {

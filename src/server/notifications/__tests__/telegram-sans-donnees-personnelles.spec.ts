@@ -565,3 +565,46 @@ describe("Telegram (corps écrits à la main) — aucune interpolation de donné
     expect(corpsSuspects()).toEqual([]);
   });
 });
+
+// ─── 3. Le résumé du jour des demandes ─────────────────────────────────────────────────────
+//
+// Il part par `alerterUrgent` (donc hors du détecteur ci-dessus) : son texte et ses requêtes sont gardés ici.
+
+describe("Telegram — résumé du jour des demandes : totaux globaux, aucune donnée personnelle", () => {
+  const MAINTENANT = new Date("2026-12-15T08:00:00Z");
+  const DONNEES = {
+    aAppeler: 3,
+    chezCollaborateur: 2,
+    finLaPlusProche: new Date("2026-12-15T11:00:00Z"),
+    recues: 4,
+    appeleesParCollaborateur: 1,
+    essaisEnCours: 1,
+    passeesAAxion: 2,
+    nonAppelees: [{ entreprise: "Exemple SARL", collaborateur: "Anne", depuis: MAINTENANT }],
+    lienAAppeler: "https://exemple.invalid/admin/demandes",
+    lienTout: "https://exemple.invalid/admin/demandes",
+  };
+
+  it("le texte porte l'entreprise et le prénom du collaborateur, et rien de plus", async () => {
+    const { texteResumeDuJour } = await import("@/server/equipe/demandes/resume-du-jour-texte");
+    const texte = texteResumeDuJour(DONNEES, MAINTENANT);
+    expect(texte).toContain("Exemple SARL");
+    expect(texte).toContain("page de Anne");
+    for (const interdit of INTERDITS) expect(texte).not.toContain(interdit);
+    expect(texte).not.toMatch(/@|\+33|\b0[1-9](?:[ .]?\d{2}){4}\b/);
+  });
+
+  it("🔴 les requêtes ne lisent ni téléphone, ni note, ni personne jointe ; nom et e-mail seulement pour repérer un test", () => {
+    const source = readFileSync("src/server/equipe/demandes/resume-du-jour.ts", "utf-8")
+      .split("\n")
+      .filter((l) => !/^\s*(\/\/|\/?\*)/.test(l))
+      .join("\n");
+    expect(source).not.toMatch(/contact_phone|personne_jointe|controle_motif|\bnote\b/);
+    // Nom et e-mail : une seule requête, celle des demandes de test, et jamais interpolés dans un texte.
+    expect(source.match(/contact_name/g)).toHaveLength(1);
+    expect(source.match(/contact_email/g)).toHaveLength(1);
+    // Aucune ventilation par collaborateur dans les totaux.
+    expect(source).not.toMatch(/GROUP BY|group by/);
+    expect(source).not.toMatch(/apporteur_id|apporteurId/);
+  });
+});
