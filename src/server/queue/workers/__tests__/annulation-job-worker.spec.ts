@@ -212,7 +212,7 @@ vi.mock("../lib-report-borne", () => ({
   },
 }));
 
-import { startContentGenWorker } from "../content-gen-worker";
+import { inscrireCoutJobAnnule, startContentGenWorker } from "../content-gen-worker";
 import { acquireKeywordLock, releaseKeywordLock } from "@/server/content-gen/lib/keyword-lock";
 import { addQualityLoopSpend } from "../content-quality-improver-worker";
 
@@ -410,6 +410,79 @@ describe("un job annulé s'arrête et reste annulé", () => {
     };
     await expect(lancer()).resolves.toBeUndefined();
     expect(addQualityLoopSpend).not.toHaveBeenCalled();
+  });
+
+  it("17ter. régénération qui ÉCHOUE : la dépense de CETTE exécution est versée au compteur, une fois", async () => {
+    Object.assign(h.etat.ligne!, {
+      status: "quality_improving",
+      startedAt: DEBUT,
+      outputJsonRaw: { judgeIssues: "points à corriger" },
+    });
+    h.etat.registre = 0.2;
+    h.etat.surGenerateur = async () => {
+      h.etat.registre = 0.6;
+      throw new Error("erreur ordinaire");
+    };
+    await expect(lancer()).rejects.toThrow("erreur ordinaire");
+    expect(h.etat.ligne!.status).toBe("failed");
+    expect(addQualityLoopSpend).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(addQualityLoopSpend).mock.calls[0]![0]).toBeCloseTo(0.4, 6);
+  });
+
+  it("17quinquies. régénération au délai dépassé : la dépense de CETTE exécution est versée au compteur, une seule fois", async () => {
+    Object.assign(h.etat.ligne!, {
+      status: "quality_improving",
+      startedAt: DEBUT,
+      outputJsonRaw: { judgeIssues: "points à corriger" },
+    });
+    h.etat.registre = 0.2;
+    process.env["CONTENT_GEN_JOB_TIMEOUT_MS"] = "60000";
+    vi.useFakeTimers();
+    try {
+      h.etat.surGenerateur = async () => {
+        h.etat.registre = 0.6; // cette exécution : 0,40 $
+        await vi.advanceTimersByTimeAsync(61_000); // le délai du job tombe
+        throw new Error("travail abandonné");
+      };
+      const fin = lancer();
+      const verdict = expect(fin).rejects.toThrow();
+      await vi.advanceTimersByTimeAsync(120_000);
+      await verdict;
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(addQualityLoopSpend).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(addQualityLoopSpend).mock.calls[0]![0]).toBeCloseTo(0.4, 6);
+  });
+
+  it("17quater. génération ordinaire qui échoue : rien n'est versé au compteur de la boucle", async () => {
+    h.etat.surGenerateur = async () => {
+      h.etat.registre = 0.9;
+      throw new Error("erreur ordinaire");
+    };
+    await expect(lancer()).rejects.toThrow("erreur ordinaire");
+    expect(addQualityLoopSpend).not.toHaveBeenCalled();
+  });
+
+  describe("coût d'un job annulé (sortie sans écriture de la chaîne)", () => {
+    it("annulé, même jeton : le coût du registre est inscrit", async () => {
+      Object.assign(h.etat.ligne!, { status: "cancelled", startedAt: DEBUT });
+      await inscrireCoutJobAnnule("job-1", DEBUT);
+      expect(h.etat.ligne!.costUsd).toBe(0.5);
+    });
+    it("relancé (statut queued, jeton remis à null) : rien n'est écrit", async () => {
+      Object.assign(h.etat.ligne!, { status: "queued", startedAt: null });
+      await inscrireCoutJobAnnule("job-1", DEBUT);
+      expect(h.etat.ligne!.costUsd).toBeNull();
+    });
+    it("annulé puis relancé et ré-annulé (autre jeton) : le coût de la nouvelle exécution n'est pas touché", async () => {
+      Object.assign(h.etat.ligne!, {
+        status: "cancelled",
+        startedAt: new Date("2026-02-02T00:00:00Z"),
+      });
+      await inscrireCoutJobAnnule("job-1", DEBUT);
+      expect(h.etat.ligne!.costUsd).toBeNull();
+    });
   });
 
   it("non-régression : une erreur sans annulation passe toujours en `failed`", async () => {

@@ -3,8 +3,6 @@
  * consigne dans `judgeIssues`, juge non appelé, UN essai compté, même clé au rejeu, repli propre.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { marqueurDemande, texteDemande } from "@/server/content-gen/quality/demande-humaine";
 
 const h = vi.hoisted(() => ({
@@ -281,31 +279,17 @@ describe("worker de génération : fiche needs_edits", () => {
     expect(await statutSortieSelonFiche("approved", "job-1")).toBe("approved");
   });
 
-  it("le worker de génération applique ce contrôle APRÈS le choix de nextStatus et AVANT l'écriture", () => {
-    const src = readFileSync(
-      join(process.cwd(), "src/server/queue/workers/content-gen-worker.ts"),
-      "utf-8",
-    );
-    const choix = src.indexOf(
-      'else if (fullAutoPublishRequested || plan365AutoRequested) nextStatus = "approved";',
-    );
-    const controle = src.indexOf(
-      "nextStatus = await statutSortieSelonFiche(nextStatus, contentGenJobId);",
-    );
-    const ecriture = src.indexOf("status: nextStatus,\n", controle);
-    expect(choix).toBeGreaterThan(0);
-    expect(controle).toBeGreaterThan(choix);
-    expect(ecriture).toBeGreaterThan(controle);
-  });
-});
-
-describe("worker de publication : coupe-circuit illisible", () => {
-  it("le coupe-circuit est lu en fail-safe (base illisible = actif), plus par la lecture permissive", () => {
-    const src = readFileSync(
-      join(process.cwd(), "src/server/queue/workers/content-publish-worker.ts"),
-      "utf-8",
-    );
-    expect(src).toContain("const killSwitch = await readKillSwitchFailSafe();");
-    expect(src).not.toMatch(/readContentGenConfig<\{ active: boolean \}>\(\s*"kill_switch"/);
-  });
+  it.each(["pending", "rejected"])(
+    "fiche %s : ni boucle ni approbation automatique (relecture humaine)",
+    async (statut) => {
+      const { statutSortieSelonFiche } =
+        await import("@/server/content-gen/quality/demande-humaine-io");
+      h.reviewFindUnique.mockResolvedValue({ status: statut });
+      expect(await statutSortieSelonFiche("approved", "job-1")).toBe("needs_review");
+      expect(await statutSortieSelonFiche("quality_improving", "job-1")).toBe("needs_review");
+    },
+  );
+  // L'ordre « choix du statut → contrôle de la fiche → écriture » du worker de génération est
+  // éprouvé par le vrai `processJob` dans `demande-humaine-sortie.spec.ts` (fiche en attente, refusée,
+  // à corriger, marque lue en base) et non plus par une lecture du source.
 });

@@ -16,6 +16,7 @@ const h = vi.hoisted(() => {
     ecritures: [] as Array<{ where: Record<string, unknown>; data: Record<string, unknown> }>,
     registre: 0.5 as number,
     updateManyEchoue: false,
+    fiche: null as null | { status: string; reviewNotes: string | null; reviewedBy: string | null },
   };
   const updateMany = vi.fn(
     async (a: { where: Record<string, unknown>; data: Record<string, unknown> }) => {
@@ -33,18 +34,32 @@ const h = vi.hoisted(() => {
       return { count: ok ? 1 : 0 };
     },
   );
-  const prisma = new Proxy({ contentGenJob: { updateMany } } as Record<string, unknown>, {
-    get(cible, nom: string) {
-      if (nom in cible) return cible[nom];
-      return new Proxy(
-        {},
-        {
-          get: (_t, m: string) => async () =>
-            m === "count" ? 0 : m.startsWith("findMany") ? [] : null,
-        },
-      );
+  const ficheUpdateMany = vi.fn(
+    async (a: { where: { status: string }; data: Record<string, unknown> }) => {
+      const f = etat.fiche;
+      if (!f || f.status !== a.where.status) return { count: 0 };
+      Object.assign(f, a.data);
+      return { count: 1 };
     },
-  });
+  );
+  const prisma = new Proxy(
+    { contentGenJob: { updateMany }, reviewQueue: { updateMany: ficheUpdateMany } } as Record<
+      string,
+      unknown
+    >,
+    {
+      get(cible, nom: string) {
+        if (nom in cible) return cible[nom];
+        return new Proxy(
+          {},
+          {
+            get: (_t, m: string) => async () =>
+              m === "count" ? 0 : m.startsWith("findMany") ? [] : null,
+          },
+        );
+      },
+    },
+  );
   return { etat, updateMany, prisma };
 });
 
@@ -133,6 +148,7 @@ beforeEach(() => {
   h.etat.ecritures.length = 0;
   h.etat.registre = 0.5;
   h.etat.updateManyEchoue = false;
+  h.etat.fiche = null;
   startContentGenWorker();
 });
 
@@ -193,6 +209,29 @@ describe("abandon « stalled » dans l'écouteur failed", () => {
     expect(() => echec(jobBull(), new Error(MSG_STALLED))).not.toThrow();
     await attendre();
     expect(logStepError).not.toHaveBeenCalled();
+  });
+});
+
+describe("abandon « stalled » : la fiche d'une demande de modifications revient à la relecture", () => {
+  it("needs_edits → pending, consigne conservée, relecteur effacé, jamais approved", async () => {
+    h.etat.fiche = { status: "needs_edits", reviewNotes: "Ajoutez un exemple.", reviewedBy: "u1" };
+    echec(jobBull(), new Error(MSG_STALLED));
+    await attendre();
+    expect(h.etat.ligne.status).toBe("failed");
+    expect(h.etat.fiche).toMatchObject({
+      status: "pending",
+      reviewNotes: "Ajoutez un exemple.",
+      reviewedBy: null,
+      reviewedAt: null,
+    });
+  });
+
+  it("job déjà terminé (count 0) : la fiche n'est pas touchée", async () => {
+    h.etat.ligne.status = "published";
+    h.etat.fiche = { status: "needs_edits", reviewNotes: "x", reviewedBy: "u1" };
+    echec(jobBull(), new Error(MSG_STALLED));
+    await attendre();
+    expect(h.etat.fiche.status).toBe("needs_edits");
   });
 });
 
