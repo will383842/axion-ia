@@ -10,20 +10,21 @@ import { AffecterDeForce } from "../AffecterDeForce";
 
 const COLLAB = [{ id: "11111111-1111-4111-8111-111111111111", libelle: "Marie Dupont" }];
 
-describe("formulaire « Attribuer cette entreprise à un collaborateur »", () => {
+describe("formulaire « Attribuer à un apporteur »", () => {
   const sansDemande = renderToStaticMarkup(
     <AffecterDeForce collaborateurs={COLLAB} siret="73282932000074" />,
   );
   it("porte les libellés exacts de la fiche", () => {
     for (const t of [
-      "Attribuer cette entreprise à un collaborateur",
+      "Attribuer à un apporteur",
       "Collaborateur",
       "SIRET",
       "Motif (obligatoire)",
       "Ne notez ici ni nom, ni téléphone, ni adresse.",
       "Personne jointe (nom)",
       "Son e-mail",
-      ">Attribuer<",
+      "Attribuer l&#x27;entreprise",
+      "0 / 15",
     ])
       expect(sansDemande).toContain(t);
   });
@@ -65,9 +66,14 @@ describe("formulaire « Attribuer cette entreprise à un collaborateur »", () =
       /<option[^>]*value="11111111-1111-4111-8111-111111111111"[^>]*selected|selected=""[^>]*value="11111111/,
     );
   });
-  it("aucune case ni bouton « Confirmer et attribuer »", () => {
-    expect(sansDemande).not.toMatch(/Confirmer et attribuer/i);
+  it("un seul bouton plein, un compteur, une zone de résultat à hauteur réservée", () => {
+    expect(sansDemande.match(/<button/g)).toHaveLength(1);
+    expect(sansDemande).toContain("0 / 15");
+    expect(sansDemande).toMatch(/min-h-\[/);
+  });
+  it("la case de confirmation n'apparaît qu'après le refus « même entreprise »", () => {
     expect(sansDemande).not.toMatch(/type="checkbox"/);
+    expect(sansDemande).not.toMatch(/Confirmer et attribuer/i);
   });
   it("aucun prix, « Axion-IA » seul n'apparaît pas", () => {
     expect(sansDemande).not.toMatch(/€|euros?/i);

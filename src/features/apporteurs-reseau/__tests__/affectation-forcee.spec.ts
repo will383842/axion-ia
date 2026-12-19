@@ -10,9 +10,12 @@ const h = vi.hoisted(() => {
   const tx = {
     $executeRaw: vi.fn(async () => 1),
     apporteurReseau: { findUnique: vi.fn() },
+    apporteurReseauRetrait: { findUnique: vi.fn() },
+    apporteurResiliation: { findUnique: vi.fn() },
+    apporteurAvenant: { findMany: vi.fn() },
     presentationEntreprise: { findMany: vi.fn(), create: vi.fn() },
     presentationReservation: { create: vi.fn() },
-    apporteurAffectationForcee: { create: vi.fn() },
+    apporteurAffectationForcee: { create: vi.fn(), findFirst: vi.fn() },
     teamMemberDemande: { findFirst: vi.fn(), updateMany: vi.fn() },
     submission: { findUnique: vi.fn() },
     declarationEnAttente: { findMany: vi.fn() },
@@ -23,6 +26,8 @@ const h = vi.hoisted(() => {
     transaction: vi.fn(),
     prismaApporteur: vi.fn(),
     prismaResiliation: vi.fn(),
+    /** SIREN de la fiche du collaborateur ; vide par défaut. */
+    sirenApporteur: { valeur: null as string | null },
     activityLogCreate: vi.fn(),
     reservationsFindMany: vi.fn(async (..._a: unknown[]) => [] as unknown[]),
     lireAutresOccupants: vi.fn(),
@@ -40,8 +45,8 @@ const h = vi.hoisted(() => {
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     $transaction: (...a: unknown[]) => h.transaction(...a),
-    apporteurReseau: { findUnique: (...a: unknown[]) => h.prismaApporteur(...a) },
-    apporteurResiliation: { findUnique: (...a: unknown[]) => h.prismaResiliation(...a) },
+    // Lecture d'orientation seulement (quels SIREN verrouiller) : rien ne se décide dessus.
+    apporteurReseau: { findUnique: async () => ({ siren: h.sirenApporteur.valeur }) },
     activityLog: { create: (...a: unknown[]) => h.activityLogCreate(...a) },
     presentationReservation: { findMany: (...a: unknown[]) => h.reservationsFindMany(...a) },
   },
@@ -123,9 +128,18 @@ beforeEach(() => {
   vi.clearAllMocks();
   h.ordre.length = 0;
   h.interrupteur.mockResolvedValue(true);
+  h.sirenApporteur.valeur = null;
   h.prismaApporteur.mockResolvedValue({ statut: "signe", signatureApporteur: null });
   h.prismaResiliation.mockResolvedValue(null);
   h.retraitDe.mockResolvedValue(null);
+  h.tx.apporteurReseauRetrait.findUnique.mockImplementation(async () => {
+    const d = (await h.retraitDe()) as Date | null;
+    return d ? { retireAt: d, remisLe: null } : null;
+  });
+  h.tx.apporteurResiliation.findUnique.mockImplementation((...a: unknown[]) =>
+    h.prismaResiliation(...a),
+  );
+  h.tx.apporteurAffectationForcee.findFirst.mockResolvedValue(null);
   h.lireAvenantEnregistre.mockResolvedValue(null);
   h.regleDe.mockReturnValue(null);
   h.lireEtablissementParSiret.mockResolvedValue({
@@ -146,9 +160,13 @@ beforeEach(() => {
   h.tx.apporteurAffectationForcee.create.mockResolvedValue({});
   h.tx.teamMemberDemande.findFirst.mockResolvedValue(null);
   h.tx.teamMemberDemande.updateMany.mockResolvedValue({ count: 1 });
-  h.tx.apporteurReseau.findUnique.mockResolvedValue({
-    prenom: "chiffre(Éloïse)",
-    nom: "chiffre(Lefèvre)",
+  // Une seule lecture « fiche » : le contrôle du collaborateur (select.statut) ou le prénom d'un occupant.
+  h.tx.apporteurReseau.findUnique.mockImplementation(async (a: { select?: { statut?: true } }) => {
+    if (a?.select?.statut) {
+      const f = (await h.prismaApporteur()) as Record<string, unknown> | null;
+      return f ? { siren: h.sirenApporteur.valeur, prenom: "chiffre(Mélanie)", ...f } : null;
+    }
+    return { prenom: "chiffre(Éloïse)", nom: "chiffre(Lefèvre)" };
   });
   h.tx.submission.findUnique.mockResolvedValue(null);
   h.tx.declarationEnAttente.findMany.mockResolvedValue([]);
@@ -170,7 +188,7 @@ beforeEach(() => {
 describe("affecterDeForce : le geste", () => {
   it("entreprise sans autre occupant : affectée, confirmée sur-le-champ, protection à compter du geste", async () => {
     const r = await affecterDeForce(BASE);
-    expect(r).toEqual({ ok: true, presentationId: "p-nouvelle" });
+    expect(r).toMatchObject({ ok: true, presentationId: "p-nouvelle" });
     const data = h.tx.presentationEntreprise.create.mock.calls[0]![0].data;
     expect(data).toMatchObject({
       apporteurId: APPORTEUR,
@@ -244,7 +262,7 @@ describe("affecterDeForce : le geste", () => {
 
   it("l'annonce en échec ne défait pas l'affectation (fail-soft)", async () => {
     h.annoncerAttribution.mockRejectedValue(new Error("panne"));
-    expect(await affecterDeForce(BASE)).toEqual({ ok: true, presentationId: "p-nouvelle" });
+    expect(await affecterDeForce(BASE)).toMatchObject({ ok: true, presentationId: "p-nouvelle" });
   });
 
   it("le journal d'activité en échec ne défait pas l'affectation", async () => {
@@ -372,7 +390,7 @@ describe("affecterDeForce : file d'attente d'un AUTRE collaborateur (art. 3.5, r
             ]
           : [],
     );
-    expect(await affecterDeForce(BASE)).toEqual({ ok: true, presentationId: "p-nouvelle" });
+    expect(await affecterDeForce(BASE)).toMatchObject({ ok: true, presentationId: "p-nouvelle" });
   });
 
   it("ligne d'un autre établissement de la même entreprise : ne bloque pas", async () => {
@@ -382,7 +400,7 @@ describe("affecterDeForce : file d'attente d'un AUTRE collaborateur (art. 3.5, r
           ? [{ ...LIGNE, siret: "73282932000082", statut: "en_attente" }]
           : [],
     );
-    expect(await affecterDeForce(BASE)).toEqual({ ok: true, presentationId: "p-nouvelle" });
+    expect(await affecterDeForce(BASE)).toMatchObject({ ok: true, presentationId: "p-nouvelle" });
   });
 });
 
@@ -414,6 +432,13 @@ describe("affecterDeForce : double clic et contrôles", () => {
     expect(ecritures()).toBe(0);
   });
 
+  it("motif de 14 caractères : refus, aucune écriture", async () => {
+    const r = await affecterDeForce({ ...BASE, motif: "x".repeat(14) });
+    expect(r.ok).toBe(false);
+    expect(h.transaction).not.toHaveBeenCalled();
+    expect(ecritures()).toBe(0);
+  });
+
   it("motif de 15 caractères : accepté", async () => {
     expect((await affecterDeForce({ ...BASE, motif: "x".repeat(15) })).ok).toBe(true);
   });
@@ -436,13 +461,13 @@ describe("affecterDeForce : double clic et contrôles", () => {
     expect((await affecterDeForce(BASE)).ok).toBe(false);
     h.prismaApporteur.mockResolvedValue(null);
     expect((await affecterDeForce(BASE)).ok).toBe(false);
-    expect(h.transaction).not.toHaveBeenCalled();
+    expect(ecritures()).toBe(0);
   });
 
   it("collaborateur retiré du réseau : refus", async () => {
     h.retraitDe.mockResolvedValue(new Date("2026-11-01T00:00:00Z"));
     expect((await affecterDeForce(BASE)).ok).toBe(false);
-    expect(h.transaction).not.toHaveBeenCalled();
+    expect(ecritures()).toBe(0);
   });
 
   it("résiliation dont l'effet est passé : refus ; résiliation notifiée (préavis) : permis", async () => {
@@ -640,5 +665,154 @@ describe("commande signée après une affectation : jamais deux commissions", ()
     const r = attributaireDeLaCommande([affectation, ancienne] as never, SIRET);
     expect(r).toMatchObject({ presentation: { id: "ancienne" } });
     expect("aAttribuer" in (r ?? {})).toBe(false);
+  });
+});
+
+describe("affecterDeForce : même entreprise que l'apporteur (confirmation)", () => {
+  it("même SIREN, sans la case : refus confirmation_meme_entreprise, AUCUNE écriture", async () => {
+    h.sirenApporteur.valeur = SIREN;
+    const r = await affecterDeForce(BASE);
+    expect(r).toMatchObject({ ok: false, code: "confirmation_meme_entreprise" });
+    expect(ecritures()).toBe(0);
+  });
+
+  it("même SIREN, avec la case : accepté, confirmation tracée par son code seul", async () => {
+    h.sirenApporteur.valeur = SIREN;
+    const r = await affecterDeForce({ ...BASE, confirmeMemeEntreprise: true });
+    expect(r.ok).toBe(true);
+    const journal = h.activityLogCreate.mock.calls[0]![0].data;
+    expect(journal.changes).toMatchObject({ confirmation: "confirmation_meme_entreprise" });
+    expect(JSON.stringify(journal)).not.toContain(SIRET);
+  });
+
+  it("SIREN de la fiche écrit comme un SIRET : même entreprise quand même", async () => {
+    h.sirenApporteur.valeur = "73282932000099";
+    expect(await affecterDeForce(BASE)).toMatchObject({
+      ok: false,
+      code: "confirmation_meme_entreprise",
+    });
+  });
+
+  it("deux SIREN vides ne sont JAMAIS égaux : aucune confirmation demandée", async () => {
+    h.sirenApporteur.valeur = "";
+    expect((await affecterDeForce(BASE)).ok).toBe(true);
+    expect(h.activityLogCreate.mock.calls[0]![0].data.changes).not.toHaveProperty("confirmation");
+  });
+
+  it("autre SIREN : passe sans case", async () => {
+    h.sirenApporteur.valeur = "123456782";
+    expect((await affecterDeForce(BASE)).ok).toBe(true);
+  });
+
+  it("suivie par un autre : refusée MÊME avec la case", async () => {
+    h.sirenApporteur.valeur = SIREN;
+    h.lireAutresOccupants.mockResolvedValue({
+      autres: [
+        {
+          id: "p-ancienne",
+          apporteurId: AUTRE,
+          statut: "confirmee",
+          contactEnvoyeAt: null,
+          recueAt: new Date("2026-10-01T10:00:00Z"),
+          protegeeJusquAt: new Date("2027-03-01T10:00:00Z"),
+        },
+      ],
+      reservations: new Map(),
+    });
+    const r = await affecterDeForce({ ...BASE, confirmeMemeEntreprise: true });
+    expect(r).toEqual({
+      ok: false,
+      message: "Entreprise déjà suivie par Éloïse : la commande lui revient",
+    });
+    expect(ecritures()).toBe(0);
+  });
+});
+
+describe("affecterDeForce : le collaborateur est relu dans la transaction", () => {
+  it("suspendu entre l'ouverture et l'envoi : refus, aucune écriture", async () => {
+    h.prismaApporteur.mockResolvedValue({ statut: "suspendu", signatureApporteur: null });
+    const r = await affecterDeForce(BASE);
+    expect(r).toEqual({
+      ok: false,
+      message: "Choisissez un collaborateur dont le contrat est signé.",
+    });
+    expect(h.transaction).toHaveBeenCalledTimes(1);
+    expect(ecritures()).toBe(0);
+  });
+
+  it("le contrôle se fait sous le verrou, jamais avant", async () => {
+    h.tx.apporteurReseau.findUnique.mockImplementation(
+      async (a: { select?: { statut?: true } }) => {
+        if (a?.select?.statut) h.ordre.push("controle");
+        return {
+          statut: "signe",
+          signatureApporteur: null,
+          siren: null,
+          prenom: "chiffre(Mélanie)",
+        };
+      },
+    );
+    await affecterDeForce(BASE);
+    expect(h.ordre.indexOf("controle")).toBeGreaterThan(h.ordre.indexOf("verrou"));
+  });
+
+  it("verrous par SIREN dans l'ordre trié, sans doublon", async () => {
+    h.sirenApporteur.valeur = "123456782";
+    await affecterDeForce(BASE);
+    const verrous = h.tx.$executeRaw.mock.calls.map((c) => (c as unknown as [unknown, string])[1]);
+    expect(verrous).toEqual(["apporteurs-siren:123456782", `apporteurs-siren:${SIREN}`]);
+    h.tx.$executeRaw.mockClear();
+    h.sirenApporteur.valeur = SIREN;
+    await affecterDeForce({ ...BASE, confirmeMemeEntreprise: true });
+    expect(h.tx.$executeRaw).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("affecterDeForce : SIRET différent de celui de la demande", () => {
+  const ligne = (siret: string | null, siren: string | null) => ({
+    id: DEMANDE,
+    apporteurId: APPORTEUR,
+    submissionId: "s1",
+    presentationId: null,
+    siret,
+    siren,
+  });
+  beforeEach(() => {
+    h.tx.submission.findUnique.mockResolvedValue({
+      companyName: "Boulangerie Martin",
+      contactName: "chiffre(Claire Durand)",
+      contactEmail: "chiffre(claire@exemple.fr)",
+      contactPhone: null,
+    });
+  });
+
+  it("même SIREN, autre établissement : permis, avec avertissement", async () => {
+    h.tx.teamMemberDemande.findFirst.mockResolvedValue(ligne("73282932000099", SIREN));
+    const r = await affecterDeForce({ ...BASE, demandeId: DEMANDE });
+    expect(r).toMatchObject({ ok: true });
+    expect((r as { avertissement?: string }).avertissement).toBeTruthy();
+  });
+
+  it("autre SIREN : refus siret_different, aucune écriture", async () => {
+    h.tx.teamMemberDemande.findFirst.mockResolvedValue(ligne("12345678200010", "123456782"));
+    const r = await affecterDeForce({ ...BASE, demandeId: DEMANDE });
+    expect(r).toMatchObject({ ok: false, code: "siret_different" });
+    expect(ecritures()).toBe(0);
+  });
+
+  it("même SIRET : aucun avertissement", async () => {
+    h.tx.teamMemberDemande.findFirst.mockResolvedValue(ligne(SIRET, SIREN));
+    const r = await affecterDeForce({ ...BASE, demandeId: DEMANDE });
+    expect(r).toMatchObject({ ok: true });
+    expect(r).not.toHaveProperty("avertissement");
+  });
+});
+
+describe("affecterDeForce : double envoi pour la même demande", () => {
+  it("l'attribution existe déjà : succès « déjà fait », aucune écriture ni annonce", async () => {
+    h.tx.apporteurAffectationForcee.findFirst.mockResolvedValue({ presentationId: "p-deja" });
+    const r = await affecterDeForce({ ...BASE, demandeId: DEMANDE });
+    expect(r).toMatchObject({ ok: true, presentationId: "p-deja", dejaFait: true });
+    expect(ecritures()).toBe(0);
   });
 });
