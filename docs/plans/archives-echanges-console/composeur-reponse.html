@@ -1,0 +1,393 @@
+<!doctype html>
+<!--
+  Maquette STATIQUE du nouveau composeur de réponse (plan ECHANGES-CONSOLE-2026-12-11, partie E).
+  Aucun script, aucune donnée réelle. Couleurs de la charte (§ 4, § 13.8) : ivoire, sable,
+  blanc papier, mocha, orange brique comme seule couleur d'action. Ouvrir dans un navigateur.
+-->
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Maquette · Répondre depuis la console · Axion-IA.com</title>
+    <style>
+      :root {
+        --ivoire: #faf8f3;
+        --sable: #f0e9da;
+        --sable-profond: #e6dcc4;
+        --papier: #ffffff;
+        --mocha: #2a2520;
+        --brique: #b23f16;
+        --brique-fonce: #8c3010;
+        --peche: #f5e3d8;
+        --texte: #1a1815;
+        --texte-2: #524b41;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 32px;
+        background: rgba(42, 37, 32, 0.4);
+        font:
+          15px/1.55 Manrope,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          Arial,
+          sans-serif;
+        color: var(--texte);
+      }
+      .fenetre {
+        max-width: 960px;
+        margin: 0 auto;
+        background: var(--papier);
+        border: 1px solid var(--sable-profond);
+        border-radius: 12px;
+        padding: 24px;
+      }
+      h1 {
+        font-size: 20px;
+        margin: 0;
+      }
+      .sous {
+        color: var(--texte-2);
+        font-size: 14px;
+        margin: 2px 0 16px;
+      }
+      .bandeau {
+        background: var(--peche);
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-size: 14px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 16px;
+      }
+      label {
+        display: block;
+        font-weight: 600;
+        font-size: 14px;
+        margin: 14px 0 6px;
+      }
+      input,
+      select,
+      textarea {
+        width: 100%;
+        font: inherit;
+        padding: 9px 11px;
+        border: 1px solid var(--sable-profond);
+        border-radius: 8px;
+        background: var(--papier);
+        color: var(--texte);
+      }
+      .onglets {
+        display: flex;
+        gap: 4px;
+        border-bottom: 1px solid var(--sable-profond);
+        margin-top: 14px;
+      }
+      .onglet {
+        padding: 8px 14px;
+        border: 1px solid transparent;
+        border-bottom: none;
+        border-radius: 8px 8px 0 0;
+        font-weight: 600;
+        font-size: 14px;
+        color: var(--texte-2);
+      }
+      .onglet.actif {
+        background: var(--papier);
+        border-color: var(--sable-profond);
+        color: var(--texte);
+        margin-bottom: -1px;
+      }
+      .barre {
+        display: flex;
+        gap: 6px;
+        padding: 8px;
+        background: var(--ivoire);
+        border: 1px solid var(--sable-profond);
+        border-top: none;
+      }
+      .outil {
+        min-width: 40px;
+        height: 36px;
+        padding: 0 10px;
+        border: 1px solid var(--sable-profond);
+        border-radius: 8px;
+        background: var(--papier);
+        font: inherit;
+        font-size: 14px;
+      }
+      .outil.actif {
+        border-color: var(--brique);
+        color: var(--brique-fonce);
+      }
+      .lien-case {
+        display: flex;
+        gap: 6px;
+        padding: 8px;
+        background: var(--ivoire);
+        border: 1px solid var(--sable-profond);
+        border-top: none;
+      }
+      .zone {
+        min-height: 220px;
+        padding: 14px;
+        border: 1px solid var(--sable-profond);
+        border-top: none;
+        border-radius: 0 0 8px 8px;
+      }
+      .zone p {
+        margin: 0 0 12px;
+      }
+      .zone a {
+        color: var(--brique);
+      }
+      .aide {
+        font-size: 13px;
+        color: var(--texte-2);
+        margin-top: 6px;
+      }
+      .pied {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        border-top: 1px solid var(--sable-profond);
+        margin: 20px -24px -24px;
+        padding: 12px 24px;
+      }
+      .bouton {
+        background: var(--brique);
+        color: #fff;
+        border: 0;
+        border-radius: 8px;
+        padding: 10px 18px;
+        font: inherit;
+        font-weight: 700;
+      }
+      .bouton-discret {
+        background: transparent;
+        border: 1px solid var(--sable-profond);
+        border-radius: 8px;
+        padding: 10px 16px;
+        font: inherit;
+      }
+      .etat {
+        font-size: 14px;
+        color: var(--texte-2);
+      }
+      .titre-section {
+        margin: 40px auto 12px;
+        max-width: 960px;
+        color: #fff;
+        font-weight: 700;
+      }
+      .apercu {
+        border: 1px solid var(--sable-profond);
+        border-top: none;
+        border-radius: 0 0 8px 8px;
+        background: var(--ivoire);
+        padding: 20px;
+      }
+      .mail {
+        max-width: 600px;
+        margin: 0 auto;
+        background: var(--papier);
+        border-radius: 24px;
+        padding: 28px;
+      }
+      .mail .logo {
+        font-weight: 800;
+        color: var(--brique);
+      }
+      .mail .eyebrow {
+        font-size: 12px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--texte-2);
+        margin-top: 18px;
+      }
+      .mail h2 {
+        font-size: 24px;
+        font-weight: 800;
+        margin: 4px 0 16px;
+      }
+      .mail .cta {
+        display: inline-block;
+        background: var(--brique);
+        color: #fff;
+        padding: 13px 20px;
+        border-radius: 8px;
+        font-weight: 700;
+        text-decoration: none;
+      }
+      .etats {
+        max-width: 960px;
+        margin: 0 auto;
+        background: var(--papier);
+        border-radius: 12px;
+        padding: 16px 24px;
+      }
+      .etats li {
+        margin: 6px 0;
+      }
+      .statut {
+        display: inline-block;
+        padding: 2px 10px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 700;
+      }
+      .statut.prospect {
+        background: var(--peche);
+        color: var(--brique-fonce);
+      }
+      .statut.client {
+        background: var(--mocha);
+        color: #f7f3ea;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- 1. Le composeur, onglet « Écrire » -->
+    <div class="fenetre" role="dialog" aria-labelledby="t1">
+      <h1 id="t1">Répondre à Camille Martin (nom fictif)</h1>
+      <p class="sous">L'e-mail part de contact@axion-ia.com. Sa réponse reviendra ici.</p>
+
+      <div class="bandeau">
+        <span>Brouillon du 11/12 à 14 h 05 repris.</span>
+        <button class="bouton-discret" type="button">Effacer le brouillon</button>
+      </div>
+
+      <label for="modele">Partir d'un modèle</label>
+      <select id="modele">
+        <option>Message vide</option>
+        <option>Suivi audit</option>
+        <option>Suivi intervention</option>
+      </select>
+
+      <label for="objet">Objet</label>
+      <input id="objet" value="Re: votre demande Audit IA" />
+
+      <div class="onglets" role="tablist">
+        <span class="onglet actif" role="tab" aria-selected="true">Écrire</span>
+        <span class="onglet" role="tab" aria-selected="false">Voir l'e-mail tel qu'il partira</span>
+      </div>
+      <div class="barre" role="toolbar" aria-label="Mise en forme">
+        <button class="outil" type="button" aria-label="Gras" title="Gras (Ctrl+B)">
+          <b>G</b>
+        </button>
+        <button class="outil" type="button" aria-label="Italique" title="Italique (Ctrl+I)">
+          <i>I</i>
+        </button>
+        <button class="outil actif" type="button" aria-label="Lien">Lien</button>
+        <button class="outil" type="button" aria-label="Liste à puces">• Liste</button>
+        <button class="outil" type="button" aria-label="Annuler">↶ Annuler</button>
+      </div>
+      <div class="lien-case">
+        <input aria-label="Adresse du lien" value="https://axion-ia.com/fr/appel" />
+        <button class="bouton-discret" type="button">Ajouter le lien</button>
+        <button class="bouton-discret" type="button">Retirer</button>
+      </div>
+      <div class="zone" aria-label="Message">
+        <p>Bonjour Madame Martin,</p>
+        <p>
+          Merci pour votre message. Pour préparer l'<b>audit IA</b>, j'ai besoin de trois
+          informations :
+        </p>
+        <ul>
+          <li>le nombre de personnes dans l'équipe ;</li>
+          <li>les outils que vous utilisez déjà ;</li>
+          <li>la tâche qui vous prend <i>le plus de temps</i>.</li>
+        </ul>
+        <p>Vous pouvez aussi <a href="#">choisir un créneau d'appel</a>.</p>
+      </div>
+      <p class="aide">
+        Sélectionnez un mot puis cliquez sur un bouton. Le brouillon s'enregistre tout seul.
+      </p>
+
+      <label for="note">Note interne <span style="font-weight: 400">(jamais envoyée)</span></label>
+      <textarea id="note" rows="2">A appelé le 10/12, rappeler jeudi.</textarea>
+
+      <div class="pied">
+        <span class="etat" role="status">Brouillon enregistré à 14 h 06.</span>
+        <span>
+          <button class="bouton-discret" type="button">Fermer (le brouillon reste)</button>
+          <button class="bouton" type="button">Envoyer</button>
+        </span>
+      </div>
+    </div>
+
+    <!-- 2. Onglet « Voir l'e-mail tel qu'il partira » -->
+    <p class="titre-section">
+      Onglet « Voir l'e-mail tel qu'il partira » (rendu par le serveur, même fonction que l'envoi)
+    </p>
+    <div class="fenetre">
+      <div class="onglets" role="tablist">
+        <span class="onglet" role="tab" aria-selected="false">Écrire</span>
+        <span class="onglet actif" role="tab" aria-selected="true"
+          >Voir l'e-mail tel qu'il partira</span
+        >
+      </div>
+      <div class="apercu">
+        <div class="mail">
+          <div class="logo">Axion-IA.com</div>
+          <div class="eyebrow">Un mot de Williams</div>
+          <h2>Re: votre demande Audit IA</h2>
+          <p>Bonjour Madame Martin,</p>
+          <p>
+            Merci pour votre message. Pour préparer l'<b>audit IA</b>, j'ai besoin de trois
+            informations :
+          </p>
+          <ul>
+            <li>le nombre de personnes dans l'équipe ;</li>
+            <li>les outils que vous utilisez déjà ;</li>
+            <li>la tâche qui vous prend <i>le plus de temps</i>.</li>
+          </ul>
+          <p>
+            Vous pouvez aussi <a href="#" style="color: #b23f16">choisir un créneau d'appel</a>.
+          </p>
+          <p><a class="cta" href="#">Réserver un appel</a></p>
+          <p style="margin-top: 24px">
+            <b>Williams</b><br /><span style="color: #524b41">Axion-IA.com</span>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. États d'envoi et pastille de statut -->
+    <p class="titre-section">
+      États affichés après « Envoyer », et la pastille qui remplace « Convertir en client »
+    </p>
+    <div class="etats">
+      <ul>
+        <li><b>Enregistrement de la réponse…</b> (bouton désactivé)</li>
+        <li><b>Réponse enregistrée. Envoi en cours…</b></li>
+        <li>
+          <b>Réponse enregistrée. L'envoi continue tout seul</b> : son état s'affichera dans les
+          échanges.
+        </li>
+        <li><b>Partie</b> : la messagerie d'envoi l'a acceptée.</li>
+        <li>
+          <b>Échec</b> : la file d'envoi est indisponible.
+          <button class="bouton" type="button">Réessayer</button>
+        </li>
+      </ul>
+      <p>
+        En-tête de la fiche du message :
+        <span class="statut prospect">Prospect</span>
+        · <a href="#" style="color: #b23f16">Ouvrir la fiche</a> ·
+        <button class="bouton" type="button">Créer le devis</button>
+      </p>
+      <p class="aide">
+        Devient client automatiquement quand un devis est accepté (signé par les deux parties, ou
+        accepté dans la console).
+      </p>
+      <p>Plus tard : <span class="statut client">Client</span></p>
+    </div>
+  </body>
+</html>
