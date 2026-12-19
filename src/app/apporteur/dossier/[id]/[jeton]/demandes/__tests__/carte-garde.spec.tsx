@@ -10,6 +10,7 @@ vi.mock("../garde-actions", () => ({
 import { CarteGarde } from "../CarteGarde";
 import { CaseRappelGarde } from "../CaseRappelGarde";
 import type { GardeEspace } from "../garde-vue";
+import { JETON_EMPRUNT } from "@/features/apporteurs-reseau/emprunt/jeton-emprunt";
 import { TEXTES_GARDE } from "../textes-garde";
 
 const garde: GardeEspace = {
@@ -67,6 +68,31 @@ describe("CarteGarde", () => {
   });
   it("l'indication de rappel du client est la seule chose dite de lui avant l'acceptation", () => {
     expect(rendu(garde, "J", true)).toContain("Cette entreprise a accepté d'être rappelée.");
+  });
+  it("refus du serveur : une phrase dans la carte", () => {
+    const h = renderToStaticMarkup(
+      <CarteGarde
+        garde={garde}
+        creeAt={new Date("2026-12-16T09:05:00Z")}
+        maintenant={new Date("2026-12-16T13:45:00Z")}
+        id="i"
+        jeton="J"
+        demandeId="d1"
+        telephone={null}
+        refusCode="heure"
+      />,
+    ).replaceAll("&#x27;", "'");
+    expect(h).toContain(TEXTES_GARDE.refusParCode.heure);
+  });
+  it("« Agir comme lui » : le bouton reste (dossier d'essai possible), le refus serveur tranche", () => {
+    const h = rendu(garde, JETON_EMPRUNT);
+    expect(h).toContain("<button");
+  });
+  it("refus « emprunt » : phrase vraie sans dire que l'administrateur ne peut rien faire d'un dossier d'essai", () => {
+    expect(TEXTES_GARDE.refusParCode.emprunt).toBe(
+      "Vous regardez cet espace à la place de l'apporteur : cette demande ne se prend pas d'ici. L'apporteur la prend depuis son propre lien.",
+    );
+    expect(TEXTES_GARDE.refusParCode.emprunt).not.toContain("lui-même");
   });
   it("console : aucun bouton", () => {
     expect(rendu(garde, null)).not.toContain("<button");

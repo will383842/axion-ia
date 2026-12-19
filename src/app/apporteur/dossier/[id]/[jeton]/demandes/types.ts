@@ -18,6 +18,8 @@ export interface DemandeEspace {
   ville: string | null;
   message: string | null;
   rappelSouhaite: boolean;
+  /** Dernier « J'ai essayé, pas de réponse » noté par la personne (événement de journal), sinon absent. */
+  essaiAt?: Date | null;
   /** La demande relève du régime de l'offre de priorité (« garde_v3 »). Absent = non. */
   regimeOffre?: boolean;
   /**

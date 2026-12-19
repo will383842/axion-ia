@@ -1,0 +1,126 @@
+/**
+ * Lot F2 — « Demander des modifications » : règles pures partagées par l'écran et le worker.
+ */
+import { describe, expect, it } from "vitest";
+import {
+  MESSAGES_REFUS_DEMANDE,
+  consigneEstDemandeHumaine,
+  demandeDejaPosee,
+  depenseDuMois,
+  essaisMaximum,
+  marqueurDemande,
+  refusDemande,
+  statutSortieGeneration,
+  texteDemande,
+  CONSIGNE_MAX_CARACTERES,
+  type EntreeRefusDemande,
+} from "../demande-humaine";
+
+const base: EntreeRefusDemande = {
+  reglages: { enabled: true, maxAttemptsAuto: 2, monthlyBudgetCapUsd: 100 },
+  depenseMoisUsd: 0,
+  contentType: "blog_article",
+  essaisFaits: 0,
+  createdBy: "admin-1",
+  createurDepot: "depot-manuel",
+  essaiClaude: false,
+  sortie: { title: "T" },
+};
+
+describe("essaisMaximum", () => {
+  it("3 au moins pour guide_pilier et landing_ville, le réglage sinon", () => {
+    expect(essaisMaximum("guide_pilier", 2)).toBe(3);
+    expect(essaisMaximum("landing_ville", 1)).toBe(3);
+    expect(essaisMaximum("guide_pilier", 5)).toBe(5);
+    expect(essaisMaximum("blog_article", 2)).toBe(2);
+    expect(essaisMaximum(null, 2)).toBe(2);
+  });
+});
+
+describe("refusDemande", () => {
+  it("rien à refuser : null", () => expect(refusDemande(base)).toBeNull());
+  it("boucle désactivée", () =>
+    expect(refusDemande({ ...base, reglages: { ...base.reglages, enabled: false } })).toBe(
+      MESSAGES_REFUS_DEMANDE.boucleDesactivee,
+    ));
+  it("budget mensuel atteint", () =>
+    expect(refusDemande({ ...base, depenseMoisUsd: 100 })).toBe(
+      MESSAGES_REFUS_DEMANDE.budgetAtteint,
+    ));
+  it("essais : une demande humaine a droit à max + 1 (accepté à max, refusé à max + 1)", () => {
+    expect(refusDemande({ ...base, essaisFaits: 2 })).toBeNull(); // max = 2 : accepté
+    expect(refusDemande({ ...base, essaisFaits: 3 })).toBe(MESSAGES_REFUS_DEMANDE.essaisEpuises);
+    expect(refusDemande({ ...base, contentType: "guide_pilier", essaisFaits: 3 })).toBeNull();
+    expect(refusDemande({ ...base, contentType: "guide_pilier", essaisFaits: 4 })).toBe(
+      MESSAGES_REFUS_DEMANDE.essaisEpuises,
+    );
+  });
+  it("dépôt manuel et brouillon d'essai : jamais réécrits", () => {
+    expect(refusDemande({ ...base, createdBy: "depot-manuel" })).toBe(
+      MESSAGES_REFUS_DEMANDE.jamaisReecrit,
+    );
+    expect(refusDemande({ ...base, essaiClaude: true })).toBe(MESSAGES_REFUS_DEMANDE.jamaisReecrit);
+  });
+  it("article de la chaîne éditoriale (objet `chaine` dans la sortie)", () =>
+    expect(refusDemande({ ...base, sortie: { title: "T", chaine: { issue: "ok" } } })).toBe(
+      MESSAGES_REFUS_DEMANDE.chaineEditoriale,
+    ));
+});
+
+describe("depenseDuMois", () => {
+  const now = new Date("2026-12-18T10:00:00Z");
+  it("lit le mois courant, 0 sinon", () => {
+    expect(depenseDuMois({ month: "2026-12", usd: 12.5 }, now)).toBe(12.5);
+    expect(depenseDuMois({ month: "2026-11", usd: 99 }, now)).toBe(0);
+    expect(depenseDuMois(null, now)).toBe(0);
+  });
+});
+
+describe("marqueur et texte de la demande", () => {
+  const t = new Date("2026-12-18T10:00:00.000Z");
+  it("le texte commence par le marqueur daté, la consigne est bornée", () => {
+    const texte = texteDemande(t, "x".repeat(CONSIGNE_MAX_CARACTERES + 100));
+    expect(texte.startsWith(marqueurDemande(t))).toBe(true);
+    expect(texte).toContain("ne lève aucune règle ni aucune garde");
+    expect(texte.length).toBeLessThan(CONSIGNE_MAX_CARACTERES + 400);
+  });
+  it("demandeDejaPosee : seule CETTE demande (même date) est reconnue", () => {
+    const sortie = { judgeIssues: texteDemande(t, "Ajoutez des chiffres") };
+    expect(demandeDejaPosee(sortie, t)).toBe(true);
+    expect(demandeDejaPosee(sortie, new Date("2026-12-19T10:00:00Z"))).toBe(false);
+    expect(demandeDejaPosee({ judgeIssues: "Score global : 6/10" }, t)).toBe(false);
+    expect(demandeDejaPosee(null, t)).toBe(false);
+  });
+});
+
+describe("statutSortieGeneration", () => {
+  it.each(["approved", "quality_improving", "needs_review"] as const)(
+    "fiche needs_edits : %s devient needs_review",
+    (s) => expect(statutSortieGeneration(s, "needs_edits")).toBe("needs_review"),
+  );
+  it("fiche illisible : needs_review", () =>
+    expect(statutSortieGeneration("approved", "illisible")).toBe("needs_review"));
+  it("sans demande humaine : inchangé", () => {
+    expect(statutSortieGeneration("approved", null)).toBe("approved");
+    expect(statutSortieGeneration("quality_improving", "pending")).toBe("quality_improving");
+  });
+});
+
+describe("consigneEstDemandeHumaine", () => {
+  const date = new Date("2026-12-18T10:00:00.000Z");
+  it("marqueur au début : vrai", () => {
+    expect(consigneEstDemandeHumaine(texteDemande(date, "Ajoutez un exemple."))).toBe(true);
+    expect(consigneEstDemandeHumaine(marqueurDemande(date))).toBe(true);
+  });
+  it("marqueur absent (consigne automatique) : faux", () =>
+    expect(consigneEstDemandeHumaine("Points à corriger : titre trop long.")).toBe(false));
+  it("texte vide ou non textuel : faux", () => {
+    expect(consigneEstDemandeHumaine("")).toBe(false);
+    expect(consigneEstDemandeHumaine(undefined)).toBe(false);
+    expect(consigneEstDemandeHumaine(null)).toBe(false);
+  });
+  it("marqueur au milieu ou précédé d'un espace : faux", () => {
+    expect(consigneEstDemandeHumaine(`Intro. ${marqueurDemande(date)}`)).toBe(false);
+    expect(consigneEstDemandeHumaine(` ${marqueurDemande(date)}`)).toBe(false);
+  });
+});

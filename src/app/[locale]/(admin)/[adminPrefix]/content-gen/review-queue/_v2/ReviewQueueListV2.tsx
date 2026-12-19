@@ -47,15 +47,22 @@ interface Props {
   searchParams: Record<string, string | undefined>;
 }
 
+/** Filtre inconnu → « en attente » ; page = entier >= 1 (« 2.5 », « -3 », « abc » → page 1). */
+export function lireFiltresReview(sp: Record<string, string | undefined>): {
+  readonly status: ReviewStatus;
+  readonly page: number;
+} {
+  const status: ReviewStatus = STATUSES.find((s) => s === sp["status"]) ?? "pending";
+  const brute = sp["page"] ?? "";
+  const page = /^\d{1,5}$/.test(brute) && Number(brute) >= 1 ? Number(brute) : 1;
+  return { status, page };
+}
+
 export async function ReviewQueueListV2({
   adminPrefix,
   searchParams: sp,
 }: Props): Promise<React.ReactElement> {
-  // Filtre inconnu → « en attente » ; page = entier >= 1 (« 2.5 », « -3 », « abc » → page 1).
-  const statutDemande = sp["status"];
-  const status: ReviewStatus = STATUSES.find((s) => s === statutDemande) ?? "pending";
-  const pageDemandee = /^\d{1,5}$/.test(sp["page"] ?? "") ? Number(sp["page"]) : 1;
-  const page = Math.max(1, pageDemandee);
+  const { status, page } = lireFiltresReview(sp);
   const { rows, total, totalPages } = await listReviewPaginated(status, page);
   const base = `/fr/${adminPrefix}/content-gen/review-queue`;
   // Même seuil que les actions (qui refusent, elles aussi) : sous le seuil, pas de bouton « Approuver ».
@@ -114,7 +121,7 @@ export async function ReviewQueueListV2({
     <AdminPageShell width="wide">
       <AdminPageHeader
         title="File de relecture"
-        description={`${total} contenu${total > 1 ? "s" : ""} · ${REVIEW_STATUS_LABELS_FR[status] ?? status} — page ${page}/${totalPages}`}
+        description={`${total} contenu${total > 1 ? "s" : ""} · ${REVIEW_STATUS_LABELS_FR[status] ?? status} — page ${Math.min(page, totalPages)}/${totalPages}`}
       />
 
       <AdminCard className="mb-[var(--space-admin-5)]">
@@ -141,7 +148,17 @@ export async function ReviewQueueListV2({
         </form>
       </AdminCard>
 
-      {rows.length === 0 ? (
+      {rows.length === 0 && total > 0 ? (
+        <AdminEmptyState
+          title="Cette page n'existe pas."
+          description={`Il y a ${total} contenu${total > 1 ? "s" : ""} sur ${totalPages} page${totalPages > 1 ? "s" : ""} seulement.`}
+          primaryAction={
+            <Link href={`${base}?status=${status}`} className="admin-button-secondary">
+              Revenir à la page 1
+            </Link>
+          }
+        />
+      ) : rows.length === 0 ? (
         <AdminEmptyState title="Aucun contenu en revue." />
       ) : (
         <AdminTable
