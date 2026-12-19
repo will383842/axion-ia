@@ -74,6 +74,8 @@ export const REFONTE = {
     "landing-apporteurs": "ancienne",
     "cas-usage-hub": "ancienne",
     "cas-usage": "ancienne",
+    // Équipe et carrières (éteintes) :
+    "equipe-hub": "ancienne",
   },
 } as const;
 
