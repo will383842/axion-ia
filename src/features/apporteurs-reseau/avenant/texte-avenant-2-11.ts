@@ -12,7 +12,11 @@
  */
 import { createHash } from "node:crypto";
 
-import { CONTRAT_V2_11_MARKDOWN, CONTRAT_VERSION_2_11 } from "../contrat-v2-11";
+import {
+  ARTICLE_12_1_BIS_2_11,
+  CONTRAT_V2_11_MARKDOWN,
+  CONTRAT_VERSION_2_11,
+} from "../contrat-v2-11";
 import { remplirTexteAvenant2_8, type ValeursAvenant2_8 } from "./texte-avenant-2-8";
 
 /** Version que l'avenant n° 2 met en place (non activée : `VERSION_AVENANT_CIBLE` reste « 2.8 »). */
@@ -76,7 +80,7 @@ les coordonnées bancaires et le régime de TVA déclarés ne changent pas, ni l
 - Les messages adressés aux personnes que vous déclarez partent au rythme de 10 par jour et par apporteur
   au plus.
 - Les données des personnes que vous présentez sont conservées trois ans à compter de leur réception ou du dernier contact venu de la personne, puis mises à l'écart (article 7.2).
-- Que vous acceptiez l'avenant ou non, l'article 12.1 bis du Contrat vous protège, par un engagement unilatéral de la Société (article 7).
+- Si la Société met fin au Contrat, vos réservations et attributions en cours se poursuivent jusqu'à leur terme : c'est l'article 12.1 bis si vous acceptez, et un engagement unilatéral de la Société si vous refusez (article 7).
 - On ne vous demande **aucun résultat**, ni un nombre de rendez-vous, ni un rythme (article 2.2).
 
 ---
@@ -124,11 +128,13 @@ version actuelle continue de s'appliquer, et vous gardez l'accès à votre espac
 
 ---
 
-### Article 7 — Article 12.1 bis du Contrat (nouveau) : résiliation par la Société
+### Article 7 — Article 12.1 bis : résiliation par la Société
 
-> **12.1 bis.** Lorsque la Société résilie le Contrat au titre de l'article 11.1 ou de l'article 16, les réservations provisoires et les attributions définitives en cours à la date de fin du Contrat se poursuivent jusqu'à leur terme, dans les conditions de l'article 3. Un rendez-vous réservé ou pris pendant une réservation provisoire produit son effet après la fin du Contrat, et toute commande signée pendant une réservation ou une attribution ainsi maintenue est commissionnée selon les articles 4, 5 et 12.3. Le présent article ne s'applique pas à la résiliation prévue à l'article 11.2.
+La version 2.11 jointe contient, avant l'article 12.2, l'article suivant, et l'article 12.1 y commence par « Sous réserve de l'article 12.1 bis, » :
 
-À l'article 12.1 du Contrat, ajouter en tête : « Sous réserve de l'article 12.1 bis, ». L'article 12.1 bis ne crée que des droits pour l'Apporteur. La Société s'y engage donc aussi par un **engagement unilatéral**, notifié le même jour à tous les apporteurs dans les conditions de l'article 20, qui s'applique quelle que soit leur réponse au présent avenant, est irrévocable et vaut pour toute résiliation notifiée après sa date.
+> ${ARTICLE_12_1_BIS_2_11}
+
+L'article 12.1 bis ne crée que des droits pour l'Apporteur. Pour l'Apporteur qui **refuse** le présent avenant, et dont le Contrat ne le contient donc pas, la Société s'y engage par un **engagement unilatéral**, notifié le même jour à tous les apporteurs dans les conditions de l'article 20, qui s'applique quelle que soit leur réponse au présent avenant, est irrévocable et vaut pour toute résiliation notifiée après sa date.
 
 ---
 

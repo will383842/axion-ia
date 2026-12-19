@@ -43,3 +43,7 @@ ROLLBACK;
 ```
 
 Le même scénario est rejoué en CI par `tests/sql/apporteurs-purge-rgpd-comportement.sql`.
+
+## À publier avec la 2.11 : conservation des personnes présentées par un apporteur
+
+Le contrat 2.11 (article 7.2) et l'avenant n° 2 annoncent une conservation de **trois ans** à compter de la réception des coordonnées ou du dernier contact venu de la personne ; à l'issue de ce délai, ou plus tôt à sa demande, les données sont mises à l'écart (retirées des outils de prospection, conservées seulement le temps nécessaire à la preuve des commissions, au plus cinq ans après la fin du contrat de l'apporteur). **Cette durée n'est pas encore écrite dans la notice publique** (rubrique `personnes-presentees-par-un-apporteur` de `src/content/legal.ts`), ni dans l'entrée `presenteePar` de l'export : elle est à publier **avec** la 2.11, dans le même lot. Tant que la rubrique ne contient pas « trois ans », un test (`contrat-2-11-notice-trois-ans.spec.ts`) échoue si une configuration versionnée allume `APPORTEURS_CONTRAT_2_11`.

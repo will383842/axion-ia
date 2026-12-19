@@ -29,6 +29,13 @@ function remplacer(base: string, ancre: string, nouveau: string): string {
   return base.slice(0, i) + nouveau + base.slice(i + ancre.length);
 }
 
+/**
+ * Article 12.1 bis du contrat 2.11 (résiliation par la Société, article 11.1 seulement). Texte unique : l'avenant n° 2
+ * le cite tel quel (`texte-avenant-2-11.ts`), un test vérifie qu'il figure dans le contrat 2.11 et dans l'avenant.
+ */
+export const ARTICLE_12_1_BIS_2_11 =
+  "**12.1 bis** Lorsque la Société résilie le Contrat au titre de l'article 11.1, les réservations provisoires et les attributions définitives en cours à la date de fin du Contrat se poursuivent jusqu'à leur terme, dans les conditions de l'article 3. Un rendez-vous réservé ou pris pendant une réservation provisoire produit son effet après la fin du Contrat, et toute commande signée pendant une réservation ou une attribution ainsi maintenue est commissionnée selon les articles 4, 5 et 12.3. Le présent article ne s'applique pas à la résiliation prévue à l'article 11.2.";
+
 const REMPLACEMENTS: readonly (readonly [string, string])[] = [
   // 3.2 — titre de l'article et du paragraphe de validation
   [
@@ -112,8 +119,14 @@ const REMPLACEMENTS: readonly (readonly [string, string])[] = [
   // 4.5 ter — aucune commission sur la commande de l'Apporteur ou de sa propre entreprise (même SIREN)
   [
     "**4.6 — Parrainage.**",
-    "**4.5 ter — Commande de l'Apporteur ou de sa propre entreprise.** Aucune commission n'est due sur une commande passée par l'Apporteur ou par sa propre entreprise, c'est-à-dire une entreprise portant le même numéro SIREN que lui, y compris lorsque la demande a été faite depuis sa page. Ce cas n'est pas un manquement et n'a aucune autre conséquence pour l'Apporteur.\n\n**4.6 — Parrainage.**",
+    "**4.5 ter — Commande de l'Apporteur ou de sa propre entreprise.** Aucune commission n'est due sur une commande passée par l'Apporteur ou par sa propre entreprise, c'est-à-dire une entreprise portant le même numéro SIREN que lui, y compris lorsque la demande a été faite depuis sa page (article 22 ter). Ce cas n'est pas un manquement et n'a aucune autre conséquence pour l'Apporteur ; une commission versée par erreur est corrigée selon l'article 5.7.\n\n**4.6 — Parrainage.**",
   ],
+  // 12.1 — réserve en tête, puis 12.1 bis (résiliation par la Société : réservations et attributions maintenues)
+  [
+    "**12.1** Les réservations provisoires",
+    "**12.1** Sous réserve de l'article 12.1 bis, les réservations provisoires",
+  ],
+  ["**12.2** **Les autofactures", ARTICLE_12_1_BIS_2_11 + "\n\n**12.2** **Les autofactures"],
   // 13.5 — la clause de passage ne parle plus de la « règle du premier rendez-vous tenu »
   [
     "Par exception, les présentations encore en attente d'attribution le jour où l'Apporteur accepte la présente version passent à la règle du premier rendez-vous tenu (article 3.2) ; l'Apporteur dispose d'au moins trente jours à compter de ce jour pour obtenir ce rendez-vous.",
