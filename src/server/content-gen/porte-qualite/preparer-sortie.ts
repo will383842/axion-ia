@@ -1,5 +1,5 @@
 /**
- * Prépare la sortie d'un job pour la porte qualité. Module PUR (ni Prisma, ni bullmq, ni réseau).
+ * Prépare la sortie d'un job pour la porte qualité. Module PUR : aucune base, aucune file, aucun réseau.
  *
  * Les générateurs habituels n'écrivent ni `primaryKeyword` ni `apportsMarques` : la porte retenait
  * donc tout article, même conforme. Deux familles de gestes, aucune ne touche un critère ni un seuil :
@@ -101,9 +101,12 @@ export interface EntreeLien {
   readonly exact?: boolean;
 }
 
+/** Citer cette offre impose une relecture humaine (`relecture-journee-ia.ts`) : jamais ajoutée d'office. */
+const PAGE_JOURNEE_IA = "/journee-ia";
+
 /** Pages sûres du dernier recours (routes fixes du site). */
 const LIENS_DE_SECOURS: ReadonlyArray<{ readonly url: string; readonly ancre: string }> = [
-  { url: "/journee-ia", ancre: "la Journée IA en entreprise" },
+  { url: "/formations", ancre: "nos formations à l’IA en entreprise" },
   { url: "/glossaire", ancre: "le glossaire de l’IA" },
   { url: "/blog", ancre: "les autres articles du blog" },
 ];
@@ -146,7 +149,7 @@ export function garantirLiensInternes(
   const lies = cheminsLies(html);
   for (const e of catalogue) {
     if (lies.size >= minimum) return html;
-    if (e.exact || e.url === "/" || lies.has(e.url)) continue;
+    if (e.exact || e.url === "/" || e.url === PAGE_JOURNEE_IA || lies.has(e.url)) continue;
     for (const mot of e.keywords) {
       const suite = lierDansParagraphe(html, mot, e.url);
       if (!suite) continue;

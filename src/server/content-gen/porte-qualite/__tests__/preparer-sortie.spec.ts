@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { mentionneJourneeIA } from "../../quality/relecture-journee-ia";
 import { evaluerB07 } from "../criteres/apport";
 import { compterMots } from "../html";
 import {
@@ -107,6 +108,14 @@ describe("garantirLiensInternes", () => {
     const r = garantirLiensInternes(h, [{ url: "/audit", keywords: ["audit"] }]);
     expect(r.startsWith(h)).toBe(true);
     expect(r).not.toContain('href="/audit"');
+  });
+
+  it("n'ajoute jamais la Journée IA, qui imposerait une relecture humaine", () => {
+    const r = garantirLiensInternes("<p>Une journée de formation IA pour vos équipes.</p>", [
+      { url: "/journee-ia", keywords: ["journée de formation IA"] },
+    ]);
+    expect(nb(r)).toBe(3);
+    expect(mentionneJourneeIA(r)).toBe(false);
   });
 
   it("ne change rien si trois pages sont déjà liées, préfixe /fr compris", () => {
