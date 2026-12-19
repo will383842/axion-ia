@@ -137,8 +137,12 @@ describe("corrigerArticle", () => {
     };
     const p = ports([rep({ remplacements: [refus, bon] }), rep({ remplacements: [refus, bon] })]);
     const o = await corrigerArticle(entree, p);
-    expect(o.correctionHumaine?.pointsNonTraites.join(" ")).toContain("introuvable");
+    expect(p.generer).toHaveBeenCalledTimes(2);
+    expect(o.correctionHumaine?.appliques).toBe(1);
+    expect(o.correctionHumaine?.pointsNonTraites).toHaveLength(1);
+    expect(o.correctionHumaine?.pointsNonTraites[0]).toContain("passage totalement introuvable");
     expect(o.bodyHtml).toContain("40 pour cent");
+    expect(o.bodyHtml).not.toContain("42 pour cent");
   });
 
   it("JSON illisible : erreur, aucun résultat", async () => {
@@ -161,6 +165,204 @@ describe("corrigerArticle", () => {
       rep({ remplacements: [{ cherche: CORPS.slice(0, CORPS.length - 20), remplace: "x" }] }),
     ]);
     await expect(corrigerArticle(entree, p)).rejects.toThrow(/Régénérer/);
+  });
+
+  const BON = {
+    cherche: "Le taux annoncé est de 42 pour cent selon",
+    remplace: "Le taux annoncé est de 40 pour cent selon",
+  };
+  const cumulDe = (e: unknown) => e as CorrectionImpossibleError;
+
+  it("champs : jeton, URL et « (source : » refusés, ancienne valeur gardée", async () => {
+    const p = ports([
+      rep({
+        remplacements: [BON],
+        champs: {
+          title: "Titre {{price:x}}",
+          metaTitle: "Voir https://pirate.invalid/a",
+          metaDescription: "Desc (source : Axion-IA)",
+          directAnswer: "Réponse // //pirate.invalid/z",
+          keyTakeaway: "Point clé {{ ouvert",
+        },
+      }),
+    ]);
+    const o = await corrigerArticle(entree, p);
+    expect(o.title).toBe("Titre");
+    expect(o.metaTitle).toBe("Meta titre");
+    expect(o.metaDescription).toBe("Meta description");
+    expect(o.directAnswer).toBe("Réponse directe");
+    expect(o.correctionHumaine?.pointsNonTraites.length).toBeGreaterThanOrEqual(5);
+  });
+
+  it("champs valides appliqués et comptés", async () => {
+    const o = await corrigerArticle(
+      entree,
+      ports([rep({ champs: { title: "Nouveau titre", metaTitle: "Meta titre" } })]),
+    );
+    expect(o.title).toBe("Nouveau titre");
+    expect(o.correctionHumaine?.appliques).toBe(1);
+  });
+
+  it("FAQ : fusion par question, question non visée conservée", async () => {
+    const prev = {
+      ...PREV,
+      faq: [
+        { question: "Q1 ?", answer: "R1." },
+        { question: "Q2 ?", answer: "R2." },
+      ],
+    };
+    const o = await corrigerArticle(
+      { ...entree, prev },
+      ports([
+        rep({
+          champs: {
+            faq: [
+              { question: "q2 ?", answer: "R2 corrigée." },
+              { question: "Q3 ?", answer: "R3." },
+            ],
+          },
+        }),
+      ]),
+    );
+    expect(o.faq).toEqual([
+      { question: "Q1 ?", answer: "R1." },
+      { question: "Q2 ?", answer: "R2 corrigée." },
+      { question: "Q3 ?", answer: "R3." },
+    ]);
+  });
+
+  it("FAQ : liste vide après filtrage non appliquée ; suppression explicite seulement", async () => {
+    const prev = {
+      ...PREV,
+      faq: [
+        { question: "Q1 ?", answer: "R1." },
+        { question: "Q2 ?", answer: "R2." },
+      ],
+    };
+    const o = await corrigerArticle(
+      { ...entree, prev },
+      ports([rep({ remplacements: [BON], champs: { faq: [{ question: " ", answer: "" }] } })]),
+    );
+    expect(o.faq).toHaveLength(2);
+    const o2 = await corrigerArticle(
+      { ...entree, prev },
+      ports([rep({ champs: { faqSupprimees: ["Q1 ?"] } })]),
+    );
+    expect(o2.faq).toEqual([{ question: "Q2 ?", answer: "R2." }]);
+  });
+
+  it("FAQ : un jeton ou une URL créés dans une réponse sont refusés", async () => {
+    const o = await corrigerArticle(
+      entree,
+      ports([
+        rep({
+          remplacements: [BON],
+          champs: { faq: [{ question: "Q ?", answer: "Voir https://pirate.invalid/a" }] },
+        }),
+      ]),
+    );
+    expect(o.faq).toEqual([{ question: "Q ?", answer: "R." }]);
+    expect(o.correctionHumaine?.pointsNonTraites.join(" ")).toMatch(/FAQ/);
+  });
+
+  it("le coût payé est porté par l'erreur : illisible, tronqué, panne à la relance, doctrine", async () => {
+    const illisible = await corrigerArticle(
+      entree,
+      ports([{ output: "bof", costUsd: 0.02, tokensInput: 3, tokensOutput: 4 }]),
+    ).catch((e) => e);
+    expect(cumulDe(illisible).coutUsd).toBeCloseTo(0.02);
+    expect(cumulDe(illisible).tokens).toBe(7);
+
+    const tronque = await corrigerArticle(entree, ports([rep({}, { tronque: true })])).catch(
+      (e) => e,
+    );
+    expect(cumulDe(tronque).coutUsd).toBeCloseTo(0.05);
+
+    const refus = { cherche: "passage totalement introuvable ici", remplace: "x" };
+    const rs = [rep({ remplacements: [refus, BON] })];
+    const generer = vi.fn(async () => {
+      const r = rs.shift();
+      if (r) return r;
+      throw new Error("fournisseur en panne");
+    });
+    const panne = await corrigerArticle(entree, {
+      generer,
+      checkDoctrine: async () => ({ passed: true }),
+    }).catch((e) => e);
+    expect(panne).toBeInstanceOf(CorrectionImpossibleError);
+    expect(cumulDe(panne).coutUsd).toBeCloseTo(0.05);
+    expect(cumulDe(panne).tokens).toBe(150);
+
+    const doctrine = await corrigerArticle(entree, {
+      generer: ports([rep({ remplacements: [BON] })]).generer,
+      checkDoctrine: async () => {
+        throw new Error("doctrine HS");
+      },
+    }).catch((e) => e);
+    expect(doctrine).toBeInstanceOf(CorrectionImpossibleError);
+    expect(cumulDe(doctrine).coutUsd).toBeCloseTo(0.05);
+  });
+
+  it("la première panne, sans appel payé, reste telle quelle", async () => {
+    const e = await corrigerArticle(entree, {
+      generer: async () => {
+        throw new Error("HS");
+      },
+      checkDoctrine: async () => ({ passed: true }),
+    }).catch((x) => x);
+    expect(e).not.toBeInstanceOf(CorrectionImpossibleError);
+  });
+
+  it("faux succès : remplacement identique ou champ identique = erreur avec le coût", async () => {
+    const e = await corrigerArticle(
+      entree,
+      ports([
+        rep({
+          remplacements: [{ cherche: BON.cherche, remplace: BON.cherche }],
+          champs: { title: "Titre", faq: [{ question: "Q ?", answer: "R." }] },
+        }),
+      ]),
+    ).catch((x) => x);
+    expect(e).toBeInstanceOf(CorrectionImpossibleError);
+    expect(e.message).toMatch(/Aucun point/);
+    expect(cumulDe(e).coutUsd).toBeCloseTo(0.05);
+  });
+
+  it("entités et apostrophe courbe : le texte non visé reste strictement identique", async () => {
+    const corps =
+      "<h2>Intro</h2><p>Caf&eacute; &amp; l’équipe d’Axion restent tels quels dans ce paragraphe.</p>" +
+      "<p>Le taux annoncé est de 42 pour cent selon notre étude interne.</p><p>Fin &amp; suite &eacute;crite.</p>";
+    const o = await corrigerArticle(
+      { ...entree, prev: { ...PREV, bodyHtml: corps, citations: [] } },
+      ports([rep({ remplacements: [BON] })]),
+    );
+    expect(o.bodyHtml).toBe(corps.replace(BON.cherche, BON.remplace));
+  });
+
+  it("ne baisse pas la sécurité : un remplacement dangereux est assaini", async () => {
+    const o = await corrigerArticle(
+      entree,
+      ports([
+        rep({
+          remplacements: [
+            {
+              cherche: BON.cherche,
+              remplace: "Le taux <script>alert(1)</script> <img src=x onerror=alert(1)> selon",
+            },
+          ],
+        }),
+      ]),
+    );
+    expect(o.bodyHtml).not.toMatch(/<script|onerror/i);
+  });
+
+  it("sourcesRetirees cumulées avec celles des passes précédentes", async () => {
+    const prev = { ...PREV, sourcesRetirees: ["https://ancienne.example/z"] };
+    const o = await corrigerArticle(
+      { ...entree, prev },
+      ports([rep({ remplacements: [BON], sourcesARetirer: ["https://source.example/a/"] })]),
+    );
+    expect(o.sourcesRetirees).toEqual(["https://ancienne.example/z", "https://source.example/a"]);
   });
 
   it("le nom de l'erreur est fixé", () => {

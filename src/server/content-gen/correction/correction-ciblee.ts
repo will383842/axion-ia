@@ -51,6 +51,7 @@ const SchemaReponse = z.object({
       directAnswer: z.string().optional(),
       keyTakeaway: z.string().optional(),
       faq: z.array(z.object({ question: z.string(), answer: z.string() })).optional(),
+      faqSupprimees: z.array(z.string()).optional(),
     })
     .optional()
     .default({}),
@@ -101,9 +102,10 @@ export function promptCorrection(e: EntreePromptCorrection): {
     "- Garde le vouvoiement, le ton et la structure des titres (H2/H3).",
     '- Une source (lien) à retirer va dans "sourcesARetirer" (son URL exacte).',
     '- Si un point demandé est impossible ou ne peut pas se faire sans inventer, ne le fais pas : décris-le dans "nonTraites".',
-    '- Titre, métas, réponse directe, point clé et FAQ : dans "champs", seulement s\'ils sont à changer.',
+    '- Titre, métas, réponse directe, point clé : dans "champs", seulement s\'ils sont à changer.',
+    '- FAQ : "champs.faq" ne contient QUE les questions modifiées ou ajoutées (la question recopiée à l\'identique + la nouvelle réponse) ; les autres questions sont conservées telles quelles. Pour supprimer une question, ne l\'omets pas : écris sa question exacte dans "champs.faqSupprimees".',
     "Réponds UNIQUEMENT par un objet json de cette forme :",
-    '{ "remplacements": [{ "cherche": "...", "remplace": "..." }], "champs": { "title"?, "metaTitle"?, "metaDescription"?, "directAnswer"?, "keyTakeaway"?, "faq"?: [{ "question", "answer" }] }, "sourcesARetirer": ["https://..."], "nonTraites": ["..."] }',
+    '{ "remplacements": [{ "cherche": "...", "remplace": "..." }], "champs": { "title"?, "metaTitle"?, "metaDescription"?, "directAnswer"?, "keyTakeaway"?, "faq"?: [{ "question", "answer" }], "faqSupprimees"?: ["question exacte"] }, "sourcesARetirer": ["https://..."], "nonTraites": ["..."] }',
   ].join("\n");
 
   const refus =
@@ -136,6 +138,8 @@ export interface ResultatRemplacements {
   readonly refuses: RemplacementRefuse[];
   /** Nombre de caractères de l'original couverts par les remplacements appliqués. */
   readonly couvert: number;
+  /** Zones remplacées dans l'original (pour vérifier que le reste est resté identique). */
+  readonly segments: ReadonlyArray<SegmentApplique>;
 }
 
 export interface OptionsRemplacements {
@@ -143,7 +147,8 @@ export interface OptionsRemplacements {
   readonly urlsAutoriseesDans?: string;
 }
 
-const ESPACE = "(?:\\s|\\u00a0|&nbsp;)+";
+// `\s` couvre déjà \u00a0 : le répéter dans l'alternation ferait exploser le retour arrière.
+const ESPACE = "(?:\\s|&nbsp;)+";
 const echapperRegex = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** Positions de `cherche` dans `html` : essai exact, puis espaces / insécables / `&nbsp;` équivalents. */
@@ -153,7 +158,7 @@ function trouver(html: string, cherche: string): { debut: number; fin: number }[
     exact.push({ debut: i, fin: i + cherche.length });
   }
   if (exact.length > 0) return exact;
-  const morceaux = cherche.trim().split(/(?:\s|\u00a0|&nbsp;)+/);
+  const morceaux = cherche.trim().split(/(?:\s|&nbsp;)+/);
   if (morceaux.length < 2) return [];
   const re = new RegExp(morceaux.map(echapperRegex).join(ESPACE), "g");
   const trouves: { debut: number; fin: number }[] = [];
@@ -164,26 +169,45 @@ function trouver(html: string, cherche: string): { debut: number; fin: number }[
   return trouves;
 }
 
-const URL_EXTERNE = /https?:\/\/[^\s"'<>)\]]+/gi;
+// http(s)://hote ET //hote (lien relatif au protocole, traité comme https).
+const URL_EXTERNE = /(?<![\w:/.-])(?:https?:)?\/\/[^\s"'<>)\]]+/gi;
 const JETON_PRIX = /\{\{\s*price:[^}]*\}\}/gi;
 
-const urlsDe = (t: string): string[] => (t.match(URL_EXTERNE) ?? []).map(normaliserUrl);
+export const urlsDe = (t: string): string[] => (t.match(URL_EXTERNE) ?? []).map(normaliserUrl);
 const jetonsDe = (t: string): string[] =>
   (t.match(JETON_PRIX) ?? []).map((j) => j.replace(/\s+/g, "")).sort();
 
 export function normaliserUrl(url: string): string {
   return url
     .trim()
+    .replace(/^\/\//, "https://")
     .replace(/&amp;/gi, "&")
     .replace(/[.,;]+$/, "")
     .replace(/\/+$/, "");
 }
 
-function motifInterdit(
+/** Accolades `{{ }}` : chaque ouverture se ferme, jamais de fermeture orpheline. */
+export function accoladesEquilibrees(t: string): boolean {
+  let profondeur = 0;
+  for (const m of t.matchAll(/\{\{|\}\}/g)) {
+    profondeur += m[0] === "{{" ? 1 : -1;
+    if (profondeur < 0) return false;
+  }
+  return profondeur === 0;
+}
+
+/**
+ * Motif de refus d'un remplacement (ou d'un champ : `cherche` = ancienne valeur, `html` = ce
+ * qui existait déjà), `null` si accepté.
+ */
+export function motifInterdit(
   r: Remplacement,
   html: string,
   autorisees: ReadonlySet<string>,
 ): string | null {
+  if (!accoladesEquilibrees(r.cherche) || !accoladesEquilibrees(r.remplace)) {
+    return "accolades {{ }} déséquilibrées";
+  }
   const anciennes = new Set(urlsDe(html));
   for (const u of urlsDe(r.remplace)) {
     if (!anciennes.has(u) && !autorisees.has(u)) return "URL absente de l'article et de la demande";
@@ -197,6 +221,15 @@ function motifInterdit(
   return null;
 }
 
+export interface SegmentApplique {
+  /** Positions dans l'ORIGINAL (balises vides englobantes comprises). */
+  readonly debut: number;
+  readonly fin: number;
+  readonly remplace: string;
+}
+
+export const INSERTION_MIN_PERMISE = 4000;
+
 /**
  * Applique les remplacements sur l'ORIGINAL : positions calculées une fois, appliquées de la fin
  * vers le début par `slice` (jamais `String.replace` avec une chaîne : piège `$&`).
@@ -208,7 +241,9 @@ export function appliquerRemplacements(
 ): ResultatRemplacements {
   const autorisees = new Set(urlsDe(options.urlsAutoriseesDans ?? ""));
   const refuses: RemplacementRefuse[] = [];
-  const retenus: { debut: number; fin: number; remplace: string }[] = [];
+  const retenus: { debut: number; fin: number; remplace: string; cherche: string }[] = [];
+  const plafondInsere = Math.max(INSERTION_MIN_PERMISE, Math.floor(html.length * ETENDUE_MAX));
+  let insere = 0;
 
   for (const r of liste) {
     if (r.cherche.trim().length < LONGUEUR_MIN_CHERCHE) {
@@ -237,15 +272,44 @@ export function appliquerRemplacements(
       refuses.push({ cherche: r.cherche, motif: "chevauche un autre remplacement" });
       continue;
     }
-    retenus.push({ debut: p.debut, fin: p.fin, remplace: r.remplace });
+    if (insere + r.remplace.length > plafondInsere) {
+      refuses.push({
+        cherche: r.cherche,
+        motif: `texte inséré trop long (plus de ${plafondInsere} caractères au total)`,
+      });
+      continue;
+    }
+    insere += r.remplace.length;
+    retenus.push({ debut: p.debut, fin: p.fin, remplace: r.remplace, cherche: r.cherche });
   }
 
+  // Un remplacement vide qui vide un <p> ou un <li> emporte aussi ses balises (celles d'avant,
+  // déjà vides, ne sont jamais touchées : seules les nôtres sont étendues).
+  const segments: SegmentApplique[] = retenus.map((x) => ({
+    debut: x.debut,
+    fin: x.fin,
+    remplace: x.remplace,
+  }));
+  segments.forEach((seg, i) => {
+    if (seg.remplace.trim() !== "") return;
+    const avant = /<(p|li)\b[^>]*>\s*$/i.exec(html.slice(0, seg.debut));
+    if (!avant) return;
+    const apres = new RegExp(`^\\s*</${avant[1]!}>`, "i").exec(html.slice(seg.fin));
+    if (!apres) return;
+    const debut = seg.debut - avant[0].length;
+    const fin = seg.fin + apres[0].length;
+    if (segments.some((x, j) => j !== i && debut < x.fin && x.debut < fin)) return;
+    segments[i] = { debut, fin, remplace: "" };
+  });
+
   let sortie = html;
-  for (const x of [...retenus].sort((a, b) => b.debut - a.debut)) {
+  for (const x of [...segments].sort((a, b) => b.debut - a.debut)) {
     sortie = sortie.slice(0, x.debut) + x.remplace + sortie.slice(x.fin);
   }
   const couvert = retenus.reduce((n, x) => n + (x.fin - x.debut), 0);
-  return { html: sortie, appliques: retenus.length, refuses, couvert };
+  // Un remplacement identique au passage trouvé ne change rien : il ne compte pas.
+  const effectifs = retenus.filter((x) => html.slice(x.debut, x.fin) !== x.remplace).length;
+  return { html: sortie, appliques: effectifs, refuses, couvert, segments };
 }
 
 /** Part de l'original couverte par les passages à remplacer (0 à 1). */
@@ -264,18 +328,17 @@ export function retirerSources(html: string, urls: ReadonlyArray<string>): strin
   if (cibles.size === 0) return html;
   const cible = (href: string): boolean => cibles.has(normaliserUrl(href));
 
-  // 1. <li> qui contiennent un lien visé, dans la section Sources (après son titre).
-  const titre = html.search(/<h2\b[^>]*>\s*Sources?\b/i);
+  // 1. <li> qui contiennent un lien visé, dans la VRAIE section Sources seulement.
+  const zone = zoneSources(html);
   let sortie = html;
-  if (titre !== -1) {
-    const tete = html.slice(0, titre);
-    let queue = html.slice(titre);
-    queue = queue.replace(/<li\b[^>]*>[\s\S]*?<\/li>/gi, (li) => {
+  if (zone) {
+    let milieu = html.slice(zone.debut, zone.fin);
+    milieu = milieu.replace(/<li\b[^>]*>[\s\S]*?<\/li>/gi, (li) => {
       const liens = [...li.matchAll(/<a\b[^>]*\bhref\s*=\s*"([^"]*)"/gi)];
       return liens.some((m) => cible(m[1] ?? "")) ? "" : li;
     });
-    queue = queue.replace(/<ul\b[^>]*>\s*<\/ul>/gi, "");
-    sortie = tete + queue;
+    milieu = milieu.replace(/<ul\b[^>]*>\s*<\/ul>/gi, "");
+    sortie = html.slice(0, zone.debut) + milieu + html.slice(zone.fin);
   }
   // 2. Tout autre lien visé : on garde le texte.
   sortie = sortie.replace(
@@ -283,6 +346,32 @@ export function retirerSources(html: string, urls: ReadonlyArray<string>): strin
     (tout, href: string, texte: string) => (cible(href) ? texte : tout),
   );
   return sortie;
+}
+
+/** `section#sources-axion`, sinon le DERNIER H2 dont le texte est exactement « Source(s) ». */
+function zoneSources(html: string): { debut: number; fin: number } | null {
+  const sec = /<section\b[^>]*\bid\s*=\s*["']sources-axion["'][^>]*>/i.exec(html);
+  if (sec) {
+    const fermeture = html.indexOf("</section>", sec.index);
+    return { debut: sec.index, fin: fermeture === -1 ? html.length : fermeture + 10 };
+  }
+  let dernier: { debut: number; fin: number } | null = null;
+  const titres = [...html.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/gi)];
+  for (const m of titres) {
+    const texte = (m[1] ?? "")
+      .replace(/<[^>]+>/g, "")
+      .replace(/&nbsp;/gi, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (/^sources?$/i.test(texte)) {
+      const suivant = html.slice(m.index + m[0].length).search(/<h2\b/i);
+      dernier = {
+        debut: m.index,
+        fin: suivant === -1 ? html.length : m.index + m[0].length + suivant,
+      };
+    }
+  }
+  return dernier;
 }
 
 // ─── Versions (contrat versions.ts) ──────────────────────────────────────────────────────────
