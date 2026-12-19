@@ -271,9 +271,8 @@ describe("carte appel : coordonnées masquées", () => {
     for (const k of CLES_CAS) {
       const h = rendu(CAS_APPEL[k]);
       const etat = ETAT_DE_CAS[k];
-      // Contact : coordonnées seulement tant qu'une réservation lisible court (sans fin lisible : masquées).
-      const visibles =
-        etat === "pris" || etat === "essai" || (etat === "contact" && k === "contact_reservee");
+      // Contact : la carte montre ce que la construction lui donne (règle unique `coordonneesMasquees`).
+      const visibles = etat === "pris" || etat === "essai" || etat === "contact";
       expect(vueCarteAppel(CAS_APPEL[k], MAINTENANT, true).coordonnees !== null, `vue ${k}`).toBe(
         visibles,
       );
@@ -512,34 +511,12 @@ describe("carte appel : corrections de relecture", () => {
     expect(src).toMatch(/lienEcrire: string;/);
   });
 
-  it("C5 : à l'état contact, les coordonnées partent à l'heure pile de reserveeJusqua", () => {
-    const fin = new Date("2027-02-17T10:00:00Z");
-    const cas = (suite: "reservee" | "fiche_a_completer") => ({
-      ...CAS_APPEL.contact_reservee,
-      contact: { faitAt: CAS_APPEL.contact_reservee.contact!.faitAt, reserveeJusqua: fin, suite },
-    });
-    const avant = rendu(cas("reservee"), { maintenant: ms(fin, -1) });
-    expect(avant).toContain(MARQUEURS.entreprise);
-    for (const delta of [0, 1, 3_600_000]) {
-      const h = rendu(cas("reservee"), { maintenant: ms(fin, delta) });
-      expect(h, `+${delta}`).not.toContain(MARQUEURS.entreprise);
-      expect(h, `+${delta}`).not.toContain(MARQUEURS.email);
-      expect(rendu(cas("fiche_a_completer"), { maintenant: ms(fin, delta) })).not.toContain(
-        MARQUEURS.entreprise,
-      );
-    }
-  });
-
-  it("C5 bis : à l'état contact, fin de réservation absente ou invalide : coordonnées masquées", () => {
-    const base = CAS_APPEL.contact_reservee;
-    const faitAt = base.contact!.faitAt;
-    for (const reserveeJusqua of [null, new Date("pas une date")]) {
-      for (const suite of ["reservee", "fiche_a_completer", "a_trancher"] as const) {
-        const h = rendu({ ...base, contact: { faitAt, reserveeJusqua, suite } });
-        expect(h, `${suite}`).not.toContain(MARQUEURS.entreprise);
-        expect(h, `${suite}`).not.toContain(MARQUEURS.email);
-      }
-    }
+  it("C5 : à l'état contact, la carte montre les coordonnées qu'on lui donne (la règle unique est appliquée à la construction), jamais d'autres", () => {
+    const avec = rendu(CAS_APPEL.contact_fiche);
+    expect(avec).toContain(MARQUEURS.entreprise);
+    const sans = rendu({ ...CAS_APPEL.contact_fiche, coordonnees: null });
+    expect(sans).not.toContain(MARQUEURS.entreprise);
+    expect(sans).not.toContain(MARQUEURS.email);
   });
 
   it("C4 : chaque a, button, summary et label de la carte et des trois feuilles porte une hauteur minimale d'au moins 48 px (min-h-[48px])", () => {

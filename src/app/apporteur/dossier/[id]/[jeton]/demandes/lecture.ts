@@ -225,6 +225,7 @@ export async function lireDemandesPourEspace(
       siretOrigine: true,
       siren: true,
       gardeJusquAt: true,
+      promesseClientAt: true,
     },
   });
   if (lignes.length === 0) return [];
@@ -348,6 +349,7 @@ export async function lireDemandesPourEspace(
         faits: faitsAppel.get(l.id) ?? null,
         creeAt: l.creeAt,
         gardeJusquAt: l.gardeJusquAt,
+        promesseClientAt: l.promesseClientAt,
         journal: journalAppel.get(l.id) ?? null,
       },
       maintenant,
