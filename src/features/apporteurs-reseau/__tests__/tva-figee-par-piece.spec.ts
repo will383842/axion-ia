@@ -4,6 +4,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // avoir ; une commission facturée sans TVA en mars reste sans TVA au virement même si l'apporteur
 // passe à la TVA en avril, et réciproquement. Le virement suit le PDF.
 
+// Ces tests simulent la base : les tables de l'examen d'appel n'y existent pas. « Aucun examen » = comportement d'avant.
+vi.mock("../examen-commission", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  examenDisponible: async () => false,
+}));
 vi.mock("@/lib/prisma", async () => ({ prisma: (await import("./simulateur-tva")).prisma }));
 vi.mock("../annuaire", () => ({
   lireEntrepriseParSiren: vi.fn(async (siren: string) => ({

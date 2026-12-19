@@ -407,6 +407,7 @@ describe("libellé d'une clé sans lecteur", () => {
     expect(l.nom).not.toMatch(PAS_BRANCHE);
     expect(l.allume).not.toMatch(PAS_BRANCHE);
     expect(l.allume).toMatch(/file des clients à appeler/);
+    expect(l.nom).toContain("À relancer");
   });
   it("le libellé « pas encore branché » ne reste jamais sur une clé qui a un lecteur", () => {
     for (const cle of Object.values(CLES_EQUIPE)) {

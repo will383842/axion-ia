@@ -87,6 +87,7 @@ function motifAxion(l: LigneRappel, e: EntreeCarte): string {
     return e.emailNonRemis ? `E-mail à ${e.prenom} non remis` : "Appel non pris";
   }
   if (l.regime && l.regime !== "garde_v3") return "Demande à traiter";
+  if (l.repriseMotif === "appel_sans_offre") return "Demande à traiter";
   if (l.repriseMotif === "will") return "Repris en main par vous";
   if (l.repriseMotif === "sans_fenetre" || !l.fenetreRappelFinAt) {
     return `${e.prenom} n'a pas reçu les coordonnées`;

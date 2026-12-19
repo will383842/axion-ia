@@ -122,7 +122,10 @@ describe("worker content-gen : câblage (constats 2, 4, 5, 7, 8)", () => {
   });
   it("la reprise réutilise mot-clé, intention et gabarit sans resélectionner", () => {
     expect(src).toContain("contexteDuBrouillon(prevOutput)");
-    expect(src).toContain("!contexteRepris && !resolvedKeyword");
+    // Le worker passe par `resoudreSujet` (module sans file), qui porte `doitSelectionnerUnMotCle`.
+    expect(src).toContain("contexteRepris,");
+    expect(src).toContain("resoudreSujet(");
+    expect(src).toContain("resoudrePhoto");
   });
 });
 

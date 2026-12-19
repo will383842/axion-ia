@@ -46,13 +46,43 @@ describe.skipIf(!jetable)("réception appel_v4 sur Postgres réel", () => {
 
   const TAG = "test-appel-reception";
   const CLE = "equipe.appel_reception";
-  const S1 = "552100554";
-  const S2 = "732829320";
-  const S3 = "404833048";
-  const S4 = "775665912";
-  const S5 = "380129866";
-  const S6 = "542065479";
-  const S7 = "309117242";
+  // Un SIREN fictif NEUF par test (jamais partagé : une ligne semée par un test ne peut pas gêner le suivant).
+  const tousSirens: string[] = [];
+  let compteurSiren = 0;
+  const luhn = (v: string) => {
+    let somme = 0;
+    for (let i = 0; i < v.length; i++) {
+      let c = Number(v[v.length - 1 - i]);
+      if (i % 2 === 1) {
+        c *= 2;
+        if (c > 9) c -= 9;
+      }
+      somme += c;
+    }
+    return somme % 10 === 0;
+  };
+  /** Complète par la clé de Luhn : certains chemins (création d'une présentation) refusent un numéro invalide. */
+  const avecCle = (base: string) => {
+    for (let d = 0; d < 10; d++) if (luhn(`${base}${d}`)) return `${base}${d}`;
+    throw new Error("clé introuvable");
+  };
+  const frais = () => {
+    const n = avecCle(
+      `8${String(Date.now() % 10000).padStart(4, "0")}${String(++compteurSiren).padStart(3, "0")}`,
+    );
+    tousSirens.push(n);
+    return n;
+  };
+  /** SIREN de l'apporteur par défaut : connu, jamais égal à celui d'une demande semée. */
+  const SIREN_APPORTEUR = "100000009";
+  let S1 = "";
+  let S2 = "";
+  let S3 = "";
+  let S4 = "";
+  let S5 = "";
+  let S6 = "";
+  let S7 = "";
+  let S8 = "";
   const ids: string[] = [];
   const apporteurs: string[] = [];
   const members: string[] = [];
@@ -117,12 +147,12 @@ describe.skipIf(!jetable)("réception appel_v4 sur Postgres réel", () => {
     siret?: string | null;
     apporteurId?: string;
   }) {
-    const apporteurId = a.apporteurId ?? randomUUID();
+    const apporteurId = a.apporteurId ?? (await apporteurAvecSiren(SIREN_APPORTEUR));
     const id = await semer({ siren: a.siren, siret: a.siret ?? null, apporteurId });
     const issue = await g.poserGarde(
       {
         id,
-        memberId: randomUUID(),
+        memberId: (await ligne(id)).memberId,
         apporteurId,
         siren: a.siren,
         siret: a.siret ?? null,
@@ -160,6 +190,16 @@ describe.skipIf(!jetable)("réception appel_v4 sur Postgres réel", () => {
   });
 
   beforeEach(async () => {
+    [S1, S2, S3, S4, S5, S6, S7, S8] = [
+      frais(),
+      frais(),
+      frais(),
+      frais(),
+      frais(),
+      frais(),
+      frais(),
+      frais(),
+    ];
     await interrupteur(true);
   });
 
@@ -171,7 +211,7 @@ describe.skipIf(!jetable)("réception appel_v4 sur Postgres réel", () => {
     await prisma.apporteurAvenant.deleteMany({ where: { apporteurId: { in: apporteurs } } });
     await prisma.apporteurReseau.deleteMany({ where: { id: { in: apporteurs } } });
     await prisma.priseEnChargeSociete.deleteMany({
-      where: { siren: { in: [S1, S2, S3, S4, S5, S6, S7] } },
+      where: { siren: { in: tousSirens } },
     });
     await prisma.siteSetting.deleteMany({ where: { key: CLE } });
     await prisma.$disconnect();
@@ -289,8 +329,9 @@ describe.skipIf(!jetable)("réception appel_v4 sur Postgres réel", () => {
       const r = await recevoir({ siren: S7, siret: `${S7}00018`, apporteurId: lui });
       expect(r.issue.statut).toBe("prise_en_charge");
       expect((await ligne(r.id)).repriseMotif).toBe("occupee_a_reception");
-      const sans = await apporteurAvecSiren(null);
-      const v = await recevoir({ siren: null, siret: null, apporteurId: sans });
+      // Demande sans SIREN, apporteur au SIREN connu : jamais « la même entreprise ».
+      const connu = await apporteurAvecSiren(SIREN_APPORTEUR);
+      const v = await recevoir({ siren: null, siret: null, apporteurId: connu });
       expect(v.issue.statut).toBe("garde");
       expect(o.memeEntrepriseQueLApporteur(null, null)).toBe(false);
       expect(o.memeEntrepriseQueLApporteur("", "")).toBe(false);
@@ -298,25 +339,78 @@ describe.skipIf(!jetable)("réception appel_v4 sur Postgres réel", () => {
 
     it("interrupteur éteint au moment de la pose : échec fermé, la demande va à l'équipe, aucune offre", async () => {
       await interrupteur(false);
-      const r = await recevoir({ siren: "123456782", siret: "12345678200010" });
+      const r = await recevoir({ siren: S8, siret: `${S8}00010` });
       expect(r.issue.statut).toBe("prise_en_charge");
       expect((await ligne(r.id)).gardeJusquAt).toBeNull();
     });
 
-    it("beaucoup d'établissements sur le même SIREN : l'offre du même établissement n'est pas manquée (filtre en base)", async () => {
-      const siren = "552081317";
+    it("plus de 100 OFFRES sur le même SIREN : celle du même établissement n'est pas manquée (filtre SIRET en base)", async () => {
+      const siren = S8;
       const siret = `${siren}00040`;
-      const autres = await apporteurAvecSiren(null);
+      const futur = new Date("2026-12-23T09:00:00.000Z");
+      // Offres (promesse posée, heure limite à venir) : `perimetreOccupe` ne les voit pas, seul `offreOuOptionOuverte` les lit.
       for (let i = 0; i < 105; i++)
         await semer({
           siren,
-          siret: `${siren}${String(100 + i).padStart(5, "0")}`.slice(0, 14),
-          etat: "option",
-          apporteurId: autres,
+          siret: `${siren}${String(100 + i).padStart(5, "0")}`,
+          promesse: true,
+          jusqu: futur,
         });
-      await semer({ siren, siret, etat: "option", apporteurId: autres });
-      const r = await recevoir({ siren, siret });
+      await semer({ siren, siret, promesse: true, jusqu: futur });
+      // La lecture est bornée à 100 lignes et leur ordre dépend du plan de requête : on lit donc aussi la requête
+      // envoyée (le SIRET doit être filtré EN BASE), en plus du résultat.
+      const vues: Array<{ where?: { siret?: unknown } }> = [];
+      const espion = {
+        teamMemberDemande: {
+          findMany: (a: { where?: { siret?: unknown } }) => {
+            vues.push(a);
+            return prisma.teamMemberDemande.findMany(a as never);
+          },
+        },
+      };
+      const lire = (s: string | null) =>
+        o.offreOuOptionOuverte(espion as never, {
+          siren,
+          siret: s,
+          regimes: ["appel_v4"],
+          maintenant: RECUE,
+        });
+      expect(await lire(siret)).toBe(true);
+      expect(vues[0]?.where?.siret).toBe(siret);
+      expect(await lire(`${siren}09999`)).toBe(false);
+      // Toute l'entreprise (sans SIRET) : aucun filtre, toute offre ouverte compte.
+      expect(await lire(null)).toBe(true);
+      expect(vues[2]?.where?.siret).toBeUndefined();
+    });
+
+    it("apporteur sans SIREN connu : aucune offre, demande rendue à l'équipe (appel_sans_offre), sans nommer personne", async () => {
+      const sans = await apporteurAvecSiren(null);
+      const r = await recevoir({ siren: S8, siret: `${S8}00011`, apporteurId: sans });
       expect(r.issue.statut).toBe("prise_en_charge");
+      const l = await ligne(r.id);
+      expect(l.repriseMotif).toBe("appel_sans_offre");
+      expect(l.gardeJusquAt).toBeNull();
+      expect(l.repriseAt).toBeInstanceOf(Date);
+      expect(await prisma.priseEnChargeSociete.count({ where: { siren: S8 } })).toBe(0);
+    });
+
+    it("la trace de la reprise porte le vrai motif (occupee_a_reception, appel_sans_offre)", async () => {
+      const lui = await apporteurAvecSiren(S7);
+      const occupee = await recevoir({ siren: S7, siret: `${S7}00018`, apporteurId: lui });
+      const sans = await recevoir({
+        siren: S8,
+        siret: `${S8}00011`,
+        apporteurId: await apporteurAvecSiren(null),
+      });
+      const motifTrace = async (id: string) => {
+        const d = await ligne(id);
+        const ev = await prisma.teamMemberEvent.findMany({
+          where: { memberId: d.memberId, action: "demande.reprise" },
+        });
+        return ev.map((e) => (e.details as { motif?: string } | null)?.motif);
+      };
+      expect(await motifTrace(occupee.id)).toEqual(["occupee_a_reception"]);
+      expect(await motifTrace(sans.id)).toEqual(["appel_sans_offre"]);
     });
 
     it("interrupteur éteint SANS vider le cache : la pose le relit dans la transaction et rend la demande à l'équipe", async () => {
@@ -327,13 +421,13 @@ describe.skipIf(!jetable)("réception appel_v4 sur Postgres réel", () => {
         where: { key: CLE },
         data: { value: { actif: false, depuis: null } },
       });
-      const r = await recevoir({ siren: "732829320", siret: "73282932000074" });
+      const r = await recevoir({ siren: S8, siret: `${S8}00074` });
       expect(r.issue.statut).toBe("prise_en_charge");
       expect((await ligne(r.id)).gardeJusquAt).toBeNull();
     });
 
     it("deux réceptions SIMULTANÉES sur le même établissement : une seule offre, l'autre va à l'équipe", async () => {
-      const siren = "443061841";
+      const siren = S8;
       const siret = `${siren}00034`;
       const lots = await Promise.all([recevoir({ siren, siret }), recevoir({ siren, siret })]);
       const statuts = lots.map((l) => l.issue.statut).sort();
@@ -348,9 +442,9 @@ describe.skipIf(!jetable)("réception appel_v4 sur Postgres réel", () => {
   describe("garde_v3 inchangé, avec l'heure annoncée écrite à la reprise (reprendreTout)", () => {
     it("la reprise immédiate d'une ligne garde_v3 écrit aussi promesse_client_at", async () => {
       await interrupteurGardeEteint();
-      const id = await semer({ siren: "380129866", regime: null });
+      const id = await semer({ siren: S8, regime: null });
       const issue = await g.poserGarde(
-        { id, memberId: randomUUID(), apporteurId: randomUUID(), siren: "380129866" },
+        { id, memberId: randomUUID(), apporteurId: randomUUID(), siren: S8 },
         RECUE,
         null,
         prisma,
@@ -502,8 +596,8 @@ describe.skipIf(!jetable)("réception appel_v4 sur Postgres réel", () => {
 
   describe("creerPresentation", () => {
     it("refuse (texte neutre) dès qu'une offre ou une option appel_v4 est ouverte, y compris pour le titulaire", async () => {
-      const siren = "356000000";
-      const siret = `${siren}00048`;
+      const siren = S8;
+      const siret = avecCle(`${siren}0004`);
       const titulaire = await apporteurAvecSiren(null);
       await semer({ siren, siret, etat: "option", apporteurId: titulaire });
       const saisie = (apporteurId: string) => ({
@@ -527,7 +621,7 @@ describe.skipIf(!jetable)("réception appel_v4 sur Postgres réel", () => {
     });
 
     it("une option reprise ou une offre échue ne retient plus rien", async () => {
-      const siren = "552081317";
+      const siren = S8;
       await semer({ siren, siret: `${siren}00011`, etat: "option" });
       const lire = (maintenant: Date) =>
         o.offreOuOptionOuverte(prisma, {

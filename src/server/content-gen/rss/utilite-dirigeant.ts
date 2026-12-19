@@ -185,3 +185,34 @@ export function budgetPassage(input: {
   const resteSemaine = input.maxParSemaine - input.dejaSurSeptJours;
   return Math.max(0, Math.min(resteJour, resteSemaine));
 }
+
+/** Ligne lue pour le comptage du quota d'actualités (7 jours, bornée). */
+export interface LigneActualiteCompte {
+  readonly createdAt: Date;
+  readonly inputPayload: unknown;
+}
+
+/**
+ * Compte du jour et des 7 jours : TOUTES les actualités `blog_from_rss` (relevé automatique,
+ * lancement manuel, campagne), sauf les régénérations d'un article (`refreshArticleId` présent :
+ * même article, pas une actualité de plus). Filtre en JS : une clé JSON absente ou un `inputPayload`
+ * NULL ne doit jamais exclure la ligne (le filtre JSON de Prisma l'écarterait).
+ */
+export function compterActualites(
+  lignes: ReadonlyArray<LigneActualiteCompte>,
+  debutJour: Date,
+): { readonly jour: number; readonly semaine: number } {
+  let jour = 0;
+  let semaine = 0;
+  for (const l of lignes) {
+    const p = l.inputPayload;
+    const refresh =
+      typeof p === "object" && p !== null && !Array.isArray(p)
+        ? (p as Record<string, unknown>)["refreshArticleId"]
+        : undefined;
+    if (typeof refresh === "string" && refresh.length > 0) continue;
+    semaine += 1;
+    if (l.createdAt.getTime() >= debutJour.getTime()) jour += 1;
+  }
+  return { jour, semaine };
+}

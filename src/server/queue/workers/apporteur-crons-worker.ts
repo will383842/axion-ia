@@ -520,6 +520,18 @@ async function passerReprise(job: Job<ApporteurCronJobData>): Promise<void> {
       erreurNeutre(err, "demandes-appel-rattrapage"),
     );
   }
+  // Alertes internes du régime appel, APRÈS l'échéance et sa réparation : une panne ici n'arrête rien.
+  try {
+    const { passerAlertesAppel } = await import("@/server/equipe/demandes/alertes-appel");
+    const r = await passerAlertesAppel(new Date());
+    if (r.envoyees + r.echecs > 0) {
+      console.warn(
+        `[demandes-appel] alertes : ${r.envoyees} envoyée(s), ${r.echecs} en échec, ${r.replis} repli(s)`,
+      );
+    }
+  } catch (err) {
+    console.error("[demandes-appel] alertes non terminées :", nomErreurNeutre(err));
+  }
   // Régime garde (lot L3) : rappel une heure avant, puis bascule « à appeler par nous ». Éteint par défaut
   // (`equipe.garde_demandes`) : le passage sort sans rien lire. Jamais bloquant pour la reprise habituelle.
   try {

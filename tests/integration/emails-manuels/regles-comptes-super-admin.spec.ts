@@ -13,7 +13,11 @@ import { describe, expect, it } from "vitest";
 
 import { PrismaClient } from "../../../prisma/generated/client";
 import {
+  appliquerCreationCompte,
   appliquerMiseAJourCompte,
+  appliquerReinitialisation2FA,
+  appliquerReinitialisationMotDePasse,
+  MSG_SUPER_ADMIN_SEUL,
   MSG_APPELANT_REFUSE,
   MSG_COMPTE_INTROUVABLE,
   MSG_DERNIER_SUPER_ADMIN,
@@ -240,4 +244,86 @@ describe("règles des comptes — vrai Postgres", () => {
       ).toEqual({ ok: true });
     },
   );
+
+  // Une transaction tient la ligne de l'appelant, l'action démarre et attend le verrou,
+  // puis la transaction rétrograde l'appelant et valide : l'action doit relire le rôle
+  // après coup et refuser.
+  async function actionPendantRetrogradation<T>(
+    appelantId: string,
+    action: () => Promise<T>,
+  ): Promise<T> {
+    let enCours: Promise<T> | undefined;
+    await db.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM admin_users WHERE id = ${appelantId}::uuid FOR UPDATE`;
+      enCours = action();
+      await new Promise((r) => setTimeout(r, 400));
+      await tx.adminUser.update({ where: { id: appelantId }, data: { role: "admin" } });
+    });
+    return enCours as Promise<T>;
+  }
+
+  cas("création concurrente d'une rétrogradation : refusée, rien créé", async () => {
+    const appelant = await creer("super_admin", "active");
+    const email = `${MARQUE}-neuf@example.invalid`;
+    const res = await actionPendantRetrogradation(appelant, () =>
+      appliquerCreationCompte(db, {
+        appelantId: appelant,
+        nom: "Nouveau compte",
+        email,
+        passwordHash: "x",
+        role: "admin",
+      }),
+    );
+    expect(res).toEqual({ ok: false, error: MSG_SUPER_ADMIN_SEUL });
+    expect(await db.adminUser.count({ where: { email } })).toBe(0);
+  });
+
+  cas("réinitialisation 2FA concurrente d'une rétrogradation : refusée", async () => {
+    const appelant = await creer("super_admin", "active");
+    const cible = await creer("admin", "active");
+    await db.adminUser.update({
+      where: { id: cible },
+      data: { twoFactorEnabled: true, twoFactorSecret: "S" },
+    });
+    const res = await actionPendantRetrogradation(appelant, () =>
+      appliquerReinitialisation2FA(db, { appelantId: appelant, cibleId: cible }),
+    );
+    expect(res).toEqual({ ok: false, error: MSG_SUPER_ADMIN_SEUL });
+    const apres = await db.adminUser.findUnique({ where: { id: cible } });
+    expect(apres?.twoFactorEnabled).toBe(true);
+    expect(await lignesJournal(cible)).toBe(0);
+  });
+
+  cas("réinitialisation du mot de passe concurrente d'une rétrogradation : refusée", async () => {
+    const appelant = await creer("super_admin", "active");
+    const cible = await creer("admin", "active");
+    const res = await actionPendantRetrogradation(appelant, () =>
+      appliquerReinitialisationMotDePasse(db, {
+        appelantId: appelant,
+        cibleId: cible,
+        passwordHash: "autre",
+      }),
+    );
+    expect(res).toEqual({ ok: false, error: MSG_SUPER_ADMIN_SEUL });
+    expect((await db.adminUser.findUnique({ where: { id: cible } }))?.passwordHash).toBe("x");
+  });
+
+  cas("deux réinitialisations croisées entre super-admins : pas d'interblocage", async () => {
+    const a = await creer("super_admin", "active");
+    const b = await creer("super_admin", "active");
+    const res = await Promise.all([
+      appliquerReinitialisation2FA(db, { appelantId: a, cibleId: b }),
+      appliquerReinitialisation2FA(db, { appelantId: b, cibleId: a }),
+    ]);
+    expect(res.every((r) => r.ok)).toBe(true);
+  });
+
+  cas("cible inexistante : message clair", async () => {
+    const appelant = await creer("super_admin", "active");
+    const res = await appliquerReinitialisation2FA(db, {
+      appelantId: appelant,
+      cibleId: "00000000-0000-4000-8000-0000000000ff",
+    });
+    expect(res).toEqual({ ok: false, error: MSG_COMPTE_INTROUVABLE });
+  });
 });
