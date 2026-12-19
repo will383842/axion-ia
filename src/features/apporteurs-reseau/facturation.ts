@@ -1134,7 +1134,19 @@ export async function marquerVerse(
   // Sans pièce lue (table absente, pièce d'avant), repli sur la fiche : le comportement d'avant.
   // Les pièces émises sans ligne figée (ancien worker) sont figées d'abord, au régime du JOUR
   // D'ÉMISSION : le virement ne se règle jamais sur le régime d'aujourd'hui. Idempotent.
-  await figerPiecesManquantes(apporteurId);
+  // Figer AVANT les derniers refus (montant changé, compte, recalcul) est voulu et sans effet sur l'argent :
+  // la pièce est déjà émise (son PDF existe), la figer n'écrit ni montant ni versement, seulement son régime
+  // au jour d'émission, qu'un second appel retrouverait à l'identique ; un refus ultérieur ne change rien.
+  // Une panne de la table pendant ce rattrapage rend un refus, jamais une exception ; Sentry en est averti.
+  try {
+    await figerPiecesManquantes(apporteurId);
+  } catch (err) {
+    signalerErreurReseau("virement : rattrapage des pièces figées impossible", err);
+    return {
+      ok: false,
+      message: "Aucun versement n'a été confirmé. Réessayez dans un instant.",
+    };
+  }
   const numerosDesPieces = avant
     .flatMap((c) => [c.autofactureNumero, c.avoirNumero])
     .filter((n): n is string => !!n);
@@ -1403,10 +1415,28 @@ export async function lireVirementsAFaire(): Promise<VirementAFaire[]> {
   );
   const tableLue = await piecesFigeesDisponible();
   const duJour = new Map<string, "assujetti" | "franchise_293b" | null>();
+  // Le jour d'émission se calcule sur TOUTES les lignes de la pièce (suspendues et versées comprises),
+  // comme le rattrapage : on relit donc celles que la liste a écartées.
+  const lignesDeLaPiece = new Map<
+    string,
+    Array<{ autofactureEmiseAt: Date | null; majAt: Date }>
+  >();
+  if (parNumero.size > 0) {
+    const numeros = [...parNumero.keys()];
+    const toutes = await prisma.commissionApporteur.findMany({
+      where: { OR: [{ autofactureNumero: { in: numeros } }, { avoirNumero: { in: numeros } }] },
+      select: { autofactureNumero: true, avoirNumero: true, autofactureEmiseAt: true, majAt: true },
+    });
+    for (const l of toutes) {
+      for (const n of [l.autofactureNumero, l.avoirNumero]) {
+        if (n && parNumero.has(n)) lignesDeLaPiece.set(n, [...(lignesDeLaPiece.get(n) ?? []), l]);
+      }
+    }
+  }
   for (const [numero, ls] of parNumero) {
     const v = m.get(numero);
     // Une seule définition du jour d'émission, la même que le rattrapage du virement.
-    if (v) v.emissionAt = dateEmissionDeLaPiece(ls);
+    if (v) v.emissionAt = dateEmissionDeLaPiece(lignesDeLaPiece.get(numero) ?? ls);
     if (v) v.paiementIntegralAt = await paiementIntegralLe(facturesClientDesLignes(ls));
     const fiche = ls[0]!.apporteur.regimeTva;
     let regimeFacture = regimes.has(numero) ? regimes.get(numero)! : fiche;

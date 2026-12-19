@@ -454,6 +454,63 @@ describe("14. régime lu sur la pièce, jamais sur la fiche d'aujourd'hui", () =
     });
   });
 
+  it("panne de la table pendant le rattrapage : refus clair, erreur signalée, aucun versement confirmé", async () => {
+    etat.apporteurs["APP1"] = ASSUJETTI;
+    etat.changements.push(PASSAGE_TVA);
+    etat.lignes = [SANS_LIGNE_FIGEE()];
+    const original = h.prisma.commissionApporteur.findMany;
+    // Seule la lecture du rattrapage (numéros de facture OU d'avoir, sans filtre de montant) tombe en panne.
+    const espion = vi
+      .spyOn(h.prisma.commissionApporteur, "findMany")
+      .mockImplementation(((a: { where: { OR?: unknown[]; montantCents?: unknown } }) =>
+        a.where.OR && !("montantCents" in a.where) && a.where.OR.length === 2
+          ? Promise.reject(new Error("table indisponible"))
+          : original(a as never)) as never);
+    try {
+      const v = await marquerVerse("APP1", APRES_PASSAGE, "AXI-APP-2026-0007");
+      expect(v).toEqual({
+        ok: false,
+        message: "Aucun versement n'a été confirmé. Réessayez dans un instant.",
+      });
+    } finally {
+      espion.mockRestore();
+    }
+    expect(etat.sentry).toHaveLength(1);
+    expect(etat.lignes[0]).toMatchObject({ statut: "due", verseeAt: null });
+    expect(etat.confirmations).toHaveLength(0);
+    // La panne passée, on recommence : le virement se confirme normalement.
+    expect(await marquerVerse("APP1", APRES_PASSAGE, "AXI-APP-2026-0007")).toMatchObject({
+      ok: true,
+      totalCents: 50_000,
+    });
+  });
+
+  it("liste à virer : le jour d'émission vient de TOUTES les lignes de la pièce, dont une suspendue plus ancienne", async () => {
+    etat.apporteurs["APP1"] = ASSUJETTI;
+    etat.changements.push(PASSAGE_TVA);
+    const numero = "AXI-APP-2026-0008";
+    etat.lignes = [
+      // Suspendue, émise AVANT le passage à la TVA (franchise).
+      ligne("c1", "due", 10_000, {
+        autofactureNumero: numero,
+        autofactureEmiseAt: new Date("2026-10-01T09:00:00Z"),
+        litigeDepuis: new Date("2026-10-05T09:00:00Z"),
+      }),
+      // À virer, datée APRÈS le passage (assujetti si l'on ne lisait que cette ligne).
+      ligne("c2", "due", 50_000, {
+        autofactureNumero: numero,
+        autofactureEmiseAt: new Date("2026-11-02T09:00:00Z"),
+      }),
+    ];
+    const liste = await lireVirementsAFaire();
+    expect(liste).toHaveLength(1);
+    // Même jour que le rattrapage : le plus ancien (1er octobre), donc la franchise : 500 €, pas 600.
+    expect(liste[0]!.emissionAt.toISOString()).toBe("2026-10-01T09:00:00.000Z");
+    expect(liste[0]!.totalCents).toBe(50_000);
+    await figerPiecesManquantes("APP1");
+    expect(etat.pieces[0]).toMatchObject({ numero, regimeTva: "franchise_293b" });
+  });
+
   it("deux confirmations simultanées : une seule ligne figée, un seul virement confirmé", async () => {
     etat.apporteurs["APP1"] = ASSUJETTI;
     etat.changements.push(PASSAGE_TVA);
