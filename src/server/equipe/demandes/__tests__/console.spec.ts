@@ -313,6 +313,64 @@ describe("« Avant de rappeler » [E3, relecture]", () => {
     // [E10b] Le SIRET de la demande sort, pour pré-remplir le formulaire d'affectation.
     expect(f?.siret).toBe("12345678900011");
   });
+
+  it("la fiche est lue par son identifiant : la liste du membre (300 au plus) n'est pas relue", async () => {
+    const recherches: unknown[] = [];
+    const demandeLue = {
+      id: "d300",
+      submissionId: "s300",
+      memberId: "m1",
+      apporteurId: null,
+      rappelSouhaite: true,
+      informe: "avec_coordonnees",
+      transmiseAt: null,
+      rappelAxionAt: null,
+      rappelAxionPar: null,
+      rappelAxionIssue: null,
+      calendlyEventId: null,
+      presentationId: null,
+      declareeAt: null,
+      issue: "en_cours",
+      creeAt: new Date("2025-01-01T10:00:00Z"),
+      siren: null,
+      siret: null,
+      relance1At: null,
+      relance2At: null,
+      relancesArreteesAt: null,
+      relancesMotif: null,
+      fenetreFinAt: null,
+      fenetreRetireeAt: null,
+      issueAt: null,
+    };
+    const db = {
+      teamMemberDemande: {
+        findUnique: async (a: unknown) => (recherches.push(a), demandeLue),
+        findMany: async (a: unknown) => (recherches.push(a), []),
+      },
+      submission: {
+        findUnique: async () => ({ details: {}, contactEmailHash: null }),
+        findMany: async () => [{ id: "s300", companyName: "Société Ancienne", submittedAt: null }],
+      },
+      teamMember: {
+        findMany: async () => [
+          { id: "m1", slug: "m", firstName: "Marie", locationLabel: null, status: "publie" },
+        ],
+      },
+      emailLog: { findMany: async () => [] },
+      calendlyEvent: { findMany: async () => [] },
+    };
+    const f = await lireDemande("d300", new Date("2026-12-07T10:00:00Z"), db as never);
+    expect(f?.ligne.id).toBe("d300");
+    expect(f?.ligne.entreprise).toBe("Société Ancienne");
+    expect(f?.ligne.pageDe).toContain("Marie");
+    // Aucune lecture de liste par membre : seule la demande est lue, par son identifiant.
+    expect(recherches.filter((r) => (r as { take?: number }).take === 300)).toEqual([]);
+  });
+
+  it("une demande inconnue : rien, sans erreur", async () => {
+    const db = { teamMemberDemande: { findUnique: async () => null } };
+    expect(await lireDemande("absente", new Date(), db as never)).toBeNull();
+  });
 });
 
 describe("fiche d'une demande : offre de priorité", () => {
