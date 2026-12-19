@@ -209,7 +209,7 @@ test.describe.serial("@apporteur parcours 27 — demandes depuis la page d'un co
   // comme pour une entreprise déjà suivie.
   // Rejoué le 19/12/2026 : reste en test.fixme. Sous le régime actuel, la demande de sa propre entreprise naît « avec
   // coordonnées » : la décision d'informer (src/server/equipe/demandes/decision.ts) ne compare pas le SIREN de la demande à
-  // celui de l'apporteur ; seule la réception sous le régime d'appel le fait (src/server/equipe/demandes/garde.ts:541-544),
+  // celui de l'apporteur ; seule la réception sous le régime d'appel le fait (src/server/equipe/demandes/garde.ts:541-544 (appel à `memeEntrepriseQueLApporteur`, ligne 543)),
   // et ce régime n'est pas atteignable depuis le formulaire (avenant non en vigueur, garde.ts:141-146).
   // Le cas sous le régime d'appel est joué dans le parcours 29, test (f2).
   test.fixme("(f) sa propre entreprise : refus neutre (à activer avec le nouveau régime)", async ({
@@ -279,7 +279,7 @@ test.describe.serial("@apporteur parcours 27 — demandes depuis la page d'un co
 
   // À activer avec le nouveau régime : pour un apporteur résilié, aucune demande n'est classée « avec coordonnées ».
   // Rejoué le 19/12/2026 : reste en test.fixme. Pour un apporteur dont le dossier est résilié, la ligne naît quand même
-  // « avec coordonnées » : les éléments lus avant d'écrire la ligne (src/server/equipe/demandes/enregistrer.ts:158-176) ne
+  // « avec coordonnées » : les éléments lus avant d'écrire la ligne (src/server/equipe/demandes/enregistrer.ts:164-176) ne
   // comprennent pas l'état du dossier. Rien n'est livré à l'écran (l'espace est un 404 neutre, test (h)), c'est la ligne en
   // base qui est inexacte ; sous le régime d'appel, `regimeDemande` (garde.ts:166-196) exige un dossier signé.
   test.fixme("(h2) apporteur résilié : aucune ligne « avec coordonnées » (à activer avec le nouveau régime)", async ({

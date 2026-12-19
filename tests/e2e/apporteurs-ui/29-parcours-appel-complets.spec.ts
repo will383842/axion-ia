@@ -309,7 +309,7 @@ test.describe.serial("@apporteur parcours 29 — la demande d'appel de bout en b
   // Défaut constaté, laissé en test.fixme : un formulaire d'essai resté ouvert dans un autre onglet, envoyé après le 1er essai,
   // est refusé pour « écran plus à jour » ; l'écran répond alors « Réessayez dans un instant » (inutile : l'essai ne sera
   // possible qu'après l'heure de départ) au lieu de dire à partir de quand. Le texte précis existe mais n'est choisi que pour
-  // un refus « trop tôt » (appel-vue.ts:296-300) ; la comparaison d'écran passe avant (src/server/equipe/demandes/appel-gestes.ts:481-485).
+  // un refus « trop tôt » (appel-vue.ts:297-303) ; la comparaison d'écran passe avant (src/server/equipe/demandes/appel-gestes.ts:481-485).
   test.fixme("(c2) le formulaire resté ouvert dit à partir de quand un autre essai sera possible", async () => {
     // Attendu : « Vous pourrez noter un autre essai à partir de … ». Constaté : « Cela n'a pas été enregistré. Réessayez dans un instant. »
   });
@@ -590,8 +590,8 @@ test.describe.serial("@apporteur parcours 29 — la demande d'appel de bout en b
   });
 
   // Défaut constaté, laissé en test.fixme : la fiche de la console montre deux boutons pleins en même temps (« Enregistrer
-  // l'appel » : src/components/admin/collaborateurs/FormulaireAppel.tsx:230-234 ; « Reprendre cette demande » :
-  // GestesDemande.tsx:13-14 et :114), alors que la règle est un seul bouton principal par écran.
+  // l'appel » : src/components/admin/collaborateurs/FormulaireAppel.tsx:230-234 (fond à la ligne 233) ; « Reprendre cette demande » :
+  // GestesDemande.tsx:12-13 et :112), alors que la règle est un seul bouton principal par écran.
   test.fixme("(g2) la fiche de la console n'a qu'un seul bouton principal", async ({ page }) => {
     const c = creerCollab({ court: "p29-g2" });
     const { id } = await clientEcrit(page, c, demandeNeuve(), MARDI_10H, MARDI_10H05, "g2");
