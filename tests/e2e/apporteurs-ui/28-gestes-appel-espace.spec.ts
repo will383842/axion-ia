@@ -76,11 +76,16 @@ for (const largeur of [360, 1280] as const) {
       ap = semer(`appel-ui-${largeur}`);
     });
 
-    test("sans demande appel_v4, la page est le 404 neutre d'aujourd'hui", async ({ page }) => {
-      // Le lien est bon (l'accueil s'ouvre) : le 404 vient bien de l'absence de demande, pas d'un lien refusé.
+    test("sans demande appel_v4, l'espace est celui d'aujourd'hui : aucune carte d'appel", async ({
+      page,
+    }) => {
+      // Le lien est bon (l'accueil s'ouvre). Selon les interrupteurs déjà posés dans la base (d'autres parcours les
+      // laissent allumés), « Demandes reçues » est le 404 neutre ou la liste vide : jamais une carte d'appel.
       expect((await page.goto(ap.lien, { waitUntil: "networkidle" }))?.status()).toBe(200);
       const r = await page.goto(`${ap.lien}/demandes`, { waitUntil: "networkidle" });
-      expect(r?.status()).toBe(404);
+      expect([200, 404]).toContain(r?.status());
+      await expect(page.locator("section[id^='demande-']")).toHaveCount(0);
+      await expect(page.getByRole("button", { name: "Je prends" })).toHaveCount(0);
     });
 
     test("prise, essai, 2e essai, contact", async ({ page }) => {
