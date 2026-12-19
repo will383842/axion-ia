@@ -220,6 +220,7 @@ export interface GuideSummaryView {
   readonly featuredImageAlt: string | null;
   /** Crédit Unsplash de la miniature (F122) : sans nom, la carte montre l'illustration. */
   readonly photographerName: string | null;
+  readonly photographerUrl: string | null;
 }
 
 /**
@@ -272,6 +273,7 @@ export async function loadGuidesIndexForView(
         featuredImage: a.featuredImage ?? null,
         featuredImageAlt: altFrOuNull(a.featuredImageAltFr, t.title),
         photographerName: a.featuredImagePhotographerName ?? null,
+        photographerUrl: a.featuredImagePhotographerUrl ?? null,
       });
     }
     return views;

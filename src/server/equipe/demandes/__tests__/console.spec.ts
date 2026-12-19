@@ -45,6 +45,12 @@ describe("états mot pour mot [E3]", () => {
     expect(non("non_envoye_interrupteur")).toBe("non envoyé : information éteinte");
     expect(non("non_envoye_opposition")).toBe("non envoyé : opposition");
     expect(non("non_envoye_erreur")).toBe("non envoyé : erreur");
+    expect(non("non_envoye_meme_entreprise")).toBe(
+      "non envoyé : entreprise du collaborateur lui-même, Axion-IA.com répond seule",
+    );
+    expect(non("non_envoye_dossier_inactif")).toBe(
+      "non envoyé : dossier plus actif, Axion-IA.com répond seule",
+    );
   });
   it("e-mail à l'entreprise", () => {
     expect(etatEmailEntreprise({ status: "sent", bouncedAt: null })).toBe("parti");
@@ -540,8 +546,8 @@ describe("fiche d'une demande : offre de priorité", () => {
     fenetreRetireeAt: null,
     issueAt: null,
     regime: "garde_v3" as string | null,
-    gardeJusquAt: new Date("2026-12-16T17:00:00Z"),
-    promesseClientAt: new Date("2026-12-16T17:00:00Z"),
+    gardeJusquAt: new Date("2026-12-16T17:00:00Z") as Date | null,
+    promesseClientAt: new Date("2026-12-16T17:00:00Z") as Date | null,
     rappelPersonneAt: null as Date | null,
     rappelPersonneIssue: null as string | null,
     repriseAt: null as Date | null,
@@ -602,6 +608,37 @@ describe("fiche d'une demande : offre de priorité", () => {
     );
     expect(textes(h).join("|")).toContain("NON envoyé (aucune adresse)");
     expect(textes(h).join("|")).not.toContain("e-mail envoyé");
+  });
+
+  it("ligne appel_v4 : dit l'offre d'appel et le rendu à l'équipe, jamais « offre de priorité »", async () => {
+    const f = await lireDemande("d9", maintenant, dbDe({ ...base, regime: "appel_v4" }));
+    expect(textes(f)).toContain("Offre d'appel posée, heure limite : 18 h 00");
+    expect(textes(f).join("|")).not.toContain("priorité");
+    const g = await lireDemande(
+      "d9",
+      maintenant,
+      dbDe({ ...base, regime: "appel_v4", repriseAt: new Date("2026-12-16T17:00:00Z") }),
+    );
+    expect(textes(g)).toContain("Offre d'appel non prise : demande rendue à l'équipe");
+    const h = await lireDemande(
+      "d9",
+      maintenant,
+      dbDe({
+        ...base,
+        regime: "appel_v4",
+        gardeJusquAt: null,
+        promesseClientAt: null,
+        repriseAt: new Date("2026-12-16T11:00:00Z"),
+        repriseMotif: "occupee_a_reception",
+      }),
+    );
+    expect(textes(h)).toContain("Entreprise déjà suivie : demande rendue à l'équipe");
+    const i = await lireDemande(
+      "d9",
+      maintenant,
+      dbDe({ ...base, regime: "appel_v4", promesseClientAt: null }),
+    );
+    expect(textes(i).join("|")).toContain("Doublon rattaché à une offre d'appel en cours");
   });
 
   it("offre acceptée : dit qui l'a prise (prénom seulement)", async () => {

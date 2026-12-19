@@ -10,9 +10,8 @@ import {
   type MotifReprise,
 } from "@/lib/equipe/etat-rappel";
 import { libelleDureeOuvree } from "@/lib/equipe/libelles-duree";
-import { ajouterJoursOuvres } from "@/lib/jours-ouvres";
 import { minutesOuvreesEntre } from "@/lib/heures-ouvrees";
-import { calendrierDemandes } from "@/lib/equipe/jours-ouvres-demandes";
+import { ajouterJoursOuvresDemandes, calendrierDemandes } from "@/lib/equipe/jours-ouvres-demandes";
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { hhMm, jjmm, LIBELLES_ISSUE, type IssueDemande } from "@/server/equipe/demandes/console";
@@ -82,6 +81,8 @@ function jourRelatif(fin: Date, maintenant: Date): string | null {
 
 function motifAxion(l: LigneRappel, e: EntreeCarte): string {
   if (l.regime === "appel_v4") {
+    if (l.repriseMotif === "occupee_a_reception")
+      return "Entreprise déjà suivie : demande rendue à l'équipe";
     if (l.appelPrisAt) return "Appel pas fait";
     return e.emailNonRemis ? `E-mail à ${e.prenom} non remis` : "Appel non pris";
   }
@@ -140,7 +141,7 @@ export function construireCarte(e: EntreeCarte, maintenant: Date): CarteRappel {
       } else if (s.sousEtat === "j2_envoyee" && l.relance1At) {
         motif = `Relance J+2 envoyée le ${jjmm(l.relance1At)}`;
       } else {
-        motif = `Relance J+2 prévue le ${jjmm(ajouterJoursOuvres(e.recueAt, 2))}`;
+        motif = `Relance J+2 prévue le ${jjmm(ajouterJoursOuvresDemandes(e.recueAt, 2))}`;
       }
       gestes = { reprendre: false, joint: true, pasJoint: false };
       tri = -e.recueAt.getTime();

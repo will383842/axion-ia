@@ -122,12 +122,18 @@ function ensureMinExternalSources(
   return `${bodyHtml}\n<section id="sources-axion"><h2>Sources</h2><ul>${items}</ul></section>`;
 }
 
+function normaliserUrlExclue(url: string): string {
+  return url.trim().replace(/&amp;/gi, "&").replace(/\/+$/, "");
+}
+
 export interface IntentEnforcementInput {
   readonly intent: SearchIntent;
   readonly bodyHtml: string;
   readonly citations: ReadonlyArray<{ url: string; title: string; publishedAt?: string }>;
   /** IDs de liens déjà utilisés (diversification cross-article). */
   readonly excludeLinkIds?: ReadonlyArray<string>;
+  /** F135 — URL retirées par un relecteur : jamais réinjectées par le plancher de sources. */
+  readonly excludeUrls?: ReadonlyArray<string>;
   /** Contexte géo optionnel pour la pertinence des sources injectées. */
   readonly anchorVilleSlug?: string;
   readonly anchorRegionSlug?: string;
@@ -165,7 +171,7 @@ export function enforceIntentRequirements(input: IntentEnforcementInput): Intent
         // le catalogue national haute-autorité (~2400 liens). +2 de marge pour la
         // diversification par organisation.
         const picked = selectExternalLinks({
-          count: needed + 2,
+          count: needed + 2 + (input.excludeUrls?.length ?? 0),
           minAuthority: 3,
           language: "fr",
           rotationMode: "round_robin",
@@ -174,7 +180,11 @@ export function enforceIntentRequirements(input: IntentEnforcementInput): Intent
           ...(input.anchorVilleSlug ? { cityId: input.anchorVilleSlug } : {}),
           ...(input.anchorRegionSlug ? { regionSlug: input.anchorRegionSlug } : {}),
         });
-        const toAdd = picked.slice(0, needed).map((l) => ({ url: l.url, title: l.title }));
+        const urlsExclues = new Set((input.excludeUrls ?? []).map(normaliserUrlExclue));
+        const toAdd = picked
+          .filter((l) => !urlsExclues.has(normaliserUrlExclue(l.url)))
+          .slice(0, needed)
+          .map((l) => ({ url: l.url, title: l.title }));
         if (toAdd.length > 0) {
           bodyHtml = ensureMinExternalSources(bodyHtml, toAdd);
           sourcesInjected = toAdd.length;

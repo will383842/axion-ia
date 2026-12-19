@@ -19,7 +19,7 @@ const BASE = {
   secteur: "menuiserie",
   departement: "Rhône",
   besoin: "gagner du temps sur les devis",
-  limite: "jeudi 17 décembre à 18 h 00",
+  limite: "jeudi 17 décembre, 18 h",
   dateFin: "14 février 2027",
   appelLe: "17 décembre à 14 h 20",
   dateDeclaration: "17 décembre",
@@ -66,13 +66,14 @@ describe("textes exacts : l'apporteur", () => {
     const r = await rendre(A.a1);
     const t = plat(r.text);
     expect(r.subject).toBe(
-      "Atelier Démo a écrit : vous pouvez prendre cette demande jusqu'à jeudi 17 décembre à 18 h 00",
+      "Atelier Démo a écrit : vous pouvez prendre cette demande d'ici jeudi 17 décembre, 18 h",
     );
     expect(t).toContain("Atelier Démo (menuiserie, Rhône) a accepté d'être rappelée.");
-    expect(t).toContain("Besoin : gagner du temps sur les devis.");
-    expect(t).toContain("Vous pouvez prendre cette demande jusqu'à jeudi 17 décembre à 18 h 00.");
+    expect(t).not.toContain("gagner du temps");
+    expect(t).not.toContain("Besoin");
+    expect(t).toContain("Vous pouvez prendre cette demande d'ici jeudi 17 décembre, 18 h.");
     expect(t).toContain(
-      "Si vous ne la prenez pas, Axion-IA.com s'en occupe ; ce n'est pas un reproche.",
+      "Si vous ne la prenez pas, Axion-IA.com s'en occupe ; ce n'est pas une sanction.",
     );
     expect(t).toContain("Ouvrir la demande");
     expect(t).toContain(PIED);
@@ -82,9 +83,9 @@ describe("textes exacts : l'apporteur", () => {
 
   it("A2", async () => {
     const r = await rendre(A.a2);
-    expect(r.subject).toBe("L'offre pour Atelier Démo se termine à jeudi 17 décembre à 18 h 00");
+    expect(r.subject).toBe("L'offre pour Atelier Démo se termine jeudi 17 décembre, 18 h");
     expect(plat(r.text)).toContain(
-      "Vous avez choisi de recevoir un rappel. L'offre pour Atelier Démo se termine à jeudi 17 décembre à 18 h 00. Vous pouvez la prendre ou la laisser passer.",
+      "Vous avez choisi de recevoir un rappel. L'offre pour Atelier Démo se termine jeudi 17 décembre, 18 h. Vous pouvez la prendre ou la laisser passer.",
     );
     expect(plat(r.text)).toContain(PIED);
   });
@@ -94,7 +95,7 @@ describe("textes exacts : l'apporteur", () => {
     const t = plat(r.text);
     expect(r.subject).toBe("Coordonnées d'Atelier Démo");
     expect(t).toContain(
-      "Vous avez pris la demande de Atelier Démo. Ses coordonnées sont dans votre espace. Vous pouvez l'appeler jusqu'à jeudi 17 décembre à 18 h 00, puis noter ce qui s'est dit. L'entreprise vous est réservée quand vous déclarez lui avoir parlé.",
+      "Vous avez pris la demande de Atelier Démo. Ses coordonnées sont dans votre espace. Vous pouvez l'appeler d'ici jeudi 17 décembre, 18 h, puis noter ce qui s'est dit. L'entreprise vous est réservée quand vous déclarez lui avoir parlé.",
     );
     expect(t).toContain("Voir les coordonnées");
     expect((await rendre(A.a3, { entreprise: "Maison Démo" })).subject).toBe(
@@ -104,11 +105,9 @@ describe("textes exacts : l'apporteur", () => {
 
   it("A5", async () => {
     const r = await rendre(A.a5);
-    expect(r.subject).toBe(
-      "Atelier Démo : vous pouvez rappeler jusqu'à jeudi 17 décembre à 18 h 00",
-    );
+    expect(r.subject).toBe("Atelier Démo : vous pouvez rappeler d'ici jeudi 17 décembre, 18 h");
     expect(plat(r.text)).toContain(
-      "Vous avez noté un essai sans réponse. Vous pouvez rappeler Atelier Démo jusqu'à jeudi 17 décembre à 18 h 00. Ensuite, Axion-IA.com s'en occupe ; ce n'est pas un reproche.",
+      "Vous avez noté un essai sans réponse. Vous pouvez rappeler Atelier Démo d'ici jeudi 17 décembre, 18 h. Ensuite, Axion-IA.com s'en occupe ; ce n'est pas une sanction.",
     );
   });
 
@@ -116,7 +115,7 @@ describe("textes exacts : l'apporteur", () => {
     const r = await rendre(A.a6);
     expect(r.subject).toBe("Axion-IA.com s'occupe d'Atelier Démo");
     expect(plat(r.text)).toContain(
-      "Le délai pour Atelier Démo est terminé. Axion-IA.com s'occupe de la demande. Ce n'est pas un reproche, et vos autres entreprises ne sont pas touchées. Vous aviez parlé au client ? Répondez à cet e-mail dans les 7 jours.",
+      "Le délai pour Atelier Démo est terminé. Axion-IA.com s'occupe de la demande. Ce n'est pas une sanction, et vos autres entreprises ne sont pas touchées. Vous aviez parlé au client ? Répondez à cet e-mail dans les 7 jours.",
     );
     expect((await rendre(A.a6, { entreprise: "Maison Démo" })).subject).toBe(
       "Axion-IA.com s'occupe de Maison Démo",
@@ -153,7 +152,7 @@ describe("textes exacts : l'apporteur", () => {
     const b = await rendre(A.a10b);
     expect(b.subject).toBe("Notre réponse sur l'appel que vous avez noté");
     expect(plat(b.text)).toContain(
-      "Notre réponse : appel maintenu. Pourquoi : la durée est cohérente avec l'historique. Vous n'êtes pas d'accord ? Écrivez-nous par retour de courrier électronique ; nous vous répondons sous 30 jours.",
+      "Notre réponse : appel maintenu. Pourquoi : la durée est cohérente avec l'historique. Vous n'êtes pas d'accord ? Écrivez-nous en répondant à cet e-mail ; nous vous répondons sous 30 jours.",
     );
   });
 
@@ -272,14 +271,10 @@ describe("champs facultatifs absents : omis proprement (A1)", () => {
     expect(await sans({ departement: "" })).toContain("Atelier Démo (menuiserie) a accepté");
   });
 
-  it("sans besoin : la phrase disparaît", async () => {
-    const t = await sans({ besoin: undefined });
+  it("le besoin libre du client n'est jamais rendu, même présent dans la charge", async () => {
+    const t = await sans({ besoin: "mon besoin libre 06 11 22 33 44" });
+    expect(t).not.toContain("besoin libre");
     expect(t).not.toContain("Besoin");
-    expect(t).not.toMatch(/undefined|null|\[object/);
-  });
-
-  it("un besoin qui finit par un point n'en reçoit pas un second", async () => {
-    expect(await sans({ besoin: "gagner du temps." })).toContain("Besoin : gagner du temps. Vous");
   });
 
   it("aucun espace double ni mot parasite, quels que soient les champs absents", async () => {
@@ -300,7 +295,7 @@ describe("« Il vous reste environ N h » (A1) : seulement sous 3 h", () => {
 
   it("2 h 10 avant : « environ 2 h »", async () => {
     expect(await avec("2026-12-17T12:10:00.000Z")).toContain(
-      "jusqu'à jeudi 17 décembre à 18 h 00. Il vous reste environ 2 h.",
+      "d'ici jeudi 17 décembre, 18 h. Il vous reste environ 2 h.",
     );
   });
 

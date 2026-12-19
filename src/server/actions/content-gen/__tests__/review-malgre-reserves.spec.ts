@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const authMock = vi.fn();
+/** Écritures de transactions menées à terme : une transaction qui lève est annulée (rien n'y est gardé). */
+const committed: string[] = [];
 const reviewFindUnique = vi.fn();
 const reviewUpdateMany = vi.fn();
 const jobFindUnique = vi.fn();
@@ -14,10 +16,19 @@ vi.mock("@/lib/rate-limit", () => ({
   checkRateLimit: vi.fn(async () => ({ allowed: true, count: 1, remaining: 59, resetAt: 0 })),
 }));
 vi.mock("@/lib/prisma", () => {
+  let tampon: string[] = [];
   const tx = {
-    reviewQueue: { updateMany: (a: unknown) => reviewUpdateMany(a) },
+    reviewQueue: {
+      updateMany: (a: unknown) => {
+        tampon.push("reviewQueue.updateMany");
+        return reviewUpdateMany(a);
+      },
+    },
     contentGenJob: {
-      update: (a: unknown) => jobUpdate(a),
+      update: (a: unknown) => {
+        tampon.push("contentGenJob.update");
+        return jobUpdate(a);
+      },
       findUnique: (a: unknown) => jobFindUnique(a),
     },
   };
@@ -28,7 +39,12 @@ vi.mock("@/lib/prisma", () => {
         updateMany: (a: unknown) => reviewUpdateMany(a),
       },
       contentGenJob: { update: (a: unknown) => jobUpdate(a) },
-      $transaction: async (fn: (t: typeof tx) => Promise<unknown>) => fn(tx),
+      $transaction: async (fn: (t: typeof tx) => Promise<unknown>) => {
+        tampon = [];
+        const r = await fn(tx);
+        committed.push(...tampon);
+        return r;
+      },
     },
   };
 });
@@ -86,6 +102,7 @@ const session = (role: string) => ({ user: { id: "u-1", email: "will@axion-ia.co
 
 beforeEach(() => {
   vi.clearAllMocks();
+  committed.length = 0;
   process.env.REDIS_URL = "redis://test.invalid:6379";
   authMock.mockResolvedValue(session("super_admin"));
   reviewFindUnique.mockResolvedValue(fiche(AVEC_RESERVE));
@@ -130,7 +147,9 @@ describe("approveReviewMalgreReserves", () => {
     };
     expect(fic.where).toMatchObject({ id: "rev-1", status: "pending" });
     expect(fic.data).toMatchObject({ status: "approved", reviewedBy: "u-1" });
-    expect(String(fic.data.reviewNotes)).toMatch(/malgré les réserves/i);
+    // Les notes sont écrites APRÈS le verrou et la relecture du texte frais.
+    const notes = reviewUpdateMany.mock.calls[1]![0] as { data: Record<string, unknown> };
+    expect(String(notes.data.reviewNotes)).toMatch(/malgré les réserves/i);
     expect(queueAdd).toHaveBeenCalledWith(
       "publish",
       { reviewQueueId: "rev-1", promoteToTier1: true },
@@ -169,7 +188,7 @@ describe("approveReviewMalgreReserves", () => {
       ok: false,
       message: expect.stringMatching(/motif/i),
     });
-    expect(reviewUpdateMany).not.toHaveBeenCalled();
+    expect(committed).toEqual([]); // transaction annulée : rien de gardé
   });
 
   it("affirmation contredite : refus", async () => {
@@ -180,7 +199,7 @@ describe("approveReviewMalgreReserves", () => {
       ok: false,
       message: expect.stringMatching(/contredite/i),
     });
-    expect(reviewUpdateMany).not.toHaveBeenCalled();
+    expect(committed).toEqual([]); // transaction annulée : rien de gardé
   });
 
   it("vérification absente, en erreur ou déjà réussie : refus", async () => {
@@ -194,7 +213,7 @@ describe("approveReviewMalgreReserves", () => {
       jobFindUnique.mockResolvedValue({ contentType: "blog_article", outputJsonRaw: o });
       expect(await approuver("rev-1", MOTIF, vue())).toMatchObject({ ok: false });
     }
-    expect(reviewUpdateMany).not.toHaveBeenCalled();
+    expect(committed).toEqual([]); // transaction annulée : rien de gardé
   });
 
   it("garde échouée (interdit de publication dans le texte) : refus avant écriture", async () => {
@@ -203,7 +222,7 @@ describe("approveReviewMalgreReserves", () => {
       ok: false,
       message: expect.stringMatching(/interdit/i),
     });
-    expect(reviewUpdateMany).not.toHaveBeenCalled();
+    expect(committed).toEqual([]); // transaction annulée : rien de gardé
     expect(queueAdd).not.toHaveBeenCalled();
   });
 
@@ -215,7 +234,7 @@ describe("approveReviewMalgreReserves", () => {
       ok: false,
       message: expect.stringMatching(/changé/i),
     });
-    expect(reviewUpdateMany).not.toHaveBeenCalled();
+    expect(committed).toEqual([]); // transaction annulée : rien de gardé
     expect(jobUpdate).not.toHaveBeenCalled();
   });
 

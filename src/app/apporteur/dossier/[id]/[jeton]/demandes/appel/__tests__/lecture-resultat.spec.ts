@@ -18,6 +18,12 @@ describe("lireResultat", () => {
       resultat: { refus: "saisie" },
     });
   });
+  it("lit le refus « debit » (trop de clics) propre à la page", () => {
+    expect(lireResultat({ refus: "debit", demande: ID })).toEqual({
+      demandeId: ID,
+      resultat: { refus: "debit" },
+    });
+  });
   it.each([
     [{ fait: "inconnu", demande: ID }],
     [{ fait: ["pris", "essai"], demande: ID }],

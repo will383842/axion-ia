@@ -2,6 +2,7 @@
 import { Feuille } from "../../_v10/blocs/Feuille";
 import { Cachés, Comment, Quand } from "./champs-appel";
 import { BoutonEnvoi } from "./IlotAppel";
+import { PiegeFeuille } from "./PiegeFeuille";
 import { TEXTES_APPEL } from "./textes-appel";
 
 const T = TEXTES_APPEL.formulaires;
@@ -21,7 +22,12 @@ export function FeuilleEssai({
   prolongationsVues: number;
 }) {
   return (
-    <Feuille titre={T.essai.titre} ouverture={T.essai.titre} variante="lien">
+    <Feuille
+      titre={T.essai.titre}
+      ouverture={T.essai.titre}
+      variante="lien"
+      piege={<PiegeFeuille />}
+    >
       <form action={action} className="grid gap-5">
         <Cachés
           demandeId={demandeId}

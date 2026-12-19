@@ -9,7 +9,7 @@ import {
   type ResultatCarte,
   type SuiteContact,
   estCodeFait,
-  estCodeRefus,
+  estCodeRefusPage,
 } from "./contrat-appel";
 import { TEXTES_APPEL } from "./textes-appel";
 
@@ -53,7 +53,7 @@ function dateCourte(d: Date): string {
 /** « 18 h » ou « 18 h 05 ». */
 export function heureCourte(d: Date): string {
   const h = hhmm(d);
-  return h.endsWith(" 00") ? h.slice(0, -3) : h;
+  return h.endsWith("\u00a000") ? h.slice(0, -3) : h;
 }
 
 /** « aujourd'hui 18 h », « demain 11 h », « lundi 11 h ». */
@@ -189,16 +189,15 @@ export function vueCarteAppel(appel: AppelEspace, maintenant: Date, peutAgir: bo
       const c = appel.contact;
       if (!c || !valide(c.faitAt)) return fermee("inconnu", test);
       const reservee = c.suite === "reservee" && valide(c.reserveeJusqua);
-      // Coordonnées visibles seulement tant que la réservation court : à l'heure pile de `reserveeJusqua`, elles partent.
-      // Sans fin de réservation lisible (absente ou invalide), on ne peut pas dire qu'elle court : elles sont masquées.
-      const reservationFinie = !valide(c.reserveeJusqua) || m >= c.reserveeJusqua.getTime();
+      // Coordonnées : celles que la construction a laissées (règle unique `coordonneesMasquees` : contact noté = visibles,
+      // sauf reprise par l'équipe). La carte ne recopie pas la règle.
       const suite = reservee
         ? "reservee"
         : c.suite === "fiche_a_completer"
           ? "fiche_a_completer"
           : "a_trancher";
       return fermee("contact", test, {
-        coordonnees: reservationFinie ? null : (appel.coordonnees ?? null),
+        coordonnees: appel.coordonnees ?? null,
         contact: {
           suite,
           faitLe: jjmm(c.faitAt),
@@ -280,17 +279,20 @@ export function bandeauResultat(r: ResultatCarte | undefined, v: VueAppel): Band
     }
   }
   if ("refus" in r) {
-    if (!estCodeRefus(r.refus)) return null;
+    if (!estCodeRefusPage(r.refus)) return null;
+    // Trop de clics : le même texte sur toute carte, quel que soit son état (rien n'a été tenté).
+    const refus = r.refus;
+    if (refus === "debit") return { role: "alert", texte: TEXTES_APPEL.refus.debit };
     const alerte = (texte: string | null): BandeauResultat | null =>
       texte ? { role: "alert", texte } : null;
     // Tout refus valide se voit : à défaut d'un texte propre à l'état, le texte de l'état fermé, sinon « pas enregistré ».
     const reserve = () => alerte(texteEtatFerme(v.etat) ?? TEXTES_APPEL.refus.indisponible);
     const precis = (): BandeauResultat | null => {
-      switch (r.refus) {
+      switch (refus) {
         case "trop_tard":
         case "deja_prise":
         case "non_prenable":
-          return v.etat === r.refus ? alerte(texteEtatFerme(v.etat)) : null;
+          return v.etat === refus ? alerte(texteEtatFerme(v.etat)) : null;
         case "reprise_equipe":
           return v.etat === "reprise_equipe" || v.etat === "inconnu"
             ? alerte(texteEtatFerme(v.etat))

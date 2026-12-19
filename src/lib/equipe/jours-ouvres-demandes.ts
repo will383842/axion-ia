@@ -15,6 +15,8 @@ export const HEURE_FERMETURE_VEILLES = 12;
 /** Garde contre une erreur de calendrier : jamais plus de 15 jours civils parcourus. */
 const JOURS_MAX = 15;
 const JOUR_MS = 86_400_000;
+/** Garde de l'ajout de jours ouvrés : au plus ce nombre de jours civils parcourus (un ajout réel en demande moins de 30). */
+const JOURS_MAX_AJOUT = 400;
 
 function ajouter(jour: string, n: number): string {
   const t = Date.parse(`${jour}T00:00:00Z`);
@@ -92,3 +94,49 @@ export const calendrierDemandes = {
   heureFermeture: (jour: string): number | undefined =>
     estVeilleFermeeAMidi(jour) ? HEURE_FERMETURE_VEILLES : undefined,
 } as const;
+
+const FORMAT_JOUR_PARIS = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Europe/Paris",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+/** Clé « AAAA-MM-JJ » du jour de Paris d'un instant. */
+function jourDeParis(d: Date): string {
+  const p = Object.fromEntries(FORMAT_JOUR_PARIS.formatToParts(d).map((x) => [x.type, x.value]));
+  return `${p["year"]}-${p["month"]}-${p["day"]}`;
+}
+
+/**
+ * Ajoute `jours` jours ouvrés (calendrier des demandes : lundi de Pentecôte travaillé).
+ *
+ * Même règle que `ajouterJoursOuvres` de `@/lib/jours-ouvres`, dont elle prend la place pour les demandes :
+ *  - un INSTANT : on avance par pas de 24 h, on compte un pas quand le jour de Paris atteint est ouvré. L'heure est
+ *    celle de départ, au décalage d'heure d'été près, exactement comme avant (aucune heure n'est « remise » à une
+ *    ouverture : la fermeture des 24/12 et 31/12 dès midi relève des calculs en heures ouvrées, pas de celui-ci) ;
+ *  - un JOUR « AAAA-MM-JJ » : le n-ième jour ouvré APRÈS `depuis`.
+ * Un nombre de jours nul ou négatif rend le départ inchangé.
+ */
+export function ajouterJoursOuvresDemandes(depuis: Date, jours: number): Date;
+export function ajouterJoursOuvresDemandes(depuis: string, jours: number): string;
+export function ajouterJoursOuvresDemandes(depuis: Date | string, jours: number): Date | string {
+  if (typeof depuis === "string") {
+    let x = depuis;
+    let restant = jours;
+    for (let garde = 0; restant > 0; garde += 1) {
+      if (garde > JOURS_MAX_AJOUT) throw new Error("ajout de jours ouvrés : trop de jours");
+      x = ajouter(x, 1);
+      if (estJourOuvreDemandes(x)) restant -= 1;
+    }
+    return x;
+  }
+  const d = new Date(depuis.getTime());
+  let restant = jours;
+  for (let garde = 0; restant > 0; garde += 1) {
+    if (garde > JOURS_MAX_AJOUT) throw new Error("ajout de jours ouvrés : trop de jours");
+    d.setTime(d.getTime() + JOUR_MS);
+    if (estJourOuvreDemandes(jourDeParis(d))) restant -= 1;
+  }
+  return d;
+}

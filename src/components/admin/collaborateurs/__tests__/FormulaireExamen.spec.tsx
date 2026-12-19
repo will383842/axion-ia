@@ -88,7 +88,8 @@ describe("FormulaireExamen", () => {
     expect(motif.getAttribute("aria-invalid")).toBe("true");
     expect(motif.getAttribute("aria-describedby")).toBe("examen-erreur");
     expect(document.getElementById("examen-erreur")).toBeTruthy();
-    expect(document.activeElement).toBe(motif);
+    // Le focus est posé dans un effet, qui peut passer juste après l'affichage du message.
+    await waitFor(() => expect(document.activeElement).toBe(motif));
     expect(motif.value).toBe("trop court");
   });
 

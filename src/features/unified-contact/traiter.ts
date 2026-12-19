@@ -35,6 +35,7 @@ import { unifiedContactSchemaHerite } from "./schema-herite";
 import { unifiedContactSchemaEquipe } from "./schema-equipe";
 import { siretNet, siretValide } from "@/features/apporteurs-reseau/etablissement-presentation";
 import { enregistrerDemandePage } from "@/server/equipe/demandes/enregistrer";
+import { lireQuiAppelleDeLaDemande } from "@/server/equipe/demandes/qui-appelle-ligne";
 import {
   envoyerCopieInterne,
   resoudreMembreDepuisSource,
@@ -431,9 +432,12 @@ export async function traiterContactUnifie(
           // Telegram muet : Sentry a déjà la trace.
         }
       }
+      // « Qui appelle ? » : seulement sous le régime d'appel (sinon `null`, texte inchangé). Ne lève jamais.
+      const quiAppelle = await lireQuiAppelleDeLaDemande(submission.id);
       // Copie interne à Axion-IA.com : TOUJOURS, quel que soit le motif « informé ».
       const copie = await envoyerCopieInterne({
         submissionId: submission.id,
+        quiAppelle,
         slug: equipe.slug,
         apporteurId: equipe.apporteurId,
         message: data.message ?? "",

@@ -82,6 +82,7 @@ vi.mock("@/lib/prisma", () => {
   const tx = {
     $executeRaw: async () => 0,
     teamMemberDemande: {
+      findMany: async () => [],
       findFirst: async () => etat.ligne,
       updateMany: async (a: { data: Record<string, unknown>; where: Record<string, unknown> }) => {
         const clic = "rappelPersonneAt" in a.data;
