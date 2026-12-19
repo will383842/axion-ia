@@ -15,8 +15,8 @@
  *     l'apporteur ni au client ; une alerte interne prévient la Société ;
  *  3. `regimeDemande` : la demande suit-elle un régime ? « garde_v3 » : jamais rendu aujourd'hui (le régime ne vaut
  *     qu'après l'acceptation du nouvel avenant, lot L8). « appel_v4 » : seulement si l'interrupteur
- *     `equipe.appel_reception` est ALLUMÉ (éteint par défaut), l'apporteur est actif et son avenant « appel » est signé
- *     AVANT la réception ; en erreur, jamais « appel_v4 ».
+ *     `equipe.appel_reception` est ALLUMÉ (éteint par défaut), l'apporteur est actif et son avenant de l'option d'appel
+ *     est en vigueur à la réception ; en erreur, jamais « appel_v4 ».
  *
  * Aucun nouveau type de tâche ni nouvelle forme de charge de tâche (deux conteneurs, app et worker, ne servent pas la
  * même version pendant une heure). Idempotent : chaque écriture est conditionnée par l'état de la ligne ; une ligne est
@@ -32,7 +32,6 @@ import {
   offreOuOptionOuverte,
   REGIME_APPEL_V4,
   verrouillerDemande,
-  VERSION_AVENANT_APPEL,
 } from "@/features/apporteurs-reseau/option-appel";
 import { perimetreOccupe } from "@/features/apporteurs-reseau/occupation";
 import { prendreEnCharge } from "@/features/apporteurs-reseau/prise-en-charge-societe";
@@ -121,11 +120,33 @@ function suitLaGarde(r: unknown): boolean {
 type DbRegime = Pick<typeof prisma, "apporteurReseau" | "apporteurAvenant" | "siteSetting"> &
   Partial<Pick<typeof prisma, "apporteurReseauRetrait">>;
 
+/** Lecture de l'avenant de l'option d'appel : injectable dans les tests pour éprouver la réception. */
+export type AvenantAppelEnVigueur = (
+  apporteurId: string,
+  date: Date,
+  db: DbRegime,
+) => Promise<boolean>;
+
+/**
+ * L'avenant de l'option d'appel est-il en vigueur pour cet apporteur à cette date ? UNE seule fonction, FERMÉE par
+ * défaut : elle rend toujours `false` pour l'instant. Le marquage réel viendra avec le lot de l'avenant.
+ * Ne JAMAIS lire `apporteur_avenants.version_cible` pour cela : cette colonne ne porte qu'un numéro de version du
+ * contrat (« 2.8 », « 2.11 »), la règle d'attribution et l'acceptation la comparent à des numéros ; aucune valeur non
+ * numérique n'y est admise.
+ */
+export async function avenantAppelEnVigueur(
+  _apporteurId: string,
+  _date: Date,
+  _db: DbRegime,
+): Promise<boolean> {
+  return false;
+}
+
 /**
  * Le régime d'une demande reçue à `recueAt`. « appel_v4 » seulement si, ensemble :
  *  · l'interrupteur `equipe.appel_reception` est allumé (clé absente, mal formée ou illisible = éteint = `null`) ;
  *  · l'apporteur est actif : contrat signé et pas retiré du réseau ;
- *  · son avenant « appel » est accepté ou enregistré, et accepté AVANT la réception (strictement).
+ *  · son avenant de l'option d'appel est en vigueur à la réception (`avenantAppelEnVigueur`, fermée par défaut).
  * Toute erreur de lecture rend `null` : fermé, jamais « appel_v4 ».
  * « garde_v3 » n'est jamais rendu ici (aucun écrivain de ce régime n'existe encore).
  */
@@ -133,10 +154,11 @@ export async function regimeDemande(
   apporteurId: string | null | undefined,
   recueAt: Date,
   db: DbRegime = prisma,
+  avenantEnVigueur: AvenantAppelEnVigueur = avenantAppelEnVigueur,
 ): Promise<RegimeDemande> {
   if (!apporteurId) return null;
   try {
-    return await lireRegimeAppel(apporteurId, recueAt, db);
+    return await lireRegimeAppel(apporteurId, recueAt, db, avenantEnVigueur);
   } catch {
     // Fermé : une lecture en échec ne prouve ni l'interrupteur, ni l'avenant, ni l'apporteur actif.
     return null;
@@ -147,6 +169,7 @@ async function lireRegimeAppel(
   apporteurId: string,
   recueAt: Date,
   db: DbRegime,
+  avenantEnVigueur: AvenantAppelEnVigueur,
 ): Promise<RegimeDemande> {
   if (!(await interrupteurEquipeActif(CLES_EQUIPE.appelReception, db as typeof prisma)))
     return null;
@@ -164,16 +187,7 @@ async function lireRegimeAppel(
   } catch (e) {
     if (!codeAbsent(e)) throw e;
   }
-  const avenant = await db.apporteurAvenant.findFirst({
-    where: {
-      apporteurId,
-      versionCible: VERSION_AVENANT_APPEL,
-      statut: { in: ["accepte", "enregistre"] },
-      accepteAt: { not: null, lt: recueAt },
-    },
-    select: { id: true },
-  });
-  return avenant ? REGIME_APPEL_V4 : null;
+  return (await avenantEnVigueur(apporteurId, recueAt, db)) ? REGIME_APPEL_V4 : null;
 }
 
 /** Demi-journées fermées (24 et 31/12 si personne n'est là), lues dans le réglage de permanence. Vide sur toute erreur. */

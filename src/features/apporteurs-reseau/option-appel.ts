@@ -149,9 +149,6 @@ export function memeEntrepriseQueLApporteur(
   return a !== null && b !== null && a === b;
 }
 
-/** Version de l'avenant « appel » dans `apporteur_avenants.version_cible` (texte libre, aucune migration). */
-export const VERSION_AVENANT_APPEL = "appel";
-
 /** Le client minimal du verrou : une transaction. */
 export type DbVerrou = {
   $executeRaw: (q: TemplateStringsArray, ...v: unknown[]) => Promise<number>;

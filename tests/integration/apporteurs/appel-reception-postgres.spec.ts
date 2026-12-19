@@ -163,30 +163,28 @@ describe.skipIf(!jetable)("réception appel_v4 sur Postgres réel", () => {
   });
 
   describe("regimeDemande", () => {
-    it("interrupteur éteint : jamais appel_v4 ; allumé + signé + avenant avant la réception : appel_v4", async () => {
+    // Lecture de l'avenant injectée : la vraie fonction est fermée par défaut (le marquage viendra avec le lot de l'avenant).
+    const avenantOuvert = async (_a: string, date: Date) => date > new Date("2026-12-20T00:00:00Z");
+
+    it("fermé par défaut : sans lecture injectée, jamais appel_v4, même interrupteur allumé et apporteur actif", async () => {
       const a = await apporteurAvecSiren(null);
-      await prisma.apporteurAvenant.create({
-        data: {
-          apporteurId: a,
-          numero: 3,
-          versionCible: o.VERSION_AVENANT_APPEL,
-          versionDepart: "2.11",
-          texteAvenant: "t",
-          texteAvenantSha256: "a".repeat(64),
-          texteContratSha256: "b".repeat(64),
-          statut: "accepte",
-          accepteAt: new Date("2026-12-20T00:00:00Z"),
-        },
-      });
-      await interrupteur(false);
+      expect(await g.avenantAppelEnVigueur(a, RECUE, prisma)).toBe(false);
       expect(await g.regimeDemande(a, RECUE, prisma)).toBeNull();
+    });
+
+    it("interrupteur éteint : jamais appel_v4 ; allumé + signé + avenant en vigueur : appel_v4", async () => {
+      const a = await apporteurAvecSiren(null);
+      await interrupteur(false);
+      expect(await g.regimeDemande(a, RECUE, prisma, avenantOuvert)).toBeNull();
       await interrupteur(true);
-      expect(await g.regimeDemande(a, RECUE, prisma)).toBe("appel_v4");
-      // Avenant signé APRÈS la réception : pas de régime.
-      expect(await g.regimeDemande(a, new Date("2026-12-19T00:00:00Z"), prisma)).toBeNull();
+      expect(await g.regimeDemande(a, RECUE, prisma, avenantOuvert)).toBe("appel_v4");
+      // Avenant pas encore en vigueur à la réception : pas de régime.
+      expect(
+        await g.regimeDemande(a, new Date("2026-12-19T00:00:00Z"), prisma, avenantOuvert),
+      ).toBeNull();
       // Apporteur plus actif.
       await prisma.apporteurReseau.update({ where: { id: a }, data: { statut: "resilie" } });
-      expect(await g.regimeDemande(a, RECUE, prisma)).toBeNull();
+      expect(await g.regimeDemande(a, RECUE, prisma, avenantOuvert)).toBeNull();
     });
   });
 
