@@ -503,7 +503,7 @@ describe("carte appel : fuseau Paris et changement d'heure", () => {
 });
 
 describe("carte appel : corrections de relecture", () => {
-  it("C2 : tout code de refus valide affiche un bandeau sur chacun des dix états", () => {
+  it("C2 : tout code de refus valide affiche un bandeau sur chacun des onze états", () => {
     for (const k of CLES_CAS) {
       for (const refus of CODES_REFUS) {
         const h = rendu(CAS_APPEL[k], { resultat: { refus } });
@@ -511,7 +511,20 @@ describe("carte appel : corrections de relecture", () => {
         expect(h, `${k}/${refus}`).toContain('id="resultat-demande-d1"');
       }
     }
-    expect(new Set(CLES_CAS.map((k) => ETAT_DE_CAS[k])).size).toBe(10);
+    expect(new Set(CLES_CAS.map((k) => ETAT_DE_CAS[k])).size).toBe(11);
+  });
+  it("plus disponible : la phrase seule, sans nom, sans cause, sans bouton ni coordonnées", () => {
+    const h = rendu(CAS_APPEL.plus_disponible);
+    expect(h).toContain("Cette demande n'est plus disponible.");
+    expect(h).not.toContain("Axion-IA.com");
+    expect(h).not.toContain("Je prends");
+    const v = vueCarteAppel(CAS_APPEL.plus_disponible, MAINTENANT, true);
+    expect(v.actif).toBe(false);
+    expect(v.coordonnees ?? null).toBeNull();
+    // Un geste refusé « reprise_equipe » sur cette carte dit la même phrase.
+    expect(bandeauResultat({ refus: "reprise_equipe" }, v)?.texte).toBe(
+      "Cette demande n'est plus disponible.",
+    );
   });
 
   it("C2 bis : le refus « debit » (trop de clics) affiche son propre texte sur chaque état", () => {

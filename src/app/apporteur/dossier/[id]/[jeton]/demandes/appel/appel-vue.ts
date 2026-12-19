@@ -253,6 +253,8 @@ export function texteEtatFerme(etat: EtatAppel): string | null {
       return TEXTES_APPEL.pause;
     case "non_prenable":
       return TEXTES_APPEL.nonPrenable;
+    case "plus_disponible":
+      return TEXTES_APPEL.plusDisponible;
     default:
       return null;
   }
@@ -305,7 +307,7 @@ export function bandeauResultat(r: ResultatCarte | undefined, v: VueAppel): Band
         case "non_prenable":
           return v.etat === refus ? alerte(texteEtatFerme(v.etat)) : null;
         case "reprise_equipe":
-          return v.etat === "reprise_equipe" || v.etat === "inconnu"
+          return v.etat === "reprise_equipe" || v.etat === "inconnu" || v.etat === "plus_disponible"
             ? alerte(texteEtatFerme(v.etat))
             : null;
         case "conflit":

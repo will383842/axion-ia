@@ -66,7 +66,6 @@ export async function affecterDeForceAction(
       personneEmail: champ(fd, "personneEmail", 254),
       personneTelephone: champ(fd, "personneTelephone", 30),
       confirmeMemeEntreprise: champ(fd, "confirmeMemeEntreprise", 10) === "oui",
-      confirmeAutreOption: champ(fd, "confirmeAutreOption", 10) === "oui",
     });
     if (!r.ok)
       return r.code

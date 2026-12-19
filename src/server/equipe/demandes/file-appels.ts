@@ -162,6 +162,8 @@ export function causeAppel(e: EntreeAppel, maintenant: Date): string {
   const l = e.ligne;
   const motif = l.repriseMotif;
   if (motif === "will") return "Reprise par l'équipe.";
+  if (motif === "autre_declaration")
+    return "Un autre apporteur a réservé l'entreprise pendant l'offre : demande rendue à l'équipe.";
   if (e.informe === "non_envoye_pause") return `${e.prenom} est en pause : c'est à nous d'appeler.`;
   if (e.informe === "sans_coordonnees_sans_siret") return "Numéro SIRET à trouver.";
   if (e.informe === "non_envoye_dossier_inactif")

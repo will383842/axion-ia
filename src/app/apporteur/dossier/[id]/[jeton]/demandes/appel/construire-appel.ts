@@ -6,8 +6,10 @@
 //    appelée par l'export) ne les masque pas : appel pris, pas de reprise, et (contact posé OU `maintenant` strictement avant
 //    l'heure limite). À l'heure pile : elles disparaissent ;
 //  · contact déjà noté : état « contact » si le journal le dit, sinon « inconnu » (texte neutre) ; état hors « option » / « essai », nombre de prolongations hors 1 ou 2 à l'état « essai » : « inconnu » ;
+//  · close par la déclaration d'un autre apporteur : « plus_disponible » ;
 //  · reprise par l'équipe : « reprise_equipe » ;
 //  · faits d'avant la prise : voir `faitsDepuisEntreprise`.
+import { ETAT_APPEL_CLOSE_AUTRE } from "@/features/apporteurs-reseau/cloture-autre-declaration";
 import { heureLimiteGarde } from "@/lib/equipe/garde-demande";
 import { coordonneesMasquees, REGIME_APPEL_LECTURE } from "@/lib/equipe/masque-coordonnees";
 
@@ -104,6 +106,9 @@ export function construireAppel(e: EntreeAppel, maintenant: Date): AppelEspace |
     }
     return { ...inconnu(), contactNote: true };
   }
+  // Close par la déclaration d'un autre apporteur : « plus disponible », sans nom ni cause (jamais « Axion-IA.com s'en occupe »).
+  if (e.repriseAt && e.appelEtat === ETAT_APPEL_CLOSE_AUTRE)
+    return { ...base, etat: "plus_disponible" };
   if (e.repriseAt) return { ...base, etat: "reprise_equipe" };
 
   // Demande neuve : le moteur ne pose l'état « option » qu'à la prise. Tant que rien n'est écrit (état vide, ni prise ni

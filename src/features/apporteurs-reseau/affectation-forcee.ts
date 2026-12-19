@@ -40,8 +40,8 @@ import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupte
 import { lireEtablissementParSiret } from "./annuaire";
 import { alerterUrgent } from "./alerte-telegram";
 import {
-  CODE_CONFIRMATION_AUTRE_OPTION,
   CODE_CONFLIT,
+  CODE_OPTION_AUTRE_EN_COURS,
   CODE_DEJA_SUIVIE,
   EcritureAppelPerdue,
   controlerAppel,
@@ -120,8 +120,6 @@ export interface EntreeAffectation {
   personneTelephone?: string;
   /** Confirmation explicite : l'entreprise est celle de l'apporteur (même SIREN). */
   confirmeMemeEntreprise?: boolean;
-  /** Confirmation explicite : l'option d'un autre collaborateur, encore à l'heure, prendra fin. */
-  confirmeAutreOption?: boolean;
   maintenant?: Date;
 }
 
@@ -131,7 +129,7 @@ export type CodeRefusAffectation =
   | typeof CODE_MOTIF_COURT
   | typeof CODE_APPORTEUR_NON_ELIGIBLE
   | typeof CODE_DEJA_SUIVIE
-  | typeof CODE_CONFIRMATION_AUTRE_OPTION
+  | typeof CODE_OPTION_AUTRE_EN_COURS
   | typeof CODE_CONFLIT;
 
 export type ResultatAffectation =
@@ -386,7 +384,6 @@ export async function affecterDeForce(e: EntreeAffectation): Promise<ResultatAff
         siren,
         siret,
         apporteurId: e.apporteurId,
-        confirmeAutreOption: e.confirmeAutreOption === true,
         maintenant,
       });
       const v4 = !controle.ok || controle.reference !== null;
@@ -501,10 +498,8 @@ export async function affecterDeForce(e: EntreeAffectation): Promise<ResultatAff
       }).certain.includes("meme-siren");
       if (memeEntreprise && e.confirmeMemeEntreprise !== true)
         return refus(MESSAGE_MEME_ENTREPRISE, CODE_CONFIRMATION_MEME_ENTREPRISE);
-      // Option d'un autre collaborateur, encore à l'heure : confirmation à l'écran, AVANT toute écriture.
+      // Option d'un autre collaborateur, encore à l'heure : refus jusqu'à son heure limite, AVANT toute écriture.
       if (!controle.ok) return refus(controle.message, controle.code);
-      // Les deux informations sont rendues : l'autre établissement, puis l'option qui a pris fin (au passé).
-      if (controle.bilan) avertissements.push(controle.bilan);
       const avertissement = avertissements.length > 0 ? avertissements.join(" ") : undefined;
 
       const c = await tx.presentationEntreprise.create({
@@ -589,7 +584,6 @@ export async function affecterDeForce(e: EntreeAffectation): Promise<ResultatAff
                   appelEtat: appel.etat,
                   ...(appel.etatAvant ? { appelEtatAvant: appel.etatAvant } : {}),
                   ...(appel.repriseEffacee ? { repriseEffacee: true } : {}),
-                  ...(controle.ok && controle.autreOption ? { autreOption: true } : {}),
                 }
               : {}),
           },
