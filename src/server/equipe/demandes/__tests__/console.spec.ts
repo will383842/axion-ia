@@ -95,6 +95,13 @@ describe("pastille #12 [E3]", () => {
     expect(jourOuvreDe(paris("2026-12-04T19:00"))).toBe("2026-12-07");
     expect(jourOuvreDe(paris("2026-12-05T11:00"))).toBe("2026-12-07");
   });
+  it("lundi de Pentecôte : travaillé", () => {
+    expect(jourOuvreDe(paris("2027-05-17T10:00"))).toBe("2027-05-17");
+  });
+  it("24 décembre après-midi : non travaillé, jour ouvré suivant", () => {
+    expect(jourOuvreDe(paris("2026-12-24T11:00"))).toBe("2026-12-24");
+    expect(jourOuvreDe(paris("2026-12-24T14:00"))).toBe("2026-12-28");
+  });
   it("s'allume à 18 h 01 le jour même, pas à 17 h 59", () => {
     const recue = paris("2026-12-08T10:00");
     expect(pastilleDemandeNonRappelee(recue, null, paris("2026-12-08T17:59"))).toBe(false);

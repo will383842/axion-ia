@@ -5,7 +5,7 @@
 // Aucun envoi, aucune écriture, aucune tâche : la pastille #12 se calcule à la lecture.
 import type { Prisma } from "../../../../prisma/generated/client";
 import { fromParisLocalInput } from "@/lib/calendar-grid";
-import { estJourCivilOuvre } from "@/lib/jours-ouvres";
+import { estJourOuvreDemandes, estMomentFermeDemandes } from "@/lib/equipe/jours-ouvres-demandes";
 import { prisma } from "@/lib/prisma";
 import { ENTITE_MESSAGE } from "@/lib/contact/accuse-attendu";
 import { decryptPii } from "@/lib/pii-crypto";
@@ -101,10 +101,11 @@ function jourSuivant(cle: string): string {
 export function jourOuvreDe(recueAt: Date): string {
   let cle = cleParis(recueAt);
   const heure = Number(partiesParis(recueAt)["hour"]);
-  if (estJourCivilOuvre(cle) && heure < HEURE_PASTILLE) return cle;
+  const minutes = heure * 60 + Number(partiesParis(recueAt)["minute"]);
+  if (!estMomentFermeDemandes(cle, minutes) && heure < HEURE_PASTILLE) return cle;
   for (let i = 0; i < 10; i += 1) {
     cle = jourSuivant(cle);
-    if (estJourCivilOuvre(cle)) return cle;
+    if (estJourOuvreDemandes(cle)) return cle;
   }
   return cle;
 }
