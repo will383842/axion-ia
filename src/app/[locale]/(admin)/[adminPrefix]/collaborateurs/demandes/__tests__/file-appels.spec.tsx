@@ -31,6 +31,7 @@ function carte(over: Partial<CarteAppel> = {}): CarteAppel {
     chez: null,
     essais: 0,
     telephone: "01 02 03 04 05",
+    telephoneIllisible: false,
     test: false,
     demandes: 1,
     ...over,
@@ -101,6 +102,13 @@ describe("écran « À appeler maintenant » : rendu", () => {
 
   it("sans téléphone : pas de lien d'appel, mais « Noter l'appel » reste", () => {
     const h = rendre(file({ aAppeler: [carte({ telephone: null })] }));
+    expect(h).not.toContain("tel:");
+    expect(h).toContain("Noter l&#x27;appel");
+  });
+
+  it("téléphone illisible : le texte, aucun lien d'appel, la carte reste", () => {
+    const h = rendre(file({ aAppeler: [carte({ telephone: null, telephoneIllisible: true })] }));
+    expect(h).toContain("Téléphone illisible");
     expect(h).not.toContain("tel:");
     expect(h).toContain("Noter l&#x27;appel");
   });

@@ -11,7 +11,8 @@ export type EtatAppel =
   | "deja_prise"
   | "pause"
   | "inconnu"
-  | "non_prenable";
+  | "non_prenable"
+  | "plus_disponible";
 
 export const ETATS_APPEL: readonly EtatAppel[] = [
   "offre",
@@ -24,6 +25,7 @@ export const ETATS_APPEL: readonly EtatAppel[] = [
   "pause",
   "inconnu",
   "non_prenable",
+  "plus_disponible",
 ];
 
 export interface FaitsAppel {

@@ -64,6 +64,7 @@ function monter(o: Opts = {}) {
   const ecritures: { data: Record<string, unknown>; where: Record<string, unknown> }[] = [];
   const requetes: string[] = [];
   const traces: Record<string, unknown>[] = [];
+  const traceesTx: Record<string, unknown>[] = [];
   const revalider = vi.fn();
   const tx = {
     $executeRaw: vi.fn(async () => {
@@ -105,6 +106,12 @@ function monter(o: Opts = {}) {
     presentationEntreprise: {
       findUnique: vi.fn(async () => ({ recueAt: OUVERT_LE })),
       updateMany: vi.fn(async () => ({ count: 1 })),
+    },
+    teamMemberEvent: {
+      create: vi.fn(async (a: { data: Record<string, unknown> }) => {
+        traceesTx.push(a.data);
+        return {};
+      }),
     },
     apporteurAffectationForcee: { findFirst: vi.fn(async () => null) },
     teamMemberDemandeAppel: {
@@ -159,7 +166,7 @@ function monter(o: Opts = {}) {
     revalider,
     maintenant: () => MAINTENANT,
   };
-  return { deps, tx, ecritures, traces, revalider, requetes };
+  return { deps, tx, ecritures, traces, traceesTx, revalider, requetes };
 }
 
 const ouverture = (extra: Record<string, unknown> = {}) => ({
@@ -169,8 +176,14 @@ const ouverture = (extra: Record<string, unknown> = {}) => ({
   motif: MOTIF,
   ...extra,
 });
+const FAITS = "L'appel déclaré ne correspond à aucun échange avec le client.";
 const cloture = (extra: Record<string, unknown> = {}) =>
-  ouverture({ decision: "maintenir", motif: "Vérifié auprès de l'équipe, appel réel", ...extra });
+  ouverture({
+    decision: "maintenir",
+    motif: "Vérifié auprès de l'équipe, appel réel",
+    faits: FAITS,
+    ...extra,
+  });
 const OUVERT_LE = new Date("2026-12-10T08:00:00Z");
 const enExamen = (o: Opts = {}): Opts => ({
   controle: "doute",
@@ -712,5 +725,85 @@ describe("délai de 15 jours, heure de Paris", () => {
     expect(delaiDepasse(d, new Date("2027-01-19T22:00:00Z"))).toBe(false); // 19 janvier, 23 h à Paris
     expect(delaiDepasse(d, new Date("2027-01-19T23:30:00Z"))).toBe(true); // 20 janvier à Paris
     expect(delaiDepasse(d, new Date("2027-02-01T09:00:00Z"))).toBe(true);
+  });
+});
+
+describe("courrier à l'apporteur après une clôture « non retenu »", () => {
+  const courrier = () => vi.fn(async () => "envoye" as const);
+
+  it("défavorable → un courrier, APRÈS la transaction, avec les faits seuls (jamais le motif interne)", async () => {
+    const m = monter(enExamen());
+    const envoi = courrier();
+    let apresTransaction = false;
+    const base = m.deps.db.$transaction;
+    m.deps.db.$transaction = (async (fn: never, o: never) => {
+      const r = await (base as never as (f: never, o: never) => Promise<unknown>)(fn, o);
+      apresTransaction = true;
+      return r;
+    }) as never;
+    envoi.mockImplementation((async () => {
+      expect(apresTransaction).toBe(true);
+      return "envoye";
+    }) as never);
+    const r = await cloreExamen(
+      cloture({ decision: "ne_pas_retenir", motif: "Motif interne confidentiel ici" }),
+      { ...m.deps, courrierNonRetenu: envoi },
+      chemin,
+    );
+    expect(r).toMatchObject({ ok: true });
+    expect(envoi).toHaveBeenCalledTimes(1);
+    expect(envoi).toHaveBeenCalledWith({ demandeId: D, ligneId: L1, faits: FAITS });
+    expect(JSON.stringify(envoi.mock.calls)).not.toContain("Motif interne");
+    // Les faits sont gardés chiffrés dans la transaction (rejeu possible), jamais en clair.
+    expect(m.traceesTx).toHaveLength(1);
+    expect(m.traceesTx[0]).toMatchObject({ action: "demande.appel_examen_courrier" });
+    expect(JSON.stringify(m.traceesTx)).not.toContain("ne correspond à aucun");
+  });
+
+  it("favorable → aucun courrier, aucune trace de faits, faits non exigés", async () => {
+    const m = monter(enExamen());
+    const envoi = courrier();
+    const r = await cloreExamen(
+      cloture({ faits: null }),
+      { ...m.deps, courrierNonRetenu: envoi },
+      chemin,
+    );
+    expect(r).toMatchObject({ ok: true });
+    expect(envoi).not.toHaveBeenCalled();
+    expect(m.traceesTx).toHaveLength(0);
+  });
+
+  it.each([null, "", "   ", "trop court"])(
+    "faits %j → clôture refusée, rien n'est écrit",
+    async (faits) => {
+      const m = monter(enExamen());
+      const envoi = courrier();
+      const r = await cloreExamen(
+        cloture({ decision: "ne_pas_retenir", faits }),
+        { ...m.deps, courrierNonRetenu: envoi },
+        chemin,
+      );
+      expect(r).toMatchObject({ ok: false, code: "faits_manquants" });
+      expect(m.deps.db.$transaction).not.toHaveBeenCalled();
+      expect(envoi).not.toHaveBeenCalled();
+    },
+  );
+
+  it("échec du courrier → clôture gardée, équipe prévenue, message honnête ; le rejeu est dans le module d'envoi", async () => {
+    const m = monter(enExamen());
+    const alerte = vi.fn(async () => true);
+    const r = await cloreExamen(
+      cloture({ decision: "ne_pas_retenir" }),
+      {
+        ...m.deps,
+        courrierNonRetenu: vi.fn(async () => "echec" as const),
+        alerterCourrierNonParti: alerte,
+      },
+      chemin,
+    );
+    expect(r).toMatchObject({ ok: true, courrierNonParti: true });
+    expect((r as { message: string }).message).toContain("n'est pas parti");
+    expect(alerte).toHaveBeenCalledWith(D, L1);
+    expect(m.traceesTx).toHaveLength(1);
   });
 });

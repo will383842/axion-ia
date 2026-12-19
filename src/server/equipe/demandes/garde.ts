@@ -25,7 +25,10 @@
  * Aucune coordonnée du client ni nom dans les journaux, les alertes ou les jobId.
  * Sans `server-only` : tourne dans le worker.
  */
-import { alerterDemandeNonRappelee } from "@/features/apporteurs-reseau/alerte-telegram";
+import {
+  alerterDemandeNonRappelee,
+  alerterRegistreApporteurInconnu,
+} from "@/features/apporteurs-reseau/alerte-telegram";
 import {
   envoiReussiDansLeJournal,
   lireNotifieAt,
@@ -78,7 +81,9 @@ type Db = Pick<
   | "teamMember"
   | "apporteurReseau"
   | "siteSetting"
->;
+> &
+  // Optionnel : une copie réduite du client (tests) sans ce délégué lit « état inconnu ».
+  Partial<Pick<typeof prisma, "apporteurControleRegistre">>;
 
 export interface ResultatGardes {
   rappels: number;
@@ -580,17 +585,29 @@ async function poserAppel(
       }
       let motifReprise = MOTIF_OCCUPEE_A_LA_RECEPTION;
       let sirenApporteur: string | null | undefined;
+      let registreInconnu = false;
       if (!aLEquipe) {
         const a = await t.apporteurReseau.findUnique({
           where: { id: apporteurId },
           select: { siren: true },
         });
         sirenApporteur = a?.siren;
-        // Aucun champ d'activité n'est stocké sur l'apporteur (« active » vient d'une lecture du registre public, faite à
-        // l'admission) : seule la présence d'un SIREN est vérifiable ici. Sans SIREN : aucune offre, sans nommer personne.
+        // Sans SIREN : aucune offre, sans nommer personne.
         if (!/^\d{9}$/.test((sirenApporteur ?? "").trim())) {
           aLEquipe = true;
           motifReprise = MOTIF_APPEL_SANS_OFFRE;
+        }
+      }
+      if (!aLEquipe) {
+        // Activité de l'entreprise de l'apporteur : l'état DÉJÀ ENREGISTRÉ par le contrôle périodique du registre public
+        // (`controle-registre.ts`), lu dans la transaction ; aucun appel réseau ici. Fermée : aucune offre, sans nommer
+        // personne. Inconnu (aucun contrôle, ou « introuvable ») : l'offre est posée et l'équipe est alertée après.
+        const etat = await etatRegistreApporteur(t, apporteurId);
+        if (etat === "fermee") {
+          aLEquipe = true;
+          motifReprise = MOTIF_APPEL_SANS_OFFRE;
+        } else if (etat === "inconnu") {
+          registreInconnu = true;
         }
       }
       if (!aLEquipe && siren) {
@@ -639,6 +656,7 @@ async function poserAppel(
             ? { statut: "doublon" }
             : { statut: "non_ecrit" }) as IssuePoseGarde,
           tracer: null,
+          alerteRegistre: n.count === 1 && registreInconnu ? apporteurId : null,
         };
       }
 
@@ -653,6 +671,7 @@ async function poserAppel(
           ? { statut: "garde", gardeJusquAt, promesseClientAt }
           : { statut: "non_ecrit" }) as IssuePoseGarde,
         tracer: null,
+        alerteRegistre: n.count === 1 && registreInconnu ? apporteurId : null,
       };
     }, OPTIONS_SERIALIZABLE),
   ).catch((e: unknown) => {
@@ -661,7 +680,38 @@ async function poserAppel(
   });
   if (!r) return { statut: "non_ecrit" };
   if (r.tracer) await tracerReprise(db, ligne, r.tracer);
+  // APRÈS la transaction : l'offre est posée, l'état au registre de l'apporteur n'est pas connu. Jamais bloquant.
+  const aAlerter = "alerteRegistre" in r ? r.alerteRegistre : null;
+  if (aAlerter) {
+    try {
+      await alerterRegistreApporteurInconnu({
+        apporteurId: aAlerter,
+        lienConsole: `${SITE_URL.replace(/\/+$/, "")}${adminPath("fr", `apporteurs/${aAlerter}`)}`,
+      });
+    } catch {
+      // L'alerte se perd, l'offre reste : la console montre le registre en défaut.
+    }
+  }
   return r.issue;
+}
+
+/**
+ * L'état de l'entreprise de l'apporteur au registre public, tel que le dernier contrôle périodique l'a ENREGISTRÉ
+ * (`apporteur_controles_registre`). « fermee » : inactive connue. « active » : active connue. Tout le reste (aucune
+ * ligne, « introuvable », valeur inattendue, délégué absent) : « inconnu ». Lu avec le client de la transaction.
+ */
+export async function etatRegistreApporteur(
+  t: Pick<Db, "apporteurControleRegistre">,
+  apporteurId: string,
+): Promise<"active" | "fermee" | "inconnu"> {
+  if (!t.apporteurControleRegistre) return "inconnu";
+  const l = await t.apporteurControleRegistre.findUnique({
+    where: { apporteurId },
+    select: { etat: true },
+  });
+  if (l?.etat === "fermee") return "fermee";
+  if (l?.etat === "active") return "active";
+  return "inconnu";
 }
 
 // ── Passage planifié ────────────────────────────────────────────────────────────────────────────────────────────

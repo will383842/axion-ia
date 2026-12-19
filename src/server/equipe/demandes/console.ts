@@ -654,7 +654,11 @@ async function ajouterOffrePriorite(
           where: { id: d.apporteurId },
           select: { prenom: true },
         });
-        prenom = (a?.prenom ? (decryptPii(a.prenom) ?? "") : "").trim();
+        try {
+          prenom = (a?.prenom ? (decryptPii(a.prenom) ?? "") : "").trim();
+        } catch {
+          prenom = "";
+        }
       }
       ajout(recueAt, `Offre de priorité posée, heure limite : ${limite}`);
       ajout(d.rappelPersonneAt, `Offre acceptée par ${prenom || "le collaborateur"}`);

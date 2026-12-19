@@ -157,11 +157,21 @@ describe("appel du cœur E10a", () => {
     await affecterDeForceAction(initial, formulaire({ confirmeMemeEntreprise: "oui" }));
     expect(h.affecterDeForce.mock.calls[1]![0]).toMatchObject({ confirmeMemeEntreprise: true });
   });
-  it("la confirmation « option d'un autre » : transmise seulement si le champ vaut « oui »", async () => {
-    await affecterDeForceAction(initial, formulaire());
-    expect(h.affecterDeForce.mock.calls[0]![0]).toMatchObject({ confirmeAutreOption: false });
+  it("l'option d'un autre ne se confirme pas : un champ « confirmeAutreOption » n'est jamais transmis", async () => {
     await affecterDeForceAction(initial, formulaire({ confirmeAutreOption: "oui" }));
-    expect(h.affecterDeForce.mock.calls[1]![0]).toMatchObject({ confirmeAutreOption: true });
+    expect(h.affecterDeForce.mock.calls[0]![0]).not.toHaveProperty("confirmeAutreOption");
+  });
+  it("le refus pendant l'option d'un autre remonte tel quel, avec son code", async () => {
+    h.affecterDeForce.mockResolvedValue({
+      ok: false,
+      message: "Un autre apporteur suit cette demande jusqu'au samedi 19 décembre à 18 h.",
+      code: "option_autre_en_cours",
+    });
+    expect(await affecterDeForceAction(initial, formulaire())).toEqual({
+      etat: "erreur",
+      message: "Un autre apporteur suit cette demande jusqu'au samedi 19 décembre à 18 h.",
+      code: "option_autre_en_cours",
+    });
   });
   it("le code du refus remonte au formulaire", async () => {
     h.affecterDeForce.mockResolvedValue({

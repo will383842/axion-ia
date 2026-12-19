@@ -11,7 +11,11 @@
  *      LÈVE `EcritureAppelPerdue` : la transaction entière est annulée (rien de demi-écrit).
  *
  * Règles :
- *   · option ou essai d'un AUTRE apporteur, encore à l'heure : permis, avec confirmation à l'écran ;
+ *   · option ou essai d'un AUTRE apporteur, encore à l'heure : refus `option_autre_en_cours` jusqu'à son heure
+ *     limite, jamais confirmable ; après l'heure limite, l'attribution redevient possible ;
+ *   · PROPOSITION faite à un AUTRE apporteur (offre pas encore prise, promesse client posée, heure limite à venir) :
+ *     même refus `option_autre_en_cours`, jusqu'à son heure limite ; les priorités de 30 jours (repos) et de 15 jours
+ *     (premier rang de file d'attente) d'un autre sont refusées par `affecterDeForce` avant ce contrôle ;
  *   · réservation d'un AUTRE (contact déjà noté) : refus `deja_suivie`, jamais confirmable ;
  *   · prise en charge par Axion-IA.com : terminée (`terminee_at`), sinon refus ;
  *   · option échue non balayée : fermée (`echue`, reprise `appel_echu`) avant d'attribuer ;
@@ -20,7 +24,6 @@
  * Atteint côté serveur seulement ; aucune donnée de la personne ici.
  */
 
-import { decryptPii } from "@/lib/pii-crypto";
 import type { prisma } from "@/lib/prisma";
 
 import { memePerimetre, type Etablissement } from "./etablissement-presentation";
@@ -36,7 +39,7 @@ export const MOTIF_REPRISE_CONSOLE = "will";
 export const MOTIF_REPRISE_ECHU = "appel_echu";
 
 export const CODE_DEJA_SUIVIE = "deja_suivie";
-export const CODE_CONFIRMATION_AUTRE_OPTION = "confirmation_autre_option";
+export const CODE_OPTION_AUTRE_EN_COURS = "option_autre_en_cours";
 export const CODE_CONFLIT = "conflit";
 
 export const MESSAGE_DEJA_SUIVIE_APPEL =
@@ -45,7 +48,7 @@ export const MESSAGE_PRISE_EN_CHARGE_NON_TERMINEE =
   "La prise en charge d'Axion-IA.com vient de changer : réessayez.";
 
 export type CodeRefusAppel =
-  typeof CODE_DEJA_SUIVIE | typeof CODE_CONFIRMATION_AUTRE_OPTION | typeof CODE_CONFLIT;
+  typeof CODE_DEJA_SUIVIE | typeof CODE_OPTION_AUTRE_EN_COURS | typeof CODE_CONFLIT;
 
 /** Le client d'une transaction : les délégués dont ce module a besoin. */
 export type TxAppel = Pick<
@@ -65,6 +68,8 @@ const SELECTION = {
   appelJusquAt: true,
   appelContactId: true,
   repriseAt: true,
+  gardeJusquAt: true,
+  promesseClientAt: true,
 } as const;
 
 export interface LigneAppel {
@@ -79,6 +84,10 @@ export interface LigneAppel {
   appelJusquAt: Date | null;
   appelContactId: string | null;
   repriseAt: Date | null;
+  /** Heure limite de la proposition (offre pas encore prise). Absente des fixtures d'avant : aucune proposition. */
+  gardeJusquAt?: Date | null;
+  /** Promesse faite au client : sans elle, la ligne n'a jamais été proposée (doublon). */
+  promesseClientAt?: Date | null;
 }
 
 /** Une écriture conditionnelle n'a rien pris : la transaction doit être annulée. */
@@ -95,12 +104,6 @@ export type ControleAppel =
       ok: true;
       /** La demande d'où part le geste ; sinon l'option ouverte du périmètre. `null` : régime non concerné. */
       reference: LigneAppel | null;
-      /** Avertissement affiché à l'administrateur (option d'un autre encore à l'heure, confirmée). */
-      avertissement?: string;
-      /** Le même fait, dit au passé, pour le résultat une fois l'attribution faite. */
-      bilan?: string;
-      /** L'option d'un autre qui prendra fin (apporteur et heure), pour la trace. */
-      autreOption: boolean;
       /** Sans demande liée : l'option ouverte a été cherchée et trouvée. */
       optionTrouvee: boolean;
       options: LigneAppel[];
@@ -125,34 +128,27 @@ export function heureEnClair(d: Date): string {
   return `${Number(o["hour"])} h${o["minute"] === "00" ? "" : ` ${o["minute"]}`}`;
 }
 
-/** Le jour de Paris, « 2026-12-19 », pour savoir si deux instants tombent le même jour. */
-function jourDeParis(d: Date): string {
-  return new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }).format(d);
+/** L'année de Paris, « 2026 ». */
+function anneeDeParis(d: Date): string {
+  return new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", year: "numeric" }).format(d);
 }
 
-/**
- * La fin de l'option, après « jusqu' » : « à 18 h » le jour même, « au samedi 20 décembre à 8 h » sinon.
- */
-export function jusquAEnClair(jusqua: Date, maintenant: Date): string {
-  if (jourDeParis(jusqua) === jourDeParis(maintenant)) return `à ${heureEnClair(jusqua)}`;
+/** « samedi 20 décembre à 8 h » (heure de Paris) ; l'année est dite si elle diffère de celle de `maintenant`. */
+export function dateEtHeureEnClair(d: Date, maintenant: Date): string {
+  const memeAnnee = anneeDeParis(d) === anneeDeParis(maintenant);
   const jour = new Intl.DateTimeFormat("fr-FR", {
     timeZone: "Europe/Paris",
     weekday: "long",
     day: "numeric",
     month: "long",
-  }).format(jusqua);
-  return `au ${jour} à ${heureEnClair(jusqua)}`;
+    ...(memeAnnee ? {} : { year: "numeric" as const }),
+  }).format(d);
+  return `${jour} à ${heureEnClair(d)}`;
 }
 
-export function messageAutreOption(prenom: string, jusqua: Date, maintenant: Date): string {
-  const qui = prenom.trim() || "Un autre collaborateur";
-  return `${qui} a pris cette demande jusqu'${jusquAEnClair(jusqua, maintenant)}. Attribuer met fin à sa priorité.`;
-}
-
-/** Le texte rendu APRÈS l'attribution confirmée : au passé, jamais la mise en garde d'avant. */
-export function bilanAutreOption(prenom: string, jusqua: Date, maintenant: Date): string {
-  const qui = prenom.trim() || "Un autre collaborateur";
-  return `${qui} avait pris cette demande jusqu'${jusquAEnClair(jusqua, maintenant)}. Sa priorité a pris fin.`;
+/** Le refus pendant l'option d'un autre apporteur : sans le nommer, avec l'heure limite de cette option. */
+export function messageOptionAutreEnCours(jusqua: Date, maintenant: Date): string {
+  return `Un autre apporteur suit cette demande jusqu'au ${dateEtHeureEnClair(jusqua, maintenant)}.`;
 }
 
 /** Lecture d'orientation (hors transaction) : cette demande est-elle du régime `appel_v4` ? */
@@ -186,6 +182,46 @@ export async function lireOptionsOuvertes(
     take: 100,
   });
   return lignes.filter((l) => dansUnPerimetre(perimetres, l));
+}
+
+/**
+ * Les PROPOSITIONS ouvertes du périmètre : offre `appel_v4` pas encore prise (état vide), promesse client posée, heure
+ * limite à venir, ni reprise ni contact. Jugées par établissement.
+ */
+async function lirePropositionsOuvertes(
+  tx: Pick<TxAppel, "teamMemberDemande">,
+  siren: string,
+  perimetres: Etablissement[],
+  maintenant: Date,
+): Promise<LigneAppel[]> {
+  const lignes = await tx.teamMemberDemande.findMany({
+    where: {
+      regime: REGIME_APPEL_V4,
+      appelEtat: null,
+      repriseAt: null,
+      appelContactId: null,
+      promesseClientAt: { not: null },
+      gardeJusquAt: { gt: maintenant },
+      siren,
+    },
+    select: SELECTION,
+    orderBy: { id: "asc" },
+    take: 100,
+  });
+  return lignes.filter((l) => dansUnPerimetre(perimetres, l));
+}
+
+/** Une proposition encore ouverte à `maintenant` (même définition que `lirePropositionsOuvertes`). */
+function propositionOuverte(l: LigneAppel, maintenant: Date): boolean {
+  return (
+    l.regime === REGIME_APPEL_V4 &&
+    l.appelEtat === null &&
+    l.repriseAt === null &&
+    l.appelContactId === null &&
+    !!l.promesseClientAt &&
+    !!l.gardeJusquAt &&
+    l.gardeJusquAt.getTime() > maintenant.getTime()
+  );
 }
 
 /** La ligne touche-t-elle l'un des périmètres ? */
@@ -250,12 +286,6 @@ async function lirePrisesVivantes(
     .map((l) => ({ id: l.id }));
 }
 
-async function prenomDe(tx: Pick<TxAppel, "apporteurReseau">, id: string | null): Promise<string> {
-  if (!id) return "";
-  const a = await tx.apporteurReseau.findUnique({ where: { id }, select: { prenom: true } });
-  return a?.prenom ? decryptPii(a.prenom).trim() : "";
-}
-
 /**
  * Lecture seule. `demande` : la ligne d'où part le geste (déjà relue dans la transaction, régime `appel_v4`),
  * ou `null` : l'option ouverte du périmètre est alors cherchée. Rend `ok: true` avec `reference: null` quand
@@ -268,7 +298,6 @@ export async function controlerAppel(
     siren: string;
     siret: string;
     apporteurId: string;
-    confirmeAutreOption: boolean;
     maintenant: Date;
   },
 ): Promise<ControleAppel> {
@@ -308,12 +337,30 @@ export async function controlerAppel(
     !reservations.some((r) => r.id === ref.id)
   )
     reservations.push(ref);
+  // Proposition faite à un AUTRE apporteur (offre pas encore prise), encore à l'heure : REFUS jusqu'à son heure limite,
+  // jamais confirmable, même texte que l'option. La demande de référence elle-même compte (même SIREN).
+  const propositions = await lirePropositionsOuvertes(tx, e.siren, perimetres, e.maintenant);
+  if (
+    e.demande &&
+    referenceDuMemeSiren &&
+    propositionOuverte(e.demande, e.maintenant) &&
+    !propositions.some((x) => x.id === e.demande!.id)
+  )
+    propositions.push(e.demande);
+  const finPropositions = propositions
+    .filter((x) => x.apporteurId !== e.apporteurId && x.gardeJusquAt)
+    .map((x) => x.gardeJusquAt!.getTime());
+
   // Sans demande `appel_v4` liée, rien ne relève du régime : le chemin historique continue.
-  if (!e.demande && options.length === 0 && reservations.length === 0) {
+  if (
+    !e.demande &&
+    options.length === 0 &&
+    reservations.length === 0 &&
+    finPropositions.length === 0
+  ) {
     return {
       ok: true,
       reference: null,
-      autreOption: false,
       optionTrouvee: false,
       options: [],
       prises: [],
@@ -322,33 +369,25 @@ export async function controlerAppel(
   if (reservations.length > 0)
     return { ok: false, message: MESSAGE_DEJA_SUIVIE_APPEL, code: CODE_DEJA_SUIVIE };
 
-  // Option ou essai d'un AUTRE apporteur, encore à l'heure : permis avec confirmation.
-  const enCours = options.filter(
-    (o) =>
-      o.apporteurId !== e.apporteurId &&
-      o.appelJusquAt !== null &&
-      o.appelJusquAt.getTime() > e.maintenant.getTime(),
-  );
-  let avertissement: string | undefined;
-  let bilan: string | undefined;
-  if (enCours.length > 0) {
-    const premiere = enCours.sort(
-      (a, b) => (a.appelJusquAt?.getTime() ?? 0) - (b.appelJusquAt?.getTime() ?? 0),
-    )[0]!;
-    const prenom = await prenomDe(tx, premiere.apporteurId);
-    avertissement = messageAutreOption(prenom, premiere.appelJusquAt!, e.maintenant);
-    bilan = bilanAutreOption(prenom, premiere.appelJusquAt!, e.maintenant);
-    if (!e.confirmeAutreOption)
-      return { ok: false, message: avertissement, code: CODE_CONFIRMATION_AUTRE_OPTION };
-  }
+  // Option ou essai d'un AUTRE apporteur, encore à l'heure : REFUS jusqu'à l'heure limite, jamais confirmable. Le
+  // message donne la plus tardive des heures limites : avant elle, un nouvel essai serait encore refusé.
+  const finEnCours = [
+    ...options
+      .filter((o) => o.apporteurId !== e.apporteurId && o.appelJusquAt !== null)
+      .map((o) => o.appelJusquAt!.getTime()),
+    ...finPropositions,
+  ].filter((t) => t > e.maintenant.getTime());
+  if (finEnCours.length > 0)
+    return {
+      ok: false,
+      message: messageOptionAutreEnCours(new Date(Math.max(...finEnCours)), e.maintenant),
+      code: CODE_OPTION_AUTRE_EN_COURS,
+    };
 
   const prises = await lirePrisesVivantes(tx, e.siren, e.siret, e.maintenant);
   return {
     ok: true,
     reference,
-    ...(avertissement ? { avertissement } : {}),
-    ...(bilan ? { bilan } : {}),
-    autreOption: enCours.length > 0,
     optionTrouvee: !e.demande,
     options,
     prises,
@@ -416,12 +455,8 @@ export async function ecrireAppel(
         ...(o.presentationId ? {} : { presentationId: e.presentationId }),
       });
     } else if (o.appelJusquAt && o.appelJusquAt.getTime() > e.maintenant.getTime()) {
-      await conditionnelle(tx, o, {
-        appelEtat: ETAT_APPEL_FORCEE,
-        repriseAt: e.maintenant,
-        repriseMotif: MOTIF_REPRISE_CONSOLE,
-        reprisePar: e.parId.slice(0, 64),
-      });
+      // Jamais atteint : `controlerAppel` refuse pendant l'option d'un autre. Par sûreté, tout est annulé.
+      throw new EcritureAppelPerdue();
     } else {
       // Échue, jamais balayée : fermée comme le fait l'échéance, datée de son heure limite.
       await conditionnelle(tx, o, {

@@ -62,6 +62,8 @@ export const TEXTES_APPEL = {
   dejaPrise: "Cette demande est déjà prise.",
   pause: "Une demande est arrivée. Axion-IA.com s'en occupe pendant votre pause.",
   nonPrenable: "Cette demande ne peut pas être prise ici. Axion-IA.com s'en occupe.",
+  // Demande close par la déclaration d'un autre apporteur : ni nom, ni cause.
+  plusDisponible: "Cette demande n'est plus disponible.",
 
   etatNom: {
     offre: "À prendre",
@@ -74,6 +76,7 @@ export const TEXTES_APPEL = {
     pause: "Pause",
     inconnu: "Axion-IA.com s'en occupe",
     non_prenable: "Axion-IA.com s'en occupe",
+    plus_disponible: "Plus disponible",
   },
 
   fait: {
@@ -119,7 +122,9 @@ export const TEXTES_APPEL = {
       envoyer: "Noter mon essai",
     },
     contact: {
+      // Le bouton d'ouverture garde « J'ai parlé au client » ; le contact peut aussi être un échange écrit.
       titre: "J'ai parlé au client",
+      titreFeuille: "Contact avec le client",
       comment: "Comment ?",
       moyens: [
         ["telephone", "Au téléphone"],
@@ -147,7 +152,7 @@ export const TEXTES_APPEL = {
       datePrevue: "Date prévue",
       note: "Note",
       noteLimite: 500,
-      certifie: "Je confirme que j'ai bien parlé à ce client.",
+      certifie: "Je confirme que ce contact a bien eu lieu.",
       envoyer: "Enregistrer",
     },
     message: {

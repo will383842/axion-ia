@@ -54,5 +54,9 @@ export async function ouvrirExamenAppel(_etat: EtatExamen, fd: FormData): Promis
 }
 
 export async function cloreExamenAppel(_etat: EtatExamen, fd: FormData): Promise<EtatExamen> {
-  return cloreExamen({ ...lire(fd), decision: texte(fd, "decision") ?? "" }, deps(), chemin);
+  return cloreExamen(
+    { ...lire(fd), decision: texte(fd, "decision") ?? "", faits: texte(fd, "faits") },
+    deps(),
+    chemin,
+  );
 }

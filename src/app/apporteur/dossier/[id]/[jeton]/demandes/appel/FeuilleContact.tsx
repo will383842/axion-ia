@@ -1,4 +1,4 @@
-// Feuille « J'ai parlé au client ». Serveur, formulaire natif. L'action est reçue en prop. L'essentiel d'abord ;
+// Feuille « J'ai parlé au client » (le contact peut être oral ou écrit : titre et case le disent). Serveur, formulaire natif. L'action est reçue en prop. L'essentiel d'abord ;
 // les champs facultatifs sont repliés dans « Ajouter un détail ».
 import { Feuille } from "../../_v10/blocs/Feuille";
 import { CHAMP, Cachés, CaseObligatoire, Choix, Comment, Groupe, Quand } from "./champs-appel";
@@ -24,7 +24,7 @@ export function FeuilleContact({
   contactNom?: string | null | undefined;
 }) {
   return (
-    <Feuille titre={K.titre} ouverture={K.titre} variante="large" piege={<PiegeFeuille />}>
+    <Feuille titre={K.titreFeuille} ouverture={K.titre} variante="large" piege={<PiegeFeuille />}>
       <form action={action} className="group/s grid gap-5">
         <Cachés demandeId={demandeId} cleEnvoi={cleEnvoi} dossier={dossier} />
         <Comment legende={K.comment} moyens={K.moyens} />

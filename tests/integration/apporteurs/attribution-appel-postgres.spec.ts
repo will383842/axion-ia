@@ -164,6 +164,7 @@ describe.skipIf(!jetable)("attribution d'une demande appel_v4 sur Postgres réel
     appelContactId?: string | null;
     repriseAt?: Date | null;
     gardeJusquAt?: Date | null;
+    promesseClientAt?: Date | null;
   }) {
     const submissionId = randomUUID();
     ids.submissions.push(submissionId);
@@ -195,6 +196,7 @@ describe.skipIf(!jetable)("attribution d'une demande appel_v4 sur Postgres réel
         appelContactId: d.appelContactId ?? null,
         repriseAt: d.repriseAt ?? null,
         gardeJusquAt: d.gardeJusquAt ?? null,
+        promesseClientAt: d.promesseClientAt ?? null,
       },
     });
     return id;
@@ -203,6 +205,8 @@ describe.skipIf(!jetable)("attribution d'une demande appel_v4 sur Postgres réel
   const ligne = (id: string) => prisma.teamMemberDemande.findUniqueOrThrow({ where: { id } });
   const presentations = (siren: string) =>
     prisma.presentationEntreprise.findMany({ where: { siren } });
+  const RE_REFUS_OPTION =
+    /^Un autre apporteur suit cette demande jusqu'au [a-z]+ \d{1,2} [a-zéû]+( \d{4})? à \d{1,2} h( \d{2})?\.$/;
   const attribuer = (
     e: Partial<Parameters<typeof f.affecterDeForce>[0]> & {
       apporteurId: string;
@@ -403,7 +407,7 @@ describe.skipIf(!jetable)("attribution d'une demande appel_v4 sur Postgres réel
       expect(l.repriseMotif).toBe("will");
     });
 
-    it("option d'un AUTRE encore à l'heure : avertit et exige la confirmation, puis passe l'option à `forcee`", async () => {
+    it("option d'un AUTRE encore à l'heure : REFUS jusqu'à l'heure limite, sans nommer personne ; après elle, l'attribution passe", async () => {
       const { siren, siret } = nouveauSiret();
       const page = await apporteur({ prenom: "Marion" });
       const cible = await apporteur({ prenom: "Cible" });
@@ -414,29 +418,28 @@ describe.skipIf(!jetable)("attribution d'une demande appel_v4 sur Postgres réel
         appelEtat: "essai",
         appelJusquAt: DANS_2H(),
       });
-      const sans = await attribuer({ apporteurId: cible, siret, demandeId: d });
-      expect(sans).toMatchObject({ ok: false, code: "confirmation_autre_option" });
-      expect((sans as { message: string }).message).toMatch(
-        /^Marion a pris cette demande jusqu'(à \d{1,2} h( \d{2})?|au [a-z]+ \d{1,2} [a-zéû]+ à \d{1,2} h( \d{2})?)\. Attribuer met fin à sa priorité\.$/,
-      );
+      const refus = await attribuer({ apporteurId: cible, siret, demandeId: d });
+      expect(refus).toMatchObject({ ok: false, code: "option_autre_en_cours" });
+      const message = (refus as { message: string }).message;
+      expect(message).toMatch(RE_REFUS_OPTION);
+      expect(message).not.toContain("Marion");
+      // Une seconde tentative est refusée de même : il n'existe plus de confirmation.
+      expect(await attribuer({ apporteurId: cible, siret, demandeId: d })).toMatchObject({
+        ok: false,
+        code: "option_autre_en_cours",
+      });
       // Rien d'écrit.
       expect((await ligne(d)).appelEtat).toBe("essai");
       expect(await presentations(siren)).toHaveLength(0);
       expect(mises).toHaveLength(0);
       expect(alertes).toHaveLength(0);
-      // Confirmée : l'option prend fin.
-      const avec = await attribuer({
-        apporteurId: cible,
-        siret,
-        demandeId: d,
-        confirmeAutreOption: true,
+      // L'heure limite passée : l'attribution redevient possible (option close, puis demande forcée).
+      await prisma.teamMemberDemande.update({
+        where: { id: d },
+        data: { appelJusquAt: IL_Y_A_1H() },
       });
-      expect(avec).toMatchObject({ ok: true, appel: { etat: "forcee" } });
-      // Après coup : le texte est au passé, jamais la mise en garde d'avant.
-      const bilan = (avec as { avertissement?: string }).avertissement ?? "";
-      expect(bilan).toContain("Marion avait pris cette demande");
-      expect(bilan).toContain("Sa priorité a pris fin.");
-      expect(bilan).not.toContain("Attribuer met fin");
+      const apres = await attribuer({ apporteurId: cible, siret, demandeId: d });
+      expect(apres).toMatchObject({ ok: true, appel: { etat: "forcee" } });
       const l = await ligne(d);
       expect(l.appelEtat).toBe("forcee");
       expect(l.repriseMotif).toBe("will");
@@ -445,10 +448,26 @@ describe.skipIf(!jetable)("attribution d'une demande appel_v4 sur Postgres réel
         where: { adminUserId: ADMIN, action: "presentation.affectation_forcee" },
         orderBy: { createdAt: "desc" },
       });
-      expect(trace.changes).toMatchObject({ autreOption: true });
+      expect(trace.changes).not.toHaveProperty("autreOption");
     });
 
-    it("réservation (contact noté) d'un AUTRE : refus `deja_suivie`, même confirmé", async () => {
+    it("après l'heure limite, le motif de 15 caractères reste exigé", async () => {
+      const { siren, siret } = nouveauSiret();
+      const page = await apporteur();
+      const cible = await apporteur();
+      const d = await demande({
+        apporteurId: page,
+        siren,
+        siret,
+        appelEtat: "option",
+        appelJusquAt: IL_Y_A_1H(),
+      });
+      const r = await attribuer({ apporteurId: cible, siret, demandeId: d, motif: "trop court" });
+      expect(r).toMatchObject({ ok: false, code: "motif_court" });
+      expect((await ligne(d)).appelEtat).toBe("option");
+    });
+
+    it("réservation (contact noté) d'un AUTRE : refus `deja_suivie`", async () => {
       const { siren, siret } = nouveauSiret();
       const page = await apporteur();
       const cible = await apporteur();
@@ -460,16 +479,13 @@ describe.skipIf(!jetable)("attribution d'une demande appel_v4 sur Postgres réel
         appelContactId: randomUUID(),
         appelJusquAt: DANS_2H(),
       });
-      for (const confirme of [false, true]) {
-        const r = await attribuer({
-          apporteurId: cible,
-          siret,
-          demandeId: d,
-          confirmeAutreOption: confirme,
-          confirmeMemeEntreprise: true,
-        });
-        expect(r).toMatchObject({ ok: false, code: "deja_suivie" });
-      }
+      const r = await attribuer({
+        apporteurId: cible,
+        siret,
+        demandeId: d,
+        confirmeMemeEntreprise: true,
+      });
+      expect(r).toMatchObject({ ok: false, code: "deja_suivie" });
       expect((await ligne(d)).appelEtat).toBe("contact");
       expect(await presentations(siren)).toHaveLength(0);
       expect(mises).toHaveLength(0);
@@ -499,7 +515,6 @@ describe.skipIf(!jetable)("attribution d'une demande appel_v4 sur Postgres réel
         siret,
         personneNom: "Personne Jointe",
         personneEmail: "personne@societe-demo.test",
-        confirmeAutreOption: true,
       });
       expect(r).toMatchObject({ ok: false, code: "deja_suivie" });
     });
@@ -536,7 +551,7 @@ describe.skipIf(!jetable)("attribution d'une demande appel_v4 sur Postgres réel
   });
 
   describe("sans demande liée", () => {
-    it("cherche l'option ouverte du périmètre, avertit, puis la passe `forcee`", async () => {
+    it("cherche l'option ouverte du périmètre : refus tant qu'elle court, puis la passe `forcee` après l'heure", async () => {
       const { siren, siret } = nouveauSiret();
       const page = await apporteur({ prenom: "Nadia" });
       const cible = await apporteur({ prenom: "Cible" });
@@ -553,14 +568,20 @@ describe.skipIf(!jetable)("attribution d'une demande appel_v4 sur Postgres réel
         personneNom: "Personne Jointe",
         personneEmail: "personne@societe-demo.test",
       };
-      const sans = await attribuer(entree);
-      expect(sans).toMatchObject({ ok: false, code: "confirmation_autre_option" });
-      expect((sans as { message: string }).message).toContain("Nadia a pris cette demande");
-      const avec = await attribuer({ ...entree, confirmeAutreOption: true });
-      expect(avec).toMatchObject({ ok: true, appel: { demandeId: d, etat: "forcee" } });
+      const refus = await attribuer(entree);
+      expect(refus).toMatchObject({ ok: false, code: "option_autre_en_cours" });
+      expect((refus as { message: string }).message).toMatch(RE_REFUS_OPTION);
+      expect((refus as { message: string }).message).not.toContain("Nadia");
+      expect(await presentations(siren)).toHaveLength(0);
+      await prisma.teamMemberDemande.update({
+        where: { id: d },
+        data: { appelJusquAt: IL_Y_A_1H() },
+      });
+      const apres = await attribuer(entree);
+      expect(apres).toMatchObject({ ok: true, appel: { demandeId: d } });
       const l = await ligne(d);
-      expect(l.appelEtat).toBe("forcee");
-      expect(l.repriseMotif).toBe("will");
+      // Option échue d'un autre, sans demande liée : fermée comme le ferait l'échéance.
+      expect(["forcee", "echue"]).toContain(l.appelEtat);
       expect(emailsAttribuee()).toHaveLength(1);
     });
 
@@ -639,12 +660,7 @@ describe.skipIf(!jetable)("attribution d'une demande appel_v4 sur Postgres réel
         appelEtat: "option",
         appelJusquAt: DANS_2H(),
       });
-      const r = await attribuer({
-        apporteurId: cible,
-        siret,
-        demandeId: d,
-        confirmeAutreOption: true,
-      });
+      const r = await attribuer({ apporteurId: cible, siret, demandeId: d });
       expect(r).toMatchObject({ ok: false, code: "apporteur_non_eligible" });
       expect((await ligne(d)).appelEtat).toBe("option");
     });
@@ -725,7 +741,7 @@ describe.skipIf(!jetable)("attribution d'une demande appel_v4 sur Postgres réel
   });
 
   describe("SIRET saisi différent de celui de la demande (même SIREN)", () => {
-    it("réservation d'un AUTRE sur la demande de référence : refus `deja_suivie`, même confirmé", async () => {
+    it("réservation d'un AUTRE sur la demande de référence : refus `deja_suivie`", async () => {
       const { siren, siret } = nouveauSiret();
       const saisi = autreEtablissement(siren);
       const page = await apporteur();
@@ -738,21 +754,14 @@ describe.skipIf(!jetable)("attribution d'une demande appel_v4 sur Postgres réel
         appelContactId: randomUUID(),
         appelJusquAt: DANS_2H(),
       });
-      for (const confirme of [false, true]) {
-        const r = await attribuer({
-          apporteurId: cible,
-          siret: saisi,
-          demandeId: d,
-          confirmeAutreOption: confirme,
-        });
-        expect(r).toMatchObject({ ok: false, code: "deja_suivie" });
-      }
+      const r = await attribuer({ apporteurId: cible, siret: saisi, demandeId: d });
+      expect(r).toMatchObject({ ok: false, code: "deja_suivie" });
       expect((await ligne(d)).appelEtat).toBe("contact");
       expect(await presentations(siren)).toHaveLength(0);
       expect(mises).toHaveLength(0);
     });
 
-    it("option d'un AUTRE à l'heure sur la demande de référence : confirmation exigée, puis deux avertissements", async () => {
+    it("option d'un AUTRE à l'heure sur la demande de référence : refus, puis après l'heure l'avertissement d'établissement", async () => {
       const { siren, siret } = nouveauSiret();
       const saisi = autreEtablissement(siren);
       const page = await apporteur({ prenom: "Marion" });
@@ -764,27 +773,25 @@ describe.skipIf(!jetable)("attribution d'une demande appel_v4 sur Postgres réel
         appelEtat: "option",
         appelJusquAt: DANS_2H(),
       });
-      const sans = await attribuer({ apporteurId: cible, siret: saisi, demandeId: d });
-      expect(sans).toMatchObject({ ok: false, code: "confirmation_autre_option" });
+      const refus = await attribuer({ apporteurId: cible, siret: saisi, demandeId: d });
+      expect(refus).toMatchObject({ ok: false, code: "option_autre_en_cours" });
       expect((await ligne(d)).appelEtat).toBe("option");
       expect(await presentations(siren)).toHaveLength(0);
-      const avec = await attribuer({
-        apporteurId: cible,
-        siret: saisi,
-        demandeId: d,
-        confirmeAutreOption: true,
+      await prisma.teamMemberDemande.update({
+        where: { id: d },
+        data: { appelJusquAt: IL_Y_A_1H() },
       });
-      expect(avec).toMatchObject({ ok: true, appel: { demandeId: d, etat: "forcee" } });
-      const texte = (avec as { avertissement?: string }).avertissement ?? "";
-      // Les DEUX informations sont rendues : l'autre établissement ET l'option qui a pris fin.
+      const apres = await attribuer({ apporteurId: cible, siret: saisi, demandeId: d });
+      expect(apres).toMatchObject({ ok: true, appel: { demandeId: d, etat: "forcee" } });
+      const texte = (apres as { avertissement?: string }).avertissement ?? "";
       expect(texte).toContain("même entreprise");
-      expect(texte).toContain("Marion avait pris");
+      expect(texte).not.toContain("Marion");
       expect((await ligne(d)).appelEtat).toBe("forcee");
     });
   });
 
   describe("demande `garde_v3` : les options `appel_v4` du périmètre restent contrôlées", () => {
-    it("option d'un AUTRE à l'heure : confirmation exigée, puis l'option passe `forcee`, la demande garde ne change pas", async () => {
+    it("option d'un AUTRE à l'heure : refus ; après l'heure l'option est close, la demande garde ne change pas", async () => {
       const { siren, siret } = nouveauSiret();
       const a = await apporteur({ prenom: "Lucie" });
       const cible = await apporteur({ prenom: "Cible" });
@@ -802,19 +809,18 @@ describe.skipIf(!jetable)("attribution d'une demande appel_v4 sur Postgres réel
         regime: "garde_v3",
         gardeJusquAt: DANS_2H(),
       });
-      const sans = await attribuer({ apporteurId: cible, siret, demandeId: garde });
-      expect(sans).toMatchObject({ ok: false, code: "confirmation_autre_option" });
+      const refus = await attribuer({ apporteurId: cible, siret, demandeId: garde });
+      expect(refus).toMatchObject({ ok: false, code: "option_autre_en_cours" });
       expect(await presentations(siren)).toHaveLength(0);
       expect((await ligne(option)).appelEtat).toBe("option");
-      const avec = await attribuer({
-        apporteurId: cible,
-        siret,
-        demandeId: garde,
-        confirmeAutreOption: true,
+      await prisma.teamMemberDemande.update({
+        where: { id: option },
+        data: { appelJusquAt: IL_Y_A_1H() },
       });
-      expect(avec).toMatchObject({ ok: true });
-      expect((avec as { appel?: unknown }).appel).toBeUndefined();
-      expect((await ligne(option)).appelEtat).toBe("forcee");
+      const apres = await attribuer({ apporteurId: cible, siret, demandeId: garde });
+      expect(apres).toMatchObject({ ok: true });
+      expect((apres as { appel?: unknown }).appel).toBeUndefined();
+      expect(["forcee", "echue"]).toContain((await ligne(option)).appelEtat);
       const g = await ligne(garde);
       expect(g.appelEtat).toBeNull();
       expect(g.repriseAt).toBeNull();
@@ -843,12 +849,7 @@ describe.skipIf(!jetable)("attribution d'une demande appel_v4 sur Postgres réel
         regime: "garde_v3",
         gardeJusquAt: DANS_2H(),
       });
-      const r = await attribuer({
-        apporteurId: cible,
-        siret,
-        demandeId: garde,
-        confirmeAutreOption: true,
-      });
+      const r = await attribuer({ apporteurId: cible, siret, demandeId: garde });
       expect(r).toMatchObject({ ok: false, code: "deja_suivie" });
       expect(await presentations(siren)).toHaveLength(0);
     });
@@ -966,12 +967,12 @@ describe.skipIf(!jetable)("attribution d'une demande appel_v4 sur Postgres réel
         ]);
         const l = await ligne(d);
         if (r.ok) {
-          // L'attribution a gagné, ou elle est passée après la prise (sans confirmation, elle aurait refusé).
+          // L'attribution a gagné (avant la prise ; après elle, l'option de l'autre la refuse).
           expect(l.appelEtat).toBe("forcee");
           expect(n).toBe(0);
           expect(await presentations(siren)).toHaveLength(1);
         } else {
-          expect(r).toMatchObject({ code: "confirmation_autre_option" });
+          expect(r).toMatchObject({ code: "option_autre_en_cours" });
           expect(l.appelEtat).toBe("option");
           expect(n).toBe(1);
           expect(await presentations(siren)).toHaveLength(0);
@@ -979,8 +980,7 @@ describe.skipIf(!jetable)("attribution d'une demande appel_v4 sur Postgres réel
       }
     });
 
-    it("course attribution / contact : un seul gagnant, jamais une réservation ET une attribution", async () => {
-      let reussies = 0;
+    it("course attribution / contact : l'attribution est toujours refusée, le contact passe seul", async () => {
       for (let i = 0; i < 6; i++) {
         const { siren, siret } = nouveauSiret();
         const page = await apporteur();
@@ -993,23 +993,17 @@ describe.skipIf(!jetable)("attribution d'une demande appel_v4 sur Postgres réel
           appelJusquAt: DANS_2H(),
         });
         const [r, n] = await Promise.all([
-          attribuer({ apporteurId: cible, siret, demandeId: d, confirmeAutreOption: true }),
+          attribuer({ apporteurId: cible, siret, demandeId: d }),
           contact(d, page, siren),
         ]);
         const l = await ligne(d);
-        if (r.ok) {
-          reussies += 1;
-          expect(l.appelEtat).toBe("forcee");
-          expect(n).toBe(0);
-          expect(l.appelContactId).toBeNull();
-          expect(await presentations(siren)).toHaveLength(1);
-        } else {
-          expect(r).toMatchObject({ code: "deja_suivie" });
-          expect(l.appelEtat).toBe("contact");
-          expect(n).toBe(1);
-          expect(await presentations(siren)).toHaveLength(0);
-        }
-        expect(emailsAttribuee()).toHaveLength(reussies);
+        // Avant le contact : l'option de l'autre court (refus) ; après : il a parlé à l'entreprise (refus).
+        expect(r.ok).toBe(false);
+        expect(["option_autre_en_cours", "deja_suivie"]).toContain((r as { code?: string }).code);
+        expect(l.appelEtat).toBe("contact");
+        expect(n).toBe(1);
+        expect(await presentations(siren)).toHaveLength(0);
+        expect(emailsAttribuee()).toHaveLength(0);
       }
     });
   });
@@ -1135,7 +1129,6 @@ describe.skipIf(!jetable)("attribution d'une demande appel_v4 sur Postgres réel
             controle: {
               ok: true,
               reference: lue,
-              autreOption: false,
               optionTrouvee: false,
               options: [],
               prises: [],
@@ -1164,6 +1157,123 @@ describe.skipIf(!jetable)("attribution d'une demande appel_v4 sur Postgres réel
       });
       expect(r).toBe("ok");
       expect(essais).toBe(3);
+    });
+  });
+
+  describe("proposition et priorités d'un AUTRE apporteur", () => {
+    it("PROPOSITION faite à un autre (offre pas encore prise) : refus jusqu'à son heure limite, sans nommer personne", async () => {
+      const { siren, siret } = nouveauSiret();
+      const page = await apporteur({ prenom: "Marion" });
+      const cible = await apporteur();
+      const d = await demande({
+        apporteurId: page,
+        siren,
+        siret,
+        gardeJusquAt: DANS_2H(),
+        promesseClientAt: DANS_2H(),
+      });
+      // Depuis la demande, et sans demande liée (l'offre du périmètre est cherchée).
+      for (const e of [
+        { demandeId: d },
+        { personneNom: "Camille Essai", personneEmail: "c@societe-demo.test" },
+      ]) {
+        const r = await attribuer({ apporteurId: cible, siret, ...e });
+        expect(r).toMatchObject({ ok: false, code: "option_autre_en_cours" });
+        expect((r as { message: string }).message).toMatch(RE_REFUS_OPTION);
+        expect((r as { message: string }).message).not.toContain("Marion");
+      }
+      expect((await ligne(d)).repriseAt).toBeNull();
+      expect(await presentations(siren)).toHaveLength(0);
+      // Le titulaire de la proposition lui-même : pas de refus pour cette raison.
+      expect(await attribuer({ apporteurId: page, siret, demandeId: d })).toMatchObject({
+        ok: true,
+      });
+    });
+
+    it("le refus n'empêche pas un autre apporteur de DÉCLARER : sa déclaration clôt la proposition", async () => {
+      const { siren, siret } = nouveauSiret();
+      const page = await apporteur();
+      const declarant = await apporteur();
+      const d = await demande({
+        apporteurId: page,
+        siren,
+        siret,
+        gardeJusquAt: DANS_2H(),
+        promesseClientAt: DANS_2H(),
+      });
+      expect(await attribuer({ apporteurId: declarant, siret, demandeId: d })).toMatchObject({
+        ok: false,
+        code: "option_autre_en_cours",
+      });
+      const p = await import("@/features/apporteurs-reseau/presentations");
+      const r = await p.creerPresentation({
+        apporteurId: declarant,
+        siret,
+        denomination: "Atelier Démo",
+        personneNom: "Camille Essai",
+        personneEmail: "c@societe-demo.test",
+      } as never);
+      expect(r.ok).toBe(true);
+      const l = await ligne(d);
+      expect(l.appelEtat).toBe("close_autre");
+      expect(l.repriseMotif).toBe("autre_declaration");
+    });
+
+    it("priorité de 30 jours d'un autre (réservation terminée, repos) : refus", async () => {
+      const { siren, siret } = nouveauSiret();
+      const autre = await apporteur();
+      const cible = await apporteur();
+      const pr = await prisma.presentationEntreprise.create({
+        data: {
+          apporteurId: autre,
+          siren,
+          statut: "terminee",
+          denomination: "Atelier Démo",
+          personneNom: "x",
+          personneEmail: "x",
+          recueAt: new Date(Date.now() - 70 * 86_400_000),
+        },
+        select: { id: true },
+      });
+      await prisma.presentationEtablissement.create({
+        data: { presentationId: pr.id, siret, entreprise: false },
+      });
+      await prisma.presentationReservation.create({
+        data: {
+          presentationId: pr.id,
+          regle: "rendez_vous",
+          reserveeJusquAt: new Date(Date.now() - 10 * 86_400_000),
+          echueAt: new Date(Date.now() - 10 * 86_400_000),
+        },
+      });
+      const d = await demande({ apporteurId: null, siren, siret });
+      const r = await attribuer({ apporteurId: cible, siret, demandeId: d });
+      expect(r).toMatchObject({ ok: false });
+      expect((await ligne(d)).appelEtat).toBeNull();
+      expect((await presentations(siren)).filter((x) => x.apporteurId === cible)).toHaveLength(0);
+    });
+
+    it("priorité de 15 jours d'un autre (premier rang de file d'attente informé) : refus", async () => {
+      const { siren, siret } = nouveauSiret();
+      const autre = await apporteur();
+      const cible = await apporteur();
+      await prisma.declarationEnAttente.create({
+        data: {
+          presentationId: randomUUID(),
+          apporteurId: autre,
+          siren,
+          siret,
+          cleFile: siret,
+          recueAt: new Date(Date.now() - 20 * 86_400_000),
+          statut: "informee",
+          informeeAt: new Date(Date.now() - 86_400_000),
+          fenetreFinAt: new Date(Date.now() + 14 * 86_400_000),
+        },
+      });
+      const d = await demande({ apporteurId: null, siren, siret });
+      const r = await attribuer({ apporteurId: cible, siret, demandeId: d });
+      expect(r).toMatchObject({ ok: false });
+      expect((await presentations(siren)).filter((x) => x.apporteurId === cible)).toHaveLength(0);
     });
   });
 });

@@ -90,9 +90,19 @@ import {
 } from "./declaration-champs";
 import { annoncerRefus } from "./refus-annonce";
 import { annoncerAttribution } from "./attribution-annonce";
-import { mettreEnAttente } from "./file-attente";
-import { offreOuOptionOuverte, REGIME_APPEL_V4 } from "./option-appel";
-import { priseEnChargeSocieteOccupe, type DbSociete } from "./occupation";
+import { fenetreOuverteParUnAutre, mettreEnAttente } from "./file-attente";
+import {
+  apresClotureAutreDeclaration,
+  cloreDemandesPourAutreDeclaration,
+  estDuTitulaire,
+  lireDemandesAppelOuvertes,
+  MESSAGE_DEMANDE_EN_COURS,
+} from "./cloture-autre-declaration";
+import {
+  perimetreOccupeParPresentation,
+  priseEnChargeSocieteOccupe,
+  type DbSociete,
+} from "./occupation";
 
 // Déplacés dans `reponse-presentation.ts` (module sans `server-only`, atteint par le worker).
 export {
@@ -122,7 +132,12 @@ import {
 
 // ── Signalements avant de répondre ───────────────────────────────────────
 
-export { devisSigneNonFacture, lireSignalements, nomComplet } from "./signalements-presentation";
+export {
+  devisSigneNonFacture,
+  lireSignalements,
+  nomComplet,
+  signalementDejaConnue,
+} from "./signalements-presentation";
 export type { Signalement } from "./signalements-presentation";
 import { nomComplet, type Signalement } from "./signalements-presentation";
 
@@ -140,6 +155,25 @@ function suffixePosterieur(d: Date | undefined): string {
   return ` — postérieur à la transmission du ${jj} : inopposable (avenant Demandes reçues par votre page)`;
 }
 
+/** « Demande reçue le 12 décembre 2026 à 9 h 30 », heure de Paris. */
+export function demandeRecueLe(d: Date): string {
+  const o: Record<string, string> = {};
+  for (const p of new Intl.DateTimeFormat("fr-FR", {
+    timeZone: "Europe/Paris",
+    hour: "numeric",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(d))
+    o[p.type] = p.value;
+  const heure = `${Number(o["hour"])} h${o["minute"] === "00" ? "" : ` ${o["minute"]}`}`;
+  return `Demande reçue le ${dateCourte(d)} à ${heure}`;
+}
+
+/** Réception `appel_v4` : l'élément est postérieur, l'équipe juge (jamais « déjà connue » d'office). */
+function suffixeReception(d: Date): string {
+  return ` — postérieur à la demande, à juger. ${demandeRecueLe(d)}`;
+}
+
 export function libelleSignalement(s: Signalement): string {
   switch (s.type) {
     case "deja_presentee":
@@ -147,10 +181,15 @@ export function libelleSignalement(s: Signalement): string {
         ? `Déjà présentée par ${s.apporteur} (en attente de réponse)`
         : `Déjà présentée par ${s.apporteur}, protégée${s.jusquAu ? ` jusqu'au ${dateCourte(s.jusquAu)}` : ""}`;
     case "facture_recente":
+      if (s.demandeRecueLe)
+        return `${s.nombre} facture(s) émise(s)${suffixeReception(s.demandeRecueLe)}`;
       return `Déjà cliente : ${s.nombre} facture(s) ces 24 derniers mois${suffixePosterieur(s.posterieureA)}`;
     case "devis_recent":
+      if (s.demandeRecueLe) return `${s.nombre} devis émis${suffixeReception(s.demandeRecueLe)}`;
       return `${s.nombre} devis émis ces 6 derniers mois${suffixePosterieur(s.posterieurA)}`;
     case "devis_signe_non_facture":
+      if (s.demandeRecueLe)
+        return `${s.nombre} devis signé(s) pas encore entièrement facturé(s)${suffixeReception(s.demandeRecueLe)}`;
       return `${s.nombre} devis signé(s) pas encore entièrement facturé(s)`;
   }
 }
@@ -248,7 +287,7 @@ async function avenantEnregistreDe(apporteurId: string): Promise<unknown> {
 
 /** Pourquoi une déclaration est refusée avant d'être écrite (les messages s'adressent à l'apporteur). */
 export type MotifRefusApporteur =
-  "doublon" | "date_nouveau_contact" | "apres_terme" | "coordonnees_apporteur";
+  "doublon" | "date_nouveau_contact" | "apres_terme" | "coordonnees_apporteur" | "demande_en_cours";
 
 export const MESSAGE_DOUBLON_CONSOLE =
   "Cet apporteur a déjà présenté cette entreprise : elle est encore en cours.";
@@ -524,17 +563,16 @@ export async function creerPresentation(
         maintenant,
       });
       if (refus) return { refus: refus.refus, motif: refus.motif };
-      // Régime « appel_v4 » : une offre ou une option ouverte sur le périmètre l'occupe pour TOUS, y compris pour le
-      // titulaire de l'option (aucune exception par apporteur). Même texte neutre que le doublon : on ne nomme personne.
-      if (
-        await offreOuOptionOuverte(tx, {
-          siren,
-          siret: moi.entreprise ? null : siret,
-          regimes: [REGIME_APPEL_V4],
-          maintenant,
-        })
-      )
-        return { refus: MESSAGE_DOUBLON_CONSOLE, motif: "doublon" };
+      // Régime « appel_v4 » : une proposition ou une option ouverte sur le périmètre refuse son TITULAIRE (il est renvoyé
+      // à sa demande). Un AUTRE apporteur déclare normalement ; si sa déclaration réserve l'entreprise, la demande du
+      // titulaire est close plus bas, dans cette transaction et sous ce verrou. On ne nomme personne.
+      const demandesAppel = await lireDemandesAppelOuvertes(tx, {
+        siren,
+        siret: moi.entreprise ? null : siret,
+        maintenant,
+      });
+      if (demandesAppel.some((d) => d.bloquante && estDuTitulaire(d, s.apporteurId)))
+        return { refus: MESSAGE_DEMANDE_EN_COURS, motif: "demande_en_cours" };
       // Art. 3.5 : une entreprise prise en charge par la Société, À LA DATE DE RÉCEPTION, met
       // l'apporteur en file d'attente. La déclaration naît écartée (`deja_connue`) et en file : elle
       // ne réserve rien, ne peut être payée par aucun chemin (commissions, confirmation tacite,
@@ -577,7 +615,34 @@ export async function creerPresentation(
       // table absente) : la transaction s'annule et la création échoue, jamais de repli silencieux
       // vers l'ancienne règle.
       if (regle !== null) await enregistrerReservation(c.id, finReservation(recueAt), tx, regle);
-      return c;
+      // `appel_v4` : la déclaration d'un autre RÉSERVE-t-elle l'entreprise ? Oui si aucune présentation d'un autre
+      // apporteur ne retient le périmètre à la réception et si aucun premier rang de file d'attente d'un autre n'a ses
+      // quinze jours. Alors les demandes ouvertes d'un autre titulaire sont closes, dans cette transaction.
+      const aClore = demandesAppel.filter((d) => !estDuTitulaire(d, s.apporteurId));
+      if (aClore.length === 0) return c;
+      const perimetre = { siren, siret, entreprise: entiere };
+      const reserve =
+        !(await perimetreOccupeParPresentation(
+          tx as unknown as Parameters<typeof perimetreOccupeParPresentation>[0],
+          perimetre,
+          recueAt,
+          {
+            saufApporteurId: s.apporteurId,
+          },
+        )) &&
+        !(await fenetreOuverteParUnAutre(
+          { siren, apporteurId: s.apporteurId },
+          moi,
+          recueAt,
+          tx as never,
+        ));
+      if (!reserve) return c;
+      const closes = await cloreDemandesPourAutreDeclaration(tx, {
+        ouvertes: aClore,
+        apporteurId: s.apporteurId,
+        recueAt,
+      });
+      return { ...c, closes };
     }, OPTIONS_SERIALIZABLE),
   ).catch((e: unknown) => {
     if (e instanceof ConflitSerialisationError) return "conflit" as const;
@@ -590,6 +655,10 @@ export async function creerPresentation(
   }
   // Ne lève jamais : la présentation est déjà écrite.
   await enregistrerConstat(cree.id, constat, maintenant);
+  // `appel_v4` : demandes d'autres titulaires closes par cette déclaration. Trace après la transaction, jamais
+  // bloquante ; l'espace du titulaire dit « Cette demande n'est plus disponible. », sans nom ni cause.
+  if ("closes" in cree && cree.closes && cree.closes.length > 0)
+    await apresClotureAutreDeclaration(cree.closes);
   // Lien de réservation personnel : code posé APRÈS la création, hors transaction et hors verrou (aucune règle de
   // déclaration n'en dépend). Éteint : rien. Colonne absente ou toute erreur : la déclaration reste créée.
   if (lienReservationActif() && !("attente" in cree && cree.attente)) {

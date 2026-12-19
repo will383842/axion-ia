@@ -52,19 +52,12 @@ export function AffecterDeForce({
   const [email, setEmail] = useState(personneEmail ?? "");
   const [motif, setMotif] = useState("");
   const [confirme, setConfirme] = useState(false);
-  // « Un autre a pris cette demande » : après l'avertissement, le même bouton confirme.
-  const [autreConfirme, setAutreConfirme] = useState(false);
   const resultat = useRef<HTMLDivElement>(null);
   // La confirmation ne vaut que pour la réponse qui l'a demandée : chaque nouvelle réponse la remet à zéro.
   const [etatVu, setEtatVu] = useState(etat);
   if (etat !== etatVu) {
     setEtatVu(etat);
-    const autreOption =
-      etat.etat === "erreur" && "code" in etat && etat.code === "confirmation_autre_option";
-    // La confirmation « même entreprise » a déjà été jugée par le serveur quand il demande ensuite celle de
-    // l'autre option : la lâcher ferait revenir la première question, et les deux ne finiraient jamais.
-    if (!autreOption) setConfirme(false);
-    setAutreConfirme(autreOption);
+    setConfirme(false);
   }
   // Le résultat est annoncé et reçoit le focus : l'envoi ne laisse pas la personne devant un écran muet.
   useEffect(() => {
@@ -81,7 +74,6 @@ export function AffecterDeForce({
         className="mt-[var(--space-admin-2)] grid max-w-xl gap-[var(--space-admin-2)]"
       >
         {demandeId ? <input type="hidden" name="demandeId" value={demandeId} /> : null}
-        {autreConfirme ? <input type="hidden" name="confirmeAutreOption" value="oui" /> : null}
         {confirme && !demandeConfirmation ? (
           <input type="hidden" name="confirmeMemeEntreprise" value="oui" />
         ) : null}
@@ -95,7 +87,6 @@ export function AffecterDeForce({
             onChange={(ev) => {
               setCollab(ev.target.value);
               setConfirme(false);
-              setAutreConfirme(false);
             }}
             className="admin-input"
           >
@@ -120,7 +111,6 @@ export function AffecterDeForce({
             onChange={(ev) => {
               setSiretSaisi(ev.target.value);
               setConfirme(false);
-              setAutreConfirme(false);
             }}
             className="admin-input"
           />
@@ -186,11 +176,7 @@ export function AffecterDeForce({
         ) : null}
         <div>
           <button type="submit" disabled={enCours} className="admin-button-cta min-h-11">
-            {enCours
-              ? "Un instant…"
-              : autreConfirme
-                ? "Oui, attribuer quand même"
-                : "Attribuer l'entreprise"}
+            {enCours ? "Un instant…" : "Attribuer l'entreprise"}
           </button>
         </div>
         <div

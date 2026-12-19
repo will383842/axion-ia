@@ -453,6 +453,16 @@ export function optionsFenetre(
   return { ignorerEnregistreesApres: fenetre.ouverteAt };
 }
 
+/**
+ * Borne basse de la prise d'un rendez-vous : la saisie, ou la réception de la demande `appel_v4` si elle est lisible
+ * et ANTÉRIEURE (jamais une borne plus tardive que la saisie). Toute date illisible laisse la saisie.
+ */
+function debutDePrise(recueAt: Date, reception: Date | null | undefined): number {
+  const saisie = recueAt.getTime();
+  const r = reception instanceof Date ? reception.getTime() : Number.NaN;
+  return Number.isFinite(r) && r < saisie ? r : saisie;
+}
+
 export type MotifRendezVousRefuse =
   | "pris_avant_saisie"
   | "pris_apres_reservation"
@@ -496,11 +506,18 @@ export function rendezVousRecevable(e: {
    * Absent : comportement inchangé.
    */
   modeReservation?: boolean;
+  /**
+   * Réception de la demande `appel_v4` d'où est NÉE cette présentation, par un contact déclaré à temps
+   * (`lireReceptionsAppel`). Ne change QUE la borne basse de la prise : un rendez-vous pris à partir de la
+   * réception compte comme pris pendant la réservation. Absente ou illisible : comportement inchangé.
+   */
+  receptionDemandeAppel?: Date | null;
   maintenant: Date;
 }): { ok: true } | { ok: false; motif: MotifRendezVousRefuse } {
   const pris = e.prisAt.getTime();
+  const debut = debutDePrise(e.recueAt, e.receptionDemandeAppel);
   if (e.modeReservation === true) {
-    if (!(pris >= e.recueAt.getTime())) {
+    if (!(pris >= debut)) {
       // Même levée que E9b : saisie ET prise dans la fenêtre de page. La réservation suffit alors
       // (contrat 2.11), sans condition de tenue.
       const f = e.fenetrePage;
@@ -518,7 +535,7 @@ export function rendezVousRecevable(e: {
       return { ok: false, motif: "pris_apres_reservation" };
     return { ok: true };
   }
-  if (!(pris >= e.recueAt.getTime())) {
+  if (!(pris >= debut)) {
     const f = e.fenetrePage;
     const recue = e.recueAt.getTime();
     if (
