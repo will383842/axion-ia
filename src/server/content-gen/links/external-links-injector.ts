@@ -11,6 +11,7 @@
 
 import type { GeneratorBaseInput } from "../generators/types";
 import { selectExternalLinks } from "@/data/external-links/helpers";
+import { sujetPorteSurFormation } from "@/data/external-links/hors-sujet-formation";
 import { buildExternalLinksPromptSection } from "@/data/external-links/helpers";
 import type { ExternalLink, ExternalLinkAuthority } from "@/data/external-links/types";
 
@@ -80,6 +81,7 @@ export function injectExternalLinks(
     ...(opts.excludeIds ? { excludeIds: opts.excludeIds } : {}),
     language: "fr",
     rotationMode: "round_robin",
+    ...(sujetPorteSurFormation(subject) ? { autoriserFinancementFormation: true } : {}),
   });
 
   return {
