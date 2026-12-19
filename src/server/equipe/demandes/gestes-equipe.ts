@@ -59,6 +59,7 @@ export type CodeRefusGeste =
   | "deja_reprise"
   // SIRET
   | "siret_invalide"
+  | "autre_entreprise"
   | "siret_deja_pose"
   | "demande_engagee"
   | "autre_demande"
@@ -82,6 +83,7 @@ export const MESSAGES_GESTES: Readonly<Record<CodeRefusGeste | "erreur", string>
   client_deja_rappele: "Le client a déjà été rappelé : la demande ne peut pas être reprise.",
   deja_reprise: "Cette demande a déjà été reprise.",
   siret_invalide: "Ce SIRET n'est pas valable. Il doit avoir 14 chiffres.",
+  autre_entreprise: "Ce SIRET n'appartient pas à l'entreprise de la demande.",
   siret_deja_pose: "Cette demande a déjà un SIRET.",
   demande_engagee:
     "Cette demande est déjà suivie (offre, option ou présentation) : le SIRET ne peut plus y être ajouté.",
@@ -307,6 +309,7 @@ export async function reprendreDemandeAppel(
 
   let memberId: string;
   let priseEnCharge: boolean;
+  let sansEntreprise = false;
   let refusPec: string | null = null;
   try {
     const sorti = await executer(d, demandeId, [], async (tx, maintenant, siren) => {
@@ -346,11 +349,12 @@ export async function reprendreDemandeAppel(
         pec = res.ok;
         motif = res.ok ? null : res.motif;
       }
-      return { memberId: l.memberId, pec, motif };
+      return { memberId: l.memberId, pec, motif, sansEntreprise: siren === null };
     });
     memberId = sorti.memberId;
     priseEnCharge = sorti.pec;
     refusPec = sorti.motif;
+    sansEntreprise = sorti.sansEntreprise;
   } catch (err) {
     return enRefus(err);
   }
@@ -365,7 +369,9 @@ export async function reprendreDemandeAppel(
     priseEnCharge,
     message: priseEnCharge
       ? "Demande reprise. L'entreprise est maintenant suivie par Axion-IA.com."
-      : "Demande reprise. L'entreprise n'a pas pu être mise en suivi : elle est déjà réservée ou suivie.",
+      : sansEntreprise
+        ? "Demande reprise. Aucune entreprise identifiée : ajoutez le SIRET."
+        : "Demande reprise. L'entreprise n'a pas pu être mise en suivi : elle est déjà réservée ou suivie.",
   };
 }
 
@@ -399,7 +405,8 @@ export async function completerSiret(
           return { memberId: l.memberId, deja: true as const };
         if (l.siret !== null) throw new Refus("siret_deja_pose");
         // Un SIRET d'une autre entreprise que celle de la demande n'est jamais ajouté.
-        if (sirenDemande !== null && sirenDemande !== sirenNeuf) throw new Refus("siret_invalide");
+        if (sirenDemande !== null && sirenDemande !== sirenNeuf)
+          throw new Refus("autre_entreprise");
         // Une option, une offre ou une présentation déjà là : on n'y touche pas.
         if (
           l.presentationId !== null ||
@@ -438,14 +445,19 @@ export async function completerSiret(
           )
         )
           throw new Refus("deja_suivie");
+        // La colonne `siren`, si elle est vide, est écrite dans le MÊME updateMany ; un SIREN différent n'est jamais
+        // remplacé (la condition l'exclut, et le refus `autre_entreprise` est levé plus haut).
         const r = await tx.teamMemberDemande.updateMany({
           where: {
             id: demandeId,
             siret: null,
             presentationId: null,
-            OR: [{ appelEtat: null }, { appelEtat: { notIn: ETATS_OCCUPANTS } }],
+            AND: [
+              { OR: [{ appelEtat: null }, { appelEtat: { notIn: ETATS_OCCUPANTS } }] },
+              { OR: [{ siren: null }, { siren: sirenNeuf }] },
+            ],
           },
-          data: { siret, siretOrigine: ORIGINE_SIRET_EQUIPE },
+          data: { siret, siretOrigine: ORIGINE_SIRET_EQUIPE, siren: sirenNeuf },
         });
         if (r.count !== 1) throw new Refus("conflit");
         return { memberId: l.memberId, deja: false as const };
@@ -482,7 +494,12 @@ export async function exclureDesRelances(
   try {
     const sorti = await executer(d, demandeId, [], async (tx, maintenant) => {
       const l = await lireDemandeVivante(tx, demandeId);
-      if (l.campagneExclueAt !== null) throw new Refus("deja_exclue");
+      if (l.campagneExclueAt !== null) {
+        // Même motif « equipe » : l'état voulu est atteint, le geste rejoué ne change rien.
+        if (l.campagneExclueMotif === MOTIF_EXCLUSION_EQUIPE)
+          return { memberId: l.memberId, deja: true as const };
+        throw new Refus("deja_exclue");
+      }
       const r = await tx.teamMemberDemande.updateMany({
         where: { id: demandeId, campagneExclueAt: null },
         data: {
@@ -492,9 +509,11 @@ export async function exclureDesRelances(
         },
       });
       if (r.count !== 1) throw new Refus("deja_exclue");
-      return { memberId: l.memberId };
+      return { memberId: l.memberId, deja: false as const };
     });
     memberId = sorti.memberId;
+    if (sorti.deja)
+      return { ok: true, deja: true, message: "Cette demande est déjà retirée des relances." };
   } catch (err) {
     return enRefus(err);
   }

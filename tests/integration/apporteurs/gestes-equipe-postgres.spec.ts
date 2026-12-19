@@ -275,6 +275,18 @@ describe.skipIf(!jetable)("gestes de l'équipe sur Postgres réel", () => {
     expect(x.revalider).not.toHaveBeenCalled();
   });
 
+  it("reprise sans entreprise identifiée : message exact, aucune prise en charge, rien d'autre écrit", async () => {
+    const { id } = await semer({ siren: null, siret: null });
+    const r = await g.reprendreDemandeAppel({ demandeId: id }, deps().d, chemin);
+    expect(r).toEqual({
+      ok: true,
+      priseEnCharge: false,
+      message: "Demande reprise. Aucune entreprise identifiée : ajoutez le SIRET.",
+    });
+    expect((await lire(id)).repriseAt).not.toBeNull();
+    expect(await traces(id, "demande.prise_en_charge_refusee")).toHaveLength(0);
+  });
+
   it("reprise : soumission effacée = refus, rien d'écrit", async () => {
     const { id } = await semer({ supprimee: true });
     expect(await g.reprendreDemandeAppel({ demandeId: id }, deps().d, chemin)).toMatchObject({
@@ -394,7 +406,7 @@ describe.skipIf(!jetable)("gestes de l'équipe sur Postgres réel", () => {
     expect(x2.revalider).not.toHaveBeenCalled();
   });
 
-  it("SIRET : forme ou clé fausse, ou autre entreprise = siret_invalide", async () => {
+  it("SIRET : forme ou clé fausse = siret_invalide, autre entreprise = autre_entreprise", async () => {
     const { id, siren } = await semer();
     const x = deps();
     for (const faux of [
@@ -410,11 +422,110 @@ describe.skipIf(!jetable)("gestes de l'équipe sur Postgres réel", () => {
         expect(r).toMatchObject({ ok: false, code: "siret_invalide" });
     }
     const autreSiren = nouveauSiren();
-    expect(
-      await g.completerSiret({ demandeId: id, siret: siretDe(autreSiren) }, x.d, chemin),
-    ).toMatchObject({ ok: false, code: "siret_invalide" });
     expect((await lire(id)).siret).toBeNull();
     expect(x.revalider).not.toHaveBeenCalled();
+    // Un SIRET valide mais d'une autre entreprise : code et texte dédiés, le SIREN en place n'est jamais remplacé.
+    const autre = await g.completerSiret(
+      { demandeId: id, siret: siretDe(autreSiren) },
+      x.d,
+      chemin,
+    );
+    expect(autre).toEqual({
+      ok: false,
+      code: "autre_entreprise",
+      message: "Ce SIRET n'appartient pas à l'entreprise de la demande.",
+    });
+    const l = await lire(id);
+    expect(l.siret).toBeNull();
+    expect(l.siren).toBe(siren);
+    expect(x.revalider).not.toHaveBeenCalled();
+  });
+
+  it("SIRET : la colonne siren, vide, est écrite dans le même geste", async () => {
+    const { id } = await semer({ siren: null, siret: null });
+    const siren = nouveauSiren();
+    const siret = siretDe(siren);
+    expect(await g.completerSiret({ demandeId: id, siret }, deps().d, chemin)).toMatchObject({
+      ok: true,
+    });
+    const l = await lire(id);
+    expect(l.siret).toBe(siret);
+    expect(l.siren).toBe(siren);
+    expect(l.siretOrigine).toBe("equipe");
+  });
+
+  it("SIRET sans SIREN : une option d'un autre apporteur sur l'entreprise entière = refus, rien d'écrit", async () => {
+    const siren = nouveauSiren();
+    // Option posée sur l'entreprise (sans SIRET), par une autre demande.
+    await semer({ siren, siret: null, etat: "option" });
+    const cible = await semer({ siren: null, siret: null });
+    const x = deps();
+    expect(
+      await g.completerSiret({ demandeId: cible.id, siret: siretDe(siren) }, x.d, chemin),
+    ).toMatchObject({ ok: false, code: "autre_demande" });
+    const l = await lire(cible.id);
+    expect(l.siret).toBeNull();
+    expect(l.siren).toBeNull();
+    expect(x.revalider).not.toHaveBeenCalled();
+  });
+
+  it("SIRET sans SIREN : une réservation vivante d'un autre apporteur sur ce SIREN = refus, rien d'écrit", async () => {
+    const siren = nouveauSiren();
+    const app = randomUUID();
+    apporteurs.push(app);
+    await prisma.apporteurReseau.create({
+      data: {
+        id: app,
+        statut: "signe",
+        prenom: "x",
+        nom: "x",
+        email: `${TAG}-${app}@example.invalid`,
+        emailHash: `${TAG}-${app}`.padEnd(64, "0").slice(0, 64),
+        siren: null,
+      },
+    });
+    const pres = await prisma.presentationEntreprise.create({
+      data: {
+        apporteurId: app,
+        siren,
+        denomination: "Société d'essai",
+        personneNom: "x",
+        personneEmail: "x",
+        recueAt: T0,
+        statut: "reservee",
+        protegeeJusquAt: null,
+      },
+    });
+    await prisma.presentationReservation.create({
+      data: {
+        presentationId: pres.id,
+        regle: "rendez_vous",
+        reserveeJusquAt: new Date(T0.getTime() + 30 * 86_400_000),
+      },
+    });
+    const cible = await semer({ siren: null, siret: null });
+    const x = deps();
+    try {
+      expect(
+        await g.completerSiret({ demandeId: cible.id, siret: siretDe(siren) }, x.d, chemin),
+      ).toMatchObject({ ok: false, code: "deja_suivie" });
+      const l = await lire(cible.id);
+      expect(l.siret).toBeNull();
+      expect(l.siren).toBeNull();
+      expect(x.revalider).not.toHaveBeenCalled();
+    } finally {
+      await prisma.presentationReservation.deleteMany({ where: { presentationId: pres.id } });
+    }
+  });
+
+  it("SIRET : un autre établissement du même SIREN, sans option sur celui-ci, est accepté (aucune contrainte d'unicité touchée)", async () => {
+    const siren = nouveauSiren();
+    await semer({ siren, siret: siretDe(siren, "0002"), etat: "option" });
+    const cible = await semer({ siren: null, siret: null });
+    expect(
+      await g.completerSiret({ demandeId: cible.id, siret: siretDe(siren) }, deps().d, chemin),
+    ).toMatchObject({ ok: true });
+    expect((await lire(cible.id)).siren).toBe(siren);
   });
 
   it("SIRET : déjà posé par la ligne = siret_deja_pose", async () => {
@@ -567,14 +678,14 @@ describe.skipIf(!jetable)("gestes de l'équipe sur Postgres réel", () => {
     expect(await prisma.emailOpposition.count()).toBe(oppositionsAvant);
     expect(await traces(id, "demande.exclue_des_relances")).toHaveLength(1);
     expect(x.revalider).toHaveBeenCalledTimes(1);
-    // Double envoi : refus net, aucune réécriture.
+    // Double envoi (même motif « equipe ») : succès « déjà fait », aucune réécriture.
     const x2 = deps();
     const r = await g.exclureDesRelances(
       { demandeId: id },
       { ...x2.d, maintenant: () => new Date(T0.getTime() + 5000) },
       chemin,
     );
-    expect(r).toMatchObject({ ok: false, code: "deja_exclue" });
+    expect(r).toMatchObject({ ok: true, deja: true });
     expect((await lire(id)).campagneExclueAt?.toISOString()).toBe(T0.toISOString());
     expect(await traces(id, "demande.exclue_des_relances")).toHaveLength(1);
     expect(x2.revalider).not.toHaveBeenCalled();
@@ -604,16 +715,17 @@ describe.skipIf(!jetable)("gestes de l'équipe sur Postgres réel", () => {
     );
   });
 
-  it("deux exclusions en même temps : une seule écrit", async () => {
+  it("deux exclusions en même temps : une seule écrit, l'autre est un rejeu sans effet", async () => {
     const { id } = await semer();
     const rs = await Promise.all([
       g.exclureDesRelances({ demandeId: id }, deps().d, chemin),
       g.exclureDesRelances({ demandeId: id }, deps().d, chemin),
     ]);
-    expect(rs.filter((r) => r.ok)).toHaveLength(1);
-    expect(rs.find((r) => !r.ok)).toMatchObject({
-      code: expect.stringMatching(/^(deja_exclue|conflit)$/),
-    });
+    // Le second passage trouve l'état voulu : succès « déjà fait » (ou conflit de sérialisation, rien d'écrit).
+    expect(rs.filter((r) => r.ok && r.deja !== true)).toHaveLength(1);
+    for (const r of rs) {
+      if (!r.ok) expect(r.code).toBe("conflit");
+    }
     expect(await traces(id, "demande.exclue_des_relances")).toHaveLength(1);
   });
 });
