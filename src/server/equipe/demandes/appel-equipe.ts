@@ -152,6 +152,8 @@ interface DemandeLue {
   issue: string;
   campagneExclueAt: Date | null;
   campagneExclueMotif: string | null;
+  /** La ligne que la demande retient comme contact : celle qu'un examen peut viser. */
+  appelContactId?: string | null;
 }
 interface LigneLue {
   id: string;
@@ -364,6 +366,7 @@ async function verrouiller(tx: TxAppel, demandeId: string): Promise<DemandeLue> 
       issue: true,
       campagneExclueAt: true,
       campagneExclueMotif: true,
+      appelContactId: true,
     },
   });
   if (!dem) throw new Refus("introuvable");
@@ -477,6 +480,12 @@ export async function enregistrerAppel(
               campagneExcluePar: a.s.userId,
             },
           });
+        } else if (dem.campagneExclueMotif === "equipe") {
+          // Écartée par un geste de l'équipe : l'opposition prime et devient le motif (date et auteur gardés).
+          await tx.teamMemberDemande.updateMany({
+            where: { id: e.demandeId, campagneExclueMotif: "equipe" },
+            data: { campagneExclueMotif: "opposition" },
+          });
         } else {
           // Déjà écartée pour un autre motif : on le garde tel quel (jamais écrasé) et la trace le nomme.
           motifAncien = motifFerme(dem.campagneExclueMotif);
@@ -561,6 +570,15 @@ export async function corrigerLigne(
       if (!ancienne || ancienne.demandeId !== e.demandeId) throw new Refus("introuvable");
       if (ancienne.auteur !== "societe") throw new Refus("ligne_non_corrigeable");
       if (ancienne.controle === CONTROLE_EN_EXAMEN) throw new Refus("examen_en_cours");
+      // La ligne de contact de la demande est en examen : aucune correction n'est écrite pendant ce temps, quelle que
+      // soit la ligne visée (relue sous le verrou de la demande).
+      if (dem.appelContactId && dem.appelContactId !== idLigne.data) {
+        const contact = await tx.teamMemberDemandeAppel.findUnique({
+          where: { id: dem.appelContactId },
+          select: { id: true, demandeId: true, controle: true, controleAt: true, auteur: true },
+        });
+        if (contact?.controle === CONTROLE_EN_EXAMEN) throw new Refus("examen_en_cours");
+      }
       // Une ligne déjà examinée (non retenue, ou maintenue après examen) ne se corrige plus.
       if (ancienne.controle !== "coherent" || ancienne.controleAt != null)
         throw new Refus("examen_clos");

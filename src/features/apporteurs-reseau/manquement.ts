@@ -39,6 +39,7 @@ import {
 } from "./commissions";
 import { aVirerPartielCents } from "./autofacture-donnees";
 import { envoyerEmailArgent } from "./envoi-argent";
+import { etatExamenPresentations, examenDisponible } from "./examen-commission";
 import { enregistrerReprise, PREFIXE_PALIER_REPRISE } from "./resiliation";
 import { MESSAGE_VAUT_ECHANGE, presentationNeeDUneAcceptation } from "./offre-acceptee";
 import { signalerErreurReseau } from "./signaler";
@@ -46,6 +47,9 @@ import { signalerErreurReseau } from "./signaler";
 export const FAITS_MIN = 10;
 export const FAITS_MAX = 1500;
 const ACTION = "presentation_entreprise.manquement";
+/** Libellé de période d'un avoir issu de la suite d'un appel non retenu : neutre, il ne dit pas pourquoi. */
+export const libelleAvoirNeutre = (jour: Date): string =>
+  `régularisation de l'autofacture au ${dateFr(jour)}`;
 const MODIFIABLES = ["a_qualifier", "due", "en_attente_vigilance"] as const;
 
 export interface BilanManquement {
@@ -499,13 +503,18 @@ export async function regenererAvoirsSansPiece(maintenant: Date = new Date()): P
       const origine = origineId
         ? await prisma.commissionApporteur.findUnique({
             where: { id: origineId },
-            select: { autofactureEmiseAt: true },
+            select: { autofactureEmiseAt: true, presentationId: true },
           })
         : null;
+      // Un avoir né d'un appel non retenu garde son libellé NEUTRAL à la régénération (jamais celui du manquement).
+      const neutre = await avoirDeAppelNonRetenu(origine?.presentationId ?? null);
+      const jourAvoir = l.autofactureEmiseAt ?? maintenant;
       const pdf = await genererPdfAutofacture({
         apporteurId: l.apporteurId,
         numero,
-        periodeLibelle: `annulation pour manquement au ${dateFr(l.autofactureEmiseAt ?? maintenant)} (art. 4.5 bis)`,
+        periodeLibelle: neutre
+          ? libelleAvoirNeutre(jourAvoir)
+          : `annulation pour manquement au ${dateFr(jourAvoir)} (art. 4.5 bis)`,
         commissionIds: [l.id],
         totalCents: Math.abs(l.montantCents ?? 0),
         maintenant: l.autofactureEmiseAt ?? maintenant,
@@ -535,6 +544,27 @@ export async function regenererAvoirsSansPiece(maintenant: Date = new Date()): P
     }
   }
   return n;
+}
+
+/**
+ * Vrai si l'avoir de cette présentation vient de la suite d'un appel non retenu : la présentation est déduite « non
+ * retenue » ET aucun manquement n'y est constaté (un manquement constaté d'abord garde son libellé propre). Dans le
+ * doute (lecture impossible), faux : le libellé d'origine du manquement est le seul connu.
+ */
+async function avoirDeAppelNonRetenu(presentationId: string | null): Promise<boolean> {
+  if (!presentationId) return false;
+  try {
+    if (!(await examenDisponible())) return false;
+    const etat = await etatExamenPresentations(prisma, [presentationId]);
+    if (!etat.nonRetenues.has(presentationId)) return false;
+    const manquement = await prisma.activityLog.findFirst({
+      where: { action: ACTION, targetType: "presentation_entreprise", targetId: presentationId },
+      select: { id: true },
+    });
+    return manquement === null;
+  } catch {
+    return false;
+  }
 }
 
 async function alerterAvoirSansPiece(apporteurId: string, numero: string, maintenant: Date) {

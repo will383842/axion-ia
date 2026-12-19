@@ -85,6 +85,21 @@ describe("décision « à attribuer »", () => {
     );
   });
 
+  it("un candidat UNIQUE (commande bloquée par un contrôle) : choisi sans écarté, ou « aucun » motivé", async () => {
+    d.ligne = { candidats: ["p1"], decideeAt: null };
+    expect(await deciderAttribution("f1", "p1", "admin")).toMatchObject({ ok: true, ecartes: [] });
+    d.ligne = { candidats: ["p1"], decideeAt: null };
+    expect(
+      await deciderAttribution(
+        "f1",
+        null,
+        "admin",
+        new Date(),
+        "Devis antérieur à la déclaration.",
+      ),
+    ).toMatchObject({ ok: true, ecartes: ["p1"] });
+  });
+
   it("une présentation NON candidate est refusée ; une commande déjà décidée aussi", async () => {
     expect((await deciderAttribution("f1", "p9", "admin")).ok).toBe(false);
     d.ligne = { candidats: ["p1"], decideeAt: new Date() };

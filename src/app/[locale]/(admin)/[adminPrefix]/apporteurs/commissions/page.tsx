@@ -58,6 +58,12 @@ import { relanceAttributionDue } from "@/features/apporteurs-reseau/etablissemen
 import { peutEngager } from "@/server/auth/habilitations";
 import { ouvrirRibAVirerAction } from "@/features/apporteurs-reseau/actions-commissions";
 import { changementIbanActif } from "@/features/apporteurs-reseau/interrupteur-changement-iban";
+import {
+  lireVersementsEnExamen,
+  phraseLimite,
+  TEXTES_VERSEMENT_EN_EXAMEN as T_EXAMEN,
+  type VersementEnExamen,
+} from "@/features/apporteurs-reseau/versements-en-examen";
 import { enrichirVirements } from "@/features/apporteurs-reseau/virement-compte";
 import { gardePage } from "@/server/auth/garde-page";
 import { cleDeFile } from "@/server/admin/apporteurs-compteurs-a-traiter";
@@ -115,6 +121,29 @@ const ACTIVITE: Record<string, string> = {
  * Objectif de virement (2 jours ouvrés, sans pénalité : ORANGE s'il est dépassé, jamais rouge) et
  * échéance ferme de 30 jours (ROUGE seulement une fois dépassée).
  */
+/**
+ * Un virement qui attend la fin d'un examen d'appel : la phrase, le lien vers la demande, et, à 7 jours ou moins de
+ * la date limite de virement, le rappel daté. Lecture seule : ni alerte ni e-mail.
+ */
+function AttenteExamen({ x, base }: { x: VersementEnExamen | undefined; base: string }) {
+  if (!x) return null;
+  const limite = phraseLimite(x);
+  const cheminDemande = base.replace(/\/apporteurs\/commissions$/, "/collaborateurs/demandes");
+  return (
+    <div className="text-[length:var(--text-admin-sm)]">
+      <p>{T_EXAMEN.ligne}</p>
+      {x.demandeIds.map((id, i) => (
+        <p key={id}>
+          <Link href={`${cheminDemande}/${id}`} className="font-medium underline">
+            {T_EXAMEN.lien(i + 1, x.demandeIds.length)}
+          </Link>
+        </p>
+      ))}
+      {limite ? <p className="font-semibold">{limite}</p> : null}
+    </div>
+  );
+}
+
 function Echeances({
   emission,
   maintenant,
@@ -213,10 +242,21 @@ export default async function CommissionsApporteursPage({ params, searchParams }
   const onglet = ONGLETS.find((o) => o.cle === statutLu)?.cle ?? ongletDefaut;
   const pages = Math.max(1, Math.ceil(comptes[onglet] / COMMISSIONS_PAR_PAGE));
   const page = Math.min(pages, Math.max(1, Number.parseInt(sp.page ?? "1", 10) || 1));
-  const [lignes, virements] = await Promise.all([
+  const [lignes, virements, enExamen] = await Promise.all([
     lireCommissions(onglet, page),
     lireVirementsAFaire(),
+    // Lecture seule d'affichage : une panne ne casse jamais la page (elle s'affiche comme sans examen).
+    lireVersementsEnExamen(maintenant).catch((err: unknown) => {
+      Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+        tags: { action: "commissions-versements-en-examen" },
+      });
+      return [] as VersementEnExamen[];
+    }),
   ]);
+  const enExamenParNumero = new Map(enExamen.map((x) => [x.numero, x]));
+  const numerosAffiches = new Set(virements.map((v) => v.numero));
+  // Autofactures dont TOUT le virement attend : absentes de la liste ci-dessus, elles ont leur propre ligne.
+  const enExamenSeules = enExamen.filter((x) => !numerosAffiches.has(x.numero));
   // Lot 7 : gel (demande de changement de compte ouverte) et compte à virer masqué, par ligne.
   const enrichis = await enrichirVirements(virements, maintenant);
   const controleFin4 = changementIbanActif();
@@ -319,6 +359,24 @@ export default async function CommissionsApporteursPage({ params, searchParams }
               </li>
             ))}
           </ul>
+          {enExamenSeules.length > 0 ? (
+            <ul className="flex flex-col divide-y divide-[color:var(--color-admin-border)]">
+              {enExamenSeules.map((x) => (
+                <li
+                  key={x.numero}
+                  className="flex flex-col gap-[var(--space-admin-1)] py-[var(--space-admin-3)]"
+                >
+                  <Link
+                    href={`/fr/${adminPrefix}/apporteurs/${x.apporteurId}`}
+                    className="font-medium"
+                  >
+                    {x.apporteur}
+                  </Link>
+                  <AttenteExamen x={x} base={base} />
+                </li>
+              ))}
+            </ul>
+          ) : null}
         </AdminBloc>
       ) : null}
 
@@ -326,10 +384,17 @@ export default async function CommissionsApporteursPage({ params, searchParams }
         teinte="terracotta"
         titre={`Virements à faire (${virements.length} · ${euros(virements.reduce((t, v) => t + v.totalCents, 0))})`}
       >
-        {virements.length === 0 ? (
-          <p className="text-[color:var(--color-admin-fg-muted)]">
-            Aucun virement en attente : chaque commission est facturée dès que le client a payé.
+        {enExamen.length > 0 ? (
+          <p role="status" className="font-semibold">
+            {T_EXAMEN.enTete(enExamen.length)}
           </p>
+        ) : null}
+        {virements.length === 0 ? (
+          enExamenSeules.length === 0 ? (
+            <p className="text-[color:var(--color-admin-fg-muted)]">
+              Aucun virement en attente : chaque commission est facturée dès que le client a payé.
+            </p>
+          ) : null
         ) : (
           <ul className="flex flex-col divide-y divide-[color:var(--color-admin-border)]">
             {virements.map((v) => {
@@ -375,6 +440,7 @@ export default async function CommissionsApporteursPage({ params, searchParams }
                       maintenant={maintenant}
                       paiementIntegral={v.paiementIntegralAt}
                     />
+                    <AttenteExamen x={enExamenParNumero.get(v.numero)} base={base} />
                     {gel ? (
                       <p
                         role="status"
