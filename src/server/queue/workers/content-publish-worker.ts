@@ -29,17 +29,21 @@
 // tentait de COMPLÉTER un job dont il avait rendu le lock → erreurs « job not
 // in active state » (cf. bullmq/dist/esm/classes/worker.js : DelayedError est
 // intercepté et n'émet PAS l'event `failed`).
+import { CLE_FORCAGE_SOUS_SEUIL } from "@/server/content-gen/quality/forcage-sous-seuil";
 import {
   doubleConditionPlan365Verifiee,
   verifierConditionsAvantPorte,
+  verifierPlanAllume,
   verifierPorteSansTolerance,
 } from "@/server/content-gen/plan-365/publication-auto";
+import { planAllumePourPublicationIo } from "@/server/content-gen/plan-365/plan-365-io";
 import { doubleConditionArticleVerifiee } from "@/server/content-gen/quality/double-condition-article";
 import { appliquerPointFinalPorte } from "@/server/content-gen/porte-qualite-point-final-io";
 import { appliquerSeoAvantPublication } from "@/server/content-gen/quality/seo-avant-publication-io";
 import { appliquerFaitsAvantPublication } from "@/server/content-gen/quality/faits-avant-publication-io";
 import {
   chercherDoublonSujet,
+  chercherVoisinHorsBlog,
   estJobDuPlan,
 } from "@/server/content-gen/plan-365/controle-doublon-io";
 import { motifEcarteDoublon } from "@/server/content-gen/quality/garde-doublon-sujet";
@@ -485,15 +489,41 @@ async function executePublishPipeline(
   // Plan 365, publication automatique (CONTENT_PLAN_365_PUBLICATION_AUTO, éteint par défaut) :
   // origine + réglage + vérification des faits réussie. Ne libère QUE le plan 365 des deux
   // gardes de relecture ci-dessous ; la porte qualité, rendue plus bas, a le dernier mot.
+  // Plan éteint (variable ET console) : pas de publication automatique, retour en relecture.
+  // Une approbation humaine (reviewedBy) publie toujours : on ne lit alors rien.
+  const origineExigeRelecture =
+    !existingArticle && !review.reviewedBy && relectureExigeeParOrigine(cgJob.inputPayload);
+  const planAllume = origineExigeRelecture ? await planAllumePourPublicationIo(process.env) : false;
   const autoPlan365 =
     !existingArticle &&
     !review.reviewedBy &&
+    verifierPlanAllume(planAllume).autorise &&
     verifierConditionsAvantPorte({
       inputPayload: cgJob.inputPayload,
       contentType: cgJob.contentType,
       output,
       env: process.env,
     }).autorise;
+  if (origineExigeRelecture && !planAllume) {
+    await logStepError(
+      cgJob.id,
+      "validation",
+      "Publication refusée : plan 365 éteint, relecture humaine obligatoire",
+      { plan365_auto: "plan_eteint" },
+    );
+    await prisma.contentGenJob.update({
+      where: { id: cgJob.id },
+      data: { status: "needs_review", errorMessage: "plan365_auto_plan_eteint" },
+    });
+    await prisma.reviewQueue.update({
+      where: { id: reviewQueueId },
+      data: {
+        status: "pending",
+        reviewNotes: "[plan 365] plan éteint : publication automatique arrêtée, relecture humaine",
+      },
+    });
+    return;
+  }
   if (!existingArticle && !review.reviewedBy && !autoPlan365) {
     const politiquesPublication = await readContentGenConfig<PolitiquesRelecture>("policies", {});
     if (relectureObligatoire(politiquesPublication)) {
@@ -1030,6 +1060,7 @@ async function executePublishPipeline(
       titre: title,
       jobId: cgJob.id,
       jobCreeLe: cgJob.createdAt,
+      horsBlog: "signaler",
     });
     if (doublonSujet) {
       const motif = motifEcarteDoublon(doublonSujet, "avant publication");
@@ -1053,6 +1084,24 @@ async function executePublishPipeline(
       }
       await retirerFicheApprouvee(reviewQueueId, "rejected", `[doublon] ${doublonSujet.detail}`);
       return;
+    }
+    // Un voisin FAQ / glossaire / guide n'annule pas un article déjà écrit : alerte seulement.
+    const voisin = await chercherVoisinHorsBlog({ titre: title });
+    if (voisin) {
+      await logStep(
+        cgJob.id,
+        "validation",
+        `Alerte doublon (publication maintenue) : ${voisin.detail}`,
+        { duplicate: false, alerte: true, regle: voisin.regle, genre: voisin.avec.genre ?? null },
+      );
+      console.warn(
+        JSON.stringify({
+          event: "plan365.voisin_hors_blog_publication",
+          jobId: cgJob.id,
+          regle: voisin.regle,
+          genre: voisin.avec.genre ?? null,
+        }),
+      );
     }
   }
   const wordCount = typeof output.wordCount === "number" ? output.wordCount : null;
@@ -2072,13 +2121,44 @@ async function retirerFicheApprouvee(
   cause: string,
 ): Promise<void> {
   try {
-    await prisma.reviewQueue.updateMany({
+    const remise = await prisma.reviewQueue.updateMany({
       where: { id: reviewQueueId, status: "approved" },
       data: { status: statut, reviewNotes: cause.slice(0, 500) },
     });
+    // « Publier malgré le score » : la fiche n'est pas publiée, la marque ne doit pas dire « forcé ».
+    if (remise?.count > 0) await retirerMarqueForcageSousSeuil(reviewQueueId);
   } catch (e) {
     console.warn(
       `[publish] could not reset review ${reviewQueueId}:`,
+      e instanceof Error ? e.message : String(e),
+    );
+  }
+}
+
+/** Retire la clé `forcageSousSeuil` de la sortie du job de la fiche (sans effet si absente). */
+async function retirerMarqueForcageSousSeuil(reviewQueueId: string): Promise<void> {
+  try {
+    const fiche = await prisma.reviewQueue.findUnique({
+      where: { id: reviewQueueId },
+      select: { jobId: true },
+    });
+    if (!fiche) return;
+    await prisma.$transaction(async (tx) => {
+      const job = await tx.contentGenJob.findUnique({
+        where: { id: fiche.jobId },
+        select: { outputJsonRaw: true },
+      });
+      const o = job?.outputJsonRaw;
+      if (!o || typeof o !== "object" || Array.isArray(o) || !(CLE_FORCAGE_SOUS_SEUIL in o)) return;
+      const { [CLE_FORCAGE_SOUS_SEUIL]: _marque, ...reste } = o as Record<string, unknown>;
+      await tx.contentGenJob.update({
+        where: { id: fiche.jobId },
+        data: { outputJsonRaw: reste as never },
+      });
+    });
+  } catch (e) {
+    console.warn(
+      `[publish] could not clear forcage mark for review ${reviewQueueId}:`,
       e instanceof Error ? e.message : String(e),
     );
   }

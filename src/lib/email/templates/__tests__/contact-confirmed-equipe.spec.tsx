@@ -55,7 +55,7 @@ describe("contact-confirmed [E2]", () => {
       "Axion-IA.com a bien reçu votre message et vous répond. Marie, collaboratrice Axion-IA.com, en est informée.",
     );
     expect(text).toContain(
-      "Vous avez indiqué souhaiter, si possible, être rappelé par Marie : Marie est informée de votre souhait. Axion-IA.com vous rappelle dans tous les cas.",
+      "Vous avez indiqué souhaiter, si possible, être rappelé par Marie : Marie est informée de votre souhait. Axion-IA.com vous rappelle.",
     );
     expect(text).toContain("Une simple question ? Répondez à cet e-mail.");
     expect(text).not.toContain("Pour les sujets urgents");

@@ -10,12 +10,18 @@ import { redirect } from "next/navigation";
 
 import { requireAdmin, requireAdminWriteRateLimited } from "./_auth";
 import {
+  lireParJourPlan365,
   lireVuePlan365,
   remettreJobEnJeu,
   remettrePerimeEnJeu,
   type ResultatRemise,
 } from "@/server/content-gen/plan-365/vue-console-io";
 import type { VuePlan365 } from "@/server/content-gen/plan-365/vue-console";
+
+export async function getParJourPlan365(): Promise<number> {
+  await requireAdmin();
+  return lireParJourPlan365();
+}
 
 export async function getVuePlan365(): Promise<VuePlan365> {
   await requireAdmin();

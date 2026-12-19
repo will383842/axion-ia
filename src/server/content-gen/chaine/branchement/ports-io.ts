@@ -8,9 +8,12 @@
  * Contrat « stub.invalid » (ADR 0026) : sous l'URL factice du build, rien ne part.
  */
 
+import { existsSync } from "node:fs";
 import { lookup } from "node:dns/promises";
+import { join } from "node:path";
 import { isIP } from "node:net";
 import { prisma } from "@/lib/prisma";
+import { sendTelegram } from "@/lib/telegram";
 import { logStep } from "../../shared/generation-log";
 import { chargerCarteRequetes } from "../../strategie/carte-requetes-source";
 import type { CarteRequetes } from "../../strategie/carte-requetes";
@@ -43,10 +46,16 @@ import {
 import { lireVueCoupeCircuitIo } from "../../porte-qualite-coupe-circuit-io";
 import type { FaitSource } from "../roles/collecteur-faits";
 import { hotePublic, type ResultatLien } from "../roles/verificateur-faits";
+import { guideConvictionActif } from "../../brand/guide-conviction";
 import { BlogClaudeRefusError } from "../../providers/blog-claude-ledger";
 import { PlafondAtteintError, type AppelModele } from "../roles/commun";
 import { ChaineEteinteError } from "../roles/interrupteur";
+import { pagesProchesDuTitre } from "../roles/pages-reelles";
+import { hotesSiteChaine, pagesReellesActif } from "./pages-reelles-env";
+// Copie TS du `pageExiste` du lot 5 (le worker n'embarque pas `scripts/`), gardée en parité par test.
+import { pageExiste } from "./page-existe";
 import { creerAppelModeleChaine } from "./appel-modele-io";
+import { lireExemplesRecentsSecteur } from "./exemples-io";
 import { contenuPorteDepuisEntree, sortiePorteDepuisVerdict } from "./porte-adaptateur";
 
 const SITE_DEFAUT = "https://axion-ia.com";
@@ -482,24 +491,114 @@ export function appelQuiReporte(appel: AppelModele): AppelModele {
   };
 }
 
+/**
+ * Lot 6 : la carte des requêtes est lue UNE fois. Illisible ou vide, la chaîne REPORTE le contenu
+ * (`ChaineEteinteError`, coût 0, titre non écarté) : un « couvert partout » ferait abandonner tous
+ * les titres sans alerte. Un `console.warn` JSON laisse la trace.
+ */
+export async function lireCarteOuReporter(
+  charger: () => Promise<CarteRequetes>,
+  contexte: { readonly jobId: string; readonly contentType: string },
+): Promise<CarteRequetes> {
+  const { carte, cause } = await lireCarteSansAlerte(charger);
+  if (carte === null) {
+    alerterCarteIndisponible(contexte, cause);
+    throw new ChaineEteinteError(MESSAGE_CARTE_INDISPONIBLE);
+  }
+  return carte;
+}
+
+/** Lecture sans alerte : `carte` vaut null (et `cause` dit pourquoi) si elle est vide ou illisible. */
+async function lireCarteSansAlerte(
+  charger: () => Promise<CarteRequetes>,
+): Promise<{ readonly carte: CarteRequetes | null; readonly cause: string }> {
+  try {
+    const c = await charger();
+    return c.carte.size > 0 ? { carte: c, cause: "" } : { carte: null, cause: "carte vide" };
+  } catch (e) {
+    return { carte: null, cause: e instanceof Error ? e.message : "carte illisible" };
+  }
+}
+
+function alerterCarteIndisponible(
+  contexte: { readonly jobId: string; readonly contentType: string },
+  cause: string,
+): void {
+  console.warn(
+    JSON.stringify({
+      evt: "chaine.carte_requetes_indisponible",
+      jobId: contexte.jobId,
+      contentType: contexte.contentType,
+      cause,
+    }),
+  );
+  // Alerte Telegram : sans elle, la carte vide reporte le job chaque jour sans que personne le sache.
+  // Fire-and-forget : une alerte ne fait jamais échouer le job.
+  void sendTelegram({
+    tag: "MONITORING",
+    body:
+      `[chaine.carte_requetes_indisponible] carte des requêtes indisponible (${cause}). ` +
+      `Job ${contexte.jobId} (${contexte.contentType}) reporté ; après ${NB_REPORTS_CARTE_MAX} reports ` +
+      `consécutifs il passe en relecture humaine.`,
+  }).catch(() => undefined);
+}
+
+/** Reports consécutifs « carte indisponible » tolérés avant de passer le job en `needs_review`. */
+export const NB_REPORTS_CARTE_MAX = 3;
+
+export const MESSAGE_CARTE_INDISPONIBLE = "carte des requêtes indisponible";
+
+/** Les routes vivantes se lisent dans les sources : absentes (image sans `src/app`), pas de contrôle plutôt qu'une liste vide. */
+function sourcesRoutesPresentes(): boolean {
+  return existsSync(join(process.cwd(), "src/app/[locale]"));
+}
+
 /** Ports réels pour un job de génération du plan 365 (voie API). */
 export async function creerPortsChaine(jobId: string, contentType: string): Promise<PortsChaine> {
-  // Carte des requêtes : lue UNE fois. Illisible ou vide = « couvert » partout (abandon fermé),
-  // jamais « libre ».
-  let carte: CarteRequetes | null = null;
-  try {
-    const c = await chargerCarteRequetes();
-    carte = c.carte.size > 0 ? c : null;
-  } catch {
-    carte = null;
-  }
+  // Lecture PARESSEUSE : une carte vide ou illisible ne bloque que l'étape brief (seule à lire la
+  // carte). La voie dépôt (relecture) et les reprises à brief déjà payé n'en dépendent pas : l'erreur
+  // n'est levée qu'au premier appel de `urlCouvrante` / `pageProprietaire` / `pagesReelles`.
+  const lecture = await lireCarteSansAlerte(chargerCarteRequetes);
+  const carteLue: CarteRequetes | null = lecture.carte;
+  let alerteEnvoyee = false;
+  const carteOuLever = (): CarteRequetes => {
+    if (carteLue === null) {
+      // L'alerte ne part que la PREMIÈRE fois que la carte sert vraiment (étape brief).
+      if (!alerteEnvoyee) {
+        alerteEnvoyee = true;
+        alerterCarteIndisponible({ jobId, contentType }, lecture.cause);
+      }
+      throw new ChaineEteinteError(MESSAGE_CARTE_INDISPONIBLE);
+    }
+    return carteLue;
+  };
   const urlSite = urlSiteChaine();
+  const hotesSite = hotesSiteChaine();
+  // Contrôle d'existence : seulement interrupteur allumé ET sources présentes ; résultats mis en cache par chemin.
+  const dejaVus = new Map<string, boolean>();
+  const existe: ((chemin: string) => boolean) | undefined =
+    pagesReellesActif() && sourcesRoutesPresentes()
+      ? (chemin) => {
+          let v = dejaVus.get(chemin);
+          if (v === undefined) {
+            v = pageExiste(chemin) === true;
+            dejaVus.set(chemin, v);
+          }
+          return v;
+        }
+      : undefined;
   return {
     appel: appelQuiReporte(creerAppelModeleChaine(jobId, contentType)),
+    // Interrupteur relu à chaque contenu (valeur exactement « true »).
+    consignes: { conviction: guideConvictionActif(), registre: "direct" },
+    exemplesRecents: (secteur) => lireExemplesRecentsSecteur(secteur, jobId),
     maintenant: () => new Date(),
     urlSite,
-    urlCouvrante: (requete) => (carte ? carte.proprietaire(requete) : `${urlSite}/fr`),
-    pageProprietaire: (requete) => (carte ? carte.proprietaire(requete) : `${urlSite}/fr`),
+    urlCouvrante: (requete) => carteOuLever().proprietaire(requete),
+    pageProprietaire: (requete) => carteOuLever().proprietaire(requete),
+    hotesSite,
+    pagesReelles: (titre) =>
+      pagesProchesDuTitre(carteOuLever().carte, titre, undefined, existe, hotesSite),
     testerLien: (url) => testerLienExterne(url),
     appelerPorte: (entree) => appelerPorteReelle(jobId, contentType, entree),
     enregistrerRefus: (l) => enregistrerRefus(jobId, l),

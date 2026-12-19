@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { BlogListingView, buildBlogListingMetadata } from "./_views/BlogListingView";
 
 // ISR Next 16 — pré-rendue au build, revalidée toutes les heures pour que les
@@ -21,10 +22,17 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
+  if (await pageNouvelle("blog", locale)) {
+    return avecApercu("blog", await (await import("./_v2027/meta-2027")).metaHubBlog2027());
+  }
   return buildBlogListingMetadata(locale, 1);
 }
 
 export default async function BlogListing({ params }: Props) {
   const { locale } = await params;
+  if (await pageNouvelle("blog", locale)) {
+    const { CorpsBlog2027 } = await import("./_v2027/Corps");
+    return <CorpsBlog2027 />;
+  }
   return <BlogListingView locale={locale} currentPageRequested={1} />;
 }

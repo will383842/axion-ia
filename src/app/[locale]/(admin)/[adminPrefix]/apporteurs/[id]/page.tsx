@@ -69,6 +69,7 @@ import {
   FinDeVie,
   SoldeNegatifFiche,
 } from "@/components/admin/apporteurs/fiche/FinDeVieEtVigilance";
+import { CarteSonEspace } from "@/components/admin/apporteurs/espace/CarteSonEspace";
 import { lireMessagesRecus } from "@/features/apporteurs-reseau/messages-recus";
 import {
   LIBELLE_EN_PREAVIS,
@@ -529,6 +530,14 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
         </div>
       )}
 
+      {v10 && voitEspace ? (
+        <CarteSonEspace
+          apporteurId={d.id}
+          nomComplet={nomComplet}
+          emprunt={await empruntPourLaFiche(d.id)}
+        />
+      ) : null}
+
       <AdminFilterTabs
         current={onglet}
         options={(v10 ? ONGLETS_V10 : ONGLETS)
@@ -546,6 +555,22 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
       <BlocDecision key={d.id}>{contenu}</BlocDecision>
     </div>
   );
+}
+
+/**
+ * IMP-25 : l'emprunt en cours ouvert par CET admin (cookie signé), pour la carte « Son espace ».
+ * Chargement paresseux (session, cookies) : jamais bloquant, `null` au moindre doute.
+ */
+async function empruntPourLaFiche(
+  apporteurId: string,
+): Promise<{ mode: "consultation" | "action"; expireA: number } | null> {
+  try {
+    const { empruntEnCours } = await import("@/features/apporteurs-reseau/emprunt/session-admin");
+    const s = await empruntEnCours(apporteurId);
+    return s ? { mode: s.mode, expireA: s.expireA } : null;
+  } catch {
+    return null;
+  }
 }
 
 type Fiche = NonNullable<Awaited<ReturnType<typeof lireFicheApporteur>>>;

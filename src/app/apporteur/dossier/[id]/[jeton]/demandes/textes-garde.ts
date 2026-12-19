@@ -1,62 +1,57 @@
-// Textes de la carte « demande gardée » (lot L6). Peu de mots, aucune formule de pression : jamais « il vous reste »,
-// « vous devez », « dernière chance ». « Axion-IA.com » écrit en entier. Lus par le propriétaire avant toute mise en ligne.
+// Textes de la carte « offre de priorité » (décision du 17/12/2026). Peu de mots, aucune formule de pression ni de
+// sanction : « offre », « vous pouvez ». « Axion-IA.com » écrit en entier. Lus par le propriétaire avant mise en ligne.
+
+import {
+  MESSAGE_APRES_HEURE,
+  MESSAGE_NON_RESERVABLE,
+  MESSAGE_REFUS,
+} from "@/server/equipe/demandes/garde-messages";
 
 export const TEXTES_GARDE = {
-  gardeeJusqua: "Gardée pour vous jusqu'à",
-  dans: (duree: string) => `dans ${duree}`,
+  offreJusqua: (limite: string) => `Offre ouverte jusqu'à ${limite}`,
   appeler: "Appeler",
-  deuxChoix: "Deux choix, un seul à faire :",
-  jeLAiEu: "Je l'ai eu",
-  messageLaisse: "Pas de réponse, j'ai laissé un message",
-  etSiJeNeClique: "Et si je ne clique pas ?",
-  sinonLimite: (heure: string, date: string) =>
-    `À ${heure}, Axion-IA.com appelle l'entreprise. Pas de commission sur elle, et elle n'est pas déclarable avant le ${date}.`,
-  frise: ["Reçue", "Vous appelez", "Réservée 60 jours", "Rendez-vous = 6 mois"] as const,
+  jePrends: "Je prends cette demande",
+  siJeNePrendsPas: "Si vous ne la prenez pas, Axion-IA.com s'en occupe. Ce n'est pas une pénalité.",
+  frise: ["Reçue", "Offre en cours", "Demande prise"] as const,
   friseNom: "Où en est cette demande",
 
-  reservee: (date: string) => `Réservée jusqu'au ${date}`,
+  reservee: (date: string) => `Demande prise, réservée jusqu'au ${date}`,
   reserveeLigne: "Un rendez-vous ou une commande la garde 6 mois.",
-  messageEtat: "Message laissé",
-  messageLigne: "Rappelez au créneau choisi par l'entreprise.",
-  messageDejaJoint: "Je l'ai eu",
-  messageToujours: "Toujours pas joint",
-  nousEssayons: "Nous essayons aussi",
-  nousEssayonsLigne: "L'entreprise reste réservée pour vous.",
-  verifier: "Réservée, en cours de vérification",
-  verifierLigne: "Axion-IA.com regarde cette demande. Rien à faire de votre côté.",
-  annulee: "Réservation annulée",
-  annuleeLigne: "Cette demande n'est plus réservée. Une erreur ? Répondez à l'e-mail reçu.",
-  repriseTitre: "Reprise par Axion-IA.com",
-  repriseLigne: "Pas de clic avant l'heure : nous appelons. Pas de commission sur elle.",
-  repriseDeclarable: (date: string) => `Déclarable à partir du ${date}.`,
-  repriseErreur: "Une erreur de notre côté ? Répondez à l'e-mail reçu.",
-  absence: "Reçue pendant votre absence",
-  absenceLigne:
-    "Axion-IA.com s'en occupe. Pas de commission sur cette demande. Vous pouvez déclarer l'entreprise plus tard.",
+  siretATrouverTitre: "Demande prise, SIRET à trouver",
+  siretATrouverLigne:
+    "Nous cherchons le numéro SIRET de l'entreprise et vous écrivons dès qu'il est trouvé. La réservation compte alors depuis votre acceptation.",
+  dejaReserveeTitre: "Demande prise, déjà réservée pour vous",
+  dejaReserveeLigne: "Cette entreprise vous est déjà réservée : rien de plus à faire.",
+  doublonTitre: "Demande en double",
+  doublonLigne: (date: string | null) =>
+    date
+      ? `Même entreprise que votre demande du ${date} : rien de plus à faire.`
+      : "Même entreprise qu'une autre de vos demandes : rien de plus à faire.",
+  termineeTitre: "Offre terminée",
+  termineeLigne:
+    "Axion-IA.com s'est occupé de cette demande. Ce n'est pas une pénalité, et vos autres entreprises ne sont pas touchées. Comme pour toute demande traitée par Axion-IA.com, l'entreprise n'est pas déclarable pendant cette prise en charge (article 3.5 de votre contrat).",
+  priseLigne:
+    "Axion-IA.com traite aussi cette demande : vous n'avez pas à répondre à l'entreprise.",
+  rappelOui: "Cette entreprise a accepté d'être rappelée.",
+  rappelNon: "Cette entreprise n'a pas demandé à être rappelée par téléphone.",
 
-  heurePasseeRefus:
-    "L'heure est passée : Axion-IA.com a repris la demande. Une erreur de notre côté ? Répondez à l'e-mail reçu.",
+  heurePasseeRefus: MESSAGE_APRES_HEURE,
   refus: "Cette action n'est pas disponible.",
+  // Un refus du serveur = UNE phrase dans la carte. Clé = code porté par l'adresse de retour (jamais un texte libre).
+  refusParCode: {
+    heure: MESSAGE_APRES_HEURE,
+    non_reservable: MESSAGE_NON_RESERVABLE,
+    emprunt:
+      "Vous regardez cet espace à la place de l'apporteur : cette demande ne se prend pas d'ici. L'apporteur la prend depuis son propre lien.",
+    indisponible: "Cette réponse n'a pas pu être enregistrée pour le moment. Réessayez plus tard.",
+    refus: MESSAGE_REFUS,
+  } as Record<string, string>,
   nonDisponible: "Cette fonction n'est pas disponible.",
 
-  aFaireTitre: "À faire maintenant",
+  aFaireTitre: "Offres en cours",
   aFaireLigne: (entreprise: string, quand: string) => `${entreprise} · ${quand}`,
 
-  absencesTitre: "Mes absences",
-  absencesLien: "Mes absences",
-  absencesQuestion: "Vous êtes absent ?",
-  absencesDu: "Du",
-  absencesAu: "Au",
-  absencesEnregistrer: "Enregistrer mon absence",
-  absencesRegle:
-    "Pendant ces dates, les demandes vont à Axion-IA.com. Pas de commission sur elles.",
-  absencesAVenir: "À venir",
-  absencesAucune: "Aucune absence prévue.",
-  absencesAnnuler: "Annuler",
-  absencesJours: (n: number) => (n === 1 ? "1 jour" : `${n} jours`),
-  absencesPeriode: (debut: string, fin: string) => (debut === fin ? debut : `${debut} au ${fin}`),
-  absencesEnregistree: "Absence enregistrée.",
-  absencesInvalide: "Dates non valides : la fin doit être le même jour ou après le début.",
-  absencesEchec: "Votre absence n'a pas pu être enregistrée. Réessayez dans un instant.",
-  absencesRetour: "← Retour aux demandes",
+  rappelCase: "Recevoir un rappel une heure avant la fin d'une offre",
+  rappelEnregistrer: "Enregistrer",
+  rappelNom: "Rappel avant la fin d'une offre",
 } as const;

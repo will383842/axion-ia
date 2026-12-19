@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
+import { PREMIER_CONTACT } from "@/content/offre";
 import {
   CompteurCout,
   MODELES_ROLES,
@@ -7,6 +8,7 @@ import {
   PLAFOND_COUT_CONTENU_USD,
   PLAFOND_ROLE_USD,
   PlafondAtteintError,
+  REGLES_MARQUE_PROMPT,
   appelerRole,
   encadrerDonnees,
   hrefInterdit,
@@ -166,6 +168,46 @@ describe("règles de marque (§ 9)", () => {
     );
     expect(verifierReglesMarque("Partout en France")).not.toContain("ville_siege");
   });
+  it("le premier pas est un échange avec une personne, jamais l'étiquette « Diagnostic IA »", () => {
+    expect(REGLES_MARQUE_PROMPT.replace(/jamais l.étiquette « Diagnostic IA »/, "")).not.toMatch(
+      /diagnostic\s+ia/i,
+    );
+    expect(REGLES_MARQUE_PROMPT).toContain(PREMIER_CONTACT);
+    expect(REGLES_MARQUE_PROMPT).toContain("Axion-IA.com");
+    expect(REGLES_MARQUE_PROMPT).not.toMatch(/Axion-IA(?!\.com)/);
+  });
+  it("promesse_marche_public : attrape la promesse d'obtention", () => {
+    for (const t of [
+      "Remportez plus d'appels d'offres",
+      "Gagnez des marchés publics",
+      "Décrochez un appel d'offres",
+      "Gagner les marchés publics de votre région",
+      "Nous garantissons l'obtention : obtenez des marchés publics",
+      "Réussissez vos appels d'offres",
+      "Remportez votre prochain marché public",
+      "Vous gagnerez des marchés publics",
+      "Vous remporterez plus d'appels d'offres",
+      "Gagnez plus souvent les appels d'offres",
+      "Remportez chaque appel d'offres",
+    ]) {
+      expect(verifierReglesMarque(t), t).toContain("promesse_marche_public");
+    }
+  });
+  it("promesse_marche_public : laisse l'information et le gain de temps", () => {
+    for (const t of [
+      "Préparer les pièces d'un appel d'offres",
+      "Un appel d'offres public se publie sur le profil acheteur",
+      "Les marchés publics imposent un délai de réponse",
+      "Gagnez du temps sur vos appels d'offres",
+      "Gagnez 3 heures sur vos appels d'offres",
+      "gagner du temps pour répondre aux marchés publics",
+      "Le gagnant de l'appel d'offres est désigné par l'acheteur",
+      "Obtenez la liste des pièces d'un marché public",
+      "Obtenez les appels d'offres de votre secteur chaque matin",
+    ]) {
+      expect(verifierReglesMarque(t), t).not.toContain("promesse_marche_public");
+    }
+  });
   it("détecte aussi un lien absolu vers /appel", () => {
     expect(verifierReglesMarque('<a href="https://axion-ia.com/fr/appel">x</a>')).toContain(
       "lien_appel",
@@ -213,5 +255,50 @@ describe("règles de marque (§ 9)", () => {
     expect(peutSeReecrire({ section: 2, probleme: "x", attendu: "y" })).toBe(true);
     expect(peutSeReecrire({ section: "faq", probleme: "x", attendu: "y" })).toBe(true);
     expect(peutSeReecrire({ section: "global", probleme: "x", attendu: "y" })).toBe(false);
+  });
+});
+
+describe("règle de marque cta_multiple : un seul appel à l'action", () => {
+  const lien = (href: string, t = "Texte") => `<a href="${href}">${t}</a>`;
+  it("0 appel à l'action : ok", () => {
+    expect(verifierReglesMarque(`<p>Du fond, ${lien("/ressources/guide")}.</p>`)).not.toContain(
+      "cta_multiple",
+    );
+    expect(verifierReglesMarque("Du texte sans lien")).not.toContain("cta_multiple");
+  });
+  it("1 appel à l'action : ok", () => {
+    expect(verifierReglesMarque(`<p>${lien("/fr/contact")}</p>`)).not.toContain("cta_multiple");
+  });
+  it("2 appels à l'action : refus, quelle que soit la forme", () => {
+    const deux = `<p>${lien("/fr/contact")}</p><p>${lien("/fr/journee-ia")}</p>`;
+    expect(verifierReglesMarque(deux)).toContain("cta_multiple");
+    expect(verifierReglesMarque(`${lien("/contact")}${lien("/contact")}`)).toContain(
+      "cta_multiple",
+    );
+    expect(verifierReglesMarque(`${lien("/en/request-quote")}${lien("/demande-devis")}`)).toContain(
+      "cta_multiple",
+    );
+    expect(verifierReglesMarque(`${lien("/CONTACT/")}${lien("/inscription?x=1")}`)).toContain(
+      "cta_multiple",
+    );
+    expect(
+      verifierReglesMarque(`${lien("https://axion-ia.com/fr/contact")}${lien("mailto:a@b.c")}`),
+    ).toContain("cta_multiple");
+    expect(verifierReglesMarque(`${lien("/rendez-vous")}<button>Go</button>`)).toContain(
+      "cta_multiple",
+    );
+  });
+  it("les liens d'information ne comptent pas", () => {
+    const infos = `${lien("/fr/ressources/guide")}${lien("/fr/blog/article")}${lien("/fr/formations")}${lien("https://exemple.org/contact")}`;
+    expect(verifierReglesMarque(infos + lien("/fr/contact"))).not.toContain("cta_multiple");
+  });
+  it("faux positifs courants : ressemblance de nom, simple texte, ancre", () => {
+    const faux =
+      `${lien("/fr/contacts-utiles")}${lien("/fr/blog/contact-center-ia")}` +
+      `${lien("/fr/blog/inscription-registre")}${lien("#contact")}${lien("/fr/journee-ia-bilan")}`;
+    expect(verifierReglesMarque(`${faux}${lien("/fr/contact")}`)).not.toContain("cta_multiple");
+    expect(
+      verifierReglesMarque("Écrivez via la page contact ou la page contact, ou /contact /contact"),
+    ).not.toContain("cta_multiple");
   });
 });

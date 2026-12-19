@@ -18,6 +18,7 @@ import {
   resolveTier,
   type BlogSector,
 } from "@/content/blog";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { buildProductMetadata, buildCollectionPageJsonLd, SITE_URL } from "@/lib/seo";
 
 interface Props {
@@ -44,6 +45,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const sectorSlugs = getAllBlogSectorSlugs();
   if (!sectorSlugs.includes(slug as BlogSector)) return {};
   const label = getSectorLabel(slug as BlogSector, isFr ? "fr" : "en");
+  if (await pageNouvelle("blog-facette", locale)) {
+    const { metaFacette } = await import("../../_v2027/facettes");
+    return avecApercu(
+      "blog-facette",
+      await metaFacette({
+        type: "secteur",
+        chemin: `/blog/secteur/${slug}`,
+        nom: label,
+        posts: getBlogPostsBySector(slug as BlogSector),
+        alternates: { fr: `/blog/secteur/${slug}`, en: `/blog/sector/${slug}` },
+      }),
+    );
+  }
   return buildProductMetadata({
     locale,
     path: `/blog/secteur/${slug}`,
@@ -67,6 +81,23 @@ export default async function BlogSectorPage({ params }: Props) {
   const isFr = loc === "fr";
   const label = getSectorLabel(slug as BlogSector, isFr ? "fr" : "en");
   const posts = getBlogPostsBySector(slug as BlogSector);
+  if (await pageNouvelle("blog-facette", locale)) {
+    const { CorpsFacette2027 } = await import("../../_v2027/CorpsFacette");
+    const { carteDepuisPost } = await import("../../_v2027/facettes");
+    return (
+      <CorpsFacette2027
+        type="secteur"
+        nom={label}
+        chemin={`/blog/secteur/${slug}`}
+        articles={posts.map(carteDepuisPost)}
+        changer={getAllBlogSectorSlugs().map((s) => ({
+          href: `/fr/blog/secteur/${s}`,
+          libelle: getSectorLabel(s, "fr"),
+          courant: s === slug,
+        }))}
+      />
+    );
+  }
   const tier1Posts = posts.filter((p) => resolveTier(p) === "tier-1-indexable");
 
   const collectionJsonLd = buildCollectionPageJsonLd({

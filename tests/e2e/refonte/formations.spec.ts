@@ -1,6 +1,9 @@
 import { test, expect, type Page } from "@playwright/test";
 import { activerApercu, axeSansErreur, eteindreApercu, liensDuMain } from "./outils";
 
+// CI : chaque page vérifie axe et tous les liens de <main> ; 30 s ne suffisent pas sur un runner chargé (audit du 17/12).
+test.describe.configure({ timeout: 90_000 });
+
 /**
  * Famille « Formations IA » v2027 (hub + gabarit de fiche), en aperçu admin (projet `chromium`, base semée).
  * Aperçu éteint : le public ne reçoit aucune trace de la refonte. Aperçu allumé : noindex, un H1, rien ne déborde,

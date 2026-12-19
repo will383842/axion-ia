@@ -306,7 +306,7 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -u
-          # Matrice de Gate B : COMPLÈTE par défaut (trois tranches). Seul le mode « pages » la réduit.
+          # Matrice de Gate B : COMPLÈTE par défaut (quatre tranches). Seul le mode « pages » la réduit.
           MATRICE_COMPLETE=$(jq -c '.complet' scripts/ci/gate-b-matrice.json)
           TRANCHES_COMPLETES=$(jq -r '[.complet[].tranche] | map(tostring) | join(" ")' scripts/ci/gate-b-matrice.json)
           tout() {
@@ -794,12 +794,13 @@ jobs:
   # Chaque job refait l'installation et `prisma generate` : un job GitHub part
   # d'une machine vierge, rien n'est hérité de Gate A.
   #
-  # 2026-10-10 — LA SUITE EST DÉCOUPÉE EN 3 MORCEAUX PARALLÈLES. Le job unique
+  # 2026-10-10 — LA SUITE EST DÉCOUPÉE EN MORCEAUX PARALLÈLES (3 à l'origine, 4 depuis le 13/12 ;
+  # 2026-12-18 : répartis par DURÉE, liste de fichiers dans scripts/ci/couverture-morceaux.jsonc). Le job unique
   # prenait 22 à 38 min et était le chemin critique de chaque PR (la suite
   # instrumentée sur un seul runner, `maxForks: 3`). Désormais :
-  #   1. `gate-a-couverture-morceau` (matrice 1/4 à 4/4) lance CHACUN un
-  #      quart des FICHIERS de test (`--shard`, découpage déterministe de
-  #      Vitest), avec couverture, et téléverse son rapport `blob` (résultats
+  #   1. `gate-a-couverture-morceau` (matrice 1/4 à 4/4) lance CHACUN sa liste
+  #      de FICHIERS de test (équilibrée par durée, plus de `--shard`, qui
+  #      découpait dans l'ordre : 919/828/783/1056 s), avec couverture, et téléverse son rapport `blob` (résultats
   #      des tests + carte de couverture brute) ;
   #   2. `gate-a-couverture` (« Gate A · couverture », le contexte EXIGÉ par la
   #      protection de `main`, nom inchangé) fusionne les quatre blobs
@@ -833,7 +834,7 @@ jobs:
     name: Gate A · couverture (morceau ${{ matrix.shard }}/4)
     needs: portee
     runs-on: ubuntu-latest
-    # Un quart de la suite : 11 à 20 min mesurées. 30 min laissent une marge
+    # Un quart de la suite : durée à reconstater après le premier run. 30 min laissent une marge
     # réelle (le job unique était plafonné à 40 pour la suite entière).
     # 2026-12-17 (CI-LOT C1, 6) : 30 -> 25 essayé, REMIS à 30 (25 était trop juste face aux 20 min).
     timeout-minutes: 30
@@ -896,8 +897,14 @@ jobs:
             sudo apt-get update -o Acquire::Retries=3 || true; sleep 10
           done
           command -v pdftoppm && command -v zbarimg
+      # 2026-12-18 — équilibrage par DURÉE : la liste des fichiers du morceau vient de
+      # scripts/ci/couverture-morceaux.jsonc (via couverture-morceaux.mjs), plus de `--shard`.
+      # Un fichier de test absent du JSON est attribué automatiquement ; liste vide = échec franc.
       - name: Vitest (with coverage) — morceau
-        run: pnpm test:coverage --shard=${{ matrix.shard }}/4 --reporter=default --reporter=blob --outputFile.blob=rapports-blob/blob-${{ matrix.shard }}-4.json --coverage.thresholds.statements=0 --coverage.thresholds.branches=0 --coverage.thresholds.functions=0 --coverage.thresholds.lines=0 --coverage.reporter=text-summary
+        run: |
+          mapfile -t FICHIERS < <(node scripts/ci/couverture-morceaux.mjs ${{ matrix.shard }})
+          test "${#FICHIERS[@]}" -gt 0
+          pnpm exec vitest run --coverage "${FICHIERS[@]}" --reporter=default --reporter=blob --outputFile.blob=rapports-blob/blob-${{ matrix.shard }}-4.json --coverage.thresholds.statements=0 --coverage.thresholds.branches=0 --coverage.thresholds.functions=0 --coverage.thresholds.lines=0 --coverage.reporter=text-summary
       # Téléversé même si un test a échoué : le blob porte l'échec, et le job
       # de fusion l'affiche avec le reste de la suite.
       - name: Upload blob report
@@ -1090,7 +1097,7 @@ jobs:
           retention-days: 7
 
   # ═══════════════════════════════════════════════════════════════════
-  # 🔵 2026-11-05 — GATE B EST DÉCOUPÉE EN TRANCHES PARALLÈLES (deux, puis davantage ; SIX le 2026-12-16 ; TROIS depuis le 2026-12-17, lot C3).
+  # 🔵 2026-11-05 — GATE B EST DÉCOUPÉE EN TRANCHES PARALLÈLES (deux, puis davantage ; SIX le 2026-12-16 ; TROIS le 2026-12-17, lot C3 ; QUATRE depuis le 2026-12-18).
   # 2026-12-13 (accélération CI, L2 puis L2b : 3 -> 4 tranches, la tranche 2/3 portait seule le bloc apporteurs-ui, 938 s contre 478 et 549 s) : QUATRE tranches. Ce qui l'empêchait (serveur froid sur
   # /fr/formations*, /fr/catalogue, /fr/audit) est traité par `tests/e2e/chauffe-serveur.ts`
   # (globalSetup, CI seulement) : il charge ces pages avant le premier test. Les paragraphes
@@ -1105,10 +1112,10 @@ jobs:
   # Chaque tranche refait EXACTEMENT le même job qu'avant (mêmes services,
   # même build, même semis, mêmes gardes, même `bundle:check`) et ne joue
   # que sa part des tests (découpage par chemin, voir la matrice). Aucun test n'est retiré : les
-  # trois tranches forment une partition de la même sélection
+  # quatre tranches forment une partition de la même sélection
   # (`--project=chromium --grep-invert "@baseline|@formateurs"`).
   #
-  # 🔴 POURQUOI TROIS TRANCHES SANS RISQUE — mesuré sur le run 41994729311 (+ sa relance).
+  # 🔴 POURQUOI QUATRE TRANCHES SANS RISQUE — mesuré sur le run 41994729311 (+ sa relance).
   # `--shard` découpe dans l'ORDRE des fichiers. En 3, la tranche 3 recevait
   # les 131 audits `qualiopi/public-routes` SANS les specs `flows/` qui, dans
   # la suite entière, visitent `/fr/formations` avant eux. Sur un serveur
@@ -1121,7 +1128,7 @@ jobs:
   #
   # 🔑 Le contexte EXIGÉ par la protection de `main` reste « Gate B · per-PR » :
   # c'est le job `gate-b-verdict` ci-dessous, qui ne peut être vert que si les
-  # TROIS tranches le sont (même patron que « Gate A · couverture »).
+  # QUATRE tranches le sont (même patron que « Gate A · couverture »).
   # ═══════════════════════════════════════════════════════════════════
   # ═══════════════════════════════════════════════════════════════════
   # 🔵 2026-12-10 (audit débit C1) — LE BUILD DE GATE B N'EST FAIT QU'UNE FOIS.
@@ -1546,19 +1553,19 @@ jobs:
     # 2026-12-17 (CI-LOT C1, 6) : 90 -> 35 (CI complète ≈ 22 min mesurée le 2026-12-13). Le plafond de
     # 90 min et la somme des plafonds d'étapes (30 + 15 min jadis) ne valent plus : l'étape Playwright
     # est ramenée à 22 min et le parcours 19 à 8 min, soit < 35 min avec le build et l'installation.
-    # Lot C3 : l'étape Playwright monte à 28 min (trois tranches) ; le plafond du job suit : 45 min.
+    # Lot C3 : l'étape Playwright monte à 28 min (quatre tranches) ; le plafond du job suit : 45 min.
     timeout-minutes: 45
     strategy:
       # Une tranche rouge n'annule pas les autres : une PR cassée rend TOUS ses
       # tests E2E rouges en une seule passe (même doctrine que Gate A).
       fail-fast: false
       matrix:
-        # 2026-12-17 (lot C3) — TROIS tranches, découpées par CHEMIN seulement. Chaque tranche paie ~150 s
+        # 2026-12-17 (lot C3) — QUATRE tranches (trois à l'origine), découpées par CHEMIN seulement. Chaque tranche paie ~150 s
         # de mise en place (services, checkout, install, Playwright, build restauré) : six tranches = 900 s
         # de machine, dont la moitié sans test. Durées des ANCIENS jobs à six tranches relevées (`gh run view`, jobs « Gate B · tranche N »,
         # 7 runs de PR du 2026-12-17, dont 50064058270, 50063164039, 50063143744) : tranche la plus lourde
         # (le reste, 455 tests en 21,6 min) 1337-1580 s, les autres 338-673 s. Chronologie des points du
-        # reporter (journal de 50064058270) pour couper le reste. Les durées des trois NOUVELLES tranches sont
+        # reporter (journal de 50064058270) pour couper le reste. Les durées des NOUVELLES tranches sont
         # ESTIMÉES (somme de durées relevées sur l'ancien découpage), à confirmer au premier run non brouillon.
         # Charges nettes estimées (s) :
         #   1 : le reste (a11y-admin, gabarits, i18n…) ~255 + apporteurs-ui/17- ~509 + 12-/15-/16-/18- ~415
@@ -1568,8 +1575,8 @@ jobs:
         # La tranche 1 est le RESTE : un spec neuf y tombe sans rien modifier.
         # Gardes : `tests/unit/ci/chaque-spec-e2e-dans-une-tranche.spec.ts` (partition) et
         # `tests/unit/ci/gate-b-tranches-equilibrees.spec.ts` (charges). Ajouter ou retirer une
-        # tranche, c'est aussi la liste attendue par « Gate B · per-PR » et le `/3` du nom du job.
-        # 2026-12-17 — la liste vient de `scripts/ci/gate-b-matrice.json` (clé `complet` : les trois tranches
+        # tranche, c'est aussi la liste attendue par « Gate B · per-PR » et le `/4` du nom du job.
+        # 2026-12-17 — la liste vient de `scripts/ci/gate-b-matrice.json` (clé `complet` : les quatre tranches
         # ci-dessus ; clé `pages` : tranches 2 et 7, PR « pages seulement » seulement), lue et publiée par le
         # job `portee`. Sortie vide ou illisible = `fromJSON` échoue = Gate B rouge, jamais plus légère.
         include: ${{ fromJSON(needs.portee.outputs.matrice) }}
@@ -2001,6 +2008,48 @@ jobs:
           fi
           echo "BUILD_ID présent :"
           cat .next/BUILD_ID
+      # 🔵 O3 (2026-12-16) — GARDE JSON-LD : une PR ne réduit ni le JSON-LD ni les liens internes d'un
+      # gabarit. Mesure le HTML rendu par CE build (pages témoins : scripts/seo/temoins-gabarits.json)
+      # et le compare à la référence lue sur `main` (jamais celle de la PR : elle ne peut pas s'auto-
+      # absoudre). NON BLOQUANTE pendant 7 jours (`continue-on-error`) ; l'étiquette `seo-reduction-voulue`,
+      # posée par un humain, la rend avertissement seul. Une tranche seulement, la 2 (la mesure est la même partout ; la 2 est aussi celle que joue le mode « pages seulement »).
+      - name: Garde JSON-LD et liens (O3, non bloquante 7 jours)
+        if: ${{ matrix.tranche == 2 && github.event_name == 'pull_request' }}
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          DATABASE_URL: "postgresql://axion_ia_e2e:ci_password_dummy@localhost:5432/axion_ia_e2e?schema=public"
+          DIRECT_URL: "postgresql://axion_ia_e2e:ci_password_dummy@localhost:5432/axion_ia_e2e?schema=public"
+          REDIS_URL: "redis://localhost:6379"
+          SEO_REDUCTION_VOULUE: ${{ contains(github.event.pull_request.labels.*.name, 'seo-reduction-voulue') && 'true' || 'false' }}
+        run: |
+          # `setsid` + `kill -- -PID` : tuer `pnpm` seul laisse `next start` vivant pendant Playwright.
+          PORT=3002 setsid pnpm start > "$RUNNER_TEMP/serveur-garde-jsonld.log" 2>&1 &
+          SERVEUR=$!
+          trap 'kill -- -$SERVEUR 2>/dev/null || true' EXIT
+          for i in $(seq 1 90); do
+            curl -fs -o /dev/null http://localhost:3002/fr && break
+            sleep 2
+          done
+          pnpm exec tsx scripts/seo/garde-jsonld.ts mesurer http://localhost:3002 "$RUNNER_TEMP/jsonld-pr.json"
+          git fetch --no-tags --depth=1 origin main:refs/remotes/origin/main 2>/dev/null || true
+          if git cat-file -e origin/main:scripts/seo/reference-gabarits.json 2>/dev/null; then
+            git show origin/main:scripts/seo/reference-gabarits.json > "$RUNNER_TEMP/jsonld-reference.json"
+            pnpm exec tsx scripts/seo/garde-jsonld.ts comparer "$RUNNER_TEMP/jsonld-reference.json" "$RUNNER_TEMP/jsonld-pr.json"
+          else
+            echo "::notice::Pas de scripts/seo/reference-gabarits.json sur main : amorçage. La mesure est publiée en artefact ; un humain la commite pour armer la garde."
+          fi
+          cp "$RUNNER_TEMP/jsonld-pr.json" ./jsonld-mesure.json
+      - name: Mesure JSON-LD (artefact d'amorçage)
+        if: ${{ !cancelled() && matrix.tranche == 2 && github.event_name == 'pull_request' }}
+        # Non bloquante comme la garde : un envoi refusé (relance du job) ne rougit pas Gate B.
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: jsonld-mesure
+          path: jsonld-mesure.json
+          if-no-files-found: ignore
+          retention-days: 14
       - name: Playwright suite
         id: suite
         # 🔑 Les identifiants sont ceux que `prisma/seed.ts` crée réellement
@@ -2130,7 +2179,7 @@ jobs:
         # sont PARTIELS. Un `continue-on-error` transforme un dépassement de délai
         # en « success », et un relevé fait sur une suite tronquée ressemble
         # exactement à un relevé complet.
-        # 2026-12-17 (CI-LOT C1) : 30 -> 22. Lot C3 (relecture) : 22 -> 28. Trois tranches portent
+        # 2026-12-17 (CI-LOT C1) : 30 -> 22. Lot C3 (relecture) : 22 -> 28. Quatre tranches portent
         # chacune ~950-1190 s nets ESTIMÉS (la plus chargée ~1190 s, soit ~1 440 s de plafond à 25 % de
         # marge au moins) : 28 min = 1 680 s. La garde `gate-b-tranches-equilibrees.spec.ts` lit ce plafond.
         timeout-minutes: 28
@@ -2141,7 +2190,7 @@ jobs:
       # un SECOND serveur (port 3001, même build, même base) porte APPORTEUR_SUPPORTS_FICHES_ENABLED, et
       # `E2E_SUPPORTS_FICHES=1` ne se pose que pour ce spec, qui sinon se saute (serveur sans l'interrupteur).
       - name: Parcours 19 — espace apporteur, interrupteur des supports allumé (second serveur)
-        # Une seule tranche (la 2, la plus légère depuis le 17/12) : joué dans toutes, il coûtait un second serveur
+        # Une seule tranche (la 2, aussi jouée en mode « pages seulement » ; ce n'est PAS la plus légère) : joué dans toutes, il coûtait un second serveur
         # et ~2 à 4 min de plus au chemin critique (analyse goulots du 11/12/2026).
         if: ${{ !cancelled() && matrix.tranche == 2 }}
         env:
@@ -2316,7 +2365,7 @@ jobs:
       - name: Gate B non requise (portée de la PR)
         if: github.event_name == 'pull_request' && needs.portee.outputs.e2e == 'false'
         run: 'echo "Portée = pas d E2E requis (job portee), Gate B non requise."'
-      - name: Le build et les trois tranches ont réussi
+      - name: Le build et les quatre tranches ont réussi
         if: github.event_name != 'pull_request' || needs.portee.outputs.e2e != 'false'
         env:
           RESULTAT_BUILD: ${{ needs.gate-b-build.result }}
@@ -2346,7 +2395,7 @@ jobs:
           TRANCHES: ${{ needs.portee.outputs.tranches }}
           PAGES: ${{ needs.portee.outputs.pages_seulement }}
         run: |
-          if [ "${PAGES}" = "true" ]; then attendu="2 7"; else attendu="1 2 3"; fi
+          if [ "${PAGES}" = "true" ]; then attendu="2 7"; else attendu="1 2 3 4"; fi
           if [ "${TRANCHES}" != "${attendu}" ]; then
             echo "::error::Tranches annoncées « ${TRANCHES} » ≠ attendues « ${attendu} »."
             exit 1

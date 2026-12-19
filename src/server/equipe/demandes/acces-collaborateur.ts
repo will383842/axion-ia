@@ -1,0 +1,147 @@
+/**
+ * « Ma page » · demandes de contact : droit d'accès du COLLABORATEUR (RGPD art. 15 et 17).
+ *
+ *  · `lireAccesDemandesContact` : ce que la personne a reçu par sa page, et ses propres gestes ;
+ *  · `demanderEffacementDemandesContact` : mise à l'écart + alerte à Axion-IA.com, JAMAIS de suppression
+ *    (décision du 11/11/2026, `ecarterPourDemandeEffacement`). Aucune migration, aucune écriture ici hors
+ *    de cette fonction unique.
+ *
+ * Jamais exportés : `verification*`, `derogation*`, SIREN/SIRET, empreintes (notes internes, données de tiers, art. 15.4),
+ * ni, tant que le masque du régime de l'offre tient (`coordonneesMasquees`), le nom, les coordonnées et l'entreprise du client.
+ * Interrupteur : `equipe.acces_demandes_contact` (éteint par défaut), relu par les appelants.
+ */
+import { decryptPii } from "@/lib/pii-crypto";
+import { prisma } from "@/lib/prisma";
+import { coordonneesMasquees } from "@/lib/equipe/coordonnees-masquees";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
+import { ecarterPourDemandeEffacement } from "@/server/rgpd/ecarter-au-lieu-d-effacer";
+
+const MAX = 200;
+
+export async function accesDemandesContactAllume(): Promise<boolean> {
+  try {
+    return await interrupteurEquipeActif(CLES_EQUIPE.accesDemandesContact);
+  } catch {
+    return false;
+  }
+}
+
+export interface DemandeContactAcces {
+  readonly recueLe: string;
+  /** Vrai : la personne a reçu les coordonnées de l'entreprise (et peut les relire ici). */
+  readonly avecCoordonnees: boolean;
+  readonly entreprise: string | null;
+  readonly contact: string | null;
+  readonly telephone: string | null;
+  readonly email: string | null;
+  readonly ville: string | null;
+  readonly message: string | null;
+  readonly rappelSouhaite: boolean;
+  /** Ses propres gestes. */
+  readonly rappelPersonneLe: string | null;
+  readonly rappelPersonneIssue: string | null;
+  readonly secondEssaiLe: string | null;
+  readonly secondEssaiIssue: string | null;
+}
+
+export interface AccesDemandesContact {
+  readonly generePar: "Axion-IA.com";
+  readonly genereLe: string;
+  readonly demandes: readonly DemandeContactAcces[];
+}
+
+function txt(v: unknown): string | null {
+  return typeof v === "string" && v.trim() !== "" ? v : null;
+}
+function iso(d: Date | null): string | null {
+  return d ? d.toISOString() : null;
+}
+
+export async function lireAccesDemandesContact(
+  apporteurId: string,
+  maintenant: Date = new Date(),
+  /** Plafond d'affichage ; `null` pour l'export (art. 15 : aucune demande ne doit manquer). */
+  plafond: number | null = MAX,
+): Promise<AccesDemandesContact> {
+  const lignes = await prisma.teamMemberDemande.findMany({
+    where: { apporteurId, transmiseAt: { not: null } },
+    orderBy: { creeAt: "desc" },
+    ...(plafond === null ? {} : { take: plafond }),
+    select: {
+      submissionId: true,
+      creeAt: true,
+      informe: true,
+      rappelSouhaite: true,
+      regime: true,
+      rappelPersonneAt: true,
+      rappelPersonneIssue: true,
+      secondEssaiAt: true,
+      secondEssaiIssue: true,
+    },
+  });
+  const avec = lignes.filter((l) => l.informe === "avec_coordonnees");
+  const subs = avec.length
+    ? await prisma.submission.findMany({
+        where: { id: { in: avec.map((l) => l.submissionId) } },
+        select: {
+          id: true,
+          companyName: true,
+          contactName: true,
+          contactPhone: true,
+          contactEmail: true,
+          details: true,
+        },
+      })
+    : [];
+  const parId = new Map(subs.map((s) => [s.id, s]));
+  const demandes = lignes.map((l): DemandeContactAcces => {
+    const avecCoordonnees = l.informe === "avec_coordonnees";
+    const s = avecCoordonnees ? parId.get(l.submissionId) : undefined;
+    const d = (s?.details ?? {}) as Record<string, unknown>;
+    // Régime de l'offre : nom de l'entreprise, nom, téléphone, e-mail et message ne sortent (écran et export) qu'après acceptation,
+    // comme dans l'espace « Demandes » : même filtre.
+    const masque = coordonneesMasquees(l.regime, l.rappelPersonneIssue);
+    return {
+      recueLe: l.creeAt.toISOString(),
+      avecCoordonnees,
+      entreprise: s && !masque ? txt(s.companyName) : null,
+      contact: s && !masque ? txt(decryptPii(s.contactName)) : null,
+      telephone: !masque && s?.contactPhone ? txt(decryptPii(s.contactPhone)) : null,
+      email: s && !masque ? txt(decryptPii(s.contactEmail)) : null,
+      ville: txt(d.ville),
+      message: masque ? null : txt(d.message),
+      rappelSouhaite: avecCoordonnees ? l.rappelSouhaite : false,
+      rappelPersonneLe: iso(l.rappelPersonneAt),
+      rappelPersonneIssue: l.rappelPersonneIssue,
+      secondEssaiLe: iso(l.secondEssaiAt),
+      secondEssaiIssue: l.secondEssaiIssue,
+    };
+  });
+  return { generePar: "Axion-IA.com", genereLe: maintenant.toISOString(), demandes };
+}
+
+/** `ecartee_partielle` : au moins une étape de mise à l'écart a échoué (l'alerte à Axion-IA.com les nomme). */
+export type ResultatEffacementDemandes = "ecartee" | "ecartee_partielle" | "adresse_illisible";
+
+/** Mise à l'écart + alerte. L'adresse vient du dossier, jamais du formulaire. */
+export async function demanderEffacementDemandesContact(
+  apporteurId: string,
+  ip: string | null,
+  maintenant: Date = new Date(),
+): Promise<ResultatEffacementDemandes> {
+  const a = await prisma.apporteurReseau.findUnique({
+    where: { id: apporteurId },
+    select: { email: true },
+  });
+  const adresse = a ? decryptPii(a.email)?.trim() : null;
+  if (!adresse) return "adresse_illisible";
+  const r = await ecarterPourDemandeEffacement({
+    email: adresse,
+    origine: "libre-service",
+    motif: "espace collaborateur › Ma page › demandes de contact",
+    cible: { type: "apporteur_reseau", id: apporteurId },
+    ip,
+    maintenant,
+  });
+  return r.etapesEnEchec.length > 0 ? "ecartee_partielle" : "ecartee";
+}

@@ -11,13 +11,34 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { enqueueEmail } from "@/server/queue/queues";
 import { renderEmailTemplate, type RenderedEmail } from "@/lib/email/templates";
+import { questionnaireAvantAuditSubject } from "@/lib/email/templates/questionnaire-avant-audit";
 import { MessagePourWill } from "@/features/dossier-client/message-affichable";
 
+import { SITE_URL } from "@/lib/site-url";
+
 import { MESSAGE_REFUS, refusEnvoiReel } from "./config";
+import { adresseEssai } from "./drapeaux-suivi";
+import { cheminEssaiPreaudit } from "./liens";
 import { annulerEnvoi, reserverEnvoi, urlArretRelances, urlPreaudit } from "./serveur";
 import { payloadCourrier } from "./suivi";
 import { resoudreTexte } from "./gabarit-invitation";
 import type { TextePayload, TexteSaisi } from "@/lib/email/questionnaire-avant-audit-texte";
+
+/** Ce que l'e-mail dit des fiches jointes : le titre et la taille (les fichiers voyagent par R2). */
+export interface PieceAnnoncee {
+  readonly titre: string;
+  readonly taille: number;
+}
+
+/**
+ * Prépare les pièces jointes : le module des fiches (rendu PDF) n'est chargé que s'il y en a, pour ne pas
+ * alourdir les pages qui ne font que l'aperçu.
+ */
+async function piecesDe(fiches: readonly string[] | undefined) {
+  if (fiches === undefined || fiches.length === 0) return [];
+  const { preparerPiecesJointes } = await import("./fiches-jointes");
+  return preparerPiecesJointes(fiches);
+}
 
 const adresse = z.string().trim().toLowerCase().email().max(200);
 
@@ -33,6 +54,7 @@ function payloadInvitation(
   prenom: string,
   audit: { dateAudit: Date | null; lieuAudit: string | null },
   texte: TextePayload = {},
+  pieces: readonly PieceAnnoncee[] = [],
 ): Record<string, unknown> {
   // Le texte modifiable (objet, message, corps) s'ajoute au payload du calcul commun : l'aperçu et
   // l'envoi passent par ici, donc Will voit EXACTEMENT ce qui part. Le lien n'est jamais modifiable.
@@ -49,7 +71,13 @@ function payloadInvitation(
     recuLe: new Date(),
     env: process.env,
   }).payload;
-  return { ...base, ...texte };
+  return {
+    ...base,
+    ...texte,
+    ...(pieces.length > 0
+      ? { fichesJointes: pieces.map((p) => ({ titre: p.titre, taille: p.taille })) }
+      : {}),
+  };
 }
 
 /** L'e-mail EXACT qui partira (même rendu que l'envoi), pour l'aperçu de Will. */
@@ -62,11 +90,18 @@ export async function apercuEnvoi(
     lieuAudit: null,
   },
   texte: TexteSaisi = {},
+  pieces: readonly PieceAnnoncee[] = [],
 ): Promise<RenderedEmail> {
   return renderEmailTemplate(
     "questionnaire-avant-audit",
     "fr",
-    payloadInvitation(lienOuRefus(questionnaireId), prenom, audit, await resoudreTexte(texte)),
+    payloadInvitation(
+      lienOuRefus(questionnaireId),
+      prenom,
+      audit,
+      await resoudreTexte(texte),
+      pieces,
+    ),
     { destinataire },
   );
 }
@@ -129,6 +164,8 @@ export async function envoyerQuestionnaire(args: {
   readonly lieuAudit?: string | null;
   /** Texte modifié par Will avant ce premier envoi (objet, message personnel, corps). */
   readonly texte?: TexteSaisi;
+  /** Clés des fiches client à joindre en PDF (liste blanche du catalogue ; vide = aucune). */
+  readonly fiches?: readonly string[];
 }): Promise<"envoye" | "retenu_corbeille"> {
   const refus = refusEnvoiReel();
   if (refus !== null) throw new MessagePourWill(MESSAGE_REFUS[refus]);
@@ -141,6 +178,9 @@ export async function envoyerQuestionnaire(args: {
   if (q === null) throw new MessagePourWill("Questionnaire introuvable.");
   const lien = lienOuRefus(q.id);
   const texte = await resoudreTexte(args.texte ?? {});
+  // Les pièces jointes (rendu, R2, limite de poids) sont prêtes AVANT toute réservation : un refus
+  // (R2 absent, fiches trop lourdes) ne réserve rien et ne laisse aucune trace.
+  const pieces = await piecesDe(args.fiches);
   // Réservation AVANT la mise en file : un double clic (ou deux onglets) ne fait partir qu'un e-mail.
   const maintenant = new Date();
   const avant = await reserverEnvoi(q.id, a.data, maintenant);
@@ -164,8 +204,18 @@ export async function envoyerQuestionnaire(args: {
           lieuAudit: args.lieuAudit ?? null,
         },
         texte,
+        pieces,
       ),
       {
+        ...(pieces.length > 0
+          ? {
+              attachments: pieces.map((p) => ({
+                filename: p.filename,
+                r2Key: p.r2Key,
+                contentType: p.contentType,
+              })),
+            }
+          : {}),
         // Idempotent : le même envoi réservé ne produit jamais deux tâches.
         jobId: `preaudit-${q.id}-${maintenant.getTime()}`,
         entityType: "QuestionnaireAvantAudit",
@@ -195,4 +245,57 @@ export async function envoyerQuestionnaire(args: {
     throw new MessagePourWill(echec);
   }
   return garde ? "retenu_corbeille" : "envoye";
+}
+
+/**
+ * « M'envoyer un test » de l'invitation : le MÊME e-mail (texte, fiches jointes), mais à l'adresse
+ * d'essai d'Axion IA, jamais au client, objet « [TEST] … ». Aucune écriture en base : ni
+ * réservation, ni suivi, ni courrier.
+ */
+export async function envoyerEssaiInvitation(args: {
+  readonly questionnaireId: string;
+  readonly prenom: string;
+  readonly dateAudit?: Date | null;
+  readonly lieuAudit?: string | null;
+  readonly texte?: TexteSaisi;
+  readonly fiches?: readonly string[];
+}): Promise<void> {
+  const refus = refusEnvoiReel();
+  if (refus !== null) throw new MessagePourWill(MESSAGE_REFUS[refus]);
+  const destinataire = adresseEssai(process.env);
+  if (destinataire === null) {
+    throw new MessagePourWill(
+      "L'adresse de test n'est pas configurée : aucun test ne peut partir.",
+    );
+  }
+  const chemin = cheminEssaiPreaudit(args.questionnaireId);
+  if (chemin === null) throw new MessagePourWill("Aucun lien sécurisé ne peut être fabriqué ici.");
+  const texte = await resoudreTexte(args.texte ?? {});
+  const pieces = await piecesDe(args.fiches);
+  const payload = payloadInvitation(
+    `${SITE_URL}${chemin}`,
+    args.prenom,
+    { dateAudit: args.dateAudit ?? null, lieuAudit: args.lieuAudit ?? null },
+    texte,
+    pieces,
+  );
+  const sujet = questionnaireAvantAuditSubject("fr", payload);
+  const r = await enqueueEmail("questionnaire-avant-audit", destinataire, "fr", payload, {
+    jobId: `preaudit-essai-${args.questionnaireId}-${Date.now()}`,
+    entityType: "QuestionnaireAvantAudit",
+    entityId: args.questionnaireId,
+    sujetForce: `[TEST] ${sujet}`,
+    ...(pieces.length > 0
+      ? {
+          attachments: pieces.map((p) => ({
+            filename: p.filename,
+            r2Key: p.r2Key,
+            contentType: p.contentType,
+          })),
+        }
+      : {}),
+  });
+  if (!r.enqueued && r.garePourValidation !== true) {
+    throw new MessagePourWill("Le test n'a pas pu être mis en file. Réessayez.");
+  }
 }

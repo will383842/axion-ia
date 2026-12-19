@@ -21,6 +21,7 @@
 import "server-only";
 import { assurerCodeReservation } from "./code-reservation-base";
 import { lienReservationActif } from "./interrupteur-lien-reservation";
+import { MESSAGE_VAUT_ECHANGE, presentationNeeDUneAcceptation } from "./offre-acceptee";
 import {
   avecRelanceSerialisation,
   ConflitSerialisationError,
@@ -801,6 +802,8 @@ export async function confirmerPresentation(
 export async function dementirPresentation(
   id: string,
 ): Promise<{ ok: true } | { ok: false; message: string }> {
+  // Verdict G1 : une réservation née de l'acceptation d'une offre vaut échange, elle ne peut pas être démentie.
+  if (await presentationNeeDUneAcceptation(id)) return { ok: false, message: MESSAGE_VAUT_ECHANGE };
   const r = await prisma.presentationEntreprise.updateMany({
     where: { id, statut: { in: ["reservee", "confirmee"] } },
     data: { statut: "dementie" },

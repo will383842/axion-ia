@@ -13,7 +13,6 @@
 import { Worker } from "bullmq";
 import { getBullConnectionOrThrow } from "../connection";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
-import { runSiteRouteDiscovery } from "@/server/site-explorer/discovery-runner";
 import type { SiteRouteDiscoveryJobData } from "../types";
 
 function isStubBuild(): boolean {
@@ -28,6 +27,10 @@ export function startSiteRouteDiscoveryWorker() {
         console.log("[site-route-discovery] stub build detected, skipping.");
         return;
       }
+      // Import dynamique : le runner atteint les textes des villes (~24 Mo) ; on ne les
+      // charge qu'au passage quotidien, pas au démarrage du worker. Un échec de chargement
+      // rejette ici et remonte comme un échec de job normal.
+      const { runSiteRouteDiscovery } = await import("@/server/site-explorer/discovery-runner");
       const res = await runSiteRouteDiscovery();
       console.log(
         `[site-route-discovery] done: ${res.enumerated} enumerated, ${res.upserted} upserted, ${res.tombstoned} tombstoned.`,
