@@ -60,6 +60,7 @@ import { findArticleTombstone } from "@/server/content-gen/tombstone";
 import { Tombstone } from "@/components/content-gen/Tombstone";
 import { findArticleSlugRedirect } from "@/server/content-gen/slug-history";
 import { UnsplashCredit } from "@/components/media/UnsplashCredit";
+import { champsImageJsonLd } from "@/lib/images/image-json-ld";
 import {
   estUrlPhotoUnsplash,
   photoAffichable,
@@ -475,13 +476,15 @@ export default async function BlogArticle({ params }: Props) {
         nom: view.photographerName,
         url: view.photographerUrl,
       }));
-  // JSON-LD : seulement l'image réellement montrée (sinon l'illustration de rubrique).
-  const heroImageAbs =
-    photoHeroOk && view.featuredImage
-      ? view.featuredImage.startsWith("http")
-        ? view.featuredImage
-        : `${SITE_URL}${view.featuredImage}`
-      : undefined;
+  const imageJsonLd = champsImageJsonLd({
+    src: view.featuredImage,
+    alt: view.featuredImageAlt,
+    titre: view.title,
+    locale: loc,
+    photographerName: view.photographerName,
+    photographerUrl: view.photographerUrl,
+    siteUrl: SITE_URL,
+  });
 
   // VIS-09 — Articles DB (content-gen, auteur Manon) → factory BlogPosting
   // (`@type` correct + author @id résolu par le nœud Person + AI Act riche +
@@ -516,17 +519,9 @@ export default async function BlogArticle({ params }: Props) {
         wordCount,
         // Auteur : Williams Jullin (Person, URL de sa fiche, sameAs LinkedIn), plus la persona.
         auteur: auteurArticleJsonLd(loc),
-        ...(heroImageAbs
+        ...(imageJsonLd
           ? {
-              imageUrl: heroImageAbs,
-              imageAlt: altImagePourLocale(view.featuredImageAlt, view.title, loc),
-              // Audit 2026-12 — crédit + licence Unsplash (CGU §6) quand la photo en vient.
-              ...(view.photographerName
-                ? {
-                    imageCreditText: `Photo : ${view.photographerName} / Unsplash`,
-                    imageLicenseUrl: "https://unsplash.com/license",
-                  }
-                : {}),
+              ...imageJsonLd,
               ...(view.featuredImageWidth && view.featuredImageHeight
                 ? { imageWidth: view.featuredImageWidth, imageHeight: view.featuredImageHeight }
                 : {}),

@@ -12,6 +12,7 @@
  *   rendus on-demand au premier hit puis cachés 1h).
  */
 
+import { champsImageJsonLd } from "@/lib/images/image-json-ld";
 import { franciserAlts } from "@/server/content-gen/blog/transformations";
 import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
 import { paliersIndexable } from "@/lib/seo/markdown-alternate";
@@ -130,6 +131,16 @@ export default async function GuidePiliersPage({ params }: Props) {
   // Méta-cert 2026-05-15 AGENT 20 P0 — le fallback Article passe désormais par
   // `buildArticleJsonLd` factory pour injecter auteur + disambiguatingDescription
   // + usageInfo + speakable (AI Act EU art. 50 machine-readable).
+  // F131 — image, alt et crédit photo : même calcul que le blog.
+  const imageGuide = champsImageJsonLd({
+    src: guide.featuredImage,
+    alt: guide.featuredImageAlt,
+    titre: guide.title,
+    locale: "fr",
+    photographerName: guide.photographerName,
+    photographerUrl: guide.photographerUrl,
+    siteUrl: SITE_URL,
+  });
   const jsonLd = guide.hasStructuredSteps
     ? buildHowToJsonLd({
         name: guide.title,
@@ -141,6 +152,7 @@ export default async function GuidePiliersPage({ params }: Props) {
         totalTimeMinutes: guide.readingTimeMinutes,
         steps: guide.steps.map((s) => ({ name: s.name, text: s.text })),
         auteur: auteurArticleJsonLd(),
+        ...(imageGuide ?? {}),
       })
     : buildArticleJsonLd({
         title: guide.title,
@@ -151,6 +163,7 @@ export default async function GuidePiliersPage({ params }: Props) {
         updatedAt: guide.updatedAt,
         urlSegment: "guides",
         auteur: auteurArticleJsonLd(),
+        ...(imageGuide ?? {}),
       });
 
   // 02/12/2026 — décision de Williams : les guides sont signés par lui. Le JSON-LD porte le

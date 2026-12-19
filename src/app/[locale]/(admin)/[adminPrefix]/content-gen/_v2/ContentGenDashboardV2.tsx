@@ -37,6 +37,7 @@ import type { ContentType, SearchIntent } from "../../../../../../../prisma/gene
 import { cheminSuiviJob } from "@/server/content-gen/queue/lancement-manuel-messages";
 import { BoutonLancer } from "@/components/admin/content-gen/BoutonLancer";
 import { FormulaireAvecRefus } from "@/components/admin/content-gen/FormulaireAvecRefus";
+import { resumerLotRegeneration } from "@/server/actions/content-gen/resume-lot-regeneration";
 import type { ResultatAction } from "@/server/actions/content-gen/_roles";
 import { ConfirmSubmitButton } from "@/components/admin/ui/ConfirmSubmitButton";
 
@@ -83,12 +84,15 @@ export async function ContentGenDashboardV2({ adminPrefix }: Props): Promise<Rea
   // nouvelle URL). À lancer plusieurs fois pour couvrir tout le corpus.
   // ⚠️ Prérequis : KB seedée (assertKbReady) sinon les jobs bloquent ;
   // publication throttlée par le drip-window + daily-cap du worker.
-  async function regenCorpus(formData: FormData): Promise<void> {
+  async function regenCorpus(
+    _etat: ResultatAction | null,
+    formData: FormData,
+  ): Promise<ResultatAction | null> {
     "use server";
     const parsed = Number.parseInt(String(formData.get("limit") ?? "10"), 10);
     const limit = Number.isFinite(parsed) ? Math.max(1, Math.min(25, parsed)) : 10;
-    await regenerateTier1Corpus({ limit });
-    redirect(`/fr/${adminPrefix}/content-gen/jobs`);
+    // F131 — le lot rend ses refus : on les montre (lancés, refusés, motifs) au lieu de les jeter.
+    return resumerLotRegeneration(await regenerateTier1Corpus({ limit }));
   }
 
   // Onboarding zero-state : aucune campagne et aucun job → wizard premier pas
@@ -149,7 +153,7 @@ export async function ContentGenDashboardV2({ adminPrefix }: Props): Promise<Rea
           couvrir tout le corpus. Prérequis : KB seedée ; publication étalée par le drip-window +
           cap quotidien.
         </p>
-        <form
+        <FormulaireAvecRefus
           action={regenCorpus}
           className="mt-[var(--space-admin-4)] flex flex-wrap items-end gap-[var(--space-admin-3)]"
         >
@@ -171,7 +175,7 @@ export async function ContentGenDashboardV2({ adminPrefix }: Props): Promise<Rea
           >
             Régénérer le lot tier-1 <ArrowRight size={14} aria-hidden="true" />
           </ConfirmSubmitButton>
-        </form>
+        </FormulaireAvecRefus>
       </AdminCard>
 
       {zeroCampaigns && (
