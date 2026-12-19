@@ -91,6 +91,18 @@ export default async function DemandesDesPagesPage({
     </p>
   ) : null;
 
+  // Écran « À relancer » : un lien seulement si `equipe.console_appels` est allumé.
+  const relanceOuverte = await interrupteurEquipeActif(CLES_EQUIPE.consoleAppels).catch(
+    () => false,
+  );
+  const lienRelance = relanceOuverte ? (
+    <p className="mb-4">
+      <Link className="underline" href={`${base}/collaborateurs/demandes/a-relancer`}>
+        Clients à relancer
+      </Link>
+    </p>
+  ) : null;
+
   const fenetreAllumee = (await lireInterrupteursEquipe([CLES_EQUIPE.fenetreRappel]))[
     CLES_EQUIPE.fenetreRappel
   ].actif;
@@ -116,6 +128,7 @@ export default async function DemandesDesPagesPage({
           </Link>
         </p>
         {lienSuivi}
+        {lienRelance}
         {file === null ? (
           <p role="alert">
             La file n&apos;a pas pu être lue. Rechargez la page ; si cela continue, prévenez Claude.
@@ -175,6 +188,7 @@ export default async function DemandesDesPagesPage({
         </Link>
       </p>
       {lienSuivi}
+      {lienRelance}
 
       <form method="get" className="mb-4 flex flex-wrap items-end gap-3">
         <label className="flex items-center gap-2">

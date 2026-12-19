@@ -1,0 +1,139 @@
+/**
+ * @vitest-environment node
+ */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { renderToStaticMarkup } from "react-dom/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const garde = vi.hoisted(() => vi.fn());
+const interrupteur = vi.hoisted(() => vi.fn());
+const lecture = vi.hoisted(() => vi.fn());
+const introuvable = vi.hoisted(() =>
+  vi.fn(() => {
+    throw new Error("NEXT_NOT_FOUND");
+  }),
+);
+
+vi.mock("@/features/dossier-client/acces", () => ({ gardeLectureEchanges: garde }));
+vi.mock("next/navigation", () => ({ notFound: introuvable }));
+vi.mock("@/server/equipe/interrupteurs", () => ({
+  CLES_EQUIPE: { consoleAppels: "equipe.console_appels" },
+  interrupteurEquipeActif: interrupteur,
+}));
+vi.mock("@/server/equipe/demandes/a-relancer", async (original) => ({
+  ...(await original<typeof import("@/server/equipe/demandes/a-relancer")>()),
+  lireARelancer: lecture,
+}));
+
+import ARelancerPage from "../page";
+
+const PARAMS = Promise.resolve({ locale: "fr" as const, adminPrefix: "admin" });
+const VIDE = { cartes: [], total: 0, page: 1, totalPages: 1, tronquee: false };
+const CARTE = {
+  demandeId: "d1",
+  entreprise: "Boulangerie Dupont",
+  raison: "rappel" as const,
+  rappelPrevuLe: new Date("2027-01-12T12:00:00Z"),
+  dernierEchangeLe: new Date("2026-12-01T10:00:00Z"),
+};
+const rendre = async (recherche: Record<string, string> = {}) =>
+  renderToStaticMarkup(
+    await ARelancerPage({ params: PARAMS, searchParams: Promise.resolve(recherche) }),
+  );
+
+describe("écran « À relancer »", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    garde.mockResolvedValue({ autorise: true, role: "admin" });
+    interrupteur.mockResolvedValue(true);
+    lecture.mockResolvedValue(VIDE);
+  });
+
+  it("interrupteur éteint : page introuvable, aucune lecture", async () => {
+    interrupteur.mockResolvedValue(false);
+    await expect(rendre()).rejects.toThrow("NEXT_NOT_FOUND");
+    expect(lecture).not.toHaveBeenCalled();
+  });
+
+  it("interrupteur illisible : page introuvable", async () => {
+    interrupteur.mockRejectedValue(new Error("panne"));
+    await expect(rendre()).rejects.toThrow("NEXT_NOT_FOUND");
+    expect(lecture).not.toHaveBeenCalled();
+  });
+
+  it("rôle refusé : message d'accès, aucune lecture, ni liste ni interrupteur lu", async () => {
+    garde.mockResolvedValue({ autorise: false, motif: "Réservé aux administrateurs." });
+    const h = await rendre();
+    expect(h).toContain("Réservé aux administrateurs.");
+    expect(lecture).not.toHaveBeenCalled();
+    expect(interrupteur).not.toHaveBeenCalled();
+  });
+
+  it("écran vide sans filtre", async () => {
+    const h = await rendre();
+    expect(h).toContain("Aucun client à relancer.");
+    expect(h).toContain("Cette liste n&#x27;envoie aucun e-mail.");
+  });
+
+  it("écran vide avec filtre", async () => {
+    const h = await rendre({ ville: "Lyon" });
+    expect(h).toContain("Aucun résultat.");
+    expect(h).toContain("Enlever les filtres.");
+    expect(h).not.toContain("Aucun client à relancer.");
+  });
+
+  it("transmet les filtres lus à la lecture, et ignore ceux qui ne sont pas permis", async () => {
+    await rendre({
+      raison: "rappel",
+      ville: "Lyon",
+      metier: "Plomberie",
+      anciennete: "plus_3_mois",
+    });
+    expect(lecture.mock.calls[0]![0]).toEqual({
+      raison: "rappel",
+      ville: "Lyon",
+      metier: "Plomberie",
+      anciennete: "plus_3_mois",
+    });
+    await rendre({ raison: "n'importe quoi", anciennete: "hier" });
+    expect(lecture.mock.calls[1]![0]).toEqual({});
+  });
+
+  it("carte : entreprise, raison, rappel prévu, un seul bouton vers la fiche, ancre #appel", async () => {
+    lecture.mockResolvedValue({ ...VIDE, cartes: [CARTE], total: 1 });
+    const h = await rendre();
+    expect(h).toContain("Boulangerie Dupont");
+    expect(h).toContain("Demande à être rappelé");
+    expect(h).toContain("Rappel prévu le 12 janvier");
+    expect(h).toContain('href="/fr/admin/collaborateurs/demandes/d1#appel"');
+    expect(h.match(/>Noter l&#x27;appel</g)).toHaveLength(1);
+    expect(h.match(/admin-button"/g) ?? []).toHaveLength(1);
+  });
+
+  it("carte sans date de rappel : dernier échange", async () => {
+    lecture.mockResolvedValue({
+      ...VIDE,
+      cartes: [
+        { ...CARTE, rappelPrevuLe: null, dernierEchangeLe: new Date(Date.now() - 95 * 86_400_000) },
+      ],
+      total: 1,
+    });
+    expect(await rendre()).toContain("Dernier échange il y a 3 mois");
+  });
+
+  it("panne de lecture : message, jamais « aucun client »", async () => {
+    lecture.mockRejectedValue(new Error("panne"));
+    const h = await rendre();
+    expect(h).toContain("La liste n&#x27;a pas pu être lue.");
+    expect(h).not.toContain("Aucun client à relancer.");
+  });
+
+  it("n'offre ni téléchargement, ni export, ni élément main", async () => {
+    lecture.mockResolvedValue({ ...VIDE, cartes: [CARTE], total: 1 });
+    const h = await rendre();
+    expect(h).not.toMatch(/télécharg|export|download|\.csv|<main/i);
+    const src = readFileSync(join(__dirname, "..", "page.tsx"), "utf8");
+    expect(src).not.toMatch(/<main\b|download|export (const|async) function (GET|POST)/i);
+  });
+});
