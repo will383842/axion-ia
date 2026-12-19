@@ -5,6 +5,7 @@ import {
   estTableAbsente,
   estTableOuColonneAbsente,
 } from "@/lib/commercial-application/reponse-entrante";
+import { dechiffrerParoleOuNull } from "@/lib/chiffrer-parole";
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
@@ -339,7 +340,7 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
   const appelsDeclares = a
     ? await Promise.resolve(
         prisma.teamMemberDemandeAppel.findMany({
-          where: { apporteurId: a.id },
+          where: { apporteurId: a.id, saisiPar: null },
           orderBy: { faitAt: "desc" },
           select: {
             nature: true,
@@ -586,7 +587,7 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
             moyen: x.moyen,
             suite: x.suite,
             motifSansSuite: x.motifSansSuite,
-            note: decryptPii(x.note),
+            note: dechiffrerParoleOuNull(x.note),
             client: MASQUE_CLIENT,
             personneJointe: MASQUE_PERSONNE_JOINTE,
           })),

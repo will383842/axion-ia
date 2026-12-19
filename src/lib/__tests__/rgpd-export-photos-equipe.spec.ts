@@ -48,6 +48,7 @@ vi.mock("@/lib/prisma", () => ({
     teamMemberPhoto: { findMany: (...a: unknown[]) => m.photos(...a) },
   },
 }));
+vi.mock("@/lib/chiffrer-parole", () => ({ dechiffrerParoleOuNull: (v: string | null) => v }));
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string | null) => v }));
 vi.mock("@/lib/security/email-hash", () => ({ hashEmailForLookup: () => "empreinte" }));
 

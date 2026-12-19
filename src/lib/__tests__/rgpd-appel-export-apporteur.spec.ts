@@ -32,6 +32,9 @@ vi.mock("@/lib/prisma", () => ({
 vi.mock("@/lib/pii-crypto", () => ({
   decryptPii: (v: string | null) => (v ? v.replace(/^enc:/, "") : null),
 }));
+vi.mock("@/lib/chiffrer-parole", () => ({
+  dechiffrerParoleOuNull: (v: string | null) => (v ? v.replace(/^enc:/, "") : null),
+}));
 vi.mock("@/lib/security/email-hash", () => ({ hashEmailForLookup: () => "empreinte" }));
 
 import { exporterReseauApporteurPour } from "../rgpd-reseau-apporteur";
@@ -72,7 +75,7 @@ describe("export apporteur : journal des déclarations d'appel", () => {
     ]);
     const r = await exporterReseauApporteurPour("a@exemple.invalid");
     const arg = h.journal.mock.calls[0]![0];
-    expect(arg.where).toEqual({ apporteurId: "a1" });
+    expect(arg.where).toEqual({ apporteurId: "a1", saisiPar: null });
     const select = JSON.stringify(arg.select);
     for (const interdit of ["saisiPar", "controle", "demandeId", "personneJointe"]) {
       expect(select).not.toContain(interdit);
@@ -93,5 +96,12 @@ describe("export apporteur : journal des déclarations d'appel", () => {
     h.journal.mockRejectedValueOnce(Object.assign(new Error("x"), { code: "P2022" }));
     const r = await exporterReseauApporteurPour("a@exemple.invalid");
     expect(r.apporteur!.appelsDeclares).toEqual([]);
+  });
+
+  it("R4 : une panne sans code de migration remonte (l'export ne rend jamais une liste vide en silence)", async () => {
+    h.journal.mockRejectedValueOnce(new Error("connexion perdue"));
+    await expect(exporterReseauApporteurPour("a@exemple.invalid")).rejects.toThrow(
+      "connexion perdue",
+    );
   });
 });

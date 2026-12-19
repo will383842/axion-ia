@@ -23,6 +23,7 @@ vi.mock("@/lib/prisma", () => ({
     pieceApporteur: { findMany: vi.fn().mockResolvedValue([]) },
   },
 }));
+vi.mock("@/lib/chiffrer-parole", () => ({ dechiffrerParoleOuNull: (v: string | null) => v }));
 vi.mock("@/lib/pii-crypto", () => ({
   decryptPii: (v: string | null) => (v ? v.replace(/^enc:/, "") : null),
 }));

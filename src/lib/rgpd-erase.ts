@@ -108,6 +108,17 @@ export async function eraseSubmissionsForEmail(email: string): Promise<EraseSubm
   // Les identifiants des fiches se lisent AVANT l'anonymisation : elle remet `contactEmailHash` à NULL, et la
   // recherche par empreinte ne retrouverait plus rien pour atteindre les demandes et leur journal d'appel.
   const fiches = await prisma.submission.findMany({ where: ouFiche, select: { id: true } });
+  // Le journal d'appel est neutralisé AVANT l'anonymisation (elle coupe le chemin vers les fiches) : si la
+  // neutralisation échoue, une seconde exécution de la procédure retrouve encore les fiches. Les demandes se lisent
+  // une fois, par fiche ET par empreinte d'affectation (une demande dont la fiche n'a pas d'empreinte n'est atteinte
+  // que par elle, et l'empreinte est remise à NULL plus bas).
+  const demandes = await lireDemandesDesFiches(
+    fiches.map((f) => f.id),
+    lookupHash,
+  );
+  if (demandes.length > 0) {
+    await neutraliserAppelsDesDemandes({ id: { in: demandes } });
+  }
   const result = await prisma.submission.updateMany({
     where: ouFiche,
     data: {
@@ -146,13 +157,32 @@ export async function eraseSubmissionsForEmail(email: string): Promise<EraseSubm
       if (code !== "P2021" && code !== "P2022") throw e;
     }
   }
-  if (fiches.length > 0) {
-    await neutraliserAppelsDesDemandes({ submissionId: { in: fiches.map((f) => f.id) } });
-  }
   return { anonymized: result.count };
 }
 
 const CODES_MIGRATION_PAS_JOUEE = new Set(["P2021", "P2022"]);
+
+/** Identifiants des demandes d'une personne : par fiche, ou par empreinte d'affectation. Table pas migrée : aucune. */
+async function lireDemandesDesFiches(
+  idsFiches: readonly string[],
+  lookupHash: string | null,
+): Promise<string[]> {
+  const ou = [
+    ...(idsFiches.length > 0 ? [{ submissionId: { in: [...idsFiches] } }] : []),
+    ...(lookupHash ? [{ affectationEmpreinteEmail: lookupHash }] : []),
+  ];
+  if (ou.length === 0) return [];
+  try {
+    const lignes = await prisma.teamMemberDemande.findMany({
+      where: { OR: ou },
+      select: { id: true },
+    });
+    return lignes.map((d) => d.id);
+  } catch (e) {
+    if (!CODES_MIGRATION_PAS_JOUEE.has(String((e as { code?: unknown } | null)?.code))) throw e;
+    return [];
+  }
+}
 
 /**
  * Journal des déclarations d'appel (`team_member_demande_appels`) : « on ne purge pas les personnes ». Pour les
@@ -181,7 +211,11 @@ async function neutraliserAppelsDesDemandes(
   try {
     await prisma.teamMemberDemande.updateMany({
       where: ouDemande,
-      data: { campagneExclueAt: new Date(), campagneExclueMotif: "effacement" },
+      data: {
+        campagneExclueAt: new Date(),
+        campagneExclueMotif: "effacement",
+        campagneExcluePar: null,
+      },
     });
   } catch (e) {
     if (!CODES_MIGRATION_PAS_JOUEE.has(String((e as { code?: unknown } | null)?.code))) throw e;

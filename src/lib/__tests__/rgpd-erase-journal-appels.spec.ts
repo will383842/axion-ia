@@ -66,7 +66,7 @@ describe("effacement de la personne (fiches) : journal d'appel", () => {
       f("submission", "updateMany").mock.invocationCallOrder[0]!,
     );
     expect(f("teamMemberDemande", "findMany").mock.calls[0]![0].where).toEqual({
-      submissionId: { in: ["s1", "s2"] },
+      OR: [{ submissionId: { in: ["s1", "s2"] } }, { affectationEmpreinteEmail: "empreinte" }],
     });
     expect(f("teamMemberDemandeAppel", "updateMany")).toHaveBeenCalledWith({
       where: { demandeId: { in: ["d1"] } },
@@ -76,13 +76,75 @@ describe("effacement de la personne (fiches) : journal d'appel", () => {
     expect(f("teamMemberDemandeAppel", "delete")).not.toHaveBeenCalled();
   });
 
-  it("met les mêmes demandes à l'écart de la campagne, motif « effacement »", async () => {
+  it("R1 : journal et mise à l'écart AVANT l'anonymisation des fiches et le retrait de l'empreinte d'affectation", async () => {
+    f("submission", "findMany").mockResolvedValue([{ id: "s1" }]);
+    f("teamMemberDemande", "findMany").mockResolvedValue([{ id: "d1" }]);
+    await eraseSubmissionsForEmail("personne@exemple.invalid");
+    const anonymisation = f("submission", "updateMany").mock.invocationCallOrder[0]!;
+    expect(f("teamMemberDemandeAppel", "updateMany").mock.invocationCallOrder[0]!).toBeLessThan(
+      anonymisation,
+    );
+    const ecarts = f("teamMemberDemande", "updateMany").mock.calls.map(
+      (c, i) => [c[0], f("teamMemberDemande", "updateMany").mock.invocationCallOrder[i]!] as const,
+    );
+    const ecart = ecarts.find(([a]) => a.data.campagneExclueMotif === "effacement")!;
+    expect(ecart[1]).toBeLessThan(anonymisation);
+    const retrait = ecarts.find(([a]) => "affectationEmpreinteEmail" in a.data)!;
+    expect(ecart[1]).toBeLessThan(retrait[1]);
+  });
+
+  it("R1 : si la neutralisation échoue, les fiches ne sont PAS anonymisées (la procédure peut être rejouée)", async () => {
+    f("submission", "findMany").mockResolvedValue([{ id: "s1" }]);
+    f("teamMemberDemande", "findMany").mockResolvedValue([{ id: "d1" }]);
+    f("teamMemberDemandeAppel", "updateMany").mockRejectedValueOnce(new Error("connexion perdue"));
+    await expect(eraseSubmissionsForEmail("personne@exemple.invalid")).rejects.toThrow(
+      "connexion perdue",
+    );
+    expect(f("submission", "updateMany")).not.toHaveBeenCalled();
+  });
+
+  it("R2 : une demande atteinte par l'empreinte d'affectation seule (fiche sans empreinte) est neutralisée", async () => {
+    f("submission", "findMany").mockResolvedValue([]);
+    f("teamMemberDemande", "findMany").mockResolvedValue([{ id: "d7" }]);
+    await eraseSubmissionsForEmail("personne@exemple.invalid");
+    expect(f("teamMemberDemande", "findMany").mock.calls[0]![0].where).toEqual({
+      OR: [{ affectationEmpreinteEmail: "empreinte" }],
+    });
+    expect(f("teamMemberDemandeAppel", "updateMany")).toHaveBeenCalledWith({
+      where: { demandeId: { in: ["d7"] } },
+      data: NEUTRE,
+    });
+  });
+
+  it("R4 : mise à l'écart de la campagne, table ou colonne pas migrée (P2021, P2022) : l'effacement aboutit ; autre panne : elle remonte", async () => {
+    f("submission", "findMany").mockResolvedValue([{ id: "s1" }]);
+    f("teamMemberDemande", "findMany").mockResolvedValue([{ id: "d1" }]);
+    const ecart = f("teamMemberDemande", "updateMany");
+    for (const code of ["P2021", "P2022"]) {
+      ecart.mockReset();
+      ecart.mockRejectedValueOnce(Object.assign(new Error("absente"), { code }));
+      await expect(eraseSubmissionsForEmail("personne@exemple.invalid")).resolves.toEqual({
+        anonymized: 0,
+      });
+    }
+    ecart.mockReset();
+    ecart.mockRejectedValueOnce(new Error("connexion perdue"));
+    await expect(eraseSubmissionsForEmail("personne@exemple.invalid")).rejects.toThrow(
+      "connexion perdue",
+    );
+  });
+
+  it("met les mêmes demandes à l'écart de la campagne, motif « effacement », sans trace d'une mise à l'écart antérieure (R5)", async () => {
     f("submission", "findMany").mockResolvedValue([{ id: "s1" }]);
     f("teamMemberDemande", "findMany").mockResolvedValue([{ id: "d1" }]);
     await eraseSubmissionsForEmail("personne@exemple.invalid");
     expect(f("teamMemberDemande", "updateMany")).toHaveBeenCalledWith({
-      where: { submissionId: { in: ["s1"] } },
-      data: { campagneExclueAt: expect.any(Date), campagneExclueMotif: "effacement" },
+      where: { id: { in: ["d1"] } },
+      data: {
+        campagneExclueAt: expect.any(Date),
+        campagneExclueMotif: "effacement",
+        campagneExcluePar: null,
+      },
     });
     expect(f("teamMemberDemande", "deleteMany")).not.toHaveBeenCalled();
   });
@@ -135,7 +197,11 @@ describe("effacement côté réseau : la présentation liée et l'apporteur", ()
     });
     expect(f("teamMemberDemande", "updateMany")).toHaveBeenCalledWith({
       where: { presentationId: { in: ["p1"] } },
-      data: { campagneExclueAt: expect.any(Date), campagneExclueMotif: "effacement" },
+      data: {
+        campagneExclueAt: expect.any(Date),
+        campagneExclueMotif: "effacement",
+        campagneExcluePar: null,
+      },
     });
   });
 
