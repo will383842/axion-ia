@@ -200,8 +200,7 @@ export async function createCampaignFromWizard(rawInput: unknown): Promise<Campa
   // Types purement locaux : sans ville choisie, l'orchestrateur ne produit que
   // des articles nationaux, que ces types ne savent pas rédiger. Refus net.
   // Hors « villes choisies », des villes restées dans le formulaire ne sont pas utilisées.
-  const sansVille =
-    input.villeScopeMode !== "custom_subset" || input.customVilleSlugs.length === 0;
+  const sansVille = input.villeScopeMode !== "custom_subset" || input.customVilleSlugs.length === 0;
   if (sansVille && estCampagnePurementLocale(input.contentTypeWeights)) {
     return {
       ok: false,
