@@ -71,9 +71,15 @@ export interface DeclarationAppelExportee {
   readonly moyen: string;
   readonly suite: string | null;
   readonly motifSansSuite: string | null;
-  /** Déchiffrée : c'est SA donnée (art. 15). */
-  readonly personneJointe: string | null;
+  /**
+   * Jamais le texte : la personne jointe peut être un tiers (art. 15.4). Seulement l'indication qu'une personne a été
+   * jointe, à examiner à la main si la personne le demande.
+   */
+  readonly personneJointeIndiquee: boolean;
+  /** Déchiffrée, seulement pour une ligne saisie par l'apporteur ; NULL quand la note est celle de l'équipe (interne). */
   readonly note: string | null;
+  /** Vrai quand un élément a été retenu (note d'équipe, personne jointe) : examen à la main avant tout envoi. */
+  readonly elementRetenu: boolean;
 }
 
 export interface DemandeAppelExportee {
@@ -83,11 +89,13 @@ export interface DemandeAppelExportee {
   readonly prolongations: number | null;
   readonly prisLe: Date | null;
   readonly declarations: readonly DeclarationAppelExportee[];
+  /** Nombre de lignes dont un élément a été retenu : examen à la main. */
+  readonly elementsRetenus: number;
 }
 
 /**
  * RGPD art. 15 : ses demandes au régime « appel » et les lignes du journal qui les concernent.
- * Jamais l'identité de l'apporteur (ni son identifiant), `saisi_par`, `auteur`, ni `controle_*` : notes internes
+ * Jamais l'identité de l'apporteur (ni son identifiant), `saisi_par`, `auteur`, ni `controle_*`, ni la note d'une ligne saisie par l'équipe, ni le texte de la personne jointe (un tiers possible) : retenus et signalés (`elementRetenu`) : notes internes
  * et données sur un tiers (art. 15.4). Lecture seule.
  */
 export async function exporterAppelsPour(
@@ -119,26 +127,38 @@ export async function exporterAppelsPour(
         motifSansSuite: true,
         personneJointe: true,
         note: true,
+        // Sert seulement à décider ce qui sort ; jamais rendu.
+        saisiPar: true,
       },
     });
-    return demandes.map((d) => ({
-      submissionId: d.submissionId,
-      etat: d.appelEtat,
-      jusquLe: d.appelJusquAt,
-      prolongations: d.appelProlongations,
-      prisLe: d.appelPrisAt,
-      declarations: lignes
+    return demandes.map((d) => {
+      const declarations = lignes
         .filter((l) => l.demandeId === d.id)
-        .map((l) => ({
-          nature: l.nature,
-          faitLe: l.faitAt,
-          moyen: l.moyen,
-          suite: l.suite,
-          motifSansSuite: l.motifSansSuite,
-          personneJointe: dechiffrerParoleOuNull(l.personneJointe),
-          note: dechiffrerParoleOuNull(l.note),
-        })),
-    }));
+        .map((l) => {
+          // Une ligne saisie par l'équipe (`saisiPar` rempli) porte une note interne : retenue (art. 15.4).
+          const noteInterne = l.saisiPar != null && l.note != null;
+          const personneJointeIndiquee = l.personneJointe != null;
+          return {
+            nature: l.nature,
+            faitLe: l.faitAt,
+            moyen: l.moyen,
+            suite: l.suite,
+            motifSansSuite: l.motifSansSuite,
+            personneJointeIndiquee,
+            note: l.saisiPar != null ? null : dechiffrerParoleOuNull(l.note),
+            elementRetenu: noteInterne || personneJointeIndiquee,
+          };
+        });
+      return {
+        submissionId: d.submissionId,
+        etat: d.appelEtat,
+        jusquLe: d.appelJusquAt,
+        prolongations: d.appelProlongations,
+        prisLe: d.appelPrisAt,
+        declarations,
+        elementsRetenus: declarations.filter((x) => x.elementRetenu).length,
+      };
+    });
   } catch (e) {
     if (estTableOuColonneAbsente(e)) return []; // migration pas encore jouée (fenêtre app/worker)
     throw e;

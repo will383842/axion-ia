@@ -35,6 +35,18 @@ const DEMANDE = {
   appelPrisAt: null,
 };
 
+const LIGNE = {
+  demandeId: "d1",
+  nature: "essai",
+  faitAt: new Date("2026-12-18T09:00:00Z"),
+  moyen: "telephone",
+  suite: null,
+  motifSansSuite: null,
+  personneJointe: null,
+  note: null,
+  saisiPar: null,
+};
+
 describe("export client : régime « appel »", () => {
   it("lit ses demandes au régime appel par fiche, et les lignes du journal, déchiffrées", async () => {
     h.demandes.mockResolvedValue([DEMANDE]);
@@ -48,6 +60,7 @@ describe("export client : régime « appel »", () => {
         motifSansSuite: null,
         personneJointe: chiffrerParole("Mme Durand"),
         note: chiffrerParole("à rappeler"),
+        saisiPar: null,
       },
     ]);
     const r = await exporterAppelsPour(["s1"]);
@@ -63,6 +76,7 @@ describe("export client : régime « appel »", () => {
         jusquLe: DEMANDE.appelJusquAt,
         prolongations: 1,
         prisLe: null,
+        elementsRetenus: 1,
         declarations: [
           {
             nature: "essai",
@@ -70,8 +84,9 @@ describe("export client : régime « appel »", () => {
             moyen: "telephone",
             suite: "rappel",
             motifSansSuite: null,
-            personneJointe: "Mme Durand",
+            personneJointeIndiquee: true,
             note: "à rappeler",
+            elementRetenu: true,
           },
         ],
       },
@@ -86,9 +101,44 @@ describe("export client : régime « appel »", () => {
       h.demandes.mock.calls[0]![0].select,
       h.journal.mock.calls[0]![0].select,
     ]);
-    for (const interdit of ["apporteur", "saisiPar", "controle", "auteur", "certification"]) {
+    for (const interdit of ["apporteur", "controle", "auteur", "certification"]) {
       expect(select).not.toContain(interdit);
     }
+  });
+
+  it("C3 : le texte de la personne jointe ne sort jamais (un tiers possible), seulement l'indication, et la ligne est signalée", async () => {
+    h.demandes.mockResolvedValue([DEMANDE]);
+    h.journal.mockResolvedValue([
+      { ...LIGNE, personneJointe: chiffrerParole("Mme Durand"), note: null },
+      { ...LIGNE, personneJointe: null, note: null },
+    ]);
+    const [r] = await exporterAppelsPour(["s1"]);
+    expect(JSON.stringify(r)).not.toContain("Durand");
+    expect(r!.declarations.map((d) => d.personneJointeIndiquee)).toEqual([true, false]);
+    expect(r!.declarations.map((d) => d.elementRetenu)).toEqual([true, false]);
+    expect(r!.elementsRetenus).toBe(1);
+  });
+
+  it("C2 : la note d'une ligne saisie par l'équipe ne sort pas, la ligne est signalée ; celle de l'apporteur sort", async () => {
+    h.demandes.mockResolvedValue([DEMANDE]);
+    h.journal.mockResolvedValue([
+      { ...LIGNE, note: chiffrerParole("note interne"), saisiPar: "admin-1" },
+      { ...LIGNE, note: chiffrerParole("note apporteur"), saisiPar: null },
+    ]);
+    const [r] = await exporterAppelsPour(["s1"]);
+    const sortie = JSON.stringify(r);
+    expect(sortie).not.toContain("note interne");
+    expect(sortie).not.toContain("admin-1");
+    expect(r!.declarations.map((d) => d.note)).toEqual([null, "note apporteur"]);
+    expect(r!.declarations.map((d) => d.elementRetenu)).toEqual([true, false]);
+    expect(r!.elementsRetenus).toBe(1);
+  });
+
+  it("aucun élément retenu : le compte est à zéro", async () => {
+    h.demandes.mockResolvedValue([DEMANDE]);
+    h.journal.mockResolvedValue([{ ...LIGNE, note: null, personneJointe: null }]);
+    const [r] = await exporterAppelsPour(["s1"]);
+    expect(r!.elementsRetenus).toBe(0);
   });
 
   it("aucune fiche, aucune demande : aucune lecture du journal", async () => {

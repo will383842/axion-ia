@@ -116,6 +116,28 @@ describe("effacement de la personne (fiches) : journal d'appel", () => {
     });
   });
 
+  it("C1 : panne de LECTURE des demandes, table ou colonne pas migrée (P2021, P2022) : l'effacement aboutit ; panne sans code : il échoue et rien n'est anonymisé", async () => {
+    f("submission", "findMany").mockResolvedValue([{ id: "s1" }]);
+    const lecture = f("teamMemberDemande", "findMany");
+    for (const code of ["P2021", "P2022"]) {
+      lecture.mockReset();
+      f("submission", "updateMany").mockClear();
+      lecture.mockRejectedValue(Object.assign(new Error("absente"), { code }));
+      await expect(eraseSubmissionsForEmail("personne@exemple.invalid")).resolves.toEqual({
+        anonymized: 0,
+      });
+      expect(f("teamMemberDemandeAppel", "updateMany")).not.toHaveBeenCalled();
+      expect(f("submission", "updateMany")).toHaveBeenCalled();
+    }
+    lecture.mockReset();
+    f("submission", "updateMany").mockClear();
+    lecture.mockRejectedValue(new Error("connexion perdue"));
+    await expect(eraseSubmissionsForEmail("personne@exemple.invalid")).rejects.toThrow(
+      "connexion perdue",
+    );
+    expect(f("submission", "updateMany")).not.toHaveBeenCalled();
+  });
+
   it("R4 : mise à l'écart de la campagne, table ou colonne pas migrée (P2021, P2022) : l'effacement aboutit ; autre panne : elle remonte", async () => {
     f("submission", "findMany").mockResolvedValue([{ id: "s1" }]);
     f("teamMemberDemande", "findMany").mockResolvedValue([{ id: "d1" }]);
