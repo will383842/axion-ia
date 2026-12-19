@@ -96,8 +96,26 @@ export default async function DemandesDesPagesPage({
     CLES_EQUIPE.fenetreRappel,
     CLES_EQUIPE.consoleAppels,
   ]);
+  // Écran « À relancer » : un lien seulement si `equipe.console_appels` est allumé.
+  const lienRelance = interrupteurs[CLES_EQUIPE.consoleAppels].actif ? (
+    <p className="mb-4">
+      <Link className="underline" href={`${base}/collaborateurs/demandes/a-relancer`}>
+        Clients à relancer
+      </Link>
+    </p>
+  ) : null;
   if (interrupteurs[CLES_EQUIPE.consoleAppels].actif) {
-    return <EcranAppels base={`${base}/collaborateurs`} lienSuivi={lienSuivi} />;
+    return (
+      <EcranAppels
+        base={`${base}/collaborateurs`}
+        lienSuivi={
+          <>
+            {lienSuivi}
+            {lienRelance}
+          </>
+        }
+      />
+    );
   }
   const fenetreAllumee = interrupteurs[CLES_EQUIPE.fenetreRappel].actif;
   if (fenetreAllumee) {
@@ -122,6 +140,7 @@ export default async function DemandesDesPagesPage({
           </Link>
         </p>
         {lienSuivi}
+        {lienRelance}
         {file === null ? (
           <p role="alert">
             La file n&apos;a pas pu être lue. Rechargez la page ; si cela continue, prévenez Claude.
@@ -181,6 +200,7 @@ export default async function DemandesDesPagesPage({
         </Link>
       </p>
       {lienSuivi}
+      {lienRelance}
 
       <form method="get" className="mb-4 flex flex-wrap items-end gap-3">
         <label className="flex items-center gap-2">

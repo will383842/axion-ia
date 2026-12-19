@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => {} }) }));
 
 import { INTERDITS_V10_TEXTES } from "../../../_v10/__tests__/interdits";
-import { numeroGroupe, vueCarteAppel } from "../appel-vue";
+import { bandeauResultat, numeroGroupe, vueCarteAppel } from "../appel-vue";
 import { CarteAppel } from "../CarteAppel";
 import { CODES_REFUS, type AppelEspace, type ResultatCarte } from "../contrat-appel";
 import { FeuilleContact } from "../FeuilleContact";
@@ -576,5 +576,25 @@ describe("carte appel : corrections de relecture", () => {
         expect(Number(h48?.[1] ?? 0), m[0]).toBeGreaterThanOrEqual(48);
       }
     expect(vus).toBeGreaterThan(40);
+  });
+});
+
+describe("carte appel : minute de la limite du 1er essai (même règle que le moteur)", () => {
+  const LIMITE = new Date("2026-12-19T17:00:00Z"); // 18 h 00 min 00 s à Paris
+  const essaiA = avec({
+    etat: "essai",
+    prolongations: 1,
+    finInitiale: LIMITE,
+    fin: ms(LIMITE, 24 * 3_600_000),
+  });
+  it("18:00:20 : lien « 2e essai » fermé ; 18:01:00 : ouvert", () => {
+    expect(vueCarteAppel(essaiA, ms(LIMITE, 20_000), true).lien.essai).toBe(false);
+    expect(vueCarteAppel(essaiA, ms(LIMITE, 59_999), true).lien.essai).toBe(false);
+    expect(vueCarteAppel(essaiA, ms(LIMITE, 60_000), true).lien.essai).toBe(true);
+  });
+  it("le refus essai_trop_tot s'affiche aussi quand l'écran est déjà en premier_apres", () => {
+    const v = vueCarteAppel(essaiA, ms(LIMITE, 90_000), true);
+    expect(v.essai).toBe("premier_apres");
+    expect(bandeauResultat({ refus: "essai_trop_tot" } as ResultatCarte, v)).not.toBeNull();
   });
 });
