@@ -212,7 +212,7 @@ export function CorpsPrestationVille2027({
                 premier échange gratuit.
               </p>
             </div>
-            <Faq id={`faq-${famille}`} questions={questions} jsonLd={false} />
+            <Faq id={`faq-${famille}`} questions={questions} jsonLd={false} premiereOuverte />
           </div>
         </Section>
 
