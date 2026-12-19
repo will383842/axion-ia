@@ -19,6 +19,7 @@
 import { prisma } from "@/lib/prisma";
 import { buildCspHeader } from "@/lib/csp";
 import { renderEmailTemplate } from "@/lib/email/templates";
+import { lireApercu } from "@/lib/refonte/apercu";
 import { masquerSecretsEmail } from "@/lib/email/masquer-secrets";
 import { rendreLiensInertes } from "@/lib/email/apercu-lecteur";
 import { peutConsulter } from "@/server/auth/habilitations";
@@ -129,7 +130,14 @@ const gabarit: SourceLecture = {
         ? variantes[variante]
         : {};
     try {
-      const r = await renderEmailTemplate(id, "fr", { ...PAYLOAD_EXEMPLE, ...choisie });
+      // Même interrupteur d'aperçu que la page du gabarit (D6) : le plein écran montre ce que le lecteur montre.
+      const apercu2027 = await lireApercu();
+      const r = await renderEmailTemplate(
+        id,
+        "fr",
+        { ...PAYLOAD_EXEMPLE, ...choisie },
+        { apercu2027 },
+      );
       const html = corpsServi(r);
       return html === null
         ? { ok: false, phrase: "Ce gabarit ne se rend pas avec le jeu d'exemple." }

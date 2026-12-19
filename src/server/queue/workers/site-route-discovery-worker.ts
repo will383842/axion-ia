@@ -10,6 +10,7 @@
 //
 // Stub-aware : skip si DATABASE_URL contient "stub.invalid".
 
+import { MAX_DEMARRAGES_CRON } from "@/server/queue/lib/max-demarrages-cron";
 import { Worker } from "bullmq";
 import { getBullConnectionOrThrow } from "../connection";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
@@ -40,6 +41,10 @@ export function startSiteRouteDiscoveryWorker() {
       connection: getBullConnectionOrThrow(),
       concurrency: 1,
       lockDuration: 600_000,
+      // Un job répétable (cron) dont le verrou expire échappe à maxStalledCount et est rejoué
+      // sans fin (BullMQ, moveStalledJobsToWait). maxStartedAttempts le fait échouer AVANT
+      // d'appeler le traitement après 3 démarrages. File en `attempts: 1` : 3 suffit.
+      maxStartedAttempts: MAX_DEMARRAGES_CRON,
       removeOnComplete: { count: 50 },
       removeOnFail: { count: 200 },
     },

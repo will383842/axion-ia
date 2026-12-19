@@ -6,16 +6,117 @@
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import type { MotifReprise } from "@/lib/equipe/etat-rappel";
-import { coordonneesMasquees, REGIME_OFFRE_LECTURE } from "@/lib/equipe/coordonnees-masquees";
+import {
+  coordonneesMasquees,
+  ISSUE_OFFRE_ACCEPTEE_LECTURE,
+  REGIME_APPEL_LECTURE,
+  REGIME_OFFRE_LECTURE,
+} from "@/lib/equipe/masque-coordonnees";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
+import { libelleLimite } from "@/server/equipe/demandes/garde-libelles";
+import { soumissionsDeTest } from "@/server/equipe/demandes/garde-test";
 import { JOB_ID_DEMANDE_VIA_PAGE } from "@/server/equipe/demandes/reprise";
+
+import { construireAppel, faitsDepuisEntreprise } from "./appel/construire-appel";
+import { NATURES_JOURNAL, type FaitsAppel } from "./appel/contrat-appel";
+import { journalParDemande, type JournalDemande } from "./appel/journal-appel";
 
 import type { AccueilDemandes, DemandeEspace } from "./types";
 
 const MAX = 50;
 
+/**
+ * Verdict n° 2 (B3), avenant [X].18 (b) : nom, e-mail, téléphone et message du client d'une demande sous régime ne sortent
+ * QU'APRÈS la preuve de la prise (garde : acceptation ; appel : appel pris). Le masque est posé ICI, à la lecture, donc il
+ * tient interrupteur éteint comme en cas d'erreur de `lireGarde`. Un régime INCONNU est toujours masqué. La règle est la
+ * fonction unique `coordonneesMasquees` (`src/lib/equipe/masque-coordonnees.ts`), aussi appelée par l'export.
+ */
+export { coordonneesMasquees, REGIME_OFFRE_LECTURE, ISSUE_OFFRE_ACCEPTEE_LECTURE };
+
 function chaine(v: unknown): string | null {
   return typeof v === "string" && v.trim() !== "" ? v : null;
+}
+
+type LigneAppelLue = {
+  id: string;
+  submissionId: string;
+  siren: string | null;
+  siretOrigine: string | null;
+};
+
+/** Faits d'avant la prise (secteur, taille, département), par le SIREN. Doute ou erreur : aucun fait, jamais d'exception. */
+async function lireFaitsAppel(lignes: LigneAppelLue[]): Promise<Map<string, FaitsAppel>> {
+  const faits = new Map<string, FaitsAppel>();
+  const candidates = lignes.filter(
+    (l) =>
+      (l.siretOrigine === "suggestion" || l.siretOrigine === "equipe") &&
+      l.siren !== null &&
+      /^\d{9}$/.test(l.siren),
+  );
+  if (candidates.length === 0) return faits;
+  try {
+    const entreprises = await prisma.prospectionCompany.findMany({
+      where: { siren: { in: [...new Set(candidates.map((l) => l.siren as string))] } },
+      select: {
+        siren: true,
+        secteur: true,
+        taille: true,
+        departement: true,
+        statutDiffusion: true,
+        oppositionProspectionRNE: true,
+        optOut: true,
+      },
+    });
+    const parSiren = new Map(entreprises.map((e) => [e.siren, e]));
+    for (const l of candidates) {
+      const f = faitsDepuisEntreprise(l.siretOrigine, parSiren.get(l.siren as string) ?? null);
+      if (f) faits.set(l.id, f);
+    }
+  } catch {
+    faits.clear();
+  }
+  return faits;
+}
+
+/** Soumissions qui ressemblent à un essai (aucun client réel). Erreur : aucune. */
+async function lireTestsAppel(lignes: LigneAppelLue[]): Promise<Set<string>> {
+  if (lignes.length === 0) return new Set();
+  try {
+    return await soumissionsDeTest(
+      prisma,
+      lignes.map((l) => l.submissionId),
+    );
+  } catch {
+    return new Set();
+  }
+}
+
+/**
+ * Journal des déclarations d'appel : UNE requête pour toutes les demandes lues. Les lignes remplacées ou écartées par le
+ * contrôle ne comptent pas (`journalParDemande`). Erreur de lecture : table vide, la page ne casse pas.
+ */
+async function lireJournalAppel(lignes: LigneAppelLue[]): Promise<Map<string, JournalDemande>> {
+  if (lignes.length === 0) return new Map();
+  try {
+    const rows = await prisma.teamMemberDemandeAppel.findMany({
+      where: { demandeId: { in: lignes.map((l) => l.id) }, nature: { in: [...NATURES_JOURNAL] } },
+      // Plus récent d'abord : si le plafond est atteint, ce sont les plus anciennes lignes qui sautent, jamais les récentes.
+      // `journalParDemande` ne dépend pas de l'ordre (il prend le minimum de `faitAt`) : l'affichage ne change pas.
+      orderBy: { faitAt: "desc" },
+      take: 1000,
+      select: {
+        id: true,
+        demandeId: true,
+        nature: true,
+        faitAt: true,
+        remplaceId: true,
+        controle: true,
+      },
+    });
+    return journalParDemande(rows);
+  } catch {
+    return new Map();
+  }
 }
 
 export async function fenetreRappelAllumee(): Promise<boolean> {
@@ -26,12 +127,48 @@ export async function fenetreRappelAllumee(): Promise<boolean> {
   }
 }
 
+/**
+ * Offres de priorité ouvertes pour cette personne (même définition que le rappel du passage planifié : régime posé,
+ * promesse client posée, ni acceptée ni caduque, heure limite à venir). Indépendant de l'interrupteur de la fenêtre,
+ * volontairement : une offre déjà posée reste prenable jusqu'à son heure limite, même interrupteurs éteints, donc la
+ * lecture a lieu à CHAQUE affichage de l'accueil (une requête de plus, résultat vide si aucune offre n'est posée).
+ * Doute ou erreur : aucune offre, jamais d'exception.
+ */
+async function lireOffresEnCours(
+  apporteurId: string,
+  maintenant: Date,
+): Promise<{ offresEnCours: number; offreLimite: string | null }> {
+  try {
+    const lignes = await prisma.teamMemberDemande.findMany({
+      where: {
+        apporteurId,
+        regime: REGIME_OFFRE_LECTURE,
+        promesseClientAt: { not: null },
+        rappelPersonneAt: null,
+        repriseAt: null,
+        gardeJusquAt: { gt: maintenant },
+      },
+      orderBy: { gardeJusquAt: "asc" },
+      take: MAX,
+      select: { gardeJusquAt: true },
+    });
+    const premiere = lignes[0]?.gardeJusquAt ?? null;
+    return {
+      offresEnCours: lignes.length,
+      offreLimite: premiere ? libelleLimite(premiere, maintenant) : null,
+    };
+  } catch {
+    return { offresEnCours: 0, offreLimite: null };
+  }
+}
+
 /** Jamais d'exception pour l'accueil : en cas de doute, ni lien ni encart. */
 export async function lireAccueilDemandes(
   apporteurId: string,
   maintenant: Date,
 ): Promise<AccueilDemandes> {
-  const rien: AccueilDemandes = { lien: false, fenetreOuverte: false };
+  const offres = await lireOffresEnCours(apporteurId, maintenant);
+  const rien: AccueilDemandes = { lien: false, fenetreOuverte: false, ...offres };
   try {
     if (!(await fenetreRappelAllumee())) return rien;
     const n = await prisma.teamMemberDemande.count({
@@ -45,7 +182,7 @@ export async function lireAccueilDemandes(
         rappelAxionAt: null,
       },
     });
-    return { lien: true, fenetreOuverte: n > 0 };
+    return { lien: true, fenetreOuverte: n > 0, ...offres };
   } catch {
     return rien;
   }
@@ -80,9 +217,21 @@ export async function lireDemandesPourEspace(
       rappelSouhaite: true,
       regime: true,
       rappelPersonneIssue: true,
+      appelPrisAt: true,
+      appelJusquAt: true,
+      appelContactId: true,
+      appelEtat: true,
+      appelProlongations: true,
+      siretOrigine: true,
+      siren: true,
+      gardeJusquAt: true,
     },
   });
   if (lignes.length === 0) return [];
+  const appels = lignes.filter((l) => l.regime === REGIME_APPEL_LECTURE);
+  const faitsAppel = await lireFaitsAppel(appels);
+  const essaisAppel = await lireTestsAppel(appels);
+  const journalAppel = await lireJournalAppel(appels);
 
   const avec = lignes.filter((l) => l.informe === "avec_coordonnees");
   const submissions = avec.length
@@ -101,11 +250,14 @@ export async function lireDemandesPourEspace(
   const parSubmission = new Map(submissions.map((s) => [s.id, s]));
 
   // E-mail #7 rebondi pendant une fenêtre encore ouverte : le tour d'Axion-IA.com a déjà commencé.
+  // Même lecture que la file et la pastille pour une offre `appel_v4` ouverte (`gardeJusquAt` à venir).
   const ouvertes = avec.filter(
     (l) =>
-      l.fenetreRappelFinAt !== null &&
-      l.fenetreRappelFinAt.getTime() > maintenant.getTime() &&
-      l.repriseAt === null,
+      l.repriseAt === null &&
+      ((l.fenetreRappelFinAt !== null && l.fenetreRappelFinAt.getTime() > maintenant.getTime()) ||
+        (l.regime === "appel_v4" &&
+          l.gardeJusquAt !== null &&
+          l.gardeJusquAt.getTime() > maintenant.getTime())),
   );
   let nonRemis = new Set<string>();
   if (ouvertes.length > 0) {
@@ -156,7 +308,55 @@ export async function lireDemandesPourEspace(
     const avecCoordonnees = l.informe === "avec_coordonnees";
     const s = avecCoordonnees ? parSubmission.get(l.submissionId) : undefined;
     const d = (s?.details ?? {}) as Record<string, unknown>;
-    const masque = coordonneesMasquees(l.regime, l.rappelPersonneIssue);
+    const masque = coordonneesMasquees(
+      l.regime,
+      l.rappelPersonneIssue,
+      {
+        appelPrisAt: l.appelPrisAt,
+        repriseAt: l.repriseAt,
+        appelJusquAt: l.appelJusquAt,
+        appelContactId: l.appelContactId,
+      },
+      maintenant,
+    );
+    const brut = {
+      entreprise: masque || !s ? null : chaine(s.companyName),
+      contactNom: masque || !s ? null : chaine(decryptPii(s.contactName)),
+      telephone: masque || !s?.contactPhone ? null : chaine(decryptPii(s.contactPhone)),
+      email: masque || !s ? null : chaine(decryptPii(s.contactEmail)),
+      ville: masque ? null : chaine(d.ville),
+      message: masque ? null : chaine(d.message),
+    };
+    const appel = construireAppel(
+      {
+        regime: l.regime,
+        appelEtat: l.appelEtat,
+        appelPrisAt: l.appelPrisAt,
+        appelJusquAt: l.appelJusquAt,
+        appelProlongations: l.appelProlongations,
+        appelContactId: l.appelContactId,
+        repriseAt: l.repriseAt,
+        test: essaisAppel.has(l.submissionId),
+        coordonnees: {
+          entreprise: brut.entreprise,
+          contact: brut.contactNom,
+          telephone: brut.telephone,
+          email: brut.email,
+          ville: brut.ville,
+          message: brut.message,
+        },
+        faits: faitsAppel.get(l.id) ?? null,
+        creeAt: l.creeAt,
+        gardeJusquAt: l.gardeJusquAt,
+        journal: journalAppel.get(l.id) ?? null,
+      },
+      maintenant,
+    );
+    // Les champs à plat suivent EXACTEMENT la carte : quand elle ne montre pas les coordonnées, eux non plus.
+    if (appel && !appel.coordonnees) {
+      brut.entreprise = brut.contactNom = brut.telephone = brut.email = null;
+      brut.ville = brut.message = null;
+    }
     return {
       id: l.id,
       creeAt: l.creeAt,
@@ -179,17 +379,23 @@ export async function lireDemandesPourEspace(
         relancesMotif: l.relancesMotif,
         calendlyEventId: l.calendlyEventId,
         issue: l.issue,
+        regime: l.regime,
+        appelPrisAt: l.appelPrisAt,
+        appelJusquAt: l.appelJusquAt,
+        appelEtat: l.appelEtat,
+        gardeJusquAt: l.gardeJusquAt,
       },
       emailNonRemis: nonRemis.has(`${JOB_ID_DEMANDE_VIA_PAGE}${l.id}`),
-      entreprise: masque || !s ? null : chaine(s.companyName),
-      contactNom: masque || !s ? null : chaine(decryptPii(s.contactName)),
-      telephone: masque || !s?.contactPhone ? null : chaine(decryptPii(s.contactPhone)),
-      email: masque || !s ? null : chaine(decryptPii(s.contactEmail)),
-      ville: chaine(d.ville),
-      message: masque ? null : chaine(d.message),
+      entreprise: brut.entreprise,
+      contactNom: brut.contactNom,
+      telephone: brut.telephone,
+      email: brut.email,
+      ville: brut.ville,
+      message: brut.message,
       rappelSouhaite: avecCoordonnees ? l.rappelSouhaite : false,
       essaiAt: essais.get(l.id) ?? null,
       regimeOffre: l.regime === REGIME_OFFRE_LECTURE,
+      ...(appel ? { appel } : {}),
     };
   });
 }

@@ -72,6 +72,16 @@ export function heureOuJour(fin: Date, maintenant: Date): string {
     : quand(fin, maintenant);
 }
 
+/** Numéro lu à l'écran : « 06 00 00 00 00 », « +33 6 00 00 00 00 ». Forme inconnue : tel quel. Le lien `tel:` n'en dépend pas. */
+export function numeroGroupe(tel: string): string {
+  const net = tel.replace(/[\s.\-()]/g, "");
+  const fr = /^0(\d{9})$/.exec(net);
+  if (fr) return net.replace(/(\d{2})(?=\d)/g, "$1 ");
+  const inter = /^\+33(\d)(\d{8})$/.exec(net);
+  if (inter) return `+33 ${inter[1]} ${inter[2]!.replace(/(\d{2})(?=\d)/g, "$1 ")}`;
+  return tel;
+}
+
 /** « 19/12 » + « 10 h 05 » pour le titre. */
 export function jourEtHeure(d: Date): { jour: string; heure: string } {
   return { jour: jjmm(d), heure: heureCourte(d) };
@@ -143,7 +153,7 @@ export function vueCarteAppel(appel: AppelEspace, maintenant: Date, peutAgir: bo
       if (m >= appel.fin.getTime()) return fermee("trop_tard", test, { avaitEtePris: true });
       const finInitiale = valide(appel.finInitiale) ? appel.finInitiale : null;
       const premierApres =
-        essai && appel.prolongations === 1 && finInitiale !== null && m >= finInitiale.getTime();
+        essai && appel.prolongations === 1 && finInitiale !== null && m > finInitiale.getTime();
       const messageAt = valide(appel.messageClientAt) ? appel.messageClientAt : null;
       const tel = texte(appel.coordonnees?.telephone);
       return fermee(etatBase, test, {
@@ -177,7 +187,8 @@ export function vueCarteAppel(appel: AppelEspace, maintenant: Date, peutAgir: bo
       if (!c || !valide(c.faitAt)) return fermee("inconnu", test);
       const reservee = c.suite === "reservee" && valide(c.reserveeJusqua);
       // Coordonnées visibles seulement tant que la réservation court : à l'heure pile de `reserveeJusqua`, elles partent.
-      const reservationFinie = valide(c.reserveeJusqua) && m >= c.reserveeJusqua.getTime();
+      // Sans fin de réservation lisible (absente ou invalide), on ne peut pas dire qu'elle court : elles sont masquées.
+      const reservationFinie = !valide(c.reserveeJusqua) || m >= c.reserveeJusqua.getTime();
       const suite = reservee
         ? "reservee"
         : c.suite === "fiche_a_completer"
@@ -199,6 +210,20 @@ export function vueCarteAppel(appel: AppelEspace, maintenant: Date, peutAgir: bo
     default:
       return fermee(etatBase, test);
   }
+}
+
+/**
+ * En-tête de la rubrique quand des demandes ont la carte « appel » : `"actif"` si au moins une carte propose encore d'agir
+ * (la phrase « Je prends » est alors vraie), `"aucun"` si toutes sont fermées (aucune consigne : elle serait fausse),
+ * `null` si aucune demande n'a de carte (en-tête habituel).
+ */
+export function enteteAppel(
+  demandes: ReadonlyArray<{ appel?: AppelEspace | undefined }>,
+  maintenant: Date,
+): "actif" | "aucun" | null {
+  const cartes = demandes.filter((d) => d.appel);
+  if (cartes.length === 0) return null;
+  return cartes.some((d) => vueCarteAppel(d.appel!, maintenant, true).actif) ? "actif" : "aucun";
 }
 
 /** Texte de l'état fermé (aussi repris par le bandeau de refus). */

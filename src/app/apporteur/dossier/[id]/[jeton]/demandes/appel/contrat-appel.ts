@@ -65,7 +65,13 @@ export interface AppelEspace {
   messageClientAt: Date | null;
   rendezVousAt: Date | null;
   contact: ContactAppel | null;
+  /** Un contact est déjà noté sans que le journal ait pu le dire : la carte reste neutre (« C'est noté »). */
+  contactNote?: boolean;
 }
+
+/** Natures lues dans le journal `TeamMemberDemandeAppel` (colonne `nature`, valeur fermée tenue par le code : les deux gestes). */
+export const NATURES_JOURNAL = ["essai", "contact"] as const;
+export type NatureJournal = (typeof NATURES_JOURNAL)[number];
 
 /** Ce qu'une action a fait : à afficher en bandeau. */
 export const CODES_FAIT = ["pris", "essai", "contact", "message", "deja"] as const;
@@ -96,4 +102,50 @@ export function estCodeFait(v: unknown): v is CodeFait {
 }
 export function estCodeRefus(v: unknown): v is CodeRefus {
   return typeof v === "string" && (CODES_REFUS as readonly string[]).includes(v);
+}
+
+export const MOYENS_ESSAI = ["telephone", "sms", "email", "numero_faux"] as const;
+export type MoyenEssai = (typeof MOYENS_ESSAI)[number];
+export const MOYENS_CONTACT = ["telephone", "visio", "presence", "ecrit"] as const;
+export type MoyenContact = (typeof MOYENS_CONTACT)[number];
+export const SUITES_CONTACT = [
+  "rdv",
+  "rappel",
+  "documentation",
+  "ne_plus_contacter",
+  "rien",
+] as const;
+export type SuiteDemandee = (typeof SUITES_CONTACT)[number];
+export const MOTIFS_SANS_SUITE = ["budget", "moment", "equipe", "interet", "autre"] as const;
+export type MotifSansSuite = (typeof MOTIFS_SANS_SUITE)[number];
+
+/**
+ * Les quatre gestes de la carte. L'identité (`apporteurId`) est relue côté serveur, jamais prise du formulaire.
+ * Le moteur rend toujours un `ResultatGeste` ; il contrôle aussi que `faitAt` n'est pas antérieur à la prise
+ * (la date de prise n'est pas lue côté action).
+ */
+export interface GestesAppel {
+  prendre(e: { demandeId: string; apporteurId: string }): Promise<ResultatGeste>;
+  noterEssai(e: {
+    demandeId: string;
+    apporteurId: string;
+    cleEnvoi: string;
+    prolongationsVues: 0 | 1 | 2;
+    moyen: MoyenEssai;
+    faitAt: Date;
+  }): Promise<ResultatGeste>;
+  noterContact(e: {
+    demandeId: string;
+    apporteurId: string;
+    cleEnvoi: string;
+    moyen: MoyenContact;
+    faitAt: Date;
+    personneJointe: string | null;
+    suite: SuiteDemandee;
+    motifSansSuite: MotifSansSuite | null;
+    suiteAt: Date | null;
+    note: string | null;
+    certifie: true;
+  }): Promise<ResultatGeste>;
+  demanderMessage(e: { demandeId: string; apporteurId: string }): Promise<ResultatGeste>;
 }

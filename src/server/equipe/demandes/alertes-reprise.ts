@@ -1,6 +1,7 @@
 // Alertes Telegram (salon Clients) d'une demande venue de la page d'un collaborateur :
-//  1. à la reprise par Axion-IA.com, selon son motif : `echeance` (les 4 heures ouvrées sont passées sans rappel)
-//     ou `email_non_remis` (l'e-mail à la personne a rebondi ou échoué avant la fin de la fenêtre) ;
+//  1. à la reprise par Axion-IA.com, selon son motif : `echeance` (la fenêtre de suivi interne, 240 minutes ouvrées,
+//     est écoulée sans rappel), `email_non_remis` (l'e-mail à la personne a rebondi ou échoué avant la fin de la
+//     fenêtre) ou `garde_echue` (l'heure limite de l'offre de priorité est passée) ;
 //  2. si Axion-IA.com n'a toujours pas recontacté la personne 2 heures ouvrées après la reprise (phase « alerte »).
 //  Motif `sans_fenetre` (demande sans fenêtre de rappel, reprise datée de la réception) : pas d'étape 1, seulement 2.
 // En plus de la pastille console. Une fois chacune : la clé d'idempotence est dans `alerter` (Redis, 7 jours),
@@ -24,7 +25,7 @@ const LOT = 200;
 // long week-end férié (jeudi 24/12 18 h → lundi 28/12 10 h). La clé Redis dure 7 jours : aucun doublon.
 const FENETRE_REPRISES_MS = 5 * 86_400_000;
 const MOTIFS_ALERTES = ["echeance", "email_non_remis", "sans_fenetre"];
-// `sans_fenetre` : reprise datée de la réception, pas d'échéance des 4 h ouvrées : on saute l'étape `reprise`.
+// `sans_fenetre` : reprise datée de la réception, pas d'échéance de la fenêtre interne : on saute l'étape `reprise`.
 
 type Db = Pick<typeof prisma, "teamMemberDemande" | "submission" | "teamMember">;
 
@@ -79,6 +80,11 @@ export async function passerAlertesDemandes(
         relancesMotif: true,
         calendlyEventId: true,
         issue: true,
+        regime: true,
+        appelPrisAt: true,
+        appelJusquAt: true,
+        appelEtat: true,
+        gardeJusquAt: true,
       },
       orderBy: { repriseAt: "asc" },
       take: LOT,
@@ -115,6 +121,11 @@ export async function passerAlertesDemandes(
           relancesMotif: l.relancesMotif,
           calendlyEventId: l.calendlyEventId,
           issue: l.issue,
+          regime: l.regime,
+          appelPrisAt: l.appelPrisAt,
+          appelJusquAt: l.appelJusquAt,
+          appelEtat: l.appelEtat,
+          gardeJusquAt: l.gardeJusquAt,
         };
         const phase = etatRappel(ligne, { emailNonRemis: false, prenom: "" }, maintenant).phase;
         if (phase !== "axion_maintenant" && phase !== "alerte") continue;

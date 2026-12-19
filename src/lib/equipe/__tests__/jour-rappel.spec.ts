@@ -56,6 +56,30 @@ describe("jour promis, sans fenêtre (2 h ouvrées seulement)", () => {
   });
 });
 
+describe("jour promis : avant 9 h, week-end, jour férié", () => {
+  it("lundi 7 h 30 avec fenêtre → compté depuis 9 h : aujourd'hui", () => {
+    const now = parisUtc(7, 7, 30);
+    expect(jourRappelEcran(instantRappelAxion(now, true), now)).toBe("aujourd'hui");
+  });
+  it("lundi 7 h 30 sans fenêtre → aujourd'hui", () => {
+    const now = parisUtc(7, 7, 30);
+    expect(jourRappelEcran(instantRappelAxion(now, false), now)).toBe("aujourd'hui");
+  });
+  it("dimanche 10 h avec fenêtre → lundi 14 décembre", () => {
+    const now = parisUtc(13, 10, 0);
+    expect(jourRappelEmail(instantRappelAxion(now, true))).toBe("lundi 14 décembre");
+  });
+  it("jeudi 24 décembre 18 h 30 (vendredi 25 férié, week-end) → lundi 28 décembre, avec ou sans fenêtre", () => {
+    const now = parisUtc(24, 18, 30);
+    expect(jourRappelEmail(instantRappelAxion(now, true))).toBe("lundi 28 décembre");
+    expect(jourRappelEmail(instantRappelAxion(now, false))).toBe("lundi 28 décembre");
+  });
+  it("vendredi 25 décembre (férié) 11 h → lundi 28 décembre", () => {
+    const now = parisUtc(25, 11, 0);
+    expect(jourRappelEmail(instantRappelAxion(now, true))).toBe("lundi 28 décembre");
+  });
+});
+
 describe("format du jour", () => {
   it("« 1er » pour le premier du mois", () => {
     expect(jourRappelEmail(parisUtc(1, 12, 0))).toBe("mardi 1er décembre");

@@ -247,6 +247,22 @@ describe("« J'ai essayé, pas de réponse » : vue, hiérarchie, régime garde"
     expect(rendu([demande({ regimeOffre: true })], MATIN)).not.toContain("<form");
   });
 
+  it.each(["appel_v4", "regime_futur"])(
+    "régime %s : ni « J'ai parlé » ni « J'ai essayé » sur l'ancienne vue",
+    (regime) => {
+      const html = rendu([demande({ ligne: ligne({ regime }) })], MATIN);
+      expect(texte(html)).not.toContain("J'ai parlé au client");
+      expect(texte(html)).not.toContain("J'ai essayé");
+      expect(html).not.toContain("<form");
+    },
+  );
+
+  it("régime vide : les deux boutons restent proposés", () => {
+    const t = texte(rendu([demande()], MATIN));
+    expect(t).toContain("J'ai parlé au client");
+    expect(t).toContain("J'ai essayé");
+  });
+
   it("essai noté : la note (date et heure de Paris) remplace le bouton, « J'ai parlé » reste", () => {
     const html = rendu([demande({ essaiAt: new Date("2026-12-07T10:02:00Z") })], MATIN);
     const t = texte(html);
