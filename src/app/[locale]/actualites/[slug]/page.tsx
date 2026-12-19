@@ -350,7 +350,17 @@ export default async function NewsArticlePage({ params }: Props) {
 
   // NewsArticle JSON-LD ne s'émet que si la source RSS est tracée (compliance
   // § 28.3 — citation source obligatoire).
-  const imageUrl = t.ogImage ?? article.featuredImage ?? undefined;
+  // Photo Unsplash sans crédit complet : pas affichée, donc pas déclarée (illustration à la place).
+  const imageDeclaree = t.ogImage ?? article.featuredImage;
+  const imageUrl =
+    imageDeclaree &&
+    (!estUrlPhotoUnsplash(imageDeclaree) ||
+      photoAffichable(imageDeclaree, {
+        nom: article.featuredImagePhotographerName,
+        url: article.featuredImagePhotographerUrl,
+      }))
+      ? imageDeclaree
+      : undefined;
   const section = article.newsCategory ?? article.category?.id ?? undefined;
 
   // P1-18 — Article.citation[] array depuis les ContentCitation persistées.

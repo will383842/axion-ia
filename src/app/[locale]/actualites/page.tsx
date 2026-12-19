@@ -97,6 +97,7 @@ interface NewsItem {
   featuredImage: string | null;
   featuredImageAlt: string | null;
   photographerName: string | null;
+  photographerUrl: string | null;
   newsCategory: string | null;
 }
 
@@ -116,6 +117,7 @@ async function fetchPublishedNews(): Promise<NewsItem[]> {
         featuredImage: true,
         featuredImageAltFr: true,
         featuredImagePhotographerName: true,
+        featuredImagePhotographerUrl: true,
         newsCategory: true,
         translations: {
           where: { locale: "fr" },
@@ -137,6 +139,7 @@ async function fetchPublishedNews(): Promise<NewsItem[]> {
           featuredImage: r.featuredImage,
           featuredImageAlt: altFrOuNull(r.featuredImageAltFr, t.title),
           photographerName: r.featuredImagePhotographerName ?? null,
+          photographerUrl: r.featuredImagePhotographerUrl ?? null,
           newsCategory: r.newsCategory,
         };
       })
@@ -343,6 +346,7 @@ export default async function ActualitesHub({ params }: Props) {
                       {...(item.photographerName
                         ? { photographerName: item.photographerName }
                         : {})}
+                      {...(item.photographerUrl ? { photographerUrl: item.photographerUrl } : {})}
                       {...(publishedStr ? { publishedAt: publishedStr } : {})}
                       {...(readingStr ? { readingTime: readingStr } : {})}
                     />

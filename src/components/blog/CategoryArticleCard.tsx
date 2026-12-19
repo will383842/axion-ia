@@ -17,7 +17,11 @@ import {
   altIllustrationParCategorie,
   urlIllustrationArticle,
 } from "@/lib/seo/illustration-article";
-import { estUrlPhotoUnsplash, urlUnsplashLargeur } from "@/lib/images/photo-unsplash";
+import {
+  estUrlPhotoUnsplash,
+  photoAffichable,
+  urlUnsplashLargeur,
+} from "@/lib/images/photo-unsplash";
 import { lienSansPrefixeLangue } from "@/lib/content/liens-internes";
 import { cn } from "@/lib/utils";
 
@@ -34,6 +38,8 @@ export interface CategoryArticleCardProps {
   readonly imageAlt?: string | null;
   /** F122 : crédit d'une photo Unsplash ; sans lui, la carte montre l'illustration de rubrique. */
   readonly photographerName?: string | null;
+  /** Lien de la page du photographe : exigé avec le nom pour afficher la photo. */
+  readonly photographerUrl?: string | null;
   readonly locale?: "fr" | "en";
   /** Une seule carte par page : celle du haut, qui porte le LCP. */
   readonly priority?: boolean;
@@ -61,6 +67,7 @@ export function CategoryArticleCard({
   imageUrl,
   imageAlt,
   photographerName,
+  photographerUrl,
   locale = "fr",
   priority = false,
   featured = false,
@@ -73,7 +80,8 @@ export function CategoryArticleCard({
     : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw";
 
   const unsplash = estUrlPhotoUnsplash(imageUrl);
-  const creditOk = (photographerName ?? "").trim().length > 0;
+  // Crédit complet = nom ET lien (même règle que la page article : `photoAffichable`).
+  const creditOk = photoAffichable(imageUrl, { nom: photographerName, url: photographerUrl });
   // Photo Unsplash sans crédit : illustration de rubrique. Autre image : comportement inchangé.
   const illustration = unsplash && !creditOk;
   const src = illustration
