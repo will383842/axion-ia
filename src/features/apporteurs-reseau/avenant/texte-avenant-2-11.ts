@@ -12,7 +12,11 @@
  */
 import { createHash } from "node:crypto";
 
-import { CONTRAT_V2_11_MARKDOWN, CONTRAT_VERSION_2_11 } from "../contrat-v2-11";
+import {
+  ARTICLE_12_1_BIS_2_11,
+  CONTRAT_V2_11_MARKDOWN,
+  CONTRAT_VERSION_2_11,
+} from "../contrat-v2-11";
 import { remplirTexteAvenant2_8, type ValeursAvenant2_8 } from "./texte-avenant-2-8";
 
 /** Version que l'avenant n° 2 met en place (non activée : `VERSION_AVENANT_CIBLE` reste « 2.8 »). */
@@ -68,13 +72,16 @@ les coordonnées bancaires et le régime de TVA déclarés ne changent pas, ni l
   rendez-vous, et même s'il est ensuite reporté, annulé ou n'a pas lieu. La réservation d'un rendez-vous s'entend de
   sa prise.
 - Ne vaut pas réservation celle que vous faites vous-même, ou qu'une personne agissant pour votre compte fait.
-- Vous ne déclarez ni votre propre société ni votre employeur.
+- Vous ne déclarez ni votre propre société ni votre employeur. Aucune commission n'est due sur une commande passée par vous ou par votre propre entreprise (même numéro SIREN), même depuis votre page (article 4.5 ter ; moins favorable).
+- Vous ne faites ni ne provoquez la réservation d'un rendez-vous au nom d'une entreprise sans son accord ; sinon aucune commission n'est due sur l'affaire (articles 3.7 et 4.5 bis ; moins favorable).
 - La Société vous met à disposition, si vous le souhaitez, un lien de réservation personnel et des modèles de
   message : leur usage est libre et sans conséquence.
 - Votre espace indique le nombre de jours restants ; un message d'information vous est adressé à 10 jours du
   terme, sans instruction ni relance.
 - Les messages adressés aux personnes que vous déclarez partent au rythme de 10 par jour et par apporteur
   au plus.
+- Les données des personnes que vous présentez sont conservées trois ans à compter de leur réception ou du dernier contact venu de la personne, puis mises à l'écart (article 7.2).
+- Si la Société met fin au Contrat, vos réservations et attributions en cours se poursuivent jusqu'à leur terme : c'est l'article 12.1 bis si vous acceptez, et un engagement unilatéral de la Société si vous refusez (article 7).
 - On ne vous demande **aucun résultat**, ni un nombre de rendez-vous, ni un rythme (article 2.2).
 
 ---
@@ -106,7 +113,7 @@ acceptation**. Ce message indique la date d'effet.
 L'avenant est accepté **en ligne**, depuis votre lien personnel, dans les mêmes conditions que le Contrat :
 vous lisez le présent avenant et le texte intégral de la version 2.11, puis vous cochez deux cases distinctes :
 
-1. « J'ai lu le résumé des changements » ;
+1. « J'ai lu le résumé des changements, y compris ce qui m'est moins favorable » ;
 2. « J'accepte l'avenant n° 2 et la version 2.11 du contrat, annexes comprises ».
 
 Sont enregistrés dans un fichier de preuve : la date et l'heure, l'empreinte numérique du texte accepté (avenant
@@ -119,6 +126,16 @@ et version 2.11), l'adresse IP sous forme hachée, le navigateur et les cases co
 Vous êtes **libre de ne pas accepter** le présent avenant. Il n'y a **pas de date limite**. Refuser, ou ne pas
 répondre, **n'est pas une faute** et n'a **aucune conséquence** par lui-même (article 13.3 du Contrat) : votre
 version actuelle continue de s'appliquer, et vous gardez l'accès à votre espace.
+
+---
+
+### Article 7 — Article 12.1 bis : résiliation par la Société
+
+La version 2.11 jointe contient, avant l'article 12.2, l'article suivant, et l'article 12.1 y commence par « Sous réserve de l'article 12.1 bis, » :
+
+> ${ARTICLE_12_1_BIS_2_11}
+
+L'article 12.1 bis ne crée que des droits pour l'Apporteur. Pour l'Apporteur qui **refuse** le présent avenant, et dont le Contrat ne le contient donc pas, la Société s'y engage par un **engagement unilatéral**, notifié le même jour à tous les apporteurs dans les conditions de l'article 20, qui s'applique quelle que soit leur réponse au présent avenant, est irrévocable et vaut pour toute résiliation notifiée après sa date.
 
 ---
 
