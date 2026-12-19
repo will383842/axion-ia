@@ -11,13 +11,43 @@
  * à `gabaritDuContrat`. Articles 2.2 et « aucune obligation… ni d'accomplir aucune démarche » (3.2) : mot
  * pour mot inchangés (verrouillé par test).
  */
+import { LEGAL_PAGES } from "@/content/legal";
+
 import { CONTRAT_V2_9_MARKDOWN } from "./contrat-v2-9";
 
 export const CONTRAT_VERSION_2_11 = "2.11";
 
-/** Interrupteur du contrat 2.11 : allumé SEULEMENT par la valeur exacte « true ». */
+const ANCRE_RUBRIQUE_PERSONNES_PRESENTEES = "personnes-presentees-par-un-apporteur";
+const DUREE_ECRITE_DANS_LA_RUBRIQUE = "trois ans à compter de";
+
+/** Corps de la rubrique publique « personnes présentées par un apporteur » (la première rencontrée est la française). */
+export function corpsRubriquePersonnesPresentees(): string {
+  const trouves: string[] = [];
+  const parcourir = (n: unknown): void => {
+    if (Array.isArray(n)) n.forEach(parcourir);
+    else if (n && typeof n === "object") {
+      const o = n as Record<string, unknown>;
+      if (o.anchor === ANCRE_RUBRIQUE_PERSONNES_PRESENTEES && typeof o.body === "string")
+        trouves.push(o.body);
+      Object.values(o).forEach(parcourir);
+    }
+  };
+  parcourir(LEGAL_PAGES);
+  return trouves[0] ?? "";
+}
+
+/** Vrai si la rubrique publique des personnes présentées annonce la durée de la 2.11 (article 7.2). */
+export function noticePorteTroisAns(): boolean {
+  return corpsRubriquePersonnesPresentees().includes(DUREE_ECRITE_DANS_LA_RUBRIQUE);
+}
+
+/**
+ * Interrupteur du contrat 2.11 : allumé SEULEMENT par la valeur exacte « true » ET si la notice publique des
+ * personnes présentées annonce déjà la durée de trois ans (la garde est dans le code : en production la variable
+ * se pose hors dépôt, aucun test de fichier ne la voit).
+ */
 export function contrat2_11Actif(env: Record<string, string | undefined> = process.env): boolean {
-  return env.APPORTEURS_CONTRAT_2_11 === "true";
+  return env.APPORTEURS_CONTRAT_2_11 === "true" && noticePorteTroisAns();
 }
 
 /** Remplace `ancre` (présente UNE fois) par `nouveau` ; lève une erreur sinon. */
@@ -37,6 +67,11 @@ export const ARTICLE_12_1_BIS_2_11 =
   "**12.1 bis** Lorsque la Société résilie le Contrat au titre de l'article 11.1, les réservations provisoires et les attributions définitives en cours à la date de fin du Contrat se poursuivent jusqu'à leur terme, dans les conditions de l'article 3. Un rendez-vous réservé ou pris pendant une réservation provisoire produit son effet après la fin du Contrat, et toute commande signée pendant une réservation ou une attribution ainsi maintenue est commissionnée selon les articles 4, 5 et 12.3. Le présent article ne s'applique pas à la résiliation prévue à l'article 11.2.";
 
 const REMPLACEMENTS: readonly (readonly [string, string])[] = [
+  // 11.1 bis — la validation se fait à la réservation (article 3.2 de la 2.11), non plus à la tenue
+  [
+    "les rendez-vous qui ont lieu pendant le préavis valident l'attribution",
+    "les rendez-vous réservés pendant le préavis valident l'attribution",
+  ],
   // 3.2 — titre de l'article et du paragraphe de validation
   [
     "**3.2 — Déclaration, réservation provisoire et validation.**",
@@ -126,7 +161,14 @@ const REMPLACEMENTS: readonly (readonly [string, string])[] = [
     "**12.1** Les réservations provisoires",
     "**12.1** Sous réserve de l'article 12.1 bis, les réservations provisoires",
   ],
+  // 12.1 — même règle après la fin du contrat : la réservation, non la tenue
+  [
+    "un rendez-vous qui a lieu après cette date est sans effet, même s'il a été pris avant elle",
+    "un rendez-vous réservé après cette date est sans effet",
+  ],
   ["**12.2** **Les autofactures", ARTICLE_12_1_BIS_2_11 + "\n\n**12.2** **Les autofactures"],
+  // 21 — survie explicite des articles qui régissent l'attribution maintenue par 12.1 bis
+  ["Les articles 3.3, 3.5, 4, 5", "Les articles 3.3, 3.4, 3.4 bis, 3.5, 3.7, 4, 5"],
   // 13.5 — la clause de passage ne parle plus de la « règle du premier rendez-vous tenu »
   [
     "Par exception, les présentations encore en attente d'attribution le jour où l'Apporteur accepte la présente version passent à la règle du premier rendez-vous tenu (article 3.2) ; l'Apporteur dispose d'au moins trente jours à compter de ce jour pour obtenir ce rendez-vous.",

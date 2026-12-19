@@ -10,6 +10,7 @@ import {
   construireContrat2_11,
   contrat2_11Actif,
   gabaritContrat2_11,
+  noticePorteTroisAns,
 } from "../contrat-v2-11";
 import { CONTRAT_V2_9_MARKDOWN, gabaritDuContrat } from "../contrat-v2-9";
 import { RESUME_CE_QUI_CHANGE } from "../avenant/resume-changements";
@@ -40,7 +41,7 @@ describe("contrat 2.11 : texte construit depuis la 2.9", () => {
 
   it("empreinte FIGÉE : le texte 2.11 ne bouge pas sans décision", () => {
     expect(sha(CONTRAT_V2_11_MARKDOWN)).toBe(
-      "21cb745ba4b4e37f763e5ea6315389d4a5abee5ebd189bb77a761689aa307803",
+      "5815f7f4183444551c4580a5acd62fdc6b84c01d07f9c11ce9bcba052ce5752d",
     );
   });
 
@@ -77,6 +78,37 @@ describe("contrat 2.11 : texte construit depuis la 2.9", () => {
     expect(ARTICLE_12_1_BIS_2_11).not.toMatch(/article 16/);
     expect(CONTRAT_V2_9_MARKDOWN).not.toContain("12.1 bis");
     expect(CONTRAT_V2_MARKDOWN).not.toContain("12.1 bis");
+  });
+
+  it("11.1 bis et 12.1 : la réservation, non la tenue (vocabulaire de la 2.9 retiré)", () => {
+    const t = CONTRAT_V2_11_MARKDOWN;
+    expect(t).toContain("les rendez-vous réservés pendant le préavis valident l'attribution");
+    expect(t).toContain("un rendez-vous réservé après cette date est sans effet");
+    expect(t).not.toContain("qui ont lieu pendant le préavis");
+    expect(t).not.toContain("même s'il a été pris avant elle");
+    expect(CONTRAT_V2_9_MARKDOWN).toContain("qui ont lieu pendant le préavis");
+  });
+
+  it("article 21 : la survie couvre 3.4, 3.4 bis et 3.7 ; la 2.9 reste figée", () => {
+    expect(CONTRAT_V2_11_MARKDOWN).toContain("Les articles 3.3, 3.4, 3.4 bis, 3.5, 3.7, 4, 5");
+    expect(CONTRAT_V2_9_MARKDOWN).toContain("Les articles 3.3, 3.5, 4, 5");
+  });
+
+  it("l'article 3.7 est dans le résumé ET dans l'avenant, avec « (moins favorable) » ; case 1 complète", () => {
+    const r = (RESUME_CE_QUI_CHANGE["2.11"] ?? []).join("\n");
+    expect(r).toContain(
+      "ni ne provoquez la réservation d'un rendez-vous au nom d'une entreprise sans son accord",
+    );
+    expect(r).toContain("même depuis votre page (moins favorable).");
+    expect(r).toContain("aucune commission n'est due sur l'affaire (moins favorable).");
+    expect(TEXTE_AVENANT_2_11).toContain(
+      "ni ne provoquez la réservation d'un rendez-vous au nom d'une entreprise sans son accord",
+    );
+    expect(TEXTE_AVENANT_2_11).toContain("(article 4.5 ter ; moins favorable)");
+    expect(TEXTE_AVENANT_2_11).toContain("(articles 3.7 et 4.5 bis ; moins favorable)");
+    expect(TEXTE_AVENANT_2_11).toContain(
+      "« J'ai lu le résumé des changements, y compris ce qui m'est moins favorable »",
+    );
   });
 
   it("l'avenant cite 12.1 bis tel quel, sans l'article 16, et garde l'engagement unilatéral", () => {
@@ -178,8 +210,12 @@ describe("contrat 2.11 : texte construit depuis la 2.9", () => {
     expect(contrat2_11Actif({})).toBe(false);
     for (const v of ["", "1", "TRUE", "True", "yes", " true", "true "])
       expect(contrat2_11Actif({ APPORTEURS_CONTRAT_2_11: v }), v).toBe(false);
-    expect(contrat2_11Actif({ APPORTEURS_CONTRAT_2_11: "true" })).toBe(true);
+    // « true » ne suffit plus : la notice publique doit aussi annoncer la durée (garde dans le code).
+    const duree = noticePorteTroisAns();
+    expect(contrat2_11Actif({ APPORTEURS_CONTRAT_2_11: "true" })).toBe(duree);
     expect(gabaritContrat2_11({})).toBeNull();
-    expect(gabaritContrat2_11({ APPORTEURS_CONTRAT_2_11: "true" })).toBe(CONTRAT_V2_11_MARKDOWN);
+    expect(gabaritContrat2_11({ APPORTEURS_CONTRAT_2_11: "true" })).toBe(
+      duree ? CONTRAT_V2_11_MARKDOWN : null,
+    );
   });
 });

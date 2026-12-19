@@ -8,28 +8,13 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { LEGAL_PAGES } from "@/content/legal";
-
-import { contrat2_11Actif } from "../contrat-v2-11";
+import {
+  contrat2_11Actif,
+  corpsRubriquePersonnesPresentees,
+  noticePorteTroisAns,
+} from "../contrat-v2-11";
 
 const RACINE = process.cwd();
-const ANCRE = "personnes-presentees-par-un-apporteur";
-
-/** Corps de la rubrique française portant l'ancre (la première rencontrée est la version française). */
-function corpsRubrique(): string {
-  const trouve: string[] = [];
-  const parcourir = (n: unknown): void => {
-    if (Array.isArray(n)) n.forEach(parcourir);
-    else if (n && typeof n === "object") {
-      const o = n as Record<string, unknown>;
-      if (o.anchor === ANCRE && typeof o.body === "string") trouve.push(o.body);
-      Object.values(o).forEach(parcourir);
-    }
-  };
-  parcourir(LEGAL_PAGES);
-  expect(trouve.length, "rubrique introuvable").toBeGreaterThan(0);
-  return trouve[0] ?? "";
-}
 
 /** Fichiers de configuration versionnés : racine (.env*, Dockerfile*, docker-compose*) et .github. */
 function fichiersDeConfiguration(): string[] {
@@ -59,11 +44,21 @@ function fichiersDeConfiguration(): string[] {
 const ALLUME = /APPORTEURS_CONTRAT_2_11["']?\s*[:=]\s*["']?true\b/;
 
 describe("contrat 2.11 : jamais allumé sans la durée de trois ans dans la notice publique", () => {
-  const notice = corpsRubrique();
-  const dureeEcrite = notice.includes("trois ans");
+  const notice = corpsRubriquePersonnesPresentees();
+  const dureeEcrite = notice.includes("trois ans à compter de");
 
-  it("la valeur par défaut n'allume pas le contrat 2.11, sauf si la notice porte « trois ans »", () => {
-    expect(contrat2_11Actif({}) && !dureeEcrite).toBe(false);
+  it("la rubrique des personnes présentées existe (la garde ne lit pas le vide)", () => {
+    expect(notice.length).toBeGreaterThan(0);
+  });
+
+  it("la valeur par défaut n'allume pas le contrat 2.11", () => {
+    expect(contrat2_11Actif({})).toBe(false);
+  });
+
+  it("même la valeur « true » n'allume la 2.11 que si la rubrique annonce la durée (garde dans le code)", () => {
+    expect(noticePorteTroisAns()).toBe(dureeEcrite);
+    expect(contrat2_11Actif({ APPORTEURS_CONTRAT_2_11: "true" })).toBe(dureeEcrite);
+    expect(contrat2_11Actif({ APPORTEURS_CONTRAT_2_11: "TRUE" })).toBe(false);
   });
 
   it("aucune configuration versionnée n'allume le contrat 2.11 sans « trois ans » dans la notice", () => {
