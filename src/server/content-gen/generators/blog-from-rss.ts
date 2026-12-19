@@ -73,14 +73,41 @@ const QUALITY_THRESHOLD = 55;
 const MAX_QUALITY_ITERATIONS = 2;
 const BUDGET_CAP_USD = 0.1;
 
+/** Les deux H2 fixes de toute actualité (R1). Leur absence passe par la boucle qualité. */
+export const H2_CE_QUE_CA_CHANGE = "Ce que ça change pour vous";
+export const H2_NOTRE_RECOMMANDATION = "Notre recommandation";
+
+function normaliserIntitule(t: string): string {
+  return t
+    .replace(/<[^>]+>/g, " ")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[\u2019\u2018]/g, "'")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+}
+
+/** Intitulés H2 obligatoires absents du corps (liste vide = conforme). Pure, sans appel IA. */
+export function h2ObligatoiresManquants(bodyHtml: string): string[] {
+  const presents = new Set(
+    Array.from((bodyHtml ?? "").matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/gi), (m) =>
+      normaliserIntitule(m[1] ?? ""),
+    ),
+  );
+  return [H2_CE_QUE_CA_CHANGE, H2_NOTRE_RECOMMANDATION].filter(
+    (h) => !presents.has(normaliserIntitule(h)),
+  );
+}
+
 export const SYSTEM_PROMPT_BASE = `Tu es un journaliste expert en IA produisant un article d'actualité en français optimisé SEO/AEO 2026.
 Règles absolues :
 - Introduction : commence par l'information elle-même, pas par "Chez Axion-IA" — l'intro est centrée sur l'actu.
 - Style journalistique : réactif, factuel, contextuel. Explique l'info, donne le contexte marché, puis impact concret pour les entreprises françaises de toutes tailles, en nuançant selon la taille quand c'est pertinent.
 - INTERDICTION DE CITER LA SOURCE : ne mentionne JAMAIS dans le body visible le nom du média/site/source d'origine ni d'expressions du type "Selon X", "d'après Y", "le média Z rapporte". Présente l'information comme un constat factuel ré-analysé sous le prisme Axion-IA. (Traçabilité préservée côté machine via JSON-LD \`isBasedOn\` au publish — AI Act art. 50.)
 - Ré-écriture TOTALE obligatoire (garde-fou anti-régurgitation Jaccard 5-gram BLOQUANT à 0.10 — échec = article NON indexé) : n'emprunte AUCUNE tournure du résumé source. Change l'ANGLE (pars de l'impact opérationnel pour les entreprises françaises, jamais du fil chronologique de la source), l'ORDRE des idées, le vocabulaire et la structure de phrases. Aucune séquence de 5 mots consécutifs ne doit être identique à la source. Traite le résumé comme une matière première factuelle à ré-analyser, jamais comme un texte à paraphraser.
-- Structure : 3 à 6 sous-titres <h2> (section Axion-IA finale incluse), article scannable, aucun <h2> vide.
-- Section Axion-IA : UNE section H2 en fin d'article ("Ce que cela signifie pour les entreprises françaises") — angle conseil, en distinguant si utile les petites structures et les grands comptes.
+- Public : un dirigeant de TPE/PME, pressé, qui veut savoir quoi faire. Pas de jargon sans explication.
+- Structure : 3 à 6 sous-titres <h2>, article scannable, aucun <h2> vide. DEUX <h2> sont obligatoires, avec exactement ces intitulés et dans cet ordre, en fin d'article : « ${H2_CE_QUE_CA_CHANGE} » (l'effet concret sur une petite entreprise) puis « ${H2_NOTRE_RECOMMANDATION} » (notre avis, net : ce qu'il faut faire, ou ne pas faire, et dans quel ordre).
 - CTA discret en fin d'article uniquement : "Axion-IA accompagne les entreprises dans leur transformation IA — contact@axion-ia.com."
 - Le keyword principal DOIT apparaître textuellement dans le H1.
 - 0 délai chiffré, 0 prix en dur.
@@ -346,7 +373,9 @@ ${sectionChiffresVerifies()}
         ? checkRssSimilarity(bodyText, input.rssItemSummary, 0.1)
         : { similarity: 0, threshold: 0.1, passed: true };
 
-      if (qualityScore >= QUALITY_THRESHOLD && rssSim.passed) {
+      const h2Manquants = h2ObligatoiresManquants(parsed.bodyHtml ?? "");
+
+      if (qualityScore >= QUALITY_THRESHOLD && rssSim.passed && h2Manquants.length === 0) {
         await logStep(
           input.jobId,
           "quality_loop_pass",
@@ -380,6 +409,11 @@ ${sectionChiffresVerifies()}
       if (!doctrine.passed) {
         const violations = doctrine.blockingViolations.map((v) => v.pattern).join(", ");
         issues.push(`violations doctrine : ${violations}`);
+      }
+      if (h2Manquants.length > 0) {
+        issues.push(
+          `sous-titres <h2> obligatoires absents : ${h2Manquants.map((h) => `« ${h} »`).join(", ")} (intitulés exacts, en fin d'article)`,
+        );
       }
       if (wordCount < 400) issues.push(`contenu trop court (${wordCount} mots, minimum 400)`);
       // Longueur titre/meta hors cible = points SEO perdus (scoreTitle 50-60,

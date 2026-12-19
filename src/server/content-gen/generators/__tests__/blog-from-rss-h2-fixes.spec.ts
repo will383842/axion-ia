@@ -1,0 +1,34 @@
+import { describe, expect, it } from "vitest";
+import {
+  H2_CE_QUE_CA_CHANGE,
+  H2_NOTRE_RECOMMANDATION,
+  SYSTEM_PROMPT_BASE,
+  h2ObligatoiresManquants,
+} from "../blog-from-rss";
+
+describe("blog-from-rss — deux H2 fixes", () => {
+  it("conforme : les deux intitulés présents (casse, apostrophe, balises tolérées)", () => {
+    const html = `<h2>Le contexte</h2><p>a</p><h2 id="x"><strong>Ce que ça change pour vous</strong></h2><p>b</p><h2>NOTRE RECOMMANDATION</h2>`;
+    expect(h2ObligatoiresManquants(html)).toEqual([]);
+  });
+
+  it("signale chaque intitulé absent", () => {
+    expect(h2ObligatoiresManquants("<h2>Le contexte</h2>")).toEqual([
+      H2_CE_QUE_CA_CHANGE,
+      H2_NOTRE_RECOMMANDATION,
+    ]);
+    expect(h2ObligatoiresManquants("<h2>Notre recommandation</h2>")).toEqual([H2_CE_QUE_CA_CHANGE]);
+  });
+
+  it("un h3 ou du texte brut ne compte pas", () => {
+    expect(
+      h2ObligatoiresManquants("<h3>Ce que ça change pour vous</h3><p>Notre recommandation</p>"),
+    ).toHaveLength(2);
+  });
+
+  it("la consigne cite les deux H2, interdit toujours la source, sans consigne « ne rien inventer » ajoutée", () => {
+    expect(SYSTEM_PROMPT_BASE).toContain("« Ce que ça change pour vous »");
+    expect(SYSTEM_PROMPT_BASE).toContain("« Notre recommandation »");
+    expect(SYSTEM_PROMPT_BASE).toContain("INTERDICTION DE CITER LA SOURCE");
+  });
+});
