@@ -253,10 +253,7 @@ interface PublishState {
 
 /** Fiche approuvée par une personne (`reviewedBy` posé par la console) et toujours approuvée. */
 async function estApprouveeParUnHumain(reviewQueueId: string): Promise<boolean> {
-  const fiche = await prisma.reviewQueue.findUnique({
-    where: { id: reviewQueueId },
-    select: { status: true, reviewedBy: true },
-  });
+  const fiche = await prisma.reviewQueue.findUnique({ where: { id: reviewQueueId } });
   return !!fiche?.reviewedBy && (fiche.status === "approved" || fiche.status === "promoted_t1");
 }
 
