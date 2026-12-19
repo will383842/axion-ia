@@ -1,5 +1,5 @@
 /**
- * [DEM-1f] L'application ouvre la fenêtre de rappel (4 heures ouvrées) à l'envoi de l'e-mail #7,
+ * [DEM-1f] L'application ouvre la fenêtre de rappel interne (240 minutes ouvrées, `finFenetreRappel`) à l'envoi de l'e-mail #7,
  * ou, quand il n'y a pas de fenêtre, donne tout de suite la main à Axion-IA.com.
  *
  * Tout est conditionné par l'interrupteur `equipe.fenetre_rappel` : éteint, rien n'est écrit.

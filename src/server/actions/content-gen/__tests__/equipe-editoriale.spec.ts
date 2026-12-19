@@ -155,8 +155,13 @@ describe("Renvoyer en correction", () => {
   });
   it("au plus 1 renvoi depuis la console", async () => {
     activityCount.mockResolvedValue(1);
-    await expect(renvoyerArticleEquipe("r1")).rejects.toThrow("renvoi_deja_fait");
+    // Refus RENVOYÉ (un texte levé est masqué en production), jamais levé.
+    expect(await renvoyerArticleEquipe("r1")).toEqual({
+      ok: false,
+      message: "Un renvoi en correction a déjà été fait depuis la console : un seul est permis.",
+    });
     expect(requestEditsMock).not.toHaveBeenCalled();
+    expect(logMock).not.toHaveBeenCalled();
   });
 });
 

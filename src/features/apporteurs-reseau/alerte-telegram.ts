@@ -265,11 +265,13 @@ export function alerterPhotoApporteur(e: {
 }
 
 /**
- * La demande revient à Axion-IA.com (`etape: "reprise"`), pour l'un de trois motifs : `echeance` = la fenêtre de suivi
- * INTERNE (240 min ouvrées, `fenetre-rappel.ts`) est écoulée sans rappel (aucune heure 18 h / 11 h, jamais promise au
- * client) ; `garde_echue` = l'offre de priorité est caduque à son heure limite (18 h / 11 h : `heureLimiteGarde`) ;
- * `email_non_remis`. La personne n'a aucune obligation de rappeler. Puis la demande n'a
- * toujours pas été recontactée par Axion-IA.com après les 2 heures ouvrées suivantes (`etape: "non_recontacte"`). Salon « Clients ». Une alerte par demande et par étape (clé
+ * Une demande venue de la page d'un collaborateur est reprise par Axion-IA.com (`etape: "reprise"`), pour l'un de
+ * trois motifs : `echeance` (la fenêtre de suivi INTERNE de 240 minutes ouvrées, `fenetre-rappel.ts`, est écoulée sans
+ * rappel : elle n'est jamais promise au client) ; `garde_echue` (l'offre de priorité est caduque à son heure limite,
+ * 18 h / 11 h : `heureLimiteGarde`) ; `email_non_remis` (l'e-mail à la personne n'est pas arrivé). Puis elle n'est
+ * toujours pas recontactée 2 heures ouvrées après la reprise (`etape: "non_recontacte"`). Le motif `sans_fenetre`
+ * (demande sans fenêtre de rappel) ne passe que par la seconde étape ; `garde_echue` est l'alerte du régime garde,
+ * sans identité. Salon « Clients ». Une alerte par demande et par étape (clé
  * `demande-page-<étape>-<id>`, 7 jours : le passage du worker ne regarde que les reprises récentes).
  *
  * 🔴 Prénom de la PERSONNE de la page (jamais son nom), nom de l'entreprise et lien console SEULEMENT :
