@@ -52,6 +52,11 @@ export interface LigneRappel {
   relancesMotif: string | null;
   calendlyEventId: string | null;
   issue: string;
+  /** Régime de la ligne (vide = ancienne). Absent des appelants qui ne le lisent pas : traité comme vide. */
+  regime?: string | null;
+  /** Régime appel : date de la prise de l'appel, fin de l'option ou de l'essai en cours. */
+  appelPrisAt?: Date | null;
+  appelJusquAt?: Date | null;
 }
 
 export interface ContexteRappel {
@@ -114,6 +119,31 @@ export function etatRappel(l: LigneRappel, contexte: ContexteRappel, maintenant:
   if (l.rappelAxionIssue === "pas_joint") {
     const sousEtat = l.relance2At ? "j7_envoyee" : l.relance1At ? "j2_envoyee" : "j2_prevue";
     return { ...vide(), phase: "relance", rang: 4, sousEtat };
+  }
+
+  // Régime appel (ou régime inconnu de cette version) : lu sans erreur, avec des états simples. L'appel pris vaut « rappelé » ;
+  // une option ou un essai en cours vaut « fenêtre » jusqu'à son terme ; sinon c'est à l'équipe de rappeler. Régime vide ou garde_v3 : inchangé.
+  if (l.regime && l.regime !== "garde_v3") {
+    if (l.appelPrisAt) return { ...vide(), phase: "rappele", rang: 5, rappelePar: "personne" };
+    if (l.appelJusquAt && maintenant.getTime() < l.appelJusquAt.getTime()) {
+      return {
+        ...vide(),
+        phase: "fenetre",
+        rang: 3,
+        finFenetre: l.appelJusquAt,
+        minutesOuvreesRestantes: minutesOuvreesEntre(maintenant, l.appelJusquAt),
+      };
+    }
+    const debutTour = l.appelJusquAt ?? l.repriseAt ?? l.creeAt;
+    const minutesTour = minutesOuvreesEntre(debutTour, maintenant);
+    const alerte = minutesTour >= ALERTE_NON_RECONTACTE_MINUTES_OUVREES;
+    return {
+      ...vide(),
+      phase: alerte ? "alerte" : "axion_maintenant",
+      rang: alerte ? 1 : 2,
+      debutTour,
+      minutesOuvreesTourAxion: minutesTour,
+    };
   }
 
   const fenetreOuverte =

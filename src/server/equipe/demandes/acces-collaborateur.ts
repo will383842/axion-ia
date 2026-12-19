@@ -10,9 +10,9 @@
  * ni, tant que le masque du régime de l'offre tient (`coordonneesMasquees`), le nom, les coordonnées et l'entreprise du client.
  * Interrupteur : `equipe.acces_demandes_contact` (éteint par défaut), relu par les appelants.
  */
+import { coordonneesMasquees } from "@/lib/equipe/masque-coordonnees";
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
-import { coordonneesMasquees } from "@/lib/equipe/coordonnees-masquees";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { ecarterPourDemandeEffacement } from "@/server/rgpd/ecarter-au-lieu-d-effacer";
 
@@ -72,9 +72,11 @@ export async function lireAccesDemandesContact(
       creeAt: true,
       informe: true,
       rappelSouhaite: true,
-      regime: true,
       rappelPersonneAt: true,
       rappelPersonneIssue: true,
+      regime: true,
+      repriseAt: true,
+      appelPrisAt: true,
       secondEssaiAt: true,
       secondEssaiIssue: true,
     },
@@ -98,9 +100,11 @@ export async function lireAccesDemandesContact(
     const avecCoordonnees = l.informe === "avec_coordonnees";
     const s = avecCoordonnees ? parId.get(l.submissionId) : undefined;
     const d = (s?.details ?? {}) as Record<string, unknown>;
-    // Régime de l'offre : nom de l'entreprise, nom, téléphone, e-mail et message ne sortent (écran et export) qu'après acceptation,
-    // comme dans l'espace « Demandes » : même filtre.
-    const masque = coordonneesMasquees(l.regime, l.rappelPersonneIssue);
+    // Même masque que l'espace : un régime non prouvé pris, ou inconnu, ne livre aucune coordonnée du client (nom, e-mail, téléphone, message).
+    const masque = coordonneesMasquees(l.regime, l.rappelPersonneIssue, {
+      appelPrisAt: l.appelPrisAt,
+      repriseAt: l.repriseAt,
+    });
     return {
       recueLe: l.creeAt.toISOString(),
       avecCoordonnees,

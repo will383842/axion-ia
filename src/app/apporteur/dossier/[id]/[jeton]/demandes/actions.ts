@@ -70,6 +70,8 @@ export async function indiquerRappelPersonneAction(fd: FormData): Promise<Result
 
     // Régime garde (lot L3) : le bouton historique vaut « Je prends cette demande », avec le refus après l'heure limite (audit,
     // constat 8). Le régime a ses propres interrupteurs, lus dans `enregistrerClicGarde`.
+    // Tout régime autre que vide ou garde_v3 (appel_v4, ou inconnu de cette version) : ce bouton n'a pas de sens, refus propre.
+    if (ligne.regime && ligne.regime !== REGIME_GARDE) return refus(T.refus);
     if (ligne.regime === REGIME_GARDE) {
       const r = await enregistrerClicGarde({
         demandeId,

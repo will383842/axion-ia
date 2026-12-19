@@ -158,8 +158,14 @@ export function libelleRappel(l: {
   rappelAxionAt: Date | null;
   rappelAxionPar: string | null;
   rappelAxionIssue: string | null;
+  /** Régime appel : l'appel pris par la personne (texte simple, aucune erreur si absent). */
+  appelPrisAt?: Date | null;
 }): string {
-  if (!l.rappelAxionAt) return "à faire";
+  if (!l.rappelAxionAt) {
+    return l.appelPrisAt
+      ? `appel pris le ${jjmm(l.appelPrisAt)} à ${hhMm(l.appelPrisAt)}`
+      : "à faire";
+  }
   const fin = l.rappelAxionIssue === "joint" ? "joint" : "pas joint";
   return `fait le ${jjmm(l.rappelAxionAt)} à ${hhMm(l.rappelAxionAt)} par ${l.rappelAxionPar ?? "—"} — ${fin}`;
 }
@@ -274,6 +280,7 @@ const SELECTION_DEMANDE = {
   declareeAt: true,
   issue: true,
   creeAt: true,
+  appelPrisAt: true,
 } as const;
 
 export async function lireDemandesPages(

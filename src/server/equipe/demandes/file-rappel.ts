@@ -80,6 +80,7 @@ function jourRelatif(fin: Date, maintenant: Date): string | null {
 }
 
 function motifAxion(l: LigneRappel, e: EntreeCarte): string {
+  if (l.regime && l.regime !== "garde_v3") return "Appel non pris";
   if (l.repriseMotif === "will") return "Repris en main par vous";
   if (l.repriseMotif === "sans_fenetre" || !l.fenetreRappelFinAt) {
     return `${e.prenom} n'a pas reçu les coordonnées`;
@@ -141,6 +142,8 @@ export function construireCarte(e: EntreeCarte, maintenant: Date): CarteRappel {
         if (l.rappelAxionAt) {
           duree = `en ${libelleDureeOuvree(minutesOuvreesEntre(debut, l.rappelAxionAt))}`;
         }
+      } else if (l.regime && l.regime !== "garde_v3") {
+        etiquette = `Appel pris par ${e.prenom}`;
       } else {
         etiquette = `Rappelé par ${e.prenom}`;
       }
@@ -221,6 +224,9 @@ export async function lireFileRappel(maintenant: Date, db: Db = prisma): Promise
         relancesMotif: true,
         calendlyEventId: true,
         issue: true,
+        regime: true,
+        appelPrisAt: true,
+        appelJusquAt: true,
       },
       orderBy: { creeAt: "desc" },
       take: 500,
@@ -265,6 +271,9 @@ export async function lireFileRappel(maintenant: Date, db: Db = prisma): Promise
         relancesMotif: d.relancesMotif,
         calendlyEventId: d.calendlyEventId,
         issue: d.issue,
+        regime: d.regime,
+        appelPrisAt: d.appelPrisAt,
+        appelJusquAt: d.appelJusquAt,
       };
       return construireCarte(
         {

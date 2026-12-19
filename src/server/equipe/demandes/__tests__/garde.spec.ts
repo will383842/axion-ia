@@ -448,7 +448,7 @@ describe("offre caduque à l'heure limite", () => {
 
 describe("poserGarde et régime", () => {
   it("le régime ne vaut pour personne tant que l'avenant final (L8) n'existe pas", async () => {
-    expect(await regimeDemande("a1", new Date())).toBe(false);
+    expect(await regimeDemande("a1", new Date())).toBeNull();
     h.lignes = [ligne({ regime: null, gardeJusquAt: null })];
     const r = await poserGarde(
       { id: "d1", memberId: "m1", apporteurId: "a1", siren: "123456789" },

@@ -6,13 +6,25 @@
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import type { MotifReprise } from "@/lib/equipe/etat-rappel";
-import { coordonneesMasquees, REGIME_OFFRE_LECTURE } from "@/lib/equipe/coordonnees-masquees";
+import {
+  coordonneesMasquees,
+  ISSUE_OFFRE_ACCEPTEE_LECTURE,
+  REGIME_OFFRE_LECTURE,
+} from "@/lib/equipe/masque-coordonnees";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { JOB_ID_DEMANDE_VIA_PAGE } from "@/server/equipe/demandes/reprise";
 
 import type { AccueilDemandes, DemandeEspace } from "./types";
 
 const MAX = 50;
+
+/**
+ * Verdict n° 2 (B3), avenant [X].18 (b) : nom, e-mail, téléphone et message du client d'une demande sous régime ne sortent
+ * QU'APRÈS la preuve de la prise (garde : acceptation ; appel : appel pris). Le masque est posé ICI, à la lecture, donc il
+ * tient interrupteur éteint comme en cas d'erreur de `lireGarde`. Un régime INCONNU est toujours masqué. La règle est la
+ * fonction unique `coordonneesMasquees` (`src/lib/equipe/masque-coordonnees.ts`), aussi appelée par l'export.
+ */
+export { coordonneesMasquees, REGIME_OFFRE_LECTURE, ISSUE_OFFRE_ACCEPTEE_LECTURE };
 
 function chaine(v: unknown): string | null {
   return typeof v === "string" && v.trim() !== "" ? v : null;
@@ -80,6 +92,7 @@ export async function lireDemandesPourEspace(
       rappelSouhaite: true,
       regime: true,
       rappelPersonneIssue: true,
+      appelPrisAt: true,
     },
   });
   if (lignes.length === 0) return [];
@@ -156,7 +169,10 @@ export async function lireDemandesPourEspace(
     const avecCoordonnees = l.informe === "avec_coordonnees";
     const s = avecCoordonnees ? parSubmission.get(l.submissionId) : undefined;
     const d = (s?.details ?? {}) as Record<string, unknown>;
-    const masque = coordonneesMasquees(l.regime, l.rappelPersonneIssue);
+    const masque = coordonneesMasquees(l.regime, l.rappelPersonneIssue, {
+      appelPrisAt: l.appelPrisAt,
+      repriseAt: l.repriseAt,
+    });
     return {
       id: l.id,
       creeAt: l.creeAt,

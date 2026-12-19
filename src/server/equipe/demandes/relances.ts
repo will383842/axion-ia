@@ -44,6 +44,27 @@ function codeAbsent(e: unknown): boolean {
   return code === "P2021" || code === "P2022";
 }
 
+/** Ligne `appel_v4` dont l'offre (heure limite à venir, pas reprise) ou l'option/essai (`appelEtat`) est encore ouverte. */
+function offreOuOptionOuverte(
+  d: {
+    regime?: string | null;
+    appelEtat?: string | null;
+    gardeJusquAt?: Date | null;
+    repriseAt?: Date | null;
+    rappelPersonneAt?: Date | null;
+  },
+  maintenant: Date,
+): boolean {
+  if (d.regime !== "appel_v4") return false;
+  if (d.appelEtat === "option" || d.appelEtat === "essai") return true;
+  return (
+    !!d.gardeJusquAt &&
+    d.gardeJusquAt.getTime() > maintenant.getTime() &&
+    !d.repriseAt &&
+    !d.rappelPersonneAt
+  );
+}
+
 export async function passerRelancesDemandesPages(
   maintenant: Date,
   db: Db = prisma,
@@ -78,6 +99,10 @@ export async function passerRelancesDemandesPages(
         rappelPersonneAt: true,
         issue: true,
         calendlyEventId: true,
+        regime: true,
+        appelEtat: true,
+        gardeJusquAt: true,
+        repriseAt: true,
       },
       orderBy: { creeAt: "asc" },
       take: LOT,
@@ -100,6 +125,8 @@ export async function passerRelancesDemandesPages(
     for (const d of demandes) {
       const s = parId.get(d.submissionId);
       if (!s) continue;
+      // Régime appel : tant qu'une offre ou une option est ouverte, la demande est sautée SANS poser d'arrêt (elle sera revue).
+      if (offreOuOptionOuverte(d, maintenant)) continue;
       const adresse = decryptPii(s.contactEmail) ?? "";
       const details = (s.details ?? {}) as Record<string, unknown>;
 
