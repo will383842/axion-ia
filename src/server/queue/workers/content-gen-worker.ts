@@ -563,6 +563,26 @@ async function balayerFichesManquantes(): Promise<void> {
   }
 }
 
+/**
+ * Job annulé pendant l'exécution : le coût déjà payé (registre) est inscrit sur la ligne, seulement
+ * si elle est encore `cancelled` ET porte le jeton de CETTE exécution. Au mieux, ne lève jamais.
+ */
+export async function inscrireCoutJobAnnule(
+  contentGenJobId: string,
+  jeton: Date | null,
+): Promise<void> {
+  const cout = await coutAEnregistrerPourEchec(contentGenJobId, coutCumuleJobUsd).catch(
+    () => undefined,
+  );
+  if (cout === undefined) return;
+  await prisma.contentGenJob
+    .updateMany({
+      where: { id: contentGenJobId, startedAt: jeton, status: "cancelled" },
+      data: { costUsd: cout },
+    })
+    .catch(() => undefined);
+}
+
 async function processJobInterne(
   job: Job<ContentGenJobPayload>,
   token?: string,
@@ -742,6 +762,20 @@ async function processJobInterne(
   // qualité, une seule fois (`depenseRepriseComptee`).
   let depenseRepriseComptee = false;
   let compterDepenseRepriseAnnulation: (() => Promise<void>) | undefined;
+  // Arrêt d'une régénération (annulée ou échouée) : la dépense de CETTE exécution compte pour le
+  // plafond mensuel de la boucle qualité, une seule fois (`depenseRepriseComptee`).
+  const compterDepenseArret = async (): Promise<void> => {
+    await compterDepenseRepriseAnnulation?.().catch(() => undefined);
+    // Régénération hors équipe (ou arrêtée avant la construction de l'équipe) : la dépense de CETTE
+    // exécution (registre − registre au début), une seule fois, jamais le cumul du job.
+    if (!depenseRepriseComptee && debutRegistreReprise !== undefined) {
+      depenseRepriseComptee = true;
+      const apres = await coutCumuleJobUsd(contentGenJobId).catch(() => undefined);
+      if (apres !== undefined) {
+        await addQualityLoopSpend(Math.max(0, apres - debutRegistreReprise), contentGenJobId);
+      }
+    }
+  };
   try {
     // 3. Status → running + dedup pre-IA
     const debut = new Date();
@@ -1197,7 +1231,11 @@ async function processJobInterne(
     // Fin sans écriture (annulé ou relancé pendant la chaîne). Annulé : le verrou du mot-clé est
     // libéré. Relancé : sa clé est le `jobId`, il appartient à la nouvelle exécution, on n'y touche pas.
     const sortirSansEcriture = async (): Promise<void> => {
-      if ((await etatExecution(contentGenJobId, jeton)) === "annule") await libererVerrouMotCle();
+      if ((await etatExecution(contentGenJobId, jeton)) === "annule") {
+        await libererVerrouMotCle();
+        // L'argent déjà payé reste visible sur le job annulé (comme à l'annulation en cours de route).
+        await inscrireCoutJobAnnule(contentGenJobId, jeton);
+      }
     };
     // Reprise de la boucle qualité : brief et angle du gardien déjà arbitrés, relus dans le journal.
     const equipePrecedente = prevOutput?.["equipe"] as
@@ -1543,11 +1581,17 @@ async function processJobInterne(
     // Constat 2 — sortie payée sauvegardée (après le contrôle du délai, par `updateMany` limité
     // aux statuts « en cours » : un job clos entre-temps n'est jamais écrasé).
     if (brouillonASauvegarder) {
-      await sauvegarderBrouillon(prisma, contentGenJobId, output, {
-        ...(resolvedKeyword ? { resolvedKeyword } : {}),
-        targetSearchIntent,
-        ...(templateOverride ? { templateId: templateOverride.templateId } : {}),
-      });
+      await sauvegarderBrouillon(
+        prisma,
+        contentGenJobId,
+        output,
+        {
+          ...(resolvedKeyword ? { resolvedKeyword } : {}),
+          targetSearchIntent,
+          ...(templateOverride ? { templateId: templateOverride.templateId } : {}),
+        },
+        jeton,
+      );
     }
 
     // B.5 — Validation keyword dans le titre (warning si absent, pas de blocage).
@@ -2833,27 +2877,8 @@ async function processJobInterne(
       return;
     }
     if (etat === "annule") {
-      const cout = await coutAEnregistrerPourEchec(contentGenJobId, coutCumuleJobUsd).catch(
-        () => undefined,
-      );
-      if (cout !== undefined) {
-        await prisma.contentGenJob
-          .updateMany({
-            where: { id: contentGenJobId, startedAt: jeton, status: "cancelled" },
-            data: { costUsd: cout },
-          })
-          .catch(() => undefined);
-      }
-      await compterDepenseRepriseAnnulation?.().catch(() => undefined);
-      // Régénération hors équipe (ou arrêtée avant la construction de l'équipe) : la dépense de CETTE
-      // exécution (registre − registre au début), une seule fois, jamais le cumul du job.
-      if (!depenseRepriseComptee && debutRegistreReprise !== undefined) {
-        depenseRepriseComptee = true;
-        const apres = await coutCumuleJobUsd(contentGenJobId).catch(() => undefined);
-        if (apres !== undefined) {
-          await addQualityLoopSpend(Math.max(0, apres - debutRegistreReprise), contentGenJobId);
-        }
-      }
+      await inscrireCoutJobAnnule(contentGenJobId, jeton);
+      await compterDepenseArret().catch(() => undefined);
       if (relacherVerrouMotCle) await relacherVerrouMotCle().catch(() => undefined);
       else if (motCleVerrouille) {
         await releaseKeywordLock(motCleVerrouille, contentGenJobId).catch(() => undefined);
@@ -2873,7 +2898,13 @@ async function processJobInterne(
         (err as { code?: unknown }).code === "plafond_mois")
     ) {
       if (sortieEcrite !== undefined) {
-        await sauvegarderBrouillon(prisma, contentGenJobId, sortieEcrite, contexteBrouillon ?? {});
+        await sauvegarderBrouillon(
+          prisma,
+          contentGenJobId,
+          sortieEcrite,
+          contexteBrouillon ?? {},
+          jeton,
+        );
       }
       await logStep(contentGenJobId, "validation", `${err.message} — report, brouillon conservé`, {
         issue: (err as { code?: string }).code ?? "plafond_claude",
@@ -2910,6 +2941,9 @@ async function processJobInterne(
     // Régénération demandée par un humain qui échoue : la fiche ne reste pas bloquée en needs_edits.
     // Seulement si l'écriture d'échec a réussi (le job est bien le nôtre).
     await rendreFicheALaRelecture(contentGenJobId).catch(() => undefined);
+    // Réécriture échouée : la dépense de cette exécution compte pour le plafond mensuel, comme
+    // pour une annulation (une seule fois).
+    await compterDepenseArret().catch(() => undefined);
     // P1-17 — alerte batch fail : si 5 jobs failed consécutifs sur même type
     // (5 dernières heures), trigger Telegram pour pause manuelle Will.
     try {
