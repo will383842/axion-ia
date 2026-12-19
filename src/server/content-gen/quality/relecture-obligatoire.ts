@@ -132,6 +132,16 @@ export function plafondActualitesEffectif(
 }
 
 /**
+ * Plafond des actualités RSS sur 7 jours glissants (`policies.rssMaxPerWeek`). Entier de 0 à 7,
+ * défaut 2 ; 0 = pause. Valeur absente, non numérique ou hors bornes : ramenée au défaut / aux
+ * bornes. Un décimal est arrondi vers le bas.
+ */
+export function plafondActualitesSemaineEffectif(rssMaxPerWeek: unknown): number {
+  if (typeof rssMaxPerWeek !== "number" || !Number.isFinite(rssMaxPerWeek)) return 2;
+  return Math.min(7, Math.max(0, Math.floor(rssMaxPerWeek)));
+}
+
+/**
  * C2c — pages villes gabaritées (`ville-hub-copy`). Une copie générée reste « generated »
  * (page non rendue ; la validation passe par une mise à jour manuelle du statut en base, aucune action console n'existe encore) ; l'auto-approbation sur la note
  * n'a lieu que si `VILLES_AUTO_APPROBATION_ACTIVE=true` (retour arrière, sans déploiement).
