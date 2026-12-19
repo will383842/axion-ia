@@ -21,11 +21,16 @@ import { z } from "zod";
 import { dechiffrerParole } from "@/lib/chiffrer-parole";
 import { prisma } from "@/lib/prisma";
 import {
+  verrouillerDemande as verrouillerSirenEtDemande,
+  REGIME_APPEL_V4,
+} from "@/features/apporteurs-reseau/option-appel";
+import {
   avecRelanceSerialisation,
   estConflitSerialisation,
   OPTIONS_SERIALIZABLE,
 } from "@/features/apporteurs-reseau/serialisation";
 import { CONTROLE_EN_EXAMEN, cheminsARafraichir } from "./appel-equipe";
+import { controlerEtReserverContact, type MotifATrancher } from "./controles-contact";
 import { MOTIF_EXAMEN_MAX, MOTIF_EXAMEN_MIN } from "./examen-appel-delai";
 import { preparerParoleAppel } from "./parole-appel";
 
@@ -85,6 +90,8 @@ interface SessionExamen {
 
 interface LigneExamen {
   id: string;
+  auteur?: string;
+  nature?: string;
   demandeId: string;
   declareAt: Date;
   controle: string;
@@ -93,6 +100,11 @@ interface LigneExamen {
 }
 interface DemandeExamen {
   memberId: string;
+  siren?: string | null;
+  siret?: string | null;
+  apporteurId?: string | null;
+  submissionId?: string;
+  repriseAt?: Date | null;
   regime: string;
   presentationId: string | null;
   appelContactId: string | null;
@@ -100,8 +112,10 @@ interface DemandeExamen {
 /** @internal Forme minimale de la transaction, pour les essais. */
 export interface TxExamen {
   $queryRaw(...a: unknown[]): Promise<unknown>;
+  $executeRaw(...a: unknown[]): Promise<number>;
   teamMemberDemande: {
     findUnique(a: Record<string, unknown>): Promise<DemandeExamen | null>;
+    updateMany(a: Record<string, unknown>): Promise<{ count: number }>;
   };
   presentationEntreprise: {
     findUnique(a: Record<string, unknown>): Promise<{ recueAt: Date } | null>;
@@ -124,6 +138,13 @@ export interface DbExamen {
   ): Promise<T>;
   adminUser: {
     findUnique(a: Record<string, unknown>): Promise<{ role: string; status: string } | null>;
+  };
+  /** Lecture du SIREN HORS transaction : il sert à poser les verrous dans le bon ordre (relu sous verrou). */
+  teamMemberDemande: {
+    findUnique(a: Record<string, unknown>): Promise<{
+      siren: string | null;
+      siret: string | null;
+    } | null>;
   };
   teamMemberEvent: { create(a: { data: Record<string, unknown> }): Promise<unknown> };
 }
@@ -160,6 +181,17 @@ export interface DepsExamen {
   };
   readonly revalider: (chemins: readonly string[]) => void;
   readonly maintenant: () => Date;
+  /** E-mail « réservée » à l'apporteur, APRÈS la transaction, quand la clôture « maintenir » pose la réservation. */
+  readonly apresReservation?: (e: {
+    demandeId: string;
+    presentationId: string;
+    contactAt: Date;
+  }) => Promise<void>;
+  /** Prévient l'équipe quand la réservation est impossible à la clôture : un code et un identifiant seulement. */
+  readonly alerterReservationImpossible?: (
+    demandeId: string,
+    motif: MotifATrancher,
+  ) => Promise<unknown>;
 }
 
 const interrupteurExamenEteint = async (): Promise<boolean> => false;
@@ -200,6 +232,23 @@ export function depsExamenParDefaut(
       },
     },
     maintenant: () => new Date(),
+    // Importé à l'appel : le module des messages tire la file d'e-mails, qu'une page d'examen ne charge pas au démarrage.
+    apresReservation: async (e) =>
+      (await import("./messages-gestes-appel")).apresReservationTardive(e),
+    alerterReservationImpossible: async (demandeId, motif) => {
+      const { alerteInterne } = await import("@/features/apporteurs-reseau/alerte-interne");
+      return alerteInterne({
+        jobId: `appel-examen-reservation-impossible-${demandeId}`,
+        code: "apporteur_appel_reservation_a_trancher",
+        titre: "Réservation à trancher après un examen d'appel",
+        message: `L'examen est clos « maintenu », mais la réservation n'a pas pu être posée (code ${motif}). L'équipe doit trancher dans la console (Apporteurs › Entreprises).`,
+        cibleType: "TeamMemberDemande",
+        cibleId: demandeId,
+        niveau: "important",
+        chemin: "apporteurs/commissions",
+        maintenant: new Date(),
+      });
+    },
     ...extra,
   };
 }
@@ -267,15 +316,76 @@ async function acces(d: DepsExamen): Promise<{ s: SessionExamen } | { r: Resulta
   return ouvert ? { s } : { r: refus("interrupteur_eteint") };
 }
 
-/** Le verrou de la demande : PREMIÈRE requête de la transaction. Rend la demande (membre pour la trace, lien vers la présentation). */
-async function verrouillerDemande(tx: TxExamen, demandeId: string): Promise<DemandeExamen> {
+class SirenChange extends Error {}
+const TENTATIVES_SIREN = 3;
+const sirenNet = (v: string | null | undefined): string | null => {
+  const t = (v ?? "").trim();
+  return /^\d{9}$/.test(t) ? t : null;
+};
+const sirenDe = (l: { siren?: string | null; siret?: string | null }): string | null =>
+  sirenNet(l.siren) ?? sirenNet(l.siret?.slice(0, 9));
+
+/**
+ * Verrous de la demande, PREMIÈRE requête de la transaction, dans le même ordre que les gestes de l'équipe et de
+ * l'apporteur : verrous consultatifs du SIREN puis de la demande (`verrouillerDemande` partagé), puis la ligne en
+ * `FOR UPDATE`. La ligne n'est verrouillée qu'APRÈS les verrous consultatifs : aucun geste ne la tient en attendant
+ * un verrou du SIREN, donc aucun interblocage. Rend la demande (membre pour la trace, lien vers la présentation).
+ */
+async function verrouillerDemande(
+  tx: TxExamen,
+  demandeId: string,
+  sirenLu: string | null,
+): Promise<DemandeExamen> {
+  await verrouillerSirenEtDemande(tx as never, {
+    siren: [sirenLu],
+    demandeId,
+    avecDemande: true,
+  });
   await tx.$queryRaw`SELECT id FROM team_member_demandes WHERE id = ${demandeId}::uuid FOR UPDATE`;
   const dem = await tx.teamMemberDemande.findUnique({
     where: { id: demandeId },
-    select: { memberId: true, regime: true, presentationId: true, appelContactId: true },
+    select: {
+      memberId: true,
+      regime: true,
+      presentationId: true,
+      appelContactId: true,
+      siren: true,
+      siret: true,
+      apporteurId: true,
+      submissionId: true,
+      repriseAt: true,
+    },
   });
   if (!dem) throw new Refus("introuvable");
+  if (sirenDe(dem) !== sirenLu) throw new SirenChange();
   return dem;
+}
+
+/** Transaction Serializable relancée sur conflit ; SIREN lu hors transaction, relu sous verrou (changé = on recommence). */
+async function sousVerrous<T>(
+  d: DepsExamen,
+  demandeId: string,
+  corps: (tx: TxExamen, dem: DemandeExamen, sirenSous: string | null) => Promise<T>,
+): Promise<T> {
+  for (let essai = 1; ; essai++) {
+    const lue = await d.db.teamMemberDemande.findUnique({
+      where: { id: demandeId },
+      select: { siren: true, siret: true },
+    });
+    const sirenLu = lue ? sirenDe(lue) : null;
+    try {
+      return await avecRelanceSerialisation(() =>
+        d.db.$transaction(async (tx) => {
+          const dem = await verrouillerDemande(tx, demandeId, sirenLu);
+          return corps(tx, dem, sirenLu);
+        }, OPTIONS_SERIALIZABLE),
+      );
+    } catch (err) {
+      if (err instanceof SirenChange && essai < TENTATIVES_SIREN) continue;
+      if (err instanceof SirenChange) throw new Refus("conflit");
+      throw err;
+    }
+  }
 }
 
 /** Statuts d'une présentation que « ne pas retenir » fait passer à « dementie » (ceux du constat de manquement). */
@@ -316,6 +426,8 @@ async function lireLigne(
       id: true,
       demandeId: true,
       declareAt: true,
+      auteur: true,
+      nature: true,
       controle: true,
       controleAt: true,
       controleMotif: true,
@@ -453,31 +565,28 @@ export async function ouvrirExamen(
   let ouvertAt: Date;
   let presentationId: string | null;
   try {
-    const sorti = await avecRelanceSerialisation(() =>
-      d.db.$transaction(async (tx) => {
-        const dem = await verrouillerDemande(tx, e.demandeId);
-        const maintenant = d.maintenant(); // lue ICI : une relance relit l'heure
-        const ligne = await lireLigne(tx, e);
-        if (ligne.controle === CONTROLE_EN_EXAMEN) throw new Refus("deja_ouvert");
-        if (!CONTROLES_OUVRABLES.includes(ligne.controle) || ligne.controleAt !== null)
-          throw new Refus("deja_clos");
-        const r = await tx.teamMemberDemandeAppel.updateMany({
-          where: { id: e.ligneId, controle: { in: CONTROLES_OUVRABLES }, controleAt: null },
-          data: {
-            controle: CONTROLE_EN_EXAMEN,
-            controleAt: maintenant,
-            controlePar: a.s.userId,
-            controleMotif: preparerParoleAppel("controleMotif", ETIQUETTE_OUVERTURE + v.motif),
-          },
-        });
-        if (r.count !== 1) throw new Refus("deja_ouvert");
-        return {
-          membre: dem.memberId,
-          maintenant,
-          presentationId: await presentationNeeDeLAppel(tx, dem, ligne),
-        };
-      }, OPTIONS_SERIALIZABLE),
-    );
+    const sorti = await sousVerrous(d, e.demandeId, async (tx, dem) => {
+      const maintenant = d.maintenant(); // lue ICI : une relance relit l'heure
+      const ligne = await lireLigne(tx, e);
+      if (ligne.controle === CONTROLE_EN_EXAMEN) throw new Refus("deja_ouvert");
+      if (!CONTROLES_OUVRABLES.includes(ligne.controle) || ligne.controleAt !== null)
+        throw new Refus("deja_clos");
+      const r = await tx.teamMemberDemandeAppel.updateMany({
+        where: { id: e.ligneId, controle: { in: CONTROLES_OUVRABLES }, controleAt: null },
+        data: {
+          controle: CONTROLE_EN_EXAMEN,
+          controleAt: maintenant,
+          controlePar: a.s.userId,
+          controleMotif: preparerParoleAppel("controleMotif", ETIQUETTE_OUVERTURE + v.motif),
+        },
+      });
+      if (r.count !== 1) throw new Refus("deja_ouvert");
+      return {
+        membre: dem.memberId,
+        maintenant,
+        presentationId: await presentationNeeDeLAppel(tx, dem, ligne),
+      };
+    });
     memberId = sorti.membre;
     ouvertAt = sorti.maintenant;
     presentationId = sorti.presentationId;
@@ -504,6 +613,72 @@ export async function ouvrirExamen(
   return { ok: true, message: "Examen ouvert.", ligneId: e.ligneId };
 }
 
+interface Reservation {
+  presentationId: string | null;
+  creee: boolean;
+  contactAt: Date;
+  /** Renseigné quand la réservation est impossible : l'équipe tranche (alerte après la transaction). */
+  motif: MotifATrancher | null;
+}
+
+/**
+ * Clôture « maintenir » : la demande a un SIRET, un contact noté par l'apporteur (cette ligne), ni présentation ni
+ * reprise → les contrôles du contact sont rejoués dans la transaction (même règle que l'ajout du SIRET).
+ * Sinon `null` : rien d'autre n'est touché.
+ */
+async function rejouerReservation(
+  tx: TxExamen,
+  dem: DemandeExamen,
+  sirenSous: string | null,
+  ligne: LigneExamen,
+  maintenant: Date,
+): Promise<Reservation | null> {
+  if (
+    dem.regime !== REGIME_APPEL_V4 ||
+    !dem.apporteurId ||
+    !dem.submissionId ||
+    !dem.siret ||
+    !sirenSous ||
+    dem.presentationId !== null ||
+    dem.repriseAt != null ||
+    dem.appelContactId !== ligne.id ||
+    ligne.auteur !== "apporteur" ||
+    ligne.nature !== "contact"
+  )
+    return null;
+  const issue = await controlerEtReserverContact(tx as never, {
+    apporteurId: dem.apporteurId,
+    demandeId: ligne.demandeId,
+    submissionId: dem.submissionId,
+    siren: sirenSous,
+    siret: dem.siret,
+    declareAt: ligne.declareAt,
+    maintenant,
+    controle: CONTROLE_COHERENT, // la ligne vient d'être maintenue : plus de doute qui coupe la réservation
+  });
+  const r = await tx.teamMemberDemande.updateMany({
+    where: {
+      id: ligne.demandeId,
+      siret: dem.siret,
+      presentationId: null,
+      repriseAt: null,
+      appelContactId: ligne.id,
+    },
+    data: {
+      ...(issue.presentationId ? { presentationId: issue.presentationId } : {}),
+      affectation: issue.affectation,
+      affectationAt: maintenant,
+    },
+  });
+  if (r.count !== 1) throw new Refus("conflit"); // annule aussi la présentation créée
+  return {
+    presentationId: issue.presentationId,
+    creee: issue.creee,
+    contactAt: ligne.declareAt,
+    motif: issue.affectation === "a_trancher" ? issue.motif : null,
+  };
+}
+
 export async function cloreExamen(
   brut: unknown,
   d: DepsExamen,
@@ -520,50 +695,61 @@ export async function cloreExamen(
   let ouvertAt: Date | null;
   let closAt: Date;
   let presentationNonRetenue: string | null = null;
+  let reservation: Reservation | null = null;
   try {
-    const sorti = await avecRelanceSerialisation(() =>
-      d.db.$transaction(async (tx) => {
-        const dem = await verrouillerDemande(tx, e.demandeId);
-        const maintenant = d.maintenant();
-        const ligne = await lireLigne(tx, e);
-        if (ligne.controle !== CONTROLE_EN_EXAMEN) {
-          // Jamais ouvert : rien à clore. Déjà clos (maintenu après examen, ou non retenu) : refus net.
-          const dejaClos = ligne.controle === CONTROLE_NON_RETENUE || ligne.controleAt !== null;
-          throw new Refus(dejaClos ? "deja_clos" : "introuvable");
-        }
-        // L'ouverture reste dans le texte chiffré : la clôture s'y ajoute à la suite.
-        const ancien = ligne.controleMotif === null ? "" : dechiffrerParole(ligne.controleMotif);
-        const r = await tx.teamMemberDemandeAppel.updateMany({
-          where: { id: e.ligneId, controle: CONTROLE_EN_EXAMEN },
-          data: {
-            controle: cible,
-            controleAt: maintenant,
-            controlePar: a.s.userId,
-            controleMotif: preparerParoleAppel(
-              "controleMotif",
-              ancien + ETIQUETTE_CLOTURE[e.decision] + v.motif,
-            ),
-          },
-        });
-        if (r.count !== 1) throw new Refus("deja_clos");
-        // « Ne pas retenir » : la présentation née de l'appel passe « dementie » dans CETTE transaction, sous le même
-        // verrou : aucun passage ne peut plus la voir protégée une fois la ligne non retenue.
-        let nee: string | null = null;
-        if (e.decision === "ne_pas_retenir") {
-          nee = await presentationNeeDeLAppel(tx, dem, ligne);
-          if (nee)
-            await tx.presentationEntreprise.updateMany({
-              where: { id: nee, statut: { in: STATUTS_DEMENTIBLES } },
-              data: { statut: "dementie" },
-            });
-        }
-        return { membre: dem.memberId, ouvertAt: ligne.controleAt, maintenant, nee };
-      }, OPTIONS_SERIALIZABLE),
-    );
+    const sorti = await sousVerrous(d, e.demandeId, async (tx, dem, sirenSous) => {
+      const maintenant = d.maintenant();
+      const ligne = await lireLigne(tx, e);
+      if (ligne.controle !== CONTROLE_EN_EXAMEN) {
+        // Jamais ouvert : rien à clore. Déjà clos (maintenu après examen, ou non retenu) : refus net.
+        const dejaClos = ligne.controle === CONTROLE_NON_RETENUE || ligne.controleAt !== null;
+        throw new Refus(dejaClos ? "deja_clos" : "introuvable");
+      }
+      // L'ouverture reste dans le texte chiffré : la clôture s'y ajoute à la suite.
+      const ancien = ligne.controleMotif === null ? "" : dechiffrerParole(ligne.controleMotif);
+      const r = await tx.teamMemberDemandeAppel.updateMany({
+        where: { id: e.ligneId, controle: CONTROLE_EN_EXAMEN },
+        data: {
+          controle: cible,
+          controleAt: maintenant,
+          controlePar: a.s.userId,
+          controleMotif: preparerParoleAppel(
+            "controleMotif",
+            ancien + ETIQUETTE_CLOTURE[e.decision] + v.motif,
+          ),
+        },
+      });
+      if (r.count !== 1) throw new Refus("deja_clos");
+      // « Ne pas retenir » : la présentation née de l'appel passe « dementie » dans CETTE transaction, sous le même
+      // verrou : aucun passage ne peut plus la voir protégée une fois la ligne non retenue.
+      let nee: string | null = null;
+      if (e.decision === "ne_pas_retenir") {
+        nee = await presentationNeeDeLAppel(tx, dem, ligne);
+        if (nee)
+          await tx.presentationEntreprise.updateMany({
+            where: { id: nee, statut: { in: STATUTS_DEMENTIBLES } },
+            data: { statut: "dementie" },
+          });
+      }
+      // « Maintenir » : un SIRET ajouté PENDANT l'examen n'a jamais rejoué la réservation (le contrôle `doute` la
+      // coupait). Elle est rejouée ici, sous les mêmes verrous (SIREN, puis demande).
+      const reservation =
+        e.decision === "maintenir"
+          ? await rejouerReservation(tx, dem, sirenSous, ligne, maintenant)
+          : null;
+      return {
+        membre: dem.memberId,
+        ouvertAt: ligne.controleAt,
+        maintenant,
+        nee,
+        reservation,
+      };
+    });
     memberId = sorti.membre;
     ouvertAt = sorti.ouvertAt;
     closAt = sorti.maintenant;
     presentationNonRetenue = sorti.nee;
+    reservation = sorti.reservation;
   } catch (err) {
     return enRefus(err);
   }
@@ -578,6 +764,25 @@ export async function cloreExamen(
   const issue = presentationNonRetenue
     ? await suite(d, d.suites?.apresNonRetenu, presentationNonRetenue, "cloture")
     : null;
+  // Après la transaction et la trace : l'e-mail « réservée » (une seule fois), ou l'alerte quand rien n'a pu être posé.
+  if (reservation?.presentationId && reservation.creee && d.apresReservation) {
+    try {
+      await d.apresReservation({
+        demandeId: e.demandeId,
+        presentationId: reservation.presentationId,
+        contactAt: reservation.contactAt,
+      });
+    } catch {
+      // l'examen est écrit : on ne le défait pas
+    }
+  }
+  if (reservation?.motif && d.alerterReservationImpossible) {
+    try {
+      await d.alerterReservationImpossible(e.demandeId, reservation.motif);
+    } catch {
+      // idem
+    }
+  }
   d.revalider(cheminsARafraichir(e.demandeId, adminPath));
   return {
     ok: true,

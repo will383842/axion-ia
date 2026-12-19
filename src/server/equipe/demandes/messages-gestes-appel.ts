@@ -285,6 +285,23 @@ async function finDeReservation(presentationId: string): Promise<Date | null> {
   return p ? finReservation(p.recueAt) : null;
 }
 
+/**
+ * Réservation posée APRÈS le contact, par l'ajout du SIRET ou par la clôture d'un examen « maintenir » : le seul message
+ * est l'e-mail « réservée » (fin de réservation, date du contact), même interrupteur que les autres, une seule fois par
+ * demande (même `jobId`). À appeler après la transaction.
+ */
+export async function apresReservationTardive(e: {
+  demandeId: string;
+  presentationId: string;
+  contactAt: Date;
+}): Promise<void> {
+  if (!(await messagesAppelAllumes())) return;
+  await sansErreur(async () => {
+    const fin = await finDeReservation(e.presentationId);
+    if (fin) await emettreReservee(e.demandeId, fin, e.contactAt);
+  });
+}
+
 /** Contact noté : e-mail « réservée » si le client est réservé, puis information interne. */
 export async function apresContact(e: ApresContact): Promise<void> {
   if (!(await messagesAppelAllumes())) return;

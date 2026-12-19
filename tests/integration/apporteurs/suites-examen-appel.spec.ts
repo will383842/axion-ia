@@ -416,6 +416,7 @@ function depsAvecPause() {
   const base = deps();
   const db: DbExamen = {
     adminUser: base.db.adminUser,
+    teamMemberDemande: base.db.teamMemberDemande,
     teamMemberEvent: base.db.teamMemberEvent,
     $transaction: (fn, options) =>
       base.db.$transaction(async (tx) => {

@@ -149,6 +149,9 @@ describe.skipIf(!jetable)("SIRET après un contact, sur Postgres réel", () => {
   }
 
   const traces: Array<{ action: string; details: unknown }> = [];
+  /** Les e-mails « réservée » demandés (le vrai envoi, lui, dépend d'un interrupteur éteint ici). */
+  const alertes: Array<{ demandeId: string; motif: string }> = [];
+  const reservees: Array<{ demandeId: string; presentationId: string; contactAt: Date }> = [];
   const deps = (maintenant: Date) => ({
     ...ge.depsGestesParDefaut({
       session: async () => ({ userId: "admin-test", role: "admin" }),
@@ -166,6 +169,9 @@ describe.skipIf(!jetable)("SIRET après un contact, sur Postgres réel", () => {
       },
     } as never,
     maintenant: () => maintenant,
+    apresReservation: async (e: { demandeId: string; presentationId: string; contactAt: Date }) => {
+      reservees.push(e);
+    },
   });
 
   const ajouter = (id: string, siret: string, maintenant = PLUS_TARD) =>
@@ -188,6 +194,8 @@ describe.skipIf(!jetable)("SIRET après un contact, sur Postgres réel", () => {
   afterEach(() => {
     vi.restoreAllMocks();
     traces.length = 0;
+    reservees.length = 0;
+    alertes.length = 0;
   });
 
   afterAll(async () => {
@@ -246,6 +254,10 @@ describe.skipIf(!jetable)("SIRET après un contact, sur Postgres réel", () => {
       "demande.siret_contact_reserve",
     ]);
     expect(JSON.stringify(traces)).not.toContain(app);
+    // E-mail « réservée » : une seule demande, pour la présentation posée, à la date du contact.
+    expect(reservees).toEqual([
+      { demandeId: id, presentationId: d.presentationId, contactAt: ligne.declareAt },
+    ]);
   });
 
   it("rejeu : le même SIRET une seconde fois n'écrit rien de plus", async () => {
@@ -261,6 +273,7 @@ describe.skipIf(!jetable)("SIRET après un contact, sur Postgres réel", () => {
     expect(rejoue.affectationAt?.toISOString()).toBe(apres.affectationAt?.toISOString());
     expect(await nbPresentations(siren)).toBe(1);
     expect(traces).toEqual([]);
+    expect(reservees).toHaveLength(1); // le rejeu n'en demande pas un second
   });
 
   it("entreprise prise entre-temps par un tiers : il garde la priorité, rien n'est réservé, le SIRET est écrit", async () => {
@@ -288,6 +301,7 @@ describe.skipIf(!jetable)("SIRET après un contact, sur Postgres réel", () => {
     expect(await nbPresentations(siren)).toBe(1); // celle du tiers seulement
     expect(traces.map((t) => t.action)).toContain("demande.siret_contact_a_trancher");
     expect(JSON.stringify(traces)).toContain("occupee");
+    expect(reservees).toEqual([]); // rien de réservé : aucun e-mail « réservée »
   });
 
   it("présentation déjà posée par le même apporteur sur cet établissement : on la lie, on n'en crée pas", async () => {
@@ -473,5 +487,111 @@ describe.skipIf(!jetable)("SIRET après un contact, sur Postgres réel", () => {
     expect(d.affectation === "gardee" ? d.presentationId !== null : d.presentationId === null).toBe(
       true,
     );
+  });
+
+  describe("SIRET ajouté pendant un examen, examen clos « maintenir »", () => {
+    const depsExamen = async (maintenant: Date) => {
+      const ex = await import("@/server/equipe/demandes/examen-appel");
+      return {
+        ...ex.depsExamenParDefaut({
+          session: async () => ({ userId: "super-test", role: "super_admin" }),
+          revalider: () => undefined,
+          interrupteur: async () => true,
+        }),
+        db: {
+          $transaction: prisma.$transaction.bind(prisma),
+          teamMemberDemande: prisma.teamMemberDemande,
+          adminUser: { findUnique: async () => ({ role: "super_admin", status: "active" }) },
+          teamMemberEvent: { create: async () => ({}) },
+        } as never,
+        suites: {},
+        maintenant: () => maintenant,
+        apresReservation: async (e: {
+          demandeId: string;
+          presentationId: string;
+          contactAt: Date;
+        }) => {
+          reservees.push(e);
+        },
+        alerterReservationImpossible: async (demandeId: string, motif: string) => {
+          alertes.push({ demandeId, motif });
+        },
+      };
+    };
+    const clore = async (id: string, maintenant: Date) => {
+      const ex = await import("@/server/equipe/demandes/examen-appel");
+      const d = await lire(id);
+      return ex.cloreExamen(
+        {
+          demandeId: id,
+          ligneId: d.appelContactId,
+          derniereLigneId: d.appelContactId,
+          decision: "maintenir",
+          motif: "Vérifié, l'appel est réel et le client le confirme",
+        },
+        (await depsExamen(maintenant)) as never,
+        (s: string) => `/admin/${s}`,
+      );
+    };
+    /** Contact en examen (contrôle « doute »), puis SIRET : aucune réservation n'est posée, l'équipe tranche. */
+    async function contactEnExamenAvecSiret() {
+      const { app, siren, id } = await contactSansSiret();
+      const d0 = await lire(id);
+      await prisma.teamMemberDemandeAppel.update({
+        where: { id: d0.appelContactId! },
+        data: { controle: "doute", controleAt: PLUS_TARD },
+      });
+      const siret = siretDe(siren);
+      expect((await ajouter(id, siret)).ok).toBe(true);
+      const d = await lire(id);
+      expect(d.presentationId).toBeNull();
+      expect(d.affectation).toBe("a_trancher");
+      expect(reservees).toEqual([]);
+      return { app, siren, id, siret };
+    }
+
+    it("la réservation est rejouée à la clôture : présentation datée du contact, un seul e-mail « réservée »", async () => {
+      const { app, siren, id } = await contactEnExamenAvecSiret();
+      const r = await clore(id, new Date(PLUS_TARD.getTime() + 3600_000));
+      expect(r.ok).toBe(true);
+      const d = await lire(id);
+      expect(d.affectation).toBe("gardee");
+      expect(d.presentationId).not.toBeNull();
+      const p = await prisma.presentationEntreprise.findUniqueOrThrow({
+        where: { id: d.presentationId! },
+      });
+      expect(p.apporteurId).toBe(app);
+      expect(p.recueAt.toISOString()).toBe(CONTACT_AT.toISOString());
+      expect(await nbPresentations(siren)).toBe(1);
+      expect(reservees).toEqual([
+        { demandeId: id, presentationId: d.presentationId, contactAt: CONTACT_AT },
+      ]);
+      expect(alertes).toEqual([]);
+      // clôture rejouée : refusée, rien de plus
+      const encore = await clore(id, new Date(PLUS_TARD.getTime() + 7200_000));
+      expect(encore.ok).toBe(false);
+      expect(await nbPresentations(siren)).toBe(1);
+      expect(reservees).toHaveLength(1);
+    });
+
+    it("réservation impossible (un tiers tient l'établissement) : à trancher, alerte équipe, aucun e-mail", async () => {
+      const { siren, id, siret } = await contactEnExamenAvecSiret();
+      const tiers = await semerApporteur({ siren: nouveauSiren() });
+      const idTiers = await semerOption(tiers, siren, siret);
+      expect(
+        (
+          await g
+            .creerGestesAppel(() => new Date("2026-12-21T11:15:00Z"))
+            .noterContact({ ...contactDe(idTiers, tiers), suite: "rdv", suiteAt: null })
+        ).ok,
+      ).toBe(true);
+      expect((await clore(id, new Date(PLUS_TARD.getTime() + 3600_000))).ok).toBe(true);
+      const d = await lire(id);
+      expect(d.presentationId).toBeNull();
+      expect(d.affectation).toBe("a_trancher");
+      expect(await nbPresentations(siren)).toBe(1); // celle du tiers seulement
+      expect(reservees).toEqual([]);
+      expect(alertes).toEqual([{ demandeId: id, motif: "occupee" }]);
+    });
   });
 });

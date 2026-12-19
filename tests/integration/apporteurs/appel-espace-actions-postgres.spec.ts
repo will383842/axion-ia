@@ -313,11 +313,18 @@ describe.skipIf(!jetable)("actions d'appel de l'espace sur Postgres réel", () =
     expect(await cliquer(A.noterEssaiAppel, essaiForm(p, d, 0, cle))).toBe(
       `${base(p, d)}?fait=deja&demande=${d}`,
     );
-    // autre clé avec l'ancien écran : conflit visible, rien d'écrit
+    // autre clé, ancien écran, avant l'heure limite de départ : « essai_trop_tot » prime (ordre voulu), rien d'écrit
+    expect(await cliquer(A.noterEssaiAppel, essaiForm(p, d, 0))).toBe(
+      `${base(p, d)}?refus=essai_trop_tot&demande=${d}`,
+    );
+    expect(await journal(d)).toHaveLength(1);
+    // 2e essai fait après l'heure initiale, mais avec l'ancien écran (vues 0) : conflit visible, rien d'écrit
+    heure(new Date("2026-12-21T12:05:00Z"));
     expect(await cliquer(A.noterEssaiAppel, essaiForm(p, d, 0))).toBe(
       `${base(p, d)}?refus=conflit&demande=${d}`,
     );
     expect(await journal(d)).toHaveLength(1);
+    expect((await ligne(d)).appelProlongations).toBe(1);
     // contact en double
     const c = randomUUID();
     const r = await Promise.all([

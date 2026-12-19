@@ -132,6 +132,12 @@ export interface DepsGestes {
   readonly db: DbGestes;
   readonly revalider: (chemins: readonly string[]) => void;
   readonly maintenant: () => Date;
+  /** E-mail « réservée » à l'apporteur, APRÈS la transaction, quand le SIRET pose la réservation. Facultatif. */
+  readonly apresReservation?: (e: {
+    demandeId: string;
+    presentationId: string;
+    contactAt: Date;
+  }) => Promise<void>;
 }
 
 export const interrupteurGestesEteint = async (): Promise<boolean> => false;
@@ -143,6 +149,9 @@ export function depsGestesParDefaut(
     interrupteur: interrupteurGestesEteint,
     db: prisma as unknown as DbGestes,
     maintenant: () => new Date(),
+    // Importé à l'appel : le module des messages tire la file d'e-mails, que les gestes ne chargent pas au démarrage.
+    apresReservation: async (e) =>
+      (await import("./messages-gestes-appel")).apresReservationTardive(e),
     ...extra,
   };
 }
@@ -442,7 +451,11 @@ export async function completerSiret(
   const sirenNeuf = siret.slice(0, 9);
 
   let memberId: string;
-  let contact: { affectation: "gardee" | "a_trancher"; motif: MotifATrancher | null } | null = null;
+  let contact: {
+    affectation: "gardee" | "a_trancher";
+    motif: MotifATrancher | null;
+    reservee: { presentationId: string; contactAt: Date } | null;
+  } | null = null;
   try {
     const sorti = await executer(
       d,
@@ -500,7 +513,15 @@ export async function completerSiret(
           return {
             memberId: l.memberId,
             deja: false as const,
-            contact: { affectation: issue.affectation, motif: issue.motif },
+            contact: {
+              affectation: issue.affectation,
+              motif: issue.motif,
+              // Réservation NEUVE posée par ce geste (une réservation déjà là a déjà eu son e-mail).
+              reservee:
+                issue.creee && issue.presentationId
+                  ? { presentationId: issue.presentationId, contactAt: contact.ligne.declareAt }
+                  : null,
+            },
           };
         }
         // Une option, une offre ou une présentation déjà là : on n'y touche pas.
@@ -581,6 +602,14 @@ export async function completerSiret(
       a.s,
       { demandeId, motif: contact.motif },
     );
+  }
+  // E-mail « réservée » : après la transaction et la trace, une seule fois ; une panne ne défait pas le geste.
+  if (contact?.reservee && d.apresReservation) {
+    try {
+      await d.apresReservation({ demandeId, ...contact.reservee });
+    } catch {
+      // le SIRET est écrit : on ne le défait pas
+    }
   }
   d.revalider(cheminsDesGestes(demandeId, adminPath));
   return {

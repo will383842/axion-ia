@@ -10,6 +10,8 @@ import { encryptPii } from "@/lib/pii-crypto";
 
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 vi.mock("@/server/email/opposition", () => ({ enregistrerOppositionPourAdresse: vi.fn() }));
+const controler = vi.hoisted(() => vi.fn());
+vi.mock("../controles-contact", () => ({ controlerEtReserverContact: controler }));
 
 import { CONTROLE_EN_EXAMEN as DEPUIS_APPEL } from "../appel-equipe";
 import {
@@ -54,6 +56,8 @@ interface Opts {
   comptes?: number;
   /** La demande a une présentation née de cet appel. */
   nee?: boolean;
+  /** La demande porte un SIRET, un contact d'apporteur (la ligne examinée), ni présentation ni reprise. */
+  siret?: boolean;
 }
 
 function monter(o: Opts = {}) {
@@ -62,6 +66,10 @@ function monter(o: Opts = {}) {
   const traces: Record<string, unknown>[] = [];
   const revalider = vi.fn();
   const tx = {
+    $executeRaw: vi.fn(async () => {
+      requetes.push("verrou");
+      return 0;
+    }),
     $queryRaw: vi.fn(async () => {
       requetes.push("verrou");
       return [];
@@ -73,8 +81,26 @@ function monter(o: Opts = {}) {
           ? null
           : o.nee
             ? { memberId: "m1", regime: "appel_v4", presentationId: "p1", appelContactId: L1 }
-            : { memberId: "m1" };
+            : o.siret
+              ? {
+                  memberId: "m1",
+                  regime: "appel_v4",
+                  presentationId: null,
+                  appelContactId: L1,
+                  siren: "123456789",
+                  siret: "12345678900011",
+                  apporteurId: "a1",
+                  submissionId: "s1",
+                  repriseAt: null,
+                }
+              : { memberId: "m1" };
       }),
+      updateMany: vi.fn(
+        async (a: { data: Record<string, unknown>; where: Record<string, unknown> }) => {
+          ecritures.push(a);
+          return { count: 1 };
+        },
+      ),
     },
     presentationEntreprise: {
       findUnique: vi.fn(async () => ({ recueAt: OUVERT_LE })),
@@ -87,6 +113,8 @@ function monter(o: Opts = {}) {
           ? null
           : {
               id: L1,
+              auteur: "apporteur",
+              nature: "contact",
               declareAt: OUVERT_LE,
               demandeId: o.autreDemande ? "99999999-9999-4999-8999-999999999999" : D,
               controle: o.controle ?? "coherent",
@@ -111,6 +139,9 @@ function monter(o: Opts = {}) {
       o.role === null ? null : { userId: "admin-1", role: o.role ?? "super_admin" },
     interrupteur: async () => o.interrupteur ?? true,
     db: {
+      teamMemberDemande: {
+        findUnique: vi.fn(async () => (o.siret ? { siren: "123456789", siret: null } : null)),
+      },
       $transaction: vi.fn(async (fn) => fn(tx as never)),
       adminUser: {
         findUnique: vi.fn(async () =>
@@ -206,13 +237,17 @@ describe("ouvrirExamen", () => {
     expect(m.ecritures).toEqual([]);
   });
 
-  it("le verrou FOR UPDATE est la première requête SQL, sur la demande", async () => {
-    const m = monter();
+  it("verrous : consultatifs (SIREN puis demande) d'abord, puis la ligne en FOR UPDATE, avant toute lecture", async () => {
+    const m = monter({ siret: true });
     await ouvrirExamen(ouverture(), m.deps, chemin);
+    const cles = m.tx.$executeRaw.mock.calls.map((c) => String((c as unknown[])[1]));
+    expect(cles).toEqual(["apporteurs-siren:123456789", `apporteurs-demande:${D}`]);
     const [gabarit] = m.tx.$queryRaw.mock.calls[0] as unknown as [TemplateStringsArray];
     const sql = gabarit.join("?");
     expect(sql).toContain("FOR UPDATE");
     expect(sql).toContain("team_member_demandes");
+    const dernierConsultatif = Math.max(...m.tx.$executeRaw.mock.invocationCallOrder);
+    expect(dernierConsultatif).toBeLessThan(m.tx.$queryRaw.mock.invocationCallOrder[0]!);
     expect(m.tx.$queryRaw.mock.invocationCallOrder[0]).toBeLessThan(
       Math.min(
         ...m.tx.teamMemberDemande.findUnique.mock.invocationCallOrder,
@@ -221,11 +256,101 @@ describe("ouvrirExamen", () => {
     );
   });
 
-  it("clôture : le même verrou FOR UPDATE part en premier", async () => {
+  it("clôture : les mêmes verrous partent en premier", async () => {
     const m = monter(enExamen());
     await cloreExamen(cloture(), m.deps, chemin);
+    expect(m.tx.$executeRaw).toHaveBeenCalled();
     const [gabarit] = m.tx.$queryRaw.mock.calls[0] as unknown as [TemplateStringsArray];
     expect(gabarit.join("?")).toContain("FOR UPDATE");
+    expect(m.tx.$executeRaw.mock.invocationCallOrder[0]).toBeLessThan(
+      m.tx.$queryRaw.mock.invocationCallOrder[0]!,
+    );
+  });
+
+  describe("clôture « maintenir » : réservation rejouée", () => {
+    beforeEach(() => controler.mockReset());
+    const reservee = {
+      presentationId: "p9",
+      affectation: "gardee",
+      motif: null,
+      creee: true,
+    };
+
+    it("SIRET + contact d'apporteur, sans présentation : contrôles rejoués, présentation liée, e-mail « réservée » une fois", async () => {
+      controler.mockResolvedValue(reservee);
+      const m = monter({ ...enExamen(), siret: true });
+      const apres = vi.fn(async () => undefined);
+      const r = await cloreExamen(cloture(), { ...m.deps, apresReservation: apres }, chemin);
+      expect(r.ok).toBe(true);
+      expect(controler).toHaveBeenCalledTimes(1);
+      expect(controler.mock.calls[0]![1]).toMatchObject({
+        apporteurId: "a1",
+        siren: "123456789",
+        siret: "12345678900011",
+        declareAt: OUVERT_LE,
+        controle: "coherent",
+      });
+      expect(m.tx.teamMemberDemande.updateMany).toHaveBeenCalledTimes(1);
+      expect(m.ecritures.at(-1)!.data).toMatchObject({
+        presentationId: "p9",
+        affectation: "gardee",
+      });
+      expect(apres).toHaveBeenCalledTimes(1);
+      expect(apres).toHaveBeenCalledWith({
+        demandeId: D,
+        presentationId: "p9",
+        contactAt: OUVERT_LE,
+      });
+    });
+
+    it("réservation impossible : demande « à trancher », alerte équipe APRÈS la transaction, aucun e-mail", async () => {
+      controler.mockResolvedValue({
+        presentationId: null,
+        affectation: "a_trancher",
+        motif: "occupee",
+        creee: false,
+      });
+      const m = monter({ ...enExamen(), siret: true });
+      const apres = vi.fn();
+      const alerte = vi.fn(async () => true);
+      const r = await cloreExamen(
+        cloture(),
+        { ...m.deps, apresReservation: apres, alerterReservationImpossible: alerte },
+        chemin,
+      );
+      expect(r.ok).toBe(true);
+      expect(m.ecritures.at(-1)!.data).toMatchObject({ affectation: "a_trancher" });
+      expect(alerte).toHaveBeenCalledWith(D, "occupee");
+      expect(apres).not.toHaveBeenCalled();
+      expect(alerte.mock.invocationCallOrder[0]).toBeGreaterThan(
+        m.tx.teamMemberDemande.updateMany.mock.invocationCallOrder[0]!,
+      );
+    });
+
+    it("sans SIRET (cas ordinaire) ou « ne pas retenir » : rien n'est rejoué", async () => {
+      const m = monter(enExamen());
+      await cloreExamen(cloture(), m.deps, chemin);
+      expect(controler).not.toHaveBeenCalled();
+      const n = monter({ ...enExamen(), siret: true });
+      await cloreExamen(cloture({ decision: "ne_pas_retenir" }), n.deps, chemin);
+      expect(controler).not.toHaveBeenCalled();
+    });
+
+    it("une panne de l'e-mail ne défait pas la clôture", async () => {
+      controler.mockResolvedValue(reservee);
+      const m = monter({ ...enExamen(), siret: true });
+      const r = await cloreExamen(
+        cloture(),
+        {
+          ...m.deps,
+          apresReservation: async () => {
+            throw new Error("file en panne");
+          },
+        },
+        chemin,
+      );
+      expect(r.ok).toBe(true);
+    });
   });
 
   it("un motif de deux lettres séparées par treize espaces est refusé", async () => {
