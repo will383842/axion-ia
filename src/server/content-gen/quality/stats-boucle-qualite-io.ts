@@ -56,7 +56,9 @@ export async function lireStatsBoucle(
       coutMoisUsd = 0;
     } else if (typeof brut === "object") {
       const o = brut as Record<string, unknown>;
-      if (o["month"] !== mois) coutMoisUsd = 0;
+      // Sans champ `month` (valeur corrompue) : illisible (null), pas « aucune dépense ».
+      if (typeof o["month"] !== "string") coutMoisUsd = null;
+      else if (o["month"] !== mois) coutMoisUsd = 0;
       else if (typeof o["usd"] === "number" && Number.isFinite(o["usd"])) coutMoisUsd = o["usd"];
     }
   } catch {
