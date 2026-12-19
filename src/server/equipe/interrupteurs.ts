@@ -576,7 +576,7 @@ export const LIBELLES_INTERRUPTEURS: Record<
   [CLES_EQUIPE.consoleAppels]: {
     nom: "Console : écrans « À appeler maintenant » et « À relancer »",
     allume:
-      "la rubrique « Demandes reçues » montre la file des clients à appeler (délai promis, cause, bouton « Noter l'appel »), en deux sections : à appeler maintenant, chez un apporteur ; l'écran « À relancer » apparaît aussi, en lecture seule, sans aucun envoi",
+      "la rubrique « Demandes reçues » montre la file des clients à appeler (délai promis, cause, bouton « Noter l'appel »), en deux sections : à appeler maintenant, chez un apporteur ; les gestes de l'équipe et l'examen d'un appel déclaré s'ouvrent avec le même interrupteur ; l'écran « À relancer » apparaît aussi, en lecture seule, sans aucun envoi",
     eteint: "la rubrique « Demandes reçues » garde l'écran actuel, sans aucune requête de plus",
   },
   [CLES_EQUIPE.fenetreRappel]: {

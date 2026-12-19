@@ -310,7 +310,8 @@ describe("dérogation « malgré les réserves » : la case non cochée est un r
     fd.set("comment", "Ajoutez trois exemples chiffrés.");
     expect(await (n.props["action"] as Action)(null, fd)).toEqual({
       ok: true,
-      message: "Demande envoyée. L'article réécrit reviendra dans la file de relecture.",
+      message:
+        "Demande envoyée. L'article corrigé, ou l'explication si la correction est impossible, reviendra dans la file de relecture.",
     });
     h.askEdits.mockResolvedValue({
       ok: false,

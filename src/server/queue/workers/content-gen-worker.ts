@@ -48,6 +48,15 @@ import {
   relectureHumaineExigee,
 } from "@/server/content-gen/quality/demande-humaine";
 import {
+  CorrectionImpossibleError,
+  corrigerArticle,
+} from "@/server/content-gen/correction/corriger-article";
+import {
+  sortieCorrigeable,
+  versionsPourSortie,
+} from "@/server/content-gen/correction/correction-ciblee";
+import { generateAvecRelance } from "@/server/content-gen/shared/relance-sortie";
+import {
   rendreFicheALaRelecture,
   rendreFicheSansEchec,
   statutSortieSelonFiche,
@@ -1423,9 +1432,13 @@ async function processJobInterne(
         : undefined;
     // `outputJsonRaw` d'un arrêt : en reprise, l'article est gardé et le journal conserve le brief
     // et l'angle (sinon la reprise suivante les perdrait).
+    // Un texte déjà écrit (`bodyHtml`) n'est JAMAIS écrasé par `{ equipe }` seul, reprise ou non :
+    // l'article et ses `versionsPrecedentes` restent (demande humaine arrêtée en route).
+    const prevPorteUnTexte =
+      typeof prevOutput?.["bodyHtml"] === "string" && prevOutput["bodyHtml"].trim() !== "";
     const sortieArret = (journal: JournalEquipe) =>
       ({
-        ...(reprise ? (prevOutput ?? {}) : {}),
+        ...(reprise || prevPorteUnTexte ? (prevOutput ?? {}) : {}),
         equipe: {
           ...journal,
           ...(reprise && equipePrecedente?.brief ? { brief: equipePrecedente.brief } : {}),
@@ -1546,8 +1559,72 @@ async function processJobInterne(
     }
 
     const startedAt = Date.now();
-    const genererArticle = async (feedbackRenvoi?: string) => {
+    // F135 — colonnes du job qui décrivent le texte d'avant : elles suivent sa version.
+    const nombreOuNull = (v: unknown): number | null =>
+      v === null || v === undefined || !Number.isFinite(Number(v)) ? null : Number(v);
+    const colonnesVersion = {
+      qualityScore: nombreOuNull(dbJob.qualityScore),
+      seoScore: nombreOuNull(dbJob.seoScore),
+      readabilityScore: nombreOuNull(dbJob.readabilityScore),
+      plagiarismScore: nombreOuNull(dbJob.plagiarismScore),
+      doctrineCheckPassed: dbJob.doctrineCheckPassed ?? null,
+      factCheckScore: nombreOuNull(dbJob.factCheckScore),
+      editorialScore: nombreOuNull(dbJob.editorialScore),
+    };
+    const demandeHumaine = consigneEstDemandeHumaine(improvementFeedback);
+    // Le texte d'avant est porté par l'objet `output` AVANT tout ce qui peut sauver un brouillon
+    // (plafond Claude en aval) : sinon `sauvegarderBrouillon` l'écraserait sans copie.
+    const avecVersions = (sortie: GeneratorOutput): GeneratorOutput => {
+      const versions = versionsPourSortie(prevOutput, colonnesVersion, {
+        ajouter: demandeHumaine,
+        maintenant: new Date(),
+      });
+      const retirees =
+        sortie.sourcesRetirees === undefined && Array.isArray(prevOutput?.["sourcesRetirees"])
+          ? (prevOutput["sourcesRetirees"] as unknown[]).filter(
+              (u): u is string => typeof u === "string",
+            )
+          : [];
+      return {
+        ...sortie,
+        ...(versions.length > 0 ? { versionsPrecedentes: versions } : {}),
+        ...(retirees.length > 0 ? { sourcesRetirees: retirees } : {}),
+      };
+    };
+    const genererArticle = async (feedbackRenvoi?: string): Promise<GeneratorOutput> => {
       await leverSiAnnule(contentGenJobId, jeton);
+      // Demande humaine sur un type corrigeable : correction ciblée, tous les contrôles en aval
+      // rejouent sur le texte corrigé. Tout autre cas : `generator.generate`, arguments inchangés.
+      if (
+        demandeHumaine &&
+        feedbackRenvoi === undefined &&
+        prevOutput !== null &&
+        improvementFeedback !== undefined &&
+        sortieCorrigeable(contentType, prevOutput)
+      ) {
+        return avecVersions(
+          await corrigerArticle(
+            {
+              jobId: contentGenJobId,
+              contentType,
+              consigne: improvementFeedback,
+              prev: prevOutput,
+              ...(resolvedKeyword ? { primaryKeyword: resolvedKeyword } : {}),
+              targetSearchIntent,
+            },
+            {
+              generer: (requete) =>
+                generateAvecRelance(routerGenerate, requete, {
+                  coutDejaEngageUsd: 0,
+                }),
+              checkDoctrine: (texte) => checkDoctrine(texte),
+            },
+          ),
+        );
+      }
+      return avecVersions(await generateArticleInitial(feedbackRenvoi));
+    };
+    const generateArticleInitial = async (feedbackRenvoi?: string) => {
       return generator.generate({
         jobId: contentGenJobId,
         contentType,
@@ -1967,6 +2044,9 @@ async function processJobInterne(
           ...(output.selectedExternalLinkIds
             ? { excludeLinkIds: output.selectedExternalLinkIds }
             : {}),
+          ...(output.sourcesRetirees && output.sourcesRetirees.length > 0
+            ? { excludeUrls: output.sourcesRetirees }
+            : {}),
           ...(dbJob.anchorVilleSlug ? { anchorVilleSlug: dbJob.anchorVilleSlug } : {}),
           ...(dbJob.anchorRegionSlug ? { anchorRegionSlug: dbJob.anchorRegionSlug } : {}),
         });
@@ -2094,6 +2174,12 @@ async function processJobInterne(
           const reecrire = renvois.some((r) =>
             ["redacteur", "architecte", "verificateur"].includes(r.role),
           );
+          if (o.correctionHumaine !== undefined) {
+            // F135 — texte issu d'une correction ciblée : un renvoi régénérerait tout l'article.
+            throw new Error(
+              "Renvoi sans réécriture possible (texte corrigé à la demande d'un relecteur) : relecture humaine",
+            );
+          }
           if (!reecrire) {
             // Mailleur / éditeur SEO seuls : rien à réécrire, un nouveau tour payerait pour le même texte.
             throw new Error(
@@ -3170,6 +3256,33 @@ async function processJobInterne(
         ...(relacherVerrouMotCle ? { apresArret: relacherVerrouMotCle } : {}),
       });
       await inscrireCoutJobAnnule(contentGenJobId, jeton);
+      return;
+    }
+    // F135 — correction ciblée impossible : l'ancien texte reste intact (sans le retour du juge), la
+    // fiche revient à la relecture, aucune relance BullMQ (donc aucun second paiement).
+    if (err instanceof CorrectionImpossibleError) {
+      await logStepError(contentGenJobId, "error", err.message, { error_name: err.name });
+      const coutCorrectionUsd = await coutAEnregistrerPourEchec(contentGenJobId, coutCumuleJobUsd);
+      const sortieAvant = dbJob.outputJsonRaw;
+      const { judgeIssues: _retire, ...ancienTexte } =
+        sortieAvant !== null && typeof sortieAvant === "object" && !Array.isArray(sortieAvant)
+          ? (sortieAvant as Record<string, unknown>)
+          : {};
+      void _retire;
+      try {
+        await ecrireSiProprietaire(contentGenJobId, jeton, {
+          status: "needs_review",
+          errorMessage: err.message.slice(0, 1000),
+          completedAt: new Date(),
+          ...(coutCorrectionUsd !== undefined ? { costUsd: coutCorrectionUsd } : {}),
+          outputJsonRaw: ancienTexte,
+        });
+      } catch (e) {
+        if (e instanceof JobAnnuleError) return;
+        throw e;
+      }
+      await rendreFicheALaRelecture(contentGenJobId).catch(() => undefined);
+      await compterDepenseArret().catch(() => undefined);
       return;
     }
     const errMsg = err instanceof Error ? err.message : String(err);

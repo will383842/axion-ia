@@ -36,6 +36,7 @@ import { createHash } from "node:crypto";
 
 import { decryptPii } from "@/lib/pii-crypto";
 import { sirenValide } from "@/lib/siret";
+import { sirenNormalise } from "@/server/equipe/demandes/recoupement-apporteur";
 import { destinataireAlertesInternes } from "@/lib/destinataires-internes";
 import { enqueueEmail } from "@/server/queue/queues";
 
@@ -1178,7 +1179,11 @@ async function etapeTerme(maintenant: Date, bilan: BilanPassageReseau): Promise<
 
 // (c) ─────────────────────────────────────────────────────────────────────
 
-/** Relances internes des commandes à attribuer : J+10, puis J+15 (une fois chacune). */
+/**
+ * Alertes internes sur les commandes encore à attribuer : une seule par seuil (10 jours, puis 15 jours après
+ * l'ouverture de la ligne), envoyée au premier passage qui trouve le seuil atteint. Elle ne décide rien et
+ * n'écrit rien sur la commande ; le texte donne le nombre réel de jours écoulés.
+ */
 async function relancerAAttribuer(maintenant: Date): Promise<void> {
   const enAttente = await lireAAttribuerEnAttente();
   // Date du solde et SIREN de la fiche client de chaque commande : une ligne ouverte par la règle de la
@@ -1206,6 +1211,7 @@ async function relancerAAttribuer(maintenant: Date): Promise<void> {
     const precision = ouverteParDateFixe
       ? `(ligne ouverte car la commande a été soldée avant le ${JOUR_SIREN_PAR_SIRET})`
       : "(contrat 2.6, art. 3.1 : 15 jours de l'encaissement)";
+    const joursEcoules = Math.floor((maintenant.getTime() - c.creeAt.getTime()) / 86_400_000);
     const jobId = `apporteur-commande-a-attribuer-${c.factureId}-j${due}`;
     if (await dejaEnvoye(jobId)) continue;
     await enqueueEmail(
@@ -1217,9 +1223,9 @@ async function relancerAAttribuer(maintenant: Date): Promise<void> {
         code: "apporteur_commande_a_attribuer_relance",
         titre:
           due === 15
-            ? "Commande à attribuer : délai de 15 jours DÉPASSÉ"
-            : "Commande à attribuer : plus que 5 jours",
-        message: `Une commande payée de l'entreprise SIREN ${c.siren} attend votre choix d'attribution depuis ${due} jours ${precision}. Console › Apporteurs › Commissions › Commandes à attribuer.`,
+            ? "Commande à attribuer : 15 jours atteints"
+            : "Commande à attribuer : 10 jours atteints",
+        message: `Une commande payée de l'entreprise SIREN ${c.siren} attend votre choix d'attribution depuis ${joursEcoules} jours ${precision}. Console › Apporteurs › Commissions › Commandes à attribuer.`,
         cibleType: "FactureFormation",
         cibleId: c.factureId,
         createdAt: maintenant.toLocaleDateString("fr-FR"),
@@ -1338,11 +1344,14 @@ async function alerterSansSiren(
   }
 }
 
-/** SIREN net (9 chiffres, clé de Luhn, espaces ôtés), sinon `null` : une valeur vide ou invalide ne vaut rien. */
+/**
+ * SIREN net : la même normalisation que la console (`sirenNormalise`, 9 premiers chiffres d'un SIREN ou d'un
+ * SIRET), puis la clé de Luhn ; sinon `null` : une valeur vide ou invalide ne vaut rien.
+ */
 function sirenNet(v: unknown): string | null {
   if (typeof v !== "string") return null;
-  const n = v.replace(/\s+/g, "");
-  return /^\d{9}$/.test(n) && sirenValide(n) ? n : null;
+  const n = sirenNormalise(v);
+  return n !== "" && sirenValide(n) ? n : null;
 }
 
 /**

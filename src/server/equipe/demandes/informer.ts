@@ -161,8 +161,8 @@ export async function informerCollaborateur(
   const regime = demande.regime !== undefined ? demande.regime : await regimeDeLaLigne(demande.id);
   if (regime === REGIME_APPEL) return informerAppel(demande, donnees, maintenant, garde);
   const fenetre = await fenetreRappelActive();
-  // Régime garde : l'heure limite remplace la fenêtre de 4 heures ouvrées (une seule source d'heures :
-  // `lib/equipe/garde-demande.ts`). Pas de fenêtre ouverte, pas de reprise « sans fenêtre » après l'envoi.
+  // Régime garde ou appel : l'heure limite remplace la fenêtre de rappel de l'ancien régime (une seule source
+  // d'heures : `lib/equipe/garde-demande.ts`). Pas de fenêtre ouverte, pas de reprise « sans fenêtre » après l'envoi.
   // Tout statut posé par `poserGarde` autre que « hors_regime » relève du régime : coordonnées chiffrées,
   // aucune fenêtre de 4 h. Seul « garde » promet une heure limite ; les autres (prise en charge par la Société, doublon) sont
   // « informé sans boutons » (plan § 4).

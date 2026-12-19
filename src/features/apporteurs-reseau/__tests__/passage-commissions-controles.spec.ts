@@ -1047,4 +1047,15 @@ describe("relances des commandes à attribuer : libellé selon le motif", () => 
     expect(relances()[0]!.message).toMatch(/15 jours de l'encaissement/);
     expect(relances()[0]!.message).not.toMatch(/soldée avant/);
   });
+
+  it("le texte donne le nombre réel de jours écoulés, pas le seuil", async () => {
+    etat.enAttente = [
+      { factureId: "F1", siren: SIREN, creeAt: new Date(MAINTENANT.getTime() - 12.5 * 86_400_000) },
+    ];
+    etat.paiements = [{ id: "F1", paidAt: SOLDEE_LE_19, client: { siren: null } }];
+    await passerReseauApporteurs(MAINTENANT);
+    expect(relances()).toHaveLength(1);
+    expect(relances()[0]!.message).toMatch(/depuis 12 jours/);
+    expect(relances()[0]!.jobId).toMatch(/-j10$/);
+  });
 });
