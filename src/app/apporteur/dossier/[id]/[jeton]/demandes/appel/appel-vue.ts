@@ -176,13 +176,15 @@ export function vueCarteAppel(appel: AppelEspace, maintenant: Date, peutAgir: bo
       const c = appel.contact;
       if (!c || !valide(c.faitAt)) return fermee("inconnu", test);
       const reservee = c.suite === "reservee" && valide(c.reserveeJusqua);
+      // Coordonnées visibles seulement tant que la réservation court : à l'heure pile de `reserveeJusqua`, elles partent.
+      const reservationFinie = valide(c.reserveeJusqua) && m >= c.reserveeJusqua.getTime();
       const suite = reservee
         ? "reservee"
         : c.suite === "fiche_a_completer"
           ? "fiche_a_completer"
           : "a_trancher";
       return fermee("contact", test, {
-        coordonnees: appel.coordonnees ?? null,
+        coordonnees: reservationFinie ? null : (appel.coordonnees ?? null),
         contact: {
           suite,
           faitLe: jjmm(c.faitAt),
@@ -253,35 +255,40 @@ export function bandeauResultat(r: ResultatCarte | undefined, v: VueAppel): Band
     if (!estCodeRefus(r.refus)) return null;
     const alerte = (texte: string | null): BandeauResultat | null =>
       texte ? { role: "alert", texte } : null;
-    switch (r.refus) {
-      case "trop_tard":
-      case "deja_prise":
-      case "non_prenable":
-        return v.etat === r.refus ? alerte(texteEtatFerme(v.etat)) : null;
-      case "reprise_equipe":
-        return v.etat === "reprise_equipe" || v.etat === "inconnu"
-          ? alerte(texteEtatFerme(v.etat))
-          : null;
-      case "conflit":
-        return v.etat === "contact" && v.contact?.suite === "a_trancher"
-          ? alerte(TEXTES_APPEL.refus.conflit)
-          : null;
-      case "essai_trop_tot":
-        return v.essai === "premier_avant" && v.finInitiale
-          ? alerte(TEXTES_APPEL.refus.essaiTropTot(v.finInitiale))
-          : null;
-      case "essais_epuises":
-        return v.essai === "second" && v.fin
-          ? alerte(TEXTES_APPEL.refus.essaisEpuises(v.fin))
-          : null;
-      case "saisie":
-        return v.etat === "pris" || v.etat === "essai" ? alerte(TEXTES_APPEL.refus.saisie) : null;
-      case "emprunt":
-        return ouvert ? alerte(TEXTES_APPEL.refus.emprunt) : null;
-      case "indisponible":
-      case "refus":
-        return ouvert ? alerte(TEXTES_APPEL.refus.indisponible) : null;
-    }
+    // Tout refus valide se voit : à défaut d'un texte propre à l'état, le texte de l'état fermé, sinon « pas enregistré ».
+    const reserve = () => alerte(texteEtatFerme(v.etat) ?? TEXTES_APPEL.refus.indisponible);
+    const precis = (): BandeauResultat | null => {
+      switch (r.refus) {
+        case "trop_tard":
+        case "deja_prise":
+        case "non_prenable":
+          return v.etat === r.refus ? alerte(texteEtatFerme(v.etat)) : null;
+        case "reprise_equipe":
+          return v.etat === "reprise_equipe" || v.etat === "inconnu"
+            ? alerte(texteEtatFerme(v.etat))
+            : null;
+        case "conflit":
+          return v.etat === "contact" && v.contact?.suite === "a_trancher"
+            ? alerte(TEXTES_APPEL.refus.conflit)
+            : null;
+        case "essai_trop_tot":
+          return v.essai === "premier_avant" && v.finInitiale
+            ? alerte(TEXTES_APPEL.refus.essaiTropTot(v.finInitiale))
+            : null;
+        case "essais_epuises":
+          return v.essai === "second" && v.fin
+            ? alerte(TEXTES_APPEL.refus.essaisEpuises(v.fin))
+            : null;
+        case "saisie":
+          return v.etat === "pris" || v.etat === "essai" ? alerte(TEXTES_APPEL.refus.saisie) : null;
+        case "emprunt":
+          return ouvert ? alerte(TEXTES_APPEL.refus.emprunt) : null;
+        case "indisponible":
+        case "refus":
+          return ouvert ? alerte(TEXTES_APPEL.refus.indisponible) : null;
+      }
+    };
+    return precis() ?? reserve();
   }
   return null;
 }

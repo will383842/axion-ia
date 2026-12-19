@@ -1,7 +1,9 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => {} }) }));
 
 import { INTERDITS_V10_TEXTES } from "../../../_v10/__tests__/interdits";
 import { Feuille } from "../../../_v10/blocs/Feuille";
@@ -73,7 +75,7 @@ describe("formulaire essai", () => {
       "Par téléphone",
       "Par SMS",
       "Par e-mail",
-      "Le numéro est faux",
+      "Mauvais numéro",
       "Comment ?",
       "Quand ?",
     ])
@@ -159,7 +161,7 @@ describe("formulaire contact", () => {
     const h = contact();
     expect(champ(h, "certifie", "oui")).toContain('type="checkbox"');
     expect(champ(h, "certifie", "oui")).toContain("required");
-    expect(h).toContain("Je certifie que cet échange a eu lieu.");
+    expect(h).toContain("Je confirme que j'ai bien parlé à ce client.");
     expect(h.indexOf('name="certifie"')).toBeGreaterThan(h.indexOf("</details>"));
     expect(h).toContain("Enregistrer");
     expect(balises(h, /type="submit"/g).length).toBe(1);
@@ -217,11 +219,7 @@ describe("formulaires : règles de la carte", () => {
 });
 
 describe("CarteAppel : corrections", () => {
-  const rendu = (
-    appel: AppelEspace = CAS_APPEL.offre,
-    lienEcrire?: string,
-    resultat = null as never,
-  ) =>
+  const rendu = (appel: AppelEspace = CAS_APPEL.offre, lienEcrire = "", resultat = null as never) =>
     html(
       <CarteAppel
         appel={appel}
@@ -248,15 +246,15 @@ describe("CarteAppel : corrections", () => {
     expect(rendu(CAS_APPEL.contact_fiche)).not.toContain("Jusqu'à ");
     expect(rendu(CAS_APPEL.trop_tard)).not.toContain("Jusqu'à ");
   });
-  it("« Écrivez-nous » : lien de 48 px avec la prop, texte simple sans", () => {
+  it("« Écrivez-nous » : lien de 48 px avec la prop, phrase absente sans", () => {
     const avec = rendu(CAS_APPEL.contact_fiche, "/ecrire");
     expect(avec).toMatch(/<a href="\/ecrire"[^>]*min-h-\[48px\][^>]*>Écrivez-nous\.<\/a>/);
     const sans = rendu(CAS_APPEL.contact_fiche);
-    expect(sans).toContain("Une erreur ? Écrivez-nous.");
+    expect(sans).not.toContain("Écrivez-nous");
     expect(sans).not.toContain("<a ");
     const prise = { ...CAS_APPEL.pris, fin: new Date(MAINTENANT.getTime() - 1) };
     expect(rendu(prise, "/ecrire")).toContain('<a href="/ecrire"');
-    expect(rendu(prise)).toContain("Vous avez parlé au client ? Écrivez-nous.");
+    expect(rendu(prise)).not.toContain("Écrivez-nous");
   });
   it("un seul bouton plein par carte avec les trois feuilles", () => {
     const h = html(
@@ -266,6 +264,7 @@ describe("CarteAppel : corrections", () => {
         maintenant={MAINTENANT}
         demandeId="d1"
         peutAgir
+        lienEcrire="/ecrire"
         gesteContact={<FeuilleContact action={action} demandeId="d1" cleEnvoi="c" />}
         gesteEssai={
           <FeuilleEssai action={action} demandeId="d1" cleEnvoi="c" prolongationsVues={1} />
