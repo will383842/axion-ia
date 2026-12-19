@@ -93,6 +93,8 @@ const CATEGORIE_URGENTE = "alerte-urgente";
 /**
  * Alerte URGENTE, qui ne doit pas se perdre si le worker s'arrête entre la pose de la clé et l'envoi :
  * clé « en cours » (120 s) puis clé « envoyé » (7 jours) posée seulement après succès. Ne lève jamais.
+ * Un doublon est possible si l'arrêt survient entre l'envoi et la confirmation (la clé « en cours » expire, l'alerte
+ * repart) ; jamais une perte.
  * `silencieux` : false par défaut (l'alerte sonne). `non_configure` et `echec` sont signalés (journal + Sentry,
  * niveau erreur) : l'appelant urgent doit les traiter comme un échec visible. Aucune donnée personnelle au journal.
  */
