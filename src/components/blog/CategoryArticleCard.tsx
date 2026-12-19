@@ -12,6 +12,12 @@
 //     restent en `loading="lazy"` (cf. NOTE-SEO-GEO-HUB §5).
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
+import { UnsplashCreditTexte } from "@/components/media/UnsplashCredit";
+import {
+  altIllustrationParCategorie,
+  urlIllustrationArticle,
+} from "@/lib/seo/illustration-article";
+import { estUrlPhotoUnsplash, urlUnsplashLargeur } from "@/lib/images/photo-unsplash";
 import { lienSansPrefixeLangue } from "@/lib/content/liens-internes";
 import { cn } from "@/lib/utils";
 
@@ -26,6 +32,8 @@ export interface CategoryArticleCardProps {
   readonly author?: string;
   readonly imageUrl?: string | null;
   readonly imageAlt?: string | null;
+  /** F122 : crédit d'une photo Unsplash ; sans lui, la carte montre l'illustration de rubrique. */
+  readonly photographerName?: string | null;
   readonly locale?: "fr" | "en";
   /** Une seule carte par page : celle du haut, qui porte le LCP. */
   readonly priority?: boolean;
@@ -52,6 +60,7 @@ export function CategoryArticleCard({
   author,
   imageUrl,
   imageAlt,
+  photographerName,
   locale = "fr",
   priority = false,
   featured = false,
@@ -63,6 +72,16 @@ export function CategoryArticleCard({
     ? "(min-width: 1024px) 960px, 100vw"
     : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw";
 
+  const unsplash = estUrlPhotoUnsplash(imageUrl);
+  const creditOk = (photographerName ?? "").trim().length > 0;
+  // Photo Unsplash sans crédit : illustration de rubrique. Autre image : comportement inchangé.
+  const illustration = unsplash && !creditOk;
+  const src = illustration
+    ? urlIllustrationArticle(null)
+    : imageUrl && unsplash
+      ? urlUnsplashLargeur(imageUrl, featured ? 1024 : 800)
+      : imageUrl;
+
   return (
     <article
       className={cn(
@@ -70,11 +89,12 @@ export function CategoryArticleCard({
         className,
       )}
     >
-      {imageUrl ? (
+      {src ? (
         <figure className="bg-sand m-0 aspect-[16/10] overflow-hidden">
           <Image
-            src={imageUrl}
-            alt={imageAlt ?? ""}
+            src={src}
+            alt={illustration ? altIllustrationParCategorie(null) : (imageAlt ?? "")}
+            unoptimized={unsplash || illustration}
             width={featured ? 1024 : 640}
             height={featured ? 640 : 400}
             sizes={sizes}
@@ -133,6 +153,13 @@ export function CategoryArticleCard({
               </span>
             ) : null}
           </p>
+        ) : null}
+        {/* Carte déjà cliquable : crédit en texte simple, sans lien imbriqué. */}
+        {unsplash && creditOk ? (
+          <UnsplashCreditTexte
+            photographerName={photographerName}
+            className="text-fg-muted text-[12px] leading-[1.4]"
+          />
         ) : null}
       </div>
     </article>

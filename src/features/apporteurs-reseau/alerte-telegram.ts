@@ -86,7 +86,14 @@ export function alerterDemandeARattraper(submissionId: string): Promise<Statut> 
 }
 
 /** Résultat d'une alerte urgente (clés « en cours » / « envoyé »). */
-export type StatutUrgent = "envoye" | "deja_envoye" | "en_cours" | "non_configure" | "echec";
+export type StatutUrgent =
+  | "envoye"
+  | "deja_envoye"
+  | "en_cours"
+  | "non_configure"
+  | "echec"
+  /** Redis indisponible et `refuserSansGarde` demandé : rien n'est parti. */
+  | "sans_garde";
 
 const CATEGORIE_URGENTE = "alerte-urgente";
 
@@ -97,13 +104,17 @@ const CATEGORIE_URGENTE = "alerte-urgente";
  * repart) ou si Redis est indisponible ; jamais une perte.
  * `silencieux` : false par défaut (l'alerte sonne). `non_configure` et `echec` sont signalés (journal + Sentry,
  * niveau erreur) : l'appelant urgent doit les traiter comme un échec visible. Aucune donnée personnelle au journal.
+ * `refuserSansGarde` : si Redis est indisponible (aucune clé ne peut dire ce qui est parti), rien n'est envoyé et le
+ * résultat est `sans_garde` ; l'appelant décide alors s'il envoie quand même (jamais par défaut).
  */
 export async function alerterUrgent(e: {
   cle: string;
-  texte: string;
+  /** Un texte, ou une fonction lue APRÈS la réservation (pas de travail pour une alerte déjà partie ou en cours). */
+  texte: string | (() => string | Promise<string>);
   etape: string;
   groupe?: TelegramGroup;
   silencieux?: boolean;
+  refuserSansGarde?: boolean;
 }): Promise<StatutUrgent> {
   let reservation: Awaited<ReturnType<typeof reserverEnvoi>> | null = null;
   try {
@@ -113,8 +124,10 @@ export async function alerterUrgent(e: {
     if (reservation.etat === "deja_envoye" || reservation.etat === "en_cours") {
       return reservation.etat;
     }
+    if (reservation.etat === "sans_garde" && e.refuserSansGarde) return "sans_garde";
+    const texte = typeof e.texte === "function" ? await e.texte() : e.texte;
     const ok = await sendTelegramRaw({
-      text: e.texte,
+      text: texte,
       brut: true,
       silent: e.silencieux ?? false,
       sansApercuLien: true,

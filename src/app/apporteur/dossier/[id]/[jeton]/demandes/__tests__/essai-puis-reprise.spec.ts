@@ -115,7 +115,7 @@ beforeEach(() => {
       memberId: "m1",
       apporteurId: "a1",
       informe: "avec_coordonnees",
-      regime: "autre",
+      regime: null,
       creeAt: new Date("2026-12-14T03:00:00.000Z"),
       transmiseAt: null,
       fenetreRappelFinAt: FIN,
