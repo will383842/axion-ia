@@ -38,7 +38,6 @@ import { envoyerEmailApporteurGarde } from "./emails-garde";
 import { occupeeParUnAutre } from "./garde-occupation";
 import { libelleDate, libelleLimite } from "./garde-libelles";
 import { MOTIF_DOUBLON_CLOS, MOTIF_OFFRE_CADUQUE, REGIME_GARDE } from "./garde-repository";
-import { soumissionsDeTest } from "./garde-test";
 import { apporteursAvecRappel } from "./rappel-garde";
 
 const LOT = 200;
@@ -558,10 +557,6 @@ async function passerEcheances(maintenant: Date, db: Db, dep: DependancesGardes)
     orderBy: { gardeJusquAt: "asc" },
     take: LOT,
   });
-  const tests = await soumissionsDeTest(
-    db,
-    lignes.map((l) => l.submissionId),
-  );
   let reprises = 0;
   for (const l of lignes) {
     try {
@@ -642,7 +637,6 @@ async function passerEcheances(maintenant: Date, db: Db, dep: DependancesGardes)
           demandeId: l.id,
         });
       }
-      if (tests.has(l.submissionId)) continue; // demande de test : pas d'alerte Telegram
       await dep
         .alerter({
           demandeId: l.id,
@@ -681,10 +675,6 @@ async function passerOrphelines(maintenant: Date, db: Db, dep: DependancesGardes
     orderBy: { creeAt: "asc" },
     take: LOT,
   });
-  const tests = await soumissionsDeTest(
-    db,
-    lignes.map((l) => l.submissionId),
-  );
   let n = 0;
   for (const l of lignes) {
     try {
@@ -704,7 +694,6 @@ async function passerOrphelines(maintenant: Date, db: Db, dep: DependancesGardes
         demandeId: l.id,
         motif: MOTIF_OFFRE_CADUQUE,
       });
-      if (tests.has(l.submissionId)) continue; // demande de test : pas d'alerte Telegram
       await dep
         .alerter({
           demandeId: l.id,

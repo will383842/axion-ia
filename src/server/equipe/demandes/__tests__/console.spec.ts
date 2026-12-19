@@ -393,6 +393,18 @@ describe("fiche d'une demande : offre de priorité", () => {
     );
     expect(textes(g).join("|")).toContain("NON envoyé (adresse retenue)");
     expect(textes(g).join("|")).not.toContain("e-mail envoyé");
+    const h = await lireDemande(
+      "d9",
+      maintenant,
+      dbDe(base, [
+        {
+          createdAt: new Date("2026-12-16T16:00:00Z"),
+          details: { statut: "non_envoye_sans_adresse" },
+        },
+      ]),
+    );
+    expect(textes(h).join("|")).toContain("NON envoyé (aucune adresse)");
+    expect(textes(h).join("|")).not.toContain("e-mail envoyé");
   });
 
   it("offre acceptée : dit qui l'a prise (prénom seulement)", async () => {

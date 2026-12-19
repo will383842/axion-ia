@@ -235,9 +235,9 @@ describe("passerGardes : interrupteur éteint", () => {
   });
 });
 
-describe("demandes de TEST : pas d'alerte Telegram", () => {
+describe("l'alerte part toujours : aucune exemption fondée sur ce que saisit le client", () => {
   const apres = new Date("2026-12-16T17:30:00.000Z");
-  it("une offre caduque de test est reprise (rien n'est supprimé) mais n'alerte pas", async () => {
+  it("une offre caduque alerte, même si le nom ou l'adresse saisis ressemblent à un essai", async () => {
     etat.submissionsEmpreinte = [
       { id: "s1", contactName: "Prénom Fictif", contactEmail: "prenom.fictif@axion-ia.com" },
     ];
@@ -246,7 +246,7 @@ describe("demandes de TEST : pas d'alerte Telegram", () => {
     const r = await passerGardes(apres, db(), d);
     expect(r.reprises).toBe(1);
     expect(h.lignes[0]!.repriseAt).not.toBeNull();
-    expect(d.alerter).not.toHaveBeenCalled();
+    expect(d.alerter).toHaveBeenCalledTimes(1);
   });
   it("une vraie demande alerte toujours", async () => {
     etat.submissionsEmpreinte = [
@@ -257,13 +257,13 @@ describe("demandes de TEST : pas d'alerte Telegram", () => {
     await passerGardes(apres, db(), d);
     expect(d.alerter).toHaveBeenCalledTimes(1);
   });
-  it("une orpheline de test n'alerte pas non plus", async () => {
+  it("une orpheline alerte aussi, quel que soit le nom saisi", async () => {
     etat.submissionsEmpreinte = [{ id: "s1", contactName: "test", contactEmail: "a@b.fr" }];
     h.lignes = [ligne({ gardeJusquAt: null, promesseClientAt: null })];
     const d = dep();
     const r = await passerGardes(apres, db(), d);
     expect(r.reprises).toBe(1);
-    expect(d.alerter).not.toHaveBeenCalled();
+    expect(d.alerter).toHaveBeenCalledTimes(1);
   });
 });
 
