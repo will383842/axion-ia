@@ -1,0 +1,15 @@
+a6b84abb2e229eb9ff866d7d8ff24c0539720d72 (#4114, tête relue) : BON AVEC RÉSERVES
+
+## Portée
+Delta propre = 2 commits au-dessus de la branche des lecteurs (#4093) : `a6b84abb2e` (interrupteur + fiche par identifiant, 5 fichiers) et `43d2035fb4` (un import rétabli). Exclus : #4093 (`claude/lecteurs-regime-appel`) et #4031 (`offre-priorite-lot-b2`, fusionnée dans la branche par `ec5a5680b8`). Tests ciblés : `console.spec`, `garde.spec`, `interrupteurs-registre.spec` : 74 verts.
+
+## Constats
+1. **Interrupteur éteint par défaut : oui.** `src/server/equipe/interrupteurs.ts:81` ajoute `equipe.console_appels` ; sans ligne en base, panne de base ou build factice, `lireInterrupteursEquipe` rend éteint (`lireValeur` exige un vrai et une date). Rangé dans le thème « demandes » (`interrupteurs-registre.ts:93`).
+2. **L'interrupteur ne commande encore rien.** Aucun lecteur de `CLES_EQUIPE.consoleAppels` dans `src` (hors registre et test). Pourtant le libellé « allumé » (`interrupteurs.ts:568-573`) affirme que « la rubrique Demandes reçues montre la file des clients à appeler (… bouton Noter l'appel) ». Scénario : une personne allume l'interrupteur en lisant ce texte, rien ne change, elle croit à une panne. Correctif : soit ne pas exposer le libellé avant le branchement (PR suivante), soit ajouter « pas encore branché » dans le libellé « allumé ». Test manquant : un test qui échoue si une clé du registre n'a aucun lecteur ou n'est pas marquée « pas encore branchée ».
+3. **Droits serveur de la fiche : inchangés et corrects.** `lireDemande` n'a pas de garde propre (comme avant) ; l'unique appelant, `collaborateurs/demandes/[id]/page.tsx`, passe par `gardeLectureEchanges` avant tout appel, `affecter_de_force` reste sous `peutEngager`. Aucune nouvelle route ni action serveur. Le nom d'administrateur affiché reste le nom, l'identifiant seulement à défaut (`console.ts` `nomsDesAdministrateurs`, repli sans bloquer).
+4. **Fiche lue par son identifiant (`console.ts` ~l.697-712)** : corrige un défaut réel (une demande hors des 300 dernières du membre donnait une fiche introuvable). Rien d'autre ne change : mêmes champs, `affectation: null` comme dans la liste (la page lit l'affectation à part). Même factorisation `lignesDesDemandes` pour la liste : lecture seule, aucune écriture ajoutée.
+5. **Fusion de #4031 dans la branche** : `43d2035fb4` rétablit `import { soumissionsDeTest }` dans `garde.ts` (l.41, utilisé l.698) ; la perte venait de la fusion. À refaire vérifier par la CI de types, car deux fusions de branches non fusionnées sur main laissent ce genre de résidu.
+6. Mots à l'écran : « Console : écran « À appeler maintenant » », « Demandes reçues », « délai promis, cause », « chez un apporteur » : clairs, sans jargon technique ; aucun nom ni coordonnée.
+
+## Tests manquants
+Lecteur de l'interrupteur (quand il sera branché) : éteint => aucune requête ajoutée ; fiche d'une demande plus ancienne que les 300 dernières du membre ; fiche d'une demande dont le membre est dépublié.
