@@ -60,7 +60,7 @@ export async function occupeeParUnAutre(
   const p = { siren: e.siren, apporteurId: e.apporteurId };
   if (await fenetreOuverteParUnAutre(p, perimetre, e.maintenant, db as never)) return true;
   return premierRangEnAttenteQuiSeraitInforme(
-    db as Parameters<typeof premierRangEnAttenteQuiSeraitInforme>[0],
+    db as unknown as Parameters<typeof premierRangEnAttenteQuiSeraitInforme>[0],
     p,
     perimetre,
   );

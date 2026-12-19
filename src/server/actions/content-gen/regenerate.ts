@@ -33,6 +33,7 @@ import {
   deriveSourceJobFromArticle,
   NON_TERMINAL_STATUSES,
   REGENERABLE_CONTENT_TYPES,
+  sujetDeRegeneration,
   type RegenSourceJob,
 } from "./regenerate-helpers";
 
@@ -61,7 +62,12 @@ export interface RegenerateArticleResult {
   readonly enqueuedInBullmq?: boolean;
   /** Raison de no-op / refus (article introuvable, type non régénérable, refresh déjà en vol…). */
   readonly skippedReason?: string;
+  /** Message français lisible à l'écran quand la demande est refusée ou échoue. */
+  readonly message?: string;
 }
+
+const MESSAGE_ENVOI_REGENERATION_ECHOUE =
+  "La régénération n'a pas pu être mise en file (file d'attente injoignable). Rien n'a été généré : réessayez dans quelques minutes.";
 
 /** Cœur interne (sans auth) — utilisé par l'action unitaire ET le batch. */
 async function enqueueRegeneration(
@@ -107,6 +113,7 @@ async function enqueueRegeneration(
         fallbackProvider: true,
         inputPayload: true,
         createdBy: true,
+        outputJsonRaw: true,
       },
     });
     // F130 — Article rédigé par un humain (dépôt manuel) : le régénérer par l'IA remplacerait son
@@ -123,6 +130,30 @@ async function enqueueRegeneration(
       searchIntent: article.searchIntent,
       title: article.translations[0]?.title ?? null,
     });
+  }
+
+  // Sujet : un job de campagne n'a pas de mot-clé dans son payload (le worker le choisit plus tard).
+  // On reprend celui qu'il a résolu, sinon le titre français ; à défaut on refuse (jamais de tirage).
+  const sujet = sujetDeRegeneration({
+    contentType: sourceJob.contentType,
+    inputPayload: sourceJob.inputPayload,
+    outputJsonRaw: sourceJob.outputJsonRaw,
+    titreFr: article.translations[0]?.title ?? null,
+  });
+  if (!sujet.ok) {
+    return { ok: false, articleId, skippedReason: sujet.skippedReason, message: sujet.message };
+  }
+  if (sujet.primaryKeyword) {
+    const base =
+      sourceJob.inputPayload &&
+      typeof sourceJob.inputPayload === "object" &&
+      !Array.isArray(sourceJob.inputPayload)
+        ? (sourceJob.inputPayload as Record<string, unknown>)
+        : {};
+    sourceJob = {
+      ...sourceJob,
+      inputPayload: { ...base, primaryKeyword: sujet.primaryKeyword },
+    };
   }
 
   // Anti-doublon en vol : un refresh non terminal cible déjà cet article ?
@@ -159,9 +190,26 @@ async function enqueueRegeneration(
     select: { id: true },
   });
 
+  // Le job ne reste jamais `queued` sans être posé dans la file : il bloquerait l'article
+  // (refresh_in_flight). Aucune ligne supprimée : le job passe `failed`, gardé sur `queued`.
+  const marquerEchec = async (motif: string): Promise<void> => {
+    await prisma.contentGenJob.updateMany({
+      where: { id: dbJob.id, status: "queued" },
+      data: { status: "failed", errorMessage: motif, completedAt: new Date() },
+    });
+  };
   const queue = getContentGenQueue();
-  let enqueuedInBullmq = false;
-  if (queue) {
+  if (!queue) {
+    await marquerEchec("redis_indisponible : REDIS_URL absent, régénération non mise en file");
+    return {
+      ok: false,
+      articleId,
+      jobId: dbJob.id,
+      skippedReason: "file_indisponible",
+      message: MESSAGE_ENVOI_REGENERATION_ECHOUE,
+    };
+  }
+  try {
     await queue.add(
       "generate",
       {
@@ -173,8 +221,18 @@ async function enqueueRegeneration(
       },
       { jobId: `gen-${dbJob.id}` },
     );
-    enqueuedInBullmq = true;
+  } catch (e) {
+    Sentry.captureException(e, { tags: { area: "content-gen", action: "enqueueRegeneration" } });
+    await marquerEchec("envoi_file_echoue : la régénération n'a pas pu être mise en file");
+    return {
+      ok: false,
+      articleId,
+      jobId: dbJob.id,
+      skippedReason: "envoi_file_echoue",
+      message: MESSAGE_ENVOI_REGENERATION_ECHOUE,
+    };
   }
+  const enqueuedInBullmq = true;
 
   return { ok: true, articleId, jobId: dbJob.id, enqueuedInBullmq };
 }
