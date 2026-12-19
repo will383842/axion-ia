@@ -46,7 +46,9 @@ export type CodeRefus =
   | "deja_corrige"
   | "examen_en_cours"
   | "colonne_absente"
-  | "demande_effacee";
+  | "demande_effacee"
+  | "ligne_non_corrigeable"
+  | "correction_opposition";
 
 export const MESSAGES_REFUS: Readonly<Record<CodeRefus | "erreur", string>> = {
   acces_refuse: "Accès réservé aux administrateurs.",
@@ -65,6 +67,10 @@ export const MESSAGES_REFUS: Readonly<Record<CodeRefus | "erreur", string>> = {
     "L'enregistrement des appels n'est pas encore disponible. Rien n'a été écrit : réessayez plus tard.",
   demande_effacee:
     "Cette demande a été effacée à la demande de la personne : aucun appel ne peut y être noté.",
+  ligne_non_corrigeable:
+    "Cette ligne n'a pas été écrite par Axion-IA.com : elle ne peut pas être corrigée ici.",
+  correction_opposition:
+    "Une correction ne peut pas poser un refus d'être contacté. Notez un nouvel appel avec ce souhait.",
   erreur: "L'appel n'a pas été enregistré. Votre texte est gardé : réessayez.",
 };
 export const MESSAGE_OPPOSITION_ECHEC =
@@ -149,6 +155,7 @@ interface LigneLue {
   id: string;
   demandeId: string;
   controle: string;
+  auteur: string;
 }
 
 export interface Deps {
@@ -534,7 +541,7 @@ export async function corrigerLigne(
   if (!idLigne.success) return refus("saisie_invalide");
   if (!v.ok) return v.r;
   const { entree: e, rappel } = v;
-  if (e.souhait === "opposition") return refus("saisie_invalide");
+  if (e.souhait === "opposition") return refus("correction_opposition");
 
   let id: string;
   let memberId: string;
@@ -544,9 +551,10 @@ export async function corrigerLigne(
       const dem = await verrouiller(tx, e.demandeId);
       const ancienne = await tx.teamMemberDemandeAppel.findUnique({
         where: { id: idLigne.data },
-        select: { id: true, demandeId: true, controle: true },
+        select: { id: true, demandeId: true, controle: true, auteur: true },
       });
       if (!ancienne || ancienne.demandeId !== e.demandeId) throw new Refus("introuvable");
+      if (ancienne.auteur !== "societe") throw new Refus("ligne_non_corrigeable");
       if (ancienne.controle === CONTROLE_EN_EXAMEN) throw new Refus("examen_en_cours");
       const deja = await tx.teamMemberDemandeAppel.findFirst({
         where: { remplaceId: idLigne.data },
@@ -555,7 +563,7 @@ export async function corrigerLigne(
       if (deja) throw new Refus("deja_corrige");
       await verifierCle(tx, e.demandeId, colonnes.cleEnvoi);
       const derniere = (await tx.teamMemberDemandeAppel.findFirst({
-        where: { demandeId: e.demandeId },
+        where: { demandeId: e.demandeId, auteur: "societe" },
         orderBy: [{ declareAt: "desc" }, { id: "desc" }],
         select: { id: true },
       })) as { id: string } | null;

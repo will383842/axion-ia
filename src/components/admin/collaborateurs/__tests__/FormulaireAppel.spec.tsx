@@ -10,9 +10,15 @@ import ts from "typescript";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+const rafraichir = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: rafraichir }) }));
+
 import { FormulaireAppel } from "../FormulaireAppel";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  rafraichir.mockClear();
+});
 const D = "11111111-1111-4111-8111-111111111111";
 type Fn = (etat: unknown, fd: FormData) => Promise<unknown>;
 const monter = (action: Fn = async () => null, reessayer: Fn = async () => null) =>
@@ -168,6 +174,26 @@ describe("FormulaireAppel", () => {
     await waitFor(() => expect(screen.getByText("Appel enregistré.")).toBeTruthy());
     const fd = action.mock.calls[1]![1] as FormData;
     expect(fd.get("derniereLigneId")).toBe("ligne-vue-par-l-autre");
+  });
+
+  it("conflit : le journal affiché est relu (router.refresh) ; un autre refus ne le relit pas", async () => {
+    const conflit = vi.fn(async () => ({
+      ok: false,
+      code: "conflit",
+      message: "Le journal a changé",
+      derniereLigneId: "x",
+    }));
+    monter(conflit);
+    fireEvent.change(screen.getByLabelText(/Résumé/), { target: { value: "ma saisie" } });
+    fireEvent.click(bouton());
+    await waitFor(() => expect(rafraichir).toHaveBeenCalledTimes(1));
+    expect((screen.getByLabelText(/Résumé/) as HTMLTextAreaElement).value).toBe("ma saisie");
+    cleanup();
+    rafraichir.mockClear();
+    monter(async () => ({ ok: false, code: "erreur", message: "Raté" }));
+    fireEvent.click(bouton());
+    await waitFor(() => expect(screen.getByText("Raté")).toBeTruthy());
+    expect(rafraichir).not.toHaveBeenCalled();
   });
 
   it("accessibilité : l'erreur est annoncée (role=alert), le champ en cause est invalide et reçoit le focus ; la date a un minimum", async () => {
