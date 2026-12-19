@@ -23,6 +23,7 @@ import { getClientIp } from "@/lib/client-ip";
 import { hashPassword } from "@/lib/auth-password";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { adminPath } from "@/lib/admin-path";
+import { appliquerMiseAJourCompte } from "./regles-comptes";
 import type { AdminRole, AdminStatus } from "../../../prisma/generated/client";
 
 async function requireSuperAdmin() {
@@ -247,24 +248,16 @@ export async function updateAdminUserAction(
     return { ok: false, error: "Impossible de se suspendre soi-même." };
   }
 
-  const data: Record<string, unknown> = {};
-  if (parsed.data.name) data.name = parsed.data.name;
-  if (parsed.data.role) data.role = parsed.data.role;
-  if (parsed.data.status) data.status = parsed.data.status;
-
-  await prisma.$transaction([
-    prisma.adminUser.update({ where: { id: parsed.data.id }, data }),
-    prisma.activityLog.create({
-      data: {
-        adminUserId: session.user.id,
-        action: "user.updated",
-        targetType: "admin_user",
-        targetId: parsed.data.id,
-        changes: data as Record<string, string>,
-        ipAddress: await getClientIp(),
-      },
-    }),
-  ]);
+  const resultat = await appliquerMiseAJourCompte(prisma, {
+    appelantId: session.user.id,
+    appelantRole: callerRole ?? "",
+    cibleId: parsed.data.id,
+    nom: parsed.data.name,
+    role: parsed.data.role,
+    statut: parsed.data.status,
+    adresseIp: await getClientIp(),
+  });
+  if (!resultat.ok) return resultat;
   revalidatePath(adminPath("fr", "users"));
   return { ok: true };
 }
