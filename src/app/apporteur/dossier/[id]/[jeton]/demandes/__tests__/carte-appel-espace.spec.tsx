@@ -174,12 +174,12 @@ describe.each(VUES)("carte appel dans la vue %s", (_nom, rendre) => {
     expect(h).toContain("pas de réponse");
     expect(h).toContain('name="prolongationsVues" value="0"');
   });
-  it("essai : coordonnées toujours là, aucun bouton « écrire au client » (le moteur n'a pas ce geste), un seul bouton plein", () => {
+  it("essai : coordonnées toujours là, « écrire au client » proposé (le moteur a ce geste), un seul bouton plein", () => {
     // Sans limite initiale lisible (ici aucune heure de réception ni limite posée), pas de second « J'ai essayé » : le serveur le refuserait aussi.
     const h = rendre(demande("essai"));
     expect(h).toContain(COORD.telephone);
-    expect(h).not.toContain("Écrire au client");
-    expect(h).not.toContain("/__message");
+    expect(h).toContain("Écrire au client");
+    expect(h).toContain("/__message");
     expect(h).not.toContain('name="prolongationsVues"');
     expect(plein(h)).toBe(1);
   });

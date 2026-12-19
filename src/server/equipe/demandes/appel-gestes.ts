@@ -41,6 +41,14 @@ import { prisma } from "@/lib/prisma";
 import { occupeeParUnAutre } from "./garde-occupation";
 import { preparerParoleAppel } from "./parole-appel";
 import { reserverPresentation } from "./appel-reservation";
+import {
+  apresContact,
+  apresEssai,
+  apresPrise,
+  envoyerMessageClientReserve,
+  messagesAppelAllumes,
+  reserverMessageClient,
+} from "./messages-gestes-appel";
 
 // ───────────────────────── types (conformes à `GestesAppel`, contrat-appel) ─────────────────────────
 
@@ -106,10 +114,16 @@ export interface EntreeContact extends Interne {
   certifie: true;
 }
 
+export interface EntreeMessage {
+  demandeId: string;
+  apporteurId: string;
+}
+
 export interface MoteurGestesAppel {
   prendre(e: EntreePrise): Promise<ResultatGesteAppel>;
   noterEssai(e: EntreeEssai): Promise<ResultatGesteAppel>;
   noterContact(e: EntreeContact): Promise<ResultatGesteAppel>;
+  demanderMessage(e: EntreeMessage): Promise<ResultatGesteAppel>;
 }
 
 // ───────────────────────── constantes ─────────────────────────
@@ -312,6 +326,8 @@ const SELECT_DEMANDE = {
   appelJusquAt: true,
   appelProlongations: true,
   appelContactId: true,
+  c2DemandeAt: true,
+  c2EnvoyeAt: true,
 } as const;
 
 async function lireDemande(tx: Tx, demandeId: string, apporteurId: string) {
@@ -397,6 +413,16 @@ export async function prendreAppel(
       });
       if (n.count !== 1) throw new RefusGeste("conflit");
       apres.push(() => tracer(d.memberId, d.id, "demande.appel_prise"));
+      // Les messages partent APRÈS la transaction ; un rejeu (« déjà prise ») n'arrive jamais jusqu'ici.
+      apres.push(() =>
+        apresPrise({
+          demandeId: d.id,
+          apporteurId: e.apporteurId,
+          submissionId: d.submissionId,
+          limite: d.gardeJusquAt as Date,
+          maintenant,
+        }),
+      );
       return fait("pris", false);
     },
     { traduireOption: true },
@@ -523,6 +549,24 @@ export async function noterEssaiAppel(
         prolongations: auteur === "apporteur" ? dejaFaits + 1 : dejaFaits,
       }),
     );
+    if (auteur === "apporteur" && nouvelleFin) {
+      // Le message au client se RÉSERVE ici, dans la transaction (écriture conditionnelle `c2DemandeAt null`) : annulée
+      // avec elle, une seule fois par demande. Il est mis en file après.
+      const reserve = await reserverMessageClient(tx, d.id, maintenant);
+      const numero = dejaFaits + 1;
+      const limite = nouvelleFin;
+      apres.push(() =>
+        apresEssai({
+          demandeId: d.id,
+          apporteurId: e.apporteurId,
+          submissionId: d.submissionId,
+          numero,
+          limite,
+          maintenant,
+          messageReserveAt: reserve ? maintenant : null,
+        }),
+      );
+    }
     return fait("essai", false);
   });
 }
@@ -707,6 +751,21 @@ export async function noterContactAppel(
     if (apporteurNonHabilite) {
       apres.push(() => tracer(d.memberId, d.id, "demande.appel_contact_apporteur_refuse"));
     }
+    if (auteur === "apporteur") {
+      const lieeAt = affectation === "gardee" ? presentationId : null;
+      apres.push(() =>
+        apresContact({
+          demandeId: d.id,
+          apporteurId: e.apporteurId,
+          submissionId: d.submissionId,
+          faitAt: e.faitAt,
+          moyen: e.moyen,
+          suite: e.suite,
+          presentationId: lieeAt,
+          aControler: apporteurNonHabilite,
+        }),
+      );
+    }
     if (occupeeEntreTemps) {
       apres.push(async () => {
         await tracer(d.memberId, d.id, "demande.appel_contact_occupe");
@@ -717,11 +776,40 @@ export async function noterContactAppel(
   });
 }
 
-/** Les trois gestes, avec une horloge injectable (les tests la figent ; la production garde `new Date()`). */
+// ───────────────────────── MESSAGE AU CLIENT (« demander le message ») ─────────────────────────
+
+/**
+ * « Nous avons essayé de vous joindre », demandé par l'apporteur après un essai. Une seule fois par demande : la
+ * réservation (`c2DemandeAt`) s'écrit dans la transaction, la mise en file vient après. Déjà réservé ou envoyé : « déjà ».
+ */
+export async function demanderMessageAppel(
+  e: EntreeMessage,
+  horloge: () => Date = () => new Date(),
+): Promise<ResultatGesteAppel> {
+  return executer(horloge, e.demandeId, async (tx, maintenant, apres) => {
+    const d = await lireDemande(tx, e.demandeId, e.apporteurId);
+    if (d.repriseAt) return refus("reprise_equipe");
+    if (d.c2DemandeAt || d.c2EnvoyeAt) return fait("deja", true);
+    // Le message ne se demande qu'après un essai, tant que l'option court.
+    if (d.appelEtat !== "essai") return refus("non_prenable");
+    if (!d.appelJusquAt || d.appelJusquAt.getTime() <= maintenant.getTime())
+      return refus("trop_tard");
+    // Apporteur toujours habilité : avant la réservation du message (comme la prise, l'essai et le contact).
+    if (!(await apporteurAutorise(tx, e.apporteurId, sirenNet(d.siren), false)))
+      return refus("non_prenable");
+    if (!(await messagesAppelAllumes(tx))) return refus("indisponible");
+    if (!(await reserverMessageClient(tx, d.id, maintenant))) return fait("deja", true);
+    apres.push(() => envoyerMessageClientReserve(d.id, maintenant));
+    return fait("message", false);
+  });
+}
+
+/** Les gestes, avec une horloge injectable (les tests la figent ; la production garde `new Date()`). */
 export function creerGestesAppel(horloge: () => Date = () => new Date()): MoteurGestesAppel {
   return {
     prendre: (e) => prendreAppel(e, horloge),
     noterEssai: (e) => noterEssaiAppel(e, horloge),
     noterContact: (e) => noterContactAppel(e, horloge),
+    demanderMessage: (e) => demanderMessageAppel(e, horloge),
   };
 }

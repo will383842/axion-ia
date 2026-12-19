@@ -78,7 +78,7 @@ export const TEXTES_APPEL = {
     pris: "C'est à vous. Voici les coordonnées du client.",
     essai: (fin: string) => `Essai noté. Vous avez jusqu'à ${fin}.`,
     contact: "C'est noté, merci.",
-    message: "Message envoyé au client.",
+    message: "Message demandé au client.",
     deja: "Déjà enregistré.",
   },
   refus: {
