@@ -30,11 +30,11 @@ import { MOTIF_EXAMEN_MAX, MOTIF_EXAMEN_MIN } from "./examen-appel-delai";
 import { preparerParoleAppel } from "./parole-appel";
 
 export { CONTROLE_EN_EXAMEN };
-const CONTROLE_COHERENT = "coherent";
+export const CONTROLE_COHERENT = "coherent";
 /** Un appel noté par l'apporteur naît « a_controler » : l'équipe peut l'examiner, comme une ligne « coherent ». */
 const CONTROLE_A_CONTROLER = "a_controler";
 const CONTROLES_OUVRABLES = [CONTROLE_COHERENT, CONTROLE_A_CONTROLER];
-const CONTROLE_NON_RETENUE = "non_retenue";
+export const CONTROLE_NON_RETENUE = "non_retenue";
 export { MOTIF_EXAMEN_MAX, MOTIF_EXAMEN_MIN };
 const DECISIONS = ["maintenir", "ne_pas_retenir"] as const;
 export type Decision = (typeof DECISIONS)[number];
