@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
@@ -128,9 +130,7 @@ describe("CarteGarde", () => {
     const h = rendu({ ...garde, repriseAt: garde.gardeJusquAt, repriseMotif: "garde_echue" });
     expect(h).toContain("Axion-IA.com s'est occupé de cette demande.");
     expect(h).toContain("Ce n'est pas une pénalité");
-    expect(h).toContain(
-      "Tant qu'Axion-IA.com s'en occupe, vous ne pouvez pas déclarer cette entreprise.",
-    );
+    expect(h).not.toContain("vous ne pouvez pas déclarer");
     expect(h).not.toContain("article 3.5");
     expect(h).not.toContain("<button");
     expect(h).not.toMatch(
@@ -186,5 +186,15 @@ describe("CaseRappelGarde", () => {
   });
   it("cochée quand le choix est enregistré", () => {
     expect(html(true)).toContain("checked");
+  });
+});
+
+describe("textes-garde : aucune interdiction de déclarer", () => {
+  it("le fichier ne dit jamais « vous ne pouvez pas déclarer »", () => {
+    const source = readFileSync(
+      join(process.cwd(), "src/app/apporteur/dossier/[id]/[jeton]/demandes/textes-garde.ts"),
+      "utf8",
+    );
+    expect(source).not.toMatch(/vous ne pouvez pas déclarer/i);
   });
 });
