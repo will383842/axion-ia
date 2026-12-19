@@ -11,7 +11,7 @@
  */
 // @vitest-environment node
 
-import { randomUUID } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -674,6 +674,27 @@ describe("suites sur la commission, selon son état", () => {
     expect(h.pdf[0]!.periodeLibelle).not.toMatch(/manquement|4\.5 bis|appel|examen/i);
   });
 
+  it("facturée entre la lecture et l'écriture : jamais annulée à l'aveugle, retenue avec avoir au rejeu", async () => {
+    const a = await semerApporteur();
+    const p = await semerPresentation(a);
+    const c = await semerCommission(a, p);
+    await semerAppel(p, { controle: "non_retenue", controleAt: new Date() });
+    // L'autofacturation passe entre la lecture des lignes et l'écriture de l'annulation.
+    await appliquerAppelNonRetenu(p, new Date(), async () => {
+      await prisma.commissionApporteur.update({
+        where: { id: c },
+        data: {
+          autofactureNumero: `AXI-APP-2099-${randomInt(1_000_000, 99_999_999)}`,
+          autofactureEmiseAt: new Date(),
+        },
+      });
+    });
+    expect((await commission(c)).statut).toBe("due"); // l'annulation conditionnelle n'a rien écrit
+    await appliquerAppelNonRetenu(p); // le rejeu la voit facturée : retenue + avoir
+    expect((await commission(c)).statut).toBe("retenue");
+    expect(await avoirsDe(c)).toHaveLength(1);
+  });
+
   it("déjà versée : intacte, UNE alerte même rejouée", async () => {
     const a = await semerApporteur();
     const p = await semerPresentation(a);
@@ -948,6 +969,14 @@ describe("naissance d'une commission sous verrou (SIREN, puis demandes, puis rel
     expect(await cloture).toMatchObject({ ok: true });
     const [ligne] = await prisma.commissionApporteur.findMany({ where: { presentationId: p } });
     expect(ligne!.statut).toBe("annulee");
+  });
+
+  it("un appel déjà non retenu (ligne posée sans clôture, présentation encore protégée) : rien ne naît", async () => {
+    const a = await semerApporteur();
+    const p = await semerPresentation(a);
+    await semerAppel(p, { controle: "non_retenue", controleAt: new Date() });
+    expect(await naitre(a, p)).toBe("ecartee");
+    expect(await prisma.commissionApporteur.count({ where: { presentationId: p } })).toBe(0);
   });
 
   it("une présentation démentie : rien ne naît non plus", async () => {

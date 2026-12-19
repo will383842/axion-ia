@@ -61,6 +61,8 @@ async function tracer(action: string, commissionId: string, changes: Record<stri
 export async function appliquerAppelNonRetenu(
   presentationId: string,
   maintenant: Date = new Date(),
+  /** Point d'injection des essais : appelé entre la lecture des lignes et leur écriture (une course simulée). */
+  apresLecture?: () => Promise<void>,
 ): Promise<BilanNonRetenu> {
   const bilan: BilanNonRetenu = {
     applique: false,
@@ -91,6 +93,8 @@ export async function appliquerAppelNonRetenu(
       verseeAt: true,
     },
   });
+
+  if (apresLecture) await apresLecture();
 
   for (const l of lignes) {
     if ((NON_FACTUREES as readonly string[]).includes(l.statut) && !l.autofactureNumero) {
