@@ -52,6 +52,25 @@ export function formatMo(octets: number | null | undefined): string {
   return `${Math.round(octets / 1_048_576).toLocaleString("fr-FR")} Mo`;
 }
 
+type MesureDetail = Pick<
+  Mesure,
+  "rss" | "heapUsed" | "heapLimit" | "cgCourant" | "cgMax" | "files"
+>;
+
+/** Ligne de détail à partir de chiffres déjà enregistrés ; null si la mesure est absente. */
+export function ligneDetailMesure(m: MesureDetail | null | undefined): string | null {
+  if (!m) return null;
+  const listeFiles = Array.isArray(m.files) ? m.files : [];
+  const files =
+    listeFiles.length > 0 ? `files en cours : ${listeFiles.join(", ")}` : "aucune file en cours";
+  return [
+    `Mémoire de travail du programme : ${formatMo(m.heapUsed)} sur ${formatMo(m.heapLimit)}`,
+    `mémoire totale du programme : ${formatMo(m.rss)}`,
+    `mémoire du conteneur : ${formatMo(m.cgCourant)} sur ${formatMo(m.cgMax)}`,
+    files,
+  ].join(" ; ");
+}
+
 export function formatAge(s: number | null): string {
   if (s === null) return "—";
   if (s < 60) return `il y a ${s} s`;
@@ -76,13 +95,16 @@ export function BlocTachesDeFond({ donnees }: { donnees: DonneesTachesDeFond | n
           <div className="mt-3 text-sm" data-testid="taches-fond-mesure">
             <h3 className="font-medium">Dernière mesure</h3>
             {m ? (
-              <p>
-                Mémoire utilisée : {formatMo(utilisee)}
-                {limite !== null ? ` sur ${formatMo(limite)} de limite` : " (limite inconnue)"}
-                {m?.cgBrut ? " (valeur brute, cache non retranché)" : ""}
-                {" — "}
-                {formatAge(donnees.ageS)}
-              </p>
+              <>
+                <p>
+                  Mémoire utilisée : {formatMo(utilisee)}
+                  {limite !== null ? ` sur ${formatMo(limite)} de limite` : " (limite inconnue)"}
+                  {m?.cgBrut ? " (valeur brute, cache non retranché)" : ""}
+                  {" — "}
+                  {formatAge(donnees.ageS)}
+                </p>
+                <p data-testid="taches-fond-mesure-detail">{ligneDetailMesure(m)}.</p>
+              </>
             ) : (
               <p>Aucune mesure disponible</p>
             )}
@@ -97,6 +119,11 @@ export function BlocTachesDeFond({ donnees }: { donnees: DonneesTachesDeFond | n
                   <li key={`${r.t}-${i}`}>
                     <span className="tabular-nums">{formatDateFr(r.t)}</span> — {r.verdict}.{" "}
                     {expliquerVerdict(r)}
+                    {r.mesure ? (
+                      <span className="block text-xs" data-testid="taches-fond-redemarrage-detail">
+                        Dernière mesure avant l&apos;arrêt : {ligneDetailMesure(r.mesure)}.
+                      </span>
+                    ) : null}
                   </li>
                 ))}
               </ul>

@@ -11,6 +11,9 @@ import {
   marqueurDemande,
   refusDemande,
   statutSortieGeneration,
+  approuvéeParHumainAvant,
+  motifAnnulationHumain,
+  relectureHumaineExigee,
   texteDemande,
   CONSIGNE_MAX_CARACTERES,
   type EntreeRefusDemande,
@@ -100,9 +103,38 @@ describe("statutSortieGeneration", () => {
   );
   it("fiche illisible : needs_review", () =>
     expect(statutSortieGeneration("approved", "illisible")).toBe("needs_review"));
-  it("sans demande humaine : inchangé", () => {
-    expect(statutSortieGeneration("approved", null)).toBe("approved");
-    expect(statutSortieGeneration("quality_improving", "pending")).toBe("quality_improving");
+  it.each(["approved", "quality_improving", "needs_review"] as const)(
+    "fiche en attente (pending) : %s devient needs_review",
+    (s) => expect(statutSortieGeneration(s, "pending")).toBe("needs_review"),
+  );
+  it.each(["approved", "quality_improving", "needs_review"] as const)(
+    "fiche refusée (rejected) : %s devient needs_review",
+    (s) => expect(statutSortieGeneration(s, "rejected")).toBe("needs_review"),
+  );
+  it.each(["approved", "quality_improving"] as const)("sans fiche : %s inchangé", (s) =>
+    expect(statutSortieGeneration(s, null)).toBe(s),
+  );
+  it.each(["approved", "promoted_t1"] as const)("fiche %s : statut inchangé", (fiche) => {
+    expect(statutSortieGeneration("approved", fiche)).toBe("approved");
+    expect(statutSortieGeneration("quality_improving", fiche)).toBe("quality_improving");
+  });
+});
+
+describe("motifAnnulationHumain / relectureHumaineExigee", () => {
+  it.each(["Annulé manuellement par admin", "Campagne c1 annulée (mode=stop)", "review_rejected"])(
+    "motif humain : %s",
+    (m) => expect(motifAnnulationHumain(m)).toBe(true),
+  );
+  it.each([null, undefined, "", "doublon de sujet", "Annulé : plan écarté", "report"])(
+    "motif automatique ou absent : %s",
+    (m) => expect(motifAnnulationHumain(m as never)).toBe(false),
+  );
+  it("la marque n'est vraie que pour `true` dans un objet", () => {
+    expect(relectureHumaineExigee({ relectureHumaineExigee: true })).toBe(true);
+    expect(relectureHumaineExigee({ relectureHumaineExigee: "true" })).toBe(false);
+    expect(relectureHumaineExigee({})).toBe(false);
+    expect(relectureHumaineExigee(null)).toBe(false);
+    expect(relectureHumaineExigee([true])).toBe(false);
   });
 });
 
@@ -122,5 +154,27 @@ describe("consigneEstDemandeHumaine", () => {
   it("marqueur au milieu ou précédé d'un espace : faux", () => {
     expect(consigneEstDemandeHumaine(`Intro. ${marqueurDemande(date)}`)).toBe(false);
     expect(consigneEstDemandeHumaine(` ${marqueurDemande(date)}`)).toBe(false);
+  });
+});
+
+describe("approuvéeParHumainAvant", () => {
+  const debut = new Date("2026-12-18T10:00:00.000Z");
+  const avant = new Date("2026-12-18T09:00:00.000Z");
+  it.each(["approved", "promoted_t1"])("%s par un humain avant le début : vrai", (status) =>
+    expect(approuvéeParHumainAvant({ status, reviewedBy: "u", reviewedAt: avant }, debut)).toBe(
+      true,
+    ),
+  );
+  it("auto-approuvée, approuvée pendant l'exécution, autre statut, sans fiche : faux", () => {
+    expect(
+      approuvéeParHumainAvant({ status: "approved", reviewedBy: null, reviewedAt: avant }, debut),
+    ).toBe(false);
+    expect(
+      approuvéeParHumainAvant({ status: "approved", reviewedBy: "u", reviewedAt: debut }, debut),
+    ).toBe(false);
+    expect(
+      approuvéeParHumainAvant({ status: "pending", reviewedBy: "u", reviewedAt: avant }, debut),
+    ).toBe(false);
+    expect(approuvéeParHumainAvant(null, debut)).toBe(false);
   });
 });

@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { fromParisLocalInput } from "@/lib/calendar-grid";
-import { ajouterJoursOuvres, joursFeriesFrance } from "@/lib/jours-ouvres";
+import { ajouterJoursOuvres } from "@/lib/jours-ouvres";
+import { estMomentFermeDemandes, joursFeriesDemandes } from "@/lib/equipe/jours-ouvres-demandes";
 import {
   DEBUT_FENETRE,
   FIN_FENETRE,
@@ -73,9 +74,30 @@ describe("heureLimiteGarde", () => {
       "2026-12-24T16:30",
       "2026-12-28T10:00:00.000Z",
     ],
-    ["jeu 24/12 10:00 → 18:00", "2026-12-24T10:00", "2026-12-24T17:00:00.000Z"],
+    // 24/12 : l'après-midi est fermé, donc reçue dès 9 h → 11 h le jour ouvré suivant
+    ["jeu 24/12 10:00 → lun 28/12 11:00", "2026-12-24T10:00", "2026-12-28T10:00:00.000Z"],
+    ["jeu 24/12 09:00 pile → lun 28/12 11:00", "2026-12-24T09:00", "2026-12-28T10:00:00.000Z"],
+    ["jeu 24/12 15:59 → lun 28/12 11:00", "2026-12-24T15:59", "2026-12-28T10:00:00.000Z"],
+    ["jeu 24/12 16:00 → lun 28/12 11:00", "2026-12-24T16:00", "2026-12-28T10:00:00.000Z"],
+    ["jeu 24/12 08:59 → jeu 24/12 11:00", "2026-12-24T08:59", "2026-12-24T10:00:00.000Z"],
+    ["jeu 31/12 08:59 → jeu 31/12 11:00", "2026-12-31T08:59", "2026-12-31T10:00:00.000Z"],
+    ["jeu 31/12 09:00 pile → lun 04/01 11:00", "2026-12-31T09:00", "2027-01-04T10:00:00.000Z"],
+    ["mer 23/12 15:59 → mer 23/12 18:00", "2026-12-23T15:59", "2026-12-23T17:00:00.000Z"],
+    ["mer 23/12 16:00 → jeu 24/12 11:00", "2026-12-23T16:00", "2026-12-24T10:00:00.000Z"],
+    ["lun 30/12 08:59 → mer 30/12 11:00", "2026-12-30T08:59", "2026-12-30T10:00:00.000Z"],
+    ["mer 30/12 09:00 → mer 30/12 18:00", "2026-12-30T09:00", "2026-12-30T17:00:00.000Z"],
+    ["mer 30/12 16:00 pile → jeu 31/12 11:00", "2026-12-30T16:00", "2026-12-31T10:00:00.000Z"],
+    [
+      "Nouvel An : ven 01/01/2027 08:59 → lun 04/01 11:00",
+      "2027-01-01T08:59",
+      "2027-01-04T10:00:00.000Z",
+    ],
+    // lundi de Pentecôte 17/05/2027 : travaillé ici
+    ["lun 17/05/2027 08:59 → 11:00 CEST", "2027-05-17T08:59", "2027-05-17T09:00:00.000Z"],
+    ["lun 17/05/2027 09:00 → 18:00 CEST", "2027-05-17T09:00", "2027-05-17T16:00:00.000Z"],
+    ["ven 14/05/2027 17:00 → lun 17/05 11:00 CEST", "2027-05-14T17:00", "2027-05-17T09:00:00.000Z"],
     ["ven 25/12 férié 10:00 → lun 28/12 11:00", "2026-12-25T10:00", "2026-12-28T10:00:00.000Z"],
-    ["jeu 31/12 15:00 → 18:00", "2026-12-31T15:00", "2026-12-31T17:00:00.000Z"],
+    ["jeu 31/12 15:00 → lun 04/01 11:00", "2026-12-31T15:00", "2027-01-04T10:00:00.000Z"],
     [
       "jeu 31/12 17:00 (01/01 férié) → lun 04/01 11:00",
       "2026-12-31T17:00",
@@ -174,7 +196,8 @@ describe("heureLimiteGarde", () => {
     );
   });
 
-  const FERIES = [...joursFeriesFrance(2026), ...joursFeriesFrance(2027)].flatMap((j) => [
+  // le lundi de Pentecôte est travaillé pour les demandes : il a son propre test
+  const FERIES = [...joursFeriesDemandes(2026), ...joursFeriesDemandes(2027)].flatMap((j) => [
     [j, "08:30"],
     [j, "17:00"],
   ]);
@@ -255,15 +278,27 @@ describe("promesseClient", () => {
     const l = heureLimiteGarde(paris("2026-12-24T10:00"));
     expect(promesseClient(l, ["2026-12-24"]).toISOString()).toBe("2026-12-28T11:00:00.000Z");
   });
-  it("24/12 non listé : limite + 60 min", () => {
+  it("24/12 reçue dès 9 h : limite lun 28/12 11 h, promesse 12 h ce jour-là", () => {
     const l = heureLimiteGarde(paris("2026-12-24T10:00"));
-    expect(promesseClient(l, []).toISOString()).toBe("2026-12-24T18:00:00.000Z");
-    expect(promesseClient(l).toISOString()).toBe("2026-12-24T18:00:00.000Z");
+    expect(l.toISOString()).toBe("2026-12-28T10:00:00.000Z");
+    expect(promesseClient(l).toISOString()).toBe("2026-12-28T11:00:00.000Z");
+    expect(promesseClient(l, []).toISOString()).toBe("2026-12-28T11:00:00.000Z");
   });
-  it("31/12 listé fermé : → lun 04/01/2027 12:00 (01/01 férié)", () => {
+  it("une limite de l'après-midi du 24/12, même non listée : fermée d'office → 12 h du jour ouvré suivant", () => {
+    // ne peut plus sortir de heureLimiteGarde ; le calendrier ferme d'office l'après-midi du 24/12
+    expect(promesseClient(paris("2026-12-24T18:00")).toISOString()).toBe(
+      "2026-12-28T11:00:00.000Z",
+    );
+  });
+  it("31/12 reçue dès 9 h : → lun 04/01/2027 11 h, promesse 12 h (01/01 férié)", () => {
     const l = heureLimiteGarde(paris("2026-12-31T15:00"));
     expect(promesseClient(l, ["2026-12-24", "2026-12-31"]).toISOString()).toBe(
       "2027-01-04T11:00:00.000Z",
+    );
+  });
+  it("un jour listé fermé reste honoré (réglage de la console)", () => {
+    expect(promesseClient(paris("2026-12-22T18:00"), ["2026-12-22"]).toISOString()).toBe(
+      "2026-12-23T11:00:00.000Z",
     );
   });
   it("limite du matin un jour fermé l'après-midi : pas de report", () => {
@@ -291,6 +326,31 @@ describe("prolongationApresEssai", () => {
   });
   it("vendredi 26/03/2027 18 h (hiver) → mardi 30/03 18 h (été), pas + 24 h", () => {
     expect(nouvelle("2027-03-26T18:00")).toBe("2027-03-30T16:00:00.000Z");
+  });
+  it("fin mercredi 23/12/2026 18 h → lundi 28/12 18 h (24/12 fermé l'après-midi, 25/12 férié)", () => {
+    expect(nouvelle("2026-12-23T18:00")).toBe("2026-12-28T17:00:00.000Z");
+  });
+  it("fin mercredi 23/12/2026 11 h → jeudi 24/12 11 h (le matin du 24 est ouvert)", () => {
+    expect(nouvelle("2026-12-23T11:00")).toBe("2026-12-24T10:00:00.000Z");
+  });
+  it("fin mercredi 23/12 11 h 59 → jeudi 24/12 11 h 59 ; 12 h 00 → lundi 28/12", () => {
+    expect(nouvelle("2026-12-23T11:59")).toBe("2026-12-24T10:59:00.000Z");
+    expect(nouvelle("2026-12-23T12:00")).toBe("2026-12-28T11:00:00.000Z");
+  });
+  it("fin mercredi 30/12/2026 18 h → lundi 04/01/2027 18 h (31/12 fermé l'après-midi, 01/01 férié)", () => {
+    expect(nouvelle("2026-12-30T18:00")).toBe("2027-01-04T17:00:00.000Z");
+  });
+  it("traverse le changement d'heure d'hiver : vendredi 29/10/2027 18 h → mardi 02/11 18 h (01/11 férié)", () => {
+    expect(nouvelle("2027-10-29T18:00")).toBe("2027-11-02T17:00:00.000Z");
+  });
+  it("traverse le changement d'heure d'été 2026 : vendredi 27/03/2026 18 h → lundi 30/03 18 h", () => {
+    expect(nouvelle("2026-03-27T18:00")).toBe("2026-03-30T16:00:00.000Z");
+  });
+  it("traverse le changement d'heure d'hiver 2026 : vendredi 23/10/2026 18 h → lundi 26/10 18 h", () => {
+    expect(nouvelle("2026-10-23T18:00")).toBe("2026-10-26T17:00:00.000Z");
+  });
+  it("vendredi 14/05/2027 18 h → lundi 17/05 18 h (Pentecôte travaillée)", () => {
+    expect(nouvelle("2027-05-14T18:00")).toBe("2027-05-17T16:00:00.000Z");
   });
   it("mardi → mercredi, même heure murale", () => {
     expect(nouvelle("2026-12-15T11:00")).toBe("2026-12-16T10:00:00.000Z");
@@ -380,7 +440,11 @@ describe("garde : indépendance du fuseau du serveur", () => {
 
 describe("garde : pas de calcul d'heure dépendant du fuseau du serveur", () => {
   const RACINE = join(__dirname, "..", "..");
-  const FICHIERS = ["equipe/garde-demande.ts", "jours-ouvres.ts"];
+  const FICHIERS = [
+    "equipe/garde-demande.ts",
+    "equipe/jours-ouvres-demandes.ts",
+    "jours-ouvres.ts",
+  ];
   const sansCommentaires = (src: string): string =>
     src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/.*$/gm, "$1");
 
@@ -396,4 +460,73 @@ describe("garde : pas de calcul d'heure dépendant du fuseau du serveur", () => 
       }
     },
   );
+});
+
+describe("garde : balayage de tous les jours 2026 à 2030", () => {
+  const pas = 30; // minutes, jusqu'à la minute 1439 incluse
+  it("la limite est toujours dans le futur, jamais dans un moment fermé", () => {
+    let n = 0;
+    for (
+      let t = Date.parse("2026-01-01T00:00:00Z");
+      t < Date.parse("2031-01-01T00:00:00Z");
+      t += pas * 60_000
+    ) {
+      const recue = new Date(t);
+      const lim = heureLimiteGarde(recue);
+      expect(lim.getTime()).toBeGreaterThan(recue.getTime());
+      const parts = Object.fromEntries(
+        new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Europe/Paris",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          hourCycle: "h23",
+        })
+          .formatToParts(lim)
+          .map((x) => [x.type, x.value]),
+      );
+      const jour = `${parts.year}-${parts.month}-${parts.day}`;
+      const minutes = Number(parts.hour) * 60 + Number(parts.minute);
+      if (estMomentFermeDemandes(jour, minutes)) {
+        throw new Error(`limite fermée : reçue ${recue.toISOString()} → ${lim.toISOString()}`);
+      }
+      // la promesse tombe elle aussi dans un moment ouvert
+      n += 1;
+    }
+    expect(n).toBeGreaterThan(80_000);
+  });
+
+  it("la prolongation d'une limite ouverte tombe toujours dans un moment ouvert, strictement plus tard", () => {
+    for (
+      let t = Date.parse("2026-01-01T00:00:00Z");
+      t < Date.parse("2031-01-01T00:00:00Z");
+      t += 6 * 3_600_000
+    ) {
+      const fin = heureLimiteGarde(new Date(t));
+      const r = prolongationApresEssai(fin, 0, new Date(fin.getTime() - 1));
+      if (!r.accordee) throw new Error("attendue accordée");
+      expect(r.nouvelleFin.getTime()).toBeGreaterThan(fin.getTime());
+      const parts = Object.fromEntries(
+        new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Europe/Paris",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          hourCycle: "h23",
+        })
+          .formatToParts(r.nouvelleFin)
+          .map((x) => [x.type, x.value]),
+      );
+      expect(
+        estMomentFermeDemandes(
+          `${parts.year}-${parts.month}-${parts.day}`,
+          Number(parts.hour) * 60 + Number(parts.minute),
+        ),
+      ).toBe(false);
+    }
+  });
 });
