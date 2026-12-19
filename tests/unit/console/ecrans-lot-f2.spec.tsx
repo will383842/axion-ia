@@ -7,6 +7,7 @@ import type { ReactElement, ReactNode } from "react";
 
 const h = vi.hoisted(() => ({
   launch: vi.fn(),
+  cancel: vi.fn(),
   pause: vi.fn(),
   resume: vi.fn(),
   retryAll: vi.fn(),
@@ -31,7 +32,7 @@ vi.mock("@/server/actions/content-gen/coverage", () => ({
   archiveCampaign: vi.fn(),
   unarchiveCampaign: vi.fn(),
   deleteCampaignPermanently: vi.fn(),
-  cancelCampaign: vi.fn(),
+  cancelCampaign: h.cancel,
   incrementCampaignTarget: vi.fn(),
 }));
 vi.mock("@/server/actions/content-gen/jobs", () => ({
@@ -316,5 +317,53 @@ describe("dérogation « malgré les réserves » : la case non cochée est un r
       message: "Le nombre de réécritures autorisées est atteint.",
     });
     expect((await (n.props["action"] as Action)(null, fd)).ok).toBe(false);
+  });
+});
+
+describe("annulation de campagne : le refus arrive à l'écran", () => {
+  it("« Annuler les générations en cours » et « Tout annuler » renvoient le refus", async () => {
+    h.cancel.mockResolvedValue({ ok: false, message: "déjà terminée" });
+    const arbre = CoverageDetailV2({ campaign: campagne("running"), adminPrefix: "console" });
+    for (const libelle of [/Annuler les générations/, /Tout annuler/]) {
+      const form = formulaireDuBouton(arbre, libelle);
+      expect(await (form.props["action"] as Action)(new FormData())).toEqual({
+        ok: false,
+        message: "déjà terminée",
+      });
+    }
+    h.cancel.mockResolvedValue({ cancelledJobs: 2, removedBullJobs: 0 }); // succès : `ok` absent
+    const form = formulaireDuBouton(arbre, /Annuler les générations/);
+    expect(await (form.props["action"] as Action)(new FormData())).toEqual({ ok: true });
+    expect(h.cancel).toHaveBeenLastCalledWith("camp-1", "running_only");
+    h.cancel.mockRejectedValue(new Error("campaign_changed"));
+    const leve = await (formulaireDuBouton(arbre, /Tout annuler/).props["action"] as Action)(
+      new FormData(),
+    );
+    expect(leve.ok).toBe(false);
+    expect(leve.message).toBeTruthy();
+  });
+
+  it("« Tout annuler » garde sa confirmation", () => {
+    const arbre = CoverageDetailV2({ campaign: campagne("running"), adminPrefix: "console" });
+    const form = formulaireDuBouton(arbre, /Tout annuler/);
+    expect(noeuds(form).some((n) => typeof n.props["confirmMessage"] === "string")).toBe(true);
+  });
+
+  it.each(["completed", "failed", "cancelled"])(
+    "aucun bouton d'annulation sur une campagne %s",
+    (statut) => {
+      const arbre = CoverageDetailV2({ campaign: campagne(statut), adminPrefix: "console" });
+      expect(() => formulaireDuBouton(arbre, /Annuler les générations/)).toThrow();
+      expect(() => formulaireDuBouton(arbre, /Tout annuler/)).toThrow();
+    },
+  );
+
+  it("aucun bouton d'annulation sur une campagne archivée", () => {
+    const arbre = CoverageDetailV2({
+      campaign: { ...campagne("running"), archivedAt: new Date("2026-12-10T00:00:00Z") },
+      adminPrefix: "console",
+    });
+    expect(() => formulaireDuBouton(arbre, /Tout annuler/)).toThrow();
+    expect(() => formulaireDuBouton(arbre, /Annuler les générations/)).toThrow();
   });
 });

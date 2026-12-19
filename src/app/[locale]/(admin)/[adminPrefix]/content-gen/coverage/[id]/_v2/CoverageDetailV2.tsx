@@ -23,6 +23,7 @@ import {
 } from "@/server/actions/content-gen/coverage";
 import { ConfirmSubmitButton } from "@/components/admin/ui/ConfirmSubmitButton";
 import { traduireErreurAction } from "@/server/actions/content-gen/_roles";
+import { TERMINAL_CAMPAIGN_STATUSES } from "@/server/actions/content-gen/coverage-status-groups";
 import { formatDateFr, formatDateFrShort } from "@/lib/format-date-fr";
 import { Pause, RotateCcw } from "lucide-react";
 import {
@@ -186,13 +187,28 @@ export function CoverageDetailV2({ campaign, adminPrefix }: Props): React.ReactE
       return { ok: false as const, message: traduireErreurAction(e) };
     }
   }
+  // Le refus (campagne déjà terminée ou archivée) est renvoyé et affiché, jamais avalé.
   async function cancelRunningOnly() {
     "use server";
-    await cancelCampaign(id, "running_only");
+    try {
+      const r = await cancelCampaign(id, "running_only");
+      return r.ok === false
+        ? { ok: false as const, message: r.message ?? "Annulation refusée." }
+        : { ok: true as const };
+    } catch (e) {
+      return { ok: false as const, message: traduireErreurAction(e) };
+    }
   }
   async function cancelAll() {
     "use server";
-    await cancelCampaign(id, "all");
+    try {
+      const r = await cancelCampaign(id, "all");
+      return r.ok === false
+        ? { ok: false as const, message: r.message ?? "Annulation refusée." }
+        : { ok: true as const };
+    } catch (e) {
+      return { ok: false as const, message: traduireErreurAction(e) };
+    }
   }
   async function addSlots(formData: FormData) {
     "use server";
@@ -271,9 +287,10 @@ export function CoverageDetailV2({ campaign, adminPrefix }: Props): React.ReactE
                 <button type="submit" className="admin-button-ghost">+ Ajouter des villes</button>
               </form>
             )}
-            {campaign.status !== "completed" && campaign.status !== "cancelled" ? (
+            {!campaign.archivedAt &&
+            !TERMINAL_CAMPAIGN_STATUSES.some((s) => s === campaign.status) ? (
               <>
-                <form action={cancelRunningOnly}>
+                <FormulaireAction action={cancelRunningOnly}>
                   <button
                     type="submit"
                     className="admin-button-ghost"
@@ -281,8 +298,8 @@ export function CoverageDetailV2({ campaign, adminPrefix }: Props): React.ReactE
                   >
                     Annuler les générations en cours
                   </button>
-                </form>
-                <form action={cancelAll}>
+                </FormulaireAction>
+                <FormulaireAction action={cancelAll}>
                   <ConfirmSubmitButton
                     className="admin-button-ghost admin-button-ghost-danger"
                     title="Annule TOUS les contenus non publiés — y compris ceux en relecture ou approuvés"
@@ -290,7 +307,7 @@ export function CoverageDetailV2({ campaign, adminPrefix }: Props): React.ReactE
                   >
                     Tout annuler
                   </ConfirmSubmitButton>
-                </form>
+                </FormulaireAction>
               </>
             ) : null}
             {/* Archivage réversible (masque de la liste) vs suppression définitive. */}
