@@ -18,6 +18,7 @@ import {
   Pastilles,
   dateLaPlusRecente,
   pastillesRubriques,
+  photoDeCarte,
   type CarteArticle2027,
 } from "./commun";
 import { facettesLiables } from "./Corps";
@@ -35,15 +36,25 @@ export async function articlesDeRubrique(slug: string): Promise<CarteArticle2027
     categorySlug: slug,
     route: "blog",
   }));
-  const base: CarteArticle2027[] = (await getDbArticlesByCategorySlug(slug, "fr")).map((a) => ({
-    slug: a.slug,
-    titre: a.title,
-    chapo: a.excerpt,
-    publieLe: a.publishedAt,
-    lecture: a.readingTime,
-    categorySlug: slug,
-    route: a.route,
-  }));
+  const base: CarteArticle2027[] = (await getDbArticlesByCategorySlug(slug, "fr")).map((a) => {
+    const photo = photoDeCarte(
+      a.featuredImage,
+      a.featuredImageAlt,
+      a.title,
+      a.photographerName,
+      a.photographerUrl,
+    );
+    return {
+      slug: a.slug,
+      titre: a.title,
+      chapo: a.excerpt,
+      publieLe: a.publishedAt,
+      lecture: a.readingTime,
+      categorySlug: slug,
+      route: a.route,
+      ...(photo ? { photo } : {}),
+    };
+  });
   return [...base, ...fichiers];
 }
 

@@ -65,6 +65,8 @@ const INTERDITS: readonly Interdit[] = [
     raison: "jamais dater l'expérience IA (« depuis 20xx »)",
   },
   { motif: /!/, raison: "point d'exclamation interdit" },
+  // Règle des images GÉNÉRÉES (cartes, partage) : le mot n'y figure jamais. Les photos Unsplash
+  // créditées des articles (F122) ne passent pas par ces règles de texte.
   { motif: /\bunsplash\b/i, raison: "photo de banque d'images tierce" },
   { motif: /[€$£]|\b(?:euros?|eur|ttc|ht)\b/i, raison: "prix et montants interdits" },
   { motif: /\b(?:prix|tarifs?)\b/i, raison: "prix et montants interdits" },

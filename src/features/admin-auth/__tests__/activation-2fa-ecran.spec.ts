@@ -46,6 +46,7 @@ beforeEach(() => {
   h.limite.mockResolvedValue({ allowed: true, panne: false });
   h.prisma.adminUser.findUnique.mockImplementation(async () => ({
     email: "admin@example.com",
+    status: "active",
     twoFactorEnabled: h.base.enabled,
     twoFactorSecret: h.base.secret,
   }));
@@ -197,7 +198,7 @@ describe("confirmation : activation", () => {
     ]);
     expect([a.ok, b.ok].filter(Boolean)).toHaveLength(1);
     const refus = [a, b].find((r) => !r.ok);
-    expect(refus && !refus.ok && refus.error).toContain("déjà activée");
+    expect(refus && !refus.ok && refus.error).toContain("État du compte modifié");
     expect(h.prisma.activityLog.create).toHaveBeenCalledTimes(1);
   });
 

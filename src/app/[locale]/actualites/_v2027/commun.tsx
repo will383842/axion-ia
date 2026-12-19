@@ -7,6 +7,7 @@ import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { Section, type FondSection } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import type { TexteAccent } from "@/components/pages-2027/socle/texte";
+import { estUrlPhotoUnsplash, urlUnsplashLargeur } from "@/lib/images/photo-unsplash";
 
 /** Clé de la feuille de la famille : `public/refonte/pages/actualites-connaissances.css`. */
 export const FEUILLE_FAMILLE = "actualites-connaissances";
@@ -50,14 +51,17 @@ export function Visuel({
   prioritaire?: boolean;
   tailles: string;
 }) {
+  // F122 : une photo Unsplash est servie DEPUIS Unsplash (URL fournie par l'API, largeur adaptée),
+  // jamais resservie par /_next/image depuis notre domaine.
+  const unsplash = estUrlPhotoUnsplash(src);
   return (
     <span className="ac-cadre">
       <Image
-        src={src}
+        src={unsplash ? urlUnsplashLargeur(src, 800) : src}
         alt={alt}
         fill
         sizes={tailles}
-        unoptimized={src.startsWith("/api/og/article/")}
+        unoptimized={unsplash || src.startsWith("/api/og/article/")}
         {...(prioritaire ? { loading: "eager" as const, fetchPriority: "high" as const } : {})}
       />
     </span>

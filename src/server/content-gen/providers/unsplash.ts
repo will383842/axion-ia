@@ -133,6 +133,32 @@ function checkRateLimit(): void {
   }
 }
 
+/** F131 — délai maximal d'une recherche : sans lui, une API muette tiendrait la tâche sans fin. */
+export const DELAI_RECHERCHE_UNSPLASH_MS = 10_000;
+
+/**
+ * `fetch` de recherche borné à 10 s. Un dépassement devient une `ProviderError` « timeout »
+ * (reprenable), donc suit le chemin d'échec existant (`withRetry`, puis l'erreur remonte).
+ */
+async function fetchRecherche(url: string, apiKey: string): Promise<Response> {
+  try {
+    return await fetch(url, {
+      headers: { Authorization: `Client-ID ${apiKey}`, "Accept-Version": "v1" },
+      signal: AbortSignal.timeout(DELAI_RECHERCHE_UNSPLASH_MS),
+    });
+  } catch (err) {
+    if (err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError")) {
+      throw new ProviderError(
+        `Unsplash : pas de réponse en ${DELAI_RECHERCHE_UNSPLASH_MS / 1000} s`,
+        "timeout",
+        "unsplash",
+        true,
+      );
+    }
+    throw err;
+  }
+}
+
 function mapHttpError(status: number, body: string): ProviderError {
   if (status === 401 || status === 403) {
     return new ProviderError(`Unsplash auth: ${body}`, "auth_failed", "unsplash", false);
@@ -336,9 +362,7 @@ export async function findQualityUnsplashPhoto(
   url.searchParams.set("per_page", "20");
 
   const search: UnsplashSearchResponse = await withRetry(async () => {
-    const res = await fetch(url.toString(), {
-      headers: { Authorization: `Client-ID ${apiKey}`, "Accept-Version": "v1" },
-    });
+    const res = await fetchRecherche(url.toString(), apiKey);
     if (!res.ok) throw mapHttpError(res.status, await res.text());
     return (await res.json()) as UnsplashSearchResponse;
   });
@@ -410,9 +434,7 @@ export const unsplashProvider: IProvider = {
     const startedAt = Date.now();
 
     const search: UnsplashSearchResponse = await withRetry(async () => {
-      const res = await fetch(url.toString(), {
-        headers: { Authorization: `Client-ID ${apiKey}`, "Accept-Version": "v1" },
-      });
+      const res = await fetchRecherche(url.toString(), apiKey);
       if (!res.ok) {
         const body = await res.text();
         throw mapHttpError(res.status, body);

@@ -218,6 +218,9 @@ export interface GuideSummaryView {
   /** Miniature héros Unsplash (Article.featuredImage) — carte du hub /guides. */
   readonly featuredImage: string | null;
   readonly featuredImageAlt: string | null;
+  /** Crédit Unsplash de la miniature (F122) : sans nom, la carte montre l'illustration. */
+  readonly photographerName: string | null;
+  readonly photographerUrl: string | null;
 }
 
 /**
@@ -269,6 +272,8 @@ export async function loadGuidesIndexForView(
         readingTimeMinutes: estimateReadingTime(bodyForReadingTime),
         featuredImage: a.featuredImage ?? null,
         featuredImageAlt: altFrOuNull(a.featuredImageAltFr, t.title),
+        photographerName: a.featuredImagePhotographerName ?? null,
+        photographerUrl: a.featuredImagePhotographerUrl ?? null,
       });
     }
     return views;

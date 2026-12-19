@@ -7,6 +7,13 @@ import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { Section, type FondSection } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import type { TexteAccent } from "@/components/pages-2027/socle/texte";
+import { UnsplashCreditTexte } from "@/components/media/UnsplashCredit";
+import { altImagePourLocale } from "@/lib/image-alt-fr";
+import {
+  estUrlPhotoUnsplash,
+  photoAffichable,
+  urlUnsplashLargeur,
+} from "@/lib/images/photo-unsplash";
 import {
   altIllustrationParCategorie,
   urlIllustrationArticle,
@@ -84,6 +91,36 @@ export interface CarteArticle2027 {
   readonly route?: "blog" | "actualites" | "guides";
   /** Faux = affiché mais absent de l'ItemList (articles non indexables des facettes). */
   readonly indexable?: boolean;
+  /**
+   * Photo de l'article (F122) : présente seulement si `featuredImage` existe ET qu'elle est
+   * affichable (photo Unsplash avec crédit complet, ou chemin local). Sinon : illustration.
+   */
+  readonly photo?: PhotoCarte | undefined;
+}
+
+export interface PhotoCarte {
+  readonly src: string;
+  readonly alt: string;
+  /** Nom du photographe (texte simple sur la carte) ; `null` pour une image locale. */
+  readonly credit: string | null;
+}
+
+/** Photo d'une carte depuis les champs de la base, ou `undefined` (illustration de rubrique). */
+export function photoDeCarte(
+  featuredImage: string | null | undefined,
+  alt: string | null | undefined,
+  titre: string,
+  photographerName: string | null | undefined,
+  photographerUrl: string | null | undefined,
+): PhotoCarte | undefined {
+  if (!photoAffichable(featuredImage, { nom: photographerName, url: photographerUrl })) {
+    return undefined;
+  }
+  return {
+    src: featuredImage as string,
+    alt: altImagePourLocale(alt, titre, "fr"),
+    credit: estUrlPhotoUnsplash(featuredImage) ? (photographerName ?? "").trim() : null,
+  };
 }
 
 export function hrefArticle(a: Pick<CarteArticle2027, "slug" | "route">): string {
@@ -124,6 +161,31 @@ export function ImageRubrique({
   );
 }
 
+/** Photo de carte : servie depuis l'URL Unsplash (largeur adaptée), cadre 16/9 réservé (CLS = 0). */
+export function ImagePhoto({
+  photo,
+  priorite = false,
+  classe = "bl-ph",
+}: {
+  photo: PhotoCarte;
+  priorite?: boolean;
+  classe?: string;
+}) {
+  const unsplash = estUrlPhotoUnsplash(photo.src);
+  return (
+    <Image
+      className={classe}
+      src={unsplash ? urlUnsplashLargeur(photo.src, 640) : photo.src}
+      alt=""
+      width={1200}
+      height={675}
+      sizes="(max-width: 767px) 90vw, (max-width: 1100px) 45vw, 400px"
+      unoptimized={unsplash}
+      {...(priorite ? { priority: true } : { loading: "lazy" as const })}
+    />
+  );
+}
+
 export function MetaLecture({ lecture, publieLe }: { lecture: string; publieLe: string }) {
   const j = jourIso(publieLe);
   return (
@@ -154,7 +216,11 @@ export function CarteArticle({
   return (
     <article className="bl-card">
       <Link className="bl-img" href={href} prefetch={false} tabIndex={-1} aria-hidden="true">
-        <ImageRubrique categorySlug={a.categorySlug} priorite={priorite} />
+        {a.photo ? (
+          <ImagePhoto photo={a.photo} priorite={priorite} />
+        ) : (
+          <ImageRubrique categorySlug={a.categorySlug} priorite={priorite} />
+        )}
       </Link>
       <div className="bl-txt">
         <p className={`bl-kick bl-tt--${teinteDe(a.categorySlug)}`}>
@@ -167,6 +233,8 @@ export function CarteArticle({
         </T>
         {a.chapo ? <p className="bl-chapo">{a.chapo}</p> : null}
         <MetaLecture lecture={a.lecture} publieLe={a.publieLe} />
+        {/* Carte déjà cliquable : crédit en texte simple, sans lien imbriqué. */}
+        <UnsplashCreditTexte photographerName={a.photo?.credit} className="bl-credit" />
       </div>
     </article>
   );

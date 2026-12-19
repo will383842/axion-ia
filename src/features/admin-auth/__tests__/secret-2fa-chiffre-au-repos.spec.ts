@@ -109,6 +109,7 @@ describe("activation de la 2FA", () => {
     );
     h.prisma.adminUser.findUnique.mockImplementation(async () => ({
       email: "admin@example.com",
+      status: "active",
       twoFactorEnabled: false,
       twoFactorSecret: enBase,
     }));
@@ -130,6 +131,7 @@ describe("confirmation de l'activation", () => {
     h.prisma.adminUser.findUnique.mockResolvedValue({
       twoFactorSecret: stocke,
       twoFactorEnabled: false,
+      status: "active",
     });
     const { setup2FAConfirmAction } = await import("../actions");
     return setup2FAConfirmAction({ ok: true }, formulaire(code));

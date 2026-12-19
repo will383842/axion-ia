@@ -24,6 +24,7 @@ export const TEXTES_APPEL = {
   sansReponse: "Sans réponse de votre part, Axion-IA.com l'appelle.",
   jePrends: "Je prends",
 
+  sonMessage: "Son message : ",
   prisLigne: "C'est à vous. Appelez le client.",
   jaiParle: "J'ai parlé au client",
   appeler: "Appeler",
@@ -41,6 +42,7 @@ export const TEXTES_APPEL = {
   contactReservee: (faitLe: string, jusqua: string) =>
     `C'est noté. Vous avez parlé au client le ${faitLe}. Cette entreprise reste à vous jusqu'au ${jusqua}.`,
   contactFiche: "C'est noté. Axion-IA.com s'occupe de la suite. Vous n'avez rien à faire.",
+  contactNeutre: "C'est noté. Axion-IA.com regarde cette demande.",
   contactATrancher: "C'est noté. Axion-IA.com regarde cette demande et vous répond.",
   uneErreurDebut: "Une erreur ?",
   ecrivezNous: "Écrivez-nous.",

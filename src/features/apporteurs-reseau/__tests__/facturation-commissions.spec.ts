@@ -61,6 +61,11 @@ const etat = vi.hoisted(() => ({
 }));
 const piecesFigeesMock = vi.hoisted(() => [] as Array<Record<string, unknown>>);
 const annonceTelegram = vi.hoisted(() => ({ annoncerAVirer: vi.fn(async () => undefined) }));
+// Ces tests simulent la base : les tables de l'examen d'appel n'y existent pas. « Aucun examen » = comportement d'avant.
+vi.mock("../examen-commission", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  examenDisponible: async () => false,
+}));
 vi.mock("../paiement-telegram/annonce", () => annonceTelegram);
 vi.mock("../annuaire", () => ({
   lireEntrepriseParSiren: vi.fn(async (siren: string) => etat.registre(siren)),
