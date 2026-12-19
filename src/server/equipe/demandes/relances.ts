@@ -50,6 +50,72 @@ function codeAbsent(e: unknown): boolean {
   return code === "P2021" || code === "P2022";
 }
 
+/**
+ * Ligne `appel_v4` dont l'offre (heure limite à venir) ou l'option/essai (`appelJusquAt` à venir) est encore ouverte. Même ordre que
+ * `etatRappel` : une reprise ou un contact de la personne la ferme ; une option ÉCHUE ne retient plus rien (exactement à l'heure = échu).
+ */
+function offreOuOptionOuverte(
+  d: {
+    regime?: string | null;
+    appelEtat?: string | null;
+    appelJusquAt?: Date | null;
+    gardeJusquAt?: Date | null;
+    repriseAt?: Date | null;
+    rappelPersonneAt?: Date | null;
+    rappelAxionIssue?: string | null;
+  },
+  maintenant: Date,
+): boolean {
+  // Même ordre qu'etatRappel : reprise, contact de la personne ou client joint par l'équipe passent avant.
+  // « Pas joint » ne ferme rien : l'offre court toujours.
+  if (
+    d.regime !== "appel_v4" ||
+    d.repriseAt ||
+    d.rappelPersonneAt ||
+    d.rappelAxionIssue === "joint"
+  )
+    return false;
+  const t = maintenant.getTime();
+  if (d.appelEtat === "option" || d.appelEtat === "essai") {
+    return !!d.appelJusquAt && t < d.appelJusquAt.getTime();
+  }
+  return !d.appelEtat && !!d.gardeJusquAt && t < d.gardeJusquAt.getTime();
+}
+
+const JOUR_PARIS = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Europe/Paris",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+/**
+ * Ligne `appel_v4` dont l'offre ou l'option vient de s'achever : la relance ne repart qu'à partir du premier jour ouvré (Paris)
+ * APRÈS la fin de l'offre ou de l'option. Une reprise un vendredi soir repart le lundi.
+ * Autres régimes : jamais retenue. Ne pose aucun arrêt.
+ */
+function repriseTropRecente(
+  d: {
+    regime?: string | null;
+    appelEtat?: string | null;
+    appelJusquAt?: Date | null;
+    gardeJusquAt?: Date | null;
+  },
+  maintenant: Date,
+): boolean {
+  if (d.regime !== "appel_v4") return false;
+  const fin =
+    d.appelEtat === "option" || d.appelEtat === "essai"
+      ? d.appelJusquAt
+      : d.appelEtat
+        ? null
+        : d.gardeJusquAt;
+  // Pas de fin connue, ou fin encore à venir (levée avant terme par l'équipe : l'ordre d'`etatRappel` s'applique) : rien à retenir.
+  if (!fin || fin.getTime() > maintenant.getTime()) return false;
+  const jourReprise = JOUR_PARIS.format(fin);
+  return JOUR_PARIS.format(maintenant) < ajouterJoursOuvres(jourReprise, 1);
+}
+
 export async function passerRelancesDemandesPages(
   maintenant: Date,
   db: Db = prisma,
@@ -104,6 +170,11 @@ export async function passerRelancesDemandesPages(
           rappelPersonneAt: true,
           issue: true,
           calendlyEventId: true,
+          regime: true,
+          appelEtat: true,
+          appelJusquAt: true,
+          gardeJusquAt: true,
+          repriseAt: true,
         },
         orderBy: [{ creeAt: "asc" }, { id: "asc" }],
         take: LOT,
@@ -139,6 +210,7 @@ export async function passerRelancesDemandesPages(
       for (const d of demandes) {
         const s = parId.get(d.submissionId);
         if (!s) continue;
+        const suspendue = offreOuOptionOuverte(d, maintenant);
         const adresse = decryptPii(s.contactEmail) ?? "";
         const details = (s.details ?? {}) as Record<string, unknown>;
 
@@ -152,6 +224,11 @@ export async function passerRelancesDemandesPages(
         else if (s.status === "archived" || s.deletedAt) arret = "archivee";
         else if (adresse && (await estOpposee(adresse))) arret = "opposition";
 
+        // Régime appel : tant qu'une offre ou une option est ouverte, seuls un contact déclaré, un client joint par
+        // Axion-IA.com, un rendez-vous ou une opposition arrêtent ; le reste est sauté SANS arrêt (revu au passage suivant).
+        // Le clic « Je prends » (`appelPrisAt`) n'est pas un contact : il n'arrête rien.
+        if (suspendue && (!arret || !["visio", "joint", "rappele", "opposition"].includes(arret)))
+          continue;
         if (arret) {
           const n = await db.teamMemberDemande.updateMany({
             where: { id: d.id, relancesArreteesAt: null },
@@ -163,6 +240,8 @@ export async function passerRelancesDemandesPages(
         // Personne n'a encore tenté d'appeler : pas de relance, ni marqueur ni motif ; réexaminée ensuite.
         if (!d.rappelAxionAt && !d.rappelPersonneAt) continue;
         if (!adresse) continue;
+        // Régime appel : l'offre ou l'option vient de s'achever, la relance attend le premier jour ouvré suivant.
+        if (repriseTropRecente(d, maintenant)) continue;
 
         const recue = s.submittedAt ?? d.creeAt;
         const [j2, j7] = RELANCES_DEMANDE_PAGE;

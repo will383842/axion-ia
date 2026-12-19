@@ -70,10 +70,10 @@ beforeEach(() => {
 
 describe("lecture des demandes : masque des coordonnées du régime", () => {
   it("coordonneesMasquees : régime sans acceptation = masqué ; accepté ou hors régime = non", () => {
-    expect(coordonneesMasquees("garde_v3", null)).toBe(true);
-    expect(coordonneesMasquees("garde_v3", "autre")).toBe(true);
-    expect(coordonneesMasquees("garde_v3", "acceptee")).toBe(false);
-    expect(coordonneesMasquees(null, null)).toBe(false);
+    expect(coordonneesMasquees("garde_v3", null, {}, NOW)).toBe(true);
+    expect(coordonneesMasquees("garde_v3", "autre", {}, NOW)).toBe(true);
+    expect(coordonneesMasquees("garde_v3", "acceptee", {}, NOW)).toBe(false);
+    expect(coordonneesMasquees(null, null, {}, NOW)).toBe(false);
   });
 
   it("offre en cours, INTERRUPTEUR ÉTEINT : ni nom, ni téléphone, ni e-mail, ni message", async () => {
@@ -82,7 +82,7 @@ describe("lecture des demandes : masque des coordonnées du régime", () => {
     expect([d!.contactNom, d!.telephone, d!.email, d!.message]).toEqual([null, null, null, null]);
     expect(d!.entreprise).toBeNull();
     expect(JSON.stringify(d)).not.toMatch(/Atelier Démo|12345678900012|siret/i);
-    expect(d!.ville).toBe("Villefictive");
+    expect(d!.ville).toBeNull();
   });
 
   it("offre caduque, interrupteur éteint : toujours aucune coordonnée", async () => {
