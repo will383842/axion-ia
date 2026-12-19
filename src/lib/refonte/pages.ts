@@ -62,6 +62,7 @@ export const REFONTE = {
     implantations: "ancienne",
     region: "ancienne",
     ville: "ancienne",
+    "prestation-ville": "ancienne",
     legal: "ancienne",
     aide: "ancienne",
     "aide-article": "ancienne",
