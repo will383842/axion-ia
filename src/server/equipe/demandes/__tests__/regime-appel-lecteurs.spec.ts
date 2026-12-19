@@ -402,6 +402,8 @@ describe("relances (4)", () => {
       demande({
         regime: "appel_v4",
         gardeJusquAt: paris("2026-12-17T10:00"),
+        // Une tentative d'appel a eu lieu (condition de relance posée par #4090).
+        rappelAxionAt: paris("2026-12-16T09:00"),
         rappelAxionIssue: "pas_joint",
       }),
     ];
@@ -409,7 +411,9 @@ describe("relances (4)", () => {
     expect(r.envoyees).toBe(1);
   });
   it("sans régime : comportement inchangé (relance J+2 envoyée)", async () => {
-    h.lignes = [demande({ rappelAxionIssue: "pas_joint" })];
+    h.lignes = [
+      demande({ rappelAxionAt: paris("2026-12-16T09:00"), rappelAxionIssue: "pas_joint" }),
+    ];
     const r = await passerRelancesDemandesPages(NOW, dbRel());
     expect(r.envoyees).toBe(1);
   });

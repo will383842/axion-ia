@@ -155,7 +155,9 @@ export function VueDemandes({
   return (
     <div>
       <p className="text-[17px]">{T.enteteRecue}</p>
-      <p className="mt-2 text-[17px]">{T.enteteFenetre}</p>
+      <p className="mt-2 text-[17px]">
+        {demandes.some((d) => d.garde) ? T.enteteOffre : T.enteteFenetre}
+      </p>
       <p className="mt-2 text-[17px]">{T.entetePasObligation}</p>
       {demandes.length === 0 ? (
         <p className="bg-paper border-border mt-6 rounded-2xl border p-4 text-[17px]">{T.vide}</p>

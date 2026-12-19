@@ -103,6 +103,14 @@ describe("création publiée : porte", () => {
     expect(porteMock).not.toHaveBeenCalled();
     expect(r).toMatchObject({ ok: true, created: true });
   });
+
+  it("lot F2 : la version écrite (updatedAt) est renvoyée pour l'enregistrement suivant", async () => {
+    const ecrit = new Date("2026-12-18T10:00:00.000Z");
+    tx.article.update.mockResolvedValueOnce({ id: ID_EXISTANT, updatedAt: ecrit } as never);
+    articleFindUniqueMock.mockResolvedValue({ updatedAt: ecrit, isNews: false, translations: [] });
+    const r = await upsertArticleAction(INIT, form({ id: ID_EXISTANT }));
+    expect(r).toMatchObject({ ok: true, created: false, updatedAt: "2026-12-18T10:00:00.000Z" });
+  });
 });
 
 describe("date future", () => {

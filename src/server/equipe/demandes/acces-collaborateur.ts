@@ -30,6 +30,8 @@ export interface DemandeContactAcces {
   readonly recueLe: string;
   /** Vrai : la personne a reçu les coordonnées de l'entreprise (et peut les relire ici). */
   readonly avecCoordonnees: boolean;
+  /** Vrai : le masque de l'offre tient (offre non prise) ; l'écran n'affiche alors que la date et l'heure de réception. */
+  readonly masquee: boolean;
   readonly entreprise: string | null;
   readonly contact: string | null;
   readonly telephone: string | null;
@@ -108,11 +110,13 @@ export async function lireAccesDemandesContact(
     return {
       recueLe: l.creeAt.toISOString(),
       avecCoordonnees,
+      masquee: masque,
       entreprise: s && !masque ? txt(s.companyName) : null,
       contact: s && !masque ? txt(decryptPii(s.contactName)) : null,
       telephone: !masque && s?.contactPhone ? txt(decryptPii(s.contactPhone)) : null,
       email: s && !masque ? txt(decryptPii(s.contactEmail)) : null,
-      ville: txt(d.ville),
+      // Texte libre du client : ni affichée ni exportée avant la prise, comme le reste.
+      ville: masque ? null : txt(d.ville),
       message: masque ? null : txt(d.message),
       rappelSouhaite: avecCoordonnees ? l.rappelSouhaite : false,
       rappelPersonneLe: iso(l.rappelPersonneAt),

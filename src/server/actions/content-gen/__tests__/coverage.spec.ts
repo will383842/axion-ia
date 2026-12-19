@@ -50,9 +50,9 @@ const {
       remaining: 59,
       resetAt: Date.now() + 60_000,
     })),
-    campaignFindUniqueMock: vi.fn<(args: unknown) => Promise<{ pausedAt: Date | null } | null>>(
-      async () => ({ pausedAt: new Date("2026-05-17T10:00:00.000Z") }),
-    ),
+    campaignFindUniqueMock: vi.fn<
+      (args: unknown) => Promise<{ pausedAt: Date | null; status: string } | null>
+    >(async () => ({ pausedAt: new Date("2026-05-17T10:00:00.000Z"), status: "paused" })),
     campaignUpdateMock: vi.fn(async (_args: unknown) => ({ id: "campaign-1" })),
     contentGenConfigFindUniqueMock: vi.fn<(args: unknown) => Promise<{ value: unknown } | null>>(
       async () => null,
@@ -79,6 +79,7 @@ vi.mock("@/lib/prisma", () => ({
     coverageCampaign: {
       findUnique: (args: unknown) => campaignFindUniqueMock(args),
       update: (args: unknown) => campaignUpdateMock(args),
+      updateMany: (args: unknown) => campaignUpdateMock(args),
     },
     contentGenConfig: {
       findUnique: (args: unknown) => contentGenConfigFindUniqueMock(args),
@@ -132,6 +133,7 @@ beforeEach(() => {
   campaignFindUniqueMock.mockClear();
   campaignFindUniqueMock.mockImplementation(async () => ({
     pausedAt: new Date("2026-05-17T10:00:00.000Z"),
+    status: "paused",
   }));
   campaignUpdateMock.mockClear();
   campaignUpdateMock.mockImplementation(async () => ({ id: "campaign-1" }));
@@ -195,7 +197,7 @@ describe("resumeCampaign — S+4-F bypass fix (audit 06 §8.9 P1-1)", () => {
   });
 
   it("ne touche pas ContentGenConfig si campaign.pausedAt est null (skip silent)", async () => {
-    campaignFindUniqueMock.mockImplementation(async () => ({ pausedAt: null }));
+    campaignFindUniqueMock.mockImplementation(async () => ({ pausedAt: null, status: "paused" }));
 
     await resumeCampaign("campaign-2");
 

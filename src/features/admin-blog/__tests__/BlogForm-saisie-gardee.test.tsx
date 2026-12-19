@@ -10,6 +10,10 @@ const actionMock = vi.fn();
 vi.mock("@/features/admin-blog/actions", () => ({
   upsertArticleAction: (prev: unknown, fd: FormData) => actionMock(prev, fd),
 }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn() }),
+  useParams: () => ({ adminPrefix: "console" }),
+}));
 vi.mock("@/components/admin/TiptapEditor", () => ({ TiptapEditor: () => null }));
 vi.mock("@/components/admin/ui", () => ({
   AdminConflictDialog: ({ onOverride }: { onOverride: () => void }) => (
