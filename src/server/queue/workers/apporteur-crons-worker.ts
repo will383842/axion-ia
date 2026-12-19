@@ -503,6 +503,17 @@ async function passerReprise(job: Job<ApporteurCronJobData>): Promise<void> {
   } catch (err) {
     console.error("[demandes-appel] alertes non terminées :", nomErreurNeutre(err));
   }
+  // Résumé du jour des demandes : jours ouvrés, de 9 h à 12 h (Paris), une fois par jour. APRÈS les alertes d'appel,
+  // dans son propre try/catch : une panne ici n'arrête rien. Hors fenêtre, le module ne lit rien.
+  try {
+    const { passerResumeDuJour } = await import("@/server/equipe/demandes/resume-du-jour");
+    const r = await passerResumeDuJour(new Date());
+    if (r.statut === "envoye" || r.statut === "repli" || r.statut === "echec") {
+      console.warn(`[demandes-resume] ${r.statut}`);
+    }
+  } catch (err) {
+    console.error("[demandes-resume] non terminé :", nomErreurNeutre(err));
+  }
   // Régime garde (lot L3) : rappel une heure avant, puis bascule « à appeler par nous ». Éteint par défaut
   // (`equipe.garde_demandes`) : le passage sort sans rien lire. Jamais bloquant pour la reprise habituelle.
   try {
