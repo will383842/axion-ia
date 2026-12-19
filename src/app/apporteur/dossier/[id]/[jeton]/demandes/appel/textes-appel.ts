@@ -122,7 +122,9 @@ export const TEXTES_APPEL = {
       envoyer: "Noter mon essai",
     },
     contact: {
+      // Le bouton d'ouverture garde « J'ai parlé au client » ; le contact peut aussi être un échange écrit.
       titre: "J'ai parlé au client",
+      titreFeuille: "Contact avec le client",
       comment: "Comment ?",
       moyens: [
         ["telephone", "Au téléphone"],
@@ -150,7 +152,7 @@ export const TEXTES_APPEL = {
       datePrevue: "Date prévue",
       note: "Note",
       noteLimite: 500,
-      certifie: "Je confirme que j'ai bien parlé à ce client.",
+      certifie: "Je confirme que ce contact a bien eu lieu.",
       envoyer: "Enregistrer",
     },
     message: {

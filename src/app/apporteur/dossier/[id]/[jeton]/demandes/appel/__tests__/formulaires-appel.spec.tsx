@@ -186,7 +186,8 @@ describe("formulaire contact", () => {
     const h = contact();
     expect(champ(h, "certifie", "oui")).toContain('type="checkbox"');
     expect(champ(h, "certifie", "oui")).toContain("required");
-    expect(h).toContain("Je confirme que j'ai bien parlé à ce client.");
+    expect(h).toContain("Je confirme que ce contact a bien eu lieu.");
+    expect(h).not.toContain("bien parlé");
     expect(h.indexOf('name="certifie"')).toBeGreaterThan(h.indexOf("</details>"));
     expect(h).toContain("Enregistrer");
     expect(balises(h, /type="submit"/g).length).toBe(1);

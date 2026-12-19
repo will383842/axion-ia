@@ -70,6 +70,8 @@ function CarteAAppeler({ c, base }: { c: CarteAppel; base: string }) {
           >
             Appeler
           </AdminButton>
+        ) : c.telephoneIllisible ? (
+          <span className="inline-flex min-h-11 items-center text-sm">Téléphone illisible</span>
         ) : null}
         <AdminButton href={`${base}/demandes/${c.id}#appel`} variant="primary" size="lg">
           Noter l&apos;appel

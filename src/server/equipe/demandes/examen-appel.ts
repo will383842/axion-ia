@@ -10,7 +10,9 @@
  * `controle_at` et `controle_par` : la date d'ouverture reste donc dans TeamMemberEvent (date, identifiants, codes) ;
  * le motif d'ouverture reste dans le texte chiffré, où celui de clôture s'ajoute à la suite.
  *
- * AUCUNE décision automatique, aucun compteur ni statistique par apporteur, aucun e-mail. Suites sur la commission
+ * AUCUNE décision automatique, aucun compteur ni statistique par apporteur. Seul e-mail : à la clôture « ne pas
+ * retenir », le courrier à l'APPORTEUR (faits, droit de contester, réponse sous trente jours : `courrier-examen-defavorable.ts`),
+ * envoyé APRÈS la transaction ; jamais à l'entreprise ; jamais le motif interne. Suites sur la commission
  * (`appel-non-retenu.ts`, après la transaction) : « ne pas retenir » passe la présentation née de l'appel à « dementie »
  * dans la MÊME transaction, puis applique ses suites (rejouables au passage quotidien) ; l'ouverture ne touche rien,
  * elle alerte seulement si une commission liée est déjà versée. Aucun `delete`. Une ligne remplacée par une
@@ -31,6 +33,7 @@ import {
 } from "@/features/apporteurs-reseau/serialisation";
 import { CONTROLE_EN_EXAMEN, cheminsARafraichir } from "./appel-equipe";
 import { controlerEtReserverContact, type MotifATrancher } from "./controles-contact";
+import { ACTION_COURRIER_EXAMEN, FAITS_MAX, FAITS_MIN } from "./courrier-examen-defavorable-pur";
 import { MOTIF_EXAMEN_MAX, MOTIF_EXAMEN_MIN } from "./examen-appel-delai";
 import { preparerParoleAppel } from "./parole-appel";
 
@@ -49,6 +52,7 @@ type CodeRefusExamen =
   | "interrupteur_eteint"
   | "saisie_invalide"
   | "motif_court"
+  | "faits_manquants"
   | "deja_ouvert"
   | "deja_clos"
   | "conflit"
@@ -59,6 +63,7 @@ const MESSAGES_EXAMEN: Readonly<Record<CodeRefusExamen | "erreur", string>> = {
   interrupteur_eteint: "L'examen des appels n'est pas ouvert pour le moment.",
   saisie_invalide: "L'examen n'a pas été modifié. Vérifiez les champs du formulaire.",
   motif_court: `Le motif doit faire au moins ${MOTIF_EXAMEN_MIN} caractères.`,
+  faits_manquants: `Écrivez les faits qui seront communiqués à l'apporteur (${FAITS_MIN} caractères au moins). Ce texte est envoyé tel quel.`,
   deja_ouvert: "Un examen est déjà ouvert sur cet appel.",
   deja_clos: "L'examen de cet appel est déjà clos.",
   conflit:
@@ -72,6 +77,8 @@ export type ResultatExamen =
       ok: true;
       message: string;
       ligneId: string;
+      /** Vrai : l'examen est clos, mais le courrier à l'apporteur n'est pas parti (rejoué, l'équipe est prévenue). */
+      courrierNonParti?: true;
       /** Vrai : l'examen est écrit, mais la suite sur la commission n'a pas pu se faire (l'équipe est prévenue). */
       suiteEchouee?: true;
     }
@@ -117,6 +124,8 @@ export interface TxExamen {
     findUnique(a: Record<string, unknown>): Promise<DemandeExamen | null>;
     updateMany(a: Record<string, unknown>): Promise<{ count: number }>;
   };
+  /** Les faits du courrier sont gardés (chiffrés) dans la transaction de clôture : un rejeu sait quoi envoyer. */
+  teamMemberEvent?: { create(a: { data: Record<string, unknown> }): Promise<unknown> };
   presentationEntreprise: {
     findUnique(a: Record<string, unknown>): Promise<{ recueAt: Date } | null>;
     updateMany(a: Record<string, unknown>): Promise<{ count: number }>;
@@ -180,6 +189,17 @@ export interface DepsExamen {
     ) => Promise<unknown>;
   };
   readonly revalider: (chemins: readonly string[]) => void;
+  /**
+   * Courrier à l'apporteur après une clôture « non retenu », APRÈS la transaction. « echec » : rejoué et signalé.
+   * Absent : aucun courrier (les essais qui ne le visent pas).
+   */
+  readonly courrierNonRetenu?: (e: {
+    demandeId: string;
+    ligneId: string;
+    faits: string;
+  }) => Promise<"envoye" | "deja" | "retenu" | "echec">;
+  /** Prévient l'équipe d'un courrier non parti : identifiants seulement. */
+  readonly alerterCourrierNonParti?: (demandeId: string, ligneId: string) => Promise<unknown>;
   readonly maintenant: () => Date;
   /** E-mail « réservée » à l'apporteur, APRÈS la transaction, quand la clôture « maintenir » pose la réservation. */
   readonly apresReservation?: (e: {
@@ -232,6 +252,13 @@ export function depsExamenParDefaut(
       },
     },
     maintenant: () => new Date(),
+    courrierNonRetenu: async (e) =>
+      (await import("./courrier-examen-defavorable")).envoyerCourrierExamen(e),
+    alerterCourrierNonParti: async (demandeId, ligneId) =>
+      (await import("./courrier-examen-defavorable")).signalerCourrierExamenNonParti(
+        demandeId,
+        ligneId,
+      ),
     // Importé à l'appel : le module des messages tire la file d'e-mails, qu'une page d'examen ne charge pas au démarrage.
     apresReservation: async (e) =>
       (await import("./messages-gestes-appel")).apresReservationTardive(e),
@@ -277,7 +304,18 @@ const entreeBase = {
   motif: z.string().nullable(),
 };
 const ouvertureSchema = z.object(entreeBase).strict();
-const clotureSchema = z.object({ ...entreeBase, decision: z.enum(DECISIONS) }).strict();
+const clotureSchema = z
+  .object({ ...entreeBase, decision: z.enum(DECISIONS), faits: z.string().nullable().optional() })
+  .strict();
+
+/** Les faits : blancs répétés ramenés à un, retours de ligne gardés. Vides ou trop courts : refusés. */
+function validerFaits(
+  brut: string | null | undefined,
+): { ok: true; faits: string } | { ok: false } {
+  const faits = (brut ?? "").replace(/\r\n?/g, "\n").trim();
+  if (faits.replace(/\s+/g, " ").length < FAITS_MIN) return { ok: false };
+  return { ok: true, faits };
+}
 
 type Valide<T> = { ok: true; v: T; motif: string } | { ok: false; r: ResultatExamen };
 
@@ -689,6 +727,14 @@ export async function cloreExamen(
   const v = valider(clotureSchema, brut);
   if (!v.ok) return v.r;
   const e = v.v;
+  // « Ne pas retenir » : les faits communiqués à l'apporteur sont obligatoires, séparés du motif interne.
+  let faits: string | null = null;
+  if (e.decision === "ne_pas_retenir") {
+    const f = validerFaits(e.faits);
+    if (!f.ok) return refus("faits_manquants");
+    if (f.faits.length > FAITS_MAX) return refus("saisie_invalide");
+    faits = f.faits;
+  }
   const cible = e.decision === "maintenir" ? CONTROLE_COHERENT : CONTROLE_NON_RETENUE;
 
   let memberId: string;
@@ -720,6 +766,22 @@ export async function cloreExamen(
         },
       });
       if (r.count !== 1) throw new Refus("deja_clos");
+      // Les faits à communiquer sont gardés ICI, dans la même transaction : un rejeu ne dépend d'aucune mémoire.
+      if (faits !== null) {
+        if (!tx.teamMemberEvent) throw new Error("[examen-appel] trace du courrier impossible");
+        await tx.teamMemberEvent.create({
+          data: {
+            memberId: dem.memberId,
+            action: ACTION_COURRIER_EXAMEN,
+            actor: a.s.userId,
+            details: {
+              demandeId: e.demandeId,
+              ligneId: e.ligneId,
+              faits: preparerParoleAppel("note", faits),
+            },
+          },
+        });
+      }
       // « Ne pas retenir » : la présentation née de l'appel passe « dementie » dans CETTE transaction, sous le même
       // verrou : aucun passage ne peut plus la voir protégée une fois la ligne non retenue.
       let nee: string | null = null;
@@ -783,14 +845,43 @@ export async function cloreExamen(
       // idem
     }
   }
+  // Le courrier à l'apporteur : après la transaction et la trace. Un échec est rejoué (passage des e-mails d'appel) et signalé.
+  let courrier: "envoye" | "deja" | "retenu" | "echec" | null = null;
+  if (faits !== null && d.courrierNonRetenu) {
+    try {
+      courrier = await d.courrierNonRetenu({
+        demandeId: e.demandeId,
+        ligneId: e.ligneId,
+        faits,
+      });
+    } catch {
+      courrier = "echec";
+    }
+    if (courrier === "echec") {
+      try {
+        await d.alerterCourrierNonParti?.(e.demandeId, e.ligneId);
+      } catch {
+        // L'équipe verra le rejeu échouer : l'examen est écrit.
+      }
+    }
+  }
   d.revalider(cheminsARafraichir(e.demandeId, adminPath));
+  const suiteMessage =
+    courrier === "echec"
+      ? " Le courrier à l'apporteur n'est pas parti : il sera renvoyé, l'équipe est prévenue."
+      : courrier === "envoye" || courrier === "deja"
+        ? " Le courrier à l'apporteur est parti."
+        : courrier === "retenu"
+          ? " Aucun courrier n'est parti : l'apporteur s'y est opposé."
+          : "";
   return {
     ok: true,
     message:
       e.decision === "maintenir"
         ? "Appel maintenu."
-        : messageNonRetenu(presentationNonRetenue, issue),
+        : `${messageNonRetenu(presentationNonRetenue, issue)}${suiteMessage}`,
     ligneId: e.ligneId,
     ...(issue && !issue.fait ? { suiteEchouee: true as const } : {}),
+    ...(courrier === "echec" ? { courrierNonParti: true as const } : {}),
   };
 }
