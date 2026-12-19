@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   H2_CE_QUE_CA_CHANGE,
@@ -23,6 +25,17 @@ describe("blog-from-rss — deux H2 fixes", () => {
     expect(sourceNommeeDansTexte("Selon TechCrunch, X", "techcrunch")).toBe(true);
     expect(sourceNommeeDansTexte("Rien", "TechCrunch")).toBe(false);
     expect(sourceNommeeDansTexte("Rien", null)).toBe(false);
+  });
+
+  it("revérification finale : la source est cherchée avant l'ajout des liens et des sources", () => {
+    const code = readFileSync(
+      join(process.cwd(), "src/server/content-gen/generators/blog-from-rss.ts"),
+      "utf8",
+    );
+    const mesure = code.indexOf("const sourceNommeeFinale = sourceNommeeDansTexte(");
+    expect(mesure).toBeGreaterThan(-1);
+    expect(mesure).toBeLessThan(code.indexOf("bodyHtml: appendSourcesSection("));
+    expect(mesure).toBeLessThan(code.indexOf("bodyHtml: injectInternalLinks("));
   });
 
   it("signale chaque intitulé absent", () => {

@@ -469,6 +469,12 @@ ${sectionChiffresVerifies()}
     }
 
     parsed = { ...parsed, bodyHtml: sanitizeContentGenHtmlSansH1(parsed.bodyHtml ?? "") };
+    // Mesuré AVANT l'ajout des sources d'autorité et des liens internes : leurs libellés peuvent
+    // porter le nom du flux (« Google », « OpenAI ») sans que l'article cite sa source.
+    const sourceNommeeFinale = sourceNommeeDansTexte(
+      parsed.bodyHtml.replace(/<[^>]+>/g, " ").replace(/\s+/g, " "),
+      input.rssSourceName,
+    );
     // Citations déterministes (2026-06-25) : sécurise l'intent informational
     // (≥3 citations) même si le LLM n'intègre aucun lien d'autorité. Idempotent.
     parsed = {
@@ -523,7 +529,6 @@ ${sectionChiffresVerifies()}
     // Revérification finale (la dernière passe n'est jamais acceptée par la boucle) : une
     // source nommée ou un H2 obligatoire absent ne part jamais en tier_1 ; passage tier_3.
     const h2ManquantsFinal = h2ObligatoiresManquants(parsed.bodyHtml);
-    const sourceNommeeFinale = sourceNommeeDansTexte(bodyText, input.rssSourceName);
     const defautEditorial = h2ManquantsFinal.length > 0 || sourceNommeeFinale;
     if (defautEditorial) {
       await logStep(
