@@ -1,0 +1,17 @@
+TEMOIN 60000 due []
+CONCURRENCE same commande 78 ms [ 'fulfilled', 'fulfilled', 'fulfilled' ] []
+CONCURRENCE 2 commandes [ 'fulfilled', 'fulfilled' ] []
+VERROU attente 1513 ms ; commissions 1 ; à attribuer 0 []
+PANNE erreurs [
+AUCUNE puis confirmée : commissions = [ 60000 ]
+NON décidée puis confirmée : 1 commission(s) ; ligne décidée ? null
+ACOMPTE+SOLDE [ [ 60000, 400000 ] ]
+PARRAIN témoin [ [ false, 60000 ], [ true, 6000 ] ] société 0
+SANS SIREN + SIRET devis : commissions 1
+DEUX PRÉSENTATIONS { commissions: [], candidats: [ [ 'p' ] ] }
+ARRONDI [ [ 333333, 50000 ] ]
+SQL [{"passeraient_a_attribuer":2,"dont_devis_anterieur":1,"dont_societe_premiere":1,"commission_naitrait_sans_alerte":2,"dont_rattrapage_siren_du_devis":1}]
+PASSAGE à attribuer créées 2 commissions créées 2
+SIGNATURE {"posterieur":{"statut":"confirmee","confirmee":true,"validee":true},"anterieur":{"statut":"reservee","confirmee":false,"validee":false},"societe":{"statut":"reservee","confirmee":false,"validee":false}}
+ Test Files  3 passed (3)
+      Tests  20 passed (20)
