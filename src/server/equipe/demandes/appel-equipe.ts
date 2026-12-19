@@ -281,7 +281,9 @@ async function acces(d: Deps): Promise<{ s: Session } | { r: Resultat }> {
 }
 
 function colonnesLigne(e: EntreeAppel, rappel: Date | null, s: Session, maintenant: Date) {
-  const paroles = preparerParolesAppel({ personneJointe: e.personneJointe, note: e.resume });
+  const { personneJointe } = e;
+  const note = e.resume;
+  const paroles = preparerParolesAppel({ personneJointe, note });
   return {
     auteur: "societe",
     saisiPar: s.userId,
