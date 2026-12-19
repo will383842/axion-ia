@@ -10,9 +10,9 @@
  * ni, tant que le masque du régime de l'offre tient (`coordonneesMasquees`), le nom, les coordonnées et l'entreprise du client.
  * Interrupteur : `equipe.acces_demandes_contact` (éteint par défaut), relu par les appelants.
  */
+import { coordonneesMasquees } from "@/lib/equipe/masque-coordonnees";
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
-import { coordonneesMasquees } from "@/lib/equipe/coordonnees-masquees";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { ecarterPourDemandeEffacement } from "@/server/rgpd/ecarter-au-lieu-d-effacer";
 
@@ -30,6 +30,8 @@ export interface DemandeContactAcces {
   readonly recueLe: string;
   /** Vrai : la personne a reçu les coordonnées de l'entreprise (et peut les relire ici). */
   readonly avecCoordonnees: boolean;
+  /** Vrai : le masque de l'offre tient (offre non prise) ; l'écran n'affiche alors que la date et l'heure de réception. */
+  readonly masquee: boolean;
   readonly entreprise: string | null;
   readonly contact: string | null;
   readonly telephone: string | null;
@@ -72,9 +74,11 @@ export async function lireAccesDemandesContact(
       creeAt: true,
       informe: true,
       rappelSouhaite: true,
-      regime: true,
       rappelPersonneAt: true,
       rappelPersonneIssue: true,
+      regime: true,
+      repriseAt: true,
+      appelPrisAt: true,
       secondEssaiAt: true,
       secondEssaiIssue: true,
     },
@@ -98,17 +102,21 @@ export async function lireAccesDemandesContact(
     const avecCoordonnees = l.informe === "avec_coordonnees";
     const s = avecCoordonnees ? parId.get(l.submissionId) : undefined;
     const d = (s?.details ?? {}) as Record<string, unknown>;
-    // Régime de l'offre : nom de l'entreprise, nom, téléphone, e-mail et message ne sortent (écran et export) qu'après acceptation,
-    // comme dans l'espace « Demandes » : même filtre.
-    const masque = coordonneesMasquees(l.regime, l.rappelPersonneIssue);
+    // Même masque que l'espace : un régime non prouvé pris, ou inconnu, ne livre aucune coordonnée du client (nom, entreprise, e-mail, téléphone, message).
+    const masque = coordonneesMasquees(l.regime, l.rappelPersonneIssue, {
+      appelPrisAt: l.appelPrisAt,
+      repriseAt: l.repriseAt,
+    });
     return {
       recueLe: l.creeAt.toISOString(),
       avecCoordonnees,
+      masquee: masque,
       entreprise: s && !masque ? txt(s.companyName) : null,
       contact: s && !masque ? txt(decryptPii(s.contactName)) : null,
       telephone: !masque && s?.contactPhone ? txt(decryptPii(s.contactPhone)) : null,
       email: s && !masque ? txt(decryptPii(s.contactEmail)) : null,
-      ville: txt(d.ville),
+      // Texte libre du client : ni affichée ni exportée avant la prise, comme le reste.
+      ville: masque ? null : txt(d.ville),
       message: masque ? null : txt(d.message),
       rappelSouhaite: avecCoordonnees ? l.rappelSouhaite : false,
       rappelPersonneLe: iso(l.rappelPersonneAt),

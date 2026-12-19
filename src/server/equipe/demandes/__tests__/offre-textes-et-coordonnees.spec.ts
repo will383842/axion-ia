@@ -29,9 +29,9 @@ describe("textes de l'offre : la caducité n'est ni « sans conséquence » ni �
     });
   }
 
-  it("la FAQ de l'offre dans l'interrupteur renvoie à la règle commune de l'article 3.5", () => {
+  it("la FAQ de l'offre dans l'interrupteur dit que, l'heure limite passée, Axion-IA.com s'en occupe", () => {
     expect(lire("src/server/equipe/interrupteurs.ts")).toContain(
-      "selon la règle commune de l'article 3.5",
+      "une fois l'heure limite passée, Axion-IA.com s'en occupe",
     );
   });
 

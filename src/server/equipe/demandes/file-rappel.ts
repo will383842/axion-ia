@@ -80,6 +80,8 @@ function jourRelatif(fin: Date, maintenant: Date): string | null {
 }
 
 function motifAxion(l: LigneRappel, e: EntreeCarte): string {
+  if (l.regime === "appel_v4") return l.appelPrisAt ? "Appel pas fait" : "Appel non pris";
+  if (l.regime && l.regime !== "garde_v3") return "Demande à traiter";
   if (l.repriseMotif === "will") return "Repris en main par vous";
   if (l.repriseMotif === "sans_fenetre" || !l.fenetreRappelFinAt) {
     return `${e.prenom} n'a pas reçu les coordonnées`;
@@ -117,7 +119,12 @@ export function construireCarte(e: EntreeCarte, maintenant: Date): CarteRappel {
       etiquette = jour
         ? `À rappeler par ${e.prenom} · jusqu'à ${jour} ${hhMm(fin)}`
         : `À rappeler par ${e.prenom} · encore ${libelleDureeOuvree(s.minutesOuvreesRestantes ?? 0)}`;
-      gestes = { reprendre: true, joint: true, pasJoint: true };
+      // « Reprendre la main » refuse tout régime autre que vide ou garde_v3 (pas de fenêtre de la personne) : pas proposé.
+      gestes = {
+        reprendre: !(l.regime && l.regime !== "garde_v3"),
+        joint: true,
+        pasJoint: true,
+      };
       tri = fin.getTime();
       break;
     }
@@ -141,6 +148,8 @@ export function construireCarte(e: EntreeCarte, maintenant: Date): CarteRappel {
         if (l.rappelAxionAt) {
           duree = `en ${libelleDureeOuvree(minutesOuvreesEntre(debut, l.rappelAxionAt))}`;
         }
+      } else if (l.regime && l.regime !== "garde_v3") {
+        etiquette = `Appel fait par ${e.prenom}`;
       } else {
         etiquette = `Rappelé par ${e.prenom}`;
       }
@@ -221,6 +230,11 @@ export async function lireFileRappel(maintenant: Date, db: Db = prisma): Promise
         relancesMotif: true,
         calendlyEventId: true,
         issue: true,
+        regime: true,
+        appelPrisAt: true,
+        appelJusquAt: true,
+        appelEtat: true,
+        gardeJusquAt: true,
       },
       orderBy: { creeAt: "desc" },
       take: 500,
@@ -265,6 +279,11 @@ export async function lireFileRappel(maintenant: Date, db: Db = prisma): Promise
         relancesMotif: d.relancesMotif,
         calendlyEventId: d.calendlyEventId,
         issue: d.issue,
+        regime: d.regime,
+        appelPrisAt: d.appelPrisAt,
+        appelJusquAt: d.appelJusquAt,
+        appelEtat: d.appelEtat,
+        gardeJusquAt: d.gardeJusquAt,
       };
       return construireCarte(
         {

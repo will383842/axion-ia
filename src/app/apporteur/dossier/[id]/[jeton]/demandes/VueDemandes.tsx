@@ -93,7 +93,9 @@ function Carte({
     d.ligne.rappelPersonneAt === null &&
     d.ligne.rappelAxionAt === null &&
     etat.phase !== "termine" &&
-    !d.regimeOffre;
+    !d.regimeOffre &&
+    // Régime appel ou inconnu : ni « J'ai parlé » ni « J'ai essayé » (l'action les refuse aussi).
+    !d.ligne.regime;
   return (
     <li id={`demande-${d.id}`} className="bg-paper border-border rounded-2xl border p-4">
       <h2 className="font-serif text-[22px] font-medium">{entreprise}</h2>
@@ -153,7 +155,9 @@ export function VueDemandes({
   return (
     <div>
       <p className="text-[17px]">{T.enteteRecue}</p>
-      <p className="mt-2 text-[17px]">{T.enteteFenetre}</p>
+      <p className="mt-2 text-[17px]">
+        {demandes.some((d) => d.garde) ? T.enteteOffre : T.enteteFenetre}
+      </p>
       <p className="mt-2 text-[17px]">{T.entetePasObligation}</p>
       {demandes.length === 0 ? (
         <p className="bg-paper border-border mt-6 rounded-2xl border p-4 text-[17px]">{T.vide}</p>

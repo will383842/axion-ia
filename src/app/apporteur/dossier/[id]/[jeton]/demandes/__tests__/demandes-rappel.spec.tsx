@@ -96,9 +96,24 @@ describe("[DEM-1e] textes mot pour mot", () => {
       "Quand une entreprise écrit depuis votre page, sa demande arrive ici et vous recevez un e-mail.",
     );
     expect(t).toContain(
-      "Si vous le souhaitez, vous pouvez rappeler le client vous-même dans les 4 heures ouvrées qui suivent (du lundi au vendredi, de 9 h à 19 h). Ensuite, Axion-IA.com le rappelle.",
+      "Vous pouvez rappeler le client vous-même jusqu'à l'heure indiquée sur la demande. Ensuite, Axion-IA.com s'en occupe.",
     );
     expect(t).toContain("C'est une possibilité, pas une obligation : rien ne vous est demandé.");
+  });
+
+  it("en-tête selon le régime : avec garde = offre (bouton), sans garde = fenêtre de rappel", () => {
+    const garde = {
+      regime: "garde_v3",
+      gardeJusquAt: new Date("2026-12-07T17:00:00Z"),
+    } as unknown as NonNullable<DemandeEspace["garde"]>;
+    const avec = texte(rendu([demande({ garde })], MATIN));
+    expect(avec).toContain(
+      "Vous avez jusqu'à l'heure indiquée sur chaque demande pour la prendre : touchez « Je prends cette demande » et elle est pour vous. Après cette heure, Axion-IA.com s'en occupe.",
+    );
+    expect(avec).not.toContain("Vous pouvez rappeler le client vous-même jusqu'à l'heure indiquée");
+    const sans = texte(rendu([demande()], MATIN));
+    expect(sans).toContain("Vous pouvez rappeler le client vous-même jusqu'à l'heure indiquée");
+    expect(sans).not.toContain("touchez « Je prends cette demande »");
   });
 
   it("état vide", () => {
@@ -230,6 +245,22 @@ describe("« J'ai essayé, pas de réponse » : vue, hiérarchie, régime garde"
     expect(t).not.toContain("J'ai parlé au client");
     expect(t).not.toContain("J'ai essayé");
     expect(rendu([demande({ regimeOffre: true })], MATIN)).not.toContain("<form");
+  });
+
+  it.each(["appel_v4", "regime_futur"])(
+    "régime %s : ni « J'ai parlé » ni « J'ai essayé » sur l'ancienne vue",
+    (regime) => {
+      const html = rendu([demande({ ligne: ligne({ regime }) })], MATIN);
+      expect(texte(html)).not.toContain("J'ai parlé au client");
+      expect(texte(html)).not.toContain("J'ai essayé");
+      expect(html).not.toContain("<form");
+    },
+  );
+
+  it("régime vide : les deux boutons restent proposés", () => {
+    const t = texte(rendu([demande()], MATIN));
+    expect(t).toContain("J'ai parlé au client");
+    expect(t).toContain("J'ai essayé");
   });
 
   it("essai noté : la note (date et heure de Paris) remplace le bouton, « J'ai parlé » reste", () => {

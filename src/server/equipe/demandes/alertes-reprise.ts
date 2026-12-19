@@ -79,6 +79,11 @@ export async function passerAlertesDemandes(
         relancesMotif: true,
         calendlyEventId: true,
         issue: true,
+        regime: true,
+        appelPrisAt: true,
+        appelJusquAt: true,
+        appelEtat: true,
+        gardeJusquAt: true,
       },
       orderBy: { repriseAt: "asc" },
       take: LOT,
@@ -115,6 +120,11 @@ export async function passerAlertesDemandes(
           relancesMotif: l.relancesMotif,
           calendlyEventId: l.calendlyEventId,
           issue: l.issue,
+          regime: l.regime,
+          appelPrisAt: l.appelPrisAt,
+          appelJusquAt: l.appelJusquAt,
+          appelEtat: l.appelEtat,
+          gardeJusquAt: l.gardeJusquAt,
         };
         const phase = etatRappel(ligne, { emailNonRemis: false, prenom: "" }, maintenant).phase;
         if (phase !== "axion_maintenant" && phase !== "alerte") continue;

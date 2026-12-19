@@ -1341,18 +1341,10 @@ async function executePublishPipeline(
 
     const cityPaths: string[] = [];
     if (mentionedCities.length > 0) {
-      const { getVille } = await import("@/content/villes");
-      for (const citySlug of mentionedCities) {
-        const ville = getVille(citySlug);
-        if (!ville) continue;
-        cityPaths.push(
-          `/fr/implantations/${ville.region}/${ville.slug}`,
-          `/fr/audit/par-ville/${ville.slug}`,
-          `/fr/interventions/par-ville/${ville.slug}`,
-          `/fr/implementation/par-ville/${ville.slug}`,
-          `/fr/un-a-un/par-ville/${ville.slug}`,
-        );
-      }
+      // Garde mémoire (worker limité à 1 Go) : le helper lit `@/content/villes/core`
+      // (champs structurels), pas les ~24 Mo de textes de `@/content/villes`.
+      const { cheminsRevalidationVilles } = await import("@/server/queue/lib/chemins-villes");
+      cityPaths.push(...cheminsRevalidationVilles(mentionedCities));
     }
 
     // Fix 2026-08-15 (D8 audit e2e) — chemin CANONIQUE de l'article via
