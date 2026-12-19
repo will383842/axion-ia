@@ -62,12 +62,16 @@ export function urlUnsplashLargeur(url: string, largeur: number, qualite = 75): 
   if (!estUrlPhotoUnsplash(url)) return url;
   const u = new URL(url.trim());
   const w = Math.max(100, Math.min(2400, Math.round(largeur)));
-  u.searchParams.set("w", String(w));
-  u.searchParams.set("q", String(qualite));
-  u.searchParams.set("fm", "jpg");
-  u.searchParams.set("fit", "max");
-  u.searchParams.delete("auto");
-  u.searchParams.delete("h");
+  // Paramètres d'origine, sauf ceux que l'on fixe ici (`auto` et `h` retirés, jamais d'en-tête Accept).
+  const fixes = new Set(["w", "q", "fm", "fit", "auto", "h"]);
+  const garde = [...u.searchParams.entries()].filter(([cle]) => !fixes.has(cle));
+  u.search = new URLSearchParams([
+    ...garde,
+    ["w", String(w)],
+    ["q", String(qualite)],
+    ["fm", "jpg"],
+    ["fit", "max"],
+  ]).toString();
   return u.toString();
 }
 
