@@ -26,7 +26,8 @@ import {
 import { optionAppelOccupe, type DbOptionAppel } from "./option-appel";
 import { lireReservations, tableAbsente, type Reservation } from "./reservation-presentation";
 
-type Db = Pick<typeof prisma, "presentationEntreprise"> &
+// `teamMemberDemande` est EXIGÉ : sans lui la garde de l'option d'appel ne lirait rien et rendrait « libre » en silence.
+type Db = Pick<typeof prisma, "presentationEntreprise" | "teamMemberDemande"> &
   Partial<Pick<typeof prisma, "presentationEtablissement" | "presentationReservation">>;
 
 /**
@@ -173,7 +174,10 @@ export async function perimetreOccupeParPresentation(
   });
   const manquantes = autres.filter((a) => a.statut === "reservee" && !reservations.has(a.id));
   if (manquantes.length > 0) {
-    for (const [k, v] of await lireReservations(manquantes.map((a) => a.id)))
+    for (const [k, v] of await lireReservations(
+      manquantes.map((a) => a.id),
+      clientReservations(db),
+    ))
       reservations.set(k, v);
   }
   return autres.some((a) =>

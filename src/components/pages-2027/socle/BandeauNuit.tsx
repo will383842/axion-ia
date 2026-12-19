@@ -29,7 +29,7 @@ export function BandeauNuit({
 }) {
   return (
     <section id={id} aria-labelledby={etiquette} className="p27-nuit">
-      <div className={`p27-in p27-nuit-in${visuel ? "p27-nuit-in--vis" : ""}`}>
+      <div className={visuel ? "p27-in p27-nuit-in p27-nuit-in--vis" : "p27-in p27-nuit-in"}>
         <div className="p27-nuit-t">
           <Titre niveau={2} id={etiquette} large texte={titre} />
           {appui ? <p className="p27-nuit-st">{appui}</p> : null}

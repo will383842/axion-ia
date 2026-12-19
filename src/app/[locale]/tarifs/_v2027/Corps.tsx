@@ -166,7 +166,7 @@ export function CorpsTarifs2027() {
             </h1>
             <p className="appui">{APPUI}</p>
             <div className="hero-act">
-              <BoutonAppel depuis="tarifs-hero" classe="btn-p" fleche={<Fleche />} />
+              <BoutonAppel depuis="tarifs-hero" classe="btn-p p27-btn" fleche={<Fleche />} />
               <p className="micro">{MICRO_APPEL}</p>
             </div>
             <details className="plie pl-bref">
@@ -249,7 +249,12 @@ export function CorpsTarifs2027() {
           </div>
           <div className="b12-l">
             <div className="qs" id="faq-tarifs">
-              <input type="checkbox" id="faq-plus" className="plus-c" />
+              <input
+                type="checkbox"
+                id="faq-plus"
+                className="plus-c"
+                aria-label="Afficher toutes les questions"
+              />
               {FAQ.map((x) => (
                 <details key={x.q} name="faq">
                   <summary>
@@ -277,11 +282,11 @@ export function CorpsTarifs2027() {
       <section className="nuit fin-c t-fin" id="appel-final" aria-labelledby="t-final">
         <div className="in c-flex">
           <div className="fc-t">
-            <p className="h2" id="t-final">
+            <h2 className="h2" id="t-final">
               <Accent t={APPEL_FINAL.titre} />
-            </p>
+            </h2>
             <div className="actions">
-              <BoutonAppel depuis="tarifs-fin" classe="btn-p" fleche={<Fleche />} />
+              <BoutonAppel depuis="tarifs-fin" classe="btn-p p27-btn" fleche={<Fleche />} />
               <Link className="l lien-f" href={`/fr${APPEL_FINAL.ecrire.href}`} prefetch={false}>
                 {APPEL_FINAL.ecrire.libelle}
               </Link>
