@@ -32,7 +32,7 @@ import {
 import { prisma } from "@/lib/prisma";
 import { decryptPii, encryptPii } from "@/lib/pii-crypto";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
-import { normaliserTelephone } from "@/lib/telephone";
+import { recouperApporteur } from "@/server/equipe/demandes/recoupement-apporteur";
 import type { Prisma, StatutPresentation } from "../../../prisma/generated/client";
 import {
   apresDateCroissante,
@@ -283,14 +283,41 @@ export function estCoordonneeDeLApporteur(
   apporteur: { emailHash: string | null; telephone: string | null },
 ): boolean {
   // Par empreinte (HMAC normalisé, comme l'index de recherche) : pas de déchiffrement de l'e-mail.
-  const miens = hashEmailForLookup(s.personneEmail);
-  if (miens && apporteur.emailHash && miens === apporteur.emailHash) return true;
-  const tel = (v: string | null | undefined) => {
-    const t = (v ?? "").trim();
-    return t ? normaliserTelephone(t) : "";
-  };
-  const sienT = tel(decryptPii(apporteur.telephone));
-  return !!sienT && sienT === tel(s.personneTelephone);
+  return (
+    recouperApporteur({
+      apporteur: {
+        emailHash: apporteur.emailHash,
+        telephone: decryptPii(apporteur.telephone),
+        siren: null,
+      },
+      presentee: {
+        emailHash: hashEmailForLookup(s.personneEmail),
+        telephone: s.personneTelephone,
+        siren: null,
+      },
+    }).certain.length > 0
+  );
+}
+
+/**
+ * Même SIREN que l'entreprise de l'apporteur (SIREN lu côté serveur sur sa fiche, jamais dans le formulaire).
+ * Trace interne par code seulement : aucun numéro, aucune donnée de personne.
+ */
+export function estEntrepriseDeLApporteur(
+  apporteur: { siren: string | null },
+  siret: string,
+): boolean {
+  try {
+    const r = recouperApporteur({
+      apporteur: { emailHash: null, telephone: null, siren: apporteur.siren },
+      presentee: { emailHash: null, telephone: null, siren: siret },
+    });
+    if (!r.certain.includes("meme-siren")) return false;
+    signalerErreurReseau("coherence meme-siren", new Error("meme-siren"));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -382,7 +409,13 @@ export async function creerPresentation(
   const recueAt = maintenant;
   const apporteur = await prisma.apporteurReseau.findUnique({
     where: { id: s.apporteurId },
-    select: { statut: true, signatureApporteur: true, emailHash: true, telephone: true },
+    select: {
+      statut: true,
+      signatureApporteur: true,
+      emailHash: true,
+      telephone: true,
+      siren: true,
+    },
   });
   if (!apporteur || apporteur.statut !== "signe") {
     return { ok: false, message: "Choisissez un apporteur dont le contrat est signé." };
@@ -397,6 +430,11 @@ export async function creerPresentation(
   // Anti-abus (2026-12) : on ne présente pas l'apporteur lui-même. E-mail (minuscules) ou téléphone
   // (forme normalisée) de la personne identiques à ceux de l'apporteur : refus, avant toute écriture.
   if (estCoordonneeDeLApporteur(s, apporteur)) {
+    return { ok: false, message: MESSAGE_COORDONNEES_APPORTEUR, refus: "coordonnees_apporteur" };
+  }
+  // Même sortie, même message neutre : l'entreprise présentée est celle de l'apporteur (SIREN de sa fiche,
+  // SIRET d'un autre établissement compris). Avant toute écriture et toute lecture du registre.
+  if (estEntrepriseDeLApporteur(apporteur, siret)) {
     return { ok: false, message: MESSAGE_COORDONNEES_APPORTEUR, refus: "coordonnees_apporteur" };
   }
   // Une seule lecture du registre public par création (plan T2) : nom si champ vide, ville, état.
