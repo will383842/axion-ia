@@ -37,6 +37,12 @@ vi.mock("@/features/apporteurs-reseau/registre-presentation", () => ({
 vi.mock("@/features/apporteurs-reseau/annuaire", () => ({
   lireEtablissementParSiret: async () => ({ ok: false }),
 }));
+// L'alerte « état au registre inconnu » est observée, jamais envoyée.
+const alerteRegistre = vi.hoisted(() => vi.fn(async (_e: unknown) => "envoye" as const));
+vi.mock("@/features/apporteurs-reseau/alerte-telegram", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/apporteurs-reseau/alerte-telegram")>()),
+  alerterRegistreApporteurInconnu: alerteRegistre,
+}));
 
 describe.skipIf(!jetable)("réception appel_v4 sur Postgres réel", () => {
   let prisma: typeof import("@/lib/prisma").prisma;
@@ -201,6 +207,7 @@ describe.skipIf(!jetable)("réception appel_v4 sur Postgres réel", () => {
       frais(),
     ];
     await interrupteur(true);
+    alerteRegistre.mockClear();
   });
 
   afterAll(async () => {
@@ -209,6 +216,9 @@ describe.skipIf(!jetable)("réception appel_v4 sur Postgres réel", () => {
     await prisma.teamMemberEvent.deleteMany({ where: { memberId: { in: members } } });
     await prisma.teamMember.deleteMany({ where: { id: { in: members } } });
     await prisma.apporteurAvenant.deleteMany({ where: { apporteurId: { in: apporteurs } } });
+    await prisma.apporteurControleRegistre.deleteMany({
+      where: { apporteurId: { in: apporteurs } },
+    });
     await prisma.apporteurReseau.deleteMany({ where: { id: { in: apporteurs } } });
     await prisma.priseEnChargeSociete.deleteMany({
       where: { siren: { in: tousSirens } },
@@ -392,6 +402,69 @@ describe.skipIf(!jetable)("réception appel_v4 sur Postgres réel", () => {
       expect(l.gardeJusquAt).toBeNull();
       expect(l.repriseAt).toBeInstanceOf(Date);
       expect(await prisma.priseEnChargeSociete.count({ where: { siren: S8 } })).toBe(0);
+    });
+
+    describe("état de l'entreprise de l'apporteur, lu dans le contrôle du registre déjà enregistré", () => {
+      async function apporteurAuRegistre(etat: "active" | "fermee" | "introuvable" | null) {
+        const id = await apporteurAvecSiren(SIREN_APPORTEUR);
+        if (etat) {
+          const t = new Date("2026-12-10T08:00:00.000Z");
+          await prisma.apporteurControleRegistre.create({
+            data: { apporteurId: id, dernierControleAt: t, etat, etatDepuis: t },
+          });
+        }
+        return id;
+      }
+
+      it("inactive connue (« fermee ») : aucune offre, demande rendue à l'équipe (appel_sans_offre), aucune alerte", async () => {
+        const a = await apporteurAuRegistre("fermee");
+        const r = await recevoir({ siren: S1, siret: `${S1}00011`, apporteurId: a });
+        expect(r.issue.statut).toBe("prise_en_charge");
+        const l = await ligne(r.id);
+        expect(l.repriseMotif).toBe("appel_sans_offre");
+        expect(l.gardeJusquAt).toBeNull();
+        expect(l.repriseAt).toBeInstanceOf(Date);
+        expect(await prisma.priseEnChargeSociete.count({ where: { siren: S1 } })).toBe(0);
+        expect(alerteRegistre).not.toHaveBeenCalled();
+      });
+
+      it("active connue : l'offre est posée, aucune alerte", async () => {
+        const a = await apporteurAuRegistre("active");
+        const r = await recevoir({ siren: S2, siret: `${S2}00011`, apporteurId: a });
+        expect(r.issue.statut).toBe("garde");
+        expect((await ligne(r.id)).gardeJusquAt).toBeInstanceOf(Date);
+        expect(alerteRegistre).not.toHaveBeenCalled();
+      });
+
+      it("aucun contrôle enregistré : l'offre est posée, puis l'équipe est alertée (lien console, aucun nom)", async () => {
+        const a = await apporteurAuRegistre(null);
+        const r = await recevoir({ siren: S3, siret: `${S3}00011`, apporteurId: a });
+        expect(r.issue.statut).toBe("garde");
+        expect((await ligne(r.id)).gardeJusquAt).toBeInstanceOf(Date);
+        expect(alerteRegistre).toHaveBeenCalledTimes(1);
+        const e = alerteRegistre.mock.calls[0]![0] as { apporteurId: string; lienConsole: string };
+        expect(e.apporteurId).toBe(a);
+        expect(e.lienConsole).toContain(`apporteurs/${a}`);
+      });
+
+      it("« introuvable » vaut inconnu : l'offre est posée et l'équipe alertée", async () => {
+        const a = await apporteurAuRegistre("introuvable");
+        const r = await recevoir({ siren: S4, siret: `${S4}00011`, apporteurId: a });
+        expect(r.issue.statut).toBe("garde");
+        expect(alerteRegistre).toHaveBeenCalledTimes(1);
+      });
+
+      it("entreprise occupée et état inconnu : rendue à l'équipe, aucune alerte de registre (rien n'a été proposé)", async () => {
+        const lui = await apporteurAuRegistre(null);
+        // Même SIREN que l'apporteur : jamais proposée.
+        const r = await recevoir({
+          siren: SIREN_APPORTEUR,
+          siret: `${SIREN_APPORTEUR}00017`,
+          apporteurId: lui,
+        });
+        expect(r.issue.statut).toBe("prise_en_charge");
+        expect(alerteRegistre).not.toHaveBeenCalled();
+      });
     });
 
     it("la trace de la reprise porte le vrai motif (occupee_a_reception, appel_sans_offre)", async () => {

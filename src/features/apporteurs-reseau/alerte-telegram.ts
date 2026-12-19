@@ -72,6 +72,23 @@ async function alerter(
 }
 
 /**
+ * Une demande `appel_v4` vient d'être proposée à un apporteur dont l'état au registre public n'est pas connu (aucun
+ * contrôle enregistré, ou un contrôle « introuvable ») : l'équipe vérifie. Salon « Apporteurs » ; une alerte par
+ * apporteur pour la durée de la déduplication. 🔴 Aucune donnée personnelle : le lien de la console seulement.
+ */
+export function alerterRegistreApporteurInconnu(e: {
+  apporteurId: string;
+  lienConsole: string;
+}): Promise<Statut> {
+  return alerter(
+    `appel-registre-inconnu-${e.apporteurId}`,
+    `🔎 Une demande a été proposée à un apporteur dont l'état au registre public n'est pas connu : à vérifier. ${e.lienConsole}`,
+    "appel-registre-inconnu",
+    "apporteurs",
+  );
+}
+
+/**
  * Une demande venue de la page d'un collaborateur est en base (Submission) mais sa ligne
  * `team_member_demandes` n'a pas pu être écrite : à rattraper à la main.
  * Salon « Incidents » ; 🔴 aucune donnée personnelle, l'identifiant de la Submission seulement.

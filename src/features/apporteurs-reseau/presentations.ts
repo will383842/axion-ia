@@ -122,7 +122,12 @@ import {
 
 // ── Signalements avant de répondre ───────────────────────────────────────
 
-export { devisSigneNonFacture, lireSignalements, nomComplet } from "./signalements-presentation";
+export {
+  devisSigneNonFacture,
+  lireSignalements,
+  nomComplet,
+  signalementDejaConnue,
+} from "./signalements-presentation";
 export type { Signalement } from "./signalements-presentation";
 import { nomComplet, type Signalement } from "./signalements-presentation";
 
@@ -140,6 +145,25 @@ function suffixePosterieur(d: Date | undefined): string {
   return ` — postérieur à la transmission du ${jj} : inopposable (avenant Demandes reçues par votre page)`;
 }
 
+/** « Demande reçue le 12 décembre 2026 à 9 h 30 », heure de Paris. */
+export function demandeRecueLe(d: Date): string {
+  const o: Record<string, string> = {};
+  for (const p of new Intl.DateTimeFormat("fr-FR", {
+    timeZone: "Europe/Paris",
+    hour: "numeric",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(d))
+    o[p.type] = p.value;
+  const heure = `${Number(o["hour"])} h${o["minute"] === "00" ? "" : ` ${o["minute"]}`}`;
+  return `Demande reçue le ${dateCourte(d)} à ${heure}`;
+}
+
+/** Réception `appel_v4` : l'élément est postérieur, l'équipe juge (jamais « déjà connue » d'office). */
+function suffixeReception(d: Date): string {
+  return ` — postérieur à la demande, à juger. ${demandeRecueLe(d)}`;
+}
+
 export function libelleSignalement(s: Signalement): string {
   switch (s.type) {
     case "deja_presentee":
@@ -147,10 +171,15 @@ export function libelleSignalement(s: Signalement): string {
         ? `Déjà présentée par ${s.apporteur} (en attente de réponse)`
         : `Déjà présentée par ${s.apporteur}, protégée${s.jusquAu ? ` jusqu'au ${dateCourte(s.jusquAu)}` : ""}`;
     case "facture_recente":
+      if (s.demandeRecueLe)
+        return `${s.nombre} facture(s) émise(s)${suffixeReception(s.demandeRecueLe)}`;
       return `Déjà cliente : ${s.nombre} facture(s) ces 24 derniers mois${suffixePosterieur(s.posterieureA)}`;
     case "devis_recent":
+      if (s.demandeRecueLe) return `${s.nombre} devis émis${suffixeReception(s.demandeRecueLe)}`;
       return `${s.nombre} devis émis ces 6 derniers mois${suffixePosterieur(s.posterieurA)}`;
     case "devis_signe_non_facture":
+      if (s.demandeRecueLe)
+        return `${s.nombre} devis signé(s) pas encore entièrement facturé(s)${suffixeReception(s.demandeRecueLe)}`;
       return `${s.nombre} devis signé(s) pas encore entièrement facturé(s)`;
   }
 }
