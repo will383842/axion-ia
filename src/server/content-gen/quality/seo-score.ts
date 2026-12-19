@@ -65,6 +65,8 @@ export interface SeoScoreInput {
    */
   readonly hasPageH1?: boolean;
   readonly primaryKeyword?: string;
+  /** Articles de blog seulement : 1 occurrence du mot-clé dans le corps suffit (sinon 3). */
+  readonly motCleNaturel?: boolean;
   readonly searchIntent?: SearchIntent;
   /** Type de contenu pour ajuster seuils (article/guide). */
   readonly contentKind?: "article" | "guide" | "landing" | "faq" | "comparison" | "news";
@@ -147,6 +149,7 @@ function scorePrimaryKeyword(
   title: string,
   primaryKeyword: string | undefined,
   hasPageH1?: boolean,
+  motCleNaturel?: boolean,
 ): { got: number; reason?: string } {
   if (!primaryKeyword) return { got: 0, reason: "primaryKeyword absent" };
   const kw = primaryKeyword.toLowerCase();
@@ -160,7 +163,9 @@ function scorePrimaryKeyword(
   let score = 0;
   if (inTitle) score += 4;
   if (inH1) score += 4;
-  if (bodyMatches >= 3) score += 4;
+  // R3 : articles de blog seulement (motCleNaturel) : le mot-clé apparaît naturellement, une
+  // occurrence suffit. Les autres types gardent 3 occurrences.
+  if (bodyMatches >= (motCleNaturel ? 1 : 3)) score += 4;
   return {
     got: Math.min(12, score),
     reason: `KW '${kw}' title=${inTitle} h1=${inH1} body=${bodyMatches}×`,
@@ -367,7 +372,13 @@ export function computeSeoScore(
     {
       criterion: "Primary KW title+H1+body",
       max: 12,
-      ...scorePrimaryKeyword(input.bodyText, input.title, input.primaryKeyword, input.hasPageH1),
+      ...scorePrimaryKeyword(
+        input.bodyText,
+        input.title,
+        input.primaryKeyword,
+        input.hasPageH1,
+        input.motCleNaturel,
+      ),
     },
     { criterion: "Direct answer 40-60 mots", max: 8, ...scoreDirectAnswer(input.directAnswer) },
     { criterion: "FAQ 4+", max: 8, ...scoreFaq(input.faqCount) },
