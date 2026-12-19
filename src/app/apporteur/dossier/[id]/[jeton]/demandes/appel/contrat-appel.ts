@@ -65,7 +65,13 @@ export interface AppelEspace {
   messageClientAt: Date | null;
   rendezVousAt: Date | null;
   contact: ContactAppel | null;
+  /** Un contact est déjà noté sans que le journal ait pu le dire : la carte reste neutre (« C'est noté »). */
+  contactNote?: boolean;
 }
+
+/** Natures lues dans le journal `TeamMemberDemandeAppel` (colonne `nature`, valeur fermée tenue par le code : les deux gestes). */
+export const NATURES_JOURNAL = ["essai", "contact"] as const;
+export type NatureJournal = (typeof NATURES_JOURNAL)[number];
 
 /** Ce qu'une action a fait : à afficher en bandeau. */
 export const CODES_FAIT = ["pris", "essai", "contact", "message", "deja"] as const;

@@ -1,6 +1,7 @@
 // [DEM-1e] Ce que la rubrique « Demandes reçues » lit : des faits, jamais une mesure de la personne.
 import type { LigneRappel } from "@/lib/equipe/etat-rappel";
 
+import type { AppelEspace } from "./appel/contrat-appel";
 import type { GardeEspace } from "./garde-vue";
 
 export interface DemandeEspace {
@@ -27,6 +28,11 @@ export interface DemandeEspace {
    * interrupteur éteint, seulement pour les demandes du régime (une offre déjà posée reste prenable, décision A).
    */
   garde?: GardeEspace | null;
+  /**
+   * Carte « appel réel » : renseignée pour les seules demandes du régime « appel_v4 ». Absent = ancien affichage, octet pour octet.
+   * Ses coordonnées suivent exactement les champs à plat ci-dessus (nom, téléphone, e-mail, message, ville).
+   */
+  appel?: AppelEspace | undefined;
 }
 
 /** Pour l'accueil : un lien et un encart neutre, jamais un nombre. */

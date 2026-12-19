@@ -52,6 +52,7 @@ interface CategoryItem {
   readonly route: "blog" | "actualites" | "guides";
   readonly featuredImage: string | null;
   readonly featuredImageAlt: string | null;
+  readonly photographerName?: string | null;
 }
 
 export async function generateStaticParams() {
@@ -306,6 +307,7 @@ export default async function BlogCategoryPage({ params }: Props) {
                   author={featured.author}
                   imageUrl={featured.featuredImage}
                   imageAlt={featured.featuredImageAlt}
+                  photographerName={featured.photographerName ?? null}
                   locale={loc}
                   priority
                   featured
@@ -336,6 +338,7 @@ export default async function BlogCategoryPage({ params }: Props) {
                   route: p.route,
                   featuredImage: p.featuredImage,
                   featuredImageAlt: p.featuredImageAlt,
+                  photographerName: p.photographerName ?? null,
                 }))}
               />
             ) : (

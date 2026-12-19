@@ -85,13 +85,22 @@ export function Cachés({
   demandeId,
   cleEnvoi,
   prolongationsVues,
+  dossier,
 }: {
   demandeId: string;
   cleEnvoi: string;
   prolongationsVues?: number;
+  /** Le dossier et son lien : l'action les relit pour retrouver la personne (jamais l'identité du formulaire). */
+  dossier?: { id: string; jeton: string } | undefined;
 }) {
   return (
     <>
+      {dossier ? (
+        <>
+          <input type="hidden" name="id" value={dossier.id} />
+          <input type="hidden" name="jeton" value={dossier.jeton} />
+        </>
+      ) : null}
       <input type="hidden" name="demandeId" value={demandeId} />
       <input type="hidden" name="cleEnvoi" value={cleEnvoi} />
       {prolongationsVues !== undefined ? (

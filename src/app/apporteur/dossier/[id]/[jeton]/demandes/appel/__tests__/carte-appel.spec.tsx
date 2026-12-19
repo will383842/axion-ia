@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => {} }) }));
 
 import { INTERDITS_V10_TEXTES } from "../../../_v10/__tests__/interdits";
-import { vueCarteAppel } from "../appel-vue";
+import { bandeauResultat, numeroGroupe, vueCarteAppel } from "../appel-vue";
 import { CarteAppel } from "../CarteAppel";
 import { CODES_REFUS, type AppelEspace, type ResultatCarte } from "../contrat-appel";
 import { FeuilleContact } from "../FeuilleContact";
@@ -57,7 +57,13 @@ describe("carte appel : chaque état", () => {
     const h = rendu(CAS_APPEL.offre);
     expect(h).toContain("Demande reçue le 19/12 à 10 h 05");
     expect(h).toContain('id="demande-d1"');
-    for (const m of [MARQUEURS.entreprise, MARQUEURS.ville, MARQUEURS.message, MARQUEURS.telephone])
+    for (const m of [
+      MARQUEURS.entreprise,
+      MARQUEURS.ville,
+      MARQUEURS.message,
+      MARQUEURS.telephone,
+      numeroGroupe(MARQUEURS.telephone),
+    ])
       expect(h).not.toContain(m);
   });
 
@@ -95,7 +101,8 @@ describe("carte appel : chaque état", () => {
     expect(h).toContain("ESSAI-X");
     expect(h).not.toContain("PRENDRE-X");
     expect(h).toContain('href="tel:0600000000"');
-    expect(h).toContain("Appeler 0600000000");
+    expect(h).toContain("Appeler 06 00 00 00 00"); // groupé par deux à l'écran, le lien tel: reste net
+    expect(h).toContain("Son message : ");
     expect(plein(h)).toBe(1);
   });
 
@@ -210,6 +217,7 @@ describe("carte appel : l'heure (1 ms avant, pile, après)", () => {
       expect(plein(pile)).toBe(0);
       expect(pile).toContain("Trop tard");
       expect(pile).not.toContain(MARQUEURS.telephone);
+      expect(pile).not.toContain(numeroGroupe(MARQUEURS.telephone));
       expect(plein(rendu(appel, { maintenant: ms(fin, -1) }))).toBe(1);
     });
   }
@@ -235,7 +243,7 @@ describe("carte appel : boutons", () => {
       expect(h, k).not.toContain("-X");
       expect(h, k).not.toContain("tel:");
     }
-    expect(rendu(CAS_APPEL.pris, { peutAgir: false })).toContain(MARQUEURS.telephone);
+    expect(rendu(CAS_APPEL.pris, { peutAgir: false })).toContain(numeroGroupe(MARQUEURS.telephone));
   });
   it("sans emplacement fourni : aucun bouton", () => {
     const h = renderToStaticMarkup(
@@ -263,9 +271,8 @@ describe("carte appel : coordonnées masquées", () => {
     for (const k of CLES_CAS) {
       const h = rendu(CAS_APPEL[k]);
       const etat = ETAT_DE_CAS[k];
-      // Contact : coordonnées seulement tant qu'une réservation lisible court (sans fin lisible : masquées).
-      const visibles =
-        etat === "pris" || etat === "essai" || (etat === "contact" && k === "contact_reservee");
+      // Contact : la carte montre ce que la construction lui donne (règle unique `coordonneesMasquees`).
+      const visibles = etat === "pris" || etat === "essai" || etat === "contact";
       expect(vueCarteAppel(CAS_APPEL[k], MAINTENANT, true).coordonnees !== null, `vue ${k}`).toBe(
         visibles,
       );
@@ -277,8 +284,12 @@ describe("carte appel : coordonnées masquées", () => {
         MARQUEURS.ville,
         MARQUEURS.message,
       ]) {
-        if (visibles) expect(h, `${k} ${m}`).toContain(m);
-        else expect(h, `${k} ${m}`).not.toContain(m);
+        const lu = m === MARQUEURS.telephone ? numeroGroupe(m) : m;
+        if (visibles) expect(h, `${k} ${m}`).toContain(lu);
+        else {
+          expect(h, `${k} ${m}`).not.toContain(m);
+          expect(h, `${k} ${m}`).not.toContain(lu);
+        }
       }
     }
   });
@@ -500,34 +511,12 @@ describe("carte appel : corrections de relecture", () => {
     expect(src).toMatch(/lienEcrire: string;/);
   });
 
-  it("C5 : à l'état contact, les coordonnées partent à l'heure pile de reserveeJusqua", () => {
-    const fin = new Date("2027-02-17T10:00:00Z");
-    const cas = (suite: "reservee" | "fiche_a_completer") => ({
-      ...CAS_APPEL.contact_reservee,
-      contact: { faitAt: CAS_APPEL.contact_reservee.contact!.faitAt, reserveeJusqua: fin, suite },
-    });
-    const avant = rendu(cas("reservee"), { maintenant: ms(fin, -1) });
-    expect(avant).toContain(MARQUEURS.entreprise);
-    for (const delta of [0, 1, 3_600_000]) {
-      const h = rendu(cas("reservee"), { maintenant: ms(fin, delta) });
-      expect(h, `+${delta}`).not.toContain(MARQUEURS.entreprise);
-      expect(h, `+${delta}`).not.toContain(MARQUEURS.email);
-      expect(rendu(cas("fiche_a_completer"), { maintenant: ms(fin, delta) })).not.toContain(
-        MARQUEURS.entreprise,
-      );
-    }
-  });
-
-  it("C5 bis : à l'état contact, fin de réservation absente ou invalide : coordonnées masquées", () => {
-    const base = CAS_APPEL.contact_reservee;
-    const faitAt = base.contact!.faitAt;
-    for (const reserveeJusqua of [null, new Date("pas une date")]) {
-      for (const suite of ["reservee", "fiche_a_completer", "a_trancher"] as const) {
-        const h = rendu({ ...base, contact: { faitAt, reserveeJusqua, suite } });
-        expect(h, `${suite}`).not.toContain(MARQUEURS.entreprise);
-        expect(h, `${suite}`).not.toContain(MARQUEURS.email);
-      }
-    }
+  it("C5 : à l'état contact, la carte montre les coordonnées qu'on lui donne (la règle unique est appliquée à la construction), jamais d'autres", () => {
+    const avec = rendu(CAS_APPEL.contact_fiche);
+    expect(avec).toContain(MARQUEURS.entreprise);
+    const sans = rendu({ ...CAS_APPEL.contact_fiche, coordonnees: null });
+    expect(sans).not.toContain(MARQUEURS.entreprise);
+    expect(sans).not.toContain(MARQUEURS.email);
   });
 
   it("C4 : chaque a, button, summary et label de la carte et des trois feuilles porte une hauteur minimale d'au moins 48 px (min-h-[48px])", () => {
@@ -564,5 +553,25 @@ describe("carte appel : corrections de relecture", () => {
         expect(Number(h48?.[1] ?? 0), m[0]).toBeGreaterThanOrEqual(48);
       }
     expect(vus).toBeGreaterThan(40);
+  });
+});
+
+describe("carte appel : minute de la limite du 1er essai (même règle que le moteur)", () => {
+  const LIMITE = new Date("2026-12-19T17:00:00Z"); // 18 h 00 min 00 s à Paris
+  const essaiA = avec({
+    etat: "essai",
+    prolongations: 1,
+    finInitiale: LIMITE,
+    fin: ms(LIMITE, 24 * 3_600_000),
+  });
+  it("18:00:20 : lien « 2e essai » fermé ; 18:01:00 : ouvert", () => {
+    expect(vueCarteAppel(essaiA, ms(LIMITE, 20_000), true).lien.essai).toBe(false);
+    expect(vueCarteAppel(essaiA, ms(LIMITE, 59_999), true).lien.essai).toBe(false);
+    expect(vueCarteAppel(essaiA, ms(LIMITE, 60_000), true).lien.essai).toBe(true);
+  });
+  it("le refus essai_trop_tot s'affiche aussi quand l'écran est déjà en premier_apres", () => {
+    const v = vueCarteAppel(essaiA, ms(LIMITE, 90_000), true);
+    expect(v.essai).toBe("premier_apres");
+    expect(bandeauResultat({ refus: "essai_trop_tot" } as ResultatCarte, v)).not.toBeNull();
   });
 });
