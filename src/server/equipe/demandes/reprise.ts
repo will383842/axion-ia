@@ -63,6 +63,10 @@ export async function passerRepriseDemandes(
       return { reprises: 0 };
     }
 
+    // Deux horloges, jamais sur la même demande : ici la fenêtre INTERNE de 240 min ouvrées (`fenetreRappelFinAt`,
+    // posée seulement hors régime garde, cf. `informer.ts`). Une demande sous régime garde n'a PAS de fenêtre écrite
+    // (nulle, donc exclue du filtre `lte`) : la Société ne la reprend qu'à l'heure limite de l'offre (18 h / 11 h),
+    // par `passerGardes` (motif `garde_echue`).
     // 1. Échéances passées : la reprise date de la fin de fenêtre, pas de l'heure du passage.
     const echues = await db.teamMemberDemande.findMany({
       where: {

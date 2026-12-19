@@ -3,6 +3,7 @@ import {
   chapoDeRepli,
   compterMotsTexte,
   nomDeDomaine,
+  titreSourceLisible,
   unSeulBlocSources,
 } from "./sources-et-chapo";
 
@@ -30,6 +31,29 @@ describe("unSeulBlocSources", () => {
   it("ne touche pas un corps sans section", () => {
     expect(unSeulBlocSources("<p>a</p>", true)).toBe("<p>a</p>");
     expect(unSeulBlocSources("<p>a</p>", false)).toBe("<p>a</p>");
+  });
+});
+
+describe("titreSourceLisible / rendu des titres", () => {
+  it("retire les astérisques Markdown", () => {
+    expect(titreSourceLisible("**Le fil d'actualités FC**", "https://x.fr/")).toBe(
+      "Le fil d'actualités FC",
+    );
+  });
+  it("remplace une URL brute ou un titre vide par le domaine", () => {
+    expect(titreSourceLisible("https://www.cnil.fr/fr/ia", "https://www.cnil.fr/fr/ia")).toBe(
+      "cnil.fr",
+    );
+    expect(titreSourceLisible("", "https://www.insee.fr/a")).toBe("insee.fr");
+  });
+  it("nettoie les corps déjà en base", () => {
+    const html =
+      '<section id="sources-axion"><h2>Sources</h2><ul>' +
+      '<li><a href="https://www.francecompetences.fr/actualites/">**Le fil d\'actualités FC**</a></li>' +
+      "</ul></section>";
+    const out = unSeulBlocSources(html, false);
+    expect(out).not.toContain("**");
+    expect(out).toContain(">Le fil d'actualités FC</a>");
   });
 });
 

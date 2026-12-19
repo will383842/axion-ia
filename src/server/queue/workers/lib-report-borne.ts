@@ -1,5 +1,6 @@
 import type { Job } from "bullmq";
 import { prisma } from "@/lib/prisma";
+import { rendreFicheSansEchec } from "@/server/content-gen/quality/demande-humaine-io";
 import { alertReportsMax } from "@/server/content-gen/shared/content-gen-alerts";
 import { prochainMatinParis } from "@/server/content-gen/chaine/branchement/execution-io";
 import {
@@ -53,6 +54,8 @@ export async function reporterBorne(
       },
     });
     if (r.count === 0) return;
+    // Statut final `cancelled` : un texte à corriger ne reste pas bloqué en `needs_edits`.
+    await rendreFicheSansEchec(p.contentGenJobId);
     await p.apresArret?.().catch(() => undefined);
     void alertReportsMax(p.contentType, p.campaignId, p.motif, decision.reports).catch(
       () => undefined,
