@@ -68,6 +68,18 @@ describe("lireStatsBoucle", () => {
     expect(r.tronque).toBe(false);
     expect(r.coutMoisUsd).toBe(3.5);
     configLue.mockResolvedValue({ month: "2026-11", usd: 9 });
+    expect((await lireStatsBoucle(75, 85, MAINTENANT)).coutMoisUsd).toBe(0);
+  });
+
+  it("aucune dépense (aucune ligne) = 0 ; lecture en échec ou valeur illisible = null", async () => {
+    logFindMany.mockResolvedValue([]);
+    configLue.mockResolvedValue(null);
+    expect((await lireStatsBoucle(75, 85, MAINTENANT)).coutMoisUsd).toBe(0);
+    configLue.mockRejectedValue(new Error("db"));
+    expect((await lireStatsBoucle(75, 85, MAINTENANT)).coutMoisUsd).toBeNull();
+    configLue.mockResolvedValue({ month: "2026-12", usd: "x" });
+    expect((await lireStatsBoucle(75, 85, MAINTENANT)).coutMoisUsd).toBeNull();
+    configLue.mockResolvedValue({ usd: 3 });
     expect((await lireStatsBoucle(75, 85, MAINTENANT)).coutMoisUsd).toBeNull();
   });
 });
