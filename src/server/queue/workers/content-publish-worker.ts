@@ -1071,6 +1071,7 @@ async function executePublishPipeline(
         reviewQueueId,
         "pending",
         `[refresh refusé] ${verdictRefresh.message}`,
+        ["approved", "promoted_t1"],
       );
       return;
     }

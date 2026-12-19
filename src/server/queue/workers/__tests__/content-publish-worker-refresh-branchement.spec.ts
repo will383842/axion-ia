@@ -23,6 +23,8 @@ const {
   translationUpdateMock,
   articleUpdateMock,
   metasPrisesMock,
+  ficheUpdateManyMock,
+  jobUpdateManyMock,
 } = vi.hoisted(() => {
   const captured: { fn: ((job: Job) => Promise<void>) | null } = { fn: null };
   return {
@@ -44,6 +46,8 @@ const {
     translationUpdateMock: vi.fn(),
     articleUpdateMock: vi.fn(),
     metasPrisesMock: vi.fn(),
+    ficheUpdateManyMock: vi.fn(),
+    jobUpdateManyMock: vi.fn(),
   };
 });
 
@@ -90,8 +94,12 @@ vi.mock("@/lib/prisma", () => {
       findFirst: articleFindFirstMock,
       findUnique: vi.fn().mockResolvedValue({ qualityScore: 80, featuredImage: null }),
     },
-    reviewQueue: { findUnique: reviewFindMock, update: vi.fn().mockResolvedValue(undefined) },
-    contentGenJob: { update: cgUpdateMock, updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
+    reviewQueue: {
+      findUnique: reviewFindMock,
+      update: vi.fn().mockResolvedValue(undefined),
+      updateMany: ficheUpdateManyMock,
+    },
+    contentGenJob: { update: cgUpdateMock, updateMany: jobUpdateManyMock },
     articleTranslation: { findFirst: translationFindFirstMock },
     articleSlugHistory: { findFirst: vi.fn().mockResolvedValue(null) },
     $transaction: vi.fn(async (fn: (t: unknown) => unknown) => fn(tx)),
@@ -209,6 +217,10 @@ beforeEach(() => {
     metasPrisesMock,
   ])
     m.mockReset();
+  ficheUpdateManyMock.mockReset();
+  ficheUpdateManyMock.mockResolvedValue({ count: 0 });
+  jobUpdateManyMock.mockReset();
+  jobUpdateManyMock.mockResolvedValue({ count: 1 });
   regenerableMock.mockReset();
   regenerableMock.mockResolvedValue({ ok: true });
   killMock.mockResolvedValue({ active: false });
@@ -275,6 +287,18 @@ describe("publication d'un refresh (F130)", () => {
     expect(translationUpdateMock).not.toHaveBeenCalled();
     expect(articleUpdateMock).not.toHaveBeenCalled();
     expect(articleCreateMock).not.toHaveBeenCalled();
+    expect(jobUpdateManyMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: { status: "failed", errorMessage: "Article rédigé par un humain" },
+      }),
+    );
+    // Fiche approuvée OU promue : les deux reviennent dans la file « À valider ».
+    expect(ficheUpdateManyMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: "rq-1", status: { in: ["approved", "promoted_t1"] } },
+        data: expect.objectContaining({ status: "pending" }),
+      }),
+    );
   });
 
   it("republication d'un article déjà rafraîchi : le contrôle passe sans jobCourant, la mise à jour a lieu", async () => {

@@ -700,10 +700,14 @@ async function processJobInterne(
       createdAt: dbJob.createdAt,
     });
     if (!verdict.ok) {
-      await prisma.contentGenJob.updateMany({
-        where: { id: contentGenJobId, status: { not: "cancelled" } },
+      // `startedAt` : si le job a été relancé entre-temps, ce refus ne l'écrase pas. La fiche est
+      // rendue à la file « À valider », sinon elle resterait bloquée en `needs_edits`.
+      const ecrit = await prisma.contentGenJob.updateMany({
+        where: { id: contentGenJobId, startedAt: dbJob.startedAt, status: { not: "cancelled" } },
         data: { status: "failed", errorMessage: verdict.message, completedAt: new Date() },
       });
+      if (ecrit.count === 0) return;
+      await rendreFicheSansEchec(contentGenJobId);
       throw new UnrecoverableError(
         `ContentGenJob ${contentGenJobId} : régénération refusée (${verdict.motif}) : ${verdict.message}`,
       );

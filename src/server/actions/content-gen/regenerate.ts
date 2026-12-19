@@ -315,7 +315,8 @@ export async function regenerateTier1Corpus(opts?: {
         ...(idsEnCours.size > 0 ? { id: { notIn: [...idsEnCours] } } : {}),
       },
       orderBy: [{ updatedAt: "asc" }, { publishedAt: "asc" }],
-      take: Math.min(500, limit * 20),
+      // Fixe : les articles refusés restent en tête du tri ; une coupe liée à `limit` viderait le lot.
+      take: 500,
       select: { id: true },
     });
     const candidates: Array<{ id: string }> = [];

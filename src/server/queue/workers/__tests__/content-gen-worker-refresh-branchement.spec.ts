@@ -275,6 +275,31 @@ describe("worker de génération — branchement du refresh (F130)", () => {
     expect(h.etat.ligne!["status"]).toBe("failed");
   });
 
+  it("refresh refusé : la fiche est rendue à la file « À valider »", async () => {
+    const payload = { primaryKeyword: "ia pme", title: "T", refreshArticleId: "art-1" };
+    h.etat.ligne = ligne(payload);
+    h.etat.articleSource = null;
+    await expect(lancer(payload)).rejects.toThrow(/article_introuvable/);
+    expect(h.prisma.reviewQueue.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ status: "pending" }) }),
+    );
+  });
+
+  it("refresh refusé mais job relancé entre-temps : rien n'est écrit ni rendu", async () => {
+    const payload = { primaryKeyword: "ia pme", title: "T", refreshArticleId: "art-1" };
+    h.etat.ligne = ligne(payload);
+    h.etat.articleSource = null;
+    h.prisma.contentGenJob.updateMany.mockImplementationOnce(async () => ({ count: 0 }));
+    await lancer(payload);
+    expect(h.prisma.contentGenJob.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ id: "job-1", startedAt: null }),
+      }),
+    );
+    expect(h.prisma.reviewQueue.updateMany).not.toHaveBeenCalled();
+    expect(h.etat.appelsGenerateur).toBe(0);
+  });
+
   it("refresh d'un article dont le job source est purgé : refusé", async () => {
     const payload = { primaryKeyword: "ia pme", title: "T", refreshArticleId: "art-1" };
     h.etat.ligne = ligne(payload);
