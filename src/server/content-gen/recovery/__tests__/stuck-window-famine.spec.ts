@@ -28,7 +28,9 @@ vi.mock("@/lib/prisma", () => ({
       findMany: (args: unknown) => findManyMock(args),
       count: (args: unknown) => countMock(args),
       update: (args: unknown) => updateMock(args),
+      updateMany: (args: unknown) => updateMock(args),
     },
+    reviewQueue: { updateMany: async () => ({ count: 0 }) },
   },
 }));
 
@@ -67,7 +69,7 @@ function stuckJob(overrides: Record<string, unknown> = {}) {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  updateMock.mockResolvedValue({});
+  updateMock.mockResolvedValue({ count: 1 });
   countMock.mockResolvedValue(0);
 });
 
@@ -103,7 +105,8 @@ describe("famine de fenêtre — la tête ne doit pas se re-remplir", () => {
       where: { id: string };
       data: Record<string, unknown>;
     };
-    expect(arg.where).toEqual({ id: "epuise" });
+    // Écriture gardée par le statut lu (le job est lu `running`).
+    expect(arg.where).toEqual({ id: "epuise", status: "running" });
     expect(arg.data.status).toBe("failed");
     expect(String(arg.data.errorMessage)).toContain("tentative");
     expect(arg.data.completedAt).toBeInstanceOf(Date);

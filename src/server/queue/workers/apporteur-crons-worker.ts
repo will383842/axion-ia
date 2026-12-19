@@ -102,7 +102,7 @@ async function processJob(job: Job<ApporteurCronJobData>): Promise<void> {
     return;
   }
   if (est("demandes-reprise")) {
-    await passerReprise();
+    await passerReprise(job);
     return;
   }
   if (est("demandes-pages")) {
@@ -467,7 +467,7 @@ async function passerSonde(): Promise<void> {
 }
 
 /** DEM-1c : inscrit les reprises à l'échéance de la fenêtre de rappel. Ne contacte personne. */
-async function passerReprise(): Promise<void> {
+async function passerReprise(job: Job<ApporteurCronJobData>): Promise<void> {
   // Régime garde (lot L3) : rappel une heure avant, puis bascule « à appeler par nous ». Éteint par défaut
   // (`equipe.garde_demandes`) : le passage sort sans rien lire. Jamais bloquant pour la reprise habituelle.
   try {
@@ -476,8 +476,15 @@ async function passerReprise(): Promise<void> {
     if (g.rappels + g.reprises > 0) {
       console.warn(`[demandes-garde] ${g.rappels} rappel(s), ${g.reprises} reprise(s)`);
     }
-  } catch {
-    console.error("[demandes-garde] passage non terminé");
+  } catch (err) {
+    console.error("[demandes-garde] passage non terminé :", nomErreurNeutre(err));
+    // Nom d'étape et nom d'erreur seulement (aucune donnée personnelle). Le passage continue.
+    captureWorkerError(
+      "apporteur-crons",
+      APPORTEUR_CRONS_QUEUE_NAME,
+      job,
+      erreurNeutre(err, "demandes-garde"),
+    );
   }
   const { passerRepriseDemandes } = await import("@/server/equipe/demandes/reprise");
   const r = await passerRepriseDemandes(new Date());

@@ -12,6 +12,7 @@ import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { ArrowRight, ArrowUpRight, MapPin } from "lucide-react";
 
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { routing } from "@/i18n/routing";
 import { fmtPopulation } from "@/lib/intl";
 import { Container } from "@/components/layout/Container";
@@ -46,9 +47,23 @@ interface Props {
 /** Villes principales affichées sur le hub (les plus peuplées ayant une page rédigée). */
 const NB_VILLES_PRINCIPALES = 24;
 
+/** L'aperçu ne doit jamais casser la page publique : s'il ne peut pas être lu, on sert l'ancienne page. */
+async function nouvelle2027(locale: string): Promise<boolean> {
+  try {
+    return await pageNouvelle("implantations", locale);
+  } catch {
+    return false;
+  }
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  // Refonte 2027 : version nouvelle seulement si la clé vaut « nouvelle », ou en aperçu admin (noindex).
+  if (await nouvelle2027(locale)) {
+    const { metaHub } = await import("./_v2027/meta-2027");
+    return avecApercu("implantations", await metaHub());
+  }
   return buildProductMetadata({
     locale,
     path: "/implantations",
@@ -65,6 +80,11 @@ export default async function ImplantationsHub({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  // Refonte 2027 : nouveau corps (serveur seulement). L'ancien code suit, inchangé.
+  if (await nouvelle2027(locale)) {
+    const { CorpsHub2027 } = await import("./_v2027/CorpsHub");
+    return <CorpsHub2027 />;
+  }
 
   const principales = [...getIndexableVillesCore()]
     .filter((v) => estCitableDansLeMaillage(v.slug))

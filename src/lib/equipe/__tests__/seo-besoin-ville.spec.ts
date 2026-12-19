@@ -105,7 +105,8 @@ describe("FAQ client", () => {
     }
     expect(faq[0]!.question).toBe("Qui contacter à Nantes pour former mon équipe à l'IA ?");
     expect(faq[2]!.answer).toContain("ne réalise pas la mission");
-    expect(faq[3]!.answer).toContain("4 heures");
+    expect(faq[3]!.answer).toContain("vous recontacte rapidement");
+    expect(faq[3]!.answer).not.toMatch(/\d+\s?(heures|h)\b/);
   });
   it("sans ville : le département", () => {
     expect(faqClient("Léa", "f", { departement: "69" })[0]!.question).toContain("dans le Rhône");
