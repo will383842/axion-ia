@@ -23,6 +23,7 @@ vi.mock("@/lib/prisma", () => ({
       findMany: (args: unknown) => findManyMock(args),
       count: (args: unknown) => countMock(args),
       update: (args: unknown) => updateMock(args),
+      updateMany: (args: unknown) => updateMock(args),
     },
     reviewQueue: { updateMany: async () => ({ count: 0 }) },
   },
@@ -50,7 +51,7 @@ function failedJob(id: string) {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  updateMock.mockResolvedValue({});
+  updateMock.mockResolvedValue({ count: 1 });
   countMock.mockResolvedValue(0);
 });
 

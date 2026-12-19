@@ -253,6 +253,7 @@ export function creerPortsPlan365(queue: Queue | null): PortsPlan365 {
           targetSearchIntent: true,
           inputPayload: true,
           retryCount: true,
+          status: true,
         },
       });
       if (!ligne) return false;

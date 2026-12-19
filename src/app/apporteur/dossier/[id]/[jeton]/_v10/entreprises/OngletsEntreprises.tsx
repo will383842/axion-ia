@@ -3,9 +3,9 @@ import { OngletsSoulignes, type OngletSouligne } from "../blocs/OngletsSoulignes
 import { TEXTES_ENTREPRISES as T } from "../textes-v10/entreprises";
 
 /**
- * Les onglets de « Mes entreprises » : « Mes déclarations » et « Demandes de rappel » SEULEMENT.
+ * Les onglets de « Mes entreprises » : « Mes déclarations » et « Demandes reçues » SEULEMENT.
  * Trouver, Ma liste et Mes échanges appartiennent à la phase CRM : ni rendus, ni grisés.
- * « Demandes de rappel » n'existe que si `equipe.fenetre_rappel` est allumé (`avecDemandes`). En vue
+ * « Demandes reçues » n'existe que si `equipe.fenetre_rappel` est allumé (`avecDemandes`). En vue
  * administrateur, cet onglet n'a pas de page : rendu sans lien. Serveur.
  */
 export function OngletsEntreprises({
