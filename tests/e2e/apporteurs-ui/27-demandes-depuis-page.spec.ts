@@ -148,7 +148,7 @@ test.describe.serial("@apporteur parcours 27 — demandes depuis la page d'un co
     await expect(carte.getByText(`Vous confirmez avoir parlé à ${dA.entreprise}`)).toBeVisible();
     await carte.getByRole("button", { name: "Oui, je lui ai parlé" }).click();
     await expect(carteEspace(page, dA.entreprise)).toContainText(
-      /Vous avez indiqué avoir rappelé ce client le \d{2}\/\d{2} à \d{2} ?h ?\d{2}/,
+      /Vous avez indiqué avoir rappelé ce client le \d{2}\/\d{2} à\s\d{2}\s?h\s?\d{2}/,
       { timeout: 30_000 },
     );
     await expect(carteEspace(page, dA.entreprise).getByText("J'ai parlé au client")).toHaveCount(0);
