@@ -33,6 +33,12 @@
  *    ne sont pas branchés. Verrouillé par le test « hors interrupteur » de la spec Postgres.
  *  - Une demande déjà rappelée par Axion-IA.com (`rappel_axion_at`) est quand même reprise à l'échéance et reçoit sa prise
  *    en charge : c'est la Société qui a le client. Voulu ; la condition n'exige donc pas `rappelAxionAt: null`.
+ *  - Une ligne `appel_v4` sans état ni heure limite (orpheline) est reprise 10 minutes après sa création, datée de sa
+ *    création, motif `appel_sans_offre`, sans prise en charge : elle n'a jamais reçu d'offre datée. Un seul passage la
+ *    prend (écriture conditionnelle sur `repriseAt: null`), jamais deux.
+ *  - Aucun code ne supprime une prise en charge de la Société (relevé : aucune suppression dans `src`) ; la réparation ne
+ *    peut donc pas recréer ce qu'une main a retiré. Si une suppression est un jour ajoutée, elle devra laisser une trace
+ *    `demande.prise_en_charge_refusee` pour la demande, sans quoi la réparation la recréera dans les 60 jours.
  *  - La trace `demande.reprise` écrite après la transaction peut manquer (échec avalé) ; la réparation ne la recrée pas :
  *    elle ne répare que la prise en charge. Acceptable, la reprise elle-même est en base.
  *  - Les erreurs ne sortent qu'en NOM (`nomErreurNeutre`) ; `echecs` les rend au worker, qui les signale à Sentry.
@@ -59,6 +65,8 @@ export const ACTION_REPRISE = "demande.reprise";
 export const ACTION_PRISE_EN_CHARGE_REFUSEE = "demande.prise_en_charge_refusee";
 
 const LOT = 200;
+/** Une ligne `appel_v4` sans état ni heure limite est une orpheline : reprise après ce délai (même durée que la garde). */
+const DELAI_ORPHELINE_MS = 10 * 60_000;
 const JOUR_MS = 86_400_000;
 /** Au-delà de 60 jours, une prise en charge datée de la limite serait déjà terminée : plus rien à réparer. */
 const FENETRE_REPARATION_MS = 60 * JOUR_MS;
@@ -120,6 +128,7 @@ type LigneEcheance = {
   appelJusquAt: Date | null;
   gardeJusquAt: Date | null;
   promesseClientAt: Date | null;
+  creeAt: Date;
 };
 
 const SELECTION = {
@@ -131,19 +140,32 @@ const SELECTION = {
   appelJusquAt: true,
   gardeJusquAt: true,
   promesseClientAt: true,
+  creeAt: true,
 } as const;
 
-/** L'heure limite de la ligne : `appel_jusqu_at` (option, essai) ou `garde_jusqu_at` (offre sans option) ; `null` sinon. */
-function limiteDe(l: Pick<LigneEcheance, "appelEtat" | "appelJusquAt" | "gardeJusquAt">) {
+/** Sans état d'appel ni heure limite : la ligne n'a jamais reçu d'offre datée. */
+function estOrpheline(l: Pick<LigneEcheance, "appelEtat" | "gardeJusquAt">): boolean {
+  return l.appelEtat === null && l.gardeJusquAt === null;
+}
+
+/**
+ * L'heure limite de la ligne : `appel_jusqu_at` (option, essai) ou `garde_jusqu_at` (offre sans option) ; pour une
+ * orpheline, sa création + 10 minutes ; `null` pour tout autre état (`echue`, état inconnu : jamais repris ici).
+ */
+function limiteDe(
+  l: Pick<LigneEcheance, "appelEtat" | "appelJusquAt" | "gardeJusquAt" | "creeAt">,
+) {
   if (l.appelEtat === "option" || l.appelEtat === "essai") return l.appelJusquAt;
-  if (l.appelEtat === null) return l.gardeJusquAt;
+  if (l.appelEtat === null) {
+    return l.gardeJusquAt ?? new Date(l.creeAt.getTime() + DELAI_ORPHELINE_MS);
+  }
   return null;
 }
 
 /** La condition d'écriture qui reprend la branche lue : même état, même heure limite. */
 function brancheDe(l: LigneEcheance, limite: Date) {
   return l.appelEtat === null
-    ? { appelEtat: null, gardeJusquAt: limite }
+    ? { appelEtat: null, gardeJusquAt: estOrpheline(l) ? null : limite }
     : { appelEtat: l.appelEtat, appelJusquAt: limite };
 }
 
@@ -200,8 +222,10 @@ async function echoir(
       if (!l || l.siren !== pre.siren) return null;
       const limite = limiteDe(l);
       if (!limite || limite.getTime() > maintenant.getTime()) return null;
-      // Sans promesse client (doublon jamais offert) : pas une offre échue, rendue à l'équipe sans prise en charge.
-      const sansOffre = l.appelEtat === null && l.promesseClientAt === null;
+      // Sans promesse client (doublon jamais offert) ou orpheline (aucune heure limite) : pas une offre échue, rendue à
+      // l'équipe sans prise en charge. L'orpheline est datée de sa création, comme celles de la garde.
+      const orpheline = estOrpheline(l);
+      const sansOffre = l.appelEtat === null && (l.promesseClientAt === null || orpheline);
       if (sansOffre) {
         const r = await tx.teamMemberDemande.updateMany({
           where: {
@@ -211,10 +235,14 @@ async function echoir(
             rappelPersonneAt: null,
             appelContactId: null,
             siren: l.siren,
-            promesseClientAt: null,
+            promesseClientAt: l.promesseClientAt,
             ...brancheDe(l, limite),
           },
-          data: { repriseAt: limite, repriseMotif: MOTIF_APPEL_SANS_OFFRE, reprisePar: "systeme" },
+          data: {
+            repriseAt: orpheline ? l.creeAt : limite,
+            repriseMotif: MOTIF_APPEL_SANS_OFFRE,
+            reprisePar: "systeme",
+          },
         });
         return r.count === 1 ? { memberId: l.memberId, motif: MOTIF_APPEL_SANS_OFFRE } : null;
       }
@@ -265,6 +293,11 @@ export async function passerEcheancesAppel(
         appelContactId: null,
         OR: [
           { appelEtat: null, gardeJusquAt: { lte: maintenant } },
+          {
+            appelEtat: null,
+            gardeJusquAt: null,
+            creeAt: { lte: new Date(maintenant.getTime() - DELAI_ORPHELINE_MS) },
+          },
           { appelEtat: { in: ["option", "essai"] }, appelJusquAt: { lte: maintenant } },
         ],
       },

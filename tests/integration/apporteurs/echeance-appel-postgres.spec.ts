@@ -452,6 +452,28 @@ describe.skipIf(!jetable)("échéance de l'appel sur Postgres réel", () => {
     expect(transactions).toBe(0);
   });
 
+  it("orpheline (ni état ni heure limite) : reprise après 10 min datée de sa création, sans prise en charge, une seule fois", async () => {
+    const siren = nouveauSiren();
+    const id = await semer({ siren, etat: null, limite: null, garde: null });
+    const cree = (await lire(id)).creeAt;
+    // Avant 10 minutes : rien.
+    const tot = new Date(cree.getTime() + 9 * 60_000);
+    await e.passerEcheancesAppel(tot, prisma, { ...e.DEPENDANCES_ECHEANCE, heure: heure(tot) });
+    expect((await lire(id)).repriseAt).toBeNull();
+    // À 10 minutes : reprise, puis un second passage n'ajoute rien.
+    const t = new Date(cree.getTime() + 10 * 60_000);
+    const dep = { ...e.DEPENDANCES_ECHEANCE, heure: heure(t) };
+    await e.passerEcheancesAppel(t, prisma, dep);
+    await e.passerEcheancesAppel(t, prisma, dep);
+    const l = await lire(id);
+    expect(l.repriseAt?.toISOString()).toBe(cree.toISOString());
+    expect(l.repriseMotif).toBe("appel_sans_offre");
+    expect(l.appelEtat).toBeNull();
+    expect(await prises(siren)).toHaveLength(0);
+    expect(await traces(id, "demande.reprise")).toHaveLength(1);
+    expect(await traces(id, "demande.prise_en_charge_refusee")).toHaveLength(0);
+  });
+
   it("aucun écrivain existant de repriseAt n'atteint une ligne appel_v4", async () => {
     const [{ passerRepriseDemandes }, { reprendreSansFenetre }] = await Promise.all([
       import("@/server/equipe/demandes/reprise"),
