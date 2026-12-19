@@ -9,12 +9,13 @@ const h = vi.hoisted(() => ({
   maj: vi.fn(),
   evenement: vi.fn(),
   reprendre: vi.fn(),
+  regime: vi.fn(),
 }));
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     apporteurReseau: { findUnique: h.apporteur },
-    teamMemberDemande: { updateMany: h.maj },
+    teamMemberDemande: { updateMany: h.maj, findUnique: h.regime },
     teamMemberEvent: { create: h.evenement },
   },
 }));
@@ -58,6 +59,7 @@ beforeEach(() => {
   h.apporteur.mockResolvedValue({ prenom: "Marie", email: "marie@example.invalid" });
   h.maj.mockResolvedValue({ count: 1 });
   h.evenement.mockResolvedValue({});
+  h.regime.mockResolvedValue({ regime: null });
 });
 
 describe("informerCollaborateur : régime garde (L3)", () => {
@@ -85,6 +87,13 @@ describe("informerCollaborateur : régime garde (L3)", () => {
     // Pas de fenêtre de 4 h, pas de reprise « sans fenêtre » après l'envoi.
     expect(h.maj.mock.calls[0]![0].data).toEqual({ transmiseAt: NOW });
     expect(h.reprendre).not.toHaveBeenCalled();
+  });
+
+  it("régime de la ligne illisible : l'appelant reçoit l'erreur, aucun e-mail ne part, aucune écriture, pas de repli sur l'ancien parcours", async () => {
+    h.regime.mockRejectedValue(new Error("base muette"));
+    await expect(informerCollaborateur(demande, donnees, NOW)).rejects.toThrow(/base muette/);
+    expect(h.envoyer).not.toHaveBeenCalled();
+    expect(h.maj).not.toHaveBeenCalled();
   });
 
   it("hors régime : parcours habituel, rien ne change", async () => {

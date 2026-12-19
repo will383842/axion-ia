@@ -1,10 +1,13 @@
 /** Lot F2 (G) — « Relancer tous les échecs » et la suppression en masse RENVOIENT leurs refus. */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const m = vi.hoisted(() => ({ findMany: vi.fn(), deleteMany: vi.fn() }));
+const m = vi.hoisted(() => ({ findMany: vi.fn(), deleteMany: vi.fn(), articleFindMany: vi.fn() }));
 
 vi.mock("@/lib/prisma", () => ({
-  prisma: { contentGenJob: { findMany: m.findMany, deleteMany: m.deleteMany } },
+  prisma: {
+    contentGenJob: { findMany: m.findMany, deleteMany: m.deleteMany },
+    article: { findMany: m.articleFindMany },
+  },
 }));
 vi.mock("../_auth", () => ({
   requireAdmin: async () => ({ userId: "u", email: "a@b.c", role: "admin" }),
@@ -22,6 +25,7 @@ import { deleteFailedJobs, retryAllFailed } from "../jobs";
 
 beforeEach(() => {
   for (const f of Object.values(m)) f.mockReset();
+  m.articleFindMany.mockResolvedValue([]);
   process.env["REDIS_URL"] = "redis://stub.invalid:6379";
 });
 
@@ -50,5 +54,17 @@ describe("deleteFailedJobs", () => {
     m.findMany.mockResolvedValue([{ id: "a" }, { id: "b" }]);
     m.deleteMany.mockResolvedValue({ count: 2 });
     expect(await deleteFailedJobs(2)).toMatchObject({ ok: true, count: 2 });
+  });
+  it("exclut les jobs du dépôt manuel et ceux qui ont produit un article", async () => {
+    m.articleFindMany.mockResolvedValue([
+      { generatedByJobId: "job-article" },
+      { generatedByJobId: "job-article-2" },
+    ]);
+    m.findMany.mockResolvedValue([{ id: "a" }]);
+    m.deleteMany.mockResolvedValue({ count: 1 });
+    await deleteFailedJobs(1);
+    const where = m.findMany.mock.calls[0]![0].where;
+    expect(where.OR).toEqual([{ createdBy: null }, { createdBy: { not: "depot-manuel" } }]);
+    expect(where.id).toEqual({ notIn: ["job-article", "job-article-2"] });
   });
 });

@@ -8,6 +8,7 @@
 
 "use server";
 
+import { CREATEUR_DEPOT } from "@/server/content-gen/depot/depot";
 import { estJobEssaiClaude } from "@/server/content-gen/essai-claude";
 import { estJobPorteur } from "@/server/content-gen/providers/job-porteur";
 import * as Sentry from "@sentry/nextjs";
@@ -541,6 +542,26 @@ const DELETABLE_JOB_STATUSES: ReadonlyArray<ContentGenJobStatus> = [
 ];
 
 /**
+ * Filtre commun du compteur et de la suppression (F130). Sont EXCLUS : les jobs du dépôt manuel
+ * (texte humain) et ceux dont l'id est le `generatedByJobId` d'un article : les supprimer ferait
+ * perdre à l'article la preuve de son origine (il deviendrait « origine inconnue », non régénérable).
+ */
+async function filtreJobsSupprimables() {
+  const lies = await prisma.article.findMany({
+    where: { generatedByJobId: { not: null } },
+    select: { generatedByJobId: true },
+    distinct: ["generatedByJobId"],
+  });
+  const idsLies = lies.map((a) => a.generatedByJobId).filter((v): v is string => !!v);
+  return {
+    status: { in: [...DELETABLE_JOB_STATUSES] },
+    // `not` seul écarterait aussi les `createdBy` NULL en SQL : on les garde explicitement.
+    OR: [{ createdBy: null }, { createdBy: { not: CREATEUR_DEPOT } }],
+    ...(idsLies.length > 0 ? { id: { notIn: idsLies } } : {}),
+  };
+}
+
+/**
  * Compte les jobs que `deleteFailedJobs` supprimerait. Fix 2026-08-15 (E3) —
  * sert à afficher le nombre exact dans l'UI de confirmation : l'admin doit le
  * retaper pour que la suppression soit acceptée.
@@ -548,9 +569,7 @@ const DELETABLE_JOB_STATUSES: ReadonlyArray<ContentGenJobStatus> = [
 export async function countDeletableFailedJobs(): Promise<number> {
   // Fix 2026-08-15 (audit e2e, E5) — endpoint POST public sans garde sinon.
   await requireAdmin();
-  return prisma.contentGenJob.count({
-    where: { status: { in: [...DELETABLE_JOB_STATUSES] } },
-  });
+  return prisma.contentGenJob.count({ where: await filtreJobsSupprimables() });
 }
 
 /**
@@ -580,7 +599,7 @@ export async function deleteFailedJobs(confirmationCount: number): Promise<Resul
   z.number().int().min(0).max(1_000_000).parse(confirmationCount);
   try {
     const rows = await prisma.contentGenJob.findMany({
-      where: { status: { in: [...DELETABLE_JOB_STATUSES] } },
+      where: await filtreJobsSupprimables(),
       select: { id: true },
     });
     if (rows.length !== confirmationCount) {

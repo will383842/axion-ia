@@ -3,6 +3,8 @@ import type {
   EntrepriseVue,
 } from "@/features/apporteurs-reseau/espace-commissions-assemblage";
 
+import { texteVerification } from "@/features/apporteurs-reseau/textes-verification";
+
 import { lienDocument, type ContexteEspace } from "../../_vues/contexte";
 import { LienInerte } from "../../_vues/LienInerte";
 import { Icone } from "../icones";
@@ -87,6 +89,9 @@ export function LigneCommission({
       </div>
       <div className="mt-2 text-[18px] md:mt-0">
         <p>{texte}</p>
+        {c.verification ? (
+          <p className="mt-1">{texteVerification(c.verification, dateLongue)}</p>
+        ) : null}
         {c.numeroFacture && (c.etat === "facturee" || c.etat === "versee") ? (
           href === null ? (
             <LienInerte texte={`↓ ${libelleFacture}`} />

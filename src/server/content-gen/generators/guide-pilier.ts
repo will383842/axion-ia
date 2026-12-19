@@ -52,6 +52,7 @@ import { checkDoctrine } from "../quality/doctrine-check";
 import { sanitizeContentGenHtmlSansH1 } from "../shared/html-sanitizer";
 import { parseLlmJson } from "../shared/parse-llm-json";
 import { escapeLlmInput, escapeSlugInput } from "../shared/prompt-input-escape";
+import { regleTitreActuel } from "./consigne-passe";
 import type { Generator, GeneratorBaseInput, GeneratorOutput } from "./types";
 import { ECONOMIC_DATA_BY_SLUG } from "@/content/villes/economic-data";
 import { injectBrandVoice } from "../brand/brand-voice";
@@ -234,8 +235,14 @@ Consigne : ancrer le contenu sur ces réalités locales pour différencier de pa
         (input.primaryKeyword ?? "IA en entreprise") +
         (input.anchorVilleSlug ?? ""),
     ); // P0-3 AI Act art. 50
+    // F132 — `improvementFeedback` porte la consigne d'un relecteur ET des retours automatiques :
+    // intitulé neutre. Le plan reçoit aussi la règle « garde le titre actuel ».
     const improvementSection = input.improvementFeedback
-      ? `\n\n## Retour LLM-judge — axes à renforcer dans ce guide\n${input.improvementFeedback}`
+      ? `\n\n## Consigne de réécriture — axes à appliquer dans ce guide\n${input.improvementFeedback}${regleTitreActuel(input)}`
+      : "";
+    // Une section ne reçoit que la consigne, pas la règle de titre, et n'applique que la sienne.
+    const improvementPourSection = input.improvementFeedback
+      ? `\n\n## Consigne de réécriture — axes à appliquer dans ce guide\n${input.improvementFeedback}\nApplique seulement ce qui concerne CETTE section ; n'ajoute pas ici ce qui relève d'une autre section.`
       : "";
 
     const glossaryContext = getGlossaryContext(
@@ -301,7 +308,7 @@ Position : ${section.position}/${sections.length}
 
 ## Contexte Axion-IA partagé
 ${kbContext}
-${externalLinksCtx.markdownSection}
+${externalLinksCtx.markdownSection}${improvementPourSection}
 Rappel : 250-450 mots, HTML inline (pas de <h2>, pas de wrapper <section>).
 Pas de sur-promesses ("garanti", "révolutionnaire" interdits).
 
