@@ -12,6 +12,7 @@
  *  · sans avenant v2 accepté : la règle actuelle s'applique (aucune affectation).
  */
 import { ajouterMinutesOuvrees } from "@/lib/heures-ouvrees";
+import { calendrierDemandes } from "@/lib/equipe/jours-ouvres-demandes";
 import { ajouterJoursOuvres } from "@/lib/jours-ouvres";
 import { checkSiretFormat, normalizeSiret } from "@/lib/siret";
 
@@ -30,7 +31,7 @@ export type GesteSuivi = (typeof GESTES_SUIVI)[number];
 
 /** Fin de la priorité : 4 heures ouvrées après la réception (hors plage, le compteur attend l'ouverture). */
 export function finPriorite(recueAt: Date): Date {
-  return ajouterMinutesOuvrees(recueAt, PRIORITE_MINUTES_OUVREES);
+  return ajouterMinutesOuvrees(recueAt, PRIORITE_MINUTES_OUVREES, calendrierDemandes);
 }
 
 /**

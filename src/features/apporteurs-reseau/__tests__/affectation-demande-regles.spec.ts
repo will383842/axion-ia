@@ -43,8 +43,9 @@ describe("priorité de 4 heures ouvrées", () => {
     expect(finPriorite(new Date("2026-12-19T10:00:00Z"))).toEqual(new Date("2026-12-21T12:00:00Z"));
   });
   it("un jour férié ne compte pas (Noël 2026 : vendredi)", () => {
-    // Jeudi 24 déc. 18 h 00 Paris : 1 h le jeudi, puis lundi 28 déc. 9 h → 12 h Paris.
-    expect(finPriorite(new Date("2026-12-24T17:00:00Z"))).toEqual(new Date("2026-12-28T11:00:00Z"));
+    // Jeudi 24 déc. 18 h 00 Paris : le 24/12 est fermé dès 12 h (calendrier des demandes), donc rien
+    // le jeudi ; Noël vendredi, week-end, puis lundi 28 déc. 9 h → 13 h Paris.
+    expect(finPriorite(new Date("2026-12-24T17:00:00Z"))).toEqual(new Date("2026-12-28T12:00:00Z"));
   });
 });
 
