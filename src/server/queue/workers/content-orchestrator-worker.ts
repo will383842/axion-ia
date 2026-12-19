@@ -46,6 +46,8 @@ import {
 } from "@/server/content-gen/recovery/backlog-recovery";
 import { readKillSwitchFailSafe } from "@/server/content-gen/config-store";
 import { publicationAutoPlan365Allumee } from "@/server/content-gen/plan-365/publication-auto";
+import { ecrireInstantaneDrapeauxPlan2027 } from "@/server/content-gen/plan-365/reglages-console-io";
+import { debutJourParis, msDepuisDebutJourParis } from "@/server/content-gen/plan-365/jour";
 import { tickPlan365 } from "@/server/content-gen/plan-365/plan-365";
 import { creerPortsPlan365 } from "@/server/content-gen/plan-365/plan-365-io";
 import { PLAN_COMPLET } from "@/server/content-gen/plan-365/plan-complet";
@@ -844,15 +846,17 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
     "daily_generation_cap",
     DEFAULT_DAILY_GENERATION_CAP,
   );
-  const startOfDayUtcGlobal = new Date();
-  startOfDayUtcGlobal.setUTCHours(0, 0, 0, 0);
+  // Un seul jour pour tout le plan : le jour de PARIS (celui de la cadence du plan), pas le jour UTC.
+  const maintenantGlobal = new Date();
+  const startOfDayParisGlobal = debutJourParis(maintenantGlobal);
+  const msDepuisMinuitParis = msDepuisDebutJourParis(maintenantGlobal);
   // Deux natures de consommation à compter : les jobs CRÉÉS aujourd'hui
   // (production neuve) et les jobs RELANCÉS aujourd'hui (reprise). La clause
   // `createdAt` exclut du second comptage les jobs déjà comptés au premier ;
   // `requeuedTodayWhere` en exclut les jobs seulement CLOS ce jour (fantôme du
   // 2026-09-02 : un job clos à la main comptait comme une relance).
   const { requeuedToday: requeuedTodayAll, consumedToday } =
-    await countConsumedToday(startOfDayUtcGlobal);
+    await countConsumedToday(startOfDayParisGlobal);
   // C2 (2026-11) : relecture obligatoire → plafond abaissé à ARTICLES_MAX_JOUR_DEFAUT (3).
   const politiquesRelecture = await readContentGenConfig<PolitiquesRelecture>("policies", {});
   const capPerDay = plafondGenerationEffectif(
@@ -862,7 +866,7 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
   const allowedNow = computeCampaignTickBudget({
     dailyTarget: capPerDay,
     createdToday: consumedToday,
-    msSinceStartOfDay: msSinceStartOfDay(),
+    msSinceStartOfDay: msDepuisMinuitParis,
     antiBurstEnabled: true,
   });
   let globalRoom = allowedNow;
@@ -876,7 +880,7 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
       publicationAutoPlan365Allumee(process.env),
     ),
     createdToday: consumedToday,
-    msSinceStartOfDay: msSinceStartOfDay(),
+    msSinceStartOfDay: msDepuisMinuitParis,
     antiBurstEnabled: true,
   });
 
@@ -937,6 +941,8 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
   // Plan 365 (docs/contenu/PROD-365-BRANCHEMENT.md) : au plus CINQ sujets par jour de Paris, sur une
   // place du plafond global du jour (jamais en plus). Éteint par défaut (CONTENT_PLAN_365 === "true").
   // Placé avant le retour « aucune campagne » : le plan part même sans campagne en cours.
+  // Console plan 2027 : instantané daté des drapeaux du worker, écrit MÊME plan éteint (ne lève jamais).
+  await ecrireInstantaneDrapeauxPlan2027(process.env);
   try {
     // Ce que la reprise a déjà pris (allowedNow - globalRoom) est retiré de la place du plan.
     const placePlan365 = Math.max(0, allowedPlan365 - (allowedNow - globalRoom));
@@ -947,7 +953,11 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
     );
     globalRoom = Math.max(0, globalRoom - r.placesConsommees);
     if (r.issue !== "eteint") {
-      console.log(`[orchestrator] plan365 ${r.issue}${r.id ? ` ${r.id}` : ""}`);
+      // Nombres, codes et identifiants seulement. L'issue est aussi mémorisée par `tickPlan365`
+      // (clé `plan365_derniere_issue`), lue par l'écran.
+      console.log(
+        `[orchestrator] plan365 ${r.issue}${r.id ? ` ${r.id}` : ""}${r.detail ? ` (${r.detail})` : ""}`,
+      );
     }
   } catch (err) {
     // Échec ouvert pour les CAMPAGNES (le plan ne bloque jamais la production existante),
@@ -1026,11 +1036,11 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
   let tickBudget = 0;
   let perTypeDecisions: ReadonlyArray<{ contentType: ContentType; enqueueCount: number }> = [];
   if (hasPerTypeMode) {
-    const startOfDayUtc = new Date();
-    startOfDayUtc.setUTCHours(0, 0, 0, 0);
+    // Jour de Paris, comme le plafond global (850) : pas minuit UTC.
+    const startOfDayParis = debutJourParis(new Date());
     const createdTodayRaw = await prisma.contentGenJob.groupBy({
       by: ["contentType"],
-      where: { createdAt: { gte: startOfDayUtc }, status: { not: "cancelled" } },
+      where: { createdAt: { gte: startOfDayParis }, status: { not: "cancelled" } },
       _count: { _all: true },
     });
     const createdTodayByType: Partial<Record<ContentType, number>> = {};
@@ -1146,12 +1156,12 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
     if (hasPerTypeMode) {
       perCampaignTick = Math.max(1, Math.floor(tickBudget / runningCampaigns.length));
     } else {
-      const startOfDayUtc = new Date();
-      startOfDayUtc.setUTCHours(0, 0, 0, 0);
+      // Jour de Paris, comme le plafond global (850) : pas minuit UTC.
+      const startOfDayParis = debutJourParis(new Date());
       const createdToday = await prisma.contentGenJob.count({
         where: {
           campaignId: campaign.id,
-          createdAt: { gte: startOfDayUtc },
+          createdAt: { gte: startOfDayParis },
           status: { not: "cancelled" },
         },
       });

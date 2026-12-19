@@ -109,7 +109,10 @@ function CarteDemande({
   const etat = etatRappel(d.ligne, { emailNonRemis: d.emailNonRemis, prenom: "" }, maintenant);
   const entreprise = d.entreprise ?? D.entrepriseSansNom;
   const aucunAppelNote =
-    d.ligne.rappelPersonneAt === null && d.ligne.rappelAxionAt === null && etat.phase !== "termine";
+    d.ligne.rappelPersonneAt === null &&
+    d.ligne.rappelAxionAt === null &&
+    etat.phase !== "termine" &&
+    !d.regimeOffre;
   return (
     <li id={`demande-${d.id}`}>
       <Carte>
@@ -125,6 +128,8 @@ function CarteDemande({
             demandeId={d.id}
             entreprise={entreprise}
             retour={lienOnglet(contexte, "/demandes")}
+            essaiAt={d.essaiAt ?? null}
+            avecEssai={d.ligne.repriseAt === null}
           />
         ) : null}
         <div className="mt-4 space-y-1 text-[18px]">

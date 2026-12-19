@@ -122,6 +122,15 @@ vi.mock("@/lib/redis", () => ({
   },
 }));
 
+// Plan 365 éteint dans ce fichier : la lecture de l'état du plan ne doit jamais toucher une base.
+vi.mock("@/server/content-gen/plan-365/plan-365-io", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/server/content-gen/plan-365/plan-365-io")>()),
+  planAllumePourPublicationIo: vi.fn().mockResolvedValue(false),
+}));
+
+// Le premier import dynamique du worker (graphe BullMQ/Prisma/plan 365) dépasse 5 s sur le runner CI.
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
+
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
 type PublishJobData = { reviewQueueId: string; promoteToTier1: boolean };

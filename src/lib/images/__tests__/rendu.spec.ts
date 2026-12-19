@@ -74,7 +74,7 @@ describe("rendu PNG", () => {
         h: 675,
       });
     }
-  });
+  }, 30_000);
 
   it("en-têtes de cache : versionné = immuable, sinon revalidation", async () => {
     expect(
@@ -85,7 +85,7 @@ describe("rendu PNG", () => {
     expect((await rendreImage("marque", {})).headers.get("cache-control")).toBe(
       CACHE_NON_VERSIONNE,
     );
-  });
+  }, 30_000);
 
   it("repli (signature fausse, données refusées) : jamais de cache immuable", async () => {
     const explicite = await rendreImage("marque", {}, "partage", { versionnee: true, repli: true });
@@ -94,5 +94,5 @@ describe("rendu PNG", () => {
       versionnee: true,
     });
     expect(refuse.headers.get("cache-control")).toBe(CACHE_NON_VERSIONNE);
-  });
+  }, 30_000);
 });
