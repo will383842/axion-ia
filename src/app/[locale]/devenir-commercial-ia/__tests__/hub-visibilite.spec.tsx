@@ -7,6 +7,11 @@ import { describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
+// Refonte 2027 : la clé « landing-apporteurs » reste à « ancienne » ; ces tests ne passent pas par l'aperçu admin.
+vi.mock("@/lib/refonte/choix", () => ({
+  pageNouvelle: async () => false,
+  avecApercu: (_id: string, meta: unknown) => meta,
+}));
 vi.mock("next-intl/server", () => ({
   setRequestLocale: () => undefined,
   getLocale: async () => "fr",
