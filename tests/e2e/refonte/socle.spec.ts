@@ -8,10 +8,10 @@ test.describe.configure({ timeout: 90_000 });
  * Garde-fou : le public ne reçoit AUCUNE trace de la refonte des pages, aperçu éteint.
  * Les tests d'aperçu allumé (noindex, marqueur `data-refonte`) sont ajoutés par la première PR de famille.
  */
-test("aperçu éteint : aucune feuille ni aucun marqueur du socle dans une page publique", async ({
+test("aperçu éteint : aucune feuille ni aucun marqueur du socle dans une page publique restée ancienne", async ({
   page,
 }) => {
-  const r = await page.goto("/fr");
+  const r = await page.goto("/fr/a-propos");
   expect(r?.ok()).toBe(true);
   const html = await page.content();
   expect(html).not.toContain("/refonte/socle-2027.css");
