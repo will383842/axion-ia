@@ -31,7 +31,7 @@ export const CONSIGNE_CONTENU_UTILE_PLAN = `${MARQUEUR_CONTENU_UTILE} (plan)
 
 export const CONSIGNE_CONTENU_UTILE_CORPS = `${MARQUEUR_CONTENU_UTILE} (corps)
 - TABLEAU OBLIGATOIRE : l'article contient un tableau HTML : <table> avec <thead> et au moins 3 lignes dans <tbody>, directement utilisable par le dirigeant. Pas de <caption> (il est retiré au nettoyage) : le titre du tableau va dans un <h3> ou un <p> placé juste avant. Un modèle à copier (liste de contrôle, trame de message) vient EN COMPLÉMENT, jamais à la place.
-- CALCUL : un calcul étiqueté « Exemple », exprimé en HEURES (heures par semaine ou par mois, avant et après), avec les hypothèses écrites en toutes lettres. Aucun montant en euros dans ce calcul. ${EXCEPTION_EXEMPLE_HEURES}
+- CALCUL : un calcul étiqueté « Exemple », exprimé en HEURES (heures par semaine ou par mois, avant et après), avec les hypothèses écrites en toutes lettres. Aucun montant en euros, aucun pourcentage ni formule « X sur Y » dans ce calcul : seulement des heures. ${EXCEPTION_EXEMPLE_HEURES}
 - PRIX : pour parler du prix de la Journée IA, écrivez uniquement le jeton ${JETON_PRIX_JOURNEE_IA}, jamais un montant en chiffres, même dans un exemple.
 - MOT-CLÉ : le mot-clé principal apparaît naturellement, sans répétition forcée ; il figure dans UN seul H2.
 - Au moins 3 intertitres <h2> répondent à de vraies questions de dirigeant (combien cela coûte, quel temps cela fait gagner, par où commencer).`;
