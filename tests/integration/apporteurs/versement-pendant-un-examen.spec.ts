@@ -141,9 +141,11 @@ import {
   horsExamen,
   MESSAGE_VERSEMENT_EN_ATTENTE,
 } from "../../../src/features/apporteurs-reseau/examen-commission";
+import { lireEspaceCommissions } from "../../../src/features/apporteurs-reseau/espace-commissions";
 import {
   facturerApporteur,
   lireVirementsAFaire,
+  MESSAGE_FACTURATION_EN_EXAMEN,
   marquerVerse,
 } from "../../../src/features/apporteurs-reseau/facturation";
 
@@ -428,7 +430,7 @@ describe("appel en examen : facturé, pas versé", () => {
     expect((await lireVirementsAFaire()).filter((v) => v.apporteurId === a)).toEqual([]);
 
     // L'examen est maintenu (la ligne n'est plus en doute) : payé, et une seule fois.
-    await changerControle(ligneId, "ok");
+    await changerControle(ligneId, "coherent");
     const aFaire = (await lireVirementsAFaire()).filter((v) => v.apporteurId === a);
     expect(aFaire).toHaveLength(1);
     expect(aFaire[0]!.totalCents).toBe(10000);
@@ -460,7 +462,7 @@ describe("appel en examen : facturé, pas versé", () => {
     expect((await ligne(retenue)).statut).toBe("due");
 
     // Fin de l'examen : le complément part, et lui seul.
-    await changerControle(ligneId, "ok");
+    await changerControle(ligneId, "coherent");
     expect(await marquerVerse(a, new Date(), numero)).toMatchObject({ ok: true, totalCents: 3000 });
     expect((await ligne(retenue)).statut).toBe("versee");
   });
@@ -477,7 +479,7 @@ describe("appel en examen : facturé, pas versé", () => {
       message: MESSAGE_VERSEMENT_EN_ATTENTE,
     });
     expect((await ligne(part)).statut).toBe("due");
-    await changerControle(ligneId, "ok");
+    await changerControle(ligneId, "coherent");
     expect(await marquerVerse(parrain, new Date(), numero)).toMatchObject({ ok: true });
   });
 
@@ -577,7 +579,102 @@ describe("compensation : une ligne en examen n'est pas soldée", () => {
     const apres = await ligne(retenue);
     expect(apres.statut).toBe("due");
     expect(apres.autofactureNumero).toBeNull();
-    await changerControle(ligneId, "ok");
+    await changerControle(ligneId, "coherent");
+  });
+});
+
+describe("espace de l'apporteur : « virement à venir » suit le virement réel", () => {
+  it("une ligne facturée en examen n'est pas comptée ; sans examen, le montant entier ; panne : relancée", async () => {
+    const a = await semerApporteur();
+    const pLibre = await semerPresentation(a);
+    const pExamen = await semerPresentation(a);
+    await semerCommission(a, pLibre, { montant: 7000 });
+    await semerCommission(a, pExamen, { montant: 3000 });
+    const { ligneId } = await semerAppel(pExamen, { controle: "doute" });
+    await facturer(a);
+
+    const ht = async () =>
+      (await lireEspaceCommissions({ id: a, regimeTva: "franchise_293b" })).virements.map(
+        (v) => v.montants?.htCents,
+      );
+    expect(await ht()).toEqual([7000]);
+    // Non retenu : même chemin, la ligne n'est pas comptée.
+    await changerControle(ligneId, "non_retenue");
+    expect(await ht()).toEqual([7000]);
+    // Fin de l'examen : le montant entier.
+    await changerControle(ligneId, "coherent");
+    expect(await ht()).toEqual([10000]);
+    // La console donne le même montant que l'espace pendant l'examen.
+    await changerControle(ligneId, "doute");
+    const console = (await lireVirementsAFaire()).filter((v) => v.apporteurId === a);
+    expect(console.map((v) => v.totalCents)).toEqual([7000]);
+  });
+
+  it("panne de lecture de l'examen : la lecture échoue, elle ne montre pas un montant entier", async () => {
+    const a = await semerApporteur();
+    const p = await semerPresentation(a);
+    await semerCommission(a, p, { montant: 4000 });
+    await semerAppel(p, { controle: "doute" });
+    await facturer(a);
+    h.panne = true;
+    try {
+      await expect(lireEspaceCommissions({ id: a, regimeTva: "franchise_293b" })).rejects.toThrow();
+    } finally {
+      h.panne = false;
+    }
+  });
+});
+
+describe("« virement fait » sans numéro : l'examen d'une ligne non facturée ne bloque pas les autres pièces", () => {
+  it("les pièces déjà émises se confirment, la ligne en examen reste due et non facturée", async () => {
+    const a = await semerApporteur();
+    const pEmise = await semerPresentation(a);
+    const emise = await semerCommission(a, pEmise, { montant: 30000 });
+    const numero = await facturer(a);
+    expect((await ligne(emise)).autofactureNumero).toBe(numero);
+
+    // Une reprise de 20 000 et une nouvelle ligne de 6 000 en examen : la facturation compenserait, mais la ligne
+    // en examen n'y entre pas, donc « les commissions restantes attendent l'examen d'un appel ».
+    const origine = await prisma.commissionApporteur.create({
+      data: {
+        apporteurId: a,
+        factureId: randomUUID(),
+        activite: "formation",
+        factureHtCents: 100000,
+        montantCents: 50000,
+        statut: "versee",
+        autofactureNumero: `AXI-APP-2025-${Math.floor(Math.random() * 900000 + 100000)}`,
+        releveMois: "2025-11",
+        autofactureEmiseAt: new Date("2025-11-20T10:00:00Z"),
+        verseeAt: new Date("2025-11-25T10:00:00Z"),
+      },
+      select: { id: true },
+    });
+    await prisma.commissionApporteur.create({
+      data: {
+        apporteurId: a,
+        factureId: randomUUID(),
+        activite: "reprise",
+        palier: `reprise-de:${origine.id}`,
+        factureHtCents: 0,
+        montantCents: -20000,
+        statut: "reprise",
+      },
+    });
+    const pExamen = await semerPresentation(a);
+    const enExamen = await semerCommission(a, pExamen, { montant: 6000 });
+    await semerAppel(pExamen, { controle: "doute" });
+    expect(await facturerApporteur(a)).toMatchObject({
+      ok: false,
+      message: MESSAGE_FACTURATION_EN_EXAMEN,
+    });
+
+    const r = await marquerVerse(a);
+    expect(r).toMatchObject({ ok: true, numeros: [numero] });
+    expect((await ligne(emise)).statut).toBe("versee");
+    const apres = await ligne(enExamen);
+    expect(apres.statut).toBe("due");
+    expect(apres.autofactureNumero).toBeNull();
   });
 });
 
@@ -637,7 +734,7 @@ describe("virement partiel : calcul par complément", () => {
     expect(premier).toMatchObject({ ok: true, totalCents: 1203 });
     expect((await ligne(libre)).statut).toBe("versee");
     expect((await ligne(retenue)).statut).toBe("due");
-    await changerControle(ligneId, "ok");
+    await changerControle(ligneId, "coherent");
     const second = await marquerVerse(a, new Date(), numero);
     expect(second).toMatchObject({ ok: true, totalCents: 1202 });
   });
@@ -697,6 +794,23 @@ describe("lecture de l'état d'examen", () => {
     const e = await etatExamenPresentations(prisma, [p1, p2]);
     expect([...e.enExamen]).toEqual([p1]);
     expect([...e.nonRetenues]).toEqual([p2]);
+  });
+
+  it("deux demandes contradictoires sur une même présentation : non retenu l'emporte sur l'examen", async () => {
+    const a = await semerApporteur();
+    const p = await semerPresentation(a);
+    await semerAppel(p, { controle: "doute" });
+    await semerAppel(p, { controle: "non_retenue" });
+    const e = await etatExamenPresentations(prisma, [p]);
+    expect([...e.nonRetenues]).toEqual([p]);
+    expect([...e.enExamen]).toEqual([]);
+    // Même résultat quel que soit l'ordre de création des deux demandes.
+    const p2 = await semerPresentation(a);
+    await semerAppel(p2, { controle: "non_retenue" });
+    await semerAppel(p2, { controle: "doute" });
+    const e2 = await etatExamenPresentations(prisma, [p2]);
+    expect([...e2.nonRetenues]).toEqual([p2]);
+    expect([...e2.enExamen]).toEqual([]);
   });
 
   it("table ou colonne absente : ensembles vides ; toute autre panne est relancée", async () => {

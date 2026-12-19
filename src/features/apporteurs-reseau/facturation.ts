@@ -356,8 +356,7 @@ export async function facturerApporteur(
     if (dues.length === 0) {
       return {
         ok: false,
-        message:
-          "Aucune commission due à facturer : les commissions restantes attendent l'examen d'un appel.",
+        message: MESSAGE_FACTURATION_EN_EXAMEN,
       };
     }
   }
@@ -1085,6 +1084,13 @@ function montantDesPdf(
 /** Un gel apparu pendant la transaction du versement : elle est annulée, rien n'est écrit. */
 class GelPendantVersement extends Error {}
 
+/**
+ * Refus de `facturerApporteur` quand toutes les lignes à facturer attendent l'examen d'un appel. Seul refus que
+ * `marquerVerse` (sans numéro) ne traite pas comme bloquant : les AUTRES pièces déjà émises restent à confirmer.
+ */
+export const MESSAGE_FACTURATION_EN_EXAMEN =
+  "Aucune commission due à facturer : les commissions restantes attendent l'examen d'un appel.";
+
 export async function marquerVerse(
   apporteurId: string,
   maintenant: Date = new Date(),
@@ -1136,7 +1142,8 @@ export async function marquerVerse(
     });
     if (sansPiece > 0) {
       const f = await facturerApporteur(apporteurId, maintenant);
-      if (!f.ok) return f;
+      // « Attendent l'examen » ne bloque pas la confirmation des pièces déjà émises ; toute autre erreur bloque.
+      if (!f.ok && f.message !== MESSAGE_FACTURATION_EN_EXAMEN) return f;
     }
   }
 
