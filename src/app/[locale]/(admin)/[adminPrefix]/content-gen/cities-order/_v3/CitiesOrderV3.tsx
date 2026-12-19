@@ -344,11 +344,11 @@ export function CitiesOrderV3({ initialRows, initialTotal }: Props): React.React
                       onTogglePin={handleTogglePin}
                       style={{
                         position: "absolute",
-                        top: 0,
+                        // Position par `top` : `SortableRow` réserve `transform` au glisser-déposer.
+                        top: `${virtualRow.start}px`,
                         left: 0,
                         width: "100%",
                         height: `${virtualRow.size}px`,
-                        transform: `translateY(${virtualRow.start}px)`,
                       }}
                     />
                   );

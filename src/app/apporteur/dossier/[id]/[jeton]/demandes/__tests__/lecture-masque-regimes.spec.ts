@@ -36,7 +36,7 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 
-import { lireDemandesPourEspace } from "../lecture";
+import { coordonneesMasquees, lireDemandesPourEspace } from "../lecture";
 
 const NOW = new Date("2026-12-18T12:00:00Z");
 const PRIS = new Date("2026-12-18T10:00:00Z");
@@ -101,22 +101,46 @@ describe("lecture de l'espace : masque par régime", () => {
   it("appel_v4 : masqué sans appel pris, visible appel pris, masqué si reprise", async () => {
     h.lignes = [ligne({ regime: "appel_v4" })];
     expect(await champs()).toEqual(CACHE);
-    h.lignes = [ligne({ regime: "appel_v4", appelPrisAt: PRIS, appelJusquAt: AVANT_LIMITE })];
+    h.lignes = [
+      ligne({
+        regime: "appel_v4",
+        appelEtat: "option",
+        appelPrisAt: PRIS,
+        appelJusquAt: AVANT_LIMITE,
+      }),
+    ];
     expect(await champs()).toEqual(VISIBLE);
     h.lignes = [
-      ligne({ regime: "appel_v4", appelPrisAt: PRIS, appelJusquAt: AVANT_LIMITE, repriseAt: PRIS }),
+      ligne({
+        regime: "appel_v4",
+        appelEtat: "option",
+        appelPrisAt: PRIS,
+        appelJusquAt: AVANT_LIMITE,
+        repriseAt: PRIS,
+      }),
     ];
     expect(await champs()).toEqual(CACHE);
   });
   it("appel_v4 : heure limite échue sans contact (ou absente) : masqué ; contact posé : visible", async () => {
-    h.lignes = [ligne({ regime: "appel_v4", appelPrisAt: PRIS, appelJusquAt: ECHUE })];
+    h.lignes = [
+      ligne({ regime: "appel_v4", appelEtat: "option", appelPrisAt: PRIS, appelJusquAt: ECHUE }),
+    ];
     expect(await champs()).toEqual(CACHE);
-    h.lignes = [ligne({ regime: "appel_v4", appelPrisAt: PRIS })];
+    h.lignes = [ligne({ regime: "appel_v4", appelEtat: "option", appelPrisAt: PRIS })];
     expect(await champs()).toEqual(CACHE);
+    // Contact déjà noté : la masque l'autorise, mais la carte lit « inconnu » et les champs à plat la suivent : rien.
     h.lignes = [
       ligne({ regime: "appel_v4", appelPrisAt: PRIS, appelJusquAt: ECHUE, appelContactId: "c1" }),
     ];
-    expect(await champs()).toEqual(VISIBLE);
+    expect(await champs()).toEqual(CACHE);
+    expect(
+      coordonneesMasquees(
+        "appel_v4",
+        null,
+        { appelPrisAt: PRIS, appelJusquAt: ECHUE, appelContactId: "c1" },
+        NOW,
+      ),
+    ).toBe(false);
   });
   it("régime INCONNU : masqué, même avec issue acceptée et appel pris", async () => {
     h.lignes = [

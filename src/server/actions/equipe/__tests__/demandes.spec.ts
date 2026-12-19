@@ -89,7 +89,13 @@ describe("« Reprendre la main » et second rappel [DEM-1i]", () => {
     const r = await reprendreLaMainDemande(ID, NOW);
     expect(r).toEqual({ ok: true, message: "C'est à Axion-IA.com de rappeler ce client." });
     expect(h.updateMany).toHaveBeenCalledWith({
-      where: { id: ID, repriseAt: null, rappelPersonneAt: null, rappelAxionAt: null },
+      where: {
+        id: ID,
+        repriseAt: null,
+        rappelPersonneAt: null,
+        rappelAxionAt: null,
+        AND: [{ OR: [{ regime: null }, { regime: { not: "appel_v4" } }] }],
+      },
       data: { repriseAt: NOW, repriseMotif: "will", reprisePar: "adm-1" },
     });
     expect(h.event.mock.calls[0]![0].data).toMatchObject({
