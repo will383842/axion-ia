@@ -13,6 +13,7 @@
 // (un lecteur RSS déduplique par <guid> ; un flux vide entre deux publications
 // serait pire qu'un flux stable).
 
+import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
 import { reponseConditionnelle } from "@/lib/http/lecture-conditionnelle";
 import { AUTEUR_ARTICLE } from "@/lib/blog/auteur-article";
 import { prisma } from "@/lib/prisma";
@@ -114,7 +115,7 @@ export async function GET(req: Request, { params }: RouteContext) {
       <guid isPermaLink="true">${link}</guid>
       <pubDate>${row.publishedAt.toUTCString()}</pubDate>
       <dc:creator>${escapeXml(creator)}</dc:creator>
-      <description>${escapeXml(t.excerpt ?? "")}</description>
+      <description>${escapeXml(sansDocumentsInternes(t.excerpt ?? ""))}</description>
     </item>`;
     })
     .filter((s): s is string => s !== null)

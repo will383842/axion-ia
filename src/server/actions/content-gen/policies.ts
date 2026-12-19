@@ -84,6 +84,8 @@ const ContentPoliciesSchema = z
     // 2026-06-14 — Cap journalier de news RSS (0-200). Le worker content-rss-fetch
     // n'enqueue plus au-delà de ce nombre de blog_from_rss par jour (UTC).
     rssMaxPerDay: z.number().int().min(0).max(200),
+    // R1 (2026-12-19) — actualités par semaine (7 jours glissants), 0 à 7, défaut 2. 0 = pause.
+    rssMaxPerWeek: z.number().int().min(0).max(7),
     // Fenêtre de fraîcheur (jours) : une news datée plus vieille est abandonnée
     // (jamais générée en news périmée). Sélection = la plus récente d'abord.
     rssMaxAgeDays: z.number().int().min(1).max(30),
@@ -376,6 +378,8 @@ export interface ContentPolicies {
   readonly factoryAutoPromoteTier1MinScore: number;
   /** Cap journalier de news RSS générées (jobs blog_from_rss / jour, UTC). */
   readonly rssMaxPerDay: number;
+  /** Actualités RSS max sur 7 jours glissants (0 à 7, défaut 2 ; 0 = pause). Au plus 1 par jour. */
+  readonly rssMaxPerWeek: number;
   /** Fenêtre de fraîcheur news RSS (jours) : au-delà, la news est abandonnée. */
   readonly rssMaxAgeDays: number;
   /**
@@ -410,6 +414,7 @@ const POLICIES_DEFAULTS: ContentPolicies = {
   // persistée ; la valeur effective en prod est celle stockée (réglable dans la page
   // admin « Actualités / News RSS » /content-gen/news, champ « max/jour »).
   rssMaxPerDay: 5,
+  rssMaxPerWeek: 2,
   rssMaxAgeDays: 3,
   // 2026-07-01 — Auto-publication des news activée par défaut (aligné sur la
   // stratégie « veille IA → Google News »). Réversible depuis la page Actualités.
