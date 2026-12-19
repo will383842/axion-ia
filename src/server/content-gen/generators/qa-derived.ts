@@ -39,6 +39,7 @@ import { logStep } from "../shared/generation-log";
 import type { Generator, GeneratorBaseInput, GeneratorOutput } from "./types";
 import { injectBrandVoice } from "../brand/brand-voice";
 import { consigneAngle } from "../brand/positionnement";
+import { avecConsigneContenuUtile, consigneContenuUtile } from "../brand/consigne-contenu-utile";
 import { REGLE_CHIFFRES_SOURCES, sectionChiffresVerifies } from "../kb/chiffres-verifies";
 import { pickInternalExpert, buildExpertQuote } from "../brand/expert-bank";
 import { getGlossaryContext } from "../brand/glossary-context";
@@ -201,7 +202,9 @@ ${sectionChiffresVerifies()}
 ## Avis d'expert
 "expertTake" = une prise de position de ${expert.name} (${expert.title}) : perspective d'expert concise et utile sur le sujet, sans chiffre inventé.
 ## Output attendu (JSON)
-{ title, metaTitle, metaDescription, slug, directAnswer, answerHtml, relatedFaq:[{q,a}×3-5], tags, keyTakeaway, expertTake }`;
+{ title, metaTitle, metaDescription, slug, directAnswer, answerHtml, relatedFaq:[{q,a}×3-5], tags, keyTakeaway, expertTake }
+
+${consigneContenuUtile("questions")}`;
 
       lastPromptHash = hashPrompt(
         SYSTEM_PROMPT + getIntentPromptAddendum(input.targetSearchIntent) + userPrompt,
@@ -214,7 +217,10 @@ ${sectionChiffresVerifies()}
           contentType: "qa_derived",
           role: "text",
           blogClaudeRole: "court",
-          systemPrompt: SYSTEM_PROMPT + getIntentPromptAddendum(input.targetSearchIntent),
+          systemPrompt: avecConsigneContenuUtile(
+            SYSTEM_PROMPT + getIntentPromptAddendum(input.targetSearchIntent),
+            "questions",
+          ),
           userPrompt,
           maxTokens: maxTokensChemin("qa_derived", 2048, 5_200),
           temperature: iteration === 0 ? 0.65 : 0.5,

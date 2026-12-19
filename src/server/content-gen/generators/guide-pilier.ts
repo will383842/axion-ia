@@ -60,6 +60,7 @@ import { appliquerEchecsSections } from "./echecs-sections";
 import { REGLE_CHIFFRES_SOURCES, sectionChiffresVerifies } from "../kb/chiffres-verifies";
 import { pickInternalExpert, buildExpertQuote } from "../brand/expert-bank";
 import { getGlossaryContext } from "../brand/glossary-context";
+import { avecConsigneContenuUtile, consigneContenuUtile } from "../brand/consigne-contenu-utile";
 import { injectInternalLinks } from "../links/internal-link-catalog";
 import { injectExternalLinks } from "../links/external-links-injector";
 import { getIntentPromptAddendum } from "../shared/intent-prompt-adapter";
@@ -254,14 +255,19 @@ ${glossaryContext ? `\n${glossaryContext}` : ""}
 ## Avis d'expert
 "expertTake" = une prise de position de ${expert.name} (${expert.title}) : perspective d'expert concise et utile sur le sujet, sans chiffre inventé.
 ${consigneAngle(input.jobId)}
-${sectionChiffresVerifies()}Rappel : 8-15 sections, output JSON strict (cf. system prompt) incluant keyTakeaway, expertTake.`;
+${sectionChiffresVerifies()}Rappel : 8-15 sections, output JSON strict (cf. system prompt) incluant keyTakeaway, expertTake.
+
+${consigneContenuUtile("plan")}`;
 
     const outlineResult = await routerGenerate({
       jobId: input.jobId,
       contentType: "guide_pilier",
       role: "text",
       blogClaudeRole: "ecriture",
-      systemPrompt: SYSTEM_PROMPT_OUTLINE + getIntentPromptAddendum(input.targetSearchIntent),
+      systemPrompt: avecConsigneContenuUtile(
+        SYSTEM_PROMPT_OUTLINE + getIntentPromptAddendum(input.targetSearchIntent),
+        "plan",
+      ),
       userPrompt: outlineUserPrompt,
       maxTokens: maxTokensChemin("guide_pilier", 2048, 6_000),
       temperature: 0.6,
@@ -297,7 +303,9 @@ Position : ${section.position}/${sections.length}
 ${kbContext}
 ${externalLinksCtx.markdownSection}
 Rappel : 250-450 mots, HTML inline (pas de <h2>, pas de wrapper <section>).
-Pas de sur-promesses ("garanti", "révolutionnaire" interdits).`;
+Pas de sur-promesses ("garanti", "révolutionnaire" interdits).
+
+${consigneContenuUtile("section")}`;
 
       try {
         const sectionResult = await routerGenerate({
@@ -305,7 +313,7 @@ Pas de sur-promesses ("garanti", "révolutionnaire" interdits).`;
           contentType: "guide_pilier",
           role: "text",
           blogClaudeRole: "ecriture",
-          systemPrompt: SYSTEM_PROMPT_SECTION,
+          systemPrompt: avecConsigneContenuUtile(SYSTEM_PROMPT_SECTION, "section"),
           userPrompt: sectionUserPrompt,
           maxTokens: maxTokensChemin("guide_pilier", 900, 2_300),
           temperature: 0.7,
