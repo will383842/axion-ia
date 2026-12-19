@@ -210,6 +210,16 @@ describe("saisie de l'essai", () => {
     ["quand inconnu", { quand: "hier" }],
     ["date illisible", { quand: "autre", quandAt: "bientôt" }],
     ["date future", { quand: "autre", quandAt: "2999-01-01T10:00" }],
+    ["30 février", { quand: "autre", quandAt: "2026-02-30T10:00" }],
+    ["31 avril", { quand: "autre", quandAt: "2026-04-31T10:00" }],
+    ["24 h 00", { quand: "autre", quandAt: "2026-01-15T24:00" }],
+    ["29 février d'une année non bissextile", { quand: "autre", quandAt: "2026-02-29T10:00" }],
+    ["mois 13", { quand: "autre", quandAt: "2026-13-01T10:00" }],
+    ["minute 60", { quand: "autre", quandAt: "2026-01-15T10:60" }],
+    [
+      "heure inexistante (passage à l'heure d'été)",
+      { quand: "autre", quandAt: "2026-03-29T02:30" },
+    ],
   ])("%s : code saisie, moteur non appelé", async (_n, extra) => {
     expect(await lancer(noterEssaiAppel, essai(extra))).toBe(saisie);
     expect(m.appels).toHaveLength(0);
@@ -237,6 +247,18 @@ describe("saisie du contact", () => {
     ["note trop longue", { note: "x".repeat(501) }],
     ["personne trop longue", { avecQui: "x".repeat(121) }],
     ["date prévue illisible", { datePrevue: "demain" }],
+    ["30 février (heure du fait)", { quand: "autre", quandAt: "2026-02-30T10:00" }],
+    ["24 h 00 (heure du fait)", { quand: "autre", quandAt: "2026-01-15T24:00" }],
+    ["heure du fait inexistante (heure d'été)", { quand: "autre", quandAt: "2026-03-29T02:30" }],
+    ["date prévue : 30 février", { datePrevue: "2026-02-30" }],
+    ["date prévue : 31 avril", { datePrevue: "2999-04-31" }],
+    ["date prévue : mois 00", { datePrevue: "2999-00-10" }],
+    [
+      "date prévue avant le jour du fait",
+      { quand: "autre", quandAt: "2026-01-15T10:00", datePrevue: "2026-01-14" },
+    ],
+    ["souhait à trois morceaux", { souhait: "rien:budget:xxx" }],
+    ["souhait à trois morceaux (rien:budget:)", { souhait: "rien:budget:" }],
   ])("%s : code saisie", async (_n, extra) => {
     expect(await lancer(noterContactAppel, contact(extra))).toBe(saisie);
     expect(m.appels).toHaveLength(0);
@@ -265,6 +287,30 @@ describe("saisie du contact", () => {
       certifie: true,
     });
     expect((e.suiteAt as Date).toISOString().slice(0, 10)).toBe("2999-02-03");
+  });
+  it("date prévue le jour même du fait : acceptée ; un jour après : acceptée", async () => {
+    for (const [i, jour] of ["2026-01-15", "2026-01-16"].entries()) {
+      m.appels.length = 0;
+      expect(
+        await lancer(
+          noterContactAppel,
+          contact({
+            cleEnvoi: `22222222-2222-4222-8222-22222222222${i}`,
+            souhait: "rdv",
+            quand: "autre",
+            quandAt: "2026-01-15T16:00",
+            datePrevue: jour,
+          }),
+        ),
+      ).toBe(cible("fait=contact"));
+      expect(m.appels).toHaveLength(1);
+    }
+  });
+  it("le lendemain du passage à l'heure d'été et l'heure d'avant sont lues sans décalage", async () => {
+    await lancer(noterEssaiAppel, essai({ quand: "autre", quandAt: "2026-03-29T03:30" }));
+    expect((m.appels[0]!.entree as { faitAt: Date }).faitAt.toISOString()).toBe(
+      "2026-03-29T01:30:00.000Z",
+    );
   });
   it("« rien:budget » : suite rien, motif budget, pas de date prévue", async () => {
     await lancer(noterContactAppel, contact({ souhait: "rien:budget", datePrevue: "2026-03-01" }));

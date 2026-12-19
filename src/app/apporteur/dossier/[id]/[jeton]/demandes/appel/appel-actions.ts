@@ -17,7 +17,7 @@ import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
 import { refusActeEnEmprunt } from "@/features/apporteurs-reseau/emprunt/garde-acte";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature";
 import { getClientIp } from "@/lib/client-ip";
-import { fromParisLocalInput } from "@/lib/calendar-grid";
+import { fromParisLocalInput, toParisLocalInput } from "@/lib/calendar-grid";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit, type RateLimitConfig } from "@/lib/rate-limit";
 import { hashIp } from "@/lib/security/ip-hash";
@@ -41,6 +41,7 @@ const LIMITE = {
 } as const satisfies RateLimitConfig;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DATE_JOUR = /^\d{4}-\d{2}-\d{2}$/;
+const HEURE_LOCALE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/;
 const NOTE_MAX = 500;
 const PERSONNE_MAX = 120;
 
@@ -71,12 +72,23 @@ function adresse(id: string, jeton: string, demandeId: string, r: ResultatGeste)
   return `${base}?${q}&demande=${encodeURIComponent(demandeId)}`;
 }
 
+/**
+ * `AAAA-MM-JJTHH:MM` lu en heure de Paris, ou `null` si cette date ou cette heure n'existe pas (30/02, 31/04,
+ * 24:00, heure sautée au passage à l'heure d'été). `fromParisLocalInput` reporte ces cas au lieu de les refuser :
+ * on reformate donc l'instant en heure de Paris et on exige la saisie à l'identique.
+ */
+function lireHeureParis(local: string): Date | null {
+  if (!HEURE_LOCALE.test(local)) return null;
+  const d = fromParisLocalInput(local);
+  return d && toParisLocalInput(d) === local.slice(0, 16) ? d : null;
+}
+
 /** Heure du fait : « à l'instant » ou date saisie en heure de Paris ; jamais dans le futur. */
 function lireFaitAt(fd: FormData, maintenant: Date): Date | null {
   const quand = texte(fd, "quand");
   if (quand === "maintenant") return maintenant;
   if (quand !== "autre") return null;
-  const d = fromParisLocalInput(texte(fd, "quandAt"));
+  const d = lireHeureParis(texte(fd, "quandAt"));
   return d && d.getTime() <= maintenant.getTime() ? d : null;
 }
 
@@ -155,17 +167,14 @@ export async function noterContactAppel(fd: FormData): Promise<void> {
     const moyen = dans(MOYENS_CONTACT, texte(fd, "comment"));
     const faitAt = lireFaitAt(fd, maintenant);
     const souhait = texte(fd, "souhait");
-    const [tete, motif] = souhait.split(":", 2) as [string, string | undefined];
+    const morceaux = souhait.split(":");
+    const [tete = "", motif] = morceaux;
     const suite: SuiteDemandee | null = dans(SUITES_CONTACT, tete);
     const motifSansSuite: MotifSansSuite | null = motif ? dans(MOTIFS_SANS_SUITE, motif) : null;
     const personne = lireNote(fd, "avecQui", PERSONNE_MAX);
     const note = lireNote(fd, "note", NOTE_MAX);
     const jour = texte(fd, "datePrevue");
-    const suiteAt = jour
-      ? DATE_JOUR.test(jour)
-        ? fromParisLocalInput(`${jour}T12:00`)
-        : null
-      : null;
+    const suiteAt = jour ? (DATE_JOUR.test(jour) ? lireHeureParis(`${jour}T12:00`) : null) : null;
     if (
       !UUID.test(cleEnvoi) ||
       !moyen ||
@@ -175,6 +184,13 @@ export async function noterContactAppel(fd: FormData): Promise<void> {
       note === undefined ||
       texte(fd, "certifie") !== "oui" ||
       (jour && !suiteAt) ||
+      // trois morceaux ou plus (« rien:budget:x ») : refusé, pas tronqué
+      morceaux.length > 2 ||
+      // la date prévue ne précède pas le jour du fait (jour de Paris : une date du jour reste permise)
+      (jour &&
+        faitAt &&
+        (suite === "rdv" || suite === "rappel" || suite === "documentation") &&
+        jour < toParisLocalInput(faitAt).slice(0, 10)) ||
       // « rien » exige un motif de la liste ; toute autre suite n'en porte pas
       (suite === "rien" ? !motifSansSuite : motif !== undefined)
     ) {
