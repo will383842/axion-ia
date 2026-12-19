@@ -42,6 +42,11 @@ import {
   VERSION_CHARGE_APPEL,
 } from "@/lib/email/templates/demande-appel-noms";
 import { decryptPii } from "@/lib/pii-crypto";
+import {
+  MOTIF_ATTRIBUEE_PAR_AXION,
+  motifRetenueAppel,
+  type LigneRegleAppel,
+} from "@/server/email/motif-retenue-appel";
 import { CLES_EQUIPE, interrupteurEquipeActif, lireValeur } from "@/server/equipe/interrupteurs";
 import { CLE_CODE_SIGNATURE } from "@/server/email/code-en-file";
 import { CLE_DEPART_RELANCE, reponsesFormateurs } from "@/server/relances/reponses-formateurs";
@@ -786,11 +791,12 @@ async function demandeAppel(demandeId: string) {
   });
 }
 
-/** Les deux dates désignent-elles le même instant ? */
-const memeInstant = (a: Date | null, b: Date | null): boolean =>
-  a !== null && b !== null && a.getTime() === b.getTime();
-
 type LigneDemande = NonNullable<Awaited<ReturnType<typeof demandeAppel>>>;
+
+/** La ligne et ce que porte le job, pour la règle partagée (`motif-retenue-appel.ts`). */
+function ligneDuJob(d: LigneDemande, job: JobAuDepart, limiteAt: Date | null): LigneRegleAppel {
+  return { ...d, apporteurAttendu: job.entityId ?? null, limiteCharge: limiteAt };
+}
 
 /** Étape propre à chaque gabarit, après les contrôles communs. `limiteAt` : celle de la charge. */
 type ReglePropre = (
@@ -798,74 +804,19 @@ type ReglePropre = (
   ctx: { job: JobAuDepart; demandeId: string; limiteAt: Date | null; maintenant: Date },
 ) => Promise<string | null> | string | null;
 
-/** Limite effective : la colonne si elle est posée, sinon celle de la charge ; aucune des deux : échec franc. */
-function limiteEffective(job: JobAuDepart, colonne: Date | null, charge: Date | null): Date {
-  const l = colonne ?? charge;
-  if (l === null) chargeInconnue(job, "heure limite absente");
-  return l;
-}
+/** Règle lue dans la ligne seule : celle du module pur, partagée avec le rattrapage. */
+const reglePartagee: ReglePropre = (d, { job, limiteAt, maintenant }) =>
+  motifRetenueAppel(job.template, ligneDuJob(d, job, limiteAt), maintenant);
 
-const reglesOffre: ReglePropre = (d, { job, limiteAt, maintenant }) => {
-  // A1, A2 : l'offre doit encore être pour CE apporteur ; arrêt si la demande est prise, reprise, ou l'heure limite passée.
-  if (d.apporteurId !== job.entityId) return "l'offre n'est plus pour cet apporteur";
-  if (d.appelEtat !== null || d.appelPrisAt !== null) return "la demande a déjà été prise";
-  if (d.repriseAt !== null) return "la demande a été reprise par Axion-IA.com";
-  if (limiteEffective(job, d.gardeJusquAt, limiteAt).getTime() <= maintenant.getTime()) {
-    return "l'heure limite de l'offre est passée";
-  }
-  return null;
-};
-
-const reglesCoordonnees: ReglePropre = (d, { job, limiteAt, maintenant }) => {
-  // A3 : l'e-mail dit « vous avez pris la demande » : elle doit encore être à cet apporteur, prise, non reprise.
-  if (d.apporteurId !== job.entityId) return "l'apporteur n'est plus chargé de la demande";
-  if (d.appelPrisAt === null) return "la demande n'est pas prise";
-  if (d.repriseAt !== null) return "la demande a été reprise par Axion-IA.com";
-  return limiteEffective(job, d.appelJusquAt, limiteAt).getTime() <= maintenant.getTime()
-    ? "le délai est fini"
-    : null;
-};
-
-const reglesRappeler: ReglePropre = (d, { job, limiteAt, maintenant }) => {
-  if (d.appelContactId !== null) return "le contact est déclaré";
-  if (d.repriseAt !== null) return "la demande a été reprise par Axion-IA.com";
-  if (limiteAt === null) chargeInconnue(job, "heure limite absente");
-  if (d.appelEtat !== "essai") return "l'essai n'est plus en cours";
-  if (!memeInstant(d.appelJusquAt, limiteAt)) return "l'heure limite a changé";
-  if (limiteAt.getTime() <= maintenant.getTime()) return "l'heure limite est passée";
-  return null;
-};
-
-const reglesDelaiFini: ReglePropre = async (d, { job, demandeId }) => {
-  if (d.appelContactId !== null) return "le contact est déclaré";
-  // A6 : la demande doit avoir été reprise par Axion-IA.com ET l'option être échue, sinon l'e-mail dirait faux.
-  if (d.repriseAt === null) return "la demande n'a pas été reprise par Axion-IA.com";
-  if (d.appelEtat !== "echue") return "l'option n'est pas échue";
+const reglesDelaiFini: ReglePropre = async (d, ctx) => {
+  const motif = reglePartagee(d, ctx);
+  if (motif !== null) return motif;
   const forcee = await prisma.apporteurAffectationForcee.findFirst({
-    where: { demandeId, apporteurId: job.entityId! },
+    where: { demandeId: ctx.demandeId, apporteurId: ctx.job.entityId! },
     select: { id: true },
   });
-  return forcee !== null ? "l'entreprise a été attribuée par Axion-IA.com" : null;
+  return forcee !== null ? MOTIF_ATTRIBUEE_PAR_AXION : null;
 };
-
-const reglesReservee: ReglePropre = (d, { job }) =>
-  d.apporteurId !== job.entityId
-    ? "l'apporteur n'est plus chargé de la demande"
-    : d.appelContactId === null || d.affectation !== "gardee"
-      ? "la réservation n'existe pas"
-      : null;
-
-const reglesReponse: ReglePropre = (d, { job }) => {
-  if (d.apporteurId !== job.entityId || d.affectation === "perdue") {
-    return "l'apporteur n'est plus chargé de la demande";
-  }
-  // « Lisez la réponse dans votre espace » : faux après une reprise, ou avant que l'apporteur ait pris la demande.
-  if (d.repriseAt !== null) return "la demande a été reprise par Axion-IA.com";
-  if (d.appelPrisAt === null) return "la demande n'est pas prise";
-  return null;
-};
-
-const reglesAucune: ReglePropre = () => null;
 
 function lecteurApporteurAppel(
   regle: ReglePropre,
@@ -911,14 +862,9 @@ const relireClientEssai: LecteurAuDepart = async (job) => {
   if (await adresseOpposee(job)) return "le client s'est opposé aux sollicitations";
   const d = await demandeAppel(demandeId);
   if (d === null) return "la demande n'existe plus";
-  if (d.appelContactId !== null) return "le contact est déclaré";
-  if (d.repriseAt !== null) return "la demande a été reprise par Axion-IA.com";
-  if (d.appelEtat !== "essai") return "l'essai n'est plus en cours";
-  if (limiteEffective(job, d.appelJusquAt, limiteAt).getTime() <= Date.now()) {
-    return "le délai est fini";
-  }
-  if (d.apporteurId === null) return "aucun apporteur n'est chargé de la demande";
-  return motifApporteurInactif(d.apporteurId);
+  const motif = motifRetenueAppel(job.template, ligneDuJob(d, job, limiteAt), new Date());
+  if (motif !== null) return motif;
+  return motifApporteurInactif(d.apporteurId!);
 };
 
 /** Le registre : gabarit → lecteur d'état. */
@@ -951,14 +897,17 @@ export const RELECTURES_AU_DEPART: ReadonlyMap<string, LecteurAuDepart> = new Ma
   ["apporteur-page-invitation", relireInvitationPageRang0],
   ["devis-code-signature", relireCodeDevis],
   // Règle « appel réel » (lot S3) : dormants. Les noms viennent de `demande-appel-noms.ts`.
-  [NOMS_APPEL_APPORTEUR.offre, lecteurApporteurAppel(reglesOffre)],
-  [NOMS_APPEL_APPORTEUR.rappelOffre, lecteurApporteurAppel(reglesOffre)],
-  [NOMS_APPEL_APPORTEUR.coordonnees, lecteurApporteurAppel(reglesCoordonnees)],
-  [NOMS_APPEL_APPORTEUR.rappeler, lecteurApporteurAppel(reglesRappeler)],
+  [NOMS_APPEL_APPORTEUR.offre, lecteurApporteurAppel(reglePartagee)],
+  [NOMS_APPEL_APPORTEUR.rappelOffre, lecteurApporteurAppel(reglePartagee)],
+  [NOMS_APPEL_APPORTEUR.coordonnees, lecteurApporteurAppel(reglePartagee)],
+  [NOMS_APPEL_APPORTEUR.rappeler, lecteurApporteurAppel(reglePartagee)],
   [NOMS_APPEL_APPORTEUR.delaiFini, lecteurApporteurAppel(reglesDelaiFini)],
-  [NOMS_APPEL_APPORTEUR.reservee, lecteurApporteurAppel(reglesReservee)],
-  [NOMS_APPEL_APPORTEUR.reponse, lecteurApporteurAppel(reglesReponse)],
-  [NOMS_APPEL_APPORTEUR.attribuee, lecteurApporteurAppel(reglesAucune, { sansInterrupteur: true })],
+  [NOMS_APPEL_APPORTEUR.reservee, lecteurApporteurAppel(reglePartagee)],
+  [NOMS_APPEL_APPORTEUR.reponse, lecteurApporteurAppel(reglePartagee)],
+  [
+    NOMS_APPEL_APPORTEUR.attribuee,
+    lecteurApporteurAppel(reglePartagee, { sansInterrupteur: true }),
+  ],
   [NOM_APPEL_QUESTION_DECLARATION, relireQuestionDeclaration],
   [NOM_APPEL_CLIENT_ESSAI, relireClientEssai],
 ]);

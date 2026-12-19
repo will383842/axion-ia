@@ -491,6 +491,35 @@ async function passerReprise(job: Job<ApporteurCronJobData>): Promise<void> {
       erreurNeutre(err, "demandes-appel"),
     );
   }
+  // Rattrapage des e-mails d'appel jamais partis (processus mort entre la transaction et la mise en file). Éteint avec
+  // `equipe.garde_demandes`. Jamais bloquant : un échec est signalé (nom seulement) et le passage continue.
+  try {
+    const { passerRattrapageEmailsAppel } =
+      await import("@/server/equipe/demandes/rattrapage-emails-appel");
+    // Les abandons sont signalés par le passage lui-même, AVANT l'écriture de leur trace (aucun signalement perdu),
+    // avec leur propre plafond ; seuls les échecs ordinaires sont plafonnés ci-dessous.
+    const t = await passerRattrapageEmailsAppel(new Date(), undefined, {
+      signaler: (echec) =>
+        captureWorkerError("apporteur-crons", APPORTEUR_CRONS_QUEUE_NAME, job, echec),
+    });
+    if (t.rattrapes + t.abandons > 0 || t.interrompu) {
+      console.warn(
+        `[demandes-appel] e-mails d'appel : ${t.rattrapes} remis en file, ${t.abandons} abandonné(s)` +
+          (t.interrompu ? " — passage arrêté à sa borne de durée, repris au suivant" : ""),
+      );
+    }
+    for (const echec of t.echecs.slice(0, 3)) {
+      captureWorkerError("apporteur-crons", APPORTEUR_CRONS_QUEUE_NAME, job, echec);
+    }
+  } catch (err) {
+    console.error("[demandes-appel] rattrapage non terminé :", nomErreurNeutre(err));
+    captureWorkerError(
+      "apporteur-crons",
+      APPORTEUR_CRONS_QUEUE_NAME,
+      job,
+      erreurNeutre(err, "demandes-appel-rattrapage"),
+    );
+  }
   // Alertes internes du régime appel, APRÈS l'échéance et sa réparation : une panne ici n'arrête rien.
   try {
     const { passerAlertesAppel } = await import("@/server/equipe/demandes/alertes-appel");

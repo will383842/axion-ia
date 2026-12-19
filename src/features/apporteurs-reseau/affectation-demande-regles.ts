@@ -14,7 +14,7 @@
  *  · sans avenant v2 accepté : la règle actuelle s'applique (aucune affectation).
  */
 import { heureLimiteGarde } from "@/lib/equipe/garde-demande";
-import { ajouterJoursOuvres } from "@/lib/jours-ouvres";
+import { ajouterJoursOuvresDemandes } from "@/lib/equipe/jours-ouvres-demandes";
 import { checkSiretFormat, normalizeSiret } from "@/lib/siret";
 
 /** Alerte console : aucune suite 5 jours ouvrés après la date de rappel annoncée. */
@@ -152,7 +152,7 @@ export function evaluerAffectation(c: ContexteAffectation): ResultatAffectation 
 
 /** Date d'alerte : 5 jours ouvrés après la date de rappel annoncée. */
 export function echeanceAlerteSuite(rappelPrevuAt: Date): Date {
-  return ajouterJoursOuvres(rappelPrevuAt, DELAI_ALERTE_SUITE_JOURS_OUVRES);
+  return ajouterJoursOuvresDemandes(rappelPrevuAt, DELAI_ALERTE_SUITE_JOURS_OUVRES);
 }
 
 export interface GesteSuiviComplet extends GesteDate {

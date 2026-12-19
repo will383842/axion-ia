@@ -168,6 +168,10 @@ export async function emettreOffre(
 
 // ── A3 — les coordonnées, après la prise ─────────────────────────────────────────────────────────────────────────
 
+/** `jobId` des coordonnées : un e-mail par demande. */
+export const jobIdCoordonnees = (demandeId: string): string =>
+  `demande-appel-coordonnees-${demandeId}`;
+
 export async function emettreCoordonnees(demandeId: string): Promise<ResultatEmission> {
   const l = await lireLigne(demandeId);
   if (!l?.apporteurId || l.appelPrisAt === null || !l.appelJusquAt || l.repriseAt !== null) {
@@ -184,7 +188,7 @@ export async function emettreCoordonnees(demandeId: string): Promise<ResultatEmi
     }),
     entityType: "ApporteurReseau",
     entityId: l.apporteurId,
-    jobId: `demande-appel-coordonnees-${l.id}`,
+    jobId: jobIdCoordonnees(l.id),
   });
   return aussiResultat(r);
 }
@@ -249,35 +253,7 @@ export async function emettreMessageClient(
     }
   };
   try {
-    const s = await prisma.submission.findUnique({
-      where: { id: l.submissionId },
-      select: { contactEmail: true },
-    });
-    const adresse = s ? decryptPii(s.contactEmail) : null;
-    if (!adresse) {
-      await lever();
-      return "indisponible";
-    }
-    let prenom = "";
-    if (l.apporteurId) {
-      const a = await prisma.apporteurReseau.findUnique({
-        where: { id: l.apporteurId },
-        select: { prenom: true },
-      });
-      prenom = (a ? decryptPii(a.prenom) : "") ?? "";
-    }
-    const r = await enqueueEmail(
-      "demande-appel-client-essai",
-      adresse,
-      "fr",
-      charge(l.id, l.appelJusquAt, prenom ? { collaborateur: prenom } : {}),
-      {
-        jobId: jobIdSansDeuxPoints(`demande-appel-client-essai-${l.id}`)!,
-        entityType: "TeamMemberDemande",
-        entityId: l.id,
-      },
-    );
-    const resultat = aussiResultat(resultatDeLEnfilage(r));
+    const resultat = await enfilerMessageClient(l);
     if (resultat === "mis-en-file") {
       await prisma.teamMemberDemande.updateMany({
         where: { id: l.id, c2EnvoyeAt: null },
@@ -292,6 +268,46 @@ export async function emettreMessageClient(
     return "indisponible";
   }
 }
+
+/**
+ * La mise en file du message au client, SANS toucher à la réservation (`c2DemandeAt`) : lit l'adresse, met en file sous
+ * le `jobId` stable. Appelée par l'émetteur (qui tient la réservation) et par le rattrapage (qui la trouve déjà posée).
+ * Lève si la file lève : c'est à l'appelant d'en décider.
+ */
+export async function enfilerMessageClient(
+  l: Pick<Ligne, "id" | "submissionId" | "apporteurId" | "appelJusquAt">,
+): Promise<ResultatEmission> {
+  const s = await prisma.submission.findUnique({
+    where: { id: l.submissionId },
+    select: { contactEmail: true },
+  });
+  const adresse = s ? decryptPii(s.contactEmail) : null;
+  if (!adresse) return "indisponible";
+  let prenom = "";
+  if (l.apporteurId) {
+    const a = await prisma.apporteurReseau.findUnique({
+      where: { id: l.apporteurId },
+      select: { prenom: true },
+    });
+    prenom = (a ? decryptPii(a.prenom) : "") ?? "";
+  }
+  const r = await enqueueEmail(
+    "demande-appel-client-essai",
+    adresse,
+    "fr",
+    charge(l.id, l.appelJusquAt, prenom ? { collaborateur: prenom } : {}),
+    {
+      jobId: jobIdClientEssai(l.id),
+      entityType: "TeamMemberDemande",
+      entityId: l.id,
+    },
+  );
+  return aussiResultat(resultatDeLEnfilage(r));
+}
+
+/** `jobId` du message au client (sans deux-points, comme la file l'exige). */
+export const jobIdClientEssai = (demandeId: string): string =>
+  jobIdSansDeuxPoints(`demande-appel-client-essai-${demandeId}`)!;
 
 // ── A7 — l'entreprise est réservée ───────────────────────────────────────────────────────────────────────────────
 
@@ -349,6 +365,10 @@ export async function emettreAttribuee(
 
 // ── A6 — le délai est fini ───────────────────────────────────────────────────────────────────────────────────────
 
+/** `jobId` du délai fini : un e-mail par demande. */
+export const jobIdDelaiFini = (demandeId: string): string =>
+  `demande-appel-delai-fini-${demandeId}`;
+
 /** Seulement une ligne reprise par Axion-IA.com (`repriseAt` posé) ET dont l'option est échue (`appelEtat = 'echue'`). */
 export async function emettreDelaiFini(demandeId: string): Promise<ResultatEmission> {
   const l = await lireLigne(demandeId);
@@ -361,7 +381,7 @@ export async function emettreDelaiFini(demandeId: string): Promise<ResultatEmiss
     payload: charge(l.id, l.appelJusquAt, { entreprise: await nomEntreprise(l.submissionId) }),
     entityType: "ApporteurReseau",
     entityId: l.apporteurId,
-    jobId: `demande-appel-delai-fini-${l.id}`,
+    jobId: jobIdDelaiFini(l.id),
   });
   return aussiResultat(r);
 }
