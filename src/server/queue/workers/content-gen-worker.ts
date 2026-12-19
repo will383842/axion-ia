@@ -217,7 +217,12 @@ import {
   KEYWORD_LOCK_TTL_SEC,
 } from "@/server/content-gen/lib/keyword-lock";
 import { slugSujetDejaPris } from "@/server/content-gen/lib/sujet-deja-publie";
-import { refreshArticleIdDe } from "@/server/content-gen/lib/refresh";
+import {
+  conditionsHorsRefresh,
+  exclusionRefreshDe,
+  refreshArticleIdDe,
+  type ExclusionRefresh,
+} from "@/server/content-gen/lib/refresh";
 import { MESSAGE_VIVIER_EPUISE, evaluerVivierEpuise } from "@/server/content-gen/lib/vivier-epuise";
 import { inscrirePlafondJob } from "@/server/content-gen/providers/plafond-job";
 import {
@@ -307,11 +312,17 @@ const PLAGIARISM_THRESHOLD_RSS_DEFAULT = 0.1;
  *
  * Doctrine § 10.1 master prompt — anti-plagiat 3 couches.
  */
-async function loadPlagiarismCorpus(size = PLAGIARISM_CORPUS_SIZE): Promise<Map<string, string>> {
+async function loadPlagiarismCorpus(
+  size = PLAGIARISM_CORPUS_SIZE,
+  exclusionRefresh?: ExclusionRefresh | null,
+): Promise<Map<string, string>> {
+  const horsRefresh = conditionsHorsRefresh(exclusionRefresh);
   const rows = await prisma.article.findMany({
     where: {
       status: "published",
       indexationTier: { in: ["tier_1_indexable", "tier_2_noindex_follow"] },
+      // F130 — un refresh ne se compare pas à sa propre version en ligne.
+      ...(horsRefresh.length > 0 ? { NOT: horsRefresh } : {}),
     },
     orderBy: { publishedAt: "desc" },
     take: Math.max(1, Math.min(1000, size)),
@@ -1985,8 +1996,18 @@ async function processJobInterne(
       contentType === "blog_from_rss"
         ? (policies.plagiarismJaccardRss ?? PLAGIARISM_THRESHOLD_RSS_DEFAULT)
         : (policies.plagiarismJaccardInternal ?? PLAGIARISM_THRESHOLD_DEFAULT);
+    // F130 — refresh : l'article remplacé et son job source sortent des trois corpus (plagiat,
+    // plan, sujet). Hors refresh : `null`, aucun changement.
+    const idArticleRefresh = refreshArticleIdDe(inputPayload);
+    const articleRefresh = idArticleRefresh
+      ? await prisma.article
+          .findUnique({ where: { id: idArticleRefresh }, select: { generatedByJobId: true } })
+          .catch(() => null)
+      : null;
+    const exclusionRefresh = exclusionRefreshDe(inputPayload, articleRefresh?.generatedByJobId);
     const corpus = await loadPlagiarismCorpus(
       policies.plagiarismCorpusSize ?? PLAGIARISM_CORPUS_SIZE,
+      exclusionRefresh,
     );
     const plagiarism = checkPlagiarism(output.bodyText, corpus, plagiarismThreshold);
     await logStep(
@@ -2053,7 +2074,10 @@ async function processJobInterne(
     // Compare outline (sequence h2/h3) vs corpus 1000 derniers publies sur 365j.
     // Verdict duplicate_template (Hamming <= 4) → flag pour review humain
     // (downgrade tier_3 + status pending). Similar (5-8) → publish OK + log warn.
-    const outlineDedup = await checkOutlineDedup({ bodyHtml: output.bodyHtml });
+    const outlineDedup = await checkOutlineDedup({
+      bodyHtml: output.bodyHtml,
+      ...(exclusionRefresh ? { exclusionRefresh } : {}),
+    });
     await logStep(
       contentGenJobId,
       "dedup_check",
@@ -2366,7 +2390,7 @@ async function processJobInterne(
         where: {
           status: "published",
           topicFingerprint: { not: null },
-          NOT: { generatedByJobId: contentGenJobId },
+          NOT: [{ generatedByJobId: contentGenJobId }, ...conditionsHorsRefresh(exclusionRefresh)],
         },
         orderBy: { publishedAt: "desc" },
         take: 50_000,

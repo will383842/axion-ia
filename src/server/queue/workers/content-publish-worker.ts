@@ -110,6 +110,7 @@ import { lireMetasPrises } from "@/server/content-gen/quality/metas-publication-
 import { financementPublicAutoriseAujourdhui } from "@/server/content-gen/quality/doctrine-check";
 // F122 — photos Unsplash intercalées dans le corps (best-effort, crédit photographe).
 import { injectBodyImages } from "@/server/content-gen/images/inject-body-images";
+import { reinsererPhotosAnciennes } from "@/server/content-gen/images/reinserer-photos-refresh";
 import { heroPhotosActif } from "@/server/content-gen/images/interrupteur-photos";
 // Refonte 2026-06-22 — liens internes profonds article->article (best-effort).
 import { injectDeepArticleLinks } from "@/server/content-gen/links/inject-deep-links";
@@ -1048,21 +1049,25 @@ async function executePublishPipeline(
   let refreshPreservedSlug: string | null = null;
   let refreshExcerptExistant = false;
   let refreshNoteStockee: number | null = null;
+  let refreshAncienCorps: string | null = null;
+  let refreshImageEnTete: string | null = null;
   if (refreshArticleId) {
     const articleStocke = await prisma.article.findUnique({
       where: { id: refreshArticleId },
-      select: { qualityScore: true },
+      select: { qualityScore: true, featuredImage: true },
     });
+    refreshImageEnTete = articleStocke?.featuredImage ?? null;
     refreshNoteStockee = articleStocke?.qualityScore ?? null;
     const existingTr = await prisma.articleTranslation.findFirst({
       where: { articleId: refreshArticleId, locale: "fr" },
-      select: { id: true, slug: true, excerpt: true, metaDescription: true },
+      select: { id: true, slug: true, excerpt: true, metaDescription: true, body: true },
     });
     if (!existingTr) {
       // La cible de régénération n'a plus de traduction FR : on refuse plutôt
       // que de créer un doublon (il n'y a plus d'URL à préserver).
       throw new Error(`refresh target article ${refreshArticleId} has no fr translation — abort`);
     }
+    refreshAncienCorps = existingTr.body ?? null;
     refreshTranslationId = existingTr.id;
     refreshPreservedSlug = existingTr.slug;
     // Un chapô écrit à la main n'est jamais écrasé ; celui posé par ce worker (égal à
@@ -1706,7 +1711,7 @@ async function executePublishPipeline(
   // Calculé APRÈS la détection des liens et des citations (qui tourne sur `bodyHtml` brut : les
   // liens de crédit Unsplash ne sont jamais comptés comme des citations). Best-effort : corps
   // inchangé si Unsplash est indisponible ; un corps qui porte déjà des photos (rejeu) n'en reçoit
-  // pas d'autres. Un rafraîchissement d'article existant ne reçoit pas de photo.
+  // pas d'autres. Un rafraîchissement ne cherche pas de photo : il reprend celles de l'ancien corps (F130).
   const bodyHtmlWithImages =
     heroPhotosActif() && !refreshArticleId
       ? await injectBodyImages(bodyHtml, {
@@ -1716,7 +1721,13 @@ async function executePublishPipeline(
           maxImages: 2,
           ...(heroImageFilePath ? { heroImageUrl: heroImageFilePath } : {}),
         }).catch(() => bodyHtml)
-      : bodyHtml;
+      : // F130 — refresh : le corps neuf n'a pas de photos ; on reprend celles de l'ancien corps
+        // (au plus 2, alt et crédit intacts), sans nouvelle recherche. Échec = corps inchangé.
+        refreshArticleId
+        ? reinsererPhotosAnciennes(bodyHtml, refreshAncienCorps, {
+            heroImageUrls: [heroImageFilePath, refreshImageEnTete],
+          })
+        : bodyHtml;
   // Liens internes profonds vers d'autres articles tier-1 (maillage thématique),
   // après les images. Best-effort, sur la même chaîne persistée. Internal links
   // → n'affecte pas la détection de citations (qui tourne sur `bodyHtml` brut).

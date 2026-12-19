@@ -15,6 +15,7 @@
  */
 
 import { prisma } from "@/lib/prisma";
+import { conditionsHorsRefresh, type ExclusionRefresh } from "../lib/refresh";
 import type { CompanySize, OrganisationType } from "../../../../prisma/generated/client";
 // B.7 P0-6 P1.5 — Couche A.3 outline SimHash dedup.
 import {
@@ -225,6 +226,8 @@ export interface OutlineDedupCheckInput {
   readonly corpusLimit?: number;
   /** Lookback window jours (default 365). */
   readonly windowDays?: number;
+  /** F130 — régénération en place : l'article remplacé et son job source sortent du corpus. */
+  readonly exclusionRefresh?: ExclusionRefresh;
 }
 
 export interface OutlineDedupCheckResult {
@@ -267,11 +270,13 @@ export async function checkOutlineDedup(
   const corpusLimit = input.corpusLimit ?? 1000;
 
   try {
+    const horsRefresh = conditionsHorsRefresh(input.exclusionRefresh);
     const corpus = await prisma.article.findMany({
       where: {
         status: "published",
         publishedAt: { gte: cutoff },
         outlineSimhash: { not: null },
+        ...(horsRefresh.length > 0 ? { NOT: horsRefresh } : {}),
       },
       orderBy: { publishedAt: "desc" },
       take: corpusLimit,
