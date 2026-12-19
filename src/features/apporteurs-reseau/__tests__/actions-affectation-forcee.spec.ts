@@ -189,4 +189,13 @@ describe("appel du cœur E10a", () => {
     expect(r.etat).toBe("erreur");
     expect(h.capture).toHaveBeenCalled();
   });
+  it("journal d'activité en échec : message neutre, aucun détail de l'erreur, aucune page rafraîchie", async () => {
+    h.affecterDeForce.mockRejectedValue(new Error('insert into "activity_logs" a échoué'));
+    const r = await affecterDeForceAction(initial, formulaire());
+    expect(r).toEqual({
+      etat: "erreur",
+      message: "L'attribution a échoué. Réessayez dans un instant.",
+    });
+    expect(JSON.stringify(r)).not.toContain("activity_logs");
+  });
 });

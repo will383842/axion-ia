@@ -97,6 +97,8 @@ export type ControleAppel =
       reference: LigneAppel | null;
       /** Avertissement affiché à l'administrateur (option d'un autre encore à l'heure, confirmée). */
       avertissement?: string;
+      /** Le même fait, dit au passé, pour le résultat une fois l'attribution faite. */
+      bilan?: string;
       /** L'option d'un autre qui prendra fin (apporteur et heure), pour la trace. */
       autreOption: boolean;
       /** Sans demande liée : l'option ouverte a été cherchée et trouvée. */
@@ -123,9 +125,34 @@ export function heureEnClair(d: Date): string {
   return `${Number(o["hour"])} h${o["minute"] === "00" ? "" : ` ${o["minute"]}`}`;
 }
 
-export function messageAutreOption(prenom: string, jusqua: Date): string {
+/** Le jour de Paris, « 2026-12-19 », pour savoir si deux instants tombent le même jour. */
+function jourDeParis(d: Date): string {
+  return new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }).format(d);
+}
+
+/**
+ * La fin de l'option, après « jusqu' » : « à 18 h » le jour même, « au samedi 20 décembre à 8 h » sinon.
+ */
+export function jusquAEnClair(jusqua: Date, maintenant: Date): string {
+  if (jourDeParis(jusqua) === jourDeParis(maintenant)) return `à ${heureEnClair(jusqua)}`;
+  const jour = new Intl.DateTimeFormat("fr-FR", {
+    timeZone: "Europe/Paris",
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  }).format(jusqua);
+  return `au ${jour} à ${heureEnClair(jusqua)}`;
+}
+
+export function messageAutreOption(prenom: string, jusqua: Date, maintenant: Date): string {
   const qui = prenom.trim() || "Un autre collaborateur";
-  return `${qui} a pris cette demande jusqu'à ${heureEnClair(jusqua)}. Attribuer met fin à sa priorité.`;
+  return `${qui} a pris cette demande jusqu'${jusquAEnClair(jusqua, maintenant)}. Attribuer met fin à sa priorité.`;
+}
+
+/** Le texte rendu APRÈS l'attribution confirmée : au passé, jamais la mise en garde d'avant. */
+export function bilanAutreOption(prenom: string, jusqua: Date, maintenant: Date): string {
+  const qui = prenom.trim() || "Un autre collaborateur";
+  return `${qui} avait pris cette demande jusqu'${jusquAEnClair(jusqua, maintenant)}. Sa priorité a pris fin.`;
 }
 
 /** Lecture d'orientation (hors transaction) : cette demande est-elle du régime `appel_v4` ? */
@@ -145,10 +172,8 @@ export async function lireDemandeAppel(
 export async function lireOptionsOuvertes(
   tx: Pick<TxAppel, "teamMemberDemande">,
   siren: string,
-  perimetre: Etablissement,
+  perimetres: Etablissement[],
 ): Promise<LigneAppel[]> {
-  // Délégué absent (copie partielle d'un client de test) : aucune option lisible, jamais une erreur.
-  if (typeof tx.teamMemberDemande?.findMany !== "function") return [];
   const lignes = await tx.teamMemberDemande.findMany({
     where: {
       regime: REGIME_APPEL_V4,
@@ -160,8 +185,13 @@ export async function lireOptionsOuvertes(
     orderBy: { id: "asc" },
     take: 100,
   });
-  return lignes.filter((l) =>
-    memePerimetre(perimetre, { siret: net(l.siret), entreprise: false, exclus: [] }),
+  return lignes.filter((l) => dansUnPerimetre(perimetres, l));
+}
+
+/** La ligne touche-t-elle l'un des périmètres ? */
+function dansUnPerimetre(perimetres: Etablissement[], l: LigneAppel): boolean {
+  return perimetres.some((p) =>
+    memePerimetre(p, { siret: net(l.siret), entreprise: false, exclus: [] }),
   );
 }
 
@@ -169,7 +199,7 @@ export async function lireOptionsOuvertes(
 async function lireReservationsDAutres(
   tx: Pick<TxAppel, "teamMemberDemande">,
   siren: string,
-  perimetre: Etablissement,
+  perimetres: Etablissement[],
   apporteurId: string,
 ): Promise<LigneAppel[]> {
   const lignes = await tx.teamMemberDemande.findMany({
@@ -184,9 +214,7 @@ async function lireReservationsDAutres(
     select: SELECTION,
     take: 100,
   });
-  return lignes.filter((l) =>
-    memePerimetre(perimetre, { siret: net(l.siret), entreprise: false, exclus: [] }),
-  );
+  return lignes.filter((l) => dansUnPerimetre(perimetres, l));
 }
 
 /** Les prises en charge VIVANTES d'Axion-IA.com sur le périmètre (id pour les terminer). */
@@ -244,10 +272,44 @@ export async function controlerAppel(
     maintenant: Date;
   },
 ): Promise<ControleAppel> {
-  const perimetre: Etablissement = { siret: e.siret, entreprise: false, exclus: [] };
-  const options = await lireOptionsOuvertes(tx, e.siren, perimetre);
+  // Le périmètre est celui du SIRET saisi ET, s'il diffère, celui de la demande : la saisie d'un autre
+  // établissement du même SIREN ne sort jamais la demande de référence du contrôle.
+  const perimetres: Etablissement[] = [{ siret: e.siret, entreprise: false, exclus: [] }];
+  const siretDemande = net(e.demande?.siret);
+  if (siretDemande && siretDemande !== e.siret)
+    perimetres.push({ siret: siretDemande, entreprise: false, exclus: [] });
+  const options = await lireOptionsOuvertes(tx, e.siren, perimetres);
+  // La demande de référence elle-même, quel que soit son SIRET (même SIREN, ou sans SIREN lisible).
+  const sirenReference = e.demande
+    ? net(e.demande.siren) || net(e.demande.siret)?.slice(0, 9)
+    : null;
+  const referenceDuMemeSiren = !!e.demande && (!sirenReference || sirenReference === e.siren);
+  if (
+    e.demande &&
+    referenceDuMemeSiren &&
+    e.demande.regime === REGIME_APPEL_V4 &&
+    e.demande.repriseAt === null &&
+    (APPEL_ETATS_OCCUPANT as readonly string[]).includes(e.demande.appelEtat ?? "") &&
+    !options.some((o) => o.id === e.demande!.id)
+  )
+    options.push(e.demande);
   const reference = e.demande ?? options[0] ?? null;
-  if (!e.demande && options.length === 0) {
+
+  // Réservation d'un AUTRE : refus qui ne se confirme jamais.
+  const reservations = await lireReservationsDAutres(tx, e.siren, perimetres, e.apporteurId);
+  const ref = e.demande;
+  if (
+    ref &&
+    referenceDuMemeSiren &&
+    ref.regime === REGIME_APPEL_V4 &&
+    ref.repriseAt === null &&
+    (ref.appelEtat === ETAT_APPEL_CONTACT || ref.appelContactId !== null) &&
+    ref.apporteurId !== e.apporteurId &&
+    !reservations.some((r) => r.id === ref.id)
+  )
+    reservations.push(ref);
+  // Sans demande `appel_v4` liée, rien ne relève du régime : le chemin historique continue.
+  if (!e.demande && options.length === 0 && reservations.length === 0) {
     return {
       ok: true,
       reference: null,
@@ -257,9 +319,6 @@ export async function controlerAppel(
       prises: [],
     };
   }
-
-  // Réservation d'un AUTRE : refus qui ne se confirme jamais.
-  const reservations = await lireReservationsDAutres(tx, e.siren, perimetre, e.apporteurId);
   if (reservations.length > 0)
     return { ok: false, message: MESSAGE_DEJA_SUIVIE_APPEL, code: CODE_DEJA_SUIVIE };
 
@@ -271,14 +330,14 @@ export async function controlerAppel(
       o.appelJusquAt.getTime() > e.maintenant.getTime(),
   );
   let avertissement: string | undefined;
+  let bilan: string | undefined;
   if (enCours.length > 0) {
     const premiere = enCours.sort(
       (a, b) => (a.appelJusquAt?.getTime() ?? 0) - (b.appelJusquAt?.getTime() ?? 0),
     )[0]!;
-    avertissement = messageAutreOption(
-      await prenomDe(tx, premiere.apporteurId),
-      premiere.appelJusquAt!,
-    );
+    const prenom = await prenomDe(tx, premiere.apporteurId);
+    avertissement = messageAutreOption(prenom, premiere.appelJusquAt!, e.maintenant);
+    bilan = bilanAutreOption(prenom, premiere.appelJusquAt!, e.maintenant);
     if (!e.confirmeAutreOption)
       return { ok: false, message: avertissement, code: CODE_CONFIRMATION_AUTRE_OPTION };
   }
@@ -288,6 +347,7 @@ export async function controlerAppel(
     ok: true,
     reference,
     ...(avertissement ? { avertissement } : {}),
+    ...(bilan ? { bilan } : {}),
     autreOption: enCours.length > 0,
     optionTrouvee: !e.demande,
     options,
@@ -330,6 +390,10 @@ export async function ecrireAppel(
 ): Promise<{
   demandeId: string;
   etat: typeof ETAT_APPEL_ATTRIBUEE | typeof ETAT_APPEL_FORCEE;
+  /** L'état d'appel qu'avait la demande avant le geste (code seul, pour la trace). */
+  etatAvant: string | null;
+  /** Une reprise de l'échéance a été remise à vide (demande redevenue vivante, pour la trace). */
+  repriseEffacee: boolean;
 } | null> {
   const { reference, options, prises } = e.controle;
   if (!reference) return null;
@@ -375,7 +439,8 @@ export async function ecrireAppel(
   let courante = reference;
   const echue =
     reference.appelJusquAt !== null && reference.appelJusquAt.getTime() <= e.maintenant.getTime();
-  if (estOption && reference.repriseAt === null && echue) {
+  // Même apporteur : la demande redevient vivante, la fermeture n'a pas à être écrite pour être effacée aussitôt.
+  if (!memeApporteur && estOption && reference.repriseAt === null && echue) {
     // Option échue non balayée : fermée d'abord (comme le fait l'échéance), puis attribuée.
     await conditionnelle(tx, reference, {
       appelEtat: ETAT_APPEL_ECHUE,
@@ -387,11 +452,23 @@ export async function ecrireAppel(
   }
 
   if (memeApporteur) {
+    // `attribuee` est une demande vivante : aucune reprise ne reste posée (les lecteurs, dont les réponses du
+    // client, ignorent toute ligne reprise). L'historique est dans la trace de l'attribution.
+    // Une reprise est effacée si elle était posée, ou si l'échéance allait la poser.
+    const repriseEffacee = reference.repriseAt !== null || (estOption && echue);
     await conditionnelle(tx, courante, {
       appelEtat: ETAT_APPEL_ATTRIBUEE,
+      repriseAt: null,
+      repriseMotif: null,
+      reprisePar: null,
       ...(reference.presentationId ? {} : { presentationId: e.presentationId }),
     });
-    return { demandeId: reference.id, etat: ETAT_APPEL_ATTRIBUEE };
+    return {
+      demandeId: reference.id,
+      etat: ETAT_APPEL_ATTRIBUEE,
+      etatAvant: reference.appelEtat,
+      repriseEffacee,
+    };
   }
   await conditionnelle(tx, courante, {
     appelEtat: ETAT_APPEL_FORCEE,
@@ -399,5 +476,10 @@ export async function ecrireAppel(
     repriseMotif: MOTIF_REPRISE_CONSOLE,
     reprisePar: e.parId.slice(0, 64),
   });
-  return { demandeId: reference.id, etat: ETAT_APPEL_FORCEE };
+  return {
+    demandeId: reference.id,
+    etat: ETAT_APPEL_FORCEE,
+    etatAvant: reference.appelEtat,
+    repriseEffacee: false,
+  };
 }

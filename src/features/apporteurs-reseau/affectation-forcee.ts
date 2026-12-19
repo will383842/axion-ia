@@ -244,7 +244,6 @@ async function premierRangDUnAutre(
 }
 
 export async function affecterDeForce(e: EntreeAffectation): Promise<ResultatAffectation> {
-  const maintenant = e.maintenant ?? new Date();
   const motif = e.motif.trim();
   // Lecture d'orientation (hors transaction) : le régime de la demande, pour le jeu de codes et les verrous.
   let demandeV4 = false;
@@ -300,6 +299,8 @@ export async function affecterDeForce(e: EntreeAffectation): Promise<ResultatAff
 
   const fait = await avecRelanceSerialisation(() =>
     prisma.$transaction(async (tx) => {
+      // L'heure est prise DANS la fonction relancée : une relance ne rejoue jamais une heure périmée.
+      const maintenant = e.maintenant ?? new Date();
       // MÊME verrou que `creerPresentation` et `prendreEnCharge`, en première requête ; un verrou par
       // SIREN (celui de l'entreprise, puis celui de la fiche du collaborateur), toujours dans l'ordre trié.
       const aVerrouiller = [...new Set([siren, sirenApporteurLu].filter((x) => x !== ""))].sort();
@@ -378,25 +379,18 @@ export async function affecterDeForce(e: EntreeAffectation): Promise<ResultatAff
           return refus("La demande vient de changer : réessayez.", CODE_CONFLIT);
       }
       // Options, réservations et prises en charge d'Axion-IA.com du périmètre (lecture seule, `tx`).
-      const controle: ControleAppel =
-        demandeV4 || !e.demandeId
-          ? await controlerAppel(tx as unknown as TxAppel, {
-              demande: ligneAppel,
-              siren,
-              siret,
-              apporteurId: e.apporteurId,
-              confirmeAutreOption: e.confirmeAutreOption === true,
-              maintenant,
-            })
-          : {
-              ok: true,
-              reference: null,
-              autreOption: false,
-              optionTrouvee: false,
-              options: [],
-              prises: [],
-            };
+      // Une demande `garde_v3` ne change pas, mais les options et réservations `appel_v4` du périmètre
+      // suivent les mêmes règles (`ligneAppel` vide : l'option ouverte du périmètre est cherchée).
+      const controle: ControleAppel = await controlerAppel(tx as unknown as TxAppel, {
+        demande: ligneAppel,
+        siren,
+        siret,
+        apporteurId: e.apporteurId,
+        confirmeAutreOption: e.confirmeAutreOption === true,
+        maintenant,
+      });
       const v4 = !controle.ok || controle.reference !== null;
+      const viaGarde = !!e.demandeId && !demandeV4;
 
       // Aucun AUTRE collaborateur ne doit avoir de réservation ou d'attribution en cours (art. 3.1, 3.5).
       const { autres, reservations } = await lireAutresOccupants(tx, {
@@ -440,7 +434,7 @@ export async function affecterDeForce(e: EntreeAffectation): Promise<ResultatAff
       // La personne et l'entreprise : celles de la demande, sinon celles du formulaire.
       let personne: Personne;
       let demandeALier: string | null = null;
-      let avertissement: string | undefined;
+      const avertissements: string[] = [];
       if (e.demandeId) {
         const d = await tx.teamMemberDemande.findFirst({
           where: { id: e.demandeId },
@@ -473,7 +467,7 @@ export async function affecterDeForce(e: EntreeAffectation): Promise<ResultatAff
         if (sirenDemande && sirenDemande !== siren)
           return refus(MESSAGE_SIRET_DIFFERENT, CODE_SIRET_DIFFERENT);
         if (sirenDemande && d.siret && d.siret !== siret)
-          avertissement = AVERTISSEMENT_AUTRE_ETABLISSEMENT;
+          avertissements.push(AVERTISSEMENT_AUTRE_ETABLISSEMENT);
         personne = {
           denomination: (s.companyName ?? "").trim(),
           nom,
@@ -488,7 +482,7 @@ export async function affecterDeForce(e: EntreeAffectation): Promise<ResultatAff
         // Le lien ne vaut que pour la page de CE collaborateur : sinon la fenêtre d'une autre page
         // serait lue pour cette présentation.
         // `appel_v4` : le lien est posé par `ecrireAppel`, en même temps que l'état de la demande.
-        if (d.apporteurId === e.apporteurId && d.presentationId === null && !v4)
+        if (d.apporteurId === e.apporteurId && d.presentationId === null && (!v4 || viaGarde))
           demandeALier = d.id;
       } else {
         personne = {
@@ -509,7 +503,9 @@ export async function affecterDeForce(e: EntreeAffectation): Promise<ResultatAff
         return refus(MESSAGE_MEME_ENTREPRISE, CODE_CONFIRMATION_MEME_ENTREPRISE);
       // Option d'un autre collaborateur, encore à l'heure : confirmation à l'écran, AVANT toute écriture.
       if (!controle.ok) return refus(controle.message, controle.code);
-      if (controle.ok && controle.avertissement) avertissement = controle.avertissement;
+      // Les deux informations sont rendues : l'autre établissement, puis l'option qui a pris fin (au passé).
+      if (controle.bilan) avertissements.push(controle.bilan);
+      const avertissement = avertissements.length > 0 ? avertissements.join(" ") : undefined;
 
       const c = await tx.presentationEntreprise.create({
         data: {
@@ -591,6 +587,8 @@ export async function affecterDeForce(e: EntreeAffectation): Promise<ResultatAff
               ? {
                   demandeId: appel.demandeId,
                   appelEtat: appel.etat,
+                  ...(appel.etatAvant ? { appelEtatAvant: appel.etatAvant } : {}),
+                  ...(appel.repriseEffacee ? { repriseEffacee: true } : {}),
                   ...(controle.ok && controle.autreOption ? { autreOption: true } : {}),
                 }
               : {}),
@@ -603,7 +601,8 @@ export async function affecterDeForce(e: EntreeAffectation): Promise<ResultatAff
         prenom: prenomCollaborateur,
         denomination: personne.denomination,
         ...(avertissement ? { avertissement } : {}),
-        ...(appel ? { appel } : {}),
+        // Demande `garde_v3` : aucun état d'appel n'est rendu, c'est l'annonce d'avant qui part.
+        ...(appel && !viaGarde ? { appel: { demandeId: appel.demandeId, etat: appel.etat } } : {}),
       };
     }, OPTIONS_SERIALIZABLE),
   ).catch((err: unknown) => {

@@ -16,7 +16,7 @@ const h = vi.hoisted(() => {
     presentationEntreprise: { findMany: vi.fn(), create: vi.fn(), findFirst: vi.fn() },
     presentationReservation: { create: vi.fn(), findMany: vi.fn(async () => [] as unknown[]) },
     apporteurAffectationForcee: { create: vi.fn(), findFirst: vi.fn() },
-    teamMemberDemande: { findFirst: vi.fn(), updateMany: vi.fn() },
+    teamMemberDemande: { findFirst: vi.fn(), updateMany: vi.fn(), findMany: vi.fn() },
     submission: { findUnique: vi.fn() },
     declarationEnAttente: { findMany: vi.fn() },
     activityLog: { create: vi.fn() },
@@ -160,6 +160,7 @@ beforeEach(() => {
   h.tx.presentationReservation.create.mockResolvedValue({});
   h.tx.apporteurAffectationForcee.create.mockResolvedValue({});
   h.tx.teamMemberDemande.findFirst.mockResolvedValue(null);
+  h.tx.teamMemberDemande.findMany.mockResolvedValue([]);
   h.tx.teamMemberDemande.updateMany.mockResolvedValue({ count: 1 });
   // Une seule lecture « fiche » : le contrôle du collaborateur (select.statut) ou le prénom d'un occupant.
   h.tx.apporteurReseau.findUnique.mockImplementation(async (a: { select?: { statut?: true } }) => {
