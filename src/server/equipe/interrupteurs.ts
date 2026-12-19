@@ -566,9 +566,9 @@ export const LIBELLES_INTERRUPTEURS: Record<
       "aucune tâche, aucun appel ; le bloc de console dit « Examen avant mise en ligne : éteint » ; « Valider et mettre en ligne » marche comme avant",
   },
   [CLES_EQUIPE.consoleAppels]: {
-    nom: "Console : écran « À appeler maintenant »",
+    nom: "Console : écran « À appeler maintenant » (pas encore branché)",
     allume:
-      "la rubrique « Demandes reçues » montre la file des clients à appeler (délai promis, cause, bouton « Noter l'appel »), en deux sections : à appeler maintenant, chez un apporteur",
+      "pas encore branché : rien ne lit cet interrupteur dans cette version, l'allumer ne change rien à l'écran ; la rubrique « Demandes reçues » garde l'écran actuel",
     eteint: "la rubrique « Demandes reçues » garde l'écran actuel, sans aucune requête de plus",
   },
   [CLES_EQUIPE.fenetreRappel]: {
