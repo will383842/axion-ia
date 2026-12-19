@@ -48,6 +48,11 @@ import {
 import { readKillSwitchFailSafe } from "@/server/content-gen/config-store";
 import { publicationAutoPlan365Allumee } from "@/server/content-gen/plan-365/publication-auto";
 import { ecrireInstantaneDrapeauxPlan2027 } from "@/server/content-gen/plan-365/reglages-console-io";
+import {
+  filtreVivierVideAujourdhui,
+  sansTypeBloque,
+  typeBloqueParVivierVide,
+} from "@/server/content-gen/lib/vivier-epuise";
 import { debutJourParis, msDepuisDebutJourParis } from "@/server/content-gen/plan-365/jour";
 import { tickPlan365 } from "@/server/content-gen/plan-365/plan-365";
 import { creerPortsPlan365 } from "@/server/content-gen/plan-365/plan-365-io";
@@ -534,6 +539,7 @@ async function processSequentialCampaign(
   hasPerTypeMode: boolean,
   remainingByType: Partial<Record<ContentType, number>>,
   villeAnchors: string[],
+  vivierVide = false,
 ): Promise<number> {
   if (villeAnchors.length === 0) {
     // Pas de villes → fallback parallel (scope non-ville)
@@ -544,6 +550,7 @@ async function processSequentialCampaign(
       remainingByType,
       undefined,
       villeAnchors,
+      vivierVide,
     );
   }
 
@@ -632,10 +639,13 @@ async function processSequentialCampaign(
   const cityToEnqueue = Math.min(toEnqueue, cityRoom);
 
   // Ville courante terminée (ou jamais démarrée) → créer les jobs pour cette ville
-  const typeDist = registeredTypeDist(
-    (campaign.contentTypeWeights != null
-      ? campaign.contentTypeWeights
-      : campaign.typeDistribution) as Record<ContentType, number>,
+  const typeDist = sansTypeBloque(
+    registeredTypeDist(
+      (campaign.contentTypeWeights != null
+        ? campaign.contentTypeWeights
+        : campaign.typeDistribution) as Record<ContentType, number>,
+    ),
+    vivierVide,
   );
   const audienceMix = campaign.audienceMix as Record<string, number>;
   const intentMix = campaign.searchIntentMix as Record<SearchIntent, number> | null;
@@ -653,7 +663,9 @@ async function processSequentialCampaign(
     const slotIndex = campaign.generatedCount + i;
     let contentType: ContentType | null;
     if (hasPerTypeMode) {
-      const next = Object.entries(remainingByType).find(([, count]) => (count ?? 0) > 0);
+      const next = Object.entries(remainingByType).find(
+        ([type, count]) => (count ?? 0) > 0 && !typeBloqueParVivierVide(type, vivierVide),
+      );
       if (!next) break;
       contentType = next[0] as ContentType;
       remainingByType[contentType] = (remainingByType[contentType] ?? 1) - 1;
@@ -723,11 +735,15 @@ async function processParallelCampaign(
   remainingByType: Partial<Record<ContentType, number>>,
   forcedVilleSlug: string | undefined,
   villeAnchors: string[],
+  vivierVide = false,
 ): Promise<number> {
-  const typeDist = registeredTypeDist(
-    (campaign.contentTypeWeights != null
-      ? campaign.contentTypeWeights
-      : campaign.typeDistribution) as Record<ContentType, number>,
+  const typeDist = sansTypeBloque(
+    registeredTypeDist(
+      (campaign.contentTypeWeights != null
+        ? campaign.contentTypeWeights
+        : campaign.typeDistribution) as Record<ContentType, number>,
+    ),
+    vivierVide,
   );
   const audienceMix = campaign.audienceMix as Record<string, number>;
   const intentMix = campaign.searchIntentMix as Record<SearchIntent, number> | null;
@@ -747,7 +763,9 @@ async function processParallelCampaign(
     const slotIndex = campaign.generatedCount + i;
     let contentType: ContentType | null;
     if (hasPerTypeMode) {
-      const next = Object.entries(remainingByType).find(([, count]) => (count ?? 0) > 0);
+      const next = Object.entries(remainingByType).find(
+        ([type, count]) => (count ?? 0) > 0 && !typeBloqueParVivierVide(type, vivierVide),
+      );
       if (!next) break;
       contentType = next[0] as ContentType;
       remainingByType[contentType] = (remainingByType[contentType] ?? 1) - 1;
@@ -1189,6 +1207,44 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
       break;
     }
     const toEnqueue = Math.min(perCampaignTick, remaining, globalRoom);
+
+    // F120 — vivier de mots-clés vide : un job blog_article de CETTE campagne a déjà été annulé
+    // pour « vivier épuisé » depuis le début du jour de Paris. Un nouveau serait annulé aussitôt
+    // (et la base se remplirait de lignes inutiles) : on n'en enfile plus jusqu'à demain.
+    // Une seule lecture par campagne et par tick ; en cas d'échec, comportement inchangé.
+    let vivierVide = false;
+    try {
+      vivierVide =
+        (await prisma.contentGenJob.count({
+          where: filtreVivierVideAujourdhui(campaign.id, debutJourParis(new Date())),
+        })) > 0;
+    } catch (err) {
+      console.warn(
+        `[orchestrator] campaign=${campaign.id} lecture du vivier vide impossible (non bloquant):`,
+        err instanceof Error ? err.message : err,
+      );
+    }
+    if (vivierVide) {
+      const autresTypes = Object.keys(
+        sansTypeBloque(
+          registeredTypeDist(
+            (campaign.contentTypeWeights != null
+              ? campaign.contentTypeWeights
+              : campaign.typeDistribution) as Record<ContentType, number>,
+          ),
+          true,
+        ),
+      );
+      if (!hasPerTypeMode && autresTypes.length === 0) {
+        console.log(
+          `[orchestrator] campaign=${campaign.id} vivier de mots-clés vide aujourd'hui et aucun autre type à produire — campagne passée jusqu'à demain`,
+        );
+        continue;
+      }
+      console.log(
+        `[orchestrator] campaign=${campaign.id} vivier de mots-clés vide aujourd'hui — plus de blog_article jusqu'à demain`,
+      );
+    }
     const villeAnchors = await resolveVilleAnchors(campaign);
 
     // Sprint Campaign Controls — dispatch selon cityProcessingMode
@@ -1200,6 +1256,7 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
         hasPerTypeMode,
         remainingByType,
         villeAnchors,
+        vivierVide,
       );
     } else {
       enqueued = await processParallelCampaign(
@@ -1209,6 +1266,7 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
         remainingByType,
         undefined,
         villeAnchors,
+        vivierVide,
       );
     }
     totalEnqueued += enqueued;
