@@ -15,6 +15,7 @@ const h = vi.hoisted(() => ({
   emprunt: null as string | null,
   autorise: true,
   panne: false,
+  requetes: [] as unknown[],
   redirige: vi.fn((_u: string, _t: unknown) => {
     throw new Error("NEXT_REDIRECT");
   }),
@@ -41,7 +42,14 @@ vi.mock("@/features/apporteurs-reseau/emprunt/garde-acte", () => ({
   },
 }));
 vi.mock("@/lib/prisma", () => ({
-  prisma: { teamMemberDemande: { findFirst: async () => (h.propre ? { id: "x" } : null) } },
+  prisma: {
+    teamMemberDemande: {
+      findFirst: async (a: unknown) => {
+        h.requetes.push(a);
+        return h.propre ? { id: "x" } : null;
+      },
+    },
+  },
 }));
 vi.mock("../gestes", () => ({ gestesAppel: () => m.gestes }));
 
@@ -103,6 +111,7 @@ beforeEach(() => {
     autorise: true,
     panne: false,
   });
+  h.requetes.length = 0;
   m.vider();
 });
 
@@ -114,6 +123,11 @@ describe("garde commune", () => {
     expect(m.appels).toEqual([
       { geste: "prendre", entree: { apporteurId: "app1", demandeId: ID } },
     ]);
+  });
+  it("la demande est cherchée avec son id ET l'apporteur relu du lien, jamais celui du formulaire", async () => {
+    await lancer(prendreAppel, fd({ apporteurId: "pirate" }));
+    expect(h.requetes).toHaveLength(1);
+    expect((h.requetes[0] as { where: unknown }).where).toEqual({ id: ID, apporteurId: "app1" });
   });
   it("demande d'un autre apporteur : rien au moteur, aucune redirection", async () => {
     h.propre = false;
@@ -305,6 +319,33 @@ describe("saisie du contact", () => {
       ).toBe(cible("fait=contact"));
       expect(m.appels).toHaveLength(1);
     }
+  });
+  it("date prévue le jour même, fait à 15:00 : suiteAt = l'heure du fait, jamais avant ; fait le matin : midi", async () => {
+    await lancer(
+      noterContactAppel,
+      contact({
+        souhait: "rdv",
+        quand: "autre",
+        quandAt: "2026-01-15T15:00",
+        datePrevue: "2026-01-15",
+      }),
+    );
+    const apres = m.appels[0]!.entree as { faitAt: Date; suiteAt: Date };
+    expect(apres.faitAt.toISOString()).toBe("2026-01-15T14:00:00.000Z");
+    expect(apres.suiteAt.toISOString()).toBe("2026-01-15T14:00:00.000Z");
+    m.appels.length = 0;
+    await lancer(
+      noterContactAppel,
+      contact({
+        souhait: "rdv",
+        quand: "autre",
+        quandAt: "2026-01-15T09:00",
+        datePrevue: "2026-01-15",
+      }),
+    );
+    const matin = m.appels[0]!.entree as { faitAt: Date; suiteAt: Date };
+    expect(matin.suiteAt.toISOString()).toBe("2026-01-15T11:00:00.000Z");
+    expect(matin.suiteAt.getTime()).toBeGreaterThanOrEqual(matin.faitAt.getTime());
   });
   it("le lendemain du passage à l'heure d'été et l'heure d'avant sont lues sans décalage", async () => {
     await lancer(noterEssaiAppel, essai({ quand: "autre", quandAt: "2026-03-29T03:30" }));

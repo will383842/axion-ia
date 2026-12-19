@@ -177,7 +177,8 @@ export function vueCarteAppel(appel: AppelEspace, maintenant: Date, peutAgir: bo
       if (!c || !valide(c.faitAt)) return fermee("inconnu", test);
       const reservee = c.suite === "reservee" && valide(c.reserveeJusqua);
       // Coordonnées visibles seulement tant que la réservation court : à l'heure pile de `reserveeJusqua`, elles partent.
-      const reservationFinie = valide(c.reserveeJusqua) && m >= c.reserveeJusqua.getTime();
+      // Sans fin de réservation lisible (absente ou invalide), on ne peut pas dire qu'elle court : elles sont masquées.
+      const reservationFinie = !valide(c.reserveeJusqua) || m >= c.reserveeJusqua.getTime();
       const suite = reservee
         ? "reservee"
         : c.suite === "fiche_a_completer"

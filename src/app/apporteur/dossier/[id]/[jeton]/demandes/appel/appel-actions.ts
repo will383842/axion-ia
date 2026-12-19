@@ -174,7 +174,9 @@ export async function noterContactAppel(fd: FormData): Promise<void> {
     const personne = lireNote(fd, "avecQui", PERSONNE_MAX);
     const note = lireNote(fd, "note", NOTE_MAX);
     const jour = texte(fd, "datePrevue");
-    const suiteAt = jour ? (DATE_JOUR.test(jour) ? lireHeureParis(`${jour}T12:00`) : null) : null;
+    const midi = jour ? (DATE_JOUR.test(jour) ? lireHeureParis(`${jour}T12:00`) : null) : null;
+    // `suiteAt` ne précède jamais `faitAt` : le plus tardif de midi (Paris) le jour prévu et de l'heure du fait.
+    const suiteAt = midi && faitAt && midi.getTime() < faitAt.getTime() ? faitAt : midi;
     if (
       !UUID.test(cleEnvoi) ||
       !moyen ||
