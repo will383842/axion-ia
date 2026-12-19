@@ -99,9 +99,10 @@ describe.skipIf(!jetable)("rappels annoncés sans nouvelles, sur Postgres réel"
       nature?: string;
       controle?: string;
       remplaceId?: string;
+      id?: string;
     },
   ) {
-    const id = randomUUID();
+    const id = o.id ?? randomUUID();
     await prisma.teamMemberDemandeAppel.create({
       data: {
         id,
@@ -191,6 +192,27 @@ describe.skipIf(!jetable)("rappels annoncés sans nouvelles, sur Postgres réel"
     const a = await rappel();
     await ligne(a.id, { declare: jours(19), suite: "rdv", suiteAt: null, remplaceId: a.ligneId });
     expect(await listees()).not.toContain(a.id);
+  });
+
+  it("correction déclarée au même instant que la ligne qu'elle remplace : la ligne remplacée ne compte plus", async () => {
+    const d = await semer();
+    const at = jours(20);
+    const originale = await ligne(d.id, {
+      declare: at,
+      id: "ffffffff-ffff-4fff-8fff-ffffffffffff",
+    });
+    await ligne(d.id, {
+      declare: at,
+      id: "00000000-0000-4000-8000-000000000001",
+      suite: "rdv",
+      suiteAt: null,
+      remplaceId: originale,
+    });
+    await prisma.teamMemberDemande.update({
+      where: { id: d.id },
+      data: { appelContactId: originale },
+    });
+    expect(await listees()).not.toContain(d.id);
   });
 
   it("reprise par l'équipe : jamais listé", async () => {

@@ -44,7 +44,9 @@ describe.skipIf(!jetable)("SIRET après un contact, sur Postgres réel", () => {
   const demandes: string[] = [];
   const soumissions: string[] = [];
   const membres: string[] = [];
-  let sirenSuivant = 300_000_000;
+  // Départ aléatoire : la table des déclarations en attente refuse toute suppression (déclencheur), une ligne laissée
+  // par une exécution précédente ne doit jamais toucher un SIREN de celle-ci.
+  let sirenSuivant = 200_000_000 + Math.floor(Math.random() * 700_000) * 1000;
   const nouveauSiren = () => String(sirenSuivant++).padStart(9, "0");
 
   /** Un SIRET de ce SIREN dont la clé de Luhn est juste (le geste la contrôle). */
@@ -309,6 +311,68 @@ describe.skipIf(!jetable)("SIRET après un contact, sur Postgres réel", () => {
     expect(d.presentationId).toBe(existante);
     expect(d.affectation).toBe("gardee");
     expect(await nbPresentations(siren)).toBe(1);
+  });
+
+  it("un tiers tient une option d'appel sur cet établissement (sans présentation encore) : à trancher", async () => {
+    const { id, siren } = await contactSansSiret();
+    const siret = siretDe(siren);
+    const tiers = await semerApporteur({ siren: nouveauSiren() });
+    await semerOption(tiers, siren, siret);
+    expect(await nbPresentations(siren)).toBe(0);
+    expect((await ajouter(id, siret)).ok).toBe(true);
+    const d = await lire(id);
+    expect(d.siret).toBe(siret);
+    expect(d.presentationId).toBeNull();
+    expect(d.affectation).toBe("a_trancher");
+    expect(await nbPresentations(siren)).toBe(0);
+  });
+
+  it("un tiers a une fenêtre de premier rang ouverte sur cet établissement : à trancher", async () => {
+    const { id, siren } = await contactSansSiret();
+    const siret = siretDe(siren);
+    const tiers = await semerApporteur({ siren: nouveauSiren() });
+    await prisma.declarationEnAttente.create({
+      data: {
+        presentationId: randomUUID(),
+        apporteurId: tiers,
+        siren,
+        siret,
+        cleFile: `${siren}`.slice(0, 14),
+        recueAt: CONTACT_AT,
+        statut: "informee",
+        informeeAt: CONTACT_AT,
+        fenetreFinAt: new Date(PLUS_TARD.getTime() + 5 * 86_400_000),
+      },
+    });
+    expect((await ajouter(id, siret)).ok).toBe(true);
+    const d = await lire(id);
+    expect(d.siret).toBe(siret);
+    expect(d.presentationId).toBeNull();
+    expect(d.affectation).toBe("a_trancher");
+  });
+
+  it("ligne du contact remplacée par une correction : à trancher, SIRET écrit", async () => {
+    const { id, siren, app } = await contactSansSiret();
+    const d0 = await lire(id);
+    await prisma.teamMemberDemandeAppel.create({
+      data: {
+        demandeId: id,
+        apporteurId: app,
+        auteur: "apporteur",
+        nature: "contact",
+        faitAt: CONTACT_AT,
+        declareAt: new Date(CONTACT_AT.getTime() + 60_000),
+        moyen: "telephone",
+        suite: "rdv",
+        controle: "a_controler",
+        remplaceId: d0.appelContactId,
+      },
+    });
+    expect((await ajouter(id, siretDe(siren))).ok).toBe(true);
+    const d = await lire(id);
+    expect(d.presentationId).toBeNull();
+    expect(d.affectation).toBe("a_trancher");
+    expect(d.siret).not.toBeNull();
   });
 
   it("réservation datée du contact déjà finie : à trancher, SIRET écrit, aucune présentation", async () => {
