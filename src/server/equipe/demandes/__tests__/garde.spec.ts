@@ -32,10 +32,12 @@ vi.mock("@/features/apporteurs-reseau/signaler", () => ({ signalerErreurReseau: 
 vi.mock("../emails-garde", () => ({ envoyerEmailApporteurGarde: vi.fn() }));
 vi.mock("@/features/apporteurs-reseau/alerte-telegram", () => ({
   alerterDemandeNonRappelee: vi.fn(),
+  alerterRegistreApporteurInconnu: vi.fn(async () => "envoye"),
 }));
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string) => v, encryptPii: (v: string) => v }));
 
 import {
+  etatRegistreApporteur,
   libelleLimite,
   lireDemiJourneesFermees,
   passerGardes,
@@ -795,5 +797,25 @@ describe("C3 : sous régime, l'interrupteur éteint ou illisible échoue FERMÉ 
     const r = await passerGardes(new Date(creeAt.getTime() + 9 * 3_600_000), db(), dep());
     expect(h.lignes.find((l) => l.id === "b")!.repriseAt).toBeNull();
     expect(r.reprises).toBe(1); // « a » : offre échue à 17 h, c'est la caducité normale, pas l'orpheline
+  });
+});
+
+describe("etatRegistreApporteur : l'état ENREGISTRÉ par le contrôle du registre, sans appel réseau", () => {
+  const client = (ligne: { etat: string } | null) => ({
+    apporteurControleRegistre: {
+      findUnique: vi.fn(async () => ligne),
+    } as never,
+  });
+
+  it("« fermee » : inactive connue ; « active » : active connue", async () => {
+    expect(await etatRegistreApporteur(client({ etat: "fermee" }), "a1")).toBe("fermee");
+    expect(await etatRegistreApporteur(client({ etat: "active" }), "a1")).toBe("active");
+  });
+
+  it("aucune ligne, « introuvable », valeur inattendue ou délégué absent : inconnu", async () => {
+    expect(await etatRegistreApporteur(client(null), "a1")).toBe("inconnu");
+    expect(await etatRegistreApporteur(client({ etat: "introuvable" }), "a1")).toBe("inconnu");
+    expect(await etatRegistreApporteur(client({ etat: "indisponible" }), "a1")).toBe("inconnu");
+    expect(await etatRegistreApporteur({}, "a1")).toBe("inconnu");
   });
 });
