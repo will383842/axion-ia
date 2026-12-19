@@ -910,16 +910,12 @@ async function passerRegimesInconnus(
       repriseAt: null,
       gardeJusquAt: { lte: maintenant },
     },
-    select: { id: true, memberId: true, submissionId: true, gardeJusquAt: true, regime: true },
+    select: { id: true, memberId: true, gardeJusquAt: true, regime: true },
     orderBy: { gardeJusquAt: "asc" },
     take: LOT,
   });
   const inconnues = lignes.filter(
     (l) => l.regime && !(REGIMES_CONNUS as readonly string[]).includes(l.regime),
-  );
-  const tests = await soumissionsDeTest(
-    db,
-    inconnues.map((l) => l.submissionId),
   );
   let n = 0;
   for (const l of inconnues) {
@@ -941,7 +937,6 @@ async function passerRegimesInconnus(
         demandeId: l.id,
         motif: MOTIF_OFFRE_CADUQUE,
       });
-      if (tests.has(l.submissionId)) continue;
       await dep
         .alerter({
           demandeId: l.id,

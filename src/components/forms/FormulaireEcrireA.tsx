@@ -44,7 +44,7 @@ interface Props {
   action: (prev: UnifiedContactState, fd: FormData) => Promise<UnifiedContactState>;
   prenom: string;
   accord: AccordPersonne;
-  /** Promesse des 4 heures permise : ajoute la précision sous le champ SIRET. */
+  /** Information de la personne promise : ajoute la précision sous le champ SIRET. */
   promesse?: boolean;
   depuisAppel: string;
   /** Page provisoire : le message reste chez Axion-IA.com (mention de transmission adaptée). */

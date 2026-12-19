@@ -20,7 +20,7 @@ import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { routing, type Locale } from "@/i18n/routing";
 import { buildProductMetadata, SITE_URL } from "@/lib/seo";
 import { lireReperesFiche, resoudreFicheEquipe } from "@/lib/equipe/collaborateurs";
-import { promesseQuatreHeures } from "@/server/equipe/demandes/promesse";
+import { promesseInformation } from "@/server/equipe/demandes/promesse";
 import { depuisDeLaFiche } from "@/lib/equipe/contact-fiche";
 import { ficheDepuisMembre } from "@/lib/equipe/depuis-membre";
 import { fichePublique } from "@/lib/equipe/regles";
@@ -46,15 +46,15 @@ interface Contexte {
   fiche: FichePublique;
   /** Page provisoire : le message reste chez Axion-IA.com (textes propres, aucune transmission). */
   provisoire: boolean;
-  /** Promesse des 4 heures permise (interrupteurs allumés, personne non en pause) ; jamais sur une page provisoire. */
+  /** Information de la personne promise (interrupteurs allumés, personne non en pause) ; jamais sur une page provisoire. */
   promesse: boolean;
 }
 
-/** Promesse des 4 heures permise ? Faux au moindre doute (interrupteur éteint, pause, erreur). */
+/** Information de la personne promise ? Faux au moindre doute (interrupteur éteint, pause, erreur). */
 async function promesseDe(slug: string): Promise<boolean> {
   try {
     const reperes = await lireReperesFiche(slug);
-    return await promesseQuatreHeures(reperes?.memberId);
+    return await promesseInformation(reperes?.memberId);
   } catch {
     return false;
   }

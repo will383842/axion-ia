@@ -185,6 +185,26 @@ describe("file de la console et carte (5)", () => {
     expect(c.phase === "axion_maintenant" || c.phase === "alerte").toBe(true);
     expect(c.motif).toBe("Appel non pris");
   });
+  it("option échue, appel non pris, e-mail non remis : le motif le dit d'abord", () => {
+    const c = construireCarte(
+      {
+        id: "d1b",
+        entreprise: "X",
+        prenom: "Camille",
+        lieu: null,
+        recueAt: paris("2026-12-16T09:00"),
+        rappelSouhaite: true,
+        telephone: null,
+        emailNonRemis: true,
+        ligne: demande({
+          regime: "appel_v4",
+          appelJusquAt: paris("2026-12-16T10:00"),
+        }) as never,
+      },
+      NOW,
+    );
+    expect(c.motif).toBe("E-mail à Camille non remis");
+  });
   it("option échue mais appel pris : « Appel pas fait »", () => {
     const c = construireCarte(
       {
@@ -397,7 +417,7 @@ describe("relances (4)", () => {
     expect(r.arretees).toBe(1);
     expect(h.maj.mock.calls[0]?.[0]?.data?.relancesMotif).toBe("joint");
   });
-  it("offre ou option ouverte mais « pas joint » : la relance J+2 part (ordre d'etatRappel)", async () => {
+  it("offre ou option ouverte et « pas joint » : la relance est retenue, seul « joint » ferme la suspension", async () => {
     h.lignes = [
       demande({
         regime: "appel_v4",
@@ -408,7 +428,8 @@ describe("relances (4)", () => {
       }),
     ];
     const r = await passerRelancesDemandesPages(NOW, dbRel());
-    expect(r.envoyees).toBe(1);
+    expect(r.envoyees).toBe(0);
+    expect(r.arretees).toBe(0);
   });
   it("sans régime : comportement inchangé (relance J+2 envoyée)", async () => {
     h.lignes = [
@@ -422,7 +443,7 @@ describe("relances (4)", () => {
 describe("filet des régimes inconnus (6)", () => {
   type L = Record<string, unknown>;
   const LIMITE = paris("2026-12-16T14:00");
-  function dbG(lignes: L[], evenements: L[] = []) {
+  function dbG(lignes: L[], evenements: L[] = [], soumissions: L[] = []) {
     return {
       teamMemberDemande: {
         findMany: async (a: { where: { regime?: unknown } }) =>
@@ -436,7 +457,7 @@ describe("filet des régimes inconnus (6)", () => {
         },
       },
       teamMemberEvent: { create: async (a: { data: L }) => (evenements.push(a.data), {}) },
-      submission: { findMany: async () => [] },
+      submission: { findMany: async () => soumissions },
       presentationEntreprise: {},
       teamMember: {},
       apporteurReseau: {},
@@ -477,6 +498,12 @@ describe("filet des régimes inconnus (6)", () => {
     const d = dep();
     expect((await passerGardes(NOW, dbG([l]), d)).reprises).toBe(1);
     expect(l["repriseAt"]).toEqual(LIMITE);
+    expect(d.alerter).toHaveBeenCalledTimes(1);
+  });
+  it("le nom ou l'adresse saisis ressemblent à un essai : l'alerte part quand même", async () => {
+    const d = dep();
+    const s = { id: "s1", contactName: "Test Test", contactEmail: "test@axion-ia.com" };
+    expect((await passerGardes(NOW, dbG([inconnue()], [], [s]), d)).reprises).toBe(1);
     expect(d.alerter).toHaveBeenCalledTimes(1);
   });
   it("appel_v4 et garde_v3 ne sont PAS repris par le filet", async () => {

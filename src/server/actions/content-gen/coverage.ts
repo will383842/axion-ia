@@ -23,6 +23,7 @@ import type {
   ServiceSector,
 } from "../../../../prisma/generated/client";
 import { logActivity } from "@/server/content-gen/shared/activity-log";
+import { rendreFichesDesJobsAnnules } from "@/server/content-gen/quality/demande-humaine-io";
 // Fix 2026-08-15 (audit e2e) — options par défaut partagées des files content-gen.
 import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options";
 import { BANNED_FROM_EDITORIAL_MIX } from "@/server/content-gen/shared/editorial-mix-rules";
@@ -135,6 +136,10 @@ export interface CampaignRow {
   readonly endDate: Date | null;
   readonly recurringSchedule: string | null;
   readonly completedReason: string | null;
+  /** Mode de villes (`global_queue` | `custom_subset`) : sert au libellé du périmètre. */
+  readonly villeScopeMode: string;
+  readonly nbVillesChoisies: number;
+  readonly nbVillesAncrees: number;
 }
 
 export interface CampaignDetail extends CampaignRow {
@@ -277,6 +282,9 @@ function toRow(r: {
   endDate: Date | null;
   recurringSchedule: string | null;
   completedReason: string | null;
+  villeScopeMode: string;
+  customVilleSlugs: ReadonlyArray<string>;
+  anchorVilleSlugs: ReadonlyArray<string>;
 }): CampaignRow {
   return {
     id: r.id,
@@ -300,6 +308,9 @@ function toRow(r: {
     endDate: r.endDate,
     recurringSchedule: r.recurringSchedule,
     completedReason: r.completedReason,
+    villeScopeMode: r.villeScopeMode,
+    nbVillesChoisies: r.customVilleSlugs.length,
+    nbVillesAncrees: r.anchorVilleSlugs.length,
   };
 }
 
@@ -835,6 +846,8 @@ export async function cancelCampaign(
       },
     });
     cancelledJobs = count;
+    // Les fiches `needs_edits` de ces jobs reviennent à la relecture (approved/rejected inchangées).
+    if (count > 0) await rendreFichesDesJobsAnnules(jobsToCancel.map((j) => j.id));
   }
 
   // 3. Purge les BullMQ jobs waiting/delayed correspondants (best-effort).
