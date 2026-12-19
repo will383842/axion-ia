@@ -1,0 +1,40 @@
+/** @vitest-environment node */
+import { describe, expect, it, vi } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+const m = vi.hoisted(() => ({ demandes: { findMany: vi.fn() }, subs: { findMany: vi.fn() } }));
+vi.mock("server-only", () => ({}));
+vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("404"); } }));
+vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string | null) => v }));
+vi.mock("@/lib/prisma", () => ({ prisma: { teamMemberDemande: m.demandes, submission: m.subs } }));
+vi.mock("@/server/equipe/interrupteurs", () => ({ CLES_EQUIPE: { accesDemandesContact: "k", fenetreRappel: "f" }, interrupteurEquipeActif: async () => true }));
+vi.mock("@/server/equipe/demandes/reprise", () => ({ JOB_ID_DEMANDE_VIA_PAGE: "d:" }));
+vi.mock("@/server/rgpd/ecarter-au-lieu-d-effacer", () => ({ ecarterPourDemandeEffacement: vi.fn() }));
+vi.mock("@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil", () => ({ lireDossierOuAccueil: async () => ({ id: "33333333-3333-4333-8333-333333333333", statut: "signe", restreint: false, prenom: "Zoe" }) }));
+vi.mock("../../../EspaceCadre", async () => { const R = await import("react"); return { EspaceCadre: (p: { titre: string; children: React.ReactNode }) => R.createElement("main", null, R.createElement("h1", null, p.titre), p.children) }; });
+vi.mock("../actions", () => ({ demanderEffacementDemandesContactAction: vi.fn() }));
+import Page, { metadata } from "../page";
+const NOM = ["Boulangerie Martin", "Paul Martin", "0600000000", "paul@example.org", "Mon message prive", "12345678900011"];
+const ligne = (p: Record<string, unknown>) => ({ submissionId: "s1", creeAt: new Date("2026-12-01T10:00:00Z"), informe: "avec_coordonnees", regime: "garde_v3", rappelSouhaite: true, rappelPersonneAt: null, rappelPersonneIssue: null, secondEssaiAt: null, secondEssaiIssue: null, ...p });
+const sub = (ville: unknown) => ({ id: "s1", companyName: "Boulangerie Martin", siret: "12345678900011", contactName: "Paul Martin", contactPhone: "0600000000", contactEmail: "paul@example.org", details: { ville, message: "Mon message prive" } });
+const rendre = async () => renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "33333333-3333-4333-8333-333333333333", jeton: "j" }), searchParams: Promise.resolve({}) }) as never);
+describe("rendu", () => {
+  it("masqué avec ville", async () => {
+    m.demandes.findMany.mockResolvedValue([ligne({}), ligne({ submissionId: "s1" })]); m.subs.findMany.mockResolvedValue([sub("Lyon")]);
+    const html = await rendre(); console.log(html.replace(/<[^>]+>/g, "|").replace(/\|+/g, "|").slice(0, 400));
+    for (const v of NOM) expect(html).not.toContain(v);
+    expect(html).toContain("Demande n° 1 · Lyon"); expect(html).toContain("Demande n° 2 · Lyon");
+    expect(JSON.stringify(metadata)).not.toContain("Martin"); expect(html.match(/Lyon/g)?.length).toBe(2);
+  });
+  it("masqué, ville piégée (HTML)", async () => {
+    m.demandes.findMany.mockResolvedValue([ligne({})]); m.subs.findMany.mockResolvedValue([sub("<b>Paul Martin</b> 69000")]);
+    const html = await rendre(); console.log(html.replace(/<[^>]+>/g, "|").replace(/\|+/g, "|").slice(0, 200));
+  });
+  it("masqué sans ville", async () => {
+    m.demandes.findMany.mockResolvedValue([ligne({})]); m.subs.findMany.mockResolvedValue([sub(undefined)]);
+    const html = await rendre(); expect(html).toContain("Demande n° 1"); for (const v of NOM) expect(html).not.toContain(v);
+  });
+  it("après prise", async () => {
+    m.demandes.findMany.mockResolvedValue([ligne({ rappelPersonneIssue: "acceptee" })]); m.subs.findMany.mockResolvedValue([sub("Lyon")]);
+    const html = await rendre(); expect(html).toContain("Boulangerie Martin"); expect(html).not.toContain("Demande n°"); expect(html.match(/Lyon/g)?.length).toBe(1);
+  });
+});
