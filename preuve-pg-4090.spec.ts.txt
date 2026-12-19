@@ -1,0 +1,58 @@
+/** @vitest-environment node */
+import { describe, expect, it, vi, beforeAll } from "vitest";
+const h = vi.hoisted(() => ({ enq: vi.fn() }));
+vi.mock("server-only", () => ({}));
+vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string | null) => v }));
+vi.mock("@/server/email/opposition", () => ({ estOpposee: async () => false }));
+vi.mock("../fenetre-page", () => ({ ouvrirFenetresPages: async () => undefined }));
+vi.mock("@/server/queue/queues", () => ({ enqueueEmail: h.enq }));
+vi.mock("@/server/equipe/interrupteurs", () => ({
+  CLES_EQUIPE: { relancesEntreprise: "r" },
+  lireInterrupteursEquipe: async () => ({ r: { actif: true, depuis: new Date("2026-12-01T00:00:00Z") } }),
+}));
+import { prisma } from "@/lib/prisma";
+import { passerRelancesDemandesPages } from "../relances";
+import { randomUUID } from "node:crypto";
+
+const M = new Date("2026-12-21T09:00:00Z");
+async function ins(creeAt: string, opts: { appele?: boolean; close?: boolean; relance1?: string } = {}) {
+  const id = randomUUID(), sid = randomUUID();
+  await prisma.$executeRawUnsafe(
+    `insert into submissions(id,type,company_name,contact_name,contact_email,details,updated_at,submitted_at) values ($1::uuid,'contact','X','Y','a@x.fr','{}',now(),$2::timestamptz)`,
+    sid, creeAt);
+  await prisma.$executeRawUnsafe(
+    `insert into team_member_demandes(id,submission_id,member_id,informe,cree_at,rappel_axion_at,issue,relance1_at) values ($1::uuid,$2::uuid,$3::uuid,'avec_coordonnees',$4::timestamptz,$5::timestamptz,$6,$7::timestamptz)`,
+    id, sid, randomUUID(), creeAt, opts.appele ? "2026-12-05T09:00:00Z" : null, opts.close ? "perdue" : "en_cours", opts.relance1 ?? null);
+  return id;
+}
+describe("pg", () => {
+  beforeAll(() => { h.enq.mockResolvedValue({ enqueued: true }); });
+  it("pagination, ties, micro", async () => {
+    await prisma.$executeRawUnsafe(`delete from team_member_demandes`);
+    const attendus = new Set<string>(); const fermes = new Set<string>(); const nonAppeles = new Set<string>();
+    // 330 rows share the SAME instant, with microseconds (rounded by timestamptz(3))
+    for (let i = 0; i < 330; i++) {
+      const k = i % 3;
+      const id = await ins("2026-12-02 10:00:00.123456+00", { appele: k === 0, close: k === 1 });
+      (k === 0 ? attendus : k === 1 ? fermes : nonAppeles).add(id);
+    }
+    for (let i = 0; i < 300; i++) {
+      const k = i % 4;
+      const id = await ins(`2026-12-03 10:00:${String(i % 60).padStart(2, "0")}.${String(i).padStart(3, "0")}789+00`, { appele: k !== 2, close: k === 3 });
+      (k === 3 ? fermes : k === 2 ? nonAppeles : attendus).add(id);
+    }
+    const stock = await prisma.$queryRawUnsafe<{ s: string }[]>(`select to_char(cree_at,'US') s from team_member_demandes limit 1`);
+    console.log("microsecondes stockées:", stock[0]);
+    const r = await passerRelancesDemandesPages(M, prisma as never);
+    const envoyes = h.enq.mock.calls.map((c) => String(c[4].jobId).replace("demande-page-relance-j2-", ""));
+    console.log("résultat", r, "attendus", attendus.size, "fermés", fermes.size, "jamais appelés", nonAppeles.size, "enqueue", envoyes.length, "uniques", new Set(envoyes).size);
+    expect(new Set(envoyes)).toEqual(attendus);
+    const arretes = await prisma.teamMemberDemande.findMany({ where: { relancesArreteesAt: { not: null } }, select: { id: true } });
+    expect(new Set(arretes.map((a) => a.id))).toEqual(fermes);
+    // second pass: no double send
+    h.enq.mockClear(); h.enq.mockResolvedValue({ enqueued: true });
+    const r2 = await passerRelancesDemandesPages(new Date(M.getTime() + 3600e3), prisma as never);
+    console.log("2e passage", r2, h.enq.mock.calls.length);
+    expect(h.enq).not.toHaveBeenCalled();
+  }, 120000);
+});
