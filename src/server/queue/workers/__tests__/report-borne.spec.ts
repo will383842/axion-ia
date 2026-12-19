@@ -1,8 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const updateMock = vi.hoisted(() => vi.fn().mockResolvedValue({}));
+const updateMock = vi.hoisted(() => vi.fn().mockResolvedValue({ count: 1 }));
 const alerteMock = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
-vi.mock("@/lib/prisma", () => ({ prisma: { contentGenJob: { update: updateMock } } }));
+const ficheMock = vi.hoisted(() => vi.fn().mockResolvedValue({ count: 1 }));
+vi.mock("@/lib/prisma", () => ({
+  prisma: { contentGenJob: { updateMany: updateMock }, reviewQueue: { updateMany: ficheMock } },
+}));
 vi.mock("@/server/content-gen/shared/content-gen-alerts", () => ({
   alertReportsMax: alerteMock,
 }));
@@ -64,6 +67,23 @@ describe("reporterBorne (R3 + R6)", () => {
     expect(alerteMock).toHaveBeenCalledWith("blog_article", null, "plafond_jour", 5);
     expect(apres).toHaveBeenCalled();
     expect(job.moveToDelayed).not.toHaveBeenCalled();
+  });
+
+  it("arrêt (cancelled) : la fiche `needs_edits` revient à la relecture ; report : fiche intacte", async () => {
+    await reporterBorne(faireJob({ reports: 5 }) as never, params);
+    expect(ficheMock).toHaveBeenCalledWith({
+      where: { jobId: "j1", status: "needs_edits" },
+      data: { status: "pending", reviewedBy: null, reviewedAt: null },
+    });
+    ficheMock.mockClear();
+    await expect(reporterBorne(faireJob({}) as never, params)).rejects.toBeInstanceOf(DelayedError);
+    expect(ficheMock).not.toHaveBeenCalled();
+  });
+
+  it("arrêt écrit par personne (count 0) : fiche intacte", async () => {
+    updateMock.mockResolvedValueOnce({ count: 0 });
+    await reporterBorne(faireJob({ reports: 5 }) as never, params);
+    expect(ficheMock).not.toHaveBeenCalled();
   });
 
   it("deux jobs différents ne se réveillent pas à la même minute", async () => {

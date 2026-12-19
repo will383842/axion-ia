@@ -41,19 +41,21 @@ import { prisma } from "@/lib/prisma";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 
 import { ISSUE_ACCEPTEE, REGIME_GARDE } from "./garde-repository";
+import {
+  MESSAGE_APRES_HEURE,
+  MESSAGE_DEJA,
+  MESSAGE_NON_RESERVABLE,
+  MESSAGE_REFUS,
+  RAISONS_REFUS,
+  type Raison,
+} from "./garde-messages";
 import { occupeeParUnAutre } from "./garde-occupation";
 
 export const ISSUES_CLIC = [ISSUE_ACCEPTEE] as const;
 export type IssueClic = (typeof ISSUES_CLIC)[number];
 
-export const MESSAGE_APRES_HEURE =
-  "L'offre est terminée : Axion-IA.com s'occupe de cette demande. Une question ? Répondez à l'e-mail reçu.";
-export const MESSAGE_DEJA = "Vous avez déjà pris cette demande.";
-export const MESSAGE_REFUS = "Cette réponse n'a pas pu être enregistrée.";
-export const MESSAGE_NON_RESERVABLE =
-  "Cette demande ne peut pas être prise ici : Axion-IA.com s'en occupe.";
-
-type Raison = "apres_heure" | "refus" | "indisponible" | "non_reservable";
+export { MESSAGE_APRES_HEURE, MESSAGE_DEJA, MESSAGE_NON_RESERVABLE, MESSAGE_REFUS, RAISONS_REFUS };
+export type { Raison };
 
 export type ResultatClicGarde =
   | { ok: true; deja: false }

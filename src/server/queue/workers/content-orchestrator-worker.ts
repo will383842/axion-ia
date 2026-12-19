@@ -16,6 +16,7 @@
  * pour éviter doublons si le worker tick re-trigger plus tôt que prévu.
  */
 
+import { MAX_DEMARRAGES_CRON } from "@/server/queue/lib/max-demarrages-cron";
 import {
   plafondGenerationEffectif,
   type PolitiquesRelecture,
@@ -46,6 +47,7 @@ import {
 } from "@/server/content-gen/recovery/backlog-recovery";
 import { readKillSwitchFailSafe } from "@/server/content-gen/config-store";
 import { publicationAutoPlan365Allumee } from "@/server/content-gen/plan-365/publication-auto";
+import { ecrireInstantaneDrapeauxPlan2027 } from "@/server/content-gen/plan-365/reglages-console-io";
 import { debutJourParis, msDepuisDebutJourParis } from "@/server/content-gen/plan-365/jour";
 import { tickPlan365 } from "@/server/content-gen/plan-365/plan-365";
 import { creerPortsPlan365 } from "@/server/content-gen/plan-365/plan-365-io";
@@ -940,6 +942,8 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
   // Plan 365 (docs/contenu/PROD-365-BRANCHEMENT.md) : au plus CINQ sujets par jour de Paris, sur une
   // place du plafond global du jour (jamais en plus). Éteint par défaut (CONTENT_PLAN_365 === "true").
   // Placé avant le retour « aucune campagne » : le plan part même sans campagne en cours.
+  // Console plan 2027 : instantané daté des drapeaux du worker, écrit MÊME plan éteint (ne lève jamais).
+  await ecrireInstantaneDrapeauxPlan2027(process.env);
   try {
     // Ce que la reprise a déjà pris (allowedNow - globalRoom) est retiré de la place du plan.
     const placePlan365 = Math.max(0, allowedPlan365 - (allowedNow - globalRoom));
@@ -1239,6 +1243,10 @@ export function startOrchestratorWorker(): Worker {
     connection: { url: redisUrl },
     concurrency: 1,
     lockDuration: 120_000,
+    // Un job répétable (cron) dont le verrou expire échappe à maxStalledCount et est rejoué
+    // sans fin (BullMQ, moveStalledJobsToWait). maxStartedAttempts le fait échouer AVANT
+    // d'appeler le traitement après 3 démarrages. File en `attempts: 1` : 3 suffit.
+    maxStartedAttempts: MAX_DEMARRAGES_CRON,
   });
   workerInstance.on("failed", (job, err) => {
     console.error(`[content-orchestrator-worker] job ${job?.id} failed:`, err);

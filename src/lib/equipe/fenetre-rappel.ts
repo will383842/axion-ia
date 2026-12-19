@@ -1,5 +1,5 @@
 /**
- * Fenêtre de rappel : 4 heures ouvrées offertes à la personne, puis tour d'Axion-IA.com.
+ * Fenêtre de rappel INTERNE (4 heures ouvrées de suivi côté serveur), jamais promise au client dans un texte public ; puis tour d'Axion-IA.com.
  * Module pur. Les deux constantes sont figées par un test : les changer est une décision de Will.
  */
 import { ajouterMinutesOuvrees } from "@/lib/heures-ouvrees";

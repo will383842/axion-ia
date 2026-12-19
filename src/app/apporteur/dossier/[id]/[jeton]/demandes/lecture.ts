@@ -6,25 +6,14 @@
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import type { MotifReprise } from "@/lib/equipe/etat-rappel";
+import { coordonneesMasquees, REGIME_OFFRE_LECTURE } from "@/lib/equipe/coordonnees-masquees";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
+import { libelleLimite } from "@/server/equipe/demandes/garde-libelles";
 import { JOB_ID_DEMANDE_VIA_PAGE } from "@/server/equipe/demandes/reprise";
 
 import type { AccueilDemandes, DemandeEspace } from "./types";
 
 const MAX = 50;
-
-/**
- * Verdict n° 2 (B3), avenant [X].18 (b) : nom, e-mail, téléphone et message du client d'une demande du régime ne sortent
- * QU'APRÈS l'acceptation. Le masque est posé ICI, à la lecture, donc il tient interrupteur éteint comme en cas d'erreur
- * de `lireGarde` (garde-lecture n'est qu'une couche en plus). Valeurs identiques à `garde-repository.ts`
- * (`REGIME_GARDE`, `ISSUE_ACCEPTEE`) : volontairement recopiées pour ne rien importer du dépôt de la garde ici.
- */
-export const REGIME_OFFRE_LECTURE = "garde_v3";
-export const ISSUE_OFFRE_ACCEPTEE_LECTURE = "acceptee";
-
-export function coordonneesMasquees(regime: string | null, issue: string | null): boolean {
-  return regime === REGIME_OFFRE_LECTURE && issue !== ISSUE_OFFRE_ACCEPTEE_LECTURE;
-}
 
 function chaine(v: unknown): string | null {
   return typeof v === "string" && v.trim() !== "" ? v : null;
@@ -38,12 +27,48 @@ export async function fenetreRappelAllumee(): Promise<boolean> {
   }
 }
 
+/**
+ * Offres de priorité ouvertes pour cette personne (même définition que le rappel du passage planifié : régime posé,
+ * promesse client posée, ni acceptée ni caduque, heure limite à venir). Indépendant de l'interrupteur de la fenêtre,
+ * volontairement : une offre déjà posée reste prenable jusqu'à son heure limite, même interrupteurs éteints, donc la
+ * lecture a lieu à CHAQUE affichage de l'accueil (une requête de plus, résultat vide si aucune offre n'est posée).
+ * Doute ou erreur : aucune offre, jamais d'exception.
+ */
+async function lireOffresEnCours(
+  apporteurId: string,
+  maintenant: Date,
+): Promise<{ offresEnCours: number; offreLimite: string | null }> {
+  try {
+    const lignes = await prisma.teamMemberDemande.findMany({
+      where: {
+        apporteurId,
+        regime: REGIME_OFFRE_LECTURE,
+        promesseClientAt: { not: null },
+        rappelPersonneAt: null,
+        repriseAt: null,
+        gardeJusquAt: { gt: maintenant },
+      },
+      orderBy: { gardeJusquAt: "asc" },
+      take: MAX,
+      select: { gardeJusquAt: true },
+    });
+    const premiere = lignes[0]?.gardeJusquAt ?? null;
+    return {
+      offresEnCours: lignes.length,
+      offreLimite: premiere ? libelleLimite(premiere, maintenant) : null,
+    };
+  } catch {
+    return { offresEnCours: 0, offreLimite: null };
+  }
+}
+
 /** Jamais d'exception pour l'accueil : en cas de doute, ni lien ni encart. */
 export async function lireAccueilDemandes(
   apporteurId: string,
   maintenant: Date,
 ): Promise<AccueilDemandes> {
-  const rien: AccueilDemandes = { lien: false, fenetreOuverte: false };
+  const offres = await lireOffresEnCours(apporteurId, maintenant);
+  const rien: AccueilDemandes = { lien: false, fenetreOuverte: false, ...offres };
   try {
     if (!(await fenetreRappelAllumee())) return rien;
     const n = await prisma.teamMemberDemande.count({
@@ -57,7 +82,7 @@ export async function lireAccueilDemandes(
         rappelAxionAt: null,
       },
     });
-    return { lien: true, fenetreOuverte: n > 0 };
+    return { lien: true, fenetreOuverte: n > 0, ...offres };
   } catch {
     return rien;
   }
@@ -73,6 +98,7 @@ export async function lireDemandesPourEspace(
     take: MAX,
     select: {
       id: true,
+      memberId: true,
       submissionId: true,
       creeAt: true,
       informe: true,
@@ -134,6 +160,35 @@ export async function lireDemandesPourEspace(
     }
   }
 
+  // « J'ai essayé, pas de réponse » : le dernier événement par demande (journal), rendu tel quel à la carte.
+  const essais = new Map<string, Date>();
+  const ouvertesSansAppel = avec.filter(
+    (l) => l.rappelPersonneAt === null && l.rappelAxionAt === null,
+  );
+  if (ouvertesSansAppel.length > 0) {
+    try {
+      const evenements = await prisma.teamMemberEvent.findMany({
+        where: {
+          action: "demande.essai_personne",
+          memberId: { in: [...new Set(ouvertesSansAppel.map((l) => l.memberId))] },
+          // Seulement les demandes lues ici : les essais d'autres demandes ne mangent pas le take.
+          OR: ouvertesSansAppel.map((l) => ({
+            details: { path: ["demandeId"], equals: l.id },
+          })),
+        },
+        orderBy: { createdAt: "desc" },
+        take: 200,
+        select: { details: true, createdAt: true },
+      });
+      for (const e of evenements) {
+        const id = (e.details as { demandeId?: unknown } | null)?.demandeId;
+        if (typeof id === "string" && !essais.has(id)) essais.set(id, e.createdAt);
+      }
+    } catch {
+      // Pas de note d'essai : la carte reste juste, sans la ligne.
+    }
+  }
+
   return lignes.map((l): DemandeEspace => {
     const avecCoordonnees = l.informe === "avec_coordonnees";
     const s = avecCoordonnees ? parSubmission.get(l.submissionId) : undefined;
@@ -163,13 +218,14 @@ export async function lireDemandesPourEspace(
         issue: l.issue,
       },
       emailNonRemis: nonRemis.has(`${JOB_ID_DEMANDE_VIA_PAGE}${l.id}`),
-      entreprise: s ? chaine(s.companyName) : null,
+      entreprise: masque || !s ? null : chaine(s.companyName),
       contactNom: masque || !s ? null : chaine(decryptPii(s.contactName)),
       telephone: masque || !s?.contactPhone ? null : chaine(decryptPii(s.contactPhone)),
       email: masque || !s ? null : chaine(decryptPii(s.contactEmail)),
       ville: chaine(d.ville),
       message: masque ? null : chaine(d.message),
       rappelSouhaite: avecCoordonnees ? l.rappelSouhaite : false,
+      essaiAt: essais.get(l.id) ?? null,
       regimeOffre: l.regime === REGIME_OFFRE_LECTURE,
     };
   });

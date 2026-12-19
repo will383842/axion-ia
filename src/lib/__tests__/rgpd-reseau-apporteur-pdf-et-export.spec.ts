@@ -48,6 +48,7 @@ vi.mock("@/lib/prisma", () => ({
     // Changements d'adresse e-mail (plan 2026-12-12) : aucun dans la plupart des scénarios.
     apporteurBlocageDeclaration: { findMany: (...a: unknown[]) => h.blocagesFindMany(...a) },
     apporteurIndisponibilite: { findMany: (...a: unknown[]) => h.absencesFindMany(...a) },
+    siteSetting: { updateMany: async () => ({ count: 0 }), findUnique: async () => null },
     apporteurChangementEmail: {
       findMany: (...a: unknown[]) => h.changementFindMany(...a),
       findFirst: (...a: unknown[]) => h.changementFindFirst(...a),

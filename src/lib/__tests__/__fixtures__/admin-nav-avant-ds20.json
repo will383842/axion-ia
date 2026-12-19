@@ -463,6 +463,14 @@
       "tier": "advanced"
     },
     {
+      "href": "/fr/p/content-gen/plan-2027",
+      "label": "Plan 2027 (pilotage)",
+      "icon": "CalendarRange",
+      "group": "content_gen",
+      "subGroup": "qualite",
+      "tier": "advanced"
+    },
+    {
       "href": "/fr/p/content-gen/porte-qualite",
       "label": "Porte qualité (observation)",
       "icon": "ShieldCheck",
@@ -1879,6 +1887,14 @@
       "href": "/fr/p/content-gen/plan-365",
       "label": "Plan 365 (sujets reportés)",
       "icon": "CalendarCheck",
+      "group": "content_gen",
+      "subGroup": "qualite",
+      "tier": "advanced"
+    },
+    {
+      "href": "/fr/p/content-gen/plan-2027",
+      "label": "Plan 2027 (pilotage)",
+      "icon": "CalendarRange",
       "group": "content_gen",
       "subGroup": "qualite",
       "tier": "advanced"

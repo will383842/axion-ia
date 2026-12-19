@@ -14,6 +14,7 @@
  *   - qualityFromScores       : la formule (lisibilité en bande B2B + doctrine).
  */
 import { readabilityFitScore } from "./readability";
+import { titreSourceLisible } from "../shared/sources-et-chapo";
 import type { SeoScoreInput } from "./seo-score";
 import { seoContentKind } from "../generators/seo-content-kind";
 
@@ -187,7 +188,8 @@ export function appendSourcesSection(
   const items = links
     .slice(0, 6)
     .map(
-      (l) => `<li><a href="${l.url}" target="_blank" rel="noopener noreferrer">${l.title}</a></li>`,
+      (l) =>
+        `<li><a href="${l.url}" target="_blank" rel="noopener noreferrer">${titreSourceLisible(l.title, l.url)}</a></li>`,
     )
     .join("");
   return `${bodyHtml}\n<section id="sources-axion"><h2>Sources</h2><ul>${items}</ul></section>`;

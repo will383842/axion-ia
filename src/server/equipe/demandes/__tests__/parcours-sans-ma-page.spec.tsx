@@ -92,7 +92,8 @@ describe("demande écrite depuis la page d'une personne sans « Ma page »", () 
 });
 
 describe("textes publics : aucune promesse au nom de la personne", () => {
-  const INTERDIT = /4 heures|quatre heures|prévenu|est informé|peut en être informé|SIRET/i;
+  const INTERDIT =
+    /4 heures|quatre heures|prévenu|est informé|a été informé|peut en être informé|SIRET/i;
 
   it("page « Écrire à » : sous-titre, étapes et mention, même si la promesse est permise", () => {
     const tout = [
