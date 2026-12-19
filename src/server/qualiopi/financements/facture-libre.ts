@@ -58,6 +58,8 @@ import {
   construireLignesAvoir,
   calculerStatutEncaissement,
   htPourTtcAvoir,
+  estFactureAcompte,
+  messageAcompteDejaFacture,
 } from "@/server/qualiopi/financements/facture-libre-pur";
 
 // Ré-export de la logique pure (SSOT : facture-libre-pur.ts, testée isolément).
@@ -681,6 +683,24 @@ export async function genererAvoirFacture(
   };
 }
 
+/**
+ * Garde « un seul acompte actif par devis », à appeler DANS la transaction qui crée la facture :
+ * verrouille la ligne du devis (deux clics simultanés se sérialisent) puis relit les factures
+ * actives du devis. Lève une erreur en français simple s'il en existe déjà une.
+ */
+export async function garderUnSeulAcompte(
+  tx: Prisma.TransactionClient,
+  devisId: string,
+): Promise<void> {
+  await tx.$queryRaw`SELECT id FROM "devis" WHERE id = ${devisId}::uuid FOR UPDATE`;
+  const actives = await tx.factureFormation.findMany({
+    where: { devisId, statut: { not: "annulee" }, avoirDeId: null },
+    select: { numero: true, lignes: true },
+  });
+  const existante = actives.find((f) => estFactureAcompte(f.lignes));
+  if (existante) throw new Error(messageAcompteDejaFacture(existante.numero));
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Encaissement
 // ─────────────────────────────────────────────────────────────────────────────
@@ -695,6 +715,14 @@ export interface EnregistrerPaiementInput {
   reference?: string;
   notes?: string;
   recordedByAdminId: string;
+  /**
+   * Identifiant de saisie (uuid tiré à l'ouverture du formulaire). Un double clic ou un renvoi
+   * réseau rejoue le MÊME identifiant : le second appel renvoie le résultat du premier, sans
+   * second encaissement. Stocké dans `Payment.providerEventId` (unique) : `manuel:<facture>:<uuid>`.
+   */
+  clientRequestId: string;
+  /** Accepte explicitement un montant supérieur au reste dû (trop-perçu à rembourser ensuite). */
+  tropPercu?: boolean;
 }
 
 export interface EnregistrerPaiementResult {
@@ -715,6 +743,10 @@ const MODE_TO_LOW_LEVEL: Record<ModePaiementManuel, string> = {
  * `markInvoicePaidManuallyAction` (booking) — même modèle `Payment`, SSOT
  * commun des encaissements.
  */
+function euros(cents: number): string {
+  return (cents / 100).toFixed(2).replace(".", ",") + " €";
+}
+
 export async function enregistrerPaiementFacture(
   input: EnregistrerPaiementInput,
 ): Promise<EnregistrerPaiementResult> {
@@ -725,84 +757,157 @@ export async function enregistrerPaiementFacture(
     throw new Error("Le montant encaissé doit être strictement positif.");
   }
 
-  const result = await prisma.$transaction(async (tx) => {
-    const facture = await tx.factureFormation.findUniqueOrThrow({
-      where: { id: input.factureId },
-      select: {
-        id: true,
-        statut: true,
-        montantTtcCents: true,
-        montantHtCents: true,
-        dossierFinancementId: true,
-        avoirDeId: true,
-      },
-    });
-    if (facture.statut === "brouillon" || facture.statut === "annulee") {
-      throw new Error("Un encaissement ne se saisit que sur une facture émise.");
+  const providerEventId = `manuel:${input.factureId}:${input.clientRequestId}`;
+
+  let result:
+    | {
+        paymentId: string;
+        statut: "partiellement_payee" | "payee";
+        resteACents: number;
+        dossierFinancementId: string | null;
+        rejoue: boolean;
+      }
+    | undefined;
+  for (let essai = 1; essai <= 2 && result === undefined; essai++) {
+    try {
+      result = await prisma.$transaction(async (tx) => {
+        // Verrou de ligne : deux encaissements simultanés de la même facture se SÉRIALISENT ;
+        // le second relit l'état laissé par le premier (facture payée, reste dû, idempotence).
+        await tx.$queryRaw`SELECT id FROM "factures_formation" WHERE id = ${input.factureId}::uuid FOR UPDATE`;
+        const facture = await tx.factureFormation.findUniqueOrThrow({
+          where: { id: input.factureId },
+          select: {
+            id: true,
+            statut: true,
+            lignes: true,
+            montantTtcCents: true,
+            montantHtCents: true,
+            dossierFinancementId: true,
+            avoirDeId: true,
+          },
+        });
+        if (facture.statut === "brouillon" || facture.statut === "annulee") {
+          throw new Error("Un encaissement ne se saisit que sur une facture émise.");
+        }
+        if (facture.avoirDeId !== null) {
+          throw new Error(
+            "Un encaissement ne se saisit pas sur un avoir (le remboursement se gère à part).",
+          );
+        }
+
+        // Montant dû NET : TTC de la facture MOINS les avoirs émis dessus (revue
+        // M3/M4 — une créance éteinte par avoir ne doit plus rien attendre).
+        const avoirs = await tx.factureFormation.aggregate({
+          where: { avoirDeId: facture.id, statut: { not: "annulee" } },
+          _sum: { montantTtcCents: true },
+        });
+        const avoirsTtcCents = avoirs._sum.montantTtcCents ?? 0; // négatif ou 0
+        const montantDu = (facture.montantTtcCents ?? facture.montantHtCents) + avoirsTtcCents;
+
+        // Rejeu du même envoi : on rend le résultat du PREMIER encaissement (avant tout refus, car
+        // ce premier encaissement a pu solder la facture).
+        const dejaSaisi = await tx.payment.findUnique({
+          where: { providerEventId },
+          select: { id: true, factureFormationId: true },
+        });
+        if (dejaSaisi !== null) {
+          const total = await tx.payment.aggregate({
+            where: { factureFormationId: facture.id, status: "succeeded" },
+            _sum: { amountCents: true },
+          });
+          const encaisse = total._sum.amountCents ?? 0;
+          const statutRejeu = calculerStatutEncaissement(montantDu, encaisse);
+          return {
+            paymentId: dejaSaisi.id,
+            statut: statutRejeu === "payee" ? ("payee" as const) : ("partiellement_payee" as const),
+            resteACents: Math.max(0, montantDu - encaisse),
+            dossierFinancementId: null,
+            rejoue: true,
+          };
+        }
+
+        if (facture.statut === "payee") {
+          throw new Error(
+            "Cette facture est déjà payée : aucun nouvel encaissement n'est possible.",
+          );
+        }
+        const deja = await tx.payment.aggregate({
+          where: { factureFormationId: facture.id, status: "succeeded" },
+          _sum: { amountCents: true },
+        });
+        const resteAvant = montantDu - (deja._sum.amountCents ?? 0);
+        if (resteAvant <= 0) {
+          throw new Error(
+            "Cette facture est déjà soldée : aucun nouvel encaissement n'est possible.",
+          );
+        }
+        if (input.montantCents > resteAvant && input.tropPercu !== true) {
+          throw new Error(
+            `Le montant saisi (${euros(input.montantCents)}) dépasse le reste dû (${euros(resteAvant)}). Corrigez le montant.`,
+          );
+        }
+
+        const payment = await tx.payment.create({
+          data: {
+            factureFormationId: facture.id,
+            provider: input.mode,
+            providerEventId,
+            amountCents: input.montantCents,
+            currency: "EUR",
+            type: estFactureAcompte(facture.lignes) ? "deposit" : "balance",
+            status: "succeeded",
+            paidAt: input.paidAt,
+            ...(input.reference !== undefined ? { receivedReference: input.reference } : {}),
+            mode: MODE_TO_LOW_LEVEL[input.mode],
+            ...(input.notes !== undefined ? { notes: input.notes } : {}),
+            recordedByAdminId: input.recordedByAdminId,
+          },
+          select: { id: true },
+        });
+        // INT-T05 : `paiement.recu`, dans la transaction de l'encaissement (REQ-INT-005).
+        await emettreFaitPaiement(tx, payment.id);
+
+        const agg = await tx.payment.aggregate({
+          where: { factureFormationId: facture.id, status: "succeeded" },
+          _sum: { amountCents: true },
+        });
+        const totalEncaisse = agg._sum.amountCents ?? 0;
+        const statut = calculerStatutEncaissement(montantDu, totalEncaisse);
+        if (statut === "emise") {
+          // Défensif : impossible ici (montant > 0 vient d'être encaissé).
+          throw new Error("Encaissement non pris en compte.");
+        }
+
+        await tx.factureFormation.update({
+          where: { id: facture.id },
+          // En littéraux : le cliquet des écrivains (INT-T05) lit l'état posé. Ni l'un ni l'autre
+          // n'est un fait du contrat — l'encaissement l'est, émis ci-dessus.
+          data:
+            statut === "payee"
+              ? { statut: "payee", paidAt: input.paidAt }
+              : { statut: "partiellement_payee" },
+        });
+
+        return {
+          paymentId: payment.id,
+          statut,
+          resteACents: Math.max(0, montantDu - totalEncaisse),
+          dossierFinancementId: facture.dossierFinancementId,
+          rejoue: false,
+        };
+      });
+    } catch (err) {
+      // Filet : deux transactions ont passé le test d'idempotence ensemble (le verrou de ligne
+      // l'exclut en principe) et la contrainte d'unicité a tranché : on relit, la 2e passe rejoue.
+      const p2002 =
+        typeof err === "object" && err !== null && (err as { code?: string }).code === "P2002";
+      if (!p2002 || essai === 2) throw err;
     }
-    if (facture.avoirDeId !== null) {
-      throw new Error(
-        "Un encaissement ne se saisit pas sur un avoir (le remboursement se gère à part).",
-      );
-    }
-
-    // Montant dû NET : TTC de la facture MOINS les avoirs émis dessus (revue
-    // M3/M4 — une créance éteinte par avoir ne doit plus rien attendre).
-    const avoirs = await tx.factureFormation.aggregate({
-      where: { avoirDeId: facture.id, statut: { not: "annulee" } },
-      _sum: { montantTtcCents: true },
-    });
-    const avoirsTtcCents = avoirs._sum.montantTtcCents ?? 0; // négatif ou 0
-
-    const payment = await tx.payment.create({
-      data: {
-        factureFormationId: facture.id,
-        provider: input.mode,
-        amountCents: input.montantCents,
-        currency: "EUR",
-        type: "balance",
-        status: "succeeded",
-        paidAt: input.paidAt,
-        ...(input.reference !== undefined ? { receivedReference: input.reference } : {}),
-        mode: MODE_TO_LOW_LEVEL[input.mode],
-        ...(input.notes !== undefined ? { notes: input.notes } : {}),
-        recordedByAdminId: input.recordedByAdminId,
-      },
-      select: { id: true },
-    });
-    // INT-T05 : `paiement.recu`, dans la transaction de l'encaissement (REQ-INT-005).
-    await emettreFaitPaiement(tx, payment.id);
-
-    const agg = await tx.payment.aggregate({
-      where: { factureFormationId: facture.id, status: "succeeded" },
-      _sum: { amountCents: true },
-    });
-    const totalEncaisse = agg._sum.amountCents ?? 0;
-    // Montant dû = TTC net des avoirs (repli HT pour les anciennes factures).
-    const montantDu = (facture.montantTtcCents ?? facture.montantHtCents) + avoirsTtcCents;
-    const statut = calculerStatutEncaissement(montantDu, totalEncaisse);
-    if (statut === "emise") {
-      // Défensif : impossible ici (montant > 0 vient d'être encaissé).
-      throw new Error("Encaissement non pris en compte.");
-    }
-
-    await tx.factureFormation.update({
-      where: { id: facture.id },
-      // En littéraux : le cliquet des écrivains (INT-T05) lit l'état posé. Ni l'un ni l'autre
-      // n'est un fait du contrat — l'encaissement l'est, émis ci-dessus.
-      data:
-        statut === "payee"
-          ? { statut: "payee", paidAt: input.paidAt }
-          : { statut: "partiellement_payee" },
-    });
-
-    return {
-      paymentId: payment.id,
-      statut,
-      resteACents: Math.max(0, montantDu - totalEncaisse),
-      dossierFinancementId: facture.dossierFinancementId,
-    };
-  });
+  }
+  if (result === undefined) throw new Error("Encaissement non pris en compte.");
+  if (result.rejoue) {
+    return { paymentId: result.paymentId, statut: result.statut, resteACents: result.resteACents };
+  }
 
   // Pont dossier de financement (best-effort, hors transaction) : quand la
   // facture est soldée et rattachée à un dossier `facture`, celui-ci passe à

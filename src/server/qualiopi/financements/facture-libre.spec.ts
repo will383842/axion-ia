@@ -314,3 +314,42 @@ describe("htPourTtcAvoir (garantie Journée IA : le remboursement saisi est un T
     }
   });
 });
+
+describe("planifierFacturationDevis — un seul acompte par devis", () => {
+  const base = {
+    lignesDevis: [{ designation: "Formation", quantite: 1, prixUnitaireHtCents: 100_000 }],
+    devisNumero: "AXI-DEV-1",
+  };
+  it("🔴 refuse un deuxième acompte quand une facture d'acompte active existe", () => {
+    const r = planifierFacturationDevis({
+      ...base,
+      acomptePercent: 30,
+      facturesLiees: [
+        { numero: "AXI-FACT-9", montantHtCents: 30_000, tauxEffectifPercent: 20, estAcompte: true },
+      ],
+    });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.erreur).toContain("AXI-FACT-9");
+  });
+  it("le premier acompte passe, et le solde reste possible après un acompte", () => {
+    expect(planifierFacturationDevis({ ...base, acomptePercent: 30, facturesLiees: [] }).ok).toBe(
+      true,
+    );
+    expect(
+      planifierFacturationDevis({
+        ...base,
+        facturesLiees: [
+          { numero: "F", montantHtCents: 30_000, tauxEffectifPercent: 20, estAcompte: true },
+        ],
+      }).ok,
+    ).toBe(true);
+  });
+  it("estFactureAcompte lit la PREMIÈRE ligne seulement", async () => {
+    const { estFactureAcompte } = await import("./facture-libre-pur");
+    expect(estFactureAcompte([{ designation: "Acompte de 30 %" }])).toBe(true);
+    expect(
+      estFactureAcompte([{ designation: "Formation" }, { designation: "Acompte déjà…" }]),
+    ).toBe(false);
+    expect(estFactureAcompte("x")).toBe(false);
+  });
+});

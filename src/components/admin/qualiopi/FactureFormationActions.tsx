@@ -97,6 +97,8 @@ export function FactureFormationActions({
   const [paidAt, setPaidAt] = useState<string>(todayInput());
   const [mode, setMode] = useState<"manual_wire" | "manual_check" | "manual_cash">("manual_wire");
   const [reference, setReference] = useState<string>("");
+  // Identifiant de saisie : stable pendant la soumission, renouvelé après chaque encaissement réussi.
+  const [clientRequestId, setClientRequestId] = useState<string>(() => crypto.randomUUID());
 
   // Avoir
   const [motif, setMotif] = useState<string>("");
@@ -143,12 +145,14 @@ export function FactureFormationActions({
         montantCents: cents,
         paidAt,
         mode,
+        clientRequestId,
         ...(reference.trim() !== "" ? { reference: reference.trim() } : {}),
       });
       if ("error" in res) {
         setError(res.error);
         return;
       }
+      setClientRequestId(crypto.randomUUID());
       setSuccess(
         res.data.statut === "payee"
           ? "Paiement enregistré — facture soldée."
