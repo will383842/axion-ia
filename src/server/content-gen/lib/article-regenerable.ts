@@ -8,6 +8,7 @@
  *  - job source créé par le dépôt manuel : texte humain.
  */
 import { prisma } from "@/lib/prisma";
+import { REGENERABLE_CONTENT_TYPES } from "@/server/content-gen/lib/types-regenerables";
 import { CREATEUR_DEPOT } from "@/server/content-gen/depot/depot";
 
 /** Statuts d'un job encore actif (un refresh pour le même article y est « déjà en file »). */
@@ -33,6 +34,9 @@ export const MESSAGE_REFUS_ARTICLE_INTROUVABLE = "Régénération refusée : art
 export const MESSAGE_REFUS_REFRESH_DEJA_EN_FILE =
   "Régénération refusée : une autre régénération de cet article est déjà en file ou en cours.";
 
+export const MESSAGE_REFUS_TYPE_NON_REGENERABLE =
+  "Régénération refusée : le type de contenu d'origine de cet article n'est pas régénérable. Rien n'a été lancé.";
+
 export type VerdictRegenerable =
   | { readonly ok: true }
   | {
@@ -42,17 +46,22 @@ export type VerdictRegenerable =
         | "origine_inconnue"
         | "job_source_introuvable"
         | "depot_manuel"
+        | "type_non_regenerable"
         | "refresh_deja_en_file";
       readonly message: string;
     };
 
 /**
- * @param jobCourant côté worker : le job de refresh qui s'exécute. Un AUTRE refresh plus ancien,
- *   encore actif, sur le même article le fait refuser (jamais deux générations payantes).
+ * @param jobCourant côté worker : le job de refresh qui s'exécute. Un AUTRE refresh actif sur le
+ *   même article le fait refuser s'il est plus ancien ou s'il n'est plus `queued` ; deux `queued`
+ *   ensemble : le plus ancien continue, jamais de blocage mutuel (jamais deux générations payantes).
+ * @param options `verifierType` : refuse un type de contenu d'origine hors liste (action et lot ;
+ *   pas le worker de publication, qui ne doit pas bloquer un refresh légitime).
  */
 export async function articleRegenerable(
   articleId: string,
   jobCourant?: { readonly id: string; readonly createdAt: Date },
+  options?: { readonly verifierType?: boolean },
 ): Promise<VerdictRegenerable> {
   const article = await prisma.article.findUnique({
     where: { id: articleId },
@@ -66,7 +75,7 @@ export async function articleRegenerable(
   }
   const source = await prisma.contentGenJob.findUnique({
     where: { id: article.generatedByJobId },
-    select: { createdBy: true },
+    select: { createdBy: true, contentType: true },
   });
   if (!source) {
     return {
@@ -78,11 +87,20 @@ export async function articleRegenerable(
   if (source.createdBy === CREATEUR_DEPOT) {
     return { ok: false, motif: "depot_manuel", message: MESSAGE_REFUS_DEPOT };
   }
+  if (options?.verifierType && !REGENERABLE_CONTENT_TYPES.has(String(source.contentType))) {
+    return {
+      ok: false,
+      motif: "type_non_regenerable",
+      message: MESSAGE_REFUS_TYPE_NON_REGENERABLE,
+    };
+  }
   if (jobCourant) {
+    // Bloque si l'autre est actif ET (plus ancien OU plus avancé que `queued`) : deux `queued`
+    // ensemble, le plus ancien continue, l'autre est bloqué, jamais les deux.
     const autre = await prisma.contentGenJob.findFirst({
       where: {
         id: { not: jobCourant.id },
-        createdAt: { lt: jobCourant.createdAt },
+        OR: [{ createdAt: { lt: jobCourant.createdAt } }, { status: { not: "queued" as never } }],
         inputPayload: { path: ["refreshArticleId"], equals: articleId },
         status: { in: [...STATUTS_ACTIFS] as never },
       },

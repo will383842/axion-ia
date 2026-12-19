@@ -106,6 +106,7 @@ import {
   preparerMetas,
   titreEnMetaTitre,
 } from "@/server/content-gen/quality/metas-publication";
+import { articleRegenerable } from "@/server/content-gen/lib/article-regenerable";
 import { refreshArticleIdDe } from "@/server/content-gen/lib/refresh";
 import { lireMetasPrises } from "@/server/content-gen/quality/metas-publication-io";
 import { financementPublicAutoriseAujourdhui } from "@/server/content-gen/quality/doctrine-check";
@@ -1056,6 +1057,23 @@ async function executePublishPipeline(
   let refreshAncienCorps: string | null = null;
   let refreshImageEnTete: string | null = null;
   if (refreshArticleId) {
+    // F130 : un article écrit à la main (ou d'origine inconnue) n'est jamais réécrit ; refus avant
+    // toute écriture. Sans jobCourant ni contrôle de type : un refresh déjà publié reste republiable
+    // (generatedByJobId vaut alors ce job).
+    const verdictRefresh = await articleRegenerable(refreshArticleId);
+    if (!verdictRefresh.ok) {
+      await logStepError(cgJob.id, "validation", verdictRefresh.message, {
+        motif: verdictRefresh.motif,
+        article_id: refreshArticleId,
+      });
+      await markPublishJobFailed(reviewQueueId, verdictRefresh.message);
+      await retirerFicheApprouvee(
+        reviewQueueId,
+        "pending",
+        `[refresh refusé] ${verdictRefresh.message}`,
+      );
+      return;
+    }
     const articleStocke = await prisma.article.findUnique({
       where: { id: refreshArticleId },
       select: { qualityScore: true, featuredImage: true },

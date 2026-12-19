@@ -668,26 +668,6 @@ async function processJobInterne(
       `ContentGenJob ${contentGenJobId} : dépôt manuel, jamais généré par le worker`,
     );
   }
-  // F130 — Refresh : l'article ne doit pas être écrit à la main, ni déjà en cours de régénération.
-  // Contrôle AVANT la KB, la réservation de plafond et tout appel payant. Le job passe `failed`
-  // (sinon il resterait `queued` et bloquerait l'article), puis erreur non rejouée par BullMQ.
-  const idArticleARefaire =
-    refreshArticleIdDe(inputPayload) ?? refreshArticleIdDe(dbJob.inputPayload);
-  if (idArticleARefaire && dbJob.status !== "cancelled") {
-    const verdict = await articleRegenerable(idArticleARefaire, {
-      id: dbJob.id,
-      createdAt: dbJob.createdAt,
-    });
-    if (!verdict.ok) {
-      await prisma.contentGenJob.updateMany({
-        where: { id: contentGenJobId, status: { not: "cancelled" } },
-        data: { status: "failed", errorMessage: verdict.message, completedAt: new Date() },
-      });
-      throw new UnrecoverableError(
-        `ContentGenJob ${contentGenJobId} : régénération refusée (${verdict.motif}) : ${verdict.message}`,
-      );
-    }
-  }
   // Entrée orpheline d'un job annulé : ni KB, ni réservation, ni passage à `running`.
   if (dbJob.status === "cancelled") {
     await logStep(contentGenJobId, "validation", "Job annulé : entrée BullMQ ignorée", {
@@ -707,6 +687,27 @@ async function processJobInterne(
       { issue: "entree_orpheline", statut: dbJob.status },
     );
     return;
+  }
+  // F130 — Refresh : l'article ne doit pas être écrit à la main, ni déjà en cours de régénération.
+  // Placé APRÈS la sortie des jobs déjà sortis de la génération (un job published/needs_review ne
+  // repasse jamais en failed), et AVANT la KB, la réservation de plafond et tout appel payant. Le job passe `failed`
+  // (sinon il resterait `queued` et bloquerait l'article), puis erreur non rejouée par BullMQ.
+  const idArticleARefaire =
+    refreshArticleIdDe(inputPayload) ?? refreshArticleIdDe(dbJob.inputPayload);
+  if (idArticleARefaire) {
+    const verdict = await articleRegenerable(idArticleARefaire, {
+      id: dbJob.id,
+      createdAt: dbJob.createdAt,
+    });
+    if (!verdict.ok) {
+      await prisma.contentGenJob.updateMany({
+        where: { id: contentGenJobId, status: { not: "cancelled" } },
+        data: { status: "failed", errorMessage: verdict.message, completedAt: new Date() },
+      });
+      throw new UnrecoverableError(
+        `ContentGenJob ${contentGenJobId} : régénération refusée (${verdict.motif}) : ${verdict.message}`,
+      );
+    }
   }
   // Sprint A-suite P6 — Item 3. Log correlationId pour traçabilité end-to-end.
   if (dbJob.correlationId) {
@@ -2423,7 +2424,11 @@ async function processJobInterne(
         where: {
           status: "published",
           topicFingerprint: { not: null },
-          NOT: [{ generatedByJobId: contentGenJobId }, ...conditionsHorsRefresh(exclusionRefresh)],
+          // `NOT (generatedByJobId = X)` exclurait aussi les NULL en SQL : OR explicite.
+          AND: [
+            { OR: [{ generatedByJobId: null }, { generatedByJobId: { not: contentGenJobId } }] },
+          ],
+          NOT: conditionsHorsRefresh(exclusionRefresh),
         },
         orderBy: { publishedAt: "desc" },
         take: 50_000,

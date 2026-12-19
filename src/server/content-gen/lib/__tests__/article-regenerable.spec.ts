@@ -63,6 +63,27 @@ describe("articleRegenerable (F130)", () => {
     expect(r).toMatchObject({ ok: false, motif: "refresh_deja_en_file" });
     const where = h.jobFirst.mock.calls[0]![0].where;
     expect(where.id).toEqual({ not: "courant" });
-    expect(where.createdAt).toEqual({ lt: createdAt });
+    expect(where.OR[0]).toEqual({ createdAt: { lt: createdAt } });
+  });
+  it("type d'origine hors liste : refusé quand verifierType, accepté sinon", async () => {
+    h.artFind.mockResolvedValue({ generatedByJobId: "j" });
+    h.jobFind.mockResolvedValue({ createdBy: "u1", contentType: "landing_ville" });
+    const r = await articleRegenerable("a", undefined, { verifierType: true });
+    expect(r).toMatchObject({ ok: false, motif: "type_non_regenerable" });
+    expect(await articleRegenerable("a")).toEqual({ ok: true });
+  });
+  it("type régénérable : accepté avec verifierType", async () => {
+    h.artFind.mockResolvedValue({ generatedByJobId: "j" });
+    h.jobFind.mockResolvedValue({ createdBy: "u1", contentType: "blog_article" });
+    expect(await articleRegenerable("a", undefined, { verifierType: true })).toEqual({ ok: true });
+  });
+  it("garde jobCourant : bloque l'autre refresh plus ancien OU déjà plus avancé que queued", async () => {
+    h.artFind.mockResolvedValue({ generatedByJobId: "j" });
+    h.jobFind.mockResolvedValue({ createdBy: "u1" });
+    const createdAt = new Date("2026-12-01T00:00:00Z");
+    await articleRegenerable("a", { id: "courant", createdAt });
+    const where = h.jobFirst.mock.calls[0]![0].where;
+    expect(where.OR).toEqual([{ createdAt: { lt: createdAt } }, { status: { not: "queued" } }]);
+    expect(where.id).toEqual({ not: "courant" });
   });
 });

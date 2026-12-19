@@ -38,6 +38,6 @@ describe("worker de génération : le refresh saute le contrôle de doublon (F13
   it("les trois corpus reçoivent l'exclusion du refresh", () => {
     expect(src).toMatch(/loadPlagiarismCorpus\([^)]*exclusionRefresh,?\s*\)/s);
     expect(src).toMatch(/checkOutlineDedup\(\{[^}]*exclusionRefresh/s);
-    expect(src).toContain("...conditionsHorsRefresh(exclusionRefresh)");
+    expect(src).toContain("NOT: conditionsHorsRefresh(exclusionRefresh)");
   });
 });

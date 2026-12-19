@@ -137,6 +137,11 @@ vi.mock("@/lib/redis", () => ({
   },
 }));
 
+const { regenerableMock } = vi.hoisted(() => ({ regenerableMock: vi.fn() }));
+vi.mock("@/server/content-gen/lib/article-regenerable", () => ({
+  articleRegenerable: regenerableMock,
+}));
+
 vi.mock("@/server/content-gen/quality/metas-publication-io", () => ({
   lireMetasPrises: metasPrisesMock,
 }));
@@ -204,6 +209,8 @@ beforeEach(() => {
     metasPrisesMock,
   ])
     m.mockReset();
+  regenerableMock.mockReset();
+  regenerableMock.mockResolvedValue({ ok: true });
   killMock.mockResolvedValue({ active: false });
   revalidateMock.mockResolvedValue({ ok: true });
   articleFindFirstMock.mockResolvedValue(null);
@@ -253,5 +260,29 @@ describe("publication d'un refresh (F130)", () => {
     )(JOB());
     expect(metasPrisesMock).toHaveBeenCalledTimes(1);
     expect(metasPrisesMock.mock.calls[0]![1]).toBe("art-1");
+  });
+
+  it("article écrit à la main : refresh refusé, job en failed, rien n'est écrit sur l'article", async () => {
+    regenerableMock.mockResolvedValue({
+      ok: false,
+      motif: "depot_manuel",
+      message: "Article rédigé par un humain",
+    });
+    await (
+      await processeur()
+    )(JOB());
+    expect(regenerableMock).toHaveBeenCalledWith("art-1");
+    expect(translationUpdateMock).not.toHaveBeenCalled();
+    expect(articleUpdateMock).not.toHaveBeenCalled();
+    expect(articleCreateMock).not.toHaveBeenCalled();
+  });
+
+  it("republication d'un article déjà rafraîchi : le contrôle passe sans jobCourant, la mise à jour a lieu", async () => {
+    regenerableMock.mockResolvedValue({ ok: true });
+    await (
+      await processeur()
+    )(JOB());
+    expect(regenerableMock.mock.calls[0]).toEqual(["art-1"]);
+    expect(translationUpdateMock).toHaveBeenCalledTimes(1);
   });
 });

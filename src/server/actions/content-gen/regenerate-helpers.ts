@@ -13,19 +13,8 @@ import type {
 } from "../../../../prisma/generated/client";
 import { contexteDuBrouillon } from "@/server/content-gen/queue/reprise-et-budget";
 
-// Types à générateur direct (aligné sur enqueueDirectGen / generators/index.ts).
-// `landing_ville` exclu (CLI-only, hors REGISTRY) → pas régénérable par cette voie.
-export const REGENERABLE_CONTENT_TYPES: ReadonlySet<string> = new Set<ContentType>([
-  "blog_article",
-  "blog_from_rss",
-  "blog_from_keywords",
-  "blog_from_title",
-  "comparison",
-  "guide_pilier",
-  "qa_derived",
-  "faq_standalone",
-  "barometer_insight",
-]);
+// Types régénérables : défini dans un module pur partagé avec `articleRegenerable`.
+export { REGENERABLE_CONTENT_TYPES } from "@/server/content-gen/lib/types-regenerables";
 
 // Statuts NON terminaux : si un job de refresh dans un de ces états cible déjà
 // l'article, on ne ré-enqueue pas (anti-doublon en vol).

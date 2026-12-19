@@ -306,4 +306,25 @@ describe("worker de génération — branchement du refresh (F130)", () => {
     await lancer(payload);
     expect(h.etat.appelsGenerateur).toBe(1);
   });
+
+  it("job déjà published : la garde de refresh ne le repasse jamais en failed", async () => {
+    const payload = { primaryKeyword: "ia pme", title: "T", refreshArticleId: "art-1" };
+    h.etat.ligne = { ...ligne(payload), status: "published" };
+    h.etat.articleSource = { generatedByJobId: null };
+    await lancer(payload);
+    expect(h.etat.appelsGenerateur).toBe(0);
+    expect(h.etat.ligne!["status"]).toBe("published");
+  });
+
+  it("corpus « sujet » : les articles sans job d'origine (NULL) restent comparés", async () => {
+    const payload = { primaryKeyword: "ia pme", title: "Titre de test", refreshArticleId: "art-1" };
+    h.etat.ligne = ligne(payload);
+    await lancer(payload);
+    const sujet = wheresAvecNot().find((w) => JSON.stringify(w).includes('"generatedByJobId"'));
+    expect(sujet).toBeDefined();
+    expect(sujet!["AND"]).toEqual([
+      { OR: [{ generatedByJobId: null }, { generatedByJobId: { not: "job-1" } }] },
+    ]);
+    expect(sujet!["NOT"]).toEqual([{ id: "art-1" }]);
+  });
 });
