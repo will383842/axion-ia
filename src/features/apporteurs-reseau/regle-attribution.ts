@@ -16,6 +16,7 @@
 
 import { EMPREINTES_CONTRAT_2_8_AVEC_CLAUSE_TRANSITOIRE } from "./avenant/console-texte";
 import { CONTRAT_VERSION } from "./contrat-v2";
+import { contrat2_11Actif } from "./contrat-v2-11";
 import { PROTECTION_MOIS, ajouterMois, finDuNiemeJourParis } from "./regles";
 
 /** Durée de la réservation provisoire, à compter de la saisie (`recueAt`). */
@@ -30,6 +31,16 @@ export type RegleAttribution = "rendez_vous" | "reservation" | null;
 
 /** Première version du contrat qui valide par la RÉSERVATION d'un rendez-vous (lot 5b). */
 export const VERSION_REGLE_RESERVATION = "2.11";
+
+/**
+ * La règle de la réservation a-t-elle une base contractuelle en service ? Oui si le contrat en service
+ * (`CONTRAT_VERSION`) est au moins 2.11, OU si l'interrupteur du contrat 2.11 est allumé : un avenant n° 2 ne peut
+ * être proposé, accepté et enregistré que dans ce cas, et le contrat de l'apporteur qui l'a enregistré contient la
+ * règle. Éteint et `CONTRAT_VERSION` à 2.8 : faux, comme avant.
+ */
+function regleReservationEnService(): boolean {
+  return versionAtteint(CONTRAT_VERSION, VERSION_REGLE_RESERVATION) || contrat2_11Actif();
+}
 
 /** Forme canonique : 1 à 4 composantes de 1 à 4 chiffres, sans zéro de tête (« 2.08 » : refusé). */
 const VERSION_CANONIQUE = /^(0|[1-9]\d{0,3})(\.(0|[1-9]\d{0,3})){0,3}$/;
@@ -205,8 +216,7 @@ export function regleDe(
   // à la confirmation par le silence plutôt que d'appliquer une règle sans base contractuelle.
   if (!versionAtteint(CONTRAT_VERSION, VERSION_REGLE_RENDEZ_VOUS)) return null;
   // Lot 5b : la réservation suffit, seulement interrupteur 5b allumé ET contrat 2.11 en service.
-  const reservationPossible =
-    reservationSuffit && versionAtteint(CONTRAT_VERSION, VERSION_REGLE_RESERVATION);
+  const reservationPossible = reservationSuffit && regleReservationEnService();
   if (versionAuMoins(signature, VERSION_REGLE_RENDEZ_VOUS)) {
     if (!reservationPossible) return "rendez_vous";
     if (versionAuMoins(signature, VERSION_REGLE_RESERVATION)) return "reservation";
@@ -250,7 +260,7 @@ export function modeDeValidation(e: {
   reservationSuffit: boolean;
 }): "reservation" | "tenu" {
   if (e.reservationSuffit !== true) return "tenu";
-  if (!versionAtteint(CONTRAT_VERSION, VERSION_REGLE_RESERVATION)) return "tenu";
+  if (!regleReservationEnService()) return "tenu";
   if (e.regleLigne === "reservation") return "reservation";
   if (versionAuMoins(e.signature, VERSION_REGLE_RESERVATION)) return "reservation";
   if (!(e.prisAt instanceof Date) || !Number.isFinite(e.prisAt.getTime())) return "tenu";
