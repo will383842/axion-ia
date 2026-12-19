@@ -37,6 +37,7 @@ vi.mock("server-only", () => ({}));
 import { prisma } from "@/lib/prisma";
 import { encryptPii } from "@/lib/pii-crypto";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
+import { presentationNeeDUneAcceptation } from "@/features/apporteurs-reseau/offre-acceptee";
 import { REGIME_GARDE } from "@/server/equipe/demandes/garde-repository";
 import { enregistrerClicGarde, MESSAGE_NON_RESERVABLE } from "@/server/equipe/demandes/garde-clic";
 
@@ -47,7 +48,7 @@ const MAINTENANT = new Date("2026-12-16T10:00:00.000Z");
 
 const cree = { apporteurs: [] as string[], membres: [] as string[], demandes: [] as string[] };
 
-async function semer(sirenApporteur: string) {
+async function semer(sirenApporteur: string, ref: Date = MAINTENANT) {
   const email = `garde-clic-${randomUUID()}@exemple.invalid`;
   const a = await prisma.apporteurReseau.create({
     data: {
@@ -83,8 +84,8 @@ async function semer(sirenApporteur: string) {
       siren: SIREN_CLIENT,
       informe: "avec_coordonnees",
       regime: REGIME_GARDE,
-      promesseClientAt: new Date(MAINTENANT.getTime() - 3_600_000),
-      gardeJusquAt: new Date(MAINTENANT.getTime() + 3_600_000),
+      promesseClientAt: new Date(ref.getTime() - 3_600_000),
+      gardeJusquAt: new Date(ref.getTime() + 3_600_000),
     },
     select: { id: true },
   });
@@ -92,12 +93,12 @@ async function semer(sirenApporteur: string) {
   return { apporteurId: a.id, demandeId: d.id };
 }
 
-const clic = (s: { apporteurId: string; demandeId: string }) =>
+const clic = (s: { apporteurId: string; demandeId: string }, maintenant: Date = MAINTENANT) =>
   enregistrerClicGarde({
     demandeId: s.demandeId,
     apporteurId: s.apporteurId,
     issue: "acceptee",
-    maintenant: MAINTENANT,
+    maintenant,
   });
 
 beforeAll(async () => {
@@ -152,6 +153,7 @@ describe("garde-clic contre Postgres", () => {
         personneNom: encryptPii("Camille")!,
         personneEmail: encryptPii("camille@exemple.invalid")!,
         recueAt: new Date(MAINTENANT.getTime() - 5 * JOUR),
+        creeAt: new Date(MAINTENANT.getTime() - 5 * JOUR),
       },
       select: { id: true },
     });
@@ -174,5 +176,16 @@ describe("garde-clic contre Postgres", () => {
     expect(
       await prisma.presentationEntreprise.count({ where: { apporteurId: s.apporteurId } }),
     ).toBe(1);
+    // Déclarée avant l'acceptation et seulement liée : pas « née d'une acceptation », le démenti reste possible.
+    expect(await presentationNeeDUneAcceptation(p.id)).toBe(false);
+  });
+
+  it("aucune présentation avant le clic : celle que l'acceptation crée est « née d'une acceptation »", async () => {
+    const maintenant = new Date();
+    const s = await semer(SIREN_APPORTEUR, maintenant);
+    expect(await clic(s, maintenant)).toEqual({ ok: true, deja: false });
+    const d = await prisma.teamMemberDemande.findUniqueOrThrow({ where: { id: s.demandeId } });
+    expect(d.presentationId).not.toBeNull();
+    expect(await presentationNeeDUneAcceptation(d.presentationId!)).toBe(true);
   });
 });

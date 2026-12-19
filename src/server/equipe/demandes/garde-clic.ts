@@ -10,7 +10,7 @@
  *    le premier). La date de réception reste sur la présentation (`recueAt`) pour le rang et pour l'exception du
  *    rendez-vous pris entre réception et acceptation ; elle ne raccourcit JAMAIS la réservation ;
  *  · l'acceptation vaut ÉCHANGE (avenant [X].3, verdict G1) : aucun geste de suivi « joint » n'est écrit (ce serait un
- *    compte rendu que l'avenant écarte), et la réservation née d'ici ne peut être ni démentie ni constatée au titre de
+ *    compte rendu que l'avenant écarte), et la réservation née d'ici (et non une présentation déjà déclarée, simplement liée) ne peut être ni démentie ni constatée au titre de
  *    3.7 (`offre-acceptee.ts`, lu depuis la demande liée) ;
  *  · concurrence acceptation / caducité : même ligne, deux écritures conditionnelles opposées
  *    (`gardeJusquAt > / <= maintenant`), Postgres n'en laisse passer qu'une ; la présentation n'est créée que si
@@ -20,6 +20,13 @@
  *    connu, l'acceptation est enregistrée sans présentation (« SIRET à trouver », trace pour la console) ; une fiche sans
  *    nom ou sans e-mail n'empêche rien. Seule une autre occupation survenue entre-temps refuse, avec un message vrai, et
  *    rien n'est écrit : jamais un « réservée » affiché sans réservation.
+ *
+ * Pannes de lecture : la lecture de la fiche de l'apporteur (SIREN) se fait dans la transaction ; une erreur de base
+ * à cet endroit annule l'acceptation (refus générique `MESSAGE_REFUS`, rien n'est écrit). C'est distinct de la panne du
+ * calcul « même entreprise » (`estEntrepriseDeLApporteur`), qui laisse passer et prévient l'équipe.
+ *
+ * Une présentation déjà déclarée par l'apporteur avant l'acceptation et liée ici telle quelle n'est PAS « née d'une
+ * acceptation » : `offre-acceptee.ts` la distingue par sa date de création et elle reste démentissable.
  *
  * Aucun e-mail ni aucune vérification auprès du client. Les coordonnées du client ne sortent ni dans un journal ni dans
  * un message.
