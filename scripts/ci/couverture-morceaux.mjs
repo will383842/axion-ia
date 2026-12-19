@@ -5,7 +5,7 @@
  *
  * Pourquoi : `--shard` découpe dans l'ordre. Mesure d'un run : 919 / 828 / 783 / 1056 s, le morceau 3
  * dépassait 15 min. La liste des fichiers de chaque morceau vit dans `scripts/ci/couverture-morceaux.jsonc`
- * (durées mesurées au rapporteur JSON de Vitest, répartition gloutonne par durée décroissante).
+ * (durées relevées une fois par le rapporteur `rapporteur-durees-vitest.mjs`, puis figées : elles ne sont pas remesurées à chaque run ; répartition gloutonne par durée décroissante, à régénérer à la main avec `repartir`).
  *
  * Usage :
  *   node scripts/ci/couverture-morceaux.mjs <n>            fichiers du morceau n (1 à 4), un par ligne
@@ -47,7 +47,7 @@ export function lireRepartition(chemin = FICHIER_REPARTITION) {
 export function fichiersDeTest(cwd = RACINE) {
   const sortie = execFileSync(
     process.execPath,
-    [path.join(RACINE, "node_modules/vitest/vitest.mjs"), "list", "--filesOnly"],
+    [path.join(cwd, "node_modules/vitest/vitest.mjs"), "list", "--filesOnly"],
     {
       cwd,
       encoding: "utf8",
