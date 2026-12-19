@@ -94,6 +94,18 @@ export const GROUPE_G7 = {
     "garde-collaborateur-annulee",
     "garde-client-temoin",
     "garde-client-message",
+    // Règle « appel réel » (lot S3) : onze gabarits dormants, livrés au worker avant tout émetteur.
+    "demande-appel-offre",
+    "demande-appel-rappel-offre",
+    "demande-appel-coordonnees",
+    "demande-appel-rappeler",
+    "demande-appel-delai-fini",
+    "demande-appel-reservee",
+    "demande-appel-reponse",
+    "demande-appel-attribuee",
+    "demande-appel-question-declaration",
+    "demande-appel-decision-declaration",
+    "demande-appel-client-essai",
   ] as const,
   dettes: {
     nonMigre: [
@@ -182,6 +194,18 @@ export const GROUPE_G7 = {
       "garde-collaborateur-annulee",
       "garde-client-temoin",
       "garde-client-message",
+      // Règle « appel réel » (lot S3) : `nonMigre` seulement, comme les gabarits de la garde (le châssis n'émet pas `data-destinataire`).
+      "demande-appel-offre",
+      "demande-appel-rappel-offre",
+      "demande-appel-coordonnees",
+      "demande-appel-rappeler",
+      "demande-appel-delai-fini",
+      "demande-appel-reservee",
+      "demande-appel-reponse",
+      "demande-appel-attribuee",
+      "demande-appel-question-declaration",
+      "demande-appel-decision-declaration",
+      "demande-appel-client-essai",
     ],
     salutationHorsOuverture: [
       "equipe-questionnaire-invitation",
@@ -263,6 +287,9 @@ export const GROUPE_G7 = {
       // gabarit ; c'est le châssis qui la sépare, comme pour tous les e-mails de la famille.
       "garde-client-temoin",
       "garde-client-message",
+      // Règle « appel réel » (lot S3, C2) : texte VALIDÉ mot pour mot (« Bonjour. [Prénom], collaborateur… ») : la
+      // salutation ouvre la même ligne que la première information, comme pour les e-mails de la garde au client.
+      "demande-appel-client-essai",
     ],
     salutationNomComplet: [],
     // Les trois e-mails d'échange ne signent plus dans le corps : formule de fin seule, la
@@ -273,9 +300,15 @@ export const GROUPE_G7 = {
       "entreprise-demande-page-relance",
       // Texte validé mot pour mot (demandes gardées, e-mail n° 3) : « Répondez à cet e-mail aujourd'hui. »
       "garde-collaborateur-reprise",
+      // Règle « appel réel » (lot S3) : textes validés mot pour mot (« Répondez à cet e-mail… » : A6, A10a, C2).
+      "demande-appel-delai-fini",
+      "demande-appel-question-declaration",
+      "demande-appel-client-essai",
     ],
     // « apporteur-issue-retenu » retiré : sa règle 2.8 ne porte plus de délai « dans les 60 jours » (le cliquet se resserre).
-    delaiEnDur: ["vivier-information"],
+    // Règle « appel réel » (lot S3, A10b) : « réponse sous 30 jours » est un texte VALIDÉ mot pour mot, le délai
+    // vient de la procédure de contestation, pas d'un engagement de réponse sous le contrôle du gabarit.
+    delaiEnDur: ["vivier-information", "demande-appel-decision-declaration"],
     valeurTechnique: [
       "candidature-commercial-confirmee",
       "lead-apporteur-recu",
