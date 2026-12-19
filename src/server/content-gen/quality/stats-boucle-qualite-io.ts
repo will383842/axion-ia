@@ -46,13 +46,18 @@ export async function lireStatsBoucle(
           where: { id: { in: ids } },
           select: { id: true, qualityScore: true, qualityImprovementAttempts: true },
         });
+  // `null` = lecture en échec ou valeur illisible (« illisible » à l'écran). Aucune ligne, ou une ligne
+  // d'un autre mois, = aucune dépense ce mois-ci : 0, pas « illisible ».
   let coutMoisUsd: number | null = null;
   try {
     const brut = await readContentGenConfigDirect<unknown>("quality_loop_month_spent", null);
-    const o = typeof brut === "object" && brut !== null ? (brut as Record<string, unknown>) : null;
     const mois = `${maintenant.getUTCFullYear()}-${String(maintenant.getUTCMonth() + 1).padStart(2, "0")}`;
-    if (o && o["month"] === mois && typeof o["usd"] === "number" && Number.isFinite(o["usd"])) {
-      coutMoisUsd = o["usd"];
+    if (brut === null || brut === undefined) {
+      coutMoisUsd = 0;
+    } else if (typeof brut === "object") {
+      const o = brut as Record<string, unknown>;
+      if (o["month"] !== mois) coutMoisUsd = 0;
+      else if (typeof o["usd"] === "number" && Number.isFinite(o["usd"])) coutMoisUsd = o["usd"];
     }
   } catch {
     coutMoisUsd = null;
