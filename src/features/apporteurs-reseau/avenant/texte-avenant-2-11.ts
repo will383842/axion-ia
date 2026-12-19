@@ -68,7 +68,7 @@ les coordonnées bancaires et le régime de TVA déclarés ne changent pas, ni l
   rendez-vous, et même s'il est ensuite reporté, annulé ou n'a pas lieu. La réservation d'un rendez-vous s'entend de
   sa prise.
 - Ne vaut pas réservation celle que vous faites vous-même, ou qu'une personne agissant pour votre compte fait.
-- Vous ne déclarez ni votre propre société ni votre employeur.
+- Vous ne déclarez ni votre propre société ni votre employeur. Aucune commission n'est due sur une commande passée par vous ou par votre propre entreprise (même numéro SIREN), même depuis votre page (article 4.5 ter).
 - La Société vous met à disposition, si vous le souhaitez, un lien de réservation personnel et des modèles de
   message : leur usage est libre et sans conséquence.
 - Votre espace indique le nombre de jours restants ; un message d'information vous est adressé à 10 jours du

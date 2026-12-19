@@ -16,7 +16,7 @@ export const RESUME_CE_QUI_CHANGE: Readonly<Record<string, readonly [string, str
     ],
     "2.11": [
       "L'entreprise que vous déclarez vous est réservée 60 jours, comme aujourd'hui.",
-      "Elle devient la vôtre pour 6 mois dès la réservation du premier rendez-vous avec Axion-IA.com, si cette réservation est faite pendant les 60 jours ; le rendez-vous peut se tenir plus tard. Ne vaut pas réservation celle que vous faites vous-même, ou qu'une personne agissant pour votre compte fait. Vous ne déclarez ni votre propre société ni votre employeur.",
+      "Elle devient la vôtre pour 6 mois dès la réservation du premier rendez-vous avec Axion-IA.com, si cette réservation est faite pendant les 60 jours ; le rendez-vous peut se tenir plus tard. Ne vaut pas réservation celle que vous faites vous-même, ou qu'une personne agissant pour votre compte fait. Vous ne déclarez ni votre propre société ni votre employeur. Aucune commission n'est due sur une commande passée par vous ou par votre propre entreprise (même numéro SIREN), même depuis votre page.",
       "Aucune commission déjà acquise n'est réduite, et la grille de commissions ne change pas.",
     ],
   });

@@ -31,8 +31,23 @@ describe("contrat 2.11 : texte construit depuis la 2.9", () => {
 
   it("empreinte FIGÉE : le texte 2.11 ne bouge pas sans décision", () => {
     expect(sha(CONTRAT_V2_11_MARKDOWN)).toBe(
-      "4ad4dd5431843a6e837319e45807686000772c4962330a284c7d268ae1abf095",
+      "bce583753d396cfd6e583887d6ffb798b88ac2bce65fcab25d0dc5d0199b4d32",
     );
+  });
+
+  it("4.5 ter : aucune commission sur la commande de l'Apporteur ou de sa propre entreprise (2.11 seulement)", () => {
+    const clause =
+      "**4.5 ter — Commande de l'Apporteur ou de sa propre entreprise.** Aucune commission n'est due sur une commande passée par l'Apporteur ou par sa propre entreprise, c'est-à-dire une entreprise portant le même numéro SIREN que lui, y compris lorsque la demande a été faite depuis sa page. Ce cas n'est pas un manquement et n'a aucune autre conséquence pour l'Apporteur.";
+    expect(CONTRAT_V2_11_MARKDOWN).toContain(clause);
+    expect(CONTRAT_V2_11_MARKDOWN.split("4.5 ter").length - 1).toBe(1);
+    expect(CONTRAT_V2_11_MARKDOWN.indexOf("**4.5 ter")).toBeLessThan(
+      CONTRAT_V2_11_MARKDOWN.indexOf("**4.6 — Parrainage.**"),
+    );
+    expect(CONTRAT_V2_9_MARKDOWN).not.toContain("4.5 ter");
+    expect(CONTRAT_V2_9_MARKDOWN).not.toContain(
+      "une entreprise portant le même numéro SIREN que lui",
+    );
+    expect(CONTRAT_V2_MARKDOWN).not.toContain("4.5 ter");
   });
 
   it("7.2 : durée de conservation chiffrée (trois ans), plus de « sans échéance » ; la 2.9 reste figée", () => {

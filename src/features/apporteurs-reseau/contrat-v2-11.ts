@@ -109,6 +109,11 @@ const REMPLACEMENTS: readonly (readonly [string, string])[] = [
     "aussi longtemps qu'elle poursuit cette activité, sans échéance fixée à l'avance.",
     "pendant trois ans à compter de leur réception ou du dernier contact venu de la personne. À l'issue de ce délai, ou plus tôt à la demande de la personne, elles sont mises à l'écart : retirées des outils de prospection et conservées seulement le temps nécessaire à la preuve des commissions dues à l'Apporteur (article 12), dans la limite de cinq ans après la fin du contrat.",
   ],
+  // 4.5 ter — aucune commission sur la commande de l'Apporteur ou de sa propre entreprise (même SIREN)
+  [
+    "**4.6 — Parrainage.**",
+    "**4.5 ter — Commande de l'Apporteur ou de sa propre entreprise.** Aucune commission n'est due sur une commande passée par l'Apporteur ou par sa propre entreprise, c'est-à-dire une entreprise portant le même numéro SIREN que lui, y compris lorsque la demande a été faite depuis sa page. Ce cas n'est pas un manquement et n'a aucune autre conséquence pour l'Apporteur.\n\n**4.6 — Parrainage.**",
+  ],
   // 13.5 — la clause de passage ne parle plus de la « règle du premier rendez-vous tenu »
   [
     "Par exception, les présentations encore en attente d'attribution le jour où l'Apporteur accepte la présente version passent à la règle du premier rendez-vous tenu (article 3.2) ; l'Apporteur dispose d'au moins trente jours à compter de ce jour pour obtenir ce rendez-vous.",
