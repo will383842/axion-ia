@@ -64,6 +64,16 @@ export interface DevisASigner {
 }
 
 /**
+ * Statut du devis → motif qui empêche la signature (`null` = signable). Source unique, partagée
+ * avec l'aperçu administrateur : la page publique et l'aperçu ne peuvent pas diverger.
+ */
+export function statutBloquantDevis(statut: string): DevisASigner["statutBloquant"] {
+  if (statut === "accepte" || statut === "transforme_convention") return "deja_accepte";
+  if (statut === "expire" || statut === "refuse" || statut === "brouillon") return statut;
+  return null;
+}
+
+/**
  * Date de validité telle que le PDF l'a imprimée : chaîne brute de
  * `metadata.renderData.data.dateValidite`. Lecture à part de `lirePhotoDevis` (dont le schéma ne
  * garde pas ce champ). `null` si absente, vide ou de forme inattendue.
@@ -95,7 +105,7 @@ export function validiteProlongeeDepuisPdf(
   return dateImprimee !== null && dateImprimee !== formaterDateValiditeCommePdf(dateValidite);
 }
 
-function eur(cents: number): string {
+export function eur(cents: number): string {
   return new Intl.NumberFormat("fr-FR", {
     style: "currency",
     currency: "EUR",
@@ -176,16 +186,7 @@ export async function lireDevisASigner(documentGenereId: string): Promise<DevisA
   // ⚠️ `expire` est calculé sur le STATUT, pas sur la date : la date de validité
   // borne déjà le jeton (`calculerExpirationDocument`), et recalculer ici une
   // seconde règle d'expiration ferait diverger les deux.
-  const statutBloquant: DevisASigner["statutBloquant"] =
-    devis.statut === "accepte" || devis.statut === "transforme_convention"
-      ? "deja_accepte"
-      : devis.statut === "expire"
-        ? "expire"
-        : devis.statut === "refuse"
-          ? "refuse"
-          : devis.statut === "brouillon"
-            ? "brouillon"
-            : null;
+  const statutBloquant = statutBloquantDevis(devis.statut);
 
   return {
     devisId: devis.id,
