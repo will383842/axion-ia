@@ -478,6 +478,34 @@ describe.skipIf(!jetable)("gestes d'appel sur Postgres réel", () => {
     expect((await lire(id)).appelProlongations).toBe(1);
   });
 
+  it("M1 : l'heure est relue à chaque relance : limite − 1 s au 1er tour, limite + 1 s au 2e → trop_tard, rien prolongé", async () => {
+    const app = await semerApporteur();
+    const s = nouveauSiren();
+    const id = await semerOption(app, s, `${s}00011`);
+    const vrai = prisma.$transaction.bind(prisma);
+    let appels = 0;
+    // Le 1er tour fait son travail dans une vraie transaction, puis lève P2034 : tout est annulé et le geste est relancé.
+    vi.spyOn(prisma, "$transaction").mockImplementation(((...a: unknown[]) => {
+      appels += 1;
+      if (appels > 1) return (vrai as (...x: unknown[]) => unknown)(...a);
+      const [fn, opts] = a as [(tx: unknown) => Promise<unknown>, unknown];
+      return (vrai as (...x: unknown[]) => unknown)(async (tx: unknown) => {
+        await fn(tx);
+        throw Object.assign(new Error("serialisation"), { code: "P2034" });
+      }, opts);
+    }) as never);
+    const heures = [new Date(GARDE.getTime() - 1000), new Date(GARDE.getTime() + 1000)];
+    let lues = 0;
+    const r = await g
+      .creerGestesAppel(() => heures[Math.min(lues++, 1)]!)
+      .noterEssai(essai(id, app));
+    expect(appels).toBe(2);
+    expect(lues).toBe(2);
+    expect(r).toEqual({ ok: false, code: "trop_tard" });
+    expect((await lire(id)).appelProlongations).toBe(0);
+    expect(await journal(id)).toHaveLength(1); // l'essai tardif est journalisé, sans rien prolonger
+  });
+
   // ─────────────── CONTACT ───────────────
 
   it("contact : journal, présentation « reservee » (recueAt = déclaration), réservation de 60 jours, liens et affectation", async () => {
@@ -544,6 +572,30 @@ describe.skipIf(!jetable)("gestes d'appel sur Postgres réel", () => {
     expect(d.appelEtat).toBe("contact");
     expect(await prisma.presentationEntreprise.count({ where: { apporteurId: app } })).toBe(0);
     expect(await journal(id)).toHaveLength(1);
+  });
+
+  it("contact tardif avec une date incohérente : trop_tard (pas saisie) et la ligne « non_retenue » est gardée", async () => {
+    const app = await semerApporteur();
+    const s = nouveauSiren();
+    const id = await semerOption(app, s, `${s}00011`);
+    // `faitAt` dans le futur de l'horloge : incohérent, mais le contrôle « trop tard » passe avant.
+    const c = contact(id, app, { faitAt: new Date(GARDE.getTime() + 3_600_000) });
+    expect(await moteur(GARDE).noterContact(c)).toEqual({ ok: false, code: "trop_tard" });
+    const lignes = await journal(id);
+    expect(lignes).toHaveLength(1);
+    expect(lignes[0]).toMatchObject({ controle: "non_retenue", personneJointe: null, note: null });
+    // Avant la limite, la même incohérence reste un refus de saisie, sans ligne.
+    const s2 = nouveauSiren();
+    const id2 = await semerOption(app, s2, `${s2}00011`);
+    expect(
+      await moteur(T0).noterContact(
+        contact(id2, app, { faitAt: new Date(T0.getTime() + 3_600_000) }),
+      ),
+    ).toEqual({
+      ok: false,
+      code: "saisie",
+    });
+    expect(await journal(id2)).toHaveLength(0);
   });
 
   it("contact contre reprise à l'heure exacte : trop_tard, ligne « non_retenue » SEULE ; une milliseconde avant, il passe", async () => {

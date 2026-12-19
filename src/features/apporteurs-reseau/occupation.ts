@@ -174,7 +174,10 @@ export async function perimetreOccupeParPresentation(
   });
   const manquantes = autres.filter((a) => a.statut === "reservee" && !reservations.has(a.id));
   if (manquantes.length > 0) {
-    for (const [k, v] of await lireReservations(manquantes.map((a) => a.id)))
+    for (const [k, v] of await lireReservations(
+      manquantes.map((a) => a.id),
+      clientReservations(db),
+    ))
       reservations.set(k, v);
   }
   return autres.some((a) =>

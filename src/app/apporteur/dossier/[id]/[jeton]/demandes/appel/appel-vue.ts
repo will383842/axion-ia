@@ -142,8 +142,11 @@ export function vueCarteAppel(appel: AppelEspace, maintenant: Date, peutAgir: bo
         return fermee("inconnu", test);
       if (m >= appel.fin.getTime()) return fermee("trop_tard", test, { avaitEtePris: true });
       const finInitiale = valide(appel.finInitiale) ? appel.finInitiale : null;
+      // Comme le moteur : le 2e essai s'ouvre à la minute SUIVANT la limite (comparaison à la minute).
+      const ouvertureEssai =
+        finInitiale !== null ? Math.floor(finInitiale.getTime() / 60_000) * 60_000 + 60_000 : null;
       const premierApres =
-        essai && appel.prolongations === 1 && finInitiale !== null && m >= finInitiale.getTime();
+        essai && appel.prolongations === 1 && ouvertureEssai !== null && m >= ouvertureEssai;
       const messageAt = valide(appel.messageClientAt) ? appel.messageClientAt : null;
       const tel = texte(appel.coordonnees?.telephone);
       return fermee(etatBase, test, {
@@ -273,7 +276,7 @@ export function bandeauResultat(r: ResultatCarte | undefined, v: VueAppel): Band
             ? alerte(TEXTES_APPEL.refus.conflit)
             : null;
         case "essai_trop_tot":
-          return v.essai === "premier_avant" && v.finInitiale
+          return (v.essai === "premier_avant" || v.essai === "premier_apres") && v.finInitiale
             ? alerte(TEXTES_APPEL.refus.essaiTropTot(v.finInitiale))
             : null;
         case "essais_epuises":

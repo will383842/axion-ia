@@ -5,7 +5,7 @@
  * l'interface `GestesAppel` (contrat de la carte « appel réel ») et à ses codes de refus.
  *
  * Règles communes :
- *  · transaction Serializable dans `avecRelanceSerialisation` ; `verrouillerDemande` est la PREMIÈRE requête ; le SIREN est
+ *  · transaction Serializable dans `avecRelanceSerialisation` ; `verrouillerDemande` est la PREMIÈRE requête (il sérialise les gestes ; l'instantané est pris avant l'attente, la relance Serializable rattrape un instantané ancien) ; le SIREN est
  *    lu hors transaction, relu dedans, et si la valeur a changé la tentative est abandonnée puis refaite ;
  *  · `maintenant` est relu DANS la fonction relancée (jamais capturé avant la relance) ;
  *  · toute lecture passe par `tx` ; traces et alertes viennent APRÈS la transaction ; le régime est lu sur la ligne ;
@@ -246,7 +246,7 @@ async function apporteurAutorise(
 }
 
 /**
- * Cadre commun : verrou en première requête, relecture du SIREN, `maintenant` relu à chaque relance, traduction des
+ * Cadre commun : verrou en première requête (il sérialise ; la relance rattrape l'instantané ancien), relecture du SIREN, `maintenant` relu à chaque relance, traduction des
  * erreurs. Rend le résultat ; les effets « après transaction » (traces, alertes) sont lancés ici une fois la transaction close.
  */
 async function executer(
@@ -657,9 +657,6 @@ export async function noterContactAppel(
         "demande.appel_contact_refuse",
         d.appelEtat === null ? "non_prenable" : "refus",
       );
-    controlerFaitAt(e.faitAt, d.appelPrisAt, maintenant);
-    controlerSuiteAt(e.suiteAt, maintenant);
-
     const base = {
       demandeId: d.id,
       apporteurId: e.apporteurId,
@@ -680,6 +677,10 @@ export async function noterContactAppel(
       apres.push(() => tracer(d.memberId, d.id, "demande.appel_contact_tardif"));
       return refus("trop_tard");
     }
+
+    // Les contrôles de date viennent APRÈS « trop tard » : un contact tardif garde sa ligne `non_retenue`.
+    controlerFaitAt(e.faitAt, d.appelPrisAt, maintenant);
+    controlerSuiteAt(e.suiteAt, maintenant);
 
     const ligne = await tx.teamMemberDemandeAppel.create({
       data: {

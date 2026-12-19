@@ -103,7 +103,7 @@ export const cleVerrouDemande = (demandeId: string) => `apporteurs-demande:${dem
  * · sans SIREN : verrou `apporteurs-demande:<demandeId>` (il faut alors une demande) ;
  * · ni l'un ni l'autre : erreur franche, jamais un verrou sur rien.
  *
- * À appeler en TOUTE PREMIÈRE requête de la transaction (un instantané Serializable se fige à la première lecture).
+ * À appeler en TOUTE PREMIÈRE requête de la transaction. Le verrou SÉRIALISE les gestes ; il ne rafraîchit pas la vue : l'instantané Serializable est pris au début de la requête de verrou, donc avant l'attente, et la relance (40001) rattrape un instantané ancien.
  */
 export async function verrouillerDemande(
   tx: DbVerrou,
