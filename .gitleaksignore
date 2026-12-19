@@ -66,3 +66,7 @@ acbe2fa9a29d0afae328665291d0a52d6fc27594:src/features/apporteurs-reseau/__tests_
 # L'historique ne se réécrit pas.
 d5a3cd14437cba221fe49d4d6ed0a6841eee6192:src/server/content-gen/plan-365/vue-console-io.ts:generic-api-key:118
 2f8cc78e895c47ae9fbde2a3b0723fc1bdd4878c:.gitleaksignore:generic-api-key:63
+#
+# Plan 2027 (PR #4073, déjà dans main) : même faux positif que ci-dessus, au commit d'écrasement. Une
+# branche plus ancienne que ce commit le relit en entier quand main y est fusionnée.
+5dd0206fccd073a510990629eb4957c006cd1ba4:src/server/content-gen/plan-365/vue-console-io.ts:generic-api-key:150

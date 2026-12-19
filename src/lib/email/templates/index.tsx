@@ -318,6 +318,30 @@ import {
   clientGardeTemoinSubject,
 } from "./demande-garde";
 import {
+  DemandeAppelAttribueeEmail,
+  DemandeAppelClientEssaiEmail,
+  DemandeAppelCoordonneesEmail,
+  DemandeAppelDecisionDeclarationEmail,
+  DemandeAppelDelaiFiniEmail,
+  DemandeAppelOffreEmail,
+  DemandeAppelQuestionDeclarationEmail,
+  DemandeAppelRappelOffreEmail,
+  DemandeAppelRappelerEmail,
+  DemandeAppelReponseEmail,
+  DemandeAppelReserveeEmail,
+  demandeAppelAttribueeSubject,
+  demandeAppelClientEssaiSubject,
+  demandeAppelCoordonneesSubject,
+  demandeAppelDecisionDeclarationSubject,
+  demandeAppelDelaiFiniSubject,
+  demandeAppelOffreSubject,
+  demandeAppelQuestionDeclarationSubject,
+  demandeAppelRappelOffreSubject,
+  demandeAppelRappelerSubject,
+  demandeAppelReponseSubject,
+  demandeAppelReserveeSubject,
+} from "./demande-appel";
+import {
   ApporteurDemandeViaPageEmail,
   apporteurDemandeViaPageSubject,
 } from "./apporteur-demande-via-page";
@@ -906,6 +930,51 @@ const TEMPLATES: TemplateMap = {
   "garde-client-message": {
     subject: clientGardeMessageSubject,
     component: ClientGardeMessageEmail,
+  },
+  // Règle « appel réel » (lot S3) : DORMANTS, livrés au worker avant leurs émetteurs ; aucun gabaritRepli.
+  "demande-appel-offre": {
+    subject: demandeAppelOffreSubject,
+    component: DemandeAppelOffreEmail,
+  },
+  "demande-appel-rappel-offre": {
+    subject: demandeAppelRappelOffreSubject,
+    component: DemandeAppelRappelOffreEmail,
+  },
+  "demande-appel-coordonnees": {
+    subject: demandeAppelCoordonneesSubject,
+    component: DemandeAppelCoordonneesEmail,
+  },
+  "demande-appel-rappeler": {
+    subject: demandeAppelRappelerSubject,
+    component: DemandeAppelRappelerEmail,
+  },
+  "demande-appel-delai-fini": {
+    subject: demandeAppelDelaiFiniSubject,
+    component: DemandeAppelDelaiFiniEmail,
+  },
+  "demande-appel-reservee": {
+    subject: demandeAppelReserveeSubject,
+    component: DemandeAppelReserveeEmail,
+  },
+  "demande-appel-reponse": {
+    subject: demandeAppelReponseSubject,
+    component: DemandeAppelReponseEmail,
+  },
+  "demande-appel-attribuee": {
+    subject: demandeAppelAttribueeSubject,
+    component: DemandeAppelAttribueeEmail,
+  },
+  "demande-appel-question-declaration": {
+    subject: demandeAppelQuestionDeclarationSubject,
+    component: DemandeAppelQuestionDeclarationEmail,
+  },
+  "demande-appel-decision-declaration": {
+    subject: demandeAppelDecisionDeclarationSubject,
+    component: DemandeAppelDecisionDeclarationEmail,
+  },
+  "demande-appel-client-essai": {
+    subject: demandeAppelClientEssaiSubject,
+    component: DemandeAppelClientEssaiEmail,
   },
   "entreprise-demande-page-relance": {
     subject: entrepriseDemandePageRelanceSubject,

@@ -38,6 +38,7 @@ import { join } from "node:path";
 
 import { EMAIL_TEMPLATE_NAMES } from "./index";
 import { DORMANTS } from "@/server/email/apercu/catalogue";
+import { NOMS_APPEL_TOUS } from "./demande-appel-noms";
 
 const RACINE_SRC = join(process.cwd(), "src");
 const DOSSIER_GABARITS = join("src", "lib", "email", "templates");
@@ -149,6 +150,8 @@ describe("registre des gabarits — les dormants sont vraiment dormants", () => 
         // (aucun contrôle envers le client) ; leur libellé de console reste, gabarit conservé.
         "garde-client-temoin",
         "garde-client-message",
+        // Règle « appel réel » (lot S3) : onze libellés de console, exigés par le type avant tout émetteur.
+        ...NOMS_APPEL_TOUS,
       ],
       // B3a1 + B6a + F1a : `envois.ts` NOMME les gabarits de l'apporteur (type, listes) sans les émettre ;
       // les émetteurs arrivent avec B3a2, B6b et PUB-1b.
