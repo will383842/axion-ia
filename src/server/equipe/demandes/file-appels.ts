@@ -36,8 +36,11 @@ type Db = Pick<
 export const PLAFOND_CARTES = 500;
 /** Lignes lues au plus (la file est ensuite triée par urgence). Au-delà, la lecture est dite tronquée. */
 const PLAFOND_LECTURE = 1500;
+/** Déclarations du journal lues au plus ; au-delà, les comptes d'essais peuvent être partiels et la file se dit tronquée. */
+const PLAFOND_JOURNAL = 5000;
 
-export const MESSAGE_TRONQUEE = "Seules les 500 plus urgentes sont affichées.";
+export const MESSAGE_TRONQUEE =
+  "La liste est incomplète : seules les demandes les plus anciennes sont lues, et 500 cartes au plus sont affichées.";
 
 /** Nature d'une déclaration du journal des appels (liste fermée, tenue ici pour la lecture). */
 export const NATURE_CONTACT = "contact";
@@ -370,6 +373,7 @@ export async function lireFileAppels(maintenant: Date, db: Db = prisma): Promise
       companyName: true,
       submittedAt: true,
       contactPhone: true,
+      // Nom et e-mail (chiffrés) ne servent qu'à repérer une demande de test ; jamais affichés.
       contactName: true,
       contactEmail: true,
       details: true,
@@ -392,14 +396,17 @@ export async function lireFileAppels(maintenant: Date, db: Db = prisma): Promise
 
   // Déclarations d'appel : nature et suite seulement (les colonnes chiffrées ne sont jamais lues). Une déclaration
   // remplacée par une autre n'est plus comptée.
+  let journalTronque = false;
   const essais = new Map<string, number>();
   const souhaits = new Map<string, string[]>();
   try {
     const journal = await db.teamMemberDemandeAppel.findMany({
       where: { demandeId: { in: ids }, nature: { in: [NATURE_CONTACT, NATURE_ESSAI] } },
       select: { id: true, demandeId: true, nature: true, suite: true, remplaceId: true },
-      take: 5000,
+      orderBy: { id: "asc" },
+      take: PLAFOND_JOURNAL,
     });
+    journalTronque = journal.length >= PLAFOND_JOURNAL;
     const remplacees = new Set(journal.map((d) => d.remplaceId).filter((x): x is string => !!x));
     for (const d of journal) {
       if (remplacees.has(d.id)) continue;
@@ -460,7 +467,7 @@ export async function lireFileAppels(maintenant: Date, db: Db = prisma): Promise
   });
 
   const file = construireFileAppels(entrees, maintenant);
-  return lectureTronquee ? { ...file, tronquee: true } : file;
+  return lectureTronquee || journalTronque ? { ...file, tronquee: true } : file;
 }
 
 async function lirePrenomsDejaSuivies(

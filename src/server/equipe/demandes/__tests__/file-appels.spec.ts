@@ -1,13 +1,14 @@
 /**
  * @vitest-environment node
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import type { LigneRappel } from "@/lib/equipe/etat-rappel";
 import {
   causeAppel,
   construireFileAppels,
   libelleDelai,
+  MESSAGE_TRONQUEE,
   lireFileAppels,
   PLAFOND_CARTES,
   type EntreeAppel,
@@ -123,6 +124,16 @@ describe("délai promis [console appels]", () => {
 
 describe("cause de l'appel : textes exacts, jamais devinés", () => {
   const cause = (e: EntreeAppel) => premiere(e)?.cause;
+
+  it("heure limite exacte : à la seconde près c'est « pas pris à temps » ; une milliseconde avant, pas encore", () => {
+    const e = (limite: Date) =>
+      entree({}, { regime: "appel_v4", gardeJusquAt: limite, appelEtat: null });
+    expect(causeAppel(e(NOW), NOW)).toBe("Marie n'a pas pris la demande à temps.");
+    expect(causeAppel(e(new Date(NOW.getTime() - 1)), NOW)).toBe(
+      "Marie n'a pas pris la demande à temps.",
+    );
+    expect(causeAppel(e(new Date(NOW.getTime() + 1)), NOW)).toBe("Raison non connue.");
+  });
 
   it("« n'a pas pris la demande à temps »", () => {
     expect(
@@ -599,5 +610,47 @@ describe("lecture [console appels]", () => {
       }),
     );
     expect(f.tronquee).toBe(true);
+  });
+
+  it("lecture coupée : la demande urgente de la queue est écartée, et la file le dit (les plus anciennes seules)", async () => {
+    const lignes = Array.from({ length: 1501 }, (_, i) => ({
+      ...ligneBase,
+      id: `d${i}`,
+      submissionId: `s${i}`,
+    }));
+    const urgente = lignes[1500]!;
+    const demandes = vi.fn(async () => lignes);
+    const f = await lireFileAppels(
+      NOW,
+      db({
+        teamMemberDemande: { findMany: demandes },
+        submission: { findMany: async () => [] },
+        teamMember: { findMany: async () => [] },
+        teamMemberDemandeAppel: { findMany: async () => [] },
+      }),
+    );
+    expect(f.tronquee).toBe(true);
+    expect(f.aAppeler.map((c) => c.id)).not.toContain(urgente.id);
+    const a = (demandes.mock.calls[0] as unknown as [{ orderBy: unknown; take: number }])[0];
+    expect(a.orderBy).toEqual({ creeAt: "asc" });
+    expect(a.take).toBe(1501);
+    expect(MESSAGE_TRONQUEE).toMatch(/plus anciennes/);
+    expect(MESSAGE_TRONQUEE).not.toMatch(/plus urgentes/);
+  });
+
+  it("journal des déclarations coupé à 5 000 : tri fixe et la file se dit tronquée", async () => {
+    const declarations = Array.from({ length: 5000 }, (_, i) => ({
+      id: `x${i}`,
+      demandeId: "d1",
+      nature: "essai",
+      suite: null,
+      remplaceId: null,
+    }));
+    const journal = vi.fn(async () => declarations);
+    const f = await lireFileAppels(NOW, db({ teamMemberDemandeAppel: { findMany: journal } }));
+    expect(f.tronquee).toBe(true);
+    const a = (journal.mock.calls[0] as unknown as [{ orderBy: unknown }])[0];
+    expect(a.orderBy).toEqual({ id: "asc" });
+    expect((await lireFileAppels(NOW, db())).tronquee).toBe(false);
   });
 });

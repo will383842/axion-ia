@@ -43,7 +43,7 @@ vi.mock("@/server/equipe/demandes/console", () => ({
   compterPastilleDemandes: async () => 4,
 }));
 
-import { compterDemandesNav } from "./demandes-nav-counts";
+import { compterDemandesNav, viderCachePastilleAppels } from "./demandes-nav-counts";
 
 const db = {} as never;
 const NOW = new Date("2026-12-08T15:40:00Z");
@@ -53,6 +53,7 @@ beforeEach(() => {
   h.garde = false;
   h.lectures = [];
   vi.clearAllMocks();
+  viderCachePastilleAppels();
 });
 
 describe("pastille « Demandes reçues » alignée sur l'écran [console appels]", () => {
@@ -84,5 +85,24 @@ describe("pastille « Demandes reçues » alignée sur l'écran [console appels]
       maintenant: 4,
       nonRecontactes: 0,
     });
+  });
+});
+
+describe("pastille : cache court et un seul calcul de l'ancien compte", () => {
+  it("allumé : deux affichages à moins de 30 s ne lisent la file qu'une fois ; passé 30 s, elle est relue", async () => {
+    h.consoleAppels = true;
+    h.lireFileAppels.mockResolvedValue({ nombreAAppeler: 5, nombreDepasses: 2 });
+    await compterDemandesNav(NOW, db);
+    await compterDemandesNav(new Date(NOW.getTime() + 10_000), db);
+    expect(h.lireFileAppels).toHaveBeenCalledTimes(1);
+    await compterDemandesNav(new Date(NOW.getTime() + 31_000), db);
+    expect(h.lireFileAppels).toHaveBeenCalledTimes(2);
+  });
+  it("une lecture en erreur n'est pas mise en cache", async () => {
+    h.consoleAppels = true;
+    h.lireFileAppels.mockRejectedValueOnce(new Error("base"));
+    await compterDemandesNav(NOW, db);
+    h.lireFileAppels.mockResolvedValue({ nombreAAppeler: 1, nombreDepasses: 0 });
+    expect(await compterDemandesNav(NOW, db)).toEqual({ maintenant: 1, nonRecontactes: 0 });
   });
 });

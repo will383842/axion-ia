@@ -113,6 +113,25 @@ export async function compterDemandesARappeler(
   }
 }
 
+/** Durée de vie du compte de la file d'appels pour la pastille : la lecture complète n'est pas refaite à chaque affichage. */
+export const DUREE_CACHE_PASTILLE_APPELS_MS = 30_000;
+let cacheAppels: { at: number; valeur: CompteDemandes } | null = null;
+
+/** Vide le cache de la pastille (tests). */
+export function viderCachePastilleAppels(): void {
+  cacheAppels = null;
+}
+
+async function compteFileAppelsEnCache(maintenant: Date, db: Db): Promise<CompteDemandes> {
+  const t = maintenant.getTime();
+  if (cacheAppels && Math.abs(t - cacheAppels.at) < DUREE_CACHE_PASTILLE_APPELS_MS)
+    return cacheAppels.valeur;
+  const f = await lireFileAppels(maintenant, db as never);
+  const valeur = { maintenant: f.nombreAAppeler, nonRecontactes: f.nombreDepasses };
+  cacheAppels = { at: t, valeur };
+  return valeur;
+}
+
 /**
  * Pastille du menu : demandes à rappeler (fenêtre) + demandes que la Société doit traiter (offres caduques et demandes acceptées).
  * Interrupteur `equipe.garde_demandes` éteint : le second terme vaut zéro, sans lecture.
@@ -124,23 +143,32 @@ export async function compterDemandesNav(
   if (process.env["DATABASE_URL"]?.includes("stub.invalid")) return ZERO;
   // Une seule lecture d'interrupteurs, comme avant : `console_appels` y est ajouté. Allumé, la pastille compte les
   // cartes de la section « À appeler maintenant » de l'écran (même lecture, même règle, demandes de test exclues).
+  let etats;
   try {
-    const etats = await lireInterrupteursEquipe(
+    etats = await lireInterrupteursEquipe(
       [CLES_EQUIPE.consoleAppels, CLES_EQUIPE.gardeDemandes],
       db,
     );
-    if (etats[CLES_EQUIPE.consoleAppels].actif) {
-      const f = await lireFileAppels(maintenant, db as never);
-      return { maintenant: f.nombreAAppeler, nonRecontactes: f.nombreDepasses };
+  } catch {
+    return compterDemandesARappeler(maintenant, db);
+  }
+  if (etats[CLES_EQUIPE.consoleAppels].actif) {
+    try {
+      return await compteFileAppelsEnCache(maintenant, db);
+    } catch {
+      return compterDemandesARappeler(maintenant, db);
     }
-    const base = await compterDemandesARappeler(maintenant, db);
-    if (!etats[CLES_EQUIPE.gardeDemandes].actif) return base;
+  }
+  // Calcul de `base` hors de tout `try` : un échec plus bas ne le rejoue pas (`compterDemandesARappeler` se protège seul).
+  const base = await compterDemandesARappeler(maintenant, db);
+  if (!etats[CLES_EQUIPE.gardeDemandes].actif) return base;
+  try {
     const g = await compterGardesAFaire(db);
     return {
       maintenant: base.maintenant + g.aAppeler,
       nonRecontactes: base.nonRecontactes + g.aAppeler,
     };
   } catch {
-    return compterDemandesARappeler(maintenant, db);
+    return base;
   }
 }

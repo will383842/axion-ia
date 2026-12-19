@@ -10,7 +10,11 @@ import {
   TEXTE_ERREUR,
   TEXTE_VIDE,
 } from "@/components/admin/collaborateurs/FileAppels";
-import type { CarteAppel, FileAppels as Donnees } from "@/server/equipe/demandes/file-appels";
+import {
+  MESSAGE_TRONQUEE,
+  type CarteAppel,
+  type FileAppels as Donnees,
+} from "@/server/equipe/demandes/file-appels";
 
 const BASE = "/fr/admin/collaborateurs";
 
@@ -51,7 +55,7 @@ describe("écran « À appeler maintenant » : rendu", () => {
     const h = rendre(file());
     expect(h).toContain(TEXTE_VIDE);
     expect(TEXTE_VIDE).toBe("Aucun client à appeler. Les nouvelles demandes arriveront ici.");
-    expect(h).not.toContain("À APPELER MAINTENANT");
+    expect(h).not.toContain("À appeler maintenant");
   });
 
   it("erreur : message exact et « Réessayer », jamais la phrase de la liste vide", () => {
@@ -65,7 +69,7 @@ describe("écran « À appeler maintenant » : rendu", () => {
 
   it("carte à appeler : délai, entreprise · ville, réception, cause, appel, UN bouton plein, fiche", () => {
     const h = rendre(file({ aAppeler: [carte({ essais: 2 })] }));
-    expect(h).toContain("À APPELER MAINTENANT");
+    expect(h).toContain("À appeler maintenant");
     expect(h).toContain("Appel promis avant 18 h · encore 1 h 20");
     expect(h).toContain("Atelier Test · Lyon");
     expect(h).toContain("Reçue le 08/12 à 09 h 30");
@@ -132,7 +136,7 @@ describe("écran « À appeler maintenant » : rendu", () => {
         ],
       }),
     );
-    expect(h).toContain("CHEZ UN APPORTEUR");
+    expect(h).toContain("Chez un apporteur");
     expect(h).toContain("Chez Marie · jusqu&#x27;à 13 h 31");
     expect(h).toContain("Voir la fiche");
     expect(h).not.toContain("admin-button");
@@ -142,10 +146,8 @@ describe("écran « À appeler maintenant » : rendu", () => {
   });
 
   it("plus de 500 : la phrase", () => {
-    expect(rendre(file({ aAppeler: [carte()], tronquee: true }))).toContain(
-      "Seules les 500 plus urgentes sont affichées.",
-    );
-    expect(rendre(file({ aAppeler: [carte()] }))).not.toContain("Seules les 500");
+    expect(rendre(file({ aAppeler: [carte()], tronquee: true }))).toContain(MESSAGE_TRONQUEE);
+    expect(rendre(file({ aAppeler: [carte()] }))).not.toContain(MESSAGE_TRONQUEE);
   });
 
   it("aucun formulaire, aucun JavaScript, aucun total", () => {

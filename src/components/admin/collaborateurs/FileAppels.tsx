@@ -121,7 +121,7 @@ function Section({
 }) {
   return (
     <section aria-labelledby={id} className="mt-6">
-      <h2 id={id} className="mb-3 text-sm font-semibold tracking-wide">
+      <h2 id={id} className="mb-3 text-sm font-semibold tracking-wide uppercase">
         {titre}
       </h2>
       {vide ? <p>{vide}</p> : <ul className="space-y-3">{children}</ul>}
@@ -137,7 +137,7 @@ export function FileAppels({ file, base }: { file: Donnees; base: string }) {
       {file.tronquee ? <p className="font-medium">{MESSAGE_TRONQUEE}</p> : null}
       <Section
         id="section-a-appeler"
-        titre="À APPELER MAINTENANT"
+        titre="À appeler maintenant"
         vide={file.aAppeler.length === 0 ? TEXTE_VIDE : undefined}
       >
         {file.aAppeler.map((c) => (
@@ -147,7 +147,7 @@ export function FileAppels({ file, base }: { file: Donnees; base: string }) {
         ))}
       </Section>
       {file.chezApporteur.length > 0 ? (
-        <Section id="section-chez-apporteur" titre="CHEZ UN APPORTEUR">
+        <Section id="section-chez-apporteur" titre="Chez un apporteur">
           {file.chezApporteur.map((c) => (
             <li key={c.id}>
               <CarteChezApporteur c={c} base={base} />
