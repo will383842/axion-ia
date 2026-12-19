@@ -14,11 +14,11 @@ const source = readFileSync(PAGE, "utf8");
 
 describe("page « planche-2027 »", () => {
   it("exige une session, est dynamique et non indexable", () => {
-    expect(source).toMatch(/await auth\(\)/);
-    // Admin seulement : même règle de rôle que l'interrupteur d'aperçu (`lireApercu`).
-    expect(source).toMatch(/role !== "admin" && role !== "super_admin"/);
+    // Droits lus dans le SSOT (`gardePage`), jamais une liste de rôles écrite dans la page.
+    expect(source).toMatch(/await gardePage\("consultation", `\/fr\/\$\{adminPrefix\}\/login`\)/);
+    expect(source).toMatch(/if \(!acces\.autorise\)/);
+    expect(source).not.toMatch(/role !== "admin"/);
     expect(source).toMatch(/TAILLE_LOT/);
-    expect(source).toMatch(/redirect\(`\/fr\/\$\{adminPrefix\}\/login`\)/);
     expect(source).toMatch(/dynamic = "force-dynamic"/);
     expect(source).toMatch(/robots: \{ index: false, follow: false \}/);
   });
@@ -34,9 +34,10 @@ describe("page « planche-2027 »", () => {
       source.indexOf("rendreLiensOuvrables("),
     );
   });
-  it("la liste vient de `EMAIL_TEMPLATE_NAMES` (jamais recopiée) et le cadre est isolé", () => {
+  it("la liste vient de `EMAIL_TEMPLATE_NAMES` (jamais recopiée) et le cadre est celui du lecteur commun", () => {
     expect(source).toContain("EMAIL_TEMPLATE_NAMES");
-    expect(source).toMatch(/sandbox="allow-popups allow-popups-to-escape-sandbox"/);
+    expect(source).toContain("<LecteurEmail");
+    expect(source).not.toContain("<iframe");
     expect(source).not.toMatch(/allow-scripts|allow-same-origin/);
   });
 });

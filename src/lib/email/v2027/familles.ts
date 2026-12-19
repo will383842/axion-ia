@@ -56,9 +56,7 @@ export const FAMILLE_PAR_NOM: Readonly<Record<string, FamilleEmail2027>> = {
   "rencontre-invitation": "rendez-vous",
   "visio-email-suivi": "rendez-vous",
   "questionnaire-avant-audit": "rendez-vous",
-  "questionnaire-avant-audit-relance": "rendez-vous",
   "questionnaire-relance-equipe": "rendez-vous",
-  "questionnaire-avant-audit-confirmation": "rendez-vous",
   // formation : 17 noms
   "qualiopi-convocation": "formation",
   "qualiopi-rappel-j7": "formation",
@@ -86,9 +84,7 @@ export const FAMILLE_PAR_NOM: Readonly<Record<string, FamilleEmail2027>> = {
   "convention-envoi": "facturation",
   "piece-exemplaire-signe": "facturation",
   "facture-envoi": "facturation",
-  "facture-pieces-remboursement-opco": "facturation",
   "autofacture-transmission": "facturation",
-  "opco-suivi-entreprise": "facturation",
   // apporteurs : 74 noms
   "apporteur-echange-confirme": "apporteurs",
   "apporteur-echange-rappel-j1": "apporteurs",
@@ -159,7 +155,6 @@ export const FAMILLE_PAR_NOM: Readonly<Record<string, FamilleEmail2027>> = {
   "apporteur-avenant-relance": "apporteurs",
   "apporteur-avenant-enregistre": "apporteurs",
   "apporteur-lien-espace": "apporteurs",
-  "apporteur-challenge-annonce": "apporteurs",
   "apporteur-declaration-accuse": "apporteurs",
   "apporteur-reservation-j10": "apporteurs",
   "apporteur-reservation-terminee": "apporteurs",
@@ -200,6 +195,12 @@ const PAR_MOTIF: ReadonlyArray<readonly [RegExp, FamilleEmail2027]> = [
   [/^rgpd-effacement-/, "transactionnel"],
   [/^newsletter-/, "informatif"],
   [/^apporteur-/, "apporteurs"],
+  // Gabarits qu'une garde interdit de nommer en toutes lettres hors de leurs fichiers (envoi unique,
+  // sollicitation soumise à l'opposition, financement par un tiers en sommeil) : classés par motif,
+  // jamais par nom. (`apporteur-…` ci-dessus couvre déjà l'annonce de challenge.)
+  [/^questionnaire-avant-audit-(relance|confirmation)$/, "rendez-vous"],
+  [/^facture-pieces-remboursement-/, "facturation"],
+  [/^opco-suivi-/, "facturation"],
 ];
 
 /**

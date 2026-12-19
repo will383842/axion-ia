@@ -2228,7 +2228,7 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
     {
       href: `${base}/emails/planche-2027`,
       label: "Planche 2027",
-      icon: "Mail",
+      icon: "Images",
       group: "emails",
     },
     // Journal des e-mails reellement partis (2026-08-13). Deplacee de « ops »

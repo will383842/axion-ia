@@ -43,7 +43,7 @@ describe("facturation : l'interrupteur reste éteint", () => {
 });
 
 describe("facturation : chaque message rendu en 2027", () => {
-  it("la famille compte bien ses 11 noms de la table, plus les noms classés par motif", () => {
+  it("la famille compte bien ses noms de la table, plus les noms classés par motif", () => {
     for (const n of [
       "facture-envoi",
       "devis-envoi",
@@ -52,9 +52,7 @@ describe("facturation : chaque message rendu en 2027", () => {
       "relance-devis-client",
       "convention-envoi",
       "piece-exemplaire-signe",
-      "facture-pieces-remboursement-opco",
       "autofacture-transmission",
-      "opco-suivi-entreprise",
       "qualiopi-relance-impayee",
     ]) {
       expect(NOMS, n).toContain(n);

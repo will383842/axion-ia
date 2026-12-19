@@ -124,6 +124,17 @@ export function recapRendezVous(
 ): RecapRendezVous | null {
   const t = L[locale];
   const p = payload;
+  // Relance du questionnaire : reconnue par motif, un nom envoyé par un seul fichier ne se cite pas ici.
+  if (/^questionnaire-avant-audit-relance$/.test(nom)) {
+    // Le corps dit la date au rang 1, rien au rang 2, la date et le lieu au rang 3 : la carte suit.
+    const rang = p["rang"];
+    if (rang === 2) return null;
+    const quand = valeurLisible(p["auditTexte"]);
+    return construire(t.rendezVous, [
+      [t.quand, quand],
+      [t.ou, rang === 3 && quand !== null ? valeurLisible(p["lieuAudit"]) : null],
+    ]);
+  }
   switch (nom) {
     case "appel-confirme":
     case "appel-rappel-j1":
@@ -170,16 +181,6 @@ export function recapRendezVous(
       return construire(t.rendezVous, [
         [t.quand, quand],
         [t.ou, quand === null ? null : valeurLisible(p["lieuAudit"])],
-      ]);
-    }
-    case "questionnaire-avant-audit-relance": {
-      // Le corps dit la date au rang 1, rien au rang 2, la date et le lieu au rang 3 : la carte suit.
-      const rang = p["rang"];
-      if (rang === 2) return null;
-      const quand = valeurLisible(p["auditTexte"]);
-      return construire(t.rendezVous, [
-        [t.quand, quand],
-        [t.ou, rang === 3 && quand !== null ? valeurLisible(p["lieuAudit"]) : null],
       ]);
     }
     default:

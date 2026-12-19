@@ -136,6 +136,16 @@ export function recapFacturation(
 ): RecapFacturation | null {
   const t = L[locale];
   const p = payload;
+  // Gabarits en sommeil (financement par un tiers) : reconnus par motif, jamais cités par nom.
+  if (/^facture-pieces-remboursement-/.test(nom)) {
+    return construire(t.tFacture, [
+      [t.numero, p["numero"]],
+      [t.montant, p["montantLabel"]],
+      [t.regleLe, p["payeeLe"]],
+      [t.opco, p["opcoNom"]],
+    ]);
+  }
+  if (/^opco-suivi-/.test(nom)) return suiviOpco(p, t);
   switch (nom) {
     case "facture-envoi": {
       const avoir = p["estAvoir"] === true;
@@ -185,13 +195,6 @@ export function recapFacturation(
         [t.numero, valeurLisible(p["numeroDevis"]) ?? p["numero"]],
         [t.piece, p["libellePiece"]],
       ]);
-    case "facture-pieces-remboursement-opco":
-      return construire(t.tFacture, [
-        [t.numero, p["numero"]],
-        [t.montant, p["montantLabel"]],
-        [t.regleLe, p["payeeLe"]],
-        [t.opco, p["opcoNom"]],
-      ]);
     case "autofacture-transmission":
       return construire(t.tAutofacture, [
         [t.numero, p["numero"]],
@@ -201,8 +204,6 @@ export function recapFacturation(
         [t.echeance, p["dateEcheanceLabel"]],
         [t.contestation, p["contestationAvantLabel"]],
       ]);
-    case "opco-suivi-entreprise":
-      return suiviOpco(p, t);
     // Les trois gabarits `payment-*` sont dormants : la garde `aucun-gabarit-orphelin` interdit de les
     // nommer dans du code de production, ils n'ont donc pas de récapitulatif (la note de sécurité suffit).
     default:

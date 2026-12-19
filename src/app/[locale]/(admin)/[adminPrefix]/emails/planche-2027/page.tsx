@@ -9,26 +9,27 @@
 //
 // ## Ce qu'elle garantit
 //
-// - ADMIN SEULEMENT : session exigée (même garde que l'aperçu d'un gabarit), `noindex`, `no-store` (dynamique).
+// - CONSOLE SEULEMENT : session exigée, droits lus dans le SSOT (`gardePage`, comme toute page de la
+//   console), `noindex`, `no-store` (dynamique). Même périmètre que l'aperçu d'un gabarit, qui montre
+//   les mêmes rendus.
 // - Données fictives (`.invalid`), et malgré cela chaque rendu passe par `masquerSecretsEmail` (aucun lien
 //   personnel lisible) puis `rendreLiensOuvrables` (aucun lien à jeton ne peut être consommé d'ici).
-// - COMPOSANT SERVEUR, ZÉRO JavaScript client : les vignettes sont des `iframe srcdoc` isolées
-//   (`sandbox`, CSP du lecteur d'e-mail), mises à l'échelle en CSS.
+// - COMPOSANT SERVEUR, ZÉRO JavaScript client : chaque e-mail se lit dans `LecteurEmail` (cadre isolé,
+//   CSP du lecteur), jamais dans un cadre écrit à la main ici.
 // - La liste vient de `EMAIL_TEMPLATE_NAMES` : jamais recopiée. Filtre par famille = des ancres.
 //
 // FR uniquement (admin FR).
 
 import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
-import { auth } from "@/auth";
 import { AdminPageShell, AdminPageHeader, AdminCard, AdminBadge } from "@/components/admin/ui";
-import { preparerSrcDoc } from "@/components/admin/ui/LecteurEmail";
+import { LecteurEmail } from "@/components/admin/ui/LecteurEmail";
 import { rendreLiensOuvrables } from "@/lib/email/apercu-lecteur";
 import { masquerSecretsEmail } from "@/lib/email/masquer-secrets";
 import { EMAIL_TEMPLATE_NAMES, renderEmailTemplate } from "@/lib/email/templates";
 import { famille2027 } from "@/lib/email/v2027/familles";
 import { FAMILLES_EMAIL_2027, type FamilleEmail2027 } from "@/lib/email/v2027/interrupteur";
+import { gardePage } from "@/server/auth/garde-page";
 import { PAYLOAD_EXEMPLE } from "@/server/email/apercu/payloads-exemple";
 
 export const dynamic = "force-dynamic";
@@ -47,7 +48,7 @@ interface PageProps {
 }
 
 type Vignette =
-  | { nom: string; famille: FamilleEmail2027; objet: string; srcDoc: string }
+  | { nom: string; famille: FamilleEmail2027; objet: string; html: string }
   | { nom: string; famille: FamilleEmail2027; erreur: string };
 
 function familleDemandee(brut: string | undefined): FamilleEmail2027 | null {
@@ -69,7 +70,7 @@ async function rendre(nom: (typeof EMAIL_TEMPLATE_NAMES)[number]): Promise<Vigne
       nom,
       famille,
       objet: sur.subject,
-      srcDoc: preparerSrcDoc(rendreLiensOuvrables(sur.html), { liensOuvrables: true }),
+      html: rendreLiensOuvrables(sur.html),
     };
   } catch (e) {
     return { nom, famille, erreur: e instanceof Error ? e.message : String(e) };
@@ -82,11 +83,15 @@ export default async function PlancheEmails2027Page({
 }: PageProps): Promise<React.ReactElement> {
   const { adminPrefix } = await params;
   const { famille: familleBrute } = await searchParams;
-  const session = await auth();
-  if (!session?.user) redirect(`/fr/${adminPrefix}/login`);
-  // Admin seulement, comme l'interrupteur d'aperçu (`lireApercu`) : un autre rôle n'a pas cette page.
-  const role = (session.user as { role?: string }).role;
-  if (role !== "admin" && role !== "super_admin") notFound();
+  // Droits lus dans le SSOT : redirection vers la connexion sans session, refus nommé sans rôle de console.
+  const acces = await gardePage("consultation", `/fr/${adminPrefix}/login`);
+  if (!acces.autorise) {
+    return (
+      <AdminPageShell width="wide">
+        <AdminPageHeader title="Planche des e-mails 2027" description={acces.motif} />
+      </AdminPageShell>
+    );
+  }
 
   const filtre = familleDemandee(familleBrute);
   const noms = EMAIL_TEMPLATE_NAMES.filter((n) => filtre === null || famille2027(n) === filtre);
@@ -134,7 +139,7 @@ export default async function PlancheEmails2027Page({
         ))}
       </nav>
 
-      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <ul className="grid gap-4 lg:grid-cols-2">
         {vignettes.map((v) => (
           <li key={v.nom}>
             <AdminCard>
@@ -152,16 +157,7 @@ export default async function PlancheEmails2027Page({
               ) : (
                 <>
                   <p className="text-fg-soft mb-2 text-xs">{v.objet}</p>
-                  <div className="relative h-[420px] w-full overflow-hidden rounded border border-black/10">
-                    <iframe
-                      title={`Aperçu 2027 de ${v.nom}`}
-                      loading="lazy"
-                      sandbox="allow-popups allow-popups-to-escape-sandbox"
-                      referrerPolicy="no-referrer"
-                      srcDoc={v.srcDoc}
-                      className="absolute top-0 left-0 h-[840px] w-[600px] origin-top-left scale-[0.5] border-0 bg-white"
-                    />
-                  </div>
+                  <LecteurEmail html={v.html} titre={`Aperçu 2027 de ${v.nom}`} liensOuvrables />
                 </>
               )}
             </AdminCard>
