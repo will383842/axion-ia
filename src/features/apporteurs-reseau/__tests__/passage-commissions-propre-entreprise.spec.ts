@@ -247,7 +247,7 @@ vi.mock("@/lib/prisma", () => {
   };
 });
 
-import { passerReseauApporteurs } from "../passage-quotidien";
+import { memeEntrepriseQueLApporteur, passerReseauApporteurs } from "../passage-quotidien";
 
 const MAINTENANT = new Date("2026-07-09T08:00:00Z");
 const SIREN = "123456782"; // fictif, clé de Luhn valable
@@ -730,5 +730,19 @@ describe("part de parrain", () => {
     etat.panneApres = new Map();
     await passerReseauApporteurs(MAINTENANT);
     expect(etat.crees.map((c) => c.apporteurId)).toEqual(["APP1", "PAR1"]);
+  });
+});
+
+describe("même SIREN : la règle partagée avec la console", () => {
+  it("un SIRET du même SIREN est la même entreprise", () => {
+    expect(memeEntrepriseQueLApporteur("732829320", "73282932000074")).toBe(true);
+  });
+  it("deux valeurs vides, nulles ou invalides ne sont jamais égales", () => {
+    expect(memeEntrepriseQueLApporteur("", "")).toBe(false);
+    expect(memeEntrepriseQueLApporteur(null, null, undefined)).toBe(false);
+    expect(memeEntrepriseQueLApporteur("123456789", "123456789")).toBe(false);
+  });
+  it("un autre SIREN valide n'est pas la même entreprise", () => {
+    expect(memeEntrepriseQueLApporteur("732829320", "552100554")).toBe(false);
   });
 });

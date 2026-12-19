@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { recouperApporteur } from "../recoupement-apporteur";
+import { memeSiren, recouperApporteur } from "../recoupement-apporteur";
 
 const vide = { emailHash: null, telephone: null, siren: null };
 
@@ -78,5 +78,19 @@ describe("recoupement apporteur / entreprise présentée", () => {
     });
     const json = JSON.stringify(r);
     expect(json).not.toMatch(/abc|0612|111111111/);
+  });
+});
+
+describe("memeSiren (fonction partagée par la console et le passage quotidien)", () => {
+  it("SIREN, SIRET du même SIREN et espaces : même entreprise", () => {
+    expect(memeSiren("732 829 320", "73282932000074")).toBe(true);
+  });
+  it("deux valeurs vides, nulles ou invalides ne sont jamais égales", () => {
+    expect(memeSiren("", "")).toBe(false);
+    expect(memeSiren(null, undefined)).toBe(false);
+    expect(memeSiren("1234", "1234")).toBe(false);
+  });
+  it("SIREN différents : pas la même entreprise", () => {
+    expect(memeSiren("732829320", "552100554")).toBe(false);
   });
 });
