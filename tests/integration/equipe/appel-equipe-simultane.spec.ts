@@ -9,10 +9,14 @@
 import { readFileSync } from "node:fs";
 import { PrismaClient } from "../../../prisma/generated/client";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { encryptPii } from "../../../src/lib/pii-crypto";
 
 const URL_BASE = process.env["APPEL_TEST_DATABASE_URL"];
 const SCHEMA = `appel_test_${process.pid}`;
 const D = "11111111-1111-4111-8111-111111111111";
+const D2 = "55555555-5555-4555-8555-555555555555";
+const D3 = "66666666-6666-4666-8666-666666666666";
+const S2 = "77777777-7777-4777-8777-777777777777";
 
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 vi.mock("@/server/email/opposition", () => ({ enregistrerOppositionPourAdresse: vi.fn() }));
@@ -49,6 +53,20 @@ describe.skipIf(!URL_BASE)("noter un appel : envois simultanés (Postgres)", () 
     }
     await db.$executeRawUnsafe(
       `INSERT INTO team_member_demandes (id, submission_id, member_id) VALUES ('${D}', gen_random_uuid(), gen_random_uuid())`,
+    );
+    await db.$executeRawUnsafe(
+      `CREATE TABLE submissions (id UUID PRIMARY KEY, contact_email TEXT)`,
+    );
+    await db.$executeRawUnsafe(
+      `INSERT INTO submissions VALUES ('${S2}', '${encryptPii("client@example.test")}')`,
+    );
+    // D2 : déjà écartée de la campagne pour un autre motif ; D3 : en cours, avec un rappel « pas joint ».
+    await db.$executeRawUnsafe(
+      `INSERT INTO team_member_demandes (id, submission_id, member_id, campagne_exclue_at, campagne_exclue_motif)
+       VALUES ('${D2}', '${S2}', gen_random_uuid(), now(), 'autre')`,
+    );
+    await db.$executeRawUnsafe(
+      `INSERT INTO team_member_demandes (id, submission_id, member_id) VALUES ('${D3}', '${S2}', gen_random_uuid())`,
     );
   });
   afterAll(async () => {
@@ -115,5 +133,111 @@ describe.skipIf(!URL_BASE)("noter un appel : envois simultanés (Postgres)", () 
     expect(r.filter((x) => x.ok)).toHaveLength(1);
     expect(r.find((x) => !x.ok)).toMatchObject({ code: "conflit" });
     expect(await lignes()).toBe(avant + 1);
+  });
+
+  async function une(fn: "enregistrerAppel" | "corrigerLigne", ...args: unknown[]) {
+    const m = await import("@/server/equipe/demandes/appel-equipe");
+    const opposer = vi.fn(async () => ({ ok: true }));
+    const deps = {
+      ...m.depsParDefaut({
+        session: async () => ({ userId: "admin-1", role: "admin" }),
+        interrupteur: async () => true,
+        revalider: () => undefined,
+      }),
+      db: db as never,
+      opposer,
+    };
+    const chemin = (x: string) => x;
+    const r =
+      fn === "enregistrerAppel"
+        ? await m.enregistrerAppel(args[0], deps, chemin)
+        : await m.corrigerLigne(args[0], args[1], deps, chemin);
+    return { r, opposer };
+  }
+  const derniere = async (d: string) =>
+    (
+      await db.$queryRawUnsafe<{ id: string }[]>(
+        `SELECT id::text AS id FROM team_member_demande_appels WHERE demande_id = '${d}'::uuid ORDER BY declare_at DESC, id DESC LIMIT 1`,
+      )
+    )[0]?.id ?? null;
+
+  it("opposition sur une demande déjà écartée pour un autre motif : posée, motif d'origine intact ; « Réessayer » réussit", async () => {
+    const m = await import("@/server/equipe/demandes/appel-equipe");
+    const e = {
+      ...entree("88888888-8888-4888-8888-888888888888"),
+      demandeId: D2,
+      souhait: "opposition",
+      confirmeOpposition: true,
+    };
+    const { r, opposer } = await une("enregistrerAppel", e);
+    expect(r).toMatchObject({ ok: true });
+    expect(r).not.toHaveProperty("oppositionEchec");
+    expect(opposer).toHaveBeenCalledWith("client@example.test");
+    const [d] = await db.$queryRawUnsafe<{ motif: string }[]>(
+      `SELECT campagne_exclue_motif AS motif FROM team_member_demandes WHERE id = '${D2}'::uuid`,
+    );
+    expect(d!.motif).toBe("autre");
+    const deps = {
+      ...m.depsParDefaut({
+        session: async () => ({ userId: "admin-1", role: "admin" }),
+        interrupteur: async () => true,
+        revalider: () => undefined,
+      }),
+      db: db as never,
+      opposer: async () => ({ ok: true }),
+    };
+    expect(await m.reessayerOpposition(D2, deps, (x) => x)).toMatchObject({ ok: true });
+  });
+
+  it("correction de la dernière ligne : l'état de rappel suit, dans la même transaction ; ligne ancienne : rien", async () => {
+    const etat = async () =>
+      (
+        await db.$queryRawUnsafe<{ i: string | null; issue: string }[]>(
+          `SELECT rappel_axion_issue AS i, issue FROM team_member_demandes WHERE id = '${D3}'::uuid`,
+        )
+      )[0]!;
+    const base = { ...entree("99999999-9999-4999-8999-999999999991"), demandeId: D3 };
+    const a = await une("enregistrerAppel", {
+      ...base,
+      resultat: "sans_reponse",
+      souhait: null,
+      moyen: "telephone",
+    });
+    expect(a.r).toMatchObject({ ok: true });
+    expect((await etat()).i).toBe("pas_joint");
+    const l1 = await derniere(D3);
+    const b = await une("enregistrerAppel", {
+      ...base,
+      cleEnvoi: "99999999-9999-4999-8999-999999999992",
+      derniereLigneId: l1,
+      resultat: "sans_reponse",
+      souhait: null,
+    });
+    expect(b.r).toMatchObject({ ok: true });
+    // Ligne ANCIENNE (l1) : la correction ne change pas l'état.
+    const c = await une("corrigerLigne", l1, {
+      ...base,
+      cleEnvoi: "99999999-9999-4999-8999-999999999993",
+    });
+    expect(c.r).toMatchObject({ ok: true });
+    expect((await etat()).i).toBe("pas_joint");
+    // Dernière ligne : « pas de réponse » devient « j'ai parlé ».
+    const derniereLigne = await derniere(D3);
+    const d = await une("corrigerLigne", derniereLigne, {
+      ...base,
+      cleEnvoi: "99999999-9999-4999-8999-999999999994",
+    });
+    expect(d.r).toMatchObject({ ok: true });
+    expect((await etat()).i).toBe("joint");
+  });
+
+  it("conflit : le refus rend la vraie dernière ligne", async () => {
+    const vraie = await derniere(D3);
+    const { r } = await une("enregistrerAppel", {
+      ...entree("99999999-9999-4999-8999-999999999995"),
+      demandeId: D3,
+      derniereLigneId: null,
+    });
+    expect(r).toMatchObject({ ok: false, code: "conflit", derniereLigneId: vraie });
   });
 });

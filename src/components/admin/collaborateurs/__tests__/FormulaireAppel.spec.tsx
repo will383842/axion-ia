@@ -113,4 +113,84 @@ describe("FormulaireAppel", () => {
     await waitFor(() => expect(reessayer).toHaveBeenCalled());
     await waitFor(() => expect(screen.getByText("Opposition enregistrée.")).toBeTruthy());
   });
+
+  const bouton = () =>
+    screen.getByRole("button", { name: /Enregistrer l'appel|Un instant/ }) as HTMLButtonElement;
+  const caches = (c: HTMLElement) => ({
+    cle: (c.querySelector("input[name=cleEnvoi]") as HTMLInputElement).value,
+    derniere: (c.querySelector("input[name=derniereLigneId]") as HTMLInputElement).value,
+  });
+
+  it("deux clics après un succès = une seule ligne : saisie vidée, bouton éteint, nouvelle clé et nouvelle dernière ligne", async () => {
+    const action = vi.fn(async (_e: unknown, fd: FormData) => ({
+      ok: true,
+      ligneId: "ligne-neuve",
+      message: `Appel enregistré (${String(fd.get("cleEnvoi"))}).`,
+    }));
+    const { container } = monter(action);
+    expect(caches(container)).toEqual({ cle: "c", derniere: "" });
+    fireEvent.change(screen.getByLabelText("Que souhaite le client ?"), {
+      target: { value: "rappel" },
+    });
+    fireEvent.change(screen.getByLabelText(/Résumé/), { target: { value: "à rappeler" } });
+    fireEvent.click(bouton());
+    await waitFor(() => expect(screen.getByText(/Appel enregistré/)).toBeTruthy());
+    expect(bouton().disabled).toBe(true);
+    expect((screen.getByLabelText(/Résumé/) as HTMLTextAreaElement).value).toBe("");
+    expect((screen.getByLabelText("Que souhaite le client ?") as HTMLSelectElement).value).toBe("");
+    const apres = caches(container);
+    expect(apres.derniere).toBe("ligne-neuve");
+    expect(apres.cle).not.toBe("c");
+    fireEvent.click(bouton());
+    expect(action).toHaveBeenCalledTimes(1);
+    // Une nouvelle saisie rallume le bouton ; l'envoi suivant porte la nouvelle clé.
+    fireEvent.change(screen.getByLabelText(/Résumé/), { target: { value: "autre" } });
+    expect(bouton().disabled).toBe(false);
+  });
+
+  it("conflit : la vraie dernière ligne remplace l'ancienne, la saisie et la clé restent", async () => {
+    const action = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: false,
+        code: "conflit",
+        message: "Le journal a changé",
+        derniereLigneId: "ligne-vue-par-l-autre",
+      })
+      .mockResolvedValue({ ok: true, ligneId: "l2", message: "Appel enregistré." });
+    const { container } = monter(action);
+    fireEvent.change(screen.getByLabelText(/Résumé/), { target: { value: "ma saisie" } });
+    fireEvent.click(bouton());
+    await waitFor(() => expect(caches(container).derniere).toBe("ligne-vue-par-l-autre"));
+    expect((screen.getByLabelText(/Résumé/) as HTMLTextAreaElement).value).toBe("ma saisie");
+    expect(caches(container).cle).toBe("c");
+    fireEvent.click(bouton());
+    await waitFor(() => expect(screen.getByText("Appel enregistré.")).toBeTruthy());
+    const fd = action.mock.calls[1]![1] as FormData;
+    expect(fd.get("derniereLigneId")).toBe("ligne-vue-par-l-autre");
+  });
+
+  it("accessibilité : l'erreur est annoncée (role=alert), le champ en cause est invalide et reçoit le focus ; la date a un minimum", async () => {
+    const action = vi.fn(async () => ({
+      ok: false,
+      code: "motif_manquant",
+      message: "Il manque ce que souhaite le client, ou la raison s'il ne veut rien.",
+    }));
+    monter(action);
+    const date = screen.getByLabelText(/Rappeler le/) as HTMLInputElement;
+    expect(date.min).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    fireEvent.click(bouton());
+    const alerte = await screen.findByRole("alert");
+    await waitFor(() => expect(alerte.textContent).toMatch(/Il manque ce que souhaite/));
+    const souhait = screen.getByLabelText("Que souhaite le client ?");
+    expect(souhait.getAttribute("aria-invalid")).toBe("true");
+    await waitFor(() => expect(document.activeElement).toBe(souhait));
+  });
+
+  it("une autre erreur place le focus sur le message", async () => {
+    monter(async () => ({ ok: false, code: "erreur", message: "L'appel n'a pas été enregistré." }));
+    fireEvent.click(bouton());
+    const msg = await screen.findByText("L'appel n'a pas été enregistré.");
+    await waitFor(() => expect(document.activeElement).toBe(msg));
+  });
 });

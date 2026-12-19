@@ -45,7 +45,8 @@ export type CodeRefus =
   | "introuvable"
   | "deja_corrige"
   | "examen_en_cours"
-  | "colonne_absente";
+  | "colonne_absente"
+  | "demande_effacee";
 
 export const MESSAGES_REFUS: Readonly<Record<CodeRefus | "erreur", string>> = {
   acces_refuse: "Accès réservé aux administrateurs.",
@@ -54,7 +55,7 @@ export const MESSAGES_REFUS: Readonly<Record<CodeRefus | "erreur", string>> = {
   deja_enregistre: "Cet appel est déjà enregistré.",
   conflit:
     "Le journal a changé pendant votre saisie. Rien n'a été écrit : relisez-le, votre texte est gardé.",
-  date_invalide: "La date de rappel n'est pas valable. Choisissez un jour à venir.",
+  date_invalide: "La date de rappel n'est pas valable. Choisissez aujourd'hui ou un jour à venir.",
   motif_manquant: "Il manque ce que souhaite le client, ou la raison s'il ne veut rien.",
   confirmation_manquante: "Cochez la case pour confirmer que la personne ne sera plus contactée.",
   introuvable: "Cette demande est introuvable.",
@@ -62,6 +63,8 @@ export const MESSAGES_REFUS: Readonly<Record<CodeRefus | "erreur", string>> = {
   examen_en_cours: "Cet appel est en cours d'examen : il ne peut pas être corrigé maintenant.",
   colonne_absente:
     "L'enregistrement des appels n'est pas encore disponible. Rien n'a été écrit : réessayez plus tard.",
+  demande_effacee:
+    "Cette demande a été effacée à la demande de la personne : aucun appel ne peut y être noté.",
   erreur: "L'appel n'a pas été enregistré. Votre texte est gardé : réessayez.",
 };
 export const MESSAGE_OPPOSITION_ECHEC =
@@ -69,7 +72,13 @@ export const MESSAGE_OPPOSITION_ECHEC =
 
 export type Resultat =
   | { ok: true; message: string; ligneId: string; oppositionEchec?: true }
-  | { ok: false; code: CodeRefus | "erreur"; message: string };
+  | {
+      ok: false;
+      code: CodeRefus | "erreur";
+      message: string;
+      /** Refus « conflit » : la vraie dernière ligne du journal (vide = aucune), pour que l'écran se remette à jour. */
+      derniereLigneId?: string | null;
+    };
 
 export interface Session {
   readonly userId: string;
@@ -107,6 +116,9 @@ export interface DbAppel {
       submissionId: string;
     } | null>;
   };
+  teamMemberDemandeAppel: {
+    findFirst(a: Record<string, unknown>): Promise<{ id: string } | null>;
+  };
   submission: {
     findUnique(a: Record<string, unknown>): Promise<{ contactEmail: string | null } | null>;
   };
@@ -129,6 +141,9 @@ interface DemandeLue {
   apporteurId: string | null;
   rappelAxionAt: Date | null;
   rappelAxionIssue: string | null;
+  issue: string;
+  campagneExclueAt: Date | null;
+  campagneExclueMotif: string | null;
 }
 interface LigneLue {
   id: string;
@@ -164,7 +179,10 @@ export function depsParDefaut(
 export const nouvelleCleEnvoi = (): string => randomUUID();
 
 class Refus extends Error {
-  constructor(readonly code: CodeRefus) {
+  constructor(
+    readonly code: CodeRefus,
+    readonly derniereLigneId?: string | null,
+  ) {
     super(code);
   }
 }
@@ -216,7 +234,8 @@ type Verifiee = { ok: true; entree: EntreeAppel; rappel: Date | null } | { ok: f
 export function verifierEntree(brut: unknown, maintenant: Date): Verifiee {
   const p = entreeSchema.safeParse(brut);
   if (!p.success) return { ok: false, r: refus("saisie_invalide") };
-  const e = p.data;
+  // Le navigateur envoie un saut de ligne en deux caractères (CRLF) : on compte et on garde un seul.
+  const e = { ...p.data, resume: p.data.resume?.replace(/\r\n?/g, "\n") ?? null };
   const moyens: readonly string[] = e.resultat === "parle" ? MOYENS_REPONSE : MOYENS_SANS_REPONSE;
   if (!moyens.includes(e.moyen)) return { ok: false, r: refus("saisie_invalide") };
   if ((e.resume?.trim().length ?? 0) > MAX_RESUME)
@@ -287,16 +306,22 @@ export function cheminsARafraichir(demandeId: string, adminPath: (s: string) => 
   return [adminPath("collaborateurs/demandes"), adminPath(`collaborateurs/demandes/${demandeId}`)];
 }
 
-/** Pose l'opposition (adresse relue sur la demande). Faux au moindre doute : jamais un succès par défaut. */
+/**
+ * Pose l'opposition (adresse relue sur la demande) dès que le journal porte une ligne « opposition » : elle ne dépend
+ * pas du motif de mise à l'écart de la demande. Faux au moindre doute : jamais un succès par défaut.
+ */
 export async function poserOpposition(d: Deps, demandeId: string): Promise<boolean> {
   try {
+    const ligne = await d.db.teamMemberDemandeAppel.findFirst({
+      where: { demandeId, suite: "opposition" },
+      select: { id: true },
+    });
+    if (!ligne) return false;
     const dem = await d.db.teamMemberDemande.findUnique({
       where: { id: demandeId },
       select: { campagneExclueAt: true, campagneExclueMotif: true, submissionId: true },
     });
-    if (!dem || dem.campagneExclueAt === null || dem.campagneExclueMotif !== "opposition") {
-      return false;
-    }
+    if (!dem) return false;
     const sub = await d.db.submission.findUnique({
       where: { id: dem.submissionId },
       select: { contactEmail: true },
@@ -309,6 +334,10 @@ export async function poserOpposition(d: Deps, demandeId: string): Promise<boole
   }
 }
 
+/** Motif de mise à l'écart, en code fermé pour la trace : jamais une valeur libre. */
+const motifFerme = (m: string | null): "opposition" | "effacement" | "autre" =>
+  m === "opposition" || m === "effacement" ? m : "autre";
+
 /** Les écritures communes à l'enregistrement et à la correction, dans la transaction ouverte. */
 async function verrouiller(tx: TxAppel, demandeId: string): Promise<DemandeLue> {
   await tx.$queryRaw`SELECT id FROM team_member_demandes WHERE id = ${demandeId}::uuid FOR UPDATE`;
@@ -320,9 +349,14 @@ async function verrouiller(tx: TxAppel, demandeId: string): Promise<DemandeLue> 
       apporteurId: true,
       rappelAxionAt: true,
       rappelAxionIssue: true,
+      issue: true,
+      campagneExclueAt: true,
+      campagneExclueMotif: true,
     },
   });
   if (!dem) throw new Refus("introuvable");
+  // Une demande effacée à la demande de la personne ne reçoit plus aucune note.
+  if (dem.campagneExclueMotif === "effacement") throw new Refus("demande_effacee");
   return dem;
 }
 
@@ -358,9 +392,17 @@ async function creerLigne(
 }
 
 function enRefus(e: unknown): Resultat {
-  if (e instanceof Refus) return refus(e.code);
+  if (e instanceof Refus) {
+    const r = refus(e.code);
+    return e.derniereLigneId === undefined || r.ok
+      ? r
+      : { ...r, derniereLigneId: e.derniereLigneId };
+  }
   if (e instanceof ParoleAppelTropLongue) return refus("saisie_invalide");
   if (colonneAbsente(e)) return refus("colonne_absente");
+  // Journal technique : le seul code d'erreur (Prisma ou nom de classe), jamais le message ni une donnée.
+  const code = codePrisma(e) ?? (e instanceof Error ? e.name : "inconnu");
+  console.error("[appel-equipe] erreur inattendue", { code: String(code).slice(0, 40) });
   return { ok: false, code: "erreur", message: MESSAGES_REFUS.erreur };
 }
 
@@ -378,6 +420,7 @@ export async function enregistrerAppel(
 
   let ligneId: string;
   let memberId: string;
+  let motifAncien: string | null;
   try {
     const colonnes = colonnesLigne(e, rappel, a.s, maintenant);
     const sorti = await d.db.$transaction(async (tx) => {
@@ -388,7 +431,8 @@ export async function enregistrerAppel(
         orderBy: [{ declareAt: "desc" }, { id: "desc" }],
         select: { id: true },
       })) as { id: string } | null;
-      if ((derniere?.id ?? null) !== e.derniereLigneId) throw new Refus("conflit");
+      if ((derniere?.id ?? null) !== e.derniereLigneId)
+        throw new Refus("conflit", derniere?.id ?? null);
       const id = await creerLigne(tx, dem, colonnes, null, e.demandeId);
 
       // Le rappel d'Axion-IA.com : posé une fois ; un second appel qui joint le client corrige « pas joint ».
@@ -410,20 +454,27 @@ export async function enregistrerAppel(
           data: { issue: "sans_suite", issueAt: maintenant },
         });
       }
+      let motifAncien: ReturnType<typeof motifFerme> | null = null;
       if (e.souhait === "opposition") {
-        await tx.teamMemberDemande.updateMany({
-          where: { id: e.demandeId, campagneExclueAt: null },
-          data: {
-            campagneExclueAt: maintenant,
-            campagneExclueMotif: "opposition",
-            campagneExcluePar: a.s.userId,
-          },
-        });
+        if (dem.campagneExclueAt === null) {
+          await tx.teamMemberDemande.updateMany({
+            where: { id: e.demandeId, campagneExclueAt: null },
+            data: {
+              campagneExclueAt: maintenant,
+              campagneExclueMotif: "opposition",
+              campagneExcluePar: a.s.userId,
+            },
+          });
+        } else {
+          // Déjà écartée pour un autre motif : on le garde tel quel (jamais écrasé) et la trace le nomme.
+          motifAncien = motifFerme(dem.campagneExclueMotif);
+        }
       }
-      return { id, memberId: dem.memberId };
+      return { id, memberId: dem.memberId, motifAncien };
     });
     ligneId = sorti.id;
     memberId = sorti.memberId;
+    motifAncien = sorti.motifAncien;
   } catch (err) {
     return enRefus(err);
   }
@@ -435,6 +486,7 @@ export async function enregistrerAppel(
     moyen: e.moyen,
     suite: e.souhait,
     motif: e.motifRien,
+    ...(motifAncien ? { motifExclusionAncien: motifAncien } : {}),
   });
   d.revalider(cheminsARafraichir(e.demandeId, adminPath));
 
@@ -463,8 +515,10 @@ export async function reessayerOpposition(
 }
 
 /**
- * Corriger une ligne : une NOUVELLE ligne qui porte `remplace_id`, l'ancienne reste. Pas d'effet de bord sur la demande
- * (ni rappel, ni issue, ni opposition) : une correction n'écrit que le journal.
+ * Corriger une ligne : une NOUVELLE ligne qui porte `remplace_id`, l'ancienne reste. Aucune opposition n'est posée.
+ * Si la ligne corrigée est la DERNIÈRE de la demande, l'état de rappel de la demande (joint / pas joint, et « rien »
+ * = sans suite) est recalculé dans la même transaction ; sinon la demande n'est pas touchée. Une demande déjà écartée
+ * (sans suite, ou sortie de la campagne) n'est jamais rouverte : rien n'y est modifié.
  */
 export async function corrigerLigne(
   ligneId: unknown,
@@ -500,7 +554,29 @@ export async function corrigerLigne(
       });
       if (deja) throw new Refus("deja_corrige");
       await verifierCle(tx, e.demandeId, colonnes.cleEnvoi);
+      const derniere = (await tx.teamMemberDemandeAppel.findFirst({
+        where: { demandeId: e.demandeId },
+        orderBy: [{ declareAt: "desc" }, { id: "desc" }],
+        select: { id: true },
+      })) as { id: string } | null;
       const nouvelle = await creerLigne(tx, dem, colonnes, idLigne.data, e.demandeId);
+      const ecartee = dem.issue !== "en_cours" || dem.campagneExclueAt !== null;
+      if (derniere?.id === idLigne.data && !ecartee) {
+        const issue = e.resultat === "parle" ? "joint" : "pas_joint";
+        await tx.teamMemberDemande.updateMany({
+          where: { id: e.demandeId, issue: "en_cours", campagneExclueAt: null },
+          data:
+            dem.rappelAxionAt === null
+              ? { rappelAxionAt: maintenant, rappelAxionPar: a.s.userId, rappelAxionIssue: issue }
+              : { rappelAxionIssue: issue },
+        });
+        if (e.souhait === "rien") {
+          await tx.teamMemberDemande.updateMany({
+            where: { id: e.demandeId, issue: "en_cours" },
+            data: { issue: "sans_suite", issueAt: maintenant },
+          });
+        }
+      }
       return { id: nouvelle, memberId: dem.memberId };
     });
     id = sorti.id;
