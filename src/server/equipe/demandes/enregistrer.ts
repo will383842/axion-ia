@@ -15,7 +15,11 @@ import { decisionInformation, type Informe } from "./decision";
 import { entrepriseLibre } from "./entreprise-libre";
 import { reprendreSansFenetre } from "./fenetre";
 import { poserGarde, regimeDemande, type IssuePoseGarde } from "./garde";
-import { REGIME_APPEL_V4 } from "@/features/apporteurs-reseau/option-appel";
+import {
+  memeEntrepriseQueLApporteur,
+  REGIME_APPEL_V4,
+} from "@/features/apporteurs-reseau/option-appel";
+import { collaborateurSollicitable } from "@/server/reviews/collaborateur-actif";
 import { REGIME_GARDE } from "./garde-repository";
 import { informerCollaborateur } from "./informer";
 import { collaborateurOppose } from "./opposition-collaborateur";
@@ -62,6 +66,33 @@ async function avenantAccepte(apporteurId: string | null): Promise<string | null
   } catch {
     // P2021 (table absente) ou toute autre erreur : aucun avenant.
     return null;
+  }
+}
+
+/**
+ * Le dossier du collaborateur, lu pour TOUS les régimes : encore actif (`collaborateurSollicitable` : contrat signé, non
+ * résilié, non effacé, non retiré) et, si le client a donné un SIRET, même entreprise que lui (`memeEntrepriseQueLApporteur`,
+ * deux valeurs vides ne sont jamais égales). Une lecture en échec rend `null` : échec FERMÉ dans `decisionInformation`.
+ * Sans apporteur rattaché : rien à contrôler ici (l'envoi échoue déjà, faute de destinataire).
+ */
+async function controlesDossier(
+  apporteurId: string | null,
+  siret: string | null,
+): Promise<{ dossierActif?: boolean | null; memeEntreprise?: boolean | null }> {
+  if (!apporteurId) return {};
+  try {
+    const [dossierActif, a] = await Promise.all([
+      collaborateurSollicitable(apporteurId),
+      siret
+        ? prisma.apporteurReseau.findUnique({ where: { id: apporteurId }, select: { siren: true } })
+        : null,
+    ]);
+    return {
+      dossierActif,
+      memeEntreprise: siret ? memeEntrepriseQueLApporteur(a?.siren, siret.slice(0, 9)) : false,
+    };
+  } catch {
+    return { dossierActif: null, memeEntreprise: null };
   }
 }
 
@@ -154,10 +185,11 @@ export async function enregistrerDemandePage(
 ): Promise<{ informe: boolean; avecCoordonnees: boolean }> {
   const { membre, submissionId, siret } = args;
 
-  const [interrupteurInformer, etat, opposeCollaborateur] = await Promise.all([
+  const [interrupteurInformer, etat, opposeCollaborateur, dossier] = await Promise.all([
     interrupteurEquipeActif(CLES_EQUIPE.informerCollaborateur),
     lireInformation(membre.id),
     collaborateurOppose(membre.apporteurReseauId),
+    controlesDossier(membre.apporteurReseauId, siret),
   ]);
   const libre = siret ? await entrepriseLibre(siret, maintenant) : null;
 
@@ -169,6 +201,7 @@ export async function enregistrerDemandePage(
     opposeCollaborateur,
     siret,
     entrepriseLibre: libre,
+    ...dossier,
   });
   let { motif, avecCoordonnees } = decision;
 
