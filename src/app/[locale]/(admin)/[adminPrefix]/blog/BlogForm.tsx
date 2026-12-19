@@ -90,8 +90,10 @@ export function BlogForm({ authors, categories, tags, initial }: Props) {
   const [urlPhoto, setUrlPhoto] = useState(initial?.featuredImage ?? "");
   // (Le module d'images ne va jamais dans le navigateur : test d'hôte local ; l'action refait la
   // vraie vérification côté serveur.)
-  const photoUnsplash = /^https:\/\/images\.unsplash\.com\//i.test(urlPhoto.trim());
+  const photoUnsplash = /^https:\/\/images\.unsplash\.com([:/?#]|$)/i.test(urlPhoto.trim());
   const photoChangee = urlPhoto.trim() !== (initial?.featuredImage ?? "").trim();
+  // Nouvelle photo : jamais le nom, le lien ni l'alt de l'ancienne, sinon faux crédit.
+  const creditInitial = photoChangee ? undefined : initial;
   const montrerAltPhoto = urlPhoto.trim() !== "" && (photoUnsplash || photoChangee);
   const [activeLocale, setActiveLocale] = useState<"fr" | "en">("fr");
   const [selectedTags, setSelectedTags] = useState<Set<string>>(new Set(initial?.tagIds ?? []));
@@ -268,7 +270,7 @@ export function BlogForm({ authors, categories, tags, initial }: Props) {
       </div>
 
       {montrerAltPhoto ? (
-        <div className="admin-form-row">
+        <div key={photoChangee ? "photo-changee" : "photo-initiale"} className="admin-form-row">
           {photoUnsplash ? (
             <>
               <div className="admin-field">
@@ -279,7 +281,7 @@ export function BlogForm({ authors, categories, tags, initial }: Props) {
                   id="featuredImagePhotographerName"
                   name="featuredImagePhotographerName"
                   type="text"
-                  defaultValue={initial?.featuredImagePhotographerName ?? ""}
+                  defaultValue={creditInitial?.featuredImagePhotographerName ?? ""}
                   className="admin-input"
                   disabled={pending}
                 />
@@ -292,7 +294,7 @@ export function BlogForm({ authors, categories, tags, initial }: Props) {
                   id="featuredImagePhotographerUrl"
                   name="featuredImagePhotographerUrl"
                   type="url"
-                  defaultValue={initial?.featuredImagePhotographerUrl ?? ""}
+                  defaultValue={creditInitial?.featuredImagePhotographerUrl ?? ""}
                   className="admin-input"
                   disabled={pending}
                   placeholder="https://unsplash.com/@…"
@@ -308,7 +310,7 @@ export function BlogForm({ authors, categories, tags, initial }: Props) {
               id="featuredImageAltFr"
               name="featuredImageAltFr"
               type="text"
-              defaultValue={initial?.featuredImageAltFr ?? ""}
+              defaultValue={creditInitial?.featuredImageAltFr ?? ""}
               className="admin-input"
               disabled={pending}
               maxLength={255}
