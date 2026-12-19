@@ -351,18 +351,23 @@ export default async function NewsArticlePage({ params }: Props) {
 
   // NewsArticle JSON-LD ne s'émet que si la source RSS est tracée (compliance
   // § 28.3 — citation source obligatoire).
-  // Image de partage distincte de la photo de couverture ; la photo passe par `imageNews`, qui
-  // l'écarte quand son crédit est incomplet (elle n'est pas montrée sur la page non plus).
+  // Photo Unsplash sans crédit complet : pas affichée, donc pas déclarée (illustration à la place).
+  const imageDeclaree = t.ogImage ?? article.featuredImage;
   const imageUrl =
-    t.ogImage && t.ogImage !== article.featuredImage && !estUrlPhotoUnsplash(t.ogImage)
-      ? t.ogImage
+    imageDeclaree &&
+    (!estUrlPhotoUnsplash(imageDeclaree) ||
+      photoAffichable(imageDeclaree, {
+        nom: article.featuredImagePhotographerName,
+        url: article.featuredImagePhotographerUrl,
+      }))
+      ? imageDeclaree
       : undefined;
   const section = article.newsCategory ?? article.category?.id ?? undefined;
   // F131 — alt et crédit photo du JSON-LD = ceux de la page (même calcul que le blog). Seulement
-  // quand l'image émise EST la photo de couverture ; une image de partage distincte reste telle
+  // quand l'image déclarée EST la photo de couverture ; une image de partage distincte reste telle
   // quelle (pas de crédit d'une autre photo). Le nom de la source média reste dans `sourceName`.
   const imageNews =
-    !t.ogImage || t.ogImage === article.featuredImage
+    imageUrl && imageUrl === article.featuredImage
       ? champsImageJsonLd({
           src: article.featuredImage,
           alt: article.featuredImageAltFr,
