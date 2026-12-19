@@ -1077,9 +1077,15 @@ async function executePublishPipeline(
     }
     const articleStocke = await prisma.article.findUnique({
       where: { id: refreshArticleId },
-      select: { qualityScore: true, featuredImage: true },
+      select: { qualityScore: true },
     });
-    refreshImageEnTete = articleStocke?.featuredImage ?? null;
+    // F130 — image d'en-tête actuelle (jamais reprise dans le corps) : lecture à part pour garder
+    // intacte la lecture de la note stockée ci-dessus.
+    const enTeteStocke = await prisma.article.findUnique({
+      where: { id: refreshArticleId },
+      select: { featuredImage: true },
+    });
+    refreshImageEnTete = enTeteStocke?.featuredImage ?? null;
     refreshNoteStockee = articleStocke?.qualityScore ?? null;
     const existingTr = await prisma.articleTranslation.findFirst({
       where: { articleId: refreshArticleId, locale: "fr" },
