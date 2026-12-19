@@ -16,7 +16,7 @@ const { ordre, ficheUpdateMany, jobUpdate, jobFindUnique } = vi.hoisted(() => {
     }),
     jobUpdate: vi.fn(async () => {
       ordre.push("job");
-      return {};
+      return { count: 1 };
     }),
     jobFindUnique: vi.fn(),
   };
@@ -24,7 +24,7 @@ const { ordre, ficheUpdateMany, jobUpdate, jobFindUnique } = vi.hoisted(() => {
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
-    contentGenJob: { update: jobUpdate, findUnique: jobFindUnique, updateMany: vi.fn() },
+    contentGenJob: { update: jobUpdate, findUnique: jobFindUnique, updateMany: jobUpdate },
     reviewQueue: { updateMany: ficheUpdateMany },
   },
 }));
