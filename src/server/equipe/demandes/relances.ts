@@ -20,6 +20,12 @@ export const RELANCES_DEMANDE_PAGE = [
 ] as const;
 
 const LOT = 200;
+/**
+ * Plafond d'ENVOIS par passage. Les arrêts n'y comptent pas, ni les lignes en erreur ou pas encore
+ * échues. Au-delà, le passage s'arrête sans poser de marqueur : le passage suivant reprend, les
+ * plus anciennes d'abord (tri `creeAt`, `id`).
+ */
+export const PLAFOND_ENVOIS_PAR_PASSAGE = 50;
 /** Même valeur que `ENTITE_MESSAGE` (`src/lib/contact/accuse-attendu.ts`) : lien du journal d'envois. */
 const ENTITE_SUBMISSION = "Submission";
 
@@ -104,6 +110,17 @@ export async function passerRelancesDemandesPages(
       });
       if (demandes.length === 0) break;
       const fin = demandes[demandes.length - 1]!;
+      // Garde : la page doit finir strictement après la précédente dans l'ordre (creeAt, id).
+      // Sinon le curseur n'avance pas (régression du filtre) : on s'arrête et on le trace, au lieu
+      // de boucler sans fin dans le worker.
+      if (
+        dernier &&
+        (fin.creeAt.getTime() < dernier.creeAt.getTime() ||
+          (fin.creeAt.getTime() === dernier.creeAt.getTime() && fin.id <= dernier.id))
+      ) {
+        console.error("[relances-demandes-pages] curseur de pagination bloqué, passage interrompu");
+        break;
+      }
       dernier = { creeAt: fin.creeAt, id: fin.id };
 
       const subs = await db.submission.findMany({
@@ -161,6 +178,8 @@ export async function passerRelancesDemandesPages(
           etape = "j7";
         }
         if (!etape) continue;
+        // Plafond atteint : on s'arrête sans marqueur, le passage suivant reprend ici.
+        if (resultat.envoyees >= PLAFOND_ENVOIS_PAR_PASSAGE) return resultat;
 
         let r: { enqueued: boolean; garePourValidation?: boolean | undefined; retenu?: unknown };
         try {

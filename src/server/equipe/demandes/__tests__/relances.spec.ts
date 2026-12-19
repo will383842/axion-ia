@@ -29,7 +29,11 @@ vi.mock("@/server/queue/queues", () => ({
   enqueueEmail: (...a: unknown[]) => h.enqueue(...a),
 }));
 
-import { passerRelancesDemandesPages, RELANCES_DEMANDE_PAGE } from "../relances";
+import {
+  PLAFOND_ENVOIS_PAR_PASSAGE,
+  passerRelancesDemandesPages,
+  RELANCES_DEMANDE_PAGE,
+} from "../relances";
 
 const paris = (l: string) => new Date(`${l}:00+01:00`);
 
@@ -75,30 +79,36 @@ function correspond(row: Record<string, unknown>, w: Cond): boolean {
   });
 }
 
-const ordre = (x: Record<string, unknown>, y: Record<string, unknown>) =>
-  (x["creeAt"] as Date).getTime() - (y["creeAt"] as Date).getTime() ||
-  String(x["id"]).localeCompare(String(y["id"]));
+type Tri = Array<Record<string, "asc" | "desc">>;
+
+/** Comparaison de deux valeurs de colonne (dates par instant, le reste par texte). */
+function comparer(x: unknown, y: unknown): number {
+  return x instanceof Date && y instanceof Date
+    ? x.getTime() - y.getTime()
+    : String(x).localeCompare(String(y));
+}
+
+/** Applique le VRAI `orderBy` reçu : un tri omis ou une clé retirée change le résultat. */
+function trier(lignes: Array<Record<string, unknown>>, tri: Tri | undefined) {
+  const cles = (tri ?? []).flatMap((t) => Object.entries(t));
+  return [...lignes].sort((x, y) => {
+    for (const [cle, sens] of cles) {
+      const c = comparer(x[cle], y[cle]);
+      if (c !== 0) return sens === "desc" ? -c : c;
+    }
+    return 0;
+  });
+}
 
 function db() {
   return {
     teamMemberDemande: {
-      findMany: async (a: {
-        where: Cond;
-        take?: number;
-        skip?: number;
-        cursor?: { id: string };
-      }) => {
-        const tous = h.demandes.filter((d) => correspond(d, a.where)).sort(ordre);
-        let debut = 0;
-        if (a.cursor) {
-          // Comme Prisma : le curseur se place par ses valeurs, même si sa ligne a quitté le filtre.
-          const ligne = h.demandes.find((d) => d["id"] === a.cursor!.id);
-          if (ligne) {
-            const i = tous.findIndex((d) => ordre(d, ligne) >= 0);
-            debut = (i === -1 ? tous.length : i) + (a.skip ?? 0);
-          }
-        }
-        return tous.slice(debut, a.take === undefined ? undefined : debut + a.take);
+      // Fidèle : applique le `where`, le `orderBy` et le `take` réellement reçus. Ce que le tri ne
+      // départage pas reste dans l'ordre, arbitraire, du stockage (ici : inversé), comme Postgres.
+      findMany: async (a: { where: Cond; orderBy?: Tri; take?: number }) => {
+        const filtrees = h.demandes.filter((d) => correspond(d, a.where));
+        const triees = trier([...filtrees].reverse(), a.orderBy);
+        return triees.slice(0, a.take);
       },
       updateMany: (a: { where: Cond; data: Record<string, unknown> }) => {
         h.update(a);
@@ -265,6 +275,116 @@ describe("relances J+2 / J+7 [E7b]", () => {
     expect(r).toEqual({ envoyees: 1, arretees: 1 });
     expect(h.enqueue).toHaveBeenCalledTimes(1);
     expect(h.enqueue.mock.calls[0]![4]).toMatchObject({ jobId: "demande-page-relance-j2-p0200" });
+  });
+  describe("pagination (faux `findMany` fidèle : where, orderBy et take réels)", () => {
+    const instant = paris("2026-12-02T10:00");
+    const rang = (i: number) => `t${String(i).padStart(4, "0")}`;
+
+    it("plus de 200 lignes au MÊME instant : celle qui est après la première page est atteinte", async () => {
+      // 450 demandes jamais appelées (elles restent dans le filtre) dont une appelée, en deuxième page.
+      const jamais = Array.from({ length: 450 }, (_, i) =>
+        demande({ id: rang(i), creeAt: instant, rappelAxionAt: null }),
+      );
+      h.demandes = [
+        ...jamais.slice(0, 225),
+        demande({ id: "t0225", creeAt: instant }),
+        ...jamais.slice(226),
+      ];
+      const r = await passerRelancesDemandesPages(paris("2026-12-20T10:00"), db());
+      expect(r).toEqual({ envoyees: 1, arretees: 0 });
+      expect(h.enqueue.mock.calls[0]![4]).toMatchObject({
+        jobId: "demande-page-relance-j2-t0225",
+      });
+    });
+    it("lignes au même instant, mélange d'appelées et de closes : aucune oubliée, aucun doublon", async () => {
+      h.demandes = Array.from({ length: 330 }, (_, i) =>
+        i % 3 === 0
+          ? demande({ id: rang(i), creeAt: instant })
+          : i % 3 === 1
+            ? demande({ id: rang(i), creeAt: instant, rappelAxionAt: null, issue: "perdue" })
+            : demande({ id: rang(i), creeAt: instant, rappelAxionAt: null }),
+      );
+      const total = { envoyees: 0, arretees: 0 };
+      for (let passage = 0; passage < 6; passage++) {
+        const r = await passerRelancesDemandesPages(paris("2026-12-20T10:00"), db());
+        total.envoyees += r.envoyees;
+        total.arretees += r.arretees;
+      }
+      expect(total).toEqual({ envoyees: 110, arretees: 110 });
+      const jobs = h.enqueue.mock.calls.map((c) => (c[4] as { jobId: string }).jobId);
+      expect(new Set(jobs).size).toBe(110);
+    });
+    it("le curseur n'avance pas : on s'arrête et on le trace, sans boucle sans fin", async () => {
+      const page = Array.from({ length: 200 }, (_, i) =>
+        demande({ id: rang(i), creeAt: instant, rappelAxionAt: null }),
+      );
+      const findMany = vi.fn(async () => {
+        if (findMany.mock.calls.length > 5) throw new Error("boucle sans fin");
+        return page;
+      });
+      const erreur = vi.spyOn(console, "error").mockImplementation(() => undefined);
+      const faux = {
+        teamMemberDemande: { findMany, updateMany: vi.fn() },
+        submission: { findMany: async () => h.subs },
+      } as never;
+      await passerRelancesDemandesPages(paris("2026-12-20T10:00"), faux);
+      expect(findMany.mock.calls.length).toBeLessThanOrEqual(2);
+      expect(erreur).toHaveBeenCalledWith(expect.stringContaining("curseur"));
+      erreur.mockRestore();
+    });
+  });
+
+  describe("plafond d'envois par passage", () => {
+    const prete = (i: number, over: Record<string, unknown> = {}) =>
+      demande({
+        id: `e${String(i).padStart(4, "0")}`,
+        creeAt: new Date(paris("2026-12-02T10:00").getTime() + i * 1000),
+        ...over,
+      });
+    const jobs = () => h.enqueue.mock.calls.map((c) => (c[4] as { jobId: string }).jobId);
+
+    it("120 relances échues : 50, puis 50, puis 20, les plus anciennes d'abord, sans doublon", async () => {
+      expect(PLAFOND_ENVOIS_PAR_PASSAGE).toBe(50);
+      h.demandes = Array.from({ length: 120 }, (_, i) => prete(i));
+      const maintenant = paris("2026-12-10T10:00");
+      const r1 = await passerRelancesDemandesPages(maintenant, db());
+      expect(r1.envoyees).toBe(50);
+      expect(jobs()).toEqual(
+        Array.from(
+          { length: 50 },
+          (_, i) => `demande-page-relance-j2-e${String(i).padStart(4, "0")}`,
+        ),
+      );
+      // Les 70 autres n'ont aucun marqueur : le passage suivant les reprend.
+      expect(h.demandes.filter((d) => d["relance1At"] === null)).toHaveLength(70);
+      const r2 = await passerRelancesDemandesPages(maintenant, db());
+      expect(r2.envoyees).toBe(50);
+      const r3 = await passerRelancesDemandesPages(maintenant, db());
+      expect(r3.envoyees).toBe(20);
+      expect(jobs()).toHaveLength(120);
+      expect(new Set(jobs()).size).toBe(120);
+    });
+    it("les arrêts ne comptent pas dans le plafond", async () => {
+      h.demandes = [
+        ...Array.from({ length: 80 }, (_, i) => prete(i, { issue: "perdue" })),
+        ...Array.from({ length: 60 }, (_, i) => prete(100 + i)),
+      ];
+      const r = await passerRelancesDemandesPages(paris("2026-12-10T10:00"), db());
+      expect(r).toEqual({ envoyees: 50, arretees: 80 });
+    });
+    it("une ligne en erreur à chaque passage ne consomme pas le plafond", async () => {
+      h.demandes = Array.from({ length: 60 }, (_, i) => prete(i));
+      h.enqueue.mockImplementation(async (...a: unknown[]) => {
+        if ((a[4] as { jobId: string }).jobId.endsWith("e0000")) throw new Error("redis");
+        return { enqueued: true };
+      });
+      const maintenant = paris("2026-12-10T10:00");
+      expect((await passerRelancesDemandesPages(maintenant, db())).envoyees).toBe(50);
+      expect((await passerRelancesDemandesPages(maintenant, db())).envoyees).toBe(9);
+      // Même passage suivant : la ligne en erreur est réessayée, les 59 autres sont intactes.
+      expect((await passerRelancesDemandesPages(maintenant, db())).envoyees).toBe(0);
+      expect(h.demandes.filter((d) => d["relance1At"] === null)).toHaveLength(1);
+    });
   });
   it("appel tardif : j2 part, j7 pas au passage suivant, puis après l'écart normal", async () => {
     // reçue vendredi 4/12 ; j2 part très tard, le lundi 14/12 ; j7 (7 j ouvrés) serait déjà échu.
