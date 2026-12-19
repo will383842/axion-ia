@@ -16,6 +16,7 @@ const d = vi.hoisted(() => ({
   maj: vi.fn(async () => (d.ecriture ? d.ecriture() : { count: 1 })),
   trace: vi.fn(async () => ({})),
   presentation: { id: "p1", statut: "confirmee", siren: "732829320", apporteurId: "a1" },
+  sirenPresentation: null as string | null,
   etab: {
     presentationId: "p1",
     siret: "73282932000074",
@@ -43,6 +44,7 @@ vi.mock("@/lib/prisma", () => {
       presentationEntreprise: {
         findUnique: vi.fn(async () => ({
           ...d.presentation,
+          ...(d.sirenPresentation ? { siren: d.sirenPresentation } : {}),
           apporteur: { siren: d.sirenApporteur },
         })),
         findMany: vi.fn(async () => []),
@@ -66,6 +68,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   d.ligne = { candidats: ["p1", "p2"], decideeAt: null };
   d.sirenApporteur = null;
+  d.sirenPresentation = null;
   d.relue = null;
   d.ecriture = null;
   d.clients = [];
@@ -140,6 +143,17 @@ describe("choix d'un candidat qui est l'entreprise qui commande", () => {
     expect(d.maj).not.toHaveBeenCalled();
     expect(d.trace).not.toHaveBeenCalled();
   });
+  it.each([
+    ["SIREN de la commande", "732829320", "55210055400013", "552100554"],
+    ["SIRET de la commande", "552100554", "73282932000074", "552100554"],
+    ["SIREN de la présentation", "552100554", "55210055400013", "732829320"],
+  ])("chaque comparaison compte seule : %s", async (_nom, siren, siret, presentee) => {
+    d.ligne = { candidats: ["p1"], decideeAt: null, siren, siret };
+    d.sirenPresentation = presentee;
+    d.sirenApporteur = "732829320";
+    expect((await deciderAttribution("f1", "p1", "admin")).ok).toBe(false);
+    expect(d.maj).not.toHaveBeenCalled();
+  });
   it("un SIRET de la commande du même SIREN compte aussi", async () => {
     d.ligne = { candidats: ["p1"], decideeAt: null, siren: "552100554", siret: "73282932000074" };
     d.sirenApporteur = "732829320";
@@ -163,29 +177,29 @@ describe("choix d'un candidat qui est l'entreprise qui commande", () => {
   });
 });
 
-describe("conflit d'unicité sur la décision", () => {
-  it("P2002 puis ligne relue décidée : « déjà fait », sans erreur", async () => {
-    d.ecriture = async () => {
-      throw Object.assign(new Error("unique"), { code: "P2002" });
-    };
+describe("double clic : la décision est déjà prise au moment d'écrire", () => {
+  it("ligne relue décidée : « déjà fait », sans trace de plus", async () => {
+    d.ecriture = async () => ({ count: 0 });
     d.relue = { decideeAt: new Date() };
     expect(await deciderAttribution("f1", "p2", "admin")).toEqual({
       ok: true,
       dejaFait: true,
       message: MESSAGE_DEJA_FAIT,
     });
+    expect(d.trace).not.toHaveBeenCalled();
   });
-  it("P2002 mais ligne toujours ouverte : l'erreur remonte", async () => {
-    d.ecriture = async () => {
-      throw Object.assign(new Error("unique"), { code: "P2002" });
-    };
+  it("ligne relue toujours ouverte, ou disparue : refus, jamais « déjà fait »", async () => {
+    d.ecriture = async () => ({ count: 0 });
     d.relue = { decideeAt: null };
-    await expect(deciderAttribution("f1", "p2", "admin")).rejects.toThrow("unique");
+    expect((await deciderAttribution("f1", "p2", "admin")).ok).toBe(false);
+    d.relue = null;
+    expect((await deciderAttribution("f1", "p2", "admin")).ok).toBe(false);
   });
-  it("une autre erreur remonte telle quelle", async () => {
+  it("une erreur d'écriture remonte telle quelle, même si la ligne est décidée", async () => {
     d.ecriture = async () => {
       throw new Error("panne");
     };
+    d.relue = { decideeAt: new Date() };
     await expect(deciderAttribution("f1", "p2", "admin")).rejects.toThrow("panne");
   });
 });

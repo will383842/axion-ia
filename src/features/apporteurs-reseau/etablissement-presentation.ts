@@ -413,20 +413,16 @@ export async function deciderAttribution(
     )
       return { ok: false, message: MESSAGE_CANDIDAT_PROPRE_ENTREPRISE };
   }
-  let fait: boolean;
-  try {
-    fait = await ecrireDecision(factureId, presentationId, acteurId, maintenant, motif);
-  } catch (err) {
-    if ((err as { code?: unknown } | null)?.code !== "P2002") throw err;
-    // Conflit d'unicité : un autre clic vient de décider. On relit : si c'est fait, on le dit.
+  const fait = await ecrireDecision(factureId, presentationId, acteurId, maintenant, motif);
+  if (!fait) {
+    // Rien d'écrit : un autre clic vient de décider. On relit : si c'est fait, on le dit, sans renotifier.
     const relue = await prisma.commandeAAttribuer.findUnique({
       where: { factureId },
       select: { decideeAt: true },
     });
     if (relue?.decideeAt) return { ok: true, dejaFait: true, message: MESSAGE_DEJA_FAIT };
-    throw err;
+    return { ok: false, message: "La commande a changé : rechargez la page." };
   }
-  if (!fait) return { ok: false, message: "La commande a changé : rechargez la page." };
   return {
     ok: true,
     ecartes: l.candidats.filter((c) => c !== presentationId),
