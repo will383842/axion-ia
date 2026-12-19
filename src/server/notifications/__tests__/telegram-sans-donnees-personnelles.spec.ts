@@ -605,5 +605,6 @@ describe("Telegram — résumé du jour des demandes : totaux globaux, aucune do
     expect(source.match(/contact_email/g)).toHaveLength(1);
     // Aucune ventilation par collaborateur dans les totaux.
     expect(source).not.toMatch(/GROUP BY|group by/);
+    expect(source).not.toMatch(/apporteur_id|apporteurId/);
   });
 });
