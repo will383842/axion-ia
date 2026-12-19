@@ -16,7 +16,9 @@ import { verifyPasswordSafe } from "@/lib/auth-password";
 import { checkRateLimit, consulterRateLimit, enregistrerTentative } from "@/lib/rate-limit";
 import {
   LIMITE_CONNEXION_COMPTE,
+  LIMITE_CONFIRMATION_2FA,
   LIMITE_CONNEXION_IP,
+  cleConfirmation2FA,
   cleConnexionCompte,
   cleConnexionIp,
 } from "@/lib/limites-connexion-admin";
@@ -178,9 +180,6 @@ export async function signOutAction(): Promise<void> {
 export type Setup2FAStartState =
   { ok: true; secret: string; otpauthUrl: string; qrSvg: string } | { ok: false; error: string };
 
-/** Confirmation d'activation : 10 essais par 15 minutes et par compte. */
-const LIMITE_CONFIRMATION_2FA = { limit: 10, windowSec: 900, surPanne: "refuser" } as const;
-
 export async function setup2FAStartAction(): Promise<Setup2FAStartState> {
   const session = await auth();
   if (!session?.user?.id) return { ok: false, error: "Session expirée." };
@@ -253,7 +252,7 @@ export async function setup2FAConfirmAction(
 
   // 10 essais par 15 minutes et par compte, comptés avant toute lecture du
   // code. Compteur muet : on refuse, et on le dit.
-  const limite = await checkRateLimit(`auth:2fa-setup:${session.user.id}`, LIMITE_CONFIRMATION_2FA);
+  const limite = await checkRateLimit(cleConfirmation2FA(session.user.id), LIMITE_CONFIRMATION_2FA);
   if (!limite.allowed) {
     return {
       ok: false,

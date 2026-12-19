@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 vi.mock("../Setup2FAForm", () => ({ Setup2FAForm: () => <form data-testid="formulaire" /> }));
 vi.mock("@/components/admin/ui", () => ({
-  AdminPageShell: ({ children }: { children: React.ReactNode }) => <main>{children}</main>,
+  AdminPageShell: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   AdminPageHeader: ({ title }: { title: string }) => <h1>{title}</h1>,
   AdminCard: ({ children }: { children: React.ReactNode }) => <section>{children}</section>,
 }));
