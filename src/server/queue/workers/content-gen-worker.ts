@@ -217,6 +217,10 @@ import {
   KEYWORD_LOCK_TTL_SEC,
 } from "@/server/content-gen/lib/keyword-lock";
 import { slugSujetDejaPris } from "@/server/content-gen/lib/sujet-deja-publie";
+import {
+  MESSAGE_REFRESH_SANS_SUJET,
+  refreshSansSujet,
+} from "@/server/content-gen/lib/refresh-sans-sujet";
 import { MESSAGE_VIVIER_EPUISE, evaluerVivierEpuise } from "@/server/content-gen/lib/vivier-epuise";
 import { inscrirePlafondJob } from "@/server/content-gen/providers/plafond-job";
 import {
@@ -890,6 +894,20 @@ async function processJobInterne(
       targetSearchIntent = contexteRepris.targetSearchIntent as SearchIntent;
     }
     if (!contexteRepris && !resolvedKeyword && contentType !== "blog_from_rss") {
+      // Défense : un refresh d'article sans mot-clé ne tire JAMAIS un nouveau sujet. Échec net,
+      // avant le sélecteur et tout appel IA ; `return` (pas de throw) = aucune relance BullMQ.
+      if (refreshSansSujet(contentType, inputPayload, resolvedKeyword)) {
+        await logStep(contentGenJobId, "keyword_select", MESSAGE_REFRESH_SANS_SUJET, {
+          reason: "refresh_sans_sujet",
+        });
+        await ecrireSiProprietaire(contentGenJobId, jeton, {
+          status: "failed",
+          errorMessage: MESSAGE_REFRESH_SANS_SUJET,
+          completedAt: new Date(),
+        });
+        await rendreFicheSansEchec(contentGenJobId);
+        return;
+      }
       // P1 2026-06-13 — Fix bug : le vertical était lu sur un champ INEXISTANT
       // (`dbJob.campaignSector` via cast) → toujours "transversal", donc les
       // pools par vertical (audits/formations/…) n'étaient jamais ciblés. On le
