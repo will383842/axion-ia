@@ -109,9 +109,12 @@ describe("rendu du corps", () => {
   });
 
   it("jamais « conforme à l'AI Act », aucun nom de modèle ou d'éditeur, aucun jargon interne, fondateur non signé", () => {
-    const t = texteDe(rendu());
+    const brut = texteDe(rendu());
+    // Le pied de production de la maquette nomme le responsable de la page : le contenu éditorial reste non signé.
+    const t = brut.replace(/Rédigé par l’équipe[\s\S]*?Qui est derrière/, "");
+    expect(brut).toContain("sous la responsabilité de Williams Jullin");
     expect(t).not.toMatch(
-      /conforme à|OpenAI|GPT|Perplexity|Sonar|Hetzner|SSOT|ADR|system prompt|générateurs/i,
+      /conforme à|OpenAI|GPT|Perplexity|Sonar|Hetzner|SSOT|\bADR\b|system prompt|générateurs/i,
     );
     expect(t).not.toMatch(/article\s*(?:26|52|53)|FRIA|downstream/i);
     expect(t).not.toMatch(/Williams|Jullin/);

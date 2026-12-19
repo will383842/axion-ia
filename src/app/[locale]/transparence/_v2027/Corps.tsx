@@ -91,7 +91,7 @@ export function CorpsTransparence2027() {
         <Titre
           niveau={2}
           id="t-qui"
-          texte={{ avant: "Qui fait quoi : l’IA ou l’", accent: "équipe" }}
+          texte={{ avant: "Qui fait quoi : l’IA ou ", accent: "l’équipe" }}
         />
         <div className="mt-duo">
           {[QUI.ia, QUI.equipe].map((c) => (
