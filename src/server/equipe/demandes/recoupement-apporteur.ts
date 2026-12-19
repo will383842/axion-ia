@@ -4,11 +4,11 @@
  * Module PUR : il reçoit des valeurs déjà lues, ne lit rien en base et n'importe rien de serveur.
  * Il rend des CODES fermés, jamais une donnée personnelle.
  *
- *   · même e-mail ou même téléphone (formes normalisées) → `certain` ;
- *   · même SIREN → `aExaminer` (un signal, pas un refus) ;
+ *   · même e-mail, même téléphone (formes normalisées) ou même SIREN (les 9 premiers chiffres,
+ *     qu'on reçoive un SIREN ou un SIRET) → `certain` ;
  *   · signal technique seul → `aExaminer`, jamais `certain`.
  *
- * Deux valeurs vides ne sont jamais égales.
+ * Deux valeurs vides ou invalides ne sont jamais égales.
  */
 
 import { normaliserTelephone } from "@/lib/telephone";
@@ -33,6 +33,12 @@ export function telephoneNormalise(v: string | null | undefined): string {
   return t ? normaliserTelephone(t) : "";
 }
 
+/** Les 9 premiers chiffres d'un SIREN ou d'un SIRET ; vide si moins de 9 chiffres. */
+export function sirenNormalise(v: string | null | undefined): string {
+  const chiffres = (v ?? "").replace(/\D/g, "");
+  return chiffres.length >= 9 ? chiffres.slice(0, 9) : "";
+}
+
 function memeValeur(a: string | null | undefined, b: string | null | undefined): boolean {
   return !!a && !!b && a === b;
 }
@@ -49,7 +55,8 @@ export function recouperApporteur(e: {
     memeValeur(telephoneNormalise(e.apporteur.telephone), telephoneNormalise(e.presentee.telephone))
   )
     certain.push("meme-telephone");
-  if (memeValeur(e.apporteur.siren, e.presentee.siren)) aExaminer.push("meme-siren");
+  if (memeValeur(sirenNormalise(e.apporteur.siren), sirenNormalise(e.presentee.siren)))
+    certain.push("meme-siren");
   if (e.signalTechnique === true) aExaminer.push("signal-technique");
   return { certain, aExaminer };
 }

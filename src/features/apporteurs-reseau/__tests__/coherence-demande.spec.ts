@@ -11,11 +11,9 @@ vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 import {
   estCoordonneeDeLApporteur,
   MESSAGE_COORDONNEES_APPORTEUR,
-  signalerMemeSiren,
+  estEntrepriseDeLApporteur,
 } from "../presentations";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
-
-const IDS = { apporteurId: "app-1", presentationId: "pres-1" };
 
 describe("cohérence des demandes", () => {
   beforeEach(() => signaler.mockReset());
@@ -54,26 +52,31 @@ describe("cohérence des demandes", () => {
     );
   });
 
-  it("même SIREN (autre SIRET) : un signal, sans donnée personnelle", async () => {
-    await signalerMemeSiren({ siren: "111111111" }, "111111111", IDS);
+  it("même SIREN, SIRET d'un autre établissement : refus, trace par code seulement", () => {
+    expect(estEntrepriseDeLApporteur({ siren: "111111111" }, "11111111100022")).toBe(true);
     expect(signaler).toHaveBeenCalledTimes(1);
     const [contexte, err] = signaler.mock.calls[0] as [string, Error];
     const texte = `${contexte} ${err.message}`;
     expect(texte).toContain("meme-siren");
-    expect(texte).not.toContain("111111111");
+    expect(texte).not.toMatch(/\d{9}/);
   });
 
-  it("SIREN absent d'un côté : aucun signal", async () => {
-    await signalerMemeSiren({ siren: null }, "111111111", IDS);
+  it("apporteur sans SIREN : jamais bloqué", () => {
+    expect(estEntrepriseDeLApporteur({ siren: null }, "11111111100022")).toBe(false);
+    expect(estEntrepriseDeLApporteur({ siren: "" }, "11111111100022")).toBe(false);
+    expect(estEntrepriseDeLApporteur({ siren: "1234" }, "11111111100022")).toBe(false);
     expect(signaler).not.toHaveBeenCalled();
   });
 
-  it("panne du signal : ne lève jamais", async () => {
+  it("autre SIREN : jamais bloqué", () => {
+    expect(estEntrepriseDeLApporteur({ siren: "111111111" }, "22222222200033")).toBe(false);
+    expect(signaler).not.toHaveBeenCalled();
+  });
+
+  it("panne de la trace : ne lève jamais", () => {
     signaler.mockImplementationOnce(() => {
       throw new Error("panne");
     });
-    const fin = await signalerMemeSiren({ siren: "111111111" }, "111111111", IDS);
-    expect(fin).toBeUndefined();
-    expect(signaler).toHaveBeenCalledTimes(1);
+    expect(() => estEntrepriseDeLApporteur({ siren: "111111111" }, "11111111100022")).not.toThrow();
   });
 });
