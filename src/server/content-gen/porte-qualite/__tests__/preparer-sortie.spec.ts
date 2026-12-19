@@ -32,6 +32,22 @@ describe("detecterApports", () => {
     expect(types("<p>Nous formons des groupes de 20 salariés en 2 jours.</p>")).toEqual([]);
   });
 
+  it("refuse les tournures ordinaires et ne tire qu'un type d'un paragraphe", () => {
+    const lien = '<a href="https://www.insee.fr/e">l’Insee</a>';
+    expect(
+      types(
+        `<p>Selon ${lien}, dans 12 % des cas, les entreprises de 50 salariés ont testé en 2024.</p>`,
+      ),
+    ).toEqual(["B"]);
+    expect(types("<p>En cas de panne, 50 salariés perdent 2 heures.</p>")).toEqual([]);
+    expect(types("<p>Dans cette situation, 50 salariés perdent 2 heures.</p>")).toEqual([]);
+    expect(
+      types(
+        `<p>Par exemple, 50 salariés gagnent 10 % en 2024 selon ${lien} et le CSE ${"mot ".repeat(25)}</p>`,
+      ),
+    ).toEqual(["A"]);
+  });
+
   it("ignore la bibliographie et les liens vers notre site", () => {
     expect(types(`<h2>Sources</h2><ul><li>${B}</li></ul>`)).toEqual([]);
     expect(types(B.replace("www.insee.fr", "axion-ia.com"))).toEqual([]);
@@ -47,7 +63,7 @@ describe("completerSortiePourPorte", () => {
   it("complète l'absent, ne change ni le texte ni l'existant", () => {
     const s = { title: "Budget IA : le dossier", bodyHtml: A + B };
     const r = completerSortiePourPorte(s, null);
-    expect(r).toMatchObject({ ...s, primaryKeyword: "Budget IA" });
+    expect(r).toMatchObject({ ...s, primaryKeyword: s.title });
     expect(r.apportsMarques).toHaveLength(2);
     expect(s).not.toHaveProperty("primaryKeyword");
     const marques = [{ type: "C", html: "x" }];
@@ -85,6 +101,14 @@ describe("garantirLiensInternes", () => {
     expect(r.indexOf("Pour aller plus loin")).toBeLessThan(r.indexOf("<h2>Sources"));
   });
 
+  it("ne coupe pas un mot accentué, ne lie ni citation ni tableau", () => {
+    const h =
+      "<blockquote><p>Un audit.</p></blockquote><table><tr><td><p>Un audit.</p></td></tr></table><p>Déjà audité.</p>";
+    const r = garantirLiensInternes(h, [{ url: "/audit", keywords: ["audit"] }]);
+    expect(r.startsWith(h)).toBe(true);
+    expect(r).not.toContain('href="/audit"');
+  });
+
   it("ne change rien si trois pages sont déjà liées, préfixe /fr compris", () => {
     const h =
       '<p><a href="/fr/audit">a</a><a href="/blog">b</a><a href="https://axion-ia.com/fr/glossaire">c</a> formation</p>';
@@ -102,5 +126,7 @@ describe("bornerReponseDirecte", () => {
     const tropCourt = `${phrase(30)} ${phrase(40)}`;
     expect(bornerReponseDirecte(tropCourt)).toBe(tropCourt);
     expect(bornerReponseDirecte(phrase(50))).toBe(phrase(50));
+    const abrege = `Mot ${"mot ".repeat(44)}M. Dupont ${"mot ".repeat(20)}fin.`;
+    expect(bornerReponseDirecte(abrege)).toBe(abrege);
   });
 });

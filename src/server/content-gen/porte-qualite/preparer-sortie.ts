@@ -37,12 +37,16 @@ function finDuTexte(html: string): number {
 }
 
 const RE_BLOC = /<(p|li|blockquote)\b[^>]*>([\s\S]*?)<\/\1\s*>/gi;
-/** Exemple présenté comme tel : un effectif cité au passage n'est pas un cas d'entreprise. */
-const RE_EXEMPLE = /(?<!\p{L})(?:exemples?|cas|situation|imagin(?:ez|ons))(?!\p{L})/iu;
+/** Exemple présenté comme tel : ni « dans 12 % des cas », ni « en cas de », ni « dans cette situation ». */
+const RE_EXEMPLE =
+  /(?<!\p{L})(?:par exemple|exemples? (?:type|chiffré|concret|illustratif)s?|exemple\s*:|cas type|situation type|imagin(?:ez|ons)|prenons|prenez)(?!\p{L})/iu;
 /** Un point de droit seulement nommé n'est pas un angle : il faut un paragraphe qui le développe. */
 const MOTS_MIN_ANGLE = 25;
 
-/** Premier extrait du corps qui passe la vérification de B07, par type. Jamais D (donnée propre). */
+/**
+ * Premier extrait du corps qui passe la vérification de B07, par type. Jamais D (donnée propre).
+ * Un paragraphe ne fournit qu'UN type : deux apports demandent deux passages distincts.
+ */
 export function detecterApports(bodyHtml: string): ApportMarque[] {
   const propre = nettoyer(bodyHtml);
   const corps = propre.slice(0, finDuTexte(propre));
@@ -55,13 +59,15 @@ export function detecterApports(bodyHtml: string): ApportMarque[] {
       if (type === "A" && !RE_EXEMPLE.test(t)) continue;
       if (type === "C" && compterMots(t) < MOTS_MIN_ANGLE) continue;
       const apport: ApportMarque = { type, html };
-      if (verifierApport(apport, false, HOTES) === null) trouves.set(type, apport);
+      if (verifierApport(apport, false, HOTES) !== null) continue;
+      trouves.set(type, apport);
+      break;
     }
   }
   return [...trouves.values()];
 }
 
-/** Mot-clé du job : sortie, entrée, contexte de génération, sinon le titre avant « : ». */
+/** Mot-clé du job : sortie, entrée, contexte de génération, sinon le titre ENTIER (« IA : … » ne réserve pas « IA »). */
 export function motClePourPorte(
   sortie: Record<string, unknown>,
   entree: Record<string, unknown> | null | undefined,
@@ -70,7 +76,7 @@ export function motClePourPorte(
     texte(sortie.primaryKeyword) ??
     texte(entree?.primaryKeyword) ??
     texte(contexteDuBrouillon(sortie).resolvedKeyword) ??
-    texte(texte(sortie.title)?.split(/\s*[:?!|]\s*/)[0])
+    texte(sortie.title)
   );
 }
 
@@ -113,9 +119,13 @@ function cheminsLies(html: string): Set<string> {
   );
 }
 
-/** Lie la première occurrence dans un paragraphe (jamais dans un titre ni un tableau). */
+/** Lie la première occurrence dans un paragraphe (jamais un titre, un tableau ni une citation). */
 function lierDansParagraphe(html: string, expression: string, url: string): string | null {
+  const exclus = [...html.matchAll(/<(table|blockquote)\b[^>]*>[\s\S]*?<\/\1\s*>/gi)].map(
+    (m) => [m.index, m.index + m[0].length] as const,
+  );
   for (const m of html.matchAll(/<p\b[^>]*>[\s\S]*?<\/p\s*>/gi)) {
+    if (exclus.some(([debut, fin]) => m.index >= debut && m.index < fin)) continue;
     const lie = linkPhraseOutsideAnchors(m[0], expression, url);
     if (lie) return html.slice(0, m.index) + lie + html.slice(m.index + m[0].length);
   }
@@ -163,7 +173,9 @@ export const reponseDirecteTropLongue = (t: string): boolean =>
 /** Trop longue : retire les dernières phrases entières si le reste garde la longueur voulue. */
 export function bornerReponseDirecte(reponse: string): string {
   if (!reponseDirecteTropLongue(reponse)) return reponse;
-  const phrases = reponse.trim().split(/(?<=[.!?…])\s+(?=[\p{Lu}«])/u);
+  const phrases = reponse
+    .trim()
+    .split(/(?<=[.!?…])(?<!(?<!\p{L})(?:MM?|Dr|St|art|cf|env)\.)\s+(?=[\p{Lu}«])/u);
   while (phrases.length > 1) {
     phrases.pop();
     const court = phrases.join(" ");

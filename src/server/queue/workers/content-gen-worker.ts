@@ -2001,11 +2001,23 @@ async function processJobInterne(
       // si déjà conforme, jamais plus court que l'original.
       // Trop longue pour la porte qualité : on retire d'abord la dernière phrase ; si cela ne suffit
       // pas, on la fait réécrire (le texte d'origine est gardé si la réécriture n'est pas conforme).
+      // Texte corrigé à la demande d'un relecteur : jamais de réécriture, la coupe est journalisée.
+      const corrigeParHumain = output.correctionHumaine !== undefined;
       if (estArticleDeBlog(contentType) && output.directAnswer) {
-        output = { ...output, directAnswer: bornerReponseDirecte(output.directAnswer) };
+        const bornee = bornerReponseDirecte(output.directAnswer);
+        if (bornee !== output.directAnswer) {
+          output = { ...output, directAnswer: bornee };
+          await logStep(
+            contentGenJobId,
+            "direct_answer_repair",
+            "Réponse directe ramenée à 60 mots au plus (dernières phrases retirées)",
+          );
+        }
       }
       const aRaccourcir =
-        estArticleDeBlog(contentType) && reponseDirecteTropLongue(output.directAnswer ?? "");
+        estArticleDeBlog(contentType) &&
+        !corrigeParHumain &&
+        reponseDirecteTropLongue(output.directAnswer ?? "");
       try {
         const daRepair = await ensureDirectAnswer({
           current: aRaccourcir ? "" : output.directAnswer,
@@ -2025,11 +2037,7 @@ async function processJobInterne(
             return { output: r.output, costUsd: r.costUsd };
           },
         });
-        if (
-          aRaccourcir &&
-          daRepair.costUsd > 0 &&
-          reponseDirecteTropLongue(daRepair.directAnswer)
-        ) {
+        if (aRaccourcir && reponseDirecteTropLongue(daRepair.directAnswer)) {
           output = { ...output, totalCostUsd: output.totalCostUsd + daRepair.costUsd };
         } else if (daRepair.repaired) {
           output = {
@@ -2090,7 +2098,15 @@ async function processJobInterne(
       }
       // Trois pages internes liées au moins (exigence de la porte qualité).
       if (estArticleDeBlog(contentType)) {
-        output = { ...output, bodyHtml: garantirLiensInternes(output.bodyHtml, getCatalogue()) };
+        const avecLiens = garantirLiensInternes(output.bodyHtml, getCatalogue());
+        if (avecLiens !== output.bodyHtml) {
+          output = { ...output, bodyHtml: avecLiens };
+          await logStep(
+            contentGenJobId,
+            "intent_enforcement",
+            "Liens internes complétés (3 pages)",
+          );
+        }
       }
       return output;
     };
