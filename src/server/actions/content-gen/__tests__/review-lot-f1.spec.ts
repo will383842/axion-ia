@@ -30,6 +30,7 @@ vi.mock("@/lib/prisma", () => {
       update: (a: unknown) => jobUpdate(a),
       updateMany: (a: unknown) => jobUpdateMany(a),
     },
+    contentGenConfig: { findUnique: async () => null },
     $transaction: (ops: unknown) => transaction(ops, prisma),
   };
   return { prisma };

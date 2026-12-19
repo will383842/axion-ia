@@ -9,7 +9,8 @@
  */
 
 export type ResultatAction =
-  { readonly ok: true } | { readonly ok: false; readonly message: string };
+  | { readonly ok: true; readonly message?: string }
+  | { readonly ok: false; readonly message: string };
 
 export const MESSAGE_RESERVE_ADMIN = "Réservé aux administrateurs.";
 

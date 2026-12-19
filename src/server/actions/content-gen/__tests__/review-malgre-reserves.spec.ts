@@ -242,7 +242,11 @@ describe("approveReviewMalgreReserves", () => {
 
   it("sans file de publication : refus avant toute écriture", async () => {
     delete process.env.REDIS_URL;
-    await expect(approuver("rev-1", MOTIF, vue())).rejects.toThrow(/file/i);
+    // Refus RENVOYÉ (un texte levé est masqué en production), jamais levé.
+    expect(await approuver("rev-1", MOTIF, vue())).toEqual({
+      ok: false,
+      message: expect.stringContaining("REDIS_URL absent"),
+    });
     expect(reviewUpdateMany).not.toHaveBeenCalled();
   });
 

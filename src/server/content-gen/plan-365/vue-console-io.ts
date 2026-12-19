@@ -6,7 +6,13 @@
 import { prisma } from "@/lib/prisma";
 import { PLAN_COMPLET } from "./plan-complet";
 import { enrichirPagesCitees } from "./pages-citees-io";
-import { PREFIXE_CLE_PLAN_365 } from "./plan-365";
+import { cadencePlan365, PREFIXE_CLE_PLAN_365 } from "./plan-365";
+import {
+  CLE_INSTANTANE_DRAPEAUX_PLAN_2027,
+  envAvecInstantane,
+  lireInstantane,
+} from "./instantane-drapeaux";
+import { CLE_PLAN_2027_REGLAGES, lireReglagesPlan2027, parJourEffectif } from "./reglages-console";
 import {
   CLE_REMISES_PLAN_365,
   diagnostiquerJobPlan,
@@ -132,4 +138,26 @@ export async function remettrePerimeEnJeu(idSujet: string): Promise<ResultatRemi
     update: { value, updatedBy: "console" },
   });
   return { ok: true };
+}
+
+/**
+ * Nombre de sujets par jour RÉELLEMENT appliqué (réglage de la console, sinon cadence du worker lue
+ * dans son instantané, sinon 5), pour la phrase de l'écran. Jamais un « 5 » écrit en dur.
+ */
+export async function lireParJourPlan365(maintenant: Date = new Date()): Promise<number> {
+  const [reglages, instantane] = await Promise.all([
+    prisma.contentGenConfig.findUnique({
+      where: { key: CLE_PLAN_2027_REGLAGES },
+      select: { value: true },
+    }),
+    prisma.contentGenConfig.findUnique({
+      where: { key: CLE_INSTANTANE_DRAPEAUX_PLAN_2027 },
+      select: { value: true },
+    }),
+  ]);
+  const env = envAvecInstantane({}, lireInstantane(instantane?.value ?? null, maintenant));
+  return parJourEffectif(
+    lireReglagesPlan2027(reglages?.value ?? null),
+    cadencePlan365(env).parJour,
+  );
 }

@@ -28,3 +28,11 @@ describe("slugSeo", () => {
     expect(slugSeo("le la les")).not.toBe("");
   });
 });
+
+describe("slugSeo : jamais de slug vide", () => {
+  it.each(["", "   ", "!!!", "?..."])("mot-clé %j → repli non vide", (motCle) => {
+    const r = slugSeo(motCle);
+    expect(r).not.toBe("");
+    expect(r).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+  });
+});
