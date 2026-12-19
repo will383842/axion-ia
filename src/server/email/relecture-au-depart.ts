@@ -733,27 +733,38 @@ async function adresseOpposee(job: JobAuDepart): Promise<boolean> {
  * Communs à A1 → A9 : interrupteur `equipe.garde_demandes` allumé, apporteur non opposé, apporteur actif
  * (contrat signé, ni résilié ni effacé, ni retrait ni préavis). Rend le motif, ou `null`.
  */
-async function motifCommunAppelApporteur(job: JobAuDepart): Promise<string | null> {
+async function motifCommunAppelApporteur(
+  job: JobAuDepart,
+  /** A9 seulement : l'annonce d'un fait acquis ne dépend pas de l'interrupteur ; tous les autres contrôles restent. */
+  sansInterrupteur = false,
+): Promise<string | null> {
   if (job.entityType !== "ApporteurReseau" || !job.entityId || !UUID_APPEL.test(job.entityId)) {
     chargeInconnue(job, "apporteur absent");
   }
-  const reglage = await prisma.siteSetting.findUnique({
-    where: { key: CLES_EQUIPE.gardeDemandes },
-    select: { value: true },
-  });
-  if (reglage === null || !lireValeur(reglage.value).actif) {
-    return "interrupteur « equipe.garde_demandes » éteint";
+  if (!sansInterrupteur) {
+    const reglage = await prisma.siteSetting.findUnique({
+      where: { key: CLES_EQUIPE.gardeDemandes },
+      select: { value: true },
+    });
+    if (reglage === null || !lireValeur(reglage.value).actif) {
+      return "interrupteur « equipe.garde_demandes » éteint";
+    }
   }
   if (await adresseOpposee(job)) return "l'apporteur s'est opposé aux e-mails";
+  return motifApporteurInactif(job.entityId);
+}
+
+/** Apporteur actif : contrat signé, ni résilié ni effacé, ni retrait ni préavis. Rend le motif, ou `null`. */
+async function motifApporteurInactif(apporteurId: string): Promise<string | null> {
   const a = await prisma.apporteurReseau.findUnique({
-    where: { id: job.entityId },
+    where: { id: apporteurId },
     select: { statut: true, resilieAt: true, effaceLe: true },
   });
   if (a === null || a.statut !== "signe" || a.resilieAt || a.effaceLe) {
     return "l'apporteur n'est plus actif";
   }
-  if (await aUnRetrait(job.entityId)) return "l'apporteur n'est plus actif (retrait)";
-  if (await aUnPreavis(job.entityId)) return "l'apporteur n'est plus actif (préavis)";
+  if (await aUnRetrait(apporteurId)) return "l'apporteur n'est plus actif (retrait)";
+  if (await aUnPreavis(apporteurId)) return "l'apporteur n'est plus actif (préavis)";
   return null;
 }
 
@@ -795,7 +806,8 @@ function limiteEffective(job: JobAuDepart, colonne: Date | null, charge: Date | 
 }
 
 const reglesOffre: ReglePropre = (d, { job, limiteAt, maintenant }) => {
-  // A1, A2 : arrêt si la demande est prise, reprise, ou l'heure limite passée.
+  // A1, A2 : l'offre doit encore être pour CE apporteur ; arrêt si la demande est prise, reprise, ou l'heure limite passée.
+  if (d.apporteurId !== job.entityId) return "l'offre n'est plus pour cet apporteur";
   if (d.appelEtat !== null || d.appelPrisAt !== null) return "la demande a déjà été prise";
   if (d.repriseAt !== null) return "la demande a été reprise par Axion-IA.com";
   if (limiteEffective(job, d.gardeJusquAt, limiteAt).getTime() <= maintenant.getTime()) {
@@ -826,6 +838,9 @@ const reglesRappeler: ReglePropre = (d, { job, limiteAt, maintenant }) => {
 
 const reglesDelaiFini: ReglePropre = async (d, { job, demandeId }) => {
   if (d.appelContactId !== null) return "le contact est déclaré";
+  // A6 : la demande doit avoir été reprise par Axion-IA.com ET l'option être échue, sinon l'e-mail dirait faux.
+  if (d.repriseAt === null) return "la demande n'a pas été reprise par Axion-IA.com";
+  if (d.appelEtat !== "echue") return "l'option n'est pas échue";
   const forcee = await prisma.apporteurAffectationForcee.findFirst({
     where: { demandeId, apporteurId: job.entityId! },
     select: { id: true },
@@ -840,17 +855,25 @@ const reglesReservee: ReglePropre = (d, { job }) =>
       ? "la réservation n'existe pas"
       : null;
 
-const reglesReponse: ReglePropre = (d, { job }) =>
-  d.apporteurId !== job.entityId || d.affectation === "perdue"
-    ? "l'apporteur n'est plus chargé de la demande"
-    : null;
+const reglesReponse: ReglePropre = (d, { job }) => {
+  if (d.apporteurId !== job.entityId || d.affectation === "perdue") {
+    return "l'apporteur n'est plus chargé de la demande";
+  }
+  // « Lisez la réponse dans votre espace » : faux après une reprise, ou avant que l'apporteur ait pris la demande.
+  if (d.repriseAt !== null) return "la demande a été reprise par Axion-IA.com";
+  if (d.appelPrisAt === null) return "la demande n'est pas prise";
+  return null;
+};
 
 const reglesAucune: ReglePropre = () => null;
 
-function lecteurApporteurAppel(regle: ReglePropre): LecteurAuDepart {
+function lecteurApporteurAppel(
+  regle: ReglePropre,
+  options: { sansInterrupteur?: boolean } = {},
+): LecteurAuDepart {
   return async (job) => {
     const { demandeId, limiteAt } = chargeAppel(job);
-    const commun = await motifCommunAppelApporteur(job);
+    const commun = await motifCommunAppelApporteur(job, options.sansInterrupteur === true);
     if (commun !== null) return commun;
     const d = await demandeAppel(demandeId);
     if (d === null) return "la demande n'existe plus";
@@ -872,7 +895,10 @@ const relireQuestionDeclaration: LecteurAuDepart = async (job) => {
   return ligne.controleAt !== null ? "la ligne est déjà tranchée" : null;
 };
 
-/** C2 (client) : interrupteur éteint, client opposé, contact déclaré, délai fini ou demande reprise. */
+/**
+ * C2 (client) : interrupteur éteint, client opposé, contact déclaré, délai fini, demande reprise, essai qui n'est plus en
+ * cours, ou apporteur chargé de la demande qui n'est plus actif.
+ */
 const relireClientEssai: LecteurAuDepart = async (job) => {
   const { demandeId, limiteAt } = chargeAppel(job);
   const reglage = await prisma.siteSetting.findUnique({
@@ -887,10 +913,12 @@ const relireClientEssai: LecteurAuDepart = async (job) => {
   if (d === null) return "la demande n'existe plus";
   if (d.appelContactId !== null) return "le contact est déclaré";
   if (d.repriseAt !== null) return "la demande a été reprise par Axion-IA.com";
+  if (d.appelEtat !== "essai") return "l'essai n'est plus en cours";
   if (limiteEffective(job, d.appelJusquAt, limiteAt).getTime() <= Date.now()) {
     return "le délai est fini";
   }
-  return null;
+  if (d.apporteurId === null) return "aucun apporteur n'est chargé de la demande";
+  return motifApporteurInactif(d.apporteurId);
 };
 
 /** Le registre : gabarit → lecteur d'état. */
@@ -930,7 +958,7 @@ export const RELECTURES_AU_DEPART: ReadonlyMap<string, LecteurAuDepart> = new Ma
   [NOMS_APPEL_APPORTEUR.delaiFini, lecteurApporteurAppel(reglesDelaiFini)],
   [NOMS_APPEL_APPORTEUR.reservee, lecteurApporteurAppel(reglesReservee)],
   [NOMS_APPEL_APPORTEUR.reponse, lecteurApporteurAppel(reglesReponse)],
-  [NOMS_APPEL_APPORTEUR.attribuee, lecteurApporteurAppel(reglesAucune)],
+  [NOMS_APPEL_APPORTEUR.attribuee, lecteurApporteurAppel(reglesAucune, { sansInterrupteur: true })],
   [NOM_APPEL_QUESTION_DECLARATION, relireQuestionDeclaration],
   [NOM_APPEL_CLIENT_ESSAI, relireClientEssai],
 ]);

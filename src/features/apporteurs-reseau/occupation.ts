@@ -282,7 +282,7 @@ export async function lirePrisesEnChargeVivantes(
  * (toute l'entreprise, ou le même SIRET). Protégée : jusqu'à `protegeeJusquAt`. Sinon : la règle
  * `reservationOccupe` (60 jours, puis 30 jours de repos à compter de `echueAt`).
  */
-function priseEnChargeOccupe(
+export function priseEnChargeOccupe(
   perimetre: { siren: string; siret: string | null; entreprise: boolean },
   l: PriseEnChargeVue,
   maintenant: Date,

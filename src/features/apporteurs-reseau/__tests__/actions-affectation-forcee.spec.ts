@@ -136,6 +136,53 @@ describe("appel du cœur E10a", () => {
     });
     expect(h.revalidatePath).toHaveBeenCalled();
   });
+  it("succès : le prénom du collaborateur est nommé ; liste ET fiche rafraîchies", async () => {
+    h.affecterDeForce.mockResolvedValue({ ok: true, presentationId: "p1", prenom: "Marie" });
+    const r = await affecterDeForceAction(initial, formulaire());
+    expect(r).toEqual({ etat: "ok", message: "Entreprise attribuée à Marie." });
+    const chemins = h.revalidatePath.mock.calls.map((c) => String(c[0]));
+    expect(chemins.some((c) => c.endsWith("/apporteurs"))).toBe(true);
+    expect(chemins.some((c) => c.endsWith(`/apporteurs/${APP}`))).toBe(true);
+  });
+  it("double envoi : « C'est déjà fait. » en succès", async () => {
+    h.affecterDeForce.mockResolvedValue({ ok: true, presentationId: "p1", dejaFait: true });
+    expect(await affecterDeForceAction(initial, formulaire({ demandeId: DEM }))).toEqual({
+      etat: "ok",
+      message: "C'est déjà fait.",
+    });
+  });
+  it("la confirmation « même entreprise » : transmise seulement si la case est cochée", async () => {
+    await affecterDeForceAction(initial, formulaire());
+    expect(h.affecterDeForce.mock.calls[0]![0]).toMatchObject({ confirmeMemeEntreprise: false });
+    await affecterDeForceAction(initial, formulaire({ confirmeMemeEntreprise: "oui" }));
+    expect(h.affecterDeForce.mock.calls[1]![0]).toMatchObject({ confirmeMemeEntreprise: true });
+  });
+  it("la confirmation « option d'un autre » : transmise seulement si le champ vaut « oui »", async () => {
+    await affecterDeForceAction(initial, formulaire());
+    expect(h.affecterDeForce.mock.calls[0]![0]).toMatchObject({ confirmeAutreOption: false });
+    await affecterDeForceAction(initial, formulaire({ confirmeAutreOption: "oui" }));
+    expect(h.affecterDeForce.mock.calls[1]![0]).toMatchObject({ confirmeAutreOption: true });
+  });
+  it("le code du refus remonte au formulaire", async () => {
+    h.affecterDeForce.mockResolvedValue({
+      ok: false,
+      message: "m",
+      code: "confirmation_meme_entreprise",
+    });
+    expect(await affecterDeForceAction(initial, formulaire())).toEqual({
+      etat: "erreur",
+      message: "m",
+      code: "confirmation_meme_entreprise",
+    });
+  });
+  it("administrateur simple : message dédié, rien n'est appelé", async () => {
+    connecteComme("admin");
+    expect(await affecterDeForceAction(initial, formulaire())).toEqual({
+      etat: "erreur",
+      message: "Seul le super administrateur peut attribuer une entreprise.",
+    });
+    expect(h.affecterDeForce).not.toHaveBeenCalled();
+  });
   it("panne inattendue : message neutre, remonté à Sentry", async () => {
     h.affecterDeForce.mockRejectedValue(new Error("boom"));
     const r = await affecterDeForceAction(initial, formulaire());
