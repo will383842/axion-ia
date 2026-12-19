@@ -120,3 +120,65 @@ describe("confirmation", () => {
     expect(arg.where.status).toBe("active");
   });
 });
+
+describe("confirmation à zéro ligne écrite", () => {
+  it("rend le message de rechargement", async () => {
+    const { secret } = generate2FASecret("a@example.com");
+    h.prisma.adminUser.findUnique.mockResolvedValue({
+      status: "active",
+      twoFactorEnabled: false,
+      twoFactorSecret: chiffrerSecret2FA(ID, secret),
+    });
+    h.prisma.adminUser.updateMany.mockResolvedValue({ count: 0 });
+    const f = new FormData();
+    f.set("code", current2FACode(secret));
+    const { setup2FAConfirmAction } = await import("../actions");
+    const res = await setup2FAConfirmAction({ ok: false, error: "" }, f);
+    expect(res).toEqual({ ok: false, error: "État du compte modifié, rechargez la page." });
+    expect(h.prisma.activityLog.create).not.toHaveBeenCalled();
+  });
+});
+
+describe("désactivation", () => {
+  async function appel(secretChiffre: string | null, extra: object = {}) {
+    h.prisma.adminUser.findUnique.mockResolvedValue({
+      passwordHash: "x",
+      role: "admin",
+      status: "active",
+      twoFactorEnabled: true,
+      twoFactorSecret: secretChiffre,
+      ...extra,
+    });
+    const f = new FormData();
+    f.set("password", "motdepasse-long-12");
+    f.set("code", current2FACode(SECRET));
+    const { disable2FAAction } = await import("../actions");
+    return disable2FAAction({ ok: false, error: "" }, f);
+  }
+  const SECRET = generate2FASecret("a@example.com").secret;
+
+  it("l'écriture est conditionnée au compte actif, à la 2FA active et au secret lu", async () => {
+    const chiffre = chiffrerSecret2FA(ID, SECRET);
+    expect(await appel(chiffre)).toEqual({ ok: true });
+    const arg = h.prisma.adminUser.updateMany.mock.calls[0]?.[0] as { where: object };
+    expect(arg.where).toEqual({
+      id: ID,
+      status: "active",
+      twoFactorEnabled: true,
+      twoFactorSecret: chiffre,
+    });
+  });
+
+  it("zéro ligne écrite : refus, rien de journalisé", async () => {
+    h.prisma.adminUser.updateMany.mockResolvedValue({ count: 0 });
+    const res = await appel(chiffrerSecret2FA(ID, SECRET));
+    expect(res).toEqual({ ok: false, error: "État du compte modifié, rechargez la page." });
+    expect(h.prisma.activityLog.create).not.toHaveBeenCalled();
+  });
+
+  it("compte non actif : refus, sans écrire", async () => {
+    const res = await appel(chiffrerSecret2FA(ID, SECRET), { status: "suspended" });
+    expect(res.ok).toBe(false);
+    expect(h.prisma.adminUser.updateMany).not.toHaveBeenCalled();
+  });
+});

@@ -146,9 +146,10 @@ export async function appliquer(
 }
 
 /** Le seul code de l'erreur (jamais son message complet) ; « inconnu » à défaut. */
-function codeErreur(err: unknown): string {
-  const code = (err as { code?: unknown } | null)?.code;
-  return typeof code === "string" && code !== "" ? code : "inconnu";
+export function codeErreur(err: unknown): string {
+  const e = err as { code?: unknown; errorCode?: unknown } | null;
+  for (const c of [e?.code, e?.errorCode]) if (typeof c === "string" && c !== "") return c;
+  return "inconnu";
 }
 
 /**

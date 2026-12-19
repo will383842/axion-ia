@@ -26,6 +26,8 @@ import { getClientIp } from "@/lib/client-ip";
 import { signInSchema, setup2FASchema, disable2FASchema } from "@/lib/schemas/auth";
 import { adminPath } from "@/lib/admin-path";
 
+const MSG_ETAT_MODIFIE = "État du compte modifié, rechargez la page.";
+
 // ============================================================
 // signInAction — login email + password + (optionnel) TOTP
 // ============================================================
@@ -313,12 +315,7 @@ export async function setup2FAConfirmAction(
     });
     return true;
   });
-  if (!active) {
-    return {
-      ok: false,
-      error: "La double authentification est déjà activée. Rechargez la page.",
-    };
-  }
+  if (!active) return { ok: false, error: MSG_ETAT_MODIFIE };
 
   return { ok: true };
 }
@@ -344,9 +341,18 @@ export async function disable2FAAction(
 
   const user = await prisma.adminUser.findUnique({
     where: { id: session.user.id },
-    select: { passwordHash: true, twoFactorSecret: true, role: true },
+    select: {
+      passwordHash: true,
+      twoFactorSecret: true,
+      twoFactorEnabled: true,
+      status: true,
+      role: true,
+    },
   });
-  if (!user?.twoFactorSecret) return { ok: false, error: "2FA non activée." };
+  if (!user || user.status !== "active") return { ok: false, error: MSG_ETAT_MODIFIE };
+  if (!user.twoFactorSecret || !user.twoFactorEnabled) {
+    return { ok: false, error: "2FA non activée." };
+  }
 
   // Sprint Notif Infra fix 2026-05-27 — Will a désactivé l'enforcement 2FA
   // role-based. Tout admin peut désactiver sa propre 2FA s'il l'avait activée.
@@ -361,23 +367,24 @@ export async function disable2FAAction(
   // Sprint 15 fix Fork 3 W5-3 : update + log atomic — avant: 2 statements
   // separes, crash entre = 2FA disabled sans audit trace.
   const ip = await getClientIp();
-  await prisma.$transaction([
-    prisma.adminUser.update({
-      where: { id: session.user.id },
-      data: {
-        twoFactorEnabled: false,
-        twoFactorVerified: false,
-        twoFactorSecret: null,
+  const adminUserId = session.user.id;
+  const desactive = await prisma.$transaction(async (tx) => {
+    const ecrit = await tx.adminUser.updateMany({
+      where: {
+        id: adminUserId,
+        status: "active",
+        twoFactorEnabled: true,
+        twoFactorSecret: user.twoFactorSecret,
       },
-    }),
-    prisma.activityLog.create({
-      data: {
-        adminUserId: session.user.id,
-        action: "auth.2fa.disabled",
-        ipAddress: ip,
-      },
-    }),
-  ]);
+      data: { twoFactorEnabled: false, twoFactorVerified: false, twoFactorSecret: null },
+    });
+    if (ecrit.count === 0) return false;
+    await tx.activityLog.create({
+      data: { adminUserId, action: "auth.2fa.disabled", ipAddress: ip },
+    });
+    return true;
+  });
+  if (!desactive) return { ok: false, error: MSG_ETAT_MODIFIE };
 
   return { ok: true };
 }

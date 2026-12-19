@@ -198,7 +198,7 @@ describe("confirmation : activation", () => {
     ]);
     expect([a.ok, b.ok].filter(Boolean)).toHaveLength(1);
     const refus = [a, b].find((r) => !r.ok);
-    expect(refus && !refus.ok && refus.error).toContain("déjà activée");
+    expect(refus && !refus.ok && refus.error).toContain("État du compte modifié");
     expect(h.prisma.activityLog.create).toHaveBeenCalledTimes(1);
   });
 

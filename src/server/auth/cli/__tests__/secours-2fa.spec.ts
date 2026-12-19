@@ -7,6 +7,7 @@ import {
   CODES_SORTIE,
   aBlanc,
   appliquer,
+  codeErreur,
   etat,
   etatCompte,
   lireArguments,
@@ -164,6 +165,15 @@ describe("secours-2fa — logique", () => {
     const texte = r.lignes.join("\n");
     expect(texte).not.toContain("journal indisponible");
     expect(texte).toContain("Détail : inconnu");
+  });
+
+  it("le vrai code de l'erreur est lu, sous `code` comme sous `errorCode`", () => {
+    expect(codeErreur(Object.assign(new Error("message long"), { code: "P2002" }))).toBe("P2002");
+    expect(codeErreur(Object.assign(new Error("message long"), { errorCode: "P1001" }))).toBe(
+      "P1001",
+    );
+    expect(codeErreur(new Error("message long"))).toBe("inconnu");
+    expect(codeErreur(null)).toBe("inconnu");
   });
 
   it("lecture des arguments", () => {
