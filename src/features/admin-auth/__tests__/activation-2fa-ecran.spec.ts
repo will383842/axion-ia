@@ -46,6 +46,7 @@ beforeEach(() => {
   h.limite.mockResolvedValue({ allowed: true, panne: false });
   h.prisma.adminUser.findUnique.mockImplementation(async () => ({
     email: "admin@example.com",
+    status: "active",
     twoFactorEnabled: h.base.enabled,
     twoFactorSecret: h.base.secret,
   }));

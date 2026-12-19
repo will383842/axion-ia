@@ -192,9 +192,10 @@ export async function setup2FAStartAction(): Promise<Setup2FAStartState> {
   const result = await prisma.$transaction(async (tx) => {
     const user = await tx.adminUser.findUnique({
       where: { id: adminUserId },
-      select: { email: true, twoFactorEnabled: true, twoFactorSecret: true },
+      select: { email: true, status: true, twoFactorEnabled: true, twoFactorSecret: true },
     });
-    if (!user) return { ok: false as const, error: "Utilisateur introuvable." };
+    if (!user || user.status !== "active")
+      return { ok: false as const, error: "Utilisateur introuvable." };
     if (user.twoFactorEnabled) return { ok: false as const, error: "2FA déjà activée." };
 
     let secret = lireSecret2FA(adminUserId, user.twoFactorSecret);
@@ -203,6 +204,7 @@ export async function setup2FAStartAction(): Promise<Setup2FAStartState> {
       const ecrit = await tx.adminUser.updateMany({
         where: {
           id: adminUserId,
+          status: "active",
           twoFactorEnabled: false,
           twoFactorSecret: user.twoFactorSecret ?? null,
         },
@@ -210,8 +212,9 @@ export async function setup2FAStartAction(): Promise<Setup2FAStartState> {
       });
       const relu = await tx.adminUser.findUnique({
         where: { id: adminUserId },
-        select: { twoFactorSecret: true },
+        select: { twoFactorSecret: true, twoFactorEnabled: true },
       });
+      if (relu?.twoFactorEnabled) return { ok: false as const, error: "2FA déjà activée." };
       secret = lireSecret2FA(adminUserId, relu?.twoFactorSecret);
       if (!secret) return { ok: false as const, error: "Préparation impossible, réessayez." };
       if (ecrit.count > 0 && secret === neuf) {
@@ -267,9 +270,10 @@ export async function setup2FAConfirmAction(
 
   const user = await prisma.adminUser.findUnique({
     where: { id: session.user.id },
-    select: { twoFactorSecret: true, twoFactorEnabled: true },
+    select: { twoFactorSecret: true, twoFactorEnabled: true, status: true },
   });
-  if (!user?.twoFactorSecret)
+  if (!user || user.status !== "active") return { ok: false, error: "Utilisateur introuvable." };
+  if (!user.twoFactorSecret)
     return {
       ok: false,
       error: "Ouvrez d'abord la page d'activation pour obtenir votre code QR, puis réessayez.",
@@ -291,7 +295,12 @@ export async function setup2FAConfirmAction(
   const ip = await getClientIp();
   const active = await prisma.$transaction(async (tx) => {
     const ecrit = await tx.adminUser.updateMany({
-      where: { id: adminUserId, twoFactorEnabled: false, twoFactorSecret: user.twoFactorSecret },
+      where: {
+        id: adminUserId,
+        status: "active",
+        twoFactorEnabled: false,
+        twoFactorSecret: user.twoFactorSecret,
+      },
       data: {
         twoFactorEnabled: true,
         twoFactorVerified: true,

@@ -158,6 +158,14 @@ describe("secours-2fa — logique", () => {
     expect(f.comptes[0]!.twoFactorSecret).toBe("SECRET");
   });
 
+  it("échec du journal : seul le code de l'erreur est affiché, jamais son message", async () => {
+    const f = faux({ journalEchoue: true });
+    const r = await appliquer(f.db, "a@example.test", "a@example.test");
+    const texte = r.lignes.join("\n");
+    expect(texte).not.toContain("journal indisponible");
+    expect(texte).toContain("Détail : inconnu");
+  });
+
   it("lecture des arguments", () => {
     expect(lireArguments(["--appliquer"])).toHaveProperty("erreur");
     expect(lireArguments([])).toHaveProperty("erreur");

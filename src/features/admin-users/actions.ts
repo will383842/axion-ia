@@ -31,6 +31,13 @@ async function requireSuperAdmin() {
   if (!session?.user?.id) throw new Error("unauthorized");
   const role = (session.user as { role?: string }).role;
   if (role !== "super_admin") throw new Error("forbidden");
+  // Rôle et statut relus en base au moment d'écrire (la session peut dater).
+  const compte = await prisma.adminUser.findUnique({
+    where: { id: session.user.id },
+    select: { role: true, status: true },
+  });
+  if (!compte) throw new Error("unauthorized");
+  if (compte.role !== "super_admin" || compte.status !== "active") throw new Error("forbidden");
   return { userId: session.user.id, role };
 }
 async function requireAdminRead() {
