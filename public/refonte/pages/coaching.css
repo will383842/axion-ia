@@ -921,3 +921,87 @@
     width: 100%;
   }
 }
+
+/* ===== Passe téléphone des maquettes du 19/12 : repliables natifs (<details class="tel-pli">), sans JavaScript ===== */
+.p27 details.tel-pli {
+  margin-top: var(--s-2);
+}
+.p27 details.tel-pli > summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: 48px;
+  padding-inline: var(--s-5);
+  border: 2px solid currentColor;
+  border-radius: 999px;
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none;
+}
+.p27 details.tel-pli > summary::-webkit-details-marker {
+  display: none;
+}
+.p27 details.tel-pli[open] > summary {
+  margin-bottom: var(--s-2);
+}
+.p27 .cch-qs details.tel-pli {
+  margin-top: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+.p27 .cch-qs details.tel-pli > summary {
+  color: var(--color-terracotta-deep);
+}
+.p27 .cch-qs details.tel-pli > details {
+  margin-top: var(--s-1);
+}
+@media (min-width: 600px) {
+  @supports selector(::details-content) {
+    .p27 details.tel-pli {
+      margin-top: 0;
+    }
+    .p27 details.tel-pli > summary {
+      display: none;
+    }
+    .p27 details.tel-pli::details-content {
+      content-visibility: visible;
+      display: grid;
+      gap: var(--s-1);
+    }
+    .p27 .cch-qs details.tel-pli > details {
+      margin-top: 0;
+    }
+  }
+}
+
+/* Téléphone (maquette du 19/12) : les quatre temps en cartes qui défilent, comme `.etapes.tel-c` de la maquette */
+@media (max-width: 599px) {
+  .p27 .cch-etapes {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 12px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    margin-inline: calc(-1 * var(--pad-h, 16px));
+    padding: 6px var(--pad-h, 16px) 14px;
+    scrollbar-width: none;
+  }
+  .p27 .cch-etapes::-webkit-scrollbar {
+    display: none;
+  }
+  .p27 .cch-etapes > .cch-etape {
+    flex: 0 0 80%;
+    min-width: 0;
+    scroll-snap-align: center;
+    padding: var(--s-3);
+    background: var(--color-paper);
+    border: 1px solid var(--cch-trait);
+    border-radius: var(--radius-card);
+  }
+  .p27 .cch-etape::before {
+    display: none;
+  }
+}

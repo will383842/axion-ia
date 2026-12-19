@@ -5,7 +5,7 @@
  * La carte de France est le composant existant du site (`CarteHub`), alimenté par la source unique
  * `lireCarteCollaborateurs()` : membres publiés seulement, jamais un prénom ni une ville écrits ici.
  * CSS : `public/refonte/pages/coaching.css` (fichier statique, sous `.p27`), lié par `FeuillePage2027`.
- * Au téléphone : cartes qui défilent (scroll-snap, CSS seul). FAQ : les huit questions, repliées (maquette du 19/12).
+ * Au téléphone : cartes qui défilent (scroll-snap, CSS seul). FAQ : les huit questions dans le HTML, trois visibles puis « Plus de questions » au téléphone (maquette du 19/12).
  */
 import Image from "next/image";
 import Link from "next/link";
@@ -14,6 +14,7 @@ import type { ReactNode } from "react";
 import { CarteHub } from "@/components/equipe/hub-maquette/CarteHub";
 import { HubShell } from "@/components/equipe/hub-maquette/HubShell";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
+import { PliTel, QUESTIONS_VISIBLES_TEL } from "@/components/pages-2027/offres/PliTel";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
@@ -348,9 +349,14 @@ export async function CorpsCoaching2027() {
             </p>
           </div>
           <div className="cch-qs">
-            {FAQ_VISIBLES.map((q) => (
+            {FAQ_VISIBLES.slice(0, QUESTIONS_VISIBLES_TEL).map((q) => (
               <QuestionFaq key={q.q} q={q} />
             ))}
+            <PliTel>
+              {FAQ_VISIBLES.slice(QUESTIONS_VISIBLES_TEL).map((q) => (
+                <QuestionFaq key={q.q} q={q} />
+              ))}
+            </PliTel>
           </div>
         </div>
       </Section>

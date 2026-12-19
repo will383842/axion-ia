@@ -146,3 +146,41 @@
     justify-content: center;
   }
 }
+
+/* Téléphone (maquettes du 19/12) : texte courant à 16 px, phrase d'appui à 16 px, micro-ligne du bouton hors écran (dans le HTML) */
+@media (max-width: 599px) {
+  .p27 {
+    --fs-body: 1rem;
+  }
+  .p27 .cr-hero {
+    padding-bottom: 36px;
+  }
+  .p27 section.p27-sec {
+    padding-block: 40px;
+  }
+  .p27 .cr-hero .cr-coche {
+    margin-block: var(--s-2);
+  }
+  .p27 .cr-hero .cr-appui {
+    font-size: 1rem;
+    max-width: none;
+    margin-top: var(--s-2);
+  }
+  .p27 .cr-hero .cr-frise {
+    margin-top: var(--s-2);
+  }
+  .p27 .cr-hero .cr-presse {
+    margin-top: var(--s-3);
+  }
+  .p27 .cr-hero .cr-presse .p27-micro {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+}

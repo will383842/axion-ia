@@ -201,7 +201,8 @@ describe("rendu du corps", () => {
     expect(html).not.toContain("Un expert, vous");
     expect(html).toContain("/refonte/pages/coaching/nuit-d.svg");
     expect(html).toContain("/refonte/pages/coaching/nuit-m.svg");
-    expect(html).not.toContain("Plus de questions");
+    expect(html).toContain("Plus de questions");
+    expect(html.match(/<details name="faq-coaching"/g)).toHaveLength(8);
     expect(html).not.toMatch(/<details[^>]*\sopen/);
     expect(html).toContain("Vos questions sur le Coaching");
     expect(html).toContain('dateTime="2026-12-19"');
