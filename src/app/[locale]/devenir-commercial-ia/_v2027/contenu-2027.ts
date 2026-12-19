@@ -29,7 +29,7 @@ export const COMMISSION = c.commission;
 
 export const TITRE_META = "Devenir collaborateur : apporteur d’affaires | Axion-IA.com";
 export const DESCRIPTION_META = COMMISSION_VISIBLE
-  ? `Présentez des entreprises à Axion-IA.com : ${COMMISSION} HT par Journée IA payée, une page web à votre nom, des primes et un espace personnel.`
+  ? `Présentez des entreprises à Axion-IA.com : ${COMMISSION} HT sur chaque Journée IA payée, une page web à votre nom, des primes et un espace personnel.`
   : "Présentez des entreprises à Axion-IA.com : une commission sur chaque Journée IA payée, une page web à votre nom, des primes et un espace personnel.";
 
 export const FIL = [
@@ -40,7 +40,7 @@ export const FIL = [
 export const SURTITRE = "Apporteurs d’affaires";
 export const H1: TexteAccent = { avant: "Présentez. ", accent: "Soyez payé." };
 export const HERO = {
-  court: "Par Journée IA payée.",
+  court: "Sur chaque Journée IA payée.",
   long: "Pour chaque Journée IA vendue à une entreprise que vous présentez, une fois le client payé.",
   /** Sans montant public : phrase de repli (interrupteur R7 éteint). */
   sansMontant: "Une commission sur chaque Journée IA payée, détaillée dans votre contrat.",
@@ -117,7 +117,7 @@ export const LIENS = {
 
 export const COMMISSIONS = {
   titre: { avant: "Votre ", accent: "commission" } as TexteAccent,
-  libelle: "par Journée IA payée",
+  libelle: "sur chaque Journée IA payée",
   /** Rappel de prudence repris du balisage JobPosting (texte visible = texte balisé). */
   regle:
     "Elle vous est due quand l’entreprise a réglé sa facture ; elle est réduite au prorata en cas de remise et reprise en cas d’avoir.",
@@ -162,7 +162,7 @@ export const FAQ: ReadonlyArray<QuestionApporteur> = [
   {
     q: "Combien puis-je gagner ?",
     r: COMMISSION_VISIBLE
-      ? `À titre indicatif, ${COMMISSION} HT par Journée IA payée, selon le contrat, plus les primes décrites sur cette page. Cela dépend des entreprises que vous présentez et de celles qui signent : sans exclusivité, sans frais d’entrée, à votre rythme. Aucun revenu n’est promis.`
+      ? `À titre indicatif, ${COMMISSION} HT sur chaque Journée IA payée, selon le contrat, plus les primes décrites sur cette page. Cela dépend des entreprises que vous présentez et de celles qui signent : sans exclusivité, sans frais d’entrée, à votre rythme. Aucun revenu n’est promis.`
       : "Une commission sur chaque Journée IA payée, détaillée dans votre contrat, plus les primes décrites sur cette page. Cela dépend des entreprises que vous présentez et de celles qui signent : sans exclusivité, sans frais d’entrée, à votre rythme. Aucun revenu n’est promis.",
   },
   {
