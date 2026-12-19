@@ -933,6 +933,7 @@ async function processJobInterne(
       const selected = await selectKeywordRich({
         vertical: campaignSector,
         contentType,
+        jobId: dbJob.id,
         ...(cityRef ? { city: cityRef } : {}),
         ...(dbJob.campaignId ? { campaignId: dbJob.campaignId } : {}),
         ...(typeof slotSeed === "number" ? { rotationSeed: slotSeed } : {}),
