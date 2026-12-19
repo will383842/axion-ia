@@ -114,6 +114,11 @@ vi.mock("../commissions", () => ({
   piecesVigilanceValides: vi.fn(async () => true),
   statutApresVigilance: vi.fn(async () => ({ statut: "due", demander: false })),
 }));
+// L'examen de l'appel d'origine a ses propres tests (Postgres réel) : ici les tables de l'examen sont « absentes ».
+vi.mock("../examen-commission", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../examen-commission")>()),
+  examenDisponible: vi.fn(async () => false),
+}));
 vi.mock("@/lib/prisma", () => {
   // SIREN de l'apporteur LU EN BASE : valeur fixe, suite de valeurs (une par lecture), ou panne après n lectures.
   const lireSiren = (id: string): string | null => {

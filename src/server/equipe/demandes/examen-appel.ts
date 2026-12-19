@@ -10,8 +10,11 @@
  * `controle_at` et `controle_par` : la date d'ouverture reste donc dans TeamMemberEvent (date, identifiants, codes) ;
  * le motif d'ouverture reste dans le texte chiffré, où celui de clôture s'ajoute à la suite.
  *
- * AUCUNE décision automatique, aucun compteur ni statistique par apporteur, aucun e-mail, aucun effet sur une
- * commission. Aucun `delete`. Une ligne remplacée par une correction n'est pas examinable.
+ * AUCUNE décision automatique, aucun compteur ni statistique par apporteur, aucun e-mail. Suites sur la commission
+ * (`appel-non-retenu.ts`, après la transaction) : « ne pas retenir » passe la présentation née de l'appel à « dementie »
+ * dans la MÊME transaction, puis applique ses suites (rejouables au passage quotidien) ; l'ouverture ne touche rien,
+ * elle alerte seulement si une commission liée est déjà versée. Aucun `delete`. Une ligne remplacée par une
+ * correction n'est pas examinable.
  */
 import { z } from "zod";
 
@@ -77,14 +80,28 @@ export interface SessionExamen {
 interface LigneExamen {
   id: string;
   demandeId: string;
+  declareAt: Date;
   controle: string;
   controleAt: Date | null;
   controleMotif: string | null;
 }
+interface DemandeExamen {
+  memberId: string;
+  regime: string;
+  presentationId: string | null;
+  appelContactId: string | null;
+}
 export interface TxExamen {
   $queryRaw(...a: unknown[]): Promise<unknown>;
   teamMemberDemande: {
-    findUnique(a: Record<string, unknown>): Promise<{ memberId: string } | null>;
+    findUnique(a: Record<string, unknown>): Promise<DemandeExamen | null>;
+  };
+  presentationEntreprise: {
+    findUnique(a: Record<string, unknown>): Promise<{ recueAt: Date } | null>;
+    updateMany(a: Record<string, unknown>): Promise<{ count: number }>;
+  };
+  apporteurAffectationForcee: {
+    findFirst(a: Record<string, unknown>): Promise<{ presentationId: string } | null>;
   };
   teamMemberDemandeAppel: {
     findUnique(a: Record<string, unknown>): Promise<LigneExamen | null>;
@@ -107,6 +124,14 @@ export interface DepsExamen {
   /** Éteint par défaut : `equipe.console_appels` est passé par dépendance. */
   readonly interrupteur: () => Promise<boolean>;
   readonly db: DbExamen;
+  /**
+   * Suites sur la commission, APRÈS la transaction et la trace. Facultatives : sans elles, l'examen s'écrit seul
+   * (les suites sont rejouées par le passage quotidien). Une panne ne défait jamais l'examen.
+   */
+  readonly suites?: {
+    readonly apresOuverture?: (presentationId: string) => Promise<unknown>;
+    readonly apresNonRetenu?: (presentationId: string) => Promise<unknown>;
+  };
   readonly revalider: (chemins: readonly string[]) => void;
   readonly maintenant: () => Date;
 }
@@ -119,6 +144,13 @@ export function depsExamenParDefaut(
   return {
     interrupteur: interrupteurExamenEteint,
     db: prisma as unknown as DbExamen,
+    suites: {
+      // Importé à l'appel : le module des suites tire la facturation, qu'une page d'examen ne charge pas au démarrage.
+      apresOuverture: async (id) =>
+        (await import("@/features/apporteurs-reseau/appel-non-retenu")).alerterSiDejaVerse(id),
+      apresNonRetenu: async (id) =>
+        (await import("@/features/apporteurs-reseau/appel-non-retenu")).appliquerAppelNonRetenu(id),
+    },
     maintenant: () => new Date(),
     ...extra,
   };
@@ -187,15 +219,42 @@ async function acces(d: DepsExamen): Promise<{ s: SessionExamen } | { r: Resulta
   return ouvert ? { s } : { r: refus("interrupteur_eteint") };
 }
 
-/** Le verrou de la demande : PREMIÈRE requête de la transaction. Rend l'identifiant du membre pour la trace. */
-async function verrouillerDemande(tx: TxExamen, demandeId: string): Promise<string> {
+/** Le verrou de la demande : PREMIÈRE requête de la transaction. Rend la demande (membre pour la trace, lien vers la présentation). */
+async function verrouillerDemande(tx: TxExamen, demandeId: string): Promise<DemandeExamen> {
   await tx.$queryRaw`SELECT id FROM team_member_demandes WHERE id = ${demandeId}::uuid FOR UPDATE`;
   const dem = await tx.teamMemberDemande.findUnique({
     where: { id: demandeId },
-    select: { memberId: true },
+    select: { memberId: true, regime: true, presentationId: true, appelContactId: true },
   });
   if (!dem) throw new Refus("introuvable");
-  return dem.memberId;
+  return dem;
+}
+
+/** Statuts d'une présentation que « ne pas retenir » fait passer à « dementie » (ceux du constat de manquement). */
+const STATUTS_DEMENTIBLES = ["reservee", "confirmee", "terminee"];
+
+/**
+ * La présentation NÉE de cet appel, par la règle exacte d'`examen-commission.ts` : la demande est de régime `appel_v4`,
+ * sa ligne `appelContactId` est celle examinée, la présentation a été reçue à la date de déclaration de la ligne et n'a
+ * pas d'affectation forcée. Sinon `null` : rien d'autre n'est jamais touché. Lu sous le verrou de la demande.
+ */
+async function presentationNeeDeLAppel(
+  tx: TxExamen,
+  dem: DemandeExamen,
+  ligne: LigneExamen,
+): Promise<string | null> {
+  if (dem.regime !== "appel_v4" || !dem.presentationId || dem.appelContactId !== ligne.id)
+    return null;
+  const p = await tx.presentationEntreprise.findUnique({
+    where: { id: dem.presentationId },
+    select: { recueAt: true },
+  });
+  if (!p || p.recueAt.getTime() !== ligne.declareAt.getTime()) return null;
+  const forcee = await tx.apporteurAffectationForcee.findFirst({
+    where: { presentationId: dem.presentationId },
+    select: { presentationId: true },
+  });
+  return forcee ? null : dem.presentationId;
 }
 
 /** La ligne, sa demande, son remplacement éventuel et la dernière ligne vue : tout relu sous le verrou. */
@@ -205,7 +264,14 @@ async function lireLigne(
 ) {
   const ligne = await tx.teamMemberDemandeAppel.findUnique({
     where: { id: e.ligneId },
-    select: { id: true, demandeId: true, controle: true, controleAt: true, controleMotif: true },
+    select: {
+      id: true,
+      demandeId: true,
+      declareAt: true,
+      controle: true,
+      controleAt: true,
+      controleMotif: true,
+    },
   });
   if (!ligne || ligne.demandeId !== e.demandeId) throw new Refus("introuvable");
   const derniere = await tx.teamMemberDemandeAppel.findFirst({
@@ -251,6 +317,23 @@ async function trace(
   }
 }
 
+/** Suite sur la commission, après la transaction : une panne est journalisée (code seul), l'examen reste écrit. */
+async function suite(
+  f: ((presentationId: string) => Promise<unknown>) | undefined,
+  presentationId: string,
+): Promise<void> {
+  if (!f) return;
+  try {
+    await f(presentationId);
+  } catch (err) {
+    const code =
+      (err as { code?: unknown } | null)?.code ?? (err instanceof Error ? err.name : "inconnu");
+    console.error("[examen-appel] suite sur la commission non faite", {
+      code: String(code).slice(0, 40),
+    });
+  }
+}
+
 const ETIQUETTE_OUVERTURE = "Ouverture : ";
 const ETIQUETTE_CLOTURE: Record<Decision, string> = {
   maintenir: "\nClôture (maintenu) : ",
@@ -270,10 +353,11 @@ export async function ouvrirExamen(
 
   let memberId: string;
   let ouvertAt: Date;
+  let presentationId: string | null;
   try {
     const sorti = await avecRelanceSerialisation(() =>
       d.db.$transaction(async (tx) => {
-        const membre = await verrouillerDemande(tx, e.demandeId);
+        const dem = await verrouillerDemande(tx, e.demandeId);
         const maintenant = d.maintenant(); // lue ICI : une relance relit l'heure
         const ligne = await lireLigne(tx, e);
         if (ligne.controle === CONTROLE_EN_EXAMEN) throw new Refus("deja_ouvert");
@@ -289,11 +373,16 @@ export async function ouvrirExamen(
           },
         });
         if (r.count !== 1) throw new Refus("deja_ouvert");
-        return { membre, maintenant };
+        return {
+          membre: dem.memberId,
+          maintenant,
+          presentationId: await presentationNeeDeLAppel(tx, dem, ligne),
+        };
       }, OPTIONS_SERIALIZABLE),
     );
     memberId = sorti.membre;
     ouvertAt = sorti.maintenant;
+    presentationId = sorti.presentationId;
   } catch (err) {
     return enRefus(err);
   }
@@ -303,6 +392,7 @@ export async function ouvrirExamen(
     controle: CONTROLE_EN_EXAMEN,
     ouvertLe: ouvertAt.toISOString(),
   });
+  if (presentationId) await suite(d.suites?.apresOuverture, presentationId);
   d.revalider(cheminsARafraichir(e.demandeId, adminPath));
   return { ok: true, message: "Examen ouvert.", ligneId: e.ligneId };
 }
@@ -322,10 +412,11 @@ export async function cloreExamen(
   let memberId: string;
   let ouvertAt: Date | null;
   let closAt: Date;
+  let presentationNonRetenue: string | null = null;
   try {
     const sorti = await avecRelanceSerialisation(() =>
       d.db.$transaction(async (tx) => {
-        const membre = await verrouillerDemande(tx, e.demandeId);
+        const dem = await verrouillerDemande(tx, e.demandeId);
         const maintenant = d.maintenant();
         const ligne = await lireLigne(tx, e);
         if (ligne.controle !== CONTROLE_EN_EXAMEN) {
@@ -348,12 +439,24 @@ export async function cloreExamen(
           },
         });
         if (r.count !== 1) throw new Refus("deja_clos");
-        return { membre, ouvertAt: ligne.controleAt, maintenant };
+        // « Ne pas retenir » : la présentation née de l'appel passe « dementie » dans CETTE transaction, sous le même
+        // verrou : aucun passage ne peut plus la voir protégée une fois la ligne non retenue.
+        let nee: string | null = null;
+        if (e.decision === "ne_pas_retenir") {
+          nee = await presentationNeeDeLAppel(tx, dem, ligne);
+          if (nee)
+            await tx.presentationEntreprise.updateMany({
+              where: { id: nee, statut: { in: STATUTS_DEMENTIBLES } },
+              data: { statut: "dementie" },
+            });
+        }
+        return { membre: dem.memberId, ouvertAt: ligne.controleAt, maintenant, nee };
       }, OPTIONS_SERIALIZABLE),
     );
     memberId = sorti.membre;
     ouvertAt = sorti.ouvertAt;
     closAt = sorti.maintenant;
+    presentationNonRetenue = sorti.nee;
   } catch (err) {
     return enRefus(err);
   }
@@ -365,6 +468,7 @@ export async function cloreExamen(
     ouvertLe: ouvertAt ? ouvertAt.toISOString() : null,
     closLe: closAt.toISOString(),
   });
+  if (presentationNonRetenue) await suite(d.suites?.apresNonRetenu, presentationNonRetenue);
   d.revalider(cheminsARafraichir(e.demandeId, adminPath));
   return {
     ok: true,

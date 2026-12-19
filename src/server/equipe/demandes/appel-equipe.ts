@@ -152,6 +152,8 @@ interface DemandeLue {
   issue: string;
   campagneExclueAt: Date | null;
   campagneExclueMotif: string | null;
+  /** La ligne que la demande retient comme contact : celle qu'un examen peut viser. */
+  appelContactId?: string | null;
 }
 interface LigneLue {
   id: string;
@@ -364,6 +366,7 @@ async function verrouiller(tx: TxAppel, demandeId: string): Promise<DemandeLue> 
       issue: true,
       campagneExclueAt: true,
       campagneExclueMotif: true,
+      appelContactId: true,
     },
   });
   if (!dem) throw new Refus("introuvable");
@@ -567,6 +570,15 @@ export async function corrigerLigne(
       if (!ancienne || ancienne.demandeId !== e.demandeId) throw new Refus("introuvable");
       if (ancienne.auteur !== "societe") throw new Refus("ligne_non_corrigeable");
       if (ancienne.controle === CONTROLE_EN_EXAMEN) throw new Refus("examen_en_cours");
+      // La ligne de contact de la demande est en examen : aucune correction n'est écrite pendant ce temps, quelle que
+      // soit la ligne visée (relue sous le verrou de la demande).
+      if (dem.appelContactId && dem.appelContactId !== idLigne.data) {
+        const contact = await tx.teamMemberDemandeAppel.findUnique({
+          where: { id: dem.appelContactId },
+          select: { id: true, demandeId: true, controle: true, controleAt: true, auteur: true },
+        });
+        if (contact?.controle === CONTROLE_EN_EXAMEN) throw new Refus("examen_en_cours");
+      }
       // Une ligne déjà examinée (non retenue, ou maintenue après examen) ne se corrige plus.
       if (ancienne.controle !== "coherent" || ancienne.controleAt != null)
         throw new Refus("examen_clos");
