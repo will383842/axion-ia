@@ -176,6 +176,14 @@ describe("secours-2fa — logique", () => {
     expect(codeErreur(null)).toBe("inconnu");
   });
 
+  it("la commande n'écrit jamais l'erreur elle-même : client sans journal, code seul", async () => {
+    const { readFileSync } = await import("node:fs");
+    const src = readFileSync(new URL("../secours-2fa.ts", import.meta.url), "utf8");
+    expect(src).toContain("new PrismaClient({ log: [] })");
+    expect(src).not.toMatch(/err instanceof Error \? err\.message/);
+    expect(src.match(/codeErreur\(err\)/g)?.length).toBeGreaterThanOrEqual(2);
+  });
+
   it("lecture des arguments", () => {
     expect(lireArguments(["--appliquer"])).toHaveProperty("erreur");
     expect(lireArguments([])).toHaveProperty("erreur");
