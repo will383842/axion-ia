@@ -18,6 +18,7 @@
 
 import { LectureBaseIndisponibleError } from "./lecture-indisponible";
 import { prisma } from "@/lib/prisma";
+import { sansSourceInterne } from "./sans-source-interne";
 import type { Prisma } from "../../../prisma/generated/client";
 
 const FR_LOCALE = "fr" as const;
@@ -161,7 +162,8 @@ export async function fetchPublicKbBySlug(slugFr: string): Promise<PublicKbDetai
       slug: translation.slug,
       title: translation.title,
       excerpt: translation.excerpt,
-      body: translation.body,
+      // F119 : pas de source interne affichée (ni dans Sources, ni dans le JSON-LD, ni en markdown).
+      body: sansSourceInterne(translation.body),
       type: String(translation.entry.type),
       publishedAt: translation.entry.publishedAt,
       updatedAt: translation.updatedAt,
