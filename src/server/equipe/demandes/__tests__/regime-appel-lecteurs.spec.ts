@@ -185,11 +185,60 @@ describe("file de la console et carte (5)", () => {
     expect(c.phase === "axion_maintenant" || c.phase === "alerte").toBe(true);
     expect(c.motif).toBe("Appel non pris");
   });
+  it("option échue mais appel pris : « Appel pas fait »", () => {
+    const c = construireCarte(
+      {
+        id: "d2",
+        entreprise: "X",
+        prenom: "Camille",
+        lieu: null,
+        recueAt: paris("2026-12-16T09:00"),
+        rappelSouhaite: true,
+        telephone: null,
+        emailNonRemis: false,
+        ligne: demande({
+          regime: "appel_v4",
+          appelJusquAt: paris("2026-12-16T10:00"),
+          appelPrisAt: paris("2026-12-16T09:30"),
+        }) as never,
+      },
+      NOW,
+    );
+    expect(c.motif).toBe("Appel pas fait");
+  });
+  it("régime inconnu : « Demande à traiter » ; garde_v3 inchangé", () => {
+    const base = {
+      id: "d3",
+      entreprise: "X",
+      prenom: "Camille",
+      lieu: null,
+      recueAt: paris("2026-12-10T09:00"),
+      rappelSouhaite: true,
+      telephone: null,
+      emailNonRemis: false,
+    };
+    const inconnu = construireCarte(
+      {
+        ...base,
+        ligne: demande({
+          regime: "regime_futur",
+          appelJusquAt: paris("2026-12-10T10:00"),
+        }) as never,
+      },
+      NOW,
+    );
+    expect(inconnu.motif).toBe("Demande à traiter");
+    const garde = construireCarte(
+      { ...base, ligne: demande({ regime: "garde_v3", repriseMotif: "will" }) as never },
+      NOW,
+    );
+    expect(garde.motif).toBe("Repris en main par vous");
+  });
   it("libellé de la console : pris sans contact, appel fait, sinon « à faire »", () => {
     const base = { rappelAxionAt: null, rappelAxionPar: null, rappelAxionIssue: null };
     expect(libelleRappel(base)).toBe("à faire");
     const pris = { ...base, appelPrisAt: paris("2026-12-16T11:00"), prenom: "Camille" };
-    expect(libelleRappel(pris)).toBe("Pris par Camille, appel pas encore fait");
+    expect(libelleRappel(pris)).toBe("pris par Camille, appel pas encore fait");
     expect(libelleRappel({ ...pris, rappelPersonneAt: paris("2026-12-16T12:30") })).toBe(
       "appel fait le 16/12 à 12 h 30",
     );

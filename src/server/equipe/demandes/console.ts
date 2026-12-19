@@ -168,7 +168,7 @@ export function libelleRappel(l: {
     if (!l.appelPrisAt) return "à faire";
     if (l.rappelPersonneAt)
       return `appel fait le ${jjmm(l.rappelPersonneAt)} à ${hhMm(l.rappelPersonneAt)}`;
-    return `Pris par ${l.prenom?.trim() || "la personne"}, appel pas encore fait`;
+    return `pris par ${l.prenom?.trim() || "la personne"}, appel pas encore fait`;
   }
   const fin = l.rappelAxionIssue === "joint" ? "joint" : "pas joint";
   return `fait le ${jjmm(l.rappelAxionAt)} à ${hhMm(l.rappelAxionAt)} par ${l.rappelAxionPar ?? "—"} — ${fin}`;

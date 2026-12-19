@@ -80,7 +80,8 @@ function jourRelatif(fin: Date, maintenant: Date): string | null {
 }
 
 function motifAxion(l: LigneRappel, e: EntreeCarte): string {
-  if (l.regime && l.regime !== "garde_v3") return "Appel non pris";
+  if (l.regime === "appel_v4") return l.appelPrisAt ? "Appel pas fait" : "Appel non pris";
+  if (l.regime && l.regime !== "garde_v3") return "Demande à traiter";
   if (l.repriseMotif === "will") return "Repris en main par vous";
   if (l.repriseMotif === "sans_fenetre" || !l.fenetreRappelFinAt) {
     return `${e.prenom} n'a pas reçu les coordonnées`;
