@@ -167,9 +167,12 @@ export async function enregistrerDemandePage(
   // Verdict n° 4 (point 1) : lecture du régime EN ERREUR = échec FERMÉ. On ne sait pas si le régime s'applique : on
   // l'écrit (la lecture de l'espace masque, `passerOrphelines` reprend la ligne). Si `poserGarde` conclut ensuite
   // « hors_regime », le régime est effacé (point 2). Jamais bloquant pour la demande.
+  // Seul « garde_v3 » écrit un régime ici : « appel_v4 » n'a pas d'écrivain dans ce lot (et `regimeDemande` ne le rend jamais).
   const suitLeRegime =
     motif === "avec_coordonnees" && siret !== null && membre.apporteurReseauId
-      ? await regimeDemande(membre.apporteurReseauId, maintenant).catch(() => true)
+      ? await regimeDemande(membre.apporteurReseauId, maintenant)
+          .then((r) => (r as unknown) === true || r === "garde_v3")
+          .catch(() => true)
       : false;
 
   try {
