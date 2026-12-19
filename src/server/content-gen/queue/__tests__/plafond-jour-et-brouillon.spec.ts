@@ -10,7 +10,14 @@ const { updateManyMock, queryRawMock } = vi.hoisted(() => ({
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     $queryRaw: queryRawMock,
-    contentGenJob: { updateMany: updateManyMock, update: vi.fn() },
+    contentGenJob: {
+      updateMany: updateManyMock,
+      update: vi.fn(),
+      // Relecture de l'annulation à la relance : un job échoué, pas annulé.
+      findUnique: vi.fn(async (a: { select?: { status?: boolean } }) =>
+        a.select?.status ? { status: "failed", errorMessage: null, inputPayload: {} } : null,
+      ),
+    },
     reviewQueue: { updateMany: vi.fn().mockResolvedValue({ count: 0 }) },
   },
 }));
