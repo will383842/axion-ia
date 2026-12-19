@@ -299,3 +299,92 @@ describe("13. figerPiecesManquantes : rattrapage idempotent", () => {
     expect(etat.pieces[0]).toMatchObject({ regimeTva: "assujetti", numeroTva: "FR00123456782" });
   });
 });
+
+describe("14. régime lu sur la pièce, jamais sur la fiche d'aujourd'hui", () => {
+  const PASSAGE_TVA = {
+    id: "chg-1",
+    apporteurId: "APP1",
+    regimeAvant: "franchise_293b",
+    numeroTvaAvant: null,
+    regimeTva: "assujetti" as const,
+    numeroTva: "FR00123456782",
+    effetAu: new Date(Date.UTC(2026, 10, 1, 12)),
+    saisiAt: new Date("2026-10-20T09:00:00Z"),
+    saisiPar: null,
+    annuleAt: null,
+  };
+  const SANS_LIGNE_FIGEE = (numero = "AXI-APP-2026-0007") =>
+    ligne("c1", "due", 50_000, {
+      autofactureNumero: numero,
+      autofactureEmiseAt: new Date("2026-10-01T09:00:00Z"),
+    });
+  const APRES_PASSAGE = new Date("2026-11-10T09:00:00Z");
+
+  it("client payé le 28 en franchise, passage à la TVA le 1er, émission le 2 : une seule pièce, à 20 %", async () => {
+    etat.apporteurs["APP1"] = FRANCHISE; // la fiche n'a pas encore basculé
+    etat.changements.push({ ...PASSAGE_TVA, saisiAt: new Date("2026-10-20T09:00:00Z") });
+    etat.lignes = [ligne("c1", "due", 50_000, { majAt: new Date("2026-10-28T10:00:00Z") })];
+    const f = await facturerApporteur("APP1", new Date("2026-11-02T10:00:00Z"));
+    expect(f).toMatchObject({ ok: true, totalCents: 60_000 });
+    expect(etat.pieces).toHaveLength(1);
+    expect(etat.pieces[0]).toMatchObject({
+      regimeTva: "assujetti",
+      totalHtCents: 50_000,
+      totalTvaCents: 10_000,
+      totalTtcCents: 60_000,
+    });
+  });
+
+  it("pièce de 500 € émise en franchise sans ligne figée, puis passage à la TVA : virement de 500 €, pas 600 €", async () => {
+    etat.apporteurs["APP1"] = ASSUJETTI;
+    etat.changements.push(PASSAGE_TVA);
+    etat.lignes = [SANS_LIGNE_FIGEE()];
+    const v = await marquerVerse("APP1", APRES_PASSAGE, "AXI-APP-2026-0007");
+    expect(v).toMatchObject({ ok: true, totalCents: 50_000 });
+    expect(etat.pieces).toHaveLength(1);
+    expect(etat.pieces[0]).toMatchObject({ regimeTva: "franchise_293b", origine: "rattrapage" });
+  });
+
+  it("liste à virer : sans ligne figée, le régime est celui du jour d'émission, et rien n'est écrit", async () => {
+    etat.apporteurs["APP1"] = ASSUJETTI;
+    etat.changements.push(PASSAGE_TVA);
+    etat.lignes = [SANS_LIGNE_FIGEE()];
+    expect((await lireVirementsAFaire()).map((v) => v.totalCents)).toEqual([50_000]);
+    expect(etat.pieces).toHaveLength(0);
+  });
+
+  it("même cas, régime illisible : virement refusé, statut inchangé", async () => {
+    etat.apporteurs["APP1"] = { regimeTva: null, numeroTva: null };
+    etat.lignes = [SANS_LIGNE_FIGEE()];
+    const v = await marquerVerse("APP1", APRES_PASSAGE, "AXI-APP-2026-0007");
+    expect(v.ok).toBe(false);
+    expect(v).toMatchObject({ message: expect.stringContaining("illisible") });
+    expect(etat.lignes[0]).toMatchObject({ statut: "due", verseeAt: null });
+    expect(etat.pieces).toHaveLength(0);
+  });
+
+  it("deux confirmations simultanées : une seule ligne figée, un seul virement confirmé", async () => {
+    etat.apporteurs["APP1"] = ASSUJETTI;
+    etat.changements.push(PASSAGE_TVA);
+    etat.lignes = [SANS_LIGNE_FIGEE()];
+    const r = await Promise.allSettled([
+      marquerVerse("APP1", APRES_PASSAGE, "AXI-APP-2026-0007"),
+      marquerVerse("APP1", APRES_PASSAGE, "AXI-APP-2026-0007"),
+    ]);
+    const confirmes = r.filter((x) => x.status === "fulfilled" && x.value.ok);
+    expect(confirmes).toHaveLength(1);
+    expect(etat.pieces).toHaveLength(1);
+    expect(etat.confirmations).toHaveLength(1);
+    expect(etat.lignes[0]).toMatchObject({ statut: "versee" });
+  });
+
+  it("table des pièces figées absente : comportement d'avant (la fiche), rien d'écrit", async () => {
+    etat.tables = false;
+    etat.apporteurs["APP1"] = ASSUJETTI;
+    etat.lignes = [SANS_LIGNE_FIGEE()];
+    expect((await lireVirementsAFaire()).map((v) => v.totalCents)).toEqual([60_000]);
+    const v = await marquerVerse("APP1", APRES_PASSAGE, "AXI-APP-2026-0007");
+    expect(v).toMatchObject({ ok: true, totalCents: 60_000 });
+    expect(etat.pieces).toHaveLength(0);
+  });
+});

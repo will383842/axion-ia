@@ -75,6 +75,7 @@ import { paiementIntegralLe } from "./paiement-integral";
 import { facturesClientDesLignes } from "./prime-challenge";
 import {
   figerPiece,
+  figerPiecesManquantes,
   piecesFigees,
   piecesFigeesDisponible,
   regimeApplicableAu,
@@ -799,6 +800,19 @@ async function signalerSoldeNegatif(
 }
 
 /**
+ * Le régime de TVA applicable AUJOURD'HUI (changement daté, sinon fiche) : celui de l'autofacture à
+ * émettre. Table des pièces figées absente : la fiche, exactement comme avant.
+ */
+async function regimeDuJourOuFiche(
+  apporteurId: string,
+  fiche: "assujetti" | "franchise_293b" | null,
+  maintenant: Date,
+): Promise<"assujetti" | "franchise_293b" | null> {
+  if (!(await piecesFigeesDisponible())) return fiche;
+  return (await regimeApplicableAu(apporteurId, jourParis(maintenant))).regimeTva;
+}
+
+/**
  * Fiche de l'apporteur incomplète pour l'autofacture : marque les commissions dues « en attente »
  * (motif + date du PREMIER blocage, jamais réécrite) et alerte une seule fois. Renvoie le message
  * à afficher, ou `null` quand rien ne manque.
@@ -814,7 +828,7 @@ async function mettreEnAttenteSiIncomplet(
   });
   if (!fiche) return null;
   const manques = donneesManquantesAutofacture({
-    regimeTva: fiche.regimeTva,
+    regimeTva: await regimeDuJourOuFiche(apporteurId, fiche.regimeTva, maintenant),
     siren: fiche.siren,
     adresse: decryptPii(fiche.adresse),
   });
@@ -1117,9 +1131,21 @@ export async function marquerVerse(
   }
   // Le régime de CHAQUE PIÈCE (figé à son émission) : le virement suit le PDF, jamais la fiche.
   // Sans pièce lue (table absente, pièce d'avant), repli sur la fiche : le comportement d'avant.
-  const regimes = await regimesDesPieces(
-    avant.flatMap((c) => [c.autofactureNumero, c.avoirNumero]).filter((n): n is string => !!n),
-  );
+  // Les pièces émises sans ligne figée (ancien worker) sont figées d'abord, au régime du JOUR
+  // D'ÉMISSION : le virement ne se règle jamais sur le régime d'aujourd'hui. Idempotent.
+  await figerPiecesManquantes(apporteurId);
+  const numerosDesPieces = avant
+    .flatMap((c) => [c.autofactureNumero, c.avoirNumero])
+    .filter((n): n is string => !!n);
+  const regimes = await regimesDesPieces(numerosDesPieces);
+  // Table présente mais régime d'une pièce toujours illisible : on ne devine pas, rien n'est écrit.
+  if ((await piecesFigeesDisponible()) && numerosDesPieces.some((n) => !regimes.has(n))) {
+    return {
+      ok: false,
+      message:
+        "Le régime de TVA d'une des pièces de ce virement est illisible : rien n'est confirmé. Vérifiez les pièces avant de recommencer.",
+    };
+  }
   const figees = await piecesFigees([...parFacture.keys()].filter((k) => k !== ""));
   let total = 0;
   for (const [k, lignes] of parFacture) {
@@ -1376,11 +1402,23 @@ export async function lireVirementsAFaire(): Promise<VirementAFaire[]> {
   const regimes = await regimesDesPieces(
     lignes.flatMap((l) => [l.autofactureNumero, l.avoirNumero]).filter((n): n is string => !!n),
   );
+  const tableLue = await piecesFigeesDisponible();
+  const duJour = new Map<string, "assujetti" | "franchise_293b" | null>();
   for (const [numero, ls] of parNumero) {
     const v = m.get(numero);
     if (v) v.paiementIntegralAt = await paiementIntegralLe(facturesClientDesLignes(ls));
     const fiche = ls[0]!.apporteur.regimeTva;
-    const regimeFacture = regimes.has(numero) ? regimes.get(numero)! : fiche;
+    let regimeFacture = regimes.has(numero) ? regimes.get(numero)! : fiche;
+    if (!regimes.has(numero) && tableLue && v) {
+      // Ligne figée manquante (affichage seulement, rien n'est écrit) : le régime du jour
+      // d'émission de la pièce, jamais celui de la fiche actuelle.
+      const jour = jourParis(v.emissionAt);
+      const cle = `${v.apporteurId}|${jour}`;
+      if (!duJour.has(cle)) {
+        duJour.set(cle, (await regimeApplicableAu(v.apporteurId, jour)).regimeTva);
+      }
+      regimeFacture = duJour.get(cle) ?? fiche;
+    }
     const p = aVirerPartielCents(
       {
         facture: regimeFacture,
