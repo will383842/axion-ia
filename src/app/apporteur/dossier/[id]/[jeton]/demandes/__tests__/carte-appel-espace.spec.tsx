@@ -175,7 +175,7 @@ describe.each(VUES)("carte appel dans la vue %s", (_nom, rendre) => {
     expect(h).toContain('name="prolongationsVues" value="0"');
   });
   it("essai : coordonnées toujours là, écrire au client proposé, un seul bouton plein", () => {
-    // L'heure du premier essai possible n'est pas lue en base : pas de second « J'ai essayé » (le serveur le refuserait aussi).
+    // Sans limite initiale lisible (ici aucune heure de réception ni limite posée), pas de second « J'ai essayé » : le serveur le refuserait aussi.
     const h = rendre(demande("essai"));
     expect(h).toContain(COORD.telephone);
     expect(h).toContain("Écrire au client");
@@ -226,5 +226,50 @@ describe("carte appel : lecture seule en console, ancien affichage sans demande 
       expect(h).not.toContain('name="cleEnvoi"');
       expect(rendre(explicite)).toBe(h);
     }
+  });
+});
+
+describe("clés d'envoi : une par formulaire", () => {
+  const apresLimite = (): DemandeEspace => {
+    const d = demande("essai");
+    return { ...d, appel: { ...d.appel!, finInitiale: heures(-2) } };
+  };
+  it("prise, contact, essai et message : quatre clés distinctes, jamais partagées entre formulaires", () => {
+    for (const rendre of [ancienne, (d: DemandeEspace) => v10(d)]) {
+      const cles = [
+        ...rendre(apresLimite()).matchAll(/name="cleEnvoi" value="([0-9a-f-]{36})"/g),
+      ].map((m) => m[1]!);
+      expect(cles.length).toBeGreaterThanOrEqual(3); // contact, essai, message
+      expect(new Set(cles).size).toBe(cles.length);
+    }
+  });
+  it("deux rendus d'une même carte ne réutilisent aucune clé", () => {
+    const lire = (h: string) =>
+      [...h.matchAll(/name="cleEnvoi" value="([0-9a-f-]{36})"/g)].map((m) => m[1]!);
+    const a = lire(ancienne(apresLimite()));
+    const b = lire(ancienne(apresLimite()));
+    expect(a.filter((c) => b.includes(c))).toEqual([]);
+  });
+});
+
+describe("en-tête de la rubrique avec une carte appel", () => {
+  const TEXTE_APPEL = "Appuyez sur « Je prends », puis appelez le client avant l'heure indiquée.";
+  const ANCIEN = "Vous pouvez rappeler le client vous-même";
+  it("carte active : une seule consigne, celle du bouton ; l'ancienne consigne contradictoire disparaît", () => {
+    for (const rendre of [ancienne, (d: DemandeEspace) => v10(d)]) {
+      const h = rendre(demande("offre"));
+      expect(h).toContain(TEXTE_APPEL);
+      expect(h).not.toContain(ANCIEN);
+    }
+  });
+  it("carte échue : aucune consigne « Je prends » ni ancienne consigne", () => {
+    for (const rendre of [ancienne, (d: DemandeEspace) => v10(d)]) {
+      const h = rendre(demande("echue"));
+      expect(h).not.toContain("Je prends");
+      expect(h).not.toContain(ANCIEN);
+    }
+  });
+  it("sans carte appel : l'en-tête habituel reste", () => {
+    expect(ancienne(demande("pris", null))).toContain(ANCIEN);
   });
 });

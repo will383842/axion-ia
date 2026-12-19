@@ -9,6 +9,8 @@ export const TEXTES_DEMANDES = {
   // Ancien régime (equipe.fenetre_rappel seul) : aucun bouton « Je prends cette demande ».
   enteteFenetre:
     "Vous pouvez rappeler le client vous-même jusqu'à l'heure indiquée sur la demande. Ensuite, Axion-IA.com s'en occupe.",
+  // Régime appel (carte « Je prends ») : remplace les deux autres, qui se contredisent avec le bouton.
+  enteteAppel: "Appuyez sur « Je prends », puis appelez le client avant l'heure indiquée.",
   // Régime offre de priorité (equipe.garde_demandes) : le bouton existe.
   enteteOffre:
     "Vous avez jusqu'à l'heure indiquée sur chaque demande pour la prendre : touchez « Je prends cette demande » et elle est pour vous. Après cette heure, Axion-IA.com s'en occupe.",

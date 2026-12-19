@@ -23,7 +23,7 @@ export function FeuilleContact({
   contactNom?: string | null | undefined;
 }) {
   return (
-    <Feuille titre={K.titre} ouverture={K.titre}>
+    <Feuille titre={K.titre} ouverture={K.titre} variante="large">
       <form action={action} className="grid gap-5">
         <Cachés demandeId={demandeId} cleEnvoi={cleEnvoi} dossier={dossier} />
         <Comment legende={K.comment} moyens={K.moyens} />

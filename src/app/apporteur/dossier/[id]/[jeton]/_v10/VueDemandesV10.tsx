@@ -7,6 +7,7 @@
 import type { DossierVue } from "@/features/apporteurs-reseau/donnees";
 import { etatRappel, type EtatRappel } from "@/lib/equipe/etat-rappel";
 
+import { enteteAppel } from "../demandes/appel/appel-vue";
 import type { ResultatLu } from "../demandes/appel/lecture-resultat";
 import { BoutonRappel } from "../demandes/BoutonRappel";
 import { CarteAppelEspace } from "../demandes/CarteAppelEspace";
@@ -267,7 +268,13 @@ export function VueDemandesV10({
         ) : (
           <div className="text-[18px] leading-relaxed">
             <p>{D.enteteRecue}</p>
-            <p className="mt-2">{D.enteteFenetre}</p>
+            {demandes && enteteAppel(demandes, maintenant) === "aucun" ? null : (
+              <p className="mt-2">
+                {demandes && enteteAppel(demandes, maintenant) === "actif"
+                  ? D.enteteAppel
+                  : D.enteteFenetre}
+              </p>
+            )}
             <p className="mt-2">{D.entetePasObligation}</p>
           </div>
         )}

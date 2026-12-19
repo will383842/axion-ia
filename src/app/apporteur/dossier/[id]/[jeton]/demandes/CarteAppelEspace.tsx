@@ -1,6 +1,6 @@
-// Carte « appel réel » d'une demande, branchée dans les deux vues (ancienne et V10). Serveur, AUCUN JavaScript client
-// nouveau : les formulaires sont des formulaires natifs (champs cachés id, jeton, demandeId, cleEnvoi, prolongationsVues),
-// l'îlot de `CarteAppel` existait déjà. En lecture seule (console), aucun formulaire.
+// Carte « appel réel » d'une demande, branchée dans les deux vues (ancienne et V10). Composant serveur : les formulaires sont
+// natifs (champs cachés id, jeton, demandeId, cleEnvoi, prolongationsVues). Le JavaScript client est l'îlot de `CarteAppel`
+// (décompte, bouton d'envoi, focus du bandeau), qui entre ainsi dans le paquet de cette page (mesuré par `bundle:apporteur`). En lecture seule (console), aucun formulaire.
 import { randomUUID } from "node:crypto";
 
 import { ADRESSE_CONTACT } from "../textes";
@@ -37,7 +37,6 @@ export function CarteAppelEspace({
   if (!appel) return null;
   const peutAgir = dossier !== null;
   const vue = vueCarteAppel(appel, maintenant, peutAgir);
-  const cleEnvoi = randomUUID();
   const champs = dossier ? { dossier } : {};
   return (
     <CarteAppel
@@ -51,7 +50,7 @@ export function CarteAppelEspace({
       gestePrendre={
         peutAgir ? (
           <form action={prendreAppel} className="grid gap-3">
-            <Cachés demandeId={d.id} cleEnvoi={cleEnvoi} {...champs} />
+            <Cachés demandeId={d.id} cleEnvoi={randomUUID()} {...champs} />
             <BoutonEnvoi libelle={T.jePrends} enCours={T.formulaires.commun.enCours} />
           </form>
         ) : null
@@ -61,7 +60,7 @@ export function CarteAppelEspace({
           <FeuilleContact
             action={noterContactAppel}
             demandeId={d.id}
-            cleEnvoi={cleEnvoi}
+            cleEnvoi={randomUUID()}
             contactNom={appel.coordonnees?.contact}
             {...champs}
           />
@@ -72,7 +71,7 @@ export function CarteAppelEspace({
           <FeuilleEssai
             action={noterEssaiAppel}
             demandeId={d.id}
-            cleEnvoi={cleEnvoi}
+            cleEnvoi={randomUUID()}
             prolongationsVues={appel.prolongations}
             {...champs}
           />
@@ -83,7 +82,7 @@ export function CarteAppelEspace({
           <FeuilleMessage
             action={demanderMessageAppel}
             demandeId={d.id}
-            cleEnvoi={cleEnvoi}
+            cleEnvoi={randomUUID()}
             {...champs}
           />
         ) : null

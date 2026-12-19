@@ -5,12 +5,14 @@
 //  · coordonnées du client : SEULEMENT à l'état « pris » ou « essai », et si `coordonneesMasquees` (la règle unique, aussi
 //    appelée par l'export) ne les masque pas : appel pris, pas de reprise, et (contact posé OU `maintenant` strictement avant
 //    l'heure limite). À l'heure pile : elles disparaissent ;
-//  · contact déjà noté, état hors « option » / « essai », nombre de prolongations hors 1 ou 2 à l'état « essai » : « inconnu » ;
+//  · contact déjà noté : état « contact » si le journal le dit, sinon « inconnu » (texte neutre) ; état hors « option » / « essai », nombre de prolongations hors 1 ou 2 à l'état « essai » : « inconnu » ;
 //  · reprise par l'équipe : « reprise_equipe » ;
 //  · faits d'avant la prise : voir `faitsDepuisEntreprise`.
+import { heureLimiteGarde } from "@/lib/equipe/garde-demande";
 import { coordonneesMasquees, REGIME_APPEL_LECTURE } from "@/lib/equipe/masque-coordonnees";
 
 import type { AppelEspace, CoordonneesAppel, FaitsAppel } from "./contrat-appel";
+import type { JournalDemande } from "./journal-appel";
 
 export interface EntreeAppel {
   regime: string | null;
@@ -25,6 +27,37 @@ export interface EntreeAppel {
   /** Coordonnées déjà lues (le masque est ré-appliqué ici : jamais de confiance à l'appelant). */
   coordonnees: CoordonneesAppel;
   faits: FaitsAppel | null;
+  /** Heure de réception de la demande (la limite initiale s'en déduit). */
+  creeAt?: Date | null;
+  /** Limite posée à la réception : sert à vérifier la limite déduite. */
+  gardeJusquAt?: Date | null;
+  /** Journal lu pour cette demande ; `null` : non lu (erreur de lecture, ou demande absente du journal). */
+  journal?: JournalDemande | null;
+}
+
+/**
+ * Limite de départ (avant tout essai) : celle que `heureLimiteGarde` donne à l'heure de réception, SEULEMENT si c'est bien
+ * elle qui a posé `gardeJusquAt` (même instant) et si le reste est cohérent : elle précède la limite en cours, et le premier
+ * essai (s'il est lu) tombe avant elle. Au moindre doute : `null` (la carte dit jusqu'à quand, sans ouvrir le second essai).
+ */
+export function limiteInitiale(
+  creeAt: Date | null | undefined,
+  gardeJusquAt: Date | null | undefined,
+  fin: Date | null,
+  premierEssaiAt: Date | null | undefined,
+): Date | null {
+  const ok = (d: unknown): d is Date => d instanceof Date && !Number.isNaN(d.getTime());
+  if (!ok(creeAt) || !ok(gardeJusquAt) || !ok(fin)) return null;
+  let calculee: Date;
+  try {
+    calculee = heureLimiteGarde(creeAt);
+  } catch {
+    return null;
+  }
+  if (calculee.getTime() !== gardeJusquAt.getTime()) return null;
+  if (calculee.getTime() >= fin.getTime()) return null;
+  if (ok(premierEssaiAt) && premierEssaiAt.getTime() > calculee.getTime()) return null;
+  return calculee;
 }
 
 const AUCUN_FAIT: FaitsAppel = { secteur: null, effectif: null, departement: null, besoin: null };
@@ -34,7 +67,7 @@ export function construireAppel(e: EntreeAppel, maintenant: Date): AppelEspace |
   const fin = e.appelJusquAt;
   const base = {
     test: e.test,
-    finInitiale: null,
+    finInitiale: null as Date | null,
     fin,
     prolongations: 0 as 0 | 1 | 2,
     faits: AUCUN_FAIT,
@@ -44,7 +77,19 @@ export function construireAppel(e: EntreeAppel, maintenant: Date): AppelEspace |
     contact: null,
   };
   const inconnu = (): AppelEspace => ({ ...base, etat: "inconnu" });
-  if (e.appelContactId) return inconnu(); // contact déjà noté : lu par un autre lot, ici « inconnu »
+  if (e.appelContactId) {
+    // Contact déjà noté : lu dans le journal (état « contact », coordonnées jamais montrées : la fin de réservation n'est pas
+    // lue ici). Journal absent ou muet : texte neutre, jamais celui de la reprise par l'équipe.
+    const at = e.journal?.contactAt ?? null;
+    if (at && !Number.isNaN(at.getTime())) {
+      return {
+        ...base,
+        etat: "contact",
+        contact: { faitAt: at, reserveeJusqua: null, suite: "a_trancher" },
+      };
+    }
+    return { ...inconnu(), contactNote: true };
+  }
   if (e.repriseAt) return { ...base, etat: "reprise_equipe" };
 
   const p = e.appelProlongations ?? 0;
@@ -55,7 +100,14 @@ export function construireAppel(e: EntreeAppel, maintenant: Date): AppelEspace |
   }
   if (e.appelEtat === "essai") {
     if (!e.appelPrisAt || (p !== 1 && p !== 2)) return inconnu();
-    return { ...base, etat: "essai", prolongations: p, coordonnees: visibles(e, maintenant) };
+    return {
+      ...base,
+      etat: "essai",
+      prolongations: p,
+      finInitiale:
+        p === 1 ? limiteInitiale(e.creeAt, e.gardeJusquAt, fin, e.journal?.premierEssaiAt) : null,
+      coordonnees: visibles(e, maintenant),
+    };
   }
   return inconnu();
 }

@@ -18,7 +18,8 @@ import { soumissionsDeTest } from "@/server/equipe/demandes/garde-test";
 import { JOB_ID_DEMANDE_VIA_PAGE } from "@/server/equipe/demandes/reprise";
 
 import { construireAppel, faitsDepuisEntreprise } from "./appel/construire-appel";
-import type { FaitsAppel } from "./appel/contrat-appel";
+import { NATURES_JOURNAL, type FaitsAppel } from "./appel/contrat-appel";
+import { journalParDemande, type JournalDemande } from "./appel/journal-appel";
 
 import type { AccueilDemandes, DemandeEspace } from "./types";
 
@@ -87,6 +88,32 @@ async function lireTestsAppel(lignes: LigneAppelLue[]): Promise<Set<string>> {
     );
   } catch {
     return new Set();
+  }
+}
+
+/**
+ * Journal des déclarations d'appel : UNE requête pour toutes les demandes lues. Les lignes remplacées ou écartées par le
+ * contrôle ne comptent pas (`journalParDemande`). Erreur de lecture : table vide, la page ne casse pas.
+ */
+async function lireJournalAppel(lignes: LigneAppelLue[]): Promise<Map<string, JournalDemande>> {
+  if (lignes.length === 0) return new Map();
+  try {
+    const rows = await prisma.teamMemberDemandeAppel.findMany({
+      where: { demandeId: { in: lignes.map((l) => l.id) }, nature: { in: [...NATURES_JOURNAL] } },
+      orderBy: { faitAt: "asc" },
+      take: 1000,
+      select: {
+        id: true,
+        demandeId: true,
+        nature: true,
+        faitAt: true,
+        remplaceId: true,
+        controle: true,
+      },
+    });
+    return journalParDemande(rows);
+  } catch {
+    return new Map();
   }
 }
 
@@ -202,6 +229,7 @@ export async function lireDemandesPourEspace(
   const appels = lignes.filter((l) => l.regime === REGIME_APPEL_LECTURE);
   const faitsAppel = await lireFaitsAppel(appels);
   const essaisAppel = await lireTestsAppel(appels);
+  const journalAppel = await lireJournalAppel(appels);
 
   const avec = lignes.filter((l) => l.informe === "avec_coordonnees");
   const submissions = avec.length
@@ -316,6 +344,9 @@ export async function lireDemandesPourEspace(
           message: brut.message,
         },
         faits: faitsAppel.get(l.id) ?? null,
+        creeAt: l.creeAt,
+        gardeJusquAt: l.gardeJusquAt,
+        journal: journalAppel.get(l.id) ?? null,
       },
       maintenant,
     );

@@ -3,6 +3,7 @@
 import { etatRappel, type EtatRappel } from "@/lib/equipe/etat-rappel";
 import { fromParisLocalInput } from "@/lib/calendar-grid";
 
+import { enteteAppel } from "./appel/appel-vue";
 import type { ResultatLu } from "./appel/lecture-resultat";
 import { BoutonRappel } from "./BoutonRappel";
 import { CarteAppelEspace } from "./CarteAppelEspace";
@@ -174,9 +175,15 @@ export function VueDemandes({
   return (
     <div>
       <p className="text-[17px]">{T.enteteRecue}</p>
-      <p className="mt-2 text-[17px]">
-        {demandes.some((d) => d.garde) ? T.enteteOffre : T.enteteFenetre}
-      </p>
+      {enteteAppel(demandes, maintenant) === "aucun" ? null : (
+        <p className="mt-2 text-[17px]">
+          {enteteAppel(demandes, maintenant) === "actif"
+            ? T.enteteAppel
+            : demandes.some((d) => d.garde)
+              ? T.enteteOffre
+              : T.enteteFenetre}
+        </p>
+      )}
       <p className="mt-2 text-[17px]">{T.entetePasObligation}</p>
       {demandes.length === 0 ? (
         <p className="bg-paper border-border mt-6 rounded-2xl border p-4 text-[17px]">{T.vide}</p>
