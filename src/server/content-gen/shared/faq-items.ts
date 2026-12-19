@@ -25,6 +25,7 @@
  */
 
 import { collapsePriceProseDuplicates, resolvePriceTokens } from "@/content/pricing-tokens";
+import { sansDocumentsInternes } from "./sans-documents-internes";
 
 /** Résout les tokens puis recolle la prose (« commence à À partir de … »). */
 const renderPrice = (s: string, locale: "fr" | "en"): string =>
@@ -111,8 +112,11 @@ export function parseFaqItems(raw: unknown, opts: ParseFaqOptions = {}): Readonl
       // Résolution AVANT la validation stricte : sinon un token légitime mais
       // non encore résolu ferait échouer `FAQ_PLACEHOLDER_RE` (qui rejette
       // `{{`/`}}`) et supprimerait silencieusement une FAQ parfaitement valide.
-      const question = renderPrice(q.trim(), locale);
-      const answer = renderPrice(a.trim(), locale);
+      // Sortie publique (FAQ affichée ET JSON-LD FAQPage) : aucun document interne cité.
+      // Le gate `strict` juge le texte tel qu'écrit, sans ce retrait.
+      const nettoyer = opts.strict ? (t: string) => t : sansDocumentsInternes;
+      const question = nettoyer(renderPrice(q.trim(), locale));
+      const answer = nettoyer(renderPrice(a.trim(), locale));
       if (opts.strict) {
         if (!validateFaqItem(question, answer).ok) continue;
         // Anti-doublon : deux réponses identiques (normalisées) = FAQ gonflée.

@@ -31,6 +31,7 @@ import { JsonLd } from "@/components/marketing/JsonLd";
 import { Link } from "@/i18n/navigation";
 import { prisma } from "@/lib/prisma";
 import { SITE_URL, buildProductMetadata, buildCollectionPageJsonLd } from "@/lib/seo";
+import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
 
 export const revalidate = 3600;
 
@@ -128,7 +129,7 @@ async function fetchPublishedNews(): Promise<NewsItem[]> {
         return {
           slug: t.slug,
           title: t.title,
-          excerpt: t.excerpt,
+          excerpt: t.excerpt == null ? null : sansDocumentsInternes(t.excerpt),
           publishedAt: r.publishedAt,
           readingTime: r.readingTime,
           featuredImage: r.featuredImage,

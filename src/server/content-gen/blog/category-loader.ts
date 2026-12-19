@@ -11,6 +11,7 @@ import {
   isRoutableArticleSlug,
   type ArticleRouteSegment,
 } from "@/server/content-gen/blog/resolve-article-route";
+import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
 
 export interface BlogCategoryArticle {
   readonly slug: string;
@@ -167,7 +168,7 @@ export async function getDbArticlesByCategorySlug(
       {
         slug: t.slug,
         title: t.title,
-        excerpt: t.excerpt ?? "",
+        excerpt: sansDocumentsInternes(t.excerpt ?? ""),
         // Date seule (YYYY-MM-DD) : affichée telle quelle dans <time> par
         // ArticleCard (audit SEO 2026-06-24 — évite l'ISO brut « …T07:00:00.000Z »
         // visible à l'écran) ; reste un datePublished valide en JSON-LD.

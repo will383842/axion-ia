@@ -15,6 +15,9 @@
  *   n'existait pas → 404 + IndexNow ping mort).
  */
 
+import { franciserAlts } from "@/server/content-gen/blog/transformations";
+import { altFrOuNull } from "@/lib/image-alt-fr";
+import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
 import { paliersIndexable } from "@/lib/seo/markdown-alternate";
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
@@ -163,7 +166,22 @@ async function loadNewsArticle(slug: string) {
       },
     },
   });
-  return translation;
+  if (!translation) return translation;
+  // Toutes les sorties publiques de la brève (corps, chapô, description, TL;DR, point clé) :
+  // aucune mention d'un document interne. La FAQ passe par `parseFaqItems`.
+  const net = (v: string | null): string | null => (v ? sansDocumentsInternes(v) : v);
+  return {
+    ...translation,
+    body: sansDocumentsInternes(translation.body),
+    bodyText: net(translation.bodyText),
+    excerpt: net(translation.excerpt),
+    metaDescription: net(translation.metaDescription),
+    article: {
+      ...translation.article,
+      keyTakeaway: net(translation.article.keyTakeaway),
+      expertQuoteText: net(translation.article.expertQuoteText),
+    },
+  };
 }
 
 /**
@@ -423,7 +441,7 @@ export default async function NewsArticlePage({ params }: Props) {
   const newsBodyToc = hasHtmlBody
     ? buildToc(
         unSeulBlocSources(
-          sanitizeContentGenHtml(t.body),
+          franciserAlts(sansDocumentsInternes(sanitizeContentGenHtml(t.body)), t.title),
           aDesSourcesAffichables(citations.map((c) => ({ name: c.title, url: c.url }))),
         ),
       )
@@ -522,7 +540,7 @@ export default async function NewsArticlePage({ params }: Props) {
             // Sans photo (tous les nouveaux articles) : illustration de rubrique, alt en français.
             src: article.featuredImage ?? urlIllustrationArticle(article.category?.slug),
             alt: article.featuredImage
-              ? (article.featuredImageAltFr ?? null)
+              ? altFrOuNull(article.featuredImageAltFr, t.title)
               : altIllustrationParCategorie(article.category?.slug),
             photographerName: article.featuredImagePhotographerName ?? null,
             photographerUrl: article.featuredImagePhotographerUrl ?? null,
@@ -595,7 +613,7 @@ export default async function NewsArticlePage({ params }: Props) {
               <div className="border-border/60 shadow-card relative aspect-[16/10] w-full overflow-hidden rounded-2xl border">
                 <Image
                   src={article.featuredImage}
-                  alt={article.featuredImageAltFr ?? t.title}
+                  alt={altFrOuNull(article.featuredImageAltFr, t.title) ?? t.title}
                   fill
                   priority
                   sizes="(max-width: 1024px) 100vw, 45vw"

@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { altFrOuNull } from "@/lib/image-alt-fr";
+import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
 
 /** Nombre de brèves listées : celui de l'ancienne page (aucune brève ne perd son lien depuis le hub). */
 export const HUB_TAKE = 48;
@@ -46,7 +47,7 @@ export async function brevesPubliees(): Promise<BreveListee[]> {
         return {
           slug: t.slug,
           title: t.title,
-          excerpt: t.excerpt,
+          excerpt: t.excerpt == null ? null : sansDocumentsInternes(t.excerpt),
           publishedAt: r.publishedAt,
           readingTime: r.readingTime,
           featuredImage: r.featuredImage,
