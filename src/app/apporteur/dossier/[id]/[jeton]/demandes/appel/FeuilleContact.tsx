@@ -60,15 +60,15 @@ export function FeuilleContact({
             {T.commun.detail}
           </summary>
           <div className="grid gap-4 px-3 pb-3">
-            <label className="grid gap-1 text-[18px] font-bold">
+            <label className="grid min-h-[48px] gap-1 text-[18px] font-bold">
               {K.avecQui}
               <input type="text" name="avecQui" defaultValue={contactNom ?? ""} className={CHAMP} />
             </label>
-            <label className="grid gap-1 text-[18px] font-bold">
+            <label className="grid min-h-[48px] gap-1 text-[18px] font-bold">
               {K.datePrevue}
               <input type="date" name="datePrevue" className={CHAMP} />
             </label>
-            <label className="grid gap-1 text-[18px] font-bold">
+            <label className="grid min-h-[48px] gap-1 text-[18px] font-bold">
               {K.note}
               <textarea
                 name="note"

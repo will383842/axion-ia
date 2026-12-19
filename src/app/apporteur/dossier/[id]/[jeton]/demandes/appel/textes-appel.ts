@@ -24,7 +24,7 @@ export const TEXTES_APPEL = {
   sansReponse: "Sans réponse de votre part, Axion-IA.com l'appelle.",
   jePrends: "Je prends",
 
-  prisLigne: (avant: string) => `C'est à vous. Appelez le client avant ${avant}.`,
+  prisLigne: "C'est à vous. Appelez le client.",
   jaiParle: "J'ai parlé au client",
   appeler: "Appeler",
   jaiEssaye: "J'ai essayé, pas de réponse",
@@ -39,9 +39,8 @@ export const TEXTES_APPEL = {
     `Le client a pris rendez-vous avec Axion-IA.com le ${date}. Si vous lui avez parlé, notez-le ici.`,
 
   contactReservee: (faitLe: string, jusqua: string) =>
-    `C'est noté. Vous avez parlé au client le ${faitLe}. L'entreprise est réservée pour vous jusqu'au ${jusqua}.`,
-  contactFiche:
-    "C'est noté. Axion-IA.com complète la fiche de l'entreprise. Rien à faire de votre côté.",
+    `C'est noté. Vous avez parlé au client le ${faitLe}. Cette entreprise reste à vous jusqu'au ${jusqua}.`,
+  contactFiche: "C'est noté. Axion-IA.com s'occupe de la suite. Vous n'avez rien à faire.",
   contactATrancher: "C'est noté. Axion-IA.com regarde cette demande et vous répond.",
   uneErreurDebut: "Une erreur ?",
   ecrivezNous: "Écrivez-nous.",
@@ -60,13 +59,13 @@ export const TEXTES_APPEL = {
     offre: "À prendre",
     pris: "À vous",
     essai: "Essai noté",
-    contact: "Client joint",
-    trop_tard: "Terminée",
-    reprise_equipe: "Pris en charge par Axion-IA.com",
+    contact: "Client appelé",
+    trop_tard: "Délai passé",
+    reprise_equipe: "Axion-IA.com s'en occupe",
     deja_prise: "Déjà prise",
     pause: "Pause",
-    inconnu: "Pris en charge par Axion-IA.com",
-    non_prenable: "Pris en charge par Axion-IA.com",
+    inconnu: "Axion-IA.com s'en occupe",
+    non_prenable: "Axion-IA.com s'en occupe",
   },
 
   fait: {
@@ -81,8 +80,8 @@ export const TEXTES_APPEL = {
       `Vous pourrez noter un autre essai à partir de ${finInitiale}.`,
     essaisEpuises: (fin: string) =>
       `Vos deux essais sont notés. Axion-IA.com appelle le client après ${fin}.`,
-    saisie: "Il manque une réponse. Ouvrez la fiche et complétez-la.",
-    emprunt: "Action impossible depuis cette vue.",
+    saisie: "Il manque une réponse. Répondez à toutes les questions, puis envoyez.",
+    emprunt: "Vous ne pouvez pas faire cela ici.",
     indisponible: "Cela n'a pas été enregistré. Réessayez dans un instant.",
     conflit: "Axion-IA.com regarde cette demande et vous répond.",
   },
@@ -103,7 +102,7 @@ export const TEXTES_APPEL = {
         ["telephone", "Par téléphone"],
         ["sms", "Par SMS"],
         ["email", "Par e-mail"],
-        ["numero_faux", "Le numéro est faux"],
+        ["numero_faux", "Mauvais numéro"],
       ],
       envoyer: "Noter mon essai",
     },
@@ -135,7 +134,7 @@ export const TEXTES_APPEL = {
       datePrevue: "Date prévue",
       note: "Note",
       noteLimite: 500,
-      certifie: "Je certifie que cet échange a eu lieu.",
+      certifie: "Je confirme que j'ai bien parlé à ce client.",
       envoyer: "Enregistrer",
     },
     message: {

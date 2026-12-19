@@ -1,12 +1,17 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => {} }) }));
 
 import { INTERDITS_V10_TEXTES } from "../../../_v10/__tests__/interdits";
 import { vueCarteAppel } from "../appel-vue";
 import { CarteAppel } from "../CarteAppel";
-import type { AppelEspace, ResultatCarte } from "../contrat-appel";
+import { CODES_REFUS, type AppelEspace, type ResultatCarte } from "../contrat-appel";
+import { FeuilleContact } from "../FeuilleContact";
+import { FeuilleEssai } from "../FeuilleEssai";
+import { FeuilleMessage } from "../FeuilleMessage";
 import { TEXTES_APPEL } from "../textes-appel";
 import { CAS_APPEL, CLES_CAS, CREE_AT, ETAT_DE_CAS, MAINTENANT, MARQUEURS } from "./demo/cas-appel";
 
@@ -31,6 +36,7 @@ function rendu(
       gesteContact={CONTACT}
       gesteEssai={ESSAI}
       gesteMessage={MESSAGE}
+      lienEcrire="/ecrire"
     />,
   ).replaceAll("&#x27;", "'");
 }
@@ -84,7 +90,7 @@ describe("carte appel : chaque état", () => {
     const h = rendu(CAS_APPEL.pris);
     expect(h).toContain(MARQUEURS.entreprise);
     expect(h).toContain(MARQUEURS.email);
-    expect(h).toContain("C'est à vous. Appelez le client avant 18 h.");
+    expect(h).toContain("C'est à vous. Appelez le client.");
     expect(h).toContain("CONTACT-X");
     expect(h).toContain("ESSAI-X");
     expect(h).not.toContain("PRENDRE-X");
@@ -133,10 +139,10 @@ describe("carte appel : chaque état", () => {
   it("contact : trois suites, aucun bouton, « Une erreur ? »", () => {
     const r = rendu(CAS_APPEL.contact_reservee);
     expect(r).toContain(
-      "C'est noté. Vous avez parlé au client le 19/12. L'entreprise est réservée pour vous jusqu'au 17/02/2027.",
+      "C'est noté. Vous avez parlé au client le 19/12. Cette entreprise reste à vous jusqu'au 17/02/2027.",
     );
     expect(rendu(CAS_APPEL.contact_fiche)).toContain(
-      "Axion-IA.com complète la fiche de l'entreprise. Rien à faire de votre côté.",
+      "Axion-IA.com s'occupe de la suite. Vous n'avez rien à faire.",
     );
     expect(rendu(CAS_APPEL.contact_a_trancher)).toContain(
       "Axion-IA.com regarde cette demande et vous répond.",
@@ -145,7 +151,8 @@ describe("carte appel : chaque état", () => {
       const h = rendu(CAS_APPEL[k]);
       expect(plein(h)).toBe(0);
       expect(h).not.toContain("-X");
-      expect(h).toContain("Une erreur ? Écrivez-nous.");
+      expect(h).toContain("Une erreur ?");
+      expect(h).toContain(">Écrivez-nous.</a>");
     }
   });
 
@@ -174,10 +181,11 @@ describe("carte appel : chaque état", () => {
 
   it("trop tard : « Écrivez-nous » seulement si la demande avait été prise", () => {
     expect(rendu({ ...CAS_APPEL.trop_tard, coordonnees: null })).not.toContain(
-      TEXTES_APPEL.tropTardPrise,
+      TEXTES_APPEL.tropTardPriseDebut,
     );
     const prise = rendu({ ...CAS_APPEL.pris, fin: ms(MAINTENANT, -1) });
-    expect(prise).toContain("Vous avez parlé au client ? Écrivez-nous.");
+    expect(prise).toContain("Vous avez parlé au client ?");
+    expect(prise).toContain(">Écrivez-nous.</a>");
   });
 
   it("demande d'essai : bandeau", () => {
@@ -237,6 +245,7 @@ describe("carte appel : boutons", () => {
         maintenant={MAINTENANT}
         demandeId="d"
         peutAgir
+        lienEcrire="/ecrire"
       />,
     );
     expect(plein(h)).toBe(0);
@@ -315,10 +324,10 @@ describe("carte appel : bandeau de résultat", () => {
       "Vos deux essais sont notés. Axion-IA.com appelle le client après 15 h.",
     );
     expect(rendu(CAS_APPEL.pris, r({ refus: "saisie" }))).toContain(
-      "Il manque une réponse. Ouvrez la fiche et complétez-la.",
+      "Il manque une réponse. Répondez à toutes les questions, puis envoyez.",
     );
     expect(rendu(CAS_APPEL.pris, r({ refus: "emprunt" }))).toContain(
-      "Action impossible depuis cette vue.",
+      "Vous ne pouvez pas faire cela ici.",
     );
     expect(rendu(CAS_APPEL.offre, r({ refus: "indisponible" }))).toContain(
       "Cela n'a pas été enregistré. Réessayez dans un instant.",
@@ -332,17 +341,23 @@ describe("carte appel : bandeau de résultat", () => {
     );
     expect(rendu(CAS_APPEL.non_prenable, r({ refus: "non_prenable" }))).toContain('role="alert"');
   });
-  it("incohérent avec l'état réel : rien", () => {
-    expect(rendu(CAS_APPEL.reprise_equipe, r({ fait: "pris" }))).not.toContain("role=");
-    expect(rendu(CAS_APPEL.offre, r({ fait: "contact" }))).not.toContain("role=");
-    expect(rendu(CAS_APPEL.trop_tard, r({ refus: "essais_epuises" }))).not.toContain("role=");
-    expect(rendu(CAS_APPEL.essai_2, r({ refus: "essai_trop_tot" }))).not.toContain("role=");
-    expect(rendu(CAS_APPEL.pause, r({ refus: "refus" }))).not.toContain("role=");
+  it("incohérent avec l'état réel : succès sans bandeau, refus toujours visible", () => {
+    expect(rendu(CAS_APPEL.reprise_equipe, r({ fait: "pris" }))).not.toContain(
+      'id="resultat-demande',
+    );
+    expect(rendu(CAS_APPEL.offre, r({ fait: "contact" }))).not.toContain('id="resultat-demande');
+    expect(rendu(CAS_APPEL.trop_tard, r({ refus: "essais_epuises" }))).toContain('role="alert"');
+    expect(rendu(CAS_APPEL.essai_2, r({ refus: "essai_trop_tot" }))).toContain('role="alert"');
+    expect(rendu(CAS_APPEL.pause, r({ refus: "refus" }))).toContain('role="alert"');
   });
   it("code inconnu ignoré", () => {
-    expect(rendu(CAS_APPEL.pris, r({ fait: "zzz" } as never))).not.toContain("role=");
-    expect(rendu(CAS_APPEL.pris, r({ refus: "zzz" } as never))).not.toContain("role=");
-    expect(rendu(CAS_APPEL.pris, r({} as never))).not.toContain("role=");
+    expect(rendu(CAS_APPEL.pris, r({ fait: "zzz" } as never))).not.toContain(
+      'id="resultat-demande',
+    );
+    expect(rendu(CAS_APPEL.pris, r({ refus: "zzz" } as never))).not.toContain(
+      'id="resultat-demande',
+    );
+    expect(rendu(CAS_APPEL.pris, r({} as never))).not.toContain('id="resultat-demande');
   });
   it("l'état n'est jamais donné par la couleur seule : nom d'état écrit", () => {
     expect(rendu(CAS_APPEL.offre)).toContain(TEXTES_APPEL.etatNom.offre);
@@ -422,6 +437,7 @@ describe("carte appel : fuseau Paris et changement d'heure", () => {
         maintenant={MAINTENANT}
         demandeId="d"
         peutAgir
+        lienEcrire="/ecrire"
       />,
     );
     expect(h).toContain("Demande reçue le 20/12 à 0 h 30".replace("0 h 30", "00 h 30"));
@@ -434,5 +450,105 @@ describe("carte appel : fuseau Paris et changement d'heure", () => {
       true,
     ).delai;
     expect(d?.jusqua).toBe("aujourd'hui 23 h 50");
+  });
+});
+
+describe("carte appel : corrections de relecture", () => {
+  it("C2 : tout code de refus valide affiche un bandeau sur chacun des dix états", () => {
+    for (const k of CLES_CAS) {
+      for (const refus of CODES_REFUS) {
+        const h = rendu(CAS_APPEL[k], { resultat: { refus } });
+        expect(h, `${k}/${refus}`).toContain('role="alert"');
+        expect(h, `${k}/${refus}`).toContain('id="resultat-demande-d1"');
+      }
+    }
+    expect(new Set(CLES_CAS.map((k) => ETAT_DE_CAS[k])).size).toBe(10);
+  });
+
+  it("C1 : délai et gestes des états offre, pris et essai sont dans l'îlot Echeance ; pas aux états fermés", () => {
+    const src = readFileSync(join(__dirname, "..", "CarteAppel.tsx"), "utf8");
+    expect(src).toMatch(/<Echeance[\s\S]*finMs=\{appel\.fin\.getTime\(\)\}/);
+    for (const k of ["offre", "pris", "essai_1_avant", "essai_2"] as const) {
+      const h = rendu(CAS_APPEL[k]);
+      expect(h, k).toContain('<div class="font-bold"><p>dans ');
+      expect(h, k).toContain('role="status"');
+    }
+    for (const k of ["contact_fiche", "trop_tard", "pause"] as const)
+      expect(rendu(CAS_APPEL[k]), k).not.toContain('<div class="font-bold"><p>');
+  });
+
+  it("C3 : sans lienEcrire, la phrase « Écrivez-nous » n'est jamais affichée ; avec, c'est un lien", () => {
+    const sans = (appel: AppelEspace) =>
+      renderToStaticMarkup(
+        <CarteAppel
+          appel={appel}
+          creeAt={CREE_AT}
+          maintenant={MAINTENANT}
+          demandeId="d1"
+          peutAgir
+          lienEcrire=""
+        />,
+      );
+    const prise = { ...CAS_APPEL.pris, fin: ms(MAINTENANT, -1) };
+    for (const a of [CAS_APPEL.contact_fiche, CAS_APPEL.contact_reservee, prise])
+      expect(sans(a)).not.toContain("Écrivez-nous");
+    for (const a of [CAS_APPEL.contact_fiche, prise])
+      expect(rendu(a)).toContain('<a href="/ecrire"');
+    const src = readFileSync(join(__dirname, "..", "CarteAppel.tsx"), "utf8");
+    expect(src).toMatch(/lienEcrire: string;/);
+  });
+
+  it("C5 : à l'état contact, les coordonnées partent à l'heure pile de reserveeJusqua", () => {
+    const fin = new Date("2027-02-17T10:00:00Z");
+    const cas = (suite: "reservee" | "fiche_a_completer") => ({
+      ...CAS_APPEL.contact_reservee,
+      contact: { faitAt: CAS_APPEL.contact_reservee.contact!.faitAt, reserveeJusqua: fin, suite },
+    });
+    const avant = rendu(cas("reservee"), { maintenant: ms(fin, -1) });
+    expect(avant).toContain(MARQUEURS.entreprise);
+    for (const delta of [0, 1, 3_600_000]) {
+      const h = rendu(cas("reservee"), { maintenant: ms(fin, delta) });
+      expect(h, `+${delta}`).not.toContain(MARQUEURS.entreprise);
+      expect(h, `+${delta}`).not.toContain(MARQUEURS.email);
+      expect(rendu(cas("fiche_a_completer"), { maintenant: ms(fin, delta) })).not.toContain(
+        MARQUEURS.entreprise,
+      );
+    }
+  });
+
+  it("C4 : chaque a, button, summary et label de la carte et des trois feuilles porte une hauteur minimale d'au moins 48 px (min-h-[48px])", () => {
+    const action = async () => {};
+    const feuilles = [
+      <FeuilleEssai key="e" action={action} demandeId="d1" cleEnvoi="c" prolongationsVues={1} />,
+      <FeuilleContact key="c" action={action} demandeId="d1" cleEnvoi="c" contactNom="X" />,
+      <FeuilleMessage key="m" action={action} demandeId="d1" cleEnvoi="c" />,
+    ];
+    const carte = (appel: AppelEspace) =>
+      renderToStaticMarkup(
+        <CarteAppel
+          appel={appel}
+          creeAt={CREE_AT}
+          maintenant={MAINTENANT}
+          demandeId="d1"
+          peutAgir
+          lienEcrire="/ecrire"
+          gestePrendre={feuilles[0]}
+          gesteContact={feuilles[1]}
+          gesteEssai={feuilles[0]}
+          gesteMessage={feuilles[2]}
+        />,
+      );
+    const pages = [
+      ...CLES_CAS.map((k) => carte(CAS_APPEL[k])),
+      ...feuilles.map((f) => renderToStaticMarkup(f)),
+    ];
+    let vus = 0;
+    for (const h of pages)
+      for (const m of h.matchAll(/<(a|button|summary|label)\b[^>]*>/g)) {
+        vus++;
+        const h48 = /min-h-\[(\d+)px\]/.exec(m[0]);
+        expect(Number(h48?.[1] ?? 0), m[0]).toBeGreaterThanOrEqual(48);
+      }
+    expect(vus).toBeGreaterThan(40);
   });
 });

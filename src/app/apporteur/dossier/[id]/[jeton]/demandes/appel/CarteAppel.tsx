@@ -3,7 +3,7 @@
 // Un seul bouton plein par carte : la carte place gestePrendre OU gesteContact ; le reste est en liens de 48 px.
 import type { ReactNode } from "react";
 
-import { FocusBandeau } from "./IlotAppel";
+import { Echeance, FocusBandeau } from "./IlotAppel";
 import { bandeauResultat, jourEtHeure, vueCarteAppel, type VueAppel } from "./appel-vue";
 import type { AppelEspace, ResultatCarte } from "./contrat-appel";
 import { TEXTES_APPEL as T } from "./textes-appel";
@@ -42,28 +42,27 @@ function Coordonnees({ v }: { v: VueAppel }) {
   );
 }
 
-/** « Jusqu'à … / dans … » : texte statique, jamais annoncé (seul le passage à « Trop tard » l'est). */
+/** « Jusqu'à … » : texte fixe. Le « dans … » qui suit est tenu à jour par `Echeance` (îlot), jamais annoncé. */
 function Delai({ v }: { v: VueAppel }) {
   if (!v.delai) return null;
   return (
     <p className="bg-sand rounded-2xl p-4 text-[22px] leading-tight font-extrabold">
       {T.delaiJusqua(v.delai.jusqua)}
-      <span className="block text-[18px] font-bold">{T.delaiDans(v.delai.dans)}</span>
     </p>
   );
 }
 
-/** « Écrivez-nous » : vrai lien de 48 px si `href` est fourni, sinon texte simple. */
+/** « Écrivez-nous » : toujours un vrai lien de 48 px. Sans adresse, la phrase n'est pas affichée. */
 function PhraseEcrire({
   debut,
   lien,
   className,
 }: {
   debut: string;
-  lien?: string | undefined;
+  lien: string;
   className?: string;
 }) {
-  if (!lien) return <p className={className}>{`${debut} ${T.ecrivezNous}`}</p>;
+  if (!lien) return null;
   return (
     <p className={className}>
       {debut}
@@ -110,8 +109,8 @@ export function CarteAppel({
   gesteContact?: ReactNode;
   gesteEssai?: ReactNode;
   gesteMessage?: ReactNode;
-  /** Adresse du lien « Écrivez-nous ». Sans elle : texte simple. */
-  lienEcrire?: string | undefined;
+  /** Adresse du lien « Écrivez-nous » : obligatoire. Vide : la phrase « Écrivez-nous » n'est pas affichée. */
+  lienEcrire: string;
 }) {
   const v = vueCarteAppel(appel, maintenant, peutAgir);
   const bandeau = bandeauResultat(resultat, v);
@@ -119,6 +118,50 @@ export function CarteAppel({
   const titreId = `titre-demande-${demandeId}`;
   const principal =
     v.principal === "prendre" ? gestePrendre : v.principal === "contact" ? gesteContact : null;
+
+  const corpsPris =
+    v.etat === "pris" || v.etat === "essai" ? (
+      <>
+        <Coordonnees v={v} />
+        {v.etat === "pris" && v.fin ? <p className="text-fg font-bold">{T.prisLigne}</p> : null}
+        {v.essai === "premier_avant" && v.fin && v.finInitiale ? (
+          <p className="text-fg font-bold">
+            {T.essai1(v.fin)}
+            <br />
+            {T.essai1Autre(v.finInitiale)}
+          </p>
+        ) : null}
+        {v.essai === "premier_apres" && v.fin ? (
+          <p className="text-fg font-bold">{T.essai1(v.fin)}</p>
+        ) : null}
+        {v.essai === "second" && v.fin ? (
+          <p className="text-fg font-bold">{T.essai2(v.fin)}</p>
+        ) : null}
+        {v.rendezVous ? <p>{T.rendezVous(v.rendezVous)}</p> : null}
+      </>
+    ) : null;
+  const liens = (
+    <>
+      {v.lien.appeler ? (
+        <Secondaire>
+          <a
+            href={v.lien.appeler}
+            className={`text-terracotta-deep inline-flex min-h-[48px] items-center gap-2 font-bold underline underline-offset-4 ${FOCUS}`}
+          >
+            <span aria-hidden="true">☎</span> {T.appeler} {v.coordonnees?.telephone}
+          </a>
+        </Secondaire>
+      ) : null}
+      {v.lien.essai && gesteEssai ? <Secondaire>{gesteEssai}</Secondaire> : null}
+      {v.etat === "essai" ? (
+        v.messageEnvoyeLe ? (
+          <p>{T.messageEnvoye(v.messageEnvoyeLe)}</p>
+        ) : v.lien.message && gesteMessage ? (
+          <Secondaire>{gesteMessage}</Secondaire>
+        ) : null
+      ) : null}
+    </>
+  );
 
   return (
     <section
@@ -163,54 +206,28 @@ export function CarteAppel({
           ) : (
             <p>{T.faitsAbsents}</p>
           )}
-          <Delai v={v} />
-          <p className="text-fg-soft">{T.sansReponse}</p>
         </>
       ) : null}
 
-      {v.etat === "pris" || v.etat === "essai" ? (
+      {v.actif && v.delai && appel.fin ? (
         <>
           <Delai v={v} />
-          <Coordonnees v={v} />
-          {v.etat === "pris" && v.fin ? (
-            <p className="text-fg font-bold">{T.prisLigne(v.fin)}</p>
-          ) : null}
-          {v.essai === "premier_avant" && v.fin && v.finInitiale ? (
-            <p className="text-fg font-bold">
-              {T.essai1(v.fin)}
-              <br />
-              {T.essai1Autre(v.finInitiale)}
-            </p>
-          ) : null}
-          {v.essai === "premier_apres" && v.fin ? (
-            <p className="text-fg font-bold">{T.essai1(v.fin)}</p>
-          ) : null}
-          {v.essai === "second" && v.fin ? (
-            <p className="text-fg font-bold">{T.essai2(v.fin)}</p>
-          ) : null}
-          {v.rendezVous ? <p>{T.rendezVous(v.rendezVous)}</p> : null}
-        </>
-      ) : null}
-
-      {principal ? <div data-action-principale="">{principal}</div> : null}
-
-      {v.lien.appeler ? (
-        <Secondaire>
-          <a
-            href={v.lien.appeler}
-            className={`text-terracotta-deep inline-flex min-h-[48px] items-center gap-2 font-bold underline underline-offset-4 ${FOCUS}`}
+          <Echeance
+            finMs={appel.fin.getTime()}
+            etapeMs={
+              v.essai === "premier_avant" && appel.finInitiale ? appel.finInitiale.getTime() : null
+            }
+            maintenantServeurMs={maintenant.getTime()}
+            texteInitial={T.delaiDans(v.delai.dans)}
           >
-            <span aria-hidden="true">☎</span> {T.appeler} {v.coordonnees?.telephone}
-          </a>
-        </Secondaire>
-      ) : null}
-      {v.lien.essai && gesteEssai ? <Secondaire>{gesteEssai}</Secondaire> : null}
-      {v.etat === "essai" ? (
-        v.messageEnvoyeLe ? (
-          <p>{T.messageEnvoye(v.messageEnvoyeLe)}</p>
-        ) : v.lien.message && gesteMessage ? (
-          <Secondaire>{gesteMessage}</Secondaire>
-        ) : null
+            <div className="grid gap-3 font-normal">
+              {v.etat === "offre" ? <p className="text-fg-soft">{T.sansReponse}</p> : null}
+              {corpsPris}
+              {principal ? <div data-action-principale="">{principal}</div> : null}
+              {liens}
+            </div>
+          </Echeance>
+        </>
       ) : null}
 
       {v.etat === "contact" && v.contact ? (
