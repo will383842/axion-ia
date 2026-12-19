@@ -29,7 +29,7 @@ export const TEXTES_GARDE = {
       : "Même entreprise qu'une autre de vos demandes : rien de plus à faire.",
   termineeTitre: "Offre terminée",
   termineeLigne:
-    "Axion-IA.com s'est occupé de cette demande. Ce n'est pas une pénalité, et vos autres entreprises ne sont pas touchées. Comme pour toute demande traitée par Axion-IA.com, l'entreprise n'est pas déclarable pendant cette prise en charge (article 3.5 de votre contrat).",
+    "Axion-IA.com s'est occupé de cette demande. Ce n'est pas une pénalité, et vos autres entreprises ne sont pas touchées.",
   priseLigne:
     "Axion-IA.com traite aussi cette demande : vous n'avez pas à répondre à l'entreprise.",
   rappelOui: "Cette entreprise a accepté d'être rappelée.",

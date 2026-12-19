@@ -22,8 +22,8 @@ const findManyMock = vi.fn();
 const countMock = vi.fn();
 const updateMock = vi.fn();
 
-vi.mock("@/lib/prisma", () => ({
-  prisma: {
+vi.mock("@/lib/prisma", () => {
+  const prisma: Record<string, unknown> = {
     contentGenJob: {
       findMany: (args: unknown) => findManyMock(args),
       count: (args: unknown) => countMock(args),
@@ -31,8 +31,10 @@ vi.mock("@/lib/prisma", () => ({
       updateMany: (args: unknown) => updateMock(args),
     },
     reviewQueue: { updateMany: async () => ({ count: 0 }) },
-  },
-}));
+  };
+  prisma["$transaction"] = async (fn: (tx: unknown) => unknown) => fn(prisma);
+  return { prisma };
+});
 
 import {
   DEFAULT_RECOVERY_SETTINGS,

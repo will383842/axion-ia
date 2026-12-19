@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
@@ -124,11 +126,12 @@ describe("CarteGarde", () => {
     expect(h).toContain("SIRET à trouver");
     expect(h).not.toContain("réservée jusqu'au");
   });
-  it("offre caduque : « pas une pénalité » et règle 3.5, ni « rien ne change » ni « aucun blocage », aucune coordonnée", () => {
+  it("offre terminée : « pas une pénalité », sans renvoi juridique, ni « rien ne change » ni « aucun blocage », aucune coordonnée", () => {
     const h = rendu({ ...garde, repriseAt: garde.gardeJusquAt, repriseMotif: "garde_echue" });
     expect(h).toContain("Axion-IA.com s'est occupé de cette demande.");
     expect(h).toContain("Ce n'est pas une pénalité");
-    expect(h).toContain("article 3.5 de votre contrat");
+    expect(h).not.toContain("vous ne pouvez pas déclarer");
+    expect(h).not.toContain("article 3.5");
     expect(h).not.toContain("<button");
     expect(h).not.toMatch(
       /rien d'autre ne change|aucun blocage|sans conséquence|appeler par nous/i,
@@ -183,5 +186,15 @@ describe("CaseRappelGarde", () => {
   });
   it("cochée quand le choix est enregistré", () => {
     expect(html(true)).toContain("checked");
+  });
+});
+
+describe("textes-garde : aucune interdiction de déclarer", () => {
+  it("le fichier ne dit jamais « vous ne pouvez pas déclarer »", () => {
+    const source = readFileSync(
+      join(process.cwd(), "src/app/apporteur/dossier/[id]/[jeton]/demandes/textes-garde.ts"),
+      "utf8",
+    );
+    expect(source).not.toMatch(/vous ne pouvez pas déclarer/i);
   });
 });

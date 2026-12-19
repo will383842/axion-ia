@@ -162,6 +162,39 @@ describe("écriture du brouillon (constat 4 de relecture)", () => {
     expect(repris["title"]).toBe("T");
     expect(repris["contexteGeneration"]).toBeUndefined();
   });
+  describe("jeton d'exécution (startedAt)", () => {
+    const NOUVEAU = new Date("2026-12-18T12:00:00.000Z");
+    const ANCIEN = new Date("2026-12-18T09:00:00.000Z");
+    /** Fausse base : applique `status` ET `startedAt` comme la vraie. */
+    function base() {
+      const ligne = {
+        status: "running",
+        startedAt: NOUVEAU as Date | null,
+        outputJsonRaw: "intact",
+      };
+      const updateMany = vi.fn(
+        async (a: { where: { startedAt?: Date | null }; data: { outputJsonRaw: string } }) => {
+          if ("startedAt" in a.where && a.where.startedAt?.getTime() !== ligne.startedAt?.getTime())
+            return { count: 0 };
+          Object.assign(ligne, a.data);
+          return { count: 1 };
+        },
+      );
+      return { ligne, db: { contentGenJob: { updateMany } } as never };
+    }
+    it("jeton périmé (job relancé depuis) : brouillon inchangé", async () => {
+      const { ligne, db } = base();
+      expect(await sauvegarderBrouillon(db, "j1", sortie, {}, ANCIEN)).toBe(false);
+      expect(ligne.outputJsonRaw).toBe("intact");
+    });
+    it("jeton courant : brouillon écrit ; sans jeton : comportement d'avant", async () => {
+      const a = base();
+      expect(await sauvegarderBrouillon(a.db, "j1", sortie, {}, NOUVEAU)).toBe(true);
+      expect(a.ligne.outputJsonRaw).not.toBe("intact");
+      const b = base();
+      expect(await sauvegarderBrouillon(b.db, "j1", sortie, {})).toBe(true);
+    });
+  });
   it("job clos entre-temps (0 ligne) : rien d'écrasé, pas d'erreur", async () => {
     const updateMany = vi.fn(async () => ({ count: 0 }));
     expect(
