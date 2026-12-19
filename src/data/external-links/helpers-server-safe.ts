@@ -12,6 +12,7 @@ import type { ExternalLink, ExternalLinkAuthority, SelectExternalLinksOptions } 
 import { isCompetitorDomain } from "./types";
 import { bonusSujet, departageStable, jetonsSujet, malusGeo } from "./pertinence-sujet";
 import { ALL_EXTERNAL_LINKS } from "./master";
+import { estLienFinancementFormation } from "./hors-sujet-formation";
 
 function passesHardFilters(
   link: ExternalLink,
@@ -25,7 +26,8 @@ function passesHardFilters(
     link.indexable &&
     link.isHttps &&
     link.language === language &&
-    link.authority >= minAuthority
+    link.authority >= minAuthority &&
+    !estLienFinancementFormation(link)
   );
 }
 
