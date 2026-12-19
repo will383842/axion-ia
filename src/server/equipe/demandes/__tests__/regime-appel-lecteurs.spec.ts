@@ -93,7 +93,13 @@ describe("regimeDemande (7)", () => {
 
 describe("file de la console et carte (5)", () => {
   it("lit une ligne appel_v4 sans erreur, avec un texte simple", async () => {
-    h.lignes = [demande({ regime: "appel_v4", appelPrisAt: paris("2026-12-16T11:00") })];
+    h.lignes = [
+      demande({
+        regime: "appel_v4",
+        appelPrisAt: paris("2026-12-16T11:00"),
+        rappelPersonneAt: paris("2026-12-16T12:00"),
+      }),
+    ];
     const db = {
       teamMemberDemande: { findMany: async () => h.lignes },
       submission: {
@@ -112,7 +118,51 @@ describe("file de la console et carte (5)", () => {
       emailLog: { findMany: async () => [] },
     } as never;
     const f = await lireFileRappel(NOW, db);
-    expect(f.cartes[0]).toMatchObject({ phase: "rappele", etiquette: "Appel pris par Camille" });
+    expect(f.cartes[0]).toMatchObject({ phase: "rappele", etiquette: "Appel fait par Camille" });
+  });
+  it("« Je prends » sans contact : à l'équipe, pas de « Reprendre la main » même en fenêtre", () => {
+    const e = {
+      id: "d1",
+      entreprise: "X",
+      prenom: "Camille",
+      lieu: null,
+      recueAt: paris("2026-12-16T09:00"),
+      rappelSouhaite: true,
+      telephone: null,
+      emailNonRemis: false,
+    };
+    const pris = construireCarte(
+      {
+        ...e,
+        ligne: demande({ regime: "appel_v4", appelPrisAt: paris("2026-12-16T11:00") }) as never,
+      },
+      NOW,
+    );
+    expect(pris.phase === "axion_maintenant" || pris.phase === "alerte").toBe(true);
+    const fen = construireCarte(
+      {
+        ...e,
+        ligne: demande({
+          regime: "appel_v4",
+          appelEtat: "option",
+          appelJusquAt: paris("2026-12-17T10:00"),
+        }) as never,
+      },
+      NOW,
+    );
+    expect(fen.phase).toBe("fenetre");
+    expect(fen.gestes.reprendre).toBe(false);
+    const garde = construireCarte(
+      {
+        ...e,
+        ligne: demande({
+          regime: "garde_v3",
+          fenetreRappelFinAt: paris("2026-12-17T10:00"),
+        }) as never,
+      },
+      NOW,
+    );
+    expect(garde.gestes.reprendre).toBe(true);
   });
   it("option échue : « Appel non pris », jamais d'exception", () => {
     const c = construireCarte(
@@ -135,28 +185,99 @@ describe("file de la console et carte (5)", () => {
     expect(c.phase === "axion_maintenant" || c.phase === "alerte").toBe(true);
     expect(c.motif).toBe("Appel non pris");
   });
-  it("libellé de la console : appel pris, sinon « à faire »", () => {
+  it("libellé de la console : pris sans contact, appel fait, sinon « à faire »", () => {
     const base = { rappelAxionAt: null, rappelAxionPar: null, rappelAxionIssue: null };
     expect(libelleRappel(base)).toBe("à faire");
-    expect(libelleRappel({ ...base, appelPrisAt: paris("2026-12-16T11:00") })).toBe(
-      "appel pris le 16/12 à 11 h 00",
+    const pris = { ...base, appelPrisAt: paris("2026-12-16T11:00"), prenom: "Camille" };
+    expect(libelleRappel(pris)).toBe("Pris par Camille, appel pas encore fait");
+    expect(libelleRappel({ ...pris, rappelPersonneAt: paris("2026-12-16T12:30") })).toBe(
+      "appel fait le 16/12 à 12 h 30",
     );
   });
 });
 
 describe("compteurs du menu (5)", () => {
-  it("une ligne appel_v4 échue compte, une ligne appel pris ne compte pas", async () => {
+  it("une ligne appel_v4 échue compte, une prise « Je prends » sans contact compte aussi, un contact ne compte pas", async () => {
     h.lignes = [
       demande({ id: "e", regime: "appel_v4", appelJusquAt: paris("2026-12-16T10:00") }),
-      demande({ id: "p", regime: "appel_v4", appelPrisAt: paris("2026-12-16T10:00") }),
-      demande({ id: "o", regime: "appel_v4", appelJusquAt: paris("2026-12-17T10:00") }),
+      demande({
+        id: "p",
+        regime: "appel_v4",
+        appelPrisAt: paris("2026-12-16T10:00"),
+        appelJusquAt: paris("2026-12-16T10:00"),
+      }),
+      demande({
+        id: "c",
+        regime: "appel_v4",
+        appelPrisAt: paris("2026-12-16T10:00"),
+        rappelPersonneAt: paris("2026-12-16T10:30"),
+      }),
+      demande({
+        id: "o",
+        regime: "appel_v4",
+        appelEtat: "option",
+        appelJusquAt: paris("2026-12-17T10:00"),
+      }),
     ];
     const db = {
       teamMemberDemande: { findMany: async () => h.lignes },
       emailLog: { findMany: async () => [] },
     } as never;
     const c = await compterDemandesARappeler(NOW, db);
-    expect(c.maintenant).toBe(1);
+    expect(c.maintenant).toBe(2);
+  });
+});
+
+describe("pastille et liste comptent pareil", () => {
+  it("mêmes lignes → même nombre « à rappeler maintenant » (appel, inconnu, vide, garde)", async () => {
+    h.lignes = [
+      demande({ id: "1", regime: "appel_v4", appelPrisAt: paris("2026-12-16T09:00") }),
+      demande({
+        id: "2",
+        regime: "appel_v4",
+        appelEtat: "option",
+        appelJusquAt: paris("2026-12-17T10:00"),
+      }),
+      demande({ id: "3", regime: "appel_v4", appelEtat: "option", appelJusquAt: NOW }),
+      demande({ id: "4", regime: "appel_v4", gardeJusquAt: paris("2026-12-17T10:00") }),
+      demande({ id: "5", regime: "appel_v4", gardeJusquAt: NOW }),
+      demande({
+        id: "6",
+        regime: "futur",
+        appelEtat: "option",
+        appelJusquAt: paris("2026-12-17T10:00"),
+      }),
+      demande({
+        id: "7",
+        regime: "appel_v4",
+        repriseAt: paris("2026-12-16T09:00"),
+        appelEtat: "option",
+        appelJusquAt: paris("2026-12-17T10:00"),
+      }),
+      demande({
+        id: "8",
+        regime: "appel_v4",
+        appelPrisAt: paris("2026-12-16T09:00"),
+        rappelPersonneAt: paris("2026-12-16T09:30"),
+      }),
+      demande({ id: "9", regime: null, fenetreRappelFinAt: paris("2026-12-17T10:00") }),
+      demande({ id: "10", regime: "garde_v3", fenetreRappelFinAt: paris("2026-12-16T10:00") }),
+    ];
+    const db = {
+      teamMemberDemande: { findMany: async () => h.lignes },
+      submission: { findMany: async () => [] },
+      teamMember: {
+        findMany: async () => [{ id: "m1", firstName: "Camille", locationLabel: null }],
+      },
+      emailLog: { findMany: async () => [] },
+    } as never;
+    const pastille = await compterDemandesARappeler(NOW, db);
+    const liste = await lireFileRappel(NOW, db);
+    const aLEquipe = liste.cartes.filter(
+      (c) => c.phase === "axion_maintenant" || c.phase === "alerte",
+    );
+    expect(pastille.maintenant).toBe(aLEquipe.length);
+    expect(aLEquipe.map((c) => c.id).sort()).toEqual(["1", "10", "3", "5", "6", "7"].sort());
   });
 });
 
@@ -181,8 +302,8 @@ describe("relances (4)", () => {
       },
     }) as never;
   it.each([
-    ["option", { appelEtat: "option" }],
-    ["essai", { appelEtat: "essai" }],
+    ["option", { appelEtat: "option", appelJusquAt: paris("2026-12-17T10:00") }],
+    ["essai", { appelEtat: "essai", appelJusquAt: paris("2026-12-17T10:00") }],
     ["offre", { gardeJusquAt: paris("2026-12-17T10:00") }],
   ])("appel_v4 avec %s ouverte : sautée, aucun arrêt posé, aucun envoi", async (_n, p) => {
     // issue close : sans le saut, la ligne serait ARRÊTÉE (motif « close »).
@@ -194,6 +315,23 @@ describe("relances (4)", () => {
   });
   it("appel_v4 sans offre ni option ouverte : traitée comme les autres (arrêt posé)", async () => {
     h.lignes = [demande({ regime: "appel_v4", issue: "devis", appelEtat: "termine" })];
+    const r = await passerRelancesDemandesPages(NOW, dbRel());
+    expect(r.arretees).toBe(1);
+  });
+  it.each([
+    ["option échue", { appelEtat: "option", appelJusquAt: paris("2026-12-16T15:00") }],
+    ["option sans fin", { appelEtat: "option" }],
+    ["offre échue", { gardeJusquAt: paris("2026-12-16T15:00") }],
+    [
+      "offre reprise",
+      { gardeJusquAt: paris("2026-12-17T10:00"), repriseAt: paris("2026-12-16T09:00") },
+    ],
+    [
+      "offre contactée",
+      { gardeJusquAt: paris("2026-12-17T10:00"), rappelPersonneAt: paris("2026-12-16T09:00") },
+    ],
+  ])("appel_v4, %s : ne retient plus la relance (arrêt posé)", async (_n, p) => {
+    h.lignes = [demande({ regime: "appel_v4", issue: "devis", ...p })];
     const r = await passerRelancesDemandesPages(NOW, dbRel());
     expect(r.arretees).toBe(1);
   });

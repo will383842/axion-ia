@@ -44,25 +44,27 @@ function codeAbsent(e: unknown): boolean {
   return code === "P2021" || code === "P2022";
 }
 
-/** Ligne `appel_v4` dont l'offre (heure limite à venir, pas reprise) ou l'option/essai (`appelEtat`) est encore ouverte. */
+/**
+ * Ligne `appel_v4` dont l'offre (heure limite à venir) ou l'option/essai (`appelJusquAt` à venir) est encore ouverte. Même ordre que
+ * `etatRappel` : une reprise ou un contact de la personne la ferme ; une option ÉCHUE ne retient plus rien (exactement à l'heure = échu).
+ */
 function offreOuOptionOuverte(
   d: {
     regime?: string | null;
     appelEtat?: string | null;
+    appelJusquAt?: Date | null;
     gardeJusquAt?: Date | null;
     repriseAt?: Date | null;
     rappelPersonneAt?: Date | null;
   },
   maintenant: Date,
 ): boolean {
-  if (d.regime !== "appel_v4") return false;
-  if (d.appelEtat === "option" || d.appelEtat === "essai") return true;
-  return (
-    !!d.gardeJusquAt &&
-    d.gardeJusquAt.getTime() > maintenant.getTime() &&
-    !d.repriseAt &&
-    !d.rappelPersonneAt
-  );
+  if (d.regime !== "appel_v4" || d.repriseAt || d.rappelPersonneAt) return false;
+  const t = maintenant.getTime();
+  if (d.appelEtat === "option" || d.appelEtat === "essai") {
+    return !!d.appelJusquAt && t < d.appelJusquAt.getTime();
+  }
+  return !d.appelEtat && !!d.gardeJusquAt && t < d.gardeJusquAt.getTime();
 }
 
 export async function passerRelancesDemandesPages(
@@ -101,6 +103,7 @@ export async function passerRelancesDemandesPages(
         calendlyEventId: true,
         regime: true,
         appelEtat: true,
+        appelJusquAt: true,
         gardeJusquAt: true,
         repriseAt: true,
       },

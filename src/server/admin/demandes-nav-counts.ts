@@ -58,6 +58,8 @@ export async function compterDemandesARappeler(
         regime: true,
         appelPrisAt: true,
         appelJusquAt: true,
+        appelEtat: true,
+        gardeJusquAt: true,
       },
       orderBy: { creeAt: "desc" },
       take: 500,

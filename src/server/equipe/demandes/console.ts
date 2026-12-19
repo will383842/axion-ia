@@ -160,11 +160,15 @@ export function libelleRappel(l: {
   rappelAxionIssue: string | null;
   /** Régime appel : l'appel pris par la personne (texte simple, aucune erreur si absent). */
   appelPrisAt?: Date | null;
+  /** Le contact réel de la personne ; `appelPrisAt` n'est que le clic « Je prends ». */
+  rappelPersonneAt?: Date | null;
+  prenom?: string | null;
 }): string {
   if (!l.rappelAxionAt) {
-    return l.appelPrisAt
-      ? `appel pris le ${jjmm(l.appelPrisAt)} à ${hhMm(l.appelPrisAt)}`
-      : "à faire";
+    if (!l.appelPrisAt) return "à faire";
+    if (l.rappelPersonneAt)
+      return `appel fait le ${jjmm(l.rappelPersonneAt)} à ${hhMm(l.rappelPersonneAt)}`;
+    return `Pris par ${l.prenom?.trim() || "la personne"}, appel pas encore fait`;
   }
   const fin = l.rappelAxionIssue === "joint" ? "joint" : "pas joint";
   return `fait le ${jjmm(l.rappelAxionAt)} à ${hhMm(l.rappelAxionAt)} par ${l.rappelAxionPar ?? "—"} — ${fin}`;
@@ -281,6 +285,7 @@ const SELECTION_DEMANDE = {
   issue: true,
   creeAt: true,
   appelPrisAt: true,
+  rappelPersonneAt: true,
 } as const;
 
 export async function lireDemandesPages(
@@ -458,6 +463,7 @@ export async function lireDemandesPages(
         ),
         rappelAxion: libelleRappel({
           ...d,
+          prenom: parId.get(d.memberId)?.firstName ?? null,
           rappelAxionPar: d.rappelAxionPar
             ? (nomsAdmin.get(d.rappelAxionPar) ?? d.rappelAxionPar)
             : null,
