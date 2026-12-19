@@ -29,6 +29,8 @@ export const STATUTS_ECRITURE_BROUILLON = [
 export function brouillonDepuisSortie(
   output: GeneratorOutput,
   contexte?: ContexteGeneration,
+  /** Clés `heroImage*` d'une photo reprise : sans elles, une reprise ne la retrouverait pas. */
+  photo?: Record<string, unknown>,
 ): Record<string, unknown> {
   const ctx: Record<string, string> = {};
   if (contexte?.resolvedKeyword) ctx["resolvedKeyword"] = contexte.resolvedKeyword;
@@ -36,6 +38,7 @@ export function brouillonDepuisSortie(
   if (contexte?.templateId) ctx["templateId"] = contexte.templateId;
   return {
     ...(JSON.parse(JSON.stringify(output)) as Record<string, unknown>),
+    ...(photo ?? {}),
     [MARQUEUR_GENERATION_TERMINEE]: true,
     ...(Object.keys(ctx).length > 0 ? { [CLE_CONTEXTE_GENERATION]: ctx } : {}),
   };
@@ -55,6 +58,8 @@ export async function sauvegarderBrouillon(
   contexte: ContexteGeneration,
   /** Jeton d'exécution (`startedAt`) : un job relancé depuis n'est pas écrasé par l'ancienne exécution. */
   jeton?: Date | null,
+  /** Clés `heroImage*` de la photo reprise, rangées dans le brouillon. */
+  photo?: Record<string, unknown>,
 ): Promise<boolean> {
   try {
     const r = await db.contentGenJob.updateMany({
@@ -63,7 +68,7 @@ export async function sauvegarderBrouillon(
         status: { in: [...STATUTS_ECRITURE_BROUILLON] },
         ...(jeton !== undefined ? { startedAt: jeton } : {}),
       },
-      data: { outputJsonRaw: brouillonDepuisSortie(output, contexte) as never },
+      data: { outputJsonRaw: brouillonDepuisSortie(output, contexte, photo) as never },
     });
     return r.count > 0;
   } catch (err) {
