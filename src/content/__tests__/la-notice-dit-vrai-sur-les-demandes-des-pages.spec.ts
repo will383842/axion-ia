@@ -17,8 +17,8 @@ import { describe, expect, it } from "vitest";
 import { LEGAL_PAGES } from "../legal";
 
 const PHRASES_FR = [
-  "Nous pouvons proposer votre demande au collaborateur indépendant dont vous avez utilisé la page. Avant de la prendre, il connaît seulement le nom de votre entreprise tel que vous l'avez écrit, son secteur, sa tranche d'effectif et son département, ainsi que votre besoin. Il ne reçoit ni votre nom, ni vos coordonnées, ni votre message.",
-  "S'il prend votre demande, nous lui transmettons votre message, votre nom, votre adresse e-mail, votre téléphone si vous l'avez donné, et le nom de votre entreprise avec son numéro SIRET s'il est connu. Il peut alors, s'il le souhaite, vous contacter au sujet de votre demande, lui-même ou par une personne qu'il nous a déclarée.",
+  "Nous pouvons proposer votre demande au collaborateur indépendant dont vous avez utilisé la page. Avant de la prendre, il connaît seulement le nom de votre entreprise tel que vous l'avez écrit et, quand nous les connaissons, son secteur, sa tranche d'effectif, son département et votre besoin. Il ne reçoit ni votre nom, ni vos coordonnées, ni votre message.",
+  "S'il prend votre demande, nous lui transmettons votre message, votre nom, votre adresse e-mail, votre téléphone si vous l'avez donné, ainsi que le nom et la ville de votre entreprise. Il peut alors, s'il le souhaite, vous contacter au sujet de votre demande, lui-même ou par une personne qu'il nous a déclarée.",
   "S'il ne la prend pas, il ne reçoit pas vos coordonnées. Axion-IA.com vous répond directement.",
   "Le collaborateur peut nous indiquer s'il a pu vous joindre, quand et par quel moyen, la suite que vous souhaitez et, si vous ne souhaitez pas de suite, la raison que vous lui avez donnée. Il peut ajouter une courte note. Vous pouvez demander à lire ces informations.",
   "Nous utilisons ces informations pour répondre à votre demande, vous adresser des messages adaptés à votre situation et calculer la commission du collaborateur. Vous pouvez vous opposer à nos messages à tout moment, sans donner de raison.",
@@ -151,5 +151,26 @@ describe("la notice dit vrai sur les demandes des pages de collaborateurs", () =
     );
     expect(section("fr")!.body).not.toContain("Sans réponse de votre part");
     expect(section("en")!.body).toContain("As long as the team has not recorded a follow-up");
+  });
+
+  it("la conservation après mise à l'écart porte la règle de l'article 7.2 du contrat (FR et EN)", () => {
+    const fr = page()!.fr.sections.find((x) =>
+      x.body.includes("preuve des commissions de l'apporteur"),
+    )!;
+    expect(fr.body).toContain(
+      "dans la limite de cinq ans à compter du dernier versement de commission relatif à votre entreprise ou, à défaut, de la fin de la réservation ou de l'attribution de votre entreprise à l'apporteur ou, si aucune n'est née, de l'enregistrement de sa déclaration",
+    );
+    expect(fr.body).not.toContain("après la fin de son contrat");
+    const en = page()!.en.sections.find((x) =>
+      x.body.includes("within five years from the last commission payment"),
+    )!;
+    expect(en.body).not.toContain("end of their contract");
+  });
+
+  it("les collaborateurs de l'ancienne règle peuvent être informés du nom et de la ville (FR et EN)", () => {
+    expect(section("fr")!.body).toContain(
+      "sans vos coordonnées. Ils peuvent aussi être informés du nom et de la ville de votre entreprise.",
+    );
+    expect(section("en")!.body).toContain("They may also be told your company's name and city.");
   });
 });

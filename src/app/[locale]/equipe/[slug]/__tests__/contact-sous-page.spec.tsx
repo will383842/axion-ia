@@ -137,7 +137,7 @@ describe("sous-page de contact [E1b]", () => {
       "Pas de SIRET ? Le nom de l&#x27;entreprise suffit.",
       "E-mail",
       "Téléphone (facultatif)",
-      "Je souhaite, si possible, être rappelée par Marie",
+      "J&#x27;accepte d&#x27;être rappelé(e) par Marie ou par Axion-IA.com au sujet de cette demande.",
       "Votre message",
       "politique de confidentialité",
       "Envoyer à Axion-IA.com",
