@@ -205,11 +205,9 @@ test.describe.serial("@apporteur parcours 27 — demandes depuis la page d'un co
     await capture(page, "27e-deja-suivie");
   });
 
-  // À activer avec le nouveau régime : attendu pour sa propre entreprise, aucune coordonnée n'est livrée à l'apporteur,
-  // comme pour une entreprise déjà suivie.
-  test.fixme("(f) sa propre entreprise : refus neutre (à activer avec le nouveau régime)", async ({
-    page,
-  }) => {
+  // Sa propre entreprise (même SIREN que son dossier) : aucune coordonnée n'est livrée à l'apporteur, quel que soit le
+  // régime ; la demande reste chez Axion-IA.com.
+  test("(f) sa propre entreprise : refus neutre", async ({ page }) => {
     const { siren, siret } = siretFictif();
     const propre = creerCollab({ court: "demandes-propre", siren });
     const dF = demandeNeuve({ siret });
@@ -218,7 +216,7 @@ test.describe.serial("@apporteur parcours 27 — demandes depuis la page d'un co
     expect(succes).not.toMatch(/propre|votre entreprise|vous-même/i);
     const l = (await attendreDemandes(propre.id, 1))[0]!;
     // Une demande de SA PROPRE entreprise ne doit jamais lui livrer de coordonnées.
-    expect(l.informe).not.toBe("avec_coordonnees");
+    expect(l.informe).toBe("non_envoye_meme_entreprise");
     const { texte } = await lire(page, `${propre.lien}/demandes`);
     expect(texte).not.toContain(dF.email);
     expect(texte).not.toContain(TEL);
@@ -272,10 +270,8 @@ test.describe.serial("@apporteur parcours 27 — demandes depuis la page d'un co
     expect(demandesDe(resilie.id).filter((l) => l.rappelPersonneAt !== null)).toHaveLength(0);
   });
 
-  // À activer avec le nouveau régime : pour un apporteur résilié, aucune demande n'est classée « avec coordonnées ».
-  test.fixme("(h2) apporteur résilié : aucune ligne « avec coordonnées » (à activer avec le nouveau régime)", async ({
-    page,
-  }) => {
+  // Apporteur résilié : aucune demande n'est classée « avec coordonnées », quel que soit le régime.
+  test("(h2) apporteur résilié : aucune ligne « avec coordonnées »", async ({ page }) => {
     const resilie = creerCollab({ court: "demandes-resilie-2", statut: "resilie" });
     await envoyerEtLire(
       page,
@@ -284,6 +280,7 @@ test.describe.serial("@apporteur parcours 27 — demandes depuis la page d'un co
       demandeNeuve({ siret: siretFictif().siret }),
     );
     expect(demandesDe(resilie.id).filter((l) => l.informe === "avec_coordonnees")).toHaveLength(0);
+    expect(demandesDe(resilie.id).map((l) => l.informe)).toEqual(["non_envoye_dossier_inactif"]);
   });
 
   test("(i) mobile 375 px : aucun débordement, et tout se fait au clavier", async ({ page }) => {

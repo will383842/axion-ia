@@ -135,6 +135,9 @@ const NON_ENVOYE: Record<string, string> = {
   non_envoye_interrupteur: "non envoyé : information éteinte",
   non_envoye_page_provisoire: "non envoyé : page pas encore validée, Axion-IA.com répond seule",
   non_envoye_opposition: "non envoyé : opposition",
+  non_envoye_meme_entreprise:
+    "non envoyé : entreprise du collaborateur lui-même, Axion-IA.com répond seule",
+  non_envoye_dossier_inactif: "non envoyé : dossier plus actif, Axion-IA.com répond seule",
   non_envoye_erreur: "non envoyé : erreur",
 };
 

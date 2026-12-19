@@ -45,6 +45,12 @@ describe("états mot pour mot [E3]", () => {
     expect(non("non_envoye_interrupteur")).toBe("non envoyé : information éteinte");
     expect(non("non_envoye_opposition")).toBe("non envoyé : opposition");
     expect(non("non_envoye_erreur")).toBe("non envoyé : erreur");
+    expect(non("non_envoye_meme_entreprise")).toBe(
+      "non envoyé : entreprise du collaborateur lui-même, Axion-IA.com répond seule",
+    );
+    expect(non("non_envoye_dossier_inactif")).toBe(
+      "non envoyé : dossier plus actif, Axion-IA.com répond seule",
+    );
   });
   it("e-mail à l'entreprise", () => {
     expect(etatEmailEntreprise({ status: "sent", bouncedAt: null })).toBe("parti");
