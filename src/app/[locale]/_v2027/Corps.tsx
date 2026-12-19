@@ -205,7 +205,7 @@ export async function CorpsAccueil2027() {
                     Formations IA pour vos équipes
                   </Link>
                 </h3>
-                <p>Vos équipes formées, en règle avec l’AI&nbsp;Act.</p>
+                <p>Vos équipes formées, y compris sur l’AI&nbsp;Act.</p>
                 <span className="pc-va" aria-hidden="true">
                   <svg aria-hidden="true" focusable="false">
                     <use href="#i-arrow" />
