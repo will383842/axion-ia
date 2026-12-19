@@ -83,6 +83,7 @@ function demande(etat: Etat, regime: string | null = "appel_v4"): DemandeEspace 
       appelContactId: null,
       repriseAt: null,
       test: false,
+      rappelSouhaite: true, // le téléphone n'est montré qu'avec l'accord du client
       coordonnees: COORD,
       faits: etat === "offre" ? FAITS : null,
     },
