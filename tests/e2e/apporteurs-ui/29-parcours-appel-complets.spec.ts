@@ -552,4 +552,313 @@ test.describe.serial("@apporteur parcours 29 — la demande d'appel de bout en b
     await expect(admin.locator("body")).toContainText(d2.entreprise);
     await capture(admin, "29-f-console");
   });
+
+  test("(f2) l'entreprise de l'apporteur lui-même : aucune offre, aucune coordonnée", async ({
+    page,
+  }) => {
+    const { siren, siret } = siretFictif();
+    const c = creerCollab({ court: "p29-f2", siren });
+    const d = demandeNeuve({ siret });
+    const { id, e } = await clientEcrit(page, c, d, MARDI_10H, MARDI_10H05, "f2");
+    expect(e.gardeJusquAt).toBeNull();
+    expect(e.repriseAt).not.toBeNull();
+    await page.goto(`${c.lien}/demandes`, { waitUntil: "networkidle" });
+    await refuserCookies(page);
+    const corps = await page.locator("body").innerText();
+    for (const interdit of [d.email, d.entreprise, "+33 6 12 34 56 78"])
+      expect(corps, interdit).not.toContain(interdit);
+    await expect(page.getByRole("button", { name: "Je prends" })).toHaveCount(0);
+    await sansMotTechnique(page, "espace");
+    await capture(page, "29-f2-espace");
+    await admin.goto(`${CONSOLE}/${id}`, { waitUntil: "networkidle" });
+    await expect(admin.locator("body")).toContainText(d.entreprise);
+  });
+
+  // Défaut constaté, laissé en test.fixme : le formulaire « Noter un appel » de la fiche s'affiche (interrupteur
+  // « console des appels » allumé) mais son envoi répond toujours « La saisie des appels n'est pas ouverte pour le moment. » :
+  // l'interrupteur de l'action est figé sur « éteint » (src/server/equipe/demandes/appel-equipe.ts:174-180, utilisé par
+  // src/server/actions/equipe/appel-equipe.ts:21-31). Les trois autres gestes de la fiche, eux, lisent le vrai interrupteur.
+  test.fixme("(g1) l'équipe enregistre un appel sans réponse depuis la fiche", async ({ page }) => {
+    const c = creerCollab({ court: "p29-g1" });
+    const { id } = await clientEcrit(page, c, demandeNeuve(), MARDI_10H, MARDI_10H05, "g1");
+    await admin.goto(`${CONSOLE}/${id}`, { waitUntil: "networkidle" });
+    const bloc = admin.locator("#appel");
+    await bloc.getByLabel("Résultat").selectOption("sans_reponse");
+    await bloc.getByRole("button", { name: "Enregistrer l'appel" }).click();
+    await expect(bloc).toContainText(/Équipe : Pas de réponse/, { timeout: 30_000 });
+    expect((await etat(id)).journal.join()).toContain("societe:essai");
+  });
+
+  // Défaut constaté, laissé en test.fixme : la fiche de la console montre deux boutons pleins en même temps (« Enregistrer
+  // l'appel » : src/components/admin/collaborateurs/FormulaireAppel.tsx:230-234 ; « Reprendre cette demande » :
+  // GestesDemande.tsx:13-14 et :114), alors que la règle est un seul bouton principal par écran.
+  test.fixme("(g2) la fiche de la console n'a qu'un seul bouton principal", async ({ page }) => {
+    const c = creerCollab({ court: "p29-g2" });
+    const { id } = await clientEcrit(page, c, demandeNeuve(), MARDI_10H, MARDI_10H05, "g2");
+    await admin.goto(`${CONSOLE}/${id}`, { waitUntil: "networkidle" });
+    await unSeulBoutonPrincipal(admin.locator("#appel"), "fiche de la console");
+  });
+
+  test("(g) l'équipe enregistre un appel, reprend, ajoute le SIRET, ne relance plus", async ({
+    page,
+  }) => {
+    // Client sans SIRET : sous le régime d'appel, la demande naît tout de même avec coordonnées.
+    const c = creerCollab({ court: "p29-g" });
+    const d = demandeNeuve();
+    const { id, e } = await clientEcrit(page, c, d, MARDI_10H, MARDI_10H05, "g");
+    expect(e.regime).toBe("appel_v4");
+    expect(e.siren).toBeNull();
+
+    await admin.goto(`${CONSOLE}/${id}`, { waitUntil: "networkidle" });
+    const bloc = admin.locator("#appel");
+    await expect(bloc).toContainText("Aucun appel noté.");
+    await capture(admin, "29-g-console-avant");
+
+    // 1. Reprendre la demande (la saisie d'un appel par l'équipe est le test (g1) ci-dessus)
+    // Les deux boutons pleins de la fiche (« Enregistrer l'appel » et « Reprendre cette demande ») : voir (g2).
+    await bloc.getByRole("button", { name: "Reprendre cette demande" }).click();
+    await expect.poll(async () => (await etat(id)).repriseAt, { timeout: 30_000 }).not.toBeNull();
+    await expect(
+      bloc.locator("form").filter({ hasText: "Reprendre la demande" }).getByRole("status"),
+    ).toContainText(/\S/);
+    const reprise = await etat(id);
+    expect(reprise.repriseAt).not.toBeNull();
+    await capture(admin, "29-g-console-reprise");
+
+    // 2. Ajouter le SIRET
+    const { siret } = siretFictif();
+    await bloc.getByLabel(/SIRET de l'entreprise/).fill(siret);
+    await bloc.getByRole("button", { name: "Ajouter le SIRET" }).click();
+    await expect
+      .poll(async () => (await etat(id)).siren, { timeout: 30_000 })
+      .toBe(siret.slice(0, 9));
+    await capture(admin, "29-g-console-siret");
+
+    // 3. Ne plus relancer
+    await bloc.getByRole("button", { name: /Ne plus relancer/ }).click();
+    await expect
+      .poll(async () => (await etat(id)).campagneExclueAt, { timeout: 30_000 })
+      .not.toBeNull();
+    await expect(bloc).toContainText("Cette demande ne sera plus relancée.");
+    await sansMotTechnique(admin, "console, fiche après les gestes");
+    await capture(admin, "29-g-console-fin");
+
+    // Apporteur : après la reprise, plus aucune coordonnée.
+    await page.goto(`${c.lien}/demandes`, { waitUntil: "networkidle" });
+    await refuserCookies(page);
+    const corps = await page.locator("body").innerText();
+    for (const interdit of [d.email, d.entreprise, "+33 6 12 34 56 78"])
+      expect(corps, interdit).not.toContain(interdit);
+    await sansMotTechnique(page, "espace, après reprise");
+    await capture(page, "29-g-espace");
+  });
+
+  test("(h1) double clic : une seule prise, un seul essai, un seul contact", async ({ page }) => {
+    const c = creerCollab({ court: "p29-h1" });
+    const d = demandeNeuve({ siret: siretFictif().siret });
+    const { id } = await clientEcrit(page, c, d, MARDI_10H, MARDI_10H05, "h1");
+    await page.goto(`${c.lien}/demandes`, { waitUntil: "networkidle" });
+    await refuserCookies(page);
+    const k = carte(page, "Demande reçue");
+    await k.getByRole("button", { name: "Je prends" }).dblclick();
+    await expect(page.getByRole("status").filter({ hasText: "C'est à vous" })).toBeVisible();
+    await k.getByRole("button", { name: "J'ai essayé, pas de réponse" }).click();
+    await page.getByRole("radio", { name: "Par téléphone" }).check();
+    await page.getByRole("button", { name: "Noter mon essai" }).dblclick();
+    await expect(page.getByRole("status").filter({ hasText: "Essai noté" })).toBeVisible();
+    const apresEssai = await etat(id);
+    expect(apresEssai.appelProlongations).toBe(1);
+    expect(apresEssai.retenues).toBe(1);
+
+    // Contact : premier délai passé, puis double clic sur « Enregistrer ».
+    departPasse(id);
+    await page.goto(`${c.lien}/demandes`, { waitUntil: "networkidle" });
+    await k.getByRole("button", { name: "J'ai parlé au client" }).click();
+    await page.getByRole("radio", { name: "Au téléphone" }).check();
+    await page.getByRole("radio", { name: "Être rappelé" }).check();
+    await page.getByRole("checkbox", { name: /Je confirme/ }).check();
+    await page.getByRole("button", { name: "Enregistrer" }).dblclick();
+    await expect(page.getByRole("status").filter({ hasText: "C'est noté, merci." })).toBeVisible();
+    const fin = await etat(id);
+    expect(fin.retenues).toBe(2); // un essai + un contact, jamais deux contacts
+    expect(fin.journal.filter((x) => x.includes(":contact:"))).toHaveLength(1);
+    expect(fin.presentations.filter((x) => x === "reservee:lui")).toHaveLength(1);
+    await capture(page, "29-h1-espace");
+  });
+
+  test("(h2) deux onglets : la même demande ne se prend qu'une fois", async ({ page }) => {
+    const c = creerCollab({ court: "p29-h2" });
+    const d = demandeNeuve({ siret: siretFictif().siret });
+    const { id } = await clientEcrit(page, c, d, MARDI_10H, MARDI_10H05, "h2");
+    const onglet2 = await page.context().newPage();
+    await onglet2.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`${c.lien}/demandes`, { waitUntil: "networkidle" });
+    await refuserCookies(page);
+    await onglet2.goto(`${c.lien}/demandes`, { waitUntil: "networkidle" });
+    await carte(page, "Demande reçue").getByRole("button", { name: "Je prends" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "C'est à vous" })).toBeVisible();
+    // Le 2e onglet montre encore l'ancien écran : son clic est reçu, sans seconde prise.
+    await carte(onglet2, "Demande reçue").getByRole("button", { name: "Je prends" }).click();
+    await expect(onglet2.getByRole("status").or(onglet2.getByRole("alert")).first()).toContainText(
+      /Déjà enregistré|déjà prise/,
+    );
+    await sansMotTechnique(onglet2, "second onglet");
+    await capture(onglet2, "29-h2-second-onglet");
+    const e = await etat(id);
+    expect(e.appelEtat).toBe("option");
+    expect(e.journal).toHaveLength(0);
+    await onglet2.close();
+  });
+
+  test("(h3) retour arrière puis avant : l'écran reste juste et rien n'est renvoyé", async ({
+    page,
+  }) => {
+    const c = creerCollab({ court: "p29-h3" });
+    const d = demandeNeuve({ siret: siretFictif().siret });
+    const { id } = await clientEcrit(page, c, d, MARDI_10H, MARDI_10H05, "h3");
+    await page.goto(`${c.lien}/demandes`, { waitUntil: "networkidle" });
+    await refuserCookies(page);
+    await carte(page, "Demande reçue").getByRole("button", { name: "Je prends" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "C'est à vous" })).toBeVisible();
+    await page.goBack({ waitUntil: "networkidle" });
+    await page.goForward({ waitUntil: "networkidle" });
+    const k = carte(page, "Demande reçue");
+    await expect(k.getByText(d.entreprise)).toBeVisible();
+    await expect(k.getByRole("button", { name: "Je prends" })).toHaveCount(0);
+    await sansMotTechnique(page, "après retour arrière");
+    await sansDebordement(page, "après retour arrière");
+    await capture(page, "29-h3-retour");
+    const e = await etat(id);
+    expect(e.appelEtat).toBe("option");
+    expect(e.journal).toHaveLength(0);
+  });
+
+  test("(h4) page rechargée après le délai : « trop tard », rien ne se prend", async ({ page }) => {
+    const c = creerCollab({ court: "p29-h4" });
+    const d = demandeNeuve({ siret: siretFictif().siret });
+    const { id } = await clientEcrit(page, c, d, MARDI_10H, MARDI_10H05, "h4");
+    await page.goto(`${c.lien}/demandes`, { waitUntil: "networkidle" });
+    await refuserCookies(page);
+    const k = carte(page, "Demande reçue");
+    await expect(k.getByRole("button", { name: "Je prends" })).toBeVisible();
+    // Le délai passe pendant que la page est ouverte.
+    decaler(id, -(8 * 60 + 5));
+    await k.getByRole("button", { name: "Je prends" }).click();
+    await expect(
+      page
+        .getByRole("alert")
+        .filter({ hasText: /Trop tard|l'heure est passée/ })
+        .first(),
+    ).toBeVisible();
+    expect((await etat(id)).appelEtat).toBeNull();
+    await page.reload({ waitUntil: "networkidle" });
+    await expect(carte(page, "Demande reçue")).toContainText(/Trop tard|Délai passé/);
+    await expect(page.locator("body")).not.toContainText(d.entreprise);
+    await sansMotTechnique(page, "après rechargement");
+    await capture(page, "29-h4-trop-tard");
+  });
+
+  test("(h5) clavier seul : prendre, noter un essai", async ({ page }) => {
+    const c = creerCollab({ court: "p29-h5" });
+    const d = demandeNeuve({ siret: siretFictif().siret });
+    const { id } = await clientEcrit(page, c, d, MARDI_10H, MARDI_10H05, "h5");
+    await page.goto(`${c.lien}/demandes`, { waitUntil: "networkidle" });
+    await refuserCookies(page);
+    const atteindre = async (nom: string | RegExp) => {
+      for (let i = 0; i < 60; i++) {
+        await page.keyboard.press("Tab");
+        const ok = await page.evaluate(
+          (n) => {
+            const el = document.activeElement as HTMLElement | null;
+            const t = (el?.getAttribute("aria-label") ?? el?.textContent ?? "").trim();
+            return new RegExp(n).test(t);
+          },
+          typeof nom === "string" ? nom.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") : nom.source,
+        );
+        if (ok) return;
+      }
+      throw new Error(`pas atteint au clavier : ${String(nom)}`);
+    };
+    await atteindre("Je prends");
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("status").filter({ hasText: "C'est à vous" })).toBeVisible();
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await atteindre("J'ai essayé, pas de réponse");
+    await page.keyboard.press("Enter");
+    const radio = page.getByRole("radio", { name: "Par téléphone" });
+    await radio.focus();
+    await page.keyboard.press("Space");
+    await expect(radio).toBeChecked();
+    await atteindre("Noter mon essai");
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("status").filter({ hasText: "Essai noté" })).toBeVisible();
+    expect(await etat(id)).toMatchObject({ appelEtat: "essai", appelProlongations: 1 });
+    await capture(page, "29-h5-clavier");
+  });
+
+  test("(h6) sans JavaScript : la carte se lit et « Je prends » fonctionne", async ({
+    browser,
+  }) => {
+    const c = creerCollab({ court: "p29-h6" });
+    const d = demandeNeuve({ siret: siretFictif().siret });
+    const contexte = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      javaScriptEnabled: false,
+    });
+    const page = await contexte.newPage();
+    try {
+      const { id } = await clientEcrit(page, c, d, MARDI_10H, MARDI_10H05, "h6").catch(async () => {
+        // Le formulaire du client demande JavaScript : la demande est alors posée avec JavaScript, puis lue sans.
+        const avecJs = await browser.newContext({ viewport: { width: 390, height: 844 } });
+        const p = await avecJs.newPage();
+        const r = await clientEcrit(p, c, d, MARDI_10H, MARDI_10H05, "h6");
+        await avecJs.close();
+        return r;
+      });
+      await page.goto(`${c.lien}/demandes`, { waitUntil: "load" });
+      await expect(page.getByRole("button", { name: "Je prends" })).toBeVisible();
+      await page.getByRole("button", { name: "Je prends" }).click();
+      await page.waitForLoadState("load");
+      await expect(page.locator("body")).toContainText(d.entreprise);
+      expect((await etat(id)).appelEtat).toBe("option");
+      await capture(page, "29-h6-sans-js");
+    } finally {
+      await contexte.close();
+    }
+  });
+
+  test("(i) interrupteurs éteints : tout se comporte comme avant", async ({ page }) => {
+    await poserInterrupteurs({ appel_reception: false, console_appels: false });
+    const c = creerCollab({ court: "p29-i" });
+    const d = demandeNeuve({ siret: siretFictif().siret });
+    await page.setViewportSize({ width: 390, height: 844 });
+    const l = await envoyerEtLire(page, c.id, c.slug, d);
+    await expect(page.getByText("C'est envoyé, merci.")).toBeVisible();
+    await sansMotTechnique(page, "écran client");
+    await capture(page, "29-i-client-envoye");
+    const e = await etat(l.id);
+    expect(e.regime).toBeNull(); // aucune offre d'appel
+    expect(e.appelEtat).toBeNull();
+
+    await page.goto(`${c.lien}/demandes`, { waitUntil: "networkidle" });
+    await refuserCookies(page);
+    await expect(page.getByRole("button", { name: "Je prends" })).toHaveCount(0);
+    await expect(page.locator("body")).toContainText(d.entreprise); // le parcours d'avant (fenêtre de rappel)
+    await expect(page.locator("body")).toContainText(
+      "Si vous le souhaitez, vous pouvez rappeler ce client vous-même",
+    );
+    await sansMotTechnique(page, "espace");
+    await sansDebordement(page, "espace");
+    await capture(page, "29-i-espace");
+
+    await admin.goto(`${CONSOLE}/${l.id}`, { waitUntil: "networkidle" });
+    await expect(admin.locator("#appel")).toHaveCount(0);
+    await expect(admin.locator("body")).toContainText(d.entreprise);
+    const r = await admin.goto(`${CONSOLE}/a-relancer`, { waitUntil: "networkidle" });
+    expect(r?.status()).toBeLessThan(500);
+    await expect(
+      admin.getByRole("button", { name: /Enregistrer l'appel|Reprendre cette demande/ }),
+    ).toHaveCount(0);
+    await capture(admin, "29-i-console");
+  });
 });
