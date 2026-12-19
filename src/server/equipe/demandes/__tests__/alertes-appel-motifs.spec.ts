@@ -13,7 +13,15 @@ vi.mock("@/server/equipe/interrupteurs", async (orig) => ({
   interrupteurEquipeActif: async () => true,
 }));
 
+import { MOTIFS_U3 } from "../alertes-appel";
 import { MOTIFS_ALERTES, passerAlertesDemandes } from "../alertes-reprise";
+
+describe("alertes-appel (U3) couvre occupee_a_reception, et elle seule", () => {
+  it("le motif de la réception occupée est alerté par U3 et pas par alertes-reprise", () => {
+    expect(MOTIFS_U3).toContain("occupee_a_reception");
+    expect(MOTIFS_ALERTES).not.toContain("occupee_a_reception");
+  });
+});
 
 describe("alertes-reprise ne traite jamais appel_echu", () => {
   it("le motif n'est pas dans la liste des motifs alertés", () => {

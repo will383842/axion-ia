@@ -49,6 +49,7 @@ import {
   MOTIF_APPEL_ECHU,
   MOTIF_APPEL_SANS_OFFRE,
 } from "./echeance-appel";
+import { MOTIF_OCCUPEE_A_LA_RECEPTION } from "./garde-repository";
 
 export type EtapeAlerteAppel = "u1" | "u2" | "u3" | "u4";
 
@@ -68,8 +69,12 @@ export const FENETRE_SANS_GARDE_MS = 5 * 60_000;
 /** Même horizon que `alertes-reprise.ts` : au-delà, une demande n'est plus alertée. */
 const HORIZON_MS = 5 * 86_400_000;
 const LOT_PAR_ETAPE = 100;
-/** U3 ne lit que ces deux motifs de reprise (jamais `echeance`, `email_non_remis`, `sans_fenetre` : autre module). */
-export const MOTIFS_U3: string[] = [MOTIF_APPEL_ECHU, MOTIF_APPEL_SANS_OFFRE];
+/** U3 ne lit que ces motifs de reprise du régime appel (jamais `echeance`, `email_non_remis`, `sans_fenetre` : autre module). */
+export const MOTIFS_U3: string[] = [
+  MOTIF_APPEL_ECHU,
+  MOTIF_APPEL_SANS_OFFRE,
+  MOTIF_OCCUPEE_A_LA_RECEPTION,
+];
 
 export const cleAlerteAppel = (etape: EtapeAlerteAppel, id: string): string =>
   `appel-${etape}:${id}`;

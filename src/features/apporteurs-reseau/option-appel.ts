@@ -66,6 +66,7 @@ export async function optionAppelOccupe(
   const sauf = net(e.saufApporteurId);
   const saufDemande = net(e.saufDemandeId);
   // Délégué absent (copie partielle d'un client de test) : aucune option lisible, jamais une erreur.
+  // Délégué absent (copie partielle d'un client de test) : aucune option lisible, jamais une erreur.
   if (typeof tx.teamMemberDemande?.findMany !== "function") return false;
   const lignes = await tx.teamMemberDemande.findMany({
     where: {
@@ -113,7 +114,9 @@ export async function offreOuOptionOuverte(
 ): Promise<boolean> {
   const siren = net(e.siren) ?? (net(e.siret) ? net(e.siret)!.slice(0, 9) : null);
   if (!siren || !/^\d{9}$/.test(siren)) return false;
-  if (typeof tx.teamMemberDemande?.findMany !== "function") return false;
+  // Délégué absent : on ne peut pas prouver que le périmètre est libre. Erreur = échec fermé chez l'appelant.
+  if (typeof tx.teamMemberDemande?.findMany !== "function")
+    throw new Error("delegue teamMemberDemande absent");
   const moi: Etablissement = { siret: net(e.siret), entreprise: net(e.siret) === null, exclus: [] };
   const sauf = net(e.saufApporteurId);
   const saufDemande = net(e.saufDemandeId);
