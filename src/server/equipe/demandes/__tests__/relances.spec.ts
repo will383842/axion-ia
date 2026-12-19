@@ -41,6 +41,8 @@ function demande(over: Record<string, unknown> = {}) {
     relance1At: null,
     relance2At: null,
     relancesArreteesAt: null,
+    // Par défaut, quelqu'un a déjà tenté d'appeler : les anciens tests gardent leur sens.
+    rappelAxionAt: new Date("2026-12-05T09:00:00Z") as Date | null,
     rappelAxionIssue: null,
     rappelPersonneAt: null,
     issue: "en_cours",
@@ -52,8 +54,24 @@ function demande(over: Record<string, unknown> = {}) {
 function db() {
   return {
     teamMemberDemande: {
-      findMany: async (a: { where: { creeAt: { gte: Date } } }) =>
-        h.demandes.filter((d) => (d["creeAt"] as Date) >= a.where.creeAt.gte),
+      findMany: async (a: {
+        where: { creeAt: { gte: Date } };
+        take?: number;
+        skip?: number;
+        cursor?: { id: string };
+      }) => {
+        const tous = h.demandes
+          .filter((d) => (d["creeAt"] as Date) >= a.where.creeAt.gte)
+          .sort(
+            (x, y) =>
+              (x["creeAt"] as Date).getTime() - (y["creeAt"] as Date).getTime() ||
+              String(x["id"]).localeCompare(String(y["id"])),
+          );
+        const debut = a.cursor
+          ? tous.findIndex((d) => d["id"] === a.cursor!.id) + (a.skip ?? 0)
+          : 0;
+        return tous.slice(debut, a.take === undefined ? undefined : debut + a.take);
+      },
       updateMany: (a: unknown) => {
         h.update(a);
         return Promise.resolve({ count: 1 });
@@ -161,6 +179,45 @@ describe("relances J+2 / J+7 [E7b]", () => {
       );
     });
   }
+  it("personne n'a appelé : aucun envoi, aucun updateMany", async () => {
+    h.demandes = [demande({ rappelAxionAt: null })];
+    const r = await passerRelancesDemandesPages(paris("2026-12-20T10:00"), db());
+    expect(h.enqueue).not.toHaveBeenCalled();
+    expect(h.update).not.toHaveBeenCalled();
+    expect(r).toEqual({ envoyees: 0, arretees: 0 });
+  });
+  it("appel sans réponse (pas_joint, rappelAxionAt posé) : le j2 part", async () => {
+    h.demandes = [demande({ rappelAxionIssue: "pas_joint" })];
+    await passerRelancesDemandesPages(paris("2026-12-08T10:01"), db());
+    expect(h.enqueue.mock.calls[0]![3]).toMatchObject({ etape: "j2" });
+  });
+  it("jamais appelée mais close : l'arrêt est quand même enregistré", async () => {
+    h.demandes = [demande({ rappelAxionAt: null, issue: "perdue" })];
+    await passerRelancesDemandesPages(paris("2026-12-20T10:00"), db());
+    expect(h.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: { relancesArreteesAt: expect.any(Date), relancesMotif: "close" },
+      }),
+    );
+  });
+  it("plus de 200 demandes jamais appelées devant : les suivantes sont quand même traitées", async () => {
+    const jamais = Array.from({ length: 450 }, (_, i) =>
+      demande({
+        id: `n${String(i).padStart(4, "0")}`,
+        submissionId: "s1",
+        creeAt: new Date(paris("2026-12-02T10:00").getTime() + i * 1000),
+        rappelAxionAt: null,
+      }),
+    );
+    const appelee = demande({ id: "z-appelee", creeAt: paris("2026-12-04T10:00") });
+    h.demandes = [...jamais, appelee];
+    await passerRelancesDemandesPages(paris("2026-12-20T10:00"), db());
+    expect(h.enqueue).toHaveBeenCalledTimes(1);
+    expect(h.enqueue.mock.calls[0]![4]).toMatchObject({
+      jobId: "demande-page-relance-j2-z-appelee",
+    });
+    expect(h.update).toHaveBeenCalledTimes(1);
+  });
   it("échec de mise en file : marqueur vide, repris au passage suivant", async () => {
     h.enqueue.mockRejectedValueOnce(new Error("redis"));
     await passerRelancesDemandesPages(paris("2026-12-08T10:01"), db());
