@@ -45,8 +45,37 @@ const h = vi.hoisted(() => ({
   pdfRefuses: 0,
   /** Alertes internes demandées : une seule par clé. */
   alertes: [] as Array<{ jobId: string; code: string }>,
+  /** Les e-mails d'argent demandés : gabarit et clé d'envoi. */
+  emails: [] as Array<{ gabarit: string; jobId: string }>,
+  /** La prochaine lecture `activityLog.findFirst` échoue (panne de lecture simulée), une seule fois. */
+  lectureTraceEchoue: false,
 }));
 
+// Le vrai client, avec une seule panne possible : la prochaine `activityLog.findFirst` (lecture d'une trace).
+vi.mock("@/lib/prisma", async (importOriginal) => {
+  const reel = await importOriginal<typeof import("@/lib/prisma")>();
+  const client = reel.prisma;
+  const lier = (cible: object, prop: string | symbol) => {
+    const v = Reflect.get(cible, prop, cible) as unknown;
+    return typeof v === "function" ? (v as (...x: unknown[]) => unknown).bind(cible) : v;
+  };
+  const prisma = new Proxy(client, {
+    get(cible, prop) {
+      if (prop !== "activityLog") return lier(cible, prop);
+      return new Proxy(cible.activityLog, {
+        get(d, p) {
+          if (p === "findFirst" && h.lectureTraceEchoue)
+            return async () => {
+              h.lectureTraceEchoue = false;
+              throw new Error("lecture impossible");
+            };
+          return lier(d, p);
+        },
+      });
+    },
+  });
+  return { ...reel, prisma };
+});
 vi.mock("@/lib/r2-storage", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   getObjectBufferR2: async () => Buffer.from("%PDF-1.4"),
@@ -67,7 +96,9 @@ vi.mock("@/features/apporteurs-reseau/alerte-interne", () => ({
 }));
 vi.mock("@/features/apporteurs-reseau/envoi-argent", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
-  envoyerEmailArgent: async () => undefined,
+  envoyerEmailArgent: async (e: { gabarit: string; jobId: string }) => {
+    h.emails.push({ gabarit: e.gabarit, jobId: e.jobId });
+  },
 }));
 vi.mock("@/features/apporteurs-reseau/envois", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
@@ -478,6 +509,8 @@ beforeEach(() => {
   h.pdf = [];
   h.pdfRefuses = 0;
   h.alertes = [];
+  h.emails = [];
+  h.lectureTraceEchoue = false;
 });
 
 afterAll(async () => {
@@ -768,6 +801,128 @@ describe("libellé de l'avoir à la régénération", () => {
       h.pdf.filter((y) => y.numero === numeroQ).every((y) => /manquement/.test(y.periodeLibelle)),
     ).toBe(true);
     expect(h.pdf.some((y) => y.numero === numeroQ)).toBe(true);
+  });
+
+  it("un avoir neutre régénéré n'envoie AUCUN e-mail de manquement (comme le chemin normal) ; le manquement, lui, l'envoie", async () => {
+    const a = await semerApporteur();
+    const p = await semerPresentation(a);
+    const c = await semerCommission(a, p);
+    const x = await semerAppel(p, { controle: "doute", controleAt: new Date() });
+    await facturer(a);
+    h.pdfRefuses = 1;
+    await clore(x.demandeId, x.ligneId, "ne_pas_retenir");
+    h.emails = [];
+    await regenererAvoirsSansPiece(new Date());
+    const numero = (await avoirsDe(c))[0]!.avoirNumero!;
+    expect(h.pdf.some((y) => y.numero === numero)).toBe(true); // la pièce est bien refaite
+    expect(h.emails.filter((e) => e.gabarit === "apporteur-manquement")).toEqual([]);
+    expect(h.emails).toEqual([]);
+
+    // Témoin : l'avoir d'un manquement constaté part, lui, avec son e-mail.
+    const b = await semerApporteur();
+    const q = await semerPresentation(b);
+    const cq = await semerCommission(b, q);
+    await facturer(b);
+    h.pdfRefuses = 1;
+    await constaterManquement({
+      presentationId: q,
+      faits: "Des faits d'essai suffisamment décrits.",
+    });
+    h.emails = [];
+    await regenererAvoirsSansPiece(new Date());
+    const numeroQ = (await avoirsDe(cq))[0]!.avoirNumero!;
+    expect(
+      h.emails.some((e) => e.gabarit === "apporteur-manquement" && e.jobId.includes(numeroQ)),
+    ).toBe(true);
+  });
+
+  it("le libellé neutre se décide sur la trace écrite à l'émission : une affectation forcée posée après coup ne le change pas", async () => {
+    const a = await semerApporteur();
+    const p = await semerPresentation(a);
+    const c = await semerCommission(a, p);
+    const x = await semerAppel(p, { controle: "doute", controleAt: new Date() });
+    await facturer(a);
+    h.pdfRefuses = 1;
+    await clore(x.demandeId, x.ligneId, "ne_pas_retenir");
+    // Après coup, la présentation n'est plus déduite « non retenue » (affectation forcée).
+    await prisma.apporteurAffectationForcee.create({
+      data: {
+        apporteurId: a,
+        siren: SIREN_ENTREPRISE,
+        presentationId: p,
+        demandeId: x.demandeId,
+        motif: "motif d'essai suffisamment long",
+        parId: "admin-test",
+      },
+    });
+    h.pdf = [];
+    h.emails = [];
+    await regenererAvoirsSansPiece(new Date());
+    const numero = (await avoirsDe(c))[0]!.avoirNumero!;
+    const refait = h.pdf.filter((y) => y.numero === numero);
+    expect(refait).toHaveLength(1);
+    expect(refait[0]!.periodeLibelle).toMatch(/^régularisation de l'autofacture au /);
+    expect(refait[0]!.periodeLibelle).not.toMatch(/manquement|4\.5 bis/);
+    expect(h.emails).toEqual([]);
+  });
+
+  it("lecture de la trace impossible : l'avoir est sauté pour ce passage (jamais le libellé du manquement), repris au suivant", async () => {
+    const a = await semerApporteur();
+    const p = await semerPresentation(a);
+    const c = await semerCommission(a, p);
+    const x = await semerAppel(p, { controle: "doute", controleAt: new Date() });
+    await facturer(a);
+    h.pdfRefuses = 1;
+    await clore(x.demandeId, x.ligneId, "ne_pas_retenir");
+    const numero = (await avoirsDe(c))[0]!.avoirNumero!;
+    h.pdf = [];
+    h.emails = [];
+    h.lectureTraceEchoue = true;
+    try {
+      await regenererAvoirsSansPiece(new Date());
+    } finally {
+      h.lectureTraceEchoue = false;
+    }
+    expect(h.pdf.filter((y) => y.numero === numero)).toEqual([]);
+    expect(h.emails).toEqual([]);
+    // Passage suivant : la lecture marche, l'avoir est refait avec le libellé neutre.
+    await regenererAvoirsSansPiece(new Date());
+    const refait = h.pdf.filter((y) => y.numero === numero);
+    expect(refait).toHaveLength(1);
+    expect(refait[0]!.periodeLibelle).toMatch(/^régularisation de l'autofacture au /);
+  });
+});
+
+describe("trace de libération d'une reprise bloquée par une retenue d'appel non retenu", () => {
+  it("le journal ne cite ni manquement ni article", async () => {
+    const a = await semerApporteur();
+    const p = await semerPresentation(a);
+    const c = await semerCommission(a, p);
+    const x = await semerAppel(p, { controle: "doute", controleAt: new Date() });
+    const numero = await facturer(a);
+    // Une reprise non soldée, imputée sur la même autofacture : la retenue la laisse sans ligne libre.
+    const reprise = await prisma.commissionApporteur.create({
+      data: {
+        apporteurId: a,
+        factureId: randomUUID(),
+        activite: "formation",
+        palier: `reprise-de:${randomUUID()}`,
+        factureHtCents: 0,
+        montantCents: -3000,
+        statut: "reprise",
+        autofactureNumero: numero,
+        releveMois: "2099-01",
+      },
+      select: { id: true },
+    });
+    await clore(x.demandeId, x.ligneId, "ne_pas_retenir");
+    expect((await commission(c)).statut).toBe("retenue");
+    const traces = await prisma.activityLog.findMany({
+      where: { action: "commission_apporteur.reprise_liberee", targetId: reprise.id },
+      select: { changes: true },
+    });
+    expect(traces).toHaveLength(1);
+    expect(JSON.stringify(traces[0]!.changes)).not.toMatch(/manquement|4\.5 bis|art\./i);
   });
 });
 

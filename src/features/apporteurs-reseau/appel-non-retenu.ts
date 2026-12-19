@@ -16,7 +16,12 @@ import { prisma } from "@/lib/prisma";
 
 import { alerteInterne } from "./alerte-interne";
 import { etatExamenPresentations, examenDisponible } from "./examen-commission";
-import { libelleAvoirNeutre, retenir, type LigneAffaire } from "./manquement";
+import {
+  ACTION_RETENUE_APPEL_NON_RETENU,
+  libelleAvoirNeutre,
+  retenir,
+  type LigneAffaire,
+} from "./manquement";
 import { signalerErreurReseau } from "./signaler";
 
 /** États d'une commission pas encore facturée (ou facturée mais encore modifiable) : la ligne peut être annulée. */
@@ -25,7 +30,7 @@ const NON_FACTUREES = ["a_qualifier", "due", "en_attente_vigilance"] as const;
 export const ETATS_VIVANTS = NON_FACTUREES;
 
 export const ACTION_ANNULEE = "commission_apporteur.annulee_appel_non_retenu";
-export const ACTION_RETENUE = "commission_apporteur.retenue_appel_non_retenu";
+export const ACTION_RETENUE = ACTION_RETENUE_APPEL_NON_RETENU;
 export const CODE_ALERTE_DEJA_VERSEE = "apporteur_appel_non_retenu_deja_verse";
 export const CODE_ALERTE_VERSEE_EN_EXAMEN = "apporteur_appel_examen_deja_verse";
 
@@ -118,7 +123,7 @@ export async function appliquerAppelNonRetenu(
         regleAppliquee: l.regleAppliquee,
         versionContrat: l.versionContrat,
       };
-      const r = await retenir(affaire, "", maintenant, libelleAvoirNeutre(maintenant));
+      const r = await retenir(affaire, "", maintenant, libelleAvoirNeutre(maintenant), true);
       if (r.ok) {
         bilan.retenues += 1;
         if (r.avertissement) bilan.avertissements.push(r.avertissement);

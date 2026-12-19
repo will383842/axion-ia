@@ -39,7 +39,6 @@ import {
 } from "./commissions";
 import { aVirerPartielCents } from "./autofacture-donnees";
 import { envoyerEmailArgent } from "./envoi-argent";
-import { etatExamenPresentations, examenDisponible } from "./examen-commission";
 import { enregistrerReprise, PREFIXE_PALIER_REPRISE } from "./resiliation";
 import { MESSAGE_VAUT_ECHANGE, presentationNeeDUneAcceptation } from "./offre-acceptee";
 import { signalerErreurReseau } from "./signaler";
@@ -50,6 +49,12 @@ const ACTION = "presentation_entreprise.manquement";
 /** Libellé de période d'un avoir issu de la suite d'un appel non retenu : neutre, il ne dit pas pourquoi. */
 export const libelleAvoirNeutre = (jour: Date): string =>
   `régularisation de l'autofacture au ${dateFr(jour)}`;
+/** Trace écrite à l'émission d'un avoir né d'un appel non retenu : c'est elle, et non un état relu, qui fixe son origine. */
+export const ACTION_RETENUE_APPEL_NON_RETENU = "commission_apporteur.retenue_appel_non_retenu";
+const MOTIF_LIBERATION_MANQUEMENT =
+  "Ligne retenue (art. 4.5 bis) : reprise réimputée sur la prochaine autofacture, sous le même avoir.";
+const MOTIF_LIBERATION_NEUTRE =
+  "Ligne retenue : reprise réimputée sur la prochaine autofacture, sous le même avoir.";
 const MODIFIABLES = ["a_qualifier", "due", "en_attente_vigilance"] as const;
 
 export interface BilanManquement {
@@ -110,6 +115,8 @@ export async function retenir(
   motif: string,
   maintenant: Date,
   periodeLibelle = `annulation pour manquement au ${dateFr(maintenant)} (art. 4.5 bis)`,
+  /** Vrai : la trace de libération d'une reprise ne cite aucun manquement (retenue née d'un appel non retenu). */
+  traceNeutre = false,
 ): Promise<{ ok: boolean; avoir?: Piece; avertissement?: string; numero?: string }> {
   const montant = l.montantCents ?? 0;
   // L'avoir de neutralisation prend le régime de l'AUTOFACTURE qu'il rectifie (figé sur sa pièce),
@@ -184,7 +191,7 @@ export async function retenir(
     return rep.id;
   });
   if (!repriseId) return { ok: false };
-  await libererReprisesBloquees(l.autofactureNumero!, l.apporteurId);
+  await libererReprisesBloquees(l.autofactureNumero!, l.apporteurId, traceNeutre);
   const pdf = await genererPdfAutofacture({
     apporteurId: l.apporteurId,
     numero: numeroAvoir!,
@@ -217,7 +224,11 @@ export async function retenir(
  * plus jamais déduites (créance perdue, art. 12.4) : elles sont LIBÉRÉES pour être réimputées sur
  * la prochaine autofacture, et la libération est tracée.
  */
-async function libererReprisesBloquees(numero: string, apporteurId: string): Promise<void> {
+async function libererReprisesBloquees(
+  numero: string,
+  apporteurId: string,
+  traceNeutre = false,
+): Promise<void> {
   const lignes = await prisma.commissionApporteur.findMany({
     where: { apporteurId, autofactureNumero: numero },
     select: {
@@ -249,8 +260,7 @@ async function libererReprisesBloquees(numero: string, apporteurId: string): Pro
       await tracer("commission_apporteur.reprise_liberee", "commission_apporteur", r.id, null, {
         autofacture: numero,
         avoir: r.avoirNumero,
-        motif:
-          "Ligne retenue (art. 4.5 bis) : reprise réimputée sur la prochaine autofacture, sous le même avoir.",
+        motif: traceNeutre ? MOTIF_LIBERATION_NEUTRE : MOTIF_LIBERATION_MANQUEMENT,
       });
   }
 }
@@ -506,8 +516,11 @@ export async function regenererAvoirsSansPiece(maintenant: Date = new Date()): P
             select: { autofactureEmiseAt: true, presentationId: true },
           })
         : null;
-      // Un avoir né d'un appel non retenu garde son libellé NEUTRAL à la régénération (jamais celui du manquement).
-      const neutre = await avoirDeAppelNonRetenu(origine?.presentationId ?? null);
+      // Un avoir né d'un appel non retenu garde son libellé NEUTRE à la régénération : l'origine est lue sur la trace
+      // écrite à l'émission, jamais re-déduite d'un état qui a pu changer depuis. Lecture impossible : l'avoir est
+      // sauté pour ce passage (repris au suivant), jamais refait avec le libellé du manquement.
+      const neutre = origineId ? await avoirNeDeAppelNonRetenu(origineId) : false;
+      if (neutre === null) continue;
       const jourAvoir = l.autofactureEmiseAt ?? maintenant;
       const pdf = await genererPdfAutofacture({
         apporteurId: l.apporteurId,
@@ -532,13 +545,16 @@ export async function regenererAvoirsSansPiece(maintenant: Date = new Date()): P
       }
       n += 1;
       await tracer(PIECE_VERIFIEE, "commission_apporteur", l.id, null, { avoir: numero });
-      await prevenir(
-        l.apporteurId,
-        l.presentationId ?? l.apporteurId,
-        { avoirSeul: true },
-        `apporteur-manquement-avoir-${numero}`,
-        [{ r2Key: pdf.r2Key, filename: pdf.filename }],
-      );
+      // Un avoir d'appel non retenu n'envoie aucun e-mail, comme à l'émission : le gabarit du manquement parlerait d'un
+      // manquement qui n'a pas eu lieu.
+      if (!neutre)
+        await prevenir(
+          l.apporteurId,
+          l.presentationId ?? l.apporteurId,
+          { avoirSeul: true },
+          `apporteur-manquement-avoir-${numero}`,
+          [{ r2Key: pdf.r2Key, filename: pdf.filename }],
+        );
     } catch (err) {
       signalerErreurReseau(`manquement : rattrapage de l'avoir ${numero}`, err);
     }
@@ -547,23 +563,24 @@ export async function regenererAvoirsSansPiece(maintenant: Date = new Date()): P
 }
 
 /**
- * Vrai si l'avoir de cette présentation vient de la suite d'un appel non retenu : la présentation est déduite « non
- * retenue » ET aucun manquement n'y est constaté (un manquement constaté d'abord garde son libellé propre). Dans le
- * doute (lecture impossible), faux : le libellé d'origine du manquement est le seul connu.
+ * L'avoir dont la ligne retenue a pour identifiant `origineId` vient-il de la suite d'un appel non retenu ? Réponse
+ * donnée par la trace écrite à l'émission (`ACTION_RETENUE_APPEL_NON_RETENU`, portée par la ligne d'origine).
+ * Rend `null` quand la trace ne peut pas être lue : l'appelant saute l'avoir pour ce passage.
  */
-async function avoirDeAppelNonRetenu(presentationId: string | null): Promise<boolean> {
-  if (!presentationId) return false;
+async function avoirNeDeAppelNonRetenu(origineId: string): Promise<boolean | null> {
   try {
-    if (!(await examenDisponible())) return false;
-    const etat = await etatExamenPresentations(prisma, [presentationId]);
-    if (!etat.nonRetenues.has(presentationId)) return false;
-    const manquement = await prisma.activityLog.findFirst({
-      where: { action: ACTION, targetType: "presentation_entreprise", targetId: presentationId },
+    const trace = await prisma.activityLog.findFirst({
+      where: {
+        action: ACTION_RETENUE_APPEL_NON_RETENU,
+        targetType: "commission_apporteur",
+        targetId: origineId,
+      },
       select: { id: true },
     });
-    return manquement === null;
-  } catch {
-    return false;
+    return trace !== null;
+  } catch (err) {
+    signalerErreurReseau("manquement : origine d'un avoir à régénérer (lecture)", err);
+    return null;
   }
 }
 
