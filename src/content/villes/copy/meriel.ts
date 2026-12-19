@@ -49,7 +49,7 @@ export const MERIEL_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Mériel et vallée de l'Oise ?",
-      a: "Oui. Nous intervenons à Mériel et dans toute la vallée de l'Oise (L'Isle-Adam, Auvers-sur-Oise, Cergy-Pontoise), sur place ou à distance.",
+      a: "Oui. Nous intervenons à Mériel et dans toute la vallée de l'Oise (L'Isle-Adam, Auvers-sur-Oise, Cergy-Pontoise), dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les commerçants et artisans de Mériel ?",
@@ -65,7 +65,7 @@ export const MERIEL_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Mériel ?",
-      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
+      a: "Nous intervenons partout en France, dans vos locaux. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

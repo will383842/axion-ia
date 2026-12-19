@@ -49,7 +49,7 @@ export const SAINT_JUERY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-Juéry ?",
-      a: "Oui, Axion-IA.com intervient à Saint-Juéry et dans toute l'agglomération d'Albi (Albi, Lescure-d'Albigeois, Marssac-sur-Tarn, Le Sequestre). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Saint-Juéry et dans toute l'agglomération d'Albi (Albi, Lescure-d'Albigeois, Marssac-sur-Tarn, Le Sequestre). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour une PME industrielle à Saint-Juéry ?",

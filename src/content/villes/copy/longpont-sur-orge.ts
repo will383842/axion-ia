@@ -49,7 +49,7 @@ export const LONGPONT_SUR_ORGE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Longpont-sur-Orge et Hurepoix ?",
-      a: "Oui, Axion-IA.com intervient à Longpont-sur-Orge et tout le Hurepoix (Brétigny-sur-Orge, Sainte-Geneviève-des-Bois, Montlhéry, Linas). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Longpont-sur-Orge et tout le Hurepoix (Brétigny-sur-Orge, Sainte-Geneviève-des-Bois, Montlhéry, Linas). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services pour les TPE et commerces longpontais ?",
@@ -65,7 +65,7 @@ export const LONGPONT_SUR_ORGE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Longpont-sur-Orge ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Longpont-sur-Orge, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Longpont-sur-Orge, comme partout en France.",
     },
   ],
 };

@@ -231,7 +231,7 @@ export const BRUAY_LA_BUISSIERE_COPY: VilleCopy = {
     },
     {
       q: "Intervenez-vous à Bruay-la-Buissière ?",
-      a: "Oui. Nous intervenons sur place à Bruay-la-Buissière, comme partout en France, ou à distance.",
+      a: "Oui. Nous intervenons sur place à Bruay-la-Buissière, comme partout en France.",
     },
     {
       q: "Quelles communes proches couvrez-vous autour de Bruay-la-Buissière ?",

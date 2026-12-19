@@ -161,7 +161,7 @@ export const BEGLES_COPY: VilleCopy = {
           {
             step: "Acceptance + go-live",
             detail:
-              "Acceptance tests, Web Vitals and SEO/AEO validated, production release without downtime. Axion-IA.com works anywhere in France, on site or remotely, including in Bègles.",
+              "Acceptance tests, Web Vitals and SEO/AEO validated, production release without downtime. Axion-IA.com works at your premises anywhere in France, including in Bègles.",
           },
           {
             step: "Delivery + autonomy",

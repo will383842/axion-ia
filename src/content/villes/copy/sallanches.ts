@@ -49,7 +49,7 @@ export const SALLANCHES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Sallanches et Pays du Mont-Blanc ?",
-      a: "Oui, Axion-IA.com intervient à Sallanches et dans tout le Pays du Mont-Blanc (Passy, Chamonix, Saint-Gervais, Megève, Combloux). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Sallanches et dans tout le Pays du Mont-Blanc (Passy, Chamonix, Saint-Gervais, Megève, Combloux). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les hôteliers et acteurs du tourisme montagne ?",
@@ -65,7 +65,7 @@ export const SALLANCHES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Sallanches ?",
-      a: "Nos consultants interviennent sur site dans vos locaux à Sallanches ou en visio. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nos consultants interviennent sur site dans vos locaux à Sallanches ou en visio. Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

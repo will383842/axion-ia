@@ -49,7 +49,7 @@ export const BOIS_D_ARCY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Bois-d'Arcy et secteur Versailles ?",
-      a: "Oui, Axion-IA.com intervient à Bois-d'Arcy et tout le secteur Versailles / Saint-Quentin-en-Yvelines (Fontenay-le-Fleury, Saint-Cyr-l'École, Montigny-le-Bretonneux, Villepreux). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Bois-d'Arcy et tout le secteur Versailles / Saint-Quentin-en-Yvelines (Fontenay-le-Fleury, Saint-Cyr-l'École, Montigny-le-Bretonneux, Villepreux). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les TPE artisans BTP à Bois-d'Arcy ?",

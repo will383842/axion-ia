@@ -65,7 +65,7 @@ export const LES_HAUTS_D_ANJOU_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission dans le nord angevin ?",
-      a: "Nos consultants seniors se déplacent dans vos locaux aux Hauts-d'Anjou. Diagnostic initial, ateliers pratiques, livraison d'outils IA configurés.",
+      a: "Nos spécialistes se déplacent dans vos locaux aux Hauts-d'Anjou. Diagnostic initial, ateliers pratiques, livraison d'outils IA configurés.",
     },
   ],
 };

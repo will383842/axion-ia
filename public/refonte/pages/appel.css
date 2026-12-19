@@ -1,0 +1,491 @@
+/*
+ * Parcours de rendez-vous v2027 (3 écrans). Feuille STATIQUE, liée seulement quand la nouvelle version est rendue.
+ * Toutes les règles sont sous `.p27`. Aucun hex, aucun rgba : jetons de globals.css. Texte ≥ 16 px au téléphone,
+ * cibles ≥ 44 px, aucune image (pictos en SVG inline), mouvement réduit respecté.
+ */
+.p27 .rd-hero {
+  padding-block: var(--s-3) var(--s-4);
+  background: var(--color-bg);
+}
+.p27 .rd-hero-in {
+  display: grid;
+  gap: var(--s-1);
+  grid-template-columns: minmax(0, 1fr);
+}
+.p27 .rd-appui {
+  font-size: var(--fs-body);
+  max-width: 62ch;
+  margin: 0;
+}
+.p27 .rd-reserve {
+  margin: var(--s-2) 0 0;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-terracotta-soft);
+  color: var(--color-terracotta-deep);
+  font-weight: 700;
+  font-size: var(--fs-small);
+  max-width: max-content;
+}
+.p27 .rd-aiguillage {
+  list-style: none;
+  margin: 0.5rem 0 var(--s-2);
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  font-size: var(--fs-small);
+  color: var(--color-fg-soft);
+}
+.p27 .rd-aiguillage a {
+  color: var(--color-terracotta-deep);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  display: inline-block;
+  min-height: 44px;
+  line-height: 44px;
+}
+
+/* Fil d'étapes */
+.p27 .rd-etapes {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin: 0 0 var(--s-1);
+  padding: 0;
+  font-size: var(--fs-small);
+  font-weight: 700;
+  color: var(--color-fg-muted);
+}
+.p27 .rd-etapes li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.p27 .rd-etapes li[aria-current="step"] {
+  color: var(--color-terracotta-deep);
+}
+.p27 .rd-etapes-n {
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--radius-pill);
+  border: 2px solid currentcolor;
+  font-size: 1rem;
+}
+.p27 .rd-etapes li[aria-current="step"] .rd-etapes-n {
+  background: var(--color-terracotta);
+  border-color: var(--color-terracotta);
+  color: var(--color-paper);
+}
+
+/* Les deux portes */
+.p27 .rd-portes {
+  display: grid;
+  gap: var(--s-2);
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: var(--s-2);
+}
+@media (min-width: 768px) {
+  .p27 .rd-portes {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.p27 .rd-porte {
+  display: grid;
+  gap: 0.35rem;
+  align-content: start;
+  padding: var(--s-3);
+  border-radius: var(--radius-card);
+  border: 2px solid var(--color-border-strong);
+  background: var(--color-paper);
+  color: var(--color-fg);
+  text-decoration: none;
+  min-height: 44px;
+  transition: border-color 0.2s;
+}
+.p27 .rd-porte[data-porte="demande-diagnostic"] {
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+  border-color: var(--color-mocha);
+}
+.p27 .rd-porte[aria-current="page"] {
+  border-color: var(--color-terracotta);
+  box-shadow: 0 0 0 3px var(--color-terracotta);
+}
+.p27 .rd-porte:hover {
+  border-color: var(--color-terracotta);
+}
+.p27 .rd-porte-ico {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 1.25rem;
+  background: var(--color-sand);
+  color: var(--color-terracotta-deep);
+}
+.p27 .rd-porte[data-porte="demande-diagnostic"] .rd-porte-ico {
+  background: var(--color-pep-peche);
+  color: var(--color-ink);
+}
+.p27 .rd-porte-etiquette {
+  font-size: var(--fs-small);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.p27 .rd-porte-titre {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: var(--fs-h3);
+  line-height: 1.15;
+}
+.p27 .rd-porte-texte {
+  font-size: var(--fs-body);
+}
+.p27 .rd-porte-micro {
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+
+/* Créneaux */
+.p27 .rd-creneaux,
+.p27 .rd-suite,
+.p27 .rd-faq {
+  padding-block: var(--sec-v);
+}
+.p27 .rd-suite {
+  background: var(--color-sand);
+}
+.p27 .rd-fuseau {
+  margin: 0 0 var(--s-2);
+  color: var(--color-fg-soft);
+  font-size: var(--fs-small);
+}
+.p27 .rd-jours {
+  display: grid;
+  gap: var(--s-2);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+}
+.p27 .rd-jour h3 {
+  margin: 0 0 0.5rem;
+  font-size: var(--fs-body);
+  font-weight: 700;
+}
+.p27 .rd-jour ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.p27 .rd-creneau {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 5.5rem;
+  min-height: 48px;
+  padding-inline: 1rem;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--color-terracotta);
+  color: var(--color-terracotta-deep);
+  background: var(--color-paper);
+  font-weight: 700;
+  font-size: var(--fs-small);
+  text-decoration: none;
+}
+.p27 .rd-creneau:hover {
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+}
+.p27 .rd-suivants {
+  grid-column: 1 / -1;
+}
+.p27 .rd-suivants summary {
+  cursor: pointer;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+  color: var(--color-terracotta-deep);
+}
+.p27 .rd-indispo {
+  display: grid;
+  gap: var(--s-2);
+  justify-items: start;
+  padding: var(--s-3);
+  border-radius: var(--radius-card);
+  background: var(--color-sand);
+}
+
+/* Boutons */
+.p27 .rd-bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--btn-min-h);
+  padding-inline: var(--s-4);
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--color-terracotta);
+  color: var(--color-terracotta-deep);
+  background: var(--color-paper);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.p27 .rd-bouton--plein {
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+}
+
+/* « Ce qui va se passer » */
+.p27 .rd-passe {
+  list-style: none;
+  margin: 0 0 var(--s-2);
+  padding: 0;
+  display: grid;
+  gap: var(--s-2);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+}
+.p27 .rd-passe li {
+  display: grid;
+  gap: 0.25rem;
+  align-content: start;
+}
+.p27 .rd-passe-n {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  font-weight: 700;
+}
+.p27 .rd-signature {
+  margin: 0;
+}
+
+/* FAQ */
+.p27 .rd-faq-in {
+  max-width: 760px;
+}
+.p27 .rd-pied-faq a,
+.p27 .rd-information a,
+.p27 .rd-alerte a,
+.p27 .rd-retour {
+  color: var(--color-terracotta-deep);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.p27 .rd-maj {
+  color: var(--color-fg-muted);
+  font-size: var(--fs-small);
+}
+
+/* Écran 2 */
+.p27 .rd-etape2,
+.p27 .rd-conf {
+  padding-block: var(--s-3) var(--s-8);
+  background: var(--color-bg);
+}
+.p27 .rd-etape2-in {
+  display: grid;
+  gap: var(--s-4);
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 1024px) {
+  .p27 .rd-etape2-in {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .p27 .rd-etape2-cote {
+    position: sticky;
+    top: var(--s-4);
+  }
+}
+.p27 .rd-retour {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.p27 .rd-form {
+  position: relative;
+  display: grid;
+  gap: var(--s-3);
+}
+.p27 .rd-grille {
+  display: grid;
+  gap: var(--s-3);
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 768px) {
+  .p27 .rd-grille {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.p27 .rd-champ label,
+.p27 .rd-format legend {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-weight: 700;
+  font-size: var(--fs-small);
+}
+.p27 .rd-requis {
+  color: var(--color-terracotta-deep);
+}
+.p27 .rd-champ input,
+.p27 .rd-champ select,
+.p27 .rd-champ textarea {
+  width: 100%;
+  min-height: 52px;
+  padding: 0.75rem 1rem;
+  border-radius: 1rem;
+  border: 2px solid var(--color-border-strong);
+  background: var(--color-paper);
+  color: var(--color-fg);
+  font: inherit;
+  font-size: 1rem;
+}
+.p27 .rd-champ textarea {
+  resize: vertical;
+}
+.p27 .rd-champ [aria-invalid="true"] {
+  border-color: var(--color-terracotta-deep);
+}
+.p27 .rd-aide,
+.p27 .rd-information {
+  margin: 0.4rem 0 0;
+  font-size: var(--fs-small);
+  color: var(--color-fg-soft);
+}
+.p27 .rd-erreur {
+  margin: 0 0 0.4rem;
+  font-size: var(--fs-small);
+  font-weight: 700;
+  color: var(--color-terracotta-deep);
+}
+.p27 .rd-alerte {
+  padding: var(--s-2);
+  border-radius: 1rem;
+  border: 2px solid var(--color-terracotta);
+  background: var(--color-terracotta-soft);
+  font-size: var(--fs-small);
+}
+.p27 .rd-alerte p {
+  margin: 0 0 0.25rem;
+}
+.p27 .rd-format {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.p27 .rd-format-choix {
+  display: grid;
+  gap: var(--s-1);
+  grid-template-columns: 1fr 1fr;
+}
+.p27 .rd-radio {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  min-height: 56px;
+  padding: 0.75rem 1rem;
+  border-radius: 1rem;
+  border: 2px solid var(--color-border-strong);
+  background: var(--color-paper);
+  cursor: pointer;
+}
+.p27 .rd-radio:has(input:checked) {
+  border-color: var(--color-terracotta);
+  background: var(--color-terracotta-soft);
+}
+.p27 .rd-radio input {
+  width: 1.4rem;
+  height: 1.4rem;
+  margin-top: 0.2rem;
+  accent-color: var(--color-terracotta);
+  min-height: 0;
+}
+.p27 .rd-radio small {
+  display: block;
+  font-size: var(--fs-small);
+  color: var(--color-fg-soft);
+}
+.p27 .rd-leurre {
+  position: absolute;
+  left: -9999px;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.p27 .rd-carte-creneau {
+  padding: var(--s-3);
+  border-radius: var(--radius-card);
+  border: 2px solid var(--color-terracotta);
+  background: var(--color-terracotta-soft);
+  display: grid;
+  gap: 0.25rem;
+  margin-bottom: var(--s-3);
+}
+.p27 .rd-carte-etiquette {
+  margin: 0;
+  font-size: var(--fs-small);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-terracotta-deep);
+}
+.p27 .rd-carte-creneau-t {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: var(--fs-h3);
+}
+.p27 .rd-carte-micro {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--color-fg-soft);
+}
+.p27 .rd-cote-titre {
+  font-family: var(--font-serif);
+  font-size: var(--fs-h3);
+  margin: 0 0 var(--s-2);
+}
+.p27 .rd-reperes {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0;
+  margin: var(--s-2) 0 0;
+}
+.p27 .rd-reperes li {
+  padding: 0.35rem 0.9rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-sand);
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+
+/* Écran 3 */
+.p27 .rd-conf-in {
+  max-width: 640px;
+}
+.p27 .rd-conf-liste {
+  padding-left: 1.25rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .p27 .rd-porte {
+    transition: none;
+  }
+}

@@ -49,7 +49,7 @@ export const MIRIBEL_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Miribel et Côtière Ain ?",
-      a: "Oui, Axion-IA.com intervient à Miribel et toute la Côtière (Beynost, Neyron, Montluel, Meximieux). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Miribel et toute la Côtière (Beynost, Neyron, Montluel, Meximieux). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME tertiaires et industrielles ?",
@@ -65,7 +65,7 @@ export const MIRIBEL_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Miribel ?",
-      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
+      a: "Nous intervenons partout en France, dans vos locaux. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

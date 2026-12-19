@@ -18,9 +18,24 @@ import { enDate, enJour } from "../ingestion/dates";
 import { buildStub, pilotageSeoActif } from "../interrupteur";
 import { collecterSectionPilotage } from "../rapport-donnees";
 import { HOTE_PAR_DEFAUT, requeteBornee, type Fetcher } from "../sondes/http";
+import { etapeRobotsDiff } from "../sondes/robots-diff";
+import { urlsDuSitemap } from "../sondes/tache";
 import { CLE_REGISTRE_DISPARUES, lireRegistre } from "../inventaire/registre-disparues";
 import { CLE_REFUS_ROBOTS_IA } from "../geo/robots-cloudflare";
 import { construireCourrielAlertes } from "./courriel";
+import { lireClicsGoogleParTypePageEtJour } from "../lecture-unique/clics-google";
+import { lireMotifsParJour } from "../lecture-unique/etalonnage-indexation";
+import { lireDeploiementsEntre } from "@/server/deploiement/journal";
+import {
+  alertes404Hausse,
+  alertesBaisseGabarit,
+  alertesMotifExclusion,
+  intervalleSha,
+  MOTIF_404,
+  type ClicsGabaritJour,
+  type Entree404,
+  type MotifJourLu,
+} from "./valeurs";
 import {
   CLE_ETATS_ALERTES,
   appliquerEtats,
@@ -51,6 +66,15 @@ import {
   type PageEnPanne,
   type RunCollecte,
 } from "./detecteurs";
+
+/** P-mesure-4 : interrupteur des alertes de valeur (éteint par défaut, comparaison exacte). */
+export function alertesValeurActives(
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): boolean {
+  return env["SEO_ALERTES_VALEUR_ENABLED"] === "true";
+}
+/** Dernier relevé des alertes de valeur, lu par la vue « Aujourd'hui » et le feu « Valeurs ». */
+export const CLE_ALERTES_VALEUR = "seo:alertes-valeur";
 
 /** Par défaut, un même problème (même clé) n'est signalé qu'une fois par 24 h. Les alertes des plans du site portent leur durée (`repetitionS`). */
 export const TTL_ANTI_REPETITION_S = 24 * 3600;
@@ -93,7 +117,9 @@ export interface DepsAlertes {
     | "gscInspection"
     | "contentGenConfig"
     | "$queryRaw"
-  >;
+  > &
+    /** P-mesure-4 : tables lues seulement si l'interrupteur de valeur est allumé ; absentes = lecture vide. */
+    Partial<Pick<PrismaClient, "seoMotifJour" | "seoUrlConnue" | "seoDeploiement" | "siteSetting">>;
   readonly redis: RedisMinimal;
   readonly envoyer: (m: {
     to: string;
@@ -228,6 +254,94 @@ async function sans<T>(lire: () => Promise<T>): Promise<T | null> {
   } catch {
     return null;
   }
+}
+
+/**
+ * Interrupteur des avis (`SiteSetting` « avis.affichage », même règle que `reviews/interrupteur.ts`) :
+ * clé absente = avis masqués ; illisible = `undefined` (le registre ne devine pas : la 404 alerte).
+ */
+async function lireAvisAffiches(d: DepsAlertes): Promise<boolean | undefined> {
+  if (!d.prisma.siteSetting) return undefined;
+  try {
+    const ligne = await d.prisma.siteSetting.findUnique({ where: { key: "avis.affichage" } });
+    return (ligne?.value as { actif?: unknown } | null | undefined)?.actif === true;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Alertes de valeur ; chaque lecture isolée : illisible ou table absente = aucune alerte de ce détecteur.
+ * `null` = au moins une lecture illisible ET aucune alerte : « je ne sais pas », jamais un relevé vide
+ * (qui passerait le feu « Valeurs » au vert faute de lecture).
+ */
+export async function collecterAlertesValeur(
+  d: DepsAlertes,
+  maintenant: Date,
+): Promise<Alerte[] | null> {
+  const jours = (n: number): Date => new Date(maintenant.getTime() - n * 86_400_000);
+  const [deploiements, motifs, urls404, clics] = await Promise.all([
+    lireDeploiementsEntre(d.prisma, jours(30), maintenant),
+    sans<MotifJourLu[] | null>(async () =>
+      d.prisma.seoMotifJour
+        ? lireMotifsParJour({ seoMotifJour: d.prisma.seoMotifJour }, enDate(enJour(jours(10))))
+        : null,
+    ),
+    sans<Omit<Entree404, "serie"> | null>(async () => {
+      if (!d.prisma.seoUrlConnue) return null;
+      // Adresses du DERNIER export du motif 404 (import « Pages ») : seules celles-là sont classées.
+      const l = await d.prisma.seoUrlConnue.findMany({
+        where: { motifCsv: MOTIF_404, csvLe: { gte: enDate(enJour(jours(14))) } },
+        select: { adresse: true, csvLe: true },
+        take: 20000,
+      });
+      const dernierExport = l.reduce((m, x) => (x.csvLe && x.csvLe > m ? x.csvLe : m), new Date(0));
+      const adresses = l.flatMap((x) =>
+        x.csvLe && x.csvLe.getTime() === dernierExport.getTime() ? [x.adresse] : [],
+      );
+      const avisAffiches = await lireAvisAffiches(d);
+      return { adresses, contexte: avisAffiches === undefined ? {} : { avisAffiches } };
+    }),
+    sans<ClicsGabaritJour[] | null>(() =>
+      lireClicsGoogleParTypePageEtJour(d.prisma, {
+        debut: enDate(enJour(jours(40))),
+        typeRecherche: "web",
+      }),
+    ),
+  ]);
+  const intervalle = intervalleSha(
+    deploiements.illisible ? null : deploiements.lignes.slice(-2).map((x) => x.sha),
+  );
+  const alertes = [
+    ...alertesMotifExclusion(motifs, intervalle),
+    ...alertes404Hausse(
+      motifs && urls404 ? { ...urls404, serie: motifs.filter((m) => m.motif === MOTIF_404) } : null,
+      intervalle,
+    ),
+    ...alertesBaisseGabarit(clics, maintenant, intervalle),
+  ];
+  const incomplete = motifs === null || urls404 === null || clics === null;
+  return incomplete && alertes.length === 0 ? null : alertes;
+}
+
+async function enregistrerAlertesValeur(
+  prisma: DepsAlertes["prisma"],
+  alertes: ReadonlyArray<Alerte>,
+  maintenant: Date,
+): Promise<void> {
+  const valeur = {
+    mesureLe: maintenant.toISOString(),
+    alertes: alertes.map((a) => ({ cle: a.cle, titre: a.titre, quoi: a.quoi })),
+  };
+  await prisma.contentGenConfig.upsert({
+    where: { key: CLE_ALERTES_VALEUR },
+    create: {
+      key: CLE_ALERTES_VALEUR,
+      value: valeur,
+      description: "Alertes de valeur du pilotage SEO (P-mesure-4), dernier passage",
+    },
+    update: { value: valeur },
+  });
 }
 
 async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alerte[]> {
@@ -374,6 +488,25 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
         })
       : null;
 
+  // O1-r : éteint sans SEO_ROBOTS_DIFF_ENABLED (aucun appel réseau, aucune écriture).
+  const robotsDiff = await etapeRobotsDiff({
+    prisma: d.prisma,
+    fetcher,
+    env,
+    maintenant,
+    urlsPlan: () => urlsDuSitemap(fetcher, HOTE_PAR_DEFAUT),
+  });
+  const valeursLues = alertesValeurActives(env)
+    ? await sans(() => collecterAlertesValeur(d, maintenant))
+    : null;
+  const valeurs = valeursLues ?? [];
+  if (valeursLues !== null) {
+    // Relevé lu par « Aujourd'hui » et le feu « Valeurs » : écrasé à chaque passage, jamais bloquant.
+    // Collecte en échec : rien n'est écrit, le relevé vieillit et le feu passe « indisponible »
+    // (jamais un vert faute de lecture).
+    await sans(() => enregistrerAlertesValeur(d.prisma, valeursLues, maintenant));
+  }
+
   return [
     ...alertesPagesEnPanne(pages),
     ...alertesSitemaps(sitemaps, maintenant, vuEnAttenteLe),
@@ -383,8 +516,10 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     ...alertesSortiesPlan(sortiesPlan, maintenant),
     ...alertesSondeurRobots(sondeurRobots, maintenant),
     ...alertesRobotsIaRefuses(refusRobotsIa, maintenant),
+    ...robotsDiff,
     ...alertesCollecte(runs, maintenant),
     ...alertesDepense(depense),
+    ...valeurs,
   ];
 }
 

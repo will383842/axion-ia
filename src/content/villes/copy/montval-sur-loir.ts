@@ -49,7 +49,7 @@ export const MONTVAL_SUR_LOIR_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Montval-sur-Loir dans la vallée du Loir ?",
-      a: "Oui, Axion-IA.com intervient à Montval-sur-Loir et dans toute la vallée du Loir (La Flèche, Château-du-Loir). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Montval-sur-Loir et dans toute la vallée du Loir (La Flèche, Château-du-Loir). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les viticulteurs Jasnières AOC avec l'IA ?",
@@ -65,7 +65,7 @@ export const MONTVAL_SUR_LOIR_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Montval-sur-Loir ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement sur site dans votre domaine, exploitation ou commerce.",
+      a: "Nous intervenons partout en France, dans vos locaux. Déplacement sur site dans votre domaine, exploitation ou commerce.",
     },
   ],
 };

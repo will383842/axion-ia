@@ -65,7 +65,7 @@ export const SAINTE_LIVRADE_SUR_LOT_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Sainte-Livrade-sur-Lot ?",
-      a: "Nos consultants interviennent sur site à Sainte-Livrade-sur-Lot et dans la vallée du Lot, directement sur votre exploitation ou dans votre entreprise. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nos consultants interviennent sur site à Sainte-Livrade-sur-Lot et dans la vallée du Lot, directement sur votre exploitation ou dans votre entreprise. Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

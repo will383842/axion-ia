@@ -129,6 +129,18 @@ export async function eraseSubmissionsForEmail(email: string): Promise<EraseSubm
       where: { affectationEmpreinteEmail: lookupHash },
       data: { affectationEmpreinteEmail: null },
     });
+    // Régime garde (L2/L3) : l'empreinte d'e-mail d'un blocage de déclaration (posée quand le SIREN manque) suit
+    // le même sort. La ligne reste (preuve contractuelle : motif, dates) ; seule l'empreinte est mise à NULL.
+    try {
+      await prisma.apporteurBlocageDeclaration.updateMany({
+        where: { empreinteEmail: lookupHash },
+        data: { empreinteEmail: null },
+      });
+    } catch (e) {
+      // Table pas encore migrée (fenêtre app/worker) : rien à effacer.
+      const code = (e as { code?: unknown } | null)?.code;
+      if (code !== "P2021" && code !== "P2022") throw e;
+    }
   }
   return { anonymized: result.count };
 }
@@ -2664,6 +2676,19 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
     motif:
       "suivi commercial d'une demande d'entreprise (geste, choix, note, SIRET) : sert à établir la réservation et la commission d'un apport " +
       "(art. 17(3)(b) et (e) RGPD) ; la neutralisation de la note libre est livrée avec l'écran de suivi, avant le premier écrivain.",
+  },
+  {
+    // 2026-12-18 — journal des déclarations d'appel : table créée vide, aucun écrivain encore.
+    modele: "TeamMemberDemandeAppel",
+    motif:
+      "table neuve, vide, sans écrivain avant le lot 8 (export et neutralisation) : la neutralisation de la personne jointe, de la note et du motif de contrôle (chiffrés) est livrée au lot 8, avant le premier écrivain du journal ; aucune purge automatique.",
+  },
+  {
+    // 2026-12-16 — régime garde des demandes : table créée vide, aucun écrivain encore.
+    modele: "ApporteurIndisponibilite",
+    motif:
+      "jours d'absence d'un apporteur (dates seulement, aucun texte libre) : ils servent à établir qu'une demande reçue pendant l'absence n'ouvre aucune commission " +
+      "(art. 17(3)(b) et (e) RGPD) ; en ajout et annulation (`annulee_at`) seulement, jamais supprimés avant la fin du contrat.",
   },
   {
     // 2026-10-08 — SIRET de l'établissement d'un apporteur : comme son SIREN (gardé sur la fiche).

@@ -49,7 +49,7 @@ export const SOISY_SUR_SEINE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Soisy-sur-Seine ?",
-      a: "Oui, Axion-IA.com intervient à Soisy-sur-Seine et tout le bassin Évry-Corbeil (Évry-Courcouronnes, Corbeil-Essonnes, Ris-Orangis, Saint-Germain-lès-Corbeil). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Soisy-sur-Seine et tout le bassin Évry-Corbeil (Évry-Courcouronnes, Corbeil-Essonnes, Ris-Orangis, Saint-Germain-lès-Corbeil). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Tarifs audit IA à Soisy-sur-Seine  : quel budget prévoir ?",
@@ -65,7 +65,7 @@ export const SOISY_SUR_SEINE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Soisy-sur-Seine ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Soisy-sur-Seine, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Soisy-sur-Seine, comme partout en France.",
     },
   ],
 };

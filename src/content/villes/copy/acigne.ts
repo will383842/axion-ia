@@ -49,7 +49,7 @@ export const ACIGNE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Acigné et dans l'est rennais ?",
-      a: "Oui, Axion-IA.com intervient à Acigné et dans tout l'est de Rennes Métropole (Cesson-Sévigné, Noyal-sur-Vilaine, Thorigné-Fouillard, Chantepie). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Acigné et dans tout l'est de Rennes Métropole (Cesson-Sévigné, Noyal-sur-Vilaine, Thorigné-Fouillard, Chantepie). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Tarifs audit IA à Acigné  : quel budget prévoir ?",
@@ -65,7 +65,7 @@ export const ACIGNE_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission Axion-IA.com à Acigné ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Sessions sur site ou en visio selon vos préférences.",
+      a: "Nous intervenons partout en France, dans vos locaux. Sessions sur site ou en visio selon vos préférences.",
     },
   ],
 };

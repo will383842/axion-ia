@@ -69,7 +69,7 @@ export const TERNAY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Ternay ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Sessions sur site ou en visio selon votre préférence.",
+      a: "Nous intervenons partout en France, dans vos locaux. Sessions sur site ou en visio selon votre préférence.",
     },
   ],
 };

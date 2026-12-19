@@ -49,7 +49,7 @@ export const EMBRUN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Embrun et autour du lac Serre-Ponçon ?",
-      a: "Oui, Axion-IA.com intervient à Embrun et autour du lac de Serre-Ponçon (Chorges, Savines-le-Lac, Les Orres, Réallon). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Embrun et autour du lac de Serre-Ponçon (Chorges, Savines-le-Lac, Les Orres, Réallon). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les professionnels du tourisme nautique ?",
@@ -65,7 +65,7 @@ export const EMBRUN_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Embrun ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

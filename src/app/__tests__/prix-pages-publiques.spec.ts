@@ -240,6 +240,24 @@ const FICHIERS_EXEMPTES: Readonly<Record<string, string>> = {
 
 const EXCEPTIONS: ReadonlyArray<{ fichier: string; motif: RegExp; raison: string }> = [
   {
+    fichier: "app/[locale]/methodologie/_v2027/contenu-2027.ts",
+    motif: /formatAmount\(SEUIL_REMBOURSEMENT_EUR, "fr"/,
+    raison:
+      "seuil de remboursement de la Journée IA (10 000 € HT de gains par an), lu dans la règle unique de journee-ia-commun.ts (methodologie v2027)",
+  },
+  {
+    fichier: "app/[locale]/presse/_v2027/contenu-2027.ts",
+    motif: /formatAmount\(SEUIL_REMBOURSEMENT_EUR, "fr"/,
+    raison:
+      "seuil de remboursement de la Journée IA (10 000 € HT de gains par an), lu dans la règle unique de journee-ia-commun.ts (presse v2027)",
+  },
+  {
+    fichier: "app/[locale]/_v2027/contenu-2027.ts",
+    motif: /formatAmount\(SEUIL_REMBOURSEMENT_EUR, "fr"/,
+    raison:
+      "seuil de remboursement de la Journée IA (10 000 € HT de gains par an), lu dans la règle unique de journee-ia-commun.ts (accueil v2027)",
+  },
+  {
     fichier: "app/[locale]/_accueil/contenu.ts",
     motif: /formatAmount\(seuilGarantieEur\(\), "fr"\)/,
     raison:

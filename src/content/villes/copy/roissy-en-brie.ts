@@ -231,7 +231,7 @@ export const ROISSY_EN_BRIE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Roissy-en-Brie ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Roissy-en-Brie, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Roissy-en-Brie, comme partout en France.",
     },
     {
       q: "Quels délais pour une implémentation IA à Roissy-en-Brie ?",
@@ -247,7 +247,7 @@ export const ROISSY_EN_BRIE_COPY: VilleCopy = {
     },
     {
       q: "Intervenez-vous dans les communes limitrophes de Roissy-en-Brie ?",
-      a: "Oui. Nous intervenons à Émerainville, Croissy-Beaubourg, Pontault-Combault, Pontcarré et Ozoir-la-Ferrière, communes voisines de Roissy-en-Brie. Plus largement, nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui. Nous intervenons à Émerainville, Croissy-Beaubourg, Pontault-Combault, Pontcarré et Ozoir-la-Ferrière, communes voisines de Roissy-en-Brie. Plus largement, nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

@@ -23,11 +23,7 @@ import {
 } from "@/content/journee-ia-commun";
 import { EFFECTIF_MAX } from "@/content/formations/effectif";
 import { IDENTITE_LEGALE } from "@/lib/identite-legale-ssot";
-import {
-  JOURNEE_IA_TIER,
-  PRIX_JOURNEE_IA_OUTRE_MER_ETRANGER_HT,
-  formatAmount,
-} from "@/content/pricing";
+import { JOURNEE_IA_TIER, formatAmount } from "@/content/pricing";
 import { formaterTelephone } from "../carte-visite";
 import type { PaletteFiche } from "@/lib/equipe/palette";
 
@@ -45,8 +41,6 @@ const PRIX_HT = `${PRIX_EUR}${NB}HT`;
 const PRIX_TTC = `${eur(prixJourneeTtcEur())}${NB}TTC`;
 const SEUIL_EUR = eur(SEUIL_REMBOURSEMENT_EUR);
 const SEUIL_HT = `${SEUIL_EUR}${NB}HT`;
-/** Outre-mer et hors de France : CGV art. 47.5, `PRIX_JOURNEE_IA_OUTRE_MER_ETRANGER_HT`. */
-const PRIX_OM_HT = `${eur(PRIX_JOURNEE_IA_OUTRE_MER_ETRANGER_HT)}${NB}HT`;
 /** Prix par personne formée dans un groupe plein, arrondi à la dizaine supérieure (« moins de 100 € »). */
 const PAR_PERSONNE = Math.ceil((JOURNEE_IA_TIER.priceFlat ?? 0) / EFFECTIF_MAX / 10) * 10;
 /** L'exemple de calcul du verso (chiffres fictifs) : 4 personnes, 2 h par semaine, 30 € de l'heure. */
@@ -71,7 +65,7 @@ export const ENTETE_RECTO = {
   offre: "La Journée IA",
   cible: "Entreprises, associations, collectivités",
   zone1: `dans vos locaux · ${PRIX_HT} en France métropolitaine,`,
-  zone2: `${PRIX_OM_HT} outre-mer et hors de France · en français ou en anglais`,
+  zone2: `sur devis outre-mer et hors de France (CGV art.${NB}47.5) · en français ou en anglais`,
 } as const;
 
 /** La promesse du héros et ses compléments. */
@@ -172,7 +166,7 @@ export const TOTAL_PILE = {
 const sirenEspace = IDENTITE_LEGALE.siren.replace(/(\d{3})(?=\d)/g, `$1${NB}`);
 const FIN_MENTION = `Conditions${NB}: axion-ia.com/conditions-generales. ${IDENTITE_LEGALE.legalName}, RCS ${IDENTITE_LEGALE.ville} ${sirenEspace}.`;
 /** Les deux prix de la journée, tels que l'article 47.5 des CGV les fixe. */
-const PRIX_CGV = `Prix de la journée (CGV art.${NB}47.5)${NB}: ${PRIX_HT} en France métropolitaine, ${PRIX_OM_HT} outre-mer et hors de France${NB}; le prix applicable figure au devis. `;
+const PRIX_CGV = `Prix de la journée (CGV art.${NB}47.5)${NB}: ${PRIX_HT} en France métropolitaine, sur devis outre-mer et hors de France${NB}; le prix applicable figure au devis. `;
 const REMBOURSEMENT = `Gains chiffrés au rapport, non encaissés. Moins de ${SEUIL_HT} par an${NB}: journée remboursée intégralement (hors heures de dépassement et hors part payée par un financeur ; CGV art.${NB}47.10) sur demande écrite sous ${REGLE_REMBOURSEMENT.delaiDemandeJours} jours après la remise du rapport, décideur et équipe prévue présents à l'audit${NB}; un remboursement par SIREN ou groupe. `;
 const DEDUCTION = `${CONDITIONS_DEDUCTION_COURT} `;
 
@@ -328,6 +322,13 @@ export const APPEL = {
   sans: "Échange gratuit, sans engagement.",
 } as const;
 
+/** La bande d'appel en VERSION CLIENT (sans apporteur) : ni prénom, ni téléphone, ni QR, ni verbe « appelez ». */
+export const APPEL_CLIENT = {
+  titre: "Parlons-en : ",
+  suite: "réservez votre Diagnostic IA.",
+  adresse: "Axion-IA.com · axion-ia.com",
+} as const;
+
 /** Les couleurs de l'affiche : celles de la page web v4 de la personne (palette = `presenteeComme`, jamais le prénom). */
 export interface CouleursAffiche {
   /** Or (elle), anis (lui) ou safran (sans palette) : chiffres, badges, cachet, bouton sur fond sombre. */
@@ -384,6 +385,8 @@ export interface ModeleAffiche {
   urlQr: string;
   legendeQr: string;
   couleurs: CouleursAffiche;
+  /** Version client : la bande d'appel ne porte aucune personne (ni nom, ni photo, ni téléphone, ni QR). */
+  sansApporteur: boolean;
 }
 
 function propre(v: string | null | undefined, max: number): string {
@@ -412,5 +415,21 @@ export function modeleAffiche(d: DonneesAffiche): ModeleAffiche {
         ? `Scannez : la page de ${prenom}`
         : "Scannez pour en savoir plus",
     couleurs: couleursAffiche(d.palette),
+    sansApporteur: false,
+  };
+}
+
+/** Le modèle de l'affiche en VERSION CLIENT : aucune personne, palette neutre, aucun QR (`urlQr` vide). */
+export function modeleAfficheClient(): ModeleAffiche {
+  return {
+    nomComplet: "",
+    prenom: "",
+    initiales: "",
+    telephone: null,
+    photo: null,
+    urlQr: "",
+    legendeQr: "",
+    couleurs: couleursAffiche(null),
+    sansApporteur: true,
   };
 }

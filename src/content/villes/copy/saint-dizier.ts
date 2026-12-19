@@ -226,7 +226,7 @@ export const SAINT_DIZIER_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-Dizier et Haute-Marne ?",
-      a: "Oui, Axion-IA.com intervient à Saint-Dizier et tout l'est de la Haute-Marne (Joinville, Bar-le-Duc à proximité, Chaumont). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Saint-Dizier et tout l'est de la Haute-Marne (Joinville, Bar-le-Duc à proximité, Chaumont). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les industriels métallurgistes et fondeurs ?",

@@ -18,9 +18,9 @@ export const MONTLUEL_COPY: VilleCopy = {
   ecosystemEn:
     "Montluel, sur la Côtière de l'Ain, profite de sa position stratégique entre Lyon et l'aéroport Lyon-Saint-Exupéry pour attirer activités logistiques et PME tertiaires, tandis que la plaine de l'Ain conserve une forte vocation agricole. Le tissu local associe entrepôts et transport, PME de services, exploitations agricoles, artisanat du bâtiment et commerce de proximité. Ces TPE et PME, dépendantes de flux tendus et de marges serrées, trouvent dans l'IA opérationnelle un levier direct de productivité et de traçabilité.",
   distancesFr:
-    "Montluel est à 30 min du centre de Lyon et à 15 min de l'aéroport Lyon-Saint-Exupéry, sur l'axe A42. Miribel est à 15 min, Meximieux à 10 min, Bourg-en-Bresse à 45 min. Nous intervenons partout en France, sur place ou à distance.",
+    "Montluel est à 30 min du centre de Lyon et à 15 min de l'aéroport Lyon-Saint-Exupéry, sur l'axe A42. Miribel est à 15 min, Meximieux à 10 min, Bourg-en-Bresse à 45 min. Nous intervenons partout en France, dans vos locaux.",
   distancesEn:
-    "Montluel est à 30 min du centre de Lyon et à 15 min de l'aéroport Lyon-Saint-Exupéry, sur l'axe A42. Miribel est à 15 min, Meximieux à 10 min, Bourg-en-Bresse à 45 min. Nous intervenons partout en France, sur place ou à distance.",
+    "Montluel est à 30 min du centre de Lyon et à 15 min de l'aéroport Lyon-Saint-Exupéry, sur l'axe A42. Miribel est à 15 min, Meximieux à 10 min, Bourg-en-Bresse à 45 min. Nous intervenons partout en France, dans vos locaux.",
   topSectorsNaf: [
     "PME logistiques & transport",
     "Agriculture plaine de l'Ain",
@@ -53,7 +53,7 @@ export const MONTLUEL_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Montluel et sur la Côtière de l'Ain ?",
-      a: "Oui, Axion-IA.com accompagne les TPE et PME de Montluel et de toute la Côtière. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com accompagne les TPE et PME de Montluel et de toute la Côtière. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME logistiques près de Saint-Exupéry ?",
@@ -69,7 +69,7 @@ export const MONTLUEL_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Montluel ?",
-      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
+      a: "Nous intervenons partout en France, dans vos locaux. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

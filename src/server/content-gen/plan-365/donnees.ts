@@ -2146,7 +2146,7 @@ export const PLAN_365: ReadonlyArray<SujetPlan365> = [
     activiteSlug: "audit",
     titreDate: false,
     angle:
-      "Parler leur langue : le coût d'une journée face aux heures perdues chaque semaine, le risque de ne rien faire, et un engagement limité à une journée.",
+      "Parler leur langue : le coût d'une journée face à un cas d'usage concret et mesuré, le risque de ne rien faire, et un engagement limité à une journée.",
     longueurCible: 1350,
     liensInternes: ["/journee-ia", "/roi", "/simulateur"],
   },
@@ -2396,7 +2396,7 @@ export const PLAN_365: ReadonlyArray<SujetPlan365> = [
     id: "C391",
     question:
       "Prospecter des propriétaires avec des courriers personnalisés par l'IA : qu'est-ce qui est permis ?",
-    motCle: "prospection de mandats et RGPD",
+    motCle: "prospection des propriétaires et RGPD",
     intention: "information",
     modele: "faq",
     cta: "diagnostic",
@@ -2560,8 +2560,8 @@ export const PLAN_365: ReadonlyArray<SujetPlan365> = [
     jourCible: "2027-03-29",
     id: "C002",
     question:
-      "Combien de temps mes équipes perdent-elles vraiment en tâches répétitives, et comment le mesurer avant d'acheter quoi que ce soit ?",
-    motCle: "mesurer le temps perdu en tâches répétitives",
+      "Quelles tâches répétitives de mes équipes l'IA peut-elle vraiment reprendre, et comment le vérifier avant d'acheter quoi que ce soit ?",
+    motCle: "repérer les tâches répétitives automatisables",
     intention: "décision",
     modele: "guide-pilier",
     cta: "journee-ia",
@@ -3753,7 +3753,7 @@ export const PLAN_365: ReadonlyArray<SujetPlan365> = [
     activiteSlug: "implementation",
     titreDate: false,
     angle:
-      "Partir des 30 % d'usage mesurés dans le bâtiment (France Num 2026) et des tâches de bureau du soir : devis, comptes rendus, photos de chantier.",
+      "Partir des 30 % d'usage mesurés dans le bâtiment (France Num 2026) et des tâches de bureau du soir : photos de chantier, dossiers, planning.",
     longueurCible: 1300,
     liensInternes: [
       "/implementation/par-fonction/metier-production",
@@ -6877,7 +6877,7 @@ export const PLAN_365: ReadonlyArray<SujetPlan365> = [
     id: "C419",
     question:
       "Peut-on extraire automatiquement les données des lettres de voiture et des bons de livraison ?",
-    motCle: "lecture automatique des documents de transport",
+    motCle: "lecture automatique des lettres de voiture",
     intention: "information",
     modele: "guide",
     cta: "diagnostic",

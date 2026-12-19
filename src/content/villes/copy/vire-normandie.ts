@@ -49,7 +49,7 @@ export const VIRE_NORMANDIE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Vire Normandie et dans le bocage ?",
-      a: "Oui, Axion-IA.com intervient à Vire Normandie et tout le Bocage virois (Souleuvre-en-Bocage, Condé-en-Normandie, Valdallière, Tinchebray-Bocage). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Vire Normandie et tout le Bocage virois (Souleuvre-en-Bocage, Condé-en-Normandie, Valdallière, Tinchebray-Bocage). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les entreprises agroalimentaires du bocage ?",
@@ -65,7 +65,7 @@ export const VIRE_NORMANDIE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Vire Normandie ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

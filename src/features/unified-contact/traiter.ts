@@ -84,6 +84,8 @@ export interface EquipeResolue {
   slug: string;
   prenom: string;
   publicationConsentVersion: string | null;
+  /** Page provisoire : la demande reste chez Axion-IA.com (rien n'est transmis à la personne). */
+  provisoire?: boolean;
 }
 
 /** Ce que l'écran de confirmation de la sous-page peut savoir (aucune coordonnée du collaborateur). */
@@ -408,6 +410,7 @@ export async function traiterContactUnifie(
             prenom: equipe.prenom,
             apporteurReseauId: equipe.apporteurId,
             publicationConsentVersion: equipe.publicationConsentVersion,
+            ...(equipe.provisoire ? { provisoire: true } : {}),
           },
           siret,
           rappelSouhaite,
@@ -442,7 +445,13 @@ export async function traiterContactUnifie(
       });
       nomCollaborateur = copie.nom;
       copieInterneMise = copie.mis;
-      issueEquipe = { prenom: equipe.prenom, informe, avecCoordonnees: false, rappelSouhaite };
+      issueEquipe = {
+        prenom: equipe.prenom,
+        informe,
+        avecCoordonnees: false,
+        // Sans coordonnées transmises, la personne n'est pas informée du souhait de rappel.
+        rappelSouhaite: rappelSouhaite && avecCoordonnees,
+      };
       // [DEM-1h] Interrupteur éteint (ou illisible) : textes actuels, aucun jour promis.
       if (rappelSouhaite && (await fenetreRappelAllumee())) {
         const quand = instantRappelAxion(submission.submittedAt, avecCoordonnees);
@@ -640,8 +649,12 @@ export async function traiterContactUnifie(
     };
   } catch (err) {
     // Seul un échec de l'écriture DB (capture du lead) arrive ici = vraie erreur.
-    // On logge le message RÉEL (visible dans les logs Coolify) pour diagnostic.
-    console.error("[unified-contact] échec persistance Submission:", err);
+    // Journal : un code court seulement, jamais l'erreur brute (elle peut contenir des données de la demande).
+    // Le détail va à Sentry, qui le filtre.
+    const code = (err as { code?: unknown } | null)?.code;
+    console.error(
+      `[unified-contact] échec persistance Submission (${typeof code === "string" ? code.slice(0, 16) : "sans-code"})`,
+    );
     Sentry.captureException(err, {
       tags: { action: "submitUnifiedContactAction", step: "persist", type: data.type, locale },
     });

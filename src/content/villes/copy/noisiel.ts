@@ -49,7 +49,7 @@ export const NOISIEL_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Noisiel et dans le pôle Marne-la-Vallée ?",
-      a: "Oui, Axion-IA.com intervient à Noisiel et dans tout le pôle Marne-la-Vallée (Torcy, Champs-sur-Marne, Lognes, Bussy-Saint-Georges). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Noisiel et dans tout le pôle Marne-la-Vallée (Torcy, Champs-sur-Marne, Lognes, Bussy-Saint-Georges). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le prix d'un audit IA à Noisiel ?",
@@ -65,7 +65,7 @@ export const NOISIEL_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Noisiel ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention dans vos locaux, atelier pratique avec vos équipes, livraison d'outils configurés.",
+      a: "Nous intervenons partout en France. Intervention dans vos locaux, atelier pratique avec vos équipes, livraison d'outils configurés.",
     },
   ],
 };

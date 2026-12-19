@@ -49,7 +49,7 @@ export const VALENCE_82_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Valence-d'Agen (82) ?",
-      a: "Oui, Axion-IA.com intervient à Valence-d'Agen et dans toute la Lomagne tarn-et-garonnaise (Moissac, Castelsarrasin, Lauzerte). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Valence-d'Agen et dans toute la Lomagne tarn-et-garonnaise (Moissac, Castelsarrasin, Lauzerte). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Valence (82)  ?",

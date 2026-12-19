@@ -49,7 +49,7 @@ export const ISLE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Isle et agglo Limoges nord ?",
-      a: "Oui, Axion-IA.com intervient à Isle et toute l'agglomération de Limoges nord (Couzeix, Rilhac-Rancon, Bonnac-la-Côte, Chaptelat). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Isle et toute l'agglomération de Limoges nord (Couzeix, Rilhac-Rancon, Bonnac-la-Côte, Chaptelat). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour une TPE à Isle ?",
@@ -65,7 +65,7 @@ export const ISLE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Isle ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Isle, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Isle, comme partout en France.",
     },
   ],
 };

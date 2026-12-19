@@ -212,7 +212,8 @@ const nextConfig: NextConfig = {
     // Le worker isole la compilation dans un processus Node séparé : le pic de
     // la compilation ne partage plus le heap du processus principal. C'est le
     // levier qui manquait, et il ne touche PAS au plafond de tas (Dockerfile).
-    // Ce plafond a été relevé de 6144 à 8192 Mo le 29/10/2026 : le compile
+    // Ce plafond a été relevé de 8192 à 9728 Mo le 17/12/2026 (contenu villes/copy, #3943 :
+    // pic 7602/8233 Mo ; runner 12,2/15,6 Go). Il avait été relevé de 6144 à 8192 Mo le 29/10/2026 : le compile
     // webpack plantait (OOM à 5,73 Go / 6 Go, runs 40855519281 et 40865229540),
     // le pic runner mesuré à 6 Go était de 9,5 Go sur 15,6 Go, et le site n'a
     // plus que 2829 pages SSG (contre 17,6k). L'ancienne mise en garde « ~15-16
@@ -1134,6 +1135,13 @@ const nextConfig: NextConfig = {
       // globale `same-origin` bloquerait (logo cassé). Placée APRÈS `/:path*` : la dernière gagne.
       {
         source: "/email/:path*",
+        headers: [{ key: "Cross-Origin-Resource-Policy", value: "cross-origin" }],
+      },
+      // Logos rectangles officiels (JSON-LD, en-tête des e-mails, cartes) : fichiers publics de marque.
+      // L'aperçu d'e-mail de la console (iframe `sandbox=""`) et les sites tiers qui affichent le logo
+      // les chargent en cross-origin : sans cette règle, la règle globale `same-origin` les bloque.
+      {
+        source: "/logo-axion-ia-rectangle-:variante.png",
         headers: [{ key: "Cross-Origin-Resource-Policy", value: "cross-origin" }],
       },
       // Films des pages d'atterrissage (`public/videos/`, ex. VSL apporteurs) : nom de

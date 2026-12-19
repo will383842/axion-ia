@@ -36,6 +36,7 @@ import {
   geometrieQr,
   mm,
   themeMaquette,
+  ContactAxion,
 } from "../fiche-pdf-primitives";
 import type { ModeleFiche } from "../modele-fiche";
 import type { BlocFiche } from "../types";
@@ -687,6 +688,16 @@ const HAUTEUR_CONTACT = 38;
 function Contact({ m, fp }: { m: ModeleFiche; fp: number }) {
   const W = mm(L + 2 * fp);
   const HH = mm(HAUTEUR_CONTACT);
+  if (m.sansApporteur)
+    return (
+      <ContactAxion
+        fp={fp}
+        hauteur={HAUTEUR_CONTACT}
+        fond={C.mocha}
+        disque={{ couleur: C.brique, opacite: 0.8 }}
+        idClip="s04ClipContactAxion"
+      />
+    );
   const cote = geometrieQr(m.urlQr).cote;
   const deuxLignes = m.nomLignes.length > 1;
   const tailleNom = deuxLignes ? 13 : Math.min(m.tailleNom, 15);
@@ -872,7 +883,7 @@ export const PAGE: PageSurMesure | undefined = ({ m, fp }) => {
         <Mentions m={m} fp={fp} />
       </View>
       <Contact m={m} fp={fp} />
-      <Pied t={t} fp={fp} />
+      <Pied t={t} fp={fp} sansApporteur={m.sansApporteur} />
     </View>
   );
 };

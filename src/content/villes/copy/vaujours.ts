@@ -49,7 +49,7 @@ export const VAUJOURS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Vaujours et dans l'est du 93 ?",
-      a: "Oui, Axion-IA.com intervient à Vaujours et dans toute la frange est de la Seine-Saint-Denis (Livry-Gargan, Coubron, Clichy-sous-Bois, Le Raincy). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Vaujours et dans toute la frange est de la Seine-Saint-Denis (Livry-Gargan, Coubron, Clichy-sous-Bois, Le Raincy). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les artisans BTP de Vaujours ?",
@@ -65,7 +65,7 @@ export const VAUJOURS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Vaujours ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention dans vos locaux, atelier pratique avec vos équipes, livraison d'outils configurés. Sessions en visio également possibles.",
+      a: "Nous intervenons partout en France. Intervention dans vos locaux, atelier pratique avec vos équipes, livraison d'outils configurés. Sessions en visio également possibles.",
     },
   ],
 };

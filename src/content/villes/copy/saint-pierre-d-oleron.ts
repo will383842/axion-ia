@@ -49,7 +49,7 @@ export const SAINT_PIERRE_D_OLERON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-Pierre-d'Oléron et sur l'île ?",
-      a: "Oui, Axion-IA.com intervient à Saint-Pierre-d'Oléron et sur toute l'île d'Oléron, reliée au continent par le pont d'Oléron. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Saint-Pierre-d'Oléron et sur toute l'île d'Oléron, reliée au continent par le pont d'Oléron. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour les ostréiculteurs de l'île d'Oléron ?",
@@ -65,7 +65,7 @@ export const SAINT_PIERRE_D_OLERON_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA sur site à Oléron ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Mission sur site dans votre parc ostréicole, hôtel ou commerce sur l'île d'Oléron.",
+      a: "Nous intervenons partout en France, dans vos locaux. Mission sur site dans votre parc ostréicole, hôtel ou commerce sur l'île d'Oléron.",
     },
   ],
 };

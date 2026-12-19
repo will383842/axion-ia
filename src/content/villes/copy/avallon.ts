@@ -49,7 +49,7 @@ export const AVALLON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Avallon et dans le Morvan ?",
-      a: "Oui. Nous intervenons sur place à Avallon et dans tout le bassin nord-Morvan, comme partout en France, ou à distance.",
+      a: "Oui. Nous intervenons sur place à Avallon et dans tout le bassin nord-Morvan, comme partout en France.",
     },
     {
       q: "Travaillez-vous avec les hôteliers et restaurateurs du Morvan ?",
@@ -65,7 +65,7 @@ export const AVALLON_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Avallon ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Avallon, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Avallon, comme partout en France.",
     },
   ],
 };

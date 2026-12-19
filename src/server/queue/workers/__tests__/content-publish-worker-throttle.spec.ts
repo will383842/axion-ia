@@ -81,6 +81,11 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 
+// Le coupe-circuit est lu en fail-SAFE (lot F2) : ces tests exercent le reste de la publication.
+vi.mock("@/server/content-gen/config-store", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/server/content-gen/config-store")>()),
+  readKillSwitchFailSafe: async () => ({ active: false }),
+}));
 vi.mock("@/server/actions/content-gen/_settings", () => ({
   readContentGenConfig: readConfigMock,
 }));
@@ -121,6 +126,15 @@ vi.mock("@/lib/redis", () => ({
     expire: redisExpireMock,
   },
 }));
+
+// Plan 365 éteint dans ce fichier : la lecture de l'état du plan ne doit jamais toucher une base.
+vi.mock("@/server/content-gen/plan-365/plan-365-io", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/server/content-gen/plan-365/plan-365-io")>()),
+  planAllumePourPublicationIo: vi.fn().mockResolvedValue(false),
+}));
+
+// Le premier import dynamique du worker (graphe BullMQ/Prisma/plan 365) dépasse 5 s sur le runner CI.
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 

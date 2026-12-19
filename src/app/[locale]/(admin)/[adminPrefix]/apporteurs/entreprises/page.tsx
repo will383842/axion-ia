@@ -8,6 +8,8 @@ import { AdminBadge, AdminButton, AdminCard, AdminPageHeader } from "@/component
 import { AdminBloc } from "@/components/admin/ui/AdminBloc";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { AdminFilterTabs } from "@/components/admin/ui/AdminFilterTabs";
+import { SuiteDeLaListe } from "@/components/admin/ui/SuiteDeLaListe";
+import { demanderPageConsole } from "@/lib/admin/curseur-console";
 import { EmailsEnvoyesDeLaFiche } from "@/components/admin/emails/EmailsEnvoyesDeLaFiche";
 import { ActionsPresentation } from "@/components/admin/apporteurs/entreprises/ActionsPresentation";
 import { ConfirmerAttribution } from "@/components/admin/apporteurs/entreprises/ConfirmerAttribution";
@@ -35,7 +37,7 @@ import {
   dateCourte,
   libelleSignalement,
   lireApporteursSignes,
-  lirePresentations,
+  lirePresentationsPage,
   lireSignalements,
   nomFamilleDe,
   type OngletPresentations,
@@ -59,6 +61,11 @@ import {
   suitLaRegleRendezVous,
 } from "@/features/apporteurs-reseau/reservation-presentation";
 import { dayKeyInParis, toParisLocalInput } from "@/lib/calendar-grid";
+import {
+  EnteteEntreprisesV10,
+  TiroirRepondreV10,
+} from "@/components/admin/apporteurs/v10/EntreprisesOngletsV10";
+import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
 import { gardePage } from "@/server/auth/garde-page";
 import { peutEngager, peutOuvrirDossierApporteur } from "@/server/auth/habilitations";
 import { coordonneesAffichables } from "@/features/apporteurs-reseau/coordonnees-presentees";
@@ -107,13 +114,16 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
   // Lot 6 : la section n'existe que si l'interrupteur est allumé (sinon rien ne change à l'écran).
   const validationActive = validationParRendezVousActive();
   const administrateur = acces.role === "super_admin" || acces.role === "admin";
-  const [comptes, lignes, apporteurs, propositions, reservationsOuvertes] = await Promise.all([
-    compterParOnglet(),
-    lirePresentations(onglet),
-    lireApporteursSignes(),
-    validationActive ? lirePropositionsATraiter(maintenant) : Promise.resolve([]),
-    validationActive && administrateur ? lireReservationsOuvertes() : Promise.resolve([]),
-  ]);
+  const { requete, curseurRefuse } = demanderPageConsole(sp.curseur);
+  const [comptes, pagePresentations, apporteurs, propositions, reservationsOuvertes] =
+    await Promise.all([
+      compterParOnglet(),
+      lirePresentationsPage(onglet, requete),
+      lireApporteursSignes(),
+      validationActive ? lirePropositionsATraiter(maintenant) : Promise.resolve([]),
+      validationActive && administrateur ? lireReservationsOuvertes() : Promise.resolve([]),
+    ]);
+  const lignes = pagePresentations.lignes;
   const commissions = await lireCommissionsDesPresentations(lignes.map((p) => p.id));
   // B4 : « Rendre disponible » seulement pour l'écartement automatique, sans ligne de file vivante.
   const retablissables = await presentationsRetablissables(
@@ -167,38 +177,49 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
 
   return (
     <div className="flex flex-col gap-[var(--space-admin-5)]">
-      <Link
-        href={`/fr/${adminPrefix}/apporteurs`}
-        className="text-[length:var(--text-admin-sm)] font-medium text-[color:var(--color-admin-accent)] underline"
-      >
-        ← Apporteurs
-      </Link>
+      {consoleV10Active() ? (
+        <EnteteEntreprisesV10
+          base={base}
+          onglet={onglet}
+          rattrapage={rattrapage}
+          peutEcrire={acces.peutEcrire}
+        />
+      ) : (
+        <>
+          <Link
+            href={`/fr/${adminPrefix}/apporteurs`}
+            className="text-[length:var(--text-admin-sm)] font-medium text-[color:var(--color-admin-accent)] underline"
+          >
+            ← Apporteurs
+          </Link>
 
-      <AdminPageHeader
-        title="Entreprises présentées"
-        description="Les entreprises déclarées par les apporteurs avec leur formulaire."
-        actions={
-          <div className="flex flex-wrap items-center gap-[var(--space-admin-2)]">
-            <AdminButton variant="secondary" href={`${base}/file-attente`}>
-              File d&apos;attente
-            </AdminButton>
-            <AdminButton variant="secondary" href={`${base}/annulations`}>
-              Annulations
-            </AdminButton>
-            {acces.peutEcrire ? (
-              rattrapage ? (
-                <AdminButton variant="secondary" href={`${base}?onglet=${onglet}`}>
-                  Fermer le rattrapage
+          <AdminPageHeader
+            title="Entreprises présentées"
+            description="Les entreprises déclarées par les apporteurs avec leur formulaire."
+            actions={
+              <div className="flex flex-wrap items-center gap-[var(--space-admin-2)]">
+                <AdminButton variant="secondary" href={`${base}/file-attente`}>
+                  File d&apos;attente
                 </AdminButton>
-              ) : (
-                <AdminButton href={`${base}?onglet=${onglet}&rattrapage=1`}>
-                  Rattraper une déclaration
+                <AdminButton variant="secondary" href={`${base}/annulations`}>
+                  Annulations
                 </AdminButton>
-              )
-            ) : null}
-          </div>
-        }
-      />
+                {acces.peutEcrire ? (
+                  rattrapage ? (
+                    <AdminButton variant="secondary" href={`${base}?onglet=${onglet}`}>
+                      Fermer le rattrapage
+                    </AdminButton>
+                  ) : (
+                    <AdminButton href={`${base}?onglet=${onglet}&rattrapage=1`}>
+                      Rattraper une déclaration
+                    </AdminButton>
+                  )
+                ) : null}
+              </div>
+            }
+          />
+        </>
+      )}
 
       {retourPrestation ? (
         <p
@@ -238,6 +259,12 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
         }))}
       />
 
+      {curseurRefuse ? (
+        <p role="status" className="text-[color:var(--color-admin-fg-muted)]">
+          Le lien de page n&apos;est plus valable : la liste repart du début.
+        </p>
+      ) : null}
+
       {lignes.length === 0 ? (
         <p className="text-[color:var(--color-admin-fg-muted)]">Rien ici.</p>
       ) : (
@@ -261,6 +288,19 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
           ))}
         </div>
       )}
+      {pagePresentations.suite || sp.curseur ? (
+        <SuiteDeLaListe
+          affichees={lignes.length}
+          total={comptes[onglet]}
+          suite={pagePresentations.suite}
+          hrefSuite={
+            pagePresentations.curseurSuivant
+              ? `${base}?onglet=${onglet}&curseur=${encodeURIComponent(pagePresentations.curseurSuivant)}`
+              : null
+          }
+          hrefDebut={sp.curseur ? `${base}?onglet=${onglet}` : undefined}
+        />
+      ) : null}
     </div>
   );
 }
@@ -429,10 +469,17 @@ function Carte({
         {/* Pied de carte : toutes les actions, toujours au même endroit. */}
         <div className="flex flex-col gap-[var(--space-admin-3)] border-t border-[color:var(--color-admin-border)] pt-[var(--space-admin-3)] empty:hidden">
           {peutEcrire && p.aTraiter ? (
-            <ReponsePresentation
-              id={p.id}
-              nomFamilleSuggere={p.personneNomFamille ?? nomFamilleDe(p.personneNom)}
-            />
+            consoleV10Active() ? (
+              <TiroirRepondreV10
+                id={p.id}
+                nomFamilleSuggere={p.personneNomFamille ?? nomFamilleDe(p.personneNom)}
+              />
+            ) : (
+              <ReponsePresentation
+                id={p.id}
+                nomFamilleSuggere={p.personneNomFamille ?? nomFamilleDe(p.personneNom)}
+              />
+            )
           ) : null}
 
           {peutEcrire && !p.aTraiter ? (

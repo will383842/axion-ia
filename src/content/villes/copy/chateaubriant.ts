@@ -49,7 +49,7 @@ export const CHATEAUBRIANT_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Châteaubriant ?",
-      a: "Oui, Axion-IA.com intervient à Châteaubriant et dans tout le nord de la Loire-Atlantique (Derval, Nozay, Blain). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Châteaubriant et dans tout le nord de la Loire-Atlantique (Derval, Nozay, Blain). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Châteaubriant  ?",

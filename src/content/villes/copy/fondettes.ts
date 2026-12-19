@@ -49,7 +49,7 @@ export const FONDETTES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Fondettes et ouest Tours ?",
-      a: "Oui. Nous intervenons à Fondettes et dans tout l'ouest de Tours Métropole (La Riche, Luynes, Saint-Cyr-sur-Loire), sur place ou à distance.",
+      a: "Oui. Nous intervenons à Fondettes et dans tout l'ouest de Tours Métropole (La Riche, Luynes, Saint-Cyr-sur-Loire), dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME tertiaires de Fondettes ?",
@@ -65,7 +65,7 @@ export const FONDETTES_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Fondettes ?",
-      a: "Axion IA intervient partout en France, sur site ou à distance, y compris à Fondettes.",
+      a: "Axion IA intervient partout en France, dans vos locaux, y compris à Fondettes.",
     },
   ],
 };

@@ -5,6 +5,7 @@
 // Un marqueur (`relance1At`, `relance2At`) n'est posé QUE si la mise en file a réussi : sinon la
 // relance est reprise au passage suivant. Un arrêt pose `relancesArreteesAt` et `relancesMotif`.
 
+import type { MotifArret } from "@/lib/equipe/etat-rappel";
 import { decryptPii } from "@/lib/pii-crypto";
 import { ajouterJoursOuvres } from "@/lib/jours-ouvres";
 import { prisma } from "@/lib/prisma";
@@ -19,6 +20,12 @@ export const RELANCES_DEMANDE_PAGE = [
 ] as const;
 
 const LOT = 200;
+/**
+ * Plafond d'ENVOIS par passage. Les arrêts n'y comptent pas, ni les lignes en erreur ou pas encore
+ * échues. Au-delà, le passage s'arrête sans poser de marqueur : le passage suivant reprend, les
+ * plus anciennes d'abord (tri `creeAt`, `id`).
+ */
+export const PLAFOND_ENVOIS_PAR_PASSAGE = 50;
 /** Même valeur que `ENTITE_MESSAGE` (`src/lib/contact/accuse-attendu.ts`) : lien du journal d'envois. */
 const ENTITE_SUBMISSION = "Submission";
 
@@ -28,8 +35,6 @@ export interface ResultatRelances {
   envoyees: number;
   arretees: number;
 }
-
-type MotifArret = "visio" | "joint" | "repondu_ailleurs" | "archivee" | "opposition";
 
 function recueLe(d: Date): string {
   return new Intl.DateTimeFormat("fr-FR", {
@@ -67,92 +72,150 @@ export async function passerRelancesDemandesPages(
     // l'allumage ne sont jamais relancées.
     if (!etat.actif || !etat.depuis) return resultat;
 
-    const demandes = await db.teamMemberDemande.findMany({
-      where: { relancesArreteesAt: null, relance2At: null, creeAt: { gte: etat.depuis } },
-      select: {
-        id: true,
-        submissionId: true,
-        creeAt: true,
-        relance1At: true,
-        relance2At: true,
-        rappelAxionIssue: true,
-        calendlyEventId: true,
-      },
-      orderBy: { creeAt: "asc" },
-      take: LOT,
-    });
-    if (demandes.length === 0) return resultat;
-
-    const subs = await db.submission.findMany({
-      where: { id: { in: demandes.map((d) => d.submissionId) } },
-      select: {
-        id: true,
-        status: true,
-        deletedAt: true,
-        contactEmail: true,
-        submittedAt: true,
-        details: true,
-      },
-    });
-    const parId = new Map(subs.map((s) => [s.id, s]));
-
-    for (const d of demandes) {
-      const s = parId.get(d.submissionId);
-      if (!s) continue;
-      const adresse = decryptPii(s.contactEmail) ?? "";
-      const details = (s.details ?? {}) as Record<string, unknown>;
-
-      let arret: MotifArret | null = null;
-      if (d.calendlyEventId) arret = "visio";
-      else if (d.rappelAxionIssue === "joint") arret = "joint";
-      else if (details["reponduHorsCircuitAt"]) arret = "repondu_ailleurs";
-      else if (s.status === "archived" || s.deletedAt) arret = "archivee";
-      else if (adresse && (await estOpposee(adresse))) arret = "opposition";
-
-      if (arret) {
-        const n = await db.teamMemberDemande.updateMany({
-          where: { id: d.id, relancesArreteesAt: null },
-          data: { relancesArreteesAt: maintenant, relancesMotif: arret },
-        });
-        if (n.count === 1) resultat.arretees += 1;
-        continue;
-      }
-      if (!adresse) continue;
-
-      const recue = s.submittedAt ?? d.creeAt;
-      const [j2, j7] = RELANCES_DEMANDE_PAGE;
-      let etape: "j2" | "j7" | null = null;
-      if (!d.relance1At && ajouterJoursOuvres(recue, j2.joursOuvres) <= maintenant) etape = "j2";
-      else if (
-        d.relance1At &&
-        !d.relance2At &&
-        ajouterJoursOuvres(recue, j7.joursOuvres) <= maintenant
-      ) {
-        etape = "j7";
-      }
-      if (!etape) continue;
-
-      try {
-        await enqueueEmail(
-          "entreprise-demande-page-relance",
-          adresse,
-          "fr",
-          { etape, submissionId: s.id, recueLe: recueLe(recue) },
-          {
-            jobId: `demande-page-relance-${etape}-${d.id}`,
-            entityType: ENTITE_SUBMISSION,
-            entityId: s.id,
-          },
-        );
-      } catch {
-        // Pas de marqueur : la relance est reprise au passage suivant.
-        continue;
-      }
-      await db.teamMemberDemande.updateMany({
-        where: { id: d.id },
-        data: etape === "j2" ? { relance1At: maintenant } : { relance2At: maintenant },
+    // Parcours par pages jusqu'à épuisement : les demandes que personne n'a encore tenté d'appeler
+    // restent dans le filtre (leurs arrêts doivent être enregistrés) et ne doivent pas occuper le
+    // lot au détriment des suivantes. Pas de `cursor` + `skip` : une ligne arrêtée dans la page
+    // précédente sort du filtre, et `skip: 1` sauterait alors une ligne valable. La page suivante
+    // est une condition explicite sur (creeAt, id), après la dernière ligne lue.
+    let dernier: { creeAt: Date; id: string } | undefined;
+    for (;;) {
+      const demandes = await db.teamMemberDemande.findMany({
+        where: {
+          relancesArreteesAt: null,
+          relance2At: null,
+          creeAt: { gte: etat.depuis },
+          ...(dernier
+            ? {
+                OR: [
+                  { creeAt: { gt: dernier.creeAt } },
+                  { creeAt: dernier.creeAt, id: { gt: dernier.id } },
+                ],
+              }
+            : {}),
+        },
+        select: {
+          id: true,
+          submissionId: true,
+          creeAt: true,
+          relance1At: true,
+          relance2At: true,
+          rappelAxionAt: true,
+          rappelAxionIssue: true,
+          rappelPersonneAt: true,
+          issue: true,
+          calendlyEventId: true,
+        },
+        orderBy: [{ creeAt: "asc" }, { id: "asc" }],
+        take: LOT,
       });
-      resultat.envoyees += 1;
+      if (demandes.length === 0) break;
+      const fin = demandes[demandes.length - 1]!;
+      // Garde : la page doit finir strictement après la précédente dans l'ordre (creeAt, id).
+      // Sinon le curseur n'avance pas (régression du filtre) : on s'arrête et on le trace, au lieu
+      // de boucler sans fin dans le worker.
+      if (
+        dernier &&
+        (fin.creeAt.getTime() < dernier.creeAt.getTime() ||
+          (fin.creeAt.getTime() === dernier.creeAt.getTime() && fin.id <= dernier.id))
+      ) {
+        console.error("[relances-demandes-pages] curseur de pagination bloqué, passage interrompu");
+        break;
+      }
+      dernier = { creeAt: fin.creeAt, id: fin.id };
+
+      const subs = await db.submission.findMany({
+        where: { id: { in: demandes.map((d) => d.submissionId) } },
+        select: {
+          id: true,
+          status: true,
+          deletedAt: true,
+          contactEmail: true,
+          submittedAt: true,
+          details: true,
+        },
+      });
+      const parId = new Map(subs.map((s) => [s.id, s]));
+
+      for (const d of demandes) {
+        const s = parId.get(d.submissionId);
+        if (!s) continue;
+        const adresse = decryptPii(s.contactEmail) ?? "";
+        const details = (s.details ?? {}) as Record<string, unknown>;
+
+        let arret: MotifArret | null = null;
+        if (d.calendlyEventId) arret = "visio";
+        else if (d.rappelAxionIssue === "joint") arret = "joint";
+        // L'apporteur a rappelé, ou la demande est close en console : plus de « on en parle ? ».
+        else if (d.rappelPersonneAt) arret = "rappele";
+        else if (d.issue && d.issue !== "en_cours") arret = "close";
+        else if (details["reponduHorsCircuitAt"]) arret = "repondu_ailleurs";
+        else if (s.status === "archived" || s.deletedAt) arret = "archivee";
+        else if (adresse && (await estOpposee(adresse))) arret = "opposition";
+
+        if (arret) {
+          const n = await db.teamMemberDemande.updateMany({
+            where: { id: d.id, relancesArreteesAt: null },
+            data: { relancesArreteesAt: maintenant, relancesMotif: arret },
+          });
+          if (n.count === 1) resultat.arretees += 1;
+          continue;
+        }
+        // Personne n'a encore tenté d'appeler : pas de relance, ni marqueur ni motif ; réexaminée ensuite.
+        if (!d.rappelAxionAt && !d.rappelPersonneAt) continue;
+        if (!adresse) continue;
+
+        const recue = s.submittedAt ?? d.creeAt;
+        const [j2, j7] = RELANCES_DEMANDE_PAGE;
+        let etape: "j2" | "j7" | null = null;
+        if (!d.relance1At && ajouterJoursOuvres(recue, j2.joursOuvres) <= maintenant) etape = "j2";
+        else if (
+          d.relance1At &&
+          !d.relance2At &&
+          ajouterJoursOuvres(recue, j7.joursOuvres) <= maintenant &&
+          // Premier appel tardif : j2 part tard ; j7 garde l'écart normal j2 → j7 depuis j2.
+          ajouterJoursOuvres(d.relance1At, j7.joursOuvres - j2.joursOuvres) <= maintenant
+        ) {
+          etape = "j7";
+        }
+        if (!etape) continue;
+        // Plafond atteint : on s'arrête sans marqueur, le passage suivant reprend ici.
+        if (resultat.envoyees >= PLAFOND_ENVOIS_PAR_PASSAGE) return resultat;
+
+        let r: { enqueued: boolean; garePourValidation?: boolean | undefined; retenu?: unknown };
+        try {
+          r = await enqueueEmail(
+            "entreprise-demande-page-relance",
+            adresse,
+            "fr",
+            { etape, submissionId: s.id, recueLe: recueLe(recue) },
+            {
+              jobId: `demande-page-relance-${etape}-${d.id}`,
+              entityType: ENTITE_SUBMISSION,
+              entityId: s.id,
+            },
+          );
+        } catch {
+          // Pas de marqueur : la relance est reprise au passage suivant.
+          continue;
+        }
+        // Adresse retenue (rebond dur, mise à l'écart) : plus rien ne partira, on arrête les relances.
+        if (!r.enqueued && !r.garePourValidation && r.retenu) {
+          const n = await db.teamMemberDemande.updateMany({
+            where: { id: d.id, relancesArreteesAt: null },
+            data: { relancesArreteesAt: maintenant, relancesMotif: "retenu" },
+          });
+          if (n.count === 1) resultat.arretees += 1;
+          continue;
+        }
+        // Rien n'est parti (Redis absent) : pas de marqueur, repris au passage suivant.
+        if (!r.enqueued && !r.garePourValidation) continue;
+        await db.teamMemberDemande.updateMany({
+          where: { id: d.id },
+          data: etape === "j2" ? { relance1At: maintenant } : { relance2At: maintenant },
+        });
+        resultat.envoyees += 1;
+      }
+      if (demandes.length < LOT) break;
     }
     return resultat;
   } catch (e) {

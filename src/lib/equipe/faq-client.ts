@@ -3,7 +3,7 @@
  * DSI pose vraiment (« Qui contacter à Nantes pour former mon équipe à l'IA ? »), jamais « apporteur ».
  * Réponses courtes, en deux phrases, tirées des textes déjà validés du gabarit : la personne présente
  * Axion-IA.com et met en relation, elle ne réalise pas la prestation ; Axion-IA.com prend en charge.
- * Aucun prix, aucun délai ni chiffre autre que la fenêtre de 4 heures de la personne (`promesse-reponse.ts`), dite seulement si elle est vraie.
+ * Aucun prix, aucun délai ni chiffre ; la promesse de recontact (`promesse-reponse.ts`) n'est dite que si elle est vraie.
  */
 import type { QuestionFiche } from "./contenu";
 import { localiserDansDepartement } from "./departements";
@@ -32,7 +32,7 @@ export function faqClient(
   prenom: string,
   accord: "f" | "m" | "n",
   lieu: LieuFaqClient,
-  /** Promesse des 4 heures permise (`promesseQuatreHeures`) ; défaut : rien promis. */
+  /** Promesse de recontact permise ; défaut : rien promis. */
   promesse = false,
 ): QuestionFiche[] {
   const ou = lieuPhrase(lieu);
@@ -47,19 +47,19 @@ export function faqClient(
     {
       id: "faq-client-contact",
       question: `Qui contacter${ici} pour former mon équipe à l'IA ?`,
-      answer: `${prenom}, ${role} d'Axion-IA.com${ici}, vous met en relation avec Axion-IA.com. Axion-IA.com prend ensuite en charge la mission : la Journée IA analyse votre entreprise, puis la formation de votre équipe la prolonge.`,
+      answer: `${prenom}, ${role} d'Axion-IA.com${ici}, transmet votre demande à Axion-IA.com. Axion-IA.com prend ensuite en charge la mission : la Journée IA analyse votre entreprise, puis la formation de votre équipe la prolonge.`,
       origine: "client",
     },
     {
       id: "faq-client-automatiser",
       question: `Comment automatiser des tâches dans mon entreprise${ici} ?`,
-      answer: `Tout commence par la Journée IA d'Axion-IA.com, qui analyse votre entreprise et débouche sur des solutions concrètes. ${prenom} vous met en relation avec Axion-IA.com pour la lancer.`,
+      answer: `Tout commence par la Journée IA d'Axion-IA.com, qui analyse votre entreprise et débouche sur des solutions concrètes. ${prenom} transmet votre demande à Axion-IA.com pour la lancer.`,
       origine: "client",
     },
     {
       id: "faq-client-role",
       question: `Que fait ${prenom} pour moi ?`,
-      answer: `${prenom} présente Axion-IA.com et vous met en relation avec l'équipe. ${prenom} ne réalise pas la mission : Axion-IA.com la prend en charge.`,
+      answer: `${prenom} présente Axion-IA.com et transmet votre demande à l'équipe. ${prenom} ne réalise pas la mission : Axion-IA.com la prend en charge.`,
       origine: "client",
     },
     {

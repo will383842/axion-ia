@@ -8,11 +8,14 @@
  * ici (E9b).
  */
 import { prisma } from "@/lib/prisma";
+import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { aAccordPublicationPourInformer } from "@/features/apporteurs-reseau/page-equipe-regles";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { decisionInformation, type Informe } from "./decision";
 import { entrepriseLibre } from "./entreprise-libre";
 import { reprendreSansFenetre } from "./fenetre";
+import { poserGarde, regimeDemande, type IssuePoseGarde } from "./garde";
+import { REGIME_GARDE } from "./garde-repository";
 import { informerCollaborateur } from "./informer";
 import { collaborateurOppose } from "./opposition-collaborateur";
 import { lireInformation } from "./reglages";
@@ -23,6 +26,8 @@ export interface MembreDemande {
   prenom: string;
   apporteurReseauId: string | null;
   publicationConsentVersion: string | null;
+  /** La page est provisoire : aucune transmission, Axion-IA.com répond seule. */
+  provisoire?: boolean;
 }
 
 export interface ArgsEnregistrerDemandePage {
@@ -67,6 +72,7 @@ async function informer(
   motif: Informe,
   avenantPageId: string | null,
   maintenant: Date,
+  garde?: IssuePoseGarde,
 ): Promise<boolean> {
   if (
     motif !== "avec_coordonnees" &&
@@ -96,12 +102,39 @@ async function informer(
         recueAt: maintenant,
       },
       maintenant,
+      garde,
     );
     return r.informe;
   } catch (err) {
     console.error("[equipe-demande] information non envoyée :", codeErreur(err) ?? "erreur");
     await reprendreSansFenetre({ id, memberId: membre.id }, maintenant);
     return false;
+  }
+}
+
+/** Jamais bloquant : la demande est déjà écrite. */
+async function poserGardeSansBloquer(
+  ligne: { id: string; memberId: string; apporteurId: string | null; siren: string | null },
+  email: string,
+  maintenant: Date,
+): Promise<IssuePoseGarde> {
+  try {
+    return await poserGarde(ligne, maintenant, hashEmailForLookup(email) || null);
+  } catch {
+    return { statut: "non_ecrit" };
+  }
+}
+
+/** « hors_regime » : retire le régime écrit à la création. Rend « hors_regime » si fait, « non_ecrit » (fermé) sinon. */
+async function effacerRegime(id: string): Promise<IssuePoseGarde> {
+  try {
+    await prisma.teamMemberDemande.updateMany({
+      where: { id, regime: REGIME_GARDE, gardeJusquAt: null, repriseAt: null },
+      data: { regime: null },
+    });
+    return { statut: "hors_regime" };
+  } catch {
+    return { statut: "non_ecrit" };
   }
 }
 
@@ -120,6 +153,7 @@ export async function enregistrerDemandePage(
 
   const { motif, avecCoordonnees } = decisionInformation({
     interrupteurInformer,
+    pageProvisoire: membre.provisoire === true,
     reglage: etat.etat,
     accordV2: aAccordPublicationPourInformer(membre),
     opposeCollaborateur,
@@ -127,6 +161,16 @@ export async function enregistrerDemandePage(
     entrepriseLibre: libre,
   });
   const avenantPageId = avecCoordonnees ? await avenantAccepte(membre.apporteurReseauId) : null;
+
+  // Verdict n° 3 (C3) : une demande qui suit le régime naît AVEC son régime (même écriture), pour que la lecture de
+  // l'espace la masque même si la pose de l'offre échoue ensuite.
+  // Verdict n° 4 (point 1) : lecture du régime EN ERREUR = échec FERMÉ. On ne sait pas si le régime s'applique : on
+  // l'écrit (la lecture de l'espace masque, `passerOrphelines` reprend la ligne). Si `poserGarde` conclut ensuite
+  // « hors_regime », le régime est effacé (point 2). Jamais bloquant pour la demande.
+  const suitLeRegime =
+    motif === "avec_coordonnees" && siret !== null && membre.apporteurReseauId
+      ? await regimeDemande(membre.apporteurReseauId, maintenant).catch(() => true)
+      : false;
 
   try {
     const ligne = await prisma.teamMemberDemande.create({
@@ -139,6 +183,7 @@ export async function enregistrerDemandePage(
         rappelSouhaite: args.rappelSouhaite,
         informe: motif satisfies Informe,
         ...(avenantPageId ? { avenantPageId } : {}),
+        ...(suitLeRegime ? { regime: REGIME_GARDE } : {}),
       },
       select: { id: true },
     });
@@ -154,8 +199,28 @@ export async function enregistrerDemandePage(
     } catch (err) {
       console.error("[equipe-demande] événement non écrit :", codeErreur(err) ?? "erreur");
     }
+    // Régime garde (lot L3) : éteint ou sans avenant accepté = « hors_regime », rien n'est écrit, rien ne change.
+    let garde: IssuePoseGarde =
+      motif === "avec_coordonnees"
+        ? await poserGardeSansBloquer(
+            {
+              id: ligne.id,
+              memberId: membre.id,
+              apporteurId: membre.apporteurReseauId,
+              siren: siret ? siret.slice(0, 9) : null,
+            },
+            args.contact.email,
+            maintenant,
+          )
+        : { statut: "hors_regime" };
+    // Verdict n° 4 (point 2) : le régime n'est conservé que si `poserGarde` a abouti sous régime. « hors_regime » alors
+    // qu'il a été écrit (SIREN absent, régime relu faux) : on l'efface, sinon l'espace masquerait et `passerOrphelines`
+    // reprendrait une demande dont l'e-mail a promis la fenêtre habituelle. Effacement raté = échec fermé.
+    if (suitLeRegime && garde.statut === "hors_regime") {
+      garde = await effacerRegime(ligne.id);
+    }
     return {
-      informe: await informer(ligne.id, membre, args, motif, avenantPageId, maintenant),
+      informe: await informer(ligne.id, membre, args, motif, avenantPageId, maintenant, garde),
       avecCoordonnees,
     };
   } catch (err) {

@@ -49,7 +49,7 @@ export const SAINT_MITRE_LES_REMPARTS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-Mitre-les-Remparts ?",
-      a: "Oui, Axion-IA.com intervient à Saint-Mitre-les-Remparts et dans tout le bassin Fos-étang de Berre (Istres, Fos-sur-Mer, Martigues, Port-de-Bouc). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Saint-Mitre-les-Remparts et dans tout le bassin Fos-étang de Berre (Istres, Fos-sur-Mer, Martigues, Port-de-Bouc). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Combien coûte un audit IA à Saint-Mitre-les-Remparts  ?",
@@ -65,7 +65,7 @@ export const SAINT_MITRE_LES_REMPARTS_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une intervention à Saint-Mitre-les-Remparts ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

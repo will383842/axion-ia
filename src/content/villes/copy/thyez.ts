@@ -49,7 +49,7 @@ export const THYEZ_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Thyez et dans la vallée de l'Arve ?",
-      a: "Oui, Axion-IA.com intervient à Thyez et dans toute la vallée de l'Arve (Bonneville, Cluses, Marnaz, Scionzier, Marignier). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Thyez et dans toute la vallée de l'Arve (Bonneville, Cluses, Marnaz, Scionzier, Marignier). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les TPE du décolletage à Thyez ?",

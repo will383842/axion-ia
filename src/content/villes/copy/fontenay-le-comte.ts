@@ -49,7 +49,7 @@ export const FONTENAY_LE_COMTE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Fontenay-le-Comte et en sud-Vendée ?",
-      a: "Oui, Axion-IA.com intervient à Fontenay-le-Comte et dans tout le sud-Vendée (Luçon, marais poitevin). Consultants sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Fontenay-le-Comte et dans tout le sud-Vendée (Luçon, marais poitevin). Consultants dans vos locaux.",
     },
     {
       q: "Quels services IA pour les commerces de Fontenay-le-Comte ?",

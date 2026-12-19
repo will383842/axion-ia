@@ -13,10 +13,12 @@ export const dynamic = "force-dynamic";
 
 interface PageProps {
   params: Promise<{ locale: string; adminPrefix: string; id: string }>;
+  searchParams: Promise<{ deja?: string }>;
 }
 
-export default async function JobDetailPage({ params }: PageProps) {
+export default async function JobDetailPage({ params, searchParams }: PageProps) {
   const { adminPrefix, id } = await params;
+  const { deja } = await searchParams;
   const session = await auth();
   if (!session?.user) redirect(`/fr/${adminPrefix}/login`);
 
@@ -28,7 +30,7 @@ export default async function JobDetailPage({ params }: PageProps) {
 
   return (
     <>
-      <JobDetailV2 job={job} adminPrefix={adminPrefix} />
+      <JobDetailV2 job={job} adminPrefix={adminPrefix} dejaLancee={deja === "1"} />
       {chaine ? <PanneauChaine donnees={chaine} /> : null}
     </>
   );

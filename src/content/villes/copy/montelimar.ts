@@ -9,9 +9,9 @@ export const MONTELIMAR_COPY: VilleCopy = {
   pitchEn:
     "Montélimar (26), deuxième ville de la Drôme avec 40 595 habitants, porte de la Provence et capitale historique du nougat. Tissu TPE commerce de centre-ville, artisans nougatiers, PME agroalimentaires et logistiques sur l'axe A7, professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune et du sud-drômois.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montélimar (26). Nous accompagnons TPE commerçants et artisans nougatiers, PME agroalimentaires et logistiques, professions libérales montiliennes. Audit sur place sur mesure dès {{price:audit-flash|flat}}.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Montélimar (26). Nous accompagnons TPE commerçants et artisans nougatiers, PME agroalimentaires et logistiques, professions libérales montiliennes. Audit sur place sur mesure dès {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montélimar (26). Nous accompagnons TPE commerçants et artisans nougatiers, PME agroalimentaires et logistiques, professions libérales montiliennes. Audit sur place sur mesure dès {{price:audit-flash|flat}}.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Montélimar (26). Nous accompagnons TPE commerçants et artisans nougatiers, PME agroalimentaires et logistiques, professions libérales montiliennes. Audit sur place sur mesure dès {{price:audit-flash|flat}}.",
   seoHook: "agroalimentaire nougat & commerce détail",
   ecosystemFr:
     "Montélimar (40 595 hab) est la deuxième ville de la Drôme et la porte historique de la Provence. Économie structurée autour de l'agroalimentaire (filière nougat traditionnelle), du commerce de centre-ville, de la logistique sur l'axe A7, du tourisme et des services. Deux zones artisanales nord et sud développées depuis 2001. Tissu TPE commerces, artisans nougatiers, PME agroalimentaires et logistiques, professions libérales.",
@@ -38,8 +38,8 @@ export const MONTELIMAR_COPY: VilleCopy = {
       en: "Interventions IA sur site à Montélimar : formats adaptés à l'agroalimentaire, au commerce, à la logistique et aux services. Vos équipes repartent autonomes sur les outils IA métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Montélimar : traçabilité agroalimentaire, gestion stocks et production nougat, CRM tourisme, automatisation facturation logistique, agents conversationnels clients pour TPE et PME montiliennes.",
-      en: "Implémentation IA à Montélimar : traçabilité agroalimentaire, gestion stocks et production nougat, CRM tourisme, automatisation facturation logistique, agents conversationnels clients pour TPE et PME montiliennes.",
+      fr: "Implémentation IA à Montélimar : traçabilité agroalimentaire, gestion stocks et production nougat, CRM tourisme, automatisation facturation logistique, agents conversationnels clients pour les entreprises montiliennes.",
+      en: "Implémentation IA à Montélimar : traçabilité agroalimentaire, gestion stocks et production nougat, CRM tourisme, automatisation facturation logistique, agents conversationnels clients pour les entreprises montiliennes.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à Montélimar : sessions dans vos locaux ou en visio. Dirigeants TPE commerçants et artisans, gérants PME agroalimentaires et logistiques, professions libérales souhaitant intégrer l'IA.",
@@ -49,12 +49,12 @@ export const MONTELIMAR_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Montélimar (26), porte de la Provence, Axion-IA.com conçoit des sites web et des plateformes SaaS augmentés par l'IA pour les acteurs réels du sud-drômois : les maisons nougatières IGP (Arnaud Soubeyran, Chabert & Guillot, Diane de Poytiers) dont la dénomination « Nougat de Montélimar » est enregistrée en IGP européenne depuis le 26 novembre 2024, le cartonnage de luxe d'Autajon, les opérateurs logistiques de la vallée du Rhône (Groupe Charles André à la ZI de Gournier, STIM) et les TPE-PME des onze parcs d'activités de l'agglomération. Boutiques e-commerce, portails B2B, espaces clients : code sur mesure, multi-CMS, UX/UI mobile-first et IA embarquée, hébergés en Union européenne et conformes RGPD.",
+        hero: "À Montélimar (26), porte de la Provence, Axion-IA.com conçoit des sites web et des plateformes SaaS augmentés par l'IA pour les acteurs réels du sud-drômois : les maisons nougatières IGP (Arnaud Soubeyran, Chabert & Guillot, Diane de Poytiers) dont la dénomination « Nougat de Montélimar » est enregistrée en IGP européenne depuis le 26 novembre 2024, le cartonnage de luxe d'Autajon, les opérateurs logistiques de la vallée du Rhône (Groupe Charles André à la ZI de Gournier, STIM) et les entreprises des onze parcs d'activités de l'agglomération. Boutiques e-commerce, portails B2B, espaces clients : code sur mesure, multi-CMS, UX/UI mobile-first et IA embarquée, hébergés en Union européenne et conformes RGPD.",
         whyHere: [
           "Filière nougat IGP : depuis l'enregistrement de l'IGP « Nougat de Montélimar » (26 novembre 2024), les maisons confiseuses comme Arnaud Soubeyran (1837) ou Chabert & Guillot (1848) ont besoin de boutiques e-commerce qui valorisent la mention IGP, gèrent les saisons (Noël, été A7) et tracent le cahier des charges (≥30 % d'amandes, miel, blanc d'œuf) — nous construisons ces vitrines marchandes.",
           "Cartonnage de luxe : Autajon, site phare du groupe pour le luxe à Montélimar (~350 salariés, parfum, cosmétique, spiritueux, maroquinerie), illustre un besoin local de plateformes B2B — configurateurs d'emballages, portails devis, espaces clients donneurs d'ordres — que nous savons développer avec recherche sémantique et agents IA.",
           "Pôle logistique vallée du Rhône : Montélimar est le 5e pôle logistique du couloir rhodanien (Groupe Charles André à la ZI de Gournier, STIM, axe A7 sorties Nord/Sud). Nous outillons les transporteurs avec des portails de suivi, de l'EDI documentaire et des assistants IA de saisie pour le fret, y compris matières dangereuses et énergie.",
-          "Tissu dense des parcs d'activités : ZAC Nord (35 Ha), Portes de Provence, Léonards, Fortuneau réunissent des TPE-PME (719 créations en 2024 sur l'agglomération). Pour le commerce de centre-ville, l'artisanat et les services, nous livrons des sites vitrines et e-commerce rapides, avec chatbot de qualification et prise de rendez-vous.",
+          "Tissu dense des parcs d'activités : ZAC Nord (35 Ha), Portes de Provence, Léonards, Fortuneau réunissent des entreprises (719 créations en 2024 sur l'agglomération). Pour le commerce de centre-ville, l'artisanat et les services, nous livrons des sites vitrines et e-commerce rapides, avec chatbot de qualification et prise de rendez-vous.",
         ],
         methodology: [
           {
@@ -124,7 +124,7 @@ export const MONTELIMAR_COPY: VilleCopy = {
           },
           {
             q: "Le site est-il optimisé pour le mobile et conforme RGPD ?",
-            a: "Oui. Tous nos sites sont conçus mobile-first et testés sur smartphone. Les données sont hébergées en Union européenne, le traitement est minimisé et documenté, avec clauses adaptées aux TPE et PME drômoises. Nous couvrons aussi bien le e-commerce multi-CMS que les plateformes SaaS sur mesure.",
+            a: "Oui. Tous nos sites sont conçus mobile-first et testés sur smartphone. Les données sont hébergées en Union européenne, le traitement est minimisé et documenté, avec clauses adaptées aux entreprises drômoises. Nous couvrons aussi bien le e-commerce multi-CMS que les plateformes SaaS sur mesure.",
           },
           {
             q: "Quel délai pour un devis et restons-nous propriétaires de la plateforme ?",
@@ -230,7 +230,7 @@ export const MONTELIMAR_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA pour une TPE nougatière à Montélimar ?",
-      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour les TPE et PME montiliennes. Diagnostic complet des processus, cartographie IA (production, traçabilité, commerce, logistique) et plan d'action ROI chiffré.",
+      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour les entreprises montiliennes. Diagnostic complet des processus, cartographie IA (production, traçabilité, commerce, logistique) et plan d'action ROI chiffré.",
     },
     {
       q: "Accompagnez-vous la filière agroalimentaire et nougatière de Montélimar ?",
@@ -242,7 +242,7 @@ export const MONTELIMAR_COPY: VilleCopy = {
     },
     {
       q: "Comment Axion-IA.com garantit-elle la conformité RGPD à Montélimar ?",
-      a: "Nos interventions à Montélimar respectent strictement le RGPD : hébergement UE, minimisation des données, registre des traitements et clauses contractuelles types adaptées aux TPE et PME drômoises.",
+      a: "Nos interventions à Montélimar respectent strictement le RGPD : hébergement UE, minimisation des données, registre des traitements et clauses contractuelles types adaptées aux entreprises drômoises.",
     },
   ],
 };

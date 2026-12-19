@@ -22,6 +22,7 @@ import { hasLocale } from "next-intl";
 import { notFound, permanentRedirect } from "next/navigation";
 import Image from "next/image";
 import { routing } from "@/i18n/routing";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
 import { Cta } from "@/components/marketing/Cta";
@@ -193,7 +194,16 @@ async function loadArticleCitations(
   }));
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const meta = await metadonneesActualite(props);
+  // Refonte 2027 : mêmes métadonnées (title, description, Open Graph viennent de la brève), `noindex` en aperçu admin.
+  if (await pageNouvelle("actualite", (await props.params).locale)) {
+    return avecApercu("actualite", meta);
+  }
+  return meta;
+}
+
+async function metadonneesActualite({ params }: Props): Promise<Metadata> {
   const { locale, slug: slugBrut } = await params;
   const slug = decoderSlugUrl(slugBrut);
   if (!hasLocale(routing.locales, locale)) return {};
@@ -248,7 +258,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     rssFeed: `${SITE_URL}/fr/actualites/feed.xml`,
     article: {
       ...(t.article.publishedAt ? { publishedTime: t.article.publishedAt.toISOString() } : {}),
-      ...(t.article.updatedAt ? { modifiedTime: t.article.updatedAt.toISOString() } : {}),
+      ...(t.updatedAt ? { modifiedTime: t.updatedAt.toISOString() } : {}),
       authors: [founderUrl()],
       ...(t.article.newsCategory ? { section: t.article.newsCategory } : {}),
     },
@@ -305,6 +315,11 @@ export default async function NewsArticlePage({ params }: Props) {
     notFound();
   }
 
+  if (await pageNouvelle("actualite", locale)) {
+    const { CorpsActualite2027 } = await import("./_v2027/Corps");
+    return <CorpsActualite2027 t={t} slug={slug} />;
+  }
+
   const article = t.article;
   const wordCount = compterMotsTexte(t.bodyText ?? t.body);
   const sourceUrl = article.newsSourceUrl;
@@ -331,11 +346,11 @@ export default async function NewsArticlePage({ params }: Props) {
           text: article.expertQuoteText,
         }
       : null;
-  const updatedIso = article.updatedAt ? article.updatedAt.toISOString().slice(0, 10) : null;
+  const updatedIso = t.updatedAt ? t.updatedAt.toISOString().slice(0, 10) : null;
   const showUpdated =
-    article.updatedAt != null &&
+    t.updatedAt != null &&
     article.publishedAt != null &&
-    article.updatedAt.getTime() !== article.publishedAt.getTime();
+    t.updatedAt.getTime() !== article.publishedAt.getTime();
 
   // VIS-14 — NewsArticle émis SYSTÉMATIQUEMENT (avant : seulement si source
   // tracée → une actu éditoriale sans source n'avait aucun JSON-LD article).
@@ -346,7 +361,7 @@ export default async function NewsArticlePage({ params }: Props) {
     slug,
     locale: "fr",
     publishedAt: article.publishedAt ?? article.createdAt,
-    updatedAt: article.updatedAt,
+    updatedAt: t.updatedAt,
     wordCount,
     urlSegment: "actualites",
     ...(sourceUrl ? { sourceUrl } : {}),
@@ -489,10 +504,10 @@ export default async function NewsArticlePage({ params }: Props) {
               : null
           }
           misAJourLe={
-            showUpdated && article.updatedAt
+            showUpdated && t.updatedAt
               ? {
-                  iso: article.updatedAt.toISOString(),
-                  lisible: article.updatedAt.toLocaleDateString("fr-FR", {
+                  iso: t.updatedAt.toISOString(),
+                  lisible: t.updatedAt.toLocaleDateString("fr-FR", {
                     timeZone: "UTC",
                     day: "numeric",
                     month: "long",
@@ -611,11 +626,11 @@ export default async function NewsArticlePage({ params }: Props) {
               </time>
             </>
           ) : null}
-          {showUpdated && article.updatedAt ? (
+          {showUpdated && t.updatedAt ? (
             <>
               <span aria-hidden="true">·</span>
-              <time dateTime={article.updatedAt.toISOString()} className="tabular-nums">
-                Mis à jour le {article.updatedAt.toLocaleDateString("fr-FR", { timeZone: "UTC" })}
+              <time dateTime={t.updatedAt.toISOString()} className="tabular-nums">
+                Mis à jour le {t.updatedAt.toLocaleDateString("fr-FR", { timeZone: "UTC" })}
               </time>
             </>
           ) : null}

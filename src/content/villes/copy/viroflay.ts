@@ -49,7 +49,7 @@ export const VIROFLAY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Viroflay et dans l'ouest parisien ?",
-      a: "Oui, Axion-IA.com intervient à Viroflay et dans tout l'ouest parisien (Versailles, Vélizy-Villacoublay, Chaville, Meudon, Sèvres). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Viroflay et dans tout l'ouest parisien (Versailles, Vélizy-Villacoublay, Chaville, Meudon, Sèvres). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour un cabinet à Viroflay ?",
@@ -61,7 +61,7 @@ export const VIROFLAY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention IA sur site à Viroflay ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Format journée ou demi-journée adapté.",
+      a: "Nous intervenons partout en France, dans vos locaux. Format journée ou demi-journée adapté.",
     },
     {
       q: "Quels services IA pour les PME de conseil proches de Vélizy-Saclay ?",

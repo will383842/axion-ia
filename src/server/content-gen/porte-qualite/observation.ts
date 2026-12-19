@@ -13,7 +13,9 @@
  * critère « non évalué » (échec fermé, § 3 règle 2) ; c'est visible à l'écran, pas caché.
  */
 
+import { auteurAffichePourPorte } from "@/lib/blog/auteur-article";
 import { lireApportsConserves } from "./apports";
+import { empreinteTexte } from "./empreinte";
 import { enTeteDePage } from "./html";
 import { evaluerPorte } from "./porte";
 import { REGLAGES_PAR_DEFAUT, ReglagesPorteSchema, type ReglagesPorte } from "./reglages";
@@ -77,10 +79,9 @@ export function contenuDepuisSortie(
     apportsConserves: lireApportsConserves(s.apportsMarques),
     keyTakeaway: texte(s.keyTakeaway),
     champsSupplementaires: champsSupplementaires(s),
-    // Auteur et date sont fixés à la publication (organisation du site, jour de publication) :
-    // l'observation les rejoue tels que la publication les posera, sans quoi B14 échouerait
-    // à tort sur 100 % des contenus.
-    auteur: { nom: "Axion-IA", type: "Organization", reel: true },
+    // Auteur : celui que la page rend réellement (nœud JSON-LD des articles), pas une valeur
+    // codée en dur : B14 doit juger ce que le lecteur voit. La date est celle de la publication.
+    auteur: auteurAffichePourPorte(),
     datePublished: maintenant.toISOString().slice(0, 10),
     dateModified: null,
   };
@@ -171,6 +172,8 @@ export interface LigneVerdictEcrite {
   /** Enveloppe relue telle quelle par l'écran (titre, critères, motifs, critères absents). */
   readonly criteres: {
     readonly titre: string;
+    /** Empreinte sha256 du texte jugé (titre + corps) : voir `empreinte.ts`. */
+    readonly empreinte: string;
     readonly criteres: VerdictPorte["criteres"];
     readonly motifs: VerdictPorte["motifs"];
     readonly criteresAbsents: VerdictPorte["criteresAbsents"];
@@ -199,6 +202,11 @@ export function ligneDepuisVerdict(
     note: v.note,
     criteres: {
       titre: contenu.titre,
+      empreinte: empreinteTexte(contenu.titre, contenu.corpsHtml, {
+        metaDescription: contenu.metaDescription,
+        directAnswer: contenu.directAnswer,
+        keyTakeaway: contenu.keyTakeaway,
+      }),
       criteres: v.criteres,
       motifs: v.motifs,
       criteresAbsents: v.criteresAbsents,

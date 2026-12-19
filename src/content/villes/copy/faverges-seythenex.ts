@@ -49,7 +49,7 @@ export const FAVERGES_SEYTHENEX_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Faverges-Seythenex ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Commune nouvelle depuis 2016, nous accompagnons entreprises des deux bourgs fusionnés.",
+      a: "Nous intervenons partout en France, dans vos locaux. Commune nouvelle depuis 2016, nous accompagnons entreprises des deux bourgs fusionnés.",
     },
     {
       q: "Accompagnez-vous les PME industrielles de Faverges ?",
@@ -65,7 +65,7 @@ export const FAVERGES_SEYTHENEX_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Faverges-Seythenex ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans votre usine, exploitation ou commerce.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site dans votre usine, exploitation ou commerce.",
     },
   ],
 };

@@ -49,7 +49,7 @@ export const HUNINGUE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Huningue et dans le bassin des trois frontières ?",
-      a: "Oui, Axion-IA.com intervient à Huningue et dans tout le bassin trinational (Saint-Louis, Village-Neuf, Hégenheim, Bartenheim). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Huningue et dans tout le bassin trinational (Saint-Louis, Village-Neuf, Hégenheim, Bartenheim). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Combien coûte un audit IA à Huningue  ?",

@@ -49,7 +49,7 @@ export const QUESNOY_SUR_DEULE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Quesnoy-sur-Deûle ?",
-      a: "Oui, Axion-IA.com intervient à Quesnoy-sur-Deûle et dans tout le nord de la métropole lilloise (Wambrechies, Marquette-lez-Lille, Deûlémont, Verlinghem). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Quesnoy-sur-Deûle et dans tout le nord de la métropole lilloise (Wambrechies, Marquette-lez-Lille, Deûlémont, Verlinghem). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels tarifs pour un audit IA à Quesnoy-sur-Deûle ?",
@@ -65,7 +65,7 @@ export const QUESNOY_SUR_DEULE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Quesnoy-sur-Deûle ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Quesnoy-sur-Deûle, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Quesnoy-sur-Deûle, comme partout en France.",
     },
   ],
 };

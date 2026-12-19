@@ -49,7 +49,7 @@ export const MELLE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Melle et dans le Mellois ?",
-      a: "Oui, Axion-IA.com intervient à Melle et tout le Mellois en Poitou (Celles-sur-Belle, Lezay, Chef-Boutonne). Nous intervenons partout en France, sur place ou à distance. Couverture complète du sud Deux-Sèvres.",
+      a: "Oui, Axion-IA.com intervient à Melle et tout le Mellois en Poitou (Celles-sur-Belle, Lezay, Chef-Boutonne). Nous intervenons partout en France, dans vos locaux. Couverture complète du sud Deux-Sèvres.",
     },
     {
       q: "Travaillez-vous avec les exploitations agricoles et agroalimentaires ?",
@@ -65,7 +65,7 @@ export const MELLE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Melle ?",
-      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
+      a: "Nous intervenons partout en France, dans vos locaux. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

@@ -13,6 +13,10 @@ const m = vi.hoisted(() => ({
   faux: null as null | { etat: { file: Array<Record<string, unknown>> } },
 }));
 
+vi.mock("../offre-acceptee", async (orig) => ({
+  ...(await orig<typeof import("../offre-acceptee")>()),
+  presentationNeeDUneAcceptation: async () => false,
+}));
 vi.mock("../opposition-adresse", () => ({ adresseEnOpposition: async () => false }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/pii-crypto", () => ({

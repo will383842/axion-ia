@@ -695,6 +695,70 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     // le fichier de l'émetteur par E4b.
     source: "features/apporteurs-reseau/envois.ts",
   },
+  "garde-collaborateur-arrivee": {
+    categorie: "recrutement",
+    quand:
+      "Une entreprise écrit depuis la page d'un collaborateur : offre de priorité jusqu'à l'heure limite — interrupteur equipe.garde_demandes éteint, rien ne part",
+    destinataire: "le collaborateur concerné",
+    // Le scan de `catalogue.spec.ts` voit le nom dans `envois.ts` (liste des gabarits) : même convention que ci-dessus.
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "garde-collaborateur-rappel": {
+    categorie: "recrutement",
+    quand:
+      "Une heure avant l'heure limite, seulement si le collaborateur a coché le rappel — interrupteur equipe.garde_demandes éteint, rien ne part",
+    destinataire: "le collaborateur concerné",
+    // Le scan de `catalogue.spec.ts` voit le nom dans `envois.ts` (liste des gabarits) : même convention que ci-dessus.
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "garde-collaborateur-reprise": {
+    categorie: "recrutement",
+    quand:
+      "Heure limite passée sans clic : Axion-IA.com s'en occupe, pas une pénalité — non émis par le passage actuel, rien ne part",
+    destinataire: "le collaborateur concerné",
+    // Le scan de `catalogue.spec.ts` voit le nom dans `envois.ts` (liste des gabarits) : même convention que ci-dessus.
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "garde-collaborateur-creneau": {
+    categorie: "recrutement",
+    quand:
+      "Plus émis depuis le 17/12/2026 (décision : offre de priorité, aucun contrôle envers le client, aucune sanction) — gabarit conservé, rien ne part",
+    destinataire: "le collaborateur concerné",
+    // Le scan de `catalogue.spec.ts` voit le nom dans `envois.ts` (liste des gabarits) : même convention que ci-dessus.
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "garde-collaborateur-derogation": {
+    categorie: "recrutement",
+    quand:
+      "Plus émis depuis le 17/12/2026 (décision : offre de priorité, aucun contrôle envers le client, aucune sanction) — gabarit conservé, rien ne part",
+    destinataire: "le collaborateur concerné",
+    // Le scan de `catalogue.spec.ts` voit le nom dans `envois.ts` (liste des gabarits) : même convention que ci-dessus.
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "garde-collaborateur-annulee": {
+    categorie: "recrutement",
+    quand:
+      "Plus émis depuis le 17/12/2026 (décision : offre de priorité, aucun contrôle envers le client, aucune sanction) — gabarit conservé, rien ne part",
+    destinataire: "le collaborateur concerné",
+    // Le scan de `catalogue.spec.ts` voit le nom dans `envois.ts` (liste des gabarits) : même convention que ci-dessus.
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "garde-client-temoin": {
+    categorie: "recrutement",
+    quand:
+      "Plus émis depuis le 17/12/2026 (décision : offre de priorité, aucun contrôle envers le client, aucune sanction) — gabarit conservé, rien ne part",
+    destinataire: "le client",
+    // Plus émis : dormant (seul son libellé de console reste, exempté dans `aucun-gabarit-orphelin.spec.ts`).
+    source: null,
+  },
+  "garde-client-message": {
+    categorie: "recrutement",
+    quand:
+      "Plus émis depuis le 17/12/2026 (décision : offre de priorité, aucun contrôle envers le client, aucune sanction) — gabarit conservé, rien ne part",
+    destinataire: "le client",
+    // Plus émis : dormant (seul son libellé de console reste, exempté dans `aucun-gabarit-orphelin.spec.ts`).
+    source: null,
+  },
   "entreprise-demande-page-relance": {
     categorie: "commerce",
     quand:
@@ -971,7 +1035,7 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   "questionnaire-avant-audit": {
     categorie: "rendez-vous",
     quand:
-      "Quand Will clique « Envoyer » sur le questionnaire de pré-audit d'une rencontre (aperçu exact avant) — jamais automatique",
+      "Quand Will clique « Envoyer » sur le questionnaire de pré-audit d'une rencontre (aperçu exact avant) — jamais automatique. Joint, au choix de Will (cases à cocher), les fiches client du catalogue en PDF, sans apporteur, et l'affiche Journée IA",
     destinataire: "la personne à qui Will envoie le questionnaire",
     source: "features/questionnaire-preaudit/envoyer.ts",
   },

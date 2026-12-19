@@ -384,6 +384,9 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "src/components/formations/ResultatsFormation.tsx",
   "src/components/formations/ResultatsFormation.spec.tsx",
   "src/components/nav/Footer.tsx",
+  // Pied v2027 (refonte, derrière l'interrupteur) : même consommation que l'ancien pied, les constantes de la
+  // déclaration d'activité (numéro et phrase obligatoire, art. L.6352-12). Aucun autre usage du domaine.
+  "src/components/nav/v2027/FooterV2027.tsx",
   "src/components/recrutement/PartenaireLandingPage.tsx",
   // Landing du tunnel Facebook apporteurs (2026-09-03). MÊME MOTIF que la
   // ligne au-dessus : la bande de confiance affirme « certifié Qualiopi » et

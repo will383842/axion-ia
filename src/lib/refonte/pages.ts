@@ -1,13 +1,83 @@
 /**
- * Interrupteur de la refonte 2027 (header et footer), posé À LA CONSTRUCTION.
+ * Interrupteur de la refonte 2027 (header, footer et pages), posé À LA CONSTRUCTION.
  *
- * `"ancienne"` = le site actuel, seul visible du public. `"nouvelle"` = le nouvel en-tête / pied v2027.
+ * `"ancienne"` = le site actuel, seul visible du public. `"nouvelle"` = la version v2027.
  * Basculer = une PR d'une ligne (+ le délai d'une mise en ligne) ; revenir = la PR inverse.
  * Décision de Will tant que le « oui » écrit de Williams n'est pas donné : tout reste à `"ancienne"`.
  *
- * Aucun cookie, aucun en-tête, aucune variable d'environnement : une page statique le reste.
+ * `pages` : une clé par page ou famille de pages refaites, TOUTES posées dès le socle (aucune PR de famille
+ * n'a à toucher ce fichier). Lu par `choix.ts` (`pageNouvelle`).
+ *
+ * Aucun import, aucun cookie, aucun en-tête, aucune variable d'environnement : une page statique le reste.
  * L'aperçu admin passe par `draftMode()` (cf. `apercu.ts`).
  */
-export const REFONTE = { header: "ancienne", footer: "ancienne" } as const;
+export const REFONTE = {
+  header: "ancienne",
+  footer: "ancienne",
+  pages: {
+    accueil: "ancienne",
+    "journee-ia": "ancienne",
+    appel: "ancienne",
+    audit: "ancienne",
+    "audit-niveau": "ancienne",
+    "audit-demande": "ancienne",
+    "prix-audit-ia": "ancienne",
+    formations: "ancienne",
+    "formation-fiche": "ancienne",
+    coaching: "ancienne",
+    "mise-en-place": "ancienne",
+    "mise-en-place-fonction": "ancienne",
+    "sites-web": "ancienne",
+    "sites-web-gabarit": "ancienne",
+    tarifs: "ancienne",
+    "a-propos": "ancienne",
+    faq: "ancienne",
+    "faq-thematique": "ancienne",
+    "faq-fiche": "ancienne",
+    "ai-act": "ancienne",
+    "guide-ia": "ancienne",
+    simulateur: "ancienne",
+    secteurs: "ancienne",
+    secteur: "ancienne",
+    "secteur-activite": "ancienne",
+    blog: "ancienne",
+    "blog-rubrique": "ancienne",
+    "blog-facette": "ancienne",
+    "blog-article": "ancienne",
+    glossaire: "ancienne",
+    "glossaire-fiche": "ancienne",
+    ressources: "ancienne",
+    barometre: "ancienne",
+    contact: "ancienne",
+    confirmation: "ancienne",
+    recherche: "ancienne",
+    "ils-parlent-de-nous": "ancienne",
+    // Lots 4-5 (toutes éteintes) :
+    methodologie: "ancienne",
+    transparence: "ancienne",
+    presse: "ancienne",
+    comparatifs: "ancienne",
+    "comparatif-fiche": "ancienne",
+    observatoire: "ancienne",
+    implantations: "ancienne",
+    region: "ancienne",
+    ville: "ancienne",
+    legal: "ancienne",
+    aide: "ancienne",
+    "aide-article": "ancienne",
+    "plan-du-site": "ancienne",
+    erreur: "ancienne",
+    actualites: "ancienne",
+    actualite: "ancienne",
+    connaissances: "ancienne",
+    landing: "ancienne",
+    "landing-apporteurs": "ancienne",
+    "cas-usage-hub": "ancienne",
+    "cas-usage": "ancienne",
+  },
+} as const;
 
 export type ChoixRefonte = "ancienne" | "nouvelle";
+
+/** Clé d'une page (ou famille de pages) refaite. */
+export type PageRefonte = keyof typeof REFONTE.pages;

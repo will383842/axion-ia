@@ -1,0 +1,75 @@
+/**
+ * Raccord entre les pages de la route `/appel` et le nouveau corps : les pages calculent déjà tout (choix, suivi,
+ * type résolu) ; ce fichier lit les créneaux (même source que l'ancienne : `fetchAvailableSlots`, cache de 15 min)
+ * et rend le corps. Importé SEULEMENT par `await import()` depuis les pages, jamais en statique.
+ */
+import type { ReactNode } from "react";
+
+import { fetchAvailableSlots } from "@/server/calendly/availability";
+import {
+  parametresDuChoix,
+  parametresDuRetour,
+  type ChoixResolu,
+  type SuiviArrivee,
+} from "@/server/calendly/choix-rendez-vous";
+
+import { CorpsAppel2027 } from "./Corps";
+import type { Porte } from "./contenu-2027";
+
+/** La valeur de `?rdv=` qui désigne la porte 2 (alias accepté, canonisé vers `/fr/appel`). */
+export const RDV_PORTE_DIAGNOSTIC = "demande-diagnostic";
+
+export function porteDemandee(rdv: string | undefined): Porte {
+  return rdv === RDV_PORTE_DIAGNOSTIC ? "demande-diagnostic" : "rendez-vous";
+}
+
+/** Paramètres recopiés dans chaque lien de créneau : le choix, `depuis`, le suivi d'arrivée, et la porte (liste fermée). */
+export function parametresDeLaPorte(
+  porte: Porte,
+  depuis: string | null,
+  suivi: SuiviArrivee,
+): string {
+  return (
+    parametresDuChoix("diagnostic", depuis, suivi) +
+    (porte === "demande-diagnostic" ? `&porte=${RDV_PORTE_DIAGNOSTIC}` : "")
+  );
+}
+
+/** Le calendrier de la porte, pour le lien « Changer de créneau ». */
+export function adresseDeLaPorte(
+  locale: string,
+  porte: Porte,
+  depuis: string | null,
+  suivi: SuiviArrivee,
+): string {
+  const suite = parametresDuRetour(depuis, suivi);
+  return porte === "demande-diagnostic"
+    ? `/${locale}/appel/${RDV_PORTE_DIAGNOSTIC}${suite ? `?${suite}` : ""}`
+    : `/${locale}/appel${suite ? `?${suite}` : ""}`;
+}
+
+export async function rendreAppel2027({
+  locale,
+  porte,
+  resolu,
+  depuis,
+  suivi,
+}: {
+  locale: string;
+  porte: Porte;
+  resolu: ChoixResolu;
+  depuis: string | null;
+  suivi: SuiviArrivee;
+}): Promise<ReactNode> {
+  const dispo = resolu.url ? await fetchAvailableSlots({ schedulingUrl: resolu.url }) : null;
+  const suite = parametresDuRetour(depuis, suivi);
+  return (
+    <CorpsAppel2027
+      porte={porte}
+      jours={dispo && dispo.ok ? dispo.days : null}
+      parametresCreneau={parametresDeLaPorte(porte, depuis, suivi)}
+      suiteDesPortes={suite ? `?${suite}` : ""}
+      locale={locale}
+    />
+  );
+}

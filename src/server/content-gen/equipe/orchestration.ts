@@ -9,6 +9,7 @@
  * par le worker. Éteint (`CONTENT_EQUIPE_EDITORIALE` ≠ « true »), le worker n'appelle rien d'ici.
  */
 
+import { estAnnulationJob } from "../chaine/est-annulation-job";
 import { PLAFOND_COUT_ARTICLE_USD, RENVOIS_MAX } from "./redacteur-en-chef";
 import type { DecisionEnChef, Renvoi, SortieEnChef } from "./redacteur-en-chef";
 import type { Brief } from "./brief";
@@ -267,6 +268,8 @@ export async function avantEcriture(suivi: SuiviEquipe, deps: DepsAvant): Promis
     if (err instanceof PlafondJobAtteint) {
       return { statut: "arret", issue: "plafond", raison: err.message };
     }
+    // Annulé ou relancé : l'erreur traverse telle quelle (aucune relance, aucun nouvel essai payé).
+    if (estAnnulationJob(err)) throw err;
     // Avant l'écriture, une erreur ne coûte rien à rejouer : on la relance (pas d'annulation).
     throw new ErreurEquipeTransitoire(err);
   }
@@ -425,6 +428,8 @@ export async function apresEcriture<O>(
       output = r.output;
     } catch (err) {
       if (err instanceof PlafondJobAtteint) return stop("plafond", err.message);
+      // Annulé pendant un rôle : pas de verdict « à relire », l'erreur remonte au worker.
+      if (estAnnulationJob(err)) throw err;
       return stop(
         "relecture_humaine",
         `Erreur de l'équipe : ${err instanceof Error ? err.message : String(err)}`,

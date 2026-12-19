@@ -18,9 +18,9 @@ export const SAINT_GENIS_LAVAL_COPY: VilleCopy = {
   ecosystemEn:
     "Saint-Genis-Laval, dans le sud de la métropole de Lyon, conjugue une forte présence de la santé et de la recherche — l'Observatoire de Lyon y est installé, aux côtés d'établissements de soins et de campus — et une activité industrielle structurée par la zone d'activités de Sacuny. Ce profil mêle PME scientifiques et médicales, sous-traitants industriels, commerces et artisans de proximité. Pour ces petites structures, souvent submergées par la gestion administrative et la prise de rendez-vous, l'IA bien cadrée libère un temps précieux.",
   distancesFr:
-    "Saint-Genis-Laval est reliée au centre de Lyon par le tramway T2 et le prolongement du métro B vers les Hôpitaux Sud, plaçant la Part-Dieu à une vingtaine de minutes. L'A450 et le périphérique sud desservent directement la commune. L'aéroport de Lyon-Saint-Exupéry se trouve à environ 35 km via la rocade est, et la gare de Lyon-Part-Dieu, hub TGV, à une douzaine de kilomètres. Nous intervenons partout en France, sur place ou à distance.",
+    "Saint-Genis-Laval est reliée au centre de Lyon par le tramway T2 et le prolongement du métro B vers les Hôpitaux Sud, plaçant la Part-Dieu à une vingtaine de minutes. L'A450 et le périphérique sud desservent directement la commune. L'aéroport de Lyon-Saint-Exupéry se trouve à environ 35 km via la rocade est, et la gare de Lyon-Part-Dieu, hub TGV, à une douzaine de kilomètres. Nous intervenons partout en France, dans vos locaux.",
   distancesEn:
-    "Saint-Genis-Laval est reliée au centre de Lyon par le tramway T2 et le prolongement du métro B vers les Hôpitaux Sud, plaçant la Part-Dieu à une vingtaine de minutes. L'A450 et le périphérique sud desservent directement la commune. L'aéroport de Lyon-Saint-Exupéry se trouve à environ 35 km via la rocade est, et la gare de Lyon-Part-Dieu, hub TGV, à une douzaine de kilomètres. Nous intervenons partout en France, sur place ou à distance.",
+    "Saint-Genis-Laval est reliée au centre de Lyon par le tramway T2 et le prolongement du métro B vers les Hôpitaux Sud, plaçant la Part-Dieu à une vingtaine de minutes. L'A450 et le périphérique sud desservent directement la commune. L'aéroport de Lyon-Saint-Exupéry se trouve à environ 35 km via la rocade est, et la gare de Lyon-Part-Dieu, hub TGV, à une douzaine de kilomètres. Nous intervenons partout en France, dans vos locaux.",
   topSectorsNaf: [
     "Santé humaine et action sociale",
     "Recherche scientifique (Observatoire, campus)",
@@ -234,7 +234,7 @@ export const SAINT_GENIS_LAVAL_COPY: VilleCopy = {
     },
     {
       q: "Intervenez-vous à Saint-Genis-Laval ?",
-      a: "Oui. Nous intervenons sur place à Saint-Genis-Laval, comme partout en France, ou à distance.",
+      a: "Oui. Nous intervenons sur place à Saint-Genis-Laval, comme partout en France.",
     },
     {
       q: "Quelles entreprises accompagnez-vous en priorité ici ?",

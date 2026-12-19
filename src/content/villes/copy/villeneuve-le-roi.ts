@@ -226,7 +226,7 @@ export const VILLENEUVE_LE_ROI_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Villeneuve-le-Roi et bassin Orly ?",
-      a: "Oui, Axion-IA.com intervient à Villeneuve-le-Roi et tout le bassin Orly (Athis-Mons, Paray-Vieille-Poste, Wissous, Rungis MIN). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Villeneuve-le-Roi et tout le bassin Orly (Athis-Mons, Paray-Vieille-Poste, Wissous, Rungis MIN). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les opérateurs aéroportuaires d'Orly ?",
@@ -242,7 +242,7 @@ export const VILLENEUVE_LE_ROI_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention près de l'aéroport Orly ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les opérateurs Orly avec exigences sécurité, nous adaptons les protocoles (habilitations, contrôles d'accès).",
+      a: "Nous intervenons partout en France, dans vos locaux. Pour les opérateurs Orly avec exigences sécurité, nous adaptons les protocoles (habilitations, contrôles d'accès).",
     },
   ],
 };

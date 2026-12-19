@@ -398,6 +398,8 @@ type NomEtape =
   | "emails-notification-resiliation"
   | "emails-argent-a-renvoyer"
   | "pages-equipe-fin-contrat"
+  | "pages-provisoires"
+  | "pages-provisoires-masquees"
   | "pages-equipe-invitations"
   | "pages-equipe-rappels"
   | "a-verifier-en-retard"
@@ -467,6 +469,29 @@ async function passer(
     [
       "pages-equipe-fin-contrat",
       async () => void (await rattraperPagesEquipeApporteurs(maintenant)),
+    ],
+    // Page provisoire : filet des créations manquées à la contresignature (éteint par défaut : `equipe.page_provisoire`).
+    [
+      "pages-provisoires",
+      async () => {
+        const { rattraperPagesProvisoires } = await import("./page-provisoire");
+        // Le worker n'a pas de contexte de requête : revalidation par la route interne.
+        const { revaliderFicheDepuisLeWorker } = await import("@/lib/equipe/revalider-distant");
+        await rattraperPagesProvisoires(maintenant, async (slug, extras) =>
+          revaliderFicheDepuisLeWorker(slug, extras),
+        );
+      },
+    ],
+    // Page provisoire masquée (90 jours, préavis, accord retiré) : point de carte retiré, cache de la carte expiré.
+    [
+      "pages-provisoires-masquees",
+      async () => {
+        const { masquerPagesProvisoiresInvisibles } = await import("./page-provisoire");
+        const { revaliderFicheDepuisLeWorker } = await import("@/lib/equipe/revalider-distant");
+        await masquerPagesProvisoiresInvisibles(maintenant, async (slug, extras) =>
+          revaliderFicheDepuisLeWorker(slug, extras),
+        );
+      },
     ],
     // [B3b] Invitation à créer sa page : filet de rattrapage (elle part normalement 15 minutes après la contresignature ; éteinte par défaut : `equipe.invitation_auto`).
     [
@@ -1488,19 +1513,6 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
       signeeAt < DEVELOPPEMENT_WEB_COMMISSIONNE_DEPUIS
     )
       continue;
-    if (grille === null)
-      // ESCALADE, jamais un 0 € silencieux : la ligne naît « à qualifier » (ci-dessous) et Williams
-      // est prévenu une fois.
-      await alerteInterne({
-        jobId: `apporteur-grille-inconnue-${commande.factureCleId}-${p.apporteurId}`,
-        code: "apporteur_grille_inconnue",
-        titre: "Commission à calculer à la main : version du contrat signé inconnue",
-        message: `Une commande payée de l'entreprise SIREN ${siren} revient à un apporteur dont la version de contrat signée n'a pas de grille connue. La commission est « à qualifier » : ${MESSAGE_GRILLE_INCONNUE} (Apporteurs › Commissions).`,
-        cibleType: "FactureFormation",
-        cibleId: commande.factureCleId,
-        niveau: "critique",
-        maintenant,
-      });
     // Journée IA : repérée par `devis.journee_ia` (aucune valeur d'énumération nouvelle).
     // La règle appliquée est posée à la création (relevé mensuel, lot R) : le calcul est celui
     // d'avant, seul un code est ajouté. Jamais rétroactif.
@@ -1560,6 +1572,19 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
       await alerterDeuxApporteurs(commande.factureCleId, siren, maintenant);
       continue;
     }
+    if (grille === null)
+      // ESCALADE, jamais un 0 € silencieux : la ligne naît « à qualifier » (ci-dessous) et Williams
+      // est prévenu une fois.
+      await alerteInterne({
+        jobId: `apporteur-grille-inconnue-${commande.factureCleId}-${p.apporteurId}`,
+        code: "apporteur_grille_inconnue",
+        titre: "Commission à calculer à la main : version du contrat signé inconnue",
+        message: `Une commande payée de l'entreprise SIREN ${siren} revient à un apporteur dont la version de contrat signée n'a pas de grille connue. La commission est « à qualifier » : ${MESSAGE_GRILLE_INCONNUE} (Apporteurs › Commissions).`,
+        cibleType: "FactureFormation",
+        cibleId: commande.factureCleId,
+        niveau: "critique",
+        maintenant,
+      });
     const base = {
       presentationId: p.id,
       factureId: commande.factureCleId,

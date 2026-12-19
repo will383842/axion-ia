@@ -12,10 +12,13 @@ import { TEXTES_COMMUNS } from "../textes-v10/communs";
 export function Feuille({
   titre,
   ouverture,
+  variante = "plein",
   children,
 }: {
   titre: string;
   ouverture: string;
+  /** « plein » (défaut) : bouton plein ; « lien » : lien souligné de 48 px, pour une action secondaire. */
+  variante?: "plein" | "lien";
   children: ReactNode;
 }) {
   const id = `feuille-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
@@ -25,7 +28,11 @@ export function Feuille({
         type="button"
         popoverTarget={id}
         popoverTargetAction="show"
-        className="bg-terracotta focus-visible:outline-terracotta inline-flex min-h-[48px] cursor-pointer items-center rounded-xl px-5 text-[17px] font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
+        className={
+          variante === "lien"
+            ? "text-terracotta-deep focus-visible:outline-mocha inline-flex min-h-[48px] cursor-pointer items-center text-[18px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
+            : "bg-terracotta focus-visible:outline-terracotta inline-flex min-h-[48px] cursor-pointer items-center rounded-xl px-5 text-[19px] font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
+        }
       >
         {ouverture}
       </button>
@@ -45,7 +52,7 @@ export function Feuille({
             popoverTarget={id}
             popoverTargetAction="hide"
             autoFocus
-            className="border-border text-fg focus-visible:outline-terracotta inline-flex min-h-[48px] min-w-[48px] shrink-0 cursor-pointer items-center justify-center rounded-xl border px-4 text-[17px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
+            className="border-border text-fg focus-visible:outline-terracotta inline-flex min-h-[48px] min-w-[48px] shrink-0 cursor-pointer items-center justify-center rounded-xl border px-4 text-[19px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
           >
             {TEXTES_COMMUNS.fermer}
           </button>

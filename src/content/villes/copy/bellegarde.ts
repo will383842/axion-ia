@@ -49,7 +49,7 @@ export const BELLEGARDE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Bellegarde et dans les Costières ?",
-      a: "Oui, Axion-IA.com intervient à Bellegarde et dans toutes les Costières (Beaucaire, Saint-Gilles, Jonquières-Saint-Vincent, Manduel). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Bellegarde et dans toutes les Costières (Beaucaire, Saint-Gilles, Jonquières-Saint-Vincent, Manduel). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les viticulteurs Costières de Nîmes ?",

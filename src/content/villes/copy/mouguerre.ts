@@ -65,7 +65,7 @@ export const MOUGUERRE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA sur site à Mouguerre ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Mission sur site dans vos entrepôts ou locaux.",
+      a: "Nous intervenons partout en France, dans vos locaux. Mission sur site dans vos entrepôts ou locaux.",
     },
   ],
 };

@@ -49,7 +49,7 @@ export const SAINT_LAURENT_DE_LA_SALANQUE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-Laurent-de-la-Salanque ?",
-      a: "Oui, Axion-IA.com intervient à Saint-Laurent-de-la-Salanque et toute la Salanque (Pia, Le Barcarès, Claira, Torreilles). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Saint-Laurent-de-la-Salanque et toute la Salanque (Pia, Le Barcarès, Claira, Torreilles). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les commerces des zones commerciales ?",
@@ -65,7 +65,7 @@ export const SAINT_LAURENT_DE_LA_SALANQUE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Saint-Laurent-de-la-Salanque ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Missions sur site dans votre commerce, exploitation ou atelier. Visio possible.",
+      a: "Nous intervenons partout en France, dans vos locaux. Missions sur site dans votre commerce, exploitation ou atelier. Visio possible.",
     },
   ],
 };

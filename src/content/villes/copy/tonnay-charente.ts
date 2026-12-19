@@ -49,7 +49,7 @@ export const TONNAY_CHARENTE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Tonnay-Charente ?",
-      a: "Oui, Axion-IA.com intervient à Tonnay-Charente et tout le bassin Rochefort-Tonnay. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Tonnay-Charente et tout le bassin Rochefort-Tonnay. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour les PME logistiques à Tonnay-Charente ?",
@@ -65,7 +65,7 @@ export const TONNAY_CHARENTE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA sur site à Tonnay-Charente ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Mission sur site dans vos locaux, entrepôt ou exploitation à Tonnay-Charente.",
+      a: "Nous intervenons partout en France. Mission sur site dans vos locaux, entrepôt ou exploitation à Tonnay-Charente.",
     },
   ],
 };

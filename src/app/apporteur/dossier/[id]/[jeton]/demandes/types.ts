@@ -1,6 +1,8 @@
 // [DEM-1e] Ce que la rubrique « Demandes reçues » lit : des faits, jamais une mesure de la personne.
 import type { LigneRappel } from "@/lib/equipe/etat-rappel";
 
+import type { GardeEspace } from "./garde-vue";
+
 export interface DemandeEspace {
   id: string;
   /** Réception de la demande. */
@@ -16,6 +18,15 @@ export interface DemandeEspace {
   ville: string | null;
   message: string | null;
   rappelSouhaite: boolean;
+  /** Dernier « J'ai essayé, pas de réponse » noté par la personne (événement de journal), sinon absent. */
+  essaiAt?: Date | null;
+  /** La demande relève du régime de l'offre de priorité (« garde_v3 »). Absent = non. */
+  regimeOffre?: boolean;
+  /**
+   * Régime « garde » (lot L6) : renseigné si la demande relève du régime ET que `equipe.garde_demandes` est allumé ;
+   * interrupteur éteint, seulement pour les demandes du régime (une offre déjà posée reste prenable, décision A).
+   */
+  garde?: GardeEspace | null;
 }
 
 /** Pour l'accueil : un lien et un encart neutre, jamais un nombre. */

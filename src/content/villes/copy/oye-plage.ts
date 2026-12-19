@@ -49,7 +49,7 @@ export const OYE_PLAGE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il a Oye-Plage et sur la Cote d'Opale ?",
-      a: "Oui, Axion-IA.com intervient a Oye-Plage et sur toute la Cote d'Opale (Calais, Gravelines, Marck). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient a Oye-Plage et sur toute la Cote d'Opale (Calais, Gravelines, Marck). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour les campings d'Oye-Plage ?",

@@ -66,7 +66,10 @@ vi.mock("@/lib/prisma", () => {
       update: vi.fn().mockResolvedValue({}),
       create: vi.fn().mockResolvedValue({}),
     },
-    contentGenJob: { update: vi.fn().mockResolvedValue({}) },
+    contentGenJob: {
+      update: vi.fn().mockResolvedValue({}),
+      updateMany: vi.fn().mockResolvedValue({ count: 1 }),
+    },
   };
   const prisma = {
     article: { count: vi.fn().mockResolvedValue(0), findFirst: vi.fn().mockResolvedValue(null) },
@@ -79,6 +82,11 @@ vi.mock("@/lib/prisma", () => {
   return { prisma };
 });
 
+// Le coupe-circuit est lu en fail-SAFE (lot F2) : ces tests exercent le reste de la publication.
+vi.mock("@/server/content-gen/config-store", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/server/content-gen/config-store")>()),
+  readKillSwitchFailSafe: async () => ({ active: false }),
+}));
 vi.mock("@/server/actions/content-gen/_settings", () => ({ readContentGenConfig: readConfigMock }));
 vi.mock("@/server/content-gen/shared/generation-log", () => ({
   logStep: vi.fn().mockResolvedValue(undefined),
@@ -145,7 +153,12 @@ function revue(opts: { reviewedBy?: string | null; contentType?: string; marqueu
         title: "Titre",
         slug: "titre",
         body: "x",
-        bodyHtml: "<p>Le coût moyen reste modéré selon les cas.</p>",
+        metaTitle: "Le coût d'une formation IA expliqué aux dirigeants",
+        metaDescription:
+          "Combien coûte une formation à l'IA pour une entreprise, ce qui change le prix et comment comparer les offres avant de décider pour votre équipe.",
+        // Trois H2 : l'écran SEO avant publication (audit § 6) exige 3 à 8 sections.
+        bodyHtml:
+          "<h2>Le prix</h2><p>Le coût moyen reste modéré selon les cas.</p><h2>Les critères</h2><p>Comparer.</p><h2>La suite</h2><p>Décider.</p>",
         ...(opts.marqueur === false ? {} : { factCheckClaudePasse: true }),
       },
       // Pas de plan365 : seule la voie « article » peut ouvrir l'indexation.

@@ -49,7 +49,7 @@ export const BIGANOS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Biganos et au Bassin d'Arcachon ?",
-      a: "Oui, Axion-IA.com intervient à Biganos et dans tout le Bassin d'Arcachon (Le Teich, Mios, Audenge, Arcachon). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Biganos et dans tout le Bassin d'Arcachon (Le Teich, Mios, Audenge, Arcachon). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Combien coûte un audit IA à Biganos  ?",

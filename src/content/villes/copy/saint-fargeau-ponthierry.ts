@@ -49,7 +49,7 @@ export const SAINT_FARGEAU_PONTHIERRY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-Fargeau-Ponthierry et dans le sud Melun ?",
-      a: "Oui, Axion-IA.com intervient à Saint-Fargeau-Ponthierry et dans tout le bassin sud Melun (Pringy, Le Mée-sur-Seine, Boissise-le-Roi, Nandy). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Saint-Fargeau-Ponthierry et dans tout le bassin sud Melun (Pringy, Le Mée-sur-Seine, Boissise-le-Roi, Nandy). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le prix d'un audit IA à Saint-Fargeau-Ponthierry ?",
@@ -65,7 +65,7 @@ export const SAINT_FARGEAU_PONTHIERRY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Saint-Fargeau-Ponthierry ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention dans vos locaux, atelier pratique, livraison d'outils configurés.",
+      a: "Nous intervenons partout en France. Intervention dans vos locaux, atelier pratique, livraison d'outils configurés.",
     },
   ],
 };

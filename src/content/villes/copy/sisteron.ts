@@ -49,7 +49,7 @@ export const SISTERON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Sisteron et dans le Sisteronais ?",
-      a: "Oui, Axion-IA.com intervient à Sisteron et dans tout le Sisteronais (Laragne-Montéglin, Ribiers, Volonne). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Sisteron et dans tout le Sisteronais (Laragne-Montéglin, Ribiers, Volonne). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME tourisme et hôtellerie du Sisteronais ?",
@@ -65,7 +65,7 @@ export const SISTERON_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Sisteron ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

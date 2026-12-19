@@ -49,7 +49,7 @@ export const COULOGNE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il a Coulogne et dans l'agglo de Calais ?",
-      a: "Oui, Axion-IA.com intervient a Coulogne et dans toute l'agglomeration calaisienne (Calais, Marck, Guines, Sangatte). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient a Coulogne et dans toute l'agglomeration calaisienne (Calais, Marck, Guines, Sangatte). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour les commercants de Coulogne ?",

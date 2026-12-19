@@ -49,7 +49,7 @@ export const GRAY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Gray et dans le sud Haute-Saône ?",
-      a: "Oui, Axion-IA.com intervient à Gray et sur tout le sud Haute-Saône et val de Saône (Gy, Pesmes, Dampierre-sur-Salon, Arc-les-Gray). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Gray et sur tout le sud Haute-Saône et val de Saône (Gy, Pesmes, Dampierre-sur-Salon, Arc-les-Gray). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Gray  ?",
@@ -65,7 +65,7 @@ export const GRAY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Gray ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Interventions sur site (commerce, atelier, bureau). Formats journée ou demi-journée.",
+      a: "Nous intervenons partout en France, dans vos locaux. Interventions sur site (commerce, atelier, bureau). Formats journée ou demi-journée.",
     },
   ],
 };

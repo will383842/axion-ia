@@ -8,7 +8,34 @@
 import { ALERTE_NON_RECONTACTE_MINUTES_OUVREES } from "@/lib/equipe/fenetre-rappel";
 import { minutesOuvreesEntre } from "@/lib/heures-ouvrees";
 
-export type MotifReprise = "echeance" | "will" | "sans_fenetre" | "email_non_remis";
+export type MotifReprise =
+  | "echeance"
+  | "will"
+  | "sans_fenetre"
+  | "email_non_remis"
+  // Régime garde (lot L3) : heure limite passée sans clic, absence annoncée, fausse déclaration.
+  | "garde_echue"
+  | "indisponible"
+  | "fausse_declaration"
+  // Doublon clos par la garde (`MOTIF_DOUBLON_CLOS`, garde-repository.ts).
+  | "garde_doublon_clos";
+
+/**
+ * Motifs d'arrêt des relances (`relancesMotif`) : la seule liste de référence. Colonne texte libre,
+ * pas d'énumération en base : toute valeur écrite par `relances.ts` doit figurer ici.
+ */
+export const LIBELLES_MOTIF_ARRET = {
+  visio: "visio réservée",
+  joint: "client joint",
+  repondu_ailleurs: "répondu ailleurs",
+  archivee: "demande archivée",
+  opposition: "opposition",
+  rappele: "client rappelé",
+  close: "demande close",
+  retenu: "adresse retenue",
+} as const;
+
+export type MotifArret = keyof typeof LIBELLES_MOTIF_ARRET;
 
 export interface LigneRappel {
   informe: string;

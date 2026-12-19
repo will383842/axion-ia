@@ -102,6 +102,18 @@ export interface CibleReleve {
   nom: string;
 }
 
+/** Plafond de lecture d'une période : au-delà, on REFUSE (erreur nommée) au lieu de tronquer en silence (IMP-20b). */
+export const PLAFOND_LECTURE_PERIODE = 20000;
+const LOT_RELEVES = 500;
+
+function exigerSousPlafond(lues: number, quoi: string): void {
+  if (lues > PLAFOND_LECTURE_PERIODE) {
+    throw new RangeError(
+      `Plafond de lecture dépassé (${quoi}, plus de ${PLAFOND_LECTURE_PERIODE} lignes) : la période ne peut pas être lue entière.`,
+    );
+  }
+}
+
 export interface VuePeriode {
   cibles: CibleReleve[];
   releves: ReleveEcran[];
@@ -418,16 +430,18 @@ export async function lireCiblesPeriode(
   const pieces = await prisma.pieceAutofactureApporteur.findMany({
     where: { genre: "avoir", emiseAt: { gte: debut, lt: coupure } },
     select: { numero: true, apporteurId: true },
-    take: 10000,
+    take: PLAFOND_LECTURE_PERIODE + 1,
   });
+  exigerSousPlafond(pieces.length, "avoirs de la période");
   // Comme `avoirs()` de calcul.ts : seule une pièce portée par une commission non annulée compte.
   const reprises = pieces.length
     ? await prisma.commissionApporteur.findMany({
         where: { avoirNumero: { in: pieces.map((p) => p.numero) }, statut: { not: "annulee" } },
         select: { avoirNumero: true },
-        take: 10000,
+        take: PLAFOND_LECTURE_PERIODE + 1,
       })
     : [];
+  exigerSousPlafond(reprises.length, "commissions reprises de la période");
   const numerosRepris = new Set(reprises.map((c) => c.avoirNumero));
   const avoirs = pieces.filter((p) => numerosRepris.has(p.numero));
   const [signes, avecArgent] = await Promise.all([
@@ -437,14 +451,16 @@ export async function lireCiblesPeriode(
         OR: [{ signeParSocieteAt: null }, { signeParSocieteAt: { lt: coupure } }],
       },
       select,
-      take: 5000,
+      take: PLAFOND_LECTURE_PERIODE + 1,
     }),
     prisma.apporteurReseau.findMany({
       where: whereApporteurQ4b(debut, coupure, [...new Set(avoirs.map((p) => p.apporteurId))]),
       select,
-      take: 5000,
+      take: PLAFOND_LECTURE_PERIODE + 1,
     }),
   ]);
+  exigerSousPlafond(signes.length, "apporteurs signés");
+  exigerSousPlafond(avecArgent.length, "apporteurs avec argent en jeu");
   const vus = new Map<string, CibleReleve>();
   for (const a of [...signes, ...avecArgent]) {
     if (vus.has(a.id)) continue;
@@ -462,33 +478,46 @@ export async function lireCiblesPeriode(
 
 export async function lireVuePeriode(periode: string, voitIdentite: boolean): Promise<VuePeriode> {
   const [lignes, cibles] = await Promise.all([
-    prisma.releveMensuelApporteur.findMany({
-      where: { periode },
-      orderBy: [{ numero: "asc" }],
-      take: 1000,
-      select: {
-        id: true,
-        numero: true,
-        apporteurId: true,
-        rang: true,
-        statut: true,
-        nbLignes: true,
-        facturesHtCents: true,
-        avoirsHtCents: true,
-        contenu: true,
-        viresTtcCents: true,
-        enAttenteHtCents: true,
-        cumulAnneeHtCents: true,
-        empreinteSha256: true,
-        pdfR2Key: true,
-        erreur: true,
-        motifEcart: true,
-        envoyeAt: true,
-        emailJobId: true,
-        prisAt: true,
-        apporteur: { select: { prenom: true, nom: true, denomination: true, email: true } },
-      },
-    }),
+    (async () => {
+      // Par lots (curseur sur l'id) : plus de plafond de 1 000 muet. Au-delà du plafond, on refuse.
+      const tous = [];
+      let curseur: string | undefined;
+      for (;;) {
+        const lot = await prisma.releveMensuelApporteur.findMany({
+          where: { periode },
+          orderBy: [{ numero: "asc" }, { id: "asc" }],
+          take: LOT_RELEVES,
+          ...(curseur ? { cursor: { id: curseur }, skip: 1 } : {}),
+          select: {
+            id: true,
+            numero: true,
+            apporteurId: true,
+            rang: true,
+            statut: true,
+            nbLignes: true,
+            facturesHtCents: true,
+            avoirsHtCents: true,
+            contenu: true,
+            viresTtcCents: true,
+            enAttenteHtCents: true,
+            cumulAnneeHtCents: true,
+            empreinteSha256: true,
+            pdfR2Key: true,
+            erreur: true,
+            motifEcart: true,
+            envoyeAt: true,
+            emailJobId: true,
+            prisAt: true,
+            apporteur: { select: { prenom: true, nom: true, denomination: true, email: true } },
+          },
+        });
+        tous.push(...lot);
+        exigerSousPlafond(tous.length, "relevés de la période");
+        const dernier = lot[lot.length - 1];
+        if (lot.length < LOT_RELEVES || !dernier) return tous;
+        curseur = dernier.id;
+      }
+    })(),
     lireCiblesPeriode(periode, voitIdentite),
   ]);
   // Remise réelle : `EmailLog` par `jobId` (la plus récente fait foi, tri croissant).

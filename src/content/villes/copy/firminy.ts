@@ -49,7 +49,7 @@ export const FIRMINY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Firminy et vallée Ondaine ?",
-      a: "Oui, Axion-IA.com intervient à Firminy et dans toute la vallée de l'Ondaine (Le Chambon-Feugerolles, Unieux, Fraisses). Couverture Saint-Étienne Métropole. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Firminy et dans toute la vallée de l'Ondaine (Le Chambon-Feugerolles, Unieux, Fraisses). Couverture Saint-Étienne Métropole. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les acteurs du Site Le Corbusier UNESCO ?",
@@ -65,7 +65,7 @@ export const FIRMINY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Firminy ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Firminy, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Firminy, comme partout en France.",
     },
   ],
 };

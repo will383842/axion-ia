@@ -65,7 +65,7 @@ export const HAUTS_DE_BIENNE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Hauts de Bienne ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans vos ateliers, commerces ou hébergements.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site dans vos ateliers, commerces ou hébergements.",
     },
   ],
 };

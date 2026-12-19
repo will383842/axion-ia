@@ -49,7 +49,7 @@ export const PONT_DE_CHERUY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Pont-de-Chéruy et aire lyonnaise est ?",
-      a: "Oui, Axion-IA.com intervient à Pont-de-Chéruy et toute l'unité urbaine Charvieu-Chavagneux / Pont-de-Chéruy / Tignieu-Jameyzieu. Couverture également aire lyonnaise est (Villette-d'Anthon, Janneyrias). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Pont-de-Chéruy et toute l'unité urbaine Charvieu-Chavagneux / Pont-de-Chéruy / Tignieu-Jameyzieu. Couverture également aire lyonnaise est (Villette-d'Anthon, Janneyrias). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles Nord-Isère ?",
@@ -65,7 +65,7 @@ export const PONT_DE_CHERUY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Pont-de-Chéruy ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Pont-de-Chéruy, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Pont-de-Chéruy, comme partout en France.",
     },
   ],
 };

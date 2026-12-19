@@ -49,7 +49,7 @@ export const VILLENEUVE_SUR_YONNE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Villeneuve-sur-Yonne et nord Yonne ?",
-      a: "Oui, Axion-IA.com intervient à Villeneuve-sur-Yonne et tout le nord de l'Yonne (Sens, Joigny, Pont-sur-Yonne). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Villeneuve-sur-Yonne et tout le nord de l'Yonne (Sens, Joigny, Pont-sur-Yonne). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les acteurs du tourisme patrimonial ?",
@@ -65,7 +65,7 @@ export const VILLENEUVE_SUR_YONNE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Villeneuve-sur-Yonne ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Villeneuve-sur-Yonne, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Villeneuve-sur-Yonne, comme partout en France.",
     },
   ],
 };

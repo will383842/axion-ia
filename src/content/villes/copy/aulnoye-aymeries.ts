@@ -49,7 +49,7 @@ export const AULNOYE_AYMERIES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Aulnoye-Aymeries et dans la vallée de la Sambre ?",
-      a: "Oui, Axion-IA.com intervient à Aulnoye-Aymeries et dans toute la vallée de la Sambre (Maubeuge, Jeumont, Feignies, Hautmont, Berlaimont) ainsi que l'Avesnois. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Aulnoye-Aymeries et dans toute la vallée de la Sambre (Maubeuge, Jeumont, Feignies, Hautmont, Berlaimont) ainsi que l'Avesnois. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les PME industrielles du bassin sambrien ?",
@@ -65,7 +65,7 @@ export const AULNOYE_AYMERIES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Aulnoye-Aymeries ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans votre usine, atelier, commerce ou en visio.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site dans votre usine, atelier, commerce ou en visio.",
     },
   ],
 };

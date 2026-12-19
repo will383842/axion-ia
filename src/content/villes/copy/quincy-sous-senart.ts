@@ -49,7 +49,7 @@ export const QUINCY_SOUS_SENART_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Quincy-sous-Sénart et dans le sud-est Essonne ?",
-      a: "Oui, Axion-IA.com intervient à Quincy-sous-Sénart et tout le sud-est de l'Essonne (Yerres, Brunoy, Boussy-Saint-Antoine, Épinay-sous-Sénart, Combs-la-Ville). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Quincy-sous-Sénart et tout le sud-est de l'Essonne (Yerres, Brunoy, Boussy-Saint-Antoine, Épinay-sous-Sénart, Combs-la-Ville). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les TPE et artisans de Quincy-sous-Sénart ?",
@@ -65,7 +65,7 @@ export const QUINCY_SOUS_SENART_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Quincy-sous-Sénart ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Quincy-sous-Sénart, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Quincy-sous-Sénart, comme partout en France.",
     },
   ],
 };

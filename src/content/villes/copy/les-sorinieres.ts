@@ -65,7 +65,7 @@ export const LES_SORINIERES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission aux Sorinières ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place aux Sorinières, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place aux Sorinières, comme partout en France.",
     },
   ],
 };
