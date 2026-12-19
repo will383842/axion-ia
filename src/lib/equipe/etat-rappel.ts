@@ -25,6 +25,8 @@ export type MotifReprise =
   | "fausse_declaration"
   // Doublon clos par la garde (`MOTIF_DOUBLON_CLOS`, garde-repository.ts).
   | "garde_doublon_clos"
+  // Régime appel : entreprise déjà occupée à la réception, demande rendue à l'équipe (`MOTIF_OCCUPEE_A_LA_RECEPTION`).
+  | "occupee_a_reception"
   // Régime appel (échéance-appel.ts) : offre ou option échue ; ligne sans promesse client rendue sans prise en charge.
   | "appel_echu"
   | "appel_sans_offre";

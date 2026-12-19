@@ -147,11 +147,12 @@ describe.skipIf(!jetable)("alertes d'appel : filtres sur Postgres réel", () => 
     expect(d.mesCles(test).map((e) => e.cle)).toContain(`appel-u1:${test}`);
   });
 
-  it("U3 : seuls appel_echu et appel_sans_offre, après deux heures ouvrées", async () => {
+  it("U3 : seuls appel_echu, appel_sans_offre et occupee_a_reception, après deux heures ouvrées", async () => {
     const echeance = await semer({ motif: "echeance" });
     const sansFenetre = await semer({ motif: "sans_fenetre" });
     const sansOffre = await semer({ motif: "appel_sans_offre", etat: null });
     const echu = await semer({ motif: "appel_echu" });
+    const occupee = await semer({ motif: "occupee_a_reception", etat: null });
     const d = doublures();
     await a.passerAlertesAppel(min(200), prisma, d.dep);
     const u3 = (id: string) => d.mesCles(id).filter((e) => e.cle.startsWith("appel-u3:"));
@@ -159,6 +160,7 @@ describe.skipIf(!jetable)("alertes d'appel : filtres sur Postgres réel", () => 
     expect(u3(sansFenetre)).toHaveLength(0);
     expect(u3(sansOffre)).toHaveLength(1);
     expect(u3(echu)).toHaveLength(1);
+    expect(u3(occupee)).toHaveLength(1);
   });
 
   it("U4 : option dépassée de plus de 30 minutes, sans reprise ; pas avant", async () => {
