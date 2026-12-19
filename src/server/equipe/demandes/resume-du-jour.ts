@@ -12,8 +12,10 @@
  *    une seule fois (jobId stable, relu dans EmailLog avant la mise en file).
  *  · Redis indisponible : même choix que `alertes-appel.ts` : rien n'est parti de manière vérifiable, donc on n'envoie
  *    que dans le premier passage de la fenêtre (9 h 00 à 9 h 04), ce qui fait un message et non un toutes les 5 minutes.
- *  · Rien du tout (aucune écriture, une lecture au plus) si l'interrupteur de l'offre de priorité (`equipe.garde_demandes`,
- *    celui qui décide du régime des demandes) est éteint ET qu'aucune ligne `appel_v4` n'est ouverte.
+ *  · Rien du tout (aucune écriture, une seule lecture : l'interrupteur, en cache) si l'interrupteur de l'offre de priorité
+ *    (`equipe.garde_demandes`, celui qui décide du régime des demandes) est éteint, même si une ligne `appel_v4` est ouverte.
+ *  · Délai dépassé à l'envoi : résultat INCONNU (le message est peut-être parti), pas un échec : aucun second canal, la
+ *    journée est marquée traitée. Seul un refus net du canal garde le repli par e-mail, qui marque aussi la journée traitée.
  *  · Lectures BORNÉES, par comptage côté base (une requête de totaux, une de cinq noms). Seule exception : le repérage
  *    des demandes de test, qui repose sur des champs chiffrés : au plus 2 000 lignes lues, 500 identifiants écartés.
  *  · Colonne ou table absente, ou toute erreur de lecture : sortie silencieuse avec un code (`erreur`), jamais bloquant.
@@ -77,7 +79,7 @@ export const DEPENDANCES_RESUME: DependancesResume = {
 export type StatutResume =
   /** Pas un jour ouvré, ou hors de 9 h à 12 h : aucune lecture. */
   | "hors_fenetre"
-  /** Interrupteur éteint et aucune ligne `appel_v4` ouverte : une lecture au plus, aucune écriture. */
+  /** Interrupteur éteint : une lecture (l'interrupteur) au plus, aucune écriture, aucun envoi. */
   | "eteint"
   | "envoye"
   | "deja_envoye"
@@ -85,6 +87,8 @@ export type StatutResume =
   /** Redis indisponible et hors du premier passage : rien n'est parti. */
   | "sans_garde"
   | "echec"
+  /** Délai dépassé à l'envoi : le message est peut-être parti. Aucun nouvel essai, aucun repli ce jour-là. */
+  | "inconnu"
   /** Échec compté ; le repli par e-mail est parti (ou l'était déjà). */
   | "repli"
   /** Lecture impossible (colonne absente, base en erreur) : sortie silencieuse. */
@@ -112,18 +116,9 @@ function signaler(etape: string, e: unknown): void {
   console.error(`[resume-du-jour] ${etape} non terminé (${nomErreur(e)})`);
 }
 
-const OUVERTE = {
-  regime: REGIME_APPEL_V4,
-  issue: "en_cours",
-  rappelAxionAt: null,
-  calendlyEventId: null,
-} as const;
-
-/** Aucune écriture : une lecture de l'interrupteur (en cache), puis au plus une ligne. */
+/** Aucune écriture : une seule lecture, celle de l'interrupteur (en cache). Éteint = rien d'autre n'est lu. */
 async function doitTravailler(db: Db): Promise<boolean> {
-  if (await interrupteurEquipeActif(CLES_EQUIPE.gardeDemandes, db as typeof prisma)) return true;
-  const ligne = await db.teamMemberDemande.findFirst({ where: OUVERTE, select: { id: true } });
-  return Boolean(ligne);
+  return interrupteurEquipeActif(CLES_EQUIPE.gardeDemandes, db as typeof prisma);
 }
 
 interface LigneTest {
@@ -248,16 +243,17 @@ export async function lireDonneesResume(maintenant: Date, db: Db = prisma): Prom
   };
 }
 
+/** « inconnu » : le délai est dépassé, on ne sait pas si le message est parti (ce n'est pas un échec). */
 async function envoyerBorne(
   dep: DependancesResume,
   arg: Parameters<typeof alerterUrgent>[0],
-): Promise<StatutUrgent> {
+): Promise<StatutUrgent | "inconnu"> {
   let minuteur: ReturnType<typeof setTimeout> | undefined;
   try {
     return await Promise.race([
       dep.alerter(arg),
-      new Promise<StatutUrgent>((resolve) => {
-        minuteur = setTimeout(() => resolve("echec"), dep.delaiTelegramMs);
+      new Promise<"inconnu">((resolve) => {
+        minuteur = setTimeout(() => resolve("inconnu"), dep.delaiTelegramMs);
       }),
     ]);
   } catch {
@@ -332,6 +328,12 @@ export async function passerResumeDuJour(
       jourTraite = jour;
       return { statut };
     }
+    if (statut === "inconnu") {
+      // Peut-être parti : jamais le même résumé par un second canal. Code seul au journal, aucune donnée personnelle.
+      jourTraite = jour;
+      console.error("[resume-du-jour] envoi-inconnu delai-depasse");
+      return { statut };
+    }
     if (statut === "en_cours" || statut === "sans_garde") return { statut };
 
     // Échec : compté EN BASE. Au-delà du seuil on cesse d'écrire (le repli est parti ou part à ce passage).
@@ -346,7 +348,10 @@ export async function passerResumeDuJour(
     }
     if (statut === "non_configure" || echecs >= SEUIL_ECHECS_RESUME) {
       const repli = await envoyerRepli(db, dep, jour, texte);
-      if (repli !== "non_parti") return { statut: "repli" };
+      if (repli !== "non_parti") {
+        jourTraite = jour;
+        return { statut: "repli" };
+      }
     }
     return { statut: "echec" };
   } catch (e) {

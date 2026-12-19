@@ -394,11 +394,20 @@ describe("résumé du jour : échecs d'envoi", () => {
         (await passerResumeDuJour(paris(`2026-12-15T${m}`), bd(), dependances())).statut,
       );
     }
-    expect(statuts).toEqual(["echec", "echec", "repli", "repli", "repli", "repli"]);
+    // Après le repli, la journée est traitée : plus d'essai, plus de lecture.
+    expect(statuts).toEqual([
+      "echec",
+      "echec",
+      "repli",
+      "deja_envoye",
+      "deja_envoye",
+      "deja_envoye",
+    ]);
     expect(emails).toHaveLength(1);
     expect(emails[0]?.jobId).toBe(jobIdRepliResume("2026-12-15"));
     expect(await evenementsEchec()).toBe(3);
-    // Le même texte que celui qui serait parti sur Telegram.
+    // Le même texte que celui qui serait parti sur Telegram (mémoire du processus perdue : un redémarrage).
+    oublierJourTraite();
     h.telegramOk = true;
     await passerResumeDuJour(paris("2026-12-15T09:30"), bd(), dependances());
     expect(emails[0]?.lignes.join("\n")).toBe(envoyes[0]?.text);
@@ -409,9 +418,65 @@ describe("résumé du jour : échecs d'envoi", () => {
     h.cible = false;
     const a = await passerResumeDuJour(paris("2026-12-15T09:00"), bd(), dependances());
     const b = await passerResumeDuJour(paris("2026-12-15T09:05"), bd(), dependances());
-    expect([a.statut, b.statut]).toEqual(["repli", "repli"]);
+    expect([a.statut, b.statut]).toEqual(["repli", "deja_envoye"]);
     expect(emails).toHaveLength(1);
     expect(envoyes).toHaveLength(0);
+  });
+
+  it("après le repli par e-mail, la journée est traitée : aucune lecture, aucun essai, aucune alerte", async () => {
+    await allumer();
+    h.cible = false;
+    const a = await passerResumeDuJour(paris("2026-12-15T09:00"), bd(), dependances());
+    expect(a.statut).toBe("repli");
+    const echecsAvant = await evenementsEchec();
+    // `interdit` lève à toute lecture ou écriture ; l'alerteur espion ne doit pas être appelé.
+    const alerter = vi.fn();
+    const b = await passerResumeDuJour(paris("2026-12-15T09:05"), interdit, {
+      ...dependances(),
+      alerter: alerter as unknown as DependancesResume["alerter"],
+    });
+    expect(b.statut).toBe("deja_envoye");
+    expect(alerter).not.toHaveBeenCalled();
+    expect(await evenementsEchec()).toBe(echecsAvant);
+    expect(emails).toHaveLength(1);
+  });
+
+  it("délai dépassé : résultat inconnu, pas de second canal, journée traitée, journal sans donnée", async () => {
+    await allumer();
+    await poser({ creeAt: paris("2026-12-14T10:00"), repriseAt: paris("2026-12-14T11:00") });
+    const journal = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const lent = vi.fn(() => new Promise<never>(() => undefined));
+    const dep = {
+      ...dependances(),
+      delaiTelegramMs: 20,
+      alerter: lent as unknown as DependancesResume["alerter"],
+    };
+    const a = await passerResumeDuJour(paris("2026-12-15T09:00"), bd(), dep);
+    expect(a.statut).toBe("inconnu");
+    expect(emails).toHaveLength(0);
+    expect(await evenementsEchec()).toBe(0);
+    const lignes = journal.mock.calls.map((c) => String(c[0])).join("\n");
+    expect(lignes).toContain("envoi-inconnu");
+    expect(lignes).not.toMatch(/Entreprise|Marie|canari|@/i);
+    journal.mockRestore();
+    // Journée traitée : le passage suivant ne lit rien et n'alerte plus.
+    const b = await passerResumeDuJour(paris("2026-12-15T09:05"), interdit, dep);
+    expect(b.statut).toBe("deja_envoye");
+    expect(lent).toHaveBeenCalledTimes(1);
+  });
+
+  it("un vrai refus du canal garde le repli par e-mail", async () => {
+    await allumer();
+    const dep = {
+      ...dependances(),
+      alerter: (async () => "echec") as unknown as DependancesResume["alerter"],
+    };
+    const statuts: string[] = [];
+    for (const m of ["09:00", "09:05", "09:10"]) {
+      statuts.push((await passerResumeDuJour(paris(`2026-12-15T${m}`), bd(), dep)).statut);
+    }
+    expect(statuts).toEqual(["echec", "echec", "repli"]);
+    expect(emails).toHaveLength(1);
   });
 });
 
@@ -460,10 +525,24 @@ describe("résumé du jour : interrupteur éteint", () => {
     expect(r2).toEqual([]);
   });
 
-  it("éteint mais une ligne appel_v4 est ouverte : le résumé part", async () => {
+  it("éteint, même avec une ligne appel_v4 ouverte : sortie immédiate, aucune lecture métier, rien n'est écrit", async () => {
     await poser({ creeAt: paris("2026-12-14T10:00"), repriseAt: paris("2026-12-14T11:00") });
-    const r = await passerResumeDuJour(MARDI_9H, bd(), dependances());
-    expect(r.statut).toBe("envoye");
+    const lectures = vi.fn();
+    const base = {
+      ...bd(),
+      $queryRaw: lectures,
+      teamMemberDemande: new Proxy({}, { get: lectures }),
+      teamMemberEvent: new Proxy({}, { get: lectures }),
+      emailLog: new Proxy({}, { get: lectures }),
+    } as unknown as Parameters<typeof passerResumeDuJour>[1];
+    const avant = await prisma.teamMemberEvent.count();
+    const r = await passerResumeDuJour(MARDI_9H, base, dependances());
+    expect(r.statut).toBe("eteint");
+    expect(lectures).not.toHaveBeenCalled();
+    expect(envoyes).toHaveLength(0);
+    expect(emails).toHaveLength(0);
+    expect(await prisma.teamMemberEvent.count()).toBe(avant);
+    expect(await new IORedis(URL_REDIS).keys("*")).toEqual([]);
   });
 
   it("allumé et rien à signaler : la phrase prévue", async () => {
