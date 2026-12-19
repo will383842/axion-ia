@@ -7,7 +7,7 @@
 
 import type { MotifArret } from "@/lib/equipe/etat-rappel";
 import { decryptPii } from "@/lib/pii-crypto";
-import { ajouterJoursOuvres } from "@/lib/jours-ouvres";
+import { ajouterJoursOuvresDemandes } from "@/lib/equipe/jours-ouvres-demandes";
 import { prisma } from "@/lib/prisma";
 import { estOpposee } from "@/server/email/opposition";
 import { CLES_EQUIPE, lireInterrupteursEquipe } from "@/server/equipe/interrupteurs";
@@ -113,7 +113,7 @@ function repriseTropRecente(
   // Pas de fin connue, ou fin encore à venir (levée avant terme par l'équipe : l'ordre d'`etatRappel` s'applique) : rien à retenir.
   if (!fin || fin.getTime() > maintenant.getTime()) return false;
   const jourReprise = JOUR_PARIS.format(fin);
-  return JOUR_PARIS.format(maintenant) < ajouterJoursOuvres(jourReprise, 1);
+  return JOUR_PARIS.format(maintenant) < ajouterJoursOuvresDemandes(jourReprise, 1);
 }
 
 export async function passerRelancesDemandesPages(
@@ -246,13 +246,14 @@ export async function passerRelancesDemandesPages(
         const recue = s.submittedAt ?? d.creeAt;
         const [j2, j7] = RELANCES_DEMANDE_PAGE;
         let etape: "j2" | "j7" | null = null;
-        if (!d.relance1At && ajouterJoursOuvres(recue, j2.joursOuvres) <= maintenant) etape = "j2";
+        if (!d.relance1At && ajouterJoursOuvresDemandes(recue, j2.joursOuvres) <= maintenant)
+          etape = "j2";
         else if (
           d.relance1At &&
           !d.relance2At &&
-          ajouterJoursOuvres(recue, j7.joursOuvres) <= maintenant &&
+          ajouterJoursOuvresDemandes(recue, j7.joursOuvres) <= maintenant &&
           // Premier appel tardif : j2 part tard ; j7 garde l'écart normal j2 → j7 depuis j2.
-          ajouterJoursOuvres(d.relance1At, j7.joursOuvres - j2.joursOuvres) <= maintenant
+          ajouterJoursOuvresDemandes(d.relance1At, j7.joursOuvres - j2.joursOuvres) <= maintenant
         ) {
           etape = "j7";
         }

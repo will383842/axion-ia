@@ -17,6 +17,11 @@ import {
   MOTIF_OCCUPEE_A_LA_RECEPTION,
 } from "@/server/equipe/demandes/garde-repository";
 import { JOB_ID_DEMANDE_VIA_PAGE } from "@/server/equipe/demandes/reprise";
+import { A_VERIFIER } from "@/server/equipe/demandes/qui-appelle";
+import {
+  phraseQuiAppelle,
+  type LigneQuiAppelleLue,
+} from "@/server/equipe/demandes/qui-appelle-ligne";
 
 type Db = Pick<
   typeof prisma,
@@ -130,6 +135,9 @@ const NON_ENVOYE: Record<string, string> = {
   non_envoye_interrupteur: "non envoyé : information éteinte",
   non_envoye_page_provisoire: "non envoyé : page pas encore validée, Axion-IA.com répond seule",
   non_envoye_opposition: "non envoyé : opposition",
+  non_envoye_meme_entreprise:
+    "non envoyé : entreprise du collaborateur lui-même, Axion-IA.com répond seule",
+  non_envoye_dossier_inactif: "non envoyé : dossier plus actif, Axion-IA.com répond seule",
   non_envoye_erreur: "non envoyé : erreur",
 };
 
@@ -587,6 +595,8 @@ export interface FicheDemande {
   message: string | null;
   journal: Array<{ quand: Date; texte: string }>;
   anterieures: Array<{ type: "demande" | "visio"; quand: Date; texte: string }>;
+  /** « 👤 Qui appelle : … » ; `null` quand le régime d'appel est éteint (rien n'est affiché). */
+  quiAppelle: string | null;
 }
 
 /** Statuts du rappel « 1 h avant », écrits au journal d'équipe par le passage planifié (`garde.ts`). */
@@ -684,6 +694,24 @@ async function ajouterOffrePriorite(
   }
 }
 
+/** « Qui appelle ? » de la fiche : `null` hors régime d'appel ; « à vérifier dans la fiche » si la lecture échoue. */
+async function lireQuiAppelle(
+  d: LigneQuiAppelleLue & { memberId: string },
+  maintenant: Date,
+  db: Db,
+) {
+  try {
+    if (d.regime !== "appel_v4") return null;
+    const m = await db.teamMember.findUnique({
+      where: { id: d.memberId },
+      select: { firstName: true },
+    });
+    return phraseQuiAppelle(d, m?.firstName ?? null, maintenant);
+  } catch {
+    return A_VERIFIER;
+  }
+}
+
 /** Fiche d'une demande : journal daté, message, et « Avant de rappeler ». Lecture seule. */
 export async function lireDemande(
   id: string,
@@ -706,6 +734,8 @@ export async function lireDemande(
         declareeAt: true,
         issueAt: true,
         regime: true,
+        appelEtat: true,
+        appelJusquAt: true,
         gardeJusquAt: true,
         promesseClientAt: true,
         rappelPersonneAt: true,
@@ -806,6 +836,7 @@ export async function lireDemande(
       message,
       journal,
       anterieures,
+      quiAppelle: await lireQuiAppelle(d, maintenant, db),
     };
   } catch (e) {
     if (codeAbsent(e)) return null;

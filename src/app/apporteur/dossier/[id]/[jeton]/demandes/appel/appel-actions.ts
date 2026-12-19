@@ -1,6 +1,6 @@
 /**
  * Les quatre gestes de la carte « appel réel » : prendre, noter un essai, noter un contact, demander le message.
- * Branchés par `CarteAppelEspace`. Même garde que `garde-actions.ts` : débit par IP hachée, dossier relu PAR SON
+ * Branchés par `CarteAppelEspace`. Même garde que `garde-actions.ts` : débit par IP hachée (large) puis par apporteur, dossier relu PAR SON
  * LIEN, statut « signé », demande appartenant à l'apporteur, refus en emprunt. L'identité est toujours relue côté
  * serveur. Chaque action finit par une redirection (`?fait=` ou `?refus=`, plus `?demande=`), appelée HORS du try.
  *
@@ -27,15 +27,23 @@ import {
   MOYENS_CONTACT,
   MOYENS_ESSAI,
   SUITES_CONTACT,
-  type CodeRefus,
+  CODE_DEBIT,
+  type CodeRefusPage,
   type MotifSansSuite,
   type ResultatGeste,
   type SuiteDemandee,
 } from "./contrat-appel";
 import { gestesAppel } from "./gestes";
 
-const LIMITE = {
+// Deux plafonds : un par apporteur (dossier relu par son lien, donc un bureau ou un réseau mobile partagé ne se bloque pas
+// entre collègues) et un plus large par adresse IP, contre l'abus avant toute lecture du dossier.
+const LIMITE_APPORTEUR = {
   limit: 30,
+  windowSec: 900,
+  surPanne: "laisser-passer",
+} as const satisfies RateLimitConfig;
+const LIMITE_IP = {
+  limit: 300,
   windowSec: 900,
   surPanne: "laisser-passer",
 } as const satisfies RateLimitConfig;
@@ -49,14 +57,20 @@ type Contexte = { apporteurId: string; demandeId: string };
 type Issue = { url: string } | null;
 const SAISIE: ResultatGeste = { ok: false, code: "saisie" };
 
-async function debitAutorise(): Promise<boolean> {
+async function debitIpAutorise(): Promise<boolean> {
   let ip: string | null = null;
   try {
     ip = hashIp(await getClientIp());
   } catch {
     ip = null; // sel absent : jamais d'IP en clair
   }
-  return (await checkRateLimit(`apporteur-demandes:appel:${ip ?? "sans-ip"}`, LIMITE)).allowed;
+  return (await checkRateLimit(`apporteur-demandes:appel-ip:${ip ?? "sans-ip"}`, LIMITE_IP))
+    .allowed;
+}
+
+async function debitApporteurAutorise(apporteurId: string): Promise<boolean> {
+  return (await checkRateLimit(`apporteur-demandes:appel:${apporteurId}`, LIMITE_APPORTEUR))
+    .allowed;
 }
 
 const texte = (fd: FormData, nom: string): string => {
@@ -66,9 +80,14 @@ const texte = (fd: FormData, nom: string): string => {
 const dans = <T extends string>(liste: readonly T[], v: string): T | null =>
   (liste as readonly string[]).includes(v) ? (v as T) : null;
 
-function adresse(id: string, jeton: string, demandeId: string, r: ResultatGeste): string {
+function adresse(
+  id: string,
+  jeton: string,
+  demandeId: string,
+  r: ResultatGeste | { ok: false; code: typeof CODE_DEBIT },
+): string {
   const base = `/apporteur/dossier/${encodeURIComponent(id)}/${encodeURIComponent(jeton)}/demandes`;
-  const q = r.ok ? `fait=${r.deja ? "deja" : r.fait}` : `refus=${r.code satisfies CodeRefus}`;
+  const q = r.ok ? `fait=${r.deja ? "deja" : r.fait}` : `refus=${r.code satisfies CodeRefusPage}`;
   return `${base}?${q}&demande=${encodeURIComponent(demandeId)}`;
 }
 
@@ -103,13 +122,16 @@ function lireNote(fd: FormData, nom: string, max: number): string | null | undef
  * signé ou quand la demande n'est pas à la personne. Elle ne dit rien de ce qui a échoué (l'adresse ne contient que ce que
  * le formulaire a envoyé) : un clic a toujours un résultat visible, sans rien révéler. `null` : formulaire sans lien.
  */
-function adresseGenerique(fd: FormData): string | null {
+function adresseGenerique(
+  fd: FormData,
+  code: "indisponible" | "debit" = "indisponible",
+): string | null {
   const id = texte(fd, "id").slice(0, 100);
   const jeton = texte(fd, "jeton").slice(0, 100);
   if (!id || !jeton) return null;
   const demandeId = texte(fd, "demandeId");
   const base = `/apporteur/dossier/${encodeURIComponent(id)}/${encodeURIComponent(jeton)}/demandes`;
-  return `${base}?refus=indisponible${UUID.test(demandeId) ? `&demande=${encodeURIComponent(demandeId)}` : ""}`;
+  return `${base}?refus=${code}${UUID.test(demandeId) ? `&demande=${encodeURIComponent(demandeId)}` : ""}`;
 }
 
 /** Garde commune puis geste. Rend l'adresse de retour, ou `null` quand rien n'est sûr (l'appelant rend alors l'adresse générique). */
@@ -117,7 +139,10 @@ async function executer(
   fd: FormData,
   geste: (c: Contexte, maintenant: Date) => Promise<ResultatGeste>,
 ): Promise<Issue> {
-  if (!(await debitAutorise())) return null;
+  if (!(await debitIpAutorise())) {
+    const url = adresseGenerique(fd, "debit");
+    return url ? { url } : null;
+  }
   const jeton = texte(fd, "jeton").slice(0, 100);
   const dossier = await lireDossierParLien(texte(fd, "id").slice(0, 100), jeton);
   if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") return null;
@@ -128,7 +153,11 @@ async function executer(
     select: { id: true },
   });
   if (!propre) return null;
-  // À partir d'ici la demande est la sienne : on rend toujours un code.
+  // À partir d'ici la demande est la sienne : on rend toujours un code. Le débit se compte par apporteur, et ne se dit
+  // qu'à lui (jamais avant d'avoir vérifié que la demande est à lui).
+  if (!(await debitApporteurAutorise(dossier.id))) {
+    return { url: adresse(dossier.id, jeton, demandeId, { ok: false, code: CODE_DEBIT }) };
+  }
   let r: ResultatGeste;
   try {
     r = (await refusActeEnEmprunt(dossier.id, jeton, "geste_appel"))
@@ -183,7 +212,10 @@ export async function noterContactAppel(fd: FormData): Promise<void> {
     const faitAt = lireFaitAt(fd, maintenant);
     const souhait = texte(fd, "souhait");
     const morceaux = souhait.split(":");
-    const [tete = "", motif] = morceaux;
+    const [tete = "", motifColle] = morceaux;
+    // « Rien pour l'instant » est un vrai choix (`souhait=rien`) suivi d'un motif (`motif=…`) ; l'ancienne forme
+    // collée (`rien:budget`) reste lue. Le motif n'est lu que si « rien » est choisi : un motif resté coché ne passe jamais.
+    const motif = motifColle ?? (tete === "rien" ? texte(fd, "motif") || undefined : undefined);
     const suite: SuiteDemandee | null = dans(SUITES_CONTACT, tete);
     const motifSansSuite: MotifSansSuite | null = motif ? dans(MOTIFS_SANS_SUITE, motif) : null;
     const personne = lireNote(fd, "avecQui", PERSONNE_MAX);

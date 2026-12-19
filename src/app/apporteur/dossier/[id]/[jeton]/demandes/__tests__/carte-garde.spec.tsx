@@ -45,7 +45,7 @@ const rendu = (g: GardeEspace, jeton: string | null = "J", rappel = false) =>
 describe("CarteGarde", () => {
   it("offre en cours : l'heure, un seul bouton plein, la phrase rassurante, AUCUNE coordonnée du client", () => {
     const h = rendu(garde);
-    expect(h).toContain("Offre ouverte jusqu'à 18 h 00");
+    expect(h).toContain("Offre ouverte jusqu'à 18 h 00");
     expect(h).toContain(TEXTES_GARDE.jePrends);
     expect(h.match(/<button/g)).toHaveLength(1);
     expect(h).toContain("min-h-[56px]");

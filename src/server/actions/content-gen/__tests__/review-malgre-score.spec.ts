@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const authMock = vi.fn();
+/** Écritures de transactions menées à terme : une transaction qui lève est annulée (rien n'y est gardé). */
+const committed: string[] = [];
 const reviewFindUnique = vi.fn();
 const reviewUpdateMany = vi.fn();
 const jobFindUnique = vi.fn();
@@ -17,10 +19,19 @@ vi.mock("@/lib/rate-limit", () => ({
   checkRateLimit: vi.fn(async () => ({ allowed: true, count: 1, remaining: 59, resetAt: 0 })),
 }));
 vi.mock("@/lib/prisma", () => {
+  let tampon: string[] = [];
   const tx = {
-    reviewQueue: { updateMany: (a: unknown) => reviewUpdateMany(a) },
+    reviewQueue: {
+      updateMany: (a: unknown) => {
+        tampon.push("reviewQueue.updateMany");
+        return reviewUpdateMany(a);
+      },
+    },
     contentGenJob: {
-      update: (a: unknown) => jobUpdate(a),
+      update: (a: unknown) => {
+        tampon.push("contentGenJob.update");
+        return jobUpdate(a);
+      },
       findUnique: (a: unknown) => jobFindUnique(a),
     },
   };
@@ -35,7 +46,12 @@ vi.mock("@/lib/prisma", () => {
         findUnique: (a: unknown) => jobFindUnique(a),
       },
       contentQualityVerdict: { findFirst: (a: unknown) => verdictFindFirst(a) },
-      $transaction: async (fn: (t: typeof tx) => Promise<unknown>) => fn(tx),
+      $transaction: async (fn: (t: typeof tx) => Promise<unknown>) => {
+        tampon = [];
+        const r = await fn(tx);
+        committed.push(...tampon);
+        return r;
+      },
     },
   };
 });
@@ -77,6 +93,7 @@ const SORTIE = { title: "Titre", bodyHtml: "<p>Texte.</p>" };
 
 beforeEach(() => {
   vi.clearAllMocks();
+  committed.length = 0;
   process.env.REDIS_URL = "redis://test.invalid:6379";
   authMock.mockResolvedValue(session("super_admin"));
   reviewFindUnique.mockResolvedValue(fiche());
@@ -158,7 +175,7 @@ describe("approveReviewMalgreScore (action avec Prisma et file simulés)", () =>
     });
     const r = await approveReviewMalgreScore("rev-1", MOTIF, true);
     expect(r).toMatchObject({ ok: false });
-    expect(reviewUpdateMany).not.toHaveBeenCalled();
+    expect(committed).toEqual([]); // transaction annulée : rien de gardé
     expect(jobUpdate).not.toHaveBeenCalled();
     expect(queueAdd).not.toHaveBeenCalled();
   });
@@ -187,7 +204,7 @@ describe("approveReviewMalgreScore (action avec Prisma et file simulés)", () =>
     const r = await approveReviewMalgreScore("rev-1", MOTIF, true);
     expect(r).toMatchObject({ ok: false });
     if (!r.ok) expect(r.message).toContain("ne correspond pas au texte actuel");
-    expect(reviewUpdateMany).not.toHaveBeenCalled();
+    expect(committed).toEqual([]); // transaction annulée : rien de gardé
   });
 
   it("aucun verdict (porte en observation éteinte) : refus lisible, sans crash", async () => {
@@ -195,7 +212,7 @@ describe("approveReviewMalgreScore (action avec Prisma et file simulés)", () =>
     const r = await approveReviewMalgreScore("rev-1", MOTIF, true);
     expect(r).toMatchObject({ ok: false });
     if (!r.ok) expect(r.message).toContain("Aucun verdict de la porte qualité");
-    expect(reviewUpdateMany).not.toHaveBeenCalled();
+    expect(committed).toEqual([]); // transaction annulée : rien de gardé
   });
 
   it("réglage de la boucle illisible : refus lisible, rien d'approuvé", async () => {
@@ -217,7 +234,7 @@ describe("approveReviewMalgreScore (action avec Prisma et file simulés)", () =>
   it("plafond du jour illisible : refus renvoyé", async () => {
     plafondJour.mockRejectedValue(new Error("redis"));
     expect(await approveReviewMalgreScore("rev-1", MOTIF, true)).toMatchObject({ ok: false });
-    expect(reviewUpdateMany).not.toHaveBeenCalled();
+    expect(committed).toEqual([]); // transaction annulée : rien de gardé
   });
 
   it("envoi en échec : la fiche revient en attente et le marqueur est retiré", async () => {

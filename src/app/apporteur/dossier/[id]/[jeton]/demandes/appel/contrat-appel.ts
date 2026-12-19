@@ -92,16 +92,24 @@ export const CODES_REFUS = [
 ] as const;
 export type CodeRefus = (typeof CODES_REFUS)[number];
 
+/** Code propre à la page (jamais rendu par le moteur) : trop de clics en peu de temps. */
+export const CODE_DEBIT = "debit" as const;
+export type CodeRefusPage = CodeRefus | typeof CODE_DEBIT;
+
 export type ResultatGeste =
   { ok: true; fait: CodeFait; deja: boolean } | { ok: false; code: CodeRefus };
 
-export type ResultatCarte = { fait: CodeFait } | { refus: CodeRefus } | null;
+export type ResultatCarte = { fait: CodeFait } | { refus: CodeRefusPage } | null;
 
 export function estCodeFait(v: unknown): v is CodeFait {
   return typeof v === "string" && (CODES_FAIT as readonly string[]).includes(v);
 }
 export function estCodeRefus(v: unknown): v is CodeRefus {
   return typeof v === "string" && (CODES_REFUS as readonly string[]).includes(v);
+}
+
+export function estCodeRefusPage(v: unknown): v is CodeRefusPage {
+  return v === CODE_DEBIT || estCodeRefus(v);
 }
 
 export const MOYENS_ESSAI = ["telephone", "sms", "email", "numero_faux"] as const;

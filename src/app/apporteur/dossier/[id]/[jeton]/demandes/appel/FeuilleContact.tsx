@@ -1,8 +1,9 @@
 // Feuille « J'ai parlé au client ». Serveur, formulaire natif. L'action est reçue en prop. L'essentiel d'abord ;
 // les champs facultatifs sont repliés dans « Ajouter un détail ».
 import { Feuille } from "../../_v10/blocs/Feuille";
-import { CHAMP, Cachés, Choix, Comment, Groupe, Quand } from "./champs-appel";
+import { CHAMP, Cachés, CaseObligatoire, Choix, Comment, Groupe, Quand } from "./champs-appel";
 import { BoutonEnvoi } from "./IlotAppel";
+import { PiegeFeuille } from "./PiegeFeuille";
 import { TEXTES_APPEL } from "./textes-appel";
 
 const T = TEXTES_APPEL.formulaires;
@@ -23,8 +24,8 @@ export function FeuilleContact({
   contactNom?: string | null | undefined;
 }) {
   return (
-    <Feuille titre={K.titre} ouverture={K.titre} variante="large">
-      <form action={action} className="grid gap-5">
+    <Feuille titre={K.titre} ouverture={K.titre} variante="large" piege={<PiegeFeuille />}>
+      <form action={action} className="group/s grid gap-5">
         <Cachés demandeId={demandeId} cleEnvoi={cleEnvoi} dossier={dossier} />
         <Comment legende={K.comment} moyens={K.moyens} />
         <Quand />
@@ -39,22 +40,16 @@ export function FeuilleContact({
               requis
             />
           ))}
-          <div role="group" aria-labelledby={`rien-${demandeId}`} className="grid gap-1">
-            <p id={`rien-${demandeId}`} className="text-fg-soft mt-2 text-[18px] font-bold">
-              {K.rien}
-            </p>
-            {K.riens.map(([valeur, libelle]) => (
-              <Choix
-                key={valeur}
-                type="radio"
-                nom="souhait"
-                valeur={valeur}
-                libelle={libelle}
-                requis
-              />
-            ))}
-          </div>
+          <Choix type="radio" nom="souhait" valeur="rien" libelle={K.rien} requis />
         </Groupe>
+        {/* Les motifs n'apparaissent qu'une fois « Rien pour l'instant » choisi (CSS seul) ; l'îlot les rend obligatoires alors. */}
+        <div className="hidden group-has-[input[name=souhait][value=rien]:checked]/s:grid">
+          <Groupe legende={K.pourquoi}>
+            {K.riens.map(([valeur, libelle]) => (
+              <Choix key={valeur} type="radio" nom="motif" valeur={valeur} libelle={libelle} />
+            ))}
+          </Groupe>
+        </div>
         <details className="border-border rounded-xl border">
           <summary
             className={`text-terracotta-deep flex min-h-[48px] cursor-pointer items-center px-3 text-[18px] font-bold ${"focus-visible:outline-mocha focus-visible:outline-2 focus-visible:outline-solid"}`}
@@ -81,8 +76,11 @@ export function FeuilleContact({
             </label>
           </div>
         </details>
-        <Choix type="checkbox" nom="certifie" valeur="oui" libelle={K.certifie} requis />
-        <BoutonEnvoi libelle={K.envoyer} enCours={T.commun.enCours} />
+        <CaseObligatoire nom="certifie" valeur="oui" libelle={K.certifie} />
+        {/* Collé en bas de la feuille : « Enregistrer » reste à portée du pouce, quelle que soit la longueur du formulaire. */}
+        <div className="bg-paper border-border sticky bottom-0 z-10 -mx-5 -mb-5 border-t px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
+          <BoutonEnvoi libelle={K.envoyer} enCours={T.commun.enCours} />
+        </div>
       </form>
     </Feuille>
   );

@@ -200,6 +200,15 @@ describe("cause de l'appel : textes exacts, jamais devinés", () => {
     );
   });
 
+  it("dossier plus actif, entreprise du collaborateur : c'est à l'équipe d'appeler", () => {
+    expect(cause(entree({ informe: "non_envoye_dossier_inactif" }))).toBe(
+      "Le dossier de Marie n'est plus actif : c'est à nous d'appeler.",
+    );
+    expect(cause(entree({ informe: "non_envoye_meme_entreprise" }))).toBe(
+      "Entreprise de Marie : rien ne lui a été transmis, c'est à nous d'appeler.",
+    );
+  });
+
   it("« Déjà suivie par … » (le prénom de l'autre) ; sans prénom lisible : « Raison non connue. »", () => {
     expect(cause(entree({ informe: "sans_coordonnees_deja_suivie", prenomAutre: "Paul" }))).toBe(
       "Déjà suivie par Paul : prévenez-le avant d'appeler.",
