@@ -14,18 +14,22 @@ import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 
-import { Carte, EnBref, Fin, MiseAJour } from "../../_v2027/composants";
+import { Carte, EnBref } from "../../_v2027/composants";
+import { ECHANGE_GRATUIT, FinIllustree, MiseAJour19 } from "../../_v2027/niveau-2027";
 import {
   CHEMIN_DEMANDE,
   CLE_DEMANDE,
   DEMANDE,
   FIL_HUB,
   NIVEAU_COMMUN,
-  PREMIER_ECHANGE,
 } from "../../_v2027/contenu-2027";
 import { jsonLdAuditDemande2027 } from "./jsonld-2027";
 
 const FEUILLE = "audit";
+
+/** Réassurance de la maquette, sous le formulaire (les pastilles du composant de contact sont masquées par `audit.css`). */
+const MICRO_FORMULAIRE =
+  "Vos coordonnées servent uniquement à vous répondre. Rien à payer en ligne.";
 
 export function CorpsAuditDemande2027(): ReactNode {
   const fil = [...FIL_HUB, { nom: "Demande", href: CHEMIN_DEMANDE }];
@@ -50,6 +54,7 @@ export function CorpsAuditDemande2027(): ReactNode {
               advancedOpenByDefault
               source={CHEMIN_DEMANDE}
             />
+            <p className="p27-micro au-micro">{MICRO_FORMULAIRE}</p>
           </div>
         </div>
       </section>
@@ -61,7 +66,7 @@ export function CorpsAuditDemande2027(): ReactNode {
             href={DEMANDE.alternative.href}
             k={DEMANDE.alternative.k}
             titre={DEMANDE.alternative.carte}
-            texte={PREMIER_ECHANGE}
+            texte={ECHANGE_GRATUIT}
             fond="clair"
           />
         </div>
@@ -70,10 +75,14 @@ export function CorpsAuditDemande2027(): ReactNode {
       <Section id="questions" etiquette="t-faq">
         <Titre niveau={2} large texte={DEMANDE.faqTitre} id="t-faq" />
         <Faq id="faq-audit-demande" questions={DEMANDE.faq} />
-        <MiseAJour />
+        <MiseAJour19 />
       </Section>
 
-      <Fin titre={DEMANDE.fin.titre} liens={DEMANDE.fin.liens} depuis="audit-demande-fin" />
+      <FinIllustree
+        titre={DEMANDE.fin.titre}
+        liens={DEMANDE.fin.liens}
+        depuis="audit-demande-fin"
+      />
       <JsonLd graphe={[...jsonLdAuditDemande2027()]} />
     </CadrePage2027>
   );

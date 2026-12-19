@@ -70,12 +70,13 @@ describe("rendu", () => {
     expect(sansPrixEnDur(trouverInterdits(t))).toEqual([]);
   });
 
-  it("aucune heure, durée ni « Diagnostic IA » ; la limite de 15 est toujours celle de la formation", () => {
+  it("aucune heure, durée ni « Diagnostic IA » ; la limite de 15 est celle du prix de groupe (présents) ou de la formation", () => {
     const t = texteDe(rendu());
     expect(t).not.toMatch(/\d+\s?h\b|\d\s?min\b|minutes|Diagnostic IA/i);
     for (const m of t.matchAll(/jusqu.{1,3}à\s?15\b/gi)) {
       const avant = t.slice(Math.max(0, (m.index ?? 0) - 90), m.index ?? 0);
-      expect(avant).toMatch(/formation/i);
+      const apres = t.slice((m.index ?? 0) + m[0].length, (m.index ?? 0) + m[0].length + 14);
+      expect(avant + apres).toMatch(/formation|présents|personnes/i);
     }
   });
 
@@ -136,5 +137,20 @@ describe("métadonnées et interrupteur", () => {
     expect(src).toContain('await import("./_v2027/Corps")');
     expect(src).toContain('await import("./_v2027/meta-2027")');
     expect(src).not.toMatch(/^\s*import\s[^;]*?from\s*["'][^"']*_v2027/m);
+  });
+
+  it("héros illustré, bloc de prix lu de pricing.ts, appel final illustré et « Nous écrire »", () => {
+    const html = rendu();
+    expect(html).toContain("/refonte/pages/audit/carte-journee-ia.svg");
+    expect(html).toContain("/refonte/pages/audit/nuit-d.svg");
+    expect(html).toContain("/refonte/pages/audit/nuit-m.svg");
+    const t = texteDe(html);
+    expect(t).toContain("HT · jusqu’à 15 personnes");
+    expect(t).toContain("Les autres prestations, chiffrées pour vous");
+    expect(t).toContain("Savoir ce que l’IA vous rapporte");
+    expect(t).toContain("Nous écrire");
+    expect(t).toContain("gratuit et sans engagement");
+    expect(t).toContain("19 décembre 2026");
+    expect(html.match(/Réserver un appel/g)).toHaveLength(2);
   });
 });

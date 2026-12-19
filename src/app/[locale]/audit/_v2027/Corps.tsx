@@ -36,6 +36,7 @@ import {
 } from "./contenu-2027";
 import { jsonLdAuditHub2027, jsonLdAuditNiveau2027 } from "./jsonld-2027";
 import { Carte, EnBref, Fin, MiseAJour } from "./composants";
+import { AppelHero, FinIllustree, MiseAJour19, VisuelHero } from "./niveau-2027";
 import { Fleche, Pic, SchemaClassement, SchemaMarches, type NomPic } from "./visuels";
 
 const FEUILLE = "audit";
@@ -278,17 +279,10 @@ export function CorpsAuditNiveau2027({ cle }: { cle: CleNiveau }) {
                 <li key={p}>{p}</li>
               ))}
             </ul>
-            <div className="au-act">
-              <BoutonAppel depuis={`audit-${cle}-hero`} micro />
-            </div>
+            <AppelHero depuis={`audit-${cle}-hero`} />
             <EnBref titre={NIVEAU_COMMUN.enBrefTitre} texte={n.enBref} />
           </div>
-          <FicheOpportunite
-            titre={FICHE_NIVEAU.titre}
-            legende={FICHE_NIVEAU.legende}
-            lignes={HUB.fiche.lignes}
-            tags={HUB.fiche.tags}
-          />
+          <VisuelHero fichier="carte-audit.svg" />
         </div>
       </section>
 
@@ -393,7 +387,7 @@ export function CorpsAuditNiveau2027({ cle }: { cle: CleNiveau }) {
             ))}
           </dl>
         </details>
-        <MiseAJour />
+        <MiseAJour19 />
       </Section>
 
       <Section id="voisines" etiquette="t-v">
@@ -413,7 +407,7 @@ export function CorpsAuditNiveau2027({ cle }: { cle: CleNiveau }) {
         </nav>
       </Section>
 
-      <Fin
+      <FinIllustree
         titre={n.fin}
         liens={[
           { nom: "La Journée IA", href: "/fr/journee-ia" },

@@ -768,3 +768,240 @@
     grid-template-columns: 1.1fr 0.9fr;
   }
 }
+
+/* ===== Conformité maquette du 19/12 : marges, largeur utile, héros illustré, appel final illustré ===== */
+.p27 {
+  --sec-v: clamp(72px, 6vw + 2rem, 160px);
+  --pad-h: clamp(16px, 4vw, 48px);
+}
+@media (max-width: 599px) {
+  .p27 {
+    --sec-v: 44px;
+  }
+}
+.p27 section.p27-sec {
+  padding-block: var(--sec-v);
+}
+.p27 .p27-in {
+  width: min(1240px, 100% - 2 * var(--pad-h));
+  max-width: none;
+  padding-inline: 0;
+}
+
+/* Héros : dégradé et liseré de la maquette, carte-coaching-ia.svg en vignette arrondie */
+.p27 .cch-hero {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--color-bg) 0%, var(--color-bg) 38%, var(--color-terracotta-soft) 100%);
+  padding-block: clamp(28px, 2vw, 32px) calc(var(--s-7) + 24px);
+}
+.p27 .cch-hero::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 24px;
+  background: linear-gradient(180deg, var(--color-pep-mandarine) 0 4px, var(--color-terracotta) 4px);
+}
+.p27 .cch-vis {
+  position: relative;
+  margin: 0;
+  width: 100%;
+  max-width: 580px;
+  justify-self: end;
+  align-self: center;
+}
+.p27 .cch-vis img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  border-radius: 28px;
+  background: var(--color-sand);
+  box-shadow: var(--shadow-card);
+}
+@media (max-width: 1023px) {
+  .p27 .cch-vis {
+    justify-self: center;
+  }
+}
+@media (min-width: 900px) {
+  .p27 .cch-hero-in {
+    gap: var(--s-7);
+  }
+}
+/* « En bref » : toujours ouvert dès 768 px (comme la maquette), absent au téléphone */
+@media (min-width: 768px) {
+  .p27 .cch-bref summary {
+    display: none;
+  }
+  .p27 .cch-bref::details-content {
+    content-visibility: visible;
+    display: block;
+  }
+}
+@media (max-width: 767px) {
+  .p27 .cch-vis {
+    max-width: 440px;
+    margin-inline: auto;
+  }
+  .p27 .cch-vis img {
+    border-radius: 22px;
+  }
+  .p27 .cch-bref,
+  .p27 .cch-pf-l,
+  .p27 .cch-lg,
+  .p27 .cch-maj {
+    display: none;
+  }
+}
+
+/* « Nous écrire » du coaching régulier : simple lien souligné */
+.p27 .cch-reg .cch-lien-f {
+  color: inherit;
+  min-height: 44px;
+}
+.p27 .cch-qs details[open] {
+  background: var(--color-terracotta-soft);
+  border-color: transparent;
+}
+
+/* Appel final illustré (nuit) */
+.p27 .cch-nuit {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-ink);
+  color: var(--color-mocha-fg);
+  padding-top: var(--sec-v);
+}
+.p27 .cch-nuit .cch-fin {
+  position: relative;
+  z-index: 2;
+  gap: var(--s-6);
+  text-align: left;
+}
+.p27 .cch-nuit .cch-fin-t {
+  gap: var(--s-5);
+}
+.p27 .cch-nuit .p27-h--2 {
+  max-width: 14ch;
+  margin: 0;
+  color: var(--color-pep-safran);
+}
+.p27 .cch-nuit .p27-acc {
+  color: var(--color-pep-jaune-clair);
+}
+.p27 .cch-nuit .p27-btn {
+  background: var(--color-mocha-fg);
+  color: var(--color-terracotta-deep);
+  font-weight: 800;
+}
+.p27 .cch-nuit .p27-btn:hover {
+  background: var(--color-paper);
+}
+.p27 .cch-nuit picture {
+  display: block;
+  position: relative;
+  z-index: 1;
+  margin-top: var(--s-7);
+}
+.p27 .cch-nuit-fen {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1440 / 300;
+}
+@media (max-width: 767px) {
+  .p27 .cch-nuit-fen {
+    aspect-ratio: 390 / 180;
+  }
+  .p27 .cch-nuit .cch-actions {
+    width: 100%;
+  }
+  .p27 .cch-nuit .p27-btn {
+    width: 100%;
+  }
+}
+
+/* ===== Passe téléphone des maquettes du 19/12 : repliables natifs (<details class="tel-pli">), sans JavaScript ===== */
+.p27 details.tel-pli {
+  margin-top: var(--s-2);
+}
+.p27 details.tel-pli > summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: 48px;
+  padding-inline: var(--s-5);
+  border: 2px solid currentColor;
+  border-radius: 999px;
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none;
+}
+.p27 details.tel-pli > summary::-webkit-details-marker {
+  display: none;
+}
+.p27 details.tel-pli[open] > summary {
+  margin-bottom: var(--s-2);
+}
+.p27 .cch-qs details.tel-pli {
+  margin-top: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+.p27 .cch-qs details.tel-pli > summary {
+  color: var(--color-terracotta-deep);
+}
+.p27 .cch-qs details.tel-pli > details {
+  margin-top: var(--s-1);
+}
+@media (min-width: 600px) {
+  @supports selector(::details-content) {
+    .p27 details.tel-pli {
+      margin-top: 0;
+    }
+    .p27 details.tel-pli > summary {
+      display: none;
+    }
+    .p27 details.tel-pli::details-content {
+      content-visibility: visible;
+      display: grid;
+      gap: var(--s-1);
+    }
+    .p27 .cch-qs details.tel-pli > details {
+      margin-top: 0;
+    }
+  }
+}
+
+/* Téléphone (maquette du 19/12) : les quatre temps en cartes qui défilent, comme `.etapes.tel-c` de la maquette */
+@media (max-width: 599px) {
+  .p27 .cch-etapes {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 12px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    margin-inline: calc(-1 * var(--pad-h, 16px));
+    padding: 6px var(--pad-h, 16px) 14px;
+    scrollbar-width: none;
+  }
+  .p27 .cch-etapes::-webkit-scrollbar {
+    display: none;
+  }
+  .p27 .cch-etapes > .cch-etape {
+    flex: 0 0 80%;
+    min-width: 0;
+    scroll-snap-align: center;
+    padding: var(--s-3);
+    background: var(--color-paper);
+    border: 1px solid var(--cch-trait);
+    border-radius: var(--radius-card);
+  }
+  .p27 .cch-etape::before {
+    display: none;
+  }
+}

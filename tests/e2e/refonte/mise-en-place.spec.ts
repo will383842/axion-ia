@@ -9,12 +9,15 @@ test.describe.configure({ timeout: 90_000 });
  * Projet `chromium` seulement (cookie d'aperçu `Secure`). Aucun formulaire dans ces pages : aucun envoi.
  */
 const PAGES = [
-  { chemin: "/fr/implementation", h1: /Mise en place de l’IA/ },
+  { chemin: "/fr/implementation", h1: /Mise en place de l’IA : la même équipe produit plus/ },
   {
     chemin: "/fr/implementation/par-fonction/service-client",
-    h1: /Automatiser votre service client/,
+    h1: /Service client et IA : la même équipe répond plus vite/,
   },
-  { chemin: "/fr/implementation/par-fonction/ventes-prospection", h1: /Automatiser vos ventes/ },
+  {
+    chemin: "/fr/implementation/par-fonction/ventes-prospection",
+    h1: /Ventes et IA : la même équipe relance plus tôt/,
+  },
 ] as const;
 
 /** Largeurs de la consigne : 390, 768, 1440 + iPhone SE (375) et Galaxy S (360). */
@@ -105,16 +108,18 @@ test.describe("aperçu allumé", () => {
     }
   }
 
-  test("une tuile s'ouvre au clavier et l'accordéon est exclusif", async ({ page }) => {
+  test("une question de la FAQ s'ouvre au clavier et l'accordéon est exclusif", async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/fr/implementation/par-fonction/service-client");
-    const tuiles = page.locator("details.mp-tile");
-    await tuiles.nth(0).locator("summary").focus();
+    const questions = page.locator(".mp-faq details");
+    await questions.nth(0).locator("summary").focus();
     await page.keyboard.press("Enter");
-    await expect(tuiles.nth(0)).toHaveAttribute("open", "");
-    await tuiles.nth(1).locator("summary").focus();
+    await expect(questions.nth(0)).toHaveAttribute("open", "");
+    await questions.nth(1).locator("summary").focus();
     await page.keyboard.press("Enter");
-    await expect(tuiles.nth(0)).not.toHaveAttribute("open", "");
+    await expect(questions.nth(0)).not.toHaveAttribute("open", "");
   });
 });
 

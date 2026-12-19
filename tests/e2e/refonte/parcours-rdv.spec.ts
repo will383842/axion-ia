@@ -48,11 +48,7 @@ async function controles(page: Page) {
 
   // Cibles tactiles : chaque lien et bouton visible du corps fait au moins 44 px de haut.
   const basses = await page.evaluate(() =>
-    [
-      ...document.querySelectorAll<HTMLElement>(
-        ".p27 :is(a.rd-porte,a.rd-creneau,a.rd-bouton,button,summary)",
-      ),
-    ]
+    [...document.querySelectorAll<HTMLElement>(".p27 :is(a.porte,a.hre,a.bouton,button,summary)")]
       .filter((e) => e.offsetParent)
       .filter((e) => e.getBoundingClientRect().height < 44)
       .map((e) => `${e.tagName}.${e.className}`)
@@ -112,7 +108,7 @@ test.describe("Parcours de rendez-vous v2027, aperçu allumé", () => {
         // Aiguillage et deux portes visibles.
         for (const lien of ["Nous rejoindre", "Contact presse", "Votre espace", "Nous écrire"])
           await expect(page.getByRole("link", { name: lien }).first()).toBeVisible();
-        await expect(page.locator("a.rd-porte")).toHaveCount(2);
+        await expect(page.locator("a.porte")).toHaveCount(2);
         await controles(page);
 
         const feuille = await page.evaluate(() =>
@@ -141,7 +137,7 @@ test.describe("Parcours de rendez-vous v2027, aperçu allumé", () => {
     });
     await activerApercu(page);
     await page.goto("/fr/appel");
-    if ((await page.locator("a.rd-creneau").count()) === 0) {
+    if ((await page.locator("a.hre").count()) === 0) {
       await expect(page.getByText("Les créneaux ne s’affichent pas pour le moment.")).toBeVisible();
       await expect(
         page.locator("main").getByRole("link", { name: "Nous écrire" }).first(),
@@ -154,7 +150,7 @@ test.describe("Parcours de rendez-vous v2027, aperçu allumé", () => {
   test("la porte 2 s'ouvre depuis la porte 1 (lien), sans rien réserver", async ({ page }) => {
     await activerApercu(page);
     await page.goto("/fr/appel");
-    await page.locator('a.rd-porte[data-porte="demande-diagnostic"]').click();
+    await page.locator('a.porte[data-porte="demande-diagnostic"]').click();
     await expect(page).toHaveURL(/\/fr\/appel\/demande-diagnostic/);
     await expect(page.locator("h1")).toContainText("Décrivez d’abord votre besoin");
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/fr\/appel$/);
@@ -167,7 +163,7 @@ test.describe("Parcours de rendez-vous v2027, aperçu allumé", () => {
     const futur = new Date(Date.now() + 3 * 86_400_000).toISOString();
     await page.goto(`/fr/appel/reserver?debut=${encodeURIComponent(futur)}&rdv=diagnostic`);
     // `RESERVATION_DIRECTE_ACTIVE` est éteint en CI : l'écran 2 renvoie au calendrier.
-    if (await page.locator("form.rd-form").count()) {
+    if (await page.locator("form.form").count()) {
       await expect(page.locator("h1")).toContainText("Vos coordonnées");
       await expect(page.locator('input[name="entreprise"]')).toHaveAttribute("required", "");
       await expect(page.locator('input[name="telephone"]')).toHaveAttribute("required", "");
