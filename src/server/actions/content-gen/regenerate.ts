@@ -26,6 +26,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 // Fix 2026-08-15 (audit e2e) — options par défaut partagées des files content-gen.
 import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options";
+import { CREATEUR_DEPOT } from "@/server/content-gen/depot/depot";
 import { requireAdmin } from "./_auth";
 import {
   buildRegenerationJobData,
@@ -48,6 +49,10 @@ function getContentGenQueue(): Queue | null {
   });
   return contentGenQueue;
 }
+
+/** Motif de refus affiché pour un article rédigé à la main (dépôt manuel). */
+const MESSAGE_REFUS_DEPOT =
+  "Article rédigé par un humain (dépôt manuel) : la régénération par l'IA est refusée, elle remplacerait son texte.";
 
 export interface RegenerateArticleResult {
   readonly ok: boolean;
@@ -101,8 +106,14 @@ async function enqueueRegeneration(
         primaryProvider: true,
         fallbackProvider: true,
         inputPayload: true,
+        createdBy: true,
       },
     });
+    // F130 — Article rédigé par un humain (dépôt manuel) : le régénérer par l'IA remplacerait son
+    // texte. Refus AVANT toute création de job.
+    if (found?.createdBy === CREATEUR_DEPOT) {
+      return { ok: false, articleId, skippedReason: MESSAGE_REFUS_DEPOT };
+    }
     if (found && REGENERABLE_CONTENT_TYPES.has(found.contentType)) {
       sourceJob = found as RegenSourceJob;
     }

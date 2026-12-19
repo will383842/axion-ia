@@ -217,6 +217,7 @@ import {
   KEYWORD_LOCK_TTL_SEC,
 } from "@/server/content-gen/lib/keyword-lock";
 import { slugSujetDejaPris } from "@/server/content-gen/lib/sujet-deja-publie";
+import { refreshArticleIdDe } from "@/server/content-gen/lib/refresh";
 import { MESSAGE_VIVIER_EPUISE, evaluerVivierEpuise } from "@/server/content-gen/lib/vivier-epuise";
 import { inscrirePlafondJob } from "@/server/content-gen/providers/plafond-job";
 import {
@@ -792,7 +793,16 @@ async function processJobInterne(
 
     // 2026-09-02 — `rssTitle` compris : les news RSS échappaient au contrôle.
     const title = titleOfPayload(inputPayload);
-    if (title) {
+    // F130 — Un refresh recopie le titre du job source : le comparer aux contenus publiés le
+    // ferait « doublonner » avec l'article qu'il remplace et annulerait la régénération.
+    if (title && refreshArticleIdDe(inputPayload)) {
+      await logStep(
+        contentGenJobId,
+        "dedup_check",
+        "Dedup ignoré : régénération en place (refreshArticleId)",
+      );
+    }
+    if (title && !refreshArticleIdDe(inputPayload)) {
       const dedup = await checkDedup({
         title,
         excludeJobId: contentGenJobId,
