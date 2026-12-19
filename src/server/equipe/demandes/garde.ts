@@ -189,7 +189,9 @@ async function lireRegimeAppel(
     });
     if (retrait) return null;
   } catch (e) {
+    // Table des retraits absente (worker en avance sur la migration) : on ne peut pas prouver que l'apporteur est actif.
     if (!codeAbsent(e)) throw e;
+    return null;
   }
   return (await avenantEnVigueur(apporteurId, recueAt, db)) ? REGIME_APPEL_V4 : null;
 }
