@@ -278,86 +278,91 @@ afterEach(() => {
   process.env = { ...ENV };
 });
 
-describe("demande humaine : la sortie reste en relecture après un essai échoué", () => {
-  it("a) essai 1 en échec passager, essai 2 sous le seuil : needs_review, ni boucle ni publication", async () => {
-    regeneration(CONSIGNE_HUMAINE);
-    h.etat.echecs = 1;
-    h.etat.note = 50;
+// Le vrai processJob et son premier chargement à froid dépassent 5 s sur une machine CI chargée avec couverture.
+describe(
+  "demande humaine : la sortie reste en relecture après un essai échoué",
+  { timeout: 30_000 },
+  () => {
+    it("a) essai 1 en échec passager, essai 2 sous le seuil : needs_review, ni boucle ni publication", async () => {
+      regeneration(CONSIGNE_HUMAINE);
+      h.etat.echecs = 1;
+      h.etat.note = 50;
 
-    await expect(lancer()).rejects.toThrow("erreur passagère");
-    // L'échec rend la fiche à la relecture, mais la consigne brute est toujours là.
-    expect(h.etat.fiche!.status).toBe("pending");
-    expect(h.etat.ligne!.status).toBe("failed");
-    expect(sortie()["judgeIssues"]).toBe(CONSIGNE_HUMAINE);
+      await expect(lancer()).rejects.toThrow("erreur passagère");
+      // L'échec rend la fiche à la relecture, mais la consigne brute est toujours là.
+      expect(h.etat.fiche!.status).toBe("pending");
+      expect(h.etat.ligne!.status).toBe("failed");
+      expect(sortie()["judgeIssues"]).toBe(CONSIGNE_HUMAINE);
 
-    await lancer();
-    expect(h.etat.appelsGenerateur).toBe(2);
-    expect(h.etat.ligne!.status).toBe("needs_review");
-    expect(h.etat.fileBoucle).not.toHaveBeenCalled();
-    expect(h.etat.publication).not.toHaveBeenCalled();
-    // Une seule fiche, en attente : l'article est visible dans la file de relecture.
-    expect(h.etat.fiche).toEqual({ id: "rq-1", status: "pending" });
-    // Texte neuf : la consigne de l'ancienne sortie a disparu avec elle.
-    expect(sortie()["judgeIssues"]).toBeUndefined();
-  });
+      await lancer();
+      expect(h.etat.appelsGenerateur).toBe(2);
+      expect(h.etat.ligne!.status).toBe("needs_review");
+      expect(h.etat.fileBoucle).not.toHaveBeenCalled();
+      expect(h.etat.publication).not.toHaveBeenCalled();
+      // Une seule fiche, en attente : l'article est visible dans la file de relecture.
+      expect(h.etat.fiche).toEqual({ id: "rq-1", status: "pending" });
+      // Texte neuf : la consigne de l'ancienne sortie a disparu avec elle.
+      expect(sortie()["judgeIssues"]).toBeUndefined();
+    });
 
-  it("b) idem au-dessus du seuil, publication automatique du plan permise : needs_review, aucune publication", async () => {
-    regeneration(CONSIGNE_HUMAINE);
-    h.etat.echecs = 1;
-    h.etat.note = 95;
-    h.etat.planAutorise = true;
+    it("b) idem au-dessus du seuil, publication automatique du plan permise : needs_review, aucune publication", async () => {
+      regeneration(CONSIGNE_HUMAINE);
+      h.etat.echecs = 1;
+      h.etat.note = 95;
+      h.etat.planAutorise = true;
 
-    await expect(lancer()).rejects.toThrow("erreur passagère");
-    await lancer();
+      await expect(lancer()).rejects.toThrow("erreur passagère");
+      await lancer();
 
-    expect(h.etat.ligne!.status).toBe("needs_review");
-    expect(h.etat.publication).not.toHaveBeenCalled();
-    expect(h.etat.fileBoucle).not.toHaveBeenCalled();
-    expect(h.etat.fiche).toEqual({ id: "rq-1", status: "pending" });
-  });
+      expect(h.etat.ligne!.status).toBe("needs_review");
+      expect(h.etat.publication).not.toHaveBeenCalled();
+      expect(h.etat.fileBoucle).not.toHaveBeenCalled();
+      expect(h.etat.fiche).toEqual({ id: "rq-1", status: "pending" });
+    });
 
-  it("relance du job échoué (drainFailedJobs : sortie conservée) : même résultat", async () => {
-    regeneration(CONSIGNE_HUMAINE);
-    h.etat.echecs = 1;
-    h.etat.note = 95;
-    h.etat.planAutorise = true;
-    await expect(lancer()).rejects.toThrow("erreur passagère");
-    // Ce que fait `requeueContentGenJob` : statut `queued`, jeton remis à null, sortie intacte.
-    Object.assign(h.etat.ligne!, { status: "queued", startedAt: null, errorMessage: null });
+    it("relance du job échoué (drainFailedJobs : sortie conservée) : même résultat", async () => {
+      regeneration(CONSIGNE_HUMAINE);
+      h.etat.echecs = 1;
+      h.etat.note = 95;
+      h.etat.planAutorise = true;
+      await expect(lancer()).rejects.toThrow("erreur passagère");
+      // Ce que fait `requeueContentGenJob` : statut `queued`, jeton remis à null, sortie intacte.
+      Object.assign(h.etat.ligne!, { status: "queued", startedAt: null, errorMessage: null });
 
-    await lancer();
-    expect(h.etat.ligne!.status).toBe("needs_review");
-    expect(h.etat.publication).not.toHaveBeenCalled();
-  });
+      await lancer();
+      expect(h.etat.ligne!.status).toBe("needs_review");
+      expect(h.etat.publication).not.toHaveBeenCalled();
+    });
 
-  it("sans échec préalable (fiche needs_edits) : la règle sur la fiche tient toujours", async () => {
-    regeneration(CONSIGNE_HUMAINE);
-    h.etat.note = 95;
-    h.etat.planAutorise = true;
-    await lancer();
-    expect(h.etat.ligne!.status).toBe("needs_review");
-    expect(h.etat.publication).not.toHaveBeenCalled();
-    expect(h.etat.fiche!.status).toBe("pending");
-  });
+    it("sans échec préalable (fiche needs_edits) : la règle sur la fiche tient toujours", async () => {
+      regeneration(CONSIGNE_HUMAINE);
+      h.etat.note = 95;
+      h.etat.planAutorise = true;
+      await lancer();
+      expect(h.etat.ligne!.status).toBe("needs_review");
+      expect(h.etat.publication).not.toHaveBeenCalled();
+      expect(h.etat.fiche!.status).toBe("pending");
+    });
 
-  it("c) régénération de la boucle AUTOMATIQUE (consigne sans marqueur) : comportement inchangé", async () => {
-    regeneration("Points à corriger : le titre est trop long.");
-    h.etat.fiche = { id: "rq-1", status: "pending" };
-    h.etat.note = 50;
+    it("c) régénération de la boucle AUTOMATIQUE (consigne sans marqueur) : comportement inchangé", async () => {
+      regeneration("Points à corriger : le titre est trop long.");
+      h.etat.fiche = { id: "rq-1", status: "pending" };
+      h.etat.note = 50;
 
-    await lancer();
-    expect(h.etat.ligne!.status).toBe("quality_improving");
-    expect(h.etat.fileBoucle).toHaveBeenCalledTimes(1);
-  });
+      await lancer();
+      expect(h.etat.ligne!.status).toBe("quality_improving");
+      expect(h.etat.fileBoucle).toHaveBeenCalledTimes(1);
+    });
 
-  it("c bis) boucle automatique au-dessus du seuil, plan permis : publication comme avant", async () => {
-    regeneration("Points à corriger : le titre est trop long.");
-    h.etat.fiche = { id: "rq-1", status: "pending" };
-    h.etat.note = 95;
-    h.etat.planAutorise = true;
+    it("c bis) boucle automatique au-dessus du seuil, plan permis : publication comme avant", async () => {
+      regeneration("Points à corriger : le titre est trop long.");
+      h.etat.fiche = { id: "rq-1", status: "pending" };
+      h.etat.note = 95;
+      h.etat.planAutorise = true;
 
-    await lancer();
-    expect(h.etat.ligne!.status).toBe("approved");
-    expect(h.etat.publication).toHaveBeenCalledTimes(1);
-  });
-});
+      await lancer();
+      expect(h.etat.ligne!.status).toBe("approved");
+      expect(h.etat.publication).toHaveBeenCalledTimes(1);
+    });
+  },
+);

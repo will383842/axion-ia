@@ -106,7 +106,8 @@ beforeEach(() => {
   h.reviewArticle.mockResolvedValue(null);
 });
 
-describe("boucle qualité : demande humaine", () => {
+// Le premier import à froid du worker dépasse 5 s sur une machine CI chargée avec couverture.
+describe("boucle qualité : demande humaine", { timeout: 30_000 }, () => {
   it("la consigne se retrouve dans judgeIssues, le juge n'est PAS appelé, UNE régénération part", async () => {
     await passer();
     expect(h.reviewArticle).not.toHaveBeenCalled();
