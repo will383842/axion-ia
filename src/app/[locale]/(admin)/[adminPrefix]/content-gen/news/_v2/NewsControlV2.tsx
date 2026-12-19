@@ -55,6 +55,7 @@ export function NewsControlV2({
       ...cfg,
       newsAutoPublish: formData.get("newsAutoPublish") === "on",
       rssMaxPerDay: Number(formData.get("rssMaxPerDay") ?? cfg.rssMaxPerDay),
+      rssMaxPerWeek: Number(formData.get("rssMaxPerWeek") ?? cfg.rssMaxPerWeek),
       rssMaxAgeDays: Number(formData.get("rssMaxAgeDays") ?? cfg.rssMaxAgeDays),
     });
     if (!resultat.ok) return resultat;
@@ -150,6 +151,24 @@ export function NewsControlV2({
               min="0"
               max="200"
               defaultValue={cfg.rssMaxPerDay}
+              className="admin-input"
+              required
+            />
+          </div>
+
+          <div className="admin-field">
+            <label htmlFor="rssMaxPerWeek" className="admin-label">
+              Nombre max d&apos;actualités par semaine, sur 7 jours glissants (de 0 à 7 ; 0 = mettre
+              les news en pause). Une seule par jour au plus : seules les plus utiles à un dirigeant
+              de TPE/PME sont retenues
+            </label>
+            <input
+              id="rssMaxPerWeek"
+              name="rssMaxPerWeek"
+              type="number"
+              min="0"
+              max="7"
+              defaultValue={cfg.rssMaxPerWeek}
               className="admin-input"
               required
             />

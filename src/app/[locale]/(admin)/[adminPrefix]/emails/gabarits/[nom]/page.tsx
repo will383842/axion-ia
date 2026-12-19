@@ -35,6 +35,7 @@ import { LecteurEmail } from "@/components/admin/ui/LecteurEmail";
 import { CATALOGUE, LIBELLE_CATEGORIE } from "@/server/email/apercu/catalogue";
 import { PAYLOAD_EXEMPLE, VARIANTES_EXEMPLE } from "@/server/email/apercu/payloads-exemple";
 import { renderEmailTemplate } from "@/lib/email/templates";
+import { lireApercu } from "@/lib/refonte/apercu";
 import { enveloppeExpedition } from "@/lib/email/enveloppe";
 import { extrairePreEntete } from "@/lib/email/apercu-lecteur";
 import { estSuperAdmin } from "@/server/auth/habilitations";
@@ -90,10 +91,14 @@ export default async function ApercuGabaritPage({
   let rendu: { subject: string; html: string; text: string } | null = null;
   let erreur: string | null = null;
   try {
-    const r = await renderEmailTemplate(nom, "fr", {
-      ...PAYLOAD_EXEMPLE,
-      ...(variante !== null ? variantes[variante] : {}),
-    });
+    // Aperçu 2027 : l'interrupteur d'aperçu UNIQUE de la refonte (D6). Éteint, le rendu est celui d'avant.
+    const apercu2027 = await lireApercu();
+    const r = await renderEmailTemplate(
+      nom,
+      "fr",
+      { ...PAYLOAD_EXEMPLE, ...(variante !== null ? variantes[variante] : {}) },
+      { apercu2027 },
+    );
     rendu = { subject: r.subject, html: r.html, text: r.text };
   } catch (e) {
     erreur = e instanceof Error ? e.message : String(e);

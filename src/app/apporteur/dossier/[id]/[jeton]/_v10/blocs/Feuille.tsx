@@ -17,8 +17,8 @@ export function Feuille({
 }: {
   titre: string;
   ouverture: string;
-  /** « plein » (défaut) : bouton plein ; « lien » : lien souligné de 48 px, pour une action secondaire. */
-  variante?: "plein" | "lien";
+  /** « plein » (défaut) : bouton plein ; « large » : bouton plein sur toute la largeur ; « lien » : lien souligné de 48 px, pour une action secondaire. */
+  variante?: "plein" | "large" | "lien";
   children: ReactNode;
 }) {
   const id = `feuille-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
@@ -31,7 +31,7 @@ export function Feuille({
         className={
           variante === "lien"
             ? "text-terracotta-deep focus-visible:outline-mocha inline-flex min-h-[48px] cursor-pointer items-center text-[18px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
-            : "bg-terracotta focus-visible:outline-terracotta inline-flex min-h-[48px] cursor-pointer items-center rounded-xl px-5 text-[19px] font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
+            : `bg-terracotta focus-visible:outline-terracotta inline-flex ${variante === "large" ? "min-h-[56px] w-full justify-center" : "min-h-[48px]"} cursor-pointer items-center rounded-xl px-5 text-[19px] font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid`
         }
       >
         {ouverture}

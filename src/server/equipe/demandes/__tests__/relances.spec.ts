@@ -457,3 +457,151 @@ describe("worker et planification [E7b]", () => {
     );
   });
 });
+
+describe("relances suspendues, régime appel", () => {
+  const appel = (over: Record<string, unknown> = {}) =>
+    demande({ regime: "appel_v4", appelEtat: null, ...over });
+  const passe = (l: string) => passerRelancesDemandesPages(paris(l), db());
+  const rien = () => {
+    expect(h.enqueue).not.toHaveBeenCalled();
+    expect(h.update).not.toHaveBeenCalled();
+  };
+
+  it("offre ouverte : sautée, aucun arrêt, aucun envoi", async () => {
+    h.demandes = [appel({ gardeJusquAt: paris("2026-12-09T18:00") })];
+    await passe("2026-12-09T10:00");
+    rien();
+  });
+  it("option ouverte : sautée, aucun arrêt, aucun envoi", async () => {
+    h.demandes = [appel({ appelEtat: "option", appelJusquAt: paris("2026-12-09T18:00") })];
+    await passe("2026-12-09T10:00");
+    rien();
+  });
+  it("à l'heure pile : échue, mais la relance attend le jour ouvré suivant", async () => {
+    h.demandes = [appel({ gardeJusquAt: paris("2026-12-09T18:00") })];
+    await passe("2026-12-09T18:00");
+    rien();
+    await passe("2026-12-10T10:00");
+    expect(h.enqueue).toHaveBeenCalledTimes(1);
+  });
+  it("reprise un vendredi soir : ni samedi ni dimanche, le lundi", async () => {
+    h.demandes = [appel({ appelEtat: "option", appelJusquAt: paris("2026-12-11T19:00") })];
+    await passe("2026-12-12T10:00");
+    await passe("2026-12-13T10:00");
+    rien();
+    await passe("2026-12-14T10:00");
+    expect(h.enqueue).toHaveBeenCalledTimes(1);
+  });
+  it("prise sans contact : n'arrête rien, relance après la fin de l'offre", async () => {
+    h.demandes = [
+      appel({ appelPrisAt: paris("2026-12-08T09:00"), gardeJusquAt: paris("2026-12-09T18:00") }),
+    ];
+    await passe("2026-12-09T10:00");
+    rien();
+    await passe("2026-12-10T10:00");
+    expect(h.enqueue).toHaveBeenCalledTimes(1);
+  });
+  it("contact déclaré pendant l'offre : arrêt « rappele »", async () => {
+    h.demandes = [
+      appel({
+        rappelPersonneAt: paris("2026-12-08T11:00"),
+        gardeJusquAt: paris("2026-12-09T18:00"),
+      }),
+    ];
+    await passe("2026-12-09T10:00");
+    expect(h.enqueue).not.toHaveBeenCalled();
+    expect(h.update).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ relancesMotif: "rappele" }) }),
+    );
+  });
+  it("opposition pendant l'offre : arrêt « opposition »", async () => {
+    h.demandes = [appel({ gardeJusquAt: paris("2026-12-09T18:00") })];
+    h.opposees.add("a@exemple.test");
+    await passe("2026-12-09T10:00");
+    expect(h.enqueue).not.toHaveBeenCalled();
+    expect(h.update).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ relancesMotif: "opposition" }) }),
+    );
+  });
+  describe("une fin de demande pendant l'offre n'arrête pas ; l'arrêt est posé une fois l'offre échue", () => {
+    const OFFRE = "2026-12-09T18:00";
+    const cas: Array<[string, () => void, string]> = [
+      [
+        "clôturée en console",
+        () => {
+          h.demandes[0]!.issue = "close";
+        },
+        "close",
+      ],
+      [
+        "archivée",
+        () => {
+          h.subs[0]!.status = "archived";
+        },
+        "archivee",
+      ],
+      [
+        "répondue hors circuit",
+        () => {
+          h.subs[0]!.details = { reponduHorsCircuitAt: "2026-12-08T12:00:00Z" };
+        },
+        "repondu_ailleurs",
+      ],
+    ];
+    for (const [nom, pose, motif] of cas) {
+      it(`${nom} : sautée pendant l'offre, arrêt « ${motif} » une fois échue`, async () => {
+        h.demandes = [appel({ gardeJusquAt: paris(OFFRE) })];
+        pose();
+        await passe("2026-12-09T10:00");
+        rien();
+        await passe("2026-12-09T18:00");
+        expect(h.enqueue).not.toHaveBeenCalled();
+        expect(h.update).toHaveBeenCalledTimes(1);
+        expect(h.update).toHaveBeenCalledWith(
+          expect.objectContaining({
+            data: expect.objectContaining({ relancesMotif: motif }),
+          }),
+        );
+      });
+    }
+  });
+  it("client joint par Axion-IA.com pendant l'offre : arrêt « joint », aucun envoi", async () => {
+    h.demandes = [appel({ rappelAxionIssue: "joint", gardeJusquAt: paris("2026-12-09T18:00") })];
+    await passe("2026-12-09T10:00");
+    expect(h.enqueue).not.toHaveBeenCalled();
+    expect(h.update).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ relancesMotif: "joint" }) }),
+    );
+  });
+  it("« pas joint » ne ferme pas la suspension : sautée pendant l'offre, relancée ensuite", async () => {
+    h.demandes = [
+      appel({ rappelAxionIssue: "pas_joint", gardeJusquAt: paris("2026-12-09T18:00") }),
+    ];
+    await passe("2026-12-09T10:00");
+    rien();
+    await passe("2026-12-10T10:00");
+    expect(h.enqueue).toHaveBeenCalledTimes(1);
+    expect(h.update).toHaveBeenCalledWith(
+      expect.objectContaining({ data: { relance1At: expect.any(Date) } }),
+    );
+  });
+  it("régime ancien : inchangé, la date d'offre n'y change rien", async () => {
+    h.demandes = [demande({ regime: "garde_v3", gardeJusquAt: paris("2026-12-20T18:00") })];
+    await passe("2026-12-08T10:01");
+    expect(h.enqueue).toHaveBeenCalledTimes(1);
+  });
+  it("colonne absente : sortie silencieuse", async () => {
+    const casse = {
+      teamMemberDemande: {
+        findMany: async () => {
+          throw Object.assign(new Error("absente"), { code: "P2022" });
+        },
+      },
+      submission: { findMany: async () => [] },
+    } as never;
+    await expect(passerRelancesDemandesPages(paris("2026-12-08T10:01"), casse)).resolves.toEqual({
+      envoyees: 0,
+      arretees: 0,
+    });
+  });
+});

@@ -21,6 +21,11 @@ describe("registre des interrupteurs", () => {
     expect(RISQUES_EQUIPE["equipe.invitation_groupee"]).toBe("envois");
   });
 
+  it("l'écran « À appeler maintenant » a son interrupteur, rangé avec les demandes", () => {
+    expect(CLES_EQUIPE.consoleAppels).toBe("equipe.console_appels");
+    expect(LIBELLES_INTERRUPTEURS["equipe.console_appels"].eteint).toContain("sans aucune requête");
+  });
+
   it("variable absente ou autre que « true » exact = éteinte", () => {
     const vide = lireVariables({});
     expect(vide.every((v) => !v.actif)).toBe(true);

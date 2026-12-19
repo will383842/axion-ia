@@ -197,6 +197,7 @@ import {
 } from "@/server/content-gen/keyword-selector";
 // B.6 P1.5 P0-4 — Assignment hero image depuis image-bank (read-only).
 import { selectHeroImage } from "@/server/content-gen/images/select-hero-image";
+import { altImagePourLocale } from "@/lib/image-alt-fr";
 import { altImageDescriptif } from "@/server/content-gen/chaine/branchement/alt-image-io";
 // B.7 P1.5 P0-6 — Outline SimHash dedup (couche A.3 post-IA).
 import { checkOutlineDedup } from "@/server/content-gen/quality/dedup-guard";
@@ -216,6 +217,7 @@ import {
   KEYWORD_LOCK_TTL_SEC,
 } from "@/server/content-gen/lib/keyword-lock";
 import { slugSujetDejaPris } from "@/server/content-gen/lib/sujet-deja-publie";
+import { MESSAGE_VIVIER_EPUISE, evaluerVivierEpuise } from "@/server/content-gen/lib/vivier-epuise";
 import { inscrirePlafondJob } from "@/server/content-gen/providers/plafond-job";
 import {
   JobAnnuleError,
@@ -929,9 +931,17 @@ async function processJobInterne(
       // reproductible, là où le compteur en mémoire du worker repartait de zéro
       // à chaque redémarrage (chaque ville reprenait alors au même gabarit).
       const slotSeed = inputPayload["slotIndex"];
+      // F117b — erreur de base avalée par le sélecteur, gardée pour la sonde ci-dessous.
+      let erreurBaseSelecteur: unknown;
+      let erreurBaseSignalee = false;
       const selected = await selectKeywordRich({
+        surErreurBase: (e) => {
+          erreurBaseSignalee = true;
+          erreurBaseSelecteur = e;
+        },
         vertical: campaignSector,
         contentType,
+        jobId: dbJob.id,
         ...(cityRef ? { city: cityRef } : {}),
         ...(dbJob.campaignId ? { campaignId: dbJob.campaignId } : {}),
         ...(typeof slotSeed === "number" ? { rotationSeed: slotSeed } : {}),
@@ -959,6 +969,40 @@ async function processJobInterne(
           ...(selected.searchIntent ? { keywordIntent: selected.searchIntent } : {}),
           ...(intentOverridden ? { intentOverriddenTo: effectiveIntent } : {}),
         });
+      }
+      // F117 — vivier épuisé : plus aucun mot-clé et aucun sujet fourni. On arrête AVANT
+      // l'appel IA (le générateur inventerait son mot-clé, sujet peut-être déjà traité).
+      // Une panne de base ne passe pas pour un vivier vide : la sonde lève, reprise BullMQ.
+      const verdictVivier = await evaluerVivierEpuise({
+        contentType,
+        inputPayload,
+        motCleSelectionne: selected?.term ?? null,
+        regenerationQualite: improvementFeedback !== undefined,
+        sondeBase: async () => {
+          // F117b : la base a échoué pendant la sélection → on relance cette erreur
+          // (reprise BullMQ) même si la sonde, elle, répondrait maintenant.
+          if (erreurBaseSignalee) throw erreurBaseSelecteur;
+          return prisma.$queryRaw`SELECT 1`;
+        },
+      });
+      if (verdictVivier === "arreter") {
+        await logStep(
+          contentGenJobId,
+          "keyword_select",
+          "Plus de mot-clé disponible : arrêt avant génération, aucune dépense",
+          { vertical: campaignSector, exhausted: true },
+        );
+        if (motCleVerrouille) {
+          await releaseKeywordLock(motCleVerrouille, contentGenJobId).catch(() => undefined);
+        }
+        await ecrireSiProprietaire(contentGenJobId, jeton, {
+          status: "cancelled",
+          errorMessage: MESSAGE_VIVIER_EPUISE,
+          completedAt: new Date(),
+        });
+        // Un texte à corriger ne reste pas bloqué en `needs_edits` derrière un job annulé.
+        await rendreFicheSansEchec(contentGenJobId);
+        return;
       }
     }
 
@@ -1647,13 +1691,18 @@ async function processJobInterne(
             ...(dbJob.anchorRegionSlug ? { anchorRegionSlug: dbJob.anchorRegionSlug } : {}),
           });
     // Lot 10D : alt descriptif en français (éteint par défaut ; repli sur l'alt du fournisseur).
+    // F122 : actif PAR DÉFAUT quand l'alt du fournisseur est en anglais ; repli français sinon.
     const heroAlt = hero
-      ? await altImageDescriptif({
-          altActuel: hero.alt,
-          ...(output.title ? { titre: output.title } : {}),
-          jobId: contentGenJobId,
-          contentType,
-        })
+      ? altImagePourLocale(
+          await altImageDescriptif({
+            altActuel: hero.alt,
+            ...(output.title ? { titre: output.title } : {}),
+            jobId: contentGenJobId,
+            contentType,
+          }),
+          output.title || hero.alt,
+          "fr",
+        )
       : null;
     if (hero) {
       await logStep(contentGenJobId, "hero_image_assigned", `Hero image (${hero.source})`, {
@@ -1665,7 +1714,7 @@ async function processJobInterne(
       await logStep(
         contentGenJobId,
         "hero_image_pending",
-        "Pas de photo (charte v3.4) — Article.featuredImage reste vide, la page affiche l'illustration de sa rubrique",
+        "Pas de photo (aucune photo pertinente, ou photos coupées) — Article.featuredImage reste vide, la page affiche l'illustration de sa rubrique",
         { vertical: campaignSectorForHero ?? null },
       );
     }
@@ -2088,12 +2137,16 @@ async function processJobInterne(
     // poids. Une anomalie envoie en relecture avec le motif (libellé + détail de la barrière, donc
     // journal et file de relecture) ; jamais de refus. Seulement quand une hero était attendue
     // (mot-clé de recherche d'image), jamais sur les contenus déjà en ligne.
-    // Plus de photo posée par le générateur (charte v3.4) : l'absence d'image n'est plus un défaut.
-    // Si une hero existe quand même (circuit de retour arrière), elle est contrôlée.
+    // F122 : une photo Unsplash créditée est admise ; sans crédit, barrière. L'absence de photo
+    // n'est pas un défaut (illustration de rubrique).
     if (controleImageHeroActif() && hero) {
       try {
         const barriereImage = barriereImageHero(
-          await controlerImageHero({ image: hero?.url ?? null, origine: SITE_URL }),
+          await controlerImageHero({
+            image: hero?.url ?? null,
+            origine: SITE_URL,
+            credit: { nom: hero?.photographerName ?? null, url: hero?.photographerUrl ?? null },
+          }),
         );
         if (barriereImage) barrieresRelecture.push(barriereImage);
       } catch (e) {

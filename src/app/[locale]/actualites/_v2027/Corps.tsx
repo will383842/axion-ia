@@ -4,6 +4,9 @@ import { Faq } from "@/components/pages-2027/socle/Faq";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
+import { UnsplashCreditTexte } from "@/components/media/UnsplashCredit";
+import { altImagePourLocale } from "@/lib/image-alt-fr";
+import { estUrlPhotoUnsplash, photoAffichable } from "@/lib/images/photo-unsplash";
 import { buildCollectionPageJsonLd, SITE_URL } from "@/lib/seo";
 import {
   altIllustrationParCategorie,
@@ -27,7 +30,18 @@ import {
 import { brevesPubliees, type BreveListee } from "./donnees";
 
 function image(b: BreveListee): { src: string; alt: string; photo: boolean } {
-  if (b.featuredImage) return { src: b.featuredImage, alt: b.featuredImageAlt ?? "", photo: true };
+  // F122 : la photo si `featuredImage` existe et qu'elle est affichable (Unsplash : crédit complet),
+  // sinon l'illustration de rubrique.
+  if (
+    b.featuredImage &&
+    photoAffichable(b.featuredImage, { nom: b.photographerName, url: b.photographerUrl })
+  ) {
+    return {
+      src: b.featuredImage,
+      alt: altImagePourLocale(b.featuredImageAlt, b.title, "fr"),
+      photo: true,
+    };
+  }
   return {
     src: urlIllustrationArticle(b.categorySlug),
     alt: altIllustrationParCategorie(b.categorySlug),
@@ -37,12 +51,18 @@ function image(b: BreveListee): { src: string; alt: string; photo: boolean } {
 
 function Ligne({ b }: { b: BreveListee }) {
   return (
-    <p className="ac-src">
-      {b.sourceName ? <>Source : {b.sourceName} · </> : null}
-      {b.publishedAt ? (
-        <time dateTime={b.publishedAt.toISOString()}>{dateCourte(b.publishedAt)}</time>
+    <>
+      <p className="ac-src">
+        {b.sourceName ? <>Source : {b.sourceName} · </> : null}
+        {b.publishedAt ? (
+          <time dateTime={b.publishedAt.toISOString()}>{dateCourte(b.publishedAt)}</time>
+        ) : null}
+      </p>
+      {/* Carte déjà cliquable : crédit en texte simple, sans lien imbriqué. */}
+      {image(b).photo && estUrlPhotoUnsplash(b.featuredImage) ? (
+        <UnsplashCreditTexte photographerName={b.photographerName} className="ac-credit" />
       ) : null}
-    </p>
+    </>
   );
 }
 
