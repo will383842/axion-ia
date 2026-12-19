@@ -9,7 +9,7 @@ import { activerApercu, axeSansErreur, eteindreApercu, liensDuMain } from "./out
 const PAGES = [
   { chemin: "/fr/glossaire", h1: "Glossaire de l’IA en entreprise" },
   { chemin: "/fr/glossaire/agent", h1: "Agent IA : définition simple" },
-  { chemin: "/fr/ressources", h1: "Ressources IA gratuites pour les dirigeants" },
+  { chemin: "/fr/ressources", h1: "Ressources IA pour décider plus vite" },
   {
     chemin: "/fr/ressources/barometre-ia-tpe-pme-2027",
     h1: "Baromètre : l’IA dans les TPE et PME françaises",
