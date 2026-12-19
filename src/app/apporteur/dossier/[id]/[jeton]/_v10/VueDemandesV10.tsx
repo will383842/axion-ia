@@ -112,7 +112,9 @@ function CarteDemande({
     d.ligne.rappelPersonneAt === null &&
     d.ligne.rappelAxionAt === null &&
     etat.phase !== "termine" &&
-    !d.regimeOffre;
+    !d.regimeOffre &&
+    // Régime appel ou inconnu : ni « J'ai parlé » ni « J'ai essayé » (l'action les refuse aussi).
+    !d.ligne.regime;
   return (
     <li id={`demande-${d.id}`}>
       <Carte>

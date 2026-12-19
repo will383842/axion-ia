@@ -216,6 +216,7 @@ import {
   KEYWORD_LOCK_TTL_SEC,
 } from "@/server/content-gen/lib/keyword-lock";
 import { slugSujetDejaPris } from "@/server/content-gen/lib/sujet-deja-publie";
+import { MESSAGE_VIVIER_EPUISE, evaluerVivierEpuise } from "@/server/content-gen/lib/vivier-epuise";
 import { inscrirePlafondJob } from "@/server/content-gen/providers/plafond-job";
 import {
   JobAnnuleError,
@@ -932,6 +933,7 @@ async function processJobInterne(
       const selected = await selectKeywordRich({
         vertical: campaignSector,
         contentType,
+        jobId: dbJob.id,
         ...(cityRef ? { city: cityRef } : {}),
         ...(dbJob.campaignId ? { campaignId: dbJob.campaignId } : {}),
         ...(typeof slotSeed === "number" ? { rotationSeed: slotSeed } : {}),
@@ -959,6 +961,35 @@ async function processJobInterne(
           ...(selected.searchIntent ? { keywordIntent: selected.searchIntent } : {}),
           ...(intentOverridden ? { intentOverriddenTo: effectiveIntent } : {}),
         });
+      }
+      // F117 — vivier épuisé : plus aucun mot-clé et aucun sujet fourni. On arrête AVANT
+      // l'appel IA (le générateur inventerait son mot-clé, sujet peut-être déjà traité).
+      // Une panne de base ne passe pas pour un vivier vide : la sonde lève, reprise BullMQ.
+      const verdictVivier = await evaluerVivierEpuise({
+        contentType,
+        inputPayload,
+        motCleSelectionne: selected?.term ?? null,
+        regenerationQualite: improvementFeedback !== undefined,
+        sondeBase: () => prisma.$queryRaw`SELECT 1`,
+      });
+      if (verdictVivier === "arreter") {
+        await logStep(
+          contentGenJobId,
+          "keyword_select",
+          "Plus de mot-clé disponible : arrêt avant génération, aucune dépense",
+          { vertical: campaignSector, exhausted: true },
+        );
+        if (motCleVerrouille) {
+          await releaseKeywordLock(motCleVerrouille, contentGenJobId).catch(() => undefined);
+        }
+        await ecrireSiProprietaire(contentGenJobId, jeton, {
+          status: "cancelled",
+          errorMessage: MESSAGE_VIVIER_EPUISE,
+          completedAt: new Date(),
+        });
+        // Un texte à corriger ne reste pas bloqué en `needs_edits` derrière un job annulé.
+        await rendreFicheSansEchec(contentGenJobId);
+        return;
       }
     }
 
@@ -1739,6 +1770,7 @@ async function processJobInterne(
           intent: targetSearchIntent,
           bodyHtml: output.bodyHtml,
           citations: output.citations,
+          sujet: [output.title, resolvedKeyword].filter(Boolean).join(" "),
           ...(output.selectedExternalLinkIds
             ? { excludeLinkIds: output.selectedExternalLinkIds }
             : {}),

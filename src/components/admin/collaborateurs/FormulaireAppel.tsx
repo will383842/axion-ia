@@ -1,6 +1,7 @@
 "use client";
 // use-client: useActionState affiche le résultat renvoyé par l'action et garde la saisie après un refus.
 
+import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
 
 import type { EtatAppel } from "@/server/actions/equipe/appel-equipe";
@@ -64,6 +65,7 @@ export function FormulaireAppel({
   action,
   reessayer,
 }: Props) {
+  const router = useRouter();
   const [etat, envoyer, enCours] = useActionState(action, null);
   const [r, ro, ropt] = useActionState(reessayer, null);
   const [resultat, setResultat] = useState("parle");
@@ -97,6 +99,10 @@ export function FormulaireAppel({
   const parle = resultat === "parle";
   const sortie = r ?? etat;
   const code = etat && !etat.ok ? etat.code : "";
+  // Après un refus « conflit » : le journal affiché est relu ; la saisie reste dans le formulaire.
+  useEffect(() => {
+    if (code === "conflit") router.refresh();
+  }, [etat, code, router]);
   const invalide = (c: string) => code === c;
   useEffect(() => {
     if (code) document.getElementById(CIBLE[code] ?? "appel-erreur")?.focus();

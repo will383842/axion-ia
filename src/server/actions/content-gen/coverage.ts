@@ -136,6 +136,10 @@ export interface CampaignRow {
   readonly endDate: Date | null;
   readonly recurringSchedule: string | null;
   readonly completedReason: string | null;
+  /** Mode de villes (`global_queue` | `custom_subset`) : sert au libellé du périmètre. */
+  readonly villeScopeMode: string;
+  readonly nbVillesChoisies: number;
+  readonly nbVillesAncrees: number;
 }
 
 export interface CampaignDetail extends CampaignRow {
@@ -278,6 +282,9 @@ function toRow(r: {
   endDate: Date | null;
   recurringSchedule: string | null;
   completedReason: string | null;
+  villeScopeMode: string;
+  customVilleSlugs: ReadonlyArray<string>;
+  anchorVilleSlugs: ReadonlyArray<string>;
 }): CampaignRow {
   return {
     id: r.id,
@@ -301,6 +308,9 @@ function toRow(r: {
     endDate: r.endDate,
     recurringSchedule: r.recurringSchedule,
     completedReason: r.completedReason,
+    villeScopeMode: r.villeScopeMode,
+    nbVillesChoisies: r.customVilleSlugs.length,
+    nbVillesAncrees: r.anchorVilleSlugs.length,
   };
 }
 

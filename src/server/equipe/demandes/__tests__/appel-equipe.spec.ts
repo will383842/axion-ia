@@ -19,6 +19,7 @@ import {
   verifierEntree,
   CONTROLE_EN_EXAMEN,
   MESSAGE_OPPOSITION_ECHEC,
+  MESSAGES_REFUS,
   type Deps,
 } from "../appel-equipe";
 
@@ -42,7 +43,7 @@ interface Opts {
   demande?: boolean;
   derniere?: string | null;
   cleDejaVue?: boolean;
-  ancienne?: { demandeId: string; controle: string } | null;
+  ancienne?: { demandeId: string; controle: string; auteur?: string } | null;
   dejaRemplacee?: boolean;
   createErreur?: unknown;
   rappelAxionAt?: Date | null;
@@ -92,10 +93,10 @@ function monter(o: Opts = {}) {
       }),
       findUnique: vi.fn(async () =>
         o.ancienne === undefined
-          ? { id: L1, demandeId: D, controle: "coherent" }
+          ? { id: L1, demandeId: D, controle: "coherent", auteur: "societe" }
           : o.ancienne === null
             ? null
-            : { id: L1, ...o.ancienne },
+            : { id: L1, auteur: "societe", ...o.ancienne },
       ),
       create: vi.fn(async (a: { data: Record<string, unknown> }) => {
         if (o.createErreur) throw o.createErreur;
@@ -660,9 +661,30 @@ describe("corrigerLigne", () => {
         chemin,
       ),
     ).toMatchObject({
-      code: "saisie_invalide",
+      code: "correction_opposition",
+      message: MESSAGES_REFUS.correction_opposition,
     });
+    expect(m.ecritures).toEqual([]);
     expect(m.opposer).not.toHaveBeenCalled();
+  });
+
+  it("refuse la correction d'une ligne qui n'est pas de la société : rien n'est écrit", async () => {
+    const m = monter({ ancienne: { demandeId: D, controle: "coherent", auteur: "personne" } });
+    expect(await corrigerLigne(L1, parle(), m.deps, chemin)).toMatchObject({
+      code: "ligne_non_corrigeable",
+    });
+    expect(m.ecritures).toEqual([]);
+  });
+
+  it("cherche la dernière ligne parmi celles de la société seulement", async () => {
+    const m = monter({ derniere: L1 });
+    await corrigerLigne(L1, parle(), m.deps, chemin);
+    const appels = m.tx.teamMemberDemandeAppel.findFirst.mock.calls as unknown as {
+      where: Record<string, unknown>;
+      orderBy?: unknown;
+    }[][];
+    const derniere = appels.map((c) => c[0]!).find((a) => a.orderBy);
+    expect(derniere?.where).toMatchObject({ demandeId: D, auteur: "societe" });
   });
 });
 
