@@ -40,6 +40,10 @@ export function startSiteRouteDiscoveryWorker() {
       connection: getBullConnectionOrThrow(),
       concurrency: 1,
       lockDuration: 600_000,
+      // Un job répétable (cron) dont le verrou expire échappe à maxStalledCount et est rejoué
+      // sans fin (BullMQ, moveStalledJobsToWait). maxStartedAttempts le fait échouer AVANT
+      // d'appeler le traitement après 3 démarrages. File en `attempts: 1` : 3 suffit.
+      maxStartedAttempts: 3,
       removeOnComplete: { count: 50 },
       removeOnFail: { count: 200 },
     },

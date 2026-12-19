@@ -139,7 +139,17 @@ async function processArticles(
       indexationTier: tier,
       publishedAt: { lte: publishedBefore },
     },
-    include: { translations: { where: { locale: "fr" } } },
+    // `select` et non `include` : jusqu'à 1 000 articles × corps complets en mémoire
+    // faisaient mourir le worker. Seuls les champs lus plus bas sont demandés.
+    select: {
+      id: true,
+      isNews: true,
+      templateVariant: true,
+      indexationTier: true,
+      publishedAt: true,
+      promotedAt: true,
+      translations: { where: { locale: "fr" }, select: { slug: true } },
+    },
     take: MAX_BATCH_PER_RUN,
     orderBy: { publishedAt: "asc" },
   });
@@ -238,6 +248,10 @@ export function startTierLifecycleWorker(): Worker {
     connection: { url: redisUrl },
     concurrency: 1,
     lockDuration: 120_000,
+    // Un job répétable (cron) dont le verrou expire échappe à maxStalledCount et est rejoué
+    // sans fin (BullMQ, moveStalledJobsToWait). maxStartedAttempts le fait échouer AVANT
+    // d'appeler le traitement après 3 démarrages. File en `attempts: 1` : 3 suffit.
+    maxStartedAttempts: 3,
   });
   workerInstance.on("failed", (job, err) => {
     console.error(`[content-tier-lifecycle-worker] job ${job?.id} failed:`, err);
