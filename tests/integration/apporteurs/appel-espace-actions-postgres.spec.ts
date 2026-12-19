@@ -313,9 +313,11 @@ describe.skipIf(!jetable)("actions d'appel de l'espace sur Postgres réel", () =
     expect(await cliquer(A.noterEssaiAppel, essaiForm(p, d, 0, cle))).toBe(
       `${base(p, d)}?fait=deja&demande=${d}`,
     );
-    // autre clé avec l'ancien écran : conflit visible, rien d'écrit
+    // autre clé avec l'ancien écran, avant l'heure limite de départ : « trop tôt » (contrôlé avant la comparaison d'écran,
+    // pour dire à partir de quand un autre essai sera possible), rien d'écrit. Le « conflit » après l'heure limite
+    // est couvert par `appel-gestes-postgres.spec.ts`.
     expect(await cliquer(A.noterEssaiAppel, essaiForm(p, d, 0))).toBe(
-      `${base(p, d)}?refus=conflit&demande=${d}`,
+      `${base(p, d)}?refus=essai_trop_tot&demande=${d}`,
     );
     expect(await journal(d)).toHaveLength(1);
     // contact en double
