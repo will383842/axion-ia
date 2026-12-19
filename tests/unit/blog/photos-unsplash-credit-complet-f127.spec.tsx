@@ -27,6 +27,7 @@ vi.mock("@/server/content-gen/quality/controle-cas-io", () => ({
 }));
 
 import { ArticleCard } from "@/components/marketing/ArticleCard";
+import { CategoryArticleCard } from "@/components/blog/CategoryArticleCard";
 import { GET } from "@/app/sitemap-images-blog.xml/route";
 
 const PHOTO = "https://images.unsplash.com/photo-1523?ixid=1&w=1080&auto=format";
@@ -73,6 +74,32 @@ describe("liste des actualités : charge et transmet le lien du photographe", ()
   it("sélectionne featuredImagePhotographerUrl et le passe à la carte", () => {
     expect(s).toContain("featuredImagePhotographerUrl: true");
     expect(s).toMatch(/photographerUrl: item\.photographerUrl/);
+  });
+});
+
+describe("hub des guides et pages catégorie : le lien du photographe arrive à la carte", () => {
+  const lire = (f: string) => readFileSync(path.join(process.cwd(), f), "utf8");
+  it("guides : sans ce lien, toutes les photos du hub disparaîtraient", () => {
+    expect(lire("src/server/content-gen/guides/loader.ts")).toMatch(
+      /photographerUrl: a\.featuredImagePhotographerUrl/,
+    );
+    expect(lire("src/app/[locale]/guides/page.tsx")).toContain(
+      "photographerUrl: g.photographerUrl",
+    );
+  });
+  it("catégorie : carte à la une, liste et filtre", () => {
+    const page = lire("src/app/[locale]/blog/categorie/[slug]/page.tsx");
+    expect(page).toContain("photographerUrl={featured.photographerUrl ?? null}");
+    expect(page).toContain("photographerUrl: p.photographerUrl ?? null");
+    expect(lire("src/components/blog/CategoryArticlesFilter.tsx")).toContain(
+      "photographerUrl={p.photographerUrl ?? null}",
+    );
+  });
+  it("CategoryArticleCard : nom seul = illustration", () => {
+    const html = renderToStaticMarkup(
+      <CategoryArticleCard {...props} photographerName="Jane Doe" />,
+    );
+    expect(html).not.toContain("images.unsplash.com");
   });
 });
 
