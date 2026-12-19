@@ -91,6 +91,7 @@ export const TEXTES_APPEL = {
     indisponible: "Cela n'a pas été enregistré. Réessayez dans un instant.",
     debit: "Beaucoup de clics en peu de temps. Réessayez dans quelques minutes.",
     conflit: "Axion-IA.com regarde cette demande et vous répond.",
+    pageEnRetard: "Cette page n'était plus à jour. Vérifiez, puis recommencez si besoin.",
   },
 
   formulaires: {

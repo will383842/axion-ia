@@ -28,6 +28,11 @@ import {
   noticeEstDatee,
   type PageRelance,
 } from "@/server/equipe/demandes/a-relancer";
+import {
+  libelleRappelAnnonce,
+  lireRappelsSansSuite,
+  type PageRappelsSansSuite,
+} from "@/server/equipe/demandes/rappels-sans-suite";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 
 export const dynamic = "force-dynamic";
@@ -68,6 +73,13 @@ export default async function ARelancerPage({
     } catch {
       resultat = null;
     }
+  }
+  // Section voisine, lecture seule : indépendante de la liste et de ses filtres. Une panne de lecture le dit, rien de plus.
+  let rappels: PageRappelsSansSuite | null = null;
+  try {
+    rappels = await lireRappelsSansSuite(maintenant);
+  } catch {
+    rappels = null;
   }
   const avecFiltre = Object.keys(filtres).filter((k) => k !== "tests").length > 0;
   const lienListe = `${base}/collaborateurs/demandes/a-relancer`;
@@ -234,6 +246,44 @@ export default async function ARelancerPage({
           />
         </>
       )}
+
+      <section aria-labelledby="rappels-sans-nouvelles" className="mt-10">
+        <h2 id="rappels-sans-nouvelles" className="mb-2 text-lg font-semibold">
+          Rappels annoncés, sans nouvelles
+        </h2>
+        <p className="mb-3 text-sm">
+          Demandes où un rappel du client était annoncé, sans nouvelle ligne depuis plus de cinq
+          jours ouvrés. Plus ancien d&apos;abord.
+        </p>
+        {rappels === null ? (
+          <p role="alert">Cette liste n&apos;a pas pu être lue. Rechargez la page.</p>
+        ) : rappels.lignes.length === 0 ? (
+          <p>Aucun rappel en attente.</p>
+        ) : (
+          <>
+            <ul className="grid gap-3">
+              {rappels.lignes.map((r) => (
+                <li key={r.demandeId} className="rounded border p-4">
+                  <p className="text-base font-semibold">{r.entreprise}</p>
+                  <p className="mb-2 text-sm">{libelleRappelAnnonce(r)}</p>
+                  <Link
+                    className="underline"
+                    href={`${base}/collaborateurs/demandes/${r.demandeId}`}
+                    aria-label={`Ouvrir la fiche, ${r.entreprise}`}
+                  >
+                    Ouvrir la fiche
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            {rappels.plus ? (
+              <p role="status" className="mt-3 text-sm">
+                D&apos;autres rappels attendent : seuls les plus anciens sont affichés.
+              </p>
+            ) : null}
+          </>
+        )}
+      </section>
     </AdminPageShell>
   );
 }

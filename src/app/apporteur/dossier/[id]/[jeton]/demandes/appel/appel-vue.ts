@@ -298,9 +298,10 @@ export function bandeauResultat(r: ResultatCarte | undefined, v: VueAppel): Band
             ? alerte(texteEtatFerme(v.etat))
             : null;
         case "conflit":
-          return v.etat === "contact" && v.contact?.suite === "a_trancher"
-            ? alerte(TEXTES_APPEL.refus.conflit)
-            : null;
+          if (v.etat === "contact" && v.contact?.suite === "a_trancher")
+            return alerte(TEXTES_APPEL.refus.conflit);
+          // Hors contact : l'écran n'était plus à jour (autre onglet, autre appareil) ; rien n'a été écrit.
+          return ouvert ? alerte(TEXTES_APPEL.refus.pageEnRetard) : null;
         case "essai_trop_tot":
           return (v.essai === "premier_avant" || v.essai === "premier_apres") && v.finInitiale
             ? alerte(TEXTES_APPEL.refus.essaiTropTot(v.finInitiale))

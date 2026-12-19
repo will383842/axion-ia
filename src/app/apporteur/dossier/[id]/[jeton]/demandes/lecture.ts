@@ -44,6 +44,74 @@ type LigneAppelLue = {
   siretOrigine: string | null;
 };
 
+/**
+ * Pages en pause parmi celles des demandes lues : UNE requête. Même règle que `lireInformation` : aucune ligne ou table
+ * absente = active ; toute autre erreur = pause (jamais de coordonnées dans le doute).
+ */
+async function lirePausesAppel(
+  lignes: Array<{ memberId: string | null }>,
+): Promise<Set<string> | "toutes"> {
+  const ids = [...new Set(lignes.map((l) => l.memberId).filter((m): m is string => m !== null))];
+  if (ids.length === 0) return new Set();
+  try {
+    const rows = await prisma.teamMemberReglage.findMany({
+      where: { memberId: { in: ids }, information: "pause" },
+      select: { memberId: true },
+    });
+    return new Set(rows.map((r) => r.memberId));
+  } catch (e) {
+    const code = (e as { code?: unknown } | null)?.code;
+    return code === "P2021" || code === "P2022" ? new Set() : "toutes";
+  }
+}
+
+type LigneReservation = {
+  id: string;
+  presentationId: string | null;
+  appelContactId: string | null;
+};
+
+/**
+ * Fin réelle de la réservation après un contact noté : la ligne de réservation de la présentation liée à la demande, lue en
+ * UN lot pour toutes les demandes (jamais une requête par carte). Seule la présentation de cet apporteur compte, et seulement
+ * une réservation encore vivante. Rien de lisible, ou erreur de lecture : table vide, la carte garde son texte prudent.
+ */
+async function lireReservationsAppel(
+  lignes: LigneReservation[],
+  apporteurId: string,
+  maintenant: Date,
+): Promise<Map<string, Date>> {
+  const fins = new Map<string, Date>();
+  const candidates = lignes.filter((l) => l.appelContactId !== null && l.presentationId !== null);
+  if (candidates.length === 0) return fins;
+  try {
+    const ids = [...new Set(candidates.map((l) => l.presentationId as string))];
+    const [siennes, reservations] = await Promise.all([
+      prisma.presentationEntreprise.findMany({
+        where: { id: { in: ids }, apporteurId, statut: { in: ["reservee", "confirmee"] } },
+        select: { id: true },
+      }),
+      prisma.presentationReservation.findMany({
+        where: { presentationId: { in: ids }, echueAt: null },
+        select: { presentationId: true, reserveeJusquAt: true },
+      }),
+    ]);
+    const ok = new Set(siennes.map((p) => p.id));
+    const parPresentation = new Map<string, Date>();
+    for (const r of reservations) {
+      if (ok.has(r.presentationId) && r.reserveeJusquAt.getTime() > maintenant.getTime())
+        parPresentation.set(r.presentationId, r.reserveeJusquAt);
+    }
+    for (const l of candidates) {
+      const fin = parPresentation.get(l.presentationId as string);
+      if (fin) fins.set(l.id, fin);
+    }
+    return fins;
+  } catch {
+    return new Map();
+  }
+}
+
 /** Faits d'avant la prise (secteur, taille, département), par le SIREN. Doute ou erreur : aucun fait, jamais d'exception. */
 async function lireFaitsAppel(lignes: LigneAppelLue[]): Promise<Map<string, FaitsAppel>> {
   const faits = new Map<string, FaitsAppel>();
@@ -224,6 +292,7 @@ export async function lireDemandesPourEspace(
       appelProlongations: true,
       siretOrigine: true,
       siren: true,
+      presentationId: true,
       gardeJusquAt: true,
       promesseClientAt: true,
     },
@@ -233,6 +302,8 @@ export async function lireDemandesPourEspace(
   const faitsAppel = await lireFaitsAppel(appels);
   const essaisAppel = await lireTestsAppel(appels);
   const journalAppel = await lireJournalAppel(appels);
+  const pausesAppel = await lirePausesAppel(appels);
+  const reservationsAppel = await lireReservationsAppel(appels, apporteurId, maintenant);
 
   const avec = lignes.filter((l) => l.informe === "avec_coordonnees");
   const submissions = avec.length
@@ -351,6 +422,8 @@ export async function lireDemandesPourEspace(
         gardeJusquAt: l.gardeJusquAt,
         promesseClientAt: l.promesseClientAt,
         journal: journalAppel.get(l.id) ?? null,
+        reserveeJusqua: reservationsAppel.get(l.id) ?? null,
+        pause: pausesAppel === "toutes" ? true : l.memberId !== null && pausesAppel.has(l.memberId),
       },
       maintenant,
     );

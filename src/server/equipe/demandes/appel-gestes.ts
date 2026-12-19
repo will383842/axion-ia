@@ -24,10 +24,6 @@ import {
   REGIME_APPEL_V4,
   verrouillerDemande,
 } from "@/features/apporteurs-reseau/option-appel";
-import {
-  lireEtablissements,
-  memePerimetre,
-} from "@/features/apporteurs-reseau/etablissement-presentation";
 import { perimetreOccupe } from "@/features/apporteurs-reseau/occupation";
 import {
   ConflitSerialisationError,
@@ -40,7 +36,7 @@ import { prisma } from "@/lib/prisma";
 
 import { occupeeParUnAutre } from "./garde-occupation";
 import { preparerParoleAppel } from "./parole-appel";
-import { reserverPresentation } from "./appel-reservation";
+import { apporteurAutorise, controlerEtReserverContact } from "./controles-contact";
 import {
   apresContact,
   apresEssai,
@@ -229,33 +225,6 @@ async function lireSirenHorsTx(demandeId: string): Promise<string | null | undef
 type Apres = () => Promise<void>;
 
 /**
- * Contrôle d'apporteur commun à la prise, à l'essai et au contact : signé, non refusé, non résilié, non effacé, sans retrait
- * ouvert, et SIREN différent de celui de la demande (deux SIREN vides ne sont JAMAIS « le même »).
- * `sirenExige` : la PRISE exige un SIREN exploitable (pas de contrat actif sans lui) ; l'essai et le contact d'un client
- * déjà pris, non : un SIREN seulement devenu inactif bloque les nouvelles prises, pas la suite d'une prise déjà faite.
- */
-async function apporteurAutorise(
-  tx: Tx,
-  apporteurId: string,
-  sirenDemande: string | null,
-  sirenExige: boolean,
-): Promise<boolean> {
-  const a = await tx.apporteurReseau.findUnique({
-    where: { id: apporteurId },
-    select: { statut: true, siren: true, refuseAt: true, resilieAt: true, effaceLe: true },
-  });
-  if (!a || a.statut !== "signe" || a.refuseAt || a.resilieAt || a.effaceLe) return false;
-  const retrait = await tx.apporteurReseauRetrait.findUnique({
-    where: { apporteurId },
-    select: { remisLe: true },
-  });
-  if (retrait && !retrait.remisLe) return false;
-  const sirenApporteur = sirenNet(a.siren);
-  if (!sirenApporteur) return !sirenExige;
-  return !(sirenDemande !== null && sirenDemande === sirenApporteur);
-}
-
-/**
  * Cadre commun : verrou en première requête (il sérialise ; la relance rattrape l'instantané ancien), relecture du SIREN, `maintenant` relu à chaque relance, traduction des
  * erreurs. Rend le résultat ; les effets « après transaction » (traces, alertes) sont lancés ici une fois la transaction close.
  */
@@ -360,6 +329,16 @@ export async function prendreAppel(
       if (!d.gardeJusquAt || d.gardeJusquAt.getTime() <= maintenant.getTime())
         return refus("trop_tard");
       if (!d.promesseClientAt) return refus("non_prenable");
+      // Pause posée après l'arrivée de l'offre : la prise est refusée (relue ici, sous verrou, avec `tx`). Rien n'est écrit.
+      // Une demande déjà prise avant la pause est sortie plus haut (rejeu) et continue normalement. Une erreur de lecture
+      // fait échouer la transaction : dans le doute, pas de prise.
+      if (d.memberId) {
+        const reglage = await tx.teamMemberReglage.findUnique({
+          where: { memberId: d.memberId },
+          select: { information: true },
+        });
+        if (reglage?.information === "pause") return refus("non_prenable");
+      }
 
       const sirenDemande = sirenNet(d.siren);
       if (!(await apporteurAutorise(tx, e.apporteurId, sirenDemande, true)))
@@ -503,12 +482,14 @@ export async function noterEssaiAppel(
 
     const dejaFaits = d.appelProlongations ?? 0;
     if (dejaFaits >= ESSAIS_MAX) return refus("essais_epuises");
-    if (dejaFaits !== e.prolongationsVues) return refus("conflit"); // l'écran n'est plus à jour
     // 2e essai : strictement APRÈS l'heure limite de départ, comparée À LA MINUTE (l'heure déclarée est saisie sans secondes).
+    // Contrôlé AVANT la comparaison d'écran : un formulaire resté ouvert (écran plus à jour) apprend ainsi à partir de quand
+    // un autre essai sera possible, au lieu d'un « réessayez » inutile. Rien n'est écrit.
     if (dejaFaits === 1) {
       if (!d.gardeJusquAt) return refus("refus");
       if (minute(e.faitAt) <= minute(d.gardeJusquAt)) return refus("essai_trop_tot");
     }
+    if (dejaFaits !== e.prolongationsVues) return refus("conflit"); // l'écran n'est plus à jour
     // Apporteur toujours habilité (signé, sans retrait ni même SIREN) : avant toute prolongation.
     if (
       auteur === "apporteur" &&
@@ -572,31 +553,6 @@ export async function noterEssaiAppel(
 }
 
 // ───────────────────────── CONTACT ─────────────────────────
-
-/** Présentation de cet apporteur sur le même périmètre, déjà réservée ou suivie : on la lie, on n'en crée pas. */
-async function presentationExistante(
-  tx: Tx,
-  apporteurId: string,
-  siren: string,
-  siret: string,
-): Promise<string | null> {
-  const ps = await tx.presentationEntreprise.findMany({
-    where: { apporteurId, siren, statut: { in: ["reservee", "confirmee"] } },
-    select: { id: true },
-    orderBy: { recueAt: "asc" },
-  });
-  if (ps.length === 0) return null;
-  const etabs = await lireEtablissements(
-    ps.map((p) => p.id),
-    tx as never,
-  );
-  const moi = { siret, entreprise: false, exclus: [] as string[] };
-  for (const p of ps) {
-    const e = etabs.get(p.id);
-    if (e && memePerimetre(moi, e)) return p.id;
-  }
-  return null;
-}
 
 export async function noterContactAppel(
   e: EntreeContact,
@@ -689,41 +645,19 @@ export async function noterContactAppel(
     const siret = net(d.siret);
     // Une saisie de la Société ne réserve pas ; sans SIRET, aucune présentation (la Société cherche le SIRET).
     if (auteur === "apporteur" && siren && siret && !presentationId) {
-      // L'apporteur peut avoir changé depuis la prise (résilié, retrait…) : journal gardé, aucune présentation, l'équipe tranche.
-      const habilite = await apporteurAutorise(tx, e.apporteurId, siren, false);
-      const existante = habilite
-        ? await presentationExistante(tx, e.apporteurId, siren, siret)
-        : null;
-      if (!habilite) {
-        affectation = "a_trancher";
-        apporteurNonHabilite = true;
-      } else if (existante) {
-        presentationId = existante; // liée telle quelle : ses dates ne bougent pas
-        affectation = "gardee";
-      } else if (
-        (await perimetreOccupe(tx as never, { siren, siret, entreprise: false }, maintenant, {
-          saufApporteurId: e.apporteurId,
-          saufDemandeId: d.id,
-        })) ||
-        (await occupeeParUnAutre(tx as never, {
-          siren,
-          siret,
-          apporteurId: e.apporteurId,
-          maintenant,
-        }))
-      ) {
-        occupeeEntreTemps = true; // journal gardé, pas de réservation
-        affectation = "a_trancher";
-      } else {
-        presentationId = await reserverPresentation(
-          tx,
-          { submissionId: d.submissionId, siret },
-          siren,
-          e.apporteurId,
-          maintenant,
-        );
-        affectation = "gardee";
-      }
+      const issue = await controlerEtReserverContact(tx, {
+        apporteurId: e.apporteurId,
+        demandeId: d.id,
+        submissionId: d.submissionId,
+        siren,
+        siret,
+        declareAt: maintenant,
+        maintenant,
+      });
+      presentationId = issue.presentationId;
+      affectation = issue.affectation;
+      apporteurNonHabilite = issue.motif === "non_habilite";
+      occupeeEntreTemps = issue.motif === "occupee"; // journal gardé, pas de réservation
     }
 
     const n = await tx.teamMemberDemande.updateMany({

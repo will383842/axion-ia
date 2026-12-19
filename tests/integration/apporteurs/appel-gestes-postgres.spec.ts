@@ -39,6 +39,7 @@ describe.skipIf(!jetable)("gestes d'appel sur Postgres réel", () => {
   const SIREN_APP = "552100554";
   const apporteurs: string[] = [];
   const demandes: string[] = [];
+  const pages: string[] = [];
   const presentations: string[] = [];
   let sirenSuivant = 100_000_000;
 
@@ -77,6 +78,7 @@ describe.skipIf(!jetable)("gestes d'appel sur Postgres réel", () => {
     prolongations?: number | null;
     repriseAt?: Date | null;
     regime?: string | null;
+    memberId?: string;
   }) {
     const id = randomUUID();
     demandes.push(id);
@@ -84,7 +86,7 @@ describe.skipIf(!jetable)("gestes d'appel sur Postgres réel", () => {
       data: {
         id,
         submissionId: randomUUID(),
-        memberId: randomUUID(),
+        memberId: o.memberId ?? randomUUID(),
         informe: TAG,
         apporteurId: o.apporteurId,
         siren: o.siren,
@@ -176,6 +178,7 @@ describe.skipIf(!jetable)("gestes d'appel sur Postgres réel", () => {
     await prisma.presentationEtablissement.deleteMany({ where: { presentationId: { in: ids } } });
     await prisma.presentationEntreprise.deleteMany({ where: { id: { in: ids } } });
     await prisma.teamMemberDemande.deleteMany({ where: { informe: TAG } });
+    await prisma.teamMemberReglage.deleteMany({ where: { memberId: { in: pages } } });
     await prisma.apporteurReseauRetrait.deleteMany({ where: { apporteurId: { in: apporteurs } } });
     await prisma.apporteurReseau.deleteMany({ where: { id: { in: apporteurs } } });
     await prisma.$disconnect();
@@ -1027,5 +1030,106 @@ describe.skipIf(!jetable)("gestes d'appel sur Postgres réel", () => {
     const i4 = await semerOption(sansSiren, s4, `${s4}00011`);
     expect((await moteur(maintenant).noterEssai(essai(i4, sansSiren))).ok).toBe(true);
     expect((await lire(i4)).appelProlongations).toBe(1);
+  });
+
+  // ─────────────── PAUSE POSÉE APRÈS L'OFFRE ───────────────
+
+  async function poserPause(memberId: string) {
+    pages.push(memberId);
+    await prisma.teamMemberReglage.create({
+      data: {
+        memberId,
+        information: "pause",
+        motif: "demande_collaborateur",
+        depuisAt: T0,
+        parId: TAG,
+      },
+    });
+  }
+
+  it("prise : la page est en pause depuis l'arrivée de l'offre → refusée, rien d'écrit, aucune trace de prolongation", async () => {
+    const app = await semerApporteur();
+    const s = nouveauSiren();
+    const memberId = randomUUID();
+    const id = await semerDemande({ apporteurId: app, siren: s, siret: `${s}00011`, memberId });
+    await poserPause(memberId);
+    expect(await moteur(T0).prendre({ demandeId: id, apporteurId: app })).toEqual({
+      ok: false,
+      code: "non_prenable",
+    });
+    const d = await lire(id);
+    expect(d).toMatchObject({
+      appelEtat: null,
+      appelPrisAt: null,
+      appelJusquAt: null,
+      appelProlongations: null,
+    });
+    expect(d.gardeJusquAt?.toISOString()).toBe(GARDE.toISOString());
+    expect(await journal(id)).toHaveLength(0);
+    // La reprise de la pause ne rouvre rien d'elle-même, mais la prise redevient possible tant que l'offre vit.
+    await prisma.teamMemberReglage.update({ where: { memberId }, data: { information: "active" } });
+    expect((await moteur(T0).prendre({ demandeId: id, apporteurId: app })).ok).toBe(true);
+  });
+
+  it("prise : une demande DÉJÀ prise avant la pause continue normalement (rejeu, essai, contact)", async () => {
+    const app = await semerApporteur();
+    const s = nouveauSiren();
+    const memberId = randomUUID();
+    const id = await semerDemande({ apporteurId: app, siren: s, siret: `${s}00011`, memberId });
+    expect((await moteur(T0).prendre({ demandeId: id, apporteurId: app })).ok).toBe(true);
+    await poserPause(memberId);
+    expect(
+      await moteur(new Date(T0.getTime() + 60_000)).prendre({ demandeId: id, apporteurId: app }),
+    ).toEqual({
+      ok: true,
+      fait: "pris",
+      deja: true,
+    });
+    expect((await moteur(new Date("2026-12-21T10:45:00Z")).noterEssai(essai(id, app))).ok).toBe(
+      true,
+    );
+    expect((await lire(id)).appelProlongations).toBe(1);
+  });
+
+  it("prise : à l'heure limite, la pause ne change rien (trop_tard comme avant)", async () => {
+    const app = await semerApporteur();
+    const s = nouveauSiren();
+    const memberId = randomUUID();
+    const id = await semerDemande({ apporteurId: app, siren: s, siret: `${s}00011`, memberId });
+    await poserPause(memberId);
+    expect(await moteur(GARDE).prendre({ demandeId: id, apporteurId: app })).toEqual({
+      ok: false,
+      code: "trop_tard",
+    });
+  });
+
+  // ─────────────── FORMULAIRE D'ESSAI RESTÉ OUVERT ───────────────
+
+  it("essai : formulaire resté ouvert (écran 0, base 1) avec une heure ≤ limite de départ → « essai_trop_tot », rien d'écrit", async () => {
+    const app = await semerApporteur();
+    const s = nouveauSiren();
+    const id = await semerOption(app, s, `${s}00011`);
+    expect((await moteur(new Date("2026-12-21T10:45:00Z")).noterEssai(essai(id, app))).ok).toBe(
+      true,
+    );
+    const avant = await lire(id);
+    const lignesAvant = (await journal(id)).length;
+    const tard = new Date(GARDE.getTime() + 5 * 60_000);
+    for (const faitAt of [new Date("2026-12-21T10:50:00Z"), GARDE]) {
+      expect(await moteur(tard).noterEssai(essai(id, app, { vues: 0, faitAt }))).toEqual({
+        ok: false,
+        code: "essai_trop_tot",
+      });
+    }
+    const apres = await lire(id);
+    expect(apres.appelProlongations).toBe(1);
+    expect(apres.appelJusquAt?.toISOString()).toBe(avant.appelJusquAt?.toISOString());
+    expect((await journal(id)).length).toBe(lignesAvant);
+    // Heure après la limite mais écran toujours périmé : le vrai « conflit », sans rien écrire.
+    expect(await moteur(tard).noterEssai(essai(id, app, { vues: 0, faitAt: tard }))).toEqual({
+      ok: false,
+      code: "conflit",
+    });
+    expect((await journal(id)).length).toBe(lignesAvant);
   });
 });

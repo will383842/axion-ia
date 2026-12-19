@@ -1,8 +1,8 @@
 /**
  * L'équipe note un appel au client : écriture d'UNE ligne du journal des appels (`team_member_demande_appels`).
  *
- * Fichier NON BRANCHÉ à une page. Ordre fixe, tenu par `enregistrerAppel` et `corrigerLigne` :
- *   1. session et rôle (administrateur) ; 2. interrupteur relu (éteint par défaut, injecté) ; 3. validation ;
+ * Branché sur la fiche de la demande en console (bloc « Appel »), derrière l'interrupteur `equipe.console_appels`. Ordre fixe, tenu par `enregistrerAppel` et `corrigerLigne` :
+ *   1. session et rôle (administrateur) ; 2. interrupteur relu (`equipe.console_appels`, éteint par défaut, injecté) ; 3. validation ;
  *   4. transaction (verrou de la demande, conflit, double envoi, écriture) ; 5. trace sans donnée personnelle ;
  *   6. opposition (APRÈS la transaction) ; 7. rafraîchissement (injecté).
  *
@@ -16,6 +16,7 @@ import { randomUUID } from "node:crypto";
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { enregistrerOppositionPourAdresse } from "@/server/email/opposition";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { ParoleAppelTropLongue, preparerParolesAppel } from "./parole-appel";
 
 export const MAX_RESUME = 500;
@@ -166,7 +167,7 @@ interface LigneLue {
 
 export interface Deps {
   readonly session: () => Promise<Session | null>;
-  /** Éteint par défaut : `equipe.console_appels` n'existe pas encore dans la base de code. */
+  /** `equipe.console_appels` : éteint par défaut, et éteint aussi si la lecture échoue. */
   readonly interrupteur: () => Promise<boolean>;
   readonly db: DbAppel;
   readonly opposer: (adresse: string) => Promise<{ ok: boolean }>;
@@ -176,11 +177,20 @@ export interface Deps {
 
 export const interrupteurEteint = async (): Promise<boolean> => false;
 
+/** Lit l'interrupteur de la console des appels ; une erreur de lecture vaut « éteint ». */
+export const interrupteurConsoleAppels = async (): Promise<boolean> => {
+  try {
+    return (await interrupteurEquipeActif(CLES_EQUIPE.consoleAppels)) === true;
+  } catch {
+    return false;
+  }
+};
+
 export function depsParDefaut(
   extra: Pick<Deps, "session" | "revalider"> & Partial<Pick<Deps, "interrupteur">>,
 ): Deps {
   return {
-    interrupteur: interrupteurEteint,
+    interrupteur: interrupteurConsoleAppels,
     db: prisma as unknown as DbAppel,
     opposer: (a) => enregistrerOppositionPourAdresse(a),
     maintenant: () => new Date(),
