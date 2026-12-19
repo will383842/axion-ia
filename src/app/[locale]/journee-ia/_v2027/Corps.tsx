@@ -107,7 +107,7 @@ function Fleche() {
 function Reponse({ q }: { q: QuestionJournee }) {
   let morceaux: ReactNode[] = [q.r];
   for (const l of q.liens ?? []) {
-    morceaux = morceaux.flatMap((m, i) => {
+    morceaux = morceaux.flatMap((m, i): ReactNode[] => {
       if (typeof m !== "string" || !m.includes(l.texte)) return [m];
       const [avant, ...reste] = m.split(l.texte);
       const lien = l.externe ? (

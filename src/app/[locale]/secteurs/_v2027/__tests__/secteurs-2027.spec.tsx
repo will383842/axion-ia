@@ -97,7 +97,7 @@ describe("source du texte", () => {
     expect(contenu.SECTEURS_2027.map((s) => s.label)).toEqual(CLIENT_SECTORS.map((s) => s.labelFr));
   });
 
-  it("chaque secteur : cinq tâches variées, trois questions, titre ≤ 52 caractères, photo et crédit", () => {
+  it("chaque secteur : cinq tâches variées, trois questions, titre ≤ 52 caractères, illustration (SVG) et texte alternatif", () => {
     for (const s of contenu.SECTEURS_2027) {
       expect(s.taches, s.slug).toHaveLength(5);
       expect(new Set(s.taches.map((t) => t.titre)).size, s.slug).toBe(5);
@@ -105,11 +105,12 @@ describe("source du texte", () => {
       expect(s.titreMeta.length, s.slug).toBeLessThanOrEqual(52 + " · Axion-IA.com".length);
       expect(s.titreMeta, s.slug).toMatch(/ · Axion-IA\.com$/);
       expect(s.alt.length, s.slug).toBeGreaterThan(10);
-      expect(s.credit.href, s.slug).toMatch(/^https:\/\/unsplash\.com\//);
       for (const t of s.taches) expect(`${t.titre} ${t.avant} ${t.apres}`).not.toMatch(/\d/);
-      for (const t of [96, 640, 1200])
+      for (const v of ["hero", "hero-mobile", "vignette"])
         expect(
-          existsSync(resolve(SECTEURS, `../../../../public/refonte/secteurs/${s.slug}-${t}.webp`)),
+          existsSync(
+            resolve(SECTEURS, `../../../../public/illustrations/secteurs/${s.slug}-${v}.svg`),
+          ),
         ).toBe(true);
     }
   });
@@ -215,7 +216,8 @@ describe("pages rendues", () => {
     for (const { s, html } of fiches) {
       expect(html, s.slug).toContain(`alt="${s.alt}"`);
       expect(html, s.slug).toMatch(/width="1200"[^>]*height="750"/);
-      expect(html, s.slug).toContain(s.credit.href.replace(/&/g, "&amp;"));
+      expect(html, s.slug).not.toMatch(/unsplash/i);
+      expect(html, s.slug).toContain(`/illustrations/secteurs/${s.slug}-hero.svg`);
     }
     for (const img of hub.match(/<img[^>]*>/g) ?? []) {
       expect(img).toMatch(/width="\d+"/);
@@ -233,6 +235,37 @@ describe("pages rendues", () => {
       ).not.toContain("<script");
       expect(html, nom).toContain('data-refonte="2027"');
       expect(html, nom).toContain("/refonte/pages/secteurs.css");
+    }
+  });
+});
+
+describe("conformité à la maquette du 19/12", () => {
+  const ordre = (html: string, ids: string[]) => ids.map((i) => html.indexOf(`id="${i}"`));
+  it("fiche secteur : tâches, avant-après, vos mots ; titre « Le vocabulaire du … tel quel »", () => {
+    for (const { s, html } of fiches) {
+      const [t, ap, m] = ordre(html, ["taches", "avant-apres", "vos-mots"]);
+      expect(t, s.slug).toBeGreaterThan(-1);
+      expect(t, s.slug).toBeLessThan(ap!);
+      expect(ap, s.slug).toBeLessThan(m!);
+      expect(texteGarde(html), s.slug).toMatch(
+        /Le vocabulaire (?:du|de la|de l’|des) .*, tel quel/,
+      );
+    }
+  });
+  it("fiche activité : « Un exemple, avant et après » entre tâches et lexique", () => {
+    for (const { s, a, html } of activites) {
+      const [t, ap, l] = ordre(html, ["taches", "avant-apres", "lexique"]);
+      expect(ap, `${s.slug}/${a.slug}`).toBeGreaterThan(t!);
+      expect(ap, `${s.slug}/${a.slug}`).toBeLessThan(l!);
+      expect(texteGarde(html)).toContain("Un exemple, avant et après");
+    }
+  });
+  it("titre final de maquette, signature « Qui est derrière », aucun crédit Unsplash", () => {
+    for (const { nom, html } of toutes) {
+      expect(texteGarde(html), nom).toContain("Des heures rendues dans votre métier ? Parlons-en.");
+      expect(texteGarde(html), nom).toContain("sous la responsabilité de Williams Jullin");
+      expect(html, nom).toContain('href="/fr/equipe/williams"');
+      expect(html, nom).not.toMatch(/unsplash|Crédits photos/i);
     }
   });
 });
@@ -275,5 +308,14 @@ describe("interrupteur et poids", () => {
     ].map((m) => (m[2] === "rem" ? Number(m[1]) * 16 : Number(m[1])));
     expect(tailles.length).toBeGreaterThan(20);
     for (const px of tailles) expect(px).toBeGreaterThanOrEqual(16);
+  });
+});
+
+describe("pastille du secteur : les sigles gardent leurs majuscules", () => {
+  it("minusculeSauSigles", async () => {
+    const { minusculeSauSigles } = await import("../CorpsActivite");
+    expect(minusculeSauSigles("BTP & immobilier")).toBe("BTP & immobilier");
+    expect(minusculeSauSigles("RH & recrutement")).toBe("RH & recrutement");
+    expect(minusculeSauSigles("Santé et Social")).toBe("santé et social");
   });
 });

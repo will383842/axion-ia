@@ -13,10 +13,11 @@ import { Titre } from "@/components/pages-2027/socle/Titre";
 import {
   ActionsHeros,
   AppelFinal,
+  AvantApres,
   CarteTache,
-  Credits,
   Feuille,
   Lexique,
+  MiseAJour,
   OffreJournee,
   Photo,
   LienFleche,
@@ -26,13 +27,24 @@ import { ACTIVITES_2027, secteurParSlug, activiteParSlug } from "./contenu-2027"
 import { Icone } from "./icones";
 import Link from "next/link";
 
+/** Met en minuscules sauf les sigles (« BTP & immobilier », « RH & recrutement »). */
+export const minusculeSauSigles = (t: string): string =>
+  t.replace(/[\p{L}\p{N}'’-]+/gu, (m) =>
+    m.length > 1 && m === m.toUpperCase() ? m : m.toLowerCase(),
+  );
+
 /** Première phrase de la réponse directe du secteur. */
 const premierePhrase = (t: string): string => t.split(/(?<=\.)\s/)[0] ?? t;
+
+/** Formations IA en santé : illustration propre (BRANCHEMENT.md § 2), les autres activités gardent celle du secteur. */
+const ALT_FORMATION_SANTE =
+  "Formation à l’IA pour une équipe soignante : un formateur en blouse montre un schéma au tableau, les stagiaires en tenue de soin suivent sur leurs ordinateurs.";
 
 export function CorpsActivite2027({ secteur, activite }: { secteur: string; activite: string }) {
   const s = secteurParSlug(secteur);
   const a = activiteParSlug(activite);
   if (!s || !a) return null;
+  const formation = s.slug === "sante_medecine" && a.slug === "interventions-formations";
   const autres = ACTIVITES_2027.filter((x) => x.slug !== a.slug);
   const fil = [
     { nom: "Accueil", href: "/" },
@@ -44,15 +56,15 @@ export function CorpsActivite2027({ secteur, activite }: { secteur: string; acti
     <CadrePage2027 cle="secteur-activite">
       <Feuille />
       <div className="sc-pg">
-        <Section fond="mocha" etiquette="hero-heading">
-          <div className="sc-hero sombre">
+        <Section fond="peche" etiquette="hero-heading">
+          <div className="sc-hero">
             <div>
               <FilAriane items={fil} />
               <span className="sc-pastille">
                 <span className="pp">
                   <Icone id={a.pic} />
                 </span>
-                {s.label} · {a.nom}
+                Pour le secteur {minusculeSauSigles(s.label)}
               </span>
               <Titre niveau={1} id="hero-heading" texte={`${a.nom} : ${s.label}`} />
               <p className="sc-bref" data-en-bref>
@@ -64,13 +76,12 @@ export function CorpsActivite2027({ secteur, activite }: { secteur: string; acti
               />
             </div>
             <figure className="sc-ph">
-              <Photo slug={s.slug} taille={1200} alt={s.alt} priorite />
-              <figcaption>
-                Photo d’illustration :{" "}
-                <a href={s.credit.href} rel="nofollow noopener" target="_blank">
-                  {s.credit.nom}, Unsplash
-                </a>
-              </figcaption>
+              <Photo
+                slug={formation ? "sante_formation" : s.slug}
+                taille={1200}
+                alt={formation ? ALT_FORMATION_SANTE : s.alt}
+                priorite
+              />
             </figure>
           </div>
         </Section>
@@ -99,7 +110,13 @@ export function CorpsActivite2027({ secteur, activite }: { secteur: string; acti
           </div>
         </Section>
 
-        <Section fond="sable" id="lexique" etiquette="t-l">
+        <Section fond="sable" id="avant-apres" etiquette="t-ap">
+          <Titre niveau={2} id="t-ap" texte={{ avant: "Un exemple, avant et ", accent: "après" }} />
+          <p className="sc-nul">Exemple type, pour illustrer : aucune donnée réelle.</p>
+          <AvantApres avant={s.avant} apres={s.apres} />
+        </Section>
+
+        <Section id="lexique" etiquette="t-l">
           <Titre niveau={2} id="t-l" texte={{ avant: "Vos mots, ", accent: "pas du jargon" }} />
           <Lexique mots={s.lexique} />
         </Section>
@@ -136,10 +153,10 @@ export function CorpsActivite2027({ secteur, activite }: { secteur: string; acti
           <p className="sc-nul">
             <LienFleche href={`/secteurs/${s.slug}`}>← {s.label}</LienFleche>
           </p>
+          <MiseAJour />
         </Section>
 
         <AppelFinal depuis={`secteur-${s.slug}-${a.slug}-final`} />
-        <Credits secteurs={[s]} />
       </div>
     </CadrePage2027>
   );
