@@ -23,6 +23,7 @@ import type {
   ServiceSector,
 } from "../../../../prisma/generated/client";
 import { logActivity } from "@/server/content-gen/shared/activity-log";
+import { rendreFichesDesJobsAnnules } from "@/server/content-gen/quality/demande-humaine-io";
 // Fix 2026-08-15 (audit e2e) — options par défaut partagées des files content-gen.
 import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options";
 import { BANNED_FROM_EDITORIAL_MIX } from "@/server/content-gen/shared/editorial-mix-rules";
@@ -835,6 +836,8 @@ export async function cancelCampaign(
       },
     });
     cancelledJobs = count;
+    // Les fiches `needs_edits` de ces jobs reviennent à la relecture (approved/rejected inchangées).
+    if (count > 0) await rendreFichesDesJobsAnnules(jobsToCancel.map((j) => j.id));
   }
 
   // 3. Purge les BullMQ jobs waiting/delayed correspondants (best-effort).

@@ -42,15 +42,18 @@ const h = vi.hoisted(() => {
     appliquer(a.data);
     return {};
   });
-  return { etat, updateMany, update };
+  const ficheUpdateMany = vi.fn(async (_a: unknown) => ({ count: 0 }));
+  return { etat, updateMany, update, ficheUpdateMany };
 });
 
-vi.mock("@/lib/prisma", () => ({
-  prisma: {
+vi.mock("@/lib/prisma", () => {
+  const prisma: Record<string, unknown> = {
     contentGenJob: { updateMany: h.updateMany, update: h.update },
-    reviewQueue: { updateMany: vi.fn(async () => ({ count: 0 })) },
-  },
-}));
+    reviewQueue: { updateMany: h.ficheUpdateMany },
+  };
+  prisma["$transaction"] = async (fn: (tx: unknown) => unknown) => fn(prisma);
+  return { prisma };
+});
 vi.mock("@/server/content-gen/queue/effacer-brouillon", () => ({
   effacerBrouillon: vi.fn(async () => undefined),
   MARQUEUR_GENERATION_TERMINEE: "x",
@@ -83,6 +86,22 @@ describe("closeStuckJob", () => {
     const { queue } = fileVide();
     expect(await closeStuckJob(queue, "job-1", CLOTURE)).toBe(true);
     expect(h.etat.ligne).toMatchObject({ status: "failed", errorMessage: "motif", costUsd: 0.42 });
+  });
+
+  it("job clos : la fiche `needs_edits` revient à la relecture", async () => {
+    const { queue } = fileVide();
+    await closeStuckJob(queue, "job-1", CLOTURE);
+    expect(h.ficheUpdateMany).toHaveBeenCalledWith({
+      where: { jobId: "job-1", status: "needs_edits" },
+      data: { status: "pending", reviewedBy: null, reviewedAt: null },
+    });
+  });
+
+  it("job déjà publié (count 0) : la fiche n'est pas touchée", async () => {
+    h.etat.ligne.status = "published";
+    const { queue } = fileVide();
+    await closeStuckJob(queue, "job-1", CLOTURE);
+    expect(h.ficheUpdateMany).not.toHaveBeenCalled();
   });
 
   it.each(["published", "cancelled", "needs_review", "approved"])(
