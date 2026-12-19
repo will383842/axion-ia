@@ -470,7 +470,7 @@ async function createJobForSlot(opts: {
 /**
  * Résout la liste de villes pour une campagne :
  *  - custom_subset → customVilleSlugs (ou anchorVilleSlugs en fallback)
- *  - global_queue  → top-200 de CityGenerationOrder (pinned d'abord, puis rank)
+ *  - global_queue  → aucune ville (plus de top-200 automatique de CityGenerationOrder)
  *  - (héritage)    → anchorVilleSlugs de la campagne
  */
 async function resolveVilleAnchors(campaign: {
@@ -485,8 +485,7 @@ async function resolveVilleAnchors(campaign: {
   const radiusKm = campaign.villeSurroundingRadiusKm ?? null;
 
   // Listes de villes EXPLICITES (custom_subset / anchors) → on peut étendre aux
-  // alentours (axe 6). La file globale top-200 n'est PAS étendue (déjà large +
-  // explosion combinatoire). « ville & alentours » = choisir des villes précises.
+  // alentours (axe 6). « ville & alentours » = choisir des villes précises.
   if (campaign.villeScopeMode === "custom_subset") {
     const base =
       campaign.customVilleSlugs.length > 0 ? campaign.customVilleSlugs : campaign.anchorVilleSlugs;
@@ -495,14 +494,11 @@ async function resolveVilleAnchors(campaign: {
   if (campaign.anchorVilleSlugs.length > 0) {
     return expandVilleAnchors(campaign.anchorVilleSlugs, surroundingMode, radiusKm);
   }
-  if (campaign.scope === "ville" || campaign.scope === "multi" || campaign.scope === "national") {
-    const rows = await prisma.cityGenerationOrder.findMany({
-      orderBy: [{ pinned: "desc" }, { rank: "asc" }],
-      take: 200,
-      select: { villeSlug: true },
-    });
-    return rows.map((r) => r.villeSlug);
-  }
+  // Sans ville choisie (global_queue, ou héritage sans ancres) : AUCUNE ville.
+  // Avant, une campagne ville/multi/national prenait d'office les 200 plus
+  // grandes villes, d'où le même article recopié ville par ville. Une liste vide
+  // donne un article national sans ville (anchorVilleSlug nul) ; le séquentiel
+  // retombe sur le mode parallèle (voir processSequentialCampaign).
   return [];
 }
 

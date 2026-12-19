@@ -692,7 +692,7 @@ export function CampaignWizardV2({
                   checked={state.villeScopeMode === "global_queue"}
                   onChange={() => update("villeScopeMode", "global_queue")}
                 />
-                Toutes les villes (file globale, ordre « Ordre de génération »)
+                Aucune ville précise (articles nationaux, sans ville)
               </label>
               <label className="flex items-center gap-2">
                 <input
@@ -1027,7 +1027,7 @@ export function CampaignWizardV2({
               </dt>
               <dd className="font-semibold">
                 {state.villeScopeMode === "global_queue"
-                  ? "Toutes les villes"
+                  ? "Aucune ville précise (articles nationaux)"
                   : `Sélection (${state.customVilleSlugs.length})`}
               </dd>
             </div>
