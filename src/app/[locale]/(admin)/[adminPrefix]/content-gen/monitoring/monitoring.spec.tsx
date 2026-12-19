@@ -59,6 +59,8 @@ describe("BlocTachesDeFond", () => {
             heapLimit: 1,
             cgCourant: 900 * 1048576,
             cgMax: 1024 * 1048576,
+            cgBrut: false,
+            oomKill: null,
             files: [],
           },
           redemarrages: [

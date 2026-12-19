@@ -12,20 +12,38 @@ export interface DonneesTachesDeFond {
   redemarrages: Redemarrage[];
 }
 
+function formatDuree(s: number | null | undefined): string | null {
+  if (s === null || s === undefined || !Number.isFinite(s)) return null;
+  return s < 60 ? `${s} s` : `${Math.round(s / 60)} min`;
+}
+
 const EXPLICATIONS: Record<TypeVerdict, string> = {
-  "tas-plein": "La mémoire de travail du programme s'est remplie : il s'est arrêté.",
+  "tas-plein": "La mémoire de travail du programme était presque pleine à la dernière mesure.",
   "sortie-code": "Le programme s'est arrêté de lui-même.",
   "erreur-non-geree": "Une erreur imprévue a arrêté le programme.",
   "tue-memoire-haute": "Arrêté brutalement, sans message ; la mémoire était presque pleine.",
-  "tue-memoire-basse": "Arrêté brutalement, sans message ; la mémoire n'était pas en cause.",
+  "tue-memoire-basse": "Arrêté brutalement, sans message ; mémoire basse à la dernière mesure.",
   sigterm: "Arrêt demandé (mise en ligne ou redémarrage voulu).",
+  sigint: "Arrêt demandé (interruption manuelle).",
+  "oom-prouve":
+    "Le système a arrêté le programme faute de mémoire (compteur du conteneur en hausse).",
+  "nouveau-conteneur": "Nouveau conteneur lors d'une mise en ligne : aucune panne constatée.",
   "premier-demarrage": "Premier démarrage : aucune trace avant.",
 };
 
-export function expliquerVerdict(r: Pick<Redemarrage, "type" | "detail">): string {
+export function expliquerVerdict(
+  r: Pick<Redemarrage, "type" | "detail"> & { ageTraceS?: number | null },
+): string {
   const base = EXPLICATIONS[r.type] ?? "Cause inconnue.";
   if (r.type === "sortie-code" && r.detail) return `${base} Code ${r.detail}.`;
   if (r.type === "erreur-non-geree" && r.detail) return `${base} Type : ${r.detail}.`;
+  const duree = formatDuree(r.ageTraceS);
+  if (r.type === "tue-memoire-basse") {
+    return `${base.replace(/\.$/, "")}${duree ? `, ${duree} avant le redémarrage` : ""} ; un pic soudain reste possible.`;
+  }
+  if ((r.type === "tue-memoire-haute" || r.type === "tas-plein") && duree) {
+    return `${base} Dernière mesure ${duree} avant le redémarrage.`;
+  }
   return base;
 }
 
@@ -61,6 +79,7 @@ export function BlocTachesDeFond({ donnees }: { donnees: DonneesTachesDeFond | n
               <p>
                 Mémoire utilisée : {formatMo(utilisee)}
                 {limite !== null ? ` sur ${formatMo(limite)} de limite` : " (limite inconnue)"}
+                {m?.cgBrut ? " (valeur brute, cache non retranché)" : ""}
                 {" — "}
                 {formatAge(donnees.ageS)}
               </p>

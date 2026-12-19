@@ -1,13 +1,15 @@
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  CLE_COURANT,
   CLE_REDEMARRAGES,
-  CLE_TRACE,
   MAX_REDEMARRAGES,
   assainirNomErreur,
-  configurerRapport,
+  cleDeLHote,
+  lireCgroup,
   demarrerTraceMemoire,
   diagnostiquerRedemarrage,
   lireTraceAffichage,
@@ -21,46 +23,68 @@ const SECRET = ["factice", "pour", "le", "test"].join("_");
 let dossier = "";
 let ancienTmp: string | undefined;
 
-function doublureRedis(init: { trace?: Record<string, string> } = {}) {
-  const hash: Record<string, string> = { ...(init.trace ?? {}) };
-  let liste: string[] = [];
+interface Magasin {
+  hashes: Map<string, Record<string, string>>;
+  chaines: Map<string, string>;
+  liste: string[];
+}
+const nouveauMagasin = (): Magasin => ({ hashes: new Map(), chaines: new Map(), liste: [] });
+
+function doublureRedis(
+  init: { trace?: Record<string, string>; hote?: string; magasin?: Magasin; status?: string } = {},
+) {
+  const m = init.magasin ?? nouveauMagasin();
+  if (init.trace) m.hashes.set(cleDeLHote(init.hote ?? "hote-a"), { ...init.trace });
   const appels: unknown[][] = [];
   const r: RedisTrace & {
-    hash: Record<string, string>;
+    magasin: Magasin;
+    hash: (hote: string) => Record<string, string>;
     liste: () => string[];
     appels: unknown[][];
+    status: string;
   } = {
-    hash,
-    liste: () => liste,
+    status: init.status ?? "ready",
+    magasin: m,
+    hash: (hote) => m.hashes.get(cleDeLHote(hote)) ?? {},
+    liste: () => m.liste,
     appels,
+    async get(c) {
+      appels.push(["get", c]);
+      return m.chaines.get(c) ?? null;
+    },
+    async set(c, v, ...reste) {
+      appels.push(["set", c, v, ...reste]);
+      m.chaines.set(c, v);
+    },
     async hset(c, v) {
       appels.push(["hset", c, v]);
-      Object.assign(hash, v);
+      m.hashes.set(c, { ...(m.hashes.get(c) ?? {}), ...v });
     },
-    async hgetall() {
-      return Object.keys(hash).length ? { ...hash } : null;
+    async hgetall(c) {
+      appels.push(["hgetall", c]);
+      const h = m.hashes.get(c);
+      return h && Object.keys(h).length ? { ...h } : null;
     },
     async expire(c, s) {
       appels.push(["expire", c, s]);
     },
-    async del(c) {
-      appels.push(["del", c]);
-      for (const k of Object.keys(hash)) delete hash[k];
-    },
     async lpush(c, ...v) {
       appels.push(["lpush", c, ...v]);
-      liste = [...v.reverse(), ...liste];
+      m.liste = [...v.reverse(), ...m.liste];
     },
     async ltrim(c, d, f) {
       appels.push(["ltrim", c, d, f]);
-      liste = liste.slice(d, f + 1);
+      m.liste = m.liste.slice(d, f + 1);
     },
     async lrange(_c, d, f) {
-      return liste.slice(d, f + 1);
+      return m.liste.slice(d, f + 1);
     },
   };
   return r;
 }
+
+const ECRITURES = ["hset", "set", "lpush", "ltrim", "expire"];
+const cgSans = () => ({ courant: null, max: null, brut: false, oomKill: null });
 
 const mesure = (p: Partial<Mesure> = {}): Mesure => ({
   t: new Date(Date.now() - 30_000).toISOString(),
@@ -71,6 +95,8 @@ const mesure = (p: Partial<Mesure> = {}): Mesure => ({
   heapLimit: 2000e6,
   cgCourant: 300e6,
   cgMax: 1073741824,
+  cgBrut: false,
+  oomKill: 0,
   files: ["emails"],
   ...p,
 });
@@ -96,75 +122,181 @@ const ecrire = (nom: string, contenu: unknown) =>
     typeof contenu === "string" ? contenu : JSON.stringify(contenu),
   );
 
+const D = (r: RedisTrace | null, o: Parameters<typeof diagnostiquerRedemarrage>[1] = {}) =>
+  diagnostiquerRedemarrage(r, { hote: "hote-a", cgroup: cgSans, ...o });
+
 describe("verdict au démarrage", () => {
-  it("premier démarrage : aucune trace", async () => {
-    const e = await diagnostiquerRedemarrage(doublureRedis());
-    expect(e?.verdict).toBe("premier démarrage");
+  it("aucune trace pour cet hôte : nouveau conteneur, aucune conclusion de mort", async () => {
+    const e = await D(doublureRedis());
+    expect(e?.verdict).toBe("nouveau conteneur (mise en ligne)");
+    expect(e?.type).toBe("nouveau-conteneur");
   });
 
   it("sortie avec code N", async () => {
     ecrire("axion-worker-sortie.json", { code: 3, erreur: null, signal: null, heure: "x" });
-    expect((await diagnostiquerRedemarrage(doublureRedis()))?.verdict).toBe("sortie avec code 3");
+    expect((await D(doublureRedis()))?.verdict).toBe("sortie avec code 3");
   });
 
   it("erreur non gérée (nom)", async () => {
     ecrire("axion-worker-sortie.json", { code: null, erreur: "TypeError", heure: "x" });
-    expect((await diagnostiquerRedemarrage(doublureRedis()))?.verdict).toBe(
-      "erreur non gérée (TypeError)",
-    );
+    expect((await D(doublureRedis()))?.verdict).toBe("erreur non gérée (TypeError)");
   });
 
-  it("tas V8 plein : rapport fatal", async () => {
-    ecrire(
-      "axion-worker-rapport.json",
-      '{"header":{"event":"Allocation failed - JavaScript heap out of memory","trigger":"FatalError"}}',
-    );
-    expect((await diagnostiquerRedemarrage(doublureRedis()))?.verdict).toBe("tas V8 plein");
+  it("tas V8 plein : seulement heapUsed/heapLimit à la dernière mesure", async () => {
+    const r = doublureRedis({ trace: mesureVersHash(mesure({ heapUsed: 1900e6 })) });
+    expect((await D(r))?.verdict).toBe("tas V8 plein");
   });
 
   it("arrêt demandé (SIGTERM) : fichier ou marqueur Redis", async () => {
     ecrire("axion-worker-sortie.json", { code: 0, erreur: null, signal: "SIGTERM", heure: "x" });
-    expect((await diagnostiquerRedemarrage(doublureRedis()))?.verdict).toBe(
-      "arrêt demandé (SIGTERM)",
-    );
-    const r = doublureRedis({ trace: { ...mesureVersHash(mesure()), arret: "SIGTERM" } });
-    expect((await diagnostiquerRedemarrage(r))?.verdict).toBe("arrêt demandé (SIGTERM)");
+    expect((await D(doublureRedis()))?.verdict).toBe("arrêt demandé (SIGTERM)");
+    const r = doublureRedis({ trace: mesureVersHash(mesure(), "SIGTERM") });
+    expect((await D(r))?.verdict).toBe("arrêt demandé (SIGTERM)");
   });
 
-  it("tué sans trace : mémoire proche de la limite / basse", async () => {
+  it("SIGINT : arrêt demandé, pas « sortie avec code 0 »", async () => {
+    ecrire("axion-worker-sortie.json", { code: 0, erreur: null, signal: "SIGINT", heure: "x" });
+    expect((await D(doublureRedis()))?.verdict).toBe("arrêt demandé (SIGINT)");
+    const r = doublureRedis({ trace: mesureVersHash(mesure(), "SIGINT") });
+    expect((await D(r))?.type).toBe("sigint");
+  });
+
+  it("même hôte qui redémarre sans marqueur : tué sans trace", async () => {
     const haute = doublureRedis({ trace: mesureVersHash(mesure({ cgCourant: 1_000_000_000 })) });
-    expect((await diagnostiquerRedemarrage(haute))?.verdict).toBe(
-      "tué sans trace, mémoire proche de la limite",
-    );
+    expect((await D(haute))?.verdict).toBe("tué sans trace, mémoire proche de la limite");
     const basse = doublureRedis({ trace: mesureVersHash(mesure()) });
-    const e = await diagnostiquerRedemarrage(basse);
+    const e = await D(basse);
     expect(e?.verdict).toBe("tué sans trace, mémoire basse");
     expect(e?.ageTraceS).toBeGreaterThanOrEqual(29);
     expect(e?.mesure?.files).toEqual(["emails"]);
   });
 
-  it("supprime les fichiers lus", async () => {
+  it("oom_kill en hausse : arrêt par manque de mémoire PROUVÉ, verdict prioritaire", async () => {
+    const r = doublureRedis({ trace: mesureVersHash(mesure({ oomKill: 0 }), "SIGTERM") });
+    const e = await D(r, { cgroup: () => ({ ...cgSans(), oomKill: 1 }) });
+    expect(e?.type).toBe("oom-prouve");
+  });
+
+  it("oom_kill illisible, identique ou remis à zéro : aucune conclusion", async () => {
+    for (const apres of [null, 4, 0]) {
+      const r = doublureRedis({ trace: mesureVersHash(mesure({ oomKill: 4 })) });
+      const e = await D(r, { cgroup: () => ({ ...cgSans(), oomKill: apres }) });
+      expect(e?.type).toBe("tue-memoire-basse");
+    }
+    const sans = doublureRedis({ trace: mesureVersHash(mesure({ oomKill: null })) });
+    const e = await D(sans, { cgroup: () => ({ ...cgSans(), oomKill: 3 }) });
+    expect(e?.type).toBe("tue-memoire-basse");
+  });
+
+  it("supprime le fichier lu", async () => {
     ecrire("axion-worker-sortie.json", { code: 1 });
-    ecrire("axion-worker-rapport.json", "{}");
-    await diagnostiquerRedemarrage(doublureRedis());
+    await D(doublureRedis());
     expect(readdirSync(dossier)).toEqual([]);
+  });
+
+  it("pose le conteneur courant, sans nom d'hôte dans l'entrée de la liste", async () => {
+    const r = doublureRedis();
+    const e = await D(r, { hote: "hote-b" });
+    expect(r.magasin.chaines.get(CLE_COURANT)).toBe("hote-b");
+    expect(JSON.stringify(e)).not.toContain("hote-b");
+  });
+});
+
+describe("deux conteneurs pendant une mise en ligne", () => {
+  it("l'ancien écrit encore sa clé : le nouveau ne conclut à rien, puis sa mort n'est pas « SIGTERM »", async () => {
+    const magasin = nouveauMagasin();
+    // Ancien conteneur A : SIGTERM reçu, il continue d'écrire jusqu'à 10 min.
+    const a = doublureRedis({ magasin });
+    await a.hset(cleDeLHote("hote-a"), mesureVersHash(mesure(), "SIGTERM"));
+    // Nouveau conteneur B démarre : aucune trace pour B.
+    const b = doublureRedis({ magasin });
+    expect((await D(b, { hote: "hote-b" }))?.type).toBe("nouveau-conteneur");
+    // L'ancien écrit encore : ne touche ni la clé de B ni « courant ».
+    await a.hset(cleDeLHote("hote-a"), mesureVersHash(mesure(), "SIGTERM"));
+    expect(magasin.chaines.get(CLE_COURANT)).toBe("hote-b");
+    // B écrit sa mesure (arret vide), puis meurt brutalement et redémarre (même hôte).
+    await b.hset(cleDeLHote("hote-b"), mesureVersHash(mesure(), ""));
+    const e = await D(doublureRedis({ magasin }), { hote: "hote-b" });
+    expect(e?.type).toBe("tue-memoire-basse");
+    expect(e?.type).not.toBe("sigterm");
+    // L'écran suit le conteneur le plus récent.
+    const aff = await lireTraceAffichage(doublureRedis({ magasin }));
+    expect(aff?.mesure?.rss).toBe(300e6);
+  });
+
+  it("arret est réécrit à chaque mesure (signal en cours ou chaîne vide)", async () => {
+    const r = doublureRedis();
+    const p = demarrerTraceMemoire({
+      forcer: true,
+      redis: r,
+      hote: "hote-a",
+      cgroup: cgSans,
+      intervalleMs: 5,
+    });
+    await new Promise((res) => setTimeout(res, 40));
+    expect(r.hash("hote-a")["arret"]).toBe("");
+    p.signalerArret("SIGTERM");
+    await new Promise((res) => setTimeout(res, 40));
+    expect(r.hash("hote-a")["arret"]).toBe("SIGTERM");
+    r.magasin.hashes.get(cleDeLHote("hote-a"))!["arret"] = "RESTE";
+    p.signalerArret("SIGTERM");
+    p.arreter();
+  });
+});
+
+describe("Redis non prêt", () => {
+  it("aucune écriture, mesure sautée", async () => {
+    const r = doublureRedis({ status: "connecting" });
+    const p = demarrerTraceMemoire({
+      forcer: true,
+      redis: r,
+      hote: "hote-a",
+      cgroup: cgSans,
+      intervalleMs: 5,
+    });
+    p.signalerArret("SIGTERM");
+    await new Promise((res) => setTimeout(res, 40));
+    p.arreter();
+    expect(r.appels.filter((a) => ECRITURES.includes(String(a[0])))).toEqual([]);
+  });
+});
+
+describe("mémoire du conteneur", () => {
+  const fichiers = (o: Record<string, string>) => (c: string) => o[c] ?? null;
+  it("inactive_file est retranché de memory.current", () => {
+    const cg = lireCgroup(
+      fichiers({
+        "/sys/fs/cgroup/memory.current": "900\n",
+        "/sys/fs/cgroup/memory.max": "1000\n",
+        "/sys/fs/cgroup/memory.stat": "anon 1\ninactive_file 600\nactive_file 5\n",
+        "/sys/fs/cgroup/memory.events": "low 0\noom 2\noom_kill 2\n",
+      }),
+    );
+    expect(cg).toEqual({ courant: 300, max: 1000, brut: false, oomKill: 2 });
+  });
+  it("memory.stat illisible : valeur brute, signalée", () => {
+    const cg = lireCgroup(
+      fichiers({ "/sys/fs/cgroup/memory.current": "900", "/sys/fs/cgroup/memory.max": "max" }),
+    );
+    expect(cg).toEqual({ courant: 900, max: null, brut: true, oomKill: null });
+    expect(mesureVersHash(mesure({ cgBrut: true }))["cgBrut"]).toBe("1");
   });
 });
 
 describe("pannes avalées", () => {
   it("Redis qui lève : verdict rendu, aucune exception", async () => {
     const cassee = new Proxy({}, { get: () => () => Promise.reject(new Error("ECONNREFUSED")) });
-    const e = await diagnostiquerRedemarrage(cassee as unknown as RedisTrace);
-    expect(e?.verdict).toBe("premier démarrage");
+    const e = await D(cassee as unknown as RedisTrace);
+    expect(e?.verdict).toBe("nouveau conteneur (mise en ligne)");
   });
 
   it("Redis qui ne répond jamais : borné à 2 s", async () => {
     vi.useFakeTimers();
     const muette = new Proxy({}, { get: () => () => new Promise(() => undefined) });
-    const p = diagnostiquerRedemarrage(muette as unknown as RedisTrace);
+    const p = D(muette as unknown as RedisTrace);
     await vi.advanceTimersByTimeAsync(2100);
     await vi.advanceTimersByTimeAsync(2100);
-    expect((await p)?.verdict).toBe("premier démarrage");
+    expect((await p)?.type).toBe("nouveau-conteneur");
   });
 
   it("démarrage avec Redis en panne : poignée rendue, rien ne lève", async () => {
@@ -184,7 +316,7 @@ describe("pannes avalées", () => {
 
   it("fichier illisible : ignoré", async () => {
     ecrire("axion-worker-sortie.json", "{pas du json");
-    expect((await diagnostiquerRedemarrage(doublureRedis()))?.verdict).toBe("premier démarrage");
+    expect((await D(doublureRedis()))?.type).toBe("nouveau-conteneur");
   });
 });
 
@@ -192,7 +324,13 @@ describe("rien de sensible n'est écrit", () => {
   it("une variable d'environnement factice et un message d'erreur n'apparaissent nulle part", async () => {
     process.env["FAUX_SECRET_TRACE"] = SECRET;
     const r = doublureRedis();
-    const poignee = demarrerTraceMemoire({ forcer: true, redis: r, intervalleMs: 5 });
+    const poignee = demarrerTraceMemoire({
+      forcer: true,
+      redis: r,
+      hote: "hote-a",
+      cgroup: cgSans,
+      intervalleMs: 5,
+    });
     await new Promise((res) => setTimeout(res, 40));
     const err = Object.assign(new Error(`échec avec ${SECRET}`), { name: "TypeError" });
     (process as NodeJS.EventEmitter).emit("uncaughtExceptionMonitor", err, "uncaughtException");
@@ -215,22 +353,20 @@ describe("rien de sensible n'est écrit", () => {
     expect(assainirNomErreur(undefined)).toBe("Error");
   });
 
-  it("le rapport Node n'est activé que si excludeEnv existe", () => {
-    const sans: Record<string, unknown> = {};
-    expect(configurerRapport(sans)).toBe("inactif-sans-excludeEnv");
-    expect(sans["reportOnFatalError"]).toBeUndefined();
-    const avec: Record<string, unknown> = { excludeEnv: false, reportOnFatalError: false };
-    expect(configurerRapport(avec)).toBe("actif");
-    expect(avec["excludeEnv"]).toBe(true);
-    expect(avec["reportOnFatalError"]).toBe(true);
-    expect(avec["directory"]).toBe(dossier);
+  it("le module ne mentionne ni le rapport de diagnostic Node ni son déclencheur fatal", () => {
+    const source = readFileSync(
+      fileURLToPath(new URL("../trace-memoire.ts", import.meta.url)),
+      "utf8",
+    );
+    expect(source).not.toContain(["process", "report"].join("."));
+    expect(source).not.toContain(["report", "On", "Fatal", "Error"].join(""));
   });
 });
 
 describe("liste des redémarrages et interrupteur", () => {
   it("bornée à 20 (ltrim 0..19) et expirante", async () => {
     const r = doublureRedis();
-    for (let i = 0; i < 25; i++) await diagnostiquerRedemarrage(r);
+    for (let i = 0; i < 25; i++) await D(r);
     expect(MAX_REDEMARRAGES).toBe(20);
     expect(r.liste()).toHaveLength(20);
     expect(r.appels).toContainEqual(["ltrim", CLE_REDEMARRAGES, 0, 19]);
@@ -272,13 +408,13 @@ describe("lecture pour l'écran", () => {
     expect(await lireTraceAffichage(cassee as unknown as RedisTrace)).toBeNull();
   });
 
-  it("rend la mesure et au plus 10 redémarrages", async () => {
+  it("rend la mesure du conteneur courant (sans SCAN ni KEYS) et au plus 10 redémarrages", async () => {
     const r = doublureRedis({ trace: mesureVersHash(mesure()) });
-    for (let i = 0; i < 15; i++) await diagnostiquerRedemarrage(r);
-    r.hash[CLE_TRACE] = "";
-    Object.assign(r.hash, mesureVersHash(mesure()));
+    r.magasin.chaines.set(CLE_COURANT, "hote-a");
+    for (let i = 0; i < 15; i++) await D(r, { hote: "hote-a" });
     const d = await lireTraceAffichage(r);
     expect(d?.mesure?.rss).toBe(300e6);
     expect(d?.redemarrages).toHaveLength(10);
+    expect(Object.keys(r).some((k) => /keys|scan/i.test(k))).toBe(false);
   });
 });
