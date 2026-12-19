@@ -22,6 +22,9 @@ export interface BlogCategoryArticle {
   readonly featuredImage: string | null;
   /** Alt sémantique de la miniature (Article.featuredImageAlt per-locale). */
   readonly featuredImageAlt: string | null;
+  /** F122 — crédit Unsplash de la miniature (nom + page du photographe). */
+  readonly photographerName: string | null;
+  readonly photographerUrl: string | null;
 }
 
 /** Slugs des 5 catégories de blog content-gen (mappées aux ServiceSector). */
@@ -147,6 +150,8 @@ export async function getDbArticlesByCategorySlug(
         featuredImage: true,
         featuredImageAltFr: true,
         featuredImageAltEn: true,
+        featuredImagePhotographerName: true,
+        featuredImagePhotographerUrl: true,
         translations: {
           where: { locale },
           select: { slug: true, title: true, excerpt: true },
@@ -179,6 +184,8 @@ export async function getDbArticlesByCategorySlug(
         }),
         featuredImage: a.featuredImage ?? null,
         featuredImageAlt: (locale === "fr" ? a.featuredImageAltFr : a.featuredImageAltEn) ?? null,
+        photographerName: a.featuredImagePhotographerName ?? null,
+        photographerUrl: a.featuredImagePhotographerUrl ?? null,
       },
     ];
   });

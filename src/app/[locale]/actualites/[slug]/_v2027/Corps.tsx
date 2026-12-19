@@ -6,6 +6,8 @@ import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
+import { UnsplashCredit } from "@/components/media/UnsplashCredit";
+import { estUrlPhotoUnsplash } from "@/lib/images/photo-unsplash";
 import { prisma } from "@/lib/prisma";
 import { ensureArticleMetaDescription, SITE_URL } from "@/lib/seo";
 import { buildNewsArticleJsonLd } from "@/lib/seo-content-gen-factories";
@@ -257,17 +259,27 @@ export async function CorpsActualite2027({ t, slug }: { t: TraductionActualite; 
               />
               {article.featuredImage && article.featuredImagePhotographerName ? (
                 <figcaption>
-                  Photo :{" "}
-                  {article.featuredImagePhotographerUrl ? (
-                    <a
-                      href={article.featuredImagePhotographerUrl}
-                      rel="noopener noreferrer"
-                      target="_blank"
-                    >
-                      {article.featuredImagePhotographerName}
-                    </a>
+                  {estUrlPhotoUnsplash(article.featuredImage) ? (
+                    // Condition Unsplash : « Photo : Nom sur Unsplash », deux liens.
+                    <UnsplashCredit
+                      photographerName={article.featuredImagePhotographerName}
+                      photographerUrl={article.featuredImagePhotographerUrl}
+                    />
                   ) : (
-                    article.featuredImagePhotographerName
+                    <>
+                      Photo :{" "}
+                      {article.featuredImagePhotographerUrl ? (
+                        <a
+                          href={article.featuredImagePhotographerUrl}
+                          rel="noopener noreferrer"
+                          target="_blank"
+                        >
+                          {article.featuredImagePhotographerName}
+                        </a>
+                      ) : (
+                        article.featuredImagePhotographerName
+                      )}
+                    </>
                   )}
                 </figcaption>
               ) : null}

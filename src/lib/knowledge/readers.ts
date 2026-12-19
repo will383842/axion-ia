@@ -605,6 +605,9 @@ export interface ArticleSummary {
   readonly featuredImage: string | null;
   /** Alt sémantique per-locale de la miniature (Article.featuredImageAlt{Fr,En}). */
   readonly featuredImageAlt: string | null;
+  /** F122 — crédit Unsplash de la miniature (nom + page du photographe) ; absent hors photo Unsplash. */
+  readonly featuredImagePhotographerName?: string | null;
+  readonly featuredImagePhotographerUrl?: string | null;
 }
 
 /**
@@ -648,6 +651,8 @@ export async function listPublishedArticles(locale: Locale): Promise<readonly Ar
         // Miniatures cartes (audit 2026-06-24) — déjà chargé via `include`.
         featuredImage: a.featuredImage ?? null,
         featuredImageAlt: (locale === "fr" ? a.featuredImageAltFr : a.featuredImageAltEn) ?? null,
+        featuredImagePhotographerName: a.featuredImagePhotographerName ?? null,
+        featuredImagePhotographerUrl: a.featuredImagePhotographerUrl ?? null,
       };
     });
   }
