@@ -523,6 +523,68 @@ describe("relances suspendues, régime appel", () => {
       expect.objectContaining({ data: expect.objectContaining({ relancesMotif: "opposition" }) }),
     );
   });
+  describe("une fin de demande pendant l'offre n'arrête pas ; l'arrêt est posé une fois l'offre échue", () => {
+    const OFFRE = "2026-12-09T18:00";
+    const cas: Array<[string, () => void, string]> = [
+      [
+        "clôturée en console",
+        () => {
+          h.demandes[0]!.issue = "close";
+        },
+        "close",
+      ],
+      [
+        "archivée",
+        () => {
+          h.subs[0]!.status = "archived";
+        },
+        "archivee",
+      ],
+      [
+        "répondue hors circuit",
+        () => {
+          h.subs[0]!.details = { reponduHorsCircuitAt: "2026-12-08T12:00:00Z" };
+        },
+        "repondu_ailleurs",
+      ],
+    ];
+    for (const [nom, pose, motif] of cas) {
+      it(`${nom} : sautée pendant l'offre, arrêt « ${motif} » une fois échue`, async () => {
+        h.demandes = [appel({ gardeJusquAt: paris(OFFRE) })];
+        pose();
+        await passe("2026-12-09T10:00");
+        rien();
+        await passe("2026-12-09T18:00");
+        expect(h.enqueue).not.toHaveBeenCalled();
+        expect(h.update).toHaveBeenCalledTimes(1);
+        expect(h.update).toHaveBeenCalledWith(
+          expect.objectContaining({
+            data: expect.objectContaining({ relancesMotif: motif }),
+          }),
+        );
+      });
+    }
+  });
+  it("client joint par Axion-IA.com pendant l'offre : arrêt « joint », aucun envoi", async () => {
+    h.demandes = [appel({ rappelAxionIssue: "joint", gardeJusquAt: paris("2026-12-09T18:00") })];
+    await passe("2026-12-09T10:00");
+    expect(h.enqueue).not.toHaveBeenCalled();
+    expect(h.update).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ relancesMotif: "joint" }) }),
+    );
+  });
+  it("« pas joint » ne ferme pas la suspension : sautée pendant l'offre, relancée ensuite", async () => {
+    h.demandes = [
+      appel({ rappelAxionIssue: "pas_joint", gardeJusquAt: paris("2026-12-09T18:00") }),
+    ];
+    await passe("2026-12-09T10:00");
+    rien();
+    await passe("2026-12-10T10:00");
+    expect(h.enqueue).toHaveBeenCalledTimes(1);
+    expect(h.update).toHaveBeenCalledWith(
+      expect.objectContaining({ data: { relance1At: expect.any(Date) } }),
+    );
+  });
   it("régime ancien : inchangé, la date d'offre n'y change rien", async () => {
     h.demandes = [demande({ regime: "garde_v3", gardeJusquAt: paris("2026-12-20T18:00") })];
     await passe("2026-12-08T10:01");

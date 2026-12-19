@@ -66,8 +66,14 @@ function offreOuOptionOuverte(
   },
   maintenant: Date,
 ): boolean {
-  // Même ordre qu'etatRappel : fin de la demande, reprise, contact de la personne ou issue de l'équipe (joint, pas joint) passent avant.
-  if (d.regime !== "appel_v4" || d.repriseAt || d.rappelPersonneAt || d.rappelAxionIssue)
+  // Même ordre qu'etatRappel : reprise, contact de la personne ou client joint par l'équipe passent avant.
+  // « Pas joint » ne ferme rien : l'offre court toujours.
+  if (
+    d.regime !== "appel_v4" ||
+    d.repriseAt ||
+    d.rappelPersonneAt ||
+    d.rappelAxionIssue === "joint"
+  )
     return false;
   const t = maintenant.getTime();
   if (d.appelEtat === "option" || d.appelEtat === "essai") {
