@@ -2,6 +2,8 @@
 //
 // Publications-status kanban V2 — AdminPageShell + AdminPageHeader + AdminCard.
 
+import { FormulaireAvecRefus } from "@/components/admin/content-gen/FormulaireAvecRefus";
+import type { ResultatAction } from "@/server/actions/content-gen/_roles";
 import Link from "next/link";
 import { RefreshCw } from "lucide-react";
 import { AdminPageShell, AdminPageHeader, AdminCard } from "@/components/admin/ui";
@@ -119,9 +121,9 @@ export async function PublicationsStatusV2({ adminPrefix }: Props): Promise<Reac
     "use server";
     await rattraperPublicationsApprouvees();
   }
-  async function doRetryFailed() {
+  async function doRetryFailed(_etat: ResultatAction | null): Promise<ResultatAction> {
     "use server";
-    await retryAllFailed();
+    return retryAllFailed();
   }
 
   return (
@@ -166,14 +168,14 @@ export async function PublicationsStatusV2({ adminPrefix }: Props): Promise<Reac
               </ConfirmSubmitButton>
             </form>
           ) : null}
-          <form action={doRetryFailed}>
+          <FormulaireAvecRefus action={doRetryFailed}>
             <ConfirmSubmitButton
               className="admin-button-ghost"
               confirmMessage="Relancer TOUS les jobs en échec ? Chaque relance consomme un appel IA sous le plafond quotidien. Les échecs de cause permanente resteront en échec."
             >
               <RefreshCw size={14} aria-hidden="true" /> Relancer tous les échecs
             </ConfirmSubmitButton>
-          </form>
+          </FormulaireAvecRefus>
         </div>
         <ChargerRetouches />
         <TableauxRattrapage

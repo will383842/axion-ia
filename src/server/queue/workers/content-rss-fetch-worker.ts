@@ -19,6 +19,7 @@
  * V1.5 migrera vers table RssItem propre quand volume > 1000 items.
  */
 
+import { MAX_DEMARRAGES_CRON } from "@/server/queue/lib/max-demarrages-cron";
 import {
   plafondActualitesEffectif,
   type PolitiquesRelecture,
@@ -439,6 +440,10 @@ export function startRssFetchWorker(): Worker {
     connection: { url: redisUrl },
     concurrency: 1, // serial pour éviter de spammer les sources tiers
     lockDuration: 120_000,
+    // Un job répétable (cron) dont le verrou expire échappe à maxStalledCount et est rejoué
+    // sans fin (BullMQ, moveStalledJobsToWait). maxStartedAttempts le fait échouer AVANT
+    // d'appeler le traitement après 3 démarrages. File en `attempts: 1` : 3 suffit.
+    maxStartedAttempts: MAX_DEMARRAGES_CRON,
   });
   workerInstance.on("failed", (job, err) => {
     console.error(`[content-rss-fetch-worker] job ${job?.id} failed:`, err);

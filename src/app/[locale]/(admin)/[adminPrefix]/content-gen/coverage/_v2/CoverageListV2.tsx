@@ -40,7 +40,7 @@ import type {
   CoverageStatus,
   ServiceSector,
 } from "../../../../../../../../prisma/generated/client";
-import { perimetreCampagneLabelFr } from "@/server/content-gen/shared/campaign-labels";
+import { perimetreCampagneAvecVillesLabelFr } from "@/server/content-gen/shared/campaign-labels";
 
 const STATUS_LABELS_FR: Record<string, string> = {
   draft: "Brouillon",
@@ -92,8 +92,7 @@ interface Props {
 async function pauseRow(id: string) {
   "use server";
   try {
-    await pauseCampaign(id);
-    return { ok: true as const };
+    return await pauseCampaign(id);
   } catch (e) {
     return { ok: false as const, message: traduireErreurAction(e) };
   }
@@ -102,8 +101,7 @@ async function pauseRow(id: string) {
 async function resumeRow(id: string) {
   "use server";
   try {
-    await resumeCampaign(id);
-    return { ok: true as const };
+    return await resumeCampaign(id);
   } catch (e) {
     return { ok: false as const, message: traduireErreurAction(e) };
   }
@@ -222,7 +220,7 @@ export async function CoverageListV2({
           <span className="admin-meta">—</span>
         ),
     },
-    { key: "scope", header: "Périmètre", cell: (r) => perimetreCampagneLabelFr(r.scope) },
+    { key: "scope", header: "Périmètre", cell: (r) => perimetreCampagneAvecVillesLabelFr(r) },
     { key: "target", header: "Cible", cell: (r) => r.totalTargetCount },
     { key: "status", header: "Statut", cell: (r) => STATUS_LABELS_FR[r.status] ?? r.status },
     {

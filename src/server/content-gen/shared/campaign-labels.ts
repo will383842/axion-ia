@@ -29,6 +29,36 @@ export function perimetreCampagneLabelFr(scope: string): string {
   return (PERIMETRE_CAMPAGNE_LABELS_FR as Record<string, string>)[scope] ?? `« ${scope} »`;
 }
 
+/**
+ * Périmètre affiché d'une campagne, villes comprises.
+ *
+ * Le wizard pose toujours `scope = "ville"` : c'est `villeScopeMode` qui dit
+ * si la campagne vise la file globale ou un choix de villes. « Une ville »
+ * n'est donc dit que si une seule ville est réellement visée. Le nombre suit
+ * l'orchestrateur : sous-ensemble choisi (ou, s'il est vide, villes
+ * d'ancrage) ; en file globale, les villes d'ancrage d'une ancienne campagne
+ * priment, sinon c'est toute la file.
+ */
+export function perimetreCampagneAvecVillesLabelFr(input: {
+  scope: string;
+  villeScopeMode: string;
+  nbVillesChoisies: number;
+  nbVillesAncrees: number;
+}): string {
+  if (input.scope !== "ville") return perimetreCampagneLabelFr(input.scope);
+  const nb =
+    input.villeScopeMode === "custom_subset"
+      ? input.nbVillesChoisies > 0
+        ? input.nbVillesChoisies
+        : input.nbVillesAncrees
+      : input.nbVillesAncrees;
+  if (nb === 1) return "Une ville";
+  if (nb > 1) return `Villes choisies (${nb})`;
+  return input.villeScopeMode === "custom_subset"
+    ? "Villes choisies"
+    : "Toutes les villes (file globale)";
+}
+
 // ─── Statut (CoverageStatus, 8 valeurs) ──────────────────────────────────────
 export const STATUT_CAMPAGNE_LABELS_FR = {
   draft: "Brouillon",

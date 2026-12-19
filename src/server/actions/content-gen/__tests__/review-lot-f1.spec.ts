@@ -30,6 +30,7 @@ vi.mock("@/lib/prisma", () => {
       update: (a: unknown) => jobUpdate(a),
       updateMany: (a: unknown) => jobUpdateMany(a),
     },
+    contentGenConfig: { findUnique: async () => null },
     $transaction: (ops: unknown) => transaction(ops, prisma),
   };
   return { prisma };
@@ -177,6 +178,8 @@ describe("fiche déjà traitée (M7) — refus renvoyé, jamais levé", () => {
 });
 
 describe("requestEdits (M7) — deux demandes simultanées", () => {
+  beforeEach(() => jobUpdateMany.mockResolvedValue({ count: 1 }));
+
   it("l'écriture est un updateMany gardé sur status=pending, dans une transaction", async () => {
     await requestEdits("rev-1", "commentaire suffisamment long");
     expect(transaction.mock.calls[0]![0]).toBeTypeOf("function");
@@ -193,7 +196,7 @@ describe("requestEdits (M7) — deux demandes simultanées", () => {
     expect([a, b].filter((r) => r.ok)).toHaveLength(1);
     expect([a, b].filter((r) => !r.ok)).toEqual([{ ok: false, message: MESSAGE }]);
     expect(queueAdd).toHaveBeenCalledTimes(1);
-    expect(jobUpdate).toHaveBeenCalledTimes(1);
+    expect(jobUpdateMany).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -285,6 +288,7 @@ describe("promoteToTier1 — transaction, statut avant note, seuil rejoué, rest
     reviewFindUnique
       .mockResolvedValueOnce({ jobId: "job-1", status: "pending", job: { qualityScore: 80 } })
       .mockResolvedValueOnce({ job: { qualityScore: 80 } }) // premier contrôle de note
+      .mockResolvedValueOnce({ job: { status: "needs_review" } }) // job pas en réécriture
       .mockResolvedValueOnce({ job: { qualityScore: 10 } }) // après l'échec de l'écriture
       .mockResolvedValueOnce({ status: "pending" });
     const res = await promoteToTier1("rev-1");
