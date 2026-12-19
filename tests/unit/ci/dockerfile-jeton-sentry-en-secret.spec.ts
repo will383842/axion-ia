@@ -74,4 +74,24 @@ describe("jeton Sentry de build", () => {
     const wf = lire(".github/workflows/sentry-query.yml");
     expect(wf).toContain("secrets.SENTRY_READ_TOKEN || secrets.SENTRY_AUTH_TOKEN");
   });
+  it("sentry-query.yml › sonde-site appelle le point d'API du site et n'affiche que le code HTTP", () => {
+    const wf = lire(".github/workflows/sentry-query.yml");
+    const code = wf.slice(wf.indexOf("            sonde-site)"));
+    expect(code).toContain("/api/0/organizations/$ORG_ENC/events/");
+    const src = lire("src/server/seo-pilotage/sources-site/sentry.ts");
+    for (const [cle, val] of [
+      ["statsPeriod", "7d"],
+      ["dataset", "errors"],
+      ["per_page", "100"],
+      ["sort", "-count()"],
+    ]) {
+      expect(src).toContain(`${cle}: "${val}"`);
+      expect(code).toContain(`"${cle}=${val}"`);
+    }
+    expect(src).toContain("/api/0/organizations/${org}/events/");
+    expect(code).toContain('"field=url"');
+    expect(code).toContain('"field=count()"');
+    expect(code).toContain("-o /dev/null -w '%{http_code}'");
+    expect(code).toContain('[ "${code:-000}" = "200" ] || {');
+  });
 });

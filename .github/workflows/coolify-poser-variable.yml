@@ -102,13 +102,19 @@ on:
           - PANEL_GEO_PERPLEXITY_API_KEY
           - PANEL_GEO_GEMINI_API_KEY
           - SEO_EQUIPE_JETON
-          # Plafonds de dépense de l'équipe SEO et jeton de lecture Sentry : site seulement,
-          # chacun porté par le secret GitHub du même nom (valeur jamais affichée).
+          # Plafonds de dépense de l'équipe SEO : site seulement, chacun porté par le secret
+          # GitHub du même nom (valeur jamais affichée).
           - SEO_EQUIPE_PLAFOND_PASSAGE_USD
           - SEO_EQUIPE_PLAFOND_JOUR_USD
           - SEO_EQUIPE_PLAFOND_SEMAINE_USD
           - SEO_EQUIPE_PLAFOND_MENSUEL_USD
+          # Lecture des erreurs Sentry : le WORKER (tâche `sources-site`, `lireSentry`) ET le
+          # site (page alerts). SENTRY_READ_TOKEN vient du secret SENTRY_READ_TOKEN, sinon de
+          # SENTRY_AUTH_TOKEN ; SENTRY_ORG_SLUG du secret du même nom. Sondés contre l'API
+          # Sentry avant écriture (refus si pas 200) ; ni valeur ni longueur affichées. Posés
+          # sur le site, puis sur le worker (créés s'ils y sont absents).
           - SENTRY_READ_TOKEN
+          - SENTRY_ORG_SLUG
           - lister-seulement
       confirmer:
         description: "Taper OUI pour écrire réellement. Toute autre valeur = simulation."
@@ -202,7 +208,9 @@ jobs:
           SEO_EQUIPE_PLAFOND_JOUR_USD: ${{ secrets.SEO_EQUIPE_PLAFOND_JOUR_USD }}
           SEO_EQUIPE_PLAFOND_SEMAINE_USD: ${{ secrets.SEO_EQUIPE_PLAFOND_SEMAINE_USD }}
           SEO_EQUIPE_PLAFOND_MENSUEL_USD: ${{ secrets.SEO_EQUIPE_PLAFOND_MENSUEL_USD }}
-          SENTRY_READ_TOKEN: ${{ secrets.SENTRY_READ_TOKEN }}
+          SENTRY_READ_TOKEN: ${{ secrets.SENTRY_READ_TOKEN || secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG_SLUG: ${{ secrets.SENTRY_ORG_SLUG }}
+          SENTRY_API_URL: ${{ vars.SENTRY_API_URL || 'https://sentry.io' }}
           CIBLE: ${{ inputs.variable }}
           CONFIRMER: ${{ inputs.confirmer }}
         run: |
@@ -229,16 +237,22 @@ jobs:
           #     des fins de ligne -> le parasite n'etait pas a la fin.
           valeur="${valeur#$'\xEF\xBB\xBF'}"
           # Aucune information sur la valeur n'est journalisée (ni caractère, ni code).
-          if [[ "$CIBLE" != SEO_EQUIPE_PLAFOND_* ]] && [[ ! "${valeur:0:1}" =~ ^[A-Za-z0-9_]$ || ! "${valeur: -1}" =~ ^[A-Za-z0-9_]$ ]]; then
+          # Variables « discrètes » : ni la valeur, ni sa longueur, ni ses bornes.
+          case "$CIBLE" in
+            SEO_EQUIPE_PLAFOND_*|SENTRY_READ_TOKEN|SENTRY_ORG_SLUG) discret=1 ;;
+            *) discret=0 ;;
+          esac
+          if [ "$discret" -eq 0 ] && [[ "$CIBLE" != SEO_EQUIPE_PLAFOND_* ]] && [[ ! "${valeur:0:1}" =~ ^[A-Za-z0-9_]$ || ! "${valeur: -1}" =~ ^[A-Za-z0-9_]$ ]]; then
             echo "bornes non alphanumériques"
           fi
           if [ -z "$valeur" ]; then
             echo "::error::le secret GitHub « $CIBLE » est vide ou absent."
             exit 1
           fi
-          # Plafonds de dépense : ni la valeur ni sa longueur ne sont journalisées.
+          # Plafonds de dépense et lecture Sentry : ni la valeur ni sa longueur ne sont journalisées.
           case "$CIBLE" in
             SEO_EQUIPE_PLAFOND_*) echo "Valeur trouvée pour $CIBLE (rien n'est affiché)." ;;
+            SENTRY_READ_TOKEN|SENTRY_ORG_SLUG) echo "Valeur trouvée pour $CIBLE (rien n'est affiché)." ;;
             *) echo "Valeur trouvée pour $CIBLE (${#valeur} caractères — la valeur n'est pas affichée)." ;;
           esac
 
@@ -248,6 +262,32 @@ jobs:
             sonde=$(curl -sS -m 20 -o /dev/null -w '%{http_code}'  -H "Authorization: Bearer ${valeur}" -H 'Accept: application/vnd.github+json'  "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/runs?per_page=1")
             echo "Sonde GitHub Actions (lecture) : HTTP $sonde"
             [ "$sonde" = "200" ] || { echo "::error::le jeton est refuse par GitHub ($sonde) : ne pas le poser"; exit 1; }
+          fi
+          # SONDE SENTRY : le jeton et l'organisation se présentent au MÊME point d'API que le
+          # site (`sources-site/sentry.ts` : organizations/<org>/events, dataset errors, champs
+          # url et count()) AVANT d'être posés. Seul le code HTTP est affiché ; refus si pas 200.
+          if [ "$CIBLE" = "SENTRY_READ_TOKEN" ] || [ "$CIBLE" = "SENTRY_ORG_SLUG" ]; then
+            s_jeton="${SENTRY_READ_TOKEN:-}"
+            s_jeton="${s_jeton%%[$'\r\n']*}"
+            s_jeton="${s_jeton#$'\xEF\xBB\xBF'}"
+            s_org="${SENTRY_ORG_SLUG:-}"
+            s_org="${s_org%%[$'\r\n']*}"
+            s_org="${s_org#$'\xEF\xBB\xBF'}"
+            [ -n "$s_jeton" ] || { echo "::error::ni SENTRY_READ_TOKEN ni SENTRY_AUTH_TOKEN : sonde impossible"; exit 1; }
+            [ -n "$s_org" ] || { echo "::error::secret SENTRY_ORG_SLUG absent : sonde impossible"; exit 1; }
+            s_org_enc=$(jq -rn --arg o "$s_org" '$o|@uri')
+            sonde=$(curl -sS -m 20 -o /dev/null -w '%{http_code}' -G \
+              -H "Authorization: Bearer ${s_jeton}" \
+              --data-urlencode "statsPeriod=7d" \
+              --data-urlencode "dataset=errors" \
+              --data-urlencode "per_page=100" \
+              --data-urlencode "sort=-count()" \
+              --data-urlencode "query=event.type:error !has:browser.name" \
+              --data-urlencode "field=url" \
+              --data-urlencode "field=count()" \
+              "${SENTRY_API_URL%/}/api/0/organizations/${s_org_enc}/events/" 2>/dev/null) || true
+            echo "Sonde Sentry (lecture des erreurs, comme le site) : HTTP ${sonde:-000}"
+            [ "${sonde:-000}" = "200" ] || { echo "::error::Sentry refuse la lecture (HTTP ${sonde:-000}) : ne pas poser"; exit 1; }
           fi
           existe=$(jq --arg k "$CIBLE" '[.[] | select(.key == $k and .is_preview == false)] | length' /tmp/envs.json)
           echo "Présente en Production : $existe"
@@ -322,7 +362,8 @@ jobs:
       # que sur l'application web laisserait l'ancienne valeur, publique, active
       # côté worker. On ne CRÉE rien sur le worker : on ne met à jour que si la
       # variable y existe déjà — sauf les trois clés du panel GEO, réservées au worker,
-      # qui y sont créées si elles sont absentes.
+      # et les deux variables de lecture Sentry (tâche `sources-site` du worker), qui y
+      # sont créées si elles sont absentes.
       - name: Poser sur le worker (si la variable y existe)
         if: ${{ inputs.variable != 'lister-seulement' && inputs.confirmer == 'OUI' }}
         env:
@@ -345,6 +386,9 @@ jobs:
           PANEL_GEO_OPENAI_API_KEY: ${{ secrets.PANEL_GEO_OPENAI_API_KEY }}
           PANEL_GEO_PERPLEXITY_API_KEY: ${{ secrets.PANEL_GEO_PERPLEXITY_API_KEY }}
           PANEL_GEO_GEMINI_API_KEY: ${{ secrets.PANEL_GEO_GEMINI_API_KEY }}
+          # Même source que l'étape « Poser la variable » (déjà sondée là, avant toute écriture).
+          SENTRY_READ_TOKEN: ${{ secrets.SENTRY_READ_TOKEN || secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG_SLUG: ${{ secrets.SENTRY_ORG_SLUG }}
           CIBLE: ${{ inputs.variable }}
         run: |
           set -euo pipefail
@@ -356,11 +400,12 @@ jobs:
           existe=$(printf '%s' "$envs" | jq --arg k "$CIBLE" \
             '[.[] | select(.key == $k and .is_preview == false)] | length')
           echo "Présente sur le worker : $existe"
-          # Clés réservées au worker : POST si absentes, PATCH sinon (liste fermée).
+          # Clés réservées au worker et lecture Sentry : POST si absentes, PATCH sinon (liste fermée).
           methode=PATCH
           if [ "$existe" -eq 0 ]; then
             case "$CIBLE" in
               PANEL_GEO_OPENAI_API_KEY|PANEL_GEO_PERPLEXITY_API_KEY|PANEL_GEO_GEMINI_API_KEY) methode=POST ;;
+              SENTRY_READ_TOKEN|SENTRY_ORG_SLUG) methode=POST ;;
               *)
                 echo "Absente du worker : rien à faire."
                 exit 0 ;;

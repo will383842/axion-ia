@@ -8,6 +8,11 @@ name: Sentry query · fetch issue events (autopilot diagnostic)
 #   gh workflow run sentry-query.yml -f action=issue-detail -f issue_id=118951810
 #   gh workflow run sentry-query.yml -f action=event-detail -f issue_id=118951810
 #   gh workflow run sentry-query.yml -f action=issues-by-tag -f query='tags[route]:admin'
+#   gh workflow run sentry-query.yml -f action=sonde-site
+#
+# `sonde-site` appelle EXACTEMENT le point d'API lu par le site
+# (`src/server/seo-pilotage/sources-site/sentry.ts` : organizations/<org>/events, dataset errors,
+# champs url et count()) et n'affiche QUE le code HTTP ; échec si ce n'est pas 200.
 #
 # Sortie : identifiants et comptes seulement (dépôt public, journaux publics) ; jamais le JSON
 # brut d'un incident (request, user, breadcrumbs, titres).
@@ -16,7 +21,7 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "list-recent | issue-detail | event-detail | issues-by-tag"
+        description: "list-recent | issue-detail | event-detail | issues-by-tag | sonde-site"
         required: true
         default: "list-recent"
         type: choice
@@ -25,6 +30,7 @@ on:
           - issue-detail
           - event-detail
           - issues-by-tag
+          - sonde-site
       issue_id:
         description: "Sentry issue ID (numeric, requis pour issue-detail / event-detail)"
         required: false
@@ -73,6 +79,7 @@ jobs:
         env:
           SENTRY_READ_TOKEN: ${{ secrets.SENTRY_READ_TOKEN || secrets.SENTRY_AUTH_TOKEN }}
           SENTRY_ORG: ${{ secrets.SENTRY_ORG_SLUG }}
+          SENTRY_API_URL: ${{ vars.SENTRY_API_URL || 'https://sentry.io' }}
           ACTION: ${{ inputs.action }}
           ISSUE_ID: ${{ inputs.issue_id }}
           QUERY: ${{ inputs.query }}
@@ -115,5 +122,22 @@ jobs:
               ENC_QUERY=$(python3 -c "import urllib.parse,sys; print(urllib.parse.quote(sys.argv[1]))" "$QUERY")
               curl -s -H "$AUTH" "$BASE/projects/$ORG/$PROJECT/issues/?query=$ENC_QUERY&statsPeriod=$STATS_PERIOD&limit=20" \
                 | jq -r '.[] | "\(.id) [\(.level)] count=\(.count) lastSeen=\(.lastSeen[0:19])"'
+              ;;
+            sonde-site)
+              # Même requête que `lireSentry` (côté serveur) : seul le code HTTP sort.
+              HOTE="${SENTRY_API_URL%/}"
+              ORG_ENC=$(jq -rn --arg o "$ORG" '$o|@uri')
+              code=$(curl -sS -m 20 -o /dev/null -w '%{http_code}' -G \
+                -H "$AUTH" \
+                --data-urlencode "statsPeriod=7d" \
+                --data-urlencode "dataset=errors" \
+                --data-urlencode "per_page=100" \
+                --data-urlencode "sort=-count()" \
+                --data-urlencode "query=event.type:error !has:browser.name" \
+                --data-urlencode "field=url" \
+                --data-urlencode "field=count()" \
+                "$HOTE/api/0/organizations/$ORG_ENC/events/" 2>/dev/null) || true
+              echo "Sonde Sentry (lecture des erreurs, comme le site) : HTTP ${code:-000}"
+              [ "${code:-000}" = "200" ] || { echo "::error::Sentry refuse la lecture (HTTP ${code:-000})"; exit 1; }
               ;;
           esac
