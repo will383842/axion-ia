@@ -43,12 +43,18 @@ import { enregistrerClicGarde, MESSAGE_NON_RESERVABLE } from "@/server/equipe/de
 
 const SIREN_APPORTEUR = "111222333";
 const SIREN_CLIENT = "444555666";
+// Troisième test : un SIREN client à part (et valide), pour ne pas rencontrer la réservation vivante du deuxième.
+const SIREN_CLIENT_SANS_RESERVATION = "552000010";
 const JOUR = 86_400_000;
 const MAINTENANT = new Date("2026-12-16T10:00:00.000Z");
 
 const cree = { apporteurs: [] as string[], membres: [] as string[], demandes: [] as string[] };
 
-async function semer(sirenApporteur: string, ref: Date = MAINTENANT) {
+async function semer(
+  sirenApporteur: string,
+  ref: Date = MAINTENANT,
+  sirenClient: string = SIREN_CLIENT,
+) {
   const email = `garde-clic-${randomUUID()}@exemple.invalid`;
   const a = await prisma.apporteurReseau.create({
     data: {
@@ -81,7 +87,7 @@ async function semer(sirenApporteur: string, ref: Date = MAINTENANT) {
       submissionId: randomUUID(),
       memberId: m.id,
       apporteurId: a.id,
-      siren: SIREN_CLIENT,
+      siren: sirenClient,
       informe: "avec_coordonnees",
       regime: REGIME_GARDE,
       promesseClientAt: new Date(ref.getTime() - 3_600_000),
@@ -182,7 +188,7 @@ describe("garde-clic contre Postgres", () => {
 
   it("aucune présentation avant le clic : celle que l'acceptation crée est « née d'une acceptation »", async () => {
     const maintenant = new Date();
-    const s = await semer(SIREN_APPORTEUR, maintenant);
+    const s = await semer(SIREN_APPORTEUR, maintenant, SIREN_CLIENT_SANS_RESERVATION);
     expect(await clic(s, maintenant)).toEqual({ ok: true, deja: false });
     const d = await prisma.teamMemberDemande.findUniqueOrThrow({ where: { id: s.demandeId } });
     expect(d.presentationId).not.toBeNull();
