@@ -8,9 +8,24 @@ import { prisma } from "@/lib/prisma";
 import { compterGardesAFaire } from "@/server/equipe/demandes/suivi-garde";
 import { compterPastilleDemandes } from "@/server/equipe/demandes/console";
 import { JOB_ID_DEMANDE_VIA_PAGE } from "@/server/equipe/demandes/reprise";
-import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
+import { lireFileAppels } from "@/server/equipe/demandes/file-appels";
+import {
+  CLES_EQUIPE,
+  interrupteurEquipeActif,
+  lireInterrupteursEquipe,
+} from "@/server/equipe/interrupteurs";
 
-type Db = Pick<typeof prisma, "teamMemberDemande" | "emailLog" | "siteSetting" | "submission">;
+type Db = Pick<
+  typeof prisma,
+  | "teamMemberDemande"
+  | "emailLog"
+  | "siteSetting"
+  | "submission"
+  | "teamMember"
+  | "teamMemberDemandeAppel"
+  | "presentationEntreprise"
+  | "apporteurReseau"
+>;
 
 export interface CompteDemandes {
   maintenant: number;
@@ -106,16 +121,26 @@ export async function compterDemandesNav(
   maintenant: Date,
   db: Db = prisma,
 ): Promise<CompteDemandes> {
-  const base = await compterDemandesARappeler(maintenant, db);
-  if (process.env["DATABASE_URL"]?.includes("stub.invalid")) return base;
+  if (process.env["DATABASE_URL"]?.includes("stub.invalid")) return ZERO;
+  // Une seule lecture d'interrupteurs, comme avant : `console_appels` y est ajouté. Allumé, la pastille compte les
+  // cartes de la section « À appeler maintenant » de l'écran (même lecture, même règle, demandes de test exclues).
   try {
-    if (!(await interrupteurEquipeActif(CLES_EQUIPE.gardeDemandes, db))) return base;
+    const etats = await lireInterrupteursEquipe(
+      [CLES_EQUIPE.consoleAppels, CLES_EQUIPE.gardeDemandes],
+      db,
+    );
+    if (etats[CLES_EQUIPE.consoleAppels].actif) {
+      const f = await lireFileAppels(maintenant, db as never);
+      return { maintenant: f.nombreAAppeler, nonRecontactes: f.nombreDepasses };
+    }
+    const base = await compterDemandesARappeler(maintenant, db);
+    if (!etats[CLES_EQUIPE.gardeDemandes].actif) return base;
     const g = await compterGardesAFaire(db);
     return {
       maintenant: base.maintenant + g.aAppeler,
       nonRecontactes: base.nonRecontactes + g.aAppeler,
     };
   } catch {
-    return base;
+    return compterDemandesARappeler(maintenant, db);
   }
 }
