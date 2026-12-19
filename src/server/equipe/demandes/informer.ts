@@ -158,10 +158,11 @@ export async function informerCollaborateur(
       // Régime garde : ni nom, ni e-mail, ni téléphone, ni message (il contient souvent des coordonnées).
       Object.assign(payload, {
         entreprise: donnees.entreprise ?? undefined,
-        siret: demande.siret ?? undefined,
         ville: donnees.ville ?? undefined,
       });
       if (!regimeApplique) {
+        // Minimisation : le SIRET n'a de finalité qu'hors régime (aucune donnée sans finalité).
+        payload.siret = demande.siret ?? undefined;
         // Constat 12 de l'audit : hors régime, l'e-mail transmet les coordonnées comme avant (parcours inchangé).
         Object.assign(payload, {
           contactNom: donnees.contact.nom,

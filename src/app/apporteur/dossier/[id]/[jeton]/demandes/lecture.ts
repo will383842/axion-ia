@@ -6,25 +6,13 @@
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import type { MotifReprise } from "@/lib/equipe/etat-rappel";
+import { coordonneesMasquees, REGIME_OFFRE_LECTURE } from "@/lib/equipe/coordonnees-masquees";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { JOB_ID_DEMANDE_VIA_PAGE } from "@/server/equipe/demandes/reprise";
 
 import type { AccueilDemandes, DemandeEspace } from "./types";
 
 const MAX = 50;
-
-/**
- * Verdict n° 2 (B3), avenant [X].18 (b) : nom, e-mail, téléphone et message du client d'une demande du régime ne sortent
- * QU'APRÈS l'acceptation. Le masque est posé ICI, à la lecture, donc il tient interrupteur éteint comme en cas d'erreur
- * de `lireGarde` (garde-lecture n'est qu'une couche en plus). Valeurs identiques à `garde-repository.ts`
- * (`REGIME_GARDE`, `ISSUE_ACCEPTEE`) : volontairement recopiées pour ne rien importer du dépôt de la garde ici.
- */
-export const REGIME_OFFRE_LECTURE = "garde_v3";
-export const ISSUE_OFFRE_ACCEPTEE_LECTURE = "acceptee";
-
-export function coordonneesMasquees(regime: string | null, issue: string | null): boolean {
-  return regime === REGIME_OFFRE_LECTURE && issue !== ISSUE_OFFRE_ACCEPTEE_LECTURE;
-}
 
 function chaine(v: unknown): string | null {
   return typeof v === "string" && v.trim() !== "" ? v : null;
@@ -73,6 +61,7 @@ export async function lireDemandesPourEspace(
     take: MAX,
     select: {
       id: true,
+      memberId: true,
       submissionId: true,
       creeAt: true,
       informe: true,
@@ -134,6 +123,35 @@ export async function lireDemandesPourEspace(
     }
   }
 
+  // « J'ai essayé, pas de réponse » : le dernier événement par demande (journal), rendu tel quel à la carte.
+  const essais = new Map<string, Date>();
+  const ouvertesSansAppel = avec.filter(
+    (l) => l.rappelPersonneAt === null && l.rappelAxionAt === null,
+  );
+  if (ouvertesSansAppel.length > 0) {
+    try {
+      const evenements = await prisma.teamMemberEvent.findMany({
+        where: {
+          action: "demande.essai_personne",
+          memberId: { in: [...new Set(ouvertesSansAppel.map((l) => l.memberId))] },
+          // Seulement les demandes lues ici : les essais d'autres demandes ne mangent pas le take.
+          OR: ouvertesSansAppel.map((l) => ({
+            details: { path: ["demandeId"], equals: l.id },
+          })),
+        },
+        orderBy: { createdAt: "desc" },
+        take: 200,
+        select: { details: true, createdAt: true },
+      });
+      for (const e of evenements) {
+        const id = (e.details as { demandeId?: unknown } | null)?.demandeId;
+        if (typeof id === "string" && !essais.has(id)) essais.set(id, e.createdAt);
+      }
+    } catch {
+      // Pas de note d'essai : la carte reste juste, sans la ligne.
+    }
+  }
+
   return lignes.map((l): DemandeEspace => {
     const avecCoordonnees = l.informe === "avec_coordonnees";
     const s = avecCoordonnees ? parSubmission.get(l.submissionId) : undefined;
@@ -163,13 +181,14 @@ export async function lireDemandesPourEspace(
         issue: l.issue,
       },
       emailNonRemis: nonRemis.has(`${JOB_ID_DEMANDE_VIA_PAGE}${l.id}`),
-      entreprise: s ? chaine(s.companyName) : null,
+      entreprise: masque || !s ? null : chaine(s.companyName),
       contactNom: masque || !s ? null : chaine(decryptPii(s.contactName)),
       telephone: masque || !s?.contactPhone ? null : chaine(decryptPii(s.contactPhone)),
       email: masque || !s ? null : chaine(decryptPii(s.contactEmail)),
       ville: chaine(d.ville),
       message: masque ? null : chaine(d.message),
       rappelSouhaite: avecCoordonnees ? l.rappelSouhaite : false,
+      essaiAt: essais.get(l.id) ?? null,
       regimeOffre: l.regime === REGIME_OFFRE_LECTURE,
     };
   });

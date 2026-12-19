@@ -36,11 +36,13 @@ describe("textes de l'offre : la caducité n'est ni « sans conséquence » ni �
   });
 
   it("le message d'acceptation refusée ne promet pas « sans conséquence »", () => {
-    const t = lire("src/server/equipe/demandes/garde-clic.ts");
-    const messages = t.slice(
-      t.indexOf("export const MESSAGE_APRES_HEURE"),
-      t.indexOf("type Raison"),
-    );
+    const t = lire("src/server/equipe/demandes/garde-messages.ts");
+    const debut = t.indexOf("export const MESSAGE_APRES_HEURE");
+    const fin = t.indexOf("export const RAISONS_REFUS");
+    expect(debut).not.toBe(-1);
+    expect(fin).toBeGreaterThan(debut);
+    const messages = t.slice(debut, fin);
+    expect(messages.length).toBeGreaterThan(0);
     expect(messages).not.toMatch(/sans conséquence/i);
   });
 });
