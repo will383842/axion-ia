@@ -12,6 +12,7 @@
  */
 
 import { LectureBaseIndisponibleError } from "./lecture-indisponible";
+import { altFrOuNull } from "@/lib/image-alt-fr";
 import { prisma } from "@/lib/prisma";
 import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
 import { isKbBackendUnifiedFor, type KbBackendTarget } from "./feature-flag";
@@ -653,7 +654,10 @@ export async function listPublishedArticles(locale: Locale): Promise<readonly Ar
         indexationTier: a.indexationTier,
         // Miniatures cartes (audit 2026-06-24) — déjà chargé via `include`.
         featuredImage: a.featuredImage ?? null,
-        featuredImageAlt: (locale === "fr" ? a.featuredImageAltFr : a.featuredImageAltEn) ?? null,
+        featuredImageAlt:
+          locale === "fr"
+            ? altFrOuNull(a.featuredImageAltFr, t?.title ?? "article")
+            : (a.featuredImageAltEn ?? null),
       };
     });
   }
@@ -732,9 +736,9 @@ export async function findArticleBySlug(
       indexationTier: translation.article.indexationTier,
       directAnswer: translation.article.directAnswer ?? null,
       featuredImageAlt:
-        (locale === "fr"
-          ? translation.article.featuredImageAltFr
-          : translation.article.featuredImageAltEn) ?? null,
+        locale === "fr"
+          ? altFrOuNull(translation.article.featuredImageAltFr, translation.title)
+          : (translation.article.featuredImageAltEn ?? null),
       // Unsplash hero (Option A 2026-06-16) — attribution CGU §6 (null = image-bank).
       featuredImagePhotographerName: translation.article.featuredImagePhotographerName ?? null,
       featuredImagePhotographerUrl: translation.article.featuredImagePhotographerUrl ?? null,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { altEstAnglais, altFrOuNull } from "../image-alt-fr";
+import { altEstAnglais, altFrOuNull, phraseEstAnglaise } from "../image-alt-fr";
 import { franciserAlts } from "@/server/content-gen/blog/transformations";
 
 describe("altEstAnglais — lexique", () => {
@@ -37,6 +37,14 @@ describe("altEstAnglais — faux positifs français et noms de produits", () => 
     "glowing artificial technology",
   ])("« %s » reste détecté comme anglais", (alt) => {
     expect(altEstAnglais(alt)).toBe(true);
+  });
+});
+
+describe("phraseEstAnglaise (réception d'image)", () => {
+  it("refuse une phrase anglaise, pas un nom de produit", () => {
+    expect(phraseEstAnglaise("a man at a desk")).toBe(true);
+    expect(phraseEstAnglaise("Smart phone Axion")).toBe(false);
+    expect(phraseEstAnglaise("robot hand")).toBe(false);
   });
 });
 

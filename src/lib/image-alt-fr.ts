@@ -116,6 +116,18 @@ export function altEstAnglais(alt: string): boolean {
   return en >= 2 && en > fr;
 }
 
+/**
+ * Refus strict à la réception d'une image (API) : seulement une vraie phrase anglaise, sans le
+ * lexique d'appoint, pour ne pas refuser un nom de produit (« Smart phone Axion »).
+ */
+export function phraseEstAnglaise(texte: string): boolean {
+  const mots = texte.toLowerCase().match(/[a-zà-ÿ']+/g) ?? [];
+  if (mots.length < 3) return false;
+  const en = mots.filter((m) => MOTS_EN.has(m)).length;
+  const fr = mots.filter((m) => MOTS_FR.has(m)).length;
+  return en >= 2 && en > fr;
+}
+
 /** Alt à l'affichage FR : un alt anglais devient « Illustration : <titre> » ; null/vide inchangé. */
 export function altFrOuNull(alt: string | null | undefined, titre: string): string | null {
   if (alt == null) return null;
