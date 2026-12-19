@@ -20557,10 +20557,14 @@ model TeamMemberDemande {
   derogationPar             String?   @map("derogation_par") @db.VarChar(64)
   /// 15 caractères au moins (garde en code), sans nom ni coordonnée.
   derogationMotif           String?   @map("derogation_motif")
+  /// Fin de l'option ou de l'essai en cours. Une option échue GARDE la place (index partiel) tant que `appelEtat` n'a pas quitté `option`/`essai`.
   appelJusquAt              DateTime? @map("appel_jusqu_at") @db.Timestamptz(3)
+  /// Nombre de prolongations : vide = 0 ; le plafond de 2 est tenu par le code, pas par la base.
   appelProlongations        Int?      @map("appel_prolongations") @db.SmallInt
+  /// Identifiant du contact joint (sans clé étrangère).
   appelContactId            String?   @map("appel_contact_id") @db.Uuid
   /// État de l'option d'appel : `option` | `essai` | … (liste tenue par le code ; texte, pas d'énumération Postgres).
+  /// Une option échue garde la place tant que cet état n'a pas quitté `option`/`essai` : le code doit la libérer avant d'en poser une autre sur le même SIRET.
   appelEtat                 String?   @map("appel_etat") @db.VarChar(16)
   c2EnvoyeAt                DateTime? @map("c2_envoye_at") @db.Timestamptz(3)
   campagneExclueAt          DateTime? @map("campagne_exclue_at") @db.Timestamptz(3)
@@ -20590,8 +20594,8 @@ model TeamMemberDemande {
   @@index([affectation, affectationAt])
   @@index([affectationEmpreinteEmail])
   @@index([gardeJusquAt])
-  /// ⚠️ Index unique PARTIEL en SQL (migration `demandes_appel_reel`), que Prisma ne sait pas déclarer :
-  /// `team_member_demandes_une_option_par_siret` sur (siret) `WHERE appel_etat IN ('option','essai')` (par établissement ; les lignes sans SIRET ne sont pas couvertes, c'est voulu).
+  // ⚠️ Index unique PARTIEL en SQL (migration `demandes_appel_reel`), que Prisma ne sait pas déclarer :
+  // `team_member_demandes_une_option_par_siret` sur (siret) `WHERE appel_etat IN ('option','essai')` (par établissement ; les lignes sans SIRET ne sont pas couvertes, c'est voulu).
   @@index([appelEtat, appelJusquAt])
   @@map("team_member_demandes")
 }
@@ -20720,6 +20724,8 @@ model TeamMemberDemandeAppel {
   note                 String?
   certificationVersion String?   @map("certification_version") @db.VarChar(20)
   remplaceId           String?   @map("remplace_id") @db.Uuid
+  /// Clé d'envoi (UUID tiré par l'écran) : un même envoi rejoué ne crée pas deux lignes ; vide = ligne sans clé (deux NULL ne se heurtent pas).
+  cleEnvoi             String?   @map("cle_envoi") @db.Uuid
   controle             String    @db.VarChar(16)
   controleAt           DateTime? @map("controle_at") @db.Timestamptz(3)
   /// Identifiant d'administrateur, jamais un nom.
@@ -20727,6 +20733,7 @@ model TeamMemberDemandeAppel {
   /// Chiffré.
   controleMotif        String?   @map("controle_motif")
 
+  @@unique([demandeId, cleEnvoi], map: "team_member_demande_appels_demande_id_cle_envoi_key")
   @@index([demandeId, declareAt])
   @@index([controle, declareAt])
   @@map("team_member_demande_appels")

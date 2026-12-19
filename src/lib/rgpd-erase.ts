@@ -2681,7 +2681,7 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
     // 2026-12-18 — journal des déclarations d'appel : table créée vide, aucun écrivain encore.
     modele: "TeamMemberDemandeAppel",
     motif:
-      "table neuve, vide, aucun écrivain avant le lot 8 (export et neutralisation) : la neutralisation de la personne jointe, de la note et du motif de contrôle (chiffrés) est livrée au lot 8, avant le premier écrivain du journal ; aucune purge automatique.",
+      "table neuve, vide, sans écrivain avant le lot 8 (export et neutralisation) : la neutralisation de la personne jointe, de la note et du motif de contrôle (chiffrés) est livrée au lot 8, avant le premier écrivain du journal ; aucune purge automatique.",
   },
   {
     // 2026-12-16 — régime garde des demandes : table créée vide, aucun écrivain encore.
