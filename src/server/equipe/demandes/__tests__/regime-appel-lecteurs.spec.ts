@@ -417,7 +417,7 @@ describe("relances (4)", () => {
     expect(r.arretees).toBe(1);
     expect(h.maj.mock.calls[0]?.[0]?.data?.relancesMotif).toBe("joint");
   });
-  it("offre ou option ouverte mais « pas joint » : la relance J+2 part (ordre d'etatRappel)", async () => {
+  it("offre ou option ouverte et « pas joint » : la relance est retenue, seul « joint » ferme la suspension", async () => {
     h.lignes = [
       demande({
         regime: "appel_v4",
@@ -428,7 +428,8 @@ describe("relances (4)", () => {
       }),
     ];
     const r = await passerRelancesDemandesPages(NOW, dbRel());
-    expect(r.envoyees).toBe(1);
+    expect(r.envoyees).toBe(0);
+    expect(r.arretees).toBe(0);
   });
   it("sans régime : comportement inchangé (relance J+2 envoyée)", async () => {
     h.lignes = [
