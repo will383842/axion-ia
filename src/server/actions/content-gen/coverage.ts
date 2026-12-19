@@ -753,8 +753,12 @@ export type CancelCampaignMode = "running_only" | "all";
 export interface CancelCampaignResult {
   readonly campaignId: string;
   readonly mode: CancelCampaignMode;
+  /** Nombre de jobs RÉELLEMENT annulés (ceux qui avaient changé entre-temps ne comptent pas). */
   readonly cancelledJobs: number;
   readonly removedBullJobs: number;
+  /** Refus (campagne introuvable, déjà terminée ou archivée, changée entre-temps) : `false` + message. */
+  readonly ok?: false;
+  readonly message?: string;
 }
 
 export async function cancelCampaign(
@@ -766,11 +770,37 @@ export async function cancelCampaign(
   CoverageCampaignIdSchema.parse(id);
   CancelCampaignModeSchema.parse(mode);
 
-  // 1. Flippe la campagne en cancelled + completedAt (terminal).
-  await prisma.coverageCampaign.update({
+  const refus = (message: string): CancelCampaignResult => ({
+    campaignId: id,
+    mode,
+    cancelledJobs: 0,
+    removedBullJobs: 0,
+    ok: false,
+    message,
+  });
+
+  // 1. Flippe la campagne en cancelled + completedAt (terminal) — seulement si elle est encore
+  // dans le statut lu : une campagne déjà terminée (terminée, échouée, annulée) ou archivée n'est
+  // pas repassée en `cancelled`, et une campagne changée entre-temps n'est pas écrasée.
+  const avant = await prisma.coverageCampaign.findUnique({
     where: { id },
+    select: { status: true, archivedAt: true },
+  });
+  if (!avant) return refus("Cette campagne n'existe plus.");
+  if (avant.archivedAt !== null || TERMINAL_CAMPAIGN_STATUSES.includes(avant.status)) {
+    return refus(
+      "Cette campagne est déjà terminée ou archivée : elle ne peut plus être annulée. Rechargez la page.",
+    );
+  }
+  const arretee = await prisma.coverageCampaign.updateMany({
+    where: { id, status: avant.status },
     data: { status: "cancelled", completedAt: new Date() },
   });
+  if (arretee.count === 0) {
+    return refus(
+      "L'état de la campagne a changé entre-temps. Rechargez la page : rien n'a été annulé.",
+    );
+  }
 
   // 2. Identifie les jobs à cancel selon le mode. `running_only` reste safe par
   // défaut (préserve les contenus déjà générés en attente de review). `all`
@@ -789,15 +819,22 @@ export async function cancelCampaign(
     take: 5000, // cap raisonnable
   });
 
+  // Écriture gardée : seuls les jobs encore dans un statut annulable sont écrasés (un article
+  // publié entre la lecture et ici reste publié) ; le compteur rendu est le nombre réellement annulé.
+  let cancelledJobs = 0;
   if (jobsToCancel.length > 0) {
-    await prisma.contentGenJob.updateMany({
-      where: { id: { in: jobsToCancel.map((j) => j.id) } },
+    const { count } = await prisma.contentGenJob.updateMany({
+      where: {
+        id: { in: jobsToCancel.map((j) => j.id) },
+        status: { in: statusesToCancel as never },
+      },
       data: {
         status: "cancelled",
         errorMessage: `Campagne ${id} annulée (mode=${mode})`,
         completedAt: new Date(),
       },
     });
+    cancelledJobs = count;
   }
 
   // 3. Purge les BullMQ jobs waiting/delayed correspondants (best-effort).
@@ -836,14 +873,14 @@ export async function cancelCampaign(
     targetId: id,
     changes: {
       mode,
-      cancelledJobs: jobsToCancel.length,
+      cancelledJobs,
       removedBullJobs,
     },
   });
   return {
     campaignId: id,
     mode,
-    cancelledJobs: jobsToCancel.length,
+    cancelledJobs,
     removedBullJobs,
   };
 }
