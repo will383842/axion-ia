@@ -196,7 +196,9 @@ import {
 } from "@/server/concurrence/version-attendue";
 
 export type UpsertArticleState =
-  | { ok: true; id: string; created: boolean }
+  // `updatedAt` : la version ECRITE. L'ecran la renvoie a l'enregistrement suivant, sinon la page
+  // ouverte garderait l'ancienne version et se mettrait en conflit avec sa propre sauvegarde.
+  | { ok: true; id: string; created: boolean; updatedAt?: string }
   | { ok: false; error: string }
   // Verrou optimiste (2026-09-10) — la base a bouge sous l'editeur. L'ecran
   // ouvre `AdminConflictDialog` ; ce n'est PAS une erreur de saisie, et le
@@ -529,7 +531,12 @@ export async function upsertArticleAction(
       }
     }
 
-    return { ok: true, id: article.id, created };
+    return {
+      ok: true,
+      id: article.id,
+      created,
+      ...(article.updatedAt instanceof Date ? { updatedAt: article.updatedAt.toISOString() } : {}),
+    };
   } catch (err) {
     const msg = err instanceof Error ? err.message : "internal";
     if (msg.includes("Unique") || msg.includes("unique")) {

@@ -59,7 +59,7 @@ describe("lireAccesDemandesContact · régime de l'offre", () => {
     expect(d?.telephone).toBeNull();
     expect(d?.email).toBeNull();
     expect(d?.message).toBeNull();
-    expect(d?.ville).toBe("Lyon");
+    expect(d?.ville).toBeNull(); // texte libre du client : ni affichée ni exportée avant la prise
   });
 
   it("montre les coordonnées une fois l'offre acceptée", async () => {

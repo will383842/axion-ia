@@ -42,6 +42,8 @@ vi.mock("@/lib/prisma", () => ({
       update: (args: unknown) => jobUpdateMock(args),
       updateMany: (args: unknown) => jobUpdateManyMock(args),
     },
+    // Réglages de la boucle qualité lus par requestEdits : aucune ligne = défauts.
+    contentGenConfig: { findUnique: async () => null },
     $transaction: (ops: unknown) => transactionMock(ops),
   },
 }));
@@ -307,9 +309,9 @@ describe("requestEdits", () => {
     expect(transactionMock).toHaveBeenCalled();
   });
 
-  it("throw si comment trop court (<10 chars)", async () => {
-    // 9 chars — below the 10-char minimum enforced after Zod
-    await expect(requestEdits("rev-1", "court123")).rejects.toThrow("comment_required");
+  it("refus lisible (sans exception) si comment trop court (<10 chars)", async () => {
+    // 8 chars — below the 10-char minimum enforced after Zod
+    expect(await requestEdits("rev-1", "court123")).toMatchObject({ ok: false });
   });
 
   it("throw review_not_found si review introuvable", async () => {

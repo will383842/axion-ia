@@ -706,7 +706,7 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   "garde-collaborateur-rappel": {
     categorie: "recrutement",
     quand:
-      "Une heure avant la fin de l'offre, seulement si le collaborateur a coché le rappel — interrupteur equipe.garde_demandes éteint, rien ne part",
+      "Une heure avant l'heure limite, seulement si le collaborateur a coché le rappel — interrupteur equipe.garde_demandes éteint, rien ne part",
     destinataire: "le collaborateur concerné",
     // Le scan de `catalogue.spec.ts` voit le nom dans `envois.ts` (liste des gabarits) : même convention que ci-dessus.
     source: "features/apporteurs-reseau/envois.ts",
@@ -714,7 +714,7 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   "garde-collaborateur-reprise": {
     categorie: "recrutement",
     quand:
-      "Fin d'une offre non acceptée : Axion-IA.com s'en occupe, prise en charge de la règle commune de l'article 3.5, pas une pénalité — non émis par le passage actuel, rien ne part",
+      "Heure limite passée sans clic : Axion-IA.com s'en occupe, pas une pénalité — non émis par le passage actuel, rien ne part",
     destinataire: "le collaborateur concerné",
     // Le scan de `catalogue.spec.ts` voit le nom dans `envois.ts` (liste des gabarits) : même convention que ci-dessus.
     source: "features/apporteurs-reseau/envois.ts",
