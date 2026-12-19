@@ -85,7 +85,6 @@ vi.mock("@/server/content-gen/plan-365/plan-365-io", async (importOriginal) => (
   planAllumePourPublicationIo: planAllumeMock,
 }));
 
-
 // Le coupe-circuit est lu en fail-SAFE (lot F2) : ces tests exercent le reste de la publication.
 vi.mock("@/server/content-gen/config-store", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/server/content-gen/config-store")>()),
