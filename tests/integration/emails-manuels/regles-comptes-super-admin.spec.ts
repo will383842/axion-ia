@@ -4,9 +4,9 @@
  * Les deux écritures simultanées ne peuvent pas se jouer dans une transaction
  * annulée : les lignes sont donc VALIDÉES, puis supprimées en fin de test.
  * Chaque test ne supprime que les lignes qu'il a créées (comptes et lignes de
- * journal qui les concernent). Il exige une base sans autre super-admin actif ;
- * sinon il échoue avec un message clair plutôt que de passer pour de mauvaises
- * raisons. Sans `DATABASE_URL`, il ÉCHOUE — il ne se saute pas.
+ * journal qui les concernent). Les super-admins actifs déjà
+ * présents (laissés par d'autres tests de Gate D) sont suspendus le temps du
+ * test puis remis tels quels : base de test jetable uniquement. Sans `DATABASE_URL`, il ÉCHOUE — il ne se saute pas.
  */
 
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -46,10 +46,24 @@ async function lignesJournal(cibleId: string): Promise<number> {
   return db.activityLog.count({ where: { targetId: cibleId } });
 }
 
+// Des étapes de Gate D qui précèdent laissent des super-admins actifs validés
+// dans la base partagée : la règle du « dernier » les compterait. On les met
+// de côté le temps du test, puis on les remet exactement comme ils étaient.
+let misDeCote: string[] = [];
+
 beforeEach(async () => {
   ids = [];
-  const autres = await db.adminUser.count({ where: { role: "super_admin", status: "active" } });
-  if (autres > 0) throw new Error("Base de test non vide : un super-admin actif existe déjà.");
+  const presents = await db.adminUser.findMany({
+    where: { role: "super_admin", status: "active" },
+    select: { id: true },
+  });
+  misDeCote = presents.map((p) => p.id);
+  if (misDeCote.length > 0) {
+    await db.adminUser.updateMany({
+      where: { id: { in: misDeCote } },
+      data: { status: "suspended" },
+    });
+  }
 });
 
 afterEach(async () => {
@@ -57,6 +71,12 @@ afterEach(async () => {
     where: { OR: [{ adminUserId: { in: ids } }, { targetId: { in: ids } }] },
   });
   await db.adminUser.deleteMany({ where: { id: { in: ids } } });
+  if (misDeCote.length > 0) {
+    await db.adminUser.updateMany({
+      where: { id: { in: misDeCote } },
+      data: { status: "active" },
+    });
+  }
 });
 
 describe("règles des comptes — vrai Postgres", () => {
