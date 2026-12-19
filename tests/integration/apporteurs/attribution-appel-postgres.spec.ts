@@ -107,6 +107,25 @@ describe.skipIf(!jetable)("attribution d'une demande appel_v4 sur Postgres réel
     throw new Error("aucun SIRET valable");
   }
 
+  /** Un SIRET valable (Luhn) d'un AUTRE établissement du même SIREN. */
+  function autreEtablissement(siren: string): string {
+    const base = `${siren}0002`;
+    for (let c = 0; c < 10; c++) {
+      const siret = `${base}${c}`;
+      let somme = 0;
+      for (let i = 0; i < 14; i++) {
+        let n = Number(siret[13 - i]);
+        if (i % 2 === 1) {
+          n *= 2;
+          if (n > 9) n -= 9;
+        }
+        somme += n;
+      }
+      if (somme % 10 === 0) return siret;
+    }
+    throw new Error("aucun SIRET valable");
+  }
+
   async function interrupteur(actif: boolean) {
     const value = { actif, depuis: actif ? "2026-12-01T00:00:00.000Z" : null };
     await prisma.siteSetting.upsert({
@@ -298,10 +317,46 @@ describe.skipIf(!jetable)("attribution d'une demande appel_v4 sur Postgres réel
       expect(r).toMatchObject({ ok: true, appel: { etat: "attribuee" } });
       const l = await ligne(d);
       expect(l.appelEtat).toBe("attribuee");
-      // Fermée AVANT d'attribuer : la reprise de l'échéance est écrite, datée de l'heure limite.
-      expect(l.repriseMotif).toBe("appel_echu");
-      expect(l.repriseAt?.getTime()).toBe(limite.getTime());
+      // Attribuée au même apporteur : la demande est vivante, la reprise de l'échéance est remise à vide.
+      expect(l.repriseAt).toBeNull();
+      expect(l.repriseMotif).toBeNull();
+      expect(l.reprisePar).toBeNull();
       expect(emailsAttribuee()).toHaveLength(1);
+      // La trace garde l'historique : l'option était échue, la reprise a été effacée.
+      const trace = await prisma.activityLog.findFirstOrThrow({
+        where: { adminUserId: ADMIN, action: "presentation.affectation_forcee" },
+        orderBy: { createdAt: "desc" },
+      });
+      expect(trace.changes).toMatchObject({
+        appelEtat: "attribuee",
+        appelEtatAvant: "option",
+        repriseEffacee: true,
+      });
+    });
+
+    it("demande déjà balayée (`echue`, reprise posée), même apporteur : `attribuee`, reprise remise à vide", async () => {
+      const { siren, siret } = nouveauSiret();
+      const a = await apporteur({ prenom: "Lucie" });
+      const d = await demande({
+        apporteurId: a,
+        siren,
+        siret,
+        appelEtat: "echue",
+        appelJusquAt: IL_Y_A_1H(),
+        repriseAt: IL_Y_A_1H(),
+      });
+      await prisma.teamMemberDemande.update({
+        where: { id: d },
+        data: { repriseMotif: "appel_echu", reprisePar: "systeme" },
+      });
+      const r = await attribuer({ apporteurId: a, siret, demandeId: d });
+      expect(r).toMatchObject({ ok: true, appel: { demandeId: d, etat: "attribuee" } });
+      const l = await ligne(d);
+      expect(l.appelEtat).toBe("attribuee");
+      expect(l.repriseAt).toBeNull();
+      expect(l.repriseMotif).toBeNull();
+      expect(l.reprisePar).toBeNull();
+      expect(l.presentationId).not.toBeNull();
     });
   });
 
@@ -362,7 +417,7 @@ describe.skipIf(!jetable)("attribution d'une demande appel_v4 sur Postgres réel
       const sans = await attribuer({ apporteurId: cible, siret, demandeId: d });
       expect(sans).toMatchObject({ ok: false, code: "confirmation_autre_option" });
       expect((sans as { message: string }).message).toMatch(
-        /^Marion a pris cette demande jusqu'à \d{1,2} h( \d{2})?\. Attribuer met fin à sa priorité\.$/,
+        /^Marion a pris cette demande jusqu'(à \d{1,2} h( \d{2})?|au [a-z]+ \d{1,2} [a-zéû]+ à \d{1,2} h( \d{2})?)\. Attribuer met fin à sa priorité\.$/,
       );
       // Rien d'écrit.
       expect((await ligne(d)).appelEtat).toBe("essai");
@@ -377,7 +432,11 @@ describe.skipIf(!jetable)("attribution d'une demande appel_v4 sur Postgres réel
         confirmeAutreOption: true,
       });
       expect(avec).toMatchObject({ ok: true, appel: { etat: "forcee" } });
-      expect((avec as { avertissement?: string }).avertissement).toContain("Marion a pris");
+      // Après coup : le texte est au passé, jamais la mise en garde d'avant.
+      const bilan = (avec as { avertissement?: string }).avertissement ?? "";
+      expect(bilan).toContain("Marion avait pris cette demande");
+      expect(bilan).toContain("Sa priorité a pris fin.");
+      expect(bilan).not.toContain("Attribuer met fin");
       const l = await ligne(d);
       expect(l.appelEtat).toBe("forcee");
       expect(l.repriseMotif).toBe("will");
@@ -659,6 +718,177 @@ describe.skipIf(!jetable)("attribution d'une demande appel_v4 sur Postgres réel
       expect(l.repriseAt).toBeNull();
       expect(l.presentationId).not.toBeNull();
       expect(emailsAttribuee()).toHaveLength(0);
+      expect(alertes).toHaveLength(0);
+      // L'annonce d'attribution de toujours est bien celle qui part.
+      expect(mises.filter((m) => m.template === "apporteur-attribution-confirmee")).toHaveLength(1);
+    });
+  });
+
+  describe("SIRET saisi différent de celui de la demande (même SIREN)", () => {
+    it("réservation d'un AUTRE sur la demande de référence : refus `deja_suivie`, même confirmé", async () => {
+      const { siren, siret } = nouveauSiret();
+      const saisi = autreEtablissement(siren);
+      const page = await apporteur();
+      const cible = await apporteur();
+      const d = await demande({
+        apporteurId: page,
+        siren,
+        siret,
+        appelEtat: "contact",
+        appelContactId: randomUUID(),
+        appelJusquAt: DANS_2H(),
+      });
+      for (const confirme of [false, true]) {
+        const r = await attribuer({
+          apporteurId: cible,
+          siret: saisi,
+          demandeId: d,
+          confirmeAutreOption: confirme,
+        });
+        expect(r).toMatchObject({ ok: false, code: "deja_suivie" });
+      }
+      expect((await ligne(d)).appelEtat).toBe("contact");
+      expect(await presentations(siren)).toHaveLength(0);
+      expect(mises).toHaveLength(0);
+    });
+
+    it("option d'un AUTRE à l'heure sur la demande de référence : confirmation exigée, puis deux avertissements", async () => {
+      const { siren, siret } = nouveauSiret();
+      const saisi = autreEtablissement(siren);
+      const page = await apporteur({ prenom: "Marion" });
+      const cible = await apporteur({ prenom: "Cible" });
+      const d = await demande({
+        apporteurId: page,
+        siren,
+        siret,
+        appelEtat: "option",
+        appelJusquAt: DANS_2H(),
+      });
+      const sans = await attribuer({ apporteurId: cible, siret: saisi, demandeId: d });
+      expect(sans).toMatchObject({ ok: false, code: "confirmation_autre_option" });
+      expect((await ligne(d)).appelEtat).toBe("option");
+      expect(await presentations(siren)).toHaveLength(0);
+      const avec = await attribuer({
+        apporteurId: cible,
+        siret: saisi,
+        demandeId: d,
+        confirmeAutreOption: true,
+      });
+      expect(avec).toMatchObject({ ok: true, appel: { demandeId: d, etat: "forcee" } });
+      const texte = (avec as { avertissement?: string }).avertissement ?? "";
+      // Les DEUX informations sont rendues : l'autre établissement ET l'option qui a pris fin.
+      expect(texte).toContain("même entreprise");
+      expect(texte).toContain("Marion avait pris");
+      expect((await ligne(d)).appelEtat).toBe("forcee");
+    });
+  });
+
+  describe("demande `garde_v3` : les options `appel_v4` du périmètre restent contrôlées", () => {
+    it("option d'un AUTRE à l'heure : confirmation exigée, puis l'option passe `forcee`, la demande garde ne change pas", async () => {
+      const { siren, siret } = nouveauSiret();
+      const a = await apporteur({ prenom: "Lucie" });
+      const cible = await apporteur({ prenom: "Cible" });
+      const option = await demande({
+        apporteurId: a,
+        siren,
+        siret,
+        appelEtat: "option",
+        appelJusquAt: DANS_2H(),
+      });
+      const garde = await demande({
+        apporteurId: cible,
+        siren,
+        siret,
+        regime: "garde_v3",
+        gardeJusquAt: DANS_2H(),
+      });
+      const sans = await attribuer({ apporteurId: cible, siret, demandeId: garde });
+      expect(sans).toMatchObject({ ok: false, code: "confirmation_autre_option" });
+      expect(await presentations(siren)).toHaveLength(0);
+      expect((await ligne(option)).appelEtat).toBe("option");
+      const avec = await attribuer({
+        apporteurId: cible,
+        siret,
+        demandeId: garde,
+        confirmeAutreOption: true,
+      });
+      expect(avec).toMatchObject({ ok: true });
+      expect((avec as { appel?: unknown }).appel).toBeUndefined();
+      expect((await ligne(option)).appelEtat).toBe("forcee");
+      const g = await ligne(garde);
+      expect(g.appelEtat).toBeNull();
+      expect(g.repriseAt).toBeNull();
+      // La demande garde est liée à la présentation, l'annonce d'avant part, aucun e-mail d'appel.
+      expect(g.presentationId).not.toBeNull();
+      expect(mises.filter((m) => m.template === "apporteur-attribution-confirmee")).toHaveLength(1);
+      expect(emailsAttribuee()).toHaveLength(0);
+    });
+
+    it("réservation d'un AUTRE sur l'établissement : refus `deja_suivie`", async () => {
+      const { siren, siret } = nouveauSiret();
+      const a = await apporteur();
+      const cible = await apporteur();
+      await demande({
+        apporteurId: a,
+        siren,
+        siret,
+        appelEtat: "contact",
+        appelContactId: randomUUID(),
+        appelJusquAt: DANS_2H(),
+      });
+      const garde = await demande({
+        apporteurId: cible,
+        siren,
+        siret,
+        regime: "garde_v3",
+        gardeJusquAt: DANS_2H(),
+      });
+      const r = await attribuer({
+        apporteurId: cible,
+        siret,
+        demandeId: garde,
+        confirmeAutreOption: true,
+      });
+      expect(r).toMatchObject({ ok: false, code: "deja_suivie" });
+      expect(await presentations(siren)).toHaveLength(0);
+    });
+  });
+
+  describe("journal d'activité en échec", () => {
+    it("aucune attribution, rien d'envoyé : la transaction entière est annulée", async () => {
+      const { siren, siret } = nouveauSiret();
+      const a = await apporteur({ prenom: "Lucie" });
+      const d = await demande({
+        apporteurId: a,
+        siren,
+        siret,
+        appelEtat: "option",
+        appelJusquAt: DANS_2H(),
+      });
+      await prisma.$executeRawUnsafe(`
+        CREATE OR REPLACE FUNCTION essai_journal_refuse() RETURNS trigger AS $$
+        BEGIN
+          IF NEW.action = 'presentation.affectation_forcee' THEN
+            RAISE EXCEPTION 'panne simulée du journal';
+          END IF;
+          RETURN NEW;
+        END $$ LANGUAGE plpgsql`);
+      await prisma.$executeRawUnsafe(
+        `CREATE TRIGGER essai_journal_refuse BEFORE INSERT ON activity_logs FOR EACH ROW EXECUTE FUNCTION essai_journal_refuse()`,
+      );
+      try {
+        await expect(attribuer({ apporteurId: a, siret, demandeId: d })).rejects.toBeDefined();
+      } finally {
+        await prisma.$executeRawUnsafe(
+          `DROP TRIGGER IF EXISTS essai_journal_refuse ON activity_logs`,
+        );
+        await prisma.$executeRawUnsafe(`DROP FUNCTION IF EXISTS essai_journal_refuse()`);
+      }
+      expect(await presentations(siren)).toHaveLength(0);
+      const l = await ligne(d);
+      expect(l.appelEtat).toBe("option");
+      expect(l.presentationId).toBeNull();
+      expect(mises).toHaveLength(0);
       expect(alertes).toHaveLength(0);
     });
   });
