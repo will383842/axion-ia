@@ -133,7 +133,12 @@ interface BilanSuite {
   readonly annulees?: number;
   readonly retenues?: number;
   readonly dejaVersees?: number;
+  /** Vrai seulement si l'alerte « déjà versée » est réellement partie (ou déjà partie plus tôt). */
+  readonly alerte?: boolean;
 }
+
+/** Les deux portes d'une suite : l'alerte d'échec dit laquelle, car la reprise n'est pas la même. */
+export type EtapeSuite = "ouverture" | "cloture";
 export interface DepsExamen {
   readonly session: () => Promise<SessionExamen | null>;
   /** Éteint par défaut : `equipe.console_appels` est passé par dépendance. */
@@ -147,7 +152,11 @@ export interface DepsExamen {
     readonly apresOuverture?: (presentationId: string) => Promise<unknown>;
     readonly apresNonRetenu?: (presentationId: string) => Promise<BilanSuite | void>;
     /** Prévient l'équipe quand une suite échoue : un code et un identifiant, jamais un texte ni un motif. */
-    readonly alerterEchec?: (presentationId: string, code: string) => Promise<unknown>;
+    readonly alerterEchec?: (
+      presentationId: string,
+      code: string,
+      etape: EtapeSuite,
+    ) => Promise<unknown>;
   };
   readonly revalider: (chemins: readonly string[]) => void;
   readonly maintenant: () => Date;
@@ -167,18 +176,28 @@ export function depsExamenParDefaut(
         (await import("@/features/apporteurs-reseau/appel-non-retenu")).alerterSiDejaVerse(id),
       apresNonRetenu: async (id) =>
         (await import("@/features/apporteurs-reseau/appel-non-retenu")).appliquerAppelNonRetenu(id),
-      alerterEchec: async (id, code) =>
-        (await import("@/features/apporteurs-reseau/alerte-interne")).alerteInterne({
-          jobId: `appel-suite-echec-${id}`,
+      alerterEchec: async (id, code, etape) => {
+        const jobId = `appel-suite-echec-${etape}-${id}`;
+        const { alerteInterne } = await import("@/features/apporteurs-reseau/alerte-interne");
+        const partie = await alerteInterne({
+          jobId,
           code: "apporteur_appel_suite_echec",
           titre: "Suite d'un examen d'appel à reprendre",
-          message: `La suite sur la commission n'a pas pu être faite (code ${code}). Elle sera rejouée au passage quotidien : à vérifier dans la console (Apporteurs › Commissions).`,
+          message:
+            etape === "cloture"
+              ? `La suite sur la commission n'a pas pu être faite (code ${code}). Elle sera rejouée au passage quotidien : à vérifier dans la console (Apporteurs › Commissions).`
+              : `La suite de l'ouverture d'un examen n'a pas pu être faite (code ${code}). Rien ne sera rejoué seul : à vérifier à la main dans la console (Apporteurs › Commissions).`,
           cibleType: "PresentationEntreprise",
           cibleId: id,
           niveau: "important",
           chemin: "apporteurs/commissions",
           maintenant: new Date(),
-        }),
+        });
+        if (partie) return true;
+        // Faux = déjà envoyée (l'équipe est prévenue) ou mise en file en panne (elle ne l'est pas) : on relit la clé.
+        const { dejaEnvoye } = await import("@/features/apporteurs-reseau/commissions");
+        return dejaEnvoye(jobId);
+      },
     },
     maintenant: () => new Date(),
     ...extra,
@@ -346,7 +365,8 @@ async function trace(
   }
 }
 
-type IssueSuite = { fait: true; bilan: BilanSuite | undefined } | { fait: false };
+type IssueSuite =
+  { fait: true; bilan: BilanSuite | undefined } | { fait: false; prevenue: boolean };
 
 /**
  * Suite sur la commission, après la transaction : une panne est journalisée (code seul), l'équipe est prévenue
@@ -356,10 +376,13 @@ async function suite(
   d: DepsExamen,
   f: ((presentationId: string) => Promise<unknown>) | undefined,
   presentationId: string,
+  etape: EtapeSuite,
 ): Promise<IssueSuite> {
   if (!f) return { fait: true, bilan: undefined };
   try {
     const bilan = await f(presentationId);
+    // L'alerte « déjà versée » ne lève jamais : elle rend « erreur ». Rien n'est parti = la suite a échoué.
+    if (bilan === "erreur") throw Object.assign(new Error("alerte"), { code: "alerte_non_partie" });
     return {
       fait: true,
       bilan: bilan && typeof bilan === "object" ? (bilan as BilanSuite) : undefined,
@@ -369,31 +392,41 @@ async function suite(
       (err as { code?: unknown } | null)?.code ?? (err instanceof Error ? err.name : "inconnu"),
     ).slice(0, 40);
     console.error("[examen-appel] suite sur la commission non faite", { code });
+    let prevenue = false;
     try {
-      await d.suites?.alerterEchec?.(presentationId, code);
+      // Seul un « vrai » prouve que l'alerte est partie (ou l'était déjà) : sans lui, l'écran ne dit pas « prévenue ».
+      prevenue = (await d.suites?.alerterEchec?.(presentationId, code, etape)) === true;
     } catch {
-      // L'alerte manque aussi : l'écran le dit quand même, et le passage quotidien rejoue la suite.
+      // L'alerte manque aussi : l'écran le dit.
     }
-    return { fait: false };
+    return { fait: false, prevenue };
   }
 }
 
 const MESSAGE_SUITE_ECHEC =
   "La suite sur la commission n'a pas pu être faite. L'examen est bien enregistré, l'équipe est prévenue.";
+const MESSAGE_SUITE_ECHEC_SANS_ALERTE =
+  "La suite sur la commission n'a pas pu être faite. L'examen est bien enregistré, mais l'équipe n'a pas pu être prévenue : à vérifier dans Apporteurs › Commissions.";
+const messageEchec = (i: { prevenue: boolean }): string =>
+  i.prevenue ? MESSAGE_SUITE_ECHEC : MESSAGE_SUITE_ECHEC_SANS_ALERTE;
+const MESSAGE_VERSEE_PREVENUE =
+  "une commission déjà versée est laissée telle quelle, l'équipe est prévenue";
+const MESSAGE_VERSEE_A_EXAMINER =
+  "une commission déjà versée est laissée telle quelle, à examiner dans Apporteurs › Commissions";
 
 /** Ce qui s'est réellement passé après « Ne pas retenir », dit en clair. */
 function messageNonRetenu(presentationId: string | null, issue: IssueSuite | null): string {
   if (!presentationId)
     return "Appel non retenu. Aucune présentation n'était liée à cet appel : rien d'autre n'a changé.";
   const debut = "Appel non retenu. La présentation liée à cet appel est terminée.";
-  if (!issue || !issue.fait) return `${debut} ${MESSAGE_SUITE_ECHEC}`;
+  if (!issue || !issue.fait) return `${debut} ${messageEchec(issue ?? { prevenue: false })}`;
   const b = issue.bilan;
   if (!b || b.applique === false) return `${debut} Aucune commission n'a été modifiée.`;
   const faits: string[] = [];
   if (b.annulees) faits.push("la commission non facturée est annulée");
   if (b.retenues) faits.push("la commission facturée est reprise par un avoir");
   if (b.dejaVersees)
-    faits.push("une commission déjà versée est laissée telle quelle, l'équipe est prévenue");
+    faits.push(b.alerte === true ? MESSAGE_VERSEE_PREVENUE : MESSAGE_VERSEE_A_EXAMINER);
   if (faits.length === 0) return `${debut} Aucune commission n'a été modifiée.`;
   const phrase = faits.join(" ; ");
   return `${debut} ${phrase.charAt(0).toUpperCase()}${phrase.slice(1)}.`;
@@ -457,12 +490,14 @@ export async function ouvrirExamen(
     controle: CONTROLE_EN_EXAMEN,
     ouvertLe: ouvertAt.toISOString(),
   });
-  const issue = presentationId ? await suite(d, d.suites?.apresOuverture, presentationId) : null;
+  const issue = presentationId
+    ? await suite(d, d.suites?.apresOuverture, presentationId, "ouverture")
+    : null;
   d.revalider(cheminsARafraichir(e.demandeId, adminPath));
   if (issue && !issue.fait)
     return {
       ok: true,
-      message: `Examen ouvert. ${MESSAGE_SUITE_ECHEC}`,
+      message: `Examen ouvert. ${messageEchec(issue)}`,
       ligneId: e.ligneId,
       suiteEchouee: true,
     };
@@ -541,7 +576,7 @@ export async function cloreExamen(
     closLe: closAt.toISOString(),
   });
   const issue = presentationNonRetenue
-    ? await suite(d, d.suites?.apresNonRetenu, presentationNonRetenue)
+    ? await suite(d, d.suites?.apresNonRetenu, presentationNonRetenue, "cloture")
     : null;
   d.revalider(cheminsARafraichir(e.demandeId, adminPath));
   return {

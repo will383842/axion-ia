@@ -45,6 +45,8 @@ const h = vi.hoisted(() => ({
   pdfRefuses: 0,
   /** Alertes internes demandées : une seule par clé. */
   alertes: [] as Array<{ jobId: string; code: string }>,
+  /** Mise en file des alertes en panne : rien ne part, rien n'est noté. */
+  alertesEnPanne: false,
   /** Les e-mails d'argent demandés : gabarit et clé d'envoi. */
   emails: [] as Array<{ gabarit: string; jobId: string }>,
   /** Appelée une fois, quand le passage lit la fiche du PARRAIN pour sa part (donc après la commission du filleul). */
@@ -107,7 +109,7 @@ vi.mock("@/features/apporteurs-reseau/signaler", () => ({ signalerErreurReseau: 
 vi.mock("@/features/apporteurs-reseau/alerte-interne", () => ({
   alerteInterne: async (a: { jobId: string; code: string }) => {
     // Comme le vrai : une seule fois par clé.
-    if (h.alertes.some((x) => x.jobId === a.jobId)) return false;
+    if (h.alertesEnPanne || h.alertes.some((x) => x.jobId === a.jobId)) return false;
     h.alertes.push({ jobId: a.jobId, code: a.code });
     return true;
   },
@@ -128,6 +130,8 @@ vi.mock("@/features/apporteurs-reseau/commissions", async (importOriginal) => {
   const { totalTtcPieceCents } = await import("@/features/apporteurs-reseau/autofacture-donnees");
   return {
     ...reel,
+    // Les alertes sont simulées en mémoire : « déjà envoyée » se lit là, comme le vrai le lit dans le journal.
+    dejaEnvoye: async (jobId: string) => h.alertes.some((x) => x.jobId === jobId),
     genererPdfAutofacture: async (e: {
       apporteurId: string;
       numero: string;
@@ -592,6 +596,42 @@ describe("ouverture", () => {
     expect((await commission(c)).statut).toBe("versee");
   });
 
+  it("une commission déjà versée, alerte en panne : la suite échoue à l'écran, l'examen est écrit", async () => {
+    const a = await semerApporteur();
+    const p = await semerPresentation(a);
+    await semerCommission(a, p, { versee: true });
+    const { demandeId, ligneId } = await semerAppel(p, { controle: "a_controler" });
+    h.alertesEnPanne = true;
+    const r = await ouvrir(demandeId, ligneId);
+    h.alertesEnPanne = false;
+    expect(r).toMatchObject({ ok: true, suiteEchouee: true });
+    expect((await ligneAppel(ligneId)).controle).toBe("doute");
+    expect(h.alertes).toEqual([]);
+  });
+
+  it("alerte déjà partie à l'ouverture : la clôture compte l'équipe comme prévenue ; sinon, elle ne l'affirme pas", async () => {
+    const a = await semerApporteur();
+    const p = await semerPresentation(a);
+    await semerCommission(a, p, { versee: true });
+    const x = await semerAppel(p, { controle: "a_controler" });
+    expect(await ouvrir(x.demandeId, x.ligneId)).toMatchObject({
+      ok: true,
+      message: "Examen ouvert.",
+    });
+    const r = await clore(x.demandeId, x.ligneId, "ne_pas_retenir");
+    expect(r.ok && r.message).toContain("l'équipe est prévenue");
+    expect(h.alertes.filter((y) => y.jobId === `appel-deja-verse-${p}`)).toHaveLength(1);
+
+    const q = await semerPresentation(a);
+    await semerCommission(a, q, { versee: true });
+    const y = await semerAppel(q, { controle: "doute", controleAt: new Date() });
+    h.alertesEnPanne = true;
+    const r2 = await clore(y.demandeId, y.ligneId, "ne_pas_retenir");
+    h.alertesEnPanne = false;
+    expect(r2.ok && r2.message).toContain("à examiner dans Apporteurs › Commissions");
+    expect(r2.ok && r2.message).not.toContain("prévenue");
+  });
+
   it("aucune alerte quand rien n'est versé, ni quand la demande n'est pas d'un appel (garde_v3)", async () => {
     const a = await semerApporteur();
     const p = await semerPresentation(a);
@@ -613,8 +653,15 @@ describe("« ne pas retenir » : la présentation née de l'appel passe « demen
     const q = await semerPresentation(a);
     const x = await semerAppel(p, { controle: "doute", controleAt: new Date() });
     const y = await semerAppel(q, { controle: "doute", controleAt: new Date() });
-    expect(await clore(x.demandeId, x.ligneId, "ne_pas_retenir")).toMatchObject({ ok: true });
-    expect(await clore(y.demandeId, y.ligneId, "maintenir")).toMatchObject({ ok: true });
+    expect(await clore(x.demandeId, x.ligneId, "ne_pas_retenir")).toMatchObject({
+      ok: true,
+      message:
+        "Appel non retenu. La présentation liée à cet appel est terminée. Aucune commission n'a été modifiée.",
+    });
+    expect(await clore(y.demandeId, y.ligneId, "maintenir")).toMatchObject({
+      ok: true,
+      message: "Appel maintenu.",
+    });
     expect(await statutPresentation(p)).toBe("dementie");
     expect(await statutPresentation(q)).toBe("confirmee");
   });

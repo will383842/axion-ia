@@ -360,10 +360,19 @@ describe("suites sur la commission : ce qui s'est réellement passé", () => {
 
   it("commission déjà versée : laissée telle quelle, dit à l'écran", async () => {
     const m = avecSuites(monter(enExamen({ nee: true })), {
-      apresNonRetenu: async () => ({ applique: true, dejaVersees: 1 }),
+      apresNonRetenu: async () => ({ applique: true, dejaVersees: 1, alerte: true }),
     });
     const r = await cloreExamen(cloture({ decision: "ne_pas_retenir" }), m.deps, chemin);
-    expect(r.ok && r.message).toContain("laissée telle quelle");
+    expect(r.ok && r.message).toContain("laissée telle quelle, l'équipe est prévenue");
+  });
+
+  it("commission déjà versée, alerte non partie : l'écran n'affirme jamais que l'équipe est prévenue", async () => {
+    const m = avecSuites(monter(enExamen({ nee: true })), {
+      apresNonRetenu: async () => ({ applique: true, dejaVersees: 1, alerte: false }),
+    });
+    const r = await cloreExamen(cloture({ decision: "ne_pas_retenir" }), m.deps, chemin);
+    expect(r.ok && r.message).toContain("à examiner dans Apporteurs › Commissions");
+    expect(r.ok && r.message).not.toContain("prévenue");
   });
 
   it("la suite échoue : alerte interne (code et identifiant seulement), dite à l'écran, examen écrit", async () => {
@@ -378,7 +387,7 @@ describe("suites sur la commission : ce qui s'est réellement passé", () => {
     const r = await cloreExamen(cloture({ decision: "ne_pas_retenir" }), m.deps, chemin);
     expect(r).toMatchObject({ ok: true, suiteEchouee: true });
     expect(r.ok && r.message).toContain("l'équipe est prévenue");
-    expect(alerter).toHaveBeenCalledWith("p1", "P2034");
+    expect(alerter).toHaveBeenCalledWith("p1", "P2034", "cloture");
     expect(JSON.stringify([...alerter.mock.calls, ...spy.mock.calls])).not.toContain("client@");
     expect(m.ecritures).toHaveLength(1);
     spy.mockRestore();
@@ -396,6 +405,22 @@ describe("suites sur la commission : ce qui s'est réellement passé", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => undefined);
     const r = await cloreExamen(cloture({ decision: "ne_pas_retenir" }), m.deps, chemin);
     expect(r).toMatchObject({ ok: true, suiteEchouee: true });
+    expect(r.ok && r.message).not.toContain("l'équipe est prévenue");
+    expect(r.ok && r.message).toContain("n'a pas pu être prévenue");
+    expect(m.ecritures).toHaveLength(1);
+    spy.mockRestore();
+  });
+
+  it("la suite échoue et l'alerte d'échec n'est pas partie (faux) : l'écran ne dit pas « prévenue »", async () => {
+    const m = avecSuites(monter(enExamen({ nee: true })), {
+      apresNonRetenu: async () => {
+        throw new Error("panne");
+      },
+      alerterEchec: async () => false,
+    });
+    const spy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const r = await cloreExamen(cloture({ decision: "ne_pas_retenir" }), m.deps, chemin);
+    expect(r.ok && r.message).not.toContain("l'équipe est prévenue");
     spy.mockRestore();
   });
 
@@ -412,7 +437,48 @@ describe("suites sur la commission : ce qui s'est réellement passé", () => {
     expect(r).toMatchObject({ ok: true, suiteEchouee: true });
     expect(r.ok && r.message).toContain("Examen ouvert.");
     expect(alerter).toHaveBeenCalledTimes(1);
+    expect(alerter).toHaveBeenCalledWith("p1", expect.any(String), "ouverture");
     spy.mockRestore();
+  });
+
+  it("ouverture : « erreur » rendu par l'alerte « déjà versée » = échec de la suite, examen écrit", async () => {
+    const alerter = vi.fn(async () => true);
+    const m = avecSuites(monter({ nee: true }), {
+      apresOuverture: async () => "erreur",
+      alerterEchec: alerter,
+    });
+    const spy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const r = await ouvrirExamen(ouverture(), m.deps, chemin);
+    expect(r).toMatchObject({ ok: true, suiteEchouee: true });
+    expect(m.ecritures.length).toBeGreaterThan(0);
+    expect(alerter).toHaveBeenCalledTimes(1);
+    spy.mockRestore();
+    for (const etat of ["envoyee", "rien"]) {
+      const n = avecSuites(monter({ nee: true }), { apresOuverture: async () => etat });
+      expect(await ouvrirExamen(ouverture(), n.deps, chemin)).toEqual({
+        ok: true,
+        message: "Examen ouvert.",
+        ligneId: expect.any(String),
+      });
+    }
+  });
+
+  it("le texte d'alerte d'échec diffère : ouverture = à la main, clôture = rejouée", async () => {
+    const envoyes: string[] = [];
+    vi.doMock("@/features/apporteurs-reseau/alerte-interne", () => ({
+      alerteInterne: async (a: { message: string }) => {
+        envoyes.push(a.message);
+        return true;
+      },
+    }));
+    const { depsExamenParDefaut } = await import("../examen-appel");
+    const d = depsExamenParDefaut({ session: async () => null, revalider: () => undefined });
+    await d.suites?.alerterEchec?.("p1", "X", "ouverture");
+    await d.suites?.alerterEchec?.("p1", "X", "cloture");
+    vi.doUnmock("@/features/apporteurs-reseau/alerte-interne");
+    expect(envoyes[0]).toContain("à la main");
+    expect(envoyes[0]).not.toContain("rejouée");
+    expect(envoyes[1]).toContain("rejouée au passage quotidien");
   });
 });
 

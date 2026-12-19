@@ -38,6 +38,8 @@ describe("FormulaireExamen", () => {
     monter("2027-01-05T09:00:00Z");
     const phrase = screen.getByText(/met fin à la présentation liée à cet appel/);
     expect(phrase.textContent).toContain("à sa commission si elle n'est pas encore versée");
+    expect(phrase.textContent).toContain("Une commission déjà versée n'est pas modifiée");
+    expect(document.querySelectorAll("#examen-effet-non-retenu")).toHaveLength(1);
     const bouton = screen.getByRole("button", { name: "Ne pas retenir" });
     expect(bouton.getAttribute("aria-describedby")).toBe(phrase.id);
     cleanup();

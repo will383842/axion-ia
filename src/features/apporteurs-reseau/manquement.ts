@@ -42,6 +42,7 @@ import { envoyerEmailArgent } from "./envoi-argent";
 import { enregistrerReprise, PREFIXE_PALIER_REPRISE } from "./resiliation";
 import { MESSAGE_VAUT_ECHANGE, presentationNeeDUneAcceptation } from "./offre-acceptee";
 import { signalerErreurReseau } from "./signaler";
+import { ACTION_RETENUE_APPEL_NON_RETENU } from "./trace-appel-non-retenu";
 
 export const FAITS_MIN = 10;
 export const FAITS_MAX = 1500;
@@ -49,8 +50,6 @@ const ACTION = "presentation_entreprise.manquement";
 /** Libellé de période d'un avoir issu de la suite d'un appel non retenu : neutre, il ne dit pas pourquoi. */
 export const libelleAvoirNeutre = (jour: Date): string =>
   `régularisation de l'autofacture au ${dateFr(jour)}`;
-/** Trace écrite à l'émission d'un avoir né d'un appel non retenu : c'est elle, et non un état relu, qui fixe son origine. */
-export const ACTION_RETENUE_APPEL_NON_RETENU = "commission_apporteur.retenue_appel_non_retenu";
 const MOTIF_LIBERATION_MANQUEMENT =
   "Ligne retenue (art. 4.5 bis) : reprise réimputée sur la prochaine autofacture, sous le même avoir.";
 const MOTIF_LIBERATION_NEUTRE =
