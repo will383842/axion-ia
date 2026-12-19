@@ -9,8 +9,10 @@ import type { EtatGeste } from "@/server/actions/equipe/gestes-equipe";
 type Action = (etat: EtatGeste, fd: FormData) => Promise<EtatGeste>;
 
 const CHAMP = "block w-full min-h-11 rounded border border-current/30 bg-white px-3 py-2";
-const PLEIN = "min-h-11 rounded bg-[var(--color-terracotta)] px-4 py-2 font-semibold text-white";
-const BORD = "min-h-11 rounded border border-current px-4 py-2 font-semibold";
+const PLEIN =
+  "min-h-11 rounded bg-[var(--color-terracotta)] px-4 py-2 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60";
+const BORD =
+  "min-h-11 rounded border border-current px-4 py-2 font-semibold disabled:cursor-not-allowed disabled:opacity-60";
 
 // Zone d'annonce partagée : sur la liste « À relancer », la carte quitte la page dès que le geste est écrit, et son
 // message avec elle. Le résultat est donc posé ici, dans une zone montée avant le clic et jamais démontée.
@@ -115,7 +117,7 @@ export function GesteReprise({ demandeId, action, disponible = true, titre }: Pr
   );
 }
 
-/** « Ajouter le SIRET » : un champ, un seul bouton plein. */
+/** « Ajouter le SIRET » : un champ, un bouton cerclé (le bouton plein de la fiche est la reprise). */
 export function GesteSiret({ demandeId, action, disponible = true, titre }: PropsGeste) {
   const { etat, envoyer, enCours } = useGeste(action);
   const [siret, setSiret] = useState("");
@@ -150,7 +152,7 @@ export function GesteSiret({ demandeId, action, disponible = true, titre }: Prop
           onChange={(e) => setSiret(e.target.value)}
         />
       </label>
-      <button type="submit" disabled={enCours || !disponible} className={PLEIN}>
+      <button type="submit" disabled={enCours || !disponible} className={BORD}>
         {enCours ? "Un instant…" : "Ajouter le SIRET"}
       </button>
       <Resultat etat={etat} id={`siret-erreur-${demandeId}`} />
@@ -181,7 +183,7 @@ export function GesteExclusion({
         type="submit"
         disabled={enCours || !disponible}
         className={BORD}
-        aria-label={nom ? `Ne plus relancer, ${nom}` : undefined}
+        aria-label={nom && !enCours ? `Ne plus relancer, ${nom}` : undefined}
       >
         {enCours ? "Un instant…" : "Ne plus relancer"}
       </button>
