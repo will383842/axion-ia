@@ -16,7 +16,8 @@
  * Pourquoi : V-15 exige de dire ce que fait le circuit AVANT le premier
  * enregistrement réel. Tant que l'interrupteur de la notice n'a pas basculé
  * — il attend le texte relu par Will, le DPA d'OpenAI signé et le partage
- * pour l'entraînement désactivé —, le site promet « ni enregistrés ni
+ * pour l'entraînement désactivé, puis la variable `COMPTES_RENDUS_VISIO_ETAT=active`
+ * posée dans Coolify (plus de PR d'une ligne) —, le site promet « ni enregistrés ni
  * transcrits ». Une variable `ENREGISTREMENT_VISIO_OUVERT=true` posée dans
  * Coolify ne doit pas suffire à rompre cette promesse.
  *

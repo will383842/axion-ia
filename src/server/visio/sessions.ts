@@ -52,13 +52,8 @@ import { estAppelApporteur } from "@/server/calendly/appel-apporteur";
 import { ETATS_ENREGISTREMENT_ACTIFS } from "./etats";
 import { CONSERVATION_AUDIO_MAX_JOURS } from "./cloture";
 import { ajouterAuJournal, evenementsDeLExtension } from "./journal-enregistrement";
-import { blocagePreavis } from "./preavis-clients-actifs";
-import {
-  CODE_REFUS_PREAVIS,
-  DICTEE_ANNONCEE,
-  PREAVIS_SOUS_TRAITANTS,
-  type Preavis,
-} from "./visio-annonce";
+import { blocagePreavis, preavisDeLEntree } from "./preavis-clients-actifs";
+import { CODE_REFUS_PREAVIS, DICTEE_ANNONCEE, type Preavis } from "./visio-annonce";
 import { refusPisteClientEnDictee } from "./morceaux";
 import { CODES_ALERTES_VISIO } from "./alertes";
 import { estHorsAccord } from "./dialogue";
@@ -249,13 +244,14 @@ export async function motifDeRefus(
     | "client"
     | "enregistrement"
     | "enregistrementConsentement"
+    | "emailOutbox"
   >,
   rencontre: RencontrePourEligibilite,
   entree: {
     readonly nature: "visio" | "dictee";
     readonly mode: Exclude<ModeEnregistrement, "ferme">;
     readonly maintenant: Date;
-    /** Injecté par les tests ; la déclaration unique sinon. */
+    /** Injecté par les tests ; LU dans `email_outbox` (`lirePreavis`) sinon. */
     readonly preavis?: Preavis | null;
     /** Injecté par les tests ; `DICTEE_ANNONCEE` (source unique `visio-annonce.ts`) sinon. */
     readonly dicteeAnnoncee?: boolean;
@@ -296,8 +292,10 @@ export async function motifDeRefus(
   // 2. Client ACTIF dont le préavis court (décision de Will du 29/09) : ni
   //    visio ni dictée. Client validé, proposé, ou reconnu par une adresse
   //    (`preavis-clients-actifs.ts`) : un vrai prospect n'est pas concerné.
-  const preavis = entree.preavis === undefined ? PREAVIS_SOUS_TRAITANTS : entree.preavis;
-  const blocage = await blocagePreavis(db, rencontre.id, entree.maintenant, preavis);
+  const { preavis, propreExige } = await preavisDeLEntree(db, entree.preavis);
+  const blocage = await blocagePreavis(db, rencontre.id, entree.maintenant, preavis, {
+    propreExige,
+  });
   if (blocage) return { motif: CODE_REFUS_PREAVIS, message: blocage.message };
 
   // 3. Nature : la dictée n'est enregistrée que si la notice l'annonce
@@ -422,14 +420,13 @@ export async function creerOuReprendreSession(
     readonly corps: TCreerSession;
     readonly mode: Exclude<ModeEnregistrement, "ferme">;
     readonly maintenant: Date;
-    /** Injecté par les tests ; la déclaration unique sinon. */
+    /** Injecté par les tests ; LU dans `email_outbox` (`lirePreavis`) sinon. */
     readonly preavis?: Preavis | null;
     /** Injecté par les tests ; `DICTEE_ANNONCEE` sinon. */
     readonly dicteeAnnoncee?: boolean;
   },
 ): Promise<Resultat> {
   const { corps, appareil } = entree;
-  const preavis = entree.preavis === undefined ? PREAVIS_SOUS_TRAITANTS : entree.preavis;
   const debut = new Date(corps.debutLe);
   const accordLocalLe = corps.accordLocalLe ? new Date(corps.accordLocalLe) : null;
 
@@ -469,7 +466,7 @@ export async function creerOuReprendreSession(
           nouvellePersonne: false,
         },
         maintenant: entree.maintenant,
-        preavis,
+        ...(entree.preavis !== undefined ? { preavis: entree.preavis } : {}),
       });
       // Le préavis refuse l'accord rejoué : le refus remonte tel quel, et
       // l'extension détruit son son au lieu de le garder pour rien.
@@ -509,7 +506,7 @@ export async function creerOuReprendreSession(
     nature: corps.nature,
     mode: entree.mode,
     maintenant: entree.maintenant,
-    preavis,
+    ...(entree.preavis !== undefined ? { preavis: entree.preavis } : {}),
     ...(entree.dicteeAnnoncee !== undefined ? { dicteeAnnoncee: entree.dicteeAnnoncee } : {}),
   });
   if (refus) {
@@ -618,7 +615,7 @@ export async function declarerAccord(
     readonly enregistrementId: string;
     readonly corps: TDeclarerAccord;
     readonly maintenant?: Date;
-    /** Injecté par les tests ; la déclaration unique sinon. */
+    /** Injecté par les tests ; LU dans `email_outbox` (`lirePreavis`) sinon. */
     readonly preavis?: Preavis | null;
   },
 ): Promise<Resultat> {
@@ -627,7 +624,6 @@ export async function declarerAccord(
   const tropAncienne = refusVersionDeSession(enr);
   if (tropAncienne) return tropAncienne;
   const accordLe = new Date(entree.corps.accordLe);
-  const preavis = entree.preavis === undefined ? PREAVIS_SOUS_TRAITANTS : entree.preavis;
 
   if (enr.statut === "refuse" || enr.statut === "abandonne") {
     return echec(
@@ -641,11 +637,13 @@ export async function declarerAccord(
   // actif depuis le démarrage. Aucun accord n'est consigné, aucun son ne sera
   // reçu (la route des morceaux reste à 409 `accord_en_attente`), et la
   // clôture d'office passera l'enregistrement `accord_non_confirme`.
+  const { preavis, propreExige } = await preavisDeLEntree(db, entree.preavis);
   const blocage = await blocagePreavis(
     db,
     enr.rencontreId,
     entree.maintenant ?? new Date(),
     preavis,
+    { propreExige },
   );
   if (blocage) return refusPreavis(blocage.message);
 

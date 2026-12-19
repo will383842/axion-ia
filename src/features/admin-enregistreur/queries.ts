@@ -6,7 +6,7 @@
 import { prisma } from "@/lib/prisma";
 import { BATTEMENT_TEMOIN, lireTemoinCle, type EtatTemoin } from "@/server/visio/temoin-cle";
 import { lireDrapeauEnregistrement, type LectureDrapeau } from "@/server/visio/drapeau";
-import { etatDuPreavis } from "@/server/visio/preavis-clients-actifs";
+import { etatDuPreavis, lirePreavis } from "@/server/visio/preavis-clients-actifs";
 import { SILENCE_APPAREIL_MS } from "@/server/visio/battement-appareil";
 
 export interface AppareilAffiche {
@@ -51,7 +51,7 @@ export async function lireEtatEnregistreur(
   ]);
   return {
     drapeau: lireDrapeauEnregistrement(process.env),
-    preavis: etatDuPreavis(maintenant),
+    preavis: etatDuPreavis(maintenant, await lirePreavis(prisma)),
     temoinSite,
     temoinWorkerOkLe: battement?.temoinCleOkLe ?? null,
     drapeauVuParWorker: battement?.drapeauVuParWorker ?? null,

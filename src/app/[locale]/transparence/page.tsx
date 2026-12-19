@@ -42,7 +42,10 @@ interface Props {
   params: Promise<{ locale: string }>;
 }
 
-export const revalidate = 86400;
+// Notice de l'enregistrement des visios : le texte suit la variable
+// `COMPTES_RENDUS_VISIO_ETAT` (`src/server/visio/visio-annonce.ts`), lue au
+// runtime. Page calculée à chaque visite, jamais figée au build.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;

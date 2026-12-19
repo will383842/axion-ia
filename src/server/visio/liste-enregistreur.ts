@@ -31,9 +31,9 @@ import { entrepriseDeclaree } from "@/features/admin-rendezvous/a-venir";
 import type { BaseBalayage } from "./balayage";
 import { estUnNon, reponseEnregistrementCalendly } from "./enregistreur-calendly";
 import { estRendezVousDuDossier } from "./liste-blanche-types";
-import { blocagePreavis } from "./preavis-clients-actifs";
+import { blocagePreavis, preavisDeLEntree } from "./preavis-clients-actifs";
 import { rencontresEnregistrablesDuJour } from "./rencontres-du-jour";
-import { PREAVIS_SOUS_TRAITANTS, type Preavis } from "./visio-annonce";
+import type { Preavis } from "./visio-annonce";
 import type { ModeEnregistrement } from "./drapeau";
 import { ETATS_ENREGISTREMENT_ACTIFS } from "./etats";
 
@@ -51,6 +51,7 @@ type Db = BaseBalayage &
     | "clientContactAdresse"
     | "enregistrementConsentement"
     | "enregistrement"
+    | "emailOutbox"
   >;
 
 /** Liste les rencontres enregistrables de la fenêtre du jour, pour l'extension. */
@@ -59,11 +60,11 @@ export async function listerRencontresDuJour(
   entree: {
     readonly maintenant: Date;
     readonly mode: Exclude<ModeEnregistrement, "ferme">;
-    /** Injecté par les tests ; la déclaration unique sinon. */
+    /** Injecté par les tests ; LU dans `email_outbox` sinon. */
     readonly preavis?: Preavis | null;
   },
 ): Promise<TRencontreDuJour[]> {
-  const preavis = entree.preavis === undefined ? PREAVIS_SOUS_TRAITANTS : entree.preavis;
+  const { preavis, propreExige } = await preavisDeLEntree(db, entree.preavis);
 
   // 1. LA liste (PR 4) : fenêtre −3 h / +12 h, Calendly de la liste blanche
   //    assurés à la demande, rencontres saisies de type visio.
@@ -147,7 +148,9 @@ export async function listerRencontresDuJour(
     const idClient = r.clientId ?? r.clientProposeId;
     // Client actif (validé, proposé ou reconnu par son adresse) sous préavis :
     // bandeau, et `POST sessions` refusera.
-    const blocage = await blocagePreavis(db, r.rencontreId, entree.maintenant, preavis);
+    const blocage = await blocagePreavis(db, r.rencontreId, entree.maintenant, preavis, {
+      propreExige,
+    });
     const entreprise = ev ? entrepriseDeclaree(ev.rawPayload).nom : null;
     sortie.push({
       rencontreId: r.rencontreId,

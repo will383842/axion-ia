@@ -47,8 +47,10 @@
  *      (comptes rendus de rendez-vous) » porte alors un `dpaStatus` différent
  *      de `pending`, ce que la garde
  *      `aucun-destinataire-de-la-parole-actif-sans-cadre-ecrit.spec.ts` exige ;
- *   3. une PR d'une ligne qui change `ETAT_COMPTES_RENDUS_VISIO` dans
- *      `src/server/visio/visio-annonce.ts`.
+ *   3. la variable `COMPTES_RENDUS_VISIO_ETAT=active` posée sur l'app PUIS sur
+ *      le worker (Coolify), lue au runtime par `src/server/visio/visio-annonce.ts`.
+ *      Plus de PR d'une ligne : les pages qui affichent ce texte sont calculées
+ *      à chaque visite pour suivre la variable.
  *
  * Ce module est PUR (aucun import d'exécution) : il est lu par les pages
  * publiques, par les gabarits d'e-mail et par le circuit.
