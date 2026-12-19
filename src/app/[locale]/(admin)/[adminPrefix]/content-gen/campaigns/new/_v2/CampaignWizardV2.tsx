@@ -354,7 +354,8 @@ export function CampaignWizardV2({
     // « Contenu local » : sans ville, rien de local à écrire. Refus clair, pas de lancement.
     if (
       action === "launch" &&
-      state.customVilleSlugs.length === 0 &&
+      // Hors « villes choisies », les villes saisies puis abandonnées ne comptent pas.
+      (state.villeScopeMode !== "custom_subset" || state.customVilleSlugs.length === 0) &&
       QUICK_TYPES.some((qt) => qt.id === "contenu_local" && isQuickTypeActive(qt))
     ) {
       toast.error("« Contenu local » demande au moins une ville : choisissez-en une (étape 3).");

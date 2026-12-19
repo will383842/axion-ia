@@ -120,6 +120,18 @@ describe("createCampaignFromWizard — lot C", () => {
     expect(campaignCreateMock).not.toHaveBeenCalled();
   });
 
+  it("types purement locaux, villes saisies puis périmètre « aucune ville » : refus", async () => {
+    const r = await createCampaignFromWizard({
+      ...BASE,
+      villeScopeMode: "global_queue",
+      customVilleSlugs: ["lyon"],
+      contentTypeWeights: { case_study_local: 50, faq_geo: 50 },
+      mixMode: "percentage",
+    });
+    expect(r).toMatchObject({ ok: false });
+    expect(campaignCreateMock).not.toHaveBeenCalled();
+  });
+
   it("types purement locaux avec une ville choisie : accepté", async () => {
     const r = await createCampaignFromWizard({
       ...BASE,
