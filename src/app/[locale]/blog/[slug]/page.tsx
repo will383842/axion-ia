@@ -475,11 +475,13 @@ export default async function BlogArticle({ params }: Props) {
         nom: view.photographerName,
         url: view.photographerUrl,
       }));
-  const heroImageAbs = view.featuredImage
-    ? view.featuredImage.startsWith("http")
-      ? view.featuredImage
-      : `${SITE_URL}${view.featuredImage}`
-    : undefined;
+  // JSON-LD : seulement l'image réellement montrée (sinon l'illustration de rubrique).
+  const heroImageAbs =
+    photoHeroOk && view.featuredImage
+      ? view.featuredImage.startsWith("http")
+        ? view.featuredImage
+        : `${SITE_URL}${view.featuredImage}`
+      : undefined;
 
   // VIS-09 — Articles DB (content-gen, auteur Manon) → factory BlogPosting
   // (`@type` correct + author @id résolu par le nœud Person + AI Act riche +

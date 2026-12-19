@@ -249,6 +249,7 @@ export default async function GuidesHubPage({ params }: Props) {
                     {...(g.featuredImage ? { imageUrl: g.featuredImage } : {})}
                     {...(g.featuredImageAlt ? { imageAlt: g.featuredImageAlt } : {})}
                     {...(g.photographerName ? { photographerName: g.photographerName } : {})}
+                    {...(g.photographerUrl ? { photographerUrl: g.photographerUrl } : {})}
                   />
                 </li>
               ))}

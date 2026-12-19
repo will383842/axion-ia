@@ -95,7 +95,17 @@ export async function CorpsActualite2027({ t, slug }: { t: TraductionActualite; 
   const sourceName = article.newsSourceName;
   const citations = await citationsDe(article.id);
   const mots = compterMotsTexte(t.bodyText ?? t.body);
-  const imageUrl = t.ogImage ?? article.featuredImage ?? undefined;
+  // Photo Unsplash sans crédit complet : pas affichée, donc pas déclarée (illustration à la place).
+  const imageDeclaree = t.ogImage ?? article.featuredImage;
+  const imageUrl =
+    imageDeclaree &&
+    (!estUrlPhotoUnsplash(imageDeclaree) ||
+      photoAffichable(imageDeclaree, {
+        nom: article.featuredImagePhotographerName,
+        url: article.featuredImagePhotographerUrl,
+      }))
+      ? imageDeclaree
+      : undefined;
   const rubrique = article.newsCategory ?? article.category?.id ?? undefined;
   const updatedIso = t.updatedAt ? t.updatedAt.toISOString().slice(0, 10) : null;
   const montreMaj =
