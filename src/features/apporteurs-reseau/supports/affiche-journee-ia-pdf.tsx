@@ -51,16 +51,16 @@ import {
 } from "./affiche-journee-ia";
 import { FP, GRAS, L, Logo, type Sortie, mm, taillePage } from "./fiche-prospect-pdf";
 
-const SANS = "Manrope";
-const SERIF = "Fraunces";
+export const SANS = "Manrope";
+export const SERIF = "Fraunces";
 /** Jamais de césure : un mot de l'affiche ne se coupe pas (« lende-main »). */
 const sansCesure = (mot: string): string[] => [mot];
-function Texte(props: ComponentProps<typeof TextPdf>) {
+export function Texte(props: ComponentProps<typeof TextPdf>) {
   return <TextPdf hyphenationCallback={sansCesure} {...props} />;
 }
 
 /** Jetons de la charte (maquette). */
-const K = {
+export const K = {
   ivoire: "#faf8f3",
   papier: "#ffffff",
   sable: "#f0e9da",
@@ -79,11 +79,11 @@ const K = {
   ivoireDoux: "#e6dfd2",
 } as const;
 
-const MARGE = 12; // mm
+export const MARGE = 12; // mm
 
-const t = (s: string): string => txt(s);
+export const t = (s: string): string => txt(s);
 
-function Gras({ children, couleur }: { children: string; couleur?: string }) {
+export function Gras({ children, couleur }: { children: string; couleur?: string }) {
   return (
     <Texte style={{ fontFamily: SANS, fontWeight: GRAS, ...(couleur ? { color: couleur } : {}) }}>
       {t(children)}
@@ -92,7 +92,7 @@ function Gras({ children, couleur }: { children: string; couleur?: string }) {
 }
 
 /** Dégradé « vedette » de la charte : barres, bandeaux. */
-function FondVedette({
+export function FondVedette({
   w,
   h,
   rayon = 0,
@@ -124,7 +124,7 @@ function FondVedette({
 }
 
 /** Fond sombre : mocha + halos de la palette (page web v4) ; sans palette, dégradé encre → mocha. */
-function FondSombre({
+export function FondSombre({
   w,
   h,
   c,
@@ -180,7 +180,7 @@ function FondSombre({
   );
 }
 
-function Coche({ taille }: { taille: number }) {
+export function Coche({ taille }: { taille: number }) {
   return (
     <Svg viewBox="0 0 24 24" style={{ width: mm(taille), height: mm(taille) }}>
       <Path
@@ -199,7 +199,7 @@ function Coche({ taille }: { taille: number }) {
 export const MARGE_QR_MODULES = 4;
 
 /** QR vectoriel sur carte blanche (27 mm, marge blanche de 4 modules), modules fusionnés par plages d'une ligne. */
-function CarteQr({ url, taille = 27 }: { url: string; taille?: number }) {
+export function CarteQr({ url, taille = 27 }: { url: string; taille?: number }) {
   const qr = QRCode.create(url, { errorCorrectionLevel: "M" });
   const n = qr.modules.size;
   const calme = MARGE_QR_MODULES;
@@ -281,10 +281,10 @@ function Portrait({ m }: { m: ModeleAffiche }) {
   );
 }
 
-const LARGEUR = L - 2 * MARGE; // mm : largeur utile d'une face
+export const LARGEUR = L - 2 * MARGE; // mm : largeur utile d'une face
 
 /** Texte courant de l'affiche : police, corps, couleur, et au besoin interligne, graisse, marges. */
-function ts(
+export function ts(
   corps: number,
   couleur: string,
   extra: Record<string, string | number> = {},
@@ -343,7 +343,7 @@ function nomEnLignes(nom: string): string {
  * La bande d'appel (recto et verso), version APPORTEUR : « Parlons-en : appelez [Prénom]. », sa photo et son nom,
  * son téléphone en grand, le QR de SA page. Ni bouton « Réserver un appel » ni adresse axion-ia.com/appel.
  */
-function BandeAppel({ m, fp, id }: { m: ModeleAffiche; fp: number; id: string }) {
+export function BandeAppel({ m, fp, id }: { m: ModeleAffiche; fp: number; id: string }) {
   const W = mm(L + 2 * fp);
   const c = m.couleurs;
   const hauteur = 44 + fp;

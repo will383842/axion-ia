@@ -19,10 +19,12 @@ import { chromium } from "playwright";
 import { urlCarte } from "@/features/apporteurs-reseau/carte-code";
 import { rendreAfficheJourneeIaPdf } from "@/features/apporteurs-reseau/supports/affiche-journee-ia-pdf";
 import { modeleAffiche } from "@/features/apporteurs-reseau/supports/affiche-journee-ia";
+import { rendreFicheTransformerStructurePdf } from "@/features/apporteurs-reseau/supports/fiche-transformer-structure-pdf";
 import { rendreAideMemoirePdf } from "@/features/apporteurs-reseau/supports/aide-memoire-pdf";
 import {
   CATALOGUE_FICHES,
   CLE_AFFICHE_JOURNEE_IA,
+  CLE_FICHE_TRANSFORMER_STRUCTURE,
 } from "@/features/apporteurs-reseau/supports/catalogue";
 import { rendreFichePdf } from "@/features/apporteurs-reseau/supports/fiche-prospect-pdf";
 import { textesAideMemoire, textesDeLaFiche } from "@/features/apporteurs-reseau/supports/fiches";
@@ -53,6 +55,10 @@ async function pdfDe(cle: string): Promise<Buffer | null> {
         pageEnLigne: false,
         palette: null,
       }),
+    );
+  if (cle === CLE_FICHE_TRANSFORMER_STRUCTURE)
+    return rendreFicheTransformerStructurePdf(
+      modeleAffiche({ ...IDENTITE, photo: null, urlQr: URL_QR, pageEnLigne: false, palette: null }),
     );
   const textes = textesDeLaFiche(cle);
   if (!textes) return null;

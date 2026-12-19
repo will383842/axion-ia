@@ -39,6 +39,9 @@ export interface SupportCatalogue {
 /** La clé de l'affiche Journée IA (S03) : la seule fiche derrière l'interrupteur `equipe.apporteur_affiche_journee_ia`. */
 export const CLE_AFFICHE_JOURNEE_IA = "journee-ia";
 
+/** La clé de la fiche « Transformer votre structure avec l'IA » (S12) : une page A4, apporteur ou client. */
+export const CLE_FICHE_TRANSFORMER_STRUCTURE = "transformer-structure";
+
 export const CATALOGUE_FICHES: readonly SupportCatalogue[] = [
   {
     cle: CLE_AFFICHE_JOURNEE_IA,
@@ -57,6 +60,32 @@ export const CATALOGUE_FICHES: readonly SupportCatalogue[] = [
     sorties: ["bureau", "imprimeur"],
     pourQui: "Entreprises, associations, collectivités",
     quand: "L'entreprise veut commencer concrètement, en une journée.",
+    valideeParWill: true,
+  },
+  {
+    cle: CLE_FICHE_TRANSFORMER_STRUCTURE,
+    id: "S12",
+    categorie: "Parler d'un sujet",
+    titre: "Transformer votre structure avec l'IA",
+    motsCles: [
+      "transformation",
+      "fonctionnement",
+      "temps",
+      "heures",
+      "automatisation",
+      "intégration",
+      "assistant",
+      "association",
+      "fédération",
+      "collectivité",
+    ],
+    publics: ["TPE", "PME", "ETI", "Associations", "Fédérations", "Collectivités"],
+    // Une page A4 : version au nom de l'apporteur (route PDF) ou version client sans apporteur (pièce jointe).
+    format: "A4",
+    audience: "client",
+    sorties: ["bureau", "imprimeur"],
+    pourQui: "Toute structure : entreprise, association, fédération, collectivité",
+    quand: "Le dirigeant veut savoir ce que l'IA change chez lui, en temps et en euros.",
     valideeParWill: true,
   },
   {

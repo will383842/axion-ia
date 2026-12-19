@@ -40,6 +40,8 @@ describe("le PDF des fiches reste hors des pages", () => {
       // les briques de `fiche-pdf-primitives`, pas le gabarit.
       "src/features/apporteurs-reseau/supports/affiche-journee-ia-pdf.tsx",
       "src/features/apporteurs-reseau/supports/fiche-loi-ia-neutre-pdf.tsx",
+      // La fiche « Transformer votre structure avec l'IA » (une page) réutilise ce gabarit (logo, tailles de page).
+      "src/features/apporteurs-reseau/supports/fiche-transformer-structure-pdf.tsx",
       // Les fiches jointes à l'e-mail du questionnaire : rendu serveur (action admin), hors page.
       "src/features/questionnaire-preaudit/fiches-jointes.ts",
     ]);
@@ -48,7 +50,7 @@ describe("le PDF des fiches reste hors des pages", () => {
     const dossier = join(SRC, "features/apporteurs-reseau/supports");
     const purs = fichiers(dossier).filter(
       (f) =>
-        !/(?:fiche-prospect|fiche-pdf-primitives|aide-memoire|fiche-loi-ia-neutre|affiche-journee-ia)(?:-pdf)?\.tsx$/.test(
+        !/(?:fiche-prospect|fiche-pdf-primitives|aide-memoire|fiche-loi-ia-neutre|fiche-transformer-structure|affiche-journee-ia)(?:-pdf)?\.tsx$/.test(
           f,
         ) && !/[\\/]rendu[\\/][^\\/]+\.tsx$/.test(f),
     );

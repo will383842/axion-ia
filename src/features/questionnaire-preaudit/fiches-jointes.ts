@@ -29,8 +29,11 @@ import {
 } from "@/features/apporteurs-reseau/supports/affiche-journee-ia";
 import {
   CATALOGUE_FICHES,
+  CLE_FICHE_TRANSFORMER_STRUCTURE,
   type SupportCatalogue,
 } from "@/features/apporteurs-reseau/supports/catalogue";
+import { modeleFicheTransformerClient } from "@/features/apporteurs-reseau/supports/fiche-transformer-structure";
+import { rendreFicheTransformerStructurePdf } from "@/features/apporteurs-reseau/supports/fiche-transformer-structure-pdf";
 import { textesDeLaFiche } from "@/features/apporteurs-reseau/supports/fiches";
 import { rendreFichePdf } from "@/features/apporteurs-reseau/supports/fiche-prospect-pdf";
 import { modeleFicheClient } from "@/features/apporteurs-reseau/supports/modele-fiche";
@@ -88,6 +91,9 @@ export async function rendreFicheClient(cle: string): Promise<Buffer> {
   if (!CLES_AUTORISEES.has(cle)) throw new Error("fiche non jointe");
   if (cle === CLE_AFFICHE_JOURNEE_IA) {
     return rendreAfficheJourneeIaPdf(modeleAfficheClient(), "bureau");
+  }
+  if (cle === CLE_FICHE_TRANSFORMER_STRUCTURE) {
+    return rendreFicheTransformerStructurePdf(modeleFicheTransformerClient(), "bureau");
   }
   const textes = textesDeLaFiche(cle);
   if (!textes) throw new Error("fiche sans texte");
