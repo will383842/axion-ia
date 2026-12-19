@@ -75,6 +75,7 @@ import { paiementIntegralLe } from "./paiement-integral";
 import { facturesClientDesLignes } from "./prime-challenge";
 import {
   figerPiece,
+  dateEmissionDeLaPiece,
   figerPiecesManquantes,
   piecesFigees,
   piecesFigeesDisponible,
@@ -1143,7 +1144,7 @@ export async function marquerVerse(
     return {
       ok: false,
       message:
-        "Le régime de TVA d'une des pièces de ce virement est illisible : rien n'est confirmé. Vérifiez les pièces avant de recommencer.",
+        "Le régime de TVA d'une des pièces de ce virement est illisible : rien n'est confirmé. Complétez le régime de TVA de l'apporteur, puis recommencez.",
     };
   }
   const figees = await piecesFigees([...parFacture.keys()].filter((k) => k !== ""));
@@ -1377,7 +1378,6 @@ export async function lireVirementsAFaire(): Promise<VirementAFaire[]> {
     const numero = l.autofactureNumero!;
     parNumero.set(numero, [...(parNumero.get(numero) ?? []), l]);
     const cur = m.get(numero);
-    const emission = l.autofactureEmiseAt ?? l.majAt;
     const nom = [decryptPii(l.apporteur.prenom), decryptPii(l.apporteur.nom)]
       .filter(Boolean)
       .join(" ");
@@ -1388,13 +1388,12 @@ export async function lireVirementsAFaire(): Promise<VirementAFaire[]> {
         numero,
         totalCents: 0,
         lignes: 1,
-        emissionAt: emission,
+        emissionAt: l.autofactureEmiseAt ?? l.majAt, // remplacée plus bas par la définition commune
         paiementIntegralAt: null,
         siren: l.apporteur.siren ?? null,
       });
     } else {
       cur.lignes += 1;
-      if (emission.getTime() < cur.emissionAt.getTime()) cur.emissionAt = emission;
     }
   }
   const suspendues = await suspenduesParNumero();
@@ -1406,6 +1405,8 @@ export async function lireVirementsAFaire(): Promise<VirementAFaire[]> {
   const duJour = new Map<string, "assujetti" | "franchise_293b" | null>();
   for (const [numero, ls] of parNumero) {
     const v = m.get(numero);
+    // Une seule définition du jour d'émission, la même que le rattrapage du virement.
+    if (v) v.emissionAt = dateEmissionDeLaPiece(ls);
     if (v) v.paiementIntegralAt = await paiementIntegralLe(facturesClientDesLignes(ls));
     const fiche = ls[0]!.apporteur.regimeTva;
     let regimeFacture = regimes.has(numero) ? regimes.get(numero)! : fiche;
