@@ -9,6 +9,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { CAS_CONCRETS_AFFICHES } from "@/content/preuves-sociales";
 import type { ToolContext } from "@/server/chatbot/tools/rechercher-offres";
+import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
 
 export const ChercherRessourceInputSchema = z
   .object({
@@ -52,7 +53,12 @@ export async function chercherRessource(
       select: { title: true, slug: true, excerpt: true },
     });
     if (!t) return null;
-    return { titre: t.title, url: `/fr/blog/${t.slug}`, extrait: t.excerpt, type };
+    return {
+      titre: t.title,
+      url: `/fr/blog/${t.slug}`,
+      extrait: t.excerpt == null ? null : sansDocumentsInternes(t.excerpt),
+      type,
+    };
   }
 
   // cas_client — éteint tant que les cas concrets ne sont pas affichés (retrait juridique

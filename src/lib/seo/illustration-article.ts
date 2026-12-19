@@ -1,8 +1,8 @@
 /**
  * Illustration de rubrique d'un article : URL (relative) et texte alternatif.
- * Remplace les photos Unsplash des cartes du blog et l'image de partage par défaut.
- * Les nouveaux articles n'ont plus de photo : en-tête, partage, JSON-LD et sitemap d'images
-utilisent tous cette illustration (charte v3.4, fin des photos Unsplash).
+ * Repli des cartes et des en-têtes d'article quand l'article n'a pas de photo, ET image de partage
+ * (og:image) de tout article, photo ou non (F122, 19/12/2026 : les nouveaux articles reprennent des
+ * photos Unsplash créditées ; l'illustration reste le repli et l'image de partage).
  */
 import type { Rubrique } from "@/lib/images/charte";
 import type { NomFormat } from "@/lib/images/formats";

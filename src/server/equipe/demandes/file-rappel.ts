@@ -12,6 +12,7 @@ import {
 import { libelleDureeOuvree } from "@/lib/equipe/libelles-duree";
 import { ajouterJoursOuvres } from "@/lib/jours-ouvres";
 import { minutesOuvreesEntre } from "@/lib/heures-ouvrees";
+import { calendrierDemandes } from "@/lib/equipe/jours-ouvres-demandes";
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { hhMm, jjmm, LIBELLES_ISSUE, type IssueDemande } from "@/server/equipe/demandes/console";
@@ -80,6 +81,12 @@ function jourRelatif(fin: Date, maintenant: Date): string | null {
 }
 
 function motifAxion(l: LigneRappel, e: EntreeCarte): string {
+  if (l.regime === "appel_v4") {
+    if (l.appelPrisAt) return "Appel pas fait";
+    return e.emailNonRemis ? `E-mail à ${e.prenom} non remis` : "Appel non pris";
+  }
+  if (l.regime && l.regime !== "garde_v3") return "Demande à traiter";
+  if (l.repriseMotif === "appel_sans_offre") return "Demande à traiter";
   if (l.repriseMotif === "will") return "Repris en main par vous";
   if (l.repriseMotif === "sans_fenetre" || !l.fenetreRappelFinAt) {
     return `${e.prenom} n'a pas reçu les coordonnées`;
@@ -117,7 +124,12 @@ export function construireCarte(e: EntreeCarte, maintenant: Date): CarteRappel {
       etiquette = jour
         ? `À rappeler par ${e.prenom} · jusqu'à ${jour} ${hhMm(fin)}`
         : `À rappeler par ${e.prenom} · encore ${libelleDureeOuvree(s.minutesOuvreesRestantes ?? 0)}`;
-      gestes = { reprendre: true, joint: true, pasJoint: true };
+      // « Reprendre la main » refuse tout régime autre que vide ou garde_v3 (pas de fenêtre de la personne) : pas proposé.
+      gestes = {
+        reprendre: !(l.regime && l.regime !== "garde_v3"),
+        joint: true,
+        pasJoint: true,
+      };
       tri = fin.getTime();
       break;
     }
@@ -139,8 +151,10 @@ export function construireCarte(e: EntreeCarte, maintenant: Date): CarteRappel {
         etiquette = "Rappelé par Axion-IA.com · joint";
         const debut = l.repriseAt ?? l.fenetreRappelFinAt ?? l.creeAt;
         if (l.rappelAxionAt) {
-          duree = `en ${libelleDureeOuvree(minutesOuvreesEntre(debut, l.rappelAxionAt))}`;
+          duree = `en ${libelleDureeOuvree(minutesOuvreesEntre(debut, l.rappelAxionAt, calendrierDemandes))}`;
         }
+      } else if (l.regime && l.regime !== "garde_v3") {
+        etiquette = `Appel fait par ${e.prenom}`;
       } else {
         etiquette = `Rappelé par ${e.prenom}`;
       }
@@ -221,6 +235,11 @@ export async function lireFileRappel(maintenant: Date, db: Db = prisma): Promise
         relancesMotif: true,
         calendlyEventId: true,
         issue: true,
+        regime: true,
+        appelPrisAt: true,
+        appelJusquAt: true,
+        appelEtat: true,
+        gardeJusquAt: true,
       },
       orderBy: { creeAt: "desc" },
       take: 500,
@@ -265,6 +284,11 @@ export async function lireFileRappel(maintenant: Date, db: Db = prisma): Promise
         relancesMotif: d.relancesMotif,
         calendlyEventId: d.calendlyEventId,
         issue: d.issue,
+        regime: d.regime,
+        appelPrisAt: d.appelPrisAt,
+        appelJusquAt: d.appelJusquAt,
+        appelEtat: d.appelEtat,
+        gardeJusquAt: d.gardeJusquAt,
       };
       return construireCarte(
         {
