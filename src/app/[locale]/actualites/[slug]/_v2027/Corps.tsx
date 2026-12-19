@@ -29,7 +29,7 @@ import {
   findRelatedArticles,
   segmentForArticleType,
 } from "@/server/content-gen/links/related-articles";
-import { loadAdjacentArticlesByType, loadPeopleAlsoAsk } from "@/server/content-gen/blog/loader";
+import { loadAdjacentArticlesByType } from "@/server/content-gen/blog/loader";
 import { paliersIndexable } from "@/lib/seo/markdown-alternate";
 import { faqPageUnique } from "@/components/content-gen/faq-page-unique";
 import { itemsPourJsonLd } from "@/components/content-gen/ArticleFaq";
@@ -155,10 +155,9 @@ export async function CorpsActualite2027({ t, slug }: { t: TraductionActualite; 
     ...(citations.length > 0 ? { citations } : {}),
   });
 
-  const [liees, adjacentes, questionsAssociees] = await Promise.all([
+  const [liees, adjacentes] = await Promise.all([
     findRelatedArticles({ currentSlug: slug, currentTitle: t.title, locale: "fr", limit: 3 }),
     loadAdjacentArticlesByType(slug, "fr", "news"),
-    loadPeopleAlsoAsk(slug, "fr"),
   ]);
 
   const photo = article.featuredImage ?? urlIllustrationArticle(article.category?.slug);
@@ -367,23 +366,6 @@ export async function CorpsActualite2027({ t, slug }: { t: TraductionActualite; 
         <Section id="faq" etiquette="t-faq">
           <Titre niveau={2} texte={{ avant: "Vos ", accent: "questions" }} id="t-faq" />
           <Faq id="faq-breve" questions={questions} jsonLd={faqCorps === null} />
-        </Section>
-      ) : null}
-
-      {questionsAssociees.length > 0 ? (
-        <Section id="questions-associees" etiquette="t-qa">
-          <Titre niveau={2} texte={{ avant: "Questions ", accent: "associées" }} id="t-qa" />
-          <ul className="ac-pict">
-            {questionsAssociees.map((q) => (
-              <li key={q.href}>
-                <div>
-                  <Link className="ac-lien" href={q.href} prefetch={false}>
-                    {q.question}
-                  </Link>
-                </div>
-              </li>
-            ))}
-          </ul>
         </Section>
       ) : null}
 

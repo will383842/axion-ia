@@ -114,17 +114,20 @@ export function AppelFinal2027({
   titre,
   depuis,
   ligne,
+  micro = true,
 }: {
   titre: TexteAccent;
   depuis: string;
   ligne?: string;
+  /** Micro-ligne sous le bouton ; fausse quand la phrase est déjà dans `ligne` (maquette des actualités). */
+  micro?: boolean;
 }) {
   return (
     <Section fond="mocha" id="appel-final" etiquette="t-final">
       <Titre niveau={2} texte={titre} id="t-final" large />
       {ligne ? <p>{ligne}</p> : null}
       <div className="ac-act">
-        <BoutonAppel depuis={depuis} micro />
+        <BoutonAppel depuis={depuis} micro={micro} />
         <Link className="ac-lien" href="/fr/journee-ia" prefetch={false}>
           Voir la Journée IA
         </Link>

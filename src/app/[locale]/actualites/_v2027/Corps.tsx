@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PREMIER_CONTACT } from "@/content/offre";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { Faq } from "@/components/pages-2027/socle/Faq";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
@@ -101,7 +102,7 @@ export async function CorpsActualites2027() {
           { nom: "Actualités", href: "/actualites" },
         ]}
         retour={{ nom: "Accueil", href: "" }}
-        titre={{ avant: "Actualités IA pour ", accent: "dirigeants" }}
+        titre={{ avant: "Actualités IA pour dirigeants : ", accent: "ce qui sert vos résultats" }}
         bref={BREF_ACTUALITES_2027}
         bas={
           <>
@@ -109,9 +110,6 @@ export async function CorpsActualites2027() {
             <p className="ac-act">
               <Link className="ac-lien" href="/fr/actualites/feed.xml" prefetch={false}>
                 Suivre par RSS
-              </Link>
-              <Link className="ac-lien" href="/fr/blog" prefetch={false}>
-                Lire les analyses du blog
               </Link>
             </p>
           </>
@@ -203,6 +201,11 @@ export async function CorpsActualites2027() {
             })}
           </ul>
         )}
+        <p className="ac-act">
+          <Link className="ac-lien" href="/fr/blog" prefetch={false}>
+            Lire les analyses du blog
+          </Link>
+        </p>
       </Section>
 
       <Section id="methode" etiquette="t-methode">
@@ -228,7 +231,8 @@ export async function CorpsActualites2027() {
       <AppelFinal2027
         titre={{ avant: "Transformer la veille en ", accent: "décisions" }}
         depuis="actualites"
-        ligne="La Journée IA repère, dans vos locaux, où l’IA vous fait gagner du temps."
+        micro={false}
+        ligne={`La Journée IA repère, dans vos locaux, où l’IA vous fait gagner du temps. Pour commencer : ${PREMIER_CONTACT}.`}
       />
     </CadrePage2027>
   );

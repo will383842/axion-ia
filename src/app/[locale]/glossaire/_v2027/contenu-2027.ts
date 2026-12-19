@@ -24,9 +24,9 @@ export const TEINTES_FAMILLES: Readonly<Record<GlossaryCategory, string>> = {
   rag: "gr-t-peche",
   agents: "gr-t-brique",
   usages: "gr-t-sable",
-  security: "gr-t-mocha",
-  gouvernance: "gr-t-peche",
-  evaluation: "gr-t-safran",
+  security: "gr-t-encre",
+  gouvernance: "gr-t-prune",
+  evaluation: "gr-t-jaune",
   infra: "gr-t-mocha",
   visibilite: "gr-t-brique",
 };

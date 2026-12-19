@@ -11,6 +11,7 @@ import { blogCategoryLabel } from "@/server/content-gen/lib/category-mapper";
 import {
   AppelFinal2027,
   Feuille2027,
+  Fleche,
   GrilleArticles,
   Heros2027,
   ImageRubrique,
@@ -19,6 +20,8 @@ import {
   pastillesRubriques,
   type CarteArticle2027,
 } from "./commun";
+import { facettesLiables } from "./Corps";
+import { FiltreRubrique } from "./FiltreRubrique";
 import { collectionBlog2027, itemListBlog2027 } from "./jsonld-2027";
 
 /** Articles d'une rubrique : mêmes sources que l'ancienne page (base d'abord, puis fichiers). */
@@ -58,6 +61,8 @@ export async function CorpsRubrique2027({ slug }: { slug: string }) {
     r?.bref ??
     `Les articles de la rubrique ${libelle} du blog d’Axion-IA.com réunissent des méthodes et des cas d’usage concrets pour décider quoi faire de l’IA dans votre entreprise.`;
   const chemin = `/blog/categorie/${slug}`;
+  const facettes = facettesLiables();
+  const aDesFacettes = facettes.secteurs.length + facettes.besoins.length > 0;
   const fond = r?.teinte === "brique" ? "brique" : "mocha";
 
   return (
@@ -92,7 +97,7 @@ export async function CorpsRubrique2027({ slug }: { slug: string }) {
                 href={`/fr${r.prestation.href}`}
                 prefetch={false}
               >
-                {r.prestation.libelle}
+                {r.prestation.libelle} <Fleche />
               </Link>
             </p>
           ) : null
@@ -113,28 +118,62 @@ export async function CorpsRubrique2027({ slug }: { slug: string }) {
           texte={{ avant: "Tous les articles ", accent: "de la rubrique" }}
           id="t-art"
         />
+        {articles.length > 1 ? <FiltreRubrique grilleId="grille-rubrique" /> : null}
         {articles.length > 0 ? (
-          <GrilleArticles articles={articles} />
+          <GrilleArticles articles={articles} id="grille-rubrique" />
         ) : (
           <p>Les premiers articles de cette rubrique arrivent bientôt.</p>
         )}
-        <h3 className="bl-ext">Les autres rubriques</h3>
-        <Pastilles
-          etiquette="Rubriques du blog"
-          items={pastillesRubriques(RUBRIQUES_BLOG_2027, slug)}
-        />
-        <p className="bl-plus">
-          <Link className="bl-lien" href="/fr/blog" prefetch={false}>
-            Tous les articles du blog
-          </Link>
-        </p>
       </Section>
+
+      {aDesFacettes ? (
+        <Section id="affiner" etiquette="t-aff">
+          <Titre
+            niveau={2}
+            texte={{ avant: "Affiner par ", accent: "secteur", apres: " ou besoin" }}
+            id="t-aff"
+          />
+          {facettes.secteurs.length > 0 ? (
+            <>
+              <h3 className="bl-ext">Par secteur</h3>
+              <Pastilles etiquette="Secteurs" items={facettes.secteurs} />
+            </>
+          ) : null}
+          {facettes.besoins.length > 0 ? (
+            <>
+              <h3 className="bl-ext">Par besoin</h3>
+              <Pastilles etiquette="Besoins" items={facettes.besoins} />
+            </>
+          ) : null}
+          <h3 className="bl-ext">Autres rubriques</h3>
+          <Pastilles
+            etiquette="Autres rubriques du blog"
+            items={pastillesRubriques(
+              RUBRIQUES_BLOG_2027.filter((x) => x.slug !== slug),
+              slug,
+            )}
+          />
+        </Section>
+      ) : (
+        <Section id="affiner" etiquette="t-aff">
+          <h2 className="bl-ext" id="t-aff">
+            Autres rubriques
+          </h2>
+          <Pastilles
+            etiquette="Autres rubriques du blog"
+            items={pastillesRubriques(
+              RUBRIQUES_BLOG_2027.filter((x) => x.slug !== slug),
+              slug,
+            )}
+          />
+        </Section>
+      )}
 
       {r ? (
         <Section id="faq" etiquette="t-faq">
           <Titre
             niveau={2}
-            texte={{ avant: "Questions sur ", accent: "cette rubrique" }}
+            texte={r.faqTitre ?? { avant: "Questions sur ", accent: "cette rubrique" }}
             id="t-faq"
           />
           <Faq id="faq-rubrique" questions={r.faq} />
