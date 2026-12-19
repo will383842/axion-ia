@@ -9,10 +9,12 @@
  * Toujours exclus (une seule requête SQL, pas de requête par ligne) :
  *  - adresse opposée ou effacement demandé (`email_oppositions`) ; empreinte d'adresse absente = on ne sait pas = exclu ;
  *  - une ligne « opposition » dans le journal, quelle qu'en soit la suite ;
- *  - `campagne_exclue_at` posé ; demande classée « doublon » ou « déjà cliente » ;
+ *  - `campagne_exclue_at` posé ; toute demande dont l'issue n'est pas « en_cours » (devis, commande, sans suite, doublon,
+ *    déjà cliente, issue inconnue) ;
  *  - demande reçue avant la notice d'information (date absente = on ne sait pas = tout est exclu) ;
  *  - entreprise cliente (même SIREN ou même SIRET) ou déjà suivie par un apporteur ;
- *  - demande de test (repérée après lecture, car nom et e-mail sont chiffrés).
+ *  - demande qui ressemble à un test (repérée après lecture, car nom et e-mail sont chiffrés) : elle n'est pas cachée
+ *    sans le dire. Le nombre est rendu (`ecarteesCommeTest`) et `?tests=1` les remet dans la liste, étiquette « Test ? ».
  * Deux valeurs vides ne sont jamais égales : une chaîne vide vaut « absent ». Une panne de lecture lève une erreur :
  * la page affiche « la liste n'a pas pu être lue », jamais une liste partielle.
  */
@@ -31,6 +33,11 @@ export const PLAFOND_LECTURE = 2000;
  * à la notice : la liste reste vide (doute = exclu).
  */
 export const NOTICE_INFORMATION_DEPUIS: Date | null = null;
+
+/** Faux tant que la date de la notice n'est pas posée : la liste est alors vide par construction, pas par absence de clients. */
+export function noticeEstDatee(): boolean {
+  return NOTICE_INFORMATION_DEPUIS !== null;
+}
 
 export const RAISONS = ["sans_reponse", "rappel"] as const;
 export type Raison = (typeof RAISONS)[number];
@@ -52,6 +59,8 @@ export interface FiltresRelance {
   ville?: string;
   metier?: string;
   anciennete?: Anciennete;
+  /** Vrai (`?tests=1`) : les demandes qui ressemblent à un test sont remises dans la liste. */
+  tests?: boolean;
 }
 
 export interface CarteRelance {
@@ -60,6 +69,8 @@ export interface CarteRelance {
   raison: Raison;
   rappelPrevuLe: Date | null;
   dernierEchangeLe: Date;
+  /** Ressemble à un test (étiquette « Test ? ») : jamais caché sans le dire. */
+  testProbable: boolean;
 }
 
 export interface PageRelance {
@@ -69,6 +80,8 @@ export interface PageRelance {
   totalPages: number;
   /** Plus de candidats que le plafond : la liste est incomplète, il faut resserrer les filtres. */
   tronquee: boolean;
+  /** Demandes qui ressemblent à un test, absentes de la liste (0 quand `tests` est demandé). */
+  ecarteesCommeTest: number;
 }
 
 /** Ce que la lecture demande à la base : une seule méthode, pour que les tests utilisent une vraie base. */
@@ -106,6 +119,7 @@ export function lireFiltres(brut: Record<string, string | string[] | undefined>)
       : {}),
     ...(ville ? { ville } : {}),
     ...(metier ? { metier } : {}),
+    ...(un(brut["tests"]) === "1" ? { tests: true } : {}),
   };
 }
 
@@ -146,11 +160,11 @@ async function lireCandidats(
   const notice = noticeDepuis ? Prisma.sql`s.submitted_at >= ${noticeDepuis}` : Prisma.sql`FALSE`;
   return db.$queryRaw<LigneBrute[]>(Prisma.sql`
     WITH effectives AS (
-      SELECT DISTINCT ON (a.demande_id) a.demande_id, a.nature, a.suite, a.suite_at, a.fait_at
+      SELECT DISTINCT ON (a.demande_id) a.demande_id, a.nature, a.suite, a.suite_at, a.fait_at, a.declare_at
       FROM team_member_demande_appels a
       WHERE a.auteur = 'societe'
         AND NOT EXISTS (SELECT 1 FROM team_member_demande_appels r WHERE r.remplace_id = a.id)
-      ORDER BY a.demande_id, a.fait_at DESC, a.id DESC
+      ORDER BY a.demande_id, a.declare_at DESC, a.id DESC
     )
     SELECT d.id AS demande_id, s.company_name, s.contact_name, s.contact_email,
            e.nature, e.suite, e.suite_at, e.fait_at
@@ -159,7 +173,7 @@ async function lireCandidats(
     JOIN submissions s ON s.id = d.submission_id
     WHERE (e.nature = 'essai' OR e.suite = 'rappel')
       AND d.campagne_exclue_at IS NULL
-      AND d.issue NOT IN ('doublon', 'deja_cliente')
+      AND d.issue = 'en_cours'
       AND ${notice}
       AND NULLIF(s.contact_email_hash, '') IS NOT NULL
       AND NOT EXISTS (
@@ -202,9 +216,10 @@ export async function lireARelancer(
   const tronquee = brutes.length > PLAFOND_LECTURE;
   const lues = tronquee ? brutes.slice(0, PLAFOND_LECTURE) : brutes;
   // Nom et e-mail sont chiffrés : le repérage d'un test se fait ici, jamais en SQL.
-  const gardees = lues.filter(
-    (l) => !estSoumissionDeTest({ contactName: l.contact_name, contactEmail: l.contact_email }),
-  );
+  const estTest = (l: LigneBrute): boolean =>
+    estSoumissionDeTest({ contactName: l.contact_name, contactEmail: l.contact_email });
+  const gardees = filtres.tests ? lues : lues.filter((l) => !estTest(l));
+  const ecarteesCommeTest = lues.length - gardees.length;
   const total = gardees.length;
   const totalPages = Math.max(1, Math.ceil(total / TAILLE_PAGE));
   const courante = Math.min(page, totalPages);
@@ -216,8 +231,9 @@ export async function lireARelancer(
       raison: l.nature === "essai" ? "sans_reponse" : "rappel",
       rappelPrevuLe: l.suite_at,
       dernierEchangeLe: l.fait_at,
+      testProbable: estTest(l),
     }));
-  return { cartes, total, page: courante, totalPages, tronquee };
+  return { cartes, total, page: courante, totalPages, tronquee, ecarteesCommeTest };
 }
 
 const FORMAT_JOUR = new Intl.DateTimeFormat("fr-FR", {

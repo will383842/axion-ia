@@ -23,6 +23,7 @@ import {
   lireARelancer,
   lireFiltres,
   lirePage,
+  noticeEstDatee,
   type PageRelance,
 } from "@/server/equipe/demandes/a-relancer";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
@@ -56,13 +57,24 @@ export default async function ARelancerPage({
 
   const filtres = lireFiltres(recherche);
   const maintenant = new Date();
+  // Sans date de notice, la liste est vide par construction : on le dit, au lieu de dire « personne à relancer ».
+  const noticeDatee = noticeEstDatee();
   let resultat: PageRelance | null = null;
-  try {
-    resultat = await lireARelancer(filtres, lirePage(recherche["page"]), maintenant);
-  } catch {
-    resultat = null;
+  if (noticeDatee) {
+    try {
+      resultat = await lireARelancer(filtres, lirePage(recherche["page"]), maintenant);
+    } catch {
+      resultat = null;
+    }
   }
-  const avecFiltre = Object.keys(filtres).length > 0;
+  const avecFiltre = Object.keys(filtres).filter((k) => k !== "tests").length > 0;
+  const lienListe = `${base}/collaborateurs/demandes/a-relancer`;
+  const lienTests = (actif: boolean): string => {
+    const q = new URLSearchParams();
+    for (const [k, v] of Object.entries(filtres)) if (k !== "tests") q.set(k, String(v));
+    if (actif) q.set("tests", "1");
+    return q.size > 0 ? `${lienListe}?${q.toString()}` : lienListe;
+  };
   const champ = "min-h-11 w-full rounded border px-2";
 
   return (
@@ -123,14 +135,38 @@ export default async function ARelancerPage({
             ))}
           </select>
         </label>
+        {filtres.tests ? <input type="hidden" name="tests" value="1" /> : null}
         <button type="submit" className="min-h-11 rounded border px-4">
           Filtrer
         </button>
       </form>
 
-      {resultat === null ? (
+      {!noticeDatee ? (
+        <p role="status">
+          La liste s&apos;ouvrira quand la date de la notice d&apos;information sera posée.
+        </p>
+      ) : resultat === null ? (
         <p role="alert">La liste n&apos;a pas pu être lue. Rechargez la page.</p>
-      ) : resultat.cartes.length === 0 ? (
+      ) : null}
+      {resultat !== null && resultat.ecarteesCommeTest > 0 ? (
+        <p role="status" className="mb-3">
+          {resultat.ecarteesCommeTest === 1
+            ? "1 demande qui ressemble à un essai (mot « test » ou « essai », ou adresse de la maison) n'est pas affichée. "
+            : `${resultat.ecarteesCommeTest} demandes qui ressemblent à un essai (mot « test » ou « essai », ou adresse de la maison) ne sont pas affichées. `}
+          <Link className="underline" href={lienTests(true)}>
+            Les afficher.
+          </Link>
+        </p>
+      ) : null}
+      {resultat !== null && filtres.tests ? (
+        <p className="mb-3">
+          Les demandes qui ressemblent à un essai sont affichées, avec l&apos;étiquette « Test ? ».{" "}
+          <Link className="underline" href={lienTests(false)}>
+            Les masquer.
+          </Link>
+        </p>
+      ) : null}
+      {!noticeDatee ? null : resultat === null ? null : resultat.cartes.length === 0 ? (
         <p>
           {avecFiltre ? (
             <>
@@ -154,7 +190,12 @@ export default async function ARelancerPage({
           <ul className="grid gap-3">
             {resultat.cartes.map((c) => (
               <li key={c.demandeId} className="rounded border p-4">
-                <p className="text-base font-semibold">{c.entreprise}</p>
+                <p className="text-base font-semibold">
+                  {c.entreprise}
+                  {c.testProbable ? (
+                    <span className="ml-2 rounded border px-2 text-sm font-medium">Test ?</span>
+                  ) : null}
+                </p>
                 <p>{LIBELLES_RAISON[c.raison]}</p>
                 <p className="mb-3 text-sm">{libelleEcheance(c, maintenant)}</p>
                 <AdminButton
@@ -175,6 +216,7 @@ export default async function ARelancerPage({
               ville: filtres.ville,
               metier: filtres.metier,
               anciennete: filtres.anciennete,
+              tests: filtres.tests ? "1" : undefined,
             }}
           />
         </>

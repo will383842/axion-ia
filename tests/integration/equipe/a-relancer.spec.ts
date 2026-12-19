@@ -154,12 +154,13 @@ describe.skipIf(!URL_BASE)("À relancer (Postgres)", () => {
       faitAt: string;
       auteur?: string;
       remplaceId?: string | null;
+      declareAt?: string;
     },
   ): Promise<string> {
     const id = uuid();
     await db.$executeRawUnsafe(
-      `INSERT INTO team_member_demande_appels (id, demande_id, auteur, nature, fait_at, moyen, suite, suite_at, controle, remplace_id)
-       VALUES ($1::uuid, $2::uuid, $3, $4, $5::timestamptz, 'telephone', $6, $7::timestamptz, 'coherent', $8::uuid)`,
+      `INSERT INTO team_member_demande_appels (id, demande_id, auteur, nature, fait_at, moyen, suite, suite_at, controle, remplace_id, declare_at)
+       VALUES ($1::uuid, $2::uuid, $3, $4, $5::timestamptz, 'telephone', $6, $7::timestamptz, 'coherent', $8::uuid, COALESCE($9::timestamptz, now()))`,
       id,
       dem,
       o.auteur ?? "societe",
@@ -168,6 +169,7 @@ describe.skipIf(!URL_BASE)("À relancer (Postgres)", () => {
       o.suite,
       o.suiteAt ?? null,
       o.remplaceId ?? null,
+      o.declareAt ?? null,
     );
     return id;
   }
@@ -184,6 +186,25 @@ describe.skipIf(!URL_BASE)("À relancer (Postgres)", () => {
     expect(carteA).toMatchObject({ entreprise: "Boulangerie A", raison: "rappel" });
     expect(carteA.rappelPrevuLe?.toISOString()).toBe("2027-01-12T12:00:00.000Z");
     expect(r.cartes.find((c) => c.demandeId === b)).toMatchObject({ raison: "sans_reponse" });
+  });
+
+  it("« dernier appel » = dernière ligne DÉCLARÉE : un appel noté en retard ne passe pas devant", async () => {
+    // Appel de 12 h noté à 15 h, puis appel de 10 h noté à 16 h : le dernier noté est celui de 10 h (« rien »).
+    const d = await demande({
+      suite: "rappel",
+      faitAt: "2026-12-10T12:00:00Z",
+    });
+    await db.$executeRawUnsafe(
+      `UPDATE team_member_demande_appels SET declare_at = '2026-12-10T15:00:00Z' WHERE demande_id = $1::uuid`,
+      d,
+    );
+    await ligne(d, {
+      nature: "contact",
+      suite: "rien",
+      faitAt: "2026-12-10T10:00:00Z",
+      declareAt: "2026-12-10T16:00:00Z",
+    });
+    expect(await ids()).toEqual([]);
   });
 
   it("ne liste pas un dernier appel qui ne demande aucune relance", async () => {
@@ -233,14 +254,36 @@ describe.skipIf(!URL_BASE)("À relancer (Postgres)", () => {
       await ligne(d, { nature: "contact", suite: "opposition", faitAt: "2026-11-01T10:00:00Z" });
       expect(await ids()).toEqual([]);
     });
-    it("demande de test", async () => {
-      await demande({ nom: "Camille Test" });
-      expect(await ids()).toEqual([]);
+    it("demande de test : absente de la liste, mais comptée ; ?tests=1 la remet, étiquetée", async () => {
+      const t = await demande({ nom: "Camille Test" });
+      const r = await lire();
+      expect(r.cartes).toEqual([]);
+      expect(r.ecarteesCommeTest).toBe(1);
+      const avec = await lire({ tests: true });
+      expect(avec.ecarteesCommeTest).toBe(0);
+      expect(avec.cartes).toHaveLength(1);
+      expect(avec.cartes[0]).toMatchObject({ demandeId: t, testProbable: true });
     });
-    it("doublon et déjà cliente (issue)", async () => {
-      await demande({ issue: "doublon" });
-      await demande({ issue: "deja_cliente" });
+    it("une demande normale n'est jamais étiquetée « Test ? » ni comptée", async () => {
+      await demande();
+      const r = await lire();
+      expect(r.ecarteesCommeTest).toBe(0);
+      expect(r.cartes[0]!.testProbable).toBe(false);
+    });
+    it("toute issue autre que « en_cours » : doublon, déjà cliente, devis, commande, sans suite, inconnue", async () => {
+      for (const issue of [
+        "doublon",
+        "deja_cliente",
+        "devis",
+        "commande",
+        "sans_suite",
+        "inconnue_future",
+      ]) {
+        await demande({ issue });
+      }
       expect(await ids()).toEqual([]);
+      const ouverte = await demande({ issue: "en_cours" });
+      expect(await ids()).toEqual([ouverte]);
     });
     it("campagne_exclue_at posé", async () => {
       await demande({ campagneExclue: true });

@@ -9,6 +9,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const garde = vi.hoisted(() => vi.fn());
 const interrupteur = vi.hoisted(() => vi.fn());
 const lecture = vi.hoisted(() => vi.fn());
+const datee = vi.hoisted(() => vi.fn());
 const introuvable = vi.hoisted(() =>
   vi.fn(() => {
     throw new Error("NEXT_NOT_FOUND");
@@ -24,18 +25,27 @@ vi.mock("@/server/equipe/interrupteurs", () => ({
 vi.mock("@/server/equipe/demandes/a-relancer", async (original) => ({
   ...(await original<typeof import("@/server/equipe/demandes/a-relancer")>()),
   lireARelancer: lecture,
+  noticeEstDatee: datee,
 }));
 
 import ARelancerPage from "../page";
 
 const PARAMS = Promise.resolve({ locale: "fr" as const, adminPrefix: "admin" });
-const VIDE = { cartes: [], total: 0, page: 1, totalPages: 1, tronquee: false };
+const VIDE = {
+  cartes: [],
+  total: 0,
+  page: 1,
+  totalPages: 1,
+  tronquee: false,
+  ecarteesCommeTest: 0,
+};
 const CARTE = {
   demandeId: "d1",
   entreprise: "Boulangerie Dupont",
   raison: "rappel" as const,
   rappelPrevuLe: new Date("2027-01-12T12:00:00Z"),
   dernierEchangeLe: new Date("2026-12-01T10:00:00Z"),
+  testProbable: false,
 };
 const rendre = async (recherche: Record<string, string> = {}) =>
   renderToStaticMarkup(
@@ -48,6 +58,7 @@ describe("écran « À relancer »", () => {
     garde.mockResolvedValue({ autorise: true, role: "admin" });
     interrupteur.mockResolvedValue(true);
     lecture.mockResolvedValue(VIDE);
+    datee.mockReturnValue(true);
   });
 
   it("interrupteur éteint : page introuvable, aucune lecture", async () => {
@@ -74,6 +85,46 @@ describe("écran « À relancer »", () => {
     const h = await rendre();
     expect(h).toContain("Aucun client à relancer.");
     expect(h).toContain("Cette liste n&#x27;envoie aucun e-mail.");
+  });
+
+  it("notice non datée : message dédié, jamais « Aucun client à relancer. », aucune lecture", async () => {
+    datee.mockReturnValue(false);
+    const h = await rendre();
+    expect(h).toContain(
+      "La liste s&#x27;ouvrira quand la date de la notice d&#x27;information sera posée.",
+    );
+    expect(h).not.toContain("Aucun client à relancer.");
+    expect(lecture).not.toHaveBeenCalled();
+  });
+
+  it("demandes qui ressemblent à un essai : le nombre est annoncé, avec le lien ?tests=1", async () => {
+    lecture.mockResolvedValue({ ...VIDE, ecarteesCommeTest: 3 });
+    const h = await rendre({ ville: "Lyon" });
+    expect(h).toContain(
+      "3 demandes qui ressemblent à un essai (mot « test » ou « essai », ou adresse de la maison) ne sont pas affichées.",
+    );
+    expect(h).toContain("Les afficher.");
+    expect(h).toMatch(/href="[^"]*a-relancer\?ville=Lyon&amp;tests=1"/);
+  });
+
+  it("une seule demande : phrase au singulier ; aucune : aucune phrase", async () => {
+    lecture.mockResolvedValue({ ...VIDE, ecarteesCommeTest: 1 });
+    expect(await rendre()).toContain("1 demande qui ressemble à un essai");
+    lecture.mockResolvedValue(VIDE);
+    expect(await rendre()).not.toContain("ressemble");
+  });
+
+  it("?tests=1 : la lecture le demande, l'étiquette « Test ? » s'affiche, lien pour les masquer", async () => {
+    lecture.mockResolvedValue({
+      ...VIDE,
+      cartes: [{ ...CARTE, testProbable: true }],
+      total: 1,
+    });
+    const h = await rendre({ tests: "1" });
+    expect(lecture.mock.calls[0]![0]).toEqual({ tests: true });
+    expect(h).toContain("Test ?");
+    expect(h).toContain("Les masquer.");
+    expect(h).not.toContain("ne sont pas affichées");
   });
 
   it("écran vide avec filtre", async () => {
