@@ -19,7 +19,7 @@ import { chiffrerSecret2FA, verifierCode2FAStocke } from "@/lib/auth-2fa-secret"
 const h = vi.hoisted(() => ({
   configNextAuth: null as null | { providers: Array<{ authorize: (raw: unknown) => unknown }> },
   prisma: {
-    adminUser: { findUnique: vi.fn(), update: vi.fn() },
+    adminUser: { findUnique: vi.fn(), update: vi.fn(), updateMany: vi.fn() },
     activityLog: { create: vi.fn() },
     $transaction: vi.fn(),
   },
@@ -42,7 +42,7 @@ vi.mock("@/auth.config", () => ({ authConfig: { callbacks: {} } }));
 vi.mock("@/lib/auth-jeton-admin", () => ({ rafraichirJetonAdmin: vi.fn() }));
 vi.mock("@/lib/auth-password", () => ({ verifyPasswordSafe: vi.fn(async () => true) }));
 vi.mock("@/lib/rate-limit", () => ({
-  checkRateLimit: vi.fn(async () => ({ allowed: true })),
+  checkRateLimit: vi.fn(async () => ({ allowed: true, panne: false })),
   consulterRateLimit: vi.fn(),
   enregistrerTentative: vi.fn(),
 }));
@@ -81,6 +81,7 @@ beforeEach(() => {
   poserCle(CLE);
   vi.clearAllMocks();
   h.prisma.adminUser.update.mockImplementation(async (a: unknown) => a);
+  h.prisma.adminUser.updateMany.mockImplementation(async (a: unknown) => ({ a, count: 1 }));
   h.prisma.activityLog.create.mockResolvedValue({});
   h.prisma.$transaction.mockImplementation(async (arg: unknown) =>
     typeof arg === "function"
@@ -92,16 +93,24 @@ afterEach(() => poserCle(CLE_INITIALE));
 
 describe("activation de la 2FA", () => {
   it("le secret enregistré n'est pas le secret en clair, et se déchiffre en lui", async () => {
-    h.prisma.adminUser.findUnique.mockResolvedValue({
+    let enBase: string | null = null;
+    h.prisma.adminUser.updateMany.mockImplementation(
+      async (a: { data: { twoFactorSecret: string } }) => {
+        enBase = a.data.twoFactorSecret;
+        return { count: 1 };
+      },
+    );
+    h.prisma.adminUser.findUnique.mockImplementation(async () => ({
       email: "admin@example.com",
       twoFactorEnabled: false,
-    });
+      twoFactorSecret: enBase,
+    }));
     const { setup2FAStartAction } = await import("../actions");
     const res = await setup2FAStartAction();
     expect(res.ok).toBe(true);
     if (!res.ok) return;
 
-    const stocke = ecritures()[0]?.["twoFactorSecret"] as string;
+    const stocke = enBase as unknown as string;
     expect(stocke).not.toBe(res.secret);
     expect(isEncryptedPii(stocke)).toBe(true);
     expect(stocke.length).toBeLessThanOrEqual(255); // colonne VarChar(255)

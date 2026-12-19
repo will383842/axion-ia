@@ -9,10 +9,11 @@
 import { redirect } from "next/navigation";
 import { signIn, signOut, auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
-import { generate2FASecret } from "@/lib/auth-2fa";
-import { chiffrerSecret2FA, verifierCode2FAStocke } from "@/lib/auth-2fa-secret";
+import QRCode from "qrcode";
+import { generate2FASecret, otpauthUri } from "@/lib/auth-2fa";
+import { chiffrerSecret2FA, lireSecret2FA, verifierCode2FAStocke } from "@/lib/auth-2fa-secret";
 import { verifyPasswordSafe } from "@/lib/auth-password";
-import { consulterRateLimit, enregistrerTentative } from "@/lib/rate-limit";
+import { checkRateLimit, consulterRateLimit, enregistrerTentative } from "@/lib/rate-limit";
 import {
   LIMITE_CONNEXION_COMPTE,
   LIMITE_CONNEXION_IP,
@@ -175,37 +176,66 @@ export async function signOutAction(): Promise<void> {
 // ============================================================
 
 export type Setup2FAStartState =
-  { ok: true; secret: string; otpauthUrl: string } | { ok: false; error: string };
+  { ok: true; secret: string; otpauthUrl: string; qrSvg: string } | { ok: false; error: string };
+
+/** Confirmation d'activation : 10 essais par 15 minutes et par compte. */
+const LIMITE_CONFIRMATION_2FA = { limit: 10, windowSec: 900, surPanne: "refuser" } as const;
 
 export async function setup2FAStartAction(): Promise<Setup2FAStartState> {
   const session = await auth();
   if (!session?.user?.id) return { ok: false, error: "Session expirée." };
+  const adminUserId = session.user.id;
 
-  // Sprint 15 fix Fork 3 W6-3 : tx atomique + log activity pour tracer
-  // les races (2 tabs simultanes generent secret en parallele).
+  // Le secret en attente est RÉUTILISÉ à la réouverture ; il n'est régénéré
+  // que s'il est absent ou illisible. L'écriture est conditionnée à la valeur
+  // lue (deux onglets ne s'écrasent pas), puis on relit : c'est la valeur en
+  // base qui est affichée.
   const result = await prisma.$transaction(async (tx) => {
     const user = await tx.adminUser.findUnique({
-      where: { id: session.user.id },
-      select: { email: true, twoFactorEnabled: true },
+      where: { id: adminUserId },
+      select: { email: true, twoFactorEnabled: true, twoFactorSecret: true },
     });
     if (!user) return { ok: false as const, error: "Utilisateur introuvable." };
     if (user.twoFactorEnabled) return { ok: false as const, error: "2FA déjà activée." };
 
-    const { secret, otpauthUrl } = generate2FASecret(user.email);
-    await tx.adminUser.update({
-      where: { id: session.user.id },
-      data: { twoFactorSecret: chiffrerSecret2FA(session.user.id, secret) },
-    });
-    await tx.activityLog.create({
-      data: {
-        adminUserId: session.user.id,
-        action: "auth.2fa.setup_started",
-        ipAddress: await getClientIp(),
-      },
-    });
-    return { ok: true as const, secret, otpauthUrl };
+    let secret = lireSecret2FA(adminUserId, user.twoFactorSecret);
+    if (!secret) {
+      const neuf = generate2FASecret(user.email).secret;
+      const ecrit = await tx.adminUser.updateMany({
+        where: {
+          id: adminUserId,
+          twoFactorEnabled: false,
+          twoFactorSecret: user.twoFactorSecret ?? null,
+        },
+        data: { twoFactorSecret: chiffrerSecret2FA(adminUserId, neuf) },
+      });
+      const relu = await tx.adminUser.findUnique({
+        where: { id: adminUserId },
+        select: { twoFactorSecret: true },
+      });
+      secret = lireSecret2FA(adminUserId, relu?.twoFactorSecret);
+      if (!secret) return { ok: false as const, error: "Préparation impossible, réessayez." };
+      if (ecrit.count > 0 && secret === neuf) {
+        await tx.activityLog.create({
+          data: {
+            adminUserId,
+            action: "auth.2fa.setup_started",
+            ipAddress: await getClientIp(),
+          },
+        });
+      }
+    }
+    return { ok: true as const, secret, email: user.email };
   });
-  return result;
+  if (!result.ok) return result;
+
+  const otpauthUrl = otpauthUri(result.email, result.secret);
+  const qrSvg = await QRCode.toString(otpauthUrl, {
+    type: "svg",
+    margin: 2,
+    errorCorrectionLevel: "M",
+  });
+  return { ok: true, secret: result.secret, otpauthUrl, qrSvg };
 }
 
 // ============================================================
@@ -220,6 +250,18 @@ export async function setup2FAConfirmAction(
 ): Promise<Setup2FAConfirmState> {
   const session = await auth();
   if (!session?.user?.id) return { ok: false, error: "Session expirée." };
+
+  // 10 essais par 15 minutes et par compte, comptés avant toute lecture du
+  // code. Compteur muet : on refuse, et on le dit.
+  const limite = await checkRateLimit(`auth:2fa-setup:${session.user.id}`, LIMITE_CONFIRMATION_2FA);
+  if (!limite.allowed) {
+    return {
+      ok: false,
+      error: limite.panne
+        ? "Vérification momentanément indisponible. Réessayez dans quelques minutes."
+        : "Trop de tentatives. Réessayez dans 15 minutes.",
+    };
+  }
 
   const parsed = setup2FASchema.safeParse({ code: formData.get("code") });
   if (!parsed.success) return { ok: false, error: "Code invalide." };

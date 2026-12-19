@@ -2,8 +2,8 @@
 //
 // Flow :
 // 1. Server Action setup2FAStartAction génère un secret + URI otpauth
-// 2. La page affiche le secret en mode manual (V1 sans QR — Will pourra
-//    ajouter qrcode lib en M9). User scan dans son authenticator.
+// 2. La page affiche un QR code (SVG produit côté serveur) et la clé à saisir
+//    à la main. Le secret en attente est réutilisé à la réouverture.
 // 3. User entre le 1er code TOTP → setup2FAConfirmAction valide + active.
 
 import { auth } from "@/auth";

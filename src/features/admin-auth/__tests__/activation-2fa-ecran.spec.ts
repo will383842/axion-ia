@@ -1,0 +1,166 @@
+/**
+ * Écran d'activation de la 2FA : secret réutilisé, essais limités, QR code
+ * lisible, écriture conditionnée à la valeur lue (deux onglets).
+ */
+
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import jsQR from "jsqr";
+import sharp from "sharp";
+import { current2FACode } from "@/lib/auth-2fa";
+import { chiffrerSecret2FA, lireSecret2FA } from "@/lib/auth-2fa-secret";
+
+const ID = "admin-1";
+
+const h = vi.hoisted(() => ({
+  base: { secret: null as string | null, enabled: false },
+  prisma: {
+    adminUser: { findUnique: vi.fn(), update: vi.fn(), updateMany: vi.fn() },
+    activityLog: { create: vi.fn() },
+    $transaction: vi.fn(),
+  },
+  limite: vi.fn(),
+}));
+
+vi.mock("@/lib/prisma", () => ({ prisma: h.prisma }));
+vi.mock("@/auth", () => ({
+  auth: vi.fn(async () => ({ user: { id: "admin-1" } })),
+  signIn: vi.fn(),
+  signOut: vi.fn(),
+}));
+vi.mock("@/lib/auth-password", () => ({ verifyPasswordSafe: vi.fn(async () => true) }));
+vi.mock("@/lib/rate-limit", () => ({
+  checkRateLimit: h.limite,
+  consulterRateLimit: vi.fn(),
+  enregistrerTentative: vi.fn(),
+}));
+vi.mock("@/lib/client-ip", () => ({ getClientIp: vi.fn(async () => "203.0.113.1") }));
+vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
+
+beforeEach(() => {
+  process.env["PII_ENCRYPTION_KEY"] = "a".repeat(64);
+  vi.clearAllMocks();
+  h.base.secret = null;
+  h.base.enabled = false;
+  h.limite.mockResolvedValue({ allowed: true, panne: false });
+  h.prisma.adminUser.findUnique.mockImplementation(async () => ({
+    email: "admin@example.com",
+    twoFactorEnabled: h.base.enabled,
+    twoFactorSecret: h.base.secret,
+  }));
+  h.prisma.adminUser.updateMany.mockImplementation(
+    async (a: { where: { twoFactorSecret: string | null }; data: { twoFactorSecret: string } }) => {
+      if (h.base.secret !== a.where.twoFactorSecret) return { count: 0 };
+      h.base.secret = a.data.twoFactorSecret;
+      return { count: 1 };
+    },
+  );
+  h.prisma.adminUser.update.mockResolvedValue({});
+  h.prisma.activityLog.create.mockResolvedValue({});
+  h.prisma.$transaction.mockImplementation(async (arg: unknown) =>
+    typeof arg === "function"
+      ? (arg as (tx: unknown) => unknown)(h.prisma)
+      : Promise.all(arg as []),
+  );
+});
+
+function formulaire(code: string): FormData {
+  const f = new FormData();
+  f.set("code", code);
+  return f;
+}
+
+describe("ouverture de l'écran", () => {
+  it("deux ouvertures donnent le même secret", async () => {
+    const { setup2FAStartAction } = await import("../actions");
+    const a = await setup2FAStartAction();
+    const b = await setup2FAStartAction();
+    expect(a.ok && b.ok).toBe(true);
+    if (!a.ok || !b.ok) return;
+    expect(b.secret).toBe(a.secret);
+    expect(h.prisma.adminUser.updateMany).toHaveBeenCalledTimes(1);
+  });
+
+  it("un secret en attente illisible est régénéré", async () => {
+    h.base.secret = chiffrerSecret2FA("autre-compte", "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP");
+    const { setup2FAStartAction } = await import("../actions");
+    const res = await setup2FAStartAction();
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(res.secret).not.toBe("JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP");
+    expect(lireSecret2FA(ID, h.base.secret)).toBe(res.secret);
+  });
+
+  it("deux onglets : une écriture perdue relit et affiche le secret gagnant", async () => {
+    const gagnant = "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP";
+    // L'autre onglet écrit entre notre lecture et notre écriture.
+    h.prisma.adminUser.updateMany.mockImplementationOnce(async () => {
+      h.base.secret = chiffrerSecret2FA(ID, gagnant);
+      return { count: 0 };
+    });
+    const { setup2FAStartAction } = await import("../actions");
+    const res = await setup2FAStartAction();
+    expect(res.ok && res.secret).toBe(gagnant);
+    expect(h.prisma.adminUser.updateMany.mock.calls[0]?.[0]).toMatchObject({
+      where: { id: ID, twoFactorSecret: null },
+    });
+  });
+
+  it("le QR code est un SVG décodé par jsqr, et porte l'URI du secret", async () => {
+    const { setup2FAStartAction } = await import("../actions");
+    const res = await setup2FAStartAction();
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(res.qrSvg.startsWith("<svg")).toBe(true);
+    const { data, info } = await sharp(Buffer.from(res.qrSvg), { density: 300 })
+      .flatten({ background: "#ffffff" })
+      .ensureAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    const lu = jsQR(new Uint8ClampedArray(data), info.width, info.height);
+    expect(lu?.data).toBe(res.otpauthUrl);
+    expect(res.otpauthUrl).toContain(`secret=${res.secret}`);
+  });
+});
+
+describe("confirmation : 10 essais par 15 minutes", () => {
+  it("le 11e essai est refusé sans lire le code, et la panne du compteur refuse", async () => {
+    const secret = "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP";
+    h.base.secret = chiffrerSecret2FA(ID, secret);
+    let n = 0;
+    h.limite.mockImplementation(async () => ({ allowed: ++n <= 10, panne: false }));
+    const { setup2FAConfirmAction } = await import("../actions");
+    for (let i = 0; i < 10; i++) {
+      const r = await setup2FAConfirmAction({ ok: false, error: "" }, formulaire("000000"));
+      expect(r).toEqual({ ok: false, error: "Code 2FA incorrect." });
+    }
+    const onze = await setup2FAConfirmAction(
+      { ok: false, error: "" },
+      formulaire(current2FACode(secret)),
+    );
+    expect(onze).toEqual({ ok: false, error: expect.stringContaining("Trop de tentatives") });
+    expect(h.prisma.adminUser.update).not.toHaveBeenCalled();
+    expect(h.limite).toHaveBeenCalledWith(`auth:2fa-setup:${ID}`, {
+      limit: 10,
+      windowSec: 900,
+      surPanne: "refuser",
+    });
+
+    h.limite.mockResolvedValue({ allowed: false, panne: true });
+    const panne = await setup2FAConfirmAction({ ok: false, error: "" }, formulaire("000000"));
+    expect(panne.ok).toBe(false);
+    expect(!panne.ok && panne.error).toContain("momentanément indisponible");
+  });
+});
+
+describe("le secret n'est jamais journalisé", () => {
+  it("aucune sortie console ne contient le secret", async () => {
+    const espions = (["log", "info", "warn", "error"] as const).map((m) =>
+      vi.spyOn(console, m).mockImplementation(() => undefined),
+    );
+    const { setup2FAStartAction } = await import("../actions");
+    const res = await setup2FAStartAction();
+    if (!res.ok) throw new Error("attendu ok");
+    for (const e of espions) expect(JSON.stringify(e.mock.calls)).not.toContain(res.secret);
+    espions.forEach((e) => e.mockRestore());
+  });
+});
