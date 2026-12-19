@@ -17,8 +17,8 @@
  * Règle « même entreprise que l'apporteur » (même SIREN que sa fiche, `recouperApporteur`) : le premier
  * envoi est refusé (code `confirmation_meme_entreprise`, aucune écriture) ; avec la confirmation
  * explicite de l'administrateur, le geste passe. Deux SIREN vides ne sont jamais égaux. La confirmation
- * est tracée (code seul). Le refus « déjà suivie par un autre » ne se confirme JAMAIS. L'attribution
- * n'ouvre aucune commission automatique : aucun calcul de commission n'est touché ici.
+ * est tracée (code seul). Le refus « déjà suivie par un autre » ne se confirme JAMAIS. Aucun calcul de
+ * commission n'est touché ici.
  *
  * Le collaborateur est relu et contrôlé DANS la transaction (statut, retrait, résiliation, avenant),
  * sous les verrous par SIREN pris dans l'ordre trié.
@@ -70,7 +70,7 @@ export const MESSAGE_PERSONNE_MANQUANTE = "Indiquez la personne et l'entreprise"
 export const MESSAGE_COLLABORATEUR_NON_AFFECTABLE =
   "Choisissez un collaborateur dont le contrat est signé.";
 export const MESSAGE_MEME_ENTREPRISE =
-  "Cette entreprise est celle de l'apporteur lui-même. Cochez la confirmation pour l'attribuer malgré cela.";
+  "Cette entreprise est celle du collaborateur lui-même. Cochez la confirmation pour l'attribuer malgré cela.";
 export const MESSAGE_SIRET_DIFFERENT =
   "Ce SIRET est celui d'une autre entreprise que celle de la demande : vérifiez le numéro.";
 export const AVERTISSEMENT_AUTRE_ETABLISSEMENT =
@@ -79,7 +79,7 @@ export const CODE_CONFIRMATION_MEME_ENTREPRISE = "confirmation_meme_entreprise";
 export const CODE_SIRET_DIFFERENT = "siret_different";
 /** Console seulement : ne nomme jamais le collaborateur en attente. */
 export const MESSAGE_PREMIER_RANG_EN_ATTENTE =
-  "Un autre collaborateur est en attente au premier rang sur cet établissement et dispose de son délai de quinze jours (contrat, art. 3.5) : l'affectation n'est pas possible tant que ce délai court.";
+  "Un autre collaborateur est en attente au premier rang sur cet établissement et dispose de son délai de quinze jours : l'affectation n'est pas possible tant que ce délai court.";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -125,11 +125,6 @@ function refus(
   return code ? { ok: false, message, code } : { ok: false, message };
 }
 
-function tableAbsente(e: unknown): boolean {
-  const code = (e as { code?: unknown } | null)?.code;
-  return code === "P2021" || code === "P2022";
-}
-
 type DbCollaborateur = Pick<
   typeof prisma,
   "apporteurReseau" | "apporteurReseauRetrait" | "apporteurResiliation" | "apporteurAvenant"
@@ -149,31 +144,19 @@ async function collaborateurAffectable(
     select: { statut: true, signatureApporteur: true, siren: true, prenom: true },
   });
   if (!a || a.statut !== "signe") return null;
-  try {
-    const retrait = await db.apporteurReseauRetrait.findUnique({
-      where: { apporteurId },
-      select: { retireAt: true, remisLe: true },
-    });
-    if (retrait && !retrait.remisLe) return null;
-  } catch (e) {
-    if (!tableAbsente(e)) throw e;
-  }
-  try {
-    // Résiliation notifiée (préavis) : permis (art. 11.1 bis). Prise d'effet passée : refus.
-    const r = await db.apporteurResiliation.findUnique({
-      where: { apporteurId },
-      select: { effetLe: true, executeeAt: true },
-    });
-    if (r && (r.executeeAt || r.effetLe.getTime() <= maintenant.getTime())) return null;
-  } catch (e) {
-    if (!tableAbsente(e)) throw e;
-  }
-  let avenant: unknown = null;
-  try {
-    avenant = await lireAvenantEnregistre(apporteurId, db);
-  } catch (e) {
-    if (!tableAbsente(e)) throw e;
-  }
+  // Aucune garde « table absente » ici : une erreur SQL dans la transaction la casse tout entière.
+  const retrait = await db.apporteurReseauRetrait.findUnique({
+    where: { apporteurId },
+    select: { retireAt: true, remisLe: true },
+  });
+  if (retrait && !retrait.remisLe) return null;
+  // Résiliation notifiée (préavis) : permis. Prise d'effet passée : refus.
+  const r = await db.apporteurResiliation.findUnique({
+    where: { apporteurId },
+    select: { effetLe: true, executeeAt: true },
+  });
+  if (r && (r.executeeAt || r.effetLe.getTime() <= maintenant.getTime())) return null;
+  const avenant: unknown = await lireAvenantEnregistre(apporteurId, db);
   return {
     signature: a.signatureApporteur,
     avenant,
@@ -196,7 +179,6 @@ type DbFile = { declarationEnAttente: Pick<typeof prisma.declarationEnAttente, "
  * une ligne `informee` d'un autre court encore (ses quinze jours), ou si le premier rang `en_attente`
  * du périmètre est un autre (l'occupation a pris fin : il sera informé au prochain passage). Même
  * lecture du périmètre que `fenetreOuverteParUnAutre` et `premierRangEnAttenteQuiSeraitInforme`.
- * Table absente (fenêtre app/worker) : aucune file, aucun blocage.
  */
 async function premierRangDUnAutre(
   db: DbFile,
@@ -210,30 +192,25 @@ async function premierRangDUnAutre(
     perimetre.entreprise ||
     x.siret === null ||
     x.siret === perimetre.siret;
-  try {
-    const informees = await db.declarationEnAttente.findMany({
-      where: {
-        siren,
-        statut: "informee",
-        apporteurId: { not: apporteurId },
-        fenetreFinAt: { gte: maintenant },
-      },
-      select: { siret: true },
-      take: 20,
-    });
-    if (informees.some(recoupe)) return true;
-    const enAttente = await db.declarationEnAttente.findMany({
-      where: { siren, statut: "en_attente" },
-      select: { id: true, apporteurId: true, siret: true, recueAt: true },
-      orderBy: [{ recueAt: "asc" }, { id: "asc" }],
-      take: 50,
-    });
-    const premier = ordreDeFile(enAttente.filter(recoupe))[0];
-    return !!premier && premier.apporteurId !== apporteurId;
-  } catch (err) {
-    if (tableAbsente(err)) return false;
-    throw err;
-  }
+  const informees = await db.declarationEnAttente.findMany({
+    where: {
+      siren,
+      statut: "informee",
+      apporteurId: { not: apporteurId },
+      fenetreFinAt: { gte: maintenant },
+    },
+    select: { siret: true },
+    take: 20,
+  });
+  if (informees.some(recoupe)) return true;
+  const enAttente = await db.declarationEnAttente.findMany({
+    where: { siren, statut: "en_attente" },
+    select: { id: true, apporteurId: true, siret: true, recueAt: true },
+    orderBy: [{ recueAt: "asc" }, { id: "asc" }],
+    take: 50,
+  });
+  const premier = ordreDeFile(enAttente.filter(recoupe))[0];
+  return !!premier && premier.apporteurId !== apporteurId;
 }
 
 export async function affecterDeForce(e: EntreeAffectation): Promise<ResultatAffectation> {
@@ -302,7 +279,14 @@ export async function affecterDeForce(e: EntreeAffectation): Promise<ResultatAff
           where: { apporteurId: e.apporteurId, siren, demandeId: e.demandeId },
           select: { presentationId: true },
         });
-        if (deja)
+        // « Déjà fait » seulement si la présentation vit encore (réservée ou confirmée).
+        const vivante = deja
+          ? await tx.presentationEntreprise.findFirst({
+              where: { id: deja.presentationId, statut: { in: ["reservee", "confirmee"] } },
+              select: { id: true },
+            })
+          : null;
+        if (deja && vivante)
           return {
             ok: true as const,
             presentationId: deja.presentationId,
@@ -333,7 +317,10 @@ export async function affecterDeForce(e: EntreeAffectation): Promise<ResultatAff
       });
       const manquantes = autres.filter((a) => a.statut === "reservee" && !reservations.has(a.id));
       if (manquantes.length > 0)
-        for (const [k, v] of await lireReservations(manquantes.map((a) => a.id)))
+        for (const [k, v] of await lireReservations(
+          manquantes.map((a) => a.id),
+          tx,
+        ))
           reservations.set(k, v);
       const occupant = autres
         .filter((a) =>
@@ -387,7 +374,7 @@ export async function affecterDeForce(e: EntreeAffectation): Promise<ResultatAff
         if (!d || !s || !nom || !EMAIL.test(email)) return refus(MESSAGE_PERSONNE_MANQUANTE);
         // SIRET saisi différent de celui de la demande : même SIREN = permis (avertissement),
         // autre SIREN = refus.
-        const sirenDemande = sirenNormalise(d.siren ?? d.siret);
+        const sirenDemande = sirenNormalise(d.siren) || sirenNormalise(d.siret);
         if (sirenDemande && sirenDemande !== siren)
           return refus(MESSAGE_SIRET_DIFFERENT, CODE_SIRET_DIFFERENT);
         if (sirenDemande && d.siret && d.siret !== siret)
@@ -474,13 +461,28 @@ export async function affecterDeForce(e: EntreeAffectation): Promise<ResultatAff
           where: { id: demandeALier, apporteurId: e.apporteurId, presentationId: null },
           data: { presentationId: c.id },
         });
-      // Point d'extension : fin de la prise en charge du nouveau régime, à poser ici (autre lot).
+      // Le journal est écrit dans la transaction : il n'existe que si l'affectation existe.
+      await tx.activityLog.create({
+        data: {
+          adminUserId: e.parId,
+          action: "presentation.affectation_forcee",
+          targetType: "presentation_entreprise",
+          targetId: c.id,
+          // Jamais le motif ni un nom.
+          changes: {
+            apporteurId: e.apporteurId,
+            siren,
+            ...(e.evenementId ? { evenementId: e.evenementId } : {}),
+            // Code seul : la confirmation « même entreprise que l'apporteur » est tracée.
+            ...(memeEntreprise ? { confirmation: CODE_CONFIRMATION_MEME_ENTREPRISE } : {}),
+          },
+        },
+      });
       return {
         ok: true as const,
         presentationId: c.id,
         prenom: prenomCollaborateur,
         ...(avertissement ? { avertissement } : {}),
-        confirmeMeme: memeEntreprise,
       };
     }, OPTIONS_SERIALIZABLE),
   ).catch((err: unknown) => {
@@ -489,29 +491,9 @@ export async function affecterDeForce(e: EntreeAffectation): Promise<ResultatAff
   });
   if (!fait.ok) return fait;
   if ("dejaFait" in fait && fait.dejaFait) return fait;
-  const { confirmeMeme, ...resultat } = fait as typeof fait & { confirmeMeme?: boolean };
+  const resultat = fait;
 
   // Hors transaction : l'écriture est faite, rien de ce qui suit ne la défait.
-  try {
-    await prisma.activityLog.create({
-      data: {
-        adminUserId: e.parId,
-        action: "presentation.affectation_forcee",
-        targetType: "presentation_entreprise",
-        targetId: fait.presentationId,
-        // Jamais le motif ni un nom.
-        changes: {
-          apporteurId: e.apporteurId,
-          siren,
-          ...(e.evenementId ? { evenementId: e.evenementId } : {}),
-          // Code seul : la confirmation « même entreprise que l'apporteur » est tracée.
-          ...(confirmeMeme ? { confirmation: CODE_CONFIRMATION_MEME_ENTREPRISE } : {}),
-        },
-      },
-    });
-  } catch {
-    // La trace d'activité manque ; la table des affectations porte déjà le geste.
-  }
   try {
     await annoncerAttribution(fait.presentationId, "confirmee");
   } catch {

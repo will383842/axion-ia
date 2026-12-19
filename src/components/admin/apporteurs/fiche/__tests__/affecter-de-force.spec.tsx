@@ -10,13 +10,13 @@ import { AffecterDeForce } from "../AffecterDeForce";
 
 const COLLAB = [{ id: "11111111-1111-4111-8111-111111111111", libelle: "Marie Dupont" }];
 
-describe("formulaire « Attribuer à un apporteur »", () => {
+describe("formulaire « Attribuer à un collaborateur »", () => {
   const sansDemande = renderToStaticMarkup(
     <AffecterDeForce collaborateurs={COLLAB} siret="73282932000074" />,
   );
   it("porte les libellés exacts de la fiche", () => {
     for (const t of [
-      "Attribuer à un apporteur",
+      "Attribuer à un collaborateur",
       "Collaborateur",
       "SIRET",
       "Motif (obligatoire)",

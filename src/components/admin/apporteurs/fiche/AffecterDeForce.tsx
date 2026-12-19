@@ -1,7 +1,7 @@
 "use client";
 // use-client: formulaire à état local (réponse de l'action, envoi en cours, message de retour).
 
-// [E10b] « Attribuer à un apporteur » : l'écran de Will (super_admin seulement ; la page ne l'affiche
+// [E10b] « Attribuer à un collaborateur » : l'écran de Will (super_admin seulement ; la page ne l'affiche
 // pas aux autres rôles, et l'action refuse de toute façon). Une seule case existe : « Je confirme
 // l'attribution malgré cela », proposée quand l'entreprise est celle de l'apporteur lui-même. Si un autre
 // collaborateur suit déjà l'entreprise, le refus s'affiche tel quel. Les champs sont contrôlés : la saisie
@@ -29,7 +29,7 @@ export function AffecterDeForce({
   evenementId,
   personneNom,
   personneEmail,
-  titre = "Attribuer à un apporteur",
+  titre = "Attribuer à un collaborateur",
 }: {
   collaborateurs: CollaborateurChoix[];
   /** Pré-choisi, modifiable. */
@@ -52,6 +52,12 @@ export function AffecterDeForce({
   const [email, setEmail] = useState(personneEmail ?? "");
   const [motif, setMotif] = useState("");
   const [confirme, setConfirme] = useState(false);
+  // La confirmation ne vaut que pour la réponse qui l'a demandée : chaque nouvelle réponse la remet à zéro.
+  const [etatVu, setEtatVu] = useState(etat);
+  if (etat !== etatVu) {
+    setEtatVu(etat);
+    setConfirme(false);
+  }
   const longueurMotif = Math.min(motif.trim().length, MOTIF_MIN);
   const demandeConfirmation =
     etat.etat === "erreur" && "code" in etat && etat.code === "confirmation_meme_entreprise";
@@ -70,7 +76,10 @@ export function AffecterDeForce({
             name="apporteurId"
             required
             value={collab}
-            onChange={(ev) => setCollab(ev.target.value)}
+            onChange={(ev) => {
+              setCollab(ev.target.value);
+              setConfirme(false);
+            }}
             className="admin-input"
           >
             <option value="" disabled>
@@ -91,7 +100,10 @@ export function AffecterDeForce({
             inputMode="numeric"
             maxLength={20}
             value={siretSaisi}
-            onChange={(ev) => setSiretSaisi(ev.target.value)}
+            onChange={(ev) => {
+              setSiretSaisi(ev.target.value);
+              setConfirme(false);
+            }}
             className="admin-input"
           />
         </label>
