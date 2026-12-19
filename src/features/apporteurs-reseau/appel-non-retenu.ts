@@ -16,12 +16,8 @@ import { prisma } from "@/lib/prisma";
 
 import { alerteInterne } from "./alerte-interne";
 import { etatExamenPresentations, examenDisponible } from "./examen-commission";
-import {
-  ACTION_RETENUE_APPEL_NON_RETENU,
-  libelleAvoirNeutre,
-  retenir,
-  type LigneAffaire,
-} from "./manquement";
+import { libelleAvoirNeutre, retenir, type LigneAffaire } from "./manquement";
+import { ACTION_RETENUE_APPEL_NON_RETENU } from "./trace-appel-non-retenu";
 import { signalerErreurReseau } from "./signaler";
 
 /** États d'une commission pas encore facturée (ou facturée mais encore modifiable) : la ligne peut être annulée. */
