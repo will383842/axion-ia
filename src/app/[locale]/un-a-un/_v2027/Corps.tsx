@@ -196,7 +196,7 @@ export async function CorpsCoaching2027() {
       {/* 3. Quatre temps */}
       <Section id="deroule" etiquette="t-deroule">
         <Titre niveau={2} id="t-deroule" texte={DEROULE.titre} />
-        <ol className="cch-etapes" aria-label="Les quatre temps du Coaching IA">
+        <ol className="cch-etapes" aria-label="Les quatre temps du Coaching IA" tabIndex={0}>
           {DEROULE.etapes.map((e, i) => (
             <li key={e.titre} className={i === 3 ? "cch-etape cch-dern" : "cch-etape"}>
               <span className="cch-jal" aria-hidden="true">

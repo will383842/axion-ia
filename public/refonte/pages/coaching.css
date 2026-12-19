@@ -511,8 +511,8 @@
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
-    margin-inline: calc(-1 * var(--gutter));
-    padding: 6px var(--gutter) 14px;
+    margin-inline: calc(50% - 50vw);
+    padding: 6px calc(50vw - 50%) 14px;
     scrollbar-width: none;
   }
   .p27 .cch-cmp::-webkit-scrollbar {
@@ -524,7 +524,7 @@
     scroll-snap-align: start;
   }
   .p27 .cch-cmp {
-    scroll-padding-inline: var(--gutter);
+    scroll-padding-inline: calc(50vw - 50%);
   }
 }
 
@@ -912,7 +912,7 @@
 }
 @media (max-width: 767px) {
   .p27 .cch-nuit-fen {
-    aspect-ratio: 390 / 180;
+    aspect-ratio: 390 / 200;
   }
   .p27 .cch-nuit .cch-actions {
     width: 100%;

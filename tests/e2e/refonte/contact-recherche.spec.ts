@@ -13,7 +13,7 @@ const PAGES = [
   {
     cle: "confirmation",
     url: "/fr/confirmation",
-    h1: "Message",
+    h1: "bien arrivée",
     canon: /\/fr\/confirmation$/,
     robots: /noindex/,
   },
@@ -139,7 +139,7 @@ test.describe("v2027 contact, confirmation, recherche : aperçu allumé", () => 
   test("confirmation : un type hostile n'est jamais recopié", async ({ page }) => {
     await activerApercu(page);
     await page.goto("/fr/confirmation?type=" + encodeURIComponent("<i>x</i>jean@exemple.fr"));
-    await expect(page.locator(".p27 h1")).toContainText("Message");
+    await expect(page.locator(".p27 h1")).toContainText("bien arrivée");
     expect(await page.locator("main").innerText()).not.toContain("jean@exemple.fr");
     await eteindreApercu(page);
   });
