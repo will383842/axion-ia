@@ -150,7 +150,9 @@ describe("sansDocumentsInternes : table de cas (G = inchangé)", () => {
       const bloc = motif.repeat(Math.ceil(100_000 / motif.length));
       const debut = performance.now();
       sansDocumentsInternes(`Axion-IA ${bloc}${M}${bloc}`);
-      expect(performance.now() - debut).toBeLessThan(2000);
+      // Linéaire mesuré : ~0,3 s pour 200 000 caractères hors couverture. Le seuil laisse de la
+      // marge au runner partagé instrumenté (2,6 s relevé en CI) et attrape une dérive quadratique.
+      expect(performance.now() - debut).toBeLessThan(10_000);
     },
   );
 });
