@@ -28,6 +28,9 @@ import type { KeywordModule } from "@/content/keywords/types";
 import { generateGeoKeywords } from "./keyword-templates";
 import type { CityRef } from "./keyword-templates";
 import { evaluerSujetCible } from "./sujet-cible";
+import { chargerMotsClesDejaVises, motCleDejaVise } from "./lib/mot-cle-deja-vise";
+import type { MotsClesDejaVises } from "./lib/mot-cle-deja-vise";
+import { MOTIF_QUESTION_DIRIGEANT_SQL } from "./questions-dirigeants";
 
 // ── Mapping vertical (ServiceSector) → KeywordModule ─────────────────────────
 
@@ -45,7 +48,7 @@ const VERTICAL_TO_MODULE: Record<string, KeywordModule> = {
 
 const inMemoryCounters = new Map<string, number>();
 
-function selectFromMemory(vertical: string): string | null {
+function selectFromMemory(vertical: string, vises: MotsClesDejaVises): string | null {
   const mod = VERTICAL_TO_MODULE[vertical] ?? "transversal";
   const pool = ALL_KEYWORD_SEEDS.filter((s) => s.module === mod);
   const source = pool.length > 0 ? pool : ALL_KEYWORD_SEEDS;
@@ -57,7 +60,7 @@ function selectFromMemory(vertical: string): string | null {
     const idx = (inMemoryCounters.get(cle) ?? 0) % source.length;
     inMemoryCounters.set(cle, idx + 1);
     const kw = source[idx]?.keyword;
-    if (kw && evaluerSujetCible(kw).accepte) return kw;
+    if (kw && evaluerSujetCible(kw).accepte && !motCleDejaVise(kw, vises)) return kw;
   }
   return null;
 }
@@ -192,6 +195,12 @@ export async function selectKeywordRich(
   //    utilisation (toutes verticals). `FOR UPDATE OF k` ne verrouille QUE la
   //    ligne keyword `k` (pas le côté nullable de l'outer join, interdit en PG).
   let vivierVide = false;
+
+  // R2 — requêtes déjà visées par un contenu (intentions + jobs en cours/relecture/publiés),
+  // lues UNE fois par tirage, comparées par `normaliserRequete`. Lecture en échec ou base
+  // muette : filtre vide, comportement historique (une ligne de journal est écrite).
+  const vises = await chargerMotsClesDejaVises();
+
   try {
     // Filtre de sujets hors cible (audit blog 24/10/2026) : un candidat écarté
     // est déjà réservé par l'UPDATE atomique (usage_count + 1, last_used_at =
@@ -213,6 +222,7 @@ export async function selectKeywordRich(
         WHERE k.vertical = ${vertical}
         ${campaignFilter}
         ORDER BY c.cluster_last ASC NULLS FIRST,
+                 CASE WHEN k.term ~* ${MOTIF_QUESTION_DIRIGEANT_SQL} THEN 0 ELSE 1 END,
                  k.last_used_at ASC NULLS FIRST,
                  k.usage_count ASC,
                  k.term ASC
@@ -225,6 +235,18 @@ export async function selectKeywordRich(
       if (!row?.term) {
         vivierVide = true;
         break;
+      }
+      if (motCleDejaVise(row.term, vises)) {
+        console.warn(
+          JSON.stringify({
+            event: "keyword_deja_vise_ecarte",
+            term: row.term,
+            vertical,
+            campaignId: campaignId ?? null,
+            timestamp: new Date().toISOString(),
+          }),
+        );
+        continue;
       }
       const verdict = evaluerSujetCible(row.term);
       if (verdict.accepte) {
@@ -290,7 +312,7 @@ export async function selectKeywordRich(
       // comme Grenoble, jamais en communication, donc sauté).
       for (let k = 0; k < geoKws.length; k++) {
         const kw = geoKws[(index + k) % geoKws.length];
-        if (kw && evaluerSujetCible(kw).accepte) {
+        if (kw && evaluerSujetCible(kw).accepte && !motCleDejaVise(kw, vises)) {
           return { term: kw, searchIntent: null, clusterId: null };
         }
       }
@@ -298,7 +320,7 @@ export async function selectKeywordRich(
   }
 
   // 3. Fallback in-memory depuis les seeds (pas de métadonnées intent/cluster).
-  const memTerm = selectFromMemory(vertical);
+  const memTerm = selectFromMemory(vertical, vises);
 
   // P2-4 — Log structure si tous les keywords sont epuises (DB vide + seeds vides).
   if (memTerm === null) {
