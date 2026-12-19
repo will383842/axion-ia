@@ -181,7 +181,7 @@ export async function CorpsAccueil2027() {
                     Audit IA
                   </Link>
                 </h3>
-                <p>Où l’IA vous fait gagner du temps, chiffré.</p>
+                <p>Des résultats chiffrés&nbsp;: heures, euros, priorités.</p>
                 <span className="pc-va" aria-hidden="true">
                   <svg aria-hidden="true" focusable="false">
                     <use href="#i-arrow" />
@@ -205,7 +205,7 @@ export async function CorpsAccueil2027() {
                     Formations IA pour vos équipes
                   </Link>
                 </h3>
-                <p>Vos équipes apprennent à travailler avec l’IA.</p>
+                <p>Vos équipes formées, en règle avec l’AI&nbsp;Act.</p>
                 <span className="pc-va" aria-hidden="true">
                   <svg aria-hidden="true" focusable="false">
                     <use href="#i-arrow" />
@@ -229,7 +229,7 @@ export async function CorpsAccueil2027() {
                     Mise en place de l’IA
                   </Link>
                 </h3>
-                <p>L’IA branchée sur vos outils.</p>
+                <p>L’IA branchée sur vos outils, au service de vos clients.</p>
                 <span className="pc-va" aria-hidden="true">
                   <svg aria-hidden="true" focusable="false">
                     <use href="#i-arrow" />
@@ -253,7 +253,7 @@ export async function CorpsAccueil2027() {
                     Coaching IA
                   </Link>
                 </h3>
-                <p>Un expert, en tête-à-tête, sur vos vrais sujets.</p>
+                <p>Un expert, en tête-à-tête, sur vos vraies tâches.</p>
                 <span className="pc-va" aria-hidden="true">
                   <svg aria-hidden="true" focusable="false">
                     <use href="#i-arrow" />
@@ -277,7 +277,7 @@ export async function CorpsAccueil2027() {
                     Sites web IA
                   </Link>
                 </h3>
-                <p>Un site augmenté par l’IA.</p>
+                <p>Votre site répond à vos clients, même le soir.</p>
                 <span className="pc-va" aria-hidden="true">
                   <svg aria-hidden="true" focusable="false">
                     <use href="#i-arrow" />
@@ -545,7 +545,7 @@ export async function CorpsAccueil2027() {
               <b className="prix-f">{PRIX}</b>
             </p>
             <Link className="lien-fl clair" href="/fr/journee-ia" prefetch={false}>
-              Tout le détail de la Journée IA{" "}
+              Voir la Journée IA{" "}
               <svg aria-hidden="true" focusable="false">
                 <use href="#i-arrow" />
               </svg>
@@ -1055,7 +1055,7 @@ export async function CorpsAccueil2027() {
                   </svg>
                 </span>
                 <div className="corp">
-                  <h4>Candidatures triées, réponses prêtes</h4>
+                  <h4>Réponses aux candidats préparées, le tri reste humain</h4>
                   <span className="but">Temps</span>
                 </div>
               </article>
