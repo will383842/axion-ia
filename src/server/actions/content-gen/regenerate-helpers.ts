@@ -11,7 +11,7 @@ import type {
   SearchIntent,
   ServiceSector,
 } from "../../../../prisma/generated/client";
-import { contexteDuBrouillon } from "@/server/content-gen/queue/reprise-et-budget";
+import { motCleDuJob } from "@/server/content-gen/queue/mot-cle-du-job";
 
 // Types à générateur direct (aligné sur enqueueDirectGen / generators/index.ts).
 // `landing_ville` exclu (CLI-only, hors REGISTRY) → pas régénérable par cette voie.
@@ -192,9 +192,9 @@ function texteNonVide(v: unknown): string | null {
 
 /**
  * Sujet d'une régénération (PUR). Un job de campagne n'a pas de `primaryKeyword` : le worker le
- * choisit plus tard et le range dans `outputJsonRaw.contexteGeneration.resolvedKeyword`. Sans
- * lui, le job de refresh tirerait un NOUVEAU mot-clé et changerait le sujet sous la même URL.
- * Ordre : mot-clé du payload, mot-clé résolu du job source, titre français de l'article.
+ * choisit plus tard ; il reste dans la sortie (voir `motCleDuJob`). Sans lui, le job de refresh
+ * tirerait un NOUVEAU mot-clé et changerait le sujet sous la même URL.
+ * Ordre : mot-clé du payload, mot-clé de la sortie du job source, titre français de l'article.
  */
 export function sujetDeRegeneration(params: {
   contentType: string;
@@ -219,7 +219,7 @@ export function sujetDeRegeneration(params: {
     !Array.isArray(params.outputJsonRaw)
       ? (params.outputJsonRaw as Record<string, unknown>)
       : null;
-  const resolu = texteNonVide(contexteDuBrouillon(sortie).resolvedKeyword);
+  const resolu = texteNonVide(motCleDuJob(params.contentType, payload, sortie));
   if (resolu) return { ok: true, primaryKeyword: resolu };
   const titre = texteNonVide(params.titreFr);
   if (titre) return { ok: true, primaryKeyword: titre };

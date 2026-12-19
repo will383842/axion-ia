@@ -178,6 +178,23 @@ describe("sujetDeRegeneration (campagne sans primaryKeyword)", () => {
     });
     expect(r).toEqual({ ok: true, primaryKeyword: "formation ia btp" });
   });
+  it("campagne terminée : reprend le vrai mot-clé de la sortie finale, pas le titre", () => {
+    const r = sujetDeRegeneration({
+      ...campagne,
+      outputJsonRaw: { primaryKeyword: "formation ia btp", metaTitle: "Autre titre" },
+      titreFr: "Former ses équipes du bâtiment",
+    });
+    expect(r).toEqual({ ok: true, primaryKeyword: "formation ia btp" });
+  });
+  it("type dont la sortie ne porte pas un vrai mot-clé → titre français", () => {
+    const r = sujetDeRegeneration({
+      ...campagne,
+      contentType: "qa_derived",
+      outputJsonRaw: { primaryKeyword: "Combien coûte une formation ?" },
+      titreFr: "Prix d'une formation",
+    });
+    expect(r).toEqual({ ok: true, primaryKeyword: "Prix d'une formation" });
+  });
   it("sans mot-clé résolu → titre français", () => {
     const r = sujetDeRegeneration({ ...campagne, outputJsonRaw: null, titreFr: " Mon titre " });
     expect(r).toEqual({ ok: true, primaryKeyword: "Mon titre" });
