@@ -278,6 +278,7 @@ export async function affecterDeForce(e: EntreeAffectation): Promise<ResultatAff
         const deja = await tx.apporteurAffectationForcee.findFirst({
           where: { apporteurId: e.apporteurId, siren, demandeId: e.demandeId },
           select: { presentationId: true },
+          orderBy: { creeAt: "desc" },
         });
         // « Déjà fait » seulement si la présentation vit encore (réservée ou confirmée).
         const vivante = deja

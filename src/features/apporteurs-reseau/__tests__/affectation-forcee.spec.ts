@@ -735,6 +735,28 @@ describe("affecterDeForce : même entreprise que l'apporteur (confirmation)", ()
     });
     expect(ecritures()).toBe(0);
   });
+  it("suivie par un autre : même refus sans la case, aucune écriture", async () => {
+    h.sirenApporteur.valeur = SIREN;
+    h.lireAutresOccupants.mockResolvedValue({
+      autres: [
+        {
+          id: "p-ancienne",
+          apporteurId: AUTRE,
+          statut: "confirmee",
+          contactEnvoyeAt: null,
+          recueAt: new Date("2026-10-01T10:00:00Z"),
+          protegeeJusquAt: new Date("2027-03-01T10:00:00Z"),
+        },
+      ],
+      reservations: new Map(),
+    });
+    const r = await affecterDeForce(BASE);
+    expect(r).toEqual({
+      ok: false,
+      message: "Entreprise déjà suivie par Éloïse : la commande lui revient",
+    });
+    expect(ecritures()).toBe(0);
+  });
 });
 
 describe("affecterDeForce : le collaborateur est relu dans la transaction", () => {
@@ -823,6 +845,14 @@ describe("affecterDeForce : double envoi pour la même demande", () => {
     const r = await affecterDeForce({ ...BASE, demandeId: DEMANDE });
     expect(r).toMatchObject({ ok: true, presentationId: "p-deja", dejaFait: true });
     expect(ecritures()).toBe(0);
+  });
+
+  it("plusieurs attributions pour la même demande : la plus récente est lue", async () => {
+    h.tx.apporteurAffectationForcee.findFirst.mockResolvedValue({ presentationId: "p-deja" });
+    await affecterDeForce({ ...BASE, demandeId: DEMANDE });
+    expect(h.tx.apporteurAffectationForcee.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({ orderBy: { creeAt: "desc" } }),
+    );
   });
 });
 
