@@ -169,3 +169,6 @@ exploration.jsonl
 # `.pr/` reste suivi : le mode secours SEO (seo-equipe-api) y commite le corps des PR.
 _AUDIT/**/*.csv
 _PROSPECTION-BASE-ENTREPRISES/
+
+# sauvegarde Redis locale (tests : --save "" --dir <dossier temporaire>)
+dump.rdb

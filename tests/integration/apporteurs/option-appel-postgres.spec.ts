@@ -187,6 +187,52 @@ describe.skipIf(!jetable)("option d'appel sur Postgres réel", () => {
     ).toBe(false);
   });
 
+  it("la lecture passe par `tx` : une option posée dans la transaction (non validée) n'est vue que par elle", async () => {
+    const s = "379128337";
+    const siret = `${s}00017`;
+    class Annulation extends Error {}
+    let vuParTx: boolean | undefined;
+    let vuParLeGlobal: boolean | undefined;
+    await prisma
+      .$transaction(async (tx) => {
+        await tx.teamMemberDemande.create({
+          data: {
+            id: randomUUID(),
+            submissionId: randomUUID(),
+            memberId: randomUUID(),
+            informe: TAG,
+            siren: s,
+            siret,
+            apporteurId: randomUUID(),
+            regime: "appel_v4",
+            appelEtat: "option",
+          },
+        });
+        vuParTx = await m.optionAppelOccupe(tx, { siren: s, siret, maintenant: new Date() });
+        // Le client global est une autre connexion : il ne voit pas la ligne tant que la transaction n'est pas validée.
+        vuParLeGlobal = await m.optionAppelOccupe(prisma, {
+          siren: s,
+          siret,
+          maintenant: new Date(),
+        });
+        throw new Annulation();
+      })
+      .catch((e) => {
+        if (!(e instanceof Annulation)) throw e;
+      });
+    expect(vuParTx).toBe(true);
+    expect(vuParLeGlobal).toBe(false);
+  });
+
+  it("une ligne dont seul le SIRET est renseigné occupe quand même la place", async () => {
+    const s = "775670417";
+    await semer({ siren: null, siret: `${s}00012`, etat: "option" });
+    expect(
+      await m.optionAppelOccupe(prisma, { siren: s, siret: `${s}00012`, maintenant: new Date() }),
+    ).toBe(true);
+    expect(await m.optionAppelOccupe(prisma, { siren: s, siret: null })).toBe(true);
+  });
+
   it("deux valeurs vides ne sont jamais égales (apporteur absent : « un autre » ; SIREN absent : rien comparé)", async () => {
     const s = "775665912";
     await semer({ siren: s, siret: `${s}00012`, etat: "option", apporteurId: null });
