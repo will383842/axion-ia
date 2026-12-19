@@ -8,7 +8,7 @@
  * Aucun fichier n'est écrit (verrou de source) : les pages offre, légales, villes et
  * institutionnelles ne reçoivent que des recommandations (PLAN § 5.1).
  */
-import { detecterInterdits } from "@/lib/contenu/interdits-publication";
+import { detecterInterdits } from "../adaptateur/axion-lib-contenu-interdits-publication";
 import {
   cibleVerrouillee,
   hashTexte,

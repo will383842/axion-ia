@@ -8,7 +8,7 @@ import { semaineIso } from "../donnees/agregats";
 import type {
   EtatProposition,
   PropositionMaj,
-} from "@/server/content-gen/quality/source-opportunites";
+} from "../adaptateur/axion-server-content-gen-quality-source-opportunites";
 
 export const PREFIXE_CLE_MAJ = "seo:maj-propositions:";
 const TTL_SECONDES = 35 * 24 * 3600;

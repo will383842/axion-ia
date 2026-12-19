@@ -65,6 +65,54 @@ const eslintConfig = defineConfig([
     },
   },
   {
+    // P-produit-4 — frontière moteur / site : le pilotage SEO n'importe le site QUE par
+    // `src/server/seo-pilotage/adaptateur/`. Autorisés : `@/lib/prisma`, `@/server/queue`.
+    // Imports statiques (`no-restricted-imports`) ET dynamiques (`import("@/…")`, `no-restricted-syntax`).
+    // Dossier de l'adaptateur et tests exclus. Verrouillé par
+    // `src/server/seo-pilotage/__tests__/frontiere-adaptateur.spec.ts`.
+    // ⚠️ `regex` et non `group: ["@/*", "!@/lib/prisma"]` : en syntaxe gitignore, une négation ne
+    // ré-inclut pas un chemin dont le parent (`@/lib`) est déjà exclu : les autorisés étaient refusés.
+    files: ["src/server/seo-pilotage/**/*.{ts,tsx}"],
+    ignores: ["src/server/seo-pilotage/adaptateur/**", "src/server/seo-pilotage/**/__tests__/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              regex: "^@/(?!(lib/prisma|server/queue(/.+)?)$)",
+              message:
+                "Frontière moteur / site (P-produit-4) : importer le site par src/server/seo-pilotage/adaptateur/, jamais directement.",
+            },
+          ],
+        },
+      ],
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "ImportExpression[source.type='Literal'][source.value=/^@\\u002F(?!(lib\\u002Fprisma|server\\u002Fqueue(\\u002F.+)?)$)/]",
+          message:
+            "Frontière moteur / site (P-produit-4) : import dynamique du site par src/server/seo-pilotage/adaptateur/, jamais directement.",
+        },
+        {
+          // `import(\`@/…\`)` : un gabarit ne se vérifie pas, tout chemin `@/` y est refusé.
+          selector:
+            "ImportExpression[source.type='TemplateLiteral'][source.quasis.0.value.raw=/^@\\u002F/]",
+          message:
+            "Frontière moteur / site (P-produit-4) : import dynamique du site par src/server/seo-pilotage/adaptateur/, jamais directement.",
+        },
+        {
+          // `typeof import("@/…")` : dépendance de type au site, comme un `import type`.
+          selector:
+            ":matches(TSImportType[source.value=/^@\\u002F(?!(lib\\u002Fprisma|server\\u002Fqueue(\\u002F.+)?)$)/], TSImportType[argument.literal.value=/^@\\u002F(?!(lib\\u002Fprisma|server\\u002Fqueue(\\u002F.+)?)$)/])",
+          message:
+            "Frontière moteur / site (P-produit-4) : type du site par src/server/seo-pilotage/adaptateur/, jamais directement.",
+        },
+      ],
+    },
+  },
+  {
     // CLI scripts, seed scripts, BullMQ workers : `console.log` est la
     // sortie standard de ces fichiers (pas de framework de logging à côté).
     // Désactiver `no-console` ici évite ~175 warnings parasites sans

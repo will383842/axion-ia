@@ -6,7 +6,7 @@
  * semaine, il viderait les détecteurs. Seule la purge en texte des requêtes à moins de
  * 3 impressions cumulées sur 90 jours est prévue (`requetesARetirerDuTexte`).
  */
-import { normaliserPourControle } from "@/lib/contenu/interdits-publication";
+import { normaliserPourControle } from "../adaptateur/axion-lib-contenu-interdits-publication";
 
 export interface LigneRequete {
   readonly requete: string;

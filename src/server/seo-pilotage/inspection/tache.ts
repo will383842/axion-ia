@@ -2,9 +2,9 @@
  * Tâche `inspection` du robot « pilotage SEO » (P5) : branche la rotation sur Prisma, Redis et
  * l'API d'inspection d'URL de Google. Chargé À LA DEMANDE par le worker (après l'interrupteur).
  */
-import { gscInspecterUrlDetaille } from "@/server/content-gen/seo/gsc-client";
+import { gscInspecterUrlDetaille } from "../adaptateur/axion-server-content-gen-seo-gsc-client";
 
-import { sendTelegram } from "@/lib/telegram";
+import { sendTelegram } from "../adaptateur/axion-lib-telegram";
 
 import { CLE_ENRICHIS, resumerEnrichis } from "./enrichis";
 import {
