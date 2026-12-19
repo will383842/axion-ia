@@ -25,6 +25,7 @@ const h = vi.hoisted(() => {
     appelsGenerateur: 0,
     echecs: 0,
     planAutorise: false,
+    surGeneration: null as null | (() => Promise<void>),
     fileBoucle: vi.fn(),
     publication: vi.fn(),
   };
@@ -191,6 +192,7 @@ vi.mock("@/server/content-gen/generators", () => ({
   getGenerator: () => ({
     generate: vi.fn(async () => {
       h.etat.appelsGenerateur += 1;
+      if (h.etat.surGeneration) await h.etat.surGeneration();
       if (h.etat.echecs > 0) {
         h.etat.echecs -= 1;
         throw new Error("erreur passagère du fournisseur");
@@ -268,6 +270,7 @@ beforeEach(() => {
   h.etat.echecs = 0;
   h.etat.note = 50;
   h.etat.planAutorise = false;
+  h.etat.surGeneration = null;
   h.etat.fiche = { id: "rq-1", status: "needs_edits" };
   h.etat.ligne = {
     id: "job-1",
@@ -435,6 +438,49 @@ describe(
       await lancer();
       expect(h.etat.ligne!.status).toBe("approved");
       expect(h.etat.publication).toHaveBeenCalledTimes(1);
+    });
+  },
+);
+
+// Délai maximal : l'enveloppe n'écrit que pour SA exécution (jeton `startedAt`).
+describe(
+  "délai maximal : une ancienne exécution n'abîme pas la nouvelle",
+  { timeout: 30_000 },
+  () => {
+    afterEach(() => vi.useRealTimers());
+
+    async function depasserLeDelai(entreTemps?: () => void) {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      let atteint!: () => void;
+      const generationAtteinte = new Promise<void>((r) => (atteint = r));
+      h.etat.surGeneration = () => {
+        atteint();
+        return new Promise<void>(() => undefined); // le fournisseur ne répond jamais
+      };
+      const exec = lancer();
+      exec.catch(() => undefined);
+      await generationAtteinte;
+      entreTemps?.();
+      await vi.advanceTimersByTimeAsync(21 * 60_000);
+      await expect(exec).rejects.toThrow("délai maximal");
+    }
+
+    it("témoin : même exécution, le délai écrit `failed`, le coût du registre, et rend la fiche", async () => {
+      await depasserLeDelai();
+      expect(h.etat.ligne!.status).toBe("failed");
+      expect(h.etat.ligne!["costUsd"]).toBe(0.5);
+      expect(h.etat.fiche!.status).toBe("pending");
+    });
+
+    it("job relancé pendant l'exécution (nouveau jeton) : l'ancien délai n'écrit rien", async () => {
+      const NOUVEAU = new Date("2026-12-18T12:00:00.000Z");
+      await depasserLeDelai(() => {
+        Object.assign(h.etat.ligne!, { status: "running", startedAt: NOUVEAU, errorMessage: null });
+      });
+      expect(h.etat.ligne!.status).toBe("running");
+      expect(h.etat.ligne!.startedAt).toBe(NOUVEAU);
+      expect(h.etat.ligne!["errorMessage"]).toBeNull();
+      expect(h.etat.fiche!.status).toBe("needs_edits");
     });
   },
 );

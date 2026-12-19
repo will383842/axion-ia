@@ -515,21 +515,34 @@ async function processJob(job: Job<ContentGenJobPayload>, token?: string): Promi
   if (job.name === NOM_TACHE_RELECTURE) return processJobInterne(job, token);
   const { contentGenJobId } = job.data;
   const delaiMs = delaiJobMs();
+  // Jeton d'exécution de CETTE exécution : une exécution ancienne, dépassée après une relance,
+  // ne doit pas écraser la nouvelle. Inconnu (job pas encore lu) : aucune écriture.
+  const porteur: { jeton?: Date | null } = {};
   return executerAvecDelai(
     contentGenJobId,
     delaiMs,
-    () => processJobInterne(job, token),
+    () => processJobInterne(job, token, porteur),
     async () => {
+      if (porteur.jeton === undefined) return;
       const message = new DelaiJobDepasseError(delaiMs).message;
-      // Seuls les statuts « en cours de génération » sont basculés : un job déjà
-      // publié, approuvé, en publication ou annulé n'est jamais écrasé.
-      await prisma.contentGenJob.updateMany({
+      const cout = await coutAEnregistrerPourEchec(contentGenJobId, coutCumuleJobUsd);
+      // Seuls les statuts « en cours de génération » de CETTE exécution sont basculés : un job
+      // déjà publié, approuvé, en publication, annulé ou relancé n'est jamais écrasé.
+      const { count } = await prisma.contentGenJob.updateMany({
         where: {
           id: contentGenJobId,
+          startedAt: porteur.jeton,
           status: { in: [...STATUTS_JOB_EN_COURS] },
         },
-        data: { status: "failed", errorMessage: message, completedAt: new Date() },
+        data: {
+          status: "failed",
+          errorMessage: message,
+          completedAt: new Date(),
+          ...(cout !== undefined ? { costUsd: cout } : {}),
+        },
       });
+      if (count === 0) return;
+      await rendreFicheSansEchec(contentGenJobId);
       await logStepError(contentGenJobId, "error", message, { error_name: "DelaiJobDepasseError" });
     },
   );
@@ -550,7 +563,12 @@ async function balayerFichesManquantes(): Promise<void> {
   }
 }
 
-async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string): Promise<void> {
+async function processJobInterne(
+  job: Job<ContentGenJobPayload>,
+  token?: string,
+  /** Jeton d'exécution rendu à l'enveloppe de délai (rempli à la lecture, puis à la prise). */
+  porteur?: { jeton?: Date | null },
+): Promise<void> {
   const { contentGenJobId, contentType, inputPayload } = job.data;
   // Intent EFFECTIF du job — réassignable. Le garde-fou (plus bas, après la
   // sélection du mot-clé) peut le remplacer par l'intent NATIF du mot-clé si la
@@ -595,6 +613,7 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
     // sans backoff inutile.
     throw new UnrecoverableError(`ContentGenJob ${contentGenJobId} not found`);
   }
+  if (porteur) porteur.jeton = dbJob.startedAt;
   // Brouillon d'essai : jamais régénéré ni publié par le worker (même si un rejeu l'a enfilé).
   if (
     estJobEssaiClaude({ idempotencyKey: dbJob.idempotencyKey, inputPayload: dbJob.inputPayload })
@@ -728,6 +747,7 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
     const debut = new Date();
     await ecrireSiProprietaire(contentGenJobId, jeton, { status: "running", startedAt: debut });
     jeton = debut;
+    if (porteur) porteur.jeton = debut;
     // Garde par job, inscrite dès la prise : l'annulation est vérifiée avant chaque appel du
     // routeur ; le plafond de l'équipe (s'il existe) est composé plus bas.
     cleanupPlafondJob = inscrirePlafondJob(contentGenJobId, () =>
