@@ -16,6 +16,18 @@ import { describe, expect, it } from "vitest";
 
 import { LEGAL_PAGES } from "../legal";
 
+const PHRASES_FR = [
+  "Nous pouvons proposer votre demande au collaborateur indépendant dont vous avez utilisé la page. Avant de la prendre, il connaît seulement le nom de votre entreprise tel que vous l'avez écrit, son secteur, sa tranche d'effectif et son département, ainsi que votre besoin. Il ne reçoit ni votre nom, ni vos coordonnées, ni votre message.",
+  "S'il prend votre demande, nous lui transmettons votre message, votre nom, votre adresse e-mail, votre téléphone si vous l'avez donné, et le nom de votre entreprise avec son numéro SIRET s'il est connu. Il peut alors, s'il le souhaite, vous contacter au sujet de votre demande, lui-même ou par une personne qu'il nous a déclarée.",
+  "S'il ne la prend pas, il ne reçoit pas vos coordonnées. Axion-IA.com vous répond directement.",
+  "Le collaborateur peut nous indiquer s'il a pu vous joindre, quand et par quel moyen, la suite que vous souhaitez et, si vous ne souhaitez pas de suite, la raison que vous lui avez donnée. Il peut ajouter une courte note. Vous pouvez demander à lire ces informations.",
+  "Nous utilisons ces informations pour répondre à votre demande, vous adresser des messages adaptés à votre situation et calculer la commission du collaborateur. Vous pouvez vous opposer à nos messages à tout moment, sans donner de raison.",
+  "Si le collaborateur n'a pas réussi à vous joindre, nous pouvons vous envoyer un court message pour vous le dire.",
+  'Nous vous appelons, ou le collaborateur vous appelle, seulement si vous avez coché la case "être rappelé(e)" ou si vous le demandez ensuite. Cet accord vaut pour cette demande seulement.',
+  "Le collaborateur est indépendant : il n'est pas salarié d'Axion-IA.com. AXION IA SAS et lui sont chacun responsables de l'usage qu'ils font de vos données.",
+  "Nous traitons votre demande pour répondre aux démarches que vous avez faites avant un éventuel contrat (RGPD, article 6.1.b). La transmission au collaborateur, l'adaptation de nos messages et le calcul de sa commission reposent sur notre intérêt légitime (article 6.1.f).",
+];
+
 const ANCRE = "demandes-depuis-la-page-d-un-collaborateur";
 
 function page() {
@@ -54,13 +66,48 @@ describe("la notice dit vrai sur les demandes des pages de collaborateurs", () =
     expect(t).toContain("nom, téléphone, adresse e-mail, ville, nom et SIRET de l'entreprise");
     expect(t).toContain("sans vos coordonnées");
     expect(t).toContain("au plus deux fois");
-    expect(t).toContain("les efface à la fin de celui-ci");
-    expect(t).toContain("mesures précontractuelles");
+    expect(t).toContain("les effacent à la fin de celui-ci");
+    expect(t).toContain(
+      "démarches que vous avez faites avant un éventuel contrat (RGPD, article 6.1.b)",
+    );
+    expect(t).toContain("intérêt légitime (article 6.1.f)");
+  });
+
+  it("le texte FR reprend les neuf phrases validées, mot pour mot, dans l'ordre", () => {
+    const t = section("fr")!.body;
+    const phrases = PHRASES_FR;
+    let depuis = 0;
+    for (const p of phrases) {
+      const i = t.indexOf(p, depuis);
+      expect(i, p.slice(0, 40)).toBeGreaterThanOrEqual(depuis);
+      depuis = i + p.length;
+    }
+  });
+
+  it("avant la prise, la notice ne cite pas la ville", () => {
+    const t = section("fr")!.body;
+    const avant = t.slice(0, t.indexOf("À la prise."));
+    expect(avant).not.toMatch(/ville/i);
+    expect(
+      section("en")!.body.slice(0, section("en")!.body.indexOf("When they take it.")),
+    ).not.toMatch(/\b(city|town)\b/i);
+  });
+
+  it("la conservation est de trois ans, mise à l'écart, sans suppression automatique annoncée (FR et EN)", () => {
+    const fr = section("fr")!.body;
+    expect(fr).toContain(
+      "trois ans à compter de leur réception ou du dernier contact venu de la personne, puis mise à l'écart : retirées des outils de prospection et conservées seulement le temps nécessaire à la preuve des commissions",
+    );
+    expect(fr).toContain("Elles ne sont pas supprimées automatiquement");
+    expect(section("en")!.body).toContain("three years from receipt or from the last contact");
+    expect(section("en")!.body).toContain("not deleted automatically");
   });
 
   it("le texte FR ne dit ni « apporteur d'affaires », ni « salarié », ni « représentant », ni « commercial »", () => {
     const t = section("fr")!.body;
-    expect(t).not.toMatch(/apporteur d'affaires|salarié|représentant|commercial/i);
+    expect(t.replace("il n'est pas salarié d'Axion-IA.com", "")).not.toMatch(
+      /apporteur d'affaires|salarié|représentant|commercial/i,
+    );
   });
 
   it("le miroir EN porte les mêmes faits", () => {
