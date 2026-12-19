@@ -11,6 +11,9 @@ import { slugify } from "@/lib/slug";
 
 export const SLUG_SEO_LONGUEUR_MAX = 60;
 
+/** Jamais de slug vide : mot-clé sans lettre ni chiffre (ou vide) → ce repli (un doublon sera refusé en aval). */
+export const SLUG_SEO_REPLI = "article";
+
 const MOTS_VIDES: ReadonlySet<string> = new Set([
   "le",
   "la",
@@ -65,6 +68,6 @@ export function slugSeo(motCle: string, maxLen: number = SLUG_SEO_LONGUEUR_MAX):
     longueur = suite;
   }
   const slug = gardes.join("-");
-  // Vide : seulement des mots vides, ou un premier mot plus long que `maxLen`.
-  return slug.length > 0 ? slug : slugify(motCle, { maxLen });
+  // Vide : seulement des mots vides, ou un premier mot plus long que `maxLen`. Jamais de slug vide.
+  return slug.length > 0 ? slug : slugify(motCle, { maxLen, fallback: SLUG_SEO_REPLI });
 }
