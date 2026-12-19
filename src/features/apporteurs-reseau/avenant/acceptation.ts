@@ -29,6 +29,7 @@ import { uploadToR2 } from "@/lib/r2-storage";
 import { STATUTS_JURIDIQUES } from "@/lib/statut-juridique";
 
 import { CONTRAT_V2_MARKDOWN } from "../contrat-v2";
+import { CONTRAT_V2_11_MARKDOWN, CONTRAT_VERSION_2_11, contrat2_11Actif } from "../contrat-v2-11";
 import { empreinte } from "../contrat-pdf";
 import { lireDossierParLien } from "../donnees";
 import { JETON_EMPRUNT } from "../emprunt/jeton-emprunt";
@@ -41,10 +42,14 @@ import { remplirTexteAvenant2_8, sha256Texte, type ValeursAvenant2_8 } from "./c
 import {
   casesCompletesAvenant,
   casesConnuesAvenant,
+  casesConnuesDe,
   cleAvenantApporteur,
+  detailDesCases,
   LIBELLE_REFUS_AVENANT,
+  obligatoiresCochees,
   type PreuveAvenant,
 } from "./acceptation-regles";
+import { CASES_AVENANT_2_11, remplirTexteAvenant2_11 } from "./texte-avenant-2-11";
 
 export type DecisionAvenant = "accepte" | "decline";
 
@@ -85,7 +90,13 @@ type DossierAvenant = {
  */
 export function remplirAvenantAccepte(
   dossier: DossierAvenant,
-  avenant: { texteAvenant: string; versionDepart: string; texteContratSha256: string },
+  avenant: {
+    texteAvenant: string;
+    versionDepart: string;
+    texteContratSha256: string;
+    /** « 2.11 » : avenant n° 2 (`remplirTexteAvenant2_11`). Absent ou autre : avenant n° 1, comme avant. */
+    versionCible?: string;
+  },
   maintenant: Date,
 ): { texte: string; sha256: string } {
   const v = valeursDuContrat(dossier, maintenant);
@@ -112,6 +123,14 @@ export function remplirAvenantAccepte(
   };
   // On remplit le texte STOCKÉ (le modèle de la proposition), pas un modèle global : le texte
   // figé dans la preuve reste exactement celui que l'apporteur a lu.
+  if (avenant.versionCible === CONTRAT_VERSION_2_11) {
+    const { contrat2_8Sha256, ...reste } = valeurs;
+    const texte2 = remplirTexteAvenant2_11(
+      { ...reste, contrat2_11Sha256: contrat2_8Sha256 },
+      avenant.texteAvenant,
+    );
+    return { texte: texte2, sha256: sha256Texte(texte2) };
+  }
   const texte = remplirTexteAvenant2_8(valeurs, avenant.texteAvenant);
   return { texte, sha256: sha256Texte(texte) };
 }
@@ -148,8 +167,10 @@ export async function deciderAvenant(e: {
     where: { apporteurId: dossier.id },
     orderBy: { numero: "desc" },
   });
-  // Aucun avenant, ou un avenant retiré : rien à accepter.
-  if (!avenant || avenant.statut === "retire") {
+  // Aucun avenant, ou un avenant retiré : rien à accepter. Avenant n° 2 (2.11) alors que l'interrupteur du contrat
+  // 2.11 est éteint : rien à accepter non plus (aucune réponse n'est écrite).
+  const deux = avenant?.versionCible === CONTRAT_VERSION_2_11;
+  if (!avenant || avenant.statut === "retire" || (deux && !contrat2_11Actif())) {
     return { ok: false, raison: "refus", message: LIBELLE_REFUS_AVENANT.rien_a_accepter };
   }
   // Idempotence : un double clic ne réécrit jamais (le statut est déjà la décision).
@@ -176,9 +197,17 @@ export async function deciderAvenant(e: {
   const maintenant = e.maintenant ?? new Date();
 
   if (e.decision === "accepte") {
-    const cases = casesConnuesAvenant([...e.cases]);
-    if (!casesCompletesAvenant(cases)) {
-      return { ok: false, raison: "refus", message: LIBELLE_REFUS_AVENANT.cases };
+    // Avenant n° 2 : les quatre cases de l'article 5, trois obligatoires ; la quatrième (page et photo) est
+    // facultative, et son absence ne change rien à l'avenant. Contrôle refait ICI, jamais confié au navigateur.
+    const cases = deux
+      ? casesConnuesDe(CASES_AVENANT_2_11, [...e.cases])
+      : casesConnuesAvenant([...e.cases]);
+    if (deux ? !obligatoiresCochees(CASES_AVENANT_2_11, cases) : !casesCompletesAvenant(cases)) {
+      return {
+        ok: false,
+        raison: "refus",
+        message: deux ? LIBELLE_REFUS_AVENANT.cases_2_11 : LIBELLE_REFUS_AVENANT.cases,
+      };
     }
     // Le texte stocké doit être intègre, et la personne doit avoir LU ce texte exact.
     if (!empreintesEgales(avenant.texteAvenantSha256, empreinte(avenant.texteAvenant))) {
@@ -189,7 +218,8 @@ export async function deciderAvenant(e: {
     }
     // Le texte 2.8 proposé est figé par son empreinte : si le contrat déployé a changé
     // depuis la proposition, l'apporteur accepterait un autre texte que celui annoncé.
-    if (!empreintesEgales(avenant.texteContratSha256, empreinte(CONTRAT_V2_MARKDOWN))) {
+    const contratDeploye = deux ? CONTRAT_V2_11_MARKDOWN : CONTRAT_V2_MARKDOWN;
+    if (!empreintesEgales(avenant.texteContratSha256, empreinte(contratDeploye))) {
       return { ok: false, raison: "panne", message: LIBELLE_REFUS_AVENANT.texte_modifie };
     }
 
@@ -198,6 +228,7 @@ export async function deciderAvenant(e: {
     const rempli = remplirAvenantAccepte(dossier, avenant, maintenant);
     const preuve: PreuveAvenant = {
       cases,
+      ...(deux ? { casesDetail: detailDesCases(CASES_AVENANT_2_11, cases) } : {}),
       ipHash: e.ipHash,
       navigateur: resumerNavigateur(e.userAgent),
       accepteAt: maintenant.toISOString(),
@@ -215,7 +246,14 @@ export async function deciderAvenant(e: {
       versionCible: avenant.versionCible,
       preuve,
     });
-    const pdfCle = cleAvenantApporteur(dossier.id, avenant.texteAvenantSha256, maintenant);
+    const pdfCle = deux
+      ? cleAvenantApporteur(
+          dossier.id,
+          avenant.texteAvenantSha256,
+          maintenant,
+          avenant.versionCible,
+        )
+      : cleAvenantApporteur(dossier.id, avenant.texteAvenantSha256, maintenant);
     await uploadToR2(pdfCle, pdf, "application/pdf", {
       sha256: avenant.texteAvenantSha256,
       apporteurId: dossier.id,

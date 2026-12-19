@@ -188,16 +188,31 @@ function Certificat({
           Adresse IP (empreinte) : {preuve.ipHash ?? "non relevée"} · Navigateur :{" "}
           {preuve.navigateur ?? "non relevé"}
         </Text>
-        <Text style={[s.p, { marginTop: 5 }]}>
-          Cases cochées de l&apos;article 7 ({preuve.cases.length} case
-          {preuve.cases.length > 1 ? "s" : ""} cochée
-          {preuve.cases.length > 1 ? "s" : ""}) :
-        </Text>
-        {preuve.cases.map((c) => (
-          <Text key={c} style={s.petit}>
-            · {libelle(c)}
-          </Text>
-        ))}
+        {preuve.casesDetail ? (
+          // Avenant n° 2 : chaque case de l'article 5, son libellé exact et sa valeur.
+          <>
+            <Text style={[s.p, { marginTop: 5 }]}>Cases de l&apos;article 5 :</Text>
+            {preuve.casesDetail.map((c) => (
+              <Text key={c.cle} style={s.petit}>
+                · [{c.cochee ? "cochée" : "non cochée"}
+                {c.obligatoire ? "" : ", facultative"}] {c.libelle}
+              </Text>
+            ))}
+          </>
+        ) : (
+          <>
+            <Text style={[s.p, { marginTop: 5 }]}>
+              Cases cochées de l&apos;article 7 ({preuve.cases.length} case
+              {preuve.cases.length > 1 ? "s" : ""} cochée
+              {preuve.cases.length > 1 ? "s" : ""}) :
+            </Text>
+            {preuve.cases.map((c) => (
+              <Text key={c} style={s.petit}>
+                · {libelle(c)}
+              </Text>
+            ))}
+          </>
+        )}
       </View>
     </View>
   );
