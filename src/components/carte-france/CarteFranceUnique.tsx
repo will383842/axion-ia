@@ -1,168 +1,128 @@
 /**
- * LA carte de France de la refonte 2027 : un seul tracé (`FOND_FRANCE_PATH`), une grande carte sombre, deux usages.
- * - `usage="regions"` : treize régions nommées et cliquables + cinq encarts d'outre-mer (hub Implantations) ;
- * - `usage="collaborateurs"` : un point par collaborateur (ou « +N » quand un lieu en réunit beaucoup), même cadre,
- *   mêmes encarts, même taille (lieux où l'équipe travaille).
- * Composant SERVEUR, aucun JavaScript client. Feuille statique `public/refonte/pages/carte-france.css`, liée par
- * `<link precedence>` seulement quand la carte est rendue : l'accueil et /equipe actuels ne l'importent pas.
- * Chaque point est un vrai lien (cible ≥ 44 px, nom accessible) : la carte a son équivalent en liens.
+ * LA carte de France de la refonte 2027, au style de la page apporteurs d'affaires (section « Qui est dans votre
+ * région ? ») : fond clair, terre abricot, repères en anneau (plein terracotta = une personne présente), pastilles
+ * à droite (dessous sur mobile). Rendu partagé : `CarteStyleApporteurs`, aussi utilisé par `CarteRegions`.
+ * - `usage="regions"` : les pastilles sont les liens vers les treize régions ; aucune notion de présence ni de place
+ *   libre, aucune légende (rien d'affirmé sur une présence) ; cinq territoires d'outre-mer en liens ;
+ * - `usage="collaborateurs"` : présence tirée des fiches publiées (jamais écrite ici) ; légende « ● Déjà présent ·
+ *   ○ Place libre » ; les personnes en pastilles.
+ * Composant SERVEUR, aucun JavaScript client, aucune feuille dédiée. Pastilles et liens ≥ 44 px, texte ≥ 16 px.
  */
-import Link from "next/link";
-import { useId } from "react";
-
-import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
-import { preparerCarte } from "@/components/equipe/carte-donnees";
-import { FOND_FRANCE_PATH } from "@/components/equipe/fond-france";
+import { REGIONS } from "@/content/regions";
+import { estPlacable } from "@/components/equipe/carte-donnees";
 import { TERRITOIRES_DROM } from "@/components/equipe/outre-mer-donnees";
-import { HAUTEUR_CARTE, LARGEUR_CARTE } from "@/lib/equipe";
+import { projeter } from "@/lib/equipe/geo";
+import { codeDepartementConnu } from "@/lib/equipe/presence";
 import type { FichePublique } from "@/lib/equipe";
 
-import { PINS_REGIONS } from "./positions-regions";
+import {
+  CarteStyleApporteurs,
+  type Pastille,
+  type PersonnePastille,
+  type Repere,
+  type TerritoireCarte,
+} from "./CarteStyleApporteurs";
 
 const adresse = (href: string): string => `/fr${href}`;
+const METROPOLE = REGIONS.filter((r) => r.type === "metropole");
 
-function Cadre({
-  etiquette,
-  children,
-  liste,
-}: {
-  etiquette: string;
-  children: React.ReactNode;
-  liste: React.ReactNode;
-}) {
-  const degrade = `cu-degrade-${useId().replace(/:/g, "")}`;
-  return (
-    <div className="cu">
-      <FeuillePage2027 cle="carte-france" />
-      <div className="cu-fond">
-        <div className="cu-box" role="group" aria-label={etiquette}>
-          <svg
-            className="cu-trace"
-            viewBox={`0 0 ${LARGEUR_CARTE} ${HAUTEUR_CARTE}`}
-            aria-hidden="true"
-            focusable="false"
-          >
-            <defs>
-              <linearGradient id={degrade} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="var(--color-bg)" />
-                <stop offset="1" stopColor="var(--color-pep-peche)" />
-              </linearGradient>
-            </defs>
-            <path d={FOND_FRANCE_PATH} fill={`url(#${degrade})`} />
-          </svg>
-          {children}
-        </div>
-        <ul className="cu-drom" aria-label="Outre-mer">
-          {TERRITOIRES_DROM.map((t) => (
-            <li key={t.code}>
-              <Link
-                href={adresse(`/implantations/${t.region}`)}
-                prefetch={false}
-                aria-label={t.nom}
-                title={t.nom}
-              >
-                <svg viewBox="0 0 100 80" aria-hidden="true" focusable="false">
-                  <path d={t.silhouette} />
-                </svg>
-                <span className="cu-drom-nom">{t.nom}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </div>
-      {liste}
-    </div>
-  );
+function positionRegion(lat: number, lon: number): { x: number; y: number } | null {
+  const p = projeter(lat, lon);
+  return p ? { x: p.x, y: p.y } : null;
+}
+
+function territoires(presents: ReadonlySet<string>, avecEtat: boolean): TerritoireCarte[] {
+  return TERRITOIRES_DROM.map((t) => ({
+    code: t.code,
+    nom: t.nom,
+    silhouette: t.silhouette,
+    href: adresse(`/implantations/${t.region}`),
+    present: avecEtat && presents.has(t.code),
+  }));
 }
 
 function Regions() {
+  const reperes: Repere[] = METROPOLE.flatMap((r) => {
+    const p = positionRegion(r.geo.lat, r.geo.lon);
+    return p ? [{ slug: r.slug, ...p, present: false, libelle: r.nameFr }] : [];
+  });
+  const pastilles: Pastille[] = METROPOLE.map((r) => ({
+    slug: r.slug,
+    nom: r.nameFr,
+    etat: "neutre",
+    href: adresse(`/implantations/${r.slug}`),
+  }));
   return (
-    <Cadre etiquette="Carte de France : les treize régions" liste={null}>
-      {PINS_REGIONS.map((p) => (
-        <Link
-          key={p.slug}
-          href={adresse(`/implantations/${p.slug}`)}
-          prefetch={false}
-          className={`cu-pin cu-pin--${p.cote}`}
-          style={{ left: `${p.x}%`, top: `${p.y}%` }}
-          aria-label={p.nom}
-        >
-          <i aria-hidden="true" />
-          <span aria-hidden="true">{p.nom}</span>
-        </Link>
-      ))}
-    </Cadre>
+    <CarteStyleApporteurs
+      grande
+      ariaLabel="Carte de France : les treize régions"
+      reperes={reperes}
+      pastilles={pastilles}
+      personnes={[]}
+      territoires={territoires(new Set(), false)}
+      libelleListe="Régions"
+    />
   );
 }
 
 function Collaborateurs({
   fiches,
   hrefFiche,
-  hrefListe,
 }: {
   fiches: ReadonlyArray<FichePublique>;
   hrefFiche: (slug: string) => string;
-  hrefListe: string;
 }) {
-  const donnees = preparerCarte(fiches, [], { avecDirigeant: false });
-  const metropole = donnees.amas.filter((a) => a.outreMer === null);
-  const pct = (x: number, y: number) => ({
-    left: `${(x / LARGEUR_CARTE) * 100}%`,
-    top: `${(y / HAUTEUR_CARTE) * 100}%`,
+  const parRegion = new Map<string, FichePublique[]>();
+  const drom = new Set<string>();
+  for (const f of fiches.filter((x) => estPlacable(x))) {
+    const code = codeDepartementConnu(f.departement);
+    if (!code) continue;
+    const region = METROPOLE.find((r) => r.departements.includes(code));
+    if (region) parRegion.set(region.slug, [...(parRegion.get(region.slug) ?? []), f]);
+    else if (TERRITOIRES_DROM.some((t) => t.code === code)) drom.add(code);
+  }
+  const presentes = METROPOLE.filter((r) => parRegion.has(r.slug)).length;
+  const reperes: Repere[] = METROPOLE.flatMap((r) => {
+    const p = positionRegion(r.geo.lat, r.geo.lon);
+    const present = parRegion.has(r.slug);
+    return p
+      ? [
+          {
+            slug: r.slug,
+            ...p,
+            present,
+            libelle: `${r.nameFr} : ${present ? "déjà présent" : "place libre"}`,
+          },
+        ]
+      : [];
   });
+  const pastilles: Pastille[] = METROPOLE.map((r) => {
+    const present = parRegion.has(r.slug);
+    return {
+      slug: r.slug,
+      nom: r.nameFr,
+      etat: present ? "present" : "libre",
+      precision: present ? " : déjà présent" : " : place libre",
+    };
+  });
+  const personnes: PersonnePastille[] = METROPOLE.flatMap((r) =>
+    (parRegion.get(r.slug) ?? []).map((f) => ({
+      slug: f.slug,
+      texte: f.ville ? `${f.nom} · ${f.ville}` : f.nom,
+      href: hrefFiche(f.slug),
+    })),
+  );
   return (
-    <Cadre
-      etiquette="Carte de France : où travaille l’équipe"
-      liste={
-        <ul className="cu-sr" aria-label="Collaborateurs de la carte">
-          {metropole.flatMap((a) =>
-            a.personnes.map((f) => (
-              <li key={f.slug}>
-                <Link href={hrefFiche(f.slug)} prefetch={false}>
-                  {f.nom}, {a.lieux[f.slug] ?? a.libelle}
-                </Link>
-              </li>
-            )),
-          )}
-        </ul>
-      }
-    >
-      {metropole.map((a) => {
-        if (a.decalages === null) {
-          const texte = `${a.personnes.length} collaborateurs à ${a.libelle} : voir la liste`;
-          return (
-            <Link
-              key={a.ancre}
-              href={hrefListe}
-              prefetch={false}
-              className="cu-pin cu-pin--groupe"
-              style={pct(a.centre.x, a.centre.y)}
-              aria-label={texte}
-              title={texte}
-            >
-              <b aria-hidden="true">{`+${a.personnes.length}`}</b>
-            </Link>
-          );
-        }
-        return a.personnes.map((f, i) => {
-          const d = a.decalages?.[i] ?? { x: 0, y: 0 };
-          const nom = `${f.nom}, ${a.lieux[f.slug] ?? a.libelle}`;
-          return (
-            <Link
-              key={f.slug}
-              href={hrefFiche(f.slug)}
-              prefetch={false}
-              className="cu-pin"
-              style={pct(a.centre.x + d.x, a.centre.y + d.y)}
-              aria-label={nom}
-              title={nom}
-            >
-              <i aria-hidden="true" />
-            </Link>
-          );
-        });
-      })}
-    </Cadre>
+    <CarteStyleApporteurs
+      grande
+      ariaLabel={`Carte de France : ${presentes} région${presentes > 1 ? "s" : ""} avec un collaborateur déjà présent`}
+      reperes={reperes}
+      pastilles={pastilles}
+      personnes={personnes}
+      legende
+      territoires={territoires(drom, true)}
+      libelleListe="Régions"
+    />
   );
 }
 
@@ -172,7 +132,7 @@ export type PropsCarteFranceUnique =
       usage: "collaborateurs";
       fiches: ReadonlyArray<FichePublique>;
       hrefFiche?: (slug: string) => string;
-      /** Cible du point « +N » (liste complète). */
+      /** Conservé pour compatibilité : la liste complète est celle des pastilles. */
       hrefListe?: string;
     };
 
@@ -182,7 +142,6 @@ export function CarteFranceUnique(props: PropsCarteFranceUnique) {
     <Collaborateurs
       fiches={props.fiches}
       hrefFiche={props.hrefFiche ?? ((slug) => `/fr/equipe/${slug}`)}
-      hrefListe={props.hrefListe ?? "/fr/equipe"}
     />
   );
 }

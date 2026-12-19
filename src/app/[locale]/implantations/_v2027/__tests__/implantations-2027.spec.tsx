@@ -163,11 +163,16 @@ describe("pages rendues", () => {
     // Maquette 37-implantations : les cinq encarts d'outre-mer de la carte mènent à leur page région.
     for (const r of REGIONS.filter((x) => estOutreMer(x.slug)))
       expect(l).toContain(`/fr/implantations/${r.slug}`);
-    expect((hub.match(/class="cu-pin /g) ?? []).length).toBe(13);
-    expect((hub.match(/class="cu"/g) ?? []).length).toBe(1);
+    // Style apporteurs : 13 repères ronds sur la terre abricot, 13 pastilles-liens, aucune présence ni légende affirmées.
+    expect((hub.match(/<circle /g) ?? []).length).toBe(13);
+    expect((hub.match(/data-carte-regions/g) ?? []).length).toBe(1);
+    expect(hub).toContain("var(--color-pep-creme-abricot)");
+    expect(hub).not.toContain("Place libre");
+    expect(hub).not.toContain('data-etat="present"');
+    expect(hub).not.toContain("linearGradient");
     expect(l.some((x) => /grenoble/.test(x))).toBe(false);
     for (const { nom, html } of toutes.filter((x) => x.nom !== "hub"))
-      expect(html, nom).not.toContain("cu-fond");
+      expect(html, nom).not.toContain("data-carte-regions");
   });
 
   it("liens : toutes les adresses internes existent sur disque ; aucun lien d'appel sans « depuis »", () => {
