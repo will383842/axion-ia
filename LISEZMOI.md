@@ -1,1 +1,1 @@
-Captures mobiles 390 px de la carte appel (données fictives).
+Captures mobiles 390 px de la carte appel (données fictives), refaites après les corrections de la PR #4144 (tête ea21307994) : à prendre, prise, essai noté avant et après la limite initiale, deuxième essai, contact noté (journal lu, ou texte neutre), délai passé, clic refusé visible.
