@@ -1,6 +1,13 @@
 import { test, expect } from "@playwright/test";
 
-import { activerApercu, axeSansErreur, eteindreApercu, verifierLiensDuMain } from "./outils";
+import {
+  activerApercu,
+  axeSansErreur,
+  eteindreApercu,
+  imagesDeformees,
+  textesTropPetits,
+  verifierLiensDuMain,
+} from "./outils";
 
 // CI : chaque page vérifie axe et tous les liens de <main> ; 30 s ne suffisent pas sur un runner chargé (audit du 17/12).
 test.describe.configure({ timeout: 90_000 });
@@ -73,36 +80,11 @@ for (const p of PAGES) {
         );
         expect(deborde).toBe(false);
 
-        // Texte courant : jamais sous 16 px.
-        const petits = await page.evaluate(() => {
-          const trop: string[] = [];
-          for (const el of document.querySelectorAll<HTMLElement>(
-            ".p27 :is(p,li,a,span,b,summary,small)",
-          )) {
-            if (!el.childNodes.length || !el.offsetParent) continue;
-            const aTexte = [...el.childNodes].some(
-              (n) => n.nodeType === 3 && (n.textContent ?? "").trim().length > 0,
-            );
-            if (!aTexte) continue;
-            const px = parseFloat(getComputedStyle(el).fontSize);
-            if (px < 16) trop.push(`${el.tagName}.${el.className} ${px}px`);
-          }
-          return trop.slice(0, 5);
-        });
-        expect(petits).toEqual([]);
+        // Texte courant : jamais sous 16 px (appuis de la maquette : 14 px au moins, cf. `textesTropPetits`).
+        expect(await textesTropPetits(page)).toEqual([]);
 
-        // Images non déformées.
-        const deformees = await page.evaluate(() =>
-          [...document.querySelectorAll<HTMLImageElement>(".p27 img")]
-            .filter((i) => i.naturalWidth > 0 && getComputedStyle(i).objectFit !== "cover")
-            .filter((i) => {
-              const b = i.getBoundingClientRect();
-              if (b.width === 0) return false;
-              return Math.abs(b.width / b.height - i.naturalWidth / i.naturalHeight) > 0.02;
-            })
-            .map((i) => i.getAttribute("src")),
-        );
-        expect(deformees).toEqual([]);
+        // Images non déformées (« cover » et SVG exclus).
+        expect(await imagesDeformees(page)).toEqual([]);
 
         // La feuille de la page est réellement chargée.
         const feuille = await page.evaluate(
@@ -123,7 +105,11 @@ for (const p of PAGES) {
         // Cibles tactiles : les liens et boutons visibles de <main> font 44 px de haut au moins au téléphone.
         if (largeur < 768) {
           const petitesCibles = await page.evaluate(() =>
-            [...document.querySelectorAll<HTMLElement>("main .p27 :is(a.p27-btn, summary)")]
+            [
+              ...document.querySelectorAll<HTMLElement>(
+                "main .p27 :is(a.p27-btn, a.btn-p, summary)",
+              ),
+            ]
               .filter((el) => el.offsetParent)
               .filter((el) => el.getBoundingClientRect().height < 44)
               .map((el) => el.textContent?.trim().slice(0, 30)),
@@ -144,7 +130,7 @@ for (const p of PAGES) {
     }) => {
       await activerApercu(page);
       await page.goto(p.url);
-      const href = await page.locator("a.p27-btn").first().getAttribute("href");
+      const href = await page.locator('main a[href^="/fr/appel"]').first().getAttribute("href");
       expect(href).toBe(`/fr/appel?depuis=${p.cle}-hero`);
       const texte = (await page.locator("main").innerText()).replace(/[\u00a0\u202f]/g, " ");
       const montants = [...texte.matchAll(/\d[\d ]*\s?€/g)].map((m) => m[0].trim());
