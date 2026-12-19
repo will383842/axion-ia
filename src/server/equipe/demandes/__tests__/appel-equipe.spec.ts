@@ -446,6 +446,19 @@ describe("opposition", () => {
 describe("opposition : demande déjà écartée pour un autre motif", () => {
   const opp = () => parle({ souhait: "opposition", confirmeOpposition: true });
 
+  it("écartée par l'équipe (motif « equipe ») : l'opposition prime et devient le motif, date et auteur gardés", async () => {
+    const m = monter({ exclusMotif: "equipe" });
+    const r = await enregistrerAppel(opp(), m.deps, chemin);
+    expect(r).toMatchObject({ ok: true });
+    expect(m.opposer).toHaveBeenCalledWith("client@example.test");
+    const maj = m.ecritures.filter((e) => "campagneExclueMotif" in e.data);
+    expect(maj).toHaveLength(1);
+    expect(maj[0]!.data).toEqual({ campagneExclueMotif: "opposition" });
+    expect(m.tx.teamMemberDemande.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { id: D, campagneExclueMotif: "equipe" } }),
+    );
+  });
+
   it("l'opposition est posée quand même, l'ancien motif est gardé et nommé en code fermé dans la trace", async () => {
     const m = monter({ exclusMotif: "motif-libre-inconnu" });
     const r = await enregistrerAppel(opp(), m.deps, chemin);
