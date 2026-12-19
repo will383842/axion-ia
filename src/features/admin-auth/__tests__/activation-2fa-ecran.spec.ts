@@ -13,6 +13,7 @@ const ID = "admin-1";
 
 const h = vi.hoisted(() => ({
   base: { secret: null as string | null, enabled: false },
+  ecritures: [] as unknown[],
   prisma: {
     adminUser: { findUnique: vi.fn(), update: vi.fn(), updateMany: vi.fn() },
     activityLog: { create: vi.fn() },
@@ -41,6 +42,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   h.base.secret = null;
   h.base.enabled = false;
+  h.ecritures.length = 0;
   h.limite.mockResolvedValue({ allowed: true, panne: false });
   h.prisma.adminUser.findUnique.mockImplementation(async () => ({
     email: "admin@example.com",
@@ -48,9 +50,15 @@ beforeEach(() => {
     twoFactorSecret: h.base.secret,
   }));
   h.prisma.adminUser.updateMany.mockImplementation(
-    async (a: { where: { twoFactorSecret: string | null }; data: { twoFactorSecret: string } }) => {
+    async (a: {
+      where: { twoFactorSecret: string | null; twoFactorEnabled?: boolean };
+      data: { twoFactorSecret?: string; twoFactorEnabled?: boolean };
+    }) => {
+      h.ecritures.push(a);
       if (h.base.secret !== a.where.twoFactorSecret) return { count: 0 };
-      h.base.secret = a.data.twoFactorSecret;
+      if (a.where.twoFactorEnabled === false && h.base.enabled) return { count: 0 };
+      if (a.data.twoFactorSecret) h.base.secret = a.data.twoFactorSecret;
+      if (a.data.twoFactorEnabled) h.base.enabled = true;
       return { count: 1 };
     },
   );
@@ -162,5 +170,71 @@ describe("le secret n'est jamais journalisé", () => {
     if (!res.ok) throw new Error("attendu ok");
     for (const e of espions) expect(JSON.stringify(e.mock.calls)).not.toContain(res.secret);
     espions.forEach((e) => e.mockRestore());
+  });
+});
+
+const SECRET = "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP";
+const vide = { ok: false, error: "" } as const;
+
+describe("confirmation : activation", () => {
+  it("un bon code active le compte et écrit une seule ligne de journal", async () => {
+    h.base.secret = chiffrerSecret2FA(ID, SECRET);
+    const { setup2FAConfirmAction } = await import("../actions");
+    const res = await setup2FAConfirmAction(vide, formulaire(current2FACode(SECRET)));
+    expect(res).toEqual({ ok: true });
+    expect(h.base.enabled).toBe(true);
+    expect(h.prisma.activityLog.create).toHaveBeenCalledTimes(1);
+    expect(h.prisma.activityLog.create.mock.calls[0]?.[0].data.action).toBe("auth.2fa.enabled");
+  });
+
+  it("deux confirmations simultanées : une seule ligne de journal", async () => {
+    h.base.secret = chiffrerSecret2FA(ID, SECRET);
+    const { setup2FAConfirmAction } = await import("../actions");
+    const code = current2FACode(SECRET);
+    const [a, b] = await Promise.all([
+      setup2FAConfirmAction(vide, formulaire(code)),
+      setup2FAConfirmAction(vide, formulaire(code)),
+    ]);
+    expect([a.ok, b.ok].filter(Boolean)).toHaveLength(1);
+    const refus = [a, b].find((r) => !r.ok);
+    expect(refus && !refus.ok && refus.error).toContain("déjà activée");
+    expect(h.prisma.activityLog.create).toHaveBeenCalledTimes(1);
+  });
+
+  it("l'activation est conditionnée à l'état lu", async () => {
+    h.base.secret = chiffrerSecret2FA(ID, SECRET);
+    const { setup2FAConfirmAction } = await import("../actions");
+    await setup2FAConfirmAction(vide, formulaire(current2FACode(SECRET)));
+    expect(h.ecritures[0]).toMatchObject({
+      where: { id: ID, twoFactorEnabled: false, twoFactorSecret: expect.any(String) },
+    });
+  });
+
+  it("démarrage et confirmation sont refusés si la 2FA est déjà activée", async () => {
+    h.base.secret = chiffrerSecret2FA(ID, SECRET);
+    h.base.enabled = true;
+    const { setup2FAStartAction, setup2FAConfirmAction } = await import("../actions");
+    const d = await setup2FAStartAction();
+    expect(d).toEqual({ ok: false, error: "2FA déjà activée." });
+    const c = await setup2FAConfirmAction(vide, formulaire(current2FACode(SECRET)));
+    expect(c).toEqual({ ok: false, error: "2FA déjà activée." });
+    expect(h.prisma.activityLog.create).not.toHaveBeenCalled();
+    expect(h.prisma.adminUser.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("au démarrage, l'écriture du secret vérifie twoFactorEnabled:false", async () => {
+    const { setup2FAStartAction } = await import("../actions");
+    await setup2FAStartAction();
+    expect(h.ecritures[0]).toMatchObject({ where: { id: ID, twoFactorEnabled: false } });
+  });
+
+  it("le compteur d'essais est propre à chaque compte", async () => {
+    const { auth } = await import("@/auth");
+    const { setup2FAConfirmAction } = await import("../actions");
+    await setup2FAConfirmAction(vide, formulaire("000000"));
+    vi.mocked(auth).mockResolvedValueOnce({ user: { id: "admin-2" } } as never);
+    await setup2FAConfirmAction(vide, formulaire("000000"));
+    const cles = h.limite.mock.calls.map((c) => c[0]);
+    expect(cles).toEqual(["auth:2fa-setup:admin-1", "auth:2fa-setup:admin-2"]);
   });
 });

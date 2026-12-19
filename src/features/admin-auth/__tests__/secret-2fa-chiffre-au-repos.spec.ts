@@ -77,6 +77,13 @@ function ecritures(): Array<Record<string, unknown>> {
   );
 }
 
+/** Données passées à `adminUser.updateMany` par la confirmation d'activation. */
+function ecrituresActivation(): Array<Record<string, unknown>> {
+  return h.prisma.adminUser.updateMany.mock.calls.map(
+    (c) => (c[0] as { data: Record<string, unknown> }).data,
+  );
+}
+
 beforeEach(() => {
   poserCle(CLE);
   vi.clearAllMocks();
@@ -132,7 +139,7 @@ describe("confirmation de l'activation", () => {
     const { secret } = generate2FASecret("admin@example.com");
     const res = await confirmer(secret, current2FACode(secret));
     expect(res).toEqual({ ok: true });
-    const reecrit = ecritures()[0]?.["twoFactorSecret"] as string;
+    const reecrit = ecrituresActivation()[0]?.["twoFactorSecret"] as string;
     expect(isEncryptedPii(reecrit)).toBe(true);
     expect(verifierCode2FAStocke(ID, current2FACode(secret), reecrit).valide).toBe(true);
   });
@@ -141,7 +148,7 @@ describe("confirmation de l'activation", () => {
     const { secret } = generate2FASecret("admin@example.com");
     const res = await confirmer(chiffrerSecret2FA(ID, secret), current2FACode(secret));
     expect(res).toEqual({ ok: true });
-    expect(ecritures()[0]).not.toHaveProperty("twoFactorSecret");
+    expect(ecrituresActivation()[0]).not.toHaveProperty("twoFactorSecret");
   });
 
   it.each([

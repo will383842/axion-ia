@@ -32,7 +32,9 @@ export function Setup2FAV2({ start }: Props): React.ReactElement {
 
       {!start.ok ? (
         <AdminCard className="border-l-4 border-l-[color:var(--color-admin-destructive)]">
-          <p className="admin-meta-block">{start.error}</p>
+          <p role="alert" className="admin-meta-block">
+            {start.error}
+          </p>
         </AdminCard>
       ) : (
         <>

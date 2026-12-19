@@ -270,7 +270,11 @@ export async function setup2FAConfirmAction(
     where: { id: session.user.id },
     select: { twoFactorSecret: true, twoFactorEnabled: true },
   });
-  if (!user?.twoFactorSecret) return { ok: false, error: "Setup 2FA non initialisé." };
+  if (!user?.twoFactorSecret)
+    return {
+      ok: false,
+      error: "Ouvrez d'abord la page d'activation pour obtenir votre code QR, puis réessayez.",
+    };
   if (user.twoFactorEnabled) return { ok: false, error: "2FA déjà activée." };
 
   const verification = verifierCode2FAStocke(
@@ -282,25 +286,31 @@ export async function setup2FAConfirmAction(
     return { ok: false, error: "Code 2FA incorrect." };
   }
 
-  // Sprint 15 fix Fork 3 W5-3 : atomique update + activity log dans une tx
+  // Écriture conditionnée à l'état lu : un seul des deux envois simultanés
+  // active le compte et écrit le journal, l'autre est refusé.
+  const adminUserId = session.user.id;
   const ip = await getClientIp();
-  await prisma.$transaction([
-    prisma.adminUser.update({
-      where: { id: session.user.id },
+  const active = await prisma.$transaction(async (tx) => {
+    const ecrit = await tx.adminUser.updateMany({
+      where: { id: adminUserId, twoFactorEnabled: false, twoFactorSecret: user.twoFactorSecret },
       data: {
         twoFactorEnabled: true,
         twoFactorVerified: true,
         ...(verification.aReecrire ? { twoFactorSecret: verification.aReecrire } : {}),
       },
-    }),
-    prisma.activityLog.create({
-      data: {
-        adminUserId: session.user.id,
-        action: "auth.2fa.enabled",
-        ipAddress: ip,
-      },
-    }),
-  ]);
+    });
+    if (ecrit.count === 0) return false;
+    await tx.activityLog.create({
+      data: { adminUserId, action: "auth.2fa.enabled", ipAddress: ip },
+    });
+    return true;
+  });
+  if (!active) {
+    return {
+      ok: false,
+      error: "La double authentification est déjà activée. Rechargez la page.",
+    };
+  }
 
   return { ok: true };
 }
