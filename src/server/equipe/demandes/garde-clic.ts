@@ -28,10 +28,22 @@
  * Une offre DÉJÀ posée reste ouverte jusqu'à son heure limite et le clic reste accepté : la Société ne retire pas une
  * offre avant son délai, et l'offre ne devient jamais caduque parce que le clic aurait été refusé.
  */
-import { enregistrerEtablissement } from "@/features/apporteurs-reseau/etablissement-presentation";
+import {
+  enregistrerEtablissement,
+  lireEtablissements,
+  memePerimetre,
+  siretNet,
+} from "@/features/apporteurs-reseau/etablissement-presentation";
 import { lireAvenantEnregistre } from "@/features/apporteurs-reseau/avenant/depot";
 import { validationParRendezVousActive } from "@/features/apporteurs-reseau/interrupteur-rendez-vous";
-import { finReservation, regleDe } from "@/features/apporteurs-reseau/regle-attribution";
+import { estEntrepriseDeLApporteur } from "@/features/apporteurs-reseau/presentations";
+import {
+  finReservation,
+  presentationOccupe,
+  regleDe,
+  versReservationProvisoire,
+} from "@/features/apporteurs-reseau/regle-attribution";
+import { lireReservations } from "@/features/apporteurs-reseau/reservation-presentation";
 import {
   OPTIONS_SERIALIZABLE,
   avecRelanceSerialisation,
@@ -201,13 +213,44 @@ async function reserver(
   // MÊME verrou que `creerPresentation`, `prendreEnCharge` et l'affectation forcée, en première requête.
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`apporteurs-siren:${siren}`}))`;
 
+  // Lu sous le verrou, dans la transaction : la fiche de l'apporteur ne peut pas changer entre la lecture et l'écriture.
+  const moi = await tx.apporteurReseau.findUnique({
+    where: { id: apporteurId },
+    select: { siren: true, signatureApporteur: true },
+  });
+  // Même entreprise que celle de l'apporteur : non réservable (message neutre existant), transaction annulée.
+  // Deux valeurs vides ne sont jamais égales (`sirenNormalise`). Rien au-delà du même SIREN.
+  if (estEntrepriseDeLApporteur({ siren: moi?.siren ?? null }, siren)) return false;
+
   const siennes = await tx.presentationEntreprise.findMany({
     where: { apporteurId, siren, statut: { in: ["reservee", "confirmee"] } },
-    select: { id: true },
+    select: { id: true, statut: true, protegeeJusquAt: true, recueAt: true },
   });
   if (siennes.length > 0) {
-    // Déjà réservée ou suivie par cet apporteur : aucune seconde présentation, la réservation existe.
-    return true;
+    // Une présentation existante ne suffit que si elle porte sur le MÊME périmètre ET occupe encore à cet instant.
+    const ids = siennes.map((p) => p.id);
+    const perimetre = { siret: siretNet(d.siret), entreprise: false, exclus: [] };
+    const etabs = await lireEtablissements(ids, tx);
+    const reservations = await lireReservations(ids, tx);
+    const vivante = siennes.find(
+      (p) =>
+        memePerimetre(perimetre, etabs.get(p.id)!) &&
+        presentationOccupe(
+          p,
+          maintenant,
+          versReservationProvisoire(p.recueAt, reservations.get(p.id)),
+        ),
+    );
+    if (vivante) {
+      // Liée telle quelle : ses dates ne bougent pas.
+      await tx.teamMemberDemande.updateMany({
+        where: { id: d.id, apporteurId, presentationId: null },
+        data: { presentationId: vivante.id },
+      });
+      return true;
+    }
+    // Sinon (autre établissement, réservation échue) : chemin normal d'une nouvelle présentation. Aucune contrainte
+    // unique ne porte sur (apporteur, SIREN) : seul `codeReservation` est unique, et il n'est pas posé ici.
   }
 
   // Le conflit avec une autre personne est tranché à la réception (`poserGarde`). Si une autre occupation est apparue
@@ -242,12 +285,7 @@ async function reserver(
   });
   if (d.siret) await enregistrerEtablissement(c.id, d.siret, false, tx);
 
-  const signature = (
-    await tx.apporteurReseau.findUnique({
-      where: { id: apporteurId },
-      select: { signatureApporteur: true },
-    })
-  )?.signatureApporteur;
+  const signature = moi?.signatureApporteur;
   const avenant = await lireAvenantEnregistre(apporteurId).catch(() => null);
   const regle = regleDe(signature, validationParRendezVousActive(), avenant, maintenant);
   if (regle === "rendez_vous") {
