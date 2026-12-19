@@ -7,8 +7,8 @@
  * Prix, déduction et premier contact viennent de `pricing.ts`, `journee-ia-commun.ts` et `offre.ts` : aucun montant
  * n'est tapé ici. Aucun délai chiffré, aucun « abonnement » / « forfait » : « sur devis écrit », délai « précisé au devis ».
  */
-import { formatAmount, formatTierPrice, JOURNEE_IA_TIER } from "@/content/pricing";
-import { DELAI_DEDUCTION_JOURS, SEUIL_DEVIS_DEDUCTION_EUR } from "@/content/journee-ia-commun";
+import { formatTierPrice, JOURNEE_IA_TIER } from "@/content/pricing";
+import { CONDITIONS_DEDUCTION_COURT, DELAI_DEDUCTION_JOURS } from "@/content/journee-ia-commun";
 import type { QuestionFaq } from "@/components/pages-2027/socle/Faq";
 
 export const DATE_MAJ_ISO = "2026-12-19";
@@ -165,7 +165,7 @@ export function faqHub(): QuestionFaq[] {
   return [
     {
       q: "Combien coûte la mise en place d’une IA ?",
-      r: `La mise en place d’une IA se fait sur devis écrit, fixé d’avance. Il dépend des outils à relier, des tâches confiées à l’IA et du volume traité. Le seul prix public d’Axion-IA.com est celui de la Journée IA : ${prix}.`,
+      r: `La mise en place d’une IA se fait sur devis écrit, fixé d’avance. Il dépend des outils à relier, des tâches confiées à l’IA et du volume traité. Le seul prix affiché par Axion-IA.com est celui de la Journée IA : ${prix}.`,
     },
     {
       q: "Combien de temps prend une mise en place d’IA ?",
@@ -197,12 +197,11 @@ export function faqHub(): QuestionFaq[] {
 /** Bloc « Vos {prix}, déduits » : jours, seuil et prix lus dans les sources. */
 export function deductionHub() {
   const prix = formatTierPrice(JOURNEE_IA_TIER, "fr");
-  const seuil = formatAmount(SEUIL_DEVIS_DEDUCTION_EUR, "fr", { compact: true });
   return {
     titre: `Vos ${prix}, déduits`,
     jours: `${DELAI_DEDUCTION_JOURS} jours`,
     phrase: `Vous nous confiez une automatisation ou une intégration dans les ${DELAI_DEDUCTION_JOURS} jours ? Vos ${prix} sont déduits.`,
-    condition: `Condition : devis recommandé dans le rapport, d’au moins ${seuil} HT hors abonnements, hébergement et maintenance. Une seule fois.`,
+    condition: CONDITIONS_DEDUCTION_COURT,
     exclusions:
       "La déduction ne vaut ni pour les formations ni pour les audits, ni si la journée a été remboursée.",
     lienCgv: { href: "/fr/conditions-generales#article-47", libelle: "CGV, art. 47.7" },
