@@ -129,10 +129,7 @@ export async function appliquer(
   } catch (err) {
     return {
       code: CODES_SORTIE.echecBase,
-      lignes: [
-        "Échec : rien n'a été modifié.",
-        `Détail : ${err instanceof Error ? err.message : String(err)}`,
-      ],
+      lignes: ["Échec : rien n'a été modifié.", `Détail : ${codeErreur(err)}`],
     };
   }
   const suspendu = compte.status === "suspended";
@@ -146,6 +143,13 @@ export async function appliquer(
         : "La double authentification est désactivée : reconnectez-vous et réactivez-la tout de suite.",
     ],
   };
+}
+
+/** Le seul code de l'erreur (jamais son message complet) ; « inconnu » à défaut. */
+export function codeErreur(err: unknown): string {
+  const e = err as { code?: unknown; errorCode?: unknown } | null;
+  for (const c of [e?.code, e?.errorCode]) if (typeof c === "string" && c !== "") return c;
+  return "inconnu";
 }
 
 /**
