@@ -164,6 +164,10 @@ export function causeAppel(e: EntreeAppel, maintenant: Date): string {
   if (motif === "will") return "Reprise par l'équipe.";
   if (e.informe === "non_envoye_pause") return `${e.prenom} est en pause : c'est à nous d'appeler.`;
   if (e.informe === "sans_coordonnees_sans_siret") return "Numéro SIRET à trouver.";
+  if (e.informe === "non_envoye_dossier_inactif")
+    return `Le dossier de ${e.prenom} n'est plus actif : c'est à nous d'appeler.`;
+  if (e.informe === "non_envoye_meme_entreprise")
+    return `Entreprise de ${e.prenom} : rien ne lui a été transmis, c'est à nous d'appeler.`;
   if (e.informe === "sans_coordonnees_deja_suivie" && e.prenomAutre) {
     return `Déjà suivie par ${e.prenomAutre} : prévenez-le avant d'appeler.`;
   }
