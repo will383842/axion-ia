@@ -2224,6 +2224,13 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
       icon: "Mail",
       group: "emails",
     },
+    // Planche 2027 (lot E0) : tous les gabarits dans le châssis 2027, avec des données fictives.
+    {
+      href: `${base}/emails/planche-2027`,
+      label: "Planche 2027",
+      icon: "Images",
+      group: "emails",
+    },
     // Journal des e-mails reellement partis (2026-08-13). Deplacee de « ops »
     // vers ce pole le 2026-08-28 : le href ne change pas, aucun lien ne casse.
     // A ne pas confondre avec « E-mails a valider » (Qualiopi), qui est une

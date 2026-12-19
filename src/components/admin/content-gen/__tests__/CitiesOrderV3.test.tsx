@@ -236,4 +236,17 @@ describe("CitiesOrderV3 — Sprint v7 Phase 2 commit 1", () => {
     await user.click(unpinButton);
     expect(pinCityMock).toHaveBeenCalledWith({ slug: "nantes", pinned: false });
   });
+
+  it("place chaque ville à sa hauteur, sans les empiler en haut de la liste", () => {
+    render(
+      <CitiesOrderV3
+        adminPrefix="admin"
+        initialRows={INITIAL_ROWS}
+        initialTotal={INITIAL_ROWS.length}
+      />,
+    );
+
+    const tops = screen.getAllByRole("listitem").map((li) => li.style.top);
+    expect(tops).toEqual(["0px", "56px", "112px", "168px", "224px"]);
+  });
 });
