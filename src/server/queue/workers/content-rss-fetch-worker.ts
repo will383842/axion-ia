@@ -35,6 +35,7 @@ import { redis } from "@/lib/redis";
 import { persistContentGenConfig } from "@/server/content-gen/config-store";
 import {
   budgetPassage,
+  compterActualites,
   comparerParUtilite,
   estUtileDirigeant,
   FENETRE_SEMAINE_JOURS,
@@ -308,26 +309,19 @@ async function passage(): Promise<void> {
   const debutSemaine = new Date(Date.now() - FENETRE_SEMAINE_JOURS * 86_400_000);
   // 2026-07-04 — Fail-SAFE : un comptage en échec ne doit jamais restaurer un budget plein.
   // Un échec (hoquet DB) skippe le tick, réessayé au suivant.
-  const [todayCount, weekCount] = await Promise.all([
-    prisma.contentGenJob
-      .count({
-        where: {
-          contentType: "blog_from_rss",
-          idempotencyKey: { startsWith: "rss-" },
-          createdAt: { gte: startOfDayUtc },
-        },
-      })
-      .catch(() => null),
-    prisma.contentGenJob
-      .count({
-        where: {
-          contentType: "blog_from_rss",
-          idempotencyKey: { startsWith: "rss-" },
-          createdAt: { gte: debutSemaine },
-        },
-      })
-      .catch(() => null),
-  ]);
+  // Lecture bornée sur 7 jours (id, date, payload), filtrée en JS : actualités lancées à la main ou
+  // par une campagne comprises, régénérations exclues (cf. `compterActualites`).
+  const lues = await prisma.contentGenJob
+    .findMany({
+      where: { contentType: "blog_from_rss", createdAt: { gte: debutSemaine } },
+      select: { id: true, createdAt: true, inputPayload: true },
+      orderBy: { createdAt: "desc" },
+      take: 2_000,
+    })
+    .catch(() => null);
+  const comptes = lues === null ? null : compterActualites(lues, startOfDayUtc);
+  const todayCount = comptes?.jour ?? null;
+  const weekCount = comptes?.semaine ?? null;
   if (todayCount === null || weekCount === null) {
     console.log("[rss-fetch-worker] comptage cap indisponible (DB) — skip tick par sécurité");
     return;

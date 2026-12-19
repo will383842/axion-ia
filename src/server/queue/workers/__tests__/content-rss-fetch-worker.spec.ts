@@ -67,7 +67,7 @@ vi.mock("@/lib/prisma", () => ({
     contentGenJob: {
       create: contentGenJobCreateMock,
       // Cap journalier news RSS (2026-06-14) : le worker compte les jobs du jour.
-      count: countMock,
+      findMany: countMock,
     },
     // S+5 P2-3 — primary source DB-backed (RssSource table) avec fallback
     // ContentGenConfig.rss_sources. On retourne [] ici pour forcer le fallback
@@ -164,10 +164,16 @@ function configurer(policies: Record<string, unknown>): void {
 
 /** Compte du jour = `jour`, compte sur 7 jours glissants = `semaine` (la fenêtre la plus large). */
 function compter(jour: number, semaine: number): void {
-  countMock.mockImplementation(async (arg: { where: { createdAt: { gte: Date } } }) => {
-    const age = Date.now() - arg.where.createdAt.gte.getTime();
-    return age > 2 * 86_400_000 ? semaine : jour;
-  });
+  const maintenant = new Date();
+  const ancien = new Date(Date.now() - 3 * 86_400_000);
+  const lignes = [
+    ...Array.from({ length: jour }, () => ({ createdAt: maintenant, inputPayload: {} })),
+    ...Array.from({ length: Math.max(0, semaine - jour) }, () => ({
+      createdAt: ancien,
+      inputPayload: null,
+    })),
+  ];
+  countMock.mockResolvedValue(lignes);
 }
 
 // ─── Tests ─────────────────────────────────────────────────────────────────
@@ -182,7 +188,7 @@ describe("content-rss-fetch-worker — Sprint S+5 P2-10 sub-agent C", () => {
     queueAddMock.mockClear();
     workerCtorMock.mockClear();
     countMock.mockReset();
-    countMock.mockResolvedValue(0);
+    countMock.mockResolvedValue([]);
     redisSetMock.mockReset();
     redisSetMock.mockResolvedValue("OK");
     redisGetMock.mockReset();
@@ -421,7 +427,7 @@ describe("content-rss-fetch-worker — R1 actualités par semaine", () => {
     writeConfigMock.mockClear();
     queueAddMock.mockClear();
     countMock.mockReset();
-    countMock.mockResolvedValue(0);
+    countMock.mockResolvedValue([]);
     redisSetMock.mockReset();
     redisSetMock.mockResolvedValue("OK");
     redisGetMock.mockReset();
@@ -570,5 +576,60 @@ describe("content-rss-fetch-worker — R1 actualités par semaine", () => {
     )(fakeJob());
     expect(redisSetMock.mock.calls[0]?.[0]).toBe("verrou:rss-fetch");
     expect(redisDelMock).toHaveBeenCalledWith("verrou:rss-fetch");
+  });
+});
+
+describe("content-rss-fetch-worker — comptage des actualités lancées autrement", () => {
+  const H = 60 * 60 * 1000;
+  beforeEach(() => {
+    contentGenJobCreateMock.mockReset();
+    contentGenJobCreateMock.mockResolvedValue({ id: "cg-1" });
+    ssrfFetchMock.mockReset();
+    parseFeedMock.mockReset();
+    readConfigMock.mockReset();
+    writeConfigMock.mockClear();
+    queueAddMock.mockClear();
+    countMock.mockReset();
+    redisSetMock.mockReset();
+    redisSetMock.mockResolvedValue("OK");
+    redisGetMock.mockReset();
+    redisGetMock.mockImplementation(async () => redisSetMock.mock.calls[0]?.[1] ?? null);
+    redisDelMock.mockReset();
+    redisDelMock.mockResolvedValue(1);
+  });
+  const maintenant = () => new Date();
+  async function passage(): Promise<void> {
+    parseFeedMock.mockReturnValue([item("a", "IA : facture électronique obligatoire PME", 1 * H)]);
+    await (
+      await getProcessor()
+    )(fakeJob());
+  }
+
+  it("la requête ne filtre plus sur la clé « rss- » (actualités manuelles et de campagne comptées)", async () => {
+    configurer({ rssMaxPerWeek: 7 });
+    countMock.mockResolvedValue([]);
+    await passage();
+    const where = (countMock.mock.calls[0]?.[0] as { where: Record<string, unknown> }).where;
+    expect(where).not.toHaveProperty("idempotencyKey");
+  });
+
+  it("2 actualités lancées à la main (clé sans « rss- », payload NULL) ferment le quota de 2", async () => {
+    configurer({ rssMaxPerWeek: 2 });
+    countMock.mockResolvedValue([
+      { createdAt: maintenant(), inputPayload: null },
+      { createdAt: maintenant(), inputPayload: {} },
+    ]);
+    await passage();
+    expect(contentGenJobCreateMock).not.toHaveBeenCalled();
+  });
+
+  it("les régénérations (refreshArticleId) ne comptent pas", async () => {
+    configurer({ rssMaxPerWeek: 2 });
+    countMock.mockResolvedValue([
+      { createdAt: maintenant(), inputPayload: { refreshArticleId: "a1" } },
+      { createdAt: maintenant(), inputPayload: { refreshArticleId: "a2" } },
+    ]);
+    await passage();
+    expect(contentGenJobCreateMock).toHaveBeenCalledTimes(1);
   });
 });
