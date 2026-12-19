@@ -227,6 +227,24 @@ async function readReviewStatus(id: string): Promise<ReviewStatus | undefined> {
   return row?.status;
 }
 
+/** Statuts d'un job que « Demander des modifications » ne doit jamais faire passer en boucle qualité. */
+const STATUTS_JOB_NON_REPRENABLES = [
+  "queued",
+  "running",
+  "generating_text",
+  "generating_image",
+  "running_qa",
+  "quality_improving",
+  "publishing",
+  "published",
+] as const;
+
+const MESSAGE_JOB_DEJA_REPRIS =
+  "Cette génération a été relancée ou publiée entre-temps : la demande n'a pas été envoyée. Rien n'a été modifié.";
+
+/** Levée DANS la transaction pour annuler aussi la modification de la fiche. */
+class JobDejaRepris extends Error {}
+
 /** Refus RENVOYÉ (Next masque le texte d'une erreur levée) : la fiche a déjà reçu une décision. */
 function ficheDejaTraitee(): { ok: false; message: string } {
   return { ok: false, message: MESSAGE_FICHE_DEJA_TRAITEE };
@@ -1089,23 +1107,33 @@ export async function requestEdits(id: string, comment: string): Promise<Resulta
 
     // Deux demandes simultanées : seule la première change la fiche (gardée sur « en attente »),
     // la seconde ne met RIEN en file.
-    const prise = await prisma.$transaction(async (tx) => {
-      const res = await tx.reviewQueue.updateMany({
-        where: { id, status: "pending" },
-        data: {
-          status: "needs_edits",
-          reviewedBy: session.userId,
-          reviewNotes: comment.slice(0, 5000),
-          reviewedAt: new Date(),
-        },
+    let prise: boolean;
+    try {
+      prise = await prisma.$transaction(async (tx) => {
+        const res = await tx.reviewQueue.updateMany({
+          where: { id, status: "pending" },
+          data: {
+            status: "needs_edits",
+            reviewedBy: session.userId,
+            reviewNotes: comment.slice(0, 5000),
+            reviewedAt: new Date(),
+          },
+        });
+        if (res.count === 0) return false;
+        // Un job relancé (ou en cours, ou en publication) entre la lecture et ici ne passe jamais
+        // en `quality_improving` : l'erreur lève DANS la transaction, la fiche reste `pending`.
+        const job = await tx.contentGenJob.updateMany({
+          where: { id: review.jobId, status: { notIn: [...STATUTS_JOB_NON_REPRENABLES] } },
+          data: { status: "quality_improving" },
+        });
+        if (job.count === 0) throw new JobDejaRepris();
+        return true;
       });
-      if (res.count === 0) return false;
-      await tx.contentGenJob.update({
-        where: { id: review.jobId },
-        data: { status: "quality_improving" },
-      });
-      return true;
-    });
+    } catch (e) {
+      // Refus lisible : rien n'a changé, rien n'est enfilé, rien pour Sentry.
+      if (e instanceof JobDejaRepris) return { ok: false, message: MESSAGE_JOB_DEJA_REPRIS };
+      throw e;
+    }
     if (!prise) return ficheDejaTraitee();
 
     // Fix 2026-08-15 (audit e2e, E4) — enfile RÉELLEMENT le job dans la boucle

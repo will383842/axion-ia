@@ -35,6 +35,8 @@ vi.mock("@/lib/prisma", () => {
   };
   return { prisma };
 });
+const sentryCapture = vi.hoisted(() => vi.fn());
+vi.mock("@sentry/nextjs", () => ({ captureException: sentryCapture }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("bullmq", () => ({
   Queue: vi.fn().mockImplementation(() => ({
@@ -91,6 +93,8 @@ beforeEach(() => {
 });
 
 describe("requestEdits — refus AVANT tout changement d'état", () => {
+  beforeEach(() => jobUpdateMany.mockResolvedValue({ count: 1 }));
+
   const CAS: ReadonlyArray<readonly [string, () => void, string]> = [
     [
       "boucle désactivée",
@@ -180,6 +184,69 @@ describe("requestEdits — refus AVANT tout changement d'état", () => {
   it("sans refus : la fiche passe en needs_edits et la demande part", async () => {
     expect(await requestEdits("rev-1", COMMENT)).toEqual({ ok: true });
     expect(reviewUpdateMany).toHaveBeenCalledTimes(1);
+    expect(queueAdd).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("requestEdits — le job a changé entre la lecture et l'écriture", () => {
+  /** Fausse base : le statut du job est évalué par la vraie condition `notIn` ; la transaction annule la fiche si elle lève. */
+  function brancher(statutJob: string) {
+    const etat = { fiche: "pending" };
+    reviewUpdateMany.mockImplementation(async () => {
+      if (etat.fiche !== "pending") return { count: 0 };
+      etat.fiche = "needs_edits";
+      return { count: 1 };
+    });
+    jobUpdateMany.mockImplementation(async (a: { where: { status: { notIn: string[] } } }) => ({
+      count: a.where.status.notIn.includes(statutJob) ? 0 : 1,
+    }));
+    transaction.mockImplementation(async (ops: unknown, tx: unknown) => {
+      const avant = etat.fiche;
+      try {
+        return await (ops as (t: unknown) => Promise<unknown>)(tx);
+      } catch (e) {
+        etat.fiche = avant; // retour arrière de la transaction
+        throw e;
+      }
+    });
+    return etat;
+  }
+
+  it.each([
+    "queued",
+    "running",
+    "generating_text",
+    "generating_image",
+    "running_qa",
+    "quality_improving",
+    "publishing",
+    "published",
+  ])(
+    "job passé %s : refus lisible, fiche encore pending, rien en file, rien pour Sentry",
+    async (statut) => {
+      const etat = brancher(statut);
+      const r = await requestEdits("rev-1", COMMENT);
+      expect(r).toMatchObject({
+        ok: false,
+        message: expect.stringContaining("relancée ou publiée"),
+      });
+      expect(etat.fiche).toBe("pending");
+      expect(queueAdd).not.toHaveBeenCalled();
+      expect(sentryCapture).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([
+    "needs_review",
+    "approved",
+    "failed",
+    "cancelled",
+    "quarantined_critical",
+    "quarantined_factcheck",
+  ])("job %s : la demande part", async (statut) => {
+    const etat = brancher(statut);
+    expect(await requestEdits("rev-1", COMMENT)).toEqual({ ok: true });
+    expect(etat.fiche).toBe("needs_edits");
     expect(queueAdd).toHaveBeenCalledTimes(1);
   });
 });
