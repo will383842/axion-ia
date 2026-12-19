@@ -15,10 +15,11 @@ export const RESUME_CE_QUI_CHANGE: Readonly<Record<string, readonly string[]>> =
   ],
   "2.11": [
     "L'entreprise que vous déclarez vous est réservée 60 jours, comme aujourd'hui.",
-    "Elle devient la vôtre pour 6 mois dès la réservation du premier rendez-vous avec Axion-IA.com, si cette réservation est faite pendant les 60 jours ; le rendez-vous peut se tenir plus tard. Ne vaut pas réservation celle que vous faites vous-même, ou qu'une personne agissant pour votre compte fait. Vous ne déclarez ni votre propre société ni votre employeur. Aucune commission n'est due sur une commande passée par vous ou par votre propre entreprise (même numéro SIREN), même depuis votre page (moins favorable).",
-    "Vous ne faites ni ne provoquez la réservation d'un rendez-vous au nom d'une entreprise sans son accord ; sinon aucune commission n'est due sur l'affaire (moins favorable).",
+    "Elle devient la vôtre pour 6 mois dès la réservation du premier rendez-vous avec Axion-IA.com, si cette réservation est faite pendant les 60 jours ; le rendez-vous peut se tenir plus tard. Les 6 mois partent du jour de la réservation et non plus de celui du rendez-vous tenu : ils peuvent donc finir plus tôt (moins favorable). Ne vaut pas réservation celle que vous faites vous-même, ou qu'une personne agissant pour votre compte fait. Vous ne déclarez ni votre propre entreprise (même numéro SIREN) ni votre employeur. Aucune commission n'est due sur une commande passée par vous ou par votre propre entreprise (même numéro SIREN), même depuis votre page (moins favorable).",
+    "Vous ne faites ni ne provoquez la réservation d'un rendez-vous au nom d'une entreprise sans son accord ; sinon aucune commission n'est due sur l'affaire (moins favorable). Elle peut aussi entraîner une suspension des nouvelles déclarations, quinze jours au plus, et une résiliation (moins favorable).",
+    "Si vous aviez signé la version 2.8 : le contrat prévoit désormais votre page à votre prénom, avec votre photo, dans l'équipe du site, si vous cochez la case prévue ; vous pouvez en demander le retrait à tout moment.",
     "Les données des personnes que vous présentez sont conservées trois ans à compter de leur réception ou du dernier contact venu de la personne, puis mises à l'écart.",
-    "Si Axion-IA.com met fin à votre contrat, vos réservations et attributions en cours continuent jusqu'à leur terme, que vous acceptiez cet avenant ou non.",
+    "Si Axion-IA.com met fin à votre contrat avec préavis, vos réservations et attributions en cours continuent jusqu'à leur terme, que vous acceptiez cet avenant ou non ; cette poursuite ne s'applique pas à une résiliation pour manquement (moins favorable).",
     "Aucune commission déjà acquise n'est réduite, et la grille de commissions ne change pas.",
   ],
 });

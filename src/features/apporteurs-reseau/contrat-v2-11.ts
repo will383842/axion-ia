@@ -84,7 +84,7 @@ const REMPLACEMENTS: readonly (readonly [string, string])[] = [
   // ~l.177 : plus de « rendez-vous annulé… ne valide pas » ; la réservation faite par l'Apporteur ne vaut pas
   [
     " Un rendez-vous annulé sans être reporté, ou auquel l'entreprise ne s'est pas présentée, n'a pas eu lieu ; un rendez-vous annulé, manqué ou reporté par l'entreprise ne valide pas l'attribution tant qu'il n'a pas eu lieu.",
-    " **Ne vaut pas réservation celle que l'Apporteur, ou une personne agissant pour son compte, effectue lui-même.**",
+    " **Ne vaut pas réservation celle que l'Apporteur, ou une personne agissant pour son compte, effectue lui-même.** Si l'entretien a néanmoins lieu avec l'entreprise, il est réputé réservé le jour où il a lieu.",
   ],
   // ~l.179 : plus de « réputé avoir eu lieu »
   [
@@ -117,7 +117,7 @@ const REMPLACEMENTS: readonly (readonly [string, string])[] = [
   // 3.3 bis — l'Apporteur ne déclare ni sa propre société ni son employeur
   [
     "(d) une personne inscrite au registre d'opposition au démarchage tenu par la Société. Le refus",
-    "(d) une personne inscrite au registre d'opposition au démarchage tenu par la Société ; (e) la propre société de l'Apporteur ou son employeur. Le refus",
+    "(d) une personne inscrite au registre d'opposition au démarchage tenu par la Société ; (e) la propre entreprise de l'Apporteur, au sens de l'article 4.5 ter, ou son employeur. Le refus",
   ],
   // 3.4 — les 6 mois partent du jour de la RÉSERVATION
   [
@@ -154,7 +154,7 @@ const REMPLACEMENTS: readonly (readonly [string, string])[] = [
   // 4.5 ter — aucune commission sur la commande de l'Apporteur ou de sa propre entreprise (même SIREN)
   [
     "**4.6 — Parrainage.**",
-    "**4.5 ter — Commande de l'Apporteur ou de sa propre entreprise.** Aucune commission n'est due sur une commande passée par l'Apporteur ou par sa propre entreprise, c'est-à-dire une entreprise portant le même numéro SIREN que lui, y compris lorsque la demande a été faite depuis sa page (article 22 ter). Ce cas n'est pas un manquement et n'a aucune autre conséquence pour l'Apporteur ; une commission versée par erreur est corrigée selon l'article 5.7.\n\n**4.6 — Parrainage.**",
+    "**4.5 ter — Commande de l'Apporteur ou de sa propre entreprise.** Aucune commission n'est due sur une commande passée par l'Apporteur ou par sa propre entreprise, c'est-à-dire une entreprise portant le même numéro SIREN que lui, y compris lorsque la demande a été faite depuis sa page ou son lien personnel. Ce cas n'est pas un manquement et n'a aucune autre conséquence pour l'Apporteur ; une commission versée à ce titre fait l'objet d'une reprise par avoir d'autofacture, selon les modalités de l'article 4.5, dans les vingt-quatre mois de son versement, par exception à la dernière phrase de l'article 5.7.\n\n**4.6 — Parrainage.**",
   ],
   // 12.1 — réserve en tête, puis 12.1 bis (résiliation par la Société : réservations et attributions maintenues)
   [
@@ -168,7 +168,29 @@ const REMPLACEMENTS: readonly (readonly [string, string])[] = [
   ],
   ["**12.2** **Les autofactures", ARTICLE_12_1_BIS_2_11 + "\n\n**12.2** **Les autofactures"],
   // 21 — survie explicite des articles qui régissent l'attribution maintenue par 12.1 bis
-  ["Les articles 3.3, 3.5, 4, 5", "Les articles 3.3, 3.4, 3.4 bis, 3.5, 3.7, 4, 5"],
+  ["Les articles 3.3, 3.5, 4, 5", "Les articles 3.1, 3.2, 3.3, 3.4, 3.4 bis, 3.5, 3.6, 3.7, 4, 5"],
+  // Corrections ultérieures : renvois et précisions
+  ["sont traitées selon l'article 12.1.", "sont traitées selon les articles 12.1 et 12.1 bis."],
+  [
+    "les seules commissions restant à acquérir au titre de l'article 12.3 et les reprises",
+    "les seules commissions restant à acquérir au titre des articles 12.1 bis et 12.3 et les reprises",
+  ],
+  [
+    "(déclaration non sincère)",
+    "(déclaration non sincère, ou réservation faite ou provoquée sans l'accord de l'entreprise)",
+  ],
+  [
+    "(article 12), dans la limite de cinq ans après la fin du contrat",
+    "(article 12), dans la limite de cinq ans à compter du dernier versement de commission relatif à l'entreprise concernée ou, à défaut, de la fin de la réservation ou de l'attribution",
+  ],
+  [
+    "d'y remédier restée sans effet pendant quinze jours.",
+    "d'y remédier restée sans effet pendant quinze jours. La mise en demeure mentionne expressément la présente clause.",
+  ],
+  [
+    "Sont commissionnées toutes les commandes de l'entreprise attribuée",
+    "Sous réserve de l'article 4.5 ter, sont commissionnées toutes les commandes de l'entreprise attribuée",
+  ],
   // 13.5 — la clause de passage ne parle plus de la « règle du premier rendez-vous tenu »
   [
     "Par exception, les présentations encore en attente d'attribution le jour où l'Apporteur accepte la présente version passent à la règle du premier rendez-vous tenu (article 3.2) ; l'Apporteur dispose d'au moins trente jours à compter de ce jour pour obtenir ce rendez-vous.",
