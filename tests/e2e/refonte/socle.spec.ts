@@ -1,5 +1,8 @@
 import { test, expect } from "@playwright/test";
 
+// CI : chaque page vérifie axe et tous les liens de <main> ; 30 s ne suffisent pas sur un runner chargé (audit du 17/12).
+test.describe.configure({ timeout: 90_000 });
+
 /**
  * Socle des pages v2027 : aucune page n'est encore câblée sur `pageNouvelle` (PR 1 = mécanisme seul).
  * Garde-fou : le public ne reçoit AUCUNE trace de la refonte des pages, aperçu éteint.

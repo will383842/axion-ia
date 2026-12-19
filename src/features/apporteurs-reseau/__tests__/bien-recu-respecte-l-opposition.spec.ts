@@ -11,6 +11,10 @@ const m = vi.hoisted(() => ({
   updateMany: vi.fn(),
 }));
 
+vi.mock("../offre-acceptee", async (orig) => ({
+  ...(await orig<typeof import("../offre-acceptee")>()),
+  presentationNeeDUneAcceptation: async () => false,
+}));
 vi.mock("@/lib/pii-crypto", () => ({
   decryptPii: (v: unknown) => v,
   encryptPii: (v: unknown) => v,

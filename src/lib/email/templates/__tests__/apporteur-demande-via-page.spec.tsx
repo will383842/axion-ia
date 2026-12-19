@@ -26,6 +26,16 @@ const BASE = {
 const plat = (s: string) => s.replace(/\s+/g, " ");
 
 describe(NOM, () => {
+  it("aucun « dans tous les cas » dans le gabarit", async () => {
+    const r = await renderEmailTemplate(NOM as never, "fr", {
+      ...BASE,
+      ...COORDONNEES,
+      avecCoordonnees: true,
+      fenetreFin: "15/12",
+    });
+    expect(plat(r.text)).not.toContain("dans tous les cas");
+  });
+
   it("est connu du worker", () => {
     expect(estGabaritConnu(NOM)).toBe(true);
   });
@@ -55,7 +65,7 @@ describe(NOM, () => {
     expect(t).toContain("Déclarer cette entreprise (facultatif)");
     expect(r.html).toContain('href="https://exemple.invalid/apporteur/dossier/id/jeton"');
     expect(t).toContain(
-      "Vous êtes libre d'y donner suite. Axion-IA.com rappelle l'entreprise dans tous les cas. L'offre, les prix et les délais se discutent avec Axion-IA.com.",
+      "Vous êtes libre d'y donner suite. Axion-IA.com rappelle l'entreprise. L'offre, les prix et les délais se discutent avec Axion-IA.com.",
     );
     expect(t).toContain(
       "Ces coordonnées vous sont transmises pour les seules fins de votre contrat (article 7.7) ; elles sont à effacer à la fin de celui-ci.",
@@ -91,19 +101,41 @@ describe(NOM, () => {
     expect(t).not.toContain("jusqu'au");
   });
 
-  it("sans coordonnées et reprise par Axion-IA.com : texte de reprise, aucune phrase sur le SIRET", async () => {
-    const r = await renderEmailTemplate(NOM as never, "fr", {
-      ...BASE,
-      ...COORDONNEES,
-      avecCoordonnees: false,
-      repriseGarde: true,
-    });
-    const t = plat(r.text);
-    expect(t).toContain("Axion-IA.com a repris cette demande");
-    expect(t).toContain("Rien à faire de votre côté.");
-    expect(t).not.toContain("SIRET");
-    for (const v of Object.values(COORDONNEES)) expect(t).not.toContain(v);
-  });
+  // Verdict n° 2, B4 : deux textes distincts, aucun ne parle de prise en charge par la Société (art. 3.5).
+  for (const [motif, attendu] of [
+    ["doublon", "Cette entreprise vous a de nouveau écrit depuis votre page."],
+    ["occupee", "Cette entreprise n'est pas disponible pour vous."],
+    [undefined, "Cette entreprise n'est pas disponible pour vous."],
+  ] as const) {
+    for (const avecCoordonnees of [false, true]) {
+      it(`reprise « ${motif ?? "sans motif"} » (avecCoordonnees ${avecCoordonnees}) : texte propre, jamais « prise en charge »`, async () => {
+        const r = await renderEmailTemplate(NOM as never, "fr", {
+          ...BASE,
+          ...COORDONNEES,
+          avecCoordonnees,
+          repriseGarde: true,
+          ...(motif ? { repriseMotif: motif } : {}),
+        });
+        const t = plat(r.text);
+        expect(t).toContain(attendu);
+        const autre =
+          motif === "doublon"
+            ? "Cette entreprise n'est pas disponible pour vous."
+            : "Cette entreprise vous a de nouveau écrit";
+        expect(t).not.toContain(autre);
+        expect(t).not.toMatch(/prise en charge|article 3\.5|s'occupe de cette demande/i);
+        expect(t).not.toMatch(/sans commission|Rien d'autre ne change|aucun blocage/i);
+        // L'entreprise et la ville (intro) sont permises ; le nom, l'e-mail, le téléphone et le message ne le sont pas.
+        const {
+          entreprise: _e,
+          ville: _v,
+          siret: _s,
+          ...contact
+        } = COORDONNEES as Record<string, string>;
+        for (const v of Object.values(contact)) expect(t).not.toContain(v);
+      });
+    }
+  }
 
   it("sans coordonnées : muet sur toute coordonnée, même présente dans la charge", async () => {
     const r = await renderEmailTemplate(NOM as never, "fr", {
@@ -159,5 +191,25 @@ describe(NOM, () => {
         .replace("les prix et les délais", "");
       expect(sansPhrasesValidees.toLowerCase()).not.toContain("délai");
     }
+  });
+
+  it("sous l'offre de priorité : AUCUNE coordonnée du client, même présente dans une charge ancienne (verdict G4)", async () => {
+    const r = await renderEmailTemplate(NOM as never, "fr", {
+      ...BASE,
+      ...COORDONNEES,
+      avecCoordonnees: true,
+      gardeJusqu: "18 h 00",
+      rappelSouhaite: true,
+    });
+    const t = plat(r.text);
+    for (const v of Object.values(COORDONNEES)) {
+      if (v === COORDONNEES.entreprise || v === COORDONNEES.siret || v === COORDONNEES.ville)
+        continue;
+      expect(t).not.toContain(v);
+    }
+    expect(t).toContain("Cette entreprise a accepté d'être rappelée.");
+    expect(t).toContain("Vous pouvez prendre cette demande avant qu'Axion-IA.com ne la reprenne.");
+    expect(t).toContain("ce n'est pas une pénalité");
+    expect(t).not.toMatch(/sans commission|aucun blocage|Rien d'autre ne change/i);
   });
 });

@@ -227,6 +227,30 @@ export function computeRecoveryRoom(input: {
 const MS_PER_MINUTE = 60_000;
 
 /**
+ * Retire la régénération de la boucle qualité (`content-gen-improve-<n>-<id>`, n = passes déjà
+ * comptées : la boucle écrit n = tentatives + 1 en base au moment d'enfiler) restée dans la file
+ * `content-gen`. Annulation et relance l'ignoraient : une régénération reportée repartait après.
+ * Sans effet si l'entrée est absente ou active ; ne lève jamais.
+ */
+export async function retirerRegenerationQualite(queue: Queue, jobId: string): Promise<void> {
+  try {
+    const ligne = await prisma.contentGenJob.findUnique({
+      where: { id: jobId },
+      select: { qualityImprovementAttempts: true },
+    });
+    if (!ligne) return;
+    const entree = await queue.getJob(
+      `content-gen-improve-${ligne.qualityImprovementAttempts}-${jobId}`,
+    );
+    if (!entree) return;
+    if ((await entree.getState()) === "active") return;
+    await entree.remove();
+  } catch {
+    // Entrée prise ou retirée entre-temps : rien à défaire.
+  }
+}
+
+/**
  * Remet un ContentGenJob en file d'attente sans jamais dupliquer un job vivant.
  *
  * Applique le motif du fix #342 : on interroge l'état BullMQ de la clé
@@ -244,6 +268,11 @@ export async function requeueContentGenJob(
     readonly targetSearchIntent: string;
     readonly inputPayload: unknown;
     readonly retryCount: number;
+    /**
+     * Statut lu par l'appelant. S'il est fourni, la remise en file n'a lieu que si le job l'a
+     * encore ; sinon, elle refuse tout job devenu annulé, publié ou en relecture entre-temps.
+     */
+    readonly status?: string;
   },
   /**
    * `effacerBrouillon` : rejeu VOLONTAIRE depuis la console (texte neuf voulu). Faux par défaut :
@@ -267,11 +296,38 @@ export async function requeueContentGenJob(
   // Après la garde « en vol » (rien n'est touché si le job tourne), avant le statut `queued`.
   if (options.effacerBrouillon === true) await effacerBrouillon(prisma, job.id);
 
+  await retirerRegenerationQualite(queue, job.id);
+
+  // Annulé puis relancé, sans article : la fiche approuvée (ou promue) porte l'ANCIEN texte et
+  // une publication différée pourrait encore la publier pendant la régénération. Elle repasse
+  // `pending` (aucune approbation conservée). Doit précéder le passage à `queued`.
+  await prisma.reviewQueue
+    .updateMany({
+      where: {
+        jobId: job.id,
+        status: { in: ["approved", "promoted_t1"] },
+        job: { status: "cancelled", outputBlogPostId: null },
+      },
+      data: { status: "pending", reviewedBy: null, reviewedAt: null },
+    })
+    .catch((err: unknown) => {
+      console.warn(
+        `[backlog-recovery] fiche non remise en attente job=${job.id}:`,
+        err instanceof Error ? err.message : err,
+      );
+    });
+
   // Le statut DB passe à `queued` AVANT le `add` : si le `add` échoue, le job
   // reste visible comme en attente et le tick suivant le reprendra (plutôt qu'un
   // job enfilé que la base croirait encore en échec).
-  await prisma.contentGenJob.update({
-    where: { id: job.id },
+  // Écriture conditionnée : un job annulé, publié ou passé en relecture entre la lecture et ici
+  // n'est jamais réveillé (rien n'est enfilé).
+  const { count } = await prisma.contentGenJob.updateMany({
+    where: {
+      id: job.id,
+      status:
+        job.status !== undefined ? (job.status as never) : { notIn: [...STATUTS_JAMAIS_REVEILLES] },
+    },
     data: {
       status: "queued",
       retryCount: { increment: 1 },
@@ -280,6 +336,7 @@ export async function requeueContentGenJob(
       completedAt: null,
     },
   });
+  if (count === 0) return false;
 
   await queue.add(
     "generate",
@@ -374,6 +431,7 @@ export async function drainFailedJobs(
     inputPayload: true,
     retryCount: true,
     errorMessage: true,
+    status: true,
   } as const;
 
   let requeued = 0;
@@ -511,21 +569,47 @@ export async function closeStuckJob(
   queue: Queue,
   jobId: string,
   closure: StuckClosure,
+  /** Statut lu par l'appelant : l'écriture n'a lieu que s'il est encore celui-là. */
+  statutLu?: string,
 ): Promise<boolean> {
   const existing = await queue.getJob(`gen-${jobId}`);
   const state = existing ? ((await existing.getState()) as BullJobState) : null;
   if (resolveReenqueueAction(state) === "skip-in-flight") return false;
 
-  await prisma.contentGenJob.update({
-    where: { id: jobId },
+  // Écriture conditionnée : un job publié, annulé ou terminé entre la lecture et ici n'est jamais
+  // écrasé. `costUsd` n'est pas touché : le coût déjà dépensé reste en base.
+  const { count } = await prisma.contentGenJob.updateMany({
+    where: {
+      id: jobId,
+      status: statutLu !== undefined ? (statutLu as never) : { in: [...STATUTS_FIGES] },
+    },
     data: {
       status: closure.status,
       errorMessage: closure.reason,
       completedAt: new Date(),
     },
   });
-  return true;
+  return count > 0;
 }
+
+/** Statuts d'un job « figé » (sans exécutant) : les seuls qu'une clôture sans statut lu peut écrire. */
+const STATUTS_FIGES = [
+  "queued",
+  "running",
+  "generating_text",
+  "generating_image",
+  "running_qa",
+  "quality_improving",
+] as const;
+
+/** Statuts qu'une remise en file sans statut lu ne réveille JAMAIS (terminés, publiés, annulés). */
+const STATUTS_JAMAIS_REVEILLES = [
+  "cancelled",
+  "published",
+  "publishing",
+  "approved",
+  "needs_review",
+] as const;
 
 /**
  * Remet en circulation les jobs figés dans un état non terminal.
@@ -651,10 +735,15 @@ export async function sweepStuckJobs(
     //    et le budget, avec ses 6 essais. Clore ne dépense rien : indépendant du budget partagé.
     if ((job.idempotencyKey ?? "").startsWith(PREFIXE_CLE_PLAN_365)) {
       try {
-        const ok = await closeStuckJob(queue, job.id, {
-          status: "failed",
-          reason: `${PREFIXE_INTERROMPU_FIGE}resté ${job.status} sans exécutant`,
-        });
+        const ok = await closeStuckJob(
+          queue,
+          job.id,
+          {
+            status: "failed",
+            reason: `${PREFIXE_INTERROMPU_FIGE}resté ${job.status} sans exécutant`,
+          },
+          job.status,
+        );
         if (ok) closed++;
         else skipped++;
       } catch (err) {
@@ -674,7 +763,7 @@ export async function sweepStuckJobs(
     const closure = resolveStuckClosure(job, settings);
     if (closure) {
       try {
-        if (await closeStuckJob(queue, job.id, closure)) {
+        if (await closeStuckJob(queue, job.id, closure, job.status)) {
           closed++;
           console.warn(
             `[backlog-recovery] job figé clos id=${job.id} (était ${job.status}) → ` +

@@ -1,0 +1,36 @@
+import { describe, expect, it } from "vitest";
+
+import { LIBELLES_MOTIF_ARRET } from "@/lib/equipe/etat-rappel";
+import { MOTIF_DOUBLON_CLOS, MOTIF_OFFRE_CADUQUE } from "@/server/equipe/demandes/garde-repository";
+import { libelleJournalCollaborateur } from "@/server/equipe/libelles-journal";
+
+describe("motifs : une seule liste de référence", () => {
+  it("les motifs d'arrêt des relances ont tous un libellé en français", () => {
+    expect(Object.keys(LIBELLES_MOTIF_ARRET).sort()).toEqual(
+      [
+        "archivee",
+        "close",
+        "joint",
+        "opposition",
+        "rappele",
+        "repondu_ailleurs",
+        "retenu",
+        "visio",
+      ].sort(),
+    );
+  });
+  it("les motifs de reprise de la garde sont des MotifReprise", () => {
+    const motifs: import("@/lib/equipe/etat-rappel").MotifReprise[] = [
+      MOTIF_OFFRE_CADUQUE as "garde_echue",
+      MOTIF_DOUBLON_CLOS as "garde_doublon_clos",
+    ];
+    expect(motifs).toHaveLength(2);
+  });
+});
+
+describe("journal de la fiche collaborateur", () => {
+  it("traduit les codes connus, laisse passer les inconnus", () => {
+    expect(libelleJournalCollaborateur("publication")).toBe("Page mise en ligne");
+    expect(libelleJournalCollaborateur("code_nouveau")).toBe("code_nouveau");
+  });
+});

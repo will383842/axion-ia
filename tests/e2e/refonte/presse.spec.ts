@@ -1,6 +1,9 @@
 import { test, expect } from "@playwright/test";
 
-import { activerApercu, axeSansErreur, eteindreApercu, liensDuMain } from "./outils";
+import { activerApercu, axeSansErreur, eteindreApercu, verifierLiensDuMain } from "./outils";
+
+// CI : chaque page vérifie axe et tous les liens de <main> ; 30 s ne suffisent pas sur un runner chargé (audit du 17/12).
+test.describe.configure({ timeout: 90_000 });
 
 /**
  * Presse v2027 (salle de presse et kit média) : aperçu admin (cookie d'aperçu, projet `chromium` seulement : cookie `Secure`).
@@ -132,10 +135,8 @@ for (const p of PAGES) {
 
         await axeSansErreur(page);
 
-        for (const h of await liensDuMain(page)) {
-          const rep = await page.request.get(h, { maxRedirects: 5 });
-          expect(rep.status(), h).toBeLessThan(400);
-        }
+        // Les liens ne dépendent pas de la largeur : contrôle une seule fois, à la première.
+        if (largeur === 360) await verifierLiensDuMain(page);
         expect(erreurs).toEqual([]);
       });
     }

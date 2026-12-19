@@ -53,7 +53,6 @@ import {
 } from "./attribution-annonce";
 import { etapeAAppeler } from "./a-appeler-passage";
 import { alerteInterne } from "./alerte-interne";
-import { blocageCouvrantCommande } from "./blocage-declaration";
 import { avertirDemandesExpirees } from "./changement-iban";
 import {
   alerterAnnulationsNonQualifiees,
@@ -1176,8 +1175,6 @@ const SELECT_PRESENTATION_PROTEGEE = {
   statut: true,
   confirmeeAt: true,
   protegeeJusquAt: true,
-  /** Empreinte du contact : relie un blocage posé sans SIREN (régime garde). */
-  personneEmailHash: true,
   apporteur: {
     select: {
       prenom: true,
@@ -1239,8 +1236,6 @@ export async function lirePresentationsProtegees(): Promise<
 }
 
 type ProtegeeLue = {
-  /** Empreinte d'e-mail du contact (blocage sans SIREN, lot L4). */
-  personneEmailHash: string | null;
   apporteur: {
     prenom: string;
     nom: string;
@@ -1575,43 +1570,6 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
       )
     ) {
       await alerterDeuxApporteurs(commande.factureCleId, siren, maintenant);
-      continue;
-    }
-    // Régime « garde » (plan § 7.2) : pendant un blocage actif de cet apporteur sur cette entreprise,
-    // AUCUNE commission (ni part de parrain : pas de commission, pas de part) et jamais de ligne à 0 €
-    // écrite en silence : une alerte unique, Williams tranche (dérogation si besoin).
-    // Une présentation née AVANT la demande qui a posé le blocage n'est pas frappée (l'apporteur tenait déjà
-    // l'entreprise). Un blocage sans SIREN se retrouve par l'empreinte d'e-mail du contact.
-    if (
-      await blocageCouvrantCommande(p.apporteurId, siren, signeeAt, {
-        presentationRecueAt: p.recueAt,
-        empreinteEmail: p.personneEmailHash ?? null,
-      })
-    ) {
-      // Une commission existe déjà pour cette commande (blocage né ou prolongé APRÈS elle) : rien n'est
-      // repris, mais l'alerte ne ment pas en disant « aucune commission n'a été créée ».
-      const existe = deja.has(f.id, p.apporteurId, false, commande);
-      await alerteInterne(
-        existe
-          ? {
-              jobId: `apporteur-commission-existante-bloquee-${commande.factureCleId}-${p.apporteurId}`,
-              code: "apporteur_commission_existante_bloquee",
-              titre: "Commission existante sur une commande tombée sous un blocage : à trancher",
-              message: `Une commande payée de l'entreprise SIREN ${siren} porte déjà une commission de l'apporteur, alors que la commande tombe sous un blocage de cet apporteur sur cette entreprise. Rien n'est repris ni modifié. À trancher dans la console (Apporteurs › Commissions).`,
-              cibleType: "FactureFormation",
-              cibleId: commande.factureCleId,
-              maintenant,
-            }
-          : {
-              jobId: `apporteur-commission-bloquee-${commande.factureCleId}-${p.apporteurId}`,
-              code: "apporteur_commission_bloquee",
-              titre: "Commande payée pendant un blocage : aucune commission créée",
-              message: `Une commande payée de l'entreprise SIREN ${siren} a été passée pendant le blocage de l'apporteur sur cette entreprise. Aucune commission n'a été créée. Si c'est une erreur, la dérogation se fait dans la console (Apporteurs › Demandes).`,
-              cibleType: "FactureFormation",
-              cibleId: commande.factureCleId,
-              maintenant,
-            },
-      );
       continue;
     }
     if (grille === null)

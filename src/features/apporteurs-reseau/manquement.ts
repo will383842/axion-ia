@@ -40,6 +40,7 @@ import {
 import { aVirerPartielCents } from "./autofacture-donnees";
 import { envoyerEmailArgent } from "./envoi-argent";
 import { enregistrerReprise, PREFIXE_PALIER_REPRISE } from "./resiliation";
+import { MESSAGE_VAUT_ECHANGE, presentationNeeDUneAcceptation } from "./offre-acceptee";
 import { signalerErreurReseau } from "./signaler";
 
 export const FAITS_MIN = 10;
@@ -326,6 +327,9 @@ export async function constaterManquement(e: {
     select: { id: true, apporteurId: true, statut: true },
   });
   if (!p) return { ok: false, message: "Présentation introuvable." };
+  // Verdict G1 : aucun constat au titre de l'article 3.7 sur une réservation née de l'acceptation d'une offre.
+  if (await presentationNeeDUneAcceptation(p.id))
+    return { ok: false, message: MESSAGE_VAUT_ECHANGE };
   const deja = await prisma.activityLog.findFirst({
     where: { action: ACTION, targetType: "presentation_entreprise", targetId: p.id },
     select: { id: true },

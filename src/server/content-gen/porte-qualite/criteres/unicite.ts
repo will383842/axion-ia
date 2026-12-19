@@ -8,6 +8,20 @@
 import type { ReglagesPorte } from "../reglages";
 import type { ContenuPorte, ContextePorte, ResultatBrut } from "../types";
 
+/**
+ * Types de voisins dont le seuil n'est PAS calibré : ils ne déclenchent qu'une ALERTE, jamais un
+ * blocage ni une pénalité. Les questions de FAQ sont courtes, et le seuil 0,85 a été réglé sur des
+ * articles : tant qu'il n'est pas mesuré sur la FAQ, bloquer un brouillon sur une question serait
+ * un faux positif probable. À retirer d'ici une fois calibré (décision de Will).
+ */
+export const TYPES_VOISINS_EN_ALERTE_SEULE: ReadonlyArray<string> = ["faq"];
+
+/**
+ * Identifiant du voisin factice posé quand la FAQ n'a pas pu être comparée (lecture, lot Voyage ou
+ * plafond d'embeddings en échec). Partagé avec `porte-qualite-contexte-reel-io.ts`.
+ */
+export const ID_FAQ_NON_COMPAREE = "FAQ non comparée";
+
 const fmt = (n: number) => n.toFixed(3).replace(".", ",");
 
 export function evaluerB06(_c: ContenuPorte, x: ContextePorte, r: ReglagesPorte): ResultatBrut {
@@ -40,22 +54,32 @@ export function evaluerB06(_c: ContenuPorte, x: ContextePorte, r: ReglagesPorte)
       preuves: illisibles.map((v) => `${v.type} ${v.id}`),
     };
   }
-  if (src.valeur.length === 0) return { statut: "ok", raison: null, preuves: [] };
-  const tries = [...src.valeur].sort((a, b) => b.cosinus - a.cosinus);
-  const premier = tries[0]!;
+  // Le voisin factice « FAQ non comparée » n'est pas un contenu : il ne compte ni dans le tri ni
+  // dans les seuils, mais sa ligne est TOUJOURS ajoutée aux preuves (jamais masquée derrière le
+  // premier voisin).
+  const nonComparee = src.valeur.some((v) => v.type === "faq" && v.id === ID_FAQ_NON_COMPAREE);
+  const noteFaq = nonComparee
+    ? [`FAQ non comparée : comparaison indisponible (alerte seulement, articles et file comparés)`]
+    : [];
+  const reels = src.valeur.filter((v) => !(v.type === "faq" && v.id === ID_FAQ_NON_COMPAREE));
+  if (reels.length === 0) return { statut: "ok", raison: null, preuves: noteFaq };
+  const tries = [...reels].sort((a, b) => b.cosinus - a.cosinus);
+  const bloquants = tries.filter((v) => !TYPES_VOISINS_EN_ALERTE_SEULE.includes(v.type));
+  const premier = bloquants[0] ?? tries[0]!;
   const ligne = (v: (typeof tries)[number]) =>
     `${v.type} ${v.url ?? v.id} (${v.etat === "en_file" ? "en file" : "publié"}) : ${fmt(v.cosinus)}`;
-  if (premier.cosinus >= r.cosinusBloque) {
+  if (bloquants.length > 0 && premier.cosinus >= r.cosinusBloque) {
     return {
       statut: "echec",
       raison: `Trop proche d'un contenu existant (cosinus ${fmt(premier.cosinus)}, seuil ${fmt(r.cosinusBloque)}) : fusion, mise à jour ou abandon.`,
       preuves: tries
         .filter((v) => v.cosinus >= r.cosinusBloque)
         .slice(0, 5)
-        .map(ligne),
+        .map(ligne)
+        .concat(noteFaq),
     };
   }
-  if (premier.cosinus >= r.cosinusAlerte) {
+  if (tries[0]!.cosinus >= r.cosinusAlerte) {
     return {
       statut: "ok",
       raison: null,
@@ -65,8 +89,9 @@ export function evaluerB06(_c: ContenuPorte, x: ContextePorte, r: ReglagesPorte)
           .filter((v) => v.cosinus >= r.cosinusAlerte)
           .slice(0, 5)
           .map(ligne),
+        ...noteFaq,
       ],
     };
   }
-  return { statut: "ok", raison: null, preuves: [ligne(premier)] };
+  return { statut: "ok", raison: null, preuves: [ligne(premier), ...noteFaq] };
 }

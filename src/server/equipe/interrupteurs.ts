@@ -71,14 +71,12 @@ export const CLES_EQUIPE = {
   affectationAutoPage: "equipe.affectation_auto_page",
   /** Suivi des demandes de page par la personne (geste, choix, note, rappel prévu). Éteint par défaut. */
   suiviDemandePage: "equipe.suivi_demande_page",
-  /** Demandes de clients : régime « garde » (heure limite pour rappeler le client, reprise, blocage). Éteint par défaut. */
+  /** Demandes de clients : offre de priorité (« Je prends cette demande » avant une heure limite). Éteint par défaut. */
   gardeDemandes: "equipe.garde_demandes",
-  /** Demandes de clients : e-mail témoin et choix du créneau envoyés au client. Éteint par défaut. */
-  gardeTemoinClient: "equipe.garde_temoin_client",
-  /** Demandes de clients : l'apporteur déclare ses jours d'absence. Éteint par défaut. */
-  indisponibilites: "equipe.indisponibilites",
   /** « Ma page » : droit d'accès du collaborateur sur les demandes de contact (liste, export, demande d'effacement = mise à l'écart). Éteint par défaut. */
   accesDemandesContact: "equipe.acces_demandes_contact",
+  /** Mention « Vient de rejoindre Axion-IA.com » (60 jours après la contresignature) sur les cartes et la page. Éteint par défaut. */
+  nouvelArrivant: "equipe.nouvel_arrivant",
 } as const;
 
 export type CleEquipe = (typeof CLES_EQUIPE)[keyof typeof CLES_EQUIPE];
@@ -347,6 +345,12 @@ export const LIBELLES_INTERRUPTEURS: Record<
   CleEquipe,
   { nom: string; allume: string; eteint: string }
 > = {
+  [CLES_EQUIPE.nouvelArrivant]: {
+    nom: "Mention « Vient de rejoindre Axion-IA.com »",
+    allume:
+      "point framboise et mention sur les cartes, la liste, la légende et la page de la personne, 60 jours après la contresignature",
+    eteint: "aucune mention, cartes et pages inchangées",
+  },
   [CLES_EQUIPE.accordProvisoireSignature]: {
     nom: "Page provisoire : case à la signature",
     allume:
@@ -377,21 +381,10 @@ export const LIBELLES_INTERRUPTEURS: Record<
     eteint: "aucun suivi : rien n'est demandé à la personne",
   },
   [CLES_EQUIPE.gardeDemandes]: {
-    nom: "Demandes de clients : régime garde",
+    nom: "Demandes de clients : offre de priorité",
     allume:
-      "une demande reçue par la page d'une personne lui est gardée jusqu'à une heure limite pour rappeler le client ; passé ce délai sans clic, la demande revient à Axion-IA.com",
-    eteint: "aucune garde : comportement actuel, aucune heure limite posée",
-  },
-  [CLES_EQUIPE.gardeTemoinClient]: {
-    nom: "Demandes de clients : e-mail témoin au client",
-    allume: "le client reçoit un e-mail qui confirme le rappel et lui laisse choisir un créneau",
-    eteint: "aucun e-mail n'est envoyé au client au titre de la garde",
-  },
-  [CLES_EQUIPE.indisponibilites]: {
-    nom: "Demandes de clients : jours d'absence",
-    allume:
-      "la personne déclare ses jours d'absence ; une demande reçue pendant l'absence revient à Axion-IA.com",
-    eteint: "aucune absence déclarable, aucune absence prise en compte",
+      "une demande reçue par la page d'une personne lui est proposée jusqu'à une heure limite ; elle peut la prendre en un clic, sinon, une fois l'heure limite passée, Axion-IA.com s'en occupe",
+    eteint: "aucune offre : comportement actuel, aucune heure limite posée",
   },
   [CLES_EQUIPE.accesDemandesContact]: {
     nom: "Ma page : accès du collaborateur à ses demandes de contact",
@@ -571,9 +564,9 @@ export const LIBELLES_INTERRUPTEURS: Record<
       "aucune tâche, aucun appel ; le bloc de console dit « Examen avant mise en ligne : éteint » ; « Valider et mettre en ligne » marche comme avant",
   },
   [CLES_EQUIPE.fenetreRappel]: {
-    nom: "Fenêtre de 4 heures pour rappeler le client",
+    nom: "Ancien régime : fenêtre de rappel (remplacé par l'offre de priorité)",
     allume:
-      "la fenêtre de 4 heures ouvrées est posée à l'envoi de l'e-mail #7 ; la rubrique « Demandes reçues » montre le compte à rebours et le bouton « J'ai rappelé le client » ; à l'échéance Axion-IA.com reprend la main ; file et pastille de la console",
+      "la fenêtre de l'ancien régime est posée à l'envoi de l'e-mail #7 ; la rubrique « Demandes reçues » montre le compte à rebours et le bouton « J'ai rappelé le client » ; à l'échéance Axion-IA.com reprend la main ; file et pastille de la console",
     eteint:
       "aucune fenêtre posée, aucune phrase ajoutée à l'e-mail #7, ni bouton, ni passage de reprise ; la pastille et les textes client restent ceux d'avant",
   },

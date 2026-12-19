@@ -28,6 +28,7 @@ import {
 } from "../../providers/blog-claude";
 import { solderReservation } from "../../providers/blog-claude-ledger";
 import type { GenerationRequest } from "../../providers/IProvider";
+import { verifierPlafondJob } from "../../providers/plafond-job";
 import {
   appelerMessagesApi,
   FactCheckClaudeError,
@@ -155,6 +156,9 @@ export function creerAppelModeleChaine(
     const solder = deps.solder ?? solderReservation;
     const appeler = deps.appeler ?? appelerMessagesApi;
     const outils = enOutils(requete);
+
+    // Annulation / plafond du job : la chaîne contourne le routeur, la garde du job est attendue ici.
+    await verifierPlafondJob(jobId);
 
     // 2. Réservation AVANT l'appel : une réservation refusée lève, l'API n'est pas atteinte.
     const accord = await reserver(

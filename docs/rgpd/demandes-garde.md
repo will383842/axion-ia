@@ -27,3 +27,7 @@
 
 - Notice d'information : texte en brouillon dans `demandes-garde-notice-brouillon.md` (C8), à valider par Will, l'avocat et la DPO avant tout branchement.
 - Ajouter ce traitement au registre importé de la console (`conformite-rgpd`, `registre-pdf`) à la prochaine importation.
+
+## Interrupteur éteint après une offre
+
+Si `equipe.garde_demandes` est éteint après la pose d'une offre, `passerGardes` et `passerOrphelines` s'arrêtent : une demande orpheline reste masquée dans l'espace mais n'est pas reprise tant que l'interrupteur reste éteint. À rallumer, ou à reprendre à la main.

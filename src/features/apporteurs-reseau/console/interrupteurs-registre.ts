@@ -9,7 +9,13 @@
  * Les textes « ce que ça change » des `equipe.*` viennent de `LIBELLES_INTERRUPTEURS` (une seule source).
  * Pur : aucun accès base, aucun import Next.
  */
-import { CLES_EQUIPE, type CleEquipe } from "@/server/equipe/interrupteurs";
+import {
+  CLES_EQUIPE,
+  CLE_AUTORISES_FORCAGE,
+  REGLAGES_EQUIPE,
+  type CleEquipe,
+  type CleReglageEquipe,
+} from "@/server/equipe/interrupteurs";
 
 /** Ce que l'interrupteur touche, quand c'est sensible. */
 export type NatureRisque = "argent" | "envois";
@@ -31,10 +37,109 @@ export const RISQUES_EQUIPE: Readonly<Partial<Record<CleEquipe, NatureRisque>>> 
   [CLES_EQUIPE.invitationGroupee]: "envois",
   [CLES_EQUIPE.informerCollaborateur]: "envois",
   [CLES_EQUIPE.relancesEntreprise]: "envois",
-  [CLES_EQUIPE.gardeTemoinClient]: "envois",
   [CLES_EQUIPE.gardeDemandes]: "envois",
   [CLES_EQUIPE.fenetreRappel]: "envois",
 };
+
+/** Thèmes de l'écran : l'ordre du tableau est l'ordre d'affichage. */
+export const THEMES_EQUIPE = [
+  { id: "pages", titre: "Pages publiques" },
+  { id: "redaction", titre: "Rédaction et contrôles" },
+  { id: "provisoire", titre: "Page provisoire" },
+  { id: "demandes", titre: "Demandes de clients" },
+  { id: "envois", titre: "Invitations et supports" },
+  { id: "moteurs", titre: "Moteurs et Studio" },
+] as const;
+
+export type ThemeEquipe = (typeof THEMES_EQUIPE)[number]["id"];
+
+const C = CLES_EQUIPE;
+
+/** Thème de chaque interrupteur `equipe.*` : `Record` complet, une clé oubliée ne compile pas. */
+export const THEME_EQUIPE: Readonly<Record<CleEquipe, ThemeEquipe>> = {
+  [C.maPageV2]: "pages",
+  [C.pageFondateurV2]: "pages",
+  [C.hubsParType]: "pages",
+  [C.pageRejoindre]: "pages",
+  [C.miniFicheCarte]: "pages",
+  [C.blocRegions]: "pages",
+  [C.chiffresPage]: "pages",
+  [C.nouvelArrivant]: "pages",
+  [C.contactPage]: "pages",
+  [C.logoPhoto]: "pages",
+  [C.photoAuto]: "pages",
+  [C.redactionAuto]: "redaction",
+  [C.redactionChoix]: "redaction",
+  [C.redactionV3]: "redaction",
+  [C.preparationAuto]: "redaction",
+  [C.analyseLocale]: "redaction",
+  [C.antiDoublon]: "redaction",
+  [C.antiDoublonActif]: "redaction",
+  [C.examenPages]: "redaction",
+  [C.controleApresPublication]: "redaction",
+  [C.modificationPage]: "redaction",
+  [C.accordV3]: "redaction",
+  [C.accordProvisoireSignature]: "provisoire",
+  [C.pageProvisoire]: "provisoire",
+  [C.provisoireSurCarte]: "provisoire",
+  [C.informerCollaborateur]: "demandes",
+  [C.relancesEntreprise]: "demandes",
+  [C.affectationForcee]: "demandes",
+  [C.affectationAutoPage]: "demandes",
+  [C.suiviDemandePage]: "demandes",
+  [C.gardeDemandes]: "demandes",
+  [C.accesDemandesContact]: "demandes",
+  [C.fenetreRappel]: "demandes",
+  [C.fenetreDeclarationPage]: "demandes",
+  [C.invitationAuto]: "envois",
+  [C.rappels]: "envois",
+  [C.invitationGroupee]: "envois",
+  [C.visioRattachee]: "envois",
+  [C.kitGoogleFicheOfficielle]: "envois",
+  [C.afficheJourneeIaApporteur]: "envois",
+  [C.signalementMoteurs]: "moteurs",
+  [C.llmsCollaborateurs]: "moteurs",
+  [C.listePourStudio]: "moteurs",
+  [C.etatPostsStudio]: "moteurs",
+};
+
+/**
+ * Interrupteurs sans lecteur dans le code : les allumer ne change rien aujourd'hui (audit du 18/12/2026).
+ * À retirer d'ici dès qu'un lecteur est branché.
+ */
+export const NON_BRANCHES: ReadonlySet<CleEquipe> = new Set<CleEquipe>([
+  C.antiDoublonActif,
+  C.modificationPage,
+  C.suiviDemandePage,
+  C.accordV3,
+  C.affectationAutoPage,
+]);
+
+/** Sous-réglages (hors liste fermée), lus seulement : le parent doit être allumé pour qu'ils comptent. */
+export const SOUS_REGLAGES: readonly {
+  cle: CleReglageEquipe;
+  libelle: string;
+  parent: CleEquipe;
+}[] = [
+  {
+    cle: REGLAGES_EQUIPE.examenPagesVision,
+    libelle: "Examen des pages : regard sur la photo",
+    parent: C.examenPages,
+  },
+  {
+    cle: REGLAGES_EQUIPE.examenPagesRelectureEcriture,
+    libelle: "Examen des pages : seconde relecture du texte",
+    parent: C.examenPages,
+  },
+  {
+    cle: REGLAGES_EQUIPE.photoAutoVision,
+    libelle: "Photo automatique : regard sur la photo",
+    parent: C.photoAuto,
+  },
+];
+
+/** Clé de la liste des comptes autorisés à forcer une mise en ligne (affichée en lecture). */
+export const CLE_LISTE_FORCAGE = CLE_AUTORISES_FORCAGE;
 
 export interface VariableApporteur {
   nom: string;

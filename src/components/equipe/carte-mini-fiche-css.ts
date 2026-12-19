@@ -20,6 +20,7 @@ export const CSS_MINI_FICHE = `.carte-mini-fiche__calque {
 }
 
 .carte-mini-fiche__cible {
+  position: relative;
   display: flex;
   width: 44px;
   height: 44px;
