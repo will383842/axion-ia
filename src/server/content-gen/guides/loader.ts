@@ -18,6 +18,7 @@
 
 import type { Locale } from "@/i18n/routing";
 import { prisma } from "@/lib/prisma";
+import { altFrOuNull } from "@/lib/image-alt-fr";
 import { tierEffectifArticle } from "@/lib/seo/indexabilite-article";
 import { parseFaqItems, type FaqItem } from "@/server/content-gen/shared/faq-items";
 
@@ -187,7 +188,7 @@ export async function loadGuideForView(
     })),
     // Chantier templates 2026-06-21 — héros Unsplash (avant : aucune image).
     featuredImage: translation.article.featuredImage ?? null,
-    featuredImageAlt: translation.article.featuredImageAltFr ?? null,
+    featuredImageAlt: altFrOuNull(translation.article.featuredImageAltFr, translation.title),
     photographerName: translation.article.featuredImagePhotographerName ?? null,
     photographerUrl: translation.article.featuredImagePhotographerUrl ?? null,
     // Chantier templates 2026-06-21 — point clé + citation expert (si remplis).
@@ -264,7 +265,7 @@ export async function loadGuidesIndexForView(
         updatedAt: t.updatedAt,
         readingTimeMinutes: estimateReadingTime(bodyForReadingTime),
         featuredImage: a.featuredImage ?? null,
-        featuredImageAlt: a.featuredImageAltFr ?? null,
+        featuredImageAlt: altFrOuNull(a.featuredImageAltFr, t.title),
       });
     }
     return views;

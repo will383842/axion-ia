@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { altFrOuNull } from "@/lib/image-alt-fr";
 
 /** Nombre de brèves listées : celui de l'ancienne page (aucune brève ne perd son lien depuis le hub). */
 export const HUB_TAKE = 48;
@@ -49,7 +50,7 @@ export async function brevesPubliees(): Promise<BreveListee[]> {
           publishedAt: r.publishedAt,
           readingTime: r.readingTime,
           featuredImage: r.featuredImage,
-          featuredImageAlt: r.featuredImageAltFr,
+          featuredImageAlt: altFrOuNull(r.featuredImageAltFr, t.title),
           newsCategory: r.newsCategory,
           categorySlug: r.category?.slug ?? null,
           sourceName: r.newsSourceName,
