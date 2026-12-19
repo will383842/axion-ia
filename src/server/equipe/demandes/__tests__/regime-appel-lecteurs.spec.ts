@@ -335,6 +335,30 @@ describe("relances (4)", () => {
     const r = await passerRelancesDemandesPages(NOW, dbRel());
     expect(r.arretees).toBe(1);
   });
+  it("offre ou option ouverte mais jointe par l'équipe : arrêt « joint » posé tout de suite", async () => {
+    h.lignes = [
+      demande({
+        regime: "appel_v4",
+        appelEtat: "option",
+        appelJusquAt: paris("2026-12-17T10:00"),
+        rappelAxionIssue: "joint",
+      }),
+    ];
+    const r = await passerRelancesDemandesPages(NOW, dbRel());
+    expect(r.arretees).toBe(1);
+    expect(h.maj.mock.calls[0]?.[0]?.data?.relancesMotif).toBe("joint");
+  });
+  it("offre ou option ouverte mais « pas joint » : la relance J+2 part (ordre d'etatRappel)", async () => {
+    h.lignes = [
+      demande({
+        regime: "appel_v4",
+        gardeJusquAt: paris("2026-12-17T10:00"),
+        rappelAxionIssue: "pas_joint",
+      }),
+    ];
+    const r = await passerRelancesDemandesPages(NOW, dbRel());
+    expect(r.envoyees).toBe(1);
+  });
   it("sans régime : comportement inchangé (relance J+2 envoyée)", async () => {
     h.lignes = [demande({ rappelAxionIssue: "pas_joint" })];
     const r = await passerRelancesDemandesPages(NOW, dbRel());

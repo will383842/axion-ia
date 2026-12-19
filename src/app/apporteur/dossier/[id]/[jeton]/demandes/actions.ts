@@ -142,7 +142,8 @@ export async function indiquerEssaiPersonneAction(fd: FormData): Promise<Resulta
       },
       select: { id: true, memberId: true, regime: true },
     });
-    if (!ligne || ligne.regime === REGIME_GARDE) return refus(T.refus);
+    // Tout régime non vide (garde_v3, appel_v4, inconnu) : refus, comme « J'ai parlé ».
+    if (!ligne || ligne.regime) return refus(T.refus);
     if (!(await interrupteurEquipeActif(CLES_EQUIPE.fenetreRappel))) return refus(T.nonDisponible);
 
     const doublon = await prisma.teamMemberEvent.findFirst({

@@ -55,6 +55,9 @@ const ligne = (p: Record<string, unknown>) => ({
   regime: null,
   rappelPersonneIssue: null,
   appelPrisAt: null,
+  appelJusquAt: null,
+  appelEtat: null,
+  gardeJusquAt: null,
   ...p,
 });
 const champs = async () => {
@@ -94,5 +97,28 @@ describe("lecture de l'espace : masque par régime", () => {
     expect(await champs()).toEqual(CACHE);
     const [d] = await lireDemandesPourEspace("a1", NOW);
     expect(JSON.stringify(d)).not.toContain("camille@exemple.invalid");
+  });
+});
+
+describe("lecture de l'espace : la ligne porte le régime appel", () => {
+  it("régime et dates rendus tels quels à etatRappel", async () => {
+    const JUSQU = new Date("2026-12-18T14:00:00Z");
+    h.lignes = [
+      ligne({
+        regime: "appel_v4",
+        appelPrisAt: PRIS,
+        appelJusquAt: JUSQU,
+        appelEtat: "option",
+        gardeJusquAt: JUSQU,
+      }),
+    ];
+    const [d] = await lireDemandesPourEspace("a1", NOW);
+    expect(d!.ligne).toMatchObject({
+      regime: "appel_v4",
+      appelPrisAt: PRIS,
+      appelJusquAt: JUSQU,
+      appelEtat: "option",
+      gardeJusquAt: JUSQU,
+    });
   });
 });

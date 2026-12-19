@@ -107,6 +107,14 @@ describe("« Reprendre la main » et second rappel [DEM-1i]", () => {
     expect((await reprendreLaMainDemande(ID, NOW)).ok).toBe(false);
     expect(h.updateMany).not.toHaveBeenCalled();
   });
+  it.each(["appel_v4", "regime_futur"])(
+    "régime %s : refusé nettement, même avec une fenêtre en cours, aucune écriture",
+    async (regime) => {
+      h.find.mockResolvedValue({ memberId: "m1", fenetreRappelFinAt: FUTUR, regime });
+      expect((await reprendreLaMainDemande(ID, NOW)).ok).toBe(false);
+      expect(h.updateMany).not.toHaveBeenCalled();
+    },
+  );
   it("refusé quand l'écriture ne change aucune ligne (déjà reprise ou rappelée)", async () => {
     h.find.mockResolvedValue({ memberId: "m1", fenetreRappelFinAt: FUTUR });
     h.updateMany.mockResolvedValue({ count: 0 });

@@ -56,10 +56,13 @@ function offreOuOptionOuverte(
     gardeJusquAt?: Date | null;
     repriseAt?: Date | null;
     rappelPersonneAt?: Date | null;
+    rappelAxionIssue?: string | null;
   },
   maintenant: Date,
 ): boolean {
-  if (d.regime !== "appel_v4" || d.repriseAt || d.rappelPersonneAt) return false;
+  // Même ordre qu'etatRappel : fin de la demande, reprise, contact de la personne ou issue de l'équipe (joint, pas joint) passent avant.
+  if (d.regime !== "appel_v4" || d.repriseAt || d.rappelPersonneAt || d.rappelAxionIssue)
+    return false;
   const t = maintenant.getTime();
   if (d.appelEtat === "option" || d.appelEtat === "essai") {
     return !!d.appelJusquAt && t < d.appelJusquAt.getTime();

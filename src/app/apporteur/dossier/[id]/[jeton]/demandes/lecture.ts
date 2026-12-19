@@ -93,6 +93,9 @@ export async function lireDemandesPourEspace(
       regime: true,
       rappelPersonneIssue: true,
       appelPrisAt: true,
+      appelJusquAt: true,
+      appelEtat: true,
+      gardeJusquAt: true,
     },
   });
   if (lignes.length === 0) return [];
@@ -195,6 +198,11 @@ export async function lireDemandesPourEspace(
         relancesMotif: l.relancesMotif,
         calendlyEventId: l.calendlyEventId,
         issue: l.issue,
+        regime: l.regime,
+        appelPrisAt: l.appelPrisAt,
+        appelJusquAt: l.appelJusquAt,
+        appelEtat: l.appelEtat,
+        gardeJusquAt: l.gardeJusquAt,
       },
       emailNonRemis: nonRemis.has(`${JOB_ID_DEMANDE_VIA_PAGE}${l.id}`),
       entreprise: masque || !s ? null : chaine(s.companyName),

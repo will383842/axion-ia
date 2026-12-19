@@ -7,6 +7,7 @@ const h = vi.hoisted(() => ({
   trouve: vi.fn(),
   maj: vi.fn(),
   clic: vi.fn(),
+  essai: vi.fn(),
 }));
 
 vi.mock("server-only", () => ({}));
@@ -26,11 +27,11 @@ vi.mock("@/server/equipe/demandes/garde-clic", () => ({ enregistrerClicGarde: h.
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     teamMemberDemande: { findFirst: h.trouve, updateMany: h.maj },
-    teamMemberEvent: { create: vi.fn() },
+    teamMemberEvent: { create: h.essai, findFirst: async () => null },
   },
 }));
 
-import { indiquerRappelPersonneAction } from "../actions";
+import { indiquerEssaiPersonneAction, indiquerRappelPersonneAction } from "../actions";
 
 const APPORTEUR = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
 const DEMANDE = "11111111-1111-4111-8111-111111111111";
@@ -67,5 +68,22 @@ describe("indiquerRappelPersonneAction : régimes", () => {
     expect(await indiquerRappelPersonneAction(fd())).toEqual({ ok: true });
     expect(h.clic).toHaveBeenCalledTimes(1);
     expect(h.maj).not.toHaveBeenCalled();
+  });
+});
+
+describe("indiquerEssaiPersonneAction : régimes", () => {
+  it.each(["garde_v3", "appel_v4", "regime_futur"])(
+    "régime %s : refusé, aucune trace d'essai",
+    async (regime) => {
+      h.trouve.mockResolvedValue({ id: DEMANDE, memberId: "m", regime });
+      const r = await indiquerEssaiPersonneAction(fd());
+      expect(r.ok).toBe(false);
+      expect(h.essai).not.toHaveBeenCalled();
+    },
+  );
+  it("sans régime : écrit comme avant", async () => {
+    h.trouve.mockResolvedValue({ id: DEMANDE, memberId: "m", regime: null });
+    expect(await indiquerEssaiPersonneAction(fd())).toEqual({ ok: true });
+    expect(h.essai).toHaveBeenCalledTimes(1);
   });
 });
