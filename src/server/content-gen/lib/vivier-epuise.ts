@@ -52,3 +52,36 @@ export async function evaluerVivierEpuise(e: EntreeVivier): Promise<"arreter" | 
   await e.sondeBase();
   return "arreter";
 }
+
+/**
+ * F120 — l'orchestrateur ne recrée plus de `blog_article` pour une campagne dont le vivier
+ * a déjà été constaté vide aujourd'hui (jour de Paris) : ces jobs seraient annulés aussitôt.
+ */
+export const TYPE_BLOQUE_PAR_VIVIER_VIDE = "blog_article";
+
+/** Filtre de lecture : un job de la campagne annulé pour vivier épuisé depuis le début du jour. */
+export function filtreVivierVideAujourdhui(campaignId: string, debutJour: Date) {
+  return {
+    campaignId,
+    contentType: TYPE_BLOQUE_PAR_VIVIER_VIDE,
+    status: "cancelled",
+    errorMessage: MESSAGE_VIVIER_EPUISE,
+    createdAt: { gte: debutJour },
+  } as const;
+}
+
+/** Vrai si ce type ne doit pas être enfilé (vivier vide constaté aujourd'hui). */
+export function typeBloqueParVivierVide(contentType: string, vivierVide: boolean): boolean {
+  return vivierVide && contentType === TYPE_BLOQUE_PAR_VIVIER_VIDE;
+}
+
+/** Retire le type bloqué des poids ; les autres gardent leurs poids entre eux. */
+export function sansTypeBloque<T extends string>(
+  poids: Record<T, number>,
+  vivierVide: boolean,
+): Record<T, number> {
+  if (!vivierVide) return poids;
+  const reste = { ...poids };
+  delete (reste as Record<string, number>)[TYPE_BLOQUE_PAR_VIVIER_VIDE];
+  return reste;
+}

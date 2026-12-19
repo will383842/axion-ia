@@ -157,3 +157,13 @@ export function causeUnicite(err: unknown): CauseUnicite | null {
     return "option_occupee";
   return null;
 }
+
+/**
+ * Filtre `where` : la ligne n'est PAS du régime appel_v4. À répandre (`...HORS_REGIME_APPEL`) dans tout écrivain de
+ * `repriseAt` qui ne gère pas l'option d'appel : sinon une reprise écrite sur une ligne en `option`/`essai` laisserait
+ * l'index unique partiel garder la place pour toujours. Écrit en `OR` : `NOT regime = 'appel_v4'` exclurait aussi les
+ * lignes sans régime (NULL).
+ */
+export const HORS_REGIME_APPEL: { AND: Prisma.TeamMemberDemandeWhereInput[] } = {
+  AND: [{ OR: [{ regime: null }, { regime: { not: REGIME_APPEL_V4 } }] }],
+};

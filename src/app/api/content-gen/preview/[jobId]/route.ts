@@ -11,6 +11,7 @@
  * X-Frame-Options: SAMEORIGIN pour autoriser l'iframe depuis admin.
  */
 
+import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
 import type { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { collapsePriceProseDuplicates, resolvePriceTokens } from "@/content/pricing-tokens";
@@ -58,7 +59,7 @@ export async function GET(
   const bodyHtmlRaw = avecPrix(typeof output.bodyHtml === "string" ? output.bodyHtml : "");
   // Sanitize côté serveur AVANT rendu (même pipeline que publish — anti XSS
   // si un futur change introduit un HTML non-purgé).
-  const bodyHtml = sanitizeContentGenHtml(bodyHtmlRaw);
+  const bodyHtml = sansDocumentsInternes(sanitizeContentGenHtml(bodyHtmlRaw));
 
   const html = `<!doctype html>
 <html lang="fr">
