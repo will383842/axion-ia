@@ -96,7 +96,7 @@ describe("[DEM-1e] textes mot pour mot", () => {
       "Quand une entreprise écrit depuis votre page, sa demande arrive ici et vous recevez un e-mail.",
     );
     expect(t).toContain(
-      "Si vous le souhaitez, vous pouvez rappeler le client vous-même avant l'heure limite indiquée sur chaque demande. Ensuite, Axion-IA.com le rappelle.",
+      "L'heure indiquée sur chaque demande est l'heure limite. Après, Axion-IA.com s'en occupe.",
     );
     expect(t).toContain("C'est une possibilité, pas une obligation : rien ne vous est demandé.");
   });

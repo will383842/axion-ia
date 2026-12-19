@@ -714,7 +714,7 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   "garde-collaborateur-reprise": {
     categorie: "recrutement",
     quand:
-      "Fin d'une offre non acceptée : Axion-IA.com s'en occupe, prise en charge de la règle commune de l'article 3.5, pas une pénalité — non émis par le passage actuel, rien ne part",
+      "Heure limite passée sans clic : Axion-IA.com s'en occupe, pas une pénalité — non émis par le passage actuel, rien ne part",
     destinataire: "le collaborateur concerné",
     // Le scan de `catalogue.spec.ts` voit le nom dans `envois.ts` (liste des gabarits) : même convention que ci-dessus.
     source: "features/apporteurs-reseau/envois.ts",

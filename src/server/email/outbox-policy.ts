@@ -252,7 +252,7 @@ export const LIBELLE_TEMPLATE_EMAIL: Record<string, string> = {
   "apporteur-demande-via-page": "Apporteur : une entreprise a écrit depuis sa page",
   "garde-collaborateur-arrivee": "Apporteur : offre de priorité ouverte jusqu'à l'heure limite",
   "garde-collaborateur-rappel": "Apporteur : rappel une heure avant l'heure limite",
-  "garde-collaborateur-reprise": "Apporteur : offre caduque, Axion-IA.com prend le relais",
+  "garde-collaborateur-reprise": "Apporteur : heure limite passée, Axion-IA.com prend le relais",
   "garde-collaborateur-creneau": "Apporteur : le client a choisi un moment de rappel",
   "garde-collaborateur-derogation": "Apporteur : entreprise de nouveau réservée (dérogation)",
   "garde-collaborateur-annulee": "Apporteur : réservation annulée (déclaration inexacte)",
