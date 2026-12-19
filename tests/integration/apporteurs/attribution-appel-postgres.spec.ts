@@ -164,6 +164,7 @@ describe.skipIf(!jetable)("attribution d'une demande appel_v4 sur Postgres réel
     appelContactId?: string | null;
     repriseAt?: Date | null;
     gardeJusquAt?: Date | null;
+    promesseClientAt?: Date | null;
   }) {
     const submissionId = randomUUID();
     ids.submissions.push(submissionId);
@@ -195,6 +196,7 @@ describe.skipIf(!jetable)("attribution d'une demande appel_v4 sur Postgres réel
         appelContactId: d.appelContactId ?? null,
         repriseAt: d.repriseAt ?? null,
         gardeJusquAt: d.gardeJusquAt ?? null,
+        promesseClientAt: d.promesseClientAt ?? null,
       },
     });
     return id;
@@ -1155,6 +1157,123 @@ describe.skipIf(!jetable)("attribution d'une demande appel_v4 sur Postgres réel
       });
       expect(r).toBe("ok");
       expect(essais).toBe(3);
+    });
+  });
+
+  describe("proposition et priorités d'un AUTRE apporteur", () => {
+    it("PROPOSITION faite à un autre (offre pas encore prise) : refus jusqu'à son heure limite, sans nommer personne", async () => {
+      const { siren, siret } = nouveauSiret();
+      const page = await apporteur({ prenom: "Marion" });
+      const cible = await apporteur();
+      const d = await demande({
+        apporteurId: page,
+        siren,
+        siret,
+        gardeJusquAt: DANS_2H(),
+        promesseClientAt: DANS_2H(),
+      });
+      // Depuis la demande, et sans demande liée (l'offre du périmètre est cherchée).
+      for (const e of [
+        { demandeId: d },
+        { personneNom: "Camille Essai", personneEmail: "c@societe-demo.test" },
+      ]) {
+        const r = await attribuer({ apporteurId: cible, siret, ...e });
+        expect(r).toMatchObject({ ok: false, code: "option_autre_en_cours" });
+        expect((r as { message: string }).message).toMatch(RE_REFUS_OPTION);
+        expect((r as { message: string }).message).not.toContain("Marion");
+      }
+      expect((await ligne(d)).repriseAt).toBeNull();
+      expect(await presentations(siren)).toHaveLength(0);
+      // Le titulaire de la proposition lui-même : pas de refus pour cette raison.
+      expect(await attribuer({ apporteurId: page, siret, demandeId: d })).toMatchObject({
+        ok: true,
+      });
+    });
+
+    it("le refus n'empêche pas un autre apporteur de DÉCLARER : sa déclaration clôt la proposition", async () => {
+      const { siren, siret } = nouveauSiret();
+      const page = await apporteur();
+      const declarant = await apporteur();
+      const d = await demande({
+        apporteurId: page,
+        siren,
+        siret,
+        gardeJusquAt: DANS_2H(),
+        promesseClientAt: DANS_2H(),
+      });
+      expect(await attribuer({ apporteurId: declarant, siret, demandeId: d })).toMatchObject({
+        ok: false,
+        code: "option_autre_en_cours",
+      });
+      const p = await import("@/features/apporteurs-reseau/presentations");
+      const r = await p.creerPresentation({
+        apporteurId: declarant,
+        siret,
+        denomination: "Atelier Démo",
+        personneNom: "Camille Essai",
+        personneEmail: "c@societe-demo.test",
+      } as never);
+      expect(r.ok).toBe(true);
+      const l = await ligne(d);
+      expect(l.appelEtat).toBe("close_autre");
+      expect(l.repriseMotif).toBe("autre_declaration");
+    });
+
+    it("priorité de 30 jours d'un autre (réservation terminée, repos) : refus", async () => {
+      const { siren, siret } = nouveauSiret();
+      const autre = await apporteur();
+      const cible = await apporteur();
+      const pr = await prisma.presentationEntreprise.create({
+        data: {
+          apporteurId: autre,
+          siren,
+          statut: "terminee",
+          denomination: "Atelier Démo",
+          personneNom: "x",
+          personneEmail: "x",
+          recueAt: new Date(Date.now() - 70 * 86_400_000),
+        },
+        select: { id: true },
+      });
+      await prisma.presentationEtablissement.create({
+        data: { presentationId: pr.id, siret, entreprise: false },
+      });
+      await prisma.presentationReservation.create({
+        data: {
+          presentationId: pr.id,
+          regle: "rendez_vous",
+          reserveeJusquAt: new Date(Date.now() - 10 * 86_400_000),
+          echueAt: new Date(Date.now() - 10 * 86_400_000),
+        },
+      });
+      const d = await demande({ apporteurId: null, siren, siret });
+      const r = await attribuer({ apporteurId: cible, siret, demandeId: d });
+      expect(r).toMatchObject({ ok: false });
+      expect((await ligne(d)).appelEtat).toBeNull();
+      expect((await presentations(siren)).filter((x) => x.apporteurId === cible)).toHaveLength(0);
+    });
+
+    it("priorité de 15 jours d'un autre (premier rang de file d'attente informé) : refus", async () => {
+      const { siren, siret } = nouveauSiret();
+      const autre = await apporteur();
+      const cible = await apporteur();
+      await prisma.declarationEnAttente.create({
+        data: {
+          presentationId: randomUUID(),
+          apporteurId: autre,
+          siren,
+          siret,
+          cleFile: siret,
+          recueAt: new Date(Date.now() - 20 * 86_400_000),
+          statut: "informee",
+          informeeAt: new Date(Date.now() - 86_400_000),
+          fenetreFinAt: new Date(Date.now() + 14 * 86_400_000),
+        },
+      });
+      const d = await demande({ apporteurId: null, siren, siret });
+      const r = await attribuer({ apporteurId: cible, siret, demandeId: d });
+      expect(r).toMatchObject({ ok: false });
+      expect((await presentations(siren)).filter((x) => x.apporteurId === cible)).toHaveLength(0);
     });
   });
 });

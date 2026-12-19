@@ -13,6 +13,9 @@
  * Règles :
  *   · option ou essai d'un AUTRE apporteur, encore à l'heure : refus `option_autre_en_cours` jusqu'à son heure
  *     limite, jamais confirmable ; après l'heure limite, l'attribution redevient possible ;
+ *   · PROPOSITION faite à un AUTRE apporteur (offre pas encore prise, promesse client posée, heure limite à venir) :
+ *     même refus `option_autre_en_cours`, jusqu'à son heure limite ; les priorités de 30 jours (repos) et de 15 jours
+ *     (premier rang de file d'attente) d'un autre sont refusées par `affecterDeForce` avant ce contrôle ;
  *   · réservation d'un AUTRE (contact déjà noté) : refus `deja_suivie`, jamais confirmable ;
  *   · prise en charge par Axion-IA.com : terminée (`terminee_at`), sinon refus ;
  *   · option échue non balayée : fermée (`echue`, reprise `appel_echu`) avant d'attribuer ;
@@ -65,6 +68,8 @@ const SELECTION = {
   appelJusquAt: true,
   appelContactId: true,
   repriseAt: true,
+  gardeJusquAt: true,
+  promesseClientAt: true,
 } as const;
 
 export interface LigneAppel {
@@ -79,6 +84,10 @@ export interface LigneAppel {
   appelJusquAt: Date | null;
   appelContactId: string | null;
   repriseAt: Date | null;
+  /** Heure limite de la proposition (offre pas encore prise). Absente des fixtures d'avant : aucune proposition. */
+  gardeJusquAt?: Date | null;
+  /** Promesse faite au client : sans elle, la ligne n'a jamais été proposée (doublon). */
+  promesseClientAt?: Date | null;
 }
 
 /** Une écriture conditionnelle n'a rien pris : la transaction doit être annulée. */
@@ -173,6 +182,46 @@ export async function lireOptionsOuvertes(
     take: 100,
   });
   return lignes.filter((l) => dansUnPerimetre(perimetres, l));
+}
+
+/**
+ * Les PROPOSITIONS ouvertes du périmètre : offre `appel_v4` pas encore prise (état vide), promesse client posée, heure
+ * limite à venir, ni reprise ni contact. Jugées par établissement.
+ */
+async function lirePropositionsOuvertes(
+  tx: Pick<TxAppel, "teamMemberDemande">,
+  siren: string,
+  perimetres: Etablissement[],
+  maintenant: Date,
+): Promise<LigneAppel[]> {
+  const lignes = await tx.teamMemberDemande.findMany({
+    where: {
+      regime: REGIME_APPEL_V4,
+      appelEtat: null,
+      repriseAt: null,
+      appelContactId: null,
+      promesseClientAt: { not: null },
+      gardeJusquAt: { gt: maintenant },
+      siren,
+    },
+    select: SELECTION,
+    orderBy: { id: "asc" },
+    take: 100,
+  });
+  return lignes.filter((l) => dansUnPerimetre(perimetres, l));
+}
+
+/** Une proposition encore ouverte à `maintenant` (même définition que `lirePropositionsOuvertes`). */
+function propositionOuverte(l: LigneAppel, maintenant: Date): boolean {
+  return (
+    l.regime === REGIME_APPEL_V4 &&
+    l.appelEtat === null &&
+    l.repriseAt === null &&
+    l.appelContactId === null &&
+    !!l.promesseClientAt &&
+    !!l.gardeJusquAt &&
+    l.gardeJusquAt.getTime() > maintenant.getTime()
+  );
 }
 
 /** La ligne touche-t-elle l'un des périmètres ? */
@@ -288,8 +337,27 @@ export async function controlerAppel(
     !reservations.some((r) => r.id === ref.id)
   )
     reservations.push(ref);
+  // Proposition faite à un AUTRE apporteur (offre pas encore prise), encore à l'heure : REFUS jusqu'à son heure limite,
+  // jamais confirmable, même texte que l'option. La demande de référence elle-même compte (même SIREN).
+  const propositions = await lirePropositionsOuvertes(tx, e.siren, perimetres, e.maintenant);
+  if (
+    e.demande &&
+    referenceDuMemeSiren &&
+    propositionOuverte(e.demande, e.maintenant) &&
+    !propositions.some((x) => x.id === e.demande!.id)
+  )
+    propositions.push(e.demande);
+  const finPropositions = propositions
+    .filter((x) => x.apporteurId !== e.apporteurId && x.gardeJusquAt)
+    .map((x) => x.gardeJusquAt!.getTime());
+
   // Sans demande `appel_v4` liée, rien ne relève du régime : le chemin historique continue.
-  if (!e.demande && options.length === 0 && reservations.length === 0) {
+  if (
+    !e.demande &&
+    options.length === 0 &&
+    reservations.length === 0 &&
+    finPropositions.length === 0
+  ) {
     return {
       ok: true,
       reference: null,
@@ -303,10 +371,12 @@ export async function controlerAppel(
 
   // Option ou essai d'un AUTRE apporteur, encore à l'heure : REFUS jusqu'à l'heure limite, jamais confirmable. Le
   // message donne la plus tardive des heures limites : avant elle, un nouvel essai serait encore refusé.
-  const finEnCours = options
-    .filter((o) => o.apporteurId !== e.apporteurId && o.appelJusquAt !== null)
-    .map((o) => o.appelJusquAt!.getTime())
-    .filter((t) => t > e.maintenant.getTime());
+  const finEnCours = [
+    ...options
+      .filter((o) => o.apporteurId !== e.apporteurId && o.appelJusquAt !== null)
+      .map((o) => o.appelJusquAt!.getTime()),
+    ...finPropositions,
+  ].filter((t) => t > e.maintenant.getTime());
   if (finEnCours.length > 0)
     return {
       ok: false,
