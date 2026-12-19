@@ -18,15 +18,21 @@
 
 import { describe, expect, it, vi, beforeEach } from "vitest";
 
-const { readConfigMock, isReadyMock, publishUrlMock, capturedProcessor, workerOnMock } = vi.hoisted(
-  () => ({
-    readConfigMock: vi.fn().mockResolvedValue({ active: false }),
-    isReadyMock: vi.fn().mockReturnValue(true),
-    publishUrlMock: vi.fn().mockResolvedValue(true),
-    workerOnMock: vi.fn(),
-    capturedProcessor: { current: null as null | ((job: unknown) => Promise<void>) },
-  }),
-);
+const {
+  readConfigMock,
+  isReadyMock,
+  publishUrlMock,
+  capturedProcessor,
+  workerOnMock,
+  incrementerMock,
+} = vi.hoisted(() => ({
+  incrementerMock: vi.fn().mockResolvedValue(1),
+  readConfigMock: vi.fn().mockResolvedValue({ active: false }),
+  isReadyMock: vi.fn().mockReturnValue(true),
+  publishUrlMock: vi.fn().mockResolvedValue("accepte"),
+  workerOnMock: vi.fn(),
+  capturedProcessor: { current: null as null | ((job: unknown) => Promise<void>) },
+}));
 
 vi.mock("bullmq", () => ({
   Worker: vi
@@ -39,6 +45,10 @@ vi.mock("bullmq", () => ({
 
 vi.mock("@/server/actions/content-gen/_settings", () => ({
   readContentGenConfig: readConfigMock,
+}));
+
+vi.mock("@/server/content-gen/indexing/quota-google", () => ({
+  incrementerQuotaGoogle: incrementerMock,
 }));
 
 vi.mock("@/server/content-gen/seo/indexing-client", () => ({
@@ -65,7 +75,8 @@ describe("content-google-indexing-worker — Sub-agent D Sprint S+5 P2-10", () =
     vi.resetModules();
     readConfigMock.mockReset().mockResolvedValue({ active: false });
     isReadyMock.mockReset().mockReturnValue(true);
-    publishUrlMock.mockReset().mockResolvedValue(true);
+    publishUrlMock.mockReset().mockResolvedValue("accepte");
+    incrementerMock.mockReset().mockResolvedValue(1);
     workerOnMock.mockReset();
     capturedProcessor.current = null;
   });
@@ -85,7 +96,7 @@ describe("content-google-indexing-worker — Sub-agent D Sprint S+5 P2-10", () =
   });
 
   it("failure path : indexingPublishUrl retourne false (4xx) → pas de throw, pas de retry", async () => {
-    publishUrlMock.mockResolvedValue(false);
+    publishUrlMock.mockResolvedValue("refuse");
     const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
 
     // verticale audit
@@ -98,6 +109,22 @@ describe("content-google-indexing-worker — Sub-agent D Sprint S+5 P2-10", () =
     // Doctrine worker : pas de retry exponentiel sur 4xx (cf. commentaire L52-54).
     // On vérifie qu'aucun throw n'a eu lieu (loadAndRun resolves).
     expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining("publish failed for"));
+    // Refusé par l'API = appel réel : il compte dans le quota du jour.
+    expect(incrementerMock).toHaveBeenCalledTimes(1);
+    warnSpy.mockRestore();
+  });
+
+  it("compteur : un appel accepté compte une fois", async () => {
+    await loadAndRun({ url: "https://axion-ia.com/fr/carrieres/offre-test", type: "URL_UPDATED" });
+    expect(incrementerMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("compteur : « non appelé » (OAuth en échec avant tout appel) ne compte pas", async () => {
+    publishUrlMock.mockResolvedValue("non-appele");
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    await loadAndRun({ url: "https://axion-ia.com/fr/carrieres/offre-test", type: "URL_UPDATED" });
+    expect(publishUrlMock).toHaveBeenCalledTimes(1);
+    expect(incrementerMock).not.toHaveBeenCalled();
     warnSpy.mockRestore();
   });
 

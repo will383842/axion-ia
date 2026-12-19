@@ -107,6 +107,9 @@ export const TACHES_SEO_PILOTAGE = [
   // P-gsc-5 : étalonnage de la part marque (classement officiel), À LA FIN (un ancien worker l'ignore).
   // Éteint par `GSC_MARQUE_OFFICIELLE_ENABLED`.
   "etalonnage-marque",
+  // Retraits quotidiens des offres expirées vers Google (URL_DELETED), À LA FIN (un ancien worker l'ignore :
+  // tâche inconnue). Éteinte par `GOOGLE_INDEXING_API_ENABLED`.
+  "offres-google",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -675,6 +678,36 @@ export async function runSeoPilotageJob(
         return { issue: "saute", motif: b.motif };
       }
       console.log(`[seo-pilotage-worker] etalonnage-marque (${mode}) : ${b.etat}`);
+      return { issue: "fait", tache };
+    }
+    if (tache === "offres-google") {
+      // Interrupteur propre `GOOGLE_INDEXING_API_ENABLED`, lu dans la tâche AVANT toute lecture.
+      const [{ tacheOffresGoogle }, { enqueueGoogleIndexingForUrls }, { lireQuotaGoogle }] =
+        await Promise.all([
+          import("@/server/seo-pilotage/offres-google/tache"),
+          import("@/server/content-gen/indexing/enqueue"),
+          import("@/server/content-gen/indexing/quota-google"),
+        ]);
+      const b = await tacheOffresGoogle({
+        prisma,
+        lireQuota: () => lireQuotaGoogle(),
+        envoyer: async (urls, entityId, evenement) => {
+          await enqueueGoogleIndexingForUrls({
+            entityId,
+            urls,
+            origin: "manual",
+            lifecycleEvent: evenement,
+          });
+        },
+      });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] offres-google sautée : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des nombres seulement : jamais une adresse.
+      console.log(
+        `[seo-pilotage-worker] offres-google (${mode}) : ${b.retraits} retrait(s), ${b.envoyees} envoyée(s)`,
+      );
       return { issue: "fait", tache };
     }
     if (tache === "controle-images") {

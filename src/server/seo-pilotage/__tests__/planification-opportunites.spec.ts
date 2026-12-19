@@ -67,6 +67,7 @@ describe("cadences des tâches du lot 1 (opportunités, propositions, mesure d'e
       "inspection-hors-liste",
       "jsonld-validateur",
       "etalonnage-marque",
+      "offres-google",
     ]);
     expect(noms.slice(0, 8)).toEqual([
       "ingestion-gsc",

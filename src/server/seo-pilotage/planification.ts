@@ -83,3 +83,5 @@ export const PATTERN_SEO_JSONLD_VALIDATEUR = "22 8 * * *";
 export const PATTERN_SEO_INSPECTION_HORS_LISTE = "52 7 * * *";
 /** Étalonnage marque officielle (P-gsc-5) : le mercredi, 07 h 37 à Paris ; jamais sur la minute 0. Éteint par `GSC_MARQUE_OFFICIELLE_ENABLED`. */
 export const PATTERN_SEO_ETALONNAGE_MARQUE = "37 7 * * 3";
+/** Retraits des offres expirées vers Google (URL_DELETED) : tous les jours à 08 h 12 à Paris ; jamais sur la minute 0. Éteinte par `GOOGLE_INDEXING_API_ENABLED`. */
+export const PATTERN_SEO_OFFRES_GOOGLE = "12 8 * * *";
