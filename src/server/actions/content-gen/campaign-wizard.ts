@@ -167,6 +167,15 @@ export type CampaignWizardResult =
     }
   | { readonly ok: false; readonly message: string };
 
+/** Types qui n'ont de sens qu'ancrés sur une ville précise. */
+const TYPES_PUREMENT_LOCAUX: ReadonlySet<string> = new Set(["case_study_local", "faq_geo"]);
+
+/** Vrai si tous les types pondérés (> 0) sont purement locaux. */
+function estCampagnePurementLocale(weights: Record<string, number | undefined>): boolean {
+  const actifs = Object.entries(weights).filter(([, w]) => (w ?? 0) > 0);
+  return actifs.length > 0 && actifs.every(([t]) => TYPES_PUREMENT_LOCAUX.has(t));
+}
+
 // ─── Action ─────────────────────────────────────────────────────────────────
 
 export async function createCampaignFromWizard(rawInput: unknown): Promise<CampaignWizardResult> {
@@ -187,6 +196,15 @@ export async function createCampaignFromWizard(rawInput: unknown): Promise<Campa
     if (fin.getTime() <= maintenant.getTime()) {
       return { ok: false, message: "La date de fin est déjà passée." };
     }
+  }
+  // Types purement locaux : sans ville choisie, l'orchestrateur ne produit que
+  // des articles nationaux, que ces types ne savent pas rédiger. Refus net.
+  if (input.customVilleSlugs.length === 0 && estCampagnePurementLocale(input.contentTypeWeights)) {
+    return {
+      ok: false,
+      message:
+        "Ce contenu local a besoin d'au moins une ville : choisissez une ou plusieurs villes (étape 3).",
+    };
   }
   // « Lancer » avec une date de début future : la campagne est programmée, pas démarrée.
   const programmee =

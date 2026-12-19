@@ -697,6 +697,19 @@ async function processSequentialCampaign(
  * Mode parallèle : comportement original — toutes les villes simultanément.
  * forcedVilleSlug permet de forcer une ville (appelé depuis sequential pour scope non-ville).
  */
+/**
+ * Retire l'intention « local » d'un mix quand le job n'a pas de ville. Mix vidé
+ * (ex. { local: 100 }) → { informational: 100 }.
+ */
+function sansIntentionLocale(mix: Record<SearchIntent, number>): Record<SearchIntent, number> {
+  const reste = Object.fromEntries(
+    Object.entries(mix).filter(([k, w]) => k !== "local" && w > 0),
+  ) as Record<SearchIntent, number>;
+  return Object.keys(reste).length > 0
+    ? reste
+    : ({ informational: 100 } as Record<SearchIntent, number>);
+}
+
 async function processParallelCampaign(
   campaign: {
     id: string;
@@ -754,7 +767,6 @@ async function processParallelCampaign(
     // Mode « par type » : un type exclu des campagnes (blog_from_rss) est ignoré.
     if (isCampaignExcludedContentType(contentType)) continue;
     const aud = sampleAudienceMix(audienceMix, slotIndex);
-    const searchIntent = intentMix ? sampleWeighted(intentMix, slotIndex, 73) : "informational";
     const serviceSector = sampleServiceSector(
       serviceSectorWeights,
       slotIndex,
@@ -781,6 +793,14 @@ async function processParallelCampaign(
         }
       }
     }
+    // Ancrage calculé AVANT le tirage de l'intention : « local » n'est valide que
+    // si une VILLE précise ancre le job (search-intent-validator le refuse sinon,
+    // après l'appel payant). Un ancrage région/département ne suffit pas.
+    const intentMixTirage =
+      intentMix && !anchorVilleSlug ? sansIntentionLocale(intentMix) : intentMix;
+    const searchIntent = intentMixTirage
+      ? (sampleWeighted(intentMixTirage, slotIndex, 73) ?? "informational")
+      : "informational";
     const ok = await createJobForSlot({
       campaign,
       contentType,

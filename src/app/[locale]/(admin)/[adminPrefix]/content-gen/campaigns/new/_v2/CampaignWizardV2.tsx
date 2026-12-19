@@ -351,6 +351,15 @@ export function CampaignWizardV2({
       toast.error("Choisissez une verticale (étape 2)");
       return;
     }
+    // « Contenu local » : sans ville, rien de local à écrire. Refus clair, pas de lancement.
+    if (
+      action === "launch" &&
+      state.customVilleSlugs.length === 0 &&
+      QUICK_TYPES.some((qt) => qt.id === "contenu_local" && isQuickTypeActive(qt))
+    ) {
+      toast.error("« Contenu local » demande au moins une ville : choisissez-en une (étape 3).");
+      return;
+    }
     // Confirmation avant un lancement : une annulation n'envoie rien.
     if (action === "launch") {
       const volume = est.totalArticles.toLocaleString("fr-FR");
@@ -764,8 +773,8 @@ export function CampaignWizardV2({
                   </label>
                 ) : null}
                 <span className="text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-fg-soft)]">
-                  Étend les villes <strong>choisies</strong> aux communes proches (la file globale
-                  n&apos;est pas étendue).
+                  Étend les villes <strong>choisies</strong> aux communes proches (sans ville
+                  choisie, rien n&apos;est étendu).
                 </span>
               </div>
             </div>

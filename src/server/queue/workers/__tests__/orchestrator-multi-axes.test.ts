@@ -371,6 +371,43 @@ describe("multi-axes — sans ville choisie : plus de top-200 automatique", () =
     });
   }
 
+  function intentionsCreees(): unknown[] {
+    return contentGenJobCreateMock.mock.calls.map(
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (c) => (c[0] as any)?.data?.targetSearchIntent ?? null,
+    );
+  }
+
+  it("sans ville et mix { local: 100 } → jamais l'intention local", async () => {
+    campaignFindManyMock.mockResolvedValue([
+      makeCampaign({
+        scope: "national",
+        anchorVilleSlugs: [],
+        customVilleSlugs: [],
+        villeScopeMode: "global_queue",
+        searchIntentMix: { local: 100 },
+      }),
+    ]);
+    await getProcessor()(MOCK_JOB);
+    const intents = intentionsCreees();
+    expect(intents.length).toBeGreaterThan(0);
+    expect(intents.every((i) => i === "informational")).toBe(true);
+  });
+
+  it("avec ville et mix { local: 100 } → local conservé", async () => {
+    campaignFindManyMock.mockResolvedValue([
+      makeCampaign({
+        scope: "ville",
+        anchorVilleSlugs: ["paris", "lyon"],
+        searchIntentMix: { local: 100 },
+      }),
+    ]);
+    await getProcessor()(MOCK_JOB);
+    const intents = intentionsCreees();
+    expect(intents.length).toBeGreaterThan(0);
+    expect(intents.every((i) => i === "local")).toBe(true);
+  });
+
   it("villes choisies explicitement → inchangé (rotation sur les villes)", async () => {
     cityGenerationOrderFindManyMock.mockResolvedValue(top200);
     campaignFindManyMock.mockResolvedValue([
