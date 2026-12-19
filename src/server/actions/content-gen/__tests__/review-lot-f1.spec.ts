@@ -288,6 +288,7 @@ describe("promoteToTier1 — transaction, statut avant note, seuil rejoué, rest
     reviewFindUnique
       .mockResolvedValueOnce({ jobId: "job-1", status: "pending", job: { qualityScore: 80 } })
       .mockResolvedValueOnce({ job: { qualityScore: 80 } }) // premier contrôle de note
+      .mockResolvedValueOnce({ job: { status: "needs_review" } }) // job pas en réécriture
       .mockResolvedValueOnce({ job: { qualityScore: 10 } }) // après l'échec de l'écriture
       .mockResolvedValueOnce({ status: "pending" });
     const res = await promoteToTier1("rev-1");

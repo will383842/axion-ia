@@ -234,7 +234,10 @@ interface QualityLoopSettings {
  *
  * Exporté pour les tests uniquement.
  */
-export async function ensurePendingReviewRow(contentGenJobId: string): Promise<void> {
+export async function ensurePendingReviewRow(
+  contentGenJobId: string,
+  debutPasse?: Date,
+): Promise<void> {
   try {
     await prisma.reviewQueue.upsert({
       where: { jobId: contentGenJobId },
@@ -248,6 +251,18 @@ export async function ensurePendingReviewRow(contentGenJobId: string): Promise<v
       where: { jobId: contentGenJobId, status: "needs_edits" },
       data: { status: "pending", reviewedBy: null, reviewedAt: null },
     });
+    // Fiche approuvée (ou promue) AVANT cette passe : elle porte l'ANCIEN texte, qu'une publication
+    // différée pourrait publier. Une approbation donnée pendant la passe (reviewedAt ≥ début) reste.
+    if (debutPasse) {
+      await prisma.reviewQueue.updateMany({
+        where: {
+          jobId: contentGenJobId,
+          status: { in: ["approved", "promoted_t1"] },
+          reviewedAt: { lt: debutPasse },
+        },
+        data: { status: "pending", reviewedBy: null, reviewedAt: null },
+      });
+    }
   } catch (err) {
     // Fail-open : ne jamais faire échouer une passe de boucle qualité pour la
     // file de relecture. Mais on le DIT — un échec silencieux ici est
@@ -315,6 +330,9 @@ async function processJob(job: Job<QualityImproveJobPayload>): Promise<void> {
     ).catch(() => undefined);
     return;
   }
+  // Début de cette passe : une fiche approuvée (ou promue) avant lui est rendue à la relecture en
+  // sortie `needs_review` (cf. `ensurePendingReviewRow`).
+  const debutPasse = new Date();
   // Écriture conditionnelle de la boucle : même statut, même jeton (`startedAt`), même nombre de
   // passes qu'à la lecture. Un job annulé, relancé ou déjà traité ailleurs n'est jamais écrasé.
   // `count === 0` → rien n'a été écrit et l'appelant s'arrête.
@@ -354,7 +372,7 @@ async function processJob(job: Job<QualityImproveJobPayload>): Promise<void> {
 
   if (!settings.enabled) {
     if (!(await ecrireBoucle({ status: "needs_review" }))) return;
-    await ensurePendingReviewRow(contentGenJobId);
+    await ensurePendingReviewRow(contentGenJobId, debutPasse);
     return;
   }
 
@@ -363,7 +381,7 @@ async function processJob(job: Job<QualityImproveJobPayload>): Promise<void> {
   const monthSpentUsd = await getQualityLoopMonthSpent();
   if (monthSpentUsd >= settings.monthlyBudgetCapUsd) {
     if (!(await ecrireBoucle({ status: "needs_review" }))) return;
-    await ensurePendingReviewRow(contentGenJobId);
+    await ensurePendingReviewRow(contentGenJobId, debutPasse);
     await logGeneration({
       jobId: contentGenJobId,
       level: "warn",
@@ -383,7 +401,7 @@ async function processJob(job: Job<QualityImproveJobPayload>): Promise<void> {
   if (dbJob.qualityImprovementAttempts >= plafond) {
     // Cap atteint → bascule needs_review pour décision manuelle Will
     if (!(await ecrireBoucle({ status: "needs_review" }))) return;
-    await ensurePendingReviewRow(contentGenJobId);
+    await ensurePendingReviewRow(contentGenJobId, debutPasse);
     await logGeneration({
       jobId: contentGenJobId,
       level: "warn",
@@ -583,7 +601,9 @@ async function processJob(job: Job<QualityImproveJobPayload>): Promise<void> {
   }
   // Chemin le plus fréquent de sortie de boucle (cap atteint, rejet ferme sans
   // P0) : c'est lui qui produisait le gros des orphelins.
-  if (nextStatus === "needs_review") await ensurePendingReviewRow(contentGenJobId);
+  if (nextStatus === "needs_review") {
+    await ensurePendingReviewRow(contentGenJobId, debutPasse);
+  }
 
   // P0-7 — Log + Telegram escalade REJECT distinct du cap-reached.
   if (isHardReject && judge) {
@@ -653,7 +673,7 @@ async function processJob(job: Job<QualityImproveJobPayload>): Promise<void> {
       ) {
         return;
       }
-      await ensurePendingReviewRow(contentGenJobId);
+      await ensurePendingReviewRow(contentGenJobId, debutPasse);
     }
   }
 
@@ -728,15 +748,13 @@ async function processJob(job: Job<QualityImproveJobPayload>): Promise<void> {
             where: { jobId: contentGenJobId },
             select: { id: true, status: true },
           });
-          if (relue?.status === "promoted_t1") {
-            // Déjà promue : rien à approuver, rien à enfiler.
-            return;
-          }
+          // `promoted_t1` : reviewId reste nul, sortie `needs_review` ci-dessous (fiche remise en attente).
           if (relue?.status === "approved") reviewId = relue.id;
         }
       }
       if (!reviewId) {
-        // Fiche apparue en attente, refusée ou à corriger entre la lecture et l'écriture.
+        // Fiche apparue en attente, refusée ou à corriger entre la lecture et l'écriture, ou déjà
+        // promue (sortie `needs_review` comme les autres : la fiche promue repasse en attente).
         if (
           !(await ecrireBoucle(
             { status: "needs_review" },
@@ -745,7 +763,13 @@ async function processJob(job: Job<QualityImproveJobPayload>): Promise<void> {
         ) {
           return;
         }
-        await ensurePendingReviewRow(contentGenJobId);
+        await ensurePendingReviewRow(contentGenJobId, debutPasse);
+        await prisma.reviewQueue
+          .updateMany({
+            where: { jobId: contentGenJobId, status: "promoted_t1" },
+            data: { status: "pending", reviewedBy: null, reviewedAt: null },
+          })
+          .catch(() => undefined);
         await logGeneration({
           jobId: contentGenJobId,
           level: "warn",
@@ -780,7 +804,7 @@ async function processJob(job: Job<QualityImproveJobPayload>): Promise<void> {
       ) {
         return;
       }
-      await ensurePendingReviewRow(contentGenJobId);
+      await ensurePendingReviewRow(contentGenJobId, debutPasse);
       await logGeneration({
         jobId: contentGenJobId,
         level: "warn",

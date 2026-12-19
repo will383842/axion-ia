@@ -2865,7 +2865,11 @@ async function processJobInterne(
     if (err instanceof Error && err.name === "DelayedError") throw err;
     // Délai dépassé : l'enveloppe a déjà écrit `failed` et le journal. Ne rien réécrire : une
     // relance réutilise le même job et ne doit pas être écrasée par ce travail abandonné.
-    if (messageDelaiDepasse(contentGenJobId)) throw err;
+    if (messageDelaiDepasse(contentGenJobId)) {
+      // La dépense de cette exécution compte quand même (le drapeau interne évite tout double compte).
+      await compterDepenseArret().catch(() => undefined);
+      throw err;
+    }
     // Annulation ou relance pendant l'exécution : cette exécution s'arrête, quelle que soit l'erreur
     // levée (fournisseur, plafond, `JobAnnuleError`). Le `return` clôt l'entrée BullMQ : ni nouvel
     // essai, ni `failed`, ni Sentry. `errorMessage` n'est pas touché (`reprise.ts` s'en sert pour
@@ -2909,6 +2913,8 @@ async function processJobInterne(
       await logStep(contentGenJobId, "validation", `${err.message} — report, brouillon conservé`, {
         issue: (err as { code?: string }).code ?? "plafond_claude",
       }).catch(() => undefined);
+      // Dépense de cette exécution comptée avant le report (une seule fois : drapeau interne).
+      await compterDepenseArret().catch(() => undefined);
       return reporterBorne(job, {
         contentGenJobId,
         contentType,

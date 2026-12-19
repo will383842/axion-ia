@@ -239,6 +239,35 @@ const STATUTS_JOB_NON_REPRENABLES = [
   "published",
 ] as const;
 
+/**
+ * Statuts d'un job dont le texte est en cours de (ré)écriture : la fiche, restée `pending` avec
+ * l'ANCIEN texte, ne doit pas être approuvée (le nouveau texte partirait sans avoir été lu).
+ */
+const STATUTS_JOB_EN_REECRITURE = [
+  "queued",
+  "running",
+  "generating_text",
+  "generating_image",
+  "running_qa",
+  "quality_improving",
+] as const;
+
+const MESSAGE_REECRITURE_EN_COURS =
+  "Ce texte est en cours de réécriture : attendez qu'il soit terminé, puis relisez-le.";
+
+/** Message à renvoyer (jamais levé) si le job de la fiche réécrit son texte, sinon `null`. */
+async function refusReecriture(id: string): Promise<string | null> {
+  const fiche = await prisma.reviewQueue.findUnique({
+    where: { id },
+    select: { job: { select: { status: true } } },
+  });
+  const statut = fiche?.job?.status;
+  return typeof statut === "string" &&
+    (STATUTS_JOB_EN_REECRITURE as ReadonlyArray<string>).includes(statut)
+    ? MESSAGE_REECRITURE_EN_COURS
+    : null;
+}
+
 const MESSAGE_JOB_DEJA_REPRIS =
   "Cette génération a été relancée ou publiée entre-temps : la demande n'a pas été envoyée. Rien n'a été modifié.";
 
@@ -327,6 +356,8 @@ export async function approveReview(id: string, notes?: string): Promise<Resulta
   ReviewNotesOptionalSchema.parse(notes);
   const sousSeuil = await refusSousSeuil(id);
   if (sousSeuil) return { ok: false, message: sousSeuil };
+  const enReecriture = await refusReecriture(id);
+  if (enReecriture) return { ok: false, message: enReecriture };
   const seuilBoucle = await lireSeuilBoucle();
   // P1-C fix audit 2026-05-15 — `updateMany` atomique avec status='pending'
   // évite l'override d'une review déjà-approuvée par un autre admin (race).
@@ -338,7 +369,10 @@ export async function approveReview(id: string, notes?: string): Promise<Resulta
       where: {
         id,
         status: "pending",
-        job: { OR: [{ qualityScore: null }, { qualityScore: { gte: seuilBoucle } }] },
+        job: {
+          status: { notIn: [...STATUTS_JOB_EN_REECRITURE] },
+          OR: [{ qualityScore: null }, { qualityScore: { gte: seuilBoucle } }],
+        },
       },
       data: {
         status: "approved",
@@ -351,6 +385,10 @@ export async function approveReview(id: string, notes?: string): Promise<Resulta
       // Fiche encore en attente = c'est la note qui a changé : refus lisible, pas une « transition ».
       const apres = await refusSousSeuil(id);
       if (apres && (await readReviewStatus(id)) === "pending") return { ok: false, message: apres };
+      const reecrit = await refusReecriture(id);
+      if (reecrit && (await readReviewStatus(id)) === "pending") {
+        return { ok: false, message: reecrit };
+      }
       return ficheDejaTraitee();
     }
     // 2026-06-16 (décision Will « tout contenu publié doit être indexé ») —
@@ -447,6 +485,8 @@ export async function approveReviewMalgreReserves(
     });
     if (!review) throw new Error("review_not_found");
     if (review.status !== "pending") return ficheDejaTraitee();
+    const enReecriture = await refusReecriture(id);
+    if (enReecriture) return { ok: false, message: enReecriture };
     const maintenant = new Date();
     // Tout est relu et décidé DANS la transaction, sur la sortie fraîche du job : une vérification
     // terminée entre l'affichage et l'envoi annule la demande, et seule la clé du marqueur est ajoutée.
@@ -481,7 +521,10 @@ export async function approveReviewMalgreReserves(
         where: {
           id,
           status: "pending",
-          job: { OR: [{ qualityScore: null }, { qualityScore: { gte: seuilBoucle } }] },
+          job: {
+            status: { notIn: [...STATUTS_JOB_EN_REECRITURE] },
+            OR: [{ qualityScore: null }, { qualityScore: { gte: seuilBoucle } }],
+          },
         },
         data: {
           status: "approved",
@@ -597,6 +640,8 @@ export async function approveReviewMalgreScore(
     });
     if (!review) throw new Error("review_not_found");
     if (review.status !== "pending") return ficheDejaTraitee();
+    const enReecriture = await refusReecriture(id);
+    if (enReecriture) return { ok: false, message: enReecriture };
 
     // Lectures hors transaction (réglages, dernier verdict de la porte, plafond du jour). Illisible = refus.
     let seuilMin: number;
@@ -668,7 +713,11 @@ export async function approveReviewMalgreScore(
       });
       if (!d.ok) return d.raison;
       const res = await tx.reviewQueue.updateMany({
-        where: { id, status: "pending" },
+        where: {
+          id,
+          status: "pending",
+          job: { status: { notIn: [...STATUTS_JOB_EN_REECRITURE] } },
+        },
         data: {
           status: "approved",
           reviewedBy: session.userId,
@@ -787,7 +836,10 @@ export async function bulkApproveReviews(
       const page = await prisma.reviewQueue.findMany({
         where: {
           status: "pending",
-          job: { qualityScore: { gte: minScore } },
+          job: {
+            qualityScore: { gte: minScore },
+            status: { notIn: [...STATUTS_JOB_EN_REECRITURE] },
+          },
         },
         include: {
           job: {
@@ -841,7 +893,11 @@ export async function bulkApproveReviews(
       try {
         const reviewedAt = new Date();
         const res = await prisma.reviewQueue.updateMany({
-          where: { id: r.id, status: "pending" },
+          where: {
+            id: r.id,
+            status: "pending",
+            job: { status: { notIn: [...STATUTS_JOB_EN_REECRITURE] } },
+          },
           data: {
             status: "approved",
             reviewedBy: session.userId,
@@ -956,9 +1012,9 @@ export async function bulkRejectReviews(
       await tx.contentGenJob.updateMany({
         where: {
           reviewQueue: { id: { in: rejetees.map((r) => r.id) } },
-          status: { in: ["needs_review", "quality_improving"] },
+          status: { in: ["needs_review", "quality_improving", "failed"] },
         },
-        data: { status: "cancelled", errorMessage: "review_rejected" },
+        data: { status: "cancelled", errorMessage: "review_rejected", completedAt: reviewedAt },
       });
       return res.count;
     });
@@ -1000,8 +1056,11 @@ export async function rejectReview(id: string, notes: string): Promise<ResultatA
       // A-P2-04 (audit content-gen 2026-06-05) — aligne le ContentGenJob : une review rejetée →
       // job `cancelled` (terminal, non publié).
       await tx.contentGenJob.updateMany({
-        where: { reviewQueue: { id }, status: { in: ["needs_review", "quality_improving"] } },
-        data: { status: "cancelled", errorMessage: "review_rejected" },
+        where: {
+          reviewQueue: { id },
+          status: { in: ["needs_review", "quality_improving", "failed"] },
+        },
+        data: { status: "cancelled", errorMessage: "review_rejected", completedAt: new Date() },
       });
       return true;
     });
@@ -1203,6 +1262,8 @@ export async function promoteToTier1(id: string): Promise<ResultatAction> {
     }
     const sousSeuil = await refusSousSeuil(id);
     if (sousSeuil) return { ok: false, message: sousSeuil };
+    const enReecriture = await refusReecriture(id);
+    if (enReecriture) return { ok: false, message: enReecriture };
     const seuilBoucle = await lireSeuilBoucle();
     const reviewedAt = new Date();
     // Fiche ET job dans UNE transaction : pas de fiche « promue » au job resté en relecture.
@@ -1216,7 +1277,10 @@ export async function promoteToTier1(id: string): Promise<ResultatAction> {
             avant && (avant.status === "pending" || avant.status === "approved")
               ? avant.status
               : { in: ["pending", "approved"] },
-          job: { OR: [{ qualityScore: null }, { qualityScore: { gte: seuilBoucle } }] },
+          job: {
+            status: { notIn: [...STATUTS_JOB_EN_REECRITURE] },
+            OR: [{ qualityScore: null }, { qualityScore: { gte: seuilBoucle } }],
+          },
         },
         data: {
           status: "promoted_t1",

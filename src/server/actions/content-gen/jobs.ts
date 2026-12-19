@@ -325,7 +325,8 @@ export async function retryJob(id: string): Promise<ResultatAction> {
     if (!enfile) {
       return {
         ok: false,
-        message: "Cette génération est déjà en cours : rien n'a été modifié.",
+        message:
+          "Relance impossible : la génération est déjà en cours, ou son état n'a pas pu être relu. Rien n'a été modifié, réessayez.",
       };
     }
     revalidatePath(adminBase());

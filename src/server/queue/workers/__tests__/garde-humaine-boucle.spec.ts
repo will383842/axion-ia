@@ -56,8 +56,20 @@ const h = vi.hoisted(() => {
         return { id: "rq-1" };
       }),
       updateMany: vi.fn(
-        async (a: { where: { status?: string }; data: Record<string, unknown> }) => {
-          if (!etat.fiche || etat.fiche["status"] !== a.where.status) return { count: 0 };
+        async (a: {
+          where: { status?: string | { in: string[] }; reviewedAt?: { lt: Date } };
+          data: Record<string, unknown>;
+        }) => {
+          const st = a.where.status;
+          const statutOk =
+            typeof st === "object" && st !== null
+              ? st.in.includes(String(etat.fiche?.["status"]))
+              : etat.fiche?.["status"] === st;
+          const avant = a.where.reviewedAt?.lt;
+          const dateOk =
+            !avant ||
+            (etat.fiche?.["reviewedAt"] instanceof Date && etat.fiche["reviewedAt"] < avant);
+          if (!etat.fiche || !statutOk || !dateOk) return { count: 0 };
           Object.assign(etat.fiche, a.data);
           return { count: 1 };
         },
@@ -216,13 +228,41 @@ describe("garde humaine : verdict « publish »", () => {
     expect(h.etat.fiche!["reviewedBy"]).toBe("relecteur-1");
   });
 
-  it("fiche promue (promoted_t1) apparue à l'écriture : intacte, rien n'est enfilé", async () => {
+  it("fiche promue (promoted_t1) apparue à l'écriture : job needs_review, fiche rendue à la relecture, rien n'est enfilé", async () => {
     h.etat.apresLecture = () => {
       h.etat.apresLecture = null;
       h.etat.fiche = { id: "rq-1", status: "promoted_t1" };
     };
     await lancer();
-    expect(h.etat.fiche!["status"]).toBe("promoted_t1");
+    expect(h.etat.ligne!["status"]).toBe("needs_review");
+    expect(h.etat.fiche!["status"]).toBe("pending");
     expect(h.enqueuePublish).not.toHaveBeenCalled();
+  });
+
+  it("sortie needs_review de la boucle : une approbation ANTÉRIEURE à la passe repasse en attente", async () => {
+    h.etat.ligne!["qualityImprovementAttempts"] = 9; // plafond atteint : sortie needs_review
+    h.etat.fiche = {
+      id: "rq-1",
+      status: "approved",
+      reviewedBy: "relecteur-1",
+      reviewedAt: new Date("2020-01-01T00:00:00Z"),
+    };
+    await lancer();
+    expect(h.etat.ligne!["status"]).toBe("needs_review");
+    expect(h.etat.fiche!["status"]).toBe("pending");
+    expect(h.etat.fiche!["reviewedBy"]).toBeNull();
+    expect(h.enqueuePublish).not.toHaveBeenCalled();
+  });
+
+  it("sortie needs_review : une approbation donnée PENDANT la passe n'est pas défaite", async () => {
+    h.etat.ligne!["qualityImprovementAttempts"] = 9;
+    h.etat.fiche = {
+      id: "rq-1",
+      status: "approved",
+      reviewedBy: "relecteur-1",
+      reviewedAt: new Date(Date.now() + 60_000),
+    };
+    await lancer();
+    expect(h.etat.fiche!["status"]).toBe("approved");
   });
 });

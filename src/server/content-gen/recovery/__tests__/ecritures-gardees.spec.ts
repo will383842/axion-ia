@@ -46,12 +46,14 @@ const h = vi.hoisted(() => {
   return { etat, updateMany, update, ficheUpdateMany };
 });
 
-vi.mock("@/lib/prisma", () => ({
-  prisma: {
+vi.mock("@/lib/prisma", () => {
+  const prisma: Record<string, unknown> = {
     contentGenJob: { updateMany: h.updateMany, update: h.update },
     reviewQueue: { updateMany: h.ficheUpdateMany },
-  },
-}));
+  };
+  prisma["$transaction"] = async (fn: (tx: unknown) => unknown) => fn(prisma);
+  return { prisma };
+});
 vi.mock("@/server/content-gen/queue/effacer-brouillon", () => ({
   effacerBrouillon: vi.fn(async () => undefined),
   MARQUEUR_GENERATION_TERMINEE: "x",

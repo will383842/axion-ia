@@ -44,7 +44,8 @@ describe("retryJob : retours", () => {
     m.requeue.mockResolvedValue(false);
     await expect(retryJob(ID)).resolves.toEqual({
       ok: false,
-      message: "Cette génération est déjà en cours : rien n'a été modifié.",
+      message:
+        "Relance impossible : la génération est déjà en cours, ou son état n'a pas pu être relu. Rien n'a été modifié, réessayez.",
     });
   });
 

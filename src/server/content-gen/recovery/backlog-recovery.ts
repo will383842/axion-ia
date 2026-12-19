@@ -41,6 +41,7 @@
 
 import { estJobEssaiClaude } from "../essai-claude";
 import type { Queue } from "bullmq";
+import type { Prisma } from "../../../../prisma/generated/client";
 import { prisma } from "@/lib/prisma";
 import { resolveReenqueueAction, type BullJobState } from "../queue/reenqueue-policy";
 import { isAutoRetryable, isTopicStillFresh } from "./failure-classifier";
@@ -252,6 +253,16 @@ export async function retirerRegenerationQualite(queue: Queue, jobId: string): P
   }
 }
 
+/** Levée dans la transaction de relance : le job n'a pas été réveillé, la fiche reste inchangée. */
+class RelanceRefusee extends Error {}
+
+/** Levée dans la transaction de relance : la fiche n'a pas pu être remise en attente. */
+class FicheNonRemiseEnAttente extends Error {
+  constructor(cause: unknown) {
+    super("fiche non remise en attente", { cause });
+  }
+}
+
 /**
  * Remet un ContentGenJob en file d'attente sans jamais dupliquer un job vivant.
  *
@@ -328,46 +339,81 @@ export async function requeueContentGenJob(
     return false;
   }
 
-  // Annulé puis relancé, sans article : la fiche approuvée, promue (ou refusée) porte l'ANCIEN texte et
-  // une publication différée pourrait encore la publier pendant la régénération. Elle repasse
-  // `pending` (aucune approbation conservée). Doit précéder le passage à `queued`.
-  await prisma.reviewQueue
-    .updateMany({
-      where: {
-        jobId: job.id,
-        status: { in: ["approved", "promoted_t1", "rejected"] },
-        job: { status: "cancelled", outputBlogPostId: null },
-      },
-      data: { status: "pending", reviewedBy: null, reviewedAt: null },
-    })
-    .catch((err: unknown) => {
-      console.warn(
-        `[backlog-recovery] fiche non remise en attente job=${job.id}:`,
-        err instanceof Error ? err.message : err,
-      );
-    });
+  // Sans article, la fiche porte l'ANCIEN texte et une publication différée pourrait encore la
+  // publier pendant la régénération : elle repasse `pending` (reviewedBy et reviewedAt à null).
+  // Doit précéder `queued`, dans la MÊME transaction que le job : si le job n'est pas réveillé
+  // (count 0), tout est annulé et la décision humaine n'est jamais perdue.
+  //  - job `cancelled` : fiche approuvée, promue (ou refusée) ;
+  //  - job `failed` : seulement la fiche décidée par un humain (reviewedBy non nul) et approuvée ou
+  //    promue. Une fiche auto-approuvée (reviewedBy null) reste : l'article normal dont la
+  //    publication a échoué doit pouvoir partir.
+  // La condition porte sur le statut du job relu DANS la transaction, comme l'écriture du job.
+  const ficheDuJobAnnule: Prisma.ReviewQueueWhereInput = {
+    status: { in: ["approved", "promoted_t1", "rejected"] },
+    job: { status: "cancelled", outputBlogPostId: null },
+  };
+  const ficheDuJobEchoue: Prisma.ReviewQueueWhereInput = {
+    status: { in: ["approved", "promoted_t1"] },
+    reviewedBy: { not: null },
+    job: { status: "failed", outputBlogPostId: null },
+  };
+  const conditionFiche: Prisma.ReviewQueueWhereInput | null =
+    job.status === "cancelled"
+      ? ficheDuJobAnnule
+      : job.status === "failed"
+        ? ficheDuJobEchoue
+        : job.status === undefined
+          ? { OR: [ficheDuJobAnnule, ficheDuJobEchoue] }
+          : null;
 
   // Le statut DB passe à `queued` AVANT le `add` : si le `add` échoue, le job
   // reste visible comme en attente et le tick suivant le reprendra (plutôt qu'un
   // job enfilé que la base croirait encore en échec).
   // Écriture conditionnée : un job annulé, publié ou passé en relecture entre la lecture et ici
   // n'est jamais réveillé (rien n'est enfilé).
-  const { count } = await prisma.contentGenJob.updateMany({
-    where: {
-      id: job.id,
-      status:
-        job.status !== undefined ? (job.status as never) : { notIn: [...STATUTS_JAMAIS_REVEILLES] },
-    },
-    data: {
-      status: "queued",
-      retryCount: { increment: 1 },
-      errorMessage: null,
-      startedAt: null,
-      completedAt: null,
-      ...(marquer ? { inputPayload: payloadRelance as never } : {}),
-    },
-  });
-  if (count === 0) return false;
+  try {
+    await prisma.$transaction(async (tx) => {
+      if (conditionFiche) {
+        try {
+          await tx.reviewQueue.updateMany({
+            where: { jobId: job.id, ...conditionFiche },
+            data: { status: "pending", reviewedBy: null, reviewedAt: null },
+          });
+        } catch (err) {
+          throw new FicheNonRemiseEnAttente(err);
+        }
+      }
+      const { count } = await tx.contentGenJob.updateMany({
+        where: {
+          id: job.id,
+          status:
+            job.status !== undefined
+              ? (job.status as never)
+              : { notIn: [...STATUTS_JAMAIS_REVEILLES] },
+        },
+        data: {
+          status: "queued",
+          retryCount: { increment: 1 },
+          errorMessage: null,
+          startedAt: null,
+          completedAt: null,
+          ...(marquer ? { inputPayload: payloadRelance as never } : {}),
+        },
+      });
+      // Annule aussi la modification de la fiche : le job n'a pas été relancé.
+      if (count === 0) throw new RelanceRefusee();
+    });
+  } catch (err) {
+    if (err instanceof RelanceRefusee) return false;
+    if (err instanceof FicheNonRemiseEnAttente) {
+      console.warn(
+        `[backlog-recovery] fiche non remise en attente, relance abandonnée job=${job.id}:`,
+        err.cause instanceof Error ? err.cause.message : err.cause,
+      );
+      return false;
+    }
+    throw err;
+  }
 
   await queue.add(
     "generate",

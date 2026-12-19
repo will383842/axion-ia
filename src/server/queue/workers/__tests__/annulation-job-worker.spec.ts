@@ -429,6 +429,32 @@ describe("un job annulé s'arrête et reste annulé", () => {
     expect(vi.mocked(addQualityLoopSpend).mock.calls[0]![0]).toBeCloseTo(0.4, 6);
   });
 
+  it("17quinquies. régénération au délai dépassé : la dépense de CETTE exécution est versée au compteur, une seule fois", async () => {
+    Object.assign(h.etat.ligne!, {
+      status: "quality_improving",
+      startedAt: DEBUT,
+      outputJsonRaw: { judgeIssues: "points à corriger" },
+    });
+    h.etat.registre = 0.2;
+    process.env["CONTENT_GEN_JOB_TIMEOUT_MS"] = "60000";
+    vi.useFakeTimers();
+    try {
+      h.etat.surGenerateur = async () => {
+        h.etat.registre = 0.6; // cette exécution : 0,40 $
+        await vi.advanceTimersByTimeAsync(61_000); // le délai du job tombe
+        throw new Error("travail abandonné");
+      };
+      const fin = lancer();
+      const verdict = expect(fin).rejects.toThrow();
+      await vi.advanceTimersByTimeAsync(120_000);
+      await verdict;
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(addQualityLoopSpend).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(addQualityLoopSpend).mock.calls[0]![0]).toBeCloseTo(0.4, 6);
+  });
+
   it("17quater. génération ordinaire qui échoue : rien n'est versé au compteur de la boucle", async () => {
     h.etat.surGenerateur = async () => {
       h.etat.registre = 0.9;

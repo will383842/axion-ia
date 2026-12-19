@@ -6,28 +6,43 @@
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { ordre, ficheUpdateMany, jobUpdate, jobFindUnique } = vi.hoisted(() => {
+const { ordre, appliquees, ficheUpdateMany, jobUpdate, jobFindUnique } = vi.hoisted(() => {
   const ordre: string[] = [];
+  // Écritures « validées » : une transaction qui lève les retire (annulation simulée).
+  const appliquees: string[] = [];
   return {
     ordre,
+    appliquees,
     ficheUpdateMany: vi.fn(async () => {
       ordre.push("fiche");
+      appliquees.push("fiche");
       return { count: 1 };
     }),
     jobUpdate: vi.fn(async () => {
       ordre.push("job");
+      appliquees.push("job");
       return { count: 1 };
     }),
     jobFindUnique: vi.fn(),
   };
 });
 
-vi.mock("@/lib/prisma", () => ({
-  prisma: {
+vi.mock("@/lib/prisma", () => {
+  const prisma: Record<string, unknown> = {
     contentGenJob: { update: jobUpdate, findUnique: jobFindUnique, updateMany: jobUpdate },
     reviewQueue: { updateMany: ficheUpdateMany },
-  },
-}));
+  };
+  prisma["$transaction"] = async (fn: (tx: unknown) => unknown) => {
+    const avant = appliquees.length;
+    try {
+      return await fn(prisma);
+    } catch (e) {
+      appliquees.length = avant; // annulation : rien de ce qui précède n'est gardé
+      throw e;
+    }
+  };
+  return { prisma };
+});
 
 import { requeueContentGenJob, retirerRegenerationQualite } from "../backlog-recovery";
 
@@ -51,6 +66,7 @@ function file(entrees: Record<string, { state: string; remove: () => Promise<voi
 
 beforeEach(() => {
   ordre.length = 0;
+  appliquees.length = 0;
   ficheUpdateMany.mockClear();
   jobUpdate.mockClear();
   jobFindUnique.mockReset();
@@ -58,8 +74,8 @@ beforeEach(() => {
 });
 
 describe("relance d'un job annulé", () => {
-  it("la fiche approuvée, promue ou refusée d'un job annulé sans article repasse `pending`, avant `queued`", async () => {
-    expect(await requeueContentGenJob(file() as never, JOB)).toBe(true);
+  it("job annulé (statut fourni) : la fiche approuvée, promue ou refusée sans article repasse `pending`, avant `queued`", async () => {
+    expect(await requeueContentGenJob(file() as never, { ...JOB, status: "cancelled" })).toBe(true);
     expect(ficheUpdateMany).toHaveBeenCalledWith({
       where: {
         jobId: "job-1",
@@ -71,9 +87,75 @@ describe("relance d'un job annulé", () => {
     expect(ordre).toEqual(["fiche", "job"]);
   });
 
-  it("une panne sur la fiche n'empêche pas la relance", async () => {
-    ficheUpdateMany.mockRejectedValueOnce(new Error("base"));
+  it("job échoué : seule la fiche DÉCIDÉE PAR UN HUMAIN (reviewedBy non nul) repasse `pending`", async () => {
+    expect(await requeueContentGenJob(file() as never, { ...JOB, status: "failed" })).toBe(true);
+    expect(ficheUpdateMany).toHaveBeenCalledWith({
+      where: {
+        jobId: "job-1",
+        status: { in: ["approved", "promoted_t1"] },
+        reviewedBy: { not: null },
+        job: { status: "failed", outputBlogPostId: null },
+      },
+      data: { status: "pending", reviewedBy: null, reviewedAt: null },
+    });
+    expect(ordre).toEqual(["fiche", "job"]);
+  });
+
+  it("statut non fourni : la condition de la fiche suit le statut réel du job (annulé OU échoué)", async () => {
     expect(await requeueContentGenJob(file() as never, JOB)).toBe(true);
+    const where = (ficheUpdateMany.mock.calls[0] as unknown[])[0] as { where: { OR: unknown[] } };
+    expect(where.where.OR).toHaveLength(2);
+  });
+
+  it("relance refusée (job plus à l'état lu, count 0) : fiche inchangée (transaction annulée), rien d'enfilé", async () => {
+    jobUpdate.mockImplementationOnce(async () => {
+      ordre.push("job");
+      return { count: 0 };
+    });
+    const q = file();
+    expect(await requeueContentGenJob(q as never, { ...JOB, status: "failed" })).toBe(false);
+    expect(q.add).not.toHaveBeenCalled();
+    // La fiche a bien été écrite dans la transaction, puis annulée avec elle.
+    expect(ordre).toEqual(["fiche", "job"]);
+    expect(appliquees).toEqual([]);
+  });
+
+  it("une panne sur la fiche abandonne la relance (côté sûr) : rien n'est enfilé", async () => {
+    ficheUpdateMany.mockRejectedValueOnce(new Error("base"));
+    const q = file();
+    expect(await requeueContentGenJob(q as never, { ...JOB, status: "failed" })).toBe(false);
+    expect(q.add).not.toHaveBeenCalled();
+    expect(jobUpdate).not.toHaveBeenCalled();
+  });
+
+  describe("effet sur une fiche réelle (la condition écrite est rejouée sur des données)", () => {
+    type Fiche = { status: string; reviewedBy: string | null; jobStatus: string };
+    // Évalue la condition de la fiche telle que la relance l'écrit (statut, relecteur, statut du job).
+    const touchee = (where: Record<string, unknown>, f: Fiche): boolean => {
+      const ou = where["OR"] as Array<Record<string, unknown>> | undefined;
+      if (ou) return ou.some((w) => touchee(w, f));
+      const st = (where["status"] as { in: string[] }).in;
+      const rel = where["reviewedBy"] as { not: null } | undefined;
+      const j = where["job"] as { status: string };
+      return st.includes(f.status) && (!rel || f.reviewedBy !== null) && j.status === f.jobStatus;
+    };
+    const ou = async (f: Fiche) => {
+      ficheUpdateMany.mockClear();
+      await requeueContentGenJob(file() as never, { ...JOB, status: f.jobStatus });
+      const w = (ficheUpdateMany.mock.calls[0] as unknown[])[0] as {
+        where: Record<string, unknown>;
+      };
+      return touchee(w.where, f);
+    };
+
+    it("approuvé par un humain, publication échouée, relancé : fiche remise en relecture", async () => {
+      expect(await ou({ status: "approved", reviewedBy: "u1", jobStatus: "failed" })).toBe(true);
+      expect(await ou({ status: "promoted_t1", reviewedBy: "u1", jobStatus: "failed" })).toBe(true);
+    });
+
+    it("auto-approuvé (reviewedBy nul), publication échouée, relancé : fiche intacte, l'article partira", async () => {
+      expect(await ou({ status: "approved", reviewedBy: null, jobStatus: "failed" })).toBe(false);
+    });
   });
 
   it("job en vol : la fiche n'est pas touchée", async () => {

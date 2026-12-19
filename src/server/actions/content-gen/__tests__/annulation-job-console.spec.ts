@@ -105,7 +105,7 @@ describe("cancelJob", () => {
       return ecrit;
     }
 
-    it("job en échec : annulé, motif d'origine, date de fin posée", async () => {
+    it("job en échec : annulé, motif d'annulation posé, date de fin posée", async () => {
       const ecrit = base("failed");
       expect(await cancelJob("job-1")).toEqual({ ok: true });
       expect(ecrit).toHaveLength(1);
