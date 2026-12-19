@@ -39,7 +39,7 @@ const ENTITES: Record<string, string> = {
 };
 
 /** Contenu de parenthèse → texte comparable : sans balise, tirets « - », espaces simples. */
-function normaliser(brut: string): string {
+export function normaliser(brut: string): string {
   return brut
     .replace(/<[^<>]*>/g, "")
     .replace(/&(?:#[xX]([0-9a-fA-F]{1,6})|#(\d{1,7})|([a-zA-Z]{2,8}));/g, (tout, hex, dec, nom) => {
@@ -87,7 +87,7 @@ function connus(): ReadonlySet<string> {
 }
 
 /** `source` / `interne` : marqueurs hérités du début de la parenthèse (« sources : A ; B »). */
-function estMentionInterne(texte: string, source = false, interne = false): boolean {
+export function estMentionInterne(texte: string, source = false, interne = false): boolean {
   const m = MARQUEUR.exec(texte);
   if (m) {
     source = true;

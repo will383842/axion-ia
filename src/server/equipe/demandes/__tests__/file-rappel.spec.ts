@@ -210,3 +210,26 @@ describe("lecture [DEM-1i]", () => {
     expect(vide.cartes).toEqual([]);
   });
 });
+
+describe("régime appel : motifs de reprise lisibles dans la file", () => {
+  it.each(["appel_echu", "appel_sans_offre"] as const)(
+    "le motif %s ne s'affiche jamais tel quel",
+    (motif) => {
+      const base = entree().ligne;
+      const c = construireCarte(
+        entree({
+          ligne: {
+            ...base,
+            regime: "appel_v4",
+            fenetreRappelFinAt: null,
+            repriseAt: paris("2026-12-08T10:00"),
+            repriseMotif: motif,
+          },
+        }),
+        MAINT,
+      );
+      expect(c.motif).toBe("Appel non pris");
+      expect(JSON.stringify(c)).not.toContain("appel_");
+    },
+  );
+});
