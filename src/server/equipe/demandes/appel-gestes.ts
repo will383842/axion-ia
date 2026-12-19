@@ -24,15 +24,11 @@ import {
   REGIME_APPEL_V4,
   verrouillerDemande,
 } from "@/features/apporteurs-reseau/option-appel";
-import { lireAvenantEnregistre } from "@/features/apporteurs-reseau/avenant/depot";
 import {
-  enregistrerEtablissement,
   lireEtablissements,
   memePerimetre,
 } from "@/features/apporteurs-reseau/etablissement-presentation";
-import { validationParRendezVousActive } from "@/features/apporteurs-reseau/interrupteur-rendez-vous";
 import { perimetreOccupe } from "@/features/apporteurs-reseau/occupation";
-import { finReservation, regleDe } from "@/features/apporteurs-reseau/regle-attribution";
 import {
   ConflitSerialisationError,
   OPTIONS_SERIALIZABLE,
@@ -40,11 +36,11 @@ import {
 } from "@/features/apporteurs-reseau/serialisation";
 import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
 import { prolongationApresEssai } from "@/lib/equipe/garde-demande";
-import { decryptPii, encryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
-import { hashEmailForLookup } from "@/lib/security/email-hash";
 
 import { occupeeParUnAutre } from "./garde-occupation";
+import { preparerParoleAppel } from "./parole-appel";
+import { reserverPresentation } from "./appel-reservation";
 
 // ───────────────────────── types (conformes à `GestesAppel`, contrat-appel) ─────────────────────────
 
@@ -533,8 +529,6 @@ export async function noterEssaiAppel(
 
 // ───────────────────────── CONTACT ─────────────────────────
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 /** Présentation de cet apporteur sur le même périmètre, déjà réservée ou suivie : on la lie, on n'en crée pas. */
 async function presentationExistante(
   tx: Tx,
@@ -558,59 +552,6 @@ async function presentationExistante(
     if (e && memePerimetre(moi, e)) return p.id;
   }
   return null;
-}
-
-/** Crée la présentation « reservee » et sa réservation de 60 jours (même recette que `reserver()` de la garde). */
-async function reserverPresentation(
-  tx: Tx,
-  d: { submissionId: string; siret: string },
-  siren: string,
-  apporteurId: string,
-  declareAt: Date,
-): Promise<string> {
-  const s = await tx.submission.findUnique({
-    where: { id: d.submissionId },
-    select: { companyName: true, contactName: true, contactEmail: true, contactPhone: true },
-  });
-  const nom = s?.contactName ? decryptPii(s.contactName).trim() : "";
-  const email = s?.contactEmail ? decryptPii(s.contactEmail).trim() : "";
-  const denomination = (s?.companyName ?? "").trim() || "Entreprise à identifier";
-  const c = await tx.presentationEntreprise.create({
-    data: {
-      apporteurId,
-      siren,
-      statut: "reservee",
-      denomination: denomination.slice(0, 250),
-      personneNom: encryptPii(nom),
-      personneEmail: encryptPii(email),
-      personneEmailHash: EMAIL.test(email) ? hashEmailForLookup(email) || null : null,
-      personneTelephone: s?.contactPhone ? encryptPii(decryptPii(s.contactPhone).trim()) : null,
-      // La date de déclaration de l'appel sert d'heure de réception : rang et réservation partent d'elle.
-      recueAt: declareAt,
-      note: "Appel noté par l'apporteur",
-    },
-    select: { id: true },
-  });
-  await enregistrerEtablissement(c.id, d.siret, false, tx as never);
-  const signature = (
-    await tx.apporteurReseau.findUnique({
-      where: { id: apporteurId },
-      select: { signatureApporteur: true },
-    })
-  )?.signatureApporteur;
-  // Une erreur de lecture n'est jamais avalée : la transaction échoue (fermé, rien d'écrit), comme `garde-clic.ts`.
-  const avenant = await lireAvenantEnregistre(apporteurId, tx as never);
-  const regle = regleDe(signature, validationParRendezVousActive(), avenant, declareAt);
-  if (regle === "rendez_vous") {
-    await tx.presentationReservation.create({
-      data: {
-        presentationId: c.id,
-        regle: "rendez_vous",
-        reserveeJusquAt: finReservation(declareAt),
-      },
-    });
-  }
-  return c.id;
 }
 
 export async function noterContactAppel(
@@ -685,11 +626,11 @@ export async function noterContactAppel(
     const ligne = await tx.teamMemberDemandeAppel.create({
       data: {
         ...base,
-        personneJointe: typeof personne === "string" ? encryptPii(personne) : null,
+        personneJointe: preparerParoleAppel("personneJointe", personne as string | null),
         suite: e.suite,
         motifSansSuite: e.motifSansSuite,
         suiteAt: e.suiteAt,
-        note: typeof note === "string" ? encryptPii(note) : null,
+        note: preparerParoleAppel("note", note as string | null),
         certificationVersion: CERTIFICATION_VERSION_APPEL,
         controle: CONTROLE_A_CONTROLER,
       },
