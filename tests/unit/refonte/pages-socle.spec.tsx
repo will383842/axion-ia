@@ -29,10 +29,10 @@ const pagesApp = fichiersSous(resolve(RACINE, "src/app"), (f) => /[\\/]page\.tsx
 const socleFichiers = fichiersSous(SOCLE, (f) => /\.(tsx?)$/.test(f));
 
 describe("interrupteur des pages", () => {
-  it("pages.ts : aucune importation, 58 clés, toutes à « ancienne »", () => {
+  it("pages.ts : aucune importation, 60 clés, toutes à « ancienne »", () => {
     const src = sansCommentaires(lire("src/lib/refonte/pages.ts"));
     expect(src).not.toMatch(/^\s*import\s/m);
-    expect(Object.keys(REFONTE.pages)).toHaveLength(58);
+    expect(Object.keys(REFONTE.pages)).toHaveLength(60);
     expect(Object.values(REFONTE.pages).every((v) => v === "ancienne")).toBe(true);
   });
 

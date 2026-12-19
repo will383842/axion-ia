@@ -109,7 +109,7 @@ export const CALCUL = {
 // ── Le Bras droit IA : la phrase validée, rien d'autre ──────────────────────────────────────────────────────────────
 
 export const BRAS_DROIT = {
-  titre: { avant: "Le Bras droit IA, ", accent: "dès que vous êtes client" },
+  titre: { avant: "Le Bras droit IA, votre assistant ", accent: "intelligent" },
   phrase: BRAS_DROIT_IA.ligne,
   evolue: "Un outil qui évolue : de nouveaux outils s’y ajoutent au fil du temps.",
 } as const;
@@ -179,5 +179,5 @@ export const FAQ: ReadonlyArray<QuestionFaq> = [
 // ── Dernier écran ───────────────────────────────────────────────────────────────────────────────────────────────────
 
 export const APPEL_FINAL = {
-  titre: { avant: "Des gains mesurés, tâche par tâche ? ", accent: "Parlons-en." },
+  titre: { avant: "Des gains mesurés ? ", accent: "Parlons-en." },
 } as const;

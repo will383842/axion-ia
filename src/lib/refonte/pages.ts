@@ -62,6 +62,7 @@ export const REFONTE = {
     implantations: "ancienne",
     region: "ancienne",
     ville: "ancienne",
+    "prestation-ville": "ancienne",
     legal: "ancienne",
     aide: "ancienne",
     "aide-article": "ancienne",
@@ -74,6 +75,8 @@ export const REFONTE = {
     "landing-apporteurs": "ancienne",
     "cas-usage-hub": "ancienne",
     "cas-usage": "ancienne",
+    // Équipe et carrières (éteintes) :
+    "equipe-hub": "ancienne",
   },
 } as const;
 
@@ -81,3 +84,12 @@ export type ChoixRefonte = "ancienne" | "nouvelle";
 
 /** Clé d'une page (ou famille de pages) refaite. */
 export type PageRefonte = keyof typeof REFONTE.pages;
+
+/**
+ * Vrai dès qu'une page est à « nouvelle » : la maquette est un site entier, une page v2027 ne s'affiche donc
+ * jamais sous l'ancien en-tête ni l'ancien pied (menu, boutons et pied différents de la maquette). Tout à
+ * « ancienne » : faux, rien ne change pour le public. Lu par `app/[locale]/layout.tsx`.
+ */
+export const UNE_PAGE_NOUVELLE: boolean = (Object.values(REFONTE.pages) as string[]).includes(
+  "nouvelle",
+);
