@@ -1432,9 +1432,13 @@ async function processJobInterne(
         : undefined;
     // `outputJsonRaw` d'un arrêt : en reprise, l'article est gardé et le journal conserve le brief
     // et l'angle (sinon la reprise suivante les perdrait).
+    // Un texte déjà écrit (`bodyHtml`) n'est JAMAIS écrasé par `{ equipe }` seul, reprise ou non :
+    // l'article et ses `versionsPrecedentes` restent (demande humaine arrêtée en route).
+    const prevPorteUnTexte =
+      typeof prevOutput?.["bodyHtml"] === "string" && prevOutput["bodyHtml"].trim() !== "";
     const sortieArret = (journal: JournalEquipe) =>
       ({
-        ...(reprise ? (prevOutput ?? {}) : {}),
+        ...(reprise || prevPorteUnTexte ? (prevOutput ?? {}) : {}),
         equipe: {
           ...journal,
           ...(reprise && equipePrecedente?.brief ? { brief: equipePrecedente.brief } : {}),

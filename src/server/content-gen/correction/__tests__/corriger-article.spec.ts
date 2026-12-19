@@ -126,7 +126,118 @@ describe("corrigerArticle", () => {
     expect(p.generer.mock.calls[1]![0].userPrompt).toContain("introuvable");
     expect(o.totalCostUsd).toBeCloseTo(0.1);
     expect(o.totalTokens).toBe(300);
-    expect(o.bodyHtml).toContain("41 pour cent");
+    // La 1re passe a réussi sur ce passage : la 2e ne l'efface jamais.
+    expect(o.bodyHtml).toContain("40 pour cent");
+    expect(o.bodyHtml).not.toContain("41 pour cent");
+  });
+
+  it("item 2 : la 2e réponse ne perd pas la correction de la 1re ; elle y ajoute la sienne", async () => {
+    const A = {
+      cherche: "Le taux annoncé est de 42 pour cent selon",
+      remplace: "Le taux annoncé est de 40 pour cent selon",
+    };
+    const B = {
+      cherche: "Ce paragraphe parle du sujet de façon générale",
+      remplace: "Ce paragraphe traite du sujet de façon générale",
+    };
+    const refus = { cherche: "passage totalement introuvable ici", remplace: "x" };
+    const p = ports([
+      rep({
+        remplacements: [A, refus],
+        champs: { title: "Titre 2" },
+        sourcesARetirer: ["https://source.example/a"],
+      }),
+      // La 2e réponse OUBLIE A : A doit rester appliqué.
+      rep({ remplacements: [B], champs: { metaDescription: "Meta 2" } }),
+    ]);
+    const o = await corrigerArticle(entree, p);
+    expect(o.bodyHtml).toContain("40 pour cent");
+    expect(o.bodyHtml).toContain("traite du sujet");
+    expect(o.title).toBe("Titre 2");
+    expect(o.metaDescription).toBe("Meta 2");
+    expect(o.sourcesRetirees).toEqual(["https://source.example/a"]);
+    expect(o.bodyHtml).not.toContain("source.example");
+  });
+
+  it("item 2 : fusion impossible (étendue dépassée) → meilleure passe gardée, le reste signalé", async () => {
+    const P1 = "Premier paragraphe " + "alpha ".repeat(40);
+    const P2 = "Deuxième paragraphe " + "bravo ".repeat(40);
+    const P3 = "Troisième paragraphe " + "charlie ".repeat(40);
+    const corps = `<p>${P1}</p><p>${P2}</p><p>${P3}</p>`;
+    const refus = { cherche: "passage totalement introuvable ici", remplace: "x" };
+    // Chaque passe couvre ~1/3 à 1/2 du corps, l'union dépasse la moitié.
+    const r1 = { cherche: `${P1}</p><p>${P2.slice(0, 120)}`, remplace: "Un" };
+    const r2 = { cherche: `${P2.slice(120)}</p><p>${P3}`, remplace: "Deux" };
+    const p = ports([rep({ remplacements: [r1, refus] }), rep({ remplacements: [r2] })]);
+    const o = await corrigerArticle(
+      { ...entree, prev: { ...PREV, bodyHtml: corps, citations: [] } },
+      p,
+    );
+    expect(o.bodyHtml).toContain("Un");
+    expect(o.correctionHumaine?.pointsNonTraites.join(" ")).toMatch(/Fusion des deux passes/);
+  });
+
+  it("item 3 : panne à la relance, la 1re passe a appliqué → elle est gardée", async () => {
+    const refus = { cherche: "passage totalement introuvable ici", remplace: "x" };
+    const rs = [rep({ remplacements: [refus, BON] })];
+    const generer = vi.fn(async () => {
+      const r = rs.shift();
+      if (r) return r;
+      throw new Error("plafond atteint");
+    });
+    const o = await corrigerArticle(entree, {
+      generer,
+      checkDoctrine: async () => ({ passed: true }),
+    });
+    expect(o.bodyHtml).toContain("40 pour cent");
+    expect(o.correctionHumaine?.pointsNonTraites.join(" ")).toMatch(/Relance non faite/);
+  });
+
+  it("item 3 : annulation du job pendant la relance → remonte telle quelle, sans enveloppe", async () => {
+    const refus = { cherche: "passage totalement introuvable ici", remplace: "x" };
+    const rs = [rep({ remplacements: [refus, BON] })];
+    const annule = Object.assign(new Error("Job j1 annulé"), { name: "JobAnnuleError" });
+    const generer = vi.fn(async () => {
+      const r = rs.shift();
+      if (r) return r;
+      throw annule;
+    });
+    const e = await corrigerArticle(entree, {
+      generer,
+      checkDoctrine: async () => ({ passed: true }),
+    }).catch((x) => x);
+    expect(e).toBe(annule);
+    expect(e).not.toBeInstanceOf(CorrectionImpossibleError);
+  });
+
+  it("item 3 : annulation au premier appel (après coût) → aussi telle quelle", async () => {
+    const annule = Object.assign(new Error("annulé"), { name: "JobAnnuleError" });
+    const e = await corrigerArticle(entree, {
+      generer: async () => {
+        throw annule;
+      },
+      checkDoctrine: async () => ({ passed: true }),
+    }).catch((x) => x);
+    expect(e).toBe(annule);
+  });
+
+  it("item 5 : seules des sources retirées → pas de « Aucun point corrigé », la source part", async () => {
+    const o = await corrigerArticle(
+      entree,
+      ports([rep({ sourcesARetirer: ["https://source.example/a"] })]),
+    );
+    expect(o.bodyHtml).not.toContain("source.example");
+    expect(o.sourcesRetirees).toEqual(["https://source.example/a"]);
+    expect(o.correctionHumaine?.appliques).toBe(1);
+  });
+
+  it("item 5 : source absente de l'article et des citations → toujours « Aucun point »", async () => {
+    const e = await corrigerArticle(
+      entree,
+      ports([rep({ sourcesARetirer: ["https://inconnue.example/z"] })]),
+    ).catch((x) => x);
+    expect(e).toBeInstanceOf(CorrectionImpossibleError);
+    expect(e.message).toMatch(/Aucun point/);
   });
 
   it("garde l'application partielle et note les points non traités", async () => {
@@ -279,7 +390,8 @@ describe("corrigerArticle", () => {
     expect(cumulDe(tronque).coutUsd).toBeCloseTo(0.05);
 
     const refus = { cherche: "passage totalement introuvable ici", remplace: "x" };
-    const rs = [rep({ remplacements: [refus, BON] })];
+    // 1re passe sans aucun effet : la panne de la relance remonte (avec le cumul).
+    const rs = [rep({ remplacements: [refus] })];
     const generer = vi.fn(async () => {
       const r = rs.shift();
       if (r) return r;

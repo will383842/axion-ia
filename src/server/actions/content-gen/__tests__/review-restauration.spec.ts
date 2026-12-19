@@ -140,12 +140,53 @@ describe("restaurerVersionPrecedente", () => {
     expect(activityLog).toHaveBeenCalledTimes(1);
   });
 
-  it("ne change jamais le statut vers approuvé et n'enfile rien", async () => {
+  it("ne passe jamais la fiche en approuvé et n'enfile rien ; le job revient « à relire » (item 1)", async () => {
     await restaurerVersionPrecedente("rev-1", 0, "2026-12-18T10:00:00.000Z");
     expect(JSON.stringify(reviewUpdateMany.mock.calls)).not.toContain("approved");
     const data = (jobUpdateMany.mock.calls[0]![0] as { data: Record<string, unknown> }).data;
-    expect(data).not.toHaveProperty("status");
+    expect(data.status).toBe("needs_review");
+    expect(data.errorMessage).toBeNull();
     expect(queueAdd).not.toHaveBeenCalled();
+  });
+
+  it("job `failed` restauré : statut needs_review et message d'erreur effacés (item 1)", async () => {
+    jobFindUnique.mockResolvedValue(job({ status: "failed" }));
+    expect(await restaurerVersionPrecedente("rev-1", 0, "2026-12-18T10:00:00.000Z")).toEqual({
+      ok: true,
+    });
+    const arg = jobUpdateMany.mock.calls[0]![0] as {
+      where: { status: unknown };
+      data: Record<string, unknown>;
+    };
+    expect(arg.where.status).toEqual({ in: ["needs_review", "failed"] });
+    expect(arg.data).toMatchObject({ status: "needs_review", errorMessage: null });
+  });
+
+  it.each([
+    ["sans title", { bodyHtml: "<p>Corps.</p>" }],
+    ["title vide", { title: "  ", bodyHtml: "<p>Corps.</p>" }],
+    ["sans bodyHtml", { title: "Titre" }],
+    ["bodyHtml vide", { title: "Titre", bodyHtml: "" }],
+  ])("version %s : restauration refusée, rien d'écrit (item 8)", async (_n, sortie) => {
+    jobFindUnique.mockResolvedValue(
+      job({
+        outputJsonRaw: {
+          ...ACTUELLE,
+          versionsPrecedentes: [
+            {
+              enregistreeLe: "2026-12-18T10:00:00.000Z",
+              motif: "demande_modifications",
+              sortie,
+              ...colonnes,
+            },
+          ],
+        },
+      }),
+    );
+    const r = await restaurerVersionPrecedente("rev-1", 0, "2026-12-18T10:00:00.000Z");
+    expect(r).toMatchObject({ ok: false });
+    expect(reviewUpdateMany).not.toHaveBeenCalled();
+    expect(jobUpdateMany).not.toHaveBeenCalled();
   });
 
   it("aller-retour : restaurer la version créée remet le texte actuel", async () => {

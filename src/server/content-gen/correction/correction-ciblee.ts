@@ -177,6 +177,40 @@ export const urlsDe = (t: string): string[] => (t.match(URL_EXTERNE) ?? []).map(
 const jetonsDe = (t: string): string[] =>
   (t.match(JETON_PRIX) ?? []).map((j) => j.replace(/\s+/g, "")).sort();
 
+/** Montants écrits en chiffres (« 990 € », « 1 490 euros »), espaces normalisés. */
+const MONTANT_CHIFFRES = /\d[\d\s.,\u00a0\u202f]*(?:€|euros?\b|eur\b)/gi;
+const montantsDe = (t: string): string[] =>
+  (t.match(MONTANT_CHIFFRES) ?? []).map((m) => m.replace(/[\s\u00a0\u202f]+/g, "").toLowerCase());
+
+function compter(l: ReadonlyArray<string>): Map<string, number> {
+  const m = new Map<string, number>();
+  for (const x of l) m.set(x, (m.get(x) ?? 0) + 1);
+  return m;
+}
+
+/**
+ * Jetons de prix : RETIRER est permis (une phrase, un tableau, un paragraphe qui en portent un).
+ * Interdit : un jeton ajouté, modifié ou coupé (accolades déséquilibrées, vérifié avant), et un
+ * montant écrit en chiffres à la place d'un jeton retiré.
+ */
+function motifJetons(cherche: string, remplace: string): string | null {
+  const avant = compter(jetonsDe(cherche));
+  const apres = compter(jetonsDe(remplace));
+  let retire = false;
+  for (const [j, n] of apres) {
+    if ((avant.get(j) ?? 0) < n) return "jeton de prix créé ou changé";
+  }
+  for (const [j, n] of avant) if ((apres.get(j) ?? 0) < n) retire = true;
+  if (retire) {
+    const anciens = compter(montantsDe(cherche));
+    for (const [m, n] of compter(montantsDe(remplace))) {
+      if ((anciens.get(m) ?? 0) < n)
+        return "montant en chiffres à la place d'un jeton de prix retiré";
+    }
+  }
+  return null;
+}
+
 export function normaliserUrl(url: string): string {
   return url
     .trim()
@@ -212,9 +246,8 @@ export function motifInterdit(
   for (const u of urlsDe(r.remplace)) {
     if (!anciennes.has(u) && !autorisees.has(u)) return "URL absente de l'article et de la demande";
   }
-  const avant = jetonsDe(r.cherche).join("|");
-  const apres = jetonsDe(r.remplace).join("|");
-  if (avant !== apres) return "jeton de prix créé, retiré ou changé";
+  const motifJeton = motifJetons(r.cherche, r.remplace);
+  if (motifJeton) return motifJeton;
   if (/\(\s*source\s*:/i.test(r.remplace) && !/\(\s*source\s*:/i.test(r.cherche)) {
     return "mention « (source : … ) » interdite";
   }
@@ -229,6 +262,9 @@ export interface SegmentApplique {
 }
 
 export const INSERTION_MIN_PERMISE = 4000;
+
+/** Balise ouvrante (p, li ou mise en forme) collée à la fin du texte qui précède. */
+const BALISE_OUVRANTE_FIN = /<(p|li|strong|em|b|i|u|mark|small|span|a)\b[^>]*>\s*$/i;
 
 /**
  * Applique les remplacements sur l'ORIGINAL : positions calculées une fois, appliquées de la fin
@@ -283,8 +319,10 @@ export function appliquerRemplacements(
     retenus.push({ debut: p.debut, fin: p.fin, remplace: r.remplace, cherche: r.cherche });
   }
 
-  // Un remplacement vide qui vide un <p> ou un <li> emporte aussi ses balises (celles d'avant,
-  // déjà vides, ne sont jamais touchées : seules les nôtres sont étendues).
+  // Un remplacement vide qui vide un <p>, un <li> ou une balise de mise en forme emporte aussi ses
+  // balises, de l'intérieur vers l'extérieur (`<p><strong></strong></p>`). Celles d'avant, déjà
+  // vides, ne sont jamais touchées : seules les balises qui ENTOURENT directement notre segment
+  // (donc non vides avant la suppression) sont étendues.
   const segments: SegmentApplique[] = retenus.map((x) => ({
     debut: x.debut,
     fin: x.fin,
@@ -292,12 +330,17 @@ export function appliquerRemplacements(
   }));
   segments.forEach((seg, i) => {
     if (seg.remplace.trim() !== "") return;
-    const avant = /<(p|li)\b[^>]*>\s*$/i.exec(html.slice(0, seg.debut));
-    if (!avant) return;
-    const apres = new RegExp(`^\\s*</${avant[1]!}>`, "i").exec(html.slice(seg.fin));
-    if (!apres) return;
-    const debut = seg.debut - avant[0].length;
-    const fin = seg.fin + apres[0].length;
+    let debut = seg.debut;
+    let fin = seg.fin;
+    for (;;) {
+      const avant = BALISE_OUVRANTE_FIN.exec(html.slice(0, debut));
+      if (!avant) break;
+      const apres = new RegExp(`^\\s*</${avant[1]!}>`, "i").exec(html.slice(fin));
+      if (!apres) break;
+      debut -= avant[0].length;
+      fin += apres[0].length;
+    }
+    if (debut === seg.debut && fin === seg.fin) return;
     if (segments.some((x, j) => j !== i && debut < x.fin && x.debut < fin)) return;
     segments[i] = { debut, fin, remplace: "" };
   });

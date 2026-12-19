@@ -16,6 +16,7 @@ import {
   demanderDerogation,
   resumeDerogation,
   retirerDerogation,
+  type DerogationReserves,
 } from "@/server/content-gen/fact-check/derogation-reserves";
 import {
   controlerSurfacePublication,
@@ -26,6 +27,7 @@ import {
   MOTIF_MAX_FORCAGE,
   evaluerForcageSousSeuil,
   resumeForcage,
+  type ForcageSousSeuil,
 } from "@/server/content-gen/quality/forcage-sous-seuil";
 import { readContentGenConfigDirect } from "@/server/content-gen/config-store";
 import {
@@ -282,16 +284,29 @@ const MESSAGE_VERSION_NON_CHOISIE =
   "Aucune version n'a été choisie (ou le choix est illisible) : rechargez la page et choisissez-en une. Rien n'a été modifié.";
 const MESSAGE_VERSION_CHANGEE =
   "La liste des versions a changé depuis l'affichage : la version choisie n'est plus à cette place. Rechargez la page. Rien n'a été modifié.";
+const MESSAGE_VERSION_INCOMPLETE =
+  "Cette version n'a pas de titre ou de corps : elle ne peut pas être remise. Rien n'a été modifié.";
 const MESSAGE_VERSION_SANS_NOTE =
   "Cette version n'a pas de note qualité : elle ne peut pas être remise (l'approbation en accepterait une note vide). Rien n'a été modifié.";
 const MESSAGE_TEXTE_CHANGE =
   "Le texte a changé depuis l'affichage de cette page : rechargez la page et relisez avant d'approuver. Rien n'est publié.";
 
 /**
+ * Levée DANS une transaction d'approbation, APRÈS la prise du verrou de fiche (l'`updateMany`
+ * conditionnel sur `reviewQueue`) : annule l'approbation déjà écrite dans la transaction, puis
+ * remonte comme refus lisible (Next masque le texte d'une erreur levée par une Server Action).
+ */
+class RefusApresVerrou extends Error {}
+
+/**
  * Refus si l'empreinte du texte VU à l'écran (facultative) diffère de celle de la sortie actuelle.
  * Sans empreinte : `null` (comportement d'avant). Calcul serveur, sur les seuls champs de texte
  * (`empreinteSortie`) : un champ volatil (retour du juge, versions, dates) ne la fait pas bouger.
  */
+function empreinteMalFormee(vue: string | undefined): boolean {
+  return vue !== undefined && (typeof vue !== "string" || !/^[0-9a-f]{64}$/.test(vue));
+}
+
 function refusTexteChange(vue: string | undefined, sortie: unknown): string | null {
   if (vue === undefined) return null;
   if (typeof vue !== "string" || !/^[0-9a-f]{64}$/.test(vue)) return MESSAGE_TEXTE_CHANGE;
@@ -414,21 +429,28 @@ export async function approveReview(
         },
       });
     let result: { count: number };
+    if (empreinteMalFormee(empreinteTexteVu)) return { ok: false, message: MESSAGE_TEXTE_CHANGE };
     if (empreinteTexteVu === undefined) {
       result = await ecrire(prisma);
     } else {
-      // Texte relu DANS la transaction : celui qui part en publication est celui que la page montrait.
-      const issue = await prisma.$transaction(async (tx) => {
-        const frais = await tx.reviewQueue.findUnique({
-          where: { id },
-          select: { job: { select: { outputJsonRaw: true } } },
+      // Verrou d'abord (`updateMany` conditionnel), texte relu ENSUITE dans la même transaction :
+      // celui qui part en publication est celui que la page montrait. Texte différent = tout annulé.
+      try {
+        result = await prisma.$transaction(async (tx) => {
+          const res = await ecrire(tx);
+          if (res.count === 0) return res;
+          const frais = await tx.reviewQueue.findUnique({
+            where: { id },
+            select: { job: { select: { outputJsonRaw: true } } },
+          });
+          const refus = refusTexteChange(empreinteTexteVu, frais?.job?.outputJsonRaw);
+          if (refus) throw new RefusApresVerrou(refus);
+          return res;
         });
-        const refus = refusTexteChange(empreinteTexteVu, frais?.job?.outputJsonRaw);
-        if (refus) return { refus };
-        return { res: await ecrire(tx) };
-      });
-      if ("refus" in issue) return { ok: false, message: issue.refus };
-      result = issue.res;
+      } catch (e) {
+        if (e instanceof RefusApresVerrou) return { ok: false, message: e.message };
+        throw e;
+      }
     }
     if (result.count === 0) {
       // Fiche encore en attente = c'est la note qui a changé : refus lisible, pas une « transition ».
@@ -540,60 +562,71 @@ export async function approveReviewMalgreReserves(
     const maintenant = new Date();
     // Tout est relu et décidé DANS la transaction, sur la sortie fraîche du job : une vérification
     // terminée entre l'affichage et l'envoi annule la demande, et seule la clé du marqueur est ajoutée.
-    const issue = await prisma.$transaction(async (tx) => {
-      const frais = await tx.contentGenJob.findUnique({
-        where: { id: review.job.id },
-        select: { contentType: true, outputJsonRaw: true },
-      });
-      const sortie = frais?.outputJsonRaw;
-      const texteChange = refusTexteChange(empreinteTexteVu, sortie);
-      if (texteChange) return { refus: texteChange };
-      const d = demanderDerogation({
-        sortie,
-        role: session.role,
-        userId: session.userId,
-        email: session.email,
-        motif,
-        maintenant,
-        empreinteReservesVue,
-      });
-      // Refus RENVOYÉS (Next masque le texte d'une erreur levée) : rien n'est encore écrit ici.
-      if (!d.ok) return { refus: d.raison };
-      // Interdit de publication : refus d'emblée (le worker le rejoue de toute façon).
-      const fautes = controlerSurfacePublication(sortie as Record<string, unknown>, {
-        actualite: (frais?.contentType ?? review.job.contentType) === "blog_from_rss",
-        financementPublicAutorise: financementPublicAutoriseAujourdhui(),
-      });
-      if (fautes.length > 0) {
-        return {
-          refus: `Interdit de publication dans le texte (${resumerViolations(fautes)}) : la dérogation ne s'applique pas.`,
-        };
-      }
-      const res = await tx.reviewQueue.updateMany({
-        where: {
-          id,
-          status: "pending",
-          job: {
-            status: { notIn: [...STATUTS_JOB_EN_REECRITURE] },
-            OR: [{ qualityScore: null }, { qualityScore: { gte: seuilBoucle } }],
+    if (empreinteMalFormee(empreinteTexteVu)) return { ok: false, message: MESSAGE_TEXTE_CHANGE };
+    // Verrou de fiche D'ABORD (`updateMany` conditionnel), puis le texte frais est relu et tous les
+    // refus sont levés (`RefusApresVerrou`) : la transaction entière est alors annulée.
+    let issue: DerogationReserves | null;
+    try {
+      issue = await prisma.$transaction(async (tx) => {
+        const res = await tx.reviewQueue.updateMany({
+          where: {
+            id,
+            status: "pending",
+            job: {
+              status: { notIn: [...STATUTS_JOB_EN_REECRITURE] },
+              OR: [{ qualityScore: null }, { qualityScore: { gte: seuilBoucle } }],
+            },
           },
-        },
-        data: {
-          status: "approved",
-          reviewedBy: session.userId,
-          reviewNotes: resumeDerogation(d.derogation).slice(0, 5000),
-          reviewedAt: maintenant,
-        },
+          data: {
+            status: "approved",
+            reviewedBy: session.userId,
+            reviewNotes: null,
+            reviewedAt: maintenant,
+          },
+        });
+        if (res.count === 0) return null;
+        const frais = await tx.contentGenJob.findUnique({
+          where: { id: review.job.id },
+          select: { contentType: true, outputJsonRaw: true },
+        });
+        const sortie = frais?.outputJsonRaw;
+        const texteChange = refusTexteChange(empreinteTexteVu, sortie);
+        if (texteChange) throw new RefusApresVerrou(texteChange);
+        const d = demanderDerogation({
+          sortie,
+          role: session.role,
+          userId: session.userId,
+          email: session.email,
+          motif,
+          maintenant,
+          empreinteReservesVue,
+        });
+        if (!d.ok) throw new RefusApresVerrou(d.raison);
+        // Interdit de publication : refus d'emblée (le worker le rejoue de toute façon).
+        const fautes = controlerSurfacePublication(sortie as Record<string, unknown>, {
+          actualite: (frais?.contentType ?? review.job.contentType) === "blog_from_rss",
+          financementPublicAutorise: financementPublicAutoriseAujourdhui(),
+        });
+        if (fautes.length > 0) {
+          throw new RefusApresVerrou(
+            `Interdit de publication dans le texte (${resumerViolations(fautes)}) : la dérogation ne s'applique pas.`,
+          );
+        }
+        await tx.reviewQueue.updateMany({
+          where: { id },
+          data: { reviewNotes: resumeDerogation(d.derogation).slice(0, 5000) },
+        });
+        await tx.contentGenJob.update({
+          where: { id: review.job.id },
+          data: { outputJsonRaw: d.sortie as never },
+        });
+        return d.derogation;
       });
-      if (res.count === 0) return null;
-      await tx.contentGenJob.update({
-        where: { id: review.job.id },
-        data: { outputJsonRaw: d.sortie as never },
-      });
-      return d.derogation;
-    });
+    } catch (e) {
+      if (e instanceof RefusApresVerrou) return { ok: false, message: e.message };
+      throw e;
+    }
     if (!issue) return ficheDejaTraitee();
-    if ("refus" in issue) return { ok: false, message: issue.refus };
     const derogation = issue;
     try {
       await enqueuePublish(id, true);
@@ -725,69 +758,80 @@ export async function approveReviewMalgreScore(
       plafond = null;
     }
     const maintenant = new Date();
-    const issue = await prisma.$transaction(async (tx) => {
-      const frais = await tx.contentGenJob.findUnique({
-        where: { id: review.job.id },
-        select: {
-          contentType: true,
-          outputJsonRaw: true,
-          qualityScore: true,
-          doctrineCheckPassed: true,
-        },
+    if (empreinteMalFormee(empreinteTexteVu)) return { ok: false, message: MESSAGE_TEXTE_CHANGE };
+    // Verrou de fiche D'ABORD, puis texte frais relu ; tout refus lève `RefusApresVerrou` et annule la transaction.
+    let issue: ForcageSousSeuil | null;
+    try {
+      issue = await prisma.$transaction(async (tx) => {
+        const res = await tx.reviewQueue.updateMany({
+          where: {
+            id,
+            status: "pending",
+            job: { status: { notIn: [...STATUTS_JOB_EN_REECRITURE] } },
+          },
+          data: {
+            status: "approved",
+            reviewedBy: session.userId,
+            reviewNotes: null,
+            reviewedAt: maintenant,
+          },
+        });
+        if (res.count === 0) return null;
+        const frais = await tx.contentGenJob.findUnique({
+          where: { id: review.job.id },
+          select: {
+            contentType: true,
+            outputJsonRaw: true,
+            qualityScore: true,
+            doctrineCheckPassed: true,
+          },
+        });
+        const sortie = frais?.outputJsonRaw;
+        const texteChange = refusTexteChange(empreinteTexteVu, sortie);
+        if (texteChange) throw new RefusApresVerrou(texteChange);
+        const contentType = frais?.contentType ?? "";
+        const fautes =
+          sortie && typeof sortie === "object"
+            ? controlerSurfacePublication(sortie as Record<string, unknown>, {
+                actualite: contentType === "blog_from_rss",
+                financementPublicAutorise: financementPublicAutoriseAujourdhui(),
+              })
+            : [];
+        const d = evaluerForcageSousSeuil({
+          role: session.role,
+          userId: session.userId,
+          email: session.email,
+          motif,
+          confirme: confirme === true,
+          maintenant,
+          contentType,
+          score: frais?.qualityScore ?? null,
+          seuilMin,
+          sortie,
+          doctrineCheckPassed: frais?.doctrineCheckPassed ?? null,
+          fautesSurface: sortie && typeof sortie === "object" ? fautes.length : 1,
+          criteresPorte: verdict ? verdict.criteres : null,
+          // Fraîcheur par empreinte du texte (titre + corps) relu dans cette transaction, jamais par
+          // `updatedAt` : le worker d'amélioration réécrit le job sans toucher au texte.
+          empreinteVerdict: empreinteDuVerdict(verdict ? verdict.criteres : null),
+          empreinteActuelle: empreinteSortie(sortie),
+          plafond,
+        });
+        if (!d.ok) throw new RefusApresVerrou(d.raison);
+        await tx.reviewQueue.updateMany({
+          where: { id },
+          data: { reviewNotes: resumeForcage(d.forcage).slice(0, 5000) },
+        });
+        await tx.contentGenJob.update({
+          where: { id: review.job.id },
+          data: { outputJsonRaw: d.sortie as never },
+        });
+        return d.forcage;
       });
-      const sortie = frais?.outputJsonRaw;
-      const texteChange = refusTexteChange(empreinteTexteVu, sortie);
-      if (texteChange) return texteChange;
-      const contentType = frais?.contentType ?? "";
-      const fautes =
-        sortie && typeof sortie === "object"
-          ? controlerSurfacePublication(sortie as Record<string, unknown>, {
-              actualite: contentType === "blog_from_rss",
-              financementPublicAutorise: financementPublicAutoriseAujourdhui(),
-            })
-          : [];
-      const d = evaluerForcageSousSeuil({
-        role: session.role,
-        userId: session.userId,
-        email: session.email,
-        motif,
-        confirme: confirme === true,
-        maintenant,
-        contentType,
-        score: frais?.qualityScore ?? null,
-        seuilMin,
-        sortie,
-        doctrineCheckPassed: frais?.doctrineCheckPassed ?? null,
-        fautesSurface: sortie && typeof sortie === "object" ? fautes.length : 1,
-        criteresPorte: verdict ? verdict.criteres : null,
-        // Fraîcheur par empreinte du texte (titre + corps) relu dans cette transaction, jamais par
-        // `updatedAt` : le worker d'amélioration réécrit le job sans toucher au texte.
-        empreinteVerdict: empreinteDuVerdict(verdict ? verdict.criteres : null),
-        empreinteActuelle: empreinteSortie(sortie),
-        plafond,
-      });
-      if (!d.ok) return d.raison;
-      const res = await tx.reviewQueue.updateMany({
-        where: {
-          id,
-          status: "pending",
-          job: { status: { notIn: [...STATUTS_JOB_EN_REECRITURE] } },
-        },
-        data: {
-          status: "approved",
-          reviewedBy: session.userId,
-          reviewNotes: resumeForcage(d.forcage).slice(0, 5000),
-          reviewedAt: maintenant,
-        },
-      });
-      if (res.count === 0) return null;
-      await tx.contentGenJob.update({
-        where: { id: review.job.id },
-        data: { outputJsonRaw: d.sortie as never },
-      });
-      return d.forcage;
-    });
-    if (typeof issue === "string") return { ok: false, message: issue };
+    } catch (e) {
+      if (e instanceof RefusApresVerrou) return { ok: false, message: e.message };
+      throw e;
+    }
     if (!issue) return ficheDejaTraitee();
     const forcage = issue;
     try {
@@ -1373,6 +1417,16 @@ export async function restaurerVersionPrecedente(
     // La liste a pu bouger entre l'affichage et le clic (nouvelle version, restauration d'un autre onglet) :
     // l'index désignerait alors une autre version que celle vue.
     if (choisie.enregistreeLe !== versionDu) return { ok: false, message: MESSAGE_VERSION_CHANGEE };
+    // Une version sans titre ou sans corps rendrait une fiche illisible : refus, rien n'est écrit.
+    const sortieChoisie = choisie.sortie;
+    if (
+      typeof sortieChoisie["title"] !== "string" ||
+      sortieChoisie["title"].trim() === "" ||
+      typeof sortieChoisie["bodyHtml"] !== "string" ||
+      sortieChoisie["bodyHtml"].trim() === ""
+    ) {
+      return { ok: false, message: MESSAGE_VERSION_INCOMPLETE };
+    }
     // Une note qui n'est pas un nombre deviendrait `null` : `approveReview` l'accepte (« note inconnue »).
     if (typeof choisie.qualityScore !== "number" || !Number.isFinite(choisie.qualityScore)) {
       return { ok: false, message: MESSAGE_VERSION_SANS_NOTE };
@@ -1398,6 +1452,8 @@ export async function restaurerVersionPrecedente(
       ...sansMarquesDeDecision(choisie.sortie),
       versionsPrecedentes: ajouterVersion(restantes, courante),
     };
+    // Ordre des verrous : fiche (`reviewQueue`) d'abord, job ensuite, comme les trois approbations
+    // (leur `updateMany` conditionnel sur la fiche précède toute écriture du job) : pas d'interblocage.
     await prisma.$transaction(async (tx) => {
       const f = await tx.reviewQueue.updateMany({
         where: { id, status: "pending" },
@@ -1414,6 +1470,10 @@ export async function restaurerVersionPrecedente(
         },
         data: {
           outputJsonRaw: nouvelleSortie as never,
+          // Un job `failed` restauré redevient « à relire » et perd son message d'erreur : sans cela,
+          // un essai BullMQ ou `drainFailedJobs` régénérerait le job et réécrirait le texte restauré.
+          status: "needs_review",
+          errorMessage: null,
           qualityScore: choisie.qualityScore ?? null,
           seoScore: choisie.seoScore ?? null,
           readabilityScore: choisie.readabilityScore ?? null,

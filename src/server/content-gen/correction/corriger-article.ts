@@ -30,6 +30,7 @@ import {
   ETENDUE_MAX,
   type RemplacementRefuse,
   type ReponseCorrection,
+  type ResultatRemplacements,
 } from "./correction-ciblee";
 
 /** La correction ne peut pas se faire : l'ancien texte reste intact, la fiche revient en relecture. */
@@ -84,8 +85,18 @@ function faqDe(v: unknown): { question: string; answer: string }[] {
   });
 }
 
+/**
+ * Annulation du job (`JobAnnuleError`) ou interruption équivalente (`AbortError`), reconnue par son
+ * nom : ce module ne dépend ni de Prisma ni de la file.
+ */
+export function estAnnulation(err: unknown): boolean {
+  return err instanceof Error && (err.name === "JobAnnuleError" || err.name === "AbortError");
+}
+
 /** Pose le cumul payé sur l'erreur : un échec après un appel payé ne perd jamais la dépense. */
 function avecCumul(err: unknown, cumul: { coutUsd: number; tokens: number }): unknown {
+  // Une annulation de job remonte TELLE QUELLE : le worker la reconnaît par son type.
+  if (estAnnulation(err)) return err;
   if (cumul.coutUsd <= 0 && cumul.tokens <= 0) return err;
   if (err instanceof CorrectionImpossibleError) {
     return new CorrectionImpossibleError(err.message, cumul);
@@ -140,6 +151,91 @@ export async function corrigerArticle(
   } catch (err) {
     throw avecCumul(err, cumul);
   }
+}
+
+/** La passe a changé quelque chose : un remplacement, un champ, une FAQ ou une source retirée. */
+function passeUtile(reponse: ReponseCorrection, resultat: ResultatRemplacements): boolean {
+  const c = reponse.champs;
+  return (
+    resultat.appliques > 0 ||
+    reponse.sourcesARetirer.length > 0 ||
+    [c.title, c.metaTitle, c.metaDescription, c.directAnswer, c.keyTakeaway].some(nonVide) ||
+    (c.faq?.length ?? 0) > 0 ||
+    (c.faqSupprimees?.length ?? 0) > 0
+  );
+}
+
+const memeTexte = (a: string, b: string): boolean => a.trim() === b.trim();
+
+/**
+ * Fusion des deux passes, toujours positionnée sur le HTML d'ORIGINE : remplacements appliqués de la
+ * 1re + ceux de la 2e non redondants (même `cherche` = redondant, la 1re réussie est gardée) ; champs
+ * (la 2e complète ou corrige la 1re), FAQ, sources et points non traités réunis. Si la fusion est
+ * impossible (elle perd une correction de la 1re, ou dépasse l'étendue permise), la meilleure passe
+ * est gardée et le reste est signalé dans les points non traités.
+ */
+function fusionnerPasses(
+  htmlAvant: string,
+  premiere: ReponseCorrection,
+  r1: ResultatRemplacements,
+  seconde: ReponseCorrection,
+  options: { urlsAutoriseesDans: string },
+): { reponse: ReponseCorrection; resultat: ResultatRemplacements; nonTraites: string[] } {
+  const refusees1 = new Set(r1.refuses.map((r) => r.cherche));
+  const gardees1 = premiere.remplacements.filter((r) => !refusees1.has(r.cherche));
+  const dejaVues = new Set(gardees1.map((r) => r.cherche.trim()));
+  const nouvelles2 = seconde.remplacements.filter((r) => !dejaVues.has(r.cherche.trim()));
+  const union = [...gardees1, ...nouvelles2];
+
+  const faq = new Map<string, { question: string; answer: string }>();
+  for (const q of [...(premiere.champs.faq ?? []), ...(seconde.champs.faq ?? [])]) {
+    faq.set(cle(q.question), q);
+  }
+  const champs = {
+    ...premiere.champs,
+    ...Object.fromEntries(Object.entries(seconde.champs).filter(([, v]) => v !== undefined)),
+    ...(faq.size > 0 ? { faq: [...faq.values()] } : {}),
+    faqSupprimees: [
+      ...new Set([
+        ...(premiere.champs.faqSupprimees ?? []),
+        ...(seconde.champs.faqSupprimees ?? []),
+      ]),
+    ],
+  } as ReponseCorrection["champs"];
+  const fusionnee: ReponseCorrection = {
+    remplacements: union,
+    champs,
+    sourcesARetirer: [...new Set([...premiere.sourcesARetirer, ...seconde.sourcesARetirer])],
+    nonTraites: [...new Set([...premiere.nonTraites, ...seconde.nonTraites])],
+  };
+
+  const rf = appliquerRemplacements(htmlAvant, union, options);
+  const r2 = appliquerRemplacements(htmlAvant, seconde.remplacements, options);
+  const fusionPossible =
+    rf.appliques >= r1.appliques &&
+    partCouverte(htmlAvant, rf.couvert) <= ETENDUE_MAX &&
+    rf.refuses.every((x) => !gardees1.some((g) => memeTexte(g.cherche, x.cherche)));
+  if (fusionPossible) {
+    return { reponse: fusionnee, resultat: rf, nonTraites: [] };
+  }
+  // Fusion impossible : meilleure passe (à égalité, la 1re), le reste est signalé.
+  const secondeMieux =
+    r2.appliques > r1.appliques && partCouverte(htmlAvant, r2.couvert) <= ETENDUE_MAX;
+  const gardee = secondeMieux ? r2 : r1;
+  const perdus = (secondeMieux ? r1 : r2).appliques;
+  return {
+    reponse: {
+      ...fusionnee,
+      remplacements: secondeMieux ? seconde.remplacements : premiere.remplacements,
+    },
+    resultat: gardee,
+    nonTraites:
+      perdus > 0
+        ? [
+            `Fusion des deux passes impossible : la ${secondeMieux ? "première" : "seconde"} passe n'est pas retenue (${perdus} remplacement(s) à refaire).`,
+          ]
+        : [],
+  };
 }
 
 const cle = (q: string): string => q.replace(/\s+/g, " ").trim().toLowerCase();
@@ -197,20 +293,28 @@ async function corrigerArticleInterne(
   const options = { urlsAutoriseesDans: consigne };
   let reponse = await appeler();
   let resultat = appliquerRemplacements(htmlAvant, reponse.remplacements, options);
+  const nonTraitesRelance: string[] = [];
   if (resultat.refuses.length > 0) {
-    // UNE seule relance avec la liste des refus, puis application partielle.
+    // UNE seule relance avec la liste des refus, puis FUSION : la 2e réponse n'efface jamais une
+    // correction réussie de la 1re.
     const refus = resultat.refuses;
     try {
       const seconde = await appeler(refus);
-      const r2 = appliquerRemplacements(htmlAvant, seconde.remplacements, options);
-      if (r2.appliques >= resultat.appliques) {
-        reponse = seconde;
-        resultat = r2;
-      }
+      const fusion = fusionnerPasses(htmlAvant, reponse, resultat, seconde, options);
+      reponse = fusion.reponse;
+      resultat = fusion.resultat;
+      nonTraitesRelance.push(...fusion.nonTraites);
     } catch (err) {
-      // Une relance illisible ou tronquée ne perd pas la première passe (coût déjà compté) ;
-      // toute autre panne (fournisseur) remonte avec le cumul (voir `corrigerArticle`).
-      if (!(err instanceof CorrectionImpossibleError)) throw err;
+      // Une annulation de job remonte telle quelle, sans enveloppe de cumul.
+      if (estAnnulation(err)) throw err;
+      // Toute autre panne de la relance (illisible, tronquée, fournisseur, plafond) ne perd pas la
+      // première passe si elle a appliqué quelque chose (coût déjà compté). Sinon elle remonte
+      // (avec le cumul, voir `corrigerArticle`).
+      if (!passeUtile(reponse, resultat)) throw err;
+      const message = err instanceof Error ? err.message : String(err);
+      nonTraitesRelance.push(
+        `Relance non faite (${message.slice(0, 160)}) : première passe gardée, points refusés non retraités.`,
+      );
     }
   }
 
@@ -291,7 +395,16 @@ async function corrigerArticleInterne(
     faqChangee,
   ].filter(Boolean).length;
   const corpsChange = bodyHtml !== htmlAvant;
-  if (!corpsChange && champsChanges === 0) {
+  // Sources réellement retirées : un lien du corps a disparu, ou une citation a été écartée.
+  const retireeTot = new Set(sourcesRetirees);
+  const citationsAvant = Array.isArray(prev["citations"]) ? (prev["citations"] as unknown[]) : [];
+  const citationRetiree = citationsAvant.some((c) => {
+    const url = (c as Record<string, unknown> | null)?.["url"];
+    return typeof url === "string" && retireeTot.has(normaliserUrl(url));
+  });
+  const sourcesChangees = htmlBrut !== resultat.html || citationRetiree;
+  const corpsChangeParRemplacement = resultat.appliques > 0 || champsChanges > 0;
+  if (!corpsChange && champsChanges === 0 && !sourcesChangees) {
     throw new CorrectionImpossibleError(
       "Aucun point n'a pu être corrigé : l'ancien texte est conservé.",
     );
@@ -378,6 +491,7 @@ async function corrigerArticleInterne(
   const nonTraites = [
     ...reponse.nonTraites,
     ...nonTraitesChamps,
+    ...nonTraitesRelance,
     ...resultat.refuses.map((r) => `« ${r.cherche.slice(0, 120)} » : ${r.motif}`),
   ];
 
@@ -415,7 +529,10 @@ async function corrigerArticleInterne(
     ...(sourcesRetirees.length > 0 ? { sourcesRetirees } : {}),
     correctionHumaine: {
       pointsNonTraites: nonTraites,
-      appliques: resultat.appliques + champsChanges,
+      appliques:
+        resultat.appliques +
+        champsChanges +
+        (sourcesChangees && !corpsChangeParRemplacement ? 1 : 0),
     },
   };
 }

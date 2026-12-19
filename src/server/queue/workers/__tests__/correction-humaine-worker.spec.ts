@@ -439,6 +439,27 @@ describe("worker content-gen : correction sur demande humaine (F135)", () => {
     expect(maj.at(-1)!["outputJsonRaw"]).toEqual(ANCIEN);
   });
 
+  it("item 9 : arrêt de l'équipe sans reprise — le texte et les versions précédentes restent", async () => {
+    const versions = [
+      { enregistreeLe: "2026-12-18T10:00:00.000Z", motif: "demande_modifications", sortie: ANCIEN },
+    ];
+    // Ni consigne du juge ni demande humaine : pas de « reprise », mais un article déjà écrit.
+    await avecSortiePrecedente({ ...ANCIEN, versionsPrecedentes: versions });
+    process.env["CONTENT_EQUIPE_EDITORIALE"] = "true";
+    vi.mocked(produireBrief).mockRejectedValueOnce(new Error("brief HS"));
+    await expect(lancer()).rejects.toThrow("brief HS");
+    const arret = ecritures().find(
+      (d) =>
+        typeof d["outputJsonRaw"] === "object" &&
+        d["outputJsonRaw"] !== null &&
+        "equipe" in (d["outputJsonRaw"] as object),
+    );
+    expect(arret).toBeDefined();
+    const sortie = arret!["outputJsonRaw"] as Record<string, unknown>;
+    expect(sortie["bodyHtml"]).toBe(ANCIEN.bodyHtml);
+    expect(sortie["versionsPrecedentes"]).toEqual(versions);
+  });
+
   it("type non corrigé : la réécriture garde le texte d'avant comme version précédente", async () => {
     h.state.generateur = "ok";
     process.env["CONTENT_EQUIPE_EDITORIALE"] = "false";

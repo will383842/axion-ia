@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const authMock = vi.fn();
+const ordre: string[] = [];
+/** Écritures de transactions menées à terme : une transaction qui lève est annulée. */
+const committed: string[] = [];
 const reviewUpdateMany = vi.fn();
 const reviewFindUnique = vi.fn();
 const queueAdd = vi.fn();
@@ -13,11 +16,22 @@ vi.mock("@/lib/rate-limit", () => ({
 vi.mock("@/lib/prisma", () => {
   const prisma = {
     reviewQueue: {
-      updateMany: (a: unknown) => reviewUpdateMany(a),
-      findUnique: (a: unknown) => reviewFindUnique(a),
+      updateMany: (a: unknown) => {
+        ordre.push("verrou");
+        return reviewUpdateMany(a);
+      },
+      findUnique: (a: unknown) => {
+        ordre.push("lecture");
+        return reviewFindUnique(a);
+      },
     },
     contentGenConfig: { findUnique: async () => null },
-    $transaction: (fn: (tx: unknown) => unknown) => fn(prisma),
+    $transaction: async (fn: (tx: unknown) => unknown) => {
+      const avant = ordre.length;
+      const r = await fn(prisma);
+      committed.push(...ordre.slice(avant).filter((x) => x === "verrou"));
+      return r;
+    },
   };
   return { prisma };
 });
@@ -45,6 +59,8 @@ const fiche = (sortie: unknown) => ({
 
 beforeEach(() => {
   vi.clearAllMocks();
+  ordre.length = 0;
+  committed.length = 0;
   process.env.REDIS_URL = "redis://test.invalid:6379";
   authMock.mockResolvedValue({ user: { id: "a-1", email: "a@axion-ia.com", role: "admin" } });
   reviewUpdateMany.mockResolvedValue({ count: 1 });
@@ -59,9 +75,25 @@ describe("approveReview — empreinte du texte vu (correctif 2)", () => {
     const r = await approveReview("rev-1", undefined, vue);
     expect(r).toMatchObject({ ok: false });
     expect((r as { message: string }).message).toMatch(/texte a changé/);
-    expect(reviewUpdateMany).not.toHaveBeenCalled();
+    expect(committed).toEqual([]); // le verrou pris dans la transaction est annulé
     expect(queueAdd).not.toHaveBeenCalled();
     expect(activityLog).not.toHaveBeenCalled();
+  });
+
+  it("verrou de fiche d'abord, texte relu ensuite (item 6)", async () => {
+    const vue = empreinteSortie(TEXTE)!;
+    await approveReview("rev-1", undefined, vue);
+    const tx = ordre.slice(ordre.indexOf("verrou"));
+    expect(tx.slice(0, 2)).toEqual(["verrou", "lecture"]);
+  });
+
+  it("FAQ modifiée entre l'affichage et le clic : refus (item 7)", async () => {
+    const vue = empreinteSortie({ ...TEXTE, faq: [{ question: "Q ?", answer: "R." }] })!;
+    reviewFindUnique.mockResolvedValue(
+      fiche({ ...TEXTE, faq: [{ question: "Q ?", answer: "Autre." }] }),
+    );
+    expect(await approveReview("rev-1", undefined, vue)).toMatchObject({ ok: false });
+    expect(committed).toEqual([]);
   });
 
   it("empreinte illisible : refus", async () => {

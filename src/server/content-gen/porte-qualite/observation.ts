@@ -15,7 +15,7 @@
 
 import { auteurAffichePourPorte } from "@/lib/blog/auteur-article";
 import { lireApportsConserves } from "./apports";
-import { empreinteTexte } from "./empreinte";
+import { empreinteTexte, texteFaq } from "./empreinte";
 import { enTeteDePage } from "./html";
 import { evaluerPorte } from "./porte";
 import { REGLAGES_PAR_DEFAUT, ReglagesPorteSchema, type ReglagesPorte } from "./reglages";
@@ -97,16 +97,7 @@ function champsSupplementaires(s: Record<string, unknown>): Record<string, strin
   poser("metaTitle", s.metaTitle);
   poser("slug", s.slug);
   poser("heroImageAlt", s.heroImageAlt);
-  if (Array.isArray(s.faq)) {
-    const f = s.faq
-      .map((q) => {
-        const o = (q ?? {}) as Record<string, unknown>;
-        return [texte(o.question), texte(o.answer)].filter(Boolean).join(" ");
-      })
-      .filter(Boolean)
-      .join("\n");
-    poser("faq", f);
-  }
+  poser("faq", texteFaq(s.faq));
   const eq = s.expertQuote as Record<string, unknown> | undefined;
   poser("expertQuote", eq?.text);
   if (Array.isArray(s.tags)) poser("tags", s.tags.filter((t) => typeof t === "string").join(" "));
@@ -206,6 +197,8 @@ export function ligneDepuisVerdict(
         metaDescription: contenu.metaDescription,
         directAnswer: contenu.directAnswer,
         keyTakeaway: contenu.keyTakeaway,
+        metaTitle: contenu.champsSupplementaires?.metaTitle,
+        faq: contenu.champsSupplementaires?.faq,
       }),
       criteres: v.criteres,
       motifs: v.motifs,

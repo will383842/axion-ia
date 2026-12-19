@@ -1,5 +1,5 @@
 /**
- * Empreinte du texte jugé par la porte qualité (titre + corps + méta-description + réponse directe + point clé). Écrite avec chaque verdict
+ * Empreinte du texte jugé par la porte qualité (titre + corps + méta-description + réponse directe + point clé + metaTitle + FAQ). Écrite avec chaque verdict
  * (enveloppe `criteres.empreinte`) et recalculée sur la sortie relue au moment d'un forçage :
  * égales = le verdict juge bien le texte actuel. Ne dépend d'aucune date (`updatedAt` bouge à
  * chaque écriture du worker d'amélioration, même sans changement de texte).
@@ -13,6 +13,21 @@ export interface ChampsEmpreinte {
   readonly metaDescription?: string | null | undefined;
   readonly directAnswer?: string | null | undefined;
   readonly keyTakeaway?: string | null | undefined;
+  readonly metaTitle?: string | null | undefined;
+  /** FAQ mise à plat par `texteFaq` : même chaîne des deux côtés (écran / serveur / porte). */
+  readonly faq?: string | null | undefined;
+}
+
+/** FAQ mise à plat (« question réponse » par ligne). `""` si vide. Format unique de l'empreinte. */
+export function texteFaq(faq: unknown): string {
+  if (!Array.isArray(faq)) return "";
+  return faq
+    .map((q) => {
+      const o = (q ?? {}) as Record<string, unknown>;
+      return [texte(o.question), texte(o.answer)].filter(Boolean).join(" ");
+    })
+    .filter(Boolean)
+    .join("\n");
 }
 
 export function empreinteTexte(
@@ -26,6 +41,8 @@ export function empreinteTexte(
     extra.metaDescription ?? "",
     extra.directAnswer ?? "",
     extra.keyTakeaway ?? "",
+    extra.metaTitle ?? "",
+    extra.faq ?? "",
   ];
   return createHash("sha256").update(morceaux.join("\u0000")).digest("hex");
 }
@@ -40,6 +57,8 @@ export function empreinteSortie(sortie: unknown): string | null {
     metaDescription: texte(s.metaDescription),
     directAnswer: texte(s.directAnswer),
     keyTakeaway: texte(s.keyTakeaway),
+    metaTitle: texte(s.metaTitle),
+    faq: texteFaq(s.faq),
   });
 }
 

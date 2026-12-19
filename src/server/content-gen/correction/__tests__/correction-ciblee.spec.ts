@@ -289,3 +289,88 @@ describe("versionsPourSortie", () => {
     expect(h).toHaveLength(1);
   });
 });
+
+describe("item 4 : retirer un jeton de prix est permis", () => {
+  const h =
+    "<p>Intro assez longue pour le test.</p><p>Le tarif est {{price:formation}} par personne ici.</p><p>Fin de l'article assez longue.</p>";
+  it("retirer un paragraphe qui porte un jeton : accepté", () => {
+    const r = appliquerRemplacements(h, [
+      { cherche: "Le tarif est {{price:formation}} par personne ici.", remplace: "" },
+    ]);
+    expect(r.refuses).toEqual([]);
+    expect(r.html).toBe(
+      "<p>Intro assez longue pour le test.</p><p>Fin de l'article assez longue.</p>",
+    );
+  });
+  it("retirer la phrase sans montant : accepté", () => {
+    const r = appliquerRemplacements(h, [
+      {
+        cherche: "Le tarif est {{price:formation}} par personne ici.",
+        remplace: "Le tarif est précisé sur la page des offres.",
+      },
+    ]);
+    expect(r.refuses).toEqual([]);
+    expect(r.appliques).toBe(1);
+  });
+  it("un montant en chiffres à la place du jeton retiré : refusé", () => {
+    const r = appliquerRemplacements(h, [
+      {
+        cherche: "Le tarif est {{price:formation}} par personne ici.",
+        remplace: "Le tarif est 1 490 euros par personne ici.",
+      },
+    ]);
+    expect(r.refuses[0]?.motif).toMatch(/montant/);
+  });
+  it("jeton ajouté ou modifié : refusé", () => {
+    expect(
+      appliquerRemplacements(h, [
+        {
+          cherche: "Le tarif est {{price:formation}} par personne ici.",
+          remplace: "Le tarif est {{price:formation}} et {{price:autre}} par personne.",
+        },
+      ]).refuses,
+    ).toHaveLength(1);
+    expect(
+      appliquerRemplacements(h, [
+        {
+          cherche: "Intro assez longue pour le test.",
+          remplace: "Intro avec {{price:nouveau}} pour le test.",
+        },
+      ]).refuses,
+    ).toHaveLength(1);
+  });
+  it("jeton coupé (accolades déséquilibrées) : refusé", () => {
+    expect(
+      appliquerRemplacements(h, [{ cherche: "tarif est {{price:formation", remplace: "tarif est" }])
+        .refuses,
+    ).toHaveLength(1);
+  });
+});
+
+describe("item 10 : balises vides imbriquées créées par une suppression", () => {
+  it("<p><strong>…</strong></p> vidé : tout l'emballage part, pas les balises vides d'avant", () => {
+    const h =
+      "<p></p><p>Avant assez long pour le test.</p><p><strong>Phrase à retirer entièrement ici.</strong></p><p>Après assez long pour le test.</p>";
+    const r = appliquerRemplacements(h, [
+      { cherche: "Phrase à retirer entièrement ici.", remplace: "" },
+    ]);
+    expect(r.html).toBe(
+      "<p></p><p>Avant assez long pour le test.</p><p>Après assez long pour le test.</p>",
+    );
+  });
+  it("un conteneur qui garde d'autre texte reste en place", () => {
+    const h = "<p><strong>Phrase à retirer entièrement ici.</strong> Et la suite reste là.</p>";
+    const r = appliquerRemplacements(h, [
+      { cherche: "Phrase à retirer entièrement ici.", remplace: "" },
+    ]);
+    expect(r.html).toBe("<p> Et la suite reste là.</p>");
+  });
+  it("<li><p><em>…</em></p></li> imbriqué", () => {
+    const h =
+      "<ul><li>Garder cet élément de liste.</li><li><p><em>Élément à retirer complètement.</em></p></li></ul>";
+    const r = appliquerRemplacements(h, [
+      { cherche: "Élément à retirer complètement.", remplace: "" },
+    ]);
+    expect(r.html).toBe("<ul><li>Garder cet élément de liste.</li></ul>");
+  });
+});
