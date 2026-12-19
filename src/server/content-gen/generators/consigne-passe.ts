@@ -6,6 +6,8 @@
  * non vides jointes par une ligne vide. Sans consigne, rend le retour tel quel : le prompt d'une
  * première génération reste identique au caractère près.
  */
+import { escapeLlmInput } from "../shared/prompt-input-escape";
+
 export function consigneDePasse(
   consigne: string | undefined,
   retourPassePrecedente: string,
@@ -13,6 +15,24 @@ export function consigneDePasse(
   return [consigne, retourPassePrecedente]
     .filter((p): p is string => typeof p === "string" && p.trim().length > 0)
     .join("\n\n");
+}
+
+/**
+ * F132 — Règle « garde le titre actuel » d'une réécriture demandée par un relecteur. Pure.
+ * Chaîne vide sans consigne ou sans ancien titre : le prompt d'une première génération reste
+ * identique au caractère près. Titres passés par `escapeLlmInput` (ils viennent d'une sortie
+ * précédente, donc de contenu non maîtrisé).
+ */
+export function regleTitreActuel(input: {
+  readonly improvementFeedback?: string;
+  readonly ancienTitre?: string;
+  readonly ancienMetaTitle?: string;
+}): string {
+  if (!input.improvementFeedback?.trim()) return "";
+  const ancienTitre = escapeLlmInput(input.ancienTitre, { maxLen: 200 });
+  if (!ancienTitre) return "";
+  const ancienMeta = escapeLlmInput(input.ancienMetaTitle, { maxLen: 200 });
+  return `\nTitre actuel : "${ancienTitre}"${ancienMeta ? `\nmetaTitle actuel : "${ancienMeta}"` : ""}\nGarde le titre, le metaTitle et le sujet actuels, sauf si la consigne demande de les changer.\n`;
 }
 
 /**
@@ -28,10 +48,5 @@ export function sectionConsignePlan(input: {
 }): string {
   const consigne = input.improvementFeedback?.trim();
   if (!consigne) return "";
-  const ancienTitre = input.ancienTitre?.trim();
-  const ancienMeta = input.ancienMetaTitle?.trim();
-  const regle = ancienTitre
-    ? `\nTitre actuel : "${ancienTitre}"${ancienMeta ? `\nmetaTitle actuel : "${ancienMeta}"` : ""}\nGarde le titre, le metaTitle et le sujet actuels, sauf si la consigne demande de les changer.\n`
-    : "";
-  return `## Consigne du relecteur — à appliquer dans ce plan\n${consigne}\n${regle}\n`;
+  return `## Consigne de réécriture — à appliquer dans ce plan\n${consigne}\n${regleTitreActuel(input)}\n`;
 }

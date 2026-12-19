@@ -154,6 +154,11 @@ export const blogFromTitleGenerator: Generator = {
 
     const mandatoryTitle = input.primaryKeyword;
     const safeTitle = escapeLlmInput(mandatoryTitle, { maxLen: 140 });
+    // F132 — En réécriture demandée par un relecteur (ancien titre ET consigne), le titre n'est
+    // plus imposé : le plan rend le titre (l'ancien, sauf si la consigne le change). Première
+    // génération : inchangée.
+    const ancienTitreRedige = input.ancienTitre?.trim() ?? "";
+    const reecritureAvecConsigne = ancienTitreRedige !== "" && !!input.improvementFeedback?.trim();
     const safeIntent = escapeLlmInput(input.targetSearchIntent, { maxLen: 30 });
     const safeAudienceSize = escapeLlmInput(taillePourPrompt(input.targetAudienceSize), {
       maxLen: 30,
@@ -222,7 +227,11 @@ export const blogFromTitleGenerator: Generator = {
         "plan",
       ) + getIntentPromptAddendum(input.targetSearchIntent);
     const planUserPrompt = `Prépare le PLAN d'un article de blog Axion-IA.
-TITRE IMPOSÉ (à reproduire EXACTEMENT dans "title") : "${safeTitle}"
+${
+  reecritureAvecConsigne
+    ? `Sujet de l'article : "${safeTitle}"`
+    : `TITRE IMPOSÉ (à reproduire EXACTEMENT dans "title") : "${safeTitle}"`
+}
 Intent : ${safeIntent}.
 Audience cible : ${safeAudienceSize}.
 
@@ -288,8 +297,14 @@ ${sectionConsignePlan(input)}${sectionChiffresVerifies()}${equipeEditorialeActiv
       } catch {
         continue;
       }
-      // Le titre est IMPOSÉ : on le force tel quel (le LLM ne peut pas dévier).
-      candidate = { ...candidate, title: mandatoryTitle };
+      // Le titre est IMPOSÉ : on le force tel quel (le LLM ne peut pas dévier). En réécriture avec
+      // consigne (F132), on garde celui du plan, et l'ancien s'il est vide.
+      candidate = {
+        ...candidate,
+        title: reecritureAvecConsigne
+          ? (candidate.title ?? "").trim() || ancienTitreRedige
+          : mandatoryTitle,
+      };
       // Gate metaTitle keyword (une réparation max — sinon on accepte tel quel,
       // le seoScore pénalisera). Matching robuste IA⇄intelligence artificielle
       // via keywordPresentInText (remplace les sous-chaînes fragiles `.includes`).
@@ -310,6 +325,10 @@ ${sectionConsignePlan(input)}${sectionChiffresVerifies()}${equipeEditorialeActiv
       }
       throw new Error("blog-from-title: plan invalide après 2 tentatives");
     }
+    // Titre de l'article : le titre imposé, ou celui rendu par le plan en réécriture avec consigne.
+    const titreRetenu = reecritureAvecConsigne
+      ? (plan.title ?? "").trim() || ancienTitreRedige
+      : mandatoryTitle;
     // Consigne ignorée au 2e essai : on borne quand même le méta-titre.
     if (plan.metaTitle) plan.metaTitle = clampTitle(plan.metaTitle, 49);
     await logStep(
@@ -384,8 +403,8 @@ ${consigneContenuUtile("corps")}
       iteration++;
 
       const { outline: _outline, ...planRest } = plan;
-      // Le titre reste forcé au titre imposé.
-      parsed = { ...planRest, title: mandatoryTitle, bodyHtml: expandResult.bodyHtml };
+      // Le titre reste forcé au titre imposé (ou à celui du plan en réécriture avec consigne).
+      parsed = { ...planRest, title: titreRetenu, bodyHtml: expandResult.bodyHtml };
 
       if (!parsed.bodyHtml.trim()) {
         prevFeedback =
@@ -415,7 +434,7 @@ ${consigneContenuUtile("corps")}
       const citationCount = (_bh.match(/<a\b[^>]*href="https?:\/\//gi) ?? []).length;
       const readability = computeReadabilityFr(bodyText);
       const seo = computeSeoScore({
-        title: mandatoryTitle,
+        title: titreRetenu,
         metaDescription: parsed.metaDescription ?? "",
         bodyHtml: parsed.bodyHtml ?? "",
         bodyText,
@@ -490,7 +509,7 @@ ${consigneContenuUtile("corps")}
     // 3. Sanitize HTML final + injection liens internes contextuels (P1-12)
     parsed = {
       ...parsed,
-      title: mandatoryTitle,
+      title: titreRetenu,
       bodyHtml: sanitizeContentGenHtmlSansH1(parsed.bodyHtml ?? ""),
     };
     parsed = { ...parsed, bodyHtml: injectInternalLinks(parsed.bodyHtml, mandatoryTitle) };
@@ -522,7 +541,7 @@ ${consigneContenuUtile("corps")}
     const readability = computeReadabilityFr(bodyText);
     const doctrine = await checkDoctrine(bodyText);
     const seo = computeSeoScore({
-      title: mandatoryTitle,
+      title: titreRetenu,
       metaDescription: parsed.metaDescription ?? "",
       bodyHtml: parsed.bodyHtml,
       bodyText,
@@ -563,7 +582,7 @@ ${consigneContenuUtile("corps")}
     const expertQuote = buildExpertQuote(expert, parsed.expertTake);
 
     return {
-      title: mandatoryTitle,
+      title: titreRetenu,
       metaTitle: parsed.metaTitle ?? "",
       metaDescription: parsed.metaDescription ?? "",
       slug: parsed.slug ?? "",

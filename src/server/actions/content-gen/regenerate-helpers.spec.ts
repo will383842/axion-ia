@@ -248,8 +248,10 @@ describe("F132 — audience et mot-clé du brouillon", () => {
   });
 
   it("sujetDeRegeneration lit le resolvedKeyword du brouillon avant le titre", () => {
+    // `comparison` : hors des types dont `motCleDuJob` lit la sortie ; sans la lecture du brouillon,
+    // le sujet retombait sur le titre.
     const r = sujetDeRegeneration({
-      contentType: "blog_article",
+      contentType: "comparison",
       inputPayload: { slotIndex: 3 },
       outputJsonRaw: { contexteGeneration: { resolvedKeyword: "audit ia pme" } },
       titreFr: "Un titre très différent",

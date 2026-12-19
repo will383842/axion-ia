@@ -54,7 +54,7 @@ import { parseLlmJson } from "../shared/parse-llm-json";
 import { generateAvecRelance } from "../shared/relance-sortie";
 import { escapeLlmInput } from "../shared/prompt-input-escape";
 import { logStep } from "../shared/generation-log";
-import { consigneDePasse } from "./consigne-passe";
+import { consigneDePasse, regleTitreActuel } from "./consigne-passe";
 import type { Generator, GeneratorBaseInput, GeneratorOutput } from "./types";
 import { getBrandVoiceForContentType } from "../brand/brand-voice";
 import { consigneLisibiliteV2 } from "../brand/consigne-lisibilite";
@@ -251,7 +251,7 @@ export const blogFromRssGenerator: Generator = {
     while (iteration < MAX_QUALITY_ITERATIONS) {
       const retourDePasse = consigneDePasse(input.improvementFeedback, prevFeedback);
       const feedbackSection = retourDePasse
-        ? `\n\n## Retour qualité passe précédente\n${retourDePasse}\nCorrige impérativement ces points.`
+        ? `\n\n## Retour qualité passe précédente\n${retourDePasse}\nCorrige impérativement ces points.${regleTitreActuel(input)}`
         : "";
 
       const userPrompt = `Génère un article d'actualité Axion-IA sur le sujet : "${safeTopic}".
