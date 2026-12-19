@@ -2058,6 +2058,85 @@ const ACTIONS: Action[] = [
     attendu: (i) => expect(i).toBe("undefined"),
     ecrit: false,
   },
+  {
+    // Moteur par défaut : « indisponible », rien n'est écrit ; le témoin franchit le contrôle du lien et de la demande.
+    nom: "prendreAppel",
+    famille: "signe",
+    appel: async (c, donnees) => {
+      const { prendreAppel } = await import(`${D}/demandes/appel/appel-actions`);
+      return prendreAppel(formulaire({ id: c.id, jeton: c.jeton, demandeId: donnees.demandeId! }));
+    },
+    attendu: (i, sujet) =>
+      expect(i).toBe(
+        `LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/demandes?refus=indisponible&demande=${sujet.demandeId}`,
+      ),
+    ecrit: false,
+  },
+  {
+    // Moteur par défaut : « indisponible », rien n'est écrit ; le témoin franchit le contrôle du lien et de la demande.
+    nom: "noterEssaiAppel",
+    famille: "signe",
+    appel: async (c, donnees) => {
+      const { noterEssaiAppel } = await import(`${D}/demandes/appel/appel-actions`);
+      return noterEssaiAppel(
+        formulaire({
+          id: c.id,
+          jeton: c.jeton,
+          demandeId: donnees.demandeId!,
+          cleEnvoi: "22222222-2222-4222-8222-222222222222",
+          prolongationsVues: "0",
+          comment: "telephone",
+          quand: "maintenant",
+        }),
+      );
+    },
+    attendu: (i, sujet) =>
+      expect(i).toBe(
+        `LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/demandes?refus=indisponible&demande=${sujet.demandeId}`,
+      ),
+    ecrit: false,
+  },
+  {
+    // Moteur par défaut : « indisponible », rien n'est écrit ; le témoin franchit le contrôle du lien et de la demande.
+    nom: "noterContactAppel",
+    famille: "signe",
+    appel: async (c, donnees) => {
+      const { noterContactAppel } = await import(`${D}/demandes/appel/appel-actions`);
+      return noterContactAppel(
+        formulaire({
+          id: c.id,
+          jeton: c.jeton,
+          demandeId: donnees.demandeId!,
+          cleEnvoi: "22222222-2222-4222-8222-222222222222",
+          comment: "telephone",
+          quand: "maintenant",
+          souhait: "rdv",
+          certifie: "oui",
+        }),
+      );
+    },
+    attendu: (i, sujet) =>
+      expect(i).toBe(
+        `LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/demandes?refus=indisponible&demande=${sujet.demandeId}`,
+      ),
+    ecrit: false,
+  },
+  {
+    // Moteur par défaut : « indisponible », rien n'est écrit ; le témoin franchit le contrôle du lien et de la demande.
+    nom: "demanderMessageAppel",
+    famille: "signe",
+    appel: async (c, donnees) => {
+      const { demanderMessageAppel } = await import(`${D}/demandes/appel/appel-actions`);
+      return demanderMessageAppel(
+        formulaire({ id: c.id, jeton: c.jeton, demandeId: donnees.demandeId! }),
+      );
+    },
+    attendu: (i, sujet) =>
+      expect(i).toBe(
+        `LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/demandes?refus=indisponible&demande=${sujet.demandeId}`,
+      ),
+    ecrit: false,
+  },
   // ── ma-page/actions.ts ─────────────────────────────────────────────────────
   {
     nom: "demanderMaPageAction",
