@@ -201,6 +201,20 @@ vi.mock("@/server/content-gen/generators", () => ({
     }),
   }),
 }));
+// F135 — une demande humaine sur un blog passe par la correction ciblée : ici elle se comporte comme
+// le générateur simulé (même échec passager, même article), ce test porte sur le statut de sortie.
+vi.mock("@/server/content-gen/correction/corriger-article", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/server/content-gen/correction/corriger-article")>()),
+  corrigerArticle: vi.fn(async () => {
+    h.etat.appelsGenerateur += 1;
+    if (h.etat.surGeneration) await h.etat.surGeneration();
+    if (h.etat.echecs > 0) {
+      h.etat.echecs -= 1;
+      throw new Error("erreur passagère du fournisseur");
+    }
+    return { ...h.article, qualityScore: h.etat.note };
+  }),
+}));
 vi.mock("@/server/actions/content-gen/_settings", () => ({
   readContentGenConfig: async (_k: string, def: unknown) => def,
 }));

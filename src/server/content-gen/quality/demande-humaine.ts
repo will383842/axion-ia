@@ -34,7 +34,7 @@ export const MESSAGES_REFUS_DEMANDE = {
 } as const;
 
 export const SUCCES_DEMANDE_ENVOYEE =
-  "Demande envoyée. L'article réécrit reviendra dans la file de relecture.";
+  "Demande envoyée. L'article corrigé, ou l'explication si la correction est impossible, reviendra dans la file de relecture.";
 
 const objet = (v: unknown): Record<string, unknown> | null =>
   v !== null && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
