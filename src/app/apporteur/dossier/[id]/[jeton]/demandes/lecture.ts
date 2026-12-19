@@ -29,8 +29,10 @@ export async function fenetreRappelAllumee(): Promise<boolean> {
 
 /**
  * Offres de priorité ouvertes pour cette personne (même définition que le rappel du passage planifié : régime posé,
- * promesse client posée, ni acceptée ni caduque, heure limite à venir). Indépendant de l'interrupteur de la fenêtre :
- * une offre posée reste prenable jusqu'à son heure limite. Doute ou erreur : aucune offre, jamais d'exception.
+ * promesse client posée, ni acceptée ni caduque, heure limite à venir). Indépendant de l'interrupteur de la fenêtre,
+ * volontairement : une offre déjà posée reste prenable jusqu'à son heure limite, même interrupteurs éteints, donc la
+ * lecture a lieu à CHAQUE affichage de l'accueil (une requête de plus, résultat vide si aucune offre n'est posée).
+ * Doute ou erreur : aucune offre, jamais d'exception.
  */
 async function lireOffresEnCours(
   apporteurId: string,

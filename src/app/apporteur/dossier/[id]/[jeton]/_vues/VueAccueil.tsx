@@ -525,7 +525,8 @@ export async function VueAccueil({
       // Accord « page sur le site » donné depuis l'espace (interrupteur `equipe.accord_provisoire_signature`, éteint : rien).
       contexte.mode === "apporteur" ? surLeSiteProposable(dossier.id) : Promise.resolve(false),
       // DEM-1e : lien et encart seulement pour la personne elle-même, et seulement si
-      // `equipe.fenetre_rappel` est allumé (éteint : le HTML d'avant, à l'identique).
+      // `equipe.fenetre_rappel` est allumé (éteint : le HTML d'avant, à l'identique, SAUF une offre déjà posée,
+      // qui reste prenable et s'affiche jusqu'à son heure limite : la lecture des offres ne dépend pas de l'interrupteur).
       contexte.mode === "apporteur"
         ? lireAccueilDemandes(dossier.id, maintenant)
         : Promise.resolve(null),

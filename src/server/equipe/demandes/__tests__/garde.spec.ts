@@ -10,6 +10,7 @@ const etat = vi.hoisted(() => ({
   occupee: false,
   abonnes: ["a1"] as string[],
   identiteErreur: false,
+  sansEmail: false,
   dejaFirst: null as null | { id: string },
   demandesFirstWhere: [] as Array<Record<string, unknown>>,
   demandesFirstOrdre: [] as unknown[],
@@ -150,7 +151,10 @@ function db() {
     },
     teamMember: { findUnique: async () => ({ firstName: "Camille" }) },
     apporteurReseau: {
-      findUnique: async () => ({ prenom: "Dominique", email: "a@exemple.invalid" }),
+      findUnique: async () => ({
+        prenom: "Dominique",
+        email: etat.sansEmail ? null : "a@exemple.invalid",
+      }),
     },
     siteSetting: { findUnique: async () => null },
   } as unknown as Parameters<typeof passerGardes>[1];
@@ -175,6 +179,7 @@ beforeEach(() => {
   etat.occupee = false;
   etat.abonnes = ["a1"];
   etat.identiteErreur = false;
+  etat.sansEmail = false;
   etat.dejaFirst = null;
   etat.demandesFirstWhere = [];
   etat.demandesFirstOrdre = [];
@@ -347,6 +352,21 @@ describe("rappel une heure avant (choix de l'apporteur, non coché par défaut)"
     await passerGardes(new Date("2026-12-16T16:10:00.000Z"), db(), d);
     expect(h.lignes[0]!.rappelGardeEnvoyeAt).toBeNull();
     expect(h.evenements.filter((e) => e["action"] === "demande.rappel_offre")).toEqual([]);
+  });
+
+  it("aucune adresse : deux passages de suite, une seule note au journal, aucun envoi", async () => {
+    etat.sansEmail = true;
+    h.lignes = [ligne()];
+    const d = dep();
+    await passerGardes(new Date("2026-12-16T16:10:00.000Z"), db(), d);
+    await passerGardes(new Date("2026-12-16T16:15:00.000Z"), db(), d);
+    expect(d.envoyer).not.toHaveBeenCalled();
+    expect(h.lignes[0]!.rappelGardeEnvoyeAt).not.toBeNull();
+    const notes = h.evenements.filter((e) => e["action"] === "demande.rappel_offre");
+    expect(notes).toHaveLength(1);
+    expect(notes[0]).toMatchObject({
+      details: { demandeId: "d1", statut: "non_envoye_sans_adresse" },
+    });
   });
 
   it("mise en file réussie : noté « envoyé » une seule fois", async () => {
