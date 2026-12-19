@@ -35,6 +35,7 @@ import { prisma } from "@/lib/prisma";
 import { createHash } from "node:crypto";
 
 import { decryptPii } from "@/lib/pii-crypto";
+import { sirenValide } from "@/lib/siret";
 import { destinataireAlertesInternes } from "@/lib/destinataires-internes";
 import { enqueueEmail } from "@/server/queue/queues";
 
@@ -1276,6 +1277,50 @@ async function alerterSansSiren(
   }
 }
 
+/** SIREN net (9 chiffres, clé de Luhn, espaces ôtés), sinon `null` : une valeur vide ou invalide ne vaut rien. */
+function sirenNet(v: unknown): string | null {
+  if (typeof v !== "string") return null;
+  const n = v.replace(/\s+/g, "");
+  return /^\d{9}$/.test(n) && sirenValide(n) ? n : null;
+}
+
+/**
+ * Le SIREN de l'apporteur est-il celui de l'entreprise qui commande ? Deux valeurs vides ou invalides ne sont
+ * jamais égales. Même SIREN, autre établissement : c'est la même entreprise.
+ */
+export function memeEntrepriseQueLApporteur(
+  sirenApporteur: unknown,
+  ...entreprises: unknown[]
+): boolean {
+  const a = sirenNet(sirenApporteur);
+  return a !== null && entreprises.some((e) => sirenNet(e) === a);
+}
+
+type DbApporteurs = Pick<typeof prisma, "apporteurReseau">;
+
+/** SIREN de l'apporteur, LU EN BASE à chaque appel (jamais celui d'une lecture plus ancienne). */
+async function lireSirenApporteur(db: DbApporteurs, apporteurId: string): Promise<string | null> {
+  const a = await db.apporteurReseau.findUnique({
+    where: { id: apporteurId },
+    select: { siren: true },
+  });
+  return a?.siren ?? null;
+}
+
+/** Une alerte interne par commande (clé stable), texte simple : ni nom ni coordonnée. */
+async function alerterPropreEntreprise(factureId: string, maintenant: Date) {
+  await alerteInterne({
+    jobId: `apporteur-commande-propre-entreprise-${factureId}`,
+    code: "apporteur_commande_propre_entreprise",
+    titre: "Commande de l'entreprise de l'apporteur : aucune commission",
+    message:
+      "Une commande payée vient de l'entreprise de l'apporteur qui l'avait présentée (même SIREN). Aucune commission ni part de parrain n'a été créée. Vérifiez le SIREN de l'apporteur et celui du client si vous pensez à une erreur.",
+    cibleType: "FactureFormation",
+    cibleId: factureId,
+    maintenant,
+  });
+}
+
 async function alerterDeuxApporteurs(factureId: string, siren: string, maintenant: Date) {
   await alerteInterne({
     jobId: `apporteur-commande-deux-apporteurs-${factureId}`,
@@ -1669,6 +1714,27 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
       // Jamais de perte silencieuse : la commande attend le choix de Williams.
       const d = decisions.get(commande.factureCleId);
       if (!d) {
+        // Chaque candidat est l'entreprise qui commande : aucune commission ne peut naître, rien à choisir.
+        let tousPropres = false;
+        try {
+          const sirens = await prisma.apporteurReseau.findMany({
+            where: { id: { in: qui.candidats.map((c) => c.apporteurId) } },
+            select: { id: true, siren: true },
+          });
+          const sirensParId = new Map(sirens.map((x) => [x.id, x.siren]));
+          tousPropres =
+            qui.candidats.length > 0 &&
+            qui.candidats.every((c) =>
+              memeEntrepriseQueLApporteur(sirensParId.get(c.apporteurId), siren, c.siren),
+            );
+        } catch (err) {
+          signalerErreurReseau("contrôle du SIREN des candidats (lecture)", err);
+          continue;
+        }
+        if (tousPropres) {
+          await alerterPropreEntreprise(commande.factureCleId, maintenant);
+          continue;
+        }
         await ouvrirAAttribuer({
           factureId: commande.factureCleId,
           siren,
@@ -1770,6 +1836,26 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
           signalerErreurReseau("contrôles de la commission (lecture)", err);
           continue;
         }
+      }
+    }
+    // Même SIREN que l'apporteur (client de la commande OU présentation retenue) : aucune commission, aucune
+    // vigilance, aucune part de parrain, aucune ligne « à attribuer ». Une commission DÉJÀ née n'est jamais
+    // touchée. Panne de lecture : rien n'est créé, le passage suivant recommence.
+    if (!deja.has(f.id, p.apporteurId, false, commande)) {
+      let propre: boolean;
+      try {
+        propre = memeEntrepriseQueLApporteur(
+          await lireSirenApporteur(prisma, p.apporteurId),
+          siren,
+          p.siren,
+        );
+      } catch (err) {
+        signalerErreurReseau("contrôle du SIREN de l'apporteur (lecture)", err);
+        continue;
+      }
+      if (propre) {
+        await alerterPropreEntreprise(commande.factureCleId, maintenant);
+        continue;
       }
     }
     // Règle du 25/11 : maintenance, abonnement, hébergement, licence sur la même facture que la
@@ -1935,6 +2021,24 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
       });
     }
     if (!deja.has(f.id, p.apporteurId, false, commande)) {
+      // Dernier contrôle JUSTE avant l'écriture, sur le chemin direct comme sous le verrou (relu là avec `tx`).
+      if (!controles) {
+        try {
+          if (
+            memeEntrepriseQueLApporteur(
+              await lireSirenApporteur(prisma, p.apporteurId),
+              siren,
+              p.siren,
+            )
+          ) {
+            await alerterPropreEntreprise(commande.factureCleId, maintenant);
+            continue;
+          }
+        } catch (err) {
+          signalerErreurReseau("contrôle du SIREN de l'apporteur avant écriture (lecture)", err);
+          continue;
+        }
+      }
       try {
         const v =
           calc.statut === "calculee"
@@ -1970,10 +2074,19 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
           // unique de la commission reste le dernier rempart (P2002, absorbé plus bas).
           const factureIds = commande.factureIds;
           const presentation = p;
-          let verdict: "cree" | "societe" | "ligne";
+          let verdict: "cree" | "societe" | "ligne" | "propre";
           try {
             verdict = await prisma.$transaction(async (tx) => {
               await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`apporteurs-siren:${presentation.siren}`}))`;
+              // SIREN de l'apporteur relu APRÈS le verrou : il a pu être renseigné pendant l'attente.
+              if (
+                memeEntrepriseQueLApporteur(
+                  await lireSirenApporteur(tx, presentation.apporteurId),
+                  siren,
+                  presentation.siren,
+                )
+              )
+                return "propre" as const;
               const ligne = await tx.commandeAAttribuer.findFirst({
                 where: { factureId: { in: factureIds } },
                 select: { factureId: true },
@@ -1992,6 +2105,10 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
           } catch (err) {
             if (estDoublon(err)) throw err;
             signalerErreurReseau("contrôle Société première de la commission (lecture)", err);
+            continue;
+          }
+          if (verdict === "propre") {
+            await alerterPropreEntreprise(commande.factureCleId, maintenant);
             continue;
           }
           // Une ligne est née entre-temps : sa décision fera foi au passage suivant.
@@ -2032,6 +2149,15 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
       filleulCreeCeTour || (bloquantes.length > 0 && !bloquantes.every(neutralisee));
     if (!filleulVivant && commande.factureIds.some((id) => toutesCle.has(`${id}|${parrainId}|1`)))
       continue;
+    // Si c'est l'entreprise du PARRAIN qui commande, pas de part (la commission du filleul reste normale).
+    // Panne de lecture : rien n'est créé, le passage suivant recommence.
+    try {
+      if (memeEntrepriseQueLApporteur(await lireSirenApporteur(prisma, parrainId), siren, p.siren))
+        continue;
+    } catch (err) {
+      signalerErreurReseau("contrôle du SIREN du parrain (lecture)", err);
+      continue;
+    }
     try {
       if (calc.statut === "calculee") {
         const part = partParrainage({

@@ -132,6 +132,8 @@ vi.mock("@/lib/prisma", () => {
       return 1;
     }),
     commissionApporteur: { create: vi.fn(creer) },
+    // SIREN de l'apporteur relu sous le verrou (règle du même SIREN).
+    apporteurReseau: { findUnique: vi.fn(async () => ({ siren: null })) },
     // Lectures FRAÎCHES sous le verrou : la relecture et la ligne « à attribuer » du moment.
     presentationEntreprise: {
       findUnique: vi.fn(async (a: { where: { id: string } }) => {
