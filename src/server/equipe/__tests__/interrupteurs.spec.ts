@@ -399,12 +399,13 @@ describe("libellé d'une clé sans lecteur", () => {
     });
   };
 
-  it("equipe.console_appels n'a aucun lecteur ici : son libellé dit qu'il n'est pas encore branché", () => {
+  it("equipe.console_appels a un lecteur, l'écran « À relancer » : son libellé ne dit plus « pas encore branché »", () => {
     const cle = CLES_EQUIPE.consoleAppels;
-    expect(lecteurs(cle)).toEqual([]);
+    expect(lecteurs(cle).length).toBeGreaterThan(0);
     const l = LIBELLES_INTERRUPTEURS[cle];
-    expect(l.nom).toMatch(PAS_BRANCHE);
-    expect(l.allume).toMatch(PAS_BRANCHE);
+    expect(l.nom).not.toMatch(PAS_BRANCHE);
+    expect(l.allume).not.toMatch(PAS_BRANCHE);
+    expect(l.nom).toContain("À relancer");
   });
   it("le libellé « pas encore branché » ne reste jamais sur une clé qui a un lecteur", () => {
     for (const cle of Object.values(CLES_EQUIPE)) {
