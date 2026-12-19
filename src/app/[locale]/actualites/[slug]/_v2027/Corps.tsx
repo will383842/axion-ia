@@ -95,18 +95,17 @@ export async function CorpsActualite2027({ t, slug }: { t: TraductionActualite; 
   const sourceName = article.newsSourceName;
   const citations = await citationsDe(article.id);
   const mots = compterMotsTexte(t.bodyText ?? t.body);
-  // F122 : une photo Unsplash sans crédit complet n'est pas montrée (illustration de rubrique).
-  const photoOk =
-    !!article.featuredImage &&
-    (!estUrlPhotoUnsplash(article.featuredImage) ||
-      photoAffichable(article.featuredImage, {
-        nom: article.featuredImagePhotographerName,
-        url: article.featuredImagePhotographerUrl,
-      }));
-  // Photo Unsplash sans crédit complet : ni affichée ni déclarée dans le JSON-LD (illustration).
+  // Photo Unsplash sans crédit complet : pas affichée, donc pas déclarée (illustration à la place).
   const imageDeclaree = t.ogImage ?? article.featuredImage;
   const imageUrl =
-    imageDeclaree && (!estUrlPhotoUnsplash(imageDeclaree) || photoOk) ? imageDeclaree : undefined;
+    imageDeclaree &&
+    (!estUrlPhotoUnsplash(imageDeclaree) ||
+      photoAffichable(imageDeclaree, {
+        nom: article.featuredImagePhotographerName,
+        url: article.featuredImagePhotographerUrl,
+      }))
+      ? imageDeclaree
+      : undefined;
   const rubrique = article.newsCategory ?? article.category?.id ?? undefined;
   const updatedIso = t.updatedAt ? t.updatedAt.toISOString().slice(0, 10) : null;
   const montreMaj =
@@ -177,6 +176,14 @@ export async function CorpsActualite2027({ t, slug }: { t: TraductionActualite; 
     loadPeopleAlsoAsk(slug, "fr"),
   ]);
 
+  // F122 : une photo Unsplash sans crédit complet n'est pas montrée (illustration de rubrique).
+  const photoOk =
+    !!article.featuredImage &&
+    (!estUrlPhotoUnsplash(article.featuredImage) ||
+      photoAffichable(article.featuredImage, {
+        nom: article.featuredImagePhotographerName,
+        url: article.featuredImagePhotographerUrl,
+      }));
   const photo = photoOk
     ? (article.featuredImage as string)
     : urlIllustrationArticle(article.category?.slug);
