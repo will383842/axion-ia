@@ -14,6 +14,9 @@ describe("scoreUtiliteDirigeant", () => {
     ["Subvention France Num : 500 € d'aide publique pour votre TPE"],
     ["Microsoft 365 Copilot : le prix baisse pour les PME"],
     ["Automatiser vos devis et votre facturation pour gagner du temps"],
+    ["IA : la gestion des stocks automatisée pour les commerçants"],
+    ["Cybersécurité : data leaks hit small businesses using ChatGPT"],
+    ["ChatGPT arrive dans Excel"],
   ])("utile : %s", (titre) => {
     expect(estUtileDirigeant(scoreUtiliteDirigeant(titre))).toBe(true);
   });
@@ -26,6 +29,10 @@ describe("scoreUtiliteDirigeant", () => {
     ["Wall Street : les actions en bourse de l'IA chutent au Nasdaq"],
     ["Rumeur : OpenAI préparerait un nouveau modèle, selon des fuites"],
     ["OpenAI is reportedly planning a leaked device, rumors say"],
+    ["US sanctions target Chinese AI labs"],
+    ["Trump signs executive order blocking state AI regulation"],
+    ["Google DeepMind workers sign letter before deadline"],
+    ["Les marchés des obligations inquiets de l'IA"],
   ])("bruit : %s", (titre) => {
     expect(estUtileDirigeant(scoreUtiliteDirigeant(titre))).toBe(false);
   });
@@ -74,5 +81,11 @@ describe("plafondActualitesSemaineEffectif", () => {
     expect(plafondActualitesSemaineEffectif(3.9)).toBe(3);
     expect(plafondActualitesSemaineEffectif(50)).toBe(7);
     expect(plafondActualitesSemaineEffectif(-4)).toBe(0);
+  });
+  it("bornes : 0 accepté, 7 accepté, 8 refusé (ramené à 7)", () => {
+    expect(plafondActualitesSemaineEffectif(0)).toBe(0);
+    expect(plafondActualitesSemaineEffectif(7)).toBe(7);
+    expect(plafondActualitesSemaineEffectif(8)).toBe(7);
+    expect(plafondActualitesSemaineEffectif(8)).not.toBe(8);
   });
 });

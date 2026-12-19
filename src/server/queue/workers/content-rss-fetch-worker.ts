@@ -310,10 +310,22 @@ async function passage(): Promise<void> {
   // Un échec (hoquet DB) skippe le tick, réessayé au suivant.
   const [todayCount, weekCount] = await Promise.all([
     prisma.contentGenJob
-      .count({ where: { contentType: "blog_from_rss", createdAt: { gte: startOfDayUtc } } })
+      .count({
+        where: {
+          contentType: "blog_from_rss",
+          idempotencyKey: { startsWith: "rss-" },
+          createdAt: { gte: startOfDayUtc },
+        },
+      })
       .catch(() => null),
     prisma.contentGenJob
-      .count({ where: { contentType: "blog_from_rss", createdAt: { gte: debutSemaine } } })
+      .count({
+        where: {
+          contentType: "blog_from_rss",
+          idempotencyKey: { startsWith: "rss-" },
+          createdAt: { gte: debutSemaine },
+        },
+      })
       .catch(() => null),
   ]);
   if (todayCount === null || weekCount === null) {

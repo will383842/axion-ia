@@ -4,12 +4,25 @@ import {
   H2_NOTRE_RECOMMANDATION,
   SYSTEM_PROMPT_BASE,
   h2ObligatoiresManquants,
+  sourceNommeeDansTexte,
 } from "../blog-from-rss";
 
 describe("blog-from-rss — deux H2 fixes", () => {
   it("conforme : les deux intitulés présents (casse, apostrophe, balises tolérées)", () => {
     const html = `<h2>Le contexte</h2><p>a</p><h2 id="x"><strong>Ce que ça change pour vous</strong></h2><p>b</p><h2>NOTRE RECOMMANDATION</h2>`;
     expect(h2ObligatoiresManquants(html)).toEqual([]);
+  });
+
+  it("accepte « cela » comme « ça »", () => {
+    expect(
+      h2ObligatoiresManquants("<h2>Ce que cela change pour vous</h2><h2>Notre recommandation</h2>"),
+    ).toEqual([]);
+  });
+
+  it("source nommée dans le texte détectée", () => {
+    expect(sourceNommeeDansTexte("Selon TechCrunch, X", "techcrunch")).toBe(true);
+    expect(sourceNommeeDansTexte("Rien", "TechCrunch")).toBe(false);
+    expect(sourceNommeeDansTexte("Rien", null)).toBe(false);
   });
 
   it("signale chaque intitulé absent", () => {

@@ -51,10 +51,25 @@ const CRITERES: ReadonlyArray<Critere> = [
       /\b(gagner du temps|gain de temps|automatis\w+|productivite|save time|saves time|time-saving|automat\w+|productivity|workflows?)\b/,
   },
   {
+    // Termes réglementaires PRÉCIS : suffisent seuls.
     nom: "obligation-legale",
     points: 3,
     motif:
-      /\b(obligations?|obligatoires?|reglementation|reglement|decrets?|directive|rgpd|conformite|ai act|facture electronique|facturation electronique|urssaf|dsn|amendes?|sanctions?|echeance|mandatory|compliance|regulations?|gdpr|deadline|legal requirement|fines? (of|for))\b|\b(loi|lois)\b/,
+      /\b(reglementation|rgpd|conformite|ai act|facture electronique|facturation electronique|urssaf|dsn|gdpr|legal requirement|fines? (of|for))\b/,
+  },
+  {
+    // Mots réglementaires GÉNÉRIQUES : ne comptent qu'avec un lien à l'entreprise ou à
+    // l'usage de l'IA en Europe (voir LIEN_ENTREPRISE / LIEN_IA_EUROPE).
+    nom: "obligation-generique",
+    points: 3,
+    motif:
+      /\b(obligations?|obligatoires?|reglement|decrets?|directive|amendes?|sanctions?|echeance|mandatory|compliance|regulations?|deadline)\b|\b(loi|lois)\b/,
+  },
+  {
+    nom: "cybersecurite",
+    points: 2,
+    motif:
+      /\b(cybersecurite|cybersecurity|cyber-?attaques?|arnaques?|phishing|hameconnage|ransomwares?|rancongiciels?|scams?|fraudes?|data breach(es)?|data leaks?|fuites? de donnees|deepfakes?)\b/,
   },
   {
     nom: "outil-bureau",
@@ -96,15 +111,29 @@ const CRITERES: ReadonlyArray<Critere> = [
     nom: "bourse",
     points: -3,
     motif:
-      /\b(bourse|boursier|cac ?40|nasdaq|wall street|stocks?|shares|actions? en bourse|earnings|resultats trimestriels|market cap|capitalisation boursiere)\b/,
+      /\b(bourse|boursier|cac ?40|nasdaq|wall street|stock market|stock exchange|stock prices?|(ai|tech|chip|software|growth) stocks|stocks? (fall|falls|drop|drops|surge|surges|rally|rallies|slide|slides|tumble|tumbles|jump|jumps|plunge|plunges)|shares|actions? en bourse|earnings|resultats trimestriels|market cap|capitalisation boursiere)\b/,
   },
   {
     nom: "rumeur",
     points: -3,
     motif:
-      /\b(rumeurs?|rumou?rs?|leaks?|leaked|reportedly|speculation|speculations|selon des sources|insiders?)\b/,
+      /\b(rumeurs?|rumou?rs?|leaked|reportedly|speculation|speculations|selon des sources|insiders?)\b/,
   },
 ];
+
+/** Lien à l'entreprise : métier, dirigeant, employeur… */
+const LIEN_ENTREPRISE =
+  /\b(entreprises?|employeurs?|dirigeants?|businesses|business|employers?|companies|salaries?|comptabilite|comptables?|devis|facturation|factures?|paie|recrutement|artisans?|commercants?|btp|avocats?|restaurateurs?|immobilier|tpe|pme|accounting|bookkeeping|invoic\w+|payroll|hiring|smbs?|smes?|retailers?)\b/;
+
+/** Lien à l'usage de l'IA en Europe. */
+function lienIaEurope(texte: string): boolean {
+  return (
+    /\b(ia|ai|intelligence artificielle)\b/.test(texte) &&
+    /\b(europe|europeen\w*|ue|eu|france|francais\w*)\b/.test(texte)
+  );
+}
+
+const OUTILS_BUREAU = new RegExp(CRITERES.find((c) => c.nom === "outil-bureau")!.motif.source, "g");
 
 /** Score d'utilité d'un article (titre + résumé). Peut être négatif. */
 export function scoreUtiliteDirigeant(
@@ -115,8 +144,15 @@ export function scoreUtiliteDirigeant(
   if (texte.trim() === "") return 0;
   let score = 0;
   for (const c of CRITERES) {
-    if (c.motif.test(texte)) score += c.points;
+    if (!c.motif.test(texte)) continue;
+    if (c.nom === "obligation-generique" && !(LIEN_ENTREPRISE.test(texte) || lienIaEurope(texte))) {
+      continue;
+    }
+    score += c.points;
   }
+  // Deux outils de bureau distincts (ex. ChatGPT dans Excel) : +1.
+  const outils = new Set(texte.match(OUTILS_BUREAU) ?? []);
+  if (outils.size >= 2) score += 1;
   return score;
 }
 

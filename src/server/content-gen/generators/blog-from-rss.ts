@@ -88,6 +88,15 @@ function normaliserIntitule(t: string): string {
     .toLowerCase();
 }
 
+/** Vrai si le nom de la source RSS apparaît dans le texte (interdit : la source ne se nomme pas). */
+export function sourceNommeeDansTexte(
+  bodyText: string,
+  rssSourceName: string | null | undefined,
+): boolean {
+  const nom = (rssSourceName ?? "").trim();
+  return nom !== "" && bodyText.toLowerCase().includes(nom.toLowerCase());
+}
+
 /** Intitulés H2 obligatoires absents du corps (liste vide = conforme). Pure, sans appel IA. */
 export function h2ObligatoiresManquants(bodyHtml: string): string[] {
   const presents = new Set(
@@ -95,9 +104,11 @@ export function h2ObligatoiresManquants(bodyHtml: string): string[] {
       normaliserIntitule(m[1] ?? ""),
     ),
   );
-  return [H2_CE_QUE_CA_CHANGE, H2_NOTRE_RECOMMANDATION].filter(
-    (h) => !presents.has(normaliserIntitule(h)),
-  );
+  return [H2_CE_QUE_CA_CHANGE, H2_NOTRE_RECOMMANDATION].filter((h) => {
+    // « cela » et « ça » sont tous deux acceptés (la consigne de lisibilité dit « cela »).
+    const variantes = [h, h.replace("ça", "cela")];
+    return !variantes.some((v) => presents.has(normaliserIntitule(v)));
+  });
 }
 
 export const SYSTEM_PROMPT_BASE = `Tu es un journaliste expert en IA produisant un article d'actualité en français optimisé SEO/AEO 2026.
@@ -106,7 +117,7 @@ Règles absolues :
 - Style journalistique : réactif, factuel, contextuel. Explique l'info, donne le contexte marché, puis impact concret pour les entreprises françaises de toutes tailles, en nuançant selon la taille quand c'est pertinent.
 - INTERDICTION DE CITER LA SOURCE : ne mentionne JAMAIS dans le body visible le nom du média/site/source d'origine ni d'expressions du type "Selon X", "d'après Y", "le média Z rapporte". Présente l'information comme un constat factuel ré-analysé sous le prisme Axion-IA. (Traçabilité préservée côté machine via JSON-LD \`isBasedOn\` au publish — AI Act art. 50.)
 - Ré-écriture TOTALE obligatoire (garde-fou anti-régurgitation Jaccard 5-gram BLOQUANT à 0.10 — échec = article NON indexé) : n'emprunte AUCUNE tournure du résumé source. Change l'ANGLE (pars de l'impact opérationnel pour les entreprises françaises, jamais du fil chronologique de la source), l'ORDRE des idées, le vocabulaire et la structure de phrases. Aucune séquence de 5 mots consécutifs ne doit être identique à la source. Traite le résumé comme une matière première factuelle à ré-analyser, jamais comme un texte à paraphraser.
-- Public : un dirigeant de TPE/PME, pressé, qui veut savoir quoi faire. Pas de jargon sans explication.
+- Public : un dirigeant d'entreprise, pressé, qui veut savoir quoi faire. Pas de jargon sans explication.
 - Structure : 3 à 6 sous-titres <h2>, article scannable, aucun <h2> vide. DEUX <h2> sont obligatoires, avec exactement ces intitulés et dans cet ordre, en fin d'article : « ${H2_CE_QUE_CA_CHANGE} » (l'effet concret sur une petite entreprise) puis « ${H2_NOTRE_RECOMMANDATION} » (notre avis, net : ce qu'il faut faire, ou ne pas faire, et dans quel ordre).
 - CTA discret en fin d'article uniquement : "Axion-IA accompagne les entreprises dans leur transformation IA — contact@axion-ia.com."
 - Le keyword principal DOIT apparaître textuellement dans le H1.
@@ -375,7 +386,14 @@ ${sectionChiffresVerifies()}
 
       const h2Manquants = h2ObligatoiresManquants(parsed.bodyHtml ?? "");
 
-      if (qualityScore >= QUALITY_THRESHOLD && rssSim.passed && h2Manquants.length === 0) {
+      const sourceNommee = sourceNommeeDansTexte(bodyText, input.rssSourceName);
+
+      if (
+        qualityScore >= QUALITY_THRESHOLD &&
+        rssSim.passed &&
+        h2Manquants.length === 0 &&
+        !sourceNommee
+      ) {
         await logStep(
           input.jobId,
           "quality_loop_pass",
@@ -427,10 +445,7 @@ ${sectionChiffresVerifies()}
       // V-06 P0a (Sprint Correctif 2026-05-22) — gate INVERSÉ : si la source RSS
       // est mentionnée dans le body, c'est un fail (directive Will "ne pas dire
       // la source"). Traçabilité source via JSON-LD NewsArticle.isBasedOn.
-      if (
-        input.rssSourceName &&
-        bodyText.toLowerCase().includes(input.rssSourceName.toLowerCase())
-      ) {
+      if (sourceNommee && input.rssSourceName) {
         issues.push(
           `mention de la source "${input.rssSourceName}" détectée dans le body — interdit (la source ne doit jamais apparaître visiblement, traçabilité via JSON-LD isBasedOn)`,
         );
@@ -505,6 +520,20 @@ ${sectionChiffresVerifies()}
 
     const qualityScore = qualityFromScores(seo.score, readability.score, doctrine.passed);
 
+    // Revérification finale (la dernière passe n'est jamais acceptée par la boucle) : une
+    // source nommée ou un H2 obligatoire absent ne part jamais en tier_1 ; passage tier_3.
+    const h2ManquantsFinal = h2ObligatoiresManquants(parsed.bodyHtml);
+    const sourceNommeeFinale = sourceNommeeDansTexte(bodyText, input.rssSourceName);
+    const defautEditorial = h2ManquantsFinal.length > 0 || sourceNommeeFinale;
+    if (defautEditorial) {
+      await logStep(
+        input.jobId,
+        "rss_similarity_block",
+        `Défaut après quality loop (H2 absents : ${h2ManquantsFinal.join(", ") || "aucun"} ; source nommée : ${sourceNommeeFinale ? "oui" : "non"}) — tier_3 forcé`,
+        { h2Manquants: h2ManquantsFinal, sourceNommee: sourceNommeeFinale },
+      );
+    }
+
     const soft404 = evaluateSoft404({
       wordCount,
       hasFullLocalBusinessJsonLd: false,
@@ -534,11 +563,12 @@ ${sectionChiffresVerifies()}
     // l'interrupteur `policies.newsAutoPublish` côté worker (OFF → review queue),
     // pas par un plafond de tier ici. Reste tier_3 si soft-404, doctrine KO, ou
     // régurgitation de la source RSS non résolue (V-06 P0b) — anti-plagiat/HCU.
-    const indexationTier: GeneratorOutput["indexationTier"] = soft404.isSoft404
-      ? "tier_3_noindex_nofollow"
-      : doctrine.passed && qualityScore >= 55 && finalRssSim.passed
-        ? "tier_1_indexable"
-        : "tier_3_noindex_nofollow";
+    const indexationTier: GeneratorOutput["indexationTier"] =
+      soft404.isSoft404 || defautEditorial
+        ? "tier_3_noindex_nofollow"
+        : doctrine.passed && qualityScore >= 55 && finalRssSim.passed
+          ? "tier_1_indexable"
+          : "tier_3_noindex_nofollow";
 
     const expertQuote = buildExpertQuote(expert, parsed.expertTake);
 
