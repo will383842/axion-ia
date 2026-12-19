@@ -3,6 +3,7 @@
 
 import { estTableAbsente } from "@/lib/commercial-application/reponse-entrante";
 import { decryptPii } from "@/lib/pii-crypto";
+import { rappelGardeActif } from "@/server/equipe/demandes/rappel-garde";
 import { prisma } from "@/lib/prisma";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 
@@ -43,6 +44,8 @@ export interface ExportReseauApporteur {
     readonly adresse: string | null;
     readonly statut: string;
     readonly regimeTva: string | null;
+    /** Son choix « rappel une heure avant la fin d'une offre » (décoché par défaut). */
+    readonly rappelAvantFinOffre: boolean;
     readonly signeLe: Date | null;
     readonly contresigneLe: Date | null;
     readonly pieces: ReadonlyArray<{
@@ -527,6 +530,7 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
           adresse: a.adresse,
           statut: a.statut,
           regimeTva: a.regimeTva,
+          rappelAvantFinOffre: await rappelGardeActif(a.id),
           signeLe: a.signeParApporteurAt,
           contresigneLe: a.signeParSocieteAt,
           pieces: pieces.map((p) => ({ type: p.type, statut: p.statut, deposeeLe: p.deposeeAt })),

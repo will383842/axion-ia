@@ -33,7 +33,7 @@ describe("Écrire à Prénom : variante provisoire (D7)", () => {
       ...etapesApres("Marie", "f", true, true),
       mentionTransmission("Marie", true),
     ].join(" ");
-    expect(textes).not.toMatch(/4 heures|quatre heures|prévenu|SIRET/i);
+    expect(textes).not.toMatch(/4 heures|quatre heures|prévenu|a été informé|SIRET/i);
   });
   it("mention validée le 16/12/2026 : le prénom est inséré, la personne n'est informée que du nom de l'entreprise", () => {
     expect(mentionTransmission("Marie", true)).toBe(
