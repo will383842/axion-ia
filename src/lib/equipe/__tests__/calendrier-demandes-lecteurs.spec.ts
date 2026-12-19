@@ -6,7 +6,6 @@ import { fromParisLocalInput } from "@/lib/calendar-grid";
 import { etatRappel, type ContexteRappel, type LigneRappel } from "@/lib/equipe/etat-rappel";
 import { finFenetreRappel, limiteRappelAxion } from "@/lib/equipe/fenetre-rappel";
 import { instantRappelAxion } from "@/lib/equipe/jour-rappel";
-import { finPriorite } from "@/features/apporteurs-reseau/affectation-demande-regles";
 import { construireCarte, type EntreeCarte } from "@/server/equipe/demandes/file-rappel";
 
 const paris = (local: string): Date => {
@@ -17,7 +16,7 @@ const paris = (local: string): Date => {
 const iso = (local: string): string => paris(local).toISOString();
 
 describe("calendrier des demandes lu par les quatre lecteurs", () => {
-  describe("fin de fenêtre (240 min) et fin de priorité : même instant", () => {
+  describe("fin de fenêtre de rappel (240 min)", () => {
     const cas: Array<[string, string, string]> = [
       // lundi de Pentecôte 2027 (17/05) : travaillé
       [
@@ -58,7 +57,6 @@ describe("calendrier des demandes lu par les quatre lecteurs", () => {
     ];
     it.each(cas)("%s", (_nom, depuis, attendu) => {
       expect(finFenetreRappel(paris(depuis)).toISOString()).toBe(iso(attendu));
-      expect(finPriorite(paris(depuis)).toISOString()).toBe(iso(attendu));
     });
   });
 

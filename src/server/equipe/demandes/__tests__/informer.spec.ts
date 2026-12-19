@@ -200,6 +200,27 @@ describe("informerCollaborateur [E4b]", () => {
     expect(source).not.toMatch(/resiliation|resilie/i);
   });
 
+  it.each([
+    ["retenu", "non_envoye_opposition"],
+    ["indisponible", "non_envoye_erreur"],
+    ["fiche-retiree", "non_envoye_erreur"],
+  ])(
+    "e-mail d'offre refusé ou rebondi (« %s ») : jamais « transmis », jamais d'événement « envoyé »",
+    async (reponse, motif) => {
+      h.envoyer.mockResolvedValue(reponse);
+      const r = await informerCollaborateur(demande(), donnees());
+      expect(r).toEqual({ informe: false, motif });
+      const ecrit = h.maj.mock.calls.map((c) => JSON.stringify(c[0]?.data ?? {})).join(" ");
+      expect(ecrit).not.toContain("transmiseAt");
+      expect(h.evenement).not.toHaveBeenCalled();
+    },
+  );
+
+  it("e-mail garé en validation : compte comme transmis", async () => {
+    h.envoyer.mockResolvedValue("en-validation");
+    expect((await informerCollaborateur(demande(), donnees())).informe).toBe(true);
+  });
+
   it("envoyer qui lève → non_envoye_erreur, sans propager", async () => {
     h.envoyer.mockRejectedValue(new Error("boom"));
     const r = await informerCollaborateur(demande(), donnees());

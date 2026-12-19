@@ -49,7 +49,7 @@ export function HeroCollaborateur({
   filAriane?: boolean;
   /** Hub du type, seulement s'il est indexable (N ≥ 2) : 4e niveau du fil d'Ariane + lien vers le hub. */
   hub?: { href: string; libelle: string };
-  /** Promesse des 4 heures permise (`promesseQuatreHeures`) ; défaut : rien promis. */
+  /** Information de la personne promise (`promesseInformation`) ; défaut : rien promis. */
   promesse?: boolean;
 }) {
   // Réponses v2 (collaborateur, ou fondateur sur le même gabarit) : haut de page de GAB-2 ; les autres

@@ -228,6 +228,20 @@ export function computeRecoveryRoom(input: {
 }
 
 const MS_PER_MINUTE = 60_000;
+const MS_PER_DAY = 24 * 60 * MS_PER_MINUTE;
+
+/**
+ * Âge maximal (en jours, d'après `createdAt`) d'un échec repris AUTOMATIQUEMENT
+ * par `drainFailedJobs`. Au-delà, le sujet est périmé : les très vieux échecs
+ * (articles de juillet) étaient relancés chaque jour puis refusés à nouveau par
+ * le contrôle qualité — dépense inutile et alerte « Taux de rejet ».
+ *
+ * Ne concerne que la reprise automatique : la relance À LA MAIN depuis la
+ * console (`requeueContentGenJob`) reste possible quel que soit l'âge, et la
+ * reprise propre au plan 365 (`plan-365/reprise.ts`) ne change pas. Les vieux
+ * jobs ne sont ni supprimés ni changés de statut.
+ */
+export const AGE_MAX_REPRISE_AUTO_JOURS = 30;
 
 /**
  * Retire la régénération de la boucle qualité (`content-gen-improve-<n>-<id>`, n = passes déjà
@@ -496,9 +510,13 @@ export async function drainFailedJobs(
   // Les sujets du plan 365 ont leur PROPRE reprise (plan-365/reprise.ts) : prioritaire, bornée par
   // la place du jour, et visible en console quand elle abandonne. Le drain générique les ignore
   // pour ne pas doubler cette reprise ni contourner la cadence du plan.
+  // Date limite calculée UNE fois par passage, hors de la boucle de pagination :
+  // une borne qui glisserait entre deux pages fausserait l'offset `scanned - requeued`.
+  const creeApres = new Date(Date.now() - AGE_MAX_REPRISE_AUTO_JOURS * MS_PER_DAY);
   const candidatesWhere = {
     status: "failed",
     retryCount: { lt: settings.maxRetries },
+    createdAt: { gte: creeApres },
     NOT: { idempotencyKey: { startsWith: PREFIXE_CLE_PLAN_365 } },
   } as const;
   const candidatesSelect = {

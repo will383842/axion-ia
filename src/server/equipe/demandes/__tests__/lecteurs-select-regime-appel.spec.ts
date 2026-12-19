@@ -17,6 +17,20 @@ const LECTEURS: Array<string | [string, string[]]> = [
   "app/apporteur/dossier/[id]/[jeton]/demandes/lecture.ts",
 ];
 
+// Le masque lit aussi l'heure limite et le contact : l'espace et l'export doivent les sélectionner.
+const MASQUE = ["appelPrisAt", "repriseAt", "appelJusquAt", "appelContactId"];
+for (const f of [
+  "app/apporteur/dossier/[id]/[jeton]/demandes/lecture.ts",
+  "server/equipe/demandes/acces-collaborateur.ts",
+]) {
+  for (const c of MASQUE) {
+    it(`${f} lit ${c} pour le masque`, () => {
+      const texte = readFileSync(resolve(RACINE, f), "utf8");
+      expect(texte).toMatch(new RegExp(`\\b${c}: true`));
+    });
+  }
+}
+
 describe("select des lecteurs du régime appel", () => {
   for (const l of LECTEURS) {
     const [f, champs] = typeof l === "string" ? [l, CHAMPS] : l;
