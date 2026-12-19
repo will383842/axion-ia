@@ -491,8 +491,8 @@ describe("gardes de source", () => {
       resolve(__dirname, "../../../../../../public/refonte/pages/appel.css"),
       "utf8",
     );
-    // La feuille reprend les valeurs de la maquette du 19/12 (hex de la charte : brique, ivoire, mocha, safran) : seul
-    // le bleu et la menthe sont exclus (aucune de ces teintes dans les valeurs reprises).
+    // Aucune couleur en dur : tout passe par les jetons de la charte (`var(--color-*)`, `color-mix`).
+    expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(/);
     expect(css).not.toMatch(/gradient\([^)]*\b(?:blue|bleu)\b/i);
     expect(css).not.toMatch(/menthe/i);
     for (const sel of css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/^([^{}@\s][^{}]*)\{/gm)) {

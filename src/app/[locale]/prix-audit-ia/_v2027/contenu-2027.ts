@@ -42,9 +42,9 @@ export const FIL = [
 
 export const DISQUE = {
   k: "La Journée IA",
-  ht: `HT · jusqu’à ${PERSONNES_MAX} personnes`,
+  ht: `HT · formation comprise, jusqu’à ${PERSONNES_MAX} personnes`,
   s: "Audit et formation compris",
-  legende: `La Journée IA : ${PRIX_SEUL} euros hors taxes, prix forfaitaire jusqu’à ${PERSONNES_MAX} personnes`,
+  legende: `La Journée IA : ${PRIX_SEUL} euros hors taxes, formation comprise, prix forfaitaire jusqu’à ${PERSONNES_MAX} personnes`,
 } as const;
 
 export const DEVIS = {
@@ -70,7 +70,7 @@ export const FAQ_TITRE = { avant: "Questions sur ", accent: "le prix" } as const
 export const FAQ: QR[] = [
   {
     q: "Combien coûte un audit IA en entreprise ?",
-    r: `Chez Axion-IA.com, un audit IA commence avec la Journée IA, seul prix affiché : ${PRIX_HT} la journée, prix forfaitaire quel que soit le nombre de présents, jusqu’à ${PERSONNES_MAX}. Un audit plus approfondi se chiffre sur devis écrit, après un premier échange gratuit. Vous réglez sur devis écrit.`,
+    r: `Chez Axion-IA.com, un audit IA commence avec la Journée IA, seul prix affiché : ${PRIX_HT} la journée, formation comprise, prix forfaitaire quel que soit le nombre de présents, jusqu’à ${PERSONNES_MAX}. Un audit plus approfondi se chiffre sur devis écrit, après un premier échange gratuit. Vous réglez sur devis écrit.`,
   },
   {
     q: "L’audit est-il facturé en plus de la formation ?",
@@ -78,7 +78,7 @@ export const FAQ: QR[] = [
   },
   {
     q: "Le prix est-il calculé par personne ?",
-    r: `C’est un prix de groupe : ${PRIX_HT}, quel que soit le nombre de personnes présentes, jusqu’à ${PERSONNES_MAX}. Pour une formation seule, le devis écrit est aussi établi par groupe, jamais par personne, et il vous est remis avant tout démarrage.`,
+    r: `C’est un prix de groupe, formation comprise : ${PRIX_HT}, quel que soit le nombre de personnes présentes, jusqu’à ${PERSONNES_MAX}. Pour une formation seule, le devis écrit est aussi établi par groupe, jamais par personne, et il vous est remis avant tout démarrage.`,
   },
   {
     q: "Le prix comprend-il la TVA ?",

@@ -92,11 +92,22 @@ test.describe("Coaching IA v2027, aperçu allumé", () => {
       );
       expect(deformees).toEqual([]);
 
-      // Aucun élément visible ne dépasse la largeur de l'écran (hors défilement horizontal voulu).
+      // Aucun élément visible ne dépasse la largeur de l'écran. Seule exception : le contenu d'un défilement horizontal
+      // voulu (`overflow-x: auto|scroll`, ex. les quatre temps en cartes sur téléphone, `.cch-etapes`) dont le conteneur,
+      // lui, tient dans l'écran. Le conteneur est donc contrôlé comme tout élément : s'il déborde, c'est un échec.
       const debordants = await page.evaluate(() => {
         const w = document.documentElement.clientWidth;
+        const dansDefilementContenu = (e: HTMLElement) => {
+          for (let a = e.parentElement; a; a = a.parentElement) {
+            const ox = getComputedStyle(a).overflowX;
+            if (ox !== "auto" && ox !== "scroll") continue;
+            const r = a.getBoundingClientRect();
+            return r.right <= w + 1 && r.left >= -1;
+          }
+          return false;
+        };
         return [...document.querySelectorAll<HTMLElement>(".p27 *")]
-          .filter((e) => !e.closest(".cch-cmp, .cch-etapes"))
+          .filter((e) => !dansDefilementContenu(e))
           .filter((e) => {
             const b = e.getBoundingClientRect();
             return b.width > 0 && (b.right > w + 1 || b.left < -1);

@@ -70,13 +70,12 @@ describe("rendu", () => {
     expect(sansPrixEnDur(trouverInterdits(t))).toEqual([]);
   });
 
-  it("aucune heure, durée ni « Diagnostic IA » ; la limite de 15 est celle du prix de groupe (présents) ou de la formation", () => {
+  it("aucune heure, durée ni « Diagnostic IA » ; la limite de 15 est toujours celle de la formation", () => {
     const t = texteDe(rendu());
     expect(t).not.toMatch(/\d+\s?h\b|\d\s?min\b|minutes|Diagnostic IA/i);
     for (const m of t.matchAll(/jusqu.{1,3}à\s?15\b/gi)) {
       const avant = t.slice(Math.max(0, (m.index ?? 0) - 90), m.index ?? 0);
-      const apres = t.slice((m.index ?? 0) + m[0].length, (m.index ?? 0) + m[0].length + 14);
-      expect(avant + apres).toMatch(/formation|présents|personnes/i);
+      expect(avant).toMatch(/formation/i);
     }
   });
 
@@ -145,7 +144,7 @@ describe("métadonnées et interrupteur", () => {
     expect(html).toContain("/refonte/pages/audit/nuit-d.svg");
     expect(html).toContain("/refonte/pages/audit/nuit-m.svg");
     const t = texteDe(html);
-    expect(t).toContain("HT · jusqu’à 15 personnes");
+    expect(t).toContain("HT · formation comprise, jusqu’à 15 personnes");
     expect(t).toContain("Les autres prestations, chiffrées pour vous");
     expect(t).toContain("Savoir ce que l’IA vous rapporte");
     expect(t).toContain("Nous écrire");
