@@ -122,7 +122,7 @@ export function CorpsLandingApporteurs2027() {
             <p
               className="lap-gros"
               role="img"
-              aria-label={`${COMMISSION} hors taxes par Journée IA payée`}
+              aria-label={`${COMMISSION} hors taxes sur chaque Journée IA payée`}
             >
               <b aria-hidden="true">{COMMISSION}</b>
               <small aria-hidden="true"> HT</small>
