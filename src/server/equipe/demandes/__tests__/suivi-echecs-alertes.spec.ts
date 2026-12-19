@@ -9,8 +9,16 @@ const d = vi.hoisted(() => ({
   envoyes: [] as string[],
   telegramOk: true,
   redisMuet: false,
+  redisIncr: (async () => 0) as (k: string) => Promise<number>,
   signaler: vi.fn(),
+  expires: [] as string[],
 }));
+
+d.redisIncr = async (k: string) => {
+  const n = Number(d.store.get(k) ?? 0) + 1;
+  d.store.set(k, String(n));
+  return n;
+};
 
 vi.mock("@/lib/redis", () => {
   const garde = () => {
@@ -24,13 +32,34 @@ vi.mock("@/lib/redis", () => {
         d.store.set(k, String(n));
         return n;
       },
-      expire: async () => {
+      expire: async (k: string) => {
         garde();
+        d.expires.push(k);
         return 1;
       },
-      set: async (k: string, v: string) => {
+      multi: () => {
+        const ops: Array<() => Promise<unknown>> = [];
+        const m = {
+          incr: (k: string) => (ops.push(() => d.redisIncr(k)), m),
+          expire: (k: string) => (ops.push(async () => (d.expires.push(k), 1)), m),
+          exec: async () => {
+            garde();
+            const out: Array<[null, unknown]> = [];
+            for (const o of ops) out.push([null, await o()]);
+            return out;
+          },
+        };
+        return m;
+      },
+      get: async (k: string) => {
         garde();
+        return d.store.get(k) ?? null;
+      },
+      set: async (k: string, v: string, ...args: unknown[]) => {
+        garde();
+        if (args.includes("NX") && d.store.has(k)) return null;
         d.store.set(k, v);
+        return "OK";
       },
       del: async (k: string) => {
         garde();
@@ -62,6 +91,7 @@ vi.mock("@/server/notifications/dedup", () => ({
 }));
 
 import {
+  cloreEchecsAlertes,
   issuePassage,
   suivreEchecsAlertes,
   texteAlertesEchec,
@@ -75,6 +105,7 @@ beforeEach(() => {
   d.telegramOk = true;
   d.redisMuet = false;
   d.signaler.mockClear();
+  d.expires.length = 0;
   delete process.env.REDIS_URL;
 });
 
@@ -143,6 +174,45 @@ describe("échecs d'envoi sur 3 passages de suite", () => {
     d.redisMuet = true;
     await expect(suivreEchecsAlertes(["echec"])).resolves.toBe(false);
     await expect(suivreEchecsAlertes(["envoye"])).resolves.toBe(false);
+  });
+
+  it("« rétabli » : l'état n'est supprimé qu'après l'envoi réussi, puis retenté au passage suivant", async () => {
+    for (let i = 0; i < 3; i++) await suivreEchecsAlertes(["echec"]);
+    d.telegramOk = false;
+    expect(await suivreEchecsAlertes(["envoye"])).toBe(false);
+    expect(d.store.has("apporteurs:echecs-alertes-demandes:en-cours")).toBe(true);
+    d.telegramOk = true;
+    expect(await suivreEchecsAlertes(["envoye"])).toBe(true);
+    expect(d.envoyes).toEqual([texteAlertesEchec(3), texteAlertesRetabli()]);
+    expect(d.store.has("apporteurs:echecs-alertes-demandes:en-cours")).toBe(false);
+    expect(await suivreEchecsAlertes(["envoye"])).toBe(false);
+  });
+
+  it("« rétabli » : un seul gagnant quand un verrou est déjà posé", async () => {
+    for (let i = 0; i < 3; i++) await suivreEchecsAlertes(["echec"]);
+    d.store.set("apporteurs:echecs-alertes-demandes:verrou-retabli", "1");
+    expect(await suivreEchecsAlertes(["envoye"])).toBe(false);
+    expect(d.envoyes).toEqual([texteAlertesEchec(3)]);
+    expect(d.store.has("apporteurs:echecs-alertes-demandes:en-cours")).toBe(true);
+  });
+
+  it("compteur : incrément et expiration partent dans la même transaction", async () => {
+    await suivreEchecsAlertes(["echec"]);
+    expect(d.expires).toEqual(["apporteurs:echecs-alertes-demandes:compteur"]);
+  });
+
+  it("clôture silencieuse : l'état est effacé sans message, pas de « rétabli » ensuite", async () => {
+    for (let i = 0; i < 3; i++) await suivreEchecsAlertes(["echec"]);
+    await cloreEchecsAlertes();
+    expect(d.store.size).toBe(0);
+    expect(d.dedup.size).toBe(0);
+    expect(await suivreEchecsAlertes(["envoye"])).toBe(false);
+    expect(d.envoyes).toEqual([texteAlertesEchec(3)]);
+  });
+
+  it("clôture silencieuse : Redis muet, aucune exception", async () => {
+    d.redisMuet = true;
+    await expect(cloreEchecsAlertes()).resolves.toBeUndefined();
   });
 
   it("textes sans donnée personnelle", () => {

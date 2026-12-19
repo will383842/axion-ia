@@ -17,7 +17,7 @@ import { SITE_URL } from "@/lib/site-url";
 import { prisma } from "@/lib/prisma";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 
-import { suivreEchecsAlertes, type IssueAlerte } from "./suivi-echecs-alertes";
+import { cloreEchecsAlertes, suivreEchecsAlertes, type IssueAlerte } from "./suivi-echecs-alertes";
 
 const LOT = 200;
 // 5 jours civils : la seconde alerte (120 min ouvrées après la reprise) peut tomber 88 h plus tard après un
@@ -38,11 +38,18 @@ export async function passerAlertesDemandes(
   db: Db = prisma,
   alerter: typeof alerterDemandeNonRappelee = alerterDemandeNonRappelee,
   suivre: typeof suivreEchecsAlertes = suivreEchecsAlertes,
+  clore: typeof cloreEchecsAlertes = cloreEchecsAlertes,
 ): Promise<ResultatAlertes> {
   const resultat: ResultatAlertes = { reprise: 0, nonRecontacte: 0 };
   const issues: IssueAlerte[] = [];
   try {
     if (!(await interrupteurEquipeActif(CLES_EQUIPE.fenetreRappel, db as typeof prisma))) {
+      // Passage éteint : un incident en cours est clos en silence (pas de « rétabli » trompeur au rallumage).
+      try {
+        await clore();
+      } catch (e) {
+        signalerErreurReseau("demandes-alertes : clôture de l'état d'échec", e);
+      }
       return resultat;
     }
     const lignes = await db.teamMemberDemande.findMany({
@@ -143,7 +150,7 @@ export async function passerAlertesDemandes(
     if (code !== "P2021" && code !== "P2022") signalerErreurReseau("demandes-alertes : passage", e);
   }
   try {
-    await suivre(issues, maintenant);
+    await suivre(issues);
   } catch (e) {
     signalerErreurReseau("demandes-alertes : suivi des échecs", e);
   }

@@ -20,6 +20,9 @@ export const SILENCE_ECHECS_SEC = 6 * 3600;
 const TTL_ETAT_SEC = 30 * 86_400;
 const CLE_COMPTEUR = "apporteurs:echecs-alertes-demandes:compteur";
 const CLE_ETAT = "apporteurs:echecs-alertes-demandes:en-cours";
+const CLE_VERROU_RETABLI = "apporteurs:echecs-alertes-demandes:verrou-retabli";
+/** Verrou court : un seul passage envoie le « rétabli » ; il saute seul si le worker meurt en route. */
+const TTL_VERROU_RETABLI_SEC = 60;
 const CATEGORIE = "apporteurs-surveillance";
 const CLE_SIGNAL = "demandes-alertes-echec";
 const CLE_TRACE = "demandes-alertes-echec-trace";
@@ -47,13 +50,32 @@ export function issuePassage(issues: IssueAlerte[]): "echec" | "ok" | "rien" {
 }
 
 /**
+ * Clôt l'état d'incident EN SILENCE (aucun message) : à appeler quand le passage est éteint (interrupteur),
+ * pour qu'un « rétabli » tardif et trompeur ne parte pas à la réactivation. Ne lève jamais.
+ */
+export async function cloreEchecsAlertes(): Promise<void> {
+  try {
+    if (stub()) return;
+    const { libererDedup } = await import("@/server/notifications/dedup");
+    await redis.del(CLE_COMPTEUR);
+    if ((await redis.del(CLE_ETAT)) === 1) {
+      await libererDedup(CATEGORIE, CLE_SIGNAL);
+      await libererDedup(CATEGORIE, CLE_TRACE);
+    }
+  } catch (e) {
+    signalerErreurReseau("demandes-alertes : clôture de l'état d'échec", e);
+  }
+}
+
+/**
  * Compte les passages en échec de suite et agit au 3e. Ne lève jamais.
  * Rend vrai si un message est parti dans le salon Incidents.
+ *
+ * Le compteur compte les passages en ÉCHEC, pas les passages consécutifs : un passage « rien » (aucune alerte à
+ * envoyer) ne le remet pas à zéro, et son délai d'une heure se prolonge à chaque échec. Deux échecs séparés par
+ * des passages vides, dans l'heure, comptent donc « de suite ». Voulu : un passage vide ne prouve pas que Telegram répond.
  */
-export async function suivreEchecsAlertes(
-  issues: IssueAlerte[],
-  _maintenant: Date = new Date(),
-): Promise<boolean> {
+export async function suivreEchecsAlertes(issues: IssueAlerte[]): Promise<boolean> {
   try {
     if (stub()) return false;
     const verdict = issuePassage(issues);
@@ -82,15 +104,30 @@ export async function suivreEchecsAlertes(
 
     if (verdict === "ok") {
       await redis.del(CLE_COMPTEUR);
-      // Un seul passage gagne le « rétabli ».
-      if ((await redis.del(CLE_ETAT)) !== 1) return false;
-      await libererDedup(CATEGORIE, CLE_SIGNAL);
-      await libererDedup(CATEGORIE, CLE_TRACE);
-      return await envoyer(texteAlertesRetabli());
+      if (!(await redis.get(CLE_ETAT))) return false;
+      // Un seul gagnant : verrou court. L'état n'est supprimé qu'APRÈS l'envoi réussi ; sinon il reste et le
+      // « rétabli » est retenté au passage suivant.
+      const verrou = await redis.set(CLE_VERROU_RETABLI, "1", "EX", TTL_VERROU_RETABLI_SEC, "NX");
+      if (verrou !== "OK") return false;
+      try {
+        if (!(await envoyer(texteAlertesRetabli()))) return false;
+        await redis.del(CLE_ETAT);
+        await libererDedup(CATEGORIE, CLE_SIGNAL);
+        await libererDedup(CATEGORIE, CLE_TRACE);
+        return true;
+      } finally {
+        await redis.del(CLE_VERROU_RETABLI).catch(() => undefined);
+      }
     }
 
-    const n = await redis.incr(CLE_COMPTEUR);
-    await redis.expire(CLE_COMPTEUR, TTL_COMPTEUR_SEC);
+    // INCR + EXPIRE atomiques : jamais de compteur sans TTL.
+    const res = await redis
+      .multi()
+      .incr(CLE_COMPTEUR)
+      .expire(CLE_COMPTEUR, TTL_COMPTEUR_SEC)
+      .exec();
+    const n = Number(res?.[0]?.[1]);
+    if (!Number.isFinite(n)) return false;
     if (n < SEUIL_ECHECS_ALERTES) return false;
 
     // 1. Trace Sentry d'abord : elle ne dépend pas de l'envoi Telegram. Une fois par silence de 6 h.

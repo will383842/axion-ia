@@ -22,7 +22,10 @@ vi.mock("@/features/apporteurs-reseau/alerte-telegram", () => ({
 vi.mock("@/features/apporteurs-reseau/signaler", () => ({
   signalerErreurReseau: (...a: unknown[]) => h.signaler(...a),
 }));
-vi.mock("../suivi-echecs-alertes", () => ({ suivreEchecsAlertes: vi.fn() }));
+vi.mock("../suivi-echecs-alertes", () => ({
+  suivreEchecsAlertes: vi.fn(),
+  cloreEchecsAlertes: vi.fn(),
+}));
 
 import { passerAlertesDemandes } from "../alertes-reprise";
 
@@ -132,6 +135,17 @@ describe("alertes Telegram d'une demande non rappelée", () => {
     await passerAlertesDemandes(UNE_HEURE_APRES, db(), alerter);
     expect(findMany).not.toHaveBeenCalled();
     expect(alerter).not.toHaveBeenCalled();
+  });
+
+  it("interrupteur éteint : l'état d'incident est clos en silence, sans suivi ; une clôture qui lève ne bloque pas", async () => {
+    h.actif = false;
+    const suivre = vi.fn();
+    const clore = vi.fn().mockRejectedValue(new Error("redis"));
+    await expect(
+      passerAlertesDemandes(UNE_HEURE_APRES, db(), vi.fn(), suivre, clore),
+    ).resolves.toEqual({ reprise: 0, nonRecontacte: 0 });
+    expect(clore).toHaveBeenCalledTimes(1);
+    expect(suivre).not.toHaveBeenCalled();
   });
 
   it("la lecture exclut rappelées, visio, issues closes et motifs autres que échéance / e-mail non remis", async () => {
