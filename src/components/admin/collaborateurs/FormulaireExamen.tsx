@@ -100,10 +100,15 @@ export function FormulaireExamen({
               name="decision"
               value="ne_pas_retenir"
               disabled={enCours}
+              aria-describedby="examen-effet-non-retenu"
               className={BORD}
             >
               Ne pas retenir
             </button>
+            <p id="examen-effet-non-retenu" className="basis-full text-sm">
+              « Ne pas retenir » met fin à la présentation liée à cet appel et à sa commission si
+              elle n&apos;est pas encore versée. Une commission déjà versée n&apos;est pas modifiée.
+            </p>
           </>
         ) : (
           <button

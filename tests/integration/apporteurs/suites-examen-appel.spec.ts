@@ -613,8 +613,14 @@ describe("« ne pas retenir » : la présentation née de l'appel passe « demen
     const q = await semerPresentation(a);
     const x = await semerAppel(p, { controle: "doute", controleAt: new Date() });
     const y = await semerAppel(q, { controle: "doute", controleAt: new Date() });
-    expect(await clore(x.demandeId, x.ligneId, "ne_pas_retenir")).toMatchObject({ ok: true });
-    expect(await clore(y.demandeId, y.ligneId, "maintenir")).toMatchObject({ ok: true });
+    expect(await clore(x.demandeId, x.ligneId, "ne_pas_retenir")).toMatchObject({
+      ok: true,
+      message: "Appel non retenu. La présentation liée est démentie.",
+    });
+    expect(await clore(y.demandeId, y.ligneId, "maintenir")).toMatchObject({
+      ok: true,
+      message: "Appel maintenu.",
+    });
     expect(await statutPresentation(p)).toBe("dementie");
     expect(await statutPresentation(q)).toBe("confirmee");
   });

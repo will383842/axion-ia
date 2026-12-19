@@ -472,7 +472,12 @@ export async function cloreExamen(
   d.revalider(cheminsARafraichir(e.demandeId, adminPath));
   return {
     ok: true,
-    message: e.decision === "maintenir" ? "Appel maintenu." : "Appel non retenu.",
+    message:
+      e.decision === "maintenir"
+        ? "Appel maintenu."
+        : presentationNonRetenue
+          ? "Appel non retenu. La présentation liée est démentie."
+          : "Appel non retenu.",
     ligneId: e.ligneId,
   };
 }
