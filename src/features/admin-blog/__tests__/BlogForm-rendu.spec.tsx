@@ -2,6 +2,10 @@ import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
 vi.mock("@/features/admin-blog/actions", () => ({ upsertArticleAction: vi.fn() }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn() }),
+  useParams: () => ({ adminPrefix: "console" }),
+}));
 vi.mock("@/components/admin/TiptapEditor", () => ({ TiptapEditor: () => null }));
 vi.mock("@/components/admin/ui", () => ({ AdminConflictDialog: () => null }));
 
