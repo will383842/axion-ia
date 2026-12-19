@@ -353,7 +353,10 @@ export default async function NewsArticlePage({ params }: Props) {
   // § 28.3 — citation source obligatoire).
   // Image de partage distincte de la photo de couverture ; la photo passe par `imageNews`, qui
   // l'écarte quand son crédit est incomplet (elle n'est pas montrée sur la page non plus).
-  const imageUrl = t.ogImage && t.ogImage !== article.featuredImage ? t.ogImage : undefined;
+  const imageUrl =
+    t.ogImage && t.ogImage !== article.featuredImage && !estUrlPhotoUnsplash(t.ogImage)
+      ? t.ogImage
+      : undefined;
   const section = article.newsCategory ?? article.category?.id ?? undefined;
   // F131 — alt et crédit photo du JSON-LD = ceux de la page (même calcul que le blog). Seulement
   // quand l'image émise EST la photo de couverture ; une image de partage distincte reste telle

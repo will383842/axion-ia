@@ -94,6 +94,7 @@ describe("CategoryArticleCard — photo et priorité", () => {
         imageUrl={article.featuredImage}
         imageAlt={article.featuredImageAlt}
         photographerName="Jane Doe"
+        photographerUrl="https://unsplash.com/@jane"
       />,
     );
     const img = container.querySelector("img");

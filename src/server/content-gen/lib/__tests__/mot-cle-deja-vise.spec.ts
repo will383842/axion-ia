@@ -71,6 +71,14 @@ describe("job courant", () => {
 });
 
 describe("requête SQL", () => {
+  it("campagne terminée : lit le mot-clé de la sortie, seulement pour les types où c'en est un", async () => {
+    await chargerMotsClesDejaVises();
+    const { sql } = mocks.queryRaw.mock.calls[0]![0] as { sql: string };
+    expect(sql).toContain(`"outputJsonRaw"->>'primaryKeyword'`);
+    expect(sql).toContain("IN ('blog_article', 'blog_from_keywords', 'guide_pilier')");
+    expect(sql).not.toContain("'blog_from_title'");
+  });
+
   it("compare status à un tableau typé de l'énumération, sans cast de la colonne", async () => {
     await chargerMotsClesDejaVises();
     const sql = mocks.queryRaw.mock.calls[0]![0] as { sql: string };
