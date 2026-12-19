@@ -19,7 +19,8 @@ import {
   requestEdits,
   restaurerVersionPrecedente,
 } from "@/server/actions/content-gen/review";
-import { lireVersions } from "@/server/content-gen/correction/versions";
+import { empreinteSortie } from "@/server/content-gen/porte-qualite/empreinte";
+import { lireIndexVersion, lireVersions } from "@/server/content-gen/correction/versions";
 import { analyserReserves } from "@/server/content-gen/fact-check/derogation-reserves";
 import { readContentGenConfigDirect } from "@/server/content-gen/config-store";
 import { seuilMinDepuisReglage } from "@/server/content-gen/quality/reglages-boucle-defauts";
@@ -35,6 +36,12 @@ import {
 export function rolePeutDonnerFeedback(role: string | undefined): boolean {
   const r = role ?? "reader";
   return r === "super_admin" || r === "admin" || r === "editor";
+}
+
+/** Empreinte du texte vu, renvoyée par le formulaire ; absente = comportement d'avant. */
+function empreinteVue(formData: FormData): string | undefined {
+  const v = formData.get("empreinteTexte");
+  return typeof v === "string" && v.length > 0 ? v : undefined;
 }
 
 interface ReviewData {
@@ -115,11 +122,18 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
     avisExistant.userId === session.user.email;
   // Décisions possibles : approuver, modifier, rejeter si en attente ; promouvoir si en attente ou approuvée.
   const estEnAttente = review.status === "pending";
+  // Empreinte du texte AFFICHÉ, calculée ici (serveur) : 64 caractères, renvoyés tels quels par les
+  // formulaires d'approbation. Le serveur la compare au texte du moment de l'envoi.
+  const empreinteAffichee = empreinteSortie(review.job.outputJsonRaw);
   const peutPromouvoir = estEnAttente || review.status === "approved";
 
   async function approve(_etat: ResultatAction | null, formData: FormData) {
     "use server";
-    return approveReview(id, formData.get("notes") ? String(formData.get("notes")) : undefined);
+    return approveReview(
+      id,
+      formData.get("notes") ? String(formData.get("notes")) : undefined,
+      empreinteVue(formData),
+    );
   }
   async function approveDespiteReserves(_etat: ResultatAction | null, formData: FormData) {
     "use server";
@@ -131,6 +145,7 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
       id,
       String(formData.get("motif") ?? ""),
       String(formData.get("reserves") ?? ""),
+      empreinteVue(formData),
     );
   }
   const reserves =
@@ -145,6 +160,7 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
       id,
       String(formData.get("motif") ?? ""),
       formData.get("confirme") === "oui",
+      empreinteVue(formData),
     );
   }
   const estSuperAdmin = (session?.user as { role?: string } | undefined)?.role === "super_admin";
@@ -173,11 +189,20 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
   }
   async function restaurer(_etat: ResultatAction | null, formData: FormData) {
     "use server";
-    return restaurerVersionPrecedente(id, Number(formData.get("index")));
+    // Champ absent ou non numérique : refus lisible (jamais 0 par défaut, jamais d'exception).
+    const choix = lireIndexVersion(formData.get("index"));
+    if (choix === null) {
+      return {
+        ok: false,
+        message: "Aucune version choisie : rechargez la page et choisissez-en une.",
+      };
+    }
+    return restaurerVersionPrecedente(id, choix, String(formData.get("versionDu") ?? ""));
   }
   // Lues côté serveur ; seul le strict nécessaire part au client (date, notes, titre, début du texte).
   const versionsAffichees = lireVersions(review.job.outputJsonRaw).map((v, index) => ({
     index,
+    enregistreeLe: v.enregistreeLe,
     date: new Date(v.enregistreeLe).toLocaleString("fr-FR", { timeZone: "Europe/Paris" }),
     note: v.qualityScore,
     titre: typeof v.sortie.title === "string" ? v.sortie.title : "",
@@ -270,6 +295,7 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
               {estEnAttente ? (
                 <FormulaireAvecRefus action={restaurer}>
                   <input type="hidden" name="index" value={v.index} />
+                  <input type="hidden" name="versionDu" value={v.enregistreeLe} />
                   <SubmitButton className="admin-button" pendingLabel="Remise en cours…">
                     Remettre cette version
                   </SubmitButton>
@@ -391,6 +417,9 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
               </label>
               <input id="approve-notes" name="notes" className="admin-input" />
             </div>
+            {empreinteAffichee ? (
+              <input type="hidden" name="empreinteTexte" value={empreinteAffichee} />
+            ) : null}
             {/* Fix 2026-08-15 (audit e2e, E6) — l'ancien libellé « (en ligne, non
               indexé) » mentait : depuis la décision du 2026-06-16 (« tout contenu
               publié doit être indexé »), `approveReview` publie en tier-1
@@ -425,6 +454,9 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
               </ul>
             ) : null}
             <input type="hidden" name="reserves" value={reserves.empreinteReserves} />
+            {empreinteAffichee ? (
+              <input type="hidden" name="empreinteTexte" value={empreinteAffichee} />
+            ) : null}
             <div className="admin-field">
               <label htmlFor="reserves-motif" className="admin-label">
                 Motif (obligatoire, 30 caractères au moins) : il sera enregistré avec votre nom et
@@ -462,6 +494,9 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
             <h3 id="score-titre" className="admin-h2">
               Publier malgré le score
             </h3>
+            {empreinteAffichee ? (
+              <input type="hidden" name="empreinteTexte" value={empreinteAffichee} />
+            ) : null}
             <p className="admin-meta-block">
               La note qualité de cet article est <strong>{review.job.qualityScore}</strong>/100,
               sous le seuil minimum de la boucle (<strong>{seuilMin}</strong>). Un article à la

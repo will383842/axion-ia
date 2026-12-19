@@ -91,14 +91,16 @@ beforeEach(() => {
 describe("restaurerVersionPrecedente", () => {
   it("refuse sans accès administrateur", async () => {
     authMock.mockResolvedValue(null);
-    await expect(restaurerVersionPrecedente("rev-1", 0)).rejects.toThrow();
+    await expect(
+      restaurerVersionPrecedente("rev-1", 0, "2026-12-18T10:00:00.000Z"),
+    ).rejects.toThrow();
     expect(jobUpdateMany).not.toHaveBeenCalled();
   });
 
   it.each([-1, 1, 7, 1.5])("index invalide %s : refus lisible, rien d'écrit", async (i) => {
     let r;
     try {
-      r = await restaurerVersionPrecedente("rev-1", i);
+      r = await restaurerVersionPrecedente("rev-1", i, "2026-12-18T10:00:00.000Z");
     } catch {
       r = { ok: false } as const; // refusé par la validation Zod
     }
@@ -107,7 +109,7 @@ describe("restaurerVersionPrecedente", () => {
   });
 
   it("échange : l'ancienne revient avec ses notes et preuves, sans dérogation ni retour du juge", async () => {
-    const r = await restaurerVersionPrecedente("rev-1", 0);
+    const r = await restaurerVersionPrecedente("rev-1", 0, "2026-12-18T10:00:00.000Z");
     expect(r).toEqual({ ok: true });
     const arg = jobUpdateMany.mock.calls[0]![0] as {
       where: Record<string, unknown>;
@@ -139,7 +141,7 @@ describe("restaurerVersionPrecedente", () => {
   });
 
   it("ne change jamais le statut vers approuvé et n'enfile rien", async () => {
-    await restaurerVersionPrecedente("rev-1", 0);
+    await restaurerVersionPrecedente("rev-1", 0, "2026-12-18T10:00:00.000Z");
     expect(JSON.stringify(reviewUpdateMany.mock.calls)).not.toContain("approved");
     const data = (jobUpdateMany.mock.calls[0]![0] as { data: Record<string, unknown> }).data;
     expect(data).not.toHaveProperty("status");
@@ -147,11 +149,13 @@ describe("restaurerVersionPrecedente", () => {
   });
 
   it("aller-retour : restaurer la version créée remet le texte actuel", async () => {
-    await restaurerVersionPrecedente("rev-1", 0);
+    await restaurerVersionPrecedente("rev-1", 0, "2026-12-18T10:00:00.000Z");
     const ecrit = (jobUpdateMany.mock.calls[0]![0] as { data: { outputJsonRaw: unknown } }).data
       .outputJsonRaw;
     jobFindUnique.mockResolvedValue(job({ outputJsonRaw: ecrit, qualityScore: 82 }));
-    await restaurerVersionPrecedente("rev-1", 0);
+    const dateVersion = (ecrit as { versionsPrecedentes: Array<{ enregistreeLe: string }> })
+      .versionsPrecedentes[0]!.enregistreeLe;
+    await restaurerVersionPrecedente("rev-1", 0, dateVersion);
     const retour = (jobUpdateMany.mock.calls[1]![0] as { data: Record<string, unknown> }).data;
     expect((retour.outputJsonRaw as Record<string, unknown>).title).toBe("Actuel");
     expect(retour.qualityScore).toBe(55);
@@ -159,17 +163,86 @@ describe("restaurerVersionPrecedente", () => {
 
   it("concurrence : 0 ligne écrite = refus lisible", async () => {
     jobUpdateMany.mockResolvedValue({ count: 0 });
-    const r = await restaurerVersionPrecedente("rev-1", 0);
+    const r = await restaurerVersionPrecedente("rev-1", 0, "2026-12-18T10:00:00.000Z");
     expect(r).toMatchObject({ ok: false });
     expect(activityLog).not.toHaveBeenCalled();
   });
 
   it("refuse si la fiche n'est plus en attente, ou si le job réécrit son texte", async () => {
     reviewFindUnique.mockResolvedValue({ status: "approved", jobId: "job-1" });
-    expect(await restaurerVersionPrecedente("rev-1", 0)).toMatchObject({ ok: false });
+    expect(await restaurerVersionPrecedente("rev-1", 0, "2026-12-18T10:00:00.000Z")).toMatchObject({
+      ok: false,
+    });
     reviewFindUnique.mockResolvedValue({ status: "pending", jobId: "job-1" });
     jobFindUnique.mockResolvedValue(job({ status: "quality_improving" }));
-    expect(await restaurerVersionPrecedente("rev-1", 0)).toMatchObject({ ok: false });
+    expect(await restaurerVersionPrecedente("rev-1", 0, "2026-12-18T10:00:00.000Z")).toMatchObject({
+      ok: false,
+    });
     expect(jobUpdateMany).not.toHaveBeenCalled();
   });
+
+  it("fiche : 0 ligne écrite = refus, ni job écrit ni journal ; le filtre porte {id, status:'pending'}", async () => {
+    reviewUpdateMany.mockResolvedValue({ count: 0 });
+    const r = await restaurerVersionPrecedente("rev-1", 0, "2026-12-18T10:00:00.000Z");
+    expect(r).toMatchObject({ ok: false });
+    expect(reviewUpdateMany).toHaveBeenCalledTimes(1);
+    expect((reviewUpdateMany.mock.calls[0]![0] as { where: unknown }).where).toEqual({
+      id: "rev-1",
+      status: "pending",
+    });
+    expect(jobUpdateMany).not.toHaveBeenCalled();
+    expect(activityLog).not.toHaveBeenCalled();
+  });
+
+  it("correctif 1 : la date vue ne correspond plus à l'index = refus lisible, rien d'écrit", async () => {
+    const r = await restaurerVersionPrecedente("rev-1", 0, "2026-12-17T08:00:00.000Z");
+    expect(r).toMatchObject({ ok: false });
+    expect((r as { message: string }).message).toMatch(/liste des versions a changé/);
+    expect(reviewUpdateMany).not.toHaveBeenCalled();
+    expect(jobUpdateMany).not.toHaveBeenCalled();
+    expect(activityLog).not.toHaveBeenCalled();
+  });
+
+  it.each(["", undefined, 42])(
+    "correctif 1 : date vue absente ou invalide (%s) = refus",
+    async (v) => {
+      const r = await restaurerVersionPrecedente("rev-1", 0, v as unknown as string);
+      expect(r).toMatchObject({ ok: false });
+      expect(jobUpdateMany).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([Number.NaN, Infinity, 1.5, -1, 101])(
+    "correctif 3 : index %s = refus lisible, jamais d'exception",
+    async (i) => {
+      const r = await restaurerVersionPrecedente("rev-1", i, "2026-12-18T10:00:00.000Z");
+      expect(r).toMatchObject({ ok: false });
+      expect(typeof (r as { message: string }).message).toBe("string");
+      expect(jobUpdateMany).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([null, undefined, "x", NaN])(
+    "correctif 4 : version dont la note vaut %s = restauration refusée",
+    async (note) => {
+      const sortieSansNote = {
+        ...ACTUELLE,
+        versionsPrecedentes: [
+          {
+            enregistreeLe: "2026-12-18T10:00:00.000Z",
+            motif: "demande_modifications",
+            sortie: ANCIENNE,
+            ...colonnes,
+            qualityScore: note,
+          },
+        ],
+      };
+      jobFindUnique.mockResolvedValue(job({ outputJsonRaw: sortieSansNote }));
+      const r = await restaurerVersionPrecedente("rev-1", 0, "2026-12-18T10:00:00.000Z");
+      expect(r).toMatchObject({ ok: false });
+      expect((r as { message: string }).message).toMatch(/note qualité/);
+      expect(reviewUpdateMany).not.toHaveBeenCalled();
+      expect(jobUpdateMany).not.toHaveBeenCalled();
+    },
+  );
 });
