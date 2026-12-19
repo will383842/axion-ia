@@ -36,3 +36,22 @@ describe("slugAsciiArticle (V1-2)", () => {
     expect(slugAsciiArticle("", "!!!", "article-ab12")).toBe("article-ab12");
   });
 });
+
+describe("slug vide : jamais accepté ni produit", () => {
+  it("resolveNewArticleSlug refuse un slug vide ou blanc sans même interroger la base", async () => {
+    let appels = 0;
+    const pris = async () => {
+      appels++;
+      return false;
+    };
+    await expect(resolveNewArticleSlug("", pris)).resolves.toBeNull();
+    await expect(resolveNewArticleSlug("  ", pris)).resolves.toBeNull();
+    expect(appels).toBe(0);
+  });
+
+  it("slugAsciiArticle ne rend jamais de chaîne vide", () => {
+    expect(slugAsciiArticle("", "???", "")).toBe("article");
+    expect(slugAsciiArticle(undefined, "", "!!")).toBe("article");
+    expect(slugAsciiArticle("", "???", "article-1a2b3c4d")).toBe("article-1a2b3c4d");
+  });
+});

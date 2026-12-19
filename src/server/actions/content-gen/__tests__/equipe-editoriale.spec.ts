@@ -5,7 +5,7 @@ const reviewFindUnique = vi.fn();
 const reviewFindMany = vi.fn();
 const activityCount = vi.fn();
 const approveMock = vi.fn();
-const requestEditsMock = vi.fn();
+const requestEditsMock = vi.fn(async (..._a: unknown[]) => ({ ok: true }));
 const logMock = vi.fn();
 const persistMock = vi.fn();
 
@@ -57,6 +57,7 @@ beforeEach(() => {
   reviewFindMany.mockResolvedValue([]);
   reviewFindUnique.mockResolvedValue(aRelire);
   activityCount.mockResolvedValue(0);
+  approveMock.mockResolvedValue({ ok: true });
 });
 
 describe("accès réservé à l'administration", () => {
@@ -113,6 +114,11 @@ describe("Publier", () => {
       session: { userId: "u1", email: "a@x.fr" },
     });
   });
+  it("approveReview refuse (note sous le seuil) : message renvoyé, aucune trace « publié »", async () => {
+    approveMock.mockResolvedValueOnce({ ok: false, message: "Note sous le seuil" });
+    expect(await publierArticleEquipe("r1")).toEqual({ ok: false, message: "Note sous le seuil" });
+    expect(logMock).not.toHaveBeenCalled();
+  });
   it("refuse un article qui n'est pas « à relire » de l'équipe", async () => {
     reviewFindUnique.mockResolvedValue({ ...aRelire, job: { outputJsonRaw: { title: "x" } } });
     await expect(publierArticleEquipe("r1")).rejects.toThrow("review_not_a_relire");
@@ -120,11 +126,32 @@ describe("Publier", () => {
   });
 });
 
+describe("Fiche déjà décidée (statut plus « pending »)", () => {
+  it.each(["approved", "rejected", "promoted_t1"])(
+    "publier et renvoyer répondent « déjà traitée » (statut %s), rien n'est fait",
+    async (status) => {
+      reviewFindUnique.mockResolvedValue({ ...aRelire, status });
+      const attendu = { ok: false, message: "Cette fiche a déjà été traitée. Rechargez la page." };
+      expect(await publierArticleEquipe("r1")).toEqual(attendu);
+      expect(await renvoyerArticleEquipe("r1")).toEqual(attendu);
+      expect(approveMock).not.toHaveBeenCalled();
+      expect(requestEditsMock).not.toHaveBeenCalled();
+      expect(logMock).not.toHaveBeenCalled();
+    },
+  );
+});
+
 describe("Renvoyer en correction", () => {
   it("un renvoi via requestEdits, tracé", async () => {
     await renvoyerArticleEquipe("r1");
     expect(requestEditsMock).toHaveBeenCalledTimes(1);
     expect(logMock.mock.calls[0]![0]).toMatchObject({ action: "content-gen.equipe.renvoyer" });
+  });
+  it("fiche déjà traitée : refus renvoyé, rien n'est tracé", async () => {
+    requestEditsMock.mockResolvedValueOnce({ ok: false, message: "déjà traitée" } as never);
+    const res = await renvoyerArticleEquipe("r1");
+    expect(res).toEqual({ ok: false, message: "déjà traitée" });
+    expect(logMock).not.toHaveBeenCalled();
   });
   it("au plus 1 renvoi depuis la console", async () => {
     activityCount.mockResolvedValue(1);

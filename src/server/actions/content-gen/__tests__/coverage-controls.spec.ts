@@ -16,6 +16,7 @@ const authMock = vi.fn();
 const campaignCreateMock = vi.fn();
 const campaignFindUniqueMock = vi.fn();
 const campaignUpdateMock = vi.fn();
+const campaignUpdateManyMock = vi.fn();
 const activityLogCreateMock = vi.fn();
 const revalidatePathMock = vi.fn();
 const headersMock = vi.fn();
@@ -33,6 +34,8 @@ vi.mock("@/lib/prisma", () => ({
       findUnique: (args: any) => campaignFindUniqueMock(args),
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       update: (args: any) => campaignUpdateMock(args),
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      updateMany: (args: any) => campaignUpdateManyMock(args),
     },
     contentGenConfig: {
       findUnique: vi.fn(async () => null),
@@ -83,6 +86,7 @@ import {
   extendCampaignDeadline,
   pauseCampaign,
   launchCampaign,
+  resumeCampaign,
 } from "../coverage";
 
 // ─── Fixtures ────────────────────────────────────────────────────────────────
@@ -124,6 +128,7 @@ beforeEach(() => {
   }));
   campaignFindUniqueMock.mockResolvedValue({ recurringSchedule: null });
   campaignUpdateMock.mockResolvedValue({ id: "campaign-1" });
+  campaignUpdateManyMock.mockResolvedValue({ count: 1 });
   headersMock.mockResolvedValue(new Headers());
   queueAddMock.mockResolvedValue({ id: "bull-job-1" });
   queueRemoveRepeatableMock.mockResolvedValue(undefined);
@@ -249,8 +254,12 @@ describe("extendCampaignDeadline", () => {
 
 describe("launchCampaign — plus de recurring-tick", () => {
   it("n'enfile aucun travail, même avec un recurringSchedule hérité", async () => {
-    campaignFindUniqueMock.mockResolvedValue({ recurringSchedule: "0 9 * * 1" });
-    await launchCampaign("campaign-1");
+    campaignFindUniqueMock.mockResolvedValue({
+      recurringSchedule: "0 9 * * 1",
+      status: "draft",
+      startDate: null,
+    });
+    await launchCampaign("campaign-1", "draft");
     expect(queueAddMock).not.toHaveBeenCalled();
     expect(queueRemoveRepeatableMock).toHaveBeenCalledWith(
       "campaign-campaign-1-recurring",
@@ -260,9 +269,150 @@ describe("launchCampaign — plus de recurring-tick", () => {
   });
 
   it("ne touche pas à la file sans recurringSchedule", async () => {
-    await launchCampaign("campaign-2");
+    campaignFindUniqueMock.mockResolvedValue({
+      recurringSchedule: null,
+      status: "draft",
+      startDate: null,
+    });
+    await launchCampaign("campaign-2", "draft");
     expect(queueAddMock).not.toHaveBeenCalled();
     expect(queueRemoveRepeatableMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("launchCampaign / resumeCampaign — date de début", () => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  function dernierUpdate(mock: typeof campaignUpdateManyMock): Record<string, any> {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const calls = mock.mock.calls as any[][];
+    return calls[calls.length - 1]![0];
+  }
+  const lastUpdateData = () => dernierUpdate(campaignUpdateMock).data;
+
+  it("brouillon à date de début future : programmée (scheduled), sans startedAt", async () => {
+    campaignFindUniqueMock.mockResolvedValue({
+      recurringSchedule: null,
+      status: "draft",
+      startDate: FUTURE_DATE,
+    });
+    await launchCampaign("campaign-1", "draft");
+    const { data, where } = dernierUpdate(campaignUpdateManyMock);
+    expect(data.status).toBe("scheduled");
+    expect(data.startedAt).toBeUndefined();
+    expect(where).toEqual({ id: "campaign-1", status: "draft" });
+  });
+
+  it("brouillon sans date de début : démarre tout de suite (running + startedAt)", async () => {
+    campaignFindUniqueMock.mockResolvedValue({
+      recurringSchedule: null,
+      status: "draft",
+      startDate: null,
+    });
+    await launchCampaign("campaign-1", "draft");
+    const { data } = dernierUpdate(campaignUpdateManyMock);
+    expect(data.status).toBe("running");
+    expect(data.startedAt).toBeInstanceOf(Date);
+  });
+
+  it("campagne programmée montrée « programmée » : « Démarrer maintenant » la démarre", async () => {
+    campaignFindUniqueMock.mockResolvedValue({
+      recurringSchedule: null,
+      status: "scheduled",
+      startDate: FUTURE_DATE,
+    });
+    await launchCampaign("campaign-1", "scheduled");
+    const { data, where } = dernierUpdate(campaignUpdateManyMock);
+    expect(data.status).toBe("running");
+    expect(data.startedAt).toBeInstanceOf(Date);
+    expect(where).toEqual({ id: "campaign-1", status: "scheduled" });
+  });
+
+  it("deux envois depuis « brouillon » : le second est refusé, la campagne reste programmée", async () => {
+    campaignFindUniqueMock.mockResolvedValueOnce({
+      recurringSchedule: null,
+      status: "draft",
+      startDate: FUTURE_DATE,
+    });
+    await launchCampaign("campaign-1", "draft");
+    // Le premier envoi est passé : la base dit maintenant « programmée », l'écran périmé dit « brouillon ».
+    campaignFindUniqueMock.mockResolvedValueOnce({
+      recurringSchedule: null,
+      status: "scheduled",
+      startDate: FUTURE_DATE,
+    });
+    await expect(launchCampaign("campaign-1", "draft")).rejects.toThrow("campaign_changed");
+    expect(campaignUpdateManyMock).toHaveBeenCalledTimes(1);
+    expect(dernierUpdate(campaignUpdateManyMock).data.status).toBe("scheduled");
+  });
+
+  it("campagne annulée : jamais relancée, même si l'écran la montrait « programmée »", async () => {
+    campaignFindUniqueMock.mockResolvedValue({
+      recurringSchedule: null,
+      status: "cancelled",
+      startDate: FUTURE_DATE,
+    });
+    await expect(launchCampaign("campaign-1", "scheduled")).rejects.toThrow("campaign_changed");
+    await expect(launchCampaign("campaign-1", "draft")).rejects.toThrow("campaign_changed");
+    expect(campaignUpdateManyMock).not.toHaveBeenCalled();
+    expect(campaignUpdateMock).not.toHaveBeenCalled();
+  });
+
+  it("écriture gardée : 0 ligne modifiée (course) → refus, aucun journal d'activité", async () => {
+    campaignFindUniqueMock.mockResolvedValue({
+      recurringSchedule: null,
+      status: "scheduled",
+      startDate: FUTURE_DATE,
+    });
+    campaignUpdateManyMock.mockResolvedValue({ count: 0 });
+    await expect(launchCampaign("campaign-1", "scheduled")).rejects.toThrow("campaign_changed");
+    expect(activityLogCreateMock).not.toHaveBeenCalled();
+    expect(queueRemoveRepeatableMock).not.toHaveBeenCalled();
+  });
+
+  it("le journal d'activité garde le statut écrit", async () => {
+    const { logActivity } = await import("@/server/content-gen/shared/activity-log");
+    campaignFindUniqueMock.mockResolvedValue({
+      recurringSchedule: null,
+      status: "draft",
+      startDate: FUTURE_DATE,
+    });
+    await launchCampaign("campaign-1", "draft");
+    expect(logActivity).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        action: "content-gen.campaign.launch",
+        changes: expect.objectContaining({ statut: "scheduled" }),
+      }),
+    );
+  });
+
+  it("reprise avec une date de début future et jamais démarrée : programmée (scheduled)", async () => {
+    campaignFindUniqueMock.mockResolvedValue({
+      pausedAt: null,
+      startDate: FUTURE_DATE,
+      startedAt: null,
+    });
+    await resumeCampaign("campaign-1");
+    expect(lastUpdateData().status).toBe("scheduled");
+  });
+
+  it("reprise d'une campagne déjà démarrée (startedAt) : running, même si la date de début est future", async () => {
+    campaignFindUniqueMock.mockResolvedValue({
+      pausedAt: new Date(),
+      startDate: FUTURE_DATE,
+      startedAt: new Date(Date.now() - 3_600_000),
+    });
+    await resumeCampaign("campaign-1");
+    expect(lastUpdateData().status).toBe("running");
+  });
+
+  it("reprise sans date future : running", async () => {
+    campaignFindUniqueMock.mockResolvedValue({
+      pausedAt: null,
+      startDate: PAST_DATE,
+      startedAt: null,
+    });
+    await resumeCampaign("campaign-1");
+    expect(lastUpdateData().status).toBe("running");
   });
 });
 

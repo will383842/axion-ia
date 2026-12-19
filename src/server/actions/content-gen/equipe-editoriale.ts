@@ -38,6 +38,7 @@ import {
 } from "@/server/content-gen/equipe/journal";
 import { requireAdmin, requireAdminWriteRateLimited } from "./_auth";
 import { approveReview, requestEdits } from "./review";
+import { MESSAGE_FICHE_DEJA_TRAITEE } from "./review-errors";
 import { lireDelaisIndexation } from "@/server/content-gen/indexing/delais-indexation";
 import type { DelaisIndexation } from "@/server/content-gen/indexing/delais-indexation";
 
@@ -163,25 +164,33 @@ export async function definirQuotasEquipe(entree: {
   return q;
 }
 
-async function verifierARelire(reviewId: string): Promise<string> {
+async function verifierARelire(reviewId: string): Promise<{ jobId: string } | { refus: string }> {
   const r = await prisma.reviewQueue.findUnique({
     where: { id: reviewId },
     select: { status: true, jobId: true, job: { select: { outputJsonRaw: true } } },
   });
   if (!r) throw new Error("review_not_found");
+  // Fiche déjà décidée (autre onglet, autre personne) : refus RENVOYÉ, lisible à l'écran.
+  if (r.status !== "pending") return { refus: MESSAGE_FICHE_DEJA_TRAITEE };
   const equipe = estObjet(r.job.outputJsonRaw) ? r.job.outputJsonRaw["equipe"] : undefined;
-  if (r.status !== "pending" || !estObjet(equipe) || equipe["issue"] !== "a_relire") {
+  if (!estObjet(equipe) || equipe["issue"] !== "a_relire") {
     throw new Error("review_not_a_relire");
   }
-  return r.jobId;
+  return { jobId: r.jobId };
 }
 
 /** « Publier » : réutilise `approveReview` (file de publication existante). Tracé (qui, quand). */
-export async function publierArticleEquipe(reviewId: string): Promise<void> {
+export async function publierArticleEquipe(
+  reviewId: string,
+): Promise<{ ok: boolean; message?: string }> {
   const session = await requireAdminWriteRateLimited("equipe-editoriale:publier");
   IdSchema.parse(reviewId);
-  const jobId = await verifierARelire(reviewId);
-  await approveReview(reviewId, "Relecture humaine (console Équipe éditoriale)");
+  const verif = await verifierARelire(reviewId);
+  if ("refus" in verif) return { ok: false, message: verif.refus };
+  const { jobId } = verif;
+  const res = await approveReview(reviewId, "Relecture humaine (console Équipe éditoriale)");
+  // Refus (ex. note sous le seuil) : rien n'est publié, rien n'est journalisé « publié ».
+  if (!res.ok) return { ok: false, message: res.message };
   await logActivity({
     session,
     action: ACTION_PUBLIER,
@@ -189,13 +198,19 @@ export async function publierArticleEquipe(reviewId: string): Promise<void> {
     changes: { reviewId, jobId },
   });
   revalidatePath(pageEquipe());
+  return { ok: true };
 }
 
 /** « Renvoyer en correction » : un renvoi de plus (`requestEdits`), au plus 1 depuis la console. */
-export async function renvoyerArticleEquipe(reviewId: string, consigne?: string): Promise<void> {
+export async function renvoyerArticleEquipe(
+  reviewId: string,
+  consigne?: string,
+): Promise<{ ok: boolean; message?: string }> {
   const session = await requireAdminWriteRateLimited("equipe-editoriale:renvoyer");
   IdSchema.parse(reviewId);
-  const jobId = await verifierARelire(reviewId);
+  const verif = await verifierARelire(reviewId);
+  if ("refus" in verif) return { ok: false, message: verif.refus };
+  const { jobId } = verif;
   if ((await renvoisDepuisConsole(reviewId)) >= RENVOIS_CONSOLE_MAX) {
     throw new Error("renvoi_deja_fait : un seul renvoi en correction depuis la console");
   }
@@ -203,7 +218,9 @@ export async function renvoyerArticleEquipe(reviewId: string, consigne?: string)
     consigne && consigne.trim().length >= 10
       ? consigne.trim()
       : "Renvoi en correction depuis la console Équipe éditoriale (relecture humaine).";
-  await requestEdits(reviewId, texte);
+  const res = await requestEdits(reviewId, texte);
+  // Fiche déjà traitée : rien n'est renvoyé, rien n'est journalisé « renvoyé ».
+  if (!res.ok) return { ok: false, message: res.message };
   await logActivity({
     session,
     action: ACTION_RENVOYER,
@@ -211,4 +228,5 @@ export async function renvoyerArticleEquipe(reviewId: string, consigne?: string)
     changes: { reviewId, jobId },
   });
   revalidatePath(pageEquipe());
+  return { ok: true };
 }
