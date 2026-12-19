@@ -50,6 +50,7 @@ import { EncartSurLeSite } from "../ma-page/sur-le-site/EncartSurLeSite";
 import { TEXTES_PAGE } from "../ma-page/textes";
 import { lireAccueilDemandes } from "../demandes/lecture";
 import { TEXTES_DEMANDES } from "../demandes/textes-demandes";
+import { TEXTES_GARDE } from "../demandes/textes-garde";
 import { Coquille, EcranEtat } from "../Coquille";
 import { DepotPiece } from "../DepotPiece";
 import { DossierEnLigne, type DossierPublic } from "../DossierEnLigne";
@@ -524,7 +525,8 @@ export async function VueAccueil({
       // Accord « page sur le site » donné depuis l'espace (interrupteur `equipe.accord_provisoire_signature`, éteint : rien).
       contexte.mode === "apporteur" ? surLeSiteProposable(dossier.id) : Promise.resolve(false),
       // DEM-1e : lien et encart seulement pour la personne elle-même, et seulement si
-      // `equipe.fenetre_rappel` est allumé (éteint : le HTML d'avant, à l'identique).
+      // `equipe.fenetre_rappel` est allumé (éteint : le HTML d'avant, à l'identique, SAUF une offre déjà posée,
+      // qui reste prenable et s'affiche jusqu'à son heure limite : la lecture des offres ne dépend pas de l'interrupteur).
       contexte.mode === "apporteur"
         ? lireAccueilDemandes(dossier.id, maintenant)
         : Promise.resolve(null),
@@ -690,6 +692,15 @@ export async function VueAccueil({
         titre={TEXTES_ESPACE.bonjour(dossier.prenom)}
       >
         {/* 0. DEM-1e : un encart neutre quand une fenêtre de rappel est ouverte. Aucun nombre. */}
+        {demandesAccueil && demandesAccueil.offresEnCours > 0 && contexte.mode === "apporteur" ? (
+          <p className="bg-paper border-border mt-4 rounded-2xl border p-4 text-[16px]">
+            {TEXTES_GARDE.accueilOffres(demandesAccueil.offresEnCours, demandesAccueil.offreLimite)}{" "}
+            <a href={`${base}/demandes`} className={LIEN}>
+              {TEXTES_GARDE.accueilOffresLien}
+            </a>
+          </p>
+        ) : null}
+
         {demandesAccueil?.fenetreOuverte && contexte.mode === "apporteur" ? (
           <p className="bg-paper border-border mt-4 rounded-2xl border p-4 text-[16px]">
             {TEXTES_DEMANDES.accueilEncart}{" "}

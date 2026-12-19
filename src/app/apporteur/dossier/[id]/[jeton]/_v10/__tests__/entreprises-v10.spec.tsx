@@ -1,4 +1,4 @@
-// DS-5 (liste et formulaire repris par DS-6 : cartes groupées, feuille) : « Mes entreprises » (onglets, bande de résumé) et « Demandes de rappel » dans le nouveau design.
+// DS-5 (liste et formulaire repris par DS-6 : cartes groupées, feuille) : « Mes entreprises » (onglets, bande de résumé) et « Demandes reçues » dans le nouveau design.
 // Rendu serveur, sans navigateur. Les pages sont appelées avec l'interrupteur V10 allumé.
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -200,11 +200,11 @@ describe("regroupement et bande de résumé", () => {
 });
 
 describe("onglets", () => {
-  it("« Mes déclarations » et « Demandes de rappel » seulement", async () => {
+  it("« Mes déclarations » et « Demandes reçues » seulement", async () => {
     const html = await vue();
     const t = texte(html);
     expect(t).toContain("Mes déclarations");
-    expect(t).toContain("Demandes de rappel");
+    expect(t).toContain("Demandes reçues");
     for (const absent of ["Trouver", "Ma liste", "Mes échanges"]) expect(t).not.toContain(absent);
     expect(html).toContain(`href="${BASE}/demandes"`);
   });
@@ -216,10 +216,10 @@ describe("onglets", () => {
     expect(html).toMatch(/aria-current="page"[^>]*>Mes déclarations/);
   });
 
-  it("« Demandes de rappel » absent quand equipe.fenetre_rappel est éteint", async () => {
+  it("« Demandes reçues » absent quand equipe.fenetre_rappel est éteint", async () => {
     h.fenetre = false;
     const t = texte(await vue());
-    expect(t).not.toContain("Demandes de rappel");
+    expect(t).not.toContain("Demandes reçues");
     expect(t).toContain("Mes déclarations");
   });
 });
@@ -250,7 +250,7 @@ describe("vue administrateur (mode console)", () => {
   });
 });
 
-describe("Demandes de rappel", () => {
+describe("Demandes reçues", () => {
   const demande = (sur: Record<string, unknown> = {}) => ({
     id: "11111111-1111-4111-8111-111111111111",
     creeAt: new Date("2026-12-07T09:05:00Z"),
@@ -294,9 +294,9 @@ describe("Demandes de rappel", () => {
       />,
     );
 
-  it("titre « Demandes de rappel », rattachée à Mes entreprises", () => {
+  it("titre « Demandes reçues », rattachée à Mes entreprises", () => {
     const html = rendre([demande()]);
-    expect(texte(html)).toContain("Demandes de rappel");
+    expect(texte(html)).toContain("Demandes reçues");
     // le cadre V10 allume « Mes entreprises », jamais « Ma page web »
     expect(html).toMatch(
       /aria-current="page"[^>]*href="[^"]*\/entreprises"|href="[^"]*\/entreprises"[^>]*aria-current="page"/,
@@ -361,7 +361,7 @@ describe("pages : aiguillage, accès, isolation", () => {
 
   it("la page demandes rend le V10 allumé, et lit les demandes de l'apporteur du jeton", async () => {
     const html = renderToStaticMarkup(await DemandesPage(params()));
-    expect(texte(html)).toContain("Demandes de rappel");
+    expect(texte(html)).toContain("Demandes reçues");
     expect(h.lireDemandes).toHaveBeenCalledWith(ID, expect.any(Date));
   });
 
