@@ -237,11 +237,23 @@ export async function emettreMessageClient(
     data: { c2DemandeAt: maintenant },
   });
   if (reserve.count !== 1) return "deja";
+  return mettreEnFileMessageClient(l.id, maintenant);
+}
 
+/**
+ * La réservation `c2DemandeAt = reserveAt` est DÉJÀ posée (par `emettreMessageClient`, ou dans la transaction d'un geste
+ * de l'apporteur) : met le message en file (`jobId` stable), puis pose `c2EnvoyeAt` seulement si la file l'a accepté.
+ * File refusée ou adresse absente : la réservation est levée (un autre essai pourra la reprendre) et `c2EnvoyeAt` reste
+ * vide ; un message retenu (opposition) garde la réservation. Ne lève jamais.
+ */
+export async function mettreEnFileMessageClient(
+  demandeId: string,
+  reserveAt: Date,
+): Promise<ResultatEmission> {
   const lever = async () => {
     try {
       await prisma.teamMemberDemande.updateMany({
-        where: { id: l.id, c2DemandeAt: maintenant, c2EnvoyeAt: null },
+        where: { id: demandeId, c2DemandeAt: reserveAt, c2EnvoyeAt: null },
         data: { c2DemandeAt: null },
       });
     } catch {
@@ -249,6 +261,11 @@ export async function emettreMessageClient(
     }
   };
   try {
+    const l = await lireLigne(demandeId);
+    if (!l || l.repriseAt !== null || !l.appelJusquAt) {
+      await lever();
+      return "ignore";
+    }
     const s = await prisma.submission.findUnique({
       where: { id: l.submissionId },
       select: { contactEmail: true },

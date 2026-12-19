@@ -30,9 +30,7 @@ export async function occupeeParUnAutre(
   if (manquantes.length > 0) {
     for (const [k, v] of await lireReservations(
       manquantes.map((a) => a.id),
-      (db as unknown as { presentationReservation?: unknown }).presentationReservation
-        ? (db as unknown as Parameters<typeof lireReservations>[1])
-        : undefined,
+      db as unknown as Parameters<typeof lireReservations>[1],
     ))
       reservations.set(k, v);
   }

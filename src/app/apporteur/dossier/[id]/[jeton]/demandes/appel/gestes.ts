@@ -1,6 +1,6 @@
-// Gestes de la carte « appel réel » : prendre, noter un essai, noter un contact passent par le vrai moteur
-// (`creerGestesAppel`). « Demander le message » n'existe pas dans le moteur : il reste « indisponible », et la carte
-// n'en propose pas le bouton tant que `capacitesGestes().demanderMessage` est faux (une seule constante, ici).
+// Gestes de la carte « appel réel » : prendre, noter un essai, noter un contact, demander le message passent par le
+// vrai moteur (`creerGestesAppel`). La carte ne propose le bouton « demander le message » que si
+// `capacitesGestes().demanderMessage` est vrai (une seule constante, ici).
 // Le moteur ne se déclenche que pour une demande du régime « appel_v4 » ; toute autre demande est refusée sans écriture.
 import "server-only";
 
@@ -31,11 +31,11 @@ export const GESTES_INDISPONIBLES: GestesAppel = {
   demanderMessage: INDISPONIBLE,
 };
 
-/** Ce que le serveur sait faire. À passer à `true` le jour où le moteur aura le geste « demander le message ». */
+/** Ce que le serveur sait faire : le moteur a le geste « demander le message ». */
 export interface CapacitesGestes {
   demanderMessage: boolean;
 }
-const CAPACITES: CapacitesGestes = { demanderMessage: false };
+const CAPACITES: CapacitesGestes = { demanderMessage: true };
 export function capacitesGestes(): CapacitesGestes {
   return CAPACITES;
 }
@@ -67,7 +67,8 @@ export function brancherMoteur(moteur: MoteurGestesAppel): GestesAppel {
         note: e.note,
         certifie: e.certifie,
       }),
-    demanderMessage: INDISPONIBLE,
+    demanderMessage: (e) =>
+      moteur.demanderMessage({ demandeId: e.demandeId, apporteurId: e.apporteurId }),
   };
 }
 
