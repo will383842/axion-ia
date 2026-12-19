@@ -1,5 +1,8 @@
 import { test, expect, type Page } from "@playwright/test";
-import { activerApercu, axeSansErreur, eteindreApercu, liensDuMain } from "./outils";
+import { activerApercu, axeSansErreur, eteindreApercu, verifierLiensDuMain } from "./outils";
+
+// CI : chaque page vérifie axe et tous les liens de <main> ; 30 s ne suffisent pas sur un runner chargé (audit du 17/12).
+test.describe.configure({ timeout: 90_000 });
 
 /**
  * Accueil v2027, en APERÇU ADMIN (clé `accueil` à « ancienne » : le public ne voit que l'ancien).
@@ -61,12 +64,7 @@ test("aperçu allumé : chaque lien interne de <main> répond 200 (redirections 
   await activerApercu(page);
   await feuillesDepuisLeDisque(page);
   await page.goto("/fr");
-  const liens = await liensDuMain(page);
-  expect(liens.length).toBeGreaterThan(30);
-  for (const href of liens) {
-    const rep = await page.request.get(href, { maxRedirects: 5 });
-    expect(rep.status(), href).toBeLessThan(400);
-  }
+  expect(await verifierLiensDuMain(page)).toBeGreaterThan(30);
 });
 
 test("aperçu éteint : l'accueil public ne porte aucune trace de la nouvelle version", async ({

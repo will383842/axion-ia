@@ -32,7 +32,7 @@ export function perimetreCampagneLabelFr(scope: string): string {
 // ─── Statut (CoverageStatus, 8 valeurs) ──────────────────────────────────────
 export const STATUT_CAMPAGNE_LABELS_FR = {
   draft: "Brouillon",
-  scheduled: "Planifiée",
+  scheduled: "Programmée",
   queued: "En file",
   running: "En cours",
   paused: "En pause",

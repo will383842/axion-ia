@@ -81,12 +81,12 @@ export default async function DemandesDesPagesPage({
   );
 
   // Fenêtre de rappel allumée : la liste devient la file de rappel, triée par urgence.
-  // Lot L7 : lien vers le suivi des gardes, seulement si l'interrupteur est allumé.
+  // Lot L7 : lien vers le suivi des offres, seulement si l'interrupteur est allumé.
   const gardeOuverte = await interrupteurEquipeActif(CLES_EQUIPE.gardeDemandes).catch(() => false);
   const lienSuivi = gardeOuverte ? (
     <p className="mb-4">
       <Link className="underline" href={`${base}/collaborateurs/demandes/suivi`}>
-        Suivi des gardes (en cours et à venir)
+        Suivi des offres de priorité (en cours et à venir)
       </Link>
     </p>
   ) : null;

@@ -298,7 +298,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   avertissements.push(...guideReseau.avertissements);
 
   // RGPD C3 : ce que le régime « garde » des demandes écrit sur la personne (heure de l'appel déclaré, e-mail
-  // témoin, créneau, « rien reçu »). Ni vérification, ni dérogation, ni apporteur : notes internes et tiers.
+  // témoin, créneau ; les colonnes « témoin » et « rien reçu » sont des données anciennes, plus écrites). Ni vérification, ni dérogation, ni apporteur : notes internes et tiers.
   const demandesGarde = await ouAvertir(
     "demandesGarde",
     exporterDemandesGardePour(submissions.map((s) => s.id)),

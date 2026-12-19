@@ -1282,6 +1282,14 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
       tier: "advanced",
     },
     {
+      href: `${base}/content-gen/plan-2027`,
+      label: "Plan 2027 (pilotage)",
+      icon: "CalendarRange",
+      group: "content_gen",
+      subGroup: "qualite",
+      tier: "advanced",
+    },
+    {
       href: `${base}/content-gen/porte-qualite`,
       label: "Porte qualité (observation)",
       icon: "ShieldCheck",

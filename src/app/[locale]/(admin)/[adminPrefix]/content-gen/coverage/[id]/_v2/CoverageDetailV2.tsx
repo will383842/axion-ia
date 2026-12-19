@@ -22,7 +22,9 @@ import {
   deleteCampaignPermanently,
 } from "@/server/actions/content-gen/coverage";
 import { ConfirmSubmitButton } from "@/components/admin/ui/ConfirmSubmitButton";
-import { formatDateFrShort } from "@/lib/format-date-fr";
+import { traduireErreurAction } from "@/server/actions/content-gen/_roles";
+import { TERMINAL_CAMPAIGN_STATUSES } from "@/server/actions/content-gen/coverage-status-groups";
+import { formatDateFr, formatDateFrShort } from "@/lib/format-date-fr";
 import { Pause, RotateCcw } from "lucide-react";
 import {
   WIZARD_COMPANY_SIZES,
@@ -37,6 +39,7 @@ type ServiceSector = keyof typeof SERVICE_SECTOR_LABELS;
 
 const STATUS_LABELS_FR: Record<string, string> = {
   draft: "Brouillon",
+  scheduled: "Programmée",
   running: "En cours",
   paused: "En pause",
   completed: "Terminée",
@@ -156,25 +159,56 @@ function libelleIntention(cle: string): string {
 export function CoverageDetailV2({ campaign, adminPrefix }: Props): React.ReactElement {
   const id = campaign.id;
 
-  async function launch() {
+  // Le statut passé est celui que cet écran montre : si la campagne a changé entre-temps,
+  // l'action refuse au lieu de la démarrer (« rechargez la page »).
+  async function launch(statutAffiche: "draft" | "scheduled") {
     "use server";
-    await launchCampaign(id);
+    try {
+      await launchCampaign(id, statutAffiche);
+      return { ok: true as const };
+    } catch (e) {
+      return { ok: false as const, message: traduireErreurAction(e) };
+    }
   }
+  // Le refus (campagne changée entre-temps) est renvoyé et affiché, jamais levé.
   async function pause() {
     "use server";
-    await pauseCampaign(id);
+    try {
+      return await pauseCampaign(id);
+    } catch (e) {
+      return { ok: false as const, message: traduireErreurAction(e) };
+    }
   }
   async function resume() {
     "use server";
-    await resumeCampaign(id);
+    try {
+      return await resumeCampaign(id);
+    } catch (e) {
+      return { ok: false as const, message: traduireErreurAction(e) };
+    }
   }
+  // Le refus (campagne déjà terminée ou archivée) est renvoyé et affiché, jamais avalé.
   async function cancelRunningOnly() {
     "use server";
-    await cancelCampaign(id, "running_only");
+    try {
+      const r = await cancelCampaign(id, "running_only");
+      return r.ok === false
+        ? { ok: false as const, message: r.message ?? "Annulation refusée." }
+        : { ok: true as const };
+    } catch (e) {
+      return { ok: false as const, message: traduireErreurAction(e) };
+    }
   }
   async function cancelAll() {
     "use server";
-    await cancelCampaign(id, "all");
+    try {
+      const r = await cancelCampaign(id, "all");
+      return r.ok === false
+        ? { ok: false as const, message: r.message ?? "Annulation refusée." }
+        : { ok: true as const };
+    } catch (e) {
+      return { ok: false as const, message: traduireErreurAction(e) };
+    }
   }
   async function addSlots(formData: FormData) {
     "use server";
@@ -215,19 +249,30 @@ export function CoverageDetailV2({ campaign, adminPrefix }: Props): React.ReactE
         actions={
           <div className="flex flex-wrap gap-[var(--space-admin-3)]">
             {campaign.status === "draft" ? (
-              <form action={launch}>
+              <FormulaireAction action={launch.bind(null, "draft")}>
                 <button type="submit" className="admin-button">Lancer</button>
-              </form>
+              </FormulaireAction>
+            ) : null}
+            {campaign.status === "scheduled" ? (
+              <FormulaireAction action={launch.bind(null, "scheduled")}>
+                <ConfirmSubmitButton
+                  className="admin-button"
+                  title="Démarrer maintenant, sans attendre la date de début"
+                  confirmMessage={`Démarrer « ${campaign.name} » maintenant, sans attendre sa date de début ?`}
+                >
+                  Démarrer maintenant
+                </ConfirmSubmitButton>
+              </FormulaireAction>
             ) : null}
             {campaign.status === "running" ? (
-              <form action={pause}>
+              <FormulaireAction action={pause}>
                 <button type="submit" className="admin-button-ghost"><Pause size={14} aria-hidden="true" className="inline-block shrink-0 align-[-0.125em]" /> Pause</button>
-              </form>
+              </FormulaireAction>
             ) : null}
             {campaign.status === "paused" ? (
-              <form action={resume}>
+              <FormulaireAction action={resume}>
                 <button type="submit" className="admin-button">Reprendre</button>
-              </form>
+              </FormulaireAction>
             ) : null}
             {(campaign.status === "running" || campaign.status === "paused") && (
               <form action={addSlots} className="flex items-center gap-[var(--space-admin-2)]">
@@ -242,9 +287,10 @@ export function CoverageDetailV2({ campaign, adminPrefix }: Props): React.ReactE
                 <button type="submit" className="admin-button-ghost">+ Ajouter des villes</button>
               </form>
             )}
-            {campaign.status !== "completed" && campaign.status !== "cancelled" ? (
+            {!campaign.archivedAt &&
+            !TERMINAL_CAMPAIGN_STATUSES.some((s) => s === campaign.status) ? (
               <>
-                <form action={cancelRunningOnly}>
+                <FormulaireAction action={cancelRunningOnly}>
                   <button
                     type="submit"
                     className="admin-button-ghost"
@@ -252,8 +298,8 @@ export function CoverageDetailV2({ campaign, adminPrefix }: Props): React.ReactE
                   >
                     Annuler les générations en cours
                   </button>
-                </form>
-                <form action={cancelAll}>
+                </FormulaireAction>
+                <FormulaireAction action={cancelAll}>
                   <ConfirmSubmitButton
                     className="admin-button-ghost admin-button-ghost-danger"
                     title="Annule TOUS les contenus non publiés — y compris ceux en relecture ou approuvés"
@@ -261,7 +307,7 @@ export function CoverageDetailV2({ campaign, adminPrefix }: Props): React.ReactE
                   >
                     Tout annuler
                   </ConfirmSubmitButton>
-                </form>
+                </FormulaireAction>
               </>
             ) : null}
             {/* Archivage réversible (masque de la liste) vs suppression définitive. */}
@@ -433,12 +479,12 @@ export function CoverageDetailV2({ campaign, adminPrefix }: Props): React.ReactE
           <div className="flex flex-wrap gap-2 pt-2">
             {campaign.startDate && campaign.status === "scheduled" && (
               <span className="rounded-full bg-[color:var(--color-admin-info-soft)] px-2 py-0.5 text-xs text-[color:var(--color-admin-info)]">
-                Programmée le {new Date(campaign.startDate).toLocaleString("fr-FR")}
+                Programmée le {formatDateFr(campaign.startDate)}
               </span>
             )}
             {campaign.endDate && (
               <span className="rounded-full bg-[color:var(--color-admin-warning-soft)] px-2 py-0.5 text-xs text-[color:var(--color-admin-warning-fg)]">
-                Auto-stop le {new Date(campaign.endDate).toLocaleString("fr-FR")}
+                Auto-stop le {formatDateFr(campaign.endDate)}
               </span>
             )}
             {campaign.recurringSchedule && (

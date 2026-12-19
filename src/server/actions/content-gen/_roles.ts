@@ -9,7 +9,8 @@
  */
 
 export type ResultatAction =
-  { readonly ok: true } | { readonly ok: false; readonly message: string };
+  | { readonly ok: true; readonly message?: string }
+  | { readonly ok: false; readonly message: string };
 
 export const MESSAGE_RESERVE_ADMIN = "Réservé aux administrateurs.";
 
@@ -66,6 +67,9 @@ export function traduireErreurAction(e: unknown): string {
     brut === "source_not_found"
   ) {
     return "Cet élément n'existe plus : rechargez la page.";
+  }
+  if (brut === "campaign_changed") {
+    return "La campagne a changé entre-temps, rechargez la page.";
   }
   return "L'opération a échoué. Réessayez ; si le problème persiste, prévenez l'équipe technique.";
 }

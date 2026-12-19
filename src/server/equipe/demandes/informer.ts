@@ -7,7 +7,7 @@
  * résiliation. Aucune relance du collaborateur. Les coordonnées ne vont jamais dans le journal.
  */
 import { prisma } from "@/lib/prisma";
-import { decryptPii, encryptPii } from "@/lib/pii-crypto";
+import { decryptPii } from "@/lib/pii-crypto";
 import { envoyer } from "@/features/apporteurs-reseau/envois";
 import type { Informe } from "./decision";
 import type { IssuePoseGarde } from "./garde";
@@ -100,16 +100,25 @@ export async function informerCollaborateur(
   const fenetre = await fenetreRappelActive();
   // Régime garde : l'heure limite remplace la fenêtre de 4 heures ouvrées (une seule source d'heures :
   // `lib/equipe/garde-demande.ts`). Pas de fenêtre ouverte, pas de reprise « sans fenêtre » après l'envoi.
-  // Tout statut posé par `poserGarde` autre que « hors_regime » et « non_ecrit » relève du régime : coordonnées chiffrées,
-  // aucune fenêtre de 4 h. Seul « garde » promet une heure limite ; les autres (bloque, indisponible, doublon) sont
+  // Tout statut posé par `poserGarde` autre que « hors_regime » relève du régime : coordonnées chiffrées,
+  // aucune fenêtre de 4 h. Seul « garde » promet une heure limite ; les autres (prise en charge par la Société, doublon) sont
   // « informé sans boutons » (plan § 4).
-  const enGarde =
-    garde !== undefined && garde.statut !== "hors_regime" && garde.statut !== "non_ecrit";
+  // Verdict n° 4 (point 1) : « non_ecrit » vaut toujours « régime écrit sur la ligne » : `enregistrer.ts` écrit le régime
+  // aussi quand sa lecture échoue (échec fermé), donc `passerOrphelines` reprend la ligne ; jamais « régime inconnu ».
+  // Verdict n° 3 (C3) : « non_ecrit » sous régime est AUSSI du régime : pas de fenêtre de 4 h, pas de coordonnées ; la
+  // Société reprend la demande au passage planifié (`passerOrphelines`), ce que l'e-mail annonce donc à juste titre.
+  const enGarde = garde !== undefined && garde.statut !== "hors_regime";
   const sansBoutons = enGarde && garde?.statut !== "garde";
-  // RGPD C1 (minimisation, art. 5.1.c) : bloqué ou absent, l'apporteur ne peut pas agir ; la demande va à Axion-IA.com.
+  // RGPD C1 (minimisation, art. 5.1.c) : demande déjà prise en charge par la Société, l'apporteur ne peut pas agir.
   // Il apprend seulement qu'une demande est arrivée : ni nom, ni e-mail, ni téléphone, ni message du client.
-  const sansCoordonnees = garde?.statut === "bloque" || garde?.statut === "indisponible";
+  // Verdict n° 2 (R1) : « non_ecrit » (écriture de l'offre en échec) alors que le régime s'applique échoue FERMÉ : aucune
+  // coordonnée ne part, comme pour une prise en charge. Seul « hors_regime » (ou l'absence d'issue) garde l'ancien envoi.
+  const regimeApplique = garde !== undefined && garde.statut !== "hors_regime";
+  const sansCoordonnees = garde?.statut === "prise_en_charge" || garde?.statut === "non_ecrit";
   const avecDonnees = avec && !sansCoordonnees;
+  // Verdict G4 / avenant [X].18 (b) : sous le régime, AUCUNE coordonnée du client (nom, e-mail, téléphone, message
+  // libre) avant l'acceptation. L'e-mail d'offre ne porte que l'entreprise, la ville et l'indication de rappel ;
+  // les coordonnées ne viennent qu'après l'acceptation, dans l'espace.
   const recueAt = donnees.recueAt;
   if (!demande.apporteurId) return echec(demande, "non_envoye_erreur", recueAt, fenetre);
 
@@ -136,27 +145,32 @@ export async function informerCollaborateur(
       ...(garde?.statut === "garde"
         ? { gardeJusqu: libelleLimite(garde.gardeJusquAt, maintenant) }
         : {}),
-      ...(sansBoutons ? { repriseGarde: true } : {}),
+      // Verdict n° 2 (B4) : deux textes distincts, jamais « prise en charge 3.5 » pour un doublon ni pour une entreprise
+      // occupée par un autre. `repriseGarde` reste présent (un worker plus ancien ignore `repriseMotif`).
+      ...(sansBoutons
+        ? {
+            repriseGarde: true,
+            repriseMotif: garde?.statut === "doublon" ? "doublon" : "occupee",
+          }
+        : {}),
     };
-    // Constat 12 de l'audit : la charge du job (gardée dans Redis 7 à 30 jours, hors de portée de l'effacement RGPD) ne
-    // porte AUCUNE coordonnée en clair dans le régime garde ; le gabarit les déchiffre au rendu.
-    const protege = (v: string): string => encryptPii(v);
     if (avecDonnees) {
+      // Régime garde : ni nom, ni e-mail, ni téléphone, ni message (il contient souvent des coordonnées).
       Object.assign(payload, {
         entreprise: donnees.entreprise ?? undefined,
-        siret: demande.siret ?? undefined,
-        contactNom: enGarde ? protege(donnees.contact.nom) : donnees.contact.nom,
-        contactEmail: enGarde ? protege(donnees.contact.email) : donnees.contact.email,
-        contactTelephone: donnees.contact.telephone
-          ? enGarde
-            ? protege(donnees.contact.telephone)
-            : donnees.contact.telephone
-          : undefined,
         ville: donnees.ville ?? undefined,
-        message: enGarde
-          ? protege(donnees.message.slice(0, MESSAGE_MAX))
-          : donnees.message.slice(0, MESSAGE_MAX),
       });
+      if (!regimeApplique) {
+        // Minimisation : le SIRET n'a de finalité qu'hors régime (aucune donnée sans finalité).
+        payload.siret = demande.siret ?? undefined;
+        // Constat 12 de l'audit : hors régime, l'e-mail transmet les coordonnées comme avant (parcours inchangé).
+        Object.assign(payload, {
+          contactNom: donnees.contact.nom,
+          contactEmail: donnees.contact.email,
+          contactTelephone: donnees.contact.telephone ?? undefined,
+          message: donnees.message.slice(0, MESSAGE_MAX),
+        });
+      }
     }
 
     const r = await envoyer({

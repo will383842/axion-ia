@@ -4,11 +4,6 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-// Lot L4 : le blocage de déclaration (régime garde) est testé dans garde-argent-*.spec.ts ; ici, aucun blocage.
-vi.mock("../blocage-declaration", () => ({
-  blocageCouvrantCommande: async () => null,
-  messageSiBloque: async () => null,
-}));
 vi.mock("server-only", () => ({}));
 
 const h = vi.hoisted(() => {

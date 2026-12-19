@@ -345,11 +345,19 @@ export async function updateArticle(input: UpdateArticleInput): Promise<Resultat
   }
 }
 
+/** Refus métier des gestes sur une publication : renvoyés, jamais levés (Next masque le texte). */
+const MESSAGES_GESTE = {
+  introuvable: "Cet article n'existe plus.",
+  deja_hors_google: "Cet article n'est pas visible sur Google : rien à retirer.",
+  pas_archive: "Cet article n'est pas archivé : il n'y a rien à remettre en ligne.",
+  pas_en_ligne: "Cet article n'est pas en ligne : il n'y a rien à dépublier.",
+} as const;
+
 // ============================================================
 // Demote tier-1 → tier-2 (P0-10 D2)
 // ============================================================
 
-export async function demoteArticle(articleId: string): Promise<void> {
+export async function demoteArticle(articleId: string): Promise<ResultatAction> {
   const session = await requireAdmin();
   // Sprint Final P1-3 — Zod runtime validation.
   ArticleIdSchema.parse(articleId);
@@ -358,9 +366,9 @@ export async function demoteArticle(articleId: string): Promise<void> {
       where: { id: articleId },
       include: { translations: { where: { locale: "fr" }, take: 1 } },
     });
-    if (!article) throw new Error("article_not_found");
+    if (!article) return { ok: false, message: MESSAGES_GESTE.introuvable };
     if (article.indexationTier !== "tier_1_indexable") {
-      throw new Error("article_not_tier_1");
+      return { ok: false, message: MESSAGES_GESTE.deja_hors_google };
     }
 
     await prisma.article.update({
@@ -391,6 +399,7 @@ export async function demoteArticle(articleId: string): Promise<void> {
       targetId: articleId,
       changes: { transition: "tier_1→tier_2" },
     });
+    return { ok: true };
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "demoteArticle" } });
     throw e;
@@ -401,7 +410,7 @@ export async function demoteArticle(articleId: string): Promise<void> {
 // Archive manuel (P0-11 D5)
 // ============================================================
 
-export async function archiveArticle(articleId: string): Promise<void> {
+export async function archiveArticle(articleId: string): Promise<ResultatAction> {
   const session = await requireAdmin();
   // Sprint Final P1-3 — Zod runtime validation.
   ArticleIdSchema.parse(articleId);
@@ -410,8 +419,8 @@ export async function archiveArticle(articleId: string): Promise<void> {
       where: { id: articleId },
       include: { translations: { where: { locale: "fr" }, take: 1 } },
     });
-    if (!article) throw new Error("article_not_found");
-    if (article.status === "archived") return; // idempotent
+    if (!article) return { ok: false, message: MESSAGES_GESTE.introuvable };
+    if (article.status === "archived") return { ok: true }; // idempotent
 
     await prisma.article.update({
       where: { id: articleId },
@@ -440,6 +449,7 @@ export async function archiveArticle(articleId: string): Promise<void> {
       targetId: articleId,
       changes: { transition: "published→archived+tier_3" },
     });
+    return { ok: true };
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "archiveArticle" } });
     throw e;
@@ -450,7 +460,7 @@ export async function archiveArticle(articleId: string): Promise<void> {
 // Restore archived (P1-9 R5)
 // ============================================================
 
-export async function unarchiveArticle(articleId: string): Promise<void> {
+export async function unarchiveArticle(articleId: string): Promise<ResultatAction> {
   const session = await requireAdmin();
   // Sprint Final P1-3 — Zod runtime validation.
   ArticleIdSchema.parse(articleId);
@@ -459,8 +469,10 @@ export async function unarchiveArticle(articleId: string): Promise<void> {
       where: { id: articleId },
       include: { translations: { where: { locale: "fr" }, take: 1 } },
     });
-    if (!article) throw new Error("article_not_found");
-    if (article.status !== "archived") throw new Error("article_not_archived");
+    if (!article) return { ok: false, message: MESSAGES_GESTE.introuvable };
+    if (article.status !== "archived") {
+      return { ok: false, message: MESSAGES_GESTE.pas_archive };
+    }
 
     const t = article.translations[0];
 
@@ -482,17 +494,23 @@ export async function unarchiveArticle(articleId: string): Promise<void> {
         "manuel",
       );
       if (porte.action === "retenir") {
-        throw new Error(`porte_qualite: ${porte.raison}`);
+        // Refus de la porte : renvoyé avec sa raison, aucune écriture (pas de contournement).
+        return {
+          ok: false,
+          message: `Remise en ligne refusée par la porte qualité : ${porte.raison}`,
+        };
       }
     }
 
-    await prisma.article.update({
-      where: { id: articleId },
+    // Gardé sur « archivé » : deux clics ou un article remis en ligne entre-temps ne sont pas écrasés.
+    const remis = await prisma.article.updateMany({
+      where: { id: articleId, status: "archived" },
       data: {
         status: "published",
         indexationTier: "tier_2_noindex_follow", // restore en tier-2 par sécurité
       },
     });
+    if (remis.count === 0) return { ok: false, message: MESSAGES_GESTE.pas_archive };
     if (t) {
       revalidatePath(`/fr/blog/${t.slug}`);
       if (article.isNews) revalidatePath(`/fr/actualites/${t.slug}`);
@@ -507,6 +525,7 @@ export async function unarchiveArticle(articleId: string): Promise<void> {
       targetId: articleId,
       changes: { transition: "archived→published+tier_2" },
     });
+    return { ok: true };
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "unarchiveArticle" } });
     throw e;
@@ -586,7 +605,7 @@ export async function deleteArticle(
  * Pour conserver l'historique de publication, on garde `publishedAt`
  * inchangé (sert d'audit trail) mais `status='draft'` + `tier_3`.
  */
-export async function rollbackArticle(articleId: string): Promise<void> {
+export async function rollbackArticle(articleId: string): Promise<ResultatAction> {
   const session = await requireAdmin();
   // Sprint Final P1-3 — Zod runtime validation.
   ArticleIdSchema.parse(articleId);
@@ -595,8 +614,10 @@ export async function rollbackArticle(articleId: string): Promise<void> {
       where: { id: articleId },
       include: { translations: { where: { locale: "fr" }, take: 1 } },
     });
-    if (!article) throw new Error("article_not_found");
-    if (article.status !== "published") throw new Error("article_not_published");
+    if (!article) return { ok: false, message: MESSAGES_GESTE.introuvable };
+    if (article.status !== "published") {
+      return { ok: false, message: MESSAGES_GESTE.pas_en_ligne };
+    }
 
     await prisma.article.update({
       where: { id: articleId },
@@ -626,6 +647,7 @@ export async function rollbackArticle(articleId: string): Promise<void> {
       targetId: articleId,
       changes: { transition: "published→draft+tier_3" },
     });
+    return { ok: true };
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "rollbackArticle" } });
     throw e;

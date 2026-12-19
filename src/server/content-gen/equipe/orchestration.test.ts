@@ -10,6 +10,7 @@ import {
   type DepsAvant,
   type DepsFin,
 } from "./orchestration";
+import { JobAnnuleError } from "@/server/queue/lib/annulation-job";
 import type { Brief } from "./brief";
 import type { SortieEnChef, DecisionEnChef, Renvoi } from "./redacteur-en-chef";
 import type { ResultatConformite } from "./conformite";
@@ -121,6 +122,22 @@ describe("avantEcriture", () => {
     expect(deps.gardien).not.toHaveBeenCalled();
     expect(deps.dossier).not.toHaveBeenCalled();
     expect((await suivi.journal("arret", 0)).entrees[0]).toMatchObject({ decision: "erreur" });
+  });
+
+  it("annulation du job pendant le stratège : `JobAnnuleError` telle quelle, jamais `ErreurEquipeTransitoire`", async () => {
+    const deps = depsAvant({
+      brief: vi.fn(async () => Promise.reject(new JobAnnuleError("job-1"))),
+    });
+    const err = await avantEcriture(
+      suiviAvec(() => 0),
+      deps,
+    ).then(
+      () => null,
+      (e: unknown) => e,
+    );
+    expect(err).toBeInstanceOf(JobAnnuleError);
+    expect(err).not.toBeInstanceOf(ErreurEquipeTransitoire);
+    expect(deps.dossier).not.toHaveBeenCalled();
   });
 
   it("erreur du gardien : relancée, aucune phase A payée", async () => {
@@ -311,6 +328,22 @@ describe("apresEcriture", () => {
     );
     expect(r).toMatchObject({ statut: "stop", issue: "relecture_humaine" });
   });
+
+  it.each(["mailleur", "conformite", "enChef", "renvoyer"] as const)(
+    "annulation du job dans « %s » : l'erreur remonte, ce n'est pas un verdict « à relire »",
+    async (role) => {
+      const d = depsFin([renvoi], {
+        [role]: vi.fn(async () => Promise.reject(new JobAnnuleError("job-1"))),
+      });
+      await expect(
+        apresEcriture(
+          suiviAvec(() => 0),
+          "t",
+          d,
+        ),
+      ).rejects.toBeInstanceOf(JobAnnuleError);
+    },
+  );
 
   it("lecture du registre en échec : relecture humaine (plafond non vérifiable)", async () => {
     const suivi = new SuiviEquipe(async () => Promise.reject(new Error("db")));

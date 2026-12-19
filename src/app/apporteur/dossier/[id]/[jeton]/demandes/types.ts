@@ -18,7 +18,14 @@ export interface DemandeEspace {
   ville: string | null;
   message: string | null;
   rappelSouhaite: boolean;
-  /** Régime « garde » (lot L6) : renseigné seulement si `equipe.garde_demandes` est allumé ET que la demande relève du régime. */
+  /** Dernier « J'ai essayé, pas de réponse » noté par la personne (événement de journal), sinon absent. */
+  essaiAt?: Date | null;
+  /** La demande relève du régime de l'offre de priorité (« garde_v3 »). Absent = non. */
+  regimeOffre?: boolean;
+  /**
+   * Régime « garde » (lot L6) : renseigné si la demande relève du régime ET que `equipe.garde_demandes` est allumé ;
+   * interrupteur éteint, seulement pour les demandes du régime (une offre déjà posée reste prenable, décision A).
+   */
   garde?: GardeEspace | null;
 }
 

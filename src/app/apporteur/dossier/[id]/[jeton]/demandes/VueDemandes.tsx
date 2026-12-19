@@ -88,8 +88,12 @@ function Carte({
   }
   const etat = etatRappel(d.ligne, { emailNonRemis: d.emailNonRemis, prenom: "" }, maintenant);
   const entreprise = d.entreprise ?? T.entrepriseSansNom;
+  // Régime garde : ni « J'ai parlé » ni « J'ai essayé » ici ; la carte « Je prends cette demande » de la vue V10 fait foi.
   const aucunAppelNote =
-    d.ligne.rappelPersonneAt === null && d.ligne.rappelAxionAt === null && etat.phase !== "termine";
+    d.ligne.rappelPersonneAt === null &&
+    d.ligne.rappelAxionAt === null &&
+    etat.phase !== "termine" &&
+    !d.regimeOffre;
   return (
     <li id={`demande-${d.id}`} className="bg-paper border-border rounded-2xl border p-4">
       <h2 className="font-serif text-[22px] font-medium">{entreprise}</h2>
@@ -102,6 +106,8 @@ function Carte({
           demandeId={d.id}
           entreprise={entreprise}
           retour={`${base}/demandes`}
+          essaiAt={d.essaiAt ?? null}
+          avecEssai={d.ligne.repriseAt === null}
         />
       ) : null}
       <div className="mt-4 space-y-1 text-[17px]">
@@ -147,7 +153,9 @@ export function VueDemandes({
   return (
     <div>
       <p className="text-[17px]">{T.enteteRecue}</p>
-      <p className="mt-2 text-[17px]">{T.enteteFenetre}</p>
+      <p className="mt-2 text-[17px]">
+        {demandes.some((d) => d.garde) ? T.enteteOffre : T.enteteFenetre}
+      </p>
       <p className="mt-2 text-[17px]">{T.entetePasObligation}</p>
       {demandes.length === 0 ? (
         <p className="bg-paper border-border mt-6 rounded-2xl border p-4 text-[17px]">{T.vide}</p>

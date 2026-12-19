@@ -10,6 +10,7 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     $queryRawUnsafe: (...a: unknown[]) => queryRawUnsafe(...a),
     contentGenJob: { findMany },
+    fAQ: { findMany: async () => [] },
   },
 }));
 vi.mock("@/server/content-gen/config-store", () => ({
