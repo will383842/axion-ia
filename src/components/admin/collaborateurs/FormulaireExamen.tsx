@@ -66,6 +66,12 @@ export function FormulaireExamen({
           {delaiDepasse(date, new Date()) && <strong> {TEXTE_DELAI_DEPASSE}</strong>}
         </p>
       )}
+      {ouvert && (
+        <p id="examen-effet-non-retenu">
+          « Ne pas retenir » met fin à la présentation liée à cet appel, et à sa commission si elle
+          n&apos;est pas encore versée.
+        </p>
+      )}
       <label className="block">
         Motif ({MOTIF_EXAMEN_MIN} caractères au moins)
         <textarea
@@ -100,6 +106,7 @@ export function FormulaireExamen({
               name="decision"
               value="ne_pas_retenir"
               disabled={enCours}
+              aria-describedby="examen-effet-non-retenu"
               className={BORD}
             >
               Ne pas retenir

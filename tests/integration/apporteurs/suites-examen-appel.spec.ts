@@ -588,7 +588,7 @@ describe("ouverture", () => {
     const c = await semerCommission(a, p, { versee: true });
     const { demandeId, ligneId } = await semerAppel(p, { controle: "a_controler" });
     await ouvrir(demandeId, ligneId);
-    expect(h.alertes.filter((x) => x.jobId === `appel-examen-deja-verse-${p}`)).toHaveLength(1);
+    expect(h.alertes.filter((x) => x.jobId === `appel-deja-verse-${p}`)).toHaveLength(1);
     expect((await commission(c)).statut).toBe("versee");
   });
 
@@ -769,7 +769,7 @@ describe("suites sur la commission, selon son état", () => {
     await appliquerAppelNonRetenu(p);
     expect((await commission(c)).statut).toBe("versee");
     expect(await avoirsDe(c)).toHaveLength(0);
-    expect(h.alertes.filter((y) => y.jobId === `appel-non-retenu-deja-verse-${p}`)).toHaveLength(1);
+    expect(h.alertes.filter((y) => y.jobId === `appel-deja-verse-${p}`)).toHaveLength(1);
   });
 
   it("la trace ne porte aucun motif", async () => {
@@ -1221,11 +1221,11 @@ describe("courses avec la facturation et le versement", () => {
     const numero = await facturer(a);
     expect(await marquerVerse(a, new Date(), numero)).toMatchObject({ ok: true });
     await ouvrir(x.demandeId, x.ligneId);
-    expect(h.alertes.some((y) => y.jobId === `appel-examen-deja-verse-${p}`)).toBe(true);
+    expect(h.alertes.some((y) => y.jobId === `appel-deja-verse-${p}`)).toBe(true);
     await clore(x.demandeId, x.ligneId, "ne_pas_retenir");
     expect((await commission(c)).statut).toBe("versee");
     expect(await avoirsDe(c)).toHaveLength(0);
-    expect(h.alertes.some((y) => y.jobId === `appel-non-retenu-deja-verse-${p}`)).toBe(true);
+    expect(h.alertes.filter((y) => y.jobId === `appel-deja-verse-${p}`)).toHaveLength(1);
   });
 });
 

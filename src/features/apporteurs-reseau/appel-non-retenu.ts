@@ -27,20 +27,27 @@ import { signalerErreurReseau } from "./signaler";
 /** États d'une commission pas encore facturée (ou facturée mais encore modifiable) : la ligne peut être annulée. */
 const NON_FACTUREES = ["a_qualifier", "due", "en_attente_vigilance"] as const;
 /** États où une commission est « vivante » : le passage quotidien rejoue la fonction tant qu'il en reste une. */
-export const ETATS_VIVANTS = NON_FACTUREES;
+const ETATS_VIVANTS = NON_FACTUREES;
 
-export const ACTION_ANNULEE = "commission_apporteur.annulee_appel_non_retenu";
-export const ACTION_RETENUE = ACTION_RETENUE_APPEL_NON_RETENU;
-export const CODE_ALERTE_DEJA_VERSEE = "apporteur_appel_non_retenu_deja_verse";
-export const CODE_ALERTE_VERSEE_EN_EXAMEN = "apporteur_appel_examen_deja_verse";
+const ACTION_ANNULEE = "commission_apporteur.annulee_appel_non_retenu";
+const ACTION_RETENUE = ACTION_RETENUE_APPEL_NON_RETENU;
+const CODE_ALERTE_DEJA_VERSEE = "apporteur_appel_non_retenu_deja_verse";
+const CODE_ALERTE_VERSEE_EN_EXAMEN = "apporteur_appel_examen_deja_verse";
 
-export interface BilanNonRetenu {
+/**
+ * Une seule alerte par présentation, quelle que soit la porte d'entrée (ouverture d'un examen, ou suites d'un
+ * appel non retenu) : les deux partagent la même clé.
+ * @internal Lu par les essais.
+ */
+export const jobIdDejaVerse = (presentationId: string): string =>
+  `appel-deja-verse-${presentationId}`;
+
+interface BilanNonRetenu {
   /** Faux : la présentation n'est pas déduite « non retenue » à cet instant, rien n'a été lu ni écrit sur les lignes. */
   applique: boolean;
   annulees: number;
   retenues: number;
   dejaVersees: number;
-  avertissements: string[];
 }
 
 async function tracer(action: string, commissionId: string, changes: Record<string, unknown>) {
@@ -74,7 +81,6 @@ export async function appliquerAppelNonRetenu(
     annulees: 0,
     retenues: 0,
     dejaVersees: 0,
-    avertissements: [],
   };
   // Aucune écriture d'argent sans la preuve, relue ICI, que l'appel est non retenu (tables absentes = non).
   if (!(await examenDisponible())) return bilan;
@@ -126,7 +132,6 @@ export async function appliquerAppelNonRetenu(
       const r = await retenir(affaire, "", maintenant, libelleAvoirNeutre(maintenant), true);
       if (r.ok) {
         bilan.retenues += 1;
-        if (r.avertissement) bilan.avertissements.push(r.avertissement);
         await tracer(ACTION_RETENUE, l.id, { presentationId, autofacture: l.autofactureNumero });
       }
     } else if (l.statut === "versee") {
@@ -136,7 +141,7 @@ export async function appliquerAppelNonRetenu(
 
   if (bilan.dejaVersees > 0) {
     await alerteInterne({
-      jobId: `appel-non-retenu-deja-verse-${presentationId}`,
+      jobId: jobIdDejaVerse(presentationId),
       code: CODE_ALERTE_DEJA_VERSEE,
       titre: "Commission déjà versée sur une présentation à régulariser",
       message:
@@ -165,7 +170,7 @@ export async function alerterSiDejaVerse(
     });
     if (n === 0) return false;
     return await alerteInterne({
-      jobId: `appel-examen-deja-verse-${presentationId}`,
+      jobId: jobIdDejaVerse(presentationId),
       code: CODE_ALERTE_VERSEE_EN_EXAMEN,
       titre: "Commission déjà versée sur une présentation en examen",
       message:

@@ -30,16 +30,16 @@ import { MOTIF_EXAMEN_MAX, MOTIF_EXAMEN_MIN } from "./examen-appel-delai";
 import { preparerParoleAppel } from "./parole-appel";
 
 export { CONTROLE_EN_EXAMEN };
-export const CONTROLE_COHERENT = "coherent";
+const CONTROLE_COHERENT = "coherent";
 /** Un appel noté par l'apporteur naît « a_controler » : l'équipe peut l'examiner, comme une ligne « coherent ». */
-export const CONTROLE_A_CONTROLER = "a_controler";
+const CONTROLE_A_CONTROLER = "a_controler";
 const CONTROLES_OUVRABLES = [CONTROLE_COHERENT, CONTROLE_A_CONTROLER];
-export const CONTROLE_NON_RETENUE = "non_retenue";
+const CONTROLE_NON_RETENUE = "non_retenue";
 export { MOTIF_EXAMEN_MAX, MOTIF_EXAMEN_MIN };
-export const DECISIONS = ["maintenir", "ne_pas_retenir"] as const;
+const DECISIONS = ["maintenir", "ne_pas_retenir"] as const;
 export type Decision = (typeof DECISIONS)[number];
 
-export type CodeRefusExamen =
+type CodeRefusExamen =
   | "acces_refuse"
   | "interrupteur_eteint"
   | "saisie_invalide"
@@ -49,7 +49,7 @@ export type CodeRefusExamen =
   | "conflit"
   | "introuvable";
 
-export const MESSAGES_EXAMEN: Readonly<Record<CodeRefusExamen | "erreur", string>> = {
+const MESSAGES_EXAMEN: Readonly<Record<CodeRefusExamen | "erreur", string>> = {
   acces_refuse: "Accès réservé au super administrateur.",
   interrupteur_eteint: "L'examen des appels n'est pas ouvert pour le moment.",
   saisie_invalide: "L'examen n'a pas été modifié. Vérifiez les champs du formulaire.",
@@ -63,7 +63,13 @@ export const MESSAGES_EXAMEN: Readonly<Record<CodeRefusExamen | "erreur", string
 };
 
 export type ResultatExamen =
-  | { ok: true; message: string; ligneId: string }
+  | {
+      ok: true;
+      message: string;
+      ligneId: string;
+      /** Vrai : l'examen est écrit, mais la suite sur la commission n'a pas pu se faire (l'équipe est prévenue). */
+      suiteEchouee?: true;
+    }
   | {
       ok: false;
       code: CodeRefusExamen | "erreur";
@@ -72,7 +78,7 @@ export type ResultatExamen =
       derniereLigneId?: string | null;
     };
 
-export interface SessionExamen {
+interface SessionExamen {
   readonly userId: string;
   readonly role: string;
 }
@@ -91,6 +97,7 @@ interface DemandeExamen {
   presentationId: string | null;
   appelContactId: string | null;
 }
+/** @internal Forme minimale de la transaction, pour les essais. */
 export interface TxExamen {
   $queryRaw(...a: unknown[]): Promise<unknown>;
   teamMemberDemande: {
@@ -109,6 +116,7 @@ export interface TxExamen {
     updateMany(a: Record<string, unknown>): Promise<{ count: number }>;
   };
 }
+/** @internal Forme minimale de la base, pour les essais. */
 export interface DbExamen {
   $transaction<T>(
     fn: (tx: TxExamen) => Promise<T>,
@@ -118,6 +126,13 @@ export interface DbExamen {
     findUnique(a: Record<string, unknown>): Promise<{ role: string; status: string } | null>;
   };
   teamMemberEvent: { create(a: { data: Record<string, unknown> }): Promise<unknown> };
+}
+/** Ce que les suites sur la commission ont réellement fait (compteurs seulement). */
+interface BilanSuite {
+  readonly applique?: boolean;
+  readonly annulees?: number;
+  readonly retenues?: number;
+  readonly dejaVersees?: number;
 }
 export interface DepsExamen {
   readonly session: () => Promise<SessionExamen | null>;
@@ -130,13 +145,15 @@ export interface DepsExamen {
    */
   readonly suites?: {
     readonly apresOuverture?: (presentationId: string) => Promise<unknown>;
-    readonly apresNonRetenu?: (presentationId: string) => Promise<unknown>;
+    readonly apresNonRetenu?: (presentationId: string) => Promise<BilanSuite | void>;
+    /** Prévient l'équipe quand une suite échoue : un code et un identifiant, jamais un texte ni un motif. */
+    readonly alerterEchec?: (presentationId: string, code: string) => Promise<unknown>;
   };
   readonly revalider: (chemins: readonly string[]) => void;
   readonly maintenant: () => Date;
 }
 
-export const interrupteurExamenEteint = async (): Promise<boolean> => false;
+const interrupteurExamenEteint = async (): Promise<boolean> => false;
 
 export function depsExamenParDefaut(
   extra: Pick<DepsExamen, "session" | "revalider"> & Partial<Pick<DepsExamen, "interrupteur">>,
@@ -150,6 +167,18 @@ export function depsExamenParDefaut(
         (await import("@/features/apporteurs-reseau/appel-non-retenu")).alerterSiDejaVerse(id),
       apresNonRetenu: async (id) =>
         (await import("@/features/apporteurs-reseau/appel-non-retenu")).appliquerAppelNonRetenu(id),
+      alerterEchec: async (id, code) =>
+        (await import("@/features/apporteurs-reseau/alerte-interne")).alerteInterne({
+          jobId: `appel-suite-echec-${id}`,
+          code: "apporteur_appel_suite_echec",
+          titre: "Suite d'un examen d'appel à reprendre",
+          message: `La suite sur la commission n'a pas pu être faite (code ${code}). Elle sera rejouée au passage quotidien : à vérifier dans la console (Apporteurs › Commissions).`,
+          cibleType: "PresentationEntreprise",
+          cibleId: id,
+          niveau: "important",
+          chemin: "apporteurs/commissions",
+          maintenant: new Date(),
+        }),
     },
     maintenant: () => new Date(),
     ...extra,
@@ -179,8 +208,8 @@ const entreeBase = {
   derniereLigneId: uuid.nullable(),
   motif: z.string().nullable(),
 };
-export const ouvertureSchema = z.object(entreeBase).strict();
-export const clotureSchema = z.object({ ...entreeBase, decision: z.enum(DECISIONS) }).strict();
+const ouvertureSchema = z.object(entreeBase).strict();
+const clotureSchema = z.object({ ...entreeBase, decision: z.enum(DECISIONS) }).strict();
 
 type Valide<T> = { ok: true; v: T; motif: string } | { ok: false; r: ResultatExamen };
 
@@ -317,21 +346,57 @@ async function trace(
   }
 }
 
-/** Suite sur la commission, après la transaction : une panne est journalisée (code seul), l'examen reste écrit. */
+type IssueSuite = { fait: true; bilan: BilanSuite | undefined } | { fait: false };
+
+/**
+ * Suite sur la commission, après la transaction : une panne est journalisée (code seul), l'équipe est prévenue
+ * (code et identifiant seulement), l'examen reste écrit.
+ */
 async function suite(
+  d: DepsExamen,
   f: ((presentationId: string) => Promise<unknown>) | undefined,
   presentationId: string,
-): Promise<void> {
-  if (!f) return;
+): Promise<IssueSuite> {
+  if (!f) return { fait: true, bilan: undefined };
   try {
-    await f(presentationId);
+    const bilan = await f(presentationId);
+    return {
+      fait: true,
+      bilan: bilan && typeof bilan === "object" ? (bilan as BilanSuite) : undefined,
+    };
   } catch (err) {
-    const code =
-      (err as { code?: unknown } | null)?.code ?? (err instanceof Error ? err.name : "inconnu");
-    console.error("[examen-appel] suite sur la commission non faite", {
-      code: String(code).slice(0, 40),
-    });
+    const code = String(
+      (err as { code?: unknown } | null)?.code ?? (err instanceof Error ? err.name : "inconnu"),
+    ).slice(0, 40);
+    console.error("[examen-appel] suite sur la commission non faite", { code });
+    try {
+      await d.suites?.alerterEchec?.(presentationId, code);
+    } catch {
+      // L'alerte manque aussi : l'écran le dit quand même, et le passage quotidien rejoue la suite.
+    }
+    return { fait: false };
   }
+}
+
+const MESSAGE_SUITE_ECHEC =
+  "La suite sur la commission n'a pas pu être faite. L'examen est bien enregistré, l'équipe est prévenue.";
+
+/** Ce qui s'est réellement passé après « Ne pas retenir », dit en clair. */
+function messageNonRetenu(presentationId: string | null, issue: IssueSuite | null): string {
+  if (!presentationId)
+    return "Appel non retenu. Aucune présentation n'était liée à cet appel : rien d'autre n'a changé.";
+  const debut = "Appel non retenu. La présentation liée à cet appel est terminée.";
+  if (!issue || !issue.fait) return `${debut} ${MESSAGE_SUITE_ECHEC}`;
+  const b = issue.bilan;
+  if (!b || b.applique === false) return `${debut} Aucune commission n'a été modifiée.`;
+  const faits: string[] = [];
+  if (b.annulees) faits.push("la commission non facturée est annulée");
+  if (b.retenues) faits.push("la commission facturée est reprise par un avoir");
+  if (b.dejaVersees)
+    faits.push("une commission déjà versée est laissée telle quelle, l'équipe est prévenue");
+  if (faits.length === 0) return `${debut} Aucune commission n'a été modifiée.`;
+  const phrase = faits.join(" ; ");
+  return `${debut} ${phrase.charAt(0).toUpperCase()}${phrase.slice(1)}.`;
 }
 
 const ETIQUETTE_OUVERTURE = "Ouverture : ";
@@ -392,8 +457,15 @@ export async function ouvrirExamen(
     controle: CONTROLE_EN_EXAMEN,
     ouvertLe: ouvertAt.toISOString(),
   });
-  if (presentationId) await suite(d.suites?.apresOuverture, presentationId);
+  const issue = presentationId ? await suite(d, d.suites?.apresOuverture, presentationId) : null;
   d.revalider(cheminsARafraichir(e.demandeId, adminPath));
+  if (issue && !issue.fait)
+    return {
+      ok: true,
+      message: `Examen ouvert. ${MESSAGE_SUITE_ECHEC}`,
+      ligneId: e.ligneId,
+      suiteEchouee: true,
+    };
   return { ok: true, message: "Examen ouvert.", ligneId: e.ligneId };
 }
 
@@ -468,11 +540,17 @@ export async function cloreExamen(
     ouvertLe: ouvertAt ? ouvertAt.toISOString() : null,
     closLe: closAt.toISOString(),
   });
-  if (presentationNonRetenue) await suite(d.suites?.apresNonRetenu, presentationNonRetenue);
+  const issue = presentationNonRetenue
+    ? await suite(d, d.suites?.apresNonRetenu, presentationNonRetenue)
+    : null;
   d.revalider(cheminsARafraichir(e.demandeId, adminPath));
   return {
     ok: true,
-    message: e.decision === "maintenir" ? "Appel maintenu." : "Appel non retenu.",
+    message:
+      e.decision === "maintenir"
+        ? "Appel maintenu."
+        : messageNonRetenu(presentationNonRetenue, issue),
     ligneId: e.ligneId,
+    ...(issue && !issue.fait ? { suiteEchouee: true as const } : {}),
   };
 }
