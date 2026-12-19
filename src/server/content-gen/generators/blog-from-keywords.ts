@@ -50,6 +50,7 @@ import { logStep } from "../shared/generation-log";
 import type { Generator, GeneratorBaseInput, GeneratorOutput } from "./types";
 import { injectBrandVoice } from "../brand/brand-voice";
 import { consigneAngle } from "../brand/positionnement";
+import { avecConsigneContenuUtile, consigneContenuUtile } from "../brand/consigne-contenu-utile";
 import { consigneJourneeIA } from "../knowledge/journee-ia-fiche";
 import { REGLE_CHIFFRES_SOURCES, sectionChiffresVerifies } from "../kb/chiffres-verifies";
 import { pickInternalExpert, buildExpertQuote } from "../brand/expert-bank";
@@ -113,7 +114,7 @@ const SYSTEM_PROMPT_EXPAND = injectBrandVoice(
 - GROUNDING OBLIGATOIRE : développe CHAQUE section à partir des « Sources internes Axion-IA » fournies (méthodologie, étapes, livrables, ROI RÉELS). Si un fait précis manque, reste général et factuel SANS rien inventer (ni cas client fictif, ni chiffre non sourcé).
 - INTERDIT : section purement définitionnelle. L'angle est TOUJOURS ce qu'Axion-IA fait concrètement. 0 prix en dur, 0 délai chiffré, 0 numéro de téléphone (contact@axion-ia.com uniquement).
 - LONGUEUR DÉTERMINANTE POUR LE RANG : développe EXACTEMENT les sections de l'outline fourni (une <h2> par entrée, dans l'ordre), **chacune de 130 à 190 mots** (2-3 paragraphes pleins). Corps total visé : **900 à 1300 mots**. JAMAIS une section de 2 phrases. Développe pleinement, ne résume pas.
-- Le keyword principal DOIT apparaître textuellement AU MOINS 3 fois dans le corps, réparti naturellement.
+- Le keyword principal apparaît naturellement, sans répétition forcée (voir aussi la règle du H2 unique).
 - NE PAS inclure de <h1> dans le corps (le titre est rendu séparément par la page).
 - Sous CHAQUE <h2>, commence par une réponse autonome de 40-60 mots citable hors contexte, enveloppée dans <p data-aeo="answer">…</p>. Le développement suit.
 - ANTI-MONOTONIE : alterne les formats. 2-3 encadrés <aside class="callout callout-info|callout-note|callout-warning"><p class="callout-label">…</p><p>…</p></aside>, 1-2 <blockquote>. Un chiffre-clé <aside class="ax-stat" data-aeo="stat"><span class="ax-stat-num">[chiffre sourcé]</span><span class="ax-stat-label">…</span></aside> UNIQUEMENT si un chiffre RÉEL figure dans les faits fournis — sinon N'EN METS AUCUN (un encadré qualitatif vaut mieux qu'un chiffre inventé). Jamais plus de 3 paragraphes consécutifs sans élément visuel.
@@ -201,8 +202,10 @@ export const blogFromKeywordsGenerator: Generator = {
 
     // ── APPEL 1 — PLAN (une seule fois) ──────────────────────────────────────
     const planSystem =
-      applySystemPromptOverride(SYSTEM_PROMPT_PLAN, input.templateOverride, "blog_from_keywords") +
-      getIntentPromptAddendum(input.targetSearchIntent);
+      avecConsigneContenuUtile(
+        applySystemPromptOverride(SYSTEM_PROMPT_PLAN, input.templateOverride, "blog_from_keywords"),
+        "plan",
+      ) + getIntentPromptAddendum(input.targetSearchIntent);
     const planUserPrompt = `Prépare le PLAN d'un article de blog Axion-IA pour le mot-clé : "${safePrimaryKeyword}".
 Module de service : ${safeModule}.
 Intent : ${safeIntent}.
@@ -215,6 +218,7 @@ ${glossaryContext ? `\n${glossaryContext}` : ""}
 ## Avis d'expert
 "expertTake" = une prise de position de ${expert.name} (${expert.title}) : perspective d'expert concise et utile, sans chiffre inventé.
 ${consigneAngle(input.jobId)}
+${consigneContenuUtile("plan")}
 ${consigneJourneeIA(input.primaryKeyword, ...(input.secondaryKeywords ?? []))}
 ${sectionChiffresVerifies()}## Output attendu (JSON)
 { title, metaTitle, metaDescription, slug, directAnswer, faq:[{q,a}×8], tags, keyTakeaway, expertTake, outline:[{h2,brief}×8] }`;
@@ -313,11 +317,14 @@ ${sectionChiffresVerifies()}## Output attendu (JSON)
     let parsed: BlogFromKeywordsParsed | null = null;
     let prevFeedback = input.improvementFeedback ?? "";
     const expandSystem =
-      applySystemPromptOverride(
-        SYSTEM_PROMPT_EXPAND,
-        input.templateOverride,
-        "blog_from_keywords",
-        "section",
+      avecConsigneContenuUtile(
+        applySystemPromptOverride(
+          SYSTEM_PROMPT_EXPAND,
+          input.templateOverride,
+          "blog_from_keywords",
+          "section",
+        ),
+        "corps",
       ) + getIntentPromptAddendum(input.targetSearchIntent);
 
     while (iteration < MAX_QUALITY_ITERATIONS) {
@@ -354,6 +361,7 @@ ${chunkText}
 ${kbContext}
 ${externalLinksCtx.markdownSection}${feedbackSection}
 ${glossaryContext ? `\n${glossaryContext}` : ""}
+${consigneContenuUtile("corps")}
 ## Output attendu (JSON)
 { bodyHtml }  (UNIQUEMENT les <h2> de CES sections, rien d'autre)`,
       });

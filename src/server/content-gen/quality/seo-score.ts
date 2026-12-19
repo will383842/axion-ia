@@ -160,7 +160,8 @@ function scorePrimaryKeyword(
   let score = 0;
   if (inTitle) score += 4;
   if (inH1) score += 4;
-  if (bodyMatches >= 3) score += 4;
+  // R3 : le mot-clé apparaît naturellement, sans répétition forcée : une occurrence suffit.
+  if (bodyMatches >= 1) score += 4;
   return {
     got: Math.min(12, score),
     reason: `KW '${kw}' title=${inTitle} h1=${inH1} body=${bodyMatches}×`,

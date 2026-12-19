@@ -51,6 +51,7 @@ import { logStep } from "../shared/generation-log";
 import type { Generator, GeneratorBaseInput, GeneratorOutput } from "./types";
 import { injectBrandVoice } from "../brand/brand-voice";
 import { consigneAngle } from "../brand/positionnement";
+import { avecConsigneContenuUtile, consigneContenuUtile } from "../brand/consigne-contenu-utile";
 import { sectionChiffresVerifies } from "../kb/chiffres-verifies";
 import { pickInternalExpert, buildExpertQuote } from "../brand/expert-bank";
 import { getGlossaryContext } from "../brand/glossary-context";
@@ -107,7 +108,7 @@ const SYSTEM_PROMPT_EXPAND = injectBrandVoice(
 - INTERDIT : fabriquer un cas client (« Entreprise Anonyme », « une PME de la région »…) — n'utilise QUE les cas réels présents dans les faits fournis ; à défaut, n'invente aucun exemple chiffré.
 - INTERDIT : section purement définitionnelle. L'angle est TOUJOURS ce qu'Axion-IA fait concrètement (angle opérationnel : cas d'usage réels, bénéfices mesurables, exemples concrets signalés comme illustratifs). 0 prix en dur, 0 délai chiffré, 0 numéro de téléphone (contact@axion-ia.com uniquement).
 - LONGUEUR DÉTERMINANTE POUR LE RANG : développe EXACTEMENT les sections de l'outline fourni (une <h2> par entrée, dans l'ordre), **chacune de 130 à 190 mots** (2-3 paragraphes pleins). Corps total visé : **900 à 1300 mots**. JAMAIS une section de 2 phrases. Développe pleinement, ne résume pas.
-- Le keyword principal DOIT apparaître textuellement AU MOINS 3 fois dans le corps, réparti naturellement.
+- Le keyword principal apparaît naturellement, sans répétition forcée (voir aussi la règle du H2 unique).
 - NE PAS inclure de <h1> dans le corps (le titre est rendu séparément par la page).
 - TABLEAU : inclus au moins un <table> avec <thead>, utile au lecteur (comparaison, étapes, critères de choix), sans aucun chiffre inventé (cellules qualitatives à défaut de chiffre sourcé).
 - Sous CHAQUE <h2>, commence par une réponse autonome de 40-60 mots citable hors contexte, enveloppée dans <p data-aeo="answer">…</p>. Le développement suit.
@@ -234,7 +235,10 @@ export const blogArticleGenerator: Generator = {
 
     // ── APPEL 1 — PLAN (une seule fois) ──────────────────────────────────────
     const planSystem =
-      applySystemPromptOverride(SYSTEM_PROMPT_PLAN, input.templateOverride, "blog_article") +
+      avecConsigneContenuUtile(
+        applySystemPromptOverride(SYSTEM_PROMPT_PLAN, input.templateOverride, "blog_article"),
+        "plan",
+      ) +
       getIntentPromptAddendum(input.targetSearchIntent) +
       ph3Aug +
       // Fait financement OPCO/France Travail — self-gaté Phase B ("" en Phase A),
@@ -250,6 +254,7 @@ ${glossaryContext ? `\n${glossaryContext}` : ""}
 ## Avis d'expert
 "expertTake" = une prise de position de ${expert.name} (${expert.title}) : perspective d'expert concise et utile sur le sujet, sans chiffre inventé.
 ${consigneAngle(input.jobId)}
+${consigneContenuUtile("plan")}
 ${sectionChiffresVerifies()}## Output attendu (JSON)
 { title, metaTitle, metaDescription, slug, directAnswer, faq:[{q,a}×8], tags, keyTakeaway, expertTake, outline:[{h2,brief}×8] }`;
 
@@ -349,11 +354,14 @@ ${sectionChiffresVerifies()}## Output attendu (JSON)
     let parsed: BlogArticleParsed | null = null;
     let prevFeedback = input.improvementFeedback ?? "";
     const expandSystem =
-      applySystemPromptOverride(
-        SYSTEM_PROMPT_EXPAND,
-        input.templateOverride,
-        "blog_article",
-        "section",
+      avecConsigneContenuUtile(
+        applySystemPromptOverride(
+          SYSTEM_PROMPT_EXPAND,
+          input.templateOverride,
+          "blog_article",
+          "section",
+        ),
+        "corps",
       ) +
       getIntentPromptAddendum(input.targetSearchIntent) +
       ph3Aug +
@@ -393,6 +401,7 @@ ${chunkText}
 ${kbContext}
 ${externalLinksCtx.markdownSection}${feedbackSection}
 ${glossaryContext ? `\n${glossaryContext}` : ""}
+${consigneContenuUtile("corps")}
 ## Output attendu (JSON)
 { bodyHtml }  (UNIQUEMENT les <h2> de CES sections, rien d'autre)`,
       });
