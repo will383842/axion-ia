@@ -54,6 +54,7 @@ import { parseLlmJson } from "../shared/parse-llm-json";
 import { generateAvecRelance } from "../shared/relance-sortie";
 import { escapeLlmInput } from "../shared/prompt-input-escape";
 import { logStep } from "../shared/generation-log";
+import { consigneDePasse, regleTitreActuel } from "./consigne-passe";
 import type { Generator, GeneratorBaseInput, GeneratorOutput } from "./types";
 import { getBrandVoiceForContentType } from "../brand/brand-voice";
 import { consigneLisibiliteV2 } from "../brand/consigne-lisibilite";
@@ -241,15 +242,16 @@ export const blogFromRssGenerator: Generator = {
     let lastTokensInput = 0;
     let lastTokensOutput = 0;
     let lastCitations: ReadonlyArray<{ url: string; title: string; publishedAt?: string }> = [];
-    let prevFeedback = input.improvementFeedback ?? "";
+    let prevFeedback = "";
     let lastPromptHash = ""; // P0-3 AI Act art. 50
     const glossaryContext = getGlossaryContext(
       [input.primaryKeyword ?? topic].filter((k): k is string => !!k),
     );
 
     while (iteration < MAX_QUALITY_ITERATIONS) {
-      const feedbackSection = prevFeedback
-        ? `\n\n## Retour qualité passe précédente\n${prevFeedback}\nCorrige impérativement ces points.`
+      const retourDePasse = consigneDePasse(input.improvementFeedback, prevFeedback);
+      const feedbackSection = retourDePasse
+        ? `\n\n## Retour qualité passe précédente\n${retourDePasse}\nCorrige impérativement ces points.${regleTitreActuel(input)}`
         : "";
 
       const userPrompt = `Génère un article d'actualité Axion-IA sur le sujet : "${safeTopic}".

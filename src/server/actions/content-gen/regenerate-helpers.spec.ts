@@ -217,3 +217,45 @@ describe("sujetDeRegeneration (campagne sans primaryKeyword)", () => {
     expect(r).toEqual({ ok: true, primaryKeyword: null });
   });
 });
+
+describe("F132 — audience et mot-clé du brouillon", () => {
+  it("buildRegenerationJobData recopie targetAudienceSize et targetAudienceOrganisation", () => {
+    const { data } = buildRegenerationJobData({
+      articleId: "a",
+      preservedSlug: null,
+      sourceJob: {
+        ...baseSource,
+        targetAudienceSize: "PME",
+        targetAudienceOrganisation: "association",
+      } as RegenSourceJob,
+      createdBy: "u",
+      slotMs: 1,
+    });
+    expect(data["targetAudienceSize"]).toBe("PME");
+    expect(data["targetAudienceOrganisation"]).toBe("association");
+  });
+
+  it("buildRegenerationJobData n'écrit pas d'audience absente", () => {
+    const { data } = buildRegenerationJobData({
+      articleId: "a",
+      preservedSlug: null,
+      sourceJob: baseSource,
+      createdBy: "u",
+      slotMs: 1,
+    });
+    expect("targetAudienceSize" in data).toBe(false);
+    expect("targetAudienceOrganisation" in data).toBe(false);
+  });
+
+  it("sujetDeRegeneration lit le resolvedKeyword du brouillon avant le titre", () => {
+    // `comparison` : hors des types dont `motCleDuJob` lit la sortie ; sans la lecture du brouillon,
+    // le sujet retombait sur le titre.
+    const r = sujetDeRegeneration({
+      contentType: "comparison",
+      inputPayload: { slotIndex: 3 },
+      outputJsonRaw: { contexteGeneration: { resolvedKeyword: "audit ia pme" } },
+      titreFr: "Un titre très différent",
+    });
+    expect(r).toEqual({ ok: true, primaryKeyword: "audit ia pme" });
+  });
+});

@@ -1579,6 +1579,15 @@ async function processJobInterne(
           ? { targetAudienceOrganisation: dbJob.targetAudienceOrganisation }
           : {}),
         ...(resolvedKeyword ? { primaryKeyword: resolvedKeyword } : {}),
+        // F132 — réécriture seulement : le plan garde le titre et le metaTitle actuels.
+        ...(reecriture && typeof prevOutput?.["title"] === "string" && prevOutput["title"].trim()
+          ? { ancienTitre: prevOutput["title"].trim() }
+          : {}),
+        ...(reecriture &&
+        typeof prevOutput?.["metaTitle"] === "string" &&
+        prevOutput["metaTitle"].trim()
+          ? { ancienMetaTitle: prevOutput["metaTitle"].trim() }
+          : {}),
         ...(improvementFeedback || feedbackRenvoi || angleGardien
           ? {
               improvementFeedback: [
