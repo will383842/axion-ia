@@ -26,7 +26,8 @@ import {
 import { optionAppelOccupe, type DbOptionAppel } from "./option-appel";
 import { lireReservations, tableAbsente, type Reservation } from "./reservation-presentation";
 
-type Db = Pick<typeof prisma, "presentationEntreprise"> &
+// `teamMemberDemande` est EXIGÉ : sans lui la garde de l'option d'appel ne lirait rien et rendrait « libre » en silence.
+type Db = Pick<typeof prisma, "presentationEntreprise" | "teamMemberDemande"> &
   Partial<Pick<typeof prisma, "presentationEtablissement" | "presentationReservation">>;
 
 /**
