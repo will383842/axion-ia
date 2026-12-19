@@ -2,7 +2,7 @@
 // use-client: useActionState affiche le résultat de chaque geste, et la page est rechargée après un succès.
 
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useRef, useSyncExternalStore, useState } from "react";
 
 import type { EtatGeste } from "@/server/actions/equipe/gestes-equipe";
 
@@ -12,8 +12,50 @@ const CHAMP = "block w-full min-h-11 rounded border border-current/30 bg-white p
 const PLEIN = "min-h-11 rounded bg-[var(--color-terracotta)] px-4 py-2 font-semibold text-white";
 const BORD = "min-h-11 rounded border border-current px-4 py-2 font-semibold";
 
+// Zone d'annonce partagée : sur la liste « À relancer », la carte quitte la page dès que le geste est écrit, et son
+// message avec elle. Le résultat est donc posé ici, dans une zone montée avant le clic et jamais démontée.
+let derniereAnnonce: { message: string; n: number } | null = null;
+let abonnes: Array<() => void> = [];
+const abonner = (f: () => void) => {
+  abonnes = [...abonnes, f];
+  return () => {
+    abonnes = abonnes.filter((x) => x !== f);
+  };
+};
+function annoncer(message: string) {
+  derniereAnnonce = { message, n: (derniereAnnonce?.n ?? 0) + 1 };
+  abonnes.forEach((f) => f());
+}
+
+/** La zone « status » de la liste : à placer une fois, hors de la liste. Le focus s'y pose après chaque geste. */
+export function AnnonceGestes() {
+  const annonce = useSyncExternalStore(
+    abonner,
+    () => derniereAnnonce,
+    () => null,
+  );
+  const zone = useRef<HTMLDivElement>(null);
+  const n = annonce?.n ?? 0;
+  useEffect(() => {
+    if (n > 0) zone.current?.focus();
+  }, [n]);
+  return (
+    <div ref={zone} role="status" aria-live="polite" tabIndex={-1} className="min-h-6">
+      {annonce ? <p>{annonce.message}</p> : null}
+    </div>
+  );
+}
+
 /** Résultat visible après chaque clic : succès dans `status`, refus dans `alert` (avec le focus). */
-function Resultat({ etat, id }: { etat: EtatGeste; id: string }) {
+function Resultat({
+  etat,
+  id,
+  annonce = false,
+}: {
+  etat: EtatGeste;
+  id: string;
+  annonce?: boolean;
+}) {
   const code = etat && !etat.ok ? etat.code : "";
   useEffect(() => {
     if (code) document.getElementById(id)?.focus();
@@ -28,7 +70,7 @@ function Resultat({ etat, id }: { etat: EtatGeste; id: string }) {
         )}
       </div>
       <div role="status" aria-live="polite" className="min-h-6">
-        {etat?.ok && <p>{etat.message}</p>}
+        {etat?.ok && !annonce && <p>{etat.message}</p>}
       </div>
     </>
   );
@@ -52,6 +94,8 @@ interface PropsGeste {
   readonly disponible?: boolean;
   /** Titre du bloc, rendu avec le formulaire (jamais un titre sans contenu). */
   readonly titre?: string;
+  /** Le succès est annoncé dans `AnnonceGestes` (la carte peut quitter la page) et non dans le bloc. */
+  readonly annonce?: boolean;
 }
 
 /** « Reprendre cette demande » : un seul bouton plein. */
@@ -82,7 +126,8 @@ export function GesteSiret({ demandeId, action, disponible = true, titre }: Prop
     if (etat.ok) setSiret("");
   }
   if (!disponible && etat === null) return null;
-  const invalide = etat && !etat.ok && etat.code === "siret_invalide";
+  const invalide =
+    etat && !etat.ok && (etat.code === "siret_invalide" || etat.code === "autre_entreprise");
   return (
     <form action={envoyer} aria-busy={enCours} className="max-w-xl space-y-3">
       {titre ? <h3 className="font-semibold">{titre}</h3> : null}
@@ -120,8 +165,13 @@ export function GesteExclusion({
   nom,
   disponible = true,
   titre,
+  annonce = false,
 }: PropsGeste & { readonly nom?: string }) {
   const { etat, envoyer, enCours } = useGeste(action);
+  const reussi = etat?.ok === true ? etat.message : null;
+  useEffect(() => {
+    if (annonce && reussi !== null) annoncer(reussi);
+  }, [annonce, reussi, etat]);
   if (!disponible && etat === null) return null;
   return (
     <form action={envoyer} aria-busy={enCours} className="space-y-2">
@@ -135,7 +185,7 @@ export function GesteExclusion({
       >
         {enCours ? "Un instant…" : "Ne plus relancer"}
       </button>
-      <Resultat etat={etat} id={`exclusion-erreur-${demandeId}`} />
+      <Resultat etat={etat} id={`exclusion-erreur-${demandeId}`} annonce={annonce} />
     </form>
   );
 }

@@ -8,7 +8,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { GesteExclusion } from "@/components/admin/collaborateurs/GestesDemande";
+import { AnnonceGestes, GesteExclusion } from "@/components/admin/collaborateurs/GestesDemande";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { AdminButton } from "@/components/admin/ui/AdminButton";
 import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
@@ -143,6 +143,9 @@ export default async function ARelancerPage({
         </button>
       </form>
 
+      {/* Toujours monté : le résultat de « Ne plus relancer » reste annoncé quand la carte quitte la liste. */}
+      <AnnonceGestes />
+
       {!noticeDatee ? (
         <p role="status">
           La liste s&apos;ouvrira quand la date de la notice d&apos;information sera posée.
@@ -211,6 +214,7 @@ export default async function ARelancerPage({
                     demandeId={c.demandeId}
                     action={neplusRelancer}
                     nom={c.entreprise}
+                    annonce
                   />
                 </div>
               </li>

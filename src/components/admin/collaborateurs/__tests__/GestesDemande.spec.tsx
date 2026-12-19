@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("@/server/actions/equipe/gestes-equipe", () => ({}));
 
-import { GesteExclusion, GesteReprise, GesteSiret } from "../GestesDemande";
+import { AnnonceGestes, GesteExclusion, GesteReprise, GesteSiret } from "../GestesDemande";
 
 afterEach(cleanup);
 const D = "11111111-1111-4111-8111-111111111111";
@@ -94,5 +94,31 @@ describe("GestesDemande", () => {
     rerender(<GesteReprise demandeId={D} action={action as never} disponible={false} />);
     expect(screen.getByRole("status").textContent).toBe("Demande reprise.");
     expect((screen.getByRole("button") as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("liste « À relancer » : la carte disparaît après « Ne plus relancer », le message reste dans une zone annoncée", async () => {
+    const action = vi.fn(async () => ({
+      ok: true,
+      message: "Cette demande ne sera plus relancée.",
+    }));
+    const page = (avecCarte: boolean) => (
+      <>
+        <AnnonceGestes />
+        {avecCarte ? <GesteExclusion demandeId={D} action={action as never} annonce /> : null}
+      </>
+    );
+    // La zone est montée AVANT le clic : une zone « status » vide, puis remplie, est annoncée par les lecteurs d'écran.
+    const { rerender } = render(page(true));
+    const zone = screen.getAllByRole("status")[0] as HTMLElement;
+    expect(zone.getAttribute("aria-live")).toBe("polite");
+    expect(zone.textContent).toBe("");
+    fireEvent.click(screen.getByRole("button", { name: "Ne plus relancer" }));
+    await waitFor(() => expect(zone.textContent).toBe("Cette demande ne sera plus relancée."));
+    // Le message n'est écrit qu'une fois (pas de doublon dans la carte).
+    expect(screen.getAllByText("Cette demande ne sera plus relancée.")).toHaveLength(1);
+    // La page se rafraîchit : la demande n'est plus dans la liste, la carte est démontée.
+    rerender(page(false));
+    expect(screen.queryByRole("button", { name: "Ne plus relancer" })).toBeNull();
+    expect(screen.getByRole("status").textContent).toBe("Cette demande ne sera plus relancée.");
   });
 });
