@@ -264,7 +264,7 @@ const PAYLOADS: Record<NotificationCategory, Record<string, unknown>> = {
   // adresse, texte de réponse) ne doivent JAMAIS ressortir ; seuls ceux du type sont rendus.
   QUESTIONNAIRE_PREAUDIT_REPONSE: {
     evenement: "reponse",
-    societe: "OURY CRÉATION",
+    societe: "ENTREPRISE EXEMPLE",
     qui: "Marie D.",
     parcours: "collaborateur",
     recues: 3,
@@ -280,7 +280,7 @@ const PAYLOADS: Record<NotificationCategory, Record<string, unknown>> = {
   QUESTIONNAIRE_PREAUDIT_SUIVI: {
     evenement: "retenu",
     essai: true,
-    societe: "OURY CRÉATION",
+    societe: "ENTREPRISE EXEMPLE",
     motif: "opposition",
     chemin: "rendez-vous/rencontres/r1#questionnaire-avant-audit",
     destinataire: EMAIL,

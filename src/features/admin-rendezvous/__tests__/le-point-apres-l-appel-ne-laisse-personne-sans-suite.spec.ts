@@ -87,19 +87,19 @@ describe("l'e-mail de relance d'un absent", () => {
   it("est un brouillon mailto, avec le lien pour reprendre un créneau, et sans téléphone", () => {
     const lien = mailtoRelanceAbsent({
       email: "client@example.com",
-      prenom: "Philippe",
+      prenom: "Jean",
       quand: "28/09/2026 à 15:30",
       lienNouveauCreneau: "https://calendly.com/reschedulings/abc",
     });
     expect(lien.startsWith("mailto:client%40example.com?")).toBe(true);
     const corps = decodeURIComponent(lien.split("body=")[1] ?? "");
-    expect(corps).toContain("Bonjour Philippe,");
+    expect(corps).toContain("Bonjour Jean,");
     expect(corps).toContain("https://calendly.com/reschedulings/abc");
     expect(corps).not.toMatch(/\+33|0[67]\s?\d{2}/);
   });
 
   it("ne tire pas de prénom d'un nom saisi en capitales", () => {
-    expect(prenomDe("Philippe Legrand")).toBe("Philippe");
+    expect(prenomDe("Jean Exemple")).toBe("Jean");
     expect(prenomDe("LE GRAND PHILIPPE")).toBeNull();
     expect(prenomDe(null)).toBeNull();
   });
@@ -183,7 +183,7 @@ describe("listRendezVousAFaireLePoint", () => {
     eventTypeName: "Discutons de votre projet IA",
     startTime: new Date("2026-09-28T13:30:00Z"),
     endTime: new Date("2026-09-28T14:15:00Z"),
-    inviteeName: "Philippe Legrand",
+    inviteeName: "Jean Exemple",
     inviteeEmail: "client@example.com",
     rawPayload: {},
   };

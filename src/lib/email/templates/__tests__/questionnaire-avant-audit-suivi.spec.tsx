@@ -1,5 +1,5 @@
 /**
- * Les 7 e-mails du questionnaire avant audit (2026-10-26) : invitation standard et Oury,
+ * Les 7 e-mails du questionnaire avant audit (2026-10-26) : invitation standard et client 1,
  * relances 1, 2 et 3, confirmation au dirigeant et au collaborateur. Textes du plan §7, objet de
  * 45 caractères au plus (repli sur l'objet standard), lien à jeton jamais en clair, lien d'arrêt
  * des rappels sur les relances (et alors PAS le lien d'opposition), budget de liens de la famille C.
@@ -16,7 +16,7 @@ const JETON = "Jt0kEnSecretDuQuestionnaire_0123456789abcdef";
 const LIEN = `https://axion-ia.com/questionnaire/preaudit/q1/${JETON}?ref=AB12`;
 const JETON_ARRET = "ArReTsEcReT_9876543210zyxwvu";
 const LIEN_ARRET = `https://axion-ia.com/questionnaire/rappels/q1/${JETON_ARRET}`;
-const OURY = {
+const EXEMPLE = {
   auditTexte: "vendredi 6 novembre à 8 h 30",
   auditCourt: "6 novembre",
   lieuAudit: "dans vos locaux",
@@ -38,9 +38,9 @@ const VARIANTES: ReadonlyArray<{
     payload: { prenom: "Claire", lien: LIEN },
   },
   {
-    nom: "invitation Oury",
+    nom: "invitation client 1",
     gabarit: "questionnaire-avant-audit",
-    payload: { prenom: "Flora", lien: LIEN, ...OURY },
+    payload: { prenom: "Flora", lien: LIEN, ...EXEMPLE },
   },
   {
     nom: "relance 1",
@@ -50,19 +50,19 @@ const VARIANTES: ReadonlyArray<{
       prenom: "Flora",
       lien: LIEN,
       lienArret: LIEN_ARRET,
-      ...OURY,
+      ...EXEMPLE,
       brouillonEnCours: true,
     },
   },
   {
     nom: "relance 2",
     gabarit: "questionnaire-avant-audit-relance",
-    payload: { rang: 2, prenom: "Flora", lien: LIEN, lienArret: LIEN_ARRET, ...OURY },
+    payload: { rang: 2, prenom: "Flora", lien: LIEN, lienArret: LIEN_ARRET, ...EXEMPLE },
   },
   {
     nom: "relance 3",
     gabarit: "questionnaire-avant-audit-relance",
-    payload: { rang: 3, lien: LIEN, lienArret: LIEN_ARRET, ...OURY },
+    payload: { rang: 3, lien: LIEN, lienArret: LIEN_ARRET, ...EXEMPLE },
   },
   {
     nom: "confirmation dirigeant",
@@ -78,7 +78,7 @@ const VARIANTES: ReadonlyArray<{
   {
     nom: "confirmation collaborateur",
     gabarit: "questionnaire-avant-audit-confirmation",
-    payload: { role: "collaborateur", prenom: "Marine", societe: "OURY CRÉATION", ...RGPD },
+    payload: { role: "collaborateur", prenom: "Marine", societe: "ENTREPRISE EXEMPLE", ...RGPD },
   },
 ];
 
@@ -149,19 +149,19 @@ describe("les 7 e-mails du questionnaire avant audit", () => {
     expect(t).toContain("Merci pour notre échange. Pour préparer notre audit nous avons préparé");
     expect(std.html).toContain(`href="${LIEN.replace(/&/g, "&amp;")}"`);
 
-    const oury = await renderEmailTemplate("questionnaire-avant-audit", "fr", {
+    const exemple = await renderEmailTemplate("questionnaire-avant-audit", "fr", {
       prenom: "Flora",
       lien: LIEN,
-      ...OURY,
+      ...EXEMPLE,
     });
-    expect(oury.subject).toBe("Audit du 6 novembre : votre questionnaire");
-    expect(texteVisible(oury.html)).toContain(
+    expect(exemple.subject).toBe("Audit du 6 novembre : votre questionnaire");
+    expect(texteVisible(exemple.html)).toContain(
       "Pour préparer notre audit, prévu le vendredi 6 novembre à 8 h 30, dans vos locaux, nous avons préparé",
     );
     // Vérification F : « à 10 h, en visio », jamais « à 10 h En visio ».
     const visio = await renderEmailTemplate("questionnaire-avant-audit", "fr", {
       lien: LIEN,
-      ...OURY,
+      ...EXEMPLE,
       lieuAudit: "En visio",
     });
     expect(texteVisible(visio.html)).toContain("à 8 h 30, en visio, nous avons préparé");
@@ -239,7 +239,7 @@ describe("les 7 e-mails du questionnaire avant audit", () => {
       VARIANTES[6]!.payload,
     );
     const t = texteVisible(col.html);
-    expect(t).toContain("Merci d'avoir répondu au questionnaire préparé pour OURY CRÉATION.");
+    expect(t).toContain("Merci d'avoir répondu au questionnaire préparé pour ENTREPRISE EXEMPLE.");
     expect(t).not.toMatch(/dirigeant|lit vos|lira/i);
     expect(col.html).not.toMatch(/class="[^"]*ax-cta/);
     expect(col.subject).toBe("Vos réponses sont bien arrivées");

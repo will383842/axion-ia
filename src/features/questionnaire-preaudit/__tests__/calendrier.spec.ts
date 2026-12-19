@@ -49,7 +49,7 @@ describe("planifierRelances", () => {
     ]);
   });
 
-  it("audit le 06/11 8 h 30 (Oury) : la 3e, à moins de 24 h, est avancée au 04/11 9 h 30", () => {
+  it("audit le 06/11 8 h 30 (client 1) : la 3e, à moins de 24 h, est avancée au 04/11 9 h 30", () => {
     const r = planifierRelances(new Date("2026-10-26T09:00:00Z"), new Date("2026-11-06T07:30:00Z"));
     expect(r.map((x) => iso(x.prevuLe))).toEqual([
       "2026-10-28T08:30:00.000Z",

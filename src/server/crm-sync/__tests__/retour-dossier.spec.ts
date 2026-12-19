@@ -59,7 +59,7 @@ vi.mock("@/server/crm-sync/lire-dossier", () => ({
   lireEntreeDossier: vi.fn(async () => ({
     entree: {
       clientId: "aaaaaaaa-1111-4111-8111-aaaaaaaaaaaa",
-      numero: "AXI-CLI-004",
+      numero: "AXI-CLI-999",
       raisonSociale: "Pharmacie Fictive",
       siren: null,
       adresseRue: null,

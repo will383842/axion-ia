@@ -10,7 +10,7 @@
  * numéro de téléphone (un champ de la personne).
  *
  * Ce qui REFUSE, en clair, sans rien supprimer :
- *   · la fiche d'Oury Création (AXI-CLI-004), intouchable ;
+ *   · la fiche d'un client protégé, intouchable ;
  *   · le contact de facturation (case cochée, ou adresse recopiée sur la fiche) : il porte les
  *     factures et les devis ; la dernière personne de la fiche ;
  *   · TOUTE clé étrangère qui vise la personne, lue dans le catalogue (`liensHorsPerimetre`) : seules
@@ -47,7 +47,7 @@ import {
   normaliserCode,
 } from "./suppression-jeton";
 
-/** La fiche d'Oury Création : aucune personne n'en est retirée d'ici, jamais. */
+/** La fiche d'un client protégé : aucune personne n'en est retirée d'ici, jamais. */
 export const FICHE_PROTEGEE = "AXI-CLI-004";
 
 export const MESSAGE_RETRAIT_BLOQUE =

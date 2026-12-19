@@ -73,7 +73,7 @@ function suivre(
   });
 }
 
-describe("scénario Oury : dirigeant reçu, 4 déclarés, 1 brouillon rapproché", () => {
+describe("scénario client 1 : dirigeant reçu, 4 déclarés, 1 brouillon rapproché", () => {
   const s = suivre({ reponses: [dirigeant()], brouillons: [brouillonCollab(CODES[0] as string)] });
   it("phrase d'en-tête", () => {
     expect(phraseEnTete(s)).toBe(

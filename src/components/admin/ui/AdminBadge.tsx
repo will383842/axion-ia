@@ -89,7 +89,7 @@ export function AdminBadge({
           {FORME_GLYPHE[forme]}
         </span>
       ) : null}
-      {/* 🔴 Vu en production le 2026-08-05 : « Client AXI-CLI-004créé ». Ce
+      {/* 🔴 Vu en production le 2026-08-05 : « Client AXI-CLI-999créé ». Ce
           conteneur est un flex : chaque nœud de texte devient un flex item
           anonyme, et les espaces à ses BORDS sont supprimés. Tout badge
           écrivant `Texte {valeur} suite` perdait donc ses deux espaces — le

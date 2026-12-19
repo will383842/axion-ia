@@ -10,7 +10,7 @@
  *     l'avancée des brouillons, et le super-administrateur peut lire le CONTENU d'un brouillon
  *     (action serveur tracée) ;
  *   · `QUESTIONNAIRE_SUIVI_NOTICE_VISIBLE` : ne commande QUE le texte d'information de la page
- *     (décision de Will : le texte reste éteint pour Oury alors que le suivi est allumé).
+ *     (décision de Will : le texte reste éteint pour client 1 alors que le suivi est allumé).
  *
  * Une ouverture n'est notée que par la page elle-même, APRÈS son chargement réel (balise
  * `balise-ouverture.ts`) : un scanner de messagerie qui télécharge le lien sans exécuter le

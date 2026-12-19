@@ -1,5 +1,5 @@
 // Onglet « Rendez-vous » : qui, quand, et la carte reste 30 minutes après la
-// fin (2026-09-27). La charge reprend la forme réelle du rendez-vous TELEOS.
+// fin (2026-09-27). La charge reprend la forme réelle du rendez-vous CLIENT_EXEMPLE.
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
@@ -20,7 +20,7 @@ const CHARGE = {
           "Quel est votre besoin (formation, 1 to 1, audit, implémentation, plateforme web ou tout autre question) ?",
         answer: "Audit et implémentation",
       },
-      { question: "Nom de l'entreprise", answer: "TELEOS" },
+      { question: "Nom de l'entreprise", answer: "ENTREPRISE EXEMPLE" },
       { question: "Numéro de téléphone", answer: "+33 6 00 00 00 00" },
     ],
   },
@@ -38,7 +38,7 @@ function ligne(id: string, debutIso: string, finIso: string, extra: Record<strin
     status: "scheduled",
     startTime: new Date(debutIso),
     endTime: new Date(finIso),
-    inviteeName: "Philippe Legrand",
+    inviteeName: "Jean Exemple",
     inviteeEmail: "client@example.com",
     inviteePhone: null,
     location: "https://calendly.com/events/x/google_meet",
@@ -52,7 +52,7 @@ function ligne(id: string, debutIso: string, finIso: string, extra: Record<strin
 describe("ce que la carte lit dans le formulaire Calendly", () => {
   it("sépare l'entreprise du besoin, et écarte le téléphone", () => {
     const { entreprise, besoin } = entrepriseEtBesoin(reponsesFormulaire(CHARGE));
-    expect(entreprise).toBe("TELEOS");
+    expect(entreprise).toBe("ENTREPRISE EXEMPLE");
     expect(besoin.map((b) => b.reponse)).toEqual(["Audit et implémentation"]);
   });
 
@@ -85,8 +85,8 @@ describe("listRendezVousAVenir", () => {
 
     const [r] = await listRendezVousAVenir({ maintenant: new Date("2026-09-27T10:00:00Z") });
 
-    expect(r?.contactName).toBe("Philippe Legrand");
-    expect(r?.entreprise).toBe("TELEOS");
+    expect(r?.contactName).toBe("Jean Exemple");
+    expect(r?.entreprise).toBe("ENTREPRISE EXEMPLE");
     expect(r?.autresInvites).toEqual(["collegue@example.com"]);
     expect(r?.lienVisio).toBe("/api/admin/appels/evt_1/visio");
     expect(r?.enCours).toBe(false);

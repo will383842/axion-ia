@@ -290,7 +290,7 @@ describe("refus : la personne est liée à ce qu'on ne doit pas perdre", () => {
     await refuse("dernière personne de la fiche");
   });
 
-  it(`fiche ${FICHE_PROTEGEE} (Oury Création) : jamais`, async () => {
+  it(`fiche ${FICHE_PROTEGEE} (Entreprise Exemple) : jamais`, async () => {
     e.contact!.numero = FICHE_PROTEGEE;
     await refuse(`fiche ${FICHE_PROTEGEE} protégée`);
   });

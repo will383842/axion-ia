@@ -64,7 +64,7 @@ describe("message du questionnaire avant audit", () => {
         category: "QUESTIONNAIRE_PREAUDIT_REPONSE",
         payload: {
           evenement: "reponse",
-          societe: "OURY CRÉATION",
+          societe: "ENTREPRISE EXEMPLE",
           qui: "Flora P.",
           parcours: "collaborateur",
           recues: 3,
@@ -78,7 +78,7 @@ describe("message du questionnaire avant audit", () => {
     );
     expect(text).toContain("QUESTIONNAIRE AUDIT");
     expect(text).toContain("réponse reçue");
-    expect(text).toContain("OURY CRÉATION");
+    expect(text).toContain("ENTREPRISE EXEMPLE");
     expect(text).toContain("Flora P\\. \\(collaborateur\\)");
     expect(text).toContain("3 reçues sur 7 attendues \\(dirigeant : pas encore\\)");
     expect(text).toContain("mer\\. 4 nov\\. à 9 h 30");
