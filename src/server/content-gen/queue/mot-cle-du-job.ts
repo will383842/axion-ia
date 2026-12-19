@@ -6,7 +6,7 @@
  * seule trace qui reste dans la sortie finale : `contexteGeneration` n'existe que dans le brouillon.
  * Module PUR ; aucun seuil ici, l'appelant garde sa sévérité.
  */
-import { contexteDuBrouillon } from "./reprise-et-budget";
+import { contexteDuBrouillon } from "./contexte-brouillon";
 
 /**
  * Types dont la sortie porte un VRAI mot-clé. Ailleurs `output.primaryKeyword` est le titre imposé
