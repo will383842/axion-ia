@@ -296,7 +296,11 @@ describe("acceptation", () => {
     const r = await deciderAvenantPage(base);
     expect(r).toEqual({ ok: true, statut: "accepte" });
     const appel = m.prisma.teamPageAvenant.updateMany.mock.calls[0]![0];
-    expect(appel.where).toEqual({ id: "avenant-1", statut: "propose" });
+    expect(appel.where).toEqual({
+      id: "avenant-1",
+      statut: "propose",
+      version: "demandes-page-v1",
+    });
     expect(appel.data.statut).toBe("accepte");
     const preuve = appel.data.preuve;
     expect(preuve).toMatchObject({
