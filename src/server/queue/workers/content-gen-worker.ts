@@ -197,6 +197,7 @@ import {
 } from "@/server/content-gen/keyword-selector";
 // B.6 P1.5 P0-4 — Assignment hero image depuis image-bank (read-only).
 import { selectHeroImage } from "@/server/content-gen/images/select-hero-image";
+import { altImagePourLocale } from "@/lib/image-alt-fr";
 import { altImageDescriptif } from "@/server/content-gen/chaine/branchement/alt-image-io";
 // B.7 P1.5 P0-6 — Outline SimHash dedup (couche A.3 post-IA).
 import { checkOutlineDedup } from "@/server/content-gen/quality/dedup-guard";
@@ -1690,13 +1691,18 @@ async function processJobInterne(
             ...(dbJob.anchorRegionSlug ? { anchorRegionSlug: dbJob.anchorRegionSlug } : {}),
           });
     // Lot 10D : alt descriptif en français (éteint par défaut ; repli sur l'alt du fournisseur).
+    // F122 : actif PAR DÉFAUT quand l'alt du fournisseur est en anglais ; repli français sinon.
     const heroAlt = hero
-      ? await altImageDescriptif({
-          altActuel: hero.alt,
-          ...(output.title ? { titre: output.title } : {}),
-          jobId: contentGenJobId,
-          contentType,
-        })
+      ? altImagePourLocale(
+          await altImageDescriptif({
+            altActuel: hero.alt,
+            ...(output.title ? { titre: output.title } : {}),
+            jobId: contentGenJobId,
+            contentType,
+          }),
+          output.title || hero.alt,
+          "fr",
+        )
       : null;
     if (hero) {
       await logStep(contentGenJobId, "hero_image_assigned", `Hero image (${hero.source})`, {
@@ -1708,7 +1714,7 @@ async function processJobInterne(
       await logStep(
         contentGenJobId,
         "hero_image_pending",
-        "Pas de photo (charte v3.4) — Article.featuredImage reste vide, la page affiche l'illustration de sa rubrique",
+        "Pas de photo (aucune photo pertinente, ou photos coupées) — Article.featuredImage reste vide, la page affiche l'illustration de sa rubrique",
         { vertical: campaignSectorForHero ?? null },
       );
     }
@@ -2131,12 +2137,16 @@ async function processJobInterne(
     // poids. Une anomalie envoie en relecture avec le motif (libellé + détail de la barrière, donc
     // journal et file de relecture) ; jamais de refus. Seulement quand une hero était attendue
     // (mot-clé de recherche d'image), jamais sur les contenus déjà en ligne.
-    // Plus de photo posée par le générateur (charte v3.4) : l'absence d'image n'est plus un défaut.
-    // Si une hero existe quand même (circuit de retour arrière), elle est contrôlée.
+    // F122 : une photo Unsplash créditée est admise ; sans crédit, barrière. L'absence de photo
+    // n'est pas un défaut (illustration de rubrique).
     if (controleImageHeroActif() && hero) {
       try {
         const barriereImage = barriereImageHero(
-          await controlerImageHero({ image: hero?.url ?? null, origine: SITE_URL }),
+          await controlerImageHero({
+            image: hero?.url ?? null,
+            origine: SITE_URL,
+            credit: { nom: hero?.photographerName ?? null, url: hero?.photographerUrl ?? null },
+          }),
         );
         if (barriereImage) barrieresRelecture.push(barriereImage);
       } catch (e) {

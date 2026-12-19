@@ -55,7 +55,7 @@ test.describe.serial("@apporteur parcours 27 — demandes depuis la page d'un co
   let interrupteursAvant: Record<string, unknown> = {}; // l'état d'avant la tranche, remis dans afterAll
 
   test.beforeAll(async ({ browser }) => {
-    test.setTimeout(180_000); // l'attente de 31 s du cache des interrupteurs dépasse le délai par défaut d'un crochet
+    test.setTimeout(240_000); // au-dessus des 180 s de `loginAsAdmin` ; attend aussi 31 s le cache des interrupteurs
     await viderLimites();
     interrupteursAvant = lireInterrupteurs(Object.keys(PARCOURS_ALLUME));
     c = creerCollab({ court: "demandes-a" });
