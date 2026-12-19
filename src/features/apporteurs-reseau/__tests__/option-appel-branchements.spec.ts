@@ -33,6 +33,7 @@ vi.mock("../file-attente", () => ({ fenetreOuverteParUnAutre: async () => false 
 import { refusBienRecu, MESSAGE_DEJA_ATTRIBUEE } from "../reponse-presentation";
 import { entrepriseLibre } from "@/server/equipe/demandes/entreprise-libre";
 import { prendreEnChargeDansTx } from "../prise-en-charge-societe";
+import { finReservation } from "../regle-attribution";
 
 beforeEach(() => {
   etat.option = false;
@@ -93,6 +94,45 @@ describe("prendreEnChargeDansTx", () => {
     );
     expect(r).toEqual({ ok: false, motif: "occupee" });
     expect(ecrit).toEqual([]);
+  });
+  it("deux heures : les contrôles lisent `maintenant`, l'écriture porte `enregistreeAt`", async () => {
+    const maintenant = new Date("2026-12-10T10:00:00Z");
+    const declaree = new Date("2026-12-01T09:00:00Z");
+    const lu: unknown[] = [];
+    const data: Array<Record<string, unknown>> = [];
+    const base = tx([]);
+    const t = {
+      ...base,
+      declarationEnAttente: {
+        findMany: async (a: unknown) => {
+          lu.push(a);
+          return [];
+        },
+      },
+      priseEnChargeSociete: {
+        ...base.priseEnChargeSociete,
+        create: async (a: { data: Record<string, unknown> }) => {
+          data.push(a.data);
+          return { id: "x" };
+        },
+      },
+    };
+    const r = await prendreEnChargeDansTx(t as never, "552100554", null, "p", null, maintenant, {
+      enregistreeAt: declaree,
+    });
+    expect(r).toEqual({ ok: true, id: "x" });
+    // Occupation et délai du premier rang : l'heure du contrôle.
+    expect(etat.appels[0]).toMatchObject({ maintenant });
+    expect(JSON.stringify(lu[0])).toContain(maintenant.toISOString());
+    expect(JSON.stringify(lu[0])).not.toContain(declaree.toISOString());
+    // Écriture : l'heure déclarée, et la fin de réservation en découle.
+    expect(data[0]!["enregistreeAt"]).toEqual(declaree);
+    expect(data[0]!["reserveeJusquAt"]).toEqual(finReservation(declaree));
+    expect(data[0]!["reserveeJusquAt"]).not.toEqual(finReservation(maintenant));
+    // Sans `enregistreeAt` : les deux heures se confondent, comme avant.
+    data.length = 0;
+    await prendreEnChargeDansTx(t as never, "552100554", null, "p", null, maintenant);
+    expect(data[0]!["enregistreeAt"]).toEqual(maintenant);
   });
   it("transmet la demande à ignorer", async () => {
     await prendreEnChargeDansTx(tx([]) as never, "552100554", null, "p", null, new Date(), {

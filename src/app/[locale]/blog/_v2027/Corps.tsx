@@ -29,6 +29,7 @@ import {
   hrefArticle,
   libelleRubrique,
   pastillesRubriques,
+  photoDeCarte,
   teinteDe,
   type CarteArticle2027,
 } from "./commun";
@@ -47,7 +48,18 @@ export function carteDepuisVue(v: {
   updatedAt: string | null;
   readingTime: string;
   categorySlug: string | null;
+  featuredImage?: string | null;
+  featuredImageAlt?: string | null;
+  photographerName?: string | null;
+  photographerUrl?: string | null;
 }): CarteArticle2027 {
+  const photo = photoDeCarte(
+    v.featuredImage,
+    v.featuredImageAlt,
+    v.title,
+    v.photographerName,
+    v.photographerUrl,
+  );
   return {
     slug: v.slug,
     titre: v.title,
@@ -57,6 +69,7 @@ export function carteDepuisVue(v: {
     lecture: v.readingTime,
     categorySlug: v.categorySlug,
     route: "blog",
+    ...(photo ? { photo } : {}),
   };
 }
 

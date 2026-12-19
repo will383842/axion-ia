@@ -9,6 +9,8 @@ import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
+import { UnsplashCredit } from "@/components/media/UnsplashCredit";
+import { estUrlPhotoUnsplash, photoAffichable } from "@/lib/images/photo-unsplash";
 import { prisma } from "@/lib/prisma";
 import { ensureArticleMetaDescription, SITE_URL } from "@/lib/seo";
 import { buildNewsArticleJsonLd } from "@/lib/seo-content-gen-factories";
@@ -164,8 +166,18 @@ export async function CorpsActualite2027({ t, slug }: { t: TraductionActualite; 
     loadPeopleAlsoAsk(slug, "fr"),
   ]);
 
-  const photo = article.featuredImage ?? urlIllustrationArticle(article.category?.slug);
-  const altPhoto = article.featuredImage
+  // F122 : une photo Unsplash sans crédit complet n'est pas montrée (illustration de rubrique).
+  const photoOk =
+    !!article.featuredImage &&
+    (!estUrlPhotoUnsplash(article.featuredImage) ||
+      photoAffichable(article.featuredImage, {
+        nom: article.featuredImagePhotographerName,
+        url: article.featuredImagePhotographerUrl,
+      }));
+  const photo = photoOk
+    ? (article.featuredImage as string)
+    : urlIllustrationArticle(article.category?.slug);
+  const altPhoto = photoOk
     ? (altFrOuNull(article.featuredImageAltFr, t.title) ?? t.title)
     : altIllustrationParCategorie(article.category?.slug);
   const lead = chapo(t.excerpt, t.bodyText ?? t.body);
@@ -258,19 +270,29 @@ export async function CorpsActualite2027({ t, slug }: { t: TraductionActualite; 
                 prioritaire
                 tailles="(min-width: 1024px) 900px, 100vw"
               />
-              {article.featuredImage && article.featuredImagePhotographerName ? (
+              {photoOk && article.featuredImagePhotographerName ? (
                 <figcaption>
-                  Photo :{" "}
-                  {article.featuredImagePhotographerUrl ? (
-                    <a
-                      href={article.featuredImagePhotographerUrl}
-                      rel="noopener noreferrer"
-                      target="_blank"
-                    >
-                      {article.featuredImagePhotographerName}
-                    </a>
+                  {estUrlPhotoUnsplash(article.featuredImage) ? (
+                    // Condition Unsplash : « Photo : Nom sur Unsplash », deux liens.
+                    <UnsplashCredit
+                      photographerName={article.featuredImagePhotographerName}
+                      photographerUrl={article.featuredImagePhotographerUrl}
+                    />
                   ) : (
-                    article.featuredImagePhotographerName
+                    <>
+                      Photo :{" "}
+                      {article.featuredImagePhotographerUrl ? (
+                        <a
+                          href={article.featuredImagePhotographerUrl}
+                          rel="noopener noreferrer"
+                          target="_blank"
+                        >
+                          {article.featuredImagePhotographerName}
+                        </a>
+                      ) : (
+                        article.featuredImagePhotographerName
+                      )}
+                    </>
                   )}
                 </figcaption>
               ) : null}

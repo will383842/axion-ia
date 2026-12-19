@@ -95,10 +95,11 @@ describe("controlerImageHero", () => {
     expect(r.motifs).toEqual(["hors-charte"]);
   });
 
-  it("anti-SSRF : hôte tiers jamais lu (Unsplash, IP interne, proto-relatif, javascript:)", async () => {
+  it("anti-SSRF : hôte tiers jamais lu (autre banque, Unsplash non https, IP interne, proto-relatif, javascript:)", async () => {
     const lire = lecture({ octets: await png(1200, 675) });
     for (const image of [
-      "https://images.unsplash.com/photo-1?w=1080",
+      "https://images.pexels.com/photos/1/x.jpg",
+      "https://images.unsplash.com.evil.test/photo-1?w=1080",
       "http://169.254.169.254/latest/meta-data",
       "http://localhost:3000/x.png",
       "https://axion-ia.com.evil.test/x.png",
@@ -152,16 +153,90 @@ describe("helpers", () => {
 });
 
 describe("image d'un autre site", () => {
-  it("Unsplash : image hors charte, barrière bloquante (relecture) — charte v3.4", async () => {
-    const r = await controlerImageHero({
-      image: "https://images.unsplash.com/photo-1?w=1080",
+  const PHOTO = "https://images.unsplash.com/photo-1523?ixid=1&w=1080&auto=format";
+  const CREDIT = { nom: "Jane Doe", url: "https://unsplash.com/@jane?utm_source=axion-ia" };
+  async function jpeg(l: number, h: number): Promise<Uint8Array> {
+    return new Uint8Array(
+      await sharp({ create: { width: l, height: h, channels: 3, background: "#b23f16" } })
+        .jpeg({ quality: 60 })
+        .toBuffer(),
+    );
+  }
+
+  it("F122 : photo Unsplash https avec nom ET lien du photographe : admise, sans relecture", async () => {
+    const lire = lecture({ octets: await jpeg(1200, 800), typeMime: "image/jpeg" });
+    const r = await controlerImageHero({ image: PHOTO, origine: ORIGINE, credit: CREDIT, lire });
+    expect(r.motifs).toEqual([]);
+    expect(barriereImageHero(r)).toBeNull();
+    // Lue à la largeur où elle est servie (1200), type, taille et poids contrôlés comme le reste.
+    const appelLecture = lire.mock.calls[0] as unknown as [string, number, number];
+    const lue = new URL(appelLecture[0]);
+    expect(lue.hostname).toBe("images.unsplash.com");
+    expect(lue.searchParams.get("w")).toBe("1200");
+    expect(lue.searchParams.get("auto")).toBeNull();
+    expect(appelLecture[1]).toBe(300 * 1024);
+  });
+
+  it("F122 : photo Unsplash SANS crédit (ou crédit incomplet) : barrière, jamais lue", async () => {
+    const lire = lecture({ octets: await jpeg(1200, 800), typeMime: "image/jpeg" });
+    for (const credit of [
+      undefined,
+      null,
+      { nom: "", url: CREDIT.url },
+      { nom: "Jane Doe", url: null },
+      { nom: "Jane Doe", url: "https://evil.test/@jane" },
+    ]) {
+      const r = await controlerImageHero({ image: PHOTO, origine: ORIGINE, credit, lire });
+      expect(r.motifs).toEqual(["credit-absent"]);
+      expect(barriereImageHero(r)?.libelle).toContain("crédit obligatoire");
+    }
+    expect(lire).not.toHaveBeenCalled();
+  });
+
+  it("F122 : photo Unsplash créditée mais trop petite, trop lourde, de mauvais type : toujours refusée", async () => {
+    const petite = await controlerImageHero({
+      image: PHOTO,
       origine: ORIGINE,
+      credit: CREDIT,
+      lire: lecture({ octets: await jpeg(1000, 700), typeMime: "image/jpeg" }),
     });
+    expect(petite.motifs).toEqual(["trop-petite"]);
+    const lourde = await controlerImageHero({
+      image: PHOTO,
+      origine: ORIGINE,
+      credit: CREDIT,
+      lire: lecture({
+        octets: new Uint8Array(300 * 1024 + 1),
+        depasse: true,
+        typeMime: "image/jpeg",
+      }),
+    });
+    expect(lourde.motifs).toEqual(["trop-lourde"]);
+    const webp = await controlerImageHero({
+      image: PHOTO,
+      origine: ORIGINE,
+      credit: CREDIT,
+      lire: lecture({ octets: await jpeg(1200, 800), typeMime: "image/webp" }),
+    });
+    expect(webp.motifs).toContain("type-non-admis");
+  });
+
+  it("F122 : redirection d'une photo Unsplash vers un autre hôte : refusée", async () => {
+    const lire = lecture({ octets: await jpeg(1200, 800), urlFinale: "https://evil.test/x.jpg" });
+    const r = await controlerImageHero({ image: PHOTO, origine: ORIGINE, credit: CREDIT, lire });
     expect(r.motifs).toContain("hote-non-autorise");
-    expect(r.motifs).toContain("hors-charte");
-    const barriere = barriereImageHero(r);
-    expect(barriere?.code).toBe("image-hero");
-    expect(barriere?.libelle).toContain("hors charte");
+  });
+
+  it("F122 : tout autre hôte extérieur reste refusé, même avec un crédit", async () => {
+    const lire = lecture({ octets: await jpeg(1200, 800), typeMime: "image/jpeg" });
+    const r = await controlerImageHero({
+      image: "https://images.pexels.com/photos/1/x.jpg",
+      origine: ORIGINE,
+      credit: CREDIT,
+      lire,
+    });
+    expect(r.motifs).toEqual(["hote-non-autorise", "hors-charte"]);
+    expect(lire).not.toHaveBeenCalled();
   });
 
   it("l'illustration de rubrique du site est dans la charte (4:3 et 1:1 aussi)", async () => {
