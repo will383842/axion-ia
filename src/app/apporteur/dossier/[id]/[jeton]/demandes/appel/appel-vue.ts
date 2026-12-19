@@ -155,6 +155,10 @@ export function vueCarteAppel(appel: AppelEspace, maintenant: Date, peutAgir: bo
           essai: peutAgir && (!essai || premierApres),
           message: peutAgir && essai && messageAt === null,
         },
+        delai: {
+          jusqua: quand(appel.fin, maintenant),
+          dans: dureeCourte(Math.ceil((appel.fin.getTime() - m) / 60_000)),
+        },
         fin: heureOuJour(appel.fin, maintenant),
         finInitiale: finInitiale ? heureOuJour(finInitiale, maintenant) : null,
         essai: !essai

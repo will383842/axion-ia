@@ -1,6 +1,17 @@
 // Textes de la carte « appel réel ». Peu de mots, aucune formule de pression : « vous pouvez », jamais de sanction.
 // « Axion-IA.com » écrit en entier. Lus par le propriétaire avant mise en ligne.
 
+const TROP_TARD_COURT = "Trop tard : l'heure est passée.";
+
+/** Textes de l'îlot client (`IlotAppel.tsx`) : séparés pour que seul ce petit objet entre dans le paquet client. */
+export const TEXTES_ILOT = {
+  dans: "dans ",
+  tropTard: TROP_TARD_COURT,
+  heurePassee:
+    "L'heure est passée. Vous pouvez quand même envoyer ces informations à Axion-IA.com.",
+  horsLigne: "Pas de connexion. Rien n'a été envoyé. Réessayez.",
+} as const;
+
 export const TEXTES_APPEL = {
   titre: (jour: string, heure: string) => `Demande reçue le ${jour} à ${heure}`,
   test: "Demande d'essai. Aucun client réel.",
@@ -32,10 +43,13 @@ export const TEXTES_APPEL = {
   contactFiche:
     "C'est noté. Axion-IA.com complète la fiche de l'entreprise. Rien à faire de votre côté.",
   contactATrancher: "C'est noté. Axion-IA.com regarde cette demande et vous répond.",
+  uneErreurDebut: "Une erreur ?",
+  ecrivezNous: "Écrivez-nous.",
   uneErreur: "Une erreur ? Écrivez-nous.",
 
   tropTard: "Trop tard : l'heure est passée. Axion-IA.com appelle le client.",
   tropTardAutres: "Cela ne change rien pour vos autres demandes.",
+  tropTardPriseDebut: "Vous avez parlé au client ?",
   tropTardPrise: "Vous avez parlé au client ? Écrivez-nous.",
   repriseEquipe: "Axion-IA.com s'occupe de cette demande.",
   dejaPrise: "Cette demande est déjà prise.",
@@ -71,5 +85,64 @@ export const TEXTES_APPEL = {
     emprunt: "Action impossible depuis cette vue.",
     indisponible: "Cela n'a pas été enregistré. Réessayez dans un instant.",
     conflit: "Axion-IA.com regarde cette demande et vous répond.",
+  },
+
+  formulaires: {
+    commun: {
+      quand: "Quand ?",
+      instant: "À l'instant",
+      autreMoment: "À un autre moment",
+      dateHeure: "Date et heure",
+      detail: "Ajouter un détail",
+      enCours: "Un instant…",
+    },
+    essai: {
+      titre: "J'ai essayé, pas de réponse",
+      comment: "Comment ?",
+      moyens: [
+        ["telephone", "Par téléphone"],
+        ["sms", "Par SMS"],
+        ["email", "Par e-mail"],
+        ["numero_faux", "Le numéro est faux"],
+      ],
+      envoyer: "Noter mon essai",
+    },
+    contact: {
+      titre: "J'ai parlé au client",
+      comment: "Comment ?",
+      moyens: [
+        ["telephone", "Au téléphone"],
+        ["visio", "En visio"],
+        ["presence", "En personne"],
+        ["ecrit", "Il m'a répondu par écrit"],
+      ],
+      avecQui: "Avec qui ?",
+      souhait: "Que souhaite le client ?",
+      souhaits: [
+        ["rdv", "Un rendez-vous avec Axion-IA.com"],
+        ["rappel", "Être rappelé"],
+        ["documentation", "Recevoir de la documentation"],
+        ["ne_plus_contacter", "Ne plus être contacté"],
+      ],
+      rien: "Rien pour l'instant",
+      riens: [
+        ["rien:budget", "Pas le budget"],
+        ["rien:moment", "Pas le moment"],
+        ["rien:equipe", "Déjà équipé"],
+        ["rien:interet", "Pas intéressé"],
+        ["rien:autre", "Autre raison"],
+      ],
+      datePrevue: "Date prévue",
+      note: "Note",
+      noteLimite: 500,
+      certifie: "Je certifie que cet échange a eu lieu.",
+      envoyer: "Enregistrer",
+    },
+    message: {
+      titre: "Écrire au client",
+      phrase:
+        "Axion-IA.com lui envoie un court message pour dire que vous avez cherché à le joindre.",
+      envoyer: "Envoyer le message",
+    },
   },
 } as const;

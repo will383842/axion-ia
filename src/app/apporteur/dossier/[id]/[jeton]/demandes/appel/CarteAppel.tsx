@@ -3,6 +3,7 @@
 // Un seul bouton plein par carte : la carte place gestePrendre OU gesteContact ; le reste est en liens de 48 px.
 import type { ReactNode } from "react";
 
+import { FocusBandeau } from "./IlotAppel";
 import { bandeauResultat, jourEtHeure, vueCarteAppel, type VueAppel } from "./appel-vue";
 import type { AppelEspace, ResultatCarte } from "./contrat-appel";
 import { TEXTES_APPEL as T } from "./textes-appel";
@@ -41,6 +42,42 @@ function Coordonnees({ v }: { v: VueAppel }) {
   );
 }
 
+/** « Jusqu'à … / dans … » : texte statique, jamais annoncé (seul le passage à « Trop tard » l'est). */
+function Delai({ v }: { v: VueAppel }) {
+  if (!v.delai) return null;
+  return (
+    <p className="bg-sand rounded-2xl p-4 text-[22px] leading-tight font-extrabold">
+      {T.delaiJusqua(v.delai.jusqua)}
+      <span className="block text-[18px] font-bold">{T.delaiDans(v.delai.dans)}</span>
+    </p>
+  );
+}
+
+/** « Écrivez-nous » : vrai lien de 48 px si `href` est fourni, sinon texte simple. */
+function PhraseEcrire({
+  debut,
+  lien,
+  className,
+}: {
+  debut: string;
+  lien?: string | undefined;
+  className?: string;
+}) {
+  if (!lien) return <p className={className}>{`${debut} ${T.ecrivezNous}`}</p>;
+  return (
+    <p className={className}>
+      {debut}
+      <br />
+      <a
+        href={lien}
+        className={`text-terracotta-deep inline-flex min-h-[48px] items-center font-bold underline underline-offset-4 ${FOCUS}`}
+      >
+        {T.ecrivezNous}
+      </a>
+    </p>
+  );
+}
+
 function Secondaire({ children }: { children: ReactNode }) {
   return (
     <div data-lien-secondaire="" className="flex min-h-[48px] items-center text-[18px]">
@@ -60,6 +97,7 @@ export function CarteAppel({
   gesteContact,
   gesteEssai,
   gesteMessage,
+  lienEcrire,
 }: {
   appel: AppelEspace;
   creeAt: Date;
@@ -72,6 +110,8 @@ export function CarteAppel({
   gesteContact?: ReactNode;
   gesteEssai?: ReactNode;
   gesteMessage?: ReactNode;
+  /** Adresse du lien « Écrivez-nous ». Sans elle : texte simple. */
+  lienEcrire?: string | undefined;
 }) {
   const v = vueCarteAppel(appel, maintenant, peutAgir);
   const bandeau = bandeauResultat(resultat, v);
@@ -99,6 +139,7 @@ export function CarteAppel({
           {bandeau.texte}
         </p>
       ) : null}
+      {bandeau ? <FocusBandeau cible={`resultat-demande-${demandeId}`} /> : null}
 
       {v.test ? <p className="border-border rounded-xl border-2 p-3 font-bold">{T.test}</p> : null}
 
@@ -122,21 +163,14 @@ export function CarteAppel({
           ) : (
             <p>{T.faitsAbsents}</p>
           )}
-          {v.delai ? (
-            <p
-              aria-live="polite"
-              className="bg-sand rounded-2xl p-4 text-[22px] leading-tight font-extrabold"
-            >
-              {T.delaiJusqua(v.delai.jusqua)}
-              <span className="block text-[18px] font-bold">{T.delaiDans(v.delai.dans)}</span>
-            </p>
-          ) : null}
+          <Delai v={v} />
           <p className="text-fg-soft">{T.sansReponse}</p>
         </>
       ) : null}
 
       {v.etat === "pris" || v.etat === "essai" ? (
         <>
+          <Delai v={v} />
           <Coordonnees v={v} />
           {v.etat === "pris" && v.fin ? (
             <p className="text-fg font-bold">{T.prisLigne(v.fin)}</p>
@@ -189,7 +223,7 @@ export function CarteAppel({
                 ? T.contactFiche
                 : T.contactATrancher}
           </p>
-          <p className="text-fg-soft">{T.uneErreur}</p>
+          <PhraseEcrire debut={T.uneErreurDebut} lien={lienEcrire} className="text-fg-soft" />
         </>
       ) : null}
 
@@ -197,7 +231,7 @@ export function CarteAppel({
         <>
           <p className="text-fg font-bold">{T.tropTard}</p>
           <p className="text-fg-soft">{T.tropTardAutres}</p>
-          {v.avaitEtePris ? <p>{T.tropTardPrise}</p> : null}
+          {v.avaitEtePris ? <PhraseEcrire debut={T.tropTardPriseDebut} lien={lienEcrire} /> : null}
         </>
       ) : null}
       {v.etat === "reprise_equipe" || v.etat === "inconnu" ? (
