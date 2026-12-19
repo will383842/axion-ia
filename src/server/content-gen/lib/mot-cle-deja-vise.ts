@@ -15,6 +15,8 @@
 import { Prisma } from "../../../../prisma/generated/client";
 import { prisma } from "@/lib/prisma";
 import { normaliserRequete } from "../strategie/carte-requetes";
+import { prefixeReservation } from "../porte-qualite/contexte-reel";
+import { relectureExigeeParOrigine } from "../quality/relecture-obligatoire";
 
 const STATUTS_VISANT_UN_MOT_CLE = [
   "queued",
@@ -64,7 +66,8 @@ interface LigneJob {
 }
 
 interface InstantaneLu {
-  readonly intentions: ReadonlySet<string>;
+  /** Requête normalisée → source de la réservation (`porte:<jobId>` quand elle appartient à un job). */
+  readonly intentions: ReadonlyMap<string, string | null>;
   readonly jobs: ReadonlyArray<{
     readonly id: string;
     readonly requete: string | null;
@@ -91,14 +94,17 @@ export function noterMotCleAttribue(terme: string, jobId?: string): void {
 }
 
 async function lire(): Promise<InstantaneLu> {
-  const intentions = new Set<string>();
+  const intentions = new Map<string, string | null>();
   const lignes = await prisma.contentIntention.findMany({
     where: { etat: { not: "libre" } },
-    select: { requeteNormalisee: true },
+    select: { requeteNormalisee: true, source: true },
     orderBy: { requeteNormalisee: "asc" },
     take: LIMITE_INTENTIONS,
   });
-  for (const i of lignes) if (i.requeteNormalisee) intentions.add(i.requeteNormalisee);
+  for (const i of lignes) {
+    if (!i.requeteNormalisee) continue;
+    intentions.set(i.requeteNormalisee, i.source ?? null);
+  }
   // `status` est comparé à un tableau typé de l'énumération : pas de cast de la colonne,
   // donc l'index sur status reste utilisable.
   const jobsLus = await prisma.$queryRaw<readonly LigneJob[]>(Prisma.sql`
@@ -153,7 +159,13 @@ export async function chargerMotsClesDejaVises(jobIdExclu?: string): Promise<Mot
   }
   const maintenant = Date.now();
   attribues = attribues.filter((a) => a.expire > maintenant);
-  const requetes = new Set<string>(cache?.intentions ?? []);
+  const requetes = new Set<string>();
+  // Une intention réservée par le job courant (`porte:<jobId>`) n'est pas « un autre contenu ».
+  const sourceCourante = jobIdExclu ? prefixeReservation(jobIdExclu) : null;
+  for (const [requete, source] of cache?.intentions ?? []) {
+    if (sourceCourante && source === sourceCourante) continue;
+    requetes.add(requete);
+  }
   const titres: TitreVise[] = [];
   for (const j of cache?.jobs ?? []) {
     if (jobIdExclu && j.id === jobIdExclu) continue;
@@ -190,4 +202,32 @@ export function motCleDejaVise(terme: string, vises: MotsClesDejaVises): boolean
     (t) =>
       t.normalise === n || (mots.length >= MOTS_MIN_VOIE_TITRE && mots.every((m) => t.mots.has(m))),
   );
+}
+
+const TYPES_ARRET_MOT_CLE_SAISI = new Set(["blog_article", "blog_from_keywords", "guide_pilier"]);
+
+/**
+ * Faut-il arrêter ce job avant l'appel IA parce que son mot-clé SAISI À LA MAIN est déjà visé ?
+ * Comparaison exacte après normalisation (jamais avec les titres : trop de faux refus).
+ * Ne s'applique PAS : hors des trois types ci-dessus, aux régénérations (`refreshArticleId`),
+ * au plan éditorial (`plan365`, qui porte sa propre intention), aux reprises de brouillon et aux
+ * régénérations qualité du même job, ni aux mots-clés attribués par la rotation (absents du
+ * `inputPayload`). Lecture partielle (`complet` faux) : on laisse passer.
+ */
+export function motCleSaisiDejaVise(entree: {
+  readonly contentType: string;
+  readonly inputPayload: Record<string, unknown>;
+  readonly reprise: boolean;
+  readonly vises: MotsClesDejaVises;
+}): string | null {
+  const { contentType, inputPayload, reprise, vises } = entree;
+  if (reprise || !vises.complet) return null;
+  if (!TYPES_ARRET_MOT_CLE_SAISI.has(contentType)) return null;
+  if (typeof inputPayload["refreshArticleId"] === "string") return null;
+  if (relectureExigeeParOrigine(inputPayload)) return null;
+  const saisi = inputPayload["primaryKeyword"];
+  if (typeof saisi !== "string") return null;
+  const n = normaliserRequete(saisi);
+  if (!n) return null;
+  return vises.requetes.has(n) ? saisi.trim() : null;
 }

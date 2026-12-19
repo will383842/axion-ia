@@ -141,3 +141,61 @@ describe("cache 60 s", () => {
     expect(mocks.queryRaw).toHaveBeenCalledTimes(1);
   });
 });
+
+import { motCleSaisiDejaVise } from "../mot-cle-deja-vise";
+
+describe("motCleSaisiDejaVise (arrêt avant génération)", () => {
+  const vises = (...requetes: string[]) => ({
+    requetes: new Set(requetes),
+    titres: [],
+    complet: true,
+  });
+  const base = {
+    contentType: "blog_article",
+    inputPayload: { primaryKeyword: "Audit IA RGPD" } as Record<string, unknown>,
+    reprise: false,
+  };
+
+  it("arrête un mot-clé saisi identique après normalisation", () => {
+    expect(motCleSaisiDejaVise({ ...base, vises: vises("audit ia rgpd") })).toBe("Audit IA RGPD");
+  });
+
+  it("ne bloque pas un mot-clé différent, ni sur un simple titre", () => {
+    expect(motCleSaisiDejaVise({ ...base, vises: vises("formation ia") })).toBeNull();
+    const titres = [{ normalise: "audit ia rgpd cabinet", mots: new Set(["audit", "ia", "rgpd"]) }];
+    expect(
+      motCleSaisiDejaVise({
+        ...base,
+        vises: { requetes: new Set<string>(), titres, complet: true },
+      }),
+    ).toBeNull();
+  });
+
+  it.each([
+    ["régénération", { ...base, inputPayload: { ...base.inputPayload, refreshArticleId: "a1" } }],
+    ["plan éditorial", { ...base, inputPayload: { ...base.inputPayload, plan365: { jour: 1 } } }],
+    ["reprise du même job", { ...base, reprise: true }],
+    ["type hors périmètre", { ...base, contentType: "blog_from_rss" }],
+    ["mot-clé de la rotation (absent du payload)", { ...base, inputPayload: {} }],
+  ])("n'applique pas l'arrêt : %s", (_nom, entree) => {
+    expect(motCleSaisiDejaVise({ ...entree, vises: vises("audit ia rgpd") })).toBeNull();
+  });
+
+  it("lecture partielle : laisse passer", () => {
+    expect(
+      motCleSaisiDejaVise({
+        ...base,
+        vises: { requetes: new Set(["audit ia rgpd"]), titres: [], complet: false },
+      }),
+    ).toBeNull();
+  });
+
+  it("le job ne se bloque pas lui-même (job, intention réservée, relance)", async () => {
+    mocks.findMany.mockResolvedValue([{ requeteNormalisee: "audit ia rgpd", source: "porte:moi" }]);
+    jobs({ id: "moi", mot: "audit IA rgpd", titre: null });
+    const v = await chargerMotsClesDejaVises("moi");
+    expect(motCleSaisiDejaVise({ ...base, vises: v })).toBeNull();
+    const autre = await chargerMotsClesDejaVises("quelquun-d-autre");
+    expect(motCleSaisiDejaVise({ ...base, vises: autre })).toBe("Audit IA RGPD");
+  });
+});
