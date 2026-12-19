@@ -468,6 +468,8 @@ async function passerSonde(): Promise<void> {
 
 /** DEM-1c : inscrit les reprises à l'échéance de la fenêtre de rappel. Ne contacte personne. */
 async function passerReprise(job: Job<ApporteurCronJobData>): Promise<void> {
+  // Offres et options d'appel échues (régime appel_v4) : jamais bloquant, ne lève pas (le module journalise).
+  await (await import("@/server/equipe/demandes/echeance-appel")).passerEcheancesAppel(new Date());
   // Régime garde (lot L3) : rappel une heure avant, puis bascule « à appeler par nous ». Éteint par défaut
   // (`equipe.garde_demandes`) : le passage sort sans rien lire. Jamais bloquant pour la reprise habituelle.
   try {

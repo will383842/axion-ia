@@ -135,6 +135,8 @@ export async function prendreEnCharge(
  *
  * `options.saufDemandeId` : la demande en train d'être close ne compte pas comme occupant (son option
  * d'appel ne bloque pas sa propre prise en charge).
+ * `options.enregistreeAt` : date d'ENREGISTREMENT de la prise en charge (et point de départ des 60 jours), distincte de
+ * `maintenant`, qui reste l'heure du CONTRÔLE d'occupation. Absent : `maintenant` (comportement historique).
  */
 export async function prendreEnChargeDansTx(
   tx: TxPriseEnCharge,
@@ -143,7 +145,7 @@ export async function prendreEnChargeDansTx(
   parId: string,
   motif: string | null,
   maintenant: Date,
-  options: { saufDemandeId?: string } = {},
+  options: { saufDemandeId?: string; enregistreeAt?: Date } = {},
 ): Promise<ResultatPriseEnCharge> {
   const perimetre = { siren, siret, entreprise: siret === null };
   if (
@@ -154,12 +156,13 @@ export async function prendreEnChargeDansTx(
     return { ok: false, motif: "occupee" };
   if (await premierRangInformeSurLePerimetre(tx, siren, siret, maintenant))
     return { ok: false, motif: "fenetre_premier_rang" };
+  const enregistreeAt = options.enregistreeAt ?? maintenant;
   const l = await tx.priseEnChargeSociete.create({
     data: {
       siren,
       siret,
-      enregistreeAt: maintenant,
-      reserveeJusquAt: finReservation(maintenant),
+      enregistreeAt,
+      reserveeJusquAt: finReservation(enregistreeAt),
       parId,
       motif,
     },

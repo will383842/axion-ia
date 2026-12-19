@@ -8,6 +8,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
+import { HORS_REGIME_APPEL } from "@/features/apporteurs-reseau/option-appel";
 import { prisma } from "@/lib/prisma";
 import { exigerAdministrateur, type AdministrateurEquipe } from "@/server/equipe-garde";
 import { ISSUES } from "@/server/equipe/demandes/console";
@@ -131,7 +132,13 @@ export async function reprendreLaMainDemande(
       return { ok: false, erreur: "Aucune fenêtre en cours pour cette demande." };
     }
     const n = await prisma.teamMemberDemande.updateMany({
-      where: { id: id.data, repriseAt: null, rappelPersonneAt: null, rappelAxionAt: null },
+      where: {
+        id: id.data,
+        repriseAt: null,
+        rappelPersonneAt: null,
+        rappelAxionAt: null,
+        ...HORS_REGIME_APPEL,
+      },
       data: { repriseAt: maintenant, repriseMotif: "will", reprisePar: admin.userId },
     });
     if (n.count !== 1) return { ok: false, erreur: "Aucune fenêtre en cours pour cette demande." };

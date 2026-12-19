@@ -17,6 +17,7 @@
  * du témoin client, de la vérification et de la dérogation, ainsi que les tables de blocage et d'absence, ne sont plus
  * lues ni écrites.
  */
+import { HORS_REGIME_APPEL } from "@/features/apporteurs-reseau/option-appel";
 import { prisma } from "@/lib/prisma";
 
 export const REGIME_GARDE = "garde_v3";
@@ -175,7 +176,7 @@ export async function changerEtatGarde(
     const data = donneesPour(vers, ecriture);
     if (!data) return { ok: false, motif: "champs_invalides" };
     const r = await db.teamMemberDemande.updateMany({
-      where: { id: demandeId, majAt: l.majAt },
+      where: { id: demandeId, majAt: l.majAt, ...HORS_REGIME_APPEL },
       data,
     });
     return r.count === 1 ? { ok: true, etat: vers } : { ok: false, motif: "concurrence" };
