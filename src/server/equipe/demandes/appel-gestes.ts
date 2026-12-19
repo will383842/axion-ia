@@ -360,6 +360,16 @@ export async function prendreAppel(
       if (!d.gardeJusquAt || d.gardeJusquAt.getTime() <= maintenant.getTime())
         return refus("trop_tard");
       if (!d.promesseClientAt) return refus("non_prenable");
+      // Pause posée après l'arrivée de l'offre : la prise est refusée (relue ici, sous verrou, avec `tx`). Rien n'est écrit.
+      // Une demande déjà prise avant la pause est sortie plus haut (rejeu) et continue normalement. Une erreur de lecture
+      // fait échouer la transaction : dans le doute, pas de prise.
+      if (d.memberId) {
+        const reglage = await tx.teamMemberReglage.findUnique({
+          where: { memberId: d.memberId },
+          select: { information: true },
+        });
+        if (reglage?.information === "pause") return refus("non_prenable");
+      }
 
       const sirenDemande = sirenNet(d.siren);
       if (!(await apporteurAutorise(tx, e.apporteurId, sirenDemande, true)))
@@ -503,12 +513,14 @@ export async function noterEssaiAppel(
 
     const dejaFaits = d.appelProlongations ?? 0;
     if (dejaFaits >= ESSAIS_MAX) return refus("essais_epuises");
-    if (dejaFaits !== e.prolongationsVues) return refus("conflit"); // l'écran n'est plus à jour
     // 2e essai : strictement APRÈS l'heure limite de départ, comparée À LA MINUTE (l'heure déclarée est saisie sans secondes).
+    // Contrôlé AVANT la comparaison d'écran : un formulaire resté ouvert (écran plus à jour) apprend ainsi à partir de quand
+    // un autre essai sera possible, au lieu d'un « réessayez » inutile. Rien n'est écrit.
     if (dejaFaits === 1) {
       if (!d.gardeJusquAt) return refus("refus");
       if (minute(e.faitAt) <= minute(d.gardeJusquAt)) return refus("essai_trop_tot");
     }
+    if (dejaFaits !== e.prolongationsVues) return refus("conflit"); // l'écran n'est plus à jour
     // Apporteur toujours habilité (signé, sans retrait ni même SIREN) : avant toute prolongation.
     if (
       auteur === "apporteur" &&

@@ -187,14 +187,6 @@ test.describe.serial("@apporteur parcours 29 — la demande d'appel de bout en b
     expect((await etat(l.id)).regime).toBe("appel_v4");
   });
 
-  // Défaut constaté, laissé en test.fixme : après un contact noté, l'écran ne dit jamais « reste à vous jusqu'au … »
-  // alors que la réservation existe en base : la lecture écrit toujours « à trancher » et une date de fin vide
-  // (src/app/apporteur/dossier/[id]/[jeton]/demandes/appel/construire-appel.ts:91, texte prévu dans CarteAppel.tsx:253-254).
-  test.fixme("(a2) après le contact, l'espace dit jusqu'à quand le client est réservé", async () => {
-    // Attendu : « C'est noté. Vous avez parlé au client le JJ/MM … Cette entreprise reste à vous jusqu'au JJ/MM. »
-    // Constaté : « C'est noté. Axion-IA.com regarde cette demande et vous répond. »
-  });
-
   test("(a) mardi 10 h : l'apporteur prend, appelle à 11 h, note le contact : client réservé", async ({
     page,
   }) => {
@@ -232,7 +224,11 @@ test.describe.serial("@apporteur parcours 29 — la demande d'appel de bout en b
     await page.getByRole("button", { name: "Enregistrer" }).click();
     await expect(page).toHaveURL(/fait=contact/);
     await expect(page.getByRole("status").filter({ hasText: "C'est noté, merci." })).toBeVisible();
-    await expect(k).toContainText("C'est noté. Axion-IA.com regarde cette demande et vous répond.");
+    // (a2) la fin réelle de la réservation est lue et dite : « reste à vous jusqu'au JJ/MM ».
+    await expect(k).toContainText(
+      /C'est noté\. Vous avez parlé au client le \d{2}\/\d{2}\. Cette entreprise reste à vous jusqu'au \d{2}\/\d{2}\./,
+    );
+    await expect(k).not.toContainText("regarde cette demande");
     await expect(k.getByText(d.entreprise)).toBeVisible(); // les coordonnées restent lisibles après le contact
     await sansMotTechnique(page, "espace, contact noté");
     await sansDebordement(page, "espace, contact noté");
@@ -306,14 +302,6 @@ test.describe.serial("@apporteur parcours 29 — la demande d'appel de bout en b
     await capture(admin, "29-b-console-fiche");
   });
 
-  // Défaut constaté, laissé en test.fixme : un formulaire d'essai resté ouvert dans un autre onglet, envoyé après le 1er essai,
-  // est refusé pour « écran plus à jour » ; l'écran répond alors « Réessayez dans un instant » (inutile : l'essai ne sera
-  // possible qu'après l'heure de départ) au lieu de dire à partir de quand. Le texte précis existe mais n'est choisi que pour
-  // un refus « trop tôt » (appel-vue.ts:297-303) ; la comparaison d'écran passe avant (src/server/equipe/demandes/appel-gestes.ts:481-485).
-  test.fixme("(c2) le formulaire resté ouvert dit à partir de quand un autre essai sera possible", async () => {
-    // Attendu : « Vous pourrez noter un autre essai à partir de … ». Constaté : « Cela n'a pas été enregistré. Réessayez dans un instant. »
-  });
-
   test("(c) vendredi 17 h, délai lundi 11 h : deux essais sans réponse, puis retour à l'équipe ; 2e essai refusé avant la fin du premier délai", async ({
     page,
   }) => {
@@ -353,8 +341,11 @@ test.describe.serial("@apporteur parcours 29 — la demande d'appel de bout en b
     // 2e essai AVANT la fin du premier délai, envoyé depuis le formulaire resté ouvert dans l'autre onglet : refusé, et
     // le refus se voit (un bandeau d'alerte). Rien n'est écrit.
     await onglet2.getByRole("button", { name: "Noter mon essai" }).click();
+    // (c2) le refus dit à partir de quand un autre essai sera possible, au lieu d'un « réessayez » inutile.
     await expect(
-      onglet2.getByRole("alert").filter({ hasText: "Cela n'a pas été enregistré" }),
+      onglet2
+        .getByRole("alert")
+        .filter({ hasText: /Vous pourrez noter un autre essai à partir de/ }),
     ).toBeVisible();
     const refuse = await etat(id);
     expect(refuse.appelProlongations).toBe(1);
@@ -496,22 +487,31 @@ test.describe.serial("@apporteur parcours 29 — la demande d'appel de bout en b
     await capture(admin, "29-e-console-resilie");
   });
 
-  // Défaut constaté, laissé en test.fixme : une pause posée APRÈS l'arrivée d'une offre n'est lue nulle part. La carte garde
-  // « Je prends » et les coordonnées se livrent à la prise : l'état « pause » existe dans le contrat de la carte
-  // (appel/contrat-appel.ts:12, texte appel-vue.ts:241) mais aucun code ne le produit ; le moteur de prise
-  // (src/server/equipe/demandes/appel-gestes.ts) ne relit pas non plus le réglage de la page.
-  test.fixme("(e2) pause posée après l'offre : plus de bouton « Je prends », Axion-IA.com appelle", async ({
+  test("(e2) pause posée après l'offre : plus de bouton « Je prends », Axion-IA.com appelle", async ({
     page,
   }) => {
     const c = creerCollab({ court: "p29-e2" });
     const d = demandeNeuve({ siret: siretFictif().siret });
-    await clientEcrit(page, c, d, MARDI_10H, MARDI_10H05, "e2");
+    const { id } = await clientEcrit(page, c, d, MARDI_10H, MARDI_10H05, "e2");
     outil<unknown>("monde-parcours-appel", "pause", { memberId: c.memberId });
     await page.goto(`${c.lien}/demandes`, { waitUntil: "networkidle" });
+    await refuserCookies(page);
     await expect(page.getByRole("button", { name: "Je prends" })).toHaveCount(0);
     await expect(page.locator("body")).toContainText(
       "Axion-IA.com s'en occupe pendant votre pause.",
     );
+    for (const interdit of [d.entreprise, d.email, "+33 6 12 34 56 78"])
+      await expect(page.locator("body")).not.toContainText(interdit);
+    await sansMotTechnique(page, "espace, pause après l'offre");
+    await sansDebordement(page, "espace, pause après l'offre");
+    await axe(page);
+    await capture(page, "29-e2-espace-pause-apres-offre");
+    // Rien n'a été pris, rien n'est prolongé.
+    expect(await etat(id)).toMatchObject({ appelEtat: null, appelProlongations: null });
+    // À l'heure limite, la demande revient à l'équipe comme avant.
+    decaler(id, -(3 * 60 + 5));
+    expect(passage().echecs).toBe(0);
+    expect((await etat(id)).repriseAt).not.toBeNull();
   });
 
   test("(f) deux demandes de la même entreprise sur deux pages : une seule offre vivante", async ({
@@ -574,11 +574,7 @@ test.describe.serial("@apporteur parcours 29 — la demande d'appel de bout en b
     await expect(admin.locator("body")).toContainText(d.entreprise);
   });
 
-  // Défaut constaté, laissé en test.fixme : le formulaire « Noter un appel » de la fiche s'affiche (interrupteur
-  // « console des appels » allumé) mais son envoi répond toujours « La saisie des appels n'est pas ouverte pour le moment. » :
-  // l'interrupteur de l'action est figé sur « éteint » (src/server/equipe/demandes/appel-equipe.ts:174-180, utilisé par
-  // src/server/actions/equipe/appel-equipe.ts:21-31). Les trois autres gestes de la fiche, eux, lisent le vrai interrupteur.
-  test.fixme("(g1) l'équipe enregistre un appel sans réponse depuis la fiche", async ({ page }) => {
+  test("(g1) l'équipe enregistre un appel sans réponse depuis la fiche", async ({ page }) => {
     const c = creerCollab({ court: "p29-g1" });
     const { id } = await clientEcrit(page, c, demandeNeuve(), MARDI_10H, MARDI_10H05, "g1");
     await admin.goto(`${CONSOLE}/${id}`, { waitUntil: "networkidle" });
@@ -589,10 +585,7 @@ test.describe.serial("@apporteur parcours 29 — la demande d'appel de bout en b
     expect((await etat(id)).journal.join()).toContain("societe:essai");
   });
 
-  // Défaut constaté, laissé en test.fixme : la fiche de la console montre deux boutons pleins en même temps (« Enregistrer
-  // l'appel » : src/components/admin/collaborateurs/FormulaireAppel.tsx:230-234 (fond à la ligne 233) ; « Reprendre cette demande » :
-  // GestesDemande.tsx:12-13 et :112), alors que la règle est un seul bouton principal par écran.
-  test.fixme("(g2) la fiche de la console n'a qu'un seul bouton principal", async ({ page }) => {
+  test("(g2) la fiche de la console n'a qu'un seul bouton principal", async ({ page }) => {
     const c = creerCollab({ court: "p29-g2" });
     const { id } = await clientEcrit(page, c, demandeNeuve(), MARDI_10H, MARDI_10H05, "g2");
     await admin.goto(`${CONSOLE}/${id}`, { waitUntil: "networkidle" });
@@ -615,7 +608,6 @@ test.describe.serial("@apporteur parcours 29 — la demande d'appel de bout en b
     await capture(admin, "29-g-console-avant");
 
     // 1. Reprendre la demande (la saisie d'un appel par l'équipe est le test (g1) ci-dessus)
-    // Les deux boutons pleins de la fiche (« Enregistrer l'appel » et « Reprendre cette demande ») : voir (g2).
     await bloc.getByRole("button", { name: "Reprendre cette demande" }).click();
     await expect.poll(async () => (await etat(id)).repriseAt, { timeout: 30_000 }).not.toBeNull();
     await expect(

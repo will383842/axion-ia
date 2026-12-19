@@ -35,6 +35,10 @@ export interface EntreeAppel {
   promesseClientAt?: Date | null;
   /** Journal lu pour cette demande ; `null` : non lu (erreur de lecture, ou demande absente du journal). */
   journal?: JournalDemande | null;
+  /** Fin réelle de la réservation du client (ligne de réservation de la présentation liée) ; `null` : introuvable ou erreur de lecture. */
+  reserveeJusqua?: Date | null;
+  /** La page du collaborateur est en pause (ou sa lecture a échoué) : une offre pas encore prise ne se prend plus. */
+  pause?: boolean;
 }
 
 /**
@@ -84,11 +88,15 @@ export function construireAppel(e: EntreeAppel, maintenant: Date): AppelEspace |
     // reprise par l'équipe n'a pas eu lieu). Journal absent ou muet : texte neutre, jamais celui de la reprise par l'équipe.
     const at = e.journal?.contactAt ?? null;
     if (at && !Number.isNaN(at.getTime())) {
+      const jusqua = e.reserveeJusqua;
+      const reservee = jusqua instanceof Date && !Number.isNaN(jusqua.getTime());
       return {
         ...base,
         etat: "contact",
         coordonnees: visibles(e, maintenant),
-        contact: { faitAt: at, reserveeJusqua: null, suite: "a_trancher" },
+        contact: reservee
+          ? { faitAt: at, reserveeJusqua: jusqua, suite: "reservee" }
+          : { faitAt: at, reserveeJusqua: null, suite: "a_trancher" },
       };
     }
     return { ...inconnu(), contactNote: true };
@@ -102,13 +110,21 @@ export function construireAppel(e: EntreeAppel, maintenant: Date): AppelEspace |
     if (!(garde instanceof Date) || Number.isNaN(garde.getTime())) return inconnu();
     const promesse = e.promesseClientAt;
     if (!(promesse instanceof Date) || Number.isNaN(promesse.getTime())) return inconnu();
+    // Pause posée après l'arrivée de l'offre, avant la prise : état « pause », sans bouton ni coordonnées. L'heure limite
+    // passée, la carte reprend son chemin habituel (« trop tard »).
+    if (e.pause === true && garde.getTime() > maintenant.getTime())
+      return { ...base, etat: "pause" };
     return { ...base, etat: "offre", fin: garde, finInitiale: garde, faits: e.faits ?? AUCUN_FAIT };
   }
 
   const p = e.appelProlongations ?? 0;
   if (e.appelEtat === "option") {
     if (p !== 0) return inconnu();
-    if (!e.appelPrisAt) return { ...base, etat: "offre", faits: e.faits ?? AUCUN_FAIT };
+    if (!e.appelPrisAt) {
+      if (e.pause === true && fin instanceof Date && fin.getTime() > maintenant.getTime())
+        return { ...base, etat: "pause" };
+      return { ...base, etat: "offre", faits: e.faits ?? AUCUN_FAIT };
+    }
     return { ...base, etat: "pris", coordonnees: visibles(e, maintenant) };
   }
   if (e.appelEtat === "essai") {

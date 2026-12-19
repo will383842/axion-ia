@@ -86,6 +86,7 @@ export const TEXTES_APPEL = {
     emprunt: "Vous ne pouvez pas faire cela ici.",
     indisponible: "Cela n'a pas été enregistré. Réessayez dans un instant.",
     conflit: "Axion-IA.com regarde cette demande et vous répond.",
+    pageEnRetard: "Cette page n'était plus à jour. Vérifiez, puis recommencez si besoin.",
   },
 
   formulaires: {
