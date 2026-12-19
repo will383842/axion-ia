@@ -113,6 +113,11 @@ import {
 } from "./etablissement-presentation";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { reprendreApresAvoirsClients } from "./avoir-client";
+import {
+  etatExamenDansTransaction,
+  examenDisponible,
+  verrouillerDemandes,
+} from "./examen-commission";
 import { regenererAvoirsSansPiece } from "./manquement";
 import { alerterHorsGrille } from "./hors-grille";
 import { controlerRegistreApporteurs } from "./controle-registre";
@@ -192,6 +197,52 @@ export const SIREN_PAR_SIRET_COMMISSIONNE_DEPUIS = new Date("2026-12-18T23:00:00
 
 /** Transaction de la commission contrôlée : le verrou d'abord, puis des lectures fraîches. */
 const OPTIONS_READ_COMMITTED = { isolationLevel: "ReadCommitted" } as const;
+
+/**
+ * Naissance d'une commission SOUS VERROU : verrou du SIREN d'abord, puis verrou partagé des demandes qui portent la
+ * présentation (`verrouillerDemandes`), PUIS relecture de l'état de l'appel et de la présentation, puis écriture, dans
+ * la même transaction. Une clôture « ne pas retenir » qui prend le verrou exclusif de la demande attend la fin de cette
+ * transaction, ou est déjà visible ici : rien ne naît sur une présentation non retenue ou démentie. Ordre constant
+ * (SIREN, puis demandes) : jamais de croisement avec l'autofacturation (série, puis demandes) ni avec la clôture.
+ * Rend `"ecartee"` quand rien n'a été écrit.
+ */
+async function ecrireSousVerrouDeLAppel(
+  presentation: { id: string; siren: string },
+  examen: boolean,
+  ecrire: (tx: Pick<typeof prisma, "commissionApporteur">) => Promise<unknown>,
+): Promise<"ecrite" | "ecartee"> {
+  return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`apporteurs-siren:${presentation.siren}`}))`;
+    if (await presentationEcarteeSousVerrou(tx, presentation.id, examen)) return "ecartee" as const;
+    await ecrire(tx);
+    return "ecrite" as const;
+  }, OPTIONS_READ_COMMITTED);
+}
+
+/** Sous le verrou du SIREN : verrou des demandes, puis l'appel est-il non retenu, ou la présentation démentie ? */
+async function presentationEcarteeSousVerrou(
+  tx: Pick<
+    typeof prisma,
+    | "$queryRaw"
+    | "presentationEntreprise"
+    | "teamMemberDemande"
+    | "teamMemberDemandeAppel"
+    | "apporteurAffectationForcee"
+  >,
+  presentationId: string,
+  examen: boolean,
+): Promise<boolean> {
+  if (examen) {
+    await verrouillerDemandes(tx, [presentationId]);
+    const e = await etatExamenDansTransaction(tx, [presentationId]);
+    if (e.nonRetenues.has(presentationId)) return true;
+  }
+  const rel = await tx.presentationEntreprise.findUnique({
+    where: { id: presentationId },
+    select: { statut: true },
+  });
+  return !rel || rel.statut === "dementie";
+}
 
 /** « Commande signée » : on ne regarde que les devis acceptés dans cette fenêtre. */
 export const FENETRE_COMMANDE_SIGNEE_JOURS = 30;
@@ -393,6 +444,7 @@ type NomEtape =
   | "commissions"
   | "constat-primes"
   | "avoirs-clients"
+  | "appels-non-retenus"
   | "autofacturation"
   | "vigilance"
   | "alerte-pieces-vigilance"
@@ -557,6 +609,15 @@ async function passer(
     // Art. 4.5 (essai réel du 09/10) : une facture client annulée ou réduite par un avoir réduit,
     // annule, retient ou reprend la commission, AVANT que l'autofacturation ne la facture.
     ["avoirs-clients", async () => void (await reprendreApresAvoirsClients(maintenant))],
+    // Suites d'un appel non retenu : rejouées AVANT l'autofacturation, pour toute ligne non retenue qui porte encore une
+    // commission vivante (la clôture les applique déjà ; ceci rattrape une panne ou une ligne née entre-temps).
+    [
+      "appels-non-retenus",
+      async () => {
+        const { rejouerAppelsNonRetenus } = await import("./appel-non-retenu");
+        await rejouerAppelsNonRetenus(maintenant);
+      },
+    ],
     ["autofacturation", () => etapeAutofacturation(maintenant, bilan)],
     ["vigilance", () => etapeVigilance(maintenant, bilan)],
     [
@@ -1446,6 +1507,9 @@ function estDoublon(err: unknown): boolean {
 async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Promise<void> {
   const presentations = await lirePresentationsProtegees();
   if (presentations.length === 0) return;
+  // Les tables de l'examen sont-elles en base ? Sondé UNE fois, hors transaction (une erreur SQL annulerait la
+  // transaction d'écriture). Une panne autre qu'une absence arrête l'étape : rien ne naît sur une lecture impossible.
+  const examenOk = await examenDisponible();
   const index = parSiren(presentations);
   // Une commande signée avant la plus ancienne déclaration ne peut être couverte par aucune.
   const plusAncienneRecue = new Date(Math.min(...presentations.map((p) => p.recueAt.getTime())));
@@ -2074,10 +2138,13 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
           // unique de la commission reste le dernier rempart (P2002, absorbé plus bas).
           const factureIds = commande.factureIds;
           const presentation = p;
-          let verdict: "cree" | "societe" | "ligne" | "propre";
+          let verdict: "cree" | "societe" | "ligne" | "propre" | "ecartee";
           try {
             verdict = await prisma.$transaction(async (tx) => {
               await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`apporteurs-siren:${presentation.siren}`}))`;
+              // Appel non retenu ou présentation démentie depuis la lecture du passage : rien ne naît.
+              if (await presentationEcarteeSousVerrou(tx, presentation.id, examenOk))
+                return "ecartee" as const;
               // SIREN de l'apporteur relu APRÈS le verrou : il a pu être renseigné pendant l'attente.
               if (
                 memeEntrepriseQueLApporteur(
@@ -2107,6 +2174,7 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
             signalerErreurReseau("contrôle Société première de la commission (lecture)", err);
             continue;
           }
+          if (verdict === "ecartee") continue;
           if (verdict === "propre") {
             await alerterPropreEntreprise(commande.factureCleId, maintenant);
             continue;
@@ -2124,7 +2192,8 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
             continue;
           }
         } else {
-          await ecrire(prisma);
+          // Chemin direct : même verrou, même relecture, même transaction que l'écriture.
+          if ((await ecrireSousVerrouDeLAppel(p, examenOk, ecrire)) === "ecartee") continue;
         }
         if (v?.demander && (await demanderVigilance(p.apporteurId, "premiere")) !== "deja") {
           bilan.vigilancesDemandees += 1;
@@ -2171,26 +2240,37 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
           where: { id: parrainId },
           select: { signatureApporteur: true },
         });
-        await prisma.commissionApporteur.create({
-          data: {
-            ...base,
-            apporteurId: parrainId,
-            parrainage: true,
-            montantCents: part,
-            statut: v.statut,
-            regleAppliquee: "parrainage_10",
-            versionContrat: versionContratSignee(parrain?.signatureApporteur),
-          },
-          select: { id: true },
-        });
+        // Même transaction, même verrou que la commission du filleul : un appel devenu non retenu entre-temps l'écarte.
+        const sortie = await ecrireSousVerrouDeLAppel(p, examenOk, (tx) =>
+          tx.commissionApporteur
+            .create({
+              data: {
+                ...base,
+                apporteurId: parrainId,
+                parrainage: true,
+                montantCents: part,
+                statut: v.statut,
+                regleAppliquee: "parrainage_10",
+                versionContrat: versionContratSignee(parrain?.signatureApporteur),
+              },
+              select: { id: true },
+            })
+            .then(() => undefined),
+        );
+        if (sortie === "ecartee") continue;
         if (v.demander && (await demanderVigilance(parrainId, "premiere")) !== "deja") {
           bilan.vigilancesDemandees += 1;
         }
       } else {
-        await prisma.commissionApporteur.create({
-          data: { ...base, apporteurId: parrainId, parrainage: true, statut: "a_qualifier" },
-          select: { id: true },
-        });
+        const sortie = await ecrireSousVerrouDeLAppel(p, examenOk, (tx) =>
+          tx.commissionApporteur
+            .create({
+              data: { ...base, apporteurId: parrainId, parrainage: true, statut: "a_qualifier" },
+              select: { id: true },
+            })
+            .then(() => undefined),
+        );
+        if (sortie === "ecartee") continue;
       }
       bilan.partsParrainage += 1;
     } catch (err) {
