@@ -98,6 +98,7 @@ import { alerterPiecesVigilanceDeposees } from "./alerte-vigilance";
 import {
   AVANT_2_6,
   attributaireDeLaCommande,
+  couvreToutLEntreprise,
   lireAAttribuerEnAttente,
   lireDecisionsAAttribuer,
   lireEtablissements,
@@ -105,6 +106,7 @@ import {
   lireSiretsDevis,
   ouvrirAAttribuer,
   siretDeLaCommande,
+  siretNet,
   siretValide,
   type Etablissement,
 } from "./etablissement-presentation";
@@ -1116,9 +1118,28 @@ async function etapeTerme(maintenant: Date, bilan: BilanPassageReseau): Promise<
 
 /** Relances internes des commandes à attribuer : J+10, puis J+15 (une fois chacune). */
 async function relancerAAttribuer(maintenant: Date): Promise<void> {
-  for (const c of await lireAAttribuerEnAttente()) {
+  const enAttente = await lireAAttribuerEnAttente();
+  // Date du solde de chaque commande : une ligne ouverte par la règle de la date fixe compte ses
+  // relances depuis son ouverture, pas depuis l'encaissement (le libellé ne s'y réfère donc pas).
+  const paiements = new Map(
+    enAttente.some((c) => relanceAttributionDue(c.creeAt, maintenant))
+      ? (
+          await prisma.factureFormation.findMany({
+            where: { id: { in: enAttente.map((c) => c.factureId) } },
+            select: { id: true, paidAt: true },
+          })
+        ).map((f) => [f.id, f.paidAt] as const)
+      : [],
+  );
+  for (const c of enAttente) {
     const due = relanceAttributionDue(c.creeAt, maintenant);
     if (!due) continue;
+    const paye = paiements.get(c.factureId);
+    const ouverteParDateFixe =
+      !paye || paye.getTime() < SIREN_PAR_SIRET_COMMISSIONNE_DEPUIS.getTime();
+    const precision = ouverteParDateFixe
+      ? `(ligne ouverte car la commande a été soldée avant le ${JOUR_SIREN_PAR_SIRET})`
+      : "(contrat 2.6, art. 3.1 : 15 jours de l'encaissement)";
     const jobId = `apporteur-commande-a-attribuer-${c.factureId}-j${due}`;
     if (await dejaEnvoye(jobId)) continue;
     await enqueueEmail(
@@ -1132,7 +1153,7 @@ async function relancerAAttribuer(maintenant: Date): Promise<void> {
           due === 15
             ? "Commande à attribuer : délai de 15 jours DÉPASSÉ"
             : "Commande à attribuer : plus que 5 jours",
-        message: `Une commande payée de l'entreprise SIREN ${c.siren} attend votre choix d'attribution depuis ${due} jours (contrat 2.6, art. 3.1 : 15 jours de l'encaissement). Console › Apporteurs › Commissions › Commandes à attribuer.`,
+        message: `Une commande payée de l'entreprise SIREN ${c.siren} attend votre choix d'attribution depuis ${due} jours ${precision}. Console › Apporteurs › Commissions › Commandes à attribuer.`,
         cibleType: "FactureFormation",
         cibleId: c.factureId,
         createdAt: maintenant.toLocaleDateString("fr-FR"),
@@ -1149,7 +1170,8 @@ async function relancerAAttribuer(maintenant: Date): Promise<void> {
  * de l'encaissement ; la commission reste due et le délai de paiement court de l'attribution).
  */
 /** Pourquoi une commande qu'une présentation couvre passe quand même « à attribuer ». */
-type MotifAAttribuer = "devis" | "devis-illisible" | "societe" | "siren-par-siret";
+type MotifAAttribuer =
+  "devis" | "devis-illisible" | "societe" | "siren-par-siret" | "siret-devis-invalide";
 
 const OU_CHOISIR = "dans la console (Apporteurs › Commissions › Commandes à attribuer)";
 const FIN_ALERTE_A_ATTRIBUER = `${OU_CHOISIR} dans les 15 jours de l'encaissement (contrat 2.6, art. 3.1)`;
@@ -1159,6 +1181,8 @@ function messageAAttribuer(siren: string, motif?: MotifAAttribuer): string {
   // Commande ancienne, lue pour la première fois : aucun délai compté de l'encaissement (déjà passé).
   if (motif === "siren-par-siret")
     return `Une commande payée de l'entreprise SIREN ${siren} n'a pas été attribuée automatiquement : le client n'a pas de SIREN sur sa fiche (SIREN tiré du SIRET du devis ou de la fiche) et la commande a été soldée avant le ${JOUR_SIREN_PAR_SIRET}. Aucune commission n'a été créée. Choisissez l'apporteur, ou « aucun », ${OU_CHOISIR}.`;
+  if (motif === "siret-devis-invalide")
+    return `Une commande payée de l'entreprise SIREN ${siren} n'a pas été attribuée automatiquement : le SIRET porté par son devis est invalide (clé de contrôle fausse) ; il n'est pas remplacé par un autre SIRET sans votre accord. Aucune commission n'a été créée. Corrigez le devis, ou choisissez l'apporteur, ou « aucun », ${FIN_ALERTE_A_ATTRIBUER}.`;
   if (motif === "devis-illisible")
     return `Une commande payée de l'entreprise SIREN ${siren} n'a pas été attribuée automatiquement : la date d'émission de son devis est illisible (chaîne des devis remplacés incomplète ou trop longue), le contrôle « devis antérieur à la déclaration » ne peut pas être fait. Aucune commission n'a été créée. Choisissez l'apporteur, ou « aucun », ${FIN_ALERTE_A_ATTRIBUER}.`;
   if (motif === "devis")
@@ -1553,7 +1577,21 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
       clientSiret: f.client?.siret,
     });
     const duSiret = siret && siretValide(siret) ? siret.slice(0, 9) : null;
-    return { siret, siren: f.client?.siren || duSiret, tireDuSiret: !f.client?.siren && !!duSiret };
+    // SIRET du devis présent mais invalide : jamais de repli silencieux sur un autre SIRET, jamais de
+    // commission automatique. Le SIREN ne sert qu'à retrouver les candidats de la ligne « à attribuer ».
+    const devisSiret = f.devisId ? siretNet(siretsDevis.get(f.devisId)) : null;
+    const devisInvalide = !!devisSiret && !siretValide(devisSiret);
+    const clientSiret = siretNet(f.client?.siret);
+    const duClient = clientSiret && siretValide(clientSiret) ? clientSiret.slice(0, 9) : null;
+    if (devisInvalide) {
+      return { siret, siren: f.client?.siren || duClient, tireDuSiret: false, devisInvalide };
+    }
+    return {
+      siret,
+      siren: f.client?.siren || duSiret,
+      tireDuSiret: !f.client?.siren && !!duSiret,
+      devisInvalide,
+    };
   };
   // Ni SIREN ni SIRET : alertes regroupées (une requête pour tout le passage), puis on passe.
   await alerterSansSiren(
@@ -1573,11 +1611,13 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
     if (!f) continue;
     const signeeAt = dateDeCommande(f);
     if (!signeeAt) continue;
-    const { siret, siren, tireDuSiret } = sirenDe(f);
+    const { siret, siren, tireDuSiret, devisInvalide } = sirenDe(f);
     if (!siren) continue;
     const candidatesDuSiren = index.get(siren) ?? [];
     // SIREN tiré d'un SIRET et commande soldée avant la date fixe : jamais de commission
     // automatique (une facture sans date de paiement compte comme antérieure).
+    // Choix prudent, volontaire : `some` (un acompte payé avant la date, solde après) suffit à envoyer la
+    // commande « à attribuer ». Aucune commission indue ; la console tranche.
     const sirenParSiretAncien =
       tireDuSiret &&
       commande.factureIds.some((id) => {
@@ -1592,6 +1632,14 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
       ...new Set([
         ...en.map((c) => c.id),
         ...candidatesDuSiren
+          .filter((c) => {
+            // Jamais proposé en console : un candidat d'un AUTRE établissement, ou qui exclut celui de
+            // la commande. Sans SIRET de commande, on ne peut rien écarter.
+            const e = etablissements.get(c.id) ?? AVANT_2_6;
+            if (!siret) return true;
+            if (e.exclus.includes(siret)) return false;
+            return couvreToutLEntreprise(e) || e.siret === siret;
+          })
           .filter((c) =>
             commandeCouverte({
               signeeAt,
@@ -1624,7 +1672,11 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
           commande.factureCleId,
           siren,
           maintenant,
-          sirenParSiretAncien ? "siren-par-siret" : undefined,
+          devisInvalide
+            ? "siret-devis-invalide"
+            : sirenParSiretAncien
+              ? "siren-par-siret"
+              : undefined,
         );
         continue;
       }
@@ -1654,6 +1706,8 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
         p = choisie;
       } else if (dejaUneCommission) {
         // Une commission déjà née n'est jamais touchée : aucun contrôle, rien n'est ouvert.
+      } else if (devisInvalide) {
+        aOuvrir = { motif: "siret-devis-invalide", candidats: tousLesCandidats(p) };
       } else if (sirenParSiretAncien) {
         aOuvrir = { motif: "siren-par-siret", candidats: tousLesCandidats(p) };
       } else if (p.reservation && p.confirmeeAt === null) {
