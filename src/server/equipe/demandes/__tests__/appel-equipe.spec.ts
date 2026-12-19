@@ -17,6 +17,7 @@ import {
   enregistrerAppel,
   reessayerOpposition,
   verifierEntree,
+  CONTROLE_EN_EXAMEN,
   MESSAGE_OPPOSITION_ECHEC,
   type Deps,
 } from "../appel-equipe";
@@ -621,7 +622,8 @@ describe("corrigerLigne", () => {
   });
 
   it("examen_en_cours : une ligne en examen ne se corrige pas", async () => {
-    const m = monter({ ancienne: { demandeId: D, controle: "en_examen" } });
+    expect(CONTROLE_EN_EXAMEN).toBe("doute");
+    const m = monter({ ancienne: { demandeId: D, controle: CONTROLE_EN_EXAMEN } });
     expect(await corrigerLigne(L1, parle(), m.deps, chemin)).toMatchObject({
       code: "examen_en_cours",
     });

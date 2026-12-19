@@ -29,8 +29,8 @@ export const MOTIFS_RIEN = [
   "pas_interesse",
   "autre",
 ] as const;
-/** Une ligne dont le contrôle est ouvert ne se corrige pas : la personne qui la contrôle la tient. */
-export const CONTROLE_EN_EXAMEN = "en_examen";
+/** Une ligne dont le contrôle est ouvert ne se corrige pas : la personne qui la contrôle la tient. Constante partagée avec `examen-appel.ts`. */
+export const CONTROLE_EN_EXAMEN = "doute";
 const JOURS_MAX_RAPPEL = 366;
 
 export type CodeRefus =
