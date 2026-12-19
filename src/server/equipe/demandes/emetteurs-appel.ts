@@ -8,8 +8,15 @@
  * Aucune coordonnée du client (nom, e-mail, téléphone, message, besoin libre) dans une charge, un `jobId` ou un journal :
  * seul le nom de l'entreprise, déjà présent dans l'e-mail d'offre, y figure.
  *
- * Règle de réservation : écriture conditionnelle en base (`updateMany … where … null`), qui se termine avant toute mise en
- * file ; la mise en file vient ensuite, jamais dans une transaction. Les fonctions de ce module sont appelées par les
+ * « UNE SEULE FOIS » : deux garanties de force différente.
+ *   · Le message au client (C2) est gardé EN BASE : `c2DemandeAt` est posé par une écriture conditionnelle
+ *     (`updateMany … where … null`) qui se termine avant toute mise en file ; la mise en file vient ensuite, jamais dans
+ *     une transaction.
+ *   · Les SEPT e-mails à l'apporteur (offre, coordonnées, rappeler, réservée, attribuée, délai fini, réponse) ne tiennent
+ *     QUE par le `jobId` stable : la file écarte un doublon tant qu'elle garde le job (7 jours). Passé ce délai, un geste
+ *     rejoué enverrait un second e-mail. Ce n'est pas une garantie en base. Avant de brancher les gestes, soit cette durée
+ *     suffit, soit une colonne comme celle de C2 est posée (autre PR).
+ * Les fonctions de ce module sont appelées par les
  * gestes de l'apporteur et par l'échéance (autres PR) : rien ici ne les branche. Les contrôles au départ
  * (`relecture-au-depart.ts`) relisent l'état au moment de l'envoi.
  */
@@ -51,9 +58,14 @@ export function libelleJour(d: Date): string {
 
 /** « jeudi 17 décembre, 12 h » ou « jeudi 17 décembre, 12 h 30 » (heure de Paris). Précédé de « d'ici » par le gabarit. */
 export function libelleLimiteAppel(d: Date): string {
+  return `${libelleJour(d)}, ${libelleHeure(d)}`;
+}
+
+/** « 12 h » (heure pleine) ou « 12 h 30 » (heure de Paris). Jamais « 12 h 00 ». */
+export function libelleHeure(d: Date): string {
   const p = partiesParis(d);
   const minutes = p["minute"] === "00" ? "" : ` ${p["minute"]}`;
-  return `${libelleJour(d)}, ${Number(p["hour"])} h${minutes}`;
+  return `${Number(p["hour"])} h${minutes}`;
 }
 
 const SELECTION = {
@@ -293,15 +305,14 @@ export async function emettreReservee(
   if (!l?.apporteurId) return "ignore";
   const destinataire = await adresseApporteur(l.apporteurId);
   if (!destinataire) return "indisponible";
-  const p = appelFaitAt ? partiesParis(appelFaitAt) : null;
   const r = await envoyer({
     gabarit: "demande-appel-reservee",
     destinataire,
     payload: charge(l.id, finReservationAt, {
       entreprise: await nomEntreprise(l.submissionId),
       dateFin: libelleJour(finReservationAt),
-      ...(appelFaitAt && p
-        ? { appelLe: `${libelleJour(appelFaitAt)} à ${Number(p["hour"])} h ${p["minute"]}` }
+      ...(appelFaitAt
+        ? { appelLe: `${libelleJour(appelFaitAt)} à ${libelleHeure(appelFaitAt)}` }
         : {}),
     }),
     entityType: "ApporteurReseau",
@@ -360,7 +371,8 @@ export async function emettreDelaiFini(demandeId: string): Promise<ResultatEmiss
 /**
  * Une réponse du client = un e-mail (`jobId` par IDENTIFIANT DE RÉPONSE). L'appelant ne l'invoque jamais pour une
  * réponse automatique ni pour un message du dossier « Spam ». Rien ne part si la demande n'est pas du régime appel, si
- * elle n'a plus d'apporteur chargé, ou si l'entreprise lui a été retirée (`affectation = 'perdue'`).
+ * elle n'a plus d'apporteur chargé, si l'entreprise lui a été retirée (`affectation = 'perdue'`), si Axion-IA.com a repris
+ * la demande (`repriseAt`) ou si l'apporteur ne l'a pas encore prise (`appelPrisAt` vide) : il n'y aurait rien à lire pour lui.
  */
 export async function emettreReponseClient(
   submissionId: string,
@@ -374,6 +386,7 @@ export async function emettreReponseClient(
   if (!l || l.regime !== REGIME_APPEL || !l.apporteurId || l.affectation === "perdue") {
     return "ignore";
   }
+  if (l.repriseAt !== null || l.appelPrisAt === null) return "ignore";
   const destinataire = await adresseApporteur(l.apporteurId);
   if (!destinataire) return "indisponible";
   const r = await envoyer({

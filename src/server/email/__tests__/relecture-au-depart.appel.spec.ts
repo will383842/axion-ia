@@ -141,7 +141,7 @@ describe("A1 à A9 : contrôles communs", () => {
                 ? "echue"
                 : null,
         repriseAt: nom === N.delaiFini ? IL_Y_A_1H : null,
-        appelPrisAt: nom === N.coordonnees ? IL_Y_A_1H : null,
+        appelPrisAt: nom === N.coordonnees || nom === N.reponse ? IL_Y_A_1H : null,
         appelJusquAt: nom === N.rappeler || nom === N.coordonnees ? DANS_2H : null,
         appelContactId: nom === N.reservee ? "c0c0c0c0-0000-4000-8000-000000000000" : null,
         affectation: nom === N.reservee ? "gardee" : null,
@@ -412,13 +412,37 @@ describe("A7 : réservation absente", () => {
 });
 
 describe("A8 : l'apporteur n'est plus chargé de la demande", () => {
+  it("demande reprise par Axion-IA.com, ou pas encore prise → retenu ; prise et non reprise → part", async () => {
+    etat.demande = { ...(etat.demande as object), appelPrisAt: null };
+    expect(await lancer(jobApporteur(N.reponse))).toMatch(/n'est pas prise/);
+    etat.demande = { ...(etat.demande as object), appelPrisAt: IL_Y_A_1H, repriseAt: IL_Y_A_1H };
+    expect(await lancer(jobApporteur(N.reponse))).toMatch(/reprise par Axion-IA\.com/);
+    etat.demande = { ...(etat.demande as object), appelPrisAt: IL_Y_A_1H, repriseAt: null };
+    expect(await lancer(jobApporteur(N.reponse))).toBeNull();
+  });
+
   it("autre apporteur ou affectation perdue → retenu ; sinon part", async () => {
+    etat.demande = { ...(etat.demande as object), appelPrisAt: IL_Y_A_1H };
     expect(await lancer(jobApporteur(N.reponse))).toBeNull();
     etat.demande = { ...(etat.demande as object), apporteurId: "autre" };
     expect(await lancer(jobApporteur(N.reponse))).toMatch(/plus chargé/);
     etat.demande = { ...(etat.demande as object), apporteurId: APPORTEUR, affectation: "perdue" };
     expect(await lancer(jobApporteur(N.reponse))).toMatch(/plus chargé/);
   });
+});
+
+describe("A1 : l'offre doit rester pour le même apporteur", () => {
+  it.each([N.offre, N.rappelOffre])(
+    "%s : offre passée à un autre apporteur → retenu",
+    async (nom) => {
+      expect(await lancer(jobApporteur(nom))).toBeNull();
+      etat.demande = {
+        ...(etat.demande as object),
+        apporteurId: "ffffffff-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+      };
+      expect(await lancer(jobApporteur(nom))).toMatch(/plus pour cet apporteur/);
+    },
+  );
 });
 
 describe("A9 : aucun arrêt propre, mais les contrôles communs", () => {
@@ -491,6 +515,31 @@ describe("C2 : contact, délai fini, client opposé, demande reprise", () => {
     expect(await lancer(job())).toMatch(/reprise/);
     essai({ appelJusquAt: IL_Y_A_1H });
     expect(await lancer(job())).toMatch(/délai est fini/);
+  });
+
+  it("l'option n'est plus à l'essai (option seule, échue, vide) → retenu", async () => {
+    for (const appelEtat of ["option", "echue", null]) {
+      essai({ appelEtat });
+      expect(await lancer(job()), String(appelEtat)).toMatch(/essai n'est plus en cours/);
+    }
+  });
+
+  it("apporteur chargé de la demande : absent, résilié, effacé, en retrait ou en préavis → retenu", async () => {
+    essai({ apporteurId: null });
+    expect(await lancer(job())).toMatch(/aucun apporteur/);
+    essai({ apporteurId: APPORTEUR });
+    etat.apporteur = { statut: "resilie", resilieAt: IL_Y_A_1H, effaceLe: null };
+    expect(await lancer(job())).toMatch(/plus actif/);
+    etat.apporteur = { statut: "signe", resilieAt: null, effaceLe: IL_Y_A_1H };
+    expect(await lancer(job())).toMatch(/plus actif/);
+    etat.apporteur = { statut: "signe", resilieAt: null, effaceLe: null };
+    etat.retrait = { remisLe: null };
+    expect(await lancer(job())).toMatch(/retrait/);
+    etat.retrait = null;
+    etat.preavis = { executeeAt: null };
+    expect(await lancer(job())).toMatch(/préavis/);
+    etat.preavis = null;
+    expect(await lancer(job())).toBeNull();
   });
 
   it("interrupteur « equipe.garde_demandes » éteint ou absent → l'e-mail du client ne part pas", async () => {

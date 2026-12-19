@@ -35,6 +35,8 @@ type Mise = {
   jobId: string | undefined;
 };
 const mises: Mise[] = [];
+/** Comportement de la doublure de file : `ok` met en file, `refuse` répond « non enfilé », `leve` lève. */
+const file = { mode: "ok" as "ok" | "refuse" | "leve" };
 vi.mock("@/server/queue/queues", () => ({
   emailsQueue: null,
   enqueueEmail: async (
@@ -46,6 +48,8 @@ vi.mock("@/server/queue/queues", () => ({
   ) => {
     // Laisse les appels simultanés se croiser avant de répondre.
     await new Promise((r) => setTimeout(r, 15));
+    if (file.mode === "leve") throw new Error("file indisponible");
+    if (file.mode === "refuse") return { enqueued: false };
     mises.push({ template, to, payload, jobId: options?.jobId });
     return { enqueued: true };
   },
@@ -147,6 +151,7 @@ describe.skipIf(!jetable)("émetteurs appel_v4 sur Postgres réel", () => {
 
   beforeEach(async () => {
     mises.length = 0;
+    file.mode = "ok";
     await interrupteurGarde(true);
   });
 
@@ -186,7 +191,35 @@ describe.skipIf(!jetable)("émetteurs appel_v4 sur Postgres réel", () => {
       expect(tout()).not.toContain("Secrète");
     });
 
-    it("la mise en file refusée lève la réservation ; une ligne ancienne n'est jamais touchée", async () => {
+    it("mise en file REFUSÉE : c2_demande_at redevient vide, et un second appel renvoie le message", async () => {
+      const a = await apporteur();
+      const d = await demande({ apporteurId: a, appelEtat: "essai", appelJusquAt: DANS_2H() });
+      file.mode = "refuse";
+      expect(await e.emettreMessageClient(d.id)).toBe("indisponible");
+      const apres = await ligne(d.id);
+      expect(apres.c2DemandeAt).toBeNull();
+      expect(apres.c2EnvoyeAt).toBeNull();
+      expect(mises).toHaveLength(0);
+      file.mode = "ok";
+      expect(await e.emettreMessageClient(d.id)).toBe("mis-en-file");
+      expect(mises.filter((m) => m.template === "demande-appel-client-essai")).toHaveLength(1);
+      expect((await ligne(d.id)).c2EnvoyeAt).not.toBeNull();
+    });
+
+    it("mise en file qui LÈVE : c2_demande_at redevient vide, et un second appel renvoie le message", async () => {
+      const a = await apporteur();
+      const d = await demande({ apporteurId: a, appelEtat: "essai", appelJusquAt: DANS_2H() });
+      file.mode = "leve";
+      expect(await e.emettreMessageClient(d.id)).toBe("indisponible");
+      const apres = await ligne(d.id);
+      expect(apres.c2DemandeAt).toBeNull();
+      expect(apres.c2EnvoyeAt).toBeNull();
+      file.mode = "ok";
+      expect(await e.emettreMessageClient(d.id)).toBe("mis-en-file");
+      expect(mises).toHaveLength(1);
+    });
+
+    it("une ligne ancienne n'est jamais touchée", async () => {
       const a = await apporteur();
       const ancienne = await demande({
         apporteurId: a,
@@ -203,7 +236,12 @@ describe.skipIf(!jetable)("émetteurs appel_v4 sur Postgres réel", () => {
   describe("réponse du client : un e-mail par réponse", () => {
     it("deux réponses = deux e-mails (jobId par réponse) ; la même réponse rejouée = même jobId", async () => {
       const a = await apporteur();
-      const d = await demande({ apporteurId: a, appelEtat: "option", appelJusquAt: DANS_2H() });
+      const d = await demande({
+        apporteurId: a,
+        appelEtat: "option",
+        appelJusquAt: DANS_2H(),
+        appelPrisAt: IL_Y_A_1H(),
+      });
       const r1 = randomUUID();
       const r2 = randomUUID();
       expect(await e.emettreReponseClient(d.submissionId, r1)).toBe("mis-en-file");
@@ -227,12 +265,33 @@ describe.skipIf(!jetable)("émetteurs appel_v4 sur Postgres réel", () => {
       const vide = await demande({ apporteurId: a, regime: null });
       expect(await e.emettreReponseClient(ancienne.submissionId, randomUUID())).toBe("ignore");
       expect(await e.emettreReponseClient(vide.submissionId, randomUUID())).toBe("ignore");
-      const perdue = await demande({ apporteurId: a });
+      const perdue = await demande({ apporteurId: a, appelPrisAt: IL_Y_A_1H() });
       await prisma.teamMemberDemande.update({
         where: { id: perdue.id },
         data: { affectation: "perdue" },
       });
       expect(await e.emettreReponseClient(perdue.submissionId, randomUUID())).toBe("ignore");
+      expect(mises).toHaveLength(0);
+    });
+  });
+
+  describe("réponse du client : demande reprise ou pas encore prise", () => {
+    it("reprise par Axion-IA.com, ou pas prise par l'apporteur : aucun e-mail « l'entreprise vous a répondu »", async () => {
+      const a = await apporteur();
+      const reprise = await demande({
+        apporteurId: a,
+        appelEtat: "echue",
+        appelJusquAt: IL_Y_A_1H(),
+        appelPrisAt: IL_Y_A_1H(),
+        repriseAt: new Date(),
+      });
+      const nonPrise = await demande({
+        apporteurId: a,
+        appelEtat: "option",
+        appelJusquAt: DANS_2H(),
+      });
+      expect(await e.emettreReponseClient(reprise.submissionId, randomUUID())).toBe("ignore");
+      expect(await e.emettreReponseClient(nonPrise.submissionId, randomUUID())).toBe("ignore");
       expect(mises).toHaveLength(0);
     });
   });
@@ -344,7 +403,9 @@ describe.skipIf(!jetable)("émetteurs appel_v4 sur Postgres réel", () => {
       expect(await e.emettreRappeler(d.id, 1)).toBe("mis-en-file");
       expect(await e.emettreRappeler(d.id, 2)).toBe("mis-en-file");
       expect(await e.emettreRappeler(d.id, 0)).toBe("ignore");
-      expect(await e.emettreReservee(d.id, fin, IL_Y_A_1H())).toBe("mis-en-file");
+      expect(await e.emettreReservee(d.id, fin, new Date("2026-12-17T11:00:00Z"))).toBe(
+        "mis-en-file",
+      );
       expect(await e.emettreAttribuee(d.id, a)).toBe("mis-en-file");
       // Délai fini : seulement reprise ET échue.
       expect(await e.emettreDelaiFini(d.id)).toBe("ignore");
@@ -362,6 +423,10 @@ describe.skipIf(!jetable)("émetteurs appel_v4 sur Postgres réel", () => {
         `demande-appel-delai-fini-${d.id}`,
       ]);
       for (const m of mises) expect(m.payload).toMatchObject({ v: 1, demandeId: d.id });
+      // Heure pleine écrite « 12 h » (11:00 UTC = 12 h à Paris en hiver), jamais « 12 h 00 ».
+      const reservee = mises.find((m) => m.template === "demande-appel-reservee")!;
+      expect(reservee.payload["appelLe"]).toBe("jeudi 17 décembre à 12 h");
+      expect(JSON.stringify(mises.map((m) => m.payload))).not.toContain("h 00");
       expect(tout()).not.toContain("secret");
       expect(tout()).not.toContain(CLIENT_TEL);
     });
@@ -455,6 +520,42 @@ describe.skipIf(!jetable)("émetteurs appel_v4 sur Postgres réel", () => {
       expect(
         await lire("demande-appel-delai-fini", job("demande-appel-delai-fini", a, bonne.id)),
       ).toBeNull();
+    });
+
+    it("C2 : l'essai doit courir et l'apporteur chargé être actif", async () => {
+      const a = await apporteur();
+      const sansEssai = await demande({
+        apporteurId: a,
+        appelEtat: "option",
+        appelJusquAt: DANS_2H(),
+      });
+      const bon = await demande({ apporteurId: a, appelEtat: "essai", appelJusquAt: DANS_2H() });
+      const jobC2 = (id: string) => ({
+        template: "demande-appel-client-essai",
+        to: "client@societe-demo.test",
+        entityType: "TeamMemberDemande",
+        entityId: id,
+        payload: { v: 1, demandeId: id, limiteAt: DANS_2H().toISOString() },
+      });
+      const lireC2 = (id: string) =>
+        dep.RELECTURES_AU_DEPART.get("demande-appel-client-essai")!(jobC2(id) as never);
+      expect(await lireC2(sansEssai.id)).toMatch(/essai n'est plus en cours/);
+      expect(await lireC2(bon.id)).toBeNull();
+      await prisma.apporteurReseau.update({
+        where: { id: a },
+        data: { statut: "resilie", resilieAt: new Date() },
+      });
+      expect(await lireC2(bon.id)).toMatch(/plus actif/);
+    });
+
+    it("offre : passée à un autre apporteur, elle n'est plus envoyée à celui-ci", async () => {
+      const a = await apporteur();
+      const autre = await apporteur();
+      const d = await demande({ apporteurId: autre, gardeJusquAt: DANS_2H() });
+      expect(await lire("demande-appel-offre", job("demande-appel-offre", a, d.id))).toMatch(
+        /plus pour cet apporteur/,
+      );
+      expect(await lire("demande-appel-offre", job("demande-appel-offre", autre, d.id))).toBeNull();
     });
 
     it("interrupteur éteint : « attribuée » part, toutes les autres sont retenues", async () => {

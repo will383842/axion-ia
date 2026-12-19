@@ -88,16 +88,17 @@ async function echec(
   return { informe: false, motif };
 }
 
+/**
+ * Le régime écrit sur la ligne. Une lecture qui ÉCHOUE lève : on ne se replie pas sur l'ancien parcours (fenêtre de 4 h,
+ * coordonnées du client) quand on ignore le régime. L'appelant (`enregistrer.ts`) attrape l'erreur et laisse la main à
+ * Axion-IA.com. Une ligne absente vaut « sans régime ».
+ */
 async function regimeDeLaLigne(id: string): Promise<string | null> {
-  try {
-    const l = await prisma.teamMemberDemande.findUnique({
-      where: { id },
-      select: { regime: true },
-    });
-    return l?.regime ?? null;
-  } catch {
-    return null;
-  }
+  const l = await prisma.teamMemberDemande.findUnique({
+    where: { id },
+    select: { regime: true },
+  });
+  return l?.regime ?? null;
 }
 
 /**
