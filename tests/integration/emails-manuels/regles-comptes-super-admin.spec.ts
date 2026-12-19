@@ -3,7 +3,8 @@
  *
  * Les deux écritures simultanées ne peuvent pas se jouer dans une transaction
  * annulée : les lignes sont donc VALIDÉES, puis supprimées en fin de test.
- * Le test exige une base sans autre super-admin actif (base de CI neuve) ;
+ * Chaque test ne supprime que les lignes qu'il a créées (comptes et lignes de
+ * journal qui les concernent). Il exige une base sans autre super-admin actif ;
  * sinon il échoue avec un message clair plutôt que de passer pour de mauvaises
  * raisons. Sans `DATABASE_URL`, il ÉCHOUE — il ne se saute pas.
  */
@@ -13,6 +14,8 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { PrismaClient } from "../../../prisma/generated/client";
 import {
   appliquerMiseAJourCompte,
+  MSG_APPELANT_REFUSE,
+  MSG_COMPTE_INTROUVABLE,
   MSG_DERNIER_SUPER_ADMIN,
   MSG_SUPER_ADMIN_RESERVE,
 } from "../../../src/features/admin-users/regles-comptes";
@@ -39,6 +42,10 @@ async function superAdminsActifs(): Promise<number> {
   return db.adminUser.count({ where: { role: "super_admin", status: "active" } });
 }
 
+async function lignesJournal(cibleId: string): Promise<number> {
+  return db.activityLog.count({ where: { targetId: cibleId } });
+}
+
 beforeEach(async () => {
   ids = [];
   const autres = await db.adminUser.count({ where: { role: "super_admin", status: "active" } });
@@ -46,7 +53,9 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  await db.activityLog.deleteMany({ where: { adminUserId: { in: ids } } });
+  await db.activityLog.deleteMany({
+    where: { OR: [{ adminUserId: { in: ids } }, { targetId: { in: ids } }] },
+  });
   await db.adminUser.deleteMany({ where: { id: { in: ids } } });
 });
 
@@ -57,13 +66,11 @@ describe("règles des comptes — vrai Postgres", () => {
     const resultats = await Promise.all([
       appliquerMiseAJourCompte(db, {
         appelantId: b,
-        appelantRole: "super_admin",
         cibleId: a,
         role: "admin",
       }),
       appliquerMiseAJourCompte(db, {
         appelantId: a,
-        appelantRole: "super_admin",
         cibleId: b,
         role: "admin",
       }),
@@ -78,13 +85,11 @@ describe("règles des comptes — vrai Postgres", () => {
     await Promise.all([
       appliquerMiseAJourCompte(db, {
         appelantId: b,
-        appelantRole: "super_admin",
         cibleId: a,
         statut: "suspended",
       }),
       appliquerMiseAJourCompte(db, {
         appelantId: a,
-        appelantRole: "super_admin",
         cibleId: b,
         statut: "suspended",
       }),
@@ -92,24 +97,53 @@ describe("règles des comptes — vrai Postgres", () => {
     expect(await superAdminsActifs()).toBe(1);
   });
 
-  it("le dernier super-admin n'est ni rétrogradé ni suspendu", async () => {
+  it("le seul super-admin ne peut ni se rétrograder ni se suspendre", async () => {
     const a = await creer("super_admin", "active");
-    const autre = await creer("admin", "active");
-    const r1 = await appliquerMiseAJourCompte(db, {
-      appelantId: autre,
-      appelantRole: "super_admin",
-      cibleId: a,
-      role: "admin",
-    });
+    const r1 = await appliquerMiseAJourCompte(db, { appelantId: a, cibleId: a, role: "admin" });
     const r2 = await appliquerMiseAJourCompte(db, {
-      appelantId: autre,
-      appelantRole: "super_admin",
+      appelantId: a,
       cibleId: a,
       statut: "suspended",
     });
     expect(r1).toEqual({ ok: false, error: MSG_DERNIER_SUPER_ADMIN });
     expect(r2).toEqual({ ok: false, error: MSG_DERNIER_SUPER_ADMIN });
     expect(await superAdminsActifs()).toBe(1);
+    expect(await lignesJournal(a)).toBe(0);
+  });
+
+  it("compte visé introuvable", async () => {
+    const a = await creer("super_admin", "active");
+    const r = await appliquerMiseAJourCompte(db, {
+      appelantId: a,
+      cibleId: "99999999-9999-4999-8999-999999999999",
+      nom: "Autre nom",
+    });
+    expect(r).toEqual({ ok: false, error: MSG_COMPTE_INTROUVABLE });
+  });
+
+  it("appelant suspendu ou rétrogradé en base : refus, rien n'est écrit", async () => {
+    const cible = await creer("editor", "active");
+    const suspendu = await creer("admin", "suspended");
+    const retrograde = await creer("editor", "active");
+    for (const appelantId of [suspendu, retrograde]) {
+      const r = await appliquerMiseAJourCompte(db, { appelantId, cibleId: cible, nom: "Autre" });
+      expect(r).toEqual({ ok: false, error: MSG_APPELANT_REFUSE });
+    }
+    expect((await db.adminUser.findUnique({ where: { id: cible } }))?.name).toBe("Test editor");
+    expect(await lignesJournal(cible)).toBe(0);
+  });
+
+  it("un super-admin suspendu n'est pas modifiable par un admin", async () => {
+    const s = await creer("super_admin", "suspended");
+    const adm = await creer("admin", "active");
+    const r = await appliquerMiseAJourCompte(db, {
+      appelantId: adm,
+      cibleId: s,
+      statut: "active",
+    });
+    expect(r).toEqual({ ok: false, error: MSG_SUPER_ADMIN_RESERVE });
+    expect((await db.adminUser.findUnique({ where: { id: s } }))?.status).toBe("suspended");
+    expect(await lignesJournal(s)).toBe(0);
   });
 
   it("un admin ne modifie pas un super-admin", async () => {
@@ -117,12 +151,12 @@ describe("règles des comptes — vrai Postgres", () => {
     const adm = await creer("admin", "active");
     const r = await appliquerMiseAJourCompte(db, {
       appelantId: adm,
-      appelantRole: "admin",
       cibleId: a,
       nom: "Autre nom",
     });
     expect(r).toEqual({ ok: false, error: MSG_SUPER_ADMIN_RESERVE });
     expect((await db.adminUser.findUnique({ where: { id: a } }))?.name).toBe("Test super_admin");
+    expect(await lignesJournal(a)).toBe(0);
   });
 
   it("cas autorisés : suspendre un éditeur, rétrograder avec un autre super-admin actif", async () => {
@@ -132,15 +166,14 @@ describe("règles des comptes — vrai Postgres", () => {
     expect(
       await appliquerMiseAJourCompte(db, {
         appelantId: a,
-        appelantRole: "super_admin",
         cibleId: e,
         statut: "suspended",
       }),
     ).toEqual({ ok: true });
+    expect(await lignesJournal(e)).toBe(1);
     expect(
       await appliquerMiseAJourCompte(db, {
         appelantId: a,
-        appelantRole: "super_admin",
         cibleId: b,
         role: "admin",
       }),

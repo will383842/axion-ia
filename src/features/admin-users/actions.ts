@@ -226,7 +226,6 @@ export async function updateAdminUserAction(
 ): Promise<UpdateUserState> {
   const session = await auth();
   if (!session?.user?.id) return { ok: false, error: "Session expirée." };
-  const callerRole = (session.user as { role?: string }).role;
 
   const parsed = updateSchema.safeParse({
     id: formData.get("id"),
@@ -236,21 +235,13 @@ export async function updateAdminUserAction(
   });
   if (!parsed.success) return { ok: false, error: "Champs invalides." };
 
-  // Role change reservée au super_admin
-  if (parsed.data.role && callerRole !== "super_admin") {
-    return { ok: false, error: "Changement de rôle réservé au super-admin." };
-  }
-  // admin peut suspendre mais pas se modifier lui-meme
-  if (callerRole !== "super_admin" && callerRole !== "admin") {
-    return { ok: false, error: "Permission insuffisante." };
-  }
+  // Le rôle de l'appelant est relu en base, dans la transaction (regles-comptes.ts).
   if (parsed.data.id === session.user.id && parsed.data.status === "suspended") {
     return { ok: false, error: "Impossible de se suspendre soi-même." };
   }
 
   const resultat = await appliquerMiseAJourCompte(prisma, {
     appelantId: session.user.id,
-    appelantRole: callerRole ?? "",
     cibleId: parsed.data.id,
     nom: parsed.data.name,
     role: parsed.data.role,
