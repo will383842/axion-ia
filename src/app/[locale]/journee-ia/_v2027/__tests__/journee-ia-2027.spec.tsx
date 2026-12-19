@@ -219,14 +219,14 @@ describe("rendu du corps", () => {
 });
 
 describe("classes et carte", () => {
-  it("classes composées bien séparées ; carte sans outre-mer et avec appel daté", async () => {
+  it("classes composées bien séparées ; carte partagée au style apporteurs", async () => {
     const html = await rendu();
     expect(html).toContain("jia-chap jia-inv");
     expect(html).toContain("jia-nd jia-sg");
     expect(html).not.toMatch(/jia-chapjia|jia-ndjia/);
     const src = lire("Corps.tsx");
-    expect(src).toContain("outreMer={false}");
-    expect(src).toContain("depuis=journee-ia-carte");
+    expect(src).toContain('<CarteFranceUnique usage="collaborateurs"');
+    expect(src).not.toContain("<CarteHub");
   });
 });
 

@@ -293,3 +293,8 @@
     align-items: start;
   }
 }
+
+/* Carte de France (style apporteurs) : grande, centrée, pleine largeur de la section ; le texte passe dessous. */
+.p27 .apr-carte-g {
+  grid-template-columns: minmax(0, 1fr);
+}

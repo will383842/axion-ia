@@ -192,12 +192,10 @@ describe("rendu du corps", () => {
     expect(img).not.toMatch(/alt=""/);
   });
 
-  it("carte : le composant existant, sans outre-mer, avec appel daté", () => {
+  it("carte : la carte partagée au style apporteurs, alimentée par les fiches publiées", () => {
     const src = lire("Corps.tsx");
-    expect(src).toContain("<CarteHub");
-    expect(src).toContain('taille="vignette"');
-    expect(src).toContain("outreMer={false}");
-    expect(src).toContain("depuis=coaching-carte");
+    expect(src).toContain('<CarteFranceUnique usage="collaborateurs" fiches={fiches} />');
+    expect(src).not.toContain("<CarteHub");
   });
 });
 

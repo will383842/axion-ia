@@ -586,3 +586,8 @@
     padding: var(--s-2);
   }
 }
+
+/* Carte de France (style apporteurs) : grande, centrée, pleine largeur de la section ; le texte passe dessus. */
+.p27 .au-france {
+  grid-template-columns: minmax(0, 1fr);
+}

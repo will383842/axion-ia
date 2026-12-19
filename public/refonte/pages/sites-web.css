@@ -381,3 +381,8 @@
 .p27 .p27-fil ol {
   font-size: 1rem;
 }
+
+/* Carte de France (style apporteurs) : grande, centrée, pleine largeur de la section. */
+.p27 .sw-fr-carte {
+  max-width: none;
+}

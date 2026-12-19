@@ -2,7 +2,7 @@
  * À propos, corps v2027 : composant SERVEUR, aucun JavaScript client (aucun « use client » ici ni en dessous).
  * Rendu seulement si `pageNouvelle("a-propos", locale)` (aperçu admin, ou clé à « nouvelle »).
  *
- * La carte de France est le composant existant du site (`CarteHub`), alimenté par la source unique
+ * La carte de France est la carte partagée `CarteFranceUnique`, alimenté par la source unique
  * `lireCarteCollaborateurs()` : membres publiés seulement, jamais un prénom ni une ville écrits ici. Aucun témoignage,
  * logo, avis ni chiffre d'équipe. CSS : `public/refonte/pages/a-propos.css` (statique, sous `.p27`).
  */
@@ -11,8 +11,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { CarteHub } from "@/components/equipe/hub-maquette/CarteHub";
-import { HubShell } from "@/components/equipe/hub-maquette/HubShell";
+import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { Faq } from "@/components/pages-2027/socle/Faq";
@@ -114,17 +113,7 @@ export async function CorpsAPropos2027() {
         <div className="apr-carte-g">
           {fiches.length > 0 ? (
             <div className="apr-carte">
-              <HubShell>
-                <CarteHub
-                  fiches={fiches}
-                  taille="moyenne"
-                  avecListe={false}
-                  jsonLd={false}
-                  idListe="carte-a-propos"
-                  outreMer={false}
-                  appelHref="/fr/appel?depuis=a-propos-carte"
-                />
-              </HubShell>
+              <CarteFranceUnique usage="collaborateurs" fiches={fiches} />
             </div>
           ) : null}
           <div className="apr-carte-t">
