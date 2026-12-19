@@ -53,4 +53,15 @@ describe("motCleDuJob : mot-clé du contrôle de metaTitle", () => {
     expect(motCleDuJob("blog_article", null, null)).toBeNull();
     expect(motCleDuJob("blog_article", {}, {})).toBeNull();
   });
+  it("contexteGeneration ignoré hors types à mot-clé : blog_from_title, contexte seul = null", () => {
+    expect(
+      motCleDuJob("blog_from_title", {}, { contexteGeneration: { resolvedKeyword: "x y" } }),
+    ).toBeNull();
+    expect(
+      motCleDuJob("blog_from_title", null, { contexteGeneration: { resolvedKeyword: "x" } }),
+    ).toBeNull();
+    expect(
+      motCleDuJob("guide_pilier", {}, { contexteGeneration: { resolvedKeyword: "x y" } }),
+    ).toBe("x y");
+  });
 });

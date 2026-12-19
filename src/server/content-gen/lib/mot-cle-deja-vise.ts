@@ -4,6 +4,8 @@
  * Sources (lectures bornées, cache mémoire de 60 s, colonnes précises, jamais de contenu entier) :
  *  - `content_intentions` (état ≠ « libre ») : clé déjà normalisée ;
  *  - jobs en cours, en relecture ou publiés : `outputJsonRaw.contexteGeneration.resolvedKeyword`.
+ *    (Ici le contexte est lu pour TOUS les types, car il ne sert qu'à exclure un mot-clé de la
+ *    rotation ; `motCleDuJob`, qui juge à la publication, ne le lit que pour 3 types.)
  *    Ce contexte N'EST PAS conservé partout : la sortie finale ne l'a plus, et le branchement de la
  *    chaîne réécrit `outputJsonRaw` en `{ chaine }` (annulé, à relire). Pour ces jobs, on complète
  *    avec `inputPayload.primaryKeyword`, puis `outputJsonRaw.primaryKeyword` (seulement pour les

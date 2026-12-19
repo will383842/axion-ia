@@ -130,10 +130,10 @@ import {
   verifierBudgetJob,
 } from "@/server/content-gen/queue/reprise-et-budget";
 import {
-  doitSelectionnerUnMotCle,
-  photoDeLArticle,
+  clesPhotoDuBrouillon,
   photoDeLaSortie,
-  sujetDeLaReecriture,
+  resoudrePhoto,
+  resoudreSujet,
   type PhotoEntete,
 } from "@/server/content-gen/queue/reecriture-fidele";
 import { PLAFOND_COUT_ARTICLE_USD } from "@/server/content-gen/equipe/redacteur-en-chef";
@@ -763,6 +763,7 @@ async function processJobInterne(
   // R3 — ce que le catch doit pouvoir sauver quand un plafond Claude tombe en cours d'article.
   let sortieEcrite: GeneratorOutput | undefined;
   let contexteBrouillon: ContexteGeneration | undefined;
+  let photoBrouillon: PhotoEntete | null = null;
   let relacherVerrouMotCle: (() => Promise<void>) | undefined;
   // Mot-clé verrouillé avant que `relacherVerrouMotCle` soit assigné : le catch doit pouvoir le rendre.
   let motCleVerrouille: string | undefined;
@@ -898,98 +899,96 @@ async function processJobInterne(
     // campagne (sans `primaryKeyword`) tirerait un nouveau mot-clé. On reprend le mot-clé du job,
     // l'intention du contexte rangé, et à défaut le titre ; le sélecteur n'est jamais appelé.
     const reecriture = improvementFeedback !== undefined;
-    const sujetReecriture =
-      reecriture && contentType !== "blog_from_rss"
-        ? sujetDeLaReecriture(contentType, inputPayload, prevOutput)
-        : null;
-    let resolvedKeyword: string | undefined =
-      contexteRepris?.resolvedKeyword ??
-      (typeof inputPayload["primaryKeyword"] === "string"
-        ? inputPayload["primaryKeyword"]
-        : undefined) ??
-      sujetReecriture?.motCle;
-    const intentRepris = contexteRepris?.targetSearchIntent ?? sujetReecriture?.intent;
-    if (intentRepris) {
-      targetSearchIntent = intentRepris as SearchIntent;
+    // Le « vertical » et l'erreur de base du sélecteur sont remplis PAR le port `selectionner`,
+    // lu ensuite pour le journal et la sonde du vivier.
+    let campaignSector = "transversal";
+    // F117b — erreur de base avalée par le sélecteur, gardée pour la sonde ci-dessous.
+    let erreurBaseSelecteur: unknown;
+    let erreurBaseSignalee = false;
+    // F129 — sujet résolu dans un module sans file ni base (`resoudreSujet`) : réécriture, reprise et
+    // refresh ne tirent jamais de mot-clé ; seul un job sans sujet à sa première génération sélectionne.
+    const sujet = await resoudreSujet({
+      contentType,
+      inputPayload,
+      prevOutput,
+      reecriture,
+      contexteRepris,
+      estRefreshSansSujet: (motCle) => refreshSansSujet(contentType, inputPayload, motCle),
+      selectionner: async () => {
+        // P1 2026-06-13 — Fix bug : le vertical était lu sur un champ INEXISTANT
+        // (`dbJob.campaignSector` via cast) → toujours "transversal", donc les
+        // pools par vertical (audits/formations/…) n'étaient jamais ciblés. On le
+        // dérive désormais du `serviceSector` de la campagne (CoverageCampaign).
+        // Multi-axes (2026-06-21) — l'activité peut être échantillonnée PAR JOB
+        // (axe 2) et portée par inputPayload.vertical. On la préfère au singleton
+        // serviceSector de la campagne (qui reste le fallback rétro-compat).
+        if (typeof inputPayload["vertical"] === "string") {
+          campaignSector = inputPayload["vertical"];
+        } else if (dbJob.campaignId) {
+          const campaign = await prisma.coverageCampaign.findUnique({
+            where: { id: dbJob.campaignId },
+            select: { serviceSector: true },
+          });
+          if (campaign?.serviceSector) campaignSector = campaign.serviceSector;
+        }
+        // P1-3 (audit content-gen 2026-06-15) — Mode géo du keyword-selector.
+        // Si le job est ancré sur une ville (campagne ville-anchored,
+        // `anchorVilleSlug`), on fournit un CityRef au selector → il génère un
+        // keyword GÉO ("<vertical> IA <ville/région>") via keyword-templates au
+        // lieu d'un keyword transversal. Avant, `anchorVilleSlug` n'était JAMAIS
+        // passé à selectKeyword → le mode géo (pourtant implémenté) restait inerte.
+        const anchorVille = dbJob.anchorVilleSlug ? getVilleCore(dbJob.anchorVilleSlug) : undefined;
+        const cityRef = anchorVille
+          ? {
+              name: anchorVille.nameFr,
+              regionName:
+                getRegionByDepartement(anchorVille.departement)?.nameFr ?? anchorVille.region,
+              departmentName: anchorVille.departementLabel ?? anchorVille.departement,
+              inseeCode: anchorVille.inseeCode,
+            }
+          : undefined;
+        // P1-8 — Passer campaignId pour log structuré keyword_select_exhausted
+        // et préparer l'isolation future des pools par campagne.
+        // Note: spread conditionnel requis (exactOptionalPropertyTypes: true).
+        // 2026-08-15 — `rotationSeed` : graine stable pour la rotation des
+        // gabarits géo de REPLI. Le `slotIndex` du job est croissant et
+        // reproductible, là où le compteur en mémoire du worker repartait de zéro
+        // à chaque redémarrage (chaque ville reprenait alors au même gabarit).
+        const slotSeed = inputPayload["slotIndex"];
+        return selectKeywordRich({
+          surErreurBase: (e) => {
+            erreurBaseSignalee = true;
+            erreurBaseSelecteur = e;
+          },
+          vertical: campaignSector,
+          contentType,
+          jobId: dbJob.id,
+          ...(cityRef ? { city: cityRef } : {}),
+          ...(dbJob.campaignId ? { campaignId: dbJob.campaignId } : {}),
+          ...(typeof slotSeed === "number" ? { rotationSeed: slotSeed } : {}),
+        });
+      },
+    });
+    let resolvedKeyword: string | undefined = sujet.resolvedKeyword;
+    if (sujet.intentRepris) {
+      targetSearchIntent = sujet.intentRepris as SearchIntent;
     }
-    if (
-      doitSelectionnerUnMotCle({
-        reprise: contexteRepris !== null,
-        reecriture,
-        motCle: resolvedKeyword,
-        contentType,
-      })
-    ) {
+    if (sujet.refreshSansSujet) {
       // Défense : un refresh d'article sans mot-clé ne tire JAMAIS un nouveau sujet. Échec net,
       // avant le sélecteur et tout appel IA ; `return` (pas de throw) = aucune relance BullMQ.
-      if (refreshSansSujet(contentType, inputPayload, resolvedKeyword)) {
-        await logStep(contentGenJobId, "keyword_select", MESSAGE_REFRESH_SANS_SUJET, {
-          reason: "refresh_sans_sujet",
-        });
-        await ecrireSiProprietaire(contentGenJobId, jeton, {
-          status: "failed",
-          errorMessage: MESSAGE_REFRESH_SANS_SUJET,
-          completedAt: new Date(),
-        });
-        await rendreFicheSansEchec(contentGenJobId);
-        return;
-      }
-      // P1 2026-06-13 — Fix bug : le vertical était lu sur un champ INEXISTANT
-      // (`dbJob.campaignSector` via cast) → toujours "transversal", donc les
-      // pools par vertical (audits/formations/…) n'étaient jamais ciblés. On le
-      // dérive désormais du `serviceSector` de la campagne (CoverageCampaign).
-      let campaignSector = "transversal";
-      // Multi-axes (2026-06-21) — l'activité peut être échantillonnée PAR JOB
-      // (axe 2) et portée par inputPayload.vertical. On la préfère au singleton
-      // serviceSector de la campagne (qui reste le fallback rétro-compat).
-      if (typeof inputPayload["vertical"] === "string") {
-        campaignSector = inputPayload["vertical"];
-      } else if (dbJob.campaignId) {
-        const campaign = await prisma.coverageCampaign.findUnique({
-          where: { id: dbJob.campaignId },
-          select: { serviceSector: true },
-        });
-        if (campaign?.serviceSector) campaignSector = campaign.serviceSector;
-      }
-      // P1-3 (audit content-gen 2026-06-15) — Mode géo du keyword-selector.
-      // Si le job est ancré sur une ville (campagne ville-anchored,
-      // `anchorVilleSlug`), on fournit un CityRef au selector → il génère un
-      // keyword GÉO ("<vertical> IA <ville/région>") via keyword-templates au
-      // lieu d'un keyword transversal. Avant, `anchorVilleSlug` n'était JAMAIS
-      // passé à selectKeyword → le mode géo (pourtant implémenté) restait inerte.
-      const anchorVille = dbJob.anchorVilleSlug ? getVilleCore(dbJob.anchorVilleSlug) : undefined;
-      const cityRef = anchorVille
-        ? {
-            name: anchorVille.nameFr,
-            regionName:
-              getRegionByDepartement(anchorVille.departement)?.nameFr ?? anchorVille.region,
-            departmentName: anchorVille.departementLabel ?? anchorVille.departement,
-            inseeCode: anchorVille.inseeCode,
-          }
-        : undefined;
-      // P1-8 — Passer campaignId pour log structuré keyword_select_exhausted
-      // et préparer l'isolation future des pools par campagne.
-      // Note: spread conditionnel requis (exactOptionalPropertyTypes: true).
-      // 2026-08-15 — `rotationSeed` : graine stable pour la rotation des
-      // gabarits géo de REPLI. Le `slotIndex` du job est croissant et
-      // reproductible, là où le compteur en mémoire du worker repartait de zéro
-      // à chaque redémarrage (chaque ville reprenait alors au même gabarit).
-      const slotSeed = inputPayload["slotIndex"];
-      // F117b — erreur de base avalée par le sélecteur, gardée pour la sonde ci-dessous.
-      let erreurBaseSelecteur: unknown;
-      let erreurBaseSignalee = false;
-      const selected = await selectKeywordRich({
-        surErreurBase: (e) => {
-          erreurBaseSignalee = true;
-          erreurBaseSelecteur = e;
-        },
-        vertical: campaignSector,
-        contentType,
-        jobId: dbJob.id,
-        ...(cityRef ? { city: cityRef } : {}),
-        ...(dbJob.campaignId ? { campaignId: dbJob.campaignId } : {}),
-        ...(typeof slotSeed === "number" ? { rotationSeed: slotSeed } : {}),
+      await logStep(contentGenJobId, "keyword_select", MESSAGE_REFRESH_SANS_SUJET, {
+        reason: "refresh_sans_sujet",
       });
+      await ecrireSiProprietaire(contentGenJobId, jeton, {
+        status: "failed",
+        errorMessage: MESSAGE_REFRESH_SANS_SUJET,
+        completedAt: new Date(),
+      });
+      await rendreFicheSansEchec(contentGenJobId);
+      return;
+    }
+    if (sujet.selectionne) {
+      const selected = sujet.selected;
       if (selected) {
         resolvedKeyword = selected.term;
         // Garde-fou intent (2026-06-25) : si la campagne n'a PAS forcé d'intent
@@ -1179,7 +1178,7 @@ async function processJobInterne(
     const targetTemplateId =
       explicitTemplateId ??
       contexteRepris?.templateId ??
-      sujetReecriture?.templateId ??
+      sujet.templateId ??
       dbJob.templateId ??
       undefined;
     const templateOverride = targetTemplateId
@@ -1664,6 +1663,8 @@ async function processJobInterne(
     leverSiDelaiDepasse(contentGenJobId);
     await leverSiAnnule(contentGenJobId, jeton);
     sortieEcrite = output;
+    // Photo déjà posée (réécriture ou reprise) : gardée pour un brouillon sauvé avant sa résolution.
+    if (reecriture || contexteRepris !== null) photoBrouillon = photoDeLaSortie(prevOutput);
     contexteBrouillon = {
       ...(resolvedKeyword ? { resolvedKeyword } : {}),
       targetSearchIntent,
@@ -1729,36 +1730,39 @@ async function processJobInterne(
     await leverSiAnnule(contentGenJobId, jeton);
     // F129 — photo d'en-tête COMPLÈTE déjà posée (sortie précédente d'une réécriture, ou article ciblé
     // d'une régénération) : reprise telle quelle, sans recherche, réservation ni téléchargement.
-    let photoReprise: PhotoEntete | null = null;
-    if (!heroFromRss) {
-      if (improvementFeedback !== undefined) photoReprise = photoDeLaSortie(prevOutput);
-      const idRefresh = inputPayload["refreshArticleId"];
-      if (!photoReprise && typeof idRefresh === "string") {
-        photoReprise = photoDeLArticle(
-          await prisma.article.findUnique({
-            where: { id: idRefresh },
-            select: {
-              featuredImage: true,
-              featuredImageAltFr: true,
-              featuredImagePhotographerName: true,
-              featuredImagePhotographerUrl: true,
-            },
-          }),
-        );
-      }
-    }
-    const hero: SelectedHero | null = photoReprise
-      ? photoReprise
-      : heroFromRss || !heroKeyword
-        ? null
-        : await selectHeroImage({
-            jobId: contentGenJobId,
-            contentType,
-            ...(campaignSectorForHero ? { vertical: campaignSectorForHero } : {}),
-            primaryKeyword: heroKeyword,
-            ...(dbJob.anchorVilleSlug ? { anchorVilleSlug: dbJob.anchorVilleSlug } : {}),
-            ...(dbJob.anchorRegionSlug ? { anchorRegionSlug: dbJob.anchorRegionSlug } : {}),
-          });
+    // Photo : `resoudrePhoto` (module sans file ni base) reprend la photo de la sortie précédente
+    // (réécriture ou reprise de brouillon) ou celle de l'article ciblé ; la recherche n'a lieu
+    // qu'en première génération.
+    const { reprise: photoReprise, hero } = await resoudrePhoto<SelectedHero>({
+      heroFromRss,
+      reecriture,
+      reprise: contexteRepris !== null,
+      prevOutput,
+      refreshArticleId: inputPayload["refreshArticleId"],
+      heroKeyword,
+      titre: output.title || resolvedKeyword || "",
+      lireArticle: (id) =>
+        prisma.article.findUnique({
+          where: { id },
+          select: {
+            featuredImage: true,
+            featuredImageAltFr: true,
+            featuredImagePhotographerName: true,
+            featuredImagePhotographerUrl: true,
+          },
+        }),
+      chercher: () =>
+        selectHeroImage({
+          jobId: contentGenJobId,
+          contentType,
+          ...(campaignSectorForHero ? { vertical: campaignSectorForHero } : {}),
+          primaryKeyword: heroKeyword ?? "",
+          ...(dbJob.anchorVilleSlug ? { anchorVilleSlug: dbJob.anchorVilleSlug } : {}),
+          ...(dbJob.anchorRegionSlug ? { anchorRegionSlug: dbJob.anchorRegionSlug } : {}),
+        }),
+    });
+    // Photo reprise : rangée dans le brouillon qu'un plafond Claude sauverait plus loin.
+    photoBrouillon = photoReprise;
     // Lot 10D : alt descriptif en français (éteint par défaut ; repli sur l'alt du fournisseur).
     // F122 : actif PAR DÉFAUT quand l'alt du fournisseur est en anglais ; repli français sinon.
     const heroAlt = photoReprise
@@ -3039,6 +3043,7 @@ async function processJobInterne(
           sortieEcrite,
           contexteBrouillon ?? {},
           jeton,
+          clesPhotoDuBrouillon(photoBrouillon),
         );
       }
       await logStep(contentGenJobId, "validation", `${err.message} — report, brouillon conservé`, {

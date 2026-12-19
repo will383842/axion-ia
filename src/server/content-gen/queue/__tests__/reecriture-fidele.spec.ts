@@ -72,17 +72,35 @@ describe("F129 photo d'en-tête", () => {
       }),
     ).toBeNull();
     expect(
-      photoDeLArticle({
-        featuredImage: "https://images.unsplash.com/p",
-        featuredImageAltFr: "Alt",
-      }),
+      photoDeLArticle(
+        {
+          featuredImage: "https://images.unsplash.com/p",
+          featuredImageAltFr: "Alt",
+        },
+        "Titre",
+      ),
     ).toBeNull();
+  });
+  it("article sans alt : photo gardée, alt « Illustration : <titre> »", () => {
+    const p = photoDeLArticle(
+      { featuredImage: "/banque/x.jpg", featuredImageAltFr: null },
+      "Mon titre",
+    );
+    expect(p?.alt).toBe("Illustration : Mon titre");
+    expect(photoDeLArticle({ featuredImage: null, featuredImageAltFr: "Alt" }, "T")).toBeNull();
+  });
+  it("article : alt anglais repris passe en « Illustration : <titre> »", () => {
+    const p = photoDeLArticle(
+      { featuredImage: "/banque/x.jpg", featuredImageAltFr: "A team working in an office" },
+      "Mon titre",
+    );
+    expect(p?.alt).toBe("Illustration : Mon titre");
   });
   it("sans alt ou absente : non reprise ; article complet repris", () => {
     expect(photoDeLaSortie({ heroImageFilePath: "/x.jpg" })).toBeNull();
     expect(photoDeLaSortie(null)).toBeNull();
     expect(
-      photoDeLArticle({ featuredImage: "/banque/x.jpg", featuredImageAltFr: "Alt" })?.url,
+      photoDeLArticle({ featuredImage: "/banque/x.jpg", featuredImageAltFr: "Alt" }, "T")?.url,
     ).toBe("/banque/x.jpg");
   });
 });
