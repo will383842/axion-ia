@@ -42,6 +42,7 @@ import {
   replierEnRelectureHumaine,
 } from "@/server/content-gen/chaine/branchement/repli-depot-io";
 import { CREATEUR_DEPOT } from "@/server/content-gen/depot/depot";
+import { consigneEstDemandeHumaine } from "@/server/content-gen/quality/demande-humaine";
 import {
   rendreFicheALaRelecture,
   statutSortieSelonFiche,
@@ -2509,6 +2510,11 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
     else if (fullAutoPublishRequested || plan365AutoRequested) nextStatus = "approved";
     // Fiche `needs_edits` (demande d'un relecteur) ou illisible : ni nouvelle boucle ni publication.
     nextStatus = await statutSortieSelonFiche(nextStatus, contentGenJobId);
+    // Même règle portée par la consigne BRUTE de cette exécution : après un essai échoué la fiche
+    // est repassée `pending` (catch), mais la sortie précédente garde la demande du relecteur.
+    // Relecture humaine, quel que soit l'état de la fiche. Le marqueur disparaît avec la sortie
+    // précédente dès que cette exécution écrit la sienne.
+    if (consigneEstDemandeHumaine(improvementFeedback)) nextStatus = "needs_review";
 
     // Dépense de CETTE exécution (coût du job + boucle qualité). Équipe allumée, le registre est
     // cumulatif sur toutes les passes du job : on prend max(somme déclarée par cette exécution,

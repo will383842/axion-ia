@@ -4,6 +4,7 @@
 import { describe, expect, it } from "vitest";
 import {
   MESSAGES_REFUS_DEMANDE,
+  consigneEstDemandeHumaine,
   demandeDejaPosee,
   depenseDuMois,
   essaisMaximum,
@@ -102,5 +103,24 @@ describe("statutSortieGeneration", () => {
   it("sans demande humaine : inchangé", () => {
     expect(statutSortieGeneration("approved", null)).toBe("approved");
     expect(statutSortieGeneration("quality_improving", "pending")).toBe("quality_improving");
+  });
+});
+
+describe("consigneEstDemandeHumaine", () => {
+  const date = new Date("2026-12-18T10:00:00.000Z");
+  it("marqueur au début : vrai", () => {
+    expect(consigneEstDemandeHumaine(texteDemande(date, "Ajoutez un exemple."))).toBe(true);
+    expect(consigneEstDemandeHumaine(marqueurDemande(date))).toBe(true);
+  });
+  it("marqueur absent (consigne automatique) : faux", () =>
+    expect(consigneEstDemandeHumaine("Points à corriger : titre trop long.")).toBe(false));
+  it("texte vide ou non textuel : faux", () => {
+    expect(consigneEstDemandeHumaine("")).toBe(false);
+    expect(consigneEstDemandeHumaine(undefined)).toBe(false);
+    expect(consigneEstDemandeHumaine(null)).toBe(false);
+  });
+  it("marqueur au milieu ou précédé d'un espace : faux", () => {
+    expect(consigneEstDemandeHumaine(`Intro. ${marqueurDemande(date)}`)).toBe(false);
+    expect(consigneEstDemandeHumaine(` ${marqueurDemande(date)}`)).toBe(false);
   });
 });

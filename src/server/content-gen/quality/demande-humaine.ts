@@ -98,6 +98,14 @@ export function texteDemande(reviewedAt: Date, consigne: string): string {
   );
 }
 
+/**
+ * Ce texte de consigne (`judgeIssues`) est-il une demande d'un relecteur humain ? Vrai seulement si
+ * le marqueur est tout au début : une consigne automatique qui le citerait plus loin n'en est pas une.
+ */
+export function consigneEstDemandeHumaine(texte: unknown): boolean {
+  return typeof texte === "string" && texte.startsWith(DEBUT_MARQUEUR);
+}
+
 /** Cette sortie porte-t-elle déjà la demande datée de `reviewedAt` ? */
 export function demandeDejaPosee(sortie: unknown, reviewedAt: Date): boolean {
   const j = objet(sortie)?.["judgeIssues"];
