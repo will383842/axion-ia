@@ -106,6 +106,8 @@ async function enqueueRegeneration(
         campaignId: true,
         primaryProvider: true,
         fallbackProvider: true,
+        targetAudienceSize: true,
+        targetAudienceOrganisation: true,
         inputPayload: true,
         outputJsonRaw: true,
       },

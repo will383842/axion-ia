@@ -36,6 +36,7 @@ import { parseLlmJson } from "../shared/parse-llm-json";
 import { generateAvecRelance } from "../shared/relance-sortie";
 import { escapeLlmInput, escapeSlugInput } from "../shared/prompt-input-escape";
 import { logStep } from "../shared/generation-log";
+import { consigneDePasse } from "./consigne-passe";
 import type { Generator, GeneratorBaseInput, GeneratorOutput } from "./types";
 import { injectBrandVoice } from "../brand/brand-voice";
 import { consigneAngle } from "../brand/positionnement";
@@ -182,13 +183,14 @@ export const qaDerivedGenerator: Generator = {
     let lastTokensInput = 0;
     let lastTokensOutput = 0;
     let lastCitations: ReadonlyArray<{ url: string; title: string; publishedAt?: string }> = [];
-    let prevFeedback = input.improvementFeedback ?? "";
+    let prevFeedback = "";
     let lastPromptHash = ""; // P0-3 AI Act art. 50
     const glossaryContext = getGlossaryContext([question]);
 
     while (iteration < MAX_QUALITY_ITERATIONS) {
-      const feedbackSection = prevFeedback
-        ? `\n\n## Retour qualité passe précédente\n${prevFeedback}\nCorrige impérativement ces points.`
+      const retourDePasse = consigneDePasse(input.improvementFeedback, prevFeedback);
+      const feedbackSection = retourDePasse
+        ? `\n\n## Retour qualité passe précédente\n${retourDePasse}\nCorrige impérativement ces points.`
         : "";
 
       const userPrompt = `Génère une page FAQ Axion-IA pour la question : "${safeQuestion}"

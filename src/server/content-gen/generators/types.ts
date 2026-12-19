@@ -50,6 +50,12 @@ export interface GeneratorBaseInput {
    */
   readonly improvementFeedback?: string;
   /**
+   * F132 — Titre et metaTitle de l'article réécrit, lus dans la sortie précédente. Renseignés par le
+   * worker seulement en réécriture ; le plan garde le titre actuel sauf si la consigne le change.
+   */
+  readonly ancienTitre?: string;
+  readonly ancienMetaTitle?: string;
+  /**
    * Dossier de preuves de la phase A du vérificateur (équipe éditoriale, PR 6). Facultatif :
    * absent = pas de dossier. Lu seulement quand `CONTENT_EQUIPE_EDITORIALE` vaut « true ».
    */

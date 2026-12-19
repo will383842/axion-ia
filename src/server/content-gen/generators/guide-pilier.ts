@@ -301,7 +301,7 @@ Position : ${section.position}/${sections.length}
 
 ## Contexte Axion-IA partagé
 ${kbContext}
-${externalLinksCtx.markdownSection}
+${externalLinksCtx.markdownSection}${improvementSection}
 Rappel : 250-450 mots, HTML inline (pas de <h2>, pas de wrapper <section>).
 Pas de sur-promesses ("garanti", "révolutionnaire" interdits).
 

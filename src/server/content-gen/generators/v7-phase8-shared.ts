@@ -64,6 +64,7 @@ import {
   type JudgeResult,
 } from "../quality";
 import type { ContentType } from "../../../../prisma/generated/client";
+import { consigneDePasse } from "./consigne-passe";
 import type { GeneratorBaseInput, GeneratorOutput } from "./types";
 import { getVilleCore } from "@/content/villes/core";
 import { getVilleEconomicData } from "@/content/villes/economic-data";
@@ -268,8 +269,9 @@ export async function runV7Phase8Pipeline(
   let iteration = 0;
 
   while (iteration < MAX_QUALITY_ITERATIONS) {
-    const feedbackSection = prevFeedback
-      ? `\n\n## Retour qualité passe précédente — corrige impérativement\n${prevFeedback}`
+    const retourDePasse = consigneDePasse(input.improvementFeedback, prevFeedback);
+    const feedbackSection = retourDePasse
+      ? `\n\n## Retour qualité passe précédente — corrige impérativement\n${retourDePasse}`
       : "";
 
     const userPrompt = `Génère un contenu Axion-IA de type "${config.contentTypeSlug}" (${config.humanLabel}).

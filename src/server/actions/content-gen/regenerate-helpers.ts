@@ -5,13 +5,16 @@
 
 import crypto from "node:crypto";
 import type {
+  CompanySize,
   ContentType,
   Locale,
+  OrganisationType,
   ProviderKey,
   SearchIntent,
   ServiceSector,
 } from "../../../../prisma/generated/client";
 import { motCleDuJob } from "@/server/content-gen/queue/mot-cle-du-job";
+import { contexteDuBrouillon } from "@/server/content-gen/queue/contexte-brouillon";
 
 // Types à générateur direct (aligné sur enqueueDirectGen / generators/index.ts).
 // `landing_ville` exclu (CLI-only, hors REGISTRY) → pas régénérable par cette voie.
@@ -62,6 +65,9 @@ export interface RegenSourceJob {
   readonly campaignId: string | null;
   readonly primaryProvider: ProviderKey;
   readonly fallbackProvider: ProviderKey;
+  /** F132 — audience du job source, recopiée sur le job de refresh. */
+  readonly targetAudienceSize?: CompanySize | null;
+  readonly targetAudienceOrganisation?: OrganisationType | null;
   readonly inputPayload: unknown;
   /** Sortie brute du job source : porte le mot-clé résolu par le worker (campagnes). */
   readonly outputJsonRaw?: unknown;
@@ -117,6 +123,10 @@ export function buildRegenerationJobData(params: {
     ...(sourceJob.anchorRegionSlug ? { anchorRegionSlug: sourceJob.anchorRegionSlug } : {}),
     ...(sourceJob.anchorDepartementCode
       ? { anchorDepartementCode: sourceJob.anchorDepartementCode }
+      : {}),
+    ...(sourceJob.targetAudienceSize ? { targetAudienceSize: sourceJob.targetAudienceSize } : {}),
+    ...(sourceJob.targetAudienceOrganisation
+      ? { targetAudienceOrganisation: sourceJob.targetAudienceOrganisation }
       : {}),
     inputPayload,
     targetLocale: sourceJob.targetLocale,
@@ -194,7 +204,8 @@ function texteNonVide(v: unknown): string | null {
  * Sujet d'une régénération (PUR). Un job de campagne n'a pas de `primaryKeyword` : le worker le
  * choisit plus tard ; il reste dans la sortie (voir `motCleDuJob`). Sans lui, le job de refresh
  * tirerait un NOUVEAU mot-clé et changerait le sujet sous la même URL.
- * Ordre : mot-clé du payload, mot-clé de la sortie du job source, titre français de l'article.
+ * Ordre : mot-clé du payload, mot-clé de la sortie du job source, mot-clé résolu rangé dans le
+ * brouillon (`contexteGeneration.resolvedKeyword`, F132), titre français de l'article.
  */
 export function sujetDeRegeneration(params: {
   contentType: string;
@@ -221,6 +232,8 @@ export function sujetDeRegeneration(params: {
       : null;
   const resolu = texteNonVide(motCleDuJob(params.contentType, payload, sortie));
   if (resolu) return { ok: true, primaryKeyword: resolu };
+  const duBrouillon = texteNonVide(contexteDuBrouillon(sortie).resolvedKeyword);
+  if (duBrouillon) return { ok: true, primaryKeyword: duBrouillon };
   const titre = texteNonVide(params.titreFr);
   if (titre) return { ok: true, primaryKeyword: titre };
   return {
