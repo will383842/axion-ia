@@ -320,16 +320,34 @@ export function commandeCouverte(e: {
    * tous les deux, avec les mêmes exceptions (fenêtre de page, devis le plus ancien de la chaîne).
    */
   devisEmisAt?: Date | null;
+  /**
+   * Réception de la demande `appel_v4` d'où est NÉE la présentation, par un contact déclaré à temps
+   * (`lireReceptionsAppel`). Ne change QUE la borne basse : une commande signée (et un devis émis) à partir de la
+   * réception compte comme après la saisie. Absente, illisible ou postérieure à la saisie : comportement inchangé.
+   */
+  receptionDemandeAppel?: Date | null;
 }): boolean {
   const signee = e.signeeAt.getTime();
-  const apresLaSaisie = signee >= e.recueAt.getTime();
+  const debut = debutDeLIntervalle(e.recueAt, e.receptionDemandeAppel);
+  const apresLaSaisie = signee >= debut;
   if (e.confirmee && e.protegeeJusquAt && apresLaSaisie && signee <= e.protegeeJusquAt.getTime())
     return true;
   if (e.reservation && e.reservation.statut === "reservee" && !e.confirmee) {
-    if (e.devisEmisAt && e.devisEmisAt.getTime() < e.recueAt.getTime()) return false;
+    if (e.devisEmisAt && e.devisEmisAt.getTime() < debut) return false;
     return apresLaSaisie && signee <= e.reservation.reserveeJusquAt.getTime();
   }
   return false;
+}
+
+/**
+ * Début de l'intervalle d'une présentation : la saisie, ou la réception de la demande `appel_v4` d'où elle est née si
+ * elle est lisible et ANTÉRIEURE (jamais une borne plus tardive que la saisie). Source unique de la commande signée,
+ * du paiement et de l'avoir. Le RANG entre deux apporteurs reste fondé sur la saisie (`recueAt`), jamais sur ceci.
+ */
+export function debutDeLIntervalle(recueAt: Date, reception?: Date | null): number {
+  const saisie = recueAt.getTime();
+  const r = reception instanceof Date ? reception.getTime() : Number.NaN;
+  return Number.isFinite(r) && r < saisie ? r : saisie;
 }
 
 // ── Commissions (annexe 1 du contrat v2) ─────────────────────────────────

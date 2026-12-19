@@ -160,6 +160,7 @@ import {
   type CalculCommission,
   type RegleAppliquee,
   commandeCouverte,
+  debutDeLIntervalle,
   CONFIRMATION_TACITE_JOURS,
   dateConfirmationTaciteAvecContact,
   dateConfirmationTaciteSansContact,
@@ -173,6 +174,7 @@ import {
   type ActiviteCommission,
 } from "./regles";
 import { nomErreurNeutre } from "./nom-erreur-neutre";
+import { lireReceptionsAppel } from "./reception-appel";
 import { PREFIXE_JOB_RAPPEL_DOSSIER, dernierJourDuLien, jjmmParis } from "./expiration-lien";
 
 /** Renouvellement de l'attestation de vigilance : tant de jours avant son échéance. */
@@ -357,6 +359,11 @@ export interface PresentationProtegee {
    * ou déjà validée (elle est alors jugée sur sa seule protection).
    */
   reservation?: { reserveeJusquAt: Date; statut: string; echueAt?: Date | null } | null;
+  /**
+   * Réception de la demande `appel_v4` d'où la présentation est née par un contact déclaré à temps
+   * (`lireReceptionsAppel`) : une commande signée entre la réception et la déclaration est couverte. Absente : aucune.
+   */
+  receptionDemandeAppel?: Date | null;
 }
 
 /** La présentation qui couvre une commande : la plus ancienne reçue, s'il y en a plusieurs. */
@@ -377,6 +384,7 @@ export function presentationQuiCouvre<T extends PresentationProtegee>(
       protegeeJusquAt: p.protegeeJusquAt,
       reservation: p.reservation ?? null,
       devisEmisAt: devisEmisAt ?? null,
+      receptionDemandeAppel: p.receptionDemandeAppel ?? null,
     }),
   );
   couvrantes.sort((a, b) => a.recueAt.getTime() - b.recueAt.getTime());
@@ -410,6 +418,7 @@ export function presentationPourEtablissement<T extends PresentationProtegee>(
         protegeeJusquAt: p.protegeeJusquAt,
         reservation: p.reservation ?? null,
         devisEmisAt: devisInopposablePour?.has(p.id) ? null : (devisEmisAt ?? null),
+        receptionDemandeAppel: p.receptionDemandeAppel ?? null,
       }),
     )
     .map((p) => ({ p, recueAt: p.recueAt, etablissement: etablissements.get(p.id) ?? AVANT_2_6 }));
@@ -1458,18 +1467,27 @@ export async function lirePresentationsProtegees(): Promise<
           },
           select: SELECT_PRESENTATION_PROTEGEE,
         });
+  // `appel_v4` : la réception de la demande d'où chaque présentation est née par un contact déclaré à temps (source
+  // unique de la commande signée, du paiement et de l'avoir). Table absente : aucune (`lireReceptionsAppel`).
+  const receptions = await lireReceptionsAppel([...protegees, ...reservees].map((p) => p.id));
+  const avecReception = <T extends { id: string }>(p: T) => {
+    const r = receptions.get(p.id);
+    return r ? { ...p, receptionDemandeAppel: r } : p;
+  };
   return [
-    ...protegees.map((p) => ({ ...p, reservation: null })),
-    ...reservees.map((p) => ({
-      ...p,
-      // `statut: "reservee"` pour `commandeCouverte`, que la présentation soit encore réservée,
-      // échue ou résiliée : c'est la FIN de la réservation (ramenée par la résiliation) qui borne.
-      reservation: {
-        reserveeJusquAt: reservations.get(p.id)!.reserveeJusquAt,
-        echueAt: reservations.get(p.id)!.echueAt,
-        statut: "reservee",
-      },
-    })),
+    ...protegees.map((p) => avecReception({ ...p, reservation: null })),
+    ...reservees.map((p) =>
+      avecReception({
+        ...p,
+        // `statut: "reservee"` pour `commandeCouverte`, que la présentation soit encore réservée,
+        // échue ou résiliée : c'est la FIN de la réservation (ramenée par la résiliation) qui borne.
+        reservation: {
+          reserveeJusquAt: reservations.get(p.id)!.reserveeJusquAt,
+          echueAt: reservations.get(p.id)!.echueAt,
+          statut: "reservee",
+        },
+      }),
+    ),
   ];
 }
 
@@ -1521,7 +1539,10 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
   const examenOk = await examenDisponible();
   const index = parSiren(presentations);
   // Une commande signée avant la plus ancienne déclaration ne peut être couverte par aucune.
-  const plusAncienneRecue = new Date(Math.min(...presentations.map((p) => p.recueAt.getTime())));
+  // `appel_v4` : la borne descend à la réception de la demande d'où une présentation est née (`debutDeLIntervalle`).
+  const plusAncienneRecue = new Date(
+    Math.min(...presentations.map((p) => debutDeLIntervalle(p.recueAt, p.receptionDemandeAppel))),
+  );
   // Avenant 2.8 ENREGISTRÉ de chaque apporteur : sa date d'effet bascule la grille (art. 13.5).
   const avenants = await lireAvenantsEnregistres([
     ...new Set(presentations.map((p) => p.apporteurId)),
@@ -1772,6 +1793,7 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
               confirmee: c.confirmeeAt !== null,
               protegeeJusquAt: c.protegeeJusquAt,
               reservation: c.reservation ?? null,
+              receptionDemandeAppel: c.receptionDemandeAppel ?? null,
             }),
           )
           .map((c) => c.id),
@@ -2334,9 +2356,11 @@ async function etapeCommandeSignee(maintenant: Date, bilan: BilanPassageReseau):
   // plus haut (un devis signé pendant la réservation peut être saisi tard). Une présentation SANS
   // réservation garde la limite de 30 jours (filtrée plus bas, par présentation).
   const limite30 = ajouterJours(maintenant, -FENETRE_COMMANDE_SIGNEE_JOURS);
+  // `appel_v4` : une commande signée entre la réception de la demande et la déclaration compte ; la borne descend à la
+  // réception (`debutDeLIntervalle`, jamais plus tard que la saisie).
   const recuesReservations = presentations
     .filter((p) => p.reservation)
-    .map((p) => p.recueAt.getTime());
+    .map((p) => debutDeLIntervalle(p.recueAt, p.receptionDemandeAppel));
   const borneBasse = new Date(Math.min(limite30.getTime(), ...recuesReservations));
   const devis = await prisma.devis.findMany({
     where: {
