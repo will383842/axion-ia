@@ -15,6 +15,7 @@ import { Cachés } from "./appel/champs-appel";
 import { FeuilleContact } from "./appel/FeuilleContact";
 import { FeuilleEssai } from "./appel/FeuilleEssai";
 import { FeuilleMessage } from "./appel/FeuilleMessage";
+import { capacitesGestes } from "./appel/gestes";
 import { BoutonEnvoi } from "./appel/IlotAppel";
 import { resultatPourCarte, type ResultatLu } from "./appel/lecture-resultat";
 import { vueCarteAppel } from "./appel/appel-vue";
@@ -38,6 +39,8 @@ export function CarteAppelEspace({
   const peutAgir = dossier !== null;
   const vue = vueCarteAppel(appel, maintenant, peutAgir);
   const champs = dossier ? { dossier } : {};
+  // Pas de bouton qui mène à un refus certain : « demander le message » n'est proposé que si le serveur sait le faire.
+  const peutDemanderMessage = peutAgir && capacitesGestes().demanderMessage;
   return (
     <CarteAppel
       appel={appel}
@@ -78,7 +81,7 @@ export function CarteAppelEspace({
         ) : null
       }
       gesteMessage={
-        peutAgir ? (
+        peutDemanderMessage ? (
           <FeuilleMessage
             action={demanderMessageAppel}
             demandeId={d.id}

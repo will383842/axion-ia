@@ -1,5 +1,5 @@
 // Briques des formulaires natifs de la carte « appel réel » : vrais fieldset / legend / label. Serveur.
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 
 import { TEXTES_APPEL } from "./textes-appel";
 
@@ -8,12 +8,53 @@ export const FOCUS_CHAMP =
   "focus-visible:outline-mocha focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid";
 const CHAMP = `border-border min-h-[48px] w-full rounded-xl border bg-white px-3 text-[18px] ${FOCUS_CHAMP}`;
 
-export function Groupe({ legende, children }: { legende: string; children: ReactNode }) {
+const MESSAGE = "text-terracotta-deep text-[18px] font-bold";
+
+/**
+ * Une question et, dessous, son message d'erreur en français (caché tant que la personne n'a pas essayé d'envoyer ; l'îlot de
+ * la feuille l'affiche et le relie par `aria-describedby`). Sans JavaScript, la bulle du navigateur reste le filet.
+ */
+export function Groupe({
+  legende,
+  children,
+  message = C.choisir,
+}: {
+  legende: string;
+  children: ReactNode;
+  message?: string;
+}) {
+  const id = `err-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   return (
-    <fieldset className="m-0 grid min-w-0 gap-1 border-0 p-0">
+    <fieldset data-champ={id} className="m-0 grid min-w-0 gap-1 border-0 p-0">
       <legend className="text-fg mb-1 p-0 text-[18px] font-extrabold">{legende}</legend>
       {children}
+      <p id={id} hidden role="alert" className={MESSAGE}>
+        {message}
+      </p>
     </fieldset>
+  );
+}
+
+/** Case à cocher obligatoire avec son message d'erreur (même mécanique que `Groupe`). */
+export function CaseObligatoire({
+  nom,
+  valeur,
+  libelle,
+  message = C.cocher,
+}: {
+  nom: string;
+  valeur: string;
+  libelle: string;
+  message?: string;
+}) {
+  const id = `err-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  return (
+    <div data-champ={id} className="grid gap-1">
+      <Choix type="checkbox" nom={nom} valeur={valeur} libelle={libelle} requis />
+      <p id={id} hidden role="alert" className={MESSAGE}>
+        {message}
+      </p>
+    </div>
   );
 }
 
