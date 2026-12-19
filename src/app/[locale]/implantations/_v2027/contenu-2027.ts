@@ -49,7 +49,7 @@ export const FAQ_HUB: ReadonlyArray<{ q: string; r: string }> = [
   },
   {
     q: "Combien de personnes peuvent être formées ?",
-    r: "Jusqu’à 15 personnes l’après-midi, pour le même prix de journée. Chaque personne formée reçoit une attestation.",
+    r: "La formation accueille jusqu’à 15 personnes l’après-midi, pour le même prix de journée. Chaque personne formée reçoit une attestation.",
   },
   {
     q: "Pour quelles organisations ?",
