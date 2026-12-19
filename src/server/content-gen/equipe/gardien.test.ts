@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
+import { JobAnnuleError } from "@/server/queue/lib/annulation-job";
 import { construireCarte } from "../strategie/carte-requetes";
 import type { Brief } from "./brief";
 import {
@@ -178,6 +179,13 @@ describe("decider — arbitrage en zone 0,80 à 0,85", () => {
   it("sortie invalide de l'arbitre : relecture humaine", async () => {
     const arbitre: Arbitre = vi.fn().mockResolvedValue({ decision: "n'importe quoi", raison: "" });
     expect((await decider(brief, { ...zone(), arbitre })).decision).toBe("relecture_humaine");
+  });
+
+  it("annulation du job pendant l'arbitre ou la lecture des voisins : l'erreur remonte", async () => {
+    const arbitre: Arbitre = vi.fn().mockRejectedValue(new JobAnnuleError("job-1"));
+    await expect(decider(brief, { ...zone(), arbitre })).rejects.toBeInstanceOf(JobAnnuleError);
+    const d = deps({ voisins: vi.fn().mockRejectedValue(new JobAnnuleError("job-1")) });
+    await expect(decider(brief, d)).rejects.toBeInstanceOf(JobAnnuleError);
   });
 
   it("lecture des voisins en erreur : relecture humaine (échec fermé)", async () => {

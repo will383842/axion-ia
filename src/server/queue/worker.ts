@@ -11,6 +11,7 @@
 // part nulle part a la même tête qu'un appel qui marche.
 // Gardé par `lib/__tests__/le-worker-initialise-sentry.spec.ts`.
 import { initialiserSentryWorker } from "./lib/sentry-worker-init";
+import { demarrerTraceMemoire } from "./lib/trace-memoire";
 
 import { startEmailWorker } from "./workers/email-worker";
 import { startRetentionPurgeWorker } from "./workers/retention-purge-worker";
@@ -106,6 +107,10 @@ async function main() {
     console.warn("→ Axion-IA · BULLMQ_DISABLED=true, worker process aborting (intentional).");
     process.exit(0);
   }
+
+  // Trace de redémarrage (mémoire, verdict du précédent arrêt) : avant le lancement des workers,
+  // inerte si WORKER_TRACE_DISABLED=true, jamais bloquante (cf. lib/trace-memoire.ts).
+  const trace = demarrerTraceMemoire();
 
   // AVANT tout démarrage de worker : une erreur levée pendant le boot, avant
   // l'initialisation, ne serait capturée par personne. Placé après la sortie
@@ -315,6 +320,8 @@ async function main() {
     startOpcoSiroImportWorker(),
   ];
 
+  trace.observerWorkers(workers);
+
   await bootRepeatableJobs();
   // Alertes clients — conteneur arrêté à 7 h 30 : on envoie le récap du jour maintenant (le jobId
   // de l'e-mail interdit tout doublon). En arrière-plan : ne retarde ni ne fait échouer le boot.
@@ -330,6 +337,7 @@ async function main() {
   // jusqu'à 10 min. ⚠️ Le délai d'arrêt du conteneur worker dans Coolify doit être AU MOINS
   // égal (≥ 10 min), sinon Docker tue le processus avant la fin du drain.
   const shutdown = async (signal: string) => {
+    trace.signalerArret(signal);
     console.log(`\n[worker] ${signal} received, draining (10 min max)…`);
     const drainTimeout = new Promise<void>((resolve) => setTimeout(resolve, DRAIN_TIMEOUT_MS));
     const drainAll = Promise.all(workers.map((w) => w.close()));

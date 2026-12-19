@@ -16,6 +16,7 @@
  */
 
 import { z } from "zod";
+import { estAnnulationJob } from "../chaine/est-annulation-job";
 import { QUESTIONS_REFERENCE } from "@/content/questions-reference";
 // Lecture seule de la FAQ publique (aucune copie à tenir à jour) : exception voulue à la frontière.
 // eslint-disable-next-line no-restricted-imports
@@ -168,7 +169,8 @@ export async function decider(brief: Brief, deps: DependancesGardien): Promise<D
   let voisins: readonly VoisinPublie[];
   try {
     voisins = await deps.voisins();
-  } catch {
+  } catch (err) {
+    if (estAnnulationJob(err)) throw err;
     return relecture("Lecture des articles voisins impossible : relecture humaine.");
   }
   if (voisins.some((v) => !Number.isFinite(v.similarity) || v.similarity < 0 || v.similarity > 1)) {
@@ -210,7 +212,8 @@ export async function decider(brief: Brief, deps: DependancesGardien): Promise<D
       }
       if (r.decision === "ecarter") return { decision: "ecarter", raison: r.raison };
       // feu_vert de l'arbitre : on continue vers le contrôle FAQ.
-    } catch {
+    } catch (err) {
+      if (estAnnulationJob(err)) throw err;
       return relecture("Arbitre indisponible : relecture humaine, aucune rédaction lancée.");
     }
   }

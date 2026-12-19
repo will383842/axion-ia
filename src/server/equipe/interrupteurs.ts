@@ -151,7 +151,7 @@ function dateIsoValide(v: unknown): Date | null {
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
-function lireValeur(value: unknown): { actif: boolean; depuis: Date | null } {
+export function lireValeur(value: unknown): { actif: boolean; depuis: Date | null } {
   if (value === null || typeof value !== "object" || Array.isArray(value)) {
     return { actif: false, depuis: null };
   }
@@ -383,7 +383,7 @@ export const LIBELLES_INTERRUPTEURS: Record<
   [CLES_EQUIPE.gardeDemandes]: {
     nom: "Demandes de clients : offre de priorité",
     allume:
-      "une demande reçue par la page d'une personne lui est proposée jusqu'à une heure limite ; elle peut la prendre en un clic, sinon l'offre devient caduque et Axion-IA.com s'en charge, selon la règle commune de l'article 3.5",
+      "une demande reçue par la page d'une personne lui est proposée jusqu'à une heure limite ; elle peut la prendre en un clic, sinon, une fois l'heure limite passée, Axion-IA.com s'en occupe",
     eteint: "aucune offre : comportement actuel, aucune heure limite posée",
   },
   [CLES_EQUIPE.accesDemandesContact]: {
@@ -564,9 +564,9 @@ export const LIBELLES_INTERRUPTEURS: Record<
       "aucune tâche, aucun appel ; le bloc de console dit « Examen avant mise en ligne : éteint » ; « Valider et mettre en ligne » marche comme avant",
   },
   [CLES_EQUIPE.fenetreRappel]: {
-    nom: "Fenêtre de 4 heures pour rappeler le client",
+    nom: "Ancien régime : fenêtre de rappel (remplacé par l'offre de priorité)",
     allume:
-      "la fenêtre de 4 heures ouvrées est posée à l'envoi de l'e-mail #7 ; la rubrique « Demandes reçues » montre le compte à rebours et le bouton « J'ai rappelé le client » ; à l'échéance Axion-IA.com reprend la main ; file et pastille de la console",
+      "la fenêtre de l'ancien régime est posée à l'envoi de l'e-mail #7 ; la rubrique « Demandes reçues » montre le compte à rebours et le bouton « J'ai rappelé le client » ; à l'échéance Axion-IA.com reprend la main ; file et pastille de la console",
     eteint:
       "aucune fenêtre posée, aucune phrase ajoutée à l'e-mail #7, ni bouton, ni passage de reprise ; la pastille et les textes client restent ceux d'avant",
   },

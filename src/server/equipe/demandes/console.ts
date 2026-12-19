@@ -7,12 +7,25 @@ import { fromParisLocalInput } from "@/lib/calendar-grid";
 import { estJourCivilOuvre } from "@/lib/jours-ouvres";
 import { prisma } from "@/lib/prisma";
 import { ENTITE_MESSAGE } from "@/lib/contact/accuse-attendu";
+import { decryptPii } from "@/lib/pii-crypto";
 import { slugDeLaPageDeOrigine } from "@/server/calendly/origine-page";
+import { libelleLimite } from "@/server/equipe/demandes/garde-libelles";
+import {
+  etatGardeDepuisLigne,
+  MOTIF_DOUBLON_CLOS,
+} from "@/server/equipe/demandes/garde-repository";
 import { JOB_ID_DEMANDE_VIA_PAGE } from "@/server/equipe/demandes/reprise";
 
 type Db = Pick<
   typeof prisma,
-  "teamMemberDemande" | "submission" | "teamMember" | "emailLog" | "calendlyEvent" | "adminUser"
+  | "teamMemberDemande"
+  | "submission"
+  | "teamMember"
+  | "emailLog"
+  | "calendlyEvent"
+  | "adminUser"
+  | "teamMemberEvent"
+  | "apporteurReseau"
 >;
 
 export const ISSUES = [
@@ -530,6 +543,85 @@ export interface FicheDemande {
   anterieures: Array<{ type: "demande" | "visio"; quand: Date; texte: string }>;
 }
 
+/** Statuts du rappel « 1 h avant », écrits au journal d'équipe par le passage planifié (`garde.ts`). */
+const LIBELLES_RAPPEL_OFFRE: Record<string, string> = {
+  envoye: "Rappel d'une heure avant l'échéance : e-mail envoyé",
+  non_envoye_retenu: "Rappel d'une heure avant l'échéance : NON envoyé (adresse retenue)",
+  non_envoye_sans_adresse: "Rappel d'une heure avant l'échéance : NON envoyé (aucune adresse)",
+};
+
+/**
+ * Offre de priorité (régime « garde_v3 ») : heure limite, état, et qui l'a prise (prénom seulement, aucune coordonnée du
+ * client). Lecture seule, jamais bloquante : toute erreur de lecture laisse ces lignes absentes.
+ */
+async function ajouterOffrePriorite(
+  d: {
+    id: string;
+    memberId: string;
+    apporteurId: string | null;
+    regime: string | null;
+    gardeJusquAt: Date | null;
+    promesseClientAt: Date | null;
+    rappelPersonneAt: Date | null;
+    rappelPersonneIssue: string | null;
+    repriseAt: Date | null;
+    repriseMotif: string | null;
+  },
+  recueAt: Date,
+  db: Db,
+  ajout: (quand: Date | null | undefined, texte: string) => void,
+): Promise<void> {
+  try {
+    if (d.regime !== "garde_v3" || !d.gardeJusquAt) return;
+    const etat = etatGardeDepuisLigne({ ...d, majAt: recueAt });
+    const limite = libelleLimite(d.gardeJusquAt, recueAt);
+    if (etat === "RESERVEE") {
+      let prenom = "";
+      if (d.apporteurId) {
+        const a = await db.apporteurReseau.findUnique({
+          where: { id: d.apporteurId },
+          select: { prenom: true },
+        });
+        prenom = (a?.prenom ? (decryptPii(a.prenom) ?? "") : "").trim();
+      }
+      ajout(recueAt, `Offre de priorité posée, heure limite : ${limite}`);
+      ajout(d.rappelPersonneAt, `Offre acceptée par ${prenom || "le collaborateur"}`);
+    } else if (etat === "REPRISE") {
+      ajout(recueAt, `Offre de priorité posée, heure limite : ${limite}`);
+      ajout(
+        d.repriseAt,
+        d.repriseMotif === MOTIF_DOUBLON_CLOS
+          ? "Doublon : offre fermée sans prise en charge"
+          : "Offre caduque : demande prise en charge par la Société",
+      );
+    } else {
+      ajout(
+        recueAt,
+        d.promesseClientAt === null
+          ? `Doublon rattaché à une offre en cours, échéance : ${limite}`
+          : `Offre de priorité en cours, heure limite : ${limite}`,
+      );
+    }
+    const evenements = await db.teamMemberEvent.findMany({
+      where: {
+        memberId: d.memberId,
+        action: "demande.rappel_offre",
+        details: { path: ["demandeId"], equals: d.id },
+      },
+      select: { createdAt: true, details: true },
+      orderBy: { createdAt: "asc" },
+      take: 5,
+    });
+    for (const e of evenements) {
+      const statut = (e.details as { statut?: unknown } | null)?.statut;
+      const texte = typeof statut === "string" ? LIBELLES_RAPPEL_OFFRE[statut] : undefined;
+      if (texte) ajout(e.createdAt, texte);
+    }
+  } catch {
+    /* lecture seule : rien d'affiché plutôt qu'une fiche cassée */
+  }
+}
+
 /** Fiche d'une demande : journal daté, message, et « Avant de rappeler ». Lecture seule. */
 export async function lireDemande(
   id: string,
@@ -551,6 +643,13 @@ export async function lireDemande(
         fenetreRetireeAt: true,
         declareeAt: true,
         issueAt: true,
+        regime: true,
+        gardeJusquAt: true,
+        promesseClientAt: true,
+        rappelPersonneAt: true,
+        rappelPersonneIssue: true,
+        repriseAt: true,
+        repriseMotif: true,
       },
     });
     if (!d) return null;
@@ -577,6 +676,7 @@ export async function lireDemande(
     ajout(d.declareeAt, "Entreprise déclarée par le collaborateur");
     ajout(d.fenetreRetireeAt, "Fenêtre de déclaration retirée");
     ajout(d.issueAt, `Issue : ${LIBELLES_ISSUE[estIssue(d.issue) ? d.issue : "en_cours"]}`);
+    await ajouterOffrePriorite(d, ligne.recueAt, db, ajout);
     journal.sort((a, b) => a.quand.getTime() - b.quand.getTime());
 
     const anterieures: FicheDemande["anterieures"] = [];

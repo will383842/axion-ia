@@ -15,7 +15,57 @@ interface Payload {
   submissionId: string;
   /** [E2] Demande venue de la page d'un collaborateur : accusé fusionné (champ facultatif). */
   equipe?: EquipePayload;
+  /** [Règle « appel réel », C1] Accusé qui annonce qui rappelle (champ facultatif ; absent : rendu d'avant, à l'octet). */
+  appel?: AppelPayload;
 }
+
+/** C1. `v: 1` exigée : une autre version, ou une forme illisible, est ignorée (le rendu d'avant, vrai, est gardé). */
+interface AppelPayload {
+  v: 1;
+  /** Une offre est ouverte : un collaborateur indépendant peut rappeler. Sinon : l'équipe seule. */
+  offreOuverte: boolean;
+  /** Prénom du collaborateur ; requis si `offreOuverte`. */
+  prenom?: string;
+  /** Heure promise, déjà en heure de Paris : « 18 h », « demain 12 h », « jeudi 17 décembre 12 h ». Absente ou illisible : « rapidement ». */
+  promesse?: string;
+}
+
+/** Heure promise : lettres, chiffres, apostrophes, espaces, puis « 18 h » ou « 18 h 30 ». Insérée telle quelle. */
+const PROMESSE_APPEL = /^[\p{L}0-9' ]{0,50}\d{1,2} h( \d{2})?$/u;
+
+/** Lecture défensive de `appel` (jamais de confiance à la charge) : `null` = rendu d'avant. */
+function lireAppel(v: unknown): AppelPayload | null {
+  if (!v || typeof v !== "object") return null;
+  const a = v as Record<string, unknown>;
+  if (a["v"] !== 1 || typeof a["offreOuverte"] !== "boolean") return null;
+  const prenom =
+    typeof a["prenom"] === "string" ? a["prenom"].replace(/\s+/g, " ").trim().slice(0, 80) : "";
+  // Offre ouverte sans prénom : on ne sait pas qui rappelle, on ne l'invente pas : rendu d'avant.
+  if (a["offreOuverte"] && !prenom) return null;
+  const promesse =
+    typeof a["promesse"] === "string" && PROMESSE_APPEL.test(a["promesse"].trim())
+      ? a["promesse"].trim()
+      : undefined;
+  return {
+    v: 1,
+    offreOuverte: a["offreOuverte"],
+    ...(prenom ? { prenom } : {}),
+    ...(promesse ? { promesse } : {}),
+  };
+}
+
+/** Textes de C1 (règle « appel réel »). */
+export const COPY_APPEL_CLIENT = {
+  objet: "Votre demande est bien arrivée",
+  recu: "Votre demande est bien arrivée.",
+  qui: (a: AppelPayload): string => {
+    const quand = a.promesse ? `d'ici ${a.promesse}` : "rapidement";
+    return a.offreOuverte
+      ? `${a.prenom}, collaborateur indépendant d'Axion-IA.com, ou notre équipe vous contacte ${quand}.`
+      : `Notre équipe vous contacte ${quand}.`;
+  },
+  reponse: "Vous pouvez aussi répondre à cet e-mail.",
+} as const;
 
 interface EquipePayload {
   prenom: string;
@@ -140,11 +190,13 @@ const COPY = {
 
 export const contactConfirmedSubject = (locale: Locale, p: Record<string, unknown>): string =>
   locale === "fr"
-    ? lireEquipe(p["equipe"])?.promesse
-      ? "Votre demande est bien arrivée"
-      : lireEquipe(p["equipe"])
-        ? EQUIPE_FR.objet
-        : "Message bien reçu"
+    ? lireAppel(p["appel"])
+      ? COPY_APPEL_CLIENT.objet
+      : lireEquipe(p["equipe"])?.promesse
+        ? "Votre demande est bien arrivée"
+        : lireEquipe(p["equipe"])
+          ? EQUIPE_FR.objet
+          : "Message bien reçu"
     : "Message received";
 
 export function ContactConfirmedEmail({
@@ -160,6 +212,30 @@ export function ContactConfirmedEmail({
   const equipe = locale === "fr" ? lireEquipe(p.equipe) : null;
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
   const garde = equipe?.promesse ? equipe : null;
+  // [C1] `appel` prime sur le régime garde : même accusé, une phrase de plus qui dit qui rappelle. Français seul.
+  const appel = locale === "fr" ? lireAppel(p.appel) : null;
+  if (appel) {
+    const a = COPY_APPEL_CLIENT;
+    return (
+      <EmailLayout
+        famille="B"
+        signature="equipe"
+        preview={t.preview}
+        title={t.title}
+        locale={locale}
+      >
+        <Text style={emailStyles.paragraphStyle}>{`${a.recu} ${a.qui(appel)} ${a.reponse}`}</Text>
+        <PiecesJointesRecues locale={locale} payload={payload} />
+        <Text style={{ ...emailStyles.paragraphStyle, color: emailStyles.COLORS.textMuted }}>
+          {t.refRow(p.submissionId)}
+        </Text>
+        <Text style={emailStyles.paragraphStyle}>{t.indesirables}</Text>
+        <Text style={{ ...emailStyles.paragraphStyle, color: emailStyles.COLORS.textMuted }}>
+          {t.pasVous}
+        </Text>
+      </EmailLayout>
+    );
+  }
   if (garde?.promesse) {
     const g = EQUIPE_FR.garde;
     return (
