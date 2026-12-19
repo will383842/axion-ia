@@ -41,7 +41,7 @@ describe("contrat 2.11 : texte construit depuis la 2.9", () => {
 
   it("empreinte FIGÉE : le texte 2.11 ne bouge pas sans décision", () => {
     expect(sha(CONTRAT_V2_11_MARKDOWN)).toBe(
-      "a0bc7b6ba322b1e5cb98b9618015dc7aa21ecaeeeab936e79f72bc6dc8274bf4",
+      "1b4a6055df99c2a90e6e00115e425aace2e7cf3669345905aa16f29e05a22aa1",
     );
   });
 
@@ -101,8 +101,12 @@ describe("contrat 2.11 : texte construit depuis la 2.9", () => {
     expect(r).toContain(
       "ni ne provoquez la réservation d'un rendez-vous au nom d'une entreprise sans son accord",
     );
-    expect(r).toContain("même depuis votre page (moins favorable).");
-    expect(r).toContain("aucune commission n'est due sur l'affaire (moins favorable).");
+    expect(r).toContain(
+      "même depuis votre page. Une commission déjà versée à ce titre est reprise",
+    );
+    expect(r).toContain(
+      "aucune commission n'est due sur l'affaire, et une commission déjà versée est reprise (moins favorable).",
+    );
     expect(TEXTE_AVENANT_2_11).toContain(
       "ni ne provoquez la réservation d'un rendez-vous au nom d'une entreprise sans son accord",
     );
@@ -146,7 +150,9 @@ describe("contrat 2.11 : texte construit depuis la 2.9", () => {
   it("13.5 adapté, validation même si le rendez-vous n'a pas lieu", () => {
     const t = CONTRAT_V2_11_MARKDOWN;
     expect(t).not.toContain("règle du premier rendez-vous tenu");
-    expect(t).toContain("**réservé à compter de la prise d'effet** est régi par l'article 3.2");
+    expect(t).toContain(
+      "**réservé à compter de la prise d'effet** est régi, avec l'attribution qui en naît, par les articles 3.2, 3.4, 3.7 et 4.5 bis",
+    );
     expect(t).toContain(
       "les commandes et les commissions déjà nées restent régies, grille comprise",
     );

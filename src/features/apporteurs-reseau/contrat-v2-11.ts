@@ -112,7 +112,7 @@ const REMPLACEMENTS: readonly (readonly [string, string])[] = [
   // Après l'alinéa « aucune obligation… » (inchangé) : lien de réservation, délai restant, lissage
   [
     "**L'Apporteur est informé que ses prénom et nom sont communiqués",
-    "**Lien de réservation et modèles de message.** La Société met à la disposition de l'Apporteur, s'il le souhaite, un lien de réservation personnel et des modèles de message ; leur usage est libre (article 2.3) et sans conséquence (article 2.7).\n\n**Délai restant.** La Société indique à l'Apporteur, dans son espace en ligne, le nombre de jours restants de la réservation provisoire. Lorsqu'aucun rendez-vous n'a été réservé à 10 jours du terme, elle lui adresse un message d'information qui ne contient ni instruction ni relance et ne crée aucune obligation (article 2.2).\n\n**Lissage des envois.** Les messages que la Société adresse aux personnes déclarées (article 7.2) sont envoyés au rythme de 10 par jour et par Apporteur au plus ; les suivants partent les jours suivants, dans l'ordre des déclarations. Ce lissage ne retire rien aux droits de l'Apporteur : la réservation provisoire court dès l'enregistrement de la déclaration.\n\n**L'Apporteur est informé que ses prénom et nom sont communiqués",
+    "**Lien de réservation et modèles de message.** La Société met à la disposition de l'Apporteur, s'il le souhaite, un lien de réservation personnel et des modèles de message ; leur usage est libre (article 2.3) et sans conséquence (article 2.7).\n\n**Délai restant.** La Société indique à l'Apporteur, dans son espace en ligne, le nombre de jours restants de la réservation provisoire. Lorsqu'aucun rendez-vous n'a été réservé à 10 jours du terme, elle lui adresse un message d'information qui ne contient ni instruction ni relance et ne crée aucune obligation (article 2.2).\n\n**Lissage des envois.** Les messages que la Société adresse aux personnes déclarées (article 7.2) sont envoyés au rythme de 10 par jour et par Apporteur au plus ; les suivants partent les jours suivants, dans l'ordre des déclarations, sans dépasser le délai d'un mois de l'article 7.2. Ce lissage ne retire rien aux droits de l'Apporteur : la réservation provisoire court dès l'enregistrement de la déclaration.\n\n**L'Apporteur est informé que ses prénom et nom sont communiqués",
   ],
   // 3.3 bis — l'Apporteur ne déclare ni sa propre société ni son employeur
   [
@@ -154,7 +154,7 @@ const REMPLACEMENTS: readonly (readonly [string, string])[] = [
   // 4.5 ter — aucune commission sur la commande de l'Apporteur ou de sa propre entreprise (même SIREN)
   [
     "**4.6 — Parrainage.**",
-    "**4.5 ter — Commande de l'Apporteur ou de sa propre entreprise.** Aucune commission n'est due sur une commande passée par l'Apporteur ou par sa propre entreprise, c'est-à-dire une entreprise portant le même numéro SIREN que lui, y compris lorsque la demande a été faite depuis sa page ou son lien personnel. Ce cas n'est pas un manquement et n'a aucune autre conséquence pour l'Apporteur ; une commission versée à ce titre fait l'objet d'une reprise par avoir d'autofacture, selon les modalités de l'article 4.5, dans les vingt-quatre mois de son versement, par exception à la dernière phrase de l'article 5.7.\n\n**4.6 — Parrainage.**",
+    "**4.5 ter — Commande de l'Apporteur ou de sa propre entreprise.** Aucune commission n'est due sur une commande passée par l'Apporteur ou par sa propre entreprise, c'est-à-dire une entreprise portant le même numéro SIREN que lui, y compris lorsque la demande a été faite depuis sa page ou son lien personnel. Ce cas n'est pas un manquement et n'a aucune autre conséquence pour l'Apporteur ; une commission versée à ce titre fait l'objet d'une reprise par avoir d'autofacture, selon les modalités de l'article 4.5, dans les vingt-quatre mois de son versement, par exception à la dernière phrase de l'article 5.7. Pour l'application de l'article 12.4, la commission ainsi versée est comprise dans la limite prévue à cet article.\n\n**4.6 — Parrainage.**",
   ],
   // 12.1 — réserve en tête, puis 12.1 bis (résiliation par la Société : réservations et attributions maintenues)
   [
@@ -181,7 +181,7 @@ const REMPLACEMENTS: readonly (readonly [string, string])[] = [
   ],
   [
     "(article 12), dans la limite de cinq ans après la fin du contrat",
-    "(article 12), dans la limite de cinq ans à compter du dernier versement de commission relatif à l'entreprise concernée ou, à défaut, de la fin de la réservation ou de l'attribution",
+    "(article 12), dans la limite de cinq ans à compter du dernier versement de commission relatif à l'entreprise concernée ou, à défaut, de la fin de la réservation ou de l'attribution ou, si aucune n'est née, de l'enregistrement de la déclaration",
   ],
   [
     "d'y remédier restée sans effet pendant quinze jours.",
@@ -194,7 +194,7 @@ const REMPLACEMENTS: readonly (readonly [string, string])[] = [
   // 13.5 — la clause de passage ne parle plus de la « règle du premier rendez-vous tenu »
   [
     "Par exception, les présentations encore en attente d'attribution le jour où l'Apporteur accepte la présente version passent à la règle du premier rendez-vous tenu (article 3.2) ; l'Apporteur dispose d'au moins trente jours à compter de ce jour pour obtenir ce rendez-vous.",
-    "Par exception : (a) pour une déclaration enregistrée avant la prise d'effet et dont la réservation provisoire ou l'attente est encore en cours, un rendez-vous **réservé à compter de la prise d'effet** est régi par l'article 3.2 de la présente version ; (b) un rendez-vous réservé avant la prise d'effet reste régi par la règle antérieure (versions antérieures à la 2.8 : confirmation habituelle ; versions 2.8 et 2.9 : rendez-vous pris et tenu) ; (c) les commandes et les commissions déjà nées restent régies, grille comprise, par la version sous laquelle elles sont nées.",
+    "Par exception : (a) pour une déclaration enregistrée avant la prise d'effet et dont la réservation provisoire ou l'attente est encore en cours, un rendez-vous **réservé à compter de la prise d'effet** est régi, avec l'attribution qui en naît, par les articles 3.2, 3.4, 3.7 et 4.5 bis de la présente version ; (b) un rendez-vous réservé avant la prise d'effet reste régi par la règle antérieure (versions antérieures à la 2.8 : confirmation habituelle ; versions 2.8 et 2.9 : rendez-vous pris et tenu) ; (c) les commandes et les commissions déjà nées restent régies, grille comprise, par la version sous laquelle elles sont nées ; (d) l'article 12.1 bis s'applique aussi aux réservations provisoires et aux attributions nées de déclarations enregistrées avant la prise d'effet.",
   ],
 ];
 

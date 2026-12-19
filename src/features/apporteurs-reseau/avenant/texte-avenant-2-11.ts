@@ -60,7 +60,7 @@ Le présent avenant est réservé aux apporteurs liés par la version 2.8 ou 2.9
 
 À compter de la date d'effet (article 4), le texte du Contrat est **remplacé pour l'avenir** par celui de la
 version 2.11 jointe. Le Contrat reste **le même contrat** : sa date de conclusion, le mandat de facturation,
-les coordonnées bancaires et le régime de TVA déclarés ne changent pas, ni la grille de commissions. Les déclarations enregistrées avant cette date, et les commandes et commissions qui s'y rattachent, restent régies par la version antérieure, sauf pour les rendez-vous réservés à compter de la date d'effet (article 3 du présent avenant et article 13.5 de la version 2.11). L'avenant « Demandes reçues par votre page : option d'appel », s'il a été accepté, reste en vigueur.
+les coordonnées bancaires et le régime de TVA déclarés ne changent pas, ni la grille de commissions. Les déclarations enregistrées avant cette date, et les commandes et commissions qui s'y rattachent, restent régies par la version antérieure, sauf pour les rendez-vous réservés à compter de la date d'effet (article 3 du présent avenant et article 13.5 de la version 2.11) et sous réserve de l'article 12.1 bis de la version 2.11, qui s'applique aussi à ces déclarations. L'avenant « Demandes reçues par votre page : option d'appel », s'il a été accepté, reste en vigueur. L'avenant « Demandes reçues par votre page », si vous l'avez accepté et qu'il n'a pas été remplacé, reste aussi en vigueur.
 
 ---
 
@@ -72,9 +72,9 @@ les coordonnées bancaires et le régime de TVA déclarés ne changent pas, ni l
   Les 6 mois partent du jour de la réservation et non plus de celui du rendez-vous tenu : ils peuvent donc finir plus tôt (article 3.4 ; moins favorable). Il en est ainsi quels que soient l'objet, la durée et le résultat du
   rendez-vous, et même s'il est ensuite reporté, annulé ou n'a pas lieu. La réservation d'un rendez-vous s'entend de
   sa prise.
-- Ne vaut pas réservation celle que vous faites vous-même, ou qu'une personne agissant pour votre compte fait.
-- Vous ne déclarez ni votre propre entreprise (même numéro SIREN) ni votre employeur. Aucune commission n'est due sur une commande passée par vous ou par votre propre entreprise (même numéro SIREN), même depuis votre page (article 4.5 ter ; moins favorable).
-- Vous ne faites ni ne provoquez la réservation d'un rendez-vous au nom d'une entreprise sans son accord ; sinon aucune commission n'est due sur l'affaire (articles 3.7 et 4.5 bis ; moins favorable).
+- Ne vaut pas réservation celle que vous faites vous-même, ou qu'une personne agissant pour votre compte fait, même avec l'accord de l'entreprise. Si l'entretien a lieu, il compte comme réservé le jour où il a lieu : il doit alors se tenir pendant les 60 jours (article 3.2 ; moins favorable).
+- Vous ne déclarez ni votre propre entreprise (même numéro SIREN) ni votre employeur. Aucune commission n'est due sur une commande passée par vous ou par votre propre entreprise (même numéro SIREN), même depuis votre page (article 4.5 ter ; moins favorable). Une commission déjà versée à ce titre est reprise, dans les vingt-quatre mois de son versement (moins favorable).
+- Vous ne faites ni ne provoquez la réservation d'un rendez-vous au nom d'une entreprise sans son accord ; sinon aucune commission n'est due sur l'affaire, et une commission déjà versée est reprise (articles 3.7 et 4.5 bis ; moins favorable).
 - Une réservation faite ou provoquée sans l'accord de l'entreprise peut aussi entraîner une suspension des nouvelles déclarations, quinze jours au plus, et une résiliation (articles 3.7 et 11.2 ; moins favorable).
 - Si vous aviez signé la version 2.8 : le contrat prévoit désormais votre page à votre prénom, avec votre photo, dans l'équipe du site, si vous cochez la case prévue ; vous pouvez en demander le retrait à tout moment (article 22 ter).
 - La Société vous met à disposition, si vous le souhaitez, un lien de réservation personnel et des modèles de
@@ -91,7 +91,7 @@ les coordonnées bancaires et le régime de TVA déclarés ne changent pas, ni l
 
 ### Article 3 — Clause transitoire
 
-**3.1** Un rendez-vous réservé à compter de la date d'effet est régi par la règle de la réservation (article 3.2 de la
+**3.1** Un rendez-vous réservé à compter de la date d'effet est régi par la règle de la réservation (articles 3.2, 3.4, 3.7 et 4.5 bis de la
 version 2.11). Un rendez-vous réservé avant la date d'effet reste régi par la règle qui s'appliquait à votre
 déclaration à la date de sa réservation, même s'il se tient après la date d'effet.
 
