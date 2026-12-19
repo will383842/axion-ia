@@ -63,27 +63,49 @@ vi.mock("@/features/apporteurs-reseau/envois", async (importOriginal) => ({
 }));
 // Le rendu du PDF et son dépôt (identité de l'organisme, polices, R2) ne sont pas l'objet : le PDF imprime
 // le total reçu, en franchise de TVA. Tout le reste de `commissions.ts` est réel.
-vi.mock("@/features/apporteurs-reseau/commissions", async (importOriginal) => ({
-  ...(await importOriginal<Record<string, unknown>>()),
-  genererPdfAutofacture: async (e: {
-    apporteurId: string;
-    numero: string;
-    totalCents: number;
-    tentative?: string;
-  }) => ({
-    r2Key: `essai/${e.apporteurId}/${e.numero}.${e.tentative ?? "x"}.pdf`,
-    cleDefinitive: `essai/${e.apporteurId}/${e.numero}.pdf`,
-    buffer: Buffer.from("%PDF-1.4"),
-    filename: `${e.numero}.pdf`,
-    totalTtcCents: e.totalCents,
-    regimeTva: "franchise_293b" as const,
-    numeroTva: null,
-    totalHtCents: e.totalCents,
-    totalTvaCents: 0,
-  }),
-  publierPdfApresCommit: async () => new Map<string, string>(),
-  supprimerPdfTentatives: async () => undefined,
-}));
+vi.mock("@/features/apporteurs-reseau/commissions", async (importOriginal) => {
+  const reel = await importOriginal<Record<string, unknown>>();
+  const { prisma: base } = await import("@/lib/prisma");
+  const { totalTtcPieceCents } = await import("@/features/apporteurs-reseau/autofacture-donnees");
+  return {
+    ...reel,
+    genererPdfAutofacture: async (e: {
+      apporteurId: string;
+      numero: string;
+      commissionIds: string[];
+      tentative?: string;
+    }) => {
+      const [ap, lignes] = await Promise.all([
+        base.apporteurReseau.findUniqueOrThrow({
+          where: { id: e.apporteurId },
+          select: { regimeTva: true, numeroTva: true },
+        }),
+        base.commissionApporteur.findMany({
+          where: { id: { in: e.commissionIds } },
+          select: { montantCents: true },
+        }),
+      ]);
+      const ht = lignes.reduce((t, l) => t + Math.abs(l.montantCents ?? 0), 0);
+      const ttc = totalTtcPieceCents(
+        ap.regimeTva,
+        lignes.map((l) => Math.abs(l.montantCents ?? 0)),
+      );
+      return {
+        r2Key: `essai/${e.apporteurId}/${e.numero}.${e.tentative ?? "x"}.pdf`,
+        cleDefinitive: `essai/${e.apporteurId}/${e.numero}.pdf`,
+        buffer: Buffer.from("%PDF-1.4"),
+        filename: `${e.numero}.pdf`,
+        totalTtcCents: ttc,
+        regimeTva: ap.regimeTva as "assujetti" | "franchise_293b",
+        numeroTva: ap.numeroTva ?? null,
+        totalHtCents: ht,
+        totalTvaCents: ttc - ht,
+      };
+    },
+    publierPdfApresCommit: async () => new Map<string, string>(),
+    supprimerPdfTentatives: async () => undefined,
+  };
+});
 vi.mock("@/features/apporteurs-reseau/paiement-telegram/annonce", () => ({
   annoncerAVirer: async () => undefined,
 }));
@@ -132,7 +154,7 @@ const PREFIXE = "Versement-examen-";
 const apporteurs: string[] = [];
 const presentations: string[] = [];
 
-async function semerApporteur(): Promise<string> {
+async function semerApporteur(assujetti = false): Promise<string> {
   const court = randomUUID().slice(0, 8);
   const email = `${PREFIXE}${court}@example.test`;
   const maintenant = new Date();
@@ -148,7 +170,8 @@ async function semerApporteur(): Promise<string> {
       denomination: `${PREFIXE}${court}`,
       adresse: "1 rue de l'Essai, 75001 Paris",
       statutJuridique: "micro_entrepreneur",
-      regimeTva: "franchise_293b",
+      regimeTva: assujetti ? "assujetti" : "franchise_293b",
+      ...(assujetti ? { numeroTva: "FR12345678901" } : {}),
       iban: encryptPii(IBAN)!,
       signeParApporteurAt: maintenant,
       signeParSocieteAt: maintenant,
@@ -312,6 +335,25 @@ async function facturer(apporteurId: string): Promise<string> {
 
 beforeAll(async () => {
   await prisma.$queryRaw`SELECT 1`;
+  // Les pièces émises par un passage précédent ne s'effacent pas (tables en ajout seul) : la série repart
+  // au-dessus d'un numéro propre à cette exécution, jamais sur un numéro déjà pris par un autre apporteur.
+  const annee = Number(
+    new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", year: "numeric" }).format(
+      new Date(),
+    ),
+  );
+  const seq = Math.floor((Date.now() - 1_700_000_000_000) / 1000) * 50;
+  await prisma.commissionApporteur.create({
+    data: {
+      apporteurId: await semerApporteur(),
+      factureId: randomUUID(),
+      activite: "formation",
+      factureHtCents: 0,
+      montantCents: 0,
+      statut: "annulee",
+      autofactureNumero: `AXI-APP-${annee}-${String(seq).padStart(4, "0")}`,
+    },
+  });
 });
 
 beforeEach(() => {
@@ -488,7 +530,8 @@ describe("appel non retenu : ni facturé ni versé", () => {
     await semerAppel(p, { controle: "non_retenue" });
     expect(await facturerApporteur(a)).toMatchObject({ ok: false });
     expect((await ligne(non)).autofactureNumero).toBeNull();
-    expect(await marquerVerse(a)).toMatchObject({ ok: false });
+    // Rien n'est tenté (pas de rattrapage de facturation) : le message est celui de « rien à confirmer ».
+    expect(await marquerVerse(a)).toEqual({ ok: false, message: "Aucun virement à confirmer." });
     expect((await ligne(non)).statut).toBe("due");
   });
 });
@@ -504,7 +547,7 @@ describe("compensation : une ligne en examen n'est pas soldée", () => {
         factureHtCents: 100000,
         montantCents: 50000,
         statut: "versee",
-        autofactureNumero: `AXI-APP-2025-${Math.floor(Math.random() * 9000 + 1000)}`,
+        autofactureNumero: `AXI-APP-2025-${Math.floor(Math.random() * 900000 + 100000)}`,
         releveMois: "2025-11",
         autofactureEmiseAt: new Date("2025-11-20T10:00:00Z"),
         verseeAt: new Date("2025-11-25T10:00:00Z"),
@@ -535,6 +578,80 @@ describe("compensation : une ligne en examen n'est pas soldée", () => {
     expect(apres.statut).toBe("due");
     expect(apres.autofactureNumero).toBeNull();
     await changerControle(ligneId, "ok");
+  });
+});
+
+describe("virement partiel : calcul par complément", () => {
+  it("avoir imputé plus grand que la part à verser : le message dit l'examen, rien n'est versé", async () => {
+    const a = await semerApporteur();
+    const origine = await prisma.commissionApporteur.create({
+      data: {
+        apporteurId: a,
+        factureId: randomUUID(),
+        activite: "formation",
+        factureHtCents: 100000,
+        montantCents: 50000,
+        statut: "versee",
+        autofactureNumero: `AXI-APP-2025-${Math.floor(Math.random() * 900000 + 100000)}`,
+        releveMois: "2025-11",
+        autofactureEmiseAt: new Date("2025-11-20T10:00:00Z"),
+        verseeAt: new Date("2025-11-25T10:00:00Z"),
+      },
+      select: { id: true },
+    });
+    await prisma.commissionApporteur.create({
+      data: {
+        apporteurId: a,
+        factureId: randomUUID(),
+        activite: "reprise",
+        palier: `reprise-de:${origine.id}`,
+        factureHtCents: 0,
+        montantCents: -5000,
+        statut: "reprise",
+      },
+    });
+    const pLibre = await semerPresentation(a);
+    const pExamen = await semerPresentation(a);
+    const libre = await semerCommission(a, pLibre, { montant: 3000 });
+    const retenue = await semerCommission(a, pExamen, { montant: 7000 });
+    await semerAppel(pExamen, { controle: "doute" });
+    const numero = await facturer(a);
+    expect(await marquerVerse(a, new Date(), numero)).toEqual({
+      ok: false,
+      message: MESSAGE_VERSEMENT_EN_ATTENTE,
+    });
+    expect((await ligne(libre)).statut).toBe("due");
+    expect((await ligne(retenue)).statut).toBe("due");
+  });
+
+  it("assujetti à la TVA : les deux versements retombent exactement sur le TTC de la pièce", async () => {
+    const a = await semerApporteur(true);
+    const pLibre = await semerPresentation(a);
+    const pExamen = await semerPresentation(a);
+    const libre = await semerCommission(a, pLibre, { montant: 1002 });
+    const retenue = await semerCommission(a, pExamen, { montant: 1002 });
+    const { ligneId } = await semerAppel(pExamen, { controle: "doute" });
+    const numero = await facturer(a);
+    // TTC de la pièce : 2004 HT + 401 de TVA = 2405 ; la ligne en examen part plus tard à son propre TTC (1202).
+    const premier = await marquerVerse(a, new Date(), numero);
+    expect(premier).toMatchObject({ ok: true, totalCents: 1203 });
+    expect((await ligne(libre)).statut).toBe("versee");
+    expect((await ligne(retenue)).statut).toBe("due");
+    await changerControle(ligneId, "ok");
+    const second = await marquerVerse(a, new Date(), numero);
+    expect(second).toMatchObject({ ok: true, totalCents: 1202 });
+  });
+
+  it("le virement à faire de la console est partiel, au même complément", async () => {
+    const a = await semerApporteur(true);
+    const pLibre = await semerPresentation(a);
+    const pExamen = await semerPresentation(a);
+    await semerCommission(a, pLibre, { montant: 1002 });
+    await semerCommission(a, pExamen, { montant: 1002 });
+    await semerAppel(pExamen, { controle: "doute" });
+    await facturer(a);
+    const aFaire = (await lireVirementsAFaire()).filter((v) => v.apporteurId === a);
+    expect(aFaire.map((v) => v.totalCents)).toEqual([1203]);
   });
 });
 

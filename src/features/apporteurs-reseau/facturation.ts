@@ -1008,10 +1008,6 @@ export async function facturerCommissionsDues(
   maintenant: Date = new Date(),
 ): Promise<BilanFacturation> {
   const bilan: BilanFacturation = { autofactures: 0, commissions: 0, ecartees: 0, erreurs: 0 };
-  // Un appel non retenu n'est pas facturé : son apporteur n'est pas parcouru pour lui.
-  const nonRetenues = (await examenDisponible())
-    ? (await etatExamenPresentations(prisma)).nonRetenues
-    : [];
   const g = await prisma.commissionApporteur.groupBy({
     by: ["apporteurId"],
     where: {
@@ -1019,7 +1015,6 @@ export async function facturerCommissionsDues(
       autofactureNumero: null,
       montantCents: { not: null },
       ...(await horsLitige()),
-      ...filtreHorsExamen(nonRetenues),
     },
   });
   for (const x of g) {
@@ -1257,10 +1252,23 @@ export async function marquerVerse(
       suspendues.get(k) ?? [],
     );
     if (!p.partielPossible) {
+      // Des lignes de cette pièce attendent l'examen d'un appel : c'est cela qu'il faut dire à l'équipe.
+      const enExamen =
+        etat && etat.enExamen.size > 0
+          ? await prisma.commissionApporteur.count({
+              where: {
+                autofactureNumero: k,
+                statut: "due",
+                presentationId: { in: [...etat.enExamen] },
+              },
+            })
+          : 0;
       return {
         ok: false,
         message:
-          "Levez d'abord la suspension : les reprises dépassent les lignes à verser de cette autofacture.",
+          enExamen > 0
+            ? MESSAGE_VERSEMENT_EN_ATTENTE
+            : "Levez d'abord la suspension : les reprises dépassent les lignes à verser de cette autofacture.",
       };
     }
     // Garde « le virement suit le PDF » : sans ligne suspendue, le montant recalculé DOIT être celui
