@@ -15,6 +15,7 @@
 import type { Locale } from "@/i18n/routing";
 import { BLOG_POSTS } from "@/content/transversal";
 import { listPublishedArticles } from "@/lib/knowledge/readers";
+import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
 import { resolveTier } from "@/content/blog";
 import { prisma } from "@/lib/prisma";
 import { jetonsArticle } from "@/data/external-links/pertinence-sujet";
@@ -193,7 +194,7 @@ export async function findRelatedArticles(opts: FindRelatedOptions): Promise<Rel
       .map((a) => ({
         slug: a.slug,
         title: a.title,
-        excerpt: a.excerpt ?? "",
+        excerpt: sansDocumentsInternes(a.excerpt ?? ""),
         category: a.category?.name ?? null,
         publishedAt: a.publishedAt?.toISOString().slice(0, 10) ?? "",
         readingTime: a.readingTime ? `${a.readingTime} min` : "",
@@ -219,7 +220,7 @@ export async function findRelatedArticles(opts: FindRelatedOptions): Promise<Rel
       return {
         slug: p.slug,
         title: c.title,
-        excerpt: c.excerpt,
+        excerpt: sansDocumentsInternes(c.excerpt),
         category: p.category,
         publishedAt: p.publishedAt,
         readingTime: p.readingTime,
@@ -303,7 +304,7 @@ async function findRelatedCrossType(opts: {
       items.push({
         slug: r.slug,
         title: r.title,
-        excerpt: r.excerpt ?? "",
+        excerpt: sansDocumentsInternes(r.excerpt ?? ""),
         category: cat ? (locale === "fr" ? cat.nameFr : cat.nameEn) : null,
         publishedAt: r.article?.publishedAt?.toISOString().slice(0, 10) ?? "",
         readingTime: r.article?.readingTime ? `${r.article.readingTime} min` : "",

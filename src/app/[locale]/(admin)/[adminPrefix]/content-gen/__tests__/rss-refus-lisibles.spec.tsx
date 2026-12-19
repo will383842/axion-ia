@@ -27,6 +27,7 @@ vi.mock("@/server/actions/content-gen/_auth", () => ({
 }));
 
 import { RssNewV2 } from "../rss/new/_v2/RssNewV2";
+import { motifRefusUrlFluxRss } from "@/server/content-gen/shared/url-flux-rss";
 import { removeRssSourceFromDb } from "@/server/actions/content-gen/rss-sources";
 
 type Action = (fd: FormData) => Promise<{ ok: boolean; message?: string }>;
@@ -67,7 +68,7 @@ describe("ajout d'une source RSS : refus renvoyés", () => {
   it("adresse privée : le motif du schéma, sans écriture", async () => {
     const r = await add()(saisie({ url: "http://192.168.1.10/flux" }));
     expect(r.ok).toBe(false);
-    expect(r.message).toMatch(/priv|interne|publique|adresse/i);
+    expect(r.message).toBe(motifRefusUrlFluxRss("http://192.168.1.10/flux"));
     expect(create).not.toHaveBeenCalled();
   });
 
