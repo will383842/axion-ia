@@ -7,8 +7,8 @@ const { updateManyMock, queryRawMock } = vi.hoisted(() => ({
   updateManyMock: vi.fn(),
   queryRawMock: vi.fn(),
 }));
-vi.mock("@/lib/prisma", () => ({
-  prisma: {
+vi.mock("@/lib/prisma", () => {
+  const prisma: Record<string, unknown> = {
     $queryRaw: queryRawMock,
     contentGenJob: {
       updateMany: updateManyMock,
@@ -19,8 +19,11 @@ vi.mock("@/lib/prisma", () => ({
       ),
     },
     reviewQueue: { updateMany: vi.fn().mockResolvedValue({ count: 0 }) },
-  },
-}));
+  };
+  // La relance remet la fiche et réveille le job dans une même transaction.
+  prisma["$transaction"] = async (fn: (tx: unknown) => unknown) => fn(prisma);
+  return { prisma };
+});
 
 import {
   PLAFOND_JOUR_USD_DEFAUT,
