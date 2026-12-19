@@ -3,7 +3,7 @@
 # Relecture PR #4132 (claude/appel-gestes) — données et argent
 
 Périmètre : commit 59a174815b seul (`src/server/equipe/demandes/appel-gestes.ts`,
-`tests/integration/apporteurs/appel-gestes-postgres.spec.ts`). Rien de #4124 ni de `main`.
+`tests/integration/apporteurs/appel-gestes-postgres.spec.ts`). Rien de #4124 ni de `main`. Aucun montant, secret ni donnée personnelle ici.
 Module non branché : aucune page ni action ne l'importe.
 
 ## Ce qui tient (vérifié à la lecture et sur Postgres 16 réel + pgvector, migrations appliquées)
@@ -58,5 +58,3 @@ SIREN, la présentation du même périmètre peut être manquée et une seconde 
 par établissement en SQL ou retirer la borne. Et l. 553 : `.catch(() => null)` sur l'avenant peut
 masquer une erreur ; sous Postgres la transaction échoue ensuite de toute façon (fermé, sans
 écriture fausse), comme dans `garde-clic.ts`.
-
-Aucun montant, secret ni donnée personnelle dans ce verdict. Branche de la PR non modifiée.
