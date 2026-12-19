@@ -32,6 +32,10 @@ export default defineConfig({
     // tournent en parallèle sur les 3 forks permis. En local le hook pre-push reste séquentiel (mémoire
     // du PC). Si les 7 tests de workers de mai ressortent : corriger ces tests ou remettre `false`.
     fileParallelism: process.env.GITHUB_ACTIONS === "true",
+    // En CI, un import() à froid d'un gros module serveur dépasse parfois 5 s quand le runner est
+    // chargé (5007 ms et 5150 ms constatés) et bloque des PR sans rapport. 20 s en CI seulement ;
+    // le défaut de 5 s reste en local.
+    testTimeout: process.env.GITHUB_ACTIONS === "true" ? 20_000 : 5_000,
     // Le pool dimensionne encore ses forks sur le nombre de cœurs (CPU - 1),
     // alors que `fileParallelism: false` n'en fait travailler qu'un à la fois.
     // Sur une machine 12 cœurs / 16 Go, jusqu'à onze forks jsdom inactifs

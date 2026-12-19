@@ -77,6 +77,11 @@ export function FormulaireAvecRefus({
           {etat.message}
         </p>
       ) : null}
+      {etat?.ok && etat.message ? (
+        <p role="status" className="admin-meta-block">
+          {etat.message}
+        </p>
+      ) : null}
     </form>
   );
 }

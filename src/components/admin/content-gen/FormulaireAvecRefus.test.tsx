@@ -33,7 +33,7 @@ describe("FormulaireAvecRefus", () => {
     fireEvent.change(champ, { target: { value: MOTIF } });
     fireEvent.click(screen.getByRole("button", { name: "Publier" }));
     await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("note trop basse"));
-    expect(champ.value).toBe(MOTIF);
+    await waitFor(() => expect(champ.value).toBe(MOTIF));
     expect(MOTIF.length).toBeGreaterThanOrEqual(20);
   });
 

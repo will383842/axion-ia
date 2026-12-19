@@ -117,7 +117,11 @@ describe("compteursATraiter : chaque compte égale sa liste filtrée", () => {
 
   it("rend le filtre d'adresse de chaque file", async () => {
     const c = await compteursATraiter(MAINTENANT);
-    for (const cle of CLES_FILES_A_TRAITER) expect(c[cle].filtre).toBe(`?file=${cle}`);
+    for (const cle of CLES_FILES_A_TRAITER) {
+      // L'écran des demandes de page ne lit pas `?file=` : pas de paramètre mort.
+      expect(c[cle].filtre).toBe(cle === "demandes-non-rappelees" ? "" : `?file=${cle}`);
+    }
+    expect(hrefDeFile("/fr/p", "demandes-non-rappelees")).toBe("/fr/p/collaborateurs/demandes");
   });
 
   it("passage quotidien : 0 s'il est récent, 1 s'il est en retard ou inconnu", async () => {

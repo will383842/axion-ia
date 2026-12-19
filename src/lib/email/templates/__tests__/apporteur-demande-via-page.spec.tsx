@@ -26,6 +26,16 @@ const BASE = {
 const plat = (s: string) => s.replace(/\s+/g, " ");
 
 describe(NOM, () => {
+  it("aucun « dans tous les cas » dans le gabarit", async () => {
+    const r = await renderEmailTemplate(NOM as never, "fr", {
+      ...BASE,
+      ...COORDONNEES,
+      avecCoordonnees: true,
+      fenetreFin: "15/12",
+    });
+    expect(plat(r.text)).not.toContain("dans tous les cas");
+  });
+
   it("est connu du worker", () => {
     expect(estGabaritConnu(NOM)).toBe(true);
   });
@@ -55,7 +65,7 @@ describe(NOM, () => {
     expect(t).toContain("Déclarer cette entreprise (facultatif)");
     expect(r.html).toContain('href="https://exemple.invalid/apporteur/dossier/id/jeton"');
     expect(t).toContain(
-      "Vous êtes libre d'y donner suite. Axion-IA.com rappelle l'entreprise dans tous les cas. L'offre, les prix et les délais se discutent avec Axion-IA.com.",
+      "Vous êtes libre d'y donner suite. Axion-IA.com rappelle l'entreprise. L'offre, les prix et les délais se discutent avec Axion-IA.com.",
     );
     expect(t).toContain(
       "Ces coordonnées vous sont transmises pour les seules fins de votre contrat (article 7.7) ; elles sont à effacer à la fin de celui-ci.",
@@ -198,7 +208,7 @@ describe(NOM, () => {
       expect(t).not.toContain(v);
     }
     expect(t).toContain("Cette entreprise a accepté d'être rappelée.");
-    expect(t).toContain("Vous pouvez prendre cette demande jusqu'à 18 h 00.");
+    expect(t).toContain("Vous pouvez prendre cette demande avant qu'Axion-IA.com ne la reprenne.");
     expect(t).toContain("ce n'est pas une pénalité");
     expect(t).not.toMatch(/sans commission|aucun blocage|Rien d'autre ne change/i);
   });
