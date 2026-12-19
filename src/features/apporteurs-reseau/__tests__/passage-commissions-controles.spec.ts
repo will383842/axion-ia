@@ -15,7 +15,7 @@ const etat = vi.hoisted(() => ({
   devisParId: new Map<string, Record<string, unknown>>(),
   siretsDevis: new Map<string, string>(),
   enAttente: [] as Array<{ factureId: string; siren: string; creeAt: Date }>,
-  paiements: [] as Array<{ id: string; paidAt: Date | null }>,
+  paiements: [] as Array<{ id: string; paidAt: Date | null; client?: { siren: string | null } }>,
   decisions: new Map<
     string,
     { presentationId: string | null; aucune: boolean; decidee: boolean }
@@ -815,6 +815,62 @@ describe("client sans SIREN : SIREN tiré du SIRET, date fixe du 19/12/2026 (heu
     expect(etat.crees).toHaveLength(1);
   });
 
+  it("SIRET faux sur le devis : la liste de la console ne filtre pas par établissement", async () => {
+    const bon = siretValideDe(SIREN);
+    etat.reservees = [reservee, { ...reservee, id: "Q1", apporteurId: "APP2", recueAt: q.recueAt }];
+    etat.etablissements.set("Q1", { siret: `${SIREN}99999`, entreprise: false, exclus: [] });
+    unePayee({ client: { siren: null, siret: bon }, paidAt: SOLDEE_LE_19 });
+    etat.siretsDevis.set("D1", `${bon.slice(0, 13)}${(Number(bon[13]) + 1) % 10}`);
+    await passerReseauApporteurs(MAINTENANT);
+    expect(etat.crees).toEqual([]);
+    expect(etat.ouvertes.get("F1")?.candidats).toEqual(["P1", "Q1"]);
+  });
+
+  it("SIRET du devis d'une mauvaise longueur, fiche valide, soldée après la date : à attribuer, jamais de repli sur la fiche", async () => {
+    const bon = siretValideDe(SIREN);
+    unePayee({ client: { siren: null, siret: bon }, paidAt: SOLDEE_LE_19 });
+    etat.siretsDevis.set("D1", bon.slice(0, 13));
+    await passerReseauApporteurs(MAINTENANT);
+    expect(etat.crees).toEqual([]);
+    expect(etat.ouvertes.has("F1")).toBe(true);
+    expect(alertesAAttribuer()[0]!.message).toMatch(/invalide/);
+  });
+
+  it("SIRET du devis non numérique, client AVEC SIREN : à attribuer, pas de commission automatique", async () => {
+    unePayee({ paidAt: SOLDEE_LE_19 });
+    etat.siretsDevis.set("D1", "abc");
+    await passerReseauApporteurs(MAINTENANT);
+    expect(etat.crees).toEqual([]);
+    expect(etat.ouvertes.has("F1")).toBe(true);
+  });
+
+  it("SIRET du devis vide ou blanc : traité comme absent (repli sur la fiche, commission automatique)", async () => {
+    unePayee({ client: { siren: null, siret: siretValideDe(SIREN) }, paidAt: SOLDEE_LE_19 });
+    etat.siretsDevis.set("D1", "   ");
+    await passerReseauApporteurs(MAINTENANT);
+    expect(etat.crees).toHaveLength(1);
+    expect(etat.ouvertes.size).toBe(0);
+  });
+
+  it("commission déjà née, SIRET du devis faux : jamais touchée, rien ouvert, aucune alerte", async () => {
+    unePayee({ paidAt: SOLDEE_LE_19 });
+    const bon = siretValideDe(SIREN);
+    etat.siretsDevis.set("D1", `${bon.slice(0, 13)}${(Number(bon[13]) + 1) % 10}`);
+    etat.commissions = [
+      {
+        factureId: "F1",
+        apporteurId: "APP1",
+        parrainage: false,
+        statut: "due",
+        montantCents: 60_000,
+      },
+    ];
+    await passerReseauApporteurs(MAINTENANT);
+    expect(etat.crees).toEqual([]);
+    expect(etat.ouvertes.size).toBe(0);
+    expect(alertesConcernees()).toEqual([]);
+  });
+
   it("commission déjà née, SIREN tiré du SIRET, soldée avant la date : jamais touchée", async () => {
     unePayee({ client: { siren: null }, paidAt: SOLDEE_LA_VEILLE });
     etat.siretsDevis.set("D1", siretValideDe(SIREN));
@@ -954,7 +1010,7 @@ describe("relances des commandes à attribuer : libellé selon le motif", () => 
 
   it("ligne ouverte par la règle de la date fixe (soldée avant) : aucune référence à l'encaissement", async () => {
     etat.enAttente = ouverteIlYA10Jours();
-    etat.paiements = [{ id: "F1", paidAt: SOLDEE_LA_VEILLE }];
+    etat.paiements = [{ id: "F1", paidAt: SOLDEE_LA_VEILLE, client: { siren: null } }];
     await passerReseauApporteurs(MAINTENANT);
     expect(relances()).toHaveLength(1);
     expect(relances()[0]!.message).not.toMatch(/encaissement/);
@@ -963,15 +1019,24 @@ describe("relances des commandes à attribuer : libellé selon le motif", () => 
 
   it("facture sans date de paiement : même libellé (traitée comme antérieure)", async () => {
     etat.enAttente = ouverteIlYA10Jours();
-    etat.paiements = [{ id: "F1", paidAt: null }];
+    etat.paiements = [{ id: "F1", paidAt: null, client: { siren: null } }];
     await passerReseauApporteurs(MAINTENANT);
     expect(relances()[0]!.message).not.toMatch(/encaissement/);
   });
 
   it("autre motif (soldée après la date fixe) : libellé du contrat inchangé", async () => {
     etat.enAttente = ouverteIlYA10Jours();
-    etat.paiements = [{ id: "F1", paidAt: SOLDEE_LE_19 }];
+    etat.paiements = [{ id: "F1", paidAt: SOLDEE_LE_19, client: { siren: null } }];
     await passerReseauApporteurs(MAINTENANT);
     expect(relances()[0]!.message).toMatch(/15 jours de l'encaissement/);
+  });
+
+  it("ligne ouverte pour le devis (client AVEC SIREN), soldée avant la date fixe : libellé du contrat", async () => {
+    etat.enAttente = ouverteIlYA10Jours();
+    etat.paiements = [{ id: "F1", paidAt: SOLDEE_LA_VEILLE, client: { siren: SIREN } }];
+    await passerReseauApporteurs(MAINTENANT);
+    expect(relances()).toHaveLength(1);
+    expect(relances()[0]!.message).toMatch(/15 jours de l'encaissement/);
+    expect(relances()[0]!.message).not.toMatch(/soldée avant/);
   });
 });

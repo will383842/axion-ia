@@ -1119,24 +1119,28 @@ async function etapeTerme(maintenant: Date, bilan: BilanPassageReseau): Promise<
 /** Relances internes des commandes à attribuer : J+10, puis J+15 (une fois chacune). */
 async function relancerAAttribuer(maintenant: Date): Promise<void> {
   const enAttente = await lireAAttribuerEnAttente();
-  // Date du solde de chaque commande : une ligne ouverte par la règle de la date fixe compte ses
-  // relances depuis son ouverture, pas depuis l'encaissement (le libellé ne s'y réfère donc pas).
+  // Date du solde et SIREN de la fiche client de chaque commande : une ligne ouverte par la règle de la
+  // date fixe compte ses relances depuis son ouverture, pas depuis l'encaissement. Le motif n'est pas
+  // stocké sur la ligne : on le recalcule (client sans SIREN ET commande soldée avant la date fixe) ;
+  // toute autre ligne garde le libellé du contrat.
   const paiements = new Map(
     enAttente.some((c) => relanceAttributionDue(c.creeAt, maintenant))
       ? (
           await prisma.factureFormation.findMany({
             where: { id: { in: enAttente.map((c) => c.factureId) } },
-            select: { id: true, paidAt: true },
+            select: { id: true, paidAt: true, client: { select: { siren: true } } },
           })
-        ).map((f) => [f.id, f.paidAt] as const)
+        ).map((f) => [f.id, { paidAt: f.paidAt, clientSansSiren: !f.client?.siren }] as const)
       : [],
   );
   for (const c of enAttente) {
     const due = relanceAttributionDue(c.creeAt, maintenant);
     if (!due) continue;
-    const paye = paiements.get(c.factureId);
+    const lue = paiements.get(c.factureId);
+    const paye = lue?.paidAt;
     const ouverteParDateFixe =
-      !paye || paye.getTime() < SIREN_PAR_SIRET_COMMISSIONNE_DEPUIS.getTime();
+      (lue?.clientSansSiren ?? false) &&
+      (!paye || paye.getTime() < SIREN_PAR_SIRET_COMMISSIONNE_DEPUIS.getTime());
     const precision = ouverteParDateFixe
       ? `(ligne ouverte car la commande a été soldée avant le ${JOUR_SIREN_PAR_SIRET})`
       : "(contrat 2.6, art. 3.1 : 15 jours de l'encaissement)";
@@ -1579,8 +1583,10 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
     const duSiret = siret && siretValide(siret) ? siret.slice(0, 9) : null;
     // SIRET du devis présent mais invalide : jamais de repli silencieux sur un autre SIRET, jamais de
     // commission automatique. Le SIREN ne sert qu'à retrouver les candidats de la ligne « à attribuer ».
-    const devisSiret = f.devisId ? siretNet(siretsDevis.get(f.devisId)) : null;
-    const devisInvalide = !!devisSiret && !siretValide(devisSiret);
+    // Toute valeur non vide et non valable (longueur comprise) est un SIRET de devis invalide : jamais de
+    // repli sur la fiche client.
+    const devisSiret = f.devisId ? (siretsDevis.get(f.devisId) ?? "").replace(/\s+/g, "") : "";
+    const devisInvalide = devisSiret !== "" && !siretValide(devisSiret);
     const clientSiret = siretNet(f.client?.siret);
     const duClient = clientSiret && siretValide(clientSiret) ? clientSiret.slice(0, 9) : null;
     if (devisInvalide) {
@@ -1636,7 +1642,8 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
             // Jamais proposé en console : un candidat d'un AUTRE établissement, ou qui exclut celui de
             // la commande. Sans SIRET de commande, on ne peut rien écarter.
             const e = etablissements.get(c.id) ?? AVANT_2_6;
-            if (!siret) return true;
+            // SIRET du devis invalide : l'établissement qui commande est inconnu, aucun filtre.
+            if (!siret || devisInvalide) return true;
             if (e.exclus.includes(siret)) return false;
             return couvreToutLEntreprise(e) || e.siret === siret;
           })
