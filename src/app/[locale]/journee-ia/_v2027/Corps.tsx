@@ -2,7 +2,7 @@
  * La Journée IA, corps v2027 : composant SERVEUR, aucun JavaScript client (aucun « use client » ici ni en dessous).
  * Rendu seulement si `pageNouvelle("journee-ia", locale)` (aperçu admin, ou clé à « nouvelle »).
  *
- * La carte « Qui vient chez vous » est le composant existant du site (`CarteHub`), alimenté par la source unique
+ * La carte « Qui vient chez vous » est la carte partagée `CarteFranceUnique`, alimenté par la source unique
  * `lireCarteCollaborateurs()` : membres publiés seulement, jamais un prénom ni une ville écrits ici.
  * CSS : `public/refonte/pages/journee-ia.css` (fichier statique, sous `.p27`), lié par `FeuillePage2027`.
  */
@@ -10,8 +10,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { HubShell } from "@/components/equipe/hub-maquette/HubShell";
-import { CarteHub } from "@/components/equipe/hub-maquette/CarteHub";
+import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
@@ -431,17 +430,7 @@ export async function CorpsJourneeIA2027() {
           </div>
           {fiches.length > 0 ? (
             <div className="jia-carte">
-              <HubShell>
-                <CarteHub
-                  fiches={fiches}
-                  taille="moyenne"
-                  avecListe={false}
-                  jsonLd={false}
-                  idListe="carte-journee-ia"
-                  outreMer={false}
-                  appelHref="/fr/appel?depuis=journee-ia-carte"
-                />
-              </HubShell>
+              <CarteFranceUnique usage="collaborateurs" fiches={fiches} />
             </div>
           ) : null}
         </div>

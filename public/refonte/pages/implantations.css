@@ -240,3 +240,26 @@
 .p27 .p27-sec--mocha .im-lien {
   color: inherit;
 }
+/* hub : titre à gauche, grande carte sombre à droite (maquette) ; téléphone : texte puis carte pleine largeur */
+.p27 .im-hero-g {
+  display: grid;
+  gap: var(--s-5);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+}
+.p27 .im-hero-tx,
+.p27 .im-hero-carte {
+  min-width: 0;
+  width: 100%;
+}
+@media (min-width: 900px) {
+  .p27 .im-hero-g {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: var(--s-7);
+  }
+  .p27 .im-hero-carte .cu {
+    margin-inline: 0 0;
+    max-width: 35rem;
+    margin-left: auto;
+  }
+}
