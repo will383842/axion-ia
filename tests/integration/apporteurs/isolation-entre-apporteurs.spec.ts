@@ -122,6 +122,7 @@ vi.mock("@/lib/client-ip", () => ({
 vi.mock("@/lib/security/ip-hash", () => ({ hashIp: () => "hash-fixe" }));
 vi.mock("next/cache", () => ({ revalidatePath: () => undefined, revalidateTag: () => undefined }));
 vi.mock("next/navigation", () => ({
+  RedirectType: { push: "push", replace: "replace" },
   // Comme Next : l'erreur porte un `digest` (les actions la relancent telle quelle).
   redirect: (url: string) => {
     throw Object.assign(new Error(`NEXT_REDIRECT:${url}`), { digest: `NEXT_REDIRECT;${url}` });
