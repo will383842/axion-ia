@@ -296,7 +296,11 @@ describe.skipIf(!jetable)("attribution d'une demande appel_v4 sur Postgres réel
       });
       const r = await attribuer({ apporteurId: a, siret, demandeId: d });
       expect(r).toMatchObject({ ok: true, appel: { etat: "attribuee" } });
-      expect((await ligne(d)).appelEtat).toBe("attribuee");
+      const l = await ligne(d);
+      expect(l.appelEtat).toBe("attribuee");
+      // Fermée AVANT d'attribuer : la reprise de l'échéance est écrite, datée de l'heure limite.
+      expect(l.repriseMotif).toBe("appel_echu");
+      expect(l.repriseAt?.getTime()).toBe(limite.getTime());
       expect(emailsAttribuee()).toHaveLength(1);
     });
   });
@@ -328,6 +332,20 @@ describe.skipIf(!jetable)("attribution d'une demande appel_v4 sur Postgres réel
       // Le seul e-mail part vers le bénéficiaire.
       expect(emailsAttribuee()).toHaveLength(1);
       expect(emailsAttribuee()[0]!.jobId).toBe(`demande-appel-attribuee-${d}-${cible}`);
+    });
+
+    it("demande sans option : la reprise est POSÉE (`reprise_at`, motif `will`)", async () => {
+      const { siren, siret } = nouveauSiret();
+      const page = await apporteur();
+      const cible = await apporteur();
+      const d = await demande({ apporteurId: page, siren, siret, gardeJusquAt: DANS_2H() });
+      const avant = Date.now();
+      const r = await attribuer({ apporteurId: cible, siret, demandeId: d });
+      expect(r).toMatchObject({ ok: true, appel: { etat: "forcee" } });
+      const l = await ligne(d);
+      expect(l.repriseAt).not.toBeNull();
+      expect(l.repriseAt!.getTime()).toBeGreaterThanOrEqual(avant - 1000);
+      expect(l.repriseMotif).toBe("will");
     });
 
     it("option d'un AUTRE encore à l'heure : avertit et exige la confirmation, puis passe l'option à `forcee`", async () => {
@@ -763,6 +781,145 @@ describe.skipIf(!jetable)("attribution d'une demande appel_v4 sur Postgres réel
         }
         expect(emailsAttribuee()).toHaveLength(reussies);
       }
+    });
+  });
+
+  describe("verrous et écritures conditionnelles", () => {
+    /** Tient un verrou advisory de transaction jusqu'à `liberer()`. */
+    async function tenir(cle: string) {
+      let liberer: () => void = () => undefined;
+      const attente = new Promise<void>((r) => (liberer = r));
+      let pose: () => void = () => undefined;
+      const prise = new Promise<void>((r) => (pose = r));
+      const tx = prisma.$transaction(
+        async (t) => {
+          await t.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${cle}))`;
+          pose();
+          await attente;
+        },
+        { timeout: 30_000 },
+      );
+      await prise;
+      return { liberer, fini: tx };
+    }
+    const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+    it("l'attribution attend le verrou de la DEMANDE, puis passe", async () => {
+      const { siren, siret } = nouveauSiret();
+      const a = await apporteur();
+      const d = await demande({
+        apporteurId: a,
+        siren,
+        siret,
+        appelEtat: "option",
+        appelJusquAt: DANS_2H(),
+      });
+      const verrou = await tenir(o.cleVerrouDemande(d));
+      let fini = false;
+      const p = attribuer({ apporteurId: a, siret, demandeId: d }).then((r) => {
+        fini = true;
+        return r;
+      });
+      await pause(500);
+      expect(fini).toBe(false);
+      verrou.liberer();
+      await verrou.fini;
+      expect(await p).toMatchObject({ ok: true });
+    });
+
+    it("l'attribution attend le verrou du SIREN de l'entreprise ET celui de la fiche du collaborateur", async () => {
+      const { siren, siret } = nouveauSiret();
+      const autreSiren = nouveauSiret().siren;
+      for (const cle of [o.cleVerrouSiren(siren), o.cleVerrouSiren(autreSiren)]) {
+        const a = await apporteur({ siren: autreSiren });
+        const d = await demande({
+          apporteurId: a,
+          siren,
+          siret,
+          appelEtat: "option",
+          appelJusquAt: DANS_2H(),
+        });
+        const verrou = await tenir(cle);
+        let fini = false;
+        const p = attribuer({
+          apporteurId: a,
+          siret,
+          demandeId: d,
+          confirmeMemeEntreprise: true,
+        }).then((r) => {
+          fini = true;
+          return r;
+        });
+        await pause(500);
+        expect(fini).toBe(false);
+        verrou.liberer();
+        await verrou.fini;
+        expect(await p).toMatchObject({ ok: true });
+        // La suivante part d'une entreprise libre.
+        await prisma.presentationEntreprise.deleteMany({ where: { siren } });
+        await prisma.teamMemberDemande.update({ where: { id: d }, data: { appelEtat: "echue" } });
+      }
+    });
+
+    it("écriture conditionnelle perdue : la transaction entière est annulée", async () => {
+      const { siren, siret } = nouveauSiret();
+      const a = await apporteur();
+      const d = await demande({
+        apporteurId: a,
+        siren,
+        siret,
+        appelEtat: "option",
+        appelJusquAt: DANS_2H(),
+      });
+      const ap = await import("@/features/apporteurs-reseau/attribution-appel");
+      const lue = await prisma.teamMemberDemande.findUniqueOrThrow({
+        where: { id: d },
+        select: {
+          id: true,
+          memberId: true,
+          apporteurId: true,
+          presentationId: true,
+          regime: true,
+          siren: true,
+          siret: true,
+          appelEtat: true,
+          appelJusquAt: true,
+          appelContactId: true,
+          repriseAt: true,
+        },
+      });
+      // L'état change entre la lecture et l'écriture (rien d'autre ne bouge) : la ligne lue est périmée.
+      await prisma.teamMemberDemande.update({ where: { id: d }, data: { appelEtat: "essai" } });
+      await expect(
+        prisma.$transaction(async (tx) => {
+          await tx.priseEnChargeSociete.create({
+            data: {
+              siren,
+              siret,
+              enregistreeAt: new Date(),
+              reserveeJusquAt: DANS_2H(),
+              parId: "systeme",
+            },
+          });
+          return ap.ecrireAppel(tx, {
+            controle: {
+              ok: true,
+              reference: lue,
+              autreOption: false,
+              optionTrouvee: false,
+              options: [],
+              prises: [],
+            },
+            apporteurId: a,
+            presentationId: randomUUID(),
+            parId: ADMIN,
+            maintenant: new Date(),
+          });
+        }),
+      ).rejects.toBeInstanceOf(ap.EcritureAppelPerdue);
+      expect((await ligne(d)).appelEtat).toBe("essai");
+      // Rien de ce qui précédait dans la transaction n'a été gardé.
+      expect(await prisma.priseEnChargeSociete.count({ where: { siren } })).toBe(0);
     });
   });
 

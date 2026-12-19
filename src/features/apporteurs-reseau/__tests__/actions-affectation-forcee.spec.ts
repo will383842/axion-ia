@@ -157,6 +157,12 @@ describe("appel du cœur E10a", () => {
     await affecterDeForceAction(initial, formulaire({ confirmeMemeEntreprise: "oui" }));
     expect(h.affecterDeForce.mock.calls[1]![0]).toMatchObject({ confirmeMemeEntreprise: true });
   });
+  it("la confirmation « option d'un autre » : transmise seulement si le champ vaut « oui »", async () => {
+    await affecterDeForceAction(initial, formulaire());
+    expect(h.affecterDeForce.mock.calls[0]![0]).toMatchObject({ confirmeAutreOption: false });
+    await affecterDeForceAction(initial, formulaire({ confirmeAutreOption: "oui" }));
+    expect(h.affecterDeForce.mock.calls[1]![0]).toMatchObject({ confirmeAutreOption: true });
+  });
   it("le code du refus remonte au formulaire", async () => {
     h.affecterDeForce.mockResolvedValue({
       ok: false,
