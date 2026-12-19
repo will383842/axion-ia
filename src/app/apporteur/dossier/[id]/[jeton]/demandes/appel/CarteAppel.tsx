@@ -138,12 +138,8 @@ export function CarteAppel({
         {v.essai === "premier_avant" && v.fin ? (
           <p className="text-fg font-bold">
             {T.essai1(v.fin)}
-            {v.finInitiale ? (
-              <>
-                <br />
-                {T.essai1Autre(v.finInitiale)}
-              </>
-            ) : null}
+            <br />
+            {v.finInitiale ? T.essai1Autre(v.finInitiale) : T.essai1Repli}
           </p>
         ) : null}
         {v.essai === "premier_apres" && v.fin ? (

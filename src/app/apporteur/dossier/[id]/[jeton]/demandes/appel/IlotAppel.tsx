@@ -7,8 +7,13 @@ import { useFormStatus } from "react-dom";
 
 import { TEXTES_ILOT as T } from "./textes-appel";
 
-const duree = (min: number) =>
-  min < 60 ? `${min} min` : ((min / 60) | 0) + " h " + ("0" + (min % 60)).slice(-2);
+// Même règle que `dureeCourte` (format.ts), espaces insécables : « 45 min », « 2 h », « 2 h 10 », « 3 jours » au-delà de 36 h.
+export const duree = (min: number) =>
+  min < 60
+    ? min + "\u00a0min"
+    : min > 2160
+      ? Math.round(min / 1440) + "\u00a0jours"
+      : ((min / 60) | 0) + "\u00a0h" + (min % 60 ? "\u00a0" + ("0" + (min % 60)).slice(-2) : "");
 
 /** Une feuille est-elle ouverte ? (`:popover-open` ; un navigateur qui ne le connaît pas : non.) */
 function feuilleOuverte(): boolean {
