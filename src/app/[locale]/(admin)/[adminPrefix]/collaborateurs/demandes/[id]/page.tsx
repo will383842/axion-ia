@@ -75,6 +75,8 @@ export default async function FicheDemandePage({
         </Link>
       </p>
 
+      {fiche.quiAppelle ? <p className="mb-6 font-medium">{fiche.quiAppelle}</p> : null}
+
       <section className="mb-6">
         <h2 className="mb-2 text-lg font-semibold">Message de l&apos;entreprise</h2>
         <p className="whitespace-pre-wrap">{fiche.message ?? "Aucun message."}</p>
