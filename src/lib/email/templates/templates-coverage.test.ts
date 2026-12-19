@@ -58,6 +58,17 @@ const PAYLOAD: Record<string, unknown> = {
   lienPresence: "https://axion-ia.com/fr/portail/presence/jeton",
 };
 
+// Règle « appel réel » (lot S3) : ces gabarits exigent une charge `v: 1` (échec franc sinon, pas de repli).
+const CHARGE_APPEL: Record<string, unknown> = {
+  v: 1,
+  entreprise: "Atelier Démo",
+  limite: "18 h 00",
+  dateFin: "15 septembre 2026",
+  question: "Quelle était la durée de l'appel ?",
+  decision: "déclaration maintenue",
+  motif: "durée cohérente avec l'historique",
+};
+
 const ESTONIA_LEAKS = ["oü", "estoni", "tallinn", "aki.ee", "registrikood", "eesti"];
 
 describe("Couverture render — tous les templates email", () => {
@@ -68,7 +79,11 @@ describe("Couverture render — tous les templates email", () => {
   for (const name of EMAIL_TEMPLATE_NAMES) {
     for (const locale of ["fr", "en"] as const) {
       it(`${name} (${locale}) : rend + zéro fuite Estonie + footer France`, async () => {
-        const r = await renderEmailTemplate(name, locale, PAYLOAD);
+        const r = await renderEmailTemplate(
+          name,
+          locale,
+          name.startsWith("demande-appel-") ? { ...PAYLOAD, ...CHARGE_APPEL } : PAYLOAD,
+        );
 
         // Rendu non vide.
         expect(r.subject.length).toBeGreaterThan(3);
