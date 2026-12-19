@@ -605,6 +605,10 @@ export const env = createEnv({
     GOOGLE_SITE_VERIFICATION: z.string().optional(),
     BING_SITE_VERIFICATION: z.string().optional(),
 
+    // R22 — jeton API Ahrefs Webmaster Tools (lecture seule : liens entrants, liens
+    // cassés, note de santé). Optionnel : absent, le client ne fait aucun appel réseau.
+    AHREFS_WMT_TOKEN: z.string().optional(),
+
     // P2-29 (audit re-run 2026-05-15) — PageSpeed Insights API key (gratuit
     // illimité avec clé, throttled 1 req/60s sans clé). Server-only car la
     // clé peut être restrictée par referrer côté GCP Console. Si absent,
@@ -1019,6 +1023,7 @@ export const env = createEnv({
     GOOGLE_SITE_VERIFICATION: process.env.GOOGLE_SITE_VERIFICATION,
     GOOGLE_PSI_API_KEY: process.env.GOOGLE_PSI_API_KEY,
     BING_SITE_VERIFICATION: process.env.BING_SITE_VERIFICATION,
+    AHREFS_WMT_TOKEN: process.env.AHREFS_WMT_TOKEN,
     PLAUSIBLE_SHARED_LINK: process.env.PLAUSIBLE_SHARED_LINK,
     COMPANY_NAME: process.env.COMPANY_NAME,
     COMPANY_REGISTRATION_NUMBER: process.env.COMPANY_REGISTRATION_NUMBER,
