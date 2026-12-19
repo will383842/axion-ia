@@ -18,6 +18,7 @@
 
 import { LectureBaseIndisponibleError } from "./lecture-indisponible";
 import { prisma } from "@/lib/prisma";
+import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
 import { sansSourceInterne } from "./sans-source-interne";
 import type { Prisma } from "../../../prisma/generated/client";
 
@@ -83,7 +84,7 @@ export async function fetchPublicKbList(
         return {
           slug: t.slug,
           title: t.title,
-          excerpt: t.excerpt,
+          excerpt: t.excerpt === null ? null : sansDocumentsInternes(t.excerpt),
           type: String(row.type),
           publishedAt: row.publishedAt,
           readingTime: t.readingTime,
@@ -161,9 +162,10 @@ export async function fetchPublicKbBySlug(slugFr: string): Promise<PublicKbDetai
     return {
       slug: translation.slug,
       title: translation.title,
-      excerpt: translation.excerpt,
+      // Le chiffre-clé affiche la source lue dans le résumé : même filtre que le corps.
+      excerpt: translation.excerpt === null ? null : sansDocumentsInternes(translation.excerpt),
       // F119 : pas de source interne affichée (ni dans Sources, ni dans le JSON-LD, ni en markdown).
-      body: sansSourceInterne(translation.body),
+      body: sansDocumentsInternes(sansSourceInterne(translation.body)),
       type: String(translation.entry.type),
       publishedAt: translation.entry.publishedAt,
       updatedAt: translation.updatedAt,

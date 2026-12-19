@@ -56,3 +56,52 @@ describe("sansSourceInterne — à garder", () => {
     expect(sansSourceInterne(h)).toBe("<p>Avant.</p><p>Après.</p>");
   });
 });
+
+const INTERNE = "Axion-IA — Politique de confidentialité 2026";
+
+describe("sansSourceInterne — formes rencontrées dans les fiches", () => {
+  it.each([
+    `<p><strong>Source</strong> : ${INTERNE}</p>`,
+    `<p>Source&nbsp;: ${INTERNE}.</p>`,
+    `<p>Référence : ${INTERNE}</p>`,
+    `<p>Source interne : ${INTERNE}</p>`,
+    `<figcaption>Source : ${INTERNE}</figcaption>`,
+    `<blockquote><p>Source : ${INTERNE}</p></blockquote>`,
+    `<ul><li>Source : ${INTERNE}</li></ul>`,
+  ])("retire %s", (h) => {
+    const r = sansSourceInterne(T + h);
+    expect(r).not.toContain("Politique");
+    expect(extractSources(r)).toEqual([]);
+    expect(r).toContain(T);
+  });
+  it("lien externe suivi d'un texte interne", () => {
+    expect(
+      sansSourceInterne(`<p>Sources : <a href="https://cnil.fr">CNIL 2025</a> ; ${INTERNE}</p>`),
+    ).toBe(`<p>Sources : <a href="https://cnil.fr">CNIL 2025</a></p>`);
+  });
+  it("ligne entière en italique : la balise reste fermée", () => {
+    expect(
+      sansSourceInterne(
+        `<p><em>Sources : <a href="https://cnil.fr">CNIL 2025</a> ; <a href="/p">${INTERNE}</a></em></p>`,
+      ),
+    ).toBe(`<p><em>Sources : <a href="https://cnil.fr">CNIL 2025</a></em></p>`);
+  });
+  it("lien interne au milieu : un seul séparateur reste", () => {
+    expect(
+      sansSourceInterne(
+        `<p>Sources : <a href="https://a.fr">A 2025</a> ; <a href="/p">${INTERNE}</a> ; <a href="https://b.fr">B 2025</a></p>`,
+      ),
+    ).toBe(
+      `<p>Sources : <a href="https://a.fr">A 2025</a> ; <a href="https://b.fr">B 2025</a></p>`,
+    );
+  });
+  it("interne en premier : le marqueur en gras reste devant l'externe", () => {
+    expect(
+      sansSourceInterne(`<p><strong>Sources :</strong> ${INTERNE} ; INSEE&nbsp;2025</p>`),
+    ).toBe(`<p><strong>Sources :</strong> INSEE&nbsp;2025</p>`);
+  });
+  it("garde une source externe dont le nom contient Axion", () => {
+    const h = "<p>Source : Axion Partners, étude 2025</p>";
+    expect(sansSourceInterne(h)).toBe(h);
+  });
+});
