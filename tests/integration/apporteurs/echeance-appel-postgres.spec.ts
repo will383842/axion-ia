@@ -53,6 +53,7 @@ describe.skipIf(!jetable)("échéance de l'appel sur Postgres réel", () => {
     etat?: string | null;
     limite?: Date | null;
     garde?: Date | null;
+    promesse?: Date | null;
     regime?: string | null;
     repriseAt?: Date | null;
     contact?: string | null;
@@ -86,6 +87,7 @@ describe.skipIf(!jetable)("échéance de l'appel sur Postgres réel", () => {
         appelEtat: o.etat === undefined ? "option" : o.etat,
         appelJusquAt: o.limite === undefined ? L : o.limite,
         gardeJusquAt: o.garde ?? null,
+        promesseClientAt: o.promesse ?? null,
         repriseAt: o.repriseAt ?? null,
         appelContactId: o.contact ?? null,
         rappelPersonneAt: o.rappelPersonneAt ?? null,
@@ -157,7 +159,13 @@ describe.skipIf(!jetable)("échéance de l'appel sur Postgres réel", () => {
   it("une offre sans option (appel_etat vide) échoit sur garde_jusqu_at", async () => {
     const siren = nouveauSiren();
     const g = new Date("2026-12-02T09:00:00.000Z");
-    const id = await semer({ siren, etat: null, limite: null, garde: g });
+    const id = await semer({
+      siren,
+      etat: null,
+      limite: null,
+      garde: g,
+      promesse: new Date(g.getTime() - 3_600_000),
+    });
     const t = new Date(g.getTime() + 5);
     await e.passerEcheancesAppel(t, prisma, { ...e.DEPENDANCES_ECHEANCE, heure: heure(t) });
     const l = await lire(id);
@@ -260,7 +268,11 @@ describe.skipIf(!jetable)("échéance de l'appel sur Postgres réel", () => {
       },
     });
     const t = new Date(L.getTime() + 2 * 3_600_000);
-    await e.passerEcheancesAppel(t, prisma, { ...e.DEPENDANCES_ECHEANCE, heure: heure(t) });
+    const premier = await e.passerEcheancesAppel(t, prisma, {
+      ...e.DEPENDANCES_ECHEANCE,
+      heure: heure(t),
+    });
+    expect(premier.repares).toBe(0); // un refus tracé n'est pas une réparation
     const l = await lire(id);
     expect(l.repriseAt?.toISOString()).toBe(L.toISOString());
     expect(l.appelEtat).toBe("echue");
@@ -316,6 +328,150 @@ describe.skipIf(!jetable)("échéance de l'appel sur Postgres réel", () => {
     const p = await prises(siren);
     expect(p).toHaveLength(1);
     expect(p[0]!.enregistreeAt.toISOString()).toBe(L.toISOString());
+  });
+
+  it("heure relue à CHAQUE essai : un conflit rejoué voit l'heure du second essai (limite − 1 ms, puis limite + 1 ms)", async () => {
+    const siren = nouveauSiren();
+    const id = await semer({ siren });
+    let appels = 0;
+    let transactions = 0;
+    const db = {
+      teamMemberDemande: prisma.teamMemberDemande,
+      $queryRaw: prisma.$queryRaw.bind(prisma),
+      // Le premier essai va jusqu'au bout puis échoue en conflit (annulé en entier) ; le second réussit.
+      $transaction: async (fn: (tx: never) => Promise<unknown>, o?: never) => {
+        transactions += 1;
+        if (transactions > 1) return prisma.$transaction(fn as never, o);
+        return prisma.$transaction(async (tx) => {
+          await fn(tx as never);
+          throw Object.assign(new Error("conflit simulé"), { code: "P2034" });
+        }, o);
+      },
+    } as unknown as Parameters<typeof e.passerEcheancesAppel>[1];
+    const r = await e.passerEcheancesAppel(new Date(L.getTime() + 1), db, {
+      ...e.DEPENDANCES_ECHEANCE,
+      heure: () => new Date(L.getTime() + (++appels === 1 ? -1 : 1)),
+    });
+    expect(transactions).toBe(2);
+    expect(r.reprises).toBe(1);
+    expect((await lire(id)).repriseAt?.toISOString()).toBe(L.toISOString());
+  });
+
+  it("une panne sur une ligne n'arrête pas les suivantes : la seconde est reprise, une erreur neutre est rendue", async () => {
+    const sirenA = nouveauSiren();
+    const sirenB = nouveauSiren();
+    const a = await semer({ siren: sirenA });
+    const b = await semer({ siren: sirenB });
+    const t = new Date(L.getTime() + 1);
+    const r = await e.passerEcheancesAppel(t, prisma, {
+      heure: heure(t),
+      priseEnCharge: async (tx, siren, ...reste) => {
+        if (siren === sirenA) throw new Error(`panne simulée ${sirenA}`);
+        return e.DEPENDANCES_ECHEANCE.priseEnCharge(tx, siren, ...reste);
+      },
+    });
+    expect(r.reprises).toBe(1);
+    expect((await lire(a)).repriseAt).toBeNull();
+    expect((await lire(b)).appelEtat).toBe("echue");
+    // Le message d'origine (qui porte un SIREN) ne sort jamais : nom d'erreur seulement.
+    expect(r.echecs).toHaveLength(1);
+    expect(JSON.stringify([r.echecs[0]!.message, r.echecs[0]!.stack])).not.toContain(sirenA);
+    // Nettoyage : la ligne A est reprise au passage suivant, hors de ce test.
+    await e.passerEcheancesAppel(t, prisma, { ...e.DEPENDANCES_ECHEANCE, heure: heure(t) });
+  });
+
+  it("HORS INTERRUPTEUR : sans aucun réglage de garde, l'échéance, la prise en charge et la réparation tournent", async () => {
+    await prisma.siteSetting.deleteMany({ where: { key: "equipe.garde_demandes" } });
+    const siren = nouveauSiren();
+    const id = await semer({ siren });
+    const t = new Date(L.getTime() + 1);
+    await e.passerEcheancesAppel(t, prisma, { ...e.DEPENDANCES_ECHEANCE, heure: heure(t) });
+    expect((await lire(id)).appelEtat).toBe("echue");
+    expect(await prises(siren)).toHaveLength(1);
+  });
+
+  it("sans promesse client (doublon jamais offert) : rendue à l'équipe à son heure limite, SANS prise en charge ni trace de refus", async () => {
+    const siren = nouveauSiren();
+    const g = new Date("2026-12-03T09:00:00.000Z");
+    const id = await semer({ siren, etat: null, limite: null, garde: g, promesse: null });
+    const t = new Date(g.getTime() + 5);
+    // Avant l'heure limite : rien.
+    await e.passerEcheancesAppel(new Date(g.getTime() - 1), prisma, {
+      ...e.DEPENDANCES_ECHEANCE,
+      heure: heure(new Date(g.getTime() - 1)),
+    });
+    expect((await lire(id)).repriseAt).toBeNull();
+    const dep = { ...e.DEPENDANCES_ECHEANCE, heure: heure(t) };
+    const r = await e.passerEcheancesAppel(t, prisma, dep);
+    expect(r.sansOffre).toBeGreaterThanOrEqual(1);
+    const l = await lire(id);
+    expect(l.repriseAt?.toISOString()).toBe(g.toISOString());
+    expect(l.repriseMotif).toBe("appel_sans_offre");
+    expect(l.reprisePar).toBe("systeme");
+    expect(l.appelEtat).toBeNull();
+    expect(await prises(siren)).toHaveLength(0);
+    expect(await traces(id, "demande.prise_en_charge_refusee")).toHaveLength(0);
+    expect(await traces(id, "demande.reprise")).toHaveLength(1);
+    // Rejoué, réparation comprise : toujours aucune prise en charge.
+    await e.passerEcheancesAppel(t, prisma, dep);
+    expect(await prises(siren)).toHaveLength(0);
+  });
+
+  it("réparation pré-filtrée : 2 lignes déjà réparées + 1 à réparer = UNE seule transaction", async () => {
+    const t = new Date(L.getTime() + 3_600_000);
+    const dep = { ...e.DEPENDANCES_ECHEANCE, heure: heure(t) };
+    // Deux lignes échues proprement (prise en charge posée par l'échéance elle-même).
+    for (let i = 0; i < 2; i++) await semer({ siren: nouveauSiren() });
+    await e.passerEcheancesAppel(new Date(L.getTime() + 1), prisma, {
+      ...e.DEPENDANCES_ECHEANCE,
+      heure: heure(new Date(L.getTime() + 1)),
+    });
+    // Une troisième : échue, reprise écrite, prise en charge perdue.
+    const siren = nouveauSiren();
+    const id = await semer({ siren, etat: "echue", repriseAt: L });
+    await prisma.teamMemberDemande.update({
+      where: { id },
+      data: { repriseMotif: "appel_echu", reprisePar: "systeme" },
+    });
+    let transactions = 0;
+    const db = {
+      teamMemberDemande: prisma.teamMemberDemande,
+      $queryRaw: prisma.$queryRaw.bind(prisma),
+      $transaction: (fn: never, o?: never) => {
+        transactions += 1;
+        return prisma.$transaction(fn, o);
+      },
+    } as unknown as Parameters<typeof e.reparerPrisesEnChargeAppel>[1];
+    const r = await e.reparerPrisesEnChargeAppel(t, db, dep);
+    expect(r.repares).toBe(1);
+    expect(transactions).toBe(1);
+    expect(await prises(siren)).toHaveLength(1);
+    // Plus rien à faire : zéro transaction ouverte.
+    transactions = 0;
+    expect((await e.reparerPrisesEnChargeAppel(t, db, dep)).repares).toBe(0);
+    expect(transactions).toBe(0);
+  });
+
+  it("orpheline (ni état ni heure limite) : reprise après 10 min datée de sa création, sans prise en charge, une seule fois", async () => {
+    const siren = nouveauSiren();
+    const id = await semer({ siren, etat: null, limite: null, garde: null });
+    const cree = (await lire(id)).creeAt;
+    // Avant 10 minutes : rien.
+    const tot = new Date(cree.getTime() + 9 * 60_000);
+    await e.passerEcheancesAppel(tot, prisma, { ...e.DEPENDANCES_ECHEANCE, heure: heure(tot) });
+    expect((await lire(id)).repriseAt).toBeNull();
+    // À 10 minutes : reprise, puis un second passage n'ajoute rien.
+    const t = new Date(cree.getTime() + 10 * 60_000);
+    const dep = { ...e.DEPENDANCES_ECHEANCE, heure: heure(t) };
+    await e.passerEcheancesAppel(t, prisma, dep);
+    await e.passerEcheancesAppel(t, prisma, dep);
+    const l = await lire(id);
+    expect(l.repriseAt?.toISOString()).toBe(cree.toISOString());
+    expect(l.repriseMotif).toBe("appel_sans_offre");
+    expect(l.appelEtat).toBeNull();
+    expect(await prises(siren)).toHaveLength(0);
+    expect(await traces(id, "demande.reprise")).toHaveLength(1);
+    expect(await traces(id, "demande.prise_en_charge_refusee")).toHaveLength(0);
   });
 
   it("aucun écrivain existant de repriseAt n'atteint une ligne appel_v4", async () => {

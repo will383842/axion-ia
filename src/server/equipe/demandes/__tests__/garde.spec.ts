@@ -10,6 +10,7 @@ const etat = vi.hoisted(() => ({
   occupee: false,
   abonnes: ["a1"] as string[],
   identiteErreur: false,
+  sansEmail: false,
   dejaFirst: null as null | { id: string },
   demandesFirstWhere: [] as Array<Record<string, unknown>>,
   demandesFirstOrdre: [] as unknown[],
@@ -150,7 +151,10 @@ function db() {
     },
     teamMember: { findUnique: async () => ({ firstName: "Camille" }) },
     apporteurReseau: {
-      findUnique: async () => ({ prenom: "Dominique", email: "a@exemple.invalid" }),
+      findUnique: async () => ({
+        prenom: "Dominique",
+        email: etat.sansEmail ? null : "a@exemple.invalid",
+      }),
     },
     siteSetting: { findUnique: async () => null },
   } as unknown as Parameters<typeof passerGardes>[1];
@@ -175,6 +179,7 @@ beforeEach(() => {
   etat.occupee = false;
   etat.abonnes = ["a1"];
   etat.identiteErreur = false;
+  etat.sansEmail = false;
   etat.dejaFirst = null;
   etat.demandesFirstWhere = [];
   etat.demandesFirstOrdre = [];
@@ -235,9 +240,9 @@ describe("passerGardes : interrupteur éteint", () => {
   });
 });
 
-describe("demandes de TEST : pas d'alerte Telegram", () => {
+describe("l'alerte part toujours : aucune exemption fondée sur ce que saisit le client", () => {
   const apres = new Date("2026-12-16T17:30:00.000Z");
-  it("une offre caduque de test est reprise (rien n'est supprimé) mais n'alerte pas", async () => {
+  it("une offre caduque alerte, même si le nom ou l'adresse saisis ressemblent à un essai", async () => {
     etat.submissionsEmpreinte = [
       { id: "s1", contactName: "Prénom Fictif", contactEmail: "prenom.fictif@axion-ia.com" },
     ];
@@ -246,7 +251,7 @@ describe("demandes de TEST : pas d'alerte Telegram", () => {
     const r = await passerGardes(apres, db(), d);
     expect(r.reprises).toBe(1);
     expect(h.lignes[0]!.repriseAt).not.toBeNull();
-    expect(d.alerter).not.toHaveBeenCalled();
+    expect(d.alerter).toHaveBeenCalledTimes(1);
   });
   it("une vraie demande alerte toujours", async () => {
     etat.submissionsEmpreinte = [
@@ -257,13 +262,13 @@ describe("demandes de TEST : pas d'alerte Telegram", () => {
     await passerGardes(apres, db(), d);
     expect(d.alerter).toHaveBeenCalledTimes(1);
   });
-  it("une orpheline de test n'alerte pas non plus", async () => {
+  it("une orpheline alerte aussi, quel que soit le nom saisi", async () => {
     etat.submissionsEmpreinte = [{ id: "s1", contactName: "test", contactEmail: "a@b.fr" }];
     h.lignes = [ligne({ gardeJusquAt: null, promesseClientAt: null })];
     const d = dep();
     const r = await passerGardes(apres, db(), d);
     expect(r.reprises).toBe(1);
-    expect(d.alerter).not.toHaveBeenCalled();
+    expect(d.alerter).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -310,6 +315,68 @@ describe("rappel une heure avant (choix de l'apporteur, non coché par défaut)"
     await passerGardes(new Date("2026-12-16T16:15:00.000Z"), db(), d);
     expect(d.envoyer).toHaveBeenCalledTimes(2);
     expect(h.lignes[0]!.rappelGardeEnvoyeAt).not.toBeNull();
+  });
+
+  it.each(["interrupteur-eteint", "donnees-manquantes", "", "indisponible"])(
+    "réponse « %s » : jamais notée « envoyé », la ligne est libérée",
+    async (reponse) => {
+      h.lignes = [ligne()];
+      const d = dep();
+      d.envoyer.mockResolvedValueOnce(reponse);
+      const r = await passerGardes(new Date("2026-12-16T16:10:00.000Z"), db(), d);
+      expect(r.rappels).toBe(0);
+      expect(h.lignes[0]!.rappelGardeEnvoyeAt).toBeNull();
+      expect(h.evenements.filter((e) => e["action"] === "demande.rappel_offre")).toEqual([]);
+    },
+  );
+
+  it.each(["retenu", "fiche-retiree"])(
+    "réponse « %s » : définitif, mais noté « non envoyé » et jamais compté comme envoyé",
+    async (reponse) => {
+      h.lignes = [ligne()];
+      const d = dep();
+      d.envoyer.mockResolvedValueOnce(reponse);
+      const r = await passerGardes(new Date("2026-12-16T16:10:00.000Z"), db(), d);
+      expect(r.rappels).toBe(0);
+      expect(h.lignes[0]!.rappelGardeEnvoyeAt).not.toBeNull();
+      expect(h.evenements.find((e) => e["action"] === "demande.rappel_offre")).toMatchObject({
+        details: { demandeId: "d1", statut: "non_envoye_retenu" },
+      });
+    },
+  );
+
+  it("l'envoi qui lève libère la ligne, sans rien noter", async () => {
+    h.lignes = [ligne()];
+    const d = dep();
+    d.envoyer.mockRejectedValueOnce(new Error("file"));
+    await passerGardes(new Date("2026-12-16T16:10:00.000Z"), db(), d);
+    expect(h.lignes[0]!.rappelGardeEnvoyeAt).toBeNull();
+    expect(h.evenements.filter((e) => e["action"] === "demande.rappel_offre")).toEqual([]);
+  });
+
+  it("aucune adresse : deux passages de suite, une seule note au journal, aucun envoi", async () => {
+    etat.sansEmail = true;
+    h.lignes = [ligne()];
+    const d = dep();
+    await passerGardes(new Date("2026-12-16T16:10:00.000Z"), db(), d);
+    await passerGardes(new Date("2026-12-16T16:15:00.000Z"), db(), d);
+    expect(d.envoyer).not.toHaveBeenCalled();
+    expect(h.lignes[0]!.rappelGardeEnvoyeAt).not.toBeNull();
+    const notes = h.evenements.filter((e) => e["action"] === "demande.rappel_offre");
+    expect(notes).toHaveLength(1);
+    expect(notes[0]).toMatchObject({
+      details: { demandeId: "d1", statut: "non_envoye_sans_adresse" },
+    });
+  });
+
+  it("mise en file réussie : noté « envoyé » une seule fois", async () => {
+    h.lignes = [ligne()];
+    const d = dep();
+    await passerGardes(new Date("2026-12-16T16:10:00.000Z"), db(), d);
+    await passerGardes(new Date("2026-12-16T16:15:00.000Z"), db(), d);
+    const notes = h.evenements.filter((e) => e["action"] === "demande.rappel_offre");
+    expect(notes).toHaveLength(1);
+    expect(notes[0]).toMatchObject({ details: { demandeId: "d1", statut: "envoye" } });
   });
 });
 

@@ -15,7 +15,7 @@ const CLASSES: Record<string, RegExp> = {
   "src/server/equipe/demandes/fenetre.ts": /\.\.\.HORS_REGIME_APPEL/,
   "src/server/equipe/demandes/reprise.ts": /\.\.\.HORS_REGIME_APPEL/,
   "src/server/actions/equipe/demandes.ts": /\.\.\.HORS_REGIME_APPEL/,
-  // `changerEtatGarde` : l'écriture de la reprise est conditionnée par HORS_REGIME_APPEL (et ne réécrit plus `regime`).
+  // `changerEtatGarde` : l'écriture de la reprise est conditionnée par HORS_REGIME_APPEL (`donneesPour` écrit toujours `regime` : c'est le filtre, pas l'absence d'écriture, qui empêche d'atteindre une ligne appel_v4).
   "src/server/equipe/demandes/garde-repository.ts": /majAt: l\.majAt, \.\.\.HORS_REGIME_APPEL/,
   // garde.ts : reprendreTout (REGIME_LIBRE_OU_POSE), échéances/orphelines/doublons (regime: REGIME_GARDE), filet des régimes inconnus (notIn REGIMES_CONNUS dont appel_v4).
   "src/server/equipe/demandes/garde.ts":
@@ -41,5 +41,22 @@ describe("écrivains de repriseAt et régime appel_v4", () => {
 
   it.each(Object.entries(CLASSES))("%s exclut appel_v4 ou libère la place", (f, motif) => {
     expect(readFileSync(join(RACINE, f), "utf8")).toMatch(motif);
+  });
+
+  // Une occurrence par fichier ne suffit pas (reprise.ts en compte trois) : CHAQUE écriture qui pose `reprisePar:` porte
+  // le filtre dans SON `where`, entre son `updateMany(` et la clé `reprisePar:`.
+  it.each([
+    "src/server/equipe/demandes/fenetre.ts",
+    "src/server/equipe/demandes/reprise.ts",
+    "src/server/actions/equipe/demandes.ts",
+  ])("%s : chaque écriture de reprisePar filtre le régime dans son propre where", (f) => {
+    const src = readFileSync(join(RACINE, f), "utf8");
+    const positions = [...src.matchAll(/\breprisePar\s*:/g)].map((m) => m.index!);
+    expect(positions.length).toBeGreaterThan(0);
+    for (const pos of positions) {
+      const debut = src.lastIndexOf("updateMany(", pos);
+      expect(debut).toBeGreaterThanOrEqual(0);
+      expect(src.slice(debut, pos)).toMatch(/\.\.\.HORS_REGIME_APPEL/);
+    }
   });
 });

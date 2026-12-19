@@ -350,10 +350,12 @@ export function alerterPhotoApporteur(e: {
 
 /**
  * Une demande venue de la page d'un collaborateur est reprise par Axion-IA.com (`etape: "reprise"`), pour l'un de
- * deux motifs : `echeance` (les 4 heures ouvrées sont passées sans rappel) ou `email_non_remis` (l'e-mail à la
- * personne n'est pas arrivé). Puis elle n'est toujours pas recontactée 2 heures ouvrées après la reprise
- * (`etape: "non_recontacte"`). Le motif `sans_fenetre` (demande sans fenêtre de rappel) ne passe que par la
- * seconde étape ; `garde_echue` est l'alerte du régime garde, sans identité. Salon « Clients ». Une alerte par demande et par étape (clé
+ * trois motifs : `echeance` (la fenêtre de suivi INTERNE de 240 minutes ouvrées, `fenetre-rappel.ts`, est écoulée sans
+ * rappel : elle n'est jamais promise au client) ; `garde_echue` (l'offre de priorité est caduque à son heure limite,
+ * 18 h / 11 h : `heureLimiteGarde`) ; `email_non_remis` (l'e-mail à la personne n'est pas arrivé). Puis elle n'est
+ * toujours pas recontactée 2 heures ouvrées après la reprise (`etape: "non_recontacte"`). Le motif `sans_fenetre`
+ * (demande sans fenêtre de rappel) ne passe que par la seconde étape ; `garde_echue` est l'alerte du régime garde,
+ * sans identité. Salon « Clients ». Une alerte par demande et par étape (clé
  * `demande-page-<étape>-<id>`, 7 jours : le passage du worker ne regarde que les reprises récentes).
  *
  * 🔴 Prénom de la PERSONNE de la page (jamais son nom), nom de l'entreprise et lien console SEULEMENT :
@@ -362,7 +364,7 @@ export function alerterPhotoApporteur(e: {
 export function alerterDemandeNonRappelee(e: {
   demandeId: string;
   etape: "reprise" | "non_recontacte";
-  /** Motif de la reprise : `email_non_remis` = l'e-mail n'est jamais arrivé, les 4 heures ne sont pas écoulées. */
+  /** Motif de la reprise : `email_non_remis` = l'e-mail n'est jamais arrivé, l'offre n'est pas encore caduque. */
   motif?: "echeance" | "email_non_remis" | "garde_echue";
   /** Absents pour `garde_echue` (RGPD C7 : aucune identité dans cette alerte). */
   prenomPersonne?: string;
@@ -373,11 +375,11 @@ export function alerterDemandeNonRappelee(e: {
   const entreprise = e.entreprise ?? "l'entreprise";
   const texte =
     e.etape === "reprise" && e.motif === "garde_echue"
-      ? `⏰ Heure limite passée sans clic : une demande est à appeler par Axion-IA.com. ${e.lienConsole}`
+      ? `⏰ Heure limite passée sans clic (offre caduque) : une demande est à appeler par Axion-IA.com. ${e.lienConsole}`
       : e.etape === "reprise" && e.motif === "email_non_remis"
         ? `⏰ L'e-mail à ${prenom} n'a pas été remis : la demande de ${entreprise} ne lui est pas parvenue. À Axion-IA.com de reprendre : ${e.lienConsole}`
         : e.etape === "reprise"
-          ? `⏰ Les 4 heures ouvrées sont passées : ${prenom} n'a pas rappelé ${entreprise}. À Axion-IA.com de reprendre : ${e.lienConsole}`
+          ? `⏰ La fenêtre de suivi interne est écoulée : la demande de ${entreprise} (page de ${prenom}) n'a pas été rappelée. À Axion-IA.com de reprendre : ${e.lienConsole}`
           : `🚨 ${entreprise} (page de ${prenom}) n'est toujours pas recontactée, 2 heures ouvrées après la reprise par Axion-IA.com : ${e.lienConsole}`;
   return alerter(
     `demande-page-${e.etape}-${e.demandeId}`,

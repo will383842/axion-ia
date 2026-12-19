@@ -18,7 +18,10 @@ export type MotifReprise =
   | "indisponible"
   | "fausse_declaration"
   // Doublon clos par la garde (`MOTIF_DOUBLON_CLOS`, garde-repository.ts).
-  | "garde_doublon_clos";
+  | "garde_doublon_clos"
+  // Régime appel (échéance-appel.ts) : offre ou option échue ; ligne sans promesse client rendue sans prise en charge.
+  | "appel_echu"
+  | "appel_sans_offre";
 
 /**
  * Motifs d'arrêt des relances (`relancesMotif`) : la seule liste de référence. Colonne texte libre,
