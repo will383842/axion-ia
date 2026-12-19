@@ -191,6 +191,11 @@
   .p27 .faq .plus-b {
     display: none;
   }
+  /* Tout est visible : la case n'a plus d'objet. Retirée de l'arbre d'accessibilité et de l'ordre de tabulation
+     (sinon : case invisible qui prend le focus, sans nom, axe « label » critique). */
+  .p27 .plus-c {
+    display: none;
+  }
 }
 @media (max-width: 767px) {
   .p27 .plus-c:not(:checked) ~ details:nth-of-type(n + 4) {

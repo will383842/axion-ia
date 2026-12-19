@@ -151,6 +151,8 @@ const NUIT_ORDINATEUR = "/refonte/pages/accueil/visuels/dir-a/nuit-d.svg";
 
 export function CorpsTarifs2027() {
   const autres = Math.max(0, FAQ.length - 3);
+  const libellePlus =
+    autres === 1 ? "Voir l’autre question" : `Voir les ${autres} autres questions`;
   return (
     <CadrePage2027 cle={CLE_PAGE}>
       <FeuillePage2027 cle={CLE_PAGE} />
@@ -249,7 +251,9 @@ export function CorpsTarifs2027() {
           </div>
           <div className="b12-l">
             <div className="qs" id="faq-tarifs">
-              <input type="checkbox" id="faq-plus" className="plus-c" />
+              {autres > 0 ? (
+                <input type="checkbox" id="faq-plus" className="plus-c" aria-label={libellePlus} />
+              ) : null}
               {FAQ.map((x) => (
                 <details key={x.q} name="faq">
                   <summary>
@@ -262,7 +266,7 @@ export function CorpsTarifs2027() {
               ))}
               {autres > 0 ? (
                 <label htmlFor="faq-plus" className="plus-b">
-                  {autres === 1 ? "Voir l’autre question" : `Voir les ${autres} autres questions`}
+                  {libellePlus}
                 </label>
               ) : null}
             </div>
