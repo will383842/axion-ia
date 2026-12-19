@@ -27,7 +27,6 @@ vi.mock("@/server/rgpd/ecarter-au-lieu-d-effacer", () => ({
 }));
 vi.mock("@/features/apporteurs-reseau/donnees", () => ({ lireDossierParLien: m.dossier }));
 
-import { readFileSync } from "node:fs";
 import { GET } from "../export/route";
 import { libelleDemandeMasquee } from "../textes";
 import { lireAccesDemandesContact } from "@/server/equipe/demandes/acces-collaborateur";
@@ -83,10 +82,10 @@ describe("masque de l'offre : page (lireAccesDemandesContact)", () => {
       message: null,
       entreprise: null,
       masquee: true,
-      ville: "Lyon",
+      ville: null, // texte libre du client : ni affichée ni exportée avant la prise
     });
     const json = JSON.stringify(r);
-    for (const v of [...NOMINATIF, SIRET]) expect(json).not.toContain(v);
+    for (const v of [...NOMINATIF, SIRET, "Lyon"]) expect(json).not.toContain(v);
   });
   it("après la prise : les données sont visibles", async () => {
     m.demandes.findMany.mockResolvedValue([ligne({ rappelPersonneIssue: "acceptee" })]);
@@ -98,6 +97,7 @@ describe("masque de l'offre : page (lireAccesDemandesContact)", () => {
       message: "Mon message prive",
       entreprise: "Boulangerie Martin",
       masquee: false,
+      ville: "Lyon",
     });
   });
   it("hors régime : parcours habituel, données visibles", async () => {
@@ -115,7 +115,7 @@ describe("masque de l'offre : export JSON (route)", () => {
     const res = await appel();
     expect(res.status).toBe(200);
     const corps = await res.text();
-    for (const v of [...NOMINATIF, SIRET]) expect(corps).not.toContain(v);
+    for (const v of [...NOMINATIF, SIRET, "Lyon"]) expect(corps).not.toContain(v);
   });
   it("après la prise : le corps contient les données", async () => {
     m.demandes.findMany.mockResolvedValue([ligne({ rappelPersonneIssue: "acceptee" })]);
@@ -125,14 +125,15 @@ describe("masque de l'offre : export JSON (route)", () => {
   });
 });
 
-describe("masque de l'offre : libellé affiché et export", () => {
-  it("libellé : numéro d'ordre, ville seulement si disponible", () => {
-    expect(libelleDemandeMasquee(1, "Lyon")).toBe("Demande n° 1 · Lyon");
-    expect(libelleDemandeMasquee(2, null)).toBe("Demande n° 2");
-  });
-  it("la page affiche ce libellé pour une demande masquée", () => {
-    const src = readFileSync(new URL("../page.tsx", import.meta.url), "utf8");
-    expect(src).toContain("d.masquee ? <li>{libelleDemandeMasquee(i + 1, d.ville)}</li>");
+describe("masque de l'offre : libellé et export", () => {
+  it("libellé : « Demande reçue le JJ/MM à H h MM », heure de Paris, aucun numéro", () => {
+    expect(libelleDemandeMasquee(new Date("2026-12-01T10:00:00Z"))).toBe(
+      "Demande reçue le 01/12 à 11 h 00",
+    );
+    // Heure d'été : UTC+2.
+    expect(libelleDemandeMasquee(new Date("2026-07-01T07:05:00Z"))).toBe(
+      "Demande reçue le 01/07 à 9 h 05",
+    );
   });
   it("export avant la prise : entreprise null ; après la prise : nom de l'entreprise", async () => {
     const appel = () =>

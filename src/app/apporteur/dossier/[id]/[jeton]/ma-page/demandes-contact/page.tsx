@@ -93,19 +93,25 @@ export default async function DemandesContactPage({
               key={`${i}-${d.recueLe}`}
               className="bg-paper border-border rounded-2xl border p-4 text-[17px]"
             >
-              <p className="font-bold">
-                {T.recueLe} {jour(d.recueLe)}
-              </p>
+              {d.masquee ? (
+                // Avant la prise : un titre, la date et l'heure de Paris, rien d'autre (ni numéro ni ville).
+                <p className="font-bold">{libelleDemandeMasquee(new Date(d.recueLe))}</p>
+              ) : (
+                <p className="font-bold">
+                  {T.recueLe} {jour(d.recueLe)}
+                </p>
+              )}
               {d.avecCoordonnees ? (
-                <ul className="mt-1 space-y-1">
-                  {d.masquee ? <li>{libelleDemandeMasquee(i + 1, d.ville)}</li> : null}
-                  {d.entreprise ? <li>{d.entreprise}</li> : null}
-                  {d.contact ? <li>{d.contact}</li> : null}
-                  {d.telephone ? <li>{d.telephone}</li> : null}
-                  {d.email ? <li>{d.email}</li> : null}
-                  {d.ville && !d.masquee ? <li>{d.ville}</li> : null}
-                  {d.message ? <li>{d.message}</li> : null}
-                </ul>
+                d.masquee ? null : (
+                  <ul className="mt-1 space-y-1">
+                    {d.entreprise ? <li>{d.entreprise}</li> : null}
+                    {d.contact ? <li>{d.contact}</li> : null}
+                    {d.telephone ? <li>{d.telephone}</li> : null}
+                    {d.email ? <li>{d.email}</li> : null}
+                    {d.ville ? <li>{d.ville}</li> : null}
+                    {d.message ? <li>{d.message}</li> : null}
+                  </ul>
+                )
               ) : (
                 <p className="mt-1">{T.sansCoordonnees}</p>
               )}

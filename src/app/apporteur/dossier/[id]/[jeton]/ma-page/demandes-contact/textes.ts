@@ -1,5 +1,7 @@
 // « Ma page » · demandes de contact : textes de l'écran du droit d'accès. Aucune formule de contrôle de
 // l'apporteur n'apparaît ici ; « Axion-IA.com » toujours en entier.
+import { dateHeureParis } from "@/lib/email/etat-livraison";
+
 export const TEXTES_ACCES_DEMANDES = {
   titre: "Mes demandes de contact",
   intro:
@@ -28,7 +30,10 @@ export const TEXTES_ACCES_DEMANDES = {
   retour: "Retour à Ma page",
 } as const;
 
-/** Demande dont l'offre n'est pas prise : « Demande n° 1 · ville » (ville seulement si déjà disponible). */
-export function libelleDemandeMasquee(numero: number, ville: string | null): string {
-  return ville ? `Demande n° ${numero} · ${ville}` : `Demande n° ${numero}`;
+/**
+ * Demande dont l'offre n'est pas prise : « Demande reçue le 01/12 à 11 h 00 » (heure de Paris).
+ * Aucun numéro d'ordre (il glisse à chaque nouvelle demande), aucune ville (texte libre du client).
+ */
+export function libelleDemandeMasquee(recueLe: Date): string {
+  return `Demande reçue ${dateHeureParis(recueLe)}`;
 }
