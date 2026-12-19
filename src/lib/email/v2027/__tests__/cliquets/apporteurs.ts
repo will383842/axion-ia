@@ -22,7 +22,8 @@ export const CLIQUET_APPORTEURS: CliquetFamille = {
     opposition: [],
     budgetLiens: [],
     // objet de plus de 60 caractères (texte du gabarit, inchangé par la refonte visuelle)
-    objetTrop60: ["apporteur-apres-echange"],
+    // + deux gabarits dormants de la règle « appel réel » (lot S3, arrivés par main le 2026-12-19) : objet écrit dans `demande-appel.tsx`.
+    objetTrop60: ["apporteur-apres-echange", "demande-appel-offre", "demande-appel-reservee"],
     objetDiagnosticIA: [],
   },
 };

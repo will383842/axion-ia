@@ -9,9 +9,8 @@
 //
 // ## Ce qu'elle garantit
 //
-// - CONSOLE SEULEMENT : session exigée, droits lus dans le SSOT (`gardePage`, comme toute page de la
-//   console), `noindex`, `no-store` (dynamique). Même périmètre que l'aperçu d'un gabarit, qui montre
-//   les mêmes rendus.
+// - ADMINISTRATEURS SEULEMENT : session exigée (`gardePage`), puis `peutVoirPlancheEmails2027`
+//   (super_admin, admin), droits lus dans le SSOT ; `noindex`, `no-store` (dynamique).
 // - Données fictives (`.invalid`), et malgré cela chaque rendu passe par `masquerSecretsEmail` (aucun lien
 //   personnel lisible) puis `rendreLiensOuvrables` (aucun lien à jeton ne peut être consommé d'ici).
 // - COMPOSANT SERVEUR, ZÉRO JavaScript client : chaque e-mail se lit dans `LecteurEmail` (cadre isolé,
@@ -29,7 +28,8 @@ import { masquerSecretsEmail } from "@/lib/email/masquer-secrets";
 import { EMAIL_TEMPLATE_NAMES, renderEmailTemplate } from "@/lib/email/templates";
 import { famille2027 } from "@/lib/email/v2027/familles";
 import { FAMILLES_EMAIL_2027, type FamilleEmail2027 } from "@/lib/email/v2027/interrupteur";
-import { gardePage } from "@/server/auth/garde-page";
+import { gardePage, LIBELLE_ROLE } from "@/server/auth/garde-page";
+import { peutVoirPlancheEmails2027 } from "@/server/auth/habilitations";
 import { PAYLOAD_EXEMPLE } from "@/server/email/apercu/payloads-exemple";
 
 export const dynamic = "force-dynamic";
@@ -89,6 +89,17 @@ export default async function PlancheEmails2027Page({
     return (
       <AdminPageShell width="wide">
         <AdminPageHeader title="Planche des e-mails 2027" description={acces.motif} />
+      </AdminPageShell>
+    );
+  }
+  // Administrateurs seulement (lot E0) : la règle vit dans le SSOT, pas dans la page.
+  if (!peutVoirPlancheEmails2027(acces.role)) {
+    return (
+      <AdminPageShell width="wide">
+        <AdminPageHeader
+          title="Planche des e-mails 2027"
+          description={`Cette planche est réservée aux administrateurs ; votre rôle (${LIBELLE_ROLE[acces.role]}) ne l'ouvre pas.`}
+        />
       </AdminPageShell>
     );
   }

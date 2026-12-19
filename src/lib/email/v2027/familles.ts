@@ -201,6 +201,10 @@ const PAR_MOTIF: ReadonlyArray<readonly [RegExp, FamilleEmail2027]> = [
   [/^questionnaire-avant-audit-(relance|confirmation)$/, "rendez-vous"],
   [/^facture-pieces-remboursement-/, "facturation"],
   [/^opco-suivi-/, "facturation"],
+  // Règle « appel réel » (lot S3, `demande-appel-noms.ts`, dormants) : C2 s'adresse au client, comme
+  // `garde-client-*` ; A1 à A10 aux apporteurs, comme `garde-collaborateur-*`.
+  [/^demande-appel-client-/, "transactionnel"],
+  [/^demande-appel-/, "apporteurs"],
 ];
 
 /**
