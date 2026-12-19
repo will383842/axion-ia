@@ -71,6 +71,14 @@ import { envoyerConfirmationVirement, jobIdVirementFait, type ResultatEnvoi } fr
 import { envoyerEmailArgent, signalerSiNonParti } from "./envoi-argent";
 import { etatVigilance, euros } from "./regles";
 import { horsLitige, litigeDisponible } from "./litige";
+import {
+  etatExamenDansTransaction,
+  etatExamenPresentations,
+  examenDisponible,
+  filtreHorsExamen,
+  MESSAGE_VERSEMENT_EN_ATTENTE,
+  verrouillerDemandes,
+} from "./examen-commission";
 import { paiementIntegralLe } from "./paiement-integral";
 import { facturesClientDesLignes } from "./prime-challenge";
 import {
@@ -173,7 +181,12 @@ async function scinderReprise(s: {
 }
 
 /** Lignes à facturer : commissions dues pas encore facturées + reprises pas encore imputées. */
-function lireAFacturer(db: Db, apporteurId: string, hors: Record<string, unknown> = {}) {
+function lireAFacturer(
+  db: Db,
+  apporteurId: string,
+  hors: Record<string, unknown> = {},
+  exclus: Iterable<string> = [],
+) {
   return db.commissionApporteur.findMany({
     where: {
       apporteurId,
@@ -181,12 +194,13 @@ function lireAFacturer(db: Db, apporteurId: string, hors: Record<string, unknown
       montantCents: { not: null },
       // Une commission suspendue (contestation écrite du client, art. 4.2 bis) n'est pas facturée.
       OR: [
-        { statut: "due", ...hors },
+        { statut: "due", ...hors, ...filtreHorsExamen(exclus) },
         { statut: "reprise", releveMois: null },
       ],
     },
     select: {
       id: true,
+      presentationId: true,
       factureId: true,
       activite: true,
       statut: true,
@@ -279,7 +293,13 @@ export async function facturerApporteur(
   // Règle du 25/11 : la commission est due dès le paiement intégral du client, même si la
   // prestation n'est pas livrée. Aucune condition « réalisée » (la colonne n'est plus lue).
   const hors = await horsLitige();
-  let avant = await lireAFacturer(prisma, apporteurId, hors);
+  // Examen de l'appel d'origine : un appel non retenu n'est pas facturé ; un appel en examen l'est
+  // (seul le virement attend), sauf quand la facture solde des lignes par compensation (plus bas).
+  const examen = await examenDisponible();
+  const etat = examen ? await etatExamenPresentations(prisma) : null;
+  const nonRetenues = [...(etat?.nonRetenues ?? [])];
+  let exclus = nonRetenues;
+  let avant = await lireAFacturer(prisma, apporteurId, hors, exclus);
   let dues = avant.filter((c) => c.statut === "due");
   if (dues.length === 0) return { ok: false, message: "Aucune commission due à facturer." };
   // Une prime de challenge n'a pas de facture client : son échéance part de l'émission (art. 5.3).
@@ -318,6 +338,29 @@ export async function facturerApporteur(
     };
   });
   let compensation = false;
+  // Une compensation passe des lignes en `versee` (rien à virer) : c'est un versement. Une ligne dont
+  // l'appel est en examen n'y entre pas ; elle attend, sans facture, la fin de l'examen.
+  const estEnExamen = (c: { presentationId: string | null }) =>
+    c.presentationId !== null && !!etat?.enExamen.has(c.presentationId);
+  if (
+    etat &&
+    dues.some(estEnExamen) &&
+    compensationDeclenchee(
+      regimeEmission,
+      dues.map((d) => d.montantCents ?? 0),
+      reprisesAvecRegime,
+    )
+  ) {
+    exclus = [...nonRetenues, ...etat.enExamen];
+    dues = dues.filter((c) => !estEnExamen(c));
+    if (dues.length === 0) {
+      return {
+        ok: false,
+        message:
+          "Aucune commission due à facturer : les commissions restantes attendent l'examen d'un appel.",
+      };
+    }
+  }
   if (
     compensationDeclenchee(
       regimeEmission,
@@ -352,7 +395,9 @@ export async function facturerApporteur(
       ...plan.imputees,
       ...(plan.scinder ? [plan.scinder.id] : []),
     ]);
-    avant = (await lireAFacturer(prisma, apporteurId, hors)).filter((c) => garder.has(c.id));
+    avant = (await lireAFacturer(prisma, apporteurId, hors, exclus)).filter((c) =>
+      garder.has(c.id),
+    );
     dues = avant.filter((c) => c.statut === "due");
     if (dues.length === 0) return { ok: false, message: "Aucune commission due à facturer." };
     compensation = true;
@@ -505,9 +550,22 @@ export async function facturerApporteur(
       async (tx) => {
         // Numéros contrôlés SOUS VERROU dans la transaction qui les écrit (jamais deux fois le même).
         await verrouillerSerieAutofacture(tx, numeros);
+        // Examen : verrou partagé des demandes concernées, PUIS relecture. Une décision qui ouvre un
+        // examen attend ce verrou, ou est déjà visible ici : la ligne n'est alors plus celle lue plus haut.
+        let exclusTx: string[] = [];
+        if (examen) {
+          await verrouillerDemandes(
+            tx,
+            avant.flatMap((c) => (c.presentationId ? [c.presentationId] : [])),
+          );
+          const e = await etatExamenDansTransaction(tx);
+          exclusTx = compensation ? [...e.nonRetenues, ...e.enExamen] : [...e.nonRetenues];
+        }
         // Seules les lignes retenues plus haut (une compensation n'impute pas tout) ; une ligne
         // apparue entre-temps attend le passage suivant.
-        const lues = (await lireAFacturer(tx, apporteurId, hors)).filter((c) => idsAvant.has(c.id));
+        const lues = (await lireAFacturer(tx, apporteurId, hors, exclusTx)).filter((c) =>
+          idsAvant.has(c.id),
+        );
         const memes =
           lues.length === avant.length &&
           lues.every((c, i) => c.id === avant[i]!.id && c.montantCents === avant[i]!.montantCents);
@@ -532,6 +590,7 @@ export async function facturerApporteur(
               autofactureNumero: null,
               montantCents: c.montantCents,
               ...hors,
+              ...filtreHorsExamen(exclusTx),
             },
             data: compense ? { ...commun, statut: "versee", ...solde } : commun,
           });
@@ -949,6 +1008,10 @@ export async function facturerCommissionsDues(
   maintenant: Date = new Date(),
 ): Promise<BilanFacturation> {
   const bilan: BilanFacturation = { autofactures: 0, commissions: 0, ecartees: 0, erreurs: 0 };
+  // Un appel non retenu n'est pas facturé : son apporteur n'est pas parcouru pour lui.
+  const nonRetenues = (await examenDisponible())
+    ? (await etatExamenPresentations(prisma)).nonRetenues
+    : [];
   const g = await prisma.commissionApporteur.groupBy({
     by: ["apporteurId"],
     where: {
@@ -956,6 +1019,7 @@ export async function facturerCommissionsDues(
       autofactureNumero: null,
       montantCents: { not: null },
       ...(await horsLitige()),
+      ...filtreHorsExamen(nonRetenues),
     },
   });
   for (const x of g) {
@@ -1058,6 +1122,12 @@ export async function marquerVerse(
   const compte = trancherCompte(comptes, compteSaisi, changementIbanActif());
   if (!compte.ok) return compte;
 
+  // Examen de l'appel d'origine : ni versées (en examen), ni facturées ni versées (non retenues).
+  const examen = await examenDisponible();
+  const etat = examen ? await etatExamenPresentations(prisma) : null;
+  const nonRetenues = [...(etat?.nonRetenues ?? [])];
+  const retenues = etat ? [...etat.nonRetenues, ...etat.enExamen] : [];
+
   if (!numero) {
     const sansPiece = await prisma.commissionApporteur.count({
       where: {
@@ -1066,6 +1136,7 @@ export async function marquerVerse(
         autofactureNumero: null,
         montantCents: { not: null },
         ...(await horsLitige()),
+        ...filtreHorsExamen(nonRetenues),
       },
     });
     if (sansPiece > 0) {
@@ -1080,19 +1151,20 @@ export async function marquerVerse(
   // Seules les lignes SUSPENDUES (contestation écrite, art. 4.2 bis) restent à verser plus tard :
   // les autres lignes de l'autofacture sont versées (art. 5.4).
   const hors = await horsLitige();
-  const lireAVerser = (db: Db) =>
+  const lireAVerser = (db: Db, exclus: readonly string[]) =>
     db.commissionApporteur.findMany({
       where: {
         apporteurId,
         montantCents: { not: null },
         autofactureNumero: numero ? numero : { not: null },
         OR: [
-          { statut: "due", ...hors },
+          { statut: "due", ...hors, ...filtreHorsExamen(exclus) },
           { statut: "reprise", verseeAt: null },
         ],
       },
       select: {
         id: true,
+        presentationId: true,
         statut: true,
         montantCents: true,
         autofactureNumero: true,
@@ -1101,7 +1173,7 @@ export async function marquerVerse(
       orderBy: { creeAt: "asc" },
     });
 
-  const avant = await lireAVerser(prisma);
+  const avant = await lireAVerser(prisma, retenues);
   const dues = avant.filter((c) => c.statut === "due");
   if (dues.length === 0) {
     const suspendues = (await litigeDisponible())
@@ -1114,17 +1186,30 @@ export async function marquerVerse(
           },
         })
       : 0;
+    const enAttente =
+      suspendues === 0 && etat && etat.enExamen.size > 0
+        ? await prisma.commissionApporteur.count({
+            where: {
+              apporteurId,
+              statut: "due",
+              autofactureNumero: numero ? numero : { not: null },
+              presentationId: { in: [...etat.enExamen] },
+            },
+          })
+        : 0;
     return {
       ok: false,
       message:
         suspendues > 0
           ? "Commission suspendue (contestation écrite du client, art. 4.2 bis) : levez d'abord la suspension avant de confirmer ce virement."
-          : "Aucun virement à confirmer.",
+          : enAttente > 0
+            ? MESSAGE_VERSEMENT_EN_ATTENTE
+            : "Aucun virement à confirmer.",
     };
   }
   // TVA comprise pour un apporteur assujetti, calculée pièce par pièce comme sur les PDF ; une
   // autofacture dont des lignes sont suspendues est versée PAR COMPLÉMENT (`aVirerPartielCents`).
-  const suspendues = await suspenduesParNumero(apporteurId, numero);
+  const suspendues = await suspenduesParNumero(apporteurId, numero, retenues);
   const parFacture = new Map<string, typeof avant>();
   for (const c of avant) {
     const k = c.autofactureNumero ?? "";
@@ -1240,14 +1325,29 @@ export async function marquerVerse(
         if ((await demandesQuiGelent([apporteurId], new Date(), tx)).has(apporteurId)) {
           throw new GelPendantVersement();
         }
-        const lues = await lireAVerser(tx);
+        // Examen : verrou partagé des demandes concernées, PUIS relecture (cf. facturerApporteur).
+        let retenuesTx: string[] = [];
+        if (examen) {
+          await verrouillerDemandes(
+            tx,
+            avant.flatMap((c) => (c.presentationId ? [c.presentationId] : [])),
+          );
+          const e = await etatExamenDansTransaction(tx);
+          retenuesTx = [...e.nonRetenues, ...e.enExamen];
+        }
+        const lues = await lireAVerser(tx, retenuesTx);
         const memes =
           lues.length === avant.length &&
           lues.every((c, i) => c.id === avant[i]!.id && c.montantCents === avant[i]!.montantCents);
         if (!memes)
           throw new Error("Les commissions ont changé pendant la confirmation : recommence.");
         const v = await tx.commissionApporteur.updateMany({
-          where: { id: { in: dues.map((c) => c.id) }, statut: "due" },
+          where: {
+            id: { in: dues.map((c) => c.id) },
+            statut: "due",
+            ...hors,
+            ...filtreHorsExamen(retenuesTx),
+          },
           data: { statut: "versee", verseeAt: maintenant },
         });
         const r = await tx.commissionApporteur.updateMany({
@@ -1336,6 +1436,7 @@ export interface VirementAFaire {
 async function suspenduesParNumero(
   apporteurId?: string,
   numero?: string,
+  enAttente: readonly string[] = [],
 ): Promise<Map<string, number[]>> {
   const out = new Map<string, number[]>();
   const avecLitige = await litigeDisponible();
@@ -1347,6 +1448,10 @@ async function suspenduesParNumero(
       OR: [
         { statut: "retenue" },
         ...(avecLitige ? [{ statut: "due" as const, litigeDepuis: { not: null } }] : []),
+        // Appel d'origine en examen ou non retenu : la ligne est facturée mais pas versée.
+        ...(enAttente.length > 0
+          ? [{ statut: "due" as const, presentationId: { in: [...enAttente] } }]
+          : []),
       ],
     },
     select: { autofactureNumero: true, montantCents: true },
@@ -1362,12 +1467,15 @@ async function suspenduesParNumero(
 export async function lireVirementsAFaire(): Promise<VirementAFaire[]> {
   // Une ligne suspendue (contestation écrite, art. 4.2 bis) n'est pas à virer tant qu'elle l'est.
   const hors = await horsLitige();
+  // Appel d'origine en examen ou non retenu : la ligne n'est pas à virer (virement partiel).
+  const etatExamen = (await examenDisponible()) ? await etatExamenPresentations(prisma) : null;
+  const retenues = etatExamen ? [...etatExamen.nonRetenues, ...etatExamen.enExamen] : [];
   const lignes = await prisma.commissionApporteur.findMany({
     where: {
       autofactureNumero: { not: null },
       montantCents: { not: null },
       OR: [
-        { statut: "due", ...hors },
+        { statut: "due", ...hors, ...filtreHorsExamen(retenues) },
         { statut: "reprise", verseeAt: null },
       ],
     },
@@ -1408,7 +1516,7 @@ export async function lireVirementsAFaire(): Promise<VirementAFaire[]> {
       cur.lignes += 1;
     }
   }
-  const suspendues = await suspenduesParNumero();
+  const suspendues = await suspenduesParNumero(undefined, undefined, retenues);
   // Le régime de chaque PIÈCE (figé) ; sans pièce lue, celui de la fiche (comportement d'avant).
   const regimes = await regimesDesPieces(
     lignes.flatMap((l) => [l.autofactureNumero, l.avoirNumero]).filter((n): n is string => !!n),
