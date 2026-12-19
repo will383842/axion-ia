@@ -157,6 +157,12 @@ describe("appel du cœur E10a", () => {
     await affecterDeForceAction(initial, formulaire({ confirmeMemeEntreprise: "oui" }));
     expect(h.affecterDeForce.mock.calls[1]![0]).toMatchObject({ confirmeMemeEntreprise: true });
   });
+  it("la confirmation « option d'un autre » : transmise seulement si le champ vaut « oui »", async () => {
+    await affecterDeForceAction(initial, formulaire());
+    expect(h.affecterDeForce.mock.calls[0]![0]).toMatchObject({ confirmeAutreOption: false });
+    await affecterDeForceAction(initial, formulaire({ confirmeAutreOption: "oui" }));
+    expect(h.affecterDeForce.mock.calls[1]![0]).toMatchObject({ confirmeAutreOption: true });
+  });
   it("le code du refus remonte au formulaire", async () => {
     h.affecterDeForce.mockResolvedValue({
       ok: false,
@@ -182,5 +188,14 @@ describe("appel du cœur E10a", () => {
     const r = await affecterDeForceAction(initial, formulaire());
     expect(r.etat).toBe("erreur");
     expect(h.capture).toHaveBeenCalled();
+  });
+  it("journal d'activité en échec : message neutre, aucun détail de l'erreur, aucune page rafraîchie", async () => {
+    h.affecterDeForce.mockRejectedValue(new Error('insert into "activity_logs" a échoué'));
+    const r = await affecterDeForceAction(initial, formulaire());
+    expect(r).toEqual({
+      etat: "erreur",
+      message: "L'attribution a échoué. Réessayez dans un instant.",
+    });
+    expect(JSON.stringify(r)).not.toContain("activity_logs");
   });
 });
