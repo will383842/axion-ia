@@ -1,10 +1,11 @@
 /**
  * Masque UNIQUE des coordonnées du client d'une demande : l'espace de la personne et l'export (art. 15) l'appellent tous les
- * deux, pour qu'aucun des deux ne dérive. Module pur, sans base ni horloge.
+ * deux, pour qu'aucun des deux ne dérive. Module pur, sans base ni horloge : l'heure de lecture est un paramètre obligatoire, jamais lue ici.
  *
  *  · régime vide (ligne ancienne) : jamais masqué, parcours habituel ;
  *  · `garde_v3` : masqué tant que l'issue n'est pas `acceptee` ;
- *  · `appel_v4` : masqué tant que l'appel n'est pas prouvé pris (`appelPrisAt` posé) ou si l'équipe a repris la demande ;
+ *  · `appel_v4` : visible SEULEMENT si `appelPrisAt` est posé, `repriseAt` vide, ET (`appelContactId` posé OU `maintenant`
+ *    strictement avant `appelJusquAt`). Exactement à l'heure = échu ; heure limite absente sans contact = masqué ;
  *  · tout AUTRE régime (inconnu de cette version) : TOUJOURS masqué. Une version plus ancienne ne sait pas ce qu'une valeur
  *    nouvelle autorise : elle ne montre rien.
  * Valeurs recopiées (pas d'import du dépôt de la garde) : cf. `garde-repository.ts`.
@@ -16,15 +17,22 @@ export const ISSUE_OFFRE_ACCEPTEE_LECTURE = "acceptee";
 export interface PreuveAppel {
   appelPrisAt?: Date | null;
   repriseAt?: Date | null;
+  appelJusquAt?: Date | null;
+  appelContactId?: string | null;
 }
 
 export function coordonneesMasquees(
   regime: string | null | undefined,
   issue: string | null | undefined,
-  appel: PreuveAppel = {},
+  appel: PreuveAppel,
+  maintenant: Date,
 ): boolean {
   if (regime === null || regime === undefined || regime === "") return false;
   if (regime === REGIME_OFFRE_LECTURE) return issue !== ISSUE_OFFRE_ACCEPTEE_LECTURE;
-  if (regime === REGIME_APPEL_LECTURE) return !(appel.appelPrisAt && !appel.repriseAt);
+  if (regime === REGIME_APPEL_LECTURE) {
+    if (!appel.appelPrisAt || appel.repriseAt) return true;
+    if (appel.appelContactId) return false;
+    return !(appel.appelJusquAt && maintenant.getTime() < appel.appelJusquAt.getTime());
+  }
   return true;
 }

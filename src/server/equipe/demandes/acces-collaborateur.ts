@@ -79,6 +79,8 @@ export async function lireAccesDemandesContact(
       regime: true,
       repriseAt: true,
       appelPrisAt: true,
+      appelJusquAt: true,
+      appelContactId: true,
       secondEssaiAt: true,
       secondEssaiIssue: true,
     },
@@ -103,10 +105,17 @@ export async function lireAccesDemandesContact(
     const s = avecCoordonnees ? parId.get(l.submissionId) : undefined;
     const d = (s?.details ?? {}) as Record<string, unknown>;
     // Même masque que l'espace : un régime non prouvé pris, ou inconnu, ne livre aucune coordonnée du client (nom, entreprise, e-mail, téléphone, message).
-    const masque = coordonneesMasquees(l.regime, l.rappelPersonneIssue, {
-      appelPrisAt: l.appelPrisAt,
-      repriseAt: l.repriseAt,
-    });
+    const masque = coordonneesMasquees(
+      l.regime,
+      l.rappelPersonneIssue,
+      {
+        appelPrisAt: l.appelPrisAt,
+        repriseAt: l.repriseAt,
+        appelJusquAt: l.appelJusquAt,
+        appelContactId: l.appelContactId,
+      },
+      maintenant,
+    );
     return {
       recueLe: l.creeAt.toISOString(),
       avecCoordonnees,

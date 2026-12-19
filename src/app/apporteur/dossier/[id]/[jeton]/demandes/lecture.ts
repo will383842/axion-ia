@@ -94,6 +94,7 @@ export async function lireDemandesPourEspace(
       rappelPersonneIssue: true,
       appelPrisAt: true,
       appelJusquAt: true,
+      appelContactId: true,
       appelEtat: true,
       gardeJusquAt: true,
     },
@@ -117,11 +118,14 @@ export async function lireDemandesPourEspace(
   const parSubmission = new Map(submissions.map((s) => [s.id, s]));
 
   // E-mail #7 rebondi pendant une fenêtre encore ouverte : le tour d'Axion-IA.com a déjà commencé.
+  // Même lecture que la file et la pastille pour une offre `appel_v4` ouverte (`gardeJusquAt` à venir).
   const ouvertes = avec.filter(
     (l) =>
-      l.fenetreRappelFinAt !== null &&
-      l.fenetreRappelFinAt.getTime() > maintenant.getTime() &&
-      l.repriseAt === null,
+      l.repriseAt === null &&
+      ((l.fenetreRappelFinAt !== null && l.fenetreRappelFinAt.getTime() > maintenant.getTime()) ||
+        (l.regime === "appel_v4" &&
+          l.gardeJusquAt !== null &&
+          l.gardeJusquAt.getTime() > maintenant.getTime())),
   );
   let nonRemis = new Set<string>();
   if (ouvertes.length > 0) {
@@ -172,10 +176,17 @@ export async function lireDemandesPourEspace(
     const avecCoordonnees = l.informe === "avec_coordonnees";
     const s = avecCoordonnees ? parSubmission.get(l.submissionId) : undefined;
     const d = (s?.details ?? {}) as Record<string, unknown>;
-    const masque = coordonneesMasquees(l.regime, l.rappelPersonneIssue, {
-      appelPrisAt: l.appelPrisAt,
-      repriseAt: l.repriseAt,
-    });
+    const masque = coordonneesMasquees(
+      l.regime,
+      l.rappelPersonneIssue,
+      {
+        appelPrisAt: l.appelPrisAt,
+        repriseAt: l.repriseAt,
+        appelJusquAt: l.appelJusquAt,
+        appelContactId: l.appelContactId,
+      },
+      maintenant,
+    );
     return {
       id: l.id,
       creeAt: l.creeAt,
@@ -209,7 +220,7 @@ export async function lireDemandesPourEspace(
       contactNom: masque || !s ? null : chaine(decryptPii(s.contactName)),
       telephone: masque || !s?.contactPhone ? null : chaine(decryptPii(s.contactPhone)),
       email: masque || !s ? null : chaine(decryptPii(s.contactEmail)),
-      ville: chaine(d.ville),
+      ville: masque ? null : chaine(d.ville),
       message: masque ? null : chaine(d.message),
       rappelSouhaite: avecCoordonnees ? l.rappelSouhaite : false,
       essaiAt: essais.get(l.id) ?? null,
