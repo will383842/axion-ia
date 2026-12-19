@@ -1,7 +1,9 @@
 # F135 · Corriger un article au lieu de le réécrire
 
 ## 1. Décision
+
 **Recommandation : C en deux lots. Cette PR = lot 1 = A (correction ciblée par IA) + version d'avant conservée et restaurable.** B (correction à la main) = lot 2, une autre PR.
+
 - Cause confirmée : `genererArticle` (content-gen-worker.ts l.1549) ne transmet que l'ancien titre, l'ancien metaTitle et la consigne. L'ancien `bodyHtml` ne part jamais au modèle.
 - Tous les contrôles (doctrine, vérification des faits, plagiat, barrières, porte) sont déjà en aval de `output`. Remplacer `generator.generate` par une correction les rejoue donc tous, sans nouvelle porte d'entrée.
 - B demande un éditeur, une nouvelle entrée de job et un enfilage : plus gros, et inutile pour réparer le défaut constaté.
@@ -9,7 +11,9 @@
 - Types corrigés dans ce lot : `blog_from_title`, `blog_from_keywords`, `blog_article` (même formule de note). Les autres types gardent la réécriture actuelle, mais leur version d'avant est conservée. `blog_from_rss` et `comparison` ont des paramètres de note différents : lot suivant.
 
 ## 2. Fichiers à créer
+
 **`src/server/content-gen/correction/correction-ciblee.ts`** (pur, sans IO)
+
 - `sortieCorrigeable(contentType, prev): boolean` : type de la liste ET `title` + `bodyHtml` non vides.
 - `promptCorrection({ consigne, prev, refuses? }): { systemPrompt, userPrompt }`
 - `lireReponseCorrection(raw): ReponseCorrection | null` (via `parseLlmJsonSafe` + Zod) : `{ remplacements: {cherche, remplace}[], champs: {title?, metaTitle?, metaDescription?, directAnswer?, keyTakeaway?, faq?}, sourcesARetirer: string[], nonTraites: string[] }`
@@ -18,10 +22,12 @@
 - `avecVersions(nouvelle, prev, colonnes, { ajouter: boolean })` : pose `versionsPrecedentes`.
 
 **`src/server/content-gen/correction/corriger-article.ts`** (IO par ports)
+
 - `corrigerArticle(entree, { generer, checkDoctrine }): Promise<GeneratorOutput>`
 - `class CorrectionImpossibleError extends Error`, avec `this.name` fixé.
 
 ## 3. Fichiers à modifier
+
 1. **`generators/types.ts`** : champs optionnels `versionsPrecedentes?`, `sourcesRetirees?: string[]`, `correctionHumaine?: { pointsNonTraites: string[]; appliques: number }`.
 2. **`queue/workers/content-gen-worker.ts`**
    - `genererArticle` : après `leverSiAnnule`, si `consigneEstDemandeHumaine(improvementFeedback) && sortieCorrigeable(contentType, prevOutput)`, appeler `corrigerArticle` ; sinon `generator.generate` avec des arguments inchangés. Envelopper les DEUX résultats par `avecVersions` (`ajouter` = demande humaine ; sinon simple héritage).
@@ -34,6 +40,7 @@
 6. **`…/review-queue/[id]/page.tsx` et `_v2/ReviewDetailV2.tsx`** : encadré « Points non traités » ; « Version d'avant » (date, note, texte) avec bouton Restaurer, via `FormulaireAvecRefus`. Exclure `versionsPrecedentes` du JSON brut affiché (l.205).
 
 ## 4. Règles de la correction
+
 - Appel : `routerGenerate` via `generateAvecRelance`, `role: "text"`, `blogClaudeRole: "ecriture"`, `responseFormatJson: true` (le prompt doit contenir le mot « json »). Donc mêmes plafonds que la génération.
 - Le prompt reçoit l'ancien HTML tel quel entre délimiteurs. Il exige : seulement les points demandés ; `cherche` recopié mot pour mot ; jamais de « (source : Axion-IA…) » ; aucun chiffre ni URL inventé ; point infaisable → `nonTraites`.
 - `cherche` doit exister exactement UNE fois dans l'original : essai exact, puis espaces / insécables / `&nbsp;` équivalents. Introuvable, ambigu, trop court (< 15 caractères) ou chevauchant : refusé.
@@ -46,6 +53,7 @@
 - `plannedH2Count` ajusté du nombre de H2 ajoutés ou retirés.
 
 ## 5. Invariants
+
 1. **Liste blanche** : la sortie corrigée est construite champ par champ, JAMAIS par `{...prevOutput}`. Sinon les anciennes preuves (marqueur de fact-check, `affirmations`, `sourcesFactCheck`, `barrieresRelecture`, `equipe`, dérogation) couvriraient un texte non vérifié.
 2. `versionsPrecedentes` est porté par l'objet `output`, pas ajouté à `persistedOutput`. Sinon `sauvegarderBrouillon` (plafond Claude atteint en aval) écrase l'ancien texte sans copie.
 3. Une version = `{ enregistreeLe, motif, sortie, qualityScore, seoScore, readabilityScore, plagiarismScore, doctrineCheckPassed }`. `sortie` = ancien JSON complet sans `versionsPrecedentes` ni `judgeIssues`. 5 au plus, sans imbrication.
@@ -56,20 +64,22 @@
 **Restauration** : `requireAdmin` + Zod ; transaction ; fiche `pending` ; job `needs_review` ou `failed`. Écriture conditionnelle sur `startedAt`, `qualityImprovementAttempts` et `updatedAt` lus : 0 ligne = refus lisible. C'est un échange : le texte actuel devient une version, l'ancienne revient avec SES notes et SES preuves. Retirer `derogationReserves` et `judgeIssues`, puis `logActivity`. Ni approbation, ni enfilage.
 
 ## 6. Cas limites
-| Cas | Comportement |
-|---|---|
-| Double clic | `updateMany` sur `pending` existant : un seul envoi |
-| Approbation pendant la correction | refusée par `STATUTS_JOB_EN_REECRITURE` (existant) |
-| Annulation ou relance pendant l'appel | jeton `startedAt` : rien n'est écrit |
-| Job relancé par le balayage | même clé `content-gen-improve-<n>-<job>` ; `judgeIssues` encore là, donc correction rejouée sur l'ANCIEN texte, sans version en double |
-| Rejeu après la fin | `STATUTS_DEJA_SORTI_DE_GENERATION` (existant) |
-| Panne du fournisseur | catch existant : `failed`, ancien texte intact, fiche rendue |
-| JSON illisible, sortie encore tronquée, 0 changement | `CorrectionImpossibleError`, ancien texte intact |
-| Plafond Claude après correction | brouillon sauvé avec ses versions, repris ensuite |
-| 2e demande | part du texte corrigé, ajoute une 2e version ; limite d'essais inchangée |
-| Passe automatique ultérieure | hérite des versions et de `sourcesRetirees` |
+
+| Cas                                                  | Comportement                                                                                                                           |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Double clic                                          | `updateMany` sur `pending` existant : un seul envoi                                                                                    |
+| Approbation pendant la correction                    | refusée par `STATUTS_JOB_EN_REECRITURE` (existant)                                                                                     |
+| Annulation ou relance pendant l'appel                | jeton `startedAt` : rien n'est écrit                                                                                                   |
+| Job relancé par le balayage                          | même clé `content-gen-improve-<n>-<job>` ; `judgeIssues` encore là, donc correction rejouée sur l'ANCIEN texte, sans version en double |
+| Rejeu après la fin                                   | `STATUTS_DEJA_SORTI_DE_GENERATION` (existant)                                                                                          |
+| Panne du fournisseur                                 | catch existant : `failed`, ancien texte intact, fiche rendue                                                                           |
+| JSON illisible, sortie encore tronquée, 0 changement | `CorrectionImpossibleError`, ancien texte intact                                                                                       |
+| Plafond Claude après correction                      | brouillon sauvé avec ses versions, repris ensuite                                                                                      |
+| 2e demande                                           | part du texte corrigé, ajoute une 2e version ; limite d'essais inchangée                                                               |
+| Passe automatique ultérieure                         | hérite des versions et de `sourcesRetirees`                                                                                            |
 
 ## 7. Tests (Vitest, ciblés)
+
 - `correction/__tests__/correction-ciblee.spec.ts` : unique, introuvable, ambigu, chevauchant, `$&`, `&nbsp;`, étendue > 50 %, URL inventée, jeton prix, source retirée, 5 versions sans imbrication ; hors passages visés, HTML identique.
 - `correction/__tests__/corriger-article.spec.ts` : relance unique, coût cumulé, JSON illisible, tronqué, aucune ancienne preuve dans la sortie.
 - `queue/workers/__tests__/correction-humaine-worker.spec.ts` :
@@ -84,9 +94,11 @@
 Ordre de codage : module pur + tests ; `corriger-article` ; worker ; `excludeUrls` ; restauration ; écran.
 
 ## 8. Hors périmètre
+
 Option B ; types RSS, comparison, guide et autres ; nombre d'essais et plafonds ; boucle automatique ; Régénérer ; récupération de l'article déjà écrasé en prod (cette PR ne le rend pas).
 
 ## 9. Non vérifié
+
 - État des interrupteurs en prod (équipe éditoriale, Claude, fact-check) et longueur réelle des articles face à `maxTokens`.
 - Voie équipe : les étapes AVANT l'écriture semblent rester payées lors d'une correction. Non chiffré ; ne pas les court-circuiter ici.
 - `premiereEcriture` relance l'erreur telle quelle d'après un grep ; `orchestration.ts` l.267-274 enveloppe certaines erreurs en `ErreurEquipeTransitoire`. Le test du § 7 doit trancher.
@@ -95,10 +107,13 @@ Option B ; types RSS, comparison, guide et autres ; nombre d'essais et plafonds 
 - Les seuils 15 caractères, 50 % et 5 versions sont mes choix, pas des mesures.
 
 ## 10. Relecture
+
 Données et dépense concernées : auditeur Opus obligatoire avant fusion, surtout sur les invariants 1, 2 et 6 et sur la restauration.
 
 ## 11. Partage du travail (deux codeurs en parallèle)
+
 `correction/versions.ts` et les champs de `generators/types.ts` sont DÉJÀ dans la branche : c'est le contrat commun, il remplace `avecVersions` du § 2 (les colonnes `factCheckScore` et `editorialScore` suivent aussi la version).
+
 - Codeur A, branche `feat/f135-corriger-au-lieu-de-reecrire` : § 3 points 2, 3, 5 ; § 4 ; § 5 ; leurs tests.
 - Codeur B, branche `feat/f135b-restaurer-version` : § 3 points 4 et 6, la restauration du § 5, leurs tests et ceux de `versions.ts`.
-Ce fichier est retiré avant la fusion.
+  Ce fichier est retiré avant la fusion.
