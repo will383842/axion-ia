@@ -41,6 +41,7 @@ import {
   NOM_TACHE_RELECTURE,
   replierEnRelectureHumaine,
 } from "@/server/content-gen/chaine/branchement/repli-depot-io";
+import { PREFIXE_INTERROMPU_FIGE } from "@/server/content-gen/plan-365/reprise";
 import { CREATEUR_DEPOT } from "@/server/content-gen/depot/depot";
 import { consigneEstDemandeHumaine } from "@/server/content-gen/quality/demande-humaine";
 import {
@@ -437,6 +438,66 @@ export function erreurNonRelancableCheminClaude(
   return null;
 }
 
+/** Statuts « en cours de génération » : seuls ceux-là sont basculés en `failed` par une sortie anormale. */
+const STATUTS_JOB_EN_COURS = [
+  "queued",
+  "running",
+  "generating_text",
+  "generating_image",
+  "running_qa",
+  "quality_improving",
+] as const;
+
+/** Message de BullMQ quand un job est abandonné après avoir calé (processus mort) plus que permis. */
+const MOTIF_BULLMQ_STALLED = "stalled more than allowable limit";
+
+/**
+ * BullMQ abandonne un job dont le processus est mort deux fois (« job stalled more than allowable
+ * limit ») SANS repasser par le `catch` du traitement : rien n'était écrit, le job restait « en
+ * cours » environ une heure. Écrit l'échec, une seule fois, sur un job encore en cours.
+ *
+ * - tâche de relecture : traitée par son propre repli (`replierEnRelectureHumaine`), jamais ici ;
+ * - job déjà publié, annulé, en relecture ou terminé : `updateMany` conditionné, rien n'est écrit,
+ *   aucune trace ;
+ * - ne lève jamais (appelée depuis un écouteur : une erreur ferait tomber le processus).
+ *
+ * @returns true si une ligne a été passée en `failed`.
+ */
+export async function enregistrerEchecStalled(
+  job: { name?: string; data?: { contentGenJobId?: unknown } } | undefined,
+  err: unknown,
+): Promise<boolean> {
+  try {
+    const message = err instanceof Error ? err.message : String(err);
+    if (!message.includes(MOTIF_BULLMQ_STALLED)) return false;
+    if (job?.name === NOM_TACHE_RELECTURE) return false;
+    const contentGenJobId = job?.data?.contentGenJobId;
+    if (typeof contentGenJobId !== "string") return false;
+    const motif =
+      `${PREFIXE_INTERROMPU_FIGE}le traitement a été interrompu à deux reprises ` +
+      "(processus arrêté ou redémarré) ; la file a abandonné la tâche sans qu'elle aboutisse.";
+    const cout = await coutAEnregistrerPourEchec(contentGenJobId, coutCumuleJobUsd);
+    const { count } = await prisma.contentGenJob.updateMany({
+      where: { id: contentGenJobId, status: { in: [...STATUTS_JOB_EN_COURS] } },
+      data: {
+        status: "failed",
+        errorMessage: motif,
+        completedAt: new Date(),
+        ...(cout !== undefined ? { costUsd: cout } : {}),
+      },
+    });
+    if (count === 0) return false;
+    await logStepError(contentGenJobId, "error", motif, { error_name: "JobStalledError" });
+    return true;
+  } catch (e) {
+    console.warn(
+      "[content-gen-worker] échec « stalled » non enregistré:",
+      e instanceof Error ? e.message : e,
+    );
+    return false;
+  }
+}
+
 /**
  * Enveloppe de délai maximal (cf. `../lib/delai-job.ts`). Au dépassement : job `failed`
  * avec message clair, erreur non relançable (aucun second essai facturé), et l'exécution
@@ -459,16 +520,7 @@ async function processJob(job: Job<ContentGenJobPayload>, token?: string): Promi
       await prisma.contentGenJob.updateMany({
         where: {
           id: contentGenJobId,
-          status: {
-            in: [
-              "queued",
-              "running",
-              "generating_text",
-              "generating_image",
-              "running_qa",
-              "quality_improving",
-            ],
-          },
+          status: { in: [...STATUTS_JOB_EN_COURS] },
         },
         data: { status: "failed", errorMessage: message, completedAt: new Date() },
       });
@@ -2872,6 +2924,7 @@ export function startContentGenWorker(): Worker<ContentGenJobPayload> {
   );
   workerInstance.on("failed", (job, err) => {
     console.error(`[content-gen-worker] job ${job?.id} failed:`, err);
+    void enregistrerEchecStalled(job, err);
     // Relecture d'un dépôt épuisée : l'article part en relecture humaine, jamais caché en `running_qa`.
     if (
       job?.name === NOM_TACHE_RELECTURE &&
@@ -2894,6 +2947,10 @@ export function startContentGenWorker(): Worker<ContentGenJobPayload> {
     ) {
       captureWorkerError("gen", QUEUE_NAME, job, err);
     }
+  });
+  // Journal seul : l'échec définitif éventuel arrive par `failed` (`enregistrerEchecStalled`).
+  workerInstance.on("stalled", (jobId) => {
+    console.warn(`[content-gen-worker] job ${jobId} calé (stalled), repris par la file`);
   });
   workerInstance.on("completed", (job) => {
     console.log(`[content-gen-worker] job ${job.id} completed`);

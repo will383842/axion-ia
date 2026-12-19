@@ -89,6 +89,9 @@ describe("plafond par jour", () => {
 });
 
 describe("effacement du brouillon sur rejeu volontaire", () => {
+  // `updateMany` sert aussi à la remise en `queued` (écriture gardée) : on ne compte que l effacement.
+  const appelsEffacement = () =>
+    updateManyMock.mock.calls.filter((c) => "outputJsonRaw" in (c[0]?.where ?? {}));
   const job = {
     id: "j1",
     contentType: "blog_article",
@@ -117,13 +120,13 @@ describe("effacement du brouillon sur rejeu volontaire", () => {
     updateManyMock.mockClear();
     updateManyMock.mockResolvedValue({ count: 1 });
     expect(await requeueContentGenJob(file() as never, job, { effacerBrouillon: true })).toBe(true);
-    expect(updateManyMock).toHaveBeenCalledOnce();
+    expect(appelsEffacement()).toHaveLength(1);
   });
 
   it("reprise automatique (sans option) : brouillon gardé", async () => {
     updateManyMock.mockClear();
     expect(await requeueContentGenJob(file() as never, job)).toBe(true);
-    expect(updateManyMock).not.toHaveBeenCalled();
+    expect(appelsEffacement()).toHaveLength(0);
   });
 
   it("job en vol : rien n'est effacé", async () => {

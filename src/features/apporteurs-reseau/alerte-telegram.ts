@@ -265,9 +265,11 @@ export function alerterPhotoApporteur(e: {
 }
 
 /**
- * Une demande venue de la page d'un collaborateur n'a pas été rappelée à l'échéance des 4 heures ouvrées
- * (`etape: "reprise"`), puis n'a toujours pas été recontactée par Axion-IA.com après les 2 heures ouvrées
- * suivantes (`etape: "non_recontacte"`). Salon « Clients ». Une alerte par demande et par étape (clé
+ * Une demande venue de la page d'un collaborateur est reprise par Axion-IA.com (`etape: "reprise"`), pour l'un de
+ * deux motifs : `echeance` (les 4 heures ouvrées sont passées sans rappel) ou `email_non_remis` (l'e-mail à la
+ * personne n'est pas arrivé). Puis elle n'est toujours pas recontactée 2 heures ouvrées après la reprise
+ * (`etape: "non_recontacte"`). Le motif `sans_fenetre` (demande sans fenêtre de rappel) ne passe que par la
+ * seconde étape ; `garde_echue` est l'alerte du régime garde, sans identité. Salon « Clients ». Une alerte par demande et par étape (clé
  * `demande-page-<étape>-<id>`, 7 jours : le passage du worker ne regarde que les reprises récentes).
  *
  * 🔴 Prénom de la PERSONNE de la page (jamais son nom), nom de l'entreprise et lien console SEULEMENT :

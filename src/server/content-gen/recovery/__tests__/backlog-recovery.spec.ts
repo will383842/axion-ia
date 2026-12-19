@@ -20,6 +20,7 @@ vi.mock("@/lib/prisma", () => ({
       findMany: (args: unknown) => findManyMock(args),
       count: (args: unknown) => countMock(args),
       update: (args: unknown) => updateMock(args),
+      updateMany: (args: unknown) => updateMock(args),
     },
     reviewQueue: { updateMany: async () => ({ count: 0 }) },
   },
@@ -66,7 +67,7 @@ function failedJob(overrides: Partial<Record<string, unknown>> = {}) {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  updateMock.mockResolvedValue({});
+  updateMock.mockResolvedValue({ count: 1 });
   countMock.mockResolvedValue(0);
 });
 
@@ -104,10 +105,12 @@ describe("requeueContentGenJob", () => {
     await requeueContentGenJob(queue, failedJob());
 
     const arg = updateMock.mock.calls[0]?.[0] as {
-      where: { id: string };
+      where: { id: string; status: { notIn: string[] } };
       data: Record<string, unknown>;
     };
-    expect(arg.where).toEqual({ id: "job-1" });
+    expect(arg.where.id).toBe("job-1");
+    // Écriture gardée : un job annulé ou publié entre la lecture et ici n est jamais réveillé.
+    expect(arg.where.status.notIn).toEqual(expect.arrayContaining(["cancelled", "published"]));
     expect(arg.data.status).toBe("queued");
     expect(arg.data.retryCount).toEqual({ increment: 1 });
     expect(arg.data.errorMessage).toBeNull();
@@ -279,7 +282,7 @@ describe("sweepStuckJobs — sujets du plan 365", () => {
         idempotencyKey: "plan365:v1:C002",
       },
     ]);
-    updateMock.mockResolvedValue({});
+    updateMock.mockResolvedValue({ count: 1 });
     const r = await sweepStuckJobs(queue, DEFAULT_RECOVERY_SETTINGS, 9);
     expect(addMock).not.toHaveBeenCalled();
     expect(r.closed).toBe(1);
