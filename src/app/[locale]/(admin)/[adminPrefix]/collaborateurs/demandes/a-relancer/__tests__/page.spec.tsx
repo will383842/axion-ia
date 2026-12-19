@@ -10,6 +10,7 @@ const garde = vi.hoisted(() => vi.fn());
 const interrupteur = vi.hoisted(() => vi.fn());
 const lecture = vi.hoisted(() => vi.fn());
 const datee = vi.hoisted(() => vi.fn());
+const rappels = vi.hoisted(() => vi.fn());
 const introuvable = vi.hoisted(() =>
   vi.fn(() => {
     throw new Error("NEXT_NOT_FOUND");
@@ -30,6 +31,11 @@ vi.mock("@/server/equipe/demandes/a-relancer", async (original) => ({
   ...(await original<typeof import("@/server/equipe/demandes/a-relancer")>()),
   lireARelancer: lecture,
   noticeEstDatee: datee,
+}));
+
+vi.mock("@/server/equipe/demandes/rappels-sans-suite", async (original) => ({
+  ...(await original<typeof import("@/server/equipe/demandes/rappels-sans-suite")>()),
+  lireRappelsSansSuite: rappels,
 }));
 
 import ARelancerPage from "../page";
@@ -63,6 +69,7 @@ describe("écran « À relancer »", () => {
     interrupteur.mockResolvedValue(true);
     lecture.mockResolvedValue(VIDE);
     datee.mockReturnValue(true);
+    rappels.mockResolvedValue({ lignes: [], plus: false });
   });
 
   it("interrupteur éteint : page introuvable, aucune lecture", async () => {
@@ -193,5 +200,54 @@ describe("écran « À relancer »", () => {
     expect(h).not.toMatch(/télécharg|export|download|\.csv|<main/i);
     const src = readFileSync(join(__dirname, "..", "page.tsx"), "utf8");
     expect(src).not.toMatch(/<main\b|download|export (const|async) function (GET|POST)/i);
+  });
+
+  describe("section « Rappels annoncés, sans nouvelles »", () => {
+    const RAPPEL = {
+      demandeId: "d9",
+      entreprise: "Atelier Martin",
+      rappelAnnonceLe: new Date("2026-11-19T10:00:00Z"),
+    };
+
+    it("vide : une phrase, un titre, aucune carte", async () => {
+      const h = await rendre();
+      expect(h).toContain("Rappels annoncés, sans nouvelles");
+      expect(h).toContain("Aucun rappel en attente.");
+    });
+
+    it("une ligne : entreprise, date annoncée en mots, lien vers la fiche, rien d'autre", async () => {
+      rappels.mockResolvedValue({ lignes: [RAPPEL], plus: false });
+      const h = await rendre();
+      expect(h).toContain("Atelier Martin");
+      expect(h).toContain("Rappel annoncé pour le 19 novembre");
+      expect(h).toMatch(/href="[^"]*\/collaborateurs\/demandes\/d9"/);
+      expect(h).not.toContain("Noter l&#x27;appel, Atelier Martin");
+      expect(h).not.toMatch(/apporteur|total|classement/i);
+    });
+
+    it("au-delà de la limite : le dit", async () => {
+      rappels.mockResolvedValue({ lignes: [RAPPEL], plus: true });
+      expect(await rendre()).toContain("seuls les plus anciens sont affichés");
+    });
+
+    it("panne de lecture : message, la liste « À relancer » reste affichée", async () => {
+      rappels.mockRejectedValue(new Error("panne"));
+      lecture.mockResolvedValue({ ...VIDE, cartes: [CARTE], total: 1 });
+      const h = await rendre();
+      expect(h).toContain("Cette liste n&#x27;a pas pu être lue.");
+      expect(h).toContain("Boulangerie Dupont");
+    });
+
+    it("interrupteur éteint : aucune lecture des rappels", async () => {
+      interrupteur.mockResolvedValue(false);
+      await expect(rendre()).rejects.toThrow("NEXT_NOT_FOUND");
+      expect(rappels).not.toHaveBeenCalled();
+    });
+
+    it("la section n'emploie aucune classe .admin-* combinée à un utilitaire qu'elle neutralise", () => {
+      const src = readFileSync(join(__dirname, "..", "page.tsx"), "utf8");
+      const section = src.slice(src.indexOf('aria-labelledby="rappels-sans-nouvelles"'));
+      expect(section).not.toMatch(/admin-/);
+    });
   });
 });
