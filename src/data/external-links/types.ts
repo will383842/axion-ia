@@ -82,6 +82,12 @@ export interface SelectExternalLinksOptions {
   readonly language?: "fr" | "en";
   readonly rotationMode?: ExternalLinkRotationMode;
   readonly maxRecentUsageHours?: number;
+  /**
+   * Autorise les liens de financement de formation (CPF, RNCP, RS, OPCO, France
+   * compétences). Absent ou faux = écartés. À poser seulement si le sujet de
+   * l'article porte sur la formation (`sujetPorteSurFormation`).
+   */
+  readonly autoriserFinancementFormation?: boolean;
 }
 
 /**

@@ -51,6 +51,10 @@ export const TEXTES_GARDE = {
   aFaireTitre: "Offres en cours",
   aFaireLigne: (entreprise: string, quand: string) => `${entreprise} · ${quand}`,
 
+  accueilOffres: (n: number, limite: string | null) =>
+    `${n === 1 ? "Une offre est ouverte pour vous" : `${n} offres sont ouvertes pour vous`}${limite ? `, la plus proche jusqu'à ${limite}` : ""}.`,
+  accueilOffresLien: "Voir les offres",
+
   rappelCase: "Recevoir un rappel une heure avant la fin d'une offre",
   rappelEnregistrer: "Enregistrer",
   rappelNom: "Rappel avant la fin d'une offre",

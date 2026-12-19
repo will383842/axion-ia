@@ -19,6 +19,7 @@ import {
   type LigneDemandePage,
 } from "@/server/equipe/demandes/console";
 import { changerIssueForm, noterRappelForm } from "@/server/actions/equipe/demandes";
+import { EcranAppels } from "@/components/admin/collaborateurs/FileAppels";
 import { FileRappel } from "@/components/admin/collaborateurs/FileRappel";
 import { RafraichirFile } from "@/components/admin/collaborateurs/RafraichirFile";
 import { lireFileRappel } from "@/server/equipe/demandes/file-rappel";
@@ -91,9 +92,14 @@ export default async function DemandesDesPagesPage({
     </p>
   ) : null;
 
-  const fenetreAllumee = (await lireInterrupteursEquipe([CLES_EQUIPE.fenetreRappel]))[
-    CLES_EQUIPE.fenetreRappel
-  ].actif;
+  const interrupteurs = await lireInterrupteursEquipe([
+    CLES_EQUIPE.fenetreRappel,
+    CLES_EQUIPE.consoleAppels,
+  ]);
+  if (interrupteurs[CLES_EQUIPE.consoleAppels].actif) {
+    return <EcranAppels base={`${base}/collaborateurs`} lienSuivi={lienSuivi} />;
+  }
+  const fenetreAllumee = interrupteurs[CLES_EQUIPE.fenetreRappel].actif;
   if (fenetreAllumee) {
     let file: Awaited<ReturnType<typeof lireFileRappel>> | null = null;
     let visios: Awaited<ReturnType<typeof lireDemandesPages>>["lignes"] = [];

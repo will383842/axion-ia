@@ -79,5 +79,7 @@ describe("lireStatsBoucle", () => {
     expect((await lireStatsBoucle(75, 85, MAINTENANT)).coutMoisUsd).toBeNull();
     configLue.mockResolvedValue({ month: "2026-12", usd: "x" });
     expect((await lireStatsBoucle(75, 85, MAINTENANT)).coutMoisUsd).toBeNull();
+    configLue.mockResolvedValue({ usd: 3 });
+    expect((await lireStatsBoucle(75, 85, MAINTENANT)).coutMoisUsd).toBeNull();
   });
 });
