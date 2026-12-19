@@ -48,6 +48,8 @@ export interface EtatExamenDetail extends EtatExamen {
   readonly maintenues: ReadonlySet<string>;
   /** Présentation → demande qui la porte (lien de l'équipe, jamais montré à l'apporteur). */
   readonly demandeDe: ReadonlyMap<string, string>;
+  /** Présentation → jour d'ouverture de l'examen (`controleAt` de la ligne en examen) ; sert à la date de réponse. */
+  readonly ouvertLe: ReadonlyMap<string, Date>;
 }
 
 const VIDE: EtatExamenDetail = {
@@ -55,6 +57,7 @@ const VIDE: EtatExamenDetail = {
   nonRetenues: new Set(),
   maintenues: new Set(),
   demandeDe: new Map(),
+  ouvertLe: new Map(),
 };
 
 /** Le sous-ensemble du client Prisma lu ici (le client lui-même ou celui d'une transaction). */
@@ -100,7 +103,7 @@ async function lire(
           }
         : { controle: { in: [CONTROLE_EN_EXAMEN, CONTROLE_NON_RETENU] } }),
     },
-    select: { id: true, demandeId: true, declareAt: true, controle: true },
+    select: { id: true, demandeId: true, declareAt: true, controle: true, controleAt: true },
   });
   if (lignes.length === 0) return VIDE;
   const presentationIds = [...new Set(demandes.map((d) => d.presentationId!))];
@@ -121,6 +124,7 @@ async function lire(
   const nonRetenues = new Set<string>();
   const maintenues = new Set<string>();
   const demandeDe = new Map<string, string>();
+  const ouvertLe = new Map<string, Date>();
   for (const d of demandes) {
     const l = ligne.get(d.appelContactId!);
     const pid = d.presentationId!;
@@ -132,6 +136,7 @@ async function lire(
     else if (l.controle === CONTROLE_MAINTENU) maintenues.add(pid);
     else enExamen.add(pid);
     if (l.controle !== CONTROLE_MAINTENU) demandeDe.set(pid, d.id);
+    if (l.controle === CONTROLE_EN_EXAMEN && l.controleAt) ouvertLe.set(pid, l.controleAt);
   }
   // Un appel non retenu l'emporte sur un examen ouvert ailleurs : jamais dans les deux ensembles.
   const ouverts = new Set([...enExamen].filter((pid) => !nonRetenues.has(pid)));
@@ -143,6 +148,7 @@ async function lire(
       [...maintenues].filter((pid) => !ouverts.has(pid) && !nonRetenues.has(pid)),
     ),
     demandeDe,
+    ouvertLe,
   };
 }
 

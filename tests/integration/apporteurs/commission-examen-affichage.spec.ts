@@ -59,6 +59,7 @@ import {
   TEXTES_VERSEMENT_EN_EXAMEN,
 } from "../../../src/features/apporteurs-reseau/versements-en-examen";
 import { dateFr, jourParis } from "../../../src/features/apporteurs-reseau/autofacture-donnees";
+import { jourLimiteExamen } from "../../../src/server/equipe/demandes/examen-appel-delai";
 import { texteVerification } from "../../../src/features/apporteurs-reseau/textes-verification";
 
 const PREFIXE = "Affichage-examen-";
@@ -211,11 +212,21 @@ afterAll(async () => {
 });
 
 describe("espace de l'apporteur : sa propre présentation", () => {
-  it("pendant l'examen : « En cours de vérification. Nous revenons vers vous. » (aucune date n'est définie)", async () => {
+  it("pendant l'examen, ouvert aujourd'hui : « Nous vous répondons avant le … » (jour limite du code de l'examen)", async () => {
     const a = await semerApporteur();
     const p = await semerPresentation(a);
     await semerCommission(a, p);
     await semerAppel(p, { controle: "doute", controleAt: new Date() });
+    const [phrase] = phrases(await vue(a));
+    const limite = jourLimiteExamen(new Date());
+    expect(phrase).toBe(`En cours de vérification. Nous vous répondons avant le ${limite}.`);
+  });
+
+  it("examen ouvert depuis plus longtemps que le délai : « Nous revenons vers vous. »", async () => {
+    const a = await semerApporteur();
+    const p = await semerPresentation(a);
+    await semerCommission(a, p);
+    await semerAppel(p, { controle: "doute", controleAt: new Date(Date.now() - 40 * JOUR) });
     expect(phrases(await vue(a))).toEqual(["En cours de vérification. Nous revenons vers vous."]);
   });
 
