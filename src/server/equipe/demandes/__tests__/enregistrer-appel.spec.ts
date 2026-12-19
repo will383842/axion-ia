@@ -196,4 +196,51 @@ describe("réception sous régime appel_v4", () => {
     expect(donneesCreees()["regime"]).toBeUndefined();
     expect(donneesCreees()["informe"]).not.toBe("avec_coordonnees");
   });
+
+  describe("sans SIRET, les autres causes d'exclusion l'emportent (jamais appel_v4, aucune offre posée)", () => {
+    const sansSiret = (sur: Partial<ArgsEnregistrerDemandePage> = {}) =>
+      args({ siret: null, ...sur });
+    const rienDePose = () => {
+      expect(donneesCreees()["regime"]).toBeUndefined();
+      expect(donneesCreees()["informe"]).not.toBe("avec_coordonnees");
+      expect(h.poser).not.toHaveBeenCalled();
+    };
+
+    it("apporteur en pause", async () => {
+      h.information.mockResolvedValue({ etat: "pause", motif: null, depuisAt: null });
+      const r = await enregistrerDemandePage(sansSiret(), MAINTENANT);
+      expect(r.avecCoordonnees).toBe(false);
+      expect(donneesCreees()["informe"]).toBe("non_envoye_pause");
+      rienDePose();
+    });
+
+    it("page provisoire", async () => {
+      const base = args().membre;
+      const r = await enregistrerDemandePage(
+        sansSiret({ membre: { ...base, provisoire: true } }),
+        MAINTENANT,
+      );
+      expect(r.avecCoordonnees).toBe(false);
+      expect(donneesCreees()["informe"]).toBe("non_envoye_page_provisoire");
+      rienDePose();
+    });
+
+    it("opposition du collaborateur", async () => {
+      h.opposee.mockResolvedValue(true);
+      const r = await enregistrerDemandePage(sansSiret(), MAINTENANT);
+      expect(r.avecCoordonnees).toBe(false);
+      expect(donneesCreees()["informe"]).toBe("non_envoye_opposition");
+      rienDePose();
+    });
+  });
+
+  it("double envoi du même formulaire : une seule ligne, aucune seconde offre", async () => {
+    h.create.mockRejectedValue(Object.assign(new Error("unique"), { code: "P2002" }));
+    h.findUnique.mockResolvedValue({ transmiseAt: MAINTENANT, informe: "avec_coordonnees" });
+    const r = await enregistrerDemandePage(args(), MAINTENANT);
+    expect(r).toEqual({ informe: true, avecCoordonnees: true });
+    expect(h.create).toHaveBeenCalledTimes(1);
+    expect(h.poser).not.toHaveBeenCalled();
+    expect(h.informer).not.toHaveBeenCalled();
+  });
 });
