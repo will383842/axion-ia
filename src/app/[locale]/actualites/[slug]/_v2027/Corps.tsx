@@ -1,3 +1,4 @@
+import { champsImageJsonLd } from "@/lib/images/image-json-ld";
 import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
 import { franciserAlts } from "@/server/content-gen/blog/transformations";
 import { altFrOuNull } from "@/lib/image-alt-fr";
@@ -106,6 +107,21 @@ export async function CorpsActualite2027({ t, slug }: { t: TraductionActualite; 
       }))
       ? imageDeclaree
       : undefined;
+  // F131 — alt et crédit photo du JSON-LD = ceux de la page (même calcul que le blog). Seulement
+  // quand l'image déclarée EST la photo de couverture ; une image de partage distincte reste telle
+  // quelle (pas de crédit d'une autre photo). Le nom de la source média reste dans `sourceName`.
+  const imageNews =
+    imageUrl && imageUrl === article.featuredImage
+      ? champsImageJsonLd({
+          src: article.featuredImage,
+          alt: article.featuredImageAltFr,
+          titre: t.title,
+          locale: "fr",
+          photographerName: article.featuredImagePhotographerName,
+          photographerUrl: article.featuredImagePhotographerUrl,
+          siteUrl: SITE_URL,
+        })
+      : null;
   const rubrique = article.newsCategory ?? article.category?.id ?? undefined;
   const updatedIso = t.updatedAt ? t.updatedAt.toISOString().slice(0, 10) : null;
   const montreMaj =
@@ -157,13 +173,15 @@ export async function CorpsActualite2027({ t, slug }: { t: TraductionActualite; 
     urlSegment: "actualites",
     ...(sourceUrl ? { sourceUrl } : {}),
     ...(sourceName ? { sourceName } : {}),
-    ...(imageUrl
-      ? {
-          imageUrl: imageUrl.startsWith("http")
-            ? imageUrl
-            : `${SITE_URL}${imageUrl.startsWith("/") ? "" : "/"}${imageUrl}`,
-        }
-      : { imagesJsonLd: imagesJsonLdIllustration(article.category?.slug, SITE_URL) }),
+    ...(imageNews
+      ? imageNews
+      : imageUrl
+        ? {
+            imageUrl: imageUrl.startsWith("http")
+              ? imageUrl
+              : `${SITE_URL}${imageUrl.startsWith("/") ? "" : "/"}${imageUrl}`,
+          }
+        : { imagesJsonLd: imagesJsonLdIllustration(article.category?.slug, SITE_URL) }),
     auteur: auteurArticleJsonLd(),
     ...(rubrique ? { section: rubrique } : {}),
     ...(article.publishedAtDateline ? { dateline: article.publishedAtDateline } : {}),

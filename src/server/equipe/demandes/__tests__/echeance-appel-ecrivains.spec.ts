@@ -22,6 +22,8 @@ const CLASSES: Record<string, RegExp> = {
     /REGIME_LIBRE_OU_POSE[\s\S]*notIn: \[\.\.\.REGIMES_CONNUS\]/,
   // L'écrivain de l'échéance : il sort appel_etat de option/essai DANS la même écriture.
   "src/server/equipe/demandes/echeance-appel.ts": /appelEtat: ETAT_APPEL_ECHUE/,
+  // La reprise par l'équipe : régime appel_v4 seulement, et elle sort appel_etat de option/essai dans la même écriture.
+  "src/server/equipe/demandes/gestes-equipe.ts": /appelEtat: ETAT_APPEL_ECHUE/,
 };
 
 function sources(): string[] {
