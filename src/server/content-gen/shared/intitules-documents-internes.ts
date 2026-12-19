@@ -12,6 +12,9 @@ import { KB_IMPLEMENTATIONS } from "@/server/content-gen/kb/implementations";
 import { KB_SITES_WEB_AUGMENTES } from "@/server/content-gen/kb/sites-web-augmentes";
 import { KB_VILLES_ALL } from "@/server/content-gen/kb/villes-facts";
 
+/** Une source kb qui commence par « Axion-IA » (trait d'union U+002D, U+2010 ou U+2011). */
+export const DEBUT_SOURCE_AXION_RE = /^\s*Axion[-\u2010\u2011]IA\b/i;
+
 const SOURCE_AXION_RE = /^\s*Axion[-\u2010\u2011]IA\s*[—–\u2010\u2011,:;-]\s*(.+?)\s*$/i;
 
 /** Intitulés (sans le préfixe « Axion-IA — »), uniques, du plus long au plus court. */

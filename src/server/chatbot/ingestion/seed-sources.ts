@@ -19,6 +19,7 @@ import { KB_IMPLEMENTATIONS } from "@/server/content-gen/kb/implementations";
 import { KB_SITES_WEB_AUGMENTES } from "@/server/content-gen/kb/sites-web-augmentes";
 import { KB_VILLES_ALL } from "@/server/content-gen/kb/villes-facts";
 import type { KbFact } from "@/server/content-gen/kb/audits";
+import { DEBUT_SOURCE_AXION_RE } from "@/server/content-gen/shared/intitules-documents-internes";
 
 export type IngestSourceType = "kb_fact" | "faq" | "knowledge_entry" | "service_page";
 
@@ -42,7 +43,7 @@ const ALL_KB_FACTS: ReadonlyArray<KbFact> = [
 
 /** Source interne : document Axion-IA que le lecteur ne peut pas ouvrir (le nom ne doit pas sortir). */
 function sourceInterneAxion(source: string): boolean {
-  return /^\s*Axion-IA\b/i.test(source);
+  return DEBUT_SOURCE_AXION_RE.test(source);
 }
 
 /** Contexte transmis au modèle : le fait seul pour une source interne, la source nommée sinon. */

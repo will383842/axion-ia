@@ -73,6 +73,47 @@ describe("sansDocumentsInternes", () => {
     expect(sansDocumentsInternes(html)).toBe("<p>Avant (voir) après. Suite (Axion-IA, Bilan).</p>");
   });
 
+  it("garde les sauts de ligne : deux paragraphes et deux puces ne fusionnent pas", () => {
+    expect(sansDocumentsInternes("Texte (source : Axion-IA — Livrables audit type)\n\nSuite")).toBe(
+      "Texte\n\nSuite",
+    );
+    expect(sansDocumentsInternes("- a (Axion-IA — Livrables audit type)\n- b")).toBe("- a\n- b");
+    expect(sansDocumentsInternes("a\n(Axion-IA — Livrables audit type) b")).toBe("a\nb");
+    // repli (document hors kb) : mêmes garanties
+    expect(sansDocumentsInternes("Texte (Axion-IA — Plan interne 2026)\n\nSuite")).toBe(
+      "Texte\n\nSuite",
+    );
+    expect(sansDocumentsInternes("- a (Axion-IA, Guide maison v2)\n- b")).toBe("- a\n- b");
+  });
+
+  it("le repli par année ou version ne retire pas une parenthèse légitime", () => {
+    for (const t of [
+      "(Axion-IA, fondée en 2023)",
+      "(Axion-IA — 12 clients accompagnés en 2025)",
+      "(Axion-IA, depuis 2024)",
+      "(Axion-IA — une équipe en 2024)",
+      "(Axion-IA, Un nom beaucoup trop long pour être un intitulé de document interne 2026)",
+    ]) {
+      const html = `<p>Une phrase ${t}. Suite.</p>`;
+      expect(sansDocumentsInternes(html)).toBe(html);
+    }
+  });
+
+  it("le repli retire un nom de document absent de la kb (majuscule, ≤ 60 car., année ou version)", () => {
+    expect(sansDocumentsInternes("Un point (source : Axion-IA — Note de cadrage 2025).")).toBe(
+      "Un point.",
+    );
+    expect(sansDocumentsInternes("Un point (Axion-IA, Charte éditoriale v2.1).")).toBe("Un point.");
+  });
+
+  it("ne modifie pas un lien markdown, comme un <a>", () => {
+    const md = "Voir [rapport (source : Axion-IA — Livrables audit type)](https://x.fr/a) ici.";
+    expect(sansDocumentsInternes(md)).toBe(md);
+    expect(sansDocumentsInternes(`${md} Puis (source : Axion-IA — Livrables audit type).`)).toBe(
+      `${md} Puis.`,
+    );
+  });
+
   it("fonctionne sur du texte brut (description, TL;DR, RSS, markdown)", () => {
     expect(
       sansDocumentsInternes("Un audit en 5 jours (source interne : Livrables audit type)."),

@@ -10,7 +10,8 @@
  * Deux motifs, dans UNE parenthèse sans autre parenthèse ni balise :
  *  1. l'intitulé est l'un de ceux des fichiers kb (`intitulesDocumentsInternes`), avec ou sans
  *     année / version, préfixé par « source : », « source interne : » et/ou « Axion-IA — » ;
- *  2. repli : « Axion-IA <séparateur> nom … année ou vN » (document absent de la kb).
+ *  2. repli : « Axion-IA <séparateur> Nom de document … année ou vN » (absent de la kb ; majuscule
+ *     initiale, 60 caractères au plus).
  * Jamais : « (source : INSEE) », « document interne » au sens du client, une balise, un attribut,
  * le texte d'un lien.
  *
@@ -43,39 +44,77 @@ function motifIntitule(titre: string): string {
     .join("");
 }
 
-const ANNEE_OU_VERSION = String.raw`(?:\b(?:19|20)\d{2}|\bv\d+(?:\.\d+)*)`;
+// Espaces HORIZONTAUX seulement : un saut de ligne autour de la mention doit survivre
+// (deux paragraphes ou deux puces ne fusionnent pas).
+const ESP_H = String.raw`(?:[ \t\u00a0\u202f]|&nbsp;|&#0*160;|&#x0*a0;|&#0*8239;)`;
+const ANNEE_OU_VERSION = String.raw`(?:\b(?:19|20)\d{2}|\b[vV]\d+(?:\.\d+)*)`;
 const FIN = `${ESP}*\\)`;
 
-let regexCache: RegExp | null = null;
-function regex(): RegExp {
-  if (regexCache) return regexCache;
+let regexConnusCache: RegExp | null | undefined;
+/** Intitulé kb (insensible à la casse). `null` si la kb ne fournit aucun intitulé. */
+function regexConnus(): RegExp | null {
+  if (regexConnusCache !== undefined) return regexConnusCache;
   const titres = intitulesDocumentsInternes().map(motifIntitule);
-  const alternatives: string[] = [];
-  if (titres.length > 0) {
-    const connus = `(?:${titres.join("|")})`;
-    // « (source : Axion-IA — X) », « (Axion-IA — X) », « (source interne : X) », « (source : X) »
-    // où X est un intitulé kb ; « (X) » nu n'est PAS retiré (aucun marqueur de source).
-    alternatives.push(`${PREFIXE_SOURCE}?${AXION}${SEP}${connus}`);
-    alternatives.push(`sources?${ESP}+interne${ESP}*:${ESP}*(?:${AXION}${SEP})?${connus}`);
-  }
-  // Repli : document inconnu de la kb mais de forme explicite (nom + année ou version).
-  alternatives.push(`${PREFIXE_SOURCE}?${AXION}${SEP}[^()<>]{3,120}?${ANNEE_OU_VERSION}`);
-  regexCache = new RegExp(`(${ESP}*)\\((?:${alternatives.join("|")})${FIN}(${ESP}*)`, "gi");
-  return regexCache;
+  if (titres.length === 0) return (regexConnusCache = null);
+  const connus = `(?:${titres.join("|")})`;
+  // « (source : Axion-IA — X) », « (Axion-IA — X) », « (source interne : X) », « (source : X) »
+  // où X est un intitulé kb ; « (X) » nu n'est PAS retiré (aucun marqueur de source).
+  const alternatives = [
+    `${PREFIXE_SOURCE}?${AXION}${SEP}${connus}`,
+    `sources?${ESP}+interne${ESP}*:${ESP}*(?:${AXION}${SEP})?${connus}`,
+  ];
+  regexConnusCache = new RegExp(
+    `(${ESP_H}*)\\((?:${alternatives.join("|")})${FIN}(${ESP_H}*)`,
+    "gi",
+  );
+  return regexConnusCache;
+}
+
+let regexRepliCache: RegExp | null = null;
+/**
+ * Repli : document inconnu de la kb mais de forme explicite de NOM DE DOCUMENT : après le
+ * séparateur, majuscule initiale, 60 caractères au plus, année ou version en fin de parenthèse.
+ * Sensible à la casse (la majuscule compte) : « (Axion-IA, fondée en 2023) », « (Axion-IA — 12
+ * clients accompagnés en 2025) », « (Axion-IA, depuis 2024) » restent intacts.
+ */
+function regexRepli(): RegExp {
+  if (regexRepliCache) return regexRepliCache;
+  const axion = `[Aa]xion${TIRET}[Ii][Aa]`;
+  const prefixe = `(?:[Ss]ources?(?:${ESP}+[Ii]nterne)?${ESP}*:${ESP}*)`;
+  const nom = `(?=[A-ZÀ-ÖØ-Þ])[^()<>]{2,59}?${ANNEE_OU_VERSION}`;
+  regexRepliCache = new RegExp(
+    `(${ESP_H}*)\\(${prefixe}?${axion}${SEP}(?=[^()<>]{3,60}${FIN})${nom}${FIN}(${ESP_H}*)`,
+    "g",
+  );
+  return regexRepliCache;
 }
 
 const BALISE_RE = /(<[^>]*>)/;
+// Lien markdown [texte](url) : intact, comme un <a>.
+const LIEN_MD_RE = /(\[[^\]]*\]\([^)\s]*(?:\s+"[^"]*")?\))/;
 
-function retirer(texte: string): string {
-  const re = regex();
+function retirerAvec(texte: string, re: RegExp): string {
   re.lastIndex = 0;
   return texte.replace(re, (tout: string, avant: string, apres: string, offset: number) => {
     const suite = texte.charAt(offset + tout.length);
-    if (apres === "") return ""; // fin de nœud ou ponctuation collée : l'espace avant disparaît
+    if (apres === "") return ""; // fin de nœud, saut de ligne ou ponctuation collée
     if (offset === 0) return ""; // début de nœud
+    if (/[\r\n]/.test(texte.charAt(offset - 1))) return ""; // début de ligne
     if (suite === "." || suite === ",") return ""; // pas d'espace avant « . » ni « , »
     return avant || apres; // un seul espace entre les deux mots
   });
+}
+
+function retirer(texte: string): string {
+  return texte
+    .split(LIEN_MD_RE)
+    .map((morceau, i) => {
+      if (i % 2 === 1) return morceau;
+      const connus = regexConnus();
+      const r = connus ? retirerAvec(morceau, connus) : morceau;
+      return retirerAvec(r, regexRepli());
+    })
+    .join("");
 }
 
 export function sansDocumentsInternes(html: string): string {
