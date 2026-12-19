@@ -79,10 +79,16 @@ export async function sauvegarderBrouillon(
   jobId: string,
   output: GeneratorOutput,
   contexte: ContexteGeneration,
+  /** Jeton d'exécution (`startedAt`) : un job relancé depuis n'est pas écrasé par l'ancienne exécution. */
+  jeton?: Date | null,
 ): Promise<boolean> {
   try {
     const r = await db.contentGenJob.updateMany({
-      where: { id: jobId, status: { in: [...STATUTS_ECRITURE_BROUILLON] } },
+      where: {
+        id: jobId,
+        status: { in: [...STATUTS_ECRITURE_BROUILLON] },
+        ...(jeton !== undefined ? { startedAt: jeton } : {}),
+      },
       data: { outputJsonRaw: brouillonDepuisSortie(output, contexte) as never },
     });
     return r.count > 0;
