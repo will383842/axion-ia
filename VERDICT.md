@@ -1,95 +1,119 @@
-À CORRIGER
+BON AVEC RÉSERVES
 
-# Relecture Opus de la PR #3987 : contrat et RGPD
+# Contre-relecture de la PR #3987 (contrat 2.11 : conservation trois ans, 4.5 ter, 12.1 bis)
 
-- **Tête relue** : `cf5a48927f9c46b63c3691a06f3a14031f2bfb8b` (branche `claude/contrat-conservation-3-ans-retrait-rien-recu-1797520112`, base `701d84751`)
-- **Date** : 2026-12-19, routine « S3 relecture Opus 3987 »
-- **PR non modifiée** : ni commit sur la branche, ni passage en « prête », ni fusion.
+Tête relue : `7841257a386d275186d3040498fcbdb535c50976` (commit propre `7841257a`), base `origin/main` au 2026-12-19. La PR n'a pas été modifiée.
 
-## Ce qui est vérifié et tient
+## Ce qui est conforme (vérifié par le code et les tests)
 
-| Contrôle | Résultat |
-| --- | --- |
-| Texte 2.8 inchangé | `contrat-v2.ts` identique à la base. Empreinte calculée `d8884a8145c20fefe432dfffe860d0b7016a118800b126ade4623755b889663c`, égale à celle figée dans `avenant/console-texte.ts:50` et `avenant/__tests__/console.spec.ts:157`. |
-| Texte 2.9 inchangé | `contrat-v2-9.ts` identique à la base et à `origin/main` (même sha1 de fichier). Empreinte calculée du texte : `379d3331b5d247ea5f97c129312d3af06c07d848032cab854eca5f291b1f93f7`. Aucun test ne la fige (voir constat 6). |
-| Texte 2.11 | Empreinte calculée `bce583753d396cfd6e583887d6ffb798b88ac2bce65fcab25d0dc5d0199b4d32`, égale à celle figée par le test. |
-| Interrupteur `APPORTEURS_CONTRAT_2_11` | Éteint : lu seulement par `contrat2_11Actif` (valeur exacte « true »). Absent des fichiers `.env*`, du `Dockerfile` et des workflows. Le texte 2.11 n'est lu que par l'avenant n° 2, le résumé et les tests. |
-| Ancres de remplacement | Les 19 ancres de `REMPLACEMENTS` sont présentes **une fois** dans le texte 2.9 de base, dont les deux nouvelles (« aussi longtemps qu'elle poursuit cette activité, sans échéance… » et « **4.6 — Parrainage.** »). La construction lève sinon. |
-| Rien d'envoyé ni de signable en ligne | `VERSION_AVENANT_CIBLE` vaut « 2.8 » (`console-texte.ts:27`) ; `VERSIONS_TEXTE_COMPLET_AFFICHABLE` = `["2.8"]` ; aucune console, aucun envoi ni aucune page ne lit `TEXTE_AVENANT_2_11`. La page d'avenant lit `resumeCeQuiChange(avenant.versionCible)`, et aucun avenant 2.11 ne peut être créé. Aucune migration, `legal.ts` non touché. |
-| Offre de priorité | Plus aucune mention (« priorit… ») dans l'avenant, le résumé ni le test de l'avenant. |
-| 4.5 ter et article 3 | Cohérent avec 3.3 bis (e) (« la propre société de l'Apporteur ou son employeur », refus qui « n'est pas un manquement ») : même formule « n'est pas un manquement ». Placé avant 4.6, absent de 2.8 et 2.9 (test). |
-| 4.5 ter et articles 2.6, 4, 12.1 bis | Aucun conflit : 12.1 bis renvoie à « articles 4, 5 et 12.3 », donc 4.5 ter s'applique aussi aux commandes maintenues après la fin du Contrat ; 2.6 (personne de l'Apporteur, préposés) n'est pas contredit. |
-| Avenant article 2 et résumé | La ligne 4.5 ter est la même dans l'avenant et dans `RESUME_CE_QUI_CHANGE["2.11"]`. |
-| Retrait de l'e-mail « Rien reçu ? » | Fiche `demandes-garde.md`, export (commentaire seul) et test du registre cohérents ; rien n'écrit plus les deux colonnes. |
+| Demande de la relecture précédente                                | Constat                                                                                                                                                                                                                                                                         | Preuve                                                                                                                  |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| 12.1 bis présent dans la 2.11, avant 12.2                         | ✅ une seule occurrence, entre 12.1 et 12.2                                                                                                                                                                                                                                     | `contrat-v2-11.ts` (remplacement sur `**12.2** **Les autofactures`), test « 12.1 bis : dans le texte 2.11 avant 12.2… » |
+| 12.1 bis limité à l'article 11.1, pas l'article 16                | ✅ « au titre de l'article 11.1 » ; exclut expressément 11.2 ; aucune mention de l'article 16                                                                                                                                                                                   | constante `ARTICLE_12_1_BIS_2_11`, test `not.toMatch(/article 16/)`                                                     |
+| 12.1 commence par « Sous réserve de l'article 12.1 bis »          | ✅                                                                                                                                                                                                                                                                              | remplacement `**12.1** Les réservations provisoires`, test dédié                                                        |
+| Même texte dans l'avenant n° 2 (constante unique)                 | ✅ l'article 7 de l'avenant cite `${ARTICLE_12_1_BIS_2_11}` ; engagement unilatéral pour qui refuse                                                                                                                                                                             | `texte-avenant-2-11.ts`, test « l'avenant cite 12.1 bis tel quel »                                                      |
+| Résumé 2.11                                                       | ✅ pour les trois ajouts de la PR (4.5 ter, trois ans, 12.1 bis) ; exact par rapport au texte. Voir réserve 3 pour un manque hors diff                                                                                                                                          | `resume-changements.ts`                                                                                                 |
+| 4.5 ter : renvoi à l'article 22 ter et correction selon 5.7       | ✅ placé avant 4.6 ; 22 ter et 5.7 existent dans la 2.11 ; absent de la 2.8 et de la 2.9                                                                                                                                                                                        | test « 4.5 ter… » et « 5.7 existe dans la 2.11… »                                                                       |
+| Empreintes 2.8 et 2.9 figées et inchangées                        | ✅ 2.8 = `d8884a81…663c` (`console.spec.ts`), 2.9 = `379d3331…93f7` (nouveau test) ; `contrat-v2.ts` et `contrat-v2-9.ts` absents du diff                                                                                                                                       | recalcul par `sha256` hors test                                                                                         |
+| Test bloquant la 2.11 tant que la notice ne dit pas « trois ans » | ✅ dans le dépôt (voir réserve 2 pour la production) ; la rubrique ne contient aujourd'hui aucun « trois ans »                                                                                                                                                                  | `contrat-2-11-notice-trois-ans.spec.ts`                                                                                 |
+| `src/content/legal.ts` intouché                                   | ✅                                                                                                                                                                                                                                                                              | `git diff origin/main...HEAD -- src/content/legal.ts` vide                                                              |
+| Ancres de remplacement uniques dans la 2.9                        | ✅ les 21 ancres apparaissent chacune **une fois** dans `CONTRAT_V2_9_MARKDOWN` et une fois au moment de leur application                                                                                                                                                       | script de comptage sur le texte de base                                                                                 |
+| Interrupteurs éteints                                             | ✅ `APPORTEURS_CONTRAT_2_11` exige la valeur exacte « true » et n'est allumé par aucun fichier versionné ; `gabaritContrat2_11` n'a aucun appelant ; `VERSION_AVENANT_CIBLE` reste « 2.8 »                                                                                      | `grep` dans `src`, `.github`, `Dockerfile*`, `.env*`                                                                    |
+| Appelants de `resumeCeQuiChange` acceptent plus de trois puces    | ✅ un seul appelant : la page `src/app/apporteur/dossier/[id]/[jeton]/avenant/page.tsx`, qui fait `resume.map(...)`. Ni le PDF d'acceptation (`acceptation-pdf.tsx`) ni les e-mails (`apporteur-avenant-propose`, `-relance`) ne lisent ce résumé ; aucun ne suppose un triplet | `grep resumeCeQuiChange\|RESUME_CE_QUI_CHANGE`                                                                          |
 
-**Tests lancés** (Vitest, sur la tête relue) : `contrat-2-11-texte`, tout `avenant/`, `avenant-page/`, `contrat-2-9-clause-page-equipe`, `contrat-2-10-article-22-ter-v2`, `page-equipe-textes-et-regles`, `rgpd-registre-garde`, `la-notice-personnes-presentees-cite-l-adresse`, `la-notice-dit-vrai-sur-les-demandes-des-pages` : **19 fichiers, 244 réussis, 1 « à écrire » (attendu), 0 échec.**
+Cohérence interne vérifiée sur le texte 2.11 construit : articles 3 (3.2, 3.4, 3.4 bis, 3.7), 4 (4.5, 4.5 bis, 4.5 ter), 5 (5.5, 5.7), 7.2, 11, 12, 16, 21 et 22 ter. Les renvois de 12.1 bis (articles 3, 4, 5, 11.1, 11.2, 12.3) pointent tous vers des articles existants. 12.5 (décès, cessation) et 16 (résiliation de l'Apporteur après cession) restent hors de 12.1 bis, comme demandé.
 
-Passage élargi (`src/features/apporteurs-reseau`, `gdpr-export`, `src/server/equipe/demandes`) : **559 fichiers, 7 057 réussis, 3 sautés, 7 « à écrire », 0 échec.**
+## Contrôles
 
-## Constats, du plus grave au moins grave
+- `tsc --noEmit` (projet entier) : 0 erreur.
+- `eslint` sur les fichiers `.ts` du diff : 0 erreur. `prettier --check` sur tout le diff : conforme.
+- `vitest` (`contrat-2-11*`, `avenant/**`, `contrat-v2*`, `rgpd-registre-garde`) : 16 fichiers, 216 réussis, 1 `todo`.
 
-### 1. À corriger avant l'activation : l'article 12.1 bis renvoie à un article 16 qui ne permet pas à la Société de résilier
+## Mutations (9, toutes détectées)
 
-`texte-avenant-2-11.ts`, article 7 :
+| #   | Mutation                                                           | Résultat       |
+| --- | ------------------------------------------------------------------ | -------------- |
+| M1  | 12.1 sans « Sous réserve de l'article 12.1 bis »                   | 2 tests rouges |
+| M2  | 12.1 bis étendu à l'article 16                                     | 3 rouges       |
+| M3  | 12.1 bis inséré après 12.2 (avant 12.3)                            | 2 rouges       |
+| M4  | l'avenant cite une copie divergente de 12.1 bis                    | 1 rouge        |
+| M5  | un fichier `.env*` versionné allume `APPORTEURS_CONTRAT_2_11=true` | 1 rouge        |
+| M6  | résumé 2.11 sans « conservées trois ans »                          | 1 rouge        |
+| M7  | 4.5 ter renvoie à 4.5 au lieu de 5.7                               | 2 rouges       |
+| M8  | contrôle d'unicité des ancres retiré de `remplacer`                | 1 rouge        |
+| M9  | interrupteur allumé par défaut                                     | 2 rouges       |
 
-> « Lorsque la Société résilie le Contrat au titre de l'article 11.1 ou de l'article 16, … »
+## Réserves
 
-L'article 16 (« Cession ») est identique en 2.8, 2.9 et 2.11. Il ne donne aucun droit de résiliation à la Société ; il en donne un à l'**Apporteur** : « L'Apporteur peut, dans les trente jours de la notification de la cession, résilier le contrat sans préavis. » Le renvoi est donc vide, et un juge pourrait le lire comme visant la fin du contrat après cession, sans savoir laquelle. Le renvoi à 16 n'est pas non plus cohérent avec 12.5, qui cite « articles 2.6 et 16 » pour la seule considération de la personne.
+### 1. Articles 11.1 bis et 12.1 : vocabulaire de la 2.9 (« a lieu ») resté dans la 2.11
 
-**Reformulation proposée** (selon l'intention, à trancher par Will) :
+**Constat.** Dans la 2.11, l'attribution devient définitive à la **réservation** du rendez-vous (3.2). Or deux phrases héritées de la 2.9 parlent encore du rendez-vous **tenu** :
 
-- si 12.1 bis doit aussi couvrir la résiliation de l'Apporteur après une cession : « Lorsque le Contrat prend fin par la résiliation de la Société au titre de l'article 11.1, ou par celle de l'Apporteur au titre de l'article 16 à la suite d'une cession, … » ;
-- sinon : « Lorsque la Société résilie le Contrat au titre de l'article 11.1, … ».
+- 11.1 bis : « les rendez-vous **qui ont lieu** pendant le préavis valident l'attribution dans les conditions de l'article 3.2 » ;
+- 12.1 (l'article que la PR modifie) : « un rendez-vous **qui a lieu** après cette date est sans effet, même s'il a été pris avant elle ».
 
-### 2. Réserve importante : la durée de trois ans n'est écrite ni dans la notice publique, ni dans le registre, ni dans l'export
+La première contredit 3.2 ; la seconde laisse croire qu'une réservation faite avant la fin du contrat peut être privée d'effet, alors que 3.2 l'a déjà rendue définitive. Les deux ancres sont uniques dans la 2.9.
 
-Le contrat 2.11 (7.2 al. 2) et l'avenant (article 2) promettent :
+**Correction exacte** (deux entrées à ajouter à `REMPLACEMENTS` de `contrat-v2-11.ts`, puis mise à jour de l'empreinte 2.11 du test sur décision de Will, le texte ayant été validé le 10/12) :
 
-> « pendant trois ans à compter de leur réception ou du dernier contact venu de la personne. À l'issue de ce délai, ou plus tôt à la demande de la personne, elles sont mises à l'écart […] dans la limite de cinq ans après la fin du contrat. »
+```ts
+  // 11.1 bis — la validation se fait à la réservation (article 3.2 de la 2.11)
+  [
+    "les rendez-vous qui ont lieu pendant le préavis valident l'attribution",
+    "les rendez-vous réservés pendant le préavis valident l'attribution",
+  ],
+  // 12.1 — même règle après la fin du contrat
+  [
+    "un rendez-vous qui a lieu après cette date est sans effet, même s'il a été pris avant elle",
+    "un rendez-vous réservé après cette date est sans effet",
+  ],
+```
 
-Dans le dépôt, à la tête relue :
+La seconde entrée doit être placée **avant** celle qui ajoute « Sous réserve de l'article 12.1 bis » ou après, indifféremment : les ancres ne se recouvrent pas. Ajouter au test : `expect(t).not.toContain("qui ont lieu pendant le préavis")` et `expect(t).not.toContain("même s'il a été pris avant elle")`.
 
-- **Notice publique** (`src/content/legal.ts`, rubrique « Personnes présentées par un apporteur d'affaires », ancre `personnes-presentees-par-un-apporteur`) : « Conservation : elles sont conservées tant qu'elles restent exactes et que vous exercez la fonction pour laquelle elles ont été recueillies, et jusqu'à votre opposition ou votre demande d'effacement ; elles ne sont pas supprimées automatiquement ». Aucune durée chiffrée, ce qui correspond au « sans échéance » de la 2.9 et non à la 2.11.
-- **Registre** : la seule fiche versionnée touchée (`docs/rgpd/demandes-garde.md`) dit « Demande : comme les demandes » et ne parle pas des personnes présentées. Le registre de la console (`conformite-rgpd`) est en base : non vérifiable ici.
-- **Export** (`src/app/api/gdpr-export/route.ts`, `src/lib/rgpd-reseau-apporteur.ts`) : l'entrée `presenteePar` ne dit rien de la durée. Pour comparaison, `reponsesRecues` porte la sienne (« revue au plus tard 3 ans après le dernier échange »).
+### 2. La garde « trois ans » ne protège que le dépôt, pas la production
 
-La notice finale est annoncée dans `axion-plans-prive` (`contrat-apporteurs/notice-rgpd-personnes-presentees-et-demandes-2026-12-17.md`), hors de portée de cette relecture. Tant que la 2.11 est éteinte, la notice en ligne correspond au contrat en vigueur (2.9) : rien n'est faux aujourd'hui. Mais 7.2 exige que le message d'information indique « sa durée », et le contrat 2.11 limite la conservation « aux durées qu'elle porte à la connaissance de la personne ».
+**Constat.** `contrat-2-11-notice-trois-ans.spec.ts` lit les fichiers versionnés (`.env*`, `Dockerfile*`, `compose*`, `.github`). En production, `APPORTEURS_CONTRAT_2_11` se pose dans Coolify, hors dépôt : aucun test ne le voit. Le premier test (`contrat2_11Actif({})`) est toujours faux par construction et ne garde rien. Sans effet aujourd'hui (`gabaritContrat2_11` n'a aucun appelant), mais la garde doit exister **avant** le branchement. Par ailleurs `includes("trois ans")` serait satisfait par un « trois ans » portant sur une autre donnée de la même rubrique.
 
-**Proposé** : (a) dans le lot d'activation, remplacer la phrase de `legal.ts` par « Conservation : trois ans à compter de la réception de vos coordonnées ou de votre dernier contact avec nous ; à l'issue de ce délai, ou plus tôt à votre demande, elles sont retirées de nos outils de prospection et conservées seulement le temps nécessaire à la preuve de la rémunération de l'apporteur, au plus cinq ans après la fin de son contrat. Elles ne sont pas supprimées automatiquement. » ; (b) ajouter la même durée dans le commentaire `presenteePar` de l'export et dans la fiche du registre ; (c) dès cette PR, un test qui empêche d'allumer `APPORTEURS_CONTRAT_2_11` tant que la rubrique `personnes-presentees-par-un-apporteur` ne contient pas « trois ans » (ou au minimum un `it.todo` explicite dans `contrat-2-11-texte.spec.ts`).
+**Correction exacte.** Mettre la condition dans le code, sans toucher `legal.ts` (lecture seule) :
 
-### 3. Réserve : 12.1 bis n'est pas dans le texte 2.11 joint et signé
+```ts
+// contrat-v2-11.ts
+import { LEGAL_PAGES } from "@/content/legal";
 
-L'avenant (article 1) remplace le Contrat par « la version 2.11 jointe », dont l'empreinte est figée et signée. L'article 7 de l'avenant ajoute 12.1 bis et la mention « Sous réserve de l'article 12.1 bis, » en tête de 12.1, mais `REMPLACEMENTS` ne les insère pas dans `CONTRAT_V2_11_MARKDOWN`. Le contrat signé ne contient donc pas l'article qu'il dit contenir, et son 12.1 garde : « un rendez-vous qui a lieu après cette date est sans effet, même s'il a été pris avant elle ». Ce n'est pas nul en droit (l'avenant modifie le Contrat), mais un apporteur qui lit son contrat 2.11 ne voit ni 12.1 bis ni la réserve.
+/** Vrai si la rubrique publique des personnes présentées annonce la durée de la 2.11 (article 7.2). */
+export function noticePorteTroisAns(): boolean {
+  return JSON.stringify(LEGAL_PAGES).includes("trois ans à compter de");
+}
 
-**Proposé** : ajouter deux remplacements dans `contrat-v2-11.ts` : « **12.1** Les réservations provisoires » → « **12.1** Sous réserve de l'article 12.1 bis, les réservations provisoires », et l'insertion de « **12.1 bis** … » avant « **12.2** ». L'article 7 de l'avenant ne garderait alors que l'engagement unilatéral pour les apporteurs qui refusent. Cela change l'empreinte 2.11 : à décider par Will.
+export function contrat2_11Actif(env: Record<string, string | undefined> = process.env): boolean {
+  return env.APPORTEURS_CONTRAT_2_11 === "true" && noticePorteTroisAns();
+}
+```
 
-### 4. Réserve : le résumé (`RESUME_CE_QUI_CHANGE["2.11"]`) n'a ni la conservation ni 12.1 bis
+(au mieux, restreindre la recherche au `body` de l'ancre `personnes-presentees-par-un-apporteur`, comme le fait déjà `corpsRubrique()` du test, en déplaçant cette fonction dans le code), et dans le test : `expect(contrat2_11Actif({ APPORTEURS_CONTRAT_2_11: "true" })).toBe(dureeEcrite)` avec `dureeEcrite = corpsRubrique().includes("trois ans à compter de")`.
 
-L'article 2 de l'avenant a reçu deux lignes (« Les données des personnes que vous présentez sont conservées trois ans… » et « Que vous acceptiez l'avenant ou non, l'article 12.1 bis… »). Le résumé affiché par la page d'avenant (`resume-changements.ts`) ne les a pas : il garde trois lignes. La description de la PR dit pourtant « Résumé de l'avenant (article 2) : deux lignes, conservation et 12.1 bis ». Ce résumé est ce que l'apporteur lit avant de cocher « J'ai lu le résumé des changements ».
+### 3. Résumé de l'avenant : l'ajout de l'article 3.7 n'y figure pas (hors diff, déjà sur `main`)
 
-**Proposé** : ajouter à `RESUME_CE_QUI_CHANGE["2.11"]`, avant la dernière ligne : « Les données des personnes que vous présentez sont conservées trois ans à compter de leur réception ou du dernier contact venu de la personne, puis mises à l'écart. » et « Si Axion-IA.com met fin à votre contrat, vos réservations et attributions en cours continuent jusqu'à leur terme, que vous acceptiez cet avenant ou non. »
+**Constat.** La 2.11 ajoute à 3.7 l'interdiction de faire ou provoquer la réservation d'un rendez-vous sans l'accord de l'entreprise, et en fait un motif de l'article 4.5 bis (aucune commission sur l'affaire). Ni `RESUME_CE_QUI_CHANGE["2.11"]` ni l'article 2 de l'avenant ne le disent, alors que la 2.8 marquait « (moins favorable) » et que la case 1 de l'avenant 2.11 a perdu « y compris ce qui m'est moins favorable ».
 
-### 5. Réserve de rédaction : la ligne de l'article 2 sur 12.1 bis est inexacte pour qui refuse
+**Correction exacte.** Ajouter la même puce aux deux endroits, après celle de la propre entreprise :
 
-Avenant, article 2 :
+- `resume-changements.ts` (2.11) : `"Vous ne faites ni ne provoquez la réservation d'un rendez-vous au nom d'une entreprise sans son accord ; sinon aucune commission n'est due sur l'affaire (moins favorable)."`
+- `texte-avenant-2-11.ts`, article 2 : `- Vous ne faites ni ne provoquez la réservation d'un rendez-vous au nom d'une entreprise sans son accord ; sinon aucune commission n'est due sur l'affaire (articles 3.7 et 4.5 bis).`
 
-> « Que vous acceptiez l'avenant ou non, l'article 12.1 bis du Contrat vous protège, par un engagement unilatéral de la Société (article 7). »
+Décision à Will : qualifier aussi 4.5 ter de « moins favorable » dans le résumé, et rétablir « y compris ce qui m'est moins favorable » dans la case 1 de l'article 5 de l'avenant.
 
-Pour un apporteur qui refuse, son Contrat (2.8 ou 2.9) n'a pas d'article 12.1 bis : c'est l'engagement unilatéral qui le protège, pas « l'article 12.1 bis du Contrat ». Par ailleurs, l'engagement doit être « notifié le même jour à tous les apporteurs dans les conditions de l'article 20 » : aucun texte de cet engagement n'existe dans le dépôt. C'est correct tant que rien n'est envoyé, mais le lot d'activation devra le rédiger et l'envoyer le jour même.
+### 4. Mineur : article 21 (survie) et maintien de 12.1 bis
 
-**Proposé** : « Si la Société met fin au Contrat, vos réservations et attributions en cours se poursuivent jusqu'à leur terme : c'est l'article 12.1 bis si vous acceptez, et un engagement unilatéral de la Société si vous refusez (article 7). »
+**Constat.** 12.1 bis maintient après la fin du contrat des réservations et attributions « dans les conditions de l'article 3 » ; l'article 21 ne fait survivre que 3.3 et 3.5. L'article 12 survit, et son renvoi suffit probablement, mais la lecture serait plus sûre avec une survie explicite.
 
-### 6. Remarques mineures
+**Correction exacte** (entrée `REMPLACEMENTS`, ancre unique dans la 2.9) :
 
-- **4.5 ter et « sa propre entreprise »** : 4.5 ter la définit par « le même numéro SIREN que lui », alors que 3.3 bis (e) dit « la propre société de l'Apporteur ou son employeur », sans définition. Un apporteur micro-entrepreneur qui dirige aussi une SARL (autre SIREN) ne peut pas la déclarer (3.3 bis), mais une commande de cette SARL faite depuis sa page reste commissionnée (4.5 ter). Pareil pour la commande de son employeur. Si c'est voulu, rien à faire. Sinon : « …ou par sa propre entreprise, c'est-à-dire une entreprise portant le même numéro SIREN que lui, ou par une société qu'il contrôle au sens de l'article L.233-3 du code de commerce… ». À trancher par Will ; ne pas élargir sans décision.
-- **4.5 ter sans reprise** : 4.5 bis prévoit la reprise d'une commission versée à tort, 4.5 ter non (« n'a aucune autre conséquence »). Une commission versée par erreur sur une telle commande se corrige par 5.7 (« erreur matérielle »). C'est suffisant, mais on peut l'écrire : « …n'a aucune autre conséquence pour l'Apporteur ; une commission versée par erreur est corrigée selon l'article 5.7. »
-- **Renvoi à la page** : « depuis sa page » gagnerait un renvoi : « depuis sa page (article 22 ter) ».
-- **Empreinte 2.9 non figée** : aucun test ne fige l'empreinte du texte 2.9 (`379d3331…`), alors que la 2.11 est construite dessus et que des contrats 2.9 sont signés. Une ligne de test suffirait.
-- **Antérieur à la PR** : dans le texte 2.11, 11.1 bis (« les rendez-vous qui ont lieu pendant le préavis valident l'attribution ») et 12.1 (« un rendez-vous qui a lieu après cette date est sans effet ») parlent encore de la règle du rendez-vous **tenu**, alors que 3.2 parle désormais de la **réservation**. Hors du périmètre de cette PR, à reprendre avec le constat 3.
-- **Commentaire de l'export** (`route.ts:300-301`) : la ligne fait plus de 100 caractères après la modification ; Prettier ne rompt pas les commentaires, ce n'est que de la forme.
+```ts
+  ["Les articles 3.3, 3.5, 4, 5", "Les articles 3.3, 3.4, 3.4 bis, 3.5, 3.7, 4, 5"],
+```
 
-## Ce qui reste à Will
+## Hors périmètre, non proposé
 
-1. Trancher le renvoi à l'article 16 (constat 1) : c'est le seul point qui rend une clause boiteuse.
-2. Décider si 12.1 bis entre dans le texte 2.11 lui-même (constat 3 ; change l'empreinte 2.11).
-3. Faire publier la notice finale avec la durée de trois ans avant d'allumer `APPORTEURS_CONTRAT_2_11` (constat 2).
+« Propre entreprise » = même SIREN : décision prise, non rediscutée.
