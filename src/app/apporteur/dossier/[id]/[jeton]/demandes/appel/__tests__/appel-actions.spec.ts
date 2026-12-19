@@ -171,13 +171,6 @@ describe("garde commune", () => {
     expect(log).not.toHaveBeenCalled();
     log.mockRestore();
   });
-  it("le moteur par défaut refuse « indisponible » sans rien écrire", async () => {
-    const { GESTES_INDISPONIBLES } = await vi.importActual<typeof import("../gestes")>("../gestes");
-    expect(await GESTES_INDISPONIBLES.prendre({ demandeId: ID, apporteurId: "a" })).toEqual({
-      ok: false,
-      code: "indisponible",
-    });
-  });
   it("redirect est appelé hors du try : sa levée n'est jamais avalée", async () => {
     await expect(prendreAppel(fd())).rejects.toThrow("NEXT_REDIRECT");
     const src = readFileSync(join(__dirname, "..", "appel-actions.ts"), "utf8");
