@@ -53,7 +53,7 @@ import { emettreDevisSigne, transactionDevisSigne } from "@/server/partners-sync
 import { faireMonterLesFichesDesDevisSignes } from "@/features/dossier-client/devis-signe-fait-client";
 import { bandeauPourLeRole } from "@/server/partners/client-attributions";
 import { sirenDuClient } from "@/lib/siret";
-import { DevisPdf, type DevisData } from "@/server/qualiopi/documents/templates/devis";
+import { DevisPdf } from "@/server/qualiopi/documents/templates/devis";
 import {
   MSG_VERSION_REMPLACEE_ACCEPTEE,
   MSG_VERSION_REMPLACEE_SIGNEE_ENTRE_TEMPS,
@@ -76,9 +76,12 @@ import {
 } from "@/server/qualiopi/devis/contenu-email-devis";
 import {
   donneesPdfDevis,
+  type DevisDataPhoto,
   lireContextePdfDevis,
   OffreDevisInvalideError,
 } from "@/server/qualiopi/documents/donnees-pdf-devis";
+import { resolveRibFacture } from "@/lib/legal-identity";
+import { refusPhotoOptionAcompte } from "@/server/qualiopi/devis/option-prix";
 import { publicUrl } from "@/lib/public-url";
 import { resoudreMode } from "@/server/email/outbox-service";
 import {
@@ -416,6 +419,10 @@ export async function sendDevisAction(
             offreSha256: true,
             // Texte imprimé sur le PDF (devis classique) : sans lui, il disparaîtrait de la pièce envoyée.
             conditionsParticulieres: true,
+            // B1 : option de prix et acompte (figés dans la photo ; garde d'envoi provisoire).
+            optionPrix: true,
+            acomptePct: true,
+            acompteDelaiJours: true,
             // Pièce de la version REMPLACÉE : son lien de signature doit mourir avec
             // elle (voir l'écriture plus bas).
             replacesDevis: { select: { statut: true, documentGenereId: true } },
@@ -538,9 +545,11 @@ export async function sendDevisAction(
         }
 
         // Données du PDF : même fonction pure que l'aperçu du brouillon.
-        let data: DevisData;
+        let data: DevisDataPhoto;
         try {
           const contexte = await lireContextePdfDevis(formulesOk);
+          // B1 : le RIB n'est figé que si le devis porte un acompte.
+          if (typeof devis.acomptePct === "number") contexte.rib = await resolveRibFacture();
           data = donneesPdfDevis(devis, contexte, new Date());
         } catch (err) {
           // Offre illisible : le message dit QUOI corriger, pas « PDF non créé ».
@@ -549,6 +558,11 @@ export async function sendDevisAction(
           }
           console.warn("[sendDevisAction] données du PDF devis non construites", err);
           throw new EnvoiRefuse(MSG_PDF_RATE, "pdf_rate");
+        }
+        // B1 : acompte sans RIB refusé ; option refusée tant que le côté client n'est pas en ligne.
+        const refusOptionAcompte = refusPhotoOptionAcompte(data);
+        if (refusOptionAcompte !== null) {
+          throw new EnvoiRefuse(refusOptionAcompte, "option_acompte");
         }
         // Échéancier de l'assistant : jamais un PDF dont les versements ≠ le total TTC imprimé.
         const raisonEcheancier = data.conditionsParticulieres?.startsWith(TITRE_ECHEANCIER)

@@ -27,6 +27,8 @@ import {
   MSG_BROUILLON_REGLEMENT_TIERS,
   porteUnReglementParUnTiers,
 } from "@/server/qualiopi/devis/brouillon-classique-modifiable";
+import { optionPrixV1 } from "@/server/qualiopi/devis/option-prix";
+import { PILIERS } from "@/app/[locale]/journee-ia/_v2027/contenu-2027";
 import { gardePage } from "@/server/auth/garde-page";
 import { prisma } from "@/lib/prisma";
 import { isUuid } from "@/lib/is-uuid";
@@ -73,6 +75,9 @@ export default async function QualiopiDevisCorrigerPage({ params }: PageProps) {
       refClient: true,
       conditionsParticulieres: true,
       journeeIa: true,
+      optionPrix: true,
+      acomptePct: true,
+      acompteDelaiJours: true,
       updatedAt: true,
       client: { select: { id: true, numero: true, raisonSociale: true } },
     },
@@ -174,6 +179,21 @@ export default async function QualiopiDevisCorrigerPage({ params }: PageProps) {
     noteDevisFr: o.noteDevisFr,
   }));
 
+  const optionLue = optionPrixV1.safeParse(devis.optionPrix);
+  const optionEnregistree = optionLue.success
+    ? {
+        libelle: optionLue.data.libelle,
+        ligneIndex: optionLue.data.ligneIndex,
+        prixRemiseHtEuros: optionLue.data.prixUnitaireRemiseHtCents / 100,
+        engagements: optionLue.data.engagements,
+        atouts: optionLue.data.atouts,
+      }
+    : null;
+  // Atouts proposés : lus dans le contenu de la page Journée IA (côté app), puis figés.
+  const atoutsParDefaut = PILIERS.map((p) =>
+    `${p.gros} ${p.court}${p.long ?? ""}`.replace(/\s+/g, " ").trim().slice(0, 200),
+  );
+
   return (
     <AdminPageShell width="narrow">
       {entete}
@@ -200,6 +220,12 @@ export default async function QualiopiDevisCorrigerPage({ params }: PageProps) {
           refClient: devis.refClient,
           conditionsParticulieres: devis.conditionsParticulieres,
           journeeIa: devis.journeeIa,
+          acompte:
+            devis.acomptePct !== null && devis.acompteDelaiJours !== null
+              ? { pct: devis.acomptePct, delaiJours: devis.acompteDelaiJours }
+              : null,
+          optionPartenaire: optionEnregistree,
+          atoutsParDefaut,
         }}
       />
     </AdminPageShell>

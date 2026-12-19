@@ -27,6 +27,7 @@ import { phrasePrimauteAImprimer } from "@/server/qualiopi/devis/conditions-part
 import { offreDevisV1 } from "@/server/qualiopi/devis/offre-devis";
 import { formulesActives, type CibleFormules } from "@/server/qualiopi/devis/interrupteur-formules";
 import { vueFormules, type VueFormules } from "@/server/qualiopi/devis/vue-formules";
+import type { RibIdentite } from "@/lib/legal-identity";
 import type { DevisData } from "./templates/devis";
 import type { LigneFacture } from "./templates/facture";
 
@@ -79,6 +80,10 @@ export interface DevisPourPdf {
    * `select` écrit à la main doit le lire, sinon le texte saisi disparaîtrait du PDF en silence.
    */
   conditionsParticulieres: string | null;
+  /** B1 : option de prix partenaire (Json), acompte (%) et délai (jours). Facultatifs : NULL = aucun. */
+  optionPrix?: unknown;
+  acomptePct?: number | null;
+  acompteDelaiJours?: number | null;
   client: {
     type: string;
     raisonSociale: string;
@@ -105,6 +110,9 @@ export const SELECT_DEVIS_POUR_PDF = {
   // Offre à formules : sans elle, l'aperçu d'un devis à formules rendrait un tableau vide à 0,00 €.
   offre: true,
   conditionsParticulieres: true,
+  optionPrix: true,
+  acomptePct: true,
+  acompteDelaiJours: true,
   client: {
     select: {
       type: true,
@@ -129,6 +137,11 @@ export interface ContextePdfDevis {
    * est alors ignorée et le devis est rendu comme avant.
    */
   formulesActives?: boolean | undefined;
+  /**
+   * B1 : coordonnées bancaires (`resolveRibFacture`), résolues par l'appelant seulement quand le
+   * devis porte un acompte. Absentes = aucun RIB figé dans la photo.
+   */
+  rib?: RibIdentite | null | undefined;
 }
 
 /** Une offre stockée est illisible : on n'imprime pas un devis à 0 € à sa place. */
@@ -176,12 +189,22 @@ export async function lireContextePdfDevis(
   };
 }
 
+/**
+ * `DevisData` + champs B1 de la photo (option, acompte, RIB). Déclarés ICI et non dans le gabarit :
+ * le fichier du gabarit est empreinté (`gabarit-empreinte.spec.ts`) et B1 n'imprime rien.
+ */
+export type DevisDataPhoto = DevisData & {
+  optionPrix?: unknown;
+  acompte?: { pct: number; delaiJours: number };
+  rib?: RibIdentite;
+};
+
 /** Construit le `DevisData` du PDF. Pure : mêmes entrées, mêmes données. */
 export function donneesPdfDevis(
   devis: DevisPourPdf,
   contexte: ContextePdfDevis,
   maintenant: Date,
-): DevisData {
+): DevisDataPhoto {
   const { regimeTva, tauxStandard } = contexte;
   // Fiche A1 — tant que la certification n'est pas obtenue, AUCUNE mention de
   // certification ni de financement sur la pièce. Le PDF signé est rendu depuis
@@ -235,6 +258,16 @@ export function donneesPdfDevis(
     // La phrase de primauté est une DONNÉE figée avec la photo ; `null` tant qu'elle n'est pas validée.
     ...(conditionsParticulieres !== undefined
       ? { conditionsParticulieres, phrasePrimaute: phrasePrimauteAImprimer() }
+      : {}),
+    // B1 : champs facultatifs de la photo (absents = photo identique à l'ancienne).
+    ...(devis.optionPrix !== null && devis.optionPrix !== undefined
+      ? { optionPrix: devis.optionPrix }
+      : {}),
+    ...(typeof devis.acomptePct === "number" && typeof devis.acompteDelaiJours === "number"
+      ? {
+          acompte: { pct: devis.acomptePct, delaiJours: devis.acompteDelaiJours },
+          ...(contexte.rib ? { rib: contexte.rib } : {}),
+        }
       : {}),
     regimeTva,
     tauxTvaStandardPercent: tauxStandard,

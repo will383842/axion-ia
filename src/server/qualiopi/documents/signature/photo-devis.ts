@@ -40,6 +40,29 @@ export const photoDevis = z.object({
    * fondateur l'a validée. Absente ou nulle = aucune phrase (photos antérieures comprises).
    */
   phrasePrimaute: z.string().nullish(),
+  /**
+   * B1 — option de prix partenaire figée avec la pièce. Lue « brute » ici (`unknown`) : une
+   * option illisible ne doit jamais rendre toute la photo illisible ; `prixRetenu` la relit par
+   * `optionPrixV1`. ABSENTE = aucune option (toute photo antérieure).
+   * Le schéma n'est PAS `.strict()` : un ancien worker ignore ces trois champs sans rejeter.
+   */
+  optionPrix: z.unknown().optional(),
+  /** B1 — acompte à la signature (pourcentage du total HT, délai de règlement en jours). */
+  acompte: z
+    .object({
+      pct: z.number().int().min(1).max(90),
+      delaiJours: z.number().int().min(1).max(60),
+    })
+    .optional(),
+  /** B1 — coordonnées bancaires figées à l'envoi, seulement si un acompte est demandé. */
+  rib: z
+    .object({
+      iban: z.string(),
+      bic: z.string(),
+      titulaire: z.string(),
+      banque: z.string().optional(),
+    })
+    .optional(),
 });
 
 export type PhotoDevis = z.infer<typeof photoDevis>;

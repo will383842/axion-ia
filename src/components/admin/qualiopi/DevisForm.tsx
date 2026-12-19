@@ -106,7 +106,33 @@ export interface DevisFormProps {
     conditionsParticulieres: string | null;
     /** Colonne `Devis.journeeIa` : la case « Journée IA » (source de vérité). */
     journeeIa?: boolean;
+    /** B1 : acompte enregistré (`null` = aucun). */
+    acompte?: { pct: number; delaiJours: number } | null;
+    /** B1 : offre partenaire enregistrée (prix en euros pour la saisie), `null` = aucune. */
+    optionPartenaire?: {
+      libelle: string;
+      ligneIndex: number;
+      prixRemiseHtEuros: number;
+      engagements: string[];
+      atouts: string[];
+    } | null;
+    /** B1 : atouts proposés à la création de l'offre, lus côté app (jamais retapés). */
+    atoutsParDefaut?: string[];
   };
+}
+
+/** Engagements proposés par défaut pour une offre partenaire (modifiables avant enregistrement). */
+export const ENGAGEMENTS_PAR_DEFAUT: readonly string[] = [
+  "Trois entretiens rapides (questions-réponses, environ 15 minutes) avec des membres de votre équipe, réponses utilisables avec l'accord écrit de chaque personne",
+  "Publication sur votre site d'un article invité rédigé par Axion-IA.com, avec un lien vers Axion-IA.com (rel=sponsored)",
+];
+
+/** Une entrée par ligne non vide. */
+function lignesDeTexte(t: string): string[] {
+  return t
+    .split("\n")
+    .map((x) => x.trim())
+    .filter((x) => x !== "");
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -246,6 +272,24 @@ export function DevisForm({
       : (edition?.conditionsParticulieres ?? ""),
   );
   const motsSensibles = motsSensiblesTrouves(conditionsParticulieres);
+
+  // B1 — paiement (acompte à la signature) et offre partenaire : mode correction seulement.
+  const [acompteActif, setAcompteActif] = useState(edition?.acompte != null);
+  const [acomptePct, setAcomptePct] = useState(String(edition?.acompte?.pct ?? 40));
+  const [acompteDelai, setAcompteDelai] = useState(String(edition?.acompte?.delaiJours ?? 8));
+  const [optionActive, setOptionActive] = useState(edition?.optionPartenaire != null);
+  const [optionLibelle, setOptionLibelle] = useState(edition?.optionPartenaire?.libelle ?? "");
+  const [optionPrix, setOptionPrix] = useState(
+    edition?.optionPartenaire ? String(edition.optionPartenaire.prixRemiseHtEuros) : "",
+  );
+  const [optionLigne, setOptionLigne] = useState(edition?.optionPartenaire?.ligneIndex ?? 0);
+  const [optionEngagements, setOptionEngagements] = useState(
+    (edition?.optionPartenaire?.engagements ?? ENGAGEMENTS_PAR_DEFAUT).join("\n"),
+  );
+  // Atouts : pré-remplis depuis le contenu de l'app, puis figés avec l'offre (jamais retapés).
+  const [optionAtouts, setOptionAtouts] = useState(
+    (edition?.optionPartenaire?.atouts ?? edition?.atoutsParDefaut ?? []).join("\n"),
+  );
 
   // Mode formules (interrupteur allumé seulement) : activité implémentation ou site web.
   const [modeFormules, setModeFormules] = useState(false);
@@ -421,6 +465,19 @@ export function DevisForm({
             conditionsParticulieres:
               conditionsParticulieres.trim() === "" ? null : conditionsParticulieres,
             journeeIa,
+            // B1 : clés toujours envoyées en édition (`null` efface).
+            acompte: acompteActif
+              ? { pct: Number(acomptePct), delaiJours: Number(acompteDelai) }
+              : null,
+            optionPartenaire: optionActive
+              ? {
+                  libelle: optionLibelle.trim(),
+                  ligneIndex: optionLigne,
+                  prixRemiseHtEuros: Number(optionPrix.replace(",", ".")),
+                  engagements: lignesDeTexte(optionEngagements),
+                  atouts: lignesDeTexte(optionAtouts),
+                }
+              : null,
           },
         });
         if ("error" in result) {
@@ -770,6 +827,151 @@ export function DevisForm({
             ))}
           </div>
         </section>
+      ) : null}
+
+      {/* ── B1 : paiement et offre partenaire (correction d'un brouillon classique seulement) ── */}
+      {edition !== undefined ? (
+        <>
+          <section className="flex flex-col gap-[var(--space-admin-3)] rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)] bg-[color:var(--color-admin-paper)] p-[var(--space-admin-5)]">
+            <h2 className="text-[length:var(--text-admin-base)] font-semibold">Paiement</h2>
+            <label className="flex items-center gap-[var(--space-admin-2)] text-[length:var(--text-admin-sm)]">
+              <input
+                type="checkbox"
+                checked={acompteActif}
+                onChange={(e) => setAcompteActif(e.target.checked)}
+                disabled={isPending}
+              />
+              Acompte à la signature
+            </label>
+            {acompteActif ? (
+              <div className="grid gap-[var(--space-admin-3)] sm:grid-cols-2">
+                <div className={fieldCls}>
+                  <label className={labelCls} htmlFor="devis-acompte-pct">
+                    Pourcentage (1 à 90)
+                  </label>
+                  <input
+                    id="devis-acompte-pct"
+                    type="number"
+                    min={1}
+                    max={90}
+                    step={1}
+                    value={acomptePct}
+                    onChange={(e) => setAcomptePct(e.target.value)}
+                    disabled={isPending}
+                    className={inputCls}
+                  />
+                </div>
+                <div className={fieldCls}>
+                  <label className={labelCls} htmlFor="devis-acompte-delai">
+                    Délai de règlement, en jours (1 à 60)
+                  </label>
+                  <input
+                    id="devis-acompte-delai"
+                    type="number"
+                    min={1}
+                    max={60}
+                    step={1}
+                    value={acompteDelai}
+                    onChange={(e) => setAcompteDelai(e.target.value)}
+                    disabled={isPending}
+                    className={inputCls}
+                  />
+                </div>
+              </div>
+            ) : null}
+          </section>
+
+          <section className="flex flex-col gap-[var(--space-admin-3)] rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)] bg-[color:var(--color-admin-paper)] p-[var(--space-admin-5)]">
+            <h2 className="text-[length:var(--text-admin-base)] font-semibold">Offre partenaire</h2>
+            <label className="flex items-center gap-[var(--space-admin-2)] text-[length:var(--text-admin-sm)]">
+              <input
+                type="checkbox"
+                checked={optionActive}
+                onChange={(e) => setOptionActive(e.target.checked)}
+                disabled={isPending}
+              />
+              Proposer un prix remisé en échange d&apos;engagements
+            </label>
+            {optionActive ? (
+              <div className="flex flex-col gap-[var(--space-admin-3)]">
+                <div className={fieldCls}>
+                  <label className={labelCls} htmlFor="devis-option-libelle">
+                    Libellé de l&apos;offre
+                  </label>
+                  <input
+                    id="devis-option-libelle"
+                    type="text"
+                    maxLength={120}
+                    value={optionLibelle}
+                    onChange={(e) => setOptionLibelle(e.target.value)}
+                    disabled={isPending}
+                    className={inputCls}
+                  />
+                </div>
+                <div className="grid gap-[var(--space-admin-3)] sm:grid-cols-2">
+                  <div className={fieldCls}>
+                    <label className={labelCls} htmlFor="devis-option-prix">
+                      Prix remisé HT, en euros
+                    </label>
+                    <input
+                      id="devis-option-prix"
+                      type="text"
+                      inputMode="decimal"
+                      value={optionPrix}
+                      onChange={(e) => setOptionPrix(e.target.value)}
+                      disabled={isPending}
+                      className={inputCls}
+                    />
+                  </div>
+                  <div className={fieldCls}>
+                    <label className={labelCls} htmlFor="devis-option-ligne">
+                      Ligne visée
+                    </label>
+                    <select
+                      id="devis-option-ligne"
+                      value={optionLigne}
+                      onChange={(e) => setOptionLigne(Number(e.target.value))}
+                      disabled={isPending}
+                      className={inputCls}
+                    >
+                      {lignes.map((l, i) => (
+                        <option key={i} value={i}>
+                          {`${i + 1}. ${l.designation || "(sans désignation)"}`}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                <div className={fieldCls}>
+                  <label className={labelCls} htmlFor="devis-option-engagements">
+                    Engagements (un par ligne, 1 à 6)
+                  </label>
+                  <textarea
+                    id="devis-option-engagements"
+                    rows={4}
+                    value={optionEngagements}
+                    onChange={(e) => setOptionEngagements(e.target.value)}
+                    disabled={isPending}
+                    className={inputCls}
+                  />
+                </div>
+                <div className={fieldCls}>
+                  <label className={labelCls} htmlFor="devis-option-atouts">
+                    Atouts (un par ligne, 8 au plus, figés avec l&apos;offre)
+                  </label>
+                  <textarea
+                    id="devis-option-atouts"
+                    rows={4}
+                    value={optionAtouts}
+                    onChange={(e) => setOptionAtouts(e.target.value)}
+                    disabled={isPending}
+                    className={inputCls}
+                  />
+                </div>
+              </div>
+            ) : null}
+          </section>
+        </>
       ) : null}
 
       {/* ── Mention TVA ── */}
