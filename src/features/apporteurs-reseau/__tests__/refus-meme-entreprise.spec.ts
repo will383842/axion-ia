@@ -19,6 +19,7 @@ vi.mock("@/lib/pii-crypto", () => ({
 }));
 vi.mock("@/lib/security/email-hash", () => ({ hashEmailForLookup: (v: string) => v }));
 vi.mock("../signaler", () => ({ signalerErreurReseau: vi.fn() }));
+vi.mock("@sentry/nextjs", () => ({ captureMessage: vi.fn(), captureException: vi.fn() }));
 vi.mock("../envois", () => ({ envoyer: (...a: unknown[]) => h.envoi(...a) }));
 vi.mock("../occupation", () => ({ priseEnChargeSocieteOccupe: vi.fn(async () => false) }));
 vi.mock("../registre-presentation", () => ({
@@ -53,7 +54,7 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 
-import { creerPresentation } from "../presentations";
+import { creerPresentation, MESSAGE_COORDONNEES_APPORTEUR } from "../presentations";
 
 const MAINTENANT = new Date("2026-12-10T09:00:00Z");
 const SAISIE = {
@@ -99,6 +100,21 @@ describe("refus d'une entreprise qui est celle de l'apporteur", () => {
     expect(r.message).not.toMatch(/siren|siret|v[ée]rif|contr[ôo]l|raison|732829320/i);
     // Même sortie que le refus par e-mail ou téléphone.
     expect(r.refus).toBe("coordonnees_apporteur");
+    expect(r.message).toBe(MESSAGE_COORDONNEES_APPORTEUR);
+  });
+
+  it("identique au refus par coordonnées : même message, même sortie, rien de plus", async () => {
+    const memeSiren = await creerPresentation(SAISIE, MAINTENANT);
+    // Refus par coordonnées : e-mail de la personne = e-mail de l'apporteur, SIREN différent.
+    h.apporteur = {
+      statut: "signe",
+      signatureApporteur: null,
+      siren: "999999999",
+      emailHash: SAISIE.personneEmail,
+    };
+    const parCoordonnees = await creerPresentation(SAISIE, MAINTENANT);
+    expect(parCoordonnees.ok).toBe(false);
+    expect(memeSiren).toEqual(parCoordonnees);
   });
 
   it("apporteur sans SIREN : la déclaration passe", async () => {

@@ -19,6 +19,8 @@
  */
 
 import "server-only";
+
+import * as Sentry from "@sentry/nextjs";
 import { assurerCodeReservation } from "./code-reservation-base";
 import { lienReservationActif } from "./interrupteur-lien-reservation";
 import { MESSAGE_VAUT_ECHANGE, presentationNeeDUneAcceptation } from "./offre-acceptee";
@@ -301,23 +303,35 @@ export function estCoordonneeDeLApporteur(
 
 /**
  * Même SIREN que l'entreprise de l'apporteur (SIREN lu côté serveur sur sa fiche, jamais dans le formulaire).
- * Trace interne par code seulement : aucun numéro, aucune donnée de personne.
+ * Le refus est un cas attendu, pas une panne : trace interne de niveau info, code seul, aucun numéro,
+ * aucune donnée de personne, et jamais une erreur Sentry. La décision est calculée hors de toute trace :
+ * une panne de la trace ne lève jamais le refus.
  */
 export function estEntrepriseDeLApporteur(
   apporteur: { siren: string | null },
   siret: string,
 ): boolean {
+  let refus = false;
   try {
     const r = recouperApporteur({
       apporteur: { emailHash: null, telephone: null, siren: apporteur.siren },
       presentee: { emailHash: null, telephone: null, siren: siret },
     });
-    if (!r.certain.includes("meme-siren")) return false;
-    signalerErreurReseau("coherence meme-siren", new Error("meme-siren"));
-    return true;
+    refus = r.certain.includes("meme-siren");
   } catch {
     return false;
   }
+  if (refus) {
+    try {
+      Sentry.captureMessage("coherence meme-siren", {
+        level: "info",
+        tags: { coherence_demande: "meme-siren" },
+      });
+    } catch {
+      // Trace interne : jamais bloquante, le refus est maintenu.
+    }
+  }
+  return refus;
 }
 
 /**

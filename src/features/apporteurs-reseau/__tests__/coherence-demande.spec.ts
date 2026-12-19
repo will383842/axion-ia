@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const signaler = vi.hoisted(() => vi.fn());
+const sentry = vi.hoisted(() => ({ captureMessage: vi.fn(), captureException: vi.fn() }));
+vi.mock("@sentry/nextjs", () => sentry);
 vi.mock("../signaler", () => ({ signalerErreurReseau: signaler }));
 vi.mock("@/lib/pii-crypto", () => ({
   decryptPii: (v: string | null) => v,
@@ -16,7 +18,11 @@ import {
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 
 describe("cohérence des demandes", () => {
-  beforeEach(() => signaler.mockReset());
+  beforeEach(() => {
+    signaler.mockReset();
+    sentry.captureMessage.mockReset();
+    sentry.captureException.mockReset();
+  });
 
   it("refus par e-mail : majuscules et espaces ignorés", () => {
     const h = hashEmailForLookup("jean@exemple.fr");
@@ -52,11 +58,15 @@ describe("cohérence des demandes", () => {
     );
   });
 
-  it("même SIREN, SIRET d'un autre établissement : refus, trace par code seulement", () => {
+  it("même SIREN, SIRET d'un autre établissement : refus, trace info par code seulement", () => {
     expect(estEntrepriseDeLApporteur({ siren: "111111111" }, "11111111100022")).toBe(true);
-    expect(signaler).toHaveBeenCalledTimes(1);
-    const [contexte, err] = signaler.mock.calls[0] as [string, Error];
-    const texte = `${contexte} ${err.message}`;
+    // Canal et niveau : message de niveau info, jamais une erreur rangée sous les crons apporteurs.
+    expect(signaler).not.toHaveBeenCalled();
+    expect(sentry.captureException).not.toHaveBeenCalled();
+    expect(sentry.captureMessage).toHaveBeenCalledTimes(1);
+    const [message, options] = sentry.captureMessage.mock.calls[0] as [string, { level: string }];
+    expect(options.level).toBe("info");
+    const texte = JSON.stringify([message, options]);
     expect(texte).toContain("meme-siren");
     expect(texte).not.toMatch(/\d{9}/);
   });
@@ -73,10 +83,10 @@ describe("cohérence des demandes", () => {
     expect(signaler).not.toHaveBeenCalled();
   });
 
-  it("panne de la trace : ne lève jamais", () => {
-    signaler.mockImplementationOnce(() => {
+  it("panne de la trace : ne lève jamais et le refus est maintenu", () => {
+    sentry.captureMessage.mockImplementationOnce(() => {
       throw new Error("panne");
     });
-    expect(() => estEntrepriseDeLApporteur({ siren: "111111111" }, "11111111100022")).not.toThrow();
+    expect(estEntrepriseDeLApporteur({ siren: "111111111" }, "11111111100022")).toBe(true);
   });
 });
