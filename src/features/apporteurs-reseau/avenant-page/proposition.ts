@@ -43,8 +43,13 @@ export interface AvenantPageConsoleVue {
   /** `equipe.fenetre_declaration_page` allumé : « Proposer » est possible. */
   fonctionAllumee: boolean;
   eligible: boolean;
-  /** La ligne la plus récente (tout statut), ou `null`. */
+  /** La ligne `demandes-page-v1` la plus récente (tout statut), ou `null`. */
   ligne: LigneAvenantPage | null;
+  /**
+   * L'avenant « option d'appel » (`option-appel-v1`) : `null` ou absent si `equipe.avenant_appel` est éteint
+   * (le bloc est alors rendu exactement comme avant).
+   */
+  appel?: import("./proposition-appel").AvenantAppelConsoleVue | null;
 }
 
 export async function lireAvenantPageConsole(
@@ -56,12 +61,16 @@ export async function lireAvenantPageConsole(
     select: { id: true, statut: true, signatureApporteur: true },
   });
   if (!a) return null;
-  const [fonctionAllumee, eligible, ligne] = await Promise.all([
+  const [fonctionAllumee, eligible, ligne, appel] = await Promise.all([
     interrupteurEquipeActif(CLES_EQUIPE.fenetreDeclarationPage),
     avenantPageEligible(a, maintenant),
     lireAvenantPage(apporteurId),
+    // Import paresseux : `proposition-appel` lit `identiteDeLaSociete` de ce module.
+    import("./proposition-appel")
+      .then((m) => m.lireAvenantAppelConsole(apporteurId, maintenant))
+      .catch(() => null),
   ]);
-  return { fonctionAllumee, eligible, ligne };
+  return { fonctionAllumee, eligible, ligne, ...(appel ? { appel } : {}) };
 }
 
 /** Crée la ligne « propose » (une seule ligne active par apporteur). Aucun e-mail. */

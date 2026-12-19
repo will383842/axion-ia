@@ -41,7 +41,7 @@ import {
   etatNotificationAppel,
   type EtatNotificationAppel,
 } from "./notification-appel";
-import { identiteDeLaSociete, MESSAGE_FONCTION_ETEINTE } from "./proposition";
+import { identiteDeLaSociete } from "./proposition";
 import { VERSION_AVENANT_PAGE } from "./texte";
 import {
   VERSION_AVENANT_APPEL,
@@ -59,7 +59,7 @@ export const PREAVIS_FIN_SOCIETE_JOURS = 30;
 export const MOTIF_FIN_MAX = 500;
 
 export const MESSAGES_AVENANT_APPEL = {
-  eteint: MESSAGE_FONCTION_ETEINTE,
+  eteint: "Fonction éteinte.",
   inconnu: "Apporteur inconnu.",
   v1Propose:
     "Une proposition de l'avenant « Demandes reçues par votre page » est en attente pour cet apporteur. Retirez-la d'abord, puis proposez l'option d'appel.",
