@@ -120,7 +120,13 @@ describe("cartes (CategoryArticleCard, ArticleCard)", () => {
     ["ArticleCard", ArticleCard],
   ] as const) {
     it(`${nom} : photo créditée, directe, crédit en texte simple`, () => {
-      const html = renderToStaticMarkup(<Carte {...props} photographerName="Jane Doe" />);
+      const html = renderToStaticMarkup(
+        <Carte
+          {...props}
+          photographerName="Jane Doe"
+          photographerUrl="https://unsplash.com/@jane"
+        />,
+      );
       expect(html).toContain('src="https://images.unsplash.com/photo-1523?');
       expect(html).not.toContain("/_next/image");
       expect(html).toContain('data-unoptimized="true"');

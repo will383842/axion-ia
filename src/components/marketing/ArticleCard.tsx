@@ -8,7 +8,11 @@ import {
   altIllustrationParCategorie,
   urlIllustrationArticle,
 } from "@/lib/seo/illustration-article";
-import { estUrlPhotoUnsplash, urlUnsplashLargeur } from "@/lib/images/photo-unsplash";
+import {
+  estUrlPhotoUnsplash,
+  photoAffichable,
+  urlUnsplashLargeur,
+} from "@/lib/images/photo-unsplash";
 import { lienSansPrefixeLangue } from "@/lib/content/liens-internes";
 
 interface ArticleCardProps {
@@ -28,6 +32,8 @@ interface ArticleCardProps {
   imageAlt?: string | null;
   /** F122 : crédit d'une photo Unsplash ; sans lui, la carte montre l'illustration de rubrique. */
   photographerName?: string | null;
+  /** Lien de la page du photographe sur Unsplash : exigé avec le nom pour afficher la photo. */
+  photographerUrl?: string | null;
   /**
    * Variante dense pour les grilles de hub (jusqu'à 4 colonnes) — réduit padding,
    * taille du titre/extrait et marges. Demande Will 2026-06-24 (« blocs trop gros »).
@@ -47,6 +53,7 @@ export function ArticleCard({
   imageUrl,
   imageAlt,
   photographerName,
+  photographerUrl,
   compact = false,
   className,
 }: ArticleCardProps) {
@@ -57,7 +64,8 @@ export function ArticleCard({
     : "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw";
 
   const unsplash = estUrlPhotoUnsplash(imageUrl);
-  const creditOk = (photographerName ?? "").trim().length > 0;
+  // Crédit complet = nom ET lien (même règle que la page article : `photoAffichable`).
+  const creditOk = photoAffichable(imageUrl, { nom: photographerName, url: photographerUrl });
   // Photo Unsplash sans crédit : illustration de rubrique. Autre image : comportement inchangé.
   const illustration = unsplash && !creditOk;
   const src = illustration
