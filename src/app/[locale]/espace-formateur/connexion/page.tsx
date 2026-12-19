@@ -3,10 +3,21 @@
  * Publique (pas de garde) : c'est ici qu'on demande le lien magique.
  */
 
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { FormateurLoginForm } from "@/components/espace-formateur/FormateurLoginForm";
 import { getFormateurSession } from "@/server/formateur/guard";
 import { FORMATEUR_BASE_PATH } from "@/server/formateur/routes";
+import { pageNouvelle } from "@/lib/refonte/choix";
+
+/** Refonte 2027 : titre de la nouvelle porte seulement si la clé vaut « nouvelle » ou en aperçu admin (toujours `noindex`). */
+export async function generateMetadata(): Promise<Metadata> {
+  if (await pageNouvelle("porte-formateur", "fr")) {
+    const { TITRE_META } = await import("./_v2027/contenu-2027");
+    return { title: { absolute: TITRE_META }, robots: { index: false, follow: false } };
+  }
+  return {};
+}
 
 export default async function ConnexionPage({
   searchParams,
@@ -18,6 +29,12 @@ export default async function ConnexionPage({
   if (session) redirect(FORMATEUR_BASE_PATH);
 
   const { erreur } = await searchParams;
+
+  // Refonte 2027 : nouvelle porte derrière la clé « porte-formateur » (éteinte = page actuelle, inchangée).
+  if (await pageNouvelle("porte-formateur", "fr")) {
+    const { PorteFormateur2027 } = await import("./_v2027/PorteFormateur");
+    return <PorteFormateur2027 erreur={erreur} />;
+  }
 
   return (
     // Cadre propre : le layout ne porte plus d'en-tête, et une page de connexion
