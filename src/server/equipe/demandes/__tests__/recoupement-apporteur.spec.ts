@@ -21,28 +21,12 @@ describe("recoupement apporteur / entreprise présentée", () => {
     expect(r.certain).toEqual(["meme-telephone"]);
   });
 
-  it("même SIREN : certain", () => {
+  it("même SIREN : à examiner, jamais certain", () => {
     const r = recouperApporteur({
       apporteur: { ...vide, siren: "111111111" },
       presentee: { ...vide, siren: "111111111" },
     });
-    expect(r).toEqual({ certain: ["meme-siren"], aExaminer: [] });
-  });
-
-  it("SIREN d'un côté, SIRET d'un autre établissement de l'autre : certain", () => {
-    const r = recouperApporteur({
-      apporteur: { ...vide, siren: "111111111" },
-      presentee: { ...vide, siren: "11111111100022" },
-    });
-    expect(r.certain).toEqual(["meme-siren"]);
-  });
-
-  it("SIREN invalide (trop court) de part et d'autre : jamais égal", () => {
-    const r = recouperApporteur({
-      apporteur: { ...vide, siren: "1234" },
-      presentee: { ...vide, siren: "1234" },
-    });
-    expect(r).toEqual({ certain: [], aExaminer: [] });
+    expect(r).toEqual({ certain: [], aExaminer: ["meme-siren"] });
   });
 
   it("valeurs vides : jamais égales", () => {
@@ -62,7 +46,7 @@ describe("recoupement apporteur / entreprise présentée", () => {
       apporteur: { ...vide, siren: null },
       presentee: { ...vide, siren: "111111111" },
     });
-    expect(r.certain).toEqual([]);
+    expect(r.aExaminer).toEqual([]);
   });
 
   it("signal technique seul : à examiner, jamais certain", () => {

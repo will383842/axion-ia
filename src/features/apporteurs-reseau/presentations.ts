@@ -299,24 +299,26 @@ export function estCoordonneeDeLApporteur(
   );
 }
 
-/**
- * Même SIREN que l'entreprise de l'apporteur (SIREN lu côté serveur sur sa fiche, jamais dans le formulaire).
- * Trace interne par code seulement : aucun numéro, aucune donnée de personne.
- */
-export function estEntrepriseDeLApporteur(
+/** Même SIREN que celui de l'apporteur : la déclaration reste acceptée, l'équipe est seulement prévenue. */
+export async function signalerMemeSiren(
   apporteur: { siren: string | null },
-  siret: string,
-): boolean {
+  siren: string,
+  ids: { apporteurId: string; presentationId: string },
+): Promise<void> {
   try {
     const r = recouperApporteur({
       apporteur: { emailHash: null, telephone: null, siren: apporteur.siren },
-      presentee: { emailHash: null, telephone: null, siren: siret },
+      presentee: { emailHash: null, telephone: null, siren },
     });
-    if (!r.certain.includes("meme-siren")) return false;
-    signalerErreurReseau("coherence meme-siren", new Error("meme-siren"));
-    return true;
+    for (const code of r.aExaminer) {
+      // Identifiants techniques et code de motif seulement.
+      signalerErreurReseau(
+        `coherence ${code} apporteur=${ids.apporteurId} presentation=${ids.presentationId}`,
+        new Error(code),
+      );
+    }
   } catch {
-    return false;
+    // Le signal ne bloque jamais une déclaration.
   }
 }
 
@@ -430,11 +432,6 @@ export async function creerPresentation(
   // Anti-abus (2026-12) : on ne présente pas l'apporteur lui-même. E-mail (minuscules) ou téléphone
   // (forme normalisée) de la personne identiques à ceux de l'apporteur : refus, avant toute écriture.
   if (estCoordonneeDeLApporteur(s, apporteur)) {
-    return { ok: false, message: MESSAGE_COORDONNEES_APPORTEUR, refus: "coordonnees_apporteur" };
-  }
-  // Même sortie, même message neutre : l'entreprise présentée est celle de l'apporteur (SIREN de sa fiche,
-  // SIRET d'un autre établissement compris). Avant toute écriture et toute lecture du registre.
-  if (estEntrepriseDeLApporteur(apporteur, siret)) {
     return { ok: false, message: MESSAGE_COORDONNEES_APPORTEUR, refus: "coordonnees_apporteur" };
   }
   // Une seule lecture du registre public par création (plan T2) : nom si champ vide, ville, état.
@@ -558,6 +555,10 @@ export async function creerPresentation(
   }
   // Ne lève jamais : la présentation est déjà écrite.
   await enregistrerConstat(cree.id, constat, maintenant);
+  await signalerMemeSiren(apporteur, siren, {
+    apporteurId: s.apporteurId,
+    presentationId: cree.id,
+  });
   // Lien de réservation personnel : code posé APRÈS la création, hors transaction et hors verrou (aucune règle de
   // déclaration n'en dépend). Éteint : rien. Colonne absente ou toute erreur : la déclaration reste créée.
   if (lienReservationActif() && !("attente" in cree && cree.attente)) {
