@@ -1,6 +1,6 @@
 # Verdict — claude/appel-declaration-autre (PR #4198, brouillon)
 
-Tête relue : `52091a13d30b9a6da24e962170ce65fca49d4533` (branche sœur `claude/appel-attribution-intervalle` fusionnée deux fois, la dernière à jour).
+Tête relue : `a6e7e1379384eb48c8e48825ec5f1a43b6cd3b96` (branche sœur `claude/appel-attribution-intervalle` fusionnée deux fois, la dernière à jour).
 
 **Verdict : BON AVEC RÉSERVES**
 
