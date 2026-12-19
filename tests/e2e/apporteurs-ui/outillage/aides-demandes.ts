@@ -126,6 +126,7 @@ export async function ecrireEtEnvoyer(
   slug: string,
   d: ReturnType<typeof demandeNeuve>,
 ): Promise<void> {
+  await viderLimites(); // la limite de fréquence du formulaire (par IP) est celle du site : le bac à sable la remet à zéro
   await page.goto(`/fr/equipe/${slug}/contact`, { waitUntil: "networkidle" });
   await remplirFormulaireEcrire(page, d);
   await page.getByRole("button", { name: ENVOI }).click();
@@ -145,6 +146,28 @@ export async function attendreDemandes(apporteurId: string, n: number): Promise<
     )
     .toBeGreaterThanOrEqual(n);
   return l;
+}
+
+/** Envoie une demande par l'écran et rend la ligne NOUVELLEMENT écrite pour cet apporteur. */
+export async function envoyerEtLire(
+  page: Page,
+  apporteurId: string,
+  slug: string,
+  d: ReturnType<typeof demandeNeuve>,
+): Promise<LigneDemande> {
+  const avant = new Set(demandesDe(apporteurId).map((l) => l.id));
+  await ecrireEtEnvoyer(page, slug, d);
+  let nouvelle: LigneDemande | undefined;
+  await expect
+    .poll(
+      () => {
+        nouvelle = demandesDe(apporteurId).find((l) => !avant.has(l.id));
+        return nouvelle !== undefined;
+      },
+      { timeout: 30_000, message: "une nouvelle demande est attendue en base" },
+    )
+    .toBe(true);
+  return nouvelle!;
 }
 
 /** Aucun débordement horizontal à la largeur courante. */
