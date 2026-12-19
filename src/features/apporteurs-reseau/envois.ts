@@ -28,6 +28,13 @@ import { CLE_PAGES_EXEMPLE, lienPageExemple } from "@/lib/equipe/page-exemple";
 import { SITE_URL } from "@/lib/site-url";
 
 export type GabaritApporteur =
+  | "demande-appel-offre"
+  | "demande-appel-coordonnees"
+  | "demande-appel-rappeler"
+  | "demande-appel-delai-fini"
+  | "demande-appel-reservee"
+  | "demande-appel-reponse"
+  | "demande-appel-attribuee"
   | "apporteur-dossier-lien"
   | "apporteur-dossier-a-completer"
   | "apporteur-pieces-a-renvoyer"
@@ -275,6 +282,14 @@ const GABARITS_VERS_L_APPORTEUR: ReadonlySet<string> = new Set([
   "garde-collaborateur-creneau",
   "garde-collaborateur-derogation",
   "garde-collaborateur-annulee",
+  // Règle « appel réel » : information à l'apporteur sous contrat, jamais à une fiche retirée.
+  "demande-appel-offre",
+  "demande-appel-coordonnees",
+  "demande-appel-rappeler",
+  "demande-appel-delai-fini",
+  "demande-appel-reservee",
+  "demande-appel-reponse",
+  "demande-appel-attribuee",
   // « apporteur-lien-espace » n'y est PAS (2026-10-09) : envoyé à SA demande depuis
   // « Retrouver mon espace », qui décide lui-même qui le reçoit (fiche retirée comprise,
   // pour qu'elle puisse encore déposer ses attestations).

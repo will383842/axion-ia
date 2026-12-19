@@ -14,8 +14,11 @@ import { join, relative, sep } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { GABARITS_DORMANTS, NOMS_GABARITS_DORMANTS } from "../gabarits-dormants";
-import { NOMS_APPEL_TOUS } from "../templates/demande-appel-noms";
+import {
+  GABARITS_DORMANTS,
+  NOMS_APPEL_DORMANTS,
+  NOMS_GABARITS_DORMANTS,
+} from "../gabarits-dormants";
 
 const RACINE = process.cwd();
 const SRC = join(RACINE, "src");
@@ -57,7 +60,7 @@ function exempte(chemin: string): boolean {
 }
 
 describe("gabarits en sommeil (L6e)", () => {
-  it("la liste porte les six gabarits de la fiche et les onze de la règle « appel réel », chacun avec un motif", () => {
+  it("la liste porte les six gabarits de la fiche et les trois de la règle « appel réel » encore sans émetteur, chacun avec un motif", () => {
     expect([...NOMS_GABARITS_DORMANTS].sort()).toEqual(
       [
         "cancellation-confirmed-by-user",
@@ -66,7 +69,7 @@ describe("gabarits en sommeil (L6e)", () => {
         "payment-link",
         "payment-receipt",
         "rgpd-effacement-confirme",
-        ...NOMS_APPEL_TOUS,
+        ...NOMS_APPEL_DORMANTS,
       ].sort(),
     );
     for (const g of GABARITS_DORMANTS) expect(g.motif.length).toBeGreaterThan(20);

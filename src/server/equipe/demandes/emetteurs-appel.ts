@@ -1,0 +1,392 @@
+/**
+ * Règle « appel réel » : les émetteurs des e-mails du régime `appel_v4`.
+ *
+ * Une fonction par e-mail. Chacune lit la ligne (jamais une charge reçue de l'appelant), refuse tout ce qui n'est pas du
+ * régime `appel_v4`, et ne met en file qu'avec :
+ *   · un `jobId` STABLE (`demande-appel-<e-mail>-<identifiant>`) : un même e-mail rejoué ne part pas deux fois ;
+ *   · une charge `{ v: 1, demandeId, limiteAt, … }` que les gabarits `demande-appel-*` savent lire.
+ * Aucune coordonnée du client (nom, e-mail, téléphone, message, besoin libre) dans une charge, un `jobId` ou un journal :
+ * seul le nom de l'entreprise, déjà présent dans l'e-mail d'offre, y figure.
+ *
+ * Règle de réservation : écriture conditionnelle en base (`updateMany … where … null`), qui se termine avant toute mise en
+ * file ; la mise en file vient ensuite, jamais dans une transaction. Les fonctions de ce module sont appelées par les
+ * gestes de l'apporteur et par l'échéance (autres PR) : rien ici ne les branche. Les contrôles au départ
+ * (`relecture-au-depart.ts`) relisent l'état au moment de l'envoi.
+ */
+import { prisma } from "@/lib/prisma";
+import { decryptPii } from "@/lib/pii-crypto";
+import { envoyer } from "@/features/apporteurs-reseau/envois";
+import { jobIdSansDeuxPoints, resultatDeLEnfilage } from "@/server/email/envoi-monde";
+import { enqueueEmail } from "@/server/queue/queues";
+import { VERSION_CHARGE_APPEL } from "@/lib/email/templates/demande-appel-noms";
+
+export const REGIME_APPEL = "appel_v4";
+
+/** `retenu` : relais ou opposition ; `ignore` : rien à envoyer (régime, état ou donnée manquante) ; `deja` : déjà réservé. */
+export type ResultatEmission = "mis-en-file" | "retenu" | "ignore" | "deja" | "indisponible";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function partiesParis(d: Date): Record<string, string> {
+  const o: Record<string, string> = {};
+  for (const p of new Intl.DateTimeFormat("fr-FR", {
+    timeZone: "Europe/Paris",
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    hour: "numeric",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(d)) {
+    o[p.type] = p.value;
+  }
+  return o;
+}
+
+/** « jeudi 17 décembre » (heure de Paris). */
+export function libelleJour(d: Date): string {
+  const p = partiesParis(d);
+  return `${p["weekday"]} ${p["day"]} ${p["month"]}`;
+}
+
+/** « jeudi 17 décembre, 12 h » ou « jeudi 17 décembre, 12 h 30 » (heure de Paris). Précédé de « d'ici » par le gabarit. */
+export function libelleLimiteAppel(d: Date): string {
+  const p = partiesParis(d);
+  const minutes = p["minute"] === "00" ? "" : ` ${p["minute"]}`;
+  return `${libelleJour(d)}, ${Number(p["hour"])} h${minutes}`;
+}
+
+const SELECTION = {
+  id: true,
+  submissionId: true,
+  apporteurId: true,
+  regime: true,
+  appelEtat: true,
+  appelJusquAt: true,
+  appelPrisAt: true,
+  gardeJusquAt: true,
+  repriseAt: true,
+  affectation: true,
+  c2DemandeAt: true,
+  c2EnvoyeAt: true,
+} as const;
+
+async function lireLigne(demandeId: string) {
+  if (!UUID.test(demandeId)) return null;
+  const l = await prisma.teamMemberDemande.findUnique({
+    where: { id: demandeId },
+    select: SELECTION,
+  });
+  return l && l.regime === REGIME_APPEL ? l : null;
+}
+type Ligne = NonNullable<Awaited<ReturnType<typeof lireLigne>>>;
+
+async function nomEntreprise(submissionId: string): Promise<string> {
+  const s = await prisma.submission.findUnique({
+    where: { id: submissionId },
+    select: { companyName: true },
+  });
+  return s?.companyName?.trim() || "Une entreprise";
+}
+
+async function adresseApporteur(apporteurId: string): Promise<string | null> {
+  const a = await prisma.apporteurReseau.findUnique({
+    where: { id: apporteurId },
+    select: { email: true },
+  });
+  return a ? decryptPii(a.email) : null;
+}
+
+const aussiResultat = (r: string): ResultatEmission =>
+  r === "envoye" || r === "en-validation"
+    ? "mis-en-file"
+    : r === "retenu"
+      ? "retenu"
+      : "indisponible";
+
+/** La charge commune : version, demande, heure limite (ISO) si elle existe. Jamais une coordonnée du client. */
+function charge(
+  demandeId: string,
+  limiteAt: Date | null,
+  champs: Record<string, unknown>,
+): Record<string, unknown> {
+  return {
+    v: VERSION_CHARGE_APPEL,
+    demandeId,
+    ...(limiteAt ? { limiteAt: limiteAt.toISOString() } : {}),
+    ...champs,
+  };
+}
+
+// ── A1 — l'offre (appelée par `informer.ts`) ─────────────────────────────────────────────────────────────────────
+
+/** `jobId` de l'offre : un e-mail par demande. */
+export const jobIdOffre = (demandeId: string): string => `demande-appel-offre-${demandeId}`;
+
+/**
+ * A1. L'heure limite est celle de la LIGNE (`gardeJusquAt`) ; une ligne sans heure à venir n'envoie rien. `entreprise`
+ * vient de l'appelant (déjà lue) ; absente, la ligne est relue.
+ */
+export async function emettreOffre(
+  demandeId: string,
+  entreprise?: string | null,
+  maintenant: Date = new Date(),
+): Promise<ResultatEmission> {
+  const l = await lireLigne(demandeId);
+  if (!l?.apporteurId || !l.gardeJusquAt || l.gardeJusquAt.getTime() <= maintenant.getTime()) {
+    return "ignore";
+  }
+  if (l.appelEtat !== null || l.appelPrisAt !== null || l.repriseAt !== null) return "ignore";
+  const destinataire = await adresseApporteur(l.apporteurId);
+  if (!destinataire) return "indisponible";
+  const nom = entreprise?.trim() || (await nomEntreprise(l.submissionId));
+  const r = await envoyer({
+    gabarit: "demande-appel-offre",
+    destinataire,
+    payload: charge(l.id, l.gardeJusquAt, {
+      entreprise: nom,
+      limite: libelleLimiteAppel(l.gardeJusquAt),
+    }),
+    entityType: "ApporteurReseau",
+    entityId: l.apporteurId,
+    jobId: jobIdOffre(l.id),
+  });
+  return aussiResultat(r);
+}
+
+// ── A3 — les coordonnées, après la prise ─────────────────────────────────────────────────────────────────────────
+
+export async function emettreCoordonnees(demandeId: string): Promise<ResultatEmission> {
+  const l = await lireLigne(demandeId);
+  if (!l?.apporteurId || l.appelPrisAt === null || !l.appelJusquAt || l.repriseAt !== null) {
+    return "ignore";
+  }
+  const destinataire = await adresseApporteur(l.apporteurId);
+  if (!destinataire) return "indisponible";
+  const r = await envoyer({
+    gabarit: "demande-appel-coordonnees",
+    destinataire,
+    payload: charge(l.id, l.appelJusquAt, {
+      entreprise: await nomEntreprise(l.submissionId),
+      limite: libelleLimiteAppel(l.appelJusquAt),
+    }),
+    entityType: "ApporteurReseau",
+    entityId: l.apporteurId,
+    jobId: `demande-appel-coordonnees-${l.id}`,
+  });
+  return aussiResultat(r);
+}
+
+// ── A5 — on peut rappeler (un e-mail par essai) ──────────────────────────────────────────────────────────────────
+
+/** `numeroEssai` : 1, 2… L'essai fait partie du `jobId` : le deuxième essai a son propre e-mail. */
+export async function emettreRappeler(
+  demandeId: string,
+  numeroEssai: number,
+): Promise<ResultatEmission> {
+  if (!Number.isInteger(numeroEssai) || numeroEssai < 1) return "ignore";
+  const l = await lireLigne(demandeId);
+  if (!l?.apporteurId || l.appelEtat !== "essai" || !l.appelJusquAt || l.repriseAt !== null) {
+    return "ignore";
+  }
+  const destinataire = await adresseApporteur(l.apporteurId);
+  if (!destinataire) return "indisponible";
+  const r = await envoyer({
+    gabarit: "demande-appel-rappeler",
+    destinataire,
+    payload: charge(l.id, l.appelJusquAt, {
+      entreprise: await nomEntreprise(l.submissionId),
+      limite: libelleLimiteAppel(l.appelJusquAt),
+    }),
+    entityType: "ApporteurReseau",
+    entityId: l.apporteurId,
+    jobId: `demande-appel-rappeler-${l.id}-${numeroEssai}`,
+  });
+  return aussiResultat(r);
+}
+
+// ── C2 — au client, une seule fois ───────────────────────────────────────────────────────────────────────────────
+
+/**
+ * « Nous avons essayé de vous joindre ». UNE SEULE FOIS par demande : `c2DemandeAt` est posé par une écriture
+ * conditionnelle (`where c2DemandeAt null`) ; seul l'appel qui l'a posée met en file. Mise en file refusée par la file :
+ * la réservation est levée pour qu'un autre essai puisse la reprendre ; un message retenu (opposition) la garde.
+ * L'adresse du client est lue ici, déchiffrée pour la mise en file, jamais journalisée ni mise dans le `jobId`.
+ */
+export async function emettreMessageClient(
+  demandeId: string,
+  maintenant: Date = new Date(),
+): Promise<ResultatEmission> {
+  const l = await lireLigne(demandeId);
+  if (!l || l.c2DemandeAt !== null || l.c2EnvoyeAt !== null) return l ? "deja" : "ignore";
+  if (l.repriseAt !== null || !l.appelJusquAt) return "ignore";
+  const reserve = await prisma.teamMemberDemande.updateMany({
+    where: { id: l.id, regime: REGIME_APPEL, c2DemandeAt: null, c2EnvoyeAt: null },
+    data: { c2DemandeAt: maintenant },
+  });
+  if (reserve.count !== 1) return "deja";
+
+  const lever = async () => {
+    try {
+      await prisma.teamMemberDemande.updateMany({
+        where: { id: l.id, c2DemandeAt: maintenant, c2EnvoyeAt: null },
+        data: { c2DemandeAt: null },
+      });
+    } catch {
+      console.error("[appel] réservation du message client non levée");
+    }
+  };
+  try {
+    const s = await prisma.submission.findUnique({
+      where: { id: l.submissionId },
+      select: { contactEmail: true },
+    });
+    const adresse = s ? decryptPii(s.contactEmail) : null;
+    if (!adresse) {
+      await lever();
+      return "indisponible";
+    }
+    let prenom = "";
+    if (l.apporteurId) {
+      const a = await prisma.apporteurReseau.findUnique({
+        where: { id: l.apporteurId },
+        select: { prenom: true },
+      });
+      prenom = (a ? decryptPii(a.prenom) : "") ?? "";
+    }
+    const r = await enqueueEmail(
+      "demande-appel-client-essai",
+      adresse,
+      "fr",
+      charge(l.id, l.appelJusquAt, prenom ? { collaborateur: prenom } : {}),
+      {
+        jobId: jobIdSansDeuxPoints(`demande-appel-client-essai-${l.id}`)!,
+        entityType: "TeamMemberDemande",
+        entityId: l.id,
+      },
+    );
+    const resultat = aussiResultat(resultatDeLEnfilage(r));
+    if (resultat === "mis-en-file") {
+      await prisma.teamMemberDemande.updateMany({
+        where: { id: l.id, c2EnvoyeAt: null },
+        data: { c2EnvoyeAt: new Date() },
+      });
+    } else if (resultat === "indisponible") {
+      await lever();
+    }
+    return resultat;
+  } catch {
+    await lever();
+    return "indisponible";
+  }
+}
+
+// ── A7 — l'entreprise est réservée ───────────────────────────────────────────────────────────────────────────────
+
+/** `finReservationAt` : fin de la réservation, décidée par l'appelant (geste « j'ai parlé au client »). */
+export async function emettreReservee(
+  demandeId: string,
+  finReservationAt: Date,
+  appelFaitAt?: Date,
+): Promise<ResultatEmission> {
+  const l = await lireLigne(demandeId);
+  if (!l?.apporteurId) return "ignore";
+  const destinataire = await adresseApporteur(l.apporteurId);
+  if (!destinataire) return "indisponible";
+  const p = appelFaitAt ? partiesParis(appelFaitAt) : null;
+  const r = await envoyer({
+    gabarit: "demande-appel-reservee",
+    destinataire,
+    payload: charge(l.id, finReservationAt, {
+      entreprise: await nomEntreprise(l.submissionId),
+      dateFin: libelleJour(finReservationAt),
+      ...(appelFaitAt && p
+        ? { appelLe: `${libelleJour(appelFaitAt)} à ${Number(p["hour"])} h ${p["minute"]}` }
+        : {}),
+    }),
+    entityType: "ApporteurReseau",
+    entityId: l.apporteurId,
+    jobId: `demande-appel-reservee-${l.id}`,
+  });
+  return aussiResultat(r);
+}
+
+// ── A9 — Axion-IA.com attribue l'entreprise ──────────────────────────────────────────────────────────────────────
+
+/** `apporteurId` : le bénéficiaire de l'attribution (la ligne peut encore porter l'ancien). */
+export async function emettreAttribuee(
+  demandeId: string,
+  apporteurId: string,
+): Promise<ResultatEmission> {
+  if (!UUID.test(apporteurId)) return "ignore";
+  const l = await lireLigne(demandeId);
+  if (!l) return "ignore";
+  const destinataire = await adresseApporteur(apporteurId);
+  if (!destinataire) return "indisponible";
+  const r = await envoyer({
+    gabarit: "demande-appel-attribuee",
+    destinataire,
+    payload: charge(l.id, l.appelJusquAt ?? l.gardeJusquAt, {
+      entreprise: await nomEntreprise(l.submissionId),
+    }),
+    entityType: "ApporteurReseau",
+    entityId: apporteurId,
+    jobId: `demande-appel-attribuee-${l.id}-${apporteurId}`,
+  });
+  return aussiResultat(r);
+}
+
+// ── A6 — le délai est fini ───────────────────────────────────────────────────────────────────────────────────────
+
+/** Seulement une ligne reprise par Axion-IA.com (`repriseAt` posé) ET dont l'option est échue (`appelEtat = 'echue'`). */
+export async function emettreDelaiFini(demandeId: string): Promise<ResultatEmission> {
+  const l = await lireLigne(demandeId);
+  if (!l?.apporteurId || l.repriseAt === null || l.appelEtat !== "echue") return "ignore";
+  const destinataire = await adresseApporteur(l.apporteurId);
+  if (!destinataire) return "indisponible";
+  const r = await envoyer({
+    gabarit: "demande-appel-delai-fini",
+    destinataire,
+    payload: charge(l.id, l.appelJusquAt, { entreprise: await nomEntreprise(l.submissionId) }),
+    entityType: "ApporteurReseau",
+    entityId: l.apporteurId,
+    jobId: `demande-appel-delai-fini-${l.id}`,
+  });
+  return aussiResultat(r);
+}
+
+// ── A8 — le client a répondu (appelée par le relevé des réponses) ────────────────────────────────────────────────
+
+/**
+ * Une réponse du client = un e-mail (`jobId` par IDENTIFIANT DE RÉPONSE). L'appelant ne l'invoque jamais pour une
+ * réponse automatique ni pour un message du dossier « Spam ». Rien ne part si la demande n'est pas du régime appel, si
+ * elle n'a plus d'apporteur chargé, ou si l'entreprise lui a été retirée (`affectation = 'perdue'`).
+ */
+export async function emettreReponseClient(
+  submissionId: string,
+  replyId: string,
+): Promise<ResultatEmission> {
+  if (!UUID.test(replyId) || !UUID.test(submissionId)) return "ignore";
+  const l = await prisma.teamMemberDemande.findUnique({
+    where: { submissionId },
+    select: SELECTION,
+  });
+  if (!l || l.regime !== REGIME_APPEL || !l.apporteurId || l.affectation === "perdue") {
+    return "ignore";
+  }
+  const destinataire = await adresseApporteur(l.apporteurId);
+  if (!destinataire) return "indisponible";
+  const r = await envoyer({
+    gabarit: "demande-appel-reponse",
+    destinataire,
+    payload: charge(l.id, l.appelJusquAt ?? l.gardeJusquAt, {
+      entreprise: await nomEntreprise(l.submissionId),
+    }),
+    entityType: "ApporteurReseau",
+    entityId: l.apporteurId,
+    jobId: `demande-appel-reponse-${replyId}`,
+  });
+  return aussiResultat(r);
+}
+
+export type { Ligne as LigneAppel };

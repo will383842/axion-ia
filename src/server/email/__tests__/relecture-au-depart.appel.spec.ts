@@ -67,6 +67,8 @@ import { RELECTURES_AU_DEPART, type JobAuDepart } from "@/server/email/relecture
 
 const N = NOMS_APPEL_APPORTEUR;
 const A1_A9 = Object.values(N);
+/** A9 annonce un fait acquis : elle est exemptée de l'interrupteur (tous les autres contrôles restent). */
+const SOUS_INTERRUPTEUR = A1_A9.filter((n) => n !== N.attribuee);
 
 const charge = (extra: Record<string, unknown> = {}) => ({
   v: 1,
@@ -130,7 +132,15 @@ describe("A1 à A9 : contrôles communs", () => {
       // Un état propre à chaque gabarit : on prépare celui qui laisse partir.
       etat.demande = {
         ...(etat.demande as object),
-        appelEtat: nom === N.rappeler ? "essai" : nom === N.coordonnees ? "option" : null,
+        appelEtat:
+          nom === N.rappeler
+            ? "essai"
+            : nom === N.coordonnees
+              ? "option"
+              : nom === N.delaiFini
+                ? "echue"
+                : null,
+        repriseAt: nom === N.delaiFini ? IL_Y_A_1H : null,
         appelPrisAt: nom === N.coordonnees ? IL_Y_A_1H : null,
         appelJusquAt: nom === N.rappeler || nom === N.coordonnees ? DANS_2H : null,
         appelContactId: nom === N.reservee ? "c0c0c0c0-0000-4000-8000-000000000000" : null,
@@ -140,7 +150,7 @@ describe("A1 à A9 : contrôles communs", () => {
     },
   );
 
-  it.each(A1_A9)(
+  it.each(SOUS_INTERRUPTEUR)(
     "%s : interrupteur equipe.garde_demandes ÉTEINT → retenu, sans autre lecture",
     async (nom) => {
       etat.interrupteur = { value: { actif: false, depuis: null } };
@@ -151,18 +161,35 @@ describe("A1 à A9 : contrôles communs", () => {
     },
   );
 
-  it.each(A1_A9)("%s : interrupteur absent de la base → éteint", async (nom) => {
+  it.each(SOUS_INTERRUPTEUR)("%s : interrupteur absent de la base → éteint", async (nom) => {
     etat.interrupteur = null;
     expect(await lancer(jobApporteur(nom))).toMatch(/éteint/);
   });
 
-  it.each(A1_A9)(
+  it.each(SOUS_INTERRUPTEUR)(
     "%s : « actif: true » sans date n'allume rien (même règle que l'équipe)",
     async (nom) => {
       etat.interrupteur = { value: { actif: true } };
       expect(await lancer(jobApporteur(nom))).toMatch(/éteint/);
     },
   );
+
+  it("A9 : interrupteur éteint ou absent → elle part quand même (fait acquis), sans lire l'interrupteur", async () => {
+    etat.interrupteur = { value: { actif: false, depuis: null } };
+    expect(await lancer(jobApporteur(N.attribuee))).toBeNull();
+    expect(etat.lectures).not.toContain("interrupteur");
+    etat.interrupteur = null;
+    expect(await lancer(jobApporteur(N.attribuee))).toBeNull();
+  });
+
+  it("A9 : interrupteur éteint, mais apporteur opposé ou plus actif → retenu quand même", async () => {
+    etat.interrupteur = { value: { actif: false, depuis: null } };
+    etat.opposition = { id: "o1" };
+    expect(await lancer(jobApporteur(N.attribuee))).toMatch(/opposé/);
+    etat.opposition = null;
+    etat.apporteur = { statut: "resilie", resilieAt: null, effaceLe: null };
+    expect(await lancer(jobApporteur(N.attribuee))).toMatch(/n'est plus actif/);
+  });
 
   it.each(A1_A9)("%s : apporteur opposé aux e-mails → retenu", async (nom) => {
     etat.opposition = { id: "o1" };
@@ -191,9 +218,9 @@ describe("A1 à A9 : contrôles communs", () => {
 
   it.each(
     A1_A9.flatMap((nom) =>
-      ["interrupteur", "opposition", "apporteur", "retrait", "preavis", "demande"].map(
-        (lecture) => [nom, lecture] as const,
-      ),
+      ["interrupteur", "opposition", "apporteur", "retrait", "preavis", "demande"]
+        .filter((lecture) => !(nom === N.attribuee && lecture === "interrupteur"))
+        .map((lecture) => [nom, lecture] as const),
     ),
   )(
     "%s : si la lecture « %s » échoue, le lecteur LÈVE (réessai), il ne retient ni ne laisse partir",
@@ -329,6 +356,20 @@ describe("A5 : contact, reprise, limite changée ou passée", () => {
 });
 
 describe("A6 : contact ou attribution forcée", () => {
+  beforeEach(() => {
+    // A6 exige la reprise ET l'option échue.
+    etat.demande = { ...(etat.demande as object), repriseAt: IL_Y_A_1H, appelEtat: "echue" };
+  });
+
+  it("sans reprise → retenu ; option non échue (ou sans état) → retenu", async () => {
+    etat.demande = { ...(etat.demande as object), repriseAt: null };
+    expect(await lancer(jobApporteur(N.delaiFini))).toMatch(/pas été reprise/);
+    for (const appelEtat of ["option", "essai", null]) {
+      etat.demande = { ...(etat.demande as object), repriseAt: IL_Y_A_1H, appelEtat };
+      expect(await lancer(jobApporteur(N.delaiFini)), String(appelEtat)).toMatch(/pas échue/);
+    }
+  });
+
   it("part sinon ; contact déclaré → retenu ; attribution forcée → retenu", async () => {
     expect(await lancer(jobApporteur(N.delaiFini))).toBeNull();
     etat.demande = {

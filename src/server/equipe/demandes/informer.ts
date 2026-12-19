@@ -14,6 +14,7 @@ import type { IssuePoseGarde } from "./garde";
 import { libelleLimite } from "./garde-libelles";
 import { calculerFenetre, fenetreRappelActive, reprendreSansFenetre } from "./fenetre";
 import { JOB_ID_DEMANDE_VIA_PAGE } from "./reprise";
+import { REGIME_APPEL, emettreOffre } from "./emetteurs-appel";
 
 export interface DemandeAInformer {
   id: string;
@@ -22,6 +23,11 @@ export interface DemandeAInformer {
   siret: string | null;
   informe: Informe;
   avenantPageId: string | null;
+  /**
+   * Régime écrit sur la ligne à sa création (`appel_v4`, `garde_v3`, ou `null`). Absent : la ligne est relue ; une lecture
+   * impossible vaut « ancienne ligne » (seuls des appelants directs omettent ce champ ; `enregistrer.ts` le passe toujours).
+   */
+  regime?: string | null;
 }
 
 export interface DonneesDemande {
@@ -82,6 +88,60 @@ async function echec(
   return { informe: false, motif };
 }
 
+async function regimeDeLaLigne(id: string): Promise<string | null> {
+  try {
+    const l = await prisma.teamMemberDemande.findUnique({
+      where: { id },
+      select: { regime: true },
+    });
+    return l?.regime ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Ligne `appel_v4` : l'e-mail d'offre (A1, `demande-appel-offre`), JAMAIS la fenêtre de 4 h ouvrées ni la reprise « sans
+ * fenêtre ». L'heure limite et la décision viennent de la LIGNE. Une issue de pose autre que « garde » (prise en charge,
+ * doublon, écriture manquée) n'envoie rien ici. `transmiseAt` n'est écrit qu'APRÈS la mise en file. Aucune coordonnée du
+ * client dans la charge.
+ */
+async function informerAppel(
+  demande: DemandeAInformer,
+  donnees: DonneesDemande,
+  maintenant: Date,
+  garde: IssuePoseGarde | undefined,
+): Promise<ResultatInformer> {
+  const non = { informe: false, motif: demande.informe } as const;
+  if (garde !== undefined && garde.statut !== "garde") return non;
+  let r: Awaited<ReturnType<typeof emettreOffre>>;
+  try {
+    r = await emettreOffre(demande.id, donnees.entreprise, maintenant);
+  } catch {
+    r = "indisponible";
+  }
+  if (r === "ignore" || r === "deja") return non;
+  if (r !== "mis-en-file") {
+    const motif: Informe = r === "retenu" ? "non_envoye_opposition" : "non_envoye_erreur";
+    await ecrire(demande, { informe: motif });
+    return { informe: false, motif };
+  }
+  await ecrire(demande, { transmiseAt: maintenant });
+  try {
+    await prisma.teamMemberEvent.create({
+      data: {
+        memberId: demande.memberId,
+        action: "demande.information_envoyee",
+        actor: "systeme",
+        details: { demandeId: demande.id, informe: demande.informe },
+      },
+    });
+  } catch {
+    console.error("[equipe-demande] événement non écrit");
+  }
+  return { informe: true, motif: demande.informe };
+}
+
 export async function informerCollaborateur(
   demande: DemandeAInformer,
   donnees: DonneesDemande,
@@ -97,6 +157,8 @@ export async function informerCollaborateur(
   ) {
     return { informe: false, motif: demande.informe };
   }
+  const regime = demande.regime !== undefined ? demande.regime : await regimeDeLaLigne(demande.id);
+  if (regime === REGIME_APPEL) return informerAppel(demande, donnees, maintenant, garde);
   const fenetre = await fenetreRappelActive();
   // Régime garde : l'heure limite remplace la fenêtre de 4 heures ouvrées (une seule source d'heures :
   // `lib/equipe/garde-demande.ts`). Pas de fenêtre ouverte, pas de reprise « sans fenêtre » après l'envoi.

@@ -733,16 +733,22 @@ async function adresseOpposee(job: JobAuDepart): Promise<boolean> {
  * Communs à A1 → A9 : interrupteur `equipe.garde_demandes` allumé, apporteur non opposé, apporteur actif
  * (contrat signé, ni résilié ni effacé, ni retrait ni préavis). Rend le motif, ou `null`.
  */
-async function motifCommunAppelApporteur(job: JobAuDepart): Promise<string | null> {
+async function motifCommunAppelApporteur(
+  job: JobAuDepart,
+  /** A9 seulement : l'annonce d'un fait acquis ne dépend pas de l'interrupteur ; tous les autres contrôles restent. */
+  sansInterrupteur = false,
+): Promise<string | null> {
   if (job.entityType !== "ApporteurReseau" || !job.entityId || !UUID_APPEL.test(job.entityId)) {
     chargeInconnue(job, "apporteur absent");
   }
-  const reglage = await prisma.siteSetting.findUnique({
-    where: { key: CLES_EQUIPE.gardeDemandes },
-    select: { value: true },
-  });
-  if (reglage === null || !lireValeur(reglage.value).actif) {
-    return "interrupteur « equipe.garde_demandes » éteint";
+  if (!sansInterrupteur) {
+    const reglage = await prisma.siteSetting.findUnique({
+      where: { key: CLES_EQUIPE.gardeDemandes },
+      select: { value: true },
+    });
+    if (reglage === null || !lireValeur(reglage.value).actif) {
+      return "interrupteur « equipe.garde_demandes » éteint";
+    }
   }
   if (await adresseOpposee(job)) return "l'apporteur s'est opposé aux e-mails";
   const a = await prisma.apporteurReseau.findUnique({
@@ -826,6 +832,9 @@ const reglesRappeler: ReglePropre = (d, { job, limiteAt, maintenant }) => {
 
 const reglesDelaiFini: ReglePropre = async (d, { job, demandeId }) => {
   if (d.appelContactId !== null) return "le contact est déclaré";
+  // A6 : la demande doit avoir été reprise par Axion-IA.com ET l'option être échue, sinon l'e-mail dirait faux.
+  if (d.repriseAt === null) return "la demande n'a pas été reprise par Axion-IA.com";
+  if (d.appelEtat !== "echue") return "l'option n'est pas échue";
   const forcee = await prisma.apporteurAffectationForcee.findFirst({
     where: { demandeId, apporteurId: job.entityId! },
     select: { id: true },
@@ -847,10 +856,13 @@ const reglesReponse: ReglePropre = (d, { job }) =>
 
 const reglesAucune: ReglePropre = () => null;
 
-function lecteurApporteurAppel(regle: ReglePropre): LecteurAuDepart {
+function lecteurApporteurAppel(
+  regle: ReglePropre,
+  options: { sansInterrupteur?: boolean } = {},
+): LecteurAuDepart {
   return async (job) => {
     const { demandeId, limiteAt } = chargeAppel(job);
-    const commun = await motifCommunAppelApporteur(job);
+    const commun = await motifCommunAppelApporteur(job, options.sansInterrupteur === true);
     if (commun !== null) return commun;
     const d = await demandeAppel(demandeId);
     if (d === null) return "la demande n'existe plus";
@@ -930,7 +942,7 @@ export const RELECTURES_AU_DEPART: ReadonlyMap<string, LecteurAuDepart> = new Ma
   [NOMS_APPEL_APPORTEUR.delaiFini, lecteurApporteurAppel(reglesDelaiFini)],
   [NOMS_APPEL_APPORTEUR.reservee, lecteurApporteurAppel(reglesReservee)],
   [NOMS_APPEL_APPORTEUR.reponse, lecteurApporteurAppel(reglesReponse)],
-  [NOMS_APPEL_APPORTEUR.attribuee, lecteurApporteurAppel(reglesAucune)],
+  [NOMS_APPEL_APPORTEUR.attribuee, lecteurApporteurAppel(reglesAucune, { sansInterrupteur: true })],
   [NOM_APPEL_QUESTION_DECLARATION, relireQuestionDeclaration],
   [NOM_APPEL_CLIENT_ESSAI, relireClientEssai],
 ]);
