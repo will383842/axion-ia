@@ -23,13 +23,15 @@ export function estConflitSerialisation(err: unknown): boolean {
   const e = err as { code?: unknown; meta?: { code?: unknown } } | null;
   if (e?.code === "P2034") return true;
   // Requête brute : Prisma enveloppe l'échec Postgres 40001 (serialization_failure) dans P2010.
-  return e?.code === "P2010" && String(e.meta?.code) === "40001";
+  // Interblocage 40P01 (deadlock_detected) : Postgres a annulé cette transaction en entier, le rejeu est
+  // sûr de la même façon. Jamais P2002 (unicité) : rejouer reproduirait le même refus.
+  return e?.code === "P2010" && ["40001", "40P01"].includes(String(e.meta?.code));
 }
 
 const attente = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 /**
- * Exécute `executer` ; sur P2034, la rejoue jusqu'à `essais` fois au total, puis lève
+ * Exécute `executer` ; sur P2034 (ou interblocage 40P01), la rejoue jusqu'à `essais` fois au total, puis lève
  * `ConflitSerialisationError`. Toute autre erreur remonte telle quelle.
  */
 export async function avecRelanceSerialisation<T>(
