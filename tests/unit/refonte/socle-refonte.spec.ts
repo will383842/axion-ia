@@ -87,7 +87,7 @@ describe("interrupteur", () => {
   it("REFONTE vaut 'ancienne' partout (header, footer et chaque clé de pages)", () => {
     expect(REFONTE.header).toBe("ancienne");
     expect(REFONTE.footer).toBe("ancienne");
-    expect(Object.keys(REFONTE.pages)).toHaveLength(60);
+    expect(Object.keys(REFONTE.pages)).toHaveLength(65);
     for (const [cle, valeur] of Object.entries(REFONTE.pages))
       expect([cle, valeur]).toEqual([cle, "ancienne"]);
   });

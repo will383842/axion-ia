@@ -77,6 +77,12 @@ export const REFONTE = {
     "cas-usage": "ancienne",
     // Équipe et carrières (éteintes) :
     "equipe-hub": "ancienne",
+    // Landings d'annonce, du Tour et des QR ; portes des espaces formateur et apporteur (toutes éteintes) :
+    "landing-annonce": "ancienne",
+    "landing-tour": "ancienne",
+    "landing-qr": "ancienne",
+    "porte-formateur": "ancienne",
+    "porte-apporteur": "ancienne",
   },
 } as const;
 
