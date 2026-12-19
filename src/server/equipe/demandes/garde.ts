@@ -51,7 +51,6 @@ import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupte
 
 import { envoyerEmailApporteurGarde } from "./emails-garde";
 import { occupeeParUnAutre } from "./garde-occupation";
-import { soumissionsDeTest } from "./garde-test";
 import { libelleDate, libelleLimite } from "./garde-libelles";
 import { MOTIF_DOUBLON_CLOS, MOTIF_OFFRE_CADUQUE, REGIME_GARDE } from "./garde-repository";
 import { apporteursAvecRappel } from "./rappel-garde";
