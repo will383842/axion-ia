@@ -48,6 +48,8 @@ export interface EtatExamenDetail extends EtatExamen {
   readonly maintenues: ReadonlySet<string>;
   /** Présentation → demande qui la porte (lien de l'équipe, jamais montré à l'apporteur). */
   readonly demandeDe: ReadonlyMap<string, string>;
+  /** Présentation → jour d'ouverture de l'examen en cours (`controle_at` de la ligne en examen ; pour l'affichage seul). */
+  readonly ouvertLe: ReadonlyMap<string, Date>;
 }
 
 const VIDE: EtatExamenDetail = {
@@ -55,6 +57,7 @@ const VIDE: EtatExamenDetail = {
   nonRetenues: new Set(),
   maintenues: new Set(),
   demandeDe: new Map(),
+  ouvertLe: new Map(),
 };
 
 /** Le sous-ensemble du client Prisma lu ici (le client lui-même ou celui d'une transaction). */
@@ -100,7 +103,7 @@ async function lire(
           }
         : { controle: { in: [CONTROLE_EN_EXAMEN, CONTROLE_NON_RETENU] } }),
     },
-    select: { id: true, demandeId: true, declareAt: true, controle: true },
+    select: { id: true, demandeId: true, declareAt: true, controle: true, controleAt: true },
   });
   if (lignes.length === 0) return VIDE;
   const presentationIds = [...new Set(demandes.map((d) => d.presentationId!))];
@@ -121,6 +124,7 @@ async function lire(
   const nonRetenues = new Set<string>();
   const maintenues = new Set<string>();
   const demandeDe = new Map<string, string>();
+  const ouvertLe = new Map<string, Date>();
   for (const d of demandes) {
     const l = ligne.get(d.appelContactId!);
     const pid = d.presentationId!;
@@ -130,7 +134,10 @@ async function lire(
     if (recueAt.get(pid) !== l.declareAt.getTime()) continue;
     if (l.controle === CONTROLE_NON_RETENU) nonRetenues.add(pid);
     else if (l.controle === CONTROLE_MAINTENU) maintenues.add(pid);
-    else enExamen.add(pid);
+    else {
+      enExamen.add(pid);
+      if (l.controleAt) ouvertLe.set(pid, l.controleAt);
+    }
     if (l.controle !== CONTROLE_MAINTENU) demandeDe.set(pid, d.id);
   }
   // Un appel non retenu l'emporte sur un examen ouvert ailleurs : jamais dans les deux ensembles.
@@ -143,6 +150,7 @@ async function lire(
       [...maintenues].filter((pid) => !ouverts.has(pid) && !nonRetenues.has(pid)),
     ),
     demandeDe,
+    ouvertLe,
   };
 }
 

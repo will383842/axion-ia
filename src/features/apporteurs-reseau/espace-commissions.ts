@@ -13,6 +13,7 @@ import "server-only";
 
 import { prisma } from "@/lib/prisma";
 
+import { delaiDepasse, jourLimiteExamen } from "@/server/equipe/demandes/examen-appel-delai";
 import { detailExamenPresentations, type EtatExamenDetail } from "./examen-commission";
 import { signalerErreurReseau } from "./signaler";
 import { tableAbsente } from "./reservation-presentation";
@@ -170,6 +171,14 @@ export async function lireEspaceCommissions(
           examen: {
             enCours: new Set([...examen.enExamen].filter((id) => propres.has(id))),
             termines: new Set([...examen.maintenues].filter((id) => propres.has(id))),
+            // La règle de délai de l'équipe, réutilisée : jamais de date passée (la phrase sans date).
+            limites: new Map(
+              [...examen.ouvertLe].flatMap(([id, ouvertAt]) =>
+                propres.has(id) && !delaiDepasse(ouvertAt, maintenant)
+                  ? [[id, new Date(`${jourLimiteExamen(ouvertAt)}T12:00:00Z`)] as const]
+                  : [],
+              ),
+            ),
           },
         }
       : {}),

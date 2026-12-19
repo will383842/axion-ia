@@ -26,6 +26,8 @@ const env = vi.hoisted(() => {
   return { ok: true };
 });
 void env;
+// Le vrai écrivain chiffre le motif : une clé d'essai suffit (jamais une vraie).
+process.env["PII_ENCRYPTION_KEY"] ??= "a".repeat(64);
 
 vi.mock("server-only", () => ({}));
 
@@ -59,6 +61,15 @@ import {
   TEXTES_VERSEMENT_EN_EXAMEN,
 } from "../../../src/features/apporteurs-reseau/versements-en-examen";
 import { dateFr, jourParis } from "../../../src/features/apporteurs-reseau/autofacture-donnees";
+import {
+  delaiDepasse,
+  jourLimiteExamen,
+} from "../../../src/server/equipe/demandes/examen-appel-delai";
+import {
+  cloreExamen,
+  ouvrirExamen,
+  depsExamenParDefaut,
+} from "../../../src/server/equipe/demandes/examen-appel";
 import { texteVerification } from "../../../src/features/apporteurs-reseau/textes-verification";
 
 const PREFIXE = "Affichage-examen-";
@@ -211,11 +222,23 @@ afterAll(async () => {
 });
 
 describe("espace de l'apporteur : sa propre présentation", () => {
-  it("pendant l'examen : « En cours de vérification. Nous revenons vers vous. » (aucune date n'est définie)", async () => {
+  it("pendant l'examen : la date limite de la règle de l'équipe (ouverture + 15 jours de Paris)", async () => {
     const a = await semerApporteur();
     const p = await semerPresentation(a);
     await semerCommission(a, p);
-    await semerAppel(p, { controle: "doute", controleAt: new Date() });
+    const ouvert = new Date(Date.now() - 2 * JOUR);
+    await semerAppel(p, { controle: "doute", controleAt: ouvert });
+    const limite = jourLimiteExamen(ouvert);
+    expect(phrases(await vue(a))).toEqual([
+      `En cours de vérification. Nous vous répondons avant le ${limite}.`,
+    ]);
+  });
+
+  it("date limite dépassée : aucune date passée, « Nous revenons vers vous. »", async () => {
+    const a = await semerApporteur();
+    const p = await semerPresentation(a);
+    await semerCommission(a, p);
+    await semerAppel(p, { controle: "doute", controleAt: new Date(Date.now() - 20 * JOUR) });
     expect(phrases(await vue(a))).toEqual(["En cours de vérification. Nous revenons vers vous."]);
   });
 
@@ -449,5 +472,97 @@ describe("console des versements", () => {
     }
     const lus = (await lireVersementsEnExamen()).map((x) => x.numero);
     for (const n of numeros) expect(lus).not.toContain(n);
+  });
+});
+
+describe("avec le VRAI écrivain de l'équipe (ouvrir puis clore l'examen)", () => {
+  async function superAdmin(): Promise<string> {
+    const u = await prisma.adminUser.create({
+      data: {
+        name: "Essai",
+        email: `${PREFIXE}${randomUUID().slice(0, 8)}@example.test`,
+        passwordHash: "x".repeat(20),
+        role: "super_admin",
+        status: "active",
+      },
+      select: { id: true },
+    });
+    return u.id;
+  }
+  const deps = (userId: string, maintenant = () => new Date()) => ({
+    ...depsExamenParDefaut({
+      session: async () => ({ userId, role: "super_admin" }),
+      revalider: () => undefined,
+    }),
+    interrupteur: async () => true,
+    maintenant,
+  });
+  const motif = "motif d'essai assez long pour passer";
+
+  it("ce que l'écrivain pose est ce que l'affichage lit : apporteur, parrain (silence), console", async () => {
+    const admin = await superAdmin();
+    const parrain = await semerApporteur();
+    const filleul = await semerApporteur();
+    const pf = await semerPresentation(filleul);
+    const numeroF = numeroPiece();
+    const numeroP = numeroPiece();
+    await semerCommission(filleul, pf, { numero: numeroF, montant: 9000 });
+    const pp = await semerPresentation(parrain);
+    await semerCommission(parrain, pp, { numero: numeroP, montant: 7000 });
+    await semerCommission(parrain, pf, { parrainage: true, numero: numeroP, montant: 3000 });
+    const { demandeId, ligneId } = await semerAppel(pf, { controle: "a_controler" });
+
+    const ouvert = new Date(Date.now() - 3 * JOUR);
+    const r1 = await ouvrirExamen(
+      { demandeId, ligneId, derniereLigneId: ligneId, motif },
+      deps(admin, () => ouvert),
+      (x) => x,
+    );
+    expect(r1).toMatchObject({ ok: true });
+
+    // La règle d'argent et l'affichage lisent la même valeur.
+    expect([...(await etatExamenPresentations(prisma, [pf])).enExamen]).toEqual([pf]);
+    expect(phrases(await vue(filleul))).toEqual([
+      `En cours de vérification. Nous vous répondons avant le ${jourLimiteExamen(ouvert)}.`,
+    ]);
+    expect(delaiDepasse(ouvert, new Date())).toBe(false);
+    // Parrain : silence total.
+    expect(JSON.stringify(await vue(parrain))).not.toContain("verification");
+    // Console : la pièce du filleul attend, avec le lien vers la demande.
+    const console1 = await lireVersementsEnExamen();
+    const ligne = console1.find((x) => x.numero === numeroF);
+    expect(ligne?.demandeIds).toEqual([demandeId]);
+
+    // Clôture « maintenu ».
+    const r2 = await cloreExamen(
+      { demandeId, ligneId, derniereLigneId: ligneId, motif, decision: "maintenir" },
+      deps(admin),
+      (x) => x,
+    );
+    expect(r2.ok).toBe(true);
+    expect((await etatExamenPresentations(prisma, [pf])).enExamen.size).toBe(0);
+    expect(phrases(await vue(filleul))).toEqual([
+      "Vérification terminée. Votre commission suit son cours.",
+    ]);
+    expect(JSON.stringify(await vue(parrain))).not.toContain("verification");
+    expect((await lireVersementsEnExamen()).some((x) => x.numero === numeroF)).toBe(false);
+  });
+
+  it("clôture « ne pas retenir » : plus aucune phrase, rien dans la console", async () => {
+    const admin = await superAdmin();
+    const a = await semerApporteur();
+    const p = await semerPresentation(a);
+    const numero = numeroPiece();
+    await semerCommission(a, p, { numero });
+    const { demandeId, ligneId } = await semerAppel(p, { controle: "coherent" });
+    const d = { demandeId, ligneId, derniereLigneId: ligneId, motif };
+    expect((await ouvrirExamen(d, deps(admin), (x) => x)).ok).toBe(true);
+    expect(phrases(await vue(a))).toHaveLength(1);
+    expect(
+      (await cloreExamen({ ...d, decision: "ne_pas_retenir" }, deps(admin), (x) => x)).ok,
+    ).toBe(true);
+    expect((await etatExamenPresentations(prisma, [p])).nonRetenues.has(p)).toBe(true);
+    expect(phrases(await vue(a))).toEqual([]);
+    expect((await lireVersementsEnExamen()).some((x) => x.numero === numero)).toBe(false);
   });
 });
