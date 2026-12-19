@@ -313,13 +313,13 @@ async function passage(): Promise<void> {
   // par une campagne comprises, régénérations exclues (cf. `compterActualites`).
   const lues = await prisma.contentGenJob
     .findMany({
-      // `cancelled` : n'a rien produit, ne consomme pas le quota. `failed` reste compté
-      // VOLONTAIREMENT : un échec a pu coûter de l'argent, et l'exclure ouvrirait une boucle de
-      // dépenses (échec, quota rouvert, nouvel essai payant).
+      // `cancelled` sans coût : n'a rien produit, ne consomme pas le quota. Un job annulé APRÈS
+      // une dépense et un `failed` restent comptés VOLONTAIREMENT : les exclure ouvrirait une
+      // boucle de dépenses (arrêt, quota rouvert, nouvel essai payant).
       where: {
         contentType: "blog_from_rss",
         createdAt: { gte: debutSemaine },
-        status: { not: "cancelled" },
+        NOT: { status: "cancelled", OR: [{ costUsd: null }, { costUsd: 0 }] },
       },
       select: { id: true, createdAt: true, inputPayload: true },
       orderBy: { createdAt: "desc" },

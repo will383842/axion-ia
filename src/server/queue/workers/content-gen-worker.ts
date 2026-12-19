@@ -747,13 +747,16 @@ async function processJobInterne(
         issue: "plafond_jour",
         motif: verdictJour.motif,
       });
-      return reporterBorne(job, {
+      // Lève quand il reporte ; s'il revient, le job est arrêté : son coût déjà payé est inscrit.
+      await reporterBorne(job, {
         contentGenJobId,
         contentType,
         campaignId: dbJob.campaignId,
         motif: "plafond_jour",
         jeton: dbJob.startedAt,
       });
+      await inscrireCoutJobAnnule(contentGenJobId, dbJob.startedAt);
+      return;
     }
   }
 
@@ -1620,6 +1623,7 @@ async function processJobInterne(
           completedAt: new Date(),
           outputJsonRaw: sortieArret(journal),
         });
+        await inscrireCoutJobAnnule(contentGenJobId, jeton);
         await compterDepenseReprise();
         if (reprise) {
           if (!(await rendreFicheALaRelecture(contentGenJobId).catch(() => false))) {
@@ -1672,6 +1676,7 @@ async function processJobInterne(
             errorMessage: err.message.slice(0, 1000),
             completedAt: new Date(),
           });
+          await inscrireCoutJobAnnule(contentGenJobId, jeton);
           if (reprise) {
             if (!(await rendreFicheALaRelecture(contentGenJobId).catch(() => false))) {
               await creerFicheRelecture(
@@ -1797,8 +1802,9 @@ async function processJobInterne(
           ...(dbJob.anchorRegionSlug ? { anchorRegionSlug: dbJob.anchorRegionSlug } : {}),
         }),
     });
-    // Photo reprise : rangée dans le brouillon qu'un plafond Claude sauverait plus loin.
-    photoBrouillon = photoReprise;
+    // Photo reprise ou tout juste trouvée (déjà réservée) : rangée dans le brouillon qu'un plafond
+    // Claude sauverait plus loin, sinon la reprise la refuserait comme « déjà utilisée ».
+    photoBrouillon = hero;
     // Lot 10D : alt descriptif en français (éteint par défaut ; repli sur l'alt du fournisseur).
     // F122 : actif PAR DÉFAUT quand l'alt du fournisseur est en anglais ; repli français sinon.
     const heroAlt = photoReprise
@@ -1815,6 +1821,7 @@ async function processJobInterne(
             "fr",
           )
         : null;
+    if (hero && heroAlt) photoBrouillon = { ...hero, alt: heroAlt };
     if (hero) {
       await logStep(contentGenJobId, "hero_image_assigned", `Hero image (${hero.source})`, {
         ...(photoReprise ? { reprise: true } : {}),
@@ -3087,7 +3094,7 @@ async function processJobInterne(
       }).catch(() => undefined);
       // Dépense de cette exécution comptée avant le report (une seule fois : drapeau interne).
       await compterDepenseArret().catch(() => undefined);
-      return reporterBorne(job, {
+      await reporterBorne(job, {
         contentGenJobId,
         contentType,
         campaignId: dbJob.campaignId,
@@ -3095,6 +3102,8 @@ async function processJobInterne(
         jeton,
         ...(relacherVerrouMotCle ? { apresArret: relacherVerrouMotCle } : {}),
       });
+      await inscrireCoutJobAnnule(contentGenJobId, jeton);
+      return;
     }
     const errMsg = err instanceof Error ? err.message : String(err);
     await logStepError(contentGenJobId, "error", errMsg, {

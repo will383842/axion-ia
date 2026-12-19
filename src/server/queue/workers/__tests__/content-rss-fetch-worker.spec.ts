@@ -447,7 +447,7 @@ describe("content-rss-fetch-worker — R1 actualités par semaine", () => {
     expect(queueAddMock).not.toHaveBeenCalled();
   });
 
-  it("les jobs en échec comptent ; seul « cancelled » est écarté du comptage", async () => {
+  it("les jobs en échec comptent ; seul « cancelled » SANS coût est écarté du comptage", async () => {
     configurer({ rssMaxPerWeek: 2 });
     compter(0, 2); // 2 jobs, dont des échecs : le quota reste fermé
     parseFeedMock.mockReturnValue([item("a", "IA : facture électronique obligatoire PME", 1 * H)]);
@@ -459,8 +459,12 @@ describe("content-rss-fetch-worker — R1 actualités par semaine", () => {
     for (const appel of countMock.mock.calls) {
       const where = (appel[0] as { where: Record<string, unknown> }).where;
       expect(where.contentType).toBe("blog_from_rss");
-      // `failed` reste compté volontairement (dépense possible) ; `cancelled` n'a rien produit.
-      expect(where.status).toEqual({ not: "cancelled" });
+      // `failed` et « annulé après une dépense » restent comptés : le quota ne se rouvre pas.
+      expect(where.status).toBeUndefined();
+      expect(where.NOT).toEqual({
+        status: "cancelled",
+        OR: [{ costUsd: null }, { costUsd: 0 }],
+      });
     }
   });
 

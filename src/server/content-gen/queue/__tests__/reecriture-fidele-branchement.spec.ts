@@ -200,6 +200,33 @@ describe("F129 branchement : sélecteur et recherche de photo", () => {
     expect(h.reprise).toEqual(reprise);
   });
 
+  it("première génération arrêtée par le plafond : la photo trouvée est reprise, pas recherchée", async () => {
+    const p = ports();
+    const trouvee = {
+      source: "unsplash" as const,
+      url: "https://images.unsplash.com/photo-2",
+      alt: "Réunion d'équipe",
+      assetId: null,
+      photographerName: "Paul",
+      photographerUrl: "https://unsplash.com/@paul",
+    };
+    const brouillon = brouillonDepuisSortie(
+      sortie(),
+      { resolvedKeyword: "k" },
+      clesPhotoDuBrouillon(trouvee),
+    );
+    const h = await photo(p, { reprise: true, prevOutput: brouillon });
+    expect(p.chercher).not.toHaveBeenCalled();
+    expect(h.reprise).toEqual(trouvee);
+  });
+
+  it("refreshArticleId vide : aucune lecture d'article", async () => {
+    const p = ports();
+    await photo(p, { refreshArticleId: "" });
+    expect(p.lireArticle).not.toHaveBeenCalled();
+    expect(p.chercher).toHaveBeenCalledTimes(1);
+  });
+
   it("brouillon de première génération (sans photo) : la reprise cherche 1 photo", async () => {
     const p = ports();
     const brouillon = brouillonDepuisSortie(sortie(), { resolvedKeyword: "k" });

@@ -224,8 +224,9 @@ export async function resoudrePhoto<H>(e: {
   let reprise: PhotoEntete | null = null;
   if (!e.heroFromRss) {
     if (e.reecriture || e.reprise) reprise = photoDeLaSortie(e.prevOutput);
-    if (!reprise && typeof e.refreshArticleId === "string") {
-      reprise = photoDeLArticle(await e.lireArticle(e.refreshArticleId), e.titre);
+    const articleId = texte(e.refreshArticleId);
+    if (!reprise && articleId) {
+      reprise = photoDeLArticle(await e.lireArticle(articleId), e.titre);
     }
   }
   if (reprise) return { reprise, hero: reprise };
