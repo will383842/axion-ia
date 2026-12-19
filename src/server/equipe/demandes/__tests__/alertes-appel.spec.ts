@@ -362,17 +362,80 @@ describe("alertes internes du régime appel", () => {
     expect(envoyes).toHaveLength(0);
   });
 
-  it2("issue close, rendez-vous pris, demande effacée ou de test : rien", async () => {
+  it2("issue close, rendez-vous pris, demande effacée ou soumission absente : rien", async () => {
     ligne("j1", { issue: "sans_suite" });
     ligne("j2", { calendlyEventId: "ev" });
     ligne("j3");
     bd.soumissions.get("s-j3")!.deletedAt = min(-5);
     ligne("j4");
     bd.soumissions.delete("s-j4");
-    ligne("j5");
-    bd.soumissions.get("s-j5")!.contactName = "test test";
     await passerAlertesAppel(min(200), db(), dep());
     expect(envoyes).toHaveLength(0);
+  });
+
+  it2("un client qui écrit « test » dans son nom est alerté comme les autres", async () => {
+    ligne("j5");
+    bd.soumissions.get("s-j5")!.contactName = "test test";
+    bd.soumissions.get("s-j5")!.contactEmail = "test@test.fr";
+    await passerAlertesAppel(min(1), db(), dep());
+    expect(envoyes).toHaveLength(1);
+    expect(envoyes[0]).toContain("Appel échu");
+  });
+
+  it2(
+    "un échec dont le repli est déjà parti ne tient plus de place dans le plafond de 15",
+    async () => {
+      h.telegramOk = false;
+      for (let i = 0; i < MAX_ALERTES_PAR_PASSAGE; i++) {
+        const id = `p${String(i).padStart(2, "0")}`;
+        ligne(id, { repriseAt: min(i) });
+        for (let n = 0; n < 3; n++) {
+          bd.evenements.push({
+            action: ACTION_ALERTE_ECHEC,
+            details: { demandeId: id, etape: "u1" },
+          });
+        }
+        bd.emailLog.push({ id: `l-${id}`, jobId: jobIdRepliAlerteAppel("u1", id) });
+      }
+      // Une alerte plus récente, jamais tentée : elle doit être essayée malgré les 15 plus anciennes en panne.
+      ligne("p99", { repriseAt: min(20) });
+      await passerAlertesAppel(min(30), db(), dep());
+      const echecsNouvelle = bd.evenements.filter(
+        (e) =>
+          e.action === ACTION_ALERTE_ECHEC &&
+          (e.details as { demandeId: string }).demandeId === "p99",
+      );
+      expect(echecsNouvelle).toHaveLength(1);
+    },
+  );
+
+  it2("la recherche « entreprise déjà suivie » n'a lieu qu'après la réservation", async () => {
+    ligne("q1");
+    const base0 = db() as unknown as {
+      teamMemberEvent: { findFirst: (a: unknown) => Promise<unknown> };
+    };
+    let recherches = 0;
+    const original = base0.teamMemberEvent.findFirst;
+    base0.teamMemberEvent.findFirst = async (a) => {
+      recherches += 1;
+      return original(a);
+    };
+    await passerAlertesAppel(min(1), base0 as never, dep());
+    expect(recherches).toBe(1);
+    // Alerte déjà partie : le second passage ne cherche plus rien.
+    await passerAlertesAppel(min(6), base0 as never, dep());
+    expect(recherches).toBe(1);
+  });
+
+  it2("U3 ne lit que appel_echu et appel_sans_offre", async () => {
+    ligne("r1", { repriseMotif: "echeance" });
+    ligne("r2", { repriseMotif: "email_non_remis" });
+    ligne("r3", { repriseMotif: "sans_fenetre" });
+    await passerAlertesAppel(min(200), db(), dep());
+    expect(envoyes.filter((t) => t.includes("Deux heures"))).toHaveLength(0);
+    ligne("r4", { repriseMotif: "appel_sans_offre" });
+    await passerAlertesAppel(min(201), db(), dep());
+    expect(envoyes.filter((t) => t.includes("Deux heures"))).toHaveLength(1);
   });
 
   it2("« entreprise déjà suivie » quand la prise en charge a été refusée", async () => {

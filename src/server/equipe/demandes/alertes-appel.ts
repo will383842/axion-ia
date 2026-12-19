@@ -19,6 +19,11 @@
  * mise en file). Cet e-mail ne dépend pas de `equipe.garde_demandes`. Le module ne dépend pas non plus de l'interrupteur
  * `fenetreRappel` : il ne lit que des lignes `appel_v4`, qui n'existent que si le régime a été allumé ailleurs.
  *
+ * Plafond de 15 : l'envoi réussi et l'échec comptent ; `deja_envoye`, `en_cours`, `sans_garde` et un échec dont le repli
+ * est DÉJÀ parti ne comptent pas (une panne de Telegram n'affame pas les alertes suivantes).
+ * Un délai de 10 s dépassé est un échec, même si l'envoi aboutit ensuite (voir `envoyerBorne`).
+ * Aucun repérage de demande « de test » : seules les soumissions effacées sont ignorées.
+ *
  * Aucune donnée personnelle dans les messages : l'étape, le lien console, et « entreprise déjà suivie » quand la
  * prise en charge a été refusée. Sans `server-only` : tourne dans le worker.
  */
@@ -33,8 +38,11 @@ import { SITE_URL } from "@/lib/site-url";
 import { formatParisDateTime } from "@/server/notifications/format";
 import { enqueueEmail } from "@/server/queue/queues";
 
-import { MOTIF_APPEL_ECHU, ACTION_PRISE_EN_CHARGE_REFUSEE } from "./echeance-appel";
-import { soumissionsDeTest } from "./garde-test";
+import {
+  ACTION_PRISE_EN_CHARGE_REFUSEE,
+  MOTIF_APPEL_ECHU,
+  MOTIF_APPEL_SANS_OFFRE,
+} from "./echeance-appel";
 
 export type EtapeAlerteAppel = "u1" | "u2" | "u3" | "u4";
 
@@ -52,6 +60,8 @@ export const FENETRE_SANS_GARDE_MS = 5 * 60_000;
 /** Même horizon que `alertes-reprise.ts` : au-delà, une demande n'est plus alertée. */
 const HORIZON_MS = 5 * 86_400_000;
 const LOT_PAR_ETAPE = 100;
+/** U3 ne lit que ces deux motifs de reprise (jamais `echeance`, `email_non_remis`, `sans_fenetre` : autre module). */
+export const MOTIFS_U3: string[] = [MOTIF_APPEL_ECHU, MOTIF_APPEL_SANS_OFFRE];
 
 export const cleAlerteAppel = (etape: EtapeAlerteAppel, id: string): string =>
   `appel-${etape}:${id}`;
@@ -166,7 +176,8 @@ async function lireCandidates(maintenant: Date, db: Db): Promise<Candidate[]> {
       { ...reprise, promesseClientAt: { not: null, lte: maintenant } },
       (l) => l.promesseClientAt,
     ),
-    lecture("u3", reprise, (l) => {
+    // Seuls les deux motifs du régime appel : les autres motifs de reprise ont leurs alertes dans `alertes-reprise.ts`.
+    lecture("u3", { ...reprise, repriseMotif: { in: MOTIFS_U3 } }, (l) => {
       if (!l.repriseAt) return null;
       // Même mesure que `etat-rappel.ts` : minutes ouvrées entre la reprise et maintenant.
       if (minutesOuvreesEntre(l.repriseAt, maintenant) < ALERTE_NON_RECONTACTE_MINUTES_OUVREES) {
@@ -239,7 +250,12 @@ async function dejaSuivie(db: Db, c: Candidate): Promise<boolean> {
   }
 }
 
-/** Telegram, borné : au-delà du délai, l'envoi compte comme un échec (la clé « en cours » expire seule). */
+/**
+ * Telegram, borné : au-delà du délai, l'envoi compte comme un échec (la clé « en cours » expire seule).
+ * ⚠️ La promesse d'envoi n'est pas annulée : elle peut aboutir APRÈS le délai. On peut donc écrire un échec, voire
+ * envoyer le repli, pour une alerte pourtant partie sur Telegram. Accepté : au pire un e-mail en trop, jamais une
+ * alerte perdue.
+ */
 async function envoyerBorne(
   dep: DependancesAlertesAppel,
   arg: Parameters<typeof alerterUrgent>[0],
@@ -275,10 +291,14 @@ async function compterEchecs(db: Db, c: Candidate): Promise<number> {
  * E-mail interne de repli : une seule fois par étape et par demande (jobId stable, relu dans EmailLog AVANT la mise en
  * file, car les anciens jobId d'une file sont effacés). Ne dépend d'aucun interrupteur. Rend vrai s'il est parti.
  */
-async function envoyerRepli(db: Db, dep: DependancesAlertesAppel, c: Candidate): Promise<boolean> {
+async function envoyerRepli(
+  db: Db,
+  dep: DependancesAlertesAppel,
+  c: Candidate,
+): Promise<"parti" | "deja_parti" | "non_parti"> {
   const jobId = jobIdRepliAlerteAppel(c.etape, c.id);
   const vu = await db.emailLog.findFirst({ where: { jobId }, select: { id: true } });
-  if (vu) return false;
+  if (vu) return "deja_parti";
   const r = await dep.enfiler(
     "alerte-demande-client",
     destinataireAlertesClients(),
@@ -297,7 +317,7 @@ async function envoyerRepli(db: Db, dep: DependancesAlertesAppel, c: Candidate):
     },
     { jobId, entityType: "TeamMemberDemande", entityId: c.id, clientId: null },
   );
-  return r.enqueued === true;
+  return r.enqueued === true ? "parti" : "non_parti";
 }
 
 async function traiter(
@@ -312,7 +332,8 @@ async function traiter(
   const dansFenetre = c.du.getTime() > t - FENETRE_SANS_GARDE_MS && c.du.getTime() <= t;
   const statut = await envoyerBorne(dep, {
     cle: cleAlerteAppel(c.etape, c.id),
-    texte: texteAlerteAppel(c.etape, c.id, await dejaSuivie(db, c)),
+    // Lu APRÈS la réservation : une alerte déjà partie ou en cours ne coûte aucune requête.
+    texte: async () => texteAlerteAppel(c.etape, c.id, await dejaSuivie(db, c)),
     etape: `appel-${c.etape}`,
     groupe: "clients",
     refuserSansGarde: !dansFenetre,
@@ -338,7 +359,11 @@ async function traiter(
     echecs += 1;
   }
   if (statut === "non_configure" || echecs >= SEUIL_ECHECS_ALERTE_APPEL) {
-    if (await envoyerRepli(db, dep, c)) resultat.replis += 1;
+    const repli = await envoyerRepli(db, dep, c);
+    if (repli === "parti") resultat.replis += 1;
+    // Le repli était déjà parti à un passage précédent : cette alerte n'a plus rien à faire passer, elle ne tient plus
+    // une place du plafond (sinon les plus anciennes, en échec permanent, affameraient les suivantes).
+    if (repli === "deja_parti") return false;
   }
   return true;
 }
@@ -352,7 +377,8 @@ export async function passerAlertesAppel(
   try {
     const candidates = await lireCandidates(maintenant, db);
     if (candidates.length === 0) return resultat;
-    // Demandes de test ou effacées : ignorées (une soumission absente ou mise en corbeille ne reçoit rien).
+    // Demandes effacées : ignorées (une soumission absente ou mise en corbeille ne reçoit rien). Aucun repérage de
+    // « test » : ce que saisit le client ne dispense jamais d'une alerte (cf. `garde-test.ts`).
     const ids = [...new Set(candidates.map((c) => c.submissionId))];
     const vivantes = new Set(
       (
@@ -362,11 +388,10 @@ export async function passerAlertesAppel(
         })
       ).map((s) => s.id),
     );
-    const tests = await soumissionsDeTest(db, ids);
     let comptees = 0;
     for (const c of candidates) {
       if (comptees >= MAX_ALERTES_PAR_PASSAGE) break;
-      if (!vivantes.has(c.submissionId) || tests.has(c.submissionId)) continue;
+      if (!vivantes.has(c.submissionId)) continue;
       try {
         if (await traiter(db, dep, c, maintenant, resultat)) comptees += 1;
       } catch (e) {

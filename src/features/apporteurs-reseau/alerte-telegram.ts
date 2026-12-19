@@ -109,7 +109,8 @@ const CATEGORIE_URGENTE = "alerte-urgente";
  */
 export async function alerterUrgent(e: {
   cle: string;
-  texte: string;
+  /** Un texte, ou une fonction lue APRÈS la réservation (pas de travail pour une alerte déjà partie ou en cours). */
+  texte: string | (() => string | Promise<string>);
   etape: string;
   groupe?: TelegramGroup;
   silencieux?: boolean;
@@ -124,8 +125,9 @@ export async function alerterUrgent(e: {
       return reservation.etat;
     }
     if (reservation.etat === "sans_garde" && e.refuserSansGarde) return "sans_garde";
+    const texte = typeof e.texte === "function" ? await e.texte() : e.texte;
     const ok = await sendTelegramRaw({
-      text: e.texte,
+      text: texte,
       brut: true,
       silent: e.silencieux ?? false,
       sansApercuLien: true,
