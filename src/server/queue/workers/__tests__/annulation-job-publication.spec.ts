@@ -17,6 +17,7 @@ const {
   txJobUpdateMany,
   ficheUpdateMany,
   cgUpdateManyMock,
+  planAllumeMock,
 } = vi.hoisted(() => {
   const captured: { fn: ((job: Job) => Promise<void>) | null } = { fn: null };
   return {
@@ -33,6 +34,7 @@ const {
     txJobUpdateMany: vi.fn(),
     ficheUpdateMany: vi.fn(),
     cgUpdateManyMock: vi.fn(),
+    planAllumeMock: vi.fn(),
   };
 });
 
@@ -88,6 +90,10 @@ vi.mock("@/lib/prisma", () => {
   return { prisma };
 });
 
+vi.mock("@/server/content-gen/plan-365/plan-365-io", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  planAllumePourPublicationIo: planAllumeMock,
+}));
 vi.mock("@/server/actions/content-gen/_settings", () => ({ readContentGenConfig: readConfigMock }));
 vi.mock("@/server/content-gen/shared/generation-log", () => ({
   logStep: vi.fn().mockResolvedValue(undefined),
@@ -216,6 +222,8 @@ describe("publication d'un job annulé", () => {
     cgUpdateMock.mockClear();
     cgUpdateManyMock.mockReset();
     cgUpdateManyMock.mockResolvedValue({ count: 1 });
+    planAllumeMock.mockReset();
+    planAllumeMock.mockResolvedValue(true);
     readConfigMock.mockReset();
     readConfigMock.mockImplementation(async (k: string, def: unknown) =>
       k === "policies" ? POLITIQUE_LIBRE : def,
@@ -335,6 +343,44 @@ describe("publication d'un job annulé", () => {
     expect(cgUpdateManyMock).toHaveBeenCalledWith({
       where: { id: "cg-1", status: "approved" },
       data: { status: "needs_review", errorMessage: "relecture_humaine_plan_365" },
+    });
+    expect(articleCreateMock).not.toHaveBeenCalled();
+  });
+
+  it("14ter. plan 365 éteint, annulation PENDANT la porte : statut annulé non écrasé, fiche `pending`, aucune note de retenue", async () => {
+    planAllumeMock.mockResolvedValue(false);
+    reviewFindMock.mockResolvedValue(
+      revue({
+        statutJob: "approved",
+        inputPayload: { title: "Titre", plan365: { id: "E01", n: 1 } },
+      }),
+    );
+    cgUpdateManyMock.mockResolvedValue({ count: 0 });
+    await lancer();
+    expect(cgUpdateManyMock).toHaveBeenCalledWith({
+      where: { id: "cg-1", status: "approved" },
+      data: { status: "needs_review", errorMessage: "plan365_auto_plan_eteint" },
+    });
+    expect(articleCreateMock).not.toHaveBeenCalled();
+    expect(statutsFicheEcrits()).toContain("pending");
+    const notes = (ficheUpdateMany.mock.calls as Array<[{ data: { reviewNotes?: string } }]>).map(
+      (c) => c[0].data.reviewNotes ?? "",
+    );
+    expect(notes.some((n) => n.includes("plan éteint"))).toBe(false);
+  });
+
+  it("14quater. plan 365 éteint, sans annulation : job retenu en `needs_review`, aucun article", async () => {
+    planAllumeMock.mockResolvedValue(false);
+    reviewFindMock.mockResolvedValue(
+      revue({
+        statutJob: "approved",
+        inputPayload: { title: "Titre", plan365: { id: "E01", n: 1 } },
+      }),
+    );
+    await lancer();
+    expect(cgUpdateManyMock).toHaveBeenCalledWith({
+      where: { id: "cg-1", status: "approved" },
+      data: { status: "needs_review", errorMessage: "plan365_auto_plan_eteint" },
     });
     expect(articleCreateMock).not.toHaveBeenCalled();
   });

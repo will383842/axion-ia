@@ -560,10 +560,13 @@ async function executePublishPipeline(
       "Publication refusée : plan 365 éteint, relecture humaine obligatoire",
       { plan365_auto: "plan_eteint" },
     );
-    await prisma.contentGenJob.update({
-      where: { id: cgJob.id },
-      data: { status: "needs_review", errorMessage: "plan365_auto_plan_eteint" },
-    });
+    if (
+      !(await retenirJobSiInchange(cgJob, reviewQueueId, {
+        status: "needs_review",
+        errorMessage: "plan365_auto_plan_eteint",
+      }))
+    )
+      return;
     await prisma.reviewQueue.update({
       where: { id: reviewQueueId },
       data: {
