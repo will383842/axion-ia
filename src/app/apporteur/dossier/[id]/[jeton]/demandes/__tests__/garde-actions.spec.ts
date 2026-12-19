@@ -103,15 +103,18 @@ describe("formulaireGarde (« Je prends cette demande »)", () => {
     h.lien = false;
     await formulaireGarde(fd());
     expect(h.clic).not.toHaveBeenCalled();
+    expect(h.redir).not.toHaveBeenCalled();
   });
   it("demande d'un autre apporteur : refusé", async () => {
     h.propre = false;
     await formulaireGarde(fd());
     expect(h.clic).not.toHaveBeenCalled();
+    expect(h.redir).not.toHaveBeenCalled();
   });
   it("identifiant mal formé : refusé", async () => {
     await formulaireGarde(fd({ demandeId: "pas-un-uuid" }));
     expect(h.clic).not.toHaveBeenCalled();
+    expect(h.redir).not.toHaveBeenCalled();
   });
 });
 
