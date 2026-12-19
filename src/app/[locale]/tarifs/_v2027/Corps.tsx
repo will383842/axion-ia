@@ -277,9 +277,9 @@ export function CorpsTarifs2027() {
       <section className="nuit fin-c t-fin" id="appel-final" aria-labelledby="t-final">
         <div className="in c-flex">
           <div className="fc-t">
-            <p className="h2" id="t-final">
+            <h2 className="h2" id="t-final">
               <Accent t={APPEL_FINAL.titre} />
-            </p>
+            </h2>
             <div className="actions">
               <BoutonAppel depuis="tarifs-fin" classe="btn-p" fleche={<Fleche />} />
               <Link className="l lien-f" href={`/fr${APPEL_FINAL.ecrire.href}`} prefetch={false}>
