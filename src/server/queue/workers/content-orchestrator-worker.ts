@@ -16,6 +16,7 @@
  * pour éviter doublons si le worker tick re-trigger plus tôt que prévu.
  */
 
+import { MAX_DEMARRAGES_CRON } from "@/server/queue/lib/max-demarrages-cron";
 import {
   plafondGenerationEffectif,
   type PolitiquesRelecture,
@@ -1242,6 +1243,10 @@ export function startOrchestratorWorker(): Worker {
     connection: { url: redisUrl },
     concurrency: 1,
     lockDuration: 120_000,
+    // Un job répétable (cron) dont le verrou expire échappe à maxStalledCount et est rejoué
+    // sans fin (BullMQ, moveStalledJobsToWait). maxStartedAttempts le fait échouer AVANT
+    // d'appeler le traitement après 3 démarrages. File en `attempts: 1` : 3 suffit.
+    maxStartedAttempts: MAX_DEMARRAGES_CRON,
   });
   workerInstance.on("failed", (job, err) => {
     console.error(`[content-orchestrator-worker] job ${job?.id} failed:`, err);

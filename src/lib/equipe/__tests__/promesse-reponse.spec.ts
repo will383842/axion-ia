@@ -48,10 +48,20 @@ describe("promesse de recontact : une phrase VRAIE, sans délai chiffré", () =>
     expect(aideSiretPromesse("Camille", false)).toBeNull();
   });
 
+  it("sans promesse : aucune date ni aucun jour promis au client", () => {
+    const tout = [
+      ...etapesMiseEnRelation("Camille", "f", false).flatMap((x) => [x.titre, x.texte]),
+      phraseAccroche("Camille", "f", false),
+      reponseFaqSuite("Camille", "f", false),
+    ].join(" ");
+    expect(tout).not.toMatch(/aujourd'hui|demain|lundi|mardi|mercredi|jeudi|vendredi|\d+ h\b/);
+  });
+
   it("aide sous le champ SIRET", () => {
     expect(aideSiretPromesse("Camille", true)).toBe(
       "Si ce numéro est celui d'une entreprise qui ne travaille pas encore avec Axion-IA.com, Camille peut vous joindre directement.",
     );
+    expect(aideSiretPromesse("Camille", true)).not.toMatch(/heure|délai/);
   });
 
   it("la page « Écrire à » dit la même chose que la fiche", () => {

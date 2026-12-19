@@ -137,7 +137,7 @@ export function ProfilCollaborateur({
   filAriane?: boolean;
   /** Page de contact de la personne allumée (`equipe.contact_page`) : « Écrire à Prénom » mène à `/equipe/<slug>/contact`. */
   contactPage?: boolean;
-  /** Promesse des 4 heures permise (`promesseQuatreHeures`) ; défaut : rien promis. */
+  /** Information de la personne promise (`promesseInformation`) ; défaut : rien promis. */
   promesse?: boolean;
   /** Hub du type de la personne, seulement s'il est indexable (N ≥ 2) : 4e niveau du fil d'Ariane et lien discret. */
   hub?: { href: string; libelle: string };
