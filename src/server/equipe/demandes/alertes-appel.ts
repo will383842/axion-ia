@@ -53,8 +53,6 @@ export const FENETRE_SANS_GARDE_MS = 5 * 60_000;
 const HORIZON_MS = 5 * 86_400_000;
 const LOT_PAR_ETAPE = 100;
 
-const MINUTE_MS = 60_000;
-
 export const cleAlerteAppel = (etape: EtapeAlerteAppel, id: string): string =>
   `appel-${etape}:${id}`;
 export const jobIdRepliAlerteAppel = (etape: EtapeAlerteAppel, id: string): string =>
@@ -191,7 +189,8 @@ async function lireCandidates(maintenant: Date, db: Db): Promise<Candidate[]> {
     ),
   ]);
   return [...u1, ...u2, ...u3, ...u4].sort(
-    (a, b) => a.du.getTime() - b.du.getTime() || a.id.localeCompare(b.id) || a.etape.localeCompare(b.etape),
+    (a, b) =>
+      a.du.getTime() - b.du.getTime() || a.id.localeCompare(b.id) || a.etape.localeCompare(b.etape),
   );
 }
 
@@ -209,11 +208,7 @@ const lienConsole = (id: string): string =>
   `${SITE_URL.replace(/\/+$/, "")}${adminPath("fr", `collaborateurs/demandes/${id}`)}`;
 
 /** Texte sans donnée personnelle : l'étape, le lien, et « entreprise déjà suivie » si la prise en charge est refusée. */
-export function texteAlerteAppel(
-  etape: EtapeAlerteAppel,
-  id: string,
-  dejaSuivie: boolean,
-): string {
+export function texteAlerteAppel(etape: EtapeAlerteAppel, id: string, dejaSuivie: boolean): string {
   const suite = dejaSuivie ? " Entreprise déjà suivie." : "";
   const lien = lienConsole(id);
   switch (etape) {
