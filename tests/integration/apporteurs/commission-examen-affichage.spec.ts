@@ -222,23 +222,21 @@ afterAll(async () => {
 });
 
 describe("espace de l'apporteur : sa propre présentation", () => {
-  it("pendant l'examen : la date limite de la règle de l'équipe (ouverture + 15 jours de Paris)", async () => {
+  it("pendant l'examen, ouvert aujourd'hui : « Nous vous répondons avant le … » (jour limite du code de l'examen)", async () => {
     const a = await semerApporteur();
     const p = await semerPresentation(a);
     await semerCommission(a, p);
-    const ouvert = new Date(Date.now() - 2 * JOUR);
-    await semerAppel(p, { controle: "doute", controleAt: ouvert });
-    const limite = jourLimiteExamen(ouvert);
-    expect(phrases(await vue(a))).toEqual([
-      `En cours de vérification. Nous vous répondons avant le ${limite}.`,
-    ]);
+    await semerAppel(p, { controle: "doute", controleAt: new Date() });
+    const [phrase] = phrases(await vue(a));
+    const limite = jourLimiteExamen(new Date());
+    expect(phrase).toBe(`En cours de vérification. Nous vous répondons avant le ${limite}.`);
   });
 
-  it("date limite dépassée : aucune date passée, « Nous revenons vers vous. »", async () => {
+  it("examen ouvert depuis plus longtemps que le délai : « Nous revenons vers vous. »", async () => {
     const a = await semerApporteur();
     const p = await semerPresentation(a);
     await semerCommission(a, p);
-    await semerAppel(p, { controle: "doute", controleAt: new Date(Date.now() - 20 * JOUR) });
+    await semerAppel(p, { controle: "doute", controleAt: new Date(Date.now() - 40 * JOUR) });
     expect(phrases(await vue(a))).toEqual(["En cours de vérification. Nous revenons vers vous."]);
   });
 

@@ -48,7 +48,7 @@ export interface EtatExamenDetail extends EtatExamen {
   readonly maintenues: ReadonlySet<string>;
   /** Présentation → demande qui la porte (lien de l'équipe, jamais montré à l'apporteur). */
   readonly demandeDe: ReadonlyMap<string, string>;
-  /** Présentation → jour d'ouverture de l'examen en cours (`controle_at` de la ligne en examen ; pour l'affichage seul). */
+  /** Présentation → jour d'ouverture de l'examen (`controleAt` de la ligne en examen) ; sert à la date de réponse. */
   readonly ouvertLe: ReadonlyMap<string, Date>;
 }
 
@@ -134,11 +134,9 @@ async function lire(
     if (recueAt.get(pid) !== l.declareAt.getTime()) continue;
     if (l.controle === CONTROLE_NON_RETENU) nonRetenues.add(pid);
     else if (l.controle === CONTROLE_MAINTENU) maintenues.add(pid);
-    else {
-      enExamen.add(pid);
-      if (l.controleAt) ouvertLe.set(pid, l.controleAt);
-    }
+    else enExamen.add(pid);
     if (l.controle !== CONTROLE_MAINTENU) demandeDe.set(pid, d.id);
+    if (l.controle === CONTROLE_EN_EXAMEN && l.controleAt) ouvertLe.set(pid, l.controleAt);
   }
   // Un appel non retenu l'emporte sur un examen ouvert ailleurs : jamais dans les deux ensembles.
   const ouverts = new Set([...enExamen].filter((pid) => !nonRetenues.has(pid)));

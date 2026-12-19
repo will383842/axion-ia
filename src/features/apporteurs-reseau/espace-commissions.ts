@@ -13,9 +13,9 @@ import "server-only";
 
 import { prisma } from "@/lib/prisma";
 
-import { delaiDepasse, jourLimiteExamen } from "@/server/equipe/demandes/examen-appel-delai";
 import { detailExamenPresentations, type EtatExamenDetail } from "./examen-commission";
 import { signalerErreurReseau } from "./signaler";
+import { delaiDepasse, jourLimiteExamen } from "@/server/equipe/demandes/examen-appel-delai";
 import { tableAbsente } from "./reservation-presentation";
 import { paiementIntegralLe } from "./paiement-integral";
 import { facturesClientDesLignes } from "./prime-challenge";
@@ -171,13 +171,11 @@ export async function lireEspaceCommissions(
           examen: {
             enCours: new Set([...examen.enExamen].filter((id) => propres.has(id))),
             termines: new Set([...examen.maintenues].filter((id) => propres.has(id))),
-            // La règle de délai de l'équipe, réutilisée : jamais de date passée (la phrase sans date).
+            // La date de réponse est celle du code de l'examen (jour limite de Paris) ; dépassée, elle n'est pas promise.
             limites: new Map(
-              [...examen.ouvertLe].flatMap(([id, ouvertAt]) =>
-                propres.has(id) && !delaiDepasse(ouvertAt, maintenant)
-                  ? [[id, new Date(`${jourLimiteExamen(ouvertAt)}T12:00:00Z`)] as const]
-                  : [],
-              ),
+              [...examen.ouvertLe]
+                .filter(([id, ouvert]) => propres.has(id) && !delaiDepasse(ouvert, maintenant))
+                .map(([id, ouvert]) => [id, new Date(`${jourLimiteExamen(ouvert)}T12:00:00Z`)]),
             ),
           },
         }
