@@ -245,7 +245,7 @@ export async function runV7Phase8Pipeline(
     ? avecConsigneContenuUtile(systemPromptBase, config.consigneContenuUtile)
     : systemPromptBase;
   const blocContenuUtile = config.consigneContenuUtile
-    ? `\n\n${consigneContenuUtile(config.consigneContenuUtile)}`
+    ? `${consigneContenuUtile(config.consigneContenuUtile)}\n\n`
     : "";
 
   let bestParsed: ParsedOutput | null = null;
@@ -312,8 +312,8 @@ label : ${config.recommendedCtaLabel}
 - "expertTake": 1 à 2 phrases = prise de position d'expert (perspective/insight concret), SANS statistique inventée, signée par l'expert nommé ci-dessus.
 
 ${consigneAngle(input.jobId)}
-${sectionChiffresVerifies()}## Output attendu (JSON strict, sans balise markdown)
-{ title, metaTitle, metaDescription, slug, directAnswer, bodyHtml, faq:[{q,a}×6-8], tags:[string×4-8], keyTakeaway, expertTake }${blocContenuUtile}`;
+${sectionChiffresVerifies()}${blocContenuUtile}## Output attendu (JSON strict, sans balise markdown)
+{ title, metaTitle, metaDescription, slug, directAnswer, bodyHtml, faq:[{q,a}×6-8], tags:[string×4-8], keyTakeaway, expertTake }`;
 
     lastPromptHash = hashPrompt(systemPromptWithBrandVoice + userPrompt);
 

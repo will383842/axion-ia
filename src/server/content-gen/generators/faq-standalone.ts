@@ -165,10 +165,10 @@ ${consigneAngle(input.jobId)}
 ${sectionChiffresVerifies()}
 ## Avis d'expert
 "expertTake" = une prise de position de ${expert.name} (${expert.title}) : perspective d'expert concise et utile sur le sujet, sans chiffre inventé.
-## Output attendu (JSON)
-{ title, metaTitle, metaDescription, slug, directAnswer, bodyHtml, faq:[{q,a}×10-15], tags, keyTakeaway, expertTake }
+${consigneContenuUtile("questions")}
 
-${consigneContenuUtile("questions")}`;
+## Output attendu (JSON)
+{ title, metaTitle, metaDescription, slug, directAnswer, bodyHtml, faq:[{q,a}×10-15], tags, keyTakeaway, expertTake }`;
 
       lastPromptHash = hashPrompt(
         SYSTEM_PROMPT + getIntentPromptAddendum(input.targetSearchIntent) + userPrompt,

@@ -4,10 +4,11 @@
  * Sources (lectures bornées, cache mémoire de 60 s, colonnes précises, jamais de contenu entier) :
  *  - `content_intentions` (état ≠ « libre ») : clé déjà normalisée ;
  *  - jobs en cours, en relecture ou publiés : `outputJsonRaw.contexteGeneration.resolvedKeyword`.
- *    Ce contexte N'EST PAS conservé partout : le branchement de la chaîne réécrit
- *    `outputJsonRaw` en `{ chaine }` (annulé, à relire). Pour ces jobs, on complète avec
- *    `inputPayload.primaryKeyword` puis avec le titre (un titre vise le mot-clé si tous
- *    les mots du mot-clé y figurent).
+ *    Ce contexte N'EST PAS conservé partout : la sortie finale ne l'a plus, et le branchement de la
+ *    chaîne réécrit `outputJsonRaw` en `{ chaine }` (annulé, à relire). Pour ces jobs, on complète
+ *    avec `inputPayload.primaryKeyword`, puis `outputJsonRaw.primaryKeyword` (seulement pour les
+ *    types où c'est un vrai mot-clé, pas un titre ni une question), puis avec le titre (un titre
+ *    vise le mot-clé si tous les mots du mot-clé y figurent).
  *
  * Comparaison par `normaliserRequete` (ordre, mots vides, pluriel ignorés).
  */
@@ -103,7 +104,9 @@ async function lire(): Promise<InstantaneLu> {
   const jobsLus = await prisma.$queryRaw<readonly LigneJob[]>(Prisma.sql`
     SELECT id,
            COALESCE("outputJsonRaw"->'contexteGeneration'->>'resolvedKeyword',
-                    "inputPayload"->>'primaryKeyword') AS mot,
+                    "inputPayload"->>'primaryKeyword',
+                    CASE WHEN "contentType"::text IN ('blog_article', 'blog_from_keywords', 'guide_pilier')
+                         THEN "outputJsonRaw"->>'primaryKeyword' END) AS mot,
            "inputPayload"->>'title' AS titre
     FROM content_gen_jobs
     WHERE status = ANY(${[...STATUTS_VISANT_UN_MOT_CLE]}::"ContentGenJobStatus"[])

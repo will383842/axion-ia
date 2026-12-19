@@ -865,8 +865,8 @@ async function executePublishPipeline(
   // Audit SEO/GEO P5 : coupe à la limite de mot, mot-clé du metaTitle et unicité (corrections sûres
   // seulement, le reste est journalisé). Lecture seule des autres articles ; jamais bloquant.
   const inputPayloadMetas = cgJob.inputPayload as Record<string, unknown> | null;
-  // Campagne : pas de primaryKeyword en entrée ; repli sur le mot-clé résolu du brouillon.
-  const motCleMetas = motCleDuJob(inputPayloadMetas, output);
+  // Campagne : pas de primaryKeyword en entrée ; repli sur le mot-clé recopié dans la sortie.
+  const motCleMetas = motCleDuJob(cgJob.contentType, inputPayloadMetas, output);
   const metasBrutes = {
     title: typeof output.title === "string" ? output.title : "Sans titre",
     metaTitle: typeof output.metaTitle === "string" ? output.metaTitle : "",
@@ -940,7 +940,7 @@ async function executePublishPipeline(
 
   // P1-3 P4 Sprint — Vérifier que metaTitle contient le keyword principal.
   const inputPayloadRaw = cgJob.inputPayload as Record<string, unknown> | null;
-  const primaryKeyword = motCleDuJob(inputPayloadRaw, output);
+  const primaryKeyword = motCleDuJob(cgJob.contentType, inputPayloadRaw, output);
   if (primaryKeyword && !metaTitle.toLowerCase().includes(primaryKeyword.toLowerCase())) {
     await logStep(
       cgJob.id,

@@ -187,4 +187,12 @@ describe("pages article : même règle déjà appliquée (verrou de source)", ()
       expect(lire(f)).toMatch(/photoAffichable\(/);
     });
   }
+  it("actualités : le JSON-LD ne déclare pas une photo sans crédit complet", () => {
+    for (const f of [
+      "src/app/[locale]/actualites/[slug]/page.tsx",
+      "src/app/[locale]/actualites/[slug]/_v2027/Corps.tsx",
+    ]) {
+      expect(lire(f)).toMatch(/photoAffichable\(imageDeclaree,/);
+    }
+  });
 });

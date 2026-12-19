@@ -255,9 +255,9 @@ ${glossaryContext ? `\n${glossaryContext}` : ""}
 ## Avis d'expert
 "expertTake" = une prise de position de ${expert.name} (${expert.title}) : perspective d'expert concise et utile sur le sujet, sans chiffre inventé.
 ${consigneAngle(input.jobId)}
-${sectionChiffresVerifies()}Rappel : 8-15 sections, output JSON strict (cf. system prompt) incluant keyTakeaway, expertTake.
+${sectionChiffresVerifies()}${consigneContenuUtile("plan")}
 
-${consigneContenuUtile("plan")}`;
+Rappel : 8-15 sections, output JSON strict (cf. system prompt) incluant keyTakeaway, expertTake.`;
 
     const outlineResult = await routerGenerate({
       jobId: input.jobId,
