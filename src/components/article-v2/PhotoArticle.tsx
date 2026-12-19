@@ -1,7 +1,11 @@
 import Image from "next/image";
 import { UnsplashCredit } from "@/components/media/UnsplashCredit";
 import type { GabaritPage } from "@/lib/blog/photos-repli";
-import { estUrlPhotoUnsplash, urlUnsplashLargeur } from "@/lib/images/photo-unsplash";
+import {
+  estUrlPhotoUnsplash,
+  photoAffichable,
+  urlUnsplashLargeur,
+} from "@/lib/images/photo-unsplash";
 import {
   altIllustrationParCategorie,
   urlIllustrationArticle,
@@ -32,7 +36,14 @@ export function PhotoArticle({
   photographerUrl,
   etiquette,
 }: PhotoArticleProps) {
-  const source = src ?? urlIllustrationArticle(null);
+  // Une photo Unsplash sans crédit complet n'est pas montrée : illustration de rubrique.
+  const photoRetenue =
+    src &&
+    (!estUrlPhotoUnsplash(src) ||
+      photoAffichable(src, { nom: photographerName, url: photographerUrl }))
+      ? src
+      : null;
+  const source = photoRetenue ?? urlIllustrationArticle(null);
   const estIllustration = source.startsWith("/api/og/article/");
   // F122 : une photo Unsplash est servie DEPUIS Unsplash (URL de l'API, largeur adaptée au cadre
   // de 800 px à 2x), jamais resservie par /_next/image depuis notre domaine ; le LCP et le CLS
