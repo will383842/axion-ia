@@ -15,6 +15,7 @@
  *  - interrupteur général relu avant tout appel (éteint par défaut).
  */
 
+import { estAnnulationJob } from "./est-annulation-job";
 import type { CodeRefus } from "./codes-refus";
 import {
   actionApresVerdict,
@@ -809,6 +810,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         try {
           appelPorte = await ports.appelerPorte(entreePorte);
         } catch (e) {
+          if (estAnnulationJob(e)) throw e;
           appelPorte = { etat: "erreur", message: e instanceof Error ? e.message : "erreur" };
         }
       }
@@ -920,7 +922,8 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       }
     }
   } catch (e) {
-    if (e instanceof PanneEcriture) throw e;
+    // Annulé ou relancé : ni abandon, ni refus écrit (le brief reste valide, aucune dépense refaite).
+    if (e instanceof PanneEcriture || estAnnulationJob(e)) throw e;
     if (e instanceof ChaineEteinteError) {
       // Éteinte en cours de route : le contenu attend, aucune dépense de plus, aucun abandon.
       await journal(etat, `chaîne éteinte en cours de route : ${e.message}`);
@@ -1332,6 +1335,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
       try {
         appelPorte = await ports.appelerPorte(entreePorte);
       } catch (e) {
+        if (estAnnulationJob(e)) throw e;
         appelPorte = { etat: "erreur", message: e instanceof Error ? e.message : "erreur" };
       }
       if (typeof appelPorte.coutUsd === "number") compteur.ajouterExterne(appelPorte.coutUsd);
@@ -1454,7 +1458,8 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
       }
     }
   } catch (e) {
-    if (e instanceof PanneEcriture) throw e;
+    // Annulé ou relancé : ni abandon, ni refus écrit (le brief reste valide, aucune dépense refaite).
+    if (e instanceof PanneEcriture || estAnnulationJob(e)) throw e;
     if (e instanceof ChaineEteinteError) {
       await journal(etat, `chaîne éteinte en cours de route : ${e.message}`);
       return { issue: "reporte", coutUsd: total(), detail: e.message };

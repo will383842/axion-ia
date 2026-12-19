@@ -2,7 +2,7 @@
  * [DEM-1h] Le jour où Axion-IA.com rappelle le client, tel que le client le lit.
  *
  * Module pur (aucune base, aucune horloge : l'instant « maintenant » est un argument). Le jour promis
- * est le jour de Paris de `limiteRappelAxion(…)` : la fenêtre de la personne (4 h ouvrées) puis les
+ * est le jour de Paris de `limiteRappelAxion(…)` : la fenêtre de la personne (voir `fenetre-rappel`) puis les
  * 2 h ouvrées d'Axion-IA.com, ou ces 2 h seules quand aucune fenêtre n'est ouverte. La phrase
  * n'engage qu'Axion-IA.com, jamais une personne précise.
  */

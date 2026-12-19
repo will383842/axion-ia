@@ -1,4 +1,4 @@
-// Parcours 25 — « Mes entreprises » et « Demandes de rappel » dans le nouveau design (DS-5, E-04 et E-04b).
+// Parcours 25 — « Mes entreprises » et « Demandes reçues » dans le nouveau design (DS-5, E-04 et E-04b).
 // Demande un serveur lancé avec le V10 allumé pour l'apporteur semé (APPORTEUR_ESPACE_V10_PILOTES=<id> ou
 // APPORTEUR_ESPACE_V10_ENABLED=true) et E2E_ESPACE_V10=1 ; sinon la spec se saute. Bac à sable seulement.
 import { expect, test } from "@playwright/test";
@@ -59,7 +59,7 @@ for (const largeur of [390, 1280] as const) {
     }) => {
       await refuserCookies(page);
       await page.goto(adresse("/demandes"), { waitUntil: "domcontentloaded" });
-      await expect(page.locator("main h1")).toHaveText("Demandes de rappel", { timeout: 120_000 });
+      await expect(page.locator("main h1")).toHaveText("Demandes reçues", { timeout: 120_000 });
       await expect(page.getByText(/encore/i)).toHaveCount(0);
       await capturerEcran(page, "demandes", "rempli");
     });

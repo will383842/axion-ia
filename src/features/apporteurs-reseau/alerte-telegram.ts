@@ -17,7 +17,13 @@
 import * as Sentry from "@sentry/nextjs";
 
 import { sendTelegramRaw } from "@/server/notifications/channels/telegram";
-import { isDuplicate, libererDedup } from "@/server/notifications/dedup";
+import {
+  conclureEnvoi,
+  isDuplicate,
+  libererDedup,
+  libererEnvoi,
+  reserverEnvoi,
+} from "@/server/notifications/dedup";
 import { prenomEtInitiale } from "@/server/notifications/personne";
 import { adminPath } from "@/lib/admin-path";
 import { SITE_URL } from "@/lib/site-url";
@@ -77,6 +83,73 @@ export function alerterDemandeARattraper(submissionId: string): Promise<Statut> 
     "demande-page-a-rattraper",
     "incidents",
   );
+}
+
+/** Résultat d'une alerte urgente (clés « en cours » / « envoyé »). */
+export type StatutUrgent = "envoye" | "deja_envoye" | "en_cours" | "non_configure" | "echec";
+
+const CATEGORIE_URGENTE = "alerte-urgente";
+
+/**
+ * Alerte URGENTE, qui ne doit pas se perdre si le worker s'arrête entre la pose de la clé et l'envoi :
+ * clé « en cours » (120 s) puis clé « envoyé » (7 jours) posée seulement après succès. Ne lève jamais.
+ * Un doublon est possible si l'arrêt survient entre l'envoi et la confirmation (la clé « en cours » expire, l'alerte
+ * repart) ou si Redis est indisponible ; jamais une perte.
+ * `silencieux` : false par défaut (l'alerte sonne). `non_configure` et `echec` sont signalés (journal + Sentry,
+ * niveau erreur) : l'appelant urgent doit les traiter comme un échec visible. Aucune donnée personnelle au journal.
+ */
+export async function alerterUrgent(e: {
+  cle: string;
+  texte: string;
+  etape: string;
+  groupe?: TelegramGroup;
+  silencieux?: boolean;
+}): Promise<StatutUrgent> {
+  let reservation: Awaited<ReturnType<typeof reserverEnvoi>> | null = null;
+  try {
+    const cible = resolveTelegramTarget(e.groupe ?? "apporteurs");
+    if (!cible) return signalerUrgent(e.etape, "non_configure");
+    reservation = await reserverEnvoi(CATEGORIE_URGENTE, e.cle);
+    if (reservation.etat === "deja_envoye" || reservation.etat === "en_cours") {
+      return reservation.etat;
+    }
+    const ok = await sendTelegramRaw({
+      text: e.texte,
+      brut: true,
+      silent: e.silencieux ?? false,
+      sansApercuLien: true,
+      chatId: cible.chatId,
+      botToken: cible.botToken,
+    });
+    if (!ok) {
+      await libererEnvoi(reservation);
+      return signalerUrgent(e.etape, "echec");
+    }
+    await conclureEnvoi(reservation);
+    return "envoye";
+  } catch {
+    if (reservation) {
+      try {
+        await libererEnvoi(reservation);
+      } catch {
+        // Expirera d'elle-même.
+      }
+    }
+    return signalerUrgent(e.etape, "echec");
+  }
+}
+
+function signalerUrgent(etape: string, resultat: "non_configure" | "echec"): StatutUrgent {
+  console.error(`[alerte-urgente] alerte Telegram « ${etape} » non partie (${resultat})`);
+  try {
+    Sentry.captureMessage("alerte urgente Telegram non envoyée", {
+      level: "error",
+      tags: { service: "alerte-urgente", etape, resultat },
+    });
+  } catch {
+    // Sentry muet : rien d'autre à faire.
+  }
+  return resultat;
 }
 
 /** Journal et Sentry SANS donnée personnelle : l'étape et le résultat seulement. */
@@ -265,9 +338,11 @@ export function alerterPhotoApporteur(e: {
 }
 
 /**
- * Une demande venue de la page d'un collaborateur n'a pas été rappelée à l'échéance des 4 heures ouvrées
- * (`etape: "reprise"`), puis n'a toujours pas été recontactée par Axion-IA.com après les 2 heures ouvrées
- * suivantes (`etape: "non_recontacte"`). Salon « Clients ». Une alerte par demande et par étape (clé
+ * Une demande venue de la page d'un collaborateur est reprise par Axion-IA.com (`etape: "reprise"`), pour l'un de
+ * deux motifs : `echeance` (les 4 heures ouvrées sont passées sans rappel) ou `email_non_remis` (l'e-mail à la
+ * personne n'est pas arrivé). Puis elle n'est toujours pas recontactée 2 heures ouvrées après la reprise
+ * (`etape: "non_recontacte"`). Le motif `sans_fenetre` (demande sans fenêtre de rappel) ne passe que par la
+ * seconde étape ; `garde_echue` est l'alerte du régime garde, sans identité. Salon « Clients ». Une alerte par demande et par étape (clé
  * `demande-page-<étape>-<id>`, 7 jours : le passage du worker ne regarde que les reprises récentes).
  *
  * 🔴 Prénom de la PERSONNE de la page (jamais son nom), nom de l'entreprise et lien console SEULEMENT :

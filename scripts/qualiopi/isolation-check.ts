@@ -146,6 +146,10 @@ const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
  * pour rien.
  */
 const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
+  // Refonte 2027, lot P0 (17/12/2026) : route admin de SPÉCIMENS des PDF charte v2 (filigrane SPÉCIMEN,
+  // données fictives, jamais émis). Elle rend les gabarits du domaine pour les montrer à Williams ; même
+  // rôle que l'aperçu admin des devis. N'importe que ce module. Nommée seule.
+  "src/app/api/admin/refonte-pdf/[piece]/route.ts",
   // Campagne de tests par l'interface des apporteurs (27/11/2026) — l'outillage du bac à sable LOCAL pose
   // une identité d'organisme FICTIVE (SIRET, adresse du siège) par `setQualiopiConfig`, seule voie qui
   // chiffre le SIRET comme la production ; sans elle l'émission d'un avoir est refusée par la conformité.
