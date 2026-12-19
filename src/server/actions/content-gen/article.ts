@@ -502,13 +502,15 @@ export async function unarchiveArticle(articleId: string): Promise<ResultatActio
       }
     }
 
-    await prisma.article.update({
-      where: { id: articleId },
+    // Gardé sur « archivé » : deux clics ou un article remis en ligne entre-temps ne sont pas écrasés.
+    const remis = await prisma.article.updateMany({
+      where: { id: articleId, status: "archived" },
       data: {
         status: "published",
         indexationTier: "tier_2_noindex_follow", // restore en tier-2 par sécurité
       },
     });
+    if (remis.count === 0) return { ok: false, message: MESSAGES_GESTE.pas_archive };
     if (t) {
       revalidatePath(`/fr/blog/${t.slug}`);
       if (article.isNews) revalidatePath(`/fr/actualites/${t.slug}`);

@@ -7,6 +7,8 @@
 // badge statut → <AdminBadge>. Filtres / pagination / KPIs / server actions
 // inchangés.
 
+import { FormulaireAvecRefus } from "@/components/admin/content-gen/FormulaireAvecRefus";
+import type { ResultatAction } from "@/server/actions/content-gen/_roles";
 import Link from "next/link";
 import {
   AdminPageShell,
@@ -123,18 +125,21 @@ export async function JobsListV2({
   }
   const lienPage1 = filtresSansPage.size > 0 ? `${base}?${filtresSansPage.toString()}` : base;
 
-  async function retryAll() {
+  async function retryAll(_etat: ResultatAction | null): Promise<ResultatAction> {
     "use server";
-    await retryAllFailed();
+    return retryAllFailed();
   }
 
   // Fix 2026-08-15 (audit e2e, E3) — la suppression exige désormais le nombre
   // exact de jobs (validé côté serveur, rôle super_admin) : un POST accidentel
   // ou une page périmée ne détruit plus rien. NaN → -1, jamais égal au compte.
-  async function deleteFailed(formData: FormData) {
+  async function deleteFailed(
+    _etat: ResultatAction | null,
+    formData: FormData,
+  ): Promise<ResultatAction> {
     "use server";
     const raw = parseInt(String(formData.get("confirmationCount") ?? ""), 10);
-    await deleteFailedJobs(Number.isFinite(raw) ? raw : -1);
+    return deleteFailedJobs(Number.isFinite(raw) ? raw : -1);
   }
 
   type JobRow = (typeof result.rows)[number];
@@ -237,14 +242,14 @@ export async function JobsListV2({
         description={`${result.total} job${result.total > 1 ? "s" : ""} · page ${result.page}/${result.totalPages}`}
         actions={
           <div className="flex flex-wrap gap-[var(--space-admin-2)]">
-            <form action={retryAll}>
+            <FormulaireAvecRefus action={retryAll}>
               <ConfirmSubmitButton
                 className="admin-button-ghost"
                 confirmMessage="Relancer TOUS les jobs en échec ? Chaque relance coûte environ 1,50 $ par contenu (estimation prudente), sous le plafond quotidien. Les échecs de cause permanente resteront en échec."
               >
                 Relancer tous les échecs
               </ConfirmSubmitButton>
-            </form>
+            </FormulaireAvecRefus>
             {/* Fix 2026-08-15 (audit e2e, E3) — double étape avant suppression :
                 un slot de campagne est consommé À VIE, supprimer un job en échec
                 perd donc son contenu DÉFINITIVEMENT (il ne sera jamais régénéré).
@@ -258,7 +263,7 @@ export async function JobsListV2({
                   Supprimer définitivement {deletableCount} job{deletableCount > 1 ? "s" : ""} en
                   échec/quarantaine…
                 </summary>
-                <form
+                <FormulaireAvecRefus
                   action={deleteFailed}
                   className="mt-[var(--space-admin-2)] flex flex-wrap items-end gap-[var(--space-admin-2)]"
                 >
@@ -280,7 +285,7 @@ export async function JobsListV2({
                   <button type="submit" className="admin-button-ghost admin-button-ghost-danger">
                     Je confirme la suppression définitive
                   </button>
-                </form>
+                </FormulaireAvecRefus>
               </details>
             ) : null}
           </div>

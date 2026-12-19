@@ -227,6 +227,30 @@ export function computeRecoveryRoom(input: {
 const MS_PER_MINUTE = 60_000;
 
 /**
+ * Retire la régénération de la boucle qualité (`content-gen-improve-<n>-<id>`, n = passes déjà
+ * comptées : la boucle écrit n = tentatives + 1 en base au moment d'enfiler) restée dans la file
+ * `content-gen`. Annulation et relance l'ignoraient : une régénération reportée repartait après.
+ * Sans effet si l'entrée est absente ou active ; ne lève jamais.
+ */
+export async function retirerRegenerationQualite(queue: Queue, jobId: string): Promise<void> {
+  try {
+    const ligne = await prisma.contentGenJob.findUnique({
+      where: { id: jobId },
+      select: { qualityImprovementAttempts: true },
+    });
+    if (!ligne) return;
+    const entree = await queue.getJob(
+      `content-gen-improve-${ligne.qualityImprovementAttempts}-${jobId}`,
+    );
+    if (!entree) return;
+    if ((await entree.getState()) === "active") return;
+    await entree.remove();
+  } catch {
+    // Entrée prise ou retirée entre-temps : rien à défaire.
+  }
+}
+
+/**
  * Remet un ContentGenJob en file d'attente sans jamais dupliquer un job vivant.
  *
  * Applique le motif du fix #342 : on interroge l'état BullMQ de la clé
@@ -266,6 +290,27 @@ export async function requeueContentGenJob(
 
   // Après la garde « en vol » (rien n'est touché si le job tourne), avant le statut `queued`.
   if (options.effacerBrouillon === true) await effacerBrouillon(prisma, job.id);
+
+  await retirerRegenerationQualite(queue, job.id);
+
+  // Annulé puis relancé, sans article : la fiche approuvée (ou promue) porte l'ANCIEN texte et
+  // une publication différée pourrait encore la publier pendant la régénération. Elle repasse
+  // `pending` (aucune approbation conservée). Doit précéder le passage à `queued`.
+  await prisma.reviewQueue
+    .updateMany({
+      where: {
+        jobId: job.id,
+        status: { in: ["approved", "promoted_t1"] },
+        job: { status: "cancelled", outputBlogPostId: null },
+      },
+      data: { status: "pending", reviewedBy: null, reviewedAt: null },
+    })
+    .catch((err: unknown) => {
+      console.warn(
+        `[backlog-recovery] fiche non remise en attente job=${job.id}:`,
+        err instanceof Error ? err.message : err,
+      );
+    });
 
   // Le statut DB passe à `queued` AVANT le `add` : si le `add` échoue, le job
   // reste visible comme en attente et le tick suivant le reprendra (plutôt qu'un

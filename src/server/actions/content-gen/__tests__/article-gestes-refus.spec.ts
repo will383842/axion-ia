@@ -6,6 +6,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 const h = vi.hoisted(() => ({
   role: { value: "admin" },
   ecritures: [] as string[],
+  compte: { value: 1 },
   article: { value: null as null | Record<string, unknown> },
   porte: vi.fn(async (..._a: unknown[]) => ({ action: "publier" }) as Record<string, unknown>),
 }));
@@ -23,6 +24,10 @@ vi.mock("@/lib/prisma", () => ({
       update: async () => {
         h.ecritures.push("article.update");
         return null;
+      },
+      updateMany: async (a: unknown) => {
+        h.ecritures.push(`article.updateMany:${JSON.stringify((a as { where: unknown }).where)}`);
+        return { count: h.compte.value };
       },
     },
     contentGenAuditLog: { create: async () => null },
@@ -62,6 +67,7 @@ function article(s: Record<string, unknown>) {
 beforeEach(() => {
   h.role.value = "admin";
   h.ecritures.length = 0;
+  h.compte.value = 1;
   h.article.value = article({});
   h.porte.mockClear();
   h.porte.mockResolvedValue({ action: "publier" });
@@ -115,7 +121,17 @@ describe("restauration refusée par la porte qualité", () => {
   it("porte favorable : l'article est remis en ligne", async () => {
     h.article.value = article({ status: "archived" });
     expect(await unarchiveArticle("art-1")).toEqual({ ok: true });
-    expect(h.ecritures).toEqual(["article.update"]);
+    // Écriture gardée sur « archivé » : un article déjà remis en ligne n'est pas écrasé.
+    expect(h.ecritures).toEqual(['article.updateMany:{"id":"art-1","status":"archived"}']);
+  });
+  it("lot F2 : 0 ligne modifiée (remis en ligne entre-temps) : refus renvoyé, ni revalidation ni journal", async () => {
+    h.article.value = article({ status: "archived" });
+    h.compte.value = 0;
+    const r = await unarchiveArticle("art-1");
+    expect(r).toEqual({
+      ok: false,
+      message: "Cet article n'est pas archivé : il n'y a rien à remettre en ligne.",
+    });
   });
 });
 
