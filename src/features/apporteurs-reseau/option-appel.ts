@@ -31,7 +31,7 @@ export const INDEX_CLE_ENVOI = "team_member_demande_appels_demande_id_cle_envoi_
 
 /** Le client minimal dont a besoin la lecture : le client global OU celui d'une transaction. */
 export type DbOptionAppel = {
-  teamMemberDemande?: Pick<Prisma.TeamMemberDemandeDelegate, "findMany">;
+  teamMemberDemande: Pick<Prisma.TeamMemberDemandeDelegate, "findMany">;
 };
 
 const net = (v: string | null | undefined): string | null => {
@@ -66,16 +66,19 @@ export async function optionAppelOccupe(
   const sauf = net(e.saufApporteurId);
   const saufDemande = net(e.saufDemandeId);
   // Délégué absent (copie partielle d'un client de test) : aucune option lisible, jamais une erreur.
+  // Délégué absent (copie partielle d'un client de test) : aucune option lisible, jamais une erreur.
   if (typeof tx.teamMemberDemande?.findMany !== "function") return false;
   const lignes = await tx.teamMemberDemande.findMany({
     where: {
       regime: REGIME_APPEL_V4,
       appelEtat: { in: [...APPEL_ETATS_OCCUPANT] },
       repriseAt: null,
-      siren,
+      // Un SIREN seul, ou un SIRET qui commence par lui (l'index unique ne regarde que `siret`) : un écrivain qui
+      // n'alimente que l'une des deux colonnes occupe quand même la place.
+      OR: [{ siren }, { siret: { startsWith: siren } }],
       ...(saufDemande ? { id: { not: saufDemande } } : {}),
       // `not` seul écarterait aussi les lignes SANS apporteur (NULL <> x n'est pas vrai) : un vide n'est jamais « le même ».
-      ...(sauf ? { OR: [{ apporteurId: null }, { apporteurId: { not: sauf } }] } : {}),
+      ...(sauf ? { AND: [{ OR: [{ apporteurId: null }, { apporteurId: { not: sauf } }] }] } : {}),
     },
     select: { siret: true },
     take: 100,
@@ -111,7 +114,9 @@ export async function offreOuOptionOuverte(
 ): Promise<boolean> {
   const siren = net(e.siren) ?? (net(e.siret) ? net(e.siret)!.slice(0, 9) : null);
   if (!siren || !/^\d{9}$/.test(siren)) return false;
-  if (typeof tx.teamMemberDemande?.findMany !== "function") return false;
+  // Délégué absent : on ne peut pas prouver que le périmètre est libre. Erreur = échec fermé chez l'appelant.
+  if (typeof tx.teamMemberDemande?.findMany !== "function")
+    throw new Error("delegue teamMemberDemande absent");
   const moi: Etablissement = { siret: net(e.siret), entreprise: net(e.siret) === null, exclus: [] };
   const sauf = net(e.saufApporteurId);
   const saufDemande = net(e.saufDemandeId);
@@ -167,7 +172,7 @@ export const cleVerrouDemande = (demandeId: string) => `apporteurs-demande:${dem
  * · sans SIREN : verrou `apporteurs-demande:<demandeId>` (il faut alors une demande) ;
  * · ni l'un ni l'autre : erreur franche, jamais un verrou sur rien.
  *
- * À appeler en TOUTE PREMIÈRE requête de la transaction (un instantané Serializable se fige à la première lecture).
+ * À appeler en TOUTE PREMIÈRE requête de la transaction. Le verrou SÉRIALISE les gestes ; il ne rafraîchit pas la vue : l'instantané Serializable est pris au début de la requête de verrou, donc avant l'attente, et la relance (40001) rattrape un instantané ancien.
  */
 export async function verrouillerDemande(
   tx: DbVerrou,
@@ -210,8 +215,15 @@ export function causeUnicite(err: unknown): CauseUnicite | null {
   const texte = `${morceaux.join(" ")} ${typeof e.message === "string" ? e.message.toLowerCase() : ""}`;
   if (texte.includes("cle_envoi") || texte.includes("cleenvoi")) return "cle_envoi";
   if (texte.includes("une_option_par_siret")) return "option_occupee";
-  // Prisma ne connaît pas l'index partiel : il peut ne donner que la colonne.
-  if (morceaux.length === 1 && morceaux[0] === "siret") return "option_occupee";
+  // Prisma ne connaît pas l'index partiel : il peut ne donner que la colonne. Un autre modèle qui a une colonne
+  // `siret` unique n'est pas l'option : on exige le nom du modèle quand Prisma le donne.
+  const modele = e.meta?.modelName;
+  if (
+    morceaux.length === 1 &&
+    morceaux[0] === "siret" &&
+    (modele === undefined || modele === null || modele === "TeamMemberDemande")
+  )
+    return "option_occupee";
   return null;
 }
 

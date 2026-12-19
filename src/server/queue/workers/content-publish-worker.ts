@@ -30,6 +30,7 @@
 // in active state » (cf. bullmq/dist/esm/classes/worker.js : DelayedError est
 // intercepté et n'émet PAS l'event `failed`).
 import type { ContentGenJobStatus } from "../../../../prisma/generated/client";
+import { motCleDuJob } from "@/server/content-gen/queue/mot-cle-du-job";
 import { CLE_FORCAGE_SOUS_SEUIL } from "@/server/content-gen/quality/forcage-sous-seuil";
 import {
   doubleConditionPlan365Verifiee,
@@ -107,6 +108,9 @@ import {
 } from "@/server/content-gen/quality/metas-publication";
 import { lireMetasPrises } from "@/server/content-gen/quality/metas-publication-io";
 import { financementPublicAutoriseAujourdhui } from "@/server/content-gen/quality/doctrine-check";
+// F122 — photos Unsplash intercalées dans le corps (best-effort, crédit photographe).
+import { injectBodyImages } from "@/server/content-gen/images/inject-body-images";
+import { heroPhotosActif } from "@/server/content-gen/images/interrupteur-photos";
 // Refonte 2026-06-22 — liens internes profonds article->article (best-effort).
 import { injectDeepArticleLinks } from "@/server/content-gen/links/inject-deep-links";
 // Sprint Final P1-14 — Release global keyword lock Redis (Fl-08 multi-campagnes).
@@ -861,8 +865,8 @@ async function executePublishPipeline(
   // Audit SEO/GEO P5 : coupe à la limite de mot, mot-clé du metaTitle et unicité (corrections sûres
   // seulement, le reste est journalisé). Lecture seule des autres articles ; jamais bloquant.
   const inputPayloadMetas = cgJob.inputPayload as Record<string, unknown> | null;
-  const motCleMetas =
-    typeof inputPayloadMetas?.primaryKeyword === "string" ? inputPayloadMetas.primaryKeyword : null;
+  // Campagne : pas de primaryKeyword en entrée ; repli sur le mot-clé recopié dans la sortie.
+  const motCleMetas = motCleDuJob(cgJob.contentType, inputPayloadMetas, output);
   const metasBrutes = {
     title: typeof output.title === "string" ? output.title : "Sans titre",
     metaTitle: typeof output.metaTitle === "string" ? output.metaTitle : "",
@@ -936,8 +940,7 @@ async function executePublishPipeline(
 
   // P1-3 P4 Sprint — Vérifier que metaTitle contient le keyword principal.
   const inputPayloadRaw = cgJob.inputPayload as Record<string, unknown> | null;
-  const primaryKeyword =
-    typeof inputPayloadRaw?.primaryKeyword === "string" ? inputPayloadRaw.primaryKeyword : null;
+  const primaryKeyword = motCleDuJob(cgJob.contentType, inputPayloadRaw, output);
   if (primaryKeyword && !metaTitle.toLowerCase().includes(primaryKeyword.toLowerCase())) {
     await logStep(
       cgJob.id,
@@ -1697,10 +1700,23 @@ async function executePublishPipeline(
         .slice(0, 8)
     : [];
 
-  // Charte v3.4 (15/12/2026) : fin des photos Unsplash, plus aucune photo dans le corps des
-  // nouveaux articles (l'illustration de rubrique est posée en en-tête par la page). Le corps
-  // part tel quel ; `injectBodyImages` n'est plus appelé.
-  const bodyHtmlWithImages = bodyHtml;
+  // F122 (19/12/2026) : les nouveaux articles reprennent des photos Unsplash (décision de la
+  // direction, elle remplace la règle v3.4). 2 photos au plus dans le corps, jamais celle de
+  // l'en-tête, même interrupteur que l'en-tête (`HERO_PHOTOS_LEGACY=false` les coupe).
+  // Calculé APRÈS la détection des liens et des citations (qui tourne sur `bodyHtml` brut : les
+  // liens de crédit Unsplash ne sont jamais comptés comme des citations). Best-effort : corps
+  // inchangé si Unsplash est indisponible ; un corps qui porte déjà des photos (rejeu) n'en reçoit
+  // pas d'autres. Un rafraîchissement d'article existant ne reçoit pas de photo.
+  const bodyHtmlWithImages =
+    heroPhotosActif() && !refreshArticleId
+      ? await injectBodyImages(bodyHtml, {
+          jobId: cgJob.id,
+          contentType: cgJob.contentType,
+          topicHint: primaryKeyword ?? title,
+          maxImages: 2,
+          ...(heroImageFilePath ? { heroImageUrl: heroImageFilePath } : {}),
+        }).catch(() => bodyHtml)
+      : bodyHtml;
   // Liens internes profonds vers d'autres articles tier-1 (maillage thématique),
   // après les images. Best-effort, sur la même chaîne persistée. Internal links
   // → n'affecte pas la détection de citations (qui tourne sur `bodyHtml` brut).

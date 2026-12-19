@@ -75,7 +75,8 @@ export function Echeance({
         rafraichir();
       }
       setTexte(T.dans + duree(Math.ceil((finMs - t) / 60_000)));
-      suivant = setTimeout(verifier, Math.min(finMs - t, 60_000) + 9);
+      const versEtape = etapeMs && !etapeFaite ? etapeMs - t : Infinity;
+      suivant = setTimeout(verifier, Math.min(finMs - t, versEtape, 60_000) + 9);
     };
     verifier();
     // Retour d'onglet, retour arrière du navigateur (pageshow), fermeture d'une feuille (toggle).

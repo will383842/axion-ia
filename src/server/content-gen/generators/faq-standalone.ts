@@ -28,6 +28,7 @@ import { logStep } from "../shared/generation-log";
 import type { Generator, GeneratorBaseInput, GeneratorOutput } from "./types";
 import { injectBrandVoice } from "../brand/brand-voice";
 import { consigneAngle } from "../brand/positionnement";
+import { avecConsigneContenuUtile, consigneContenuUtile } from "../brand/consigne-contenu-utile";
 import { REGLE_CHIFFRES_SOURCES, sectionChiffresVerifies } from "../kb/chiffres-verifies";
 import { pickInternalExpert, buildExpertQuote } from "../brand/expert-bank";
 import { getGlossaryContext } from "../brand/glossary-context";
@@ -164,6 +165,8 @@ ${consigneAngle(input.jobId)}
 ${sectionChiffresVerifies()}
 ## Avis d'expert
 "expertTake" = une prise de position de ${expert.name} (${expert.title}) : perspective d'expert concise et utile sur le sujet, sans chiffre inventé.
+${consigneContenuUtile("questions")}
+
 ## Output attendu (JSON)
 { title, metaTitle, metaDescription, slug, directAnswer, bodyHtml, faq:[{q,a}×10-15], tags, keyTakeaway, expertTake }`;
 
@@ -178,7 +181,10 @@ ${sectionChiffresVerifies()}
           contentType: "faq_standalone",
           role: "text",
           blogClaudeRole: "court",
-          systemPrompt: SYSTEM_PROMPT + getIntentPromptAddendum(input.targetSearchIntent),
+          systemPrompt: avecConsigneContenuUtile(
+            SYSTEM_PROMPT + getIntentPromptAddendum(input.targetSearchIntent),
+            "questions",
+          ),
           userPrompt,
           maxTokens: maxTokensChemin("faq_standalone", 5000, 12_500),
           temperature: 0.6,

@@ -57,6 +57,7 @@ import {
   MOTIF_OFFRE_CADUQUE,
   REGIME_GARDE,
 } from "./garde-repository";
+import { MOTIF_APPEL_SANS_OFFRE } from "./echeance-appel";
 import { apporteursAvecRappel } from "./rappel-garde";
 
 const LOT = 200;
@@ -182,8 +183,11 @@ async function lireRegimeAppel(
     select: { statut: true },
   });
   if (a?.statut !== "signe") return null;
+  // Délégué absent : on ne peut rien prouver, donc échec fermé (l'appelant retombe sur l'ancien régime).
+  if (typeof db.apporteurReseauRetrait?.findFirst !== "function")
+    throw new Error("delegue apporteurReseauRetrait absent");
   try {
-    const retrait = await db.apporteurReseauRetrait?.findFirst({
+    const retrait = await db.apporteurReseauRetrait.findFirst({
       where: { apporteurId, remisLe: null },
       select: { apporteurId: true },
     });
@@ -271,10 +275,14 @@ async function ecrireReprise(
   return n.count === 1;
 }
 
-async function tracerReprise(db: Db, ligne: LigneAGarder): Promise<void> {
+async function tracerReprise(
+  db: Db,
+  ligne: LigneAGarder,
+  motif: string = MOTIF_OFFRE_CADUQUE,
+): Promise<void> {
   await tracer(db, ligne.memberId, "demande.reprise", "systeme", {
     demandeId: ligne.id,
-    motif: MOTIF_OFFRE_CADUQUE,
+    motif,
   });
 }
 
@@ -504,9 +512,9 @@ async function poserAppel(
         },
       });
       if (!row || row.regime !== REGIME_APPEL_V4 || row.repriseAt || row.gardeJusquAt)
-        return { issue: { statut: "non_ecrit" } as IssuePoseGarde, tracer: false };
+        return { issue: { statut: "non_ecrit" } as IssuePoseGarde, tracer: null };
       const apporteurId = row.apporteurId;
-      if (!apporteurId) return { issue: { statut: "non_ecrit" } as IssuePoseGarde, tracer: false };
+      if (!apporteurId) return { issue: { statut: "non_ecrit" } as IssuePoseGarde, tracer: null };
       const siren = row.siren;
 
       let aLEquipe = false;
@@ -519,6 +527,21 @@ async function poserAppel(
         aLEquipe = !lireValeur(reglage?.value).actif;
       } catch {
         aLEquipe = true;
+      }
+      let motifReprise = MOTIF_OCCUPEE_A_LA_RECEPTION;
+      let sirenApporteur: string | null | undefined;
+      if (!aLEquipe) {
+        const a = await t.apporteurReseau.findUnique({
+          where: { id: apporteurId },
+          select: { siren: true },
+        });
+        sirenApporteur = a?.siren;
+        // Aucun champ d'activité n'est stocké sur l'apporteur (« active » vient d'une lecture du registre public, faite à
+        // l'admission) : seule la présence d'un SIREN est vérifiable ici. Sans SIREN : aucune offre, sans nommer personne.
+        if (!/^\d{9}$/.test((sirenApporteur ?? "").trim())) {
+          aLEquipe = true;
+          motifReprise = MOTIF_APPEL_SANS_OFFRE;
+        }
       }
       if (!aLEquipe && siren) {
         aLEquipe =
@@ -534,25 +557,13 @@ async function poserAppel(
             saufApporteurId: apporteurId,
             saufDemandeId: ligne.id,
             maintenant,
-          }));
-        if (!aLEquipe) {
-          const a = await t.apporteurReseau.findUnique({
-            where: { id: apporteurId },
-            select: { siren: true },
-          });
-          aLEquipe = memeEntrepriseQueLApporteur(a?.siren, siren);
-        }
+          })) ||
+          memeEntrepriseQueLApporteur(sirenApporteur, siren);
       }
       if (aLEquipe) {
-        return (await ecrireReprise(
-          t,
-          ligne,
-          recueAt,
-          REGIME_APPEL_V4,
-          MOTIF_OCCUPEE_A_LA_RECEPTION,
-        ))
-          ? { issue: { statut: "prise_en_charge" } as IssuePoseGarde, tracer: true }
-          : { issue: { statut: "non_ecrit" } as IssuePoseGarde, tracer: false };
+        return (await ecrireReprise(t, ligne, recueAt, REGIME_APPEL_V4, motifReprise))
+          ? { issue: { statut: "prise_en_charge" } as IssuePoseGarde, tracer: motifReprise }
+          : { issue: { statut: "non_ecrit" } as IssuePoseGarde, tracer: null };
       }
 
       const origine = await offreOuReservationEnCours(t, {
@@ -577,7 +588,7 @@ async function poserAppel(
           issue: (n.count === 1
             ? { statut: "doublon" }
             : { statut: "non_ecrit" }) as IssuePoseGarde,
-          tracer: false,
+          tracer: null,
         };
       }
 
@@ -591,7 +602,7 @@ async function poserAppel(
         issue: (n.count === 1
           ? { statut: "garde", gardeJusquAt, promesseClientAt }
           : { statut: "non_ecrit" }) as IssuePoseGarde,
-        tracer: false,
+        tracer: null,
       };
     }, OPTIONS_SERIALIZABLE),
   ).catch((e: unknown) => {
@@ -599,7 +610,7 @@ async function poserAppel(
     throw e;
   });
   if (!r) return { statut: "non_ecrit" };
-  if (r.tracer) await tracerReprise(db, ligne);
+  if (r.tracer) await tracerReprise(db, ligne, r.tracer);
   return r.issue;
 }
 
