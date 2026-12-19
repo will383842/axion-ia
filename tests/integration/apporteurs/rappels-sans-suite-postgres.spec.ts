@@ -46,6 +46,10 @@ describe.skipIf(!jetable)("rappels annoncés sans nouvelles, sur Postgres réel"
       repriseAt?: Date;
       effacement?: boolean;
       soumissionSupprimee?: boolean;
+      issue?: string;
+      exclueCampagne?: boolean;
+      effacementSansDate?: boolean;
+      nomContact?: string;
     } = {},
   ) {
     const id = randomUUID();
@@ -68,7 +72,7 @@ describe.skipIf(!jetable)("rappels annoncés sans nouvelles, sur Postgres réel"
         id: submissionId,
         type: "contact",
         companyName: `Entreprise ${id.slice(0, 6)}`,
-        contactName: "Alex Martin",
+        contactName: o.nomContact ?? "Alex Martin",
         contactEmail: `${submissionId}@exemple.invalid`,
         details: {},
         deletedAt: o.soumissionSupprimee ? jours(1) : null,
@@ -83,8 +87,14 @@ describe.skipIf(!jetable)("rappels annoncés sans nouvelles, sur Postgres réel"
         apporteurId: randomUUID(),
         regime: o.regime ?? "appel_v4",
         repriseAt: o.repriseAt ?? null,
-        campagneExclueAt: o.effacement ? jours(1) : null,
-        campagneExclueMotif: o.effacement ? "effacement" : null,
+        issue: o.issue ?? "en_cours",
+        campagneExclueAt: o.effacement || o.exclueCampagne ? jours(1) : null,
+        campagneExclueMotif:
+          o.effacement || o.effacementSansDate
+            ? "effacement"
+            : o.exclueCampagne
+              ? "opposition"
+              : null,
       },
     });
     return { id, sansContact: o.sansContact === true };
@@ -248,6 +258,47 @@ describe.skipIf(!jetable)("rappels annoncés sans nouvelles, sur Postgres réel"
     expect(ids).not.toContain(nr.id);
     expect(ids).not.toContain(ef.id);
     expect(ids).not.toContain(corbeille.id);
+  });
+
+  it("issue autre que « en_cours » (sans suite, commande…) : jamais listé", async () => {
+    const sansSuite = await rappel({ issue: "sans_suite" });
+    const commande = await rappel({ issue: "commande" });
+    const ids = await listees();
+    expect(ids).not.toContain(sansSuite.id);
+    expect(ids).not.toContain(commande.id);
+  });
+
+  it("motif « effacement » posé sans date d'exclusion : jamais listé (garde propre au motif)", async () => {
+    const a = await rappel({ effacementSansDate: true });
+    expect(await listees()).not.toContain(a.id);
+  });
+
+  it("exclusion de campagne posée (hors effacement) : jamais listé", async () => {
+    const a = await rappel({ exclueCampagne: true });
+    expect(await listees()).not.toContain(a.id);
+  });
+
+  it("une ligne « opposition » au journal, même plus ancienne que le rappel : jamais listé", async () => {
+    const a = await rappel();
+    await ligne(a.id, { declare: jours(25), suite: "opposition", suiteAt: null });
+    expect(await listees()).not.toContain(a.id);
+  });
+
+  it("demande d'essai : écartée avec son nombre, puis listée et étiquetée avec tests: true", async () => {
+    const essai = await rappel({ nomContact: "Test Essai" });
+    const vraie = await rappel();
+    const defaut = await lire(MAINTENANT);
+    const idsDefaut = defaut.lignes.map((l) => l.demandeId);
+    expect(idsDefaut).not.toContain(essai.id);
+    expect(idsDefaut).toContain(vraie.id);
+    expect(defaut.ecarteesCommeTest).toBeGreaterThanOrEqual(1);
+    expect(defaut.lignes.every((l) => !l.testProbable)).toBe(true);
+    const avec = await lire(MAINTENANT, { tests: true });
+    const l = avec.lignes.find((x) => x.demandeId === essai.id);
+    expect(l?.testProbable).toBe(true);
+    expect(avec.lignes.find((x) => x.demandeId === vraie.id)?.testProbable).toBe(false);
+    expect(avec.ecarteesCommeTest).toBe(0);
+    expect(JSON.stringify(avec)).not.toMatch(/Test Essai|exemple\.invalid/);
   });
 
   it("la limite coupe", async () => {

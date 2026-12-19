@@ -55,6 +55,8 @@ describe("lecture des rappels sans suite", () => {
   const ligne = (id: string, jours: number) => ({
     demande_id: id,
     company_name: `Entreprise ${id}`,
+    contact_name: null,
+    contact_email: null,
     suite_at: new Date(T("2026-11-02T10:00:00Z").getTime() + jours * 86_400_000),
   });
   const fausseDb = (rows: unknown[]) => {
@@ -68,11 +70,12 @@ describe("lecture des rappels sans suite", () => {
     const r = await lireRappelsSansSuite(T("2026-12-03T10:00:00Z"), { db });
     expect(r.lignes.map((l) => l.demandeId)).toEqual(["a", "b"]);
     expect(r.plus).toBe(false);
-    expect(Object.keys(r)).toEqual(["lignes", "plus"]);
+    expect(Object.keys(r).sort()).toEqual(["ecarteesCommeTest", "lignes", "plus"]);
     expect(Object.keys(r.lignes[0]!).sort()).toEqual([
       "demandeId",
       "entreprise",
       "rappelAnnonceLe",
+      "testProbable",
     ]);
   });
 
@@ -105,9 +108,50 @@ describe("lecture des rappels sans suite", () => {
     expect(sql).toContain("d.appel_contact_id IS NOT NULL");
     expect(sql).toContain("e.suite = 'rappel'");
     expect(sql).toContain("'effacement'");
+    expect(sql).toContain("d.issue = 'en_cours'");
+    expect(sql).toContain("d.campagne_exclue_at IS NULL");
+    expect(sql).toMatch(/x\.suite = 'opposition'/);
+    // La CTE est restreinte aux candidates AVANT le DISTINCT ON.
+    expect(sql).toMatch(/WHERE a\.demande_id IN \(\s*SELECT id FROM team_member_demandes/);
+    expect(sql.indexOf("reprise_at IS NULL")).toBeLessThan(sql.indexOf("DISTINCT ON") + 400);
     expect(sql).toContain("ORDER BY e.suite_at ASC");
     expect(sql).toMatch(/LIMIT/);
     expect(sql).not.toMatch(/apporteur/i);
+  });
+
+  describe("demandes d'essai (nom et e-mail lus, jamais rendus)", () => {
+    const essai = (id: string) => ({
+      ...ligne(id, 0),
+      contact_name: "Test Essai",
+      contact_email: null,
+    });
+
+    it("écartées par défaut, leur nombre est rendu", async () => {
+      const { db } = fausseDb([ligne("a", 0), essai("t1"), essai("t2")]);
+      const r = await lireRappelsSansSuite(T("2027-03-01T10:00:00Z"), { db });
+      expect(r.lignes.map((l) => l.demandeId)).toEqual(["a"]);
+      expect(r.ecarteesCommeTest).toBe(2);
+      expect(r.lignes[0]!.testProbable).toBe(false);
+    });
+
+    it("avec tests: true, listées et étiquetées", async () => {
+      const { db } = fausseDb([ligne("a", 0), essai("t1")]);
+      const r = await lireRappelsSansSuite(T("2027-03-01T10:00:00Z"), { db, tests: true });
+      expect(r.lignes.map((l) => [l.demandeId, l.testProbable])).toEqual([
+        ["a", false],
+        ["t1", true],
+      ]);
+      expect(r.ecarteesCommeTest).toBe(0);
+      expect(JSON.stringify(r)).not.toMatch(/Essai|contact_|contactName|contactEmail/);
+    });
+
+    it("la requête lit nom et e-mail", async () => {
+      const { db, requete } = fausseDb([]);
+      await lireRappelsSansSuite(T("2027-03-01T10:00:00Z"), { db });
+      const sql = String(requete.mock.calls[0]![0].sql);
+      expect(sql).toContain("s.contact_name");
+      expect(sql).toContain("s.contact_email");
+    });
   });
 
   it("une panne de lecture remonte (la page le dit, jamais une liste partielle)", async () => {

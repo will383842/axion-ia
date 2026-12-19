@@ -77,8 +77,12 @@ export default async function ARelancerPage({
   // Section voisine, lecture seule : indépendante de la liste et de ses filtres. Une panne de lecture le dit, rien de plus.
   let rappels: PageRappelsSansSuite | null = null;
   try {
-    rappels = await lireRappelsSansSuite(maintenant);
+    rappels = await lireRappelsSansSuite(maintenant, { tests: filtres.tests === true });
   } catch {
+    // Code fixe, aucune donnée de la demande.
+    console.error("[a-relancer] lecture des rappels sans suite impossible", {
+      code: "rappels_lecture",
+    });
     rappels = null;
   }
   const avecFiltre = Object.keys(filtres).filter((k) => k !== "tests").length > 0;
@@ -252,9 +256,19 @@ export default async function ARelancerPage({
           Rappels annoncés, sans nouvelles
         </h2>
         <p className="mb-3 text-sm">
-          Demandes où un rappel du client était annoncé, sans nouvelle ligne depuis plus de cinq
-          jours ouvrés. Plus ancien d&apos;abord.
+          Demandes où un rappel du client était annoncé, sans nouvelles depuis plus de cinq jours
+          ouvrés. Plus ancien d&apos;abord.
         </p>
+        {rappels !== null && rappels.ecarteesCommeTest > 0 ? (
+          <p role="status" className="mb-3 text-sm">
+            {rappels.ecarteesCommeTest === 1
+              ? "1 demande qui ressemble à un essai n'est pas affichée. "
+              : `${rappels.ecarteesCommeTest} demandes qui ressemblent à un essai ne sont pas affichées. `}
+            <Link className="underline" href={lienTests(true)}>
+              Les afficher.
+            </Link>
+          </p>
+        ) : null}
         {rappels === null ? (
           <p role="alert">Cette liste n&apos;a pas pu être lue. Rechargez la page.</p>
         ) : rappels.lignes.length === 0 ? (
@@ -264,10 +278,15 @@ export default async function ARelancerPage({
             <ul className="grid gap-3">
               {rappels.lignes.map((r) => (
                 <li key={r.demandeId} className="rounded border p-4">
-                  <p className="text-base font-semibold">{r.entreprise}</p>
+                  <p className="text-base font-semibold break-words">
+                    {r.entreprise}
+                    {r.testProbable ? (
+                      <span className="ml-2 rounded border px-2 text-sm font-medium">Test ?</span>
+                    ) : null}
+                  </p>
                   <p className="mb-2 text-sm">{libelleRappelAnnonce(r)}</p>
                   <Link
-                    className="underline"
+                    className="inline-block py-2 underline"
                     href={`${base}/collaborateurs/demandes/${r.demandeId}`}
                     aria-label={`Ouvrir la fiche, ${r.entreprise}`}
                   >
