@@ -66,13 +66,27 @@ export async function passerRelancesDemandesPages(
     // l'allumage ne sont jamais relancées.
     if (!etat.actif || !etat.depuis) return resultat;
 
-    // Parcours par pages (curseur) jusqu'à épuisement : les demandes que personne n'a encore tentées
-    // d'appeler restent dans le filtre (leurs arrêts doivent être enregistrés) et ne doivent pas
-    // occuper le lot au détriment des suivantes.
-    let curseur: string | undefined;
+    // Parcours par pages jusqu'à épuisement : les demandes que personne n'a encore tenté d'appeler
+    // restent dans le filtre (leurs arrêts doivent être enregistrés) et ne doivent pas occuper le
+    // lot au détriment des suivantes. Pas de `cursor` + `skip` : une ligne arrêtée dans la page
+    // précédente sort du filtre, et `skip: 1` sauterait alors une ligne valable. La page suivante
+    // est une condition explicite sur (creeAt, id), après la dernière ligne lue.
+    let dernier: { creeAt: Date; id: string } | undefined;
     for (;;) {
       const demandes = await db.teamMemberDemande.findMany({
-        where: { relancesArreteesAt: null, relance2At: null, creeAt: { gte: etat.depuis } },
+        where: {
+          relancesArreteesAt: null,
+          relance2At: null,
+          creeAt: { gte: etat.depuis },
+          ...(dernier
+            ? {
+                OR: [
+                  { creeAt: { gt: dernier.creeAt } },
+                  { creeAt: dernier.creeAt, id: { gt: dernier.id } },
+                ],
+              }
+            : {}),
+        },
         select: {
           id: true,
           submissionId: true,
@@ -87,10 +101,10 @@ export async function passerRelancesDemandesPages(
         },
         orderBy: [{ creeAt: "asc" }, { id: "asc" }],
         take: LOT,
-        ...(curseur ? { cursor: { id: curseur }, skip: 1 } : {}),
       });
       if (demandes.length === 0) break;
-      curseur = demandes[demandes.length - 1]!.id;
+      const fin = demandes[demandes.length - 1]!;
+      dernier = { creeAt: fin.creeAt, id: fin.id };
 
       const subs = await db.submission.findMany({
         where: { id: { in: demandes.map((d) => d.submissionId) } },
@@ -140,7 +154,9 @@ export async function passerRelancesDemandesPages(
         else if (
           d.relance1At &&
           !d.relance2At &&
-          ajouterJoursOuvres(recue, j7.joursOuvres) <= maintenant
+          ajouterJoursOuvres(recue, j7.joursOuvres) <= maintenant &&
+          // Premier appel tardif : j2 part tard ; j7 garde l'écart normal j2 → j7 depuis j2.
+          ajouterJoursOuvres(d.relance1At, j7.joursOuvres - j2.joursOuvres) <= maintenant
         ) {
           etape = "j7";
         }
