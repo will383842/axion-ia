@@ -4,13 +4,12 @@
  * JavaScript client nouveau (aucun « use client » ici ni en dessous). Rendu seulement si `pageNouvelle(...)` (aperçu admin,
  * ou clé à « nouvelle »).
  *
- * La carte de France est `CarteHub` (composant existant, non modifié), alimentée
+ * La carte de France est `CarteFranceUnique`, alimentée
  * par `lireCarteCollaborateurs()`. CSS : `public/refonte/pages/audit.css` (fichier statique, sous `.p27`).
  */
 import Link from "next/link";
 
-import { CarteHub } from "@/components/equipe/hub-maquette/CarteHub";
-import { HubShell } from "@/components/equipe/hub-maquette/HubShell";
+import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { Faq } from "@/components/pages-2027/socle/Faq";
@@ -231,17 +230,7 @@ export async function CorpsAuditHub2027() {
           </div>
           {fiches.length > 0 ? (
             <div className="au-carte-fr">
-              <HubShell>
-                <CarteHub
-                  fiches={fiches}
-                  taille="moyenne"
-                  avecListe={false}
-                  jsonLd={false}
-                  idListe="carte-audit"
-                  outreMer={false}
-                  appelHref="/fr/appel?depuis=audit-carte"
-                />
-              </HubShell>
+              <CarteFranceUnique usage="collaborateurs" fiches={fiches} />
             </div>
           ) : null}
         </div>

@@ -14,8 +14,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
 
-import { HubShell } from "@/components/equipe/hub-maquette/HubShell";
-import { CarteHub } from "@/components/equipe/hub-maquette/CarteHub";
+import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
@@ -501,17 +500,7 @@ export async function CorpsJourneeIA2027() {
             </div>
             {fiches.length > 0 ? (
               <div className="carte-j">
-                <HubShell>
-                  <CarteHub
-                    fiches={fiches}
-                    taille="moyenne"
-                    avecListe={false}
-                    jsonLd={false}
-                    idListe="carte-journee-ia"
-                    outreMer={false}
-                    appelHref="/fr/appel?depuis=journee-ia-carte"
-                  />
-                </HubShell>
+                <CarteFranceUnique usage="collaborateurs" fiches={fiches} />
               </div>
             ) : null}
           </div>

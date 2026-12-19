@@ -2,7 +2,7 @@
  * Le Coaching IA, corps v2027 : composant SERVEUR, aucun JavaScript client (aucun « use client » ici ni en dessous).
  * Rendu seulement si `pageNouvelle("coaching", locale)` (aperçu admin, ou clé à « nouvelle »).
  *
- * La carte de France est le composant existant du site (`CarteHub`), alimenté par la source unique
+ * La carte de France est la carte partagée `CarteFranceUnique`, alimenté par la source unique
  * `lireCarteCollaborateurs()` : membres publiés seulement, jamais un prénom ni une ville écrits ici.
  * CSS : `public/refonte/pages/coaching.css` (fichier statique, sous `.p27`), lié par `FeuillePage2027`.
  * Au téléphone : cartes qui défilent (scroll-snap, CSS seul). FAQ : les huit questions dans le HTML, trois visibles puis « Plus de questions » au téléphone (maquette du 19/12).
@@ -11,8 +11,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { CarteHub } from "@/components/equipe/hub-maquette/CarteHub";
-import { HubShell } from "@/components/equipe/hub-maquette/HubShell";
+import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { PliTel, QUESTIONS_VISIBLES_TEL } from "@/components/pages-2027/offres/PliTel";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
@@ -323,17 +322,7 @@ export async function CorpsCoaching2027() {
           </div>
           {fiches.length > 0 ? (
             <div className="cch-carte">
-              <HubShell>
-                <CarteHub
-                  fiches={fiches}
-                  taille="vignette"
-                  avecListe={false}
-                  jsonLd={false}
-                  idListe="carte-coaching"
-                  outreMer={false}
-                  appelHref="/fr/appel?depuis=coaching-carte"
-                />
-              </HubShell>
+              <CarteFranceUnique usage="collaborateurs" fiches={fiches} />
             </div>
           ) : null}
         </div>

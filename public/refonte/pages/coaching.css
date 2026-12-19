@@ -1004,4 +1004,11 @@
   .p27 .cch-etape::before {
     display: none;
   }
+
+/* Carte de France (style apporteurs) : grande, centrée, pleine largeur de la section. */
+.p27 .cch-par {
+  grid-template-columns: minmax(0, 1fr);
+}
+.p27 .cch-carte {
+  width: 100%;
 }
