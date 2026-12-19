@@ -100,8 +100,7 @@ async function lire(db: DbExamen, ids: readonly string[] | undefined): Promise<E
     else enExamen.add(pid);
   }
   // Un appel non retenu l'emporte sur un examen ouvert ailleurs : jamais dans les deux ensembles.
-  for (const pid of nonRetenues) enExamen.delete(pid);
-  return { enExamen, nonRetenues };
+  return { enExamen: new Set([...enExamen].filter((pid) => !nonRetenues.has(pid))), nonRetenues };
 }
 
 /**
