@@ -15,7 +15,12 @@ const h = vi.hoisted(() => {
   const etat = {
     processeur: undefined as undefined | ((job: unknown) => Promise<unknown>),
     ligne: null as Ligne | null,
-    fiche: null as null | { id: string; status: string },
+    fiche: null as null | {
+      id: string;
+      status: string;
+      reviewedBy?: string | null;
+      reviewedAt?: Date | null;
+    },
     note: 50,
     appelsGenerateur: 0,
     echecs: 0,
@@ -69,13 +74,26 @@ const h = vi.hoisted(() => {
         return {};
       }),
       upsert: vi.fn(async () => ({ id: "rq-1" })),
-      updateMany: vi.fn(async (a: { where: { status?: string }; data: { status?: string } }) => {
-        if (etat.fiche && a.where.status === etat.fiche.status && a.data.status) {
-          etat.fiche.status = a.data.status;
-          return { count: 1 };
-        }
-        return { count: 0 };
-      }),
+      updateMany: vi.fn(
+        async (a: {
+          where: { status?: string | { in: string[] }; reviewedAt?: { lt: Date } };
+          data: { status?: string; reviewedBy?: null; reviewedAt?: null };
+        }) => {
+          const f = etat.fiche;
+          const st = a.where.status;
+          const statutOk =
+            typeof st === "string" ? f?.status === st : !!f && !!st?.in.includes(f.status);
+          const lt = a.where.reviewedAt?.lt;
+          const dateOk = !lt || (!!f?.reviewedAt && f.reviewedAt.getTime() < lt.getTime());
+          if (f && statutOk && dateOk && a.data.status) {
+            f.status = a.data.status;
+            if ("reviewedBy" in f) f.reviewedBy = null;
+            if ("reviewedAt" in f) f.reviewedAt = null;
+            return { count: 1 };
+          }
+          return { count: 0 };
+        },
+      ),
       findUnique: vi.fn(async () => (etat.fiche ? { ...etat.fiche } : null)),
       count: vi.fn(async () => 0),
     },
@@ -346,7 +364,8 @@ describe(
 
     it("c) régénération de la boucle AUTOMATIQUE (consigne sans marqueur) : comportement inchangé", async () => {
       regeneration("Points à corriger : le titre est trop long.");
-      h.etat.fiche = { id: "rq-1", status: "pending" };
+      // Sans fiche : une fiche en attente impose désormais la relecture humaine (cf. statutSortieGeneration).
+      h.etat.fiche = null;
       h.etat.note = 50;
 
       await lancer();
@@ -354,9 +373,62 @@ describe(
       expect(h.etat.fileBoucle).toHaveBeenCalledTimes(1);
     });
 
+    it("fiche en attente, job annulé puis relancé, bon score : needs_review, aucune publication", async () => {
+      h.etat.fiche = { id: "rq-1", status: "pending" };
+      h.etat.note = 95;
+      h.etat.planAutorise = true;
+      await lancer();
+      expect(h.etat.ligne!.status).toBe("needs_review");
+      expect(h.etat.publication).not.toHaveBeenCalled();
+      expect(h.etat.fiche!.status).toBe("pending");
+    });
+
+    it("marque « annulé par un humain » lue en base, sans fiche, bon score : needs_review, fiche en attente", async () => {
+      h.etat.fiche = null;
+      h.etat.note = 95;
+      h.etat.planAutorise = true;
+      h.etat.ligne!["inputPayload"] = { primaryKeyword: "ia pme", relectureHumaineExigee: true };
+      await lancer(); // `job.data` ne porte PAS la marque : seule la base la porte
+      expect(h.etat.ligne!.status).toBe("needs_review");
+      expect(h.etat.publication).not.toHaveBeenCalled();
+      expect(h.etat.fiche).toEqual({ id: "rq-1", status: "pending" });
+    });
+
+    it("fiche approuvée AVANT cette exécution : remise en attente, relecteur effacé", async () => {
+      h.etat.fiche = {
+        id: "rq-1",
+        status: "approved",
+        reviewedBy: "relecteur-1",
+        reviewedAt: new Date("2000-01-01T00:00:00.000Z"),
+      };
+      h.etat.note = 95; // au-dessus du seuil, sans publication automatique permise : needs_review
+      await lancer();
+      expect(h.etat.ligne!.status).toBe("needs_review");
+      expect(h.etat.fiche).toEqual({
+        id: "rq-1",
+        status: "pending",
+        reviewedBy: null,
+        reviewedAt: null,
+      });
+    });
+
+    it("fiche approuvée PENDANT l'exécution (reviewedAt dans le futur) : intacte", async () => {
+      h.etat.fiche = {
+        id: "rq-1",
+        status: "approved",
+        reviewedBy: "relecteur-1",
+        reviewedAt: new Date("2999-01-01T00:00:00.000Z"),
+      };
+      h.etat.note = 95; // au-dessus du seuil, sans publication automatique permise : needs_review
+      await lancer();
+      expect(h.etat.fiche!.status).toBe("approved");
+      expect(h.etat.fiche!.reviewedBy).toBe("relecteur-1");
+    });
+
     it("c bis) boucle automatique au-dessus du seuil, plan permis : publication comme avant", async () => {
       regeneration("Points à corriger : le titre est trop long.");
-      h.etat.fiche = { id: "rq-1", status: "pending" };
+      // Sans fiche : une fiche en attente impose désormais la relecture humaine (cf. statutSortieGeneration).
+      h.etat.fiche = null;
       h.etat.note = 95;
       h.etat.planAutorise = true;
 

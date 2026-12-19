@@ -43,7 +43,10 @@ import {
 } from "@/server/content-gen/chaine/branchement/repli-depot-io";
 import { PREFIXE_INTERROMPU_FIGE } from "@/server/content-gen/plan-365/reprise";
 import { CREATEUR_DEPOT } from "@/server/content-gen/depot/depot";
-import { consigneEstDemandeHumaine } from "@/server/content-gen/quality/demande-humaine";
+import {
+  consigneEstDemandeHumaine,
+  relectureHumaineExigee,
+} from "@/server/content-gen/quality/demande-humaine";
 import {
   rendreFicheALaRelecture,
   statutSortieSelonFiche,
@@ -2567,6 +2570,9 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
     // Relecture humaine, quel que soit l'état de la fiche. Le marqueur disparaît avec la sortie
     // précédente dès que cette exécution écrit la sienne.
     if (consigneEstDemandeHumaine(improvementFeedback)) nextStatus = "needs_review";
+    // Annulé par un humain puis relancé sans fiche : la marque est lue en BASE (jamais dans
+    // `job.data`, que la relance ne porte pas toujours) et impose la relecture humaine.
+    if (relectureHumaineExigee(dbJob.inputPayload)) nextStatus = "needs_review";
 
     // Dépense de CETTE exécution (coût du job + boucle qualité). Équipe allumée, le registre est
     // cumulatif sur toutes les passes du job : on prend max(somme déclarée par cette exécution,
@@ -2692,6 +2698,19 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
       await prisma.reviewQueue
         .updateMany({
           where: { jobId: contentGenJobId, status: "needs_edits" },
+          data: { status: "pending", reviewedBy: null, reviewedAt: null },
+        })
+        .catch(() => undefined);
+      // Fiche approuvée (ou promue) AVANT cette exécution : elle porte l'ANCIEN texte, qu'une
+      // publication différée pourrait encore publier. Une approbation donnée pendant l'exécution
+      // (reviewedAt ≥ début) n'est pas touchée. Second updateMany, séparé du précédent.
+      await prisma.reviewQueue
+        .updateMany({
+          where: {
+            jobId: contentGenJobId,
+            status: { in: ["approved", "promoted_t1"] },
+            reviewedAt: { lt: debut },
+          },
           data: { status: "pending", reviewedBy: null, reviewedAt: null },
         })
         .catch(() => undefined);

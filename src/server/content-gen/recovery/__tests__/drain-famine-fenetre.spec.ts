@@ -32,6 +32,9 @@ vi.mock("@/lib/prisma", () => ({
     contentGenJob: {
       findMany: (args: unknown) => findManyMock(args),
       count: (args: unknown) => countMock(args),
+      // Relecture de l'annulation (relance sans statut fourni) : un job échoué, pas annulé.
+      findUnique: async (a: { select?: { status?: boolean } }) =>
+        a.select?.status ? { status: "failed", errorMessage: null, inputPayload: {} } : null,
       update: (args: unknown) => updateMock(args),
       updateMany: (args: unknown) => updateMock(args),
     },

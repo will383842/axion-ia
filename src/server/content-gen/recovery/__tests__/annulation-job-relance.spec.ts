@@ -58,12 +58,12 @@ beforeEach(() => {
 });
 
 describe("relance d'un job annulé", () => {
-  it("la fiche approuvée ou promue d'un job annulé sans article repasse `pending`, avant `queued`", async () => {
+  it("la fiche approuvée, promue ou refusée d'un job annulé sans article repasse `pending`, avant `queued`", async () => {
     expect(await requeueContentGenJob(file() as never, JOB)).toBe(true);
     expect(ficheUpdateMany).toHaveBeenCalledWith({
       where: {
         jobId: "job-1",
-        status: { in: ["approved", "promoted_t1"] },
+        status: { in: ["approved", "promoted_t1", "rejected"] },
         job: { status: "cancelled", outputBlogPostId: null },
       },
       data: { status: "pending", reviewedBy: null, reviewedAt: null },
@@ -91,6 +91,63 @@ describe("relance d'un job annulé", () => {
     await requeueContentGenJob(q as never, JOB);
     expect(q.getJob).toHaveBeenCalledWith("content-gen-improve-2-job-1");
     expect(remove).toHaveBeenCalledOnce();
+  });
+});
+
+describe("annulé par un humain puis relancé : la marque de relecture", () => {
+  const ligne = (errorMessage: string | null, inputPayload: unknown = { title: "Titre" }) =>
+    jobFindUnique.mockResolvedValue({ status: "cancelled", errorMessage, inputPayload });
+  type Ecriture = { data?: { status?: string; inputPayload?: unknown } };
+  const ecritures = () => jobUpdate.mock.calls.map((c) => (c as unknown[])[0] as Ecriture);
+
+  it.each([
+    "Annulé manuellement par admin",
+    "Campagne camp-1 annulée (mode=stop)",
+    "review_rejected",
+  ])("motif humain « %s » : marque écrite en base ET passée à la file", async (motif) => {
+    ligne(motif);
+    const q = file();
+    expect(await requeueContentGenJob(q as never, { ...JOB, status: "cancelled" })).toBe(true);
+    const maj = ecritures().find((e) => e.data?.status === "queued")!;
+    expect(maj.data?.inputPayload).toEqual({ title: "Titre", relectureHumaineExigee: true });
+    expect(q.add.mock.calls[0]![1].inputPayload).toEqual({
+      title: "Titre",
+      relectureHumaineExigee: true,
+    });
+  });
+
+  it("motif automatique (doublon) : aucune marque", async () => {
+    ligne("Doublon de sujet : annulé");
+    const q = file();
+    expect(await requeueContentGenJob(q as never, { ...JOB, status: "cancelled" })).toBe(true);
+    const maj = ecritures().find((e) => e.data?.status === "queued")!;
+    expect(maj.data).not.toHaveProperty("inputPayload");
+    expect(q.add.mock.calls[0]![1].inputPayload).toEqual({ title: "Titre" });
+  });
+
+  it("payload illisible : rien n'est écrasé, la relance est abandonnée", async () => {
+    ligne("Annulé manuellement par admin", null);
+    const q = file();
+    expect(await requeueContentGenJob(q as never, { ...JOB, status: "cancelled" })).toBe(false);
+    expect(q.add).not.toHaveBeenCalled();
+    expect(ecritures().find((e) => e.data?.status === "queued")).toBeUndefined();
+  });
+
+  it("lecture en échec : relance abandonnée (traitée comme une annulation humaine)", async () => {
+    jobFindUnique.mockRejectedValue(new Error("base"));
+    const q = file();
+    expect(await requeueContentGenJob(q as never, { ...JOB, status: "cancelled" })).toBe(false);
+    expect(q.add).not.toHaveBeenCalled();
+  });
+
+  it("statut fourni autre que cancelled : aucune relecture, aucune marque", async () => {
+    jobFindUnique.mockClear();
+    const q = file();
+    expect(await requeueContentGenJob(q as never, { ...JOB, status: "failed" })).toBe(true);
+    expect(jobFindUnique).not.toHaveBeenCalledWith(
+      expect.objectContaining({ select: expect.objectContaining({ errorMessage: true }) }),
+    );
+    expect(q.add.mock.calls[0]![1].inputPayload).toEqual({ title: "Titre" });
   });
 });
 

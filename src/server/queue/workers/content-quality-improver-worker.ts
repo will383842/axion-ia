@@ -13,10 +13,16 @@
  */
 
 import { QUALITY_LOOP_DEFAUTS } from "@/server/content-gen/quality/reglages-boucle-defauts";
-import { demandeDejaPosee, essaisMaximum } from "@/server/content-gen/quality/demande-humaine";
+import {
+  demandeDejaPosee,
+  essaisMaximum,
+  relectureHumaineExigee,
+  statutSortieGeneration,
+} from "@/server/content-gen/quality/demande-humaine";
 import {
   appliquerDemandeHumaine,
   lireDemandeHumaine,
+  lireStatutFiche,
 } from "@/server/content-gen/quality/demande-humaine-io";
 import { verifierConditionsAvantPorte } from "@/server/content-gen/plan-365/publication-auto";
 import { Queue, Worker, type Job } from "bullmq";
@@ -280,6 +286,10 @@ export async function erreurJugeNonRelancableCheminClaude(
   return null;
 }
 
+/** Conflit d'unicité Prisma (P2002). */
+const estConflitUnique = (err: unknown): boolean =>
+  typeof err === "object" && err !== null && (err as { code?: unknown }).code === "P2002";
+
 async function processJob(job: Job<QualityImproveJobPayload>): Promise<void> {
   const { contentGenJobId, previousScore } = job.data;
 
@@ -526,11 +536,23 @@ async function processJob(job: Job<QualityImproveJobPayload>): Promise<void> {
           .catch(() => null)
       )?.name ?? null;
   }
-  const nextStatus = statutApresJugeJourneeIA(issueJuge, {
+  let nextStatus = statutApresJugeJourneeIA(issueJuge, {
     output: dbJob.outputJsonRaw,
     inputPayload: dbJob.inputPayload,
     campaignName: nomCampagne,
   });
+  // Garde humaine : ni régénération ni publication automatique tant qu'une fiche en attente, à
+  // corriger ou refusée existe, ou que le job porte la marque « annulé par un humain, relancé ».
+  // Lue au dernier moment ; une fiche créée ensuite est rattrapée à l'écriture de la fiche.
+  if (nextStatus === "approved" || nextStatus === "quality_improving") {
+    const ficheStatut = await lireStatutFiche(contentGenJobId);
+    if (
+      statutSortieGeneration(nextStatus, ficheStatut) === "needs_review" ||
+      relectureHumaineExigee(dbJob.inputPayload)
+    ) {
+      nextStatus = "needs_review";
+    }
+  }
   const shouldRegenerate = nextStatus === "quality_improving";
   const shouldAutoPublish = nextStatus === "approved";
 
@@ -642,8 +664,8 @@ async function processJob(job: Job<QualityImproveJobPayload>): Promise<void> {
     // enqueue content-publish. Le job sort de la boucle SANS être passé par le
     // `nextStatus === "approved"` du gen-worker (celui-ci `return` avant la
     // création de la ReviewQueue quand il route vers `quality_improving`), donc
-    // c'est bien ici qu'il faut la créer — d'où l'upsert (idempotent, `jobId` est
-    // @unique) qui couvre aussi le cas d'une ligne laissée par une passe antérieure.
+    // c'est bien ici qu'il faut la créer (création seulement ; une fiche existante n'est jamais
+    // réapprouvée ici, cf. plus bas).
     const publishQ = getPublishQueue();
     if (publishQ) {
       const score = dbJob.qualityScore ?? 0;
@@ -663,31 +685,77 @@ async function processJob(job: Job<QualityImproveJobPayload>): Promise<void> {
       const shouldPromoteTier1 =
         score >= autoPromoteTier1MinScore && finalTier !== "tier_3_noindex_nofollow";
 
-      // Garde sur le statut du JOB (jamais sur la fiche : après une relance volontaire, la fiche
-      // encore `rejected` doit pouvoir être réapprouvée). Annulé depuis l'écriture : rien n'est
-      // approuvé ni publié.
+      // Garde sur le statut du JOB. Annulé depuis l'écriture : rien n'est approuvé ni publié.
       const encore = await prisma.contentGenJob.findUnique({
         where: { id: contentGenJobId },
         select: { status: true },
       });
       if (encore?.status === "cancelled") return;
-      const review = await prisma.reviewQueue.upsert({
-        where: { jobId: contentGenJobId },
-        create: {
-          jobId: contentGenJobId,
-          status: "approved",
-          reviewedAt: new Date(),
-          reviewNotes: `[auto-pub juge] verdict=publish — éditorial ${judge?.globalScore.toFixed(1) ?? "?"}/10, qualité ${score}/100`,
-        },
-        update: {
-          status: "approved",
-          // Auto-approbation : un `reviewedBy` laissé par un refus humain ne doit pas valoir feu vert.
-          reviewedBy: null,
-          reviewedAt: new Date(),
-          reviewNotes: `[auto-pub juge] verdict=publish — éditorial ${judge?.globalScore.toFixed(1) ?? "?"}/10, qualité ${score}/100`,
-        },
-        select: { id: true },
+
+      // Jamais d'approbation d'une fiche qui n'est pas déjà `approved` : une fiche en attente,
+      // refusée ou à corriger est une décision (ou une attente) HUMAINE. `updateMany` garde le
+      // relecteur d'une fiche déjà approuvée (rien d'autre n'est écrit) ; sans fiche, création.
+      const notesAuto = `[auto-pub juge] verdict=publish — éditorial ${judge?.globalScore.toFixed(1) ?? "?"}/10, qualité ${score}/100`;
+      let reviewId: string | null = null;
+      const dejaApprouvee = await prisma.reviewQueue.updateMany({
+        where: { jobId: contentGenJobId, status: "approved" },
+        data: { status: "approved" },
       });
+      if (dejaApprouvee.count > 0) {
+        reviewId =
+          (
+            await prisma.reviewQueue.findUnique({
+              where: { jobId: contentGenJobId },
+              select: { id: true },
+            })
+          )?.id ?? null;
+      } else {
+        try {
+          reviewId = (
+            await prisma.reviewQueue.create({
+              data: {
+                jobId: contentGenJobId,
+                status: "approved",
+                reviewedAt: new Date(),
+                reviewNotes: notesAuto,
+              },
+              select: { id: true },
+            })
+          ).id;
+        } catch (err) {
+          if (!estConflitUnique(err)) throw err;
+          const relue = await prisma.reviewQueue.findUnique({
+            where: { jobId: contentGenJobId },
+            select: { id: true, status: true },
+          });
+          if (relue?.status === "promoted_t1") {
+            // Déjà promue : rien à approuver, rien à enfiler.
+            return;
+          }
+          if (relue?.status === "approved") reviewId = relue.id;
+        }
+      }
+      if (!reviewId) {
+        // Fiche apparue en attente, refusée ou à corriger entre la lecture et l'écriture.
+        if (
+          !(await ecrireBoucle(
+            { status: "needs_review" },
+            { status: nextStatus, tentatives: tentativesApres },
+          ))
+        ) {
+          return;
+        }
+        await ensurePendingReviewRow(contentGenJobId);
+        await logGeneration({
+          jobId: contentGenJobId,
+          level: "warn",
+          step: "quality_loop_pass",
+          message:
+            "Verdict publish non appliqué : une fiche de relecture non approuvée existe. Relecture humaine, rien n'a été publié.",
+        });
+        return;
+      }
+      const review = { id: reviewId };
 
       // Constat 8 : garde anti-zombie (un job `publish-<id>` terminé squatte la clé).
       await enqueuePublish(review.id, shouldPromoteTier1);

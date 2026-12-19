@@ -112,13 +112,44 @@ export function demandeDejaPosee(sortie: unknown, reviewedAt: Date): boolean {
   return typeof j === "string" && j.startsWith(marqueurDemande(reviewedAt));
 }
 
+/** Fiches dont la décision humaine (ou l'attente d'une décision) interdit toute sortie automatique. */
+const FICHES_EN_RELECTURE: ReadonlySet<string> = new Set([
+  "pending",
+  "needs_edits",
+  "rejected",
+  "illisible",
+]);
+
 /**
- * Statut de sortie du générateur : une fiche `needs_edits` (ou dont l'état est illisible, `null`)
- * ne repart jamais en boucle ni en publication automatique : relecture humaine.
+ * Statut de sortie du générateur : une fiche en attente, à corriger, refusée (ou dont l'état est
+ * illisible) ne repart jamais en boucle ni en publication automatique : relecture humaine.
+ * Sans fiche (`null`), `approved` ou `promoted_t1` : statut inchangé.
  */
 export function statutSortieGeneration<S extends string>(
   statut: S,
   ficheStatut: string | null | "illisible",
 ): S | "needs_review" {
-  return ficheStatut === "needs_edits" || ficheStatut === "illisible" ? "needs_review" : statut;
+  return ficheStatut !== null && FICHES_EN_RELECTURE.has(ficheStatut) ? "needs_review" : statut;
+}
+
+/** Motifs d'annulation décidés par un humain (jamais les annulations automatiques). */
+const MOTIFS_ANNULATION_HUMAINE: readonly RegExp[] = [
+  /^Annulé manuellement par admin$/,
+  /^Campagne .+ annulée \(mode=/,
+  /^review_rejected$/,
+];
+
+/** Cette annulation est-elle le fait d'un humain ? Motif absent ou inconnu = non (doublon, report…). */
+export function motifAnnulationHumain(errorMessage: string | null | undefined): boolean {
+  return (
+    typeof errorMessage === "string" && MOTIFS_ANNULATION_HUMAINE.some((m) => m.test(errorMessage))
+  );
+}
+
+/**
+ * Le job a été annulé par un humain puis relancé sans fiche : son texte exige une relecture
+ * humaine (marque `relectureHumaineExigee` posée dans `inputPayload` à la relance).
+ */
+export function relectureHumaineExigee(inputPayload: unknown): boolean {
+  return objet(inputPayload)?.["relectureHumaineExigee"] === true;
 }

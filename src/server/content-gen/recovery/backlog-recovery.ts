@@ -48,6 +48,7 @@ import { PREFIXE_CLE_PLAN_365 } from "../plan-365/plan-365";
 import { idTacheRelecture, replierEnRelectureHumaine } from "../chaine/branchement/repli-depot-io";
 import { PREFIXE_INTERROMPU_FIGE } from "../plan-365/reprise";
 import { effacerBrouillon } from "../queue/effacer-brouillon";
+import { motifAnnulationHumain } from "../quality/demande-humaine";
 
 /** Réglages de la reprise, surchargeables via la clé ContentGenConfig `backlog_recovery`. */
 export interface BacklogRecoverySettings {
@@ -298,14 +299,42 @@ export async function requeueContentGenJob(
 
   await retirerRegenerationQualite(queue, job.id);
 
-  // Annulé puis relancé, sans article : la fiche approuvée (ou promue) porte l'ANCIEN texte et
+  // Annulé PAR UN HUMAIN puis relancé : même sans fiche, le texte régénéré ne doit jamais partir
+  // seul. La marque est posée dans le MÊME updateMany que le passage à `queued`. Lecture en échec
+  // = annulation humaine ; payload illisible = on ne l'écrase pas, on renonce à la relance.
+  let payloadRelance: unknown = job.inputPayload;
+  let marquer = false;
+  try {
+    // Statut fourni et autre que `cancelled` : aucune annulation à relire.
+    const ligne =
+      job.status !== undefined && job.status !== "cancelled"
+        ? null
+        : await prisma.contentGenJob.findUnique({
+            where: { id: job.id },
+            select: { status: true, errorMessage: true, inputPayload: true },
+          });
+    if (ligne?.status === "cancelled" && motifAnnulationHumain(ligne.errorMessage)) {
+      const p = ligne.inputPayload;
+      if (p === null || typeof p !== "object" || Array.isArray(p)) return false;
+      payloadRelance = { ...(p as Record<string, unknown>), relectureHumaineExigee: true };
+      marquer = true;
+    }
+  } catch (err) {
+    console.warn(
+      `[backlog-recovery] annulation non relue, relance abandonnée job=${job.id}:`,
+      err instanceof Error ? err.message : err,
+    );
+    return false;
+  }
+
+  // Annulé puis relancé, sans article : la fiche approuvée, promue (ou refusée) porte l'ANCIEN texte et
   // une publication différée pourrait encore la publier pendant la régénération. Elle repasse
   // `pending` (aucune approbation conservée). Doit précéder le passage à `queued`.
   await prisma.reviewQueue
     .updateMany({
       where: {
         jobId: job.id,
-        status: { in: ["approved", "promoted_t1"] },
+        status: { in: ["approved", "promoted_t1", "rejected"] },
         job: { status: "cancelled", outputBlogPostId: null },
       },
       data: { status: "pending", reviewedBy: null, reviewedAt: null },
@@ -334,6 +363,7 @@ export async function requeueContentGenJob(
       errorMessage: null,
       startedAt: null,
       completedAt: null,
+      ...(marquer ? { inputPayload: payloadRelance as never } : {}),
     },
   });
   if (count === 0) return false;
@@ -344,7 +374,7 @@ export async function requeueContentGenJob(
       contentGenJobId: job.id,
       contentType: job.contentType,
       targetSearchIntent: job.targetSearchIntent,
-      inputPayload: job.inputPayload,
+      inputPayload: payloadRelance,
     },
     { jobId },
   );
