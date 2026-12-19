@@ -47,11 +47,15 @@ const h = vi.hoisted(() => ({
   alertes: [] as Array<{ jobId: string; code: string }>,
   /** Les e-mails d'argent demandés : gabarit et clé d'envoi. */
   emails: [] as Array<{ gabarit: string; jobId: string }>,
+  /** Appelée une fois, quand le passage lit la fiche du PARRAIN pour sa part (donc après la commission du filleul). */
+  avantPartParrain: null as null | (() => Promise<void>),
+  /** Identifiant de l'apporteur parrain surveillé par `avantPartParrain`. */
+  parrainSurveille: "",
   /** La prochaine lecture `activityLog.findFirst` échoue (panne de lecture simulée), une seule fois. */
   lectureTraceEchoue: false,
 }));
 
-// Le vrai client, avec une seule panne possible : la prochaine `activityLog.findFirst` (lecture d'une trace).
+// Le vrai client, avec deux crochets d'essai : une panne de la prochaine `activityLog.findFirst`, et un point d'arrêt à la lecture de la fiche du parrain.
 vi.mock("@/lib/prisma", async (importOriginal) => {
   const reel = await importOriginal<typeof import("@/lib/prisma")>();
   const client = reel.prisma;
@@ -61,6 +65,20 @@ vi.mock("@/lib/prisma", async (importOriginal) => {
   };
   const prisma = new Proxy(client, {
     get(cible, prop) {
+      if (prop === "apporteurReseau")
+        return new Proxy(cible.apporteurReseau, {
+          get(d, p) {
+            if (p !== "findUnique") return lier(d, p);
+            return async (a: { where?: { id?: string } }) => {
+              if (h.avantPartParrain && a.where?.id === h.parrainSurveille) {
+                const f = h.avantPartParrain;
+                h.avantPartParrain = null; // une seule fois
+                await f();
+              }
+              return cible.apporteurReseau.findUnique(a as never);
+            };
+          },
+        });
       if (prop !== "activityLog") return lier(cible, prop);
       return new Proxy(cible.activityLog, {
         get(d, p) {
@@ -203,7 +221,10 @@ import {
   constaterManquement,
   regenererAvoirsSansPiece,
 } from "../../../src/features/apporteurs-reseau/manquement";
-import { ecrireSousVerrouDeLAppel } from "../../../src/features/apporteurs-reseau/passage-quotidien";
+import {
+  ecrireSousVerrouDeLAppel,
+  passerFacturationApporteurs,
+} from "../../../src/features/apporteurs-reseau/passage-quotidien";
 import { reserverPresentation } from "../../../src/server/equipe/demandes/appel-reservation";
 import { CONTROLE_EN_EXAMEN as CONTROLE_EN_EXAMEN_EQUIPE } from "../../../src/server/equipe/demandes/appel-equipe";
 import {
@@ -231,7 +252,7 @@ function porte() {
   return { attendre: () => p, ouvrir };
 }
 
-async function semerApporteur(): Promise<string> {
+async function semerApporteur(o: { parrainId?: string } = {}): Promise<string> {
   const court = randomUUID().slice(0, 8);
   const email = `${PREFIXE}${court}@example.test`;
   const maintenant = new Date();
@@ -252,6 +273,7 @@ async function semerApporteur(): Promise<string> {
       signeParApporteurAt: maintenant,
       signeParSocieteAt: maintenant,
       signatureApporteur: { version: "2.6", nom: `Test ${court}` },
+      ...(o.parrainId ? { parrainId: o.parrainId } : {}),
     },
     select: { id: true },
   });
@@ -261,17 +283,25 @@ async function semerApporteur(): Promise<string> {
 
 async function semerPresentation(
   apporteurId: string,
-  o: { recueAt?: Date; statut?: "reservee" | "confirmee" | "terminee" | "dementie" } = {},
+  o: {
+    recueAt?: Date;
+    statut?: "reservee" | "confirmee" | "terminee" | "dementie";
+    siren?: string;
+    confirmeeAt?: Date;
+    protegeeJusquAt?: Date;
+  } = {},
 ): Promise<string> {
   const p = await prisma.presentationEntreprise.create({
     data: {
       apporteurId,
-      siren: SIREN_ENTREPRISE,
+      siren: o.siren ?? SIREN_ENTREPRISE,
       denomination: `${PREFIXE}societe`,
       personneNom: encryptPii("Personne")!,
       personneEmail: encryptPii("p@example.test")!,
       recueAt: o.recueAt ?? new Date(),
       statut: o.statut ?? "confirmee",
+      ...(o.confirmeeAt ? { confirmeeAt: o.confirmeeAt } : {}),
+      ...(o.protegeeJusquAt ? { protegeeJusquAt: o.protegeeJusquAt } : {}),
     },
     select: { id: true },
   });
@@ -511,6 +541,7 @@ beforeEach(() => {
   h.alertes = [];
   h.emails = [];
   h.lectureTraceEchoue = false;
+  h.avantPartParrain = null;
 });
 
 afterAll(async () => {
@@ -1195,5 +1226,140 @@ describe("courses avec la facturation et le versement", () => {
     expect((await commission(c)).statut).toBe("versee");
     expect(await avoirsDe(c)).toHaveLength(0);
     expect(h.alertes.some((y) => y.jobId === `appel-non-retenu-deja-verse-${p}`)).toBe(true);
+  });
+});
+
+describe("le passage lui-même : chemin contrôlé et part du parrain", () => {
+  /** Un SIREN valide (clé de Luhn), propre à chaque essai : aucune autre présentation ne couvre la commande. */
+  function sirenNeuf(): string {
+    const base = String(randomInt(10_000_000, 99_999_999));
+    for (let c = 0; c < 10; c += 1) {
+      const t = `${base}${c}`;
+      let somme = 0;
+      for (let i = 0; i < 9; i += 1) {
+        let d = Number(t[8 - i]);
+        if (i % 2 === 1) {
+          d *= 2;
+          if (d > 9) d -= 9;
+        }
+        somme += d;
+      }
+      if (somme % 10 === 0) return t;
+    }
+    throw new Error("SIREN d'essai introuvable");
+  }
+  const jours = (n: number) => new Date(Date.now() + n * 86_400_000);
+
+  /** La commande payée du client de ce SIREN : c'est ce que le passage transforme en commission. */
+  async function semerCommande(siren: string): Promise<void> {
+    const court = randomUUID().slice(0, 8);
+    const client = await prisma.client.create({
+      data: { numero: `${PREFIXE}C-${court}`, raisonSociale: `${PREFIXE}client`, siren },
+      select: { id: true },
+    });
+    await prisma.factureFormation.create({
+      data: {
+        numero: `${PREFIXE}F-${court}`,
+        destinataire: "entreprise",
+        destinataireNom: `${PREFIXE}client`,
+        montantHtCents: 100000,
+        statut: "payee",
+        clientId: client.id,
+        activite: "formation",
+        emiseAt: new Date(),
+        paidAt: new Date(),
+      },
+    });
+  }
+  /** Présentation « réservée » (non confirmée) : sa commission passe par le chemin CONTRÔLÉ. */
+  async function semerReservee(apporteurId: string, siren: string): Promise<string> {
+    const p = await semerPresentation(apporteurId, {
+      siren,
+      statut: "reservee",
+      recueAt: jours(-10),
+    });
+    await prisma.presentationReservation.create({
+      data: { presentationId: p, regle: "rendez_vous", reserveeJusquAt: jours(60) },
+    });
+    return p;
+  }
+  /** Présentation confirmée et protégée : chemin direct, avec part du parrain. */
+  const semerConfirmee = (apporteurId: string, siren: string) =>
+    semerPresentation(apporteurId, {
+      siren,
+      recueAt: jours(-10),
+      confirmeeAt: jours(-9),
+      protegeeJusquAt: jours(300),
+    });
+  const commissionsDe = (presentationId: string) =>
+    prisma.commissionApporteur.findMany({
+      where: { presentationId },
+      select: { id: true, statut: true, parrainage: true },
+    });
+
+  it("témoin : sans clôture, le passage fait naître la commission du chemin contrôlé", async () => {
+    const siren = sirenNeuf();
+    const a = await semerApporteur();
+    const p = await semerReservee(a, siren);
+    await semerAppel(p, { controle: "doute", controleAt: new Date() });
+    await semerCommande(siren);
+    await passerFacturationApporteurs(new Date());
+    expect(await commissionsDe(p)).toHaveLength(1);
+  });
+
+  it("chemin contrôlé : la clôture tient la demande, le passage relit APRÈS et n'écrit rien", async () => {
+    const siren = sirenNeuf();
+    const a = await semerApporteur();
+    const p = await semerReservee(a, siren);
+    const x = await semerAppel(p, { controle: "doute", controleAt: new Date() });
+    await semerCommande(siren);
+    const enPause = porte();
+    const liberer = porte();
+    h.pauseDansCloture = async () => {
+      enPause.ouvrir();
+      await liberer.attendre();
+    };
+    const cloture = clore(x.demandeId, x.ligneId, "ne_pas_retenir", depsAvecPause());
+    await enPause.attendre();
+    let fini = false;
+    const passage = passerFacturationApporteurs(new Date()).then(() => {
+      fini = true;
+    });
+    await attendre(1500);
+    expect(fini).toBe(false); // le passage attend le verrou de la demande, sous le verrou du SIREN
+    liberer.ouvrir();
+    expect(await cloture).toMatchObject({ ok: true });
+    await passage;
+    expect(await commissionsDe(p)).toEqual([]);
+  });
+
+  it("témoin : sans clôture, le passage fait naître la commission du filleul ET la part du parrain", async () => {
+    const siren = sirenNeuf();
+    const parrain = await semerApporteur();
+    const filleul = await semerApporteur({ parrainId: parrain });
+    const p = await semerConfirmee(filleul, siren);
+    await semerAppel(p, { controle: "doute", controleAt: new Date() });
+    await semerCommande(siren);
+    await passerFacturationApporteurs(new Date());
+    const lignes = await commissionsDe(p);
+    expect(lignes.filter((l) => !l.parrainage)).toHaveLength(1);
+    expect(lignes.filter((l) => l.parrainage)).toHaveLength(1);
+  });
+
+  it("part du parrain : la clôture tombe entre la commission du filleul et la part du parrain, la part ne naît pas", async () => {
+    const siren = sirenNeuf();
+    const parrain = await semerApporteur();
+    const filleul = await semerApporteur({ parrainId: parrain });
+    const p = await semerConfirmee(filleul, siren);
+    const x = await semerAppel(p, { controle: "doute", controleAt: new Date() });
+    await semerCommande(siren);
+    h.parrainSurveille = parrain;
+    h.avantPartParrain = async () => {
+      expect((await commissionsDe(p)).filter((l) => !l.parrainage)).toHaveLength(1); // le filleul est déjà né
+      expect(await clore(x.demandeId, x.ligneId, "ne_pas_retenir")).toMatchObject({ ok: true });
+    };
+    await passerFacturationApporteurs(new Date());
+    expect(h.avantPartParrain).toBeNull(); // le crochet a bien joué
+    expect((await commissionsDe(p)).filter((l) => l.parrainage)).toEqual([]);
   });
 });
