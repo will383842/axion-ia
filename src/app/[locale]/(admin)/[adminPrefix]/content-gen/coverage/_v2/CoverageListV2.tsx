@@ -148,19 +148,34 @@ async function deleteRow(id: string) {
   }
 }
 
+/**
+ * Lecture des filtres de l'adresse : une valeur inconnue (statut, secteur, page)
+ * est IGNORÉE (la liste s'affiche sans ce filtre) au lieu de faire échouer
+ * la validation côté serveur.
+ */
+export function lireFiltresCoverage(sp: Record<string, string | undefined>): {
+  readonly status: CoverageStatus | undefined;
+  readonly sector: ServiceSector | undefined;
+  readonly page: number;
+} {
+  const status = STATUSES.find((s) => s === sp["status"]);
+  const sector = SERVICE_SECTORS.find((s) => s === sp["serviceSector"]);
+  const brute = sp["page"] ?? "";
+  const page = /^\d{1,5}$/.test(brute) && Number(brute) >= 1 ? Number(brute) : 1;
+  return { status, sector, page };
+}
+
 export async function CoverageListV2({
   adminPrefix,
   searchParams: sp,
 }: Props): Promise<React.ReactElement> {
-  const status = (sp["status"] as CoverageStatus | undefined) || undefined;
-  const sector = (sp["serviceSector"] as ServiceSector | undefined) || undefined;
+  const { status, sector, page: requestedPage } = lireFiltresCoverage(sp);
   const view = parseCampaignListView(sp["view"]);
-  const requestedPage = Number.parseInt(sp["page"] ?? "1", 10);
   const { rows, total, page, pageSize } = await listCampaigns({
     view,
     ...(status ? { status } : {}),
     ...(sector ? { serviceSector: sector } : {}),
-    page: Number.isFinite(requestedPage) && requestedPage > 0 ? requestedPage : 1,
+    page: requestedPage,
   });
   const base = `/fr/${adminPrefix}/content-gen/coverage`;
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
@@ -267,12 +282,7 @@ export async function CoverageListV2({
               <label htmlFor="status" className="admin-label">
                 Statut (exact)
               </label>
-              <select
-                id="status"
-                name="status"
-                defaultValue={sp["status"] ?? ""}
-                className="admin-input"
-              >
+              <select id="status" name="status" defaultValue={status ?? ""} className="admin-input">
                 <option value="">Tous</option>
                 {STATUSES.map((s) => (
                   <option key={s} value={s}>
@@ -288,7 +298,7 @@ export async function CoverageListV2({
               <select
                 id="serviceSector"
                 name="serviceSector"
-                defaultValue={sp["serviceSector"] ?? ""}
+                defaultValue={sector ?? ""}
                 className="admin-input"
               >
                 <option value="">Tous</option>
@@ -311,7 +321,17 @@ export async function CoverageListV2({
         </form>
       </AdminCard>
 
-      {rows.length === 0 ? (
+      {rows.length === 0 && total > 0 ? (
+        <AdminEmptyState
+          title="Cette page n'existe pas."
+          description={`Il y a ${total} campagne${total > 1 ? "s" : ""} sur ${totalPages} page${totalPages > 1 ? "s" : ""} seulement.`}
+          primaryAction={
+            <Link href={buildUrl({ page: 1 })} className="admin-button-secondary">
+              Revenir à la page 1
+            </Link>
+          }
+        />
+      ) : rows.length === 0 ? (
         <AdminEmptyState
           title={
             view === "archived"
@@ -383,7 +403,10 @@ export async function CoverageListV2({
                         </button>
                       </FormulaireAction>
                     ) : r.status === "draft" ? (
-                      <FormulaireAction action={launchRow.bind(null, r.id, "draft")} className="inline">
+                      <FormulaireAction
+                        action={launchRow.bind(null, r.id, "draft")}
+                        className="inline"
+                      >
                         <button
                           type="submit"
                           title="Lancer la campagne"

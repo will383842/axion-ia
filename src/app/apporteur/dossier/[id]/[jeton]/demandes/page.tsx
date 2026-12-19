@@ -23,6 +23,7 @@ import { TEXTES } from "../textes";
 import { CaseRappelGarde } from "./CaseRappelGarde";
 import { avecGardes, gardeAllumee } from "./garde-lecture";
 import { fenetreRappelAllumee, lireDemandesPourEspace } from "./lecture";
+import { lireRefusDemande } from "./lecture-refus";
 import { TEXTES_DEMANDES } from "./textes-demandes";
 import type { DemandeEspace } from "./types";
 import { VueDemandes } from "./VueDemandes";
@@ -37,10 +38,14 @@ export const metadata: Metadata = {
 
 export default async function DemandesPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string; jeton: string }>;
+  searchParams?: Promise<{ refus?: string | string[]; demande?: string | string[] }>;
 }) {
   const { id, jeton } = await params;
+  const sp = (await searchParams) ?? {};
+  const refus = lireRefusDemande(sp);
   if (id.toLowerCase() === ID_DOSSIER_EXEMPLE) {
     return (
       <Coquille>
@@ -85,6 +90,7 @@ export default async function DemandesPage({
         contexte={{ mode: "apporteur", id: dossier.id, jeton, base }}
         rappelCoche={rappelCoche}
         avecCaseRappel={gardeEstAllumee}
+        refus={refus}
       />
     ); // V10 : interrupteur éteint = ce fichier tel quel
 
