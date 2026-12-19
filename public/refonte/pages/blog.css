@@ -218,7 +218,7 @@
 /* Crédit photo d'une carte (texte simple, la carte est déjà un lien) */
 .p27 .bl-credit {
   margin: 0;
-  font-size: 12px;
+  font-size: 16px;
   line-height: 1.4;
   opacity: 0.75;
 }

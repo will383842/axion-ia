@@ -221,7 +221,7 @@ export function BlogArticleCard({
           {photoUnsplash ? (
             <UnsplashCreditTexte
               photographerName={post.photographerName}
-              className="text-fg-muted text-[12px] leading-[1.4]"
+              className="text-fg-muted text-[14px] leading-[1.4]"
             />
           ) : null}
         </div>
