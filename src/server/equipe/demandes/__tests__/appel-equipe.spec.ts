@@ -18,6 +18,7 @@ import {
   reessayerOpposition,
   verifierEntree,
   MESSAGE_OPPOSITION_ECHEC,
+  MESSAGES_REFUS,
   type Deps,
 } from "../appel-equipe";
 
@@ -41,13 +42,18 @@ interface Opts {
   demande?: boolean;
   derniere?: string | null;
   cleDejaVue?: boolean;
-  ancienne?: { demandeId: string; controle: string } | null;
+  ancienne?: { demandeId: string; controle: string; auteur?: string } | null;
   dejaRemplacee?: boolean;
   createErreur?: unknown;
   rappelAxionAt?: Date | null;
   rappelAxionIssue?: string | null;
   opposeOk?: boolean;
   campagneExclue?: boolean;
+  /** Motif de mise à l'écart déjà posé sur la demande (la transaction le relit). */
+  exclusMotif?: string;
+  issue?: string;
+  /** Une ligne « opposition » existe dans le journal (vrai par défaut). */
+  ligneOpposition?: boolean;
 }
 
 function monter(o: Opts = {}) {
@@ -67,6 +73,9 @@ function monter(o: Opts = {}) {
               apporteurId: "a1",
               rappelAxionAt: o.rappelAxionAt ?? null,
               rappelAxionIssue: o.rappelAxionIssue ?? null,
+              issue: o.issue ?? "en_cours",
+              campagneExclueAt: o.exclusMotif ? MAINTENANT : null,
+              campagneExclueMotif: o.exclusMotif ?? null,
             },
       ),
       updateMany: vi.fn(async (a: { data: Record<string, unknown> }) => {
@@ -83,10 +92,10 @@ function monter(o: Opts = {}) {
       }),
       findUnique: vi.fn(async () =>
         o.ancienne === undefined
-          ? { id: L1, demandeId: D, controle: "coherent" }
+          ? { id: L1, demandeId: D, controle: "coherent", auteur: "societe" }
           : o.ancienne === null
             ? null
-            : { id: L1, ...o.ancienne },
+            : { id: L1, auteur: "societe", ...o.ancienne },
       ),
       create: vi.fn(async (a: { data: Record<string, unknown> }) => {
         if (o.createErreur) throw o.createErreur;
@@ -104,6 +113,9 @@ function monter(o: Opts = {}) {
         create: vi.fn(async (a: { data: Record<string, unknown> }) => {
           traces.push(a.data);
         }),
+      },
+      teamMemberDemandeAppel: {
+        findFirst: vi.fn(async () => (o.ligneOpposition === false ? null : { id: "o1" })),
       },
       teamMemberDemande: {
         findUnique: vi.fn(async () => ({
@@ -409,8 +421,8 @@ describe("opposition", () => {
     expect(await reessayerOpposition(D, m.deps, chemin)).toMatchObject({ ok: true });
   });
 
-  it("« Réessayer » : refusé sans exclusion de campagne posée, sans rôle, ou si l'interrupteur est éteint", async () => {
-    const sans = monter({ campagneExclue: false });
+  it("« Réessayer » : refusé sans ligne d'opposition au journal, sans rôle, ou si l'interrupteur est éteint", async () => {
+    const sans = monter({ ligneOpposition: false });
     expect(await reessayerOpposition(D, sans.deps, chemin)).toMatchObject({ ok: false });
     expect(sans.opposer).not.toHaveBeenCalled();
     const roleKo = monter({ role: "user" });
@@ -422,6 +434,90 @@ describe("opposition", () => {
       code: "interrupteur_eteint",
     });
     expect(eteint.opposer).not.toHaveBeenCalled();
+  });
+});
+
+describe("opposition : demande déjà écartée pour un autre motif", () => {
+  const opp = () => parle({ souhait: "opposition", confirmeOpposition: true });
+
+  it("l'opposition est posée quand même, l'ancien motif est gardé et nommé en code fermé dans la trace", async () => {
+    const m = monter({ exclusMotif: "motif-libre-inconnu" });
+    const r = await enregistrerAppel(opp(), m.deps, chemin);
+    expect(r).toMatchObject({ ok: true, message: expect.stringContaining("plus être contacté") });
+    expect(m.opposer).toHaveBeenCalledWith("client@example.test");
+    // L'écart existant n'est ni réécrit ni écrasé.
+    expect(m.ecritures.some((e) => "campagneExclueMotif" in e.data)).toBe(false);
+    expect(m.traces[0]!["details"]).toMatchObject({
+      suite: "opposition",
+      motifExclusionAncien: "autre",
+    });
+    expect(JSON.stringify(m.traces)).not.toContain("motif-libre-inconnu");
+  });
+
+  it("« Réessayer » réussit, puisque le journal porte la ligne « opposition »", async () => {
+    const m = monter({ exclusMotif: "autre_motif", opposeOk: false });
+    const r = await enregistrerAppel(opp(), m.deps, chemin);
+    expect(r).toMatchObject({ ok: true, oppositionEchec: true });
+    m.opposer.mockResolvedValue({ ok: true });
+    expect(await reessayerOpposition(D, m.deps, chemin)).toMatchObject({ ok: true });
+  });
+});
+
+describe("demande effacée", () => {
+  it("aucune saisie ni correction : demande_effacee, zéro écriture", async () => {
+    const a = monter({ exclusMotif: "effacement" });
+    expect(await enregistrerAppel(parle(), a.deps, chemin)).toMatchObject({
+      ok: false,
+      code: "demande_effacee",
+    });
+    expect(a.ecritures).toEqual([]);
+    expect(a.traces).toEqual([]);
+    const b = monter({ exclusMotif: "effacement" });
+    expect(await corrigerLigne(L1, parle(), b.deps, chemin)).toMatchObject({
+      code: "demande_effacee",
+    });
+    expect(b.ecritures).toEqual([]);
+  });
+});
+
+describe("conflit : la vraie dernière ligne est rendue", () => {
+  it("le refus porte l'identifiant à jour (ou null s'il n'y en a plus) pour rafraîchir l'écran", async () => {
+    const m = monter({ derniere: L1 });
+    expect(await enregistrerAppel(parle({ derniereLigneId: null }), m.deps, chemin)).toMatchObject({
+      ok: false,
+      code: "conflit",
+      derniereLigneId: L1,
+    });
+    const retente = await enregistrerAppel(parle({ derniereLigneId: L1 }), m.deps, chemin);
+    expect(retente).toMatchObject({ ok: true });
+  });
+});
+
+describe("résumé : retours à la ligne", () => {
+  it("500 caractères comptés avec \\n, même envoyés en \\r\\n ; le texte écrit est normalisé", async () => {
+    const ok = "a\r\n".repeat(249) + "a"; // 499 une fois normalisé, 748 brut
+    const m = monter();
+    expect(await enregistrerAppel(parle({ resume: ok }), m.deps, chemin)).toMatchObject({
+      ok: true,
+    });
+    const ligne = m.ecritures.find((e) => e.op === "journal.create")!;
+    expect(dechiffrerParole(ligne.data["note"] as string)).toBe(ok.replace(/\r\n/g, "\n"));
+    const trop = "a\r\n".repeat(250) + "a"; // 501 normalisé
+    expect(verifierEntree(parle({ resume: trop }), MAINTENANT)).toMatchObject({ ok: false });
+  });
+});
+
+describe("erreur inattendue : journal technique des seuls codes", () => {
+  it("n'écrit ni message d'erreur ni donnée de saisie", async () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const m = monter({ createErreur: new Error("boum secret") });
+    await enregistrerAppel(parle({ resume: "texte confidentiel" }), m.deps, chemin);
+    expect(spy).toHaveBeenCalledTimes(1);
+    const sortie = JSON.stringify(spy.mock.calls);
+    expect(sortie).toContain("Error");
+    expect(sortie).not.toContain("boum");
+    expect(sortie).not.toContain("confidentiel");
+    spy.mockRestore();
   });
 });
 
@@ -469,6 +565,48 @@ describe("corrigerLigne", () => {
     });
     expect(m.tx.teamMemberDemande.updateMany).not.toHaveBeenCalled();
     expect(m.traces[0]).toMatchObject({ action: "demande.appel_corrige" });
+  });
+
+  describe("dernière ligne : l'état de rappel de la demande est recalculé", () => {
+    const maj = (m: ReturnType<typeof monter>) =>
+      m.ecritures.filter((e) => e.op === "demande.updateMany").map((e) => e.data);
+
+    it("« pas de réponse » corrigée en « j'ai parlé » : pas_joint devient joint", async () => {
+      const m = monter({ derniere: L1, rappelAxionAt: MAINTENANT, rappelAxionIssue: "pas_joint" });
+      expect(await corrigerLigne(L1, parle(), m.deps, chemin)).toMatchObject({ ok: true });
+      expect(maj(m)).toEqual([{ rappelAxionIssue: "joint" }]);
+      expect(m.ecritures.filter((e) => e.op === "journal.create")).toHaveLength(1);
+    });
+
+    it("« rien » corrigée en « rendez-vous » : une demande déjà sans suite n'est jamais rouverte", async () => {
+      const m = monter({ derniere: L1, rappelAxionAt: MAINTENANT, issue: "sans_suite" });
+      expect(
+        await corrigerLigne(L1, parle({ souhait: "rendez_vous" }), m.deps, chemin),
+      ).toMatchObject({ ok: true });
+      expect(maj(m)).toEqual([]);
+    });
+
+    it("« rendez-vous » corrigé en « rien » : la demande en cours passe sans suite", async () => {
+      const m = monter({ derniere: L1, rappelAxionAt: MAINTENANT, rappelAxionIssue: "joint" });
+      await corrigerLigne(L1, parle({ souhait: "rien", motifRien: "pas_budget" }), m.deps, chemin);
+      expect(maj(m)).toEqual([
+        { rappelAxionIssue: "joint" },
+        { issue: "sans_suite", issueAt: MAINTENANT },
+      ]);
+    });
+
+    it("jamais sur une demande sortie de la campagne, ni sur une ligne qui n'est pas la dernière", async () => {
+      const exclue = monter({ derniere: L1, exclusMotif: "opposition" });
+      await corrigerLigne(L1, parle(), exclue.deps, chemin);
+      expect(maj(exclue)).toEqual([]);
+      const ancienne = monter({
+        derniere: "55555555-5555-4555-8555-555555555555",
+        rappelAxionAt: MAINTENANT,
+        rappelAxionIssue: "pas_joint",
+      });
+      expect(await corrigerLigne(L1, parle(), ancienne.deps, chemin)).toMatchObject({ ok: true });
+      expect(maj(ancienne)).toEqual([]);
+    });
   });
 
   it("deja_corrige : une correction existe, ou l'index partiel refuse", async () => {
@@ -521,9 +659,30 @@ describe("corrigerLigne", () => {
         chemin,
       ),
     ).toMatchObject({
-      code: "saisie_invalide",
+      code: "correction_opposition",
+      message: MESSAGES_REFUS.correction_opposition,
     });
+    expect(m.ecritures).toEqual([]);
     expect(m.opposer).not.toHaveBeenCalled();
+  });
+
+  it("refuse la correction d'une ligne qui n'est pas de la société : rien n'est écrit", async () => {
+    const m = monter({ ancienne: { demandeId: D, controle: "coherent", auteur: "personne" } });
+    expect(await corrigerLigne(L1, parle(), m.deps, chemin)).toMatchObject({
+      code: "ligne_non_corrigeable",
+    });
+    expect(m.ecritures).toEqual([]);
+  });
+
+  it("cherche la dernière ligne parmi celles de la société seulement", async () => {
+    const m = monter({ derniere: L1 });
+    await corrigerLigne(L1, parle(), m.deps, chemin);
+    const appels = m.tx.teamMemberDemandeAppel.findFirst.mock.calls as unknown as {
+      where: Record<string, unknown>;
+      orderBy?: unknown;
+    }[][];
+    const derniere = appels.map((c) => c[0]!).find((a) => a.orderBy);
+    expect(derniere?.where).toMatchObject({ demandeId: D, auteur: "societe" });
   });
 });
 

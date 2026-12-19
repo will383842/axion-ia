@@ -399,12 +399,13 @@ describe("libellé d'une clé sans lecteur", () => {
     });
   };
 
-  it("equipe.console_appels a un lecteur, l'écran « À relancer » : son libellé ne dit plus « pas encore branché »", () => {
+  it("equipe.console_appels est lu (page et pastille) : son libellé est le libellé normal", () => {
     const cle = CLES_EQUIPE.consoleAppels;
     expect(lecteurs(cle).length).toBeGreaterThan(0);
     const l = LIBELLES_INTERRUPTEURS[cle];
     expect(l.nom).not.toMatch(PAS_BRANCHE);
     expect(l.allume).not.toMatch(PAS_BRANCHE);
+    expect(l.allume).toMatch(/file des clients à appeler/);
     expect(l.nom).toContain("À relancer");
   });
   it("le libellé « pas encore branché » ne reste jamais sur une clé qui a un lecteur", () => {

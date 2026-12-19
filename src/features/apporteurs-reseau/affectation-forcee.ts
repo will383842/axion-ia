@@ -14,6 +14,11 @@
  * le MÊME verrou par SIREN (`apporteurs-siren:<siren>`) en première requête. La règle de la fenêtre
  * de 10 jours ne s'applique pas ici (aucune demande écrite par le collaborateur).
  *
+ * Règle « même entreprise que l'apporteur » (SIREN de sa fiche) : ce geste n'y est VOLONTAIREMENT pas
+ * soumis. Décision du responsable : l'équipe peut forcer. Le comportement est inchangé ; le contrôle
+ * de la règle sur ce chemin n'est donc pas posé ici. `garde-clic.ts` (acceptation d'une demande) est
+ * annoncé pour un lot suivant.
+ *
  * La protection court à partir de la date du geste (`finDeProtectionRendezVous(maintenant)`).
  */
 

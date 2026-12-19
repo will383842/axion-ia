@@ -1,7 +1,8 @@
 "use client";
 // use-client: useActionState affiche le résultat renvoyé par l'action et garde la saisie après un refus.
 
-import { useActionState, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useActionState, useEffect, useState } from "react";
 
 import type { EtatAppel } from "@/server/actions/equipe/appel-equipe";
 
@@ -43,6 +44,12 @@ const RIEN: [string, string][] = [
   ["autre", "Autre raison"],
 ];
 
+/** Refus → champ en cause (reçoit le focus et `aria-invalid`) ; les autres refus : le message lui-même. */
+const CIBLE: Record<string, string> = {
+  motif_manquant: "appel-souhait",
+  date_invalide: "appel-rappel",
+  confirmation_manquante: "appel-confirme",
+};
 const CHAMP = "block w-full min-h-11 rounded border border-current/30 bg-white px-3 py-2";
 const Choix = ({ liste }: { liste: [string, string][] }) =>
   liste.map(([v, l]) => (
@@ -58,6 +65,7 @@ export function FormulaireAppel({
   action,
   reessayer,
 }: Props) {
+  const router = useRouter();
   const [etat, envoyer, enCours] = useActionState(action, null);
   const [r, ro, ropt] = useActionState(reessayer, null);
   const [resultat, setResultat] = useState("parle");
@@ -67,15 +75,53 @@ export function FormulaireAppel({
   const [rappel, setRappel] = useState("");
   const [resume, setResume] = useState("");
   const [confirme, setConfirme] = useState(false);
+  const [cle, setCle] = useState(cleEnvoi);
+  const [derniere, setDerniere] = useState(derniereLigneId);
+  const [modifie, setModifie] = useState(true);
+  const [vu, setVu] = useState<unknown>(null);
+  // Après un succès : saisie vidée, nouvelle clé, nouvelle dernière ligne, bouton éteint jusqu'à une nouvelle saisie.
+  // Après un conflit : la vraie dernière ligne, la saisie et la clé restent.
+  if (etat && etat !== vu) {
+    setVu(etat);
+    if (etat.ok) {
+      setCle(crypto.randomUUID());
+      setDerniere(etat.ligneId);
+      setResultat("parle");
+      setMoyen("telephone");
+      setSouhait("");
+      setMotif("");
+      setRappel("");
+      setResume("");
+      setConfirme(false);
+      setModifie(false);
+    } else if (etat.derniereLigneId !== undefined) setDerniere(etat.derniereLigneId ?? "");
+  }
   const parle = resultat === "parle";
   const sortie = r ?? etat;
+  const code = etat && !etat.ok ? etat.code : "";
+  // Après un refus « conflit » : le journal affiché est relu ; la saisie reste dans le formulaire.
+  useEffect(() => {
+    if (code === "conflit") router.refresh();
+  }, [etat, code, router]);
+  const invalide = (c: string) => code === c;
+  useEffect(() => {
+    if (code) document.getElementById(CIBLE[code] ?? "appel-erreur")?.focus();
+  }, [etat, code]);
+  const aujourdhui = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(
+    new Date(),
+  );
 
   return (
     <div className="max-w-xl space-y-4">
-      <form action={envoyer} className="space-y-4" aria-busy={enCours}>
+      <form
+        action={envoyer}
+        className="space-y-4"
+        aria-busy={enCours}
+        onChange={() => setModifie(true)}
+      >
         <input type="hidden" name="demandeId" value={demandeId} />
-        <input type="hidden" name="cleEnvoi" value={cleEnvoi} />
-        <input type="hidden" name="derniereLigneId" value={derniereLigneId} />
+        <input type="hidden" name="cleEnvoi" value={cle} />
+        <input type="hidden" name="derniereLigneId" value={derniere} />
         <label className="block">
           Résultat
           <select
@@ -108,7 +154,10 @@ export function FormulaireAppel({
         <label className="block">
           Que souhaite le client ?
           <select
+            id="appel-souhait"
             name="souhait"
+            aria-required={parle}
+            aria-invalid={invalide("motif_manquant")}
             className={CHAMP}
             disabled={!parle}
             value={parle ? souhait : ""}
@@ -140,6 +189,8 @@ export function FormulaireAppel({
           <label className="flex min-h-11 items-start gap-2">
             <input
               type="checkbox"
+              id="appel-confirme"
+              aria-invalid={invalide("confirmation_manquante")}
               name="confirmeOpposition"
               className="mt-1 size-5"
               checked={confirme}
@@ -152,6 +203,9 @@ export function FormulaireAppel({
           Rappeler le (facultatif)
           <input
             type="date"
+            id="appel-rappel"
+            min={aujourdhui}
+            aria-invalid={invalide("date_invalide")}
             name="rappelLe"
             className={CHAMP}
             value={rappel}
@@ -175,14 +229,21 @@ export function FormulaireAppel({
         </label>
         <button
           type="submit"
-          disabled={enCours}
+          disabled={enCours || !modifie}
           className="min-h-11 w-full rounded bg-[var(--color-terracotta)] px-4 py-2 font-semibold text-white"
         >
           {enCours ? "Un instant…" : "Enregistrer l'appel"}
         </button>
       </form>
+      <div role="alert" className="min-h-12">
+        {sortie && !sortie.ok && (
+          <p id="appel-erreur" tabIndex={-1}>
+            {sortie.message}
+          </p>
+        )}
+      </div>
       <div role="status" aria-live="polite" className="min-h-12">
-        {sortie && <p>{sortie.message}</p>}
+        {sortie?.ok && <p>{sortie.message}</p>}
         {etat?.ok && etat.oppositionEchec && !r?.ok && (
           <form action={ro}>
             <input type="hidden" name="demandeId" value={demandeId} />

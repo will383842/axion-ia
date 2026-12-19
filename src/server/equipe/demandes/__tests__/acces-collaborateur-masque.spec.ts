@@ -34,6 +34,9 @@ vi.mock("@/lib/prisma", () => ({
 import { lireAccesDemandesContact } from "../acces-collaborateur";
 
 const PRIS = new Date("2026-12-18T10:00:00Z");
+const NOW = new Date("2026-12-18T12:00:00Z");
+const AVANT_LIMITE = new Date("2026-12-18T14:00:00Z");
+const A_LHEURE = NOW;
 const ligne = (p: Record<string, unknown>) => ({
   submissionId: "s1",
   creeAt: new Date("2026-12-18T09:00:00Z"),
@@ -46,12 +49,20 @@ const ligne = (p: Record<string, unknown>) => ({
   regime: null,
   repriseAt: null,
   appelPrisAt: null,
+  appelJusquAt: null,
+  appelContactId: null,
   ...p,
 });
-const NOMINATIF = ["Camille Démo", "0600000000", "camille@exemple.invalid", "Mon message"];
+const NOMINATIF = [
+  "Camille Démo",
+  "0600000000",
+  "camille@exemple.invalid",
+  "Mon message",
+  "Villefictive",
+];
 const export_ = async (p: Record<string, unknown>) => {
   h.lignes = [ligne(p)];
-  return JSON.stringify(await lireAccesDemandesContact("a1", new Date(), null));
+  return JSON.stringify(await lireAccesDemandesContact("a1", NOW, null));
 };
 
 beforeEach(() => {
@@ -71,8 +82,30 @@ describe("export de l'apporteur : masque par régime", () => {
   });
   it("appel_v4 : masqué sans appel pris, exporté appel pris", async () => {
     for (const v of NOMINATIF) expect(await export_({ regime: "appel_v4" })).not.toContain(v);
-    const pris = await export_({ regime: "appel_v4", appelPrisAt: PRIS });
+    const pris = await export_({
+      regime: "appel_v4",
+      appelPrisAt: PRIS,
+      appelJusquAt: AVANT_LIMITE,
+    });
     for (const v of NOMINATIF) expect(pris).toContain(v);
+  });
+  it("appel_v4 : exactement à l'heure ou échu sans contact, ou sans heure : masqué", async () => {
+    for (const p of [
+      { appelPrisAt: PRIS, appelJusquAt: A_LHEURE },
+      { appelPrisAt: PRIS, appelJusquAt: new Date("2026-12-18T11:00:00Z") },
+      { appelPrisAt: PRIS },
+      { appelPrisAt: PRIS, appelJusquAt: AVANT_LIMITE, repriseAt: PRIS },
+    ]) {
+      const j = await export_({ regime: "appel_v4", ...p });
+      for (const v of NOMINATIF) expect(j).not.toContain(v);
+    }
+  });
+  it("appel_v4 : contact posé, visible même après l'heure ; reprise : masqué", async () => {
+    const p = { regime: "appel_v4", appelPrisAt: PRIS, appelJusquAt: A_LHEURE };
+    const j = await export_({ ...p, appelContactId: "c1" });
+    for (const v of NOMINATIF) expect(j).toContain(v);
+    const r = await export_({ ...p, appelContactId: "c1", repriseAt: NOW });
+    for (const v of NOMINATIF) expect(r).not.toContain(v);
   });
   it("régime INCONNU : rien de nominatif, même appel pris et issue acceptée", async () => {
     const j = await export_({
