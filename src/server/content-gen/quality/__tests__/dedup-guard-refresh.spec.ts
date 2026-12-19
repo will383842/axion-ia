@@ -13,15 +13,12 @@ describe("checkOutlineDedup — corpus (F130)", () => {
     findMany.mockReset();
     findMany.mockResolvedValue([]);
   });
-  it("refresh : l'article remplacé et le job source sont exclus du corpus", async () => {
+  it("refresh : seul l'article remplacé est exclu du corpus", async () => {
     await checkOutlineDedup({
       bodyHtml,
-      exclusionRefresh: { articleId: "a1", sourceJobId: "job-src" },
+      exclusionRefresh: { articleId: "a1" },
     });
-    expect(findMany.mock.calls[0]![0].where.NOT).toEqual([
-      { id: "a1" },
-      { generatedByJobId: "job-src" },
-    ]);
+    expect(findMany.mock.calls[0]![0].where.NOT).toEqual([{ id: "a1" }]);
   });
   it("hors refresh : aucune exclusion, le contrôle reste actif", async () => {
     await checkOutlineDedup({ bodyHtml });

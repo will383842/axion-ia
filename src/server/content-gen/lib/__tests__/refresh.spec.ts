@@ -17,17 +17,12 @@ describe("refreshArticleIdDe", () => {
 });
 
 describe("exclusions des corpus (F130)", () => {
-  it("refresh : l'article et le job source sont exclus", () => {
-    const ex = exclusionRefreshDe({ refreshArticleId: "a1" }, "job-src");
-    expect(conditionsHorsRefresh(ex)).toEqual([{ id: "a1" }, { generatedByJobId: "job-src" }]);
-  });
-  it("refresh sans job source : seul l'article est exclu", () => {
-    expect(conditionsHorsRefresh(exclusionRefreshDe({ refreshArticleId: "a1" }, null))).toEqual([
-      { id: "a1" },
-    ]);
+  it("refresh : seul l'article remplacé est exclu (jamais de NOT generatedByJobId)", () => {
+    const ex = exclusionRefreshDe({ refreshArticleId: "a1" });
+    expect(conditionsHorsRefresh(ex)).toEqual([{ id: "a1" }]);
   });
   it("hors refresh : aucune exclusion, les contrôles restent actifs", () => {
-    expect(exclusionRefreshDe({ title: "x" }, "job-src")).toBeNull();
+    expect(exclusionRefreshDe({ title: "x" })).toBeNull();
     expect(conditionsHorsRefresh(null)).toEqual([]);
   });
 });

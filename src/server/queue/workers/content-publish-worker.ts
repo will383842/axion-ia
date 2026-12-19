@@ -106,6 +106,7 @@ import {
   preparerMetas,
   titreEnMetaTitre,
 } from "@/server/content-gen/quality/metas-publication";
+import { refreshArticleIdDe } from "@/server/content-gen/lib/refresh";
 import { lireMetasPrises } from "@/server/content-gen/quality/metas-publication-io";
 import { financementPublicAutoriseAujourdhui } from "@/server/content-gen/quality/doctrine-check";
 // F122 — photos Unsplash intercalées dans le corps (best-effort, crédit photographe).
@@ -877,14 +878,17 @@ async function executePublishPipeline(
   };
   const metasPrises = existingArticle
     ? undefined
-    : await lireMetasPrises({
-        titres: [metasBrutes.title],
-        metaTitres: [metasBrutes.metaTitle, titreEnMetaTitre(metasBrutes.title)],
-        metaDescriptions: [
-          metasBrutes.metaDescription,
-          couperMetaDescription(metasBrutes.directAnswer ?? "", 160),
-        ],
-      }).catch(() => undefined);
+    : await lireMetasPrises(
+        {
+          titres: [metasBrutes.title],
+          metaTitres: [metasBrutes.metaTitle, titreEnMetaTitre(metasBrutes.title)],
+          metaDescriptions: [
+            metasBrutes.metaDescription,
+            couperMetaDescription(metasBrutes.directAnswer ?? "", 160),
+          ],
+        },
+        refreshArticleIdDe(cgJob.inputPayload),
+      ).catch(() => undefined);
   const metas = preparerMetas(
     metasBrutes,
     metasPrises ?? { titres: new Set(), metaTitres: new Set(), metaDescriptions: new Set() },

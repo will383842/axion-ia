@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { sanitizeContentGenHtml } from "@/server/content-gen/shared/html-sanitizer";
 import {
   figuresUnsplashDe,
   reinsererPhotosAnciennes,
@@ -65,6 +66,19 @@ describe("reinsererPhotosAnciennes (F130)", () => {
     expect(r.indexOf("photo-aaa")).toBeGreaterThan(r.indexOf("Section 1"));
   });
 
+  it("figure Unsplash sans lien unsplash.com dans le figcaption : non reprise", () => {
+    const sansLien = (id: string) =>
+      `<figure><img src="https://images.unsplash.com/photo-${id}?w=1600" alt="Alt ${id}" />` +
+      `<figcaption>Photo : Jean Dupont</figcaption></figure>`;
+    const sansCaption = `<figure><img src="https://images.unsplash.com/photo-zzz?w=1600" alt="z" /></figure>`;
+    const lienAilleurs = `<figure><img src="https://images.unsplash.com/photo-yyy?w=1600" alt="y" /><figcaption>Photo : <a href="https://exemple.fr/unsplash.com">X</a></figcaption></figure>`;
+    expect(figuresUnsplashDe(`${sansLien("aaa")}${sansCaption}${lienAilleurs}`)).toEqual([]);
+    const ancien = `${sansLien("aaa")}${fig("bbb")}`;
+    const r = reinsererPhotosAnciennes(h2s(5), ancien);
+    expect(r).not.toContain("photo-aaa");
+    expect(r).toContain(fig("bbb"));
+  });
+
   it("figuresUnsplashDe ignore les figures non Unsplash et les doublons", () => {
     const html = `<figure><img src="/x.png" alt="x"/></figure>${fig("aaa")}${fig("aaa")}`;
     expect(figuresUnsplashDe(html).map((f) => f.cle)).toEqual(["photo-aaa"]);
@@ -78,5 +92,17 @@ describe("content-publish-worker : branché sur le refresh seulement", () => {
       /refreshArticleId\s*\?\s*reinsererPhotosAnciennes\(bodyHtml, refreshAncienCorps/,
     );
     expect(src).toContain("heroImageUrls: [heroImageFilePath, refreshImageEnTete]");
+  });
+});
+
+describe("figure réinsérée et assainissement (F130)", () => {
+  it("passe sanitizeContentGenHtml en gardant alt et liens de crédit", () => {
+    const r = reinsererPhotosAnciennes(h2s(5), `${fig("aaa", "Atelier de couture")}`);
+    const propre = sanitizeContentGenHtml(r);
+    expect(propre).toContain("<figure");
+    expect(propre).toContain('alt="Atelier de couture"');
+    expect(propre).toContain("https://unsplash.com/@paaa");
+    expect(propre).toContain("https://unsplash.com/?utm_source=axion-ia");
+    expect(propre).toContain("<figcaption>");
   });
 });

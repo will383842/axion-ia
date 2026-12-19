@@ -26,11 +26,11 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 // Fix 2026-08-15 (audit e2e) — options par défaut partagées des files content-gen.
 import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options";
-import { CREATEUR_DEPOT } from "@/server/content-gen/depot/depot";
+import { refreshArticleIdDe } from "@/server/content-gen/lib/refresh";
+import { articleRegenerable } from "@/server/content-gen/lib/article-regenerable";
 import { requireAdmin } from "./_auth";
 import {
   buildRegenerationJobData,
-  deriveSourceJobFromArticle,
   NON_TERMINAL_STATUSES,
   REGENERABLE_CONTENT_TYPES,
   sujetDeRegeneration,
@@ -51,9 +51,8 @@ function getContentGenQueue(): Queue | null {
   return contentGenQueue;
 }
 
-/** Motif de refus affiché pour un article rédigé à la main (dépôt manuel). */
-const MESSAGE_REFUS_DEPOT =
-  "Article rédigé par un humain (dépôt manuel) : la régénération par l'IA est refusée, elle remplacerait son texte.";
+const MESSAGE_TYPE_NON_REGENERABLE =
+  "Régénération refusée : le type de contenu d'origine de cet article n'est pas régénérable. Rien n'a été lancé.";
 
 export interface RegenerateArticleResult {
   readonly ok: boolean;
@@ -80,7 +79,6 @@ async function enqueueRegeneration(
       id: true,
       status: true,
       generatedByJobId: true,
-      searchIntent: true,
       translations: { where: { locale: "fr" }, select: { slug: true, title: true } },
     },
   });
@@ -91,10 +89,14 @@ async function enqueueRegeneration(
     return { ok: false, articleId, skippedReason: `not_published:${article.status}` };
   }
 
-  // Job source d'origine si encore présent → params EXACTS. Sinon → Option B
-  // (2026-06-25) : on dérive un job source depuis l'article. Les content_gen_jobs
-  // sont purgés après complétion ; sans ce fallback, un article ancien renvoie
-  // « source_job_not_found » et n'est JAMAIS régénérable (constaté : 0/18 en local).
+  // F130 — un article écrit à la main (ou d'origine inconnue) n'est JAMAIS réécrit : refus
+  // AVANT toute création de job. Plus de job source « dérivé » : sans job d'origine, on refuse.
+  const verdict = await articleRegenerable(articleId);
+  if (!verdict.ok) {
+    return { ok: false, articleId, skippedReason: verdict.motif, message: verdict.message };
+  }
+
+  // Job source d'origine → params EXACTS.
   let sourceJob: RegenSourceJob | null = null;
   if (article.generatedByJobId) {
     const found = await prisma.contentGenJob.findUnique({
@@ -112,24 +114,20 @@ async function enqueueRegeneration(
         primaryProvider: true,
         fallbackProvider: true,
         inputPayload: true,
-        createdBy: true,
         outputJsonRaw: true,
       },
     });
-    // F130 — Article rédigé par un humain (dépôt manuel) : le régénérer par l'IA remplacerait son
-    // texte. Refus AVANT toute création de job.
-    if (found?.createdBy === CREATEUR_DEPOT) {
-      return { ok: false, articleId, skippedReason: MESSAGE_REFUS_DEPOT };
-    }
     if (found && REGENERABLE_CONTENT_TYPES.has(found.contentType)) {
       sourceJob = found as RegenSourceJob;
     }
   }
   if (!sourceJob) {
-    sourceJob = deriveSourceJobFromArticle({
-      searchIntent: article.searchIntent,
-      title: article.translations[0]?.title ?? null,
-    });
+    return {
+      ok: false,
+      articleId,
+      skippedReason: "type_non_regenerable",
+      message: MESSAGE_TYPE_NON_REGENERABLE,
+    };
   }
 
   // Sujet : un job de campagne n'a pas de mot-clé dans son payload (le worker le choisit plus tard).
@@ -272,16 +270,35 @@ export async function regenerateTier1Corpus(opts?: {
     const session = await requireAdmin();
     const limit = Math.max(1, Math.min(25, opts?.limit ?? 10));
 
-    const candidates = await prisma.article.findMany({
+    // Candidats : les plus anciennement rafraîchis d'abord (jamais rafraîchis = en tête), sans ceux
+    // qui ont déjà un refresh en cours. Les articles non régénérables sont écartés AVANT la coupe à
+    // `limit` : sinon chaque lot retomberait sur les mêmes refus.
+    const enCours = await prisma.contentGenJob.findMany({
+      where: {
+        inputPayload: { path: ["refreshArticleId"], string_starts_with: "" },
+        status: { in: [...NON_TERMINAL_STATUSES] as never },
+      },
+      select: { inputPayload: true },
+    });
+    const idsEnCours = new Set(
+      enCours.map((j) => refreshArticleIdDe(j.inputPayload)).filter((v): v is string => !!v),
+    );
+    const vus = await prisma.article.findMany({
       where: {
         status: "published",
         indexationTier: "tier_1_indexable",
         generatedByJobId: { not: null },
+        ...(idsEnCours.size > 0 ? { id: { notIn: [...idsEnCours] } } : {}),
       },
-      orderBy: { publishedAt: "asc" },
-      take: limit,
+      orderBy: [{ updatedAt: "asc" }, { publishedAt: "asc" }],
+      take: Math.min(500, limit * 20),
       select: { id: true },
     });
+    const candidates: Array<{ id: string }> = [];
+    for (const a of vus) {
+      if (candidates.length >= limit) break;
+      if ((await articleRegenerable(a.id)).ok) candidates.push(a);
+    }
 
     const results: RegenerateArticleResult[] = [];
     for (const c of candidates) {

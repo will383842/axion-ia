@@ -217,6 +217,7 @@ import {
   KEYWORD_LOCK_TTL_SEC,
 } from "@/server/content-gen/lib/keyword-lock";
 import { slugSujetDejaPris } from "@/server/content-gen/lib/sujet-deja-publie";
+import { articleRegenerable } from "@/server/content-gen/lib/article-regenerable";
 import {
   conditionsHorsRefresh,
   exclusionRefreshDe,
@@ -666,6 +667,26 @@ async function processJobInterne(
     throw new UnrecoverableError(
       `ContentGenJob ${contentGenJobId} : dépôt manuel, jamais généré par le worker`,
     );
+  }
+  // F130 — Refresh : l'article ne doit pas être écrit à la main, ni déjà en cours de régénération.
+  // Contrôle AVANT la KB, la réservation de plafond et tout appel payant. Le job passe `failed`
+  // (sinon il resterait `queued` et bloquerait l'article), puis erreur non rejouée par BullMQ.
+  const idArticleARefaire =
+    refreshArticleIdDe(inputPayload) ?? refreshArticleIdDe(dbJob.inputPayload);
+  if (idArticleARefaire && dbJob.status !== "cancelled") {
+    const verdict = await articleRegenerable(idArticleARefaire, {
+      id: dbJob.id,
+      createdAt: dbJob.createdAt,
+    });
+    if (!verdict.ok) {
+      await prisma.contentGenJob.updateMany({
+        where: { id: contentGenJobId, status: { not: "cancelled" } },
+        data: { status: "failed", errorMessage: verdict.message, completedAt: new Date() },
+      });
+      throw new UnrecoverableError(
+        `ContentGenJob ${contentGenJobId} : régénération refusée (${verdict.motif}) : ${verdict.message}`,
+      );
+    }
   }
   // Entrée orpheline d'un job annulé : ni KB, ni réservation, ni passage à `running`.
   if (dbJob.status === "cancelled") {
@@ -2014,15 +2035,9 @@ async function processJobInterne(
       contentType === "blog_from_rss"
         ? (policies.plagiarismJaccardRss ?? PLAGIARISM_THRESHOLD_RSS_DEFAULT)
         : (policies.plagiarismJaccardInternal ?? PLAGIARISM_THRESHOLD_DEFAULT);
-    // F130 — refresh : l'article remplacé et son job source sortent des trois corpus (plagiat,
+    // F130 — refresh : l'article remplacé sort des trois corpus (plagiat,
     // plan, sujet). Hors refresh : `null`, aucun changement.
-    const idArticleRefresh = refreshArticleIdDe(inputPayload);
-    const articleRefresh = idArticleRefresh
-      ? await prisma.article
-          .findUnique({ where: { id: idArticleRefresh }, select: { generatedByJobId: true } })
-          .catch(() => null)
-      : null;
-    const exclusionRefresh = exclusionRefreshDe(inputPayload, articleRefresh?.generatedByJobId);
+    const exclusionRefresh = exclusionRefreshDe(inputPayload);
     const corpus = await loadPlagiarismCorpus(
       policies.plagiarismCorpusSize ?? PLAGIARISM_CORPUS_SIZE,
       exclusionRefresh,

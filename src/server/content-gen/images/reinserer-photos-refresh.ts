@@ -1,7 +1,7 @@
 /**
  * F130 — Régénération en place : le nouveau corps est écrit sans photos, donc les photos créditées
  * de l'ancien corps disparaissaient. Fonction PURE : reprend au plus 2 `<figure>` Unsplash de
- * l'ancien corps (alt et crédit intacts, copiés tels quels), devant des H2 bien répartis du nouveau
+ * l'ancien corps (alt et crédit intacts, copiés tels quels ; seulement si le figcaption contient un lien unsplash.com), devant des H2 bien répartis du nouveau
  * corps. Aucune recherche. Jamais une photo déjà présente dans le nouveau corps ni celle de
  * l'en-tête ; le total de photos du corps ne dépasse pas 2. Au moindre doute : corps inchangé.
  */
@@ -10,6 +10,14 @@ import { photoKeyFromUrl } from "./photo-quality";
 export const MAX_PHOTOS_REPRISES = 2;
 
 const FIGURE_RE = /<figure\b[^>]*>[\s\S]*?<\/figure>/gi;
+
+function figcaptionPorteLienUnsplash(figure: string): boolean {
+  const legende = /<figcaption\b[^>]*>([\s\S]*?)<\/figcaption>/i.exec(figure)?.[1];
+  if (!legende) return false;
+  return /<a\b[^>]*\bhref\s*=\s*["'](?:https?:)?\/\/(?:[a-z0-9-]+\.)*unsplash\.com(?:[/?#"'][^"']*)?["']/i.test(
+    legende,
+  );
+}
 
 /** `<figure>` de l'ancien corps portant une photo Unsplash, dédoublonnées, dans l'ordre. */
 export function figuresUnsplashDe(html: string): Array<{ figure: string; cle: string }> {
@@ -20,6 +28,9 @@ export function figuresUnsplashDe(html: string): Array<{ figure: string; cle: st
     const src = /<img\b[^>]*\bsrc\s*=\s*["']([^"']+)["']/i.exec(figure)?.[1];
     const cle = photoKeyFromUrl(src);
     if (!cle || vues.has(cle)) continue;
+    // Sans lien de crédit Unsplash dans le figcaption, la figure n'est pas reprise : on ne
+    // republie pas une photo dont le crédit manque.
+    if (!figcaptionPorteLienUnsplash(figure)) continue;
     vues.add(cle);
     out.push({ figure, cle });
   }

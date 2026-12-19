@@ -8,30 +8,24 @@ export function refreshArticleIdDe(payload: unknown): string | null {
   return typeof v === "string" && v.length > 0 ? v : null;
 }
 
-/** Ce qu'un refresh doit écarter de ses comparaisons : l'article remplacé et le job qui l'a produit. */
+/**
+ * Ce qu'un refresh doit écarter de ses comparaisons : l'article remplacé, et lui seul.
+ * (Exclure aussi « tout article du job source » ferait, en SQL, écarter les lignes dont
+ * `generatedByJobId` est NULL : `NOT (x = y)` vaut NULL, donc faux.)
+ */
 export interface ExclusionRefresh {
   readonly articleId: string;
-  readonly sourceJobId: string | null;
 }
 
 /** `null` hors refresh : les contrôles restent alors strictement inchangés. */
-export function exclusionRefreshDe(
-  payload: unknown,
-  sourceJobId: string | null | undefined,
-): ExclusionRefresh | null {
+export function exclusionRefreshDe(payload: unknown): ExclusionRefresh | null {
   const articleId = refreshArticleIdDe(payload);
-  return articleId ? { articleId, sourceJobId: sourceJobId ?? null } : null;
+  return articleId ? { articleId } : null;
 }
 
-/**
- * Conditions Prisma `NOT` à ajouter à un corpus d'articles publiés (vide hors refresh) :
- * l'article remplacé, et tout article issu du job source.
- */
+/** Conditions Prisma `NOT` à ajouter à un corpus d'articles publiés (vide hors refresh). */
 export function conditionsHorsRefresh(
   ex: ExclusionRefresh | null | undefined,
-): Array<{ id: string } | { generatedByJobId: string }> {
-  if (!ex) return [];
-  const c: Array<{ id: string } | { generatedByJobId: string }> = [{ id: ex.articleId }];
-  if (ex.sourceJobId) c.push({ generatedByJobId: ex.sourceJobId });
-  return c;
+): Array<{ id: string }> {
+  return ex ? [{ id: ex.articleId }] : [];
 }
