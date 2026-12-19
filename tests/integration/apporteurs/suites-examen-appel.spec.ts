@@ -404,12 +404,15 @@ async function semerAppel(
 const adminPath = (s: string) => s;
 /** Les dépendances de l'examen : vraies, sauf la session, l'interrupteur et le rafraîchissement. */
 function deps(extra: { db?: DbExamen } = {}) {
-  return depsExamenParDefaut({
+  // Le courrier à l'apporteur n'est pas l'objet de ces essais (il a ses propres tests) : aucun courrier, comme le prévoit
+  // `DepsExamen.courrierNonRetenu` quand il est absent. Sinon le vrai envoi, sans file d'e-mails ici, rend « non parti ».
+  const { courrierNonRetenu: _courrier, ...base } = depsExamenParDefaut({
     session: async () => ({ userId: adminId, role: "super_admin" }),
     interrupteur: async () => true,
     revalider: () => undefined,
     ...(extra.db ? {} : {}),
   });
+  return base;
 }
 /** Même chose, avec une pause DANS la transaction de la clôture (après l'écriture de la ligne, avant le commit). */
 function depsAvecPause() {
@@ -441,6 +444,7 @@ function depsAvecPause() {
   return { ...base, db };
 }
 
+const FAITS_ESSAI = "Des faits d'essai suffisamment décrits.";
 const ouvrir = (demandeId: string, ligneId: string, d = deps()) =>
   ouvrirExamen({ demandeId, ligneId, derniereLigneId: ligneId, motif: MOTIF }, d, adminPath);
 const clore = (
@@ -450,7 +454,15 @@ const clore = (
   d = deps(),
 ) =>
   cloreExamen(
-    { demandeId, ligneId, derniereLigneId: ligneId, motif: MOTIF, decision },
+    {
+      demandeId,
+      ligneId,
+      derniereLigneId: ligneId,
+      motif: MOTIF,
+      decision,
+      // « Ne pas retenir » exige les faits communiqués à l'apporteur (courrier d'examen défavorable).
+      ...(decision === "ne_pas_retenir" ? { faits: FAITS_ESSAI } : {}),
+    },
     d,
     adminPath,
   );
