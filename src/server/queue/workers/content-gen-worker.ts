@@ -327,6 +327,14 @@ async function loadPlagiarismCorpus(size = PLAGIARISM_CORPUS_SIZE): Promise<Map<
 
 const QUEUE_NAME = "content-gen";
 
+/** Statuts d'un job qui n'est plus en génération : une entrée de génération reçue alors est orpheline. */
+const STATUTS_DEJA_SORTI_DE_GENERATION: ReadonlyArray<string> = [
+  "published",
+  "approved",
+  "publishing",
+  "needs_review",
+];
+
 let qualityImproverQueue: Queue | null = null;
 function getQualityImproverQueue(): Queue | null {
   if (qualityImproverQueue) return qualityImproverQueue;
@@ -546,6 +554,19 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
     });
     return;
   }
+  // Entrée orpheline d'un job déjà sorti de la génération (régénération de la boucle qualité
+  // reportée puis reprise après la fin du job, second essai après un acquittement perdu) : le
+  // jeton ne se prend pas, sinon le job serait repayé et son statut écrasé. Les entrées légitimes
+  // arrivent en `queued`, `running`, `failed` ou `quality_improving`.
+  if (STATUTS_DEJA_SORTI_DE_GENERATION.includes(dbJob.status)) {
+    await logStep(
+      contentGenJobId,
+      "validation",
+      `Job « ${dbJob.status} » : entrée de génération ignorée`,
+      { issue: "entree_orpheline", statut: dbJob.status },
+    );
+    return;
+  }
   // Sprint A-suite P6 — Item 3. Log correlationId pour traçabilité end-to-end.
   if (dbJob.correlationId) {
     console.log("[gen] correlationId=", dbJob.correlationId, "jobId=", contentGenJobId);
@@ -626,6 +647,10 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
   let sortieEcrite: GeneratorOutput | undefined;
   let contexteBrouillon: ContexteGeneration | undefined;
   let relacherVerrouMotCle: (() => Promise<void>) | undefined;
+  // Mot-clé verrouillé avant que `relacherVerrouMotCle` soit assigné : le catch doit pouvoir le rendre.
+  let motCleVerrouille: string | undefined;
+  // Registre de coût au début d'une régénération (boucle qualité) : base de la dépense de CETTE exécution.
+  let debutRegistreReprise: number | undefined;
   // Jeton d'exécution = `startedAt` : une relance le remet à `null`, l'ancienne exécution ne peut
   // plus écrire. Ne pas exiger `queued` : `running`, `failed` et `quality_improving` sont des
   // entrées légitimes (nouvel essai, régénération).
@@ -674,6 +699,7 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
         await ecrireSiProprietaire(contentGenJobId, jeton, {
           status: "cancelled",
           errorMessage: `Dedup pre-IA: ${dedup.reason ?? "unknown"}`,
+          completedAt: new Date(),
         });
         return;
       }
@@ -705,6 +731,7 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
           await ecrireSiProprietaire(contentGenJobId, jeton, {
             status: "cancelled",
             errorMessage: motif,
+            completedAt: new Date(),
           });
           return;
         }
@@ -857,6 +884,7 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
         });
         return;
       }
+      motCleVerrouille = resolvedKeyword;
       await logStep(contentGenJobId, "keyword_lock", `Keyword lock acquired: ${resolvedKeyword}`, {
         keyword: resolvedKeyword,
         ttl_sec: KEYWORD_LOCK_TTL_SEC,
@@ -1030,6 +1058,8 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
       typeClaudeAutorise(contentType) &&
       (await equipeEnMarche());
     const reprise = improvementFeedback !== undefined;
+    if (reprise)
+      debutRegistreReprise = await coutCumuleJobUsd(contentGenJobId).catch(() => undefined);
     // La carte des requêtes est lue ICI, dans un try : une erreur de lecture = repli sur le chemin
     // d'avant (équipe non construite), jamais un job planté.
     let carte: Awaited<ReturnType<typeof chargerCarteRequetes>> | undefined;
@@ -1072,6 +1102,11 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
       }
     };
     relacherVerrouMotCle = libererVerrouMotCle;
+    // Fin sans écriture (annulé ou relancé pendant la chaîne). Annulé : le verrou du mot-clé est
+    // libéré. Relancé : sa clé est le `jobId`, il appartient à la nouvelle exécution, on n'y touche pas.
+    const sortirSansEcriture = async (): Promise<void> => {
+      if ((await etatExecution(contentGenJobId, jeton)) === "annule") await libererVerrouMotCle();
+    };
     // Reprise de la boucle qualité : brief et angle du gardien déjà arbitrés, relus dans le journal.
     const equipePrecedente = prevOutput?.["equipe"] as
       { brief?: Brief; angle?: unknown } | undefined;
@@ -1270,12 +1305,21 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
         // Idempotence : issue déjà écrite, rien à repayer, rien à perdre. L'aval a échoué après
         // l'écriture : le job part en relecture humaine (ou reste annulé), jamais en `failed`.
         await logStep(contentGenJobId, "validation", `chaîne : déjà traité (${r.etat})`, {});
-        await reprendreEnAvalChaine(contentGenJobId, r.etat, dbJob.status, jeton);
+        const repris = await reprendreEnAvalChaine(contentGenJobId, r.etat, dbJob.status, jeton);
+        if (!repris) {
+          await sortirSansEcriture();
+          return;
+        }
         await libererVerrouMotCle();
         return;
       }
       if (r.issue !== "a_relire") {
-        await terminerJobChaine(contentGenJobId, r, startedAt, jeton);
+        const ecrit = await terminerJobChaine(contentGenJobId, r, startedAt, jeton);
+        // Rien n'a été écrit : annulé ou relancé entre-temps. Ni report, ni nouveau verrou touché.
+        if (!ecrit) {
+          await sortirSansEcriture();
+          return;
+        }
         await libererVerrouMotCle();
         if (r.issue === "reporte") {
           // Reporté au lendemain matin, aucun essai BullMQ consommé ; reprise aux points de reprise.
@@ -1610,6 +1654,9 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
       await leverSiAnnule(contentGenJobId, jeton);
       const fin = await apresEcriture<GeneratorOutput>(suiviEquipe, output, {
         verificateurB: async (o) => {
+          // Le fact-check et le juge ne passent pas par le routeur : la garde d'annulation
+          // n'y est pas posée. Sans cette ligne, un job annulé paierait encore ce modèle.
+          await leverSiAnnule(contentGenJobId, jeton);
           if (!factCheckClaudeActif(contentType)) {
             return { output: o, decision: "fact-check Claude éteint" };
           }
@@ -1650,12 +1697,15 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
           return r;
         },
         editeurSeo: (o) => editerSeoSortie(contentGenJobId, o, briefFin, { contentType }),
-        conformite: (o) =>
-          conformiteSortie(contentGenJobId, contentType, o, depsFidelite, {
+        conformite: async (o) => {
+          await leverSiAnnule(contentGenJobId, jeton);
+          return conformiteSortie(contentGenJobId, contentType, o, depsFidelite, {
             financementPublicAutorise: financementPublicCitable(),
-          }),
-        enChef: (o, ctx) =>
-          enChefSortie(o, {
+          });
+        },
+        enChef: async (o, ctx) => {
+          await leverSiAnnule(contentGenJobId, jeton);
+          return enChefSortie(o, {
             jobId: contentGenJobId,
             contentType,
             brief: briefFin,
@@ -1670,7 +1720,8 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
               inputPayload: dbJob.inputPayload,
               campaignName: nomCampagneJourneeIA,
             },
-          }),
+          });
+        },
         renvoyer: async (o, renvois) => {
           await leverSiAnnule(contentGenJobId, jeton);
           const reecrire = renvois.some((r) =>
@@ -2673,7 +2724,19 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
           .catch(() => undefined);
       }
       await compterDepenseRepriseAnnulation?.().catch(() => undefined);
-      await relacherVerrouMotCle?.().catch(() => undefined);
+      // Régénération hors équipe (ou arrêtée avant la construction de l'équipe) : la dépense de CETTE
+      // exécution (registre − registre au début), une seule fois, jamais le cumul du job.
+      if (!depenseRepriseComptee && debutRegistreReprise !== undefined) {
+        depenseRepriseComptee = true;
+        const apres = await coutCumuleJobUsd(contentGenJobId).catch(() => undefined);
+        if (apres !== undefined) {
+          await addQualityLoopSpend(Math.max(0, apres - debutRegistreReprise), contentGenJobId);
+        }
+      }
+      if (relacherVerrouMotCle) await relacherVerrouMotCle().catch(() => undefined);
+      else if (motCleVerrouille) {
+        await releaseKeywordLock(motCleVerrouille, contentGenJobId).catch(() => undefined);
+      }
       return;
     }
     // Un `JobAnnuleError` sans annulation constatée (lecture en panne) : l'écriture conditionnelle

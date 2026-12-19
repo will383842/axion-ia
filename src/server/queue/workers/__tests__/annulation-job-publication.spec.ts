@@ -16,6 +16,7 @@ const {
   enqueueIndexingMock,
   txJobUpdateMany,
   ficheUpdateMany,
+  cgUpdateManyMock,
 } = vi.hoisted(() => {
   const captured: { fn: ((job: Job) => Promise<void>) | null } = { fn: null };
   return {
@@ -31,6 +32,7 @@ const {
     enqueueIndexingMock: vi.fn(),
     txJobUpdateMany: vi.fn(),
     ficheUpdateMany: vi.fn(),
+    cgUpdateManyMock: vi.fn(),
   };
 });
 
@@ -78,7 +80,7 @@ vi.mock("@/lib/prisma", () => {
       update: vi.fn().mockResolvedValue(undefined),
       updateMany: ficheUpdateMany,
     },
-    contentGenJob: { update: cgUpdateMock, updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
+    contentGenJob: { update: cgUpdateMock, updateMany: cgUpdateManyMock },
     articleTranslation: { findFirst: vi.fn().mockResolvedValue(null) },
     articleSlugHistory: { findFirst: vi.fn().mockResolvedValue(null) },
     $transaction: vi.fn(async (fn: (t: unknown) => unknown) => fn(tx)),
@@ -140,6 +142,8 @@ function revue(opts: {
   reviewedBy?: string | null;
   reviewedAt?: Date | null;
   statutFiche?: string;
+  completedAt?: Date | null;
+  inputPayload?: Record<string, unknown>;
 }) {
   return {
     id: "rq-1",
@@ -149,7 +153,12 @@ function revue(opts: {
     job: {
       id: "cg-1",
       status: opts.statutJob,
-      completedAt: opts.statutJob === "cancelled" ? ANNULATION : null,
+      completedAt:
+        opts.completedAt !== undefined
+          ? opts.completedAt
+          : opts.statutJob === "cancelled"
+            ? ANNULATION
+            : null,
       contentType: "blog_from_title",
       factCheckScore: null,
       outputJsonRaw: {
@@ -163,7 +172,7 @@ function revue(opts: {
           "<h2>Le prix</h2><p>Le coût moyen reste modéré selon les cas.</p><h2>Les critères</h2><p>Comparer.</p><h2>La suite</h2><p>Décider.</p>",
         factCheckClaudePasse: true,
       },
-      inputPayload: { title: "Titre" },
+      inputPayload: opts.inputPayload ?? { title: "Titre" },
     },
   };
 }
@@ -205,6 +214,8 @@ describe("publication d'un job annulé", () => {
     ficheUpdateMany.mockReset();
     ficheUpdateMany.mockResolvedValue({ count: 1 });
     cgUpdateMock.mockClear();
+    cgUpdateManyMock.mockReset();
+    cgUpdateManyMock.mockResolvedValue({ count: 1 });
     readConfigMock.mockReset();
     readConfigMock.mockImplementation(async (k: string, def: unknown) =>
       k === "policies" ? POLITIQUE_LIBRE : def,
@@ -243,7 +254,7 @@ describe("publication d'un job annulé", () => {
   });
 
   it("11. annulation pendant la transaction : rien de publié, ni `failed`, ni indexation", async () => {
-    reviewFindMock.mockResolvedValue(revue({ statutJob: "queued" }));
+    reviewFindMock.mockResolvedValue(revue({ statutJob: "approved" }));
     txJobUpdateMany.mockResolvedValue({ count: 0 }); // annulé entre la lecture et l'écriture
     await expect(lancer()).resolves.toBeUndefined();
     expect(enqueueIndexingMock).not.toHaveBeenCalled();
@@ -253,6 +264,79 @@ describe("publication d'un job annulé", () => {
     expect(ecrits).not.toContain("failed");
     expect(ecrits).not.toContain("published");
     expect(statutsFicheEcrits()).toContain("pending");
+  });
+
+  it.each(["queued", "running", "generating_text", "quality_improving"])(
+    "12. annulé puis relancé (job « %s »), sans article : l'ancien texte ne se publie pas, fiche `pending`",
+    async (statutJob) => {
+      reviewFindMock.mockResolvedValue(revue({ statutJob, reviewedBy: "relecteur-test" }));
+      await lancer();
+      expect(articleCreateMock).not.toHaveBeenCalled();
+      expect(enqueueIndexingMock).not.toHaveBeenCalled();
+      expect(statutsFicheEcrits()).toContain("pending");
+    },
+  );
+
+  it.each(["approved", "publishing", "needs_review", "failed"])(
+    "12bis. non-régression : job « %s » sans article → publié",
+    async (statutJob) => {
+      reviewFindMock.mockResolvedValue(revue({ statutJob, reviewedBy: "relecteur-test" }));
+      await lancer().catch(() => undefined);
+      expect(articleCreateMock).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it("13. `completedAt` nul sur un job annulé : l'approbation ne compte pas comme postérieure", async () => {
+    reviewFindMock.mockResolvedValue(
+      revue({
+        statutJob: "cancelled",
+        completedAt: null,
+        reviewedBy: "relecteur-test",
+        reviewedAt: new Date(ANNULATION.getTime() + 60_000),
+      }),
+    );
+    await lancer();
+    expect(articleCreateMock).not.toHaveBeenCalled();
+    expect(statutsFicheEcrits()).toContain("pending");
+  });
+
+  it("14. annulation PENDANT une porte : le statut annulé n'est pas écrasé, fiche `pending`, rien publié", async () => {
+    // Porte « plan 365 sans humain » : retenue sur `needs_review`. L'écriture est conditionnée au
+    // statut lu à l'entrée ; `count: 0` = annulé entre-temps.
+    reviewFindMock.mockResolvedValue(
+      revue({
+        statutJob: "approved",
+        inputPayload: { title: "Titre", plan365: { id: "E01", n: 1 } },
+      }),
+    );
+    cgUpdateManyMock.mockResolvedValue({ count: 0 });
+    await lancer();
+    expect(cgUpdateManyMock).toHaveBeenCalledWith({
+      where: { id: "cg-1", status: "approved" },
+      data: { status: "needs_review", errorMessage: "relecture_humaine_plan_365" },
+    });
+    expect(articleCreateMock).not.toHaveBeenCalled();
+    expect(statutsFicheEcrits()).toContain("pending");
+    // Aucune note de retenue n'est écrite par-dessus : seule la remise `pending` de la fiche.
+    const notes = (ficheUpdateMany.mock.calls as Array<[{ data: { reviewNotes?: string } }]>).map(
+      (c) => c[0].data.reviewNotes ?? "",
+    );
+    expect(notes.some((n) => n.includes("plan 365"))).toBe(false);
+  });
+
+  it("14bis. porte sans annulation : la retenue s'écrit comme avant", async () => {
+    reviewFindMock.mockResolvedValue(
+      revue({
+        statutJob: "approved",
+        inputPayload: { title: "Titre", plan365: { id: "E01", n: 1 } },
+      }),
+    );
+    await lancer();
+    expect(cgUpdateManyMock).toHaveBeenCalledWith({
+      where: { id: "cg-1", status: "approved" },
+      data: { status: "needs_review", errorMessage: "relecture_humaine_plan_365" },
+    });
+    expect(articleCreateMock).not.toHaveBeenCalled();
   });
 
   it("non-régression : approbation humaine POSTÉRIEURE à l'annulation → publiée", async () => {

@@ -23,6 +23,8 @@ const h = vi.hoisted(() => {
       ok: boolean;
     }>,
     appelsGenerateur: 0,
+    registre: 0.5,
+    surTemplate: undefined as undefined | (() => Promise<void>),
     surGenerateur: (async () => undefined) as () => Promise<unknown>,
     reporter: vi.fn(),
   };
@@ -163,7 +165,10 @@ vi.mock("@/server/content-gen/shared/generation-log", () => ({
   logGeneration: vi.fn(async () => undefined),
 }));
 vi.mock("@/server/content-gen/template-resolver", () => ({
-  resolveTemplateOverride: async () => null,
+  resolveTemplateOverride: async () => {
+    await h.etat.surTemplate?.();
+    return null;
+  },
 }));
 vi.mock("@/server/content-gen/lib/keyword-lock", () => ({
   acquireKeywordLock: vi.fn(async () => true),
@@ -171,7 +176,7 @@ vi.mock("@/server/content-gen/lib/keyword-lock", () => ({
   KEYWORD_LOCK_TTL_SEC: 1800,
 }));
 vi.mock("@/server/content-gen/providers/blog-claude-ledger", () => ({
-  coutCumuleJobUsd: async () => 0.5,
+  coutCumuleJobUsd: async () => h.etat.registre,
 }));
 vi.mock("@/server/content-gen/generators", () => ({
   getGenerator: () => ({
@@ -208,7 +213,8 @@ vi.mock("../lib-report-borne", () => ({
 }));
 
 import { startContentGenWorker } from "../content-gen-worker";
-import { releaseKeywordLock } from "@/server/content-gen/lib/keyword-lock";
+import { acquireKeywordLock, releaseKeywordLock } from "@/server/content-gen/lib/keyword-lock";
+import { addQualityLoopSpend } from "../content-quality-improver-worker";
 
 const ENV = { ...process.env };
 const DEBUT = new Date("2026-01-01T10:00:00Z");
@@ -247,6 +253,8 @@ beforeEach(() => {
   vi.clearAllMocks();
   h.etat.ecritures.length = 0;
   h.etat.appelsGenerateur = 0;
+  h.etat.registre = 0.5;
+  h.etat.surTemplate = undefined;
   h.etat.surGenerateur = async () => undefined;
   h.etat.ligne = {
     id: "job-1",
@@ -350,6 +358,58 @@ describe("un job annulé s'arrête et reste annulé", () => {
     expect(h.etat.ligne!.status).toBe("queued");
     expect(h.etat.ligne!.startedAt).toBeNull();
     expect(releaseKeywordLock).not.toHaveBeenCalled();
+  });
+
+  it.each(["published", "approved", "publishing", "needs_review"])(
+    "15. entrée orpheline d'un job « %s » : le jeton n'est pas pris, rien n'est payé ni écrit",
+    async (statut) => {
+      Object.assign(h.etat.ligne!, { status: statut, startedAt: DEBUT });
+      await expect(lancer()).resolves.toBeUndefined();
+      expect(statutsEcrits()).toEqual([]);
+      expect(h.etat.appelsGenerateur).toBe(0);
+      expect(h.etat.ligne!.status).toBe(statut);
+    },
+  );
+
+  it("16. annulation + erreur entre la prise du verrou du mot-clé et son enregistrement : le verrou est rendu", async () => {
+    vi.mocked(acquireKeywordLock).mockImplementationOnce(async () => {
+      annuler();
+      return true;
+    });
+    // Erreur avant l'assignation de `relacherVerrouMotCle` (résolution du gabarit).
+    h.etat.surTemplate = async () => {
+      throw new Error("panne de lecture du gabarit");
+    };
+    await expect(lancer()).resolves.toBeUndefined();
+    expect(h.etat.appelsGenerateur).toBe(0);
+    expect(releaseKeywordLock).toHaveBeenCalledWith("ia pme", "job-1");
+  });
+
+  it("17. régénération annulée hors équipe : la dépense de CETTE exécution est versée au compteur, une fois", async () => {
+    // Régénération de la boucle qualité : `judgeIssues` dans la sortie précédente.
+    Object.assign(h.etat.ligne!, {
+      status: "quality_improving",
+      startedAt: DEBUT,
+      outputJsonRaw: { judgeIssues: "points à corriger" },
+    });
+    h.etat.registre = 0.2; // déjà dépensé par les passes précédentes
+    h.etat.surGenerateur = async () => {
+      h.etat.registre = 0.6; // cette exécution : 0,40 $
+      annuler();
+    };
+    await expect(lancer()).resolves.toBeUndefined();
+    expect(addQualityLoopSpend).toHaveBeenCalledTimes(1);
+    const delta = vi.mocked(addQualityLoopSpend).mock.calls[0]![0];
+    expect(delta).toBeCloseTo(0.4, 6);
+  });
+
+  it("17bis. génération ordinaire annulée : rien n'est versé au compteur de la boucle", async () => {
+    h.etat.surGenerateur = async () => {
+      h.etat.registre = 0.9;
+      annuler();
+    };
+    await expect(lancer()).resolves.toBeUndefined();
+    expect(addQualityLoopSpend).not.toHaveBeenCalled();
   });
 
   it("non-régression : une erreur sans annulation passe toujours en `failed`", async () => {

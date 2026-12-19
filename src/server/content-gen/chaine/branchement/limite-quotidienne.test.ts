@@ -23,7 +23,7 @@ const prismaMock = vi.hoisted(() => ({
 vi.mock("@/lib/prisma", () => ({ prisma: prismaMock }));
 
 import { redis } from "@/lib/redis";
-import { dependancesReelles, reprendreEnAvalChaine } from "./execution-io";
+import { dependancesReelles, reprendreEnAvalChaine, terminerJobChaine } from "./execution-io";
 
 beforeEach(() => {
   ens.clear();
@@ -87,5 +87,28 @@ describe("reprendreEnAvalChaine (relecture 1c, défaut 2)", () => {
       });
       expect(prismaMock.reviewQueue.upsert).not.toHaveBeenCalled();
     }
+  });
+});
+
+describe("fin de chaîne : le booléen dit si quelque chose a été écrit", () => {
+  const jeton = new Date("2026-01-01T10:00:00Z");
+  it("reprendreEnAvalChaine : vrai si écrit, faux si annulé ou relancé (count 0, aucune fiche)", async () => {
+    expect(await reprendreEnAvalChaine("job-1", "abandonne", "failed", jeton)).toBe(true);
+    expect(await reprendreEnAvalChaine("job-1", "a_relire", "approved", jeton)).toBe(true);
+    prismaMock.contentGenJob.updateMany.mockResolvedValue({ count: 0 });
+    prismaMock.reviewQueue.upsert.mockClear();
+    expect(await reprendreEnAvalChaine("job-1", "abandonne", "failed", jeton)).toBe(false);
+    expect(await reprendreEnAvalChaine("job-1", "a_relire", "failed", jeton)).toBe(false);
+    expect(await reprendreEnAvalChaine("job-1", "a_relire", "approved", jeton)).toBe(false);
+    expect(prismaMock.reviewQueue.upsert).not.toHaveBeenCalled();
+    prismaMock.contentGenJob.updateMany.mockResolvedValue({ count: 1 });
+  });
+
+  it("terminerJobChaine : vrai si écrit, faux si annulé ou relancé", async () => {
+    const r = { issue: "reporte", coutUsd: 0.1, detail: "plafond" } as never;
+    expect(await terminerJobChaine("job-1", r, Date.now(), jeton)).toBe(true);
+    prismaMock.contentGenJob.updateMany.mockResolvedValue({ count: 0 });
+    expect(await terminerJobChaine("job-1", r, Date.now(), jeton)).toBe(false);
+    prismaMock.contentGenJob.updateMany.mockResolvedValue({ count: 1 });
   });
 });

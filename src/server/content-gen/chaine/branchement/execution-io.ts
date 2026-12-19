@@ -354,7 +354,7 @@ export async function terminerJobChaine(
   r: Exclude<IssueChaineJob, { issue: "a_relire" | "deja_traite" }>,
   debutMs: number,
   jeton?: Date | null,
-): Promise<void> {
+): Promise<boolean> {
   // Écritures conditionnelles : un job annulé (ou relancé : `startedAt` ≠ jeton) n'est jamais
   // réécrit, et rien n'est alors journalisé.
   const ou = ouProprietaire(jobId, jeton);
@@ -401,12 +401,14 @@ export async function terminerJobChaine(
       },
     });
   }
-  if (ecrit.count === 0) return;
+  // Faux : annulé ou relancé, rien n'a été écrit. L'appelant ne reporte ni ne libère rien à tort.
+  if (ecrit.count === 0) return false;
   // Nombres et codes seulement, jamais de texte de contenu.
   await logStep(jobId, "validation", `chaîne : fin « ${r.issue} »`, {
     cout_usd: r.coutUsd,
     ...(r.issue === "abandonne" ? { code: r.code } : {}),
   }).catch(() => undefined);
+  return true;
 }
 
 /** Vrai quand la chaîne doit traiter CE job : interrupteurs d'environnement, origine, ET réglage console. */
@@ -431,31 +433,35 @@ export async function reprendreEnAvalChaine(
   etat: string,
   statutAvant: string,
   jeton?: Date | null,
-): Promise<void> {
+): Promise<boolean> {
   const ou = ouProprietaire(jobId, jeton);
   const reprenable = ["failed", "running", "queued", "pending"].includes(statutAvant);
   if (!reprenable) {
-    await prisma.contentGenJob.updateMany({ where: ou, data: { status: statutAvant as never } });
-    return;
+    const rendu = await prisma.contentGenJob.updateMany({
+      where: ou,
+      data: { status: statutAvant as never },
+    });
+    return rendu.count > 0;
   }
   if (etat === "a_relire") {
-    await prisma.$transaction(async (tx) => {
+    return prisma.$transaction(async (tx) => {
       const r = await tx.contentGenJob.updateMany({
         where: ou,
         data: { status: "needs_review", completedAt: new Date(), errorMessage: null },
       });
       // Annulé ou relancé : aucune fiche.
-      if (r.count === 0) return;
+      if (r.count === 0) return false;
       await tx.reviewQueue.upsert({
         where: { jobId },
         create: { jobId, status: "pending" },
         update: {},
       });
+      return true;
     });
-    return;
   }
-  await prisma.contentGenJob.updateMany({
+  const fin = await prisma.contentGenJob.updateMany({
     where: ou,
     data: { status: "cancelled", completedAt: new Date() },
   });
+  return fin.count > 0;
 }

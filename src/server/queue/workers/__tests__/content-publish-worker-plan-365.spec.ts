@@ -73,7 +73,14 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     article: { count: articleCountMock, findFirst: vi.fn().mockResolvedValue(null) },
     reviewQueue: { findUnique: reviewFindMock, update: rqUpdateMock },
-    contentGenJob: { update: cgUpdateMock },
+    contentGenJob: {
+      update: cgUpdateMock,
+      // Retenue conditionnelle au statut lu à l'entrée : rejouée vers `cgUpdateMock`, count 1.
+      updateMany: async (a: { where: { id: string }; data: unknown }) => {
+        await cgUpdateMock({ where: { id: a.where.id }, data: a.data });
+        return { count: 1 };
+      },
+    },
     reviewQueue2: {},
     $transaction: vi.fn(),
   },

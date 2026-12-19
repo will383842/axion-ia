@@ -29,6 +29,7 @@
 // tentait de COMPLÉTER un job dont il avait rendu le lock → erreurs « job not
 // in active state » (cf. bullmq/dist/esm/classes/worker.js : DelayedError est
 // intercepté et n'émet PAS l'event `failed`).
+import type { ContentGenJobStatus } from "../../../../prisma/generated/client";
 import { CLE_FORCAGE_SOUS_SEUIL } from "@/server/content-gen/quality/forcage-sous-seuil";
 import {
   doubleConditionPlan365Verifiee,
@@ -382,9 +383,13 @@ async function executePublishPipeline(
   // Un job annulé ne se publie pas : sans article existant, l'annulation vaut refus, sauf
   // approbation humaine POSTÉRIEURE à l'annulation. La fiche reste visible et relançable
   // (`pending`, pas `rejected`). Les fiches `promoted_t1` d'un job annulé sont traitées de même.
+  // `completedAt` nul : on ne peut pas dater l'annulation, donc aucune approbation ne compte comme
+  // postérieure (les annulations écrivent désormais `completedAt`).
   const approuveApres =
     !!review.reviewedBy &&
-    (!cgJob.completedAt || (!!review.reviewedAt && review.reviewedAt > cgJob.completedAt));
+    !!cgJob.completedAt &&
+    !!review.reviewedAt &&
+    review.reviewedAt > cgJob.completedAt;
   if (!existingArticle && cgJob.status === "cancelled" && !approuveApres) {
     await logStep(
       cgJob.id,
@@ -393,6 +398,23 @@ async function executePublishPipeline(
       { issue: "job_annule", review_queue_id: reviewQueueId },
     );
     await retirerFicheApprouvee(reviewQueueId, "pending", "[job annulé] publication refusée", [
+      "approved",
+      "promoted_t1",
+    ]);
+    return;
+  }
+
+  // Annulé puis relancé : le job est de nouveau en génération et la fiche garde l'ANCIEN texte.
+  // Sans article, on ne publie que depuis un statut où la publication est légitime (tout sauf
+  // les statuts « en cours de génération »). La fiche repasse `pending`, rien n'est publié.
+  if (!existingArticle && STATUTS_JOB_EN_COURS.includes(cgJob.status)) {
+    await logStep(
+      cgJob.id,
+      "publish",
+      `Publication refusée : le job est de nouveau en cours (${cgJob.status}), le texte de la fiche est périmé`,
+      { issue: "job_relance", statut: cgJob.status, review_queue_id: reviewQueueId },
+    );
+    await retirerFicheApprouvee(reviewQueueId, "pending", "[job relancé] publication refusée", [
       "approved",
       "promoted_t1",
     ]);
@@ -441,10 +463,13 @@ async function executePublishPipeline(
   }
   if (decisionFactCheck === "quarantaine") {
     const errMsg = `factcheck_score_below_threshold:${cgJob.factCheckScore}`;
-    await prisma.contentGenJob.update({
-      where: { id: cgJob.id },
-      data: { status: "quarantined_factcheck", errorMessage: errMsg },
-    });
+    if (
+      !(await retenirJobSiInchange(cgJob, reviewQueueId, {
+        status: "quarantined_factcheck",
+        errorMessage: errMsg,
+      }))
+    )
+      return;
     await retirerFicheApprouvee(reviewQueueId, "pending", `[quarantaine fact-check] ${errMsg}`);
     captureWorkerError("publish", QUEUE_NAME, undefined, new Error(errMsg));
     console.log(
@@ -490,10 +515,13 @@ async function executePublishPipeline(
       "Publication refusée : fact-check par Claude non passé (article non vérifié)",
       { fact_check_claude: "absent" },
     );
-    await prisma.contentGenJob.update({
-      where: { id: cgJob.id },
-      data: { status: "needs_review", errorMessage: "fact_check_claude_non_passe" },
-    });
+    if (
+      !(await retenirJobSiInchange(cgJob, reviewQueueId, {
+        status: "needs_review",
+        errorMessage: "fact_check_claude_non_passe",
+      }))
+    )
+      return;
     await prisma.reviewQueue.update({
       where: { id: reviewQueueId },
       data: {
@@ -554,10 +582,13 @@ async function executePublishPipeline(
         "Publication refusée : relecture humaine obligatoire (contenu généré non relu)",
         { relecture_obligatoire: true },
       );
-      await prisma.contentGenJob.update({
-        where: { id: cgJob.id },
-        data: { status: "needs_review", errorMessage: "relecture_humaine_obligatoire" },
-      });
+      if (
+        !(await retenirJobSiInchange(cgJob, reviewQueueId, {
+          status: "needs_review",
+          errorMessage: "relecture_humaine_obligatoire",
+        }))
+      )
+        return;
       await prisma.reviewQueue.update({
         where: { id: reviewQueueId },
         data: {
@@ -583,10 +614,13 @@ async function executePublishPipeline(
       "Publication refusée : contenu du plan 365, relecture humaine obligatoire",
       { plan365: true },
     );
-    await prisma.contentGenJob.update({
-      where: { id: cgJob.id },
-      data: { status: "needs_review", errorMessage: "relecture_humaine_plan_365" },
-    });
+    if (
+      !(await retenirJobSiInchange(cgJob, reviewQueueId, {
+        status: "needs_review",
+        errorMessage: "relecture_humaine_plan_365",
+      }))
+    )
+      return;
     await prisma.reviewQueue.update({
       where: { id: reviewQueueId },
       data: {
@@ -618,10 +652,13 @@ async function executePublishPipeline(
         "Publication refusée : contenu qui parle de la Journée IA, relecture humaine obligatoire",
         { journee_ia: true },
       );
-      await prisma.contentGenJob.update({
-        where: { id: cgJob.id },
-        data: { status: "needs_review", errorMessage: "relecture_humaine_journee_ia" },
-      });
+      if (
+        !(await retenirJobSiInchange(cgJob, reviewQueueId, {
+          status: "needs_review",
+          errorMessage: "relecture_humaine_journee_ia",
+        }))
+      )
+        return;
       await prisma.reviewQueue.update({
         where: { id: reviewQueueId },
         data: {
@@ -648,10 +685,13 @@ async function executePublishPipeline(
         "Publication refusée : étude de cas qui ne passe pas le contrôle d'honnêteté",
         { problemes: controleCas.problemes },
       );
-      await prisma.contentGenJob.update({
-        where: { id: cgJob.id },
-        data: { status: "needs_review", errorMessage: "controle_cas_non_passe" },
-      });
+      if (
+        !(await retenirJobSiInchange(cgJob, reviewQueueId, {
+          status: "needs_review",
+          errorMessage: "controle_cas_non_passe",
+        }))
+      )
+        return;
       await prisma.reviewQueue.update({
         where: { id: reviewQueueId },
         data: {
@@ -683,13 +723,13 @@ async function executePublishPipeline(
         })),
       },
     );
-    await prisma.contentGenJob.update({
-      where: { id: cgJob.id },
-      data: {
+    if (
+      !(await retenirJobSiInchange(cgJob, reviewQueueId, {
         status: "needs_review",
         errorMessage: `doctrine_publication: ${resume}`.slice(0, 500),
-      },
-    });
+      }))
+    )
+      return;
     await prisma.reviewQueue.update({
       where: { id: reviewQueueId },
       data: {
@@ -755,13 +795,13 @@ async function executePublishPipeline(
           `Publication automatique du plan 365 refusée (${decisionPorte.refus})`,
           { plan365_auto: decisionPorte.refus },
         );
-        await prisma.contentGenJob.update({
-          where: { id: cgJob.id },
-          data: {
+        if (
+          !(await retenirJobSiInchange(cgJob, reviewQueueId, {
             status: "needs_review",
             errorMessage: `plan365_auto_${decisionPorte.refus}`.slice(0, 500),
-          },
-        });
+          }))
+        )
+          return;
         await prisma.reviewQueue.update({
           where: { id: reviewQueueId },
           data: {
@@ -787,10 +827,13 @@ async function executePublishPipeline(
         `Publication refusée par la porte qualité (${porte.code})`,
         { raison: porte.raison },
       );
-      await prisma.contentGenJob.update({
-        where: { id: cgJob.id },
-        data: { status: "needs_review", errorMessage: porte.code.slice(0, 500) },
-      });
+      if (
+        !(await retenirJobSiInchange(cgJob, reviewQueueId, {
+          status: "needs_review",
+          errorMessage: porte.code.slice(0, 500),
+        }))
+      )
+        return;
       await prisma.reviewQueue.update({
         where: { id: reviewQueueId },
         data: {
@@ -1095,7 +1138,7 @@ async function executePublishPipeline(
             id: cgJob.id,
             status: { in: ["approved", "publishing", "needs_review"] },
           },
-          data: { status: "cancelled", errorMessage: motif },
+          data: { status: "cancelled", errorMessage: motif, completedAt: new Date() },
         });
       } catch (e) {
         console.warn(
@@ -1905,7 +1948,7 @@ async function executePublishPipeline(
     };
     if (!existingArticle && cgJob.status !== "cancelled") {
       const lie = await tx.contentGenJob.updateMany({
-        where: { id: cgJob.id, status: { not: "cancelled" } },
+        where: { id: cgJob.id, status: { notIn: ["cancelled", ...STATUTS_JOB_EN_COURS] } },
         data: donneesPubliees,
       });
       if (lie.count === 0) throw new JobAnnuleError(cgJob.id);
@@ -2136,6 +2179,44 @@ async function markPublishJobFailed(reviewQueueId: string, errMsg: string): Prom
       e instanceof Error ? e.message : String(e),
     );
   }
+}
+
+/** Statuts d'un job en cours de (re)génération : sans article, sa fiche ne se publie pas. */
+const STATUTS_JOB_EN_COURS: ReadonlyArray<ContentGenJobStatus> = [
+  "queued",
+  "running",
+  "generating_text",
+  "generating_image",
+  "running_qa",
+  "quality_improving",
+];
+
+/**
+ * Pose le statut de retenue (`needs_review`, `quarantined_factcheck`) sur le job SEULEMENT s'il a
+ * encore le statut lu à l'entrée. Une annulation survenue pendant la porte n'est pas écrasée :
+ * la fiche repasse `pending` et l'appelant sort sans publier.
+ */
+async function retenirJobSiInchange(
+  cgJob: { id: string; status: ContentGenJobStatus },
+  reviewQueueId: string,
+  data: { status: ContentGenJobStatus; errorMessage: string },
+): Promise<boolean> {
+  const r = await prisma.contentGenJob.updateMany({
+    where: { id: cgJob.id, status: cgJob.status },
+    data,
+  });
+  if (r.count > 0) return true;
+  await logStep(
+    cgJob.id,
+    "publish",
+    "Publication abandonnée : le statut du job a changé pendant les contrôles (annulation ou relance)",
+    { issue: "statut_change", attendu: cgJob.status, review_queue_id: reviewQueueId },
+  );
+  await retirerFicheApprouvee(reviewQueueId, "pending", "[job modifié pendant les contrôles]", [
+    "approved",
+    "promoted_t1",
+  ]);
+  return false;
 }
 
 /**

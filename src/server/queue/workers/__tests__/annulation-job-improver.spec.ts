@@ -40,6 +40,7 @@ const h = vi.hoisted(() => {
     },
     reviewQueue: {
       upsert: vi.fn(async () => ({ id: "rq-1" })),
+      findUnique: async () => null,
       updateMany: vi.fn(async () => ({ count: 0 })),
     },
     costLedger: { aggregate: vi.fn(async () => ({ _sum: { costUsd: 0 } })) },
@@ -67,7 +68,11 @@ vi.mock("bullmq", () => {
       return Promise.resolve();
     }
   }
-  class Queue {}
+  class Queue {
+    add(...a: unknown[]) {
+      return (h.queueAdd as (...x: unknown[]) => unknown)(...a);
+    }
+  }
   class UnrecoverableError extends Error {}
   return { Worker, Queue, UnrecoverableError, DelayedError: class extends Error {} };
 });
@@ -165,9 +170,27 @@ describe("boucle qualité d'un job annulé", () => {
     expect(h.enqueuePublish).not.toHaveBeenCalled();
   });
 
-  it("non-régression : sans annulation, le verdict est appliqué (tentative +1)", async () => {
+  it("9bis. verdict « improve » rendu pendant l'annulation : aucun enfilage de régénération", async () => {
+    h.reviewArticle.mockImplementation(async () => {
+      h.etat.ligne!["status"] = "cancelled";
+      return juge("improve");
+    });
+    await lancer();
+    expect(h.reviewArticle).toHaveBeenCalledTimes(1);
+    expect(h.queueAdd).not.toHaveBeenCalled();
+    expect(h.etat.ligne!["status"]).toBe("cancelled");
+    expect(h.etat.ligne!["qualityImprovementAttempts"]).toBe(0);
+  });
+
+  it("non-régression : verdict « improve » sur un job normal : un seul enfilage, tentative +1", async () => {
     h.reviewArticle.mockResolvedValue(juge("improve"));
-    await lancer().catch(() => undefined);
+    await lancer();
+    expect(h.queueAdd).toHaveBeenCalledTimes(1);
+    expect(h.queueAdd).toHaveBeenCalledWith(
+      "generate",
+      expect.objectContaining({ contentGenJobId: "job-1" }),
+      { jobId: "content-gen-improve-1-job-1" },
+    );
     expect(h.etat.ligne!["qualityImprovementAttempts"]).toBe(1);
     expect(h.etat.ligne!["status"]).toBe("quality_improving");
   });

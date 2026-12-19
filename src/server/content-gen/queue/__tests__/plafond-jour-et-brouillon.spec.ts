@@ -11,6 +11,7 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     $queryRaw: queryRawMock,
     contentGenJob: { updateMany: updateManyMock, update: vi.fn() },
+    reviewQueue: { updateMany: vi.fn().mockResolvedValue({ count: 0 }) },
   },
 }));
 
