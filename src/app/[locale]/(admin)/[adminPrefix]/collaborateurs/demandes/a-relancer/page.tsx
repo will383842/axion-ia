@@ -8,12 +8,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { GesteExclusion } from "@/components/admin/collaborateurs/GestesDemande";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { AdminButton } from "@/components/admin/ui/AdminButton";
 import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 import { AdminPageShell } from "@/components/admin/ui/AdminPageShell";
 import { AdminPagination } from "@/components/admin/ui/AdminPagination";
 import { gardeLectureEchanges } from "@/features/dossier-client/acces";
+import { neplusRelancer } from "@/server/actions/equipe/gestes-equipe";
 import {
   ANCIENNETES,
   LIBELLES_ANCIENNETE,
@@ -204,6 +206,13 @@ export default async function ARelancerPage({
                 >
                   Noter l&apos;appel
                 </AdminButton>
+                <div className="mt-3">
+                  <GesteExclusion
+                    demandeId={c.demandeId}
+                    action={neplusRelancer}
+                    nom={c.entreprise}
+                  />
+                </div>
               </li>
             ))}
           </ul>
