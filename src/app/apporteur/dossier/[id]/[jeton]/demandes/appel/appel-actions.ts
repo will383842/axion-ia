@@ -1,6 +1,6 @@
 /**
  * Les quatre gestes de la carte « appel réel » : prendre, noter un essai, noter un contact, demander le message.
- * NON BRANCHÉ : aucune page ne les importe. Même garde que `garde-actions.ts` : débit par IP hachée, dossier relu PAR SON
+ * Branchés par `CarteAppelEspace`. Même garde que `garde-actions.ts` : débit par IP hachée, dossier relu PAR SON
  * LIEN, statut « signé », demande appartenant à l'apporteur, refus en emprunt. L'identité est toujours relue côté
  * serveur. Chaque action finit par une redirection (`?fait=` ou `?refus=`, plus `?demande=`), appelée HORS du try.
  *
@@ -98,7 +98,21 @@ function lireNote(fd: FormData, nom: string, max: number): string | null | undef
   return v === "" ? null : v;
 }
 
-/** Garde commune puis geste. Rend l'adresse de retour, ou `null` si la demande n'est pas la sienne. */
+/**
+ * Adresse de retour GÉNÉRIQUE : la même quand le débit est dépassé, quand le lien n'est pas valable, quand le dossier n'est pas
+ * signé ou quand la demande n'est pas à la personne. Elle ne dit rien de ce qui a échoué (l'adresse ne contient que ce que
+ * le formulaire a envoyé) : un clic a toujours un résultat visible, sans rien révéler. `null` : formulaire sans lien.
+ */
+function adresseGenerique(fd: FormData): string | null {
+  const id = texte(fd, "id").slice(0, 100);
+  const jeton = texte(fd, "jeton").slice(0, 100);
+  if (!id || !jeton) return null;
+  const demandeId = texte(fd, "demandeId");
+  const base = `/apporteur/dossier/${encodeURIComponent(id)}/${encodeURIComponent(jeton)}/demandes`;
+  return `${base}?refus=indisponible${UUID.test(demandeId) ? `&demande=${encodeURIComponent(demandeId)}` : ""}`;
+}
+
+/** Garde commune puis geste. Rend l'adresse de retour, ou `null` quand rien n'est sûr (l'appelant rend alors l'adresse générique). */
 async function executer(
   fd: FormData,
   geste: (c: Contexte, maintenant: Date) => Promise<ResultatGeste>,
@@ -126,7 +140,7 @@ async function executer(
   return { url: adresse(dossier.id, jeton, demandeId, r) };
 }
 
-/** Garde enveloppée : une panne avant la garde ne rend rien (aucune adresse sûre), jamais d'exception. */
+/** Garde enveloppée : jamais d'exception ; tout clic finit par une redirection (adresse précise, sinon générique). */
 async function lancer(
   fd: FormData,
   geste: (c: Contexte, maintenant: Date) => Promise<ResultatGeste>,
@@ -137,7 +151,8 @@ async function lancer(
   } catch {
     issue = null;
   }
-  if (issue) redirect(issue.url, RedirectType.replace); // hors du try : redirect lève
+  const url = issue?.url ?? adresseGenerique(fd);
+  if (url) redirect(url, RedirectType.replace); // hors du try : redirect lève
 }
 
 export async function prendreAppel(fd: FormData): Promise<void> {
