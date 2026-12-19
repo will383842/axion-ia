@@ -31,6 +31,7 @@ import {
   type EmailsDEntite,
 } from "@/features/admin-emails/emails-des-entites";
 import { lireFenetrePage } from "@/features/apporteurs-reseau/fenetre-page";
+import { lireReceptionAppel } from "@/features/apporteurs-reseau/reception-appel";
 import { libelleGabaritApporteur } from "@/features/apporteurs-reseau/libelle-gabarit";
 import {
   compterParOnglet,
@@ -159,6 +160,8 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
         .map(async (p) => {
           // E9b : devis et factures émis après la transmission de la demande sont signalés inopposables.
           const fenetre = await lireFenetrePage(p.id);
+          // Née d'un contact `appel_v4` déclaré à temps : ce qui suit la réception est montré à part, daté.
+          const reception = await lireReceptionAppel(p.id);
           return [
             p.id,
             (
@@ -168,6 +171,7 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
                 p.id,
                 p.etablissement,
                 fenetre ?? undefined,
+                reception ? { recueAt: reception } : undefined,
               )
             ).map(libelleSignalement),
           ] as const;
