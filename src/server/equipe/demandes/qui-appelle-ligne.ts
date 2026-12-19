@@ -2,6 +2,12 @@
  * « Qui appelle ? » d'UNE demande : lit la ligne et rend la phrase de `qui-appelle.ts`, ou `null` quand le régime d'appel est
  * éteint pour cette demande (aucune ligne, texte inchangé).
  *
+ * CRITÈRE « ÉTEINT » : il se lit sur le RÉGIME de la ligne, pas sur l'interrupteur `equipe.garde_demandes`. Le régime
+ * « appel_v4 » n'est écrit qu'à la réception, quand l'interrupteur est allumé ; une demande créée sous ce régime garde donc
+ * son déroulement d'appel (rappels, bascule, e-mails) même si l'interrupteur est éteint ensuite, et la ligne continue de
+ * dire ce qui se passe réellement pour elle. Relire l'interrupteur ici ferait disparaître la ligne d'une demande
+ * encore en cours : choix voulu. Les demandes créées interrupteur éteint n'ont pas de régime : aucune ligne.
+ *
  * Règle de prudence : tout ce qui n'est pas clairement établi donne « à vérifier dans la fiche » (jamais une phrase qui
  * laisserait croire qu'on peut, ou qu'on ne peut pas, appeler). Une lecture en échec aussi.
  *

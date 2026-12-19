@@ -22,7 +22,17 @@
  *  - Avant toute mise en file, la règle de retenue partagée avec le worker d'e-mails (`motifRetenueAppel`) est appliquée
  *    à la ligne : on ne remet pas en file un e-mail que le worker clorait « annulé ».
  *  - Interrupteur `equipe.garde_demandes` éteint : aucun rattrapage (comme le worker, qui retiendrait l'envoi).
- *  - Requêtes bornées : `LOT` lignes par gabarit, fenêtre de 2 jours.
+ *  - Coût borné par ce qui reste à faire : les candidats sont lus par pages de `LOT` (le plus récent d'abord, jusqu'à
+ *    `PAGES_MAX` pages par gabarit, fenêtre de 2 jours) ; pour chaque page, le journal et la corbeille sont lus EN UN
+ *    SEUL LOT pour tous les identifiants, et seules les demandes dont l'e-mail est absent ouvrent une transaction. Un
+ *    e-mail perdu n'est donc pas masqué par des demandes saines plus récentes. La vérification complète (tout relu avec
+ *    `tx`) est refaite dans la transaction. Aucun index ajouté : les lectures groupées passent par l'index existant
+ *    (identifiant de tâche, statut) du journal. Le passage s'arrête de lui-même après `BUDGET_PASSAGE_MS` : ce qui reste
+ *    est repris au passage suivant (le plus récent d'abord, comme avant).
+ *  - Signalement des abandons : la trace d'abandon n'est écrite QU'APRÈS le signalement (rappel `signaler`). Un
+ *    signalement qui échoue laisse la demande sans trace : le passage suivant la resignale. Au plus
+ *    `ABANDONS_MAX_PAR_PASSAGE` abandons par passage, les autres attendent le suivant, sans trace : aucun n'est perdu.
+ *    Dans le cas rarissime de deux passages simultanés, un abandon peut être signalé deux fois (jamais zéro).
  *  - Erreurs : nom seulement (jamais de message, d'adresse ni d'identifiant).
  */
 import { nomErreurNeutre } from "@/features/apporteurs-reseau/nom-erreur-neutre";
@@ -57,7 +67,14 @@ export const ACTION_EMAIL_ABANDONNE = "demande.email_rattrape_abandon";
 export const DELAI_RATTRAPAGE_MS = 10 * 60_000;
 export const ESSAIS_RATTRAPAGE_MAX = 3;
 const FENETRE_MS = 2 * 86_400_000;
+/** Taille d'une page de candidats. */
 const LOT = 100;
+/** Pages lues par gabarit et par passage (le plus récent d'abord) : 2 000 demandes, bien plus que la fenêtre n'en porte. */
+const PAGES_MAX = 20;
+/** Durée au-delà de laquelle le passage s'arrête (le suivant reprend). Très en dessous de l'intervalle de 5 minutes. */
+export const BUDGET_PASSAGE_MS = 60_000;
+/** Abandons signalés par passage (plafond propre, distinct de celui des échecs ordinaires). */
+export const ABANDONS_MAX_PAR_PASSAGE = 10;
 
 type Colonne = "appelPrisAt" | "repriseAt" | "c2DemandeAt";
 
@@ -130,10 +147,12 @@ type LigneLue = {
 export interface ResultatRattrapageAppel {
   /** E-mails remis en file (ou tentés : l'essai est compté dès qu'il est écrit). */
   rattrapes: number;
-  /** Demandes dont le 4e constat vient d'être tracé (une seule fois chacune). */
+  /** Demandes dont le 4e constat vient d'être signalé puis tracé (une seule fois chacune). */
   abandons: number;
   /** Noms d'erreurs seulement, à signaler par l'appelant (Sentry), une fois chacune. */
   echecs: Error[];
+  /** Le passage s'est arrêté à sa borne de durée : le suivant reprend. */
+  interrompu: boolean;
 }
 
 function neutre(e: unknown, etape: string): Error {
@@ -191,6 +210,16 @@ function filtreEvenement(action: string, l: { id: string; memberId: string }, ga
 
 type Decision = { quoi: "rien" } | { quoi: "abandon" } | { quoi: "rattrape"; ligne: LigneLue };
 
+/** Passage : réglages pour les tests et signalement des abandons. */
+export interface OptionsPassage {
+  /** Appelé pour chaque abandon AVANT que sa trace soit écrite ; s'il échoue, la trace n'est pas écrite. */
+  signaler?: (erreur: Error) => void | Promise<void>;
+  /** Horloge de la borne de durée. */
+  horloge?: () => number;
+  budgetMs?: number;
+  taillePage?: number;
+}
+
 /** La décision pour une demande, dans une transaction Serializable (exportée pour les tests : elle relit tout). */
 export async function decider(
   cible: Cible,
@@ -242,9 +271,7 @@ export async function decider(
           select: { id: true },
         });
         if (trace) return { quoi: "rien" };
-        await tx.teamMemberEvent.create({
-          data: { memberId: l.memberId, action: ACTION_EMAIL_ABANDONNE, actor: "systeme", details },
-        });
+        // La trace est écrite par `tracerAbandon`, APRÈS le signalement : aucun signalement perdu.
         return { quoi: "abandon" };
       }
       await tx.teamMemberEvent.create({
@@ -253,6 +280,76 @@ export async function decider(
       return { quoi: "rattrape", ligne: l };
     }, OPTIONS_SERIALIZABLE),
   );
+}
+
+/** Écrit la trace d'abandon (une seule fois : relue sous verrou dans la transaction). Appelée après le signalement. */
+export async function tracerAbandon(
+  cible: Cible,
+  pre: { id: string; siren: string | null },
+  db: Pick<typeof prisma, "$transaction">,
+): Promise<void> {
+  await avecRelanceSerialisation(() =>
+    db.$transaction(async (raw) => {
+      const tx = raw as unknown as Tx;
+      await verrouillerDemande(tx, { siren: pre.siren, demandeId: pre.id, avecDemande: true });
+      const l = (await tx.teamMemberDemande.findUnique({
+        where: { id: pre.id },
+        select: { id: true, memberId: true },
+      })) as { id: string; memberId: string } | null;
+      if (!l) return;
+      const deja = await tx.teamMemberEvent.findFirst({
+        where: filtreEvenement(ACTION_EMAIL_ABANDONNE, l, cible.gabarit),
+        select: { id: true },
+      });
+      if (deja) return;
+      await tx.teamMemberEvent.create({
+        data: {
+          memberId: l.memberId,
+          action: ACTION_EMAIL_ABANDONNE,
+          actor: "systeme",
+          details: { demandeId: l.id, gabarit: cible.gabarit },
+        },
+      });
+    }, OPTIONS_SERIALIZABLE),
+  );
+}
+
+/**
+ * Les demandes de la page dont l'e-mail existe déjà (journal vivant ou corbeille de validation), lues en UN lot.
+ * Lecture d'orientation seulement : `decider` refait la vérification complète dans la transaction.
+ */
+async function dejaPresentes(
+  db: Pick<Db, "emailLog" | "emailOutbox">,
+  cible: Cible,
+  ids: string[],
+): Promise<Set<string>> {
+  const presentes = new Set<string>();
+  const parCle = new Map<string, string>(); // clé du journal → identifiant de demande
+  const parJob = new Map<string, string>(); // identifiant de tâche brut → identifiant de demande
+  for (const id of ids) {
+    const jobId = cible.jobId(id);
+    parCle.set(jobIdSansDeuxPoints(jobId)!, id);
+    parJob.set(jobId, id);
+    parJob.set(jobIdSansDeuxPoints(jobId)!, id);
+  }
+  const lignes = await db.emailLog.findMany({
+    where: { jobId: { in: [...parCle.keys()] }, template: cible.gabarit },
+    select: { jobId: true, status: true, error: true },
+  });
+  for (const x of lignes) {
+    if (x.status === EmailLogStatus.failed && x.error === MOTIF_MISE_EN_FILE) continue;
+    const id = x.jobId ? parCle.get(x.jobId) : undefined;
+    if (id) presentes.add(id);
+  }
+  const garde = await db.emailOutbox.findMany({
+    where: { jobId: { in: [...parJob.keys()] } },
+    select: { jobId: true },
+  });
+  for (const x of garde) {
+    const id = x.jobId ? parJob.get(x.jobId) : undefined;
+    if (id) presentes.add(id);
+  }
+  return presentes;
 }
 
 async function remettreEnFile(cible: Cible, l: LigneLue): Promise<void> {
@@ -268,56 +365,91 @@ async function remettreEnFile(cible: Cible, l: LigneLue): Promise<void> {
 /** Un passage. Ne contacte personne par lui-même : il remet en file ce qui n'est jamais parti. */
 export async function passerRattrapageEmailsAppel(
   maintenant: Date = new Date(),
-  db: Pick<typeof prisma, "teamMemberDemande" | "$transaction"> = prisma,
+  db: Pick<
+    typeof prisma,
+    "teamMemberDemande" | "$transaction" | "emailLog" | "emailOutbox"
+  > = prisma,
+  options: OptionsPassage = {},
 ): Promise<ResultatRattrapageAppel> {
-  const res: ResultatRattrapageAppel = { rattrapes: 0, abandons: 0, echecs: [] };
+  const res: ResultatRattrapageAppel = { rattrapes: 0, abandons: 0, echecs: [], interrompu: false };
   if (!(await interrupteurEquipeActif(CLES_EQUIPE.gardeDemandes))) return res;
 
+  const horloge = options.horloge ?? Date.now;
+  const debut = horloge();
+  const budget = options.budgetMs ?? BUDGET_PASSAGE_MS;
+  const taille = options.taillePage ?? LOT;
+  const tropLong = () => horloge() - debut >= budget;
+  // Sans rappel `signaler`, l'abandon rejoint les échecs : l'appelant le voit.
+  const signaler = options.signaler ?? ((e: Error) => void res.echecs.push(e));
+
   for (const cible of CIBLES) {
-    let candidates: { id: string; siren: string | null }[];
-    try {
-      candidates = await db.teamMemberDemande.findMany({
-        where: {
-          regime: REGIME_APPEL_V4,
-          ...cible.filtre,
-          [cible.colonne]: {
-            lte: new Date(maintenant.getTime() - DELAI_RATTRAPAGE_MS),
-            gte: new Date(maintenant.getTime() - FENETRE_MS),
-          },
-        },
-        select: { id: true, siren: true },
-        orderBy: { [cible.colonne]: "desc" },
-        take: LOT,
-      });
-    } catch (e) {
-      if (codeAbsent(e)) throw e;
-      res.echecs.push(neutre(e, "rattrapage non lu"));
-      continue;
-    }
-    for (const pre of candidates) {
+    let curseur: string | undefined;
+    for (let page = 0; page < PAGES_MAX; page += 1) {
+      if (tropLong()) {
+        res.interrompu = true;
+        return res;
+      }
+      let candidates: { id: string; siren: string | null }[];
+      let presentes: Set<string>;
       try {
-        const d = await decider(cible, pre, db);
-        if (d.quoi === "abandon") {
-          res.abandons += 1;
-          // Une seule fois par demande et gabarit : la trace d'abandon est écrite dans la transaction qui a décidé.
-          const abandon = new Error(
-            `[demandes-appel] e-mail non parti après ${ESSAIS_RATTRAPAGE_MAX} rattrapages : ${cible.gabarit}`,
-          );
-          abandon.name = "EmailAppelNonParti";
-          abandon.stack = `${abandon.name}: ${cible.gabarit}`;
-          res.echecs.push(abandon);
-        } else if (d.quoi === "rattrape") {
-          res.rattrapes += 1;
-          try {
-            await remettreEnFile(cible, d.ligne);
-          } catch (e) {
-            res.echecs.push(neutre(e, "remise en file"));
-          }
-        }
+        candidates = await db.teamMemberDemande.findMany({
+          where: {
+            regime: REGIME_APPEL_V4,
+            ...cible.filtre,
+            [cible.colonne]: {
+              lte: new Date(maintenant.getTime() - DELAI_RATTRAPAGE_MS),
+              gte: new Date(maintenant.getTime() - FENETRE_MS),
+            },
+          },
+          select: { id: true, siren: true },
+          orderBy: [{ [cible.colonne]: "desc" }, { id: "desc" }],
+          take: taille,
+          ...(curseur ? { cursor: { id: curseur }, skip: 1 } : {}),
+        });
+        presentes = await dejaPresentes(
+          db,
+          cible,
+          candidates.map((c) => c.id),
+        );
       } catch (e) {
         if (codeAbsent(e)) throw e;
-        res.echecs.push(neutre(e, "rattrapage non écrit"));
+        res.echecs.push(neutre(e, "rattrapage non lu"));
+        break;
       }
+      for (const pre of candidates) {
+        if (presentes.has(pre.id)) continue; // en bonne santé : aucune transaction
+        if (tropLong()) {
+          res.interrompu = true;
+          return res;
+        }
+        try {
+          const d = await decider(cible, pre, db);
+          if (d.quoi === "abandon") {
+            // Plafond propre aux abandons : les autres attendent le passage suivant, sans trace.
+            if (res.abandons >= ABANDONS_MAX_PAR_PASSAGE) continue;
+            const abandon = new Error(
+              `[demandes-appel] e-mail non parti après ${ESSAIS_RATTRAPAGE_MAX} rattrapages : ${cible.gabarit}`,
+            );
+            abandon.name = "EmailAppelNonParti";
+            abandon.stack = `${abandon.name}: ${cible.gabarit}`;
+            await signaler(abandon);
+            await tracerAbandon(cible, pre, db);
+            res.abandons += 1;
+          } else if (d.quoi === "rattrape") {
+            res.rattrapes += 1;
+            try {
+              await remettreEnFile(cible, d.ligne);
+            } catch (e) {
+              res.echecs.push(neutre(e, "remise en file"));
+            }
+          }
+        } catch (e) {
+          if (codeAbsent(e)) throw e;
+          res.echecs.push(neutre(e, "rattrapage non écrit"));
+        }
+      }
+      if (candidates.length < taille) break;
+      curseur = candidates[candidates.length - 1]!.id;
     }
   }
   return res;

@@ -496,10 +496,16 @@ async function passerReprise(job: Job<ApporteurCronJobData>): Promise<void> {
   try {
     const { passerRattrapageEmailsAppel } =
       await import("@/server/equipe/demandes/rattrapage-emails-appel");
-    const t = await passerRattrapageEmailsAppel(new Date());
-    if (t.rattrapes + t.abandons > 0) {
+    // Les abandons sont signalés par le passage lui-même, AVANT l'écriture de leur trace (aucun signalement perdu),
+    // avec leur propre plafond ; seuls les échecs ordinaires sont plafonnés ci-dessous.
+    const t = await passerRattrapageEmailsAppel(new Date(), undefined, {
+      signaler: (echec) =>
+        captureWorkerError("apporteur-crons", APPORTEUR_CRONS_QUEUE_NAME, job, echec),
+    });
+    if (t.rattrapes + t.abandons > 0 || t.interrompu) {
       console.warn(
-        `[demandes-appel] e-mails d'appel : ${t.rattrapes} remis en file, ${t.abandons} abandonné(s)`,
+        `[demandes-appel] e-mails d'appel : ${t.rattrapes} remis en file, ${t.abandons} abandonné(s)` +
+          (t.interrompu ? " — passage arrêté à sa borne de durée, repris au suivant" : ""),
       );
     }
     for (const echec of t.echecs.slice(0, 3)) {

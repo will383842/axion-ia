@@ -335,6 +335,89 @@ describe.skipIf(!jetable)("rattrapage des e-mails d'appel sur Postgres réel", (
     });
   }
 
+  describe("coût borné, abandons jamais perdus", () => {
+    const logSain = (cas: "coordonnees" | "delai" | "client", id: string) =>
+      prisma.emailLog.create({
+        data: { template: gabarit(cas), recipient: `x-${id}@journal.test`, jobId: jobId(cas, id) },
+      });
+
+    it("un e-mail perdu n'est pas masqué par des demandes saines plus récentes (pages)", async () => {
+      const perdue = await demande("coordonnees", { reserveeIlYA: 45 });
+      for (let i = 0; i < 7; i++) {
+        const saine = await demande("coordonnees", { reserveeIlYA: 12 });
+        await logSain("coordonnees", saine.id);
+      }
+      await r.passerRattrapageEmailsAppel(new Date(), prisma, { taillePage: 3 });
+      expect(miseDe(perdue.id)).toHaveLength(1);
+      // Les demandes saines n'ont ouvert aucune transaction : aucune trace d'essai.
+      expect(mises.filter((m) => m.jobId !== jobId("coordonnees", perdue.id))).toHaveLength(
+        mises.length - 1,
+      );
+    });
+
+    it("borne de durée : le passage s'arrête et le suivant reprend", async () => {
+      const d = await demande("coordonnees");
+      let t = 0;
+      const res = await r.passerRattrapageEmailsAppel(new Date(), prisma, {
+        horloge: () => (t += 1000),
+        budgetMs: 500,
+      });
+      expect(res.interrompu).toBe(true);
+      expect(miseDe(d.id)).toHaveLength(0);
+      await r.passerRattrapageEmailsAppel(new Date());
+      expect(miseDe(d.id)).toHaveLength(1);
+    });
+
+    async function auQuatrieme(cas: "coordonnees" | "delai" | "client") {
+      const d = await demande(cas);
+      for (let i = 0; i < 3; i++) {
+        await prisma.teamMemberEvent.create({
+          data: {
+            memberId: d.memberId,
+            action: r.ACTION_EMAIL_RATTRAPE,
+            actor: "systeme",
+            details: { demandeId: d.id, gabarit: gabarit(cas) },
+            createdAt: il_y_a(60),
+          },
+        });
+      }
+      return d;
+    }
+
+    it("signalement en échec : aucune trace d'abandon, le passage suivant resignale", async () => {
+      const d = await auQuatrieme("coordonnees");
+      await r.passerRattrapageEmailsAppel(new Date(), prisma, {
+        signaler: () => {
+          throw new Error("panne");
+        },
+      });
+      expect(await traces(d.id, r.ACTION_EMAIL_ABANDONNE)).toHaveLength(0);
+      const vus: string[] = [];
+      await r.passerRattrapageEmailsAppel(new Date(), prisma, {
+        signaler: (e) => void vus.push(e.name),
+      });
+      expect(vus).toContain("EmailAppelNonParti");
+      expect(await traces(d.id, r.ACTION_EMAIL_ABANDONNE)).toHaveLength(1);
+    });
+
+    it("plafond propre aux abandons : les surnuméraires attendent, sans trace, puis sont signalés", async () => {
+      const ds: Awaited<ReturnType<typeof auQuatrieme>>[] = [];
+      for (let i = 0; i < r.ABANDONS_MAX_PAR_PASSAGE + 2; i++) ds.push(await auQuatrieme("delai"));
+      const vus: string[] = [];
+      const signaler = (e: Error) => void vus.push(e.name);
+      await r.passerRattrapageEmailsAppel(new Date(), prisma, { signaler });
+      const tracees = async () =>
+        (await Promise.all(ds.map((d) => traces(d.id, r.ACTION_EMAIL_ABANDONNE)))).filter(
+          (t) => t.length > 0,
+        ).length;
+      expect(await tracees()).toBeGreaterThanOrEqual(r.ABANDONS_MAX_PAR_PASSAGE);
+      await r.passerRattrapageEmailsAppel(new Date(), prisma, { signaler });
+      await r.passerRattrapageEmailsAppel(new Date(), prisma, { signaler });
+      expect(await tracees()).toBe(ds.length);
+      expect(vus.length).toBeGreaterThanOrEqual(ds.length);
+    });
+  });
+
   describe("la décision relit tout dans la transaction (sans s'appuyer sur la lecture préalable)", () => {
     const decide = (cas: "coordonnees" | "delai" | "client", id: string) =>
       r.decider(
