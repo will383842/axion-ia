@@ -11,6 +11,7 @@
 
 import { LIMITE_APPROBATION_MASSE } from "@/server/content-gen/shared/limite-approbation-masse";
 import {
+  CLE_DEROGATION_RESERVES,
   MOTIF_MAX_CARACTERES,
   demanderDerogation,
   resumeDerogation,
@@ -69,6 +70,12 @@ import {
   estErreurRedisIndisponible,
 } from "@/server/content-gen/publication/enfiler-publication";
 import { empreinteDuVerdict, empreinteSortie } from "@/server/content-gen/porte-qualite/empreinte";
+import {
+  ajouterVersion,
+  creerVersion,
+  lireVersions,
+  type ColonnesVersion,
+} from "@/server/content-gen/correction/versions";
 import { requireAdmin } from "./_auth";
 import { MESSAGE_FICHE_DEJA_TRAITEE } from "./review-errors";
 
@@ -1226,6 +1233,150 @@ export async function requestEdits(id: string, comment: string): Promise<Resulta
     return { ok: true };
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "requestEdits" } });
+    throw e;
+  }
+}
+
+const MESSAGE_RESTAURATION_REFUSEE =
+  "Cette version ne peut pas être remise : le texte a changé entre-temps ou la fiche n'est plus à relire. Rechargez la page. Rien n'a été modifié.";
+
+/** Levée DANS la transaction pour annuler l'échange si la ligne a bougé. */
+class RestaurationConcurrente extends Error {}
+
+const nombreOuNull = (v: unknown): number | null => {
+  if (v === null || v === undefined) return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+};
+
+/** Sortie sans le retour du juge ni les marques d'une décision humaine liées à CE texte-là. */
+function sansMarquesDeDecision(sortie: Record<string, unknown>): Record<string, unknown> {
+  const copie = { ...sortie };
+  delete copie.judgeIssues;
+  delete copie[CLE_DEROGATION_RESERVES];
+  delete copie[CLE_FORCAGE_SOUS_SEUIL];
+  return copie;
+}
+
+/**
+ * F135 — « Remettre cette version » : échange le texte actuel du job avec une version précédente.
+ * Le texte actuel devient une version ; l'ancienne revient avec SES notes et SES preuves (fact-check,
+ * barrières, empreinte) : une preuve absente de cette version reste absente, donc la garde de
+ * publication refuse. Les dérogations et le retour du juge sont retirés des deux côtés. Aucune
+ * approbation, aucun enfilage, aucune dépense. Écriture conditionnelle sur `startedAt`,
+ * `qualityImprovementAttempts` et `updatedAt` lus : une ligne qui a bougé = refus, rien n'est écrit.
+ * Le verdict de la porte n'est pas touché : il est recalculé à la publication sur le texte restauré,
+ * et son empreinte ne correspond plus au texte précédent (les forçages le refusent).
+ */
+export async function restaurerVersionPrecedente(
+  id: string,
+  index: number,
+): Promise<ResultatAction> {
+  const session = await requireAdmin();
+  ReviewIdSchema.parse(id);
+  z.number().int().min(0).max(100).parse(index);
+  try {
+    const fiche = await prisma.reviewQueue.findUnique({
+      where: { id },
+      select: { status: true, jobId: true },
+    });
+    if (!fiche) return { ok: false, message: "Fiche introuvable." };
+    if (fiche.status !== "pending") return ficheDejaTraitee();
+    const job = await prisma.contentGenJob.findUnique({
+      where: { id: fiche.jobId },
+      select: {
+        status: true,
+        startedAt: true,
+        updatedAt: true,
+        qualityImprovementAttempts: true,
+        outputJsonRaw: true,
+        qualityScore: true,
+        seoScore: true,
+        readabilityScore: true,
+        plagiarismScore: true,
+        doctrineCheckPassed: true,
+        factCheckScore: true,
+        editorialScore: true,
+      },
+    });
+    if (!job) return { ok: false, message: "Génération introuvable." };
+    if (job.status !== "needs_review" && job.status !== "failed") {
+      return { ok: false, message: MESSAGE_REECRITURE_EN_COURS };
+    }
+    const actuelle = job.outputJsonRaw;
+    if (typeof actuelle !== "object" || actuelle === null || Array.isArray(actuelle)) {
+      return { ok: false, message: MESSAGE_RESTAURATION_REFUSEE };
+    }
+    const versions = lireVersions(actuelle);
+    const choisie = Number.isInteger(index) ? versions[index] : undefined;
+    if (!choisie) {
+      return {
+        ok: false,
+        message: "Cette version n'existe pas (ou plus) : rechargez la page et choisissez-en une.",
+      };
+    }
+    const colonnesActuelles: ColonnesVersion = {
+      qualityScore: nombreOuNull(job.qualityScore),
+      seoScore: nombreOuNull(job.seoScore),
+      readabilityScore: nombreOuNull(job.readabilityScore),
+      plagiarismScore: nombreOuNull(job.plagiarismScore),
+      doctrineCheckPassed: job.doctrineCheckPassed ?? null,
+      factCheckScore: nombreOuNull(job.factCheckScore),
+      editorialScore: nombreOuNull(job.editorialScore),
+    };
+    const maintenant = new Date();
+    const courante = creerVersion(
+      sansMarquesDeDecision(actuelle as Record<string, unknown>),
+      colonnesActuelles,
+      "restauration",
+      maintenant,
+    );
+    const restantes = versions.filter((_, i) => i !== index);
+    const nouvelleSortie = {
+      ...sansMarquesDeDecision(choisie.sortie),
+      versionsPrecedentes: ajouterVersion(restantes, courante),
+    };
+    await prisma.$transaction(async (tx) => {
+      const f = await tx.reviewQueue.updateMany({
+        where: { id, status: "pending" },
+        data: { status: "pending" },
+      });
+      if (f.count === 0) throw new RestaurationConcurrente();
+      const j = await tx.contentGenJob.updateMany({
+        where: {
+          id: fiche.jobId,
+          status: { in: ["needs_review", "failed"] },
+          startedAt: job.startedAt,
+          qualityImprovementAttempts: job.qualityImprovementAttempts,
+          updatedAt: job.updatedAt,
+        },
+        data: {
+          outputJsonRaw: nouvelleSortie as never,
+          qualityScore: choisie.qualityScore ?? null,
+          seoScore: choisie.seoScore ?? null,
+          readabilityScore: choisie.readabilityScore ?? null,
+          plagiarismScore: choisie.plagiarismScore ?? null,
+          doctrineCheckPassed: choisie.doctrineCheckPassed ?? null,
+          factCheckScore: choisie.factCheckScore ?? null,
+          editorialScore: choisie.editorialScore ?? null,
+        },
+      });
+      if (j.count === 0) throw new RestaurationConcurrente();
+    });
+    await logActivity({
+      session,
+      action: "content-gen.review.restaurer-version",
+      targetType: "ReviewQueue",
+      targetId: id,
+      changes: { index, versionDu: choisie.enregistreeLe, jobId: fiche.jobId },
+    });
+    revalidatePath(adminBase());
+    return { ok: true };
+  } catch (e) {
+    if (e instanceof RestaurationConcurrente) {
+      return { ok: false, message: MESSAGE_RESTAURATION_REFUSEE };
+    }
+    signalerUneFois(e, { tags: { area: "content-gen", action: "restaurerVersionPrecedente" } });
     throw e;
   }
 }

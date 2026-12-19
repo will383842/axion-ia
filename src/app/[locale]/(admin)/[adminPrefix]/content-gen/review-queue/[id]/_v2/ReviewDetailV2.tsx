@@ -17,7 +17,9 @@ import {
   promoteToTier1,
   rejectReview,
   requestEdits,
+  restaurerVersionPrecedente,
 } from "@/server/actions/content-gen/review";
+import { lireVersions } from "@/server/content-gen/correction/versions";
 import { analyserReserves } from "@/server/content-gen/fact-check/derogation-reserves";
 import { readContentGenConfigDirect } from "@/server/content-gen/config-store";
 import { seuilMinDepuisReglage } from "@/server/content-gen/quality/reglages-boucle-defauts";
@@ -56,6 +58,25 @@ interface ReviewData {
 
 interface Props {
   review: ReviewData;
+}
+
+/** Texte brut d'un HTML : jamais rendu comme HTML, React l'échappe. Seul le début est envoyé au client. */
+function texteBrutCourt(html: unknown, max = 1200): string {
+  if (typeof html !== "string") return "";
+  const brut = html
+    .replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return brut.length > max ? `${brut.slice(0, max)}…` : brut;
+}
+
+function pointsNonTraites(sortie: unknown): string[] {
+  if (typeof sortie !== "object" || sortie === null) return [];
+  const c = (sortie as Record<string, unknown>).correctionHumaine;
+  if (typeof c !== "object" || c === null) return [];
+  const p = (c as Record<string, unknown>).pointsNonTraites;
+  return Array.isArray(p) ? p.filter((x): x is string => typeof x === "string").slice(0, 20) : [];
 }
 
 function QualityIterationsBadge({ attempts }: { attempts: number }): React.ReactElement {
@@ -150,6 +171,26 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
     const r = await requestEdits(id, String(formData.get("comment") ?? ""));
     return r.ok ? { ok: true, message: SUCCES_DEMANDE_ENVOYEE } : r;
   }
+  async function restaurer(_etat: ResultatAction | null, formData: FormData) {
+    "use server";
+    return restaurerVersionPrecedente(id, Number(formData.get("index")));
+  }
+  // Lues côté serveur ; seul le strict nécessaire part au client (date, notes, titre, début du texte).
+  const versionsAffichees = lireVersions(review.job.outputJsonRaw).map((v, index) => ({
+    index,
+    date: new Date(v.enregistreeLe).toLocaleString("fr-FR", { timeZone: "Europe/Paris" }),
+    note: v.qualityScore,
+    titre: typeof v.sortie.title === "string" ? v.sortie.title : "",
+    extrait: texteBrutCourt(v.sortie.bodyHtml),
+  }));
+  const nonTraites = pointsNonTraites(review.job.outputJsonRaw);
+  const sortieSansVersions: Record<string, unknown> =
+    typeof review.job.outputJsonRaw === "object" &&
+    review.job.outputJsonRaw !== null &&
+    !Array.isArray(review.job.outputJsonRaw)
+      ? { ...(review.job.outputJsonRaw as Record<string, unknown>) }
+      : {};
+  delete sortieSansVersions.versionsPrecedentes;
   async function submitFeedback(formData: FormData) {
     "use server";
     if (!articleId) return;
@@ -198,11 +239,52 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
         )}
       </AdminCard>
 
+      {nonTraites.length > 0 ? (
+        <AdminCard className="mb-[var(--space-admin-5)]">
+          <h2 className="admin-h2">Points non traités</h2>
+          <p className="admin-meta-block">
+            La correction n&apos;a pas pu faire ces demandes : à faire à la main ou à redemander.
+          </p>
+          <ul className="list-disc pl-5">
+            {nonTraites.map((p, i) => (
+              <li key={i}>{p}</li>
+            ))}
+          </ul>
+        </AdminCard>
+      ) : null}
+
+      {versionsAffichees.length > 0 ? (
+        <AdminCard className="mb-[var(--space-admin-5)]">
+          <h2 className="admin-h2">Version d&apos;avant</h2>
+          <p className="admin-meta-block">
+            Le texte d&apos;avant la dernière modification est gardé. Le remettre échange les deux :
+            rien n&apos;est publié, la fiche reste à relire.
+          </p>
+          {versionsAffichees.map((v) => (
+            <details key={v.index} className="mb-[var(--space-admin-3)]">
+              <summary className="cursor-pointer font-bold">
+                {`Version du ${v.date} · note ${v.note ?? "—"}/100`}
+              </summary>
+              {v.titre ? <p className="admin-meta-block">{v.titre}</p> : null}
+              <p className="admin-meta-block whitespace-pre-wrap">{v.extrait}</p>
+              {estEnAttente ? (
+                <FormulaireAvecRefus action={restaurer}>
+                  <input type="hidden" name="index" value={v.index} />
+                  <SubmitButton className="admin-button" pendingLabel="Remise en cours…">
+                    Remettre cette version
+                  </SubmitButton>
+                </FormulaireAvecRefus>
+              ) : null}
+            </details>
+          ))}
+        </AdminCard>
+      ) : null}
+
       <AdminCard className="mb-[var(--space-admin-5)]">
         <details>
           <summary className="cursor-pointer font-bold">Données techniques (JSON — avancé)</summary>
           <pre className="mt-[var(--space-admin-3)] max-h-[300px] overflow-auto text-[length:var(--text-admin-xs)] whitespace-pre-wrap">
-            {JSON.stringify(review.job.outputJsonRaw ?? {}, null, 2)}
+            {JSON.stringify(sortieSansVersions, null, 2)}
           </pre>
         </details>
       </AdminCard>
