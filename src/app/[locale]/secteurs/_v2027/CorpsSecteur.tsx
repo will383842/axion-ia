@@ -8,8 +8,8 @@ import Link from "next/link";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { BRAS_DROIT_IA } from "@/content/bras-droit-ia";
-import { REGLE_REMBOURSEMENT, SEUIL_REMBOURSEMENT_EUR } from "@/content/journee-ia-commun";
-import { JOURNEE_IA_TIER, formatAmount, formatTierPrice } from "@/content/pricing";
+import { REGLE_REMBOURSEMENT, seuilEcrit } from "@/content/journee-ia-commun";
+import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 
 import {
   AppelNuit,
@@ -59,7 +59,7 @@ export function CorpsSecteur2027({ slug }: { slug: string }) {
   const autres = SECTEURS_2027.filter((x) => x.slug !== s.slug);
   const titres = TITRES_FICHE[s.slug];
   const [artMots, motsAccent] = VOCABULAIRE[s.slug] ?? ["de votre ", "métier"];
-  const seuil = insecable(`${formatAmount(SEUIL_REMBOURSEMENT_EUR, "fr", { compact: true })} HT`);
+  const seuil = insecable(`${seuilEcrit()} HT`);
   const prix = insecable(formatTierPrice(JOURNEE_IA_TIER));
   return (
     <CadrePage2027 cle="secteur">

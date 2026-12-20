@@ -1,7 +1,7 @@
 /**
- * Barre d'appel collée au bas de l'écran au téléphone (maquettes 24-faq et 26-aiact), sans JavaScript : `position: sticky`
- * en fin de contenu (règle CSS), elle accompagne le défilement et se range au-dessus du pied de page. Cachée dès 768 px.
- * Écart connu : la maquette la fait apparaître après 60 % de la hauteur d'écran défilée.
+ * Barre d'appel fixe au téléphone (maquettes 24-faq : hub, thématique, fiche), sans JavaScript : elle apparaît après 60 %
+ * de la hauteur d'écran défilée et se retire devant le pied de page, pilotée par `animation-timeline: scroll()` (règle CSS).
+ * Repli sans cette règle : `position: sticky` en fin de contenu. Cachée dès 768 px.
  */
 import Link from "next/link";
 

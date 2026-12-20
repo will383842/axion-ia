@@ -41,10 +41,10 @@ export const HUB = {
   sujets: { accent: "sujet", avant: "Choisissez votre ", apres: "" },
   demarrer: { avant: "Trois questions pour ", accent: "démarrer" },
   toutes: { avant: "Toutes les ", accent: "questions" },
-  /** Texte de carte propre au hub (le seul prix public est celui de la Journée IA ; jeton résolu depuis `pricing.ts`). */
+  /** Texte de carte propre au hub (la Journée IA est la seule offre au prix affiché ; jeton résolu depuis `pricing.ts`). */
   departTexte: {
     "tarifs-publics-transparents":
-      "Sur devis, prestation par prestation. Seul prix public : la Journée IA, {journee-ia}.",
+      "Sur devis, prestation par prestation. Seule la Journée IA a un prix affiché : {journee-ia}.",
   } as Record<string, string>,
   /** Les trois questions de départ (identifiants du corpus). */
   depart: ["comment-commencer", "tarifs-publics-transparents", "securite-donnees-ia"],

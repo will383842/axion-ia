@@ -216,7 +216,7 @@ export function CorpsHub2027() {
           {THEMES.map((t, i) => {
             const qs = questionsDuTheme(t.slug);
             return (
-              <details key={t.slug} open={i === 0 || undefined}>
+              <details key={t.slug} {...(i === 0 ? { "data-m": "" } : {})}>
                 <summary>
                   <span
                     className={`fq-pt fq-t-${TEINTE_THEME[t.slug] ?? "sable"}`}

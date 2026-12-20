@@ -11,6 +11,7 @@ import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 
+import { BarreAppel } from "./BarreAppel";
 import { AppelFinal, Feuille, Fleche, LienFleche, adresse } from "./commun";
 import { DATE_MAJ_ISO, DATE_MAJ_LISIBLE, TEINTE_THEME } from "./contenu-2027";
 import { THEMES, questionsDuTheme, resumeReponse, themeParSlug } from "./donnees-2027";
@@ -146,6 +147,7 @@ export function CorpsThematique2027({ slug }: { slug: string }) {
       </Section>
 
       <AppelFinal depuis={`faq-${slug}-fin`} />
+      <BarreAppel depuis="faq-pouce" />
     </CadrePage2027>
   );
 }
