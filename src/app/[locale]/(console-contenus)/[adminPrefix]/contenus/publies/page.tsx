@@ -1,8 +1,7 @@
 // Page « Publiés » (lot L6) : articles en ligne, vues, filtre par famille, pagination.
 // Server Component, lecture seule : filtre et page viennent de l'adresse.
-import { Cadre } from "@/features/console-contenus/Cadre";
-import { LIBELLE_FAMILLE } from "@/features/console-contenus/famille";
-import { lienConsole } from "@/features/console-contenus/liens";
+import { Cadre } from "@/features/console-contenus/contrat-serveur";
+import { LIBELLE_FAMILLE, lienConsole } from "@/features/console-contenus/contrat";
 import { Tableau } from "@/features/console-contenus/publies/Tableau";
 import {
   FILTRES_PUBLIES,
@@ -44,17 +43,25 @@ export default async function PagePublies({
     <Cadre adminPrefix={adminPrefix} actif="publies">
       <h1>Publiés</h1>
 
-      <section aria-label="Chiffres" className="cc-tuiles">
-        <div className="cc-tuile cc-t3">
-          <span className="cc-n">{NOMBRE.format(d.enLigne)}</span>
-          <span className="cc-l">Articles en ligne</span>
-          <span className="cc-a">dont {NOMBRE.format(d.cetteSemaine)} cette semaine</span>
-        </div>
-        <div className="cc-tuile cc-t2">
-          <span className="cc-n">{NOMBRE.format(d.vues)}</span>
-          <span className="cc-l">Vues</span>
-        </div>
-      </section>
+      {d.indisponible ? (
+        <p role="alert" className="cc-info">
+          Lecture impossible pour le moment. Réessayez dans quelques minutes.
+        </p>
+      ) : null}
+
+      {d.indisponible ? null : (
+        <section aria-label="Chiffres" className="cc-tuiles">
+          <div className="cc-tuile cc-t3">
+            <span className="cc-n">{NOMBRE.format(d.enLigne)}</span>
+            <span className="cc-l">Articles en ligne</span>
+            <span className="cc-a">dont {NOMBRE.format(d.cetteSemaine)} cette semaine</span>
+          </div>
+          <div className="cc-tuile cc-t2">
+            <span className="cc-n">{NOMBRE.format(d.vues)}</span>
+            <span className="cc-l">Vues</span>
+          </div>
+        </section>
+      )}
 
       <nav aria-label="Filtrer par type" className="cc-pub-filtres">
         {FILTRES_PUBLIES.map((f) => (
@@ -69,7 +76,8 @@ export default async function PagePublies({
         ))}
       </nav>
 
-      <Tableau adminPrefix={adminPrefix} lignes={d.lignes} />
+      {d.indisponible ? null : <Tableau adminPrefix={adminPrefix} lignes={d.lignes} />}
+      {d.limite ? <p className="cc-info">Résultats limités aux 1 000 plus récents.</p> : null}
 
       {d.pages > 1 ? (
         <nav aria-label="Pagination" className="cc-pub-pages">

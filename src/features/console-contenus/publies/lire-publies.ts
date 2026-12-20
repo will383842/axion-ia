@@ -7,9 +7,9 @@
 // fournit (ni `pilotage-lecture-mensuelle.ts`, qui n'écrit que, ni `src/server/editorial/`).
 // Pas d'encart, donc, et aucune requête inventée.
 
+import "server-only";
 import { prisma } from "@/lib/prisma";
-import { dayKeyInParis } from "@/lib/calendar-grid";
-import { familleDe, type Famille } from "../famille";
+import { aujourdhuiParis, debutSemaineLundi, familleDe, type Famille } from "../contrat";
 
 export const LIGNES_PAR_PAGE = 50;
 /** Fenêtre lue quand un filtre de famille est actif (la famille se calcule hors base). */
@@ -40,6 +40,10 @@ export interface DonneesPublies {
   readonly page: number;
   readonly pages: number;
   readonly lignes: ReadonlyArray<LignePubliee>;
+  /** La lecture a échoué : la page le dit, elle n'affiche pas « 0 article ». */
+  readonly indisponible: boolean;
+  /** Filtre de famille actif et fenêtre de 1 000 articles pleine : la liste peut être incomplète. */
+  readonly limite: boolean;
 }
 
 /** `?filtre=` inconnu ou absent → « tout ». */
@@ -56,16 +60,7 @@ export function lirePage(brut: string | string[] | undefined): number {
   return n >= 1 ? n : 1;
 }
 
-/** Lundi de la semaine de Paris contenant `maintenant`, « AAAA-MM-JJ ». */
-export function lundiDeParis(maintenant: Date): string {
-  const jour = dayKeyInParis(maintenant);
-  const d = new Date(`${jour}T12:00:00.000Z`);
-  const decalage = (d.getUTCDay() + 6) % 7; // lundi = 0
-  d.setUTCDate(d.getUTCDate() - decalage);
-  return d.toISOString().slice(0, 10);
-}
-
-const ZERO = (page: number): DonneesPublies => ({
+const INDISPONIBLE = (page: number): DonneesPublies => ({
   enLigne: 0,
   cetteSemaine: 0,
   vues: 0,
@@ -73,6 +68,8 @@ const ZERO = (page: number): DonneesPublies => ({
   page,
   pages: 1,
   lignes: [],
+  indisponible: true,
+  limite: false,
 });
 
 interface ArticleBrut {
@@ -134,7 +131,9 @@ export async function lirePublies(
   maintenant: Date,
 ): Promise<DonneesPublies> {
   const where = { status: "published" as const, publishedAt: { not: null } };
-  const lundi = lundiDeParis(maintenant);
+  // « Dont N cette semaine » : articles publiés (statut `published`) depuis le lundi de Paris,
+  // la même base que « Publiés cette semaine » de l'accueil.
+  const lundi = debutSemaineLundi(aujourdhuiParis(maintenant));
   const debutLarge = new Date(`${lundi}T00:00:00.000Z`);
   debutLarge.setUTCDate(debutLarge.getUTCDate() - 1);
 
@@ -149,7 +148,7 @@ export async function lirePublies(
       }),
     ]);
     const cetteSemaine = recents.filter(
-      (a) => a.publishedAt && dayKeyInParis(a.publishedAt) >= lundi,
+      (a) => a.publishedAt && aujourdhuiParis(a.publishedAt) >= lundi,
     ).length;
     const vues = somme._sum.viewsCount ?? 0;
 
@@ -171,6 +170,8 @@ export async function lirePublies(
         page,
         pages,
         lignes: await enLignes(articles),
+        indisponible: false,
+        limite: false,
       };
     }
 
@@ -191,8 +192,10 @@ export async function lirePublies(
       page,
       pages,
       lignes: filtrees.slice((page - 1) * LIGNES_PAR_PAGE, page * LIGNES_PAR_PAGE),
+      indisponible: false,
+      limite: articles.length >= FENETRE_FILTRE,
     };
   } catch {
-    return ZERO(1);
+    return INDISPONIBLE(1);
   }
 }
