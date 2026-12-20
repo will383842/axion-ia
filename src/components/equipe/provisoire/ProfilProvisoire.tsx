@@ -10,6 +10,7 @@ import { AvatarInitiales } from "@/components/equipe/AvatarInitiales";
 import { Container } from "@/components/layout/Container";
 import { Link } from "@/i18n/navigation";
 import { Cta } from "@/components/marketing/Cta";
+import { BlocAxionProvisoire } from "./BlocAxionProvisoire";
 import type { GabaritProvisoire } from "@/features/apporteurs-reseau/page-provisoire-regles";
 
 export function ProfilProvisoire({
@@ -17,11 +18,14 @@ export function ProfilProvisoire({
   prenom,
   initiales,
   gabarit,
+  contactPage = true,
 }: {
   slug: string;
   prenom: string;
   initiales: string;
   gabarit: GabaritProvisoire;
+  /** `equipe.contact_page` : éteinte, la sous-page répond 404, donc aucun bouton. */
+  contactPage?: boolean;
 }) {
   return (
     <Container className="max-w-2xl py-10 sm:py-14">
@@ -52,11 +56,14 @@ export function ProfilProvisoire({
           </li>
         ))}
       </ul>
-      <p className="mt-10">
-        <Cta href={`/equipe/${slug}/contact`} size="lg">
-          Écrire à {prenom}
-        </Cta>
-      </p>
+      <BlocAxionProvisoire />
+      {contactPage ? (
+        <p className="mt-10">
+          <Cta href={`/equipe/${slug}/contact`} size="lg" variant="terracotta">
+            Écrire à {prenom}
+          </Cta>
+        </p>
+      ) : null}
     </Container>
   );
 }

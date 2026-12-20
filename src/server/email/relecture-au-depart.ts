@@ -24,10 +24,13 @@
 
 import { demandeTerminee } from "@/lib/equipe/demande-terminee";
 import {
-  aUnPreavis,
   aUnRetrait,
   eligibiliteInvitationPage,
 } from "@/features/apporteurs-reseau/page-equipe-eligibilite";
+import {
+  receptionAppelEnService,
+  offreDejaPosee,
+} from "@/server/equipe/demandes/reception-en-service";
 import { motifRetenueRelanceInvitation } from "@/features/commercial-application/relance-invitation-etat";
 import { GABARIT_RELANCE_INVITATION } from "@/lib/commercial-application/relance-invitation";
 import {
@@ -48,7 +51,7 @@ import {
   motifRetenueAppel,
   type LigneRegleAppel,
 } from "@/server/email/motif-retenue-appel";
-import { CLES_EQUIPE, interrupteurEquipeActif, lireValeur } from "@/server/equipe/interrupteurs";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { CLE_CODE_SIGNATURE } from "@/server/email/code-en-file";
 import { CLE_DEPART_RELANCE, reponsesFormateurs } from "@/server/relances/reponses-formateurs";
 import {
@@ -736,11 +739,24 @@ async function adresseOpposee(job: JobAuDepart): Promise<boolean> {
 }
 
 /**
- * Communs à A1 → A9 : interrupteur `equipe.garde_demandes` allumé, apporteur non opposé, apporteur actif
- * (contrat signé, ni résilié ni effacé, ni retrait ni préavis). Rend le motif, ou `null`.
+ * Réception « appel » hors service (`receptionAppelEnService` : `equipe.garde_demandes` ET `equipe.appel_reception`).
+ * Elle ne retient que si AUCUNE offre n'est posée : une offre déjà posée garde ses e-mails si l'un des deux
+ * interrupteurs est éteint ensuite. Une lecture qui échoue lève (réessai), jamais un arrêt silencieux.
+ */
+async function motifReceptionHorsService(demandeId: string): Promise<string | null> {
+  if (await receptionAppelEnService(prisma as never)) return null;
+  const d = await demandeAppel(demandeId);
+  if (d !== null && offreDejaPosee(d)) return null;
+  return "interrupteur « equipe.garde_demandes » ou « equipe.appel_reception » éteint, aucune offre posée";
+}
+
+/**
+ * Communs à A1 → A9 : réception « appel » en service (ou offre déjà posée), apporteur non opposé, apporteur actif
+ * (contrat signé, ni résilié ni effacé, ni retrait). Rend le motif, ou `null`.
  */
 async function motifCommunAppelApporteur(
   job: JobAuDepart,
+  demandeId: string,
   /** A9 seulement : l'annonce d'un fait acquis ne dépend pas de l'interrupteur ; tous les autres contrôles restent. */
   sansInterrupteur = false,
 ): Promise<string | null> {
@@ -748,19 +764,20 @@ async function motifCommunAppelApporteur(
     chargeInconnue(job, "apporteur absent");
   }
   if (!sansInterrupteur) {
-    const reglage = await prisma.siteSetting.findUnique({
-      where: { key: CLES_EQUIPE.gardeDemandes },
-      select: { value: true },
-    });
-    if (reglage === null || !lireValeur(reglage.value).actif) {
-      return "interrupteur « equipe.garde_demandes » éteint";
-    }
+    const horsService = await motifReceptionHorsService(demandeId);
+    if (horsService !== null) return horsService;
   }
   if (await adresseOpposee(job)) return "l'apporteur s'est opposé aux e-mails";
   return motifApporteurInactif(job.entityId);
 }
 
-/** Apporteur actif : contrat signé, ni résilié ni effacé, ni retrait ni préavis. Rend le motif, ou `null`. */
+/**
+ * Apporteur actif : contrat signé, ni résilié ni effacé, ni retrait. Rend le motif, ou `null`.
+ * Le PRÉAVIS de résiliation ne retient PAS un e-mail d'appel : l'avenant d'appel continue de s'appliquer pendant le
+ * préavis (article 15.5 de l'avenant) et une offre peut être posée ; la fin effective du contrat (`resilieAt`,
+ * `statut`) retient toujours. Cette fonction ne sert qu'aux e-mails d'appel : le motif « préavis » reste en vigueur
+ * pour tous les autres e-mails, qui ne passent pas ici.
+ */
 async function motifApporteurInactif(apporteurId: string): Promise<string | null> {
   const a = await prisma.apporteurReseau.findUnique({
     where: { id: apporteurId },
@@ -770,7 +787,6 @@ async function motifApporteurInactif(apporteurId: string): Promise<string | null
     return "l'apporteur n'est plus actif";
   }
   if (await aUnRetrait(apporteurId)) return "l'apporteur n'est plus actif (retrait)";
-  if (await aUnPreavis(apporteurId)) return "l'apporteur n'est plus actif (préavis)";
   return null;
 }
 
@@ -825,7 +841,11 @@ function lecteurApporteurAppel(
 ): LecteurAuDepart {
   return async (job) => {
     const { demandeId, limiteAt } = chargeAppel(job);
-    const commun = await motifCommunAppelApporteur(job, options.sansInterrupteur === true);
+    const commun = await motifCommunAppelApporteur(
+      job,
+      demandeId,
+      options.sansInterrupteur === true,
+    );
     if (commun !== null) return commun;
     const d = await demandeAppel(demandeId);
     if (d === null) return "la demande n'existe plus";
@@ -853,13 +873,8 @@ const relireQuestionDeclaration: LecteurAuDepart = async (job) => {
  */
 const relireClientEssai: LecteurAuDepart = async (job) => {
   const { demandeId, limiteAt } = chargeAppel(job);
-  const reglage = await prisma.siteSetting.findUnique({
-    where: { key: CLES_EQUIPE.gardeDemandes },
-    select: { value: true },
-  });
-  if (reglage === null || !lireValeur(reglage.value).actif) {
-    return "interrupteur « equipe.garde_demandes » éteint";
-  }
+  const horsService = await motifReceptionHorsService(demandeId);
+  if (horsService !== null) return horsService;
   if (await adresseOpposee(job)) return "le client s'est opposé aux sollicitations";
   const d = await demandeAppel(demandeId);
   if (d === null) return "la demande n'existe plus";
@@ -871,8 +886,8 @@ const relireClientEssai: LecteurAuDepart = async (job) => {
 /**
  * Annonce d'une demande reçue par la page d'un collaborateur et rappel de garde : retenus si Axion-IA.com a repris la
  * demande entre la mise en file et l'envoi (réessai, e-mail garé). Une charge sans identifiant de demande part comme avant.
- * `annonce` : l'annonce qui est PRÉVUE pour partir après la reprise (sans régime, ou « informé sans boutons »)
- * n'est jamais retenue ; seule l'offre de garde (`gardeJusqu`) l'est.
+ * `annonce` : l'annonce PRÉVUE pour partir après la reprise (sans régime, ou « informé sans boutons ») n'est jamais
+ * retenue ; l'offre de garde (`gardeJusqu`) et l'annonce « coordonnées dans votre espace » le sont.
  */
 function lecteurReprise(options: { annonce: boolean }): LecteurAuDepart {
   return async (job) => {

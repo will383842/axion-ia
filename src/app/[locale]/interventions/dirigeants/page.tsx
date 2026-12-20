@@ -54,8 +54,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         : "Executive sessions · strategic 1-on-1 · Axion-IA.com",
     description:
       loc === "fr"
-        ? "Une journée 1-to-1 dédiée au dirigeant : Vision IA stratégique — panorama de votre secteur, leviers hiérarchisés, note de cadrage sous 7 jours. Pour un seul dirigeant, pas un comité."
-        : "A 1-on-1 day dedicated to the executive: strategic AI vision — sector landscape, prioritised levers, framing note within 7 days. For one executive, not a committee.",
+        ? "Une journée 1-to-1 dédiée au dirigeant : Vision IA stratégique — panorama de votre secteur, leviers hiérarchisés, note de cadrage. Pour un seul dirigeant, pas un comité."
+        : "A 1-on-1 day dedicated to the executive: strategic AI vision — sector landscape, prioritised levers, framing note. For one executive, not a committee.",
     alternates: { fr: "/interventions/dirigeants", en: "/interventions/executives" },
   });
   // V2-08 : une seule page de référence pour le coaching individuel.
@@ -163,8 +163,8 @@ export default async function DirigeantsFamilyPage({ params }: Props) {
             {/* Bandeau ROI 3 chips — value-prop immédiate au-dessus du fold. */}
             <ul className="mt-6 flex flex-wrap gap-2">
               {(isFr
-                ? ["1-to-1 strict (vous seul·e)", "Confidentialité totale", "Rapport sous 7 jours"]
-                : ["Strict 1-on-1 (just you)", "Total confidentiality", "Report within 7 days"]
+                ? ["1-to-1 strict (vous seul·e)", "Confidentialité totale", "Rapport écrit"]
+                : ["Strict 1-on-1 (just you)", "Total confidentiality", "Written report"]
               ).map((chip) => (
                 <li
                   key={chip}
@@ -292,7 +292,7 @@ export default async function DirigeantsFamilyPage({ params }: Props) {
                       id: "repars",
                       question: "Qu'est-ce que je repars avec ?",
                       answer:
-                        "Après un coaching IA dirigeant, vous repartez avec une vision claire dès le soir même, puis, sous 7 jours, avec la note de cadrage stratégique : le panorama IA de votre secteur, sourcé, et vos 5 à 10 leviers hiérarchisés par impact et urgence. Le tout est remis par écrit, pour pouvoir le relire.",
+                        "Après un coaching IA dirigeant, vous repartez avec une vision claire dès le soir même, puis avec la note de cadrage stratégique : le panorama IA de votre secteur, sourcé, et vos 5 à 10 leviers hiérarchisés par impact et urgence. Le tout est remis par écrit, pour pouvoir le relire.",
                     },
                     ...faqItems(["ref-coaching-vs-formation"]).map(({ id, question, answer }) => ({
                       id,

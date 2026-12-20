@@ -73,7 +73,8 @@ async function collab(): Promise<unknown> {
       signeParApporteurAt: new Date(maintenant.getTime() - 20 * JOUR),
       signeParSocieteAt: new Date(maintenant.getTime() - 19 * JOUR),
       signatureApporteur: { version: "2.8", nom: `Test ${court}` },
-      contratSigneSha256: "0".repeat(64),
+      // `sansEmpreinte` : fiche sans contrat archivé, pour voir un refus de proposition à l'écran.
+      contratSigneSha256: a["sansEmpreinte"] === true ? null : "0".repeat(64),
     },
     select: { id: true, versionLien: true },
   });
@@ -242,7 +243,33 @@ async function depasser(): Promise<unknown> {
   return { n: n.count };
 }
 
+/** Ce que l'attribution a écrit (comptes seulement, aucune donnée de contact) : pour la comparer à l'écran. */
+async function attributionEtat(): Promise<unknown> {
+  const demandeId = String(a["demandeId"]);
+  const apporteurId = String(a["apporteurId"]);
+  const siren = String(a["siren"]);
+  const d = await prisma.teamMemberDemande.findUnique({
+    where: { id: demandeId },
+    select: { presentationId: true },
+  });
+  return {
+    affectations: await prisma.apporteurAffectationForcee.count({ where: { demandeId } }),
+    presentations: await prisma.presentationEntreprise.count({ where: { apporteurId, siren } }),
+    presentationsToutes: await prisma.presentationEntreprise.count({ where: { siren } }),
+    demandeLiee: d?.presentationId != null,
+  };
+}
+
+/** Nombre de commissions d'un apporteur (aucune donnée de montant lue). */
+async function commissions(): Promise<unknown> {
+  return {
+    n: await prisma.commissionApporteur.count({ where: { apporteurId: String(a["apporteurId"]) } }),
+  };
+}
+
 const table: Record<string, () => Promise<unknown> | unknown> = {
+  commissions,
+  attribution_etat: attributionEtat,
   collab,
   interr,
   interr_lire: interrLire,

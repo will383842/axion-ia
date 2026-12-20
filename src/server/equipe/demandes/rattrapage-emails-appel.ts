@@ -21,8 +21,8 @@
  *    processus qui meurt au milieu consomme un essai, il n'en envoie pas deux. La mise en file, elle, vient après.
  *  - Avant toute mise en file, la règle de retenue partagée avec le worker d'e-mails (`motifRetenueAppel`) est appliquée
  *    à la ligne : on ne remet pas en file un e-mail que le worker clorait « annulé ».
- *  - Interrupteur `equipe.garde_demandes` éteint : aucun rattrapage (comme le worker, qui retiendrait l'envoi). Même
- *    chose si `equipe.appel_reception` est éteint : les envois du régime appel suivent tous cet interrupteur.
+ *  - Réception hors service (`equipe.garde_demandes` ou `equipe.appel_reception` éteint) : seules les demandes qui portent
+ *    une offre réellement posée sont rattrapées (règle `emissionAppelPermise`, la même que celle des envois).
  *  - Coût borné par ce qui reste à faire : les candidats sont lus par pages de `LOT` (le plus récent d'abord, jusqu'à
  *    `PAGES_MAX` pages par gabarit, fenêtre de 2 jours) ; pour chaque page, le journal et la corbeille sont lus EN UN
  *    SEUL LOT pour tous les identifiants, et seules les demandes dont l'e-mail est absent ouvrent une transaction. Un
@@ -64,7 +64,7 @@ import {
   jobIdDelaiFini,
   jobIdOffre,
 } from "@/server/equipe/demandes/emetteurs-appel";
-import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
+import { offreDejaPosee, receptionAppelEnService } from "./reception-en-service";
 
 export const ACTION_EMAIL_RATTRAPE = "demande.email_rattrape";
 /** Colonne `action` : VARCHAR(40). */
@@ -482,9 +482,9 @@ export async function passerRattrapageEmailsAppel(
     echecs: [],
     interrompu: false,
   };
-  if (!(await interrupteurEquipeActif(CLES_EQUIPE.gardeDemandes))) return res;
-  // Même interrupteur que les envois eux-mêmes (`equipe.appel_reception`) : éteint, aucun courrier n'est remis en file.
-  if (!(await interrupteurEquipeActif(CLES_EQUIPE.appelReception))) return res;
+  // Même règle que les envois (`emissionAppelPermise`) : réception en service (deux interrupteurs) OU offre déjà posée
+  // sur la demande. Réception éteinte, seules les demandes qui portent une offre sont rattrapées.
+  const enService = await receptionAppelEnService(db as never);
 
   const horloge = options.horloge ?? Date.now;
   const debut = horloge();
@@ -501,7 +501,12 @@ export async function passerRattrapageEmailsAppel(
         res.interrompu = true;
         return res;
       }
-      let candidates: { id: string; siren: string | null }[];
+      let candidates: {
+        id: string;
+        siren: string | null;
+        appelEtat: string | null;
+        gardeJusquAt: Date | null;
+      }[];
       let presentes: Set<string>;
       try {
         candidates = await db.teamMemberDemande.findMany({
@@ -513,7 +518,7 @@ export async function passerRattrapageEmailsAppel(
               gte: new Date(maintenant.getTime() - FENETRE_MS),
             },
           },
-          select: { id: true, siren: true },
+          select: { id: true, siren: true, appelEtat: true, gardeJusquAt: true },
           orderBy: [{ [cible.colonne]: "desc" }, { id: "desc" }],
           take: taille,
           ...(curseur ? { cursor: { id: curseur }, skip: 1 } : {}),
@@ -530,6 +535,7 @@ export async function passerRattrapageEmailsAppel(
       }
       for (const pre of candidates) {
         if (presentes.has(pre.id)) continue; // en bonne santé : aucune transaction
+        if (!enService && !offreDejaPosee(pre)) continue; // pas d'offre posée, réception éteinte : rien ne part
         if (tropLong()) {
           res.interrompu = true;
           return res;

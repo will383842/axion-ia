@@ -20,7 +20,7 @@ import { adminPath } from "@/lib/admin-path";
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { SITE_URL } from "@/lib/site-url";
-import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
+import { emissionAppelPermise, receptionAppelEnService } from "./reception-en-service";
 
 import {
   emettreCoordonnees,
@@ -37,10 +37,18 @@ const JOUR_MS = 86_400_000;
 /** Client de la transaction (ou le client global) pour lire l'interrupteur et poser la réservation. */
 type Db = Pick<typeof prisma, "teamMemberDemande">;
 
-/** Vrai seulement si l'interrupteur est allumé : clé absente, mal formée ou illisible = éteint. Ne lève jamais. */
-export async function messagesAppelAllumes(db: unknown = prisma): Promise<boolean> {
+/**
+ * Règle partagée (`emissionAppelPermise`) : réception en service OU offre réellement posée sur la demande. Sans
+ * `demandeId` (page de l'apporteur, pas de demande en main), seule la réception en service compte. Illisible = refusé.
+ * Ne lève jamais.
+ */
+export async function messagesAppelAllumes(
+  db: unknown = prisma,
+  demandeId?: string,
+): Promise<boolean> {
   try {
-    return await interrupteurEquipeActif(CLES_EQUIPE.appelReception, db as never);
+    if (demandeId === undefined) return await receptionAppelEnService(db as never);
+    return await emissionAppelPermise(db as never, demandeId);
   } catch {
     return false;
   }
@@ -188,7 +196,7 @@ export async function reserverMessageClient(
   demandeId: string,
   maintenant: Date,
 ): Promise<boolean> {
-  if (!(await messagesAppelAllumes(tx))) return false;
+  if (!(await messagesAppelAllumes(tx, demandeId))) return false;
   const r = await tx.teamMemberDemande.updateMany({
     where: { id: demandeId, regime: REGIME_APPEL, c2DemandeAt: null, c2EnvoyeAt: null },
     data: { c2DemandeAt: maintenant },
@@ -217,7 +225,7 @@ export interface ApresPrise {
 
 /** Prise réussie : e-mail des coordonnées à l'apporteur, puis information interne. */
 export async function apresPrise(e: ApresPrise): Promise<void> {
-  if (!(await messagesAppelAllumes())) return;
+  if (!(await messagesAppelAllumes(prisma, e.demandeId))) return;
   await sansErreur(() => emettreCoordonnees(e.demandeId));
   await informer(`appel-info-prise-${e.demandeId}`, "appel-info-prise", async () =>
     texteInfoPrise({
@@ -242,7 +250,7 @@ export interface ApresEssai {
 
 /** Essai noté : rappel à l'apporteur, information interne. Le message au client ne part jamais ici. */
 export async function apresEssai(e: ApresEssai): Promise<void> {
-  if (!(await messagesAppelAllumes())) return;
+  if (!(await messagesAppelAllumes(prisma, e.demandeId))) return;
   await sansErreur(() => emettreRappeler(e.demandeId, e.numero));
   await informer(`appel-info-essai-${e.demandeId}-${e.numero}`, "appel-info-essai", async () =>
     texteInfoEssai({
@@ -289,7 +297,7 @@ export async function apresReservationTardive(e: {
   presentationId: string;
   contactAt: Date;
 }): Promise<void> {
-  if (!(await messagesAppelAllumes())) return;
+  if (!(await messagesAppelAllumes(prisma, e.demandeId))) return;
   await sansErreur(async () => {
     const fin = await finDeReservation(e.presentationId);
     if (fin) await emettreReservee(e.demandeId, fin, e.contactAt);
@@ -298,7 +306,7 @@ export async function apresReservationTardive(e: {
 
 /** Contact noté : e-mail « réservée » si le client est réservé, puis information interne. */
 export async function apresContact(e: ApresContact): Promise<void> {
-  if (!(await messagesAppelAllumes())) return;
+  if (!(await messagesAppelAllumes(prisma, e.demandeId))) return;
   if (e.presentationId) {
     const presentationId = e.presentationId;
     await sansErreur(async () => {
@@ -323,6 +331,6 @@ export async function apresContact(e: ApresContact): Promise<void> {
  * `appelEtat = 'echue'`, relus en base : aucun e-mail pour une ligne qui n'est pas dans cet état.
  */
 export async function apresReprise(demandeId: string): Promise<void> {
-  if (!(await messagesAppelAllumes())) return;
+  if (!(await messagesAppelAllumes(prisma, demandeId))) return;
   await sansErreur(() => emettreDelaiFini(demandeId));
 }

@@ -25,7 +25,7 @@ export function ActionsFiche({
   /** Fond sous les boutons : choisit les variantes et l'anneau de focus (jamais le bleu de `Button`). */
   fond?: "clair" | "fonce" | "terracotta";
   /** Collaborateur du réseau : quand la page de contact de la personne existe, le bouton plein y mène. */
-  contact?: { href: string; libelle: string };
+  contact?: { href: string; libelle: string; photo?: boolean };
   /** Classes ajoutées à chaque bouton (la barre collante exige 48 px de haut au moins). */
   classeBouton?: string;
   /** Boutons pilules de la maquette v4 (`.btn .b1` / `.btn .b2`, fiches v2 seulement). */
@@ -41,6 +41,53 @@ export function ActionsFiche({
   const classes = classeBouton ? `${anneau} ${classeBouton}` : anneau;
   const { actions, bouton, boutonSecondaire } = contenu.appelFinal;
   const suivi = (suffixe: string) => `equipe-${fiche.slug}-${emplacement}-${suffixe}`;
+  if ((contenu.v2 || fiche.categorie === "apporteur") && !fiche.estDirigeantPrincipal) {
+    // Collaborateur du réseau (fiche v2) : l'entreprise n'écrit qu'à lui. Un seul bouton, vers le formulaire de sa page
+    // (qui alimente aussi Axion-IA.com en coulisses) ; ni réservation de visio, ni lien vers `/contact` ou `/appel`.
+    // Page de contact éteinte (`contact` absent) : aucun bouton, jamais un repli vers Axion-IA.com.
+    if (!contact) return null;
+    const cible = contact;
+    if (v4) {
+      const photo = contact?.photo && fiche.photo?.src;
+      return (
+        <Link
+          href={cible.href as never}
+          prefetch={false}
+          className="btn b1"
+          data-cta={suivi("contact")}
+        >
+          {photo ? (
+            <span className="mini" aria-hidden="true">
+              <PortraitCollaborateur fiche={fiche} carre decoratif sizes="28px" />
+            </span>
+          ) : null}
+          {cible.libelle}
+          <svg
+            className="ar-i"
+            viewBox="0 0 20 20"
+            width="20"
+            height="20"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <use href="#i-fl" />
+          </svg>
+        </Link>
+      );
+    }
+    return (
+      <Cta
+        href={cible.href}
+        variant={primaire}
+        size="lg"
+        className={classes}
+        track={suivi("contact")}
+      >
+        {cible.libelle}
+        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+      </Cta>
+    );
+  }
   if (contenu.v2) {
     const depuis = depuisEquipe(fiche.slug);
     if (v4) {

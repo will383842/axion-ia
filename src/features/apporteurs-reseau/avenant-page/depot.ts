@@ -218,6 +218,8 @@ export async function changerStatutPage(
     version?: VersionAvenantPage;
     /** Date de fin (`retire_at`) quand elle diffère de l'instant du geste (fin d'avenant d'appel). */
     retireAt?: Date;
+    /** Client de la transaction, quand l'écriture en fait partie (jamais le client global dans ce cas). */
+    db?: Pick<typeof prisma, "teamPageAvenant">;
   } = {},
 ): Promise<void> {
   const version = extra.version ?? VERSION_AVENANT_PAGE;
@@ -231,7 +233,7 @@ export async function changerStatutPage(
       : vers === "decline"
         ? { declineAt: maintenant }
         : { retireAt: extra.retireAt ?? maintenant };
-  const r = await prisma.teamPageAvenant.updateMany({
+  const r = await (extra.db ?? prisma).teamPageAvenant.updateMany({
     where: { id, statut: de, version },
     data: {
       statut: vers,

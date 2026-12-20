@@ -30,8 +30,8 @@ export const LARMOR_PLAGE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Larmor-Plage : diagnostic pour TPE hôtelières, commerces balnéaires, PME nautiques et artisans du littoral lorientais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
-      en: "Audit IA à Larmor-Plage : diagnostic pour TPE hôtelières, commerces balnéaires, PME nautiques et artisans du littoral lorientais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
+      fr: "Audit IA à Larmor-Plage : diagnostic pour TPE hôtelières, commerces balnéaires, PME nautiques et artisans du littoral lorientais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA à Larmor-Plage : diagnostic pour TPE hôtelières, commerces balnéaires, PME nautiques et artisans du littoral lorientais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site à Larmor-Plage : ateliers adaptés aux équipes hôtelières, commerces saisonniers et PME nautiques. Vos collaborateurs repartent autonomes sur les outils IA du quotidien.",
@@ -53,7 +53,7 @@ export const LARMOR_PLAGE_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Larmor-Plage  ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} pour les TPE et PME de Larmor-Plage. Il comprend un diagnostic de 4 heures, une cartographie des processus automatisables et un rapport ROI chiffré sous 10 jours ouvrés.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} pour les TPE et PME de Larmor-Plage. Il comprend un diagnostic de 4 heures, une cartographie des processus automatisables et un rapport ROI chiffré.",
     },
     {
       q: "Accompagnez-vous les TPE du tourisme à Larmor-Plage ?",
@@ -65,7 +65,7 @@ export const LARMOR_PLAGE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Larmor-Plage ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Mission type : audit sur place demi-journée, restitution sous 10 jours, puis intervention ou implémentation sur devis.",
+      a: "Nous intervenons partout en France, dans vos locaux. Mission type : audit sur place demi-journée, puis intervention ou implémentation sur devis.",
     },
   ],
 };

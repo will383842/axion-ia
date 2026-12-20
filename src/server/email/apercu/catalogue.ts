@@ -944,6 +944,13 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     destinataire: "l'apporteur qui a présenté l'entreprise",
     source: "features/apporteurs-reseau/envois.ts",
   },
+  "apporteur-examen-appel-non-retenu": {
+    categorie: "recrutement",
+    quand:
+      "Un examen d'appel est clos « non retenu » dans la console (faits relus avant l'envoi, droit de contester par écrit) ; envoi éteint tant que equipe.console_appels n'est pas allumé",
+    destinataire: "l'apporteur dont la demande a fait l'objet de l'examen",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
   "apporteur-proposition-ecartee": {
     categorie: "recrutement",
     quand:

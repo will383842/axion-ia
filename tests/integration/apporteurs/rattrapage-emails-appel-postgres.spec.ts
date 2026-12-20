@@ -54,20 +54,23 @@ describe.skipIf(!jetable)("rattrapage des e-mails d'appel sur Postgres réel", (
 
   const TAG = "test-rattrapage-appel";
   const CLE_GARDE = "equipe.garde_demandes";
+  const CLE_APPEL = "equipe.appel_reception";
   const ids = { demandes: [] as string[], apporteurs: [] as string[], members: [] as string[] };
   const MIN = 60_000;
   const il_y_a = (min: number) => new Date(Date.now() - min * MIN);
   const dans = (min: number) => new Date(Date.now() + min * MIN);
 
-  async function interrupteurGarde(actif: boolean) {
+  async function interrupteur(cle: string, actif: boolean) {
     const value = { actif, depuis: actif ? "2026-12-01T00:00:00.000Z" : null };
     await prisma.siteSetting.upsert({
-      where: { key: CLE_GARDE },
-      create: { key: CLE_GARDE, value },
+      where: { key: cle },
+      create: { key: cle, value },
       update: { value },
     });
     interr.viderCacheInterrupteursEquipe();
   }
+  const interrupteurGarde = (actif: boolean) => interrupteur(CLE_GARDE, actif);
+  const interrupteurAppel = (actif: boolean) => interrupteur(CLE_APPEL, actif);
 
   async function apporteur() {
     const id = randomUUID();
@@ -176,6 +179,7 @@ describe.skipIf(!jetable)("rattrapage des e-mails d'appel sur Postgres réel", (
   beforeEach(async () => {
     mises.length = 0;
     await interrupteurGarde(true);
+    await interrupteurAppel(true);
   });
 
   afterAll(async () => {
@@ -188,7 +192,7 @@ describe.skipIf(!jetable)("rattrapage des e-mails d'appel sur Postgres réel", (
     await prisma.teamMemberDemande.deleteMany({ where: { id: { in: ids.demandes } } });
     await prisma.teamMember.deleteMany({ where: { id: { in: ids.members } } });
     await prisma.apporteurReseau.deleteMany({ where: { id: { in: ids.apporteurs } } });
-    await prisma.siteSetting.deleteMany({ where: { key: CLE_GARDE } });
+    await prisma.siteSetting.deleteMany({ where: { key: { in: [CLE_GARDE, CLE_APPEL] } } });
     await prisma.$disconnect();
   });
 
@@ -324,13 +328,26 @@ describe.skipIf(!jetable)("rattrapage des e-mails d'appel sur Postgres réel", (
         expect(miseDe(d.id)).toHaveLength(1);
       });
 
-      it("interrupteur éteint : aucun rattrapage, aucune trace", async () => {
+      for (const [nom, eteindre] of [
+        ["equipe.garde_demandes", () => interrupteurGarde(false)],
+        ["equipe.appel_reception", () => interrupteurAppel(false)],
+      ] as const) {
+        it(`réception éteinte après la pose (${nom}) : l'offre posée garde son rattrapage`, async () => {
+          const d = await demande(cas);
+          await eteindre();
+          const res = await passer();
+          expect(res.rattrapes).toBeGreaterThanOrEqual(1);
+          expect(miseDe(d.id)).toHaveLength(1);
+          expect(await traces(d.id, r.ACTION_EMAIL_RATTRAPE)).toHaveLength(1);
+        });
+      }
+
+      it("les deux interrupteurs éteints : l'offre posée garde tout de même son rattrapage", async () => {
         const d = await demande(cas);
         await interrupteurGarde(false);
-        const res = await passer();
-        expect(res.rattrapes).toBe(0);
-        expect(miseDe(d.id)).toHaveLength(0);
-        expect(await traces(d.id, r.ACTION_EMAIL_RATTRAPE)).toHaveLength(0);
+        await interrupteurAppel(false);
+        await passer();
+        expect(miseDe(d.id)).toHaveLength(1);
       });
     });
   }

@@ -4,6 +4,7 @@
 // worker. Le client de base est reçu en paramètre ; ce fichier n'importe rien d'autre que des types.
 
 import type { PrismaClient } from "../../../../prisma/generated/client";
+import { invaliderCodesSecours } from "../../../lib/auth-codes-secours";
 
 export const ACTION_JOURNAL = "user.2fa_reset_cli";
 
@@ -24,7 +25,10 @@ export interface LigneCompte {
 }
 
 /** Sous-ensemble du client Prisma réellement utilisé. */
-export type ClientBase = Pick<PrismaClient, "adminUser" | "activityLog" | "$transaction">;
+export type ClientBase = Pick<
+  PrismaClient,
+  "adminUser" | "activityLog" | "adminCodeSecours" | "$transaction"
+>;
 
 export type Resultat = { code: number; lignes: string[] };
 
@@ -87,7 +91,7 @@ export async function aBlanc(db: ClientBase, email: string): Promise<Resultat> {
     lignes: [
       `À blanc : rien n'est modifié.`,
       ligneEtatCompte(compte),
-      `Avec --appliquer : la 2FA de ce compte serait remise à zéro et une ligne serait écrite au journal.`,
+      `Avec --appliquer : la 2FA de ce compte serait remise à zéro, ses codes de secours ne serviraient plus, et une ligne serait écrite au journal.`,
       `Mot de passe et rôle ne sont jamais touchés.`,
       ...(compte.status === "suspended" ? [LIGNE_SUSPENDU] : []),
     ],
@@ -131,6 +135,13 @@ export async function appliquer(
       code: CODES_SORTIE.echecBase,
       lignes: ["Échec : rien n'a été modifié.", `Détail : ${codeErreur(err)}`],
     };
+  }
+  // Codes de secours : étape à part, après la transaction. Table absente : la
+  // remise à zéro reste réussie (les codes sont aussi invalidés à la prochaine activation).
+  try {
+    await invaliderCodesSecours(db, compte.id, new Date());
+  } catch {
+    /* table absente ou base en erreur : sans conséquence pour la remise à zéro */
   }
   const suspendu = compte.status === "suspended";
   return {
