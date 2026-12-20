@@ -99,3 +99,22 @@ describe("sitemap blog · base injoignable", () => {
     await expect(sitemap({ id: Promise.resolve("blog") })).resolves.toBeInstanceOf(Array);
   });
 });
+
+describe("sitemap blog · lastmod complet (F148, D9)", () => {
+  it("garde la date ET l'heure ISO d'un article, pas le jour seul", async () => {
+    articleFindMany.mockResolvedValue([
+      {
+        publishedAt: new Date("2026-12-06T08:00:00.000Z"),
+        templateVariant: null,
+        translations: [
+          { slug: "article-lastmod-complet", updatedAt: new Date("2026-12-20T14:32:10.000Z") },
+        ],
+      },
+    ]);
+    const plan = await sitemap({ id: Promise.resolve("blog") });
+    const e = plan.find((x) => x.url.endsWith("/fr/blog/article-lastmod-complet"));
+    expect(e, "l'article doit figurer au plan").toBeDefined();
+    expect(String(e!.lastModified)).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
+    expect(String(e!.lastModified)).toBe("2026-12-20T14:32:10.000Z");
+  });
+});

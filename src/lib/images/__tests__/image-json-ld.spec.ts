@@ -8,7 +8,7 @@ import { champsImageJsonLd } from "../image-json-ld";
 const SITE = "https://axion-ia.com";
 const UNSPLASH = "https://images.unsplash.com/photo-1?w=1200";
 const base = {
-  titre: "Titre de l'article",
+  titre: "Une équipe au travail dans votre PME",
   locale: "fr" as const,
   siteUrl: SITE,
   photographerName: "Jeanne Martin",
@@ -27,10 +27,16 @@ describe("champsImageJsonLd", () => {
   it("alt anglais ou vide : repli « Illustration : titre »", () => {
     expect(
       champsImageJsonLd({ ...base, src: UNSPLASH, alt: "a man sitting at a desk" })?.imageAlt,
-    ).toBe("Illustration : Titre de l'article");
+    ).toBe("Illustration : Une équipe au travail dans votre PME");
     expect(champsImageJsonLd({ ...base, src: UNSPLASH, alt: null })?.imageAlt).toBe(
-      "Illustration : Titre de l'article",
+      "Illustration : Une équipe au travail dans votre PME",
     );
+  });
+  it("alt français hors sujet (F148, D4) : repli « Illustration : titre »", () => {
+    expect(
+      champsImageJsonLd({ ...base, src: UNSPLASH, alt: "Panneau rouge « téléphone public »" })
+        ?.imageAlt,
+    ).toBe("Illustration : Une équipe au travail dans votre PME");
   });
   it("Unsplash sans crédit complet : image non émise (la page ne la montre pas)", () => {
     expect(
@@ -38,8 +44,15 @@ describe("champsImageJsonLd", () => {
     ).toBeNull();
   });
   it("image non Unsplash : jamais de crédit, même avec un ancien nom resté en base", () => {
-    const r = champsImageJsonLd({ ...base, src: "/images/a.jpg", alt: "Un bureau." });
-    expect(r).toEqual({ imageUrl: `${SITE}/images/a.jpg`, imageAlt: "Un bureau." });
+    const r = champsImageJsonLd({
+      ...base,
+      src: "/images/a.jpg",
+      alt: "Une équipe au travail dans un bureau.",
+    });
+    expect(r).toEqual({
+      imageUrl: `${SITE}/images/a.jpg`,
+      imageAlt: "Une équipe au travail dans un bureau.",
+    });
   });
   it("pas d'image : null", () => {
     expect(champsImageJsonLd({ ...base, src: null, alt: null })).toBeNull();
