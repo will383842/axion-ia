@@ -126,7 +126,6 @@ export function ProfilCollaborateur({
   carteFrance,
   filAriane = false,
   contactPage = false,
-  logoPhoto = false,
   promesse = false,
   hub,
 }: {
@@ -140,8 +139,6 @@ export function ProfilCollaborateur({
   filAriane?: boolean;
   /** Page de contact de la personne allumée (`equipe.contact_page`) : « Écrire à Prénom » mène à `/equipe/<slug>/contact`. */
   contactPage?: boolean;
-  /** Logo rectangulaire d'Axion-IA.com posé sur la photo du héros (`equipe.logo_photo`) ; défaut : rien. */
-  logoPhoto?: boolean;
   /** Information de la personne promise (`promesseInformation`) ; défaut : rien promis. */
   promesse?: boolean;
   /** Hub du type de la personne, seulement s'il est indexable (N ≥ 2) : 4e niveau du fil d'Ariane et lien discret. */
@@ -284,7 +281,6 @@ export function ProfilCollaborateur({
         filAriane={filAriane}
         {...(hub && !fiche.estDirigeantPrincipal ? { hub } : {})}
         promesse={promesse}
-        logoPhoto={logoPhoto}
         {...contactPerso}
       />
       <RubanFiche secteurs={v2?.secteurs.map((x) => x.nom) ?? []} lieux={lieux} />

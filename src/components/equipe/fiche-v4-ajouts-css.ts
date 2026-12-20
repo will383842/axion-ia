@@ -112,7 +112,6 @@ export const CSS_FICHE_V4_AJOUTS =
   ".fv4 .hero:has(.ar){padding-top:clamp(16px,2vw,24px)}" +
   ".fv4 .arche.plein{aspect-ratio:auto}@media(max-width:599px){.fv4 .arche.plein{height:auto;aspect-ratio:4/5;width:min(100%,240px);margin-inline:auto}}@media(min-width:600px){.fv4 .arche.plein{height:auto;aspect-ratio:9/10}.fv4 .arche.plein img{object-position:50% 0}}" +
   // Logo rectangulaire d'Axion-IA.com posé sur la photo du héros (collaborateur) : entier, jamais rogné par l'arche.
-  ".fv4 .logo-photo{position:absolute;z-index:2;right:6%;bottom:6%;width:36%;max-width:132px;height:auto;pointer-events:none}" +
   ".fv4 .vedette .pj{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:18px;padding:0;list-style:none}" +
   ".fv4 .vedette .pj li{padding:10px 14px;border-radius:999px;background:rgba(250,248,243,.14);font-size:.9375rem;line-height:1.3}" +
   ".fv4 .vedette .pj b{display:block;font-size:.9375rem;letter-spacing:.06em;text-transform:uppercase;opacity:.85}" +

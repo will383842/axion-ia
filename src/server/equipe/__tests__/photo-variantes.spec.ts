@@ -78,14 +78,15 @@ beforeEach(() => {
 });
 
 describe("noms", () => {
-  it("14 noms par jeton, un seul gabarit", () => {
+  it("20 noms par jeton (dont 6 anciens `-l`, purgés), un seul gabarit", () => {
     const j = "b".repeat(32);
     const noms = tousLesNomsDisque(j);
-    expect(noms).toHaveLength(14);
-    expect(new Set(noms).size).toBe(14);
+    expect(noms).toHaveLength(20);
+    expect(new Set(noms).size).toBe(20);
     expect(nomDisque(j, 1024, "avif", false)).toBe(`${j}-p1024.avif`);
-    expect(nomDisque(j, 640, "webp", true)).toBe(`${j}-p640-l.webp`);
-    expect(nomDisque(j, 256, "webp", true)).toBe(`${j}-c256-l.webp`);
+    expect(nomDisque(j, 640, "webp", true)).toBe(`${j}-p640-l2.webp`);
+    expect(nomDisque(j, 256, "webp", true)).toBe(`${j}-c256-l2.webp`);
+    expect(noms).toContain(`${j}-p640-l.webp`);
     expect(noms).toContain(`${j}-256.webp`);
     expect(noms).toContain(`${j}-1024.webp`);
   });
@@ -159,7 +160,7 @@ describe("purges", () => {
     expect(r.ok).toBe(true);
     const pub = join(racine, "public");
     const fichiers = readdirSync(pub);
-    expect(fichiers).toHaveLength(14);
+    expect(fichiers).toHaveLength(20);
     const data = m.tm.updateMany.mock.calls[0]![0].data;
     const restants = await purgerFichiers({
       photoStoragePath: null,

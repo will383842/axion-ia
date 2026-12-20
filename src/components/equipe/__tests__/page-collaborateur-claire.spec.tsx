@@ -1,5 +1,5 @@
 /**
- * Page d'un collaborateur claire, sur PC et sur téléphone : logo calque, bouton unique, barre collante,
+ * Page d'un collaborateur claire, sur PC et sur téléphone : logo dans le fichier image, bouton unique, barre collante,
  * contacts d'Axion-IA.com masqués, une seule pastille, ruban sans article. Rendu serveur.
  */
 import { describe, expect, it, vi } from "vitest";
@@ -69,9 +69,10 @@ function membre(f: FicheV2Fixture, sur: Partial<MembrePublic> = {}): MembrePubli
   };
 }
 
-function rendre(
-  options: { logoPhoto?: boolean; contactPage?: boolean; fondateur?: boolean } = {},
-): { doc: Document; html: string } {
+function rendre(options: { contactPage?: boolean; fondateur?: boolean } = {}): {
+  doc: Document;
+  html: string;
+} {
   const { fiche, contenu } = ficheDepuisMembre(membre(CAMILLE_V2), {
     arriveeLe: new Date("2026-12-14T10:00:00Z"),
   });
@@ -81,34 +82,20 @@ function rendre(
     <ProfilCollaborateur
       fiche={options.fondateur ? { ...publique, estDirigeantPrincipal: true } : publique}
       contenu={contenu}
-      logoPhoto={options.logoPhoto ?? false}
       contactPage={options.contactPage ?? false}
     />,
   );
   return { doc: new DOMParser().parseFromString(`<body>${html}</body>`, "text/html"), html };
 }
 
-describe("logo rectangulaire sur la photo (calque HTML)", () => {
-  it("allumé : une image décorative du logo rectangulaire, jamais le logo rond", () => {
-    const { doc, html } = rendre({ logoPhoto: true });
-    const logo = doc.querySelector(".arche .logo-photo");
-    expect(logo?.getAttribute("src")).toContain("logo-axion-ia-rectangle-sombre");
-    expect(logo?.getAttribute("alt")).toBe("");
-    expect(logo?.getAttribute("aria-hidden")).toBe("true");
-    expect(html).not.toContain("logo-axion-ia.png");
-  });
-  it("éteint : aucun logo", () => {
-    expect(rendre({ logoPhoto: false }).doc.querySelector(".logo-photo")).toBeNull();
-  });
-  it("page du fondateur : aucun logo", () => {
-    expect(
-      rendre({ logoPhoto: true, fondateur: true }).doc.querySelector(".logo-photo"),
-    ).toBeNull();
-  });
-  it("la feuille pose le logo en entier sur le cadre, sans rognage", () => {
-    expect(CSS_FICHE_V4_AJOUTS).toContain(
-      ".fv4 .logo-photo{position:absolute;z-index:2;right:6%;bottom:6%;width:36%;max-width:132px;height:auto;pointer-events:none}",
-    );
+describe("logo : incrusté dans le fichier image, aucun calque HTML", () => {
+  it("jamais deux logos : aucun calque posé sur la photo, ni le logo rond", () => {
+    for (const fondateur of [false, true]) {
+      const { doc, html } = rendre({ fondateur });
+      expect(doc.querySelector(".logo-photo")).toBeNull();
+      expect(html).not.toContain("logo-axion-ia.png");
+    }
+    expect(CSS_FICHE_V4_AJOUTS).not.toContain(".logo-photo");
   });
 });
 

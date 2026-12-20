@@ -15,7 +15,8 @@ import {
 } from "@/lib/equipe/photo-adresse";
 import { racinePublique } from "@/server/equipe/photo-collaborateur";
 import { lireVariantePublique } from "@/server/equipe/photo-logo";
-import { jetonDeUrl, type LargeurPhoto } from "@/server/equipe/photo-variantes";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
+import { jetonDeUrl, VERSION_LOGO_PHOTO, type LargeurPhoto } from "@/server/equipe/photo-variantes";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -41,11 +42,11 @@ const NON_TROUVE = () =>
 
 const TYPES = { avif: "image/avif", webp: "image/webp" } as const;
 
-// ETag fort : version de la photo, largeur, format. Il change avec l'adresse (version). La variante servie
-// est toujours sans logo (le logo est un calque du gabarit) : l'ancien « l » d'un navigateur ne correspond
-// plus, il reçoit la photo sans logo. La fiche retirée répond 404 avant toute comparaison.
+// ETag fort : version de la photo, largeur, format, présence ET version du logo. Il change avec l'adresse
+// (version), avec l'interrupteur du logo et avec la version du logo ; la fiche retirée répond 404 avant
+// toute comparaison.
 const etagPhoto = (version: string, largeur: number, format: string, logo: boolean) =>
-  `"${version}-${largeur}-${format}-${logo ? "l" : "n"}"`;
+  `"${version}-${largeur}-${format}-${logo ? VERSION_LOGO_PHOTO : "n"}"`;
 
 const correspond = (entete: string | null, etag: string) =>
   entete !== null &&
@@ -73,8 +74,12 @@ export async function GET(
       const jeton = jetonDeUrl(m.photoUrl256);
       if (!jeton || versionPhoto(jeton) !== nom.version) return NON_TROUVE();
       if (nom.mot !== motPhoto(accordPourPhoto(m.categoryAnswers))) return NON_TROUVE();
-      // La variante servie est toujours sans logo : l'étiquette ne dépend plus de l'interrupteur.
-      const etag = etagPhoto(nom.version, nom.largeur, nom.format, false);
+      const etag = etagPhoto(
+        nom.version,
+        nom.largeur,
+        nom.format,
+        await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto),
+      );
       const commun = {
         ETag: etag,
         // Courte durée : un retrait doit se voir vite, y compris côté CDN.
@@ -84,7 +89,7 @@ export async function GET(
       if (correspond(req.headers.get("if-none-match"), etag)) {
         return new Response(null, { status: 304, headers: commun });
       }
-      // Toujours la variante sans logo (le logo est un calque du gabarit).
+      // Logo Axion-IA.com incrusté dans le fichier si `equipe.logo_photo` est allumé, sinon sans logo.
       const octets = await lireVariantePublique(
         racinePublique(),
         jeton,

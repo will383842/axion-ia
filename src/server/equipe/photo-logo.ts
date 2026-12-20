@@ -1,14 +1,35 @@
-// Choix de la variante de photo servie : toujours SANS logo incrusté. Le logo rectangulaire
-// d'Axion-IA.com (interrupteur `equipe.logo_photo`) est désormais un calque HTML posé sur la photo
-// par le gabarit du héros : il reste entier, net, et ne dépend d'aucun retraitement des photos.
-// Un seul point de lecture, partagé par la route de la photo publique et par toute image dérivée.
-// Les fichiers `-l` (logo incrusté) et `composerLogo` existent encore mais ne sont plus servis.
-// L'original n'est jamais modifié.
+// Choix de la variante de photo servie : avec ou sans le logo Axion-IA.com incrusté, selon l'interrupteur
+// `equipe.logo_photo`. Le logo est dans le FICHIER image (celui que lisent Google Images et Bing Images) :
+// c'est le même fichier pour la balise <img>, le JSON-LD et le sitemap des images.
+// Sûreté : interrupteur éteint, absent, base en panne ou build (stub) = sans logo. Variante `-l2` absente
+// du disque (photo déposée avant le nouveau logo) : composée ici depuis la variante sans logo, écrite sur
+// disque de façon atomique (fichier temporaire puis renommage), puis servie. Composition impossible : repli
+// sans logo. L'original n'est jamais modifié.
 
-import { readFile } from "node:fs/promises";
+import { randomBytes } from "node:crypto";
+import { readFile, rename, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
-import { nomDisque, type FormatPhoto, type LargeurPhoto } from "@/server/equipe/photo-variantes";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
+import {
+  composerVarianteAvecLogo,
+  nomDisque,
+  type FormatPhoto,
+  type LargeurPhoto,
+} from "@/server/equipe/photo-variantes";
+
+const absent = (e: unknown) => (e as { code?: string }).code === "ENOENT";
+
+async function ecrireAtomique(chemin: string, octets: Buffer): Promise<void> {
+  const temporaire = `${chemin}.${randomBytes(6).toString("hex")}.tmp`;
+  try {
+    await writeFile(temporaire, octets);
+    await rename(temporaire, chemin);
+  } catch (e) {
+    await unlink(temporaire).catch(() => undefined);
+    throw e;
+  }
+}
 
 export async function lireVariantePublique(
   racine: string,
@@ -16,5 +37,27 @@ export async function lireVariantePublique(
   largeur: LargeurPhoto,
   format: FormatPhoto,
 ): Promise<Buffer> {
-  return readFile(join(racine, nomDisque(jeton, largeur, format, false)));
+  const sansLogo = join(racine, nomDisque(jeton, largeur, format, false));
+  if (await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto)) {
+    const avecLogo = join(racine, nomDisque(jeton, largeur, format, true));
+    try {
+      return await readFile(avecLogo);
+    } catch (e) {
+      if (!absent(e)) throw e;
+    }
+    try {
+      const composee = await composerVarianteAvecLogo(await readFile(sansLogo), largeur, format);
+      await ecrireAtomique(avecLogo, composee).catch((e) =>
+        console.warn("[equipe-photo] écriture de la variante avec logo impossible", jeton, e?.code),
+      );
+      return composee;
+    } catch (e) {
+      console.warn(
+        "[equipe-photo] logo indisponible, repli sans logo",
+        jeton,
+        (e as Error)?.message,
+      );
+    }
+  }
+  return readFile(sansLogo);
 }

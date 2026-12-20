@@ -16,7 +16,6 @@ import { FOND_FRANCE_PATH } from "./fond-france";
 const SIEGE = projeter(45.1885, 5.7245);
 import { aUnContour, villesDuDepartement } from "./CarteDepartement";
 import { CONTOURS_DEPARTEMENTS } from "./contours-departements";
-import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { avecMarque } from "./marque";
 import { anneesDeMetier } from "./RepereCollaborateur";
@@ -46,7 +45,6 @@ export function HeroCollaborateur({
   contact,
   hub,
   promesse = false,
-  logoPhoto = false,
 }: {
   fiche: FichePublique;
   contenu: ContenuFiche;
@@ -58,8 +56,6 @@ export function HeroCollaborateur({
   hub?: { href: string; libelle: string };
   /** Information de la personne promise (`promesseInformation`) ; défaut : rien promis. */
   promesse?: boolean;
-  /** Logo rectangulaire d'Axion-IA.com posé sur la photo (`equipe.logo_photo`), collaborateur seulement. */
-  logoPhoto?: boolean;
 }) {
   // Réponses v2 (collaborateur, ou fondateur sur le même gabarit) : haut de page de GAB-2 ; les autres
   // fiches gardent le rendu historique.
@@ -253,18 +249,6 @@ export function HeroCollaborateur({
                 sizes={sizesHero}
                 className="portrait-photo"
               />
-              {logoPhoto && v2 && !fiche.estDirigeantPrincipal ? (
-                <Image
-                  src="/logo-axion-ia-rectangle-sombre.png"
-                  width={1276}
-                  height={541}
-                  alt=""
-                  aria-hidden="true"
-                  className="logo-photo"
-                  sizes="(min-width: 600px) 132px, 88px"
-                  fetchPriority="low"
-                />
-              ) : null}
             </div>
             {fiche.estDirigeantPrincipal && v2 ? (
               <>
