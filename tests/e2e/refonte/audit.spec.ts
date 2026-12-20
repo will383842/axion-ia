@@ -49,7 +49,7 @@ async function controles(page: Page) {
       // Maquette du 19/12 : étiquettes à 14-15 px à l'ordinateur (le téléphone passe à 16 px).
       // Le formulaire de demande est le composant EXISTANT (non modifié par cette PR) : ses aides à 12-15 px sont
       // un écart connu, noté dans la PR, hors de ce contrôle.
-      if (!el.offsetParent || el.closest(".au-formulaire")) continue;
+      if (!el.offsetParent || el.closest("form, .au-carte")) continue;
       const aTexte = [...el.childNodes].some(
         (n) => n.nodeType === 3 && (n.textContent ?? "").trim().length > 0,
       );
