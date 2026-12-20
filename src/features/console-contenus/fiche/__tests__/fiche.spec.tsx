@@ -12,7 +12,8 @@ vi.mock("next/navigation", () => ({
     throw new Error(`NEXT_REDIRECT:${u}`);
   },
 }));
-vi.mock("@/features/console-contenus/Cadre", () => ({
+vi.mock("@/features/console-contenus/contrat-serveur", () => ({
+  rafraichirCompteurs: vi.fn(),
   Cadre: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 vi.mock("@/features/console-contenus/fiche/lire-fiche", () => ({
@@ -93,6 +94,20 @@ describe("fiche d'un contenu", () => {
     await expect(rendre("x-123", FICHE_A)).rejects.toThrow("NEXT_NOT_FOUND");
     await expect(rendre("a-../etc", FICHE_A)).rejects.toThrow("NEXT_NOT_FOUND");
     expect(lireFicheMock).not.toHaveBeenCalled();
+  });
+
+  it("clé mal encodée (URIError) : 404", async () => {
+    await expect(rendre("a-%E0%A4%A", FICHE_A)).rejects.toThrow("NEXT_NOT_FOUND");
+    expect(lireFicheMock).not.toHaveBeenCalled();
+  });
+
+  it("libellés de relecture : absente, réécriture demandée, approuvée", async () => {
+    const absente = await rendre("j-j1", { ...FICHE_J, statutRelecture: null });
+    expect(absente).toContain("Pas encore soumis à relecture");
+    const reecrit = await rendre("j-j1", { ...FICHE_J, statutRelecture: "needs_edits" });
+    expect(reecrit).toContain("Réécriture demandée : il revient à relire ensuite");
+    const ok = await rendre("j-j1", { ...FICHE_J, statutRelecture: "approved" });
+    expect(ok).toContain("Approuvé : mise en ligne en cours ou faite");
   });
 
   it("contenu introuvable : 404", async () => {

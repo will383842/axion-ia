@@ -2,7 +2,7 @@
 //   a-<id>  article publié          → vue du site (`loadBlogArticleForView`)
 //   j-<id>  écrit, à relire         → vue construite depuis la sortie du job (`vueDepuisJob`)
 //   s-<id>  sujet prévu, pas écrit  → sujet du plan (`PLAN_COMPLET`)
-// Tolère les stubs du build : une lecture qui échoue rend `null` (la page répond 404).
+// Une lecture qui échoue REMONTE (error.tsx) : jamais transformée en « introuvable ».
 
 import { prisma } from "@/lib/prisma";
 import { PLAN_COMPLET } from "@/server/content-gen/plan-365/plan-complet";
@@ -57,32 +57,38 @@ export async function lireFiche(cle: CleFiche): Promise<Fiche | null> {
   if (cle.genre === "s") {
     const sujet = PLAN_COMPLET.find((s) => s.id === cle.id);
     if (!sujet) return null;
-    // Les sujets du plan sont des guides ; la famille « ville » vient du secteur/activité ancré.
-    return { genre: "s", sujet, famille: familleDe({}) };
+    // Même règle que le calendrier : actualité si le modèle l'est, sinon guide (le plan ne porte pas de ville).
+    return { genre: "s", sujet, famille: sujet.modele === "actualite" ? "actualite" : "guide" };
   }
   if (cle.genre === "a") return lireArticlePublie(cle.id);
   return lireJob(cle.id);
 }
 
 async function lireArticlePublie(id: string): Promise<FichePubliee | null> {
-  const article = await prisma.article
-    .findUnique({
-      where: { id },
-      select: {
-        id: true,
-        isNews: true,
-        templateVariant: true,
-        status: true,
-        translations: { where: { locale: "fr" }, select: { slug: true }, take: 1 },
-      },
-    })
-    .catch(() => null);
+  const article = await prisma.article.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      isNews: true,
+      templateVariant: true,
+      status: true,
+      generatedByJobId: true,
+      translations: { where: { locale: "fr" }, select: { slug: true }, take: 1 },
+    },
+  });
   const slug = article?.translations?.[0]?.slug;
   if (!article || !slug) return null;
-  const view = await loadBlogArticleForView(slug, "fr").catch(() => null);
+  const view = await loadBlogArticleForView(slug, "fr");
   if (!view) return null;
   const { html, tocItems } = corpsAvecSommaire(preparerHtml(view.body));
   const type = await chargerTypeContenu(view);
+  // Famille « ville » : `anchorVilleSlug` est sur le job qui a écrit l'article, pas sur l'article.
+  const jobLie = article.generatedByJobId
+    ? await prisma.contentGenJob.findUnique({
+        where: { id: article.generatedByJobId },
+        select: { contentType: true, anchorVilleSlug: true },
+      })
+    : null;
   const route = resolveArticleRoute({
     isNews: article.isNews,
     templateVariant: article.templateVariant,
@@ -91,7 +97,11 @@ async function lireArticlePublie(id: string): Promise<FichePubliee | null> {
   return {
     genre: "a",
     titre: view.title,
-    famille: familleDe({ isNews: article.isNews, contentType: type }),
+    famille: familleDe({
+      isNews: article.isNews,
+      contentType: jobLie?.contentType ?? type,
+      anchorVilleSlug: jobLie?.anchorVilleSlug ?? null,
+    }),
     view,
     html: html || null,
     tocItems,
@@ -103,19 +113,17 @@ async function lireArticlePublie(id: string): Promise<FichePubliee | null> {
 }
 
 async function lireJob(jobId: string): Promise<FicheARelire | null> {
-  const job = await prisma.contentGenJob
-    .findUnique({
-      where: { id: jobId },
-      select: {
-        id: true,
-        contentType: true,
-        anchorVilleSlug: true,
-        createdAt: true,
-        outputJsonRaw: true,
-        reviewQueue: { select: { id: true, status: true } },
-      },
-    })
-    .catch(() => null);
+  const job = await prisma.contentGenJob.findUnique({
+    where: { id: jobId },
+    select: {
+      id: true,
+      contentType: true,
+      anchorVilleSlug: true,
+      createdAt: true,
+      outputJsonRaw: true,
+      reviewQueue: { select: { id: true, status: true } },
+    },
+  });
   if (!job) return null;
   const vue = vueDepuisJob(job.outputJsonRaw, job);
   return {
