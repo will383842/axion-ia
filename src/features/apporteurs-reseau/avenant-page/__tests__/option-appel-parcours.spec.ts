@@ -153,6 +153,7 @@ import { deciderAvenantAppel } from "../acceptation-appel";
 import {
   MESSAGES_AVENANT_APPEL,
   enregistrerFinAvenantAppel,
+  lireAvenantAppelConsole,
   proposerAvenantAppel,
   renvoyerConfirmationAvenantAppel,
 } from "../proposition-appel";
@@ -545,6 +546,45 @@ describe("renvoyer la confirmation, fin demandée", () => {
     const valeurs = m.executeRaw.mock.calls[0]!.slice(1) as unknown[];
     const fin = valeurs.find((v) => v instanceof Date) as Date;
     expect(fin.getTime()).toBe(MAINTENANT.getTime());
+  });
+
+  it("interrupteur ÉTEINT après l'acceptation : la fin demandée et le renvoi restent possibles ; proposer et accepter non", async () => {
+    const l = await proposee();
+    await decider();
+    m.interrupteur.mockResolvedValue(false);
+    // Renvoi de l'exemplaire : permis (aucun envoi réussi au journal).
+    m.envoyer.mockClear();
+    const renvoi = await renvoyerConfirmationAvenantAppel(ID, MAINTENANT);
+    expect(renvoi.message).not.toBe(MESSAGES_AVENANT_APPEL.eteint);
+    expect(m.envoyer).toHaveBeenCalledTimes(1);
+    // Vue de la fiche : rendue avec `actif: false`, pour garder les deux gestes.
+    const vue = await lireAvenantAppelConsole(ID, MAINTENANT);
+    expect(vue).not.toBeNull();
+    expect(vue?.actif).toBe(false);
+    // Fin demandée : permise.
+    const fin = await enregistrerFinAvenantAppel(
+      ID,
+      { initiative: "apporteur", motif: "demande écrite" },
+      MAINTENANT,
+    );
+    expect(fin.ok).toBe(true);
+    expect(m.executeRaw).toHaveBeenCalledTimes(1);
+    // « Proposer » reste gardé par l'interrupteur.
+    expect(await proposerAvenantAppel(ID, MAINTENANT)).toEqual({
+      ok: false,
+      message: MESSAGES_AVENANT_APPEL.eteint,
+    });
+    expect(l.id).toBeTruthy();
+  });
+
+  it("interrupteur éteint et aucun avenant accepté : la vue de la fiche est nulle, ni fin ni renvoi", async () => {
+    await proposee();
+    m.interrupteur.mockResolvedValue(false);
+    expect(await lireAvenantAppelConsole(ID, MAINTENANT)).toBeNull();
+    expect((await renvoyerConfirmationAvenantAppel(ID, MAINTENANT)).ok).toBe(false);
+    expect((await enregistrerFinAvenantAppel(ID, { initiative: "apporteur", motif: "m" })).ok).toBe(
+      false,
+    );
   });
 
   it("fin d'une ligne non acceptée : refus", async () => {

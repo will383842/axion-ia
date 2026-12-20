@@ -26,6 +26,7 @@ import { BlocAvenantPage } from "../BlocAvenantPage";
 
 const ID = "11111111-1111-4111-8111-111111111111";
 const base = {
+  actif: true,
   eligible: true,
   motifNonEligible: null,
   ligne: null,
@@ -114,6 +115,26 @@ describe("BlocAvenantAppel", () => {
     expect(html).toContain("en vigueur depuis");
     expect(html).not.toContain("Renvoyer la confirmation");
     expect(html).not.toContain('role="alert"');
+  });
+});
+
+describe("BlocAvenantAppel : interrupteur éteint, avenant accepté", () => {
+  it("ni « Proposer » ni « Retirer » ; la fin demandée reste offerte, et le renvoi si l'e-mail n'est pas parti", () => {
+    const html = renderToStaticMarkup(
+      <BlocAvenantAppel
+        apporteurId={ID}
+        vue={{
+          ...base,
+          actif: false,
+          ligne: ligne("accepte", { accepteAt: new Date("2026-12-02T10:00:00Z") }),
+          notification: { etat: "echec" },
+        }}
+      />,
+    );
+    expect(html).toContain("data-avenant-appel-eteint");
+    expect(html).not.toContain("Proposer l&#x27;option d&#x27;appel");
+    expect(html).toContain("Enregistrer la fin demandée");
+    expect(html).toContain("Renvoyer la confirmation");
   });
 });
 

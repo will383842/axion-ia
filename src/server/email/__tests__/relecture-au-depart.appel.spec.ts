@@ -19,6 +19,8 @@ const { etat, lire } = vi.hoisted(() => {
   const etat = {
     panne: null as null | string,
     interrupteur: null as null | { value: unknown },
+    /** `equipe.appel_reception` : `undefined` = même valeur que `interrupteur`. */
+    appelReception: undefined as undefined | null | { value: unknown },
     opposition: null as null | { id: string },
     apporteur: null as null | Record<string, unknown>,
     retrait: null as null | { remisLe: Date | null },
@@ -41,7 +43,14 @@ const { etat, lire } = vi.hoisted(() => {
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
-    siteSetting: { findUnique: lire("interrupteur", () => etat.interrupteur) },
+    siteSetting: {
+      findUnique: async (a: { where: { key: string } }) =>
+        lire("interrupteur", () =>
+          a.where.key === "equipe.appel_reception" && etat.appelReception !== undefined
+            ? etat.appelReception
+            : etat.interrupteur,
+        )(),
+    },
     emailOpposition: { findUnique: lire("opposition", () => etat.opposition) },
     apporteurReseau: { findUnique: lire("apporteur", () => etat.apporteur) },
     apporteurReseauRetrait: { findUnique: lire("retrait", () => etat.retrait) },
@@ -92,11 +101,42 @@ const lancer = (job: JobAuDepart) => {
   return lecteur(job);
 };
 
+/** Une demande sur laquelle aucune offre n'est posée (les interrupteurs seuls décident). */
+const sansOffre = () => {
+  etat.demande = {
+    ...(etat.demande as object),
+    appelEtat: null,
+    gardeJusquAt: null,
+    repriseAt: null,
+  };
+};
+
+/** Un état propre à chaque gabarit : celui qui laisse partir. */
+const laissePartir = (nom: string) => {
+  etat.demande = {
+    ...(etat.demande as object),
+    appelEtat:
+      nom === N.rappeler
+        ? "essai"
+        : nom === N.coordonnees
+          ? "option"
+          : nom === N.delaiFini
+            ? "echue"
+            : null,
+    repriseAt: nom === N.delaiFini ? IL_Y_A_1H : null,
+    appelPrisAt: nom === N.coordonnees || nom === N.reponse ? IL_Y_A_1H : null,
+    appelJusquAt: nom === N.rappeler || nom === N.coordonnees ? DANS_2H : null,
+    appelContactId: nom === N.reservee ? "c0c0c0c0-0000-4000-8000-000000000000" : null,
+    affectation: nom === N.reservee ? "gardee" : null,
+  };
+};
+
 /** L'état « tout va bien » d'une demande d'appel en cours, du point de vue de A1. */
 beforeEach(() => {
   etat.panne = null;
   etat.lectures = [];
   etat.interrupteur = { value: { actif: true, depuis: "2026-12-18T10:00:00.000Z" } };
+  etat.appelReception = undefined;
   etat.opposition = null;
   etat.apporteur = { statut: "signe", resilieAt: null, effaceLe: null };
   etat.retrait = null;
@@ -129,40 +169,52 @@ describe("A1 à A9 : contrôles communs", () => {
   it.each(A1_A9)(
     "%s : tout va bien, ou l'état propre au gabarit, mais jamais une exception",
     async (nom) => {
-      // Un état propre à chaque gabarit : on prépare celui qui laisse partir.
-      etat.demande = {
-        ...(etat.demande as object),
-        appelEtat:
-          nom === N.rappeler
-            ? "essai"
-            : nom === N.coordonnees
-              ? "option"
-              : nom === N.delaiFini
-                ? "echue"
-                : null,
-        repriseAt: nom === N.delaiFini ? IL_Y_A_1H : null,
-        appelPrisAt: nom === N.coordonnees || nom === N.reponse ? IL_Y_A_1H : null,
-        appelJusquAt: nom === N.rappeler || nom === N.coordonnees ? DANS_2H : null,
-        appelContactId: nom === N.reservee ? "c0c0c0c0-0000-4000-8000-000000000000" : null,
-        affectation: nom === N.reservee ? "gardee" : null,
-      };
+      laissePartir(nom);
       expect(await lancer(jobApporteur(nom))).toBeNull();
     },
   );
 
   it.each(SOUS_INTERRUPTEUR)(
-    "%s : interrupteur equipe.garde_demandes ÉTEINT → retenu, sans autre lecture",
+    "%s : interrupteur equipe.garde_demandes ÉTEINT et aucune offre posée → retenu, sans autre lecture",
     async (nom) => {
       etat.interrupteur = { value: { actif: false, depuis: null } };
+      sansOffre();
       expect(await lancer(jobApporteur(nom))).toMatch(
-        /interrupteur « equipe\.garde_demandes » éteint/,
+        /interrupteur « equipe\.garde_demandes » ou « equipe\.appel_reception » éteint/,
       );
-      expect(etat.lectures).toEqual(["interrupteur"]);
+      expect(etat.lectures).toEqual(["interrupteur", "demande"]);
+    },
+  );
+
+  it.each(SOUS_INTERRUPTEUR)(
+    "%s : `equipe.appel_reception` éteint (garde allumé) et aucune offre posée → retenu",
+    async (nom) => {
+      etat.appelReception = { value: { actif: false, depuis: null } };
+      sansOffre();
+      expect(await lancer(jobApporteur(nom))).toMatch(/éteint/);
+    },
+  );
+
+  it.each([N.offre, N.rappelOffre])(
+    "%s : offre déjà posée → elle garde ses e-mails même si l'un des deux interrupteurs est éteint",
+    async (nom) => {
+      for (const cas of [
+        () => (etat.interrupteur = { value: { actif: false, depuis: null } }),
+        () => (etat.appelReception = { value: { actif: false, depuis: null } }),
+        () => (etat.interrupteur = null),
+      ]) {
+        etat.interrupteur = { value: { actif: true, depuis: "2026-12-18T10:00:00.000Z" } };
+        etat.appelReception = undefined;
+        cas();
+        etat.demande = { ...(etat.demande as object), gardeJusquAt: DANS_2H };
+        expect(await lancer(jobApporteur(nom)), nom).toBeNull();
+      }
     },
   );
 
   it.each(SOUS_INTERRUPTEUR)("%s : interrupteur absent de la base → éteint", async (nom) => {
     etat.interrupteur = null;
+    sansOffre();
     expect(await lancer(jobApporteur(nom))).toMatch(/éteint/);
   });
 
@@ -170,6 +222,7 @@ describe("A1 à A9 : contrôles communs", () => {
     "%s : « actif: true » sans date n'allume rien (même règle que l'équipe)",
     async (nom) => {
       etat.interrupteur = { value: { actif: true } };
+      sansOffre();
       expect(await lancer(jobApporteur(nom))).toMatch(/éteint/);
     },
   );
@@ -197,7 +250,7 @@ describe("A1 à A9 : contrôles communs", () => {
   });
 
   it.each(A1_A9)(
-    "%s : apporteur résilié, non signé, effacé, en retrait ou en préavis → retenu",
+    "%s : apporteur résilié, non signé, effacé ou en retrait → retenu",
     async (nom) => {
       for (const cas of [
         () => (etat.apporteur = { statut: "resilie", resilieAt: null, effaceLe: null }),
@@ -205,7 +258,6 @@ describe("A1 à A9 : contrôles communs", () => {
         () => (etat.apporteur = { statut: "signe", resilieAt: null, effaceLe: IL_Y_A_1H }),
         () => (etat.apporteur = null),
         () => (etat.retrait = { remisLe: null }),
-        () => (etat.preavis = { executeeAt: null }),
       ]) {
         etat.apporteur = { statut: "signe", resilieAt: null, effaceLe: null };
         etat.retrait = null;
@@ -216,9 +268,23 @@ describe("A1 à A9 : contrôles communs", () => {
     },
   );
 
+  it.each(A1_A9)(
+    "%s : apporteur en préavis de résiliation → PART (l'avenant d'appel vaut pendant le préavis) ; fin effective → retenu",
+    async (nom) => {
+      laissePartir(nom);
+      etat.preavis = { executeeAt: null };
+      expect(await lancer(jobApporteur(nom))).toBeNull();
+      expect(etat.lectures).not.toContain("preavis");
+      etat.apporteur = { statut: "signe", resilieAt: IL_Y_A_1H, effaceLe: null };
+      expect(await lancer(jobApporteur(nom))).toMatch(/n'est plus actif/);
+      etat.apporteur = { statut: "resilie", resilieAt: null, effaceLe: null };
+      expect(await lancer(jobApporteur(nom))).toMatch(/n'est plus actif/);
+    },
+  );
+
   it.each(
     A1_A9.flatMap((nom) =>
-      ["interrupteur", "opposition", "apporteur", "retrait", "preavis", "demande"]
+      ["interrupteur", "opposition", "apporteur", "retrait", "demande"]
         .filter((lecture) => !(nom === N.attribuee && lecture === "interrupteur"))
         .map((lecture) => [nom, lecture] as const),
     ),
@@ -524,7 +590,7 @@ describe("C2 : contact, délai fini, client opposé, demande reprise", () => {
     }
   });
 
-  it("apporteur chargé de la demande : absent, résilié, effacé, en retrait ou en préavis → retenu", async () => {
+  it("apporteur chargé de la demande : absent, résilié, effacé ou en retrait → retenu ; en préavis → part", async () => {
     essai({ apporteurId: null });
     expect(await lancer(job())).toMatch(/aucun apporteur/);
     essai({ apporteurId: APPORTEUR });
@@ -536,18 +602,22 @@ describe("C2 : contact, délai fini, client opposé, demande reprise", () => {
     etat.retrait = { remisLe: null };
     expect(await lancer(job())).toMatch(/retrait/);
     etat.retrait = null;
+    // Préavis de résiliation : l'avenant d'appel vaut encore, l'e-mail part.
     etat.preavis = { executeeAt: null };
-    expect(await lancer(job())).toMatch(/préavis/);
+    expect(await lancer(job())).toBeNull();
     etat.preavis = null;
     expect(await lancer(job())).toBeNull();
   });
 
   it("interrupteur « equipe.garde_demandes » éteint ou absent → l'e-mail du client ne part pas", async () => {
-    essai();
+    essai({ appelEtat: null, gardeJusquAt: null, repriseAt: null });
     etat.interrupteur = { value: { actif: false, depuis: null } };
     expect(await lancer(job())).toMatch(/éteint/);
     etat.interrupteur = null;
     expect(await lancer(job())).toMatch(/éteint/);
+    // Offre déjà posée (essai en cours) : l'e-mail du client part malgré l'interrupteur éteint.
+    essai();
+    expect(await lancer(job())).toBeNull();
   });
 
   it.each(["interrupteur", "opposition", "demande"])(

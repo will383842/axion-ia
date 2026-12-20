@@ -54,7 +54,8 @@ import { heureLimiteGarde, heureRappelAvant, promesseClient } from "@/lib/equipe
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { SITE_URL } from "@/lib/site-url";
-import { CLES_EQUIPE, interrupteurEquipeActif, lireValeur } from "@/server/equipe/interrupteurs";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
+import { receptionAppelEnService } from "./reception-en-service";
 
 import { envoyerEmailApporteurGarde } from "./emails-garde";
 import { occupeeParUnAutre } from "./garde-occupation";
@@ -205,7 +206,7 @@ export async function avenantAppelEnVigueur(
 
 /**
  * Le régime d'une demande reçue à `recueAt`. « appel_v4 » seulement si, ensemble :
- *  · l'interrupteur `equipe.appel_reception` est allumé (clé absente, mal formée ou illisible = éteint = `null`) ;
+ *  · la réception est en service : `equipe.appel_reception` ET `equipe.garde_demandes` allumés (clé absente, mal formée ou illisible = éteint = `null`) ;
  *  · l'apporteur est actif : contrat signé et pas retiré du réseau ;
  *  · son avenant de l'option d'appel est en vigueur à la réception (`avenantAppelEnVigueur`).
  * Toute erreur de lecture rend `null` : fermé, jamais « appel_v4 ».
@@ -232,8 +233,8 @@ async function lireRegimeAppel(
   db: DbRegime,
   avenantEnVigueur: AvenantAppelEnVigueur,
 ): Promise<RegimeDemande> {
-  if (!(await interrupteurEquipeActif(CLES_EQUIPE.appelReception, db as typeof prisma)))
-    return null;
+  // Une seule règle « réception réellement en service » (les deux interrupteurs), la même que le contrôle au départ.
+  if (!(await receptionAppelEnService(db as never))) return null;
   const a = await db.apporteurReseau.findUnique({
     where: { id: apporteurId },
     select: { statut: true },
@@ -580,11 +581,7 @@ async function poserAppel(
       let aLEquipe = false;
       try {
         // Relu SANS cache, dans la transaction : un interrupteur éteint est vu tout de suite (le cache dure 30 s).
-        const reglage = await t.siteSetting.findUnique({
-          where: { key: CLES_EQUIPE.appelReception },
-          select: { value: true },
-        });
-        aLEquipe = !lireValeur(reglage?.value).actif;
+        aLEquipe = !(await receptionAppelEnService(t as never));
       } catch {
         aLEquipe = true;
       }

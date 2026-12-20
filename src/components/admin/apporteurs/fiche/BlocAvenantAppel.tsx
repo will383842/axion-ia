@@ -1,6 +1,6 @@
 // Fiche apporteur : le bloc « Avenant — option d'appel » (`option-appel-v1`). Composant SERVEUR, formulaires
-// HTML sans JavaScript. Rendu SEULEMENT si `equipe.avenant_appel` est allumé (la vue est `null` sinon, et la
-// fiche reste comme avant). Les règles sont refaites côté serveur ; ce bloc dit l'état et ce qui bloque.
+// HTML sans JavaScript. Rendu si `equipe.avenant_appel` est allumé ; éteint, la vue est `null` (la fiche reste comme avant)
+// sauf pour qui a un avenant accepté : fin demandée et renvoi de l'exemplaire restent possibles. Les règles sont refaites côté serveur ; ce bloc dit l'état et ce qui bloque.
 //
 // · Proposer : apporteur éligible, aucune ligne active (un « Demandes reçues par votre page » en attente doit
 //   d'abord être retiré ; accepté, le cas se traite à la main). Super administrateur.
@@ -98,7 +98,13 @@ export function BlocAvenantAppel({
           {ALERTE_NOTIFICATION[alerte]}
         </p>
       ) : null}
-      {!vue.eligible && vue.motifNonEligible ? (
+      {!vue.actif ? (
+        <p className="text-fg-soft" data-avenant-appel-eteint>
+          La fonction est éteinte : seuls la fin demandée par l&apos;apporteur et le renvoi de son
+          exemplaire restent possibles.
+        </p>
+      ) : null}
+      {vue.actif && !vue.eligible && vue.motifNonEligible ? (
         <p className="text-fg-soft">Non éligible : {vue.motifNonEligible}</p>
       ) : null}
       {!ligneActive && vue.v1Active === "propose" ? (
@@ -108,7 +114,7 @@ export function BlocAvenantAppel({
         <p className="text-fg-soft">{MESSAGES_AVENANT_APPEL.v1Accepte}</p>
       ) : null}
       <div className="flex flex-wrap gap-3">
-        {!ligneActive ? (
+        {!ligneActive && vue.actif ? (
           <form action={proposerAvenantAppelAction}>
             <input type="hidden" name="apporteurId" value={apporteurId} />
             <button type="submit" className={BOUTON} disabled={!peutProposer}>
@@ -116,7 +122,7 @@ export function BlocAvenantAppel({
             </button>
           </form>
         ) : null}
-        {l?.statut === "propose" ? (
+        {l?.statut === "propose" && vue.actif ? (
           <form action={retirerPropositionAvenantAppelAction}>
             <input type="hidden" name="apporteurId" value={apporteurId} />
             <button type="submit" className={BOUTON}>
