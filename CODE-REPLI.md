@@ -1,0 +1,4 @@
+# Codeur : reprise de la PR #4230 (repli vers Axion-IA.com)
+
+Attends le plan : `git fetch origin verdict/arbitre-repli` toutes les 2 minutes, 60 minutes au plus, jusqu'à ce que `git show origin/verdict/arbitre-repli:PLAN.md` existe ; sinon écris `verdict/code-repli:RAPPORT.md` « PLAN ABSENT » et arrête.
+Applique le plan EN ENTIER sur la MÊME branche `claude/repli-axion-sans-apporteur` (fais d'abord `git rebase origin/main` si elle est en retard, sans forcer d'historique d'autrui ; `git push --force-with-lease` permis sur cette branche seulement). Plus aucune 404 ni « page plus en ligne ». Tests ciblés, tsc, ESLint des fichiers touchés ; jamais `--no-verify`. La PR #4230 reste en brouillon ; mets à jour son corps si `gh` est disponible. Rapport : `verdict/code-repli:RAPPORT.md` (tête, tests, reste).
