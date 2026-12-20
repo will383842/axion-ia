@@ -39,7 +39,7 @@
 .p27 .cm-g {
   display: grid;
   gap: var(--s-4);
-  margin-top: var(--s-5);
+  margin-top: var(--s-6);
 }
 .p27 .cm-fiche {
   display: grid;
@@ -180,7 +180,7 @@
 .p27 .cm-a4 {
   width: min(220px, 60%);
   aspect-ratio: 1 / 1.414;
-  margin: var(--s-5) auto var(--s-3);
+  margin: var(--s-6) auto var(--s-3);
   background: var(--color-paper);
   border: 1px solid var(--color-sand-deep);
   box-shadow: var(--shadow-card);
@@ -260,7 +260,7 @@
     top: calc(var(--hdh, 72px) + 24px);
   }
   .p27 .cm-feuille-h {
-    padding: 20px var(--s-5);
+    padding: 20px var(--s-6);
   }
   .p27 .cm-feuille-c {
     padding: var(--s-6);

@@ -6,7 +6,6 @@
  */
 import type { ComponentProps } from "react";
 
-import { RemonterAuMessage } from "@/components/booking/RemonterAuMessage";
 import { Link } from "@/i18n/navigation";
 import { CHAMP_JETON, CHAMP_LOCALE_ANNULATION } from "@/server/calendly/liens-rendez-vous";
 
@@ -29,7 +28,6 @@ const CLE = "appel-annuler" as const;
 export function MessageEchecAnnuler({ raison }: { raison: string }) {
   return (
     <>
-      <RemonterAuMessage vers="echec-precedent" />
       <AlerteJeton id="echec-precedent">
         {raison === "silence" ? (
           <>
@@ -111,7 +109,6 @@ export function EcranAnnulerConfirmer({
 export function EcranAnnulerAccompli({ deja, hrefReprise }: { deja: boolean; hrefReprise: Href }) {
   return (
     <CadreJeton cle={CLE}>
-      <RemonterAuMessage />
       {/* Deux phrases distinctes : « nous venons de l'annuler » dit à quelqu'un qui reclique qu'il vient d'annuler autre chose. */}
       <TeteJeton
         picto="coche"

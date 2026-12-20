@@ -70,8 +70,8 @@
   align-items: center;
   justify-content: center;
   gap: 2px;
-  width: 96px;
-  padding: 14px 8px;
+  min-width: 96px;
+  padding: 14px 12px;
   background: var(--color-terracotta-soft);
   color: var(--color-terracotta-deep);
   text-align: center;
@@ -80,7 +80,7 @@
   font-size: 1rem;
   font-weight: 800;
   line-height: 1;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
 }
 .p27 .jt-jour .n {
@@ -143,6 +143,7 @@
   width: 100%;
   justify-content: center;
   min-height: 56px;
+  border: 0;
   font: inherit;
   font-weight: 800;
   cursor: pointer;
@@ -228,7 +229,8 @@
 }
 @media (max-width: 380px) {
   .p27 .jt-jour {
-    width: 84px;
+    min-width: 84px;
+    padding-inline: 8px;
   }
 }
 .p27 .jt-act .p27-btn--mocha:hover {

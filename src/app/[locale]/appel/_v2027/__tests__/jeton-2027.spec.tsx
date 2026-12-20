@@ -25,7 +25,6 @@ vi.mock("@/i18n/navigation", () => ({
 }));
 vi.mock("../../annuler/actions", () => ({ annulerDepuisLeLien: async () => {} }));
 vi.mock("../../reporter/actions", () => ({ reporterDepuisLeLien: async () => {} }));
-vi.mock("@/components/booking/RemonterAuMessage", () => ({ RemonterAuMessage: () => null }));
 
 import { heureDeParis } from "../jeton";
 import * as A from "../EcransAnnuler";
@@ -240,6 +239,11 @@ describe("branchement : logique inchangée, interrupteur éteint", () => {
       "ReportSurPlace",
     ])
       expect(p, m).toContain(m);
+  });
+
+  it("aucun composant client atteint : pas de RemonterAuMessage dans la version v2027", () => {
+    for (const f of ["EcransAnnuler.tsx", "EcransReporter.tsx", "jeton.tsx"])
+      expect(sansCommentaires(lire(f)), f).not.toContain("RemonterAuMessage");
   });
 
   it("aucun « use client » dans les nouveaux fichiers ; les liens internes existent", () => {

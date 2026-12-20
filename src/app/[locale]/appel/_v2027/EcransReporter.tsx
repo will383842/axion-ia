@@ -6,7 +6,6 @@
  */
 import type { ComponentProps, ReactNode } from "react";
 
-import { RemonterAuMessage } from "@/components/booking/RemonterAuMessage";
 import { Link } from "@/i18n/navigation";
 import {
   CHAMP_JETON,
@@ -72,7 +71,6 @@ export function MessageEchecReporter({
   }
   return (
     <>
-      <RemonterAuMessage vers="echec-precedent" />
       <AlerteJeton id="echec-precedent">{corps}</AlerteJeton>
     </>
   );
@@ -199,7 +197,6 @@ export function EcranReporterConfirmer({
 export function EcranReporterFait() {
   return (
     <CadreJeton cle={CLE}>
-      <RemonterAuMessage />
       <TeteJeton
         picto="coche"
         ton="ok"
