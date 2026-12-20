@@ -1,0 +1,3 @@
+# PR #4219 (page provisoire, branche `claude/page-provisoire-enrichie`, tu es autorisé à y pousser) : retirer le délai de rapport
+
+Règle de Will (20/12) : plus aucun délai de rapport (« sous N jours ouvrés ») dans les pages et contenus publics. Dans `BlocAxionProvisoire.tsx`, retire la mention du délai (`DELAI_RAPPORT_JOURS_OUVRES`) : la phrase devient par exemple « Tout commence par la Journée IA : une journée dans votre entreprise, puis un rapport chiffré. » Aucun autre délai ni chiffre de durée ajouté. Mets à jour le test (il doit refuser « jours ouvrés » dans le bloc). Ne touche à rien d'autre (une autre session retire le délai du reste du site). tsc, eslint, tests `provisoire`. Verdict sur `verdict/retouche-4219-delai` : `FAIT — tête X`.
