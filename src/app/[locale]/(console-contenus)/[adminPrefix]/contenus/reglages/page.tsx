@@ -21,6 +21,7 @@ export default async function PageReglages({
   params,
 }: {
   params: Promise<{ adminPrefix: string }>;
+  searchParams?: Promise<{ erreur?: string | undefined }>;
 }) {
   const { adminPrefix } = await params;
   const session = (await auth().catch(() => null)) as { user?: { role?: string | null } } | null;
