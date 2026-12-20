@@ -672,8 +672,30 @@ describe("annonce et rappel de garde : retenus après une reprise", () => {
     expect(await lire("apporteur-demande-via-page", p, new Date())).toMatch(/reprise/);
     expect(await lire("apporteur-demande-via-page", p, null)).toBeNull();
   });
-  it("annonce sans régime ou « sans boutons » : conçue pour partir après la reprise", async () => {
+  it("annonce « coordonnées dans votre espace » : retenue si reprise ou demande terminée, part sinon", async () => {
+    const p = { demandeId: DEMANDE, avecCoordonnees: true };
+    expect(await lire("apporteur-demande-via-page", p, new Date())).toMatch(/reprise/);
+    expect(await lire("apporteur-demande-via-page", p, null)).toBeNull();
+    etat.demande = { ...(etat.demande as object), repriseAt: null, issue: "retenu" };
+    expect(
+      await lancer({
+        template: "apporteur-demande-via-page",
+        entityType: "ApporteurReseau",
+        entityId: APPORTEUR,
+        payload: p,
+      }),
+    ).toMatch(/terminée/);
+    etat.demande = { ...(etat.demande as object), issue: "en_cours" };
+  });
+  it("annonce sans coordonnées ou « sans boutons » : part encore après la reprise", async () => {
     expect(await lire("apporteur-demande-via-page", { demandeId: DEMANDE }, new Date())).toBeNull();
+    expect(
+      await lire(
+        "apporteur-demande-via-page",
+        { demandeId: DEMANDE, avecCoordonnees: false },
+        new Date(),
+      ),
+    ).toBeNull();
     const sansBoutons = { demandeId: DEMANDE, repriseGarde: true, repriseMotif: "occupee" };
     expect(await lire("apporteur-demande-via-page", sansBoutons, new Date())).toBeNull();
   });
