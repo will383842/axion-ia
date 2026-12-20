@@ -82,6 +82,8 @@ const BUDGET_CAP_USD = 0.1;
 /** Les deux H2 fixes de toute actualité (R1). Leur absence passe par la boucle qualité. */
 export const H2_CE_QUE_CA_CHANGE = "Ce que ça change pour vous";
 export const H2_NOTRE_RECOMMANDATION = "Notre recommandation";
+/** Titre du court paragraphe neutre qui clôt l'actualité (F151) : ni vente, ni contact. */
+export const H2_CE_QUE_CA_CHANGE_ORGANISATION = "Ce que ça change pour votre organisation";
 
 function normaliserIntitule(t: string): string {
   return t
@@ -130,7 +132,7 @@ Règles absolues :
 - Un même mot technique (ex. « agent ») ne revient pas plus de 3 fois ; varie avec des mots simples (« assistant qui agit seul »).
 - Les noms de produits pour développeurs ne vont ni dans le titre ni dans le chapeau.
 - Structure : 3 à 6 sous-titres <h2>, article scannable, aucun <h2> vide. DEUX <h2> sont obligatoires, avec exactement ces intitulés et dans cet ordre, en fin d'article : « ${H2_CE_QUE_CA_CHANGE} » (l'effet concret sur une petite entreprise) puis « ${H2_NOTRE_RECOMMANDATION} » (notre avis, net : ce qu'il faut faire, ou ne pas faire, et dans quel ordre).
-- CTA discret en fin d'article uniquement : "Axion-IA accompagne les entreprises dans leur transformation IA — contact@axion-ia.com."
+- Fin d'article : termine par un court paragraphe (3 à 4 phrases) sous un dernier <h2> titré « ${H2_CE_QUE_CA_CHANGE_ORGANISATION} ». Il est concret et neutre : une conséquence pratique pour une organisation, une question à se poser. Aucune vente, aucun nom d'entreprise, aucune adresse e-mail, aucun lien de contact, aucun appel à nous écrire.
 - Le keyword principal DOIT apparaître textuellement dans le H1.
 - 0 délai chiffré, 0 prix en dur.
 - Longueur : vise 550-750 mots (digest d'actualité commenté). Minimum STRICT 550 mots. Si la source est courte, développe l'analyse de marché et l'angle opérationnel Axion-IA (impacts concrets pour une entreprise de quelques dizaines de personnes, ce que ça change pour un dirigeant). N'INVENTE JAMAIS de faits pour rallonger : enrichis uniquement avec le contexte marché vérifiable et l'angle Axion-IA (section finale). Reste plus court qu'un guide, mais suffisamment développé pour être autonome et utile.
