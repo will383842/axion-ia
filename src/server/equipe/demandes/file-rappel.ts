@@ -18,7 +18,10 @@ import { hhMm, jjmm, LIBELLES_ISSUE, type IssueDemande } from "@/server/equipe/d
 import { JOB_ID_DEMANDE_VIA_PAGE } from "@/server/equipe/demandes/reprise";
 import { lireTelephone } from "@/server/equipe/demandes/telephone-lisible";
 
-type Db = Pick<typeof prisma, "teamMemberDemande" | "submission" | "teamMember" | "emailLog">;
+type Db = Pick<
+  typeof prisma,
+  "teamMemberDemande" | "submission" | "teamMember" | "emailLog" | "apporteurAffectationForcee"
+>;
 
 export type PhaseCarte =
   "alerte" | "axion_maintenant" | "fenetre" | "relance" | "rappele" | "termine";
@@ -277,6 +280,15 @@ export async function lireFileRappel(maintenant: Date, db: Db = prisma): Promise
       select: { jobId: true },
     });
     const nonRemis = new Set(logs.map((x) => x.jobId));
+    // Demandes attribuées par l'équipe (console), quel que soit leur régime : comptes seulement, aucun motif lu.
+    const attribuees = new Set(
+      (
+        await db.apporteurAffectationForcee.findMany({
+          where: { demandeId: { in: demandes.map((d) => d.id) } },
+          select: { demandeId: true },
+        })
+      ).flatMap((a) => (a.demandeId ? [a.demandeId] : [])),
+    );
 
     const cartes = demandes.map((d) => {
       const s = parSub.get(d.submissionId);
@@ -302,6 +314,7 @@ export async function lireFileRappel(maintenant: Date, db: Db = prisma): Promise
         appelJusquAt: d.appelJusquAt,
         appelEtat: d.appelEtat,
         gardeJusquAt: d.gardeJusquAt,
+        attribueeParEquipe: attribuees.has(d.id),
       };
       return construireCarte(
         {

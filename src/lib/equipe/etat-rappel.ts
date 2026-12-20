@@ -78,6 +78,11 @@ export interface LigneRappel {
   appelEtat?: string | null;
   /** Régime appel : heure limite de l'offre, tant qu'elle n'est pas prise. */
   gardeJusquAt?: Date | null;
+  /**
+   * Une attribution de l'équipe (console) est écrite pour cette demande, QUEL QUE SOIT son régime, y compris l'ancien
+   * régime né du formulaire. Absent des appelants qui ne le lisent pas : traité comme faux.
+   */
+  attribueeParEquipe?: boolean;
 }
 
 export interface ContexteRappel {
@@ -125,6 +130,8 @@ function motifDeFin(l: LigneRappel): EtatRappel["motifFin"] {
   // Terminée pour l'équipe : ni file « à appeler », ni alerte. L'appel du client a pu ne pas être noté : voir `clientAppeleNote`.
   if (l.regime === "appel_v4" && (l.appelEtat === "attribuee" || l.appelEtat === "forcee"))
     return "attribuee";
+  // Quel que soit le régime : une attribution de l'équipe est écrite pour la demande (ancien régime compris).
+  if (l.attribueeParEquipe === true) return "attribuee";
   if (l.calendlyEventId || l.relancesMotif === "visio") return "visio";
   if (l.relancesMotif && ARRETS.includes(l.relancesMotif)) return "arret";
   if (l.relance2At && (l.rappelAxionAt || l.rappelPersonneAt)) return "relances_finies";
