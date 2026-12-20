@@ -1,9 +1,11 @@
 /**
  * Adresse lisible de la photo publique d'un collaborateur : module PUR (aucun accès base ni disque).
  *
- * Forme : `/equipe/photo/<slug>-<collaboratrice|collaborateur>-axion-ia-<version>-<largeur>.<format>`,
+ * Forme : `/equipe/photo/<slug>-<collaboratrice|collaborateur>-axion-ia-<version>-l2-<largeur>.<format>`,
  * hors de `/api/`. La version (8 premiers caractères du jeton de la photo) change à chaque remplacement ;
- * le mot suit l'accord choisi par la personne. Une photo n'a donc qu'une seule adresse valide.
+ * le mot suit l'accord choisi par la personne ; `l2` marque la version du logo incrusté : une adresse neuve
+ * oblige les moteurs à renouveler la vignette. Une photo n'a donc qu'une seule adresse valide ; l'ancienne
+ * forme (sans `l2`) redirige en 301 vers la nouvelle.
  */
 import type { Accord } from "./types";
 
@@ -29,7 +31,19 @@ export function accordPourPhoto(categoryAnswers: unknown): Accord {
   return "n";
 }
 
+/** Marqueur de version du logo dans le nom du fichier servi. */
+export const MARQUEUR_LOGO_ADRESSE = "l2";
+
 export function adressePhoto(
+  e: { slug: string; accord: Accord; jeton: string },
+  largeur: LargeurAdressePhoto,
+  format: FormatAdressePhoto,
+): string {
+  return `/equipe/photo/${e.slug}-${motPhoto(e.accord)}-axion-ia-${versionPhoto(e.jeton)}-${MARQUEUR_LOGO_ADRESSE}-${largeur}.${format}`;
+}
+
+/** Ancienne forme de l'adresse (sans marqueur) : ne sert qu'à la redirection et à la purge des caches. */
+export function adressePhotoAncienne(
   e: { slug: string; accord: Accord; jeton: string },
   largeur: LargeurAdressePhoto,
   format: FormatAdressePhoto,
@@ -38,7 +52,7 @@ export function adressePhoto(
 }
 
 export const NOM_PHOTO =
-  /^([a-z0-9]+(?:-[a-z0-9]+)*)-(collaboratrice|collaborateur)-axion-ia-([a-f0-9]{8})-(1024|640|256)\.(avif|webp)$/;
+  /^([a-z0-9]+(?:-[a-z0-9]+)*)-(collaboratrice|collaborateur)-axion-ia-([a-f0-9]{8})(-l2)?-(1024|640|256)\.(avif|webp)$/;
 
 export interface NomPhotoAnalyse {
   slug: string;
@@ -46,6 +60,8 @@ export interface NomPhotoAnalyse {
   version: string;
   largeur: LargeurAdressePhoto;
   format: FormatAdressePhoto;
+  /** Vrai si le nom porte le marqueur `l2` (adresse actuelle) ; faux = ancienne adresse. */
+  logo: boolean;
 }
 
 export function analyserNomPhoto(nom: string): NomPhotoAnalyse | null {
@@ -55,7 +71,8 @@ export function analyserNomPhoto(nom: string): NomPhotoAnalyse | null {
     slug: m[1] as string,
     mot: m[2] as NomPhotoAnalyse["mot"],
     version: m[3] as string,
-    largeur: Number(m[4]) as LargeurAdressePhoto,
-    format: m[5] as FormatAdressePhoto,
+    largeur: Number(m[5]) as LargeurAdressePhoto,
+    format: m[6] as FormatAdressePhoto,
+    logo: m[4] === "-l2",
   };
 }

@@ -36,7 +36,7 @@ beforeAll(async () => {
 import { GET } from "../route";
 import { viderCacheInterrupteursEquipe } from "@/server/equipe/interrupteurs";
 
-const NOM = "camille-lyon-collaboratrice-axion-ia-1a2b3c4d";
+const NOM = "camille-lyon-collaboratrice-axion-ia-1a2b3c4d-l2";
 const appel = (largeur: number) =>
   GET(new Request("http://x"), {
     params: Promise.resolve({ fichier: `${NOM}-${largeur}.webp` }),

@@ -1,5 +1,5 @@
 // Sert la photo publique d'un collaborateur à une adresse lisible :
-// `/equipe/photo/<slug>-<collaboratrice|collaborateur>-axion-ia-<version>-<largeur>.<avif|webp>`.
+// `/equipe/photo/<slug>-<collaboratrice|collaborateur>-axion-ia-<version>-l2-<largeur>.<avif|webp>`.
 // La base est relue à CHAQUE requête : la photo n'est servie que si la fiche est publiée, sans demande
 // d'effacement et si `photoAffichable` le permet. Une seule adresse valide par photo (version ET mot).
 // Le chemin disque ne vient jamais du nom demandé : il est reconstruit par `nomDisque`.
@@ -73,7 +73,23 @@ export async function GET(
       if (!photoAffichable(m)) return NON_TROUVE();
       const jeton = jetonDeUrl(m.photoUrl256);
       if (!jeton || versionPhoto(jeton) !== nom.version) return NON_TROUVE();
-      if (nom.mot !== motPhoto(accordPourPhoto(m.categoryAnswers))) return NON_TROUVE();
+      const accordM = accordPourPhoto(m.categoryAnswers);
+      if (nom.mot !== motPhoto(accordM)) return NON_TROUVE();
+      // Ancienne adresse (sans `l2`) d'une fiche publiée : 301 vers la nouvelle, mêmes largeur et format.
+      // La nouvelle porte `l2` : aucune boucle possible.
+      if (!nom.logo) {
+        return new Response(null, {
+          status: 301,
+          headers: {
+            Location: adressePhoto(
+              { slug: m.slug, accord: accordM, jeton },
+              nom.largeur,
+              nom.format,
+            ),
+            "Cache-Control": CACHE_COURT,
+          },
+        });
+      }
       const etag = etagPhoto(
         nom.version,
         nom.largeur,

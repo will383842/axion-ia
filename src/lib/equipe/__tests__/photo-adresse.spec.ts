@@ -4,6 +4,7 @@ import {
   NOM_PHOTO,
   accordPourPhoto,
   adressePhoto,
+  adressePhotoAncienne,
   analyserNomPhoto,
   motPhoto,
   versionPhoto,
@@ -24,10 +25,10 @@ describe("photo-adresse", () => {
 
   it("adressePhoto : adresse lisible hors /api/", () => {
     expect(adressePhoto({ slug: "camille-lyon", accord: "f", jeton: JETON }, 1024, "webp")).toBe(
-      "/equipe/photo/camille-lyon-collaboratrice-axion-ia-1a2b3c4d-1024.webp",
+      "/equipe/photo/camille-lyon-collaboratrice-axion-ia-1a2b3c4d-l2-1024.webp",
     );
     expect(adressePhoto({ slug: "paul-rhone", accord: "m", jeton: JETON }, 640, "avif")).toBe(
-      "/equipe/photo/paul-rhone-collaborateur-axion-ia-1a2b3c4d-640.avif",
+      "/equipe/photo/paul-rhone-collaborateur-axion-ia-1a2b3c4d-l2-640.avif",
     );
   });
 
@@ -47,6 +48,7 @@ describe("photo-adresse", () => {
             version: "1a2b3c4d",
             largeur,
             format,
+            logo: true,
           });
         }
       }
@@ -65,6 +67,24 @@ describe("photo-adresse", () => {
     "",
   ])("nom refusé : %s", (nom) => {
     expect(analyserNomPhoto(nom)).toBeNull();
+  });
+
+  it("le nom produit cite le prénom (slug), le métier, la ville et Axion-IA.com", () => {
+    const f = adressePhoto({ slug: "camille-lyon", accord: "f", jeton: JETON }, 1024, "webp");
+    expect(f).toContain("camille-lyon-collaboratrice-axion-ia-");
+    const m = adressePhoto({ slug: "louis-lyon", accord: "m", jeton: JETON }, 1024, "webp");
+    expect(m).toContain("louis-lyon-collaborateur-axion-ia-");
+    expect(f).toContain("-l2-");
+  });
+
+  it("l'ancienne forme est reconnue comme sans logo, la nouvelle comme avec", () => {
+    const e = { slug: "camille-lyon", accord: "f" as const, jeton: JETON };
+    const ancien = adressePhotoAncienne(e, 640, "avif").replace("/equipe/photo/", "");
+    expect(ancien).not.toContain("-l2-");
+    expect(analyserNomPhoto(ancien)?.logo).toBe(false);
+    expect(analyserNomPhoto(adressePhoto(e, 640, "avif").replace("/equipe/photo/", ""))?.logo).toBe(
+      true,
+    );
   });
 
   it("NOM_PHOTO est ancrée", () => {

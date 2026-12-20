@@ -21,7 +21,8 @@ writeFileSync(join(racine, `${J}-p1024-l.webp`), "octets-avec-logo");
 
 import { GET } from "./route";
 
-const NOM = "camille-lyon-collaboratrice-axion-ia-1a2b3c4d-1024";
+const NOM = "camille-lyon-collaboratrice-axion-ia-1a2b3c4d-l2-1024";
+const NOM_ANCIEN = "camille-lyon-collaboratrice-axion-ia-1a2b3c4d-1024";
 const appel = (fichier: string) =>
   GET(new Request("http://x"), { params: Promise.resolve({ fichier }) });
 
@@ -123,7 +124,7 @@ describe("GET /equipe/photo/[fichier]", () => {
   it.each([
     ["../../etc/passwd"],
     [`${NOM}.webp/../x`],
-    [`Camille-lyon-collaboratrice-axion-ia-1a2b3c4d-1024.webp`],
+    [`Camille-lyon-collaboratrice-axion-ia-1a2b3c4d-l2-1024.webp`],
     [`${NOM}.png`],
     [""],
   ])("(6) 404 sans requête en base : %s", async (nom) => {
@@ -159,14 +160,14 @@ describe("GET /equipe/photo/[fichier]", () => {
 });
 
 describe("ancienne adresse après un changement de ville", () => {
-  const ancien = "camille-lyon-collaboratrice-axion-ia-1a2b3c4d-1024.webp";
+  const ancien = "camille-lyon-collaboratrice-axion-ia-1a2b3c4d-l2-1024.webp";
 
   it("même version, même mot : 301 vers la nouvelle adresse", async () => {
     ancienSlugUniquement();
     const r = await appel(ancien);
     expect(r.status).toBe(301);
     expect(r.headers.get("location")).toBe(
-      "/equipe/photo/camille-nantes-collaboratrice-axion-ia-1a2b3c4d-1024.webp",
+      "/equipe/photo/camille-nantes-collaboratrice-axion-ia-1a2b3c4d-l2-1024.webp",
     );
     expect(r.headers.get("cache-control")).toBe("public, max-age=300, s-maxage=300");
     const q = m.findFirst.mock.calls[1]?.[0];
@@ -197,5 +198,42 @@ describe("ancienne adresse après un changement de ville", () => {
       q.where.previousSlugs ? { ...ok, slug: "camille-nantes", photoValideeAt: null } : null,
     );
     expect((await appel(ancien)).status).toBe(404);
+  });
+});
+
+describe("ancienne adresse (sans marqueur de logo)", () => {
+  it("fiche publiée : 301 vers la nouvelle adresse, mêmes largeur et format", async () => {
+    m.findFirst.mockResolvedValue(ok);
+    for (const [l, f] of [
+      [1024, "webp"],
+      [640, "avif"],
+      [256, "webp"],
+    ] as const) {
+      const r = await appel(`${NOM_ANCIEN.replace("1024", String(l))}.${f}`);
+      expect(r.status).toBe(301);
+      expect(r.headers.get("location")).toBe(
+        `/equipe/photo/camille-lyon-collaboratrice-axion-ia-1a2b3c4d-l2-${l}.${f}`,
+      );
+    }
+  });
+
+  it("la cible de la redirection est servie (200) : aucune boucle", async () => {
+    m.findFirst.mockResolvedValue(ok);
+    const r = await appel(`${NOM_ANCIEN}.webp`);
+    const cible = (r.headers.get("location") ?? "").replace("/equipe/photo/", "");
+    const suite = await appel(cible);
+    expect(suite.status).toBe(200);
+  });
+
+  it("fiche non publiée ou inconnue : 404 comme avant", async () => {
+    m.findFirst.mockResolvedValue(null);
+    expect((await appel(`${NOM_ANCIEN}.webp`)).status).toBe(404);
+    m.findFirst.mockResolvedValue({ ...ok, photoValideeAt: null });
+    expect((await appel(`${NOM_ANCIEN}.webp`)).status).toBe(404);
+  });
+
+  it("version fausse : 404, pas de redirection", async () => {
+    m.findFirst.mockResolvedValue(ok);
+    expect((await appel(`${NOM_ANCIEN.replace("1a2b3c4d", "ffffffff")}.webp`)).status).toBe(404);
   });
 });

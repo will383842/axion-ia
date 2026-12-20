@@ -55,7 +55,7 @@ function personne(m: MembrePublic) {
 
 describe("ImageObject du portrait (fiche v2)", () => {
   it("propriétés exactes", () => {
-    const adresse = `${BRAND.url}/equipe/photo/camille-collaboratrice-axion-ia-1a2b3c4d-1024.webp`;
+    const adresse = `${BRAND.url}/equipe/photo/camille-collaboratrice-axion-ia-1a2b3c4d-l2-1024.webp`;
     expect(personne(membre()).image).toEqual({
       "@type": "ImageObject",
       "@id": `${BRAND.url}/fr/equipe/camille#portrait`,

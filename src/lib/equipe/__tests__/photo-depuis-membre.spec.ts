@@ -45,7 +45,7 @@ describe("ficheDepuisMembre : adresse lisible de la photo", () => {
   it("collaboratrice : adresse hors /api/, 1024 × 1280, variantes remplies", () => {
     const photo = ficheDepuisMembre(membre()).fiche.photo;
     const nom = (l: 640 | 1024 | 256, f: "webp" | "avif") =>
-      `/equipe/photo/camille-lyon-collaboratrice-axion-ia-1a2b3c4d-${l}.${f}`;
+      `/equipe/photo/camille-lyon-collaboratrice-axion-ia-1a2b3c4d-l2-${l}.${f}`;
     expect(photo?.src).toBe(nom(1024, "webp"));
     expect(photo?.largeur).toBe(1024);
     expect(photo?.hauteur).toBe(1280);
