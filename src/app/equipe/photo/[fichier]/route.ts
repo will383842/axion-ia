@@ -1,5 +1,6 @@
 // Sert la photo publique d'un collaborateur à une adresse lisible :
-// `/equipe/photo/<slug>-<collaboratrice|collaborateur>-axion-ia-<version>-l2-<largeur>.<avif|webp>`.
+// `/equipe/photo/<slug>-<collaboratrice|collaborateur>-axion-ia-<version>[-l2]-<largeur>.<avif|webp>` (`-l2`
+// seulement si l'interrupteur `equipe.logo_photo` est allumé).
 // La base est relue à CHAQUE requête : la photo n'est servie que si la fiche est publiée, sans demande
 // d'effacement et si `photoAffichable` le permet. Une seule adresse valide par photo (version ET mot).
 // Le chemin disque ne vient jamais du nom demandé : il est reconstruit par `nomDisque`.
@@ -75,27 +76,26 @@ export async function GET(
       if (!jeton || versionPhoto(jeton) !== nom.version) return NON_TROUVE();
       const accordM = accordPourPhoto(m.categoryAnswers);
       if (nom.mot !== motPhoto(accordM)) return NON_TROUVE();
-      // Ancienne adresse (sans `l2`) d'une fiche publiée : 301 vers la nouvelle, mêmes largeur et format.
-      // La nouvelle porte `l2` : aucune boucle possible.
-      if (!nom.logo) {
+      // État du logo lu UNE fois pour toute la requête (adresse, redirection, ETag, fichier servi).
+      const logoActif = await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto);
+      // Une seule adresse est servie selon l'état : allumé = `l2`, éteint = l'adresse d'avant. L'autre forme
+      // redirige vers elle (mêmes largeur et format) : 301 vers `l2` (adresse durable), 302 vers l'ancienne
+      // (provisoire, tant que l'interrupteur est éteint). Chaque cible est servie, jamais redirigée : aucune boucle.
+      if (nom.logo !== logoActif) {
         return new Response(null, {
-          status: 301,
+          status: logoActif ? 301 : 302,
           headers: {
             Location: adressePhoto(
               { slug: m.slug, accord: accordM, jeton },
               nom.largeur,
               nom.format,
+              logoActif,
             ),
             "Cache-Control": CACHE_COURT,
           },
         });
       }
-      const etag = etagPhoto(
-        nom.version,
-        nom.largeur,
-        nom.format,
-        await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto),
-      );
+      const etag = etagPhoto(nom.version, nom.largeur, nom.format, logoActif);
       const commun = {
         ETag: etag,
         // Courte durée : un retrait doit se voir vite, y compris côté CDN.
@@ -111,6 +111,7 @@ export async function GET(
         jeton,
         nom.largeur as LargeurPhoto,
         nom.format,
+        logoActif,
       );
       return new Response(new Uint8Array(octets), {
         headers: {
@@ -131,10 +132,16 @@ export async function GET(
     if (!jeton || versionPhoto(jeton) !== nom.version) return NON_TROUVE();
     const accord = accordPourPhoto(apres.categoryAnswers);
     if (nom.mot !== motPhoto(accord)) return NON_TROUVE();
+    const logoApres = await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto);
     return new Response(null, {
       status: 301,
       headers: {
-        Location: adressePhoto({ slug: apres.slug, accord, jeton }, nom.largeur, nom.format),
+        Location: adressePhoto(
+          { slug: apres.slug, accord, jeton },
+          nom.largeur,
+          nom.format,
+          logoApres,
+        ),
         "Cache-Control": CACHE_COURT,
       },
     });

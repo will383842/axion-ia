@@ -23,13 +23,21 @@ describe("photo-adresse", () => {
     expect(versionPhoto(JETON)).toBe("1a2b3c4d");
   });
 
-  it("adressePhoto : adresse lisible hors /api/", () => {
-    expect(adressePhoto({ slug: "camille-lyon", accord: "f", jeton: JETON }, 1024, "webp")).toBe(
-      "/equipe/photo/camille-lyon-collaboratrice-axion-ia-1a2b3c4d-l2-1024.webp",
-    );
-    expect(adressePhoto({ slug: "paul-rhone", accord: "m", jeton: JETON }, 640, "avif")).toBe(
+  it("adressePhoto allumé : adresse lisible hors /api/, avec `l2`", () => {
+    expect(
+      adressePhoto({ slug: "camille-lyon", accord: "f", jeton: JETON }, 1024, "webp", true),
+    ).toBe("/equipe/photo/camille-lyon-collaboratrice-axion-ia-1a2b3c4d-l2-1024.webp");
+    expect(adressePhoto({ slug: "paul-rhone", accord: "m", jeton: JETON }, 640, "avif", true)).toBe(
       "/equipe/photo/paul-rhone-collaborateur-axion-ia-1a2b3c4d-l2-640.avif",
     );
+  });
+
+  it("adressePhoto éteint (ou état absent) : l'adresse d'avant, sans `l2`", () => {
+    const e = { slug: "camille-lyon", accord: "f" as const, jeton: JETON };
+    const avant = "/equipe/photo/camille-lyon-collaboratrice-axion-ia-1a2b3c4d-1024.webp";
+    expect(adressePhoto(e, 1024, "webp", false)).toBe(avant);
+    expect(adressePhoto(e, 1024, "webp")).toBe(avant);
+    expect(adressePhotoAncienne(e, 1024, "webp")).toBe(avant);
   });
 
   it("aller-retour adressePhoto / analyserNomPhoto", () => {
@@ -40,6 +48,7 @@ describe("photo-adresse", () => {
             { slug: "marie-nantes-2", accord, jeton: JETON },
             largeur,
             format,
+            true,
           );
           const nom = adresse.replace("/equipe/photo/", "");
           expect(analyserNomPhoto(nom)).toEqual({
@@ -70,7 +79,7 @@ describe("photo-adresse", () => {
   });
 
   it("le nom produit cite le prénom (slug), le métier, la ville et Axion-IA.com", () => {
-    const f = adressePhoto({ slug: "camille-lyon", accord: "f", jeton: JETON }, 1024, "webp");
+    const f = adressePhoto({ slug: "camille-lyon", accord: "f", jeton: JETON }, 1024, "webp", true);
     expect(f).toContain("camille-lyon-collaboratrice-axion-ia-");
     const m = adressePhoto({ slug: "louis-lyon", accord: "m", jeton: JETON }, 1024, "webp");
     expect(m).toContain("louis-lyon-collaborateur-axion-ia-");
@@ -82,9 +91,9 @@ describe("photo-adresse", () => {
     const ancien = adressePhotoAncienne(e, 640, "avif").replace("/equipe/photo/", "");
     expect(ancien).not.toContain("-l2-");
     expect(analyserNomPhoto(ancien)?.logo).toBe(false);
-    expect(analyserNomPhoto(adressePhoto(e, 640, "avif").replace("/equipe/photo/", ""))?.logo).toBe(
-      true,
-    );
+    expect(
+      analyserNomPhoto(adressePhoto(e, 640, "avif", true).replace("/equipe/photo/", ""))?.logo,
+    ).toBe(true);
   });
 
   it("NOM_PHOTO est ancrée", () => {

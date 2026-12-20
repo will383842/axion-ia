@@ -4,8 +4,9 @@
  * Forme : `/equipe/photo/<slug>-<collaboratrice|collaborateur>-axion-ia-<version>-l2-<largeur>.<format>`,
  * hors de `/api/`. La version (8 premiers caractères du jeton de la photo) change à chaque remplacement ;
  * le mot suit l'accord choisi par la personne ; `l2` marque la version du logo incrusté : une adresse neuve
- * oblige les moteurs à renouveler la vignette. Une photo n'a donc qu'une seule adresse valide ; l'ancienne
- * forme (sans `l2`) redirige en 301 vers la nouvelle.
+ * oblige les moteurs à renouveler la vignette. Interrupteur `equipe.logo_photo` allumé : l'adresse est celle
+ * avec `l2` et l'ancienne forme redirige en 301 vers elle ; éteint : l'adresse est celle d'avant (sans `l2`),
+ * et la forme `l2` redirige en 302 vers elle.
  */
 import type { Accord } from "./types";
 
@@ -34,12 +35,19 @@ export function accordPourPhoto(categoryAnswers: unknown): Accord {
 /** Marqueur de version du logo dans le nom du fichier servi. */
 export const MARQUEUR_LOGO_ADRESSE = "l2";
 
+/**
+ * Adresse publique de la photo. `avecLogo` = état de l'interrupteur `equipe.logo_photo`, lu UNE fois côté
+ * serveur par l'appelant : allumé, l'adresse porte `l2` ; éteint (ou état inconnu), c'est l'adresse d'avant.
+ */
 export function adressePhoto(
   e: { slug: string; accord: Accord; jeton: string },
   largeur: LargeurAdressePhoto,
   format: FormatAdressePhoto,
+  avecLogo: boolean = false,
 ): string {
-  return `/equipe/photo/${e.slug}-${motPhoto(e.accord)}-axion-ia-${versionPhoto(e.jeton)}-${MARQUEUR_LOGO_ADRESSE}-${largeur}.${format}`;
+  return avecLogo
+    ? `/equipe/photo/${e.slug}-${motPhoto(e.accord)}-axion-ia-${versionPhoto(e.jeton)}-${MARQUEUR_LOGO_ADRESSE}-${largeur}.${format}`
+    : adressePhotoAncienne(e, largeur, format);
 }
 
 /** Ancienne forme de l'adresse (sans marqueur) : ne sert qu'à la redirection et à la purge des caches. */

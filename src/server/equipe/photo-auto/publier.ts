@@ -197,7 +197,7 @@ export function anciennesAdresses(
 ): string[] {
   const lisibles = ([1024, 640, 256] as const).flatMap((l) =>
     (["avif", "webp"] as const).flatMap((f) => [
-      adressePhoto({ slug, accord, jeton: ancienJeton }, l, f),
+      adressePhoto({ slug, accord, jeton: ancienJeton }, l, f, true),
       adressePhotoAncienne({ slug, accord, jeton: ancienJeton }, l, f),
     ]),
   );

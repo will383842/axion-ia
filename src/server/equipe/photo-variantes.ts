@@ -106,6 +106,23 @@ function lireLogo(): Promise<Buffer> {
   return logoEnMemoire;
 }
 
+/** Part de la largeur de la photo occupée par le logo. */
+export const PART_LARGEUR_LOGO = 0.28;
+/** Marge entre le cartouche et les bords bas et droit, en part de la largeur de la photo. */
+export const PART_MARGE_LOGO = 0.04;
+/** Cadre blanc autour du logo, en part de la largeur du logo. */
+export const PART_CADRE_LOGO = 0.06;
+
+/** Pose du cartouche (cadre blanc compris) dans une photo de `largeur` × `hauteur`, pour un logo de `hauteurLogo`. */
+export function poseCartouche(largeur: number, hauteur: number, hauteurLogo: number) {
+  const largeurLogo = Math.round(largeur * PART_LARGEUR_LOGO);
+  const pad = Math.max(2, Math.round(largeurLogo * PART_CADRE_LOGO));
+  const l = largeurLogo + 2 * pad;
+  const h = hauteurLogo + 2 * pad;
+  const marge = Math.round(largeur * PART_MARGE_LOGO);
+  return { largeurLogo, pad, l, h, gauche: largeur - l - marge, haut: hauteur - h - marge };
+}
+
 /**
  * Incruste le logo rectangulaire d'Axion-IA.com en bas à droite, sur un cartouche blanc arrondi discret :
  * logo = 28 % de la largeur de la photo, marge 4 %. Rend un PNG (la compression se fait après).
@@ -116,20 +133,15 @@ export async function composerLogo(
   hauteur: number,
 ): Promise<Buffer> {
   const source = await lireLogo();
-  const largeurLogo = Math.round(largeur * 0.28);
+  const largeurLogo = Math.round(largeur * PART_LARGEUR_LOGO);
   const logo = await sharp(source).resize({ width: largeurLogo }).png().toBuffer();
   const meta = await sharp(logo).metadata();
   const hauteurLogo = meta.height ?? Math.round(largeurLogo * 0.424);
-  const pad = Math.max(2, Math.round(largeurLogo * 0.06));
-  const l = largeurLogo + 2 * pad;
-  const h = hauteurLogo + 2 * pad;
+  const { pad, l, h, gauche, haut } = poseCartouche(largeur, hauteur, hauteurLogo);
   const rayon = Math.round(h * 0.3);
   const cartouche = Buffer.from(
     `<svg xmlns="http://www.w3.org/2000/svg" width="${l}" height="${h}"><rect width="${l}" height="${h}" rx="${rayon}" ry="${rayon}" fill="#fff" fill-opacity="0.94"/></svg>`,
   );
-  const marge = Math.round(largeur * 0.04);
-  const gauche = largeur - l - marge;
-  const haut = hauteur - h - marge;
   return sharp(image)
     .composite([
       { input: cartouche, left: gauche, top: haut },

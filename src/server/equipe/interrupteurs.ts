@@ -545,7 +545,7 @@ export const LIBELLES_INTERRUPTEURS: Record<
   [CLES_EQUIPE.logoPhoto]: {
     nom: "Logo Axion-IA.com sur les photos publiées",
     allume:
-      "logo Axion-IA.com rectangulaire, sur fond noir, posé sur la photo du haut de la page d'un collaborateur",
+      "logo Axion-IA.com dans un cartouche blanc, en bas à droite de la photo du haut de la page d'un collaborateur",
     eteint: "photo sans logo",
   },
   [CLES_EQUIPE.antiDoublon]: {

@@ -23,13 +23,14 @@ export function cheminsMediasFiche(
   photo: { jeton: string; accord: Accord } | null,
 ): string[] {
   // Les six adresses actuelles d'abord, puis les six anciennes (sans `l2`) : leur 301 ne doit pas survivre au retrait.
-  const toutes = (f: typeof adressePhoto) =>
+  const toutes = (f: typeof adressePhotoAncienne) =>
     photo
       ? LARGEURS.flatMap((l) =>
           FORMATS.map((fm) => f({ slug, accord: photo.accord, jeton: photo.jeton }, l, fm)),
         )
       : [];
-  const photos = [...toutes(adressePhoto), ...toutes(adressePhotoAncienne)];
+  const avecLogo: typeof adressePhotoAncienne = (e, l, fm) => adressePhoto(e, l, fm, true);
+  const photos = [...toutes(avecLogo), ...toutes(adressePhotoAncienne)];
   return [`/api/og/equipe/${slug}`, ...photos];
 }
 

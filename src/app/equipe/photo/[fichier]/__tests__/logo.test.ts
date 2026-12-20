@@ -36,10 +36,11 @@ beforeAll(async () => {
 import { GET } from "../route";
 import { viderCacheInterrupteursEquipe } from "@/server/equipe/interrupteurs";
 
-const NOM = "camille-lyon-collaboratrice-axion-ia-1a2b3c4d-l2";
-const appel = (largeur: number) =>
+const NOM = "camille-lyon-collaboratrice-axion-ia-1a2b3c4d";
+/** Éteint : adresse d'avant ; allumé : adresse `-l2`. */
+const appel = (largeur: number, l2 = true) =>
   GET(new Request("http://x"), {
-    params: Promise.resolve({ fichier: `${NOM}-${largeur}.webp` }),
+    params: Promise.resolve({ fichier: `${NOM}${l2 ? "-l2" : ""}-${largeur}.webp` }),
   });
 const ok = {
   slug: "camille-lyon",
@@ -86,12 +87,12 @@ async function largeurLogoRelative(buf: Buffer): Promise<number> {
 describe("logo incrusté dans le fichier image servi (equipe.logo_photo)", () => {
   it("interrupteur éteint : octets de la variante sans logo", async () => {
     reglage({ actif: false, depuis: null });
-    expect(await octets(await appel(1024))).toEqual(sansLogo1024);
+    expect(await octets(await appel(1024, false))).toEqual(sansLogo1024);
   });
 
   it("clé absente : sans logo", async () => {
     reglage(undefined);
-    expect(await octets(await appel(1024))).toEqual(sansLogo1024);
+    expect(await octets(await appel(1024, false))).toEqual(sansLogo1024);
   });
 
   it("allumé : octets de la variante `-l2` (jamais l'ancienne `-l` au logo rond)", async () => {
@@ -103,7 +104,7 @@ describe("logo incrusté dans le fichier image servi (equipe.logo_photo)", () =>
 
   it("ETag : change avec l'interrupteur et porte la version du logo", async () => {
     reglage({ actif: false, depuis: null });
-    const eteint = (await appel(1024)).headers.get("etag");
+    const eteint = (await appel(1024, false)).headers.get("etag");
     viderCacheInterrupteursEquipe();
     reglage({ actif: true, depuis: "2026-12-07T10:00:00.000Z" });
     const allume = (await appel(1024)).headers.get("etag");
@@ -127,7 +128,7 @@ describe("logo incrusté dans le fichier image servi (equipe.logo_photo)", () =>
 
   it("base des réglages en panne : sans logo, photo servie", async () => {
     m.findMany.mockRejectedValue(new Error("P1001"));
-    const r = await appel(1024);
+    const r = await appel(1024, false);
     expect(r.status).toBe(200);
     expect(await octets(r)).toEqual(sansLogo1024);
   });

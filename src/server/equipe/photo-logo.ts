@@ -7,7 +7,7 @@
 // sans logo. L'original n'est jamais modifié.
 
 import { randomBytes } from "node:crypto";
-import { readFile, rename, unlink, writeFile } from "node:fs/promises";
+import { access, readFile, rename, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
@@ -36,9 +36,11 @@ export async function lireVariantePublique(
   jeton: string,
   largeur: LargeurPhoto,
   format: FormatPhoto,
+  /** État de l'interrupteur déjà lu par l'appelant (la route) ; absent = relu ici. */
+  logoActif?: boolean,
 ): Promise<Buffer> {
   const sansLogo = join(racine, nomDisque(jeton, largeur, format, false));
-  if (await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto)) {
+  if (logoActif ?? (await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto))) {
     const avecLogo = join(racine, nomDisque(jeton, largeur, format, true));
     try {
       return await readFile(avecLogo);
@@ -47,9 +49,28 @@ export async function lireVariantePublique(
     }
     try {
       const composee = await composerVarianteAvecLogo(await readFile(sansLogo), largeur, format);
-      await ecrireAtomique(avecLogo, composee).catch((e) =>
-        console.warn("[equipe-photo] écriture de la variante avec logo impossible", jeton, e?.code),
+      const ecrite = await ecrireAtomique(avecLogo, composee).then(
+        () => true,
+        (e) => {
+          console.warn(
+            "[equipe-photo] écriture de la variante avec logo impossible",
+            jeton,
+            e?.code,
+          );
+          return false;
+        },
       );
+      // Concurrence avec la purge : si la variante source a disparu pendant la composition (retrait,
+      // effacement, remplacement), le fichier qu'on vient d'écrire serait un orphelin que plus rien ne
+      // purge. On le retire et on répond « absent » (404 côté route).
+      if (ecrite) {
+        try {
+          await access(sansLogo);
+        } catch (e) {
+          await unlink(avecLogo).catch(() => undefined);
+          throw e;
+        }
+      }
       return composee;
     } catch (e) {
       console.warn(

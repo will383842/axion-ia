@@ -210,21 +210,21 @@ export function villePublique(
  * Collaborateur du réseau : adresse lisible (portrait 4:5, 1024 × 1280) et variantes. Les autres catégories,
  * ou un jeton illisible, gardent l'ancien chemin (`/api/equipe/photo/…`, carré).
  */
-function photoAdressee(m: MembrePublic): Partial<PhotoCollaborateur> {
+function photoAdressee(m: MembrePublic, avecLogo: boolean): Partial<PhotoCollaborateur> {
   if (m.category !== "apporteur") return {};
   const jeton = jetonDeUrl(m.photoUrl1024);
   if (!jeton) return {};
   const e = { slug: m.slug, accord: accordPourPhoto(m.categoryAnswers), jeton };
   const srcset = (f: "webp" | "avif") =>
-    `${adressePhoto(e, 640, f)} 640w, ${adressePhoto(e, 1024, f)} 1024w`;
+    `${adressePhoto(e, 640, f, avecLogo)} 640w, ${adressePhoto(e, 1024, f, avecLogo)} 1024w`;
   return {
-    src: adressePhoto(e, 1024, "webp"),
+    src: adressePhoto(e, 1024, "webp", avecLogo),
     hauteur: 1280,
     variantes: {
       webp: srcset("webp"),
       avif: srcset("avif"),
-      carre256: adressePhoto(e, 256, "webp"),
-      carre256Avif: adressePhoto(e, 256, "avif"),
+      carre256: adressePhoto(e, 256, "webp", avecLogo),
+      carre256Avif: adressePhoto(e, 256, "avif", avecLogo),
     },
   };
 }
@@ -248,6 +248,8 @@ export interface OptionsFiche {
   arriveeLe?: Date;
   /** Information de la personne promise (`promesseInformation`) ; absente = rien promis dans la FAQ. */
   promesse?: boolean;
+  /** État de l'interrupteur `equipe.logo_photo`, lu une fois côté serveur ; absent = éteint (adresse d'avant). */
+  logoPhoto?: boolean;
 }
 
 /** Les réponses v2 : texte en vigueur, sinon réponse brute ; chaque texte passe la règle de la fiche publique. */
@@ -465,7 +467,7 @@ export function ficheDepuisMembre(m: MembrePublic, options: OptionsFiche = {}): 
             hauteur: 1024,
             alt: (m.photoAlt ?? "").trim() || `Portrait de ${m.firstName}`,
             consentementLe: (m.photoConsentAt as Date).toISOString(),
-            ...photoAdressee(m),
+            ...photoAdressee(m, options.logoPhoto === true),
           },
         }
       : {}),
