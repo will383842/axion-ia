@@ -210,7 +210,8 @@ describe("page", () => {
   it("« + Nouvelle campagne » ouvre le panneau de la même page, un seul h1, panneau fermé par défaut", async () => {
     role.mockReturnValue("admin");
     render(await PageCampagnes({ params }));
-    const lien = screen.getByRole("link", { name: "+ Nouvelle campagne" });
+    // Le lien de l'en-tête ouvre le panneau ; les cartes vides (F161) mènent à l'assistant complet.
+    const lien = screen.getAllByRole("link", { name: "+ Nouvelle campagne" })[0]!;
     expect(lien.getAttribute("href")).toBe("/fr/pfx-essai/contenus/campagnes?nouvelle=1#nouvelle");
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.queryByRole("heading", { name: "Nouvelle campagne" })).toBeNull();
