@@ -137,11 +137,20 @@ describe("BlocAvenant, contrat 2.11 allumé", () => {
     expect(html).toContain("Version signée 2.6 → 2.8");
     expect(html).not.toContain("n° 2");
     expect(html).not.toContain("Version en vigueur");
+    // Une ligne n° 1 enregistrée garde le rendu d'avant.
+    const n1 = renderToStaticMarkup(
+      bloc({ ligne: ligne({ statut: "enregistre", versionCible: "2.8", pdfHref: "/pdf" }) }),
+    );
+    expect(n1).toContain("Avenant 2.8 (PDF)");
+    expect(n1).not.toContain("Dernier avenant");
+  });
+
+  it("ÉTEINT après un avenant n° 2 enregistré : le libellé suit la version de la ligne, jamais « 2.8 »", () => {
     const avecLigne = renderToStaticMarkup(
       bloc({ ligne: ligne({ statut: "enregistre", versionCible: "2.11", pdfHref: "/pdf" }) }),
     );
-    expect(avecLigne).toContain("Avenant 2.8 (PDF)");
-    expect(avecLigne).not.toContain("Dernier avenant");
+    expect(avecLigne).toContain("Avenant n° 2 (PDF)");
+    expect(avecLigne).not.toContain("Avenant 2.8 (PDF)");
   });
 });
 

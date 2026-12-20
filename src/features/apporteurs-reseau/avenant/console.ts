@@ -343,12 +343,11 @@ export async function lirePdfAvenant(
   /** Contrat 2.11 allumé : une ligne précise de CET apporteur (« Mes documents » liste chaque avenant enregistré). */
   ligneId?: string,
 ): Promise<Buffer | null> {
-  const ligne =
-    ligneId && contrat2_11Actif()
-      ? await prisma.apporteurAvenant.findFirst({
-          where: { id: ligneId, apporteurId, statut: { in: [...STATUTS_ACTIFS] } },
-        })
-      : await avenantActif(apporteurId);
+  const ligne = ligneId
+    ? await prisma.apporteurAvenant.findFirst({
+        where: { id: ligneId, apporteurId, statut: { in: [...STATUTS_ACTIFS] } },
+      })
+    : await avenantActif(apporteurId);
   if (!ligne) return null;
   if (quel === "avenant") return ligne.pdfCle ? getObjectBufferR2(ligne.pdfCle) : null;
   if (quel === "contrat") return getObjectBufferR2(cleContratDeLaLigne(apporteurId, ligne));
@@ -477,6 +476,10 @@ function versionsDeLaLigne(ligne: { versionDepart: string; versionCible: string 
 const MESSAGE_RELANCE_2_11_ETEINT =
   "La relance de l'avenant n° 2 (contrat 2.11) n'est pas possible tant que ce contrat n'est pas ouvert.";
 
+/** Refus clair quand la version montrée à l'écran n'est plus celle qui partirait au clic. */
+export const MESSAGE_VERSION_CHANGEE =
+  "L'avenant en vigueur a changé depuis l'aperçu : rien n'a été envoyé. Rouvrez l'aperçu avant de confirmer.";
+
 export type GesteAvenant = "proposer" | "relancer" | "retirer";
 
 export type ApercuAvenant =
@@ -487,6 +490,8 @@ export type ApercuAvenant =
       email: Awaited<ReturnType<typeof import("../apercu-envoi").apercu>> | null;
       /** Phrases simples sur ce que le geste fait. */
       lignes: string[];
+      /** La version cible de l'avenant montrée à l'aperçu : renvoyée telle quelle au clic (refus si elle a changé). */
+      versionCible: string;
     }
   | { ok: false; message: string };
 
@@ -516,6 +521,7 @@ export async function apercuAvenant(
             cible: e.avenant.versionCible,
           }),
         ),
+        versionCible: e.avenant.versionCible,
         lignes: [
           `Avenant n° ${e.avenant.numero} : contrat ${e.versionDepart} → ${e.avenant.versionCible}.`,
           "La proposition est enregistrée, puis cet e-mail part à l'apporteur.",
@@ -529,6 +535,7 @@ export async function apercuAvenant(
       ok: true,
       geste,
       email: await apercu(preparerEmailAvenant(a, "apporteur-avenant-propose")),
+      versionCible: VERSION_AVENANT_CIBLE,
       lignes: ["La proposition est enregistrée, puis cet e-mail part à l'apporteur."],
     };
   }
@@ -546,6 +553,7 @@ export async function apercuAvenant(
       ok: true,
       geste,
       email: null,
+      versionCible: ligne.versionCible,
       lignes: [
         "Aucun e-mail ne part.",
         "La ligne est gardée, marquée « Retiré » ; vous pourrez proposer de nouveau (nouvel e-mail).",
@@ -574,6 +582,7 @@ export async function apercuAvenant(
         versionsDeLaLigne(ligne),
       ),
     ),
+    versionCible: ligne.versionCible,
     lignes: ["La relance est enregistrée, puis cet e-mail part à l'apporteur. Une seule relance."],
   };
 }
@@ -588,10 +597,14 @@ export async function proposerAvenant(
   apporteurId: string,
   numeroAttendu?: 1 | 2,
   maintenant: Date = new Date(),
+  versionAffichee?: string,
 ): Promise<RetourAvenant> {
   const a = await lireApporteur(apporteurId);
   if (!a) return { ok: false, message: "Apporteur inconnu." };
-  if (contrat2_11Actif()) return proposerAllume(a, numeroAttendu, maintenant);
+  if (contrat2_11Actif()) return proposerAllume(a, numeroAttendu, maintenant, versionAffichee);
+  if (versionAffichee !== undefined && versionAffichee !== VERSION_AVENANT_CIBLE)
+    return { ok: false, message: MESSAGE_VERSION_CHANGEE };
+  if (numeroAttendu === 2) return { ok: false, message: MESSAGE_VERSION_CHANGEE };
   if (!estEligibleAvenant(a))
     return { ok: false, message: "Cet apporteur n'est pas éligible à l'avenant 2.8." };
   const depart = versionSignee(a.signatureApporteur);
@@ -626,9 +639,12 @@ async function proposerAllume(
   a: ApporteurAvenantLu,
   numeroAttendu: 1 | 2 | undefined,
   maintenant: Date,
+  versionAffichee?: string,
 ): Promise<RetourAvenant> {
   const e = await eligibiliteAllumee(a, maintenant);
   if (!e) return { ok: false, message: "Cet apporteur n'est éligible à aucun avenant." };
+  if (versionAffichee !== undefined && versionAffichee !== e.avenant.versionCible)
+    return { ok: false, message: MESSAGE_VERSION_CHANGEE };
   if (numeroAttendu !== undefined && e.avenant.numero !== numeroAttendu)
     return {
       ok: false,
@@ -671,6 +687,8 @@ export async function proposerAvenantATous(
   { ok: true; proposes: number; enEchec: number; message: string } | { ok: false; message: string }
 > {
   const allume = contrat2_11Actif();
+  // Le bloc affiché portait un numéro (page rendue interrupteur allumé) : s'il est éteint depuis, rien ne part.
+  if (!allume && numero !== undefined) return { ok: false, message: MESSAGE_VERSION_CHANGEE };
   if (allume && numero !== 1 && numero !== 2)
     return { ok: false, message: "Choisissez l'avenant à proposer (n° 1 ou n° 2)." };
   const eligibles = allume ? await lireEligiblesAvenant(numero) : await lireEligiblesAvenant();
@@ -714,12 +732,15 @@ export async function retirerPropositionAvenant(apporteurId: string): Promise<Re
 export async function relancerAvenant(
   apporteurId: string,
   maintenant: Date = new Date(),
+  versionAffichee?: string,
 ): Promise<RetourAvenant> {
   const a = await lireApporteur(apporteurId);
   if (!a) return { ok: false, message: "Apporteur inconnu." };
   const ligne = await avenantActif(apporteurId);
   if (!ligne || ligne.statut !== "propose")
     return { ok: false, message: "Aucun avenant à relancer." };
+  if (versionAffichee !== undefined && versionAffichee !== ligne.versionCible)
+    return { ok: false, message: MESSAGE_VERSION_CHANGEE };
   if (ligne.versionCible === "2.11" && !contrat2_11Actif())
     return { ok: false, message: MESSAGE_RELANCE_2_11_ETEINT };
   if (!relancePossible(ligne.proposeAt, ligne.relanceAt, maintenant)) {

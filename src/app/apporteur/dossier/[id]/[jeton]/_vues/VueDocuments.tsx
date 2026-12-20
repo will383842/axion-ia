@@ -17,7 +17,6 @@ import {
 } from "@/features/apporteurs-reseau/avenant/noms-pieces";
 import { contrat2_11Actif } from "@/features/apporteurs-reseau/interrupteur-contrat-2-11";
 import {
-  avenant28Affiche,
   avenantAffiche,
   type Avenant28Affiche,
   DOCUMENTS_INTRO,
@@ -41,11 +40,14 @@ const VALIDITE_LIEN_AVENANT_S = 15 * 60;
  * Le PDF de l'avenant vit sur le stockage privé, à la clé `pdfCle`. On ne crée aucune route :
  * le lien signé n'est émis qu'après la vérification du lien du dossier, et il expire.
  */
-async function lienPdfAvenant(pdfCle: string | null): Promise<string | null> {
+async function lienPdfAvenant(
+  pdfCle: string | null,
+  nom = "Avenant-2.8-Axion-IA.pdf",
+): Promise<string | null> {
   if (!pdfCle || !isR2Configured()) return null;
   try {
     return await getSignedUrlR2(pdfCle, VALIDITE_LIEN_AVENANT_S, {
-      fichier: { nom: "Avenant-2.8-Axion-IA.pdf", disposition: CONSULTATION },
+      fichier: { nom, disposition: CONSULTATION },
     });
   } catch {
     return null;
@@ -71,9 +73,13 @@ function lienCibleConsole(ctx: ContexteEspace, cle: string): string | null {
 async function lienPdfDeLAvenant(
   ctx: ContexteEspace,
   pdfCle: string | null,
+  versionCible: string,
 ): Promise<string | null> {
   if (estConsole(ctx)) return pdfCle ? `${fiche(ctx)}/avenant/pdf` : null;
-  return lienPdfAvenant(pdfCle);
+  // Le nom du fichier suit la version enregistrée sur la ligne, jamais l'état de l'interrupteur.
+  return versionCible === "2.11"
+    ? lienPdfAvenant(pdfCle, "Avenant-2.11-Axion-IA.pdf")
+    : lienPdfAvenant(pdfCle);
 }
 
 /**
@@ -172,7 +178,7 @@ export async function VueDocuments({
   const statutAvenant = avenant?.statut;
   const avenantAccepte = statutAvenant === "accepte" || statutAvenant === "enregistre";
   const vueAvenant = avenant
-    ? avenant28Affiche(
+    ? avenantAffiche(
         {
           statut: avenant.statut,
           accepteAt: avenant.accepteAt,
@@ -183,13 +189,18 @@ export async function VueDocuments({
         },
         {
           espace,
-          lienPdf: avenantAccepte ? await lienPdfDeLAvenant(ctx, avenant.pdfCle) : null,
+          lienPdf: avenantAccepte
+            ? await lienPdfDeLAvenant(ctx, avenant.pdfCle, avenant.versionCible)
+            : null,
         },
       )
     : null;
   const enConsole = estConsole(ctx);
   // Contrat 2.11 allumé : TOUTES les pièces d'avenant remises (n° 1 et n° 2). Éteint : la ligne unique d'avant.
-  const remis = sousContrat && contrat2_11Actif() ? await avenantsRemis(ctx, dossierId) : null;
+  const remis =
+    sousContrat && (contrat2_11Actif() || avenant?.versionCible === "2.11")
+      ? await avenantsRemis(ctx, dossierId)
+      : null;
   const documents = documentsRemis({
     espace,
     sousContrat,

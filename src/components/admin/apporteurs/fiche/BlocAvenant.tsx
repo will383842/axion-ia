@@ -83,12 +83,14 @@ export function BlocAvenant({
       else setRetour({ ok: false, message: r.message });
     });
   const confirmer = (geste: Geste) => {
+    // La version montrée à l'aperçu part avec le clic : le serveur refuse si elle n'est plus celle en vigueur.
+    const versionAffichee = apercu?.versionCible;
     setApercu(null);
     agir(() =>
       geste === "proposer"
-        ? proposerAvenantAction({ apporteurId })
+        ? proposerAvenantAction({ apporteurId, ...(versionAffichee ? { versionAffichee } : {}) })
         : geste === "relancer"
-          ? relancerAvenantAction({ apporteurId })
+          ? relancerAvenantAction({ apporteurId, ...(versionAffichee ? { versionAffichee } : {}) })
           : retirerPropositionAvenantAction({ apporteurId }),
     );
   };
@@ -171,7 +173,7 @@ export function BlocAvenant({
       {ligne ? (
         <>
           <p>
-            {allume && ligne.versionCible
+            {(allume || ligne.versionCible === "2.11") && ligne.versionCible
               ? `Dernier avenant (version ${ligne.versionCible}) — état : `
               : "État : "}
             <strong>{LIBELLE_STATUT[ligne.statut]}</strong>
@@ -272,7 +274,7 @@ export function BlocAvenant({
             target="_blank"
             rel="noreferrer"
           >
-            {allume && ligne.versionCible === "2.11" ? "Avenant n° 2 (PDF)" : "Avenant 2.8 (PDF)"}
+            {ligne.versionCible === "2.11" ? "Avenant n° 2 (PDF)" : "Avenant 2.8 (PDF)"}
           </a>
         ) : (
           <p className="text-[color:var(--color-admin-fg-muted)]">

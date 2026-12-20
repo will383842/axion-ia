@@ -400,3 +400,42 @@ describe("éteint : le chemin d'avant, sans lecture ni champ nouveau", () => {
     });
   });
 });
+
+describe("la version montrée à l'aperçu doit être celle en vigueur au clic", () => {
+  it("« Proposer à tous » n° 2 : interrupteur éteint depuis l'aperçu, rien n'est écrit ni envoyé", async () => {
+    h.allume = false;
+    const r = await proposerAvenantATous(2);
+    expect(r).toMatchObject({ ok: false, message: expect.stringContaining("a changé") });
+    expect(h.creerProposition).not.toHaveBeenCalled();
+    expect(h.envoyer).not.toHaveBeenCalled();
+  });
+
+  it("proposition à un seul apporteur : la version affichée n'est plus celle qui partirait", async () => {
+    // Aperçu : n° 2 (2.11) pour un signé 2.9 ; au clic, l'interrupteur est éteint → l'avenant n° 1 partirait.
+    h.allume = false;
+    const eteint = await proposerAvenant(ID_26, undefined, new Date(), "2.11");
+    expect(eteint).toMatchObject({ ok: false, message: expect.stringContaining("a changé") });
+    // Aperçu : n° 1 (2.8) pour un signé 2.6 ; au clic, allumé et la version en vigueur donne le n° 2.
+    h.allume = true;
+    const autre = await proposerAvenant(ID_26_N1, undefined, new Date(), "2.8");
+    expect(autre).toMatchObject({ ok: false, message: expect.stringContaining("a changé") });
+    expect(h.creerProposition).not.toHaveBeenCalled();
+    expect(h.envoyer).not.toHaveBeenCalled();
+    // Même version : la proposition passe.
+    expect(await proposerAvenant(ID_29, undefined, new Date(), "2.11")).toMatchObject({ ok: true });
+  });
+
+  it("renvoi : la ligne relue n'a plus la version affichée, aucun envoi", async () => {
+    h.avenantActif.mockResolvedValue({
+      id: "L3",
+      statut: "propose",
+      versionCible: "2.11",
+      versionDepart: "2.9",
+      proposeAt: new Date("2026-01-01T00:00:00Z"),
+      relanceAt: null,
+    });
+    const r = await relancerAvenant(ID_29, new Date("2026-03-01T00:00:00Z"), "2.8");
+    expect(r).toMatchObject({ ok: false, message: expect.stringContaining("a changé") });
+    expect(h.envoyer).not.toHaveBeenCalled();
+  });
+});
