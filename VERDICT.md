@@ -3,9 +3,9 @@
 - **Tête relue** : `07280b072c9c40b5d02f1b097dcbc7430b5403cc` (`claude/appel-assemblage`).
 - **Corrections** : branche `claude/appel-recette-finale` (tête `2c6fd790`), PR #4204 en brouillon, base `claude/appel-assemblage`.
 - **Version** : 2 (A, B, C, D).
-- **Mise à jour de la branche relue pendant la recette** : elle est passée à . Elle a repris le premier
-  commit de #4204 (, points 1 à 4), et l'autre routine a ajouté « le sujet choisi par le client avant la
-  prise » (), qui n'a **pas** été relu ici. Sur , les tests de l'espace, de  et du
+- **Mise à jour de la branche relue pendant la recette** : elle est passée à `ce7ff740`. Elle a repris le premier
+  commit de #4204 (`900669e9`, points 1 à 4), et l'autre routine a ajouté « le sujet choisi par le client avant la
+  prise » (`6fa6af68`), qui n'a **pas** été relu ici. Sur `ce7ff740`, les tests de l'espace, de `src/lib/equipe` et du
   point 1 passent (111 fichiers, 1 577 tests). Il reste dans #4204 le parcours 29 (k), qui se fusionne sans conflit.
 
 ## Verdict : À CORRIGER sur la tête relue ; BON AVEC RÉSERVES une fois #4204 reprise
