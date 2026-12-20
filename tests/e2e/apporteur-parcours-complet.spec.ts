@@ -62,6 +62,22 @@ async function refuserCookies(page: Page): Promise<void> {
   }
 }
 
+/** SIREN fictif valide (clé de Luhn), unique par exécution : évite que deux specs en parallèle se partagent la même entreprise. */
+function sirenUniqueDeLExecution(): string {
+  const graine = `${Date.now() % 10_000_000}${Math.floor(Math.random() * 10)}`
+    .slice(-8)
+    .padStart(8, "0");
+  const somme = [...graine].reverse().reduce((s, c, i) => {
+    let d = Number(c);
+    if (i % 2 === 0) {
+      d *= 2;
+      if (d > 9) d -= 9;
+    }
+    return s + d;
+  }, 0);
+  return `${graine}${(10 - (somme % 10)) % 10}`;
+}
+
 /** SIRET (clé de Luhn valide) d'un SIREN d'exemple : l'établissement siège fictif. */
 function siretDe(siren: string): string {
   const luhn = (x: string): boolean =>
@@ -262,7 +278,7 @@ test.describe("@apporteur parcours complet", () => {
       await page
         .getByLabel("Numéro SIRET de l'établissement", { exact: false })
         .first()
-        .fill(siretDe("987654325"));
+        .fill(siretDe(sirenUniqueDeLExecution()));
       await page
         .getByLabel("Nom de l'entreprise", { exact: false })
         .first()

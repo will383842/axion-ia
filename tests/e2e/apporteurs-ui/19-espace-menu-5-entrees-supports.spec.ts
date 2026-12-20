@@ -9,6 +9,7 @@ import { sauterSansBacASable } from "./outillage/bac-a-sable";
 import { refuserCookies } from "./outillage/aides";
 import { apporteurMonde, monde, type ApporteurMonde } from "./outillage/campagne";
 
+const PREFIXE_E2E = "[e2e-19-espace-menu-5-entrees-supports]";
 test.describe.configure({ timeout: 300_000 });
 sauterSansBacASable();
 test.skip(
@@ -18,7 +19,7 @@ test.skip(
 
 let ap: ApporteurMonde;
 test.beforeAll(() => {
-  monde("purger-challenges");
+  monde("purger-challenges", { prefixe: PREFIXE_E2E });
   ap = apporteurMonde("menu-5-entrees");
 });
 

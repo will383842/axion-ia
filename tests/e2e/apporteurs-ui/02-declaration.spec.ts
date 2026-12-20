@@ -39,7 +39,22 @@ async function remplir(page: Page, siret: string, nom: string, extra: Record<str
 
 let a: ApporteurSeme;
 let b: ApporteurSeme;
-const SIRET = siretDe("987654325"); // SIREN fabriqué, clé de Luhn volontairement fausse : aucune entreprise réelle ; le SIRET complété est valide
+/** SIREN fictif valide (clé de Luhn), unique par exécution : évite que deux specs en parallèle se partagent la même entreprise. */
+function sirenUniqueDeLExecution(): string {
+  const graine = `${Date.now() % 10_000_000}${Math.floor(Math.random() * 10)}`
+    .slice(-8)
+    .padStart(8, "0");
+  const somme = [...graine].reverse().reduce((s, c, i) => {
+    let d = Number(c);
+    if (i % 2 === 0) {
+      d *= 2;
+      if (d > 9) d -= 9;
+    }
+    return s + d;
+  }, 0);
+  return `${graine}${(10 - (somme % 10)) % 10}`;
+}
+const SIRET = siretDe(sirenUniqueDeLExecution()); // SIREN fictif unique par exécution ; le SIRET complété est valide
 const NOM = `Boulangerie Fictive ${Date.now()}`;
 
 test.describe.serial("@apporteur parcours 2 — déclaration", () => {

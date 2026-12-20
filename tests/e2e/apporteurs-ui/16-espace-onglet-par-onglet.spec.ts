@@ -18,6 +18,7 @@ import {
   type ApporteurMonde,
 } from "./outillage/campagne";
 
+const PREFIXE_E2E = "[e2e-16-espace-onglet-par-onglet]";
 test.describe.configure({ timeout: 300_000 });
 sauterSansBacASable();
 
@@ -64,7 +65,7 @@ const entreprise = "Dupont Conseil";
 const entrepriseLongue = "Société d'Exploitation des Établissements Martin et Fils";
 
 test.beforeAll(() => {
-  monde("purger-challenges");
+  monde("purger-challenges", { prefixe: PREFIXE_E2E });
   ap = apporteurMonde("onglets");
   commissionDue(ap.id, entreprise);
 });

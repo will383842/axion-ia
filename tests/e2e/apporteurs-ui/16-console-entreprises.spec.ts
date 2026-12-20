@@ -7,6 +7,22 @@ import { sauterSansBacASable } from "./outillage/bac-a-sable";
 import { ADMIN_PREFIX, loginAsAdmin } from "../fixtures/admin-auth";
 import { refuserCookies, siretDe } from "./outillage/aides";
 
+/** SIREN fictif valide (clé de Luhn), unique par exécution : évite que deux specs en parallèle se partagent la même entreprise. */
+function sirenUniqueDeLExecution(): string {
+  const graine = `${Date.now() % 10_000_000}${Math.floor(Math.random() * 10)}`
+    .slice(-8)
+    .padStart(8, "0");
+  const somme = [...graine].reverse().reduce((s, c, i) => {
+    let d = Number(c);
+    if (i % 2 === 0) {
+      d *= 2;
+      if (d > 9) d -= 9;
+    }
+    return s + d;
+  }, 0);
+  return `${graine}${(10 - (somme % 10)) % 10}`;
+}
+
 test.describe.configure({ timeout: 300_000 });
 sauterSansBacASable();
 test.use({ viewport: { width: 1280, height: 900 } });
@@ -61,7 +77,9 @@ test.describe.serial("@apporteur parcours 16 — console des entreprises présen
     await expect(page.getByLabel("SIRET de l'établissement visité")).toHaveCount(0);
     await page.getByRole("link", { name: "Rattraper une déclaration" }).click();
     await expect(page).toHaveURL(/rattrapage=1/);
-    await page.getByLabel(/SIRET de l'établissement visité/).fill(siretDe("987654325"));
+    await page
+      .getByLabel(/SIRET de l'établissement visité/)
+      .fill(siretDe(sirenUniqueDeLExecution()));
     const requete = page.waitForRequest(
       (r) => r.method() === "POST" && r.headers()["next-action"] !== undefined,
     );
