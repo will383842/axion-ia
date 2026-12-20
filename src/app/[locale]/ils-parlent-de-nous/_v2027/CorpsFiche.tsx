@@ -4,7 +4,7 @@ import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
-import type { PassageVideo } from "@/content/ils-parlent-de-nous";
+import { passagesVisibles, type Passage, type PassageVideo } from "@/content/ils-parlent-de-nous";
 import { AppelFinal2027, Feuille2027, dateLisible, horodatage } from "./commun";
 import { jsonLdFiche2027 } from "./jsonld-2027";
 
@@ -15,8 +15,16 @@ const relSource = (p: PassageVideo) =>
  * Fiche d'un passage riche (vidéo ou podcast). Aucun lecteur intégré : le socle interdit tout JavaScript client dans
  * `_v2027/` (la façade `youtube-nocookie` avec consentement est à décider, cf. PR) ; `embedUrl` reste dans le VideoObject.
  */
-export function CorpsFiche2027({ p }: { p: PassageVideo }) {
+export function CorpsFiche2027({
+  p,
+  autres = passagesVisibles().filter((x) => x.id !== p.id),
+}: {
+  p: PassageVideo;
+  /** Passages réels à proposer en « À lire aussi » (les deux premiers). Jamais d'exemple : liste vide = bloc absent. */
+  autres?: readonly Passage[];
+}) {
   const slug = p.slug ?? p.id;
+  const aLire = autres.slice(0, 2);
   const moments = p.momentsCles ?? [];
   return (
     <CadrePage2027 cle="ils-parlent-de-nous">
@@ -102,6 +110,28 @@ export function CorpsFiche2027({ p }: { p: PassageVideo }) {
             <summary>Lire la transcription</summary>
             <p className="ip-transcription">{p.transcription}</p>
           </details>
+        </Section>
+      ) : null}
+      {aLire.length ? (
+        <Section fond="sable" etiquette="t-lire">
+          <Titre niveau={2} texte={{ avant: "À lire ", accent: "aussi" }} id="t-lire" />
+          <ul className="ip-lire">
+            {aLire.map((x) => (
+              <li key={x.id}>
+                <Link
+                  className="p27-btn"
+                  href={
+                    (x.type === "videos" || x.type === "podcasts") && x.slug
+                      ? `/fr/ils-parlent-de-nous/${x.slug}`
+                      : `/fr/ils-parlent-de-nous#carte-${x.id}`
+                  }
+                  prefetch={false}
+                >
+                  {x.titre}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </Section>
       ) : null}
       <Section etiquette="t-retour">

@@ -9,14 +9,8 @@ import { SITE_URL } from "@/lib/seo";
 import { buildPersonWilliamsJsonLd } from "@/lib/seo/williams-person";
 import { buildArticleJsonLd } from "@/lib/seo-content-gen-factories";
 import { fetchPublicKbBySlug } from "@/lib/knowledge/public-fetch";
-import { getServiceForEntrySlug } from "@/lib/knowledge/readers";
-import { getServiceCta } from "@/lib/knowledge/service-binding";
 import { sanitizeTiptapHtml } from "@/lib/knowledge/tiptap-sanitize";
 import { findRelatedKbEntries } from "@/lib/knowledge/related-entries";
-import {
-  findRelatedArticles,
-  segmentForArticleType,
-} from "@/server/content-gen/links/related-articles";
 import { prefixerLiensInternes } from "@/lib/content/liens-internes";
 import {
   buildToc,
@@ -24,36 +18,12 @@ import {
   extractSources,
   sourcesToCitations,
 } from "@/lib/knowledge/article-enrich";
-import { AppelFinal2027, Feuille2027, Visuel, dateLongue } from "../../../actualites/_v2027/commun";
+import { AppelFinal2027, Feuille2027, dateLongue } from "../../../actualites/_v2027/commun";
 import { MENTION_IA_FICHE_2027, libelleType2027 } from "../../_v2027/contenu-2027";
 
-/**
- * Bloc « Aller plus loin » v2027 (remplace le composant partagé, dont l'étiquette de 13 px passait sous les 16 px).
- * Même logique : masqué si la fiche n'est rattachée à aucun service ; aucun prix.
- */
-function PlusLoin2027({
-  service,
-}: {
-  service: Parameters<typeof getServiceCta>[0] | null | undefined;
-}) {
-  const cta = service ? getServiceCta(service) : null;
-  if (!cta) return null;
-  const label = cta.labelFr.replace(/^Découvrir /, "");
-  return (
-    <Section fond="sable" id="aller-plus-loin" etiquette="t-plus-loin">
-      <Titre
-        niveau={2}
-        texte={{ avant: "Aller plus loin : concrétisez avec ", accent: `« ${label} »`, apres: "" }}
-        id="t-plus-loin"
-      />
-      <p>Passez à l’action sur vos vrais dossiers, avec les collaborateurs d’Axion-IA.com.</p>
-      <div className="ac-act">
-        <Link className="p27-btn" href={`/fr${cta.href}`} prefetch={false}>
-          {cta.labelFr} →
-        </Link>
-      </div>
-    </Section>
-  );
+/** Chiffre-clé d'une fiche liée (tuile de fiche chiffre), comme sur la liste. */
+function faitLiee(f: { type: string; title: string; excerpt: string | null }) {
+  return extractKeyFact({ type: f.type, title: f.title, excerpt: f.excerpt });
 }
 
 export type FicheDetail = NonNullable<Awaited<ReturnType<typeof fetchPublicKbBySlug>>>;
@@ -65,17 +35,13 @@ export type FicheDetail = NonNullable<Awaited<ReturnType<typeof fetchPublicKbByS
  */
 export async function CorpsConnaissance2027({ entry }: { entry: FicheDetail }) {
   const slug = entry.slug;
-  const service = await getServiceForEntrySlug(slug);
   const typeLabel = libelleType2027(String(entry.type));
   const fait = extractKeyFact({ type: entry.type, title: entry.title, excerpt: entry.excerpt });
   const sources = extractSources(entry.body);
   const citations = sourcesToCitations(sources);
   const { html: brut, toc } = buildToc(sanitizeTiptapHtml(entry.body));
   const html = prefixerLiensInternes(brut, "fr");
-  const [liees, connexes] = await Promise.all([
-    findRelatedKbEntries(slug, { limit: 6 }),
-    findRelatedArticles({ currentSlug: slug, currentTitle: entry.title, locale: "fr", limit: 3 }),
-  ]);
+  const liees = await findRelatedKbEntries(slug, { limit: 6 });
 
   const ex = entry.excerpt?.trim();
   // Évite la répétition titre = extrait (fréquent sur les fiches chiffre).
@@ -108,25 +74,7 @@ export async function CorpsConnaissance2027({ entry }: { entry: FicheDetail }) {
     <CadrePage2027 cle="connaissances">
       <Feuille2027 />
       <link rel="alternate" type="text/markdown" href={`/api/markdown/connaissances/${slug}`} />
-      <JsonLd
-        graphe={[
-          articleJsonLd,
-          buildPersonWilliamsJsonLd("fr"),
-          connexes.length > 0
-            ? {
-                "@context": "https://schema.org",
-                "@type": "ItemList",
-                name: "À lire aussi",
-                itemListElement: connexes.map((r, i) => ({
-                  "@type": "ListItem",
-                  position: i + 1,
-                  url: `${SITE_URL}/fr/${segmentForArticleType(r.type ?? "blog")}/${r.slug}`,
-                  name: r.title,
-                })),
-              }
-            : null,
-        ]}
-      />
+      <JsonLd graphe={[articleJsonLd, buildPersonWilliamsJsonLd("fr")]} />
       <article>
         <header className="p27-sec p27-sec--peche ac-top" aria-labelledby="hero-heading">
           <div className="p27-in">
@@ -175,7 +123,7 @@ export async function CorpsConnaissance2027({ entry }: { entry: FicheDetail }) {
               ) : null}
               {modifiee ? (
                 <span>
-                  Mise à jour le{" "}
+                  Mis à jour le{" "}
                   <time dateTime={entry.updatedAt.toISOString()}>
                     {dateLongue(entry.updatedAt)}
                   </time>
@@ -246,52 +194,19 @@ export async function CorpsConnaissance2027({ entry }: { entry: FicheDetail }) {
               <li key={f.slug}>
                 <article className="ac-tuile">
                   <p className="ac-cat">{libelleType2027(f.type)}</p>
+                  {faitLiee(f) ? <p className="ac-nb">{faitLiee(f)?.value}</p> : null}
                   <h3 className="ac-t">
                     <Link href={`/fr/connaissances/${f.slug}`} prefetch={false}>
                       {f.title}
                     </Link>
                   </h3>
-                  {f.excerpt ? <p className="ac-chapo">{f.excerpt}</p> : null}
+                  {!faitLiee(f) && f.excerpt ? <p className="ac-chapo">{f.excerpt}</p> : null}
                 </article>
               </li>
             ))}
           </ul>
         </Section>
       ) : null}
-
-      {connexes.length > 0 ? (
-        <Section id="lire-aussi" etiquette="t-lire-aussi">
-          <Titre niveau={2} texte={{ avant: "À lire ", accent: "aussi" }} id="t-lire-aussi" />
-          <ul className="ac-grille ac-grille--3">
-            {connexes.map((r) => {
-              const href = `/fr/${segmentForArticleType(r.type ?? "blog")}/${r.slug}`;
-              return (
-                <li key={r.slug}>
-                  <article className="ac-carte">
-                    <Link href={href} prefetch={false} tabIndex={-1} aria-hidden="true">
-                      <Visuel
-                        src={r.imageUrl ?? "/api/og/article/generale"}
-                        alt=""
-                        tailles="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw"
-                      />
-                    </Link>
-                    <div className="ac-txt">
-                      <h3 className="ac-t">
-                        <Link href={href} prefetch={false}>
-                          {r.title}
-                        </Link>
-                      </h3>
-                      {r.excerpt ? <p className="ac-chapo">{r.excerpt}</p> : null}
-                    </div>
-                  </article>
-                </li>
-              );
-            })}
-          </ul>
-        </Section>
-      ) : null}
-
-      <PlusLoin2027 service={service} />
 
       <AppelFinal2027
         titre={{ avant: "Et dans ", accent: "votre entreprise", apres: " ?" }}

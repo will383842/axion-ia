@@ -66,7 +66,7 @@ describe("export client : régime « appel »", () => {
     const r = await exporterAppelsPour(["s1"]);
     expect(h.demandes.mock.calls[0]![0].where).toEqual({
       submissionId: { in: ["s1"] },
-      regime: "appel",
+      regime: "appel_v4",
     });
     expect(h.journal.mock.calls[0]![0].where).toEqual({ demandeId: { in: ["d1"] } });
     expect(r).toEqual([
@@ -156,5 +156,18 @@ describe("export client : régime « appel »", () => {
     }
     h.demandes.mockRejectedValueOnce(new Error("connexion perdue"));
     await expect(exporterAppelsPour(["s1"])).rejects.toThrow("connexion perdue");
+  });
+
+  it("la valeur réellement écrite (appel_v4) : la demande et son journal sont dans l'export", async () => {
+    // Base simulée : le filtre `regime` est appliqué sur la valeur écrite, comme le ferait la base.
+    const lignes = [{ ...DEMANDE, regime: "appel_v4" }];
+    h.demandes.mockImplementation(async (args: { where: { regime: string } }) =>
+      lignes.filter((l) => l.regime === args.where.regime),
+    );
+    h.journal.mockResolvedValue([LIGNE]);
+    const r = await exporterAppelsPour(["s1"]);
+    expect(r).toHaveLength(1);
+    expect(r[0]!.submissionId).toBe("s1");
+    expect(r[0]!.declarations).toHaveLength(1);
   });
 });

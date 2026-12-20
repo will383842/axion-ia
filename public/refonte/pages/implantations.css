@@ -240,3 +240,14 @@
 .p27 .p27-sec--mocha .im-lien {
   color: inherit;
 }
+/* hub : titre puis grande carte claire, centrée sur toute la largeur de la section (style apporteurs) */
+.p27 .im-hero-g {
+  display: grid;
+  gap: var(--s-6);
+  grid-template-columns: minmax(0, 1fr);
+}
+.p27 .im-hero-tx,
+.p27 .im-hero-carte {
+  min-width: 0;
+  width: 100%;
+}

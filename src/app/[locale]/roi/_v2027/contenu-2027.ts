@@ -23,13 +23,13 @@ export const DESCRIPTION_META =
 export const DATE_MAJ_ISO = dateRoute(CHEMIN);
 
 export const H1 = {
-  avant: "Quelles tâches votre entreprise ",
-  accent: "doit automatiser",
-  apres: " en premier ?",
+  avant: "Quelles tâches confier à l’IA en premier ",
+  accent: "pour gagner le plus",
+  apres: " ?",
 } as const;
 
 export const EN_BREF =
-  "Le simulateur gratuit d’Axion-IA.com classe les tâches à automatiser en premier. Une dizaine de questions sur vos " +
+  "Le simulateur gratuit d’Axion-IA.com montre où votre entreprise récupère le plus de temps et d’argent avec l’IA. Une dizaine de questions sur vos " +
   "volumes, un rapport sans inscription : temps et argent récupérables en fourchette, feuille de route, limites assumées.";
 
 export const FIL = [
@@ -75,11 +75,18 @@ export const NON = [
 ] as const;
 
 export const COUTS = [
-  "Les abonnements et licences",
-  "La relecture humaine",
-  "L’entretien annuel",
-  "La mise en place",
+  { libelle: "Les abonnements et licences", picto: "cog" },
+  { libelle: "La relecture humaine", picto: "plume" },
+  { libelle: "L’entretien annuel", picto: "audit" },
+  { libelle: "La mise en place", picto: "mise" },
 ] as const;
+
+/** Pictos de la maquette pour les cinq cartes du rapport (même ordre que `RAPPORT`). */
+export const PICTOS_RAPPORT = ["drapeau", "calcul", "agenda", "equipe", "bouclier"] as const;
+
+/** Phrase de la bande « limites » de la maquette du 19/12 ; les quatre mentions CGV restent dessous. */
+export const PHRASE_LIMITES =
+  "Une estimation pour vous orienter ; la Journée IA mesure ensuite vos vrais chiffres.";
 
 /** Mises en garde sur les euros : lues dans `calcul-complet.ts` (ancienne page), jamais retapées. */
 export const REGLES = REGLES_CALCUL;
@@ -153,15 +160,15 @@ export const FAQ: ReadonlyArray<QuestionSimulateur> = [
   },
   {
     q: "Combien de temps prend ce simulateur ?",
-    r: "Quelques minutes. Le questionnaire s’adapte à votre taille : huit questions pour un artisan seul, seize pour un cabinet de quarante personnes. Tout se répond par tranches, en un appui, sans taper un chiffre.",
+    r: "Quelques minutes. Le simulateur s’adapte à votre taille : huit questions pour un artisan seul, seize pour un cabinet de quarante personnes. Tout se répond par tranches, en un appui, sans taper un chiffre.",
   },
   {
     q: "Les chiffres du simulateur sont-ils des chiffres réels ?",
-    r: "Ce sont des ordres de grandeur produits par un modèle d’estimation dont toutes les hypothèses sont publiées, et dont chaque tâche affiche sa propre justification. Ils ne constituent ni un engagement de résultat, ni un devis, ni un audit. Pour mesurer sur vos process réels, c’est le rôle de la Journée IA.",
+    r: "Ce sont des ordres de grandeur produits par un modèle d’estimation dont toutes les hypothèses sont publiées, et dont chaque tâche affiche sa propre justification. Ils ne constituent ni un engagement de résultat, ni un devis, ni un audit. Pour mesurer sur vos tâches réelles, c’est le rôle de la Journée IA.",
     lien: { href: "/journee-ia", libelle: "Voir la Journée IA" },
   },
   {
-    q: "Pourquoi le questionnaire ne demande-t-il que des tranches ?",
+    q: "Pourquoi le simulateur ne demande-t-il que des tranches ?",
     r: "Parce que personne ne sait de tête s’il émet 34 ou 41 factures par mois, mais tout le monde sait que c’est entre 30 et 80. Une tranche est plus honnête qu’un chiffre précis inventé sur le moment. « Je ne sais pas » est proposé partout : la tâche est alors exclue du total plutôt qu’estimée au jugé.",
   },
   {
@@ -170,7 +177,7 @@ export const FAQ: ReadonlyArray<QuestionSimulateur> = [
   },
   {
     q: "Mes réponses sont-elles enregistrées ?",
-    r: "Non. Le questionnaire et le calcul se déroulent entièrement dans votre navigateur : aucune réponse n’est transmise tant que vous ne demandez pas explicitement à recevoir le rapport par e-mail. Le rapport complet reste visible à l’écran sans rien saisir.",
+    r: "Non. Les questions et le calcul se déroulent entièrement dans votre navigateur : aucune réponse n’est transmise tant que vous ne demandez pas explicitement à recevoir le rapport par e-mail. Le rapport complet reste visible à l’écran sans rien saisir.",
     lien: { href: "/politique-confidentialite", libelle: "Politique de confidentialité" },
   },
 ];

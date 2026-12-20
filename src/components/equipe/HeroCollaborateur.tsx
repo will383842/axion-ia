@@ -199,10 +199,7 @@ export function HeroCollaborateur({
                   <use href="#i-sh" />
                 </svg>
                 <span>
-                  <span>
-                    {phraseAccroche(fiche.nom, fiche.accord, promesse)} Vous pouvez aussi réserver
-                    une visio.
-                  </span>
+                  <span>{phraseAccroche(fiche.nom, fiche.accord, promesse)}</span>
                 </span>
               </p>
             ) : null}

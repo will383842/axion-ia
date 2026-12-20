@@ -5,15 +5,15 @@
  */
 import Link from "next/link";
 
-import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
-import { Faq } from "@/components/pages-2027/socle/Faq";
+import { FaqPliee } from "@/components/pages-2027/offres/PliTel";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 
+import { AppelHero, FinIllustree, VisuelHero } from "../../audit/_v2027/niveau-2027";
 import { EchellePrix, Pic } from "../../audit/_v2027/visuels";
 import {
   APPUI,
@@ -32,6 +32,7 @@ import {
   LIEN_DETAIL,
   NOTE_TVA,
   PRIX_HT,
+  PRIX_SEUL,
 } from "./contenu-2027";
 import { jsonLdPrixAuditIa2027 } from "./jsonld-2027";
 
@@ -47,19 +48,23 @@ export function CorpsPrixAuditIa2027() {
             <FilAriane items={FIL} />
             <Titre niveau={1} texte={H1} id="hero-heading" />
             <p className="au-appui">{APPUI}</p>
-            <div className="au-act">
-              <BoutonAppel depuis="prix-audit-ia-hero" micro />
-            </div>
+            <AppelHero depuis="prix-audit-ia-hero" />
             <div className="au-bref">
               <p className="au-bref-t">En bref</p>
               <p data-en-bref>{EN_BREF}</p>
             </div>
           </div>
-          <div className="au-prix" role="img" aria-label={DISQUE.legende}>
-            <span className="au-fiche-k">{DISQUE.k}</span>
-            <span className="au-prix-big">{PRIX_HT}</span>
-            <span className="au-prix-s">{DISQUE.s}</span>
-          </div>
+          <VisuelHero
+            fichier="carte-journee-ia.svg"
+            sur={
+              <div className="au-prix au-vis-sur" role="img" aria-label={DISQUE.legende}>
+                <span className="au-fiche-k">{DISQUE.k}</span>
+                <span className="au-prix-big">{PRIX_SEUL}</span>
+                <span className="au-prix-ht">{DISQUE.ht}</span>
+                <span className="au-prix-s">{DISQUE.s}</span>
+              </div>
+            }
+          />
         </div>
       </section>
 
@@ -88,7 +93,7 @@ export function CorpsPrixAuditIa2027() {
 
       <Section id="questions" etiquette="t-faq">
         <Titre niveau={2} large texte={FAQ_TITRE} id="t-faq" />
-        <Faq id="faq-prix-audit-ia" questions={FAQ} />
+        <FaqPliee id="faq-prix-audit-ia" questions={FAQ} />
         <p className="au-note">
           {NOTE_TVA}{" "}
           <Link href={LIEN_DETAIL.href} prefetch={false}>
@@ -104,19 +109,7 @@ export function CorpsPrixAuditIa2027() {
         </p>
       </Section>
 
-      <Section id="fin" etiquette="t-fin">
-        <div className="au-fin">
-          <Titre niveau={2} texte={FIN.titre} id="t-fin" />
-          <BoutonAppel depuis="prix-audit-ia-fin" micro />
-          <nav className="au-liens" aria-label="Pour aller plus loin">
-            {FIN.liens.map((l) => (
-              <Link key={l.href} href={l.href} prefetch={false}>
-                {l.nom}
-              </Link>
-            ))}
-          </nav>
-        </div>
-      </Section>
+      <FinIllustree titre={FIN.titre} liens={FIN.liens} depuis="prix-audit-ia-fin" />
       <JsonLd graphe={[...jsonLdPrixAuditIa2027()]} />
     </CadrePage2027>
   );

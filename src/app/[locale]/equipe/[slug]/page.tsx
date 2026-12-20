@@ -533,6 +533,7 @@ export default async function PublicAuthorPage({ params }: Props) {
           prenom={resolu.fiche.prenom}
           initiales={ini}
           gabarit={gabarit}
+          contactPage={await interrupteurEquipeActif(CLES_EQUIPE.contactPage)}
         />
       </>
     );

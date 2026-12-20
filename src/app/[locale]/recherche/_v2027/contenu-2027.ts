@@ -98,7 +98,7 @@ export const AUCUN: ReadonlyArray<Entree> = [
 ];
 
 export const FINAL = {
-  titre: { avant: "Une question ? ", accent: "Nous écrire." },
+  titre: { avant: "Pas trouvé\u00a0? ", accent: "Nous écrire." },
   appui: "Une personne de l’équipe vous répond.",
   bouton: "Nous écrire",
   contact: "/fr/contact",
