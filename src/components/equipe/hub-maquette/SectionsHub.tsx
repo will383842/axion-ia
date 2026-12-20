@@ -313,7 +313,11 @@ export function CartePersonne({
   return (
     <article data-palette={palette} className={`pc ${feminin ? "f" : "m"}`} id={`p-${fiche.slug}`}>
       <div className={`ar ${feminin ? "ar-f" : "ar-m"}`}>
-        <Visage fiche={fiche} rang={rang} />
+        <Visage
+          fiche={fiche}
+          rang={rang}
+          alt={[fiche.nom, fiche.fonction, fiche.ville].filter(Boolean).join(", ")}
+        />
       </div>
       <Titre className="pn">{fiche.nom}</Titre>
       {fiche.ville ? (
