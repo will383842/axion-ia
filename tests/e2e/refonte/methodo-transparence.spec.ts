@@ -40,7 +40,7 @@ const PAGES = [
   {
     cle: "methodologie",
     chemin: "/fr/methodologie",
-    h1: "Notre méthode : de l’audit aux gains mesurés",
+    h1: "Méthodologie IA en entreprise : de l’audit aux gains mesurés",
   },
   {
     cle: "transparence",

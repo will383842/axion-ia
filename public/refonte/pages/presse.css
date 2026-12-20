@@ -550,3 +550,8 @@
 .p27 .pastille.ivoire,.p27 .pastille.sable,.p27 .pastille.peche{box-shadow:inset 0 -1px 0 var(--color-sand-deep)}
 .p27 .encre .h2{color:var(--color-pep-safran)}
 .p27 .pr-form-site button[type="submit"]{background:var(--color-terracotta);color:var(--color-paper);border-radius:999px}
+
+/* Formulaire partagé du kit média : ses textes de 12 à 15 px (aides, compteur, pastilles) passent à 16 px. */
+.p27 .pr-form-site :is(p, li, span, small, label) { font-size: var(--fs-small); }
+/* Puce du héros : les mots portés par des <span> suivent le corps de la puce (16 px). */
+.p27 .pr-hero .chip span { font-size: 1rem; }
