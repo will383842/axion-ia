@@ -373,3 +373,6 @@
 }
 .p27[data-page="glossaire-fiche"] .gr-vis-pic{color:var(--color-pep-safran)}
 .p27[data-page="glossaire-fiche"] .gr-vis-nb{fill:var(--color-mocha-fg);font-family:var(--font-sans)}
+
+/* Sans JavaScript : la famille visée par une ancre (#famille-…, #mot) est ouverte */
+.p27 .gr-fam:has(:target):not([open])::details-content,.p27 .gr-fam:target:not([open])::details-content{content-visibility:visible;display:block;height:auto}

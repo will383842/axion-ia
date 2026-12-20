@@ -13,7 +13,6 @@ import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import type { TexteAccent } from "@/components/pages-2027/socle/texte";
 
-import { AdaptationMobile } from "./AdaptationMobile";
 import { PointsDefilement } from "./PointsDefilement";
 import { AppelFinal, Feuille, Fleche, MentionIA, adresse } from "./commun";
 import { AI_ACT, typo } from "./contenu-2027";
@@ -258,7 +257,6 @@ export function CorpsAiAct2027() {
     <CadrePage2027 cle="ai-act">
       <Feuille />
       <JsonLd graphe={jsonLdAiAct()} />
-      <AdaptationMobile />
       <div className="fq-ai">
         <section className="fq-band fq-band--mocha fq-ai-hero" aria-labelledby="hero-heading">
           <div className="p27-in fq-ai-in">
@@ -306,7 +304,7 @@ export function CorpsAiAct2027() {
           titre={{ avant: "Les dates à ", accent: "retenir" }}
           appui="Une application par étapes."
         >
-          <ol className="fq-frise fq-mcar">
+          <ol className="fq-frise fq-mcar" tabIndex={0} role="region" aria-label="Les dates clés">
             {AI_ACT.frise.map((f) => (
               <li key={f.date}>
                 <time>{f.date}</time>
@@ -315,8 +313,8 @@ export function CorpsAiAct2027() {
               </li>
             ))}
           </ol>
-          <PointsDefilement cible="#dates .fq-mcar" n={AI_ACT.frise.length} forme="pilule" />
-          <details className="fq-k-note" data-m open>
+          <PointsDefilement n={AI_ACT.frise.length} forme="pilule" />
+          <details className="fq-k-note" data-m>
             <summary className="fq-plus">Précision sur l’article 4</summary>
             <p>{typo(AI_ACT.precisionArt4)}</p>
           </details>
@@ -327,7 +325,12 @@ export function CorpsAiAct2027() {
           id="articles"
           titre={{ avant: "Les articles qui ", accent: "reviennent" }}
         >
-          <ul className="fq-art fq-mcar">
+          <ul
+            className="fq-art fq-mcar"
+            tabIndex={0}
+            role="region"
+            aria-label="Les articles du règlement"
+          >
             {AI_ACT.articles.map((a) => (
               <li key={a.n}>
                 <article className={`fq-ta-${a.teinte}`}>
@@ -350,7 +353,7 @@ export function CorpsAiAct2027() {
               </li>
             ))}
           </ul>
-          <PointsDefilement cible="#articles .fq-mcar" n={AI_ACT.articles.length} forme="pilule" />
+          <PointsDefilement n={AI_ACT.articles.length} forme="pilule" />
         </Bande>
 
         <Bande
@@ -369,7 +372,7 @@ export function CorpsAiAct2027() {
               </article>
             ))}
           </div>
-          <details className="fq-k-note" data-m open>
+          <details className="fq-k-note" data-m>
             <summary className="fq-plus">Précision</summary>
             <p>{typo(AI_ACT.precisionRole)}</p>
           </details>
@@ -381,7 +384,12 @@ export function CorpsAiAct2027() {
           titre={{ avant: "Par où ", accent: "commencer" }}
           appui="Quatre gestes simples, dans cet ordre."
         >
-          <ol className="fq-ge fq-mcar">
+          <ol
+            className="fq-ge fq-mcar"
+            tabIndex={0}
+            role="region"
+            aria-label="Les gestes pour commencer"
+          >
             {AI_ACT.gestes.map((g) => (
               <li key={g.titre}>
                 <span className="fq-gi">
@@ -392,7 +400,7 @@ export function CorpsAiAct2027() {
               </li>
             ))}
           </ol>
-          <PointsDefilement cible="#commencer .fq-mcar" n={AI_ACT.gestes.length} forme="pilule" />
+          <PointsDefilement n={AI_ACT.gestes.length} forme="pilule" />
           <LienFl href="/guide-ia">Le registre des usages, dans le Guide IA entreprise</LienFl>
         </Bande>
 
@@ -447,7 +455,7 @@ export function CorpsAiAct2027() {
               <Titre niveau={2} texte="Vos questions sur l’AI Act" id="titre-questions" />
             </div>
             <div className="fq-k-faq">{premieres.map(reponse)}</div>
-            <details className="fq-k-reste" data-m open>
+            <details className="fq-k-reste" data-m>
               <summary>Voir les {autres.length} autres questions</summary>
               <div className="fq-k-faq fq-k-faq-i">{autres.map(reponse)}</div>
             </details>

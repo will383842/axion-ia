@@ -3,7 +3,7 @@
  * quand `REFONTE.pages.accueil` vaut « nouvelle ». Issu de la maquette `14-accueil/v4/maquette-accueil.html`
  * (corps converti en JSX, puis tenu à la main). Style : `public/refonte/pages/accueil.css`, tout sous `.p27`.
  * Images : fichiers statiques `public/refonte/pages/accueil/`. Prix, seuil et délai : jetons de `contenu-2027.ts`.
- * Une seule carte de France : la carte partagée `CarteFranceUnique` (style apporteurs).
+ * Une seule carte de France : le composant existant `CarteFrance` de l'équipe, non modifié (D2).
  */
 /* eslint-disable @next/next/no-img-element -- images SVG statiques de dimensions fixes (CLS = 0), servies telles quelles */
 import type { CSSProperties, ReactNode } from "react";
@@ -12,7 +12,7 @@ import { preload } from "react-dom";
 import { BlocBrasDroit } from "@/components/pages-2027/socle/BlocBrasDroit";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
-import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
+import { CarteFrance } from "@/components/equipe/CarteFrance";
 import { DATE_MISE_A_JOUR_JOURNEE_IA } from "@/content/journee-ia-commun";
 import { lireEquipeAccueil } from "@/lib/equipe/carte-source";
 import { CHEMIN_APPEL, classeEvenementAppel } from "@/lib/appel/evenement-appel";
@@ -55,9 +55,9 @@ export async function CorpsAccueil2027() {
   preload(HERO_ORDINATEUR, { as: "image", fetchPriority: "high", media: "(min-width:768px)" });
   // Équipe publiée, même lecture que l'ancienne page (base absente ou stub : liste vide).
   const fiches = await lireEquipeAccueil();
-  // Une seule carte : `CarteFranceUnique`. Aucune fiche publiée (base absente ou vide) : pas de carte.
+  // Une seule carte : le composant existant, non modifié. Aucune fiche publiée (base absente ou vide) : pas de carte.
   const carte =
-    fiches.length > 0 ? <CarteFranceUnique usage="collaborateurs" fiches={fiches} /> : null;
+    fiches.length > 0 ? <CarteFrance fiches={fiches} idTitre="t-france" pointsEnLiens /> : null;
   return (
     <CadrePage2027 cle="accueil">
       <FeuillePage2027 cle="accueil" />

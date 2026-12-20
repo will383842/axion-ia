@@ -196,7 +196,7 @@ export function CorpsHub2027() {
             </article>
           ))}
         </div>
-        <PointsDefilement cible=".fq-dep" n={depart.length} />
+        <PointsDefilement n={depart.length} />
         <p className="fq-offres">
           {"Les offres\u00a0: "}
           {HUB.offres.map((o, i) => (

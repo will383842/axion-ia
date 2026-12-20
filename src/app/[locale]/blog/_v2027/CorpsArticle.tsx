@@ -21,7 +21,6 @@ import {
   type CarteArticle2027,
 } from "./commun";
 import { itemListBlog2027 } from "./jsonld-2027";
-import { MobileBlog } from "./MobileBlog";
 import {
   FilB,
   GrilleB,
@@ -106,7 +105,7 @@ export function sectionner(html: string): string {
     n += 1;
     const id = /id="([^"]+)"/.exec(mt[1] ?? "")?.[1];
     const reste = m.slice(mt[0].length);
-    return `<details class="a-sec" data-m${id ? ` id="${id}"` : ""} open${n === 1 ? " data-first" : ""}><summary><span class="a-n" aria-hidden="true">${n}</span><h2>${mt[2] ?? ""}</h2></summary><div class="a-txt">${reste}</div></details>`;
+    return `<details class="a-sec" data-m${id ? ` id="${id}"` : ""}${n === 1 ? " open data-first" : ""}><summary><span class="a-n" aria-hidden="true">${n}</span><h2>${mt[2] ?? ""}</h2></summary><div class="a-txt">${reste}</div></details>`;
   });
   const cit = (x: string) =>
     x
@@ -144,7 +143,6 @@ export function CorpsArticle2027(p: PropsArticle2027) {
     <CadrePage2027 cle="blog-article">
       <Feuille2027 />
       <SpriteBlog />
-      <MobileBlog />
       <JsonLd
         graphe={[
           ...p.jsonLd,
@@ -282,7 +280,7 @@ export function CorpsArticle2027(p: PropsArticle2027) {
               <div className="a-grid">
                 {aUnSommaire ? (
                   <nav className="a-som" aria-labelledby="t-som">
-                    <details className="a-somd" data-m open>
+                    <details className="a-somd" data-m>
                       <summary className="a-somt" id="t-som">
                         Dans cet article
                       </summary>
@@ -316,10 +314,6 @@ export function CorpsArticle2027(p: PropsArticle2027) {
                       )}
                     </section>
                   ) : null}
-                  <button className="a-tout" id="b-tout" type="button" aria-pressed="false">
-                    <Ico id="i-book" />
-                    <span>Tout lire</span>
-                  </button>
                   <div
                     id="corps-article"
                     dangerouslySetInnerHTML={{ __html: sectionner(p.html) }}

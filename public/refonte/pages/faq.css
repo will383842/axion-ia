@@ -1664,20 +1664,13 @@
 }
 @media (max-width: 767px) {
   .p27 .fq-pouce {
-    position: fixed;
-    left: 0;
-    right: 0;
+    position: sticky;
     bottom: 0;
     z-index: 20;
     display: block;
     padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
     background: color-mix(in srgb, var(--color-bg) 96%, transparent);
     border-top: 1px solid var(--color-border);
-    transform: translateY(110%);
-    transition: transform 0.25s ease;
-  }
-  .p27 .fq-pouce--on {
-    transform: none;
   }
   .p27 .fq-pouce .fq-btn {
     display: inline-flex;
@@ -2707,4 +2700,13 @@
 /* Chiffre décoratif : posé par le CSS (contenu généré), hors texte de la page et hors contrôle de contraste */
 .p27 .fq-n::after {
   content: attr(data-n);
+}
+
+/* Sans JavaScript : accordéons repliés au téléphone, déroulés à l'ordinateur ; famille visée par une ancre ouverte */
+@media (min-width: 768px) {
+  .p27 details[data-m]:not([open])::details-content {
+    content-visibility: visible;
+    display: block;
+    height: auto;
+  }
 }

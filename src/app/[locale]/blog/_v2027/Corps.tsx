@@ -27,7 +27,6 @@ import {
   type CarteArticle2027,
 } from "./commun";
 import { collectionBlog2027, itemListBlog2027 } from "./jsonld-2027";
-import { MobileBlog } from "./MobileBlog";
 import {
   FilB,
   GrilleB,
@@ -141,7 +140,6 @@ export async function CorpsBlog2027() {
     <CadrePage2027 cle="blog">
       <Feuille2027 />
       <SpriteBlog />
-      <MobileBlog />
       <JsonLd
         graphe={[
           collectionBlog2027({

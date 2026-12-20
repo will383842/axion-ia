@@ -260,7 +260,7 @@ export function NuitB({ depuis, titre }: { depuis: string; titre: ReactNode }) {
           />
         </picture>
       </section>
-      <div className="b-barre" id="b-barre" hidden aria-hidden="true">
+      <div className="b-barre" id="b-barre">
         <BoutonAppel depuis={`${depuis}-barre`} classe="btn-p" fleche={<Ico id="i-arrow" />} />
       </div>
     </>
@@ -271,7 +271,13 @@ export function QuestionsB({ items }: { items: ReadonlyArray<{ q: string; r: str
   return (
     <div className="b-faq">
       {items.map((x, i) => (
-        <details key={x.q} data-m className="b-q" open data-first={i === 0 ? "" : undefined}>
+        <details
+          key={x.q}
+          data-m
+          className="b-q"
+          open={i === 0 || undefined}
+          data-first={i === 0 ? "" : undefined}
+        >
           <summary data-faq-q>
             <span>{x.q}</span>
           </summary>
