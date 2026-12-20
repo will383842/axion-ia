@@ -292,3 +292,17 @@ export function motifDoublonActualite(d: DoublonSujet): string {
   };
   return `Doublon de sujet (avant rédaction) : même sujet que « ${d.avec.titreSource} » (${regle[d.regle]}, ${pct})`;
 }
+
+/** Écartés des 14 derniers jours, le plus récent d'abord (console). Lève si la base est en erreur. */
+export async function lireEcartesRecents(
+  maintenant: number = Date.now(),
+): Promise<EcarteJournal[]> {
+  const journal = await readContentGenConfigDirect<ReadonlyArray<EcarteJournal>>(
+    CLE_JOURNAL_ECARTES,
+    [],
+  );
+  const depuis = debutFenetreSujets(maintenant).getTime();
+  return (Array.isArray(journal) ? journal : [])
+    .filter((e) => new Date(e.date).getTime() >= depuis)
+    .reverse();
+}
