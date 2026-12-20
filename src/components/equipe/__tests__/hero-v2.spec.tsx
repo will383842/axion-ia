@@ -219,13 +219,10 @@ describe("GAB-2 : haut de page v2", () => {
   it("deux boutons : libellés, adresses et suivi exacts ; aucune promesse de transmission", () => {
     const { container, publique } = rendre(membre(CAMILLE_V2));
     const a = container.querySelectorAll("a[data-cta]");
-    expect(a).toHaveLength(2);
-    expect(a[0]?.textContent).toBe("Écrire à Axion-IA.com");
-    expect(a[0]?.getAttribute("href")).toBe(`/contact?depuis=equipe-${publique.slug}`);
+    expect(a).toHaveLength(1);
+    expect(a[0]?.textContent).toBe("Écrire à Camille");
+    expect(a[0]?.getAttribute("href")).toBe(`/equipe/${publique.slug}/contact`);
     expect(a[0]?.getAttribute("data-cta")).toBe(`equipe-${publique.slug}-hero-contact`);
-    expect(a[1]?.textContent).toBe("Réserver un appel avec Axion-IA.com");
-    expect(a[1]?.getAttribute("href")).toBe(`/appel?depuis=equipe-${publique.slug}`);
-    expect(a[1]?.getAttribute("data-cta")).toBe(`equipe-${publique.slug}-hero-appel`);
     // Seule la phrase vraie « … peut en être informé(e) » est permise ; aucune promesse de transmission.
     const sansPhrase = (container.textContent ?? "").replaceAll(
       "Votre message arrive chez Axion-IA.com, qui vous répond. Vous pouvez aussi réserver une visio.",
@@ -235,7 +232,7 @@ describe("GAB-2 : haut de page v2", () => {
     expect(container.querySelector('a[href^="tel:"], a[href^="mailto:"]')).toBeNull();
   });
 
-  it("appel final (cta) : mêmes deux boutons ; la prop contact remplace le bouton plein", () => {
+  it("appel final (cta) : un seul bouton vers la page de la personne ; la prop contact le remplace", () => {
     const m = membre(CAMILLE_V2);
     const { fiche, contenu } = ficheDepuisMembre(m);
     const publique = fichePublique(fiche)!;
@@ -261,7 +258,11 @@ describe("GAB-2 : haut de page v2", () => {
         contenu={contenu}
         emplacement="hero"
         v4
-        contact={{ href: `/equipe/${publique.slug}/contact`, libelle: "Écrire à Camille" }}
+        contact={{
+          href: `/equipe/${publique.slug}/contact`,
+          libelle: "Écrire à Camille",
+          photo: true,
+        }}
       />,
     );
     expect(v4.container.querySelector("a.b1 .mini img")?.getAttribute("alt")).toBe("");
@@ -270,6 +271,7 @@ describe("GAB-2 : haut de page v2", () => {
       <ActionsFiche fiche={publique} contenu={contenu} emplacement="hero" v4 />,
     );
     expect(sansContact.container.querySelector(".mini")).toBeNull();
+    expect(sansContact.container.querySelectorAll("a")).toHaveLength(1);
     expect(a?.getAttribute("href")).toBe(`/equipe/${publique.slug}/contact`);
   });
 });

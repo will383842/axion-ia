@@ -5,9 +5,7 @@
  * viennent des sources du site (`PRESTATIONS_NAV`, `journee-ia-commun`) ; aucun prix, aucun témoignage, aucune image.
  * Composant serveur : zéro JavaScript client. Hauteurs fixes par le contenu seul (pas de média) : CLS = 0.
  */
-import { Link } from "@/i18n/navigation";
 import { PRESTATIONS_NAV } from "@/components/nav/prestations-nav";
-import { CHEMIN_JOURNEE_IA } from "@/content/journee-ia-commun";
 
 const IDS_AFFICHES = ["audit", "formations", "implementation", "unAUn"] as const;
 
@@ -53,25 +51,16 @@ export function BlocAxionProvisoire() {
       <ul className="mt-6 grid gap-3 sm:grid-cols-2">
         {prestations.map((p) => (
           <li key={p.id}>
-            <Link
-              href={p.href as never}
-              className="border-border text-fg hover:border-border-strong flex h-full min-h-11 flex-col justify-center gap-1 rounded-xl border p-4"
-            >
+            <div className="border-border text-fg flex h-full min-h-11 flex-col justify-center gap-1 rounded-xl border p-4">
               <span className="text-lg font-medium">{p.labelFr}</span>
               <span className="text-fg-soft text-base leading-snug">{p.descriptionFr}</span>
-            </Link>
+            </div>
           </li>
         ))}
       </ul>
       <p className="text-fg-soft mt-6 text-base leading-relaxed">
         Tout commence par la Journée IA : une journée dans votre entreprise, puis un rapport
-        chiffré.{" "}
-        <Link
-          href={CHEMIN_JOURNEE_IA as never}
-          className="text-terracotta-deep inline-flex min-h-11 items-center underline underline-offset-2"
-        >
-          Découvrir la Journée IA
-        </Link>
+        chiffré.
       </p>
     </section>
   );

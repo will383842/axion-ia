@@ -193,9 +193,17 @@ export function ProfilCollaborateur({
   const citation = v2 && !fiche.estDirigeantPrincipal ? citationEncart(v2.regionAime) : null;
   const lieuCitation = lieuApres(fiche);
   const hrefContact = `/contact?depuis=${depuisEquipe(fiche.slug)}`;
-  const contactPerso: { contact?: { href: string; libelle: string } } =
-    contactPage && !fiche.estDirigeantPrincipal
-      ? { contact: { href: `/equipe/${fiche.slug}/contact`, libelle: `Écrire à ${fiche.nom}` } }
+  // Collaborateur : l'entreprise n'écrit qu'à lui, que la page de contact soit allumée ou non
+  // (l'interrupteur `equipe.contact_page` ne décide plus d'un repli vers Axion-IA.com).
+  const contactPerso: { contact?: { href: string; libelle: string; photo?: boolean } } =
+    !fiche.estDirigeantPrincipal
+      ? {
+          contact: {
+            href: `/equipe/${fiche.slug}/contact`,
+            libelle: `Écrire à ${fiche.nom}`,
+            photo: contactPage,
+          },
+        }
       : {};
   const avis = contenu.v2 ? (
     <BlocAvis
@@ -329,6 +337,7 @@ export function ProfilCollaborateur({
           {...avec(contenu, "journee-ia")}
           {...(contenu.porteEntree.moments ? { moments: contenu.porteEntree.moments } : {})}
           {...(contenu.porteEntree.chiffres ? { chiffres: contenu.porteEntree.chiffres } : {})}
+          {...contactPerso}
         />
       ) : null}
       {v2 ? (
@@ -431,7 +440,7 @@ export function ProfilCollaborateur({
           {...(fiche.estDirigeantPrincipal
             ? {}
             : {
-                note: `${phraseAccroche(fiche.nom, fiche.accord, promesse)} Vous pouvez aussi réserver une visio.`,
+                note: `${phraseAccroche(fiche.nom, fiche.accord, promesse)}`,
               })}
           {...(citation
             ? {
@@ -466,7 +475,7 @@ export function ProfilCollaborateur({
         <BandeauAppel
           titre={contenu.appelFinal.titre}
           texte={contenu.appelFinal.texte}
-          {...(versAppel ? { reassurance: REASSURANCE_APPEL } : {})}
+          {...(versAppel && fiche.estDirigeantPrincipal ? { reassurance: REASSURANCE_APPEL } : {})}
         >
           <ActionsFiche fiche={fiche} contenu={contenu} emplacement="cta" fond="terracotta" />
         </BandeauAppel>
@@ -503,7 +512,8 @@ export function ProfilCollaborateur({
                   : undefined,
               sansRecrutement: true,
               miseAJour: contenu.dateMiseAJour,
-              hrefRetrait: hrefContact,
+              hrefRetrait: contactPerso.contact?.href ?? hrefContact,
+              ...(fiche.estDirigeantPrincipal ? {} : { sansContactDirect: true }),
               ...(fiche.estDirigeantPrincipal ? { fondateur: true } : {}),
             }}
           />

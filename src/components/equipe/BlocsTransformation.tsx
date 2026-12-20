@@ -93,7 +93,10 @@ export function PorteEntree({
   id = "journee-ia",
   moments,
   chiffres,
+  contact,
 }: Props<"porteEntree"> & {
+  /** Page d'un collaborateur : le bouton mène à son formulaire (jamais à `/appel`). */
+  contact?: { href: string; libelle: string };
   moments?: ReadonlyArray<string>;
   chiffres?: ReadonlyArray<ChiffreJournee>;
 }) {
@@ -137,8 +140,13 @@ export function PorteEntree({
         </dl>
       ) : null}
       <div className="actions pe-actions">
-        <Link href="/appel" prefetch={false} className="btn b1" data-cta="equipe-journee-ia-appel">
-          {donnees.bouton}
+        <Link
+          href={(contact?.href ?? "/appel") as never}
+          prefetch={false}
+          className="btn b1"
+          data-cta={contact ? "equipe-journee-ia-contact" : "equipe-journee-ia-appel"}
+        >
+          {contact?.libelle ?? donnees.bouton}
           <Fleche />
         </Link>
         <Link href={donnees.lien.href as never} className="lt">
