@@ -211,8 +211,12 @@ test.describe("mise en ligne d'une page de collaborateur", () => {
       test.skip(true, "Base non semée : connexion admin impossible.");
     }
 
-    // Avant : la page n'existe pas pour le public.
-    expect((await request.get(`/fr/equipe/${SLUG}`)).status()).toBe(404);
+    // Avant : la page n'existe pas pour le public : renvoi 307 vers le formulaire d'Axion-IA.com.
+    const avant = await request.get(`/fr/equipe/${SLUG}`, { maxRedirects: 0 });
+    expect(avant.status()).toBe(307);
+    expect(avant.headers()["location"] ?? "").toMatch(
+      /\/fr\/contact\?depuis=relais-equipe#formulaire$/,
+    );
 
     await page.goto(`/fr/${ADMIN_PREFIX}/collaborateurs/a-valider`, {
       waitUntil: "domcontentloaded",
