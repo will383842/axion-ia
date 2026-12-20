@@ -31,7 +31,7 @@ export const DUREE_FORMATION =
 
 /** Formes interdites du registre qui peuvent venir du catalogue partagé (écartées ICI, le catalogue reste intact). */
 const A_ECARTER =
-  /\bPME\b|garanti|outre-mer|étranger|france métropolitaine|\b(?:[3567]|trois|cinq|six|sept)\s+fois\b|[×x]\s?7\b|prix ferme|offert|cadeau|satisfait ou rembours|certifi[ée]e?s?\s+qualiopi|heures perdues|temps perdu/i;
+  /\bPME\b|garanti|outre-mer|étranger|france métropolitaine|\b(?:[3567]|trois|cinq|six|sept)\s+fois\b|[×x]\s?7\b|prix ferme|offert|cadeau|satisfait ou rembours|certifi[ée]e?s?\s+qualiopi|temps perdu en t[âa]ches administratives/i;
 const TRIO_MOTS: ReadonlyArray<RegExp> = [
   /ressais/i,
   /devis/i,
