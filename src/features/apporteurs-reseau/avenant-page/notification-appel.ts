@@ -42,14 +42,44 @@ export function lireNotifieAt(preuve: unknown): Date | null {
   return Number.isFinite(d.getTime()) ? d : null;
 }
 
-type DbJournal = Pick<typeof prisma, "emailLog">;
+/** `emailOutbox` est facultatif : une doublure ou un client réduit qui ne le porte pas ne lit que le journal direct. */
+type DbJournal = Pick<typeof prisma, "emailLog"> & Partial<Pick<typeof prisma, "emailOutbox">>;
 
-/** Le plus ancien envoi RÉUSSI de la notification de cette ligne, ou `null`. */
+/** Clé de tâche d'un envoi approuvé depuis la corbeille (`outbox-<id>`, cf. `cleTacheOutbox`). */
+const cleTacheCorbeille = (outboxId: string): string => `outbox-${outboxId}`;
+
+/**
+ * Les lignes de la corbeille qui portent la notification de CETTE ligne d'avenant : même gabarit, et la clé d'envoi
+ * d'origine (`avenant-appel-notif-<id>-…`), que la corbeille garde en `job_id` quand un message y est parqué. Une
+ * règle d'envoi « validation » peut en effet retenir ce gabarit ; une fois approuvé, le message part sous la clé
+ * `outbox-<id>` et plus sous la clé d'origine.
+ */
+async function lignesCorbeille(
+  ligneId: string,
+  db: DbJournal,
+): Promise<{ id: string; statut: string }[]> {
+  if (typeof db.emailOutbox?.findMany !== "function") return [];
+  return db.emailOutbox.findMany({
+    where: {
+      template: GABARIT_NOTIFICATION_APPEL,
+      jobId: { startsWith: prefixeNotificationAppel(ligneId) },
+    },
+    select: { id: true, statut: true },
+    take: 20,
+  });
+}
+
+/**
+ * Le plus ancien envoi RÉUSSI de la notification de cette ligne, ou `null`. Deux chemins, la même preuve : une
+ * ligne du journal (`email_logs`) au nom du gabarit, au statut `sent` avec `sent_at` : (1) sous la clé d'envoi de la
+ * ligne ; (2) sous la clé `outbox-<id>` d'une ligne de corbeille de CETTE ligne d'avenant, approuvée puis envoyée.
+ * L'état de la corbeille seul ne prouve rien : seule la ligne du journal compte.
+ */
 export async function envoiReussiDansLeJournal(
   ligneId: string,
   db: DbJournal = prisma,
 ): Promise<Date | null> {
-  const l = await db.emailLog.findFirst({
+  const direct = await db.emailLog.findFirst({
     where: {
       template: GABARIT_NOTIFICATION_APPEL,
       jobId: { startsWith: prefixeNotificationAppel(ligneId) },
@@ -59,7 +89,23 @@ export async function envoiReussiDansLeJournal(
     orderBy: { sentAt: "asc" },
     select: { sentAt: true },
   });
-  return l?.sentAt ?? null;
+  const gares = await lignesCorbeille(ligneId, db);
+  const viaCorbeille =
+    gares.length === 0
+      ? null
+      : await db.emailLog.findFirst({
+          where: {
+            template: GABARIT_NOTIFICATION_APPEL,
+            jobId: { in: gares.map((g) => cleTacheCorbeille(g.id)) },
+            status: "sent",
+            sentAt: { not: null },
+          },
+          orderBy: { sentAt: "asc" },
+          select: { sentAt: true },
+        });
+  const dates = [direct?.sentAt, viaCorbeille?.sentAt].filter((d): d is Date => d instanceof Date);
+  if (dates.length === 0) return null;
+  return new Date(Math.min(...dates.map((d) => d.getTime())));
 }
 
 export type EtatNotificationAppel =
@@ -90,7 +136,11 @@ export async function etatNotificationAppel(
     take: 20,
   });
   if (lignes.some((l) => l.status === "pending")) return { etat: "en_cours" };
-  return lignes.length > 0 ? { etat: "echec" } : { etat: "absente" };
+  // Parquée en corbeille, pas encore relue ou approuvée mais pas encore partie : en cours (pas de second envoi à faire).
+  const gares = await lignesCorbeille(ligneId, db);
+  if (gares.some((g) => g.statut === "a_valider" || g.statut === "approuve"))
+    return { etat: "en_cours" };
+  return lignes.length > 0 || gares.length > 0 ? { etat: "echec" } : { etat: "absente" };
 }
 
 /**

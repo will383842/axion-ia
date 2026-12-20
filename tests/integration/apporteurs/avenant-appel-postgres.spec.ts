@@ -127,6 +127,7 @@ describe.skipIf(!jetable)("avenant d'appel sur Postgres réel", () => {
     if (!prisma) return;
     await prisma.teamPageAvenant.deleteMany({ where: { apporteurId: { in: apporteurs } } });
     await prisma.emailLog.deleteMany({ where: { recipient: `${TAG}@example.test` } });
+    await prisma.emailOutbox.deleteMany({ where: { recipient: `${TAG}@example.test` } });
     await prisma.apporteurReseau.deleteMany({ where: { id: { in: apporteurs } } });
     await prisma.siteSetting.deleteMany({ where: { key: { in: CLES } } });
     await prisma.$disconnect();
@@ -173,6 +174,73 @@ describe.skipIf(!jetable)("avenant d'appel sur Postgres réel", () => {
       g.avenantAppelEnVigueur(a, new Date("2026-12-10"), tx as never),
     );
     expect(dansTx).toBe(true);
+  });
+
+  /** Un message parqué en corbeille (clé d'origine gardée en `job_id`), puis, une fois approuvé, sa ligne de journal `outbox-<id>`. */
+  async function parquer(
+    ligneId: string,
+    o: { statut: "a_valider" | "approuve" | "envoye" | "refuse" },
+  ): Promise<string> {
+    const id = randomUUID();
+    await prisma.emailOutbox.create({
+      data: {
+        id,
+        template: "apporteur-avenant-enregistre",
+        recipient: `${TAG}@example.test`,
+        payload: {},
+        sujet: TAG,
+        statut: o.statut,
+        jobId: notif.cleNotificationAppel(ligneId, "1"),
+      },
+    });
+    return id;
+  }
+  async function journalCorbeille(
+    outboxId: string,
+    status: "sent" | "failed" | "pending",
+    sentAt: Date | null,
+    template = "apporteur-avenant-enregistre",
+  ) {
+    await prisma.emailLog.create({
+      data: {
+        template,
+        recipient: `${TAG}@example.test`,
+        status,
+        jobId: `outbox-${outboxId}`,
+        entityType: "ApporteurReseau",
+        sentAt,
+      },
+    });
+  }
+
+  it("notification parquée en corbeille puis approuvée : reconnue seulement par la ligne du journal « sent » de CETTE ligne d'avenant", async () => {
+    const a = await apporteur();
+    const id = await ligne(a);
+    const autre = await ligne(await apporteur());
+    const sortie = await parquer(id, { statut: "a_valider" });
+    // Parquée, rien de parti : pas en vigueur, et la console dit « en cours » (aucun second envoi à faire).
+    expect(await g.avenantAppelEnVigueur(a, new Date("2026-12-10"), prisma)).toBe(false);
+    expect((await notif.etatNotificationAppel(id, { version: "option-appel-v1" })).etat).toBe(
+      "en_cours",
+    );
+    // Approuvée mais pas encore envoyée : toujours rien (l'état de la corbeille ne prouve rien).
+    await prisma.emailOutbox.update({ where: { id: sortie }, data: { statut: "envoye" } });
+    expect(await notif.envoiReussiDansLeJournal(id)).toBeNull();
+    await journalCorbeille(sortie, "failed", null);
+    expect(await notif.envoiReussiDansLeJournal(id)).toBeNull();
+    // Le journal d'une AUTRE ligne d'avenant, ou d'un autre gabarit, ne prouve rien pour celle-ci.
+    const sortieAutre = await parquer(autre, { statut: "envoye" });
+    await journalCorbeille(sortieAutre, "sent", NOTIFIE);
+    expect(await notif.envoiReussiDansLeJournal(id)).toBeNull();
+    const sortieMauvaisGabarit = await parquer(id, { statut: "envoye" });
+    await journalCorbeille(sortieMauvaisGabarit, "sent", NOTIFIE, "apporteur-photo-a-refaire");
+    expect(await notif.envoiReussiDansLeJournal(id)).toBeNull();
+    // La ligne du journal « sent » sous `outbox-<id>` : la notification est faite.
+    await journalCorbeille(sortie, "sent", NOTIFIE);
+    expect((await notif.envoiReussiDansLeJournal(id))?.toISOString()).toBe(NOTIFIE.toISOString());
+    expect(await g.avenantAppelEnVigueur(a, NOTIFIE, prisma)).toBe(false);
+    expect(await g.avenantAppelEnVigueur(a, new Date(NOTIFIE.getTime() + 1), prisma)).toBe(true);
+    expect((await notif.constaterNotificationAppel(id))?.toISOString()).toBe(NOTIFIE.toISOString());
   });
 
   it("la date de notification est posée UNE SEULE FOIS dans la preuve", async () => {

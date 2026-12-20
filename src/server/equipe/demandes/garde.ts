@@ -136,7 +136,9 @@ function suitLaGarde(r: unknown): boolean {
  * `avenantAppelEnVigueur` : facultatifs pour les doublures, leur absence rend « pas en vigueur » (fermé).
  */
 type DbRegime = Pick<typeof prisma, "apporteurReseau" | "apporteurAvenant" | "siteSetting"> &
-  Partial<Pick<typeof prisma, "apporteurReseauRetrait" | "teamPageAvenant" | "emailLog">>;
+  Partial<
+    Pick<typeof prisma, "apporteurReseauRetrait" | "teamPageAvenant" | "emailLog" | "emailOutbox">
+  >;
 
 /** Lecture de l'avenant de l'option d'appel : injectable dans les tests pour éprouver la réception. */
 export type AvenantAppelEnVigueur = (
@@ -188,7 +190,10 @@ export async function avenantAppelEnVigueur(
         continue;
       let notifieAt = lireNotifieAt(l.preuve);
       if (!notifieAt && db.emailLog && typeof db.emailLog.findFirst === "function") {
-        notifieAt = await envoiReussiDansLeJournal(l.id, { emailLog: db.emailLog });
+        notifieAt = await envoiReussiDansLeJournal(l.id, {
+          emailLog: db.emailLog,
+          ...(db.emailOutbox ? { emailOutbox: db.emailOutbox } : {}),
+        });
       }
       if (notifieAt && notifieAt.getTime() < date.getTime()) return true;
     }
