@@ -26,7 +26,7 @@ import { parseLlmJson } from "../shared/parse-llm-json";
 import { escapeSlugInput } from "../shared/prompt-input-escape";
 import { getBrandVoiceForContentType } from "../brand/brand-voice";
 import { consigneLisibiliteV2 } from "../brand/consigne-lisibilite";
-import { avecConsigneConviction } from "../brand/guide-conviction";
+import { avecConsigneConviction, guideConvictionActif } from "../brand/guide-conviction";
 import { consigneJourneeIAForcee } from "../knowledge/journee-ia-fiche";
 import { evaluateSoft404 } from "../quality/soft-404-gate";
 import { checkDoctrine } from "../quality/doctrine-check";
@@ -582,7 +582,7 @@ ${kbMarkdown}${kbDoctrineSection}
 
 ## Tarifs Axion-IA
 ${CONSIGNE_PRIX}
-${sectionChiffresVerifies()}
+${guideConvictionActif() ? sectionChiffresVerifies() : ""}
 ## CONTRAINTES STRICTES (word counts — re-gen si non-respectés)
 - pitchFr : 35-55 mots OBLIGATOIRE. DOIT mentionner ≥ 1 nom propre du KB (Cap Digital, Inria, Station F, LVMH…) ET ${ville.nameFr}.
 - directAnswerFr : 55-90 mots OBLIGATOIRE, autonome. DOIT nommer ≥ 2 entités précises du KB. PAS de formules creuses ("acteurs majeurs", "expertise dédiée", "solutions sur mesure").
@@ -768,11 +768,14 @@ export async function generateVilleHubCopy(
     const output = parseResult.data;
 
     // F147 — Contrôle de doctrine (comme le worker) : une passe en violation est rejetée.
-    const doctrine = await controleDoctrineCopyHub(output);
-    if (!doctrine.passed) {
-      retryFeedback = doctrine.retryFeedback;
-      console.warn(`[ville-hub-copy] ${villeSlug} iter${iteration} — doctrine rejetée, retry`);
-      continue;
+    // Interrupteur éteint : comportement d'avant la PR (aucun rejet).
+    if (guideConvictionActif()) {
+      const doctrine = await controleDoctrineCopyHub(output);
+      if (!doctrine.passed) {
+        retryFeedback = doctrine.retryFeedback;
+        console.warn(`[ville-hub-copy] ${villeSlug} iter${iteration} — doctrine rejetée, retry`);
+        continue;
+      }
     }
 
     // Quality gate

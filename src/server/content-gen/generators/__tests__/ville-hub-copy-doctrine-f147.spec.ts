@@ -66,7 +66,14 @@ describe("ville-hub-copy × doctrine", () => {
 });
 
 describe("ville-hub-copy × chiffres vérifiés", () => {
+  const sauveGuide = process.env.CONTENU_GUIDE_CONVICTION_V1;
+  afterEach(() => {
+    if (sauveGuide === undefined) delete process.env.CONTENU_GUIDE_CONVICTION_V1;
+    else process.env.CONTENU_GUIDE_CONVICTION_V1 = sauveGuide;
+  });
+
   it("la consigne porte la section des chiffres vérifiés", () => {
+    process.env.CONTENU_GUIDE_CONVICTION_V1 = "true";
     const ville = {
       slug: "lyon",
       nameFr: "Lyon",

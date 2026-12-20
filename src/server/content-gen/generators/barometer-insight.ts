@@ -220,7 +220,7 @@ export const barometerInsightGenerator: Generator = {
     let lastPromptHash = ""; // P0-3 AI Act art. 50
 
     // F147 — glossaire (guide allumé seulement ; éteint : chaîne vide, prompt inchangé).
-    const glossaireGuide = blocGlossaireGuide([topic]);
+    const glossaireGuide = blocGlossaireGuide([safeTopic]);
 
     // ── APPEL 1 — PLAN (une seule fois) ──────────────────────────────────────
     const planSystem = SYSTEM_PROMPT_PLAN + getIntentPromptAddendum(input.targetSearchIntent);

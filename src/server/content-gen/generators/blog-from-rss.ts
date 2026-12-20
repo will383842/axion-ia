@@ -270,7 +270,7 @@ ${glossaryContext ? `\n${glossaryContext}` : ""}
 Pour le paragraphe final sur l'impact uniquement, ${consigneAngle(input.jobId)}
 L'introduction reste centrée sur l'information elle-même.
 ${consigneJourneeIA(topic, input.primaryKeyword, ...(input.secondaryKeywords ?? []), input.rssItemTitle, input.rssItemSummary)}
-${sectionChiffresVerifies()}${blocFichesGuide(input)}${blocContenuUtileGuide("questions")}${blocNeutraliteActualite()}
+${sectionChiffresVerifies()}${blocNeutraliteActualite()}${blocFichesGuide(input)}${blocContenuUtileGuide("questions")}
 ## Avis d'expert
 "expertTake" = une prise de position de ${expert.name} (${expert.title}) : perspective d'expert concise et utile sur le sujet, sans chiffre inventé.
 ## Output attendu (JSON)
