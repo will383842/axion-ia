@@ -17,7 +17,6 @@ import {
   CIBLE_PUBLIQUE,
   CONDITION_GARANTIE,
   DELAI_DEMANDE_REMBOURSEMENT_JOURS,
-  DELAI_RAPPORT_JOURS_OUVRES,
   DELAI_REPONSE_REMBOURSEMENT_JOURS,
   DELAI_VIREMENT_REMBOURSEMENT_JOURS,
   GARANTIE_PHRASE,
@@ -52,7 +51,6 @@ export interface DerouleJournee {
   readonly matin: "audit";
   readonly apresMidi: "formation";
   readonly heuresFormationApresMidi: 4;
-  readonly rapportJoursOuvres: typeof DELAI_RAPPORT_JOURS_OUVRES;
   readonly planActionJours: 90;
 }
 
@@ -98,7 +96,6 @@ export const OFFRE_JOURNEE_IA: OffreJourneeIa = {
     matin: "audit",
     apresMidi: "formation",
     heuresFormationApresMidi: 4,
-    rapportJoursOuvres: DELAI_RAPPORT_JOURS_OUVRES,
     planActionJours: 90,
   },
   cible: { libelle: CIBLE_PUBLIQUE },

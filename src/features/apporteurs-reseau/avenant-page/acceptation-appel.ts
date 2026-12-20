@@ -18,6 +18,7 @@ import { timingSafeEqual } from "node:crypto";
 
 import { resumerNavigateur } from "@/lib/navigateur";
 import { prisma } from "@/lib/prisma";
+import { avecRelanceSerialisation, OPTIONS_SERIALIZABLE } from "../serialisation";
 
 import { adminPath } from "@/lib/admin-path";
 import { SITE_URL } from "@/lib/site-url";
@@ -230,13 +231,88 @@ export async function deciderAvenantAppel(e: {
     version: VERSION_AVENANT_APPEL,
     contrat: courant,
   };
+  // Le contrôle de la version et de l'empreinte du contrat est RELU dans la transaction d'écriture : verrou de la
+  // ligne en première requête, lectures avec `tx`, heure prise dans la fonction relancée. Un avenant de contrat
+  // validé avant le verrou est donc vu (rien n'est écrit) ; validé après, l'acceptation le précède (Serializable) et le résultat reste cohérent.
+  const contratChange = Symbol("contrat-change");
+  const nonEligibleTx = Symbol("non-eligible");
   try {
-    await changerStatutPage(ligne.id, "propose", "accepte", {
-      preuve,
-      maintenant,
-      version: VERSION_AVENANT_APPEL,
-    });
+    await avecRelanceSerialisation(() =>
+      prisma.$transaction(async (tx) => {
+        const maintenantTx = e.maintenant ?? new Date();
+        await tx.$queryRaw`SELECT "id" FROM "team_page_avenants" WHERE "id" = ${ligne.id}::uuid FOR UPDATE`;
+        const apporteurTx = await tx.apporteurReseau.findUnique({
+          where: { id: dossier.id },
+          select: {
+            id: true,
+            statut: true,
+            siren: true,
+            signatureApporteur: true,
+            signeParSocieteAt: true,
+          },
+        });
+        // Éligibilité relue avec `tx`, sous le verrou : statut, SIREN, retrait, résiliation (la version du contrat
+        // est relue plus bas).
+        if (
+          !apporteurTx ||
+          apporteurTx.statut !== "signe" ||
+          !apporteurTx.signeParSocieteAt ||
+          !apporteurTx.siren ||
+          !/^\d{9}$/.test(apporteurTx.siren)
+        ) {
+          throw nonEligibleTx;
+        }
+        const retraitTx = await tx.apporteurReseauRetrait.findUnique({
+          where: { apporteurId: dossier.id },
+          select: { remisLe: true },
+        });
+        if (retraitTx && !retraitTx.remisLe) throw nonEligibleTx;
+        const resiliationTx = await tx.apporteurResiliation.findUnique({
+          where: { apporteurId: dossier.id },
+          select: { executeeAt: true },
+        });
+        if (resiliationTx && !resiliationTx.executeeAt) throw nonEligibleTx;
+        const courantTx = apporteurTx
+          ? await contratEnVigueurPourAppel(
+              apporteurTx,
+              dossier.contratSigneSha256,
+              maintenantTx,
+              tx,
+            )
+          : null;
+        const identique =
+          courantTx !== null &&
+          (attendu
+            ? attendu.version === courantTx.version && attendu.sha256 === courantTx.sha256
+            : ligne.texte.includes(courantTx.sha256)) &&
+          courant !== null &&
+          courantTx.version === courant.version &&
+          courantTx.sha256 === courant.sha256;
+        if (!identique) throw contratChange;
+        await changerStatutPage(ligne.id, "propose", "accepte", {
+          preuve,
+          maintenant: maintenantTx,
+          version: VERSION_AVENANT_APPEL,
+          db: tx,
+        });
+      }, OPTIONS_SERIALIZABLE),
+    );
   } catch (err) {
+    if (err === nonEligibleTx) {
+      return { ok: false, raison: "refus", message: LIBELLE_REFUS_AVENANT_APPEL.non_eligible };
+    }
+    if (err === contratChange) {
+      // Alerte APRÈS la transaction ; le refus reste même si elle se perd.
+      try {
+        await alerterAvenantAppelContratChange({
+          apporteurId: dossier.id,
+          lienConsole: `${SITE_URL.replace(/\/+$/, "")}${adminPath("fr", `apporteurs/${dossier.id}`)}`,
+        });
+      } catch {
+        // L'alerte se perd, le refus reste.
+      }
+      return { ok: false, raison: "refus", message: LIBELLE_REFUS_AVENANT_APPEL.contrat_change };
+    }
     return rattraperCourse("accepte", err);
   }
   // APRÈS l'écriture, et par le seul clic qui l'a faite : la notification qui fera prendre effet.

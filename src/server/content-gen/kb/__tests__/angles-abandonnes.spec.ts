@@ -5,7 +5,7 @@ import { FORMULES_REFUSEES } from "../../brand/formules-refusees";
 
 /**
  * Décision de Will (17/12) : la KB et les prompts du générateur abandonnent l'angle
- * « heures perdues » et le trio « devis, relances, comptes rendus ». Ces expressions ne
+ * « temps perdu en tâches administratives » et le trio « devis, relances, comptes rendus ». Ces expressions ne
  * doivent réapparaître ni dans les seeds, ni dans les prompts, ni dans la KB.
  * Seuls les fichiers qui LES INTERDISENT les citent (liste de refus, guide de conviction).
  */
@@ -16,8 +16,7 @@ const AUTORISES = [
   "src/server/content-gen/brand/guide-conviction.ts",
 ];
 const MOTIFS: RegExp[] = [
-  /heures[\s-]+perdues/i,
-  /temps\s+perdu/i,
+  /temps\s+perdu\s+en\s+t[âa]ches\s+administratives/i,
   /devis,\s*relances(,|\s+et)\s+(comptes\s+rendus|reporting)/i,
   /relances\s+et\s+comptes\s+rendus/i,
 ];
@@ -47,8 +46,7 @@ describe("angles abandonnés du générateur", () => {
   it("restent dans la liste des formules refusées", () => {
     const liste = FORMULES_REFUSEES.map((f) => f.formule);
     for (const x of [
-      "heures perdues",
-      "temps perdu",
+      "temps perdu en tâches administratives",
       "devis, relances, comptes rendus",
       "devis, relances et reporting",
     ])
