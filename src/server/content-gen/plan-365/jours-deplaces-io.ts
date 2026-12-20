@@ -3,7 +3,6 @@
  * Le site écrit, le worker lit à chaque tick : PAS de cache.
  */
 
-import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { writeAuditLog } from "../audit-log";
 import {
@@ -43,7 +42,7 @@ async function ecrireUneFois(
     select: { value: true, updatedAt: true },
   });
   const nouveau = jours(lireJoursDeplaces(lu?.value, PLAN_COMPLET));
-  const value = { v: 1, jours: nouveau } as unknown as Prisma.InputJsonValue;
+  const value = { v: 1, jours: nouveau };
   if (!lu) {
     try {
       await prisma.contentGenConfig.create({
@@ -51,7 +50,7 @@ async function ecrireUneFois(
       });
       return "ecrit";
     } catch (e) {
-      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") return "conflit";
+      if ((e as { code?: unknown } | null)?.code === "P2002") return "conflit";
       throw e;
     }
   }

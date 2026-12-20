@@ -115,8 +115,10 @@ export function avecDeplacement(
   jourOrigine: string,
   plan?: ReadonlyArray<Pick<SujetPlan365, "id">>,
 ): Record<string, string> {
-  const base =
-    jours instanceof Map ? Object.fromEntries(jours) : { ...(jours as Record<string, string>) };
+  const base: Record<string, string> =
+    jours instanceof Map
+      ? Object.fromEntries(jours as ReadonlyMap<string, string>)
+      : { ...(jours as Readonly<Record<string, string>>) };
   const connus = plan ? new Set(plan.map((s) => s.id)) : null;
   const sortie: Record<string, string> = {};
   for (const [k, v] of Object.entries(base)) {
