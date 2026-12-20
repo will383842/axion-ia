@@ -29,11 +29,18 @@ const pagesApp = fichiersSous(resolve(RACINE, "src/app"), (f) => /[\\/]page\.tsx
 const socleFichiers = fichiersSous(SOCLE, (f) => /\.(tsx?)$/.test(f));
 
 describe("interrupteur des pages", () => {
-  it("pages.ts : aucune importation, 58 clés, seules accueil, tarifs et journee-ia à « nouvelle »", () => {
+  it("pages.ts : aucune importation, 58 clés, seules accueil, tarifs, journee-ia, formations, formation-fiche et coaching à « nouvelle »", () => {
     const src = sansCommentaires(lire("src/lib/refonte/pages.ts"));
     expect(src).not.toMatch(/^\s*import\s/m);
     expect(Object.keys(REFONTE.pages)).toHaveLength(58);
-    const allumees = ["accueil", "tarifs", "journee-ia"];
+    const allumees = [
+      "accueil",
+      "tarifs",
+      "journee-ia",
+      "formations",
+      "formation-fiche",
+      "coaching",
+    ];
     for (const [cle, valeur] of Object.entries(REFONTE.pages))
       expect([cle, valeur]).toEqual([cle, allumees.includes(cle) ? "nouvelle" : "ancienne"]);
   });

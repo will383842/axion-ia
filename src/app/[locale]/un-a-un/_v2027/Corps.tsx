@@ -13,6 +13,7 @@ import type { ReactNode } from "react";
 
 import { CarteHub } from "@/components/equipe/hub-maquette/CarteHub";
 import { HubShell } from "@/components/equipe/hub-maquette/HubShell";
+import { BandeauNuit } from "@/components/pages-2027/socle/BandeauNuit";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
@@ -24,7 +25,6 @@ import { getIndexableRegions } from "@/content/regions";
 import { lireCarteCollaborateurs } from "@/lib/equipe/carte-source";
 
 import {
-  ALT_HEROS,
   APPEL_FINAL,
   CHOIX,
   CLE_PAGE,
@@ -39,7 +39,6 @@ import {
   H1,
   LIVRABLES,
   PARTOUT,
-  PASTILLE_HEROS,
   PROFILS,
   REGULIER,
   type QuestionCoaching,
@@ -152,28 +151,46 @@ export async function CorpsCoaching2027() {
             <div className="cch-fil">
               <FilAriane items={FIL} />
             </div>
-            <Titre niveau={1} id="hero-heading" texte={H1} />
+            <h1 className="p27-h p27-h--1" id="hero-heading">
+              {H1.avant}
+              <span className="cch-soul">
+                <em className="p27-acc">{H1.accent}</em>
+                <svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true">
+                  <path
+                    d="M3 9C30 3 60 12 100 6S170 4 197 8"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                </svg>
+              </span>
+              {H1.apres}
+            </h1>
             <div className="cch-act">
-              <BoutonAppel depuis="coaching-heros" micro />
+              <BoutonAppel
+                depuis="coaching-heros"
+                micro
+                classe="btn-p p27-btn"
+                fleche={<Fleche />}
+              />
             </div>
             <details className="cch-bref">
               <summary>En bref</summary>
               <p data-en-bref>{EN_BREF}</p>
             </details>
           </div>
-          <div className="cch-vis">
+          <figure className="cch-vis" aria-hidden="true">
             <Image
-              src={`${BASE}/duo.svg`}
-              width={560}
-              height={400}
-              alt={ALT_HEROS}
+              src={`${BASE}/carte-coaching-ia.svg`}
+              width={480}
+              height={320}
+              alt=""
               unoptimized
               priority
             />
-            <p className="cch-pastille" aria-hidden="true">
-              {PASTILLE_HEROS}
-            </p>
-          </div>
+          </figure>
         </div>
       </section>
 
@@ -203,7 +220,7 @@ export async function CorpsCoaching2027() {
       {/* 3. Quatre temps */}
       <Section id="deroule" etiquette="t-deroule">
         <Titre niveau={2} id="t-deroule" texte={DEROULE.titre} />
-        <ol className="cch-etapes" aria-label="Les quatre temps du Coaching IA">
+        <ol className="cch-etapes cch-tel" aria-label="Les quatre temps du Coaching IA">
           {DEROULE.etapes.map((e, i) => (
             <li key={e.titre} className={i === 3 ? "cch-etape cch-dern" : "cch-etape"}>
               <span className="cch-jal" aria-hidden="true">
@@ -254,7 +271,7 @@ export async function CorpsCoaching2027() {
       {/* 5. Une personne, ou toute l'équipe ? */}
       <Section fond="sable" id="choix" etiquette="t-choix">
         <Titre niveau={2} id="t-choix" texte={CHOIX.titre} />
-        <div className="cch-cmp">
+        <div className="cch-cmp cch-tel">
           {CHOIX.cartes.map((c, i) => (
             <article key={c.id} className={i === 0 ? "cch-cm cch-ici-c" : "cch-cm"}>
               {i === 0 ? <span className="cch-ici">{CHOIX.ici}</span> : null}
@@ -278,8 +295,8 @@ export async function CorpsCoaching2027() {
           <div>
             <Titre niveau={2} id="t-regulier" texte={REGULIER.titre} />
             <p className="cch-appui">{REGULIER.appui}</p>
-            <Link className="cch-btn-c" href={REGULIER.lien.href} prefetch={false}>
-              {REGULIER.lien.libelle} <Fleche />
+            <Link className="cch-lien-f" href={REGULIER.lien.href} prefetch={false}>
+              {REGULIER.lien.libelle}
             </Link>
           </div>
           <div className="cch-calw" aria-hidden="true">
@@ -369,19 +386,12 @@ export async function CorpsCoaching2027() {
         </div>
       </Section>
 
-      {/* 9. Appel final */}
-      <Section fond="mocha" id="appel-final" etiquette="t-final">
-        <div className="cch-fin">
-          <div className="cch-fin-t">
-            <Titre niveau={2} id="t-final" texte={APPEL_FINAL.titre} />
-            <div className="cch-actions">
-              <BoutonAppel depuis="coaching-fin" />
-              <Link className="cch-lien-f" href={APPEL_FINAL.ecrire.href} prefetch={false}>
-                {APPEL_FINAL.ecrire.libelle}
-              </Link>
-            </div>
-          </div>
-          <ul className="cch-taches" aria-hidden="true">
+      {/* 9. Appel final : scène de nuit, liste de tâches à cocher à droite */}
+      <BandeauNuit
+        classe="cch-nuit"
+        titre={APPEL_FINAL.titre}
+        visuel={
+          <ul className="cch-taches">
             {APPEL_FINAL.taches.map((t, i) => (
               <li key={t}>
                 <i className={i === 0 ? "on" : undefined} />
@@ -389,8 +399,13 @@ export async function CorpsCoaching2027() {
               </li>
             ))}
           </ul>
-        </div>
-      </Section>
+        }
+      >
+        <BoutonAppel depuis="coaching-fin" classe="btn-p p27-btn" fleche={<Fleche />} />
+        <Link href={APPEL_FINAL.ecrire.href} prefetch={false}>
+          {APPEL_FINAL.ecrire.libelle}
+        </Link>
+      </BandeauNuit>
     </CadrePage2027>
   );
 }

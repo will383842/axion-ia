@@ -172,6 +172,45 @@
   margin: var(--s-1) 0 0;
 }
 
+/* « Plus de questions » : groupe replié au téléphone, ouvert et sans titre dès 768 px (Faq, `autresApres`). */
+.p27 .p27-faq .p27-faq-autres {
+  display: grid;
+  gap: var(--s-1);
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.p27 .p27-faq .p27-faq-autres > summary {
+  justify-content: center;
+  padding-inline: var(--s-3);
+  gap: var(--s-1);
+  min-height: 48px;
+  border: 2px solid currentColor;
+  border-radius: var(--radius-pill);
+  font-weight: 800;
+  color: var(--color-terracotta-deep);
+  cursor: pointer;
+}
+.p27 .p27-faq-autres[open] > summary {
+  margin-bottom: var(--s-1);
+}
+.p27 .p27-faq-autres > details {
+  margin-top: var(--s-1);
+}
+@media (min-width: 768px) {
+  .p27 .p27-faq-autres > summary {
+    display: none;
+  }
+  .p27 .p27-faq-autres::details-content {
+    content-visibility: visible;
+    display: grid;
+    gap: var(--s-1);
+  }
+  .p27 .p27-faq-autres > details {
+    margin-top: 0;
+  }
+}
+
 /* Fil d'Ariane */
 .p27 .p27-fil ol {
   display: flex;

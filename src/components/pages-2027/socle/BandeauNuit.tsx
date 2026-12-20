@@ -17,6 +17,7 @@ export function BandeauNuit({
   titre,
   appui,
   visuel,
+  classe,
   children,
 }: {
   id?: string;
@@ -25,10 +26,16 @@ export function BandeauNuit({
   appui?: ReactNode;
   /** Illustration à droite du texte, ordinateur seulement (décorative). */
   visuel?: ReactNode;
+  /** Classe de plus sur la section (variante propre à une page). */
+  classe?: string;
   children: ReactNode;
 }) {
   return (
-    <section id={id} aria-labelledby={etiquette} className="p27-nuit">
+    <section
+      id={id}
+      aria-labelledby={etiquette}
+      className={classe ? `p27-nuit ${classe}` : "p27-nuit"}
+    >
       <div className={visuel ? "p27-in p27-nuit-in p27-nuit-in--vis" : "p27-in p27-nuit-in"}>
         <div className="p27-nuit-t">
           <Titre niveau={2} id={etiquette} large texte={titre} />
