@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { SYSTEM_PROMPT_BASE } from "../blog-from-rss";
+import { getBrandVoiceForContentType } from "../../brand/brand-voice";
+import { composerSystemPromptBlogFromRss, SYSTEM_PROMPT_BASE } from "../blog-from-rss";
 
 describe("F151 : fin neutre des actualités", () => {
   // « accompagnements » (règle de prix partagée) reste permis : seul le verbe commercial est visé.
@@ -33,5 +34,16 @@ describe("F151 : fin neutre des actualités", () => {
 
   it("la consigne demande le paragraphe « Ce que ça change pour votre organisation »", () => {
     expect(SYSTEM_PROMPT_BASE).toContain("Ce que ça change pour votre organisation");
+  });
+
+  it("prompt complet avec lisibilité V2 active : la fin neutre prime sur les points 8 et 9 du bloc commun", () => {
+    const complet = composerSystemPromptBlogFromRss({ CONTENU_LISIBILITE_V2: "true" });
+    const voix = getBrandVoiceForContentType("blog_from_rss");
+    const ligneActu = complet.split("\n").find((l) => l.startsWith("Type actualité")) ?? "";
+    expect(ligneActu).toContain("par exception aux points 8 et 9");
+    expect(ligneActu).toContain("Ce que ça change pour votre organisation");
+    expect(ligneActu).not.toMatch(/Diagnostic IA|Journée IA/i);
+    expect(complet).not.toContain("contact@");
+    expect(voix).not.toMatch(/Diagnostic IA|contact@|Par où commencer/i);
   });
 });

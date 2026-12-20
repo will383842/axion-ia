@@ -270,7 +270,7 @@ export const blogFromRssGenerator: Generator = {
 Intent : ${safeIntent}.
 Audience cible : ${safeAudienceSize}.
 ${rssSection ? `\n${rssSection}\n` : ""}
-## Contexte Axion-IA — sources internes (à citer comme expertise)
+## Contexte Axion-IA — sources internes (à citer comme expertise) — sans nommer l'entreprise en fin d'article
 ${kbContext}
 ${externalLinksCtx.markdownSection}${feedbackSection}
 ${glossaryContext ? `\n${glossaryContext}` : ""}
