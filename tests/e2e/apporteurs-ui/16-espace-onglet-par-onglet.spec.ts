@@ -65,6 +65,7 @@ const entreprise = "Dupont Conseil";
 const entrepriseLongue = "Société d'Exploitation des Établissements Martin et Fils";
 
 test.beforeAll(() => {
+  // Cette spec ne crée aucun challenge : la purge de son préfixe est un filet (reste d'un run interrompu).
   monde("purger-challenges", { prefixe: PREFIXE_E2E });
   ap = apporteurMonde("onglets");
   commissionDue(ap.id, entreprise);
@@ -102,7 +103,9 @@ test.describe("@apporteur parcours 16 — espace, téléphone", () => {
             "/stats",
             [/Mes statistiques/, /Entreprises déclarées\s*1/, /Entreprises validées\s*1/],
           ],
-          ["challenge", "/challenge", [/Challenge/, /Aucun challenge en cours/]],
+          // Les challenges d'AUTRES specs (08) peuvent être visibles en parallèle sur la même base : on ne
+          // vérifie plus l'état vide global, seulement que l'onglet s'affiche (ni erreur ni page vide).
+          ["challenge", "/challenge", [/Challenge/]],
           [
             "documents",
             "/documents",

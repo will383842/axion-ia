@@ -21,6 +21,7 @@ import { expect, test, type Page } from "@playwright/test";
 import Redis from "ioredis";
 import sharp from "sharp";
 import { ADMIN_PREFIX, loginAsAdmin } from "./fixtures/admin-auth";
+import { sirenUnique } from "./apporteurs-ui/outillage/aides";
 
 const DOSSIER_CAPTURES = join(
   fileURLToPath(new URL(".", import.meta.url)),
@@ -60,22 +61,6 @@ async function refuserCookies(page: Page): Promise<void> {
       .click()
       .catch(() => undefined);
   }
-}
-
-/** SIREN fictif valide (clé de Luhn), unique par exécution : évite que deux specs en parallèle se partagent la même entreprise. */
-function sirenUniqueDeLExecution(): string {
-  const graine = `${Date.now() % 10_000_000}${Math.floor(Math.random() * 10)}`
-    .slice(-8)
-    .padStart(8, "0");
-  const somme = [...graine].reverse().reduce((s, c, i) => {
-    let d = Number(c);
-    if (i % 2 === 0) {
-      d *= 2;
-      if (d > 9) d -= 9;
-    }
-    return s + d;
-  }, 0);
-  return `${graine}${(10 - (somme % 10)) % 10}`;
 }
 
 /** SIRET (clé de Luhn valide) d'un SIREN d'exemple : l'établissement siège fictif. */
@@ -278,7 +263,7 @@ test.describe("@apporteur parcours complet", () => {
       await page
         .getByLabel("Numéro SIRET de l'établissement", { exact: false })
         .first()
-        .fill(siretDe(sirenUniqueDeLExecution()));
+        .fill(siretDe(sirenUnique()));
       await page
         .getByLabel("Nom de l'entreprise", { exact: false })
         .first()
