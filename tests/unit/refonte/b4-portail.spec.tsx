@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react";
 /**
  * Portail stagiaire v2027 (B4) : interrupteur éteint, branchement APRÈS `pageNouvelle`, un seul h1 par écran,
  * garde des valeurs interdites, aucun JavaScript client ajouté (présentation serveur seulement).
@@ -38,7 +39,6 @@ import {
 } from "@/app/[locale]/portail/_v2027/Espace";
 import { ChassisStagiaire } from "@/app/[locale]/portail/_v2027/pieces";
 import { REFONTE } from "@/lib/refonte/pages";
-import type { EspaceStagiaire } from "@/server/qualiopi/portail/portail-service";
 
 const RACINE = resolve(__dirname, "../../..");
 const lire = (f: string) => readFileSync(resolve(RACINE, f), "utf8");
@@ -85,7 +85,7 @@ const espace = {
     },
   ],
   situationHandicap: { declaree: false, details: null },
-} as unknown as EspaceStagiaire;
+} as unknown as ComponentProps<typeof Formations2027>["espace"];
 
 const formulaire = (c: { conteneur: string; principal: string; secondaire: string }) => (
   <form className={c.conteneur}>
