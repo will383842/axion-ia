@@ -16824,8 +16824,9 @@ model ApporteurReseauSiret {
 }
 
 /// Avenant 2.8 proposé à un apporteur déjà signé en 2.6 (#2512, lot S1). Table séparée SANS clé étrangère,
-/// comme `ApporteurReseauSiret` (fenêtre app/worker). Une seule ligne active par apporteur : index unique
-/// partiel SQL (statut IN propose, accepte, enregistre), non exprimable dans ce schéma.
+/// comme `ApporteurReseauSiret` (fenêtre app/worker). Deux index uniques partiels SQL, non exprimables dans ce
+/// schéma (migration 20261219230000) : une seule ligne EN COURS (statut IN propose, accepte) par apporteur, et une
+/// seule ligne `enregistre` par apporteur ET par `versionCible` (l'avenant n° 1 enregistré n'empêche plus le n° 2).
 /// `statut` : chaîne contrôlée par CHECK (propose | accepte | enregistre | decline | retire), pas d'enum Postgres.
 /// `enregistreAt` = date d'effet de l'avenant, fixée une seule fois.
 /// rgpd: dossier-client
