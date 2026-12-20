@@ -18,7 +18,7 @@ import {
   relectureObligatoire,
   type PolitiquesRelecture,
 } from "@/server/content-gen/quality/relecture-obligatoire";
-import { VILLES_EXCLUES, type ContexteNouvelle, type VilleCandidate } from "./nouvelle-pure";
+import { type ContexteNouvelle, type VilleCandidate } from "./nouvelle-pure";
 
 export interface RegionChoisie {
   readonly slug: string;
@@ -26,11 +26,11 @@ export interface RegionChoisie {
   readonly villes: number;
 }
 
-/** Régions qui ont au moins une ville indexée (Grenoble exclue du compte), pour le menu. */
+/** Régions qui ont au moins une ville indexée, pour le menu. */
 export function regionsAvecVilles(): RegionChoisie[] {
   const compte = new Map<string, number>();
   for (const v of VILLES_CORE) {
-    if (VILLES_INDEXEES.has(v.slug) && !VILLES_EXCLUES.has(v.slug)) {
+    if (VILLES_INDEXEES.has(v.slug)) {
       compte.set(v.region, (compte.get(v.region) ?? 0) + 1);
     }
   }
@@ -45,9 +45,7 @@ const STATUTS_SANS_ARTICLE = ["failed", "cancelled"] as const;
 
 /** Tout ce que le calcul demande au serveur, lu au moment de l'affichage ou de l'action. */
 export async function lireContexteNouvelle(maintenant: Date): Promise<ContexteNouvelle> {
-  const indexees = VILLES_CORE.filter(
-    (v) => VILLES_INDEXEES.has(v.slug) && !VILLES_EXCLUES.has(v.slug),
-  );
+  const indexees = VILLES_CORE.filter((v) => VILLES_INDEXEES.has(v.slug));
   const [genereBase, budgetBase, politiques, parVille, engage] = await Promise.all([
     readContentGenConfigDirect<unknown>(CLE_PLAFOND_GENERATION, null),
     readContentGenConfigDirect<unknown>(CLE_BUDGET_JOUR_USD, null),

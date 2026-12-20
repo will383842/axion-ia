@@ -37,8 +37,6 @@ export const JOURS_MAX_AVANT_DEBUT = 365;
 export const COUT_MAX_PAR_CONTENU_USD = 3;
 /** Part des villes quand les deux familles sont cochées. */
 export const PART_VILLES = 0.25;
-/** Grenoble n'est jamais choisie automatiquement (règle de communication A1). */
-export const VILLES_EXCLUES: ReadonlySet<string> = new Set(["grenoble"]);
 
 // ─── Thèmes (liste fermée) ───────────────────────────────────────────────────
 
@@ -348,13 +346,13 @@ export function repartitionParType(
     .sort((a, b) => b.nombre - a.nombre || a.type.localeCompare(b.type));
 }
 
-/** Villes retenues : région, sans Grenoble ; celles sans article d'abord, puis les plus peuplées. */
+/** Villes retenues : région (aucune exclusion : Grenoble comme les autres) ; celles sans article d'abord, puis les plus peuplées. */
 export function choisirVilles(
   villes: ReadonlyArray<VilleCandidate>,
   region: string | null,
 ): VilleCandidate[] {
   return villes
-    .filter((v) => (region === null || v.region === region) && !VILLES_EXCLUES.has(v.slug))
+    .filter((v) => region === null || v.region === region)
     .sort(
       (a, b) =>
         Number(a.articles > 0) - Number(b.articles > 0) ||

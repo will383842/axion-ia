@@ -153,10 +153,10 @@ describe("lireEntrees", () => {
 });
 
 describe("choisirVilles", () => {
-  it("sans article d'abord, puis par population ; Grenoble jamais choisie", () => {
+  it("sans article d'abord, puis par population ; Grenoble peut être choisie", () => {
     const s = choisirVilles(VILLES, null).map((v) => v.slug);
-    expect(s).not.toContain("grenoble");
-    expect(s.slice(0, 3)).toEqual(["paris", "rennes", "brest"]);
+    expect(s).toContain("grenoble");
+    expect(s.slice(0, 3)).toEqual(["paris", "rennes", "grenoble"]);
     expect(s.indexOf("lyon")).toBeGreaterThan(s.indexOf("vannes"));
     expect(s.indexOf("saint-malo")).toBeGreaterThan(s.indexOf("vannes"));
   });
@@ -229,7 +229,7 @@ describe("planifierNouvelle — Guides seul", () => {
 });
 
 describe("planifierNouvelle — Villes", () => {
-  it("Villes seul : villes de la région, un article par ville, Grenoble exclue", () => {
+  it("Villes seul : villes de la région, un article par ville", () => {
     const p = planifierNouvelle(
       entrees({ familles: ["villes"], region: "bretagne", nombre: 5 }),
       ctx(),
