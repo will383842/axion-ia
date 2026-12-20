@@ -8,13 +8,14 @@ import { sauterSansBacASable } from "./outillage/bac-a-sable";
 import { refuserCookies } from "./outillage/aides";
 import { apporteurMonde, monde, type ApporteurMonde } from "./outillage/campagne";
 
+const PREFIXE_E2E = "[e2e-20-kit-reseaux]";
 test.describe.configure({ timeout: 300_000 });
 sauterSansBacASable();
 test.skip(process.env["E2E_KIT_RESEAUX"] !== "1", "serveur sans APPORTEUR_KIT_RESEAUX_ENABLED");
 
 let ap: ApporteurMonde;
 test.beforeAll(() => {
-  monde("purger-challenges");
+  monde("purger-challenges", { prefixe: PREFIXE_E2E });
   ap = apporteurMonde("kit-reseaux", { pagePubliee: true });
 });
 
