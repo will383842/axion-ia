@@ -30,8 +30,8 @@ export const VILLE_D_AVRAY_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Ville-d'Avray : diagnostic adapté aux TPE indépendantes, professions libérales, cabinets de conseil et PME tertiaires ouest-parisien. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
-      en: "Audit IA à Ville-d'Avray : diagnostic adapté aux TPE indépendantes, professions libérales, cabinets de conseil et PME tertiaires ouest-parisien. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
+      fr: "Audit IA à Ville-d'Avray : diagnostic adapté aux TPE indépendantes, professions libérales, cabinets de conseil et PME tertiaires ouest-parisien. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA à Ville-d'Avray : diagnostic adapté aux TPE indépendantes, professions libérales, cabinets de conseil et PME tertiaires ouest-parisien. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site à Ville-d'Avray : formations pratiques dans votre cabinet, bureau ou local commercial. Équipes repartent autonomes sur outils IA configurés pour leur métier.",

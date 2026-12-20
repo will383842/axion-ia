@@ -63,3 +63,16 @@ describe("coordonneesMasquees", () => {
     expect(coordonneesMasquees(" ", null, {}, NOW)).toBe(true);
   });
 });
+
+describe("coordonneesMasquees : reprise par Axion-IA.com, tous régimes", () => {
+  it("régime vide : visible, puis masqué dès que la demande est reprise ou terminée", () => {
+    expect(coordonneesMasquees(null, null, { repriseAt: null }, NOW)).toBe(false);
+    expect(coordonneesMasquees(null, null, { repriseAt: PRIS }, NOW)).toBe(true);
+    expect(coordonneesMasquees("", null, { terminee: true }, NOW)).toBe(true);
+  });
+  it("garde_v3 acceptée : masquée après une reprise", () => {
+    expect(coordonneesMasquees("garde_v3", "acceptee", {}, NOW)).toBe(false);
+    expect(coordonneesMasquees("garde_v3", "acceptee", { repriseAt: PRIS }, NOW)).toBe(true);
+    expect(coordonneesMasquees("garde_v3", "acceptee", { terminee: true }, NOW)).toBe(true);
+  });
+});

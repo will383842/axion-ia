@@ -24,6 +24,8 @@ export interface GeneratorBaseInput {
   readonly targetSearchIntent: SearchIntent;
   readonly targetAudienceSize?: CompanySize;
   readonly targetAudienceOrganisation?: OrganisationType;
+  /** F145 — modèle du titre (Plan 365) : décide de la forme imposée au plan et au corps. */
+  readonly modeleTitre?: string;
   readonly anchorVilleSlug?: string;
   readonly anchorDepartementCode?: string;
   readonly anchorRegionSlug?: string;

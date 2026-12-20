@@ -35,6 +35,8 @@ const m = vi.hoisted(() => ({
   alerteContrat: vi.fn(),
   alerteFile: vi.fn(),
   courseAuProchainUpdate: false,
+  /** Exécuté quand la transaction d'écriture prend son verrou (simule un événement arrivé juste avant). */
+  auVerrou: null as null | (() => void),
 }));
 
 function correspond(l: Ligne, w: Record<string, unknown>): boolean {
@@ -61,6 +63,9 @@ vi.mock("@/lib/prisma", () => {
     apporteurReseau: {
       findUnique: vi.fn(async () => m.apporteur),
     },
+    // Relus avec `tx` à l'acceptation : ni retrait ni résiliation par défaut.
+    apporteurReseauRetrait: { findUnique: vi.fn(async () => null) },
+    apporteurResiliation: { findUnique: vi.fn(async () => null) },
     teamPageAvenant: {
       findFirst: vi.fn(async ({ where }: { where: Record<string, unknown> }) => {
         const l = m.lignes
@@ -121,7 +126,10 @@ vi.mock("@/lib/prisma", () => {
       ),
     },
     $executeRaw: m.executeRaw,
-    $queryRaw: vi.fn(async () => []),
+    $queryRaw: vi.fn(async () => {
+      m.auVerrou?.();
+      return [];
+    }),
   };
   prisma["$transaction"] = async (fn: (tx: unknown) => Promise<unknown>) => fn(prisma);
   return { prisma };
@@ -153,6 +161,7 @@ import { deciderAvenantAppel } from "../acceptation-appel";
 import {
   MESSAGES_AVENANT_APPEL,
   enregistrerFinAvenantAppel,
+  lireAvenantAppelConsole,
   proposerAvenantAppel,
   renvoyerConfirmationAvenantAppel,
 } from "../proposition-appel";
@@ -204,6 +213,7 @@ beforeEach(() => {
   m.envoyer.mockResolvedValue("envoye");
   m.emprunt.mockResolvedValue(true);
   m.executeRaw.mockResolvedValue(1);
+  m.auVerrou = null;
 });
 
 function ligneV1(statut: string): Ligne {
@@ -363,6 +373,23 @@ describe("corrections de l'avenant d'appel", () => {
     const r = await decider();
     expect(r.ok).toBe(false);
     expect(l.statut).toBe("propose");
+    expect(m.alerteContrat).toHaveBeenCalledTimes(1);
+  });
+
+  it("n°4 bis : le contrat change entre le contrôle et l'écriture : relu DANS la transaction, rien n'est écrit, l'équipe est alertée", async () => {
+    const l = await proposee();
+    // Le contrôle hors transaction passe ; l'avenant de contrat est enregistré juste avant l'écriture.
+    m.auVerrou = () => {
+      m.apporteur!.signatureApporteur = { version: "2.8" };
+    };
+    const r = await decider();
+    expect(r).toEqual({
+      ok: false,
+      raison: "refus",
+      message: "Votre contrat a changé, nous vous envoyons une nouvelle proposition.",
+    });
+    expect(l.statut).toBe("propose");
+    expect(m.envoyer).not.toHaveBeenCalled();
     expect(m.alerteContrat).toHaveBeenCalledTimes(1);
   });
 
@@ -545,6 +572,45 @@ describe("renvoyer la confirmation, fin demandée", () => {
     const valeurs = m.executeRaw.mock.calls[0]!.slice(1) as unknown[];
     const fin = valeurs.find((v) => v instanceof Date) as Date;
     expect(fin.getTime()).toBe(MAINTENANT.getTime());
+  });
+
+  it("interrupteur ÉTEINT après l'acceptation : la fin demandée et le renvoi restent possibles ; proposer et accepter non", async () => {
+    const l = await proposee();
+    await decider();
+    m.interrupteur.mockResolvedValue(false);
+    // Renvoi de l'exemplaire : permis (aucun envoi réussi au journal).
+    m.envoyer.mockClear();
+    const renvoi = await renvoyerConfirmationAvenantAppel(ID, MAINTENANT);
+    expect(renvoi.message).not.toBe(MESSAGES_AVENANT_APPEL.eteint);
+    expect(m.envoyer).toHaveBeenCalledTimes(1);
+    // Vue de la fiche : rendue avec `actif: false`, pour garder les deux gestes.
+    const vue = await lireAvenantAppelConsole(ID, MAINTENANT);
+    expect(vue).not.toBeNull();
+    expect(vue?.actif).toBe(false);
+    // Fin demandée : permise.
+    const fin = await enregistrerFinAvenantAppel(
+      ID,
+      { initiative: "apporteur", motif: "demande écrite" },
+      MAINTENANT,
+    );
+    expect(fin.ok).toBe(true);
+    expect(m.executeRaw).toHaveBeenCalledTimes(1);
+    // « Proposer » reste gardé par l'interrupteur.
+    expect(await proposerAvenantAppel(ID, MAINTENANT)).toEqual({
+      ok: false,
+      message: MESSAGES_AVENANT_APPEL.eteint,
+    });
+    expect(l.id).toBeTruthy();
+  });
+
+  it("interrupteur éteint et aucun avenant accepté : la vue de la fiche est nulle, ni fin ni renvoi", async () => {
+    await proposee();
+    m.interrupteur.mockResolvedValue(false);
+    expect(await lireAvenantAppelConsole(ID, MAINTENANT)).toBeNull();
+    expect((await renvoyerConfirmationAvenantAppel(ID, MAINTENANT)).ok).toBe(false);
+    expect((await enregistrerFinAvenantAppel(ID, { initiative: "apporteur", motif: "m" })).ok).toBe(
+      false,
+    );
   });
 
   it("fin d'une ligne non acceptée : refus", async () => {

@@ -1030,7 +1030,13 @@ export async function VueAccueil({
         {...(departementsPageProvisoire ? { departementsPageProvisoire } : {})}
         dossier={publicDossier}
         etapeInitiale={etapeInitiale}
-        contrat={<ContratLisible texte={texte} />}
+        contrat={
+          choix.gabarit ? (
+            <ContratLisible texte={texte} tableauxAuClavier />
+          ) : (
+            <ContratLisible texte={texte} />
+          )
+        }
         empreinteLue={empreinteLue}
         {...(choix.gabarit ? { versionContrat: choix.version } : {})}
         urlPdf={`/apporteur/dossier/${dossier.id}/${jeton}/contrat`}

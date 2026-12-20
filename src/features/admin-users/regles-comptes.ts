@@ -4,6 +4,7 @@
 // ce qui permet de l'essayer contre une vraie base (tests/integration).
 
 import type { AdminRole, PrismaClient } from "../../../prisma/generated/client";
+import { invaliderCodesSecours } from "@/lib/auth-codes-secours";
 
 export type ClientComptes = Pick<PrismaClient, "$transaction">;
 type Tx = Parameters<Parameters<PrismaClient["$transaction"]>[0]>[0];
@@ -170,7 +171,7 @@ export async function appliquerReinitialisation2FA(
   db: ClientComptes,
   demande: DemandeActionSurCompte,
 ): Promise<ResultatMiseAJourCompte> {
-  return db.$transaction(async (tx): Promise<ResultatMiseAJourCompte> => {
+  const resultat = await db.$transaction(async (tx): Promise<ResultatMiseAJourCompte> => {
     if (!(await appelantSuperAdminVerrouille(tx, demande.appelantId, [demande.cibleId]))) {
       return { ok: false, error: MSG_SUPER_ADMIN_SEUL };
     }
@@ -190,6 +191,19 @@ export async function appliquerReinitialisation2FA(
     });
     return { ok: true };
   });
+  // Les codes de secours ne servent plus : étape À PART, après la transaction.
+  // Table absente (migration en échec) : la réinitialisation reste réussie ; les
+  // anciens codes sont de toute façon invalidés à la prochaine activation.
+  if (resultat.ok) {
+    try {
+      await db.$transaction((tx) => invaliderCodesSecours(tx, demande.cibleId, new Date()));
+    } catch (err) {
+      console.error("[reinitialisation-2fa] codes de secours non invalidés", {
+        code: (err as { code?: unknown } | null)?.code,
+      });
+    }
+  }
+  return resultat;
 }
 
 /** Réinitialisation du mot de passe d'un autre compte (empreinte déjà calculée). */

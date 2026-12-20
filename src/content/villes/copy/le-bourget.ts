@@ -30,8 +30,8 @@ export const LE_BOURGET_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA au Bourget : diagnostic adapté aux TPE prestataires, PME industrielles, sous-traitants aéronautiques et commerçants du bassin Le Bourget-Drancy-Dugny. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
-      en: "Audit IA au Bourget : diagnostic adapté aux TPE prestataires, PME industrielles, sous-traitants aéronautiques et commerçants du bassin Le Bourget-Drancy-Dugny. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
+      fr: "Audit IA au Bourget : diagnostic adapté aux TPE prestataires, PME industrielles, sous-traitants aéronautiques et commerçants du bassin Le Bourget-Drancy-Dugny. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA au Bourget : diagnostic adapté aux TPE prestataires, PME industrielles, sous-traitants aéronautiques et commerçants du bassin Le Bourget-Drancy-Dugny. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site au Bourget : formations pratiques dans votre atelier, bureau ou local commercial. Équipes terrain et back-office repartent autonomes sur outils IA configurés pour leur métier.",

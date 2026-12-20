@@ -20,7 +20,8 @@ import { adminPath } from "@/lib/admin-path";
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { SITE_URL } from "@/lib/site-url";
-import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
+import { emissionAppelPermise, receptionAppelEnService } from "./reception-en-service";
+import { tracerIssueEmission, type IssueEmission } from "./trace-emission";
 
 import {
   emettreCoordonnees,
@@ -30,6 +31,7 @@ import {
   libelleHeure,
   mettreEnFileMessageClient,
   REGIME_APPEL,
+  type ResultatEmission,
 } from "./emetteurs-appel";
 
 const JOUR_MS = 86_400_000;
@@ -37,10 +39,18 @@ const JOUR_MS = 86_400_000;
 /** Client de la transaction (ou le client global) pour lire l'interrupteur et poser la réservation. */
 type Db = Pick<typeof prisma, "teamMemberDemande">;
 
-/** Vrai seulement si l'interrupteur est allumé : clé absente, mal formée ou illisible = éteint. Ne lève jamais. */
-export async function messagesAppelAllumes(db: unknown = prisma): Promise<boolean> {
+/**
+ * Règle partagée (`emissionAppelPermise`) : réception en service OU offre réellement posée sur la demande. Sans
+ * `demandeId` (page de l'apporteur, pas de demande en main), seule la réception en service compte. Illisible = refusé.
+ * Ne lève jamais.
+ */
+export async function messagesAppelAllumes(
+  db: unknown = prisma,
+  demandeId?: string,
+): Promise<boolean> {
   try {
-    return await interrupteurEquipeActif(CLES_EQUIPE.appelReception, db as never);
+    if (demandeId === undefined) return await receptionAppelEnService(db as never);
+    return await emissionAppelPermise(db as never, demandeId);
   } catch {
     return false;
   }
@@ -168,12 +178,23 @@ async function informer(cle: string, etape: string, texte: () => Promise<string>
   }
 }
 
-async function sansErreur(f: () => Promise<unknown>): Promise<void> {
+/**
+ * Garde le résultat de l'émetteur : hors « mis en file », une ligne de fiche (et l'alerte équipe en cas de panne). Ne
+ * change jamais le résultat du geste ; une exception est tracée « echec ».
+ */
+async function sansErreur(
+  demandeId: string,
+  gabarit: string,
+  f: () => Promise<ResultatEmission | void>,
+): Promise<void> {
+  let issue: IssueEmission = "mis-en-file";
   try {
-    await f();
+    const r = await f();
+    if (r) issue = r;
   } catch {
-    // Ne change jamais le résultat du geste.
+    issue = "echec";
   }
+  await tracerIssueEmission({ demandeId, gabarit, issue });
 }
 
 // ───────────────────────── réservation du message au client (DANS la transaction) ─────────────────────────
@@ -188,7 +209,7 @@ export async function reserverMessageClient(
   demandeId: string,
   maintenant: Date,
 ): Promise<boolean> {
-  if (!(await messagesAppelAllumes(tx))) return false;
+  if (!(await messagesAppelAllumes(tx, demandeId))) return false;
   const r = await tx.teamMemberDemande.updateMany({
     where: { id: demandeId, regime: REGIME_APPEL, c2DemandeAt: null, c2EnvoyeAt: null },
     data: { c2DemandeAt: maintenant },
@@ -201,7 +222,9 @@ export async function envoyerMessageClientReserve(
   demandeId: string,
   reserveAt: Date,
 ): Promise<void> {
-  await sansErreur(() => mettreEnFileMessageClient(demandeId, reserveAt));
+  await sansErreur(demandeId, "demande-appel-client", () =>
+    mettreEnFileMessageClient(demandeId, reserveAt),
+  );
 }
 
 // ───────────────────────── après chaque geste (APRÈS la transaction) ─────────────────────────
@@ -217,8 +240,8 @@ export interface ApresPrise {
 
 /** Prise réussie : e-mail des coordonnées à l'apporteur, puis information interne. */
 export async function apresPrise(e: ApresPrise): Promise<void> {
-  if (!(await messagesAppelAllumes())) return;
-  await sansErreur(() => emettreCoordonnees(e.demandeId));
+  if (!(await messagesAppelAllumes(prisma, e.demandeId))) return;
+  await sansErreur(e.demandeId, "demande-appel-coordonnees", () => emettreCoordonnees(e.demandeId));
   await informer(`appel-info-prise-${e.demandeId}`, "appel-info-prise", async () =>
     texteInfoPrise({
       ...(await noms(e.apporteurId, e.submissionId)),
@@ -242,8 +265,10 @@ export interface ApresEssai {
 
 /** Essai noté : rappel à l'apporteur, information interne. Le message au client ne part jamais ici. */
 export async function apresEssai(e: ApresEssai): Promise<void> {
-  if (!(await messagesAppelAllumes())) return;
-  await sansErreur(() => emettreRappeler(e.demandeId, e.numero));
+  if (!(await messagesAppelAllumes(prisma, e.demandeId))) return;
+  await sansErreur(e.demandeId, "demande-appel-rappeler", () =>
+    emettreRappeler(e.demandeId, e.numero),
+  );
   await informer(`appel-info-essai-${e.demandeId}-${e.numero}`, "appel-info-essai", async () =>
     texteInfoEssai({
       ...(await noms(e.apporteurId, e.submissionId)),
@@ -289,21 +314,21 @@ export async function apresReservationTardive(e: {
   presentationId: string;
   contactAt: Date;
 }): Promise<void> {
-  if (!(await messagesAppelAllumes())) return;
-  await sansErreur(async () => {
+  if (!(await messagesAppelAllumes(prisma, e.demandeId))) return;
+  await sansErreur(e.demandeId, "demande-appel-reservee", async () => {
     const fin = await finDeReservation(e.presentationId);
-    if (fin) await emettreReservee(e.demandeId, fin, e.contactAt);
+    if (fin) return emettreReservee(e.demandeId, fin, e.contactAt);
   });
 }
 
 /** Contact noté : e-mail « réservée » si le client est réservé, puis information interne. */
 export async function apresContact(e: ApresContact): Promise<void> {
-  if (!(await messagesAppelAllumes())) return;
+  if (!(await messagesAppelAllumes(prisma, e.demandeId))) return;
   if (e.presentationId) {
     const presentationId = e.presentationId;
-    await sansErreur(async () => {
+    await sansErreur(e.demandeId, "demande-appel-reservee", async () => {
       const fin = await finDeReservation(presentationId);
-      if (fin) await emettreReservee(e.demandeId, fin, e.faitAt);
+      if (fin) return emettreReservee(e.demandeId, fin, e.faitAt);
     });
   }
   await informer(`appel-info-contact-${e.demandeId}`, "appel-info-contact", async () =>
@@ -323,6 +348,6 @@ export async function apresContact(e: ApresContact): Promise<void> {
  * `appelEtat = 'echue'`, relus en base : aucun e-mail pour une ligne qui n'est pas dans cet état.
  */
 export async function apresReprise(demandeId: string): Promise<void> {
-  if (!(await messagesAppelAllumes())) return;
-  await sansErreur(() => emettreDelaiFini(demandeId));
+  if (!(await messagesAppelAllumes(prisma, demandeId))) return;
+  await sansErreur(demandeId, "demande-appel-delai-fini", () => emettreDelaiFini(demandeId));
 }

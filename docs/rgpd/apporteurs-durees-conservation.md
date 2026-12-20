@@ -21,11 +21,8 @@ quatre derniers caractères gardés comme preuve du compte payé).
 
 - **Aucune mise à l'écart** si de l'argent est en jeu (commission ni versée ni annulée), si un litige est ouvert, ou si un changement de compte est en cours.
 - Date absente ou doute : on garde.
-- La mise à l'écart d'un apporteur retire aussi sa **page Équipe** (fiche publique), juste après la transaction de neutralisation ; ce retrait ne bloque jamais la mise à l'écart.
-- **Éteinte par défaut.** Pour l'ESSAI, poser sur le worker `APPORTEURS_PURGE_RGPD=essai` (rien n'est neutralisé ; une seule alerte avec des compteurs, aucun nom, e-mail ni chemin). La vraie neutralisation exige la valeur explicite `appliquer`. Variable du worker `APPORTEURS_PURGE_RGPD` : absente = rien ne tourne ; `essai` = rien n'est écrit, une alerte
-  récapitulative (nombres par règle, aucun nom) ; `appliquer` = neutralise. Le 1er du mois (jour de Paris), 20 apporteurs au plus par passage.
-- Chaque mise à l'écart est tracée : table `apporteur_purges_rgpd` (identifiant d'apporteur, éléments neutralisés, règle, dates ; ajout seul).
-- La réécriture de l'IBAN n'est permise par la base que dans la transaction de mise à l'écart (`SET LOCAL axion.reecriture_pii = 'purge'`).
+- **Neutralisée.** La variable `APPORTEURS_PURGE_RGPD` n'a plus d'effet : le code ne fait qu'un comptage à blanc, rien n'est écrit ni neutralisé, quelle que soit la valeur.
+- Aucune mise à l'écart n'est donc tracée ni appliquée par le code ; les durées ci-dessus restent la règle à appliquer par une décision humaine.
 
 ## Essai manuel sur une base locale (`psql`)
 

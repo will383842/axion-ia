@@ -30,8 +30,8 @@ export const CHATEAUBOURG_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Châteaubourg : diagnostic adapté aux PME agroalimentaires, TPE artisans, entreprises logistiques et services de l'est rennais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
-      en: "Audit IA à Châteaubourg : diagnostic adapté aux PME agroalimentaires, TPE artisans, entreprises logistiques et services de l'est rennais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
+      fr: "Audit IA à Châteaubourg : diagnostic adapté aux PME agroalimentaires, TPE artisans, entreprises logistiques et services de l'est rennais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA à Châteaubourg : diagnostic adapté aux PME agroalimentaires, TPE artisans, entreprises logistiques et services de l'est rennais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site à Châteaubourg : formations adaptées aux PME industrielles et TPE artisans des zones d'activités est rennaises. Ateliers pratiques, équipes autonomes en fin de journée.",

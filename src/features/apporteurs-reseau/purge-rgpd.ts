@@ -1,19 +1,15 @@
 // Réseau d'apporteurs — PR N (#2464, point 6) : la purge RGPD des données d'identité et de paiement.
 // Aucun `server-only` : tourne dans le WORKER (passage quotidien).
 //
-// ⛔ ON N'EFFACE JAMAIS UNE PERSONNE. Ni la fiche, ni les présentations, ni les commissions, ni les
-// autofactures, avoirs, relevés ou comptes de virement ne sont supprimés ici. On efface seulement :
-// les octets des pièces d'identité et des RIB, les octets des RIB de demandes de changement, et les
-// IBAN chiffrés (fiche → `null`, historique et demandes → « purge », empreinte et fin4 gardées).
+// ⛔ AUCUNE PURGE DE DONNÉES DE PERSONNES (décision de Will). Ce fichier n'écrit plus rien : la lecture
+// de l'interrupteur rend toujours « éteint » et l'ancien mode d'effacement a été retiré du code. Il ne
+// reste que le comptage à blanc (mode « essai », jamais atteignable tant que l'interrupteur est éteint),
+// qui n'écrit rien et ne rend qu'une alerte récapitulative sans aucun nom.
 //
-// Les échéances (durées validées le 29/11/2026) sont dans `purge-rgpd-regles.ts`. Mode « essai » : rien
-// n'est écrit, une alerte récapitulative sans aucun nom. Mode « appliquer » : une transaction par
-// apporteur, au plus `PURGE_MAX_PAR_PASSAGE` apporteurs par passage, une ligne de journal par purge,
-// puis le retrait de la page Équipe de l'apporteur (hors transaction, jamais bloquant).
+// Les échéances sont dans `purge-rgpd-regles.ts`.
 import { prisma } from "@/lib/prisma";
 
 import { alerteInterne } from "./alerte-interne";
-import { retirerPageEquipeDeLApporteur } from "./page-equipe-retrait";
 import {
   ajouterMois,
   DUREE_CONTRAT_TERMINE_ANS,
@@ -32,12 +28,11 @@ const CANDIDATS_MAX = 200;
 const STATUT_TERMINE = "resilie" as const;
 
 /**
- * L'interrupteur : ABSENT = rien ne tourne ; seules « essai » et « appliquer » (exactes) allument.
- * Lu à chaque appel, côté WORKER.
+ * L'interrupteur est NEUTRALISÉ : aucune purge de données de personnes. Toujours « éteint », quelle que
+ * soit la valeur de `APPORTEURS_PURGE_RGPD`.
  */
 export function modePurgeRgpd(): ModePurge | null {
-  const v = process.env.APPORTEURS_PURGE_RGPD;
-  return v === "essai" || v === "appliquer" ? v : null;
+  return null;
 }
 
 export interface BilanPurgeRgpd {
@@ -117,79 +112,9 @@ async function contexte(apporteurId: string, tablesIban: boolean) {
   };
 }
 
-/** Efface, dans UNE transaction, ce que la règle autorise pour un apporteur, puis écrit le journal. */
-async function purgerUnApporteur(
-  apporteurId: string,
-  regle: ReglePurge,
-  echeanceAt: Date,
-  maintenant: Date,
-  tablesIban: boolean,
-): Promise<void> {
-  await prisma.$transaction(async (tx) => {
-    // Le déclencheur n'ouvre la réécriture de l'IBAN que sous ce réglage, qui ne survit pas à la transaction.
-    await tx.$executeRawUnsafe("SET LOCAL axion.reecriture_pii = 'purge'");
-    const elements: string[] = [];
-
-    const pieces = await tx.pieceApporteur.findMany({
-      where: { apporteurId, type: { in: ["identite", "rib"] } },
-      select: { id: true, type: true },
-    });
-    if (pieces.length) {
-      const ids = pieces.map((p) => p.id);
-      const octets = await tx.pieceApporteurContenu.deleteMany({ where: { pieceId: { in: ids } } });
-      await tx.pieceApporteur.updateMany({
-        where: { id: { in: ids } },
-        data: { nomFichier: "piece-purgee" },
-      });
-      await tx.pieceApporteur.updateMany({
-        where: { id: { in: ids }, purgeeAt: null },
-        data: { purgeeAt: maintenant },
-      });
-      if (octets.count > 0) {
-        if (pieces.some((p) => p.type === "identite")) elements.push("pieces_identite");
-        if (pieces.some((p) => p.type === "rib")) elements.push("rib");
-      }
-    }
-
-    if (tablesIban) {
-      const demandes = await tx.apporteurChangementIban.findMany({
-        where: { apporteurId },
-        select: { id: true },
-      });
-      if (demandes.length) {
-        const ribs = await tx.apporteurChangementIbanRib.updateMany({
-          where: { demandeId: { in: demandes.map((d) => d.id) }, octets: { not: null } },
-          data: { octets: null, purgeAt: maintenant },
-        });
-        if (ribs.count > 0) elements.push("rib_demandes");
-      }
-      const hist = await tx.apporteurIbanHistorique.updateMany({
-        where: { apporteurId, iban: { not: "purge" } },
-        data: { iban: "purge", ibanPurgeAt: maintenant },
-      });
-      if (hist.count > 0) elements.push("iban_historique");
-      const dem = await tx.apporteurChangementIban.updateMany({
-        where: { apporteurId, iban: { not: "purge" } },
-        data: { iban: "purge", ibanPurgeAt: maintenant },
-      });
-      if (dem.count > 0) elements.push("iban_demandes");
-    }
-
-    // La fiche : l'IBAN seulement, rien d'autre.
-    const fiche = await tx.apporteurReseau.updateMany({
-      where: { id: apporteurId, iban: { not: null } },
-      data: { iban: null },
-    });
-    if (fiche.count > 0) elements.push("iban_fiche");
-
-    await tx.apporteurPurgeRgpd.create({
-      data: { apporteurId, regle, elements, echeanceAt, purgeeAt: maintenant },
-    });
-  });
-}
-
 /**
- * Une purge à échéance. `essai` n'écrit rien. Rend le bilan ; ne lève pas pour un apporteur isolé
+ * Comptage à blanc des échéances. N'écrit jamais rien, quel que soit le mode demandé (« appliquer » est
+ * traité comme « essai »). Rend le bilan ; ne lève pas pour un apporteur isolé
  * (l'erreur est comptée et signalée sans donnée personnelle).
  */
 export async function purgerDonneesApporteurs(
@@ -235,11 +160,6 @@ export async function purgerDonneesApporteurs(
       const ctx = await contexte(c.id, tablesIban);
       const e = echeancePurge({ ...c, ...ctx });
       if (!e || e.echeanceAt > maintenant) continue;
-      if (mode === "appliquer") {
-        await purgerUnApporteur(c.id, e.regle, e.echeanceAt, maintenant, tablesIban);
-        // Lot 39, PR 5 : filet — aucune fiche « Équipe » ne survit à la purge de son apporteur. Jamais bloquant.
-        await retirerPageEquipeDeLApporteur(c.id, "purge", { maintenant }).catch(() => undefined);
-      }
       bilan.parRegle[e.regle] += 1;
       bilan.purgees += 1;
     } catch (err) {
@@ -248,13 +168,12 @@ export async function purgerDonneesApporteurs(
     }
   }
 
-  await rendreCompte(maintenant, bilan);
+  if (mode === "essai") await rendreCompte(maintenant, bilan);
   return bilan;
 }
 
 /** Mode essai : UNE alerte interne récapitulative (nombres par règle, aucun nom, aucun identifiant). */
 async function rendreCompte(maintenant: Date, bilan: BilanPurgeRgpd): Promise<void> {
-  if (bilan.mode !== "essai") return;
   const mois = maintenant.toISOString().slice(0, 7);
   const t = bilan.parRegle;
   await alerteInterne({

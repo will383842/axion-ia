@@ -32,8 +32,8 @@ export const AURILLAC_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit sur place 4h à Aurillac pour TPE et PME du Cantal — diagnostic des processus administratifs et métiers (gestion des commandes, facturation, suivi qualité agroalimentaire). À partir de {{price:audit-flash|flat}}, livrable sous 5 jours ouvrés.",
-      en: "Audit sur place 4h à Aurillac pour TPE et PME du Cantal — diagnostic des processus administratifs et métiers (gestion des commandes, facturation, suivi qualité agroalimentaire). À partir de {{price:audit-flash|flat}}, livrable sous 5 jours ouvrés.",
+      fr: "Audit sur place 4h à Aurillac pour TPE et PME du Cantal — diagnostic des processus administratifs et métiers (gestion des commandes, facturation, suivi qualité agroalimentaire). À partir de {{price:audit-flash|flat}}.",
+      en: "Audit sur place 4h à Aurillac pour TPE et PME du Cantal — diagnostic des processus administratifs et métiers (gestion des commandes, facturation, suivi qualité agroalimentaire). À partir de {{price:audit-flash|flat}}.",
     },
     interventions: {
       fr: "Formation collective sur site à Aurillac pour automatiser un goulot d'étranglement précis (saisie commandes producteurs laitiers, devis touristiques, relances clients). Tarif public à partir de {{price:intervention-4h|flat}}.",
@@ -232,7 +232,7 @@ export const AURILLAC_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une intervention sur site à Aurillac ?",
-      a: "Williams intervient sur site à Aurillac sous 5 jours ouvrés après validation du devis. Pour un Audit sur place, le livrable est remis sous 5 jours après la visite. Une implémentation complète dure de 2 à 6 semaines selon le périmètre.",
+      a: "Williams intervient sur site à Aurillac sous 5 jours ouvrés après validation du devis. Pour un Audit sur place, le livrable est remis après la visite. Une implémentation complète dure de 2 à 6 semaines selon le périmètre.",
     },
     {
       q: "Intervenez-vous dans les communes proches d'Aurillac ?",
