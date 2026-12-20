@@ -20,6 +20,19 @@ describe("compterSourcesCitees", () => {
     expect(compterSourcesCitees(DGCCRF + DGCCRF, true)).toBe(1);
   });
 
+  it("deux écritures de la même page ne font qu'une source", () => {
+    const html =
+      SERVICE_PUBLIC +
+      a("https://service-public.fr") +
+      a("http://www.service-public.fr/#aide") +
+      a("https://www.service-public.fr/?utm_source=x");
+    expect(compterSourcesCitees(html, true)).toBe(1);
+  });
+
+  it("une adresse illisible est ignorée, sans erreur", () => {
+    expect(compterSourcesCitees(a("https://[illisible") + DGCCRF, true)).toBe(1);
+  });
+
   it("un site inconnu, exclu ou qui imite un site officiel ne compte pas", () => {
     const html =
       a("https://blog-inconnu.example/ia") +
