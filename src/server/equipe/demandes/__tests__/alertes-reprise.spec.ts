@@ -17,6 +17,7 @@ vi.mock("@/server/equipe/interrupteurs", () => ({
 }));
 vi.mock("@/features/apporteurs-reseau/alerte-telegram", () => ({
   alerterDemandeNonRappelee: vi.fn(),
+  alerterRegistreApporteurInconnu: vi.fn(async () => "envoye"),
 }));
 
 vi.mock("@/features/apporteurs-reseau/signaler", () => ({

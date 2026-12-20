@@ -32,6 +32,7 @@ import {
 import { prisma } from "@/lib/prisma";
 import { checkSiretFormat } from "@/lib/siret";
 
+import { controlerEtReserverContact, type MotifATrancher } from "./controles-contact";
 import { ACTION_PRISE_EN_CHARGE_REFUSEE, ETAT_APPEL_ECHUE } from "./echeance-appel";
 
 export const MOTIF_REPRISE_EQUIPE = "will";
@@ -40,6 +41,9 @@ export const MOTIF_EXCLUSION_EQUIPE = "equipe";
 export const MOTIF_PRISE_EN_CHARGE_EQUIPE = "reprise par l'équipe";
 export const ACTION_REPRISE_EQUIPE = "demande.reprise";
 export const ACTION_SIRET_COMPLETE = "demande.siret_complete";
+/** Après un contact noté par l'apporteur : la présentation est posée, ou laissée à l'équipe (`a_trancher`). */
+export const ACTION_SIRET_CONTACT_RESERVE = "demande.siret_contact_reserve";
+export const ACTION_SIRET_CONTACT_A_TRANCHER = "demande.siret_contact_a_trancher";
 export const ACTION_EXCLUSION_RELANCES = "demande.exclue_des_relances";
 
 const TENTATIVES_SIREN = 3;
@@ -128,6 +132,12 @@ export interface DepsGestes {
   readonly db: DbGestes;
   readonly revalider: (chemins: readonly string[]) => void;
   readonly maintenant: () => Date;
+  /** E-mail « réservée » à l'apporteur, APRÈS la transaction, quand le SIRET pose la réservation. Facultatif. */
+  readonly apresReservation?: (e: {
+    demandeId: string;
+    presentationId: string;
+    contactAt: Date;
+  }) => Promise<void>;
 }
 
 export const interrupteurGestesEteint = async (): Promise<boolean> => false;
@@ -139,6 +149,9 @@ export function depsGestesParDefaut(
     interrupteur: interrupteurGestesEteint,
     db: prisma as unknown as DbGestes,
     maintenant: () => new Date(),
+    // Importé à l'appel : le module des messages tire la file d'e-mails, que les gestes ne chargent pas au démarrage.
+    apresReservation: async (e) =>
+      (await import("./messages-gestes-appel")).apresReservationTardive(e),
     ...extra,
   };
 }
@@ -268,6 +281,7 @@ const SELECTION = {
   siren: true,
   siret: true,
   siretOrigine: true,
+  apporteurId: true,
   presentationId: true,
   appelEtat: true,
   appelContactId: true,
@@ -377,6 +391,50 @@ export async function reprendreDemandeAppel(
 
 // ───────────────────────── 2. Ajouter le SIRET ─────────────────────────
 
+const MOTIFS_A_TRANCHER: Readonly<Record<MotifATrancher, string>> = {
+  non_habilite: "l'apporteur ne peut pas réserver cette entreprise.",
+  occupee: "l'entreprise est déjà réservée ou suivie.",
+  reservation_finie: "le délai de réservation, compté depuis son appel, est déjà passé.",
+  appel_examine: "l'appel est en examen ou n'a pas été retenu.",
+};
+
+/**
+ * La demande a un contact noté PAR L'APPORTEUR, sans présentation ni reprise : le premier SIRET rejoue alors les
+ * contrôles du contact. Lecture sous verrou (`tx`). `null` : cas ordinaire (aucun contact, ou noté par l'équipe).
+ */
+async function lireContactSansSuite(
+  tx: Tx,
+  l: {
+    regime: string | null;
+    apporteurId: string | null;
+    appelContactId: string | null;
+    presentationId: string | null;
+    repriseAt: Date | null;
+  },
+) {
+  if (
+    l.regime !== REGIME_APPEL_V4 ||
+    !l.apporteurId ||
+    !l.appelContactId ||
+    l.presentationId !== null ||
+    l.repriseAt !== null
+  )
+    return null;
+  const ligne = await tx.teamMemberDemandeAppel.findUnique({
+    where: { id: l.appelContactId },
+    select: { auteur: true, nature: true, declareAt: true, controle: true },
+  });
+  if (!ligne || ligne.auteur !== "apporteur" || ligne.nature !== "contact") return null;
+  const remplacee = await tx.teamMemberDemandeAppel.findFirst({
+    where: { remplaceId: l.appelContactId },
+    select: { id: true },
+  });
+  return {
+    apporteurId: l.apporteurId,
+    ligne: { declareAt: ligne.declareAt, controle: remplacee ? "remplacee" : ligne.controle },
+  };
+}
+
 export async function completerSiret(
   brut: unknown,
   d: DepsGestes,
@@ -393,6 +451,11 @@ export async function completerSiret(
   const sirenNeuf = siret.slice(0, 9);
 
   let memberId: string;
+  let contact: {
+    affectation: "gardee" | "a_trancher";
+    motif: MotifATrancher | null;
+    reservee: { presentationId: string; contactAt: Date } | null;
+  } | null = null;
   try {
     const sorti = await executer(
       d,
@@ -402,11 +465,65 @@ export async function completerSiret(
         const l = await lireDemandeVivante(tx, demandeId);
         // Le même SIRET déjà posé par l'équipe : le geste rejoué ne change rien.
         if (l.siret === siret && l.siretOrigine === ORIGINE_SIRET_EQUIPE)
-          return { memberId: l.memberId, deja: true as const };
+          return { memberId: l.memberId, deja: true as const, contact: null };
         if (l.siret !== null) throw new Refus("siret_deja_pose");
         // Un SIRET d'une autre entreprise que celle de la demande n'est jamais ajouté.
         if (sirenDemande !== null && sirenDemande !== sirenNeuf)
           throw new Refus("autre_entreprise");
+        // Contact noté par l'apporteur, sans présentation ni reprise : le SIRET qui arrive rejoue les contrôles du contact.
+        const contact = await lireContactSansSuite(tx, l);
+        if (contact) {
+          const issue =
+            contact.ligne.controle === "remplacee"
+              ? ({
+                  presentationId: null,
+                  affectation: "a_trancher",
+                  motif: "appel_examine",
+                  creee: false,
+                } as const)
+              : await controlerEtReserverContact(tx, {
+                  apporteurId: contact.apporteurId,
+                  demandeId,
+                  submissionId: l.submissionId,
+                  siren: sirenNeuf,
+                  siret,
+                  declareAt: contact.ligne.declareAt,
+                  maintenant,
+                  controle: contact.ligne.controle,
+                });
+          const r = await tx.teamMemberDemande.updateMany({
+            where: {
+              id: demandeId,
+              siret: null,
+              presentationId: null,
+              repriseAt: null,
+              appelContactId: l.appelContactId,
+              AND: [{ OR: [{ siren: null }, { siren: sirenNeuf }] }],
+            },
+            data: {
+              siret,
+              siretOrigine: ORIGINE_SIRET_EQUIPE,
+              siren: sirenNeuf,
+              ...(issue.presentationId ? { presentationId: issue.presentationId } : {}),
+              affectation: issue.affectation,
+              affectationAt: maintenant,
+            },
+          });
+          if (r.count !== 1) throw new Refus("conflit"); // annule aussi la présentation créée
+          return {
+            memberId: l.memberId,
+            deja: false as const,
+            contact: {
+              affectation: issue.affectation,
+              motif: issue.motif,
+              // Réservation NEUVE posée par ce geste (une réservation déjà là a déjà eu son e-mail).
+              reservee:
+                issue.creee && issue.presentationId
+                  ? { presentationId: issue.presentationId, contactAt: contact.ligne.declareAt }
+                  : null,
+            },
+          };
+        }
         // Une option, une offre ou une présentation déjà là : on n'y touche pas.
         if (
           l.presentationId !== null ||
@@ -460,11 +577,12 @@ export async function completerSiret(
           data: { siret, siretOrigine: ORIGINE_SIRET_EQUIPE, siren: sirenNeuf },
         });
         if (r.count !== 1) throw new Refus("conflit");
-        return { memberId: l.memberId, deja: false as const };
+        return { memberId: l.memberId, deja: false as const, contact: null };
       },
     );
     memberId = sorti.memberId;
     if (sorti.deja) return { ok: true, deja: true, message: "Ce SIRET est déjà ajouté." };
+    contact = sorti.contact;
   } catch (err) {
     return enRefus(err);
   }
@@ -473,8 +591,35 @@ export async function completerSiret(
     demandeId,
     origine: ORIGINE_SIRET_EQUIPE,
   });
+  if (contact) {
+    // Codes fermés et identifiant de demande seulement.
+    await trace(
+      d,
+      memberId,
+      contact.affectation === "gardee"
+        ? ACTION_SIRET_CONTACT_RESERVE
+        : ACTION_SIRET_CONTACT_A_TRANCHER,
+      a.s,
+      { demandeId, motif: contact.motif },
+    );
+  }
+  // E-mail « réservée » : après la transaction et la trace, une seule fois ; une panne ne défait pas le geste.
+  if (contact?.reservee && d.apresReservation) {
+    try {
+      await d.apresReservation({ demandeId, ...contact.reservee });
+    } catch {
+      // le SIRET est écrit : on ne le défait pas
+    }
+  }
   d.revalider(cheminsDesGestes(demandeId, adminPath));
-  return { ok: true, message: "SIRET ajouté à la demande." };
+  return {
+    ok: true,
+    message: contact
+      ? contact.affectation === "gardee"
+        ? "SIRET ajouté. L'entreprise est réservée à l'apporteur, à compter de la date de son appel."
+        : `SIRET ajouté. Aucune réservation n'a été posée : ${MOTIFS_A_TRANCHER[contact.motif ?? "occupee"]} L'équipe doit trancher.`
+      : "SIRET ajouté à la demande.",
+  };
 }
 
 // ───────────────────────── 3. Ne plus relancer ─────────────────────────

@@ -6,9 +6,17 @@
 // la zone `role="status"` (toujours présente, vide au départ) l'affiche au-dessus de la liste.
 // Changer d'onglet (`onglet`) remet le message à zéro. Le fournisseur porte la boîte de la page.
 
-import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 
-type Confirmation = { annoncer: (texte: string) => void; texte: string };
+type Confirmation = { annoncer: (texte: string) => void; texte: string; version: number };
 
 const Contexte = createContext<Confirmation | null>(null);
 
@@ -21,13 +29,21 @@ export function FournisseurConfirmation({
   className?: string;
   children: ReactNode;
 }) {
-  const [texte, setTexte] = useState("");
+  const [etat, setEtat] = useState({ texte: "", version: 0 });
   const [ongletVu, setOngletVu] = useState(onglet);
   if (ongletVu !== onglet) {
     setOngletVu(onglet);
-    setTexte("");
+    setEtat({ texte: "", version: 0 });
   }
-  const valeur = useMemo<Confirmation>(() => ({ annoncer: setTexte, texte }), [texte]);
+  // `version` change à chaque annonce, même texte identique : le focus revient à chaque confirmation.
+  const annoncer = useMemo(
+    () => (texte: string) => setEtat((e) => ({ texte, version: e.version + 1 })),
+    [],
+  );
+  const valeur = useMemo<Confirmation>(
+    () => ({ annoncer, texte: etat.texte, version: etat.version }),
+    [annoncer, etat],
+  );
   return (
     <Contexte.Provider value={valeur}>
       <div className={className}>{children}</div>
@@ -40,10 +56,38 @@ export function useConfirmation(): Confirmation | null {
   return useContext(Contexte);
 }
 
+/**
+ * Pour un formulaire qui confirme son résultat : l'annonce part dans la zone de la page (qui survit au rafraîchissement
+ * de la liste) et la fonction rend `true` ; le formulaire n'affiche alors rien lui-même. Hors fournisseur : `false`,
+ * le formulaire garde son message à l'endroit du clic.
+ */
+export function useAnnonceDuResultat(etat: { etat: string; message?: string }): boolean {
+  const c = useContext(Contexte);
+  const annoncer = c?.annoncer;
+  const message = etat.etat === "ok" ? (etat.message ?? "") : "";
+  useEffect(() => {
+    if (message && annoncer) annoncer(message);
+  }, [message, annoncer, etat]);
+  return c !== null;
+}
+
+/** Zone toujours présente, vide au départ ; reçoit le focus à chaque nouvelle confirmation. */
 export function ZoneConfirmation() {
   const c = useContext(Contexte);
+  const ref = useRef<HTMLParagraphElement>(null);
+  const version = c?.version ?? 0;
+  useEffect(() => {
+    if (version === 0) return;
+    ref.current?.focus();
+    ref.current?.scrollIntoView?.({ block: "nearest" });
+  }, [version]);
   return (
-    <p role="status" className="text-[color:var(--color-admin-success)] empty:sr-only">
+    <p
+      ref={ref}
+      role="status"
+      tabIndex={-1}
+      className="text-[color:var(--color-admin-success)] empty:sr-only"
+    >
       {c?.texte ?? ""}
     </p>
   );

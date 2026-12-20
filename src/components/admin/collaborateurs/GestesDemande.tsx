@@ -100,8 +100,14 @@ interface PropsGeste {
   readonly annonce?: boolean;
 }
 
-/** « Reprendre cette demande » : un seul bouton plein. */
-export function GesteReprise({ demandeId, action, disponible = true, titre }: PropsGeste) {
+/** « Reprendre cette demande » : bouton plein, sauf si l'action attendue est ailleurs (`principal` faux : bouton cerclé). */
+export function GesteReprise({
+  demandeId,
+  action,
+  disponible = true,
+  titre,
+  principal = true,
+}: PropsGeste & { readonly principal?: boolean }) {
   const { etat, envoyer, enCours } = useGeste(action);
   if (!disponible && etat === null) return null;
   return (
@@ -109,7 +115,7 @@ export function GesteReprise({ demandeId, action, disponible = true, titre }: Pr
       {titre ? <h3 className="font-semibold">{titre}</h3> : null}
       <input type="hidden" name="demandeId" value={demandeId} />
       <p>L&apos;équipe prend cette demande en main. Le client n&apos;a rien à faire.</p>
-      <button type="submit" disabled={enCours || !disponible} className={PLEIN}>
+      <button type="submit" disabled={enCours || !disponible} className={principal ? PLEIN : BORD}>
         {enCours ? "Un instant…" : "Reprendre cette demande"}
       </button>
       <Resultat etat={etat} id={`reprise-erreur-${demandeId}`} />

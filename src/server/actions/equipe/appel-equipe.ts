@@ -3,7 +3,7 @@
 /**
  * L'équipe note un appel au client. Trois gestes, tous pour `useActionState` : enregistrer, corriger, réessayer
  * l'opposition. La logique est dans `src/server/equipe/demandes/appel-equipe.ts` (ordre : session et rôle,
- * interrupteur, validation, transaction, trace, rafraîchissement). Non branché à une page.
+ * interrupteur, validation, transaction, trace, rafraîchissement). Branché sur la fiche de la demande, derrière l'interrupteur `equipe.console_appels`.
  */
 import { revalidatePath } from "next/cache";
 

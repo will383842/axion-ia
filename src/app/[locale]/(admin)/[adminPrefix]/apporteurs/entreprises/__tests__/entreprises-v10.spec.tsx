@@ -48,6 +48,9 @@ vi.mock("@/features/apporteurs-reseau/presentations", () => ({
   nomFamilleDe: (n: string) => n,
 }));
 vi.mock("@/features/apporteurs-reseau/fenetre-page", () => ({ lireFenetrePage: async () => null }));
+vi.mock("@/features/apporteurs-reseau/reception-appel", () => ({
+  lireReceptionAppel: async () => null,
+}));
 vi.mock("@/features/apporteurs-reseau/prestation-presentation", () => ({
   lireCommissionsDesPresentations: async () => new Map(),
 }));

@@ -15,7 +15,6 @@ import { prisma } from "@/lib/prisma";
 
 import { detailExamenPresentations, type EtatExamenDetail } from "./examen-commission";
 import { signalerErreurReseau } from "./signaler";
-import { delaiDepasse, jourLimiteExamen } from "@/server/equipe/demandes/examen-appel-delai";
 import { tableAbsente } from "./reservation-presentation";
 import { paiementIntegralLe } from "./paiement-integral";
 import { facturesClientDesLignes } from "./prime-challenge";
@@ -171,12 +170,8 @@ export async function lireEspaceCommissions(
           examen: {
             enCours: new Set([...examen.enExamen].filter((id) => propres.has(id))),
             termines: new Set([...examen.maintenues].filter((id) => propres.has(id))),
-            // La date de réponse est celle du code de l'examen (jour limite de Paris) ; dépassée, elle n'est pas promise.
-            limites: new Map(
-              [...examen.ouvertLe]
-                .filter(([id, ouvert]) => propres.has(id) && !delaiDepasse(ouvert, maintenant))
-                .map(([id, ouvert]) => [id, new Date(`${jourLimiteExamen(ouvert)}T12:00:00Z`)]),
-            ),
+            // Jour d'ouverture : la date promise se calcule dans l'assemblage (`echeanceExamen`), avec l'autofacture.
+            ouvertures: new Map([...examen.ouvertLe].filter(([id]) => propres.has(id))),
           },
         }
       : {}),

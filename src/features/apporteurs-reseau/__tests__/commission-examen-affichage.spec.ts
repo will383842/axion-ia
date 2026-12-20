@@ -60,7 +60,7 @@ describe("phrases de vérification", () => {
       "En cours de vérification. Nous revenons vers vous.",
     );
     expect(TEXTES_VERIFICATION.enCoursAvecDate("20 décembre 2026")).toBe(
-      "En cours de vérification. Nous vous répondons avant le 20 décembre 2026.",
+      "Votre virement attend la fin d'un examen, au plus tard le 20 décembre 2026.",
     );
     expect(TEXTES_VERIFICATION.terminee).toBe(
       "Vérification terminée. Votre commission suit son cours.",
@@ -68,12 +68,20 @@ describe("phrases de vérification", () => {
   });
 });
 
+const facturee = (o: Partial<CommissionLue> = {}) =>
+  lig({
+    autofactureNumero: "AXI-APP-2026-0001",
+    autofactureEmiseAt: new Date("2026-12-01T09:00:00Z"),
+    ...o,
+  });
+const ouverte = (jour: string) => new Map([["p1", new Date(`${jour}T09:00:00Z`)]]);
+
 describe("commission de la PROPRE présentation de l'apporteur", () => {
-  const examen = (enCours: string[], termines: string[] = [], limites?: Map<string, Date>) => ({
+  const examen = (enCours: string[], termines: string[] = [], ouvertures?: Map<string, Date>) => ({
     examen: {
       enCours: new Set(enCours),
       termines: new Set(termines),
-      ...(limites ? { limites } : {}),
+      ...(ouvertures ? { ouvertures } : {}),
     },
   });
 
@@ -83,15 +91,31 @@ describe("commission de la PROPRE présentation de l'apporteur", () => {
     expect(dire(c)).toBe("En cours de vérification. Nous revenons vers vous.");
   });
 
-  it("en cours, date à venir : « Nous vous répondons avant le … »", () => {
-    const limites = new Map([["p1", new Date("2026-12-20T12:00:00Z")]]);
-    const c = vue([lig({})], examen(["p1"], [], limites)).entreprises[0]!.commissions[0]!;
-    expect(dire(c)).toBe("En cours de vérification. Nous vous répondons avant le 2026-12-20.");
+  it("en cours, date à venir : « Votre virement attend la fin d'un examen, au plus tard le … »", () => {
+    const c = vue([facturee()], examen(["p1"], [], ouverte("2026-12-05"))).entreprises[0]!
+      .commissions[0]!;
+    expect(dire(c)).toBe("Votre virement attend la fin d'un examen, au plus tard le 2026-12-20.");
+  });
+
+  it("l'échéance de 30 jours de l'autofacture passe avant le 15e jour de l'examen quand elle est plus proche", () => {
+    const c = vue(
+      [facturee({ autofactureEmiseAt: new Date("2026-11-14T09:00:00Z") })],
+      examen(["p1"], [], ouverte("2026-12-09")),
+    ).entreprises[0]!.commissions[0]!;
+    expect(dire(c)).toBe("Votre virement attend la fin d'un examen, au plus tard le 2026-12-14.");
+  });
+
+  it("une date qui manque (pas d'autofacture ou pas d'ouverture) : la phrase actuelle, sans date", () => {
+    const sansFacture = vue([lig({})], examen(["p1"], [], ouverte("2026-12-05"))).entreprises[0]!
+      .commissions[0]!;
+    expect(dire(sansFacture)).toBe("En cours de vérification. Nous revenons vers vous.");
+    const sansOuverture = vue([facturee()], examen(["p1"])).entreprises[0]!.commissions[0]!;
+    expect(dire(sansOuverture)).toBe("En cours de vérification. Nous revenons vers vous.");
   });
 
   it("en cours, date dépassée : la phrase sans date", () => {
-    const limites = new Map([["p1", new Date("2026-12-01T12:00:00Z")]]);
-    const c = vue([lig({})], examen(["p1"], [], limites)).entreprises[0]!.commissions[0]!;
+    const c = vue([facturee()], examen(["p1"], [], ouverte("2026-11-10"))).entreprises[0]!
+      .commissions[0]!;
     expect(dire(c)).toBe("En cours de vérification. Nous revenons vers vous.");
   });
 
@@ -108,14 +132,16 @@ describe("commission de la PROPRE présentation de l'apporteur", () => {
   });
 
   it("la date limite est celle du jour de Paris : le jour limite lui-même, plus de date promise", () => {
-    const limites = new Map([["p1", new Date("2026-12-10T12:00:00Z")]]);
-    const veille = vue([lig({})], {
-      ...examen(["p1"], [], limites),
+    const ouvertures = ouverte("2026-11-25"); // 15e jour : 2026-12-10
+    const veille = vue([facturee()], {
+      ...examen(["p1"], [], ouvertures),
       maintenant: new Date("2026-12-09T22:30:00Z"), // 23 h 30 à Paris le 9 : la date reste promise
     }).entreprises[0]!.commissions[0]!;
-    expect(dire(veille)).toBe("En cours de vérification. Nous vous répondons avant le 2026-12-10.");
-    const jour = vue([lig({})], {
-      ...examen(["p1"], [], limites),
+    expect(dire(veille)).toBe(
+      "Votre virement attend la fin d'un examen, au plus tard le 2026-12-10.",
+    );
+    const jour = vue([facturee()], {
+      ...examen(["p1"], [], ouvertures),
       maintenant: new Date("2026-12-09T23:30:00Z"), // 0 h 30 à Paris le 10 : jour limite atteint
     }).entreprises[0]!.commissions[0]!;
     expect(dire(jour)).toBe("En cours de vérification. Nous revenons vers vous.");
