@@ -149,6 +149,20 @@
   font-weight: 600;
   text-decoration: none;
 }
+.p27 .p27-btn:not(.btn-p) {
+  font-weight: 800;
+  gap: 10px;
+}
+/* Flèche de la maquette après le libellé (masque : suit la couleur du texte). Pas sur `btn-p` : ces pages posent la leur. */
+.p27 .p27-btn:not(.btn-p)::after {
+  content: "";
+  flex: none;
+  width: 20px;
+  height: 20px;
+  background: currentcolor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
 .p27 .p27-btn:hover {
   background: var(--color-terracotta-deep);
 }

@@ -13,6 +13,7 @@
     inset 0 -20px 0 var(--color-terracotta),
     inset 0 -24px 0 var(--color-pep-mandarine);
 }
+/* Téléphone : le formulaire passe avant « En bref » (champ, bouton et mention dans les 664 premiers pixels, test @guide-ia). */
 .p27 .gd-hero-in {
   display: grid;
   gap: var(--s-1) var(--s-3);
@@ -21,8 +22,8 @@
     "fil fil"
     "couv h1"
     "couv sous"
-    "bref bref"
-    "form form";
+    "form form"
+    "bref bref";
   align-items: start;
 }
 .p27 .gd-hero-in > .p27-fil {
