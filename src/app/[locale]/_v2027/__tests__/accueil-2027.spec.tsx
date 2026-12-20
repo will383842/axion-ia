@@ -201,8 +201,8 @@ describe("accueil v2027 : liens finaux", () => {
 });
 
 describe("accueil v2027 : interrupteur", () => {
-  it("la clé accueil vaut « ancienne » (rien ne change pour le visiteur)", () => {
-    expect(REFONTE.pages.accueil).toBe("ancienne");
+  it("la clé accueil vaut « nouvelle » (groupe 1 allumé : le public voit la nouvelle version)", () => {
+    expect(REFONTE.pages.accueil).toBe("nouvelle");
   });
 
   it('page.tsx choisit par pageNouvelle("accueil"…) et n\'importe _v2027 que dynamiquement', () => {

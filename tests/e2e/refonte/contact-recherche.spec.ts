@@ -42,7 +42,8 @@ test.describe("v2027 contact, confirmation, recherche : aperçu éteint", () => 
       const html = await page.content();
       expect(html).not.toContain('data-refonte="2027"');
       expect(html).not.toContain(FEUILLE);
-      expect(html).not.toContain("/refonte/socle-2027.css");
+      // Une balise `preload` peut apparaître après hydratation (préchargement des liens vers les pages allumées) : seule une feuille APPLIQUÉE compte.
+      expect(html).not.toMatch(/<link[^>]*rel="stylesheet"[^>]*socle-2027\.css/);
     });
   }
 });

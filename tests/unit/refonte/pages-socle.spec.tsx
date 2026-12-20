@@ -29,11 +29,13 @@ const pagesApp = fichiersSous(resolve(RACINE, "src/app"), (f) => /[\\/]page\.tsx
 const socleFichiers = fichiersSous(SOCLE, (f) => /\.(tsx?)$/.test(f));
 
 describe("interrupteur des pages", () => {
-  it("pages.ts : aucune importation, 65 clés, toutes à « ancienne »", () => {
+  it("pages.ts : aucune importation, 65 clés, seules accueil, tarifs et journee-ia à « nouvelle »", () => {
     const src = sansCommentaires(lire("src/lib/refonte/pages.ts"));
     expect(src).not.toMatch(/^\s*import\s/m);
     expect(Object.keys(REFONTE.pages)).toHaveLength(65);
-    expect(Object.values(REFONTE.pages).every((v) => v === "ancienne")).toBe(true);
+    const allumees = ["accueil", "tarifs", "journee-ia"];
+    for (const [cle, valeur] of Object.entries(REFONTE.pages))
+      expect([cle, valeur]).toEqual([cle, allumees.includes(cle) ? "nouvelle" : "ancienne"]);
   });
 
   it("choix.ts : apercu.ts n'est importé qu'à la demande, jamais statiquement", () => {
@@ -54,12 +56,15 @@ describe("choix.ts (sans mock de @/auth)", () => {
       vi.resetModules();
       vi.doMock("@/lib/refonte/apercu", () => ({ lireApercu: async () => apercu }));
       const { pageNouvelle: pn } = await import("@/lib/refonte/choix");
-      expect(await pn("tarifs", "fr")).toBe(apercu);
+      expect(await pn("appel", "fr")).toBe(apercu);
+      expect(await pn("tarifs", "fr")).toBe(true);
     }
     vi.doUnmock("@/lib/refonte/apercu");
-    const m = avecApercu("tarifs", { title: "x" });
+    const m = avecApercu("appel", { title: "x" });
     expect(m.robots).toEqual({ index: false, follow: false });
     expect(m.title).toBe("x");
+    // page allumée : métadonnées telles quelles, aucun noindex
+    expect(avecApercu("tarifs", { title: "x" }).robots).toBeUndefined();
   });
 });
 
