@@ -49,7 +49,7 @@ export const REFONTE = {
     "glossaire-fiche": "ancienne",
     ressources: "ancienne",
     barometre: "ancienne",
-    contact: "ancienne",
+    contact: "nouvelle",
     confirmation: "ancienne",
     recherche: "ancienne",
     "ils-parlent-de-nous": "ancienne",
@@ -63,6 +63,7 @@ export const REFONTE = {
     implantations: "ancienne",
     region: "ancienne",
     ville: "ancienne",
+    "prestation-ville": "ancienne",
     legal: "ancienne",
     aide: "ancienne",
     "aide-article": "ancienne",
@@ -75,6 +76,14 @@ export const REFONTE = {
     "landing-apporteurs": "ancienne",
     "cas-usage-hub": "ancienne",
     "cas-usage": "ancienne",
+    // Équipe et carrières (éteintes) :
+    "equipe-hub": "ancienne",
+    // Landings d'annonce, du Tour et des QR ; portes des espaces formateur et apporteur (toutes éteintes) :
+    "landing-annonce": "ancienne",
+    "landing-tour": "ancienne",
+    "landing-qr": "ancienne",
+    "porte-formateur": "ancienne",
+    "porte-apporteur": "ancienne",
   },
 } as const;
 

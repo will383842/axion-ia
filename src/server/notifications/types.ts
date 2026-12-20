@@ -28,6 +28,8 @@ export interface DetailsDemandeClient {
   timingWeeks?: string;
   /** Page d'où la demande est partie. */
   pageUrl?: string;
+  /** La personne a coché « Je préfère être rappelé(e) » : l'équipe doit la rappeler. */
+  rappelSouhaite?: boolean;
   /** Demande venue de la page d'un collaborateur : « Page de {Prénom} ». */
   pageDe?: string;
   /** Vrai seulement si la copie interne complète a été mise en file : le doublon générique se tait. */

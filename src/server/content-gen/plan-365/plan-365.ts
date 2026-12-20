@@ -35,6 +35,7 @@ import {
   type ReglagesPlan2027,
 } from "./reglages-console";
 import { debutJourParis, jourParis, msDepuisDebutJourParis } from "./jour";
+import { appliquerJoursDeplaces } from "./jours-deplaces";
 import type { SujetPlan365 } from "./types";
 
 export { debutJourParis, jourParis, msDepuisDebutJourParis };
@@ -124,8 +125,12 @@ function ecartEnJours(depuis: string, jusqua: string): number {
   );
 }
 
+/** Un titre daté périme depuis sa date d'ORIGINE : déplacer le sujet ne rafraîchit pas le titre. */
 function estPerime(s: SujetPlan365, aujourdhui: string): boolean {
-  return s.titreDate && ecartEnJours(s.jourCible, aujourdhui) > PEREMPTION_TITRE_DATE_JOURS;
+  return (
+    s.titreDate &&
+    ecartEnJours(s.jourOrigine ?? s.jourCible, aujourdhui) > PEREMPTION_TITRE_DATE_JOURS
+  );
 }
 
 /**
@@ -413,6 +418,11 @@ export interface PortsPlan365 {
    * coupe-circuit d'environnement ; une lecture qui échoue le laisse éteint.
    */
   readonly reglagesConsole?: () => Promise<ReglagesPlan2027>;
+  /**
+   * Jours déplacés depuis la console (F156 L8) : `id → AAAA-MM-JJ`. Absent = plan tel quel.
+   * Une lecture qui échoue lève : issue « erreur », rien n'est enfilé (échec fermé).
+   */
+  readonly joursDeplaces?: () => Promise<ReadonlyMap<string, string>>;
 }
 
 export type IssueTickPlan365 =
@@ -454,8 +464,12 @@ export async function tickPlan365(
   placesDuJour: number,
 ): Promise<IssueTickDetaillee> {
   let r: IssueTickDetaillee;
+  let planEffectif = plan;
   try {
-    r = await tickInterne(ports, plan, placesDuJour);
+    if (ports.joursDeplaces && plan365Allume(ports.env)) {
+      planEffectif = appliquerJoursDeplaces(plan, await ports.joursDeplaces());
+    }
+    r = await tickInterne(ports, planEffectif, placesDuJour);
   } catch (e) {
     // L'écran doit voir l'échec (sinon il garde l'issue d'avant) ; l'exception est relancée telle quelle.
     const message = e instanceof Error ? e.message : String(e);
@@ -487,7 +501,7 @@ export async function tickPlan365(
   if (r.issue !== "eteint") {
     // Le signalement ne fait jamais échouer le tick : une alerte perdue vaut mieux qu'un sujet perdu.
     try {
-      await signalerEtat(ports, plan);
+      await signalerEtat(ports, planEffectif);
     } catch (e) {
       ports.journal("plan365_signalement_echoue", {
         erreur: e instanceof Error ? e.message : String(e),

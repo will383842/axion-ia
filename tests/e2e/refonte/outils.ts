@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
 import { loginAsAdmin } from "../fixtures/admin-auth";
@@ -56,3 +59,65 @@ export async function axeSansErreur(page: Page): Promise<void> {
   const graves = violations.filter((v) => v.impact === "serious" || v.impact === "critical");
   expect(graves.map((v) => v.id)).toEqual([]);
 }
+
+/**
+ * La feuille v2027 `fragment` (ex. `"journee-ia.css"`, `"/appel.css"`) est présente ET non vide.
+ * Depuis VITESSE (feuille-en-ligne.tsx) elle est écrite en `<style data-href="…">` : React peut regrouper plusieurs
+ * `href` séparés par des espaces dans un seul `data-href`, d'où la comparaison par jeton. Le repli `<link rel="stylesheet">`
+ * (lecture du fichier impossible côté serveur) reste accepté. Faux si rien ne correspond : l'assertion peut échouer.
+ */
+export async function feuilleAppliquee(page: Page, fragment: string): Promise<boolean> {
+  return page.evaluate((f) => {
+    const enLigne = [...document.querySelectorAll<HTMLStyleElement>("style[data-href]")].some(
+      (s) =>
+        (s.getAttribute("data-href") ?? "")
+          .split(/\s+/)
+          .some((h) => h !== "" && h.split("?")[0]!.includes(f)) &&
+        (s.textContent ?? "").trim().length > 0 &&
+        (s.sheet?.cssRules.length ?? 0) > 0,
+    );
+    if (enLigne) return true;
+    return [...document.styleSheets].some((s) => {
+      if (!(s.href ?? "").includes(f)) return false;
+      try {
+        return s.cssRules.length > 0;
+      } catch {
+        return true; // feuille d'une autre origine : illisible, mais bien présente
+      }
+    });
+  }, fragment);
+}
+
+/**
+ * ÉTAT DE L'INTERRUPTEUR d'une page (`src/lib/refonte/pages.ts`), lu dans le fichier : un test e2e n'importe pas `src/`.
+ * Les tests « aperçu éteint » / « aperçu allumé » dépendent de cet état : une page à « nouvelle » est servie au public
+ * (marqueur, feuille, `index, follow`), une page à « ancienne » ne l'est qu'en aperçu admin (`noindex, nofollow`).
+ * Ils lisent donc l'état au lieu de le supposer : l'allumage d'une page ne demande plus de toucher aux tests.
+ */
+export type ChoixPage = "ancienne" | "nouvelle";
+
+export function interrupteurPage(cle: string): ChoixPage {
+  const src = readFileSync(resolve(process.cwd(), "src/lib/refonte/pages.ts"), "utf8");
+  const sansCommentaires = src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+  const m = new RegExp(
+    `^\\s*"?${cle.replace(/[-]/g, "\\-")}"?:\\s*"(ancienne|nouvelle)"`,
+    "m",
+  ).exec(sansCommentaires);
+  if (!m) throw new Error(`clé « ${cle} » absente de src/lib/refonte/pages.ts`);
+  return m[1] as ChoixPage;
+}
+
+export const pageAllumee = (cle: string): boolean => interrupteurPage(cle) === "nouvelle";
+
+/**
+ * `<meta name="robots">` attendu sur la version v2027 : indexable si la page est allumée, `noindex` sinon (aperçu).
+ * `dependDesDonnees` : listes dont la règle anti soft-404 (inchangée depuis l'ancienne version) pose `noindex, follow`
+ * tant qu'aucun contenu n'est publié (base E2E semée sans brève, sans article ni rubrique garnie). Allumée, elles
+ * acceptent donc `index, follow` (contenu publié) ou `noindex, follow` (liste vide) : jamais `nofollow`.
+ */
+export const robotsAttendu = (cle: string, opts: { dependDesDonnees?: boolean } = {}): RegExp =>
+  pageAllumee(cle)
+    ? opts.dependDesDonnees
+      ? /^(?:no)?index, follow/
+      : /^index, follow/
+    : /noindex/;

@@ -169,11 +169,12 @@ describe("la suite Vitest tourne une fois, en 4 morceaux fusionnés par « Gate 
     expect(lignesQuiLancentVitest(gateA!)).toEqual([]);
   });
 
-  it("la matrice n'est ni muette ni conditionnelle, ni en file derrière Gate A", () => {
+  it("la matrice n'est ni muette ni conditionnelle ; seule la couverture attend Gate A (CI-LOT1, 2026-12-20)", () => {
     expect(morceaux).not.toMatch(/continue-on-error/);
     // Clés de niveau JOB (4 espaces) : le `if:` de l'étape d'upload est légitime.
-    // Seule dépendance admise : le job `portee` (audit débit C2, 2026-12-10), jamais Gate A.
-    expect(morceaux!.match(/^ {4}needs:.*$/gm)).toEqual(["    needs: portee"]);
+    // Dépendances admises : `portee` (audit débit C2) et Gate A (CI-LOT1, 2026-12-20 : une PR dont
+    // Gate A est rouge n'allume plus les quatre morceaux pour rien).
+    expect(morceaux!.match(/^ {4}needs:.*$/gm)).toEqual(["    needs: [portee, gate-a]"]);
     // Seules conditions admises : pas sur un push vers main (la PR l'a déjà passé ; passage quotidien
     // planifié), pas sur une PR en BROUILLON (CI-LOT1, 2026-11-08 — relancé par `ready_for_review`),
     // et pas sur une PR de documents de suivi seulement (`portee.lourd == 'false'`, C2).
@@ -189,7 +190,7 @@ describe("la suite Vitest tourne une fois, en 4 morceaux fusionnés par « Gate 
       .replace(/\s+/g, " ")
       .trim();
     expect(condition).toBe(
-      "github.event_name != 'push' && needs.portee.outputs.lourd != 'false' && needs.portee.outputs.pages_seulement != 'true' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)",
+      "${{ !cancelled() && needs.portee.result == 'success' && (github.event_name != 'pull_request' || needs.gate-a.result == 'success') && github.event_name != 'push' && needs.portee.outputs.lourd != 'false' && needs.portee.outputs.pages_seulement != 'true' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}",
     );
   });
 
@@ -198,7 +199,9 @@ describe("la suite Vitest tourne une fois, en 4 morceaux fusionnés par « Gate 
     expect(couverture).toMatch(
       /^ {4}needs: \[portee, gate-a-couverture-morceau, tests-cibles\]\s*$/m,
     );
-    expect(couverture).toMatch(/^ {4}if: always\(\) && github\.event_name != 'push'\s*$/m);
+    expect(couverture).toMatch(
+      /^ {4}if: \$\{\{ !cancelled\(\) && github\.event_name != 'push' \}\}\s*$/m,
+    );
     expect(couverture).toContain("RESULTAT: ${{ needs.gate-a-couverture-morceau.result }}");
     expect(couverture).toMatch(/if \[ "\$\{RESULTAT\}" != "success" \]; then[\s\S]*?exit 1/);
   });

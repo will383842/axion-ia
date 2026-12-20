@@ -468,7 +468,7 @@ describe("ci.yml — les quatre contextes exigés restent rendus sur toute PR", 
         "needs.portee",
       );
       expect(cond).not.toContain(BROUILLON);
-      expect(cond).toMatch(/^always\(\) && /);
+      expect(cond).toMatch(/^\$\{\{ !cancelled\(\) && /);
     }
   });
 

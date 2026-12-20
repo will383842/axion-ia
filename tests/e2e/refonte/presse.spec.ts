@@ -1,6 +1,14 @@
 import { test, expect } from "@playwright/test";
 
-import { activerApercu, axeSansErreur, eteindreApercu, verifierLiensDuMain } from "./outils";
+import {
+  activerApercu,
+  axeSansErreur,
+  eteindreApercu,
+  verifierLiensDuMain,
+  feuilleAppliquee,
+  pageAllumee,
+  robotsAttendu,
+} from "./outils";
 
 // CI : chaque page vérifie axe et tous les liens de <main> ; 30 s ne suffisent pas sur un runner chargé (audit du 17/12).
 test.describe.configure({ timeout: 90_000 });
@@ -22,19 +30,35 @@ const PAGES = [
 
 for (const p of PAGES) {
   test.describe(`${p.url} v2027, aperçu éteint`, () => {
-    test("le public reçoit l'ancienne page : aucun marqueur ni feuille de la refonte", async ({
-      page,
-    }) => {
-      const r = await page.goto(p.url);
-      // Le kit média est une route NOUVELLE : tant que la clé est « ancienne », 404 pour le public (comme avant).
-      if (p.url.endsWith("/kit-media")) expect(r?.status()).toBe(404);
-      else expect(r?.ok()).toBe(true);
-      const html = await page.content();
-      expect(html).not.toContain(`data-page="${p.cle}"`);
-      expect(html).not.toContain(`/refonte/pages/${p.feuille}`);
-      // Une balise `preload` peut apparaître après hydratation (préchargement des liens vers les pages allumées) : seule une feuille APPLIQUÉE compte.
-      expect(html).not.toMatch(/<link[^>]*rel="stylesheet"[^>]*socle-2027\.css/);
-    });
+    test(
+      pageAllumee(p.cle)
+        ? "le public reçoit la nouvelle page : marqueur, feuille, index,follow"
+        : "le public reçoit l'ancienne page : aucun marqueur ni feuille de la refonte",
+      async ({ page }) => {
+        const r = await page.goto(p.url);
+        if (pageAllumee(p.cle)) {
+          // Le kit média est une route NOUVELLE : 404 tant que la clé est « ancienne », 200 une fois « nouvelle ».
+          expect(r?.status()).toBe(200);
+          const html = await page.content();
+          expect(html).toContain(`data-page="${p.cle}"`);
+          expect(html).toContain(`/refonte/pages/${p.feuille}`);
+          await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+            "content",
+            robotsAttendu(p.cle),
+          );
+          return;
+        }
+        // Le kit média est une route NOUVELLE : tant que la clé est « ancienne », 404 pour le public (comme avant).
+        if (p.url.endsWith("/kit-media")) expect(r?.status()).toBe(404);
+        else expect(r?.ok()).toBe(true);
+        const html = await page.content();
+        expect(html).not.toContain(`data-page="${p.cle}"`);
+        expect(html).not.toContain(`/refonte/pages/${p.feuille}`);
+        // Une balise `preload` peut apparaître après hydratation (préchargement des liens vers les pages allumées) : seule une feuille APPLIQUÉE compte.
+        expect(html).not.toMatch(/<link[^>]*rel="stylesheet"[^>]*socle-2027\.css/);
+        expect(html).not.toMatch(/<style[^>]*data-href="[^"]*socle-2027\.css/);
+      },
+    );
   });
 
   test.describe(`${p.url} v2027, aperçu allumé`, () => {
@@ -47,7 +71,7 @@ for (const p of PAGES) {
       [768, 1024],
       [1440, 900],
     ] as const) {
-      test(`${largeur} px : H1, noindex, 0 erreur console, axe, liens, rien ne déborde`, async ({
+      test(`${largeur} px : H1, robots, 0 erreur console, axe, liens, rien ne déborde`, async ({
         page,
       }) => {
         const erreurs: string[] = [];
@@ -65,7 +89,10 @@ for (const p of PAGES) {
         await expect(page.locator(`[data-refonte="2027"][data-page="${p.cle}"]`)).toHaveCount(1);
         await expect(page.locator("h1")).toHaveCount(1);
         await expect(page.locator("h1")).toContainText(p.h1);
-        await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+        await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+          "content",
+          robotsAttendu(p.cle),
+        );
         await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
           "href",
           new RegExp(`${p.url}$`),
@@ -108,19 +135,7 @@ for (const p of PAGES) {
         expect(deformees).toEqual([]);
 
         // La feuille de la page est réellement chargée.
-        const feuille = await page.evaluate(
-          (f) =>
-            [...document.styleSheets].some((s) => {
-              if (!(s.href ?? "").includes(f)) return false;
-              try {
-                return s.cssRules.length > 0;
-              } catch {
-                // Feuille d'une autre origine : illisible, mais bien présente.
-                return true;
-              }
-            }),
-          p.feuille,
-        );
+        const feuille = await feuilleAppliquee(page, p.feuille);
         expect(feuille).toBe(true);
 
         // Cibles tactiles : les liens et boutons visibles de <main> font 44 px de haut au moins au téléphone.

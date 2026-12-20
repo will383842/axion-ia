@@ -35,6 +35,7 @@ const rendu = (): string =>
   );
 const texteDe = (html: string) =>
   html
+    .replace(/<style[\s\S]*?<\/style>/g, " ")
     .replace(/<script[\s\S]*?<\/script>/g, " ")
     .replace(/<[^>]+>/g, " ")
     .replace(/&#x27;|&#39;/g, "’")
@@ -87,13 +88,13 @@ describe("faits du guide : lus dans la source, jamais retapés", () => {
 });
 
 describe("rendu du corps", () => {
-  it("un seul H1 « Guide IA entreprise · 40 pages », marqueur data-refonte, aucun « main » imbriqué", () => {
+  it("un seul H1 « Guide IA entreprise : où l’IA vous fait gagner », marqueur data-refonte, aucun « main » imbriqué", () => {
     const html = rendu();
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
     const h1 = texteDe(html.match(/<h1[\s\S]*?<\/h1>/)![0])
       .replace(/\s+/g, " ")
       .trim();
-    expect(h1).toBe(`Guide IA entreprise · ${GUIDE_IA_PAGES} pages`);
+    expect(h1).toBe("Guide IA entreprise : où l’IA vous fait gagner");
     expect(html).toContain('data-refonte="2027"');
     expect(html).toContain('data-page="guide-ia"');
     expect(html).not.toContain("<main");

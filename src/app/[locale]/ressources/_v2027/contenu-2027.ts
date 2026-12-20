@@ -1,13 +1,14 @@
 import { CHIFFRES_CLES, EVOLUTION, SOURCES } from "@/content/barometre-2027/donnees";
 import { ALL_GLOSSARY_TERMS_EXTENDED } from "@/content/glossary-extension";
 import { FAQ_GLOBAL } from "@/content/transversal";
+import type { NomPicto2027 } from "./icones-2027";
 
-export const TITRE_RESSOURCES_2027 = "Ressources IA gratuites pour dirigeants · Axion-IA.com";
+export const TITRE_RESSOURCES_2027 = "Ressources IA en libre accès pour dirigeants · Axion-IA.com";
 export const DESCRIPTION_RESSOURCES_2027 =
-  "Articles, FAQ, glossaire et guides pour comprendre ce que l’IA change dans votre entreprise, sans jargon. Gratuit. Pour agir : la Journée IA, chez vous.";
+  "Articles, FAQ, glossaire et guides pour comprendre ce que l’IA change dans votre entreprise, sans jargon. En libre accès. Pour agir : la Journée IA.";
 
 export const BREF_RESSOURCES_2027 =
-  "Les ressources d’Axion-IA.com réunissent glossaire, questions fréquentes, guides et baromètre pour comprendre ce que l’IA change dans une entreprise, sans jargon. Tout se lit gratuitement ; pour passer à l’action, la Journée IA se passe dans vos locaux.";
+  "Décider vite et bien, sans dépendre de personne : les ressources d’Axion-IA.com réunissent glossaire, questions fréquentes, guides et baromètre, sans jargon. Tout se lit gratuitement ; pour passer à l’action, la Journée IA se passe dans vos locaux.";
 
 /** Trois entrées : les comptes sont CALCULÉS depuis les sources (jamais tapés). */
 export const ENTREES_2027 = [
@@ -18,6 +19,7 @@ export const ENTREES_2027 = [
     n: String(ALL_GLOSSARY_TERMS_EXTENDED.length),
     unite: "mots expliqués",
     teinte: "gr-t-safran",
+    picto: "abc",
   },
   {
     href: "/fr/faq",
@@ -26,6 +28,7 @@ export const ENTREES_2027 = [
     n: String(FAQ_GLOBAL.length),
     unite: "réponses courtes",
     teinte: "gr-t-brique",
+    picto: "aide",
   },
   {
     href: "/fr/ressources/barometre-ia-tpe-pme-2027",
@@ -34,6 +37,7 @@ export const ENTREES_2027 = [
     n: String(SOURCES.length),
     unite: "sources publiques",
     teinte: "gr-t-mocha",
+    picto: "courbe",
   },
 ] as const;
 
@@ -54,35 +58,39 @@ export function chiffresBande() {
   ];
 }
 
-/** Dix portes vers les autres ressources (toutes existent : vérifié par test). */
+/** Dix portes vers les autres ressources (toutes existent : vérifié par test), avec le picto de la maquette. */
 export const TOUTES_2027: ReadonlyArray<{
   href: string;
   titre: string;
   teinte: string;
+  picto: NomPicto2027;
   nb?: string;
 }> = [
-  { href: "/fr/guide-ia", titre: "Guide IA entreprise", teinte: "gr-t-safran" },
-  { href: "/fr/roi", titre: "Simulateur de gains", teinte: "gr-t-peche" },
-  { href: "/fr/secteurs", titre: "L’IA par secteur", teinte: "gr-t-sable" },
+  { href: "/fr/guide-ia", titre: "Guide IA entreprise", teinte: "gr-t-safran", picto: "livre" },
+  { href: "/fr/roi", titre: "Simulateur de gains", teinte: "gr-t-peche", picto: "calcul" },
+  { href: "/fr/secteurs", titre: "L’IA par secteur", teinte: "gr-t-sable", picto: "grille" },
   {
     href: "/fr/faq",
     titre: "Questions fréquentes",
     teinte: "gr-t-brique",
+    picto: "aide",
     nb: `${FAQ_GLOBAL.length} réponses`,
   },
   {
     href: "/fr/faq/ai-act-2026",
     titre: "AI Act : former vos équipes (article 4)",
     teinte: "gr-t-mocha",
+    picto: "balance",
   },
-  { href: "/fr/blog", titre: "Blog", teinte: "gr-t-peche" },
+  { href: "/fr/blog", titre: "Blog", teinte: "gr-t-peche", picto: "plume" },
   {
     href: "/fr/glossaire",
     titre: "Glossaire",
     teinte: "gr-t-safran",
+    picto: "abc",
     nb: `${ALL_GLOSSARY_TERMS_EXTENDED.length} mots`,
   },
-  { href: "/fr/comparaisons", titre: "Comparatifs", teinte: "gr-t-sable" },
-  { href: "/fr/observatoire-ia", titre: "Observatoire IA", teinte: "gr-t-mocha" },
-  { href: "/fr/presse", titre: "Presse", teinte: "gr-t-brique" },
+  { href: "/fr/comparaisons", titre: "Comparatifs", teinte: "gr-t-sable", picto: "courbe" },
+  { href: "/fr/observatoire-ia", titre: "Observatoire IA", teinte: "gr-t-encre", picto: "globe" },
+  { href: "/fr/presse", titre: "Presse", teinte: "gr-t-prune", picto: "courrier" },
 ];

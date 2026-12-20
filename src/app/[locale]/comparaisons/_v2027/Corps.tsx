@@ -15,7 +15,7 @@ import {
   titreFiche,
 } from "./contenu-2027";
 import { jsonLdHub2027 } from "./jsonld-2027";
-import { Picto, VisuelVersus } from "./visuels/Visuels";
+import { PICTOS_VERSUS, Picto, VisuelTroisVoies } from "./visuels/Visuels";
 
 /** Hub des comparatifs v2027 : corps serveur, aucun JavaScript client. Trois cartes, règle du jeu, FAQ. */
 export function CorpsComparatifs2027() {
@@ -46,7 +46,7 @@ export function CorpsComparatifs2027() {
             <time dateTime={MAJ_COMPARATIFS_2027}>{dateLisible(MAJ_COMPARATIFS_2027)}</time>
           </>
         }
-        visuel={<VisuelVersus gauche="Logiciel prêt à l’emploi" droite="Projet sur mesure" />}
+        visuel={<VisuelTroisVoies />}
       />
       <Bref2027 texte={BREF_HUB_2027} />
 
@@ -56,7 +56,7 @@ export function CorpsComparatifs2027() {
           {REGLES_2027.map((r) => (
             <li key={r.titre} className="cx-regle">
               <span className={`cx-pic ${r.pic}`}>
-                <Picto nom={r.pic === "t" ? "regle" : r.pic === "j" ? "date" : "oeil"} />
+                <Picto nom={r.pic === "t" ? "source" : r.pic === "j" ? "calendrier" : "oeil48"} />
               </span>
               <div>
                 <h3>{r.titre}</h3>
@@ -79,7 +79,7 @@ export function CorpsComparatifs2027() {
           id="t-liste"
         />
         <ul className="cx-rang" aria-label="Les trois comparatifs">
-          {SLUGS_2027.map((slug) => {
+          {SLUGS_2027.map((slug, n) => {
             const f = FICHES_2027[slug];
             if (!f) return null;
             return (
@@ -88,7 +88,7 @@ export function CorpsComparatifs2027() {
                   <div className="cx-versus">
                     <span className="cx-o">
                       <span className="cx-pic s">
-                        <Picto nom="outil" />
+                        <Picto nom={PICTOS_VERSUS[n]?.[0] ?? "logiciel"} />
                       </span>
                       {f.versus[0]}
                     </span>
@@ -97,7 +97,7 @@ export function CorpsComparatifs2027() {
                     </span>
                     <span className="cx-o">
                       <span className="cx-pic j">
-                        <Picto nom="projet" />
+                        <Picto nom={PICTOS_VERSUS[n]?.[1] ?? "mesure"} />
                       </span>
                       {f.versus[1]}
                     </span>
