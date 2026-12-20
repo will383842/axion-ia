@@ -98,7 +98,7 @@ export function BoutonAppelMp({
   return (
     <>
       <Link
-        className={`btn-p${clair ? "clair" : ""}`}
+        className={clair ? "btn-p clair" : "btn-p"}
         href={`/fr${RDV.href}?depuis=${encodeURIComponent(depuis)}`}
         prefetch={false}
       >

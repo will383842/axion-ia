@@ -27,12 +27,11 @@ describe("pages en ligne inchangées", () => {
     }
   });
 
-  it("accueil et journee-ia gardent leurs cartes d'origine", () => {
+  it("accueil et journee-ia portent la carte unique (PR 4138, branchée sur la branche qualité B)", () => {
     expect(lire("src/app/[locale]/_v2027/Corps.tsx")).toContain(
-      'import { CarteFrance } from "@/components/equipe/CarteFrance"',
+      'import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique"',
     );
     const j = lire("src/app/[locale]/journee-ia/_v2027/Corps.tsx");
-    expect(j).toContain("<CarteHub");
-    expect(j).toContain("depuis=journee-ia-carte");
+    expect(j).toContain("<CarteFranceUnique");
   });
 });

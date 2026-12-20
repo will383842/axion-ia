@@ -211,7 +211,7 @@ function Questions({
   apres?: ReactNode;
 }) {
   const ligne = (q: QuestionSw, i: number) => (
-    <details key={q.q} name="faq-sites-web" open={i === 0 || undefined}>
+    <details key={q.q} name="faq-sites-web" data-ouvert-ordi={i === 0 ? "" : undefined}>
       <summary data-faq-q>{q.q}</summary>
       <div data-faq-a>
         <Reponse q={q} />

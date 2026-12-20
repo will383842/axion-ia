@@ -85,7 +85,15 @@ describe("route d'aperçu de la refonte", () => {
 
 describe("interrupteur", () => {
   it("REFONTE : seuls header, footer, accueil, tarifs et journee-ia sont allumés (groupe 1)", () => {
-    const allumes = ["accueil", "tarifs", "journee-ia"];
+    const allumes = [
+      "accueil",
+      "tarifs",
+      "journee-ia",
+      "mise-en-place",
+      "mise-en-place-fonction",
+      "sites-web",
+      "sites-web-gabarit",
+    ];
     expect(REFONTE.header).toBe("nouvelle");
     expect(REFONTE.footer).toBe("nouvelle");
     expect(Object.keys(REFONTE.pages)).toHaveLength(65);

@@ -323,6 +323,7 @@
 .p27 .sw-tag{z-index:2}
 .p27 .sw-faq details[open]>summary::after{content:"−"}
 .p27 .sw-faq details:not([open])>summary::after{content:"+"}
+@media(min-width:900px){.p27 .sw-faq details[data-ouvert-ordi]:not([open])::details-content{content-visibility:visible;display:block}.p27 .sw-faq details[data-ouvert-ordi]:not([open])>summary::after{content:"−"}}
 .p27 .sw-faq .sw-reste>summary.s-bt::after{content:"";width:12px;height:12px;border-radius:0;background:linear-gradient(currentColor,currentColor) center/12px 2px no-repeat,linear-gradient(currentColor,currentColor) center/2px 12px no-repeat;display:block}
 .p27 .sw-faq .sw-reste[open]>summary.s-bt::after{transform:rotate(45deg);content:""}
 .p27 .sw-faq .sw-reste>summary.s-bt{justify-content:flex-start;gap:10px;min-height:44px;font:700 1rem/1 var(--font-sans)}
