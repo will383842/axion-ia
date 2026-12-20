@@ -70,7 +70,8 @@ describe("carte appel : chaque état", () => {
   it("offre : phrases, faits, délai, un bouton plein « prendre »", () => {
     const h = rendu(CAS_APPEL.offre);
     expect(h).toContain("Une entreprise a fait une demande sur votre page.");
-    expect(h).toContain("Bâtiment · 10 à 49 · Département 38 · Site web");
+    expect(h).toContain("Bâtiment · 10 à 49 · Département 38");
+    expect(h).toContain("Sujet choisi par le client : Formation IA");
     expect(h).toContain("D'après les informations reçues. À vérifier avec le client.");
     expect(h).toContain("Jusqu'à aujourd'hui 18 h");
     expect(h).toContain("dans 8 h 10");

@@ -27,7 +27,7 @@ const base: AppelEspace = {
     secteur: "Bâtiment",
     effectif: "10 à 49",
     departement: "Département 38",
-    besoin: "Site web",
+    besoin: "Formation IA",
   },
   coordonnees: { ...MARQUEURS },
   messageClientAt: null,

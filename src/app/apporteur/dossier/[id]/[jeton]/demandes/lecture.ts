@@ -17,7 +17,11 @@ import { libelleLimite } from "@/server/equipe/demandes/garde-libelles";
 import { soumissionsDeTest } from "@/server/equipe/demandes/garde-test";
 import { JOB_ID_DEMANDE_VIA_PAGE } from "@/server/equipe/demandes/reprise";
 
-import { construireAppel, faitsDepuisEntreprise } from "./appel/construire-appel";
+import {
+  besoinDepuisDetails,
+  construireAppel,
+  faitsDepuisEntreprise,
+} from "./appel/construire-appel";
 import { NATURES_JOURNAL, type FaitsAppel } from "./appel/contrat-appel";
 import { journalParDemande, type JournalDemande } from "./appel/journal-appel";
 
@@ -144,6 +148,33 @@ async function lireFaitsAppel(lignes: LigneAppelLue[]): Promise<Map<string, Fait
     faits.clear();
   }
   return faits;
+}
+
+/**
+ * Sujet choisi par le client (`details.unifiedType`, valeur fermée), pour les demandes pas encore prises : UNE requête.
+ * Seule cette valeur sort de `details` (`besoinDepuisDetails`) : jamais le message ni un autre champ. Le besoin vient du
+ * client : il ne dépend ni de l'origine du SIRET ni des faits de l'entreprise. Erreur de lecture : aucun besoin.
+ */
+async function lireBesoinsAppel(
+  lignes: Array<{ id: string; submissionId: string; appelPrisAt: Date | null }>,
+): Promise<Map<string, string>> {
+  const besoins = new Map<string, string>();
+  const candidates = lignes.filter((l) => l.appelPrisAt === null);
+  if (candidates.length === 0) return besoins;
+  try {
+    const rows = await prisma.submission.findMany({
+      where: { id: { in: [...new Set(candidates.map((l) => l.submissionId))] } },
+      select: { id: true, details: true },
+    });
+    const parSubmission = new Map(rows.map((r) => [r.id, besoinDepuisDetails(r.details)]));
+    for (const l of candidates) {
+      const b = parSubmission.get(l.submissionId) ?? null;
+      if (b) besoins.set(l.id, b);
+    }
+  } catch {
+    besoins.clear();
+  }
+  return besoins;
 }
 
 /** Soumissions qui ressemblent à un essai (aucun client réel). Erreur : aucune. */
@@ -300,6 +331,7 @@ export async function lireDemandesPourEspace(
   if (lignes.length === 0) return [];
   const appels = lignes.filter((l) => l.regime === REGIME_APPEL_LECTURE);
   const faitsAppel = await lireFaitsAppel(appels);
+  const besoinsAppel = await lireBesoinsAppel(appels);
   const essaisAppel = await lireTestsAppel(appels);
   const journalAppel = await lireJournalAppel(appels);
   const pausesAppel = await lirePausesAppel(appels);
@@ -418,6 +450,7 @@ export async function lireDemandesPourEspace(
           message: brut.message,
         },
         faits: faitsAppel.get(l.id) ?? null,
+        besoin: besoinsAppel.get(l.id) ?? null,
         creeAt: l.creeAt,
         gardeJusquAt: l.gardeJusquAt,
         promesseClientAt: l.promesseClientAt,

@@ -227,9 +227,9 @@ export function CarteAppel({
               <br />
               <span className="text-fg-soft">{T.faitsSource}</span>
             </p>
-          ) : (
-            <p>{T.faitsAbsents}</p>
-          )}
+          ) : null}
+          {v.besoin ? <p>{T.besoinClient(v.besoin)}</p> : null}
+          {v.faits.length === 0 && !v.besoin ? <p>{T.faitsAbsents}</p> : null}
         </>
       ) : null}
 
