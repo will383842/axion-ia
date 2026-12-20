@@ -6,9 +6,14 @@
 
 ## Conclusion
 
-**BON AVEC RÉSERVES pour la fusion**, dans l'état d'interrupteurs ci-dessus. Aucun constat bloquant : avec cet état, la fusion ne change aucun e-mail, aucune attribution, aucune commission et aucun résultat de tâche de fond (point 2). Les réserves sont des défauts **à régler avant d'allumer** `equipe.appel_reception`, `equipe.avenant_appel` ou `equipe.console_appels` (point 3), et un test hors CI périmé.
+**BON AVEC RÉSERVES pour la fusion**, dans l'état d'interrupteurs ci-dessus. Aucun constat bloquant : avec cet état, la fusion ne change aucun e-mail, aucune attribution, aucune commission et aucun résultat de tâche de fond (point 2). Build et poids : sous tous les plafonds (point 5).
 
-_(Sections « Parcours e2e » et « Build » : complétées plus bas au fil du contrôle.)_
+Réserves, dans l'ordre :
+
+1. **Parcours 30 rouge tel quel, à cause du test** (point 4) : la fiche d'essai n'a pas d'empreinte de contrat archivée, donc la proposition est refusée (refus n° 7, ajouté après l'écriture du parcours). Correctif exact donné plus bas, vérifié : 4/4 verts avec lui. **La tranche 3 de Gate B joue ce parcours** (`scripts/ci/gate-b-matrice.json`, filtre `apporteurs-ui/(?!(12|15|16|17|18)-)`, bac à sable armé en CI) : sans ce correctif, « Gate B · per-PR » rougira au passage en « prête ». À corriger avant la fusion (une ligne de test, aucun code de production).
+2. **Refus muets dans la console de l'avenant d'appel** (`console-actions-appel.ts:76-94`) : le message de refus (dossier incomplet, avenant précédent accepté, déjà actif…) est jeté, la fiche reste « non proposé » sans explication. Vu à l'écran pendant le parcours 30. Sans effet tant que `equipe.avenant_appel` est éteint ; à corriger avant allumage (afficher le message rendu par le service).
+3. Défauts **à régler avant d'allumer** `equipe.appel_reception`, `equipe.avenant_appel` ou `equipe.console_appels` (point 3) : préavis et e-mails d'appel retenus, dépendance à `equipe.garde_demandes`, fin d'avenant impossible interrupteur éteint, charge nouvelle sur un gabarit existant, retour arrière à interdire, alertes u2 (plausible).
+4. Réunir `claude/appel-retouches-finales` (point 6) : elle ferme les réserves 5 bis, 9, 10, 11 et 13 de la recette, et la panne de lecture de l'examen qui arrêtait toute l'étape des commissions.
 
 ## 1. Les six points importants de `verdict/relecture-4203`
 
@@ -106,3 +111,55 @@ Prise refusée après la fin, option déjà prise conservée (voir n° 6). **Imp
 | `isolation-entre-apporteurs.spec.ts` | **407 verts** |
 | `tests/integration/equipe/appel-equipe-simultane.spec.ts` (opt-in) | 7 verts |
 | `tests/integration/equipe/examen-appel-simultane.spec.ts` (opt-in, hors CI) | **4 rouges sur 5** : son mini-schéma ne porte pas les colonnes que l'examen assemblé lit (défaut 13 de la recette, toujours présent). Défaut du test, pas du code ; correctif : ajouter au mini-schéma du test les colonnes lues par `examen-appel.ts`. |
+| Tests unitaires des six points (`avenant-page`, fiche, gabarit, `avenant-appel-en-vigueur`, page de l'espace ; 9 fichiers) | **117 verts** |
+| `tests/unit/ci` en entier + `a11y/structure-document`, `rate-limit`, `limites-connexion-admin`, `delai-interne-sous-le-budget` | **252 fichiers verts (1 sauté), 2 301 tests verts** |
+| Version remise à niveau de `examen-appel-simultane.spec.ts` (branche de retouches), jouée sur le code de la tête | **5 verts** |
+
+## 4. Parcours e2e joués pour de vrai
+
+Serveur `next start` sur le build ci-dessous, base Postgres locale migrée et semée (`db:seed`), Redis local, aucun worker (rien n'est envoyé), bac à sable armé, mêmes variables que Gate B.
+
+| Parcours | Résultat |
+| --- | --- |
+| 27 `demandes-depuis-page` + 28 `gestes-appel-espace` + 29 `parcours-appel-complets` | **38 verts, 1 sauté** (29 « (0b) », sauté par le test lui-même), 13 min |
+| 30 `avenant-option-appel`, tel quel | **Rouge à (a)** : après le clic sur « Proposer l'option d'appel », l'état reste « non proposé » ; (b) à (d) non joués (série). |
+| 30 avec le correctif ci-dessous (local, non poussé) | **4 verts sur 4** : (a) proposition, (b) 360 px, deux cases non cochées, pas de défilement horizontal, (c) « pas encore en vigueur » tant que l'e-mail n'est pas parti, (d) interrupteur éteint : page introuvable, fiche inchangée. |
+
+**Cause (vient du test)** : la fiche semée par `tests/e2e/apporteurs-ui/outillage/monde-demandes.ts` (`collab`, l. 59-77) n'a pas de `contratSigneSha256`. Depuis la correction n° 7, `proposerAvenantAppel` refuse alors la proposition (« empreinte du contrat non archivée », `proposition-appel.ts:209`), ce qui est le comportement voulu. Le parcours a été écrit avant cette correction.
+
+**Correctif exact** — dans `monde-demandes.ts`, fonction `collab`, après la ligne `signatureApporteur: { version: "2.8", nom: \`Test ${court}\` },` ajouter :
+
+```ts
+      contratSigneSha256: "0".repeat(64),
+```
+
+(empreinte fictive de 64 caractères hexadécimaux, comme la colonne `CHAR(64)` ; les parcours 27 à 29 utilisent le même semis et ne lisent pas cette colonne.)
+
+**Constat de code relevé pendant ce parcours (important avant allumage)** : `console-actions-appel.ts:76-94` (`geste`) jette le résultat d'un refus (`r.ok === false`) : ni message, ni trace. La fiche reste « non proposé » sans dire pourquoi, alors que le service rend un message clair (dossier incomplet, empreinte absente, avenant précédent accepté, déjà actif). Les corrections n° 3 et n° 7 annonçaient « un message clair à l'équipe » : il n'arrive pas à l'écran. Correctif : faire rendre le message par l'action (`useActionState` ou paramètre de recherche après redirection) et l'afficher dans `BlocAvenantAppel.tsx`, avec un test du refus affiché.
+
+## 5. `next build` et poids des pages
+
+Build de production (`next build --webpack`, variables factices de build, `BUILD_SSG_VILLES_INDEXABLE_ONLY=true`, comme Gate B) : **réussi**.
+
+| Cliquet (`pnpm bundle:check`, partition des `page-*.js` exacte et exhaustive) | Mesure | Plafond |
+| --- | --- | --- |
+| Shell partagé | 129,42 kB | 139 kB |
+| `/appel` (deux buckets) | 14,07 kB / 106,75 kB | 110 kB |
+| Somme des pages publiques | 259,6 kB | 302 kB |
+| Somme de la console admin | **678,38 kB** | 683 kB (marge 4,6 kB) |
+| `/tour-france-ia`, `/galerie`, `/implantations`, widget | 3,65 / 2,35 / 0,9 / 4,37 kB | 75 / 75 / 72 / 30 kB |
+
+`pnpm bundle:apporteur` : toutes les pages de l'espace et des pages publiques d'équipe sous leur plafond ; `/avenant-appel` et `/demandes` à 135,1 Ko pour 137,7 Ko. Remarque : la branche de retouches ajoute un peu de console (confirmations avec focus) ; la marge admin de 4,6 kB est à surveiller à sa réunion.
+
+## 6 bis. Commits de la branche de retouches arrivés pendant ce contrôle
+
+Après `git fetch` en fin de contrôle : `claude/appel-assemblage` est inchangée (`0702600e3f`), `claude/appel-retouches-finales` **n'est toujours pas réunie** et a reçu deux commits (tête `bfafd48e0a`), relus ici :
+
+- `acdb4e6c01` — une panne de lecture de l'examen n'arrête plus toute l'étape des commissions : seules les présentations nées d'un appel attendent (rien de créé ni versé pour elles), une alerte par jour, les autres suivent leur cours. Règle la remarque « mineur, seulement en panne » du point 2 (`passage-quotidien.ts:1539`). `debutDePrise` est remplacé par `debutDeLIntervalle`, identique ligne à ligne (`regles.ts:347-351`). Correct à la lecture ; test Postgres ajouté (`examen-panne-commissions-postgres.spec.ts`) non joué ici.
+- `bfafd48e0a` — mini-schéma de `examen-appel-simultane.spec.ts` remis à niveau : joué ici sur le code de la tête, **5 verts** (ferme le défaut 13 de la recette).
+
+## Ce qui n'a pas été fait
+
+- Gardes non retirées une à une dans ce contrôle (déjà fait par les routines de correction, voir leurs verdicts) ; ce contrôle s'appuie sur leurs tests, rejoués verts.
+- `tsc`, ESLint, Prettier : sans objet (aucun code modifié).
+- `examen-panne-commissions-postgres.spec.ts` et les tests unitaires de la branche de retouches : non joués (branche non réunie).
