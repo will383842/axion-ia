@@ -10,8 +10,9 @@ const etat = vi.hoisted(() => ({
 }));
 
 vi.mock("@/server/equipe/interrupteurs", () => ({
-  CLES_EQUIPE: { gardeDemandes: "equipe.garde_demandes" },
+  CLES_EQUIPE: { gardeDemandes: "equipe.garde_demandes", appelReception: "equipe.appel_reception" },
   interrupteurEquipeActif: async () => true,
+  lireValeur: (v: { actif?: boolean }) => ({ actif: v.actif === true }),
 }));
 vi.mock("@/server/equipe/demandes/emetteurs-appel", () => ({
   emettreCoordonnees: vi.fn(),
@@ -57,6 +58,10 @@ function monde(gardeJusquAt: Date, informe = "non_envoye_erreur") {
   vi.setSystemTime(T0);
   let horloge = T0;
   const lecture = {
+    // Les deux interrupteurs de la réception sont allumés (règle `emissionAppelPermise`).
+    siteSetting: {
+      findUnique: async () => ({ value: { actif: true, depuis: "2026-12-01T00:00:00.000Z" } }),
+    },
     emailLog: {
       findMany: async () => [...journal].map((jobId) => ({ jobId, status: "queued", error: null })),
     },

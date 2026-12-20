@@ -15,11 +15,7 @@ import {
   trouverInterdits,
 } from "../../../../../../tests/unit/refonte/outils/garde-valeurs";
 import { BRAS_DROIT_IA } from "@/content/bras-droit-ia";
-import {
-  DELAI_RAPPORT_JOURS_OUVRES,
-  REGLE_REMBOURSEMENT,
-  SEUIL_REMBOURSEMENT_EUR,
-} from "@/content/journee-ia-commun";
+import { REGLE_REMBOURSEMENT, SEUIL_REMBOURSEMENT_EUR } from "@/content/journee-ia-commun";
 
 import * as contenu from "../contenu-2027";
 import { jsonLdMethodologie2027 } from "../jsonld-2027";
@@ -89,8 +85,8 @@ describe("source du texte (sans commentaires)", () => {
 });
 
 describe("faits lus du code, jamais retapés", () => {
-  it("délai du rapport : celui de journee-ia-commun ; seuil : celui de la règle de remboursement", () => {
-    expect(contenu.TEMPS[1].detail).toContain(`${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés`);
+  it("rapport : aucun délai annoncé ; seuil : celui de la règle de remboursement", () => {
+    expect(contenu.TEMPS[1].detail).not.toMatch(/jours ouvrés/);
     expect(SEUIL_REMBOURSEMENT_EUR).toBe(10000);
     expect(contenu.REGLE.phrase).toMatch(
       /^Au moins 10[\s\u00a0\u202f]000 €\u00a0HT de gains identifiés par an\.$/,
@@ -107,7 +103,10 @@ describe("faits lus du code, jamais retapés", () => {
   it("l'intervenant est « un spécialiste de l'équipe », jamais le fondateur", () => {
     const t = texteDe(rendu());
     expect(t).toContain("Un spécialiste de l’équipe Axion-IA.com");
-    expect(t).not.toMatch(/Williams|Jullin/);
+    // Le pied de production de la maquette nomme le responsable de la page (pas l'intervenant) : on l'écarte.
+    const sansPied = t.replace(/Rédigé par l’équipe[\s\S]*?Qui est derrière/, "");
+    expect(sansPied).not.toMatch(/Williams|Jullin/);
+    expect(t).toContain("sous la responsabilité de Williams Jullin");
   });
 });
 
@@ -132,9 +131,9 @@ describe("rendu du corps", () => {
     expect(h2.slice(0, 5)).toEqual([
       "Les 4 temps de la méthode",
       "Chaque gain se calcule",
-      "Le Bras droit IA, dès que vous êtes client",
+      "Le Bras droit IA, votre assistant intelligent",
       "Notre façon de travailler",
-      "Questions fréquentes",
+      "Questions sur la méthode",
     ]);
   });
 

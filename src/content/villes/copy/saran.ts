@@ -53,7 +53,7 @@ export const SARAN_COPY: VilleCopy = {
     },
     {
       q: "Combien coûte un audit IA à Saran  ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}}. Tarifs publics, devis détaillé gratuit, ROI chiffré sous 10 jours.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}}. Tarifs publics, devis détaillé gratuit, ROI chiffré.",
     },
     {
       q: "Quels services IA pour la logistique à Saran ?",

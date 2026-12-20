@@ -105,7 +105,7 @@ export interface FormationSkeleton {
   hoursMax: number;
   /**
    * Libellé de durée AFFICHÉ, spécifique au format (ex « 1 journée sur site
-   * (9 h – 17 h) », « 1 journée + rapport sous 7 jours »). Source de
+   * (9 h – 17 h) », « 1 journée + rapport écrit »). Source de
    * `InterventionSummary.duration`. Migration 1:1 du texte existant.
    */
   summaryDurationFr: string;

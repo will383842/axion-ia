@@ -61,7 +61,7 @@ export const COPY_APPEL_CLIENT = {
   qui: (a: AppelPayload): string => {
     const quand = a.promesse ? `d'ici ${a.promesse}` : "rapidement";
     return a.offreOuverte
-      ? `${a.prenom}, collaborateur indépendant d'Axion-IA.com, ou notre équipe vous contacte ${quand}.`
+      ? `${a.prenom}, collaborateur d'Axion-IA.com, ou notre équipe vous contacte ${quand}.`
       : `Notre équipe vous contacte ${quand}.`;
   },
   reponse: "Vous pouvez aussi répondre à cet e-mail.",

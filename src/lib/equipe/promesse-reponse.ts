@@ -38,7 +38,7 @@ export function etapesMiseEnRelation(
   return [
     {
       titre: `Vous écrivez à ${prenom}`,
-      texte: "Depuis cette page, en quelques lignes. Vous pouvez aussi réserver une visio.",
+      texte: "Depuis cette page, en quelques lignes.",
     },
     promesse
       ? {

@@ -64,6 +64,7 @@ import { injectInternalLinks } from "../links/internal-link-catalog";
 import { injectExternalLinks } from "../links/external-links-injector";
 import { getIntentPromptAddendum } from "../shared/intent-prompt-adapter";
 import { buildPh3PromptAugmentation } from "../prompt-augmentation";
+import { blocFichesGuide } from "./branchement-guide";
 import { consigneJourneeIA } from "../knowledge/journee-ia-fiche";
 import { applySystemPromptOverride } from "@/server/content-gen/template-resolver";
 import { getFinancingPromptFact } from "@/server/qualiopi/config/financing";
@@ -214,7 +215,7 @@ export const blogArticleGenerator: Generator = {
     // PH3b — ancrage local (+ pain-matrix si profil commercial) APPENDU APRÈS les
     // directives. No-op (chaîne vide) si flag QUALITY_PROFILES_ENABLED OFF.
     const ph3Aug =
-      buildPh3PromptAugmentation(input) +
+      buildPh3PromptAugmentation(input, { inclureGuide: false }) +
       consigneJourneeIA(
         topic,
         input.primaryKeyword,
@@ -257,7 +258,7 @@ Audience cible : ${safeAudienceSize}.
 ${kbContext}
 ${glossaryContext ? `\n${glossaryContext}` : ""}
 ## Avis d'expert
-"expertTake" = une prise de position de ${expert.name} (${expert.title}) : perspective d'expert concise et utile sur le sujet, sans chiffre inventé.
+"expertTake" = une prise de position de ${expert.name} (${expert.title}) : perspective d'expert concise et utile sur le sujet, sans chiffre inventé.${blocFichesGuide(input)}
 ${consigneAngle(input.jobId)}
 ${consigneContenuUtile("plan")}
 ${sectionConsignePlan(input)}${sectionChiffresVerifies()}## Output attendu (JSON)
@@ -407,7 +408,7 @@ ${chunkText}
 ${kbContext}
 ${externalLinksCtx.markdownSection}${feedbackSection}
 ${glossaryContext ? `\n${glossaryContext}` : ""}
-${consigneContenuUtile("corps")}
+${consigneContenuUtile("corps")}${blocFichesGuide(input)}
 ## Output attendu (JSON)
 { bodyHtml }  (UNIQUEMENT les <h2> de CES sections, rien d'autre)`,
       });

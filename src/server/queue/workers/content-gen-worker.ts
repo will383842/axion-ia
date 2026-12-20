@@ -64,6 +64,10 @@ import {
 } from "@/server/content-gen/quality/demande-humaine-io";
 import { chaineDoitTraiter } from "@/server/content-gen/chaine/branchement/selection";
 import {
+  chercherDoublonActualite,
+  motifDoublonActualite,
+} from "@/server/content-gen/rss/sujet-actualite-io";
+import {
   chaineTraiteCeJob,
   produireParChaine,
   prochainMatinParis,
@@ -940,6 +944,39 @@ async function processJobInterne(
             completedAt: new Date(),
           });
           // Un texte à corriger ne reste pas bloqué en `needs_edits` derrière un job annulé.
+          await rendreFicheSansEchec(contentGenJobId);
+          return;
+        }
+      }
+
+      // F143 — Actualité RSS : seconde garde de SUJET avant la rédaction payante. Une autre source
+      // peut avoir repris la même annonce entre la veille et ce traitement. On ne compare qu'aux jobs
+      // créés AVANT celui-ci (tous statuts) ; une réécriture qualité garde son sujet.
+      if (
+        contentType === "blog_from_rss" &&
+        typeof (dbJob.outputJsonRaw as Record<string, unknown> | null)?.["judgeIssues"] !== "string"
+      ) {
+        const jumeau = await chercherDoublonActualite(
+          inputPayload,
+          { id: contentGenJobId, creeLe: dbJob.createdAt },
+          { plafondVecteurs: 5 },
+        );
+        if (jumeau) {
+          const motif = motifDoublonActualite(jumeau);
+          await logStep(contentGenJobId, "dedup_check", motif, {
+            regle: jumeau.regle,
+            score: jumeau.score,
+            avecJobId: jumeau.avec.id,
+            degrade: jumeau.degrade,
+          });
+          leverSiDelaiDepasse(contentGenJobId);
+          await leverSiAnnule(contentGenJobId, jeton);
+          // Aucun coût à inscrire : rien n'a été dépensé, donc le quota d'actualités n'est pas consommé.
+          await ecrireSiProprietaire(contentGenJobId, jeton, {
+            status: "cancelled",
+            errorMessage: motif,
+            completedAt: new Date(),
+          });
           await rendreFicheSansEchec(contentGenJobId);
           return;
         }

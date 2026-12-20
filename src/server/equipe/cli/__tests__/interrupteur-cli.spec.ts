@@ -42,7 +42,11 @@ vi.mock("../../interrupteurs", async (orig) => {
   };
 });
 
-import { ALLUMAGE_PAGES_COLLABORATEURS } from "../../interrupteurs";
+import {
+  ALLUMAGE_PAGES_COLLABORATEURS,
+  LIBELLES_INTERRUPTEURS,
+  PHRASE_DEPENDANCE_RECEPTION_APPEL,
+} from "../../interrupteurs";
 import { lancer } from "../interrupteur";
 
 const sortie: string[] = [];
@@ -201,5 +205,27 @@ describe("commande interrupteur", () => {
       ),
     ).toBe(0);
     expect(h.autoriser).toHaveBeenCalledWith("cible-1", "admin-1");
+  });
+});
+
+describe("réception « appel » : la dépendance entre les deux interrupteurs est annoncée", () => {
+  it.each(["equipe.appel_reception", "equipe.garde_demandes"])(
+    "%s : la commande dit la dépendance en une phrase, même à blanc",
+    async (cle) => {
+      await run(cle, "allumer", "--par", "admin@exemple.test");
+      expect(sortie).toContain(PHRASE_DEPENDANCE_RECEPTION_APPEL);
+      expect(h.ecrire).not.toHaveBeenCalled();
+    },
+  );
+
+  it("un interrupteur sans rapport ne l'affiche pas", async () => {
+    await run("equipe.nouvel_arrivant", "allumer", "--par", "admin@exemple.test");
+    expect(sortie).not.toContain(PHRASE_DEPENDANCE_RECEPTION_APPEL);
+  });
+
+  it("l'écran (libellé de l'interrupteur) l'annonce aussi", () => {
+    expect(LIBELLES_INTERRUPTEURS["equipe.appel_reception"].allume).toContain(
+      "equipe.garde_demandes",
+    );
   });
 });

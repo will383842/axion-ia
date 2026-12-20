@@ -7,6 +7,7 @@ import { refuserCookies } from "./outillage/aides";
 import { apporteurMonde, monde, type ApporteurMonde } from "./outillage/campagne";
 import { capturerEcran } from "./outillage/captures-v10";
 
+const PREFIXE_E2E = "[e2e-26-factures-grille-v10]";
 test.describe.configure({ timeout: 300_000 });
 sauterSansBacASable();
 test.skip(
@@ -16,7 +17,7 @@ test.skip(
 
 let ap: ApporteurMonde;
 test.beforeAll(() => {
-  monde("purger-challenges");
+  monde("purger-challenges", { prefixe: PREFIXE_E2E });
   ap = apporteurMonde("cadre-v10");
 });
 const adresse = (suite = "") => `${ap.lien.replace(/\/$/, "")}${suite}`;

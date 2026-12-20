@@ -17,7 +17,7 @@ describe("pied de fiche collaborateur : mentions et droits (V4)", () => {
     expect(pied).toContain(`"${LIBELLE_RETRAIT}"`);
     expect(pied).toContain("v2.hrefRetrait");
     expect(lire("src/components/equipe/ProfilCollaborateur.tsx")).toContain(
-      "hrefRetrait: hrefContact",
+      "hrefRetrait: sansContactDirect ? contactPerso.contact?.href : hrefContact",
     );
   });
   it("aucun mot interdit ni coordonnée personnelle dans les lignes du pied", () => {

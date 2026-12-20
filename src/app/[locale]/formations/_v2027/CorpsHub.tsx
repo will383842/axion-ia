@@ -6,8 +6,9 @@ import {
 } from "@/content/formations/catalog-v2";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
+import { RDV } from "@/components/nav/v2027/nav-registre";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
-import { Faq } from "@/components/pages-2027/socle/Faq";
+import { FaqPliee } from "@/components/pages-2027/offres/PliTel";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
@@ -16,6 +17,7 @@ import {
   DATE_MAJ_2027,
   DATE_MAJ_2027_LISIBLE,
   FAQ_HUB,
+  FIN_HUB,
   GENERALES,
   HUB,
   HUB_SECTIONS,
@@ -34,6 +36,7 @@ import { Fleche, Icone } from "./Icone";
 import { grapheHub2027 } from "./jsonld-2027";
 
 const href = (slug: string) => `/fr/formations/${slug}`;
+const BASE = "/refonte/pages/formations";
 
 /** Hub /fr/formations v2027 : composant serveur, aucun JavaScript client. */
 export function CorpsFormations2027() {
@@ -56,39 +59,52 @@ export function CorpsFormations2027() {
             <div id="fm-h1-bloc">
               <Titre niveau={1} texte={HUB.titre} id="fm-h1" />
             </div>
-            <p className="fm-appui" data-en-bref>
+            <p className="fm-appui">{HUB.appui}</p>
+            <p className="fm-appui-long" data-en-bref>
               {HUB.enBref}
             </p>
             <div className="fm-act">
               <BoutonAppel depuis="formations" micro />
             </div>
           </div>
-          <nav className="fm-fan" aria-label="Les trois familles de formations">
-            <a href="#generales">
-              <Icone nom="etincelle" />
-              <span>
-                <b>{NB_GENERALES}</b>
-                <br />
-                Générales
-              </span>
-            </a>
-            <a href="#metiers">
-              <Icone nom="equipe" />
-              <span>
-                <b>{NB_METIERS}</b>
-                <br />
-                Métiers
-              </span>
-            </a>
-            <a href="#secteurs">
-              <Icone nom="eclair" />
-              <span>
-                <b>{NB_SECTEURS}</b>
-                <br />
-                Secteurs
-              </span>
-            </a>
-          </nav>
+          <figure className="fm-vis">
+            {/* eslint-disable-next-line @next/next/no-img-element -- SVG statique de la maquette, décor */}
+            <img
+              src={`${BASE}/carte-formations.svg`}
+              alt=""
+              aria-hidden="true"
+              width={480}
+              height={320}
+              decoding="async"
+              fetchPriority="high"
+            />
+            <nav className="fm-fan" aria-label="Les trois familles de formations">
+              <a href="#generales">
+                <Icone nom="etincelle" />
+                <span>
+                  <b>{NB_GENERALES}</b>
+                  <br />
+                  Générales
+                </span>
+              </a>
+              <a href="#metiers">
+                <Icone nom="equipe" />
+                <span>
+                  <b>{NB_METIERS}</b>
+                  <br />
+                  Métiers
+                </span>
+              </a>
+              <a href="#secteurs">
+                <Icone nom="eclair" />
+                <span>
+                  <b>{NB_SECTEURS}</b>
+                  <br />
+                  Secteurs
+                </span>
+              </a>
+            </nav>
+          </figure>
         </div>
       </section>
 
@@ -225,7 +241,7 @@ export function CorpsFormations2027() {
             <h3 className="fm-n">Le rendez-vous régulier</h3>
             <p className="fm-d">{REGULIER_APPUI}</p>
             <Link className="fm-go-l" href="/fr/appel?depuis=formations-regulier" prefetch={false}>
-              En parler lors d’un appel <Fleche />
+              {RDV.fr} <Fleche />
             </Link>
           </div>
         </div>
@@ -233,7 +249,7 @@ export function CorpsFormations2027() {
 
       <Section id="questions" etiquette="t-faq">
         <Titre niveau={2} texte={HUB_SECTIONS.faq} large id="t-faq" />
-        <Faq id="faq-formations" questions={FAQ_HUB} jsonLd />
+        <FaqPliee id="faq-formations" questions={FAQ_HUB} />
         <p className="fm-maj">
           Page mise à jour le <time dateTime={DATE_MAJ_2027}>{DATE_MAJ_2027_LISIBLE}</time> ·{" "}
           <Link href="/fr/equipe/williams" prefetch={false}>
@@ -243,10 +259,16 @@ export function CorpsFormations2027() {
         </p>
       </Section>
 
-      <Section fond="mocha" etiquette="t-fin">
-        <div className="fm-fin">
+      <section className="fm-nuit" id="appel-final" aria-labelledby="t-fin">
+        <div className="p27-in fm-nuit-in">
           <Titre niveau={2} texte={HUB_SECTIONS.fin} id="t-fin" />
-          <BoutonAppel depuis="formations-fin" micro />
+          <p className="fm-nuit-st">{FIN_HUB.appui}</p>
+          <div className="fm-nuit-act">
+            <BoutonAppel depuis="formations-fin" />
+            <Link className="fm-nuit-ecrire" href={FIN_HUB.ecrire.href} prefetch={false}>
+              {FIN_HUB.ecrire.libelle}
+            </Link>
+          </div>
           <nav className="fm-liens" aria-label="Pour aller plus loin">
             <Link href="/fr/journee-ia" prefetch={false}>
               La Journée IA
@@ -259,7 +281,24 @@ export function CorpsFormations2027() {
             </Link>
           </nav>
         </div>
-      </Section>
+        <picture>
+          <source
+            media="(max-width:767px)"
+            srcSet={`${BASE}/nuit-m.svg`}
+            width={390}
+            height={200}
+          />
+          <img
+            className="fm-nuit-fen"
+            src={`${BASE}/nuit-d.svg`}
+            alt=""
+            width={1440}
+            height={300}
+            loading="lazy"
+            decoding="async"
+          />
+        </picture>
+      </section>
       <JsonLd graphe={grapheHub2027()} />
     </CadrePage2027>
   );

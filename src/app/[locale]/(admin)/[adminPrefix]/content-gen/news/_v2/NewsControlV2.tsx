@@ -11,11 +11,21 @@ import { redirect } from "next/navigation";
 import { ArrowRight, ExternalLink, CheckCircle2, AlertTriangle } from "lucide-react";
 import { AdminPageShell, AdminPageHeader, AdminCard, AdminButton } from "@/components/admin/ui";
 import { updatePolicies, type ContentPolicies } from "@/server/actions/content-gen/policies";
+import type { EcarteJournal } from "@/server/content-gen/rss/sujet-actualite-io";
+
+const LIBELLE_REGLE: Record<EcarteJournal["regle"], string> = {
+  meme_annonce: "Même annonce",
+  meme_acteur: "Même entreprise, même nouvelle",
+  secours_lexical: "Titres très proches",
+  saturation_acteur: "Déjà deux actualités récentes sur cette entreprise",
+};
 
 interface Props {
   cfg: ContentPolicies;
   rssSourceCount: number;
   publishedNewsCount: number;
+  /** Actualités écartées pour doublon de sujet sur 14 jours, la plus récente d'abord. */
+  ecartes?: ReadonlyArray<EcarteJournal>;
   adminPrefix: string;
   saved?: boolean;
 }
@@ -43,6 +53,7 @@ export function NewsControlV2({
   cfg,
   rssSourceCount,
   publishedNewsCount,
+  ecartes = [],
   adminPrefix,
   saved = false,
 }: Props): React.ReactElement {
@@ -119,6 +130,29 @@ export function NewsControlV2({
             </AdminButton>
           </li>
         </ul>
+      </AdminCard>
+
+      <AdminCard className="mb-[var(--space-admin-5)]">
+        <h2 className="admin-h2">Écartés pour doublon (14 jours) : {ecartes.length}</h2>
+        <p className="admin-meta-block">
+          Une actualité est écartée quand une autre source a déjà repris le même sujet : elle
+          n&apos;est pas rédigée et ne coûte rien.
+        </p>
+        {ecartes.length === 0 ? (
+          <p className="admin-meta-block">Aucun doublon écarté pour l&apos;instant.</p>
+        ) : (
+          <ul className="admin-meta-block">
+            {ecartes.map((e) => (
+              <li key={e.hash}>
+                <strong>{new Date(e.date).toLocaleDateString("fr-FR")}</strong> · {e.titreSource} (
+                {e.site}) · même sujet que <a href={`${base}/jobs/${e.avecId}`}>{e.avecTitre}</a> ·{" "}
+                {LIBELLE_REGLE[e.regle]}
+                {e.regle === "saturation_acteur" ? "" : ` · ${Math.round(e.score * 100)} %`}
+                {e.degrade ? " · sans analyse sémantique" : ""}
+              </li>
+            ))}
+          </ul>
+        )}
       </AdminCard>
 
       <AdminCard>
