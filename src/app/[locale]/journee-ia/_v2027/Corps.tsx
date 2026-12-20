@@ -14,7 +14,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
 
-import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
+import { HubShell } from "@/components/equipe/hub-maquette/HubShell";
+import { CarteHub } from "@/components/equipe/hub-maquette/CarteHub";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
@@ -106,7 +107,7 @@ function Fleche() {
 function Reponse({ q }: { q: QuestionJournee }) {
   let morceaux: ReactNode[] = [q.r];
   for (const l of q.liens ?? []) {
-    morceaux = morceaux.flatMap((m, i): ReactNode[] => {
+    morceaux = morceaux.flatMap<ReactNode>((m, i) => {
       if (typeof m !== "string" || !m.includes(l.texte)) return [m];
       const [avant, ...reste] = m.split(l.texte);
       const lien = l.externe ? (
@@ -500,7 +501,17 @@ export async function CorpsJourneeIA2027() {
             </div>
             {fiches.length > 0 ? (
               <div className="carte-j">
-                <CarteFranceUnique usage="collaborateurs" fiches={fiches} />
+                <HubShell>
+                  <CarteHub
+                    fiches={fiches}
+                    taille="moyenne"
+                    avecListe={false}
+                    jsonLd={false}
+                    idListe="carte-journee-ia"
+                    outreMer={false}
+                    appelHref="/fr/appel?depuis=journee-ia-carte"
+                  />
+                </HubShell>
               </div>
             ) : null}
           </div>

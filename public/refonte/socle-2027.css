@@ -16,8 +16,11 @@
   font-style: normal;
   font-display: swap;
 }
-.p27 {
+/* Pages déjà en ligne (accueil, journee-ia, tarifs) exclues : leur rendu ne change pas. */
+.p27:not([data-page="accueil"]):not([data-page="journee-ia"]):not([data-page="tarifs"]) {
   --font-sans: "Manrope 2027", "Manrope Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+}
+.p27 {
   --fs-body: 1.125rem;
   --fs-small: 1rem;
   --fs-h1: clamp(2.25rem, 1rem + 5vw, 5rem);
@@ -149,12 +152,12 @@
   font-weight: 600;
   text-decoration: none;
 }
-.p27 .p27-btn:not(.btn-p) {
+.p27:not([data-page="accueil"]):not([data-page="journee-ia"]):not([data-page="tarifs"]) .p27-btn:not(.btn-p) {
   font-weight: 800;
   gap: 10px;
 }
 /* Flèche de la maquette après le libellé (masque : suit la couleur du texte). Pas sur `btn-p` : ces pages posent la leur. */
-.p27 .p27-btn:not(.btn-p)::after {
+.p27:not([data-page="accueil"]):not([data-page="journee-ia"]):not([data-page="tarifs"]) .p27-btn:not(.btn-p)::after {
   content: "";
   flex: none;
   width: 20px;
@@ -331,16 +334,16 @@
  * contact, liens de glossaire) portent encore les jetons `primary` (bleu) : sur une page v2027 ils prennent la brique.
  * Relevé 20/12 : bouton « Envoyer ma demande » (contact, audit/demande, kit média), pastille du formulaire, liens du glossaire.
  */
-.p27 .bg-primary {
+.p27:not([data-page="accueil"]):not([data-page="journee-ia"]):not([data-page="tarifs"]) .bg-primary {
   background-color: var(--color-terracotta);
   color: var(--color-paper);
 }
-.p27 .hover\:bg-primary-hover:hover {
+.p27:not([data-page="accueil"]):not([data-page="journee-ia"]):not([data-page="tarifs"]) .hover\:bg-primary-hover:hover {
   background-color: var(--color-terracotta-deep);
 }
-.p27 .text-primary {
+.p27:not([data-page="accueil"]):not([data-page="journee-ia"]):not([data-page="tarifs"]) .text-primary {
   color: var(--color-terracotta-deep);
 }
-.p27 .focus-visible\:ring-primary:focus-visible {
+.p27:not([data-page="accueil"]):not([data-page="journee-ia"]):not([data-page="tarifs"]) .focus-visible\:ring-primary:focus-visible {
   --tw-ring-color: var(--color-terracotta);
 }
