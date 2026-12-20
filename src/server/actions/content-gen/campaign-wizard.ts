@@ -100,6 +100,8 @@ const WizardInputSchema = z
     ]),
     name: z.string().min(2).max(120),
     dailyArticles: z.number().int().min(1).max(1000),
+    // Cible totale de la campagne. Absente : `dailyArticles × 30` (comportement historique).
+    totalTargetCount: z.number().int().min(1).max(10_000).optional(),
     targetPerCity: z.number().int().min(1).max(200),
     villeScopeMode: z.enum(["global_queue", "custom_subset"]),
     customVilleSlugs: z.array(z.string().min(1).max(120)).max(2200),
@@ -214,7 +216,7 @@ export async function createCampaignFromWizard(rawInput: unknown): Promise<Campa
   const statutCree = input.action === "draft" ? "draft" : programmee ? "scheduled" : "running";
 
   try {
-    const totalTargetCount = input.dailyArticles * 30;
+    const totalTargetCount = input.totalTargetCount ?? input.dailyArticles * 30;
     // Axe 5 — audience pilotée par la campagne si fournie, sinon défaut historique.
     const audienceMix =
       input.audienceMix && Object.keys(input.audienceMix).length > 0

@@ -152,3 +152,25 @@ describe("createCampaignFromWizard — lot C", () => {
     expect(r).toMatchObject({ ok: true });
   });
 });
+
+describe("createCampaignFromWizard — cible totale (F159)", () => {
+  it("avec totalTargetCount : la valeur est écrite telle quelle", async () => {
+    await createCampaignFromWizard({ ...BASE, action: "draft", totalTargetCount: 20 });
+    expect(donnees().totalTargetCount).toBe(20);
+  });
+
+  it("sans totalTargetCount : dailyArticles × 30 (rétrocompatible)", async () => {
+    await createCampaignFromWizard({ ...BASE, action: "draft" });
+    expect(donnees().totalTargetCount).toBe(150);
+  });
+
+  it("totalTargetCount hors bornes : refusé", async () => {
+    await expect(
+      createCampaignFromWizard({ ...BASE, action: "draft", totalTargetCount: 0 }),
+    ).rejects.toThrow();
+    await expect(
+      createCampaignFromWizard({ ...BASE, action: "draft", totalTargetCount: 10_001 }),
+    ).rejects.toThrow();
+    expect(campaignCreateMock).not.toHaveBeenCalled();
+  });
+});
