@@ -133,11 +133,11 @@ export function plafondActualitesEffectif(
 
 /**
  * Plafond des actualités RSS sur 7 jours glissants (`policies.rssMaxPerWeek`). Entier de 0 à 7,
- * défaut 2 ; 0 = pause. Valeur absente, non numérique ou hors bornes : ramenée au défaut / aux
+ * défaut 5 ; 0 = pause. Valeur absente, non numérique ou hors bornes : ramenée au défaut / aux
  * bornes. Un décimal est arrondi vers le bas.
  */
 export function plafondActualitesSemaineEffectif(rssMaxPerWeek: unknown): number {
-  if (typeof rssMaxPerWeek !== "number" || !Number.isFinite(rssMaxPerWeek)) return 2;
+  if (typeof rssMaxPerWeek !== "number" || !Number.isFinite(rssMaxPerWeek)) return 5;
   return Math.min(7, Math.max(0, Math.floor(rssMaxPerWeek)));
 }
 

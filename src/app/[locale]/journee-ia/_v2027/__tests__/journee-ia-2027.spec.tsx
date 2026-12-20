@@ -141,6 +141,14 @@ describe("rendu du corps", () => {
     }
   });
 
+  it("le Bras droit IA est dans la première moitié de la page (2e bande, sous le héros)", async () => {
+    const html = await rendu();
+    const bras = html.indexOf('id="bras-droit"');
+    expect(bras).toBeGreaterThan(html.indexOf('id="journee-ia"'));
+    expect(bras).toBeLessThan(html.indexOf('id="gains"'));
+    expect(bras / html.length).toBeLessThan(0.5);
+  });
+
   it("deux boutons d'appel dans le corps + un dans le héros, tous vers /fr/appel avec depuis", async () => {
     const html = await rendu();
     const appels = [...html.matchAll(/href="(\/fr\/appel[^"]*)"/g)].map((m) => m[1]);

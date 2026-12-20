@@ -117,6 +117,7 @@ describe("file de la console et carte (5)", () => {
         findMany: async () => [{ id: "m1", firstName: "Camille", locationLabel: "Lyon" }],
       },
       emailLog: { findMany: async () => [] },
+      apporteurAffectationForcee: { findMany: async () => [] },
     } as never;
     const f = await lireFileRappel(NOW, db);
     expect(f.cartes[0]).toMatchObject({ phase: "rappele", etiquette: "Appel fait par Camille" });
@@ -292,6 +293,7 @@ describe("compteurs du menu (5)", () => {
     const db = {
       teamMemberDemande: { findMany: async () => h.lignes },
       emailLog: { findMany: async () => [] },
+      apporteurAffectationForcee: { findMany: async () => [] },
     } as never;
     const c = await compterDemandesARappeler(NOW, db);
     expect(c.maintenant).toBe(2);
@@ -340,6 +342,7 @@ describe("pastille et liste comptent pareil", () => {
         findMany: async () => [{ id: "m1", firstName: "Camille", locationLabel: null }],
       },
       emailLog: { findMany: async () => [] },
+      apporteurAffectationForcee: { findMany: async () => [] },
     } as never;
     const pastille = await compterDemandesARappeler(NOW, db);
     const liste = await lireFileRappel(NOW, db);

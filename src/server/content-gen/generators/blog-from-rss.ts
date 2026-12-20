@@ -64,6 +64,11 @@ import { consigneJourneeIA } from "../knowledge/journee-ia-fiche";
 import { REGLE_CHIFFRES_SOURCES, sectionChiffresVerifies } from "../kb/chiffres-verifies";
 import { pickInternalExpert, buildExpertQuote } from "../brand/expert-bank";
 import { getGlossaryContext } from "../brand/glossary-context";
+import {
+  blocContenuUtileGuide,
+  blocFichesGuide,
+  blocNeutraliteActualite,
+} from "./branchement-guide";
 import { injectInternalLinks } from "../links/internal-link-catalog";
 import { injectExternalLinks } from "../links/external-links-injector";
 import { getIntentPromptAddendum } from "../shared/intent-prompt-adapter";
@@ -119,6 +124,11 @@ Règles absolues :
 - INTERDICTION DE CITER LA SOURCE : ne mentionne JAMAIS dans le body visible le nom du média/site/source d'origine ni d'expressions du type "Selon X", "d'après Y", "le média Z rapporte". Présente l'information comme un constat factuel ré-analysé sous le prisme Axion-IA. (Traçabilité préservée côté machine via JSON-LD \`isBasedOn\` au publish — AI Act art. 50.)
 - Ré-écriture TOTALE obligatoire (garde-fou anti-régurgitation Jaccard 5-gram BLOQUANT à 0.10 — échec = article NON indexé) : n'emprunte AUCUNE tournure du résumé source. Change l'ANGLE (pars de l'impact opérationnel pour les entreprises françaises, jamais du fil chronologique de la source), l'ORDRE des idées, le vocabulaire et la structure de phrases. Aucune séquence de 5 mots consécutifs ne doit être identique à la source. Traite le résumé comme une matière première factuelle à ré-analyser, jamais comme un texte à paraphraser.
 - Public : un dirigeant d'entreprise, pressé, qui veut savoir quoi faire. Pas de jargon sans explication.
+- Le lecteur est un patron de petite entreprise qui n'est PAS informaticien. Écris comme pour lui expliquer de vive voix.
+- Au plus 3 termes techniques dans tout l'article, chacun expliqué en mots de tous les jours à sa première apparition (une comparaison concrète est bienvenue).
+- Interdit : les détails de mise en œuvre pour développeurs (noms d'API, de SDK, d'endpoints, profils d'inférence, régions cloud, architecture ou poids du modèle, nombre de paramètres, commandes). À la place : ce que l'entreprise peut en faire et qui, chez elle, devrait regarder le sujet (le prestataire informatique, par exemple).
+- Un même mot technique (ex. « agent ») ne revient pas plus de 3 fois ; varie avec des mots simples (« assistant qui agit seul »).
+- Les noms de produits pour développeurs ne vont ni dans le titre ni dans le chapeau.
 - Structure : 3 à 6 sous-titres <h2>, article scannable, aucun <h2> vide. DEUX <h2> sont obligatoires, avec exactement ces intitulés et dans cet ordre, en fin d'article : « ${H2_CE_QUE_CA_CHANGE} » (l'effet concret sur une petite entreprise) puis « ${H2_NOTRE_RECOMMANDATION} » (notre avis, net : ce qu'il faut faire, ou ne pas faire, et dans quel ordre).
 - CTA discret en fin d'article uniquement : "Axion-IA accompagne les entreprises dans leur transformation IA — contact@axion-ia.com."
 - Le keyword principal DOIT apparaître textuellement dans le H1.
@@ -265,7 +275,7 @@ ${glossaryContext ? `\n${glossaryContext}` : ""}
 Pour le paragraphe final sur l'impact uniquement, ${consigneAngle(input.jobId)}
 L'introduction reste centrée sur l'information elle-même.
 ${consigneJourneeIA(topic, input.primaryKeyword, ...(input.secondaryKeywords ?? []), input.rssItemTitle, input.rssItemSummary)}
-${sectionChiffresVerifies()}
+${sectionChiffresVerifies()}${blocNeutraliteActualite()}${blocFichesGuide(input)}${blocContenuUtileGuide("questions")}
 ## Avis d'expert
 "expertTake" = une prise de position de ${expert.name} (${expert.title}) : perspective d'expert concise et utile sur le sujet, sans chiffre inventé.
 ## Output attendu (JSON)

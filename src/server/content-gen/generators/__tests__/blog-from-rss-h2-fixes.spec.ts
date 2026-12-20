@@ -58,3 +58,13 @@ describe("blog-from-rss — deux H2 fixes", () => {
     expect(SYSTEM_PROMPT_BASE).toContain("INTERDICTION DE CITER LA SOURCE");
   });
 });
+
+describe("blog-from-rss — langage simple pour les dirigeants (F144)", () => {
+  it("le prompt contient « au plus 3 termes techniques » et l'interdiction des détails développeurs", () => {
+    expect(SYSTEM_PROMPT_BASE).toContain("Au plus 3 termes techniques");
+    expect(SYSTEM_PROMPT_BASE).toContain("PAS informaticien");
+    expect(SYSTEM_PROMPT_BASE).toMatch(/Interdit : les détails de mise en œuvre pour développeurs/);
+    expect(SYSTEM_PROMPT_BASE).toContain("profils d'inférence");
+    expect(SYSTEM_PROMPT_BASE).toContain("ne vont ni dans le titre ni dans le chapeau");
+  });
+});

@@ -7,7 +7,10 @@
 
 import type { MotifArret } from "@/lib/equipe/etat-rappel";
 import { decryptPii } from "@/lib/pii-crypto";
-import { ajouterJoursOuvresDemandes } from "@/lib/equipe/jours-ouvres-demandes";
+import {
+  ajouterJoursOuvresDemandes,
+  estJourOuvreDemandes,
+} from "@/lib/equipe/jours-ouvres-demandes";
 import { prisma } from "@/lib/prisma";
 import { estOpposee } from "@/server/email/opposition";
 import { CLES_EQUIPE, lireInterrupteursEquipe } from "@/server/equipe/interrupteurs";
@@ -121,6 +124,10 @@ export async function passerRelancesDemandesPages(
   db: Db = prisma,
 ): Promise<ResultatRelances> {
   const resultat: ResultatRelances = { envoyees: 0, arretees: 0 };
+  const jourOuvre = estJourOuvreDemandes(JOUR_PARIS.format(maintenant));
+  // Journal sans donnée personnelle : une ligne par cause et par passage.
+  let echecFileJournalise = false;
+  let redisAbsentJournalise = false;
   // E9b : l'ouverture des fenêtres vient d'abord ; une erreur ici ne bloque jamais les relances.
   try {
     await ouvrirFenetresPages(maintenant);
@@ -175,6 +182,7 @@ export async function passerRelancesDemandesPages(
           appelJusquAt: true,
           gardeJusquAt: true,
           repriseAt: true,
+          repriseMotif: true,
         },
         orderBy: [{ creeAt: "asc" }, { id: "asc" }],
         take: LOT,
@@ -220,6 +228,18 @@ export async function passerRelancesDemandesPages(
         // L'apporteur a rappelé, ou la demande est close en console : plus de « on en parle ? ».
         else if (d.rappelPersonneAt) arret = "rappele";
         else if (d.issue && d.issue !== "en_cours") arret = "close";
+        // Régime appel : demande attribuée par la console, ou close parce qu'un autre apporteur a réservé l'entreprise
+        // (même lecture que `motifDeFin`, `etat-rappel.ts`) : plus aucune relance du client.
+        else if (
+          d.appelEtat === "close_autre" ||
+          (d.regime === "appel_v4" && d.repriseMotif === "autre_declaration")
+        )
+          arret = "autre_apporteur";
+        else if (
+          d.regime === "appel_v4" &&
+          (d.appelEtat === "attribuee" || d.appelEtat === "forcee")
+        )
+          arret = "attribuee";
         else if (details["reponduHorsCircuitAt"]) arret = "repondu_ailleurs";
         else if (s.status === "archived" || s.deletedAt) arret = "archivee";
         else if (adresse && (await estOpposee(adresse))) arret = "opposition";
@@ -237,6 +257,8 @@ export async function passerRelancesDemandesPages(
           if (n.count === 1) resultat.arretees += 1;
           continue;
         }
+        // Jamais d'envoi un jour non ouvré (fériés français compris) : repris au premier jour ouvré. Les arrêts ci-dessus restent écrits.
+        if (!jourOuvre) continue;
         // Personne n'a encore tenté d'appeler : pas de relance, ni marqueur ni motif ; réexaminée ensuite.
         if (!d.rappelAxionAt && !d.rappelPersonneAt) continue;
         if (!adresse) continue;
@@ -274,8 +296,15 @@ export async function passerRelancesDemandesPages(
               entityId: s.id,
             },
           );
-        } catch {
+        } catch (e) {
           // Pas de marqueur : la relance est reprise au passage suivant.
+          if (!echecFileJournalise) {
+            echecFileJournalise = true;
+            console.error(
+              "[relances-demandes-pages] mise en file en échec :",
+              (e as { code?: unknown })?.code ?? "erreur",
+            );
+          }
           continue;
         }
         // Adresse retenue (rebond dur, mise à l'écart) : plus rien ne partira, on arrête les relances.
@@ -288,7 +317,13 @@ export async function passerRelancesDemandesPages(
           continue;
         }
         // Rien n'est parti (Redis absent) : pas de marqueur, repris au passage suivant.
-        if (!r.enqueued && !r.garePourValidation) continue;
+        if (!r.enqueued && !r.garePourValidation) {
+          if (!redisAbsentJournalise) {
+            redisAbsentJournalise = true;
+            console.error("[relances-demandes-pages] file d'envoi indisponible (Redis absent)");
+          }
+          continue;
+        }
         await db.teamMemberDemande.updateMany({
           where: { id: d.id },
           data: etape === "j2" ? { relance1At: maintenant } : { relance2At: maintenant },

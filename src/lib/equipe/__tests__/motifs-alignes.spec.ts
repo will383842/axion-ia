@@ -13,6 +13,8 @@ describe("motifs : une seule liste de référence", () => {
     expect(Object.keys(LIBELLES_MOTIF_ARRET).sort()).toEqual(
       [
         "archivee",
+        "attribuee",
+        "autre_apporteur",
         "close",
         "joint",
         "opposition",

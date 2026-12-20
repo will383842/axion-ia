@@ -234,6 +234,15 @@ describe.skipIf(!jetable)("attribution d'une demande appel_v4 sur Postgres réel
     mises.length = 0;
     alertes.length = 0;
     await interrupteur(true);
+    // Réception « appel » en service : les deux interrupteurs ensemble (sinon « attribuée » ne part pas sans offre).
+    for (const key of ["equipe.garde_demandes", "equipe.appel_reception"]) {
+      const value = { actif: true, depuis: "2026-12-01T00:00:00.000Z" };
+      await prisma.siteSetting.upsert({
+        where: { key },
+        create: { key, value },
+        update: { value },
+      });
+    }
   });
 
   afterAll(async () => {
@@ -252,7 +261,9 @@ describe.skipIf(!jetable)("attribution d'une demande appel_v4 sur Postgres réel
     await prisma.teamMemberDemande.deleteMany({ where: { id: { in: ids.demandes } } });
     await prisma.submission.deleteMany({ where: { id: { in: ids.submissions } } });
     await prisma.apporteurReseau.deleteMany({ where: { id: { in: ids.apporteurs } } });
-    await prisma.siteSetting.deleteMany({ where: { key: CLE } });
+    await prisma.siteSetting.deleteMany({
+      where: { key: { in: [CLE, "equipe.garde_demandes", "equipe.appel_reception"] } },
+    });
     await prisma.adminUser.deleteMany({ where: { id: ADMIN } });
     await prisma.$disconnect();
   });
