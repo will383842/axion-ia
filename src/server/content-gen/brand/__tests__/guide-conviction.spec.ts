@@ -106,8 +106,8 @@ describe("guide de conviction : contenu de la consigne", () => {
     ).toEqual([]);
   });
 
-  it("reste courte (4 500 caractères au plus ; relevé de 4 000 le 20/12 pour les points 0 et 12)", () => {
-    expect(CONSIGNE_CONVICTION.length).toBeLessThanOrEqual(4500);
+  it("reste courte (5 000 caractères au plus ; relevé de 4 500 le 20/12 pour le point 0 « transformer les entreprises »)", () => {
+    expect(CONSIGNE_CONVICTION.length).toBeLessThanOrEqual(5000);
   });
 
   it.each(["Grenoble", "indépendant", "freelance", "générée par IA", "obligatoire", "cabinet"])(
@@ -173,13 +173,28 @@ describe("guide de conviction : contenu de la consigne", () => {
   });
 });
 
+describe("guide de conviction : point 0, transformer les entreprises (20/12)", () => {
+  it("pose « TRANSFORMER LES ENTREPRISES » avant tout autre point numéroté", () => {
+    const pos = CONSIGNE_CONVICTION.indexOf("TRANSFORMER LES ENTREPRISES");
+    expect(pos).toBeGreaterThan(-1);
+    const premier = CONSIGNE_CONVICTION.search(/^\d+\.\s/m);
+    expect(CONSIGNE_CONVICTION.slice(premier, premier + 2)).toBe("0.");
+    expect(pos).toBeLessThan(CONSIGNE_CONVICTION.search(/^(?:0 bis|[1-9]\d*)\.\s/m));
+  });
+
+  it("ne dit jamais « suppression de postes » ni « réduire les effectifs »", () => {
+    expect(CONSIGNE_CONVICTION).not.toContain("suppression de postes");
+    expect(CONSIGNE_CONVICTION).not.toContain("réduire les effectifs");
+  });
+});
+
 describe("guide de conviction : l'IA est un moyen, des mots variés (20/12)", () => {
   it("pose le moyen avant la fin, et le chiffre d'affaires", () => {
     expect(CONSIGNE_CONVICTION).toContain("L'IA EST UN MOYEN, PAS UNE FIN");
     expect(CONSIGNE_CONVICTION).toContain("chiffre d'affaires");
     expect(CONSIGNE_CONVICTION).toContain("de la productivité");
     expect(CONSIGNE_CONVICTION).toContain("DES MOTS VARIÉS");
-    expect(CONSIGNE_CONVICTION.indexOf("0. L'IA")).toBeLessThan(
+    expect(CONSIGNE_CONVICTION.indexOf("0 bis. L'IA")).toBeLessThan(
       CONSIGNE_CONVICTION.indexOf("1. UNE"),
     );
   });
