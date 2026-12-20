@@ -191,7 +191,12 @@ describe("avenant n° 2 : les cases", () => {
     await accepter(OBLIGATOIRES);
     const cle = h.uploadToR2.mock.calls[0]?.[0] as string;
     expect(cle).toMatch(new RegExp(`^apporteurs/${A}/avenant-2\\.11-\\d+-[0-9a-f]{8}\\.pdf$`));
-    expect(h.poserContrat).toHaveBeenCalledWith(A, TEXTE_CONTRAT_2_11_SHA256, "2.11");
+    expect(h.poserContrat).toHaveBeenCalledWith(
+      A,
+      TEXTE_CONTRAT_2_11_SHA256,
+      "2.11",
+      expect.objectContaining({ texte: expect.any(String) }),
+    );
   });
 });
 
@@ -300,5 +305,29 @@ describe("avenant n° 2 : signé avant la 2.8, avenant n° 1 en vigueur", () => 
     );
     await accepter(OBLIGATOIRES);
     expect(preuveEcrite().texteRempli).toContain("en version 2.8**, conclu le");
+  });
+});
+
+describe("avenant n° 2 : le contrat 2.11 rempli est figé au clic", () => {
+  it("la preuve porte le contrat rempli (texte et empreinte) à côté de l'empreinte du modèle", async () => {
+    await accepter(OBLIGATOIRES);
+    const p = preuveEcrite();
+    expect(p.contratRempli).toBeTruthy();
+    expect(p.contratRempli).not.toContain("{{");
+    expect(p.contratRempli).toContain("Camille");
+    expect(p.contratRempliSha256).toBe(
+      createHash("sha256")
+        .update(p.contratRempli ?? "")
+        .digest("hex"),
+    );
+    expect(p.texteContratSha256).toBe(TEXTE_CONTRAT_2_11_SHA256);
+    expect(p.contratRempliSha256).not.toBe(TEXTE_CONTRAT_2_11_SHA256);
+    // posé tout de suite, avec ce texte
+    expect(h.poserContrat).toHaveBeenCalledWith(
+      A,
+      TEXTE_CONTRAT_2_11_SHA256,
+      "2.11",
+      expect.objectContaining({ texte: p.contratRempli, sha256: p.contratRempliSha256 }),
+    );
   });
 });

@@ -104,8 +104,16 @@ export interface PreuveAvenant {
   texteRempli: string;
   /** SHA-256 du `texteRempli` ci-dessus, distinct de l'empreinte du modèle. */
   texteRempliSha256: string;
-  /** SHA-256 du texte de la version du contrat acceptée (2.8). */
+  /** SHA-256 du texte de la version du contrat acceptée (2.8), ou du MODÈLE 2.11 pour l'avenant n° 2. */
   texteContratSha256: string;
+  /**
+   * Avenant n° 2 seulement : le contrat 2.11 REMPLI au nom de l'apporteur (sans champ `{{…}}`, date du clic comprise),
+   * figé au clic à côté de l'empreinte du modèle. Absent (preuves d'avant, avenant n° 1) : le PDF joint est celui
+   * d'avant.
+   */
+  contratRempli?: string;
+  /** SHA-256 de `contratRempli`. */
+  contratRempliSha256?: string;
   /** Version que l'apporteur quitte (celle qu'il a signée). */
   versionDepart: string;
   /** Version qu'il accepte. */

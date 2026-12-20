@@ -49,3 +49,30 @@ export function cleContratAvenant(
   const v = versionCible === "2.11" ? "2.11" : "2.8";
   return `apporteurs/${apporteurId}/contrat-${v}-${texteContratSha256.slice(0, 16)}.pdf`;
 }
+
+/**
+ * Clé du PDF du contrat REMPLI au nom de l'apporteur (avenant n° 2 : le contrat 2.11 sans champ `{{…}}`). L'empreinte
+ * du texte rempli est dans le nom : une nouvelle acceptation (autre date) ne retombe jamais sur un ancien PDF.
+ */
+export function cleContratRempliAvenant(apporteurId: string, contratRempliSha256: string): string {
+  return `apporteurs/${apporteurId}/contrat-2.11-rempli-${contratRempliSha256.slice(0, 16)}.pdf`;
+}
+
+/**
+ * La clé du PDF du contrat joint d'une ligne : le contrat rempli si la preuve en porte un (texte et empreinte figés au
+ * clic), sinon la clé d'avant (contrat tel que déployé). Module PUR : partagé par les pièces, la console et « Mes
+ * documents ».
+ */
+export function cleContratDeLaLigne(
+  apporteurId: string,
+  ligne: { texteContratSha256: string; versionCible: string; preuve?: unknown },
+): string {
+  const p = ligne.preuve;
+  const sha =
+    typeof p === "object" && p !== null
+      ? (p as { contratRempliSha256?: unknown }).contratRempliSha256
+      : undefined;
+  return typeof sha === "string" && sha.length > 0 && ligne.versionCible === "2.11"
+    ? cleContratRempliAvenant(apporteurId, sha)
+    : cleContratAvenant(apporteurId, ligne.texteContratSha256, ligne.versionCible);
+}

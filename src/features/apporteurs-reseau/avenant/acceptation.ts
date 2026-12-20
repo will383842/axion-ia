@@ -31,7 +31,7 @@ import { STATUTS_JURIDIQUES } from "@/lib/statut-juridique";
 import { CONTRAT_V2_MARKDOWN } from "../contrat-v2";
 import { CONTRAT_V2_11_MARKDOWN, CONTRAT_VERSION_2_11 } from "../contrat-v2-11";
 import { contrat2_11Actif } from "../interrupteur-contrat-2-11";
-import { empreinte } from "../contrat-pdf";
+import { empreinte, texteDuContrat } from "../contrat-pdf";
 import { lireDossierParLien } from "../donnees";
 import { JETON_EMPRUNT } from "../emprunt/jeton-emprunt";
 import { MESSAGE_SIGNATURE_EMPRUNT } from "../emprunt/message-signature";
@@ -265,12 +265,24 @@ export async function deciderAvenant(e: {
     // Le texte ACCEPTÉ est le texte rempli (date du clic comprise) : on le fige dans la
     // preuve JSON, à côté de l'empreinte du modèle déjà stockée en base.
     let rempli: { texte: string; sha256: string };
+    let contratRempli: { texte: string; sha256: string } | null = null;
     try {
       rempli = remplirAvenantAccepte(
         dossier,
         deux ? { ...avenant, avenantUn: await lireAvenantUnEnVigueur(dossier.id) } : avenant,
         maintenant,
       );
+      // Avenant n° 2 : le contrat 2.11 joint est LISIBLE (sans champ `{{…}}`) ; son texte rempli est figé dans la
+      // preuve, à côté de l'empreinte du modèle (celle que la personne a vue et que l'on vérifie plus haut).
+      if (deux) {
+        const texte = texteDuContrat(
+          valeursDuContrat(dossier, maintenant),
+          avenant.versionCible,
+          CONTRAT_V2_11_MARKDOWN,
+        );
+        if (texte.includes("{{")) throw new Error("Contrat 2.11 : champ non rempli");
+        contratRempli = { texte, sha256: sha256Texte(texte) };
+      }
     } catch (err) {
       // Dossier incomplet (champ manquant) : refus clair, rien n'est écrit, l'équipe est prévenue (même moyen que
       // les pièces de l'e-mail d'enregistrement). Le message de l'erreur ne porte que le nom d'un champ.
@@ -287,6 +299,9 @@ export async function deciderAvenant(e: {
       texteRempli: rempli.texte,
       texteRempliSha256: rempli.sha256,
       texteContratSha256: avenant.texteContratSha256,
+      ...(contratRempli
+        ? { contratRempli: contratRempli.texte, contratRempliSha256: contratRempli.sha256 }
+        : {}),
       versionDepart: avenant.versionDepart,
       versionCible: avenant.versionCible,
     };
@@ -312,7 +327,12 @@ export async function deciderAvenant(e: {
 
     // Le contrat 2.8 accepté est conservé tout de suite : une correction déployée plus tard ne
     // doit pas rendre l'enregistrement en console impossible.
-    await poserContratAccepte(dossier.id, avenant.texteContratSha256, avenant.versionCible);
+    await poserContratAccepte(
+      dossier.id,
+      avenant.texteContratSha256,
+      avenant.versionCible,
+      contratRempli ?? undefined,
+    );
 
     try {
       await changerStatut(avenant.id, "accepte", { preuve, accepteAt: maintenant, pdfCle });

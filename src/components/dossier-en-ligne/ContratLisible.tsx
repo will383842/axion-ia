@@ -63,7 +63,14 @@ export function ContratLisible({ texte }: { texte: string }) {
           .map((c) => c.trim());
       const [entete, ...corps] = lignes;
       blocs.push(
-        <div key={n++} className="my-3 overflow-x-auto">
+        // Région défilante atteignable au clavier (axe : `scrollable-region-focusable`) et nommée.
+        <div
+          key={n++}
+          tabIndex={0}
+          role="region"
+          aria-label="Tableau du contrat, défilement horizontal"
+          className="focus-visible:outline-terracotta my-3 overflow-x-auto focus-visible:outline-2"
+        >
           <table className="border-border w-full border text-[14px]">
             {entete ? (
               <thead className="bg-terracotta-soft">

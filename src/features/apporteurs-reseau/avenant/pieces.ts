@@ -31,13 +31,21 @@ import {
   NOM_CONTRAT_2_8_JOINT,
   NOM_PREUVE_JOINTE,
   cleContratAvenant,
+  cleContratDeLaLigne,
+  cleContratRempliAvenant,
   nomsDesPieces,
 } from "./noms-pieces";
 import type { PreuveAvenant } from "./acceptation-regles";
 
 const PDF = "application/pdf";
 
-export { NOM_AVENANT_JOINT, NOM_CONTRAT_2_8_JOINT, NOM_PREUVE_JOINTE, cleContratAvenant };
+export {
+  NOM_AVENANT_JOINT,
+  NOM_CONTRAT_2_8_JOINT,
+  NOM_PREUVE_JOINTE,
+  cleContratAvenant,
+  cleContratDeLaLigne,
+};
 
 export interface LigneAvenantPourPieces {
   id: string;
@@ -71,7 +79,11 @@ function estPreuve(v: unknown): v is PreuveAvenant {
     typeof p.texteAvenantSha256 === "string" &&
     typeof p.texteRempli === "string" &&
     typeof p.texteRempliSha256 === "string" &&
-    typeof p.texteContratSha256 === "string"
+    typeof p.texteContratSha256 === "string" &&
+    // Les deux champs du contrat rempli vont ensemble (ou aucun : preuve d'avant).
+    (p.contratRempli === undefined) === (p.contratRempliSha256 === undefined) &&
+    (p.contratRempli === undefined ||
+      (typeof p.contratRempli === "string" && typeof p.contratRempliSha256 === "string"))
   );
 }
 
@@ -137,10 +149,26 @@ export async function poserContratAccepte(
   apporteurId: string,
   texteContratSha256: string,
   versionCible: string,
+  /** Avenant n° 2 : le contrat 2.11 rempli au nom de l'apporteur (texte figé dans la preuve). Absent : comme avant. */
+  contratRempli?: { texte: string; sha256: string },
 ): Promise<void> {
   try {
     const texte = texteContratCible(versionCible);
     if (!isR2Configured() || texteContratSha256 !== empreinte(texte)) return;
+    if (contratRempli) {
+      await assurer(
+        cleContratRempliAvenant(apporteurId, contratRempli.sha256),
+        () =>
+          rendreContratAvenantPdf({
+            texte: contratRempli.texte,
+            version: versionCible,
+            empreinteModele: texteContratSha256,
+          }),
+        contratRempli.sha256,
+        apporteurId,
+      );
+      return;
+    }
     await assurer(
       cleContratAvenant(apporteurId, texteContratSha256, versionCible),
       () => rendreContratAvenantPdf({ texte, version: versionCible }),
@@ -178,16 +206,32 @@ export async function piecesDeLAvenantEnregistre(
     // Le PDF du contrat accepté est posé AU CLIC d'acceptation (`poserContratAccepte`) : un
     // contrat corrigé et déployé ensuite ne bloque plus l'enregistrement. Le texte déployé ne sert
     // à le rendre qu'à défaut, et seulement s'il porte encore l'empreinte acceptée.
-    const cleContrat = cleContratAvenant(apporteurId, ligne.texteContratSha256, ligne.versionCible);
+    // Preuve qui porte le contrat REMPLI (avenant n° 2) : le PDF joint est lu dans la preuve elle-même, jamais dans le
+    // texte déployé ; son empreinte est contrôlée. Sinon (preuves d'avant, avenant n° 1) : comportement d'avant.
+    const rempli =
+      preuve.contratRempli !== undefined && preuve.contratRempliSha256 !== undefined
+        ? { texte: preuve.contratRempli, sha256: preuve.contratRempliSha256 }
+        : null;
+    if (rempli && rempli.sha256 !== sha256Texte(rempli.texte))
+      return refus(`contrat ${versionAffichee(ligne)} rempli altéré`);
+    const cleContrat = rempli
+      ? cleContratRempliAvenant(apporteurId, rempli.sha256)
+      : cleContratAvenant(apporteurId, ligne.texteContratSha256, ligne.versionCible);
     const texteContrat = texteContratCible(ligne.versionCible);
     const tailleContrat = await assurer(
       cleContrat,
       async () => {
+        if (rempli)
+          return rendreContratAvenantPdf({
+            texte: rempli.texte,
+            version: ligne.versionCible,
+            empreinteModele: ligne.texteContratSha256,
+          });
         if (ligne.texteContratSha256 !== empreinte(texteContrat))
           throw new ContratAccepteIntrouvable();
         return rendreContratAvenantPdf({ texte: texteContrat, version: ligne.versionCible });
       },
-      ligne.texteContratSha256,
+      rempli ? rempli.sha256 : ligne.texteContratSha256,
       apporteurId,
     );
     if (tailleContrat === null)

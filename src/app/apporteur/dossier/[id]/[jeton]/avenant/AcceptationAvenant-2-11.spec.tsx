@@ -2,6 +2,9 @@
 // FACULTATIVE, jamais cochée d'avance, et « Accepter » s'active sans elle. Le libellé exact de chaque case est
 // affiché ; le résultat se voit après le clic ; un double clic n'envoie qu'une fois. Sans `cases` : l'écran d'avant.
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act } from "react";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
@@ -94,5 +97,48 @@ describe("AcceptationAvenant, avenant n° 2", () => {
     ).toBeTruthy();
     expect(screen.queryByText("Facultatif")).toBeNull();
     expect(screen.queryByRole("group")).toBeNull();
+  });
+});
+
+describe("AcceptationAvenant, avenant n° 2 : cases cochées avant l'hydratation", () => {
+  const element = (
+    <AcceptationAvenant
+      id="ID"
+      jeton="J"
+      empreinteLue="SHA"
+      version="2.11"
+      cases={CASES_AVENANT_2_11}
+    />
+  );
+
+  it("les cases cochées dans la page du serveur, avant que React ne reprenne la main, sont conservées", async () => {
+    const conteneur = document.createElement("div");
+    document.body.appendChild(conteneur);
+    conteneur.innerHTML = renderToString(element);
+    const boites = Array.from(conteneur.querySelectorAll<HTMLInputElement>("input[type=checkbox]"));
+    expect(boites).toHaveLength(4);
+    // La personne coche les trois obligatoires pendant que le script charge.
+    for (const b of boites.slice(0, 3)) b.checked = true;
+    let racine: ReturnType<typeof hydrateRoot> | undefined;
+    await act(async () => {
+      racine = hydrateRoot(conteneur, element);
+    });
+    const apres = Array.from(conteneur.querySelectorAll<HTMLInputElement>("input[type=checkbox]"));
+    expect(apres.map((b) => b.checked)).toEqual([true, true, true, false]);
+    expect(screen.getByRole("button", { name: "Accepter" })).toBeEnabled();
+    act(() => racine?.unmount());
+    conteneur.remove();
+  });
+
+  it("rien de coché avant l'hydratation : rien n'est coché après", async () => {
+    const conteneur = document.createElement("div");
+    document.body.appendChild(conteneur);
+    conteneur.innerHTML = renderToString(element);
+    await act(async () => {
+      hydrateRoot(conteneur, element);
+    });
+    for (const b of conteneur.querySelectorAll<HTMLInputElement>("input[type=checkbox]"))
+      expect(b.checked).toBe(false);
+    conteneur.remove();
   });
 });
