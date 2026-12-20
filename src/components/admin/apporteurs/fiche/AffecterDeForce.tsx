@@ -174,6 +174,9 @@ export function AffecterDeForce({
             Je confirme l&apos;attribution malgré cela
           </label>
         ) : null}
+        <p className="text-[color:var(--color-admin-fg-muted)]">
+          Assurez-vous que le client a été appelé, ou qu&apos;il le sera.
+        </p>
         <div>
           <button type="submit" disabled={enCours} className="admin-button-cta min-h-11">
             {enCours ? "Un instant…" : "Attribuer l'entreprise"}

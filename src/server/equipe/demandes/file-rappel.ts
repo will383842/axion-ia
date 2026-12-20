@@ -4,6 +4,7 @@
 // celles d'Axion-IA.com (reste de la fenêtre offerte, durée de son tour). Aucun envoi, aucune
 // alerte hors console.
 import {
+  clientAppeleNote,
   etatRappel,
   LIBELLES_MOTIF_ARRET,
   type LigneRappel,
@@ -170,6 +171,10 @@ export function construireCarte(e: EntreeCarte, maintenant: Date): CarteRappel {
         const i = LIBELLES_ISSUE[l.issue as IssueDemande] ?? l.issue;
         etiquette = `Terminé · ${i}`;
       } else if (s.motifFin === "relances_finies") etiquette = "Terminé · relances finies";
+      else if (s.motifFin === "attribuee")
+        etiquette = clientAppeleNote(l)
+          ? "Attribuée à un apporteur"
+          : "Attribuée à un apporteur · Appel du client non noté";
       else if (s.motifFin === "autre_apporteur")
         etiquette = "Terminé · entreprise réservée par un autre apporteur";
       else {
