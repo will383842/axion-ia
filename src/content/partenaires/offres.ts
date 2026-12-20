@@ -22,8 +22,8 @@ export interface OffrePartenaire {
   readonly conditionsUrl: string;
   /** Capsule en tête de carte. */
   readonly etiquette: "Pro" | "Perso";
-  /** Nom cité dans la petite ligne « sous réserve de modification par … ». */
-  readonly reserve: string;
+  /** Société qui émet l’offre, citée dans la ligne légale unique de l’encart. */
+  readonly emetteur: string;
   readonly ordre: number;
 }
 
@@ -40,7 +40,7 @@ export const OFFRES_PARRAINAGE = [
     points: ["0 €/mois pour les indépendants", "IBAN français"],
     conditionsUrl: "https://finom.co/fr-fr/promoactions/promo-referral-program-2024/",
     etiquette: "Pro",
-    reserve: "Finom",
+    emetteur: "Finom Payments B.V.",
     ordre: 1,
   },
   {
@@ -56,7 +56,7 @@ export const OFFRES_PARRAINAGE = [
     points: ["IBAN français", "Tout se gère dans l’application"],
     conditionsUrl: "https://www.boursobank.com/bon-plan/parrainage-boursobank",
     etiquette: "Perso",
-    reserve: "BoursoBank",
+    emetteur: "BoursoBank",
     ordre: 2,
   },
 ] as const satisfies readonly OffrePartenaire[];

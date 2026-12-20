@@ -117,7 +117,9 @@ export function EncartSystemeIo({ maintenant }: { maintenant: Date }) {
         {o.gratuitSuite}
       </p>
       <a
-        className={`sy-btn ${classeEvenementPartenaire("systemeio", "corps")}`.trimEnd()}
+        className={["sy-btn", classeEvenementPartenaire("systemeio", "corps")]
+          .filter(Boolean)
+          .join(" ")}
         href={o.lien}
         target="_blank"
         rel="sponsored noopener"
@@ -125,7 +127,7 @@ export function EncartSystemeIo({ maintenant }: { maintenant: Date }) {
       >
         {o.bouton}
       </a>
-      <p className="pa-mini pa-sous">{ligneReserveSystemeIo()}</p>
+      <p className="pa-mini">{ligneReserveSystemeIo()}</p>
     </aside>
   );
 }

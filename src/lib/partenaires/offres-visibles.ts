@@ -14,16 +14,15 @@ const JOUR_MS = 86_400_000;
 export const DELAI_PRIME_JOURS = 60;
 const REPERE_VALIDE = /^[a-z0-9-]{1,40}$/;
 
-export function offresVisibles(maintenant: Date): readonly OffrePartenaire[] {
-  void maintenant;
+export function offresVisibles(): readonly OffrePartenaire[] {
   return [...OFFRES_PARRAINAGE]
     .filter((o) => o.actif && o.lien.startsWith("https://"))
     .sort((a, b) => a.ordre - b.ordre);
 }
 
 /** « solo » = Finom seul, tant que le lien BoursoBank est vide ; « duo » dès que les deux liens existent. */
-export function modeParrainage(maintenant: Date): ModeParrainage {
-  const n = offresVisibles(maintenant).length;
+export function modeParrainage(): ModeParrainage {
+  const n = offresVisibles().length;
   return n >= 2 ? "duo" : n === 1 ? "solo" : "aucun";
 }
 
@@ -57,11 +56,26 @@ export function dateLongueFr(dateIso: string): string {
   });
 }
 
-/** Petite ligne unique sous chaque encart de parrainage. */
-export function ligneReserve(mode: Exclude<ModeParrainage, "aucun">, dateIso: string): string {
-  const qui = mode === "duo" ? "Finom ou BoursoBank" : "Finom";
-  const liens = mode === "duo" ? "liens de parrainage" : "lien de parrainage";
-  return `Offre en vigueur au ${dateLongueFr(dateIso)}, sous réserve de modification par ${qui} · ${liens}`;
+/**
+ * Ligne légale UNIQUE sous un encart de parrainage : nature du lien, émetteur(s) de l’offre, puis liens vers les
+ * conditions. Aucune date, aucune mention de la prime.
+ * Solo : « Lien de parrainage · offre de Finom Payments B.V., » + « conditions sur le site Finom ».
+ * Duo : « Liens de parrainage · offres de Finom Payments B.V. et de BoursoBank, » + « conditions sur le site Finom »
+ * et « sur le site BoursoBank ».
+ */
+export function ligneLegale(offres: readonly OffrePartenaire[]): {
+  debut: string;
+  liens: ReadonlyArray<{ url: string; texte: string }>;
+} {
+  const plusieurs = offres.length > 1;
+  const emetteurs = offres.map((o) => o.emetteur).join(" et de ");
+  return {
+    debut: `${plusieurs ? "Liens de parrainage · offres" : "Lien de parrainage · offre"} de ${emetteurs}, `,
+    liens: offres.map((o, i) => ({
+      url: o.conditionsUrl,
+      texte: i === 0 ? `conditions sur le site ${o.nom}` : `sur le site ${o.nom}`,
+    })),
+  };
 }
 
 /** Petite ligne de l’encart Systeme.io. */

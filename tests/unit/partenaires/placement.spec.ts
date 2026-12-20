@@ -43,6 +43,23 @@ describe("decouperAvantTitre", () => {
   });
 });
 
+describe("pointsDeCoupe, HTML tolérant", () => {
+  it("un <p> ou un <li> non fermé ne masque pas le <h2> suivant", () => {
+    const h = `<p>intro<p>suite<h2>A</h2><ul><li>un<li>deux</ul><h2>B</h2><p>fin`;
+    const [a, b] = decouperAvantTitre(h, 2);
+    expect(b.startsWith("<h2>B</h2>")).toBe(true);
+    expect(a + b).toBe(h);
+    expect(decouperAvantTitre(h, 1)[1].startsWith("<h2>A</h2>")).toBe(true);
+  });
+  it("un « > » dans un attribut ne ferme pas la balise", () => {
+    const h = `<p data-x="a > b">x</p><h2 title="1 > 0">A</h2><div title="<h2>faux</h2>">y</div><h2>B</h2>`;
+    const [a, b] = decouperAvantTitre(h, 2);
+    expect(b).toBe("<h2>B</h2>");
+    expect(a + b).toBe(h);
+    expect(decouperAvantTitre(h, 3)).toEqual([h, ""]);
+  });
+});
+
 describe("hauteurEstimee", () => {
   it("texte, lignes de tableau, figures et puces", () => {
     expect(hauteurEstimee("<p>" + "a".repeat(2300) + "</p>")).toBeGreaterThanOrEqual(900);
@@ -61,8 +78,13 @@ describe("placerEncarts", () => {
     expect(r.segments.join("")).toBe(h);
   });
   it("0 et 2 titres : Finom après l’introduction (0)", () => {
-    expect(placerEncarts({ html: para(300), gabarit: "analyse" }).finomApres).toBe(0);
-    expect(placerEncarts({ html: article(2, 200), gabarit: "analyse" }).finomApres).toBe(0);
+    expect(
+      placerEncarts({ html: para(500), gabarit: "analyse", systemeInterdit: true }).finomApres,
+    ).toBe(0);
+    expect(
+      placerEncarts({ html: article(2, 300), gabarit: "analyse", systemeInterdit: true })
+        .finomApres,
+    ).toBe(0);
   });
   it("5 titres : Finom après la 2e section", () => {
     const r = placerEncarts({ html: article(5, 200), gabarit: "analyse" });
@@ -82,16 +104,50 @@ describe("placerEncarts", () => {
       placerEncarts({ html: h, gabarit: "analyse", systemeInterdit: true }).systemeApres,
     ).toBeNull();
   });
-  it("article d’environ 600 mots : Systeme.io retiré", () => {
-    expect(placerEncarts({ html: article(5, 110), gabarit: "analyse" }).systemeApres).toBeNull();
+  it("article d’environ 600 mots : aucune place ne tient 900 px avec Finom, l’encart du milieu est retiré", () => {
+    const r = placerEncarts({ html: article(5, 110), gabarit: "analyse" });
+    expect(r.systemeApres).toBe(0);
+    expect(r.finomApres).toBeNull();
+    expect(r.finCible).toBe(true);
   });
-  it("article de 2 500 mots : Systeme.io posé, une section d’écart avec Finom, 900 px avant la fin", () => {
+  it("article de 2 500 mots : Systeme.io juste après « L’essentiel » (i = 0), 900 px jusqu’à Finom et jusqu’à la fin", () => {
     const r = placerEncarts({ html: article(5, 480), gabarit: "analyse" });
     expect(r.finomApres).toBe(2);
-    expect(r.systemeApres).not.toBeNull();
-    expect(Math.abs(r.systemeApres! - r.finomApres!)).toBeGreaterThanOrEqual(2);
+    expect(r.systemeApres).toBe(0);
+    const entre = r.segments.slice(r.systemeApres! + 1, r.finomApres! + 1).join("");
+    expect(hauteurEstimee(entre)).toBeGreaterThanOrEqual(ECART_MIN_SYSTEME_PX);
     const apres = r.segments.slice(r.systemeApres! + 1).join("");
     expect(hauteurEstimee(apres)).toBeGreaterThanOrEqual(ECART_MIN_SYSTEME_PX);
+  });
+  it("i = 0 trop près de Finom : la place la plus tardive tient lieu de repli, 900 px d’écart avec Finom", () => {
+    // intro et sections 1-2 courtes (Finom après la 2e), sections 3-5 longues : i = 0 est à moins de 900 px de Finom.
+    const h =
+      para(60) +
+      section(1, 60) +
+      section(2, 60) +
+      section(3, 480) +
+      section(4, 480) +
+      section(5, 480);
+    const r = placerEncarts({ html: h, gabarit: "analyse" });
+    expect(r.finomApres).toBe(2);
+    expect(r.systemeApres).toBe(4);
+    const entre = r.segments.slice(r.finomApres! + 1, r.systemeApres! + 1).join("");
+    expect(hauteurEstimee(entre)).toBeGreaterThanOrEqual(ECART_MIN_SYSTEME_PX);
+  });
+  it("aucune place ne tient 900 px avec Finom : Finom du milieu retiré, Systeme.io gardé", () => {
+    const h = para(60) + section(1, 40) + section(2, 40) + section(3, 480);
+    const r = placerEncarts({ html: h, gabarit: "analyse" });
+    expect(r.finomApres).toBeNull();
+    expect(r.finCible).toBe(true);
+    expect(r.systemeApres).toBe(0);
+  });
+  it("article court à 390 px de large (moins de 900 px estimés) : ni encart du milieu ni Systeme.io", () => {
+    const h = para(60) + section(1, 120);
+    expect(hauteurEstimee(h)).toBeLessThan(900);
+    const r = placerEncarts({ html: h, gabarit: "analyse" });
+    expect(r.finomApres).toBeNull();
+    expect(r.systemeApres).toBeNull();
+    expect(r.finCible).toBe(true);
   });
   it("point imposé : l’emporte sur la 2e section et reste dans les bornes", () => {
     const h = article(5, 200);

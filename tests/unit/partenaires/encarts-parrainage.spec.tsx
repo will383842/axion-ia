@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -23,7 +25,6 @@ import {
   BarreParrainage,
   EncartParrainage,
   FinParrainage,
-  RailParrainage,
 } from "@/components/partenaires/EncartsParrainage";
 
 const NOW = new Date("2026-12-20T12:00:00Z");
@@ -31,12 +32,20 @@ const NOW = new Date("2026-12-20T12:00:00Z");
 const rendu = (n: ReactElement): string =>
   renderToStaticMarkup(n).replace(/<style[\s\S]*?<\/style>/g, "");
 const formes = (): Record<string, string> => ({
-  rail: rendu(<RailParrainage maintenant={NOW} />),
   encart: rendu(<EncartParrainage maintenant={NOW} />),
   fin: rendu(<FinParrainage maintenant={NOW} cible />),
   barre: rendu(<BarreParrainage maintenant={NOW} />),
   systeme: rendu(<EncartSystemeIo maintenant={NOW} />),
 });
+const texte = (h: string): string =>
+  h
+    .replace(/<[^>]*>/g, "")
+    .replace(/&#x27;/g, "'")
+    .replace(/\u00a0/g, " ");
+const css = readFileSync(
+  resolve(__dirname, "../../../public/refonte/pages/partenaires.css"),
+  "utf8",
+);
 const compte = (h: string, motif: RegExp) => (h.match(motif) ?? []).length;
 
 afterEach(() => {
@@ -51,7 +60,7 @@ describe("encarts de parrainage, mode solo (Finom seul)", () => {
       expect(h, nom).not.toContain("pa-cachet");
       expect(h, nom).not.toContain("BoursoBank");
     }
-    expect(formes()["rail"]).toContain("250");
+    expect(formes()["encart"]).toContain("250");
   });
 });
 
@@ -61,8 +70,123 @@ describe("encarts de parrainage, mode duo", () => {
     const f = formes();
     expect(f["fin"]).toContain("pa-cachet");
     expect(f["fin"]).toContain("430");
-    expect(f["rail"]).not.toContain("pa-cachet");
-    expect(f["rail"]).toContain("BoursoBank");
+    expect(f["encart"]).not.toContain("pa-cachet");
+    expect(f["encart"]).toContain("BoursoBank");
+  });
+
+  it("classes composées : espace avant le nom ajouté, chaînes exactes", () => {
+    etat.duo = true;
+    const f = formes();
+    expect(f["encart"]).toContain('class="pa-duo x2"');
+    expect(f["fin"]).toContain('class="pa-duo x2"');
+    expect(f["barre"]).toContain('class="pa-barre duo"');
+    expect(f["encart"]).toMatch(/class="pa-btn contour plausible-event-name=/);
+    expect(f["encart"]).toContain('class="pa-carte perso"');
+    for (const h of Object.values(f)) {
+      expect(h).not.toMatch(/pa-duox2|pa-barreduo|pa-btncontour/);
+    }
+  });
+
+  it("solo : pa-duo sans x2, pa-barre sans duo", () => {
+    const f = formes();
+    expect(f["encart"]).toContain('class="pa-duo"');
+    expect(f["barre"]).toContain('class="pa-barre"');
+  });
+
+  it("chaque classe composée émise existe dans partenaires.css (solo et duo)", () => {
+    for (const duo of [false, true]) {
+      etat.duo = duo;
+      for (const [nom, h] of Object.entries(formes())) {
+        for (const m of h.matchAll(/class="([^"]+)"/g)) {
+          const jetons = m[1]!.split(" ").filter((j) => j && !j.startsWith("plausible-event"));
+          if (jetons.length < 2) continue;
+          for (const j of jetons)
+            expect(css, `${nom} (duo=${duo}) : .${j}`).toMatch(
+              new RegExp(`\\.${j.replace(/[-]/g, "\\-")}(?![\\w-])`),
+            );
+        }
+      }
+    }
+  });
+
+  it("titres de la carte de fin : exacts, sans « Payez » ni « moins cher »", () => {
+    etat.duo = true;
+    const duo = texte(rendu(<FinParrainage maintenant={NOW} cible />));
+    expect(duo).toContain("Deux comptes, jusqu’à 430 € offerts");
+    etat.duo = false;
+    const solo = texte(rendu(<FinParrainage maintenant={NOW} cible />));
+    expect(solo).toContain("Un compte pro, 250 € offerts");
+    for (const t of [duo, solo]) expect(t).not.toMatch(/Payez|moins cher|moins/i);
+  });
+
+  it("montant non vérifié : titres sans somme", () => {
+    const tard = new Date("2027-03-01T12:00:00Z");
+    const solo = texte(rendu(<FinParrainage maintenant={tard} cible />));
+    expect(solo).toContain("Un compte pro en ligne");
+    expect(solo).not.toMatch(/offerts|250/);
+    etat.duo = true;
+    const duo = texte(rendu(<FinParrainage maintenant={tard} cible />));
+    expect(duo).toContain("Deux comptes en ligne");
+    expect(duo).not.toMatch(/offerts|430/);
+  });
+
+  it("rendu complet en duo : une seule ligne légale par encart, sans date ni « à l’ouverture »", () => {
+    etat.duo = true;
+    for (const nom of ["encart", "fin"]) {
+      const h = formes()[nom]!;
+      expect(compte(h, /class="pa-mini"/g), nom).toBe(1);
+      const t = texte(h);
+      expect(t, nom).toContain(
+        "Liens de parrainage · offres de Finom Payments B.V. et de BoursoBank, conditions sur le site Finom et sur le site BoursoBank",
+      );
+      expect(t, nom).not.toMatch(/à l’ouverture|sous réserve|en vigueur|20\d\d/);
+      expect(t, nom).not.toMatch(/pour vous|Aucun gain garanti/);
+      expect(compte(h, /class="pa-btn[ "]/g), nom).toBe(2);
+      expect(h, nom).toContain("Ouvrir mon compte pro");
+      expect(h, nom).toContain("Ouvrir mon compte perso");
+      expect(h, nom).toContain("250");
+      expect(h, nom).toContain("180");
+    }
+    expect(formes()["fin"]).toContain("pa-cachet");
+    expect(formes()["barre"]).toContain("Jusqu’à 430");
+  });
+
+  it("solo : ligne légale « Lien de parrainage · offre de Finom Payments B.V., conditions sur le site Finom »", () => {
+    const t = texte(formes()["encart"]!);
+    expect(t).toContain(
+      "Lien de parrainage · offre de Finom Payments B.V., conditions sur le site Finom",
+    );
+    expect(t).not.toContain("BoursoBank");
+  });
+});
+
+describe("accessibilité et ancres", () => {
+  it("l’aria-label des boutons commence par le texte visible", () => {
+    for (const duo of [false, true]) {
+      etat.duo = duo;
+      for (const nom of ["encart", "fin"]) {
+        const h = formes()[nom]!;
+        for (const m of h.matchAll(/<a [^>]*aria-label="([^"]+)"[^>]*>([^<]+)<\/a>/g))
+          expect(m[1]!.startsWith(m[2]!), `${nom} : ${m[1]}`).toBe(true);
+      }
+    }
+  });
+
+  it("le lien de la barre s’appelle « Voir les offres de parrainage »", () => {
+    expect(formes()["barre"]).toContain("Voir les offres de parrainage");
+    expect(texte(formes()["barre"]!)).not.toMatch(/Voir(?! les offres)/);
+  });
+
+  it("jamais deux id offres-parrainage sur une page (encart + carte de fin sans cible)", () => {
+    const page =
+      rendu(<EncartParrainage maintenant={NOW} />) + rendu(<FinParrainage maintenant={NOW} />);
+    expect(compte(page, /id="offres-parrainage"/g)).toBe(1);
+  });
+
+  it("plus de colonne collante : RailParrainage n’existe plus, aucun pa-rail", async () => {
+    const m = await import("@/components/partenaires/EncartsParrainage");
+    expect("RailParrainage" in m).toBe(false);
+    for (const h of Object.values(formes())) expect(h).not.toContain("pa-rail");
   });
 });
 

@@ -36,7 +36,13 @@ describe("partenaires.css", () => {
     expect(css).toContain("@supports (animation-timeline:view())");
     expect(css).toContain("@supports not (animation-timeline:view())");
     expect(css).toContain("@media(max-width:999px)");
-    expect(css).toContain("body:has(.pa-barre)");
+    expect(css).toContain("body:has(#pa-ferme:not(:checked))");
+    expect(css).not.toContain("body:has(.pa-barre)");
+  });
+
+  it("aucune colonne collante : ni .pa-zone, ni .pa-apres, ni .pa-rail, ni .bl-a-grid:has", () => {
+    for (const mort of [".pa-zone", ".pa-apres", ".pa-rail", "bl-a-grid:has", "position:sticky"])
+      expect(css, mort).not.toContain(mort);
   });
 
   it("aucune règle sur une classe bl-* autre que bl-a-grid, bl-a-main, bl-pn", () => {

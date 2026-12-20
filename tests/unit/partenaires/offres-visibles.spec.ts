@@ -6,7 +6,7 @@ import {
 } from "@/content/partenaires/offres";
 import {
   classeEvenementPartenaire,
-  ligneReserve,
+  ligneLegale,
   modeParrainage,
   offresVisibles,
   parrainageActif,
@@ -21,15 +21,20 @@ const boursoAvecLien: OffrePartenaire = { ...bourso, lien: "https://exemple.test
 
 describe("offres de parrainage", () => {
   it("lien BoursoBank vide : solo, Finom seul, aucun total", () => {
-    expect(modeParrainage(AUJOURDHUI)).toBe("solo");
-    expect(offresVisibles(AUJOURDHUI).map((o) => o.id)).toEqual(["finom"]);
-    expect(totalPrimes(offresVisibles(AUJOURDHUI), AUJOURDHUI)).toBeNull();
+    expect(modeParrainage()).toBe("solo");
+    expect(offresVisibles().map((o) => o.id)).toEqual(["finom"]);
+    expect(totalPrimes(offresVisibles(), AUJOURDHUI)).toBeNull();
   });
 
   it("deux liens : duo, total de 430", () => {
     const deux = [finom, boursoAvecLien];
     expect(totalPrimes(deux, AUJOURDHUI)).toBe(430);
-    expect(ligneReserve("duo", "2026-12-20")).toContain("Finom ou BoursoBank");
+    const l = ligneLegale(deux);
+    expect(l.debut).toBe("Liens de parrainage · offres de Finom Payments B.V. et de BoursoBank, ");
+    expect(l.liens.map((x) => x.texte)).toEqual([
+      "conditions sur le site Finom",
+      "sur le site BoursoBank",
+    ]);
   });
 
   it("prime non vérifiée depuis 61 jours : masquée, donc pas de total", () => {
@@ -39,10 +44,11 @@ describe("offres de parrainage", () => {
     expect(totalPrimes([finom, boursoAvecLien], tard)).toBeNull();
   });
 
-  it("la petite ligne est datée en français", () => {
-    expect(ligneReserve("solo", "2026-12-20")).toBe(
-      "Offre en vigueur au 20 décembre 2026, sous réserve de modification par Finom · lien de parrainage",
-    );
+  it("ligne légale solo : une seule, émetteur cité, aucune date", () => {
+    const l = ligneLegale([finom]);
+    expect(l.debut).toBe("Lien de parrainage · offre de Finom Payments B.V., ");
+    expect(l.liens).toEqual([{ url: finom.conditionsUrl, texte: "conditions sur le site Finom" }]);
+    expect(l.debut).not.toMatch(/20\d\d|sous réserve|en vigueur/);
   });
 
   it("repère Plausible invalide : chaîne vide", () => {

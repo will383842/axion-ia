@@ -31,7 +31,37 @@ const VIDES = new Set([
   "track",
 ]);
 const IGNORES = new Set(["pre", "code", "details", "table"]);
-const BALISE = /<!--[\s\S]*?-->|<(\/?)([a-zA-Z][a-zA-Z0-9-]*)\b[^>]*?(\/?)>/g;
+// Les attributs entre guillemets peuvent contenir « > » ; une balise n'est close que par un « > » hors guillemets.
+const BALISE =
+  /<!--[\s\S]*?-->|<(\/?)([a-zA-Z][a-zA-Z0-9-]*)\b((?:"[^"]*"|'[^']*'|[^>"'])*?)(\/?)>/g;
+/** `<p>` et `<li>` n'ont pas besoin de balise fermante : ces ouvertures les referment. */
+const FERMENT_P = new Set([
+  "p",
+  "li",
+  "ul",
+  "ol",
+  "dl",
+  "div",
+  "section",
+  "article",
+  "aside",
+  "header",
+  "footer",
+  "nav",
+  "blockquote",
+  "figure",
+  "table",
+  "pre",
+  "hr",
+  "form",
+  "fieldset",
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6",
+]);
 
 /** Positions de coupure : début de chaque `<h2` de premier niveau, hors pre/code/details/table, sans couper un bloc ouvert. */
 function pointsDeCoupe(html: string): number[] {
@@ -44,13 +74,18 @@ function pointsDeCoupe(html: string): number[] {
     const nom = m[2].toLowerCase();
     const fermante = m[1] === "/";
     if (!fermante) {
+      for (;;) {
+        const haut = pile[pile.length - 1]?.nom;
+        if ((haut === "p" && FERMENT_P.has(nom)) || (haut === "li" && nom === "li")) pile.pop();
+        else break;
+      }
       if (nom === "h2" && ignores === 0) {
         if (pile.length === 0) points.push(m.index);
         else if (pile.length === 1 && pile[0]!.nom === "section" && !pile[0]!.vuApres)
           points.push(pile[0]!.debut);
       }
       if (pile.length > 0) pile[pile.length - 1]!.vuApres = true;
-      if (VIDES.has(nom) || m[3] === "/") continue;
+      if (VIDES.has(nom) || m[4] === "/") continue;
       if (IGNORES.has(nom)) ignores += 1;
       pile.push({ nom, debut: m.index, vuApres: false });
     } else {
@@ -103,7 +138,7 @@ export interface PlacementEncarts {
 }
 
 /** En dessous de cette hauteur, un encart de corps ferait doublon avec la carte de fin. */
-const HAUTEUR_MIN_CORPS_PX = 400;
+const HAUTEUR_MIN_CORPS_PX = 900;
 
 export function placerEncarts(p: {
   html: string;
@@ -137,17 +172,21 @@ export function placerEncarts(p: {
   const interdit =
     p.systemeInterdit === true || p.gabarit === "selection" || p.gabarit === "comparatif";
   if (!interdit) {
-    // Le plus tard possible, mais à ECART_MIN_SYSTEME_PX au moins de la carte de fin (qui suit segments[n])
-    // et, quand il existe, de l’encart Finom, avec au moins une section entre les deux.
-    for (let i = n - 1; i >= 1; i -= 1) {
-      if (hauteurEntre(i, n) < ECART_MIN_SYSTEME_PX) continue;
-      if (finomApres !== null) {
-        if (Math.abs(i - finomApres) < 2) continue;
-        const [haut, bas] = i > finomApres ? [finomApres, i] : [i, finomApres];
-        if (hauteurEntre(haut, bas) < ECART_MIN_SYSTEME_PX) continue;
-      }
-      systemeApres = i;
-      break;
+    // Ordre d'essai : d'abord juste après « L'essentiel » (i = 0), puis la place la plus tardive en repli.
+    // Chaque place doit être à ECART_MIN_SYSTEME_PX au moins de la carte de fin (qui suit segments[n]).
+    const ordre = [0, ...Array.from({ length: Math.max(n - 1, 0) }, (_, k) => n - 1 - k)];
+    const places = ordre.filter((i) => hauteurEntre(i, n) >= ECART_MIN_SYSTEME_PX);
+    const loinDeFinom = (i: number): boolean => {
+      if (finomApres === null) return true;
+      const [haut, bas] = i > finomApres ? [finomApres, i] : [i, finomApres];
+      return hauteurEntre(haut, bas) >= ECART_MIN_SYSTEME_PX;
+    };
+    const choisie = places.find(loinDeFinom);
+    if (choisie !== undefined) systemeApres = choisie;
+    else if (places.length > 0) {
+      // Aucune place ne tient les 900 px avec Finom : l'encart Finom du milieu est retiré.
+      finomApres = null;
+      systemeApres = places[0] ?? null;
     }
   }
 

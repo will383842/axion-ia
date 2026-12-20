@@ -3,7 +3,7 @@ import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027"
 import { type OffrePartenaire } from "@/content/partenaires/offres";
 import {
   classeEvenementPartenaire,
-  ligneReserve,
+  ligneLegale,
   modeParrainage,
   offresVisibles,
   parrainageActif,
@@ -16,7 +16,15 @@ import {
  * Encarts de parrainage du blog 2027 (Finom, BoursoBank). Composants SERVEUR : aucun script, aucune image, aucune
  * donnée structurée. Textes et liens viennent de `src/content/partenaires/offres.ts`, jamais d'une maquette.
  * Chaque forme rend `null` si l'interrupteur `PARRAINAGE_BLOC=off` est posé ou si aucune offre n'a de lien.
+ * Aucun encart partenaire dans la colonne collante ; une seule ligne légale par encart.
  */
+
+/**
+ * Assemble des classes avec UN espace entre elles. Pas de gabarit `pa-duo${x ? " x2" : ""}` : le plugin Tailwind de
+ * Prettier retire l'espace de tête du littéral et recolle les noms (`pa-duox2`).
+ */
+const cx = (...classes: Array<string | false | null | undefined>): string =>
+  classes.filter(Boolean).join(" ");
 
 const NBSP = "\u00a0";
 const euros = (n: number): string => `${n}${NBSP}€`;
@@ -25,25 +33,18 @@ interface Contexte {
   mode: Exclude<ModeParrainage, "aucun">;
   offres: readonly OffrePartenaire[];
   total: number | null;
-  dateIso: string;
   maintenant: Date;
 }
 
 function contexte(maintenant: Date): Contexte | null {
   if (!parrainageActif()) return null;
-  const mode = modeParrainage(maintenant);
+  const mode = modeParrainage();
   if (mode === "aucun") return null;
-  const offres = offresVisibles(maintenant);
-  const dateIso =
-    offres
-      .map((o) => o.primeVerifieeLe ?? "")
-      .sort()
-      .at(-1) || "2026-12-20";
+  const offres = offresVisibles();
   return {
     mode,
     offres,
     total: mode === "duo" ? totalPrimes(offres, maintenant) : null,
-    dateIso,
     maintenant,
   };
 }
@@ -79,8 +80,9 @@ function CarteOffre({
 }) {
   const prime = primeAffichable(o, maintenant);
   const perso = o.cible === "perso";
+  const libelle = perso ? "Ouvrir mon compte perso" : "Ouvrir mon compte pro";
   return (
-    <div className={`pa-carte ${o.cible}`}>
+    <div className={cx("pa-carte", perso && "perso")}>
       <div className="pa-tete">
         <span className="pa-nom">{o.nom}</span>
         <span className="pa-cap">{o.etiquette}</span>
@@ -89,18 +91,18 @@ function CarteOffre({
       {prime !== null ? (
         <p className="pa-prime">
           <strong>{euros(prime)}</strong>
-          <span>pour vous, à l’ouverture</span>
+          <span>offerts</span>
         </p>
       ) : null}
       <Points points={o.points} />
       <a
-        className={`pa-btn${perso ? "contour" : ""} ${classeEvenementPartenaire(o.id, place)}`.trimEnd()}
+        className={cx("pa-btn", perso && "contour", classeEvenementPartenaire(o.id, place))}
         href={o.lien}
         target="_blank"
         rel="sponsored noopener"
-        aria-label={`Ouvrir un compte ${o.cible} ${o.nom} (nouvel onglet, lien de parrainage)`}
+        aria-label={`${libelle}, ${o.nom} (nouvel onglet, lien de parrainage)`}
       >
-        {perso ? "Ouvrir mon compte perso" : "Ouvrir mon compte pro"}
+        {libelle}
       </a>
     </div>
   );
@@ -116,64 +118,26 @@ function Cartes({ c, place }: { c: Contexte; place: string }) {
   );
 }
 
-/** Une seule petite ligne par encart : réserve, date, liens vers les conditions. */
-export function PetiteLigne({
-  mode,
-  date,
-  offres,
-}: {
-  mode: Exclude<ModeParrainage, "aucun">;
-  date: string;
-  offres: readonly OffrePartenaire[];
-}) {
-  const [reserve = "", nature = ""] = ligneReserve(mode, date).split(" · ");
-  const liens: ReactNode[] = offres.map((o, i) => (
-    <span key={o.id}>
-      {i > 0 ? ", " : null}
-      <a href={o.conditionsUrl} target="_blank" rel="noopener nofollow">
-        {mode === "duo" ? `conditions ${o.nom}` : "conditions"}
+/** UNE seule ligne légale par encart : nature du lien, émetteur(s), liens vers les conditions. Sans date. */
+export function PetiteLigne({ offres }: { offres: readonly OffrePartenaire[] }) {
+  const { debut, liens } = ligneLegale(offres);
+  const corps: ReactNode[] = liens.map((l, i) => (
+    <span key={l.url}>
+      {i > 0 ? " et " : null}
+      <a href={l.url} target="_blank" rel="noopener nofollow">
+        {l.texte}
       </a>
     </span>
   ));
   return (
-    <p className="pa-mini pa-sous">
-      {reserve} ({liens}) · {nature}
+    <p className="pa-mini">
+      {debut}
+      {corps}
     </p>
   );
 }
 
 const ARIA_PUB = "Publicité : offre partenaire";
-
-export function RailParrainage({ maintenant }: { maintenant: Date }) {
-  const c = contexte(maintenant);
-  if (!c) return null;
-  const m = montantTitre(c);
-  const titre =
-    c.mode === "duo" ? (
-      m !== null ? (
-        <>
-          Deux comptes, <em className="acc">{euros(m)}</em> pour vous
-        </>
-      ) : (
-        <>Deux comptes en ligne</>
-      )
-    ) : m !== null ? (
-      <>
-        Votre compte pro, <em className="acc">{euros(m)}</em> pour vous
-      </>
-    ) : (
-      <>Votre compte pro en ligne</>
-    );
-  return (
-    <aside className="pa-rail" aria-label={ARIA_PUB} data-nosnippet>
-      <FeuillePage2027 cle="partenaires" />
-      <Pub />
-      <p className="pa-t">{titre}</p>
-      <Cartes c={c} place="rail" />
-      <PetiteLigne mode={c.mode} date={c.dateIso} offres={c.offres} />
-    </aside>
-  );
-}
 
 export function EncartParrainage({
   maintenant,
@@ -188,21 +152,42 @@ export function EncartParrainage({
   const titre =
     c.mode === "duo"
       ? m !== null
-        ? `Pro et perso${NBSP}: jusqu’à ${euros(m)} pour vous`
+        ? `Pro et perso${NBSP}: jusqu’à ${euros(m)} offerts`
         : "Pro et perso, deux comptes en ligne"
       : m !== null
-        ? `Votre compte pro${NBSP}: ${euros(m)} pour vous`
+        ? `Votre compte pro${NBSP}: ${euros(m)} offerts`
         : "Votre compte pro en ligne";
   return (
     <aside className="pa-encart" id={id} aria-label={ARIA_PUB} data-nosnippet>
       <FeuillePage2027 cle="partenaires" />
       <Pub />
       <p className="pa-t">{titre}</p>
-      <div className={`pa-duo${c.mode === "duo" ? "x2" : ""}`}>
+      <div className={cx("pa-duo", c.mode === "duo" && "x2")}>
         <Cartes c={c} place="encart" />
       </div>
-      <PetiteLigne mode={c.mode} date={c.dateIso} offres={c.offres} />
+      <PetiteLigne offres={c.offres} />
     </aside>
+  );
+}
+
+/** Titre de la carte de fin : montant tiré de `c.total` (duo) ou de la prime de Finom (solo) ; null = sans somme. */
+function titreFin(c: Contexte): ReactNode {
+  const m = montantTitre(c);
+  if (c.mode === "duo") {
+    return m !== null ? (
+      <>
+        Deux comptes, <em className="acc">jusqu’à {euros(m)} offerts</em>
+      </>
+    ) : (
+      "Deux comptes en ligne"
+    );
+  }
+  return m !== null ? (
+    <>
+      Un compte pro, <em className="acc">{euros(m)} offerts</em>
+    </>
+  ) : (
+    "Un compte pro en ligne"
   );
 }
 
@@ -226,22 +211,15 @@ export function FinParrainage({
       <FeuillePage2027 cle="partenaires" />
       {duo && c.total !== null ? (
         <span className="pa-cachet" aria-hidden="true">
-          Jusqu’à<b>{euros(c.total)}</b>pour vous
+          Jusqu’à<b>{euros(c.total)}</b>offerts
         </span>
       ) : null}
       <Pub />
-      <p className="pa-t">
-        Payez <em className="acc">moins</em> {duo ? "pour vos comptes" : "pour votre compte pro"}
-      </p>
-      <p className="pa-l">
-        {duo
-          ? "Un compte pro chez Finom, un compte perso chez BoursoBank : chaque établissement verse sa prime à l’ouverture."
-          : "Un compte professionnel en ligne chez Finom, qui verse sa prime à l’ouverture."}
-      </p>
-      <div className={`pa-duo${duo ? "x2" : ""}`}>
+      <p className="pa-t">{titreFin(c)}</p>
+      <div className={cx("pa-duo", duo && "x2")}>
         <Cartes c={c} place="fin" />
       </div>
-      <PetiteLigne mode={c.mode} date={c.dateIso} offres={c.offres} />
+      <PetiteLigne offres={c.offres} />
     </aside>
   );
 }
@@ -256,8 +234,8 @@ export function BarreParrainage({ maintenant }: { maintenant: Date }) {
     m === null
       ? "Ouvrir un compte en ligne"
       : duo
-        ? `Jusqu’à ${euros(m)} pour vous`
-        : `${euros(m)} pour vous`;
+        ? `Jusqu’à ${euros(m)} offerts`
+        : `${euros(m)} offerts`;
   return (
     <>
       <FeuillePage2027 cle="partenaires" />
@@ -268,7 +246,7 @@ export function BarreParrainage({ maintenant }: { maintenant: Date }) {
         aria-label="Masquer l’offre de parrainage"
       />
       <div
-        className={`pa-barre${duo ? "duo" : ""}`}
+        className={cx("pa-barre", duo && "duo")}
         role="complementary"
         aria-label={ARIA_PUB}
         data-nosnippet
@@ -278,10 +256,10 @@ export function BarreParrainage({ maintenant }: { maintenant: Date }) {
           <b>{texte}</b>
         </div>
         <a
-          className={`pa-btn ${classeEvenementPartenaire(duo ? "les-deux" : "finom", "barre")}`.trimEnd()}
+          className={cx("pa-btn", classeEvenementPartenaire(duo ? "les-deux" : "finom", "barre"))}
           href="#offres-parrainage"
         >
-          Voir
+          Voir les offres de parrainage
         </a>
         <label className="pa-x" htmlFor="pa-ferme" title="Masquer">
           <span aria-hidden="true">✕</span>
