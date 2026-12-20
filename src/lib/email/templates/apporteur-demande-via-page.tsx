@@ -19,8 +19,6 @@
 
 import { Text } from "@react-email/components";
 
-import { decryptPii } from "@/lib/pii-crypto";
-
 import { salutation } from "../salutation";
 import { EmailLayout, emailStyles } from "./_layout";
 import type { Locale } from "../../../../prisma/generated/client";
@@ -33,12 +31,6 @@ interface Payload {
   demandeId?: string;
   rappelSouhaite?: boolean;
   entreprise?: string;
-  siret?: string;
-  contactNom?: string;
-  contactTelephone?: string;
-  contactEmail?: string;
-  ville?: string;
-  message?: string;
   /** « 15/12 » ; absent = pas d'avenant. */
   fenetreFin?: string;
   /**
@@ -74,8 +66,8 @@ interface Payload {
  * ordinaire de l'article 3.5, « pas une pénalité ».
  */
 const COPY_DEMANDE_VIA_PAGE_GARDE = {
-  intro: (entreprise: string, ville: string, quand: string) =>
-    `${entreprise || "Une entreprise"}${ville ? ` (${ville})` : ""} a écrit à Axion-IA.com depuis votre page${quand ? `, le ${quand}` : ""}.`,
+  intro: (entreprise: string, quand: string) =>
+    `${entreprise || "Une entreprise"} a écrit à Axion-IA.com depuis votre page${quand ? `, le ${quand}` : ""}.`,
   rappelOui: "Cette entreprise a accepté d'être rappelée.",
   rappelNon: "Cette entreprise n'a pas demandé à être rappelée par téléphone.",
   offre: () =>
@@ -86,16 +78,6 @@ const COPY_DEMANDE_VIA_PAGE_GARDE = {
   repriseOccupee:
     "Cette entreprise n'est pas disponible pour vous. Cela n'a aucune conséquence pour vous et ne touche pas vos autres entreprises.",
 } as const;
-
-/** Chiffré (`enc:v1:`) ou, pour une charge d'avant, en clair : jamais d'erreur au rendu. */
-function lire(v: unknown): string {
-  if (typeof v !== "string") return "";
-  try {
-    return decryptPii(v) ?? "";
-  } catch {
-    return "";
-  }
-}
 
 /** Jamais d'heure dans le texte : « aujourd'hui à 14 h 05 » devient « aujourd'hui » ; « lundi 14 décembre à 12 h 30 », « le lundi 14 décembre ». */
 function jourSansHeure(fin: string): string {
@@ -121,15 +103,8 @@ export const COPY_DEMANDE_VIA_PAGE = {
           ? COPY_DEMANDE_VIA_PAGE_FENETRE.phrase(rappelFin)
           : "Axion-IA.com lui répond et la rappelle."
       } Cette information ne vous demande rien.`,
-    titreDemande: "Sa demande",
-    entreprise: (e: string, siret: string) =>
-      `Entreprise : ${e}${siret ? ` (SIRET ${siret})` : ""}`,
-    contact: (v: string) => `Contact : ${v}`,
-    telephone: (v: string) => `Téléphone : ${v}`,
-    email: (v: string) => `E-mail : ${v}`,
-    ville: (v: string) => `Ville : ${v}`,
+    espace: "Ses coordonnées sont dans votre espace.",
     rappel: "Souhaite, si possible, être rappelé par vous : oui",
-    message: (v: string) => `Message : « ${v} »`,
     avecAvenant: (fin: string) =>
       `Si vous joignez cette entreprise, vous pouvez la déclarer depuis votre espace jusqu'au ${fin} : une visio fixée pendant ce délai et tenue après votre déclaration comptera alors pour vous.`,
     sansAvenant:
@@ -137,7 +112,6 @@ export const COPY_DEMANDE_VIA_PAGE = {
     bouton: "Déclarer cette entreprise (facultatif)",
     libre:
       "Vous êtes libre d'y donner suite. Axion-IA.com rappelle l'entreprise. L'offre, les prix et les délais se discutent avec Axion-IA.com.",
-    fins: "Ces coordonnées vous sont transmises pour les seules fins de votre contrat (article 7.7) ; elles sont à effacer à la fin de celui-ci.",
   },
   sans: {
     intro: (quand: string) =>
@@ -190,17 +164,9 @@ export function ApporteurDemandeViaPageEmail({ locale, payload }: Props) {
   }
 
   const entreprise = txt(p.entreprise);
-  const siret = txt(p.siret, 40);
   const garde = txt(p.gardeJusqu, 80);
   const repris = p.repriseGarde === true && !garde;
-  // Sous l'offre de priorité (garde ou reprise), aucune coordonnée n'est rendue, même présente dans une charge
-  // ancienne : elles ne viennent qu'après l'acceptation.
   const sousOffre = Boolean(garde) || repris;
-  const contact = sousOffre ? "" : txt(lire(p.contactNom));
-  const telephone = sousOffre ? "" : txt(lire(p.contactTelephone), 40);
-  const email = sousOffre ? "" : txt(lire(p.contactEmail));
-  const ville = txt(p.ville);
-  const message = sousOffre ? "" : txt(lire(p.message), 2000);
   const fin = txt(p.fenetreFin, 20);
   const rappelFin = txt(p.fenetreRappelFin, 80);
   const href = txt(p.lienEspace, 600);
@@ -222,19 +188,13 @@ export function ApporteurDemandeViaPageEmail({ locale, payload }: Props) {
     >
       <Text style={para}>
         {garde || repris
-          ? `${salut} ${COPY_DEMANDE_VIA_PAGE_GARDE.intro(entreprise, ville, quand)}`
+          ? `${salut} ${COPY_DEMANDE_VIA_PAGE_GARDE.intro(entreprise, quand)}`
           : `${salut} ${c.avec.intro(entreprise, quand, rappelFin)}`}
       </Text>
       {sousOffre ? null : (
         <>
-          <Text style={{ ...para, fontWeight: 600 }}>{c.avec.titreDemande}</Text>
-          {entreprise ? <Text style={para}>{c.avec.entreprise(entreprise, siret)}</Text> : null}
-          {contact ? <Text style={para}>{c.avec.contact(contact)}</Text> : null}
-          {telephone ? <Text style={para}>{c.avec.telephone(telephone)}</Text> : null}
-          {email ? <Text style={para}>{c.avec.email(email)}</Text> : null}
-          {ville ? <Text style={para}>{c.avec.ville(ville)}</Text> : null}
+          <Text style={para}>{c.avec.espace}</Text>
           {p.rappelSouhaite === true ? <Text style={para}>{c.avec.rappel}</Text> : null}
-          {message ? <Text style={para}>{c.avec.message(message)}</Text> : null}
         </>
       )}
       {garde ? (
@@ -254,7 +214,6 @@ export function ApporteurDemandeViaPageEmail({ locale, payload }: Props) {
       {sousOffre ? null : (
         <>
           <Text style={para}>{c.avec.libre}</Text>
-          <Text style={para}>{c.avec.fins}</Text>
         </>
       )}
     </EmailLayout>

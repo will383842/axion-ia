@@ -89,7 +89,7 @@ describe("FAQ v2 (GAB-8)", () => {
       "commun",
     ]);
     expect(contenu.faq.filter((q) => q.origine !== "client")[6]!.answer).toBe(
-      "Avec le bouton « Écrire à Camille » de cette page, en quelques lignes et sans engagement. Votre message est enregistré au nom de Camille, et Axion-IA.com organise la suite avec vous.",
+      "Écrivez à Camille depuis cette page : votre message arrive aussi chez Axion-IA.com, qui vous répond.",
     );
   });
 
@@ -145,7 +145,7 @@ describe("FAQ v2 (GAB-8)", () => {
     const joindre = ficheDepuisMembre(membre(CAMILLE_V2)).contenu.faq.find(
       (q) => q.id === "faq-joindre",
     )!;
-    expect(joindre.answer).toContain("« Écrire à Camille »");
+    expect(joindre.answer).toContain("Écrivez à Camille depuis cette page");
     expect(joindre.answer).not.toMatch(/réservez|Écrivez à Axion-IA\.com/);
   });
 

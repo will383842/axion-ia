@@ -423,7 +423,7 @@ export function faqV2(
   faq.push({
     id: "faq-joindre",
     question: `Comment joindre ${prenom} ?`,
-    answer: `Avec le bouton « Écrire à ${prenom} » de cette page, en quelques lignes et sans engagement. Votre message est enregistré au nom de ${prenom}, et Axion-IA.com organise la suite avec vous.`,
+    answer: `Écrivez à ${prenom} depuis cette page : votre message arrive aussi chez Axion-IA.com, qui vous répond.`,
     origine: "commun",
   });
   return faq;
@@ -664,9 +664,7 @@ export function ficheDepuisMembre(m: MembrePublic, options: OptionsFiche = {}): 
     appelFinal: {
       titre: "Parlons de votre projet",
       texte:
-        modele.actions.length > 0 && !modele.actions.some((a) => a.href === "/appel")
-          ? "Décrivez votre besoin : l'équipe Axion-IA.com vous répond et organise la suite avec vous."
-          : `Réservez un appel pour voir ensemble ce que l'IA peut faire concrètement dans votre entreprise.`,
+        "Décrivez votre besoin : l'équipe Axion-IA.com vous répond et organise la suite avec vous.",
       bouton: "Réserver un appel",
       boutonSecondaire: "Nous écrire",
       ...(modele.actions.length > 0 ? { actions: modele.actions } : {}),

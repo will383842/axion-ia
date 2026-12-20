@@ -79,18 +79,15 @@ describe("page d'un collaborateur : l'entreprise n'écrit qu'à lui", () => {
       const { container } = render(
         <ProfilCollaborateur fiche={publique} contenu={contenu} contactPage={contactPage} />,
       );
-      // Page de contact éteinte : le bouton mène au formulaire du site, rattaché à la page de la personne
-      // (jamais à une page qui répondrait 404) ; allumée : aucun lien direct.
-      const attendu = contactPage
-        ? `/equipe/${publique.slug}/contact`
-        : `/contact?depuis=equipe-${publique.slug}`;
-      expect(hrefs(container).filter((h) => DIRECT.test(h) && h !== attendu)).toEqual([]);
+      expect(hrefs(container).filter((h) => DIRECT.test(h))).toEqual([]);
       expect(container.textContent).not.toContain("Réserver un appel");
       expect(container.textContent).not.toContain("Écrire à Axion-IA.com");
+      expect(container.textContent).not.toMatch(/visio|réservez un appel/i);
       const boutons = container.querySelectorAll('a[data-cta$="-contact"]');
-      expect(boutons.length).toBeGreaterThan(0);
+      // Page de contact éteinte : aucun bouton (jamais de repli vers Axion-IA.com) ; allumée : la page de la personne.
+      expect(boutons.length > 0).toBe(contactPage);
       for (const b of Array.from(boutons)) {
-        expect(b.getAttribute("href")).toBe(attendu);
+        expect(b.getAttribute("href")).toBe(`/equipe/${publique.slug}/contact`);
       }
       expect(container.querySelector('a[data-cta$="-appel"]')).toBeNull();
     });

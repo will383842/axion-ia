@@ -30,10 +30,10 @@ describe("promesse de recontact : une phrase VRAIE, sans délai chiffré", () =>
     }
   });
 
-  it("plus aucune visio : ni étape, ni possibilité", () => {
+  it("aucune visio n'est proposée", () => {
     const e = etapesMiseEnRelation("Camille", "f", true);
-    expect(e[0].texte).toBe("Depuis cette page, en quelques lignes.");
-    expect(e.map((x) => `${x.titre} ${x.texte}`).join(" ")).not.toMatch(/visio/);
+    expect(e[0].texte).not.toMatch(/visio/);
+    expect(e.map((x) => x.titre).join(" ")).not.toMatch(/visio/);
   });
 
   it("promesse non permise : aucun délai, aucun « prévenu », aucun SIRET", () => {

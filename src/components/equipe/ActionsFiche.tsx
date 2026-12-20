@@ -41,13 +41,12 @@ export function ActionsFiche({
   const classes = classeBouton ? `${anneau} ${classeBouton}` : anneau;
   const { actions, bouton, boutonSecondaire } = contenu.appelFinal;
   const suivi = (suffixe: string) => `equipe-${fiche.slug}-${emplacement}-${suffixe}`;
-  if (contenu.v2 && !fiche.estDirigeantPrincipal) {
+  if ((contenu.v2 || fiche.categorie === "apporteur") && !fiche.estDirigeantPrincipal) {
     // Collaborateur du réseau (fiche v2) : l'entreprise n'écrit qu'à lui. Un seul bouton, vers le formulaire de sa page
     // (qui alimente aussi Axion-IA.com en coulisses) ; ni réservation de visio, ni lien vers `/contact` ou `/appel`.
-    const cible = contact ?? {
-      href: `/equipe/${fiche.slug}/contact`,
-      libelle: `Écrire à ${fiche.nom}`,
-    };
+    // Page de contact éteinte (`contact` absent) : aucun bouton, jamais un repli vers Axion-IA.com.
+    if (!contact) return null;
+    const cible = contact;
     if (v4) {
       const photo = contact?.photo && fiche.photo?.src;
       return (

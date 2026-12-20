@@ -453,6 +453,8 @@ describe("chargeUtilePlan365", () => {
     expect(c.inputPayload.primaryKeyword).toBe(s.question);
     expect(c.inputPayload.allowKeywordIntent).toBe(false);
     expect(c.inputPayload.plan365.id).toBe("C007");
+    expect(c.inputPayload.plan365.typeDuTitre).toBe(1);
+    expect(c.inputPayload.plan365.modele).toBe("guide");
     expect(c.targetSearchIntent).toBe("commercial_investigation");
     expect(chargeUtilePlan365(sujet(1, "2026-12-01")).targetSearchIntent).toBe("informational");
     expect(

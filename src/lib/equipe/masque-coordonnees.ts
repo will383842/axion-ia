@@ -2,7 +2,9 @@
  * Masque UNIQUE des coordonnées du client d'une demande : l'espace de la personne et l'export (art. 15) l'appellent tous les
  * deux, pour qu'aucun des deux ne dérive. Module pur, sans base ni horloge : l'heure de lecture est un paramètre obligatoire, jamais lue ici.
  *
- *  · régime vide (ligne ancienne) : jamais masqué, parcours habituel ;
+ *  · TOUT régime : masqué dès que `repriseAt` est posé (Axion-IA.com a repris la main) ou que la demande est `terminee` ;
+ *    les coordonnées ne sont alors que MASQUÉES à l'affichage, jamais effacées en base ;
+ *  · régime vide (ligne ancienne) : visible tant que la demande n'est pas reprise ni terminée ;
  *  · `garde_v3` : masqué tant que l'issue n'est pas `acceptee` ;
  *  · `appel_v4` : visible SEULEMENT si `appelPrisAt` est posé, `repriseAt` vide, ET (`appelContactId` posé OU `maintenant`
  *    strictement avant `appelJusquAt`). Exactement à l'heure = échu ; heure limite absente sans contact = masqué ;
@@ -19,6 +21,8 @@ export interface PreuveAppel {
   repriseAt?: Date | null;
   appelJusquAt?: Date | null;
   appelContactId?: string | null;
+  /** La demande est terminée (fin du suivi) : masque aussi, quel que soit le régime. */
+  terminee?: boolean;
 }
 
 export function coordonneesMasquees(
@@ -27,6 +31,7 @@ export function coordonneesMasquees(
   appel: PreuveAppel,
   maintenant: Date,
 ): boolean {
+  if (appel.repriseAt || appel.terminee === true) return true;
   if (regime === null || regime === undefined || regime === "") return false;
   if (regime === REGIME_OFFRE_LECTURE) return issue !== ISSUE_OFFRE_ACCEPTEE_LECTURE;
   if (regime === REGIME_APPEL_LECTURE) {

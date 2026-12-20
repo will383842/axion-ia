@@ -19,7 +19,7 @@ const PASTILLES_JOURNEE: ReadonlyArray<{ moment: string; texte: string }> = [
   { moment: "Matin", texte: "Audit de vos tâches" },
   { moment: "Après-midi", texte: "Formation de vos équipes" },
   { moment: "Soir", texte: "Priorités classées avec le dirigeant" },
-  { moment: "Ensuite", texte: "Un rapport chiffré" },
+  { moment: "Ensuite", texte: "Rapport chiffré, en heures et en euros" },
 ];
 
 /** Attestation remise à chaque personne formée. */

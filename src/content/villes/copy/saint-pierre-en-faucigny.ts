@@ -57,7 +57,7 @@ export const SAINT_PIERRE_EN_FAUCIGNY_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA pour une TPE à Saint-Pierre-en-Faucigny ?",
-      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}, adapté aux TPE et PME de Saint-Pierre-en-Faucigny. Diagnostic complet des opportunités IA dans votre activité (industrie, BTP, agriculture, commerce), ROI chiffré sous 5 jours ouvrés.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}, adapté aux TPE et PME de Saint-Pierre-en-Faucigny. Diagnostic complet des opportunités IA dans votre activité (industrie, BTP, agriculture, commerce), ROI chiffré.",
     },
     {
       q: "Accompagnez-vous les artisans BTP à Saint-Pierre-en-Faucigny ?",

@@ -30,8 +30,8 @@ export const GUIPRY_MESSAC_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Guipry-Messac : diagnostic adapté aux TPE artisans, PME agricoles et agroalimentaires, commerçants du sud rennais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
-      en: "Audit IA à Guipry-Messac : diagnostic adapté aux TPE artisans, PME agricoles et agroalimentaires, commerçants du sud rennais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
+      fr: "Audit IA à Guipry-Messac : diagnostic adapté aux TPE artisans, PME agricoles et agroalimentaires, commerçants du sud rennais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA à Guipry-Messac : diagnostic adapté aux TPE artisans, PME agricoles et agroalimentaires, commerçants du sud rennais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site à Guipry-Messac : formations adaptées aux exploitants agricoles, TPE artisans BTP et commerçants de bourg. Ateliers pratiques, équipes autonomes en outils IA métier.",

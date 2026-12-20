@@ -9,6 +9,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
 import { preload } from "react-dom";
+import { BlocBrasDroit } from "@/components/pages-2027/socle/BlocBrasDroit";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { CarteFrance } from "@/components/equipe/CarteFrance";
@@ -23,7 +24,6 @@ import { SpriteAccueil } from "./visuels/Sprite";
 
 const PRIX = resoudre("{{PRIX}}");
 const SEUIL = resoudre("{{SEUIL}}");
-const DELAI = resoudre("{{DELAI}}");
 const CHEMIN_APPEL_FR = `/fr${CHEMIN_APPEL}`;
 const DATE_LONGUE = new Intl.DateTimeFormat("fr-FR", {
   day: "numeric",
@@ -288,6 +288,7 @@ export async function CorpsAccueil2027() {
           </ul>
         </div>
       </section>
+      <BlocBrasDroit />
       <section className="band peche" id="journee" aria-labelledby="t-journee">
         <div className="in">
           <div className="tete">
@@ -363,7 +364,7 @@ export async function CorpsAccueil2027() {
                 />
               </div>
               <h3>Vos priorités</h3>
-              <p>Le rapport chiffré suit sous {DELAI}&nbsp;jours ouvrés.</p>
+              <p>Un rapport chiffré, en heures et en euros.</p>
             </article>
           </div>
           <div className="remb-b rembourse">
@@ -522,20 +523,6 @@ export async function CorpsAccueil2027() {
                 <b>vous aide à être en règle</b>
               </div>
             </article>
-          </div>
-          <div className="bras-c" id="bras-droit">
-            <p className="h3" id="t-bras">
-              Le Bras droit IA, votre assistant <em className="acc">intelligent</em>
-            </p>
-            <p>
-              Mis à votre disposition dès que vous êtes client, il vous fait gagner des heures
-              chaque semaine. <b>Plus de productivité, plus de rentabilité.</b>
-            </p>
-            <ul className="bc-ex">
-              <li>Une base à votre disposition</li>
-              <li>De nouveaux outils s’ajoutent au fil du temps</li>
-              <li>Un outil qui évolue avec vous</li>
-            </ul>
           </div>
           <div className="bloc-prix">
             <p className="st">

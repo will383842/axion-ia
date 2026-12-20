@@ -27,6 +27,19 @@ describe("ProfilProvisoire : bloc Axion-IA.com", () => {
     expect(bloc?.compareDocumentPosition(bouton as Node)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
+  it("page de contact éteinte : aucun bouton ni lien vers la sous-page (404)", () => {
+    const { container } = render(
+      <ProfilProvisoire
+        slug="zoe-lyon"
+        prenom="Zoé"
+        initiales="Z"
+        gabarit={gabarit}
+        contactPage={false}
+      />,
+    );
+    expect(container.querySelector('a[href*="/equipe/zoe-lyon/contact"]')).toBeNull();
+  });
+
   it("ne porte aucune donnée de personne, aucun prix, aucun mot interdit", () => {
     const { container } = render(<BlocAxionProvisoire />);
     const t = container.textContent ?? "";

@@ -7,11 +7,7 @@ import { NOMBRE_VILLES_PHARES, nomsRegions, villesPhares } from "@/lib/equipe/vi
 import { AvantApres, PorteEntree, Rassurance } from "../BlocsTransformation";
 import { MetiersCollaborateur } from "../MetiersCollaborateur";
 import { CitationsTerrain } from "../CitationsTerrain";
-import {
-  CONDITION_GARANTIE,
-  DELAI_RAPPORT_JOURS_OUVRES,
-  GARANTIE_PHRASE,
-} from "@/content/journee-ia-commun";
+import { CONDITION_GARANTIE, GARANTIE_PHRASE } from "@/content/journee-ia-commun";
 import { WILLIAMS_JOURNEE_IA, WILLIAMS_SERVICES } from "@/content/equipe/williams";
 import { getVille } from "@/content/villes";
 import { hasVilleCopy, isVilleIndexable } from "@/content/villes/core";
@@ -344,11 +340,10 @@ describe("Journée IA de Williams — contenu réel", () => {
     expect(container.textContent).toContain(CONDITION_GARANTIE);
   });
 
-  it("le délai du rapport vient de la constante, jamais tapé en dur", () => {
+  it("le rapport est annoncé sans délai (décision du dirigeant, 20/12/2026)", () => {
     const { container } = rendreJournee();
-    expect(container.textContent).toContain(
-      `Rapport complet sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés après la journée.`,
-    );
+    expect(container.textContent).toContain("Rapport complet, remis après la journée.");
+    expect(container.textContent).not.toMatch(/jours ouvrés/);
   });
 
   it("l'étiquette de moment est une pastille de la carte (maquette v4), sans classe mocha", () => {

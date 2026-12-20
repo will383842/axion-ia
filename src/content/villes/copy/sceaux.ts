@@ -32,8 +32,8 @@ export const SCEAUX_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit sur place 4h à Sceaux pour TPE et PME des Hauts-de-Seine — diagnostic des processus de cabinet (juridique, comptable, conseil), facturation, gestion clients et CRM. À partir de {{price:audit-flash|flat}}, livrable sous 5 jours.",
-      en: "Audit sur place 4h à Sceaux pour TPE et PME des Hauts-de-Seine — diagnostic des processus de cabinet (juridique, comptable, conseil), facturation, gestion clients et CRM. À partir de {{price:audit-flash|flat}}, livrable sous 5 jours.",
+      fr: "Audit sur place 4h à Sceaux pour TPE et PME des Hauts-de-Seine — diagnostic des processus de cabinet (juridique, comptable, conseil), facturation, gestion clients et CRM. À partir de {{price:audit-flash|flat}}.",
+      en: "Audit sur place 4h à Sceaux pour TPE et PME des Hauts-de-Seine — diagnostic des processus de cabinet (juridique, comptable, conseil), facturation, gestion clients et CRM. À partir de {{price:audit-flash|flat}}.",
     },
     interventions: {
       fr: "Intervention sur site à Sceaux pour automatiser un goulot précis (relecture documents juridiques, génération de devis cabinet, suivi mandats). Tarif public {{price:intervention-4h|flat}}, ville desservie par le RER B.",
@@ -232,7 +232,7 @@ export const SCEAUX_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une intervention sur site à Sceaux ?",
-      a: "Williams intervient à Sceaux sous 5 jours ouvrés après validation du devis. Audit livré sous 5 jours après la visite. Implémentation : 2 à 6 semaines selon périmètre.",
+      a: "Williams intervient à Sceaux sous 5 jours ouvrés après validation du devis. Audit livré après la visite. Implémentation : 2 à 6 semaines selon périmètre.",
     },
     {
       q: "Intervenez-vous dans les communes proches de Sceaux ?",

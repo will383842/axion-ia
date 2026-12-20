@@ -13,7 +13,7 @@ export const MAQUETTE_DIRIGEANTS = {
     "Préparation sur votre poste",
     "Diagnostic IA gratuit de 45 min",
     "Journée de 7 à 8 h",
-    "Livrable écrit sous 7 jours",
+    "Livrable écrit",
   ],
   pastilles: [
     "Sur site, à distance ou mixte",
@@ -42,7 +42,7 @@ export function ficheDirigeants(): FicheTextes {
         numero: "1",
         titre: "Coaching dirigeant",
         texte:
-          "Une journée, parfois deux, rien que pour vous. Vous repartez avec une note de cadrage écrite sous 7 jours.",
+          "Une journée, parfois deux, rien que pour vous. Vous repartez avec une note de cadrage écrite.",
       },
       {
         numero: "2",

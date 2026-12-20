@@ -54,7 +54,7 @@ export const PIGNAN_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous un audit IA pour les viticulteurs AOC Languedoc ?",
-      a: "Oui, audits IA adaptés aux domaines viticoles AOC : optimisation gestion parcelles, automatisation relation client caveau, classification avis, prédiction vendanges. Audit sur place {{price:audit-flash|flat}}, restitution sous 7 jours.",
+      a: "Oui, audits IA adaptés aux domaines viticoles AOC : optimisation gestion parcelles, automatisation relation client caveau, classification avis, prédiction vendanges. Audit sur place {{price:audit-flash|flat}}.",
     },
     {
       q: "Quels services pour les artisans BTP à Pignan ?",

@@ -232,7 +232,7 @@ export const DENAIN_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une intervention à Denain depuis la commande ?",
-      a: "Nous nous déplaçons à Denain sous cinq jours ouvrés, l'Audit sur place est livré en 4 heures sur site, les implémentations courantes (devis, factures, relances) sont déployées en deux à trois semaines.",
+      a: "Nous nous déplaçons à Denain sous cinq jours ouvrés, l'audit sur place donne lieu à un rapport écrit, les implémentations courantes (devis, factures, relances) sont déployées en deux à trois semaines.",
     },
     {
       q: "Intervenez-vous dans les communes proches de Denain ?",
