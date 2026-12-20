@@ -1,0 +1,50 @@
+"use client";
+// use-client: la réussite ou le refus d'un geste de l'avenant s'écrit à côté des boutons, sans quitter la fiche.
+// La zone reste montée quand la fiche se rafraîchit : la phrase ne disparaît pas avec le bouton qu'on vient d'utiliser.
+
+import { createContext, useContext, useState, type ReactNode } from "react";
+
+import {
+  ETAT_GESTE_INITIAL,
+  type EtatGesteAppel,
+} from "@/features/apporteurs-reseau/avenant-page/retour-geste-appel";
+
+const Retour = createContext<(e: EtatGesteAppel) => void>(() => undefined);
+
+export function ZoneGestesAppel({ children }: { children: ReactNode }) {
+  const [etat, poser] = useState<EtatGesteAppel>(ETAT_GESTE_INITIAL);
+  return (
+    <Retour.Provider value={poser}>
+      {children}
+      <p
+        role={etat.etat === "refus" ? "alert" : "status"}
+        className="font-semibold"
+        data-retour-avenant-appel={etat.etat}
+      >
+        {etat.etat === "initial" ? null : etat.message}
+      </p>
+    </Retour.Provider>
+  );
+}
+
+export function FormulaireGesteAppel({
+  action,
+  className,
+  children,
+}: {
+  action: (etat: EtatGesteAppel, fd: FormData) => Promise<EtatGesteAppel>;
+  className?: string;
+  children: ReactNode;
+}) {
+  const poser = useContext(Retour);
+  return (
+    <form
+      className={className}
+      action={async (fd) => {
+        poser(await action(ETAT_GESTE_INITIAL, fd));
+      }}
+    >
+      {children}
+    </form>
+  );
+}

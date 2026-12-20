@@ -73,7 +73,8 @@ async function collab(): Promise<unknown> {
       signeParApporteurAt: new Date(maintenant.getTime() - 20 * JOUR),
       signeParSocieteAt: new Date(maintenant.getTime() - 19 * JOUR),
       signatureApporteur: { version: "2.8", nom: `Test ${court}` },
-      contratSigneSha256: "0".repeat(64),
+      // `sansEmpreinte` : fiche sans contrat archivé, pour voir un refus de proposition à l'écran.
+      contratSigneSha256: a["sansEmpreinte"] === true ? null : "0".repeat(64),
     },
     select: { id: true, versionLien: true },
   });

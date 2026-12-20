@@ -102,6 +102,22 @@ test.describe.serial("@apporteur parcours 30 — avenant de l'option d'appel", (
     await capture(page, "30c-console-acceptee");
   });
 
+  test("(e) proposition refusée : le message s'affiche à côté du bouton", async () => {
+    const sans = creerCollab({ court: "avenant-sans-contrat", sansEmpreinte: true });
+    const page = admin;
+    await page.goto(`/fr/${ADMIN_PREFIX}/apporteurs/${sans.id}?onglet=contrat`, {
+      waitUntil: "networkidle",
+    });
+    const bloc = page.locator("[data-bloc-avenant-appel]");
+    await bloc.getByRole("button", { name: "Proposer l'option d'appel" }).click();
+    const refus = bloc.getByRole("alert").filter({ hasText: "Rien n'a été proposé" });
+    await expect(refus).toBeVisible({ timeout: 30_000 });
+    await expect(refus).not.toContainText(/empreinte/i);
+    await expect(bloc.locator("[data-etat-avenant-appel]")).toHaveText("non proposé");
+    expect(page.url()).not.toContain("Rien");
+    await capture(page, "30e-console-refus");
+  });
+
   test("(d) interrupteur éteint : page de l'espace introuvable, rien de neuf dans la fiche", async ({
     page,
   }) => {

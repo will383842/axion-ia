@@ -137,3 +137,13 @@ describe("BlocAvenantPage : interrupteur éteint = rendu inchangé", () => {
     expect(html).toMatch(/disabled=""[^>]*>Proposer<\/button>/);
   });
 });
+
+describe("BlocAvenantAppel — retour des gestes", () => {
+  it("garde une zone d'annonce pour lecteurs d'écran à côté des boutons", () => {
+    const html = renderToStaticMarkup(
+      <BlocAvenantAppel apporteurId={ID} vue={{ ...base, ligne: null } as never} />,
+    );
+    expect(html).toContain("data-retour-avenant-appel");
+    expect(html).toContain('role="status"');
+  });
+});

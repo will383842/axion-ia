@@ -1,5 +1,5 @@
 // Fiche apporteur : le bloc « Avenant — option d'appel » (`option-appel-v1`). Composant SERVEUR, formulaires
-// HTML sans JavaScript. Rendu SEULEMENT si `equipe.avenant_appel` est allumé (la vue est `null` sinon, et la
+// HTML (le retour de chaque geste s'écrit à côté du bouton). Rendu SEULEMENT si `equipe.avenant_appel` est allumé (la vue est `null` sinon, et la
 // fiche reste comme avant). Les règles sont refaites côté serveur ; ce bloc dit l'état et ce qui bloque.
 //
 // · Proposer : apporteur éligible, aucune ligne active (un « Demandes reçues par votre page » en attente doit
@@ -18,6 +18,7 @@ import {
   MOTIF_FIN_MAX,
   type AvenantAppelConsoleVue,
 } from "@/features/apporteurs-reseau/avenant-page/proposition-appel";
+import { FormulaireGesteAppel, ZoneGestesAppel } from "./FormulaireGesteAppel";
 
 const BOUTON =
   "border-border-strong bg-paper text-fg inline-flex min-h-11 items-center rounded-full border px-5 text-sm font-semibold disabled:cursor-not-allowed disabled:text-fg-muted";
@@ -107,57 +108,59 @@ export function BlocAvenantAppel({
       {!ligneActive && vue.v1Active === "accepte" ? (
         <p className="text-fg-soft">{MESSAGES_AVENANT_APPEL.v1Accepte}</p>
       ) : null}
-      <div className="flex flex-wrap gap-3">
-        {!ligneActive ? (
-          <form action={proposerAvenantAppelAction}>
+      <ZoneGestesAppel>
+        <div className="flex flex-wrap gap-3">
+          {!ligneActive ? (
+            <FormulaireGesteAppel action={proposerAvenantAppelAction}>
+              <input type="hidden" name="apporteurId" value={apporteurId} />
+              <button type="submit" className={BOUTON} disabled={!peutProposer}>
+                Proposer l&apos;option d&apos;appel
+              </button>
+            </FormulaireGesteAppel>
+          ) : null}
+          {l?.statut === "propose" ? (
+            <FormulaireGesteAppel action={retirerPropositionAvenantAppelAction}>
+              <input type="hidden" name="apporteurId" value={apporteurId} />
+              <button type="submit" className={BOUTON}>
+                Retirer la proposition
+              </button>
+            </FormulaireGesteAppel>
+          ) : null}
+          {alerte === "echec" || alerte === "absente" ? (
+            <FormulaireGesteAppel action={renvoyerConfirmationAvenantAppelAction}>
+              <input type="hidden" name="apporteurId" value={apporteurId} />
+              <button type="submit" className={BOUTON}>
+                Renvoyer la confirmation
+              </button>
+            </FormulaireGesteAppel>
+          ) : null}
+        </div>
+        {l?.statut === "accepte" ? (
+          <FormulaireGesteAppel action={enregistrerFinAvenantAppelAction} className="grid gap-2">
             <input type="hidden" name="apporteurId" value={apporteurId} />
-            <button type="submit" className={BOUTON} disabled={!peutProposer}>
-              Proposer l&apos;option d&apos;appel
-            </button>
-          </form>
+            <input type="hidden" name="initiative" value="apporteur" />
+            <p className="font-semibold">
+              Enregistrer la fin demandée par l&apos;apporteur (article 15.4)
+            </p>
+            <p className="text-fg-soft">Effet immédiat.</p>
+            <label className="grid gap-1">
+              <span>Motif</span>
+              <textarea
+                name="motif"
+                required
+                maxLength={MOTIF_FIN_MAX}
+                rows={2}
+                className="border-border rounded-lg border p-2"
+              />
+            </label>
+            <div>
+              <button type="submit" className={BOUTON}>
+                Enregistrer la fin demandée
+              </button>
+            </div>
+          </FormulaireGesteAppel>
         ) : null}
-        {l?.statut === "propose" ? (
-          <form action={retirerPropositionAvenantAppelAction}>
-            <input type="hidden" name="apporteurId" value={apporteurId} />
-            <button type="submit" className={BOUTON}>
-              Retirer la proposition
-            </button>
-          </form>
-        ) : null}
-        {alerte === "echec" || alerte === "absente" ? (
-          <form action={renvoyerConfirmationAvenantAppelAction}>
-            <input type="hidden" name="apporteurId" value={apporteurId} />
-            <button type="submit" className={BOUTON}>
-              Renvoyer la confirmation
-            </button>
-          </form>
-        ) : null}
-      </div>
-      {l?.statut === "accepte" ? (
-        <form action={enregistrerFinAvenantAppelAction} className="grid gap-2">
-          <input type="hidden" name="apporteurId" value={apporteurId} />
-          <input type="hidden" name="initiative" value="apporteur" />
-          <p className="font-semibold">
-            Enregistrer la fin demandée par l&apos;apporteur (article 15.4)
-          </p>
-          <p className="text-fg-soft">Effet immédiat.</p>
-          <label className="grid gap-1">
-            <span>Motif</span>
-            <textarea
-              name="motif"
-              required
-              maxLength={MOTIF_FIN_MAX}
-              rows={2}
-              className="border-border rounded-lg border p-2"
-            />
-          </label>
-          <div>
-            <button type="submit" className={BOUTON}>
-              Enregistrer la fin demandée
-            </button>
-          </div>
-        </form>
-      ) : null}
+      </ZoneGestesAppel>
     </div>
   );
 }
