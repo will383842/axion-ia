@@ -13,7 +13,7 @@ import {
   ZONE_WILLIAMS,
 } from "@/content/equipe/williams-v10b";
 import { BlocAvis } from "@/components/reviews/BlocAvis";
-import { HAUTEUR_CARTE, LARGEUR_CARTE, projeter } from "@/lib/equipe/geo";
+import { HAUTEUR_CARTE, LARGEUR_CARTE } from "@/lib/equipe/geo";
 import { ActionsFiche } from "./ActionsFiche";
 import { Rassurance } from "./BlocsTransformation";
 import { BarreContact } from "./BarreContact";
@@ -34,9 +34,6 @@ import { FOND_FRANCE_PATH } from "./fond-france";
 import { SPRITE_FICHE_SVG } from "./sprite-fiche";
 import { iconeDe } from "./visuels/icones";
 import { SectionFiche } from "./visuels/SectionFiche";
-
-/** Grenoble (siège) sur la carte de France : seule ville montrée. */
-const GRENOBLE = projeter(45.1885, 5.7245);
 
 function Souligne({ mot }: { mot: string }) {
   return (
@@ -264,15 +261,9 @@ export function FicheWilliams({ fiche, contenu }: { fiche: FichePublique; conten
             aria-labelledby="carte-w-titre carte-w-desc"
           >
             <title id="carte-w-titre">Là où nous intervenons</title>
-            <desc id="carte-w-desc">
-              Partout en France. Le siège d’Axion-IA.com est à Grenoble.
-            </desc>
+            <desc id="carte-w-desc">Partout en France.</desc>
             <path d={FOND_FRANCE_PATH} className="fz" />
-            {GRENOBLE ? <circle cx={GRENOBLE.x} cy={GRENOBLE.y} r="16" className="fp" /> : null}
           </svg>
-          <span className="pl" aria-hidden="true">
-            Siège · Grenoble
-          </span>
           <span className="zn" aria-hidden="true">
             France
           </span>

@@ -86,9 +86,9 @@ describe("page fondateur — sans aucun contenu fourni", () => {
     expect(texteDe(rendre())).not.toMatch(/à fournir|provisoire/i);
   });
 
-  it("héros : tuiles « Siège » et « CEO », tampon ; bandeau de mots ; trois grandes cartes de repères", () => {
+  it("héros : tuiles « Partout en France » et « CEO », tampon ; bandeau de mots ; trois grandes cartes de repères", () => {
     const c = rendre();
-    expect(c.querySelector(".tl.t1")?.textContent).toContain("Siège · Grenoble");
+    expect(c.querySelector(".tl.t1")?.textContent).toContain("Partout en France");
     expect(c.querySelector(".tl.t2")?.textContent).toContain("CEO");
     expect(c.querySelector("svg.stamp")).not.toBeNull();
     const mots = Array.from(c.querySelectorAll(".rub li:not(.d)")).map((l) => l.textContent);
@@ -184,11 +184,8 @@ describe("page fondateur — garde lexicale (texte visible)", () => {
     expect(sansRegleRemboursement(texte)).not.toMatch(motif);
   });
 
-  it("Grenoble : seulement comme siège", () => {
-    const mentions = texte.match(/.{0,20}grenoble.{0,20}/gi) ?? [];
-    expect(mentions.length).toBeGreaterThan(0);
-    for (const m of mentions)
-      expect(m).toMatch(/Siège\s*(:|·|à|est à)?\s*Grenoble|siège d.Axion-IA.com est à Grenoble/i);
+  it("Grenoble : aucune mention dans le texte visible (siège non nommé)", () => {
+    expect(texte).not.toMatch(/grenoble/i);
   });
 
   it("jamais « Axion-IA » sans « .com » dans le texte visible", () => {

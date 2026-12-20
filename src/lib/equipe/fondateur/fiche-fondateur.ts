@@ -105,7 +105,6 @@ export function ficheFondateurPourGabarit({
     identite: [
       { terme: "Rôle", valeur: ROLE, icone: "fonction" },
       { terme: "Mission", valeur: "Dirige l’équipe d’Axion-IA.com", icone: "entreprise" },
-      { terme: "Siège", valeur: "Grenoble", icone: "lieu" },
       { terme: "Interventions", valeur: "Partout en France", icone: "zone" },
       { terme: "Pour qui", valeur: "TPE, PME, dirigeants de tous métiers", icone: "cible" },
     ],

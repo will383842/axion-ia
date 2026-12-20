@@ -4,11 +4,9 @@ import { MENTION_NOUVEL_ARRIVANT } from "@/lib/equipe/nouvel-arrivant";
 import { libellePastille, segmenterReponse, titreFiche } from "@/lib/equipe/reponse-courte";
 import { PastilleCategorie } from "./PastilleCategorie";
 import { PortraitCollaborateur } from "./PortraitCollaborateur";
-import { HAUTEUR_CARTE, LARGEUR_CARTE, projeter } from "@/lib/equipe/geo";
+import { HAUTEUR_CARTE, LARGEUR_CARTE } from "@/lib/equipe/geo";
 import { FOND_FRANCE_PATH } from "./fond-france";
 
-/** Siège d'Axion-IA.com (Grenoble) sur la carte du héros de la page du fondateur. */
-const SIEGE = projeter(45.1885, 5.7245);
 import { aUnContour, villesDuDepartement } from "./CarteDepartement";
 import { CONTOURS_DEPARTEMENTS } from "./contours-departements";
 import { Link } from "@/i18n/navigation";
@@ -234,14 +232,8 @@ export function HeroCollaborateur({
                     focusable="false"
                   >
                     <path d={FOND_FRANCE_PATH} className="fs" />
-                    {SIEGE ? (
-                      <>
-                        <circle cx={SIEGE.x} cy={SIEGE.y} r="60" className="ft" />
-                        <circle cx={SIEGE.x} cy={SIEGE.y} r="24" className="fi" />
-                      </>
-                    ) : null}
                   </svg>
-                  <span>Siège · Grenoble</span>
+                  <span>Partout en France</span>
                 </div>
                 <div className="tl t2">
                   <b>CEO</b>
