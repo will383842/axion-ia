@@ -4,11 +4,31 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
-const base = vi.hoisted(() => ({ findMany: vi.fn() }));
-vi.mock("@/lib/prisma", () => ({ prisma: { teamMember: { findMany: base.findMany } } }));
+const base = vi.hoisted(() => ({ findMany: vi.fn(), reglages: vi.fn() }));
+vi.mock("@/lib/prisma", () => ({
+  prisma: { teamMember: { findMany: base.findMany }, siteSetting: { findMany: base.reglages } },
+}));
 
 import { SITE_URL } from "@/lib/seo";
 import { GET } from "../route";
+import { viderCacheInterrupteursEquipe } from "@/server/equipe/interrupteurs";
+
+// Lecture simulée de l'interrupteur `equipe.logo_photo` (éteint par défaut).
+const logoPhoto = (actif: boolean) => {
+  viderCacheInterrupteursEquipe();
+  base.reglages.mockResolvedValue(
+    actif
+      ? [
+          {
+            key: "equipe.logo_photo",
+            value: { actif: true, depuis: "2026-12-07T10:00:00.000Z" },
+            updatedAt: null,
+            updatedByAdminId: null,
+          },
+        ]
+      : [],
+  );
+};
 
 const J = "1a2b3c4d" + "e".repeat(24);
 const MAJ = new Date("2026-12-01T10:00:00Z");
@@ -58,10 +78,20 @@ const nonIndexable = {
 
 beforeEach(() => {
   base.findMany.mockReset();
+  logoPhoto(false);
   delete process.env["DATABASE_URL"];
 });
 
 describe("GET /sitemaps/images-equipe.xml", () => {
+  it("interrupteur logo ALLUMÉ : l'<image:loc> porte l'adresse avec logo (-l2)", async () => {
+    logoPhoto(true);
+    base.findMany.mockResolvedValue([indexable]);
+    const xml = await (await GET()).text();
+    expect(xml).toContain(
+      `<image:loc>${SITE_URL}/equipe/photo/camille-lyon-collaboratrice-axion-ia-1a2b3c4d-l2-1024.webp</image:loc>`,
+    );
+  });
+
   it("1 fiche indexable : l'URL de la page et son <image:loc> exact (adresse 1024 WebP)", async () => {
     base.findMany.mockResolvedValue([indexable]);
     const r = await GET();
@@ -75,8 +105,9 @@ describe("GET /sitemaps/images-equipe.xml", () => {
     expect(xml).toContain(`<loc>${SITE_URL}/fr/equipe/camille-lyon</loc>`);
     expect(xml).toContain("<lastmod>2026-12-01T10:00:00.000Z</lastmod>");
     expect(xml).toContain(
-      `<image:loc>${SITE_URL}/equipe/photo/camille-lyon-collaboratrice-axion-ia-1a2b3c4d-l2-1024.webp</image:loc>`,
+      `<image:loc>${SITE_URL}/equipe/photo/camille-lyon-collaboratrice-axion-ia-1a2b3c4d-1024.webp</image:loc>`,
     );
+    expect(xml).not.toContain("-l2-");
     expect(xml).toContain(`<image:loc>${SITE_URL}/equipe/photo/`);
   });
 
