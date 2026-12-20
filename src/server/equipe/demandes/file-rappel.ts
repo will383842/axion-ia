@@ -86,8 +86,6 @@ function motifAxion(l: LigneRappel, e: EntreeCarte): string {
   if (l.regime === "appel_v4") {
     if (l.repriseMotif === "occupee_a_reception")
       return "Entreprise déjà suivie : demande rendue à l'équipe";
-    if (l.repriseMotif === "autre_declaration")
-      return "Entreprise réservée par un autre apporteur : demande rendue à l'équipe";
     if (l.appelPrisAt) return "Appel pas fait";
     return e.emailNonRemis ? `E-mail à ${e.prenom} non remis` : "Appel non pris";
   }
@@ -172,6 +170,8 @@ export function construireCarte(e: EntreeCarte, maintenant: Date): CarteRappel {
         const i = LIBELLES_ISSUE[l.issue as IssueDemande] ?? l.issue;
         etiquette = `Terminé · ${i}`;
       } else if (s.motifFin === "relances_finies") etiquette = "Terminé · relances finies";
+      else if (s.motifFin === "autre_apporteur")
+        etiquette = "Terminé · entreprise réservée par un autre apporteur";
       else {
         const m =
           (LIBELLES_MOTIF_ARRET as Record<string, string>)[l.relancesMotif ?? ""] ??

@@ -588,7 +588,13 @@ describe("avec le VRAI écrivain de l'équipe (ouvrir puis clore l'examen)", () 
     expect((await ouvrirExamen(d, deps(admin), (x) => x)).ok).toBe(true);
     expect(phrases(await vue(a))).toHaveLength(1);
     expect(
-      (await cloreExamen({ ...d, decision: "ne_pas_retenir" }, deps(admin), (x) => x)).ok,
+      (
+        await cloreExamen(
+          { ...d, decision: "ne_pas_retenir", faits: "Des faits d'essai suffisamment décrits." },
+          deps(admin),
+          (x) => x,
+        )
+      ).ok,
     ).toBe(true);
     expect((await etatExamenPresentations(prisma, [p])).nonRetenues.has(p)).toBe(true);
     expect(phrases(await vue(a))).toEqual([]);

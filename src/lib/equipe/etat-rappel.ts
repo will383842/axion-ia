@@ -94,7 +94,7 @@ export interface EtatRappel {
   minutesOuvreesTourAxion: number | null;
   rappelePar: "personne" | "axion" | null;
   sousEtat: "j2_prevue" | "j2_envoyee" | "j7_envoyee" | null;
-  motifFin: "visio" | "issue" | "relances_finies" | "arret" | null;
+  motifFin: "visio" | "issue" | "relances_finies" | "arret" | "autre_apporteur" | null;
 }
 
 const ARRETS = ["archivee", "opposition", "repondu_ailleurs"];
@@ -113,6 +113,13 @@ function vide(): Omit<EtatRappel, "phase" | "rang"> {
 
 function motifDeFin(l: LigneRappel): EtatRappel["motifFin"] {
   if (l.issue !== "en_cours") return "issue";
+  // Régime appel : demande close parce qu'un AUTRE apporteur a réservé l'entreprise (`cloture-autre-declaration.ts`).
+  // Terminée : aucune prise en charge par l'équipe, aucune relance du client.
+  if (
+    l.appelEtat === "close_autre" ||
+    (l.regime === "appel_v4" && l.repriseMotif === "autre_declaration")
+  )
+    return "autre_apporteur";
   if (l.calendlyEventId || l.relancesMotif === "visio") return "visio";
   if (l.relancesMotif && ARRETS.includes(l.relancesMotif)) return "arret";
   if (l.relance2At && (l.rappelAxionAt || l.rappelPersonneAt)) return "relances_finies";

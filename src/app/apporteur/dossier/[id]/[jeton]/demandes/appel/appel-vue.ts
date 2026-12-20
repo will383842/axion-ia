@@ -115,6 +115,16 @@ function fermee(etat: EtatAppel, test: boolean, extra: Partial<VueAppel> = {}): 
   };
 }
 
+/**
+ * Coordonnées montrées : sans accord du client pour être rappelé (faux ou inconnu), le numéro n'entre pas dans la vue,
+ * quel que soit l'état de la carte (prise, essai, contact noté).
+ */
+function coordonneesSelonAccord(appel: AppelEspace): VueAppel["coordonnees"] {
+  const c = appel.coordonnees ?? null;
+  if (!c || appel.rappelSouhaite === true) return c;
+  return { ...c, telephone: null };
+}
+
 function href(tel: string | null): string | null {
   if (!tel) return null;
   const net = tel.replace(/[^\d+]/g, "");
@@ -171,7 +181,7 @@ export function vueCarteAppel(appel: AppelEspace, maintenant: Date, peutAgir: bo
       return fermee(etatBase, test, {
         actif: true,
         principal: peutAgir ? "contact" : null,
-        coordonnees: appel.coordonnees ?? null,
+        coordonnees: coordonneesSelonAccord(appel),
         lien: {
           appeler: peutAgir && accord ? href(tel) : null,
           ecrire: peutAgir && !accord ? hrefEcrire(courriel) : null,
@@ -208,7 +218,8 @@ export function vueCarteAppel(appel: AppelEspace, maintenant: Date, peutAgir: bo
           ? "fiche_a_completer"
           : "a_trancher";
       return fermee("contact", test, {
-        coordonnees: appel.coordonnees ?? null,
+        coordonnees: coordonneesSelonAccord(appel),
+        sansTelephone: appel.rappelSouhaite !== true,
         contact: {
           suite,
           faitLe: jjmm(c.faitAt),

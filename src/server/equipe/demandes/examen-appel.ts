@@ -126,6 +126,8 @@ export interface TxExamen {
   };
   /** Les faits du courrier sont gardés (chiffrés) dans la transaction de clôture : un rejeu sait quoi envoyer. */
   teamMemberEvent?: { create(a: { data: Record<string, unknown> }): Promise<unknown> };
+  /** La fiche existe-t-elle encore ? Une page retirée laisse la demande ; la trace ne s'y rattache alors pas. */
+  teamMember?: { findUnique(a: Record<string, unknown>): Promise<{ id: string } | null> };
   presentationEntreprise: {
     findUnique(a: Record<string, unknown>): Promise<{ recueAt: Date } | null>;
     updateMany(a: Record<string, unknown>): Promise<{ count: number }>;
@@ -769,9 +771,14 @@ export async function cloreExamen(
       // Les faits à communiquer sont gardés ICI, dans la même transaction : un rejeu ne dépend d'aucune mémoire.
       if (faits !== null) {
         if (!tx.teamMemberEvent) throw new Error("[examen-appel] trace du courrier impossible");
+        // Fiche retirée depuis la demande (la demande n'a pas de clé étrangère vers la fiche, la trace si) : la trace
+        // est gardée sans rattachement plutôt que de faire échouer la clôture.
+        const fiche = tx.teamMember
+          ? await tx.teamMember.findUnique({ where: { id: dem.memberId }, select: { id: true } })
+          : { id: dem.memberId };
         await tx.teamMemberEvent.create({
           data: {
-            memberId: dem.memberId,
+            memberId: fiche ? dem.memberId : null,
             action: ACTION_COURRIER_EXAMEN,
             actor: a.s.userId,
             details: {
