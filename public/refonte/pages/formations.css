@@ -1173,7 +1173,7 @@
   line-height: 1.4;
 }
 .p27 .fm-big small {
-  font-size: 0.35em;
+  font-size: max(1rem, 0.35em);
 }
 @media (max-width: 599px) {
   .p27 .fm-dd {
