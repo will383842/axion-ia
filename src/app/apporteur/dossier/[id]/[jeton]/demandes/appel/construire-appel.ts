@@ -28,6 +28,8 @@ export interface EntreeAppel {
   appelProlongations: number | null;
   appelContactId: string | null;
   repriseAt: Date | null;
+  /** Demande terminée (calculée par la lecture avec `etatRappel`) : aucune coordonnée n'est rendue. */
+  terminee?: boolean;
   /** Demande d'essai : aucun client réel. */
   test: boolean;
   /** Coordonnées déjà lues (le masque est ré-appliqué ici : jamais de confiance à l'appelant). */
@@ -194,6 +196,7 @@ function visibles(e: EntreeAppel, maintenant: Date): CoordonneesAppel | null {
       repriseAt: e.repriseAt,
       appelJusquAt: e.appelJusquAt,
       appelContactId: e.appelContactId,
+      terminee: e.terminee === true,
     },
     maintenant,
   );

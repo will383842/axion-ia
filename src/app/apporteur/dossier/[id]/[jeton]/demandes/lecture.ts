@@ -5,6 +5,7 @@
  */
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
+import { demandeTerminee } from "@/lib/equipe/demande-terminee";
 import type { MotifReprise } from "@/lib/equipe/etat-rappel";
 import {
   coordonneesMasquees,
@@ -412,19 +413,24 @@ export async function lireDemandesPourEspace(
     const avecCoordonnees = l.informe === "avec_coordonnees";
     const s = avecCoordonnees ? parSubmission.get(l.submissionId) : undefined;
     const d = (s?.details ?? {}) as Record<string, unknown>;
+    // Demande terminée : même calcul que la carte (`etatRappel`). Le masque est posé ICI, côté serveur : la page ne reçoit rien.
+    const terminee = demandeTerminee(l, maintenant);
+    const preuve = {
+      appelPrisAt: l.appelPrisAt,
+      appelJusquAt: l.appelJusquAt,
+      appelContactId: l.appelContactId,
+    };
     const masque = coordonneesMasquees(
       l.regime,
       l.rappelPersonneIssue,
-      {
-        appelPrisAt: l.appelPrisAt,
-        repriseAt: l.repriseAt,
-        appelJusquAt: l.appelJusquAt,
-        appelContactId: l.appelContactId,
-      },
+      { ...preuve, repriseAt: l.repriseAt, terminee },
       maintenant,
     );
+    // Le nom de l'entreprise reste après une reprise ou la fin de la demande : seul le régime de l'offre le retient.
+    const nomMasque = coordonneesMasquees(l.regime, l.rappelPersonneIssue, preuve, maintenant);
+    const reprise = l.repriseAt !== null || terminee;
     const brut = {
-      entreprise: masque || !s ? null : chaine(s.companyName),
+      entreprise: nomMasque || !s ? null : chaine(s.companyName),
       contactNom: masque || !s ? null : chaine(decryptPii(s.contactName)),
       telephone: masque || !s?.contactPhone ? null : chaine(decryptPii(s.contactPhone)),
       email: masque || !s ? null : chaine(decryptPii(s.contactEmail)),
@@ -440,6 +446,7 @@ export async function lireDemandesPourEspace(
         appelProlongations: l.appelProlongations,
         appelContactId: l.appelContactId,
         repriseAt: l.repriseAt,
+        terminee,
         test: essaisAppel.has(l.submissionId),
         coordonnees: {
           entreprise: brut.entreprise,
@@ -463,7 +470,8 @@ export async function lireDemandesPourEspace(
     );
     // Les champs à plat suivent EXACTEMENT la carte : quand elle ne montre pas les coordonnées, eux non plus.
     if (appel && !appel.coordonnees) {
-      brut.entreprise = brut.contactNom = brut.telephone = brut.email = null;
+      if (!reprise) brut.entreprise = null;
+      brut.contactNom = brut.telephone = brut.email = null;
       brut.ville = brut.message = null;
     }
     return {
