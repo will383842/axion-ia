@@ -1,0 +1,57 @@
+/**
+ * Éléments PARTAGÉS par le hub « Ce que l'IA fait pour vous » et ses cas (une seule source pour les 4 pages) :
+ * prix et règle lus du code, micro-ligne d'appel, mention de production (A12), dates.
+ * Aucun montant n'est tapé ici : le prix vient de `pricing.ts`, le seuil de `journee-ia-commun.ts`.
+ */
+import Link from "next/link";
+
+import { REGLE_REMBOURSEMENT, SEUIL_REMBOURSEMENT_EUR } from "@/content/journee-ia-commun";
+import { JOURNEE_IA_TIER, formatAmount, formatTierPrice } from "@/content/pricing";
+
+/** Prix de la Journée IA, formaté par `pricing.ts`. */
+export const PRIX_HT: string = formatTierPrice(JOURNEE_IA_TIER, "fr");
+
+/** « 10 000 € » (mise en forme de `formatAmount`) ; la phrase y ajoute « HT ». */
+const SEUIL = formatAmount(SEUIL_REMBOURSEMENT_EUR, "fr", { compact: true });
+
+/** La règle courte, mot pour mot (grille 9,5). */
+export const REGLE_COURTE = `Au moins ${SEUIL}\u00a0HT de gains identifiés par an. Sinon, la journée est remboursée intégralement.`;
+
+/** La condition de présence, lue à la source. */
+export const CONDITION: string = REGLE_REMBOURSEMENT.condition;
+
+/** Micro-ligne sous le bouton principal (A13). */
+export const MICRO_APPEL = "Un échange, en visio ou par téléphone, gratuit et sans engagement.";
+
+/** Dates de la fiche (`dateModified` = date visible). */
+export const DATE_PUBLICATION_ISO = "2026-12-17";
+export const DATE_MAJ_ISO = "2026-12-19";
+export const DATE_MAJ_LISIBLE = "19 décembre 2026";
+
+/** Racine de l'adresse de la famille. */
+export const CHEMIN_HUB = "/ce-que-l-ia-fait";
+export const URL_SITE = "https://axion-ia.com";
+
+/**
+ * Mention de production (A12) : UNE source de texte pour les 4 pages. `v` choisit les classes de la feuille de la page
+ * (`cu` : cas, `hb` : page d'ensemble).
+ */
+export function MentionProduction({ v }: { v: "cu" | "hb" }) {
+  return (
+    <footer className={`${v}-src`} aria-label="Sources et statut">
+      <div className={v === "cu" ? "cu-in" : "in"}>
+        <p>
+          Rédigé par l’équipe <span className="cu-nw">Axion-IA.com</span> avec l’aide d’une IA, sous
+          la responsabilité de Williams Jullin, fondateur.{" "}
+          <Link href="/fr/equipe/williams" prefetch={false}>
+            Qui est derrière
+          </Link>
+        </p>
+        <p>
+          Mis à jour le <time dateTime={DATE_MAJ_ISO}>{DATE_MAJ_LISIBLE}</time>. Exemple type, sur
+          données fictives : pas encore d’essai chez un client.
+        </p>
+      </div>
+    </footer>
+  );
+}

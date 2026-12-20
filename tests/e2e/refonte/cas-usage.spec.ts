@@ -1,0 +1,119 @@
+import { test, expect } from "@playwright/test";
+
+import { activerApercu, axeSansErreur, eteindreApercu, verifierLiensDuMain } from "./outils";
+
+// CI : chaque page vérifie axe et tous les liens de <main> ; 30 s ne suffisent pas sur un runner chargé.
+test.describe.configure({ timeout: 90_000 });
+
+/**
+ * « Ce que l'IA fait pour vous » (page d'ensemble) et ses trois cas pilotes, v2027 : aperçu admin (cookie d'aperçu, projet
+ * `chromium` seulement : cookie `Secure`). Les deux clés (`cas-usage-hub`, `cas-usage`) sont à « ancienne » : sans
+ * aperçu, la route répond 404 et aucune trace de la refonte n'est servie. Aucun formulaire dans ces pages.
+ * Largeurs : 390 et 1440 (maquettes), plus 768.
+ */
+const PAGES = [
+  {
+    cle: "cas-usage-hub",
+    feuille: "cas-usage-hub.css",
+    chemin: "/fr/ce-que-l-ia-fait",
+    h1: "Ce que l’IA fait pour vous, et ce que vous y gagnez",
+  },
+  {
+    cle: "cas-usage",
+    feuille: "cas-usage-tableau.css",
+    chemin: "/fr/ce-que-l-ia-fait/tableaux-de-bord-sans-excel",
+    h1: "Vos chiffres à jour, sans recopier Excel",
+  },
+  {
+    cle: "cas-usage",
+    feuille: "cas-usage-emails.css",
+    chemin: "/fr/ce-que-l-ia-fait/trier-les-e-mails",
+    h1: "Vos e-mails triés par l’IA, vos réponses préparées",
+  },
+  {
+    cle: "cas-usage",
+    feuille: "cas-usage-veille.css",
+    chemin: "/fr/ce-que-l-ia-fait/veille-appels-d-offres",
+    h1: "Votre veille d’appels d’offres faite par l’IA, les bons marchés repérés à temps",
+  },
+] as const;
+
+const TAILLES = [
+  { nom: "390", width: 390, height: 844 },
+  { nom: "768", width: 768, height: 1024 },
+  { nom: "1440", width: 1440, height: 900 },
+] as const;
+
+for (const p of PAGES) {
+  test.describe(`${p.chemin} v2027, aperçu éteint`, () => {
+    test("route fermée : 404, aucun marqueur ni feuille de la refonte", async ({ page }) => {
+      const r = await page.goto(p.chemin);
+      expect(r?.status()).toBe(404);
+      const html = await page.content();
+      expect(html).not.toContain('data-refonte="2027"');
+      expect(html).not.toContain(p.feuille);
+    });
+  });
+
+  test.describe(`${p.chemin} v2027, aperçu allumé`, () => {
+    test.skip(({ browserName }) => browserName !== "chromium", "cookie d'aperçu Secure : chromium");
+
+    for (const t of TAILLES) {
+      test(`${t.nom} : H1, noindex, 0 erreur console, axe, pas de débordement, liens en 200`, async ({
+        page,
+      }) => {
+        const erreurs: string[] = [];
+        page.on("pageerror", (e) => erreurs.push(e.message));
+        page.on("console", (m) => {
+          if (m.type() === "error" && !/favicon|Failed to load resource/.test(m.text()))
+            erreurs.push(m.text());
+        });
+
+        await activerApercu(page);
+        await page.setViewportSize({ width: t.width, height: t.height });
+        const r = await page.goto(p.chemin);
+        expect(r?.ok()).toBe(true);
+
+        await expect(page.locator(`[data-refonte="2027"][data-page="${p.cle}"]`)).toHaveCount(1);
+        await expect(page.locator("h1")).toHaveCount(1);
+        await expect(page.locator("h1")).toHaveText(p.h1);
+        await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+        await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+          "href",
+          new RegExp(`${p.chemin}$`),
+        );
+
+        const deborde = await page.evaluate(
+          () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+        );
+        expect(deborde).toBe(false);
+
+        const feuille = await page.evaluate(
+          (f) =>
+            [...document.styleSheets].some(
+              (s) => (s.href ?? "").includes(f) && s.cssRules.length > 0,
+            ),
+          p.feuille,
+        );
+        expect(feuille).toBe(true);
+
+        await axeSansErreur(page);
+
+        if (t.nom === "390") {
+          await verifierLiensDuMain(page);
+        }
+        expect(erreurs).toEqual([]);
+      });
+    }
+
+    test("aucun JavaScript client propre à la page : aucune balise <script src> de la refonte", async ({
+      page,
+    }) => {
+      await activerApercu(page);
+      await page.goto(p.chemin);
+      const html = await page.content();
+      expect(html).not.toMatch(/<script[^>]+src="[^"]*\/refonte\//);
+      await eteindreApercu(page);
+    });
+  });
+}
