@@ -104,7 +104,14 @@ function blocs(markdown: string): React.ReactNode[] {
   for (const brut of markdown.split(/\n{2,}/)) {
     const b = brut.trim();
     if (!b || b === "---") continue;
-    if (b.startsWith("## ")) {
+    if (b.startsWith("# ")) {
+      // Titre de premier niveau (« # Avenant n° … ») : un titre, jamais un dièse imprimé (mise en page seulement).
+      out.push(
+        <Text key={n++} style={s.titre}>
+          {b.slice(2).trim()}
+        </Text>,
+      );
+    } else if (b.startsWith("## ")) {
       out.push(
         <Text key={n++} style={s.titre}>
           {b.slice(3).trim()}
@@ -179,6 +186,15 @@ function Certificat({
         Empreinte SHA-256 du texte de la version {versionCible} du contrat acceptée :
       </Text>
       <Text style={[s.p, s.gras]}>{preuve.texteContratSha256}</Text>
+      {preuve.contratRempliSha256 ? (
+        <>
+          <Text style={s.p}>
+            Empreinte SHA-256 du contrat {versionCible} rempli au nom de l&apos;Apporteur (texte
+            joint) :
+          </Text>
+          <Text style={[s.p, s.gras]}>{preuve.contratRempliSha256}</Text>
+        </>
+      ) : null}
       <View style={s.certif}>
         <Text style={s.gras}>Acceptation de l&apos;Apporteur</Text>
         <Text style={s.p}>
@@ -188,16 +204,31 @@ function Certificat({
           Adresse IP (empreinte) : {preuve.ipHash ?? "non relevée"} · Navigateur :{" "}
           {preuve.navigateur ?? "non relevé"}
         </Text>
-        <Text style={[s.p, { marginTop: 5 }]}>
-          Cases cochées de l&apos;article 7 ({preuve.cases.length} case
-          {preuve.cases.length > 1 ? "s" : ""} cochée
-          {preuve.cases.length > 1 ? "s" : ""}) :
-        </Text>
-        {preuve.cases.map((c) => (
-          <Text key={c} style={s.petit}>
-            · {libelle(c)}
-          </Text>
-        ))}
+        {preuve.casesDetail ? (
+          // Avenant n° 2 : chaque case de l'article 5, son libellé exact et sa valeur.
+          <>
+            <Text style={[s.p, { marginTop: 5 }]}>Cases de l&apos;article 5 :</Text>
+            {preuve.casesDetail.map((c) => (
+              <Text key={c.cle} style={s.petit}>
+                · [{c.cochee ? "cochée" : "non cochée"}
+                {c.obligatoire ? "" : ", facultative"}] {c.libelle}
+              </Text>
+            ))}
+          </>
+        ) : (
+          <>
+            <Text style={[s.p, { marginTop: 5 }]}>
+              Cases cochées de l&apos;article 7 ({preuve.cases.length} case
+              {preuve.cases.length > 1 ? "s" : ""} cochée
+              {preuve.cases.length > 1 ? "s" : ""}) :
+            </Text>
+            {preuve.cases.map((c) => (
+              <Text key={c} style={s.petit}>
+                · {libelle(c)}
+              </Text>
+            ))}
+          </>
+        )}
       </View>
     </View>
   );
@@ -223,6 +254,11 @@ async function enBuffer(doc: React.ReactElement<React.ComponentProps<typeof Docu
 export async function rendreContratAvenantPdf(e: {
   texte: string;
   version: string;
+  /**
+   * Avenant n° 2 : `texte` est le contrat REMPLI au nom de l'apporteur ; ceci est l'empreinte du MODÈLE dont il vient.
+   * Le pied porte alors les deux empreintes, nommées. Absent : le pied d'avant.
+   */
+  empreinteModele?: string;
 }): Promise<Buffer> {
   const sha = empreinte(e.texte);
   return enBuffer(
@@ -234,10 +270,17 @@ export async function rendreContratAvenantPdf(e: {
       <Page size="A4" style={s.page} wrap>
         {blocs(pourPdf(e.texte))}
         <View style={s.pied} fixed>
-          <Text>
-            Contrat d&apos;apporteur d&apos;affaires, version {e.version} · empreinte SHA-256 :{" "}
-            {sha.slice(0, 16)}…
-          </Text>
+          {e.empreinteModele ? (
+            <Text>
+              Contrat d&apos;apporteur d&apos;affaires, version {e.version} · empreinte du modèle :{" "}
+              {e.empreinteModele.slice(0, 16)}… · empreinte du contrat rempli : {sha.slice(0, 16)}…
+            </Text>
+          ) : (
+            <Text>
+              Contrat d&apos;apporteur d&apos;affaires, version {e.version} · empreinte SHA-256 :{" "}
+              {sha.slice(0, 16)}…
+            </Text>
+          )}
           <Text render={({ pageNumber, totalPages }) => `${pageNumber} / ${totalPages}`} />
         </View>
       </Page>
