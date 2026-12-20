@@ -14,9 +14,10 @@ export interface CompteursMenu {
 export const COMPTEURS_MENU_VIDES: CompteursMenu = { aRelire: 0, campagnesEnCours: 0 };
 
 /**
- * LA définition de « à relire » : les jobs écrits en attente de relecture (`needs_review`),
- * ceux que le calendrier montre en « à relire ». Utilisée par la pastille du menu et par l'écran « À relire ».
+ * LA définition de « à relire » : les jobs `needs_review` dont la relecture est encore `pending`
+ * (un article approuvé reste `needs_review` jusqu'au passage du worker : il ne doit plus être compté).
+ * Utilisée par la pastille du menu et par l'écran « À relire ».
  */
 export function filtreARelire(): Prisma.ContentGenJobWhereInput {
-  return { status: "needs_review" };
+  return { status: "needs_review", reviewQueue: { is: { status: "pending" } } };
 }

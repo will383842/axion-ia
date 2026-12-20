@@ -6,8 +6,8 @@ import Link from "next/link";
 import { SubmitButton } from "@/components/admin/content-gen/SubmitButton";
 import { CLASSE_FAMILLE, LIBELLE_FAMILLE } from "../famille";
 import { cleFiche, lienFiche } from "../liens";
-import { approuverDepuisConsole } from "./actions";
-import type { MessageRelire } from "./message";
+import { approuverDepuisConsole, demanderModifsDepuisConsole } from "./actions";
+import { CONSIGNE_MAX, CONSIGNE_MIN, type MessageRelire } from "./message";
 import { LIBELLE_NIVEAU, ecritIlYa, niveauNote, type FicheARelire } from "./donnees";
 
 export const CLASSE_NIVEAU = {
@@ -73,11 +73,39 @@ export function Liste({
   return (
     <ul className="cc-liste cc-relire-liste">
       {fiches.map((f) => (
-        <li key={f.reviewId} className="cc-ligne">
+        <li key={f.jobId} className="cc-ligne">
           <Note note={f.note} seuil={seuil} />
           <div>
             <h3>{f.titre}</h3>
             <Meta fiche={f} seuil={seuil} maintenant={maintenant} />
+            {peutEcrire && f.reviewId ? (
+              <details className="cc-relire-modifs">
+                <summary>Demander des modifications</summary>
+                <form action={demanderModifsDepuisConsole}>
+                  <input type="hidden" name="id" value={f.reviewId} />
+                  <label htmlFor={`consigne-${f.reviewId}`} className="cc-sr">
+                    Consigne de modification pour « {f.titre} »
+                  </label>
+                  <textarea
+                    id={`consigne-${f.reviewId}`}
+                    name="consigne"
+                    required
+                    minLength={CONSIGNE_MIN}
+                    maxLength={CONSIGNE_MAX}
+                    rows={3}
+                    placeholder="Ce qu'il faut corriger (obligatoire)"
+                    className="cc-relire-motif"
+                  />
+                  <SubmitButton
+                    className="cc-btn cc-btn-s cc-sm cc-relire-btn"
+                    pendingLabel="Envoi…"
+                    ariaLabel={`Demander des modifications sur « ${f.titre} »`}
+                  >
+                    Envoyer la demande
+                  </SubmitButton>
+                </form>
+              </details>
+            ) : null}
           </div>
           <div className="cc-act">
             <Link
@@ -86,7 +114,7 @@ export function Liste({
             >
               Lire<span className="cc-sr"> « {f.titre} »</span>
             </Link>
-            {peutEcrire ? (
+            {peutEcrire && f.reviewId ? (
               <form action={approuverDepuisConsole}>
                 <input type="hidden" name="id" value={f.reviewId} />
                 {f.empreinte ? (

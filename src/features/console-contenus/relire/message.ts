@@ -4,6 +4,10 @@ export const COOKIE_MESSAGE = "cc-relire-message";
 
 export const MESSAGE_ROLE_LECTURE = "Votre rôle permet de lire cette page, pas d'y décider.";
 
+/** Limites de la consigne : 10 caractères au moins (`requestEdits`), 5000 au plus (schéma de `review.ts`). */
+export const CONSIGNE_MIN = 10;
+export const CONSIGNE_MAX = 5000;
+
 export interface MessageRelire {
   readonly ok: boolean;
   readonly message: string;

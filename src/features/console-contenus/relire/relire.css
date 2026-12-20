@@ -51,3 +51,19 @@
     flex-wrap: wrap;
   }
 }
+.cc-app .cc-relire-modifs {
+  margin-top: 8px;
+}
+.cc-app .cc-relire-modifs summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 700;
+}
+.cc-app .cc-relire-modifs textarea.cc-relire-motif {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+}

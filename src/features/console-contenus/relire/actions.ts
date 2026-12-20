@@ -10,21 +10,29 @@
 // ⚠️ "use server" : seuls des exports `async` sont permis ici. Les constantes sont dans `message.ts`.
 
 import { cookies } from "next/headers";
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
 import { prefixeAdminAttendu } from "@/lib/prefixe-admin";
-import { EXPIRATION_IMMEDIATE } from "@/server/cache/expiration-immediate";
-import { approveReview, rejectReview } from "@/server/actions/content-gen/review";
+import { approveReview, rejectReview, requestEdits } from "@/server/actions/content-gen/review";
 import { peutEcrire } from "@/server/auth/habilitations";
-import { ETIQUETTE_COMPTEURS } from "../compteurs";
+import { SUCCES_DEMANDE_ENVOYEE } from "@/server/content-gen/quality/demande-humaine";
+import { rafraichirCompteurs } from "../contrat-serveur";
 import { lienConsole } from "../liens";
-import { COOKIE_MESSAGE, MESSAGE_ROLE_LECTURE, type MessageRelire } from "./message";
+import {
+  CONSIGNE_MAX,
+  CONSIGNE_MIN,
+  COOKIE_MESSAGE,
+  MESSAGE_ROLE_LECTURE,
+  type MessageRelire,
+} from "./message";
 
 function texte(formData: FormData, nom: string): string {
   const v = formData.get(nom);
   return typeof v === "string" ? v : "";
 }
 
+// Le cookie ne s'efface pas au rendu (un Server Component n'écrit pas les cookies) : il expire en
+// 20 s, et chaque action le REMPLACE (jamais deux messages empilés).
 async function poserMessage(m: MessageRelire): Promise<void> {
   const jar = await cookies();
   jar.set(COOKIE_MESSAGE, JSON.stringify(m), {
@@ -38,7 +46,7 @@ async function poserMessage(m: MessageRelire): Promise<void> {
 function rafraichir(): void {
   const prefixe = prefixeAdminAttendu();
   if (prefixe) revalidatePath(lienConsole(prefixe, "relire"));
-  revalidateTag(ETIQUETTE_COMPTEURS, EXPIRATION_IMMEDIATE);
+  rafraichirCompteurs();
 }
 
 async function roleEcrit(): Promise<boolean> {
@@ -79,5 +87,36 @@ export async function ecarterDepuisConsole(formData: FormData): Promise<void> {
   await poserMessage(
     r.ok ? { ok: true, message: r.message ?? "Fiche écartée." } : { ok: false, message: r.message },
   );
+  rafraichir();
+}
+
+/** « Demander des modifications » : consigne obligatoire, contrôlée ici côté serveur. */
+export async function demanderModifsDepuisConsole(formData: FormData): Promise<void> {
+  if (!(await roleEcrit())) {
+    await poserMessage({ ok: false, message: MESSAGE_ROLE_LECTURE });
+    return;
+  }
+  const id = texte(formData, "id");
+  const consigne = texte(formData, "consigne").trim();
+  if (consigne.length < CONSIGNE_MIN || consigne.length > CONSIGNE_MAX) {
+    await poserMessage({
+      ok: false,
+      message: `La consigne doit faire entre ${CONSIGNE_MIN} et ${CONSIGNE_MAX} caractères.`,
+    });
+    return;
+  }
+  let message: MessageRelire;
+  try {
+    const r = await requestEdits(id, consigne);
+    message = r.ok
+      ? { ok: true, message: SUCCES_DEMANDE_ENVOYEE }
+      : { ok: false, message: r.message };
+  } catch {
+    message = {
+      ok: false,
+      message: "La demande n'a pas pu être envoyée. Réessayez dans un instant.",
+    };
+  }
+  await poserMessage(message);
   rafraichir();
 }

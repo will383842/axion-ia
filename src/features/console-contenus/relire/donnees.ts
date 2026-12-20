@@ -26,7 +26,8 @@ export function lireFiltre(brut: string | string[] | undefined): FiltreRelire {
 }
 
 export interface FicheARelire {
-  readonly reviewId: string;
+  /** `null` = aucune relecture `pending` : « Lire » seulement, aucune décision possible. */
+  readonly reviewId: string | null;
   readonly jobId: string;
   readonly titre: string;
   readonly famille: Famille;
@@ -40,30 +41,25 @@ export interface FicheARelire {
 
 export interface LigneBrute {
   readonly id: string;
-  readonly jobId: string;
   readonly createdAt: Date;
-  readonly job: {
-    readonly contentType: string;
-    readonly anchorVilleSlug: string | null;
-    readonly qualityScore: number | null;
-    readonly outputJsonRaw: unknown;
-    readonly campaign: { readonly name: string } | null;
-  };
+  readonly contentType: string;
+  readonly anchorVilleSlug: string | null;
+  readonly qualityScore: number | null;
+  readonly outputJsonRaw: unknown;
+  readonly campaign: { readonly name: string } | null;
+  readonly reviewQueue: { readonly id: string; readonly status: string } | null;
 }
 
 export function ficheDepuisLigne(l: LigneBrute): FicheARelire {
   return {
-    reviewId: l.id,
-    jobId: l.jobId,
-    titre: extractJobTitle(l.job.outputJsonRaw) ?? "Sans titre",
-    famille: familleDe({
-      contentType: l.job.contentType,
-      anchorVilleSlug: l.job.anchorVilleSlug,
-    }),
-    note: l.job.qualityScore,
-    campagne: l.job.campaign?.name ?? null,
+    reviewId: l.reviewQueue?.status === "pending" ? l.reviewQueue.id : null,
+    jobId: l.id,
+    titre: extractJobTitle(l.outputJsonRaw) ?? "Sans titre",
+    famille: familleDe({ contentType: l.contentType, anchorVilleSlug: l.anchorVilleSlug }),
+    note: l.qualityScore,
+    campagne: l.campaign?.name ?? null,
     creeLe: l.createdAt,
-    empreinte: empreinteSortie(l.job.outputJsonRaw),
+    empreinte: empreinteSortie(l.outputJsonRaw),
   };
 }
 

@@ -23,11 +23,14 @@ import { ETIQUETTE_COMPTEURS, filtreARelire } from "../compteurs-donnees";
 import { compterARelire, compterMenu } from "../compteurs";
 import { rafraichirCompteurs } from "../contrat-serveur";
 
-describe("« à relire » : une seule définition (jobs needs_review)", () => {
+describe("« à relire » : une seule définition (needs_review + relecture pending)", () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it("filtreARelire cible les jobs needs_review", () => {
-    expect(filtreARelire()).toEqual({ status: "needs_review" });
+  it("filtreARelire cible les jobs needs_review dont la relecture est pending", () => {
+    expect(filtreARelire()).toEqual({
+      status: "needs_review",
+      reviewQueue: { is: { status: "pending" } },
+    });
   });
 
   it("compterARelire et la pastille utilisent ce filtre", async () => {

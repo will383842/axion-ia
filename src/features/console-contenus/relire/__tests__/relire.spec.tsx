@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("../actions", () => ({
   approuverDepuisConsole: vi.fn(),
   ecarterDepuisConsole: vi.fn(),
+  demanderModifsDepuisConsole: vi.fn(),
 }));
 vi.mock("@/components/admin/content-gen/SubmitButton", () => ({
   SubmitButton: ({ children }: { children: React.ReactNode }) => (
@@ -36,18 +37,15 @@ import { lireMessage } from "../message";
 const MAINTENANT = new Date("2026-12-20T12:00:00Z");
 
 function ligne(id: string, type: string, note: number | null, ville: string | null = null) {
-  const sortie = { title: `Titre ${id}`, bodyHtml: `<p>Corps ${id}</p>` };
   return {
-    id: `r${id}`,
-    jobId: `job${id}`,
+    id: `job${id}`,
     createdAt: new Date("2026-12-20T09:00:00Z"),
-    job: {
-      contentType: type,
-      anchorVilleSlug: ville,
-      qualityScore: note,
-      outputJsonRaw: sortie,
-      campaign: { name: `Camp ${id}` },
-    },
+    contentType: type,
+    anchorVilleSlug: ville,
+    qualityScore: note,
+    outputJsonRaw: { title: `Titre ${id}`, bodyHtml: `<p>Corps ${id}</p>` },
+    campaign: { name: `Camp ${id}` },
+    reviewQueue: { id: `r${id}`, status: "pending" },
   } as LigneBrute;
 }
 
@@ -104,6 +102,31 @@ describe("Liste", () => {
     expect(html).toContain("Camp 1");
   });
 
+  it("sans relecture pending : « Lire » seulement, aucune décision", () => {
+    const sans = ficheDepuisLigne({ ...ligne("9", "pillar_page", 80), reviewQueue: null });
+    const approuvee = ficheDepuisLigne({
+      ...ligne("8", "pillar_page", 80),
+      reviewQueue: { id: "r8", status: "approved" },
+    });
+    for (const f of [sans, approuvee]) {
+      expect(f.reviewId).toBeNull();
+      const html = renderToStaticMarkup(
+        <Liste adminPrefix="px" fiches={[f]} seuil={60} maintenant={MAINTENANT} peutEcrire />,
+      );
+      expect(html).toContain("Lire");
+      expect(html).not.toContain("Approuver");
+      expect(html).not.toContain("Demander des modifications");
+    }
+  });
+
+  it("« Demander des modifications » : consigne obligatoire, masquée sans peutEcrire", () => {
+    const html = rendu(true);
+    expect(html).toContain("Demander des modifications");
+    expect(html).toMatch(/<textarea[^>]*name="consigne"/);
+    expect(html).toContain('minLength="10"');
+    expect(rendu(false)).not.toContain("Demander des modifications");
+  });
+
   it("boutons « Approuver » cachés sans peutEcrire, « Lire » reste", () => {
     const html = rendu(false);
     expect(html).not.toContain("Approuver");
@@ -112,7 +135,7 @@ describe("Liste", () => {
 
   it("l'empreinte envoyée est celle du texte affiché", () => {
     const html = rendu(true);
-    const attendue = empreinteSortie(LIGNES[0]?.job.outputJsonRaw);
+    const attendue = empreinteSortie(LIGNES[0]?.outputJsonRaw);
     expect(attendue).toMatch(/^[0-9a-f]{64}$/);
     expect(html).toContain(`name="empreinteTexte" value="${attendue}"`);
     expect(html).toContain('name="id" value="r1"');
