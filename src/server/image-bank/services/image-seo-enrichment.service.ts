@@ -168,18 +168,29 @@ export class ImageSeoEnrichmentService {
   async enrichAndSave(input: EnrichInput): Promise<void> {
     const enriched = await this.enrich(input);
 
+    // IMG-01 : hors régénération demandée, un alt, une légende ou un titre de page déjà posés
+    // (à la main, ou par l'import) ne sont jamais remplacés ; seuls les champs vides sont remplis.
+    const garder = input.mode !== "regenerate";
+    const actuelle = garder
+      ? await prisma.imageAssetTranslation.findUnique({
+          where: { imageId_languageCode: { imageId: input.imageId, languageCode: input.lang } },
+          select: { alt: true, caption: true, metaTitle: true },
+        })
+      : null;
+    const vide = (v: string | null | undefined): boolean => !v || v.trim() === "";
+
     await prisma.$transaction(async (tx) => {
       await tx.imageAssetTranslation.upsert({
         where: {
           imageId_languageCode: { imageId: input.imageId, languageCode: input.lang },
         },
         update: {
-          alt: enriched.alt,
-          caption: enriched.caption,
+          ...(!actuelle || vide(actuelle.alt) ? { alt: enriched.alt } : {}),
+          ...(!actuelle || vide(actuelle.caption) ? { caption: enriched.caption } : {}),
           description: enriched.description,
           aiSummary: enriched.aiSummary,
           embedTitle: enriched.embedTitle,
-          metaTitle: enriched.metaTitle,
+          ...(!actuelle || vide(actuelle.metaTitle) ? { metaTitle: enriched.metaTitle } : {}),
           metaDescription: enriched.metaDescription,
           ...(enriched.embeddedTextCaption
             ? { embeddedText: enriched.embeddedTextCaption }
