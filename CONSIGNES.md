@@ -34,3 +34,10 @@ tsc, prettier, eslint des fichiers touchés, `vitest related --run`, puis EN ENT
 
 ## Relecture
 Ne modifie pas la PR. Pousse une branche `verdict/<nom>` ne contenant en plus que `VERDICT.md` à la racine : tête relue (sha), BON / BON AVEC RÉSERVES / À CORRIGER, constats classés (fichier:ligne, scénario concret, correctif), tests lancés et résultats réels.
+
+## Avant de pousser : ZÉRO cycle de CI perdu (Will, 20/12 : « c'est trop lent, il faut fixer ça »)
+Chaque rouge en CI coûte environ 1 h 30 (35 min de CI, puis correction, puis relecture). Avant TOUT push :
+1. `git merge origin/main`. S'il y a un conflit, résous-le maintenant : une PR en conflit ne lance AUCUNE CI.
+2. Tu as changé un texte visible ou un titre ? Cherche l'ANCIEN texte dans `tests/`, `src/**/__tests__/` et les instantanés `*.json` (`grep -rn "ancien texte"`), et mets-les à jour. `vitest related` ne voit pas les instantanés JSON.
+3. Tu as changé le comportement d'une page ou d'une route (redirection, 404, bouton affiché ou retiré) ? Cherche dans `tests/e2e` les specs qui visent cette adresse ou ce sélecteur, et joue-les avec Playwright (installation de la base décrite plus haut). Si tu ne peux pas, corrige au moins leurs attentes pour qu'elles suivent la décision. Ne laisse JAMAIS un e2e connu comme contraire au code.
+4. Le rapport liste les specs e2e concernées et dit si elles ont été jouées.
