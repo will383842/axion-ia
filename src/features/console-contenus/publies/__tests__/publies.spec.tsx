@@ -14,12 +14,13 @@ vi.mock("@/lib/prisma", () => ({
     contentGenJob: { findMany: mocks.jobs },
   },
 }));
-vi.mock("@/features/console-contenus/Cadre", () => ({
+vi.mock("@/features/console-contenus/contrat-serveur", () => ({
   Cadre: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 
 import PagePublies from "../../../../app/[locale]/(console-contenus)/[adminPrefix]/contenus/publies/page";
-import { lireFiltre, lirePage, lundiDeParis, lirePublies } from "../lire-publies";
+import { lireFiltre, lirePage, lirePublies } from "../lire-publies";
+import { aujourdhuiParis, debutSemaineLundi } from "../../contrat";
 
 const P = "pfx-essai";
 const ART = (id: string, extra: object = {}) => ({
@@ -58,8 +59,9 @@ describe("lecture des paramètres", () => {
     expect(lireFiltre("ville")).toBe("ville");
   });
   it("lundi de Paris (dimanche soir UTC = déjà lundi à Paris)", () => {
-    expect(lundiDeParis(new Date("2026-12-20T12:00:00Z"))).toBe("2026-12-14");
-    expect(lundiDeParis(new Date("2026-12-20T23:30:00Z"))).toBe("2026-12-21");
+    const lundi = (d: string) => debutSemaineLundi(aujourdhuiParis(new Date(d)));
+    expect(lundi("2026-12-20T12:00:00Z")).toBe("2026-12-14");
+    expect(lundi("2026-12-20T23:30:00Z")).toBe("2026-12-21");
   });
 });
 
@@ -116,5 +118,15 @@ describe("page Publiés", () => {
     mocks.findMany.mockRejectedValue(new Error("stub"));
     const d = await lirePublies("tout", 1, new Date());
     expect(d.lignes).toEqual([]);
+    expect(d.indisponible).toBe(true);
+    await rendre();
+    expect(screen.getByText(/Lecture impossible pour le moment/)).toBeTruthy();
+    expect(screen.queryByText("Articles en ligne")).toBeNull();
+  });
+
+  it("filtre : message quand la fenêtre de 1 000 est pleine", async () => {
+    brancher(Array.from({ length: 1000 }, (_, i) => ART(`x${i}`, { isNews: true })));
+    await rendre({ filtre: "actualite" });
+    expect(screen.getByText("Résultats limités aux 1 000 plus récents.")).toBeTruthy();
   });
 });
