@@ -133,6 +133,9 @@ describe("rendu du corps", () => {
     // chaque choix de l'aperçu est un lien vers l'outil : aucun bouton factice, aucune valeur calculée
     expect(html).toContain('<a href="#simulateur">Moins de 10</a>');
     expect(html).not.toMatch(/data-ch=|aria-pressed=/);
+    // mention sous l'aperçu + écran de fin de la maquette (masqué en CSS)
+    expect(html).toContain("Une estimation : ni étude, ni engagement, ni devis.");
+    expect(html).toContain("Une estimation de vos gains, à confirmer par un audit.");
   });
 
   it("un lien partagé (?r=) ouvre l'outil d'emblée, sans passer par l'aperçu", async () => {

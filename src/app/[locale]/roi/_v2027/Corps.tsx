@@ -173,6 +173,19 @@ export async function CorpsSimulateur2027({
                     ))}
                   </ul>
                 </div>
+                <p className="s-note">{DEMO.note}</p>
+                <div className="s-fin">
+                  <p className="s-q">{DEMO.fin.titre}</p>
+                  <ul className="s-sq">
+                    {DEMO.fin.lignes.map((l) => (
+                      <li key={l}>
+                        {l}
+                        <i />
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="s-note">{DEMO.fin.note}</p>
+                </div>
               </div>
             </div>
           </div>

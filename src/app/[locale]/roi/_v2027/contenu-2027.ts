@@ -95,6 +95,18 @@ export const DEMO = {
   q: typo("Combien de factures émettez-vous par mois ?"),
   aide: "Toutes les factures clients, quel que soit le montant.",
   choix: ["Moins de 10", "10 à 30", "30 à 80", "80 à 200", "Plus de 200", "Je ne sais pas"],
+  /** Mention visible sous l'aperçu : l'estimation n'est ni une étude, ni un engagement, ni un devis. */
+  note: "Une estimation : ni étude, ni engagement, ni devis.",
+  /** Écran de fin de la maquette (masqué tant que le parcours n'est pas terminé, comme dans la maquette). */
+  fin: {
+    titre: "Votre rapport se construit ici",
+    lignes: [
+      "Vos 5 premières tâches",
+      "Temps et argent récupérables",
+      "Feuille de route en trois vagues",
+    ],
+    note: "Une estimation de vos gains, à confirmer par un audit.",
+  },
 } as const;
 
 /** Vignette du rapport (décorative) : des « x », jamais une valeur. */

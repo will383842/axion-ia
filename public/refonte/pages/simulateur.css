@@ -19,7 +19,7 @@
 }
 .p27 .roi27 :where(h1, h2, h3, h4, p, ul, ol, figure) { margin: 0; }
 .p27 .roi27 :where(a) { color: inherit; }
-.p27 .roi27 .ac { fill: var(--ac, #ff5a1f); stroke: none; }
+.p27 .roi27 .ac { fill: var(--ac, var(--color-pep-safran)); stroke: none; }
 .p27 .roi27 .k-pg h1.k-h1,
 .p27 .roi27.k-pg h1.k-h1 {
   font: 800 clamp(2.125rem, 0.9rem + 5.6vw, 4.5rem) / 1 var(--font-sans);
@@ -291,6 +291,8 @@
 .p27 .roi27 .sm-outil:target,
 .p27 .roi27 .sm-outil--ouvert { display: block; }
 .p27 .roi27 .sm-outil:target ~ .s-demo,
+.p27 .roi27 .sm-outil:target ~ .s-note,
+.p27 .roi27 .sm-outil--ouvert ~ .s-note,
 .p27 .roi27 .sm-outil--ouvert ~ .s-demo { display: none; }
 .p27 .roi27 .s-choix a {
   display: flex; align-items: center; justify-content: center; width: 100%; min-height: 56px;
@@ -343,3 +345,5 @@
     .p27 .roi27 .m-pts i:nth-child(5) { animation-range: 87.5% 100%; }
   }
 }
+
+.p27 .roi27 .s-demo + .s-note { margin-top: var(--s-3); color: var(--color-mocha-fg-muted); }

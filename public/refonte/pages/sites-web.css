@@ -379,3 +379,5 @@
 @media(min-width:768px){.p27 .sw-faq .sw-reste{display:block;margin-top:var(--s-4)}}
 .p27[data-page^="sites-web"]{font-size:1rem;line-height:1.5}
 .p27 .sw-fin .liens a,.p27 .sw-renvoi a,.p27 .sw-faq a{text-decoration:underline;text-underline-offset:3px}
+
+.p27 svg .ac { fill: var(--ac, var(--color-pep-safran)); stroke: none; }

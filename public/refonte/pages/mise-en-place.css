@@ -602,3 +602,5 @@
 /* Appel final au téléphone (maquette du 19/12) : écran plein, bouton pleine largeur, liens secondaires repliés */
 @media (max-width: 767px) {.p27 .nuit .liens {display: none;}.p27 .nuit img.fen {aspect-ratio: 390/180;}.p27 .nuit .actions {width: 100%;}.p27 .nuit .btn-p {width: 100%;justify-content: center;}}
 @media (max-width: 430px) {.p27 #appel-final {min-height: 100svh;display: flex;flex-direction: column;justify-content: center;}.p27 .nuit .actions a.lien-f {display: none !important;}}
+
+.p27 svg .ac { fill: var(--ac, var(--color-pep-safran)); stroke: none; }

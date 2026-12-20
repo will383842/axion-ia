@@ -490,3 +490,17 @@
     width: auto;
   }
 }
+
+/* Pastilles des défilements « Pour qui » et « Confiance » : 8 px d'écart de plus sous le groupe (mesuré contre la maquette). */
+@media (max-width: 767px) {
+  @supports (scroll-marker-group: after) {
+    .p27 .m-car::scroll-marker-group {
+      margin-bottom: 16px;
+    }
+  }
+}
+@media (max-width: 767px) {
+  .p27 .g-cr.m-car {
+    margin-bottom: 8px;
+  }
+}
