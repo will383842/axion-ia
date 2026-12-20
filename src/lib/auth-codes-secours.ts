@@ -2,7 +2,9 @@
 //
 // - 10 codes de 80 bits d'aléa chacun (16 caractères en base 32), affichés UNE
 //   seule fois à l'activation, jamais stockés en clair : seule l'empreinte
-//   SHA-256 de « identifiant du compte + code » est écrite (sans clé serveur).
+//   HMAC-SHA256 de « identifiant du compte + code » est écrite, avec une clé
+//   dérivée (HKDF) du secret serveur des sessions : déterministe (l'index
+//   unique sert), mais inutilisable sans ce secret.
 // - Usage unique : l'usage est une écriture conditionnelle (`usedAt: null`
 //   dans la condition) qui doit toucher exactement une ligne.
 // - « Effacer » les codes d'un compte = les marquer utilisés : le dépôt
@@ -11,7 +13,7 @@
 // ⚠️ La connexion par code TOTP ne lit JAMAIS ce module : le site doit
 //    fonctionner même si la table n'existe pas (migration en échec).
 
-import { createHash, randomBytes } from "node:crypto";
+import { createHmac, hkdfSync, randomBytes, timingSafeEqual } from "node:crypto";
 
 import { avecRelanceSerialisation } from "@/features/apporteurs-reseau/serialisation";
 
@@ -74,9 +76,27 @@ export function normaliserCodeSecours(saisie: string): string {
   return saisie.replace(/[\s-]/g, "").toUpperCase();
 }
 
-/** SHA-256 de « identifiant du compte + code normalisé », sans clé serveur. */
+const ETIQUETTE_CLE = "axion-ia.com codes de secours 2FA v1";
+
+/** Clé d'empreinte : HKDF du secret serveur existant, étiquette propre. */
+function cleEmpreinte(): Buffer {
+  const secret = process.env["AUTH_SECRET"];
+  if (!secret) throw new Error("secret serveur absent : empreinte impossible");
+  return Buffer.from(hkdfSync("sha256", secret, "", ETIQUETTE_CLE, 32));
+}
+
+/** HMAC-SHA256 de « identifiant du compte + code normalisé », clé serveur. */
 export function empreinteCodeSecours(adminUserId: string, codeNormalise: string): string {
-  return createHash("sha256").update(`${adminUserId}${codeNormalise}`).digest("hex");
+  return createHmac("sha256", cleEmpreinte())
+    .update(`${adminUserId}\u0000${codeNormalise}`)
+    .digest("hex");
+}
+
+/** Comparaison en mémoire de deux empreintes, à temps constant. */
+export function empreintesEgales(a: string, b: string): boolean {
+  const x = Buffer.from(a, "utf8");
+  const y = Buffer.from(b, "utf8");
+  return x.length === y.length && timingSafeEqual(x, y);
 }
 
 /**

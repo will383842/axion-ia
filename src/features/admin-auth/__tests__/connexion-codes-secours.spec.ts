@@ -67,6 +67,7 @@ const base = { email: "a@example.com", password: "mot de passe essai" };
 
 beforeEach(() => {
   process.env["PII_ENCRYPTION_KEY"] = "a".repeat(64);
+  process.env["AUTH_SECRET"] = "secret de test des codes de secours 0123456789";
   vi.clearAllMocks();
   h.vus.clear();
   h.utilises.clear();

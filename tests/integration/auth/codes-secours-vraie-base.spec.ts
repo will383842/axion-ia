@@ -24,6 +24,7 @@ const compteId = randomUUID();
 let codes: string[] = [];
 
 beforeAll(async () => {
+  process.env["AUTH_SECRET"] ??= "secret de test des codes de secours 0123456789";
   await db.adminUser.create({
     data: {
       id: compteId,
