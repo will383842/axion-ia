@@ -22,6 +22,7 @@
  * Le code F17 l'est sur son échéance.
  */
 
+import { demandeTerminee } from "@/lib/equipe/demande-terminee";
 import {
   aUnPreavis,
   aUnRetrait,
@@ -876,14 +877,18 @@ const relireClientEssai: LecteurAuDepart = async (job) => {
 function lecteurReprise(options: { annonce: boolean }): LecteurAuDepart {
   return async (job) => {
     const p = (job.payload ?? {}) as Record<string, unknown>;
-    if (options.annonce && typeof p["gardeJusqu"] !== "string") return null;
+    // L'annonce qui renvoie vers l'espace (« coordonnées dans votre espace ») n'a plus d'objet une fois la demande
+    // reprise ou terminée : l'espace n'y montre plus de coordonnées. Les autres versions de l'annonce partent comme avant.
+    const annonceEspace = p["avecCoordonnees"] === true && p["repriseGarde"] !== true;
+    if (options.annonce && typeof p["gardeJusqu"] !== "string" && !annonceEspace) return null;
     const id = p["demandeId"];
     if (typeof id !== "string" || !UUID_APPEL.test(id)) return null;
     const d = await prisma.teamMemberDemande.findUnique({
       where: { id },
-      select: { repriseAt: true },
     });
-    return d?.repriseAt ? "la demande a été reprise par Axion-IA.com" : null;
+    if (d?.repriseAt) return "la demande a été reprise par Axion-IA.com";
+    if (options.annonce && d && demandeTerminee(d, new Date())) return "la demande est terminée";
+    return null;
   };
 }
 
