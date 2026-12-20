@@ -30,8 +30,8 @@ export const BAUGE_EN_ANJOU_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Baugé-en-Anjou : diagnostic adapté aux exploitants agricoles, TPE artisans et PME agroalimentaires du Baugeois. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution sous 5 jours.",
-      en: "Audit IA à Baugé-en-Anjou : diagnostic adapté aux exploitants agricoles, TPE artisans et PME agroalimentaires du Baugeois. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution sous 5 jours.",
+      fr: "Audit IA à Baugé-en-Anjou : diagnostic adapté aux exploitants agricoles, TPE artisans et PME agroalimentaires du Baugeois. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA à Baugé-en-Anjou : diagnostic adapté aux exploitants agricoles, TPE artisans et PME agroalimentaires du Baugeois. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site à Baugé-en-Anjou : formations pour équipes agricoles, artisanales et commerciales du Baugeois. Ateliers pratiques adaptés au contexte rural.",

@@ -100,8 +100,9 @@ describe("informerCollaborateur : régime garde (L3)", () => {
     await informerCollaborateur(demande, donnees, NOW, { statut: "hors_regime" });
     const p = h.envoyer.mock.calls[0]![0].payload as Record<string, unknown>;
     expect(p.gardeJusqu).toBeUndefined();
-    expect(p.contactEmail).toBe("paul@example.invalid");
-    expect(p.siret).toBe(demande.siret);
+    expect(p.entreprise).toBe(donnees.entreprise);
+    for (const k of ["contactNom", "contactEmail", "contactTelephone", "message", "siret", "ville"])
+      expect(p).not.toHaveProperty(k);
     expect(p.fenetreRappelFin).toBe("aujourd'hui à 14 h 00");
   });
 });
@@ -196,17 +197,19 @@ describe("informerCollaborateur : tous les statuts du régime (correction 1)", (
     expect(h.reprendre).not.toHaveBeenCalled();
   });
 
-  it("hors_regime : parcours habituel, coordonnées transmises comme avant", async () => {
+  it("hors_regime : parcours habituel, aucune coordonnée dans la charge (elles sont dans l'espace)", async () => {
     await informerCollaborateur(demande, donnees, NOW, { statut: "hors_regime" });
     const p = h.envoyer.mock.calls[0]![0].payload as Record<string, unknown>;
-    expect(p.contactEmail).toBe("paul@example.invalid");
+    expect(p).not.toHaveProperty("contactEmail");
+    expect(JSON.stringify(p)).not.toContain("paul@example.invalid");
     expect(p.repriseGarde).toBeUndefined();
   });
 
-  it("garde absente : parcours habituel, coordonnées transmises comme avant", async () => {
+  it("garde absente : parcours habituel, aucune coordonnée dans la charge", async () => {
     await informerCollaborateur(demande, donnees, NOW);
     const p = h.envoyer.mock.calls[0]![0].payload as Record<string, unknown>;
-    expect(p.contactEmail).toBe("paul@example.invalid");
+    expect(p).not.toHaveProperty("contactEmail");
+    expect(JSON.stringify(p)).not.toContain("paul@example.invalid");
   });
 
   // Verdict n° 2, B4 : deux motifs distincts portés par la charge, pour que le gabarit rende deux textes.

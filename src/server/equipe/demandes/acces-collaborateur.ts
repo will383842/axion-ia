@@ -10,6 +10,7 @@
  * ni, tant que le masque du régime de l'offre tient (`coordonneesMasquees`), le nom, les coordonnées et l'entreprise du client.
  * Interrupteur : `equipe.acces_demandes_contact` (éteint par défaut), relu par les appelants.
  */
+import { demandeTerminee } from "@/lib/equipe/demande-terminee";
 import { coordonneesMasquees } from "@/lib/equipe/masque-coordonnees";
 import { decryptPii } from "@/lib/pii-crypto";
 import { lireTelephone } from "@/server/equipe/demandes/telephone-lisible";
@@ -90,6 +91,18 @@ export async function lireAccesDemandesContact(
       rappelPersonneIssue: true,
       regime: true,
       repriseAt: true,
+      repriseMotif: true,
+      transmiseAt: true,
+      fenetreRappelFinAt: true,
+      rappelAxionAt: true,
+      rappelAxionIssue: true,
+      relance1At: true,
+      relance2At: true,
+      relancesMotif: true,
+      calendlyEventId: true,
+      issue: true,
+      appelEtat: true,
+      gardeJusquAt: true,
       appelPrisAt: true,
       appelJusquAt: true,
       appelContactId: true,
@@ -125,6 +138,8 @@ export async function lireAccesDemandesContact(
         repriseAt: l.repriseAt,
         appelJusquAt: l.appelJusquAt,
         appelContactId: l.appelContactId,
+        // Même règle que l'espace : une demande terminée ne livre plus de coordonnées.
+        terminee: demandeTerminee(l, maintenant),
       },
       maintenant,
     );
@@ -132,6 +147,7 @@ export async function lireAccesDemandesContact(
       recueLe: l.creeAt.toISOString(),
       avecCoordonnees,
       masquee: masque,
+      // Autre règle : `demandes/lecture.ts` (écran) garde le nom de l'entreprise après la reprise. Écart voulu (décision de Will).
       entreprise: s && !masque ? txt(s.companyName) : null,
       contact: s && !masque ? txt(lireChampLisible(s.contactName)) : null,
       // Régime appel : le numéro n'est montré que si le client a accepté d'être rappelé (même règle que la carte d'appel).

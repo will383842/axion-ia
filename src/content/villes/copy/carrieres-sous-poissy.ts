@@ -232,7 +232,7 @@ export const CARRIERES_SOUS_POISSY_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une intervention IA à Carrières-sous-Poissy ?",
-      a: "Williams intervient généralement sous 5 jours ouvrés après validation du brief. Pour un Audit sur place, le rapport est remis sous 7 jours après la visite sur site.",
+      a: "Williams intervient généralement sous 5 jours ouvrés après validation du brief. Pour un Audit sur place, le rapport est remis après la visite sur site.",
     },
     {
       q: "Quelles communes voisines de Carrières-sous-Poissy couvrez-vous également ?",

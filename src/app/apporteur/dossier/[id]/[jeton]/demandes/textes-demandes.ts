@@ -25,6 +25,8 @@ export const TEXTES_DEMANDES = {
   encore: (duree: string) => `(encore ${duree})`,
   axionRappelle:
     "Axion-IA.com rappelle ce client. Vous pouvez toujours le joindre si vous le souhaitez : indiquez-le ici pour éviter un double appel.",
+  // Demande reprise : plus de coordonnées ni de bouton.
+  axionOccupe: "Axion-IA.com s'occupe de cette demande.",
   axionARappele: (jjmm: string) => `Axion-IA.com a rappelé ce client le ${jjmm}.`,
   personneARappele: (jjmm: string, heure: string) =>
     `Vous avez indiqué avoir rappelé ce client le ${jjmm} à ${heure}. Axion-IA.com ne le rappelle pas.`,

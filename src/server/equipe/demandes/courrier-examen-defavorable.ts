@@ -1,5 +1,5 @@
 /**
- * Courrier à l'APPORTEUR quand un examen d'appel est clos « non retenu » (gabarit `apporteur-presentation-non-retenue`,
+ * Courrier à l'APPORTEUR quand un examen d'appel est clos « non retenu » (gabarit propre `apporteur-examen-appel-non-retenu`, SANS `gabaritRepli`,
  * motif `appel-non-retenu`) : les faits, son droit de contester par écrit, la réponse sous trente jours.
  *
  * - JAMAIS de courrier à l'entreprise ; le motif interne n'est jamais lu ici : seuls les FAITS, champ séparé écrit pour
@@ -60,7 +60,7 @@ export async function envoyerCourrierExamen(e: {
         })
       : null;
     const r = await envoyer({
-      gabarit: "apporteur-presentation-non-retenue",
+      gabarit: "apporteur-examen-appel-non-retenu",
       destinataire: adresse,
       payload: {
         contactName: [decryptPii(a.prenom), decryptPii(a.nom)].filter(Boolean).join(" "),
