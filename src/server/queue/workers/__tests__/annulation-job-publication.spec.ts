@@ -451,6 +451,16 @@ describe("publication d'un job annulé", { timeout: 30_000 }, () => {
       expect(JSON.stringify(cgUpdateManyMock.mock.calls)).not.toContain("primaryKeyword");
     });
 
+    it("liens internes absents : complétés avant la porte, et le texte jugé est le texte publié", async () => {
+      const porte = vi.fn().mockResolvedValue({ action: "publier", verdict: publiable });
+      await lancer(porte);
+      const juge = (porte.mock.calls[0] as unknown[])[2] as { bodyHtml: string };
+      const liens = new Set([...juge.bodyHtml.matchAll(/href="(\/[^"]*)"/g)].map((m) => m[1]));
+      expect(liens.size).toBeGreaterThanOrEqual(3);
+      const publie = JSON.stringify(articleCreateMock.mock.calls[0]);
+      for (const lien of liens) expect(publie).toContain(`href=\\"${lien}\\"`);
+    });
+
     it("publié : la réservation est gardée", async () => {
       await lancer();
       expect(articleCreateMock).toHaveBeenCalledTimes(1);
@@ -469,6 +479,8 @@ describe("publication d'un job annulé", { timeout: 30_000 }, () => {
       await lancer(porte);
       expect(intentionLire).not.toHaveBeenCalled();
       expect((porte.mock.calls[0] as unknown[])[2]).not.toHaveProperty("primaryKeyword");
+      const transmis = (porte.mock.calls[0] as unknown[])[2] as { bodyHtml: string };
+      expect(transmis.bodyHtml).not.toContain("href=");
     });
   });
 });
