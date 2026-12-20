@@ -51,13 +51,6 @@ export function moisVoisin(mois: string, decalage: number): string {
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
 }
 
-/** Premier et dernier jour du mois (« AAAA-MM-JJ »). */
-export function bornesDuMois(mois: string): { debut: string; fin: string } {
-  const [a, m] = mois.split("-").map(Number) as [number, number];
-  const dernier = new Date(Date.UTC(a, m, 0)).getUTCDate();
-  return { debut: `${mois}-01`, fin: `${mois}-${String(dernier).padStart(2, "0")}` };
-}
-
 function libelleMois(mois: string): string {
   const [a, m] = mois.split("-").map(Number) as [number, number];
   return new Intl.DateTimeFormat("fr-FR", {

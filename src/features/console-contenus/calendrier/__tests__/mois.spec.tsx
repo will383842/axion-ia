@@ -2,7 +2,8 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import type { JourCalendrier } from "../../contrat";
-import { Mois, bornesDuMois, moisDemande, moisVoisin } from "../Mois";
+import { bornesMois } from "../../contrat";
+import { Mois, moisDemande, moisVoisin } from "../Mois";
 
 afterEach(cleanup);
 const P = "pfx-essai";
@@ -110,8 +111,8 @@ describe("choix du mois", () => {
   it("bords de mois : décembre/janvier, février bissextile, 31 jours", () => {
     expect(moisVoisin("2026-12", 1)).toBe("2027-01");
     expect(moisVoisin("2026-01", -1)).toBe("2025-12");
-    expect(bornesDuMois("2028-02")).toEqual({ debut: "2028-02-01", fin: "2028-02-29" });
-    expect(bornesDuMois("2026-10")).toEqual({ debut: "2026-10-01", fin: "2026-10-31" });
+    expect(bornesMois(2028, 2)).toEqual({ debut: "2028-02-01", fin: "2028-02-29" });
+    expect(bornesMois(2026, 10)).toEqual({ debut: "2026-10-01", fin: "2026-10-31" });
   });
 
   it("changement d'heure : le dernier dimanche de mars et d'octobre reste une seule case", () => {
@@ -132,7 +133,9 @@ describe("choix du mois", () => {
       const { container, unmount } = rendre(mois, "2026-12-20", jours);
       expect(screen.getAllByRole("link", { name: new RegExp(titre) })).toHaveLength(1);
       const cases = container.querySelectorAll('[role="cell"]:not(.cc-vide)');
-      expect(cases).toHaveLength(bornesDuMois(mois).fin.endsWith("31") ? 31 : 30);
+      expect(cases).toHaveLength(
+        bornesMois(Number(mois.slice(0, 4)), Number(mois.slice(5))).fin.endsWith("31") ? 31 : 30,
+      );
       unmount();
     }
   });

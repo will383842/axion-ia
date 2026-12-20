@@ -1,8 +1,12 @@
 // Calendrier du mois (lot L3) : Server Component, mois choisi par `?mois=AAAA-MM`.
-import { Cadre } from "@/features/console-contenus/Cadre";
-import { lireCalendrier, type JourCalendrier } from "@/features/console-contenus/contrat";
-import { Mois, bornesDuMois, moisDemande } from "@/features/console-contenus/calendrier/Mois";
-import { jourParis } from "@/server/content-gen/plan-365/jour";
+// Une panne de lecture remonte à `error.tsx` : jamais « Rien de prévu » à sa place.
+import {
+  aujourdhuiParis,
+  bornesMois,
+  type JourCalendrier,
+} from "@/features/console-contenus/contrat";
+import { Cadre, lireCalendrier } from "@/features/console-contenus/contrat-serveur";
+import { Mois, moisDemande } from "@/features/console-contenus/calendrier/Mois";
 
 export default async function PageCalendrier({
   params,
@@ -13,13 +17,11 @@ export default async function PageCalendrier({
 }) {
   const [{ adminPrefix }, { mois: moisBrut }] = await Promise.all([params, searchParams]);
   // Un seul instant par requête.
-  const maintenant = new Date();
-  const aujourdhui = jourParis(maintenant);
+  const aujourdhui = aujourdhuiParis(new Date());
   const mois = moisDemande(moisBrut, aujourdhui);
-  const { debut, fin } = bornesDuMois(mois);
-  const jours: ReadonlyArray<JourCalendrier> = await lireCalendrier(debut, fin, maintenant).catch(
-    () => [],
-  );
+  const [annee, numero] = mois.split("-").map(Number) as [number, number];
+  const { debut, fin } = bornesMois(annee, numero);
+  const jours: ReadonlyArray<JourCalendrier> = await lireCalendrier(debut, fin);
   return (
     <Cadre adminPrefix={adminPrefix} actif="calendrier">
       <Mois adminPrefix={adminPrefix} mois={mois} aujourdhui={aujourdhui} jours={jours} />
