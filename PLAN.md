@@ -138,7 +138,7 @@ formation. »), et la réponse complète reste dans la FAQ.
 
 ### 3.2 Le nombre de secteurs (D3)
 
-**Ce qu'il faut garder** : les **noms** des secteurs. Ils portent la pertinence (« IA bâtiment Nantes »), pas
+**Ce qu'il faut garder** : les **noms** des secteurs. Ils portent la pertinence (« IA bâtiment + ville »), pas
 leur nombre.
 
 | Où | Garder | Changer |
