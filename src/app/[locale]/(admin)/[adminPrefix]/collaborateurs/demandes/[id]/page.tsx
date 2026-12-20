@@ -57,10 +57,10 @@ export default async function FicheDemandePage({
       ].sort((a, b) => a.quand.getTime() - b.quand.getTime())
     : fiche.journal;
   const peutAffecter =
-    !affectation &&
     peutEngager(acces.role, "affecter_de_force") &&
     (await interrupteurEquipeActif(CLES_EQUIPE.affectationForcee).catch(() => false));
-  const collaborateurs = peutAffecter ? await lireCollaborateursAffectables().catch(() => []) : [];
+  const collaborateurs =
+    peutAffecter && !affectation ? await lireCollaborateursAffectables().catch(() => []) : [];
 
   // Bloc « Appel » (#appel) : même garde d'accès que la fiche ; rien n'est lu si l'interrupteur est éteint.
   const blocAppelOuvert = await interrupteurEquipeActif(CLES_EQUIPE.consoleAppels).catch(
@@ -112,16 +112,15 @@ export default async function FicheDemandePage({
         )
       ) : null}
 
-      {peutAffecter && collaborateurs.length > 0 ? (
-        <section className="mb-6">
-          <h2 className="mb-2 text-lg font-semibold">Attribuer cette entreprise</h2>
-          <AffecterDeForce
-            collaborateurs={collaborateurs}
-            {...(fiche.apporteurId ? { collaborateurId: fiche.apporteurId } : {})}
-            {...(fiche.siret ? { siret: fiche.siret } : {})}
-            demandeId={id}
-          />
-        </section>
+      {peutAffecter && (affectation || collaborateurs.length > 0) ? (
+        <AffecterDeForce
+          enTete="Attribuer cette entreprise"
+          dejaAttribuee={Boolean(affectation)}
+          collaborateurs={collaborateurs}
+          {...(fiche.apporteurId ? { collaborateurId: fiche.apporteurId } : {})}
+          {...(fiche.siret ? { siret: fiche.siret } : {})}
+          demandeId={id}
+        />
       ) : null}
 
       <section>

@@ -54,9 +54,11 @@ describe("guide de conviction éteint : sortie identique à l'actuelle", () => {
     expect(buildPh3PromptAugmentation(AVEC_PUBLIC)).toBe(attendu);
   });
 
-  it("avec QUALITY_PROFILES_ENABLED éteint, la sortie reste vide même allumé", () => {
+  it("F147 : les fiches ne dépendent plus de QUALITY_PROFILES_ENABLED, seulement du guide", () => {
     process.env.CONTENU_GUIDE_CONVICTION_V1 = "true";
     delete process.env.QUALITY_PROFILES_ENABLED;
+    expect(buildPh3PromptAugmentation(AVEC_PUBLIC)).toContain("=== PUBLIC VISÉ");
+    process.env.CONTENU_GUIDE_CONVICTION_V1 = "false";
     expect(buildPh3PromptAugmentation(AVEC_PUBLIC)).toBe("");
   });
 });

@@ -50,7 +50,9 @@ describe("envoyerCourrierExamen", () => {
       "envoye",
     );
     const e = m.envoyer.mock.calls[0]![0];
-    expect(e.gabarit).toBe("apporteur-presentation-non-retenue");
+    expect(e.gabarit).toBe("apporteur-examen-appel-non-retenu");
+    expect(e).not.toHaveProperty("gabaritRepli");
+    expect(e.payload).not.toHaveProperty("gabaritRepli");
     expect(e.destinataire).toBe("claire@exemple.test");
     expect(e.entityType).toBe("ApporteurReseau");
     expect(e.jobId).toBe(jobIdCourrierExamen("l1"));

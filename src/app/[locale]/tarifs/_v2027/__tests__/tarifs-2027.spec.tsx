@@ -39,6 +39,24 @@ const texteDe = (html: string) =>
 /** Le prix écrit EST lu dans pricing.ts : l'interdit « 1 490 en dur » ne vise que les sources. */
 const sansPrixEnDur = (liste: string[]) => liste.filter((n) => !n.includes("1 490"));
 
+describe("Bras droit IA sur Tarifs", () => {
+  it("bloc dans la première moitié, après les six cartes, texte de la source unique, sans fonction ni délai", () => {
+    const html = rendu();
+    const bloc = html.indexOf('id="bras-droit"');
+    expect(bloc).toBeGreaterThan(html.indexOf('id="hero-heading"'));
+    expect(bloc).toBeGreaterThan(html.indexOf('id="prestations"'));
+    expect(bloc).toBeLessThan(html.indexOf('id="devis-etapes"'));
+    const t = texteDe(html.slice(bloc, html.indexOf('id="devis-etapes"'))).replace(/\s+/g, " ");
+    expect(t).toContain("Le Bras droit IA, votre assistant intelligent");
+    expect(t).toContain("il vous fait gagner des heures chaque semaine");
+    expect(t).toContain("Plus de productivité, plus de rentabilité");
+    expect(t).toContain("de nouveaux outils au fil du temps");
+    expect(t).not.toMatch(
+      /gratuit|payant|offert|garanti|qualiopi|certifi|devis|relance|compte rendu|\d+\s?(?:jours?|heures? de|semaines? de)/i,
+    );
+  });
+});
+
 describe("source du texte (sans commentaires)", () => {
   it("aucune valeur interdite dans les chaînes de contenu-2027.ts (une à une)", () => {
     const chaines = textesDe(

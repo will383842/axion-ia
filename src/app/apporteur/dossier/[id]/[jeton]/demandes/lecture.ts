@@ -5,6 +5,7 @@
  */
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
+import { demandeTerminee } from "@/lib/equipe/demande-terminee";
 import type { MotifReprise } from "@/lib/equipe/etat-rappel";
 import {
   coordonneesMasquees,
@@ -13,6 +14,7 @@ import {
   REGIME_OFFRE_LECTURE,
 } from "@/lib/equipe/masque-coordonnees";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
+import { avenantAppelFini } from "@/server/equipe/demandes/avenant-appel-fini";
 import { libelleLimite } from "@/server/equipe/demandes/garde-libelles";
 import { soumissionsDeTest } from "@/server/equipe/demandes/garde-test";
 import { JOB_ID_DEMANDE_VIA_PAGE } from "@/server/equipe/demandes/reprise";
@@ -218,6 +220,18 @@ async function lireJournalAppel(lignes: LigneAppelLue[]): Promise<Map<string, Jo
   }
 }
 
+/**
+ * Fin de l'avenant d'appel ou du contrat, pour masquer « Je prends » (le serveur refuse de toute façon la prise, sous
+ * verrou). Une lecture en échec laisse la carte comme elle est : la décision reste celle du serveur.
+ */
+async function avenantAppelFiniLecture(apporteurId: string, maintenant: Date): Promise<boolean> {
+  try {
+    return await avenantAppelFini(apporteurId, maintenant, prisma);
+  } catch {
+    return false;
+  }
+}
+
 export async function fenetreRappelAllumee(): Promise<boolean> {
   try {
     return await interrupteurEquipeActif(CLES_EQUIPE.fenetreRappel);
@@ -336,6 +350,8 @@ export async function lireDemandesPourEspace(
   const journalAppel = await lireJournalAppel(appels);
   const pausesAppel = await lirePausesAppel(appels);
   const reservationsAppel = await lireReservationsAppel(appels, apporteurId, maintenant);
+  const offreEteinte =
+    appels.length > 0 && (await avenantAppelFiniLecture(apporteurId, maintenant));
 
   const avec = lignes.filter((l) => l.informe === "avec_coordonnees");
   const submissions = avec.length
@@ -412,19 +428,24 @@ export async function lireDemandesPourEspace(
     const avecCoordonnees = l.informe === "avec_coordonnees";
     const s = avecCoordonnees ? parSubmission.get(l.submissionId) : undefined;
     const d = (s?.details ?? {}) as Record<string, unknown>;
+    // Demande terminée : même calcul que la carte (`etatRappel`). Le masque est posé ICI, côté serveur : la page ne reçoit rien.
+    const terminee = demandeTerminee(l, maintenant);
+    const preuve = {
+      appelPrisAt: l.appelPrisAt,
+      appelJusquAt: l.appelJusquAt,
+      appelContactId: l.appelContactId,
+    };
     const masque = coordonneesMasquees(
       l.regime,
       l.rappelPersonneIssue,
-      {
-        appelPrisAt: l.appelPrisAt,
-        repriseAt: l.repriseAt,
-        appelJusquAt: l.appelJusquAt,
-        appelContactId: l.appelContactId,
-      },
+      { ...preuve, repriseAt: l.repriseAt, terminee },
       maintenant,
     );
+    // Le nom de l'entreprise reste après une reprise ou la fin de la demande : seul le régime de l'offre le retient.
+    const nomMasque = coordonneesMasquees(l.regime, l.rappelPersonneIssue, preuve, maintenant);
+    const reprise = l.repriseAt !== null || terminee;
     const brut = {
-      entreprise: masque || !s ? null : chaine(s.companyName),
+      entreprise: nomMasque || !s ? null : chaine(s.companyName),
       contactNom: masque || !s ? null : chaine(decryptPii(s.contactName)),
       telephone: masque || !s?.contactPhone ? null : chaine(decryptPii(s.contactPhone)),
       email: masque || !s ? null : chaine(decryptPii(s.contactEmail)),
@@ -440,6 +461,7 @@ export async function lireDemandesPourEspace(
         appelProlongations: l.appelProlongations,
         appelContactId: l.appelContactId,
         repriseAt: l.repriseAt,
+        terminee,
         test: essaisAppel.has(l.submissionId),
         coordonnees: {
           entreprise: brut.entreprise,
@@ -458,12 +480,14 @@ export async function lireDemandesPourEspace(
         reserveeJusqua: reservationsAppel.get(l.id) ?? null,
         rappelSouhaite: avecCoordonnees && l.rappelSouhaite === true,
         pause: pausesAppel === "toutes" ? true : l.memberId !== null && pausesAppel.has(l.memberId),
+        offreEteinte,
       },
       maintenant,
     );
     // Les champs à plat suivent EXACTEMENT la carte : quand elle ne montre pas les coordonnées, eux non plus.
     if (appel && !appel.coordonnees) {
-      brut.entreprise = brut.contactNom = brut.telephone = brut.email = null;
+      if (!reprise) brut.entreprise = null;
+      brut.contactNom = brut.telephone = brut.email = null;
       brut.ville = brut.message = null;
     }
     return {

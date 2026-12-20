@@ -53,7 +53,7 @@ export const CHEVIGNY_SAINT_SAUVEUR_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Chevigny-Saint-Sauveur  ?",
-      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME des zones d'activités de Chevigny, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA et un ROI chiffré sous 5 jours.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME des zones d'activités de Chevigny, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA et un ROI chiffré.",
     },
     {
       q: "Accompagnez-vous les entreprises logistiques de Chevigny ?",

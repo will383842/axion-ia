@@ -66,6 +66,7 @@ function BlocRappel({
       </p>
     );
   }
+  if (d.ligne.repriseAt) return <p className="mt-3 text-[17px]">{T.axionOccupe}</p>;
   return <p className="mt-3 text-[17px]">{T.axionRappelle}</p>;
 }
 
@@ -109,11 +110,13 @@ function Carte({
   }
   const etat = etatRappel(d.ligne, { emailNonRemis: d.emailNonRemis, prenom: "" }, maintenant);
   const entreprise = d.entreprise ?? T.entrepriseSansNom;
+  // Reprise par Axion-IA.com ou demande terminée : ni coordonnées ni bouton, seulement le nom de l'entreprise.
+  const reprise = d.ligne.repriseAt !== null || etat.phase === "termine";
   // Régime garde : ni « J'ai parlé » ni « J'ai essayé » ici ; la carte « Je prends cette demande » de la vue V10 fait foi.
   const aucunAppelNote =
     d.ligne.rappelPersonneAt === null &&
     d.ligne.rappelAxionAt === null &&
-    etat.phase !== "termine" &&
+    !reprise &&
     !d.regimeOffre &&
     // Régime appel ou inconnu : ni « J'ai parlé » ni « J'ai essayé » (l'action les refuse aussi).
     !d.ligne.regime;
@@ -133,29 +136,31 @@ function Carte({
           avecEssai={d.ligne.repriseAt === null}
         />
       ) : null}
-      <div className="mt-4 space-y-1 text-[17px]">
-        {d.contactNom ? <p>{T.contact(d.contactNom)}</p> : null}
-        {d.telephone ? (
-          <p>
-            {T.telephone}
-            <a
-              href={`tel:${d.telephone}`}
-              className="text-terracotta-deep inline-flex min-h-[44px] items-center font-bold underline underline-offset-4"
-            >
-              {d.telephone}
-            </a>
-          </p>
-        ) : null}
-        {d.email ? (
-          <p>
-            {T.email}
-            {d.email}
-          </p>
-        ) : null}
-        {d.ville ? <p>{T.ville(d.ville)}</p> : null}
-        {d.rappelSouhaite ? <p>{T.souhait}</p> : null}
-        {d.message ? <p>{T.message(d.message)}</p> : null}
-      </div>
+      {reprise ? null : (
+        <div className="mt-4 space-y-1 text-[17px]">
+          {d.contactNom ? <p>{T.contact(d.contactNom)}</p> : null}
+          {d.telephone ? (
+            <p>
+              {T.telephone}
+              <a
+                href={`tel:${d.telephone}`}
+                className="text-terracotta-deep inline-flex min-h-[44px] items-center font-bold underline underline-offset-4"
+              >
+                {d.telephone}
+              </a>
+            </p>
+          ) : null}
+          {d.email ? (
+            <p>
+              {T.email}
+              {d.email}
+            </p>
+          ) : null}
+          {d.ville ? <p>{T.ville(d.ville)}</p> : null}
+          {d.rappelSouhaite ? <p>{T.souhait}</p> : null}
+          {d.message ? <p>{T.message(d.message)}</p> : null}
+        </div>
+      )}
     </li>
   );
 }
