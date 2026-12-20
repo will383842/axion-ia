@@ -14,11 +14,11 @@
  * le MÊME verrou par SIREN (`apporteurs-siren:<siren>`) en première requête. La règle de la fenêtre
  * de 10 jours ne s'applique pas ici (aucune demande écrite par le collaborateur).
  *
- * Règle « même entreprise que l'apporteur » (même SIREN que sa fiche, `recouperApporteur`) : le premier
- * envoi est refusé (code `confirmation_meme_entreprise`, aucune écriture) ; avec la confirmation
- * explicite de l'administrateur, le geste passe. Deux SIREN vides ne sont jamais égaux. La confirmation
- * est tracée (code seul). Le refus « déjà suivie par un autre » ne se confirme JAMAIS. Aucun calcul de
- * commission n'est touché ici.
+ * Règle « même entreprise que le collaborateur » (même SIREN que sa fiche, `recouperApporteur`) : la
+ * propre entreprise du collaborateur n'ouvre droit à aucune commission ; le geste est REFUSÉ net, sans
+ * code et sans confirmation possible, comme le refus « déjà suivie par un autre » (aucune présentation
+ * créée, aucune écriture). Deux SIREN vides ne sont jamais égaux. Aucun calcul de commission n'est
+ * touché ici.
  *
  * Le collaborateur est relu et contrôlé DANS la transaction (statut, retrait, résiliation, avenant),
  * sous les verrous par SIREN pris dans l'ordre trié.
@@ -87,12 +87,11 @@ export const MESSAGE_PERSONNE_MANQUANTE = "Indiquez la personne et l'entreprise"
 export const MESSAGE_COLLABORATEUR_NON_AFFECTABLE =
   "Choisissez un collaborateur dont le contrat est signé.";
 export const MESSAGE_MEME_ENTREPRISE =
-  "Cette entreprise est celle du collaborateur lui-même. Cochez la confirmation pour l'attribuer malgré cela.";
+  "Cette entreprise ne peut pas être attribuée à ce collaborateur.";
 export const MESSAGE_SIRET_DIFFERENT =
   "Ce SIRET est celui d'une autre entreprise que celle de la demande : vérifiez le numéro.";
 export const AVERTISSEMENT_AUTRE_ETABLISSEMENT =
   "Ce SIRET n'est pas celui de la demande, mais c'est la même entreprise.";
-export const CODE_CONFIRMATION_MEME_ENTREPRISE = "confirmation_meme_entreprise";
 export const CODE_SIRET_DIFFERENT = "siret_different";
 /** Codes des demandes `appel_v4` seulement (les refus de `garde_v3` restent sans code). */
 export const CODE_MOTIF_COURT = "motif_court";
@@ -118,13 +117,12 @@ export interface EntreeAffectation {
   personneNom?: string;
   personneEmail?: string;
   personneTelephone?: string;
-  /** Confirmation explicite : l'entreprise est celle de l'apporteur (même SIREN). */
+  /** Sans effet : la propre entreprise du collaborateur est refusée sans confirmation possible. */
   confirmeMemeEntreprise?: boolean;
   maintenant?: Date;
 }
 
 export type CodeRefusAffectation =
-  | typeof CODE_CONFIRMATION_MEME_ENTREPRISE
   | typeof CODE_SIRET_DIFFERENT
   | typeof CODE_MOTIF_COURT
   | typeof CODE_APPORTEUR_NON_ELIGIBLE
@@ -490,14 +488,13 @@ export async function affecterDeForce(e: EntreeAffectation): Promise<ResultatAff
         };
       }
 
-      // Même entreprise que l'apporteur (SIREN de sa fiche) : confirmation explicite exigée, AVANT toute
-      // écriture. Deux SIREN vides ne sont jamais égaux (`recouperApporteur`).
+      // Même entreprise que le collaborateur (SIREN de sa fiche) : refus net, AVANT toute écriture, sans
+      // confirmation possible. Deux SIREN vides ne sont jamais égaux (`recouperApporteur`).
       const memeEntreprise = recouperApporteur({
         apporteur: { emailHash: null, telephone: null, siren: sirenApporteur },
         presentee: { emailHash: null, telephone: null, siren },
       }).certain.includes("meme-siren");
-      if (memeEntreprise && e.confirmeMemeEntreprise !== true)
-        return refus(MESSAGE_MEME_ENTREPRISE, CODE_CONFIRMATION_MEME_ENTREPRISE);
+      if (memeEntreprise) return refus(MESSAGE_MEME_ENTREPRISE);
       // Option d'un autre collaborateur, encore à l'heure : refus jusqu'à son heure limite, AVANT toute écriture.
       if (!controle.ok) return refus(controle.message, controle.code);
       const avertissement = avertissements.length > 0 ? avertissements.join(" ") : undefined;
@@ -575,8 +572,6 @@ export async function affecterDeForce(e: EntreeAffectation): Promise<ResultatAff
             apporteurId: e.apporteurId,
             siren,
             ...(e.evenementId ? { evenementId: e.evenementId } : {}),
-            // Code seul : la confirmation « même entreprise que l'apporteur » est tracée.
-            ...(memeEntreprise ? { confirmation: CODE_CONFIRMATION_MEME_ENTREPRISE } : {}),
             // Codes seuls : l'état posé sur la demande, jamais un nom ni un texte libre.
             ...(appel
               ? {
