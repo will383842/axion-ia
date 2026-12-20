@@ -138,7 +138,9 @@ test.describe.serial("@apporteur parcours 29 — la demande d'appel de bout en b
   let libererVerrou: (() => Promise<void>) | undefined;
 
   test.beforeAll(async ({ browser }) => {
-    test.setTimeout(DELAI_AVEC_VERROU_MS);
+    // Valeur écrite en clair : la garde des délais (delai-interne-sous-le-budget) ne lit qu'un nombre.
+    test.setTimeout(1_740_000); // au-dessus des 180 s de `loginAsAdmin` ; attente du verrou comprise
+    expect(DELAI_AVEC_VERROU_MS).toBeLessThanOrEqual(1_740_000);
     libererVerrou = await prendreVerrouInterrupteurs();
     await viderLimites();
     avant = lireInterrupteurs(Object.keys(INTERRUPTEURS));
