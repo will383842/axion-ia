@@ -155,3 +155,12 @@ describe("interrupteur", () => {
     expect(src).not.toMatch(/^\s*import\s[^;]*?from\s*["'][^"']*_v2027/m);
   });
 });
+
+describe("police de la page : pas de glissement du texte au changement de police", () => {
+  it("la source précharge la police des pages v2027 (arrivée par #formulaire : CLS = 0)", () => {
+    const source = readFileSync(resolve(DOSSIER, "Corps.tsx"), "utf8");
+    expect(source).toMatch(/preload\(\s*"\/refonte\/polices\/manrope-latin-var\.woff2"/);
+    expect(source).toContain('as: "font"');
+    expect(source).toContain('crossOrigin: "anonymous"');
+  });
+});

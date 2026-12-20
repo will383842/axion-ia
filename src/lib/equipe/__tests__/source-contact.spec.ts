@@ -23,4 +23,11 @@ describe("source de /contact depuis ?depuis=equipe-<slug>", () => {
     ])
       expect(sourceContactDepuis(v)).toBe("/contact");
   });
+  it("relais-equipe (renvoi d'une fiche) : source neutre, jamais un rattachement à une personne", () => {
+    expect(sourceContactDepuis("relais-equipe")).toBe("relais-equipe");
+    expect(sourceContactDepuis(["relais-equipe", "x"])).toBe("relais-equipe");
+    for (const v of ["relais-equipe-x", "relais-equipe ", "Relais-Equipe", "equipe-page:x"])
+      expect(sourceContactDepuis(v)).toBe("/contact");
+    expect(sourceContactDepuis("relais-equipe")).not.toMatch(/^equipe-page:/);
+  });
 });

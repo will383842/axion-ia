@@ -510,6 +510,12 @@ function estimateReadingTimeFromBody(body: string): string {
 export interface ArticleLink {
   readonly title: string;
   readonly href: string;
+  /** Vignette (blog 2027) : champs facultatifs, lus sur la vue déjà chargée. */
+  readonly image?: string | null;
+  readonly imageAlt?: string | null;
+  readonly photographerName?: string | null;
+  readonly photographerUrl?: string | null;
+  readonly categorySlug?: string | null;
 }
 
 /**
@@ -534,7 +540,17 @@ export async function loadAdjacentArticles(
   const toLink = (a: BlogArticleView | undefined): ArticleLink | null =>
     // Route par type (audit maillage 2026-07-03) : `loadBlogIndexForView` exclut
     // déjà les news, mais un guide (`guide-*`) glisserait un href /blog/guide-x → 308.
-    a ? { title: a.title, href: hrefForArticle(a.slug, false, locale) } : null;
+    a
+      ? {
+          title: a.title,
+          href: hrefForArticle(a.slug, false, locale),
+          image: a.featuredImage,
+          imageAlt: a.featuredImageAlt,
+          photographerName: a.photographerName,
+          photographerUrl: a.photographerUrl,
+          categorySlug: a.categorySlug,
+        }
+      : null;
   return {
     // Liste DESC : index+1 = plus ancien (précédent), index-1 = plus récent (suivant).
     prev: toLink(list[idx + 1]),

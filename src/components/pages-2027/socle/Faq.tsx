@@ -16,23 +16,41 @@ export function Faq({
   questions,
   jsonLd = true,
   premiereOuverte = false,
+  autresApres,
 }: {
   id: string;
   questions: ReadonlyArray<QuestionFaq>;
   jsonLd?: boolean;
   premiereOuverte?: boolean;
+  /**
+   * Au téléphone, seules les `autresApres` premières questions sont dépliables d'emblée ; les suivantes sont rangées
+   * dans « Plus de questions » (maquette). À partir de 768 px le groupe est ouvert et son titre caché : toutes les
+   * questions sont visibles, dans le HTML à toutes les largeurs (le FAQPage les porte toutes).
+   */
+  autresApres?: number;
 }) {
+  const coupe =
+    autresApres !== undefined && autresApres < questions.length ? autresApres : questions.length;
+  const premieres = questions.slice(0, coupe);
+  const autres = questions.slice(coupe);
+  const ligne = (x: QuestionFaq, i: number) => (
+    <details key={x.q} name={id} open={premiereOuverte && i === 0 ? true : undefined}>
+      <summary data-faq-q>{x.q}</summary>
+      <p className="p27-rep" data-faq-a>
+        {x.r}
+      </p>
+    </details>
+  );
   return (
     <>
       <div className="p27-faq" id={id}>
-        {questions.map((x, i) => (
-          <details key={x.q} name={id} open={premiereOuverte && i === 0 ? true : undefined}>
-            <summary data-faq-q>{x.q}</summary>
-            <p className="p27-rep" data-faq-a>
-              {x.r}
-            </p>
+        {premieres.map(ligne)}
+        {autres.length > 0 ? (
+          <details className="p27-faq-autres">
+            <summary>Plus de questions</summary>
+            {autres.map((x, i) => ligne(x, i + coupe))}
           </details>
-        ))}
+        ) : null}
       </div>
       {jsonLd ? (
         <JsonLd

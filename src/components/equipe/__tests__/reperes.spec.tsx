@@ -43,40 +43,56 @@ describe("RepereCollaborateur", () => {
   it("aucun repère : rien", () => {
     expect(rendu(base).container.innerHTML).toBe("");
   });
-  it("camille-v2 : années de métier, secteurs qu'elle connaît, arrivée chez Axion-IA.com", () => {
-    expect(lignes(camille)).toEqual([
-      "22 ans de métier",
-      "2 secteurs qu'elle connaît",
-      "déc. 2026 Collaboratrice d'Axion-IA.com depuis",
-    ]);
+  it("camille-v2 : années de métier, « Tous les secteurs » par exemple ; plus de carte d'arrivée", () => {
+    const l = lignes(camille);
+    expect(l).toHaveLength(2);
+    expect(l[0]).toBe("22 ans de métier");
+    expect(l[1]).toMatch(/^Tous les secteurs/);
+    expect(l[1]).toMatch(/par exemple$/);
+    // Ni nombre de secteurs, ni « depuis » (l'arrivée est dite dans le sous-titre du haut de page).
+    expect(l.join(" ")).not.toMatch(/\b\d+ secteurs?\b|depuis/);
   });
-  it("accord masculin, neutre et singulier", () => {
-    expect(lignes(camille, "m")[1]).toBe("2 secteurs qu'il connaît");
-    expect(lignes(camille, "n")[1]).toBe("2 secteurs connus");
-    const un = { ...camille, secteurs: [camille.secteurs[0]!] };
-    expect(lignes(un)[1]).toBe("1 secteur qu'elle connaît");
+  it("les trois accords donnent la même carte, un nombre de secteurs n'est jamais écrit", () => {
+    const f = lignes(camille, "f")[1];
+    expect(lignes(camille, "m")[1]).toBe(f);
+    expect(lignes(camille, "n")[1]).toBe(f);
+    const cinq = {
+      ...camille,
+      secteurs: ["a", "b", "c", "d", "e"].map((nom) => ({ nom, phrase: "x" })),
+    };
+    const { container } = rendu(cinq);
+    expect(container.querySelectorAll(".mp svg")).toHaveLength(3);
+    expect(container.textContent).not.toMatch(/\b5\b/);
+  });
+  it("les icônes sont décoratives : un texte réservé aux lecteurs d'écran nomme les secteurs", () => {
+    const { container } = rendu({
+      ...camille,
+      secteurs: [
+        { nom: "Droit : avocats, notaires, huissiers", phrase: "x" },
+        camille.secteurs[1]!,
+      ],
+    });
+    const sr = container.querySelector("dd .sr");
+    expect(sr?.textContent).toContain("par exemple : le droit, Négoce de matériaux");
+    expect(container.querySelector(".mp")?.getAttribute("aria-hidden")).toBe("true");
   });
   it("trois cartes au plus : jamais une carte seule sur une deuxième ligne", () => {
     expect(lignes({ ...camille, langues: ["Français", "Anglais"] })).toHaveLength(3);
   });
-  it("sans langues : sans année de parcours, les langues complètent jusqu'à trois", () => {
+  it("sans année de parcours : les langues complètent", () => {
     const sans = {
       ...camille,
       etapes: [{ periode: "récemment", texte: "a" }],
       langues: ["Français", "Anglais"],
     };
-    expect(lignes(sans)).toEqual([
-      "2 secteurs qu'elle connaît",
-      "déc. 2026 Collaboratrice d'Axion-IA.com depuis",
-      "2 langues parlées",
-    ]);
+    const l = lignes(sans);
+    expect(l).toHaveLength(2);
+    expect(l[0]).toMatch(/^Tous les secteurs/);
+    expect(l[1]).toBe("2 langues parlées");
   });
   it("deux repères seulement : classe nums2 (deux colonnes)", () => {
-    const sans = { ...camille, etapes: [{ periode: "récemment", texte: "a" }] };
-    expect(lignes(sans)).toEqual([
-      "2 secteurs qu'elle connaît",
-      "déc. 2026 Collaboratrice d'Axion-IA.com depuis",
-    ]);
+    const sans = { ...camille, langues: ["Français", "Anglais"], etapes: [] };
+    expect(lignes(sans)).toHaveLength(2);
     expect(rendu(sans).container.querySelector("dl")?.className).toContain("nums2");
   });
   it("aria-label « Repères », aucun titre, valeurs en origine « personne », mots fixes en commun", () => {
@@ -86,7 +102,7 @@ describe("RepereCollaborateur", () => {
     const valeurs = Array.from(container.querySelectorAll('[data-origine="personne"]')).map(
       (e) => e.textContent,
     );
-    expect(valeurs).toEqual(["22 ans", "2", "déc. 2026"]);
+    expect(valeurs[0]).toBe("22 ans");
     expect(container.querySelector("dl > div")?.getAttribute("data-origine")).toBe("commun");
   });
   it("le mot « réseau » n'apparaît pas", () => {

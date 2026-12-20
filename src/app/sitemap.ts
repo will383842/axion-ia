@@ -1136,7 +1136,9 @@ async function buildBlogSitemap(now: Date, strict = false): Promise<MetadataRout
   // Inject DB slugs not already in FS
   for (const a of dbArticles) {
     if (fsSlugs.has(a.slug)) continue;
-    const isoDate = (a.updatedAt ?? a.publishedAt ?? now).toISOString().slice(0, 10);
+    // F148 (D9) : date ET heure (ISO complet), pas le jour seul — le plan du blog classe ainsi
+    // les articles d'une même journée (le flux RSS donnait déjà l'heure).
+    const isoDate = (a.updatedAt ?? a.publishedAt ?? now).toISOString();
     datesBySlug.set(a.slug, isoDate);
   }
 

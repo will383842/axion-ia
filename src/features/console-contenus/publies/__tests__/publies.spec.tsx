@@ -70,8 +70,9 @@ describe("page Publiés", () => {
     brancher([ART("a1"), ART("a2", { isNews: true })], 2);
     await rendre();
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
-    expect(screen.getByText("Articles en ligne")).toBeTruthy();
-    expect(screen.getAllByText("Vues").length).toBe(2);
+    expect(screen.getByText("articles en ligne")).toBeTruthy();
+    expect(screen.getByText("visites en tout")).toBeTruthy();
+    expect(screen.getByText("bientôt")).toBeTruthy();
     expect(screen.getByText(/1\s234/)).toBeTruthy();
     const table = screen.getByRole("table");
     expect(within(table).getAllByRole("columnheader").length).toBe(5);
@@ -108,7 +109,7 @@ describe("page Publiés", () => {
   it("état vide", async () => {
     brancher([], 0);
     await rendre();
-    expect(screen.getByText("Aucun article publié pour ce filtre.")).toBeTruthy();
+    expect(screen.getByText("Aucun article publié pour ce filtre")).toBeTruthy();
     expect(screen.queryByRole("table")).toBeNull();
   });
 
@@ -121,7 +122,7 @@ describe("page Publiés", () => {
     expect(d.indisponible).toBe(true);
     await rendre();
     expect(screen.getByText(/Lecture impossible pour le moment/)).toBeTruthy();
-    expect(screen.queryByText("Articles en ligne")).toBeNull();
+    expect(screen.queryByText("articles en ligne")).toBeNull();
   });
 
   it("la panne de contentGenJob.findMany remonte : indisponible", async () => {

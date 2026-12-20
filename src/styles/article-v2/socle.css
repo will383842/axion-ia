@@ -620,7 +620,7 @@ body:has([data-gabarit]) {
 }
 [data-gabarit] .visuel__cadre {
   position: relative;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 9;
   width: 100%;
   overflow: hidden;
   border-radius: var(--radius-2xl);

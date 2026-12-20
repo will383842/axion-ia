@@ -45,6 +45,11 @@ export interface RelatedArticleItem {
    */
   readonly imageUrl?: string;
   readonly imageAlt?: string;
+  /** F148 (D3) — crédit de la photo (F122 : une photo Unsplash n'est affichée qu'avec nom ET lien). */
+  readonly photographerName?: string;
+  readonly photographerUrl?: string;
+  /** F148 (D3) — rubrique de l'article lié : choisit SON illustration de repli. */
+  readonly categorySlug?: string;
 }
 
 interface FindRelatedOptions {
@@ -207,6 +212,13 @@ export async function findRelatedArticles(opts: FindRelatedOptions): Promise<Rel
         // Refonte hubs 2026-07-04 — miniature (spread conditionnel exactOptional).
         ...(a.featuredImage ? { imageUrl: a.featuredImage } : {}),
         ...(a.featuredImageAlt ? { imageAlt: a.featuredImageAlt } : {}),
+        ...(a.featuredImagePhotographerName
+          ? { photographerName: a.featuredImagePhotographerName }
+          : {}),
+        ...(a.featuredImagePhotographerUrl
+          ? { photographerUrl: a.featuredImagePhotographerUrl }
+          : {}),
+        ...(a.category?.slug ? { categorySlug: a.category.slug } : {}),
       }));
   } catch {
     // Stub Proxy build-time → retour []
@@ -284,7 +296,9 @@ async function findRelatedCrossType(opts: {
             publishedAt: true,
             featuredImage: true,
             featuredImageAltFr: true,
-            category: { select: { nameFr: true, nameEn: true } },
+            featuredImagePhotographerName: true,
+            featuredImagePhotographerUrl: true,
+            category: { select: { slug: true, nameFr: true, nameEn: true } },
           },
         },
       },
@@ -318,6 +332,13 @@ async function findRelatedCrossType(opts: {
                 altFrOuNull(r.article.featuredImageAltFr, r.title) ?? r.article.featuredImageAltFr,
             }
           : {}),
+        ...(r.article?.featuredImagePhotographerName
+          ? { photographerName: r.article.featuredImagePhotographerName }
+          : {}),
+        ...(r.article?.featuredImagePhotographerUrl
+          ? { photographerUrl: r.article.featuredImagePhotographerUrl }
+          : {}),
+        ...(cat?.slug ? { categorySlug: cat.slug } : {}),
       });
     }
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { altEstAnglais, altFrOuNull, phraseEstAnglaise } from "../image-alt-fr";
+import { altEstAnglais, altFrOuNull, altImageArticle, phraseEstAnglaise } from "../image-alt-fr";
 import { franciserAlts } from "@/server/content-gen/blog/transformations";
 
 describe("altEstAnglais — lexique", () => {
@@ -116,5 +116,33 @@ describe("franciserAlts", () => {
     );
     expect(franciserAlts(sortie, "Mon article")).toBe(sortie);
     expect(franciserAlts(html)).toBe(html);
+  });
+});
+
+describe("altImageArticle (F148, D4)", () => {
+  const titre = "Où trouver les appels d'offres publics pour votre entreprise";
+
+  it("alt hors sujet (description brute de la photo) : repli sur le titre", () => {
+    expect(
+      altImageArticle(
+        "Panneau rouge portant les mots « téléphone public » et « mermaide »",
+        titre,
+        "fr",
+      ),
+    ).toBe(`Illustration : ${titre}`);
+  });
+
+  it("alt français qui parle du sujet : conservé", () => {
+    const alt = "Un dirigeant consulte des appels d'offres sur son ordinateur";
+    expect(altImageArticle(alt, titre, "fr")).toBe(alt);
+  });
+
+  it("alt vide ou anglais : même repli que avant", () => {
+    expect(altImageArticle(null, titre, "fr")).toBe(`Illustration : ${titre}`);
+    expect(altImageArticle("robot hand", titre, "fr")).toBe(`Illustration : ${titre}`);
+  });
+
+  it("en anglais : alt inchangé", () => {
+    expect(altImageArticle("A red sign", "Public tenders", "en")).toBe("A red sign");
   });
 });
