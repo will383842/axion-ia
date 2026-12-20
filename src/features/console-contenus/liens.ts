@@ -79,3 +79,25 @@ export function lienFiche(adminPrefix: string, cle: string): string {
 export function lienConsoleAxion(adminPrefix: string): string {
   return `/fr/${adminPrefix}`;
 }
+
+/**
+ * Lit la clé telle qu'elle arrive dans l'adresse. Un « % » mal formé lève une URIError à
+ * `decodeURIComponent` : ici, c'est une clé invalide (`null`), jamais une exception.
+ */
+export function lireCleFicheUrl(brute: string): CleFiche | null {
+  try {
+    return lireCleFiche(decodeURIComponent(brute));
+  } catch {
+    return null;
+  }
+}
+
+/** Fiche d'une campagne dans la console Axion-IA.com : `/fr/<adminPrefix>/content-gen/coverage/<id>`. */
+export function lienCampagneAxion(adminPrefix: string, id: string): string {
+  return `/fr/${adminPrefix}/content-gen/coverage/${encodeURIComponent(id)}`;
+}
+
+/** Assistant de création d'une campagne (console Axion-IA.com) : `/fr/<adminPrefix>/content-gen/campaigns/new`. */
+export function lienNouvelleCampagneAxion(adminPrefix: string): string {
+  return `/fr/${adminPrefix}/content-gen/campaigns/new`;
+}

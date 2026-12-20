@@ -64,6 +64,10 @@ describe("garde d'accès de la console contenus", () => {
     auth.mockResolvedValue({ user: { role: "inconnu" } });
     const el = (await LayoutConsoleContenus(props("fr", vrai))) as { type: unknown };
     expect(el.type).toBe(AccesRefuse);
+    // Comme la console admin : le retour mène à la connexion, pas à une page qui refuse encore.
+    expect((el as unknown as { props: { retourHref: string } }).props.retourHref).toBe(
+      `/fr/${vrai}/login`,
+    );
   });
 
   it("rôle reconnu : le cadre `.cc-app` entoure la page", async () => {

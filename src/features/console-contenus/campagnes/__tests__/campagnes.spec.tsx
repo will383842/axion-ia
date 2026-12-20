@@ -6,16 +6,25 @@ const pause = vi.fn();
 const reprise = vi.fn();
 const role = vi.fn();
 const revalidatePath = vi.fn();
-const revalidateTag = vi.fn();
 
 vi.mock("../campagnes.css", () => ({}));
-vi.mock("@/features/console-contenus/Cadre", () => ({
+const rafraichirCompteurs = vi.fn();
+vi.mock("@/features/console-contenus/contrat-serveur", () => ({
   Cadre: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  rafraichirCompteurs: () => rafraichirCompteurs(),
+}));
+vi.mock("../../contrat-serveur", () => ({
+  rafraichirCompteurs: () => rafraichirCompteurs(),
+}));
+vi.mock("@/lib/prefixe-admin", () => ({ prefixeAdminAttendu: () => "pfx-essai" }));
+vi.mock("next/navigation", () => ({
+  redirect: (url: string) => {
+    throw new Error(`NEXT_REDIRECT:${url}`);
+  },
 }));
 vi.mock("@/auth", () => ({ auth: async () => ({ user: { role: role() } }) }));
 vi.mock("next/cache", () => ({
   revalidatePath: (...a: unknown[]) => revalidatePath(...a),
-  revalidateTag: (...a: unknown[]) => revalidateTag(...a),
   unstable_cache: (f: unknown) => f,
 }));
 vi.mock("@/server/actions/content-gen/coverage", () => ({
@@ -111,7 +120,7 @@ describe("cartes", () => {
       .closest("form") as HTMLFormElement;
     const donnees = new FormData(f);
     expect(donnees.get("id")).toBe("p");
-    expect(donnees.get("adminPrefix")).toBe(P);
+    expect(donnees.has("adminPrefix")).toBe(false);
     expect(container.querySelectorAll("form")).toHaveLength(2);
   });
 });
@@ -121,35 +130,60 @@ describe("actions serveur", () => {
     pause.mockReset().mockResolvedValue({ ok: true });
     reprise.mockReset().mockResolvedValue({ ok: true });
     revalidatePath.mockReset();
-    revalidateTag.mockReset();
+    rafraichirCompteurs.mockReset();
     role.mockReset();
   });
   function formulaire(id: string) {
     const f = new FormData();
     f.set("id", id);
-    f.set("adminPrefix", "pfx-essai");
     return f;
   }
+  async function destination(p: Promise<void>): Promise<string> {
+    try {
+      await p;
+    } catch (e) {
+      return (e as Error).message.replace("NEXT_REDIRECT:", "");
+    }
+    return "";
+  }
 
-  it("pause : appelle pauseCampaign avec l'id puis rafraîchit page et pastilles", async () => {
+  it("pause : appelle pauseCampaign, rafraîchit page (préfixe serveur) et pastilles", async () => {
     role.mockReturnValue("admin");
-    await mettreEnPause(formulaire("abc"));
+    const vers = await destination(mettreEnPause(formulaire("abc")));
     expect(pause).toHaveBeenCalledWith("abc");
     expect(revalidatePath).toHaveBeenCalledWith("/fr/pfx-essai/contenus/campagnes");
-    expect(revalidateTag.mock.calls[0]?.[0]).toBe("console-contenus:compteurs");
+    expect(rafraichirCompteurs).toHaveBeenCalledTimes(1);
+    expect(vers).toBe("/fr/pfx-essai/contenus/campagnes");
   });
 
   it("reprise : appelle resumeCampaign", async () => {
     role.mockReturnValue("super_admin");
-    await reprendre(formulaire("abc"));
+    await destination(reprendre(formulaire("abc")));
     expect(reprise).toHaveBeenCalledWith("abc");
   });
 
-  it("rôle sans écriture : rien n'est appelé", async () => {
+  it("refus de l'action (ok:false) : le message revient dans ?erreur=", async () => {
+    role.mockReturnValue("admin");
+    pause.mockResolvedValue({ ok: false, message: "Cette campagne n'est pas en cours." });
+    const vers = await destination(mettreEnPause(formulaire("abc")));
+    expect(vers).toBe(
+      "/fr/pfx-essai/contenus/campagnes?erreur=Cette+campagne+n%27est+pas+en+cours.",
+    );
+  });
+
+  it("erreur levée : un message lisible revient aussi", async () => {
+    role.mockReturnValue("admin");
+    reprise.mockRejectedValue(new Error("boom"));
+    const vers = await destination(reprendre(formulaire("abc")));
+    expect(vers).toContain("?erreur=");
+  });
+
+  it("rôle sans écriture : rien n'est appelé, message affiché", async () => {
     role.mockReturnValue("lecteur");
-    await mettreEnPause(formulaire("abc"));
+    const vers = await destination(mettreEnPause(formulaire("abc")));
     expect(pause).not.toHaveBeenCalled();
-    expect(revalidateTag).not.toHaveBeenCalled();
+    expect(rafraichirCompteurs).not.toHaveBeenCalled();
+    expect(vers).toContain("?erreur=");
   });
 });
 
@@ -161,5 +195,17 @@ describe("page", () => {
     expect(lien.tagName).toBe("A");
     expect(lien.getAttribute("href")).toBe("/fr/pfx-essai/content-gen/campaigns/new");
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+  });
+
+  it("affiche le message d'erreur reçu et la note sur la pastille", async () => {
+    role.mockReturnValue("admin");
+    render(
+      await PageCampagnes({
+        params: Promise.resolve({ adminPrefix: "pfx-essai" }),
+        searchParams: Promise.resolve({ erreur: "Rien n'a été mis en pause." }),
+      }),
+    );
+    expect(screen.getByRole("alert").textContent).toContain("Rien n'a été mis en pause.");
+    expect(screen.getByText(/pastille du menu ne compte que/)).toBeTruthy();
   });
 });
