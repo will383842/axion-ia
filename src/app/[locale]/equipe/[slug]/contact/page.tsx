@@ -26,7 +26,7 @@ import { ficheDepuisMembre } from "@/lib/equipe/depuis-membre";
 import { fichePublique } from "@/lib/equipe/regles";
 import { titreFiche } from "@/lib/equipe/reponse-courte";
 import { etapesApres, sousTitreEcrireA } from "@/lib/equipe/ecrire-a";
-import { interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { submitContactEquipeAction } from "@/features/unified-contact/actions-equipe";
 
 export const dynamic = "force-dynamic";
@@ -92,8 +92,9 @@ async function lireContexte(locale: string, slug: string): Promise<Contexte | nu
   }
   if (!resolu || resolu.type !== "membre") return null;
   if (resolu.membre.category !== "apporteur") return null;
+  const logoPhoto = await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto).catch(() => false);
   try {
-    const { fiche } = ficheDepuisMembre(resolu.membre);
+    const { fiche } = ficheDepuisMembre(resolu.membre, { logoPhoto });
     const publique = fichePublique(fiche);
     if (!publique || publique.slug !== slug) return null;
     const promesse = await promesseDe(slug);
