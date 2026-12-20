@@ -1,0 +1,139 @@
+/**
+ * Châssis v2027 des espaces connectés « ressources » : en-tête (logo, libellé, navigation, personne connectée),
+ * colonne de lecture, pied. Maquettes `45-espaces-connectes`. SERVEUR : aucun JavaScript ajouté (le bouton de
+ * déconnexion est le composant client existant, passé en `deconnexion`). Feuille : `espaces-connectes.css`.
+ */
+import Link from "next/link";
+import type { ReactNode } from "react";
+
+import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
+import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
+import type { PageRefonte } from "@/lib/refonte/pages";
+
+export type Courant = "documents" | "ressources" | null;
+
+function initiales(texte: string): string {
+  const base = texte.split("@")[0] ?? texte;
+  const mots = base.split(/[\s._-]+/).filter(Boolean);
+  const a = mots[0]?.charAt(0) ?? "";
+  const b = mots[1]?.charAt(0) ?? "";
+  return `${a}${b}`.toUpperCase() || "?";
+}
+
+export function Chassis({
+  cle,
+  libelle,
+  courant = null,
+  personne,
+  deconnexion,
+  large = false,
+  pied = "court",
+  feuillesEnPlus = [],
+  children,
+}: {
+  cle: PageRefonte;
+  libelle: string;
+  /** Navigation « Mon espace » (deux entrées) : montrée seulement si `courant` est défini ou `avecNav`. */
+  courant?: Courant;
+  personne?: string | null;
+  deconnexion?: ReactNode;
+  large?: boolean;
+  pied?: "court" | "long";
+  feuillesEnPlus?: string[];
+  children: ReactNode;
+}) {
+  const avecNav = courant !== null;
+  return (
+    <CadrePage2027 cle={cle}>
+      <FeuillePage2027 cle="espaces-connectes" />
+      {feuillesEnPlus.map((f) => (
+        <FeuillePage2027 key={f} cle={f} />
+      ))}
+      <div className="esp">
+        <div className={`sh ${avecNav ? "sh-res" : "sh-jeton"}${large ? "large" : ""}`}>
+          <header className="hd">
+            <div className="hd-in">
+              {/* eslint-disable-next-line @next/next/no-img-element -- logo vectoriel de la marque, comme le pied v2027 */}
+              <img
+                className="logo-img"
+                src="/images/axion-ia-logo-vectoriel-couleur.svg"
+                width={88}
+                height={37}
+                alt="Axion-IA.com"
+              />
+              <span className="hd-lbl">{libelle}</span>
+              {avecNav ? (
+                <nav className="nav-d n2" aria-label="Mon espace">
+                  <Link
+                    prefetch={false}
+                    className="ni"
+                    href="/fr/espace-ressources"
+                    {...(courant === "documents" ? { "aria-current": "page" as const } : {})}
+                  >
+                    Mes documents
+                  </Link>
+                  <Link
+                    prefetch={false}
+                    className="ni"
+                    href="/fr/mes-ressources"
+                    {...(courant === "ressources" ? { "aria-current": "page" as const } : {})}
+                  >
+                    Mes ressources
+                  </Link>
+                </nav>
+              ) : null}
+              {personne ? (
+                <div className="hd-user">
+                  <span className="av" aria-hidden="true">
+                    {initiales(personne)}
+                  </span>
+                  <span className="hd-nom">{personne}</span>
+                  {deconnexion}
+                </div>
+              ) : null}
+            </div>
+          </header>
+          <main className="mn" id="contenu">
+            {children}
+          </main>
+          <footer className="ft">
+            <div className="ft-in">
+              <p className="ft-q">
+                Une question ?{" "}
+                <Link prefetch={false} href="/fr/contact">
+                  Nous écrire.
+                </Link>
+              </p>
+              <nav className="ft-l" aria-label="Informations légales">
+                <Link prefetch={false} href="/fr/contact">
+                  Nous écrire
+                </Link>
+                {pied === "long" ? (
+                  <Link prefetch={false} href="/fr/mentions-legales">
+                    Mentions légales
+                  </Link>
+                ) : null}
+                <Link prefetch={false} href="/fr/politique-confidentialite">
+                  Confidentialité
+                </Link>
+                {pied === "long" ? (
+                  <Link prefetch={false} href="/fr/mes-donnees">
+                    Mes données
+                  </Link>
+                ) : null}
+                {pied === "long" ? (
+                  <Link prefetch={false} href="/fr/accessibilite">
+                    Accessibilité
+                  </Link>
+                ) : null}
+              </nav>
+              <p className="ft-c">
+                © <span className="nw">Axion-IA.com</span> · Espace privé, non référencé
+              </p>
+            </div>
+          </footer>
+        </div>
+      </div>
+    </CadrePage2027>
+  );
+}

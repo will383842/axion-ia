@@ -11,13 +11,23 @@
 
 import type { Metadata } from "next";
 import { DemanderAccesForm } from "@/components/portail/DemanderAccesForm";
+import { pageNouvelle } from "@/lib/refonte/choix";
 
 export const metadata: Metadata = {
   title: "Accéder à mon espace stagiaire",
   robots: { index: false, follow: false },
 };
 
-export default function DemanderAccesPage() {
+export default async function DemanderAccesPage() {
+  // Refonte 2027 : clé « portail » (éteinte = page actuelle, inchangée).
+  if (await pageNouvelle("portail", "fr")) {
+    const { DemanderAcces2027 } = await import("../_v2027/Ecrans");
+    return (
+      <DemanderAcces2027>
+        <DemanderAccesForm />
+      </DemanderAcces2027>
+    );
+  }
   return (
     <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-12">
       <div className="w-full max-w-md">
