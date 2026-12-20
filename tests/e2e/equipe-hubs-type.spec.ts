@@ -175,7 +175,8 @@ async function enregistrerType(page: Page): Promise<void> {
 }
 
 async function robots(request: APIRequestContext, chemin: string): Promise<[number, string]> {
-  const r = await request.get(chemin);
+  // Sans suivre les renvois : un 307 vers /contact rendrait « 200 » et les balises de la page contact.
+  const r = await request.get(chemin, { maxRedirects: 0 });
   const html = await r.text();
   return [r.status(), html.match(/<meta name="robots" content="([^"]*)"/)?.[1] ?? ""];
 }

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { preload } from "react-dom";
 
 import { FormulaireContactCourt } from "@/components/forms/FormulaireContactCourt";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
@@ -19,6 +20,14 @@ import { jsonLdContact2027 } from "./jsonld-2027";
  * formulaire complet (`ContactFormDepuis` / `UnifiedContactForm`) reste intact pour ses autres usages.
  */
 export function CorpsContact2027() {
+  // La police des pages v2027 (`@font-face` de `socle-2027.css`) n'est découverte qu'avec la feuille de style : sans
+  // ce préchargement elle arrive après le premier affichage et le texte du formulaire glisse au changement de police
+  // (CLS > 0 en arrivant par `#formulaire`). Même fichier que celui du site : aucun octet de plus.
+  preload("/refonte/polices/manrope-latin-var.woff2", {
+    as: "font",
+    type: "font/woff2",
+    crossOrigin: "anonymous",
+  });
   return (
     <CadrePage2027 cle="contact">
       <FeuillePage2027 cle="contact-recherche" />
