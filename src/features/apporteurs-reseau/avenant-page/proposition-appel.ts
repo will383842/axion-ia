@@ -325,8 +325,10 @@ export async function contratEnVigueurPourAppel(
   a: Pick<ApporteurLu, "id" | "signatureApporteur">,
   contratSigneSha256: string | null,
   maintenant: Date,
+  /** Client de la transaction quand la lecture en fait partie (l'acceptation la relit sous verrou). */
+  db?: Pick<typeof prisma, "apporteurAvenant">,
 ): Promise<{ version: string; sha256: string } | null> {
-  const avenants = await lireAvenantEnregistre(a.id);
+  const avenants = await lireAvenantEnregistre(a.id, db);
   const version = versionContratPourAvenantAppel(a.signatureApporteur, avenants, maintenant);
   if (!version) return null;
   const sha256 = empreinteDuContrat(version, a.signatureApporteur, avenants, contratSigneSha256);

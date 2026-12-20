@@ -23,13 +23,20 @@ async function allume(db: DbReglage, key: string): Promise<boolean> {
   return l !== null && lireValeur(l.value).actif;
 }
 
+/** Lit un interrupteur : vrai seulement s'il est allumé. */
+export type LireInterrupteur = (cle: string) => Promise<boolean>;
+
 /**
- * Vrai seulement si `equipe.garde_demandes` ET `equipe.appel_reception` sont allumés. Lecture sans cache, qui LÈVE
- * si la base est muette : l'appelant décide (fermé à la naissance, réessai au départ).
+ * Vrai seulement si `equipe.garde_demandes` ET `equipe.appel_reception` sont allumés. Par défaut, lecture sans cache
+ * dans `db`, qui LÈVE si la base est muette : l'appelant décide (fermé à la naissance, réessai au départ). Un appelant
+ * peut fournir son propre lecteur (lecture avec le cache de 30 s des interrupteurs) ; la règle reste la même.
  */
-export async function receptionAppelEnService(db: DbReglage = prisma as never): Promise<boolean> {
-  if (!(await allume(db, CLES_EQUIPE.gardeDemandes))) return false;
-  return allume(db, CLES_EQUIPE.appelReception);
+export async function receptionAppelEnService(
+  db: DbReglage = prisma as never,
+  lire: LireInterrupteur = (cle) => allume(db, cle),
+): Promise<boolean> {
+  if (!(await lire(CLES_EQUIPE.gardeDemandes))) return false;
+  return lire(CLES_EQUIPE.appelReception);
 }
 
 /** Une offre est déjà posée sur la demande : ses e-mails ne dépendent plus des interrupteurs. */

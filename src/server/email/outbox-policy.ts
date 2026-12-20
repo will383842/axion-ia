@@ -280,6 +280,8 @@ export const LIBELLE_TEMPLATE_EMAIL: Record<string, string> = {
   "apporteur-presentation-recue": "Apporteur : entreprise bien reçue",
   "apporteur-presentation-refusee": "Apporteur : entreprise non réservée",
   "apporteur-presentation-non-retenue": "Apporteur : entreprise non retenue",
+  "apporteur-examen-appel-non-retenu":
+    "Apporteur : examen d'appel clos « non retenu » (faits et droit de contester)",
   "entreprise-prise-de-contact-apporteur": "Prise de contact avec une entreprise présentée",
   "apporteur-presentation-recue-rendez-vous": "Apporteur : entreprise bien reçue (rendez-vous)",
   "apporteur-vigilance": "Apporteur : attestation URSSAF demandée",

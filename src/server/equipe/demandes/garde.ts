@@ -234,7 +234,12 @@ async function lireRegimeAppel(
   avenantEnVigueur: AvenantAppelEnVigueur,
 ): Promise<RegimeDemande> {
   // Une seule règle « réception réellement en service » (les deux interrupteurs), la même que le contrôle au départ.
-  if (!(await receptionAppelEnService(db as never))) return null;
+  if (
+    !(await receptionAppelEnService(db as never, (cle) =>
+      interrupteurEquipeActif(cle as never, db as typeof prisma),
+    ))
+  )
+    return null;
   const a = await db.apporteurReseau.findUnique({
     where: { id: apporteurId },
     select: { statut: true },

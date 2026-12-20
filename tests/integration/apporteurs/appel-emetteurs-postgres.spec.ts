@@ -558,10 +558,17 @@ describe.skipIf(!jetable)("émetteurs appel_v4 sur Postgres réel", () => {
       expect(await lire("demande-appel-offre", job("demande-appel-offre", autre, d.id))).toBeNull();
     });
 
-    it("interrupteur éteint : « attribuée » part, toutes les autres sont retenues", async () => {
+    it("interrupteur éteint et offre déjà posée : elle garde ses e-mails (offre, rappel de l'offre)", async () => {
       await interrupteurGarde(false);
       const a = await apporteur();
       const d = await demande({ apporteurId: a, gardeJusquAt: DANS_2H() });
+      expect(await lire("demande-appel-offre", job("demande-appel-offre", a, d.id))).toBeNull();
+    });
+
+    it("interrupteur éteint et AUCUNE offre posée : « attribuée » part, toutes les autres sont retenues", async () => {
+      await interrupteurGarde(false);
+      const a = await apporteur();
+      const d = await demande({ apporteurId: a, gardeJusquAt: null });
       expect(
         await lire("demande-appel-attribuee", job("demande-appel-attribuee", a, d.id)),
       ).toBeNull();
@@ -574,7 +581,7 @@ describe.skipIf(!jetable)("émetteurs appel_v4 sur Postgres réel", () => {
         "demande-appel-reponse",
       ]) {
         expect(await lire(t, job(t, a, d.id)), t).toMatch(
-          /interrupteur « equipe\.garde_demandes » éteint/,
+          /interrupteur « equipe\.garde_demandes » ou « equipe\.appel_reception » éteint/,
         );
       }
     });

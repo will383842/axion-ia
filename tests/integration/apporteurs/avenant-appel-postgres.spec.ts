@@ -40,7 +40,7 @@ describe.skipIf(!jetable)("avenant d'appel sur Postgres réel", () => {
   const TAG = "test-avenant-appel";
   /** Le gabarit PROPRE à l'avenant d'appel : seul un envoi à ce nom compte comme notification. */
   const GABARIT = "apporteur-avenant-appel-enregistre";
-  const CLES = ["equipe.avenant_appel", "equipe.appel_reception"];
+  const CLES = ["equipe.avenant_appel", "equipe.appel_reception", "equipe.garde_demandes"];
   const apporteurs: string[] = [];
   const ACCEPTE = new Date("2026-12-01T09:00:00.000Z");
   const NOTIFIE = new Date("2026-12-01T09:05:00.000Z");
@@ -311,6 +311,18 @@ describe.skipIf(!jetable)("avenant d'appel sur Postgres réel", () => {
     expect(await g.regimeDemande(a, new Date("2026-12-10"), prisma)).toBe("appel_v4");
     await prisma.siteSetting.update({
       where: { key: "equipe.appel_reception" },
+      data: { value: { actif: false, depuis: null } },
+    });
+    (await import("@/server/equipe/interrupteurs")).viderCacheInterrupteursEquipe();
+    expect(await g.regimeDemande(a, new Date("2026-12-10"), prisma)).toBeNull();
+  });
+
+  it("réception : sans `equipe.garde_demandes`, aucune offre ne naît (les e-mails seraient retenus)", async () => {
+    const a = await apporteur();
+    await ligne(a, { preuve: { notifieAt: NOTIFIE.toISOString() } });
+    expect(await g.regimeDemande(a, new Date("2026-12-10"), prisma)).toBe("appel_v4");
+    await prisma.siteSetting.update({
+      where: { key: "equipe.garde_demandes" },
       data: { value: { actif: false, depuis: null } },
     });
     (await import("@/server/equipe/interrupteurs")).viderCacheInterrupteursEquipe();

@@ -49,6 +49,11 @@ export interface EntreeAppel {
   pause?: boolean;
   /** Accord de l'entreprise pour le téléphone ; inconnu = absent. */
   rappelSouhaite?: boolean;
+  /**
+   * L'avenant d'appel ou le contrat de cette personne a pris fin (article 15.4 ou 15.5) : une offre NON prise n'est
+   * plus prenable (le serveur la refuse). Une option déjà prise se poursuit : elle n'est pas concernée.
+   */
+  offreEteinte?: boolean;
 }
 
 /**
@@ -158,6 +163,8 @@ export function construireAppel(e: EntreeAppel, maintenant: Date): AppelEspace |
     // passée, la carte reprend son chemin habituel (« trop tard »).
     if (e.pause === true && garde.getTime() > maintenant.getTime())
       return { ...base, etat: "pause" };
+    // Offre éteinte par la fin de l'avenant ou du contrat : ni « Je prends », ni cause ; la demande n'est plus disponible.
+    if (e.offreEteinte === true) return { ...base, etat: "plus_disponible" };
     return { ...base, etat: "offre", fin: garde, finInitiale: garde, faits: faitsOffre(e) };
   }
 
@@ -167,6 +174,7 @@ export function construireAppel(e: EntreeAppel, maintenant: Date): AppelEspace |
     if (!e.appelPrisAt) {
       if (e.pause === true && fin instanceof Date && fin.getTime() > maintenant.getTime())
         return { ...base, etat: "pause" };
+      if (e.offreEteinte === true) return { ...base, etat: "plus_disponible" };
       return { ...base, etat: "offre", faits: faitsOffre(e) };
     }
     return { ...base, etat: "pris", coordonnees: visibles(e, maintenant) };

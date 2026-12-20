@@ -35,6 +35,8 @@ const m = vi.hoisted(() => ({
   alerteContrat: vi.fn(),
   alerteFile: vi.fn(),
   courseAuProchainUpdate: false,
+  /** Exécuté quand la transaction d'écriture prend son verrou (simule un événement arrivé juste avant). */
+  auVerrou: null as null | (() => void),
 }));
 
 function correspond(l: Ligne, w: Record<string, unknown>): boolean {
@@ -121,7 +123,10 @@ vi.mock("@/lib/prisma", () => {
       ),
     },
     $executeRaw: m.executeRaw,
-    $queryRaw: vi.fn(async () => []),
+    $queryRaw: vi.fn(async () => {
+      m.auVerrou?.();
+      return [];
+    }),
   };
   prisma["$transaction"] = async (fn: (tx: unknown) => Promise<unknown>) => fn(prisma);
   return { prisma };
@@ -205,6 +210,7 @@ beforeEach(() => {
   m.envoyer.mockResolvedValue("envoye");
   m.emprunt.mockResolvedValue(true);
   m.executeRaw.mockResolvedValue(1);
+  m.auVerrou = null;
 });
 
 function ligneV1(statut: string): Ligne {
@@ -364,6 +370,23 @@ describe("corrections de l'avenant d'appel", () => {
     const r = await decider();
     expect(r.ok).toBe(false);
     expect(l.statut).toBe("propose");
+    expect(m.alerteContrat).toHaveBeenCalledTimes(1);
+  });
+
+  it("n°4 bis : le contrat change entre le contrôle et l'écriture : relu DANS la transaction, rien n'est écrit, l'équipe est alertée", async () => {
+    const l = await proposee();
+    // Le contrôle hors transaction passe ; l'avenant de contrat est enregistré juste avant l'écriture.
+    m.auVerrou = () => {
+      m.apporteur!.signatureApporteur = { version: "2.8" };
+    };
+    const r = await decider();
+    expect(r).toEqual({
+      ok: false,
+      raison: "refus",
+      message: "Votre contrat a changé, nous vous envoyons une nouvelle proposition.",
+    });
+    expect(l.statut).toBe("propose");
+    expect(m.envoyer).not.toHaveBeenCalled();
     expect(m.alerteContrat).toHaveBeenCalledTimes(1);
   });
 

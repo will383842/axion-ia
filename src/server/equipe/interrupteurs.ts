@@ -347,6 +347,13 @@ export async function ecrireInterrupteurEquipe(
   viderCacheInterrupteursEquipe();
 }
 
+/**
+ * Dépendance annoncée par l'écran et la commande des interrupteurs : la réception « appel » n'est en service que si
+ * `equipe.garde_demandes` ET `equipe.appel_reception` sont allumés (`reception-en-service.ts`).
+ */
+export const PHRASE_DEPENDANCE_RECEPTION_APPEL =
+  "La réception « appel » ne fonctionne que si « equipe.garde_demandes » et « equipe.appel_reception » sont allumés ensemble : sans le premier, aucune offre ne naît.";
+
 export const LIBELLES_INTERRUPTEURS: Record<
   CleEquipe,
   { nom: string; allume: string; eteint: string }
@@ -395,7 +402,7 @@ export const LIBELLES_INTERRUPTEURS: Record<
   [CLES_EQUIPE.appelReception]: {
     nom: "Demandes de clients : réception sous le régime appel",
     allume:
-      "une demande reçue par la page d'une personne ayant signé l'avenant appel est reçue sous ce régime : offre posée, ou demande rendue à Axion-IA.com si l'entreprise est déjà occupée",
+      "une demande reçue par la page d'une personne ayant signé l'avenant appel est reçue sous ce régime : offre posée, ou demande rendue à Axion-IA.com si l'entreprise est déjà occupée ; ne vaut que si « Demandes de clients : offre de priorité » (equipe.garde_demandes) est aussi allumé, sinon aucune offre ne naît",
     eteint: "aucune demande n'est reçue sous ce régime : comportement actuel, rien n'est écrit",
   },
   [CLES_EQUIPE.avenantAppel]: {

@@ -1,8 +1,8 @@
 // Parcours 30 — avenant « option d'appel » (`option-appel-v1`), PAR L'INTERFACE (bac à sable local).
 // La console propose l'avenant depuis la fiche (onglet Contrat) ; l'apporteur le lit sur un écran de 360 px (résumé
 // d'abord, puis texte entier, deux cases non cochées) et l'accepte ; la console dit qu'il n'est pas encore en vigueur
-// tant que l'e-mail de confirmation n'est pas parti. Interrupteur éteint : rien de neuf, la page de l'espace est
-// introuvable. Données fictives, aucun envoi réel (sans worker, l'e-mail reste dans la file du Redis local).
+// tant que l'e-mail de confirmation n'est pas parti. Interrupteur éteint : la page de l'espace est introuvable ; la fiche ne
+// garde que la fin demandée et le renvoi de l'exemplaire (avenant accepté). Données fictives, aucun envoi réel (sans worker, l'e-mail reste dans la file du Redis local).
 import { expect, test, type Page } from "@playwright/test";
 
 import { ADMIN_PREFIX, loginAsAdmin } from "../fixtures/admin-auth";
@@ -102,7 +102,7 @@ test.describe.serial("@apporteur parcours 30 — avenant de l'option d'appel", (
     await capture(page, "30c-console-acceptee");
   });
 
-  test("(d) interrupteur éteint : page de l'espace introuvable, rien de neuf dans la fiche", async ({
+  test("(d) interrupteur éteint : page de l'espace introuvable ; la fiche ne garde que la fin demandée et le renvoi", async ({
     page,
   }) => {
     test.setTimeout(240_000);
@@ -110,6 +110,10 @@ test.describe.serial("@apporteur parcours 30 — avenant de l'option d'appel", (
     const r = await page.goto(`${c.lien}/avenant-appel`);
     expect(r?.status()).toBe(404);
     await admin.goto(fiche(), { waitUntil: "networkidle" });
-    await expect(admin.locator("[data-bloc-avenant-appel]")).toHaveCount(0);
+    // L'avenant est accepté (c) : la fin demandée par l'apporteur reste possible, interrupteur éteint ; « proposer » non.
+    const bloc = admin.locator("[data-bloc-avenant-appel]");
+    await expect(bloc.locator("[data-avenant-appel-eteint]")).toBeVisible();
+    await expect(bloc.getByRole("button", { name: "Enregistrer la fin demandée" })).toBeVisible();
+    await expect(bloc.getByRole("button", { name: "Proposer l'option d'appel" })).toHaveCount(0);
   });
 });
