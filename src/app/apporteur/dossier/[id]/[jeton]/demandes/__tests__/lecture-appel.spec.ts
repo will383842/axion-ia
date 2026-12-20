@@ -7,6 +7,7 @@ const h = vi.hoisted(() => ({
   lignes: [] as Array<Record<string, unknown>>,
   entreprises: [] as Array<Record<string, unknown>>,
   entreprisesPanne: false,
+  details: {} as Record<string, unknown>,
   journal: [] as Array<Record<string, unknown>>,
   pauses: [] as Array<{ memberId: string }>,
   pausesPanne: null as null | { code?: string },
@@ -38,7 +39,7 @@ vi.mock("@/lib/prisma", () => ({
           contactName: "Camille Démo",
           contactPhone: "0600000000",
           contactEmail: "camille@exemple.invalid",
-          details: { ville: "Villefictive", message: "Mon message" },
+          details: { ville: "Villefictive", message: "Mon message", ...h.details },
         },
       ],
     },
@@ -151,6 +152,7 @@ beforeEach(() => {
   h.lignes = [];
   h.entreprises = [];
   h.entreprisesPanne = false;
+  h.details = {};
   h.journal = [];
   h.pauses = [];
   h.pausesPanne = null;
@@ -358,12 +360,14 @@ describe("lecture : la carte appel", () => {
     h.entreprisesPanne = true;
     expect((await lire()).appel!.faits).toEqual(vide);
   });
-  it("13. faits : jamais le besoin du client, ni le nom de l'entreprise avant la prise", async () => {
+  it("13. faits : jamais le message du client, ni le nom de l'entreprise avant la prise", async () => {
     h.entreprises = [entreprise()];
+    h.details = { unifiedType: "formation", subType: "texte libre secret" };
     h.lignes = [ligne({ siretOrigine: "suggestion" })];
     const d = await lire();
     const texte = JSON.stringify(d);
-    expect(d.appel!.faits.besoin).toBeNull();
+    expect(d.appel!.faits.besoin).toBe("Formation IA");
+    expect(texte).not.toContain("texte libre secret");
     for (const m of [
       "Atelier Démo",
       "Camille",
@@ -373,6 +377,55 @@ describe("lecture : la carte appel", () => {
       "Mon message",
     ])
       expect(texte).not.toContain(m);
+  });
+  it("13 bis. besoin : lu sans faits d'entreprise, et malgré une entreprise opposée ; après la prise, plus de besoin à la carte", async () => {
+    h.details = { unifiedType: "audit" };
+    h.lignes = [ligne({ siretOrigine: null })];
+    expect((await lire()).appel!.faits).toEqual({
+      secteur: null,
+      effectif: null,
+      departement: null,
+      besoin: "Audit IA",
+    });
+    h.entreprises = [entreprise({ oppositionProspectionRNE: true })];
+    h.lignes = [ligne({ siretOrigine: "suggestion" })];
+    expect((await lire()).appel!.faits).toEqual({
+      secteur: null,
+      effectif: null,
+      departement: null,
+      besoin: "Audit IA",
+    });
+    h.entreprises = [entreprise()];
+    expect((await lire()).appel!.faits).toMatchObject({
+      secteur: "Bâtiment",
+      besoin: "Audit IA",
+    });
+    h.lignes = [ligne({ appelPrisAt: PRIS })];
+    expect((await lire()).appel!.faits.besoin).toBeNull();
+  });
+  it("13 ter. besoin : valeur hostile, inconnue ou hors besoin client : aucun besoin", async () => {
+    h.lignes = [ligne({})];
+    for (const unifiedType of [
+      "presse",
+      "recrutement",
+      "partenariat",
+      "investisseur",
+      "speaker",
+      "support_client",
+      "autre",
+      "inconnu",
+      "__proto__",
+      "constructor",
+      "toString",
+      "",
+      42,
+      ["audit"],
+      { audit: 1 },
+      null,
+    ]) {
+      h.details = { unifiedType };
+      expect((await lire()).appel!.faits.besoin, JSON.stringify(unifiedType)).toBeNull();
+    }
   });
   it("14. la lecture de la garde qui échoue retire aussi les coordonnées de la carte", async () => {
     h.lignes = [ligne({ appelPrisAt: PRIS })];

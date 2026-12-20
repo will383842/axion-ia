@@ -18,6 +18,7 @@ export const TEXTES_APPEL = {
 
   offre: "Une entreprise a fait une demande sur votre page.",
   faitsSource: "D'après les informations reçues. À vérifier avec le client.",
+  besoinClient: (sujet: string) => `Sujet choisi par le client : ${sujet}`,
   faitsAbsents: "Les détails s'affichent quand vous prenez la demande.",
   delaiJusqua: (quand: string) => `Jusqu'à ${quand}`,
   delaiDans: (duree: string) => `dans ${duree}`,

@@ -23,7 +23,10 @@ export interface VueAppel {
   /** Vrai : l'entreprise n'a pas donné son accord pour le téléphone (inconnu = vrai). */
   sansTelephone: boolean;
   coordonnees: CoordonneesAppel | null;
+  /** Faits de l'entreprise (registre) : secteur, effectif, département. Jamais le besoin. */
   faits: string[];
+  /** Sujet choisi par le client dans le formulaire (valeur fermée), ou `null`. Venu du client, pas du registre. */
+  besoin: string | null;
   delai: { jusqua: string; dans: string } | null;
   /** « 18 h » le jour même, sinon « demain 11 h ». Pour pris et essai. */
   fin: string | null;
@@ -102,6 +105,7 @@ function fermee(etat: EtatAppel, test: boolean, extra: Partial<VueAppel> = {}): 
     sansTelephone: false,
     coordonnees: null,
     faits: [],
+    besoin: null,
     delai: null,
     fin: null,
     finInitiale: null,
@@ -152,9 +156,10 @@ export function vueCarteAppel(appel: AppelEspace, maintenant: Date, peutAgir: bo
       return fermee("offre", test, {
         actif: true,
         principal: peutAgir ? "prendre" : null,
-        faits: [f.secteur, f.effectif, f.departement, f.besoin]
+        faits: [f.secteur, f.effectif, f.departement]
           .map(texte)
           .filter((x): x is string => x !== null),
+        besoin: texte(f.besoin),
         delai: {
           jusqua: quand(appel.fin, maintenant),
           dans: dureeCourte(Math.ceil((appel.fin.getTime() - m) / 60_000)),
