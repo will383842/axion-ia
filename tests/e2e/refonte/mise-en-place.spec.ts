@@ -5,16 +5,21 @@ import { activerApercu, axeSansErreur, eteindreApercu, verifierLiensDuMain } fro
 test.describe.configure({ timeout: 90_000 });
 
 /**
- * « Mise en place de l'IA » v2027 : hub et gabarit par fonction, en APERÇU ADMIN (la clé reste à « ancienne »).
+ * « Mise en place de l'IA » v2027 : hub et gabarit par fonction, en APERÇU ADMIN (hub : clé « mise-en-place » à « nouvelle », en ligne ; gabarit par fonction : clé encore à « ancienne »).
  * Projet `chromium` seulement (cookie d'aperçu `Secure`). Aucun formulaire dans ces pages : aucun envoi.
  */
 const PAGES = [
-  { chemin: "/fr/implementation", h1: /Mise en place de l’IA/ },
+  { allumee: true, chemin: "/fr/implementation", h1: /Mise en place de l’IA/ },
   {
+    allumee: false,
     chemin: "/fr/implementation/par-fonction/service-client",
     h1: /Automatiser votre service client/,
   },
-  { chemin: "/fr/implementation/par-fonction/ventes-prospection", h1: /Automatiser vos ventes/ },
+  {
+    allumee: false,
+    chemin: "/fr/implementation/par-fonction/ventes-prospection",
+    h1: /Automatiser vos ventes/,
+  },
 ] as const;
 
 /** Largeurs de la consigne : 390, 768, 1440 + iPhone SE (375) et Galaxy S (360). */
@@ -71,10 +76,16 @@ test.describe("aperçu allumé", () => {
       await expect(page.locator("h1")).toHaveCount(1);
       await expect(page.locator("h1")).toContainText(p.h1);
       await expect(page.locator('.p27[data-refonte="2027"]')).toHaveCount(1);
-      await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute(
-        "content",
-        /noindex/,
-      );
+      if (p.allumee)
+        await expect(page.locator('meta[name="robots"]').first()).not.toHaveAttribute(
+          "content",
+          /noindex/,
+        );
+      else
+        await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute(
+          "content",
+          /noindex/,
+        );
       await axeSansErreur(page);
       await verifierLiensDuMain(page);
       expect(erreurs).toEqual([]);
@@ -118,9 +129,20 @@ test.describe("aperçu allumé", () => {
   });
 });
 
-test("aperçu éteint : aucune trace de la v2027 sur les pages publiques", async ({ page }) => {
+test("public : le hub est en ligne (v2027, indexable), le gabarit par fonction reste l'ancienne page", async ({
+  page,
+}) => {
   await eteindreApercu(page);
-  for (const chemin of ["/fr/implementation", "/fr/implementation/par-fonction/service-client"]) {
+  const hub = await page.goto("/fr/implementation");
+  expect(hub?.ok()).toBe(true);
+  const htmlHub = await page.content();
+  expect(htmlHub).toContain('data-refonte="2027"');
+  expect(htmlHub).toContain("/refonte/pages/mise-en-place.css");
+  await expect(page.locator('meta[name="robots"]').first()).not.toHaveAttribute(
+    "content",
+    /noindex/,
+  );
+  for (const chemin of ["/fr/implementation/par-fonction/service-client"]) {
     const r = await page.goto(chemin);
     expect(r?.ok()).toBe(true);
     const html = await page.content();

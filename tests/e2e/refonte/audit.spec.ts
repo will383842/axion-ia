@@ -10,12 +10,27 @@ test.describe.configure({ timeout: 90_000 });
  * cookie `Secure`). Aperçu éteint : aucune trace de la nouvelle version. Aucun formulaire envoyé, aucune réservation.
  */
 const PAGES = [
-  { chemin: "/fr/audit", cle: "audit", h1: "Audit IA en entreprise" },
-  { chemin: "/fr/audit/cible", cle: "audit-niveau", h1: "Audit IA d’un service" },
-  { chemin: "/fr/audit/strategique-pme", cle: "audit-niveau", h1: "Audit stratégique IA" },
-  { chemin: "/fr/audit/strategique-eti", cle: "audit-niveau", h1: "ETI et grands groupes" },
-  { chemin: "/fr/audit/demande", cle: "audit-demande", h1: "Demander un audit IA" },
-  { chemin: "/fr/prix-audit-ia", cle: "prix-audit-ia", h1: "Combien coûte un audit IA" },
+  { allumee: true, chemin: "/fr/audit", cle: "audit", h1: "Audit IA en entreprise" },
+  { allumee: false, chemin: "/fr/audit/cible", cle: "audit-niveau", h1: "Audit IA d’un service" },
+  {
+    allumee: false,
+    chemin: "/fr/audit/strategique-pme",
+    cle: "audit-niveau",
+    h1: "Audit stratégique IA",
+  },
+  {
+    allumee: false,
+    chemin: "/fr/audit/strategique-eti",
+    cle: "audit-niveau",
+    h1: "ETI et grands groupes",
+  },
+  { allumee: true, chemin: "/fr/audit/demande", cle: "audit-demande", h1: "Demander un audit IA" },
+  {
+    allumee: true,
+    chemin: "/fr/prix-audit-ia",
+    cle: "prix-audit-ia",
+    h1: "Combien coûte un audit IA",
+  },
 ] as const;
 
 /** Largeurs : 390, 768, 1440, plus iPhone SE (375) et Galaxy S (360). */
@@ -66,12 +81,20 @@ async function controles(page: Page) {
   expect(deformees).toEqual([]);
 }
 
-test.describe("Audit IA v2027, aperçu éteint", () => {
+test.describe("Audit IA v2027, public (hub, demande et prix en ligne ; niveaux éteints)", () => {
   for (const p of PAGES) {
-    test(`${p.chemin} : le public reçoit l'ancienne page`, async ({ page }) => {
+    test(`${p.chemin} : le public reçoit ${p.allumee ? "la nouvelle" : "l'ancienne"} page`, async ({
+      page,
+    }) => {
       const r = await page.goto(p.chemin);
       expect(r?.ok()).toBe(true);
       const html = await page.content();
+      if (p.allumee) {
+        expect(html).toContain('data-refonte="2027"');
+        expect(html).toContain("/refonte/pages/audit.css");
+        await expect(page.locator('meta[name="robots"]')).not.toHaveAttribute("content", /noindex/);
+        return;
+      }
       expect(html).not.toContain('data-refonte="2027"');
       expect(html).not.toContain("/refonte/pages/audit.css");
       // Une balise `preload` peut apparaître après hydratation (préchargement des liens vers les pages allumées) : seule une feuille APPLIQUÉE compte.
@@ -109,7 +132,13 @@ test.describe("Audit IA v2027, aperçu allumé", () => {
         await expect(page.locator(`[data-refonte="2027"][data-page="${p.cle}"]`)).toHaveCount(1);
         await expect(page.locator("h1")).toHaveCount(1);
         await expect(page.locator("h1")).toContainText(p.h1);
-        await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+        if (p.allumee)
+          await expect(page.locator('meta[name="robots"]')).not.toHaveAttribute(
+            "content",
+            /noindex/,
+          );
+        else
+          await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
         await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
           "href",
           new RegExp(`${p.chemin}$`),
