@@ -17,6 +17,10 @@ const h = vi.hoisted(() => ({
   prisma: {
     adminUser: { findUnique: vi.fn(), update: vi.fn(), updateMany: vi.fn() },
     activityLog: { create: vi.fn() },
+    adminCodeSecours: {
+      updateMany: vi.fn(async () => ({ count: 0 })),
+      createMany: vi.fn(async () => ({ count: 10 })),
+    },
     $transaction: vi.fn(),
   },
   limite: vi.fn(),
@@ -182,7 +186,8 @@ describe("confirmation : activation", () => {
     h.base.secret = chiffrerSecret2FA(ID, SECRET);
     const { setup2FAConfirmAction } = await import("../actions");
     const res = await setup2FAConfirmAction(vide, formulaire(current2FACode(SECRET)));
-    expect(res).toEqual({ ok: true });
+    expect(res).toMatchObject({ ok: true });
+    expect(res.ok && res.codes).toHaveLength(10);
     expect(h.base.enabled).toBe(true);
     expect(h.prisma.activityLog.create).toHaveBeenCalledTimes(1);
     expect(h.prisma.activityLog.create.mock.calls[0]?.[0].data.action).toBe("auth.2fa.enabled");
@@ -216,7 +221,7 @@ describe("confirmation : activation", () => {
     h.base.enabled = true;
     const { setup2FAStartAction, setup2FAConfirmAction } = await import("../actions");
     const d = await setup2FAStartAction();
-    expect(d).toEqual({ ok: false, error: "2FA déjà activée." });
+    expect(d).toEqual({ ok: false, error: "2FA déjà activée.", dejaActive: true });
     const c = await setup2FAConfirmAction(vide, formulaire(current2FACode(SECRET)));
     expect(c).toEqual({ ok: false, error: "2FA déjà activée." });
     expect(h.prisma.activityLog.create).not.toHaveBeenCalled();
