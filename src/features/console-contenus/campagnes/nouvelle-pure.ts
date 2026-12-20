@@ -435,13 +435,33 @@ export function reservationJourUsd(
   return (ctx.dejaUtiliseJour + rythmeTotal) * COUT_MAX_PAR_CONTENU_USD;
 }
 
-/** Somme des rythmes de TOUTES les campagnes du plan (Guides + Villes : les deux comptent). */
-export function rythmeTotalDuPlan(campagnes: ReadonlyArray<{ readonly rythme: number }>): number {
-  return campagnes.reduce((s, c) => s + c.rythme, 0);
+/**
+ * Rythme SIMULTANÉ maximal du plan : le plus grand total de rythmes des campagnes actives le même
+ * jour. Guides puis Villes « à la suite » ne produisent jamais ensemble (maximum, pas somme) ;
+ * en parallèle, les rythmes s'additionnent.
+ */
+export function rythmeSimultaneDuPlan(
+  campagnes: ReadonlyArray<{
+    readonly rythme: number;
+    readonly debutJour: string;
+    readonly dureeJours: number;
+  }>,
+): number {
+  let max = 0;
+  for (const ref of campagnes) {
+    // Le maximum est atteint un jour de début de campagne.
+    let somme = 0;
+    for (const c of campagnes) {
+      const decalage = ecartJours(c.debutJour, ref.debutJour);
+      if (decalage >= 0 && decalage < c.dureeJours) somme += c.rythme;
+    }
+    max = Math.max(max, somme);
+  }
+  return max;
 }
 
 /**
- * Refus de budget d'un LANCEMENT : le rythme de tout le plan, ajouté à ce que les autres campagnes
+ * Refus de budget d'un LANCEMENT : le rythme simultané du plan, ajouté à ce que les autres campagnes
  * engagent déjà, ne doit pas réserver (3 $ par contenu) plus que le budget du jour. Un budget absent,
  * nul ou illisible BLOQUE : ce n'est pas une absence de limite. `null` = rien à refuser.
  */
@@ -585,7 +605,7 @@ export function planifierNouvelle(
   }
 
   const coutMaxUsd = n * COUT_MAX_PAR_CONTENU_USD;
-  const rythmeTotal = rythmeTotalDuPlan(campagnes);
+  const rythmeTotal = rythmeSimultaneDuPlan(campagnes);
   const refusLancement = refusBudget(ctx, rythmeTotal);
   if (options.lancer && refusLancement !== null) return { ok: false, message: refusLancement };
   // Même formule que le refus : l'alerte et le blocage ne peuvent pas diverger.

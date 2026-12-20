@@ -35,7 +35,10 @@ vi.mock("@/lib/prisma", () => {
         });
         await precedent;
         try {
-          return await fn({ $executeRaw: async () => 1 });
+          return await fn({
+            $executeRaw: async () => 1,
+            coverageCampaign: { findFirst: (...a: unknown[]) => dejaCree(...a) },
+          });
         } finally {
           liberer();
         }
@@ -339,15 +342,15 @@ describe("nouvelle campagne : budget du jour", () => {
     await destination(brouillonNouvelleCampagne(formulaire()));
     expect(creer).toHaveBeenCalledTimes(1);
   });
-  it("budget relu juste avant launchCampaign : une autre campagne a pris la place, rien n'est lancé", async () => {
+  it("budget relu SOUS LE VERROU, avant toute création : une autre campagne a pris la place, rien n'est créé ni lancé", async () => {
     contexte
       .mockReset()
       .mockImplementationOnce(contexteParDefaut)
       .mockImplementation(() => ({ ...contexteParDefaut(), dejaUtiliseJour: 5 }));
     const vers = await destination(lancerNouvelleCampagne(formulaire()));
-    expect(creer).toHaveBeenCalledTimes(1);
+    expect(creer).not.toHaveBeenCalled();
     expect(lancer).not.toHaveBeenCalled();
-    expect(decodeURIComponent(vers).replace(/\+/g, " ")).toContain("Budget du jour");
+    expect(decodeURIComponent(vers).replace(/\+/g, " ")).toMatch(/Budget du jour|déjà épuisé/);
   });
 });
 
@@ -460,16 +463,16 @@ describe("nouvelle campagne : consignes de relecture argent (verrou, Redis, budg
     expect(lancer).toHaveBeenCalledTimes(1);
   });
 
-  it("budget contrôlé UNE seule fois avant le premier lancement, sur la somme des rythmes du plan", async () => {
+  it("budget contrôlé UNE seule fois, sur le rythme SIMULTANÉ du plan (suite : 1, pas 1 + 1)", async () => {
     let lectures = 0;
     contexte.mockImplementation(() => {
       lectures += 1;
-      return { ...contexteParDefaut(), budgetJour: { valeur: 6, brideur: "votre réglage" } };
+      return { ...contexteParDefaut(), budgetJour: { valeur: 3, brideur: "votre réglage" } };
     });
-    // Guides + Villes au rythme 1 : 1 + 1 = 2 par jour = 6 $ ≤ 6 $ : passe, les deux sont lancées.
+    // Guides puis Villes au rythme 1 : jamais ensemble, 1 par jour = 3 $ ≤ 3 $ : les deux sont lancées.
     await destination(lancerNouvelleCampagne(formulaire(deux)));
     expect(lancer).toHaveBeenCalledTimes(2);
-    // 1 lecture pour le plan + 1 relecture avant le premier lancement : pas une par campagne.
+    // 1 lecture pour le plan montré + 1 sous le verrou : pas une par campagne lancée.
     expect(lectures).toBe(2);
   });
 
@@ -493,12 +496,14 @@ describe("nouvelle campagne : consignes de relecture argent (verrou, Redis, budg
     expect(decode(vers)).toContain("Budget du jour");
   });
 
-  it("Guides + Villes : somme 2 × 3 $ = 6 $ au-dessus d'un budget de 5 $ : rien n'est lancé", async () => {
+  it("Guides + Villes en parallèle (rythme 2) : 2 × 3 $ = 6 $ au-dessus d'un budget de 5 $ : rien n'est lancé", async () => {
     contexte.mockImplementation(() => ({
       ...contexteParDefaut(),
       budgetJour: { valeur: 5, brideur: "votre réglage" },
     }));
-    const vers = await destination(lancerNouvelleCampagne(formulaire(deux)));
+    const vers = await destination(
+      lancerNouvelleCampagne(formulaire({ ...deux, rythme: "2", rythme_affiche: "2" })),
+    );
     expect(lancer).not.toHaveBeenCalled();
     expect(creer).not.toHaveBeenCalled();
     expect(decode(vers)).toContain("Budget du jour");
@@ -530,5 +535,63 @@ describe("nouvelle campagne : consignes de relecture argent (verrou, Redis, budg
     expect(creer).not.toHaveBeenCalled();
     await destination(brouillonNouvelleCampagne(formulaire()));
     expect(creer).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("nouvelle campagne : contexte relu sous le verrou, état réel après erreur", () => {
+  const decode = (v: string): string => decodeURIComponent(v).replace(/\+/g, " ");
+
+  it("un lancement concurrent a consommé le reste du plafond depuis le plan montré : rien n'est créé", async () => {
+    let appel = 0;
+    contexte.mockImplementation(() => {
+      appel += 1;
+      // 1er appel (plan montré) : de la place ; 2e (sous le verrou) : plafond épuisé.
+      return { ...contexteParDefaut(), dejaUtiliseJour: appel === 1 ? 0 : 3 };
+    });
+    const vers = await destination(lancerNouvelleCampagne(formulaire()));
+    expect(creer).not.toHaveBeenCalled();
+    expect(lancer).not.toHaveBeenCalled();
+    expect(decode(vers)).toContain("déjà épuisé");
+  });
+
+  it("le rythme réel a changé sous le verrou : « Les chiffres ont changé », rien n'est créé", async () => {
+    let appel = 0;
+    contexte.mockImplementation(() => {
+      appel += 1;
+      return {
+        ...contexteParDefaut(),
+        plafondGenerationJour: 3,
+        dejaUtiliseJour: appel === 1 ? 0 : 2,
+      };
+    });
+    const vers = await destination(
+      lancerNouvelleCampagne(formulaire({ rythme: "3", rythme_affiche: "3" })),
+    );
+    expect(creer).not.toHaveBeenCalled();
+    expect(decode(vers)).toContain("Les chiffres ont changé");
+  });
+
+  it("budget revu sous le verrou : un lancement concurrent a pris le budget, rien n'est lancé", async () => {
+    let appel = 0;
+    contexte.mockImplementation(() => {
+      appel += 1;
+      return {
+        ...contexteParDefaut(),
+        dejaUtiliseJour: appel === 1 ? 0 : 1,
+        budgetJour: { valeur: 3, brideur: "votre réglage" },
+      };
+    });
+    const vers = await destination(lancerNouvelleCampagne(formulaire()));
+    expect(lancer).not.toHaveBeenCalled();
+    expect(decode(vers)).toContain("Budget du jour");
+  });
+
+  it("erreur inattendue APRÈS des écritures : l'état réel des campagnes est relu et écrit", async () => {
+    lancer.mockImplementation(async () => {
+      throw new Error("connexion perdue");
+    });
+    const vers = await destination(lancerNouvelleCampagne(formulaire()));
+    expect(decode(vers)).toContain("Aucune campagne lancée");
+    expect(decode(vers)).toContain("brouillons sont dans Campagnes");
   });
 });

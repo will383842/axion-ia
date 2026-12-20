@@ -44,13 +44,16 @@ export function regionsAvecVilles(): RegionChoisie[] {
 const STATUTS_SANS_ARTICLE = ["failed", "cancelled"] as const;
 
 /** Tout ce que le calcul demande au serveur, lu au moment de l'affichage ou de l'action. */
-export async function lireContexteNouvelle(maintenant: Date): Promise<ContexteNouvelle> {
+export async function lireContexteNouvelle(
+  maintenant: Date,
+  db: Pick<typeof prisma, "contentGenJob" | "coverageCampaign"> = prisma,
+): Promise<ContexteNouvelle> {
   const indexees = VILLES_CORE.filter((v) => VILLES_INDEXEES.has(v.slug));
   const [genereBase, budgetBase, politiques, parVille, engage] = await Promise.all([
     readContentGenConfigDirect<unknown>(CLE_PLAFOND_GENERATION, null),
     readContentGenConfigDirect<unknown>(CLE_BUDGET_JOUR_USD, null),
     readContentGenConfigDirect<PolitiquesRelecture>("policies", {}),
-    prisma.contentGenJob.groupBy({
+    db.contentGenJob.groupBy({
       by: ["anchorVilleSlug"],
       where: {
         anchorVilleSlug: { in: indexees.map((v) => v.slug) },
@@ -58,7 +61,7 @@ export async function lireContexteNouvelle(maintenant: Date): Promise<ContexteNo
       },
       _count: { _all: true },
     }),
-    prisma.coverageCampaign.aggregate({
+    db.coverageCampaign.aggregate({
       _sum: { dailyArticles: true },
       where: { status: { in: ["running", "scheduled"] } },
     }),

@@ -27,8 +27,9 @@ import {
   lireEntrees,
   planifierNouvelle,
   refusBudget,
-  rythmeTotalDuPlan,
+  rythmeSimultaneDuPlan,
   type ChampsBruts,
+  type EntreesNouvelle,
   type Plan,
 } from "./nouvelle-pure";
 
@@ -114,12 +115,13 @@ function versFormulaire(prefixe: string, c: ChampsBruts, erreur: string, recap =
 
 /** Vrai si une campagne de même nom et même début, brouillon/programmée/en cours, date de moins de 10 min. */
 async function campagneDejaCreee(
+  db: Pick<typeof prisma, "coverageCampaign">,
   inputs: ReadonlyArray<{ name: string; startDate?: string | undefined }>,
   maintenant: Date,
 ): Promise<boolean> {
   const depuis = new Date(maintenant.getTime() - FENETRE_DOUBLON_MS);
   for (const i of inputs) {
-    const trouvee = await prisma.coverageCampaign.findFirst({
+    const trouvee = await db.coverageCampaign.findFirst({
       where: {
         name: i.name,
         ...(i.startDate ? { startDate: new Date(i.startDate) } : {}),
@@ -141,12 +143,24 @@ interface SortieEcriture {
 
 /** Tout ce qui écrit : sous le verrou global de `creerNouvelle`. */
 async function ecrireNouvelle(
-  plan: Extract<Plan, { ok: true }>,
+  tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0],
+  entrees: EntreesNouvelle,
+  planVu: Extract<Plan, { ok: true }>,
   mode: ModeNouvelle,
   jeton: string | undefined,
   prefixe: string,
   maintenant: Date,
+  ecrites: string[],
 ): Promise<SortieEcriture> {
+  // Contexte relu SOUS le verrou, dans la transaction : un lancement concurrent a pu consommer le
+  // reste du plafond ou du budget depuis le plan montré. Le plan est refait ; s'il est refusé, ou si
+  // le rythme réel n'est plus celui que l'écran a montré, on ne crée rien.
+  const ctxFrais = await lireContexteNouvelle(maintenant, tx);
+  const plan = planifierNouvelle(entrees, ctxFrais, { lancer: mode === "lancer" });
+  if (!plan.ok) return { erreur: plan.message };
+  if (plan.recap.rythmeReel !== planVu.recap.rythmeReel) {
+    return { erreur: "Les chiffres ont changé, vérifiez le récapitulatif." };
+  }
   const etatJeton = await consommerJeton(jeton);
   if (etatJeton === "panne" && mode === "lancer") {
     return { erreur: "Service momentané indisponible, réessayez." };
@@ -159,6 +173,7 @@ async function ecrireNouvelle(
   }
   if (
     await campagneDejaCreee(
+      tx,
       plan.campagnes.map((c) => c.input),
       maintenant,
     )
@@ -182,6 +197,7 @@ async function ecrireNouvelle(
       };
     }
     ids.push(r.campaignId);
+    ecrites.push(r.campaignId);
   }
   if (mode === "affiner") return { ouvrir: lienCampagneAxion(prefixe, ids[0]!) };
   if (mode !== "lancer") {
@@ -189,12 +205,9 @@ async function ecrireNouvelle(
       message: `${ids.length > 1 ? "Deux brouillons créés" : "Brouillon créé"} : rien n'est lancé.`,
     };
   }
-  // Budget relu UNE fois, juste avant le premier lancement, sur la somme des rythmes de tout le plan
-  // (les campagnes déjà lancées ne sont jamais recomptées : elles sont dans le plan).
-  const refus = refusBudget(
-    await lireContexteNouvelle(new Date()),
-    rythmeTotalDuPlan(plan.campagnes),
-  );
+  // Budget : le contexte relu sous le verrou (ci-dessus), UNE fois, sur le rythme SIMULTANÉ maximal du
+  // plan (Guides puis Villes à la suite ne comptent qu'un rythme ; en parallèle, la somme).
+  const refus = refusBudget(ctxFrais, rythmeSimultaneDuPlan(plan.campagnes));
   if (refus !== null) {
     return { erreur: `Aucune campagne lancée : ${refus} Les brouillons sont dans Campagnes.` };
   }
@@ -233,6 +246,24 @@ async function ecrireNouvelle(
   };
 }
 
+/** État réel (relu en base) des campagnes créées par une demande qui a échoué en route. */
+async function etatReel(ids: ReadonlyArray<string>): Promise<string> {
+  try {
+    const lignes = await prisma.coverageCampaign.findMany({
+      where: { id: { in: [...ids] } },
+      select: { name: true, status: true },
+    });
+    if (lignes.length === 0) return "Aucune campagne n'existe en base pour cette demande.";
+    return `État réel en base : ${lignes.map((l) => `« ${l.name} » (${l.status})`).join(", ")}. Vérifiez la liste des campagnes.`;
+  } catch {
+    return "L'état réel des campagnes n'a pas pu être relu : vérifiez la liste des campagnes.";
+  }
+}
+
+// LIMITE CONNUE : le verrou `f159-lancement` et le contrôle de budget ne couvrent QUE ce formulaire.
+// `launchCampaign` et `resumeCampaign` (coverage.ts, assistant complet, boutons Pause / Reprendre)
+// ne prennent pas ce verrou et n'appliquent pas `refusBudget` : trop risqué à modifier dans cette PR
+// (écrans partagés). Le budget du jour reste borné à l'exécution par le plafond de dépense.
 async function creerNouvelle(formData: FormData, mode: ModeNouvelle): Promise<void> {
   const prefixe = prefixeAdminAttendu();
   if (prefixe === null) return;
@@ -252,6 +283,7 @@ async function creerNouvelle(formData: FormData, mode: ModeNouvelle): Promise<vo
   let message: string | undefined;
   let ouvrir: string | undefined;
   let revoirRecap = false;
+  const ecrites: string[] = [];
   try {
     const plan = planifierNouvelle(entrees, await lireContexteNouvelle(maintenant), {
       lancer: mode === "lancer",
@@ -265,12 +297,21 @@ async function creerNouvelle(formData: FormData, mode: ModeNouvelle): Promise<vo
       erreur = "Les chiffres ont changé, vérifiez le récapitulatif.";
       revoirRecap = true;
     } else {
-      // Verrou GLOBAL (deux onglets, deux admins) : doublons, budget et lancements se suivent un par un.
-      const plan2 = plan;
+      // Verrou GLOBAL (deux onglets, deux admins) : doublons, budget et lancements se suivent un par
+      // un. Les lectures se font dans la transaction (même connexion que le verrou).
       const sortie = await prisma.$transaction(
         async (tx) => {
           await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('f159-lancement'))`;
-          return ecrireNouvelle(plan2, mode, champs.jeton, prefixe, maintenant);
+          return ecrireNouvelle(
+            tx,
+            entrees,
+            plan,
+            mode,
+            champs.jeton,
+            prefixe,
+            maintenant,
+            ecrites,
+          );
         },
         { timeout: 120_000, maxWait: 15_000 },
       );
@@ -280,6 +321,9 @@ async function creerNouvelle(formData: FormData, mode: ModeNouvelle): Promise<vo
     }
   } catch (e) {
     erreur = traduireErreurAction(e);
+    // Erreur APRÈS des écritures (délai de la transaction, connexion perdue) : on ne devine pas,
+    // on relit l'état réel des campagnes créées avant de l'écrire à l'écran.
+    if (ecrites.length > 0) erreur = `${erreur} ${await etatReel(ecrites)}`;
   }
   revalidatePath(lienConsole(prefixe, "campagnes"));
   rafraichirCompteurs();
