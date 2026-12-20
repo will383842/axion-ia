@@ -97,13 +97,13 @@ describe("cartes", () => {
 
   it("affiche les trois titres, un seul niveau h2 sous le h1 attendu, et la barre", () => {
     rendre(true);
-    expect(screen.getByRole("heading", { level: 2, name: "En cours (2)" })).toBeTruthy();
-    expect(screen.getByRole("heading", { level: 2, name: "À venir (2)" })).toBeTruthy();
-    expect(screen.getByRole("heading", { level: 2, name: "Terminées (3)" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 2, name: "En cours" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 2, name: "À venir" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 2, name: "Terminées" })).toBeTruthy();
     const barre = screen.getAllByRole("progressbar")[0] as HTMLElement;
     expect(barre.getAttribute("aria-valuenow")).toBe("4");
     expect(barre.getAttribute("aria-valuemax")).toBe("10");
-    expect(screen.getAllByText("4 / 10 publiés").length).toBe(TOUTES.length);
+    expect(screen.getAllByText("4 / 10 articles").length).toBe(TOUTES.length);
   });
 
   it("boutons selon le statut : pause seulement en cours, reprise seulement en pause", () => {
@@ -115,7 +115,9 @@ describe("cartes", () => {
   it("aucun bouton d'écriture pour un rôle sans écriture, mais « Ouvrir » reste", () => {
     rendre(false);
     expect(screen.queryAllByRole("button")).toHaveLength(0);
-    expect(screen.getAllByRole("link", { name: /Ouvrir/ })).toHaveLength(TOUTES.length);
+    expect(
+      screen.getAllByRole("link", { name: /Ouvrir|Modifier|Voir les résultats/ }),
+    ).toHaveLength(TOUTES.length);
   });
 
   it("« Ouvrir » vise la fiche existante avec le préfixe reçu", () => {
@@ -356,6 +358,5 @@ describe("page", () => {
       }),
     );
     expect(screen.getByRole("alert").textContent).toContain("Rien n'a été mis en pause.");
-    expect(screen.getByText(/pastille du menu ne compte que/)).toBeTruthy();
   });
 });

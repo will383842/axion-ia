@@ -82,7 +82,9 @@ export default async function PageCampagnes({
   return (
     <Cadre adminPrefix={adminPrefix} actif="campagnes">
       <div className="cc-tete">
-        <h1>Campagnes</h1>
+        <h1>
+          Vos <em>campagnes</em>
+        </h1>
         <a
           className="cc-btn cc-btn-p"
           href={`${lienConsole(adminPrefix, "campagnes", { nouvelle: 1 })}#nouvelle`}
@@ -90,6 +92,9 @@ export default async function PageCampagnes({
           + Nouvelle campagne
         </a>
       </div>
+      <p className="cc-date">
+        Une campagne = une série d&apos;articles sur un thème, écrits et publiés au fil des jours.
+      </p>
       {fait ? (
         <p role="status" className="cc-camp-ok">
           <strong>Fait.</strong> {fait}

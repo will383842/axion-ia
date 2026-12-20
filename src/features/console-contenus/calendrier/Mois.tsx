@@ -7,15 +7,8 @@
 
 import type { CSSProperties } from "react";
 import { buildMonthGrid, dayKeyOfGridDate } from "@/lib/calendar-grid";
-import {
-  CLASSE_FAMILLE,
-  LIBELLE_FAMILLE,
-  lienConsole,
-  lienFiche,
-  type ElementCalendrier,
-  type Famille,
-  type JourCalendrier,
-} from "../contrat";
+import { LIBELLE_FAMILLE, lienConsole, type Famille, type JourCalendrier } from "../contrat";
+import { Pastilles } from "../Pastilles";
 import "./calendrier.css";
 
 const JOURS_SEMAINE = [
@@ -29,9 +22,9 @@ const JOURS_SEMAINE = [
 ] as const;
 
 const COULEUR_FAMILLE: Readonly<Record<Famille, string>> = {
-  guide: "var(--cc-prune)",
-  ville: "var(--cc-vert)",
-  actualite: "var(--cc-ocre-f)",
+  guide: "var(--cc-prune-pale)",
+  ville: "var(--cc-lime)",
+  actualite: "var(--cc-mand-doux)",
 };
 
 const MOIS_VALIDE = /^(\d{4})-(0[1-9]|1[0-2])$/;
@@ -60,6 +53,15 @@ function libelleMois(mois: string): string {
   }).format(new Date(Date.UTC(a, m - 1, 1)));
 }
 
+/** Nom du mois seul, capitalisé (« Novembre ») : pour les boutons de navigation. */
+function nomMois(mois: string): string {
+  const [a, m] = mois.split("-").map(Number) as [number, number];
+  const t = new Intl.DateTimeFormat("fr-FR", { month: "long", timeZone: "UTC" }).format(
+    new Date(Date.UTC(a, m - 1, 1)),
+  );
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
 function libelleJour(jour: string): string {
   return new Intl.DateTimeFormat("fr-FR", {
     weekday: "long",
@@ -67,18 +69,6 @@ function libelleJour(jour: string): string {
     month: "long",
     timeZone: "UTC",
   }).format(new Date(`${jour}T00:00:00.000Z`));
-}
-
-function Element({ e, adminPrefix }: { e: ElementCalendrier; adminPrefix: string }) {
-  const publie = e.etat === "publie";
-  const classes = ["cc-art", CLASSE_FAMILLE[e.famille], publie ? "cc-pub" : "cc-prevu"].join(" ");
-  return (
-    <a href={lienFiche(adminPrefix, e.cle)} className={classes}>
-      {publie ? "✓ " : "◷ "}
-      {e.titre}
-      {e.etat === "a_relire" ? " · à relire" : ""}
-    </a>
-  );
 }
 
 export function Mois({
@@ -102,48 +92,41 @@ export function Mois({
   const total = jours.reduce((n, j) => n + j.elements.length, 0);
   const courant = mois === aujourdhui.slice(0, 7);
 
+  const titreMois = libelleMois(mois);
   return (
     <div className="cc-cal">
       <div className="cc-tete">
-        <div>
-          <h1>
-            Calendrier <em>{libelleMois(mois)}</em>
-          </h1>
-        </div>
+        <h1>
+          Le <em>calendrier</em>
+        </h1>
         <nav className="cc-nav" aria-label="Changer de mois">
           <a
-            className="cc-btn cc-btn-n"
+            className="cc-btn cc-btn-n cc-sm"
             href={lienConsole(adminPrefix, "calendrier", { mois: moisVoisin(mois, -1) })}
           >
-            ← Mois précédent
+            ← {nomMois(moisVoisin(mois, -1))}
           </a>
           {courant ? null : (
-            <a className="cc-btn cc-btn-s" href={lienConsole(adminPrefix, "calendrier")}>
+            <a className="cc-btn cc-btn-s cc-sm" href={lienConsole(adminPrefix, "calendrier")}>
               Ce mois-ci
             </a>
           )}
           <a
-            className="cc-btn cc-btn-n"
+            className="cc-btn cc-btn-n cc-sm"
             href={lienConsole(adminPrefix, "calendrier", { mois: moisVoisin(mois, 1) })}
           >
-            Mois suivant →
+            {nomMois(moisVoisin(mois, 1))} →
           </a>
         </nav>
       </div>
+      <p className="cc-date">
+        {titreMois.charAt(0).toUpperCase() + titreMois.slice(1)} · ce qui est sorti et ce qui va
+        sortir. Cliquez un article pour le déplacer ou le lire.
+      </p>
 
       <div className="cc-etat-leg" aria-label="Légende des états">
-        <span className="cc-art cc-g cc-pub">✓ Publié</span>
-        <span className="cc-art cc-g cc-prevu">◷ Prévu</span>
-        <span className="cc-art cc-g cc-prevu">
-          ◷ Prévu · à relire : écrit, en attente de relecture
-        </span>
-      </div>
-      <div className="cc-legende" aria-label="Légende des familles">
-        {(Object.keys(LIBELLE_FAMILLE) as Famille[]).map((f) => (
-          <span key={f} style={{ "--cc-c": COULEUR_FAMILLE[f] } as CSSProperties}>
-            {LIBELLE_FAMILLE[f]}
-          </span>
-        ))}
+        <span className="cc-art cc-g cc-pub">Publié : couleur pleine et coche</span>
+        <span className="cc-art cc-g cc-prevu">Prévu : fond blanc et pointillés</span>
       </div>
 
       {total === 0 ? <p className="cc-date">Rien de prévu ni de publié ce mois-ci.</p> : null}
@@ -178,14 +161,21 @@ export function Mois({
                       {libelleJour(jour)}
                       {jour === aujourdhui ? ", aujourd’hui" : ""}
                     </span>
+                    {jour === aujourdhui ? <span aria-hidden="true"> · aujourd’hui</span> : null}
                   </b>
-                  {elements.map((e) => (
-                    <Element key={e.cle} e={e} adminPrefix={adminPrefix} />
-                  ))}
+                  <Pastilles adminPrefix={adminPrefix} elements={elements} />
                 </div>
               );
             })}
           </div>
+        ))}
+      </div>
+
+      <div className="cc-legende" aria-label="Légende des familles">
+        {(Object.keys(LIBELLE_FAMILLE) as Famille[]).map((f) => (
+          <span key={f} style={{ "--cc-c": COULEUR_FAMILLE[f] } as CSSProperties}>
+            {f === "actualite" ? "Actualités" : `${LIBELLE_FAMILLE[f]}s`}
+          </span>
         ))}
       </div>
     </div>

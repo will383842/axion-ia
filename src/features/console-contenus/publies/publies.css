@@ -1,5 +1,4 @@
-/* CSS du lot L6 (Publiés) : préfixe cc-pub-. */
-.cc-app .cc-pub-filtres,
+/* CSS du lot L6 (Publiés), refait F161 : trois tuiles horizontales, tableau dans une carte blanche. */
 .cc-app .cc-pub-pages {
   display: flex;
   flex-wrap: wrap;
@@ -7,30 +6,40 @@
   align-items: center;
   margin: 16px 0;
 }
-.cc-app .cc-pub-filtres a[aria-current] {
-  background: var(--cc-peche);
-  text-decoration: underline;
-}
 .cc-app .cc-pub-tableau {
-  width: 100%;
-  border-collapse: collapse;
-}
-.cc-app .cc-pub-tableau caption {
-  text-align: left;
-  color: var(--cc-fg2);
-  padding-bottom: 8px;
+  table-layout: fixed;
+  margin-top: 0;
 }
 .cc-app .cc-pub-tableau th,
 .cc-app .cc-pub-tableau td {
-  text-align: left;
-  padding: 8px;
-  border-bottom: 2px solid var(--cc-sable);
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--cc-sable);
+  white-space: nowrap;
+}
+.cc-app .cc-pub-tableau tbody th {
+  background: #fff;
+  color: var(--cc-fg);
+  font-weight: 800;
+}
+.cc-app .cc-pub-tableau thead th:nth-child(2) {
+  width: 120px;
+}
+.cc-app .cc-pub-tableau thead th:nth-child(3) {
+  width: 100px;
+}
+.cc-app .cc-pub-tableau thead th:nth-child(4) {
+  width: 90px;
+}
+.cc-app .cc-pub-tableau thead th:nth-child(5) {
+  width: 70px;
+}
+.cc-app .cc-pub-tableau tbody tr:last-child th,
+.cc-app .cc-pub-tableau tbody tr:last-child td {
+  border-bottom: 0;
 }
 .cc-app .cc-pub-voir {
-  min-height: 44px;
-  min-width: 44px;
-  display: inline-flex;
-  align-items: center;
+  display: inline-block;
+  padding: 4px 0;
 }
 .cc-app .cc-pub-sr {
   position: absolute;
@@ -39,4 +48,20 @@
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+.cc-app .cc-chiffres .cc-encart > span:last-child {
+  min-width: 0;
+}
+@media (max-width: 900px) {
+  .cc-app .cc-pub-tableau {
+    min-width: 560px;
+  }
+  .cc-app .cc-pub-tableau-cadre {
+    overflow-x: auto;
+  }
+  .cc-app .cc-pub-voir {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 12px 0;
+  }
 }

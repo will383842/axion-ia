@@ -102,6 +102,11 @@ import { notifyApresReponse } from "@/server/notifications/apres-reponse";
 import { destinataireAlertesClients } from "@/lib/destinataires-internes";
 import { alerteDemandeClientSubject } from "@/lib/email/templates/alerte-demande-client";
 import { sanitizeJobData } from "@/server/queue/lib/sanitize-job-data";
+// Apporteur actif : la page rattache la demande (le repli Axion-IA.com est testé dans contact-equipe.spec.ts).
+vi.mock("@/server/reviews/collaborateur-actif", () => ({
+  collaborateurSollicitable: async () => true,
+}));
+
 import { submitContactEquipeAction } from "../actions-equipe";
 
 const ETAT = { ok: false as const, error: "" };

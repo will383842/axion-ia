@@ -27,7 +27,14 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
-import { notFound, permanentRedirect } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
+import { CIBLE_REPLI } from "@/lib/equipe/repli-fiche-regles";
+import {
+  allerAuRepli,
+  apporteurDeLaFiche,
+  ficheApporteurSollicitable,
+  ficheEnPause,
+} from "@/lib/equipe/repli-fiche";
 import {
   SectionEquipeWilliams,
   chargerSectionEquipe,
@@ -406,7 +413,7 @@ export default async function PublicAuthorPage({ params }: Props) {
     }
     const { fiche, contenu } = ficheDepuisWilliams({ financementPublic });
     const publique = fichePublique(fiche);
-    if (!publique) notFound();
+    if (!publique) redirect(CIBLE_REPLI);
 
     return (
       <>
@@ -454,15 +461,18 @@ export default async function PublicAuthorPage({ params }: Props) {
 
   const resolu = await resoudreFicheEquipe(slug);
   if (resolu?.type === "deplace") permanentRedirect(`/fr/equipe/${resolu.slug}`);
-  // B3 : une page retirée répond 404 (noindex dans `generateMetadata`), plus un 308 vers la liste : la
-  // désindexation est plus rapide qu'avec une redirection (« soft 404 »).
-  if (!resolu || resolu.type === "retire") notFound();
+  // Décision du 20/12 : jamais de 404 sur une fiche, et un seul code (307) vers le formulaire d'Axion-IA.com.
+  if (!resolu || resolu.type === "retire") return allerAuRepli();
 
   // ── Collaborateur publié en base ───────────────────────────────────────
   if (resolu.type === "membre") {
+    // Apporteur dont le contrat a pris fin (page encore publiée, retrait en cours) : 307, la page peut revenir.
+    if (!(await ficheApporteurSollicitable(await apporteurDeLaFiche(slug)))) redirect(CIBLE_REPLI);
+    // Apporteur en pause : même renvoi direct vers le formulaire d'Axion-IA.com.
+    if (await ficheEnPause(slug)) redirect(CIBLE_REPLI);
     const { fiche, contenu } = await ficheDuMembre(slug, resolu.membre);
     const publique = fichePublique(fiche);
-    if (!publique || publique.slug !== fiche.slug) notFound();
+    if (!publique || publique.slug !== fiche.slug) redirect(CIBLE_REPLI);
     const carteFrance = await carteDesMembres();
     const nouvelArrivant = await membreNouvelArrivant(slug);
     const contactPage = await interrupteurEquipeActif(CLES_EQUIPE.contactPage);
@@ -540,7 +550,7 @@ export default async function PublicAuthorPage({ params }: Props) {
   }
 
   // ── Fiches persona / auteurs en base ───────────────────────────────────
-  if (resolu.type !== "auteur") notFound();
+  if (resolu.type !== "auteur") redirect(CIBLE_REPLI);
   const profile = resolu.profil;
 
   const personJsonLd = profile.slug === "manon" ? buildPersonManonJsonLd(profile) : null;

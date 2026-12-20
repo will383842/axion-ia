@@ -82,11 +82,11 @@ export default async function PageARelire({
 
   return (
     <Cadre adminPrefix={adminPrefix} actif="relire">
-      <h1>À relire</h1>
+      <h1>
+        À <em>relire</em>
+      </h1>
       <p className="cc-date">
-        {total === 0
-          ? "Aucune fiche n'attend de décision."
-          : `${total} fiche${total > 1 ? "s" : ""} en attente de votre décision.`}
+        Lisez, corrigez si besoin, puis approuvez : l&apos;article est publié tout de suite.
       </p>
 
       {message ? <BandeauMessage message={message} /> : null}
@@ -101,13 +101,15 @@ export default async function PageARelire({
             })}
             aria-current={f.valeur === filtre ? "page" : undefined}
           >
-            {f.libelle} ({comptes[f.valeur]})
+            {f.libelle} · {comptes[f.valeur]}
           </Link>
         ))}
       </nav>
 
       <section aria-labelledby="titre-a-relire">
-        <h2 id="titre-a-relire">Prêtes à relire ({aRelire.length})</h2>
+        <h2 id="titre-a-relire" className="cc-sr">
+          Prêtes à relire ({aRelire.length})
+        </h2>
         <Liste
           adminPrefix={adminPrefix}
           fiches={aRelire}
