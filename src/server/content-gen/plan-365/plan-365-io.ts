@@ -218,6 +218,20 @@ export function creerPortsPlan365(queue: Queue | null): PortsPlan365 {
       });
       return new Set(lignes.map((l) => l.idempotencyKey.slice(PREFIXE_CLE_PLAN_365.length)));
     },
+    volumesMotsCles: async () => {
+      try {
+        const { lireCarte } = await import("@/server/seo-pilotage/volumes-mots-cles/stockage");
+        const carte = await lireCarte(prisma, true);
+        const m = new Map<string, number>();
+        for (const [cle, e] of Object.entries(carte)) {
+          if (typeof e?.v === "number") m.set(cle, e.v);
+        }
+        return m;
+      } catch {
+        console.error("[plan365] volumes des mots-clés indisponibles");
+        return new Map<string, number>();
+      }
+    },
     prendreVerrouJour: prendreVerrouJourPlan365,
     rendreVerrouJour: rendreVerrouJourPlan365,
     jobsPlanTermines: async () => {
