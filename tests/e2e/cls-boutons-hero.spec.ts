@@ -54,12 +54,10 @@ const CAS = [
     pleineLargeur: false,
   },
   {
-    // /appel v2027 (groupe 2) : pas de couple de boutons en tête ; on garde le contrôle de stabilité sur les deux
-    // premières portes « autre demande » (emploi, contact), deux liens du bloc d'orientation de <main>.
     nom: "/appel",
     url: "/fr/appel",
-    boutons: ["Nous rejoindre", "Nous écrire"],
-    racine: "main",
+    boutons: ["Réserver mon Diagnostic IA", "Réserver un appel"],
+    racine: "body",
     pleineLargeur: false,
   },
 ] as const;
