@@ -5,6 +5,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { PLAN_COMPLET } from "./plan-complet";
+import { lirePlanEffectif } from "./jours-deplaces-io";
 import { enrichirPagesCitees } from "./pages-citees-io";
 import { cadencePlan365, PREFIXE_CLE_PLAN_365 } from "./plan-365";
 import {
@@ -62,7 +63,7 @@ export async function lireVuePlan365(maintenant: Date = new Date()): Promise<Vue
       retryCount: l.retryCount,
     }));
   return construireVuePlan365({
-    plan: PLAN_COMPLET,
+    plan: await lirePlanEffectif(),
     jobs,
     reportesVoieApi,
     dejaEnfiles: new Set(lignes.map((l) => l.idempotencyKey.slice(PREFIXE_CLE_PLAN_365.length))),

@@ -61,6 +61,34 @@ export async function axeSansErreur(page: Page): Promise<void> {
 }
 
 /**
+ * La feuille v2027 `fragment` (ex. `"journee-ia.css"`, `"/appel.css"`) est présente ET non vide.
+ * Depuis VITESSE (feuille-en-ligne.tsx) elle est écrite en `<style data-href="…">` : React peut regrouper plusieurs
+ * `href` séparés par des espaces dans un seul `data-href`, d'où la comparaison par jeton. Le repli `<link rel="stylesheet">`
+ * (lecture du fichier impossible côté serveur) reste accepté. Faux si rien ne correspond : l'assertion peut échouer.
+ */
+export async function feuilleAppliquee(page: Page, fragment: string): Promise<boolean> {
+  return page.evaluate((f) => {
+    const enLigne = [...document.querySelectorAll<HTMLStyleElement>("style[data-href]")].some(
+      (s) =>
+        (s.getAttribute("data-href") ?? "")
+          .split(/\s+/)
+          .some((h) => h !== "" && h.split("?")[0]!.includes(f)) &&
+        (s.textContent ?? "").trim().length > 0 &&
+        (s.sheet?.cssRules.length ?? 0) > 0,
+    );
+    if (enLigne) return true;
+    return [...document.styleSheets].some((s) => {
+      if (!(s.href ?? "").includes(f)) return false;
+      try {
+        return s.cssRules.length > 0;
+      } catch {
+        return true; // feuille d'une autre origine : illisible, mais bien présente
+      }
+    });
+  }, fragment);
+}
+
+/**
  * ÉTAT DE L'INTERRUPTEUR d'une page (`src/lib/refonte/pages.ts`), lu dans le fichier : un test e2e n'importe pas `src/`.
  * Les tests « aperçu éteint » / « aperçu allumé » dépendent de cet état : une page à « nouvelle » est servie au public
  * (marqueur, feuille, `index, follow`), une page à « ancienne » ne l'est qu'en aperçu admin (`noindex, nofollow`).

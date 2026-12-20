@@ -104,7 +104,7 @@ import {
 } from "./voie-et-plafond";
 import { budgetPermetUnArticle } from "./reprise";
 import { PLAN_COMPLET } from "./plan-complet";
-import { TITRES_2027_PRIORITE } from "./titres-2027-donnees";
+import { lirePlanEffectif } from "./jours-deplaces-io";
 
 /**
  * Saisie d'un formulaire refusé, renvoyée telle quelle (texte) pour que l'écran la ré-affiche :
@@ -261,7 +261,11 @@ export async function lireEcranPlan2027(
       },
     ]),
   );
-  const file = construireFileTitres({ titres: TITRES_2027_PRIORITE, jobsParSujet, maintenant });
+  const file = construireFileTitres({
+    titres: (await lirePlanEffectif()).filter((s) => s.prioritaire === true),
+    jobsParSujet,
+    maintenant,
+  });
   const jobEssai = lignes.find(
     (l) =>
       l.idempotencyKey === cleIdempotenceEssaiPlan2027(ID_ARTICLE_TEST_2027) &&

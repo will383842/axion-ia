@@ -1,6 +1,12 @@
 import { test, expect } from "@playwright/test";
 
-import { activerApercu, axeSansErreur, eteindreApercu, verifierLiensDuMain } from "./outils";
+import {
+  activerApercu,
+  axeSansErreur,
+  eteindreApercu,
+  verifierLiensDuMain,
+  feuilleAppliquee,
+} from "./outils";
 
 // CI : chaque page vérifie axe et tous les liens de <main> ; 30 s ne suffisent pas sur un runner chargé (audit du 17/12).
 test.describe.configure({ timeout: 90_000 });
@@ -89,11 +95,7 @@ test.describe("Journée IA v2027, aperçu allumé", () => {
       expect(deformees).toEqual([]);
 
       // La feuille de la page est réellement chargée (une 404 sur le CSS passerait sinon inaperçue).
-      const feuille = await page.evaluate(() =>
-        [...document.styleSheets].some(
-          (s) => (s.href ?? "").includes("journee-ia.css") && s.cssRules.length > 0,
-        ),
-      );
+      const feuille = await feuilleAppliquee(page, "journee-ia.css");
       expect(feuille).toBe(true);
 
       await axeSansErreur(page);

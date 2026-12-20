@@ -6,6 +6,7 @@ import {
   lienConsoleAxion,
   lienFiche,
   lireCleFiche,
+  lireCleFicheUrl,
 } from "../liens";
 
 const P = "pfx-essai";
@@ -66,5 +67,11 @@ describe("liens de la console contenus", () => {
   it("lienFiche et retour vers la console Axion-IA.com", () => {
     expect(lienFiche(P, "j-42")).toBe(`/fr/${P}/contenus/article/j-42`);
     expect(lienConsoleAxion(P)).toBe(`/fr/${P}`);
+  });
+});
+
+describe("lireCleFicheUrl", () => {
+  it("un pourcent seul vaut null", () => {
+    expect(lireCleFicheUrl("%")).toBeNull();
   });
 });
