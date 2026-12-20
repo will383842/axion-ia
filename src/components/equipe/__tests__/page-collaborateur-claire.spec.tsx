@@ -120,15 +120,13 @@ describe("un seul bouton, qui ne mène jamais à une 404", () => {
     );
     expect(hrefs).toContain("/fr/equipe/camille-lyon/contact");
   });
-  it("page de contact éteinte : le formulaire du site, rattaché à la page de la personne", () => {
+  it("page de contact éteinte : aucun bouton, jamais un lien vers une page qui répondrait 404", () => {
     const { doc } = rendre({ contactPage: false });
     const boutons = Array.from(doc.querySelectorAll("a")).filter((a) =>
       /^Écrire à Camille$/.test(a.textContent?.trim() ?? ""),
     );
-    expect(boutons.length).toBeGreaterThanOrEqual(3);
-    for (const b of boutons) {
-      expect(b.getAttribute("href")).toBe("/fr/contact?depuis=equipe-camille-lyon");
-    }
+    expect(boutons).toHaveLength(0);
+    expect(doc.querySelector('a[href*="/equipe/camille-lyon/contact"]')).toBeNull();
   });
 });
 

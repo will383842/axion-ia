@@ -145,7 +145,7 @@ describe("FAQ v2 (GAB-8)", () => {
     const joindre = ficheDepuisMembre(membre(CAMILLE_V2)).contenu.faq.find(
       (q) => q.id === "faq-joindre",
     )!;
-    expect(joindre.answer).toContain("« Écrire à Camille »");
+    expect(joindre.answer).toContain("Écrivez à Camille depuis cette page");
     expect(joindre.answer).not.toMatch(/réservez|Écrivez à Axion-IA\.com/);
   });
 
