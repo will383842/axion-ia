@@ -1,4 +1,4 @@
-// « Demandes de rappel » dans le nouveau design (écran E-04b). Serveur, zéro JavaScript client nouveau :
+// « Demandes reçues » dans le nouveau design (écran E-04b). Serveur, zéro JavaScript client nouveau :
 // l'heure limite (« À rappeler avant 14 h 05 ») est écrite côté serveur À LA PLACE du compte à rebours de
 // l'ancienne vue, qui garde son composant. Rattachée à « Mes entreprises » (et non à « Ma page web »).
 // État de chaque demande = `etatRappel` (dates déjà en base), comme l'ancienne vue. En vue
@@ -7,8 +7,12 @@
 import type { DossierVue } from "@/features/apporteurs-reseau/donnees";
 import { etatRappel, type EtatRappel } from "@/lib/equipe/etat-rappel";
 
+import { enteteAppel } from "../demandes/appel/appel-vue";
+import type { ResultatLu } from "../demandes/appel/lecture-resultat";
 import { BoutonRappel } from "../demandes/BoutonRappel";
+import { CarteAppelEspace } from "../demandes/CarteAppelEspace";
 import { CarteGarde } from "../demandes/CarteGarde";
+import { CaseRappelGarde } from "../demandes/CaseRappelGarde";
 import { TEXTES_GARDE as G } from "../demandes/textes-garde";
 import { hhmm, jjmm, jourLong, jourRelatif, numeroJourParis } from "../demandes/format";
 import { TEXTES_DEMANDES as D } from "../demandes/textes-demandes";
@@ -61,12 +65,32 @@ function CarteDemande({
   maintenant,
   dossierId,
   contexte,
+  refus,
+  resultat = null,
+  messageDisponible = true,
 }: {
   d: DemandeEspace;
   maintenant: Date;
   dossierId: string;
   contexte: ContexteEspace;
+  refus?: { demandeId: string; code: string } | null;
+  resultat?: ResultatLu | null;
+  messageDisponible?: boolean;
 }) {
+  if (d.appel) {
+    // Régime « appel » : la carte d'appel remplace l'ancien bloc ; en console, lecture seule (aucun formulaire).
+    return (
+      <li>
+        <CarteAppelEspace
+          d={d}
+          maintenant={maintenant}
+          dossier={contexte.mode === "apporteur" ? { id: dossierId, jeton: contexte.jeton } : null}
+          resultat={resultat}
+          messageDisponible={messageDisponible}
+        />
+      </li>
+    );
+  }
   if (!d.avecCoordonnees) {
     return (
       <li>
@@ -94,6 +118,10 @@ function CarteDemande({
             jeton={contexte.mode === "apporteur" ? contexte.jeton : null}
             demandeId={d.id}
             telephone={d.telephone}
+            contactNom={d.contactNom}
+            email={d.email}
+            rappelSouhaite={d.rappelSouhaite}
+            refusCode={refus && refus.demandeId === d.id ? refus.code : null}
           />
         </Carte>
       </li>
@@ -102,7 +130,12 @@ function CarteDemande({
   const etat = etatRappel(d.ligne, { emailNonRemis: d.emailNonRemis, prenom: "" }, maintenant);
   const entreprise = d.entreprise ?? D.entrepriseSansNom;
   const aucunAppelNote =
-    d.ligne.rappelPersonneAt === null && d.ligne.rappelAxionAt === null && etat.phase !== "termine";
+    d.ligne.rappelPersonneAt === null &&
+    d.ligne.rappelAxionAt === null &&
+    etat.phase !== "termine" &&
+    !d.regimeOffre &&
+    // Régime appel ou inconnu : ni « J'ai parlé » ni « J'ai essayé » (l'action les refuse aussi).
+    !d.ligne.regime;
   return (
     <li id={`demande-${d.id}`}>
       <Carte>
@@ -118,6 +151,8 @@ function CarteDemande({
             demandeId={d.id}
             entreprise={entreprise}
             retour={lienOnglet(contexte, "/demandes")}
+            essaiAt={d.essaiAt ?? null}
+            avecEssai={d.ligne.repriseAt === null}
           />
         ) : null}
         <div className="mt-4 space-y-1 text-[18px]">
@@ -148,13 +183,15 @@ function CarteDemande({
   );
 }
 
-/** « À faire maintenant » : une ligne par demande gardée, triée par heure limite. Rien si aucune. */
+/** « Offres en cours » : une ligne par offre ouverte, triée par heure limite. Rien si aucune. */
 function ListeAFaire({ demandes, maintenant }: { demandes: DemandeEspace[]; maintenant: Date }) {
   const lignes = demandes
     .filter(
       (d) =>
         d.garde?.gardeJusquAt &&
         d.garde.gardeJusquAt.getTime() > maintenant.getTime() &&
+        // Un doublon (sans promesse client) n'est pas une offre à prendre : pas dans « Offres en cours ».
+        d.garde.promesseClientAt !== null &&
         !d.garde.rappelPersonneAt &&
         !d.garde.repriseAt,
     )
@@ -194,15 +231,27 @@ export function VueDemandesV10({
   demandes,
   maintenant,
   contexte,
-  avecAbsences = false,
+  rappelCoche = false,
+  avecCaseRappel = true,
+  refus = null,
+  resultat = null,
+  messageDisponible = true,
 }: {
   dossier: DossierVue;
   /** `null` : la lecture a échoué (état d'erreur avec « Réessayer »). */
   demandes: DemandeEspace[] | null;
   maintenant: Date;
   contexte: ContexteEspace;
-  /** Lien « Mes absences » : seulement si `equipe.indisponibilites` est allumé. */
-  avecAbsences?: boolean;
+  /** Case « rappel une heure avant la fin d'une offre » : état enregistré (non cochée par défaut). */
+  rappelCoche?: boolean;
+  /** Interrupteur de l'offre éteint : plus aucun rappel ne part, la case n'est pas montrée. */
+  avecCaseRappel?: boolean;
+  /** Dernier refus du serveur (code de l'adresse de retour) : affiché dans la carte de CETTE demande. */
+  refus?: { demandeId: string; code: string } | null;
+  /** Ce que la carte « appel réel » vient de faire (?fait= ou ?refus=, plus ?demande=). */
+  resultat?: ResultatLu | null;
+  /** Réception « appel » allumée (sinon « demander le message » n'est pas proposé). */
+  messageDisponible?: boolean;
 }): React.JSX.Element {
   return (
     <EspaceCadre
@@ -218,22 +267,25 @@ export function VueDemandesV10({
         {demandes?.some((d) => d.garde) ? (
           <>
             <ListeAFaire demandes={demandes} maintenant={maintenant} />
-            {contexte.mode === "apporteur" && avecAbsences ? (
-              <p className="text-[18px] font-bold">
-                <a
-                  href={lienOnglet(contexte, "/absences")}
-                  className="text-terracotta-deep inline-flex min-h-[48px] items-center underline underline-offset-4"
-                >
-                  {G.absencesLien} →
-                </a>
-              </p>
+            {contexte.mode === "apporteur" && avecCaseRappel ? (
+              <CaseRappelGarde id={dossier.id} jeton={contexte.jeton} coche={rappelCoche} />
             ) : null}
           </>
         ) : (
           <div className="text-[18px] leading-relaxed">
             <p>{D.enteteRecue}</p>
-            <p className="mt-2">{D.enteteFenetre}</p>
-            <p className="mt-2">{D.entetePasObligation}</p>
+            {demandes && enteteAppel(demandes, maintenant) === "aucun" ? null : (
+              <p className="mt-2">
+                {demandes && enteteAppel(demandes, maintenant) === "actif"
+                  ? D.enteteAppel
+                  : D.enteteFenetre}
+              </p>
+            )}
+            <p className="mt-2">
+              {demandes && enteteAppel(demandes, maintenant) === "actif"
+                ? D.entetePasObligationAppel
+                : D.entetePasObligation}
+            </p>
           </div>
         )}
         {demandes === null ? (
@@ -249,6 +301,9 @@ export function VueDemandesV10({
                 maintenant={maintenant}
                 dossierId={dossier.id}
                 contexte={contexte}
+                refus={refus}
+                resultat={resultat}
+                messageDisponible={messageDisponible}
               />
             ))}
           </ul>

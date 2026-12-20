@@ -1,5 +1,8 @@
 // @vitest-environment node
 // INT-1 : interrupteurs `equipe.*` — éteint par défaut, un oui net seulement.
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
@@ -38,6 +41,7 @@ import {
   ALLUMAGE_PAGES_COLLABORATEURS,
   CLE_AUTORISES_FORCAGE,
   CLES_EQUIPE,
+  type CleEquipe,
   examenVisionActif,
   LIBELLES_INTERRUPTEURS,
   lireAutorisesForcage,
@@ -140,15 +144,23 @@ describe("écriture", () => {
     expect("targetId" in d).toBe(false);
     expect(d.changes).toEqual({ cle: K });
   });
+  it("tracer: false ⇒ aucune ligne activityLog (l'appelant journalise lui-même)", async () => {
+    await ecrireInterrupteurEquipe(K, true, null, t0, { tracer: false });
+    expect(h.logCreate).not.toHaveBeenCalled();
+    expect(valeur()).toEqual({ actif: true, depuis: t0.toISOString() });
+  });
   it("journal en échec ⇒ ignoré", async () => {
     h.logCreate.mockRejectedValue(new Error("journal HS"));
     await expect(ecrireInterrupteurEquipe(K, true, null, t0)).resolves.toBeUndefined();
   });
 });
 
-it("(10) 44 clés, toutes préfixées equipe.", () => {
+it("(10) 47 clés, toutes préfixées equipe.", () => {
   const v = Object.values(CLES_EQUIPE);
-  expect(v.length).toBe(44);
+  expect(v.length).toBe(47);
+  expect(v).toContain("equipe.console_appels");
+  expect(v).toContain("equipe.appel_reception");
+  expect(v).toContain("equipe.avenant_appel");
   expect(v).toContain("equipe.apporteur_affiche_journee_ia");
   expect(v).toContain("equipe.kit_google_fiche_officielle");
   expect(v).toContain("equipe.page_fondateur_v2");
@@ -158,6 +170,19 @@ it("(10) 44 clés, toutes préfixées equipe.", () => {
   expect(v).toContain("equipe.examen_pages");
   expect(v.every((c) => c.startsWith("equipe."))).toBe(true);
   expect(v).not.toContain("equipe.email_page_en_ligne");
+});
+
+describe("mention « nouvel arrivant » : derrière son interrupteur, ÉTEINT par défaut", () => {
+  it("la clé existe, avec un libellé, hors de l'allumage des pages, et est éteinte sans ligne", async () => {
+    expect(CLES_EQUIPE.nouvelArrivant).toBe("equipe.nouvel_arrivant");
+    expect(ALLUMAGE_PAGES_COLLABORATEURS as readonly string[]).not.toContain(
+      "equipe.nouvel_arrivant",
+    );
+    expect(LIBELLES_INTERRUPTEURS[CLES_EQUIPE.nouvelArrivant].nom).toMatch(/Vient de rejoindre/);
+    h.lignes = [];
+    const r = await lireInterrupteursEquipe([CLES_EQUIPE.nouvelArrivant]);
+    expect(r[CLES_EQUIPE.nouvelArrivant].actif).toBe(false);
+  });
 });
 
 describe("socle page provisoire, affectation et suivi : cinq interrupteurs ÉTEINTS par défaut", () => {
@@ -183,13 +208,9 @@ describe("socle page provisoire, affectation et suivi : cinq interrupteurs ÉTEI
   });
 });
 
-describe("demandes de clients, régime garde : trois interrupteurs ÉTEINTS par défaut", () => {
-  const NOUVEAUX = [
-    "equipe.garde_demandes",
-    "equipe.garde_temoin_client",
-    "equipe.indisponibilites",
-  ] as const;
-  it("les trois clés existent, avec un libellé, et ne font pas partie de l'allumage des pages", () => {
+describe("demandes de clients, offre de priorité : un interrupteur ÉTEINT par défaut", () => {
+  const NOUVEAUX = ["equipe.garde_demandes"] as const;
+  it("la clé existe, avec un libellé, et ne font pas partie de l'allumage des pages", () => {
     const v = Object.values(CLES_EQUIPE) as string[];
     for (const k of NOUVEAUX) {
       expect(v).toContain(k);
@@ -361,6 +382,43 @@ describe("Lot 4 : six interrupteurs « Ma page web », éteints par défaut", ()
       expect(l.allume.length).toBeGreaterThan(10);
       expect(l.eteint.length).toBeGreaterThan(10);
       expect(ALLUMAGE_PAGES_COLLABORATEURS).not.toContain(c);
+    }
+  });
+});
+
+// Un interrupteur que rien ne lit ne doit pas promettre un effet : le libellé le dit tant qu'il n'a pas de lecteur.
+describe("libellé d'une clé sans lecteur", () => {
+  const PAS_BRANCHE = /pas encore branché/i;
+  const racine = join(process.cwd(), "src");
+  const fichiers = (dossier: string): string[] =>
+    readdirSync(dossier, { withFileTypes: true }).flatMap((d) => {
+      const chemin = join(dossier, d.name);
+      if (d.isDirectory()) return d.name === "__tests__" ? [] : fichiers(chemin);
+      return /\.(ts|tsx)$/.test(d.name) && !/\.(spec|test)\./.test(d.name) ? [chemin] : [];
+    });
+  // Le lecteur d'une clé : tout fichier hors définition, registre et libellés qui la nomme.
+  const lecteurs = (cle: CleEquipe): string[] => {
+    const nom = Object.entries(CLES_EQUIPE).find(([, v]) => v === cle)![0];
+    return fichiers(racine).filter((f) => {
+      if (/equipe\/interrupteurs\.ts$|console\/interrupteurs-registre\.ts$/.test(f)) return false;
+      const t = readFileSync(f, "utf8");
+      return t.includes(`CLES_EQUIPE.${nom}`) || t.includes(`"${cle}"`);
+    });
+  };
+
+  it("equipe.console_appels est lu (page et pastille) : son libellé est le libellé normal", () => {
+    const cle = CLES_EQUIPE.consoleAppels;
+    expect(lecteurs(cle).length).toBeGreaterThan(0);
+    const l = LIBELLES_INTERRUPTEURS[cle];
+    expect(l.nom).not.toMatch(PAS_BRANCHE);
+    expect(l.allume).not.toMatch(PAS_BRANCHE);
+    expect(l.allume).toMatch(/file des clients à appeler/);
+    expect(l.nom).toContain("À relancer");
+  });
+  it("le libellé « pas encore branché » ne reste jamais sur une clé qui a un lecteur", () => {
+    for (const cle of Object.values(CLES_EQUIPE)) {
+      const l = LIBELLES_INTERRUPTEURS[cle];
+      if (PAS_BRANCHE.test(`${l.nom} ${l.allume}`)) expect(lecteurs(cle), cle).toEqual([]);
     }
   });
 });

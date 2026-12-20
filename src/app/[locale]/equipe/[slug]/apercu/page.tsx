@@ -9,7 +9,8 @@
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { CIBLE_REPLI, slugBienForme } from "@/lib/equipe/repli-fiche-regles";
 import { cache } from "react";
 
 import { FicheAvecPalette } from "@/components/equipe/FicheAvecPalette";
@@ -115,7 +116,7 @@ export default async function ApercuSigneEquipePage({ params, searchParams }: Pr
   if (!hasLocale(routing.locales, locale) || locale !== "fr") notFound();
   setRequestLocale(locale as Locale);
   const r = await lireApercu(slug, unSeul((await searchParams).apercu));
-  if (!r) notFound();
+  if (!r) redirect(slugBienForme(slug) ? `/fr/equipe/${slug}` : CIBLE_REPLI);
   const { fiche, contenu } = r.apercu;
   return (
     <>

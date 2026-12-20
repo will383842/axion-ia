@@ -49,7 +49,7 @@ export const EVRON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Évron et dans le centre-Mayenne ?",
-      a: "Oui, Axion-IA.com intervient à Évron et dans tout le centre-Mayenne (Montsûrs, Sainte-Suzanne-et-Chammes, Jublains). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Évron et dans tout le centre-Mayenne (Montsûrs, Sainte-Suzanne-et-Chammes, Jublains). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME laitières et éleveurs du bassin d'Évron ?",

@@ -49,7 +49,7 @@ export const SAINT_GREGOIRE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-Grégoire ?",
-      a: "Oui, Axion-IA.com intervient à Saint-Grégoire et dans tout le nord de Rennes Métropole (Betton, La Chapelle-des-Fougeretz, Pacé, Montgermont). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Saint-Grégoire et dans tout le nord de Rennes Métropole (Betton, La Chapelle-des-Fougeretz, Pacé, Montgermont). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les PME tertiaires de Saint-Grégoire ?",
@@ -65,7 +65,7 @@ export const SAINT_GREGOIRE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Saint-Grégoire ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans vos bureaux, cabinet ou commerce.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site dans vos bureaux, cabinet ou commerce.",
     },
   ],
 };

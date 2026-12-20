@@ -65,7 +65,7 @@ export const ILLE_SUR_TET_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Ille-sur-Têt ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Missions sur site dans votre exploitation, commerce ou atelier. Visio possible. Tarifs transparents.",
+      a: "Nous intervenons partout en France, dans vos locaux. Missions sur site dans votre exploitation, commerce ou atelier. Visio possible. Tarifs transparents.",
     },
   ],
 };

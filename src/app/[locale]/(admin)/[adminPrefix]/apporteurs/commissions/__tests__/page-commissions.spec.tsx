@@ -10,6 +10,7 @@ const h = vi.hoisted(() => ({
   role: "super_admin" as string,
   ongletLu: [] as string[],
   gel: false,
+  examen: [] as unknown[],
 }));
 
 vi.mock("@/server/auth/garde-page", () => ({
@@ -124,6 +125,11 @@ vi.mock("@/features/apporteurs-reseau/commissions", () => ({
   },
 }));
 
+vi.mock("@/features/apporteurs-reseau/versements-en-examen", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/apporteurs-reseau/versements-en-examen")>()),
+  lireVersementsEnExamen: async () => h.examen,
+}));
+
 import PageCommissions from "../page";
 
 async function rendre(role: string, statut = "due") {
@@ -138,6 +144,7 @@ async function rendre(role: string, statut = "due") {
 beforeEach(() => {
   h.ongletLu.length = 0;
   h.gel = false;
+  h.examen = [];
 });
 
 describe("page des commissions", () => {
@@ -155,6 +162,28 @@ describe("page des commissions", () => {
     expect(html).toMatch(/href="[^"]*\/autofacture\?numero=AXI-APP-1"/);
     expect(html).toContain("Ouvrir le RIB à virer");
     expect(html).toContain("Virement fait");
+  });
+
+  it("un virement entièrement en attente d'examen est listé DANS « Virements à faire », même avec des commandes à attribuer", async () => {
+    h.examen = [
+      {
+        numero: "AXI-APP-9",
+        apporteurId: "a9",
+        apporteur: "Bruno Exemple",
+        lignes: 1,
+        demandeIds: ["d1"],
+        limiteLe: new Date("2030-02-09T12:00:00Z"),
+        limiteProche: false,
+      },
+    ];
+    const html = await rendre("super_admin");
+    const attribuer = html.indexOf("Commandes à attribuer (1)");
+    const virements = html.indexOf("Virements à faire (");
+    const nom = html.indexOf("Bruno Exemple");
+    expect(attribuer).toBeGreaterThan(-1);
+    expect(virements).toBeGreaterThan(attribuer);
+    expect(nom).toBeGreaterThan(virements);
+    expect(html).toContain("Voir la demande");
   });
 
   it("le journal est atteignable pour tous les rôles", async () => {
@@ -176,7 +205,7 @@ describe("page des commissions", () => {
   it("les sections d'argent portent un compteur et la teinte terracotta", async () => {
     const html = await rendre("super_admin");
     expect(html).toContain("Commandes à attribuer (1)");
-    expect(html).toContain("Virements à faire (1)");
+    expect(html).toMatch(/Virements à faire \(1 · /);
     expect(html.match(/admin-bloc--terracotta/g)).toHaveLength(2);
   });
 

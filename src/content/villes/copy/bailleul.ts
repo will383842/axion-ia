@@ -30,8 +30,8 @@ export const BAILLEUL_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Bailleul : diagnostic adapté aux TPE artisans, PME agroalimentaire et brasserie, commerçants et professions libérales de la Flandre française. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
-      en: "Audit IA à Bailleul : diagnostic adapté aux TPE artisans, PME agroalimentaire et brasserie, commerçants et professions libérales de la Flandre française. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
+      fr: "Audit IA à Bailleul : diagnostic adapté aux TPE artisans, PME agroalimentaire et brasserie, commerçants et professions libérales de la Flandre française. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA à Bailleul : diagnostic adapté aux TPE artisans, PME agroalimentaire et brasserie, commerçants et professions libérales de la Flandre française. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site à Bailleul : formations adaptées TPE/PME agroalimentaire et services, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",
@@ -49,11 +49,11 @@ export const BAILLEUL_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Bailleul et en Flandre française ?",
-      a: "Oui, Axion-IA.com intervient à Bailleul et dans toute la Flandre française (Hazebrouck, Armentières, Estaires, Merville). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Bailleul et dans toute la Flandre française (Hazebrouck, Armentières, Estaires, Merville). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Bailleul  ?",
-      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les TPE et PME de Bailleul souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré sous 10 jours.",
+      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les TPE et PME de Bailleul souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré.",
     },
     {
       q: "Accompagnez-vous les PME agroalimentaire à Bailleul ?",
@@ -65,7 +65,7 @@ export const BAILLEUL_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission Axion-IA.com à Bailleul ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Bailleul est sous-préfecture flamande, déplacements ponctuels ou journée complète selon mission. Sessions sur site ou en visio selon vos préférences.",
+      a: "Nous intervenons partout en France, dans vos locaux. Bailleul est sous-préfecture flamande, déplacements ponctuels ou journée complète selon mission. Sessions sur site ou en visio selon vos préférences.",
     },
   ],
 };

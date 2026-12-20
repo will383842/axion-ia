@@ -49,7 +49,7 @@ export const PONT_SAINT_MARTIN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Pont-Saint-Martin et sud Nantes ?",
-      a: "Oui, Axion-IA.com intervient à Pont-Saint-Martin et tout le sud nantais (Rezé, Bouguenais, La Chevrolière, Vertou). Nous intervenons partout en France, sur place ou à distance. Couverture complète Nantes Métropole sud.",
+      a: "Oui, Axion-IA.com intervient à Pont-Saint-Martin et tout le sud nantais (Rezé, Bouguenais, La Chevrolière, Vertou). Nous intervenons partout en France, dans vos locaux. Couverture complète Nantes Métropole sud.",
     },
     {
       q: "Accompagnez-vous les professions libérales de Pont-Saint-Martin ?",
@@ -65,7 +65,7 @@ export const PONT_SAINT_MARTIN_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une intervention à Pont-Saint-Martin ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Formats demi-journée ou journée complète, sur site ou en visio.",
+      a: "Nous intervenons partout en France, dans vos locaux. Formats demi-journée ou journée complète, sur site ou en visio.",
     },
   ],
 };

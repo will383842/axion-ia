@@ -49,7 +49,7 @@ export const JEUMONT_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Jeumont et vallée Sambre ?",
-      a: "Oui, Axion-IA.com intervient à Jeumont et toute la vallée Sambre (Maubeuge, Hautmont, Louvroil, Aulnoye-Aymeries). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Jeumont et toute la vallée Sambre (Maubeuge, Hautmont, Louvroil, Aulnoye-Aymeries). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les PME industrielles métallurgie-mécanique ?",
@@ -65,7 +65,7 @@ export const JEUMONT_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Jeumont ?",
-      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
+      a: "Nous intervenons partout en France, dans vos locaux. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

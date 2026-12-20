@@ -49,7 +49,7 @@ export const L_ISLE_D_ABEAU_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à L'Isle-d'Abeau et CAPI ?",
-      a: "Oui, Axion-IA.com intervient à L'Isle-d'Abeau et toute la Communauté d'agglomération Porte de l'Isère (Villefontaine, Bourgoin-Jallieu, La Verpillière, Vaulx-Milieu, Saint-Quentin-Fallavier). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à L'Isle-d'Abeau et toute la Communauté d'agglomération Porte de l'Isère (Villefontaine, Bourgoin-Jallieu, La Verpillière, Vaulx-Milieu, Saint-Quentin-Fallavier). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les logisticiens et industriels CAPI ?",
@@ -65,7 +65,7 @@ export const L_ISLE_D_ABEAU_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à L'Isle-d'Abeau ?",
-      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
+      a: "Nous intervenons partout en France, dans vos locaux. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

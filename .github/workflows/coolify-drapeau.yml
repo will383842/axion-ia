@@ -181,6 +181,7 @@ on:
           - "SEO_ALERTES_VALEUR_ENABLED"
           - "SEO_EMPREINTES_ENABLED"
           - "SEO_INVENTAIRE_ENABLED"
+          - "SEO_ROBOTS_DIFF_ENABLED"
           - "SEO_SONDES_ENABLED"
           - "SOURCES_SITE_ENABLED"
           - "SOURCES_SITE_INDEXNOW_ENABLED"
@@ -204,6 +205,10 @@ on:
           # cible « worker ». Valeurs : true | false. ÉTEINT par défaut. Publie sans relecture
           # SEULEMENT si la vérification des faits ET la porte qualité réussissent toutes les deux.
           - "CONTENT_PLAN_365_PUBLICATION_AUTO"
+          # Plan 365, cadence : nombre de sujets par jour (1 à 20, repli quand la console n'en règle pas) et jours
+          # d'avance (0 à 30). Lus par le tick du WORKER seulement : cible « worker ». Un entier hors bornes est ignoré.
+          - "CONTENT_PLAN_365_PAR_JOUR"
+          - "CONTENT_PLAN_365_AVANCE_JOURS"
           # Vérification des faits par Claude (src/server/content-gen/fact-check/fact-check-claude-drapeau.ts) :
           # lue par les workers (génération, vérification) ET par le site (approbation en lot,
           # `actions/content-gen/review.ts`) : cible « les-deux ». Valeurs :
@@ -222,6 +227,9 @@ on:
           - "CONTENT_CHAINE_ROLE_EXPERT"
           - "CONTENT_CHAINE_ROLE_VERIFICATEUR"
           - "CONTENT_CHAINE_ROLE_EDITEUR"
+          # Rôle « alt » (texte alternatif des images, src/server/content-gen/chaine/branchement/alt-image-io.ts) :
+          # lu par le WORKER seulement : cible « worker ». true | false. ÉTEINT par défaut.
+          - "CONTENT_CHAINE_ROLE_ALT"
           # Page et canal d'arrivée du prospect (C7a) : lu par le SITE seulement (bannière cookies, formulaire,
           # réservation d'appel, onglet Prospects). La purge à 13 mois du worker ne lit PAS le drapeau : elle
           # tourne toujours, même éteint. Cible « site ». Valeurs : true | false. ÉTEINT par défaut. Aucun secret.
@@ -362,7 +370,7 @@ jobs:
             echo "::error::$CLE se pose sur « les-deux »"; exit 1
           fi
           # Pilotage SEO : tâches lues par le worker seulement ; la lecture des sitemaps, par le site seulement.
-          if [[ "$CLE" =~ ^(CONTENT_PILOTAGE_ALERTES|CONTROLE_IMAGES_ENABLED|CONTROLE_PUBLICATION_ENABLED|EXPLORATION_DOSSIERS_ENABLED|EXPLORATION_MAISON_ENABLED|EXPLORATION_STATS_GSC_ENABLED|GSC_APPARENCES_ENABLED|GSC_MARQUE_OFFICIELLE_ENABLED|GSC_TYPES_ENABLED|HOTE_ENABLED|INDEXATION_CANONIQUE_ALERT_ENABLED|LIENS_PILOTAGE_ENABLED|PROSPECTS_OBJECTIFS_ENABLED|SEO_ALERTES_TELEGRAM_ENABLED|SEO_ALERTES_VALEUR_ENABLED|SEO_BATTEMENT_ENABLED|SEO_COHERENCE_PLAN_ENABLED|SEO_EMPREINTES_ENABLED|SEO_INVENTAIRE_ENABLED|SEO_SONDES_ENABLED|SOURCES_SITE_ENABLED|SOURCES_SITE_INDEXNOW_ENABLED|TENDANCES_INDEXATION_ENABLED)$ ]] && [ "$CIBLE" != "worker" ]; then
+          if [[ "$CLE" =~ ^(CONTENT_PILOTAGE_ALERTES|CONTROLE_IMAGES_ENABLED|CONTROLE_PUBLICATION_ENABLED|EXPLORATION_DOSSIERS_ENABLED|EXPLORATION_MAISON_ENABLED|EXPLORATION_STATS_GSC_ENABLED|GSC_APPARENCES_ENABLED|GSC_MARQUE_OFFICIELLE_ENABLED|GSC_TYPES_ENABLED|HOTE_ENABLED|INDEXATION_CANONIQUE_ALERT_ENABLED|LIENS_PILOTAGE_ENABLED|PROSPECTS_OBJECTIFS_ENABLED|SEO_ALERTES_TELEGRAM_ENABLED|SEO_ALERTES_VALEUR_ENABLED|SEO_BATTEMENT_ENABLED|SEO_COHERENCE_PLAN_ENABLED|SEO_EMPREINTES_ENABLED|SEO_INVENTAIRE_ENABLED|SEO_ROBOTS_DIFF_ENABLED|SEO_SONDES_ENABLED|SOURCES_SITE_ENABLED|SOURCES_SITE_INDEXNOW_ENABLED|TENDANCES_INDEXATION_ENABLED)$ ]] && [ "$CIBLE" != "worker" ]; then
             echo "::error::$CLE se pose sur « worker » seulement"; exit 1
           fi
           if [ "$CLE" = "GSC_SITEMAPS_LECTURE_ENABLED" ] && [ "$CIBLE" != "site" ]; then
@@ -392,6 +400,10 @@ jobs:
             echo "::error::$CLE se pose sur « les-deux »"; exit 1
           fi
           if [[ "$CLE" =~ ^CONTENT_CHAINE_ROLE_(STRATEG|COLLECTEUR|REDACTEUR|EXPERT|VERIFICATEUR|EDITEUR)$ ]] && [ "$CIBLE" != "worker" ]; then
+            echo "::error::$CLE se pose sur « worker » seulement"; exit 1
+          fi
+          # Rôle « alt » de la chaîne et cadence du plan 365 : lus par le worker seulement (jamais par le site).
+          if [[ "$CLE" =~ ^(CONTENT_CHAINE_ROLE_ALT|CONTENT_PLAN_365_PAR_JOUR|CONTENT_PLAN_365_AVANCE_JOURS)$ ]] && [ "$CIBLE" != "worker" ]; then
             echo "::error::$CLE se pose sur « worker » seulement"; exit 1
           fi
           # Arrivée du prospect : lue par le site seulement ; la purge du worker tourne sans drapeau.
@@ -432,6 +444,10 @@ jobs:
             fi
           elif [ "$CLE" = "MAJ_ARTICLES_PAR_JOUR" ] || [ "$CLE" = "CAS_REECRITURES_PAR_JOUR" ]; then
             [[ "$VALEUR" =~ ^([1-9][0-9]?|100)$ ]] || { echo "::error::Entier de 1 à 100 attendu"; exit 1; }
+          elif [ "$CLE" = "CONTENT_PLAN_365_PAR_JOUR" ]; then
+            [[ "$VALEUR" =~ ^([1-9]|1[0-9]|20)$ ]] || { echo "::error::Entier de 1 à 20 attendu"; exit 1; }
+          elif [ "$CLE" = "CONTENT_PLAN_365_AVANCE_JOURS" ]; then
+            [[ "$VALEUR" =~ ^([0-9]|[12][0-9]|30)$ ]] || { echo "::error::Entier de 0 à 30 attendu"; exit 1; }
           elif [ "$CLE" = "GUIDES_RESEAU_STOCKAGE" ]; then
             [[ "$VALEUR" =~ ^(volume|r2)$ ]] || { echo "::error::volume ou r2"; exit 1; }
           elif [ "$CLE" = "QUESTIONNAIRE_PREAUDIT_ADRESSE_ESSAI" ]; then

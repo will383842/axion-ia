@@ -18,6 +18,7 @@
  *  - la première erreur Redis (`redis_delai`, `redis_absent`) arrête le lot ; le reste est compté en échec.
  */
 import type { Prisma } from "../../../../prisma/generated/client";
+import { CLE_RETOUCHE_CHARGEE_LE } from "./marqueur-retouche";
 import {
   enqueuePublish,
   estErreurRedisIndisponible,
@@ -87,6 +88,8 @@ export interface FicheRattrapage {
   /** Date de génération du contenu (âge pris en compte pour les actualités). */
   createdAt: Date;
   titre: string | null;
+  /** Date ISO du PREMIER chargement de retouche sur cette fiche (« retouchée le… »), sinon `null` : un rechargement garde la date. */
+  retoucheLe: string | null;
 }
 
 export interface LigneBrute {
@@ -127,11 +130,17 @@ function titreDe(raw: unknown): string | null {
   return typeof t === "string" && t.trim().length > 0 ? t : null;
 }
 
-async function lister(
+export function retoucheLeDe(raw: unknown): string | null {
+  if (raw === null || typeof raw !== "object") return null;
+  const d = (raw as Record<string, unknown>)[CLE_RETOUCHE_CHARGEE_LE];
+  return typeof d === "string" && !Number.isNaN(Date.parse(d)) ? d : null;
+}
+
+async function listerBrut(
   db: PortRattrapage,
   where: Prisma.ReviewQueueWhereInput,
   take: number,
-): Promise<FicheRattrapage[]> {
+): Promise<LigneBrute[]> {
   const candidates = await db.reviewQueue.findMany({
     where,
     select: {
@@ -149,15 +158,53 @@ async function lister(
     select: { generatedByJobId: true },
   });
   const dejaPublies = new Set(publies.map((a) => a.generatedByJobId));
-  return candidates
-    .filter((c) => !dejaPublies.has(c.jobId))
-    .map((c) => ({
-      id: c.id,
-      jobId: c.jobId,
-      contentType: c.job.contentType,
-      createdAt: c.job.createdAt,
-      titre: titreDe(c.job.outputJsonRaw),
-    }));
+  return candidates.filter((c) => !dejaPublies.has(c.jobId));
+}
+
+async function lister(
+  db: PortRattrapage,
+  where: Prisma.ReviewQueueWhereInput,
+  take: number,
+): Promise<FicheRattrapage[]> {
+  const lignes = await listerBrut(db, where, take);
+  return lignes.map((c) => ({
+    id: c.id,
+    jobId: c.jobId,
+    contentType: c.job.contentType,
+    createdAt: c.job.createdAt,
+    titre: titreDe(c.job.outputJsonRaw),
+    retoucheLe: retoucheLeDe(c.job.outputJsonRaw),
+  }));
+}
+
+export interface ContenuARattraper {
+  id: string;
+  titre: string | null;
+  type: string;
+  date: Date;
+  texte: string;
+}
+
+function texteDe(raw: unknown): string {
+  if (raw === null || typeof raw !== "object") return "";
+  const b = (raw as Record<string, unknown>)["bodyHtml"];
+  return typeof b === "string" ? b : "";
+}
+
+/** Mêmes fiches que `listerFichesARattraper` (même sélection), avec le texte du contenu. Lecture seule. */
+export async function listerContenusARattraper(
+  db: PortRattrapage,
+  take: number,
+  maintenant: Date = new Date(),
+): Promise<ContenuARattraper[]> {
+  const lignes = await listerBrut(db, conditionFichesARattraper(maintenant), take);
+  return lignes.map((c) => ({
+    id: c.id,
+    titre: titreDe(c.job.outputJsonRaw),
+    type: c.job.contentType,
+    date: c.job.createdAt,
+    texte: texteDe(c.job.outputJsonRaw),
+  }));
 }
 
 /** Fiches publiables (article jamais créé, actualités périmées exclues), les plus anciennes d'abord. */

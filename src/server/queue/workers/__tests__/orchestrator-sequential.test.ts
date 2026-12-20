@@ -353,4 +353,26 @@ describe("Orchestrator — sequential city processing", () => {
     // Doit créer des jobs même sans villes (scope multi)
     expect(contentGenJobCreateMock).toHaveBeenCalled();
   });
+
+  it("C7: séquentiel, national sans ville → pas de top-200, repli sans ville, aucun blocage", async () => {
+    cityGenerationOrderFindManyMock.mockResolvedValue(
+      Array.from({ length: 200 }, (_, i) => ({ villeSlug: `ville-${i}` })),
+    );
+    campaignFindManyMock.mockResolvedValue([
+      makeCampaign({
+        scope: "national",
+        anchorVilleSlugs: [],
+        cityProcessingMode: "sequential",
+        currentCityIndex: null,
+      }),
+    ]);
+    await getProcessor()(MOCK_JOB);
+
+    expect(cityGenerationOrderFindManyMock).not.toHaveBeenCalled();
+    expect(contentGenJobCreateMock).toHaveBeenCalled();
+    for (const c of contentGenJobCreateMock.mock.calls) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      expect((c[0] as any)?.data?.anchorVilleSlug ?? null).toBeNull();
+    }
+  });
 });

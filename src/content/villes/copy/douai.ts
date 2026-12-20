@@ -230,7 +230,7 @@ export const DOUAI_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Douai et dans le Douaisis ?",
-      a: "Oui, Axion-IA.com intervient à Douai et tout le Douaisis (Sin-le-Noble, Waziers, Cuincy, Lambres-lez-Douai). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Douai et tout le Douaisis (Sin-le-Noble, Waziers, Cuincy, Lambres-lez-Douai). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous la sous-traitance automobile et ferroviaire ?",
@@ -246,7 +246,7 @@ export const DOUAI_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Douai ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Douai, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Douai, comme partout en France.",
     },
     {
       q: "Vos interventions sont-elles conformes au RGPD ?",

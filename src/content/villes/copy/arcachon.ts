@@ -49,7 +49,7 @@ export const ARCACHON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Arcachon ?",
-      a: "Oui, Axion-IA.com intervient à Arcachon et sur tout le Bassin (La Teste-de-Buch, Gujan-Mestras, Le Teich, Andernos, Lège-Cap-Ferret). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Arcachon et sur tout le Bassin (La Teste-de-Buch, Gujan-Mestras, Le Teich, Andernos, Lège-Cap-Ferret). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Tarifs audit IA à Arcachon  : quel budget prévoir ?",

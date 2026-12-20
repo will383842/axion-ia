@@ -49,7 +49,7 @@ export const SCAER_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Scaër et dans le centre Finistère ?",
-      a: "Oui, Axion-IA.com intervient à Scaër et dans tout le centre Finistère (Rosporden, Bannalec, Le Faouët, Gourin, Carhaix-Plouguer). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Scaër et dans tout le centre Finistère (Rosporden, Bannalec, Le Faouët, Gourin, Carhaix-Plouguer). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les PME agroalimentaires du secteur de Scaër ?",
@@ -57,7 +57,7 @@ export const SCAER_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Scaër  ?",
-      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME scaëroises, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré sous 5 jours.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME scaëroises, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré.",
     },
     {
       q: "Quels services IA pour les agriculteurs et artisans de Scaër ?",

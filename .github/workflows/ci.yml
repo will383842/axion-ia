@@ -40,8 +40,16 @@ on:
   # brouillon, leur première étape « Refus en brouillon » les rend ROUGES
   # (« verdict non rendu »). Un brouillon est ainsi rouge sur ces deux
   # contextes, jamais `skipped` ; `ready_for_review` les relance.
-  # Gate A (gitleaks, anti-SIREN, admin-gardes, types, lint…) et Gate D
-  # tournent TOUJOURS, brouillon ou non.
+  #
+  # 🟢 2026-12-20 (CI-LOT1, PR A) — DOCTRINE REVUE : un brouillon ne paraît JAMAIS vert.
+  # Un job unique `brouillon-differe` part sur une PR en brouillon et ANNULE le run
+  # (`gh run cancel`) ; Gate A et Gate D SAUTENT aussi en brouillon (condition
+  # `draft == false`), la couverture attend Gate A. Les verdicts gardent leur étape
+  # « Refus en brouillon » (filet si le run n'est pas annulé), mais s'écrivent
+  # `!cancelled()` et non plus `always()` : un run annulé ne rend plus de verdict inutile.
+  # Gain : ~1 500 min-machine par jour et ~278 faux rouges en moins.
+  # Gate A (gitleaks, anti-SIREN, admin-gardes, types, lint…) et Gate D tournent
+  # sur toute PR PRÊTE, sur push et sur schedule.
   # ⚠️ « Re-run » d'un VIEUX run lancé en brouillon rejoue `draft: true` : les
   # verdicts restent rouges. Ne relancer que le run de `ready_for_review`
   # (ou pousser un commit).
@@ -71,7 +79,7 @@ on:
   merge_group:
   # 2026-10-26 : un passage COMPLET par jour (10 h 15 Paris l'hiver, 11 h 15 l'été), car un push sur main ne relance plus
   # la couverture ×3 ni Gate C (doublon de la CI de PR, ~58 min-machine par push, voir plus bas).
-  # Depuis le 2026-11-08 (CI-LOT1), c'est le seul passage COMPLET (couverture, Gate B) sur `main` ; le push ne lance que Gate A et Gate D.
+  # Depuis le 2026-11-08 (CI-LOT1), c'est le seul passage COMPLET (couverture, Gate B) sur `main` ; depuis le 2026-12-17, le push ne lance que Gate A (Gate D saute aussi ; `portee` reste, sans condition, par garde).
   schedule:
     - cron: "15 9 * * *"
   # 🔵 MESURE D'ACCESSIBILITÉ À LA DEMANDE (2026-09-12).
@@ -114,33 +122,49 @@ env:
   PNPM_VERSION: 10.33.4
 
 # ─────────────────────────────────────────────────────────────────────────────
-# POURQUOI B, C ET D N'ATTENDENT PLUS A (2026-08-18)
+# POURQUOI B ET D N'ATTENDENT PLUS A (2026-08-18) — ET POURQUOI LA COUVERTURE ATTEND A (2026-12-20)
 #
 # Les trois portaient `needs: gate-a`. Mesuré sur le run de #717 : A dure
 # 16 min 49, puis C démarre et dure 32 min → 49 min de cycle. En parallèle, le
-# cycle vaut max(A, C) = 32 min. Dix-sept minutes rendues à CHAQUE passage, et
-# le dépôt est PUBLIC : les minutes Actions sont gratuites.
+# cycle vaut max(A, C) = 32 min. Dix-sept minutes rendues à CHAQUE passage.
 #
-# Le `needs` n'était pas une dépendance de données : aucun `needs.<job>.outputs`,
-# aucun artefact échangé entre les jobs. C'était de la mise en file, rien d'autre.
+# Le `needs` de B et D n'était pas une dépendance de données : aucun
+# `needs.<job>.outputs`, aucun artefact échangé. C'était de la mise en file.
+# Ils restent sans `needs: gate-a` : une PR cassée rend ses défauts E2E en une passe.
 #
-# Contrepartie assumée : quand A échoue, C et D auront tourné pour rien. En
-# échange, une PR cassée rend TOUS ses défauts en une seule passe, au lieu de les
-# révéler l'un après l'autre, un cycle de 49 min à la fois.
+# 🔵 2026-11-27 (CI rapide, PR 1) — le `coupe-circuit` annule le run quand Gate A
+# rougit sur une PR prête. Verrouillé par `coupe-circuit-ne-rend-jamais-vert.spec.ts`.
 #
-# 🔵 2026-11-27 (CI rapide, PR 1) — CONTREPARTIE REVUE : LE COUPE-CIRCUIT.
-# Le goulot est la file (jobs en attente), pas la durée d'un run : ce sont les
-# minutes-machine par PR qui comptent. Sur une PR PRÊTE (ou une file de fusion)
-# dont Gate A rougit, le job `coupe-circuit` annule le run : couverture et Gate B
-# s'arrêtent, leurs verdicts (`always()`) tournent quand même et rendent ROUGE.
-# Pas de `needs: gate-a` sur les jobs lourds : une PR verte ne perd aucune minute.
-# Ce que la doctrine ci-dessus perd, sur ce seul cas : les tests et l'E2E ne sont
-# plus rendus dans la même passe que Gate A ; ils le seront au push suivant. Le
-# passage quotidien (`schedule`) n'a PAS de coupe-circuit : il rend tous les
-# défauts. Verrouillé par `tests/unit/ci/coupe-circuit-ne-rend-jamais-vert.spec.ts`.
+# 🟢 2026-12-20 (CI-LOT1) — SEULE la couverture (4 morceaux, ~48 min-machine)
+# attend Gate A : `needs: [portee, gate-a]` et `gate-a.result == 'success'` sur une PR.
+# Une PR dont Gate A est rouge n'allume plus les quatre morceaux pour rien ; le verdict
+# « Gate A · couverture » (`!cancelled()`) rend alors ROUGE, comme avant.
 # ─────────────────────────────────────────────────────────────────────────────
 
 jobs:
+  # ═══════════════════════════════════════════════════════════════════
+  # CI-LOT1 (2026-12-20) — BROUILLON : AUCUNE CI lourde, et jamais un vert.
+  # Ce job est le SEUL à partir sur une PR en brouillon : il annule le run
+  # (`gh run cancel`) puis attend 120 s pour que l'annulation l'atteigne
+  # lui-même. Le run finit « Cancelled » ; Gate A et Gate D sautent, la CI lourde
+  # revient avec `ready_for_review`. Aucune erreur n'est avalée : si l'annulation
+  # échoue (PR d'un fork, jeton sans droit), la commande rend un code non nul et
+  # le run reste ROUGE, jamais vert. Verrouillé par
+  # `tests/unit/ci/brouillon-sans-ci-lourde.spec.ts`.
+  # ═══════════════════════════════════════════════════════════════════
+  brouillon-differe:
+    name: Brouillon · CI différée
+    if: github.event_name == 'pull_request' && github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Annuler ce run (CI lourde au passage « prête »)
+        run: gh run cancel "${{ github.run_id }}" -R "${{ github.repository }}" && sleep 120
+
   # ═══════════════════════════════════════════════════════════════════
   # 🟢 2026-12-13 — PORTE 0 : la FORME d'une PR se juge en ~2 min, pas en 8 à 15.
   #
@@ -186,7 +210,26 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: pnpm
+      # 2026-12-17 (CI-LOT C1, 8) — cache pnpm : restauration seule hors push ; seul `push` (main) écrit.
+      - name: Chemin du magasin pnpm
+        id: pnpm-store
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+      - name: Cache pnpm (restauration seule)
+        if: ${{ !(github.event_name == 'push') }}
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            pnpm-store-${{ runner.os }}-
+      - name: Cache pnpm (écriture sur push main)
+        if: github.event_name == 'push'
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            pnpm-store-${{ runner.os }}-
       - run: pnpm install --frozen-lockfile
       - name: Fichiers de la PR
         id: fichiers
@@ -287,7 +330,7 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -u
-          # Matrice de Gate B : COMPLÈTE par défaut (six tranches). Seul le mode « pages » la réduit.
+          # Matrice de Gate B : COMPLÈTE par défaut (cinq tranches). Seul le mode « pages » la réduit.
           MATRICE_COMPLETE=$(jq -c '.complet' scripts/ci/gate-b-matrice.json)
           TRANCHES_COMPLETES=$(jq -r '[.complet[].tranche] | map(tostring) | join(" ")' scripts/ci/gate-b-matrice.json)
           tout() {
@@ -374,10 +417,12 @@ jobs:
   # ═══════════════════════════════════════════════════════════════════
   ombre-liste:
     name: Ombre · tests ciblés (liste)
-    needs: portee
+    # 2026-12-17 (CI-LOT C1, 5) : ne tourne que si un morceau de couverture est ROUGE
+    # (la comparaison n'a de sens que là) ; `!cancelled()` car un `needs` en échec saute sinon.
+    needs: [portee, gate-a-couverture-morceau]
     if: >-
-      github.event_name == 'pull_request' && github.event.pull_request.draft == false &&
-      needs.portee.outputs.lourd == 'true'
+      ${{ !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.draft == false &&
+      needs.portee.outputs.lourd == 'true' && (needs.gate-a-couverture-morceau.result == 'failure' || vars.OMBRE_TOUJOURS == 'true') }}
     continue-on-error: true
     runs-on: ubuntu-latest
     timeout-minutes: 12
@@ -394,7 +439,26 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: pnpm
+      # 2026-12-17 (CI-LOT C1, 8) — cache pnpm : restauration seule hors push ; seul `push` (main) écrit.
+      - name: Chemin du magasin pnpm
+        id: pnpm-store
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+      - name: Cache pnpm (restauration seule)
+        if: ${{ !(github.event_name == 'push') }}
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            pnpm-store-${{ runner.os }}-
+      - name: Cache pnpm (écriture sur push main)
+        if: github.event_name == 'push'
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            pnpm-store-${{ runner.os }}-
       - run: pnpm install --frozen-lockfile
       - name: Liste qui serait lancée
         timeout-minutes: 8
@@ -447,6 +511,8 @@ jobs:
 
   gate-a:
     name: Gate A · per-commit
+    # 2026-12-20 (CI-LOT1) : saute sur une PR en BROUILLON (le job `brouillon-differe` annule le run).
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     # 15 → 25 min le 2026-07-29. Ce n'est PAS du confort : le job tournait déjà
     # à 14 min sur `main` — une marge d'une minute — et a commencé à se faire
@@ -500,7 +566,26 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: pnpm
+      # 2026-12-17 (CI-LOT C1, 8) — cache pnpm : restauration seule hors push ; seul `push` (main) écrit.
+      - name: Chemin du magasin pnpm
+        id: pnpm-store
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+      - name: Cache pnpm (restauration seule)
+        if: ${{ !(github.event_name == 'push') }}
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            pnpm-store-${{ runner.os }}-
+      - name: Cache pnpm (écriture sur push main)
+        if: github.event_name == 'push'
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            pnpm-store-${{ runner.os }}-
       - run: pnpm install --frozen-lockfile
       # Required before any TypeScript step: many imports reference
       # ../prisma/generated/client which is only materialized by prisma generate.
@@ -554,6 +639,37 @@ jobs:
         run: pnpm lint --cache --cache-strategy content --cache-location node_modules/.cache/eslint/
       - name: Prettier
         run: pnpm format:check --cache --cache-strategy content --cache-location node_modules/.cache/prettier/.prettier-cache
+      # 2026-12-17 (CI-LOT C1, 9) — DIAGNOSTIC du cache ESLint / Prettier (il ne sert pas : cause
+      # à trouver). Non bloquant SANS `continue-on-error` : chaque commande finit par `|| true`.
+      # Échantillon de 5 fichiers, deux passes : la 2e doit lire le cache si celui-ci marche.
+      # Pull request seulement, et sur une COPIE du cache ($RUNNER_TEMP/diag-cache) : le diagnostic ne
+      # réécrit jamais le cache que `main` sauvegarde.
+      - name: Diagnostic cache ESLint / Prettier (non bloquant)
+        if: github.event_name == 'pull_request'
+        run: |
+          echo "== Fichiers de cache présents =="
+          ls -la node_modules/.cache/eslint node_modules/.cache/prettier 2>&1 || true
+          du -sh node_modules/.cache/eslint node_modules/.cache/prettier 2>&1 || true
+          diag="$RUNNER_TEMP/diag-cache"
+          mkdir -p "$diag/eslint" "$diag/prettier"
+          cp -r node_modules/.cache/eslint/. "$diag/eslint/" 2>/dev/null || true
+          cp -r node_modules/.cache/prettier/. "$diag/prettier/" 2>/dev/null || true
+          ech=$(git ls-files 'src/*.ts' | head -5)
+          echo "== Prettier --cache --log-level debug (2 passes) =="
+          for pass in 1 2; do
+            echo "-- passe ${pass}"
+            pnpm exec prettier --check --cache --cache-strategy content \
+              --cache-location "$diag/prettier/.prettier-cache" \
+              --log-level debug ${ech} 2>&1 | tail -n 25 || true
+          done
+          echo "== ESLint DEBUG=eslint:cli-engine (2 passes) =="
+          for pass in 1 2; do
+            echo "-- passe ${pass}"
+            DEBUG=eslint:cli-engine pnpm exec eslint --cache --cache-strategy content \
+              --cache-location "$diag/eslint/" ${ech} 2>&1 | grep -i -E "cache|lint " | tail -n 15 || true
+          done
+          echo "== Fichiers de cache après (copie) =="
+          ls -la "$diag/eslint" "$diag/prettier" 2>&1 || true
       # 2026-12-11 (L4) — le quota de cache GitHub était saturé (une entrée par commit,
       # dont 1 813 venues de PR). Les PR ne font plus que RESTAURER ; seul `main` (push)
       # écrit, une fois les contrôles réussis. Verrouillé par `gate-a-caches-surs.spec.ts`.
@@ -704,12 +820,13 @@ jobs:
   # Chaque job refait l'installation et `prisma generate` : un job GitHub part
   # d'une machine vierge, rien n'est hérité de Gate A.
   #
-  # 2026-10-10 — LA SUITE EST DÉCOUPÉE EN 3 MORCEAUX PARALLÈLES. Le job unique
+  # 2026-10-10 — LA SUITE EST DÉCOUPÉE EN MORCEAUX PARALLÈLES (3 à l'origine, 4 depuis le 13/12 ;
+  # 2026-12-18 : répartis par DURÉE, liste de fichiers dans scripts/ci/couverture-morceaux.jsonc). Le job unique
   # prenait 22 à 38 min et était le chemin critique de chaque PR (la suite
   # instrumentée sur un seul runner, `maxForks: 3`). Désormais :
-  #   1. `gate-a-couverture-morceau` (matrice 1/4 à 4/4) lance CHACUN un
-  #      quart des FICHIERS de test (`--shard`, découpage déterministe de
-  #      Vitest), avec couverture, et téléverse son rapport `blob` (résultats
+  #   1. `gate-a-couverture-morceau` (matrice 1/4 à 4/4) lance CHACUN sa liste
+  #      de FICHIERS de test (équilibrée par durée, plus de `--shard`, qui
+  #      découpait dans l'ordre : 919/828/783/1056 s), avec couverture, et téléverse son rapport `blob` (résultats
   #      des tests + carte de couverture brute) ;
   #   2. `gate-a-couverture` (« Gate A · couverture », le contexte EXIGÉ par la
   #      protection de `main`, nom inchangé) fusionne les quatre blobs
@@ -741,10 +858,12 @@ jobs:
   # couverture », qui ne peut être vert que si les quatre morceaux le sont.
   gate-a-couverture-morceau:
     name: Gate A · couverture (morceau ${{ matrix.shard }}/4)
-    needs: portee
+    # 2026-12-20 (CI-LOT1) : seule la couverture attend Gate A (voir « POURQUOI LA COUVERTURE ATTEND A »).
+    needs: [portee, gate-a]
     runs-on: ubuntu-latest
-    # Un tiers de la suite : ~10-15 min attendues. 30 min laisse une marge
+    # Un quart de la suite : durée à reconstater après le premier run. 30 min laissent une marge
     # réelle (le job unique était plafonné à 40 pour la suite entière).
+    # 2026-12-17 (CI-LOT C1, 6) : 30 -> 25 essayé, REMIS à 30 (25 était trop juste face aux 20 min).
     timeout-minutes: 30
     # Pas sur un push vers main/staging : la PR l'a déjà passé (~48 min-machine économisées).
     # Il reste exécuté sur PR, file de fusion, passage quotidien et à la demande.
@@ -754,9 +873,11 @@ jobs:
     # 2026-12-10 (audit débit C2) : ni sur une PR de documents de suivi seulement
     # (`portee.lourd == 'false'`, job `portee`) : le verdict ci-dessous rend alors vert.
     if: >-
+      ${{ !cancelled() && needs.portee.result == 'success' &&
+      (github.event_name != 'pull_request' || needs.gate-a.result == 'success') &&
       github.event_name != 'push' && needs.portee.outputs.lourd != 'false' &&
       needs.portee.outputs.pages_seulement != 'true' &&
-      (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
+      (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}
     strategy:
       # Un morceau rouge n'annule pas les autres : une PR cassée rend TOUS ses
       # tests rouges en une seule passe (même doctrine que B/C/D sans `needs`).
@@ -771,7 +892,26 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: pnpm
+      # 2026-12-17 (CI-LOT C1, 8) — cache pnpm : restauration seule hors push ; seul `push` (main) écrit.
+      - name: Chemin du magasin pnpm
+        id: pnpm-store
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+      - name: Cache pnpm (restauration seule)
+        if: ${{ !(github.event_name == 'push') }}
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            pnpm-store-${{ runner.os }}-
+      - name: Cache pnpm (écriture sur push main)
+        if: github.event_name == 'push'
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            pnpm-store-${{ runner.os }}-
       - run: pnpm install --frozen-lockfile
       - name: Generate Prisma client
         run: pnpm prisma:generate
@@ -786,8 +926,14 @@ jobs:
             sudo apt-get update -o Acquire::Retries=3 || true; sleep 10
           done
           command -v pdftoppm && command -v zbarimg
+      # 2026-12-18 — équilibrage par DURÉE : la liste des fichiers du morceau vient de
+      # scripts/ci/couverture-morceaux.jsonc (via couverture-morceaux.mjs), plus de `--shard`.
+      # Un fichier de test absent du JSON est attribué automatiquement ; liste vide = échec franc.
       - name: Vitest (with coverage) — morceau
-        run: pnpm test:coverage --shard=${{ matrix.shard }}/4 --reporter=default --reporter=blob --outputFile.blob=rapports-blob/blob-${{ matrix.shard }}-4.json --coverage.thresholds.statements=0 --coverage.thresholds.branches=0 --coverage.thresholds.functions=0 --coverage.thresholds.lines=0 --coverage.reporter=text-summary
+        run: |
+          mapfile -t FICHIERS < <(node scripts/ci/couverture-morceaux.mjs ${{ matrix.shard }})
+          test "${#FICHIERS[@]}" -gt 0
+          pnpm exec vitest run --coverage "${FICHIERS[@]}" --reporter=default --reporter=blob --outputFile.blob=rapports-blob/blob-${{ matrix.shard }}-4.json --coverage.thresholds.statements=0 --coverage.thresholds.branches=0 --coverage.thresholds.functions=0 --coverage.thresholds.lines=0 --coverage.reporter=text-summary
       # Téléversé même si un test a échoué : le blob porte l'échec, et le job
       # de fusion l'affiche avec le reste de la suite.
       - name: Upload blob report
@@ -826,10 +972,40 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: pnpm
+      # 2026-12-17 (CI-LOT C1, 8) — cache pnpm : restauration seule hors push ; seul `push` (main) écrit.
+      - name: Chemin du magasin pnpm
+        id: pnpm-store
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+      - name: Cache pnpm (restauration seule)
+        if: ${{ !(github.event_name == 'push') }}
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            pnpm-store-${{ runner.os }}-
+      - name: Cache pnpm (écriture sur push main)
+        if: github.event_name == 'push'
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            pnpm-store-${{ runner.os }}-
       - run: pnpm install --frozen-lockfile
       - name: Generate Prisma client
         run: pnpm prisma:generate
+      # Mêmes paquets que les jobs de couverture : les tests des supports lisent le PDF rendu et se
+      # sautent sans `pdftoppm` / `zbarimg`.
+      - name: Poppler et zbar pour la lecture des PDF rendus (tests des supports)
+        run: |
+          bash scripts/ci/apt-resistant.sh
+          for i in 1 2 3; do
+            sudo apt-get install -y --no-install-recommends -o DPkg::Lock::Timeout=120 poppler-utils zbar-tools && break
+            [ "$i" = 3 ] && exit 1
+            sudo apt-get update -o Acquire::Retries=3 || true; sleep 10
+          done
+          command -v pdftoppm && command -v zbarimg
       - name: Liste des tests liés
         env:
           BASE_REF: ${{ github.base_ref }}
@@ -856,7 +1032,7 @@ jobs:
     # résultat autre que `success` (échec, annulation, saut) en rouge.
     # Le verdict ne porte PAS la condition « brouillon » des morceaux (relecture Opus) :
     # `skipped` compterait comme réussi. En brouillon, « Refus en brouillon » le rend rouge.
-    if: always() && github.event_name != 'push'
+    if: ${{ !cancelled() && github.event_name != 'push' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -901,7 +1077,27 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: pnpm
+      # 2026-12-17 (CI-LOT C1, 8) — cache pnpm : restauration seule hors push ; seul `push` (main) écrit.
+      - name: Chemin du magasin pnpm
+        id: pnpm-store
+        if: needs.portee.outputs.lourd != 'false' && needs.portee.outputs.pages_seulement != 'true'
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+      - name: Cache pnpm (restauration seule)
+        if: ${{ (needs.portee.outputs.lourd != 'false' && needs.portee.outputs.pages_seulement != 'true') && !(github.event_name == 'push') }}
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            pnpm-store-${{ runner.os }}-
+      - name: Cache pnpm (écriture sur push main)
+        if: (needs.portee.outputs.lourd != 'false' && needs.portee.outputs.pages_seulement != 'true') && github.event_name == 'push'
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            pnpm-store-${{ runner.os }}-
       - if: needs.portee.outputs.lourd != 'false' && needs.portee.outputs.pages_seulement != 'true'
         run: pnpm install --frozen-lockfile
       - name: Download blob reports
@@ -941,7 +1137,7 @@ jobs:
           retention-days: 7
 
   # ═══════════════════════════════════════════════════════════════════
-  # 🔵 2026-11-05 — GATE B EST DÉCOUPÉE EN TRANCHES PARALLÈLES (deux, puis davantage ; SIX depuis le 2026-12-16).
+  # 🔵 2026-11-05 — GATE B EST DÉCOUPÉE EN TRANCHES PARALLÈLES (deux, puis davantage ; SIX le 2026-12-16 ; TROIS le 2026-12-17, lot C3 ; QUATRE depuis le 2026-12-18).
   # 2026-12-13 (accélération CI, L2 puis L2b : 3 -> 4 tranches, la tranche 2/3 portait seule le bloc apporteurs-ui, 938 s contre 478 et 549 s) : QUATRE tranches. Ce qui l'empêchait (serveur froid sur
   # /fr/formations*, /fr/catalogue, /fr/audit) est traité par `tests/e2e/chauffe-serveur.ts`
   # (globalSetup, CI seulement) : il charge ces pages avant le premier test. Les paragraphes
@@ -956,10 +1152,10 @@ jobs:
   # Chaque tranche refait EXACTEMENT le même job qu'avant (mêmes services,
   # même build, même semis, mêmes gardes, même `bundle:check`) et ne joue
   # que sa part des tests (découpage par chemin, voir la matrice). Aucun test n'est retiré : les
-  # six tranches forment une partition de la même sélection
+  # quatre tranches forment une partition de la même sélection
   # (`--project=chromium --grep-invert "@baseline|@formateurs"`).
   #
-  # 🔴 POURQUOI TROIS TRANCHES SANS RISQUE — mesuré sur le run 41994729311 (+ sa relance).
+  # 🔴 POURQUOI QUATRE TRANCHES SANS RISQUE — mesuré sur le run 41994729311 (+ sa relance).
   # `--shard` découpe dans l'ORDRE des fichiers. En 3, la tranche 3 recevait
   # les 131 audits `qualiopi/public-routes` SANS les specs `flows/` qui, dans
   # la suite entière, visitent `/fr/formations` avant eux. Sur un serveur
@@ -972,7 +1168,7 @@ jobs:
   #
   # 🔑 Le contexte EXIGÉ par la protection de `main` reste « Gate B · per-PR » :
   # c'est le job `gate-b-verdict` ci-dessous, qui ne peut être vert que si les
-  # SIX tranches le sont (même patron que « Gate A · couverture »).
+  # QUATRE tranches le sont (même patron que « Gate A · couverture »).
   # ═══════════════════════════════════════════════════════════════════
   # ═══════════════════════════════════════════════════════════════════
   # 🔵 2026-12-10 (audit débit C1) — LE BUILD DE GATE B N'EST FAIT QU'UNE FOIS.
@@ -1009,9 +1205,10 @@ jobs:
       github.event_name == 'merge_group' ||
       (github.event_name == 'workflow_dispatch' && github.event.inputs.a11y_routes != '')
     runs-on: ubuntu-latest
-    # Build ~8-14 min + poids ~1 s + archive : même marge que l'ancien job (90 min) serait
-    # excessive ; 45 min laissent le triple de la médiane mesurée.
-    timeout-minutes: 45
+    # Build ~8-14 min + poids ~1 s + archive. Médiane mesurée 5 à 8 min : 20 min laissent plus du
+    # double de la médiane, sans la marge d'un plafond à 45 ou 90.
+    # 2026-12-17 (CI-LOT C1, 6) : 45 -> 20.
+    timeout-minutes: 20
     env:
       SKIP_ENV_VALIDATION: "true"
       BULLMQ_DISABLED: "true"
@@ -1104,7 +1301,26 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: pnpm
+      # 2026-12-17 (CI-LOT C1, 8) — cache pnpm : restauration seule hors push ; seul `push` (main) écrit.
+      - name: Chemin du magasin pnpm
+        id: pnpm-store
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+      - name: Cache pnpm (restauration seule)
+        if: ${{ !(github.event_name == 'push') }}
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            pnpm-store-${{ runner.os }}-
+      - name: Cache pnpm (écriture sur push main)
+        if: github.event_name == 'push'
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            pnpm-store-${{ runner.os }}-
       - run: pnpm install --frozen-lockfile
       # Same rationale as gate-a: prisma client must exist before build/test
       # steps that import @prisma/client / generated types.
@@ -1374,23 +1590,33 @@ jobs:
     # somme des plafonds d'étapes atteindrait sinon ~74 min sur un job à 75, et un
     # job tué en « cancelled » ne rend AUCUN résultat — c'est déjà arrivé le
     # 2026-05-30 (run 26674394530), Lighthouse jamais lancé.
-    timeout-minutes: 90
+    # 2026-12-17 (CI-LOT C1, 6) : 90 -> 35 (CI complète ≈ 22 min mesurée le 2026-12-13). Le plafond de
+    # 90 min et la somme des plafonds d'étapes (30 + 15 min jadis) ne valent plus : l'étape Playwright
+    # est ramenée à 22 min et le parcours 19 à 8 min, soit < 35 min avec le build et l'installation.
+    # Lot C3 : l'étape Playwright monte à 28 min (quatre tranches) ; le plafond du job suit : 45 min.
+    timeout-minutes: 45
     strategy:
       # Une tranche rouge n'annule pas les autres : une PR cassée rend TOUS ses
       # tests E2E rouges en une seule passe (même doctrine que Gate A).
       fail-fast: false
       matrix:
-        # 2026-12-16 — SIX tranches, découpées par CHEMIN seulement (plus de `--shard`). Durées cumulées
-        # relevées sur trois runs de PR (`rapports-e2e/resultats.json`, 49745979050, 49742179740,
-        # 49738139611) : la tranche la plus lourde (apporteurs-ui sauf 17-, ~2450 s) est coupée en deux,
-        # `qualiopi/public-routes` (~760 s, en parallèle) est isolé, le spec 17 (~500 s en série) reste
-        # le plancher. Les tranches 3 et 6 sont des RESTES : un spec neuf y tombe sans rien modifier.
-        #   1 : flows/, equipe-*, qualiopi/ sauf public-routes    4 : apporteurs-ui/17-*
-        #   2 : qualiopi/public-routes                            5 : apporteurs-ui/12-, 15-, 16-, 18-
-        #   3 : tout le reste hors apporteurs-ui/                 6 : le reste d'apporteurs-ui/
-        # Gardes : `tests/unit/ci/chaque-spec-e2e-dans-une-tranche.spec.ts`. Ajouter ou retirer une
-        # tranche, c'est aussi la liste attendue par « Gate B · per-PR » et le `/6` du nom du job.
-        # 2026-12-17 — la liste vient de `scripts/ci/gate-b-matrice.json` (clé `complet` : les six tranches
+        # 2026-12-17 (lot C3) — QUATRE tranches (trois à l'origine), découpées par CHEMIN seulement. Chaque tranche paie ~150 s
+        # de mise en place (services, checkout, install, Playwright, build restauré) : six tranches = 900 s
+        # de machine, dont la moitié sans test. Durées des ANCIENS jobs à six tranches relevées (`gh run view`, jobs « Gate B · tranche N »,
+        # 7 runs de PR du 2026-12-17, dont 50064058270, 50063164039, 50063143744) : tranche la plus lourde
+        # (le reste, 455 tests en 21,6 min) 1337-1580 s, les autres 338-673 s. Chronologie des points du
+        # reporter (journal de 50064058270) pour couper le reste. Les durées des NOUVELLES tranches sont
+        # ESTIMÉES (somme de durées relevées sur l'ancien découpage), à confirmer au premier run non brouillon.
+        # Charges nettes estimées (s) :
+        #   1 : le reste (a11y-admin, gabarits, i18n…) ~255 + apporteurs-ui/17- ~509 + 12-/15-/16-/18- ~415
+        #   2 : refonte/ ~770 + parcours 19 (second serveur, ~180)
+        #   3 : flows/, equipe-*, qualiopi/ (~285 + 270), apporteurs-ui/ sauf 12/15/16/17/18 (~359),
+        #       score-ia-pme*, smoke, sprint-a-*, visibilite*, visite-ui (~272)
+        # La tranche 1 est le RESTE : un spec neuf y tombe sans rien modifier.
+        # Gardes : `tests/unit/ci/chaque-spec-e2e-dans-une-tranche.spec.ts` (partition) et
+        # `tests/unit/ci/gate-b-tranches-equilibrees.spec.ts` (charges). Ajouter ou retirer une
+        # tranche, c'est aussi la liste attendue par « Gate B · per-PR » et le `/4` du nom du job.
+        # 2026-12-17 — la liste vient de `scripts/ci/gate-b-matrice.json` (clé `complet` : les quatre tranches
         # ci-dessus ; clé `pages` : tranches 2 et 7, PR « pages seulement » seulement), lue et publiée par le
         # job `portee`. Sortie vide ou illisible = `fromJSON` échoue = Gate B rouge, jamais plus légère.
         include: ${{ fromJSON(needs.portee.outputs.matrice) }}
@@ -1544,7 +1770,26 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: pnpm
+      # 2026-12-17 (CI-LOT C1, 8) — cache pnpm : restauration seule hors push ; seul `push` (main) écrit.
+      - name: Chemin du magasin pnpm
+        id: pnpm-store
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+      - name: Cache pnpm (restauration seule)
+        if: ${{ !(github.event_name == 'push') }}
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            pnpm-store-${{ runner.os }}-
+      - name: Cache pnpm (écriture sur push main)
+        if: github.event_name == 'push'
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            pnpm-store-${{ runner.os }}-
       - run: pnpm install --frozen-lockfile
       # Same rationale as gate-a: prisma client must exist before build/test
       # steps that import @prisma/client / generated types.
@@ -1599,6 +1844,20 @@ jobs:
       # Le script bascule sur un miroir de secours, ou échoue en moins d'une minute.
       - name: Paquets Ubuntu — miroir de secours si l'archive est injoignable
         run: bash scripts/ci/apt-resistant.sh
+      # 2026-12-17 (CI-LOT C1, 7) — navigateurs en cache, clé = version de Playwright installée
+      # (lue dans node_modules, donc celle du lockfile). `install --with-deps` est GARDÉ : il
+      # repose les paquets système (polices) et ne retélécharge pas un navigateur déjà là.
+      - name: Version de Playwright
+        id: pw-version
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      # RESTAURATION SEULE (`cache/restore`) : gate-b ne tourne pas sur main, donc un `actions/cache@v4`
+      # écrirait depuis chaque PR et saturerait le quota de 10 Go. Absent du cache, le navigateur est
+      # téléchargé par `playwright install` ci-dessous. Verrouillé par `caches-ecriture-sur-push.spec.ts`.
+      - name: Cache des navigateurs Playwright (restauration seule)
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw-version.outputs.version }}
       - name: Install Playwright browsers (avant build pour chrome dep)
         run: pnpm exec playwright install --with-deps chromium
       # `pdftotext` (poppler-utils) : le parcours apporteurs 10.5 (`10-documents-aide.spec.ts`) lit le
@@ -1789,6 +2048,48 @@ jobs:
           fi
           echo "BUILD_ID présent :"
           cat .next/BUILD_ID
+      # 🔵 O3 (2026-12-16) — GARDE JSON-LD : une PR ne réduit ni le JSON-LD ni les liens internes d'un
+      # gabarit. Mesure le HTML rendu par CE build (pages témoins : scripts/seo/temoins-gabarits.json)
+      # et le compare à la référence lue sur `main` (jamais celle de la PR : elle ne peut pas s'auto-
+      # absoudre). NON BLOQUANTE pendant 7 jours (`continue-on-error`) ; l'étiquette `seo-reduction-voulue`,
+      # posée par un humain, la rend avertissement seul. Une tranche seulement, la 2 (la mesure est la même partout ; la 2 est aussi celle que joue le mode « pages seulement »).
+      - name: Garde JSON-LD et liens (O3, non bloquante 7 jours)
+        if: ${{ matrix.tranche == 2 && github.event_name == 'pull_request' }}
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          DATABASE_URL: "postgresql://axion_ia_e2e:ci_password_dummy@localhost:5432/axion_ia_e2e?schema=public"
+          DIRECT_URL: "postgresql://axion_ia_e2e:ci_password_dummy@localhost:5432/axion_ia_e2e?schema=public"
+          REDIS_URL: "redis://localhost:6379"
+          SEO_REDUCTION_VOULUE: ${{ contains(github.event.pull_request.labels.*.name, 'seo-reduction-voulue') && 'true' || 'false' }}
+        run: |
+          # `setsid` + `kill -- -PID` : tuer `pnpm` seul laisse `next start` vivant pendant Playwright.
+          PORT=3002 setsid pnpm start > "$RUNNER_TEMP/serveur-garde-jsonld.log" 2>&1 &
+          SERVEUR=$!
+          trap 'kill -- -$SERVEUR 2>/dev/null || true' EXIT
+          for i in $(seq 1 90); do
+            curl -fs -o /dev/null http://localhost:3002/fr && break
+            sleep 2
+          done
+          pnpm exec tsx scripts/seo/garde-jsonld.ts mesurer http://localhost:3002 "$RUNNER_TEMP/jsonld-pr.json"
+          git fetch --no-tags --depth=1 origin main:refs/remotes/origin/main 2>/dev/null || true
+          if git cat-file -e origin/main:scripts/seo/reference-gabarits.json 2>/dev/null; then
+            git show origin/main:scripts/seo/reference-gabarits.json > "$RUNNER_TEMP/jsonld-reference.json"
+            pnpm exec tsx scripts/seo/garde-jsonld.ts comparer "$RUNNER_TEMP/jsonld-reference.json" "$RUNNER_TEMP/jsonld-pr.json"
+          else
+            echo "::notice::Pas de scripts/seo/reference-gabarits.json sur main : amorçage. La mesure est publiée en artefact ; un humain la commite pour armer la garde."
+          fi
+          cp "$RUNNER_TEMP/jsonld-pr.json" ./jsonld-mesure.json
+      - name: Mesure JSON-LD (artefact d'amorçage)
+        if: ${{ !cancelled() && matrix.tranche == 2 && github.event_name == 'pull_request' }}
+        # Non bloquante comme la garde : un envoi refusé (relance du job) ne rougit pas Gate B.
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: jsonld-mesure
+          path: jsonld-mesure.json
+          if-no-files-found: ignore
+          retention-days: 14
       - name: Playwright suite
         id: suite
         # 🔑 Les identifiants sont ceux que `prisma/seed.ts` crée réellement
@@ -1918,7 +2219,10 @@ jobs:
         # sont PARTIELS. Un `continue-on-error` transforme un dépassement de délai
         # en « success », et un relevé fait sur une suite tronquée ressemble
         # exactement à un relevé complet.
-        timeout-minutes: 30
+        # 2026-12-17 (CI-LOT C1) : 30 -> 22. Lot C3 (relecture) : 22 -> 28. Quatre tranches portent
+        # chacune ~950-1190 s nets ESTIMÉS (la plus chargée ~1190 s, soit ~1 440 s de plafond à 25 % de
+        # marge au moins) : 28 min = 1 680 s. La garde `gate-b-tranches-equilibrees.spec.ts` lit ce plafond.
+        timeout-minutes: 28
 
       # Parcours 19 (espace apporteur réorganisé, menu à 5 entrées, « Mes supports ») : il ne se joue
       # qu'INTERRUPTEUR ALLUMÉ, alors que les parcours 11, 16 et 17 mesurent l'ancien menu (interrupteur
@@ -1926,7 +2230,7 @@ jobs:
       # un SECOND serveur (port 3001, même build, même base) porte APPORTEUR_SUPPORTS_FICHES_ENABLED, et
       # `E2E_SUPPORTS_FICHES=1` ne se pose que pour ce spec, qui sinon se saute (serveur sans l'interrupteur).
       - name: Parcours 19 — espace apporteur, interrupteur des supports allumé (second serveur)
-        # Une seule tranche (la 2, la plus légère depuis le 16/12) : joué dans toutes, il coûtait un second serveur
+        # Une seule tranche (la 2, aussi jouée en mode « pages seulement » ; ce n'est PAS la plus légère) : joué dans toutes, il coûtait un second serveur
         # et ~2 à 4 min de plus au chemin critique (analyse goulots du 11/12/2026).
         if: ${{ !cancelled() && matrix.tranche == 2 }}
         env:
@@ -1954,7 +2258,8 @@ jobs:
             sleep 2
           done
           pnpm test:e2e --project=chromium tests/e2e/apporteurs-ui/19-espace-menu-5-entrees-supports.spec.ts tests/e2e/apporteurs-ui/20-kit-reseaux.spec.ts
-        timeout-minutes: 15
+        # 2026-12-17 (CI-LOT C1) : 15 -> 8.
+        timeout-minutes: 8
 
       # 🔵 Rapport de mesure a11y — récupéré quand il y en a un.
       #
@@ -2083,10 +2388,10 @@ jobs:
     # conditions sont celles de `gate-b` ; le brouillon est refusé par la 1re étape. Hors de ces
     # événements, Gate B n'a jamais tourné et ne tourne toujours pas.
     if: >-
-      always() && (
+      ${{ !cancelled() && (
       (github.event_name == 'pull_request') ||
       github.event_name == 'merge_group' ||
-      (github.event_name == 'workflow_dispatch' && github.event.inputs.a11y_routes != ''))
+      (github.event_name == 'workflow_dispatch' && github.event.inputs.a11y_routes != '')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -2100,7 +2405,7 @@ jobs:
       - name: Gate B non requise (portée de la PR)
         if: github.event_name == 'pull_request' && needs.portee.outputs.e2e == 'false'
         run: 'echo "Portée = pas d E2E requis (job portee), Gate B non requise."'
-      - name: Le build et les six tranches ont réussi
+      - name: Le build et les cinq tranches ont réussi
         if: github.event_name != 'pull_request' || needs.portee.outputs.e2e != 'false'
         env:
           RESULTAT_BUILD: ${{ needs.gate-b-build.result }}
@@ -2130,7 +2435,7 @@ jobs:
           TRANCHES: ${{ needs.portee.outputs.tranches }}
           PAGES: ${{ needs.portee.outputs.pages_seulement }}
         run: |
-          if [ "${PAGES}" = "true" ]; then attendu="2 7"; else attendu="1 2 3 4 5 6"; fi
+          if [ "${PAGES}" = "true" ]; then attendu="2 7"; else attendu="1 2 3 4 5"; fi
           if [ "${TRANCHES}" != "${attendu}" ]; then
             echo "::error::Tranches annoncées « ${TRANCHES} » ≠ attendues « ${attendu} »."
             exit 1
@@ -2369,7 +2674,10 @@ jobs:
     # « pages seulement » (aucun fichier prisma/ ni serveur, cf. `portee`). `!cancelled()` : si `portee`
     # échoue, la sortie est vide (!= 'true') et Gate D tourne. Push, schedule, merge_group : toujours.
     needs: portee
-    if: ${{ !cancelled() && needs.portee.outputs.pages_seulement != 'true' }}
+    # 🔵 2026-12-17 (push main léger) : Gate D ne tourne PLUS sur `push` (il a déjà tourné sur la PR ;
+    # le passage quotidien `schedule` le rejoue sur `main`). Pull_request, merge_group, schedule,
+    # workflow_dispatch : inchangés.
+    if: ${{ !cancelled() && github.event_name != 'push' && needs.portee.outputs.pages_seulement != 'true' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
@@ -2397,7 +2705,26 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: pnpm
+      # 2026-12-17 (CI-LOT C1, 8) — cache pnpm : restauration seule hors push ; seul `push` (main) écrit.
+      - name: Chemin du magasin pnpm
+        id: pnpm-store
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+      - name: Cache pnpm (restauration seule)
+        if: ${{ !(github.event_name == 'push') }}
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            pnpm-store-${{ runner.os }}-
+      - name: Cache pnpm (écriture sur push main)
+        if: github.event_name == 'push'
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            pnpm-store-${{ runner.os }}-
       - run: pnpm install --frozen-lockfile
       - name: Generate Prisma client
         run: pnpm prisma:generate

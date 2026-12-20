@@ -52,6 +52,7 @@ import { checkDoctrine } from "../quality/doctrine-check";
 import { sanitizeContentGenHtmlSansH1 } from "../shared/html-sanitizer";
 import { parseLlmJson } from "../shared/parse-llm-json";
 import { escapeLlmInput, escapeSlugInput } from "../shared/prompt-input-escape";
+import { regleTitreActuel } from "./consigne-passe";
 import type { Generator, GeneratorBaseInput, GeneratorOutput } from "./types";
 import { ECONOMIC_DATA_BY_SLUG } from "@/content/villes/economic-data";
 import { injectBrandVoice } from "../brand/brand-voice";
@@ -60,6 +61,8 @@ import { appliquerEchecsSections } from "./echecs-sections";
 import { REGLE_CHIFFRES_SOURCES, sectionChiffresVerifies } from "../kb/chiffres-verifies";
 import { pickInternalExpert, buildExpertQuote } from "../brand/expert-bank";
 import { getGlossaryContext } from "../brand/glossary-context";
+import { blocFichesGuide } from "./branchement-guide";
+import { avecConsigneContenuUtile, consigneContenuUtile } from "../brand/consigne-contenu-utile";
 import { injectInternalLinks } from "../links/internal-link-catalog";
 import { injectExternalLinks } from "../links/external-links-injector";
 import { getIntentPromptAddendum } from "../shared/intent-prompt-adapter";
@@ -233,8 +236,14 @@ Consigne : ancrer le contenu sur ces réalités locales pour différencier de pa
         (input.primaryKeyword ?? "IA en entreprise") +
         (input.anchorVilleSlug ?? ""),
     ); // P0-3 AI Act art. 50
+    // F132 — `improvementFeedback` porte la consigne d'un relecteur ET des retours automatiques :
+    // intitulé neutre. Le plan reçoit aussi la règle « garde le titre actuel ».
     const improvementSection = input.improvementFeedback
-      ? `\n\n## Retour LLM-judge — axes à renforcer dans ce guide\n${input.improvementFeedback}`
+      ? `\n\n## Consigne de réécriture — axes à appliquer dans ce guide\n${input.improvementFeedback}${regleTitreActuel(input)}`
+      : "";
+    // Une section ne reçoit que la consigne, pas la règle de titre, et n'applique que la sienne.
+    const improvementPourSection = input.improvementFeedback
+      ? `\n\n## Consigne de réécriture — axes à appliquer dans ce guide\n${input.improvementFeedback}\nApplique seulement ce qui concerne CETTE section ; n'ajoute pas ici ce qui relève d'une autre section.`
       : "";
 
     const glossaryContext = getGlossaryContext(
@@ -254,14 +263,19 @@ ${glossaryContext ? `\n${glossaryContext}` : ""}
 ## Avis d'expert
 "expertTake" = une prise de position de ${expert.name} (${expert.title}) : perspective d'expert concise et utile sur le sujet, sans chiffre inventé.
 ${consigneAngle(input.jobId)}
-${sectionChiffresVerifies()}Rappel : 8-15 sections, output JSON strict (cf. system prompt) incluant keyTakeaway, expertTake.`;
+${sectionChiffresVerifies()}${consigneContenuUtile("plan")}${blocFichesGuide(input)}
+
+Rappel : 8-15 sections, output JSON strict (cf. system prompt) incluant keyTakeaway, expertTake.`;
 
     const outlineResult = await routerGenerate({
       jobId: input.jobId,
       contentType: "guide_pilier",
       role: "text",
       blogClaudeRole: "ecriture",
-      systemPrompt: SYSTEM_PROMPT_OUTLINE + getIntentPromptAddendum(input.targetSearchIntent),
+      systemPrompt: avecConsigneContenuUtile(
+        SYSTEM_PROMPT_OUTLINE + getIntentPromptAddendum(input.targetSearchIntent),
+        "plan",
+      ),
       userPrompt: outlineUserPrompt,
       maxTokens: maxTokensChemin("guide_pilier", 2048, 6_000),
       temperature: 0.6,
@@ -295,9 +309,11 @@ Position : ${section.position}/${sections.length}
 
 ## Contexte Axion-IA partagé
 ${kbContext}
-${externalLinksCtx.markdownSection}
+${externalLinksCtx.markdownSection}${improvementPourSection}
 Rappel : 250-450 mots, HTML inline (pas de <h2>, pas de wrapper <section>).
-Pas de sur-promesses ("garanti", "révolutionnaire" interdits).`;
+Pas de sur-promesses ("garanti", "révolutionnaire" interdits).
+
+${consigneContenuUtile("section")}`;
 
       try {
         const sectionResult = await routerGenerate({
@@ -305,7 +321,7 @@ Pas de sur-promesses ("garanti", "révolutionnaire" interdits).`;
           contentType: "guide_pilier",
           role: "text",
           blogClaudeRole: "ecriture",
-          systemPrompt: SYSTEM_PROMPT_SECTION,
+          systemPrompt: avecConsigneContenuUtile(SYSTEM_PROMPT_SECTION, "section"),
           userPrompt: sectionUserPrompt,
           maxTokens: maxTokensChemin("guide_pilier", 900, 2_300),
           temperature: 0.7,

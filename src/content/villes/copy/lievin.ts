@@ -130,7 +130,7 @@ export const LIEVIN_COPY: VilleCopy = {
           },
           {
             q: "Intervenez-vous dans les communes voisines de Liévin ?",
-            a: "Oui : Lens, Avion (La Gaillette), Angres, Bully-les-Mines, Aix-Noulette, Éleu-dit-Leauwette, Grenay, Loos-en-Gohelle, ainsi qu'Arras et Lille. Axion IA intervient partout en France, sur site ou à distance.",
+            a: "Oui : Lens, Avion (La Gaillette), Angres, Bully-les-Mines, Aix-Noulette, Éleu-dit-Leauwette, Grenay, Loos-en-Gohelle, ainsi qu'Arras et Lille. Axion IA intervient partout en France, dans vos locaux.",
           },
         ],
         guarantees:
@@ -232,11 +232,11 @@ export const LIEVIN_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une intervention à Liévin ?",
-      a: "Nous intervenons sur site sous cinq jours ouvrés depuis la signature ; l'audit sur place est livré en 4 heures et les implémentations courantes (factures, relances, reporting) sont déployées en deux à trois semaines.",
+      a: "Nous intervenons sur site sous cinq jours ouvrés depuis la signature ; l'audit sur place donne lieu à un rapport écrit et les implémentations courantes (factures, relances, reporting) sont déployées en deux à trois semaines.",
     },
     {
       q: "Intervenez-vous dans les communes voisines de Liévin ?",
-      a: "Oui : Lens, Avion, Angres, Bully-les-Mines, Aix-Noulette, Éleu-dit-Leauwette, Givenchy-en-Gohelle, Grenay, Loos-en-Gohelle sont couvertes, ainsi qu'Arras et Lille. Axion IA intervient partout en France, sur site ou à distance.",
+      a: "Oui : Lens, Avion, Angres, Bully-les-Mines, Aix-Noulette, Éleu-dit-Leauwette, Givenchy-en-Gohelle, Grenay, Loos-en-Gohelle sont couvertes, ainsi qu'Arras et Lille. Axion IA intervient partout en France, dans vos locaux.",
     },
     {
       q: "Vos automatisations à Liévin respectent-elles le RGPD ?",

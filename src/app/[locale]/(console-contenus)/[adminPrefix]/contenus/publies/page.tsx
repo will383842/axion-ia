@@ -1,0 +1,127 @@
+// Page « Publiés » (lot L6) : articles en ligne, vues, filtre par famille, pagination.
+// Server Component, lecture seule : filtre et page viennent de l'adresse.
+import { Cadre } from "@/features/console-contenus/contrat-serveur";
+import { LIBELLE_FAMILLE, lienConsole } from "@/features/console-contenus/contrat";
+import { Tableau } from "@/features/console-contenus/publies/Tableau";
+import {
+  FILTRES_PUBLIES,
+  lireFiltre,
+  lirePage,
+  lirePublies,
+  type FiltrePublies,
+} from "@/features/console-contenus/publies/lire-publies";
+import "@/features/console-contenus/publies/publies.css";
+
+export const dynamic = "force-dynamic";
+
+const LIBELLE_FILTRE: Record<FiltrePublies, string> = {
+  tout: "Tous",
+  guide: LIBELLE_FAMILLE.guide,
+  ville: LIBELLE_FAMILLE.ville,
+  actualite: LIBELLE_FAMILLE.actualite,
+};
+
+const NOMBRE = new Intl.NumberFormat("fr-FR");
+
+export default async function PagePublies({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ adminPrefix: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const { adminPrefix } = await params;
+  const sp = await searchParams;
+  const filtre = lireFiltre(sp.filtre);
+  const d = await lirePublies(filtre, lirePage(sp.page), new Date());
+  const q = (f: FiltrePublies, page?: number) => ({
+    filtre: f === "tout" ? undefined : f,
+    page: page && page > 1 ? page : undefined,
+  });
+
+  return (
+    <Cadre adminPrefix={adminPrefix} actif="publies">
+      <h1>
+        Ce qui est <em>publié</em>
+      </h1>
+      <p className="cc-date">Les articles en ligne et ce qu&apos;ils rapportent en visites.</p>
+
+      {d.indisponible ? (
+        <p role="alert" className="cc-info">
+          Lecture impossible pour le moment. Réessayez dans quelques minutes.
+        </p>
+      ) : null}
+
+      {d.indisponible ? null : (
+        <section aria-label="Chiffres" className="cc-chiffres">
+          <div className="cc-encart cc-safran">
+            <span className="cc-gros">{NOMBRE.format(d.enLigne)}</span>
+            <span>
+              <b>articles en ligne</b>
+              <br />
+              dont {NOMBRE.format(d.cetteSemaine)} cette semaine
+            </span>
+          </div>
+          <div className="cc-encart cc-lime">
+            <span className="cc-gros">{NOMBRE.format(d.vues)}</span>
+            <span>
+              <b>visites en tout</b>
+              <br />
+              le détail du mois : bientôt
+            </span>
+          </div>
+          <div className="cc-encart cc-framb">
+            <span className="cc-gros">bientôt</span>
+            <span>
+              <b>demandes de contact</b>
+              <br />
+              venues d&apos;un article
+            </span>
+          </div>
+        </section>
+      )}
+
+      <nav aria-label="Filtrer par type" className="cc-filtres">
+        {FILTRES_PUBLIES.map((f) => (
+          <a
+            key={f}
+            className="cc-filtre"
+            href={lienConsole(adminPrefix, "publies", q(f))}
+            aria-current={f === filtre ? "page" : undefined}
+          >
+            {LIBELLE_FILTRE[f]}
+          </a>
+        ))}
+      </nav>
+
+      {d.indisponible ? null : <Tableau adminPrefix={adminPrefix} lignes={d.lignes} />}
+      {d.limite ? <p className="cc-info">Résultats limités aux 1 000 plus récents.</p> : null}
+
+      {d.pages > 1 ? (
+        <nav aria-label="Pagination" className="cc-pub-pages">
+          {d.page > 1 ? (
+            <a
+              className="cc-btn cc-btn-n cc-sm"
+              rel="prev"
+              href={lienConsole(adminPrefix, "publies", q(filtre, d.page - 1))}
+            >
+              Page précédente
+            </a>
+          ) : null}
+          <span>
+            Page {d.page} sur {d.pages}
+          </span>
+          {d.page < d.pages ? (
+            <a
+              className="cc-btn cc-btn-n cc-sm"
+              rel="next"
+              href={lienConsole(adminPrefix, "publies", q(filtre, d.page + 1))}
+            >
+              Page suivante
+            </a>
+          ) : null}
+        </nav>
+      ) : null}
+    </Cadre>
+  );
+}

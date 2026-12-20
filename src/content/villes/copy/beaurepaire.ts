@@ -49,7 +49,7 @@ export const BEAUREPAIRE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Beaurepaire et plaine Bas-Dauphiné ?",
-      a: "Oui, Axion-IA.com intervient à Beaurepaire et toute la plaine sud-Isère Bas-Dauphiné. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Beaurepaire et toute la plaine sud-Isère Bas-Dauphiné. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les agriculteurs céréaliers ?",
@@ -65,7 +65,7 @@ export const BEAUREPAIRE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Beaurepaire ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Beaurepaire, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Beaurepaire, comme partout en France.",
     },
   ],
 };

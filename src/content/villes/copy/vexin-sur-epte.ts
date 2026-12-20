@@ -49,7 +49,7 @@ export const VEXIN_SUR_EPTE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Vexin-sur-Epte et dans le Vexin normand ?",
-      a: "Oui, Axion-IA.com intervient à Vexin-sur-Epte et dans tout le Vexin normand (Gisors, Étrépagny, Écouis, Lyons-la-Forêt). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Vexin-sur-Epte et dans tout le Vexin normand (Gisors, Étrépagny, Écouis, Lyons-la-Forêt). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les exploitations agricoles céréalières du Vexin ?",
@@ -65,7 +65,7 @@ export const VEXIN_SUR_EPTE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Vexin-sur-Epte ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Vexin-sur-Epte, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Vexin-sur-Epte, comme partout en France.",
     },
   ],
 };

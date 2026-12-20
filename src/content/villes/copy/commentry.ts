@@ -53,7 +53,7 @@ export const COMMENTRY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Commentry et dans le bassin de Montluçon ?",
-      a: "Oui. Nous intervenons à Commentry et dans tout le bassin montluçonnais (Montluçon, Domérat, Désertines, Néris-les-Bains), sur place ou à distance.",
+      a: "Oui. Nous intervenons à Commentry et dans tout le bassin montluçonnais (Montluçon, Domérat, Désertines, Néris-les-Bains), dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles ?",
@@ -69,7 +69,7 @@ export const COMMENTRY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Commentry ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Commentry, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Commentry, comme partout en France.",
     },
     {
       q: "Vos interventions sont-elles conformes au RGPD ?",

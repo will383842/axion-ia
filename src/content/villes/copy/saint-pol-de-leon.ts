@@ -49,7 +49,7 @@ export const SAINT_POL_DE_LEON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-Pol-de-Léon et dans la Ceinture dorée ?",
-      a: "Oui, Axion-IA.com intervient à Saint-Pol-de-Léon et dans toute la Ceinture dorée du nord Finistère (Roscoff, Cléder, Plouescat, Sibiril). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Saint-Pol-de-Léon et dans toute la Ceinture dorée du nord Finistère (Roscoff, Cléder, Plouescat, Sibiril). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les coopératives maraîchères et les PME agroalimentaires ?",
@@ -65,7 +65,7 @@ export const SAINT_POL_DE_LEON_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Saint-Pol-de-Léon ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

@@ -49,7 +49,7 @@ export const MALAUNAY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il a Malaunay et dans l'agglo de Rouen ?",
-      a: "Oui, Axion-IA.com intervient a Malaunay et dans toute la metropole rouennaise (Rouen, Maromme, Notre-Dame-de-Bondeville, Barentin). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient a Malaunay et dans toute la metropole rouennaise (Rouen, Maromme, Notre-Dame-de-Bondeville, Barentin). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour les PME engagees RSE de Malaunay ?",

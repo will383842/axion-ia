@@ -49,7 +49,7 @@ export const BILLY_BERCLAU_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il a Billy-Berclau et dans la zone industrielle ?",
-      a: "Oui, Axion-IA.com intervient a Billy-Berclau et dans toute la zone industrielle Douvrin-Billy (Bethune, La Bassee, Lens). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient a Billy-Berclau et dans toute la zone industrielle Douvrin-Billy (Bethune, La Bassee, Lens). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour les PME industrielles de Billy-Berclau ?",

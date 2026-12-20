@@ -219,6 +219,12 @@ export const CATALOGUE_TACHES: ReadonlyArray<TacheCatalogue> = [
     quotidienne: true,
   },
   {
+    cle: "jsonld-validateur",
+    libelle: "Validation des données structurées servies",
+    cadence: "chaque jour",
+    quotidienne: true,
+  },
+  {
     cle: "etalonnage-marque",
     libelle: "Part marque selon le classement officiel de Google",
     cadence: "chaque mercredi",

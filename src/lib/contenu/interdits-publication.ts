@@ -248,7 +248,12 @@ export const MOTIFS_INTERDITS: ReadonlyArray<MotifInterdit> = [
     code: "etiquette-tpe-pme",
     // Décision du 08/11/2026 : « TPE et PME » est AUTORISÉ dans le texte ; seule l'étiquette
     // collée « TPE/PME » (barre oblique ou tiret, espaces compris) est interdite.
-    re: new RegExp(String.raw`${B}tpe ?[/-] ?pme${E}`, "g"),
+    // Deux exceptions, qui ne sont pas notre texte : l'adresse d'une page (« …-tpe-pme-… ») et
+    // le titre officiel du baromètre France Num 2026 (« quatre TPE-PME sur dix »).
+    re: new RegExp(
+      String.raw`(?<![a-z0-9]-)(?<!quatre )${B}tpe ?[/-] ?pme${E}(?!-[a-z0-9])|(?<=quatre )tpe ?[/-] ?pme${E}(?! sur dix)`,
+      "g",
+    ),
     raison:
       "L'étiquette « TPE/PME » est interdite : écrire « PME » dans un titre, « TPE et PME » dans le texte.",
   },

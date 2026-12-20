@@ -49,7 +49,7 @@ export const CANOHES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Canohès et dans l'agglo Perpignan sud ?",
-      a: "Oui, Axion-IA.com intervient à Canohès et dans toute l'agglo Perpignan sud (Toulouges, Pollestres, Le Soler, Perpignan). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Canohès et dans toute l'agglo Perpignan sud (Toulouges, Pollestres, Le Soler, Perpignan). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME tertiaires et services ?",
@@ -65,7 +65,7 @@ export const CANOHES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Canohès ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Missions sur site dans votre bureau, atelier ou exploitation. Visio possible.",
+      a: "Nous intervenons partout en France, dans vos locaux. Missions sur site dans votre bureau, atelier ou exploitation. Visio possible.",
     },
   ],
 };

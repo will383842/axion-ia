@@ -49,7 +49,7 @@ export const BOIS_LE_ROI_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Bois-le-Roi et dans le secteur de Fontainebleau ?",
-      a: "Oui. Nous intervenons à Bois-le-Roi et dans tout le secteur sud Seine-et-Marne (Fontainebleau, Melun, Samois-sur-Seine, Chartrettes), sur place ou à distance.",
+      a: "Oui. Nous intervenons à Bois-le-Roi et dans tout le secteur sud Seine-et-Marne (Fontainebleau, Melun, Samois-sur-Seine, Chartrettes), dans vos locaux.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Bois-le-Roi  ?",
@@ -65,7 +65,7 @@ export const BOIS_LE_ROI_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Bois-le-Roi ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Bois-le-Roi, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Bois-le-Roi, comme partout en France.",
     },
   ],
 };

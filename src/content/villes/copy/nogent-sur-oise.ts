@@ -230,7 +230,7 @@ export const NOGENT_SUR_OISE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Nogent-sur-Oise ?",
-      a: "Oui. Axion-IA.com se déplace à Nogent-sur-Oise et dans tout le bassin creillois (Creil, Montataire, Villers-Saint-Paul, Pont-Sainte-Maxence). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui. Axion-IA.com se déplace à Nogent-sur-Oise et dans tout le bassin creillois (Creil, Montataire, Villers-Saint-Paul, Pont-Sainte-Maxence). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les ateliers industriels et mécaniques ?",

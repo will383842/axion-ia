@@ -21,11 +21,8 @@ quatre derniers caractères gardés comme preuve du compte payé).
 
 - **Aucune mise à l'écart** si de l'argent est en jeu (commission ni versée ni annulée), si un litige est ouvert, ou si un changement de compte est en cours.
 - Date absente ou doute : on garde.
-- La mise à l'écart d'un apporteur retire aussi sa **page Équipe** (fiche publique), juste après la transaction de neutralisation ; ce retrait ne bloque jamais la mise à l'écart.
-- **Éteinte par défaut.** Pour l'ESSAI, poser sur le worker `APPORTEURS_PURGE_RGPD=essai` (rien n'est neutralisé ; une seule alerte avec des compteurs, aucun nom, e-mail ni chemin). La vraie neutralisation exige la valeur explicite `appliquer`. Variable du worker `APPORTEURS_PURGE_RGPD` : absente = rien ne tourne ; `essai` = rien n'est écrit, une alerte
-  récapitulative (nombres par règle, aucun nom) ; `appliquer` = neutralise. Le 1er du mois (jour de Paris), 20 apporteurs au plus par passage.
-- Chaque mise à l'écart est tracée : table `apporteur_purges_rgpd` (identifiant d'apporteur, éléments neutralisés, règle, dates ; ajout seul).
-- La réécriture de l'IBAN n'est permise par la base que dans la transaction de mise à l'écart (`SET LOCAL axion.reecriture_pii = 'purge'`).
+- **Neutralisée.** La variable `APPORTEURS_PURGE_RGPD` n'a plus d'effet : le code ne fait qu'un comptage à blanc, rien n'est écrit ni neutralisé, quelle que soit la valeur.
+- Aucune mise à l'écart n'est donc tracée ni appliquée par le code ; les durées ci-dessus restent la règle à appliquer par une décision humaine.
 
 ## Essai manuel sur une base locale (`psql`)
 
@@ -43,3 +40,9 @@ ROLLBACK;
 ```
 
 Le même scénario est rejoué en CI par `tests/sql/apporteurs-purge-rgpd-comportement.sql`.
+
+## À publier avec la 2.11 : conservation des personnes présentées par un apporteur
+
+Le contrat 2.11 (article 7.2) et l'avenant n° 2 annoncent une conservation de **trois ans** à compter de la réception des coordonnées ou du dernier contact venu de la personne ; à l'issue de ce délai, ou plus tôt à sa demande, les données sont mises à l'écart (retirées des outils de prospection, conservées seulement le temps nécessaire à la preuve des commissions, au plus cinq ans après la fin du contrat de l'apporteur). **Cette durée n'est pas encore écrite dans la notice publique** (rubrique `personnes-presentees-par-un-apporteur` de `src/content/legal.ts`), ni dans l'entrée `presenteePar` de l'export : elle est à publier **avec** la 2.11, dans le même lot. Tant que la rubrique ne contient pas « trois ans à compter de », la garde est **dans le code** (`contrat2_11Actif` rend faux même avec `APPORTEURS_CONTRAT_2_11=true`) ; un test (`contrat-2-11-notice-trois-ans.spec.ts`) échoue en outre si une configuration versionnée allume la variable.
+
+**Deux familles, deux durées.** Les **pièces d'apporteurs** (pièce d'identité, RIB, IBAN, contrat signé, autofactures, tableau ci-dessus) suivent les durées de ce document. Les **personnes présentées** par un apporteur (coordonnées d'un tiers) suivent l'article 7.2 de la 2.11 : trois ans, puis mise à l'écart. Ce sont des données de personnes différentes : l'une ne s'applique pas à l'autre. La mise à l'écart des personnes présentées se fait par une **revue manuelle annuelle**, sans suppression ni automatisme : `docs/rgpd/revue-manuelle-personnes-presentees.md`, à faire avant d'activer la 2.11.

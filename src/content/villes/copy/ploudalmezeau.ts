@@ -49,7 +49,7 @@ export const PLOUDALMEZEAU_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Ploudalmézeau et dans le pays d'Iroise ?",
-      a: "Oui, Axion-IA.com intervient à Ploudalmézeau et dans tout le pays d'Iroise (Portsall, Lampaul-Ploudalmézeau, Saint-Pabu, Landunvez), sur tout le littoral nord-ouest Finistère. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Ploudalmézeau et dans tout le pays d'Iroise (Portsall, Lampaul-Ploudalmézeau, Saint-Pabu, Landunvez), sur tout le littoral nord-ouest Finistère. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les goémoniers et les PME de la filière algues ?",
@@ -65,7 +65,7 @@ export const PLOUDALMEZEAU_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Ploudalmézeau ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

@@ -49,7 +49,7 @@ export const FRANCHEVILLE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Francheville et ouest lyonnais ?",
-      a: "Oui, Axion-IA.com intervient à Francheville et toute la banlieue ouest lyonnaise (Sainte-Foy-lès-Lyon limitrophe, Tassin-la-Demi-Lune, Oullins, Pierre-Bénite). Couverture Métropole de Lyon. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Francheville et toute la banlieue ouest lyonnaise (Sainte-Foy-lès-Lyon limitrophe, Tassin-la-Demi-Lune, Oullins, Pierre-Bénite). Couverture Métropole de Lyon. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les professions libérales franchevillois ?",
@@ -65,7 +65,7 @@ export const FRANCHEVILLE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Francheville ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Francheville, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Francheville, comme partout en France.",
     },
   ],
 };

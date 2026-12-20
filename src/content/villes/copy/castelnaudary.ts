@@ -49,7 +49,7 @@ export const CASTELNAUDARY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Castelnaudary et dans le Lauragais ?",
-      a: "Oui, Axion-IA.com intervient à Castelnaudary et dans tout le Lauragais audois (Bram, Villefranche-de-Lauragais côté Aude, Fanjeaux). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Castelnaudary et dans tout le Lauragais audois (Bram, Villefranche-de-Lauragais côté Aude, Fanjeaux). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les conserveries et l'agroalimentaire ?",

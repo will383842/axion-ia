@@ -4,6 +4,8 @@ import { z } from "zod";
 export const env = createEnv({
   server: {
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+    // Interrupteur des encarts de parrainage du blog (Finom, BoursoBank, Systeme.io). "off" les éteint ; absent = allumés.
+    PARRAINAGE_BLOC: z.enum(["on", "off"]).optional(),
     DATABASE_URL: z.string().url().optional(),
     DIRECT_URL: z.string().url().optional(),
     REDIS_URL: z.string().url().optional(),
@@ -878,6 +880,7 @@ export const env = createEnv({
     SEO_EQUIPE_PLAFOND_SEMAINE_USD: process.env.SEO_EQUIPE_PLAFOND_SEMAINE_USD,
     SEO_EQUIPE_PLAFOND_MENSUEL_USD: process.env.SEO_EQUIPE_PLAFOND_MENSUEL_USD,
     NODE_ENV: process.env.NODE_ENV,
+    PARRAINAGE_BLOC: process.env.PARRAINAGE_BLOC,
     IMAGE_BANK_STORAGE_PATH: process.env.IMAGE_BANK_STORAGE_PATH,
     EDITORIAL_STORAGE_PATH: process.env.EDITORIAL_STORAGE_PATH,
     IMAGE_BANK_CDN_URL: process.env.IMAGE_BANK_CDN_URL,

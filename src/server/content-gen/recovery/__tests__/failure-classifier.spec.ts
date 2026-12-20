@@ -10,6 +10,7 @@
 
 import { describe, it, expect } from "vitest";
 import { classifyFailure, isAutoRetryable } from "../failure-classifier";
+import { PREFIXE_INTERROMPU_FIGE } from "../../plan-365/reprise";
 import { DelaiJobDepasseError } from "@/server/queue/lib/delai-job";
 
 describe("classifyFailure — messages réels de production (2026-08-15)", () => {
@@ -88,5 +89,28 @@ describe("R1 — délai maximal du job dépassé", () => {
 
   it("un vrai timeout réseau reste transitoire", () => {
     expect(classifyFailure("ETIMEDOUT fetch failed")).toBe("transient");
+  });
+});
+
+describe("job abandonné par la file (« Interrompu (job figé) : »)", () => {
+  const MOTIF =
+    `${PREFIXE_INTERROMPU_FIGE}le traitement a été interrompu à deux reprises ` +
+    "(processus arrêté ou redémarré) ; la file a abandonné la tâche sans qu'elle aboutisse.";
+
+  it("est transitoire, avec le préfixe exact du plan 365", () => {
+    expect(classifyFailure(MOTIF)).toBe("transient");
+    expect(classifyFailure(`  ${MOTIF}`)).toBe("transient");
+  });
+
+  it("n'est transitoire que si le message COMMENCE par le préfixe", () => {
+    expect(classifyFailure(`Erreur : ${PREFIXE_INTERROMPU_FIGE}x`)).toBe("unknown");
+    expect(classifyFailure("Interrompu (job figé)")).toBe("unknown");
+  });
+
+  it("reste soumis aux bornes : retryCount au maximum n'est pas relancé", () => {
+    expect(isAutoRetryable(MOTIF, 0, 3)).toBe(true);
+    expect(isAutoRetryable(MOTIF, 2, 3)).toBe(true);
+    expect(isAutoRetryable(MOTIF, 3, 3)).toBe(false);
+    expect(isAutoRetryable(MOTIF, 4, 3)).toBe(false);
   });
 });

@@ -11,6 +11,7 @@
 // part nulle part a la même tête qu'un appel qui marche.
 // Gardé par `lib/__tests__/le-worker-initialise-sentry.spec.ts`.
 import { initialiserSentryWorker } from "./lib/sentry-worker-init";
+import { demarrerTraceMemoire } from "./lib/trace-memoire";
 
 import { startEmailWorker } from "./workers/email-worker";
 import { startRetentionPurgeWorker } from "./workers/retention-purge-worker";
@@ -106,6 +107,10 @@ async function main() {
     console.warn("→ Axion-IA · BULLMQ_DISABLED=true, worker process aborting (intentional).");
     process.exit(0);
   }
+
+  // Trace de redémarrage (mémoire, verdict du précédent arrêt) : avant le lancement des workers,
+  // inerte si WORKER_TRACE_DISABLED=true, jamais bloquante (cf. lib/trace-memoire.ts).
+  const trace = demarrerTraceMemoire();
 
   // AVANT tout démarrage de worker : une erreur levée pendant le boot, avant
   // l'initialisation, ne serait capturée par personne. Placé après la sortie
@@ -247,6 +252,31 @@ async function main() {
         // Mesure d'effet J+21 / J+28 (P15, lot 4) : retour arrière seulement si `retour_auto`.
         mesureEffets: async (d) =>
           (await import("@/server/seo-pilotage/actions/mesure-tache")).tacheMesureEffets(d),
+        // F158 : volumes de recherche (étape de `bing-releve`), éteints par `BING_VOLUMES_ENABLED`.
+        volumesMotsCles: async ({ prisma }) => {
+          const [{ tacheVolumesMotsCles }, bing] = await Promise.all([
+            import("@/server/seo-pilotage/volumes-mots-cles/tache"),
+            import("@/server/content-gen/seo/bing-wmt-client"),
+          ]);
+          const r = await tacheVolumesMotsCles({
+            prisma,
+            lireKw: bing.bingWmtGetKeywordStats,
+            lireRequetesBing: async () => {
+              const l = await bing.bingWmtGetQueryStats();
+              return l === null ? null : l.map((x) => ({ cle: x.cle, impressions: x.impressions }));
+            },
+            pause: (ms) => new Promise((ok) => setTimeout(ok, ms)),
+            horloge: () => new Date(),
+          });
+          // Des nombres et des motifs fixes seulement.
+          if (r.issue === "fait") {
+            console.log(
+              `[seo-pilotage-worker] volumes-mots-cles : ${r.mesures} mesure(s), ${r.restants} restant(s), arrêt ${r.arret}`,
+            );
+            return { issue: "fait" };
+          }
+          return r;
+        },
         // R9 : maillage par lots tournants de 300 pages (plan complet, page lue avec son statut réel,
         // état dans ContentGenConfig), importé paresseusement. Éteint par `LIENS_PILOTAGE_ENABLED`.
         liensRotation: {
@@ -315,6 +345,8 @@ async function main() {
     startOpcoSiroImportWorker(),
   ];
 
+  trace.observerWorkers(workers);
+
   await bootRepeatableJobs();
   // Alertes clients — conteneur arrêté à 7 h 30 : on envoie le récap du jour maintenant (le jobId
   // de l'e-mail interdit tout doublon). En arrière-plan : ne retarde ni ne fait échouer le boot.
@@ -330,6 +362,7 @@ async function main() {
   // jusqu'à 10 min. ⚠️ Le délai d'arrêt du conteneur worker dans Coolify doit être AU MOINS
   // égal (≥ 10 min), sinon Docker tue le processus avant la fin du drain.
   const shutdown = async (signal: string) => {
+    trace.signalerArret(signal);
     console.log(`\n[worker] ${signal} received, draining (10 min max)…`);
     const drainTimeout = new Promise<void>((resolve) => setTimeout(resolve, DRAIN_TIMEOUT_MS));
     const drainAll = Promise.all(workers.map((w) => w.close()));

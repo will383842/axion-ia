@@ -49,7 +49,7 @@ export const YVETOT_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il a Yvetot et dans le pays de Caux ?",
-      a: "Oui, Axion-IA.com intervient a Yvetot et dans tout le pays de Caux (Barentin, Bolbec, Fecamp, Cany-Barville). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient a Yvetot et dans tout le pays de Caux (Barentin, Bolbec, Fecamp, Cany-Barville). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour les commercants d'Yvetot ?",

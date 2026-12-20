@@ -49,7 +49,7 @@ export const LE_MESNIL_SAINT_DENIS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il au Mesnil-Saint-Denis et dans le sud Yvelines ?",
-      a: "Oui, Axion-IA.com intervient au Mesnil-Saint-Denis et dans tout le sud des Yvelines (Trappes, Saint-Quentin-en-Yvelines, Chevreuse, Versailles), sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient au Mesnil-Saint-Denis et dans tout le sud des Yvelines (Trappes, Saint-Quentin-en-Yvelines, Chevreuse, Versailles), dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les PME informatiques près de Saint-Quentin-en-Yvelines ?",
@@ -65,7 +65,7 @@ export const LE_MESNIL_SAINT_DENIS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission au Mesnil-Saint-Denis ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place au Mesnil-Saint-Denis, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place au Mesnil-Saint-Denis, comme partout en France.",
     },
   ],
 };

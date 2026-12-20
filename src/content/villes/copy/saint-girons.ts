@@ -49,7 +49,7 @@ export const SAINT_GIRONS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-Girons et dans le Couserans ?",
-      a: "Oui, Axion-IA.com intervient à Saint-Girons et dans tout le Couserans (Castillon-en-Couserans, Oust, Seix, Aulus-les-Bains, Massat). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Saint-Girons et dans tout le Couserans (Castillon-en-Couserans, Oust, Seix, Aulus-les-Bains, Massat). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les fromageries et l'agroalimentaire de montagne ?",

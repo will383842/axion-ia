@@ -31,6 +31,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import AppelPage from "../page";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { PARAM_RDV } from "@/server/calendly/choix-rendez-vous";
 import { choixDeLaRoute, configDuChoix } from "@/server/calendly/types-reservables";
 
@@ -45,8 +46,15 @@ interface Props {
   searchParams: Promise<Record<string, string | undefined>>;
 }
 
+/** Porte 2 du parcours v2027 : n'existe (404) que si la nouvelle version est rendue (aperçu admin ou bascule). */
+const SEGMENT_PORTE_DIAGNOSTIC = "demande-diagnostic";
+
 export async function generateMetadata({ params }: Pick<Props, "params">): Promise<Metadata> {
-  const { type } = await params;
+  const { type, locale } = await params;
+  if (type === SEGMENT_PORTE_DIAGNOSTIC && (await pageNouvelle("appel", locale))) {
+    const { metaAppel2027 } = await import("../_v2027/meta-2027");
+    return avecApercu("appel", await metaAppel2027("demande-diagnostic"));
+  }
   const brut = choixDeLaRoute(type);
   if (!brut) return { robots: { index: false, follow: false } };
   // Un seul rendez-vous public (r10) : l'ancien « échange projet » montre le corps du
@@ -60,9 +68,18 @@ export async function generateMetadata({ params }: Pick<Props, "params">): Promi
 
 export default async function RendezVousPage({ params, searchParams }: Props) {
   const { locale, type } = await params;
+  const sp = await searchParams;
+  if (type === SEGMENT_PORTE_DIAGNOSTIC && (await pageNouvelle("appel", locale))) {
+    // Le segment l'emporte sur tout `?rdv=` : la porte 2 reste la porte 2.
+    return (
+      <AppelPage
+        params={Promise.resolve({ locale })}
+        searchParams={Promise.resolve({ ...sp, [PARAM_RDV]: SEGMENT_PORTE_DIAGNOSTIC })}
+      />
+    );
+  }
   const choix = choixDeLaRoute(type);
   if (!choix) notFound();
-  const sp = await searchParams;
   // Le choix vient du SEGMENT, jamais d'un `?rdv=` : s'il y en a un dans l'URL, le
   // segment l'emporte (`/appel/apporteur?rdv=diagnostic` reste l'apporteur).
   return (

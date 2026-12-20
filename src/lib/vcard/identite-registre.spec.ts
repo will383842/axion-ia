@@ -40,8 +40,14 @@ const org = buildOrganizationJsonLd({ locale: "fr" }) as OrgAddress;
 describe("vCard — l'adresse du siège (JSON-LD : pays seulement, carte : adresse complète)", () => {
   const { adresse } = WILLIAMS;
 
-  it("le JSON-LD de l'organisation ne déclare que le pays", () => {
-    expect(org.address).toEqual({ "@type": "PostalAddress", addressCountry: "FR" });
+  it("le JSON-LD de l'organisation déclare l'adresse du siège, sans complément (décision Will 2026-12-20)", () => {
+    expect(org.address).toEqual({
+      "@type": "PostalAddress",
+      streetAddress: "11 Avenue Paul Verlaine",
+      postalCode: "38100",
+      addressLocality: "Grenoble",
+      addressCountry: "FR",
+    });
   });
 
   it("la carte imprimée garde une adresse complète (rue, complément, ville, code postal)", () => {

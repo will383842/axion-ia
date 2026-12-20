@@ -34,7 +34,7 @@ export function generateMetadata(): Metadata {
     // Le titre ne change que interrupteur V10 allumé ; éteint = celui de main.
     title: espaceV10Actif()
       ? "Dossier d'apporteur — Axion-IA.com"
-      : "Dossier d'apporteur — Axion-IA",
+      : "Dossier d'apporteur — Axion-IA.com",
     robots: { index: false, follow: false, nocache: true },
     referrer: "same-origin",
     openGraph: null,

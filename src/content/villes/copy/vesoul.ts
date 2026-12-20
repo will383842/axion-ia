@@ -49,7 +49,7 @@ export const VESOUL_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Vesoul et en Haute-Saône ?",
-      a: "Oui, Axion-IA.com intervient à Vesoul et dans toute la Haute-Saône. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Vesoul et dans toute la Haute-Saône. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les sous-traitants automobile de Vesoul ?",
@@ -65,7 +65,7 @@ export const VESOUL_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Vesoul ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans vos locaux.",
+      a: "Nous intervenons partout en France. Intervention sur site dans vos locaux.",
     },
   ],
 };

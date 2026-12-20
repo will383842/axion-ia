@@ -65,7 +65,7 @@ export const CHAMPNIERS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA sur site à Champniers ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Mission sur site dans vos locaux, entrepôt ou bureau.",
+      a: "Nous intervenons partout en France. Mission sur site dans vos locaux, entrepôt ou bureau.",
     },
   ],
 };

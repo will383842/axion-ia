@@ -49,7 +49,7 @@ export const TOURNON_SUR_RHONE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Tournon-sur-Rhône et vallée Rhône ?",
-      a: "Oui, Axion-IA.com intervient à Tournon-sur-Rhône et toute la vallée du Rhône septentrionale (Tain-l'Hermitage face, Saint-Jean-de-Muzols, Mauves). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Tournon-sur-Rhône et toute la vallée du Rhône septentrionale (Tain-l'Hermitage face, Saint-Jean-de-Muzols, Mauves). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les viticulteurs AOC Saint-Joseph ?",
@@ -65,7 +65,7 @@ export const TOURNON_SUR_RHONE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Tournon-sur-Rhône ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Tournon-sur-Rhône, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Tournon-sur-Rhône, comme partout en France.",
     },
   ],
 };

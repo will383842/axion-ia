@@ -18,9 +18,9 @@ export const SAINT_GRATIEN_COPY: VilleCopy = {
   ecosystemEn:
     "Saint-Gratien, commune résidentielle du Val-d'Oise, s'inscrit dans le bassin de vie dense du nord parisien, aux côtés d'Enghien-les-Bains et de son lac, d'Argenteuil et de Sannois. Son économie locale repose sur le commerce de centre-ville, la restauration, l'artisanat du bâtiment, les services aux particuliers et les professions libérales installées au plus près des habitants. Ce maillage de TPE et de petites PME, souvent sans fonction support dédiée, tire un bénéfice immédiat de l'IA pour automatiser devis, relances et gestion du quotidien.",
   distancesFr:
-    "Saint-Gratien est à 12 km au nord de Paris, reliée par la ligne C du RER et le Transilien H (15-20 min vers Paris-Nord et Saint-Lazare). L'aéroport Paris-Charles de Gaulle est à 25 km. Nous intervenons partout en France, sur place ou à distance.",
+    "Saint-Gratien est à 12 km au nord de Paris, reliée par la ligne C du RER et le Transilien H (15-20 min vers Paris-Nord et Saint-Lazare). L'aéroport Paris-Charles de Gaulle est à 25 km. Nous intervenons partout en France, dans vos locaux.",
   distancesEn:
-    "Saint-Gratien est à 12 km au nord de Paris, reliée par la ligne C du RER et le Transilien H (15-20 min vers Paris-Nord et Saint-Lazare). L'aéroport Paris-Charles de Gaulle est à 25 km. Nous intervenons partout en France, sur place ou à distance.",
+    "Saint-Gratien est à 12 km au nord de Paris, reliée par la ligne C du RER et le Transilien H (15-20 min vers Paris-Nord et Saint-Lazare). L'aéroport Paris-Charles de Gaulle est à 25 km. Nous intervenons partout en France, dans vos locaux.",
   topSectorsNaf: [
     "BTP et artisanat du bâtiment",
     "Commerce et restauration de centre-ville",
@@ -230,7 +230,7 @@ export const SAINT_GRATIEN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-Gratien et dans l'est du Val-d'Oise ?",
-      a: "Oui, Axion-IA.com accompagne les TPE et PME de Saint-Gratien et des communes voisines (Enghien-les-Bains, Argenteuil, Sannois, Ermont). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com accompagne les TPE et PME de Saint-Gratien et des communes voisines (Enghien-les-Bains, Argenteuil, Sannois, Ermont). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les commerces et restaurants de Saint-Gratien ?",
@@ -246,7 +246,7 @@ export const SAINT_GRATIEN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Saint-Gratien ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Gratien, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Gratien, comme partout en France.",
     },
   ],
 };

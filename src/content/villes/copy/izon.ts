@@ -53,7 +53,7 @@ export const IZON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Izon ?",
-      a: "Oui, Axion-IA.com intervient à Izon et dans tout le Libournais (Libourne, Saint-Denis-de-Pile, Coutras). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Izon et dans tout le Libournais (Libourne, Saint-Denis-de-Pile, Coutras). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Combien coûte un audit IA à Izon ?",
@@ -69,7 +69,7 @@ export const IZON_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Izon ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Périmètre, planning et tarifs sont convenus en amont.",
+      a: "Nous intervenons partout en France, dans vos locaux. Périmètre, planning et tarifs sont convenus en amont.",
     },
     {
       q: "Comment garantissez-vous la conformité RGPD ?",

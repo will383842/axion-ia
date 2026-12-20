@@ -49,7 +49,7 @@ export const SAUJON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saujon et dans le bassin thermal ?",
-      a: "Oui, Axion-IA.com intervient à Saujon et tout le bassin Saujon-Royan-Saintes. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Saujon et tout le bassin Saujon-Royan-Saintes. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour les professionnels du thermalisme à Saujon ?",
@@ -65,7 +65,7 @@ export const SAUJON_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA sur site à Saujon ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Mission sur site dans votre établissement thermal, cabinet ou commerce à Saujon.",
+      a: "Nous intervenons partout en France, dans vos locaux. Mission sur site dans votre établissement thermal, cabinet ou commerce à Saujon.",
     },
   ],
 };

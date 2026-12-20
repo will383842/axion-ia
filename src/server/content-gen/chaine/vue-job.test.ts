@@ -22,6 +22,19 @@ const refus: RefusJob = {
   createdAt: new Date("2026-12-05T10:00:00Z"),
 };
 
+describe("construirePanneauChaine : cause", () => {
+  it("reprend le détail écrit par la chaîne, null s'il n'y en a pas", () => {
+    const avec = construirePanneauChaine(
+      { chaine: { issue: "repli_humain", detail: "plafond du blog Claude atteint" } },
+      ok([]),
+      ok([]),
+    );
+    const sans = construirePanneauChaine({ chaine: { issue: "reporte" } }, ok([]), ok([]));
+    expect(avec.etat === "ok" && avec.valeur.detail).toBe("plafond du blog Claude atteint");
+    expect(sans.etat === "ok" && sans.valeur.detail).toBeNull();
+  });
+});
+
 describe("construirePanneauChaine", () => {
   it("test 29 : sortie absente, sans objet chaîne ou illisible : « indisponible », jamais un panneau à zéro", () => {
     for (const sortie of [null, undefined, {}, { chaine: null }, { chaine: {} }, "x", []]) {

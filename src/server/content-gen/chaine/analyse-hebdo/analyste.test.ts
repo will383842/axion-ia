@@ -39,6 +39,11 @@ const sortieValide = JSON.stringify({
 });
 
 describe("analyste hebdomadaire (C15)", () => {
+  it("le prompt écrit « Axion-IA.com » et jamais « Axion-IA » seul", () => {
+    expect(PROMPT_ANALYSTE_SYSTEME).toContain("Axion-IA.com");
+    expect(PROMPT_ANALYSTE_SYSTEME).not.toMatch(/Axion-IA(?!\.com)/);
+  });
+
   it("appelle Opus une fois, avec le dossier en données, et valide la sortie", async () => {
     const appels: Parameters<AppelAnalyste>[0][] = [];
     const appel: AppelAnalyste = async (requete) => {

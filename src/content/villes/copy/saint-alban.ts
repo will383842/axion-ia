@@ -49,7 +49,7 @@ export const SAINT_ALBAN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-Alban ?",
-      a: "Oui, Axion-IA.com intervient à Saint-Alban et dans tout le nord de Toulouse (Launaguet, L'Union, Aucamville). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Saint-Alban et dans tout le nord de Toulouse (Launaguet, L'Union, Aucamville). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Saint-Alban ?",
@@ -61,7 +61,7 @@ export const SAINT_ALBAN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention IA à Saint-Alban ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention 1 journée minimum, atelier pratique dans vos locaux.",
+      a: "Nous intervenons partout en France. Intervention 1 journée minimum, atelier pratique dans vos locaux.",
     },
     {
       q: "Proposez-vous du coaching individuel à Saint-Alban ?",

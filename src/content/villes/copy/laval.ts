@@ -119,7 +119,7 @@ export const LAVAL_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les industriels mayennais comme Lactalis, Séché ou Gruau ?",
-            a: "Nous accompagnons les TPE, PME, sous-traitants et fournisseurs gravitant autour de ces grands donneurs d'ordre (écosystème laitier Lactalis, environnement Séché à Changé, carrosserie Gruau à Saint-Berthevin), ainsi que ces groupes eux-mêmes sur des projets cadrés. L'IA et l'UX sont calibrées à votre taille et à votre métier, jamais un produit standardisé.",
+            a: "Nous accompagnons les TPE, PME, sous-traitants et fournisseurs gravitant autour de ces grands donneurs d'ordre (filière laitière, environnement, carrosserie), ainsi que ces groupes eux-mêmes sur des projets cadrés. L'IA et l'UX sont calibrées à votre taille et à votre métier, jamais un produit standardisé.",
           },
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
@@ -205,7 +205,7 @@ export const LAVAL_COPY: VilleCopy = {
           },
           {
             q: "Do you work with Mayenne industrials like Lactalis, Séché or Gruau?",
-            a: "We support the SMEs, subcontractors and suppliers orbiting these large clients (Lactalis dairy ecosystem, Séché environment in Changé, Gruau vehicle bodies in Saint-Berthevin), as well as these groups themselves on scoped projects. AI and UX are calibrated to your size and trade, never a standardised product.",
+            a: "We support the SMEs, subcontractors and suppliers orbiting these large clients (dairy, environment, vehicle bodies), as well as these groups themselves on scoped projects. AI and UX are calibrated to your size and trade, never a standardised product.",
           },
           {
             q: "Do you really do UX/UI and design, not just AI?",

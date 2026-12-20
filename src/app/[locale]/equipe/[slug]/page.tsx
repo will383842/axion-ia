@@ -27,7 +27,14 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
-import { notFound, permanentRedirect } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
+import { CIBLE_REPLI } from "@/lib/equipe/repli-fiche-regles";
+import {
+  allerAuRepli,
+  apporteurDeLaFiche,
+  ficheApporteurSollicitable,
+  ficheEnPause,
+} from "@/lib/equipe/repli-fiche";
 import {
   SectionEquipeWilliams,
   chargerSectionEquipe,
@@ -60,6 +67,7 @@ import { LIBELLE_PLUME_IA, SLUG_PLUME_IA } from "@/lib/seo/plume-ia";
 import { cache } from "react";
 import {
   lireReperesFiche,
+  lireNouveauxArrivants,
   resoudreFicheEquipe as resoudreSansCache,
 } from "@/lib/equipe/collaborateurs";
 import { ficheDepuisMembre, type MembrePublic } from "@/lib/equipe/depuis-membre";
@@ -71,7 +79,7 @@ import {
 import { PageHubType } from "@/components/equipe/hub-type/PageHubType";
 import { buildHubTypeJsonLd } from "@/lib/seo/hub-type-jsonld";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
-import { promesseQuatreHeures } from "@/server/equipe/demandes/promesse";
+import { promesseInformation } from "@/server/equipe/demandes/promesse";
 import { PageFondateur } from "@/components/equipe/fondateur/PageFondateur";
 import { chargerPageFondateurV2 as chargerFondateurSansCache } from "@/lib/equipe/fondateur/page-v2";
 import { buildGrapheFondateur } from "@/lib/seo/fondateur-jsonld";
@@ -96,11 +104,11 @@ const chargerPageFondateurV2 = cache(() =>
   }),
 );
 
-/** La promesse des 4 heures peut-elle être faite (mêmes conditions serveur que l'information : interrupteurs, pause, accord, opposition) ? Faux au moindre doute. */
+/** L'information de la personne peut-elle être promise (mêmes conditions serveur que l'information : interrupteurs, pause, accord, opposition) ? Faux au moindre doute. */
 const promesseDuMembre = cache(async (slug: string): Promise<boolean> => {
   try {
     const reperes = await lireReperesFiche(slug);
-    return await promesseQuatreHeures(reperes?.memberId);
+    return await promesseInformation(reperes?.memberId);
   } catch {
     return false;
   }
@@ -109,6 +117,8 @@ const promesseDuMembre = cache(async (slug: string): Promise<boolean> => {
 /** Fiche d'un membre publié : textes en vigueur et date de contresignature lus une fois (base stub ou erreur : réponses brutes). */
 const ficheDuMembre = cache(async (slug: string, membre: MembrePublic) => {
   if (membre.category !== "apporteur") return ficheDepuisMembre(membre);
+  // État du logo lu UNE fois : le héros et le JSON-LD portent la même adresse de photo.
+  const logoPhoto = await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto).catch(() => false);
   const promesse = await promesseDuMembre(slug);
   const v2 = membre.questionnaireVersion === "v2";
   try {
@@ -117,6 +127,7 @@ const ficheDuMembre = cache(async (slug: string, membre: MembrePublic) => {
     if (!v2) {
       return ficheDepuisMembre(membre, {
         promesse,
+        logoPhoto,
         ...(reperes?.arriveeLe ? { arriveeLe: reperes.arriveeLe } : {}),
       });
     }
@@ -124,11 +135,25 @@ const ficheDuMembre = cache(async (slug: string, membre: MembrePublic) => {
     const textes = Object.fromEntries(Object.entries(enVigueur).map(([id, t]) => [id, t.texte]));
     return ficheDepuisMembre(membre, {
       promesse,
+      logoPhoto,
       textes,
       ...(reperes?.arriveeLe ? { arriveeLe: reperes.arriveeLe } : {}),
     });
   } catch {
-    return ficheDepuisMembre(membre);
+    return ficheDepuisMembre(membre, { logoPhoto });
+  }
+});
+
+/**
+ * Contrat contresigné depuis moins de 60 jours, ni résilié ni effacé (règle unique : `nouvel-arrivant.ts`).
+ * Interrupteur `equipe.nouvel_arrivant` éteint ou erreur : faux.
+ */
+const membreNouvelArrivant = cache(async (slug: string): Promise<boolean> => {
+  try {
+    if (!(await interrupteurEquipeActif(CLES_EQUIPE.nouvelArrivant))) return false;
+    return (await lireNouveauxArrivants([slug])).has(slug);
+  } catch {
+    return false;
   }
 });
 
@@ -144,7 +169,7 @@ const carteDesMembres = cache(async (): Promise<DonneesCarte | undefined> => {
   }
 });
 
-// ISR 1 h (était 24 h) : la fiche calcule la promesse des 4 heures au rendu. La pause d'une personne
+// ISR 1 h (était 24 h) : la fiche calcule la promesse d'information au rendu. La pause d'une personne
 // revalide la fiche aussitôt (`basculerInformationAction`) ; les interrupteurs, eux, ne s'écrivent que par la
 // commande du pilote (hors requête, pas de `revalidatePath`) : ils se voient au plus tard 1 h plus tard.
 // `force-dynamic` reste exclu (audit Web Vitals 2026-05-15 — annulait silencieusement le cache).
@@ -392,7 +417,7 @@ export default async function PublicAuthorPage({ params }: Props) {
     }
     const { fiche, contenu } = ficheDepuisWilliams({ financementPublic });
     const publique = fichePublique(fiche);
-    if (!publique) notFound();
+    if (!publique) redirect(CIBLE_REPLI);
 
     return (
       <>
@@ -440,16 +465,20 @@ export default async function PublicAuthorPage({ params }: Props) {
 
   const resolu = await resoudreFicheEquipe(slug);
   if (resolu?.type === "deplace") permanentRedirect(`/fr/equipe/${resolu.slug}`);
-  // B3 : une page retirée répond 404 (noindex dans `generateMetadata`), plus un 308 vers la liste : la
-  // désindexation est plus rapide qu'avec une redirection (« soft 404 »).
-  if (!resolu || resolu.type === "retire") notFound();
+  // Décision du 20/12 : jamais de 404 sur une fiche, et un seul code (307) vers le formulaire d'Axion-IA.com.
+  if (!resolu || resolu.type === "retire") return allerAuRepli();
 
   // ── Collaborateur publié en base ───────────────────────────────────────
   if (resolu.type === "membre") {
+    // Apporteur dont le contrat a pris fin (page encore publiée, retrait en cours) : 307, la page peut revenir.
+    if (!(await ficheApporteurSollicitable(await apporteurDeLaFiche(slug)))) redirect(CIBLE_REPLI);
+    // Apporteur en pause : même renvoi direct vers le formulaire d'Axion-IA.com.
+    if (await ficheEnPause(slug)) redirect(CIBLE_REPLI);
     const { fiche, contenu } = await ficheDuMembre(slug, resolu.membre);
     const publique = fichePublique(fiche);
-    if (!publique || publique.slug !== fiche.slug) notFound();
+    if (!publique || publique.slug !== fiche.slug) redirect(CIBLE_REPLI);
     const carteFrance = await carteDesMembres();
+    const nouvelArrivant = await membreNouvelArrivant(slug);
     const contactPage = await interrupteurEquipeActif(CLES_EQUIPE.contactPage);
     // Hub du type, seulement indexable (N ≥ 2) : fil d'Ariane à 4 niveaux. Sinon `undefined` : 3 niveaux, inchangé.
     const hubType = await hubDuMembre(resolu.membre.category);
@@ -466,7 +495,7 @@ export default async function PublicAuthorPage({ params }: Props) {
             filAriane
             contactPage={contactPage}
             promesse={await promesseDuMembre(slug)}
-            fiche={publique}
+            fiche={nouvelArrivant ? { ...publique, nouvelArrivant: true } : publique}
             contenu={contenu}
             indexable
             {...(hub ? { hub } : {})}
@@ -518,13 +547,14 @@ export default async function PublicAuthorPage({ params }: Props) {
           prenom={resolu.fiche.prenom}
           initiales={ini}
           gabarit={gabarit}
+          contactPage={await interrupteurEquipeActif(CLES_EQUIPE.contactPage)}
         />
       </>
     );
   }
 
   // ── Fiches persona / auteurs en base ───────────────────────────────────
-  if (resolu.type !== "auteur") notFound();
+  if (resolu.type !== "auteur") redirect(CIBLE_REPLI);
   const profile = resolu.profil;
 
   const personJsonLd = profile.slug === "manon" ? buildPersonManonJsonLd(profile) : null;

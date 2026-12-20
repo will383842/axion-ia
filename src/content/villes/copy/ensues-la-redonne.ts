@@ -49,7 +49,7 @@ export const ENSUES_LA_REDONNE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Ensuès-la-Redonne et sur la Côte Bleue ?",
-      a: "Oui, Axion-IA.com intervient à Ensuès-la-Redonne et dans toute la Côte Bleue (Carry-le-Rouet, Le Rove, Sausset-les-Pins, Niolon, Méjean). Axion IA intervient partout en France, sur site ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Ensuès-la-Redonne et dans toute la Côte Bleue (Carry-le-Rouet, Le Rove, Sausset-les-Pins, Niolon, Méjean). Axion IA intervient partout en France, dans vos locaux.",
     },
     {
       q: "Tarifs audit IA à Ensuès-la-Redonne  : quel budget prévoir ?",
@@ -65,7 +65,7 @@ export const ENSUES_LA_REDONNE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Ensuès-la-Redonne ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Ensuès-la-Redonne, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Ensuès-la-Redonne, comme partout en France.",
     },
   ],
 };

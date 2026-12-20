@@ -49,7 +49,7 @@ export const TIGNIEU_JAMEYZIEU_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Tignieu-Jameyzieu et aire lyonnaise est ?",
-      a: "Oui, Axion-IA.com intervient à Tignieu-Jameyzieu et toute l'aire lyonnaise est (Charvieu-Chavagneux, Pont-de-Chéruy, Crémieu, Villette-d'Anthon, Janneyrias). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Tignieu-Jameyzieu et toute l'aire lyonnaise est (Charvieu-Chavagneux, Pont-de-Chéruy, Crémieu, Villette-d'Anthon, Janneyrias). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles Nord-Isère ?",
@@ -65,7 +65,7 @@ export const TIGNIEU_JAMEYZIEU_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention ?",
-      a: "Sur place ou à distance, selon votre besoin.",
+      a: "Dans vos locaux, selon votre besoin.",
     },
   ],
 };

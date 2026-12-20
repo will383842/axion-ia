@@ -65,7 +65,7 @@ export const CHATEAU_THIERRY_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Château-Thierry ?",
-      a: "Une mission à Château-Thierry démarre par un échange de cadrage, puis se déroule sur site ou à distance, avec des livrables remis et documentés.",
+      a: "Une mission à Château-Thierry démarre par un échange de cadrage, puis se déroule dans vos locaux, avec des livrables remis et documentés.",
     },
   ],
 };

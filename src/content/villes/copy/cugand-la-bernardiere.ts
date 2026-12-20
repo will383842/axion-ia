@@ -49,7 +49,7 @@ export const CUGAND_LA_BERNARDIERE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Cugand-la-Bernardière et dans le vignoble nantais ?",
-      a: "Oui, Axion-IA.com intervient à Cugand-la-Bernardière et dans tout le secteur Clisson / vignoble nantais. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Cugand-la-Bernardière et dans tout le secteur Clisson / vignoble nantais. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les viticulteurs du muscadet Sèvre-et-Maine ?",
@@ -65,7 +65,7 @@ export const CUGAND_LA_BERNARDIERE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Cugand-la-Bernardière ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement sur site dans votre domaine viticole, atelier ou commerce.",
+      a: "Nous intervenons partout en France, dans vos locaux. Déplacement sur site dans votre domaine viticole, atelier ou commerce.",
     },
   ],
 };

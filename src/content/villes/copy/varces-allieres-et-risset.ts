@@ -47,7 +47,7 @@ export const VARCES_ALLIERES_ET_RISSET_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Varces-Allières-et-Risset et sud-grenoblois ?",
-      a: "Oui, Axion-IA.com intervient à Varces-Allières-et-Risset et tout le sud de la métropole grenobloise (Pont-de-Claix, Vizille, Vif, Échirolles). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Varces-Allières-et-Risset et tout le sud de la métropole grenobloise (Pont-de-Claix, Vizille, Vif, Échirolles). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les TPE et artisans varcéens ?",
@@ -63,7 +63,7 @@ export const VARCES_ALLIERES_ET_RISSET_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention ?",
-      a: "Sur place ou à distance, selon votre besoin.",
+      a: "Dans vos locaux, selon votre besoin.",
     },
   ],
 };

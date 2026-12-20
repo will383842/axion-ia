@@ -65,7 +65,7 @@ export const LA_BASSEE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à La Bassée ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à La Bassée, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à La Bassée, comme partout en France.",
     },
   ],
 };

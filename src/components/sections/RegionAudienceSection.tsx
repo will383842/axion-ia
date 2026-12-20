@@ -56,8 +56,8 @@ export async function RegionAudienceSection({ region, isFr }: RegionAudienceSect
               className="text-fg text-[clamp(2.25rem,4.5vw,4rem)] leading-[1.04] font-semibold tracking-tight"
             >
               {isFr
-                ? "Nous accompagnons les PME et les TPE"
-                : "We support SMEs and small businesses"}{" "}
+                ? "Pour les entreprises, associations et collectivités"
+                : "For businesses, non-profits and public bodies"}{" "}
               <span
                 className="italic-editorial text-terracotta"
                 style={{ fontFamily: "var(--font-serif)" }}

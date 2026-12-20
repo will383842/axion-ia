@@ -47,6 +47,8 @@ export function PiedFiche({
         miseAJour?: string | undefined;
         /** Formulaire de contact du site (jamais une adresse personnelle) : demande de modification ou de retrait. */
         hrefRetrait?: string | undefined;
+        /** Page d'un collaborateur : aucun lien « Nous écrire » vers Axion-IA.com (l'entreprise n'écrit qu'à la personne). */
+        sansContactDirect?: boolean | undefined;
       }
     | undefined;
 }) {
@@ -62,7 +64,7 @@ export function PiedFiche({
           </span>
           <Link href="/mentions-legales">Mentions légales</Link>
           <Link href="/politique-confidentialite">Confidentialité</Link>
-          <Link href="/contact">Nous écrire</Link>
+          {v2.sansContactDirect ? null : <Link href="/contact">Nous écrire</Link>}
           <span className="ps-statut">{LIGNE_PRESENTEE}</span>
           <span className="ps-statut">{LIGNE_EQUIPE}</span>
           <span className="ps-statut">{LIGNE_STATUT}</span>

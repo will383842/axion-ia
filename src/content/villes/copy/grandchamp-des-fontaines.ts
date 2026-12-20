@@ -49,7 +49,7 @@ export const GRANDCHAMP_DES_FONTAINES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Grandchamp-des-Fontaines et nord Nantes ?",
-      a: "Oui, Axion-IA.com intervient à Grandchamp-des-Fontaines et tout le nord nantais (Treillières, Héric, Nort-sur-Erdre, La Chapelle-sur-Erdre). Nous intervenons partout en France, sur place ou à distance. Couverture complète nord métropole.",
+      a: "Oui, Axion-IA.com intervient à Grandchamp-des-Fontaines et tout le nord nantais (Treillières, Héric, Nort-sur-Erdre, La Chapelle-sur-Erdre). Nous intervenons partout en France, dans vos locaux. Couverture complète nord métropole.",
     },
     {
       q: "Accompagnez-vous les PME tertiaires des zones d'activités ?",
@@ -65,7 +65,7 @@ export const GRANDCHAMP_DES_FONTAINES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Grandchamp-des-Fontaines ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Grandchamp-des-Fontaines, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Grandchamp-des-Fontaines, comme partout en France.",
     },
   ],
 };

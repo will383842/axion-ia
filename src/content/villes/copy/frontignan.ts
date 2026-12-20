@@ -230,7 +230,7 @@ export const FRONTIGNAN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Frontignan et autour de l'étang de Thau ?",
-      a: "Oui, Axion-IA.com intervient à Frontignan et dans tout le bassin de Thau (Sète, Mèze, Balaruc-les-Bains). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Frontignan et dans tout le bassin de Thau (Sète, Mèze, Balaruc-les-Bains). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les viticulteurs du Muscat de Frontignan ?",
@@ -246,7 +246,7 @@ export const FRONTIGNAN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Frontignan ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Sessions sur site ou en visio selon votre préférence.",
+      a: "Nous intervenons partout en France, dans vos locaux. Sessions sur site ou en visio selon votre préférence.",
     },
   ],
 };

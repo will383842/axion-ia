@@ -9,6 +9,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
 import { preload } from "react-dom";
+import { BlocBrasDroit } from "@/components/pages-2027/socle/BlocBrasDroit";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { CarteFrance } from "@/components/equipe/CarteFrance";
@@ -23,7 +24,6 @@ import { SpriteAccueil } from "./visuels/Sprite";
 
 const PRIX = resoudre("{{PRIX}}");
 const SEUIL = resoudre("{{SEUIL}}");
-const DELAI = resoudre("{{DELAI}}");
 const CHEMIN_APPEL_FR = `/fr${CHEMIN_APPEL}`;
 const DATE_LONGUE = new Intl.DateTimeFormat("fr-FR", {
   day: "numeric",
@@ -181,7 +181,7 @@ export async function CorpsAccueil2027() {
                     Audit IA
                   </Link>
                 </h3>
-                <p>Où l’IA vous fait gagner du temps, chiffré.</p>
+                <p>Des résultats chiffrés&nbsp;: heures, euros, priorités.</p>
                 <span className="pc-va" aria-hidden="true">
                   <svg aria-hidden="true" focusable="false">
                     <use href="#i-arrow" />
@@ -205,7 +205,7 @@ export async function CorpsAccueil2027() {
                     Formations IA pour vos équipes
                   </Link>
                 </h3>
-                <p>Vos équipes apprennent à travailler avec l’IA.</p>
+                <p>Vos équipes formées, y compris sur l’AI&nbsp;Act.</p>
                 <span className="pc-va" aria-hidden="true">
                   <svg aria-hidden="true" focusable="false">
                     <use href="#i-arrow" />
@@ -229,7 +229,7 @@ export async function CorpsAccueil2027() {
                     Mise en place de l’IA
                   </Link>
                 </h3>
-                <p>L’IA branchée sur vos outils.</p>
+                <p>L’IA branchée sur vos outils, au service de vos clients.</p>
                 <span className="pc-va" aria-hidden="true">
                   <svg aria-hidden="true" focusable="false">
                     <use href="#i-arrow" />
@@ -253,7 +253,7 @@ export async function CorpsAccueil2027() {
                     Coaching IA
                   </Link>
                 </h3>
-                <p>Un expert, en tête-à-tête, sur vos vrais sujets.</p>
+                <p>Un expert, en tête-à-tête, sur vos vraies tâches.</p>
                 <span className="pc-va" aria-hidden="true">
                   <svg aria-hidden="true" focusable="false">
                     <use href="#i-arrow" />
@@ -277,7 +277,7 @@ export async function CorpsAccueil2027() {
                     Sites web IA
                   </Link>
                 </h3>
-                <p>Un site augmenté par l’IA.</p>
+                <p>Votre site répond à vos clients, même le soir.</p>
                 <span className="pc-va" aria-hidden="true">
                   <svg aria-hidden="true" focusable="false">
                     <use href="#i-arrow" />
@@ -288,6 +288,7 @@ export async function CorpsAccueil2027() {
           </ul>
         </div>
       </section>
+      <BlocBrasDroit />
       <section className="band peche" id="journee" aria-labelledby="t-journee">
         <div className="in">
           <div className="tete">
@@ -363,7 +364,7 @@ export async function CorpsAccueil2027() {
                 />
               </div>
               <h3>Vos priorités</h3>
-              <p>Le rapport chiffré suit sous {DELAI}&nbsp;jours ouvrés.</p>
+              <p>Un rapport chiffré, en heures et en euros.</p>
             </article>
           </div>
           <div className="remb-b rembourse">
@@ -523,20 +524,6 @@ export async function CorpsAccueil2027() {
               </div>
             </article>
           </div>
-          <div className="bras-c" id="bras-droit">
-            <p className="h3" id="t-bras">
-              Le Bras droit IA, votre assistant <em className="acc">intelligent</em>
-            </p>
-            <p>
-              Mis à votre disposition dès que vous êtes client, il vous fait gagner des heures
-              chaque semaine. <b>Plus de productivité, plus de rentabilité.</b>
-            </p>
-            <ul className="bc-ex">
-              <li>Une base à votre disposition</li>
-              <li>De nouveaux outils s’ajoutent au fil du temps</li>
-              <li>Un outil qui évolue avec vous</li>
-            </ul>
-          </div>
           <div className="bloc-prix">
             <p className="st">
               <span className="lbl">
@@ -545,7 +532,7 @@ export async function CorpsAccueil2027() {
               <b className="prix-f">{PRIX}</b>
             </p>
             <Link className="lien-fl clair" href="/fr/journee-ia" prefetch={false}>
-              Tout le détail de la Journée IA{" "}
+              Voir la Journée IA{" "}
               <svg aria-hidden="true" focusable="false">
                 <use href="#i-arrow" />
               </svg>
@@ -1055,7 +1042,7 @@ export async function CorpsAccueil2027() {
                   </svg>
                 </span>
                 <div className="corp">
-                  <h4>Candidatures triées, réponses prêtes</h4>
+                  <h4>Réponses aux candidats préparées, le tri reste humain</h4>
                   <span className="but">Temps</span>
                 </div>
               </article>

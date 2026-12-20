@@ -49,7 +49,7 @@ export const CHANTEPIE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Chantepie ?",
-      a: "Oui, Axion-IA.com intervient à Chantepie et dans tout le sud-est de Rennes Métropole (Vern-sur-Seiche, Cesson-Sévigné, Noyal-Châtillon-sur-Seiche). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Chantepie et dans tout le sud-est de Rennes Métropole (Vern-sur-Seiche, Cesson-Sévigné, Noyal-Châtillon-sur-Seiche). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les PME tertiaires de Chantepie ?",
@@ -65,7 +65,7 @@ export const CHANTEPIE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Chantepie ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans vos bureaux, atelier ou cabinet.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site dans vos bureaux, atelier ou cabinet.",
     },
   ],
 };

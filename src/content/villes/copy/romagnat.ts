@@ -65,7 +65,7 @@ export const ROMAGNAT_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Romagnat ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Proximité directe Beaumont et Ceyrat.",
+      a: "Nous intervenons partout en France, dans vos locaux. Proximité directe Beaumont et Ceyrat.",
     },
   ],
 };

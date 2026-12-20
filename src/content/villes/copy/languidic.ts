@@ -65,7 +65,7 @@ export const LANGUIDIC_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Languidic ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans votre exploitation, atelier, locaux ou cabinet.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site dans votre exploitation, atelier, locaux ou cabinet.",
     },
   ],
 };

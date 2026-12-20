@@ -65,7 +65,7 @@ export const VILLETTE_D_ANTHON_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Villette-d'Anthon ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Villette-d'Anthon, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Villette-d'Anthon, comme partout en France.",
     },
   ],
 };

@@ -58,7 +58,7 @@ export const BOURG_EN_BRESSE_COPY: VilleCopy = {
           "Bourg-en-Bresse vit d'un tissu très typé : la filière volaille de Bresse AOP (seule volaille au monde sous AOC et AOP, bague d'identification par bête, 275 communes), l'usine Renault Trucks / Volvo (117 ha, ~1 350 salariés, camions haut de gamme >16 t) et sa sous-traitance, et la proximité du cluster plasturgie Plastipolis / Polymeris — autant de besoins web spécifiques que nous traitons.",
           "Pour les éleveurs et transformateurs de volaille AOP, nous construisons des boutiques e-commerce avec calendrier de commandes pour les fêtes, fiches produits valorisant la bague et le cahier des charges, et un assistant IA qui répond aux questions de conservation et de cuisson — pas un template générique.",
           "Pour les ateliers de plasturgie de l'écosystème Plastics Vallée et les fournisseurs de Renault Trucks, nous développons des portails techniques : catalogues de pièces injectées, demandes de devis RFQ qualifiées par IA, espaces clients B2B, configurateurs reliés à votre ERP.",
-          "Nous intervenons partout en France, sur place ou à distance.",
+          "Nous intervenons partout en France, dans vos locaux.",
         ],
         methodology: [
           {
@@ -144,7 +144,7 @@ export const BOURG_EN_BRESSE_COPY: VilleCopy = {
           "Bourg-en-Bresse runs on a highly distinctive fabric: the Bresse AOP poultry industry (the only poultry in the world holding both AOC and AOP, an identification ring per bird, 275 communes), the Renault Trucks / Volvo plant (117 ha, ~1,350 staff, high-range trucks over 16 t) and its subcontractors, and the nearby Plastipolis / Polymeris plastics cluster — each with specific web needs we handle.",
           "For Bresse AOP poultry farmers and processors, we build e-commerce stores with holiday order calendars, product sheets showcasing the ring and the AOP specification, and an AI assistant answering storage and cooking questions — not a generic template.",
           "For plastics workshops in the Plastics Vallée ecosystem and Renault Trucks suppliers, we develop technical portals: injected-parts catalogues, AI-qualified RFQ requests, B2B customer areas, configurators connected to your ERP.",
-          "We work with the agglomeration's business zones (Parc Cadran, 35 ha, CENORD, Norelan, Bourg Sud) and the tourism players around the Royal Monastery of Brou and the Ekinox / Ainterexpo events hub. Axion-IA.com works anywhere in France, on site or remotely.",
+          "We work with the agglomeration's business zones (Parc Cadran, 35 ha, CENORD, Norelan, Bourg Sud) and the tourism players around the Royal Monastery of Brou and the Ekinox / Ainterexpo events hub. Axion-IA.com works at your premises anywhere in France.",
         ],
         methodology: [
           {
@@ -230,7 +230,7 @@ export const BOURG_EN_BRESSE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Bourg-en-Bresse et dans la Bresse ?",
-      a: "Oui, Axion-IA.com intervient à Bourg-en-Bresse et dans toute la Bresse (Viriat, Péronnas, Saint-Denis-lès-Bourg). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Bourg-en-Bresse et dans toute la Bresse (Viriat, Péronnas, Saint-Denis-lès-Bourg). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous la filière volaille de Bresse AOP ?",
@@ -246,7 +246,7 @@ export const BOURG_EN_BRESSE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention IA à Bourg-en-Bresse ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. L'intervention dure au moins une journée, sous forme d'atelier pratique dans vos locaux, pour rendre vos équipes autonomes.",
+      a: "Nous intervenons partout en France. L'intervention dure au moins une journée, sous forme d'atelier pratique dans vos locaux, pour rendre vos équipes autonomes.",
     },
     {
       q: "Axion-IA.com respecte-t-il le RGPD lors de ses interventions à Bourg-en-Bresse ?",

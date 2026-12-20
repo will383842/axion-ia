@@ -35,18 +35,18 @@ const INTERDITS: ReadonlyArray<[string, RegExp]> = [
 ];
 
 describe("interrupteur de la refonte", () => {
-  it("🔴 le public reste sur l'ancien en-tête et l'ancien pied (rien de visible)", () => {
-    expect(REFONTE.header).toBe("ancienne");
-    expect(REFONTE.footer).toBe("ancienne");
+  it("🔴 groupe 1 : le public voit le nouvel en-tête et le nouveau pied (clés à « nouvelle »)", () => {
+    expect(REFONTE.header).toBe("nouvelle");
+    expect(REFONTE.footer).toBe("nouvelle");
   });
 
   it("le layout ne choisit que par REFONTE ou l'aperçu admin, sans cookie ni en-tête de requête", () => {
     const src = sansCommentaires(lire("src/app/[locale]/layout.tsx"));
     expect(src).toMatch(
-      /const nouvelEntete = \(REFONTE\.header as ChoixRefonte\) === "nouvelle" \|\| apercuRefonte/,
+      /const nouvelEntete =\s*\(REFONTE\.header as ChoixRefonte\) === "nouvelle" \|\| UNE_PAGE_NOUVELLE \|\| apercuRefonte/,
     );
     expect(src).toMatch(
-      /const nouveauPied = \(REFONTE\.footer as ChoixRefonte\) === "nouvelle" \|\| apercuRefonte/,
+      /const nouveauPied =\s*\(REFONTE\.footer as ChoixRefonte\) === "nouvelle" \|\| UNE_PAGE_NOUVELLE \|\| apercuRefonte/,
     );
     expect(src).toMatch(/HeaderV2027\s*\?\s*\(?\s*<HeaderV2027 \/>\s*\)?\s*:\s*\(?\s*<Header \/>/);
     expect(src).toMatch(/FooterV2027\s*\?\s*\(?\s*<FooterV2027 \/>\s*\)?\s*:\s*\(?\s*<Footer \/>/);
@@ -67,7 +67,11 @@ describe("🔴 la feuille de style n'est émise que si v2027 est rendu", () => {
       expect(code, f).not.toMatch(/import\s+["'][^"']+\.css["']/);
     }
     const feuille = lire("src/components/nav/v2027/FeuilleNav2027.tsx");
-    expect(feuille).toContain('precedence="default"');
+    // Écrite dans le HTML (`<style href precedence>`, repli `<link precedence>`) par FeuilleEnLigne.
+    expect(lire("src/components/pages-2027/socle/feuille-en-ligne.tsx")).toContain(
+      'precedence="default"',
+    );
+    expect(feuille).toContain("FeuilleEnLigne");
     expect(feuille).toContain("/refonte/nav-2027.css");
     expect(existsSync("public/refonte/nav-2027.css")).toBe(true);
     expect(existsSync("src/components/nav/v2027/nav-2027.css")).toBe(false);

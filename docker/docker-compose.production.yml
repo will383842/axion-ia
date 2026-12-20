@@ -175,7 +175,8 @@ services:
         condition: service_healthy
     healthcheck:
       # Worker n'a pas d'HTTP — on check que le process node tourne
-      test: ["CMD", "pgrep", "-f", "src/server/queue/worker.ts"]
+      # Motif ancré (`^node `), identique à Dockerfile.worker : la ligne de tini contient aussi le nom du fichier.
+      test: ["CMD", "pgrep", "-f", "^node .*src/server/queue/worker"]
       interval: 30s
       timeout: 5s
       retries: 5

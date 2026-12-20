@@ -30,8 +30,8 @@ export const HAUBOURDIN_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Haubourdin : diagnostic adapté aux TPE artisans, PME logistique, commerçants et professions libérales de l'ouest lillois, bords de Deûle. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
-      en: "Audit IA à Haubourdin : diagnostic adapté aux TPE artisans, PME logistique, commerçants et professions libérales de l'ouest lillois, bords de Deûle. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
+      fr: "Audit IA à Haubourdin : diagnostic adapté aux TPE artisans, PME logistique, commerçants et professions libérales de l'ouest lillois, bords de Deûle. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA à Haubourdin : diagnostic adapté aux TPE artisans, PME logistique, commerçants et professions libérales de l'ouest lillois, bords de Deûle. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site à Haubourdin : formations adaptées TPE/PME logistique et services, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",
@@ -49,11 +49,11 @@ export const HAUBOURDIN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Haubourdin et dans l'ouest lillois ?",
-      a: "Oui, Axion-IA.com intervient à Haubourdin et dans tout l'ouest de la Métropole Européenne de Lille (Loos, Lomme, Santes, Wavrin, Sequedin). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Haubourdin et dans tout l'ouest de la Métropole Européenne de Lille (Loos, Lomme, Santes, Wavrin, Sequedin). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Haubourdin  ?",
-      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les TPE et PME de Haubourdin souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré sous 10 jours.",
+      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les TPE et PME de Haubourdin souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré.",
     },
     {
       q: "Accompagnez-vous les PME logistique à Haubourdin ?",
@@ -65,7 +65,7 @@ export const HAUBOURDIN_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission Axion-IA.com à Haubourdin ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Haubourdin fait partie de la MEL. Sessions sur site ou en visio selon vos préférences.",
+      a: "Nous intervenons partout en France, dans vos locaux. Haubourdin fait partie de la MEL. Sessions sur site ou en visio selon vos préférences.",
     },
   ],
 };

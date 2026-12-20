@@ -49,7 +49,7 @@ export const FEYTIAT_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Feytiat et agglo Limoges sud ?",
-      a: "Oui, Axion-IA.com intervient à Feytiat et toute l'agglomération de Limoges sud (Condat-sur-Vienne, Solignac, Eyjeaux, Le Vigen). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Feytiat et toute l'agglomération de Limoges sud (Condat-sur-Vienne, Solignac, Eyjeaux, Le Vigen). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour une TPE à Feytiat ?",
@@ -65,7 +65,7 @@ export const FEYTIAT_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Feytiat ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Visio également possible.",
+      a: "Nous intervenons partout en France, dans vos locaux. Visio également possible.",
     },
   ],
 };

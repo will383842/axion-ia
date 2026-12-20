@@ -49,7 +49,7 @@ export const JONQUIERES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Jonquières et dans la vallée du Rhône ?",
-      a: "Oui, Axion-IA.com intervient à Jonquières et dans toute la vallée du Rhône (Orange, Courthézon, Châteauneuf-du-Pape, Bédarrides, Sarrians). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Jonquières et dans toute la vallée du Rhône (Orange, Courthézon, Châteauneuf-du-Pape, Bédarrides, Sarrians). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour les domaines viticoles Côtes-du-Rhône de Jonquières ?",
@@ -65,7 +65,7 @@ export const JONQUIERES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Jonquières ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement sur site dans vos locaux professionnels, domaine viticole, exploitation agricole ou commerce.",
+      a: "Nous intervenons partout en France. Déplacement sur site dans vos locaux professionnels, domaine viticole, exploitation agricole ou commerce.",
     },
   ],
 };

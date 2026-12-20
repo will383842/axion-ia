@@ -49,7 +49,7 @@ export const VALSERHONE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Valserhône et pays de Gex sud ?",
-      a: "Oui, Axion-IA.com intervient à Valserhône et tout le sud pays de Gex / haut-Bugey (Nantua, Oyonnax, Seyssel). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Valserhône et tout le sud pays de Gex / haut-Bugey (Nantua, Oyonnax, Seyssel). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME de l'économie frontalière Genève ?",
@@ -65,7 +65,7 @@ export const VALSERHONE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Valserhône ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Tarifs transparents.",
+      a: "Nous intervenons partout en France, dans vos locaux. Tarifs transparents.",
     },
   ],
 };

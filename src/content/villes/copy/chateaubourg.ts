@@ -30,8 +30,8 @@ export const CHATEAUBOURG_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Châteaubourg : diagnostic adapté aux PME agroalimentaires, TPE artisans, entreprises logistiques et services de l'est rennais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
-      en: "Audit IA à Châteaubourg : diagnostic adapté aux PME agroalimentaires, TPE artisans, entreprises logistiques et services de l'est rennais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
+      fr: "Audit IA à Châteaubourg : diagnostic adapté aux PME agroalimentaires, TPE artisans, entreprises logistiques et services de l'est rennais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA à Châteaubourg : diagnostic adapté aux PME agroalimentaires, TPE artisans, entreprises logistiques et services de l'est rennais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site à Châteaubourg : formations adaptées aux PME industrielles et TPE artisans des zones d'activités est rennaises. Ateliers pratiques, équipes autonomes en fin de journée.",
@@ -49,7 +49,7 @@ export const CHATEAUBOURG_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Châteaubourg et dans l'est rennais ?",
-      a: "Oui, Axion-IA.com intervient à Châteaubourg et dans tout l'est de Rennes Métropole (Noyal-sur-Vilaine, Servon-sur-Vilaine, Vitré). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Châteaubourg et dans tout l'est de Rennes Métropole (Noyal-sur-Vilaine, Servon-sur-Vilaine, Vitré). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Tarifs audit IA à Châteaubourg  : quel budget prévoir ?",
@@ -65,7 +65,7 @@ export const CHATEAUBOURG_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention sur site à Châteaubourg ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans vos locaux ou en zone d'activités. Formats demi-journée ou journée complète adaptés aux contraintes de production.",
+      a: "Nous intervenons partout en France. Intervention sur site dans vos locaux ou en zone d'activités. Formats demi-journée ou journée complète adaptés aux contraintes de production.",
     },
   ],
 };

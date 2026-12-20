@@ -336,6 +336,18 @@ export function collapsePriceProseDuplicates(text: string): string {
   );
 }
 
+/**
+ * Le jeton rend déjà « HT » : une phrase qui l'ajoute derrière se lisait
+ * « 1 490 € HT, HT, TVA en sus ». On retire la répétition au rendu, ce qui couvre
+ * aussi les contenus déjà en base.
+ */
+function retirerHtRepete(text: string): string {
+  return text
+    .replace(/(€\s*HT)\s*\(HT\)/g, "$1")
+    .replace(/(€\s*HT\s*\()HT\s*,\s*/g, "$1")
+    .replace(/(€\s*HT)(?:\s*,)?\s+HT(?!\p{L})/gu, "$1");
+}
+
 /** Options de `resolvePriceTokens`. */
 export interface OptionsResolutionPrix {
   /**
@@ -373,7 +385,7 @@ export function resolvePriceTokens(
     }
     return renderEntry(entry, mode, locale, masquer);
   });
-  return recollerSurDevis(resolu, locale);
+  return recollerSurDevis(retirerHtRepete(resolu), locale);
 }
 
 /** Nom d'affichage SSOT d'une entrée registre selon la locale. */

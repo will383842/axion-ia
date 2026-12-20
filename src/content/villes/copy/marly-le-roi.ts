@@ -49,7 +49,7 @@ export const MARLY_LE_ROI_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Marly-le-Roi et ouest parisien ?",
-      a: "Oui, Axion-IA.com intervient à Marly-le-Roi et tout l'ouest parisien (Saint-Germain-en-Laye, Le Pecq, Le Vésinet, Louveciennes, Bougival). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Marly-le-Roi et tout l'ouest parisien (Saint-Germain-en-Laye, Le Pecq, Le Vésinet, Louveciennes, Bougival). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les professions libérales marlychoises ?",

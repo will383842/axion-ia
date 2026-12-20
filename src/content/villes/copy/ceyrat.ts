@@ -65,7 +65,7 @@ export const CEYRAT_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Ceyrat ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Proximité directe Chamalières et Romagnat.",
+      a: "Nous intervenons partout en France, dans vos locaux. Proximité directe Chamalières et Romagnat.",
     },
   ],
 };

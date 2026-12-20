@@ -49,7 +49,7 @@ export const VAUVERT_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Vauvert et en Petite Camargue ?",
-      a: "Oui, Axion-IA.com intervient à Vauvert et dans toute la Petite Camargue (Saint-Gilles, Aimargues, Beauvoisin, Le Grau-du-Roi). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Vauvert et dans toute la Petite Camargue (Saint-Gilles, Aimargues, Beauvoisin, Le Grau-du-Roi). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les viticulteurs Costières de Nîmes ?",

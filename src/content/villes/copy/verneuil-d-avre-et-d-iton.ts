@@ -49,7 +49,7 @@ export const VERNEUIL_D_AVRE_ET_D_ITON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Verneuil d'Avre et d'Iton et dans le sud de l'Eure ?",
-      a: "Oui, Axion-IA.com intervient à Verneuil d'Avre et d'Iton et dans tout le sud de l'Eure (L'Aigle, Breteuil, Rugles, Conches-en-Ouche). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Verneuil d'Avre et d'Iton et dans tout le sud de l'Eure (L'Aigle, Breteuil, Rugles, Conches-en-Ouche). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les exploitants agricoles et éleveurs du Perche ?",
@@ -65,7 +65,7 @@ export const VERNEUIL_D_AVRE_ET_D_ITON_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Verneuil d'Avre et d'Iton ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Verneuil d'Avre et d'Iton, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Verneuil d'Avre et d'Iton, comme partout en France.",
     },
   ],
 };

@@ -15,12 +15,13 @@
  */
 import { unstable_cache } from "next/cache";
 
-import { listMapPoints, listPublishedMembers } from "./collaborateurs";
+import { listMapPoints, listPublishedMembers, lireNouveauxArrivants } from "./collaborateurs";
 import { listPointsProvisoires } from "./provisoire-lecture";
 import { provisoiresDuDepartement, type ProvisoireDuDepartement } from "./provisoires-departement";
 import { filtrerFichesCarte, type FiltreCarte } from "./carte-filtre";
 import { construireHubEquipe, fichesCarteDepuisPoints, membresIndexablesEquipe } from "./hub";
 import type { FichePublique } from "./types";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 
 import { ETIQUETTE_CARTE_COLLABORATEURS } from "./carte-etiquette";
 
@@ -33,6 +34,19 @@ export interface CarteCollaborateurs {
   fiches: FichePublique[];
 }
 
+/** Pose `nouvelArrivant: true` sur les fiches contresignées depuis moins de 60 jours ; les autres sont inchangées. */
+async function avecNouveauxArrivants(fiches: FichePublique[]): Promise<FichePublique[]> {
+  // Interrupteur `equipe.nouvel_arrivant` éteint (ou illisible) : aucune mention, aucune lecture.
+  if (!(await interrupteurEquipeActif(CLES_EQUIPE.nouvelArrivant).catch(() => false)))
+    return fiches;
+  // Une lecture en échec ne fait jamais tomber la carte : sans la mention, la carte reste juste.
+  const recents = await lireNouveauxArrivants(fiches.map((f) => f.slug)).catch(
+    () => new Set<string>(),
+  );
+  if (recents.size === 0) return fiches;
+  return fiches.map((f) => (recents.has(f.slug) ? { ...f, nouvelArrivant: true } : f));
+}
+
 async function lireToutesLesFiches(): Promise<FichePublique[]> {
   const [membres, points, provisoires] = await Promise.all([
     listPublishedMembers(),
@@ -42,10 +56,13 @@ async function lireToutesLesFiches(): Promise<FichePublique[]> {
     listPointsProvisoires(),
   ]);
   const dejaPresents = new Set(points.map((p) => p.slug));
-  return construireHubEquipe(membres, [
-    ...points,
-    ...provisoires.filter((p) => !dejaPresents.has(p.slug)),
-  ]).fichesCarte;
+  const logoPhoto = await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto).catch(() => false);
+  const fiches = construireHubEquipe(
+    membres,
+    [...points, ...provisoires.filter((p) => !dejaPresents.has(p.slug))],
+    logoPhoto,
+  ).fichesCarte;
+  return avecNouveauxArrivants(fiches);
 }
 
 async function lireFichesEnCache(): Promise<FichePublique[]> {
@@ -122,9 +139,13 @@ async function lireEquipeAccueilBrute(): Promise<FichePublique[]> {
   const [membres, points] = await Promise.all([listPublishedMembers(), listMapPoints()]);
   const indexables = membresIndexablesEquipe(membres);
   const slugs = new Set(indexables.map((m) => m.slug));
-  return fichesCarteDepuisPoints(
-    points.filter((p) => slugs.has(p.slug)),
-    indexables,
+  const logoPhoto = await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto).catch(() => false);
+  return avecNouveauxArrivants(
+    fichesCarteDepuisPoints(
+      points.filter((p) => slugs.has(p.slug)),
+      indexables,
+      logoPhoto,
+    ),
   );
 }
 

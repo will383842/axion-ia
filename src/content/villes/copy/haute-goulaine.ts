@@ -49,7 +49,7 @@ export const HAUTE_GOULAINE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Haute-Goulaine et est nantais ?",
-      a: "Oui, Axion-IA.com intervient à Haute-Goulaine et tout l'est nantais (Vertou, Basse-Goulaine, Le Loroux-Bottereau, Vallet). Nous intervenons partout en France, sur place ou à distance. Couverture complète vignoble nantais.",
+      a: "Oui, Axion-IA.com intervient à Haute-Goulaine et tout l'est nantais (Vertou, Basse-Goulaine, Le Loroux-Bottereau, Vallet). Nous intervenons partout en France, dans vos locaux. Couverture complète vignoble nantais.",
     },
     {
       q: "Accompagnez-vous les domaines viticoles du Muscadet ?",
@@ -65,7 +65,7 @@ export const HAUTE_GOULAINE_COPY: VilleCopy = {
     },
     {
       q: "Intervenez-vous dans les domaines viticoles sur site ?",
-      a: "Oui, Axion IA intervient partout en France, sur site ou à distance, y compris directement dans votre domaine, chai, bureau ou commerce à Haute-Goulaine. Formats demi-journée ou journée complète.",
+      a: "Oui, Axion IA intervient partout en France, dans vos locaux, y compris directement dans votre domaine, chai, bureau ou commerce à Haute-Goulaine. Formats demi-journée ou journée complète.",
     },
   ],
 };

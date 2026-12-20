@@ -49,7 +49,7 @@ export const PLONEOUR_LANVERN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Plonéour-Lanvern et Pays Bigouden ?",
-      a: "Oui, Axion-IA.com intervient à Plonéour-Lanvern et tout le Pays Bigouden Sud (Pont-l'Abbé, Penmarch, Loctudy, Tréffiagat, Guilvinec). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Plonéour-Lanvern et tout le Pays Bigouden Sud (Pont-l'Abbé, Penmarch, Loctudy, Tréffiagat, Guilvinec). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les maraîchers et agriculteurs bigoudens ?",
@@ -65,7 +65,7 @@ export const PLONEOUR_LANVERN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Plonéour-Lanvern ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Plonéour-Lanvern, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Plonéour-Lanvern, comme partout en France.",
     },
   ],
 };

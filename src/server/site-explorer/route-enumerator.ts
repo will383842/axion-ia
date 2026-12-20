@@ -23,7 +23,11 @@ import { membresIndexablesEquipe } from "@/lib/equipe/hub";
 import { SLUG_DIRIGEANT_PRINCIPAL } from "@/lib/equipe/regles";
 import { videosSiteActives } from "@/server/videos/config";
 
-import { VILLES, getIndexableVilles } from "@/content/villes";
+import { getIndexableVillesCore } from "@/content/villes/core";
+import {
+  VILLES_SERVICES_AVEC_COPY,
+  type ServiceVilleAvecCopy,
+} from "@/generated/villes-services-avec-copy";
 import { REGIONS } from "@/content/regions";
 import {
   getIndexableBlogPosts,
@@ -349,35 +353,41 @@ async function enumKnowledge(): Promise<EnumeratedRoute[]> {
 
 // ─────────────────────────── Villes (hub + 5 verticales) ───────────────────────────
 
-const SERVICE_VILLE_PATHS = [
+// `service` : clé de la table générée `VILLES_SERVICES_AVEC_COPY` (même condition que
+// l'ancien `!!ville.copy?.services?.<service>`, sans charger les textes des villes).
+const SERVICE_VILLE_PATHS: ReadonlyArray<{
+  key: string;
+  segment: string;
+  service: ServiceVilleAvecCopy;
+}> = [
   {
     key: "audit",
     segment: "audit",
-    hasCopy: (v: (typeof VILLES)[number]) => !!v.copy?.services?.audit,
+    service: "audit",
   },
   {
     key: "interventions",
     segment: "interventions",
-    hasCopy: (v: (typeof VILLES)[number]) => !!v.copy?.services?.interventions,
+    service: "interventions",
   },
   {
     key: "implementation",
     segment: "implementation",
-    hasCopy: (v: (typeof VILLES)[number]) => !!v.copy?.services?.implementation,
+    service: "implementation",
   },
   {
     key: "un-a-un",
     segment: "un-a-un",
-    hasCopy: (v: (typeof VILLES)[number]) => !!v.copy?.services?.unAUn,
+    service: "unAUn",
   },
   {
     key: "sites-web-augmentes",
     segment: "sites-web-augmentes",
-    hasCopy: (v: (typeof VILLES)[number]) => !!v.copy?.services?.sitesWeb,
+    service: "sitesWeb",
   },
-] as const;
+];
 
-function enumVilles(): EnumeratedRoute[] {
+export function enumVilles(): EnumeratedRoute[] {
   const out: EnumeratedRoute[] = [];
   // Pages région `/fr/implantations/<region>` (métropole) — l'indexabilité
   // (Corse noindex, etc.) est décidée par computeIndexability.
@@ -394,7 +404,8 @@ function enumVilles(): EnumeratedRoute[] {
   }
   // Hub ville `/fr/implantations/<region>/<slug>` — toutes les villes AVEC copy
   // (indexables à terme ; le drip décide si index|noindex aujourd'hui).
-  for (const ville of getIndexableVilles()) {
+  for (const ville of getIndexableVillesCore()) {
+    const services = VILLES_SERVICES_AVEC_COPY[ville.slug] ?? [];
     out.push({
       pathPattern: `/fr/implantations/[region]/[ville]`,
       pathRendered: `/fr/implantations/${ville.region}/${ville.slug}`,
@@ -408,7 +419,7 @@ function enumVilles(): EnumeratedRoute[] {
     // Pages ville×service — uniquement si copy.services.<verticale> présent
     // (sinon stub anti-doorway permanent, non catalogué = bruit).
     for (const svc of SERVICE_VILLE_PATHS) {
-      if (!svc.hasCopy(ville)) continue;
+      if (!services.includes(svc.service)) continue;
       out.push({
         pathPattern: `/fr/${svc.segment}/par-ville/[ville]`,
         pathRendered: `/fr/${svc.segment}/par-ville/${ville.slug}`,

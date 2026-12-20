@@ -25,7 +25,11 @@ const ZONE_EN = "across France; in French or English";
 /** Le jeton que les textes portent à la place du prix de la journée. */
 export const JETON_PRIX = "{{PRIX}}";
 
-/** Délai de remise du rapport, valeur par défaut de l'art. 47.1 (c) des CGV, décision du 25/11/2026. */
+/**
+ * Délai de remise du rapport, valeur par défaut de l'art. 47.1 (c) des CGV, décision du 25/11/2026.
+ * ⛔ Usage interne seulement (CGV, devis, console) : AUCUN texte public ne l'annonce (décision du
+ * dirigeant du 20/12/2026, contre-vendeur). `tests/unit/seo/aucun-delai-rapport-public.spec.ts` le garde.
+ */
 export const DELAI_RAPPORT_JOURS_OUVRES = 10;
 
 /** Délai, après la remise du rapport, pour demander le remboursement par écrit (CGV art. 47.10 f). */
@@ -74,8 +78,8 @@ export const GARANTIE_PHRASE = REGLE_REMBOURSEMENT.phrase;
 /** La condition du remboursement (alias de `REGLE_REMBOURSEMENT.condition`). */
 export const CONDITION_GARANTIE = REGLE_REMBOURSEMENT.condition;
 
-/** Le rapport, remis sous le délai de l'art. 47.1 (c) des CGV. */
-export const RAPPORT_COMPLET = `Sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés après la journée, vous recevez votre rapport complet : vos gains chiffrés, les tâches à automatiser classées par rentabilité, et votre plan d’action sur 90 jours.`;
+/** Le rapport, sans délai annoncé (le délai reste aux CGV, art. 47.1 c ; décision du dirigeant du 20/12/2026). */
+export const RAPPORT_COMPLET = `Vous recevez ensuite votre rapport complet : vos gains chiffrés, les tâches à automatiser classées par rentabilité, et votre plan d’action sur 90 jours.`;
 
 /** Le rapport puis la règle de remboursement, mot pour mot. */
 export const GARANTIE = `${RAPPORT_COMPLET} ${GARANTIE_PHRASE}`;
@@ -114,7 +118,7 @@ export const NUMERO_DECLARATION_ACTIVITE = "84381100438";
 export const MENTION_DECLARATION_OF = `Enregistré sous le numéro ${NUMERO_DECLARATION_ACTIVITE}. Cet enregistrement ne vaut pas agrément de l’État.`;
 
 /** Le bloc « En bref » de l'accueil (le prix est un jeton). */
-export const EN_BREF_ACCUEIL = `Axion-IA.com, partenaire IA des ${CIBLE_PUBLIQUE} fondé par Williams Jullin, intervient ${ZONE_LANGUES_JOURNEE_IA}. Sa Journée IA se déroule dans les locaux de l’entreprise pour {{PRIX}}. Le matin, l’audit cartographie l’entreprise et repère ses plus gros gains, classés par priorité. L’après-midi, les équipes sont formées sur leurs propres tâches, avec une attestation par participant. Le rapport, remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, chiffre ces gains en heures et en euros. Premier pas possible : un échange gratuit et sans engagement, en visio ou par téléphone.`;
+export const EN_BREF_ACCUEIL = `Axion-IA.com, partenaire IA des ${CIBLE_PUBLIQUE} fondé par Williams Jullin, intervient ${ZONE_LANGUES_JOURNEE_IA}. Sa Journée IA se déroule dans les locaux de l’entreprise pour {{PRIX}}. Le matin, l’audit cartographie l’entreprise et repère ses plus gros gains, classés par priorité. L’après-midi, les équipes sont formées sur leurs propres tâches, avec une attestation par participant. Le rapport chiffre ces gains en heures et en euros. Premier pas possible : un échange gratuit et sans engagement, en visio ou par téléphone.`;
 
 /**
  * La présentation officielle d'Axion-IA.com (décision du dirigeant, 20/11/2026). SOURCE UNIQUE :
@@ -128,13 +132,13 @@ export const EN_BREF_ACCUEIL = `Axion-IA.com, partenaire IA des ${CIBLE_PUBLIQUE
  * un résultat ; la Journée IA, offre phare. Aucun montant : le prix reste porté par le seul
  * nœud Service de la Journée IA (`JOURNEE_IA_TIER`).
  */
-export const DESCRIPTION_ENTITE_FR = `Axion-IA.com est une entreprise française qui aide les ${CIBLE_PUBLIQUE} à passer à l’IA en sachant où elle leur rapporte, plutôt que d’acheter des outils au hasard. Elle intervient ${ZONE_LANGUES_JOURNEE_IA}. Elle audite, forme selon l’entreprise et son secteur, et met en place des solutions sur mesure : implémentation, intégration, automatisation. Chaque prestation peut être prise seule ou s’inscrire dans un plan d’ensemble. Le but : moins de tâches répétitives, plus de temps, de productivité, de rentabilité et de chiffre d’affaires. Offre phare, pour savoir par où commencer : la Journée IA, avec un audit le matin et, l’après-midi, une formation des équipes qui s’inscrit dans l’article 4 du règlement européen sur l’IA, avec une attestation par participant.`;
+export const DESCRIPTION_ENTITE_FR = `Axion-IA.com est une entreprise française qui aide les ${CIBLE_PUBLIQUE} à passer à l’IA en sachant où elle leur rapporte, plutôt que d’acheter des outils au hasard. Elle intervient ${ZONE_LANGUES_JOURNEE_IA}. Elle audite, forme selon l’entreprise et son secteur, et met en place des solutions sur mesure : implémentation, intégration, automatisation. Chaque prestation peut être prise seule ou s’inscrire dans un plan d’ensemble. Le but : moins de tâches répétitives, plus de temps, de productivité et de rentabilité. Offre phare, pour savoir par où commencer : la Journée IA, avec un audit le matin et, l’après-midi, une formation des équipes qui s’inscrit dans l’article 4 du règlement européen sur l’IA, avec une attestation par participant.`;
 
 /**
  * Pendant anglais de `DESCRIPTION_ENTITE_FR`, pour le même nœud `#organization`
  * (layout `seo.ts` et graphe de la banque d'images) : traduction fidèle, rien d'ajouté.
  */
-export const DESCRIPTION_ENTITE_EN = `Axion-IA.com is a French company that helps ${CIBLE_PUBLIC_EN} adopt AI knowing where it pays off for them, rather than buying tools at random. ${ZONE_EN}, it audits, trains according to the company and its sector, and puts tailor-made solutions in place: implementation, integration, automation. Each service can be taken on its own or be part of an overall plan. The aim: fewer repetitive tasks, more time, productivity, profitability and revenue. Flagship offer, to know where to start: La Journée IA, with an audit in the morning and, in the afternoon, team training that falls within Article 4 of the European AI regulation, with an attestation for each participant.`;
+export const DESCRIPTION_ENTITE_EN = `Axion-IA.com is a French company that helps ${CIBLE_PUBLIC_EN} adopt AI knowing where it pays off for them, rather than buying tools at random. ${ZONE_EN}, it audits, trains according to the company and its sector, and puts tailor-made solutions in place: implementation, integration, automation. Each service can be taken on its own or be part of an overall plan. The aim: fewer repetitive tasks, more time, productivity and profitability. Flagship offer, to know where to start: La Journée IA, with an audit in the morning and, in the afternoon, team training that falls within Article 4 of the European AI regulation, with an attestation for each participant.`;
 
 /** Version courte de la présentation, pour le nœud `WebSite` et les usages limités en longueur. */
 export const DESCRIPTION_SITE_FR = `Axion-IA.com aide les ${CIBLE_PUBLIQUE} à passer à l’IA en sachant où elle leur rapporte : audit, formation, implémentation, intégration, automatisation, ${ZONE_LANGUES_JOURNEE_IA}. Offre phare : la Journée IA.`;
@@ -145,8 +149,8 @@ export const DESCRIPTION_SITE_EN = `Axion-IA.com helps ${CIBLE_PUBLIC_EN} adopt 
 /** Les trois paragraphes du « En bref » de la landing (le prix est un jeton). */
 export const EN_BREF_JOURNEE_IA_PARAGRAPHES = [
   `La Journée IA est une journée d’audit et de formation à l’IA, menée par Axion-IA.com dans les locaux d’une entreprise, d’une association ou d’une collectivité, ${ZONE_LANGUES_JOURNEE_IA}.`,
-  "Le matin, l’audit cartographie l’entreprise, fait le point avec le dirigeant sur ses priorités et repère ses plus gros gains, classés par priorité. L’après-midi, les équipes sont formées 4 heures sur leurs propres tâches, avec une attestation par participant.",
-  `Gains chiffrés en heures et en euros dans le rapport, remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés. Prix\u202f: {{PRIX}}, remboursement écrit sous condition.`,
+  "Le matin, l’audit cartographie l’entreprise, fait le point avec le dirigeant sur ses priorités et repère ses plus gros gains, classés par priorité. L’après-midi, les équipes sont formées sur leurs propres tâches, avec une attestation par participant.",
+  `Gains chiffrés en heures et en euros dans le rapport. Prix\u202f: {{PRIX}}, remboursement écrit sous condition.`,
 ] as const;
 
 /**
@@ -181,7 +185,7 @@ export function lienDiagnostic(depuis: string): string {
 export const EN_BREF_JOURNEE_IA = EN_BREF_JOURNEE_IA_PARAGRAPHES.join(" ");
 
 /** La description du nœud JSON-LD « Service » de la Journée IA (le prix est un jeton). */
-export const DESCRIPTION_SERVICE_JOURNEE_IA = `Audit IA et formation des équipes en une seule journée, dans une entreprise, une association ou une collectivité, ${ZONE_LANGUES_JOURNEE_IA}\u202f: le matin, 2 à 4\u00a0h d’audit qui cartographie l’entreprise service par service, fait le point avec le dirigeant sur ses priorités et retient les 3 à 5 tâches au meilleur retour sur investissement\u202f; l’après-midi, 4\u00a0h de formation des équipes sur leurs propres tâches, qui s’inscrit dans l’article 4 du règlement européen sur l’IA, avec une attestation de formation par participant\u202f; rapport détaillé, gains chiffrés en heures et en euros et plan d’action sur 90 jours remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés. {{PRIX}}, prix unique.`;
+export const DESCRIPTION_SERVICE_JOURNEE_IA = `Audit IA et formation des équipes en une seule journée, dans une entreprise, une association ou une collectivité, ${ZONE_LANGUES_JOURNEE_IA}\u202f: le matin, un audit qui cartographie l’entreprise service par service, fait le point avec le dirigeant sur ses priorités et retient les 3 à 5 tâches au meilleur retour sur investissement\u202f; l’après-midi, la formation des équipes sur leurs propres tâches, qui s’inscrit dans l’article 4 du règlement européen sur l’IA, avec une attestation de formation par participant\u202f; rapport détaillé, gains chiffrés en heures et en euros et plan d’action sur 90 jours remis ensuite. {{PRIX}}.`;
 
 /**
  * L'exemple chiffré montré sur la landing et l'accueil. Le gain est calculé :

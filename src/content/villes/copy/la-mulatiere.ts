@@ -49,7 +49,7 @@ export const LA_MULATIERE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à La Mulatière et sud lyonnais ?",
-      a: "Oui, Axion-IA.com intervient à La Mulatière et tout le sud lyonnais (Oullins limitrophe, Sainte-Foy-lès-Lyon, Pierre-Bénite). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à La Mulatière et tout le sud lyonnais (Oullins limitrophe, Sainte-Foy-lès-Lyon, Pierre-Bénite). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les professions libérales mulatins ?",
@@ -65,7 +65,7 @@ export const LA_MULATIERE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à La Mulatière ?",
-      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
+      a: "Nous intervenons partout en France, dans vos locaux. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

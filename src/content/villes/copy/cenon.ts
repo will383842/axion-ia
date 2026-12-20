@@ -31,8 +31,8 @@ export const CENON_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Cenon : diagnostic 360° des processus métiers TPE/PME rive droite (devis, factures, relances, fiches produits, planning). Audit sur place dès {{price:audit-flash|flat}}, livrable opérationnel sous 5 jours.",
-      en: "Audit IA à Cenon : diagnostic 360° des processus métiers TPE/PME rive droite (devis, factures, relances, fiches produits, planning). Audit sur place dès {{price:audit-flash|flat}}, livrable opérationnel sous 5 jours.",
+      fr: "Audit IA à Cenon : diagnostic 360° des processus métiers TPE/PME rive droite (devis, factures, relances, fiches produits, planning). Audit sur place dès {{price:audit-flash|flat}}.",
+      en: "Audit IA à Cenon : diagnostic 360° des processus métiers TPE/PME rive droite (devis, factures, relances, fiches produits, planning). Audit sur place dès {{price:audit-flash|flat}}.",
     },
     interventions: {
       fr: "Intervention IA sur site à Cenon : automatisation administrative, relances clients, génération de devis, traitement documents pour TPE commerce, artisans BTP et services. Formation 4 h dès {{price:intervention-4h|flat}}.",
@@ -227,7 +227,7 @@ export const CENON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Cenon et sur la rive droite de Bordeaux Métropole ?",
-      a: "Oui, nous intervenons à Cenon et dans les communes voisines de Bordeaux Métropole : Lormont, Floirac, Artigues-près-Bordeaux et Bordeaux centre. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, nous intervenons à Cenon et dans les communes voisines de Bordeaux Métropole : Lormont, Floirac, Artigues-près-Bordeaux et Bordeaux centre. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels sont vos tarifs pour une intervention IA à Cenon ?",

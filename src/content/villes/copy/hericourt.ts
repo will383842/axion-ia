@@ -49,7 +49,7 @@ export const HERICOURT_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Héricourt et dans l'aire urbaine Montbéliard ?",
-      a: "Oui, Axion-IA.com intervient à Héricourt et sur toute l'aire urbaine Montbéliard (Montbéliard, Audincourt, Valentigney, Belfort). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Héricourt et sur toute l'aire urbaine Montbéliard (Montbéliard, Audincourt, Valentigney, Belfort). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA proposez-vous aux sous-traitants automobile d'Héricourt ?",
@@ -57,7 +57,7 @@ export const HERICOURT_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Héricourt  ?",
-      a: "L'Audit sur place commence à {{price:audit-flash|flat}}, adapté aux TPE et PME industrielles. Diagnostic complet des opportunités IA avec ROI chiffré, livrable sous 5 jours. Tarifs publics consultables sur notre site.",
+      a: "L'Audit sur place commence à {{price:audit-flash|flat}}, adapté aux TPE et PME industrielles. Diagnostic complet des opportunités IA avec ROI chiffré. Tarifs publics consultables sur notre site.",
     },
     {
       q: "Travaillez-vous avec les TPE artisans et commerçants d'Héricourt ?",

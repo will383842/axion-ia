@@ -49,7 +49,7 @@ export const MIOS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Mios et sud Bassin d'Arcachon ?",
-      a: "Oui, Axion-IA.com intervient à Mios et dans tout le sud Bassin d'Arcachon (Biganos, Le Teich, Salles, Belin-Béliet). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Mios et dans tout le sud Bassin d'Arcachon (Biganos, Le Teich, Salles, Belin-Béliet). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Tarifs audit IA à Mios  : quel budget prévoir ?",

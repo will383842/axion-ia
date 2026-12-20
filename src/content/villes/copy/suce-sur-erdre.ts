@@ -61,7 +61,7 @@ export const SUCE_SUR_ERDRE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Sucé-sur-Erdre ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Sucé-sur-Erdre, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Sucé-sur-Erdre, comme partout en France.",
     },
     {
       q: "L'audit sur place est-il adapté aux petites structures ?",
