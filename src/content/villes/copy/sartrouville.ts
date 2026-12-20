@@ -31,8 +31,8 @@ export const SARTROUVILLE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Sartrouville : diagnostic pour TPE commerçants, PME services et BTP, professions libérales et acteurs logistique de la Boucle de Seine. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, livré sous 5 jours ouvrés.",
-      en: "Audit IA à Sartrouville : diagnostic pour TPE commerçants, PME services et BTP, professions libérales et acteurs logistique de la Boucle de Seine. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, livré sous 5 jours ouvrés.",
+      fr: "Audit IA à Sartrouville : diagnostic pour TPE commerçants, PME services et BTP, professions libérales et acteurs logistique de la Boucle de Seine. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA à Sartrouville : diagnostic pour TPE commerçants, PME services et BTP, professions libérales et acteurs logistique de la Boucle de Seine. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site à Sartrouville : ateliers adaptés aux commerces centre-ville, artisans BTP, PME services et cabinets libéraux. Vos équipes repartent autonomes sur outils IA métier.",
@@ -235,7 +235,7 @@ export const SARTROUVILLE_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour un audit IA à Sartrouville ?",
-      a: "L'Audit sur place est livré sous 5 jours ouvrés après validation de la demande. Les interventions sur site sont planifiables sous 2 à 3 semaines selon nos disponibilités.",
+      a: "L'Audit sur place est livré après validation de la demande. Les interventions sur site sont planifiables sous 2 à 3 semaines selon nos disponibilités.",
     },
     {
       q: "Accompagnez-vous les artisans BTP et commerçants de Sartrouville ?",

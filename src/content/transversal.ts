@@ -15,7 +15,6 @@ import {
 import { slugify } from "@/lib/slug";
 import { FOUNDER } from "@/lib/brand";
 import { DELAI_ACCES_FAIT, DELAI_ACCES_PHRASE } from "@/content/formations/delai-acces";
-import { DELAI_RAPPORT_JOURS_OUVRES } from "@/content/journee-ia-commun";
 
 // Helpers locaux pour dériver les phrases FAQ multilingues à partir du SSOT
 // pricing. Aucun prix hardcodé : si Will modifie un tier, ces phrases se
@@ -1409,7 +1408,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     related: ["pme-ia", "roi-mesurer", "ia-remplace-salaries"],
     fr: {
       question: "Combien d'heures par semaine l'IA peut-elle libérer dans une PME ?",
-      answer: `Cela dépend du poste : on ne peut pas l'annoncer sans regarder votre entreprise. C'est pourquoi la Journée IA se passe dans vos locaux : nous voyons comment vous travaillez, puis le rapport, remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, chiffre vos gains en heures et en euros.\n\nPlus un poste comporte d'écrit et de recherche d'informations, plus il y a de temps à récupérer. Un commercial sur les propositions et les devis ; les RH sur les offres d'emploi et les comptes-rendus ; la comptabilité sur les rapports et les relances ; la direction sur les synthèses et les analyses.\n\nCe gain n'est pas automatique : il vient de la prise en main sur des cas réels, pas de l'abonnement à un outil. C'est la raison pour laquelle les journées se déroulent sur vos propres dossiers.`,
+      answer: `Cela dépend du poste : on ne peut pas l'annoncer sans regarder votre entreprise. C'est pourquoi la Journée IA se passe dans vos locaux : nous voyons comment vous travaillez, puis un rapport chiffre vos gains en heures et en euros.\n\nPlus un poste comporte d'écrit et de recherche d'informations, plus il y a de temps à récupérer. Un commercial sur les propositions et les devis ; les RH sur les offres d'emploi et les comptes-rendus ; la comptabilité sur les rapports et les relances ; la direction sur les synthèses et les analyses.\n\nCe gain n'est pas automatique : il vient de la prise en main sur des cas réels, pas de l'abonnement à un outil. C'est la raison pour laquelle les journées se déroulent sur vos propres dossiers.`,
       keyPoints: [
         "Le gain dépend du poste, pas d'une moyenne",
         "Il est chiffré en heures et en euros dans le rapport de la Journée IA",
@@ -1437,7 +1436,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     },
     en: {
       question: "How many hours per week can AI free up in an SME?",
-      answer: `It depends on the role. The AI Day looks at how your company actually works, then a report delivered within ${DELAI_RAPPORT_JOURS_OUVRES} working days puts a number on your gains, in hours and in euros. Gains vary by role: sales (proposals, quotes), HR (job ads, meeting notes), accounting (reports, reminders) and management (summaries, analyses).`,
+      answer: `It depends on the role. The AI Day looks at how your company actually works, then a report puts a number on your gains, in hours and in euros. Gains vary by role: sales (proposals, quotes), HR (job ads, meeting notes), accounting (reports, reminders) and management (summaries, analyses).`,
     },
   },
   {
@@ -2067,7 +2066,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "How long does an AI audit take?",
       answer:
-        "An Axion-IA.com audit usually runs from a few hours to a few days depending on company size. The on-site or remote phase (process mapping, use-case identification, ROI estimation) often lasts half a day to a day; the report and roadmap are delivered shortly after, within a few business days.",
+        "An Axion-IA.com audit usually runs from a few hours to a few days depending on company size. The on-site or remote phase (process mapping, use-case identification, ROI estimation) often lasts half a day to a day; the report and roadmap follow.",
     },
   },
   {

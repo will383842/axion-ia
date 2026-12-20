@@ -23,7 +23,6 @@ import { SpriteAccueil } from "./visuels/Sprite";
 
 const PRIX = resoudre("{{PRIX}}");
 const SEUIL = resoudre("{{SEUIL}}");
-const DELAI = resoudre("{{DELAI}}");
 const CHEMIN_APPEL_FR = `/fr${CHEMIN_APPEL}`;
 const DATE_LONGUE = new Intl.DateTimeFormat("fr-FR", {
   day: "numeric",
@@ -363,7 +362,7 @@ export async function CorpsAccueil2027() {
                 />
               </div>
               <h3>Vos priorités</h3>
-              <p>Le rapport chiffré suit sous {DELAI}&nbsp;jours ouvrés.</p>
+              <p>Un rapport chiffré, en heures et en euros.</p>
             </article>
           </div>
           <div className="remb-b rembourse">

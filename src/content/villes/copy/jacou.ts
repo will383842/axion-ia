@@ -31,8 +31,8 @@ export const JACOU_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Jacou : diagnostic pour TPE (cabinets libéraux, commerces tram T2, artisans) et PME services du nord-est Montpellier. Audit sur place {{price:audit-flash|flat}}, livrables ROI chiffré sous 7 jours.",
-      en: "Audit IA à Jacou : diagnostic pour TPE (cabinets libéraux, commerces tram T2, artisans) et PME services du nord-est Montpellier. Audit sur place {{price:audit-flash|flat}}, livrables ROI chiffré sous 7 jours.",
+      fr: "Audit IA à Jacou : diagnostic pour TPE (cabinets libéraux, commerces tram T2, artisans) et PME services du nord-est Montpellier. Audit sur place {{price:audit-flash|flat}}, livrables ROI chiffré.",
+      en: "Audit IA à Jacou : diagnostic pour TPE (cabinets libéraux, commerces tram T2, artisans) et PME services du nord-est Montpellier. Audit sur place {{price:audit-flash|flat}}, livrables ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site à Jacou : ateliers adaptés TPE/PME (cabinet libéral, commerce, artisan BTP). Vos équipes repartent autonomes. Formation 4 h dès {{price:intervention-4h|flat}}.",

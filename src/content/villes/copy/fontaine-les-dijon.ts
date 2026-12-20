@@ -53,7 +53,7 @@ export const FONTAINE_LES_DIJON_COPY: VilleCopy = {
     },
     {
       q: "Combien coûte un audit IA à Fontaine-lès-Dijon  ?",
-      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Adapté aux TPE et professions libérales fontainoises, il inclut un diagnostic complet, une cartographie des cas d'usage IA et un ROI chiffré sous 5 jours.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Adapté aux TPE et professions libérales fontainoises, il inclut un diagnostic complet, une cartographie des cas d'usage IA et un ROI chiffré.",
     },
     {
       q: "Accompagnez-vous les cabinets médicaux à Fontaine-lès-Dijon ?",

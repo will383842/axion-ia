@@ -31,8 +31,8 @@ export const TALENCE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Talence : diagnostic pour TPE services, professions libérales, cabinets et PME du premier anneau bordelais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, livré sous 5 jours ouvrés.",
-      en: "Audit IA à Talence : diagnostic pour TPE services, professions libérales, cabinets et PME du premier anneau bordelais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, livré sous 5 jours ouvrés.",
+      fr: "Audit IA à Talence : diagnostic pour TPE services, professions libérales, cabinets et PME du premier anneau bordelais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA à Talence : diagnostic pour TPE services, professions libérales, cabinets et PME du premier anneau bordelais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site à Talence : ateliers TPE/PME locales (cabinets libéraux, services aux entreprises, artisans). Formation équipes sur cas métier concrets, vos équipes repartent autonomes.",

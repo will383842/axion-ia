@@ -32,8 +32,8 @@ export const PAU_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Pau : diagnostic pour TPE (cabinets libéraux, artisans, commerces béarnais), PME services et ETI sous-traitantes aéronautique/énergie. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 7 jours.",
-      en: "Audit IA à Pau : diagnostic pour TPE (cabinets libéraux, artisans, commerces béarnais), PME services et ETI sous-traitantes aéronautique/énergie. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 7 jours.",
+      fr: "Audit IA à Pau : diagnostic pour TPE (cabinets libéraux, artisans, commerces béarnais), PME services et ETI sous-traitantes aéronautique/énergie. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA à Pau : diagnostic pour TPE (cabinets libéraux, artisans, commerces béarnais), PME services et ETI sous-traitantes aéronautique/énergie. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site à Pau : ateliers adaptés TPE/PME (cabinet, commerce, artisan) ou équipes ingénierie aéronautique. Vos équipes repartent autonomes. Formation 4 h dès {{price:intervention-4h|flat}}.",

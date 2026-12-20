@@ -17,7 +17,6 @@
 import {
   CIBLE_PUBLIQUE,
   CONDITION_GARANTIE,
-  DELAI_RAPPORT_JOURS_OUVRES,
   EXEMPLE_TYPE,
   EN_BREF_ACCUEIL,
   GARANTIE_PHRASE,
@@ -58,7 +57,7 @@ export const CONTENU = {
     titrePartie1: "On vous parle d’IA partout. Vous ne savez plus par où commencer.",
     titreEm: "Nous, si.",
     titrePartie2: "",
-    sousTitre: `Commencez par la Journée IA, chez vous, partout en France. Le matin, nos collaborateurs regardent comment votre entreprise tourne vraiment et repèrent vos plus gros gains ; l’après-midi, ils forment vos équipes sur leurs vrais dossiers. Le rapport, sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, chiffre vos gains en heures et en euros.`,
+    sousTitre: `Commencez par la Journée IA, chez vous, partout en France. Le matin, nos collaborateurs regardent comment votre entreprise tourne vraiment et repèrent vos plus gros gains ; l’après-midi, ils forment vos équipes sur leurs vrais dossiers. Vous recevez ensuite un rapport chiffré, en heures et en euros.`,
     lienJournee: "Découvrir la Journée IA · {{PRIX}}",
     reassurance: MICRO_TEXTE_RDV,
   },
@@ -86,7 +85,7 @@ export const CONTENU = {
         },
         {
           repere: "Le rapport détaillé · vos priorités",
-          texte: `Vos priorités sont écrites dans le rapport détaillé, remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, avec le plan d’action sur 90 jours.`,
+          texte: `Vos priorités sont écrites dans le rapport détaillé, avec le plan d’action sur 90 jours.`,
         },
       ],
       lignes: [

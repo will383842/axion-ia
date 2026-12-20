@@ -228,7 +228,7 @@ export const LE_CREUSOT_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une intervention au Creusot ?",
-      a: "Audit sur place livré sous 5 jours ouvrés. Interventions sur site planifiées sous 2 à 3 semaines. Implémentations industrielles (maintenance prédictive, vision) sur 6 à 12 semaines selon complexité et contraintes qualité nucléaire/ferroviaire.",
+      a: "Audit sur place livré. Interventions sur site planifiées sous 2 à 3 semaines. Implémentations industrielles (maintenance prédictive, vision) sur 6 à 12 semaines selon complexité et contraintes qualité nucléaire/ferroviaire.",
     },
     {
       q: "Comment Axion-IA.com assure-t-il la conformité RGPD au Creusot ?",

@@ -31,8 +31,8 @@ export const AUBERVILLIERS_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Aubervilliers : diagnostic pour TPE commerçants et grossistes, PME logistique, BTP et tertiaire de la Plaine Saint-Denis. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, livré sous 5 jours ouvrés.",
-      en: "Audit IA à Aubervilliers : diagnostic pour TPE commerçants et grossistes, PME logistique, BTP et tertiaire de la Plaine Saint-Denis. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, livré sous 5 jours ouvrés.",
+      fr: "Audit IA à Aubervilliers : diagnostic pour TPE commerçants et grossistes, PME logistique, BTP et tertiaire de la Plaine Saint-Denis. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA à Aubervilliers : diagnostic pour TPE commerçants et grossistes, PME logistique, BTP et tertiaire de la Plaine Saint-Denis. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site à Aubervilliers : ateliers adaptés au commerce de gros, à la logistique canal Saint-Denis, aux artisans BTP et aux services tertiaires. Vos équipes repartent autonomes sur outils IA métier.",
@@ -235,7 +235,7 @@ export const AUBERVILLIERS_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour un audit IA à Aubervilliers ?",
-      a: "L'Audit sur place est livré sous 5 jours ouvrés après validation de la demande. Les interventions sur site sont planifiables sous 2 à 3 semaines selon nos disponibilités.",
+      a: "L'Audit sur place est livré après validation de la demande. Les interventions sur site sont planifiables sous 2 à 3 semaines selon nos disponibilités.",
     },
     {
       q: "Accompagnez-vous les commerçants et grossistes d'Aubervilliers ?",

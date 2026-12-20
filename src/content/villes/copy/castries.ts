@@ -32,8 +32,8 @@ export const CASTRIES_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Castries : diagnostic pour TPE (cabinets libéraux, artisans, commerces RD 610) et PME services de l'est Montpellier. Audit sur place {{price:audit-flash|flat}}, livrables ROI chiffré sous 7 jours.",
-      en: "Audit IA à Castries : diagnostic pour TPE (cabinets libéraux, artisans, commerces RD 610) et PME services de l'est Montpellier. Audit sur place {{price:audit-flash|flat}}, livrables ROI chiffré sous 7 jours.",
+      fr: "Audit IA à Castries : diagnostic pour TPE (cabinets libéraux, artisans, commerces RD 610) et PME services de l'est Montpellier. Audit sur place {{price:audit-flash|flat}}, livrables ROI chiffré.",
+      en: "Audit IA à Castries : diagnostic pour TPE (cabinets libéraux, artisans, commerces RD 610) et PME services de l'est Montpellier. Audit sur place {{price:audit-flash|flat}}, livrables ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site à Castries : ateliers adaptés TPE/PME (cabinet libéral, commerce, artisan BTP). Vos équipes repartent autonomes sur outils IA métier. Formation 4 h dès {{price:intervention-4h|flat}}.",

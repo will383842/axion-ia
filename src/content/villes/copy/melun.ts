@@ -31,8 +31,8 @@ export const MELUN_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Melun : diagnostic pour TPE commerçants, PME services et BTP, professions libérales et administrations de Seine-et-Marne sud. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, livré sous 5 jours ouvrés.",
-      en: "Audit IA à Melun : diagnostic pour TPE commerçants, PME services et BTP, professions libérales et administrations de Seine-et-Marne sud. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, livré sous 5 jours ouvrés.",
+      fr: "Audit IA à Melun : diagnostic pour TPE commerçants, PME services et BTP, professions libérales et administrations de Seine-et-Marne sud. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA à Melun : diagnostic pour TPE commerçants, PME services et BTP, professions libérales et administrations de Seine-et-Marne sud. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site à Melun : ateliers adaptés aux commerces centre-ville, cabinets libéraux, PME services et acteurs hospitaliers. Vos équipes repartent autonomes sur outils IA métier.",
@@ -235,7 +235,7 @@ export const MELUN_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour un audit IA à Melun ?",
-      a: "L'Audit sur place est livré sous 5 jours ouvrés après validation de la demande. Les interventions sur site sont planifiables sous 2 à 3 semaines selon nos disponibilités.",
+      a: "L'Audit sur place est livré après validation de la demande. Les interventions sur site sont planifiables sous 2 à 3 semaines selon nos disponibilités.",
     },
     {
       q: "Accompagnez-vous les professions libérales et les acteurs de santé à Melun ?",
