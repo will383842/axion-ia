@@ -12,7 +12,7 @@ import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage
 import Image from "next/image";
 import { routing, STATIC_LOCALES, type Locale } from "@/i18n/routing";
 import { Section } from "@/components/layout/Section";
-import { altImagePourLocale } from "@/lib/image-alt-fr";
+import { altImageArticle } from "@/lib/image-alt-fr";
 import {
   altIllustrationParCategorie,
   imagesJsonLdIllustration,
@@ -663,9 +663,11 @@ export default async function BlogArticle({ params }: Props) {
           view.featuredImage
             ? {
                 src: view.featuredImage,
-                alt: altImagePourLocale(view.featuredImageAlt, view.title, loc),
+                alt: altImageArticle(view.featuredImageAlt, view.title, loc),
                 photographerName: view.photographerName,
                 photographerUrl: view.photographerUrl,
+                largeur: view.featuredImageWidth,
+                hauteur: view.featuredImageHeight,
               }
             : null
         }
@@ -683,7 +685,17 @@ export default async function BlogArticle({ params }: Props) {
           chapo: r.excerpt,
           publieLe: r.publishedAt,
           lecture: r.readingTime,
-          categorySlug: null,
+          categorySlug: r.categorySlug ?? null,
+          // F148 (D3) : photo PROPRE à l'article lié (crédit complet exigé), sinon l'illustration de sa rubrique.
+          photo:
+            r.imageUrl &&
+            photoAffichable(r.imageUrl, { nom: r.photographerName, url: r.photographerUrl })
+              ? {
+                  src: r.imageUrl,
+                  alt: altImageArticle(r.imageAlt, r.title, "fr"),
+                  credit: (r.photographerName ?? "").trim(),
+                }
+              : undefined,
           route: segmentForArticleType(r.type ?? "blog") as "blog" | "actualites" | "guides",
         }))}
         markdown={
@@ -732,7 +744,7 @@ export default async function BlogArticle({ params }: Props) {
           faqItems: faqItemsAffiches,
           // Sans photo (tous les nouveaux articles) : illustration de rubrique, alt en français.
           ...(view.featuredImage
-            ? { featuredImageAlt: altImagePourLocale(view.featuredImageAlt, view.title, loc) }
+            ? { featuredImageAlt: altImageArticle(view.featuredImageAlt, view.title, loc) }
             : {
                 featuredImage: urlIllustrationArticle(view.categorySlug),
                 featuredImageAlt: altIllustrationParCategorie(view.categorySlug),
@@ -764,6 +776,10 @@ export default async function BlogArticle({ params }: Props) {
           publishedAt: r.publishedAt,
           readingTime: r.readingTime,
           ...(r.imageUrl ? { imageUrl: r.imageUrl } : {}),
+          ...(r.imageAlt ? { imageAlt: r.imageAlt } : {}),
+          ...(r.photographerName ? { photographerName: r.photographerName } : {}),
+          ...(r.photographerUrl ? { photographerUrl: r.photographerUrl } : {}),
+          ...(r.categorySlug ? { categorySlug: r.categorySlug } : {}),
         }))}
         themeEncart={themeEncart}
         infographies={<InfographiesDeLaPage chemin={`/fr/blog/${slug}`} locale={loc} />}
@@ -825,7 +841,7 @@ export default async function BlogArticle({ params }: Props) {
                       ? urlUnsplashLargeur(view.featuredImage as string, 1200)
                       : (view.featuredImage as string)
                   }
-                  alt={altImagePourLocale(view.featuredImageAlt, view.title, loc)}
+                  alt={altImageArticle(view.featuredImageAlt, view.title, loc)}
                   fill
                   priority
                   unoptimized={estUrlPhotoUnsplash(view.featuredImage)}
@@ -979,6 +995,7 @@ export default async function BlogArticle({ params }: Props) {
                     }
                   : {})}
                 publishedAt={view.publishedAt ? new Date(view.publishedAt) : null}
+                lastReviewedAt={view.updatedAt ? new Date(view.updatedAt) : null}
                 emitJsonLd={!isDbHtml}
                 locale={loc}
               />
@@ -1066,6 +1083,10 @@ export default async function BlogArticle({ params }: Props) {
           publishedAt: r.publishedAt,
           readingTime: r.readingTime,
           ...(r.imageUrl ? { imageUrl: r.imageUrl } : {}),
+          ...(r.imageAlt ? { imageAlt: r.imageAlt } : {}),
+          ...(r.photographerName ? { photographerName: r.photographerName } : {}),
+          ...(r.photographerUrl ? { photographerUrl: r.photographerUrl } : {}),
+          ...(r.categorySlug ? { categorySlug: r.categorySlug } : {}),
         }))}
         eyebrow={isFr ? "Articles connexes" : "Related articles"}
         title={isFr ? "À lire aussi" : "Read next"}
