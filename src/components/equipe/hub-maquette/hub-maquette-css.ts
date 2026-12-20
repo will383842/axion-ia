@@ -801,11 +801,10 @@ export const CSS_HUB = `.hubm {
   pointer-events: none;
 }
 .hubm .fr-p {
-  fill: url(#hm-fd);
-  stroke: var(--color-paper);
-  stroke-width: 2;
+  fill: var(--color-pep-creme-abricot);
+  stroke: var(--color-border);
+  stroke-width: 1.5;
   stroke-linejoin: round;
-  filter: drop-shadow(0 22px 22px rgba(0, 0, 0, 0.5));
 }
 .hubm .pt {
   position: absolute;
@@ -1004,9 +1003,9 @@ export const CSS_HUB = `.hubm {
   display: none;
 }
 .hubm .reu svg path {
-  fill: url(#hm-fd);
-  stroke: var(--color-paper);
-  stroke-width: 2;
+  fill: var(--color-pep-creme-abricot);
+  stroke: var(--color-border);
+  stroke-width: 1.5;
   stroke-linejoin: round;
 }
 .hubm .tip {
@@ -3989,15 +3988,7 @@ export const CSS_HUB = `.hubm {
     inset 0 1px 0 rgba(247, 243, 234, 0.14),
     inset 0 -40px 80px -40px rgba(0, 0, 0, 0.45);
 }
-.hubm .fr-p {
-  stroke-width: 1.6;
-  filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.42));
-}
-@media (max-width: 640px) {
-  .hubm .fr-p {
-    filter: none;
-  }
-}
+
 .hubm .om {
   margin-top: 1rem;
 }

@@ -1751,8 +1751,8 @@ export async function CorpsAccueil2027() {
         </div>
       </section>
       <section className="band sable" id="france" aria-labelledby="t-france">
-        <div className={carte ? "in fr-grid" : "in fr-grid sans-carte"}>
-          {carte ? <div className="carte-w">{carte}</div> : null}
+        <div className="in fr-grid">
+          <div className="carte-w">{carte}</div>
           <div className="fr-tx">
             <h2 className="h2" id="t-france">
               Chez vous, partout en <em className="acc">France</em>

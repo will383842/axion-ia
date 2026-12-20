@@ -299,10 +299,11 @@ describe("accueil v2027 : feuille et images", () => {
     }
   });
 
-  it("sans fiche (build stub) : la section France garde sa grille (classe « fr-grid sans-carte »)", async () => {
+  it("la section France porte la carte unique (fond commun) dans sa grille, jamais sans carte", async () => {
     const html = await rendu();
-    expect(html).toContain("in fr-grid sans-carte");
-    expect(html).not.toContain("fr-gridsans-carte");
+    expect(html).toContain("in fr-grid");
+    expect(html).not.toContain("sans-carte");
+    expect(html).toContain("data-carte-regions");
   });
 
   it("aucun style en ligne autre que les variables de rang (--k, --col, --row)", async () => {

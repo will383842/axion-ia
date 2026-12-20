@@ -11,7 +11,7 @@ import { FOND_FRANCE_PATH } from "./fond-france";
 import { Fleche, SectionPersonne } from "./SectionPersonne";
 
 /**
- * « Axion-IA.com partout en France » (maquette v4, section sombre à carte pointillée et grands
+ * « Axion-IA.com partout en France » (maquette v4, section sombre ; la carte porte le fond commun du site (`FOND_FRANCE_PATH`, terre abricot) et grands
  * chiffres). Composant propre à la fiche (la carte des membres du hub, `CarteFrance`, n'est pas touchée) :
  * le contour de la France, les villes où Axion-IA.com intervient (celles qui ont une page), les
  * chiffres comptés sur ces mêmes listes. Serveur seulement, aucun JavaScript, aucun nom de personne.
@@ -94,13 +94,7 @@ export function ReseauFiche({
             role="img"
             aria-label="Carte de France : les villes où Axion-IA.com intervient"
           >
-            <defs>
-              <pattern id="fiche-pts" width="14" height="14" patternUnits="userSpaceOnUse">
-                <circle cx="7" cy="7" r="2.2" className="frd" />
-              </pattern>
-            </defs>
             <path d={FOND_FRANCE_PATH} className="frl" />
-            <path d={FOND_FRANCE_PATH} fill="url(#fiche-pts)" />
             {avecMembres
               ? null
               : villes.map((v) =>

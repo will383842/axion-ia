@@ -249,25 +249,26 @@
   overflow: visible;
 }
 
+/* Le fond de la carte unique : même terre et même contour que la page apporteurs (strokes en unités du repère 1000). */
 .carteFond path {
-  fill: var(--color-bg);
-  stroke: var(--color-border-strong);
-  stroke-width: 1.5;
+  fill: var(--color-pep-creme-abricot);
+  stroke: var(--color-border);
+  stroke-width: 3.5;
   stroke-linejoin: round;
 }
 
 .carteTrace {
   fill: none;
   stroke: var(--color-fg-soft);
-  stroke-width: 2;
+  stroke-width: 5;
   stroke-linecap: round;
-  stroke-dasharray: 0.5 8;
+  stroke-dasharray: 1 19;
 }
 
 .cartePoint {
   fill: var(--color-paper);
-  stroke: var(--color-fg);
-  stroke-width: 1.5;
+  stroke: var(--color-mocha);
+  stroke-width: 3.5;
 }
 
 .carteHalo {
@@ -280,7 +281,7 @@
 .carteEntreprise {
   fill: var(--color-paper);
   stroke: var(--color-terracotta);
-  stroke-width: 1.5;
+  stroke-width: 3.5;
   animation: entreprise 300ms ease-out 1 both;
 }
 
@@ -300,7 +301,7 @@
 .carteVille {
   fill: var(--color-terracotta);
   stroke: var(--color-paper);
-  stroke-width: 2;
+  stroke-width: 5;
 }
 
 @keyframes entreprise {

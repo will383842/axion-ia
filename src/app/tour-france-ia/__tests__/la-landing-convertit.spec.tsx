@@ -53,6 +53,8 @@ vi.mock("@/features/tour-de-france/lectures", () => ({
   lireCompteursPublics: vi.fn(async () => []),
 }));
 
+import { FOND_FRANCE_PATH } from "@/components/equipe/fond-france";
+import { projeter } from "@/lib/equipe/geo";
 import TourDeFranceIaPage from "../page";
 import {
   AMBASSADEURS,
@@ -617,25 +619,29 @@ describe("🔴 un élément SVG animé ne porte pas d'attribut `transform`", () 
 });
 
 describe("🔴 la carte : aucun repère ne tombe sur une grande ville", () => {
-  // Villes projetées comme le contour (équirectangulaire à 46,5° N, 430 × 410).
-  const VILLES: Array<[string, number, number]> = [
-    ["Lille", 236, 30],
-    ["Paris", 217, 100],
-    ["Strasbourg", 362, 111],
-    ["Rennes", 108, 129],
-    ["Nantes", 112, 164],
-    ["Lyon", 284, 221],
-    ["Bordeaux", 138, 257],
-    ["Toulouse", 192, 305],
-    ["Marseille", 300, 308],
-    ["Clermont-Ferrand", 236, 220],
-    ["Montpellier", 258, 302],
-    ["Nice", 349, 299],
-    ["Tours", 172, 157],
-    ["Dijon", 289, 160],
+  // Villes projetées comme le fond commun du site (`projeter()`, repère 1000 × HAUTEUR_CARTE).
+  const GRANDES_VILLES: Array<[string, number, number]> = [
+    ["Lille", 50.6292, 3.0573],
+    ["Paris", 48.8566, 2.3522],
+    ["Strasbourg", 48.5734, 7.7521],
+    ["Rennes", 48.1173, -1.6778],
+    ["Nantes", 47.2184, -1.5536],
+    ["Lyon", 45.764, 4.8357],
+    ["Bordeaux", 44.8378, -0.5792],
+    ["Toulouse", 43.6047, 1.4442],
+    ["Marseille", 43.2965, 5.3698],
+    ["Clermont-Ferrand", 45.7772, 3.087],
+    ["Montpellier", 43.6108, 3.8767],
+    ["Nice", 43.7102, 7.262],
+    ["Tours", 47.3941, 0.6848],
+    ["Dijon", 47.322, 5.0415],
   ];
+  const VILLES: Array<[string, number, number]> = GRANDES_VILLES.map(([nom, lat, lon]) => {
+    const p = projeter(lat, lon);
+    return [nom, p?.x ?? 0, p?.y ?? 0];
+  });
 
-  it("chaque cercle de la carte est à plus de 40 unités de ces villes", () => {
+  it("chaque cercle de la carte est à plus de 90 unités (repère 1000) de ces villes", () => {
     const { container } = render(<CarteFrance titre="t" titreId="t3" />);
     const cercles = [...container.querySelectorAll("svg > circle, svg > g:not(:first-of-type)")];
     expect(cercles.length).toBeGreaterThan(0);
@@ -648,18 +654,30 @@ describe("🔴 la carte : aucun repère ne tombe sur une grande ville", () => {
     for (const c of cercles) {
       const [x, y] = point(c) as [number, number];
       for (const [nom, vx, vy] of VILLES) {
-        expect(Math.hypot(x - vx, y - vy), `${x},${y} près de ${nom}`).toBeGreaterThan(40);
+        expect(Math.hypot(x - vx, y - vy), `${x},${y} près de ${nom}`).toBeGreaterThan(90);
       }
     }
   });
 });
 
 describe("🔴 la carte : chaque repère est à l'intérieur du contour", () => {
-  // Ray casting sur le sous-chemin principal de FRANCE (la Corse est un autre chemin).
-  const nombres = /const FRANCE =\s*"M([^"]+?)Z"/.exec(VISUELS)?.[1] ?? "";
+  // Ray casting sur le sous-chemin principal du fond commun (`FOND_FRANCE_PATH` : M absolu, puis `l` relatifs ;
+  // la Corse et les îles sont d'autres sous-chemins).
+  const sousChemins = FOND_FRANCE_PATH.split("M").filter(Boolean);
+  const principal = sousChemins.reduce((a, b) => (b.length > a.length ? b : a), "");
+  const nombres = principal.replace(/z\s*$/i, "").replace(/l/g, " ").replace(/-/g, " -").trim();
   const n = nombres.split(/\s+/).map(Number);
   const polygone: Array<[number, number]> = [];
-  for (let i = 0; i + 1 < n.length; i += 2) polygone.push([n[i] as number, n[i + 1] as number]);
+  {
+    let x = n[0] as number;
+    let y = n[1] as number;
+    polygone.push([x, y]);
+    for (let i = 2; i + 1 < n.length; i += 2) {
+      x += n[i] as number;
+      y += n[i + 1] as number;
+      polygone.push([x, y]);
+    }
+  }
   const dedans = (x: number, y: number) => {
     let in_ = false;
     for (let i = 0, j = polygone.length - 1; i < polygone.length; j = i++) {
@@ -670,7 +688,7 @@ describe("🔴 la carte : chaque repère est à l'intérieur du contour", () => 
     return in_;
   };
 
-  it("le contour FRANCE est lu (plusieurs centaines de sommets)", () => {
+  it("le contour du fond commun est lu (plusieurs centaines de sommets)", () => {
     expect(polygone.length).toBeGreaterThan(200);
   });
 
@@ -688,7 +706,7 @@ describe("🔴 la carte : chaque repère est à l'intérieur du contour", () => 
     }
   });
 
-  it("chaque repère (hors point de démonstration) est à au moins 6 unités du bord", () => {
+  it("chaque repère (hors point de démonstration) est à au moins 14 unités du bord", () => {
     const { container } = render(<CarteFrance titre="t" titreId="t5" />);
     const reperes = [...container.querySelectorAll("svg > circle")].map(
       (c) => [Number(c.getAttribute("cx")), Number(c.getAttribute("cy"))] as [number, number],
@@ -709,7 +727,7 @@ describe("🔴 la carte : chaque repère est à l'intérieur du contour", () => 
           distSegment(x, y, p, polygone[(i + 1) % polygone.length] as [number, number]),
         ),
       );
-      expect(bord, `${x},${y} trop près du bord`).toBeGreaterThanOrEqual(6);
+      expect(bord, `${x},${y} trop près du bord`).toBeGreaterThanOrEqual(14);
     }
   });
 });
@@ -718,6 +736,8 @@ describe("🔴 le JavaScript reste minimal, le rendu stable (CLS nul)", () => {
   it("aucun module qui tirerait du JS client : next/image, next/script, UI partagée", () => {
     const imports = [...SOURCES.matchAll(/from\s+["']([^"']+)["']/g)].map((m) => m[1] ?? "");
     for (const i of imports) {
+      // Seule exception : le contour partagé de la carte (`fond-france`, une chaîne de données, aucun composant).
+      if (i === "@/components/equipe/fond-france") continue;
       expect(i).not.toMatch(
         /^next\/(image|script|dynamic|link)$|@\/components\/|@radix-ui|framer|motion/,
       );

@@ -14,6 +14,9 @@
 // bloc en porte un (frise du héros, carte, pictogrammes des gains, des ambassadeurs
 // et des étapes). Les pictogrammes du Tour (`PictoTour`) ne sont pas animés.
 
+import { FOND_FRANCE_PATH } from "@/components/equipe/fond-france";
+import { HAUTEUR_CARTE, LARGEUR_CARTE } from "@/lib/equipe/geo";
+
 import styles from "../tour.module.css";
 
 type PropsSvg = { className?: string };
@@ -44,15 +47,9 @@ export function Jauge({ className = "", echelle = 1 }: PropsSvg & { echelle?: nu
   );
 }
 
-// Contour de la France métropolitaine et de la Corse, d'après Natural Earth
-// (1:10m, DOMAINE PUBLIC — naturalearthdata.com, via le paquet `world-atlas`,
-// non installé : extrait une fois). Projection équirectangulaire corrigée à
-// 46,5° N, simplifiée par Douglas-Peucker (tolérance 1,1 unité), arrondie à
-// l'unité : fidèle à l'échelle du dessin, ~3 Ko.
-const FRANCE =
-  "M221 12 224 17 223 22 228 26 231 28 233 26 238 24 241 29 242 34 251 36 253 43 255 41 261 42 264 45 266 45 265 50 266 50 267 53 265 56 274 58 279 55 280 52 283 49 285 50 282 57 284 58 284 63 287 63 293 67 295 67 296 70 299 71 300 75 308 73 314 77 320 75 326 76 331 80 334 88 337 88 338 86 340 86 342 87 343 90 344 89 349 90 353 88 359 93 367 93 374 96 371 102 364 109 362 120 358 129 359 134 356 145 358 150 352 155 348 156 347 155 347 153 341 153 338 159 342 158 343 159 333 172 327 175 327 182 318 189 316 195 319 197 318 202 314 204 314 206 319 206 323 202 321 199 322 197 328 194 336 195 335 198 337 201 336 206 338 207 338 209 340 210 343 214 341 217 337 218 336 223 341 226 341 231 346 235 343 242 341 242 338 246 335 244 331 247 335 250 335 254 342 258 343 263 341 263 338 269 340 273 338 276 341 280 351 285 360 283 361 287 355 294 355 298 351 302 346 303 346 307 341 308 339 312 335 313 331 318 334 318 333 321 326 323 325 325 321 324 319 325 320 328 318 328 318 326 316 326 313 324 312 324 314 326 311 327 306 322 298 321 296 315 289 316 289 313 293 312 294 310 289 307 290 312 285 312 285 315 284 316 280 306 282 315 277 315 277 312 275 311 266 311 264 307 260 308 248 318 243 319 237 325 235 331 235 343 239 351 232 350 226 352 225 355 221 355 215 351 207 354 205 351 200 349 201 346 200 344 195 343 192 345 190 340 184 340 183 338 175 336 171 335 171 341 164 341 163 340 161 342 158 340 152 341 149 337 147 337 145 335 138 338 133 331 122 329 118 326 119 325 117 328 114 327 113 326 116 319 112 318 110 319 108 317 106 318 105 314 109 313 114 306 120 268 121 264 125 264 122 259 119 265 123 231 125 228 125 231 133 238 134 245 138 251 139 255 137 250 140 251 136 247 132 232 120 223 120 220 122 219 127 223 122 217 125 215 123 211 125 210 121 205 123 200 122 199 120 200 117 198 114 198 114 196 110 195 105 191 105 192 102 184 96 179 96 177 100 171 99 169 93 167 95 166 95 162 99 161 107 164 99 160 96 160 92 163 85 161 88 160 85 157 89 156 86 153 90 153 83 152 84 151 81 153 77 153 75 151 80 151 81 147 80 149 78 147 75 149 73 146 74 150 69 149 70 154 69 154 67 147 69 144 67 143 68 145 67 147 63 145 65 145 63 145 65 142 61 145 58 142 50 141 47 137 45 139 42 136 43 138 41 138 41 141 36 141 36 139 34 134 26 132 27 130 38 129 37 126 35 124 33 124 31 126 31 123 29 123 31 120 32 122 41 121 37 121 38 119 33 120 38 116 25 120 24 116 26 111 30 111 31 109 36 107 37 108 40 108 41 106 46 105 47 108 49 107 50 109 51 105 57 107 59 100 62 102 66 99 67 102 70 99 69 104 72 101 71 102 74 103 81 113 86 108 91 106 92 107 91 109 93 108 94 110 98 108 100 113 101 111 99 108 101 106 104 105 103 108 105 109 117 108 112 104 110 100 113 93 111 93 110 86 112 85 110 86 108 80 104 79 103 73 104 70 101 68 101 66 110 69 115 66 119 67 120 70 118 72 122 80 123 81 125 79 128 79 142 81 148 83 158 78 165 76 167 75 163 76 155 74 158 67 169 61 186 56 194 47 198 47 195 44 197 40 195 39 197 34 196 21 205 16Z";
-const CORSE =
-  "M384 360 384 359 387 357 384 353 387 351 388 345 390 346 399 339 404 342 405 329 407 328 409 335 408 343 410 346 411 362 407 370 407 380 403 383 405 384 402 390 402 393 398 391 398 388 397 389 390 385 390 382 394 380 387 378 390 375 391 372 389 371 385 372 385 369 389 366 384 362Z";
+// Le fond de la carte est celui du site entier : `FOND_FRANCE_PATH` (IGN, Licence Ouverte), le même que la page
+// apporteurs (`CarteFranceUnique`), le hub équipe et la fiche collaborateur. Le Tour y pose son itinéraire par-dessus ;
+// les coordonnées ci-dessous sont dans le repère partagé (`LARGEUR_CARTE` × `HAUTEUR_CARTE`, cf. `projeter()`).
 
 /**
  * Repères POSSIBLES, sans nom : un semis régulier à l'intérieur du contour,
@@ -60,20 +57,20 @@ const CORSE =
  * et aucun n'est annoncé (cf. la légende).
  */
 const POINTS = [
-  { x: 183, y: 70 },
-  { x: 160, y: 110 },
-  { x: 290, y: 115 },
-  { x: 332, y: 146 },
-  { x: 240, y: 175 },
-  { x: 160, y: 215 },
-  { x: 196, y: 254 },
-  { x: 301, y: 263 },
+  { x: 419, y: 166 },
+  { x: 362, y: 261 },
+  { x: 682, y: 273 },
+  { x: 785, y: 346 },
+  { x: 559, y: 415 },
+  { x: 362, y: 510 },
+  { x: 451, y: 603 },
+  { x: 709, y: 624 },
 ];
 /** Le point qui illustre le principe : ses 5 entreprises se confirment, puis l'étape se tient. */
-const DEMO = { x: 240, y: 264 };
+const DEMO = { x: 559, y: 627 };
 /** Le tracé en pointillé qui relie les repères (passe par le point de démonstration). */
 const TRACE =
-  "M183 70 C176 84 144 90 160 110 C172 125 262 106 290 115 C316 123 338 128 332 146 C326 164 262 168 240 175 C200 188 158 195 160 215 C162 235 181 244 196 254 C205 260 228 263 240 264 C252 265 294 263 301 263";
+  "M419 166 C397 205 330 220 362 261 C380 292 650 240 682 273 C735 315 800 300 785 346 C770 395 600 380 559 415 C470 450 362 480 362 510 C362 560 410 580 451 603 C480 620 535 627 559 627 C600 630 690 624 709 624";
 
 /** La carte de France stylisée. `titreId` : l'id du texte alternatif (`<title>`). */
 export function CarteFrance({
@@ -86,35 +83,34 @@ export function CarteFrance({
     <svg
       className={`${styles.carte} ${surSombre ? styles.carteSombre : ""} ${className}`}
       width="430"
-      height="410"
-      viewBox="0 0 430 410"
+      height={Math.round((430 * HAUTEUR_CARTE) / LARGEUR_CARTE)}
+      viewBox={`0 0 ${LARGEUR_CARTE} ${HAUTEUR_CARTE}`}
       role="img"
       aria-labelledby={titreId}
     >
       <title id={titreId}>{titre}</title>
       <g className={styles.carteFond}>
-        <path d={FRANCE} />
-        <path d={CORSE} />
+        <path d={FOND_FRANCE_PATH} />
       </g>
       <path className={styles.carteTrace} d={TRACE} />
       {POINTS.map((p) => (
-        <circle key={`${p.x}-${p.y}`} cx={p.x} cy={p.y} r="6" className={styles.cartePoint} />
+        <circle key={`${p.x}-${p.y}`} cx={p.x} cy={p.y} r="14" className={styles.cartePoint} />
       ))}
       <g transform={`translate(${DEMO.x} ${DEMO.y})`}>
-        <circle r="26" className={styles.carteHalo} />
+        <circle r="62" className={styles.carteHalo} />
         {[0, 1, 2, 3, 4].map((i) => {
           const a = (-90 + i * 72) * (Math.PI / 180);
           return (
             <circle
               key={i}
-              cx={Math.round(Math.cos(a) * 17 * 10) / 10}
-              cy={Math.round(Math.sin(a) * 17 * 10) / 10}
-              r="4.5"
+              cx={Math.round(Math.cos(a) * 41 * 10) / 10}
+              cy={Math.round(Math.sin(a) * 41 * 10) / 10}
+              r="11"
               className={styles.carteEntreprise}
             />
           );
         })}
-        <circle r="8" className={styles.carteVille} />
+        <circle r="19" className={styles.carteVille} />
       </g>
     </svg>
   );

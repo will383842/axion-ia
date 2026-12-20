@@ -78,8 +78,9 @@ export function PartoutEnFrance({
           >
             <path
               d={FOND_FRANCE_PATH}
-              className="fill-paper stroke-border-strong"
-              strokeWidth="3"
+              fill="var(--color-pep-creme-abricot)"
+              stroke="var(--color-border)"
+              strokeWidth="1.5"
             />
             {liste.map((v) =>
               v.point ? (

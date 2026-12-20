@@ -20,7 +20,7 @@ export const CSS_WILLIAMS =
   ".fv4 .t2 b{font-size:clamp(3.5rem,6vw,5.5rem);font-weight:800;line-height:.85;letter-spacing:-.05em}}" +
   ".fv4 .tl .fs{fill:var(--s)}.fv4 .tl .ft{fill:var(--t)}.fv4 .tl .fi{fill:var(--i,var(--e))}" +
   ".fv4 .cz-fr{display:block;aspect-ratio:auto;padding:16% 9% 7%}" +
-  ".fv4 .cz-fr .fz{fill:var(--s);fill-opacity:.35;stroke:var(--s);stroke-width:6;stroke-linejoin:round}" +
+  ".fv4 .cz-fr .fz{fill:var(--color-pep-creme-abricot);stroke:var(--color-border);stroke-width:1.5;stroke-linejoin:round}" +
   ".fv4 .cz-fr .fp{fill:var(--t);stroke:var(--f);stroke-width:6}" +
   ".fv4 .cz-fr .pl{position:absolute;left:62%;bottom:20%;padding:6px 12px;border-radius:999px;background:var(--f);color:var(--e);font-size:.9375rem;font-weight:800;white-space:nowrap}" +
   ".fv4 .zl{display:grid;gap:10px;margin-top:20px}.fv4 .zl a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:10px 4px;border-bottom:2px solid currentColor;font-weight:800;text-decoration:none}" +

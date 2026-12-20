@@ -144,7 +144,7 @@ describe("feuille statique du socle", () => {
       .map((m) => (m[1] ?? "").trim())
       .filter(Boolean);
     const hors = selecteurs
-      .filter((s) => !/^(?:from|to|\d+%|media\b.*)$/.test(s))
+      .filter((s) => !/^(?:from|to|\d+%|media\b.*|font-face)$/.test(s))
       .flatMap((s) => s.split(","))
       .map((s) => s.trim())
       .filter((s) => s && !s.startsWith(".p27"));

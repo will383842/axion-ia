@@ -233,7 +233,15 @@ export function HeroCollaborateur({
                     aria-hidden="true"
                     focusable="false"
                   >
-                    <path d={FOND_FRANCE_PATH} className="fs" />
+                    <path
+                      d={FOND_FRANCE_PATH}
+                      className="fs"
+                      style={{
+                        fill: "var(--color-pep-creme-abricot)",
+                        stroke: "var(--color-border)",
+                        strokeWidth: 1.5,
+                      }}
+                    />
                     {SIEGE ? (
                       <>
                         <circle cx={SIEGE.x} cy={SIEGE.y} r="60" className="ft" />

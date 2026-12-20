@@ -290,8 +290,8 @@ export function CarteFrance({
       >
         <path
           d={FOND_FRANCE_PATH}
-          fill={pointsEnLiens ? "var(--color-terracotta-soft)" : "var(--color-pep-creme-abricot)"}
-          stroke={pointsEnLiens ? "var(--color-fg-soft)" : "var(--color-border)"}
+          fill="var(--color-pep-creme-abricot)"
+          stroke="var(--color-border)"
           strokeWidth="1.5"
           aria-hidden="true"
         />

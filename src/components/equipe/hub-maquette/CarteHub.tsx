@@ -316,13 +316,6 @@ function CarteTracee({
                 aria-hidden="true"
                 focusable="false"
               >
-                <defs>
-                  <linearGradient id="hm-fd" x1="0" y1="0" x2="0.6" y2="1">
-                    <stop offset="0" style={{ stopColor: "var(--color-hm-france-haut)" }} />
-                    <stop offset=".55" style={{ stopColor: "var(--color-hm-france-milieu)" }} />
-                    <stop offset="1" style={{ stopColor: "var(--color-hm-france-bas)" }} />
-                  </linearGradient>
-                </defs>
                 <path className="fr-p" d={FOND_FRANCE_PATH} />
               </svg>
               {metropole.map((a) => {
