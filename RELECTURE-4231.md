@@ -1,0 +1,6 @@
+# Relecture de la PR #4231 (pages des collaborateurs sans contact direct)
+
+Lecture et tests seulement : ne pousse RIEN sur `claude/pages-sans-contact-direct`. `gh` peut manquer : utilise `git diff origin/main...origin/claude/pages-sans-contact-direct`. Décision de Will (20/12) : sur la page d'un apporteur ACTIF, le client ne contacte QUE l'apporteur (aucun bouton, lien, e-mail ou téléphone d'Axion-IA.com qui mène à un contact direct) ; Axion-IA.com reçoit tout en double dans la console. Page générique, apporteur parti, résilié, bloqué ou suspendu : bascule vers Axion-IA.com (traité ailleurs, #4230), jamais de page vide.
+
+Vérifie : plus aucun chemin de contact direct vers Axion-IA.com sur la page active (en-tête, pied, FAQ, JSON-LD, textes, boutons collants, e-mails d'invitation de l'apporteur) ; la demande arrive bien dans la console ; page provisoire cohérente ; textes sans faute pour tous les gabarits (femme/homme, 1 à 5 secteurs, sans ville) ; interdits : jamais « Grenoble », toujours « Axion-IA.com » en entier ; performance (pas de JS ajouté sans raison). Lance `vitest` sur `src/components/equipe` et les tests touchés.
+Verdict dans `verdict/relecture-4231:VERDICT.md` : BON / BON AVEC RÉSERVES / À CORRIGER, constats classés avec fichier:ligne et correctif ; tests lancés.
