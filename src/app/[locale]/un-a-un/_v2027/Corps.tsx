@@ -2,18 +2,19 @@
  * Le Coaching IA, corps v2027 : composant SERVEUR, aucun JavaScript client (aucun « use client » ici ni en dessous).
  * Rendu seulement si `pageNouvelle("coaching", locale)` (aperçu admin, ou clé à « nouvelle »).
  *
- * La carte de France est la carte partagée `CarteFranceUnique`, alimenté par la source unique
+ * La carte de France est le composant existant du site (`CarteHub`), alimenté par la source unique
  * `lireCarteCollaborateurs()` : membres publiés seulement, jamais un prénom ni une ville écrits ici.
  * CSS : `public/refonte/pages/coaching.css` (fichier statique, sous `.p27`), lié par `FeuillePage2027`.
- * Au téléphone : cartes qui défilent (scroll-snap, CSS seul). FAQ : les huit questions dans le HTML, trois visibles puis « Plus de questions » au téléphone (maquette du 19/12).
+ * Au téléphone : cartes qui défilent (scroll-snap, CSS seul), FAQ à trois questions puis « Plus de questions ».
  */
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
+import { CarteHub } from "@/components/equipe/hub-maquette/CarteHub";
+import { HubShell } from "@/components/equipe/hub-maquette/HubShell";
+import { BandeauNuit } from "@/components/pages-2027/socle/BandeauNuit";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
-import { PliTel, QUESTIONS_VISIBLES_TEL } from "@/components/pages-2027/offres/PliTel";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
@@ -33,6 +34,7 @@ import {
   EN_BREF,
   FAQ_TITRE,
   FAQ_VISIBLES,
+  FAQ_VISIBLES_D_EMBLEE,
   FIL,
   H1,
   LIVRABLES,
@@ -106,7 +108,7 @@ function Agenda({ cases }: { cases: ReadonlyArray<string> }) {
 function Reponse({ q }: { q: QuestionCoaching }) {
   let morceaux: ReactNode[] = [q.r];
   for (const l of q.liens ?? []) {
-    morceaux = morceaux.flatMap((m, i): ReactNode[] => {
+    morceaux = morceaux.flatMap<ReactNode>((m, i) => {
       if (typeof m !== "string" || !m.includes(l.texte)) return [m];
       const [avant, ...reste] = m.split(l.texte);
       return [
@@ -121,9 +123,9 @@ function Reponse({ q }: { q: QuestionCoaching }) {
   return <p>{morceaux}</p>;
 }
 
-function QuestionFaq({ q }: { q: QuestionCoaching }) {
+function QuestionFaq({ q, ouverte = false }: { q: QuestionCoaching; ouverte?: boolean }) {
   return (
-    <details name="faq-coaching">
+    <details name="faq-coaching" open={ouverte || undefined}>
       <summary data-faq-q>{q.q}</summary>
       <div className="cch-rep" data-faq-a>
         <Reponse q={q} />
@@ -134,6 +136,8 @@ function QuestionFaq({ q }: { q: QuestionCoaching }) {
 
 export async function CorpsCoaching2027() {
   const { fiches } = await lireCarteCollaborateurs();
+  const premieres = FAQ_VISIBLES.slice(0, FAQ_VISIBLES_D_EMBLEE);
+  const autres = FAQ_VISIBLES.slice(FAQ_VISIBLES_D_EMBLEE);
 
   return (
     <CadrePage2027 cle={CLE_PAGE}>
@@ -147,9 +151,30 @@ export async function CorpsCoaching2027() {
             <div className="cch-fil">
               <FilAriane items={FIL} />
             </div>
-            <Titre niveau={1} id="hero-heading" texte={H1} />
+            <h1 className="p27-h p27-h--1" id="hero-heading">
+              {H1.avant}
+              <span className="cch-soul">
+                <em className="p27-acc">{H1.accent}</em>
+                <svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true">
+                  <path
+                    d="M3 9C30 3 60 12 100 6S170 4 197 8"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                </svg>
+              </span>
+              {H1.apres}
+            </h1>
             <div className="cch-act">
-              <BoutonAppel depuis="coaching-heros" micro />
+              <BoutonAppel
+                depuis="coaching-heros"
+                micro
+                classe="btn-p p27-btn"
+                fleche={<Fleche />}
+              />
             </div>
             <details className="cch-bref">
               <summary>En bref</summary>
@@ -195,7 +220,11 @@ export async function CorpsCoaching2027() {
       {/* 3. Quatre temps */}
       <Section id="deroule" etiquette="t-deroule">
         <Titre niveau={2} id="t-deroule" texte={DEROULE.titre} />
-        <ol className="cch-etapes" aria-label="Les quatre temps du Coaching IA" tabIndex={0}>
+        <ol
+          className="cch-etapes cch-tel"
+          tabIndex={0}
+          aria-label="Les quatre temps du Coaching IA"
+        >
           {DEROULE.etapes.map((e, i) => (
             <li key={e.titre} className={i === 3 ? "cch-etape cch-dern" : "cch-etape"}>
               <span className="cch-jal" aria-hidden="true">
@@ -246,7 +275,7 @@ export async function CorpsCoaching2027() {
       {/* 5. Une personne, ou toute l'équipe ? */}
       <Section fond="sable" id="choix" etiquette="t-choix">
         <Titre niveau={2} id="t-choix" texte={CHOIX.titre} />
-        <div className="cch-cmp">
+        <div className="cch-cmp cch-tel">
           {CHOIX.cartes.map((c, i) => (
             <article key={c.id} className={i === 0 ? "cch-cm cch-ici-c" : "cch-cm"}>
               {i === 0 ? <span className="cch-ici">{CHOIX.ici}</span> : null}
@@ -322,7 +351,17 @@ export async function CorpsCoaching2027() {
           </div>
           {fiches.length > 0 ? (
             <div className="cch-carte">
-              <CarteFranceUnique usage="collaborateurs" fiches={fiches} />
+              <HubShell>
+                <CarteHub
+                  fiches={fiches}
+                  taille="vignette"
+                  avecListe={false}
+                  jsonLd={false}
+                  idListe="carte-coaching"
+                  outreMer={false}
+                  appelHref="/fr/appel?depuis=coaching-carte"
+                />
+              </HubShell>
             </div>
           ) : null}
         </div>
@@ -338,31 +377,25 @@ export async function CorpsCoaching2027() {
             </p>
           </div>
           <div className="cch-qs">
-            {FAQ_VISIBLES.slice(0, QUESTIONS_VISIBLES_TEL).map((q) => (
+            {premieres.map((q) => (
               <QuestionFaq key={q.q} q={q} />
             ))}
-            <PliTel>
-              {FAQ_VISIBLES.slice(QUESTIONS_VISIBLES_TEL).map((q) => (
+            <details className="cch-autres" id="plus-de-questions">
+              <summary>Plus de questions</summary>
+              {autres.map((q) => (
                 <QuestionFaq key={q.q} q={q} />
               ))}
-            </PliTel>
+            </details>
           </div>
         </div>
       </Section>
 
-      {/* 9. Appel final */}
-      <section className="cch-nuit" id="appel-final" aria-labelledby="t-final">
-        <div className="p27-in cch-fin">
-          <div className="cch-fin-t">
-            <Titre niveau={2} id="t-final" texte={APPEL_FINAL.titre} />
-            <div className="cch-actions">
-              <BoutonAppel depuis="coaching-fin" />
-              <Link className="cch-lien-f" href={APPEL_FINAL.ecrire.href} prefetch={false}>
-                {APPEL_FINAL.ecrire.libelle}
-              </Link>
-            </div>
-          </div>
-          <ul className="cch-taches" aria-hidden="true">
+      {/* 9. Appel final : scène de nuit, liste de tâches à cocher à droite */}
+      <BandeauNuit
+        classe="cch-nuit"
+        titre={APPEL_FINAL.titre}
+        visuel={
+          <ul className="cch-taches">
             {APPEL_FINAL.taches.map((t, i) => (
               <li key={t}>
                 <i className={i === 0 ? "on" : undefined} />
@@ -370,25 +403,13 @@ export async function CorpsCoaching2027() {
               </li>
             ))}
           </ul>
-        </div>
-        <picture>
-          <source
-            media="(max-width:767px)"
-            srcSet={`${BASE}/nuit-m.svg`}
-            width={390}
-            height={200}
-          />
-          <img
-            className="cch-nuit-fen"
-            src={`${BASE}/nuit-d.svg`}
-            alt=""
-            width={1440}
-            height={300}
-            loading="lazy"
-            decoding="async"
-          />
-        </picture>
-      </section>
+        }
+      >
+        <BoutonAppel depuis="coaching-fin" classe="btn-p p27-btn" fleche={<Fleche />} />
+        <Link href={APPEL_FINAL.ecrire.href} prefetch={false}>
+          {APPEL_FINAL.ecrire.libelle}
+        </Link>
+      </BandeauNuit>
     </CadrePage2027>
   );
 }
