@@ -15,7 +15,7 @@ Branche `claude/g3b-resultats-envoi`, partie de `claude/appel-avant-allumage` (P
 - Constats 5 à 9 (« plus tard ») : non traités.
 
 ## Joué
-- Tests nouveaux : 12, dont une contre-épreuve par constat (retrait de la lecture du résultat : le test rougit, puis remis).
+- Tests nouveaux : 10, dont une contre-épreuve par constat (retrait de la lecture du résultat : le test rougit, puis remis).
 - `tsc --noEmit` : OK. Prettier et ESLint des fichiers touchés : OK.
 - `vitest related` : 77 fichiers, 1116 tests OK.
 - `tests/unit/ci` en entier, structure-document, rate-limit, limites-connexion-admin, delai-interne : 252 fichiers OK, 2302 tests OK.
