@@ -158,8 +158,12 @@ describe("feuille statique du socle", () => {
   it("n'est lue que par un <link precedence> : aucun import CSS dans le socle", () => {
     for (const f of socleFichiers)
       expect(readFileSync(f, "utf8"), f).not.toMatch(/import\s+["'][^"']+\.css["']/);
-    expect(lire("src/components/pages-2027/socle/FeuillePages2027.tsx")).toContain(
+    // La feuille est écrite dans le HTML (`<style href precedence>`, repli `<link precedence>`) : jamais importée.
+    expect(lire("src/components/pages-2027/socle/feuille-en-ligne.tsx")).toContain(
       'precedence="default"',
+    );
+    expect(lire("src/components/pages-2027/socle/FeuillePages2027.tsx")).toContain(
+      "FeuilleEnLigne",
     );
   });
 });
