@@ -80,6 +80,7 @@ export const GROUPE_G7 = {
     "apporteur-avenant-propose",
     "apporteur-avenant-relance",
     "apporteur-avenant-enregistre",
+    "apporteur-avenant-appel-enregistre",
     "vivier-information",
     "equipe-questionnaire-invitation",
     "equipe-page-en-ligne",
@@ -174,6 +175,7 @@ export const GROUPE_G7 = {
       "apporteur-avenant-propose",
       "apporteur-avenant-relance",
       "apporteur-avenant-enregistre",
+      "apporteur-avenant-appel-enregistre",
       // Annonce d'un challenge (A2) : la seule dette est `nonMigre`, que le châssis ne sait pas encore lever
       // (`data-destinataire` n'est émis nulle part) ; aucune autre règle n'est violée.
       "apporteur-challenge-annonce",
@@ -272,6 +274,7 @@ export const GROUPE_G7 = {
       "apporteur-avenant-propose",
       "apporteur-avenant-relance",
       "apporteur-avenant-enregistre",
+      "apporteur-avenant-appel-enregistre",
       // Annonce d'un challenge (A2) : comme tout gabarit apporteur, la salutation ouvre le corps ; le châssis de la
       // famille apporteur la sépare seul (« habillage commun »), ce que le cliquet mesure comme une dette.
       "apporteur-challenge-annonce",
@@ -294,7 +297,13 @@ export const GROUPE_G7 = {
     salutationNomComplet: [],
     // Les trois e-mails d'échange ne signent plus dans le corps : formule de fin seule, la
     // signature est celle de la famille (2026-12, habillage apporteur).
-    signatureDansLeCorps: ["equipe-questionnaire-invitation", "equipe-page-en-ligne"],
+    // + avenant « option d'appel » : le CORPS porte la copie du texte contractuel figé (signataire de la Société, durées
+    // contractuelles), pas une prose du gabarit.
+    signatureDansLeCorps: [
+      "equipe-questionnaire-invitation",
+      "equipe-page-en-ligne",
+      "apporteur-avenant-appel-enregistre",
+    ],
     // E7a : « Une simple question ? Répondez à cet e-mail. » est le texte validé de la relance.
     repondezDansLeCorps: [
       "entreprise-demande-page-relance",
@@ -308,7 +317,12 @@ export const GROUPE_G7 = {
     // « apporteur-issue-retenu » retiré : sa règle 2.8 ne porte plus de délai « dans les 60 jours » (le cliquet se resserre).
     // Règle « appel réel » (lot S3, A10b) : « réponse sous 30 jours » est un texte VALIDÉ mot pour mot, le délai
     // vient de la procédure de contestation, pas d'un engagement de réponse sous le contrôle du gabarit.
-    delaiEnDur: ["vivier-information", "demande-appel-decision-declaration"],
+    // + avenant « option d'appel » : les durées sont celles du texte contractuel figé copié dans le corps.
+    delaiEnDur: [
+      "vivier-information",
+      "demande-appel-decision-declaration",
+      "apporteur-avenant-appel-enregistre",
+    ],
     valeurTechnique: [
       "candidature-commercial-confirmee",
       "lead-apporteur-recu",

@@ -101,6 +101,16 @@ describe("enregistrerDemandePage [E2]", () => {
     expect(data).not.toHaveProperty("transmiseAt");
   });
 
+  it("l'avenant lu est celui de la page (demandes-page-v1), jamais l'avenant de l'option d'appel", async () => {
+    await enregistrerDemandePage(args());
+    expect(h.avenant).toHaveBeenCalledTimes(1);
+    expect(h.avenant.mock.calls[0]![0].where).toEqual({
+      apporteurId: "33333333-3333-4333-8333-333333333333",
+      version: "demandes-page-v1",
+      statut: "accepte",
+    });
+  });
+
   // Verdict n° 3 (C3) : une demande qui suit le régime naît AVEC son régime, même si la pose de l'offre échoue ensuite.
   it("C3 : sous régime, le régime est écrit à la création ; hors régime, jamais", async () => {
     h.regime.mockResolvedValue(true);

@@ -50,6 +50,9 @@ export function CarteAppelEspace({
       peutAgir={peutAgir}
       resultat={resultatPourCarte(resultat, d.id, vue)}
       lienEcrire={`mailto:${ADRESSE_CONTACT}`}
+      {...(dossier
+        ? { lienSuite: `/apporteur/dossier/${dossier.id}/${dossier.jeton}/entreprises` }
+        : {})}
       gestePrendre={
         peutAgir ? (
           <form action={prendreAppel} className="grid gap-3">

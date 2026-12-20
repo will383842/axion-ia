@@ -54,6 +54,10 @@ import { TEXTES_GARDE } from "../demandes/textes-garde";
 import { Coquille, EcranEtat } from "../Coquille";
 import { DepotPiece } from "../DepotPiece";
 import { DossierEnLigne, type DossierPublic } from "../DossierEnLigne";
+import {
+  EncartAvenantAppel,
+  lireEtatEncartAvenantAppel,
+} from "../avenant-appel/EncartAvenantAppel";
 import { EspaceCadre } from "../EspaceCadre";
 import { TEXTES } from "../textes";
 import { texteEtatAvecReste } from "../textes-declaration";
@@ -562,6 +566,8 @@ export async function VueAccueil({
     if (supportsFichesActifs()) {
       const avenantEnAttente =
         contexte.mode === "apporteur" ? await avenantAttend(dossier.id) : false;
+      const encartAppel =
+        contexte.mode === "apporteur" ? await lireEtatEncartAvenantAppel(dossier.id) : null;
       // « Pour démarrer » (DS-26) : seulement chez la personne, avec SON id et SON jeton.
       const pourDemarrer =
         contexte.mode === "apporteur" ? await lirePourDemarrer(dossier, base) : null;
@@ -574,6 +580,7 @@ export async function VueAccueil({
           prenom={dossier.prenom}
           titre={TEXTES_ESPACE.bonjour(dossier.prenom)}
         >
+          <EncartAvenantAppel etat={encartAppel} base={base} />
           <AccueilSimple
             dossier={dossier}
             contexte={contexte}
@@ -682,6 +689,8 @@ export async function VueAccueil({
       );
     }
 
+    const encartAppelAncien =
+      contexte.mode === "apporteur" ? await lireEtatEncartAvenantAppel(dossier.id) : null;
     return (
       <EspaceCadre
         actif="accueil"
@@ -691,6 +700,7 @@ export async function VueAccueil({
         prenom={dossier.prenom}
         titre={TEXTES_ESPACE.bonjour(dossier.prenom)}
       >
+        <EncartAvenantAppel etat={encartAppelAncien} base={base} />
         {/* 0. DEM-1e : un encart neutre quand une fenêtre de rappel est ouverte. Aucun nombre. */}
         {demandesAccueil && demandesAccueil.offresEnCours > 0 && contexte.mode === "apporteur" ? (
           <p className="bg-paper border-border mt-4 rounded-2xl border p-4 text-[16px]">

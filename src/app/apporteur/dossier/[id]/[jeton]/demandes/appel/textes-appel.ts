@@ -60,6 +60,9 @@ export const TEXTES_APPEL = {
   tropTardPriseDebut: "Vous avez parlé au client ?",
   tropTardPrise: "Vous avez parlé au client ? Écrivez-nous.",
   repriseEquipe: "Axion-IA.com s'occupe de cette demande.",
+  // Demande confiée à la personne par Axion-IA.com (état « attribuee ») : elle est à elle, la suite est dans son espace.
+  attribuee: "Cette demande est à vous.",
+  attribueeSuite: "Voir mon entreprise",
   dejaPrise: "Cette demande est déjà prise.",
   pause: "Une demande est arrivée. Axion-IA.com s'en occupe pendant votre pause.",
   nonPrenable: "Cette demande ne peut pas être prise ici. Axion-IA.com s'en occupe.",
@@ -78,6 +81,7 @@ export const TEXTES_APPEL = {
     inconnu: "Axion-IA.com s'en occupe",
     non_prenable: "Axion-IA.com s'en occupe",
     plus_disponible: "Plus disponible",
+    attribuee: "À vous",
   },
 
   fait: {
