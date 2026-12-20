@@ -1,17 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { NOMS_DEPARTEMENTS, localiserDansDepartement, nomDepartement } from "../departements";
 import { phraseLieu } from "../presence";
+import { DEPARTEMENTS_REF } from "@/lib/carte-france/referentiel";
+import { coordonneesDe } from "../geo";
 
 describe("noms des départements", () => {
-  it("couvre exactement les 101 codes des chefs-lieux (outre-mer compris)", () => {
+  it("couvre exactement les 101 codes du référentiel unique (outre-mer compris), chacun avec un chef-lieu", () => {
     expect(Object.keys(NOMS_DEPARTEMENTS)).toHaveLength(101);
-    const geo = readFileSync(join(__dirname, "../geo.ts"), "utf8");
-    const bloc = /const CHEFS_LIEUX[^=]*=\s*\{([\s\S]*?)\n\};/.exec(geo)?.[1] ?? "";
-    const codes = [...bloc.matchAll(/"(\w+)":/g)].map((m) => m[1]);
+    const codes = DEPARTEMENTS_REF.map((d) => d.code);
     expect(codes).toHaveLength(101);
     expect(Object.keys(NOMS_DEPARTEMENTS).sort()).toEqual([...codes].sort());
+    for (const code of codes)
+      expect(coordonneesDe({ departement: code, ville: "" })?.precision, code).toBe("departement");
   });
 
   it("donne le nom, avec son article", () => {
