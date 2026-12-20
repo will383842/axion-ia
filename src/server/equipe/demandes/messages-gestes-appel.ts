@@ -21,6 +21,7 @@ import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { SITE_URL } from "@/lib/site-url";
 import { emissionAppelPermise, receptionAppelEnService } from "./reception-en-service";
+import { tracerIssueEmission, type IssueEmission } from "./trace-emission";
 
 import {
   emettreCoordonnees,
@@ -30,6 +31,7 @@ import {
   libelleHeure,
   mettreEnFileMessageClient,
   REGIME_APPEL,
+  type ResultatEmission,
 } from "./emetteurs-appel";
 
 const JOUR_MS = 86_400_000;
@@ -176,12 +178,23 @@ async function informer(cle: string, etape: string, texte: () => Promise<string>
   }
 }
 
-async function sansErreur(f: () => Promise<unknown>): Promise<void> {
+/**
+ * Garde le résultat de l'émetteur : hors « mis en file », une ligne de fiche (et l'alerte équipe en cas de panne). Ne
+ * change jamais le résultat du geste ; une exception est tracée « echec ».
+ */
+async function sansErreur(
+  demandeId: string,
+  gabarit: string,
+  f: () => Promise<ResultatEmission | void>,
+): Promise<void> {
+  let issue: IssueEmission = "mis-en-file";
   try {
-    await f();
+    const r = await f();
+    if (r) issue = r;
   } catch {
-    // Ne change jamais le résultat du geste.
+    issue = "echec";
   }
+  await tracerIssueEmission({ demandeId, gabarit, issue });
 }
 
 // ───────────────────────── réservation du message au client (DANS la transaction) ─────────────────────────
@@ -209,7 +222,9 @@ export async function envoyerMessageClientReserve(
   demandeId: string,
   reserveAt: Date,
 ): Promise<void> {
-  await sansErreur(() => mettreEnFileMessageClient(demandeId, reserveAt));
+  await sansErreur(demandeId, "demande-appel-client", () =>
+    mettreEnFileMessageClient(demandeId, reserveAt),
+  );
 }
 
 // ───────────────────────── après chaque geste (APRÈS la transaction) ─────────────────────────
@@ -226,7 +241,7 @@ export interface ApresPrise {
 /** Prise réussie : e-mail des coordonnées à l'apporteur, puis information interne. */
 export async function apresPrise(e: ApresPrise): Promise<void> {
   if (!(await messagesAppelAllumes(prisma, e.demandeId))) return;
-  await sansErreur(() => emettreCoordonnees(e.demandeId));
+  await sansErreur(e.demandeId, "demande-appel-coordonnees", () => emettreCoordonnees(e.demandeId));
   await informer(`appel-info-prise-${e.demandeId}`, "appel-info-prise", async () =>
     texteInfoPrise({
       ...(await noms(e.apporteurId, e.submissionId)),
@@ -251,7 +266,9 @@ export interface ApresEssai {
 /** Essai noté : rappel à l'apporteur, information interne. Le message au client ne part jamais ici. */
 export async function apresEssai(e: ApresEssai): Promise<void> {
   if (!(await messagesAppelAllumes(prisma, e.demandeId))) return;
-  await sansErreur(() => emettreRappeler(e.demandeId, e.numero));
+  await sansErreur(e.demandeId, "demande-appel-rappeler", () =>
+    emettreRappeler(e.demandeId, e.numero),
+  );
   await informer(`appel-info-essai-${e.demandeId}-${e.numero}`, "appel-info-essai", async () =>
     texteInfoEssai({
       ...(await noms(e.apporteurId, e.submissionId)),
@@ -298,9 +315,9 @@ export async function apresReservationTardive(e: {
   contactAt: Date;
 }): Promise<void> {
   if (!(await messagesAppelAllumes(prisma, e.demandeId))) return;
-  await sansErreur(async () => {
+  await sansErreur(e.demandeId, "demande-appel-reservee", async () => {
     const fin = await finDeReservation(e.presentationId);
-    if (fin) await emettreReservee(e.demandeId, fin, e.contactAt);
+    if (fin) return emettreReservee(e.demandeId, fin, e.contactAt);
   });
 }
 
@@ -309,9 +326,9 @@ export async function apresContact(e: ApresContact): Promise<void> {
   if (!(await messagesAppelAllumes(prisma, e.demandeId))) return;
   if (e.presentationId) {
     const presentationId = e.presentationId;
-    await sansErreur(async () => {
+    await sansErreur(e.demandeId, "demande-appel-reservee", async () => {
       const fin = await finDeReservation(presentationId);
-      if (fin) await emettreReservee(e.demandeId, fin, e.faitAt);
+      if (fin) return emettreReservee(e.demandeId, fin, e.faitAt);
     });
   }
   await informer(`appel-info-contact-${e.demandeId}`, "appel-info-contact", async () =>
@@ -332,5 +349,5 @@ export async function apresContact(e: ApresContact): Promise<void> {
  */
 export async function apresReprise(demandeId: string): Promise<void> {
   if (!(await messagesAppelAllumes(prisma, demandeId))) return;
-  await sansErreur(() => emettreDelaiFini(demandeId));
+  await sansErreur(demandeId, "demande-appel-delai-fini", () => emettreDelaiFini(demandeId));
 }

@@ -35,6 +35,12 @@ import { recouperApporteur, sirenNormalise } from "@/server/equipe/demandes/reco
 import { adminPath } from "@/lib/admin-path";
 import { SITE_URL } from "@/lib/site-url";
 import { emettreAttribuee } from "@/server/equipe/demandes/emetteurs-appel";
+import {
+  phraseIssueEmission,
+  tracerIssueEmission,
+  traceDemandeEmission,
+  type IssueEmission,
+} from "@/server/equipe/demandes/trace-emission";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 
 import { lireEtablissementParSiret } from "./annuaire";
@@ -604,10 +610,23 @@ export async function affecterDeForce(e: EntreeAffectation): Promise<ResultatAff
   // Hors transaction : l'écriture est faite, rien de ce qui suit ne la défait.
   if (resultat.appel) {
     // `appel_v4` : UN seul e-mail (`demande-appel-attribuee`) remplace l'annonce d'attribution.
+    let issue: IssueEmission = "echec";
     try {
-      await emettreAttribuee(resultat.appel.demandeId, e.apporteurId);
+      issue = await emettreAttribuee(resultat.appel.demandeId, e.apporteurId);
     } catch {
-      // Fail-soft : l'attribution est écrite.
+      // Fail-soft : l'attribution est écrite ; l'échec est tracé ci-dessous.
+    }
+    // Le résultat est lu : hors « mis en file », une ligne de fiche et l'alerte équipe (jamais de refus muet).
+    await tracerIssueEmission({
+      demandeId: resultat.appel.demandeId,
+      gabarit: "demande-appel-attribuee",
+      issue,
+    });
+    if (traceDemandeEmission(issue)) {
+      const phrase = phraseIssueEmission(issue);
+      resultat.avertissement = resultat.avertissement
+        ? `${resultat.avertissement} ${phrase}`
+        : phrase;
     }
     try {
       const prenom = resultat.prenom?.trim() || "un collaborateur";
