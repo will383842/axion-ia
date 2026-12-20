@@ -634,6 +634,10 @@ async function ajouterOffrePriorite(
         ajout(d.repriseAt ?? recueAt, "Entreprise déjà suivie : demande rendue à l'équipe");
         return;
       }
+      if (d.repriseMotif === "autre_declaration") {
+        ajout(d.repriseAt ?? recueAt, "Demande close : un autre apporteur a réservé l'entreprise");
+        return;
+      }
       if (!d.gardeJusquAt) return;
       const limiteAppel = libelleLimite(d.gardeJusquAt, recueAt);
       if (d.promesseClientAt === null) {
