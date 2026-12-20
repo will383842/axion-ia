@@ -179,9 +179,15 @@ describe("PC-MOBILE-2 · fiche allégée sur téléphone", () => {
     const pastilles = racine.querySelector("#secteurs .mt-6");
     expect(pastilles?.classList.contains("sup")).toBe(true);
     expect(pastilles?.querySelectorAll("li").length).toBeGreaterThan(20);
-    expect(norm(racine.querySelector("#secteurs details.bsc .bo")?.textContent ?? "")).toMatch(
-      /^Voir les \d+ secteurs$/,
+    expect(norm(racine.querySelector("#secteurs details.bsc .bo")?.textContent ?? "")).toBe(
+      "Voir les autres exemples",
     );
+    // Les secteurs sont des exemples : la phrase qui dit « tous les secteurs » est visible partout.
+    const tous = Array.from(racine.querySelectorAll("#secteurs > div > p, #secteurs p")).find((p) =>
+      norm(p.textContent ?? "").includes("accompagne tous les secteurs"),
+    );
+    expect(tous).toBeTruthy();
+    expect(tous?.classList.contains("sup")).toBe(false);
     // Cartes détaillées : trois visibles, les suivantes repliées.
     const cartes = Array.from(racine.querySelectorAll("#secteurs .sg > li"));
     expect(cartes.length).toBe(4);
