@@ -235,7 +235,7 @@ export const SARTROUVILLE_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour un audit IA à Sartrouville ?",
-      a: "L'Audit sur place est livré après validation de la demande. Les interventions sur site sont planifiables sous 2 à 3 semaines selon nos disponibilités.",
+      a: "L'audit sur place donne lieu à un rapport écrit après validation de la demande. Les interventions sur site sont planifiables sous 2 à 3 semaines selon nos disponibilités.",
     },
     {
       q: "Accompagnez-vous les artisans BTP et commerçants de Sartrouville ?",

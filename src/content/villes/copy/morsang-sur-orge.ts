@@ -247,7 +247,7 @@ export const MORSANG_SUR_ORGE_COPY: VilleCopy = {
     },
     {
       q: "Quel est le délai d'intervention à Morsang-sur-Orge ?",
-      a: "Audit sur place livré après commande. Les interventions sur site et l'implémentation sont planifiées selon disponibilités, généralement sous 2 à 4 semaines.",
+      a: "L'audit sur place donne lieu à un rapport écrit après commande. Les interventions sur site et l'implémentation sont planifiées selon disponibilités, généralement sous 2 à 4 semaines.",
     },
   ],
 };

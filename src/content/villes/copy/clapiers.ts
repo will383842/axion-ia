@@ -51,7 +51,7 @@ export const CLAPIERS_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une mission à Clapiers ?",
-      a: "Audit sur place livré après validation. Les interventions sur site sont planifiées sous 2 à 3 semaines selon la disponibilité de votre équipe. Implémentation sur 4 à 8 semaines selon la complexité.",
+      a: "L'audit sur place donne lieu à un rapport écrit après validation. Les interventions sur site sont planifiées sous 2 à 3 semaines selon la disponibilité de votre équipe. Implémentation sur 4 à 8 semaines selon la complexité.",
     },
     {
       q: "Comment Axion-IA.com assure-t-il la conformité RGPD à Clapiers ?",

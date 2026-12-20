@@ -334,7 +334,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "Can you work fully remote or internationally?",
       answer:
-        "Yes to both. Secure video calls, encrypted screen sharing, deliverables within 48h. We deliver in French or English, across the European Union and beyond (Switzerland, UK, Quebec, French-speaking North Africa). Hybrid format available (on-site + remote).",
+        "Yes to both. Secure video calls, encrypted screen sharing, written deliverables. We deliver in French or English, across the European Union and beyond (Switzerland, UK, Quebec, French-speaking North Africa). Hybrid format available (on-site + remote).",
     },
   },
   {
@@ -1790,12 +1790,12 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "À quoi sert le coaching 1-to-1 IA pour les dirigeants ?",
       answer:
-        "À prendre de la hauteur sur l'IA sans y passer vos soirées. Le coaching 1-to-1 dirigeant est une journée de 7 à 8 heures en tête-à-tête avec un intervenant senior, préparée en amont sur votre secteur, sur devis. Elle ne porte pas sur l'entreprise entière mais sur vous — votre temps, vos décisions, votre charge personnelle. On déroule le panorama IA de votre secteur, préparé avant la journée, on hiérarchise 5 à 10 leviers par impact et par urgence, et on regarde ce que cela donne à trois ans.\n\nLes usages travaillés sont ceux de votre quotidien : préparation de réunions, lecture rapide de dossiers, rédaction stratégique, veille sectorielle automatisée. Sous 7 jours, vous recevez la note de cadrage stratégique — le panorama sourcé et vos leviers priorisés — qui devient une base de discussion utilisable telle quelle avec votre équipe de direction. La journée se tient sur site, à distance ou en hybride, partout en France métropolitaine et dans les DROM.",
+        "À prendre de la hauteur sur l'IA sans y passer vos soirées. Le coaching 1-to-1 dirigeant est une journée de 7 à 8 heures en tête-à-tête avec un intervenant senior, préparée en amont sur votre secteur, sur devis. Elle ne porte pas sur l'entreprise entière mais sur vous — votre temps, vos décisions, votre charge personnelle. On déroule le panorama IA de votre secteur, préparé avant la journée, on hiérarchise 5 à 10 leviers par impact et par urgence, et on regarde ce que cela donne à trois ans.\n\nLes usages travaillés sont ceux de votre quotidien : préparation de réunions, lecture rapide de dossiers, rédaction stratégique, veille sectorielle automatisée. Vous recevez ensuite la note de cadrage stratégique — le panorama sourcé et vos leviers priorisés — qui devient une base de discussion utilisable telle quelle avec votre équipe de direction. La journée se tient sur site, à distance ou en hybride, partout en France métropolitaine et dans les DROM.",
       keyPoints: [
         "Une journée de 7 à 8 h en tête-à-tête, préparée en amont sur votre secteur",
         "Le périmètre, c'est vous : votre temps, vos décisions, votre charge",
         "Panorama IA sectoriel puis 5 à 10 leviers hiérarchisés par impact et urgence",
-        "Note de cadrage stratégique remise sous 7 jours",
+        "Note de cadrage stratégique",
         "Sur site, à distance ou en hybride, partout en France",
       ],
       facts: [
@@ -1821,7 +1821,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
             "5 à 10 leviers classés par impact et par urgence, avec l'effort associé. On travaille aussi vos usages personnels : réunions, dossiers, rédaction, veille.",
         },
         {
-          title: "Note de cadrage sous 7 jours",
+          title: "Note de cadrage",
           detail:
             "Le panorama sourcé et vos leviers priorisés, sous une forme présentable à votre équipe de direction sans réécriture.",
         },
@@ -1970,7 +1970,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Mesurer, pas ressentir",
           detail:
-            "Le livrable écrit arrive sous 7 jours avec un plan d'action chiffré. Les semaines suivantes servent à vérifier le temps réellement gagné sur les tâches visées.",
+            "Le livrable écrit arrive ensuite avec un plan d'action chiffré. Les semaines suivantes servent à vérifier le temps réellement gagné sur les tâches visées.",
         },
         {
           title: "Un pilote sur un seul cas",
@@ -2014,9 +2014,9 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Combien de temps dure un audit IA ?",
       answer:
-        "Cela dépend du niveau d'audit : d'une seule journée à neuf semaines. L'audit sur place, destiné aux TPE, tient en une journée complète dans vos locaux, de 9 h à 17 h ; le rapport de synthèse suit sous 48 heures ouvrées, au plus tard sous sept jours.\n\nLes niveaux supérieurs sont des missions. L'audit Ciblé, qui couvre un département, se déroule sur trois à quatre semaines — parfois deux pour un périmètre simple traité à distance. L'audit Stratégique PME couvre deux à quatre services sur cinq à six semaines, restitution en COMEX comprise. L'audit Stratégique ETI, transverse et multi-BU, demande neuf semaines et vingt à trente entretiens.\n\nLa vraie question n'est pas la durée de la mission mais votre charge interne, et elle reste faible : six à dix heures cumulées sur trois semaines pour un audit Ciblé, huit à quinze heures sur cinq à six semaines pour un Stratégique PME. Les entretiens sont planifiés au fil de l'eau, sans gel d'activité. Comptez enfin deux à trois semaines entre la signature et le démarrage, le temps de caler les disponibilités.",
+        "Cela dépend du niveau d'audit : d'une seule journée à neuf semaines. L'audit sur place, destiné aux TPE, tient en une journée complète dans vos locaux, de 9 h à 17 h ; le rapport de synthèse suit.\n\nLes niveaux supérieurs sont des missions. L'audit Ciblé, qui couvre un département, se déroule sur trois à quatre semaines — parfois deux pour un périmètre simple traité à distance. L'audit Stratégique PME couvre deux à quatre services sur cinq à six semaines, restitution en COMEX comprise. L'audit Stratégique ETI, transverse et multi-BU, demande neuf semaines et vingt à trente entretiens.\n\nLa vraie question n'est pas la durée de la mission mais votre charge interne, et elle reste faible : six à dix heures cumulées sur trois semaines pour un audit Ciblé, huit à quinze heures sur cinq à six semaines pour un Stratégique PME. Les entretiens sont planifiés au fil de l'eau, sans gel d'activité. Comptez enfin deux à trois semaines entre la signature et le démarrage, le temps de caler les disponibilités.",
       keyPoints: [
-        "Audit sur place : 1 journée complète (9 h-17 h), rapport sous 48 h ouvrées",
+        "Audit sur place : 1 journée complète (9 h-17 h), rapport écrit",
         "Audit Ciblé : 3 à 4 semaines sur un département",
         "Stratégique PME : 5 à 6 semaines sur 2 à 4 services",
         "Stratégique ETI : 9 semaines et 20 à 30 entretiens",
@@ -3746,12 +3746,12 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Quel audit IA pour une TPE ou une PME ?",
       answer:
-        "Cela dépend surtout de votre effectif. Une TPE (moins de 10 salariés) ou une petite entreprise jusqu'à 19 salariés — artisan, commerçant, profession libérale, indépendant — relève de l'audit sur place : une journée complète dans vos locaux, de 9 h à 17 h. On cartographie toute l'activité, on teste l'IA en direct sur deux ou trois de vos vrais cas, et le rapport de synthèse suit sous 48 heures ouvrées.\n\nUne PME s'oriente vers l'audit Ciblé quand un seul département est concerné — marketing, RH, opérations, finance, juridique ou support — sur trois à quatre semaines. Quand plusieurs services le sont, c'est l'audit Stratégique PME : deux à quatre services cartographiés sur cinq à six semaines, avec une roadmap 12-24 mois et une restitution en COMEX.\n\nDans tous les cas, vous repartez avec une feuille de route priorisée et chiffrée, calibrée sur votre taille et votre secteur — pas un rapport théorique. Un Diagnostic IA permet de choisir le bon niveau avant tout devis : c'est le point de départ le plus sûr pour démarrer l'IA sans se disperser.",
+        "Cela dépend surtout de votre effectif. Une TPE (moins de 10 salariés) ou une petite entreprise jusqu'à 19 salariés — artisan, commerçant, profession libérale, indépendant — relève de l'audit sur place : une journée complète dans vos locaux, de 9 h à 17 h. On cartographie toute l'activité, on teste l'IA en direct sur deux ou trois de vos vrais cas, et le rapport de synthèse suit.\n\nUne PME s'oriente vers l'audit Ciblé quand un seul département est concerné — marketing, RH, opérations, finance, juridique ou support — sur trois à quatre semaines. Quand plusieurs services le sont, c'est l'audit Stratégique PME : deux à quatre services cartographiés sur cinq à six semaines, avec une roadmap 12-24 mois et une restitution en COMEX.\n\nDans tous les cas, vous repartez avec une feuille de route priorisée et chiffrée, calibrée sur votre taille et votre secteur — pas un rapport théorique. Un Diagnostic IA permet de choisir le bon niveau avant tout devis : c'est le point de départ le plus sûr pour démarrer l'IA sans se disperser.",
       keyPoints: [
         "TPE et petites entreprises jusqu'à 19 salariés : audit sur place, 1 journée complète dans vos locaux",
         "PME, un seul département concerné : audit Ciblé, 3 à 4 semaines",
         "PME, plusieurs services : Stratégique PME, 5 à 6 semaines et roadmap 12-24 mois",
-        "Rapport de synthèse sous 48 h ouvrées pour l'audit sur place",
+        "Rapport de synthèse pour l'audit sur place",
         "Un Diagnostic IA fixe le bon niveau avant tout devis",
       ],
       facts: [
@@ -3774,7 +3774,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Le rapport et la restitution",
           detail:
-            "Feuille de route priorisée et chiffrée : sous 48 heures ouvrées pour l'audit sur place, en fin de mission avec restitution COMEX pour une PME.",
+            "Feuille de route priorisée et chiffrée : remise à l'issue de l'audit sur place, en fin de mission avec restitution COMEX pour une PME.",
         },
       ],
       nuances: [
@@ -4713,7 +4713,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Proposez-vous un accompagnement IA individuel pour dirigeant ?",
       answer:
-        "Oui, et il est strictement individuel : une personne, un intervenant senior, aucune salle de formation. Le format de référence est la journée de 7 à 8 heures avec le dirigeant, déclinable sur deux jours quand le périmètre le justifie. Elle se tient dans vos locaux, à distance ou en hybride, sur les 13 régions et les 5 DROM ; à l'international, nous intervenons dans les structures francophones sur des missions d'une semaine minimum.\n\nLa confidentialité fait partie du cadre : on travaille sur vos vrais dossiers, vos vrais comptes et vos vrais chiffres, et rien n'est conservé après la journée. C'est aussi le même expert du premier échange à la remise du livrable — vous n'expliquez jamais deux fois votre contexte, et personne ne repart avec la moitié de l'histoire. Concrètement, un Diagnostic IA de 45 minutes suffit à choisir le format et à caler la date ; le devis suit sous 48 h ouvrées, et la note de cadrage écrite arrive sous 7 jours après la journée.",
+        "Oui, et il est strictement individuel : une personne, un intervenant senior, aucune salle de formation. Le format de référence est la journée de 7 à 8 heures avec le dirigeant, déclinable sur deux jours quand le périmètre le justifie. Elle se tient dans vos locaux, à distance ou en hybride, sur les 13 régions et les 5 DROM ; à l'international, nous intervenons dans les structures francophones sur des missions d'une semaine minimum.\n\nLa confidentialité fait partie du cadre : on travaille sur vos vrais dossiers, vos vrais comptes et vos vrais chiffres, et rien n'est conservé après la journée. C'est aussi le même expert du premier échange à la remise du livrable — vous n'expliquez jamais deux fois votre contexte, et personne ne repart avec la moitié de l'histoire. Concrètement, un Diagnostic IA de 45 minutes suffit à choisir le format et à caler la date ; le devis suit sous 48 h ouvrées, et la note de cadrage écrite arrive ensuite après la journée.",
       keyPoints: [
         "Une seule personne accompagnée, par un intervenant senior",
         "Journée de 7 à 8 h, déclinable sur deux jours selon le périmètre",
@@ -4810,12 +4810,12 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Le coaching IA est-il adapté aux cadres et aux managers ?",
       answer:
-        "Oui, et c'est souvent le profil sur lequel le retour est le plus visible. La journée 1-to-1 s'adresse à n'importe quel poste — responsable administratif, comptabilité, achats, RH, marketing, encadrement d'équipe — et se tient sur devis. On part de vos tâches réelles : reporting hebdomadaire, comptes-rendus de réunion, tri des mails, notes internes, réponses récurrentes, tableaux de suivi. On les allège une par une, sur vos propres dossiers et vos propres outils.\n\nLa particularité d'un manager, c'est le double bénéfice : ce qu'il gagne pour lui, et ce qu'il devient capable de transmettre à son équipe. Vous repartez de la journée avec 3 à 5 méthodes pratiquées, utilisables dès le lendemain, puis votre cahier de prompts et un plan d'action sous 7 jours. Quand plusieurs managers sont concernés, une journée collective en groupe de 2 à 15 participants est souvent plus efficace qu'un 1-to-1 répété : {{price:formation-generale-1j|flat}} pour le groupe.",
+        "Oui, et c'est souvent le profil sur lequel le retour est le plus visible. La journée 1-to-1 s'adresse à n'importe quel poste — responsable administratif, comptabilité, achats, RH, marketing, encadrement d'équipe — et se tient sur devis. On part de vos tâches réelles : reporting hebdomadaire, comptes-rendus de réunion, tri des mails, notes internes, réponses récurrentes, tableaux de suivi. On les allège une par une, sur vos propres dossiers et vos propres outils.\n\nLa particularité d'un manager, c'est le double bénéfice : ce qu'il gagne pour lui, et ce qu'il devient capable de transmettre à son équipe. Vous repartez de la journée avec 3 à 5 méthodes pratiquées, utilisables dès le lendemain, puis votre cahier de prompts et un plan d'action. Quand plusieurs managers sont concernés, une journée collective en groupe de 2 à 15 participants est souvent plus efficace qu'un 1-to-1 répété : {{price:formation-generale-1j|flat}} pour le groupe.",
       keyPoints: [
         "Ouvert à tous les postes d'encadrement, au tarif collaborateur",
         "On part des tâches réelles : reporting, comptes-rendus, mails, notes internes",
         "3 à 5 méthodes pratiquées, utilisables dès le lendemain",
-        "Cahier de prompts et plan d'action sous 7 jours",
+        "Cahier de prompts et plan d'action",
         "Plusieurs managers concernés : la journée collective est souvent plus adaptée",
       ],
       facts: [
@@ -4868,13 +4868,13 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Un coaching IA pour prendre en main les outils, c'est possible ?",
       answer:
-        "Oui, et c'est le format le plus rapide pour devenir autonome. Le Coaching IA 1-to-1 se déroule sur une journée de 7 à 8 heures, en tête-à-tête avec un intervenant senior, sur votre poste de travail réel et vos propres dossiers. On prend en main les assistants les plus utilisés en entreprise — ChatGPT, Claude et Gemini — ainsi que les extensions de navigateur et les transcripteurs de réunion, puis on crée vos assistants IA personnels. Rien n'est générique : on travaille sur vos documents, vos données, votre quotidien. Vous repartez avec 3 à 5 méthodes maîtrisées, un cahier de prompts qui reste le vôtre et un plan d'action chiffré ; le livrable écrit suit sous 7 jours. La journée se tient sur site, à distance ou en hybride.",
+        "Oui, et c'est le format le plus rapide pour devenir autonome. Le Coaching IA 1-to-1 se déroule sur une journée de 7 à 8 heures, en tête-à-tête avec un intervenant senior, sur votre poste de travail réel et vos propres dossiers. On prend en main les assistants les plus utilisés en entreprise — ChatGPT, Claude et Gemini — ainsi que les extensions de navigateur et les transcripteurs de réunion, puis on crée vos assistants IA personnels. Rien n'est générique : on travaille sur vos documents, vos données, votre quotidien. Vous repartez avec 3 à 5 méthodes maîtrisées, un cahier de prompts qui reste le vôtre et un plan d'action chiffré ; le livrable écrit suit. La journée se tient sur site, à distance ou en hybride.",
       keyPoints: [
         "Une journée de 7 à 8 h, une seule personne — jamais un groupe",
         "Sur votre poste réel, vos comptes et vos vrais documents",
         "ChatGPT, Claude et Gemini, extensions, transcripteurs, puis vos propres assistants",
         "3 à 5 méthodes maîtrisées et un cahier de prompts qui reste le vôtre",
-        "Livrable écrit sous 7 jours",
+        "Livrable écrit",
       ],
       facts: [
         { figure: "7-8 h", label: "en tête-à-tête" },
@@ -4901,7 +4901,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Plan d'action et suite",
           detail:
-            "Ce que vous appliquez seul dès le lendemain, et ce qui mériterait un accompagnement dédié. Le livrable écrit arrive sous 7 jours.",
+            "Ce que vous appliquez seul dès le lendemain, et ce qui mériterait un accompagnement dédié. Le livrable écrit arrive ensuite.",
         },
       ],
       nuances: [
@@ -4925,7 +4925,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "Un coaching IA pour prendre en main les outils, c'est possible ?",
       answer:
-        "Oui, et c'est le format le plus rapide pour devenir autonome. Le Coaching IA 1-to-1 se déroule sur une journée de 7 à 8 heures, en tête-à-tête avec un intervenant senior, sur votre poste de travail réel et vos propres dossiers. On prend en main les assistants les plus utilisés en entreprise — ChatGPT, Claude et Gemini — ainsi que les extensions de navigateur et les transcripteurs de réunion, puis on crée vos assistants IA personnels. Rien n'est générique : on travaille sur vos documents, vos données, votre quotidien. Vous repartez avec 3 à 5 méthodes maîtrisées, un cahier de prompts qui reste le vôtre et un plan d'action chiffré ; le livrable écrit suit sous 7 jours. La journée se tient sur site, à distance ou en hybride.",
+        "Oui, et c'est le format le plus rapide pour devenir autonome. Le Coaching IA 1-to-1 se déroule sur une journée de 7 à 8 heures, en tête-à-tête avec un intervenant senior, sur votre poste de travail réel et vos propres dossiers. On prend en main les assistants les plus utilisés en entreprise — ChatGPT, Claude et Gemini — ainsi que les extensions de navigateur et les transcripteurs de réunion, puis on crée vos assistants IA personnels. Rien n'est générique : on travaille sur vos documents, vos données, votre quotidien. Vous repartez avec 3 à 5 méthodes maîtrisées, un cahier de prompts qui reste le vôtre et un plan d'action chiffré ; le livrable écrit suit. La journée se tient sur site, à distance ou en hybride.",
     },
   },
 ];

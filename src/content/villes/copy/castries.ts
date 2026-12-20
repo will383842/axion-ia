@@ -55,7 +55,7 @@ export const CASTRIES_COPY: VilleCopy = {
     },
     {
       q: "Quels sont vos tarifs pour une mission IA à Castries ?",
-      a: "Audit sur place {{price:audit-flash|flat}} (diagnostic et plan d'action sous 7 jours), Formation 4 h {{price:intervention-4h|flat}} (atelier sur site), Implémentation et Coaching 1-to-1 dès {{price:intervention-dirigeants|flat}}. Tarifs publics affichés, pas de devis opaque.",
+      a: "Audit sur place {{price:audit-flash|flat}} (diagnostic et plan d'action), Formation 4 h {{price:intervention-4h|flat}} (atelier sur site), Implémentation et Coaching 1-to-1 dès {{price:intervention-dirigeants|flat}}. Tarifs publics affichés, pas de devis opaque.",
     },
     {
       q: "Quels délais pour une intervention sur site à Castries ?",

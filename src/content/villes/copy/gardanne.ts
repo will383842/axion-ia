@@ -231,7 +231,7 @@ export const GARDANNE_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une mission à Gardanne ?",
-      a: "Williams intervient sur site à Gardanne sous 5 à 7 jours ouvrés après brief. Audit sur place livré en 4 heures sur site, implémentations entre 2 et 6 semaines selon la complexité.",
+      a: "Williams intervient sur site à Gardanne sous 5 à 7 jours ouvrés après brief. L'audit sur place donne lieu à un rapport écrit, implémentations entre 2 et 6 semaines selon la complexité.",
     },
     {
       q: "Axion-IA.com couvre-t-elle les communes autour de Gardanne ?",

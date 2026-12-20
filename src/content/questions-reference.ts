@@ -139,7 +139,7 @@ export const QUESTIONS_REFERENCE: Readonly<Record<string, QuestionReference>> = 
     id: "ref-coaching",
     question: "Qu’est-ce qu’un coaching IA individuel pour un dirigeant ?",
     reponse:
-      "Un coaching IA individuel est une journée en tête-à-tête (7 à 8 heures) entre un dirigeant ou un collaborateur et un expert Axion-IA.com, préparée en amont sur votre métier et menée sur vos vraies tâches. Vous recevez un livrable personnalisé sous 7 jours. Le coaching se fait partout en France, sur devis écrit après un premier échange gratuit.",
+      "Un coaching IA individuel est une journée en tête-à-tête (7 à 8 heures) entre un dirigeant ou un collaborateur et un expert Axion-IA.com, préparée en amont sur votre métier et menée sur vos vraies tâches. Vous recevez un livrable personnalisé. Le coaching se fait partout en France, sur devis écrit après un premier échange gratuit.",
     sujet: "coaching IA",
     source: "src/app/[locale]/un-a-un/page.tsx",
   },

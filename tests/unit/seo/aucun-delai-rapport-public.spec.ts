@@ -40,6 +40,27 @@ const FORMULES: ReadonlyArray<{ nom: string; re: RegExp }> = [
     re: /ROI chiffré[^".\n]{0,25}(?:sous|en)\s+\d+\s+jours/i,
   },
   { nom: "Le rapport chiffré suit sous", re: /rapport chiffré suit sous/i },
+  // DELAI-2 : tous les rapports, notes, livrables et plans remis (audits, coaching, catalogue).
+  {
+    nom: "rapport / livrable / note / plan « sous 48 h » ou « sous 7 jours »",
+    re: /(?:rapport|livrable|note de cadrage|plan d['’]action|cahier de prompts|synthèse)[^.\n"`]{0,60}(?:sous|dans les)\s+(?:48\s*h|48\s*heures|7\s*j\b|7\s*jours|sept\s+jours)/i,
+  },
+  {
+    nom: "sous 48 h / 7 jours … au plus tard (remise d'un rapport)",
+    re: /(?:remis(?:e)?|livré(?:e)?)\s+sous\s+(?:48|7)\s*(?:h|j)|sous\s+48\s*h\s+ouvrées[^.\n"]{0,40}(?:7\s*j|7\s*jours)|(?:7\s*j|7\s*jours)\s+(?:max|au plus tard)/i,
+  },
+  {
+    nom: "report / deliverable / framing note within 48 h or 7 days (EN)",
+    re: /(?:report|framing note|action plan|synthesis)[^.\n"`]{0,60}(?:within|in)\s+(?:48\s*(?:business\s+|working\s+)?h|48\s+(?:business\s+|working\s+)?hours|7\s+days|seven\s+days)|(?:7|seven)\s+days\s+(?:max|at the latest)/i,
+  },
+  {
+    nom: "audit sur place « livré » (formule bancale sans rapport)",
+    re: /audit sur place (?:est )?livr(?:é|able)\b|audit sur place livré/i,
+  },
+  {
+    nom: "audit « livre une recommandation … en 5 jours »",
+    re: /livre une recommandation chiffrée en 5 jours|delivers a costed recommendation in 5 days/i,
+  },
 ];
 
 /** Dossiers de textes publics balayés (relatifs à la racine du dépôt). */
