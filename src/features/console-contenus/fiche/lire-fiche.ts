@@ -1,0 +1,135 @@
+// Fiche d'un contenu (lot L5) : lecture seule en base. Trois cas selon la clé (`contrat.ts`) :
+//   a-<id>  article publié          → vue du site (`loadBlogArticleForView`)
+//   j-<id>  écrit, à relire         → vue construite depuis la sortie du job (`vueDepuisJob`)
+//   s-<id>  sujet prévu, pas écrit  → sujet du plan (`PLAN_COMPLET`)
+// Tolère les stubs du build : une lecture qui échoue rend `null` (la page répond 404).
+
+import { prisma } from "@/lib/prisma";
+import { PLAN_COMPLET } from "@/server/content-gen/plan-365/plan-complet";
+import type { SujetPlan365 } from "@/server/content-gen/plan-365/types";
+import { chargerTypeContenu, loadBlogArticleForView } from "@/server/content-gen/blog/loader";
+import type { BlogArticleView } from "@/server/content-gen/blog/loader";
+import { resolveArticleRoute } from "@/server/content-gen/blog/resolve-article-route";
+import { gabaritPourType, type GabaritArticle } from "@/server/content-gen/blog/gabarits";
+import { empreinteSortie } from "@/server/content-gen/porte-qualite/empreinte";
+import { chapoDeRepli } from "@/server/content-gen/shared/sources-et-chapo";
+import type { TocItem } from "@/components/seo/ArticleTOC";
+import { familleDe, type Famille } from "../famille";
+import type { CleFiche } from "../liens";
+import { corpsAvecSommaire, preparerHtml, preparerTexte, vueDepuisJob } from "./vue-depuis-job";
+
+interface ApercuCommun {
+  readonly titre: string;
+  readonly famille: Famille;
+  readonly view: BlogArticleView;
+  /** Corps prêt à rendre (assaini, ancres posées) ; `null` si vide. */
+  readonly html: string | null;
+  readonly tocItems: ReadonlyArray<TocItem>;
+  readonly chapo: string | null;
+  readonly tldr: string | null;
+  readonly gabarit: GabaritArticle;
+}
+
+export interface FichePubliee extends ApercuCommun {
+  readonly genre: "a";
+  /** Adresse publique de l'article (chemin du site, sans domaine). */
+  readonly lienSite: string;
+}
+
+export interface FicheARelire extends ApercuCommun {
+  readonly genre: "j";
+  readonly jobId: string;
+  /** Statut de la relecture (`pending`, `approved`…) ; `null` : pas de ligne de relecture. */
+  readonly statutRelecture: string | null;
+  /** Empreinte du texte affiché, renvoyée telle quelle à `approveReview`. */
+  readonly empreinte: string | null;
+}
+
+export interface FichePrevue {
+  readonly genre: "s";
+  readonly sujet: SujetPlan365;
+  readonly famille: Famille;
+}
+
+export type Fiche = FichePubliee | FicheARelire | FichePrevue;
+
+export async function lireFiche(cle: CleFiche): Promise<Fiche | null> {
+  if (cle.genre === "s") {
+    const sujet = PLAN_COMPLET.find((s) => s.id === cle.id);
+    if (!sujet) return null;
+    // Les sujets du plan sont des guides ; la famille « ville » vient du secteur/activité ancré.
+    return { genre: "s", sujet, famille: familleDe({}) };
+  }
+  if (cle.genre === "a") return lireArticlePublie(cle.id);
+  return lireJob(cle.id);
+}
+
+async function lireArticlePublie(id: string): Promise<FichePubliee | null> {
+  const article = await prisma.article
+    .findUnique({
+      where: { id },
+      select: {
+        id: true,
+        isNews: true,
+        templateVariant: true,
+        status: true,
+        translations: { where: { locale: "fr" }, select: { slug: true }, take: 1 },
+      },
+    })
+    .catch(() => null);
+  const slug = article?.translations?.[0]?.slug;
+  if (!article || !slug) return null;
+  const view = await loadBlogArticleForView(slug, "fr").catch(() => null);
+  if (!view) return null;
+  const { html, tocItems } = corpsAvecSommaire(preparerHtml(view.body));
+  const type = await chargerTypeContenu(view);
+  const route = resolveArticleRoute({
+    isNews: article.isNews,
+    templateVariant: article.templateVariant,
+    slug,
+  });
+  return {
+    genre: "a",
+    titre: view.title,
+    famille: familleDe({ isNews: article.isNews, contentType: type }),
+    view,
+    html: html || null,
+    tocItems,
+    chapo: chapoDeRepli(view.excerpt, view.metaDescription) || null,
+    tldr: view.directAnswer ? preparerTexte(view.directAnswer) : null,
+    gabarit: gabaritPourType(type, html),
+    lienSite: `/fr/${route}/${slug}`,
+  };
+}
+
+async function lireJob(jobId: string): Promise<FicheARelire | null> {
+  const job = await prisma.contentGenJob
+    .findUnique({
+      where: { id: jobId },
+      select: {
+        id: true,
+        contentType: true,
+        anchorVilleSlug: true,
+        createdAt: true,
+        outputJsonRaw: true,
+        reviewQueue: { select: { id: true, status: true } },
+      },
+    })
+    .catch(() => null);
+  if (!job) return null;
+  const vue = vueDepuisJob(job.outputJsonRaw, job);
+  return {
+    genre: "j",
+    jobId: job.id,
+    titre: vue.titre,
+    famille: vue.famille,
+    view: vue.view,
+    html: vue.html || null,
+    tocItems: vue.tocItems,
+    chapo: vue.chapo,
+    tldr: vue.tldr,
+    gabarit: gabaritPourType(job.contentType, vue.html),
+    statutRelecture: job.reviewQueue?.status ?? null,
+    empreinte: empreinteSortie(job.outputJsonRaw),
+  };
+}

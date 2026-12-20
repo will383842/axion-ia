@@ -1,0 +1,146 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const auth = vi.fn();
+const lireFicheMock = vi.fn();
+vi.mock("@/auth", () => ({ auth: (...a: unknown[]) => auth(...a) }));
+vi.mock("next/navigation", () => ({
+  notFound: () => {
+    throw new Error("NEXT_NOT_FOUND");
+  },
+  redirect: (u: string) => {
+    throw new Error(`NEXT_REDIRECT:${u}`);
+  },
+}));
+vi.mock("@/features/console-contenus/Cadre", () => ({
+  Cadre: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+}));
+vi.mock("@/features/console-contenus/fiche/lire-fiche", () => ({
+  lireFiche: (...a: unknown[]) => lireFicheMock(...a),
+}));
+vi.mock("@/features/console-contenus/fiche/actions", () => ({
+  approuverDepuisFiche: async () => {},
+  demanderModificationsDepuisFiche: async () => {},
+}));
+vi.mock("@/features/console-contenus/fiche/fiche.css", () => ({}));
+vi.mock("@/components/article-v2/gabarits/GabaritActualite", () => ({
+  GabaritActualite: () => null,
+}));
+vi.mock("@/components/article-v2/ArticleGabarit", () => ({
+  ArticleGabarit: ({ view, html }: { view: { title: string }; html: string | null }) => (
+    <div data-gabarit>
+      <h1>{view.title}</h1>
+      <div dangerouslySetInnerHTML={{ __html: html ?? "" }} />
+    </div>
+  ),
+}));
+
+import PageFiche from "../../../../app/[locale]/(console-contenus)/[adminPrefix]/contenus/article/[cle]/page";
+
+const VUE = {
+  title: "Mon article",
+  slug: "mon-article",
+  isNews: false,
+  featuredImage: "https://x/y.jpg",
+};
+const BASE = {
+  titre: "Mon article",
+  famille: "guide",
+  view: VUE,
+  html: "<p>Corps</p>",
+  tocItems: [],
+  chapo: null,
+  tldr: null,
+  gabarit: "analyse",
+};
+const FICHE_A = { genre: "a", ...BASE, lienSite: "/fr/blog/mon-article" };
+const FICHE_J = {
+  genre: "j",
+  jobId: "j1",
+  ...BASE,
+  statutRelecture: "pending",
+  empreinte: "e".repeat(64),
+};
+const FICHE_S = {
+  genre: "s",
+  famille: "guide",
+  sujet: {
+    id: "E01",
+    question: "Comment former mon équipe ?",
+    motCle: "formation ia",
+    jourCible: "2027-01-05",
+    angle: "Un angle",
+  },
+};
+
+async function rendre(cle: string, fiche: unknown, role = "super_admin") {
+  auth.mockResolvedValue({ user: { role } });
+  lireFicheMock.mockResolvedValue(fiche);
+  const el = await PageFiche({
+    params: Promise.resolve({ adminPrefix: "pfx", cle }),
+    searchParams: Promise.resolve({}),
+  });
+  return renderToStaticMarkup(el);
+}
+
+describe("fiche d'un contenu", () => {
+  beforeEach(() => {
+    process.env.BLOG_GABARITS_V2 = "true";
+    lireFicheMock.mockReset();
+  });
+
+  it("clé mal formée : 404 sans lire la base", async () => {
+    await expect(rendre("x-123", FICHE_A)).rejects.toThrow("NEXT_NOT_FOUND");
+    await expect(rendre("a-../etc", FICHE_A)).rejects.toThrow("NEXT_NOT_FOUND");
+    expect(lireFicheMock).not.toHaveBeenCalled();
+  });
+
+  it("contenu introuvable : 404", async () => {
+    await expect(rendre("a-123", null)).rejects.toThrow("NEXT_NOT_FOUND");
+  });
+
+  it("a- publié : gabarit, « Voir sur le site » en nouvel onglet sûr, aucun bouton de décision", async () => {
+    const h = await rendre("a-123", FICHE_A);
+    expect(h).toContain("<h1>Mon article</h1>");
+    expect(h.match(/<h1/g)).toHaveLength(1);
+    expect(h).not.toContain("<main");
+    const lien = /<a[^>]*href="\/fr\/blog\/mon-article"[^>]*>/.exec(h)?.[0] ?? "";
+    expect(lien).toContain('target="_blank"');
+    expect(lien).toContain('rel="noopener noreferrer"');
+    expect(h).not.toContain("Approuver");
+  });
+
+  it("j- à relire : boutons pour qui peut écrire, empreinte en champ caché, mention des voisins", async () => {
+    const h = await rendre("j-j1", FICHE_J);
+    expect(h).toContain("Approuver");
+    expect(h).toContain("Demander des modifications");
+    expect(h).toContain(`name="empreinteTexte" value="${"e".repeat(64)}"`);
+    expect(h).toContain("Dans l&#x27;article en ligne : articles voisins");
+    expect(h.match(/<h1/g)).toHaveLength(1);
+  });
+
+  it("j- : boutons masqués pour un rôle sans écriture, ou si la relecture n'est plus en attente", async () => {
+    const lecteur = await rendre("j-j1", FICHE_J, "lecteur");
+    expect(lecteur).not.toContain("Approuver");
+    const fait = await rendre("j-j1", { ...FICHE_J, statutRelecture: "approved" });
+    expect(fait).not.toContain("Approuver");
+  });
+
+  it("s- prévu : sujet, mot-clé, date, angle ; aucun bouton « Changer la date »", async () => {
+    const h = await rendre("s-E01", FICHE_S);
+    expect(h).toContain("Comment former mon équipe ?");
+    expect(h).toContain("formation ia");
+    expect(h).toContain("2027-01-05");
+    expect(h).toContain("Un angle");
+    expect(h).not.toMatch(/Changer la date|Approuver/);
+    expect(h.match(/<h1/g)).toHaveLength(1);
+  });
+
+  it("gabarits éteints : message clair, lien « Voir sur le site », un seul h1", async () => {
+    process.env.BLOG_GABARITS_V2 = "false";
+    const h = await rendre("a-123", FICHE_A);
+    expect(h).toContain("Aperçu indisponible : les nouveaux gabarits sont éteints");
+    expect(h).toContain('href="/fr/blog/mon-article"');
+    expect(h.match(/<h1/g)).toHaveLength(1);
+  });
+});
