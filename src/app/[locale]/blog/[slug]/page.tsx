@@ -995,7 +995,6 @@ export default async function BlogArticle({ params }: Props) {
                     }
                   : {})}
                 publishedAt={view.publishedAt ? new Date(view.publishedAt) : null}
-                lastReviewedAt={view.updatedAt ? new Date(view.updatedAt) : null}
                 emitJsonLd={!isDbHtml}
                 locale={loc}
               />

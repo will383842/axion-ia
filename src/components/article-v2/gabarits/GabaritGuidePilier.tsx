@@ -274,7 +274,6 @@ export function GabaritGuidePilier(p: ArticleGuidePilierProps) {
             authorAvatarUrl={p.bylineAuteur.avatarUrl}
             authorBio={p.bylineAuteur.bio}
             publishedAt={new Date(p.publieLe.iso)}
-            lastReviewedAt={p.dateMiseAJourIso ? new Date(p.dateMiseAJourIso) : null}
             emitJsonLd={false}
             locale={loc}
           />

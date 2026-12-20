@@ -210,7 +210,6 @@ export function MiseEnPageAnalyse({
             authorAvatarUrl={p.bylineAuteur.avatarUrl}
             authorBio={p.bylineAuteur.bio}
             publishedAt={view.publishedAt ? new Date(view.publishedAt) : null}
-            lastReviewedAt={view.updatedAt ? new Date(view.updatedAt) : null}
             emitJsonLd={p.emettreJsonLdAuteur}
             locale={loc}
           />

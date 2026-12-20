@@ -75,11 +75,16 @@ function cadreUrlUnsplash(url: string): { url: string; hauteur: number } | null 
     const h = Number(u.searchParams.get("h"));
     if (!(w > 0) || !(h > 0)) return null;
     const hauteur = Math.round((OG_IMAGE_LARGEUR * h) / w);
-    u.searchParams.set("w", String(OG_IMAGE_LARGEUR));
-    u.searchParams.set("h", String(hauteur));
-    u.searchParams.set("fit", "crop");
-    u.searchParams.delete("auto");
-    u.searchParams.set("fm", "jpg");
+    // Paramètres d'origine, sauf ceux qu'on fixe (`auto` écarté : le type ne dépend pas de `Accept`).
+    const fixes = new Set(["w", "h", "fit", "auto", "fm"]);
+    const garde = [...u.searchParams.entries()].filter(([cle]) => !fixes.has(cle));
+    u.search = new URLSearchParams([
+      ...garde,
+      ["w", String(OG_IMAGE_LARGEUR)],
+      ["h", String(hauteur)],
+      ["fit", "crop"],
+      ["fm", "jpg"],
+    ]).toString();
     return { url: u.toString(), hauteur };
   } catch {
     return null;

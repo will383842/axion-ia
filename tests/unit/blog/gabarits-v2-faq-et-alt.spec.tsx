@@ -34,7 +34,7 @@ const nbFaqPage = (html: string) => (html.match(/"@type":"FAQPage"/g) ?? []).len
 describe("branche gabarits V2", () => {
   it("transmet la FAQ dédoublonnée, l'alt localisé et le FAQPage du corps", () => {
     expect(branche).toContain("faqItems: faqItemsAffiches");
-    expect(branche).toContain("featuredImageAlt: altImagePourLocale(");
+    expect(branche).toContain("featuredImageAlt: altImageArticle(");
     expect(branche).toContain(
       "jsonLd={[articleJsonLd, ...(faqCorpsJsonLd ? [faqCorpsJsonLd] : [])]}",
     );
