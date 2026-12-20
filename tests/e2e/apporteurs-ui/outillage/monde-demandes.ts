@@ -163,7 +163,12 @@ async function interrRestaurer(): Promise<unknown> {
     if (valeur === null) {
       await prisma.siteSetting.deleteMany({ where: { key } });
     } else {
-      await prisma.siteSetting.update({ where: { key }, data: { value: valeur as object } });
+      const value = valeur as object;
+      await prisma.siteSetting.upsert({
+        where: { key },
+        create: { key, value, category: "general", description: "e2e demandes" },
+        update: { value },
+      });
     }
   }
   return { ok: true };

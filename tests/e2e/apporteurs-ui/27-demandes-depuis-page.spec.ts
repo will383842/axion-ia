@@ -11,6 +11,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { ADMIN_PREFIX, loginAsAdmin } from "../fixtures/admin-auth";
 import { sauterSansBacASable } from "./outillage/bac-a-sable";
 import {
+  DELAI_AVEC_VERROU_MS,
   ENVOI,
   PARCOURS_ALLUME,
   attendreDemandes,
@@ -26,6 +27,7 @@ import {
   lireInterrupteurs,
   mondeDemandes,
   poserInterrupteurs,
+  prendreVerrouInterrupteurs,
   restaurerInterrupteurs,
   siretFictif,
   viderLimites,
@@ -54,8 +56,11 @@ test.describe.serial("@apporteur parcours 27 — demandes depuis la page d'un co
   let idA = "";
   let interrupteursAvant: Record<string, unknown> = {}; // l'état d'avant la tranche, remis dans afterAll
 
+  let libererVerrou: (() => Promise<void>) | undefined;
+
   test.beforeAll(async ({ browser }) => {
-    test.setTimeout(240_000); // au-dessus des 180 s de `loginAsAdmin` ; attend aussi 31 s le cache des interrupteurs
+    test.setTimeout(DELAI_AVEC_VERROU_MS); // au-dessus des 180 s de `loginAsAdmin` ; attend aussi 31 s le cache des interrupteurs
+    libererVerrou = await prendreVerrouInterrupteurs();
     await viderLimites();
     interrupteursAvant = lireInterrupteurs(Object.keys(PARCOURS_ALLUME));
     c = creerCollab({ court: "demandes-a" });
@@ -66,8 +71,12 @@ test.describe.serial("@apporteur parcours 27 — demandes depuis la page d'un co
   });
 
   test.afterAll(async () => {
-    await admin?.close();
-    restaurerInterrupteurs(interrupteursAvant);
+    try {
+      await admin?.close();
+      restaurerInterrupteurs(interrupteursAvant);
+    } finally {
+      await libererVerrou?.();
+    }
   });
 
   test("(a) formulaire envoyé : écran de succès juste, une seule demande même en double clic", async ({

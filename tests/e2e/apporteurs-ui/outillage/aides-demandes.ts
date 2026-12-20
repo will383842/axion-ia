@@ -2,6 +2,7 @@
 // Les écrans sont toujours pilotés par le navigateur ; ces aides ne font que poser le décor en base locale
 // (via `monde-demandes.ts`, qui refuse toute base non locale) et relire l'état pour le comparer à l'écran.
 import { execFileSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
 
 import { expect, type Page } from "@playwright/test";
 import Redis from "ioredis";
@@ -72,6 +73,45 @@ export const lireInterrupteurs = (cles: string[]): Record<string, unknown> =>
 export const restaurerInterrupteurs = (avant: Record<string, unknown>): void => {
   mondeDemandes("interr_restaurer", { avant });
 };
+
+const CLE_VERROU = "e2e:interrupteurs-demandes:verrou";
+/** Un verrou orphelin (processus tué) se libère seul ; le détenteur vivant le renouvelle. */
+const BAIL_MS = 90_000;
+/** Attente la plus longue : un parcours entier, reprises comprises. */
+const ATTENTE_VERROU_MS = 25 * 60_000;
+/** Budget du `beforeAll` qui prend le verrou : l'attente, puis la préparation du parcours. */
+export const DELAI_AVEC_VERROU_MS = ATTENTE_VERROU_MS + 240_000;
+// Comparer puis agir en UN seul appel : sinon le verrou pourrait changer de main entre les deux.
+const PROLONGER = `if redis.call("get", KEYS[1]) == ARGV[1] then return redis.call("pexpire", KEYS[1], ARGV[2]) else return 0 end`;
+const LIBERER = `if redis.call("get", KEYS[1]) == ARGV[1] then return redis.call("del", KEYS[1]) else return 0 end`;
+
+/**
+ * UN SEUL parcours à la fois pose les interrupteurs des demandes : ils sont globaux (lignes `settings`), alors que
+ * Playwright joue les fichiers en parallèle sur la même base. Sans ce verrou, un parcours change l'écran de la console
+ * ou retire les réglages pendant qu'un autre les utilise. Rend la fonction qui libère, à appeler dans `afterAll`.
+ */
+export async function prendreVerrouInterrupteurs(): Promise<() => Promise<void>> {
+  const redis = new Redis(process.env["REDIS_URL"] ?? "redis://127.0.0.1:6379");
+  const jeton = randomUUID();
+  const limite = Date.now() + ATTENTE_VERROU_MS;
+  try {
+    while ((await redis.set(CLE_VERROU, jeton, "PX", BAIL_MS, "NX")) !== "OK") {
+      if (Date.now() > limite) throw new Error("verrou des interrupteurs : attente trop longue");
+      await new Promise((r) => setTimeout(r, 1_000));
+    }
+  } catch (e) {
+    redis.disconnect();
+    throw e;
+  }
+  const renouvellement = setInterval(() => {
+    void redis.eval(PROLONGER, 1, CLE_VERROU, jeton, String(BAIL_MS)).catch(() => undefined);
+  }, 10_000);
+  return async () => {
+    clearInterval(renouvellement);
+    await redis.eval(LIBERER, 1, CLE_VERROU, jeton).catch(() => undefined);
+    redis.disconnect();
+  };
+}
 
 /** La carte d'une demande dans l'espace de l'apporteur : l'élément de liste qui porte le nom de l'entreprise. */
 export const carteEspace = (page: Page, entreprise: string) =>

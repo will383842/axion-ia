@@ -87,7 +87,9 @@ test.describe.serial("@apporteur parcours 30 — avenant de l'option d'appel", (
     await c1.check();
     await c2.check();
     await page.getByRole("button", { name: "J'accepte" }).click();
-    await expect(page.getByText("Vous avez accepté l'avenant")).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole("heading", { name: "Vous avez accepté l'avenant" })).toBeVisible({
+      timeout: 30_000,
+    });
     await expect(page.getByText(/Il prendra effet quand nous vous aurons envoyé/)).toBeVisible();
     await capture(page, "30b-espace-accepte");
   });
