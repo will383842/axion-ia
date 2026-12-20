@@ -32,6 +32,7 @@
  *
  * Marqueur de déploiement (`grep` dans le conteneur du worker) : `seo-pilotage-worker`.
  */
+import { MAX_DEMARRAGES_CRON } from "@/server/queue/lib/max-demarrages-cron";
 import { Worker, type Job } from "bullmq";
 
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
@@ -101,6 +102,8 @@ export const TACHES_SEO_PILOTAGE = [
   // V2-4 b : inspection hors liste (400 par jour, quota partagé), À LA FIN (un ancien worker l'ignore :
   // tâche inconnue). Éteinte par `SEO_INSPECTION_HORS_LISTE_ENABLED`.
   "inspection-hors-liste",
+  // P-dc-1 : validateur JSON-LD servi, À LA FIN (un ancien worker l'ignore). Éteint par `JSONLD_VALIDATEUR_ENABLED`.
+  "jsonld-validateur",
   // P-gsc-5 : étalonnage de la part marque (classement officiel), À LA FIN (un ancien worker l'ignore).
   // Éteint par `GSC_MARQUE_OFFICIELLE_ENABLED`.
   "etalonnage-marque",
@@ -605,6 +608,21 @@ export async function runSeoPilotageJob(
       );
       return { issue: "fait", tache };
     }
+    if (tache === "jsonld-validateur") {
+      // Interrupteur propre `JSONLD_VALIDATEUR_ENABLED`, lu dans la tâche AVANT toute requête.
+      const { jsonldValidateurActif, tacheJsonldValidateur } =
+        await import("@/server/seo-pilotage/donnees-structurees");
+      if (!jsonldValidateurActif()) return { issue: "saute", motif: "eteint" };
+      const b = await tacheJsonldValidateur({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] jsonld-validateur sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      console.log(
+        `[seo-pilotage-worker] jsonld-validateur (${mode}) : ${b.gabarits} gabarit(s), ${b.erreurs} en erreur, ${b.pagesNonLues} non lue(s)`,
+      );
+      return { issue: "fait", tache };
+    }
     if (tache === "inventaire-urls") {
       // Interrupteur propre `SEO_INVENTAIRE_ENABLED`, lu dans la tâche AVANT toute lecture.
       const { inventaireActif, tacheInventaireUrls } =
@@ -798,6 +816,10 @@ export function startSeoPilotageWorker(
       // Un seul passage à la fois : l'ingestion et le rattrapage ne se chevauchent jamais.
       concurrency: 1,
       lockDuration: 600_000,
+      // Un job répétable (cron) dont le verrou expire échappe à maxStalledCount et est rejoué
+      // sans fin (BullMQ, moveStalledJobsToWait). maxStartedAttempts le fait échouer AVANT
+      // d'appeler le traitement après 3 démarrages. File en `attempts: 1` : 3 suffit.
+      maxStartedAttempts: MAX_DEMARRAGES_CRON,
       removeOnComplete: { count: 50 },
       removeOnFail: { count: 100 },
     },

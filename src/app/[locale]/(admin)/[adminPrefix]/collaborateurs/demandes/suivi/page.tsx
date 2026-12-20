@@ -1,6 +1,6 @@
 /**
- * Lot L7 : console « Suivi des gardes » (onglets « En cours » et « À venir »).
- * Administrateurs en lecture ; gestes d'arbitrage réservés au super administrateur (revérifié dans chaque action).
+ * Console « Suivi des offres de priorité » (onglets « En cours » et « À venir »).
+ * Administrateurs en lecture ; le seul geste est « Nous l'avons appelé ».
  * Derrière `equipe.garde_demandes` : éteint, la page ne lit RIEN. Server Component, force-dynamic, noindex.
  */
 import type { Metadata } from "next";
@@ -11,17 +11,16 @@ import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 import { AdminPageShell } from "@/components/admin/ui/AdminPageShell";
 import { SuiviGarde, type Onglet } from "@/components/admin/collaborateurs/SuiviGarde";
 import { gardeLectureEchanges } from "@/features/dossier-client/acces";
-import { estSuperAdmin } from "@/server/auth/habilitations";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { lireSuiviAVenir, lireSuiviEnCours } from "@/server/equipe/demandes/suivi-garde";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Suivi des gardes | Axion-IA.com Admin",
+  title: "Suivi des offres | Axion-IA.com Admin",
   robots: { index: false, follow: false },
 };
 
-type Recherche = { onglet?: string; filtre?: string; resultat?: string };
+type Recherche = { onglet?: string; filtre?: string };
 
 export default async function SuiviGardesPage({
   params,
@@ -36,7 +35,7 @@ export default async function SuiviGardesPage({
   const retour = `${base}/collaborateurs/demandes/suivi`;
   const acces = await gardeLectureEchanges(
     `${base}/login`,
-    () => "Le suivi des gardes est réservé aux administrateurs.",
+    () => "Le suivi des offres est réservé aux administrateurs.",
   );
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={base} />;
 
@@ -45,7 +44,7 @@ export default async function SuiviGardesPage({
     return (
       <AdminPageShell width="wide">
         <AdminPageHeader
-          title="Suivi des gardes"
+          title="Suivi des offres de priorité"
           description="Cette partie n'est pas encore ouverte."
         />
         <p>
@@ -67,8 +66,8 @@ export default async function SuiviGardesPage({
   return (
     <AdminPageShell width="wide">
       <AdminPageHeader
-        title="Suivi des gardes"
-        description="Les demandes gardées pour les apporteurs : ce qu'il faut appeler, vérifier, et ce qui arrive."
+        title="Suivi des offres de priorité"
+        description="Les offres de priorité faites aux apporteurs, celles que la Société a prises en charge, et ce qui arrive."
       />
       <p className="mb-4">
         <Link className="underline" href={`${base}/collaborateurs/demandes`}>
@@ -80,8 +79,6 @@ export default async function SuiviGardesPage({
         filtre={q.filtre ?? null}
         base={base}
         retour={retour}
-        superAdmin={estSuperAdmin(acces.role)}
-        resultat={q.resultat === "ok" ? "ok" : q.resultat === "refus" ? "refus" : null}
         enCours={enCours}
         aVenir={aVenir}
         maintenant={maintenant}

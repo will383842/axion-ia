@@ -1,5 +1,6 @@
 import type { ContenuFiche, FichePublique } from "@/lib/equipe";
 import { ActionsFiche } from "./ActionsFiche";
+import { MENTION_NOUVEL_ARRIVANT } from "@/lib/equipe/nouvel-arrivant";
 import { libellePastille, segmenterReponse, titreFiche } from "@/lib/equipe/reponse-courte";
 import { PastilleCategorie } from "./PastilleCategorie";
 import { PortraitCollaborateur } from "./PortraitCollaborateur";
@@ -48,7 +49,7 @@ export function HeroCollaborateur({
   filAriane?: boolean;
   /** Hub du type, seulement s'il est indexable (N ≥ 2) : 4e niveau du fil d'Ariane + lien vers le hub. */
   hub?: { href: string; libelle: string };
-  /** Promesse des 4 heures permise (`promesseQuatreHeures`) ; défaut : rien promis. */
+  /** Information de la personne promise (`promesseInformation`) ; défaut : rien promis. */
   promesse?: boolean;
 }) {
   // Réponses v2 (collaborateur, ou fondateur sur le même gabarit) : haut de page de GAB-2 ; les autres
@@ -144,6 +145,19 @@ export function HeroCollaborateur({
             >
               {avecMarque(contenu.sousTitre)}
             </p>
+            {fiche.nouvelArrivant ? (
+              // Contrat contresigné depuis moins de 60 jours : point framboise à anneau + texte (jamais la couleur seule).
+              <p
+                data-nouvel-arrivant="true"
+                className="mt-3 inline-flex items-center gap-3 text-base font-bold text-[var(--color-pep-framboise-soft)]"
+              >
+                <span
+                  aria-hidden="true"
+                  className="size-3 shrink-0 rounded-full bg-[var(--color-pep-framboise-vif)] shadow-[0_0_0_2px_var(--color-pep-framboise-soft),0_0_0_4px_var(--color-pep-framboise-vif)]"
+                />
+                {MENTION_NOUVEL_ARRIVANT}
+              </p>
+            ) : null}
             {/* Réponse auto-portante : les trois accroches déclarées au JSON-LD (`speakable`). */}
             <p
               className="rep speakable"

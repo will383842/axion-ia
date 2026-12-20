@@ -331,7 +331,10 @@ test.describe.serial("@apporteur parcours 12 — déclaration → console", () =
     await expect(page.getByRole("region", { name: "Aperçu" })).toBeVisible({ timeout: 60_000 });
     await capture(page, "p12-06-console-apercu-bien-recu");
     await page.getByRole("button", { name: /^Envoyer/ }).click();
-    await expect(page.getByRole("status").first()).toBeVisible({ timeout: 60_000 });
+    // La confirmation est une zone de la page (elle survit au retrait de la carte) : on la vise par son texte.
+    await expect(page.getByRole("status").filter({ hasText: `${NOM} (agence)` })).toBeVisible({
+      timeout: 60_000,
+    });
     const [contact] = sql(
       `select coalesce(contact_envoye_at::text,'-') from presentations_entreprise where apporteur_id='${a.id}' and denomination='${NOM} (agence)'`,
     )[0]!;

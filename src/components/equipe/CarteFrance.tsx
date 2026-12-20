@@ -5,6 +5,7 @@ import { ENCART, ENCART_HAUT, preparerCarte, type Amas } from "./carte-donnees";
 import { jetonsDe, varCss } from "./couleurs-categorie";
 import { FOND_FRANCE_PATH } from "./fond-france";
 import { FormeCategorie } from "./FormeCategorie";
+import { MENTION_NOUVEL_ARRIVANT } from "@/lib/equipe/nouvel-arrivant";
 import { libelleRole } from "./libelle-role";
 import { PastilleCategorie } from "./PastilleCategorie";
 import { CSS_MINI_FICHE } from "./carte-mini-fiche-css";
@@ -38,9 +39,21 @@ function Anneau() {
 
 function intitule(f: FichePublique, amas: Amas): string {
   // Un collaborateur : « Paul, Collaborateur Axion-IA.com à Nice » (le lieu est déjà dans le libellé).
-  if (f.categorie === "apporteur") return `${f.nom}, ${libelleRole(f)}`;
+  const suite = f.nouvelArrivant ? `. ${MENTION_NOUVEL_ARRIVANT}` : "";
+  if (f.categorie === "apporteur") return `${f.nom}, ${libelleRole(f)}${suite}`;
   const lieu = amas.lieux[f.slug] ?? amas.libelle;
-  return `${f.nom}, ${libelleRole(f)}, ${lieu}`;
+  return `${f.nom}, ${libelleRole(f)}, ${lieu}${suite}`;
+}
+
+/** Point framboise à anneau (jamais la couleur seule), posé en haut à droite d'une cible de 44 px. */
+function MarqueNouvelArrivant() {
+  return (
+    <span
+      aria-hidden="true"
+      data-nouvel-arrivant="true"
+      className="absolute top-1 right-1 size-3 rounded-full bg-[var(--color-pep-framboise)] shadow-[0_0_0_2px_var(--color-bg),0_0_0_4px_var(--color-pep-framboise)]"
+    />
+  );
 }
 
 function PointsDeAmas({
@@ -171,6 +184,7 @@ function MiniFichesDeAmas({ amas, href }: { amas: Amas; href: (slug: string) => 
             >
               <span className="sr-only">{nom}</span>
               {forme}
+              {f.nouvelArrivant ? <MarqueNouvelArrivant /> : null}
             </label>
             <a
               href={href(f.slug)}
@@ -179,6 +193,7 @@ function MiniFichesDeAmas({ amas, href }: { amas: Amas; href: (slug: string) => 
               className={`carte-mini-fiche__cible carte-mini-fiche__souris rounded-full`}
             >
               {forme}
+              {f.nouvelArrivant ? <MarqueNouvelArrivant /> : null}
             </a>
             <div role="tooltip" id={`mf-${f.slug}`} className={"carte-mini-fiche__bulle"}>
               <span className={"carte-mini-fiche__entete"}>
@@ -202,6 +217,11 @@ function MiniFichesDeAmas({ amas, href }: { amas: Amas; href: (slug: string) => 
                   </span>
                 </span>
               </span>
+              {f.nouvelArrivant ? (
+                <span className={"carte-mini-fiche__role"} data-nouvel-arrivant="true">
+                  {MENTION_NOUVEL_ARRIVANT}
+                </span>
+              ) : null}
               {f.ligneCarte ? (
                 <span className={"carte-mini-fiche__ligne"}>{f.ligneCarte}</span>
               ) : null}
@@ -253,6 +273,7 @@ export function CarteFrance({
   const metropole = d.amas.filter((a) => a.outreMer === null);
   const outreMer = d.amas.filter((a) => a.outreMer !== null);
   const nbFentes = outreMer.length;
+  const nbNouveaux = d.amas.flatMap((a) => a.personnes).filter((f) => f.nouvelArrivant).length;
 
   const cadre = (
     <div
@@ -354,6 +375,16 @@ export function CarteFrance({
               <span className="text-fg-soft">({nombre})</span>
             </li>
           ))}
+        {nbNouveaux > 0 ? (
+          <li className="text-fg bg-paper border-border flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm">
+            <span
+              aria-hidden="true"
+              className="relative mx-1 inline-block size-3 rounded-full bg-[var(--color-pep-framboise)] shadow-[0_0_0_2px_var(--color-bg),0_0_0_4px_var(--color-pep-framboise)]"
+            />
+            {MENTION_NOUVEL_ARRIVANT}
+            <span className="text-fg-soft">({nbNouveaux})</span>
+          </li>
+        ) : null}
       </ul>
 
       <div
@@ -377,6 +408,11 @@ export function CarteFrance({
                       >
                         {f.nom}
                       </a>
+                      {f.nouvelArrivant ? (
+                        <span className="ml-2 text-sm font-bold text-[var(--color-pep-framboise)]">
+                          {MENTION_NOUVEL_ARRIVANT}
+                        </span>
+                      ) : null}
                     </span>
                   ))}
                 </li>

@@ -18,6 +18,7 @@
  * - ContentGenConfig key="embeddings_last_run" : ISO timestamp + stats du dernier run
  */
 
+import { MAX_DEMARRAGES_CRON } from "@/server/queue/lib/max-demarrages-cron";
 import { Worker, type Job } from "bullmq";
 import OpenAI from "openai";
 import { prisma } from "@/lib/prisma";
@@ -39,6 +40,8 @@ export const EMBEDDINGS_BACKFILL_QUEUE = "embeddings-backfill";
 const QUEUE_NAME = EMBEDDINGS_BACKFILL_QUEUE;
 const BATCH_SIZE = 20; // 20 articles/batch — respecte rate limits OpenAI tier-1
 const MAX_ARTICLES_PER_RUN = 1000;
+/** Longueur du corps réellement vectorisée (OpenAI) ; la requête ne ramène pas plus. */
+const EMBEDDING_BODY_MAX_CHARS = 6000;
 
 // ~0.13 $ / million tokens text-embedding-3-large (tarif 2026)
 const COST_PER_TOKEN_USD = 0.00000013;
@@ -104,7 +107,7 @@ interface RunStats {
 
 /** Tronque le texte pour éviter de dépasser ~8000 tokens OpenAI (~32k chars). */
 function buildEmbeddingText(title: string, content: string | null): string {
-  const body = content?.slice(0, 6000) ?? "";
+  const body = content?.slice(0, EMBEDDING_BODY_MAX_CHARS) ?? "";
   return `${title}\n\n${body}`;
 }
 
@@ -500,7 +503,9 @@ async function runBackfillArticles(_job: Job): Promise<RunStats> {
   const articles = (await prisma.$queryRawUnsafe(
     // `article_translations` n'a pas de colonne `content` : le texte est `body_text`
     // (texte brut), ou `body` quand `body_text` est vide. Alias `content` conservé.
-    `SELECT a.id, t.title, COALESCE(NULLIF(t.body_text, ''), t.body) AS content
+    // LEFT(…, 6000) : buildEmbeddingText ne garde que les 6 000 premiers caractères ;
+    // inutile de rapatrier 1 000 corps entiers en mémoire (même texte vectorisé).
+    `SELECT a.id, t.title, LEFT(COALESCE(NULLIF(t.body_text, ''), t.body), ${EMBEDDING_BODY_MAX_CHARS}) AS content
      FROM articles a
      LEFT JOIN article_translations t ON t.article_id = a.id AND t.locale = 'fr'
      WHERE a.status = 'published'
@@ -659,6 +664,10 @@ export function startEmbeddingsBackfillWorker(): Worker {
     connection: { url: redisUrl },
     concurrency: 1,
     lockDuration: 120_000,
+    // Un job répétable (cron) dont le verrou expire échappe à maxStalledCount et est rejoué
+    // sans fin (BullMQ, moveStalledJobsToWait). maxStartedAttempts le fait échouer AVANT
+    // d'appeler le traitement après 3 démarrages. File en `attempts: 1` : 3 suffit.
+    maxStartedAttempts: MAX_DEMARRAGES_CRON,
     removeOnComplete: { count: 30 },
     removeOnFail: { count: 14 },
   });

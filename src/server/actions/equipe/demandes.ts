@@ -8,6 +8,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
+import { HORS_REGIME_APPEL, REGIME_APPEL_V4 } from "@/features/apporteurs-reseau/option-appel";
 import { prisma } from "@/lib/prisma";
 import { exigerAdministrateur, type AdministrateurEquipe } from "@/server/equipe-garde";
 import { ISSUES } from "@/server/equipe/demandes/console";
@@ -121,13 +122,30 @@ export async function reprendreLaMainDemande(
   try {
     const d = await prisma.teamMemberDemande.findUnique({
       where: { id: id.data },
-      select: { memberId: true, fenetreRappelFinAt: true },
+      select: { memberId: true, fenetreRappelFinAt: true, regime: true },
     });
+    // Régime appel : l'équipe reprend à l'échéance de l'offre, pas à la main (sinon l'index de l'option resterait tenu).
+    if (d?.regime === REGIME_APPEL_V4) {
+      return {
+        ok: false,
+        erreur: "Cette demande revient à l'équipe d'elle-même à l'échéance de l'offre.",
+      };
+    }
+    // Régime inconnu : pas de fenêtre à reprendre (la file de la console ne propose pas le bouton non plus).
+    if (d?.regime && d.regime !== "garde_v3") {
+      return { ok: false, erreur: "Aucune fenêtre en cours pour cette demande." };
+    }
     if (!d || !d.fenetreRappelFinAt || d.fenetreRappelFinAt.getTime() <= maintenant.getTime()) {
       return { ok: false, erreur: "Aucune fenêtre en cours pour cette demande." };
     }
     const n = await prisma.teamMemberDemande.updateMany({
-      where: { id: id.data, repriseAt: null, rappelPersonneAt: null, rappelAxionAt: null },
+      where: {
+        id: id.data,
+        repriseAt: null,
+        rappelPersonneAt: null,
+        rappelAxionAt: null,
+        ...HORS_REGIME_APPEL,
+      },
       data: { repriseAt: maintenant, repriseMotif: "will", reprisePar: admin.userId },
     });
     if (n.count !== 1) return { ok: false, erreur: "Aucune fenêtre en cours pour cette demande." };

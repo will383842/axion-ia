@@ -132,6 +132,7 @@ export async function FooterV2027() {
             <Image
               src={SRC_LOGO}
               alt=""
+              aria-hidden="true"
               width={104}
               height={44}
               unoptimized

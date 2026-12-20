@@ -117,3 +117,72 @@ export function fusionnerTexte(base: GabaritBase, saisi: TexteSaisi): TextePaylo
     ...(corps !== "" && corps !== CORPS_PAR_DEFAUT ? { corpsPerso: corps } : {}),
   };
 }
+
+// ── Mise en forme du corps (2026-12-18) ───────────────────────────────────────────────────────
+// Will tape du TEXTE ; le gabarit en fait une page lisible. Règles (PURES, aucun HTML produit ici) :
+//   · une ligne TOUT EN MAJUSCULES (au moins 3 lettres, aucune minuscule) = un titre ;
+//   · des lignes qui commencent par un crochet coché (✓ ✔ ☑) ou par « - » = une liste ;
+//   · tout autre texte = un paragraphe (les retours à la ligne simples restent des retours).
+// Le texte est ensuite rendu par React : toujours échappé, jamais injecté.
+
+export type BlocCorps =
+  | { type: "titre"; texte: string }
+  | { type: "liste"; items: string[] }
+  | { type: "paragraphe"; texte: string };
+
+/** Nombre maximal de blocs rendus (titres, listes et paragraphes confondus). */
+export const BLOCS_MAX = 40;
+
+const PUCE = /^(?:[\u2713\u2714\u2705\u2611]\uFE0F?|-)\s+(\S.*)$/u;
+
+function estTitre(ligne: string): boolean {
+  const lettres = ligne.match(/\p{L}/gu) ?? [];
+  return (
+    lettres.length >= 3 && ligne === ligne.toLocaleUpperCase("fr-FR") && !/\p{Ll}/u.test(ligne)
+  );
+}
+
+/** Le corps saisi, découpé en titres, listes et paragraphes. PUR ; ne lève jamais. */
+export function structurerCorps(texte: string): BlocCorps[] {
+  const blocs: BlocCorps[] = [];
+  let paragraphe: string[] = [];
+  let liste: string[] = [];
+  const viderParagraphe = (): void => {
+    if (paragraphe.length > 0) blocs.push({ type: "paragraphe", texte: paragraphe.join("\n") });
+    paragraphe = [];
+  };
+  const viderListe = (): void => {
+    if (liste.length > 0) blocs.push({ type: "liste", items: liste });
+    liste = [];
+  };
+  for (const brute of texte.replace(/\r\n?/g, "\n").split("\n")) {
+    const ligne = brute.trim();
+    if (ligne === "") {
+      viderParagraphe();
+      viderListe();
+      continue;
+    }
+    const puce = PUCE.exec(ligne);
+    if (puce !== null && puce[1] !== undefined) {
+      viderParagraphe();
+      liste.push(puce[1].trim());
+    } else if (estTitre(ligne)) {
+      viderParagraphe();
+      viderListe();
+      blocs.push({ type: "titre", texte: ligne });
+    } else {
+      viderListe();
+      paragraphe.push(ligne);
+    }
+  }
+  viderParagraphe();
+  viderListe();
+  return blocs.slice(0, BLOCS_MAX);
+}
+
+/** « 412 Ko », « 1,2 Mo » : la taille d'une pièce jointe, lisible. PUR. */
+export function formaterTaille(octets: number): string {
+  if (!Number.isFinite(octets) || octets <= 0) return "";
+  if (octets < 1_048_576) return `${Math.max(1, Math.round(octets / 1024))}\u00A0Ko`;
+  return `${(octets / 1_048_576).toFixed(1).replace(".", ",")}\u00A0Mo`;
+}

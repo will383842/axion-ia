@@ -27,6 +27,7 @@
  * timeout 60s/job BullMQ × delay PSI ~5-10s.
  */
 
+import { MAX_DEMARRAGES_CRON } from "@/server/queue/lib/max-demarrages-cron";
 import { Worker, type Job } from "bullmq";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
 import { prisma } from "@/lib/prisma";
@@ -338,6 +339,10 @@ export function startContentPsiMonitorWorker(): Worker {
     // Fix 2026-08-15 (F5) : 2 min < durée typique du job (pire cas ~23 min) —
     // cf. calcul détaillé sur PSI_JOB_LOCK_DURATION_MS en tête de fichier.
     lockDuration: PSI_JOB_LOCK_DURATION_MS,
+    // Un job répétable (cron) dont le verrou expire échappe à maxStalledCount et est rejoué
+    // sans fin (BullMQ, moveStalledJobsToWait). maxStartedAttempts le fait échouer AVANT
+    // d'appeler le traitement après 3 démarrages. File en `attempts: 1` : 3 suffit.
+    maxStartedAttempts: MAX_DEMARRAGES_CRON,
     limiter: { max: 2, duration: 24 * 3600_000 }, // 2/jour max (cron weekly mais safety)
   });
   workerInstance.on("failed", (job, err) => {

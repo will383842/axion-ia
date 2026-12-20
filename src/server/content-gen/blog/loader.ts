@@ -11,6 +11,7 @@
  * peut indexer un article en DB qui était en FS, sans casser le routing.
  */
 
+import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
 import { villeDeLArticle } from "./ville-de-article";
 import { AUTEUR_ARTICLE } from "@/lib/blog/auteur-article";
 import type { ContentType } from "../../../../prisma/generated/client";
@@ -289,9 +290,12 @@ export async function loadBlogArticleForView(
       slug: dbArticle.slug,
       title: dbArticle.title,
       metaTitle: dbArticle.metaTitle,
-      metaDescription: dbArticle.metaDescription,
-      excerpt: dbArticle.excerpt ?? "",
-      body: dbArticle.body ?? dbArticle.bodyText ?? "",
+      // Sorties publiques : aucune mention d'un document interne (description, chapô, corps, TL;DR).
+      metaDescription: dbArticle.metaDescription
+        ? sansDocumentsInternes(dbArticle.metaDescription)
+        : dbArticle.metaDescription,
+      excerpt: sansDocumentsInternes(dbArticle.excerpt ?? ""),
+      body: sansDocumentsInternes(dbArticle.body ?? dbArticle.bodyText ?? ""),
       publishedAt: isoDate(dbArticle.publishedAt),
       updatedAt: dbArticle.updatedAt ? isoDate(dbArticle.updatedAt) : null,
       readingTime: estimateReadingTimeFromBody(dbArticle.body ?? dbArticle.bodyText ?? ""),
@@ -328,7 +332,7 @@ export async function loadBlogArticleForView(
       featuredImageWidth: imageAsset?.width ?? null,
       featuredImageHeight: imageAsset?.height ?? null,
       // VIS-03 — Snippet 0 généré (fallback excerpt côté page si null).
-      directAnswer: dbArticle.directAnswer ?? null,
+      directAnswer: dbArticle.directAnswer ? sansDocumentsInternes(dbArticle.directAnswer) : null,
       // CGU Unsplash §6 — attribution photographe. Priorité au crédit porté par
       // l'Article (hero Unsplash hotlinkée, Option A 2026-06-16) ; fallback sur
       // l'ImageAsset (hero image-bank de source Unsplash). null sinon.
@@ -344,13 +348,13 @@ export async function loadBlogArticleForView(
         lastVerifiedAt: c.externalReference.lastVerifiedAt ?? null,
       })),
       faqItems: parseFaqItems(catTags?.faqJson),
-      keyTakeaway: catTags?.keyTakeaway ?? null,
+      keyTakeaway: catTags?.keyTakeaway ? sansDocumentsInternes(catTags.keyTakeaway) : null,
       expertQuote:
         catTags?.expertQuoteName && catTags?.expertQuoteText
           ? {
               name: catTags.expertQuoteName,
               title: catTags.expertQuoteTitle ?? null,
-              text: catTags.expertQuoteText,
+              text: sansDocumentsInternes(catTags.expertQuoteText),
             }
           : null,
       fsPost: null,
@@ -389,6 +393,27 @@ export async function chargerTypeContenu(
 }
 
 /**
+ * Type de contenu ET charge utile du job d'origine, pour `gabaritPourJob` (F145).
+ * Même garde que `chargerTypeContenu` ; à n'appeler que si `gabaritsV2Actifs()`.
+ */
+export async function chargerJobGabarit(
+  view: Pick<BlogArticleView, "generatedByJobId">,
+): Promise<{ contentType: ContentType; inputPayload: unknown } | null> {
+  const jobId = view.generatedByJobId;
+  if (!jobId) return null;
+  if (process.env.DATABASE_URL?.includes("stub.invalid")) return null;
+  try {
+    const job = await prisma.contentGenJob.findUnique({
+      where: { id: jobId },
+      select: { contentType: true, inputPayload: true },
+    });
+    return job ? { contentType: job.contentType, inputPayload: job.inputPayload } : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Liste les articles publiés, fusion DB + FS, dédupliqués par slug
  * (DB prioritaire si conflit). Tri par publishedAt DESC.
  */
@@ -406,7 +431,7 @@ export async function loadBlogIndexForView(
     title: a.title,
     metaTitle: null,
     metaDescription: null,
-    excerpt: a.excerpt ?? "",
+    excerpt: sansDocumentsInternes(a.excerpt ?? ""),
     body: "",
     publishedAt: isoDate(a.publishedAt),
     // Même date que la page article (`updatedAt ?? publishedAt`) : la carte du
@@ -435,8 +460,8 @@ export async function loadBlogIndexForView(
     featuredImageWidth: null,
     featuredImageHeight: null,
     directAnswer: null,
-    photographerName: null,
-    photographerUrl: null,
+    photographerName: a.featuredImagePhotographerName ?? null,
+    photographerUrl: a.featuredImagePhotographerUrl ?? null,
     citations: [],
     faqItems: [],
     keyTakeaway: null,

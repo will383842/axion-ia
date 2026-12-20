@@ -13,6 +13,7 @@ import { ContactFormDepuis } from "@/components/forms/ContactFormDepuis";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { buildFaqJsonLd, buildProductMetadata, SITE_URL } from "@/lib/seo";
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -21,6 +22,11 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  // Refonte 2027 : version nouvelle seulement si la clé vaut « nouvelle », ou en aperçu admin (noindex).
+  if (await pageNouvelle("contact", locale)) {
+    const { metaContact2027 } = await import("./_v2027/meta-2027");
+    return avecApercu("contact", await metaContact2027());
+  }
   return buildProductMetadata({
     locale,
     path: "/contact",
@@ -32,7 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         : "Contact · Axion-IA.com",
     description:
       locale === "fr"
-        ? "Parlez-nous de votre projet IA : un seul formulaire pour un devis, un audit ou une formation. Vous préférez parler ? Réservez un Diagnostic IA gratuit."
+        ? "Parlez-nous de votre projet IA : un seul formulaire pour un devis, un audit ou une formation. Vous préférez parler ? Un échange gratuit, sans engagement."
         : "Contact Axion-IA.com — a single form for quote, audit, implementation, training, 1-on-1, partnership.",
   });
 }
@@ -69,6 +75,11 @@ export default async function Contact({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  // Refonte 2027 : nouveau corps (serveur seulement) si la clé vaut « nouvelle » ou en aperçu admin. L'ancien code suit, inchangé.
+  if (await pageNouvelle("contact", locale)) {
+    const { CorpsContact2027 } = await import("./_v2027/Corps");
+    return <CorpsContact2027 />;
+  }
   const loc = locale as Locale;
   const isFr = loc === "fr";
 
@@ -78,7 +89,7 @@ export default async function Contact({ params }: Props) {
         titleLead: "Parlons de ",
         titleEm: "votre projet IA",
         subtitle:
-          "Un seul formulaire pour un devis, un audit, une formation, une mise en place de l’IA ou un partenariat : un humain d’Axion-IA.com lit votre message et vous répond. Vous préférez parler tout de suite ? Réservez un Diagnostic IA gratuit de 45 minutes, en visio ou par téléphone.",
+          "Un seul formulaire pour un devis, un audit, une formation, une mise en place de l’IA ou un partenariat : un humain d’Axion-IA.com lit votre message et vous répond. Vous préférez parler tout de suite ? Un échange, en visio ou par téléphone, gratuit et sans engagement.",
         altLead: "Vous préférez un autre canal ?",
         emailLabel: "Nous écrire",
         callLabel: "Réserver un appel",

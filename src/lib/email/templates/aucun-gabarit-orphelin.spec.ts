@@ -38,6 +38,7 @@ import { join } from "node:path";
 
 import { EMAIL_TEMPLATE_NAMES } from "./index";
 import { DORMANTS } from "@/server/email/apercu/catalogue";
+import { NOMS_APPEL_TOUS } from "./demande-appel-noms";
 
 const RACINE_SRC = join(process.cwd(), "src");
 const DOSSIER_GABARITS = join("src", "lib", "email", "templates");
@@ -123,6 +124,9 @@ describe("registre des gabarits — les dormants sont vraiment dormants", () => 
     // retirées avec — classer un gabarit n'est plus un cas particulier pour eux.)
     const EXEMPTIONS: Readonly<Record<string, ReadonlyArray<string>>> = {
       "src/server/newsletter/retention.ts": ["newsletter-confirm-optin"],
+      // Classement v2027 des gabarits par famille (`familles.ts`) : nomme les deux e-mails au client
+      // de l'offre de priorité (plus émis) pour les ranger, sans les envoyer.
+      "src/lib/email/v2027/familles.ts": ["garde-client-temoin", "garde-client-message"],
       // Rappels d'invitation arrêtés le 26/10/2026 (gabarit dormant) : ces deux fichiers le NOMMENT
       // sans l'envoyer — la règle de classement des envois (`verdict-envoi.ts`) et la constante lue
       // par le code des rappels, gardé tel quel (`relance-invitation.ts`).
@@ -142,6 +146,12 @@ describe("registre des gabarits — les dormants sont vraiment dormants", () => 
         "entreprise-demande-page-relance",
         "apporteur-page-precisions",
         "apporteur-page-en-ligne",
+        // Offre de priorité (la PR 3990, 17/12/2026) : les deux e-mails au client ne sont plus émis
+        // (aucun contrôle envers le client) ; leur libellé de console reste, gabarit conservé.
+        "garde-client-temoin",
+        "garde-client-message",
+        // Règle « appel réel » (lot S3) : onze libellés de console, exigés par le type avant tout émetteur.
+        ...NOMS_APPEL_TOUS,
       ],
       // B3a1 + B6a + F1a : `envois.ts` NOMME les gabarits de l'apporteur (type, listes) sans les émettre ;
       // les émetteurs arrivent avec B3a2, B6b et PUB-1b.

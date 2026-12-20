@@ -32,6 +32,12 @@ export default async function ReglagesApporteursPage({
         description="État des interrupteurs et des variables de l'espace apporteurs. Écran de lecture : rien ne se modifie ici, et aucun interrupteur ne s'allume depuis cette page."
       />
 
+      <p>
+        <Link href={`/fr/${adminPrefix}/apporteurs/interrupteurs`} className="underline">
+          Tous les interrupteurs du réseau (bascule pour le super administrateur)
+        </Link>
+      </p>
+
       <AdminCard as="section">
         <h2 className="mb-[var(--space-admin-3)] font-semibold">
           Interrupteurs de la garde des demandes et de la page provisoire

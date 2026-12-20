@@ -3,7 +3,7 @@ import { jetonsFiche } from "@/lib/equipe/palette";
 
 import { type IdentiteCarte, formaterTelephone, lignesCoupees } from "../carte-visite";
 import { type ClePalette, PALETTES_CARTE } from "../carte-visite-palettes";
-import { PHRASE_QR_EN_LIGNE, PHRASE_QR_HORS_LIGNE } from "./fiches/commun";
+import { PHRASE_CLIENT, PHRASE_QR_EN_LIGNE, PHRASE_QR_HORS_LIGNE } from "./fiches/commun";
 import { mentionApporteur } from "./mention";
 import type { FicheTextes } from "./types";
 
@@ -103,7 +103,18 @@ export interface ModeleFiche {
   urlQr: string;
   cle: ClePalette;
   couleurs: CouleursFiche;
+  /**
+   * Version CLIENT sans apporteur (pièce jointe du questionnaire avant audit) : ni nom, ni téléphone, ni
+   * e-mail, ni QR, ni phrase de statut. Faux par défaut : le mode apporteur est inchangé.
+   */
+  sansApporteur: boolean;
 }
+
+/**
+ * Adresse passée au calcul de GÉOMÉTRIE du QR (hauteurs) quand il n'y a pas d'apporteur : elle ne sert QU'AUX
+ * calculs de hauteur et n'est jamais dessinée (`QRCode.create("")` planterait).
+ */
+export const URL_QR_GEOMETRIE = "https://axion-ia.com";
 
 export interface ContexteFiche {
   palette: ClePalette;
@@ -153,5 +164,27 @@ export function modeleFiche(
     urlQr: ctx.urlQr,
     cle: ctx.palette,
     couleurs: couleursFiche(ctx.palette),
+    sansApporteur: false,
+  };
+}
+
+/**
+ * Le modèle d'une fiche en VERSION CLIENT : identité « Axion-IA.com », palette neutre, aucune coordonnée de
+ * personne, aucune mention, aucun libellé de QR. `urlQr` ne sert qu'aux calculs de hauteur.
+ */
+export function modeleFicheClient(textes: FicheTextes): ModeleFiche {
+  return {
+    textes,
+    nomLignes: ["Axion-IA.com"],
+    tailleNom: 20,
+    telephone: null,
+    email: { lignes: ["axion-ia.com"], taille: 12 },
+    mention: "",
+    libelleQr: "",
+    phraseQr: PHRASE_CLIENT,
+    urlQr: URL_QR_GEOMETRIE,
+    cle: "neutre",
+    couleurs: couleursFiche("neutre"),
+    sansApporteur: true,
   };
 }

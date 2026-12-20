@@ -38,7 +38,7 @@ import { pieceContratDeLAccuse } from "./documents-joints";
 import { enregistrerDeclarations, lireDossierParLien } from "./donnees";
 import { sortirCandidatDeLaCorbeille } from "./sortir-candidat-corbeille";
 import { jugerAdmission, LIBELLE_REFUS_ADMISSION } from "./regles";
-import { CONTRAT_VERSION_EN_SERVICE } from "./contrat-v2-9";
+import { lireVersionASigner } from "./version-a-signer-lecture";
 import { alerterSignatureApporteur } from "./alerte-telegram";
 import { envoyer } from "./envois";
 import { urlDossier } from "./jeton";
@@ -189,20 +189,28 @@ export async function signerContrat(e: {
 
   const maintenant = e.maintenant ?? new Date();
   const valeurs = valeursDuContrat(dossier, maintenant);
-  const texte = texteDuContrat(valeurs);
+  // LA version à signer, relue ICI côté serveur (interrupteur du contrat 2.11, signature antérieure) : jamais celle
+  // que dit le navigateur. Éteint : la version en service, `texteDuContrat(valeurs)` comme avant.
+  const choix = await lireVersionASigner(dossier.id);
+  const texte = choix.gabarit
+    ? texteDuContrat(valeurs, choix.version, choix.gabarit)
+    : texteDuContrat(valeurs);
   // Défense en profondeur (L2d) : jamais de contrat signé avec une case « à compléter »,
   // même si une règle en amont laissait passer un dossier incomplet. Avant le PDF, R2 et la base.
   if (texte.includes("[à compléter]")) {
     return { ok: false, raison: "refus", message: LIBELLE_REFUS_SIGNATURE.incomplet };
   }
   const sha256 = empreinte(texte);
-  // Ce que la personne a LU doit être ce qu'elle signe : sinon rien n'est rendu, envoyé ni écrit.
+  // Ce que la personne a LU doit être ce qu'elle signe : sinon rien n'est rendu, envoyé ni écrit. Les textes 2.9 et
+  // 2.11 diffèrent : un interrupteur basculé entre l'affichage et le clic est refusé ici.
   if (!empreintesEgales(e.empreinteLue, sha256)) {
     return { ok: false, raison: "refus", message: LIBELLE_REFUS_SIGNATURE.texte_modifie };
   }
   const navigateur = resumerNavigateur(e.userAgent);
 
   const pdf = await rendreContratPdf({
+    // Certificat et libellés des cases de la version signée ; éteint, aucune version passée (comme avant).
+    ...(choix.gabarit ? { version: choix.version } : {}),
     texte,
     apporteur: {
       nomTape,
@@ -225,7 +233,7 @@ export async function signerContrat(e: {
     acceptations,
     declarations,
     texteSha256: sha256,
-    version: CONTRAT_VERSION_EN_SERVICE,
+    version: choix.version,
     valeurs,
     texte,
   };

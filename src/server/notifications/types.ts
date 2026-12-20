@@ -812,6 +812,14 @@ export type NotificationEvent =
         recueLe?: string;
       };
     }
+  // === Pièce à contresigner : le client vient de signer (devis par lien, etc.) ===
+  //
+  // 🔴 AUCUNE DONNÉE PERSONNELLE (ADR 0010) : `texte` est composé par l'appelant de libellé,
+  // numéros de pièce/devis, code de partie et parties restantes — jamais de nom ni d'adresse.
+  | {
+      category: "PIECE_A_CONTRESIGNER";
+      payload: { texte: string };
+    }
   // === Réponse reçue d'une personne qui a écrit par le site (lot L5c, 2026-12) ===
   //
   // 🔴 AUCUNE DONNÉE PERSONNELLE DANS CE PAYLOAD : ni nom, ni initiale, ni adresse, ni objet, ni
@@ -827,6 +835,8 @@ export type NotificationEvent =
         recueLe?: string;
         /** Date de réception de la réponse (ISO 8601). */
         receivedAt: string;
+        /** Option d'appel en cours : heure (ISO 8601) avant laquelle on ne rappelle pas le client. */
+        pasRappelerAvant?: string;
         /** Prospect tant qu'aucun devis n'est accepté. */
         etat: "prospect" | "client";
       };

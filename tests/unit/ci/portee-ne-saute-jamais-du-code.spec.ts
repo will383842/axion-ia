@@ -166,7 +166,7 @@ const TOUT: Resultat = { lourd: "true", e2e: "true" };
 
 describe("portee — contrôle allégé « pages seulement » : LISTE BLANCHE, fail-closed", () => {
   const PAGES = { pages: "true", tranches: "2 7" };
-  const COMPLET = { pages: "false", tranches: "1 2 3 4 5 6" };
+  const COMPLET = { pages: "false", tranches: "1 2 3 4" };
 
   it.each([
     "src/app/[locale]/a-propos/page.tsx",

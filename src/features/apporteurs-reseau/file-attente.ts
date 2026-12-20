@@ -217,7 +217,7 @@ export async function passerFileAttente(
   bilan: BilanFileAttente,
   db: Pick<
     typeof prisma,
-    "declarationEnAttente" | "presentationEntreprise" | "apporteurReseau"
+    "declarationEnAttente" | "presentationEntreprise" | "apporteurReseau" | "teamMemberDemande"
   > = prisma,
 ): Promise<void> {
   let vivantes: Ligne[];
@@ -248,7 +248,10 @@ export async function passerFileAttente(
 }
 
 async function passerUneFile(
-  db: Pick<typeof prisma, "declarationEnAttente" | "presentationEntreprise" | "apporteurReseau">,
+  db: Pick<
+    typeof prisma,
+    "declarationEnAttente" | "presentationEntreprise" | "apporteurReseau" | "teamMemberDemande"
+  >,
   lignes: Ligne[],
   maintenant: Date,
   bilan: BilanFileAttente,
@@ -350,7 +353,7 @@ async function dejaInformeSurLePerimetre(
 }
 
 async function perimetreLibre(
-  db: Pick<typeof prisma, "presentationEntreprise">,
+  db: Pick<typeof prisma, "presentationEntreprise" | "teamMemberDemande">,
   l: Ligne,
   maintenant: Date,
 ): Promise<boolean> {
@@ -362,7 +365,10 @@ async function perimetreLibre(
 }
 
 async function informerPremierRang(
-  db: Pick<typeof prisma, "declarationEnAttente" | "presentationEntreprise" | "apporteurReseau">,
+  db: Pick<
+    typeof prisma,
+    "declarationEnAttente" | "presentationEntreprise" | "apporteurReseau" | "teamMemberDemande"
+  >,
   l: Ligne,
   maintenant: Date,
   bilan: BilanFileAttente,

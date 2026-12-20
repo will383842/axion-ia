@@ -1,0 +1,146 @@
+/*
+ * « Ils parlent de nous » (hub et fiche), refonte 2027. Liée seulement si la version nouvelle est rendue.
+ * Tout est sous `.p27` ; aucun hex ; texte ≥ 1rem ; images aux dimensions réelles (aucune déformation).
+ */
+.p27 .ip-filtres ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1);
+  list-style: none;
+  margin: 0;
+  padding: var(--s-2) 0;
+}
+.p27 .ip-filtres a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0 var(--s-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  color: var(--color-fg);
+  font-size: var(--fs-small);
+  text-decoration: none;
+}
+.p27 .ip-grille {
+  display: grid;
+  gap: var(--s-3);
+  grid-template-columns: 1fr;
+}
+@media (min-width: 768px) {
+  .p27 .ip-grille {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (min-width: 1100px) {
+  .p27 .ip-grille {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+.p27 .ip-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  padding: var(--s-3);
+  background: var(--color-paper);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  scroll-margin-top: 6rem;
+}
+.p27 .ip-cap {
+  margin: 0;
+}
+.p27 .ip-cap img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+@media (max-width: 479px) {
+  /* Capture illisible au téléphone : le titre est écrit en texte juste dessous. */
+  .p27 .ip-card .ip-cap {
+    display: none;
+  }
+}
+.p27 .ip-meta,
+.p27 .ip-ver,
+.p27 .ip-res {
+  margin: 0;
+  font-size: var(--fs-small);
+}
+.p27 .ip-ver {
+  color: var(--color-fg-muted);
+}
+.p27 .ip-t {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--fs-h3);
+  line-height: 1.25;
+}
+.p27 .ip-cit {
+  margin: 0;
+  padding-left: var(--s-2);
+  border-left: 3px solid var(--color-terracotta);
+  font-size: var(--fs-small);
+}
+.p27 .ip-spons {
+  font-weight: 600;
+}
+.p27 .ip-card .p27-btn {
+  margin-top: auto;
+  align-self: flex-start;
+}
+.p27 .ip-choix {
+  display: grid;
+  gap: var(--s-2);
+  padding-left: var(--s-3);
+}
+.p27 .ip-faq {
+  border-bottom: 1px solid var(--color-border);
+  padding: var(--s-2) 0;
+}
+.p27 .ip-faq summary {
+  cursor: pointer;
+  min-height: 48px;
+  font-weight: 600;
+}
+/* Fiche */
+.p27 .ip-facade {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--s-2);
+  aspect-ratio: 16 / 9;
+  background: var(--color-mocha) center / cover no-repeat;
+  border-radius: var(--radius-card);
+  color: var(--color-mocha-fg);
+  text-align: center;
+  padding: var(--s-2);
+  text-decoration: none;
+}
+.p27 .ip-fiche-dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem var(--s-2);
+  font-size: var(--fs-small);
+}
+.p27 .ip-fiche-dl dt {
+  font-weight: 600;
+}
+.p27 .ip-fiche-dl dd {
+  margin: 0;
+}
+.p27 .ip-moments {
+  display: grid;
+  gap: var(--s-1);
+  padding-left: var(--s-3);
+}
+.p27 .ip-moments a {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 0.75rem;
+}
+.p27 .ip-transcription {
+  white-space: pre-line;
+}

@@ -1,6 +1,9 @@
 import { test, expect } from "@playwright/test";
 
-import { activerApercu, axeSansErreur, eteindreApercu, liensDuMain } from "./outils";
+import { activerApercu, axeSansErreur, eteindreApercu, verifierLiensDuMain } from "./outils";
+
+// CI : chaque page vérifie axe et tous les liens de <main> ; 30 s ne suffisent pas sur un runner chargé (audit du 17/12).
+test.describe.configure({ timeout: 90_000 });
 
 /**
  * Tarifs et À propos v2027 : aperçu admin (cookie d'aperçu, projet `chromium` seulement : cookie `Secure`).
@@ -8,27 +11,46 @@ import { activerApercu, axeSansErreur, eteindreApercu, liensDuMain } from "./out
  * Largeurs : 360 (Galaxy S), 375 (iPhone SE), 390, 768, 1440.
  */
 const PAGES = [
-  { cle: "tarifs", url: "/fr/tarifs", h1: "Tarifs IA entreprise", feuille: "tarifs.css" },
+  {
+    cle: "tarifs",
+    url: "/fr/tarifs",
+    h1: "Tarifs IA entreprise",
+    feuille: "tarifs.css",
+    allumee: true,
+  },
   {
     cle: "a-propos",
     url: "/fr/a-propos",
     h1: "start-up française de l’IA",
     feuille: "a-propos.css",
+    allumee: false,
   },
 ] as const;
 
 for (const p of PAGES) {
   test.describe(`${p.cle} v2027, aperçu éteint`, () => {
-    test("le public reçoit l'ancienne page : aucun marqueur ni feuille de la refonte", async ({
-      page,
-    }) => {
-      const r = await page.goto(p.url);
-      expect(r?.ok()).toBe(true);
-      const html = await page.content();
-      expect(html).not.toContain(`data-page="${p.cle}"`);
-      expect(html).not.toContain(`/refonte/pages/${p.feuille}`);
-      expect(html).not.toContain("/refonte/socle-2027.css");
-    });
+    test(
+      p.allumee
+        ? "le public reçoit la nouvelle page : marqueur, feuille, index,follow"
+        : "le public reçoit l'ancienne page : aucun marqueur ni feuille de la refonte",
+      async ({ page }) => {
+        const r = await page.goto(p.url);
+        expect(r?.ok()).toBe(true);
+        const html = await page.content();
+        if (p.allumee) {
+          expect(html).toContain(`data-page="${p.cle}"`);
+          expect(html).toContain(`/refonte/pages/${p.feuille}`);
+          await expect(page.locator('meta[name="robots"]')).not.toHaveAttribute(
+            "content",
+            /noindex/,
+          );
+        } else {
+          expect(html).not.toContain(`data-page="${p.cle}"`);
+          expect(html).not.toContain(`/refonte/pages/${p.feuille}`);
+          expect(html).not.toMatch(/<link[^>]*rel="stylesheet"[^>]*socle-2027\.css/);
+        }
+      },
+    );
   });
 
   test.describe(`${p.cle} v2027, aperçu allumé`, () => {
@@ -41,7 +63,7 @@ for (const p of PAGES) {
       [768, 1024],
       [1440, 900],
     ] as const) {
-      test(`${largeur} px : H1, noindex, 0 erreur console, axe, liens, rien ne déborde`, async ({
+      test(`${largeur} px : H1, robots, 0 erreur console, axe, liens, rien ne déborde`, async ({
         page,
       }) => {
         const erreurs: string[] = [];
@@ -59,7 +81,10 @@ for (const p of PAGES) {
         await expect(page.locator(`[data-refonte="2027"][data-page="${p.cle}"]`)).toHaveCount(1);
         await expect(page.locator("h1")).toHaveCount(1);
         await expect(page.locator("h1")).toContainText(p.h1);
-        await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+        await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+          "content",
+          p.allumee ? /^index, follow/ : /noindex/,
+        );
         await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
           "href",
           new RegExp(`${p.url}$`),
@@ -130,10 +155,8 @@ for (const p of PAGES) {
 
         await axeSansErreur(page);
 
-        for (const h of await liensDuMain(page)) {
-          const rep = await page.request.get(h, { maxRedirects: 5 });
-          expect(rep.status(), h).toBeLessThan(400);
-        }
+        // Les liens ne dépendent pas de la largeur : contrôle une seule fois, à la première.
+        if (largeur === 360) await verifierLiensDuMain(page);
         expect(erreurs).toEqual([]);
       });
     }

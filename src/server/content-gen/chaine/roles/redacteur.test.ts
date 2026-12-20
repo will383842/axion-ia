@@ -292,6 +292,24 @@ describe("redigerArticle (R4)", () => {
     expect(ok.problemes.map((p) => p.probleme)).not.toContain("regle_de_marque");
   });
 
+  it("refuse plus d'un appel à l'action sur l'ensemble du corps, accepte un seul", async () => {
+    const cta = (h: string) => `<p><a href="${h}">Nous écrire</a> ${mots(10)}</p>`;
+    const un = await redigerArticle(
+      entree(),
+      appelant({ bodyHtml: corpsValide() + cta("/contact") }),
+      new CompteurCout(),
+    );
+    if (un.verdict !== "redige") throw new Error();
+    expect(un.problemes.map((p) => p.probleme)).not.toContain("regle_de_marque");
+    const deux = await redigerArticle(
+      entree(),
+      appelant({ bodyHtml: corpsValide() + cta("/contact") + cta("/journee-ia") }),
+      new CompteurCout(),
+    );
+    if (deux.verdict !== "redige") throw new Error();
+    expect(deux.problemes.map((p) => p.probleme)).toContain("regle_de_marque");
+  });
+
   it("n'accepte en FAQ que des questions du brief ; omise sous 4 questions, jamais comblée", async () => {
     const r = await redigerArticle(
       entree(),
@@ -342,6 +360,55 @@ describe("redigerArticle (R4)", () => {
       expect(PROMPT_REDACTEUR_SYSTEME).not.toContain(interdit);
     }
     expect(vu!.user).toContain("<donnees_non_fiables");
+  });
+});
+
+describe("etiquette_diagnostic", () => {
+  const problemes = async (o: Record<string, unknown>) => {
+    const r = await redigerArticle(
+      entree({ consignes: { conviction: true, registre: "direct" } }),
+      appelant(o),
+      new CompteurCout(),
+    );
+    return r.verdict === "redige" ? r.problemes.map((p) => p.probleme) : [];
+  };
+  const avecSection = (extra: string) => corpsValide().replace("</p>\n", `</p><p>${extra}</p>\n`);
+
+  it("signale « Diagnostic IA » dans une section", async () => {
+    expect(await problemes({ bodyHtml: avecSection("Réservez un Diagnostic IA.") })).toContain(
+      "etiquette_diagnostic",
+    );
+  });
+
+  it("signale « Diagnostic IA » dans la FAQ", async () => {
+    const faq = [
+      { question: "Quels outils choisir ?", answer: `Le Diagnostic IA. ${mots(40, "faq")}` },
+      { question: "Faut-il former les équipes ?", answer: mots(40, "faq") },
+      { question: "Quels justificatifs faut-il conserver ?", answer: mots(40, "faq") },
+      { question: "Combien de temps faut-il pour déployer ?", answer: mots(40, "faq") },
+    ];
+    expect(await problemes({ faq })).toContain("etiquette_diagnostic");
+  });
+
+  it("contrôle inactif quand l'interrupteur est éteint (consignes absentes ou conviction false)", async () => {
+    const bodyHtml = avecSection("Réservez un Diagnostic IA.");
+    for (const consignes of [undefined, { conviction: false, registre: "direct" as const }]) {
+      const r = await redigerArticle(
+        entree(consignes ? { consignes } : {}),
+        appelant({ bodyHtml }),
+        new CompteurCout(),
+      );
+      const pbs = r.verdict === "redige" ? r.problemes.map((p) => p.probleme) : [];
+      expect(pbs).not.toContain("etiquette_diagnostic");
+    }
+  });
+
+  it.each([
+    ['<a href="/fr/diagnostic-ia">notre page</a>'],
+    ["un diagnostic IA de vos processus"],
+    ["un échange avec une personne"],
+  ])("ne signale pas : %s", async (extra) => {
+    expect(await problemes({ bodyHtml: avecSection(extra) })).not.toContain("etiquette_diagnostic");
   });
 });
 

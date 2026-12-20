@@ -59,6 +59,7 @@ import { lienReservationActif } from "./interrupteur-lien-reservation";
 import { estDossierEssai } from "./dossier-essai";
 import { validationParRendezVousActive } from "./interrupteur-rendez-vous";
 import { reservationSuffitActive } from "./interrupteur-reservation-suffit";
+import { lireReceptionsAppel } from "./reception-appel";
 import { rendezVousRecevable } from "./regle-attribution";
 import { decisionValidationAuto } from "./validation-auto-reservation";
 import { validerParRendezVous } from "./validation-rendez-vous";
@@ -500,14 +501,21 @@ async function examinerPage(
   // E9b : une présentation saisie APRÈS la prise du rendez-vous n'est candidate que si une fenêtre de
   // page, ouverte avant cette prise, couvre la visio rattachée à sa demande.
   const fenetres = await lireFenetresDesVisios(ids, rdv.cle);
+  // Présentation née d'un contact `appel_v4` déclaré à temps : un rendez-vous pris à partir de la RÉCEPTION de la
+  // demande compte (`rendezVousRecevable` le rejuge ci-dessous). Toute autre présentation : filtre inchangé.
+  const receptions = await lireReceptionsAppel(ids);
+  const neesDUnAppel = [...receptions]
+    .filter(([, recue]) => recue.getTime() <= rdv.prisAt.getTime())
+    .map(([id]) => id);
+  const levees = [...new Set([...fenetres.keys(), ...neesDUnAppel])];
   const candidates = await prisma.presentationEntreprise.findMany({
     where:
-      fenetres.size === 0
+      levees.length === 0
         ? { id: { in: ids }, statut: "reservee", recueAt: { lte: rdv.prisAt } }
         : {
             id: { in: ids },
             statut: "reservee",
-            OR: [{ recueAt: { lte: rdv.prisAt } }, { id: { in: [...fenetres.keys()] } }],
+            OR: [{ recueAt: { lte: rdv.prisAt } }, { id: { in: levees } }],
           },
     select: {
       id: true,
@@ -554,6 +562,7 @@ async function examinerPage(
       prisAt: rdv.prisAt,
       tenuAt: rdv.rendezVousAt,
       fenetrePage: fenetres.get(c.id) ?? null,
+      receptionDemandeAppel: receptions.get(c.id) ?? null,
       modeReservation: reservationSuffit,
       maintenant,
     });

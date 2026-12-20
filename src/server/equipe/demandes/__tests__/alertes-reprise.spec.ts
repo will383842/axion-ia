@@ -5,7 +5,11 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const h = vi.hoisted(() => ({ actif: true, lignes: [] as Array<Record<string, unknown>> }));
+const h = vi.hoisted(() => ({
+  actif: true,
+  lignes: [] as Array<Record<string, unknown>>,
+  signaler: vi.fn(),
+}));
 
 vi.mock("@/server/equipe/interrupteurs", () => ({
   CLES_EQUIPE: { fenetreRappel: "equipe.fenetre_rappel" },
@@ -13,6 +17,15 @@ vi.mock("@/server/equipe/interrupteurs", () => ({
 }));
 vi.mock("@/features/apporteurs-reseau/alerte-telegram", () => ({
   alerterDemandeNonRappelee: vi.fn(),
+  alerterRegistreApporteurInconnu: vi.fn(async () => "envoye"),
+}));
+
+vi.mock("@/features/apporteurs-reseau/signaler", () => ({
+  signalerErreurReseau: (...a: unknown[]) => h.signaler(...a),
+}));
+vi.mock("../suivi-echecs-alertes", () => ({
+  suivreEchecsAlertes: vi.fn(),
+  cloreEchecsAlertes: vi.fn(),
 }));
 
 import { passerAlertesDemandes } from "../alertes-reprise";
@@ -125,10 +138,21 @@ describe("alertes Telegram d'une demande non rappelée", () => {
     expect(alerter).not.toHaveBeenCalled();
   });
 
+  it("interrupteur éteint : l'état d'incident est clos en silence, sans suivi ; une clôture qui lève ne bloque pas", async () => {
+    h.actif = false;
+    const suivre = vi.fn();
+    const clore = vi.fn().mockRejectedValue(new Error("redis"));
+    await expect(
+      passerAlertesDemandes(UNE_HEURE_APRES, db(), vi.fn(), suivre, clore),
+    ).resolves.toEqual({ reprise: 0, nonRecontacte: 0 });
+    expect(clore).toHaveBeenCalledTimes(1);
+    expect(suivre).not.toHaveBeenCalled();
+  });
+
   it("la lecture exclut rappelées, visio, issues closes et motifs autres que échéance / e-mail non remis", async () => {
     await passerAlertesDemandes(UNE_HEURE_APRES, db(), vi.fn());
     expect(findMany.mock.calls[0]![0].where).toMatchObject({
-      repriseMotif: { in: ["echeance", "email_non_remis"] },
+      repriseMotif: { in: ["echeance", "email_non_remis", "sans_fenetre"] },
       rappelPersonneAt: null,
       rappelAxionAt: null,
       calendlyEventId: null,
@@ -211,5 +235,63 @@ describe("le worker lance les alertes après la reprise", () => {
     expect(w.indexOf("passerAlertesDemandes(")).toBeGreaterThan(
       w.indexOf("passerRepriseDemandes("),
     );
+  });
+});
+
+describe("demande sans fenêtre de rappel (B2)", () => {
+  // Réception lundi 14/12/2026 10 h Paris = 09:00Z (reprise = réception).
+  const sans = () => [ligne({ repriseMotif: "sans_fenetre", creeAt: REPRISE })];
+  it("2 h 01 ouvrées après la réception : 1 non_recontacte, 0 reprise", async () => {
+    h.lignes = sans();
+    const alerter = vi.fn().mockResolvedValue("envoye");
+    const r = await passerAlertesDemandes(new Date("2026-12-14T11:01:00.000Z"), db(), alerter);
+    expect(r).toEqual({ reprise: 0, nonRecontacte: 1 });
+    expect(alerter.mock.calls.map((c) => c[0].etape)).toEqual(["non_recontacte"]);
+  });
+  it("1 h 59 après la réception : aucune alerte", async () => {
+    h.lignes = sans();
+    const alerter = vi.fn().mockResolvedValue("envoye");
+    const r = await passerAlertesDemandes(new Date("2026-12-14T10:59:00.000Z"), db(), alerter);
+    expect(r).toEqual({ reprise: 0, nonRecontacte: 0 });
+    expect(alerter).not.toHaveBeenCalled();
+  });
+});
+
+describe("erreurs signalées à Sentry, sans donnée personnelle, sans bloquer", () => {
+  it("un envoi qui lève : étape nommée, aucun nom d'entreprise ni de personne dans le signalement", async () => {
+    const alerter = vi.fn().mockRejectedValue(new Error("Boulangerie Martin Camille a@b.fr"));
+    await passerAlertesDemandes(UNE_HEURE_APRES, db(), alerter);
+    expect(h.signaler).toHaveBeenCalledWith("demandes-alertes : ligne", expect.any(Error));
+    expect(h.signaler.mock.calls[0]![0]).not.toMatch(/Martin|Camille|@/);
+  });
+  it("lecture en erreur : signalée (étape « passage »), résultat vide", async () => {
+    const faux = {
+      teamMemberDemande: { findMany: () => Promise.reject(new Error("base HS")) },
+    } as never;
+    await passerAlertesDemandes(UNE_HEURE_APRES, faux, vi.fn());
+    expect(h.signaler).toHaveBeenCalledWith("demandes-alertes : passage", expect.any(Error));
+  });
+  it("table absente (P2021) : sans bruit", async () => {
+    const faux = {
+      teamMemberDemande: {
+        findMany: () => Promise.reject(Object.assign(new Error("x"), { code: "P2021" })),
+      },
+    } as never;
+    await passerAlertesDemandes(UNE_HEURE_APRES, faux, vi.fn());
+    expect(h.signaler).not.toHaveBeenCalled();
+  });
+  it("le suivi reçoit les issues du passage (envoyé, échec)", async () => {
+    const suivre = vi.fn();
+    const alerter = vi.fn().mockResolvedValueOnce("echec").mockResolvedValue("envoye");
+    await passerAlertesDemandes(TROIS_HEURES_APRES, db(), alerter, suivre);
+    expect(suivre.mock.calls[0]![0]).toEqual(["echec", "envoye"]);
+  });
+  it("un suivi qui lève ne bloque pas le passage", async () => {
+    const suivre = vi.fn().mockRejectedValue(new Error("redis"));
+    const alerter = vi.fn().mockResolvedValue("envoye");
+    await expect(passerAlertesDemandes(UNE_HEURE_APRES, db(), alerter, suivre)).resolves.toEqual({
+      reprise: 1,
+      nonRecontacte: 0,
+    });
   });
 });
