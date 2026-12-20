@@ -422,3 +422,6 @@
  .p27 .rdm .p27-fil{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
  .p27 .rdm .suivants .jours{margin-top:12px}
 }
+/* CLS à 340-359 px : la carte « mention » (Manrope 800) passe de 3 à 4 lignes quand la police web remplace le repli
+   (calé sur les graisses 400 et 600). On réserve la hauteur finale pour que « Nous rejoindre » ne bouge pas. */
+@media(max-width:359px){.p27 .rdm .mention{min-height:104px}}

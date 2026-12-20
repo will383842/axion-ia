@@ -6,12 +6,13 @@
  * `lireCarteCollaborateurs()` : membres publiés seulement, jamais un prénom ni une ville écrits ici. Aucun témoignage,
  * logo, avis ni chiffre d'équipe. CSS : `public/refonte/pages/a-propos.css` (statique, sous `.p27`).
  */
-import { ArrowRight, Code2, Compass, Handshake, Puzzle, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
+import { BandeauNuit } from "@/components/pages-2027/socle/BandeauNuit";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { Faq } from "@/components/pages-2027/socle/Faq";
@@ -42,18 +43,56 @@ import {
   REJOINDRE,
   TITRE_EQUIPES,
   TITRE_OFFRES,
+  VISUEL_HERO_ALT,
   type IconeEquipe,
 } from "./contenu-2027";
 import { jsonLdAPropos2027 } from "./jsonld-2027";
 
 const BASE = "/refonte/pages/a-propos";
 
+/** Les cinq formes des équipes (maquette 23) : cercle, carré, triangle, losange, hexagone ; couleurs = jetons du site. */
+function Forme({ children, nom }: { children: ReactNode; nom: string }) {
+  return (
+    <svg
+      className={`apr-forme apr-forme--${nom}`}
+      viewBox="0 0 12 12"
+      aria-hidden="true"
+      focusable="false"
+      overflow="visible"
+    >
+      <g strokeWidth="1.2" strokeLinejoin="round">
+        {children}
+      </g>
+    </svg>
+  );
+}
+
 const ICONES: Record<IconeEquipe, ReactNode> = {
-  direction: <Compass aria-hidden="true" focusable="false" />,
-  "specialiste-ia": <Sparkles aria-hidden="true" focusable="false" />,
-  developpeur: <Code2 aria-hidden="true" focusable="false" />,
-  collaborateur: <Handshake aria-hidden="true" focusable="false" />,
-  partenaire: <Puzzle aria-hidden="true" focusable="false" />,
+  direction: (
+    <Forme nom="cercle">
+      <circle cx="6" cy="6" r="5.4" />
+    </Forme>
+  ),
+  "specialiste-ia": (
+    <Forme nom="carre">
+      <rect x="0.5" y="0.5" width="11" height="11" rx="1.5" />
+    </Forme>
+  ),
+  developpeur: (
+    <Forme nom="triangle">
+      <polygon points="6,0.5 11.5,11 0.5,11" />
+    </Forme>
+  ),
+  collaborateur: (
+    <Forme nom="losange">
+      <polygon points="6,0 12,6 6,12 0,6" />
+    </Forme>
+  ),
+  partenaire: (
+    <Forme nom="hexagone">
+      <polygon points="3,0.8 9,0.8 12,6 9,11.2 3,11.2 0,6" />
+    </Forme>
+  ),
 };
 
 function Fleche() {
@@ -82,13 +121,15 @@ export async function CorpsAPropos2027() {
               <p data-en-bref>{EN_BREF}</p>
             </details>
           </div>
-          <ul className="apr-cinq" aria-hidden="true">
-            {EQUIPES.map((e) => (
-              <li key={e.icone}>
-                <span className="apr-pic">{ICONES[e.icone]}</span>
-              </li>
-            ))}
-          </ul>
+          {/* Maquette 23 : Axion-IA.com au centre de ses cinq équipes (pastilles de formes, pas d'icônes). */}
+          <img
+            className="apr-vis"
+            src={`${BASE}/visuels/hero-equipes.svg`}
+            width={560}
+            height={440}
+            alt={VISUEL_HERO_ALT}
+            decoding="async"
+          />
         </div>
       </Section>
 
@@ -242,21 +283,18 @@ export async function CorpsAPropos2027() {
         </div>
       </Section>
 
-      {/* 9. Appel final */}
-      <Section fond="mocha" id="appel-final" etiquette="t-final">
-        <Titre niveau={2} id="t-final" texte={APPEL_FINAL.titre} />
-        <div className="apr-fin-act">
-          <BoutonAppel depuis="a-propos-fin" />
-          <Link className="apr-lien" href={`/fr${APPEL_FINAL.ecrire.href}`} prefetch={false}>
-            {APPEL_FINAL.ecrire.libelle}
-          </Link>
-        </div>
-        <ul className="apr-pastilles">
+      {/* 9. Appel final : bandeau de nuit commun, copie de la maquette 23 */}
+      <BandeauNuit titre={APPEL_FINAL.titre}>
+        <BoutonAppel depuis="a-propos-fin" />
+        <Link className="apr-lien" href={`/fr${APPEL_FINAL.ecrire.href}`} prefetch={false}>
+          {APPEL_FINAL.ecrire.libelle}
+        </Link>
+        <ul className="apr-pastilles apr-pastilles--nuit">
           {APPEL_FINAL.pastilles.map((p) => (
             <li key={p}>{p}</li>
           ))}
         </ul>
-      </Section>
+      </BandeauNuit>
     </CadrePage2027>
   );
 }
