@@ -62,7 +62,7 @@ export function Pause({
       {etat === null ? (
         <span className="cc-tag cc-sable">État inconnu</span>
       ) : (
-        <span className={`cc-inter${enPause ? "cc-off" : ""}`} role="status">
+        <span className={enPause ? "cc-inter cc-off" : "cc-inter"} role="status">
           <i aria-hidden="true" />
           {enPause ? "En pause" : "Allumée"}
         </span>

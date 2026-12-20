@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import type { CampagneVue } from "./lire-accueil";
-import { familleDeCampagne, type Famille } from "../famille";
+import { familleDeCampagne, TAG_FAMILLE, type Famille } from "../famille";
 import { lienConsole } from "../liens";
 
 /** Pastille et barre de chaque famille de campagne (maquettes v2). */
 const STYLE_CAMPAGNE: Readonly<Record<Famille, { tag: string; barre: string; etat: string }>> = {
   ville: { tag: "cc-vert", barre: "var(--cc-vert)", etat: "En cours" },
   guide: { tag: "cc-safran", barre: "var(--cc-or)", etat: "En cours" },
-  actualite: { tag: "cc-framb", barre: "var(--cc-framboise)", etat: "Actualités" },
+  actualite: { tag: TAG_FAMILLE.actualite, barre: "var(--cc-framboise)", etat: "Actualités" },
 };
 
 const FORMAT_FIN = new Intl.DateTimeFormat("fr-FR", {

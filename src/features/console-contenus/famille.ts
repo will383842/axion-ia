@@ -44,11 +44,11 @@ export function familleDe(e: EntreeFamille): Famille {
   return "guide";
 }
 
-/** Pastille (`cc-tag`) de chaque famille : Guide prune, Ville vert, Actualité ocre (maquettes v2). */
+/** Pastille (`cc-tag`) de chaque famille : Guide prune, Ville vert, Actualité framboise (maquettes v2 ; une seule source : accueil, campagnes et relecture la lisent ici). */
 export const TAG_FAMILLE: Readonly<Record<Famille, string>> = {
   guide: "cc-prune",
   ville: "cc-vert",
-  actualite: "cc-ocre",
+  actualite: "cc-framb",
 };
 
 /** Famille d'une CAMPAGNE, lue sur son nom (« Villes : … », « Actus de la semaine », sinon Guide). */

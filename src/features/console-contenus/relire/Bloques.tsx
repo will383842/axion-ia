@@ -1,6 +1,9 @@
 // Fiches en attente SOUS le seuil de qualité (lot L2 de F156), section `#bloques`.
 // Pas d'« Approuver » ici : `approveReview` le refuserait de toute façon. On peut lire pourquoi,
 // ou écarter la fiche (motif obligatoire, confirmation). Aucune action de masse.
+// Pas de bouton « Réécrire » (présent sur la maquette) : la seule action de régénération du dépôt,
+// `regenerateArticle(articleId)`, vise un article DÉJÀ publié ; une fiche bloquée n'a qu'un job et une
+// revue, pas d'article. On ne l'invente pas : à brancher quand une action serveur existera pour un job.
 
 import Link from "next/link";
 import { ConfirmSubmitButton } from "@/components/admin/ui/ConfirmSubmitButton";

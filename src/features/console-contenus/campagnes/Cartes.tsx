@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import type { CampaignRow } from "@/server/actions/content-gen/coverage";
 import { SubmitButton } from "@/components/admin/content-gen/SubmitButton";
 import { mettreEnPause, reprendre } from "./actions";
-import { familleDeCampagne, type Famille } from "../famille";
+import { familleDeCampagne, TAG_FAMILLE, type Famille } from "../famille";
 import { lienCampagneAxion, lienConsole, lienNouvelleCampagneAxion } from "../liens";
 import "./campagnes.css";
 
@@ -40,7 +40,7 @@ const LIBELLE_STATUT: Readonly<Record<string, string>> = {
 const STYLE_FAMILLE: Readonly<Record<Famille, { tag: string; barre: string }>> = {
   ville: { tag: "cc-vert", barre: "var(--cc-vert)" },
   guide: { tag: "cc-safran", barre: "var(--cc-or)" },
-  actualite: { tag: "cc-framb", barre: "var(--cc-framboise)" },
+  actualite: { tag: TAG_FAMILLE.actualite, barre: "var(--cc-framboise)" },
 };
 
 /** Groupe d'une campagne : terminée > à venir (date de début future) > en cours. */
