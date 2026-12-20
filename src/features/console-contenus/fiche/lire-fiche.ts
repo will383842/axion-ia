@@ -6,6 +6,13 @@
 
 import { prisma } from "@/lib/prisma";
 import { PLAN_COMPLET } from "@/server/content-gen/plan-365/plan-complet";
+import { appliquerJoursDeplaces, sujetsLeJour } from "@/server/content-gen/plan-365/jours-deplaces";
+import { lireJoursDeplacesBase } from "@/server/content-gen/plan-365/jours-deplaces-io";
+import {
+  cleIdempotencePlan365,
+  PREFIXE_CLE_PLAN_365,
+} from "@/server/content-gen/plan-365/plan-365";
+import { lireParJourPlan365 } from "@/server/content-gen/plan-365/vue-console-io";
 import type { SujetPlan365 } from "@/server/content-gen/plan-365/types";
 import { chargerTypeContenu, loadBlogArticleForView } from "@/server/content-gen/blog/loader";
 import type { BlogArticleView } from "@/server/content-gen/blog/loader";
@@ -47,18 +54,57 @@ export interface FicheARelire extends ApercuCommun {
 
 export interface FichePrevue {
   readonly genre: "s";
+  /** Sujet du plan avec sa date EFFECTIVE (celle que lit le worker). */
   readonly sujet: SujetPlan365;
   readonly famille: Famille;
+  /** Date d'origine du plan quand le sujet a été déplacé, sinon `null`. */
+  readonly jourOrigine: string | null;
+  /** Un job existe pour ce sujet (écrit, en cours, échoué ou annulé) : sa date ne se change plus. */
+  readonly dejaEnfile: boolean;
+  /** Sujets prévus le même jour (celui-ci compris, hors sujets déjà écrits). */
+  readonly chargeDuJour: number;
+  /** Cadence du plan : sujets écrits par jour. */
+  readonly parJour: number;
 }
 
 export type Fiche = FichePubliee | FicheARelire | FichePrevue;
 
 export async function lireFiche(cle: CleFiche): Promise<Fiche | null> {
   if (cle.genre === "s") {
-    const sujet = PLAN_COMPLET.find((s) => s.id === cle.id);
-    if (!sujet) return null;
-    // Même règle que le calendrier : actualité si le modèle l'est, sinon guide (le plan ne porte pas de ville).
-    return { genre: "s", sujet, famille: sujet.modele === "actualite" ? "actualite" : "guide" };
+    const origine = PLAN_COMPLET.find((s) => s.id === cle.id);
+    if (!origine) return null;
+    // Date effective : celle que le worker applique (jours déplacés depuis la console, L8).
+    const deplaces = await lireJoursDeplacesBase();
+    const sujet = appliquerJoursDeplaces([origine], deplaces)[0] ?? origine;
+    const memeJour = appliquerJoursDeplaces(PLAN_COMPLET, deplaces).filter(
+      (s) => s.jourCible === sujet.jourCible,
+    );
+    const [job, jobsDuJour, parJour] = await Promise.all([
+      prisma.contentGenJob.findFirst({
+        where: { idempotencyKey: cleIdempotencePlan365(sujet.id) },
+        select: { id: true },
+      }),
+      memeJour.length === 0
+        ? Promise.resolve([])
+        : prisma.contentGenJob.findMany({
+            where: { idempotencyKey: { in: memeJour.map((s) => cleIdempotencePlan365(s.id)) } },
+            select: { idempotencyKey: true },
+          }),
+      lireParJourPlan365(),
+    ]);
+    const enfiles = new Set(
+      jobsDuJour.map((j) => j.idempotencyKey.slice(PREFIXE_CLE_PLAN_365.length)),
+    );
+    // Même règle que le calendrier (`familleDuSujet` de `calendrier-donnees.ts`, non exportée).
+    return {
+      genre: "s",
+      sujet,
+      famille: sujet.modele === "actualite" ? "actualite" : "guide",
+      jourOrigine: sujet.jourCible === origine.jourCible ? null : origine.jourCible,
+      dejaEnfile: job !== null,
+      chargeDuJour: sujetsLeJour(memeJour, sujet.jourCible, enfiles),
+      parJour,
+    };
   }
   if (cle.genre === "a") return lireArticlePublie(cle.id);
   return lireJob(cle.id);

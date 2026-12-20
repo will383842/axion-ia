@@ -36,7 +36,7 @@ vi.mock("@/lib/prisma", () => ({
       updateMany: m.jobUpdateMany,
       count: m.count,
     },
-    contentGenConfig: { upsert: m.upsert },
+    contentGenConfig: { upsert: m.upsert, findUnique: vi.fn(async () => null) },
   },
 }));
 vi.mock("@/server/content-gen/config-store", () => ({
