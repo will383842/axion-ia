@@ -71,7 +71,8 @@ d5a3cd14437cba221fe49d4d6ed0a6841eee6192:src/server/content-gen/plan-365/vue-con
 # branche plus ancienne que ce commit le relit en entier quand main y est fusionnée.
 5dd0206fccd073a510990629eb4957c006cd1ba4:src/server/content-gen/plan-365/vue-console-io.ts:generic-api-key:150
 #
-# F156 L8 (PR #4261) : faux positif, `where: { key: CLE_JOURS_DEPLACES_PLAN_365 }` est le nom d'une clé de
-# configuration (jamais un secret), pris pour une clé d'API par la règle générique.
+# F156 L8 (PR #4261) : faux positifs, une constante qui nomme une ligne de configuration (jamais un secret),
+# prise pour une clé d'API par la règle générique ; puis la ligne de commentaire d'origine, au commit qui l'a posée.
+696ebc8ceba4f7fd805ee663b4353599ed7139a2:.gitleaksignore:generic-api-key:74
 a4e54c80d259cfb4f625da2381b200df524130e2:src/server/content-gen/plan-365/jours-deplaces-io.ts:generic-api-key:24
 a4e54c80d259cfb4f625da2381b200df524130e2:src/server/content-gen/plan-365/jours-deplaces-io.ts:generic-api-key:42
