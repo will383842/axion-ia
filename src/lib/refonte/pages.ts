@@ -84,6 +84,14 @@ export const REFONTE = {
     "landing-qr": "ancienne",
     "porte-formateur": "ancienne",
     "porte-apporteur": "ancienne",
+    // Pages « L'IA pour <public> » (/fr/pour/<public>), éteintes (une clé par page) :
+    "pour-tpe": "ancienne",
+    "pour-pme": "ancienne",
+    "pour-eti": "ancienne",
+    "pour-grands-groupes": "ancienne",
+    "pour-associations": "ancienne",
+    "pour-administrations": "ancienne",
+    "pour-federations": "ancienne",
   },
 } as const;
 
