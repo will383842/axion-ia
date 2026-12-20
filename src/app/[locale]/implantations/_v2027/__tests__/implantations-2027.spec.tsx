@@ -102,7 +102,11 @@ describe("source du texte", () => {
       contenu.TACHES_EXEMPLES,
     ]);
     expect(chaines.length).toBeGreaterThan(20);
-    for (const c of chaines) expect(trouverInterdits(c), c).toEqual([]);
+    // Seule exception : la mention légale du hub (adresse du siège, maquette 37 et FICHE-SEO), qui est la SEULE chaîne
+    // de ces contenus à nommer Grenoble.
+    for (const c of chaines.filter((x) => x !== contenu.HUB.mentionsLegales))
+      expect(trouverInterdits(c), c).toEqual([]);
+    expect(trouverInterdits(contenu.HUB.mentionsLegales)).toEqual(["Grenoble"]);
   });
 
   it("aucun prix ni durée écrit en dur dans les sources de _v2027", () => {
@@ -110,7 +114,9 @@ describe("source du texte", () => {
     expect(fichiers.length).toBeGreaterThanOrEqual(7);
     for (const f of fichiers) {
       expect(
-        trouverInterdits(sansCommentaires(lire(f))).filter((n) => !/trio/.test(n)),
+        trouverInterdits(sansCommentaires(lire(f))).filter(
+          (n) => !/trio/.test(n) && !(f === "contenu-2027.ts" && n === "Grenoble"),
+        ),
         f,
       ).toEqual([]);
     }
@@ -128,7 +134,7 @@ describe("pages rendues", () => {
   it("aucune valeur interdite dans le texte rendu (Grenoble : seulement sur sa région et sa page)", () => {
     for (const { nom, html } of toutes) {
       const local = /auvergne-rhone-alpes|grenoble/.test(nom);
-      const bruit = trouverInterdits(texteGarde(html))
+      const bruit = trouverInterdits(texteGarde(html).replace(contenu.HUB.mentionsLegales, ""))
         .filter((n) => !(local && n === "Grenoble"))
         .filter((n) => !/trio|1 490/.test(n));
       expect(bruit, nom).toEqual([]);
@@ -159,21 +165,32 @@ describe("pages rendues", () => {
     }
   });
 
-  it("le hub porte la carte unique (13 régions + 5 encarts d'outre-mer, maquette) ; Grenoble jamais citée", () => {
+  it("le hub porte la carte unique de la maquette (fond SVG + 13 repères-liens) ; Grenoble jamais citée", () => {
     const l = liens(hub);
-    // Maquette 37-implantations : les cinq encarts d'outre-mer de la carte mènent à leur page région.
+    // Maquette 37-implantations : treize repères-liens (un par région métropolitaine) sur un fond décoratif unique.
+    const metropole = REGIONS.filter((x) => !estOutreMer(x.slug));
+    expect(metropole).toHaveLength(13);
+    expect((hub.match(/class="imh-pin /g) ?? []).length).toBe(13);
+    expect((hub.match(/<img class="imh-carte-fond"/g) ?? []).length).toBe(1);
+    for (const r of metropole) {
+      expect(
+        l.filter((x) => x === `/fr/implantations/${r.slug}`).length,
+        r.slug,
+      ).toBeGreaterThanOrEqual(2);
+      expect(hub).toContain(`aria-label="${r.nameFr.replaceAll("'", "&#x27;")}"`);
+    }
+    // Les régions d'outre-mer ne sont pas citées sur le hub (maquette : pas de lien d'outre-mer).
     for (const r of REGIONS.filter((x) => estOutreMer(x.slug)))
-      expect(l).toContain(`/fr/implantations/${r.slug}`);
-    // Style apporteurs : 13 repères ronds sur la terre abricot, 13 pastilles-liens, aucune présence ni légende affirmées.
-    expect((hub.match(/<circle /g) ?? []).length).toBe(13);
-    expect((hub.match(/data-carte-regions/g) ?? []).length).toBe(1);
-    expect(hub).toContain("var(--color-pep-creme-abricot)");
+      expect(l).not.toContain(`/fr/implantations/${r.slug}`);
     expect(hub).not.toContain("Place libre");
-    expect(hub).not.toContain('data-etat="present"');
-    expect(hub).not.toContain("linearGradient");
     expect(l.some((x) => /grenoble/.test(x))).toBe(false);
     for (const { nom, html } of toutes.filter((x) => x.nom !== "hub"))
-      expect(html, nom).not.toContain("data-carte-regions");
+      expect(html, nom).not.toContain("imh-carte");
+  });
+
+  it("le hub n'écrit aucun délai de remise du rapport (texte, meta, JSON-LD)", () => {
+    expect(hub).not.toMatch(/sous \d+ jours/);
+    expect(JSON.stringify(jsonLd(hub))).not.toMatch(/sous \d+ jours/);
   });
 
   it("liens : toutes les adresses internes existent sur disque ; aucun lien d'appel sans « depuis »", () => {
@@ -237,8 +254,10 @@ describe("pages rendues", () => {
 
   it("une ville indexée garde sa page ; ses liens restent des pages indexables du maillage", () => {
     expect(VILLES_INDEXEES.size).toBeGreaterThan(40);
-    const t = texteDe(hub);
+    // Grenoble : seulement dans la mention légale du pied du hub (adresse du siège), nulle part ailleurs.
+    const t = texteDe(hub).replace(contenu.HUB.mentionsLegales, "");
     expect(t).not.toMatch(/grenoble/i);
+    expect(texteDe(hub)).toContain(contenu.HUB.mentionsLegales);
   });
 });
 

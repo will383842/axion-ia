@@ -78,6 +78,12 @@ export const REFONTE = {
     "cas-usage": "ancienne",
     // Équipe et carrières (éteintes) :
     "equipe-hub": "ancienne",
+    // Qualité F (pages de confiance et de texte, toutes éteintes) :
+    "equipe-williams": "ancienne",
+    "charte-editoriale": "ancienne",
+    corrections: "ancienne",
+    accessibilite: "ancienne",
+    "sous-processeurs": "ancienne",
     // Landings d'annonce, du Tour et des QR ; portes des espaces formateur et apporteur (toutes éteintes) :
     "landing-annonce": "ancienne",
     "landing-tour": "ancienne",

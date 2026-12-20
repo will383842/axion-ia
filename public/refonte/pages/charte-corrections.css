@@ -1,0 +1,445 @@
+/*
+ * Charte éditoriale et Corrections v2027 : sections PROPRES aux deux pages, en complément de `methodo-transparence.css`
+ * (héros, trio, pied de production, liens). Fichier STATIQUE, lié par <link precedence> seulement quand l'un des deux nouveaux
+ * corps est rendu. Toutes les règles sont sous `.p27`. Aucun hex, aucun rgba : jetons de globals.css (aucun bleu).
+ * Mobile d'abord : texte ≥ 16 px, cibles ≥ 44 px, aucune largeur fixe (rien ne déborde à 320 px). Aucun JavaScript.
+ */
+
+/* Pictos */
+.p27 .cc-coche {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.p27 .cc-coche-fond {
+  fill: var(--color-terracotta);
+}
+.p27 .cc-croix-fond {
+  fill: var(--color-terracotta-deep);
+}
+.p27 .cc-coche-trait {
+  fill: none;
+  stroke: var(--color-paper);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.p27 .p27-sec--safran .cc-coche-fond,
+.p27 .p27-sec--mocha .cc-coche-fond {
+  fill: var(--color-terracotta-deep);
+}
+.p27 .p27-sec--mocha .cc-coche-fond {
+  fill: var(--color-terracotta-on-mocha);
+}
+.p27 .p27-sec--mocha .cc-coche-trait {
+  stroke: var(--color-ink);
+}
+
+/* Charte : feuille du héros */
+.p27 .cc-sceau {
+  width: 100%;
+  max-width: 24rem;
+  height: auto;
+  aspect-ratio: 320 / 220;
+}
+.p27 .cc-sceau-feuille {
+  fill: var(--color-paper);
+  stroke: var(--color-terracotta-deep);
+  stroke-width: 3;
+}
+.p27 .cc-sceau-titre,
+.p27 .cc-sceau-ligne {
+  fill: var(--color-border);
+}
+.p27 .cc-sceau-titre {
+  fill: var(--color-terracotta);
+}
+.p27 .cc-sceau-pt {
+  fill: var(--color-terracotta);
+}
+.p27 .cc-sceau-trait {
+  fill: none;
+  stroke: var(--color-paper);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.p27 .cc-sceau-trait--gros {
+  stroke: var(--color-ink);
+  stroke-width: 7;
+}
+.p27 .cc-sceau-rond {
+  fill: var(--color-pep-safran);
+  stroke: var(--color-terracotta-deep);
+  stroke-width: 3;
+}
+.p27 .cc-sceau-rond-int {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 2;
+  stroke-dasharray: 3 6;
+}
+
+/* Charte : cartes (mission, sources) */
+.p27 .cc-cartes {
+  list-style: none;
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-2);
+}
+.p27 .cc-cartes li {
+  min-width: 0;
+  padding: var(--s-3);
+  background: var(--color-paper);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+.p27 .cc-cartes h3 {
+  margin: 0 0 0.25rem;
+  font-family: var(--font-serif);
+  font-size: var(--fs-h3);
+  line-height: 1.2;
+}
+.p27 .cc-cartes p {
+  margin: 0;
+}
+
+/* Charte : étapes de production */
+.p27 .cc-flux {
+  list-style: none;
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-2);
+  counter-reset: cc-f;
+}
+.p27 .cc-flux li {
+  counter-increment: cc-f;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: var(--s-2);
+  background: var(--color-paper);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+.p27 .cc-flux li::before {
+  content: counter(cc-f);
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  font-weight: 700;
+}
+.p27 .cc-flux h3 {
+  margin: 0;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+/* Charte : indépendance */
+.p27 .cc-non {
+  list-style: none;
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-2);
+}
+.p27 .cc-non li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: var(--s-2) var(--s-3);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  border-radius: var(--radius-card);
+  font-weight: 600;
+}
+
+/* Charte : qui répond des contenus */
+.p27 .cc-sign {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-3);
+  align-items: center;
+  justify-items: start;
+}
+.p27 .cc-portrait {
+  width: min(260px, 70%);
+  height: auto;
+  aspect-ratio: 300 / 380;
+  object-fit: cover;
+  border-radius: var(--radius-card);
+}
+.p27 .cc-sign-tx {
+  min-width: 0;
+}
+.p27 .cc-sign-tx p {
+  margin: var(--s-2) 0 0;
+  max-width: 60ch;
+}
+.p27 .cc-sign-tx ul {
+  list-style: none;
+  margin: var(--s-2) 0 0;
+  padding: 0;
+}
+.p27 .cc-sign-tx li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+/* Charte : une charte datée */
+.p27 .cc-carte {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: var(--s-3) 0 0;
+  padding: var(--s-3);
+  background: var(--color-paper);
+  border: 1px solid var(--color-sand-deep);
+  border-radius: var(--radius-card);
+  color: var(--color-fg);
+  font-weight: 600;
+}
+
+/* Corrections : modèle de message */
+.p27 .cc-mail {
+  min-width: 0;
+  padding: var(--s-3);
+  background: var(--color-paper);
+  border: 2px solid var(--color-terracotta-deep);
+  border-radius: var(--radius-card);
+}
+.p27 .cc-mail p {
+  margin: 0;
+}
+.p27 .cc-mail-barre {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-serif);
+  font-size: var(--fs-h3);
+  font-weight: 700;
+}
+.p27 .cc-mail-ph {
+  margin: 0.25rem 0 var(--s-2);
+  color: var(--color-fg-muted);
+}
+.p27 .cc-enveloppe {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.p27 .cc-env-corps {
+  fill: var(--color-pep-safran);
+  stroke: var(--color-terracotta-deep);
+  stroke-width: 1.5;
+}
+.p27 .cc-env-trait {
+  fill: none;
+  stroke: var(--color-terracotta-deep);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.p27 .cc-mail dl {
+  margin: 0;
+  display: grid;
+  gap: var(--s-1);
+}
+.p27 .cc-mail dt {
+  font-weight: 700;
+}
+.p27 .cc-mail dd {
+  margin: 0;
+  color: var(--color-fg-muted);
+  overflow-wrap: anywhere;
+}
+
+/* Corrections : les 4 étapes */
+.p27 .cc-etapes {
+  list-style: none;
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-2);
+  counter-reset: cc-e;
+}
+.p27 .cc-etapes li {
+  counter-increment: cc-e;
+  min-width: 0;
+  padding: var(--s-3);
+  background: var(--color-paper);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+.p27 .cc-etapes li::before {
+  content: counter(cc-e);
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-bottom: var(--s-1);
+  border-radius: var(--radius-pill);
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  font-weight: 700;
+}
+.p27 .cc-etapes h3 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--fs-h3);
+  line-height: 1.2;
+}
+.p27 .cc-etapes p {
+  margin: 0.25rem 0 0;
+}
+
+/* Corrections : périmètre oui / autre demande */
+.p27 .cc-duo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-2);
+  margin-top: var(--s-3);
+}
+.p27 .cc-on {
+  min-width: 0;
+  padding: var(--s-3);
+  background: var(--color-paper);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+.p27 .cc-on--oui {
+  border-color: var(--color-terracotta-deep);
+  border-width: 2px;
+}
+.p27 .cc-on h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--fs-h3);
+  line-height: 1.2;
+}
+.p27 .cc-on > p {
+  margin: var(--s-1) 0 0;
+  color: var(--color-fg-muted);
+}
+.p27 .cc-on ul {
+  margin: var(--s-2) 0 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: 0.25rem;
+}
+
+/* Corrections : une correction se voit */
+.p27 .cc-voit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-4);
+  align-items: center;
+}
+.p27 .cc-pts {
+  list-style: none;
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-2);
+}
+.p27 .cc-pts li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+.p27 .cc-art {
+  min-width: 0;
+  padding: var(--s-3);
+  background: var(--color-paper);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  font-size: var(--fs-body);
+}
+.p27 .cc-art p {
+  margin: var(--s-2) 0 0;
+}
+.p27 .cc-ex {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-pep-peche);
+  color: var(--color-terracotta-deep);
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+.p27 .cc-art .cc-bande {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem var(--s-2);
+  background: var(--color-pep-peche);
+  border-radius: var(--radius-card);
+  font-weight: 600;
+}
+.p27 .cc-art s {
+  color: var(--color-fg-muted);
+}
+.p27 .cc-art mark {
+  padding: 0 0.25rem;
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  font-weight: 700;
+}
+
+@media (min-width: 768px) {
+  .p27 .cc-cartes--trois,
+  .p27 .cc-non {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .p27 .cc-cartes--quatre {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .p27 .cc-flux {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .p27 .cc-etapes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .p27 .cc-duo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .p27 .cc-sign {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--s-6);
+  }
+  .p27 .cc-portrait {
+    width: 260px;
+  }
+}
+@media (min-width: 900px) {
+  .p27 .cc-voit {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-6);
+  }
+}
+@media (min-width: 1100px) {
+  .p27 .cc-cartes--quatre,
+  .p27 .cc-etapes {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .p27 .cc-flux {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .p27 .cc-flux li {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

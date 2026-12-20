@@ -44,12 +44,15 @@ import {
   SURTITRE,
 } from "./contenu-2027";
 import { jsonLdLandingApporteurs2027 } from "./jsonld-2027";
+import { ICONES_COMMENCER, IllustrationHero, SCENES_ETAPES } from "./visuels";
 
 /** Bouton vers la réservation d'un échange apporteur (`?depuis=` = emplacement du clic, forme acceptée par `lireDepuis`). */
 function BoutonDevenir({ depuis, clair = false }: { depuis: string; clair?: boolean }) {
   return (
     <Link
-      className={["p27-btn", clair ? "lap-btn--clair" : ""].filter(Boolean).join(" ")}
+      className={["p27-btn", clair ? "lap-btn--clair" : "", depuis === "haut" ? "lap-btn-haut" : ""]
+        .filter(Boolean)
+        .join(" ")}
       href={`${RESERVATION}?depuis=${depuis}`}
       prefetch={false}
     >
@@ -116,28 +119,35 @@ export function CorpsLandingApporteurs2027() {
       <section className="lap-hero" aria-labelledby="lap-h1">
         <div className="p27-in">
           <FilAriane items={FIL} />
-          <p className="lap-kick">{SURTITRE}</p>
-          <Titre niveau={1} id="lap-h1" texte={H1} />
-          {COMMISSION_VISIBLE ? (
-            <p
-              className="lap-gros"
-              role="img"
-              aria-label={`${COMMISSION} hors taxes sur chaque Journée IA payée`}
-            >
-              <b aria-hidden="true">{COMMISSION}</b>
-              <small aria-hidden="true"> HT</small>
-            </p>
-          ) : null}
-          <p className="lap-lead" data-en-bref>
-            <span className="lap-m">{COMMISSION_VISIBLE ? HERO.court : HERO.sansMontant}</span>
-            <span className="lap-d">{COMMISSION_VISIBLE ? HERO.long : HERO.sansMontant}</span>
-          </p>
-          <p className="lap-prudence">{HERO.prudence}</p>
-          <div className="lap-actions">
-            <BoutonDevenir depuis="haut" />
-            <a className="p27-btn p27-btn--contour lap-d" href="#comment">
-              {HERO.secondaire}
-            </a>
+          <div className="lap-hero-g">
+            <div className="lap-hero-t">
+              <p className="lap-kick">{SURTITRE}</p>
+              <Titre niveau={1} id="lap-h1" texte={H1} />
+              {COMMISSION_VISIBLE ? (
+                <p
+                  className="lap-gros"
+                  role="img"
+                  aria-label={`${COMMISSION} hors taxes sur chaque Journée IA payée`}
+                >
+                  <b aria-hidden="true">{COMMISSION}</b>
+                  <small aria-hidden="true"> HT</small>
+                </p>
+              ) : null}
+              <p className="lap-lead" data-en-bref>
+                <span className="lap-m">{COMMISSION_VISIBLE ? HERO.court : HERO.sansMontant}</span>
+                <span className="lap-d">{COMMISSION_VISIBLE ? HERO.long : HERO.sansMontant}</span>
+              </p>
+              <p className="lap-prudence">{HERO.prudence}</p>
+              <div className="lap-actions">
+                <BoutonDevenir depuis="haut" />
+                <a className="p27-btn p27-btn--contour lap-d" href="#comment">
+                  {HERO.secondaire}
+                </a>
+              </div>
+            </div>
+            <figure className="lap-hero-fig">
+              <IllustrationHero />
+            </figure>
           </div>
         </div>
       </section>
@@ -148,6 +158,7 @@ export function CorpsLandingApporteurs2027() {
         <ol className="lap-etapes">
           {COMMENT.etapes.map((e, i) => (
             <li key={e.titre}>
+              {SCENES_ETAPES[i]}
               <span className="lap-num" aria-hidden="true">
                 {i + 1}
               </span>
@@ -186,7 +197,13 @@ export function CorpsLandingApporteurs2027() {
             </li>
           ))}
         </ul>
-        <p className="lap-regle">{PRIMES.regle}</p>
+        <p className="lap-regle">
+          <svg className="lap-coche" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M8 12.5l3 3 5-6" />
+          </svg>
+          {PRIMES.regle}
+        </p>
         <p className="lap-detail">{PRIMES.detail}</p>
         <Duo tel={CAPTURES.primesTel} pc={CAPTURES.primesBureau} legende={PRIMES.legende} inverse />
       </Section>
@@ -222,8 +239,9 @@ export function CorpsLandingApporteurs2027() {
       <Section id="commencer" etiquette="lap-t-commencer">
         <Titre niveau={2} id="lap-t-commencer" texte={COMMENCER.titre} />
         <ul className="lap-trois">
-          {COMMENCER.items.map((t) => (
+          {COMMENCER.items.map((t, i) => (
             <li key={t}>
+              {ICONES_COMMENCER[i]}
               <b>{t}</b>
             </li>
           ))}

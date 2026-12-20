@@ -29,6 +29,12 @@ vi.mock("@/server/qualiopi/config/referent-handicap-public", () => ({
   getReferentHandicapPublicStrict: referent,
 }));
 
+// Refonte 2027 : la clé « accessibilite » reste éteinte ; la page ne charge pas l'aperçu admin (auth) ici.
+vi.mock("@/lib/refonte/choix", () => ({
+  pageNouvelle: async () => false,
+  avecApercu: (_: string, meta: unknown) => meta,
+}));
+
 import AccessibilityPage from "../page";
 
 async function rendre(locale: "fr" | "en" = "fr"): Promise<string> {

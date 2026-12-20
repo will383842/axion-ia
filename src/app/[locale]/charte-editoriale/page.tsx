@@ -38,6 +38,7 @@ import { Link } from "@/i18n/navigation";
 import { FaqAccordion } from "@/components/marketing/FaqAccordion";
 import { buildProductMetadata, buildArticleJsonLd, buildWebPageJsonLd } from "@/lib/seo";
 import { dateRoute } from "@/lib/seo/fraicheur";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -60,6 +61,11 @@ const LAST_REVIEWED = "2026-11-08";
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  // Refonte 2027 : version nouvelle seulement si la clé vaut « nouvelle », ou en aperçu admin (noindex).
+  if (await pageNouvelle("charte-editoriale", locale)) {
+    const { metaCharte2027 } = await import("./_v2027/meta-2027");
+    return avecApercu("charte-editoriale", await metaCharte2027());
+  }
   const isFr = locale === "fr";
   return buildProductMetadata({
     locale,
@@ -78,6 +84,11 @@ export default async function CharteEditorialePage({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  // Refonte 2027 : nouveau corps (serveur seulement) si la clé vaut « nouvelle » ou en aperçu admin. L'ancien code suit, inchangé.
+  if (await pageNouvelle("charte-editoriale", locale)) {
+    const { CorpsCharte2027 } = await import("./_v2027/Corps");
+    return <CorpsCharte2027 />;
+  }
   const isFr = locale === "fr";
   const path = isFr ? "/charte-editoriale" : "/editorial-policy";
 

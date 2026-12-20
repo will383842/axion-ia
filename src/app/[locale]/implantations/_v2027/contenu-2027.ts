@@ -15,8 +15,9 @@ export const NB_VILLES_REGION = 12;
 
 export const HUB = {
   h1: "La Journée IA partout en France, dans vos locaux",
+  appuiAccroche: "Moins de ressaisies et d’oublis : la même équipe produit plus, vous pilotez.",
   appui: "Un spécialiste de l’équipe Axion-IA.com vient chez vous, partout en France.",
-  entree: "Entreprises · associations · collectivités · administrations",
+  entree: "Entreprises · associations · collectivités",
   h2Journee: "Une journée, chez vous",
   h2Region: "Votre région",
   appuiRegion: "Chaque page région liste ses villes et ses communes.",
@@ -27,7 +28,57 @@ export const HUB = {
   enBref:
     "La Journée IA se tient dans vos locaux, partout en France. Un spécialiste de l’équipe vient dans votre entreprise, à la date fixée avec vous.",
   appelTitre: "Votre région, votre date : parlons-en ?",
+  /** Meta description et description de la WebPage : sans délai de remise du rapport (le prix est un jeton). */
+  descriptionMeta:
+    "La Journée IA se tient dans vos locaux, partout en France : audit le matin, vos équipes formées l’après-midi, rapport chiffré ensuite. {{PRIX}}.",
+  mentionsLegales:
+    "Mentions légales : AXION IA SAS · siège social à Grenoble (38). Un spécialiste de l’équipe vient chez vous.",
 } as const;
+
+/** Ordre des treize régions sur le hub (maquette 37). */
+export const ORDRE_REGIONS_HUB = [
+  "ile-de-france",
+  "hauts-de-france",
+  "normandie",
+  "bretagne",
+  "pays-de-la-loire",
+  "centre-val-de-loire",
+  "grand-est",
+  "bourgogne-franche-comte",
+  "nouvelle-aquitaine",
+  "auvergne-rhone-alpes",
+  "occitanie",
+  "provence-alpes-cote-d-azur",
+  "corse",
+] as const;
+
+/** Villes du hub, dans l'ordre de la maquette (Grenoble n'y est jamais). */
+export const VILLES_HUB = [
+  "paris",
+  "marseille",
+  "lyon",
+  "toulouse",
+  "nice",
+  "nantes",
+  "montpellier",
+  "strasbourg",
+  "bordeaux",
+  "lille",
+  "rennes",
+  "reims",
+  "toulon",
+  "saint-etienne",
+  "le-havre",
+  "dijon",
+  "angers",
+  "nimes",
+  "clermont-ferrand",
+  "le-mans",
+  "aix-en-provence",
+  "brest",
+  "tours",
+  "limoges",
+] as const;
 
 export const MOMENTS = [
   { quand: "Le matin", titre: "L’audit de vos tâches, chez vous" },

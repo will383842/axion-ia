@@ -20,7 +20,44 @@
 }
 .p27 .lap-hero {
   padding-block: var(--s-3) var(--s-6);
-  background: var(--color-bg);
+  overflow: clip; /* pas `hidden` : il ferait de la bande un conteneur de défilement et figerait la barre collante */
+  background:
+    radial-gradient(
+      circle at 85% 10%,
+      color-mix(in srgb, var(--color-pep-peche) 70%, transparent),
+      transparent 55%
+    ),
+    var(--color-bg);
+}
+.p27 .lap-hero-g {
+  display: grid;
+  gap: var(--s-4);
+}
+.p27 .lap-hero-t {
+  min-width: 0;
+}
+.p27 .lap-hero-fig {
+  margin: 0;
+}
+.p27 .lap-ill {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+  margin-inline: auto;
+}
+.p27 .lap-hero .p27-h--1 {
+  margin-top: var(--s-2);
+}
+.p27 .lap-hero .p27-acc {
+  display: block;
+}
+@media (min-width: 768px) {
+  .p27 .lap-hero-g {
+    grid-template-columns: 1.1fr 0.9fr;
+    align-items: center;
+    gap: var(--s-6);
+  }
 }
 .p27 .lap-kick {
   display: inline-block;
@@ -104,6 +141,13 @@
   padding: var(--s-2);
   border: 1px solid var(--color-mocha-fg-muted);
   border-radius: var(--radius-card);
+}
+.p27 .lap-scene {
+  display: block;
+  grid-column: 1 / -1;
+  width: 100%;
+  height: auto;
+  border-radius: 22px;
 }
 .p27 .lap-num {
   display: grid;
@@ -222,7 +266,9 @@
   }
 }
 .p27 .lap-regle {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
   margin: var(--s-2) 0 0;
   padding: 0.6rem 1.1rem;
   border-radius: var(--radius-pill);
@@ -355,6 +401,7 @@
   min-height: 44px;
   font-weight: 700;
   color: inherit;
+  text-decoration: underline;
   text-underline-offset: 4px;
 }
 
@@ -389,8 +436,131 @@
     display: none;
   }
 }
+/* La barre se retire tant que le bouton du haut ou la fin de page sont à l'écran (CSS pur ; sans prise en charge, elle reste visible). */
+@supports (animation-timeline: view()) {
+  .p27[data-page="landing-apporteurs"] {
+    timeline-scope: --lap-haut, --lap-fin;
+  }
+  .p27 .lap-btn-haut {
+    view-timeline: --lap-haut block;
+  }
+  .p27 .lap-final {
+    view-timeline: --lap-fin block;
+  }
+  .p27 .lap-barre {
+    animation:
+      lap-cache linear,
+      lap-cache linear;
+    animation-timeline: --lap-haut, --lap-fin;
+    animation-range:
+      entry 0% exit 100%,
+      entry 0% exit 100%;
+  }
+  @keyframes lap-cache {
+    from,
+    to {
+      transform: translateY(110%);
+    }
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .p27 * {
     scroll-behavior: auto;
+  }
+}
+
+/* Illustrations : chaque forme prend un jeton (aucune couleur écrite ici) */
+.p27 .lap-s-peche {
+  fill: var(--color-pep-peche);
+}
+.p27 .lap-s-safran {
+  fill: var(--color-pep-safran);
+}
+.p27 .lap-s-leger {
+  opacity: 0.9;
+}
+.p27 .lap-s-peau1 {
+  fill: color-mix(in srgb, var(--color-terracotta) 18%, var(--color-pep-peche));
+}
+.p27 .lap-s-peau2 {
+  fill: color-mix(in srgb, var(--color-terracotta) 40%, var(--color-pep-peche));
+}
+.p27 .lap-s-brique {
+  fill: var(--color-terracotta);
+}
+.p27 .lap-s-blanc {
+  fill: var(--color-paper);
+}
+.p27 .lap-s-mocha {
+  fill: var(--color-mocha);
+}
+.p27 .lap-s-vert {
+  fill: var(--color-pep-vert);
+}
+.p27 .lap-s-vert-doux {
+  fill: var(--color-pep-vert-soft);
+}
+.p27 .lap-s-or-doux {
+  fill: var(--color-pep-or-soft);
+}
+.p27 .lap-s-terracotta-doux {
+  fill: var(--color-terracotta-soft);
+}
+.p27 .lap-s-trait {
+  fill: var(--color-border);
+}
+.p27 .lap-s-coche {
+  fill: none;
+  stroke: var(--color-paper);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.p27 .lap-s-anneau {
+  fill: none;
+  stroke: var(--color-paper);
+  stroke-width: 5;
+}
+.p27 .lap-s-sol {
+  fill: none;
+  stroke: var(--color-terracotta);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.p27 .lap-s-mot {
+  fill: var(--color-terracotta);
+  font-family: inherit;
+  font-size: 46px;
+  font-weight: 800;
+}
+.p27 .lap-s-mot--s {
+  font-size: 22px;
+}
+.p27 .lap-s-mot--m {
+  fill: var(--color-mocha);
+  font-size: 52px;
+}
+.p27 .lap-ic {
+  width: 44px;
+  height: 44px;
+  flex: none;
+}
+.p27 .lap-trois li {
+  gap: var(--s-1);
+  align-content: center;
+}
+.p27 .lap-coche {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  fill: none;
+  stroke: var(--color-pep-safran);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (min-width: 768px) {
+  .p27 .lap-etapes li {
+    align-content: start;
   }
 }
