@@ -260,6 +260,12 @@ interface PublishState {
   published: boolean;
 }
 
+/** Fiche approuvée par une personne (`reviewedBy` posé par la console) et toujours approuvée. */
+async function estApprouveeParUnHumain(reviewQueueId: string): Promise<boolean> {
+  const fiche = await prisma.reviewQueue.findUnique({ where: { id: reviewQueueId } });
+  return !!fiche?.reviewedBy && (fiche.status === "approved" || fiche.status === "promoted_t1");
+}
+
 async function runPublishPipeline(job: Job<PublishJobPayload>): Promise<void> {
   const { reviewQueueId } = job.data;
 
@@ -275,8 +281,11 @@ async function runPublishPipeline(job: Job<PublishJobPayload>): Promise<void> {
 
   // P1.5 QW-2 — Drip window check (8h-22h CET, Europe/Paris).
   // Hors fenêtre → job retardé au prochain 8h CET. Signal publication humain.
+  // F137 (décision de Will du 19/12/2026) : un article approuvé par une personne part tout de suite,
+  // de jour comme de nuit. Le plafond du jour et la porte qualité s'appliquent toujours.
   const cetHour = getCetHour();
-  if (cetHour < DRIP_HOUR_START_CET || cetHour >= DRIP_HOUR_END_CET) {
+  const horsFenetre = cetHour < DRIP_HOUR_START_CET || cetHour >= DRIP_HOUR_END_CET;
+  if (horsFenetre && !(await estApprouveeParUnHumain(reviewQueueId))) {
     const nextWindowTs = msUntilDripStart();
     console.log(
       JSON.stringify({

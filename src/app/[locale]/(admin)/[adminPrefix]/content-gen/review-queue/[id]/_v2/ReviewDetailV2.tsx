@@ -476,8 +476,8 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
               <input id="reserves-confirme" type="checkbox" name="confirme" value="oui" required />{" "}
               Je confirme : cet article sera publié sous ma responsabilité, avec ces affirmations
               non vérifiées. La mention IA reste affichée sur l&apos;article, et tous les autres
-              contrôles d&apos;Axion-IA.com (doctrine, coupe-circuit, fenêtre horaire, plafond du
-              jour, porte qualité) s&apos;appliquent encore.
+              contrôles d&apos;Axion-IA.com (doctrine, coupe-circuit, plafond du jour, porte
+              qualité) s&apos;appliquent encore.
             </label>
             <SubmitButton className="admin-button-ghost" pendingLabel="Envoi…">
               Publier malgré les réserves
@@ -524,8 +524,7 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
             <label className="admin-label" htmlFor="score-confirme">
               <input id="score-confirme" type="checkbox" name="confirme" value="oui" required /> Je
               confirme : cet article sera publié sous ma responsabilité malgré sa note. Les autres
-              contrôles (coupe-circuit, fenêtre horaire, plafond du jour, porte qualité)
-              s&apos;appliquent encore.
+              contrôles (coupe-circuit, plafond du jour, porte qualité) s&apos;appliquent encore.
             </label>
             <SubmitButton className="admin-button-ghost" pendingLabel="Envoi…">
               Publier malgré le score

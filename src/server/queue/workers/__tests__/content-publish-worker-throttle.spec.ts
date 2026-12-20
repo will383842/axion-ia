@@ -211,6 +211,37 @@ describe("content-publish-worker — P1.5 QW-2 throttle", () => {
     void delayDate;
   });
 
+  it("hors fenêtre, fiche approuvée par une personne : pas de report, plafond du jour appliqué", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-05-21T01:00:00.000Z"));
+    reviewFindMock
+      .mockResolvedValueOnce({ status: "approved", reviewedBy: "admin-1" })
+      .mockResolvedValue(null);
+
+    const processor = await getProcessor();
+    const job = fakeJob(JOB_DATA);
+    await expect(processor(job)).rejects.toThrow("ReviewQueue rq-abc not found");
+
+    expect(job.moveToDelayed).not.toHaveBeenCalled();
+    expect(redisIncrMock).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    ["approbation automatique", { status: "approved", reviewedBy: null }],
+    ["fiche repassée en attente", { status: "pending", reviewedBy: "admin-1" }],
+  ])("hors fenêtre, %s : report à 8 h", async (_cas, fiche) => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-05-21T01:00:00.000Z"));
+    reviewFindMock.mockResolvedValue(fiche);
+
+    const processor = await getProcessor();
+    const job = fakeJob(JOB_DATA);
+    await expect(processor(job)).rejects.toThrow("bullmq:movedToDelayed");
+
+    expect(job.moveToDelayed).toHaveBeenCalledOnce();
+    expect(redisIncrMock).not.toHaveBeenCalled();
+  });
+
   it("max_daily : cap atteint (10h CET) → moveToDelayed + DelayedError", async () => {
     // 10h Paris en mai = 8h UTC
     vi.useFakeTimers();

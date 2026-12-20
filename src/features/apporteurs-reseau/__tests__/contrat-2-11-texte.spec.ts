@@ -41,15 +41,15 @@ describe("contrat 2.11 : texte construit depuis la 2.9", () => {
 
   it("empreinte FIGÉE : le texte 2.11 ne bouge pas sans décision", () => {
     expect(sha(CONTRAT_V2_11_MARKDOWN)).toBe(
-      "5815f7f4183444551c4580a5acd62fdc6b84c01d07f9c11ce9bcba052ce5752d",
+      "1b4a6055df99c2a90e6e00115e425aace2e7cf3669345905aa16f29e05a22aa1",
     );
   });
 
   it("4.5 ter : aucune commission sur la commande de l'Apporteur ou de sa propre entreprise (2.11 seulement)", () => {
     const clause =
-      "**4.5 ter — Commande de l'Apporteur ou de sa propre entreprise.** Aucune commission n'est due sur une commande passée par l'Apporteur ou par sa propre entreprise, c'est-à-dire une entreprise portant le même numéro SIREN que lui, y compris lorsque la demande a été faite depuis sa page (article 22 ter). Ce cas n'est pas un manquement et n'a aucune autre conséquence pour l'Apporteur ; une commission versée par erreur est corrigée selon l'article 5.7.";
+      "**4.5 ter — Commande de l'Apporteur ou de sa propre entreprise.** Aucune commission n'est due sur une commande passée par l'Apporteur ou par sa propre entreprise, c'est-à-dire une entreprise portant le même numéro SIREN que lui, y compris lorsque la demande a été faite depuis sa page ou son lien personnel. Ce cas n'est pas un manquement et n'a aucune autre conséquence pour l'Apporteur ; une commission versée à ce titre fait l'objet d'une reprise par avoir d'autofacture, selon les modalités de l'article 4.5, dans les vingt-quatre mois de son versement, par exception à la dernière phrase de l'article 5.7.";
     expect(CONTRAT_V2_11_MARKDOWN).toContain(clause);
-    expect(CONTRAT_V2_11_MARKDOWN.split("4.5 ter").length - 1).toBe(1);
+    expect(CONTRAT_V2_11_MARKDOWN.split("**4.5 ter").length - 1).toBe(1);
     expect(CONTRAT_V2_11_MARKDOWN.indexOf("**4.5 ter")).toBeLessThan(
       CONTRAT_V2_11_MARKDOWN.indexOf("**4.6 — Parrainage.**"),
     );
@@ -90,7 +90,9 @@ describe("contrat 2.11 : texte construit depuis la 2.9", () => {
   });
 
   it("article 21 : la survie couvre 3.4, 3.4 bis et 3.7 ; la 2.9 reste figée", () => {
-    expect(CONTRAT_V2_11_MARKDOWN).toContain("Les articles 3.3, 3.4, 3.4 bis, 3.5, 3.7, 4, 5");
+    expect(CONTRAT_V2_11_MARKDOWN).toContain(
+      "Les articles 3.1, 3.2, 3.3, 3.4, 3.4 bis, 3.5, 3.6, 3.7, 4, 5",
+    );
     expect(CONTRAT_V2_9_MARKDOWN).toContain("Les articles 3.3, 3.5, 4, 5");
   });
 
@@ -99,8 +101,12 @@ describe("contrat 2.11 : texte construit depuis la 2.9", () => {
     expect(r).toContain(
       "ni ne provoquez la réservation d'un rendez-vous au nom d'une entreprise sans son accord",
     );
-    expect(r).toContain("même depuis votre page (moins favorable).");
-    expect(r).toContain("aucune commission n'est due sur l'affaire (moins favorable).");
+    expect(r).toContain(
+      "même depuis votre page. Une commission déjà versée à ce titre est reprise",
+    );
+    expect(r).toContain(
+      "aucune commission n'est due sur l'affaire, et une commission déjà versée est reprise (moins favorable).",
+    );
     expect(TEXTE_AVENANT_2_11).toContain(
       "ni ne provoquez la réservation d'un rendez-vous au nom d'une entreprise sans son accord",
     );
@@ -144,7 +150,9 @@ describe("contrat 2.11 : texte construit depuis la 2.9", () => {
   it("13.5 adapté, validation même si le rendez-vous n'a pas lieu", () => {
     const t = CONTRAT_V2_11_MARKDOWN;
     expect(t).not.toContain("règle du premier rendez-vous tenu");
-    expect(t).toContain("**réservé à compter de la prise d'effet** est régi par l'article 3.2");
+    expect(t).toContain(
+      "**réservé à compter de la prise d'effet** est régi, avec l'attribution qui en naît, par les articles 3.2, 3.4, 3.7 et 4.5 bis",
+    );
     expect(t).toContain(
       "les commandes et les commissions déjà nées restent régies, grille comprise",
     );
@@ -181,7 +189,9 @@ describe("contrat 2.11 : texte construit depuis la 2.9", () => {
 
   it("3.3 bis, 3.4, 3.5 et 3.7", () => {
     const t = CONTRAT_V2_11_MARKDOWN;
-    expect(t).toContain("(e) la propre société de l'Apporteur ou son employeur");
+    expect(t).toContain(
+      "(e) la propre entreprise de l'Apporteur, au sens de l'article 4.5 ter, ou son employeur",
+    );
     expect(t).toContain("**6 mois à compter du jour de la réservation du rendez-vous**");
     expect(t).toContain("(« pris et tenu »)");
     expect(t).toContain(
