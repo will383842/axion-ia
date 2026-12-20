@@ -44,6 +44,7 @@ import {
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
 import {
   loadBlogArticleForView,
+  loadBlogIndexForView,
   loadAdjacentArticles,
   loadPeopleAlsoAsk,
   chargerTypeContenu,
@@ -66,7 +67,7 @@ import {
   photoAffichable,
   urlUnsplashLargeur,
 } from "@/lib/images/photo-unsplash";
-import { ArticleFaq } from "@/components/content-gen/ArticleFaq";
+import { ArticleFaq, itemsPourJsonLd } from "@/components/content-gen/ArticleFaq";
 import { ArticleSources, aDesSourcesAffichables } from "@/components/content-gen/ArticleSources";
 import { ArticleKeyTakeaway } from "@/components/content-gen/ArticleKeyTakeaway";
 import { ArticleExpertQuote } from "@/components/content-gen/ArticleExpertQuote";
@@ -633,6 +634,10 @@ export default async function BlogArticle({ params }: Props) {
   if (dbBodyHtml !== null && (await pageNouvelle("blog-article", locale))) {
     const { CorpsArticle2027 } = await import("../_v2027/CorpsArticle");
     const byline = bylineAuteurArticle(loc);
+    // Rubrique des articles liés (carte : pastille de rubrique) : lue dans l'index du blog, déjà chargé par le hub.
+    const categorieParSlug = new Map(
+      (await loadBlogIndexForView("fr")).map((v) => [v.slug, v.categorySlug] as const),
+    );
     return (
       <CorpsArticle2027
         titre={view.title}
@@ -645,20 +650,15 @@ export default async function BlogArticle({ params }: Props) {
         auteur={{
           nom: byline.nom,
           href: byline.href,
-          role: byline.bio,
+          role: "Fondateur d’Axion-IA.com",
           avatarUrl: byline.avatarUrl,
         }}
         html={dbBodyHtml}
         sommaire={tocItems.map((t) => ({ anchor: t.anchor, title: t.title }))}
         essentiel={tldrText}
-        faqNode={
-          <ArticleFaq
-            items={faqItemsAffiches}
-            sansJsonLd={faqJsonLdParLaPage}
-            locale={loc}
-            dateModified={view.updatedAt ?? view.publishedAt}
-          />
-        }
+        slug={slug}
+        faqItems={itemsPourJsonLd(faqItemsAffiches)}
+        faqSansJsonLd={faqJsonLdParLaPage}
         photo={
           view.featuredImage
             ? {
@@ -677,13 +677,13 @@ export default async function BlogArticle({ params }: Props) {
         sources={view.citations}
         sourcesVerifiees={sourcesVerifiees}
         voisins={{ prev: adjacent.prev, next: adjacent.next }}
-        lies={related.map((r) => ({
+        lies={related.slice(0, 3).map((r) => ({
           slug: r.slug,
           titre: r.title,
           chapo: r.excerpt,
           publieLe: r.publishedAt,
           lecture: r.readingTime,
-          categorySlug: null,
+          categorySlug: categorieParSlug.get(r.slug) ?? null,
           route: segmentForArticleType(r.type ?? "blog") as "blog" | "actualites" | "guides",
         }))}
         markdown={

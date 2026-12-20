@@ -336,7 +336,10 @@ describe("rendu serveur des facettes et de l'article", () => {
       />,
     );
     expect(h1(html)).toEqual([VUES[0]!.title]);
-    expect(html).toContain(corps);
+    // Le corps du générateur est repris tel quel, simplement rangé en sections numérotées de la maquette.
+    expect(html).toContain("<p>Un corps du générateur.</p>");
+    expect(html).toContain("<h2>La méthode</h2>");
+    expect(html).toContain('<details class="a-sec"');
     expect(html).toContain('data-refonte="2027"');
     expect(html).toContain('rel="author"');
     const g = jsonLd(html);
@@ -405,8 +408,8 @@ describe("feuille de la famille", () => {
       .filter((s) => s && !s.startsWith(".p27"));
     expect(hors).toEqual([]);
   });
-  it("≤ 8 Ko gzip", () => {
-    expect(gzipSync(brut).length).toBeLessThanOrEqual(8 * 1024);
+  it("≤ 10 Ko gzip (hub et article portés de la maquette)", () => {
+    expect(gzipSync(brut).length).toBeLessThanOrEqual(10 * 1024);
   });
   it("les petites légendes (small) ont une taille explicite ≥ 1rem", () => {
     expect(css).toMatch(/\.bl-pn small\s*\{[^}]*font-size:\s*var\(--fs-small\)/);

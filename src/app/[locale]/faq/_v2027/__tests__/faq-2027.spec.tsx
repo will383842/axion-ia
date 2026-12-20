@@ -74,7 +74,7 @@ describe("source du texte", () => {
     for (const c of [...chaines, ...corpus]) expect(trouverInterdits(c), c).toEqual([]);
   });
 
-  it("la page AI Act ne dit ni « obligatoire » ni « obligation(s) » dans son titre, son H1, sa description, son corps", () => {
+  it("la page AI Act ne dit ni « obligatoire » ni « obligation de formation » ; titre et H1 suivent la maquette 26-aiact (FICHE-SEO)", () => {
     const t = textesDe(contenu.AI_ACT).join(" ");
     expect(t).not.toMatch(interdits);
     for (const c of [
@@ -82,8 +82,9 @@ describe("source du texte", () => {
       contenu.AI_ACT.h1Texte,
       contenu.AI_ACT.descriptionMeta,
     ])
-      expect(c).not.toMatch(/obligation/i);
-    expect(contenu.AI_ACT.h1Texte).toBe("Ce que l’AI Act change pour votre entreprise");
+      expect(c).not.toMatch(interdits);
+    expect(contenu.AI_ACT.titreMeta).toBe("AI Act : obligations des entreprises, dates");
+    expect(contenu.AI_ACT.h1Texte).toBe("AI Act : quelles obligations pour une entreprise ?");
   });
 
   it("le corpus ne dit « obligation de formation » nulle part", () => {
@@ -161,8 +162,8 @@ describe("hub", () => {
   const html = renderToStaticMarkup(<CorpsHub2027 />);
   it("un seul H1, marqueur de bascule, aucun « main » imbriqué, feuille de la famille", () => {
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
-    expect(texteDe(html.match(/<h1[\s\S]*?<\/h1>/)![0]).trim()).toBe(
-      "Questions fréquentes sur l’IA en entreprise",
+    expect(norm(texteDe(html.match(/<h1[\s\S]*?<\/h1>/)![0]))).toBe(
+      norm("Questions fréquentes sur l’IA en entreprise"),
     );
     expect(html).toContain('data-refonte="2027"');
     expect(html).toContain('data-page="faq"');
@@ -250,15 +251,15 @@ describe("fiches", () => {
 
 describe("page AI Act", () => {
   const html = renderToStaticMarkup(<CorpsAiAct2027 />);
-  it("H1 de la décision D10, un seul H1, fil d'Ariane AI Act", () => {
+  it("H1 de la maquette 26-aiact, un seul H1, fil d'Ariane AI Act", () => {
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
     expect(norm(texteDe(html.match(/<h1[\s\S]*?<\/h1>/)![0]))).toBe(norm(contenu.AI_ACT.h1Texte));
     expect(html).toContain('data-page="ai-act"');
-    expect(html).not.toMatch(/obligatoire|obligation/i);
+    expect(html).not.toMatch(interdits);
   });
   it("les six questions visibles sont exactement le FAQPage", () => {
-    const visibles = [...html.matchAll(/<summary data-faq-q="[^"]*">([\s\S]*?)<\/summary>/g)].map(
-      (m) => norm(texteDe(m[1]!)),
+    const visibles = [...html.matchAll(/<summary><span>([\s\S]*?)<\/span><\/summary>/g)].map((m) =>
+      norm(texteDe(m[1]!)),
     );
     expect(visibles).toHaveLength(6);
     const faq = lesFaqPage(html);
@@ -266,9 +267,9 @@ describe("page AI Act", () => {
     const me = (faq[0] as { mainEntity: { name: string; acceptedAnswer: { text: string } }[] })
       .mainEntity;
     expect(me.map((q) => norm(q.name))).toEqual(visibles);
-    const reponses = [
-      ...html.matchAll(/<p class="p27-rep" data-faq-a="[^"]*">([\s\S]*?)<\/p>/g),
-    ].map((m) => norm(texteDe(m[1]!)));
+    const reponses = [...html.matchAll(/<div class="rep"><p>([\s\S]*?)<\/p>/g)].map((m) =>
+      norm(texteDe(m[1]!)),
+    );
     expect(reponses).toEqual(me.map((q) => norm(q.acceptedAnswer.text)));
     expect(jsonLdAiAct()).toHaveLength(2);
   });
@@ -278,9 +279,9 @@ describe("page AI Act", () => {
     expect(html).toContain("Transparence IA");
     expect(sansPrix(trouverInterdits(texteGarde(html)))).toEqual([]);
   });
-  it("une seule adresse d'appel, avec l'origine", () => {
+  it("deux adresses d'appel (bande « Nous faisons » et finale), chacune avec son origine", () => {
     const appels = [...html.matchAll(/href="(\/fr\/appel[^"]*)"/g)].map((m) => m[1]);
-    expect(appels).toEqual(["/fr/appel?depuis=ai-act-fin"]);
+    expect(appels).toEqual(["/fr/appel?depuis=ai-act-axion", "/fr/appel?depuis=ai-act-fin"]);
   });
 });
 

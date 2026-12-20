@@ -189,7 +189,7 @@ describe("rendu serveur du glossaire", () => {
     expect(html).toContain("/refonte/pages/glossaire-ressources.css");
     expect(html).toContain("/refonte/pages/glossaire.css");
     expect(html).toContain("Rechercher un mot");
-    expect(html).toContain("Comment lire ce glossaire");
+    expect(html).toMatch(/Comment <em[^>]*>lire<\/em> ce glossaire/);
     expect(html).toContain(`Les ${ALL_GLOSSARY_TERMS_EXTENDED.length} mots, famille par`);
     expect(html).toContain("chez vous");
     expect(html).toContain("Parlons-en.");
@@ -244,7 +244,7 @@ describe("rendu serveur des ressources et du baromètre", () => {
     expect(html).toContain("Un article de test");
     expect(html).toContain('"@type":"ItemList"');
     expect(html).toContain('"@type":"CollectionPage"');
-    expect(html).toContain(`>${ALL_GLOSSARY_TERMS_EXTENDED.length}<`);
+    expect(html).toMatch(new RegExp(`>${ALL_GLOSSARY_TERMS_EXTENDED.length} ?<`));
     // Bande baromètre : trois valeurs lues dans EVOLUTION (dernière colonne de chaque ligne).
     const { EVOLUTION } = await import("@/content/barometre-2027/donnees");
     for (const l of EVOLUTION.lignes) expect(html).toContain(`<b>${l[l.length - 1]}</b>`);
