@@ -2,8 +2,9 @@
 // (voir `contrat.ts`) ; toute autre forme, ou un contenu introuvable : 404.
 //   a- : article publié, rendu avec le gabarit du site + « Voir sur le site »
 //   j- : écrit, à relire : aperçu depuis le job + « Approuver » / « Demander des modifications »
-//   s- : sujet prévu, pas encore écrit : sujet, mot-clé, date prévue (aucun bouton ici)
+//   s- : sujet prévu, pas encore écrit : sujet, mot-clé, date prévue, « Changer la date » (admin)
 // Une seule page <h1> : celle du gabarit (cas a- et j-) ; la fiche la pose elle-même sinon.
+import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { auth } from "@/auth";
 import { Cadre } from "@/features/console-contenus/contrat-serveur";
@@ -12,6 +13,7 @@ import {
   LIBELLE_FAMILLE,
   cleFiche,
   lienConsole,
+  lienFiche,
   lireCleFicheUrl,
 } from "@/features/console-contenus/contrat";
 import {
@@ -24,6 +26,8 @@ import {
   demanderModificationsDepuisFiche,
 } from "@/features/console-contenus/fiche/actions";
 import { lireFiche, type Fiche } from "@/features/console-contenus/fiche/lire-fiche";
+import { DeplacerDate } from "@/features/console-contenus/fiche/DeplacerDate";
+import { jourParis } from "@/server/content-gen/plan-365/jour";
 import { gabaritsV2Actifs } from "@/lib/blog/gabarits-v2";
 import { peutEcrire } from "@/server/auth/habilitations";
 import { SubmitButton } from "@/components/admin/content-gen/SubmitButton";
@@ -32,6 +36,7 @@ import "@/features/console-contenus/fiche/fiche.css";
 const MESSAGES_FAIT: Readonly<Record<string, string>> = {
   approuve: "Contenu approuvé : la mise en ligne est lancée.",
   modifications: "Demande envoyée : le contenu sera réécrit puis revient à relire.",
+  deplace: "Date changée : le sujet sera écrit à partir de ce jour-là.",
 };
 
 function libelleRelecture(statut: string | null): string {
@@ -99,7 +104,13 @@ function Actions({
   );
 }
 
-function FicheSujet({ fiche }: { fiche: Extract<Fiche, { genre: "s" }> }) {
+function FicheSujet({
+  fiche,
+  deplacement,
+}: {
+  fiche: Extract<Fiche, { genre: "s" }>;
+  deplacement?: ReactNode;
+}) {
   const { sujet, famille } = fiche;
   return (
     <>
@@ -112,7 +123,10 @@ function FicheSujet({ fiche }: { fiche: Extract<Fiche, { genre: "s" }> }) {
         <dt>Mot-clé</dt>
         <dd>{sujet.motCle}</dd>
         <dt>Date prévue</dt>
-        <dd>{sujet.jourCible}</dd>
+        <dd>
+          {sujet.jourCible}
+          {fiche.jourOrigine ? <> (date d&apos;origine : {fiche.jourOrigine})</> : null}
+        </dd>
         <dt>Famille</dt>
         <dd>{LIBELLE_FAMILLE[famille]}</dd>
         {sujet.angle ? (
@@ -122,6 +136,7 @@ function FicheSujet({ fiche }: { fiche: Extract<Fiche, { genre: "s" }> }) {
           </>
         ) : null}
       </dl>
+      {deplacement}
     </>
   );
 }
@@ -144,15 +159,35 @@ export default async function PageFiche({
   const erreur = un(sp.erreur);
   const retour = lienConsole(adminPrefix, fiche.genre === "a" ? "publies" : "relire");
 
+  const session = (await auth()) as { user?: { role?: string | null } | null } | null;
   if (fiche.genre === "s") {
+    const role = session?.user?.role ?? null;
     return (
       <Cadre adminPrefix={adminPrefix} actif="calendrier">
-        <FicheSujet fiche={fiche} />
+        <Bandeau fait={fait} erreur={erreur} />
+        <FicheSujet
+          fiche={fiche}
+          deplacement={
+            // `=== false` : un sujet dont l'état n'est pas connu n'offre jamais le formulaire.
+            fiche.dejaEnfile === false ? (
+              <DeplacerDate
+                idSujet={fiche.sujet.id}
+                jourActuel={fiche.sujet.jourCible}
+                retour={lienFiche(adminPrefix, cleLue)}
+                aujourdhui={jourParis(new Date())}
+                estAdmin={role === "super_admin" || role === "admin"}
+                dejaEnfile={false}
+                deplaceMaintenant={fait === "deplace"}
+                chargeDuJour={fiche.chargeDuJour}
+                parJour={fiche.parJour}
+              />
+            ) : null
+          }
+        />
       </Cadre>
     );
   }
 
-  const session = (await auth()) as { user?: { role?: string | null } | null } | null;
   const ecrit = peutEcrire(session?.user?.role ?? null);
   // Gabarits éteints : pas de <h1> de gabarit, la fiche pose le sien.
   const h1 = !gabaritsV2Actifs();
