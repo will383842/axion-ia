@@ -1,0 +1,9 @@
+# Rapport SEO-EQUIPE-C
+
+PR : #4297 (brouillon). Tête poussée : `80712f053b0f04f8579d26c767e2029e9fd1e6dd`.
+
+1. **worksFor sur la fiche collaborateur : NON FAIT.** Le code (`collaborateur-jsonld.ts`) l'interdit exprès (collaborateur indépendant, contrat art. 1 et 2, ADR A11) et un test le garde. Aller à l'encontre est une décision juridique : à trancher par le dirigeant. Rien ajouté.
+2. **Portrait du fondateur : fait.** Source unique `WILLIAMS_PHOTO` (fichier `axion-ia-williams-jullin-fondateur-portrait.avif`, présent dans `public/`, identique octet pour octet à l'ancien). Utilisée par la page, le plan des images, le JSON-LD, la mini-fiche par défaut et la banque par défaut. Test : `portrait-fondateur-source-unique.spec.ts`. Réserve : la mini-fiche « Qui dirige » garde sa banque de portraits figée par collaborateur (décision antérieure du dirigeant, testée) ; je ne l'ai pas supprimée.
+3. **Meta description du fondateur : faite.** 138 caractères, une phrase complète, « Axion-IA.com » entier, « partout en France ».
+4. **Points mineurs.** Alt du grand portrait de `/fr/equipe` : fait. Largeur/hauteur du portrait : fait dans `PortraitCollaborateur.tsx`, sans toucher `FicheWilliams.tsx` ni `HeroCollaborateur.tsx`. `og:type` profile : fait pour le fondateur (déjà présent pour les collaborateurs). `lastmod` du fondateur dans `equipe.xml` : fait. FAQ « Journée IA » : fait (pricing ne dit pas le contraire).
+5. **Résultats réels.** vitest ciblé (equipe, sitemaps, seo, images) : 273 fichiers verts, 1 rouge corrigé ensuite (attente de l'ancienne description), relancé vert. `tests/unit/ci` + a11y structure : 256 fichiers verts, 1 ignoré. tsc : sans erreur. Prettier et ESLint : propres. Specs e2e concernées : `tests/e2e/equipe-fondateur.spec.ts`, non jouée (aucune attente sur les textes changés). Non joués : rate-limit, limites-connexion-admin, e2e-harness (sans lien avec le diff).
