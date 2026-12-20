@@ -98,12 +98,21 @@ describe.skipIf(!jetable)("messages des gestes d'appel sur Postgres réel", () =
   const MIN = 60_000;
   const H = 3_600_000;
 
+  // La réception n'est « en service » que si `equipe.garde_demandes` ET `equipe.appel_reception` sont allumés
+  // (`reception-en-service.ts`) : le premier reste allumé, le test pilote le second.
+  const CLE_GARDE = "equipe.garde_demandes";
   async function interrupteur(actif: boolean) {
     const value = { actif, depuis: actif ? new Date().toISOString() : null };
     await prisma.siteSetting.upsert({
       where: { key: CLE },
       create: { key: CLE, value },
       update: { value },
+    });
+    const allume = { actif: true, depuis: new Date().toISOString() };
+    await prisma.siteSetting.upsert({
+      where: { key: CLE_GARDE },
+      create: { key: CLE_GARDE, value: allume },
+      update: { value: allume },
     });
     sw.viderCacheInterrupteursEquipe();
   }
@@ -279,7 +288,7 @@ describe.skipIf(!jetable)("messages des gestes d'appel sur Postgres réel", () =
       where: { apporteurId: { in: ids.apporteurs } },
     });
     await prisma.apporteurReseau.deleteMany({ where: { id: { in: ids.apporteurs } } });
-    await prisma.siteSetting.deleteMany({ where: { key: CLE } });
+    await prisma.siteSetting.deleteMany({ where: { key: { in: [CLE, CLE_GARDE] } } });
     await prisma.$disconnect();
   });
 
@@ -682,42 +691,57 @@ describe.skipIf(!jetable)("messages des gestes d'appel sur Postgres réel", () =
   // ─────────────── INTERRUPTEUR ÉTEINT ───────────────
 
   describe("interrupteur éteint", () => {
-    it("prise, essai, contact, message, échéance : aucun envoi, aucune réservation, les gestes réussissent", async () => {
+    // Règle unique (`emissionAppelPermise`) : réception en service OU offre réellement posée sur la demande.
+    it("offre déjà posée : réception éteinte ensuite, les gestes réussissent et les e-mails de l'offre partent encore", async () => {
       await interrupteur(false);
       const a = await apporteur();
       const p = await demande({ apporteurId: a });
       expect((await moteur().prendre({ demandeId: p, apporteurId: a })).ok).toBe(true);
       const e = await option(a);
       expect((await moteur().noterEssai(essai(e, a, 0))).ok).toBe(true);
-      expect((await lire(e)).c2DemandeAt).toBeNull();
-      expect(await moteur().demanderMessage({ demandeId: e, apporteurId: a })).toEqual({
-        ok: false,
-        code: "indisponible",
-      });
       const c = await option(a, { siret: true });
       expect((await moteur().noterContact(contact(c, a))).ok).toBe(true);
-      const ech1 = await demande({
-        apporteurId: a,
-        siren: null,
-        etat: "option",
-        prisAt: new Date(Date.now() - 3 * H),
-        jusqu: new Date(Date.now() - MIN),
-        garde: new Date(Date.now() - MIN),
-        prolongations: 0,
-      });
-      await ech.passerEcheancesAppel(new Date());
-      expect((await lire(ech1)).repriseAt).not.toBeNull();
-      expect(mises).toHaveLength(0);
-      expect(infos).toHaveLength(0);
+      // Les e-mails des offres posées partent : ce que l'apporteur a été promis reste tenu.
+      expect(mises.length).toBeGreaterThan(0);
+      expect(
+        mises.every((m) => m.to !== CLIENT_EMAIL || m.template.startsWith("demande-appel")),
+      ).toBe(true);
     });
 
-    it("interrupteur ILLISIBLE (valeur absurde) : éteint", async () => {
+    it("aucune offre posée : rien ne part, aucune réservation, quel que soit l'émetteur", async () => {
+      await interrupteur(false);
+      const a = await apporteur();
+      const sans = await demande({
+        apporteurId: a,
+        garde: null,
+        etat: null,
+        prisAt: null,
+        jusqu: null,
+      });
+      const avant = mises.length;
+      expect(await em.emettreCoordonnees(sans)).toBe("ignore");
+      expect(await em.emettreDelaiFini(sans)).toBe("ignore");
+      expect(await em.emettreAttribuee(sans, a)).toBe("ignore");
+      expect((await moteur().demanderMessage({ demandeId: sans, apporteurId: a })).ok).toBe(false);
+      expect(mises).toHaveLength(avant);
+      expect(infos).toHaveLength(0);
+      expect((await lire(sans)).c2DemandeAt).toBeNull();
+    });
+
+    it("interrupteur ILLISIBLE (valeur absurde) : éteint, donc rien pour une demande sans offre", async () => {
       await prisma.siteSetting.update({ where: { key: CLE }, data: { value: "oui" } });
       sw.viderCacheInterrupteursEquipe();
       const a = await apporteur();
-      const id = await demande({ apporteurId: a });
-      expect((await moteur().prendre({ demandeId: id, apporteurId: a })).ok).toBe(true);
-      expect(mises).toHaveLength(0);
+      const sans = await demande({
+        apporteurId: a,
+        garde: null,
+        etat: null,
+        prisAt: null,
+        jusqu: null,
+      });
+      const avant = mises.length;
+      expect(await em.emettreAttribuee(sans, a)).toBe("ignore");
+      expect(mises).toHaveLength(avant);
       expect(infos).toHaveLength(0);
     });
   });

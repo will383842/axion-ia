@@ -1,13 +1,16 @@
 /**
  * @vitest-environment node
  *
- * Les envois du régime appel suivent TOUS l'interrupteur de réception (`equipe.appel_reception`) : le rattrapage des
- * courriers et le courrier « attribuée » ne partent pas quand il est éteint.
+ * Les envois du régime appel suivent UNE règle (`emissionAppelPermise`) : réception en service (`equipe.garde_demandes`
+ * ET `equipe.appel_reception`) OU offre réellement posée sur la demande. Réception éteinte et aucune offre posée :
+ * le courrier « attribuée » et le rattrapage ne partent pas ; une offre déjà posée garde son courrier.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
   etats: {} as Record<string, boolean>,
+  /** État d'appel de la demande : « option » = une offre est réellement posée. */
+  appelEtat: null as string | null,
   envoyer: vi.fn(),
   lu: [] as string[],
 }));
@@ -19,12 +22,22 @@ vi.mock("@/server/equipe/interrupteurs", () => ({
     h.lu.push(cle);
     return h.etats[cle] === true;
   },
+  lireValeur: (v: { actif?: boolean }) => ({ actif: v.actif === true }),
 }));
 vi.mock("@/features/apporteurs-reseau/envois", () => ({
   envoyer: (...a: unknown[]) => h.envoyer(...a),
 }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    // Lecture des interrupteurs sans cache, dans la base (`receptionAppelEnService`).
+    siteSetting: {
+      findUnique: async ({ where }: { where: { key: string } }) => {
+        h.lu.push(where.key);
+        return h.etats[where.key] === true
+          ? { value: { actif: true, depuis: "2026-12-01" } }
+          : null;
+      },
+    },
     teamMemberDemande: {
       findUnique: async () => ({
         id: "d1",
@@ -33,6 +46,7 @@ vi.mock("@/lib/prisma", () => ({
         apporteurId: "a1",
         appelJusquAt: null,
         gardeJusquAt: null,
+        appelEtat: h.appelEtat,
       }),
     },
     apporteurReseau: { findUnique: async () => ({ email: "x@example.invalid" }) },
@@ -51,6 +65,7 @@ const APPORTEUR = "11111111-1111-4111-8111-111111111111";
 
 beforeEach(() => {
   h.etats = {};
+  h.appelEtat = null;
   h.lu = [];
   h.envoyer.mockReset();
   h.envoyer.mockResolvedValue({ etat: "envoye" });
@@ -63,25 +78,61 @@ describe("courrier « attribuée »", () => {
     expect(h.envoyer).not.toHaveBeenCalled();
     expect(h.lu).toContain("equipe.appel_reception");
   });
+  it("réception éteinte mais offre déjà posée : le courrier part", async () => {
+    h.etats = { "equipe.garde_demandes": true };
+    h.appelEtat = "option";
+    await emettreAttribuee(DEMANDE, APPORTEUR);
+    expect(h.envoyer).toHaveBeenCalledTimes(1);
+  });
   it("réception allumée : le courrier part", async () => {
-    h.etats = { "equipe.appel_reception": true };
+    h.etats = { "equipe.garde_demandes": true, "equipe.appel_reception": true };
     await emettreAttribuee(DEMANDE, APPORTEUR);
     expect(h.envoyer).toHaveBeenCalledTimes(1);
   });
 });
 
 describe("rattrapage des courriers d'appel", () => {
-  const dbQuiNeDoitPasEtreLue = new Proxy(
-    {},
-    {
-      get() {
-        throw new Error("la base ne doit pas être lue");
+  /** Une base où la réception est éteinte et où l'unique demande candidate ne porte aucune offre ; le reste est vide. */
+  function baseSansOffre(trace: string[]) {
+    const vide = {
+      findMany: async () => [],
+      findFirst: async () => null,
+      findUnique: async () => null,
+      count: async () => 0,
+    };
+    const lecture: Record<string, unknown> = {
+      siteSetting: {
+        findUnique: async ({ where }: { where: { key: string } }) =>
+          where.key === "equipe.garde_demandes"
+            ? { value: { actif: true, depuis: "2026-12-01" } }
+            : null,
       },
-    },
-  ) as never;
-  it("réception éteinte (même avec l'offre de priorité allumée) : le passage sort sans rien lire", async () => {
+      teamMemberDemande: {
+        ...vide,
+        findMany: async (a: { cursor?: unknown }) =>
+          a.cursor
+            ? []
+            : [{ id: DEMANDE, siren: null, appelEtat: null, gardeJusquAt: null, repriseAt: null }],
+      },
+    };
+    return new Proxy(lecture, {
+      get(cible, cle: string) {
+        if (cle === "$transaction") {
+          return async () => {
+            trace.push("transaction");
+            throw new Error("aucune transaction attendue");
+          };
+        }
+        return cible[cle] ?? vide;
+      },
+    }) as never;
+  }
+  it("réception éteinte et aucune offre posée : le passage ne traite rien (aucune transaction, aucun courrier)", async () => {
     h.etats = { "equipe.garde_demandes": true };
-    const r = await passerRattrapageEmailsAppel(new Date(), dbQuiNeDoitPasEtreLue);
+    const trace: string[] = [];
+    const r = await passerRattrapageEmailsAppel(new Date(), baseSansOffre(trace));
     expect(r).toMatchObject({ rattrapes: 0, abandons: 0, alertes: 0, echecs: [] });
+    expect(trace).toEqual([]);
+    expect(h.envoyer).not.toHaveBeenCalled();
   });
 });

@@ -91,10 +91,12 @@ describe("offreDejaPosee", () => {
   it("une demande sans état, sans heure limite, sans reprise : aucune offre", () => {
     expect(offreDejaPosee({ appelEtat: null, gardeJusquAt: null, repriseAt: null })).toBe(false);
   });
+  it("une demande seulement reprise (réception hors service, entreprise occupée) n'est PAS une offre posée", () => {
+    expect(offreDejaPosee({ appelEtat: null, gardeJusquAt: null, repriseAt: NOW })).toBe(false);
+  });
   it.each([
     { appelEtat: "option", gardeJusquAt: null, repriseAt: null },
     { appelEtat: null, gardeJusquAt: NOW, repriseAt: null },
-    { appelEtat: null, gardeJusquAt: null, repriseAt: NOW },
   ])("%j : offre posée", (d) => {
     expect(offreDejaPosee(d)).toBe(true);
   });
