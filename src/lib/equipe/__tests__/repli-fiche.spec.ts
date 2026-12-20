@@ -4,6 +4,7 @@ const m = vi.hoisted(() => ({
   findFirst: vi.fn(),
   empreinte: vi.fn(),
   sollicitable: vi.fn(),
+  reglage: vi.fn(),
   redirect: vi.fn((c: string) => {
     throw new Error(`TEMPORAIRE ${c}`);
   }),
@@ -11,7 +12,12 @@ const m = vi.hoisted(() => ({
     throw new Error(`PERMANENT ${c}`);
   }),
 }));
-vi.mock("@/lib/prisma", () => ({ prisma: { teamMember: { findFirst: m.findFirst } } }));
+vi.mock("@/lib/prisma", () => ({
+  prisma: {
+    teamMember: { findFirst: m.findFirst },
+    teamMemberReglage: { findUnique: m.reglage },
+  },
+}));
 vi.mock("../redirections", () => ({ estSlugRedirige: m.empreinte }));
 vi.mock("@/server/reviews/collaborateur-actif", () => ({
   collaborateurSollicitable: m.sollicitable,
@@ -21,7 +27,7 @@ vi.mock("next/navigation", () => ({
   permanentRedirect: m.permanentRedirect,
 }));
 
-import { allerAuRepli, ficheApporteurSollicitable } from "../repli-fiche";
+import { allerAuRepli, ficheApporteurSollicitable, ficheEnPause } from "../repli-fiche";
 import { CIBLE_REPLI } from "../repli-fiche-regles";
 
 beforeEach(() => {
@@ -46,6 +52,31 @@ describe("ficheApporteurSollicitable", () => {
   it("erreur de lecture → vrai (la page reste servie)", async () => {
     m.sollicitable.mockRejectedValue(new Error("x"));
     expect(await ficheApporteurSollicitable("a1")).toBe(true);
+  });
+});
+
+describe("ficheEnPause", () => {
+  it("réglage « pause » → vrai ; sinon faux", async () => {
+    m.findFirst.mockResolvedValue({ id: "mb-1" });
+    m.reglage.mockResolvedValue({ information: "pause" });
+    expect(await ficheEnPause("pause-a")).toBe(true);
+    m.reglage.mockResolvedValue({ information: "active" });
+    expect(await ficheEnPause("pause-b")).toBe(false);
+    m.reglage.mockResolvedValue(null);
+    expect(await ficheEnPause("pause-c")).toBe(false);
+  });
+
+  it("fiche absente ou erreur de lecture → faux (la page reste servie)", async () => {
+    m.findFirst.mockResolvedValue(null);
+    expect(await ficheEnPause("pause-d")).toBe(false);
+    m.findFirst.mockRejectedValue(new Error("x"));
+    expect(await ficheEnPause("pause-e")).toBe(false);
+  });
+
+  it("base de stub → faux, sans lecture", async () => {
+    vi.stubEnv("DATABASE_URL", "postgresql://stub:stub@stub.invalid:5432/stub");
+    expect(await ficheEnPause("pause-f")).toBe(false);
+    expect(m.findFirst).not.toHaveBeenCalled();
   });
 });
 

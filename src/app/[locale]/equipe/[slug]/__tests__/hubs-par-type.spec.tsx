@@ -55,6 +55,7 @@ vi.mock("@/lib/equipe/repli-fiche", () => ({
   allerAuRepli: async () => m.redirect("/fr/contact?depuis=relais-equipe#formulaire"),
   apporteurDeLaFiche: vi.fn(async () => null),
   ficheApporteurSollicitable: vi.fn(async () => true),
+  ficheEnPause: vi.fn(async () => false),
 }));
 vi.mock("@/lib/seo", async (orig) => ({
   ...(await orig<typeof import("@/lib/seo")>()),

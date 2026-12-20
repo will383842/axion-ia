@@ -36,6 +36,25 @@ export const apporteurDeLaFiche = cache(async (slug: string): Promise<string | n
   }
 });
 
+/** Page en pause (réglage de l'information) ? Vrai = renvoi vers Axion-IA.com. Erreur ou base de stub : faux (la page reste servie). */
+export const ficheEnPause = cache(async (slug: string): Promise<boolean> => {
+  if (baseStub()) return false;
+  try {
+    const l = await prisma.teamMember.findFirst({
+      where: { slug, status: "publie", erasureRequestedAt: null },
+      select: { id: true },
+    });
+    if (!l) return false;
+    const r = await prisma.teamMemberReglage.findUnique({
+      where: { memberId: l.id },
+      select: { information: true },
+    });
+    return r?.information === "pause";
+  } catch {
+    return false;
+  }
+});
+
 /** Renvoie vers le formulaire d'Axion-IA.com : toujours 307, quel que soit l'état de la fiche. */
 export function allerAuRepli(): never {
   redirect(CIBLE_REPLI);

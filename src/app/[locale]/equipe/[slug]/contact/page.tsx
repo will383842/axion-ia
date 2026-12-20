@@ -11,7 +11,11 @@ import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
 import { CIBLE_REPLI, cibleContactActif } from "@/lib/equipe/repli-fiche-regles";
-import { apporteurDeLaFiche, ficheApporteurSollicitable } from "@/lib/equipe/repli-fiche";
+import {
+  apporteurDeLaFiche,
+  ficheApporteurSollicitable,
+  ficheEnPause,
+} from "@/lib/equipe/repli-fiche";
 import { Container } from "@/components/layout/Container";
 import { AvatarInitiales } from "@/components/equipe/AvatarInitiales";
 import { paletteCarte } from "@/components/equipe/libelle-role";
@@ -107,6 +111,7 @@ async function lireContexte(locale: string, slug: string): Promise<Lecture | nul
   if (!(await ficheApporteurSollicitable(await apporteurDeLaFiche(slug)))) {
     return { vers: CIBLE_REPLI };
   }
+  if (await ficheEnPause(slug)) return { vers: CIBLE_REPLI };
   if (!interrupteur) return { vers: cibleContactActif(slug) };
   try {
     const { fiche } = ficheDepuisMembre(resolu.membre);

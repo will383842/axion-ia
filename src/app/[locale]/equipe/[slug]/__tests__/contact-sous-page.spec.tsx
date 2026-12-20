@@ -28,10 +28,14 @@ vi.mock("next/navigation", () => ({
   },
   usePathname: () => "/fr/equipe/marie-lyon/contact",
 }));
-const { sollicitable } = vi.hoisted(() => ({ sollicitable: vi.fn() }));
+const { sollicitable, enPause } = vi.hoisted(() => ({
+  sollicitable: vi.fn(),
+  enPause: vi.fn(),
+}));
 vi.mock("@/lib/equipe/repli-fiche", () => ({
   apporteurDeLaFiche: vi.fn(async () => "app-1"),
   ficheApporteurSollicitable: sollicitable,
+  ficheEnPause: enPause,
 }));
 vi.mock("@/i18n/routing", () => ({ routing: { locales: ["fr", "en"], pathnames: {} } }));
 vi.mock("@/i18n/navigation", () => ({
@@ -90,6 +94,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   actif.mockResolvedValue(true);
   sollicitable.mockResolvedValue(true);
+  enPause.mockResolvedValue(false);
   resoudre.mockResolvedValue({ type: "membre", membre: membre() });
 });
 
@@ -124,6 +129,11 @@ describe("sous-page de contact [E1b]", () => {
 
   it("(1) apporteur dont le contrat a pris fin → 307 vers Axion-IA.com, jamais 308", async () => {
     sollicitable.mockResolvedValue(false);
+    await expect(SousPage({ params: params() })).rejects.toThrow(REPLI);
+  });
+
+  it("(1) apporteur en pause → 307 vers Axion-IA.com", async () => {
+    enPause.mockResolvedValue(true);
     await expect(SousPage({ params: params() })).rejects.toThrow(REPLI);
   });
 

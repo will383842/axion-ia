@@ -33,6 +33,7 @@ import {
   allerAuRepli,
   apporteurDeLaFiche,
   ficheApporteurSollicitable,
+  ficheEnPause,
 } from "@/lib/equipe/repli-fiche";
 import {
   SectionEquipeWilliams,
@@ -467,6 +468,8 @@ export default async function PublicAuthorPage({ params }: Props) {
   if (resolu.type === "membre") {
     // Apporteur dont le contrat a pris fin (page encore publiée, retrait en cours) : 307, la page peut revenir.
     if (!(await ficheApporteurSollicitable(await apporteurDeLaFiche(slug)))) redirect(CIBLE_REPLI);
+    // Apporteur en pause : même renvoi direct vers le formulaire d'Axion-IA.com.
+    if (await ficheEnPause(slug)) redirect(CIBLE_REPLI);
     const { fiche, contenu } = await ficheDuMembre(slug, resolu.membre);
     const publique = fichePublique(fiche);
     if (!publique || publique.slug !== fiche.slug) redirect(CIBLE_REPLI);

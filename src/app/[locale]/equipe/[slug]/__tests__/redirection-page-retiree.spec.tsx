@@ -5,6 +5,7 @@ const m = vi.hoisted(() => ({
   ligne: vi.fn(),
   empreinte: vi.fn(),
   sollicitable: vi.fn(),
+  reglage: vi.fn(),
   notFound: vi.fn(() => {
     throw new Error("NEXT_NOT_FOUND");
   }),
@@ -20,8 +21,9 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     teamMember: {
       findFirst: async (a: { where: { status?: string } }) =>
-        a.where.status === "publie" ? { apporteurReseauId: "app-1" } : m.ligne(),
+        a.where.status === "publie" ? { id: "mb-1", apporteurReseauId: "app-1" } : m.ligne(),
     },
+    teamMemberReglage: { findUnique: m.reglage },
   },
 }));
 vi.mock("@/lib/equipe/redirections", () => ({ estSlugRedirige: m.empreinte }));
@@ -72,6 +74,7 @@ beforeEach(() => {
   m.ligne.mockResolvedValue(null);
   m.empreinte.mockResolvedValue(false);
   m.sollicitable.mockResolvedValue(true);
+  m.reglage.mockResolvedValue(null);
 });
 
 describe("fiche retirée, jamais servie ou inconnue : renvoi vers le formulaire d'Axion-IA.com", () => {
@@ -151,11 +154,18 @@ describe("apporteur dont le contrat a pris fin, page encore publiée", () => {
     expect(m.permanentRedirect).not.toHaveBeenCalled();
   });
 
-  it("sollicitable (actif, préavis, pause) : aucune redirection vers le formulaire", async () => {
+  it("sollicitable (actif ou préavis) : aucune redirection vers le formulaire", async () => {
     m.resoudre.mockResolvedValue({ type: "membre", membre: { slug: "marie-lyon" } });
     const r = await PublicAuthorPage({ params: params("marie-lyon") }).catch((e: Error) => e);
     expect(String(r)).not.toContain(CIBLE_REPLI);
     expect(m.redirect).not.toHaveBeenCalledWith(CIBLE_REPLI);
+  });
+
+  it("en pause : 307 vers Axion-IA.com, jamais 308", async () => {
+    m.resoudre.mockResolvedValue({ type: "membre", membre: { slug: "marie-lyon" } });
+    m.reglage.mockResolvedValue({ information: "pause" });
+    await expect(PublicAuthorPage({ params: params("marie-lyon") })).rejects.toThrow(TEMPORAIRE);
+    expect(m.permanentRedirect).not.toHaveBeenCalled();
   });
 
   it("lecture de l'état en échec : la page reste servie (panne passagère)", async () => {
