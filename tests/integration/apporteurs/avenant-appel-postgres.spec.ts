@@ -332,8 +332,9 @@ describe.skipIf(!jetable)("avenant d'appel sur Postgres réel", () => {
     });
     expect(await notif.envoiReussiDansLeJournal(id)).toBeNull();
     expect(await g.avenantAppelEnVigueur(a, new Date("2026-12-10"), prisma)).toBe(false);
+    // Rien n'est parti sous le bon nom : la console voit « absente » et propose de renvoyer.
     expect((await notif.etatNotificationAppel(id, { version: "option-appel-v1" })).etat).toBe(
-      "echec",
+      "absente",
     );
     // Sous le nom propre de la variante : la notification est faite.
     await envoi(id, "sent", NOTIFIE);
