@@ -62,6 +62,7 @@ const RUBRIQUES: Readonly<Record<string, readonly string[]>> = {
     "apporteur-avenant-propose",
     "apporteur-avenant-relance",
     "apporteur-avenant-enregistre",
+    "apporteur-avenant-appel-enregistre",
     "apporteur-regime-tva",
     "apporteur-manquement",
     "apporteur-resiliation-notifiee",

@@ -30,12 +30,12 @@ import {
   creerPropositionPage,
   lireAvenantPage,
   lireAvenantPageActif,
+  sousVerrouApporteur,
   transitionAutoriseePage,
   type LigneAvenantPage,
 } from "./depot";
 import {
   GABARIT_NOTIFICATION_APPEL,
-  VARIANTE_NOTIFICATION_APPEL,
   cleNotificationAppel,
   constaterNotificationAppel,
   etatNotificationAppel,
@@ -52,9 +52,6 @@ import {
 
 export type RetourAvenantAppel = { ok: true; message: string } | { ok: false; message: string };
 
-/** Durée du préavis quand la Société met fin à l'option d'appel (article 15.4). */
-export const PREAVIS_FIN_SOCIETE_JOURS = 30;
-
 /** Longueur maximale du motif de fin. */
 export const MOTIF_FIN_MAX = 500;
 
@@ -64,9 +61,11 @@ export const MESSAGES_AVENANT_APPEL = {
   v1Propose:
     "Une proposition de l'avenant « Demandes reçues par votre page » est en attente pour cet apporteur. Retirez-la d'abord, puis proposez l'option d'appel.",
   v1Accepte:
-    "Cet apporteur a accepté l'avenant « Demandes reçues par votre page ». Le passage à l'option d'appel se traite à la main : rien n'a été proposé.",
+    "Cet apporteur a déjà accepté l'avenant précédent, la nouvelle proposition n'est pas possible pour lui aujourd'hui.",
   dejaActif: "L'avenant d'appel est déjà proposé ou accepté pour cet apporteur.",
   dossierIncomplet: "Le texte de l'avenant n'a pas pu être rempli : dossier incomplet.",
+  empreinteAbsente:
+    "Le texte de l'avenant n'a pas pu être rempli : dossier incomplet. L'empreinte du contrat signé n'est pas archivée pour la version signée ; rien n'a été proposé.",
   propose: "Avenant proposé : la personne le lit et l'accepte depuis son espace.",
   rienARetirer: "Aucune proposition en attente à retirer.",
   retire: "Proposition retirée : vous pouvez la refaire.",
@@ -77,7 +76,7 @@ export const MESSAGES_AVENANT_APPEL = {
   renvoiEchoue: "La confirmation n'a pas pu être mise en file. Réessayez plus tard.",
   rienAFinir: "Aucun avenant d'appel accepté à finir.",
   motif: "Indiquez le motif de la fin (500 caractères au plus).",
-  initiative: "Indiquez qui met fin à l'avenant : l'apporteur ou la Société.",
+  initiative: "Seule la fin demandée par l'apporteur peut être enregistrée depuis cette fiche.",
   fin: "Fin enregistrée.",
 } as const;
 
@@ -159,7 +158,7 @@ export async function lireAvenantAppelConsole(
   const [raison, ligne, active] = await Promise.all([
     nonEligibiliteAvenantAppel(a, maintenant),
     lireAvenantPage(apporteurId, VERSION_AVENANT_APPEL),
-    lireAvenantPageActif(apporteurId),
+    lireAvenantPageActif(apporteurId, maintenant),
   ]);
   let notification: EtatNotificationAppel | null = null;
   if (ligne && ligne.accepteAt) {
@@ -191,25 +190,14 @@ const A_COMPLETER = "[à compléter]";
 /** Crée la ligne `propose` de l'avenant d'appel. Aucun e-mail : la personne le lit dans son espace. */
 export async function proposerAvenantAppel(
   apporteurId: string,
-  maintenant: Date = new Date(),
+  maintenantImpose?: Date,
 ): Promise<RetourAvenantAppel> {
+  const maintenant = maintenantImpose ?? new Date();
   if (!(await avenantAppelActif())) return { ok: false, message: MESSAGES_AVENANT_APPEL.eteint };
   const a = await lireApporteur(apporteurId);
   if (!a) return { ok: false, message: MESSAGES_AVENANT_APPEL.inconnu };
   const raison = await nonEligibiliteAvenantAppel(a, maintenant);
   if (raison) return { ok: false, message: LIBELLE_NON_ELIGIBLE[raison] };
-
-  const active = await lireAvenantPageActif(apporteurId);
-  if (active?.version === VERSION_AVENANT_PAGE) {
-    return {
-      ok: false,
-      message:
-        active.statut === "accepte"
-          ? MESSAGES_AVENANT_APPEL.v1Accepte
-          : MESSAGES_AVENANT_APPEL.v1Propose,
-    };
-  }
-  if (active) return { ok: false, message: MESSAGES_AVENANT_APPEL.dejaActif };
 
   const dossier = await lireDossier(apporteurId);
   const avenants = await lireAvenantEnregistre(apporteurId);
@@ -217,14 +205,20 @@ export async function proposerAvenantAppel(
   if (!dossier || !version || !a.signeParSocieteAt) {
     return { ok: false, message: MESSAGES_AVENANT_APPEL.dossierIncomplet };
   }
+  const empreinte = empreinteDuContrat(
+    version,
+    a.signatureApporteur,
+    avenants,
+    dossier.contratSigneSha256,
+  );
+  if (!empreinte) return { ok: false, message: MESSAGES_AVENANT_APPEL.empreinteAbsente };
   let texte: string;
   try {
     texte = remplirPropositionAppel(
       partiesDuDossier(dossier, {
         version,
         signeParSocieteAt: a.signeParSocieteAt,
-        signature: a.signatureApporteur,
-        avenants,
+        empreinte,
         maintenant,
       }),
     );
@@ -233,20 +227,43 @@ export async function proposerAvenantAppel(
     return { ok: false, message: MESSAGES_AVENANT_APPEL.dossierIncomplet };
   }
   try {
-    await creerPropositionPage({
+    // Ligne active relue et ligne créée dans UNE transaction ; l'instant est lu dans la transaction.
+    return await sousVerrouApporteur(
       apporteurId,
-      texte,
-      texteSha256: sha256TexteAppel(texte),
-      proposeAt: maintenant,
-      version: VERSION_AVENANT_APPEL,
-    });
+      async (tx, instant) => {
+        const active = await lireAvenantPageActif(apporteurId, instant, tx);
+        if (active?.version === VERSION_AVENANT_PAGE) {
+          return {
+            ok: false as const,
+            message:
+              active.statut === "accepte"
+                ? MESSAGES_AVENANT_APPEL.v1Accepte
+                : MESSAGES_AVENANT_APPEL.v1Propose,
+          };
+        }
+        if (active) return { ok: false as const, message: MESSAGES_AVENANT_APPEL.dejaActif };
+        await creerPropositionPage({
+          apporteurId,
+          texte,
+          texteSha256: sha256TexteAppel(texte),
+          proposeAt: instant,
+          version: VERSION_AVENANT_APPEL,
+          preuve: { contrat: { version, sha256: empreinte } },
+          db: tx,
+        });
+        return { ok: true as const, message: MESSAGES_AVENANT_APPEL.propose };
+      },
+      maintenantImpose,
+    );
   } catch (err) {
     if (err instanceof AvenantPageErreur && err.code === "deja_actif") {
       return { ok: false, message: MESSAGES_AVENANT_APPEL.dejaActif };
     }
+    if ((err as { code?: unknown } | null)?.code === "P2002") {
+      return { ok: false, message: MESSAGES_AVENANT_APPEL.dejaActif };
+    }
     throw err;
   }
-  return { ok: true, message: MESSAGES_AVENANT_APPEL.propose };
 }
 
 /** SIREN en groupes de trois chiffres. */
@@ -254,13 +271,17 @@ function sirenLisible(siren: string): string {
   return siren.replace(/(\d{3})(?=\d)/g, "$1 ");
 }
 
-/** L'empreinte du contrat signé : celle jointe à l'avenant de contrat qui porte la version, sinon la signature. */
-function empreinteDuContrat(
+/**
+ * L'empreinte du contrat signé : celle jointe à l'avenant de contrat qui porte la version, sinon celle de la
+ * signature. `null` si elle n'est pas archivée (version sans empreinte correspondante) : la proposition est alors
+ * refusée, jamais remplie d'une mention.
+ */
+export function empreinteDuContrat(
   version: string,
   signature: unknown,
   avenants: unknown,
   contratSigneSha256: string | null,
-): string {
+): string | null {
   const versionSignature =
     typeof signature === "object" && signature !== null && !Array.isArray(signature)
       ? versionNormalisee((signature as { version?: unknown }).version)
@@ -270,26 +291,42 @@ function empreinteDuContrat(
     for (const x of [...liste].reverse()) {
       if (typeof x !== "object" || x === null) continue;
       const o = x as { versionCible?: unknown; texteContratSha256?: unknown };
-      if (o.versionCible === version && typeof o.texteContratSha256 === "string") {
+      if (
+        o.versionCible === version &&
+        typeof o.texteContratSha256 === "string" &&
+        o.texteContratSha256 !== ""
+      ) {
         return o.texteContratSha256;
       }
     }
+    return null;
   }
-  // Un dossier sans empreinte archivée garde une mention explicite plutôt qu'un champ vide.
-  return contratSigneSha256 ?? "empreinte non disponible";
+  return typeof contratSigneSha256 === "string" && contratSigneSha256 !== ""
+    ? contratSigneSha256
+    : null;
+}
+
+/**
+ * La version et l'empreinte du contrat EN VIGUEUR à `maintenant`, ou `null` (version non admise, empreinte absente).
+ * Sert à l'acceptation : elles doivent être celles utilisées au remplissage.
+ */
+export async function contratEnVigueurPourAppel(
+  a: Pick<ApporteurLu, "id" | "signatureApporteur">,
+  contratSigneSha256: string | null,
+  maintenant: Date,
+): Promise<{ version: string; sha256: string } | null> {
+  const avenants = await lireAvenantEnregistre(a.id);
+  const version = versionContratPourAvenantAppel(a.signatureApporteur, avenants, maintenant);
+  if (!version) return null;
+  const sha256 = empreinteDuContrat(version, a.signatureApporteur, avenants, contratSigneSha256);
+  return sha256 ? { version, sha256 } : null;
 }
 
 function partiesDuDossier(
   dossier: NonNullable<Awaited<ReturnType<typeof lireDossier>>>,
-  c: {
-    version: string;
-    signeParSocieteAt: Date;
-    signature: unknown;
-    avenants: unknown;
-    maintenant: Date;
-  },
+  c: { version: string; signeParSocieteAt: Date; empreinte: string; maintenant: Date },
 ): Parameters<typeof remplirPropositionAppel>[0] {
-  const { version, signeParSocieteAt, avenants, maintenant } = c;
+  const { version, signeParSocieteAt, maintenant } = c;
   const v = valeursDuContrat(dossier, maintenant);
   const societe = dossier.statutJuridique ? estSociete(dossier.statutJuridique) : false;
   const lieu = v.siret
@@ -306,12 +343,7 @@ function partiesDuDossier(
       : ", agissant en son nom propre",
     versionSignee: version,
     dateContresignature: dateFrancaise(signeParSocieteAt),
-    contratSigneSha256: empreinteDuContrat(
-      version,
-      c.signature,
-      avenants,
-      dossier.contratSigneSha256,
-    ),
+    contratSigneSha256: c.empreinte,
   };
 }
 
@@ -340,8 +372,8 @@ export async function retirerPropositionAvenantAppel(
 }
 
 /**
- * Met en file la notification (article 15.1) d'une ligne ACCEPTÉE : gabarit existant
- * `apporteur-avenant-enregistre`, variante option d'appel, copie du texte accepté dans la charge.
+ * Met en file la notification (article 15.1) d'une ligne ACCEPTÉE : gabarit
+ * `apporteur-avenant-appel-enregistre` (nom propre, SANS `gabaritRepli`), copie du texte accepté dans la charge.
  * Clé d'envoi propre à la ligne et à la tentative. Ne lève jamais : rend le résultat de la mise en file.
  */
 export async function notifierAcceptationAppel(
@@ -376,7 +408,6 @@ export async function notifierAcceptationAppel(
       jobId: cleNotificationAppel(ligneId, tentative),
       payload: {
         prenom: decryptPii(a.prenom) ?? "",
-        avenant: VARIANTE_NOTIFICATION_APPEL,
         texteAvenant: preuve.texteRempli,
       },
     });
@@ -403,17 +434,22 @@ export async function renvoyerConfirmationAvenantAppel(
   const etat = await etatNotificationAppel(ligne.id, ligne.preuve);
   if (etat.etat === "notifiee") return { ok: false, message: MESSAGES_AVENANT_APPEL.dejaNotifie };
   if (etat.etat === "en_cours") return { ok: false, message: MESSAGES_AVENANT_APPEL.enCours };
-  const r = await notifierAcceptationAppel(ligne.id, String(maintenant.getTime()));
+  // Clé arrondie à la minute : deux renvois simultanés partagent la même clé et ne font qu'un seul e-mail.
+  const r = await notifierAcceptationAppel(
+    ligne.id,
+    String(Math.floor(maintenant.getTime() / 60_000)),
+  );
   return r === "echec"
     ? { ok: false, message: MESSAGES_AVENANT_APPEL.renvoiEchoue }
     : { ok: true, message: MESSAGES_AVENANT_APPEL.renvoye };
 }
 
-export type InitiativeFin = "apporteur" | "societe";
+export type InitiativeFin = "apporteur";
 
 /**
  * « Enregistrer la fin demandée » (article 15.4) : `accepte` → `retire`, pour cette seule version.
- * L'apporteur met fin : effet immédiat. La Société met fin : effet trente jours plus tard (préavis écrit).
+ * Seule la fin demandée par l'apporteur existe ici, avec effet immédiat. La fin décidée par la Société ne vaut
+ * que pour tous les apporteurs à la fois : elle n'est pas un geste de cette fiche, et le serveur la refuse.
  * Le passé ne bouge pas : `retire_at` borne seulement les demandes reçues APRÈS (`avenantAppelEnVigueur`).
  * Le motif est gardé dans la preuve, jamais dans un journal.
  */
@@ -423,7 +459,7 @@ export async function enregistrerFinAvenantAppel(
   maintenant: Date = new Date(),
 ): Promise<RetourAvenantAppel & { initiative?: InitiativeFin }> {
   if (!(await avenantAppelActif())) return { ok: false, message: MESSAGES_AVENANT_APPEL.eteint };
-  if (e.initiative !== "apporteur" && e.initiative !== "societe") {
+  if (e.initiative !== "apporteur") {
     return { ok: false, message: MESSAGES_AVENANT_APPEL.initiative };
   }
   const motif = typeof e.motif === "string" ? e.motif.replace(/\r\n?/g, "\n").trim() : "";
@@ -438,10 +474,7 @@ export async function enregistrerFinAvenantAppel(
   ) {
     return { ok: false, message: MESSAGES_AVENANT_APPEL.rienAFinir };
   }
-  const finAt =
-    e.initiative === "societe"
-      ? new Date(maintenant.getTime() + PREAVIS_FIN_SOCIETE_JOURS * 86_400_000)
-      : maintenant;
+  const finAt = maintenant;
   const fin = {
     initiative: e.initiative,
     motif,
@@ -462,10 +495,7 @@ export async function enregistrerFinAvenantAppel(
   if (n !== 1) return { ok: false, message: MESSAGES_AVENANT_APPEL.rienAFinir };
   return {
     ok: true,
-    message:
-      e.initiative === "societe"
-        ? `${MESSAGES_AVENANT_APPEL.fin} Effet le ${dateFrancaise(finAt)} (préavis de trente jours).`
-        : `${MESSAGES_AVENANT_APPEL.fin} Effet immédiat.`,
+    message: `${MESSAGES_AVENANT_APPEL.fin} Effet immédiat.`,
     initiative: e.initiative,
   };
 }

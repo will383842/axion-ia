@@ -32,22 +32,32 @@ const m = vi.hoisted(() => ({
   envoyer: vi.fn(),
   emprunt: vi.fn(),
   executeRaw: vi.fn(),
+  alerteContrat: vi.fn(),
+  alerteFile: vi.fn(),
   courseAuProchainUpdate: false,
 }));
 
 function correspond(l: Ligne, w: Record<string, unknown>): boolean {
   for (const [k, v] of Object.entries(w)) {
+    if (k === "OR") {
+      if (!(v as Record<string, unknown>[]).some((c) => correspond(l, c))) return false;
+      continue;
+    }
     const val = (l as unknown as Record<string, unknown>)[k];
     if (v && typeof v === "object" && "in" in (v as object)) {
       if (!(v as { in: unknown[] }).in.includes(val)) return false;
+    } else if (v && typeof v === "object" && "gt" in (v as object)) {
+      if (!(val instanceof Date) || !(val.getTime() > (v as { gt: Date }).gt.getTime())) {
+        return false;
+      }
     } else if (val !== v) return false;
   }
   return true;
 }
 
 vi.mock("server-only", () => ({}));
-vi.mock("@/lib/prisma", () => ({
-  prisma: {
+vi.mock("@/lib/prisma", () => {
+  const prisma: Record<string, unknown> = {
     apporteurReseau: {
       findUnique: vi.fn(async () => m.apporteur),
     },
@@ -111,7 +121,14 @@ vi.mock("@/lib/prisma", () => ({
       ),
     },
     $executeRaw: m.executeRaw,
-  },
+    $queryRaw: vi.fn(async () => []),
+  };
+  prisma["$transaction"] = async (fn: (tx: unknown) => Promise<unknown>) => fn(prisma);
+  return { prisma };
+});
+vi.mock("../../alerte-telegram", () => ({
+  alerterAvenantAppelContratChange: m.alerteContrat,
+  alerterAvenantAppelMiseEnFileEchouee: m.alerteFile,
 }));
 vi.mock("@/server/equipe/interrupteurs", () => ({
   CLES_EQUIPE: {
@@ -214,14 +231,16 @@ describe("proposer (console)", () => {
     expect(m.lignes).toHaveLength(0);
   });
 
-  it("demandes-page-v1 proposé : retirer d'abord ; accepté : traité à la main", async () => {
+  it("demandes-page-v1 proposé : retirer d'abord ; accepté : refus au message exact", async () => {
     m.lignes.push(ligneV1("propose"));
     expect((await proposerAvenantAppel(ID, MAINTENANT)).message).toBe(
       MESSAGES_AVENANT_APPEL.v1Propose,
     );
     m.lignes = [ligneV1("accepte")];
-    expect((await proposerAvenantAppel(ID, MAINTENANT)).message).toBe(
-      MESSAGES_AVENANT_APPEL.v1Accepte,
+    const accepte = await proposerAvenantAppel(ID, MAINTENANT);
+    expect(accepte.message).toBe(MESSAGES_AVENANT_APPEL.v1Accepte);
+    expect(accepte.message).toBe(
+      "Cet apporteur a déjà accepté l'avenant précédent, la nouvelle proposition n'est pas possible pour lui aujourd'hui.",
     );
     expect(m.lignes).toHaveLength(1);
   });
@@ -270,6 +289,107 @@ describe("proposer (console)", () => {
       MESSAGES_AVENANT_APPEL.dossierIncomplet,
     );
     expect(m.lignes).toHaveLength(0);
+  });
+});
+
+describe("corrections de l'avenant d'appel", () => {
+  const LIGNE_FINIE = (retireAt: Date): Ligne => ({
+    ...ligneV1("retire"),
+    id: "appel-fini",
+    version: "option-appel-v1",
+    accepteAt: new Date("2026-11-21"),
+    retireAt,
+  });
+
+  it("n°2 : une ligne `retire` dont la fin est dans le futur compte comme active (aucune seconde proposition)", async () => {
+    m.lignes = [LIGNE_FINIE(new Date(MAINTENANT.getTime() + 86_400_000))];
+    const r = await proposerAvenantAppel(ID, MAINTENANT);
+    expect(r).toEqual({ ok: false, message: MESSAGES_AVENANT_APPEL.dejaActif });
+    expect(m.lignes).toHaveLength(1);
+  });
+
+  it("n°2 : une fin déjà échue ne compte plus : la proposition est possible", async () => {
+    m.lignes = [LIGNE_FINIE(new Date(MAINTENANT.getTime() - 1000))];
+    expect((await proposerAvenantAppel(ID, MAINTENANT)).ok).toBe(true);
+  });
+
+  it("n°7 : sans empreinte archivée du contrat, la proposition est refusée", async () => {
+    m.dossier.mockResolvedValueOnce(dossier({ contratSigneSha256: null }));
+    const r = await proposerAvenantAppel(ID, MAINTENANT);
+    expect(r).toEqual({ ok: false, message: MESSAGES_AVENANT_APPEL.empreinteAbsente });
+    expect(MESSAGES_AVENANT_APPEL.empreinteAbsente).toContain("dossier incomplet");
+    expect(m.lignes).toHaveLength(0);
+  });
+
+  it("n°7 : version portée par un avenant de contrat sans empreinte : refusée", async () => {
+    m.apporteur!.signatureApporteur = { version: "2.9" };
+    m.avenantEnregistre.mockResolvedValue([
+      { statut: "enregistre", enregistreAt: new Date("2026-11-15"), versionCible: "2.11" },
+    ]);
+    const r = await proposerAvenantAppel(ID, MAINTENANT);
+    expect(r).toEqual({ ok: false, message: MESSAGES_AVENANT_APPEL.empreinteAbsente });
+    expect(m.lignes).toHaveLength(0);
+    // Avec l'empreinte jointe à l'avenant de contrat : la proposition passe.
+    m.avenantEnregistre.mockResolvedValue([
+      {
+        statut: "enregistre",
+        enregistreAt: new Date("2026-11-15"),
+        versionCible: "2.11",
+        texteContratSha256: "e".repeat(64),
+      },
+    ]);
+    expect((await proposerAvenantAppel(ID, MAINTENANT)).ok).toBe(true);
+    expect(m.lignes[0]!.preuve).toEqual({ contrat: { version: "2.11", sha256: "e".repeat(64) } });
+  });
+
+  it("n°4 : le contrat change entre la proposition et l'acceptation : refus, rien n'est écrit, l'équipe est alertée", async () => {
+    const l = await proposee();
+    m.dossierParLien.mockResolvedValue(dossier({ contratSigneSha256: "d".repeat(64) }));
+    m.dossier.mockResolvedValue(dossier({ contratSigneSha256: "d".repeat(64) }));
+    const r = await decider();
+    expect(r).toEqual({
+      ok: false,
+      raison: "refus",
+      message: "Votre contrat a changé, nous vous envoyons une nouvelle proposition.",
+    });
+    expect(l.statut).toBe("propose");
+    expect(m.envoyer).not.toHaveBeenCalled();
+    expect(m.alerteContrat).toHaveBeenCalledTimes(1);
+  });
+
+  it("n°4 : la version signée change (avenant de contrat) : refus", async () => {
+    const l = await proposee();
+    m.apporteur!.signatureApporteur = { version: "2.8" };
+    const r = await decider();
+    expect(r.ok).toBe(false);
+    expect(l.statut).toBe("propose");
+    expect(m.alerteContrat).toHaveBeenCalledTimes(1);
+  });
+
+  it("n°4 : une proposition sans `contrat` rangé relit l'empreinte dans le texte", async () => {
+    const l = await proposee();
+    l.preuve = null;
+    expect((await decider()).ok).toBe(true);
+    await expect(Promise.resolve(m.alerteContrat)).resolves.not.toHaveBeenCalled();
+  });
+
+  it("n°9 : la première mise en file échoue : alerte « Technique » ; réussie : aucune alerte", async () => {
+    await proposee();
+    m.envoyer.mockResolvedValue("echec");
+    expect((await decider()).ok).toBe(true);
+    expect(m.alerteFile).toHaveBeenCalledTimes(1);
+    m.lignes = [];
+    m.alerteFile.mockClear();
+    await proposee();
+    m.envoyer.mockResolvedValue("envoye");
+    await decider();
+    expect(m.alerteFile).not.toHaveBeenCalled();
+  });
+
+  it("n°8 : l'acte refusé en « Voir en tant que » est nommé « avenant_appel »", async () => {
+    await proposee();
+    await decider({ jeton: JETON_EMPRUNT });
+    expect(m.emprunt).toHaveBeenCalledWith(ID, "avenant_appel");
   });
 });
 
@@ -342,9 +462,14 @@ describe("accepter (espace)", () => {
     expect(p.texteRempliSha256).toBe(sha256TexteAppel(rempli));
     expect(m.envoyer).toHaveBeenCalledTimes(1);
     const envoi = m.envoyer.mock.calls[0]![0];
-    expect(envoi.gabarit).toBe("apporteur-avenant-enregistre");
+    // Gabarit PROPRE, sans repli : un ancien worker échoue au lieu d'envoyer un autre texte.
+    expect(envoi.gabarit).toBe("apporteur-avenant-appel-enregistre");
     expect(envoi.jobId).toBe(`avenant-appel-notif-${l.id}-1`);
-    expect(envoi.payload).toMatchObject({ avenant: "option-appel-v1", texteAvenant: rempli });
+    expect(envoi.payload).toMatchObject({ texteAvenant: rempli });
+    expect(envoi.payload).not.toHaveProperty("gabaritRepli");
+    expect(envoi.payload).not.toHaveProperty("avenant");
+    // Version et empreinte du contrat contrôlées à l'acceptation, rangées dans la preuve.
+    expect(p.contrat).toEqual({ version: "2.9", sha256: "c".repeat(64) });
   });
 
   it("deux clics simultanés : un seul écrit, une seule notification", async () => {
@@ -371,18 +496,24 @@ describe("renvoyer la confirmation, fin demandée", () => {
     m.envoyer.mockClear();
     m.journal.push({
       jobId: `avenant-appel-notif-${l.id}-1`,
-      template: "apporteur-avenant-enregistre",
+      template: "apporteur-avenant-appel-enregistre",
       status: "failed",
       sentAt: null,
     });
     const r = await renvoyerConfirmationAvenantAppel(ID, MAINTENANT);
     expect(r.ok).toBe(true);
     expect(m.envoyer.mock.calls[0]![0].jobId).toBe(
-      `avenant-appel-notif-${l.id}-${MAINTENANT.getTime()}`,
+      `avenant-appel-notif-${l.id}-${Math.floor(MAINTENANT.getTime() / 60_000)}`,
+    );
+    // Deux renvois dans la même minute : même clé (un seul e-mail côté file).
+    m.envoyer.mockClear();
+    await renvoyerConfirmationAvenantAppel(ID, new Date(MAINTENANT.getTime() + 30_000));
+    expect(m.envoyer.mock.calls[0]![0].jobId).toBe(
+      `avenant-appel-notif-${l.id}-${Math.floor(MAINTENANT.getTime() / 60_000)}`,
     );
     m.journal.push({
       jobId: `avenant-appel-notif-${l.id}-2`,
-      template: "apporteur-avenant-enregistre",
+      template: "apporteur-avenant-appel-enregistre",
       status: "sent",
       sentAt: new Date("2026-12-10T10:01:00Z"),
     });
@@ -391,23 +522,29 @@ describe("renvoyer la confirmation, fin demandée", () => {
     );
   });
 
-  it("fin : initiative et motif exigés ; la Société : trente jours de préavis", async () => {
+  it("fin : seule la fin demandée par l'apporteur existe, effet immédiat ; la Société est refusée côté serveur", async () => {
     await proposee();
     await decider();
     expect((await enregistrerFinAvenantAppel(ID, { initiative: "x", motif: "m" })).ok).toBe(false);
     expect(
       (await enregistrerFinAvenantAppel(ID, { initiative: "apporteur", motif: "  " })).ok,
     ).toBe(false);
+    const societe = await enregistrerFinAvenantAppel(
+      ID,
+      { initiative: "societe", motif: "arrêt général" },
+      MAINTENANT,
+    );
+    expect(societe).toEqual({ ok: false, message: MESSAGES_AVENANT_APPEL.initiative });
     expect(m.executeRaw).not.toHaveBeenCalled();
     const r = await enregistrerFinAvenantAppel(
       ID,
-      { initiative: "societe", motif: "arrêt général" },
+      { initiative: "apporteur", motif: "demande écrite" },
       MAINTENANT,
     );
     expect(r.ok).toBe(true);
     const valeurs = m.executeRaw.mock.calls[0]!.slice(1) as unknown[];
     const fin = valeurs.find((v) => v instanceof Date) as Date;
-    expect(fin.getTime() - MAINTENANT.getTime()).toBe(30 * 86_400_000);
+    expect(fin.getTime()).toBe(MAINTENANT.getTime());
   });
 
   it("fin d'une ligne non acceptée : refus", async () => {

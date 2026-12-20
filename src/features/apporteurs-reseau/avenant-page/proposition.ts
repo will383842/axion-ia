@@ -18,6 +18,8 @@ import {
   AvenantPageErreur,
   creerPropositionPage,
   lireAvenantPage,
+  lireAvenantPageActif,
+  sousVerrouApporteur,
   changerStatutPage,
   type LigneAvenantPage,
 } from "./depot";
@@ -76,8 +78,9 @@ export async function lireAvenantPageConsole(
 /** Crée la ligne « propose » (une seule ligne active par apporteur). Aucun e-mail. */
 export async function proposerAvenantPage(
   apporteurId: string,
-  maintenant: Date = new Date(),
+  maintenantImpose?: Date,
 ): Promise<RetourAvenantPage> {
+  const maintenant = maintenantImpose ?? new Date();
   if (!(await interrupteurEquipeActif(CLES_EQUIPE.fenetreDeclarationPage))) {
     return { ok: false, message: MESSAGE_FONCTION_ETEINTE };
   }
@@ -114,14 +117,29 @@ export async function proposerAvenantPage(
     };
   }
   try {
-    await creerPropositionPage({
+    // Ligne active relue et ligne créée dans UNE transaction, à l'instant lu dedans : une ligne `option-appel-v1`
+    // finie avec un préavis encore en cours compte comme active (l'index unique partiel ne la voit pas).
+    const refus = await sousVerrouApporteur(
       apporteurId,
-      texte,
-      texteSha256: sha256Texte(texte),
-      proposeAt: maintenant,
-    });
+      async (tx, instant) => {
+        if (await lireAvenantPageActif(apporteurId, instant, tx)) return true;
+        await creerPropositionPage({
+          apporteurId,
+          texte,
+          texteSha256: sha256Texte(texte),
+          proposeAt: instant,
+          db: tx,
+        });
+        return false;
+      },
+      maintenantImpose,
+    );
+    if (refus) return { ok: false, message: "Un avenant est déjà actif pour cet apporteur." };
   } catch (err) {
-    if (err instanceof AvenantPageErreur && err.code === "deja_actif") {
+    if (
+      (err instanceof AvenantPageErreur && err.code === "deja_actif") ||
+      (err as { code?: unknown } | null)?.code === "P2002"
+    ) {
       return { ok: false, message: "Un avenant est déjà actif pour cet apporteur." };
     }
     throw err;

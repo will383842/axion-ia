@@ -1,4 +1,4 @@
-// Variante « option d'appel » de `apporteur-avenant-enregistre` : la notification de l'article 15.1, avec la COPIE de
+// Gabarit PROPRE `apporteur-avenant-appel-enregistre` : la notification de l'article 15.1, avec la COPIE de
 // l'avenant accepté. Sans copie lisible, le rendu échoue (l'e-mail ne part pas, l'avenant ne prend pas effet).
 import { describe, expect, it } from "vitest";
 
@@ -7,7 +7,7 @@ import {
   remplirPropositionAppel,
   sha256TexteAppel,
 } from "@/features/apporteurs-reseau/avenant-page/texte-option-appel";
-import { renderEmailTemplate } from "../index";
+import { estGabaritConnu, renderEmailTemplate } from "../index";
 
 const PROPOSE = remplirPropositionAppel({
   societeIdentite: "société par actions simplifiée",
@@ -27,15 +27,18 @@ const ACCEPTE = remplirAcceptationAppel(PROPOSE, {
 });
 const norm = (s: string) => s.replace(/\s+/g, " ");
 
-describe("apporteur-avenant-enregistre, variante option d'appel", () => {
+describe("apporteur-avenant-appel-enregistre", () => {
+  it("le nom est connu du registre", () => {
+    expect(estGabaritConnu("apporteur-avenant-appel-enregistre")).toBe(true);
+  });
+
   it("objet, effet à l'envoi, et la copie ENTIÈRE du texte accepté ; rien de l'avenant 2.8", async () => {
-    const r = await renderEmailTemplate("apporteur-avenant-enregistre", "fr", {
+    const r = await renderEmailTemplate("apporteur-avenant-appel-enregistre", "fr", {
       prenom: "Camille",
-      avenant: "option-appel-v1",
       texteAvenant: ACCEPTE,
     });
     const t = norm(r.text);
-    expect(r.subject).toBe("Votre acceptation de l'avenant est enregistrée");
+    expect(r.subject).toBe("Acceptation de l'avenant enregistrée");
     expect(t).toContain("Bonjour Camille");
     expect(t).toContain("Il prend effet aujourd'hui, avec ce message.");
     expect(t).toContain("Accepté en ligne par Camille ESSAI");
@@ -47,16 +50,25 @@ describe("apporteur-avenant-enregistre, variante option d'appel", () => {
   it("sans copie, copie d'un autre texte ou copie non remplie : le rendu ÉCHOUE", async () => {
     for (const texteAvenant of [undefined, "", "Autre texte", PROPOSE, "x".repeat(90_000)]) {
       await expect(
-        renderEmailTemplate("apporteur-avenant-enregistre", "fr", {
+        renderEmailTemplate("apporteur-avenant-appel-enregistre", "fr", {
           prenom: "Camille",
-          avenant: "option-appel-v1",
           ...(texteAvenant === undefined ? {} : { texteAvenant }),
         }),
       ).rejects.toThrow();
     }
   });
 
-  it("sans la variante, l'e-mail de l'avenant 2.8 est inchangé", async () => {
+  it("l'e-mail de l'avenant 2.8 ne porte JAMAIS la copie de l'avenant d'appel, même avec l'ancienne variante", async () => {
+    const r = await renderEmailTemplate("apporteur-avenant-enregistre", "fr", {
+      prenom: "Camille",
+      avenant: "option-appel-v1",
+      texteAvenant: ACCEPTE,
+    });
+    expect(norm(r.text)).not.toContain("Accepté en ligne par Camille ESSAI");
+    expect(r.subject).toBe("Votre acceptation est enregistrée");
+  });
+
+  it("l'e-mail de l'avenant 2.8 est inchangé", async () => {
     const r = await renderEmailTemplate("apporteur-avenant-enregistre", "fr", {
       prenom: "Camille",
       dateEffet: "15 décembre 2026",

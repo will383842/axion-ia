@@ -87,6 +87,7 @@ export type GabaritApporteur =
   | "apporteur-avenant-propose"
   | "apporteur-avenant-relance"
   | "apporteur-avenant-enregistre"
+  | "apporteur-avenant-appel-enregistre"
   | "apporteur-compte-a-confirmer"
   | "apporteur-compte-demande-bloquee"
   | "apporteur-compte-change"
@@ -173,6 +174,7 @@ export const GABARITS_APPORTEUR: readonly GabaritApporteur[] = [
   "apporteur-avenant-propose",
   "apporteur-avenant-relance",
   "apporteur-avenant-enregistre",
+  "apporteur-avenant-appel-enregistre",
   "apporteur-lien-espace",
   // Chantier Avis (L8) : demande d'avis à un collaborateur ; le service L8 enfile directement.
   "apporteur-demande-avis",
@@ -265,6 +267,7 @@ const GABARITS_VERS_L_APPORTEUR: ReadonlySet<string> = new Set([
   "apporteur-avenant-propose",
   "apporteur-avenant-relance",
   "apporteur-avenant-enregistre",
+  "apporteur-avenant-appel-enregistre",
   // Chantier Avis (L8) : sollicitation d'un collaborateur du réseau, jamais d'une fiche retirée.
   "apporteur-demande-avis",
   // Pages des collaborateurs, bloc c, E4a : livré au worker avant son émetteur E4b.

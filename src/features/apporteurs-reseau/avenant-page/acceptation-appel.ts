@@ -19,6 +19,13 @@ import { timingSafeEqual } from "node:crypto";
 import { resumerNavigateur } from "@/lib/navigateur";
 import { prisma } from "@/lib/prisma";
 
+import { adminPath } from "@/lib/admin-path";
+import { SITE_URL } from "@/lib/site-url";
+
+import {
+  alerterAvenantAppelContratChange,
+  alerterAvenantAppelMiseEnFileEchouee,
+} from "../alerte-telegram";
 import { lireDossierParLien } from "../donnees";
 import { JETON_EMPRUNT } from "../emprunt/jeton-emprunt";
 import { MESSAGE_SIGNATURE_EMPRUNT } from "../emprunt/message-signature";
@@ -26,6 +33,7 @@ import { dateHeureParis, etatDeLaPage, valeursDuContrat } from "../signature-reg
 import { AvenantPageErreur, changerStatutPage, lireAvenantPage } from "./depot";
 import {
   avenantAppelActif,
+  contratEnVigueurPourAppel,
   nonEligibiliteAvenantAppel,
   notifierAcceptationAppel,
 } from "./proposition-appel";
@@ -43,6 +51,7 @@ export type RefusAvenantAppel =
   | "rien_a_accepter"
   | "cases"
   | "texte_modifie"
+  | "contrat_change"
   | "statut_final"
   | "signature_emprunt";
 
@@ -52,6 +61,7 @@ export const LIBELLE_REFUS_AVENANT_APPEL: Readonly<Record<RefusAvenantAppel, str
   cases: "Cochez les deux cases avant d'accepter.",
   texte_modifie:
     "Le texte de l'avenant a changé depuis l'affichage de cette page. Rechargez la page, relisez-le, puis acceptez.",
+  contrat_change: "Votre contrat a changé, nous vous envoyons une nouvelle proposition.",
   statut_final: "Vous avez déjà répondu à cet avenant.",
   signature_emprunt: MESSAGE_SIGNATURE_EMPRUNT,
 };
@@ -64,6 +74,8 @@ export interface PreuveAvenantAppel {
   accepteAt: string;
   /** SHA-256 du texte de la proposition, celui que la personne a lu. */
   texteSha256: string;
+  /** Version et empreinte du contrat en vigueur, telles que contrôlées à l'acceptation. */
+  contrat?: { version: string; sha256: string };
   /** Le texte REMPLI au clic (signataire, date, empreinte), figé. */
   texteRempli: string;
   texteRempliSha256: string;
@@ -75,6 +87,17 @@ export type ResultatDecisionAppel =
   | { ok: false; raison: "introuvable" | "refus" | "panne"; message: string };
 
 const INTROUVABLE = "Ce lien ne fonctionne plus.";
+
+/** `preuve.contrat` de la proposition : version et empreinte du contrat utilisées au remplissage, ou `null`. */
+function contratDeLaLigne(preuve: unknown): { version: string; sha256: string } | null {
+  if (typeof preuve !== "object" || preuve === null || Array.isArray(preuve)) return null;
+  const c = (preuve as { contrat?: unknown }).contrat;
+  if (typeof c !== "object" || c === null) return null;
+  const { version, sha256 } = c as { version?: unknown; sha256?: unknown };
+  return typeof version === "string" && typeof sha256 === "string" && version && sha256
+    ? { version, sha256 }
+    : null;
+}
 
 function empreintesEgales(lue: string, calculee: string): boolean {
   if (!lue || lue.length !== calculee.length) return false;
@@ -94,7 +117,7 @@ export async function deciderAvenantAppel(e: {
   // « Voir en tant que » sur un apporteur RÉEL : aucune réponse à un avenant (décision de Will, N1).
   if (e.jeton === JETON_EMPRUNT) {
     const { signatureInterditeEnEmprunt } = await import("../emprunt/verification");
-    if (await signatureInterditeEnEmprunt(e.apporteurId, "avenant_page")) {
+    if (await signatureInterditeEnEmprunt(e.apporteurId, "avenant_appel")) {
       return { ok: false, raison: "refus", message: LIBELLE_REFUS_AVENANT_APPEL.signature_emprunt };
     }
   }
@@ -165,6 +188,26 @@ export async function deciderAvenantAppel(e: {
   if (!empreintesEgales(e.empreinteLue, ligne.texteSha256)) {
     return { ok: false, raison: "refus", message: LIBELLE_REFUS_AVENANT_APPEL.texte_modifie };
   }
+  // Le contrat en vigueur doit être celui utilisé au remplissage (version et empreinte rangées dans la ligne à la
+  // proposition ; à défaut, l'empreinte se relit dans le texte proposé). Sinon : refus, et l'équipe est prévenue.
+  const courant = await contratEnVigueurPourAppel(a, dossier.contratSigneSha256, maintenant);
+  const attendu = contratDeLaLigne(ligne.preuve);
+  const memeContrat =
+    courant !== null &&
+    (attendu
+      ? attendu.version === courant.version && attendu.sha256 === courant.sha256
+      : ligne.texte.includes(courant.sha256));
+  if (!memeContrat) {
+    try {
+      await alerterAvenantAppelContratChange({
+        apporteurId: dossier.id,
+        lienConsole: `${SITE_URL.replace(/\/+$/, "")}${adminPath("fr", `apporteurs/${dossier.id}`)}`,
+      });
+    } catch {
+      // L'alerte se perd, le refus reste.
+    }
+    return { ok: false, raison: "refus", message: LIBELLE_REFUS_AVENANT_APPEL.contrat_change };
+  }
   const signataire = valeursDuContrat(dossier, maintenant).identite;
   let texteRempli: string;
   try {
@@ -185,6 +228,7 @@ export async function deciderAvenantAppel(e: {
     texteRempli,
     texteRempliSha256: sha256TexteAppel(texteRempli),
     version: VERSION_AVENANT_APPEL,
+    contrat: courant,
   };
   try {
     await changerStatutPage(ligne.id, "propose", "accepte", {
@@ -196,6 +240,17 @@ export async function deciderAvenantAppel(e: {
     return rattraperCourse("accepte", err);
   }
   // APRÈS l'écriture, et par le seul clic qui l'a faite : la notification qui fera prendre effet.
-  await notifierAcceptationAppel(ligne.id, "1");
+  const mise = await notifierAcceptationAppel(ligne.id, "1");
+  if (mise === "echec") {
+    // La première mise en file a échoué : rien ne la relance seul, l'équipe est alertée (salon Technique).
+    try {
+      await alerterAvenantAppelMiseEnFileEchouee({
+        ligneId: ligne.id,
+        lienConsole: `${SITE_URL.replace(/\/+$/, "")}${adminPath("fr", `apporteurs/${dossier.id}`)}`,
+      });
+    } catch {
+      // Jamais bloquant : la fiche de la console montre l'état de la confirmation.
+    }
+  }
   return { ok: true, statut: "accepte" };
 }

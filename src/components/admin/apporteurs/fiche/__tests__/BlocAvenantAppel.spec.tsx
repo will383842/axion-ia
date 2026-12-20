@@ -65,6 +65,23 @@ describe("BlocAvenantAppel", () => {
     expect(html).toMatch(/disabled=""[^>]*>Proposer/);
   });
 
+  it("n°1 : accepté : seule la fin demandée par l'apporteur est offerte, jamais celle de la Société", () => {
+    const html = renderToStaticMarkup(
+      <BlocAvenantAppel
+        apporteurId={ID}
+        vue={{
+          ...base,
+          ligne: ligne("accepte", { accepteAt: new Date("2026-12-02T10:00:00Z") }),
+          notification: { etat: "notifiee", notifieAt: new Date("2026-12-02T10:05:00Z") },
+        }}
+      />,
+    );
+    expect(html).toContain("fin demandée par l&#x27;apporteur");
+    expect(html).toMatch(/name="initiative" value="apporteur"/);
+    expect(html).not.toContain('value="societe"');
+    expect(html).not.toMatch(/Société met fin|trente jours/);
+  });
+
   it("accepté, e-mail en échec : alerte lisible et « Renvoyer la confirmation »", () => {
     const html = renderToStaticMarkup(
       <BlocAvenantAppel

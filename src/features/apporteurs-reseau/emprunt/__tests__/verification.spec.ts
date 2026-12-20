@@ -439,6 +439,16 @@ describe("N1 — signature et avenant interdits en emprunt d'un apporteur RÉEL"
       expect(JSON.stringify(h.traces)).not.toContain(h.cookie!);
     },
   );
+  it("avenant d'appel : interdit, et le journal d'audit le nomme « avenant_appel » (distinct de l'autre avenant)", async () => {
+    poser(A, "action");
+    expect(await signatureInterditeEnEmprunt(A, "avenant_appel")).toBe(true);
+    expect(h.traces).toEqual([
+      expect.objectContaining({
+        action: "apporteur_reseau.emprunt_signature_refusee",
+        changes: { mode: "action", acte: "avenant_appel" },
+      }),
+    ]);
+  });
   it("dossier d'ESSAI : permis (tout reste actif)", async () => {
     poser(ESSAI);
     expect(await signatureInterditeEnEmprunt(ESSAI, "avenant")).toBe(false);
