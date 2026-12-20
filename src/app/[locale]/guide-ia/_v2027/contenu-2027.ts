@@ -36,11 +36,13 @@ export const PAGES = GUIDE_IA_PAGES;
 export { APERCU_DIMENSIONS, COUVERTURE_GUIDE };
 export const ALT_COUVERTURE = typo(T.hero.altCouverture);
 
-/** « Guide IA entreprise · 40 pages » : le titre est lu dans la source (figé par le test du guide promis). */
-const [TITRE_AVANT = "", TITRE_ACCENT = ""] = T.hero.titre.split(" · ");
-export const H1 = { avant: `${TITRE_AVANT} `, accent: `· ${TITRE_ACCENT}` } as const;
+/**
+ * H1 de la maquette du 19/12 : « Guide IA entreprise : où l'IA vous fait gagner » (le titre « · 40 pages » de la source
+ * partagée `guide-ia-page.ts` reste celui de l'ancienne page ; il n'est pas modifié ici).
+ */
+export const H1 = { avant: "Guide IA entreprise : où l’IA ", accent: "vous fait gagner" } as const;
 
-export const SOUS_TITRE = "Le guide gratuit pour décider avant de déployer l’IA.";
+export const SOUS_TITRE = `${PAGES} pages gratuites pour décider avant d’investir.`;
 
 export const EN_BREF =
   `Axion-IA.com publie le ${NOM}, un PDF gratuit de ${PAGES} pages (septembre 2026) pour décider avant de déployer l’IA : ` +
@@ -93,12 +95,30 @@ export const PROFILS = [
   ...T.pourQui.cartes.map((c) => ({ nom: c.taille, effectif: c.effectif, lundi: typo(c.lundi) })),
 ] as const;
 
-/** Quatre gages, lus dans la source (`croire.points`, fiche p. 2) : aucune preuve inventée. */
-export const GAGES = T.croire.points.map(([titre, texte]) => ({
-  titre: typo(titre.replace(/\.$/, "")),
-  // « garantis » est interdit (registre) : la source du guide dit « garantis », la page dit « annoncés ».
-  texte: typo(texte.replace("résultats garantis", "résultats annoncés")),
-}));
+/**
+ * Quatre gages : titres et phrases de la maquette du 19/12 (la source partagée garde les siens pour l'ancienne page).
+ * Pas de « garanti » : « ni résultats annoncés ». La date de mise à jour du guide reste celle de la source.
+ */
+export const GAGES = [
+  {
+    titre: "Sourcé",
+    texte:
+      "Chaque chiffre renvoie à sa source publique : Insee, études publiées, textes officiels européens.",
+  },
+  {
+    titre: "Daté",
+    texte: "Informations à jour au 23 septembre 2026. Le guide est revu tous les six mois.",
+  },
+  {
+    titre: "Honnête",
+    texte:
+      "Des informations générales, pas un conseil juridique. Les exemples de calcul sont illustratifs : ni références clients, ni résultats annoncés.",
+  },
+  {
+    titre: "Libre",
+    texte: "Reproduction et diffusion autorisées, en tout ou partie, en citant la source.",
+  },
+] as const;
 
 export const FICHE = T.croire.fiche.map(([cle, valeur]) => [typo(cle), typo(valeur)] as const);
 export const SOURCES = T.croire.sources.map((s) => ({ ...s, libelle: typo(s.libelle) }));
@@ -118,7 +138,7 @@ export const SUITE = {
   appel: {
     titre: "En parler",
     /** Le premier contact est LU dans `offre.ts` (jamais retapé, jamais de durée). */
-    texte: `${PREMIER_CONTACT.charAt(0).toUpperCase()}${PREMIER_CONTACT.slice(1)}, sur votre situation, vos priorités ou vos pilotes en cours.`,
+    texte: `${PREMIER_CONTACT.charAt(0).toUpperCase()}${PREMIER_CONTACT.slice(1)}, sur votre situation, vos priorités ou vos premiers essais en cours.`,
   },
   liens: [
     { href: "/roi", libelle: "Le simulateur de gains" },

@@ -122,7 +122,7 @@ export const COPY_APPEL = {
     titre: "Axion-IA.com s'occupe de la demande",
     preview: "Ce n'est pas une sanction ; vos autres entreprises ne sont pas touchées.",
     corps: (e: string) =>
-      `Le délai pour ${e} est terminé. Axion-IA.com s'occupe de la demande. Ce n'est pas une sanction, et vos autres entreprises ne sont pas touchées. Vous aviez parlé au client ? Répondez à cet e-mail dans les 7 jours.`,
+      `Le délai pour ${e} est terminé. Axion-IA.com s'occupe de la demande. Ce n'est pas une sanction, et vos autres entreprises ne sont pas touchées. Vous aviez parlé au client à temps ? Répondez à cet e-mail.`,
   },
   reservee: {
     objet: (e: string, d: string) => `${e} vous est réservée jusqu'au ${d}`,

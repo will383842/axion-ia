@@ -111,11 +111,11 @@ describe("textes exacts : l'apporteur", () => {
     );
   });
 
-  it("A6 : élision dans l'objet, phrase des 7 jours", async () => {
+  it("A6 : élision dans l'objet, aucun délai posé", async () => {
     const r = await rendre(A.a6);
     expect(r.subject).toBe("Axion-IA.com s'occupe d'Atelier Démo");
     expect(plat(r.text)).toContain(
-      "Le délai pour Atelier Démo est terminé. Axion-IA.com s'occupe de la demande. Ce n'est pas une sanction, et vos autres entreprises ne sont pas touchées. Vous aviez parlé au client ? Répondez à cet e-mail dans les 7 jours.",
+      "Le délai pour Atelier Démo est terminé. Axion-IA.com s'occupe de la demande. Ce n'est pas une sanction, et vos autres entreprises ne sont pas touchées. Vous aviez parlé au client à temps ? Répondez à cet e-mail.",
     );
     expect((await rendre(A.a6, { entreprise: "Maison Démo" })).subject).toBe(
       "Axion-IA.com s'occupe de Maison Démo",

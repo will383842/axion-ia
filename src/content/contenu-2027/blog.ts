@@ -29,6 +29,8 @@ export interface RubriqueBlog2027 {
   /** Titre de la page (sans la marque, ajoutée par le gabarit). */
   readonly titre: string;
   readonly faq: ReadonlyArray<{ q: string; r: string }>;
+  /** Titre de la FAQ de la rubrique (défaut : « Questions sur cette rubrique »). */
+  readonly faqTitre?: { readonly avant: string; readonly accent: string };
 }
 
 const FAQ_COMMUNE_RUBRIQUE = (sujet: string) =>
@@ -43,7 +45,7 @@ const FAQ_COMMUNE_RUBRIQUE = (sujet: string) =>
     },
     {
       q: "Comment passer de la lecture à l’action ?",
-      r: "Réservez un appel : un échange, en visio ou par téléphone, gratuit et sans engagement. Vous y exposez votre situation, et nous vous disons s’il y a quelque chose à faire.",
+      r: "Réservez un échange avec Axion-IA.com, en visio ou par téléphone, gratuit et sans engagement. Vous y exposez votre situation, et nous vous disons s’il y a quelque chose à faire.",
     },
   ] as const;
 
@@ -92,11 +94,12 @@ export const RUBRIQUES_BLOG_2027: ReadonlyArray<RubriqueBlog2027> = [
     appui: "L’IA branchée sur vos outils, vérifiée.",
     teinte: "mocha",
     prestation: { href: "/implementation", libelle: "Voir la prestation" },
-    h1: { avant: "Mettre l’", accent: "IA", apres: " en pratique : les articles" },
-    bref: "Cette rubrique du blog d’Axion-IA.com rassemble les articles pour mettre l’IA en pratique : quelles tâches confier, comment relier l’IA à vos outils, comment vérifier le résultat et faire durer l’usage dans l’entreprise.",
+    h1: { avant: "Gagner du temps avec l’", accent: "IA", apres: " : les articles pratiques" },
+    faqTitre: { avant: "Questions sur l’IA en ", accent: "pratique" },
+    bref: "Rendre du temps à vos équipes, tâche par tâche : cette rubrique du blog d’Axion-IA.com dit quelles tâches confier à l’IA, comment la relier à vos outils, vérifier le résultat et faire durer l’usage.",
     description:
-      "Mettre l’IA en pratique : quelles tâches confier, comment relier l’IA à vos outils et vérifier le résultat. Les articles du blog Axion-IA.com.",
-    titre: "Mettre l’IA en pratique : articles du blog",
+      "Gagner du temps avec l’IA : quelles tâches confier, comment relier l’IA à vos outils et vérifier le résultat. Les articles du blog Axion-IA.com.",
+    titre: "Gagner du temps avec l’IA : articles du blog",
     faq: [
       {
         q: "Par où commencer pour mettre l’IA en pratique ?",
@@ -119,7 +122,7 @@ export const RUBRIQUES_BLOG_2027: ReadonlyArray<RubriqueBlog2027> = [
   {
     slug: "blog-coaching-1-to-1",
     libelle: "Coaching IA",
-    appui: "Un expert, en tête-à-tête, sur vos vraies tâches.",
+    appui: "Un coaching IA à votre rythme.",
     teinte: "safran",
     prestation: { href: "/un-a-un", libelle: "Voir la prestation" },
     h1: { avant: "Coaching ", accent: "IA", apres: " : les articles" },
@@ -166,7 +169,7 @@ export const HUB_BLOG_2027 = {
   description:
     "Guides, analyses et définitions pour décider quoi faire de l’IA dans votre entreprise. Audit, formation, mise en place, coaching et sites web.",
   h1: { avant: "Le blog de l’IA en ", accent: "entreprise" },
-  bref: "Le blog d’Axion-IA.com publie des guides, des analyses et des définitions pour aider les dirigeants à comprendre l’IA et à décider quoi en faire dans leur entreprise. Chaque article indique son auteur et sa date.",
+  bref: "Du temps rendu sur les tâches répétitives, des décisions prises sur des chiffres à jour : le blog d’Axion-IA.com publie des guides, des analyses et des définitions pour les dirigeants. Chaque article indique son auteur et sa date.",
   pastille: "Guides · analyses · définitions",
   faq: [
     {
@@ -183,7 +186,7 @@ export const HUB_BLOG_2027 = {
     },
     {
       q: "Comment passer de la lecture à l’action ?",
-      r: "Réservez un appel : un échange, en visio ou par téléphone, gratuit et sans engagement. Vous y exposez votre situation, et nous vous disons s’il y a quelque chose à faire. Pour approfondir un sujet, le guide IA et le glossaire complètent les articles.",
+      r: "Réservez un échange avec Axion-IA.com, en visio ou par téléphone, gratuit et sans engagement. Vous y exposez votre situation, et nous vous disons s’il y a quelque chose à faire. Pour approfondir un sujet, le guide IA et le glossaire complètent les articles.",
     },
   ],
   allerPlusLoin: [
@@ -201,7 +204,7 @@ export const SEUIL_FACETTE = 3;
 export const FACETTES_2027 = {
   secteur: {
     surtitre: "Secteur",
-    h1: (nom: string) => `Articles sur l’IA : ${nom}`,
+    h1: (nom: string): string => `Articles sur l’IA : ${nom}`,
     liste: "Les articles de ce secteur",
     changer: "Changer de secteur",
   },
@@ -231,3 +234,37 @@ export const FACETTES_2027 = {
   },
 } as const;
 export type TypeFacette2027 = keyof typeof FACETTES_2027;
+
+/** H1 d'une facette « secteur » : « IA dans l’industrie : les articles pour gagner du temps » (maquette). */
+const SECTEUR_H1: Record<string, { avant: string; accent: string }> = {
+  Industrie: { avant: "IA dans l’", accent: "industrie" },
+  "Comptabilité & expertise": { avant: "IA dans la ", accent: "comptabilité et l’expertise" },
+  Juridique: { avant: "IA dans le ", accent: "juridique" },
+  "Banque & finance": { avant: "IA dans la ", accent: "banque et la finance" },
+  Conseil: { avant: "IA dans le ", accent: "conseil" },
+  Santé: { avant: "IA dans la ", accent: "santé" },
+  Retail: { avant: "IA dans le ", accent: "retail" },
+  "E-commerce": { avant: "IA dans l’", accent: "e-commerce" },
+  Logistique: { avant: "IA dans la ", accent: "logistique" },
+  "Agro-alimentaire": { avant: "IA dans l’", accent: "agro-alimentaire" },
+  Tech: { avant: "IA dans la ", accent: "tech" },
+  SaaS: { avant: "IA dans le ", accent: "SaaS" },
+  Tourisme: { avant: "IA dans le ", accent: "tourisme" },
+  Éducation: { avant: "IA dans l’", accent: "éducation" },
+  Immobilier: { avant: "IA dans l’", accent: "immobilier" },
+};
+
+export function h1Facette2027(type: TypeFacette2027, nom: string) {
+  if (type === "secteur") {
+    const t = SECTEUR_H1[nom];
+    if (t) return { ...t, apres: " : les articles pour gagner du temps" };
+  }
+  return FACETTES_2027[type].h1(nom);
+}
+
+/** Page de secteur liée depuis une facette « secteur » (bouton « Voir la page … »), sans préfixe de langue. */
+export const PAGE_SECTEUR_FACETTE: Record<string, { href: string; libelle: string }> = {
+  industrie: { href: "/secteurs/industrie_logistique", libelle: "Industrie et logistique" },
+  logistique: { href: "/secteurs/industrie_logistique", libelle: "Industrie et logistique" },
+  immobilier: { href: "/secteurs/btp_immobilier", libelle: "BTP et immobilier" },
+};

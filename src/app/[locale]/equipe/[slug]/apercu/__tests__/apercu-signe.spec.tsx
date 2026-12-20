@@ -44,6 +44,9 @@ beforeEach(() => {
   trouver.mockResolvedValue({ id: "m1", slug: "julie", categoryAnswers: {} });
 });
 
+// Change le dernier chiffre hexadécimal de la signature : toujours différent de l original (jamais valide par hasard).
+const falsifier = (t: string) => `${t.slice(0, -1)}${t.endsWith("0") ? "1" : "0"}`;
+
 describe("aperçu signé /fr/equipe/<slug>?apercu=", () => {
   it("jeton valide : page rendue pour une fiche non publiée (a_valider), noindex", async () => {
     const t = creerJetonApercu("m1")!;
@@ -56,7 +59,7 @@ describe("aperçu signé /fr/equipe/<slug>?apercu=", () => {
   });
   it.each([
     ["absent", () => undefined],
-    ["falsifié", () => `${creerJetonApercu("m1")!.slice(0, -2)}00`],
+    ["falsifié", () => falsifier(creerJetonApercu("m1")!)],
     ["d'une autre fiche", () => creerJetonApercu("autre")!],
     ["expiré", () => creerJetonApercu("m1", Date.now() - DUREE_JETON_APERCU_MS - 5000)!],
   ])("jeton %s : renvoi 307 vers la fiche et métadonnées noindex", async (_n, fabriquer) => {

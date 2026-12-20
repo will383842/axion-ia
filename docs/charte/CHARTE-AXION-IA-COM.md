@@ -233,6 +233,8 @@ Maquettes v4 validées le 05/12/2026 ; décision de Will du 08/12/2026. Décor d
 
 Les deux couleurs de rôle restent des décors : forme et libellé les accompagnent (WCAG 1.4.1).
 
+**Parcours de rendez-vous v2027 (19/12/2026).** Les seize jetons `--color-rdv-*` de `globals.css` (mocha discret, trait, erreur, validation, brique vive et pâle, halo, inactif, texte indicatif, champ actif, mocha chaud et brique) reprennent à l'identique les valeurs que la feuille `appel.css` portait en dur ; aucun rendu ne change. Le test de la page interdit tout hex et tout `rgb()`/`rgba()` dans cette feuille.
+
 ### 5.4 Contrastes mesurés (WCAG 2.x)
 
 Seuils : **4,5:1** texte courant ; **3:1** texte de 24 px et plus (19 px en gras) et icônes.

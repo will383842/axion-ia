@@ -5,12 +5,15 @@ import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import {
   FACETTES_2027,
+  PAGE_SECTEUR_FACETTE,
   RUBRIQUES_BLOG_2027,
+  h1Facette2027,
   type TypeFacette2027,
 } from "@/content/contenu-2027/blog";
 import {
   AppelFinal2027,
   Feuille2027,
+  Fleche,
   GrilleArticles,
   Heros2027,
   Pastilles,
@@ -21,10 +24,17 @@ import {
 import { collectionBlog2027, itemListBlog2027 } from "./jsonld-2027";
 
 /** Phrase « En bref » d'une facette : dit ce que la page rassemble, avec le nombre réel d'articles. */
-export function brefFacette(type: TypeFacette2027, nom: string, n: number): string {
+export function brefFacette(type: TypeFacette2027, nom: string, n: number, slug?: string): string {
   const nb = `${n} article${n > 1 ? "s" : ""}`;
   if (type === "auteur") {
     return `Cette page du blog d’Axion-IA.com rassemble les articles signés ${nom}, avec leur date et leur temps de lecture. ${nb}.`;
+  }
+  if (type === "secteur") {
+    const accroche =
+      slug === "industrie"
+        ? "Dossiers prêts à temps, moins de ressaisies"
+        : "Du temps rendu sur les tâches répétitives";
+    return `${accroche} : cette page du blog d’Axion-IA.com rassemble les articles pour ${nom.toLowerCase()}, ce que l’IA change dans ce métier, par où commencer et quoi vérifier. ${nb}.`;
   }
   return `Cette page du blog d’Axion-IA.com rassemble les articles classés « ${nom} » : ce que l’IA change dans ce cas, par où commencer, et les points à vérifier avant de se lancer. ${nb}.`;
 }
@@ -48,18 +58,26 @@ export function CorpsFacette2027({
   changer?: ReadonlyArray<{ href: string; libelle: string; courant?: boolean }>;
 }) {
   const f = FACETTES_2027[type];
-  const titre = f.h1(nom);
-  const bref = brefFacette(type, nom, articles.length);
+  const titre = h1Facette2027(type, nom);
+  const titreTexte =
+    typeof titre === "string" ? titre : `${titre.avant}${titre.accent}${titre.apres ?? ""}`;
+  const slugCourant = changer
+    .find((c) => c.courant)
+    ?.href.split("/")
+    .pop();
+  const pageSecteur =
+    type === "secteur" && slugCourant ? PAGE_SECTEUR_FACETTE[slugCourant] : undefined;
+  const bref = brefFacette(type, nom, articles.length, slugCourant);
   const maj = dateLaPlusRecente(articles);
   return (
     <CadrePage2027 cle="blog-facette">
       <Feuille2027 />
       <JsonLd
         graphe={[
-          collectionBlog2027({ chemin, nom: titre, bref, majLe: maj }),
+          collectionBlog2027({ chemin, nom: titreTexte, bref, majLe: maj }),
           itemListBlog2027(
             chemin,
-            titre,
+            titreTexte,
             articles.filter((a) => a.indexable !== false),
           ),
         ]}
@@ -75,11 +93,13 @@ export function CorpsFacette2027({
         bref={bref}
         maj={maj}
         bas={
-          <p className="bl-act">
-            <Link className="p27-btn" href="/fr/blog" prefetch={false}>
-              Tous les articles du blog
-            </Link>
-          </p>
+          pageSecteur ? (
+            <p className="bl-act">
+              <Link className="p27-btn" href={`/fr${pageSecteur.href}`} prefetch={false}>
+                Voir la page {pageSecteur.libelle} <Fleche />
+              </Link>
+            </p>
+          ) : null
         }
       />
 
@@ -90,6 +110,11 @@ export function CorpsFacette2027({
         ) : (
           <p>Aucun article n’est encore classé ici.</p>
         )}
+        <p className="bl-plus">
+          <Link className="bl-lien" href="/fr/blog" prefetch={false}>
+            <Fleche /> Tous les articles du blog
+          </Link>
+        </p>
       </Section>
 
       <Section id="explorer" etiquette="t-ex">

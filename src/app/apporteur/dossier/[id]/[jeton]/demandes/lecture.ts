@@ -442,6 +442,7 @@ export async function lireDemandesPourEspace(
       maintenant,
     );
     // Le nom de l'entreprise reste après une reprise ou la fin de la demande : seul le régime de l'offre le retient.
+    // Autre règle : `acces-collaborateur.ts` (export) masque le nom dès la reprise. Écart voulu (décision de Will) : à garder en tête des deux côtés.
     const nomMasque = coordonneesMasquees(l.regime, l.rappelPersonneIssue, preuve, maintenant);
     const reprise = l.repriseAt !== null || terminee;
     const brut = {
