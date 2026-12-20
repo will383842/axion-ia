@@ -97,13 +97,11 @@ async function enLignes(articles: ReadonlyArray<ArticleBrut>): Promise<LignePubl
   const jobs =
     idsJobs.length === 0
       ? []
-      : await prisma.contentGenJob
-          .findMany({
-            where: { id: { in: idsJobs } },
-            select: { id: true, contentType: true, anchorVilleSlug: true },
-            take: idsJobs.length,
-          })
-          .catch(() => []);
+      : await prisma.contentGenJob.findMany({
+          where: { id: { in: idsJobs } },
+          select: { id: true, contentType: true, anchorVilleSlug: true },
+          take: idsJobs.length,
+        });
   const parId = new Map(jobs.map((j) => [j.id, j]));
   const lignes: LignePubliee[] = [];
   for (const a of articles) {
@@ -195,7 +193,8 @@ export async function lirePublies(
       indisponible: false,
       limite: articles.length >= FENETRE_FILTRE,
     };
-  } catch {
+  } catch (erreur) {
+    console.error("[publies] lecture indisponible", erreur);
     return INDISPONIBLE(1);
   }
 }
