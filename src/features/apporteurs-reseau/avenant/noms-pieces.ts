@@ -36,3 +36,16 @@ export const PIECE_AVENANT_PAR_NOM: Readonly<Record<string, PieceAvenant>> = {
 };
 
 export type PieceAvenant = "avenant" | "contrat" | "preuve";
+
+/**
+ * Clé déterministe du PDF du contrat accepté (l'empreinte est dans le nom). Avenant n° 2 : `contrat-2.11-…`, jamais
+ * la clé du contrat 2.8 du n° 1 (aucune pièce du n° 1 écrasée). Sans version, ou toute autre : la clé 2.8 d'avant.
+ */
+export function cleContratAvenant(
+  apporteurId: string,
+  texteContratSha256: string,
+  versionCible?: string,
+): string {
+  const v = versionCible === "2.11" ? "2.11" : "2.8";
+  return `apporteurs/${apporteurId}/contrat-${v}-${texteContratSha256.slice(0, 16)}.pdf`;
+}

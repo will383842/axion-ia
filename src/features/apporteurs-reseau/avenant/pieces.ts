@@ -30,13 +30,14 @@ import {
   NOM_AVENANT_JOINT,
   NOM_CONTRAT_2_8_JOINT,
   NOM_PREUVE_JOINTE,
+  cleContratAvenant,
   nomsDesPieces,
 } from "./noms-pieces";
 import type { PreuveAvenant } from "./acceptation-regles";
 
 const PDF = "application/pdf";
 
-export { NOM_AVENANT_JOINT, NOM_CONTRAT_2_8_JOINT, NOM_PREUVE_JOINTE };
+export { NOM_AVENANT_JOINT, NOM_CONTRAT_2_8_JOINT, NOM_PREUVE_JOINTE, cleContratAvenant };
 
 export interface LigneAvenantPourPieces {
   id: string;
@@ -116,19 +117,6 @@ class ContratAccepteIntrouvable extends Error {
   constructor() {
     super("contrat 2.8 accepté absent et texte déployé différent");
   }
-}
-
-/**
- * Clé déterministe du PDF du contrat accepté (l'empreinte est dans le nom). Avenant n° 2 : `contrat-2.11-…`, jamais
- * la clé du contrat 2.8 du n° 1 (aucune pièce du n° 1 écrasée). Sans version, ou toute autre : la clé 2.8 d'avant.
- */
-export function cleContratAvenant(
-  apporteurId: string,
-  texteContratSha256: string,
-  versionCible?: string,
-): string {
-  const v = versionCible === CONTRAT_VERSION_2_11 ? CONTRAT_VERSION_2_11 : "2.8";
-  return `apporteurs/${apporteurId}/contrat-${v}-${texteContratSha256.slice(0, 16)}.pdf`;
 }
 
 /** Clé déterministe du certificat de preuve de l'acceptation. */
