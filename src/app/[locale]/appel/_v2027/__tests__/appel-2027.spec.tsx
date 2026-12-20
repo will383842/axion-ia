@@ -45,6 +45,7 @@ const JOURS: CalendlyAvailabilityDay[] = Array.from({ length: 6 }, (_, i) => ({
 }));
 
 const SUIVI = {} as Parameters<typeof parametresDeLaPorte>[2];
+// La feuille de la page est écrite dans le HTML (`<style>`) : ses sélecteurs ne sont pas du balisage.
 const corps = (porte: contenu.Porte, jours: CalendlyAvailabilityDay[] | null = JOURS) =>
   renderToStaticMarkup(
     <>
@@ -57,8 +58,9 @@ const corps = (porte: contenu.Porte, jours: CalendlyAvailabilityDay[] | null = J
       })}
     </>,
   );
+const sansFeuille = (html: string) => html.replace(/<style[\s\S]*?<\/style>/g, "");
 const texteDe = (html: string) =>
-  html
+  sansFeuille(html)
     .replace(/<script[\s\S]*?<\/script>/g, " ")
     .replace(/<[^>]+>/g, " ")
     .replace(/&#x27;|&#39;/g, "’")
@@ -122,7 +124,7 @@ describe("écran 1 : deux portes, mention, aiguillage, créneaux", () => {
     const html = corps("demande-diagnostic");
     expect(html).toContain('href="/fr/appel?depuis=accueil"');
     expect(html).toContain('href="/fr/appel/demande-diagnostic?depuis=accueil"');
-    expect(html.match(/aria-current="page"/g)).toHaveLength(2); // une porte + la fin du fil d'Ariane
+    expect(sansFeuille(html).match(/aria-current="page"/g)).toHaveLength(2); // une porte + la fin du fil d'Ariane
     expect(html).toMatch(
       /data-porte="demande-diagnostic"[^>]*aria-current="page"|aria-current="page"[^>]*data-porte="demande-diagnostic"/,
     );
