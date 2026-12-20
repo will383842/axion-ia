@@ -381,3 +381,30 @@
 .p27 .sw-fin .liens a,.p27 .sw-renvoi a,.p27 .sw-faq a{text-decoration:underline;text-underline-offset:3px}
 
 .p27 svg .ac { fill: var(--ac, var(--color-pep-safran)); stroke: none; }
+
+/* Pastilles du carrousel mobile (la maquette les pose en JavaScript) : marqueurs de défilement CSS, là où le navigateur les connaît. */
+@media (max-width: 699px) {
+  /* Navigateur sans marqueurs de défilement : règles ignorées, pas de pastilles. */
+  .p27 .sw-briques {
+    scroll-marker-group: after;
+  }
+  .p27 .sw-briques::scroll-marker-group {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding-bottom: var(--s-3);
+  }
+  .p27 .sw-briques > li::scroll-marker {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-terracotta-deep);
+    opacity: 0.3;
+  }
+  .p27 .sw-briques > li::scroll-marker:target-current {
+    opacity: 1;
+    width: 22px;
+    border-radius: 4px;
+  }
+}

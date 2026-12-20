@@ -294,6 +294,22 @@
   .p27 .k-faq details.d-ouv > summary::after {
     transform: rotate(45deg);
   }
+  /* Repli à l'ordinateur, sans script : le volet est montré tant qu'il n'est PAS « open » ; un clic sur le titre pose
+     `open` et le replie (sens inversé de celui du téléphone, où `open` déplie). */
+  .p27 details.d-ouv[open]::details-content {
+    content-visibility: hidden;
+    display: none;
+  }
+  .p27 details.d-ouv[open] > .k-plus::after {
+    content: "+";
+  }
+  .p27 .k-faq details.d-ouv[open] {
+    background: var(--color-paper);
+    border-color: var(--color-border);
+  }
+  .p27 .k-faq details.d-ouv[open] > summary::after {
+    transform: none;
+  }
 }
 
 /* Pastilles de défilement (la maquette les pose en JavaScript) : marqueurs de défilement CSS, là où le navigateur les connaît. */
