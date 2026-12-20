@@ -67,6 +67,25 @@ function absolutiser(url: string, origine: string): string {
   return url.startsWith("http") ? url : `${origine}${url.startsWith("/") ? "" : "/"}${url}`;
 }
 
+/** URL Unsplash qui fixe `w` et `h` : la même en 1200 de large, même rapport, rendue en `fit=crop`. */
+function cadreUrlUnsplash(url: string): { url: string; hauteur: number } | null {
+  try {
+    const u = new URL(url.trim());
+    const w = Number(u.searchParams.get("w"));
+    const h = Number(u.searchParams.get("h"));
+    if (!(w > 0) || !(h > 0)) return null;
+    const hauteur = Math.round((OG_IMAGE_LARGEUR * h) / w);
+    u.searchParams.set("w", String(OG_IMAGE_LARGEUR));
+    u.searchParams.set("h", String(hauteur));
+    u.searchParams.set("fit", "crop");
+    u.searchParams.delete("auto");
+    u.searchParams.set("fm", "jpg");
+    return { url: u.toString(), hauteur };
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Résout l'image de partage d'un article.
  *
@@ -111,11 +130,26 @@ export function resoudreImagePartageArticle(
     const l = sources.featuredImageWidth;
     const h = sources.featuredImageHeight;
     const mesuree = typeof l === "number" && typeof h === "number" && l > 0 && h > 0;
+    if (mesuree) {
+      return {
+        ogImage: absolutiser(urlUnsplashLargeur(sources.featuredImage, OG_IMAGE_LARGEUR), origine),
+        ogImageWidth: OG_IMAGE_LARGEUR,
+        ogImageHeight: Math.round((OG_IMAGE_LARGEUR * h) / l),
+      };
+    }
+    // Sans mesure, l'URL elle-même peut fixer `w` ET `h` : on la ré-émet en 1200 de large, même
+    // rapport, `fit=crop` (Unsplash rend alors exactement 1200 × hauteur) et on déclare ces dimensions.
+    const cadre = cadreUrlUnsplash(sources.featuredImage);
+    if (cadre) {
+      return {
+        ogImage: absolutiser(cadre.url, origine),
+        ogImageWidth: OG_IMAGE_LARGEUR,
+        ogImageHeight: cadre.hauteur,
+      };
+    }
+    // Ni mesure ni cadre dans l'URL : aucune dimension déclarée (jamais devinée).
     return {
       ogImage: absolutiser(urlUnsplashLargeur(sources.featuredImage, OG_IMAGE_LARGEUR), origine),
-      ...(mesuree
-        ? { ogImageWidth: OG_IMAGE_LARGEUR, ogImageHeight: Math.round((OG_IMAGE_LARGEUR * h) / l) }
-        : {}),
     };
   }
 

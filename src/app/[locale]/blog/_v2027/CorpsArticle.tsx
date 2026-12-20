@@ -101,6 +101,8 @@ export interface PropsArticle2027 {
 export function CorpsArticle2027(p: PropsArticle2027) {
   const jPub = jourIso(p.publieLe);
   const jMaj = jourIso(p.majLe);
+  // « Mis à jour » dès que la mise à jour est postérieure à la publication (à l'heure près, même jour).
+  const majPosterieure = !!p.majLe && (!p.publieLe || Date.parse(p.majLe) > Date.parse(p.publieLe));
   // Fil : Accueil, Blog, [rubrique], article : la rubrique n'est liée que si elle est rendable.
   const rubriqueLiee = p.fil.length > 3;
   const rubriqueNom = libelleRubrique(p.categorySlug, p.categorie || "Blog");
@@ -210,7 +212,7 @@ export function CorpsArticle2027(p: PropsArticle2027) {
                     Publié le <time dateTime={jPub}>{dateLongue(jPub)}</time>
                   </span>
                 ) : null}
-                {jMaj && jMaj !== jPub ? (
+                {jMaj && majPosterieure ? (
                   <span>
                     Mis à jour le <time dateTime={jMaj}>{dateLongue(jMaj)}</time>
                   </span>
@@ -231,6 +233,10 @@ export function CorpsArticle2027(p: PropsArticle2027) {
                       }
                       alt={photoRetenue.alt}
                       {...(dimensionsPhoto ?? { fill: true })}
+                      // Cadre 16/9 réservé quelle que soit la photo : recadrage `cover`, aucun CLS.
+                      {...(dimensionsPhoto
+                        ? { style: { aspectRatio: "16 / 9", objectFit: "cover" as const } }
+                        : {})}
                       priority
                       unoptimized={photoUnsplash}
                       sizes="(max-width: 1100px) 100vw, 1100px"

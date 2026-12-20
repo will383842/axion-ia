@@ -69,6 +69,22 @@ describe("image de partage d'un article", () => {
     expect(fragment.ogImageHeight).toBe(900);
   });
 
+  it("sans mesure, une URL Unsplash qui fixe w et h donne 1200 × hauteur au même rapport", () => {
+    const fragment = resoudreImagePartageArticle(
+      {
+        featuredImage: "https://images.unsplash.com/photo-123?w=1080&h=720&fit=crop&auto=format",
+        photographerName: "Ada Martin",
+        photographerUrl: "https://unsplash.com/@ada",
+      },
+      ORIGINE,
+    );
+    expect(fragment.ogImageWidth).toBe(1200);
+    expect(fragment.ogImageHeight).toBe(800);
+    expect(fragment.ogImage).toContain("w=1200");
+    expect(fragment.ogImage).toContain("h=800");
+    expect(fragment.ogImage).toContain("fit=crop");
+  });
+
   it("photo Unsplash sans crédit complet ou image tierce : illustration de rubrique", () => {
     const sansCredit = resoudreImagePartageArticle(
       {
