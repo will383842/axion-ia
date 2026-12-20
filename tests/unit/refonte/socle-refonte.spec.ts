@@ -84,8 +84,16 @@ describe("route d'aperçu de la refonte", () => {
 });
 
 describe("interrupteur", () => {
-  it("REFONTE : seuls header, footer, accueil, tarifs et journee-ia sont allumés (groupe 1)", () => {
-    const allumes = ["accueil", "tarifs", "journee-ia"];
+  it("REFONTE : seuls header, footer, accueil, tarifs, journee-ia, audit, prix-audit-ia, formations et formation-fiche sont allumés", () => {
+    const allumes = [
+      "accueil",
+      "tarifs",
+      "journee-ia",
+      "audit",
+      "prix-audit-ia",
+      "formations",
+      "formation-fiche",
+    ];
     expect(REFONTE.header).toBe("nouvelle");
     expect(REFONTE.footer).toBe("nouvelle");
     expect(Object.keys(REFONTE.pages)).toHaveLength(65);

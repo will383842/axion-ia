@@ -155,11 +155,3 @@ body:has(.p27[data-page="journee-ia"]) .pd-appel {
   color: var(--color-fg);
   padding: 8px;
 }
-
-/* Carte de France (style apporteurs) : grande, centrée, pleine largeur de la section. */
-.p27 .jia-carte {
-  max-width: none;
-}
-.p27 .jia-vient {
-  grid-template-columns: minmax(0, 1fr);
-}

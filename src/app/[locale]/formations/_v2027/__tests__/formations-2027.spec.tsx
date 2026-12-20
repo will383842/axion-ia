@@ -35,10 +35,10 @@ const texte = (html: string) =>
 const sansPrixCalcule = (liste: string[]) => liste.filter((x) => !x.includes("1 490"));
 const hrefs = (html: string) => [...html.matchAll(/href="(\/fr[^"#?]*)/g)].map((m) => m[1] ?? "");
 
-describe("interrupteur : la famille reste éteinte", () => {
-  it("formations et formation-fiche valent « ancienne »", () => {
-    expect(REFONTE.pages.formations).toBe("ancienne");
-    expect(REFONTE.pages["formation-fiche"]).toBe("ancienne");
+describe("interrupteur : la famille est allumée", () => {
+  it("formations et formation-fiche valent « nouvelle »", () => {
+    expect(REFONTE.pages.formations).toBe("nouvelle");
+    expect(REFONTE.pages["formation-fiche"]).toBe("nouvelle");
   });
 
   it("les deux page.tsx n'importent _v2027 que dynamiquement", () => {
