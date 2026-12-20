@@ -41,7 +41,10 @@ export default async function PagePublies({
 
   return (
     <Cadre adminPrefix={adminPrefix} actif="publies">
-      <h1>Publiés</h1>
+      <h1>
+        Ce qui est <em>publié</em>
+      </h1>
+      <p className="cc-date">Les articles en ligne et ce qu&apos;ils rapportent en visites.</p>
 
       {d.indisponible ? (
         <p role="alert" className="cc-info">
@@ -50,24 +53,39 @@ export default async function PagePublies({
       ) : null}
 
       {d.indisponible ? null : (
-        <section aria-label="Chiffres" className="cc-tuiles">
-          <div className="cc-tuile cc-t3">
-            <span className="cc-n">{NOMBRE.format(d.enLigne)}</span>
-            <span className="cc-l">Articles en ligne</span>
-            <span className="cc-a">dont {NOMBRE.format(d.cetteSemaine)} cette semaine</span>
+        <section aria-label="Chiffres" className="cc-chiffres">
+          <div className="cc-encart cc-safran">
+            <span className="cc-gros">{NOMBRE.format(d.enLigne)}</span>
+            <span>
+              <b>articles en ligne</b>
+              <br />
+              dont {NOMBRE.format(d.cetteSemaine)} cette semaine
+            </span>
           </div>
-          <div className="cc-tuile cc-t2">
-            <span className="cc-n">{NOMBRE.format(d.vues)}</span>
-            <span className="cc-l">Vues</span>
+          <div className="cc-encart cc-lime">
+            <span className="cc-gros">{NOMBRE.format(d.vues)}</span>
+            <span>
+              <b>visites en tout</b>
+              <br />
+              le détail du mois : bientôt
+            </span>
+          </div>
+          <div className="cc-encart cc-framb">
+            <span className="cc-gros">bientôt</span>
+            <span>
+              <b>demandes de contact</b>
+              <br />
+              venues d&apos;un article
+            </span>
           </div>
         </section>
       )}
 
-      <nav aria-label="Filtrer par type" className="cc-pub-filtres">
+      <nav aria-label="Filtrer par type" className="cc-filtres">
         {FILTRES_PUBLIES.map((f) => (
           <a
             key={f}
-            className="cc-btn cc-btn-s cc-sm"
+            className="cc-filtre"
             href={lienConsole(adminPrefix, "publies", q(f))}
             aria-current={f === filtre ? "page" : undefined}
           >

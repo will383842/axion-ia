@@ -117,7 +117,8 @@ describe("Liste", () => {
     const html = rendu(true);
     expect(html.match(/<li /g)).toHaveLength(3);
     expect(html).toContain('href="/fr/px/contenus/article/j-job1"');
-    expect(html).toContain("Note 90/100");
+    expect(html).toContain("90<span");
+    expect(html).not.toContain("Note 90/100");
     expect(html).toContain("Camp 1");
   });
 
