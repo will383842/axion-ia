@@ -75,10 +75,16 @@ export const CLES_EQUIPE = {
   suiviDemandePage: "equipe.suivi_demande_page",
   /** Demandes de clients : offre de priorité (« Je prends cette demande » avant une heure limite). Éteint par défaut. */
   gardeDemandes: "equipe.garde_demandes",
+  /** Demandes de clients : réception sous le régime « appel » (offre, appel réel). Éteint par défaut. */
+  appelReception: "equipe.appel_reception",
+  /** Avenant « option d'appel » (`option-appel-v1`) : proposition et acceptation en ligne. Éteint par défaut. */
+  avenantAppel: "equipe.avenant_appel",
   /** « Ma page » : droit d'accès du collaborateur sur les demandes de contact (liste, export, demande d'effacement = mise à l'écart). Éteint par défaut. */
   accesDemandesContact: "equipe.acces_demandes_contact",
   /** Mention « Vient de rejoindre Axion-IA.com » (60 jours après la contresignature) sur les cartes et la page. Éteint par défaut. */
   nouvelArrivant: "equipe.nouvel_arrivant",
+  /** Console des demandes : écran « À appeler maintenant » (file des clients à appeler). Éteint par défaut. */
+  consoleAppels: "equipe.console_appels",
 } as const;
 
 export type CleEquipe = (typeof CLES_EQUIPE)[keyof typeof CLES_EQUIPE];
@@ -184,7 +190,7 @@ function dateIsoValide(v: unknown): Date | null {
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
-function lireValeur(value: unknown): { actif: boolean; depuis: Date | null } {
+export function lireValeur(value: unknown): { actif: boolean; depuis: Date | null } {
   if (value === null || typeof value !== "object" || Array.isArray(value)) {
     return { actif: false, depuis: null };
   }
@@ -381,6 +387,13 @@ export async function ecrireInterrupteurEquipe(
   viderCacheInterrupteursEquipe();
 }
 
+/**
+ * Dépendance annoncée par la commande des interrupteurs (et par le libellé de `equipe.appel_reception` à l'écran) : la réception « appel » n'est en service que si
+ * `equipe.garde_demandes` ET `equipe.appel_reception` sont allumés (`reception-en-service.ts`).
+ */
+export const PHRASE_DEPENDANCE_RECEPTION_APPEL =
+  "La réception « appel » ne fonctionne que si « equipe.garde_demandes » et « equipe.appel_reception » sont allumés ensemble : sans le premier, aucune offre ne naît.";
+
 export const LIBELLES_INTERRUPTEURS: Record<
   CleEquipe,
   { nom: string; allume: string; eteint: string }
@@ -423,8 +436,21 @@ export const LIBELLES_INTERRUPTEURS: Record<
   [CLES_EQUIPE.gardeDemandes]: {
     nom: "Demandes de clients : offre de priorité",
     allume:
-      "une demande reçue par la page d'une personne lui est proposée jusqu'à une heure limite ; elle peut la prendre en un clic, sinon l'offre devient caduque et Axion-IA.com s'en charge, selon la règle commune de l'article 3.5",
+      "une demande reçue par la page d'une personne lui est proposée jusqu'à une heure limite ; elle peut la prendre en un clic, sinon, une fois l'heure limite passée, Axion-IA.com s'en occupe",
     eteint: "aucune offre : comportement actuel, aucune heure limite posée",
+  },
+  [CLES_EQUIPE.appelReception]: {
+    nom: "Demandes de clients : réception sous le régime appel",
+    allume:
+      "une demande reçue par la page d'une personne ayant signé l'avenant appel est reçue sous ce régime : offre posée, ou demande rendue à Axion-IA.com si l'entreprise est déjà occupée ; ne vaut que si « Demandes de clients : offre de priorité » (equipe.garde_demandes) est aussi allumé, sinon aucune offre ne naît",
+    eteint: "aucune demande n'est reçue sous ce régime : comportement actuel, rien n'est écrit",
+  },
+  [CLES_EQUIPE.avenantAppel]: {
+    nom: "Avenant « option d'appel » : proposition et acceptation en ligne",
+    allume:
+      "la fiche de l'apporteur permet de lui proposer l'avenant de l'option d'appel ; il le lit et l'accepte depuis son espace ; l'avenant prend effet à l'envoi réussi de l'e-mail de confirmation",
+    eteint:
+      "aucune proposition ni acceptation de cet avenant : la fiche et l'espace restent comme avant ; un avenant déjà accepté reste lu tel quel",
   },
   [CLES_EQUIPE.accesDemandesContact]: {
     nom: "Ma page : accès du collaborateur à ses demandes de contact",
@@ -608,10 +634,16 @@ export const LIBELLES_INTERRUPTEURS: Record<
     eteint:
       "aucune tâche, aucun appel ; le bloc de console dit « Examen avant mise en ligne : éteint » ; « Valider et mettre en ligne » marche comme avant",
   },
-  [CLES_EQUIPE.fenetreRappel]: {
-    nom: "Fenêtre de 4 heures pour rappeler le client",
+  [CLES_EQUIPE.consoleAppels]: {
+    nom: "Console : écrans « À appeler maintenant » et « À relancer »",
     allume:
-      "la fenêtre de 4 heures ouvrées est posée à l'envoi de l'e-mail d'information du collaborateur ; la rubrique « Demandes reçues » montre le compte à rebours et le bouton « J'ai rappelé le client » ; à l'échéance Axion-IA.com reprend la main ; file et pastille de la console",
+      "la rubrique « Demandes reçues » montre la file des clients à appeler (délai promis, cause, bouton « Noter l'appel »), en deux sections : à appeler maintenant, chez un apporteur ; les gestes de l'équipe et l'examen d'un appel déclaré s'ouvrent avec le même interrupteur ; l'écran « À relancer » apparaît aussi, en lecture seule, sans aucun envoi",
+    eteint: "la rubrique « Demandes reçues » garde l'écran actuel, sans aucune requête de plus",
+  },
+  [CLES_EQUIPE.fenetreRappel]: {
+    nom: "Ancien régime : fenêtre de rappel (remplacé par l'offre de priorité)",
+    allume:
+      "la fenêtre de l'ancien régime est posée à l'envoi de l'e-mail d'information du collaborateur ; la rubrique « Demandes reçues » montre le compte à rebours et le bouton « J'ai rappelé le client » ; à l'échéance Axion-IA.com reprend la main ; file et pastille de la console",
     eteint:
       "aucune fenêtre posée, aucune phrase ajoutée à l'e-mail d'information du collaborateur, ni bouton, ni passage de reprise ; la pastille et les textes client restent ceux d'avant",
   },

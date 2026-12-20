@@ -135,7 +135,7 @@ describe("S08 : fidèle à la maquette validée par Will (S08-dirigeants)", () =
       "Conférence",
     ]);
     expect(f.cartes[0]?.texte).toBe(
-      "Une journée, parfois deux, rien que pour vous. Vous repartez avec une note de cadrage écrite sous 7 jours.",
+      "Une journée, parfois deux, rien que pour vous. Vous repartez avec une note de cadrage écrite.",
     );
     expect(MAQUETTE_DIRIGEANTS.titreTuiles).toEqual({
       avant: "Quatre façons de ",
@@ -147,7 +147,7 @@ describe("S08 : fidèle à la maquette validée par Will (S08-dirigeants)", () =
       "Préparation sur votre poste",
       "Diagnostic IA gratuit de 45 min",
       "Journée de 7 à 8 h",
-      "Livrable écrit sous 7 jours",
+      "Livrable écrit",
     ]);
     expect(MAQUETTE_DIRIGEANTS.pastilles).toEqual([
       "Sur site, à distance ou mixte",

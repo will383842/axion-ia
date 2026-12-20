@@ -106,6 +106,21 @@ describe("content-keyword-sync-worker — Sub-agent D Sprint S+5 P2-10", () => {
     capturedProcessor.current = null;
   });
 
+  it("la lecture des articles passe un select sans champ de corps volumineux", async () => {
+    articleFindManyMock.mockResolvedValue([]);
+    await loadAndRun();
+    expect(articleFindManyMock).toHaveBeenCalled();
+    for (const [args] of articleFindManyMock.mock.calls as Array<
+      [{ select?: Record<string, unknown> }]
+    >) {
+      const select = args.select;
+      expect(select, "findMany sans select : toutes les colonnes seraient lues").toBeDefined();
+      expect(Object.keys(select!).sort()).toEqual(["id", "isNews", "translations"]);
+      const traductions = select!["translations"] as { select?: Record<string, unknown> };
+      expect(Object.keys(traductions.select ?? { tout: true })).toEqual(["slug"]);
+    }
+  });
+
   it("happy path : upsert keywords GSC avec positionDelta calculé vs existing", async () => {
     const article = makeArticle({
       id: "art-impl-001",

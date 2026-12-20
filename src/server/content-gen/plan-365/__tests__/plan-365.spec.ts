@@ -431,6 +431,12 @@ describe("preControleSujet", () => {
       }),
     ).toBeNull();
   });
+  it("un slug déjà pris écarte, publié ou en file, sans ajouter de suffixe", () => {
+    const s = sujet(1, "2026-12-01", { motCle: "automatiser les notes de frais" });
+    const autre = { titre: "Sans rapport aucun", slug: "automatiser-notes-frais" };
+    expect(preControleSujet(s, [autre], opts)?.code).toBe("doublon_publie");
+    expect(preControleSujet(s, [], { ...opts, enFile: [autre] })?.code).toBe("doublon_en_file");
+  });
   it("un sujet sain passe", () => {
     expect(
       preControleSujet(sujet(1, "2026-12-01"), [{ titre: "Rien à voir", slug: "rien" }], opts),
@@ -447,6 +453,8 @@ describe("chargeUtilePlan365", () => {
     expect(c.inputPayload.primaryKeyword).toBe(s.question);
     expect(c.inputPayload.allowKeywordIntent).toBe(false);
     expect(c.inputPayload.plan365.id).toBe("C007");
+    expect(c.inputPayload.plan365.typeDuTitre).toBe(1);
+    expect(c.inputPayload.plan365.modele).toBe("guide");
     expect(c.targetSearchIntent).toBe("commercial_investigation");
     expect(chargeUtilePlan365(sujet(1, "2026-12-01")).targetSearchIntent).toBe("informational");
     expect(

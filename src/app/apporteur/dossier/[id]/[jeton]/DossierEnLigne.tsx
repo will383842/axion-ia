@@ -21,6 +21,7 @@ import {
   STATUTS_JURIDIQUES,
   ibanValide,
   sirenValide,
+  texteAcceptation,
   type TypePiece,
 } from "@/features/apporteurs-reseau/regles-dossier";
 import {
@@ -144,7 +145,13 @@ export function DossierEnLigne({
   empreinteLue,
   urlPdf,
   departementsPageProvisoire,
+  versionContrat,
 }: {
+  /**
+   * Version du contrat affiché, seulement quand ce n'est pas la version en service (contrat 2.11) : les libellés
+   * des cases sont alors ceux que ce texte annonce. Absente : les libellés d'avant.
+   */
+  versionContrat?: string;
   /** Liste des départements proposés pour la case facultative « page sur le site » ; absente = case non proposée. */
   departementsPageProvisoire?: ReadonlyArray<{ code: string; nom: string }>;
   dossier: DossierPublic;
@@ -358,6 +365,10 @@ export function DossierEnLigne({
     casesCompletes(declarations, acceptations) &&
     choixPageProvisoireComplet(pageProvisoire) &&
     nomTapeCorrespond(signataire, dossier.prenom, dossier.nom);
+
+  // Libellé d'une case : celui du texte affiché (contrat 2.11) ; sans version passée, celui d'avant.
+  const libelleCase = (c: { cle: string; texte: string }, acceptation: boolean): string =>
+    versionContrat && acceptation ? (texteAcceptation(c.cle, versionContrat) ?? c.texte) : c.texte;
 
   function signer() {
     setErreur(null);
@@ -897,7 +908,7 @@ export function DossierEnLigne({
                 <span className="block text-[18px] font-bold">{titre}</span>
                 <ul className="text-fg-soft mt-1 grid gap-1">
                   {liste.map((c) => (
-                    <li key={c.cle}>· {c.texte}</li>
+                    <li key={c.cle}>· {libelleCase(c, liste === ACCEPTATIONS)}</li>
                   ))}
                 </ul>
               </span>

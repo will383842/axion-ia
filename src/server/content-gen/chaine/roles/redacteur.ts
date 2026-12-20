@@ -41,6 +41,7 @@ import {
 } from "./structure-hn";
 import type { StructureBrief } from "./strateg-brief";
 import { avecConsignes, type ConsignesRedaction } from "./consignes-editoriales";
+import { blocsExemplesRecents, type ExemplesRecents } from "./exemples-recents";
 
 export interface EntreeRedaction {
   readonly brief: Brief;
@@ -49,6 +50,8 @@ export interface EntreeRedaction {
   readonly maintenant: Date;
   /** Consignes éditoriales (LOT 2) ; absent = prompt inchangé. */
   readonly consignes?: ConsignesRedaction;
+  /** Exemples récents du secteur (LOT 7), en DONNÉES ; absent = prompt inchangé. */
+  readonly exemples?: ExemplesRecents;
 }
 
 export interface ArticleRedige {
@@ -354,6 +357,15 @@ export function analyserArticle(e: EntreeRedaction, a: ArticleRedige): Correctio
   sections.forEach((s, i) => controlerForme(s, sansBalises(s), i));
   for (const f of a.faq)
     controlerForme(`${f.question} ${f.answer}`, `${f.question} ${f.answer}`, "faq");
+  // Un seul appel à l'action pour tout le contenu : les sections ne le voient pas une à une.
+  const toutLeCorps = [a.directAnswer, avant, ...sections, ...a.faq.map((f) => f.answer)].join(" ");
+  if (verifierReglesMarque(toutLeCorps).includes("cta_multiple")) {
+    pb.push({
+      section: "global",
+      probleme: "regle_de_marque",
+      attendu: "Retirer : cta_multiple (un seul appel à l'action dans tout le contenu)",
+    });
+  }
 
   // Longueur.
   const total =
@@ -409,6 +421,7 @@ function userRedaction(e: EntreeRedaction): string {
     encadrerDonnees("plan", plan),
     encadrerDonnees("dossier-de-preuves", faits || "(aucun fait)"),
     encadrerDonnees("questions-faq", faq || "(aucune : FAQ vide)"),
+    ...blocsExemplesRecents(e.exemples),
     `Fourchette de longueur : ${min} à ${max} mots. Date du jour : ${e.maintenant.toISOString().slice(0, 10)}.`,
   ].join("\n\n");
 }

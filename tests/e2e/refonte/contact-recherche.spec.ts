@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-import { activerApercu, axeSansErreur, eteindreApercu, liensDuMain } from "./outils";
+import { activerApercu, axeSansErreur, eteindreApercu, verifierLiensDuMain } from "./outils";
 
 /**
  * Nous écrire, Confirmation, Recherche v2027 : aperçu admin (cookie d'aperçu, projet `chromium` seulement : cookie `Secure`).
@@ -36,7 +36,8 @@ test.describe("v2027 contact, confirmation, recherche : aperçu éteint", () => 
       const html = await page.content();
       expect(html).not.toContain('data-refonte="2027"');
       expect(html).not.toContain(FEUILLE);
-      expect(html).not.toContain("/refonte/socle-2027.css");
+      // Une balise `preload` peut apparaître après hydratation (préchargement des liens vers les pages allumées) : seule une feuille APPLIQUÉE compte.
+      expect(html).not.toMatch(/<link[^>]*rel="stylesheet"[^>]*socle-2027\.css/);
     });
   }
 });
@@ -107,10 +108,7 @@ test.describe("v2027 contact, confirmation, recherche : aperçu allumé", () => 
 
         await axeSansErreur(page);
         if (t.nom === "390") {
-          for (const h of await liensDuMain(page)) {
-            const rep = await page.request.get(h, { maxRedirects: 5 });
-            expect(rep.status(), h).toBeLessThan(400);
-          }
+          await verifierLiensDuMain(page);
         }
         expect(erreurs).toEqual([]);
       });

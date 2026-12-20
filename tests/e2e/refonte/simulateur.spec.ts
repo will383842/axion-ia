@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { test, expect, type Page } from "@playwright/test";
 
-import { activerApercu, axeSansErreur, eteindreApercu, liensDuMain } from "./outils";
+import { activerApercu, axeSansErreur, eteindreApercu, verifierLiensDuMain } from "./outils";
 
 // CI : chaque page vérifie axe et tous les liens de <main> ; 30 s ne suffisent pas sur un runner chargé (audit du 17/12).
 test.describe.configure({ timeout: 90_000 });
@@ -46,7 +46,8 @@ test.describe("Simulateur de gains v2027, aperçu éteint", () => {
     const html = await page.content();
     expect(html).not.toContain('data-refonte="2027"');
     expect(html).not.toContain(FEUILLE);
-    expect(html).not.toContain("/refonte/socle-2027.css");
+    // Une balise `preload` peut apparaître après hydratation (préchargement des liens vers les pages allumées) : seule une feuille APPLIQUÉE compte.
+    expect(html).not.toMatch(/<link[^>]*rel="stylesheet"[^>]*socle-2027\.css/);
   });
 });
 
@@ -137,18 +138,12 @@ test.describe("Simulateur de gains v2027, aperçu allumé", () => {
       if (t.nom === "390") {
         // Le maillage par secteur et par ville (une soixantaine de pages dynamiques) est échantillonné : 2 par famille.
         const vus: Record<string, number> = {};
-        const aVerifier = (await liensDuMain(page)).filter((h) => {
+        await verifierLiensDuMain(page, (h) => {
           const famille = /^\/fr\/(secteurs|formations\/par-ville)\//.exec(h)?.[1];
           if (!famille) return true;
           vus[famille] = (vus[famille] ?? 0) + 1;
           return vus[famille] <= 2;
         });
-        const reponses = await Promise.all(
-          aVerifier.map(
-            async (h) => [h, (await page.request.get(h, { maxRedirects: 5 })).status()] as const,
-          ),
-        );
-        for (const [h, statut] of reponses) expect(statut, h).toBeLessThan(400);
       }
       expect(erreurs).toEqual([]);
     });

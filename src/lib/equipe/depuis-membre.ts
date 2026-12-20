@@ -246,7 +246,7 @@ export interface OptionsFiche {
   textes?: Readonly<Record<string, string>>;
   /** Contresignature du contrat par Axion-IA.com (`ApporteurReseau.signeParSocieteAt`) ; absente = aucune mention. */
   arriveeLe?: Date;
-  /** Promesse des 4 heures permise (`promesseQuatreHeures`) ; absente = rien promis dans la FAQ. */
+  /** Information de la personne promise (`promesseInformation`) ; absente = rien promis dans la FAQ. */
   promesse?: boolean;
 }
 
@@ -397,8 +397,7 @@ export function faqV2(
   faq.push({
     id: "faq-joindre",
     question: `Comment joindre ${prenom} ?`,
-    answer:
-      "Écrivez à Axion-IA.com depuis cette page ou réservez un appel avec Axion-IA.com. Axion-IA.com vous répond et organise la suite.",
+    answer: `Écrivez à ${prenom} depuis cette page : votre message arrive aussi chez Axion-IA.com, qui vous répond.`,
     origine: "commun",
   });
   return faq;
@@ -637,9 +636,7 @@ export function ficheDepuisMembre(m: MembrePublic, options: OptionsFiche = {}): 
     appelFinal: {
       titre: "Parlons de votre projet",
       texte:
-        modele.actions.length > 0 && !modele.actions.some((a) => a.href === "/appel")
-          ? "Décrivez votre besoin : l'équipe Axion-IA.com vous répond et organise la suite avec vous."
-          : `Réservez un appel pour voir ensemble ce que l'IA peut faire concrètement dans votre entreprise.`,
+        "Décrivez votre besoin : l'équipe Axion-IA.com vous répond et organise la suite avec vous.",
       bouton: "Réserver un appel",
       boutonSecondaire: "Nous écrire",
       ...(modele.actions.length > 0 ? { actions: modele.actions } : {}),

@@ -3,7 +3,6 @@
  *
  * Source : maquette `33-methodo-transparence/maquette-methodologie.html` + `FICHE-SEO.md` (dépôt des plans).
  * Ce fichier ne lit PAS l'ancien `../page.tsx`. Les faits sont LUS dans le code, jamais retapés :
- *   · délai du rapport     → `DELAI_RAPPORT_JOURS_OUVRES` (`journee-ia-commun.ts`) ;
  *   · règle de remboursement → `SEUIL_REMBOURSEMENT_EUR` (seuil) ; l'article des CGV est cité par son numéro ;
  *   · Bras droit IA        → `BRAS_DROIT_IA.ligne` (rien d'autre : aucune fonction) ;
  *   · premier échange      → `PREMIER_CONTACT` (via `BoutonAppel`), jamais une durée.
@@ -11,11 +10,7 @@
  * Retirés de l'ancienne page (INVENTAIRE § 3) : délais chiffrés de mise en place, « audit en 5 jours », « ROI », durée et
  * coût du HowTo, « intervenant senior », renvoi vers les cas concrets (éteints), photos de banque.
  */
-import {
-  DELAI_RAPPORT_JOURS_OUVRES,
-  REGLE_REMBOURSEMENT,
-  SEUIL_REMBOURSEMENT_EUR,
-} from "@/content/journee-ia-commun";
+import { REGLE_REMBOURSEMENT, SEUIL_REMBOURSEMENT_EUR } from "@/content/journee-ia-commun";
 import { BRAS_DROIT_IA } from "@/content/bras-droit-ia";
 import { formatAmount } from "@/content/pricing";
 import type { QuestionFaq } from "@/components/pages-2027/socle/Faq";
@@ -67,7 +62,7 @@ export const TEMPS = [
   {
     nom: "Le rapport chiffré",
     appui: "Vos gains, tâche par tâche, en heures et en euros.",
-    detail: `Sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés : les gains sur 12 mois, les tâches classées et un plan d’action sur 90 jours.`,
+    detail: `Les gains sur 12 mois, les tâches classées et un plan d’action sur 90 jours.`,
     livre: "Plan sur 90 jours",
     lien: { href: "/fr/journee-ia", libelle: "Voir le contenu du rapport" },
   },

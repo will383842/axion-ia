@@ -9,12 +9,13 @@ const h = vi.hoisted(() => ({
   maj: vi.fn(),
   evenement: vi.fn(),
   reprendre: vi.fn(),
+  regime: vi.fn(),
 }));
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     apporteurReseau: { findUnique: h.apporteur },
-    teamMemberDemande: { updateMany: h.maj },
+    teamMemberDemande: { updateMany: h.maj, findUnique: h.regime },
     teamMemberEvent: { create: h.evenement },
   },
 }));
@@ -58,6 +59,7 @@ beforeEach(() => {
   h.apporteur.mockResolvedValue({ prenom: "Marie", email: "marie@example.invalid" });
   h.maj.mockResolvedValue({ count: 1 });
   h.evenement.mockResolvedValue({});
+  h.regime.mockResolvedValue({ regime: null });
 });
 
 describe("informerCollaborateur : régime garde (L3)", () => {
@@ -76,6 +78,9 @@ describe("informerCollaborateur : régime garde (L3)", () => {
       expect(p).not.toHaveProperty(k);
     }
     expect(p.rappelSouhaite).toBe(donnees.rappelSouhaite);
+    // Minimisation : le SIRET n'a aucune finalité sous le régime, il ne part pas dans la charge du job.
+    expect(p).not.toHaveProperty("siret");
+    expect(JSON.stringify(p)).not.toContain(demande.siret!);
     expect(JSON.stringify(p)).not.toContain("paul@example.invalid");
     expect(JSON.stringify(p)).not.toContain("0600000000");
     expect(JSON.stringify(p)).not.toContain("Paul Martin");
@@ -84,11 +89,20 @@ describe("informerCollaborateur : régime garde (L3)", () => {
     expect(h.reprendre).not.toHaveBeenCalled();
   });
 
+  it("régime de la ligne illisible : l'appelant reçoit l'erreur, aucun e-mail ne part, aucune écriture, pas de repli sur l'ancien parcours", async () => {
+    h.regime.mockRejectedValue(new Error("base muette"));
+    await expect(informerCollaborateur(demande, donnees, NOW)).rejects.toThrow(/base muette/);
+    expect(h.envoyer).not.toHaveBeenCalled();
+    expect(h.maj).not.toHaveBeenCalled();
+  });
+
   it("hors régime : parcours habituel, rien ne change", async () => {
     await informerCollaborateur(demande, donnees, NOW, { statut: "hors_regime" });
     const p = h.envoyer.mock.calls[0]![0].payload as Record<string, unknown>;
     expect(p.gardeJusqu).toBeUndefined();
-    expect(p.contactEmail).toBe("paul@example.invalid");
+    expect(p.entreprise).toBe(donnees.entreprise);
+    for (const k of ["contactNom", "contactEmail", "contactTelephone", "message", "siret", "ville"])
+      expect(p).not.toHaveProperty(k);
     expect(p.fenetreRappelFin).toBe("aujourd'hui à 14 h 00");
   });
 });
@@ -183,17 +197,19 @@ describe("informerCollaborateur : tous les statuts du régime (correction 1)", (
     expect(h.reprendre).not.toHaveBeenCalled();
   });
 
-  it("hors_regime : parcours habituel, coordonnées transmises comme avant", async () => {
+  it("hors_regime : parcours habituel, aucune coordonnée dans la charge (elles sont dans l'espace)", async () => {
     await informerCollaborateur(demande, donnees, NOW, { statut: "hors_regime" });
     const p = h.envoyer.mock.calls[0]![0].payload as Record<string, unknown>;
-    expect(p.contactEmail).toBe("paul@example.invalid");
+    expect(p).not.toHaveProperty("contactEmail");
+    expect(JSON.stringify(p)).not.toContain("paul@example.invalid");
     expect(p.repriseGarde).toBeUndefined();
   });
 
-  it("garde absente : parcours habituel, coordonnées transmises comme avant", async () => {
+  it("garde absente : parcours habituel, aucune coordonnée dans la charge", async () => {
     await informerCollaborateur(demande, donnees, NOW);
     const p = h.envoyer.mock.calls[0]![0].payload as Record<string, unknown>;
-    expect(p.contactEmail).toBe("paul@example.invalid");
+    expect(p).not.toHaveProperty("contactEmail");
+    expect(JSON.stringify(p)).not.toContain("paul@example.invalid");
   });
 
   // Verdict n° 2, B4 : deux motifs distincts portés par la charge, pour que le gabarit rende deux textes.

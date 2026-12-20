@@ -1,6 +1,10 @@
 // Contrat 2.8, art. 3.5 — « File d'attente » : les déclarations conservées en attente, par entreprise.
 // Deux rangs au plus, triés par date d'horodatage de la déclaration.
 
+import {
+  FournisseurConfirmation,
+  ZoneConfirmation,
+} from "@/components/admin/apporteurs/entreprises/ConfirmationReponse";
 import Link from "next/link";
 
 import { AdminCard, AdminPageHeader } from "@/components/admin/ui";
@@ -31,7 +35,7 @@ export default async function FileAttentePage({ params }: PageProps) {
     lirePrisesEnChargeEnCours(maintenant),
   ]);
   return (
-    <div className="flex flex-col gap-[var(--space-admin-5)]">
+    <FournisseurConfirmation onglet="page" className="flex flex-col gap-[var(--space-admin-5)]">
       <Link
         href={`/fr/${adminPrefix}/apporteurs/entreprises`}
         className="text-[length:var(--text-admin-sm)] font-medium text-[color:var(--color-admin-accent)] underline"
@@ -42,6 +46,7 @@ export default async function FileAttentePage({ params }: PageProps) {
         title="File d'attente (article 3.5)"
         description="Les déclarations conservées en attente, deux au plus par entreprise. Seul le premier rang reçoit un e-mail, puis dispose de quinze jours."
       />
+      <ZoneConfirmation />
       {estAdmin ? (
         <AdminCard as="section">
           <PriseEnChargeSociete />
@@ -108,6 +113,6 @@ export default async function FileAttentePage({ params }: PageProps) {
           </ul>
         </AdminCard>
       ))}
-    </div>
+    </FournisseurConfirmation>
   );
 }

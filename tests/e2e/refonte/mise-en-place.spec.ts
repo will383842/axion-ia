@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { activerApercu, axeSansErreur, eteindreApercu, liensDuMain } from "./outils";
+import { activerApercu, axeSansErreur, eteindreApercu, verifierLiensDuMain } from "./outils";
 
 // CI : chaque page vérifie axe et tous les liens de <main> ; 30 s ne suffisent pas sur un runner chargé (audit du 17/12).
 test.describe.configure({ timeout: 90_000 });
@@ -76,10 +76,7 @@ test.describe("aperçu allumé", () => {
         /noindex/,
       );
       await axeSansErreur(page);
-      for (const href of await liensDuMain(page)) {
-        const rep = await page.request.get(href, { maxRedirects: 5 });
-        expect(rep.status(), href).toBeLessThan(400);
-      }
+      await verifierLiensDuMain(page);
       expect(erreurs).toEqual([]);
     });
 
@@ -129,6 +126,7 @@ test("aperçu éteint : aucune trace de la v2027 sur les pages publiques", async
     const html = await page.content();
     expect(html).not.toContain('data-refonte="2027"');
     expect(html).not.toContain("/refonte/pages/mise-en-place.css");
-    expect(html).not.toContain("/refonte/socle-2027.css");
+    // Une balise `preload` peut apparaître après hydratation (préchargement des liens vers les pages allumées) : seule une feuille APPLIQUÉE compte.
+    expect(html).not.toMatch(/<link[^>]*rel="stylesheet"[^>]*socle-2027\.css/);
   }
 });

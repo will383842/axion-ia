@@ -4,6 +4,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // Décisions de Will (26/11) : changement possible (ex. sortie de la franchise), régime FIGÉ sur chaque
 // pièce, commission toujours 500 € HT, jamais TTC ; aucune option « débits ».
 
+// Ces tests simulent la base : les tables de l'examen d'appel n'y existent pas. « Aucun examen » = comportement d'avant.
+vi.mock("../examen-commission", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  examenDisponible: async () => false,
+}));
 vi.mock("@/lib/prisma", async () => ({ prisma: (await import("./simulateur-tva")).prisma }));
 vi.mock("../annuaire", () => ({
   lireEntrepriseParSiren: vi.fn(async (siren: string) => ({

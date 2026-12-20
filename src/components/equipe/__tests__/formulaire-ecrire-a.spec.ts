@@ -97,7 +97,7 @@ describe.each([
       "si vous indiquez le numéro SIRET d'une entreprise qui ne travaille pas encore avec Axion-IA.com",
     );
     expect(etapesApres("Camille", accord, true)[1]).toContain(
-      "dispose de 4 heures ouvrées pour vous répondre, " +
+      "vous recontacte rapidement, " +
         "si vous indiquez le numéro SIRET d'une entreprise qui ne travaille pas encore avec Axion-IA.com",
     );
     expect(mentionTransmission("Camille")).toContain("coordonnées à Camille");

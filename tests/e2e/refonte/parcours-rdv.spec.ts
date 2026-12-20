@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 
-import { activerApercu, axeSansErreur, eteindreApercu, liensDuMain } from "./outils";
+import { activerApercu, axeSansErreur, eteindreApercu, verifierLiensDuMain } from "./outils";
 
 /**
  * Parcours de rendez-vous v2027 (écran 1 et porte 2) : aperçu admin (cookie d'aperçu, projet `chromium` seulement :
@@ -68,7 +68,8 @@ test.describe("Parcours de rendez-vous v2027, aperçu éteint", () => {
     const html = await page.content();
     expect(html).not.toContain('data-refonte="2027"');
     expect(html).not.toContain("/refonte/pages/appel.css");
-    expect(html).not.toContain("/refonte/socle-2027.css");
+    // Une balise `preload` peut apparaître après hydratation (préchargement des liens vers les pages allumées) : seule une feuille APPLIQUÉE compte.
+    expect(html).not.toMatch(/<link[^>]*rel="stylesheet"[^>]*socle-2027\.css/);
   });
 
   test("/fr/appel/demande-diagnostic : 404 tant que la nouvelle version n'est pas rendue", async ({
@@ -124,10 +125,8 @@ test.describe("Parcours de rendez-vous v2027, aperçu allumé", () => {
 
         if (l === 390 || l === 1440) {
           await axeSansErreur(page);
-          for (const href of await liensDuMain(page)) {
-            const rep = await page.request.get(href, { maxRedirects: 5 });
-            expect(rep.status(), href).toBeLessThan(400);
-          }
+          // Les liens ne dépendent pas de la largeur : contrôle une seule fois (390).
+          if (l === 390) await verifierLiensDuMain(page);
         }
         expect(erreurs).toEqual([]);
       });

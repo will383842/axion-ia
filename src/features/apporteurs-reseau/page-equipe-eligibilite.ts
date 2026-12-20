@@ -21,7 +21,7 @@ const tableAbsente = (e: unknown): boolean =>
  * ⚠️ TENIR SYNCHRONE avec `retraitDe` (retrait.ts) : copie volontaire, ces modules tirent la file d'envoi,
  * interdite sur le trajet du worker. Toute évolution de la règle doit être reportée ici (et inversement).
  * Même lecture que `retraitDe` : un retrait non remis. Table absente : aucun retrait. */
-async function aUnRetrait(apporteurId: string): Promise<boolean> {
+export async function aUnRetrait(apporteurId: string): Promise<boolean> {
   try {
     const l = await prisma.apporteurReseauRetrait.findUnique({
       where: { apporteurId },
@@ -37,7 +37,7 @@ async function aUnRetrait(apporteurId: string): Promise<boolean> {
 /**
  * ⚠️ TENIR SYNCHRONE avec `lireResiliationEnCours` (resiliation.ts) : même raison que `aUnRetrait`.
  * Même lecture que `lireResiliationEnCours` : un préavis notifié, pas encore exécuté. */
-async function aUnPreavis(apporteurId: string): Promise<boolean> {
+export async function aUnPreavis(apporteurId: string): Promise<boolean> {
   try {
     const r = await prisma.apporteurResiliation.findUnique({
       where: { apporteurId },

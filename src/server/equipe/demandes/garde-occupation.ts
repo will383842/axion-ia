@@ -12,6 +12,7 @@ import {
 } from "@/features/apporteurs-reseau/regle-attribution";
 import { fenetreOuverteParUnAutre } from "@/features/apporteurs-reseau/file-attente";
 import { premierRangEnAttenteQuiSeraitInforme } from "@/features/apporteurs-reseau/reponse-presentation";
+import { optionAppelOccupe } from "@/features/apporteurs-reseau/option-appel";
 import { lireReservations } from "@/features/apporteurs-reseau/reservation-presentation";
 
 type DbOccupation = Parameters<typeof lireAutresOccupants>[0];
@@ -27,7 +28,10 @@ export async function occupeeParUnAutre(
   });
   const manquantes = autres.filter((a) => a.statut === "reservee" && !reservations.has(a.id));
   if (manquantes.length > 0) {
-    for (const [k, v] of await lireReservations(manquantes.map((a) => a.id)))
+    for (const [k, v] of await lireReservations(
+      manquantes.map((a) => a.id),
+      db as unknown as Parameters<typeof lireReservations>[1],
+    ))
       reservations.set(k, v);
   }
   const occupee = autres.some((a) =>
@@ -38,13 +42,23 @@ export async function occupeeParUnAutre(
     ),
   );
   if (occupee) return true;
+  // Une option d'appel d'un autre (même échue, tant qu'elle n'est pas reprise) occupe aussi l'entreprise.
+  if (
+    await optionAppelOccupe(db as Parameters<typeof optionAppelOccupe>[0], {
+      siren: e.siren,
+      siret: e.siret,
+      saufApporteurId: e.apporteurId,
+      maintenant: e.maintenant,
+    })
+  )
+    return true;
   // Verdict n° 3 (C4), avenant [X].10 : le délai de quinze jours du premier rang (art. 3.5) exclut aussi l'offre et
   // l'acceptation, comme il exclut la déclaration ordinaire (`reponse-presentation.ts`). Même périmètre, mêmes deux contrôles.
   const perimetre = { siret: e.siret, entreprise: false, exclus: [] };
   const p = { siren: e.siren, apporteurId: e.apporteurId };
   if (await fenetreOuverteParUnAutre(p, perimetre, e.maintenant, db as never)) return true;
   return premierRangEnAttenteQuiSeraitInforme(
-    db as Parameters<typeof premierRangEnAttenteQuiSeraitInforme>[0],
+    db as unknown as Parameters<typeof premierRangEnAttenteQuiSeraitInforme>[0],
     p,
     perimetre,
   );

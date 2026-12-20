@@ -32,7 +32,6 @@ import {
   GARANTIE_PHRASE,
   RAPPORT_COMPLET,
   remplacerJetons,
-  DELAI_RAPPORT_JOURS_OUVRES,
 } from "@/content/journee-ia-commun";
 import {
   ACCESSIBILITE_LLMS,
@@ -87,7 +86,7 @@ describe("2. La Journée IA : description, garantie et rapport, mot pour mot", (
       expect(corps).toContain(remplacerJetons(DESCRIPTION_SERVICE_JOURNEE_IA));
       expect(corps).toContain(GARANTIE_PHRASE);
       expect(corps).toContain(CONDITION_GARANTIE);
-      expect(corps).toContain(`remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés`);
+      expect(corps).not.toMatch(/remis sous \d+ jours ouvrés/);
       expect(corps).toContain("2 à 4 h d’audit");
       expect(corps).not.toContain("{{");
     },

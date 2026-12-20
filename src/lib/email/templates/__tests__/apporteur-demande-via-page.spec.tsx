@@ -26,11 +26,21 @@ const BASE = {
 const plat = (s: string) => s.replace(/\s+/g, " ");
 
 describe(NOM, () => {
+  it("aucun « dans tous les cas » dans le gabarit", async () => {
+    const r = await renderEmailTemplate(NOM as never, "fr", {
+      ...BASE,
+      ...COORDONNEES,
+      avecCoordonnees: true,
+      fenetreFin: "15/12",
+    });
+    expect(plat(r.text)).not.toContain("dans tous les cas");
+  });
+
   it("est connu du worker", () => {
     expect(estGabaritConnu(NOM)).toBe(true);
   });
 
-  it("avec coordonnées : entreprise, SIRET, téléphone, message et phrase de l'avenant", async () => {
+  it("avec coordonnées : nom de l'entreprise seul, renvoi vers l'espace, phrase de l'avenant", async () => {
     const r = await renderEmailTemplate(NOM as never, "fr", {
       ...BASE,
       ...COORDONNEES,
@@ -43,23 +53,28 @@ describe(NOM, () => {
     expect(t).toContain(
       "Entreprise Exemple a écrit à Axion-IA.com depuis votre page, le 5 décembre 2026 à 14 h 10. Axion-IA.com lui répond et la rappelle. Cette information ne vous demande rien.",
     );
-    expect(t).toContain("Entreprise : Entreprise Exemple (SIRET 000 000 000 00000)");
-    expect(t).toContain("Contact : Alex Exemple");
-    expect(t).toContain("Téléphone : 06 00 00 00 00");
-    expect(t).toContain("E-mail : alex@exemple.invalid");
-    expect(t).toContain("Ville : Lyon");
-    expect(t).toContain("Message : « Bonjour, nous aimerions parler d'un projet. »");
+    expect(t).toContain("Ses coordonnées sont dans votre espace.");
+    for (const interdit of [
+      "SIRET",
+      "000 000 000 00000",
+      "Alex Exemple",
+      "06 00 00 00 00",
+      "alex@exemple.invalid",
+      "Lyon",
+      "nous aimerions parler",
+      "Téléphone",
+      "E-mail :",
+    ])
+      expect(t).not.toContain(interdit);
     expect(t).toContain(
       "Si vous joignez cette entreprise, vous pouvez la déclarer depuis votre espace jusqu'au 15/12 : une visio fixée pendant ce délai et tenue après votre déclaration comptera alors pour vous.",
     );
     expect(t).toContain("Déclarer cette entreprise (facultatif)");
     expect(r.html).toContain('href="https://exemple.invalid/apporteur/dossier/id/jeton"');
     expect(t).toContain(
-      "Vous êtes libre d'y donner suite. Axion-IA.com rappelle l'entreprise dans tous les cas. L'offre, les prix et les délais se discutent avec Axion-IA.com.",
+      "Vous êtes libre d'y donner suite. Axion-IA.com rappelle l'entreprise. L'offre, les prix et les délais se discutent avec Axion-IA.com.",
     );
-    expect(t).toContain(
-      "Ces coordonnées vous sont transmises pour les seules fins de votre contrat (article 7.7) ; elles sont à effacer à la fin de celui-ci.",
-    );
+    expect(t).not.toContain("Ces coordonnées vous sont transmises");
   });
 
   it("rappel souhaité : la ligne s'ajoute, sinon elle n'y est pas", async () => {
@@ -198,7 +213,7 @@ describe(NOM, () => {
       expect(t).not.toContain(v);
     }
     expect(t).toContain("Cette entreprise a accepté d'être rappelée.");
-    expect(t).toContain("Vous pouvez prendre cette demande jusqu'à 18 h 00.");
+    expect(t).toContain("Vous pouvez prendre cette demande avant qu'Axion-IA.com ne la reprenne.");
     expect(t).toContain("ce n'est pas une pénalité");
     expect(t).not.toMatch(/sans commission|aucun blocage|Rien d'autre ne change/i);
   });
