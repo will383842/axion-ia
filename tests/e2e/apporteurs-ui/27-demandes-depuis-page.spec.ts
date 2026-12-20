@@ -273,10 +273,12 @@ test.describe.serial("@apporteur parcours 27 — demandes depuis la page d'un co
     await page.goto(`/fr/equipe/${enPause.slug}/contact`, { waitUntil: "networkidle" });
     await expect(page).toHaveURL(RENVOI);
     await expect(page.locator("#ecrire-message")).toHaveCount(0);
+    await page.locator('input[type="radio"][value="audit"]').check();
     await page.locator("#unified-prenom").fill("Essai");
     await page.locator("#unified-nom-famille").fill(dH.nom);
     await page.locator("#unified-email").fill(dH.email);
     await page.locator("#unified-telephone").fill(dH.telephone);
+    await page.locator("#unified-ville").fill("Lyon");
     await page.locator("#unified-companyName").fill(dH.entreprise);
     await page.locator("#unified-message").fill(dH.message);
     await page.locator("#unified-consent").check();
