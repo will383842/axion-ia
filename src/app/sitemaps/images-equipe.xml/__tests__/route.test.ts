@@ -105,7 +105,7 @@ describe("GET /sitemaps/images-equipe.xml", () => {
     expect(xml).toContain(`<loc>${SITE_URL}/fr/equipe/camille-lyon</loc>`);
     expect(xml).toContain("<lastmod>2026-12-01T10:00:00.000Z</lastmod>");
     expect(xml).toContain(
-      `<image:loc>${SITE_URL}/equipe/photo/camille-lyon-collaboratrice-axion-ia-1a2b3c4d-l2-1024.webp</image:loc>`,
+      `<image:loc>${SITE_URL}/equipe/photo/camille-lyon-collaboratrice-axion-ia-1a2b3c4d-1024.webp</image:loc>`,
     );
     expect(xml).not.toContain("-l2-");
     expect(xml).toContain(`<image:loc>${SITE_URL}/equipe/photo/`);
