@@ -36,7 +36,7 @@ describe("demande d'audit v2027", () => {
   it("un seul H1 avec le mot-clé, marqueur, pas de main imbriqué, feuille de la famille", () => {
     const html = rendu();
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
-    expect(texteDe(html.match(/<h1[\s\S]*?<\/h1>/)![0])).toContain("Demander un audit IA");
+    expect(texteDe(html.match(/<h1[\s\S]*?<\/h1>/)![0])).toContain("Votre audit IA");
     expect(html).toContain('data-page="audit-demande"');
     expect(html).toContain('data-refonte="2027"');
     expect(html).not.toContain("<" + "main");
@@ -105,5 +105,15 @@ describe("demande d'audit v2027", () => {
     expect(src).not.toMatch(/^\s*import\s[^;]*?from\s*["'][^"']*_v2027/m);
     for (const f of ["Corps.tsx", "jsonld-2027.ts", "meta-2027.ts"])
       expect(lire(f), f).not.toMatch(/["']use client["']/);
+  });
+
+  it("appel final illustré, « Nous écrire », formule de la maquette ; rien de « consultant senior »", () => {
+    const html = rendu();
+    expect(html).toContain("/refonte/pages/audit/nuit-d.svg");
+    const t = texteDe(html);
+    expect(t).toContain("Savoir où l’IA vous fait gagner");
+    expect(t).toContain("Nous écrire");
+    expect(t).toContain("Rien à payer en ligne");
+    expect(t).toContain("19 décembre 2026");
   });
 });

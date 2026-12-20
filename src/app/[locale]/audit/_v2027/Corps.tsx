@@ -4,13 +4,12 @@
  * JavaScript client nouveau (aucun « use client » ici ni en dessous). Rendu seulement si `pageNouvelle(...)` (aperçu admin,
  * ou clé à « nouvelle »).
  *
- * La carte de France est `CarteHub` (composant existant, non modifié), alimentée
+ * La carte de France est `CarteFranceUnique`, alimentée
  * par `lireCarteCollaborateurs()`. CSS : `public/refonte/pages/audit.css` (fichier statique, sous `.p27`).
  */
 import Link from "next/link";
 
-import { CarteHub } from "@/components/equipe/hub-maquette/CarteHub";
-import { HubShell } from "@/components/equipe/hub-maquette/HubShell";
+import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { Faq } from "@/components/pages-2027/socle/Faq";
@@ -36,6 +35,7 @@ import {
 } from "./contenu-2027";
 import { jsonLdAuditHub2027, jsonLdAuditNiveau2027 } from "./jsonld-2027";
 import { Carte, EnBref, Fin, MiseAJour } from "./composants";
+import { AppelHero, FinIllustree, MiseAJour19, VisuelHero } from "./niveau-2027";
 import { Fleche, Pic, SchemaClassement, SchemaMarches, type NomPic } from "./visuels";
 
 const FEUILLE = "audit";
@@ -230,17 +230,7 @@ export async function CorpsAuditHub2027() {
           </div>
           {fiches.length > 0 ? (
             <div className="au-carte-fr">
-              <HubShell>
-                <CarteHub
-                  fiches={fiches}
-                  taille="moyenne"
-                  avecListe={false}
-                  jsonLd={false}
-                  idListe="carte-audit"
-                  outreMer={false}
-                  appelHref="/fr/appel?depuis=audit-carte"
-                />
-              </HubShell>
+              <CarteFranceUnique usage="collaborateurs" fiches={fiches} />
             </div>
           ) : null}
         </div>
@@ -278,17 +268,10 @@ export function CorpsAuditNiveau2027({ cle }: { cle: CleNiveau }) {
                 <li key={p}>{p}</li>
               ))}
             </ul>
-            <div className="au-act">
-              <BoutonAppel depuis={`audit-${cle}-hero`} micro />
-            </div>
+            <AppelHero depuis={`audit-${cle}-hero`} />
             <EnBref titre={NIVEAU_COMMUN.enBrefTitre} texte={n.enBref} />
           </div>
-          <FicheOpportunite
-            titre={FICHE_NIVEAU.titre}
-            legende={FICHE_NIVEAU.legende}
-            lignes={HUB.fiche.lignes}
-            tags={HUB.fiche.tags}
-          />
+          <VisuelHero fichier="carte-audit.svg" />
         </div>
       </section>
 
@@ -393,7 +376,7 @@ export function CorpsAuditNiveau2027({ cle }: { cle: CleNiveau }) {
             ))}
           </dl>
         </details>
-        <MiseAJour />
+        <MiseAJour19 />
       </Section>
 
       <Section id="voisines" etiquette="t-v">
@@ -413,7 +396,7 @@ export function CorpsAuditNiveau2027({ cle }: { cle: CleNiveau }) {
         </nav>
       </Section>
 
-      <Fin
+      <FinIllustree
         titre={n.fin}
         liens={[
           { nom: "La Journée IA", href: "/fr/journee-ia" },

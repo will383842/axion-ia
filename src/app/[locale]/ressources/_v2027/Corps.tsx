@@ -8,13 +8,14 @@ import { SITE_URL } from "@/lib/site-url";
 import { getKbTypeMeta } from "@/content/knowledge/types";
 import { listPublicEntriesForFeed } from "@/server/exporters/knowledge-rss";
 import {
-  BAROMETRE_DATE_CONSULTATION,
   BAROMETRE_PATH,
-  BAROMETRE_TITRE,
-  SOURCES,
+  CHIFFRES_CLES,
   barometreEstPublic,
 } from "@/content/barometre-2027/donnees";
-import { AppelFinal2027, Feuille2027, Heros2027 } from "../../glossaire/_v2027/commun";
+import { Feuille2027, Heros2027 } from "../../glossaire/_v2027/commun";
+import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
+import { FinalRessources2027 } from "./final-2027";
+import { Picto2027, VisuelHeros2027 } from "./icones-2027";
 import {
   BREF_RESSOURCES_2027,
   DESCRIPTION_RESSOURCES_2027,
@@ -28,6 +29,9 @@ export async function CorpsRessources2027() {
   const entries = await listPublicEntriesForFeed("fr");
   const baro = barometreEstPublic();
   const entrees = baro ? ENTREES_2027 : ENTREES_2027.filter((e) => !e.href.includes("barometre"));
+  const effectif = /([\d\s\u00a0\u202f]+) entreprises interrogées/
+    .exec(CHIFFRES_CLES[0]?.source ?? "")?.[1]
+    ?.trim();
   const derniere = entries
     .find((e) => e.publishedAt)
     ?.publishedAt?.toISOString()
@@ -35,12 +39,13 @@ export async function CorpsRessources2027() {
   return (
     <CadrePage2027 cle="ressources">
       <Feuille2027 />
+      <FeuillePage2027 cle="ressources" />
       <JsonLd
         graphe={[
           buildCollectionPageJsonLd({
             locale: "fr",
             path: "/ressources",
-            name: "Ressources IA gratuites pour les dirigeants",
+            name: "Ressources IA pour décider plus vite",
             description: DESCRIPTION_RESSOURCES_2027,
             ...(derniere ? { dateModified: derniere } : {}),
           }),
@@ -59,25 +64,26 @@ export async function CorpsRessources2027() {
         ]}
       />
       <Heros2027
-        fond="safran"
+        fond="mocha"
         fil={[
           { nom: "Accueil", href: "/" },
           { nom: "Ressources", href: "/ressources" },
         ]}
         retour={{ nom: "Accueil", href: "" }}
-        titre={{ avant: "Ressources IA gratuites pour ", accent: "les dirigeants" }}
+        titre={{ avant: "Ressources IA pour ", accent: "décider plus vite" }}
         bref={<p data-en-bref>{BREF_RESSOURCES_2027}</p>}
         bas={
           <p className="gr-act">
             <a className="p27-btn" href="#entrees">
-              Par où commencer
+              Par où commencer <Picto2027 nom="fleche" />
             </a>
-            <Link className="gr-lien" href="/fr/ressources/feed.xml" prefetch={false}>
-              Suivre les nouveautés (RSS)
+            <Link className="gr-lien rs-lien-rss" href="/fr/ressources/feed.xml" prefetch={false}>
+              <Picto2027 nom="rss" /> Suivre les nouveautés (RSS)
             </Link>
           </p>
         }
-        maj={<>Mises à jour en continu</>}
+        droite={<VisuelHeros2027 />}
+        maj={null}
       />
 
       <Section id="entrees" etiquette="t-ent">
@@ -85,11 +91,14 @@ export async function CorpsRessources2027() {
         <ul className="gr-grille gr-grille--3">
           {entrees.map((e) => (
             <li key={e.href}>
-              <Link className={`gr-carte ${e.teinte}`} href={e.href} prefetch={false}>
+              <Link className={`gr-carte rs-entree ${e.teinte}`} href={e.href} prefetch={false}>
+                <span className="rs-picto">
+                  <Picto2027 nom={e.picto} />
+                </span>
                 <b>{e.titre}</b>
                 <small>{e.appui}</small>
                 <span className="gr-n">{e.n}</span>
-                <small>{e.unite}</small>
+                <small className="rs-unite">{e.unite}</small>
               </Link>
             </li>
           ))}
@@ -113,12 +122,11 @@ export async function CorpsRessources2027() {
             ))}
           </ul>
           <p className="gr-note">
-            {BAROMETRE_TITRE}. Source : {SOURCES[0]?.nom}. Données consultées le{" "}
-            {BAROMETRE_DATE_CONSULTATION}.
+            Baromètre France Num 2026{effectif ? `, ${effectif} entreprises interrogées` : ""}.
           </p>
           <p className="gr-act">
             <Link className="p27-btn" href={`/fr${BAROMETRE_PATH}`} prefetch={false}>
-              Lire le baromètre
+              Lire le baromètre <Picto2027 nom="fleche" />
             </Link>
           </p>
         </Section>
@@ -129,7 +137,10 @@ export async function CorpsRessources2027() {
         <ul className="gr-grille gr-grille--3">
           {TOUTES_2027.map((t) => (
             <li key={t.href}>
-              <Link className={`gr-carte ${t.teinte}`} href={t.href} prefetch={false}>
+              <Link className={`gr-carte rs-porte ${t.teinte}`} href={t.href} prefetch={false}>
+                <span className="rs-picto">
+                  <Picto2027 nom={t.picto} />
+                </span>
                 <b>{t.titre}</b>
                 {t.nb ? <small>{t.nb}</small> : null}
               </Link>
@@ -172,8 +183,8 @@ export async function CorpsRessources2027() {
           </ul>
         )}
         <p className="gr-act">
-          <Link className="gr-lien" href="/fr/ressources/feed.json" prefetch={false}>
-            Flux JSON
+          <Link className="gr-lien rs-lien-rss" href="/fr/ressources/feed.json" prefetch={false}>
+            <Picto2027 nom="rss" /> Flux JSON
           </Link>
           <Link className="gr-lien" href="/fr/journee-ia" prefetch={false}>
             Pour agir : la Journée IA, dans vos locaux
@@ -181,8 +192,13 @@ export async function CorpsRessources2027() {
         </p>
       </Section>
 
-      <AppelFinal2027
-        titre={{ avant: "Une question sur ", accent: "votre cas" }}
+      <FinalRessources2027
+        titre={{
+          avant: "Du temps rendu à vos équipes, ",
+          accent: "chez vous",
+          apres: " ? Parlons-en.",
+        }}
+        appui="Les ressources expliquent ; la Journée IA agit chez vous."
         depuis="ressources"
       />
     </CadrePage2027>

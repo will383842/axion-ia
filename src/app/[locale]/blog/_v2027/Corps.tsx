@@ -21,10 +21,13 @@ import { chapoDeRepli } from "@/server/content-gen/shared/sources-et-chapo";
 import {
   AppelFinal2027,
   Feuille2027,
+  Fleche,
   GrilleArticles,
   Heros2027,
   ImageRubrique,
+  MetaLecture,
   Pastilles,
+  PictoRss,
   dateLaPlusRecente,
   hrefArticle,
   libelleRubrique,
@@ -95,8 +98,7 @@ export async function CorpsBlog2027() {
   const totalPages = Math.max(1, Math.ceil(index.length / ARTICLES_PAR_PAGE_2027));
   const maj = dateLaPlusRecente(index.map(carteDepuisVue));
   const facettes = facettesLiables();
-  const aDesFacettes =
-    facettes.secteurs.length + facettes.tailles.length + facettes.besoins.length > 0;
+  const aDesFacettes = facettes.secteurs.length + facettes.besoins.length > 0;
   const rubriques = RUBRIQUES_BLOG_2027;
 
   return (
@@ -167,6 +169,17 @@ export async function CorpsBlog2027() {
                   </Link>
                 </h3>
                 {une.chapo ? <p className="bl-chapo bl-chapo--une">{une.chapo}</p> : null}
+                <div className="bl-lire">
+                  <MetaLecture lecture={une.lecture} publieLe={une.publieLe} />
+                  <Link
+                    className="bl-lien"
+                    href={hrefArticle(une)}
+                    prefetch={false}
+                    aria-label={`Lire l’article : ${une.titre}`}
+                  >
+                    Lire l’article <Fleche />
+                  </Link>
+                </div>
               </div>
             </article>
           ) : null
@@ -183,11 +196,11 @@ export async function CorpsBlog2027() {
         <p className="bl-plus">
           {totalPages > 1 ? (
             <Link className="p27-btn" href="/fr/blog/page/2" prefetch={false}>
-              Voir les articles plus anciens
+              Voir les articles plus anciens <Fleche />
             </Link>
           ) : null}
           <Link className="bl-lien" href="/fr/blog/feed.xml" prefetch={false}>
-            Suivre par RSS
+            <PictoRss /> Suivre par RSS
           </Link>
         </p>
       </Section>
@@ -202,9 +215,14 @@ export async function CorpsBlog2027() {
                 href={`/fr/blog/categorie/${r.slug}`}
                 prefetch={false}
               >
+                <span className="bl-img" aria-hidden="true">
+                  <ImageRubrique categorySlug={r.slug} />
+                </span>
                 <b>{r.libelle}</b>
                 <small>{r.appui}</small>
-                <span className="bl-go">Voir les articles</span>
+                <span className="bl-go">
+                  Voir les articles <Fleche />
+                </span>
               </Link>
             </li>
           ))}
@@ -220,19 +238,13 @@ export async function CorpsBlog2027() {
         <Section fond="sable" id="explorer" etiquette="t-ex">
           <Titre
             niveau={2}
-            texte={{ avant: "Explorer par ", accent: "secteur", apres: ", taille ou besoin" }}
+            texte={{ avant: "Explorer par ", accent: "secteur", apres: " ou besoin" }}
             id="t-ex"
           />
           {facettes.secteurs.length > 0 ? (
             <>
               <h3 className="bl-ext">Par secteur</h3>
               <Pastilles etiquette="Secteurs" items={facettes.secteurs} />
-            </>
-          ) : null}
-          {facettes.tailles.length > 0 ? (
-            <>
-              <h3 className="bl-ext">Par taille d’entreprise</h3>
-              <Pastilles etiquette="Tailles d’entreprise" items={facettes.tailles} />
             </>
           ) : null}
           {facettes.besoins.length > 0 ? (

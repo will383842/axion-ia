@@ -6,8 +6,8 @@
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 
 export const CHEMIN_FAQ = "/faq";
-export const DATE_MAJ_ISO = "2026-12-16";
-export const DATE_MAJ_LISIBLE = "16 décembre 2026";
+export const DATE_MAJ_ISO = "2026-12-19";
+export const DATE_MAJ_LISIBLE = "19 décembre 2026";
 
 /** Remplace les jetons de prix du corpus par la valeur lue de `pricing.ts` (jamais un montant tapé). */
 export function resoudre(texte: string): string {
@@ -21,11 +21,10 @@ export const HUB = {
     "Combien ça coûte, où vont mes données, par où commencer ? 87 réponses courtes d’Axion-IA.com sur l’IA en entreprise, sans jargon.",
   h1: "Questions fréquentes sur l’IA en entreprise",
   enBref:
-    "Axion-IA.com répond aux questions fréquentes des dirigeants sur l’IA : coût, données, mise en place, formation. Choisissez un sujet ou parcourez toutes les questions ; chaque réponse est courte et claire.",
+    "Axion-IA.com répond aux questions fréquentes des dirigeants sur l’IA : coût, données, mise en place, formation. Choisissez un sujet ou cherchez votre question ; chaque réponse est courte et claire.",
   sujets: { accent: "sujet", avant: "Choisissez votre ", apres: "" },
   demarrer: { avant: "Trois questions pour ", accent: "démarrer" },
   toutes: { avant: "Toutes les ", accent: "questions" },
-  finale: { avant: "Votre question n’est pas ", accent: "là", apres: " ?" },
   /** Les trois questions de départ (identifiants du corpus). */
   depart: ["comment-commencer", "tarifs-publics-transparents", "securite-donnees-ia"],
   offres: [

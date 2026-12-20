@@ -1,13 +1,12 @@
 /**
  * Hub « La Journée IA partout en France » v2027 (`/fr/implantations`) : composant SERVEUR, aucun JavaScript client.
- * Source : maquette 37-implantations/maquette-implantations-hub.html. Une seule carte de France : `CarteHub`
- * (composant existant, non modifié), sans liste ni JSON-LD propres. Régions d'outre-mer : pages inchangées, non
+ * Source : maquette 37-implantations/maquette-implantations-hub.html. Une seule carte de France : `CarteFranceUnique`
+ * (usage « régions »), grande carte claire (style apporteurs) sous le titre, treize régions et cinq encarts d'outre-mer. Régions d'outre-mer : pages inchangées, non
  * citées sur le hub (décision proposée au pilote, voir PR). Grenoble : jamais citée (hors maillage).
  */
 import Link from "next/link";
 
-import { CarteHub } from "@/components/equipe/hub-maquette/CarteHub";
-import { HubShell } from "@/components/equipe/hub-maquette/HubShell";
+import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { Faq } from "@/components/pages-2027/socle/Faq";
@@ -18,7 +17,6 @@ import { REGIONS } from "@/content/regions";
 import { getIndexableVillesCore } from "@/content/villes/core";
 import { estCitableDansLeMaillage } from "@/content/villes/villes-indexees";
 import { aVille, estOutreMer } from "@/content/villes/journee-ia-locale";
-import { lireCarteCollaborateurs } from "@/lib/equipe/carte-source";
 import { fmtPopulation } from "@/lib/intl";
 
 import { AppelFinal, BandeauPrix, Feuille, Fil, LienFleche, Moments, adresse } from "./commun";
@@ -30,8 +28,7 @@ const FIL = [
   { nom: "Implantations", href: "/implantations" },
 ] as const;
 
-export async function CorpsHub2027() {
-  const { fiches } = await lireCarteCollaborateurs();
+export function CorpsHub2027() {
   const regions = REGIONS.filter((r) => !estOutreMer(r.slug));
   const villes = [...getIndexableVillesCore()]
     .filter((v) => estCitableDansLeMaillage(v.slug))
@@ -44,37 +41,23 @@ export async function CorpsHub2027() {
       <div className="im-pg">
         <Section fond="peche" etiquette="hero-heading">
           <Fil items={FIL} />
-          <p className="im-chip">{HUB.entree}</p>
-          <Titre niveau={1} id="hero-heading" texte={HUB.h1} />
-          <p className="im-appui">{HUB.appui}</p>
-          <div className="im-actions">
-            <BoutonAppel depuis="implantations-haut" micro />
-            <a className="im-lien" href="#regions">
-              Choisir ma région
-            </a>
+          <div className="im-hero-g">
+            <div className="im-hero-tx">
+              <p className="im-chip">{HUB.entree}</p>
+              <Titre niveau={1} id="hero-heading" texte={HUB.h1} />
+              <p className="im-appui">{HUB.appui}</p>
+              <div className="im-actions">
+                <BoutonAppel depuis="implantations-haut" micro />
+                <a className="im-lien" href="#regions">
+                  Choisir ma région
+                </a>
+              </div>
+            </div>
+            <div className="im-hero-carte">
+              <CarteFranceUnique usage="regions" />
+            </div>
           </div>
         </Section>
-
-        {fiches.length > 0 ? (
-          <Section etiquette="carte-titre">
-            <h2 id="carte-titre" className="im-sr">
-              La carte de France
-            </h2>
-            <div className="im-carte">
-              <HubShell>
-                <CarteHub
-                  fiches={fiches}
-                  taille="moyenne"
-                  avecListe={false}
-                  jsonLd={false}
-                  idListe="carte-implantations"
-                  outreMer={false}
-                  appelHref="/fr/appel?depuis=implantations-carte"
-                />
-              </HubShell>
-            </div>
-          </Section>
-        ) : null}
 
         <Section fond="sable" etiquette="journee-titre">
           <Titre niveau={2} id="journee-titre" texte={HUB.h2Journee} />

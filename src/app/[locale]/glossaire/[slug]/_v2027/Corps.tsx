@@ -3,7 +3,6 @@ import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
-import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage";
 import { FAQ_GLOBAL } from "@/content/transversal";
 import {
   ALL_GLOSSARY_TERMS_EXTENDED,
@@ -15,7 +14,8 @@ import {
   isGlossaryTermIndexable,
 } from "@/content/glossary-extension";
 import { LIBELLES_FAQ_2027, offreFiche2027 } from "@/content/contenu-2027/glossaire-ressources";
-import { AppelFinal2027, Feuille2027, Heros2027, dateLisible } from "../../_v2027/commun";
+import { AppelFinal2027, FeuillesGlossaire2027, Heros2027, dateLisible } from "../../_v2027/commun";
+import { PICTO_FAMILLE, Picto2027 } from "../../_v2027/Pictos";
 import { jsonLdFiche2027 } from "./jsonld-2027";
 
 /**
@@ -46,7 +46,7 @@ export function CorpsFiche2027({ slug }: { slug: string }) {
 
   return (
     <CadrePage2027 cle="glossaire-fiche">
-      <Feuille2027 />
+      <FeuillesGlossaire2027 />
       {isGlossaryTermIndexable(slug) ? (
         <link rel="alternate" type="text/markdown" href={`/api/markdown/glossaire/${slug}`} />
       ) : null}
@@ -66,12 +66,13 @@ export function CorpsFiche2027({ slug }: { slug: string }) {
               href={`/fr/glossaire#famille-${term.category}`}
               prefetch={false}
             >
-              {categorie}
+              <Picto2027 nom={PICTO_FAMILLE[term.category]} /> {categorie}
             </Link>
           </p>
         }
         titre={titre}
         brefAttrs={{ "data-aeo": "glossary-definition" }}
+        etiquetteBref={`Qu’est-ce que « ${term.term} » ?`}
         bref={<p data-en-bref>{term.definition}</p>}
         maj={
           <>
@@ -181,10 +182,12 @@ export function CorpsFiche2027({ slug }: { slug: string }) {
         </p>
       </Section>
 
-      <InfographiesDeLaPage chemin={`/fr/glossaire/${slug}`} locale="fr" />
-
       <AppelFinal2027
-        titre={{ avant: "Parlons de ", accent: "votre entreprise" }}
+        titre={{
+          avant: "Du temps rendu à vos équipes, ",
+          accent: "chez vous",
+          apres: " ? Parlons-en.",
+        }}
         depuis="glossaire-fiche"
       />
     </CadrePage2027>

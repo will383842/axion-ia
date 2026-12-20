@@ -6,7 +6,7 @@
  */
 import { COMPARISONS } from "@/content/comparaisons";
 
-export const MAJ_COMPARATIFS_2027 = "2026-12-16";
+export const MAJ_COMPARATIFS_2027 = "2026-12-19";
 
 /**
  * Date de consultation des sources (AAAA-MM-JJ). `null` tant qu'un humain n'a pas ouvert chaque lien : la mention
