@@ -21,8 +21,9 @@ export interface SortieGabarit2027 {
   /** Clé de la feuille de `public/refonte/pages/`, ex. « blog-gabarit-selection ». */
   feuille: string | null;
   /**
-   * Position de l'encart, comptée en BLOCS de `blocs` (0 = avant le premier), pas en sections
-   * `<h2>`. À raccorder au rendu en C17. Ne jamais séparer `num-section` de son `<h2>`.
+   * Indice dans `blocs` AVANT lequel s'insère l'encart du milieu (en blocs, pas en sections).
+   * À raccorder en C17. La coupe tombe toujours avant un `num-section` : ne jamais séparer
+   * un `num-section` de son `<h2>`.
    */
   pointEncart?: number;
   systemeInterdit?: boolean;

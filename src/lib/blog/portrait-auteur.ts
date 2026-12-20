@@ -41,6 +41,8 @@ export function portraitAuteurBlog(fichierExiste?: boolean): {
   largeur: number;
   hauteur: number;
   alt: string;
+  /** `object-fit` à poser sur l'image : le repli n'est pas carré. */
+  ajustement: "cover";
 } {
   fichierPresent ??= existsSync(join(process.cwd(), "public", PORTRAIT_AUTEUR_BLOG.src));
   const p = PORTRAIT_AUTEUR_BLOG;
@@ -52,6 +54,7 @@ export function portraitAuteurBlog(fichierExiste?: boolean): {
       largeur: p.largeur,
       hauteur: p.hauteur,
       alt: p.alt,
+      ajustement: "cover",
     };
   }
   return {
@@ -61,6 +64,7 @@ export function portraitAuteurBlog(fichierExiste?: boolean): {
     largeur: p.largeur,
     hauteur: p.hauteur,
     alt: p.alt,
+    ajustement: "cover",
   };
 }
 

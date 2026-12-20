@@ -1,9 +1,9 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { beforeAll, describe, expect, it } from "vitest";
 import { BOTS_BLOQUES } from "@/lib/seo/robots-agents";
 import { GET } from "@/app/.well-known/ai-policy.json/route";
 
 describe("ai-policy.json : robots d'IA autorisés", () => {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- corps JSON de la route
   let p: any;
   beforeAll(async () => {
     p = await GET().json();
