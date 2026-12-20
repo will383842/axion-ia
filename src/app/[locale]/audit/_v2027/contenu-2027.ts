@@ -189,7 +189,7 @@ export interface Niveau {
   faqTitre: { avant: string; accent: string };
   faq: QR[];
   pourQui: { terme: string; def: string }[];
-  fin: { avant: string; accent: string };
+  fin: { avant: string; accent: string; apres?: string };
   serviceType: string;
   serviceDescription: string;
 }
@@ -246,7 +246,7 @@ export const NIVEAUX: Record<CleNiveau, Niveau> = {
       ],
     },
     profondeur: {
-      titre: { avant: "Trois niveaux de ", accent: "profondeur" },
+      titre: { avant: "Un niveau d’audit pour ", accent: "chaque enjeu" },
       lead: "Du plus simple au plus complet.",
       marches: [
         { nom: "Solo", texte: "À distance, un périmètre simple." },
@@ -255,14 +255,14 @@ export const NIVEAUX: Record<CleNiveau, Niveau> = {
       ],
     },
     etapes: {
-      titre: { avant: "Trois ", accent: "étapes" },
+      titre: { avant: "Trois étapes vers ", accent: "votre plan chiffré" },
       liste: ["Cadrage et échanges sur le terrain", "Carte et classement", "Restitution et plan"],
     },
     faqTitre: { avant: "Questions sur l’audit ", accent: "ciblé" },
     faq: [
       {
         q: "Quelle différence entre Solo, Standard et Avancé ?",
-        r: "Solo : à distance, un périmètre simple, une sous-fonction d’un service. Standard : un service complet, avec des échanges sur site et en visio. Avancé : un service complexe, avec plusieurs acteurs et des liens techniques à approfondir. Chaque niveau est chiffré sur devis, après un premier échange qui permet de choisir ensemble.",
+        r: "Solo : à distance, un périmètre simple, une sous-fonction d’un service. Standard : un service complet, avec des échanges sur site et en visio. Avancé : un service complexe, avec plusieurs acteurs et des liens techniques à approfondir. Chaque niveau est chiffré sur devis, après un échange gratuit qui permet de choisir ensemble.",
       },
       {
         q: "Que contient exactement ce que vous remettez ?",
@@ -270,24 +270,24 @@ export const NIVEAUX: Record<CleNiveau, Niveau> = {
       },
       {
         q: "Qui faut-il mobiliser dans le service ?",
-        r: "Un sponsor côté direction, quelques responsables et des personnes qui font le travail au quotidien : leurs échanges alimentent la carte. Vous nous donnez aussi vos procédures, vos volumes et vos indicateurs actuels. La charge exacte est précisée dans le devis écrit.",
+        r: "Un membre de la direction, quelques responsables et des personnes qui font le travail au quotidien : leurs échanges alimentent la carte. Vous nous donnez aussi vos procédures, vos volumes et vos indicateurs actuels. La charge exacte est précisée dans le devis écrit.",
       },
       {
         q: "Quels services peut-on auditer ?",
-        r: "Un seul service par audit ciblé : marketing, ressources humaines, opérations, finance, juridique ou support. Si plusieurs services sont concernés, l’audit stratégique les couvre ensemble, avec une feuille de route commune pour la direction. Un premier échange permet de choisir le bon périmètre.",
+        r: "Un seul service par audit ciblé : marketing, ressources humaines, opérations, finance, juridique ou support. Si plusieurs services sont concernés, l’audit stratégique les couvre ensemble, avec une feuille de route commune pour la direction. Un échange gratuit permet de choisir le bon périmètre.",
       },
     ],
     pourQui: [
       {
         terme: "Directions concernées",
-        def: "Marketing, ressources humaines, opérations, finance, juridique ou support, dans une entreprise, une association ou une collectivité dont un service concentre beaucoup de tâches répétitives : veille, factures fournisseurs, tri des e-mails, planning, reporting.",
+        def: "Marketing, ressources humaines, opérations, finance, juridique ou support, dans une entreprise, une association ou une collectivité dont un service concentre beaucoup de tâches répétitives : veille, factures fournisseurs, tri des e-mails, planning, tableaux de bord.",
       },
       {
         terme: "Ce que la direction y gagne",
         def: "Un plan chiffré à présenter avant d’engager un budget IA.",
       },
     ],
-    fin: { avant: "Auditez un service, ", accent: "décidez" },
+    fin: { avant: "Un service plus ", accent: "productif", apres: ", chiffres en main\u202f?" },
     serviceType: "Audit IA d’un service",
     serviceDescription:
       "Audit IA d’un seul service d’une entreprise, d’une association ou d’une collectivité, sur site ou à distance, partout en France : carte des processus, fiches d’opportunité classées, plan d’exécution chiffré. Sur devis écrit.",
@@ -339,7 +339,7 @@ export const NIVEAUX: Record<CleNiveau, Niveau> = {
       ],
     },
     etapes: {
-      titre: { avant: "Trois ", accent: "étapes" },
+      titre: { avant: "Trois étapes vers ", accent: "votre feuille de route" },
       liste: [
         "Cadrage avec la direction",
         "Cartes par service et classement commun",
@@ -350,7 +350,7 @@ export const NIVEAUX: Record<CleNiveau, Niveau> = {
     faq: [
       {
         q: "Quelle différence avec l’audit ciblé ?",
-        r: "L’audit ciblé passe un seul service au crible. L’audit stratégique en couvre plusieurs et les compare sur les mêmes critères, pour que la direction arbitre entre eux. Si un seul service vous préoccupe, commencez par l’audit ciblé ; sinon, un premier échange permet de choisir.",
+        r: "L’audit ciblé passe un seul service au crible. L’audit stratégique en couvre plusieurs et les compare sur les mêmes critères, pour que la direction arbitre entre eux. Si un seul service vous préoccupe, commencez par l’audit ciblé ; sinon, un échange gratuit permet de choisir.",
       },
       {
         q: "Combien de services peut-on regarder ensemble ?",
@@ -375,7 +375,7 @@ export const NIVEAUX: Record<CleNiveau, Niveau> = {
         def: "Une vue d’ensemble chiffrée et un ordre de lancement, plutôt que des essais dispersés service par service.",
       },
     ],
-    fin: { avant: "Regardez l’ensemble, ", accent: "décidez" },
+    fin: { avant: "Des services plus ", accent: "productifs", apres: ", chiffres en main\u202f?" },
     serviceType: "Audit stratégique IA",
     serviceDescription:
       "Audit IA de plusieurs services d’une entreprise, d’une association ou d’une collectivité, sur site ou à distance, partout en France : cartes par service, classement commun, feuille de route chiffrée présentée à la direction. Sur devis écrit.",
@@ -431,7 +431,7 @@ export const NIVEAUX: Record<CleNiveau, Niveau> = {
       ],
     },
     etapes: {
-      titre: { avant: "Trois ", accent: "étapes" },
+      titre: { avant: "Trois étapes vers ", accent: "votre plan d’investissement" },
       liste: [
         "Cadrage avec la direction générale",
         "Cartographie par activité et classement",
@@ -450,7 +450,7 @@ export const NIVEAUX: Record<CleNiveau, Niveau> = {
       },
       {
         q: "Peut-on commencer par un seul site ?",
-        r: "Oui. Le devis écrit fixe le périmètre : un premier site ou une première activité peut servir de modèle, puis le même cadre s’étend aux autres. Un premier échange permet de choisir le point de départ.",
+        r: "Oui. Le devis écrit fixe le périmètre : un premier site ou une première activité peut servir de modèle, puis le même cadre s’étend aux autres. Un échange gratuit permet de choisir le point de départ.",
       },
       {
         q: "Qui présente le plan à la direction ?",
@@ -467,7 +467,7 @@ export const NIVEAUX: Record<CleNiveau, Niveau> = {
         def: "Un cadre commun, des dossiers prêts à décider et une charte d’usage, avant d’engager un budget.",
       },
     ],
-    fin: { avant: "Un plan pour ", accent: "décider" },
+    fin: { avant: "Un plan pour ", accent: "décider", apres: ", chiffres en main\u202f?" },
     serviceType: "Audit IA pour ETI et grands groupes",
     serviceDescription:
       "Audit IA pour entreprises de taille intermédiaire et grands groupes, sur site ou à distance, partout en France : cartographie par activité, dossier par opportunité, plan d’investissement et charte d’usage. Sur devis écrit.",
@@ -501,14 +501,14 @@ export const DEMANDE = {
   descriptionMeta:
     "Demandez un audit IA : six questions sur votre organisation, un spécialiste d’Axion-IA.com vous répond avec un devis écrit, sans engagement de votre part.",
   ogAlt: "Demander un audit IA : six questions, un devis écrit en retour.",
-  h1: { avant: "Demander un audit IA : ", accent: "six", apres: " questions." },
-  appui: "Six questions, un devis écrit en retour.",
+  h1: { avant: "Votre audit IA : ", accent: "dites-nous ce que vous voulez gagner" },
+  appui: "Six questions, et un spécialiste vous répond.",
   enBref:
-    "Pour demander un audit IA, répondez à six questions sur votre organisation : le niveau d’audit, la taille, le secteur, le lieu, le périmètre et vos coordonnées. Un spécialiste de l’équipe Axion-IA.com vous répond avec un devis écrit, sans engagement de votre part.",
+    "Pour demander un audit IA, répondez à six questions sur votre organisation : le niveau d’audit, la taille, le secteur, le lieu, le périmètre et vos coordonnées. Un spécialiste de l’équipe Axion-IA.com vous répond et vous propose le niveau d’audit adapté. Vous réglez sur devis écrit.",
   carte: "Votre demande, en six questions",
   alternative: {
     titre: { avant: "Plutôt en ", accent: "parler" },
-    k: "Sans formulaire",
+    k: "Au téléphone ou en visio",
     carte: "Réserver un appel",
     href: "/fr/appel?depuis=audit-demande-alternative",
   },
@@ -516,23 +516,23 @@ export const DEMANDE = {
   faq: [
     {
       q: "Que se passe-t-il après l’envoi de ma demande ?",
-      r: "Un spécialiste de l’équipe Axion-IA.com lit votre demande, puis vous répond avec un devis écrit. Vous n’avez rien à payer en ligne, et aucun engagement n’est pris en envoyant ce formulaire. Si votre situation relève plutôt de la Journée IA, nous vous le disons.",
+      r: "Un spécialiste de l’équipe Axion-IA.com lit votre demande, puis vous répond avec un devis écrit. L’envoi de ce formulaire est sans engagement ; rien à payer en ligne. Si votre situation relève plutôt de la Journée IA, nous vous le disons.",
     },
     {
       q: "Dois-je connaître le niveau d’audit à choisir ?",
-      r: `Non. Choisissez « Je ne sais pas » : nous déterminons ensemble le bon niveau d’après votre taille, votre secteur et le périmètre que vous décrivez. Vous pouvez aussi réserver un appel : ${PREMIER_CONTACT}.`,
+      r: "Non. Choisissez « Je ne sais pas » : nous déterminons ensemble le bon niveau d’après votre taille, votre secteur et le périmètre que vous décrivez. Vous pouvez aussi réserver un appel, un échange gratuit et sans engagement, pour en parler de vive voix.",
     },
     {
       q: "Une association ou une collectivité peut-elle demander un audit ?",
-      r: "Oui. L’audit s’adresse aux entreprises, associations, collectivités et organisations, de la plus petite à la plus grande. Indiquez simplement votre secteur et ce que vous aimeriez regarder en priorité : nous adaptons le niveau d’audit et le devis à votre situation, sans engagement de votre part.",
+      r: "Oui. L’audit s’adresse aux entreprises, associations, collectivités et organisations, de la plus petite à la plus grande. Indiquez votre secteur et ce que vous aimeriez regarder en priorité : nous adaptons le niveau d’audit et le devis à votre situation, sans engagement de votre part.",
     },
     {
       q: "Que deviennent les informations que j’indique ?",
-      r: "Elles servent uniquement à répondre à votre demande et à établir le devis. Elles sont traitées dans le respect du RGPD, avec un hébergement dans l’Union européenne. Les détails, dont vos droits d’accès et de suppression, figurent dans la politique de confidentialité.",
+      r: "Elles servent uniquement à répondre à votre demande et à établir le devis. Elles sont traitées dans le respect du RGPD, avec un hébergement dans l’Union européenne. Les détails, dont vos droits d’accès et de suppression, figurent dans la politique de confidentialité, liée sous le formulaire.",
     },
   ] satisfies QR[],
   fin: {
-    titre: { avant: "Un audit, ", accent: "pour commencer" },
+    titre: { avant: "Savoir où l’IA vous fait ", accent: "gagner", apres: "\u202f?" },
     liens: [
       { nom: "La Journée IA", href: "/fr/journee-ia" },
       { nom: "Le prix d’un audit IA", href: "/fr/prix-audit-ia" },

@@ -71,6 +71,16 @@ export const questionParId = (id: string): QuestionFaq2027 | undefined =>
 export const questionsDuTheme = (slug: string): QuestionFaq2027[] =>
   QUESTIONS.filter((q) => q.cat === slug);
 
+/**
+ * Réponse abrégée des pages thématiques (maquette 24-faq) : la première phrase de la réponse, plus la suivante si la
+ * première est très courte (moins de 6 mots). La fiche porte la réponse entière.
+ */
+export function resumeReponse(q: QuestionFaq2027): string {
+  const ph = phrases(q.reponse[0] ?? "");
+  const premiere = ph[0] ?? "";
+  return mots(premiere) < 6 && ph[1] ? `${premiere} ${ph[1]}` : premiere;
+}
+
 /** Texte brut d'une réponse (= texte du JSON-LD ; identique au texte visible). */
 export const texteReponse = (q: QuestionFaq2027): string => q.reponse.join(" ");
 
