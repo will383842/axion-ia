@@ -1,6 +1,12 @@
 import { test, expect } from "@playwright/test";
 
-import { activerApercu, axeSansErreur, eteindreApercu, verifierLiensDuMain } from "./outils";
+import {
+  activerApercu,
+  axeSansErreur,
+  eteindreApercu,
+  verifierLiensDuMain,
+  feuilleAppliquee,
+} from "./outils";
 
 /**
  * FAQ et AI Act v2027 : aperçu admin (cookie d'aperçu, projet `chromium` seulement : cookie `Secure`).
@@ -38,6 +44,7 @@ test.describe("FAQ et AI Act v2027, aperçu éteint", () => {
       expect(html).not.toContain("/refonte/pages/faq.css");
       // Une balise `preload` peut apparaître après hydratation (préchargement des liens vers les pages allumées) : seule une feuille APPLIQUÉE compte.
       expect(html).not.toMatch(/<link[^>]*rel="stylesheet"[^>]*socle-2027\.css/);
+      expect(html).not.toMatch(/<style[^>]*data-href="[^"]*socle-2027\.css/);
     });
   }
 });
@@ -132,11 +139,7 @@ test.describe("FAQ et AI Act v2027, aperçu allumé", () => {
         expect(debordants).toEqual([]);
 
         // La feuille de la page est réellement chargée.
-        const feuille = await page.evaluate(() =>
-          [...document.styleSheets].some(
-            (s) => (s.href ?? "").includes("faq.css") && s.cssRules.length > 0,
-          ),
-        );
+        const feuille = await feuilleAppliquee(page, "faq.css");
         expect(feuille).toBe(true);
 
         // Cibles tactiles ≥ 44 px au téléphone.

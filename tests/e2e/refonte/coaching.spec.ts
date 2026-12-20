@@ -1,6 +1,12 @@
 import { test, expect } from "@playwright/test";
 
-import { activerApercu, axeSansErreur, eteindreApercu, verifierLiensDuMain } from "./outils";
+import {
+  activerApercu,
+  axeSansErreur,
+  eteindreApercu,
+  verifierLiensDuMain,
+  feuilleAppliquee,
+} from "./outils";
 
 // CI : chaque page vérifie axe et tous les liens de <main> ; 30 s ne suffisent pas sur un runner chargé (audit du 17/12).
 test.describe.configure({ timeout: 90_000 });
@@ -21,6 +27,7 @@ test.describe("Coaching IA v2027, aperçu éteint", () => {
     expect(html).not.toContain("/refonte/pages/coaching.css");
     // Une balise `preload` peut apparaître après hydratation (préchargement des liens vers les pages allumées) : seule une feuille APPLIQUÉE compte.
     expect(html).not.toMatch(/<link[^>]*rel="stylesheet"[^>]*socle-2027\.css/);
+    expect(html).not.toMatch(/<style[^>]*data-href="[^"]*socle-2027\.css/);
   });
 });
 
@@ -108,12 +115,8 @@ test.describe("Coaching IA v2027, aperçu allumé", () => {
       expect(debordants).toEqual([]);
 
       // La feuille de la page est réellement chargée (réponse 200) ET appliquée (style calculé du héros).
-      const href = await page
-        .locator('link[rel="stylesheet"][href*="coaching.css"]')
-        .getAttribute("href");
-      expect(href).not.toBeNull();
-      const css = await page.request.get(href!);
-      expect(css.status()).toBe(200);
+      // (feuille écrite dans le HTML depuis VITESSE : `<style data-href>` ; repli `<link>` accepté)
+      expect(await feuilleAppliquee(page, "coaching.css")).toBe(true);
       const grille = await page.evaluate(
         () => getComputedStyle(document.querySelector(".cch-hero-in")!).display,
       );

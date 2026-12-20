@@ -1,6 +1,12 @@
 import { test, expect, devices, type Page } from "@playwright/test";
 
-import { activerApercu, axeSansErreur, eteindreApercu, verifierLiensDuMain } from "./outils";
+import {
+  activerApercu,
+  axeSansErreur,
+  eteindreApercu,
+  verifierLiensDuMain,
+  feuilleAppliquee,
+} from "./outils";
 
 /**
  * Sites web IA v2027 (hub + gabarit des 13 pages) : aperçu admin (cookie d'aperçu, projet `chromium` seulement :
@@ -79,11 +85,7 @@ async function verifier(page: Page, p: (typeof PAGES)[number]) {
   expect(deformees).toEqual([]);
 
   // La feuille de la famille est réellement chargée.
-  const feuille = await page.evaluate(() =>
-    [...document.styleSheets].some(
-      (s) => (s.href ?? "").includes("sites-web.css") && s.cssRules.length > 0,
-    ),
-  );
+  const feuille = await feuilleAppliquee(page, "sites-web.css");
   expect(feuille).toBe(true);
 
   await axeSansErreur(page);
@@ -100,6 +102,7 @@ test.describe("Sites web IA v2027, aperçu éteint", () => {
       expect(html).not.toContain("/refonte/pages/sites-web.css");
       // Une balise `preload` peut apparaître après hydratation (préchargement des liens vers les pages allumées) : seule une feuille APPLIQUÉE compte.
       expect(html).not.toMatch(/<link[^>]*rel="stylesheet"[^>]*socle-2027\.css/);
+      expect(html).not.toMatch(/<style[^>]*data-href="[^"]*socle-2027\.css/);
     });
   }
 });

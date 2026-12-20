@@ -1,6 +1,12 @@
 import { test, expect, type Page } from "@playwright/test";
 
-import { activerApercu, axeSansErreur, eteindreApercu, verifierLiensDuMain } from "./outils";
+import {
+  activerApercu,
+  axeSansErreur,
+  eteindreApercu,
+  verifierLiensDuMain,
+  feuilleAppliquee,
+} from "./outils";
 
 /**
  * Parcours de rendez-vous v2027 (écran 1 et porte 2) : aperçu admin (cookie d'aperçu, projet `chromium` seulement :
@@ -70,6 +76,7 @@ test.describe("Parcours de rendez-vous v2027, aperçu éteint", () => {
     expect(html).not.toContain("/refonte/pages/appel.css");
     // Une balise `preload` peut apparaître après hydratation (préchargement des liens vers les pages allumées) : seule une feuille APPLIQUÉE compte.
     expect(html).not.toMatch(/<link[^>]*rel="stylesheet"[^>]*socle-2027\.css/);
+    expect(html).not.toMatch(/<style[^>]*data-href="[^"]*socle-2027\.css/);
   });
 
   test("/fr/appel/demande-diagnostic : 404 tant que la nouvelle version n'est pas rendue", async ({
@@ -116,11 +123,7 @@ test.describe("Parcours de rendez-vous v2027, aperçu allumé", () => {
         await expect(page.locator("a.rd-porte")).toHaveCount(2);
         await controles(page);
 
-        const feuille = await page.evaluate(() =>
-          [...document.styleSheets].some(
-            (s) => (s.href ?? "").includes("/appel.css") && s.cssRules.length > 0,
-          ),
-        );
+        const feuille = await feuilleAppliquee(page, "/appel.css");
         expect(feuille).toBe(true);
 
         if (l === 390 || l === 1440) {
