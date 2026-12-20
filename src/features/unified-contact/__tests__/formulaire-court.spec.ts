@@ -65,7 +65,7 @@ describe("branchement dans traiter.ts", () => {
     for (const s of [
       "unifiedContactSchemaHerite",
       "unifiedContactSchemaEquipe",
-      "unifiedContactSchema)",
+      "unifiedContactSchemaEquipe : unifiedContactSchema;",
     ])
       expect(src).toContain(s);
   });

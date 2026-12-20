@@ -99,6 +99,7 @@ describe("fiche : « Changer la date »", () => {
       jobId: "j1",
       ...BASE_AJ,
       statutRelecture: "pending",
+      aRelire: true,
       empreinte: null,
     });
     const a = await rendre("a-1", { genre: "a", ...BASE_AJ, lienSite: "/fr/blog/x" });

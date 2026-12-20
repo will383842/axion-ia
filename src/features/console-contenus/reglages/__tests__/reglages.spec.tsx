@@ -99,7 +99,9 @@ describe("réglages de la console contenus", () => {
     const motif = screen.getByLabelText(/Motif de la pause/) as HTMLInputElement;
     expect(motif.required).toBe(true);
     expect(motif.name).toBe("motif");
-    expect(screen.getByRole("button", { name: "Tout mettre en pause" })).toBeTruthy();
+    expect(screen.getByText("Tout mettre en pause")).toBeTruthy();
+    // Le motif est dans une petite fenêtre (<details>), fermée tant qu'on n'a pas cliqué.
+    expect(motif.closest("details")?.hasAttribute("open")).toBe(false);
     expect(container.querySelector("form")).toBeTruthy();
   });
 
@@ -109,7 +111,10 @@ describe("réglages de la console contenus", () => {
       activatedAt: "2026-12-20T10:00:00.000Z",
       reason: "Relecture générale",
     });
-    await rendre("super_admin");
+    const { container } = await rendre("super_admin");
+    const inter = container.querySelector(".cc-inter");
+    expect(inter?.className).toBe("cc-inter cc-off");
+    expect(container.querySelector(".cc-off")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Reprendre" })).toBeTruthy();
     expect(screen.getByText(/Relecture générale/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Tout mettre en pause" })).toBeNull();

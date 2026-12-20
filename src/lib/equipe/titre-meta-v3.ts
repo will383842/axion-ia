@@ -349,9 +349,9 @@ export function metaBesoinVilleV3(e: EntreeBesoinVilleV3): string {
   ];
   const fins = [
     ...(depuis ? [""] : []),
-    `Axion-IA.com prend ensuite en charge la mission.`,
+    `Écrivez à ${prenom} depuis sa page.`,
     `Écrivez à ${prenom} via Axion-IA.com.`,
-    `Contactez ${prenom} sur Axion-IA.com.`,
+    `Contactez ${prenom} depuis sa page.`,
   ];
   const valides: Array<{ texte: string; rang: number }> = [];
   for (let bi = 0; bi < besoins.length; bi++) {

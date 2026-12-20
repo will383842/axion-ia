@@ -32,13 +32,13 @@ describe("calendrier du mois", () => {
     const pub = screen.getByRole("link", { name: /Article en ligne/ });
     expect(pub.className).toContain("cc-pub");
     expect(pub.className).toContain("cc-g");
-    expect(pub.textContent).toContain("✓");
+    expect(pub.textContent).toContain("Publié");
     expect(pub.getAttribute("href")).toBe(`/fr/${P}/contenus/article/a-1`);
 
     const prevu = screen.getByRole("link", { name: /Sujet à venir/ });
     expect(prevu.className).toContain("cc-prevu");
     expect(prevu.className).toContain("cc-v");
-    expect(prevu.textContent).toContain("◷");
+    expect(prevu.textContent).toContain("Prévu");
     expect(prevu.getAttribute("href")).toBe(`/fr/${P}/contenus/article/s-9`);
   });
 
@@ -46,8 +46,7 @@ describe("calendrier du mois", () => {
     rendre();
     const a = screen.getByRole("link", { name: /Texte écrit/ });
     expect(a.className).toContain("cc-prevu");
-    expect(a.textContent).toContain("◷");
-    expect(a.textContent).toContain("à relire");
+    expect(a.textContent).toContain("À relire");
     expect(a.getAttribute("href")).toBe(`/fr/${P}/contenus/article/j-4`);
   });
 
@@ -62,20 +61,23 @@ describe("calendrier du mois", () => {
   it("légendes des états et des familles, un seul h1", () => {
     rendre();
     const etats = screen.getByLabelText("Légende des états");
-    expect(within(etats).getByText(/✓ Publié/)).toBeTruthy();
-    expect(within(etats).getAllByText(/◷ Prévu/).length).toBeGreaterThan(0);
+    expect(within(etats).getByText(/Publié : couleur pleine et coche/)).toBeTruthy();
+    expect(within(etats).getAllByText(/Prévu : fond blanc et pointillés/).length).toBeGreaterThan(
+      0,
+    );
     const fam = screen.getByLabelText("Légende des familles");
-    for (const l of ["Guide", "Ville", "Actualité"]) expect(within(fam).getByText(l)).toBeTruthy();
+    for (const l of ["Guides", "Villes", "Actualités"])
+      expect(within(fam).getByText(l)).toBeTruthy();
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(document.querySelector("main")).toBeNull();
   });
 
   it("boutons mois précédent et suivant par ?mois=", () => {
     rendre("2026-01");
-    expect(screen.getByRole("link", { name: /Mois précédent/ }).getAttribute("href")).toBe(
+    expect(screen.getByRole("link", { name: /Décembre/ }).getAttribute("href")).toBe(
       `/fr/${P}/contenus/calendrier?mois=2025-12`,
     );
-    expect(screen.getByRole("link", { name: /Mois suivant/ }).getAttribute("href")).toBe(
+    expect(screen.getByRole("link", { name: /Février/ }).getAttribute("href")).toBe(
       `/fr/${P}/contenus/calendrier?mois=2026-02`,
     );
   });

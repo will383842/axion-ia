@@ -34,57 +34,64 @@ export function Pause({
   peutAgir: boolean;
 }) {
   const depuis = dateFr(etat?.activatedAt);
+  const enPause = etat?.active === true;
   return (
-    <section className="cc-carte cc-reg-pause" aria-labelledby="reg-pause-titre">
-      <h2 id="reg-pause-titre">Publication automatique</h2>
-      {erreur ? (
-        <p role="alert" className="cc-tag cc-framb">
-          {erreur}
-        </p>
-      ) : null}
-      {etat === null ? (
-        <p>
-          <span className="cc-tag cc-sable">État inconnu</span> L’état n’a pas pu être lu. Réessayez
-          dans un instant.
-        </p>
-      ) : etat.active ? (
-        <>
-          <p>
-            <span className="cc-tag cc-framb">⏸ En pause</span>{" "}
-            {depuis ? `Depuis le ${depuis}.` : null}
+    <section
+      className="cc-carte cc-reg-pause"
+      aria-labelledby="reg-pause-titre"
+      data-etat={etat === null ? "inconnu" : enPause ? "pause" : "active"}
+    >
+      <div>
+        <h3 id="reg-pause-titre">Publication automatique</h3>
+        <div className="cc-info">
+          <span>
+            {etat === null
+              ? "L’état n’a pas pu être lu. Réessayez dans un instant."
+              : enPause
+                ? `Aucun écrit ne part tant que la pause dure${depuis ? ` (depuis le ${depuis})` : ""}.`
+                : "Les articles approuvés sont publiés tout de suite."}
+          </span>
+        </div>
+        {enPause && etat?.reason ? <div className="cc-info">Motif : {etat.reason}</div> : null}
+        {erreur ? (
+          <p role="alert" className="cc-tag cc-framb">
+            {erreur}
           </p>
-          {etat.reason ? <p>Motif : {etat.reason}</p> : null}
-          <p>Aucun écrit ne part tant que la pause dure.</p>
-        </>
+        ) : null}
+      </div>
+      {etat === null ? (
+        <span className="cc-tag cc-sable">État inconnu</span>
       ) : (
-        <p>
-          <span className="cc-tag cc-vert">✓ Active</span> Les contenus prévus partent comme au
-          calendrier.
-        </p>
+        <span className={enPause ? "cc-inter cc-off" : "cc-inter"} role="status">
+          <i aria-hidden="true" />
+          {enPause ? "En pause" : "Allumée"}
+        </span>
       )}
-
       {etat !== null && peutAgir ? (
-        etat.active ? (
+        enPause ? (
           <form action={reprendre}>
-            <SubmitButton className="cc-btn cc-btn-p" pendingLabel="Reprise…">
+            <SubmitButton className="cc-btn cc-btn-p cc-sm" pendingLabel="Reprise…">
               Reprendre
             </SubmitButton>
           </form>
         ) : (
-          <form action={mettreEnPause} className="cc-reg-form">
-            <label htmlFor="reg-motif">Motif de la pause (obligatoire)</label>
-            <input id="reg-motif" name="motif" type="text" required maxLength={280} />
-            <ConfirmSubmitButton
-              className="cc-btn cc-btn-s"
-              confirmMessage="Mettre toute la publication automatique en pause ? Plus rien ne partira jusqu’à la reprise."
-            >
-              Tout mettre en pause
-            </ConfirmSubmitButton>
-          </form>
+          <details className="cc-menu-plus cc-reg-fenetre">
+            <summary className="cc-btn cc-btn-s cc-sm">Tout mettre en pause</summary>
+            <form action={mettreEnPause} className="cc-reg-form">
+              <label htmlFor="reg-motif">Motif de la pause (obligatoire)</label>
+              <input id="reg-motif" name="motif" type="text" required maxLength={280} />
+              <ConfirmSubmitButton
+                className="cc-btn cc-btn-s cc-sm"
+                confirmMessage="Mettre toute la publication automatique en pause ? Plus rien ne partira jusqu’à la reprise."
+              >
+                Confirmer la pause
+              </ConfirmSubmitButton>
+            </form>
+          </details>
         )
       ) : null}
       {etat !== null && !peutAgir ? (
-        <p className="cc-info">Seuls les administrateurs peuvent mettre en pause ou reprendre.</p>
+        <span className="cc-info">Seuls les administrateurs peuvent agir ici.</span>
       ) : null}
     </section>
   );

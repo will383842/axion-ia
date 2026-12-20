@@ -50,9 +50,10 @@ export default async function PageReglages({
 
   return (
     <Cadre adminPrefix={adminPrefix} actif="reglages">
-      <div className="cc-tete">
-        <h1>Réglages</h1>
-      </div>
+      <h1>
+        Les <em>réglages</em>
+      </h1>
+      <p className="cc-date">Tout ce qui se règle une fois et sert ensuite à chaque article.</p>
       <Pause etat={etat} peutAgir={peutAgir} erreur={erreur} />
       <Tuiles
         adminPrefix={adminPrefix}
