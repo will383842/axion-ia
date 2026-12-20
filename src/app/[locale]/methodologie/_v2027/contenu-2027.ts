@@ -43,7 +43,7 @@ export const FIL = [
 export const PUBLICS = ["Entreprises", "associations", "collectivités", "administrations"] as const;
 
 export const H1 = {
-  avant: "Méthodologie IA en entreprise : de l’audit aux gains ",
+  avant: "Méthodologie IA en entreprise : de l’audit aux gains ",
   accent: "mesurés",
 } as const;
 
@@ -159,5 +159,5 @@ export const FAQ: ReadonlyArray<QuestionFaq> = [
 // ── Dernier écran ───────────────────────────────────────────────────────────────────────────────────────────────────
 
 export const APPEL_FINAL = {
-  titre: { avant: "Des gains mesurés ? ", accent: "Parlons-en." },
+  titre: { avant: "Des gains mesurés ? ", accent: "Parlons-en." },
 } as const;

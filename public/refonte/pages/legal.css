@@ -433,3 +433,7 @@
 .p27 .l-txt p { font-size: 1.0625rem; line-height: 1.65; }
 .p27 .l-voir-g { gap: 0; }
 .p27 .l-hero .p27-fil li + li::before { content: "›"; }
+.p27 .l-final p { font-size: clamp(1.0625rem, 0.98rem + 0.35vw, 1.25rem); font-weight: 500; }
+@media (max-width: 599px) {
+  .p27 .l-final .p27-btn { width: 100%; }
+}
