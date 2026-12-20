@@ -197,3 +197,17 @@
   margin-left: 0.5em;
   flex: none;
 }
+
+/* Maintenance : en-tête et pied du tunnel (logo seul, trois liens), comme la maquette */
+.p27 .err-tun { position: sticky; top: 0; z-index: 20; background: var(--color-bg); border-bottom: 1px solid var(--color-sand-deep); }
+.p27 .err-tun-row { display: flex; align-items: center; min-height: 64px; }
+.p27 .err-logo { display: inline-flex; align-items: center; min-height: var(--tap-min, 44px); }
+.p27 .err-pied { background: var(--color-mocha); color: var(--color-mocha-fg); padding: var(--s-6) 0; }
+.p27 .err-pied .p27-in { display: flex; flex-direction: column; align-items: center; gap: var(--s-3); text-align: center; }
+.p27 .err-pied ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 8px; }
+.p27 .err-pied a { color: var(--color-mocha-fg); display: inline-flex; align-items: center; min-height: var(--tap-min, 44px); padding: 0 10px; text-underline-offset: 4px; }
+.p27 .err-pied .err-logo img { height: 33px; width: auto; }
+@media (min-width: 768px) {
+  .p27 .err-pied .p27-in { flex-direction: row; justify-content: space-between; text-align: left; }
+}
+.p27 .err-tun .err-logo img { height: 44px; width: auto; }

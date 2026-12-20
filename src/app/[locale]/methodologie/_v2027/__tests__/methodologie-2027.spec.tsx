@@ -22,7 +22,6 @@ import {
 } from "@/content/journee-ia-commun";
 
 import * as contenu from "../contenu-2027";
-import { jsonLdMethodologie2027 } from "../jsonld-2027";
 import { CorpsMethodologie2027 } from "../Corps";
 
 const DOSSIER = resolve(__dirname, "..");
@@ -121,7 +120,7 @@ describe("rendu du corps", () => {
     const h1 = texteDe(html.match(/<h1[\s\S]*?<\/h1>/)![0])
       .replace(/\s+/g, " ")
       .trim();
-    expect(h1).toBe("Notre méthode : de l’audit aux gains mesurés");
+    expect(h1).toBe("Méthodologie IA en entreprise : de l’audit aux gains mesurés");
     expect(html).toContain('data-refonte="2027"');
     expect(html).toContain('data-page="methodologie"');
     expect(html).not.toContain("<main");
@@ -130,7 +129,9 @@ describe("rendu du corps", () => {
 
   it("les cinq H2 de la FICHE-SEO, dans l'ordre", () => {
     const h2 = [...rendu().matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map((m) =>
-      texteDe(m[1]!).replace(/\s+/g, " ").trim(),
+      texteDe(m[1]!.replace(/<\/?em[^>]*>/g, ""))
+        .replace(/\s+/g, " ")
+        .trim(),
     );
     expect(h2.slice(0, 5)).toEqual([
       "Les 4 temps de la méthode",
@@ -167,21 +168,6 @@ describe("rendu du corps", () => {
     expect(t).not.toMatch(/anonymis/i);
   });
 
-  it("le « 4 » du parcours porte sa propre classe, sur le texte (pas sur un frère de cercle)", () => {
-    const css = readFileSync(
-      resolve(process.cwd(), "public/refonte/pages/methodo-transparence.css"),
-      "utf8",
-    );
-    expect(css).not.toContain(".mt-route-fin + .mt-route-n");
-    expect(css).toMatch(/\.mt-route-n-fin\s*\{[^}]*fill:\s*var\(--color-ink\)/);
-    expect(
-      readFileSync(
-        resolve(process.cwd(), "src/app/[locale]/methodologie/_v2027/visuels.tsx"),
-        "utf8",
-      ),
-    ).toContain("mt-route-n mt-route-n-fin");
-  });
-
   it("deux boutons d'appel au plus, tous vers /fr/appel avec depuis", () => {
     const appels = [...rendu().matchAll(/href="(\/fr\/appel[^"]*)"/g)].map((m) => m[1]);
     expect(appels.length).toBeLessThanOrEqual(2);
@@ -210,12 +196,12 @@ describe("rendu du corps", () => {
     }
   });
 
-  it("la FAQ visible est exactement le FAQPage (7 questions, même texte)", () => {
+  it("la FAQ visible est exactement le FAQPage (4 questions, même texte)", () => {
     const html = rendu();
     const visibles = [...html.matchAll(/<summary data-faq-q="[^"]*">([\s\S]*?)<\/summary>/g)].map(
       (m) => texteDe(m[1]!).replace(/\s+/g, " ").trim(),
     );
-    expect(visibles).toHaveLength(7);
+    expect(visibles).toHaveLength(4);
     const bloc = [
       ...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g),
     ]
@@ -226,25 +212,23 @@ describe("rendu du corps", () => {
     };
     expect(bloc.mainEntity.map((q) => q.name)).toEqual(contenu.FAQ.map((x) => x.q));
     expect(bloc.mainEntity.map((q) => q.acceptedAnswer.text)).toEqual(contenu.FAQ.map((x) => x.r));
-    const reponses = [
-      ...html.matchAll(/<p class="p27-rep" data-faq-a="[^"]*">([\s\S]*?)<\/p>/g),
-    ].map((m) => texteDe(m[1]!).replace(/\s+/g, " ").trim());
+    const reponses = [...html.matchAll(/<p data-faq-a="[^"]*">([\s\S]*?)<\/p>/g)].map((m) =>
+      texteDe(m[1]!).replace(/\s+/g, " ").trim(),
+    );
     expect(reponses).toEqual(contenu.FAQ.map((x) => x.r));
   });
 
-  it("JSON-LD : WebPage, Article, HowTo (4 étapes visibles, sans durée ni coût), FAQPage, BreadcrumbList", () => {
+  it("JSON-LD : WebPage, Article, FAQPage, BreadcrumbList ; aucun HowTo (retiré, accord de PC 3 non obtenu)", () => {
     const html = rendu();
     const brut = [
       ...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g),
     ]
       .map((m) => m[1]!)
       .join(" ");
-    for (const t of ["WebPage", "Article", "HowTo", "FAQPage", "BreadcrumbList"]) {
+    for (const t of ["WebPage", "Article", "FAQPage", "BreadcrumbList"]) {
       expect(brut, t).toContain(`"@type":"${t}"`);
     }
-    expect(brut).not.toMatch(/totalTime|estimatedCost|"Organization"/);
-    const howTo = jsonLdMethodologie2027()[2] as { step: { name: string }[] };
-    expect(howTo.step.map((s) => s.name)).toEqual(contenu.TEMPS.map((t) => t.nom));
+    expect(brut).not.toMatch(/HowTo|totalTime|estimatedCost|"Organization"/);
     const t = texteDe(html);
     for (const s of contenu.TEMPS) expect(t).toContain(s.nom);
   });

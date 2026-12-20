@@ -36,8 +36,6 @@ export const FIL = [
   { nom: "Transparence IA", href: CHEMIN },
 ] as const;
 
-export const PUCE = "Article 50 · règlement européen sur l’IA";
-
 export const H1 = {
   avant: "Transparence IA : où nous utilisons ",
   accent: "l’IA",
@@ -61,7 +59,7 @@ export const ETIQUETTE = {
     { texte: "Rédigés avec l’aide de l’IA", precision: null },
     { texte: "Contrôles automatiques avant publication", precision: null },
     { texte: "Chiffres revérifiés après la mise en ligne", precision: null },
-    { texte: "Relecture humaine quand un contrôle bloque, et sur signalement", precision: null },
+    { texte: "Relecture humaine sur signalement", precision: null },
   ],
 } as const;
 
@@ -84,15 +82,18 @@ export const QUI = {
       "Répond à vos messages, sans filtre d’IA.",
     ],
   },
-  note: "La relecture humaine n’est pas systématique sur l’ensemble de la production. Nous le disons clairement.",
 } as const;
 
 // ── Vos données et vos droits ───────────────────────────────────────────────────────────────────────────────────────
 
+/** Vrai quand l'annonce de l'enregistrement des rendez-vous est allumée : les phrases de `textesPagesIa` changent alors. */
+const ANNONCE = textesPagesIa("fr").trFaqLlm !== textesPagesIa("fr", false).trFaqLlm;
+
 export const DONNEES = {
-  /** Phrase tenue par `textesPagesIa` : elle suit l'annonce de l'enregistrement des rendez-vous. */
-  sous: textesPagesIa("fr").trDroitsIa,
-  droits: ["Accès", "Rectification", "Effacement", "Opposition", "Portabilité", "Limitation"],
+  /** Phrase de la maquette, sous le bouton. */
+  six: "Accès, rectification, effacement, opposition, portabilité, limitation : vous les exercez depuis Mes données.",
+  /** Phrase tenue par `textesPagesIa` : affichée seulement une fois l'annonce de l'enregistrement des rendez-vous allumée. */
+  annonce: ANNONCE ? textesPagesIa("fr").trDroitsIa : null,
   bouton: { href: "/fr/mes-donnees", libelle: "Exercer mes droits" },
   liens: [
     { href: "/fr/politique-confidentialite", libelle: "Politique de confidentialité" },
@@ -112,7 +113,11 @@ export const NE_FAISONS_PAS = [
 export const FAQ: ReadonlyArray<QuestionFaq> = [
   {
     q: "Mes données vont-elles dans un modèle d’IA ?",
-    r: `${textesPagesIa("fr").trFaqLlm} Vous pouvez vous opposer à tout traitement de vos données par un modèle d’IA en écrivant à contact@axion-ia.com ou depuis la page Mes données.`,
+    r: `${
+      ANNONCE
+        ? textesPagesIa("fr").trFaqLlm
+        : "Les consignes envoyées aux modèles ne contiennent aucune donnée personnelle de visiteur, donc vos données n’y entrent pas."
+    } Vous pouvez vous opposer à tout traitement de vos données par un modèle d’IA en écrivant à contact@axion-ia.com ou depuis la page Mes données.`,
   },
   {
     q: "Le règlement européen sur l’IA vous concerne-t-il ?",
@@ -129,6 +134,8 @@ export const FAQ: ReadonlyArray<QuestionFaq> = [
 ];
 
 // ── Dernier écran ───────────────────────────────────────────────────────────────────────────────────────────────────
+
+export const MICRO_FIN = "Un échange, en visio ou par téléphone, gratuit et sans engagement.";
 
 export const FIN = {
   titre: { avant: "Une question sur notre usage de ", accent: "l’IA", apres: " ?" },

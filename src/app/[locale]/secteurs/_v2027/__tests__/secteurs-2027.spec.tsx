@@ -97,27 +97,31 @@ describe("source du texte", () => {
     expect(contenu.SECTEURS_2027.map((s) => s.label)).toEqual(CLIENT_SECTORS.map((s) => s.labelFr));
   });
 
-  it("chaque secteur : cinq tâches variées, trois questions, titre ≤ 52 caractères, illustration (SVG) et texte alternatif", () => {
+  it("chaque secteur : cinq tâches variées, quatre questions, titre ≤ 52 caractères, photos (WebP) et texte alternatif", () => {
     for (const s of contenu.SECTEURS_2027) {
       expect(s.taches, s.slug).toHaveLength(5);
       expect(new Set(s.taches.map((t) => t.titre)).size, s.slug).toBe(5);
-      expect(s.faq, s.slug).toHaveLength(3);
+      expect(s.faq, s.slug).toHaveLength(4);
       expect(s.titreMeta.length, s.slug).toBeLessThanOrEqual(52 + " · Axion-IA.com".length);
       expect(s.titreMeta, s.slug).toMatch(/ · Axion-IA\.com$/);
       expect(s.alt.length, s.slug).toBeGreaterThan(10);
       for (const t of s.taches) expect(`${t.titre} ${t.avant} ${t.apres}`).not.toMatch(/\d/);
-      for (const v of ["hero", "hero-mobile", "vignette"])
+      for (const v of [96, 640, 1200])
         expect(
-          existsSync(
-            resolve(SECTEURS, `../../../../public/illustrations/secteurs/${s.slug}-${v}.svg`),
-          ),
+          existsSync(resolve(SECTEURS, `../../../../public/refonte/secteurs/${s.slug}-${v}.webp`)),
+          `${s.slug} ${v}`,
         ).toBe(true);
+      expect(s.credit.url, s.slug).toMatch(/^https:\/\/unsplash\.com\/@/);
+      for (const f of s.faq) expect(mots(f.r), `${s.slug} : ${f.q}`).toBeLessThanOrEqual(65);
     }
   });
 
-  it("la réponse directe (« En bref ») tient en 40 mots au plus", () => {
-    for (const s of contenu.SECTEURS_2027) expect(mots(s.reponse), s.slug).toBeLessThanOrEqual(40);
-    expect(mots(contenu.HUB.enBref)).toBeLessThanOrEqual(45);
+  it("la réponse directe (« En bref ») tient en 45 mots au plus et cite la marque", () => {
+    for (const s of contenu.SECTEURS_2027) {
+      expect(mots(s.bref), s.slug).toBeLessThanOrEqual(45);
+      expect(s.bref, s.slug).toContain("Axion-IA.com");
+    }
+    expect(mots(contenu.HUB.enBref)).toBeLessThanOrEqual(50);
   });
 });
 
@@ -179,16 +183,16 @@ describe("pages rendues", () => {
     }
   });
 
-  it("FAQPage = texte visible (hub : 5 questions ; fiche : 3 ; activité : aucune)", () => {
+  it("FAQPage = texte visible (hub : 4 questions ; fiche : 4 ; activité : aucune)", () => {
     const faqHub = jsonLd(hub).filter((n) => n["@type"] === "FAQPage");
     expect(faqHub).toHaveLength(1);
     const q = (faqHub[0]!["mainEntity"] as Array<{ name: string }>).map((x) => x.name);
-    expect(q).toHaveLength(5);
-    for (const n of q) expect(texteDe(hub).replace(/\s+/g, " ")).toContain(n);
+    expect(q).toHaveLength(4);
+    for (const n of q) expect(norm(texteDe(hub))).toContain(norm(n));
     for (const { s, html } of fiches) {
       const f = jsonLd(html).filter((n) => n["@type"] === "FAQPage");
       expect(f, s.slug).toHaveLength(1);
-      expect((f[0]!["mainEntity"] as unknown[]).length, s.slug).toBe(3);
+      expect((f[0]!["mainEntity"] as unknown[]).length, s.slug).toBe(4);
     }
     for (const { html } of activites)
       expect(jsonLd(html).some((n) => n["@type"] === "FAQPage")).toBe(false);
@@ -212,12 +216,12 @@ describe("pages rendues", () => {
   });
 
   it("fil d'Ariane visible ; photo de fiche avec texte alternatif, dimensions fixes ; rien de déformé", () => {
-    for (const { nom, html } of toutes) expect(html, nom).toContain('class="p27-fil"');
+    for (const { nom, html } of toutes) expect(html, nom).toContain('class="sc-fil');
     for (const { s, html } of fiches) {
       expect(html, s.slug).toContain(`alt="${s.alt}"`);
       expect(html, s.slug).toMatch(/width="1200"[^>]*height="750"/);
-      expect(html, s.slug).not.toMatch(/unsplash/i);
-      expect(html, s.slug).toContain(`/illustrations/secteurs/${s.slug}-hero.svg`);
+      expect(html, s.slug).toContain(s.credit.url.replace(/&/g, "&amp;"));
+      expect(html, s.slug).toContain(`/refonte/secteurs/${s.slug}-1200.webp`);
     }
     for (const img of hub.match(/<img[^>]*>/g) ?? []) {
       expect(img).toMatch(/width="\d+"/);
@@ -260,12 +264,12 @@ describe("conformité à la maquette du 19/12", () => {
       expect(texteGarde(html)).toContain("Un exemple, avant et après");
     }
   });
-  it("titre final de maquette, signature « Qui est derrière », aucun crédit Unsplash", () => {
+  it("titre final de maquette, signature « Qui est derrière », crédits Unsplash visibles (CGU)", () => {
     for (const { nom, html } of toutes) {
       expect(texteGarde(html), nom).toContain("Des heures rendues dans votre métier ? Parlons-en.");
       expect(texteGarde(html), nom).toContain("sous la responsabilité de Williams Jullin");
       expect(html, nom).toContain('href="/fr/equipe/williams"');
-      expect(html, nom).not.toMatch(/unsplash|Crédits photos/i);
+      expect(html, nom).toMatch(/Crédits photos \(Unsplash\)/);
     }
   });
 });

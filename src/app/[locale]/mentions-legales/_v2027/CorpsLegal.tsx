@@ -181,7 +181,7 @@ export function CorpsLegal2027({
             <FilAriane
               items={[
                 { nom: "Accueil", href: "/" },
-                { nom: title, href: canonicalPath ?? cheminFil ?? "/" },
+                { nom: nomPage, href: canonicalPath ?? cheminFil ?? "/" },
               ]}
             />
             <p className="l-chip">{isFr ? "Légal" : "Legal"}</p>
@@ -282,18 +282,32 @@ export function CorpsLegal2027({
       {relatedLinks && relatedLinks.length > 0 ? (
         <section className="l-voir" aria-label={isFr ? "Voir aussi" : "See also"}>
           <div className="p27-in l-voir-g">
-            <nav aria-label={isFr ? "Voir aussi" : "See also"}>
-              <p className="l-voir-t">{isFr ? "Voir aussi" : "See also"}</p>
-              <ul className="l-lies">
-                {relatedLinks.map((l) => (
-                  <li key={l.href}>
-                    <Link href={`/fr${l.href}`} prefetch={false}>
-                      {l.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
+            <h2 className="l-voir-t">{isFr ? "Voir aussi" : "See also"}</h2>
+            <ul className="l-lies">
+              {relatedLinks.map((l) => (
+                <li key={l.href}>
+                  <Link href={`/fr${l.href}`} prefetch={false}>
+                    <span>{l.label}</span>
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="20"
+                      height="20"
+                      aria-hidden="true"
+                      focusable="false"
+                    >
+                      <path
+                        d="M5 12h14m-6-6 6 6-6 6"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
       ) : null}

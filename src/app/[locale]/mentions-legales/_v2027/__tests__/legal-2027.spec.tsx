@@ -106,7 +106,8 @@ describe("règle d'or : aucun mot juridique changé", () => {
       expect(idsNouveau).toEqual(idsAncien);
       expect(idsNouveau).toEqual(ancres(c.sections));
       expect(html.match(/<h1[\s>]/g)?.length).toBe(1);
-      expect((html.match(/<h2[\s>]/g) ?? []).length).toBe(c.sections.length + 1); // + le titre de l'appel final
+      const voirAussi = html.includes('class="l-voir-t"') ? 1 : 0; // titre « Voir aussi » (h2 de la maquette)
+      expect((html.match(/<h2[\s>]/g) ?? []).length).toBe(c.sections.length + 1 + voirAussi); // + l'appel final
       expect(html).not.toMatch(/display:\s*none/);
     });
   }

@@ -20,6 +20,15 @@ export function CorpsMaintenance2027() {
   return (
     <CadrePage2027 cle={CLE_ERREUR}>
       <FeuillePage2027 cle={CLE_ERREUR} />
+      <header className="err-tun" data-chrome="entete-tunnel">
+        <div className="p27-in err-tun-row">
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- document autonome */}
+          <a className="err-logo" href="/fr" aria-label="Axion-IA.com, accueil">
+            {/* eslint-disable-next-line @next/next/no-img-element -- logo de marque, document autonome */}
+            <img src="/logo-axion-ia-rectangle-clair.png" alt="" height="44" />
+          </a>
+        </div>
+      </header>
       <main className="err-plein">
         <div className="err-hero">
           <p className="err-puce">{PUCE_MAINTENANCE}</p>
@@ -68,6 +77,28 @@ export function CorpsMaintenance2027() {
           </p>
         </div>
       </main>
+      <footer className="err-pied" data-chrome="pied-tunnel" aria-label="Pied de page">
+        <div className="p27-in">
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- document autonome */}
+          <a className="err-logo" href="/fr" aria-label="Axion-IA.com, accueil">
+            {/* eslint-disable-next-line @next/next/no-img-element -- logo de marque, document autonome */}
+            <img src="/logo-axion-ia-rectangle-clair.png" alt="" height="33" />
+          </a>
+          <ul>
+            <li>
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- document autonome */}
+              <a href="/fr/mentions-legales">Mentions légales</a>
+            </li>
+            <li>
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- document autonome */}
+              <a href="/fr/politique-confidentialite">Confidentialité</a>
+            </li>
+            <li>
+              <a href={`mailto:${URGENCE.mail}`}>{URGENCE.mail}</a>
+            </li>
+          </ul>
+        </div>
+      </footer>
     </CadrePage2027>
   );
 }

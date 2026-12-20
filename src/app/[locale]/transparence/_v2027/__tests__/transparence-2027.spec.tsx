@@ -93,7 +93,9 @@ describe("rendu du corps", () => {
 
   it("les H2 de la FICHE-SEO, dans l'ordre (l'étiquette du héros en tête)", () => {
     const h2 = [...rendu().matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map((m) =>
-      texteDe(m[1]!).replace(/\s+/g, " ").trim(),
+      texteDe(m[1]!.replace(/<\/?em[^>]*>/g, ""))
+        .replace(/\s+/g, " ")
+        .trim(),
     );
     expect(h2.slice(0, 5)).toEqual([
       "Étiquette de transparence",
@@ -128,8 +130,16 @@ describe("rendu du corps", () => {
 
   it("les phrases sur les données personnelles viennent de textesPagesIa (suivent l'annonce des rendez-vous)", () => {
     const t = texteDe(rendu()).replace(/\s+/g, " ");
-    expect(t).toContain(apo(textesPagesIa("fr").trDroitsIa));
-    expect(t).toContain(apo(textesPagesIa("fr").trFaqLlm));
+    // Avant l'annonce : phrases de la maquette ; après : celles de `textesPagesIa`, qui basculent sans retoucher la page.
+    const actif = textesPagesIa("fr").trFaqLlm !== textesPagesIa("fr", false).trFaqLlm;
+    if (actif) {
+      expect(t).toContain(apo(textesPagesIa("fr").trDroitsIa));
+      expect(t).toContain(apo(textesPagesIa("fr").trFaqLlm));
+    } else {
+      expect(t).toContain(
+        "Les consignes envoyées aux modèles ne contiennent aucune donnée personnelle de visiteur",
+      );
+    }
   });
 
   it("les six droits RGPD, la CNIL, « Mes données »", () => {
@@ -137,11 +147,11 @@ describe("rendu du corps", () => {
     const t = texteDe(html);
     for (const d of [
       "Accès",
-      "Rectification",
-      "Effacement",
-      "Opposition",
-      "Portabilité",
-      "Limitation",
+      "rectification",
+      "effacement",
+      "opposition",
+      "portabilité",
+      "limitation",
     ]) {
       expect(t, d).toContain(d);
     }
@@ -173,10 +183,10 @@ describe("rendu du corps", () => {
     }
   });
 
-  it("la barre des trois pages de confiance : la page courante n'est pas un lien", () => {
+  it("la barre des trois pages de confiance : la page courante porte aria-current (maquette)", () => {
     const html = rendu();
-    expect(html).toContain('aria-current="page">Transparence IA</span>');
-    expect(html).not.toContain('href="/fr/transparence"');
+    expect(html).toMatch(/<a [^>]*aria-current="page"[^>]*aria-label="Transparence IA"/);
+    expect(html).toContain('<span class="ct" aria-hidden="true">Transparence</span>');
   });
 
   it("la FAQ visible est exactement le FAQPage (4 questions, même texte)", () => {
@@ -195,9 +205,9 @@ describe("rendu du corps", () => {
     };
     expect(faq.mainEntity.map((q) => q.name)).toEqual(contenu.FAQ.map((x) => x.q));
     expect(faq.mainEntity.map((q) => q.acceptedAnswer.text)).toEqual(contenu.FAQ.map((x) => x.r));
-    const reponses = [
-      ...html.matchAll(/<p class="p27-rep" data-faq-a="[^"]*">([\s\S]*?)<\/p>/g),
-    ].map((m) => texteDe(m[1]!).replace(/\s+/g, " ").trim());
+    const reponses = [...html.matchAll(/<p data-faq-a="[^"]*">([\s\S]*?)<\/p>/g)].map((m) =>
+      texteDe(m[1]!).replace(/\s+/g, " ").trim(),
+    );
     expect(reponses.map(apo)).toEqual(contenu.FAQ.map((x) => apo(x.r)));
   });
 
@@ -232,9 +242,9 @@ describe("interrupteur et poids", () => {
 });
 
 describe("étiquette : relecture humaine", () => {
-  it("dit « quand un contrôle bloque », comme la FAQ", () => {
+  it("dit « sur signalement » (maquette) ; la FAQ précise « quand un contrôle bloque »", () => {
     const l = contenu.ETIQUETTE.lignes.map((x) => x.texte).join(" | ");
-    expect(l).toContain("quand un contrôle bloque");
-    expect(l).toContain("sur signalement");
+    expect(l).toContain("Relecture humaine sur signalement");
+    expect(contenu.FAQ.map((x) => x.r).join(" ")).toContain("quand un contrôle bloque");
   });
 });

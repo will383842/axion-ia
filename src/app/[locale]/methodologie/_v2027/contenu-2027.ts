@@ -29,9 +29,9 @@ export const DATE_MAJ_LISIBLE = "16 décembre 2026";
 // ── Métadonnées (FICHE-SEO) ─────────────────────────────────────────────────────────────────────────────────────────
 
 /** Titre ABSOLU : « Axion-IA.com » est déjà dans le titre. */
-export const TITRE_META = "Méthodologie : notre démarche en 4 temps · Axion-IA.com";
+export const TITRE_META = "Méthodologie IA entreprise : 4 temps · Axion-IA.com";
 export const DESCRIPTION_META =
-  "La méthode d’Axion-IA.com en quatre temps : la Journée IA, un rapport chiffré, la mise en place sur devis, des gains que vous recomptez.";
+  "Méthodologie IA entreprise d’Axion-IA.com en 4 temps : la Journée IA chez vous, un rapport chiffré, la mise en place, des gains que vous pouvez recompter.";
 
 // ── Héros ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -43,13 +43,15 @@ export const FIL = [
 export const PUBLICS = ["Entreprises", "associations", "collectivités", "administrations"] as const;
 
 export const H1 = {
-  avant: "Notre méthode : de l’audit aux gains ",
+  avant: "Méthodologie IA en entreprise : de l’audit aux gains ",
   accent: "mesurés",
 } as const;
 
 /** Phrase citable (GEO) : 40 mots au plus. */
 export const EN_BREF =
-  "La méthode d’Axion-IA.com tient en quatre temps : la Journée IA dans vos locaux, un rapport chiffré de vos gains, la mise en place sur devis, puis des indicateurs convenus à l’avance que vous pouvez recompter vous-même.";
+  "La méthode d’Axion-IA.com pour toute organisation tient en quatre temps : la Journée IA dans vos locaux, partout en France, puis un rapport chiffré. Suivent la mise en place sur devis et des gains à recompter.";
+
+export const MICRO = "Un échange, en visio ou par téléphone, gratuit et sans engagement.";
 
 export const LIEN_JOURNEE = { href: "/fr/journee-ia", libelle: "Voir la Journée IA" } as const;
 
@@ -62,14 +64,14 @@ export const TEMPS = [
     detail:
       "Un spécialiste de l’équipe Axion-IA.com vient dans vos locaux, partout en France. Le soir, vous savez déjà où vous gagnez : vos priorités sont classées.",
     livre: "Vos priorités classées",
-    lien: { href: "/fr/journee-ia", libelle: "Voir la Journée IA" },
+    lien: null,
   },
   {
     nom: "Le rapport chiffré",
     appui: "Vos gains, tâche par tâche, en heures et en euros.",
     detail: `Sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés : les gains sur 12 mois, les tâches classées et un plan d’action sur 90 jours.`,
     livre: "Plan sur 90 jours",
-    lien: { href: "/fr/journee-ia", libelle: "Voir le contenu du rapport" },
+    lien: null,
   },
   {
     nom: "La mise en place",
@@ -81,10 +83,10 @@ export const TEMPS = [
   },
   {
     nom: "Les gains mesurés",
-    appui: "Des repères convenus avant, que vous recomptez.",
+    appui: "Vos gains, que vous recomptez vous-même.",
     detail:
-      "Les indicateurs sont convenus avant la mise en service et vous sont remis : vous comptez vous-même les heures et les coûts économisés.",
-    livre: "Indicateurs remis",
+      "Chaque gain est chiffré tâche par tâche : vous pouvez recompter vous-même les heures et les coûts économisés.",
+    livre: "Gains recomptables",
     lien: null,
   },
 ] as const;
@@ -92,7 +94,7 @@ export const TEMPS = [
 // ── Chaque gain se calcule ──────────────────────────────────────────────────────────────────────────────────────────
 
 export const CALCUL = {
-  sous: "Tâche par tâche, sur 12 mois, avec vos chiffres.",
+  sous: "Tâche par tâche, sur 12 mois.",
   /** Chaîne de la formule : le dernier maillon est le résultat. */
   maillons: ["Une tâche", "Sa fréquence", "Son temps", "Des heures par an", "Des euros par an"],
   titreExemples: "Des tâches de toute l’entreprise : on part de vos dossiers.",
@@ -117,18 +119,9 @@ export const BRAS_DROIT = {
 // ── Notre façon de travailler ───────────────────────────────────────────────────────────────────────────────────────
 
 export const FACON = [
-  {
-    titre: "Sur vos tâches réelles",
-    texte: "Vos dossiers et vos outils, pas des démonstrations toutes faites.",
-  },
-  {
-    titre: "Vous décidez de la suite",
-    texte: "À chaque étape, vous choisissez de continuer ou non.",
-  },
-  {
-    titre: "Des chiffres à recompter",
-    texte: "Chaque gain est chiffré tâche par tâche : vous pouvez le vérifier.",
-  },
+  "Nous partons de vos vraies tâches.",
+  "Vous décidez vous-même de chaque étape.",
+  "Chaque gain se recompte avec vos chiffres.",
 ] as const;
 
 /** « 10 000 € » (mise en forme de `formatAmount`) ; la phrase y ajoute « HT ». */
@@ -139,7 +132,6 @@ export const REGLE = {
   suite: "Sinon, la journée est remboursée intégralement.",
   /** Condition de présence, lue à la source (jamais retapée). */
   presence: REGLE_REMBOURSEMENT.condition,
-  condition: "Conditions\u00a0:",
   cgv: { href: "/fr/conditions-generales#article-47", libelle: "CGV, art. 47.10" },
 } as const;
 
@@ -147,32 +139,20 @@ export const REGLE = {
 
 export const FAQ: ReadonlyArray<QuestionFaq> = [
   {
-    q: "Par où commencer si l’on n’a jamais fait d’IA ?",
-    r: "Par la Journée IA, dans vos locaux. Nous partons de vos tâches et de vos documents réels, un spécialiste de l’équipe audite le matin et forme vos équipes l’après-midi, et le soir vous savez déjà où vous gagnez.",
+    q: "Par où commencer ?",
+    r: "La Journée IA est le point de départ. Un spécialiste de l’équipe Axion-IA.com audite vos tâches et vos documents le matin. L’après-midi, il forme jusqu’à 15 personnes. Le soir, il fait le point avec le dirigeant : vos priorités sont classées.",
   },
   {
-    q: "Faut-il que nos données soient propres ou rangées ?",
-    r: "Non. Nous travaillons sur vos documents tels qu’ils sont : PDF scannés, tableurs bricolés, boîtes e-mail. Si une tâche n’est pas exploitable en l’état, c’est une conclusion du rapport, pas un prérequis.",
+    q: "Des données rangées requises ?",
+    r: "Non, la méthode ne demande pas de données propres ni rangées : vous les gardez telles quelles. Nous travaillons sur vos documents tels qu’ils sont : PDF scannés, tableurs bricolés, boîtes e-mail. Une tâche inexploitable en l’état devient une conclusion du rapport chiffré, pas un prérequis.",
   },
   {
-    q: "Qui intervient chez nous ?",
-    r: "Un spécialiste de l’équipe Axion-IA.com vient dans vos locaux, partout en France. Il audite vos tâches le matin, forme vos équipes l’après-midi et fait le point avec le dirigeant le soir, avant que le rapport chiffré ne vous soit remis.",
+    q: "S’arrêter après le rapport ?",
+    r: "Oui, vous pouvez vous arrêter après le rapport chiffré. Chaque étape se décide séparément : vous choisissez à chaque fois de continuer ou non, sans engagement long terme. La mise en place, par exemple, ne démarre que sur un devis écrit que vous avez accepté, jamais avant.",
   },
   {
-    q: "Nos données sortent-elles de l’entreprise ?",
-    r: "Pour les solutions mises en place, l’hébergement est européen et le traitement respecte le RGPD. Selon la sensibilité des données, une solution libre peut être hébergée chez vous.",
-  },
-  {
-    q: "Peut-on s’arrêter après le rapport ?",
-    r: "Oui. Chaque étape se décide séparément : vous choisissez à chaque fois de continuer ou non, sans engagement long terme. La mise en place, par exemple, ne démarre que sur un devis écrit que vous avez accepté.",
-  },
-  {
-    q: "La méthode convient-elle à une petite structure ?",
-    r: "Oui. Entreprises, associations, collectivités, administrations, de la TPE à la grande organisation : les étapes sont les mêmes, seule leur profondeur change.",
-  },
-  {
-    q: "Comment les gains sont-ils chiffrés ?",
-    r: "Chaque gain est calculé tâche par tâche, sur 12 mois : la tâche, la fréquence à laquelle elle revient, le temps qu’elle prend, puis le coût de ce temps. Vous retrouvez ce calcul dans le rapport et vous pouvez le recompter avec vos propres chiffres.",
+    q: "Comment chiffrer les gains ?",
+    r: "Chaque gain est calculé tâche par tâche, sur 12 mois : la tâche, la fréquence à laquelle elle revient, le temps qu’elle prend, puis le coût de ce temps. Vous retrouvez ce calcul dans le rapport chiffré et vous pouvez le recompter avec vos propres chiffres.",
   },
 ];
 

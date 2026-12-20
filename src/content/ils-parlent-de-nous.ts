@@ -95,12 +95,12 @@ export const LIBELLES_TYPES: Record<
   TypePassage,
   { pluriel: string; ancre: string; intro: string }
 > = {
-  presse: { pluriel: "Presse", ancre: "presse", intro: "Articles de journaux et de magazines." },
+  presse: { pluriel: "Presse", ancre: "presse", intro: "Articles de journaux et de revues." },
   videos: { pluriel: "Vidéos", ancre: "videos", intro: "Entretiens et reportages." },
   podcasts: {
     pluriel: "Podcasts",
     ancre: "podcasts",
-    intro: "Épisodes où l'on parle d'Axion-IA.com.",
+    intro: "Épisodes où nous sommes invités.",
   },
   sites: {
     pluriel: "Sites et blogs",

@@ -244,21 +244,17 @@
 /* Question et voir aussi */
 .p27 .l-voir {
   padding-block: clamp(1.75rem, 4vw, 4rem);
-  background: var(--color-sand);
 }
 .p27 .l-voir-g {
   display: grid;
   gap: var(--s-4);
 }
-@media (min-width: 900px) {
-  .p27 .l-voir-g {
-    grid-template-columns: 1fr 1fr;
-  }
-}
+
 .p27 .l-voir-t {
   margin: 0 0 var(--s-1);
   font-weight: 800;
-  font-size: 1.25rem;
+  font-size: var(--fs-h2);
+  line-height: 1.15;
 }
 .p27 .l-voir p {
   margin: 0 0 var(--s-2);
@@ -271,10 +267,15 @@
   padding: 0;
   list-style: none;
 }
+@media (min-width: 800px) {
+  .p27 .l-lies { grid-template-columns: repeat(2, 1fr); }
+}
 .p27 .l-lies a {
   display: flex;
   align-items: center;
-  min-height: 56px;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 64px;
   padding: 12px 20px;
   border-radius: 18px;
   background: var(--color-paper);
@@ -283,6 +284,7 @@
   text-decoration: none;
   color: var(--color-fg);
 }
+.p27 .l-lies a svg { flex: none; color: var(--color-terracotta); }
 .p27 .l-lies a:hover {
   border-color: var(--color-terracotta);
   color: var(--color-terracotta-deep);
