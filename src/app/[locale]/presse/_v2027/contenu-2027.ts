@@ -35,7 +35,7 @@ export const NB_MOTS_PITCH = PITCH.split(/\s+/).length;
 // ── Salle de presse /fr/presse ──────────────────────────────────────────────────────────────────────────────────────
 
 export const TITRE_META = "Salle de presse Axion-IA.com : faits, porte-parole, contact";
-export const DESCRIPTION_META = `Journalistes : faits à citer, porte-parole en français et en anglais, contact presse.`;
+export const DESCRIPTION_META = `Journalistes : les faits à citer sur Axion-IA.com, un porte-parole en français et en anglais, le kit média et le contact presse.`;
 export const OG_IMAGE_ALT = "Salle de presse Axion-IA.com : faits à citer et porte-parole.";
 
 export const FIL = [

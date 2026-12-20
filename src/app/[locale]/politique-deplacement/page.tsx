@@ -9,6 +9,7 @@ import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { getLegal } from "@/content/legal";
 import { buildProductMetadata } from "@/lib/seo";
 import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
+import { marqueLegale2027 } from "../mentions-legales/_v2027/meta-legal";
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -29,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: { fr: p.pathFr, en: p.pathEn },
   });
   // Refonte 2027 : mêmes métadonnées (URL, titre, description inchangés) ; noindex seulement en aperçu admin.
-  return (await pageNouvelle("legal", locale)) ? avecApercu("legal", meta) : meta;
+  return (await pageNouvelle("legal", locale)) ? avecApercu("legal", marqueLegale2027(meta)) : meta;
 }
 
 export default async function PolitiqueDeplacement({ params }: Props) {

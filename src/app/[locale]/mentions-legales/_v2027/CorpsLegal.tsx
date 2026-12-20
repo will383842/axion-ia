@@ -184,12 +184,23 @@ export function CorpsLegal2027({
                 { nom: nomPage, href: canonicalPath ?? cheminFil ?? "/" },
               ]}
             />
-            <p className="l-chip">{isFr ? "Légal" : "Legal"}</p>
-            <Titre
-              id="l-h1"
-              niveau={1}
-              texte={titleEm ? { avant: `${title} `, accent: titleEm } : title}
-            />
+            <p className="l-chip">
+              <span className="l-chip-ic" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" focusable="false">
+                  <path
+                    d="M6 3v18M6 4h11l-2 4 2 4H6"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </span>
+              {isFr ? "Légal" : "Legal"}
+            </p>
+            {/* Titre d'un seul tenant, sans mot d'accent : c'est la maquette (38-legal-aide). */}
+            <Titre id="l-h1" niveau={1} texte={nomPage} />
             <p className="l-intro" data-en-bref>
               {intro}
             </p>
@@ -214,7 +225,8 @@ export function CorpsLegal2027({
               </li>
             </ul>
             {/* « Tout replier » sans JavaScript : case à cocher stylée en bouton (feuille legal.css). « Imprimer ou
-                enregistrer en PDF » de la maquette exige window.print() : non repris (le navigateur imprime par Ctrl/Cmd + P). */}
+                enregistrer en PDF » de la maquette exige window.print() (JavaScript client) : écart assumé, pages v2027 sans
+                JS ; le navigateur imprime par Ctrl/Cmd + P et la feuille déplie tout. */}
             <div className="l-act">
               <input type="checkbox" id="tout-replier" className="l-replier-c" />
               <label htmlFor="tout-replier" className="l-bt">
@@ -328,6 +340,16 @@ export function CorpsLegal2027({
           </p>
           <Link className="p27-btn" href="/fr/contact" prefetch={false}>
             {isFr ? "Nous écrire" : "Contact us"}
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+              <path
+                d="M5 12h14m-6-6 6 6-6 6"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
           </Link>
         </div>
       </Section>

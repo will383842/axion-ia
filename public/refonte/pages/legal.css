@@ -3,12 +3,25 @@
  * Toutes les règles sont sous `.p27`. Aucun hex, aucun rgba : jetons de globals.css.
  * Mobile d'abord : texte ≥ 16 px, cibles tactiles ≥ 44 px, dimensions fixées (CLS = 0), aucune largeur fixe.
  */
+@font-face {
+  font-family: "Manrope 2027";
+  src: url("/refonte/polices/manrope-latin-var.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+/* Même chasse que la maquette (Manrope variable 200-800) : sans elle, les graisses 700-800 retombent sur le 600 du site. */
+.p27[data-page="legal"] {
+  --font-sans: "Manrope 2027", "Manrope Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
 .p27 .l-hero {
   background: linear-gradient(180deg, var(--color-bg) 0%, var(--color-bg) 38%, var(--color-terracotta-soft) 100%);
   box-shadow:
     inset 0 -10px 0 var(--color-terracotta),
     inset 0 -13px 0 var(--color-pep-mandarine);
-  padding-block: var(--s-2) var(--s-4);
+  padding-block: clamp(0.75rem, 2vw, 2rem) clamp(2.25rem, 4vw, 4rem);
   overflow: hidden;
 }
 .p27 .l-hero-g {
@@ -31,8 +44,35 @@
 }
 .p27 .l-hero .p27-h--1 {
   margin-top: var(--s-2);
-  max-width: 20ch;
+  max-width: none;
+  font-size: clamp(2rem, 1rem + 4.6vw, 4.25rem);
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
   overflow-wrap: anywhere;
+}
+.p27 .l-hero .p27-fil { margin-bottom: var(--s-3); }
+.p27 .l-hero .p27-fil a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding-inline: 4px;
+}
+.p27 .l-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+.p27 .l-chip-ic {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--color-terracotta-soft);
+  color: var(--color-terracotta);
 }
 .p27 .l-intro {
   margin: var(--s-2) 0 0;
@@ -253,8 +293,10 @@
 .p27 .l-voir-t {
   margin: 0 0 var(--s-1);
   font-weight: 800;
-  font-size: var(--fs-h2);
-  line-height: 1.15;
+  font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  margin-bottom: var(--s-3);
 }
 .p27 .l-voir p {
   margin: 0 0 var(--s-2);
@@ -310,7 +352,27 @@
     linear-gradient(var(--color-terracotta), var(--color-terracotta)) center / 3px 100% no-repeat;
 }
 .p27 .l-final { text-align: center; }
-.p27 .l-final p { margin: var(--s-2) 0 var(--s-3); }
+.p27 .l-final p { margin: var(--s-2) 0 var(--s-3); color: var(--color-hm-ivoire-doux); }
+/* Bloc final : fond encre, titre safran centré, bouton blanc (maquette 38, `.nuit`) */
+.p27 .p27-sec--mocha:has(.l-final) {
+  background: var(--color-ink);
+  padding-block: clamp(4.5rem, 2rem + 6vw, 7.4rem);
+}
+.p27 .l-final .p27-h {
+  color: var(--color-pep-safran);
+  font-size: clamp(1.9rem, 1rem + 3.85vw, 4.5rem);
+  max-width: 20ch;
+  margin-inline: auto;
+}
+.p27 .l-final .p27-acc { color: var(--color-pep-jaune-clair); }
+.p27 .l-final .p27-btn {
+  background: var(--color-paper);
+  color: var(--color-terracotta-deep);
+  gap: 10px;
+}
+.p27 .l-final .p27-btn:hover { background: var(--color-sand); }
+.p27 .l-act { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); }
+
 
 /* Impression : tout ouvert, sans décor */
 @media print {
@@ -343,3 +405,31 @@
     display: grid !important;
   }
 }
+@media (max-width: 599px) {
+  .p27 .l-act .p27-btn,
+  .p27 .l-act .l-bt { width: 100%; }
+}
+
+/* Graisses et tailles de la maquette 38 (texte, chiffres, rubriques, liens) */
+.p27 .l-chiffres { gap: var(--s-3) var(--s-4); }
+.p27 .l-chiffres b {
+  font-weight: 800;
+  font-size: clamp(1.75rem, 1.2rem + 2.4vw, 3rem);
+  letter-spacing: -0.04em;
+}
+.p27 .l-chiffres time { font: inherit; }
+.p27 .l-chiffres span { font-weight: 600; font-size: 1rem; line-height: 1.2; color: var(--color-fg-soft); }
+.p27 .l-intro { font-weight: 500; font-size: clamp(1.0625rem, 0.98rem + 0.35vw, 1.25rem); line-height: 1.5; }
+.p27 .l-bt { border-color: var(--color-mocha); color: var(--color-fg); font-weight: 800; }
+.p27 .l-sec summary h2 {
+  font-weight: 800;
+  font-size: clamp(1.1875rem, 1rem + 0.8vw, 1.625rem);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+.p27 .l-toc summary { font-weight: 800; font-size: 1.125rem; }
+.p27 .l-toc li a { font-weight: 600; }
+.p27 .l-lies a { font-weight: 700; font-size: 1.0625rem; line-height: 1.35; }
+.p27 .l-txt p { font-size: 1.0625rem; line-height: 1.65; }
+.p27 .l-voir-g { gap: 0; }
+.p27 .l-hero .p27-fil li + li::before { content: "›"; }
