@@ -76,3 +76,9 @@ d5a3cd14437cba221fe49d4d6ed0a6841eee6192:src/server/content-gen/plan-365/vue-con
 696ebc8ceba4f7fd805ee663b4353599ed7139a2:.gitleaksignore:generic-api-key:74
 a4e54c80d259cfb4f625da2381b200df524130e2:src/server/content-gen/plan-365/jours-deplaces-io.ts:generic-api-key:24
 a4e54c80d259cfb4f625da2381b200df524130e2:src/server/content-gen/plan-365/jours-deplaces-io.ts:generic-api-key:42
+#
+# F156 L8 repris dans la PR #4277 : mêmes faux positifs que ci-dessus (une constante qui nomme une ligne de
+# configuration), sous les empreintes de cette branche, dont les commits ont d'autres identifiants.
+1bddd60acc987840e88ab36f767d4d9f0a6d415c:src/server/content-gen/plan-365/jours-deplaces-io.ts:generic-api-key:24
+1bddd60acc987840e88ab36f767d4d9f0a6d415c:src/server/content-gen/plan-365/jours-deplaces-io.ts:generic-api-key:42
+d284716b94739f1f8f372e356bfcbda85c7a7e72:.gitleaksignore:generic-api-key:74
