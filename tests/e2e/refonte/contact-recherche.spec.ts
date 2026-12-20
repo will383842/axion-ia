@@ -4,9 +4,10 @@ import {
   activerApercu,
   axeSansErreur,
   eteindreApercu,
+  verifierLiensDuMain,
+  feuilleAppliquee,
   pageAllumee,
   robotsAttendu,
-  verifierLiensDuMain,
 } from "./outils";
 
 /**
@@ -59,6 +60,7 @@ test.describe("v2027 contact, confirmation, recherche : aperçu éteint", () => 
           expect(html).not.toContain(FEUILLE);
           // Une balise `preload` peut apparaître après hydratation (préchargement des liens vers les pages allumées) : seule une feuille APPLIQUÉE compte.
           expect(html).not.toMatch(/<link[^>]*rel="stylesheet"[^>]*socle-2027\.css/);
+          expect(html).not.toMatch(/<style[^>]*data-href="[^"]*socle-2027\.css/);
         }
       },
     );
@@ -123,10 +125,7 @@ test.describe("v2027 contact, confirmation, recherche : aperçu allumé", () => 
         });
         expect(petits).toEqual([]);
 
-        const feuille = await page.evaluate(
-          (f) => [...document.styleSheets].some((s) => (s.href ?? "").includes(f)),
-          FEUILLE,
-        );
+        const feuille = await feuilleAppliquee(page, FEUILLE);
         expect(feuille).toBe(true);
 
         await axeSansErreur(page);

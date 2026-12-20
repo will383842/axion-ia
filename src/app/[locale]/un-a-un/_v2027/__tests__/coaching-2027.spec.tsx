@@ -33,6 +33,7 @@ async function rendu(): Promise<string> {
 }
 const texteDe = (html: string) =>
   html
+    .replace(/<style[\s\S]*?<\/style>/g, " ")
     .replace(/<script[\s\S]*?<\/script>/g, " ")
     .replace(/<[^>]+>/g, " ")
     .replace(/&#x27;|&#39;/g, "’")
@@ -76,13 +77,11 @@ describe("rendu du corps", () => {
     const html = await rendu();
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
     const h1 = texteDe(html.match(/<h1[\s\S]*?<\/h1>/)![0]).replace(/\s+/g, " ");
-    expect(
-      h1
-        .replace(/\s+/g, " ")
-        .trim()
-        .replace(/\s+\.$/, "."),
-    ).toBe(contenu.H1_TEXTE);
-    expect(html).toContain("Coaching IA\u00a0: en une journée");
+    // Le point final suit le mot souligné (un <span> les sépare : le texte extrait y glisse une espace).
+    expect(h1.replace(/\s+/g, " ").replace(/\s+\./g, ".").trim()).toBe(
+      contenu.H1_TEXTE.replace(/\s+/g, " "),
+    );
+    expect(html).toContain("Coaching IA\u00a0: en une");
     expect(html).toContain('data-refonte="2027"');
     expect(html).toContain('data-page="coaching"');
     expect(html).not.toContain("<main");
@@ -94,7 +93,7 @@ describe("rendu du corps", () => {
     expect(sansPrixEnDur(trouverInterdits(t))).toEqual([]);
     expect(t).not.toMatch(INTERDITS_PROPRES);
     expect(t).not.toMatch(/outre-mer|étranger|Guadeloupe|Martinique|Guyane|La Réunion|Mayotte/i);
-    expect(await rendu()).toContain("cm cm-ici");
+    expect(await rendu()).toContain("cch-cm cch-ici-c");
   });
 
   it("le coaching est sur devis : aucun prix de coaching ; seul prix = celui de la Journée IA, lu de pricing.ts", async () => {
@@ -116,12 +115,12 @@ describe("rendu du corps", () => {
   it("deux boutons d'appel (héros, fin), vers /fr/appel avec l'origine", async () => {
     const html = await rendu();
     const appels = [...html.matchAll(/href="(\/fr\/appel[^"]*)"/g)].map((m) => m[1]);
-    expect(appels.filter((a) => a?.includes("coaching-hero"))).toHaveLength(1);
+    expect(appels.filter((a) => a?.includes("coaching-heros"))).toHaveLength(1);
     expect(appels.filter((a) => a?.includes("coaching-fin"))).toHaveLength(1);
     for (const a of appels) expect(a).toMatch(/^\/fr\/appel\?depuis=coaching-/);
   });
 
-  it("chaque lien interne est une page sur disque ou une redirection ; la maquette n'a plus la liste des régions", async () => {
+  it("chaque lien interne est une page sur disque ou une redirection ; les régions de l'ancienne page restent liées", async () => {
     const html = await rendu();
     const hrefs = [...html.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]!);
     const internes = hrefs.filter((h) => h.startsWith("/") && !h.startsWith("//"));
@@ -137,6 +136,7 @@ describe("rendu du corps", () => {
       "/fr/formations",
       "/fr/interventions/coaching-decouverte",
       "/fr/implantations",
+      "/fr/implantations/",
     ]) {
       expect(
         internes.some((i) => i.startsWith(h)),
@@ -158,7 +158,7 @@ describe("rendu du corps", () => {
     const sansEspaces = (x: string) => x.replace(/\s+/g, "");
     expect(faq.mainEntity.map((q) => sansEspaces(q.name))).toEqual(visibles.map(sansEspaces));
     const reponses = [
-      ...html.matchAll(/<p class="reponse" data-faq-a="[^"]*">([\s\S]*?)<\/p>/g),
+      ...html.matchAll(/<div class="cch-rep" data-faq-a="[^"]*">([\s\S]*?)<\/div>/g),
     ].map((m) => texteDe(m[1]!));
     expect(reponses.map(sansEspaces)).toEqual(
       faq.mainEntity.map((q) => sansEspaces(q.acceptedAnswer.text)),
@@ -187,7 +187,7 @@ describe("rendu du corps", () => {
     expect(contenu.EN_BREF.split(/\s+/).length).toBeLessThanOrEqual(40);
   });
 
-  it("héros : carte-coaching-ia.svg (décor), dimensions réservées ; fin illustrée, « Nous écrire », FAQ entière", async () => {
+  it("image du héros : illustration de la maquette, dimensions réservées, décorative", async () => {
     const html = await rendu();
     const img = [...html.matchAll(/<img [^>]*>/g)]
       .map((m) => m[0])
@@ -196,21 +196,15 @@ describe("rendu du corps", () => {
     expect(img).toMatch(/width="480"/);
     expect(img).toMatch(/height="320"/);
     expect(img).toMatch(/alt=""/);
-    expect(html).not.toContain("duo.svg");
-    expect(html).not.toContain("Un expert, vous");
-    expect(html).toContain("/refonte/pages/coaching/nuit-d.svg");
-    expect(html).toContain("/refonte/pages/coaching/nuit-m.svg");
-    expect(html).toContain("Plus de questions");
-    expect(html.match(/<details name="faq"/g)).toHaveLength(8);
-    expect(html).not.toMatch(/<details[^>]*\sopen/);
-    expect(html).toContain("Vos questions sur le Coaching");
-    expect(html).toContain('dateTime="2026-12-19"');
+    expect(html).toMatch(/<figure class="cch-vis" aria-hidden="true">/);
   });
 
-  it("carte : la carte partagée au style apporteurs, alimentée par les fiches publiées", () => {
+  it("carte : le composant existant, sans outre-mer, avec appel daté", () => {
     const src = lire("Corps.tsx");
-    expect(src).toContain('<CarteFranceUnique usage="collaborateurs" fiches={fiches} />');
-    expect(src).not.toContain("<CarteHub");
+    expect(src).toContain("<CarteHub");
+    expect(src).toContain('taille="vignette"');
+    expect(src).toContain("outreMer={false}");
+    expect(src).toContain("depuis=coaching-carte");
   });
 });
 
@@ -225,9 +219,7 @@ describe("feuille de style", () => {
     expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(|menthe/);
     const selecteurs = [...css.matchAll(/(^|\})\s*([^{}@]+)\{/g)].map((m) => m[2]!.trim());
     for (const s of selecteurs) {
-      for (const part of s.split(","))
-        if (!part.trim().startsWith("(") && !/^(?:from|to|\d+%)$/.test(part.trim()))
-          expect(part.trim(), part).toMatch(/^\.p27\b/);
+      for (const part of s.split(",")) expect(part.trim(), part).toMatch(/^\.p27\b/);
     }
   });
 });

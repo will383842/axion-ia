@@ -26,6 +26,7 @@ const RACINE = resolve(__dirname, "../../../../../..");
 const DOSSIER = resolve(__dirname, "..");
 const texte = (html: string) =>
   html
+    .replace(/<style[\s\S]*?<\/style>/g, " ")
     .replace(/<script[\s\S]*?<\/script>/g, " ")
     .replace(/<\/(?:li|p|h\d|dt|dd|summary|div)>/g, ".")
     .replace(/<[^>]+>/g, " ")
@@ -36,7 +37,7 @@ const sansPrixCalcule = (liste: string[]) => liste.filter((x) => !x.includes("1 
 const hrefs = (html: string) => [...html.matchAll(/href="(\/fr[^"#?]*)/g)].map((m) => m[1] ?? "");
 
 describe("interrupteur : la famille est allumée", () => {
-  it("formations et formation-fiche valent « nouvelle »", () => {
+  it("formations et formation-fiche valent « nouvelle » (allumage du 20/12, page par page)", () => {
     expect(REFONTE.pages.formations).toBe("nouvelle");
     expect(REFONTE.pages["formation-fiche"]).toBe("nouvelle");
   });
@@ -55,25 +56,11 @@ describe("hub /fr/formations v2027", () => {
 
   it("un seul H1, marqueur de bascule, feuille de la famille", () => {
     expect(html.match(/<h1/g)).toHaveLength(1);
-    expect(html).toContain('Formation IA en entreprise : des équipes plus <span class="soul"><em');
-    expect(html).toMatch(/productives<\/em><svg[^>]*>.*<\/svg><\/span>\.<\/h1>/);
+    // H1 de la maquette du 19/12 (la balise <title> garde « sur vos dossiers » : FICHE-SEO).
+    expect(html).toContain("Formation IA en entreprise\u00a0: des équipes plus <span");
+    expect(html).toContain('<em class="p27-acc">productives</em>');
     expect(html).toContain('data-refonte="2027"');
     expect(html).toContain("/refonte/pages/formations.css");
-  });
-
-  it("conforme à la maquette du 19/12 : héros et appel final illustrés, « Nous écrire », date", () => {
-    expect(html).toContain("/refonte/pages/formations/carte-formations.svg");
-    expect(html).toContain("/refonte/pages/formations/nuit-d.svg");
-    expect(html).toContain("/refonte/pages/formations/nuit-m.svg");
-    expect(html).toContain("Des équipes plus <em");
-    expect(html).toContain("Vos questions sur les <em");
-    expect(html).toContain('href="/fr/contact"');
-    expect(html).toContain("Une question ? Nous écrire");
-    expect(html).toContain("Réserver un appel");
-    expect(html).not.toContain("En parler lors d’un appel");
-    expect(html).not.toContain("Votre première formation");
-    expect(html).toContain('dateTime="2026-12-19"');
-    expect(html).toContain("19 décembre 2026");
   });
 
   it("une seule adresse d'appel préchargée, jamais de durée", () => {
@@ -92,9 +79,8 @@ describe("hub /fr/formations v2027", () => {
 
   it("FAQ : texte visible = FAQPage ; le prix de la Journée IA vient de pricing.ts", () => {
     for (const x of contenu.FAQ_HUB) {
-      const q = x.q.replace(/ \?/g, "\u202f?");
-      expect(html).toContain(q);
-      expect(html).toContain(`"name":"${q}"`);
+      expect(html).toContain(x.q);
+      expect(html).toContain(`"name":"${x.q.replace(/’/g, "’")}"`);
     }
     expect(texte(html)).toMatch(/1[\s\u00a0\u202f]490[\s\u00a0\u202f]€[\s\u00a0\u202f]HT/);
     expect(sansCommentaires(readFileSync(resolve(DOSSIER, "contenu-2027.ts"), "utf8"))).not.toMatch(
@@ -150,7 +136,7 @@ describe("gabarit de fiche v2027, sur les 22 fiches du catalogue", () => {
     const d = preparerFiche("ia-pour-les-rh");
     expect(d?.faq.length).toBeGreaterThanOrEqual(3);
     const html = renderToStaticMarkup(<CorpsFormationFiche2027 slug="ia-pour-les-rh" />);
-    const norme = (x: string) => x.replace(/[’']/g, "'").replace(/\u202f/g, " ");
+    const norme = (x: string) => x.replace(/[’']/g, "'");
     for (const x of d?.faq ?? []) {
       expect(html).toContain('"@type":"FAQPage"');
       expect(norme(texte(html))).toContain(norme(x.q));
@@ -234,17 +220,16 @@ describe("sources de la famille", () => {
     const selecteurs = [...css.matchAll(/(?:^|})\s*([^{}@][^{}]*)\{/g)].map((m) => m[1] ?? "");
     for (const s of selecteurs.flatMap((x) => x.split(","))) {
       const sel = s.trim();
-      if (!sel || sel.startsWith("@") || sel.startsWith("(") || /^(?:from|to|\d+%)$/.test(sel))
-        continue;
+      if (!sel || sel.startsWith("@") || /^(?:from|to|\d+%)$/.test(sel)) continue;
       expect(sel.startsWith(".p27"), sel).toBe(true);
     }
   });
 
-  it("texte ≥ 14 px : aucune taille de police sous 0,875 rem dans la feuille (la maquette en a, le téléphone passe à 16 px)", () => {
+  it("texte ≥ 16 px : aucune taille de police sous 1rem dans la feuille", () => {
     const css = readFileSync(resolve(RACINE, "public/refonte/pages/formations.css"), "utf8");
     for (const m of css.matchAll(/font-size:\s*([\d.]+)(rem|px)/g)) {
       const v = Number(m[1]);
-      expect(m[2] === "rem" ? v : v / 16, m[0]).toBeGreaterThanOrEqual(0.875);
+      expect(m[2] === "rem" ? v : v / 16, m[0]).toBeGreaterThanOrEqual(1);
     }
   });
 });

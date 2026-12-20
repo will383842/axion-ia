@@ -14,9 +14,6 @@ export const CHEMIN = "/un-a-un";
 export const DATE_MAJ_ISO = "2026-12-19";
 export const DATE_MAJ_LISIBLE = "19 décembre 2026";
 
-/** Le premier échange, lu dans `offre.ts`, avec « et » devant « sans engagement » (maquette du 19/12). */
-const PREMIER_CONTACT_ET = PREMIER_CONTACT.replace(", sans engagement", " et sans engagement");
-
 /** « 1 490 € HT », lu dans `pricing.ts`. */
 export const PRIX_JOURNEE_HT: string = formatTierPrice(JOURNEE_IA_TIER, "fr");
 
@@ -28,12 +25,13 @@ export const DESCRIPTION_META =
 export const OG_IMAGE_ALT =
   "Coaching IA : une journée à deux, sur vos vraies tâches. Axion-IA.com.";
 
+/** H1 de la maquette du 19/12 ; la FICHE-SEO écrivait « une journée à deux, sur vos vraies tâches » : la maquette prime (consigne du 20/12). */
 export const H1 = {
   avant: "Coaching IA : en une journée, vos tâches ",
   accent: "allégées",
   apres: ".",
 } as const;
-export const H1_TEXTE = "Coaching IA : en une journée, vos tâches allégées.";
+export const H1_TEXTE = "Coaching IA : en une journée, vos tâches allégées.";
 
 export const FIL = [
   { nom: "Accueil", href: "/" },
@@ -98,7 +96,7 @@ export const LIVRABLES = {
 export const PERSONNES_JOURNEE = 15;
 
 export const CHOIX = {
-  titre: { avant: "Une personne, ou toute l’", accent: "équipe", apres: "\u202f?" },
+  titre: { avant: "Une personne, ou toute l’", accent: "équipe", apres: " ?" },
   ici: "Cette page",
   cartes: [
     {
@@ -185,7 +183,7 @@ export const FAQ_VISIBLES: ReadonlyArray<QuestionCoaching> = [
   },
   {
     q: "Combien coûte le Coaching IA ?",
-    r: `Le Coaching IA est sur devis : le montant dépend du profil, du format et du lieu. Le seul prix public d’Axion-IA.com est celui de la Journée IA, ${PRIX_JOURNEE_HT}. Pour un coaching, ${PREMIER_CONTACT_ET}, permet de cadrer votre besoin avant tout devis.`,
+    r: `Le Coaching IA est sur devis : le montant dépend du profil, du format et du lieu. Le seul prix affiché par Axion-IA.com est celui de la Journée IA, ${PRIX_JOURNEE_HT}. Pour un coaching, ${PREMIER_CONTACT}, permet de cadrer votre besoin avant tout devis.`,
   },
   {
     q: "Peut-on compter sur un résultat chiffré ?",
@@ -193,6 +191,8 @@ export const FAQ_VISIBLES: ReadonlyArray<QuestionCoaching> = [
   },
 ];
 
+/** Au téléphone, trois questions d’emblée ; les autres sont dans « Plus de questions » (toutes dans le HTML). */
+export const FAQ_VISIBLES_D_EMBLEE = 3;
 export const FAQ_TITRE = { avant: "Vos questions sur le Coaching ", accent: "IA" } as const;
 
 export const APPEL_FINAL = {

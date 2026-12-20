@@ -8,7 +8,7 @@ import {
   getFormationEvaluation,
   getFormationMateriel,
 } from "@/content/formations/catalog-v2-facts";
-import { EFFECTIF_COURT_FR, EFFECTIF_MAX, EFFECTIF_MIN } from "@/content/formations/effectif";
+import { EFFECTIF_MAX, EFFECTIF_MIN } from "@/content/formations/effectif";
 import { GENERALES, METIERS, SECTEURS, SEMINAIRE_SLUG, SURCOUCHE_FICHES } from "./contenu-2027";
 
 /** Retire « (4 heures) », « — 4h », « , 1 jour » et « demi-journée » d'un titre ou d'une phrase. */
@@ -60,7 +60,8 @@ export type CleBarre = "cadre" | "demo" | "atelier" | "controle";
 export interface FicheDonnees {
   slug: string;
   nom: string;
-  nomLong: string;
+  /** Nom complet pour le fil d'Ariane (« IA pour les RH »). */
+  nomFil: string;
   axe: string | null;
   categorie: "generale" | "metier" | "secteur" | "seminaire";
   h1: { avant: string; accent?: string };
@@ -68,7 +69,10 @@ export interface FicheDonnees {
   metaTitre: string;
   metaDescription: string;
   enBref: string;
+  /** Phrase d'appui sous le titre (maquette) ; absente = pas de ligne. */
   appui: string | null;
+  /** Pictogramme de chaque situation (même ordre) ; absent = celui de la formation. */
+  iconesSituations: ReadonlyArray<string> | null;
   pastilles: readonly [string, string, string];
   avantApres: { avant: string; apres: string } | null;
   situations: ReadonlyArray<{ titre: string; detail: string }>;
@@ -79,7 +83,7 @@ export interface FicheDonnees {
   benefice: string;
   pratique: { format: string; materiel: string; evaluation: string };
   faq: ReadonlyArray<{ q: string; r: string }>;
-  voisines: ReadonlyArray<{ nom: string; href: string }>;
+  voisines: ReadonlyArray<{ nom: string; href: string; icone: string | null }>;
   listeHref: string;
   listeNom: string;
 }
@@ -184,7 +188,9 @@ export function preparerFiche(slug: string): FicheDonnees | null {
       ? { avant: h1Texte.slice(0, -accent.length), accent }
       : { avant: h1Texte };
   const accrocheSure = phraseOk(f.accrocheFr) ? f.accrocheFr : null;
-  const effectifPlage = f.seminaire ? getFormationEffectif(f) : EFFECTIF_COURT_FR;
+  const effectifPlage = f.seminaire
+    ? getFormationEffectif(f)
+    : `${EFFECTIF_MIN} à ${EFFECTIF_MAX} personnes`;
   const enBref =
     sur.enBref ??
     `Axion-IA.com forme vos équipes à l’IA sur leurs propres dossiers, de ${EFFECTIF_MIN} à ${EFFECTIF_MAX} personnes, sur site partout en France ou à distance${accrocheSure ? ` : ${accrocheSure.replace(/[.\s]+$/, "")}` : ""}. Sur devis.`;
@@ -195,12 +201,11 @@ export function preparerFiche(slug: string): FicheDonnees | null {
   const parentMetier = f.categorie === "metier";
   const voisins = FORMATIONS_V2.filter(
     (x) => x.id !== f.id && !x.seminaire && x.categorie === f.categorie,
-  )
-    .slice(0, f.categorie === "metier" || f.categorie === "secteur" ? 12 : 3)
-    .map((x) => ({
-      nom: METIERS[x.slugFr]?.nom ?? SECTEURS[x.slugFr]?.nom ?? nomPublic(x),
-      href: `/formations/${x.slugFr}`,
-    }));
+  ).map((x) => ({
+    nom: METIERS[x.slugFr]?.nom ?? SECTEURS[x.slugFr]?.nom ?? nomPublic(x),
+    href: `/formations/${x.slugFr}`,
+    icone: METIERS[x.slugFr]?.icone ?? SECTEURS[x.slugFr]?.icone ?? null,
+  }));
   const aa = f.avantApresFr
     ? { avant: sur.avant ?? f.avantApresFr.avant, apres: sur.apres ?? f.avantApresFr.apres }
     : null;
@@ -208,7 +213,7 @@ export function preparerFiche(slug: string): FicheDonnees | null {
   return {
     slug: f.slugFr,
     nom: nomCourt,
-    nomLong: nomPublic(f),
+    nomFil: nomPublic(f),
     axe: f.axeLabelFr ?? null,
     categorie,
     h1,
@@ -217,6 +222,7 @@ export function preparerFiche(slug: string): FicheDonnees | null {
     metaDescription: sur.metaDescription ?? sansDuree(f.metaDescriptionFr),
     enBref,
     appui: sur.appui ?? null,
+    iconesSituations: sur.icones ?? null,
     pastilles: sur.pastilles ?? ["Sur site ou à distance", effectifPlage, "Sur devis"],
     avantApres,
     situations:
@@ -231,13 +237,13 @@ export function preparerFiche(slug: string): FicheDonnees | null {
     barre: barreDe(f),
     publicVise: epurer(f.publicViseFr),
     objectifs: f.objectifsFr.filter(phraseOk),
-    benefice: sur.benefice ?? epurer(f.beneficeDirigeantFr),
+    benefice: epurer(f.beneficeDirigeantFr),
     pratique: {
       format:
         sur.format ??
         `Sur site, partout en France, ou à distance. De ${EFFECTIF_MIN} à ${EFFECTIF_MAX} stagiaires par session.`,
-      materiel: sur.materiel ?? epurer(getFormationMateriel(f)),
-      evaluation: sur.evaluation ?? epurer(getFormationEvaluation(f)),
+      materiel: epurer(getFormationMateriel(f)),
+      evaluation: epurer(getFormationEvaluation(f)),
     },
     faq: sur.faq ?? faqDe(f),
     voisines: voisins,
