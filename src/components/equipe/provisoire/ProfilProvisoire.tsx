@@ -10,6 +10,7 @@ import { AvatarInitiales } from "@/components/equipe/AvatarInitiales";
 import { Container } from "@/components/layout/Container";
 import { Link } from "@/i18n/navigation";
 import { Cta } from "@/components/marketing/Cta";
+import { BlocAxionProvisoire } from "./BlocAxionProvisoire";
 import type { GabaritProvisoire } from "@/features/apporteurs-reseau/page-provisoire-regles";
 
 export function ProfilProvisoire({
@@ -52,6 +53,7 @@ export function ProfilProvisoire({
           </li>
         ))}
       </ul>
+      <BlocAxionProvisoire />
       <p className="mt-10">
         <Cta href={`/equipe/${slug}/contact`} size="lg">
           Écrire à {prenom}
