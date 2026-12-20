@@ -21,14 +21,16 @@ import { positionSurCarte } from "@/lib/equipe/geo";
 import { SectionsPersonneB } from "./SectionsPersonneB";
 import { SectionsCategorie } from "./SectionsCategorie";
 import { ServicesEtDirection } from "./ServicesEtDirection";
+import { BarreContact } from "./BarreContact";
 import { BandeauAppel } from "./visuels/BandeauAppel";
 import { CSS_FICHE_V4 } from "./fiche-v4-css";
 import { CSS_FICHE_V4_MOBILE } from "./fiche-v4-mobile-css";
 import { CSS_FICHE_V4_AJOUTS } from "./fiche-v4-ajouts-css";
 import { SPRITE_FICHE_SVG } from "./sprite-fiche";
 import { Link } from "@/i18n/navigation";
-import { nomDepartement } from "@/lib/equipe/departements";
+import { nomDepartementSansArticle } from "@/lib/equipe/departements";
 import { enRegion } from "@/content/villes/journee-ia-locale";
+import { CTA_MASQUES_PAGE_APPORTEUR } from "@/lib/equipe/cta-masques";
 import { phraseAccroche } from "@/lib/equipe/promesse-reponse";
 import { depuisEquipe, lieuApres } from "@/lib/equipe/reponse-courte";
 import { PortraitCollaborateur } from "./PortraitCollaborateur";
@@ -48,17 +50,17 @@ const SILHOUETTES: Readonly<Record<string, 1 | 2 | 3>> = {
   pme: 3,
 };
 
-/** Les trois pilules sous « X en chiffres » (maquette v4) : textes communs, valables pour toute fiche v2. */
+/** L'unique pastille sous « X en bref » (maquette v4) : texte commun, valable pour toute fiche v2. */
 const PREUVES_COLLABORATEUR = [
-  { libelle: "Start-up française", icone: "entreprise", sprite: "i-fus" },
   {
-    libelle: "Dirigée par Williams Jullin",
+    libelle: "Axion-IA.com, start-up française dirigée par Williams Jullin",
     icone: "personne",
     sprite: "i-usr",
     href: "#qui-dirige-titre",
   },
-  { libelle: "Avis clients relus avant publication", icone: "donnees", sprite: "i-sh" },
 ] as const;
+
+const CSS_PAGE_APPORTEUR = `body:has([data-page-collaborateur]) :is(${CTA_MASQUES_PAGE_APPORTEUR.map((c) => `[data-cta="${c}"]`).join(",")}){display:none!important}`;
 
 /** Citation de l'encart de l'appel final : un texte court de la personne (sa région), sinon rien. */
 function citationEncart(texte: string | undefined): string | null {
@@ -124,6 +126,7 @@ export function ProfilCollaborateur({
   carteFrance,
   filAriane = false,
   contactPage = false,
+  logoPhoto = false,
   promesse = false,
   hub,
 }: {
@@ -137,6 +140,8 @@ export function ProfilCollaborateur({
   filAriane?: boolean;
   /** Page de contact de la personne allumée (`equipe.contact_page`) : « Écrire à Prénom » mène à `/equipe/<slug>/contact`. */
   contactPage?: boolean;
+  /** Logo rectangulaire d'Axion-IA.com posé sur la photo du héros (`equipe.logo_photo`) ; défaut : rien. */
+  logoPhoto?: boolean;
   /** Information de la personne promise (`promesseInformation`) ; défaut : rien promis. */
   promesse?: boolean;
   /** Hub du type de la personne, seulement s'il est indexable (N ≥ 2) : 4e niveau du fil d'Ariane et lien discret. */
@@ -185,21 +190,21 @@ export function ProfilCollaborateur({
   ).slice(0, 4);
   const lieux = [
     ...new Set(
-      [fiche.ville, v2?.regionNom, nomDepartement(fiche.departement)].filter((l): l is string =>
-        Boolean(l && l.trim() !== ""),
+      [fiche.ville, nomDepartementSansArticle(fiche.departement), v2?.regionNom].filter(
+        (l): l is string => Boolean(l && l.trim() !== ""),
       ),
     ),
   ];
   const citation = v2 && !fiche.estDirigeantPrincipal ? citationEncart(v2.regionAime) : null;
   const lieuCitation = lieuApres(fiche);
   const hrefContact = `/contact?depuis=${depuisEquipe(fiche.slug)}`;
-  // Collaborateur : l'entreprise n'écrit qu'à lui, que la page de contact soit allumée ou non
-  // (l'interrupteur `equipe.contact_page` ne décide plus d'un repli vers Axion-IA.com).
+  // Collaborateur : l'entreprise n'écrit qu'à lui. Page de contact éteinte (`equipe.contact_page`) : le bouton
+  // mène au formulaire du site, rattaché à la page de la personne, jamais à une page qui répondrait 404.
   const contactPerso: { contact?: { href: string; libelle: string; photo?: boolean } } =
     !fiche.estDirigeantPrincipal
       ? {
           contact: {
-            href: `/equipe/${fiche.slug}/contact`,
+            href: contactPage ? `/equipe/${fiche.slug}/contact` : hrefContact,
             libelle: `Écrire à ${fiche.nom}`,
             photo: contactPage,
           },
@@ -211,7 +216,7 @@ export function ProfilCollaborateur({
       titre="Ce que disent les clients d'Axion-IA.com"
       ton="chaud"
       habillage="fiche"
-      chapeau={`Des avis sur les prestations d'Axion-IA.com. Ils ne portent pas sur ${fiche.nom}.`}
+      chapeau={`Des avis sur les prestations d'Axion-IA.com, relus avant publication. Ils ne portent pas sur ${fiche.nom}.`}
     />
   ) : null;
   const services = contenu.v2 ? (
@@ -249,10 +254,17 @@ export function ProfilCollaborateur({
     ) : null;
 
   return (
-    <div className="fv4">
+    <div
+      className="fv4"
+      {...(v2 && !fiche.estDirigeantPrincipal ? { "data-page-collaborateur": "" } : {})}
+    >
       <style
         dangerouslySetInnerHTML={{
-          __html: CSS_FICHE_V4 + CSS_FICHE_V4_AJOUTS + CSS_FICHE_V4_MOBILE,
+          __html:
+            CSS_FICHE_V4 +
+            CSS_FICHE_V4_AJOUTS +
+            CSS_FICHE_V4_MOBILE +
+            (v2 && !fiche.estDirigeantPrincipal ? CSS_PAGE_APPORTEUR : ""),
         }}
       />
       <svg
@@ -269,6 +281,7 @@ export function ProfilCollaborateur({
         filAriane={filAriane}
         {...(hub && !fiche.estDirigeantPrincipal ? { hub } : {})}
         promesse={promesse}
+        logoPhoto={logoPhoto}
         {...contactPerso}
       />
       <RubanFiche secteurs={v2?.secteurs.map((x) => x.nom) ?? []} lieux={lieux} />
@@ -521,6 +534,17 @@ export function ProfilCollaborateur({
       ) : (
         <PiedFiche liens={contenu.liensInternes} />
       )}
+      {v2 && !fiche.estDirigeantPrincipal && contactPerso.contact ? (
+        <BarreContact libelle={`Écrire à ${fiche.nom}`}>
+          <ActionsFiche
+            fiche={fiche}
+            contenu={contenu}
+            emplacement="barre"
+            classeBouton="min-h-12 flex-1 px-3 text-sm"
+            contact={{ href: contactPerso.contact.href, libelle: contactPerso.contact.libelle }}
+          />
+        </BarreContact>
+      ) : null}
     </div>
   );
 }

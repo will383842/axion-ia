@@ -466,6 +466,7 @@ export default async function PublicAuthorPage({ params }: Props) {
     const carteFrance = await carteDesMembres();
     const nouvelArrivant = await membreNouvelArrivant(slug);
     const contactPage = await interrupteurEquipeActif(CLES_EQUIPE.contactPage);
+    const logoPhoto = await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto);
     // Hub du type, seulement indexable (N ≥ 2) : fil d'Ariane à 4 niveaux. Sinon `undefined` : 3 niveaux, inchangé.
     const hubType = await hubDuMembre(resolu.membre.category);
     // Le dirigeant principal n'est dans aucun hub par type : ni fil à 4 niveaux, ni lien, ni JSON-LD de hub.
@@ -480,6 +481,7 @@ export default async function PublicAuthorPage({ params }: Props) {
           <ProfilCollaborateur
             filAriane
             contactPage={contactPage}
+            logoPhoto={logoPhoto}
             promesse={await promesseDuMembre(slug)}
             fiche={nouvelArrivant ? { ...publique, nouvelArrivant: true } : publique}
             contenu={contenu}

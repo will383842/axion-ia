@@ -3,6 +3,7 @@ import {
   contientInterditV3,
   META_V3_MAX,
   META_V3_MIN,
+  metaBesoinVilleV3,
   metaSeoV3,
   titreSeoV3,
   TITRE_V3_MAX,
@@ -146,6 +147,28 @@ describe("metaSeoV3", () => {
     }
     expect(contientInterditV3("Un prix gratuit")).toBe(true);
     expect(contientInterditV3("Axion-IA")).toBe(false);
+  });
+  it("la méta « besoin + ville » ne promet plus de prise en charge ; elle renvoie à la page de la personne", () => {
+    const toutes: string[] = [];
+    for (let i = 0; i < 40; i++) {
+      for (const [ville, dep] of LIEUX) {
+        toutes.push(
+          metaBesoinVilleV3({
+            slug: `personne-${i}`,
+            nom: PRENOMS[i % PRENOMS.length]!,
+            ville,
+            departement: dep,
+            depuis: i % 2 === 0 ? "collaboratrice d'Axion-IA.com depuis décembre 2026" : "",
+          } as never),
+        );
+      }
+    }
+    for (const m of toutes) {
+      expect(m).not.toContain("prend ensuite en charge");
+      expect(m.length).toBeGreaterThanOrEqual(META_V3_MIN);
+      expect(m.length).toBeLessThanOrEqual(META_V3_MAX);
+    }
+    expect(toutes.some((m) => /depuis sa page/.test(m))).toBe(true);
   });
   it("Grenoble n'apparaît jamais ; un métier interdit est écarté", () => {
     const g = {

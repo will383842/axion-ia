@@ -118,21 +118,31 @@ describe("GAB-2 : haut de page v2", () => {
     );
   });
 
-  it("réponse courte : 280 à 450 caractères, origines, précède la photo dans le HTML", () => {
-    const { container, publique } = rendre(membre(CAMILLE_V2));
+  it("réponse courte : 280 à 440 caractères, origines, 1re phrase visible, précède la photo dans le HTML", () => {
+    const sur = {
+      categoryAnswers: {
+        ...CAMILLE_V2.categoryAnswers,
+        categorie: {
+          ...(CAMILLE_V2.categoryAnswers["categorie"] as Record<string, string>),
+          secteur_1_nom: "Bâtiment et travaux publics",
+        },
+      },
+    };
+    const { container, publique } = rendre(membre(CAMILLE_V2, sur));
     const p = container.querySelector("[data-answer]") as HTMLElement;
     expect(p.textContent).toBe(publique.reponseQui);
     expect((p.textContent ?? "").length).toBeGreaterThanOrEqual(280);
-    expect((p.textContent ?? "").length).toBeLessThanOrEqual(450);
+    expect((p.textContent ?? "").length).toBeLessThanOrEqual(440);
     expect(p.getAttribute("data-origine")).toBe("commun");
-    // Les secteurs de la personne cèdent la place si la phrase dépasse 450 caractères.
+    // Sur téléphone, seule la 1re phrase reste visible ; les suivantes sont repliées (`.dbl`) mais dans la page.
+    expect(p.querySelectorAll(".dbl").length).toBeGreaterThanOrEqual(2);
+    expect(p.firstElementChild?.classList.contains("dbl")).toBe(false);
+    expect(p.firstElementChild?.textContent).toMatch(/^Camille aide les dirigeants/);
+    // Le secteur de la personne (de la liste fermée) est cité avec son article.
     const secteurs = Array.from(p.querySelectorAll('[data-origine="personne"]')).map(
       (e) => e.textContent,
     );
-    expect(secteurs.length).toBeGreaterThanOrEqual(1);
-    expect(["artisans du bâtiment", "négoce de matériaux"]).toEqual(
-      expect.arrayContaining(secteurs),
-    );
+    expect(secteurs).toEqual(["le bâtiment et les travaux publics"]);
     const figure = container.querySelector("figure") as HTMLElement;
     expect(p.compareDocumentPosition(figure) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
@@ -167,8 +177,9 @@ describe("GAB-2 : haut de page v2", () => {
     expect(container.querySelector(".stk.s1")?.textContent).toContain("69");
     expect(container.querySelector(".tl.t2")?.textContent).toMatch(/\d+\s*ans de métier/);
     expect(container.querySelector(".ras")?.textContent).toContain(
-      "Votre message arrive chez Axion-IA.com, qui vous répond. Vous pouvez aussi réserver une visio.",
+      "Votre message arrive chez Axion-IA.com, qui vous répond.",
     );
+    expect(container.querySelector(".ras")?.textContent).not.toContain("visio");
     expect(container.textContent).not.toMatch(/r[ée]seau/i);
   });
 
@@ -199,13 +210,31 @@ describe("GAB-2 : haut de page v2", () => {
     expect(container.textContent).toContain("Collaborateur · Axion-IA.com");
   });
 
+  it("haut de page : aucune redite, sous-titre « Dans l'équipe depuis », pas de sous-titre vide", () => {
+    const avec = rendre(membre(CAMILLE_V2));
+    expect(avec.container.querySelector("header .acc")?.textContent).toBe(
+      "Dans l'équipe depuis décembre 2026",
+    );
+    expect(avec.container.querySelector("header")?.textContent).not.toMatch(/Axion-IA\.com depuis/);
+    const { fiche, contenu } = ficheDepuisMembre(membre(CAMILLE_V2));
+    const sans = render(<HeroCollaborateur fiche={fichePublique(fiche)!} contenu={contenu} />);
+    expect(sans.container.querySelector("header .acc")).toBeNull();
+  });
+
+  it("étiquette de carte sans ville : le département sans article", () => {
+    const { container } = rendre(membre(CAMILLE_V2, { afficherVille: false }));
+    const etiquette = container.querySelector(".tl.t1 span")?.textContent ?? "";
+    expect(etiquette).toContain("Rhône · 69");
+    expect(etiquette).not.toMatch(/^(le|la|les|l') /i);
+  });
+
   it("ville masquée → « … dans le Rhône »", () => {
     const { container } = rendre(membre(CAMILLE_V2, { afficherVille: false }));
     expect(container.querySelector("h1")?.textContent).toBe(
       "Camille, collaboratrice Axion-IA.com dans le Rhône",
     );
     expect(container.querySelector("[data-answer]")?.textContent).toContain(
-      "d'Axion-IA.com dans le Rhône.",
+      "aide les dirigeants du Rhône à mettre l'IA au travail",
     );
   });
 

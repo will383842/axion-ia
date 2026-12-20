@@ -26,9 +26,9 @@ import { accordPourPhoto, adressePhoto } from "./photo-adresse";
 import { phraseLieu, villeAffichable } from "./presence";
 import { normaliserMarque } from "./normaliser-marque";
 import { faqClient } from "./faq-client";
+import { secteurDansPhrase } from "./secteurs-phrase";
 import { metaBesoinVilleV3, metaSeoV3, titreBesoinVilleV3, titreSeoV3 } from "./titre-meta-v3";
-import { arriveeDepuis, mentionDepuis, roleCollaborateur } from "./depuis-arrivee";
-import { libelleRole } from "./libelle-role";
+import { arriveeDepuis, roleCollaborateur } from "./depuis-arrivee";
 import { nomDepartementSansArticle } from "./departements";
 import {
   altPortrait,
@@ -335,6 +335,37 @@ function avecPoint(t: string): string {
   return /[.!?…]$/.test(t) ? t : `${t}.`;
 }
 
+const MOTS_MAX_FAQ_SECTEURS = 80;
+
+function motsDe(t: string): number {
+  return t.trim() === "" ? 0 : t.trim().split(/\s+/).length;
+}
+
+/**
+ * Réponse « Quels secteurs … connaît-elle ? » : une ligne par secteur (« La santé : … » quand le secteur
+ * est de la liste, sinon le nom tel qu'enregistré), puis la phrase qui dit que ce sont des exemples.
+ * Au-delà de 80 mots, les phrases de la personne sont coupées après la 3e ligne (les noms restent).
+ */
+function reponseSecteurs(v2: ContenuV2): string {
+  const fin = "Ce sont des exemples. Axion-IA.com accompagne tous les secteurs.";
+  const supplementaires =
+    v2.autresSecteurs && v2.autresSecteurs.length > 0
+      ? [avecPoint(`Et aussi : ${v2.autresSecteurs.join(", ")}`)]
+      : [];
+  const ligne = (s: { nom: string; phrase: string }, avecPhrase: boolean): string => {
+    const forme = secteurDansPhrase(s.nom);
+    const tete = forme ? `${forme.charAt(0).toLocaleUpperCase("fr")}${forme.slice(1)}` : s.nom;
+    return avecPhrase ? avecPoint(`${tete} : ${s.phrase}`) : avecPoint(tete);
+  };
+  const compose = (coupeApres: number): string =>
+    [...v2.secteurs.map((s, i) => ligne(s, i < coupeApres)), ...supplementaires, fin].join(" ");
+  for (let n = v2.secteurs.length; n >= 3; n--) {
+    const t = compose(n);
+    if (motsDe(t) <= MOTS_MAX_FAQ_SECTEURS) return t;
+  }
+  return compose(Math.min(3, v2.secteurs.length));
+}
+
 /**
  * FAQ d'une fiche v2 : 4 questions, dont 3 répondues par la personne (réponses de `contenu.v2`) ;
  * une question sans réponse est retirée. La 4e (« Comment joindre ») est un texte commun.
@@ -376,12 +407,7 @@ export function faqV2(
       question: pronom
         ? `Quels secteurs ${prenom} connaît-${pronom} ?`
         : `Quels sont les secteurs que connaît ${prenom} ?`,
-      answer: [
-        ...v2.secteurs.map((s) => avecPoint(`${s.nom} : ${s.phrase}`)),
-        ...(v2.autresSecteurs && v2.autresSecteurs.length > 0
-          ? [avecPoint(`Et aussi : ${v2.autresSecteurs.join(", ")}`)]
-          : []),
-      ].join(" "),
+      answer: reponseSecteurs(v2),
       origine: "personne",
     });
   }
@@ -397,8 +423,7 @@ export function faqV2(
   faq.push({
     id: "faq-joindre",
     question: `Comment joindre ${prenom} ?`,
-    answer:
-      "Écrivez à Axion-IA.com depuis cette page ou réservez un appel avec Axion-IA.com. Axion-IA.com vous répond et organise la suite.",
+    answer: `Avec le bouton « Écrire à ${prenom} » de cette page, en quelques lignes et sans engagement. Votre message est enregistré au nom de ${prenom}, et Axion-IA.com organise la suite avec vous.`,
     origine: "commun",
   });
   return faq;
@@ -598,7 +623,9 @@ export function ficheDepuisMembre(m: MembrePublic, options: OptionsFiche = {}): 
     ),
     sousTitre:
       m.category === "apporteur" && pub
-        ? (mentionDepuis(pub.accord, arrivee) ?? libelleRole(pub))
+        ? arrivee
+          ? `Dans l'équipe depuis ${arrivee.moisAnnee}`
+          : ""
         : fonctionPropre,
     dateMiseAJour: m.updatedAt.toISOString(),
     publishedAt: m.publishedAt ? m.publishedAt.toISOString() : null,

@@ -3,7 +3,6 @@ import { PRESTATIONS_NAV } from "@/components/nav/prestations-nav";
 import {
   CHEMIN_JOURNEE_IA,
   CONDITION_GARANTIE,
-  DELAI_RAPPORT_JOURS_OUVRES,
   GARANTIE_PHRASE,
 } from "@/content/journee-ia-commun";
 import { aVille, enRegion } from "@/content/villes/journee-ia-locale";
@@ -20,7 +19,7 @@ const PASTILLES_JOURNEE: ReadonlyArray<{ moment: string; texte: string }> = [
   { moment: "Matin", texte: "Audit de vos tâches" },
   { moment: "Après-midi", texte: "Formation de vos équipes" },
   { moment: "Soir", texte: "Priorités classées avec le dirigeant" },
-  { moment: "Ensuite", texte: `Rapport chiffré sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés` },
+  { moment: "Ensuite", texte: "Un rapport chiffré" },
 ];
 
 /** Attestation remise à chaque personne formée. */

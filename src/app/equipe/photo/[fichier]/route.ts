@@ -14,7 +14,6 @@ import {
   versionPhoto,
 } from "@/lib/equipe/photo-adresse";
 import { racinePublique } from "@/server/equipe/photo-collaborateur";
-import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { lireVariantePublique } from "@/server/equipe/photo-logo";
 import { jetonDeUrl, type LargeurPhoto } from "@/server/equipe/photo-variantes";
 
@@ -42,8 +41,9 @@ const NON_TROUVE = () =>
 
 const TYPES = { avif: "image/avif", webp: "image/webp" } as const;
 
-// ETag fort : version de la photo, largeur, format, présence du logo. Il change avec l'adresse
-// (version) ET avec l'interrupteur du logo ; la fiche retirée répond 404 avant toute comparaison.
+// ETag fort : version de la photo, largeur, format. Il change avec l'adresse (version). La variante servie
+// est toujours sans logo (le logo est un calque du gabarit) : l'ancien « l » d'un navigateur ne correspond
+// plus, il reçoit la photo sans logo. La fiche retirée répond 404 avant toute comparaison.
 const etagPhoto = (version: string, largeur: number, format: string, logo: boolean) =>
   `"${version}-${largeur}-${format}-${logo ? "l" : "n"}"`;
 
@@ -73,12 +73,8 @@ export async function GET(
       const jeton = jetonDeUrl(m.photoUrl256);
       if (!jeton || versionPhoto(jeton) !== nom.version) return NON_TROUVE();
       if (nom.mot !== motPhoto(accordPourPhoto(m.categoryAnswers))) return NON_TROUVE();
-      const etag = etagPhoto(
-        nom.version,
-        nom.largeur,
-        nom.format,
-        await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto),
-      );
+      // La variante servie est toujours sans logo : l'étiquette ne dépend plus de l'interrupteur.
+      const etag = etagPhoto(nom.version, nom.largeur, nom.format, false);
       const commun = {
         ETag: etag,
         // Courte durée : un retrait doit se voir vite, y compris côté CDN.
@@ -88,7 +84,7 @@ export async function GET(
       if (correspond(req.headers.get("if-none-match"), etag)) {
         return new Response(null, { status: 304, headers: commun });
       }
-      // Logo Axion-IA.com : variante `-l` si `equipe.logo_photo` est allumé (C2), sinon sans logo.
+      // Toujours la variante sans logo (le logo est un calque du gabarit).
       const octets = await lireVariantePublique(
         racinePublique(),
         jeton,

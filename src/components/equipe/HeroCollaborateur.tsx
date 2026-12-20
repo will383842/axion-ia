@@ -1,7 +1,12 @@
 import type { ContenuFiche, FichePublique } from "@/lib/equipe";
 import { ActionsFiche } from "./ActionsFiche";
 import { MENTION_NOUVEL_ARRIVANT } from "@/lib/equipe/nouvel-arrivant";
-import { libellePastille, segmenterReponse, titreFiche } from "@/lib/equipe/reponse-courte";
+import {
+  libellePastille,
+  phrasesReponse,
+  segmenterReponse,
+  titreFiche,
+} from "@/lib/equipe/reponse-courte";
 import { PastilleCategorie } from "./PastilleCategorie";
 import { PortraitCollaborateur } from "./PortraitCollaborateur";
 import { HAUTEUR_CARTE, LARGEUR_CARTE, projeter } from "@/lib/equipe/geo";
@@ -11,10 +16,11 @@ import { FOND_FRANCE_PATH } from "./fond-france";
 const SIEGE = projeter(45.1885, 5.7245);
 import { aUnContour, villesDuDepartement } from "./CarteDepartement";
 import { CONTOURS_DEPARTEMENTS } from "./contours-departements";
+import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { avecMarque } from "./marque";
 import { anneesDeMetier } from "./RepereCollaborateur";
-import { nomDepartement } from "@/lib/equipe/departements";
+import { nomDepartementSansArticle } from "@/lib/equipe/departements";
 import { phraseAccroche } from "@/lib/equipe/promesse-reponse";
 
 /** « 27 novembre 2026 » : jour civil à Paris (une mise à jour à 00 h 30 heure de Paris est du jour même). */
@@ -40,6 +46,7 @@ export function HeroCollaborateur({
   contact,
   hub,
   promesse = false,
+  logoPhoto = false,
 }: {
   fiche: FichePublique;
   contenu: ContenuFiche;
@@ -51,6 +58,8 @@ export function HeroCollaborateur({
   hub?: { href: string; libelle: string };
   /** Information de la personne promise (`promesseInformation`) ; défaut : rien promis. */
   promesse?: boolean;
+  /** Logo rectangulaire d'Axion-IA.com posé sur la photo (`equipe.logo_photo`), collaborateur seulement. */
+  logoPhoto?: boolean;
 }) {
   // Réponses v2 (collaborateur, ou fondateur sur le même gabarit) : haut de page de GAB-2 ; les autres
   // fiches gardent le rendu historique.
@@ -68,7 +77,7 @@ export function HeroCollaborateur({
   const reste = v2 ? titre.slice(fiche.nom.length).replace(/^,?\s*/, "") : "";
   const ans = v2 ? anneesDeMetier(v2, Number(contenu.dateMiseAJour.slice(0, 4))) : null;
   const tuileCarte = Boolean(v2) && aUnContour(fiche.departement);
-  const nomDep = nomDepartement(fiche.departement);
+  const nomDep = nomDepartementSansArticle(fiche.departement);
   const codeDep = (fiche.departement ?? "").trim();
   const libelleCarte = [fiche.ville ?? nomDep, codeDep].filter(Boolean).join(" · ");
   return (
@@ -137,14 +146,16 @@ export function HeroCollaborateur({
                 </span>
               )}
             </h1>
-            <p
-              className="acc"
-              {...(v2
-                ? { "data-origine": fiche.categorie === "apporteur" ? "commun" : "personne" }
-                : {})}
-            >
-              {avecMarque(contenu.sousTitre)}
-            </p>
+            {contenu.sousTitre ? (
+              <p
+                className="acc"
+                {...(v2
+                  ? { "data-origine": fiche.categorie === "apporteur" ? "commun" : "personne" }
+                  : {})}
+              >
+                {avecMarque(contenu.sousTitre)}
+              </p>
+            ) : null}
             {fiche.nouvelArrivant ? (
               // Contrat contresigné depuis moins de 60 jours : point framboise à anneau + texte (jamais la couleur seule).
               <p
@@ -166,15 +177,37 @@ export function HeroCollaborateur({
               {...(v2 ? { "data-origine": "commun" } : {})}
             >
               {v2
-                ? segmenterReponse(fiche.reponseQui, v2).map((p, i) =>
-                    p.personne ? (
-                      <span key={i} data-origine="personne">
-                        {p.texte}
-                      </span>
-                    ) : (
-                      p.texte
-                    ),
-                  )
+                ? !fiche.estDirigeantPrincipal
+                  ? // Collaborateur : la 1re phrase reste visible, les suivantes sont repliées sur téléphone
+                    // (`.dbl`) mais restent dans la page, lues par les moteurs et les résumés IA.
+                    phrasesReponse(fiche.reponseQui).map((phrase, k) => {
+                      const morceaux = segmenterReponse(phrase, v2).map((p, i) =>
+                        p.personne ? (
+                          <span key={i} data-origine="personne">
+                            {p.texte}
+                          </span>
+                        ) : (
+                          p.texte
+                        ),
+                      );
+                      return k === 0 ? (
+                        <span key={k}>{morceaux}</span>
+                      ) : (
+                        <span key={k}>
+                          {" "}
+                          <span className="dbl">{morceaux}</span>
+                        </span>
+                      );
+                    })
+                  : segmenterReponse(fiche.reponseQui, v2).map((p, i) =>
+                      p.personne ? (
+                        <span key={i} data-origine="personne">
+                          {p.texte}
+                        </span>
+                      ) : (
+                        p.texte
+                      ),
+                    )
                 : fiche.reponseQui}
             </p>
             <div className="actions">
@@ -199,10 +232,7 @@ export function HeroCollaborateur({
                   <use href="#i-sh" />
                 </svg>
                 <span>
-                  <span>
-                    {phraseAccroche(fiche.nom, fiche.accord, promesse)} Vous pouvez aussi réserver
-                    une visio.
-                  </span>
+                  <span>{phraseAccroche(fiche.nom, fiche.accord, promesse)}</span>
                 </span>
               </p>
             ) : null}
@@ -223,6 +253,18 @@ export function HeroCollaborateur({
                 sizes={sizesHero}
                 className="portrait-photo"
               />
+              {logoPhoto && v2 && !fiche.estDirigeantPrincipal ? (
+                <Image
+                  src="/logo-axion-ia-rectangle-sombre.png"
+                  width={1276}
+                  height={541}
+                  alt=""
+                  aria-hidden="true"
+                  className="logo-photo"
+                  sizes="(min-width: 600px) 132px, 88px"
+                  fetchPriority="low"
+                />
+              ) : null}
             </div>
             {fiche.estDirigeantPrincipal && v2 ? (
               <>
