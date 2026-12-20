@@ -12,7 +12,14 @@
  * brand-voice (jamais en remplacement — cf. plan, anti-perte directAnswer/Manon).
  */
 
-import type { ContentType, SearchIntent } from "../../../prisma/generated/client";
+import type {
+  CompanySize,
+  ContentType,
+  OrganisationType,
+  SearchIntent,
+} from "../../../prisma/generated/client";
+import { REALISATIONS } from "../realisations-concretes/donnees.generated";
+import { choisirSituations, serialiserSituations } from "../realisations-concretes/selection";
 import { guideConvictionActif } from "./brand/guide-conviction";
 import { secteurDePage } from "./kb/correspondance-secteurs";
 import { escapeLlmInput } from "./shared/prompt-input-escape";
@@ -44,6 +51,12 @@ export interface Ph3AugmentationInput {
     readonly titre: string;
     readonly tache?: string;
   }>;
+  /** F149 — ciblage et sujet, pour choisir des situations types (interrupteur `CONTENU_SITUATIONS_V1`). */
+  readonly jobId?: string;
+  readonly targetAudienceSize?: CompanySize;
+  readonly targetAudienceOrganisation?: OrganisationType;
+  readonly primaryKeyword?: string;
+  readonly secondaryKeywords?: ReadonlyArray<string>;
 }
 
 const CONTENUS_RECENTS_MAX = 20;
@@ -120,6 +133,8 @@ export function blocGuideConviction(input: Ph3AugmentationInput): string[] {
     const ficheSecteur = serialiserFicheSecteur(secteur);
     if (ficheSecteur) parts.push(ficheSecteur);
   }
+  const situations = blocSituations(input);
+  if (situations) parts.push(situations);
   const recents = (input.contenusRecentsSecteur ?? []).slice(0, CONTENUS_RECENTS_MAX);
   if (recents.length > 0) {
     const lignes = recents.map((c) => {
@@ -136,4 +151,33 @@ export function blocGuideConviction(input: Ph3AugmentationInput): string[] {
     );
   }
   return parts;
+}
+
+/** Types dont le contenu ne reçoit jamais de situations (actus neutres, sans KB, gelé). */
+const TYPES_SANS_SITUATIONS: ReadonlyArray<ContentType> = [
+  "blog_from_rss",
+  "barometer_insight",
+  "landing_ville",
+];
+
+/**
+ * F149 — exemples types de situations concrètes (catalogue Axion-IA.com), choisis sans aléa selon
+ * le secteur, la taille, l'organisation et le sujet. `""` si `CONTENU_SITUATIONS_V1` n'est pas
+ * « true » ou si le type de contenu n'en reçoit pas. Appelé depuis `blocGuideConviction` seulement.
+ */
+export function blocSituations(input: Ph3AugmentationInput): string {
+  if (process.env.CONTENU_SITUATIONS_V1 !== "true") return "";
+  if (TYPES_SANS_SITUATIONS.includes(input.contentType)) return "";
+  const sujet = [input.primaryKeyword, ...(input.secondaryKeywords ?? [])]
+    .filter(Boolean)
+    .join(" ");
+  return serialiserSituations(
+    choisirSituations(REALISATIONS, {
+      secteur: resoudreSecteurFiche(input.targetSecteur),
+      taille: input.targetAudienceSize,
+      organisation: input.targetAudienceOrganisation,
+      sujet,
+      graine: input.jobId ?? "",
+    }),
+  );
 }
