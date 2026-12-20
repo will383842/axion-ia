@@ -32,6 +32,6 @@ export const preparerAnalyse2027: PreparerGabarit2027 = ({ html }) => {
     blocs,
     jsonLdEnPlus: [],
     feuille: FEUILLE_ANALYSE_2027,
-    pointEncart: apres === "" ? undefined : 1,
+    ...(apres === "" ? {} : { pointEncart: 1 }),
   };
 };
