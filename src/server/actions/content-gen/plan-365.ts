@@ -6,7 +6,9 @@
  * place dans la reprise automatique, qui respecte la cadence du jour et les plafonds de coût.
  */
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { z } from "zod";
 
 import { requireAdmin, requireAdminWriteRateLimited } from "./_auth";
 import {
@@ -16,6 +18,8 @@ import {
   remettrePerimeEnJeu,
   type ResultatRemise,
 } from "@/server/content-gen/plan-365/vue-console-io";
+import { deplacerSujet } from "@/server/content-gen/plan-365/jours-deplaces-io";
+import { estJourCalendaire } from "@/server/content-gen/plan-365/jours-deplaces";
 import type { VuePlan365 } from "@/server/content-gen/plan-365/vue-console";
 
 export async function getParJourPlan365(): Promise<number> {
@@ -50,4 +54,48 @@ export async function remettreEnJeuPlan365Action(formData: FormData): Promise<vo
   redirect(
     `${retour}${sep}${resultat.ok ? "remis=1" : `erreur=${encodeURIComponent(resultat.raison)}`}`,
   );
+}
+
+const SchemaDeplacement = z
+  .object({
+    id: z.string().regex(/^[A-Z]{1,3}\d{1,4}$/),
+    jour: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/)
+      .refine(estJourCalendaire),
+    retour: z.string().max(300),
+  })
+  .strict();
+
+function versRetour(retour: string, suite: string): never {
+  const sep = retour.includes("?") ? "&" : "?";
+  redirect(`${retour}${sep}${suite}`);
+}
+
+/**
+ * « Changer la date » d'un sujet prévu (F156 L8). Administrateurs seulement (l'éditeur, accepté
+ * par `requireAdmin`, est refusé ici). Un sujet à la fois ; l'écriture, le contrôle de date et le
+ * journal sont dans `deplacerSujet`.
+ */
+export async function deplacerSujetPlan365Action(formData: FormData): Promise<void> {
+  const session = await requireAdminWriteRateLimited("plan365-deplacer-sujet");
+  // Next ajoute des champs `$ACTION_*` aux formulaires d'actions : ce ne sont pas des saisies.
+  const brut = Object.fromEntries(
+    [...formData.entries()].filter(([k]) => !k.startsWith("$ACTION")),
+  );
+  const retourSur = cheminRetour(typeof brut["retour"] === "string" ? brut["retour"] : "");
+  if (session.role !== "super_admin" && session.role !== "admin") {
+    versRetour(retourSur, `erreur=${encodeURIComponent("Réservé aux administrateurs")}`);
+  }
+  const lu = SchemaDeplacement.safeParse(brut);
+  if (!lu.success) {
+    // Aucun écho de la saisie : message fixe.
+    versRetour(retourSur, `erreur=${encodeURIComponent("Date ou sujet invalide")}`);
+  }
+  const { id, jour } = lu.data;
+  const retour = cheminRetour(lu.data.retour);
+  const r = await deplacerSujet(id, jour, { userId: session.userId, email: session.email });
+  if (!r.ok) versRetour(retour, `erreur=${encodeURIComponent(r.raison)}`);
+  revalidatePath(retour.split("?")[0] ?? "/");
+  versRetour(retour, "deplace=1");
 }
