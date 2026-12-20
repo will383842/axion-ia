@@ -67,7 +67,7 @@ function rendre() {
   });
   const publique = fichePublique(fiche);
   if (!publique) throw new Error("fiche refusée");
-  return render(<ProfilCollaborateur fiche={publique} contenu={contenu} />);
+  return render(<ProfilCollaborateur fiche={publique} contenu={contenu} contactPage />);
 }
 
 const LEGALE = "Les collaborateurs d'Axion-IA.com exercent sous leur propre statut professionnel.";

@@ -84,7 +84,8 @@ describe("page d'un collaborateur : l'entreprise n'écrit qu'à lui", () => {
       expect(container.textContent).not.toContain("Écrire à Axion-IA.com");
       expect(container.textContent).not.toMatch(/visio|réservez un appel/i);
       const boutons = container.querySelectorAll('a[data-cta$="-contact"]');
-      expect(boutons.length).toBeGreaterThan(0);
+      // Page de contact éteinte : aucun bouton (jamais de repli vers Axion-IA.com) ; allumée : la page de la personne.
+      expect(boutons.length > 0).toBe(contactPage);
       for (const b of Array.from(boutons)) {
         expect(b.getAttribute("href")).toBe(`/equipe/${publique.slug}/contact`);
       }
