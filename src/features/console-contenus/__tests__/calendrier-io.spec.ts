@@ -8,6 +8,7 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     article: { findMany: h.articleFindMany },
     contentGenJob: { findMany: h.jobFindMany },
+    contentGenConfig: { findUnique: async () => null },
   },
 }));
 vi.mock("@/server/content-gen/plan-365/plan-complet", () => ({ PLAN_COMPLET: [] }));

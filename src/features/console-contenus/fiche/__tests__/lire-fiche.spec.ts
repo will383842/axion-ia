@@ -8,7 +8,12 @@ const h = vi.hoisted(() => ({
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     article: { findUnique: h.articleFindUnique },
-    contentGenJob: { findUnique: h.jobFindUnique },
+    contentGenJob: {
+      findUnique: h.jobFindUnique,
+      findFirst: async () => null,
+      findMany: async () => [],
+    },
+    contentGenConfig: { findUnique: async () => null },
   },
 }));
 vi.mock("@/server/content-gen/plan-365/plan-complet", () => ({
