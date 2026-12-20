@@ -21,6 +21,7 @@ import { gabaritPourType, type GabaritArticle } from "@/server/content-gen/blog/
 import { empreinteSortie } from "@/server/content-gen/porte-qualite/empreinte";
 import { chapoDeRepli } from "@/server/content-gen/shared/sources-et-chapo";
 import type { TocItem } from "@/components/seo/ArticleTOC";
+import { estARelire } from "../compteurs-donnees";
 import { familleDe, type Famille } from "../famille";
 import type { CleFiche } from "../liens";
 import { corpsAvecSommaire, preparerHtml, preparerTexte, vueDepuisJob } from "./vue-depuis-job";
@@ -48,6 +49,8 @@ export interface FicheARelire extends ApercuCommun {
   readonly jobId: string;
   /** Statut de la relecture (`pending`, `approved`…) ; `null` : pas de ligne de relecture. */
   readonly statutRelecture: string | null;
+  /** Même règle que la liste et la pastille (`estARelire`) : faux si la relecture est déjà tranchée. */
+  readonly aRelire: boolean;
   /** Empreinte du texte affiché, renvoyée telle quelle à `approveReview`. */
   readonly empreinte: string | null;
 }
@@ -163,6 +166,7 @@ async function lireJob(jobId: string): Promise<FicheARelire | null> {
     where: { id: jobId },
     select: {
       id: true,
+      status: true,
       contentType: true,
       anchorVilleSlug: true,
       createdAt: true,
@@ -184,6 +188,7 @@ async function lireJob(jobId: string): Promise<FicheARelire | null> {
     tldr: vue.tldr,
     gabarit: gabaritPourType(job.contentType, vue.html),
     statutRelecture: job.reviewQueue?.status ?? null,
+    aRelire: estARelire({ jobStatus: job.status, reviewStatus: job.reviewQueue?.status ?? null }),
     empreinte: empreinteSortie(job.outputJsonRaw),
   };
 }

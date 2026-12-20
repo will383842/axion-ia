@@ -1,8 +1,12 @@
 /* Page « À relire » (lot L2) : compléments de contenus.css, classes préfixées `cc-`. */
 .cc-app .cc-relire-btn {
-  min-height: 44px;
-  min-width: 44px;
   justify-content: center;
+}
+@media (max-width: 900px) {
+  .cc-app .cc-relire-btn {
+    min-height: 44px;
+    min-width: 44px;
+  }
 }
 .cc-app .cc-relire-ecarter {
   display: flex;
@@ -38,9 +42,13 @@
   margin: 0;
 }
 .cc-app .cc-filtre {
-  min-height: 44px;
   display: inline-flex;
   align-items: center;
+}
+@media (max-width: 900px) {
+  .cc-app .cc-filtre {
+    min-height: 44px;
+  }
 }
 @media (max-width: 720px) {
   .cc-app .cc-relire-liste .cc-ligne {

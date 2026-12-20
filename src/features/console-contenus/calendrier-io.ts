@@ -59,7 +59,12 @@ export async function lireCalendrier(
       ? Promise.resolve([])
       : prisma.contentGenJob.findMany({
           where: { idempotencyKey: { in: ids } },
-          select: { id: true, idempotencyKey: true, status: true },
+          select: {
+            id: true,
+            idempotencyKey: true,
+            status: true,
+            reviewQueue: { select: { status: true } },
+          },
         }),
   ]);
 
@@ -95,6 +100,7 @@ export async function lireCalendrier(
     jobsParSujet.set(j.idempotencyKey.slice(PREFIXE_CLE_PLAN_365.length), {
       id: j.id,
       status: j.status,
+      reviewStatus: j.reviewQueue?.status ?? null,
     });
   }
 
