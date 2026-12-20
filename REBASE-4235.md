@@ -1,0 +1,3 @@
+# PR #4235 (branche `claude/corr-croisements-lot1`) : en conflit avec main
+#4213 et #4233 viennent d'être fusionnées. Mets la branche à jour : `git fetch origin && git merge origin/main`, résous les conflits en gardant les DEUX intentions (le code de main + les corrections de cette PR : refus neutre même SIREN, purge RGPD neutralisée, test d'architecture transitif). Si le plafond RGPD (fichier de compteur) entre en conflit, régénère-le avec la commande prévue au lieu de choisir à la main. Push normal (jamais de force). Tests ciblés des fichiers en conflit + `purge-rgpd-neutralisee.spec.ts`, tsc, ESLint.
+Rapport : `verdict/rebase-4235:RAPPORT.md` ; si refusé, ton compte rendu final suffit.
