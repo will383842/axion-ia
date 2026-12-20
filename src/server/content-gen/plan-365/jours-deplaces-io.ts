@@ -98,7 +98,8 @@ export async function deplacerSujet(
   }
   if (!ecrit) return { ok: false, raison: MESSAGE_CONCURRENCE };
 
-  // Course avec le worker : il a pu enfiler le sujet entre le contrôle et l'écriture. On relit le
+  // Course réduite, pas fermée : le worker a pu enfiler le sujet entre le contrôle et l'écriture, et
+  // il peut encore écrire à l'ancienne date (sans doublon, grâce à la clé d'idempotence). On relit le
   // job ; s'il existe, la date déplacée n'a plus de sens : on retire l'entrée.
   const jobApres = await prisma.contentGenJob.findFirst({
     where: { idempotencyKey: cleIdempotencePlan365(idSujet) },
