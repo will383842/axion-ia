@@ -27,7 +27,9 @@ import {
   lireEntrees,
   planifierNouvelle,
   refusBudget,
+  rythmeTotalDuPlan,
   type ChampsBruts,
+  type Plan,
 } from "./nouvelle-pure";
 
 type Retour = { ok: boolean; message?: string };
@@ -80,16 +82,19 @@ const FENETRE_DOUBLON_MS = 10 * 60_000;
 
 /**
  * Consomme le jeton du récapitulatif (Redis SET NX, 10 min) : un second envoi du même récapitulatif
- * (double clic, rechargement, « Affiner » répété) est refusé. Redis en panne : on laisse passer,
- * le contrôle de doublon en base reste là.
+ * (double clic, rechargement, « Affiner » répété) est refusé. Redis en panne : refus en mode
+ * « lancer », le contrôle de doublon en base suffit pour un brouillon.
  */
-async function consommerJeton(jeton: string | undefined): Promise<"ok" | "absent" | "deja"> {
+async function consommerJeton(
+  jeton: string | undefined,
+): Promise<"ok" | "absent" | "deja" | "panne"> {
   if (jeton === undefined || !/^[A-Za-z0-9-]{16,64}$/.test(jeton)) return "absent";
   try {
     const r = await redis.set(`f159:jeton:${jeton}`, "1", "EX", DUREE_JETON_S, "NX");
     return r === "OK" ? "ok" : "deja";
   } catch {
-    return "ok";
+    // Redis en panne : un lancement est refusé (jamais deux fois la dépense) ; un brouillon passe.
+    return "panne";
   }
 }
 
@@ -128,6 +133,106 @@ async function campagneDejaCreee(
   return false;
 }
 
+interface SortieEcriture {
+  erreur?: string | undefined;
+  message?: string | undefined;
+  ouvrir?: string | undefined;
+}
+
+/** Tout ce qui écrit : sous le verrou global de `creerNouvelle`. */
+async function ecrireNouvelle(
+  plan: Extract<Plan, { ok: true }>,
+  mode: ModeNouvelle,
+  jeton: string | undefined,
+  prefixe: string,
+  maintenant: Date,
+): Promise<SortieEcriture> {
+  const etatJeton = await consommerJeton(jeton);
+  if (etatJeton === "panne" && mode === "lancer") {
+    return { erreur: "Service momentané indisponible, réessayez." };
+  }
+  if (etatJeton === "absent" || etatJeton === "deja") {
+    return {
+      erreur:
+        "Ce récapitulatif a déjà été envoyé (ou a expiré) : rien n'a été recréé. Vérifiez la liste des campagnes, ou recommencez depuis le formulaire.",
+    };
+  }
+  if (
+    await campagneDejaCreee(
+      plan.campagnes.map((c) => c.input),
+      maintenant,
+    )
+  ) {
+    return {
+      erreur:
+        "Une campagne du même nom et de la même date de début vient d'être créée : rien n'a été recréé. Vérifiez la liste des campagnes.",
+    };
+  }
+  const ids: string[] = [];
+  for (const c of plan.campagnes) {
+    const r = await createCampaignFromWizard({ ...c.input, action: "draft" }).catch(
+      (e: unknown) => ({ ok: false as const, message: traduireErreurAction(e) }),
+    );
+    if (!r.ok) {
+      return {
+        erreur:
+          ids.length > 0
+            ? `Une seule des deux campagnes a été créée, rien n'est lancé : elle reste en brouillon. ${r.message}`
+            : r.message,
+      };
+    }
+    ids.push(r.campaignId);
+  }
+  if (mode === "affiner") return { ouvrir: lienCampagneAxion(prefixe, ids[0]!) };
+  if (mode !== "lancer") {
+    return {
+      message: `${ids.length > 1 ? "Deux brouillons créés" : "Brouillon créé"} : rien n'est lancé.`,
+    };
+  }
+  // Budget relu UNE fois, juste avant le premier lancement, sur la somme des rythmes de tout le plan
+  // (les campagnes déjà lancées ne sont jamais recomptées : elles sont dans le plan).
+  const refus = refusBudget(
+    await lireContexteNouvelle(new Date()),
+    rythmeTotalDuPlan(plan.campagnes),
+  );
+  if (refus !== null) {
+    return { erreur: `Aucune campagne lancée : ${refus} Les brouillons sont dans Campagnes.` };
+  }
+  const lancees: string[] = [];
+  for (const id of ids) {
+    try {
+      await launchCampaign(id, "draft");
+      lancees.push(id);
+    } catch (e) {
+      const raison = traduireErreurAction(e);
+      // Lancement partiel : ce qui est parti est remis en pause, et on le dit.
+      const pausees: string[] = [];
+      for (const dejaLance of lancees) {
+        try {
+          const p = await pauseCampaign(dejaLance);
+          if (p.ok) pausees.push(dejaLance);
+        } catch {
+          /* signalé plus bas */
+        }
+      }
+      const reste = lancees.length - pausees.length;
+      return {
+        erreur:
+          lancees.length === 0
+            ? `Aucune campagne lancée : ${raison} Les brouillons sont dans Campagnes.`
+            : `Une seule des deux campagnes avait démarré : ${raison} ${
+                reste === 0
+                  ? "Elle a été remise en pause"
+                  : "Elle n'a PAS pu être remise en pause : mettez-la en pause à la main"
+              }, l'autre reste en brouillon, dans Campagnes.`,
+      };
+    }
+  }
+  return {
+    message: `${ids.length > 1 ? "Deux campagnes lancées" : "Campagne lancée"} : ${plan.recap.resume}.`,
+  };
+}
+
 async function creerNouvelle(formData: FormData, mode: ModeNouvelle): Promise<void> {
   const prefixe = prefixeAdminAttendu();
   if (prefixe === null) return;
@@ -159,81 +264,19 @@ async function creerNouvelle(formData: FormData, mode: ModeNouvelle): Promise<vo
     ) {
       erreur = "Les chiffres ont changé, vérifiez le récapitulatif.";
       revoirRecap = true;
-    } else if ((await consommerJeton(champs.jeton)) !== "ok") {
-      erreur =
-        "Ce récapitulatif a déjà été envoyé (ou a expiré) : rien n'a été recréé. Vérifiez la liste des campagnes, ou recommencez depuis le formulaire.";
-    } else if (
-      await campagneDejaCreee(
-        plan.campagnes.map((c) => c.input),
-        maintenant,
-      )
-    ) {
-      erreur =
-        "Une campagne du même nom et de la même date de début vient d'être créée : rien n'a été recréé. Vérifiez la liste des campagnes.";
     } else {
-      const ids: string[] = [];
-      for (const c of plan.campagnes) {
-        const r = await createCampaignFromWizard({ ...c.input, action: "draft" }).catch(
-          (e: unknown) => ({ ok: false as const, message: traduireErreurAction(e) }),
-        );
-        if (!r.ok) {
-          erreur =
-            ids.length > 0
-              ? `Une seule des deux campagnes a été créée, rien n'est lancé : elle reste en brouillon. ${r.message}`
-              : r.message;
-          break;
-        }
-        ids.push(r.campaignId);
-      }
-      if (erreur === undefined) {
-        if (mode === "lancer") {
-          const lancees: string[] = [];
-          for (const [i, id] of ids.entries()) {
-            try {
-              // Juste avant chaque lancement : le budget est relu (une autre campagne a pu partir).
-              const refus = refusBudget(
-                await lireContexteNouvelle(new Date()),
-                plan.campagnes[i]!.rythme,
-              );
-              if (refus !== null) throw new Error(refus);
-              await launchCampaign(id, "draft");
-              lancees.push(id);
-            } catch (e) {
-              const raison =
-                e instanceof Error && e.message.startsWith("Budget du jour")
-                  ? e.message
-                  : traduireErreurAction(e);
-              // Lancement partiel : ce qui est parti est remis en pause, et on le dit.
-              const pausees: string[] = [];
-              for (const dejaLance of lancees) {
-                try {
-                  const p = await pauseCampaign(dejaLance);
-                  if (p.ok) pausees.push(dejaLance);
-                } catch {
-                  /* signalé plus bas */
-                }
-              }
-              const reste = lancees.length - pausees.length;
-              erreur =
-                lancees.length === 0
-                  ? `Aucune campagne lancée : ${raison} Les brouillons sont dans Campagnes.`
-                  : `Une seule des deux campagnes avait démarré : ${raison} ${
-                      reste === 0
-                        ? "Elle a été remise en pause"
-                        : "Elle n'a PAS pu être remise en pause : mettez-la en pause à la main"
-                    }, l'autre reste en brouillon, dans Campagnes.`;
-              break;
-            }
-          }
-          if (erreur === undefined) {
-            message = `${ids.length > 1 ? "Deux campagnes lancées" : "Campagne lancée"} : ${plan.recap.resume}.`;
-          }
-        } else if (mode === "affiner") {
-          ouvrir = lienCampagneAxion(prefixe, ids[0]!);
-        } else {
-          message = `${ids.length > 1 ? "Deux brouillons créés" : "Brouillon créé"} : rien n'est lancé.`;
-        }
-      }
+      // Verrou GLOBAL (deux onglets, deux admins) : doublons, budget et lancements se suivent un par un.
+      const plan2 = plan;
+      const sortie = await prisma.$transaction(
+        async (tx) => {
+          await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('f159-lancement'))`;
+          return ecrireNouvelle(plan2, mode, champs.jeton, prefixe, maintenant);
+        },
+        { timeout: 120_000, maxWait: 15_000 },
+      );
+      erreur = sortie.erreur;
+      message = sortie.message;
+      ouvrir = sortie.ouvrir;
     }
   } catch (e) {
     erreur = traduireErreurAction(e);

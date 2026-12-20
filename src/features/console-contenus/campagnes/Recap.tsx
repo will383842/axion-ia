@@ -97,10 +97,13 @@ export function Recap({
           </li>
         ))}
       </ul>
-      <p>
-        Coût d&apos;écriture : environ {usd(r.coutEstimeUsd)} (au plus {usd(r.coutMaxUsd)}), payé
-        même si vous refusez l&apos;article ensuite.
-      </p>
+      <dl className="cc-nv-couts">
+        <dt>Coût estimé</dt>
+        <dd>{usd(r.coutEstimeUsd)} (n × 1,5 $)</dd>
+        <dt>Maximum possible</dt>
+        <dd>{usd(r.coutMaxUsd)} (n × 3 $)</dd>
+      </dl>
+      <p>Le coût d&apos;écriture est payé même si vous refusez l&apos;article ensuite.</p>
       <p>
         Rythme réel : {r.rythmeReel} par jour (plafond commun {r.plafondGenerationJour} par jour,
         déjà {r.dejaUtiliseJour} utilisé{r.dejaUtiliseJour > 1 ? "s" : ""} par les autres

@@ -130,3 +130,15 @@
   padding: 10px 14px;
   margin: 0 0 20px;
 }
+.cc-app .cc-nv-couts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 14px;
+  margin: 0 0 10px;
+}
+.cc-app .cc-nv-couts dt {
+  font-weight: 700;
+}
+.cc-app .cc-nv-couts dd {
+  margin: 0;
+}

@@ -31,6 +31,7 @@ import {
 } from "./IProvider";
 import { withRetry } from "../lib/retry";
 import { assertCostCapAvailable, trackCost } from "../lib/cost-tracker";
+import { verifierPlafondCoutJob } from "./plafond-job";
 import { readProviderConfig } from "../lib/config-reader";
 import { redis } from "@/lib/redis";
 import { appelerAvecRotationCles, creerEtatCles, listerCles, type EnvCles } from "./anthropic-keys";
@@ -405,6 +406,8 @@ export const anthropicProvider: IProvider = {
     // Avec réservation, le plafond a déjà été vérifié ET débité par `reserverCout` :
     // ne pas le revérifier ici (ce serait compter deux fois la marge d'estimation).
     if (!reservationId) {
+      // Sans réservation, le plafond PAR JOB (jobs de campagne : 3 $) reste vérifié ici.
+      await verifierPlafondCoutJob(req.jobId, "anthropic");
       await assertCostCapAvailable("anthropic", 0.15);
     }
 

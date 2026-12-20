@@ -427,19 +427,35 @@ function nombreMaxAvecGuides(libres: number): number {
   return 0;
 }
 
+/** Réservation maximale du jour : (rythme déjà engagé + rythme du plan) × 3 $. UNE formule, partout. */
+export function reservationJourUsd(
+  ctx: Pick<ContexteNouvelle, "dejaUtiliseJour">,
+  rythmeTotal: number,
+): number {
+  return (ctx.dejaUtiliseJour + rythmeTotal) * COUT_MAX_PAR_CONTENU_USD;
+}
+
+/** Somme des rythmes de TOUTES les campagnes du plan (Guides + Villes : les deux comptent). */
+export function rythmeTotalDuPlan(campagnes: ReadonlyArray<{ readonly rythme: number }>): number {
+  return campagnes.reduce((s, c) => s + c.rythme, 0);
+}
+
 /**
- * Refus de budget : le rythme réel, ajouté à ce que les autres campagnes engagent déjà, ne doit pas
- * réserver (3 $ par contenu) plus que le budget du jour. `null` = rien à refuser.
+ * Refus de budget d'un LANCEMENT : le rythme de tout le plan, ajouté à ce que les autres campagnes
+ * engagent déjà, ne doit pas réserver (3 $ par contenu) plus que le budget du jour. Un budget absent,
+ * nul ou illisible BLOQUE : ce n'est pas une absence de limite. `null` = rien à refuser.
  */
 export function refusBudget(
   ctx: Pick<ContexteNouvelle, "budgetJour" | "dejaUtiliseJour">,
-  rythme: number,
+  rythmeTotal: number,
 ): string | null {
   const budget = ctx.budgetJour?.valeur;
-  if (budget == null) return null;
-  const reserve = (ctx.dejaUtiliseJour + rythme) * COUT_MAX_PAR_CONTENU_USD;
+  if (budget == null || !Number.isFinite(budget) || budget <= 0) {
+    return "Budget du jour non réglé : fixez-le dans les réglages avant de lancer. Vous pouvez garder la campagne en brouillon.";
+  }
+  const reserve = reservationJourUsd(ctx, rythmeTotal);
   if (reserve <= budget) return null;
-  return `Budget du jour : ${ctx.dejaUtiliseJour + rythme} par jour (autres campagnes comprises) réserve jusqu'à ${USD(reserve)}, au-dessus du budget de ${USD(budget)} (fixé par ${ctx.budgetJour?.brideur ?? "le serveur"}). Baissez le rythme ou gardez la campagne en brouillon.`;
+  return `Budget du jour : ${ctx.dejaUtiliseJour + rythmeTotal} par jour (autres campagnes comprises) réserve jusqu'à ${USD(reserve)}, au-dessus du budget de ${USD(budget)} (fixé par ${ctx.budgetJour?.brideur ?? "le serveur"}). Baissez le rythme ou gardez la campagne en brouillon.`;
 }
 
 const LONGUEUR_MAX_RETOUR = 60;
@@ -525,6 +541,12 @@ export function planifierNouvelle(
 
   // Rythme réel : jamais au-dessus de ce qui reste du plafond commun, au moins 1.
   const reste = ctx.plafondGenerationJour - ctx.dejaUtiliseJour;
+  if (options.lancer && reste < 1) {
+    return {
+      ok: false,
+      message: `Le plafond commun de ${ctx.plafondGenerationJour} par jour est déjà épuisé par les autres campagnes (${ctx.dejaUtiliseJour}) : lancer le dépasserait. Gardez la campagne en brouillon, ou libérez du rythme.`,
+    };
+  }
   const rythmeReel = Math.max(1, Math.min(entrees.rythme, reste));
 
   // Sans article d'abord (tri de `choisirVilles`) : les `nVille` premières sont toutes sans article.
@@ -563,14 +585,14 @@ export function planifierNouvelle(
   }
 
   const coutMaxUsd = n * COUT_MAX_PAR_CONTENU_USD;
-  if (options.lancer) {
-    const refus = refusBudget(ctx, rythmeReel);
-    if (refus !== null) return { ok: false, message: refus };
-  }
-  const reserveJour = (ctx.dejaUtiliseJour + rythmeReel) * COUT_MAX_PAR_CONTENU_USD;
-  if (ctx.budgetJour?.valeur != null && reserveJour > ctx.budgetJour.valeur) {
+  const rythmeTotal = rythmeTotalDuPlan(campagnes);
+  const refusLancement = refusBudget(ctx, rythmeTotal);
+  if (options.lancer && refusLancement !== null) return { ok: false, message: refusLancement };
+  // Même formule que le refus : l'alerte et le blocage ne peuvent pas diverger.
+  if (refusLancement !== null) alertes.push(`${refusLancement} (le brouillon reste permis)`);
+  if (reste < 1) {
     alertes.push(
-      `Budget du jour : ${ctx.dejaUtiliseJour + rythmeReel} par jour (autres campagnes comprises) réserve jusqu'à ${USD(reserveJour)}, au-dessus du budget de ${USD(ctx.budgetJour.valeur)} (fixé par ${ctx.budgetJour.brideur}). Les articles en trop sont reportés.`,
+      `Le plafond commun de ${ctx.plafondGenerationJour} par jour est déjà épuisé : le lancement serait refusé.`,
     );
   }
   if (rythmeReel < entrees.rythme) {

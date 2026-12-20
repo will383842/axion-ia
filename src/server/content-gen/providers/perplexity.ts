@@ -26,6 +26,7 @@ import {
 } from "./IProvider";
 import { withRetry } from "../lib/retry";
 import { assertCostCapAvailable, trackCost } from "../lib/cost-tracker";
+import { verifierPlafondCoutJob } from "./plafond-job";
 import { readProviderConfig } from "../lib/config-reader";
 
 const PERPLEXITY_API_URL = "https://api.perplexity.ai/chat/completions";
@@ -160,6 +161,7 @@ export const perplexityProvider: IProvider = {
     }
     const model = req.model ?? config.model;
 
+    await verifierPlafondCoutJob(req.jobId, "perplexity");
     await assertCostCapAvailable("perplexity", 0.05);
 
     const apiKey = getApiKey();

@@ -16,6 +16,11 @@ let K1 = "";
 let K2 = "";
 let n = 0;
 
+// Le plafond de coût par job lit la base : hors sujet ici (testé dans plafond-cout-job.spec.ts).
+vi.mock("../plafond-job", async (orig) => ({
+  ...(await orig<typeof import("../plafond-job")>()),
+  verifierPlafondCoutJob: vi.fn(async () => undefined),
+}));
 vi.mock("@anthropic-ai/sdk", () => {
   class APIError extends Error {
     status?: number;

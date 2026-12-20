@@ -21,9 +21,28 @@ vi.mock("next/navigation", () => ({
 vi.mock("next/cache", () => ({ revalidatePath: (...a: unknown[]) => revalidatePath(...a) }));
 vi.mock("../../contrat-serveur", () => ({ rafraichirCompteurs: () => rafraichirCompteurs() }));
 vi.mock("@/lib/redis", () => ({ redis: { set: (...a: unknown[]) => redisSet(...a) } }));
-vi.mock("@/lib/prisma", () => ({
-  prisma: { coverageCampaign: { findFirst: (...a: unknown[]) => dejaCree(...a) } },
-}));
+vi.mock("@/lib/prisma", () => {
+  // Verrou consultatif simulé : les transactions passent UNE à la fois (comme pg_advisory_xact_lock).
+  let verrou: Promise<void> = Promise.resolve();
+  return {
+    prisma: {
+      coverageCampaign: { findFirst: (...a: unknown[]) => dejaCree(...a) },
+      $transaction: async (fn: (tx: unknown) => Promise<unknown>) => {
+        const precedent = verrou;
+        let liberer: () => void = () => undefined;
+        verrou = new Promise<void>((r) => {
+          liberer = r;
+        });
+        await precedent;
+        try {
+          return await fn({ $executeRaw: async () => 1 });
+        } finally {
+          liberer();
+        }
+      },
+    },
+  };
+});
 vi.mock("../lire-nouvelle", () => ({
   lireContexteNouvelle: async () => contexte(),
 }));
@@ -384,5 +403,132 @@ describe("nouvelle campagne : rythme de contrôle et URL de retour", () => {
     expect(vers.length).toBeLessThan(600);
     expect(vers).not.toContain("xxxx");
     expect(vers.match(/famille=/g)?.length).toBe(2);
+  });
+});
+
+describe("nouvelle campagne : consignes de relecture argent (verrou, Redis, budget)", () => {
+  const deux = { famille: ["guides", "villes"], region: "bretagne", nombre: "8" };
+  const decode = (v: string): string => decodeURIComponent(v).replace(/\+/g, " ");
+
+  it("Redis en panne, mode lancer : refusé « Service momentané indisponible », rien n'est créé", async () => {
+    redisSet.mockRejectedValue(new Error("redis down"));
+    const vers = await destination(lancerNouvelleCampagne(formulaire()));
+    expect(decode(vers)).toContain("Service momentané indisponible, réessayez");
+    expect(creer).not.toHaveBeenCalled();
+    expect(lancer).not.toHaveBeenCalled();
+  });
+
+  it("Redis en panne, brouillon : passe (le doublon en base reste le filet)", async () => {
+    redisSet.mockRejectedValue(new Error("redis down"));
+    await destination(brouillonNouvelleCampagne(formulaire()));
+    expect(creer).toHaveBeenCalledTimes(1);
+    expect(lancer).not.toHaveBeenCalled();
+  });
+
+  it("deux envois simultanés (deux onglets) : sous le verrou global, UNE seule campagne créée", async () => {
+    const crees: string[] = [];
+    creer.mockImplementation(async (c: { name: string }) => {
+      await new Promise((r) => setTimeout(r, 5));
+      crees.push(c.name);
+      return { ok: true, campaignId: `c${crees.length}`, status: "draft" };
+    });
+    dejaCree.mockImplementation(async ({ where }: { where: { name: string } }) =>
+      crees.includes(where.name) ? { id: "existe" } : null,
+    );
+    const [a, b] = await Promise.all([
+      destination(brouillonNouvelleCampagne(formulaire())),
+      destination(brouillonNouvelleCampagne(formulaire())), // autre jeton, même nom, même début
+    ]);
+    expect(creer).toHaveBeenCalledTimes(1);
+    expect([a, b].filter((v) => decode(v).includes("vient d'être créée"))).toHaveLength(1);
+  });
+
+  it("deux lancements simultanés : un seul launchCampaign", async () => {
+    const crees: string[] = [];
+    creer.mockImplementation(async (c: { name: string }) => {
+      await new Promise((r) => setTimeout(r, 5));
+      crees.push(c.name);
+      return { ok: true, campaignId: `c${crees.length}`, status: "draft" };
+    });
+    dejaCree.mockImplementation(async ({ where }: { where: { name: string } }) =>
+      crees.includes(where.name) ? { id: "existe" } : null,
+    );
+    await Promise.all([
+      destination(lancerNouvelleCampagne(formulaire())),
+      destination(lancerNouvelleCampagne(formulaire())),
+    ]);
+    expect(lancer).toHaveBeenCalledTimes(1);
+  });
+
+  it("budget contrôlé UNE seule fois avant le premier lancement, sur la somme des rythmes du plan", async () => {
+    let lectures = 0;
+    contexte.mockImplementation(() => {
+      lectures += 1;
+      return { ...contexteParDefaut(), budgetJour: { valeur: 6, brideur: "votre réglage" } };
+    });
+    // Guides + Villes au rythme 1 : 1 + 1 = 2 par jour = 6 $ ≤ 6 $ : passe, les deux sont lancées.
+    await destination(lancerNouvelleCampagne(formulaire(deux)));
+    expect(lancer).toHaveBeenCalledTimes(2);
+    // 1 lecture pour le plan + 1 relecture avant le premier lancement : pas une par campagne.
+    expect(lectures).toBe(2);
+  });
+
+  it("cas limite : budget = (déjà engagé + 1) × 3 $ passe, un cent de moins refuse", async () => {
+    contexte.mockImplementation(() => ({
+      ...contexteParDefaut(),
+      dejaUtiliseJour: 1,
+      budgetJour: { valeur: 6, brideur: "votre réglage" },
+    }));
+    await destination(lancerNouvelleCampagne(formulaire()));
+    expect(lancer).toHaveBeenCalledTimes(1);
+    lancer.mockClear();
+    creer.mockClear();
+    contexte.mockImplementation(() => ({
+      ...contexteParDefaut(),
+      dejaUtiliseJour: 1,
+      budgetJour: { valeur: 5.99, brideur: "votre réglage" },
+    }));
+    const vers = await destination(lancerNouvelleCampagne(formulaire()));
+    expect(lancer).not.toHaveBeenCalled();
+    expect(decode(vers)).toContain("Budget du jour");
+  });
+
+  it("Guides + Villes : somme 2 × 3 $ = 6 $ au-dessus d'un budget de 5 $ : rien n'est lancé", async () => {
+    contexte.mockImplementation(() => ({
+      ...contexteParDefaut(),
+      budgetJour: { valeur: 5, brideur: "votre réglage" },
+    }));
+    const vers = await destination(lancerNouvelleCampagne(formulaire(deux)));
+    expect(lancer).not.toHaveBeenCalled();
+    expect(creer).not.toHaveBeenCalled();
+    expect(decode(vers)).toContain("Budget du jour");
+  });
+
+  it("budget absent, nul ou négatif : le lancement est bloqué « Budget du jour non réglé »", async () => {
+    for (const valeur of [null, 0, -3]) {
+      creer.mockClear();
+      contexte.mockImplementation(() => ({
+        ...contexteParDefaut(),
+        budgetJour: { valeur, brideur: "le serveur" },
+      }));
+      const vers = await destination(lancerNouvelleCampagne(formulaire()));
+      expect(decode(vers)).toContain("Budget du jour non réglé");
+      expect(creer).not.toHaveBeenCalled();
+    }
+    contexte.mockImplementation(() => ({ ...contexteParDefaut(), budgetJour: null }));
+    const vers = await destination(lancerNouvelleCampagne(formulaire()));
+    expect(decode(vers)).toContain("Budget du jour non réglé");
+    // Un brouillon reste permis.
+    await destination(brouillonNouvelleCampagne(formulaire()));
+    expect(creer).toHaveBeenCalledTimes(1);
+  });
+
+  it("plafond commun déjà épuisé : lancer est refusé (plutôt que dépasser de 1), brouillon permis", async () => {
+    contexte.mockImplementation(() => ({ ...contexteParDefaut(), dejaUtiliseJour: 3 }));
+    const vers = await destination(lancerNouvelleCampagne(formulaire()));
+    expect(decode(vers)).toContain("déjà épuisé");
+    expect(creer).not.toHaveBeenCalled();
+    await destination(brouillonNouvelleCampagne(formulaire()));
+    expect(creer).toHaveBeenCalledTimes(1);
   });
 });

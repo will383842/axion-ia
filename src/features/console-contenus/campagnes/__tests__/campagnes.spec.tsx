@@ -271,7 +271,9 @@ describe("page", () => {
     );
     expect(screen.getByRole("heading", { name: "Récapitulatif" })).toBeTruthy();
     expect(screen.getByText(/20 articles · 20 guides \(1 campagne\)/)).toBeTruthy();
-    expect(screen.getByText(/environ 30 \$ \(au plus 60 \$\)/)).toBeTruthy();
+    // Deux libellés distincts : « Coût estimé » (n × 1,5 $) et « Maximum possible » (n × 3 $).
+    expect(screen.getByText("Coût estimé").nextElementSibling?.textContent).toContain("30 $");
+    expect(screen.getByText("Maximum possible").nextElementSibling?.textContent).toContain("60 $");
     expect(screen.getByText(/Rien n'est publié sans votre approbation/)).toBeTruthy();
     expect(screen.queryByText(/Publication automatique possible/)).toBeNull();
     expect(screen.getByRole("button", { name: "Lancer la campagne" })).toBeTruthy();

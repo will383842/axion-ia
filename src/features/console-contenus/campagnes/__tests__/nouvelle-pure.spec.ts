@@ -11,6 +11,8 @@ import {
   choisirVilles,
   COUT_MAX_PAR_CONTENU_USD,
   refusBudget,
+  reservationJourUsd,
+  rythmeTotalDuPlan,
   debutParDefaut,
   lireEntrees,
   planifierNouvelle,
@@ -438,5 +440,61 @@ describe("estimatedCostUsd et URL de retour", () => {
     expect(
       assainirChamps({ theme: "activite:audits", rythme: "2", nombre: "12", debut: "2027-01-05" }),
     ).toMatchObject({ theme: "activite:audits", rythme: "2", nombre: "12", debut: "2027-01-05" });
+  });
+});
+
+describe("F159 — budget : une formule pour le blocage et l'alerte", () => {
+  const budget = (valeur: number | null) => ({ valeur, brideur: "votre réglage" });
+  it("budget = (déjà + rythme) × 3 $ pile : passe ; un cent de moins : refuse", () => {
+    expect(refusBudget({ dejaUtiliseJour: 2, budgetJour: budget(9) }, 1)).toBeNull();
+    expect(refusBudget({ dejaUtiliseJour: 2, budgetJour: budget(8.99) }, 1)).toContain(
+      "Budget du jour",
+    );
+  });
+  it("budget absent, nul ou négatif : bloque, jamais « sans limite »", () => {
+    for (const v of [null, 0, -1, Number.NaN]) {
+      expect(refusBudget({ dejaUtiliseJour: 0, budgetJour: budget(v) }, 1)).toContain("non réglé");
+    }
+    expect(refusBudget({ dejaUtiliseJour: 0, budgetJour: null }, 1)).toContain("non réglé");
+  });
+  it("Guides + Villes au rythme 1 : la somme des rythmes du plan est 2", () => {
+    const p = planifierNouvelle(
+      entrees({ familles: ["guides", "villes"], region: "bretagne" }),
+      ctx(),
+    );
+    if (!p.ok) throw new Error();
+    expect(rythmeTotalDuPlan(p.campagnes)).toBe(2);
+    expect(reservationJourUsd({ dejaUtiliseJour: 1 }, 2)).toBe(9);
+  });
+  it("lancer : refusé au-dessus du budget ; brouillon : plan accepté avec la MÊME phrase en alerte", () => {
+    const c = ctx({ budgetJour: budget(5) });
+    const lancer = planifierNouvelle(
+      entrees({ familles: ["guides", "villes"], region: "bretagne" }),
+      c,
+      { lancer: true },
+    );
+    expect(lancer).toMatchObject({ ok: false });
+    const brouillon = planifierNouvelle(
+      entrees({ familles: ["guides", "villes"], region: "bretagne" }),
+      c,
+    );
+    if (!brouillon.ok) throw new Error();
+    if (!lancer.ok) expect(brouillon.recap.alertes.join(" ")).toContain(lancer.message);
+  });
+  it("budget absent : lancer refusé, brouillon avec alerte", () => {
+    const c = ctx({ budgetJour: null });
+    expect(planifierNouvelle(entrees(), c, { lancer: true })).toMatchObject({ ok: false });
+    const b = planifierNouvelle(entrees(), c);
+    if (!b.ok) throw new Error();
+    expect(b.recap.alertes.join(" ")).toContain("non réglé");
+  });
+  it("plafond commun épuisé : lancer refusé, brouillon avec alerte", () => {
+    const c = ctx({ dejaUtiliseJour: 3, plafondGenerationJour: 3 });
+    const l = planifierNouvelle(entrees(), c, { lancer: true });
+    expect(l).toMatchObject({ ok: false });
+    if (!l.ok) expect(l.message).toContain("déjà épuisé");
+    const b = planifierNouvelle(entrees(), c);
+    if (!b.ok) throw new Error();
+    expect(b.recap.alertes.join(" ")).toContain("déjà épuisé");
   });
 });

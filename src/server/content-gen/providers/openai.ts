@@ -30,6 +30,7 @@ import {
   reserveCostCap,
   trackCost,
 } from "../lib/cost-tracker";
+import { verifierPlafondCoutJob } from "./plafond-job";
 import { readProviderConfig } from "../lib/config-reader";
 import { isOpenAiQuotaError } from "@/server/notifications/openai-quota-error";
 
@@ -216,6 +217,7 @@ export const openaiProvider: IProvider = {
     const client = getClient();
 
     // Estimation cost : ~10 cents par job text typique (V1 — affinée Day 5).
+    await verifierPlafondCoutJob(req.jobId, "openai");
     await assertCostCapAvailable("openai", 0.1);
     // Réservation ATOMIQUE de cette estimation (constat 6) : soldée au coût réel du
     // 1er essai suivi, rendue si aucun flux n'a été ouvert.
