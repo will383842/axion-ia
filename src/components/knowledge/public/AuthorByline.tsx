@@ -51,6 +51,11 @@ export function AuthorByline(props: AuthorBylineProps) {
     emitJsonLd = true,
   } = props;
   const isFr = locale === "fr";
+  // F148 (D2) : « Mis à jour » seulement si le jour diffère de la publication (sinon deux dates
+  // identiques côte à côte). Sans date de publication, la mise à jour s'affiche seule.
+  const jourMaj = lastReviewedAt?.toISOString().slice(0, 10) ?? null;
+  const afficherMaj =
+    jourMaj !== null && jourMaj !== (publishedAt?.toISOString().slice(0, 10) ?? null);
 
   // V1-18 : la plume IA (slug manon) est une Organization, jamais une Person.
   const estPlumeIa = authorSlug === SLUG_PLUME_IA;
@@ -131,7 +136,7 @@ export function AuthorByline(props: AuthorBylineProps) {
               </time>
             </span>
           ) : null}
-          {lastReviewedAt ? (
+          {lastReviewedAt && afficherMaj ? (
             <>
               {publishedAt ? <span aria-hidden="true">·</span> : null}
               <span>

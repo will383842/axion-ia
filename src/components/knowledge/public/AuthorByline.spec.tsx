@@ -119,3 +119,20 @@ describe("cliquet de poids du portrait de byline", () => {
     ).toBe(true);
   });
 });
+
+describe("date « Mis à jour » (F148, D2)", () => {
+  it("affichée quand le jour de mise à jour diffère de la publication", () => {
+    const html = renderToStaticMarkup(
+      <AuthorByline {...BASE} lastReviewedAt={new Date("2026-02-20T09:30:00.000Z")} />,
+    );
+    expect(html).toContain("Publié le");
+    expect(html).toContain("Mis à jour le");
+  });
+
+  it("absente quand la mise à jour tombe le jour même de la publication", () => {
+    const html = renderToStaticMarkup(
+      <AuthorByline {...BASE} lastReviewedAt={new Date("2026-01-15T18:00:00.000Z")} />,
+    );
+    expect(html).not.toContain("Mis à jour");
+  });
+});
