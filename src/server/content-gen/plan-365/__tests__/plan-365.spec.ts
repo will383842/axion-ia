@@ -523,7 +523,7 @@ describe("F156 L8 : port joursDeplaces", () => {
   });
 
   it("port qui lève : issue « erreur » mémorisée, enfiler jamais appelé", async () => {
-    const enregistrerIssue = vi.fn(async () => undefined);
+    const enregistrerIssue = vi.fn(async (..._a: unknown[]) => undefined);
     const { p, enfiles } = ports({
       now: AUJOURDHUI,
       enregistrerIssue,

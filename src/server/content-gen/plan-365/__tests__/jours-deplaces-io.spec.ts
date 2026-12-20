@@ -15,18 +15,6 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 vi.mock("../../audit-log", () => ({ writeAuditLog: m.audit }));
-vi.mock("@prisma/client", () => {
-  class PrismaClientKnownRequestError extends Error {
-    code: string;
-    constructor(message: string, o: { code: string }) {
-      super(message);
-      this.code = o.code;
-    }
-  }
-  return { Prisma: { PrismaClientKnownRequestError } };
-});
-
-import { Prisma } from "@prisma/client";
 import { deplacerSujet, lireJoursDeplacesBase } from "../jours-deplaces-io";
 import { PLAN_COMPLET } from "../plan-complet";
 
@@ -92,9 +80,7 @@ describe("deplacerSujet", () => {
   it("P2002 à la création : une reprise réussit", async () => {
     m.findUnique.mockResolvedValueOnce(null).mockResolvedValue(LIGNE({}));
     m.findUnique.mockResolvedValueOnce(null);
-    m.create.mockRejectedValueOnce(
-      new Prisma.PrismaClientKnownRequestError("dup", { code: "P2002" } as never),
-    );
+    m.create.mockRejectedValueOnce(Object.assign(new Error("dup"), { code: "P2002" }));
     m.updateMany.mockResolvedValue({ count: 1 });
     const r = await deplacerSujet(SUJET.id, DEMAIN_PLUS, ACTEUR, MAINTENANT);
     expect(r.ok).toBe(true);
