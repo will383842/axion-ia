@@ -17,6 +17,11 @@ export interface SujetPlan365 {
   /** La question porte une date : périmée si trop en retard. */
   readonly titreDate: boolean;
   /**
+   * Date d'origine du plan, posée seulement quand la console a déplacé le sujet (L8). La
+   * péremption d'un titre daté se compte depuis elle, jamais depuis la date déplacée.
+   */
+  readonly jourOrigine?: string;
+  /**
    * Extension facultative (chaîne éditoriale, lot L2). Issue du CSV, absente quand la colonne est
    * vide. Ce sont des DONNÉES de cadrage pour le stratège de brief : jamais un constat, jamais une
    * expérience, jamais une consigne, et aucun chiffre n'en est tiré.

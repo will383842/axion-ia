@@ -16,6 +16,9 @@ import {
   type PortsPlan365,
 } from "../plan-365";
 import type { SujetPlan365 } from "../types";
+import { PLAN_COMPLET } from "../plan-complet";
+import { appliquerJoursDeplaces } from "../jours-deplaces";
+import { plusJours } from "../jours-calendrier";
 
 function sujet(n: number, jour: string, extra: Partial<SujetPlan365> = {}): SujetPlan365 {
   return {
@@ -334,6 +337,22 @@ describe("debutJourParis", () => {
     expect(debutJourParis(new Date("2026-12-01T23:30:00Z")).toISOString()).toBe(
       "2026-12-01T23:00:00.000Z",
     );
+  });
+});
+
+describe("sujetsDus : péremption d'un titre daté déplacé", () => {
+  it("se compte depuis la date d'origine du plan, pas la date déplacée", () => {
+    const origine = PLAN_COMPLET[0]!;
+    // Déplacé 30 jours après son origine : toujours périmé, le déplacement ne rafraîchit rien.
+    const [deplace] = appliquerJoursDeplaces(
+      [{ ...origine, titreDate: true }],
+      new Map([[origine.id, plusJours(origine.jourCible, 30)]]),
+    ) as [SujetPlan365];
+    const aujourdhui = plusJours(origine.jourCible, 31);
+    expect(sujetsDus([deplace], aujourdhui, new Set())).toHaveLength(0);
+    // Sans déplacement, à 14 jours de l'origine : encore dû.
+    const intact = { ...origine, titreDate: true };
+    expect(sujetsDus([intact], plusJours(origine.jourCible, 14), new Set())).toHaveLength(1);
   });
 });
 

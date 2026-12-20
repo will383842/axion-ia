@@ -69,7 +69,9 @@ export function appliquerJoursDeplaces(
   if (jours.size === 0) return plan;
   return plan.map((s) => {
     const nouveau = jours.get(s.id);
-    return nouveau === undefined || nouveau === s.jourCible ? s : { ...s, jourCible: nouveau };
+    return nouveau === undefined || nouveau === s.jourCible
+      ? s
+      : { ...s, jourCible: nouveau, jourOrigine: s.jourOrigine ?? s.jourCible };
   });
 }
 

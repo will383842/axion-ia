@@ -49,6 +49,10 @@ describe("DeplacerDate", () => {
     const avec = rendre({ deplaceMaintenant: true, chargeDuJour: 6, parJour: 5 });
     expect(avec).toContain("Ce jour compte déjà 6 sujets");
     expect(avec).toContain("au-delà de 5 par jour");
+    // À la cadence exacte, rien à signaler : le message ne vient qu'au-delà.
+    expect(rendre({ deplaceMaintenant: true, chargeDuJour: 5, parJour: 5 })).not.toContain(
+      "compte déjà",
+    );
     expect(rendre({ deplaceMaintenant: true, chargeDuJour: 3, parJour: 5 })).not.toContain(
       "compte déjà",
     );
