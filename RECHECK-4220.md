@@ -1,0 +1,3 @@
+# Contrôle Opus ciblé de la correction de #4220 (lecture seule, ne pousse RIEN sur la branche de PR)
+
+L'audit `verdict/audit-2fa-pr5` (tête f670a97c0) a demandé 5 corrections ; elles sont faites (`verdict/corr-2fa-pr5-b`, tête 65ec6b61c8). Relis SEULEMENT `git diff f670a97c0337fa0abe388adbc7275453d6f3f1d3 origin/claude/2fa-codes-secours` : chaque point est-il bien levé, sans régression (anti-rejeu TOTP partagé avec la connexion : la connexion se comporte-t-elle exactement comme avant ?) ? Joue les tests de `src/features/admin-auth` et `src/lib/__tests__/auth*` SANS secret dans l'environnement, et tsc. Verdict sur `verdict/recheck-4220` : `BON` / `À CORRIGER` + tête. Dépôt public : aucun détail exploitable.
