@@ -156,6 +156,16 @@ const SUFFIXES_SOCIETE = new Set([
   "ag",
 ]);
 const LIAISONS = new Set(["i", "of", "de", "du", "&"]);
+const DEBUTS_DE_PHRASE = new Set(
+  (
+    "the a an this that these those how why what when where who which today now new here there " +
+    "according after before during with without for from in on at by as if while amid following " +
+    "report reports announcement announces announced selon annonce annonces apres avant dans " +
+    "pour avec sans sur sous par chez voici voila comment pourquoi quand quel quelle quels " +
+    "quelles nouveau nouvelle nouveaux nouvelles le la les un une des ce cette ces et mais " +
+    "ou donc car aujourd decouvrez lancement"
+  ).split(" "),
+);
 const RE_MAJ = /^\p{Lu}/u;
 const RE_SIGLE = /^\p{Lu}[\p{Lu}0-9]+$/u;
 const RE_CAMEL = /^(?:\p{Ll}+\p{Lu}|\p{Lu}\p{Ll}+\p{Lu})[\p{L}0-9]*$/u;
@@ -229,6 +239,17 @@ function entitesDuTexte(texte: string): Candidate[] {
     let debutRun = 0;
     const clore = (): void => {
       if (run.length === 0) return;
+      // Mot d'ouverture courant (« Selon Sevii », « Annonce de Sevii ») : pas un nom propre.
+      if (
+        debutRun === 0 &&
+        !estFort(run[0]!.net) &&
+        DEBUTS_DE_PHRASE.has(run[0]!.net.toLowerCase())
+      ) {
+        run = run.slice(1);
+        while (run.length > 0 && LIAISONS.has(run[0]!.net.toLowerCase())) run = run.slice(1);
+        debutRun = 1;
+        if (run.length === 0) return;
+      }
       // Un mot de début de phrase collé à une entité générique (« Today OpenAI … ») n'est pas un nom.
       if (
         debutRun === 0 &&

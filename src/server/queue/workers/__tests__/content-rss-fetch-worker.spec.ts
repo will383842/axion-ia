@@ -262,8 +262,8 @@ describe("content-rss-fetch-worker — Sprint S+5 P2-10 sub-agent C", () => {
     const H = 60 * 60 * 1000;
     parseFeedMock.mockReturnValue([
       item("g1", "IA — obligation PME plus récente", 1 * H),
-      item("g2", "IA — obligation PME récente", 5 * H),
-      item("g3", "IA — obligation PME moins récente", 20 * H),
+      item("g2", "IA — obligation PME : formation des salariés", 5 * H),
+      item("g3", "IA — obligation PME dans le bâtiment", 20 * H),
       item("g4", "IA — obligation PME périmée", 10 * 24 * H),
     ]);
     let n = 0;

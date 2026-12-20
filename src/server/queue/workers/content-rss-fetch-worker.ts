@@ -11,6 +11,8 @@
  * Pour chaque item nouveau :
  *
  * 1. Vérifie dedup via hash(url + title) → ContentGenJob.idempotencyKey
+ * 1bis. (F143) Écarte les doublons de SUJET (même annonce reprise par une autre source) contre les
+ *    jobs des 14 derniers jours, tous statuts, et contre les items retenus dans le même passage.
  * 2. Enqueue job content-gen `contentType=blog_from_rss` avec inputPayload
  *    contenant l'item RSS (title + link + publishedAt + summary)
  * 3. Skip si auto-publish désactivé ET score insuffisant (post-gen)
@@ -41,12 +43,30 @@ import {
   FENETRE_SEMAINE_JOURS,
   scoreUtiliteDirigeant,
 } from "@/server/content-gen/rss/utilite-dirigeant";
+import {
+  construireSujetCle,
+  chargerCorpusActus,
+  debutFenetreSujets,
+  journaliserEcartes,
+  textePourVecteur,
+  vecteurSujet,
+  type EcarteJournal,
+} from "@/server/content-gen/rss/sujet-actualite-io";
+import {
+  detecterMemeSujet,
+  extraireEntites,
+  extraireEntitesTitre,
+  type SujetActu,
+} from "@/server/content-gen/rss/sujet-actualite";
 import { parseFeed, type FeedItem } from "@/server/queue/lib/feed-parser";
 import type { ContentGenJobPayload } from "./content-gen-worker";
 
 const QUEUE_NAME = "content-rss-fetch";
 const SEEN_KEY = "rss_items_seen";
 const MAX_SEEN = 5000; // capping pour éviter explosion ContentGenConfig.value
+/** F143 — plafond de vecteurs Voyage par passage : au-delà, ou après 60 s cumulées, secours lexical. */
+const MAX_VECTEURS_PASSAGE = 20;
+const MAX_MS_VECTEURS_PASSAGE = 60_000;
 
 /**
  * Forme runtime d'une source RSS — alignée sur les champs nécessaires au
@@ -282,7 +302,7 @@ async function passage(): Promise<void> {
   const sources = await loadRssSources();
   const seenHashes = new Set(await readContentGenConfig<ReadonlyArray<string>>(SEEN_KEY, []));
 
-  // R1 (2026-12-19) — 1 à 2 actualités par SEMAINE au maximum. Budget du passage = min(reste du
+  // R1 (2026-12-19) — jusqu'à 5 par semaine (décision du 20/12/2026) ; le plafond lui-même est réglé en console. Budget du passage = min(reste du
   // jour, reste sur 7 jours glissants), au plus 1 par jour. On compte les jobs `blog_from_rss`
   // de TOUS les statuts : un échec ne rouvre pas le quota. Les articles au-delà du budget ne
   // sont PAS marqués « vus » (ils restent éligibles tant qu'ils sont frais).
@@ -355,6 +375,7 @@ async function passage(): Promise<void> {
   const freshnessCutoffMs = Date.now() - maxAgeDays * 86_400_000;
 
   let totalEnqueued = 0;
+  let doublonsSujet = 0;
   let offTopicSkipped = 0;
   let peuUtiles = 0;
   const newSeen: string[] = [];
@@ -436,8 +457,57 @@ async function passage(): Promise<void> {
   // 4. Génération jusqu'au budget journalier. Les items frais NON retenus restent
   // non-"seen" → reconsidérés au prochain tick / lendemain TANT qu'ils sont frais
   // (au-delà de maxAgeDays ils seront abandonnés à l'étape 2 — pas de news périmée).
+  // F143 — corpus des sujets déjà traités (14 jours, tous statuts), chargé UNE fois. Base en erreur
+  // (null) : on continue sans lui, en ne comparant que les items du passage. Ne bloque jamais.
+  const corpusSujets: SujetActu[] = (await chargerCorpusActus(debutFenetreSujets())) ?? [];
+  const ecartes: EcarteJournal[] = [];
+  const vecteurs = { restants: MAX_VECTEURS_PASSAGE, msRestantes: MAX_MS_VECTEURS_PASSAGE };
+
   for (const { item, source, hash } of fresh) {
-    if (totalEnqueued >= dailyBudget) break;
+    // Budget atteint : on continue seulement pour marquer « vus » les doublons de sujet de ce qui
+    // vient d'être retenu (ils le seraient encore demain) ; les autres restent éligibles.
+    const budgetAtteint = totalEnqueued >= dailyBudget;
+
+    const resume = (item.summary ?? "").slice(0, 600);
+    let vecteur: { emb: number[]; modele: string } | null = null;
+    if (vecteurs.restants > 0 && vecteurs.msRestantes > 0) {
+      vecteurs.restants--;
+      const t0 = Date.now();
+      vecteur = await vecteurSujet(textePourVecteur(item.title, resume));
+      vecteurs.msRestantes -= Date.now() - t0;
+    }
+    const entites = extraireEntites(item.title, resume);
+    const entitesTitre = extraireEntitesTitre(item.title, resume);
+    const doublon = detecterMemeSujet(
+      { titreSource: item.title, entites, entitesTitre, emb: vecteur?.emb ?? null },
+      corpusSujets,
+    );
+    if (doublon) {
+      seenHashes.add(hash);
+      newSeen.push(hash);
+      doublonsSujet++;
+      let site = source.name;
+      try {
+        site = new URL(item.link).hostname;
+      } catch {
+        // Lien illisible : le nom de la source fait foi.
+      }
+      ecartes.push({
+        hash,
+        date: new Date().toISOString(),
+        titreSource: item.title,
+        site,
+        lien: item.link || null,
+        avecId: doublon.avec.id,
+        avecTitre: doublon.avec.titreSource,
+        regle: doublon.regle,
+        score: Math.round(doublon.score * 1000) / 1000,
+        degrade: doublon.degrade,
+      });
+      continue; // ne consomme PAS le budget
+    }
+    if (budgetAtteint) continue;
+
     seenHashes.add(hash);
     newSeen.push(hash);
 
@@ -456,6 +526,8 @@ async function passage(): Promise<void> {
       ...(item.author ? { rssAuthor: item.author } : {}),
       ...(item.updated ? { rssUpdated: item.updated.toISOString() } : {}),
       ...(item.tags && item.tags.length > 0 ? { rssItemTags: item.tags } : {}),
+      // F143 — clé de sujet (champ facultatif : la forme du job BullMQ ne change pas).
+      sujetCle: construireSujetCle(item.title, resume, vecteur),
     };
     let contentGenJobId: string | null = null;
     try {
@@ -489,6 +561,19 @@ async function passage(): Promise<void> {
     };
     await getContentGenQueue().add("blog_from_rss", payload, { jobId: `gen-${contentGenJobId}` });
     totalEnqueued++;
+    corpusSujets.push({
+      id: contentGenJobId,
+      titreSource: item.title,
+      entites,
+      entitesTitre,
+      emb: vecteur?.emb ?? null,
+      source: "passage",
+      nomSite: source.name,
+    });
+  }
+  await journaliserEcartes(ecartes);
+  if (doublonsSujet > 0) {
+    console.log(`[rss-fetch-worker] ${doublonsSujet} item(s) écarté(s) : même sujet déjà traité`);
   }
 
   if (offTopicSkipped > 0) {

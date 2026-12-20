@@ -67,6 +67,11 @@ describe("extraireEntites", () => {
     expect(e).toContain("sevii");
   });
 
+  it("ignore un mot d'ouverture collé à un nom (Selon Sevii, Annonce de Sevii)", () => {
+    expect(extraireEntites("Selon Sevii, les agents protègent", "")).toEqual(["sevii"]);
+    expect(extraireEntites("Annonce de Sevii pour les équipes", "")).toEqual(["sevii"]);
+  });
+
   it("ignore les majuscules d'un titre en Title Case", () => {
     expect(extraireEntites("How Small Teams Can Use Better Tools Every Day", "")).toEqual([]);
   });
