@@ -41,6 +41,15 @@ import {
 import { planAllumePourPublicationIo } from "@/server/content-gen/plan-365/plan-365-io";
 import { doubleConditionArticleVerifiee } from "@/server/content-gen/quality/double-condition-article";
 import { appliquerPointFinalPorte } from "@/server/content-gen/porte-qualite-point-final-io";
+import {
+  declarerIntentionReelle,
+  libelleDeclaration,
+  libererIntentionReelle,
+} from "@/server/content-gen/porte-qualite-contexte-reel-io";
+import {
+  completerSortiePourPorte,
+  motClePourPorte,
+} from "@/server/content-gen/porte-qualite/preparer-sortie";
 import { appliquerSeoAvantPublication } from "@/server/content-gen/quality/seo-avant-publication-io";
 import { appliquerFaitsAvantPublication } from "@/server/content-gen/quality/faits-avant-publication-io";
 import {
@@ -251,6 +260,12 @@ interface PublishState {
   published: boolean;
 }
 
+/** Fiche approuvée par une personne (`reviewedBy` posé par la console) et toujours approuvée. */
+async function estApprouveeParUnHumain(reviewQueueId: string): Promise<boolean> {
+  const fiche = await prisma.reviewQueue.findUnique({ where: { id: reviewQueueId } });
+  return !!fiche?.reviewedBy && (fiche.status === "approved" || fiche.status === "promoted_t1");
+}
+
 async function runPublishPipeline(job: Job<PublishJobPayload>): Promise<void> {
   const { reviewQueueId } = job.data;
 
@@ -266,8 +281,11 @@ async function runPublishPipeline(job: Job<PublishJobPayload>): Promise<void> {
 
   // P1.5 QW-2 — Drip window check (8h-22h CET, Europe/Paris).
   // Hors fenêtre → job retardé au prochain 8h CET. Signal publication humain.
+  // F137 (décision de Will du 19/12/2026) : un article approuvé par une personne part tout de suite,
+  // de jour comme de nuit. Le plafond du jour et la porte qualité s'appliquent toujours.
   const cetHour = getCetHour();
-  if (cetHour < DRIP_HOUR_START_CET || cetHour >= DRIP_HOUR_END_CET) {
+  const horsFenetre = cetHour < DRIP_HOUR_START_CET || cetHour >= DRIP_HOUR_END_CET;
+  if (horsFenetre && !(await estApprouveeParUnHumain(reviewQueueId))) {
     const nextWindowTs = msUntilDripStart();
     console.log(
       JSON.stringify({
@@ -770,12 +788,40 @@ async function executePublishPipeline(
   let doubleConditionVerifiee = false;
   let doubleConditionArticle = false;
   if (!existingArticle) {
+    // Les générateurs habituels n'écrivent ni le mot-clé principal ni les apports, et ne déclarent
+    // pas l'intention : complétés ici, en mémoire. Les critères et les seuils restent les mêmes.
+    let sortiePorte: typeof output = output;
+    // Intention réservée par CETTE tentative : rendue si le contenu n'est pas publié.
+    let intentionReservee: string | null = null;
+    if (process.env.CONTENT_PORTE_QUALITE === "true") {
+      const entreeJob = cgJob.inputPayload as Record<string, unknown> | null;
+      sortiePorte = completerSortiePourPorte(output, entreeJob);
+      const motClePorte = motClePourPorte(output, entreeJob);
+      if (motClePorte) {
+        const declaration = await declarerIntentionReelle(cgJob.id, motClePorte);
+        if (declaration.issue === "declaree") intentionReservee = declaration.cle;
+        console.log(
+          JSON.stringify({
+            event: "publish_porte_intention",
+            jobId: cgJob.id,
+            declaration: libelleDeclaration(declaration),
+          }),
+        );
+      }
+    }
     const porte = await appliquerPointFinalPorte(
       cgJob.id,
       cgJob.contentType,
-      output,
+      sortiePorte,
       review.reviewedBy,
     );
+    const retenuParPorte =
+      porte.action === "reporter" ||
+      porte.action === "retenir" ||
+      (autoPlan365 && !verifierPorteSansTolerance(porte).autorise);
+    if (intentionReservee && retenuParPorte) {
+      await libererIntentionReelle(cgJob.id, intentionReservee);
+    }
     doubleConditionVerifiee =
       autoPlan365 &&
       doubleConditionPlan365Verifiee({

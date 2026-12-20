@@ -19,7 +19,9 @@ const h = vi.hoisted(() => {
     appelsCout: 0,
     /** « stop » : le générateur lève STOP-TEST ; « ok » : il rend un article. */
     generateur: "stop" as "stop" | "ok",
-    correction: "stop" as "stop" | "impossible",
+    correction: "stop" as "stop" | "impossible" | "ok",
+    /** Réponse directe rendue par le générateur ou la correction (undefined : celle du test). */
+    reponseDirecte: undefined as string | undefined,
     entreeCorrection: undefined as unknown,
     entreeGenerateur: undefined as unknown,
     /** Registre : fait échouer la lecture à partir du N-ième appel. */
@@ -187,7 +189,12 @@ vi.mock("@/server/content-gen/generators", async () => {
           () => "ok",
           (e: Error) => `refus : ${e.message}`,
         );
-        if (h.state.generateur === "ok") return { ...h.articleTest };
+        if (h.state.generateur === "ok") {
+          return {
+            ...h.articleTest,
+            directAnswer: h.state.reponseDirecte ?? h.articleTest.directAnswer,
+          };
+        }
         throw Object.assign(new Error("STOP-TEST"), { entree: input });
       }),
     }),
@@ -256,6 +263,13 @@ vi.mock("@/server/content-gen/correction/corriger-article", async (importOrigina
       if (h.state.correction === "impossible") {
         throw new reel.CorrectionImpossibleError("Aucun point n'a pu être corrigé.");
       }
+      if (h.state.correction === "ok") {
+        return {
+          ...h.articleTest,
+          directAnswer: h.state.reponseDirecte ?? h.articleTest.directAnswer,
+          correctionHumaine: { appliques: 1, pointsNonTraites: [] },
+        };
+      }
       throw new Error("STOP-CORRECTION");
     }),
   };
@@ -267,6 +281,7 @@ vi.mock("@/server/content-gen/shared/ensure-direct-answer", () => ({
   ensureDirectAnswer: vi.fn(async () => ({ repaired: false, directAnswer: "", costUsd: 0 })),
 }));
 
+import { ensureDirectAnswer } from "@/server/content-gen/shared/ensure-direct-answer";
 import { addQualityLoopSpend } from "../content-quality-improver-worker";
 import { startContentGenWorker } from "../content-gen-worker";
 import { produireBrief } from "@/server/content-gen/equipe/strategie";
@@ -297,6 +312,8 @@ beforeEach(() => {
   h.state.appelsCout = 0;
   h.state.generateur = "stop";
   h.state.correction = "stop";
+  h.state.reponseDirecte = undefined;
+  vi.mocked(ensureDirectAnswer).mockClear();
   h.state.entreeCorrection = undefined;
   h.state.entreeGenerateur = undefined;
   h.state.echecCoutDepuis = Infinity;
@@ -480,5 +497,26 @@ describe("worker content-gen : correction sur demande humaine (F135)", () => {
     expect((versions[0]!["sortie"] as Record<string, unknown>)["bodyHtml"]).toBe(ANCIEN.bodyHtml);
     expect((versions[0]!["sortie"] as Record<string, unknown>)["judgeIssues"]).toBeUndefined();
     expect(versions[0]!["qualityScore"]).toBe(82);
+  });
+
+  // Une seule phrase de 71 mots : la coupe déterministe est impossible, seule une réécriture l'abrège.
+  const TROP_LONGUE = `${"mot ".repeat(70)}fin.`;
+
+  it("réponse directe trop longue, texte généré : réécriture demandée (texte courant vidé)", async () => {
+    h.state.generateur = "ok";
+    h.state.reponseDirecte = TROP_LONGUE;
+    process.env["CONTENT_EQUIPE_EDITORIALE"] = "false";
+    await lancer().catch(() => undefined);
+    expect(vi.mocked(ensureDirectAnswer).mock.calls[0]?.[0].current).toBe("");
+  });
+
+  it("réponse directe trop longue, texte corrigé par un humain : jamais réécrite", async () => {
+    h.state.correction = "ok";
+    h.state.reponseDirecte = TROP_LONGUE;
+    process.env["CONTENT_EQUIPE_EDITORIALE"] = "false";
+    await avecSortiePrecedente({ ...ANCIEN, judgeIssues: CONSIGNE });
+    await lancer().catch(() => undefined);
+    expect(h.ordre).toContain("correction");
+    expect(vi.mocked(ensureDirectAnswer).mock.calls[0]?.[0].current).toBe(TROP_LONGUE);
   });
 });
