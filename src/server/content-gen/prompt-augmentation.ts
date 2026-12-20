@@ -7,7 +7,7 @@
  *   - le bloc d'ANCRAGE LOCAL (données économiques réelles de la ville) → dès qu'un
  *     `anchorVilleSlug` est présent (mode dégradé sans invention si pas de data).
  *
- * Rend `""` si le flag est OFF ⇒ les générateurs concaténent une chaîne vide ⇒
+ * Rend `""` si le flag est OFF (hors fiches du guide, qui suivent leur propre interrupteur) ⇒ les générateurs concaténent une chaîne vide ⇒
  * prompt (et hash) bit-à-bit identiques à l'actuel. À appendre APRÈS la persona/
  * brand-voice (jamais en remplacement — cf. plan, anti-perte directAnswer/Manon).
  */
@@ -53,8 +53,17 @@ const TITRE_RECENT_MAX = 160;
  * Construit le bloc d'augmentation à appendre au system prompt. Pur, déterministe,
  * 0 I/O réseau (lit des SSOT en mémoire). `""` si flag OFF ou rien à injecter.
  */
-export function buildPh3PromptAugmentation(input: Ph3AugmentationInput): string {
-  if (process.env.QUALITY_PROFILES_ENABLED !== "true") return "";
+export function buildPh3PromptAugmentation(
+  input: Ph3AugmentationInput,
+  options: { readonly inclureGuide?: boolean } = {},
+): string {
+  const inclureGuide = options.inclureGuide ?? true;
+  // F147 — les fiches public/secteur du guide ne dépendent que de `CONTENU_GUIDE_CONVICTION_V1`.
+  // `QUALITY_PROFILES_ENABLED` ne garde que son rôle d'origine : douleur sectorielle + ancrage local.
+  if (process.env.QUALITY_PROFILES_ENABLED !== "true") {
+    const seul = inclureGuide ? blocGuideConviction(input) : [];
+    return seul.length > 0 ? `\n\n${seul.join("\n\n")}` : "";
+  }
 
   const profile = resolveQualityProfile(input.contentType, input.targetSearchIntent);
   const parts: string[] = [];
@@ -83,7 +92,7 @@ export function buildPh3PromptAugmentation(input: Ph3AugmentationInput): string 
 
   // 3. Guide de conviction (derrière `CONTENU_GUIDE_CONVICTION_V1`, allumé en production) :
   //    voir `blocGuideConviction`. Interrupteur éteint : rien n'est ajouté.
-  parts.push(...blocGuideConviction(input));
+  if (inclureGuide) parts.push(...blocGuideConviction(input));
 
   return parts.length > 0 ? `\n\n${parts.join("\n\n")}` : "";
 }

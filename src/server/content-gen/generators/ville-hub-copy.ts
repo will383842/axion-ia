@@ -29,6 +29,8 @@ import { consigneLisibiliteV2 } from "../brand/consigne-lisibilite";
 import { avecConsigneConviction } from "../brand/guide-conviction";
 import { consigneJourneeIAForcee } from "../knowledge/journee-ia-fiche";
 import { evaluateSoft404 } from "../quality/soft-404-gate";
+import { checkDoctrine } from "../quality/doctrine-check";
+import { sectionChiffresVerifies } from "../kb/chiffres-verifies";
 import { checkHubVsVerticalesDuplicate } from "./anti-duplicate-check";
 import { prisma } from "@/lib/prisma";
 import { getVille } from "@/content/villes";
@@ -549,7 +551,7 @@ const QUALITY_THRESHOLD_FOR_RETRY = 50;
 const MAX_RETRY_ITERATIONS = 1;
 const BUDGET_CAP_USD_PER_VILLE = 0.2; // était 0.15 (Claude). OpenAI moins cher → tolère 4 iter.
 
-function buildUserPrompt(
+export function buildUserPrompt(
   ville: NonNullable<Awaited<ReturnType<typeof getVille>>>,
   kbMarkdown: string,
   kbDoctrineContext: string,
@@ -580,7 +582,7 @@ ${kbMarkdown}${kbDoctrineSection}
 
 ## Tarifs Axion-IA
 ${CONSIGNE_PRIX}
-
+${sectionChiffresVerifies()}
 ## CONTRAINTES STRICTES (word counts — re-gen si non-respectés)
 - pitchFr : 35-55 mots OBLIGATOIRE. DOIT mentionner ≥ 1 nom propre du KB (Cap Digital, Inria, Station F, LVMH…) ET ${ville.nameFr}.
 - directAnswerFr : 55-90 mots OBLIGATOIRE, autonome. DOIT nommer ≥ 2 entités précises du KB. PAS de formules creuses ("acteurs majeurs", "expertise dédiée", "solutions sur mesure").
@@ -614,6 +616,40 @@ ${CONSIGNE_PRIX}
   },
   "faqGeolocalisee": [{ "q": "...", "a": "..." }, ...]
 }`;
+}
+
+/** Tout le texte produit par le modèle, à plat, pour le contrôle de doctrine. */
+export function texteDeLaCopyHub(output: VilleHubCopyOutput): string {
+  return [
+    output.pitchFr,
+    output.directAnswerFr,
+    output.ecosystemFr,
+    output.distancesFr,
+    ...output.topSectorsNaf,
+    output.servicesContext.audit.fr,
+    output.servicesContext.interventions.fr,
+    output.servicesContext.implementation.fr,
+    output.servicesContext.unAUn.fr,
+    ...output.faqGeolocalisee.flatMap((f) => [f.q, f.a]),
+  ].join("\n");
+}
+
+/**
+ * F147 — même contrôle de doctrine que le worker : une violation BLOQUANTE rejette la passe
+ * (elle n'est jamais retenue comme « meilleure » ni persistée) et nourrit la passe suivante.
+ */
+export async function controleDoctrineCopyHub(
+  output: VilleHubCopyOutput,
+): Promise<{ readonly passed: boolean; readonly retryFeedback: string }> {
+  const doctrine = await checkDoctrine(texteDeLaCopyHub(output));
+  if (doctrine.passed) return { passed: true, retryFeedback: "" };
+  const violations = doctrine.blockingViolations
+    .map((v) => `${v.pattern} (${v.reason})`)
+    .join(" ; ");
+  return {
+    passed: false,
+    retryFeedback: `Violations de doctrine à supprimer : ${violations}. Réécris sans ces formulations.`,
+  };
 }
 
 /**
@@ -730,6 +766,14 @@ export async function generateVilleHubCopy(
       continue;
     }
     const output = parseResult.data;
+
+    // F147 — Contrôle de doctrine (comme le worker) : une passe en violation est rejetée.
+    const doctrine = await controleDoctrineCopyHub(output);
+    if (!doctrine.passed) {
+      retryFeedback = doctrine.retryFeedback;
+      console.warn(`[ville-hub-copy] ${villeSlug} iter${iteration} — doctrine rejetée, retry`);
+      continue;
+    }
 
     // Quality gate
     const { score, issues, retryFeedback: nextFeedback } = computeQualityScore(output);
