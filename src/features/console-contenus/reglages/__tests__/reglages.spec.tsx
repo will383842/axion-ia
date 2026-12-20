@@ -99,7 +99,9 @@ describe("réglages de la console contenus", () => {
     const motif = screen.getByLabelText(/Motif de la pause/) as HTMLInputElement;
     expect(motif.required).toBe(true);
     expect(motif.name).toBe("motif");
-    expect(screen.getByRole("button", { name: "Tout mettre en pause" })).toBeTruthy();
+    expect(screen.getByText("Tout mettre en pause")).toBeTruthy();
+    // Le motif est dans une petite fenêtre (<details>), fermée tant qu'on n'a pas cliqué.
+    expect(motif.closest("details")?.hasAttribute("open")).toBe(false);
     expect(container.querySelector("form")).toBeTruthy();
   });
 

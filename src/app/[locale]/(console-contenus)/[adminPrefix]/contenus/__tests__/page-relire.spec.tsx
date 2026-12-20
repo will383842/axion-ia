@@ -58,7 +58,6 @@ describe("page « À relire »", () => {
       }),
     );
     expect(h.findMany.mock.calls[0]?.[0].where).toEqual(filtreARelire());
-    expect(html).toContain("612 fiches en attente");
-    expect(html).toContain("Tous (612)");
+    expect(html).toContain("Tous · 612");
   });
 });

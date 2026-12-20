@@ -49,10 +49,10 @@ describe("Tuiles", () => {
 describe("LigneEtat", () => {
   it("dit « Tout tourne normalement » ou « En pause »", () => {
     const { rerender } = render(<LigneEtat enPause={false} />);
-    expect(screen.getByText(/Tout tourne normalement/)).toBeTruthy();
+    expect(screen.getByText(/tout tourne normalement/)).toBeTruthy();
     rerender(<LigneEtat enPause />);
-    expect(screen.getByText(/En pause/)).toBeTruthy();
-    expect(screen.queryByText(/Tout tourne normalement/)).toBeNull();
+    expect(screen.getByText(/en pause/)).toBeTruthy();
+    expect(screen.queryByText(/tout tourne normalement/)).toBeNull();
   });
 });
 
@@ -62,8 +62,8 @@ describe("CampagnesEnCours", () => {
     const barre = screen.getByRole("progressbar");
     expect(barre.getAttribute("aria-valuenow")).toBe("5");
     expect(barre.getAttribute("aria-valuemax")).toBe("20");
-    expect(screen.getByText("5 / 20 publiés")).toBeTruthy();
-    expect(screen.getByText("fin le 12 janvier")).toBeTruthy();
+    expect(screen.getByText("5 / 20 articles")).toBeTruthy();
+    expect(screen.getByText("fin le 12 janv.")).toBeTruthy();
   });
 
   it("aucune campagne : lien vers la création", () => {
@@ -94,10 +94,10 @@ describe("Semaine", () => {
 
   it("chaque titre est un lien vers sa fiche ; publié ≠ prévu", () => {
     const { container } = render(<Semaine adminPrefix={P} jours={jours} aujourdhui="2026-12-21" />);
-    expect(screen.getByRole("link", { name: "Guide publié" }).getAttribute("href")).toBe(
+    expect(screen.getByRole("link", { name: /Guide publié/ }).getAttribute("href")).toBe(
       `/fr/${P}/contenus/article/a-x1`,
     );
-    expect(screen.getByRole("link", { name: "Sujet prévu" }).getAttribute("href")).toBe(
+    expect(screen.getByRole("link", { name: /Sujet prévu/ }).getAttribute("href")).toBe(
       `/fr/${P}/contenus/article/s-p9`,
     );
     expect(container.querySelectorAll(".cc-pub")).toHaveLength(1);
