@@ -72,6 +72,9 @@ export interface PropsArticle2027 {
     /** Photographe Unsplash (F122) : requis pour afficher une photo Unsplash, sinon illustration. */
     photographerName?: string | null;
     photographerUrl?: string | null;
+    /** F148 (D5) : dimensions d'origine MESURÉES de la photo ; sans elles, `fill` dans le cadre 16/9. */
+    largeur?: number | null;
+    hauteur?: number | null;
   } | null;
   readonly jsonLd: ReadonlyArray<Record<string, unknown>>;
   readonly fil: ReadonlyArray<{ nom: string; href: string }>;
@@ -117,6 +120,20 @@ export function CorpsArticle2027(p: PropsArticle2027) {
     (!photoUnsplash ||
       photoAffichable(p.photo.src, { nom: p.photo.photographerName, url: p.photo.photographerUrl }))
       ? p.photo
+      : null;
+
+  const dimensionsPhoto =
+    photoRetenue &&
+    typeof photoRetenue.largeur === "number" &&
+    typeof photoRetenue.hauteur === "number" &&
+    photoRetenue.largeur > 0 &&
+    photoRetenue.hauteur > 0
+      ? photoUnsplash
+        ? {
+            width: 1200,
+            height: Math.round((1200 * photoRetenue.hauteur) / photoRetenue.largeur),
+          }
+        : { width: photoRetenue.largeur, height: photoRetenue.hauteur }
       : null;
 
   return (
@@ -213,7 +230,7 @@ export function CorpsArticle2027(p: PropsArticle2027) {
                           : photoRetenue.src
                       }
                       alt={photoRetenue.alt}
-                      fill
+                      {...(dimensionsPhoto ?? { fill: true })}
                       priority
                       unoptimized={photoUnsplash}
                       sizes="(max-width: 1100px) 100vw, 1100px"

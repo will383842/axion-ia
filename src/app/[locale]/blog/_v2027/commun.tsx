@@ -8,7 +8,7 @@ import { Section, type FondSection } from "@/components/pages-2027/socle/Section
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import type { TexteAccent } from "@/components/pages-2027/socle/texte";
 import { UnsplashCreditTexte } from "@/components/media/UnsplashCredit";
-import { altImagePourLocale } from "@/lib/image-alt-fr";
+import { altImageArticle } from "@/lib/image-alt-fr";
 import {
   estUrlPhotoUnsplash,
   photoAffichable,
@@ -118,7 +118,7 @@ export function photoDeCarte(
   }
   return {
     src: featuredImage as string,
-    alt: altImagePourLocale(alt, titre, "fr"),
+    alt: altImageArticle(alt, titre, "fr"),
     credit: estUrlPhotoUnsplash(featuredImage) ? (photographerName ?? "").trim() : null,
   };
 }
