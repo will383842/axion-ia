@@ -34,7 +34,7 @@ Le parcours 12 (`12-declaration-vers-console.spec.ts`) vide lui-même ses clés 
 
 ## Specs 14 à 16 (rôles, dossiers fermés, espace par onglet)
 
-`monde.ts` sait créer un compte d'administration FICTIF par rôle (`admin-role`, mot de passe connu, sans 2FA ;
+`monde.ts` sait créer un compte d'administration FICTIF par rôle (`admin-role`, mot de passe connu, 2FA active avec un secret fictif ;
 adresses `role-<rôle>-e2e@exemple.invalid`), des apporteurs `refuse` / `resilie` / `a_verifier`, un contrat signé
 fictif (dans le faux R2) et des pièces fictives. Le limiteur de connexion admin refuse « Trop de tentatives » au-delà
 de quelques connexions par quart d'heure : les specs ne se connectent qu'une fois par rôle ; si besoin, vider les clés

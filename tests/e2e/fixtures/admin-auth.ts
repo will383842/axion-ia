@@ -253,6 +253,9 @@ async function connexionParLeFormulaire(
       for (let essai = 0; essai < ESSAIS_TOTP_MAX; essai += 1) {
         const plan = planEssai(essai);
         if (plan.attendreFenetre) await page.waitForTimeout(msAvantFenetreSuivante());
+        // Le formulaire se vide après chaque envoi (champs non contrôlés) : on ressaisit tout.
+        await page.getByRole("textbox", { name: /email/i }).fill(email);
+        await page.getByRole("textbox", { name: /mot de passe/i }).fill(password);
         await champTotp.fill(codeTotp(plan.decalage));
         await page
           .getByRole("button", { name: /vérifier|continuer|connexion/i })
@@ -261,11 +264,18 @@ async function connexionParLeFormulaire(
         const abouti = await page
           .waitForURL((url) => urlConsole(url.toString()), {
             waitUntil: "domcontentloaded",
-            timeout: baseSemeeAttendue() ? 20_000 : 60_000,
+            // Le hachage du mot de passe est coûteux : sous charge, une réponse peut dépasser 20 s.
+            timeout: baseSemeeAttendue() ? 90_000 : 180_000,
           })
           .then(() => true)
           .catch(() => false);
         if (abouti) break;
+        // Ne pas ressaisir pendant que l'envoi précédent tourne encore (champs désactivés).
+        await page
+          .getByRole("button", { name: /vérifier|continuer/i })
+          .first()
+          .waitFor({ state: "visible", timeout: 60_000 })
+          .catch(() => undefined);
         if (essai === ESSAIS_TOTP_MAX - 1) {
           throw new Error(`code 2FA refusé ${ESSAIS_TOTP_MAX} fois de suite`);
         }
