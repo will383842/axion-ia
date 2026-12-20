@@ -58,7 +58,9 @@ function membre(category: string, sur: Partial<MembrePublic> = {}): MembrePublic
 function rendre(m: MembrePublic) {
   const { fiche, contenu } = ficheDepuisMembre(m);
   const publique = fichePublique(fiche)!;
-  const vue = renderSansStyle(<ProfilCollaborateur fiche={publique} contenu={contenu} />);
+  const vue = renderSansStyle(
+    <ProfilCollaborateur fiche={publique} contenu={contenu} contactPage />,
+  );
   const h2 = Array.from(vue.container.querySelectorAll("h2")).map((h) =>
     (h.textContent ?? "").replace(/\s+/g, " ").trim(),
   );

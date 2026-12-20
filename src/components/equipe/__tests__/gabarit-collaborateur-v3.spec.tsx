@@ -128,7 +128,7 @@ function rendre(m: MembrePublic, { indexable = true } = {}) {
   racine.innerHTML = renderToStaticMarkup(
     <FicheAvecPalette palette={paletteDe(m.categoryAnswers)}>
       <main>
-        <ProfilCollaborateur fiche={publique} contenu={contenu} indexable={indexable} />
+        <ProfilCollaborateur fiche={publique} contenu={contenu} indexable={indexable} contactPage />
       </main>
     </FicheAvecPalette>,
   );
@@ -425,7 +425,8 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
   });
 
   it("11 · photo : <picture> AVIF + WebP ; img 1024 × 1280 ; alt = légende", () => {
-    const picture = camille.racine.querySelector("picture");
+    // La petite photo du bouton (28 px, décorative) est aussi une <picture> : on prend celle du héros.
+    const picture = camille.racine.querySelector("header picture:not(.mini picture)");
     expect(picture).not.toBeNull();
     const types = Array.from(picture?.querySelectorAll("source") ?? []).map((s) => s.type);
     expect(types).toEqual(expect.arrayContaining(["image/avif", "image/webp"]));
