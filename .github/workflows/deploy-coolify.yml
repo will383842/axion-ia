@@ -71,7 +71,7 @@ on:
   workflow_dispatch:
     inputs:
       skip_deploy:
-        description: "Build & push image only — skip Coolify deploy + CF purge + LHCI (use for first run before Coolify reconfig)"
+        description: "Build & push image only — skip Coolify deploy + CF purge (use for first run before Coolify reconfig)"
         type: boolean
         default: false
       relance:

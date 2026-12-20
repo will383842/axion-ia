@@ -5,7 +5,8 @@
 # un `lhci` rouge faisait échouer le workflow de déploiement, donc bloquait le filet de
 # déploiement suivant. Il est sorti ici : trois passages par jour (04:47, 08:47, 19:47 UTC) et
 # à la demande, sans aucun lien avec le déploiement. Un `lhci` rouge n'arrête plus la mise en
-# ligne ; il alerte seulement, ici.
+# ligne ; il alerte seulement : la dernière étape ouvre une issue GitHub (label `lhci-alerte`)
+# ou y ajoute un commentaire si une issue est déjà ouverte.
 #
 # Le corps du job est copié tel quel (mêmes URLs, mêmes `lighthouserc.postdeploy*.json`).
 # Aucune dépendance à un autre job : la mesure vise la prod, quel que soit le dernier run de déploiement.
@@ -18,25 +19,26 @@ on:
 
 concurrency:
   group: lighthouse-prod
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read
+  issues: write
 
 jobs:
   # ───────────────────────────────────────────────────────────────────────
-  # Lighthouse CI hard fail post-deploy — Audit E2E 2026-05-11 P0-CONF-17.
-  # AGENTS.md déclare « Lighthouse CI gate les PR » mais `pnpm lhci` n'était
-  # câblé nulle part. Cette gate :
-  #   - hit la prod live (post-purge CF, donc HTML frais)
-  #   - 5 URLs stratégiques (FR home, EN home, /audit, /reserver, /paris)
-  #   - assertions strictes via lighthouserc.json (budgets LCP/INP/CLS/TBT)
-  #   - hard fail si budgets dépassés → bloque le verdict de la pipeline
+  # Alerte planifiée Lighthouse CI sur la prod live — Audit E2E 2026-05-11 P0-CONF-17.
+  # Cette alerte :
+  #   - mesure la prod live telle qu'elle est servie (SHA lu dans l'en-tête
+  #     `x-axion-build-sha`, première étape)
+  #   - 8 URLs stratégiques, assertions via lighthouserc.postdeploy*.json
+  #     (budgets LCP/INP/CLS/TBT)
+  #   - ne bloque AUCUNE mise en ligne : un rouge ouvre ou alimente une issue
+  #     `lhci-alerte` (dernière étape)
   #
-  # En cas de fail isolé sans régression code (CrUX bruit, latence Hetzner),
-  # workflow_dispatch permet de re-trigger après stabilisation. Si un
-  # incident persistant survient, désactiver `if: success()` ici en attendant
-  # le fix puis ouvrir une issue tag `lhci-flake`.
+  # En cas de rouge isolé sans régression code (CrUX bruit, latence Hetzner),
+  # workflow_dispatch permet de relancer après stabilisation ; l'issue ouverte
+  # reçoit alors un commentaire par rouge, à fermer à la main une fois résolu.
   lhci:
     name: Lighthouse CI post-deploy gate
     runs-on: ubuntu-latest
@@ -49,6 +51,11 @@ jobs:
     # de son propre chronomètre ne mesure rien : 45 min laissent une marge.
     timeout-minutes: 45
     steps:
+      - name: Lire le SHA servi par la prod
+        run: |
+          sha=$(curl -sfI https://axion-ia.com/fr | tr -d '\r' | awk -F': ' 'tolower($1)=="x-axion-build-sha"{print $2}')
+          echo "PROD_SHA=${sha:-inconnu}" >> "$GITHUB_ENV"
+
       - name: Checkout
         uses: actions/checkout@v6
 
@@ -68,13 +75,13 @@ jobs:
 
       - name: Run lhci collect + assert (prod URLs)
         env:
-          LHCI_BUILD_CONTEXT__CURRENT_HASH: ${{ github.sha }}
+          LHCI_BUILD_CONTEXT__CURRENT_HASH: ${{ env.PROD_SHA }}
         # Audit A1 P2-5 (2026-05-15) — `pnpm exec lhci` au lieu de
         # `npx --yes @lhci/cli@0.15`. @lhci/cli déjà installé via
         # `pnpm install --frozen-lockfile --filter . --prod=false` ci-dessus.
         run: |
           set -euo pipefail
-          # Hit la prod live (déploiement validé par steps deploy précédent).
+          # Hit la prod live (la prod telle qu'elle est servie, sans lien avec un déploiement).
           # `/en` retiré 2026-05-16 : EN locale désactivé (cf. AGENTS.md
           # "EN re-enable procedure"), `/en` répond 301 → /fr, ce qui faisait
           # fail le LHCI gate (SEO penalty pour URL testée qui redirect).
@@ -215,7 +222,7 @@ jobs:
           # soit exactement l'angle mort que la passe mobile devait fermer.
           #
           # On collecte donc les DEUX verdicts, et on sort en erreur à la fin si
-          # l'un des deux a rougi. Le job reste bloquant ; il mesure d'abord.
+          # l'un des deux a rougi. Le job rougit (et alerte par issue) ; il mesure d'abord.
           VERDICT=0
           pnpm exec lhci assert --config=lighthouserc.postdeploy.json || VERDICT=1
 
@@ -247,7 +254,7 @@ jobs:
           # le verdict sur du bruit de runner.
           #
           # Le `|| true` sur le collect RESTE (une passe mobile qui echoue ne doit pas
-          # faire tomber un deploiement par ailleurs sain), mais il ne peut plus
+          # faire rougir l'alerte planifiee pour une passe sans rapport), mais il ne peut plus
           # masquer le cas « rien n'a ete collecte » : le garde-fou ci-dessous compte
           # les rapports produits et ROUGIT s'il n'y en a aucun.
           rm -rf .lighthouseci
@@ -288,7 +295,23 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: lighthouse-rapports-${{ github.sha }}
+          name: lighthouse-rapports-${{ env.PROD_SHA }}
           path: lighthouse-rapports/
           retention-days: 14
           if-no-files-found: ignore
+
+      - name: Alerte visible (issue lhci-alerte)
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          lien="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          corps="Lighthouse prod rouge le $(date -u '+%Y-%m-%d %H:%M UTC'). SHA servi : ${PROD_SHA:-inconnu}. Run : ${lien}"
+          gh label create lhci-alerte --force --description "Alerte Lighthouse CI sur la prod" --color B23F16
+          numero=$(gh issue list --label lhci-alerte --state open --json number --jq '.[0].number // empty')
+          if [ -n "$numero" ]; then
+            gh issue comment "$numero" --body "$corps"
+          else
+            gh issue create --title "Lighthouse prod rouge" --label lhci-alerte --body "$corps"
+          fi
