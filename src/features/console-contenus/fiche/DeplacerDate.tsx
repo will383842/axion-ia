@@ -41,7 +41,7 @@ export function DeplacerDate({
     deplaceMaintenant === true &&
     chargeDuJour !== undefined &&
     parJour !== undefined &&
-    chargeDuJour >= parJour;
+    chargeDuJour > parJour;
   return (
     <section className="cc-fiche-actions" aria-labelledby="deplacer-titre">
       <h2 id="deplacer-titre">Changer la date</h2>

@@ -67,6 +67,13 @@ const SchemaDeplacement = z
   })
   .strict();
 
+/** `/fr/<préfixe>/contenus/article/<clé>` → `/fr/<préfixe>/contenus/calendrier`. */
+function cheminCalendrier(retour: string): string {
+  const chemin = retour.split("?")[0] ?? "/";
+  const i = chemin.indexOf("/contenus/");
+  return i === -1 ? "/" : `${chemin.slice(0, i)}/contenus/calendrier`;
+}
+
 function versRetour(retour: string, suite: string): never {
   const sep = retour.includes("?") ? "&" : "?";
   redirect(`${retour}${sep}${suite}`);
@@ -97,5 +104,7 @@ export async function deplacerSujetPlan365Action(formData: FormData): Promise<vo
   const r = await deplacerSujet(id, jour, { userId: session.userId, email: session.email });
   if (!r.ok) versRetour(retour, `erreur=${encodeURIComponent(r.raison)}`);
   revalidatePath(retour.split("?")[0] ?? "/");
-  versRetour(retour, "deplace=1");
+  // La page calendrier de la console lit le plan effectif : elle doit voir la nouvelle date.
+  revalidatePath(cheminCalendrier(retour));
+  versRetour(retour, "fait=deplace");
 }

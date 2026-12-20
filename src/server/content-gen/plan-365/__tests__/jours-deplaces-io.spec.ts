@@ -19,6 +19,7 @@ import { deplacerSujet, lireJoursDeplacesBase } from "../jours-deplaces-io";
 import { PLAN_COMPLET } from "../plan-complet";
 
 const SUJET = PLAN_COMPLET.find((s) => !s.titreDate)!;
+const AUTRE = PLAN_COMPLET.find((s) => !s.titreDate && s.id !== SUJET.id)!;
 const ACTEUR = { userId: "u1", email: "a@exemple.test" };
 const MAINTENANT = new Date("2026-12-20T10:00:00Z");
 const DEMAIN_PLUS = "2027-03-01";
@@ -102,6 +103,20 @@ describe("deplacerSujet", () => {
     const r = await deplacerSujet(SUJET.id, DEMAIN_PLUS, ACTEUR, MAINTENANT);
     expect(r.ok).toBe(false);
     expect(m.findUnique).not.toHaveBeenCalled();
+    expect(m.audit).not.toHaveBeenCalled();
+  });
+
+  it("job apparu pendant l'écriture : l'entrée est retirée, message « déjà écrit »", async () => {
+    m.findUnique.mockResolvedValue(LIGNE({ [AUTRE.id]: "2027-04-01" }));
+    m.updateMany.mockResolvedValue({ count: 1 });
+    // 1er findFirst (contrôle initial) : rien ; 2e (relecture après écriture) : le worker a enfilé.
+    m.findFirst.mockResolvedValueOnce(null).mockResolvedValueOnce({ id: "j1" });
+    const r = await deplacerSujet(SUJET.id, DEMAIN_PLUS, ACTEUR, MAINTENANT);
+    expect(r.ok === false && r.raison).toMatch(/déjà écrit ou en cours/);
+    expect(m.findFirst.mock.calls[1]?.[0].where.idempotencyKey).toBeDefined();
+    expect(m.updateMany).toHaveBeenCalledTimes(2);
+    const retrait = m.updateMany.mock.calls[1]?.[0].data.value.jours;
+    expect(retrait).toEqual({ [AUTRE.id]: "2027-04-01" });
     expect(m.audit).not.toHaveBeenCalled();
   });
 

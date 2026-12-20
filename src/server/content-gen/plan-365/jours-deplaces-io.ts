@@ -32,6 +32,8 @@ export async function lirePlanEffectif(): Promise<ReadonlyArray<SujetPlan365>> {
 
 const MESSAGE_CONCURRENCE = "La date a été changée par quelqu'un d'autre : rechargez la page";
 
+const MESSAGE_DEJA_ECRIT = "Ce sujet est déjà écrit ou en cours : sa date ne se change plus";
+
 type Tentative = "ecrit" | "conflit";
 
 async function ecrireUneFois(
@@ -95,6 +97,23 @@ export async function deplacerSujet(
       )) === "ecrit";
   }
   if (!ecrit) return { ok: false, raison: MESSAGE_CONCURRENCE };
+
+  // Course avec le worker : il a pu enfiler le sujet entre le contrôle et l'écriture. On relit le
+  // job ; s'il existe, la date déplacée n'a plus de sens : on retire l'entrée.
+  const jobApres = await prisma.contentGenJob.findFirst({
+    where: { idempotencyKey: cleIdempotencePlan365(idSujet) },
+    select: { id: true },
+  });
+  if (jobApres !== null) {
+    for (let essai = 0; essai < 2; essai++) {
+      const r = await ecrireUneFois((courant) => {
+        const { [idSujet]: _retire, ...reste } = Object.fromEntries(courant);
+        return reste;
+      });
+      if (r === "ecrit") break;
+    }
+    return { ok: false, raison: MESSAGE_DEJA_ECRIT };
+  }
 
   await writeAuditLog({
     action: "plan365DeplacerSujet",

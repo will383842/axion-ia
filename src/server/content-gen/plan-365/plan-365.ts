@@ -124,8 +124,12 @@ function ecartEnJours(depuis: string, jusqua: string): number {
   );
 }
 
+/** Un titre daté périme depuis sa date d'ORIGINE : déplacer le sujet ne rafraîchit pas le titre. */
 function estPerime(s: SujetPlan365, aujourdhui: string): boolean {
-  return s.titreDate && ecartEnJours(s.jourCible, aujourdhui) > PEREMPTION_TITRE_DATE_JOURS;
+  return (
+    s.titreDate &&
+    ecartEnJours(s.jourOrigine ?? s.jourCible, aujourdhui) > PEREMPTION_TITRE_DATE_JOURS
+  );
 }
 
 /**

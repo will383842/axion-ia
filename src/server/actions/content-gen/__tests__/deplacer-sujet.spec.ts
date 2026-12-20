@@ -51,11 +51,13 @@ beforeEach(() => {
 });
 
 describe("deplacerSujetPlan365Action", () => {
-  it("administrateur : déplace, revalide, redirige avec deplace=1", async () => {
+  it("administrateur : déplace, revalide, redirige avec fait=deplace", async () => {
     const url = await cible(form(OK));
-    expect(url).toBe("/fr/x/contenus/article/s-C035?deplace=1");
+    expect(url).toBe("/fr/x/contenus/article/s-C035?fait=deplace");
     expect(m.deplacer).toHaveBeenCalledWith("C035", "2027-03-01", { userId: "u1", email: "a@b.c" });
     expect(m.revalidate).toHaveBeenCalledWith("/fr/x/contenus/article/s-C035");
+    expect(m.revalidate).toHaveBeenCalledWith("/fr/x/contenus/calendrier");
+    expect(url).not.toContain("deplace=1");
   });
 
   it.each(["editor", "reader", "inconnu"])("rôle %s refusé, rien d'écrit", async (role) => {
@@ -67,7 +69,7 @@ describe("deplacerSujetPlan365Action", () => {
 
   it("super_admin accepté", async () => {
     m.session.mockResolvedValue({ userId: "u1", email: "a@b.c", role: "super_admin" });
-    expect(await cible(form(OK))).toContain("deplace=1");
+    expect(await cible(form(OK))).toContain("fait=deplace");
   });
 
   it.each([
@@ -85,12 +87,12 @@ describe("deplacerSujetPlan365Action", () => {
 
   it("ignore les champs $ACTION ajoutés par Next", async () => {
     const url = await cible(form({ ...OK, $ACTION_ID_abc: "1" }));
-    expect(url).toContain("deplace=1");
+    expect(url).toContain("fait=deplace");
   });
 
   it("retour « //hôte » devient « / »", async () => {
     const url = await cible(form({ ...OK, retour: "//evil.example/x" }));
-    expect(url).toBe("/?deplace=1");
+    expect(url).toBe("/?fait=deplace");
     expect(m.revalidate).toHaveBeenCalledWith("/");
   });
 
