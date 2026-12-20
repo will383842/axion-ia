@@ -4,8 +4,9 @@
  * Le catalogue interne (`detectHallucinations`) ne connaît que des adresses exactes : le BOAMP,
  * la DGCCRF ou service-public.fr n'y sont pas, et un article qui les cite était compté « 0 sur 2 ».
  * Quand une PERSONNE a approuvé l'article, les sites officiels ou de référence
- * (`computeTrustTier`) comptent aussi, une fois par page (voir `pageDeReference`). Sans approbation humaine,
- * rien ne change : seul le catalogue fait foi, car une IA peut inventer une adresse.
+ * (`computeTrustTier`) comptent aussi, une fois par page (voir `pageDeReference`).
+ * Sans approbation humaine, rien ne change : seul le catalogue fait foi, car une IA peut
+ * inventer une adresse.
  * Fonction pure, sans appel réseau.
  */
 
