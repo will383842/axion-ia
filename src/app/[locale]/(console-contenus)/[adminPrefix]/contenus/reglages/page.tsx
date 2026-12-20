@@ -25,7 +25,7 @@ export default async function PageReglages({
   searchParams,
 }: {
   params: Promise<{ adminPrefix: string }>;
-  searchParams?: Promise<{ erreur?: string }>;
+  searchParams?: Promise<{ erreur?: string | undefined }>;
 }) {
   const { adminPrefix } = await params;
   const erreur = (await searchParams)?.erreur?.slice(0, 200) ?? null;
