@@ -53,7 +53,6 @@ import type { Generator, GeneratorBaseInput } from "../types";
 
 import { MARQUEUR_SITUATIONS } from "../../../realisations-concretes/selection";
 import { MATRICE } from "../../source-centrale";
-import type { Generator, GeneratorBaseInput } from "../types";
 
 const fabrique = (contentType: string, extra: object = {}) =>
   ({
@@ -89,7 +88,12 @@ afterEach(() => {
 
 const compte = (t: string) => t.split(MARQUEUR_SITUATIONS).length - 1;
 
-const CAS: ReadonlyArray<readonly [string, Generator, object?]> = [
+interface CasF149 {
+  readonly type: string;
+  readonly gen: Generator;
+  readonly extra?: object;
+}
+const CAS_BRUTS: ReadonlyArray<readonly [string, Generator, object?]> = [
   ["blog_from_keywords", blogFromKeywordsGenerator],
   ["blog_from_rss", blogFromRssGenerator, { rssItemTitle: "Une actualité" }],
   ["comparison", comparisonGenerator],
@@ -117,7 +121,13 @@ const CAS: ReadonlyArray<readonly [string, Generator, object?]> = [
   ["blog_article", blogArticleGenerator],
 ];
 
-describe.each(CAS)("%s", (type, gen, extra) => {
+const CAS: ReadonlyArray<CasF149> = CAS_BRUTS.map(([type, gen, extra]) => ({
+  type,
+  gen,
+  ...(extra ? { extra } : {}),
+}));
+
+describe.each(CAS)("$type", ({ type, gen, extra }) => {
   const attendu = MATRICE[type as keyof typeof MATRICE].situations;
 
   it(`interrupteurs allumés : marqueur ${attendu ? "présent (au plus une fois par appel)" : "absent"}`, async () => {

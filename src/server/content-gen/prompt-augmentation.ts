@@ -174,8 +174,10 @@ export function blocSituations(input: Ph3AugmentationInput): string {
   return serialiserSituations(
     choisirSituations(REALISATIONS, {
       secteur: resoudreSecteurFiche(input.targetSecteur),
-      taille: input.targetAudienceSize,
-      organisation: input.targetAudienceOrganisation,
+      ...(input.targetAudienceSize ? { taille: input.targetAudienceSize } : {}),
+      ...(input.targetAudienceOrganisation
+        ? { organisation: input.targetAudienceOrganisation }
+        : {}),
       sujet,
       graine: input.jobId ?? "",
     }),
