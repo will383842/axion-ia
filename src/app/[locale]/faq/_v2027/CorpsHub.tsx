@@ -12,10 +12,79 @@ import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 
-import { AppelFinal, Feuille, LienFleche, adresse } from "./commun";
-import { HUB, TEINTE_THEME } from "./contenu-2027";
-import { THEMES, premierePhrase, questionParId, questionsDuTheme } from "./donnees-2027";
+import { AppelFinal, Feuille, Fleche, LienFleche, adresse } from "./commun";
+import { DATE_MAJ_ISO, DATE_MAJ_LISIBLE, HUB, TEINTE_THEME } from "./contenu-2027";
+import { Pic, ICONE_THEME } from "./icones";
+import { RechercheFaq } from "./RechercheFaq";
+import { QUESTIONS, THEMES, premierePhrase, questionParId, questionsDuTheme } from "./donnees-2027";
 import { jsonLdHub } from "./jsonld-2027";
+
+/** Illustration décorative du héros (maquette 24-faq) : médaillon « ? » et bulles de questions. */
+function HeroVisuel() {
+  return (
+    <svg
+      className="fq-deco"
+      viewBox="0 0 520 440"
+      role="presentation"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <circle cx="262" cy="214" r="168" fill="var(--color-ink)" />
+      <circle
+        cx="262"
+        cy="214"
+        r="168"
+        fill="none"
+        stroke="var(--color-pep-safran)"
+        strokeWidth="6"
+        strokeDasharray="2 18"
+        strokeLinecap="round"
+      />
+      <text
+        x="262"
+        y="296"
+        textAnchor="middle"
+        fontWeight="800"
+        fontSize="270"
+        fill="var(--color-pep-safran)"
+      >
+        ?
+      </text>
+      <g transform="rotate(-8 108 96)">
+        <path
+          d="M32 52h150a18 18 0 0 1 18 18v52a18 18 0 0 1-18 18h-96l-30 30v-30h-24a18 18 0 0 1-18-18V70a18 18 0 0 1 18-18Z"
+          fill="var(--color-paper)"
+        />
+        <rect x="42" y="76" width="104" height="10" rx="5" fill="var(--color-terracotta-deep)" />
+        <rect x="42" y="98" width="70" height="10" rx="5" fill="var(--color-border)" />
+      </g>
+      <g transform="rotate(7 420 120)">
+        <path
+          d="M356 70h118a18 18 0 0 1 18 18v44a18 18 0 0 1-18 18h-14v28l-30-28h-74a18 18 0 0 1-18-18V88a18 18 0 0 1 18-18Z"
+          fill="var(--color-pep-peche)"
+        />
+        <rect x="372" y="92" width="92" height="10" rx="5" fill="var(--color-ink)" />
+        <rect x="372" y="114" width="56" height="10" rx="5" fill="var(--color-ink)" opacity=".5" />
+      </g>
+      <g transform="rotate(5 118 356)">
+        <path
+          d="M40 318h132a18 18 0 0 1 18 18v40a18 18 0 0 1-18 18h-96l-30 28v-28h-6a18 18 0 0 1-18-18v-40a18 18 0 0 1 18-18Z"
+          fill="var(--color-pep-prune)"
+        />
+        <rect x="52" y="338" width="96" height="10" rx="5" fill="var(--color-ink)" />
+        <rect x="52" y="358" width="60" height="10" rx="5" fill="var(--color-ink)" opacity=".5" />
+      </g>
+      <g transform="rotate(-6 420 360)">
+        <path
+          d="M352 322h126a18 18 0 0 1 18 18v36a18 18 0 0 1-18 18h-8v26l-28-26h-90a18 18 0 0 1-18-18v-36a18 18 0 0 1 18-18Z"
+          fill="var(--color-pep-safran)"
+        />
+        <rect x="368" y="342" width="90" height="10" rx="5" fill="var(--color-ink)" />
+        <rect x="368" y="362" width="52" height="10" rx="5" fill="var(--color-ink)" opacity=".5" />
+      </g>
+    </svg>
+  );
+}
 
 export function CorpsHub2027() {
   const depart = HUB.depart
@@ -35,11 +104,36 @@ export function CorpsHub2027() {
               { nom: "FAQ", href: "/faq" },
             ]}
           />
-          <div className="fq-hero-t">
-            <Titre niveau={1} texte={HUB.h1} id="hero-heading" />
-            <p className="fq-bref" data-en-bref>
-              {HUB.enBref}
-            </p>
+          <div className="fq-hero-in fq-hero-in--deco">
+            <div className="fq-hero-t">
+              <Titre niveau={1} texte={HUB.h1} id="hero-heading" />
+              <RechercheFaq />
+              <p className="fq-voir">
+                <a href="#questions">
+                  Voir les questions
+                  <Fleche />
+                </a>
+              </p>
+              <p className="fq-pastille">
+                <b>{QUESTIONS.length}</b> réponses, <b>{THEMES.length}</b> sujets
+              </p>
+              <div className="fq-carte-bref">
+                <b>En bref</b>
+                <p className="fq-bref" data-en-bref>
+                  {HUB.enBref}
+                </p>
+              </div>
+              <p className="fq-rss">
+                <a className="fq-lien" href="/fr/faq/feed.xml">
+                  <Pic nom="rss" className="fq-fl" />
+                  Suivre les nouvelles réponses (RSS)
+                </a>
+              </p>
+              <p className="fq-maj">
+                Mis à jour le <time dateTime={DATE_MAJ_ISO}>{DATE_MAJ_LISIBLE}</time>
+              </p>
+            </div>
+            <HeroVisuel />
           </div>
         </div>
       </section>
@@ -50,7 +144,7 @@ export function CorpsHub2027() {
           {THEMES.map((t) => {
             const n = questionsDuTheme(t.slug).length;
             return (
-              <li key={t.slug}>
+              <li key={t.slug} className={t.slug === "general" ? "fq-large" : undefined}>
                 <Link
                   href={adresse(`/faq/par-thematique/${t.slug}`)}
                   prefetch={false}
@@ -59,8 +153,14 @@ export function CorpsHub2027() {
                   <span className="fq-n" aria-hidden="true">
                     {n}
                   </span>
+                  <span className="fq-ic">
+                    <Pic nom={ICONE_THEME[t.slug] ?? "help"} />
+                  </span>
                   <b>{t.label}</b>
-                  <small>{n} questions</small>
+                  <small>
+                    <span>{n} questions</span>
+                    <Fleche />
+                  </small>
                 </Link>
               </li>
             );
@@ -99,7 +199,9 @@ export function CorpsHub2027() {
             return (
               <details key={t.slug} open={i === 0 || undefined}>
                 <summary className={`fq-t-${TEINTE_THEME[t.slug] ?? "sable"}`}>
-                  <span className="fq-pt" aria-hidden="true" />
+                  <span className="fq-pt" aria-hidden="true">
+                    <Pic nom={ICONE_THEME[t.slug] ?? "help"} />
+                  </span>
                   <span>{t.label}</span>
                   <span className="fq-k">{qs.length}</span>
                 </summary>
@@ -116,14 +218,9 @@ export function CorpsHub2027() {
             );
           })}
         </div>
-        <p className="fq-flux">
-          <a className="fq-lien" href="/fr/faq/feed.xml">
-            Suivre les nouvelles réponses (flux RSS)
-          </a>
-        </p>
       </Section>
 
-      <AppelFinal depuis="faq-fin" titre={HUB.finale} appui="Posez-la-nous directement." />
+      <AppelFinal depuis="faq-fin" />
     </CadrePage2027>
   );
 }

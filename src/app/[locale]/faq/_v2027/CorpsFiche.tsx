@@ -11,7 +11,7 @@ import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 
-import { AppelFinal, DateMaj, Feuille, LienFleche, MentionIA, adresse } from "./commun";
+import { AppelFinal, DateMaj, Feuille, MentionIA, adresse } from "./commun";
 import { DATE_MAJ_ISO, DATE_MAJ_LISIBLE, TEINTE_THEME } from "./contenu-2027";
 import {
   decouperReponse,
@@ -20,6 +20,7 @@ import {
   themeParSlug,
   type QuestionFaq2027,
 } from "./donnees-2027";
+import { ICONE_THEME, Medaillon, Pic } from "./icones";
 import { descriptionFiche } from "./meta-2027";
 import { jsonLdFiche } from "./jsonld-2027";
 
@@ -35,6 +36,8 @@ export function CorpsFiche2027({ id }: { id: string }) {
   const dansTheme = questionsDuTheme(q.cat);
   const rang = dansTheme.findIndex((x) => x.id === q.id);
   const suivante = dansTheme.length > 1 ? dansTheme[(rang + 1) % dansTheme.length] : undefined;
+  const precedente =
+    dansTheme.length > 1 ? dansTheme[(rang - 1 + dansTheme.length) % dansTheme.length] : undefined;
   const teinte = TEINTE_THEME[q.cat] ?? "sable";
 
   return (
@@ -52,18 +55,22 @@ export function CorpsFiche2027({ id }: { id: string }) {
               { nom: q.q, href: `/faq/${q.id}` },
             ]}
           />
-          <div className="fq-hero-t">
-            <p>
-              <Link
-                className={`fq-cap fq-t-${teinte}`}
-                href={adresse(`/faq/par-thematique/${q.cat}`)}
-                prefetch={false}
-              >
-                {theme?.label}
-              </Link>
-            </p>
-            <Titre niveau={1} texte={q.q} id="hero-heading" />
-            <DateMaj iso={DATE_MAJ_ISO} lisible={DATE_MAJ_LISIBLE} />
+          <div className="fq-hero-in fq-hero-in--deco">
+            <div className="fq-hero-t">
+              <p>
+                <Link
+                  className={`fq-cap fq-t-${teinte}`}
+                  href={adresse(`/faq/par-thematique/${q.cat}`)}
+                  prefetch={false}
+                >
+                  <Pic nom={ICONE_THEME[q.cat] ?? "help"} className="fq-cap-i" />
+                  {theme?.label}
+                </Link>
+              </p>
+              <Titre niveau={1} texte={q.q} id="hero-heading" />
+              <DateMaj iso={DATE_MAJ_ISO} lisible={DATE_MAJ_LISIBLE} />
+            </div>
+            <Medaillon nom={ICONE_THEME[q.cat] ?? "help"} />
           </div>
         </div>
       </section>
@@ -87,7 +94,10 @@ export function CorpsFiche2027({ id }: { id: string }) {
               <h2 id="titre-points">À retenir</h2>
               <ul>
                 {q.points.map((p) => (
-                  <li key={p}>{p}</li>
+                  <li key={p}>
+                    <Pic nom="check" className="fq-ok" />
+                    <span>{p}</span>
+                  </li>
                 ))}
               </ul>
             </aside>
@@ -153,30 +163,20 @@ export function CorpsFiche2027({ id }: { id: string }) {
               </Link>
             </li>
           ))}
-          {suivante && suivante.id !== q.id && !liees.some((l) => l.id === suivante.id) ? (
-            <li key={suivante.id}>
-              <Link href={adresse(`/faq/${suivante.id}`)} prefetch={false}>
-                <span>
-                  <small>Question suivante</small>
-                  {suivante.q}
-                </span>
-              </Link>
-            </li>
-          ) : null}
         </ul>
-        <p className="fq-sv">
-          <LienFleche href={`/faq/par-thematique/${q.cat}`}>
-            Toutes les questions du thème
-          </LienFleche>
-          <LienFleche href="/faq">Toutes les questions</LienFleche>
-        </p>
+        {precedente && suivante ? (
+          <div className="fq-ps">
+            <Link href={adresse(`/faq/${precedente.id}`)} prefetch={false} rel="prev">
+              ← Question précédente
+            </Link>
+            <Link href={adresse(`/faq/${suivante.id}`)} prefetch={false} rel="next">
+              Question suivante →
+            </Link>
+          </div>
+        ) : null}
       </Section>
 
-      <AppelFinal
-        depuis={`faq-${q.cat}-fiche`}
-        titre={{ avant: "Une question sur votre ", accent: "cas", apres: " ?" }}
-        appui="Posez-la-nous directement."
-      />
+      <AppelFinal depuis={`faq-${q.cat}-fiche`} />
     </CadrePage2027>
   );
 }

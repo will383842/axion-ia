@@ -77,7 +77,7 @@ export function CorpsContact2027() {
             </p>
           </div>
           <div>
-            <Faq id={c.FAQ_ID} questions={c.FAQ} />
+            <Faq id={c.FAQ_ID} questions={c.FAQ} premiereOuverte />
             <ul className="cr-liens">
               {c.LIENS_FAQ.map((l) => (
                 <li key={l.href}>

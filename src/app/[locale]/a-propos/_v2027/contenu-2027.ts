@@ -258,7 +258,11 @@ export const FAQ_LIENS = [
 // ── Appel final ─────────────────────────────────────────────────────────────────────────────────────────────────────
 
 export const APPEL_FINAL = {
-  titre: { avant: "Parlons de votre ", accent: "entreprise" },
+  titre: { avant: "Des heures rendues chaque semaine\u00a0? ", accent: "Parlons-en." },
   ecrire: { libelle: "Nous écrire", href: "/contact" },
   pastilles: ["Un échange gratuit", "Sans engagement", "En visio ou par téléphone"],
 } as const;
+
+/** Texte alternatif du visuel du héros (maquette 23) : la marque au centre de ses cinq équipes. */
+export const VISUEL_HERO_ALT =
+  "Axion-IA.com au centre de ses cinq équipes : direction, spécialistes IA, développeurs, collaborateurs et partenaires";

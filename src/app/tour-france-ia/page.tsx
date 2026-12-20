@@ -44,6 +44,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 
 import { TOUR_PUBLIC } from "@/features/tour-de-france/visibilite";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { partageCarte } from "@/lib/images/cartes";
 import { SITE_URL } from "@/lib/site-url";
 
@@ -97,7 +98,7 @@ const IMAGE_PARTAGE = {
   alt: PARTAGE.ogImageAlt,
 };
 
-export const metadata: Metadata = {
+const metadataActuelle: Metadata = {
   title: { absolute: META.titre },
   description: META.description,
   // Pas de `languages` : la page n'existe qu'en français (aucun hreflang).
@@ -119,6 +120,15 @@ export const metadata: Metadata = {
     images: [{ url: IMAGE_PARTAGE.url, alt: IMAGE_PARTAGE.alt }],
   },
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  // Refonte 2027 : textes de la nouvelle landing si la clé vaut « nouvelle » ou en aperçu admin (noindex).
+  if (await pageNouvelle("landing-tour", "fr")) {
+    const { metaTour2027 } = await import("./_v2027/meta-2027");
+    return avecApercu("landing-tour", metaTour2027(metadataActuelle));
+  }
+  return metadataActuelle;
+}
 
 const CONTENEUR = "mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8";
 /** Titres de section : Fraunces, typographie fluide (30 px sur téléphone → 48 px à 1280). */
@@ -212,6 +222,12 @@ export default async function TourDeFranceIaPage() {
 
   // Le compteur est un composant serveur asynchrone : appelé ici, il rend son élément (ou rien).
   const compteur = await CompteurVilles();
+
+  // Refonte 2027 : nouveau corps derrière la clé « landing-tour » (éteinte = page actuelle, inchangée).
+  if (await pageNouvelle("landing-tour", "fr")) {
+    const { CorpsTour2027 } = await import("./_v2027/Corps");
+    return <CorpsTour2027 compteur={compteur} />;
+  }
 
   // « < » échappé : un texte ne peut pas fermer la balise `script`.
   const jsonLd = JSON.stringify(jsonLdDuTour()).replace(/</g, "\\u003c");

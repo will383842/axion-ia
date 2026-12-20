@@ -4,7 +4,20 @@
  * Toutes les règles sont sous `.p27` : aucune fuite vers l'ancien site. Aucun hex, aucun rgba : jetons de globals.css.
  * Rayons : maquettes validées (même exemption que nav-2027.css).
  */
+/*
+ * Manrope en variable, graisses 200 à 800 : le site ne déclare que 400 et 600 (layout.tsx), donc les titres en 800 des
+ * maquettes s'affichaient en 600 sur toutes les pages v2027 qui n'avaient pas leur propre déclaration (comparaison
+ * 20/12 à 1 440 et 390 px). Même fichier que le site (24 Ko), nom de famille propre aux pages v2027.
+ */
+@font-face {
+  font-family: "Manrope 2027";
+  src: url("/refonte/polices/manrope-latin-var.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
 .p27 {
+  --font-sans: "Manrope 2027", "Manrope Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   --fs-body: 1.125rem;
   --fs-small: 1rem;
   --fs-h1: clamp(2.25rem, 1rem + 5vw, 5rem);
@@ -135,6 +148,20 @@
   font-size: 1.125rem;
   font-weight: 600;
   text-decoration: none;
+}
+.p27 .p27-btn:not(.btn-p) {
+  font-weight: 800;
+  gap: 10px;
+}
+/* Flèche de la maquette après le libellé (masque : suit la couleur du texte). Pas sur `btn-p` : ces pages posent la leur. */
+.p27 .p27-btn:not(.btn-p)::after {
+  content: "";
+  flex: none;
+  width: 20px;
+  height: 20px;
+  background: currentcolor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 .p27 .p27-btn:hover {
   background: var(--color-terracotta-deep);
@@ -297,4 +324,23 @@
   .p27 .p27-nuit-act a:not(.p27-btn) {
     order: 4;
   }
+}
+
+/*
+ * Le bleu n'est jamais une couleur de marque (charte § 0). Les composants partagés avec l'ancien site (formulaire de
+ * contact, liens de glossaire) portent encore les jetons `primary` (bleu) : sur une page v2027 ils prennent la brique.
+ * Relevé 20/12 : bouton « Envoyer ma demande » (contact, audit/demande, kit média), pastille du formulaire, liens du glossaire.
+ */
+.p27 .bg-primary {
+  background-color: var(--color-terracotta);
+  color: var(--color-paper);
+}
+.p27 .hover\:bg-primary-hover:hover {
+  background-color: var(--color-terracotta-deep);
+}
+.p27 .text-primary {
+  color: var(--color-terracotta-deep);
+}
+.p27 .focus-visible\:ring-primary:focus-visible {
+  --tw-ring-color: var(--color-terracotta);
 }
