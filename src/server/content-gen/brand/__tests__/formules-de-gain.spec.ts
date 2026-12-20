@@ -31,4 +31,22 @@ describe("formules de gain", () => {
     );
     expect(listes.size).toBeGreaterThanOrEqual(10);
   });
+
+  it("la formule « chiffre d'affaires qui progresse » existe et peut sortir", () => {
+    const f = "un chiffre d'affaires qui progresse avec la même équipe";
+    expect(FORMULES_DE_GAIN).toContain(f);
+    expect(new Set(formulesDuJour("x", FORMULES_DE_GAIN.length)).has(f)).toBe(true);
+  });
+
+  it("toutes les formules sont atteignables, quelle que soit la graine", () => {
+    const vues = new Set<string>();
+    for (let i = 0; i < 400; i++) for (const f of formulesDuJour(`graine ${i}`, 1)) vues.add(f);
+    expect(vues.size).toBe(FORMULES_DE_GAIN.length);
+  });
+
+  it("même graine = même choix", () => {
+    for (let i = 0; i < 30; i++) {
+      expect(formulesDuJour(`jour ${i}`, 5)).toEqual(formulesDuJour(`jour ${i}`, 5));
+    }
+  });
 });
