@@ -233,7 +233,6 @@ export const blogFromTitleGenerator: Generator = {
       ) + getIntentPromptAddendum(input.targetSearchIntent);
     const modeleTitre = estModeleTitre(input.modeleTitre) ? input.modeleTitre : null;
     const formePlan = modeleTitre ? consigneFormePlan(modeleTitre) : "";
-    const formeCorps = modeleTitre ? consigneFormeCorps(modeleTitre) : "";
     const planUserPrompt = `Prépare le PLAN d'un article de blog Axion-IA.
 ${
   reecritureAvecConsigne
@@ -389,8 +388,11 @@ ${sectionConsignePlan(input)}${sectionChiffresVerifies()}${equipeEditorialeActiv
           input.templateOverride?.maxTokens,
         ),
         temperature: input.templateOverride?.temperature ?? (iteration === 0 ? 0.7 : 0.5),
-        buildUserPrompt: ({ chunkText, isFirst, isLast }) =>
-          `Rédige le CORPS HTML (sections de l'article) pour le titre : "${safeTitle}" (intent ${safeIntent}, audience ${safeAudienceSize}).
+        buildUserPrompt: ({ chunkText, isFirst, isLast }) => {
+          const formeCorps = modeleTitre
+            ? consigneFormeCorps(modeleTitre, { isFirst, isLast })
+            : "";
+          return `Rédige le CORPS HTML (sections de l'article) pour le titre : "${safeTitle}" (intent ${safeIntent}, audience ${safeAudienceSize}).
 ${isFirst ? "Ce sont les PREMIÈRES sections de l'article." : "Suite de l'article (ne répète pas l'introduction)."}${isLast ? " Ce sont les DERNIÈRES sections." : ""}
 
 ## Sections à développer MAINTENANT (une <h2> par entrée, dans l'ordre, 130-190 mots chacune)
@@ -402,7 +404,8 @@ ${externalLinksCtx.markdownSection}${feedbackSection}
 ${glossaryContext ? `\n${glossaryContext}` : ""}${consigneRedactionEquipe({ plan: { sections: plan.outline ?? [] }, dossier: input.dossierPreuves })}
 ${consigneContenuUtile("corps")}
 ${formeCorps}## Output attendu (JSON)
-{ bodyHtml }  (UNIQUEMENT les <h2> de CES sections, rien d'autre)`,
+{ bodyHtml }  (UNIQUEMENT les <h2> de CES sections, rien d'autre)`;
+        },
       });
 
       accumulatedCostUsd += expandResult.costUsd;

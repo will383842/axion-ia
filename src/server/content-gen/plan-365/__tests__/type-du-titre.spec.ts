@@ -59,3 +59,17 @@ describe("consignes de forme", () => {
     expect(consigneFormeCorps("guide")).toContain("<ol");
   });
 });
+
+describe("consigneFormeCorps par tranche", () => {
+  it("un seul appel = consigne complète ; sans tranche idem", () => {
+    expect(consigneFormeCorps("comparatif", { isFirst: true, isLast: true })).toBe(
+      consigneFormeCorps("comparatif"),
+    );
+  });
+  it("tranche sans l'élément principal : version courte", () => {
+    expect(consigneFormeCorps("comparatif", { isFirst: true, isLast: false })).not.toContain(
+      "<table",
+    );
+    expect(consigneFormeCorps("guide", { isFirst: false, isLast: true })).not.toContain("<ol");
+  });
+});

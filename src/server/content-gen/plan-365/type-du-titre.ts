@@ -83,6 +83,32 @@ export function consigneFormePlan(m: ModeleTitre): string {
   return consigne(m, "plan");
 }
 
-export function consigneFormeCorps(m: ModeleTitre): string {
-  return consigne(m, "corps");
+/** Position de la tranche d'expansion (corps écrit en plusieurs appels). */
+export interface TrancheCorps {
+  isFirst: boolean;
+  isLast: boolean;
+}
+
+/** Modèles dont la forme porte un élément principal UNIQUE : tranche qui l'écrit (guide : début ; comparatif : fin, après les options). */
+const ELEMENT_UNIQUE: Readonly<Partial<Record<ModeleTitre, keyof TrancheCorps>>> = {
+  guide: "isFirst",
+  comparatif: "isLast",
+};
+/** Modèles dont la forme est une règle d'ouverture : seule la première tranche la porte. */
+const OUVERTURE_SEULE: ReadonlySet<ModeleTitre> = new Set(["definition", "selection", "actualite"]);
+
+const SUITE =
+  "Garde la forme de l'article ; ne répète ni l'ouverture ni le tableau/la liste principale déjà écrits.";
+
+/**
+ * Consigne de forme du corps. Sans `tranche` ou en un seul appel (première ET dernière) : complète.
+ * Corps en plusieurs tranches : l'ouverture seulement en tranche 1, l'élément principal unique
+ * (<table> du comparatif, <ol> du guide) dans une seule tranche, version courte ailleurs.
+ */
+export function consigneFormeCorps(m: ModeleTitre, tranche?: TrancheCorps): string {
+  if (!tranche || (tranche.isFirst && tranche.isLast)) return consigne(m, "corps");
+  const cle = ELEMENT_UNIQUE[m];
+  const porteComplet = cle ? tranche[cle] : OUVERTURE_SEULE.has(m) ? tranche.isFirst : true;
+  if (porteComplet) return consigne(m, "corps");
+  return `## Forme imposée par le type du titre (${m})\n${SUITE} ${RAPPEL}\n\n`;
 }

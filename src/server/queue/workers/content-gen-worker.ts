@@ -1632,12 +1632,13 @@ async function processJobInterne(
       }
       return avecVersions(await generateArticleInitial(feedbackRenvoi));
     };
+    const modeleTitre = modeleDuPayload(inputPayload);
     const generateArticleInitial = async (feedbackRenvoi?: string) => {
       return generator.generate({
         jobId: contentGenJobId,
         contentType,
         targetSearchIntent,
-        ...(modeleDuPayload(inputPayload) ? { modeleTitre: modeleDuPayload(inputPayload)! } : {}),
+        ...(modeleTitre ? { modeleTitre } : {}),
         ...(dossierPreuves ? { dossierPreuves } : {}),
         ...(templateOverride ? { templateOverride } : {}),
         ...(dbJob.anchorVilleSlug ? { anchorVilleSlug: dbJob.anchorVilleSlug } : {}),
