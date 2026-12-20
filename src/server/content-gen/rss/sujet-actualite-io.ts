@@ -164,7 +164,14 @@ export async function chargerCorpusActus(
         },
         ...(options.exclureJobId ? { id: { not: options.exclureJobId } } : {}),
         // Un doublon écarté n'est pas un article : il ne doit pas compter dans la saturation (R4).
-        NOT: { status: "cancelled", errorMessage: { startsWith: "Doublon de sujet" } },
+        // Forme volontairement en OR : `NOT: { status: "cancelled", errorMessage: { startsWith } }`
+        // écarte aussi, par la logique NULL de SQL, les jobs annulés dont errorMessage est NULL
+        // (annulés à la main), qui sortiraient du corpus et laisseraient recréer leur sujet.
+        OR: [
+          { status: { not: "cancelled" } },
+          { errorMessage: null },
+          { NOT: { errorMessage: { startsWith: "Doublon de sujet" } } },
+        ],
       },
       select: { id: true, status: true, inputPayload: true, outputJsonRaw: true },
       orderBy: { createdAt: "desc" },

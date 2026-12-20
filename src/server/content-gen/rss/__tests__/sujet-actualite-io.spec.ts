@@ -112,10 +112,15 @@ describe("chargerCorpusActus", () => {
   it("exclut de la requête les jobs annulés pour « Doublon de sujet »", async () => {
     findManyMock.mockResolvedValue([]);
     await chargerCorpusActus(new Date(0));
-    expect(findManyMock.mock.calls[0]?.[0].where.NOT).toEqual({
-      status: "cancelled",
-      errorMessage: { startsWith: "Doublon de sujet" },
-    });
+    const where = findManyMock.mock.calls[0]?.[0].where;
+    expect(where.NOT).toBeUndefined();
+    // Forme en OR : un job annulé SANS message (annulé à la main) reste dans le corpus, car
+    // `NOT (status = cancelled AND errorMessage LIKE …)` l'écarterait par la logique NULL de SQL.
+    expect(where.OR).toEqual([
+      { status: { not: "cancelled" } },
+      { errorMessage: null },
+      { NOT: { errorMessage: { startsWith: "Doublon de sujet" } } },
+    ]);
   });
 
   it("saturation : A publié + B annulé comme doublon → un 3e article distinct est ACCEPTÉ", async () => {

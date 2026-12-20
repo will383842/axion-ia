@@ -450,7 +450,7 @@ async function passage(): Promise<void> {
   }
 
   // 3. Tri par UTILITÉ décroissante, puis fraîcheur (la plus récente d'abord). Le budget étant
-  // de 1 à 2 par semaine, on retient les news les plus utiles à un dirigeant, pas les plus
+  // de jusqu'à 5 par semaine, on retient les news les plus utiles à un dirigeant, pas les plus
   // récentes. Items sans date → après les datés de même score.
   fresh.sort(comparerParUtilite);
 
