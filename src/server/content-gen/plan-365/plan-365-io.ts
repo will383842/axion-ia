@@ -17,6 +17,7 @@ import {
   debutMoisParisPlan365,
   FILE_RELECTURE_FENETRE_JOURS,
   PREFIXE_CLE_PLAN_365,
+  plan365Allume,
   SUJETS_PLAN_PAR_JOUR,
   type PortsPlan365,
   type RefusPreControle,
@@ -27,7 +28,22 @@ import {
   type BudgetCout,
   type JobPlanVue,
 } from "./reprise";
-import { lireArticlesPublies, lireContenusEnFile } from "./controle-doublon-io";
+import { readContentGenConfigDirect } from "../config-store";
+import {
+  CLE_PLAN_2027_REGLAGES,
+  lireReglagesPlan2027,
+  type ReglagesPlan2027,
+} from "./reglages-console";
+import {
+  capaciteVoieApiPlan365,
+  compterReportesVoieApiPlan365,
+  noterJobReprisPlan365,
+  placesPrisesHorsPlanAujourdhui,
+} from "./capacite-voie-api-io";
+import { enregistrerDerniereIssuePlan365 } from "./derniere-issue-io";
+import { lireArticlesPublies, lireAutresPages, lireContenusEnFile } from "./controle-doublon-io";
+import { enrichirPagesCitees } from "./pages-citees-io";
+import { suffixePage } from "../quality/garde-doublon-sujet";
 import type { SujetPlan365 } from "./types";
 
 export async function prendreVerrouJourPlan365(
@@ -148,6 +164,29 @@ function estContrainteUnique(e: unknown): boolean {
   return typeof e === "object" && e !== null && (e as { code?: unknown }).code === "P2002";
 }
 
+/** Réglages de la console : lecture directe, l'erreur remonte (le tick reste alors éteint). */
+export async function lireReglagesPlan2027Io(): Promise<ReglagesPlan2027> {
+  return lireReglagesPlan2027(
+    await readContentGenConfigDirect<unknown>(CLE_PLAN_2027_REGLAGES, null),
+  );
+}
+
+/**
+ * Le plan est-il allumé pour publier seul ? Variable d'environnement ET interrupteur de la
+ * console. Lecture en échec = NON (échec fermé).
+ */
+export async function planAllumePourPublicationIo(
+  env: Readonly<Record<string, string | undefined>> = process.env,
+  lire: () => Promise<ReglagesPlan2027> = lireReglagesPlan2027Io,
+): Promise<boolean> {
+  if (!plan365Allume(env)) return false;
+  try {
+    return (await lire()).allume === true;
+  } catch {
+    return false;
+  }
+}
+
 export function creerPortsPlan365(queue: Queue | null): PortsPlan365 {
   return {
     env: process.env,
@@ -194,13 +233,15 @@ export function creerPortsPlan365(queue: Queue | null): PortsPlan365 {
           retryCount: true,
         },
       });
-      return lignes.map((l): JobPlanVue => ({
-        id: l.id,
-        idSujet: l.idempotencyKey.slice(PREFIXE_CLE_PLAN_365.length),
-        status: l.status,
-        errorMessage: l.errorMessage,
-        retryCount: l.retryCount,
-      }));
+      return enrichirPagesCitees(
+        lignes.map((l): JobPlanVue => ({
+          id: l.id,
+          idSujet: l.idempotencyKey.slice(PREFIXE_CLE_PLAN_365.length),
+          status: l.status,
+          errorMessage: l.errorMessage,
+          retryCount: l.retryCount,
+        })),
+      );
     },
     reprendreJob: async (job: JobPlanVue) => {
       if (!queue) throw new Error("plan365 : file content-gen indisponible (Redis)");
@@ -212,13 +253,16 @@ export function creerPortsPlan365(queue: Queue | null): PortsPlan365 {
           targetSearchIntent: true,
           inputPayload: true,
           retryCount: true,
+          status: true,
         },
       });
       if (!ligne) return false;
-      return requeueContentGenJob(queue, {
+      const repris = await requeueContentGenJob(queue, {
         ...ligne,
         targetSearchIntent: String(ligne.targetSearchIntent),
       });
+      if (repris) await noterJobReprisPlan365(ligne.id);
+      return repris;
     },
     remisEnJeu: async () => {
       const l = await prisma.contentGenConfig.findUnique({
@@ -228,6 +272,10 @@ export function creerPortsPlan365(queue: Queue | null): PortsPlan365 {
       return lireIdsConfig(l?.value);
     },
     budget: () => lireBudgetPlan365(),
+    capaciteVoieApi: () => capaciteVoieApiPlan365(),
+    compterReportesVoieApi: compterReportesVoieApiPlan365,
+    placesPrisesHorsPlanAujourdhui: (debutJour) => placesPrisesHorsPlanAujourdhui(debutJour),
+    enregistrerIssue: enregistrerDerniereIssuePlan365,
     derniereSignatureAlerte: async () => {
       const l = await prisma.contentGenConfig.findUnique({
         where: { key: CLE_ALERTE_PLAN_365 },
@@ -244,10 +292,13 @@ export function creerPortsPlan365(queue: Queue | null): PortsPlan365 {
         update: { value: { signature }, updatedBy: "plan-365" },
       });
     },
+    reglagesConsole: lireReglagesPlan2027Io,
     articlesPublies: lireArticlesPublies,
+    autresPages: lireAutresPages,
     contenusEnFile: () => lireContenusEnFile({}),
     ecarter: async (s: SujetPlan365, refus: RefusPreControle) => {
       const c = chargeUtilePlan365(s);
+      const repere = "page" in refus && refus.page ? suffixePage(refus.page) : "";
       try {
         await prisma.contentGenJob.create({
           data: {
@@ -261,7 +312,8 @@ export function creerPortsPlan365(queue: Queue | null): PortsPlan365 {
             targetAudienceSize: c.targetAudienceSize,
             primaryProvider: "openai",
             fallbackProvider: "anthropic",
-            errorMessage: `plan365_${refus.code}: ${refus.detail}`.slice(0, 500),
+            errorMessage:
+              `plan365_${refus.code}: ${refus.detail}`.slice(0, 500 - repere.length) + repere,
             createdBy: "plan-365",
           },
         });

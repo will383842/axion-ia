@@ -1,9 +1,10 @@
 /**
- * Les deux boutons de la carte « demande gardée » (lot L6) : « Je l'ai eu » et « Pas de réponse, j'ai laissé un
- * message ». Même garde que `actions.ts` : limite de débit par IP hachée, dossier relu PAR SON LIEN et statut « signé »,
- * demande relue sur CET apporteur. L'écriture passe par `changerEtatGarde` (dépôt de la garde) : transitions fermées,
- * verrou optimiste. Le refus après l'heure limite est fait ICI, côté serveur, même si le passage n'a pas encore eu lieu.
- * Le clic est définitif (l'annulation de 10 s, si elle existe, est côté écran seulement).
+ * Les deux formulaires de la page des demandes (offre de priorité, décision du 17/12/2026) :
+ *  · « Je prends cette demande » : l'acceptation vaut déclaration et crée la réservation provisoire, par
+ *    `enregistrerClicGarde` (jamais par `changerEtatGarde`). Le refus après l'heure limite est fait côté serveur ;
+ *  · la case « Recevoir un rappel une heure avant la fin d'une offre », non cochée par défaut (`choisirRappelGarde`).
+ * Même garde que `actions.ts` : limite de débit par IP hachée, dossier relu PAR SON LIEN et statut « signé ».
+ * Le clic est définitif.
  *
  * ⚠️ Module `"use server"` : il n'exporte QUE des fonctions asynchrones.
  */
@@ -11,24 +12,23 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
+import { refusActeEnEmprunt } from "@/features/apporteurs-reseau/emprunt/garde-acte";
 import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature";
 import { getClientIp } from "@/lib/client-ip";
-import { finSecondEssai } from "@/lib/equipe/garde-demande";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit, type RateLimitConfig } from "@/lib/rate-limit";
 import { hashIp } from "@/lib/security/ip-hash";
-import {
-  changerEtatGarde,
-  lireGarde,
-  REGIME_GARDE,
-} from "@/server/equipe/demandes/garde-repository";
+import { enregistrerClicGarde } from "@/server/equipe/demandes/garde-clic";
+import { ISSUE_ACCEPTEE } from "@/server/equipe/demandes/garde-repository";
+import { choisirRappelGarde } from "@/server/equipe/demandes/rappel-garde";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 
 import { TEXTES_GARDE as T } from "./textes-garde";
 
-type ResultatGarde = { ok: true } | { ok: false; message: string };
+type ResultatGarde = { ok: true } | { ok: false; message: string; code: string };
 
 const LIMITE = {
   limit: 30,
@@ -36,7 +36,10 @@ const LIMITE = {
   surPanne: "laisser-passer",
 } as const satisfies RateLimitConfig;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const refus = (message: string): ResultatGarde => ({ ok: false, message });
+// `code` vide = refus NEUTRE (lien qui n'ouvre rien, demande qui n'est pas la sienne) : aucun retour d'information,
+// jamais un identifiant étranger repris dans une adresse. Un code connu = refus du moteur, affiché dans la carte.
+const refus = (message: string, code = ""): ResultatGarde => ({ ok: false, message, code });
+const PAGE = "/apporteur/dossier/[id]/[jeton]/demandes";
 
 async function debitAutorise(): Promise<boolean> {
   let ip: string | null = null;
@@ -53,17 +56,45 @@ const texte = (fd: FormData, nom: string, max: number): string => {
   return typeof v === "string" ? v.trim().slice(0, max) : "";
 };
 
-async function cliquerGardeAction(fd: FormData): Promise<ResultatGarde> {
+/** Dossier relu par son lien, signé, non restreint. `null` sinon. */
+async function dossierSigne(fd: FormData) {
+  if (!(await debitAutorise())) return null;
+  const dossier = await lireDossierParLien(texte(fd, "id", 100), texte(fd, "jeton", 100));
+  if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") return null;
+  return dossier;
+}
+
+/** Même chose, fonction allumée en plus (case de rappel : plus aucun rappel ne part interrupteur éteint). */
+async function dossierAutorise(fd: FormData) {
+  const dossier = await dossierSigne(fd);
+  if (!dossier) return null;
+  if (!(await interrupteurEquipeActif(CLES_EQUIPE.gardeDemandes))) return null;
+  return dossier;
+}
+
+const CODE_PAR_RAISON: Record<string, string> = {
+  apres_heure: "heure",
+  non_reservable: "non_reservable",
+  indisponible: "indisponible",
+  refus: "refus",
+};
+const SEGMENT = /^[A-Za-z0-9_-]{1,100}$/;
+
+async function prendreDemandeAction(fd: FormData): Promise<ResultatGarde> {
   try {
-    if (!(await debitAutorise())) return refus(T.refus);
-    const dossier = await lireDossierParLien(texte(fd, "id", 100), texte(fd, "jeton", 100));
-    if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe")
-      return refus(T.refus);
-    if (!(await interrupteurEquipeActif(CLES_EQUIPE.gardeDemandes))) return refus(T.nonDisponible);
+    // Pas d'interrupteur ici (décision A) : une offre DÉJÀ posée reste prenable jusqu'à son heure limite, même
+    // interrupteur éteint. `enregistrerClicGarde` n'accepte qu'une offre posée et encore ouverte.
+    const dossier = await dossierSigne(fd);
+    if (!dossier) return refus(T.refus);
     const demandeId = texte(fd, "demandeId", 40);
-    const choix = texte(fd, "choix", 20);
-    if (!UUID.test(demandeId) || (choix !== "joint" && choix !== "message_laisse"))
-      return refus(T.refus);
+    if (!UUID.test(demandeId)) return refus(T.refus);
+    // « Agir comme lui » : l'acceptation vaut déclaration de l'apporteur, l'administrateur ne la fait pas à sa place.
+    const interdit = await refusActeEnEmprunt(
+      dossier.id,
+      texte(fd, "jeton", 100),
+      "acceptation_offre",
+    );
+    if (interdit) return refus(interdit, "emprunt");
 
     const propre = await prisma.teamMemberDemande.findFirst({
       where: { id: demandeId, apporteurId: dossier.id },
@@ -71,27 +102,27 @@ async function cliquerGardeAction(fd: FormData): Promise<ResultatGarde> {
     });
     if (!propre) return refus(T.refus);
 
-    const maintenant = new Date();
-    const g = await lireGarde(demandeId);
-    if (!g || g.regime !== REGIME_GARDE || g.etat !== "GARDEE") return refus(T.refus);
-    if (!g.gardeJusquAt || maintenant.getTime() >= g.gardeJusquAt.getTime()) {
-      return refus(T.heurePasseeRefus);
-    }
+    const r = await enregistrerClicGarde({
+      demandeId,
+      apporteurId: dossier.id,
+      issue: ISSUE_ACCEPTEE,
+    });
+    revalidatePath(PAGE, "page");
+    return r.ok ? { ok: true } : refus(r.message, CODE_PAR_RAISON[r.raison] ?? "refus");
+  } catch {
+    return refus(T.refus);
+  }
+}
 
-    const r =
-      choix === "joint"
-        ? await changerEtatGarde(demandeId, "RESERVEE", {
-            rappelPersonneAt: maintenant,
-            rappelPersonneIssue: "joint",
-          })
-        : await changerEtatGarde(demandeId, "RESERVEE_MESSAGE", {
-            rappelPersonneAt: maintenant,
-            rappelPersonneIssue: "message_laisse",
-            secondEssaiAvantAt: finSecondEssai(maintenant, null),
-          });
-    if (!r.ok) return refus(T.refus);
-    revalidatePath("/apporteur/dossier/[id]/[jeton]/demandes", "page");
-    return { ok: true };
+async function rappelAction(fd: FormData): Promise<ResultatGarde> {
+  try {
+    const dossier = await dossierAutorise(fd);
+    if (!dossier) return refus(T.refus);
+    // Case non cochée = le navigateur n'envoie rien : décocher supprime le choix.
+    const actif = fd.get("rappel") === "1";
+    const ok = await choisirRappelGarde(dossier.id, actif);
+    revalidatePath(PAGE, "page");
+    return ok ? { ok: true } : refus(T.refus);
   } catch {
     return refus(T.refus);
   }
@@ -99,5 +130,19 @@ async function cliquerGardeAction(fd: FormData): Promise<ResultatGarde> {
 
 /** Pour le formulaire de la carte : même action, sans valeur rendue (la page se recharge). */
 export async function formulaireGarde(fd: FormData): Promise<void> {
-  await cliquerGardeAction(fd);
+  const r = await prendreDemandeAction(fd);
+  if (r.ok || !r.code) return;
+  // Le refus s'affiche en une phrase dans la carte : retour à la page avec le CODE du refus (jamais un texte libre).
+  const id = texte(fd, "id", 100);
+  const jeton = texte(fd, "jeton", 100);
+  const demandeId = texte(fd, "demandeId", 40);
+  if (!SEGMENT.test(id) || !SEGMENT.test(jeton) || !UUID.test(demandeId)) return;
+  redirect(
+    `/apporteur/dossier/${id}/${jeton}/demandes?refus=${encodeURIComponent(r.code)}&demande=${demandeId}#demande-${demandeId}`,
+  );
+}
+
+/** Pour la case de rappel de la page des demandes. */
+export async function formulaireRappelGarde(fd: FormData): Promise<void> {
+  await rappelAction(fd);
 }

@@ -6,15 +6,15 @@
       "mesure_ko": 132.7,
       "plafond_ko": 137.7
     },
-    "/apporteur/dossier/[id]/[jeton]/absences": {
-      "mesure_ko": 132.7,
-      "plafond_ko": 137.7
-    },
     "/apporteur/dossier/[id]/[jeton]/aide": {
       "mesure_ko": 132.7,
       "plafond_ko": 137.7
     },
     "/apporteur/dossier/[id]/[jeton]/avenant": {
+      "mesure_ko": 132.7,
+      "plafond_ko": 137.7
+    },
+    "/apporteur/dossier/[id]/[jeton]/avenant-appel": {
       "mesure_ko": 132.7,
       "plafond_ko": 137.7
     },
@@ -73,6 +73,10 @@
     "/apporteur/dossier/[id]/[jeton]/ma-page/retirer": {
       "mesure_ko": 132.7,
       "plafond_ko": 137.7
+    },
+    "/apporteur/dossier/[id]/[jeton]/ma-page/sur-le-site": {
+      "mesure_ko": 135.1,
+      "plafond_ko": 140.1
     },
     "/apporteur/dossier/[id]/[jeton]/mes-commissions": {
       "mesure_ko": 132.7,

@@ -395,7 +395,7 @@ describe("dérogation humaine : seuls les critères JAMAIS ÉCRITS sont toléré
   it("le worker transmet reviewedBy au point final", () => {
     const s = readFileSync("src/server/queue/workers/content-publish-worker.ts", "utf8");
     expect(s).toMatch(
-      /appliquerPointFinalPorte\(\s*cgJob\.id,\s*cgJob\.contentType,\s*output,\s*review\.reviewedBy,?\s*\)/,
+      /appliquerPointFinalPorte\(\s*cgJob\.id,\s*cgJob\.contentType,\s*sortiePorte,\s*review\.reviewedBy,?\s*\)/,
     );
   });
 });

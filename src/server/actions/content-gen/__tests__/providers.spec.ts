@@ -226,6 +226,18 @@ describe("updateProvider — P0-1 rate-limit + SOC2 audit log", () => {
     expect(auditLogCreateMock).not.toHaveBeenCalled();
   });
 
+  it("plafond à 0 : refus RENVOYÉ en français (Next masque une erreur levée), rien n'est écrit", async () => {
+    const r = await updateProvider({
+      id: "prov-1",
+      enabled: true,
+      model: "claude-opus-4-1",
+      monthlyCapUsd: 0,
+    });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.message).toMatch(/plafond/i);
+    expect(providerUpdateMock).not.toHaveBeenCalled();
+  });
+
   it("rejette model trop court (Zod runtime validation Sprint Final P1-3)", async () => {
     // Sprint Final P1-3 — Zod runtime validation rejette les inputs trop courts AVANT
     // les checks métier. L'erreur Zod sérialisée contient `model` + `too_small`.

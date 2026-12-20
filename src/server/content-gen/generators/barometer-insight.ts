@@ -43,9 +43,11 @@ import {
 import { expandOutlineChunked } from "../shared/expand-outline-chunked";
 import { escapeLlmInput } from "../shared/prompt-input-escape";
 import { logStep } from "../shared/generation-log";
+import { consigneDePasse, sectionConsignePlan } from "./consigne-passe";
 import type { Generator, GeneratorBaseInput, GeneratorOutput } from "./types";
 import { injectBrandVoice } from "../brand/brand-voice";
 import { consigneAngle } from "../brand/positionnement";
+import { blocContenuUtileGuide, blocFichesGuide, blocGlossaireGuide } from "./branchement-guide";
 import { sectionChiffresVerifies } from "../kb/chiffres-verifies";
 import { pickInternalExpert, buildExpertQuote } from "../brand/expert-bank";
 import { injectInternalLinks } from "../links/internal-link-catalog";
@@ -217,6 +219,9 @@ export const barometerInsightGenerator: Generator = {
     let lastCitations: ReadonlyArray<{ url: string; title: string; publishedAt?: string }> = [];
     let lastPromptHash = ""; // P0-3 AI Act art. 50
 
+    // F147 — glossaire (guide allumé seulement ; éteint : chaîne vide, prompt inchangé).
+    const glossaireGuide = blocGlossaireGuide([safeTopic]);
+
     // ── APPEL 1 — PLAN (une seule fois) ──────────────────────────────────────
     const planSystem = SYSTEM_PROMPT_PLAN + getIntentPromptAddendum(input.targetSearchIntent);
     const planUserPrompt = `Prépare le PLAN d'un article d'analyse Axion-IA commentant l'Observatoire de l'IA 2026 — angle : "${safeTopic}".
@@ -226,8 +231,8 @@ ${externalLinksCtx.markdownSection}
 ## Angle d'entrée
 ${consigneAngle(input.jobId)}
 ## Avis d'expert
-"expertTake" = le point de vue d'Axion-IA (voix collective de l'entreprise, jamais celle d'une personne nommée, ni « je » d'un témoin) : perspective concise et utile sur le sujet, sans chiffre inventé.
-${sectionChiffresVerifies()}## Output attendu (JSON)
+"expertTake" = le point de vue d'Axion-IA (voix collective de l'entreprise, jamais celle d'une personne nommée, ni « je » d'un témoin) : perspective concise et utile sur le sujet, sans chiffre inventé.${blocFichesGuide(input)}${blocContenuUtileGuide("plan")}${glossaireGuide}
+${sectionConsignePlan(input)}${sectionChiffresVerifies()}## Output attendu (JSON)
 { title, metaTitle, metaDescription, slug, directAnswer, faq:[{q,a}×8], tags, keyTakeaway, expertTake, outline:[{h2,brief}×8] }`;
 
     let plan: PlanParsed | null = null;
@@ -313,19 +318,20 @@ ${sectionChiffresVerifies()}## Output attendu (JSON)
     // ── APPEL 2 — EXPANSION (boucle qualité, max MAX_QUALITY_ITERATIONS) ──────
     let iteration = 0;
     let parsed: BarometerParsed | null = null;
-    let prevFeedback = input.improvementFeedback ?? "";
+    let prevFeedback = "";
     const expandSystem = SYSTEM_PROMPT_EXPAND + getIntentPromptAddendum(input.targetSearchIntent);
 
     while (iteration < MAX_QUALITY_ITERATIONS) {
-      const feedbackSection = prevFeedback
-        ? `\n\n## Retour qualité passe précédente\n${prevFeedback}\nCorrige impérativement ces points.`
+      const retourDePasse = consigneDePasse(input.improvementFeedback, prevFeedback);
+      const feedbackSection = retourDePasse
+        ? `\n\n## Retour qualité passe précédente\n${retourDePasse}\nCorrige impérativement ces points.`
         : "";
 
       // L'expansion développe l'outline en 2 tranches de 4 sections (chunkSize 4)
       // → chaque appel a moins à écrire → sections plus denses. Le bloc « DONNÉES
       // VÉRIFIÉES » est ré-injecté dans CHAQUE tranche → chiffres toujours sourcés.
       lastPromptHash = hashPrompt(
-        planSystem + expandSystem + outlineText + verifiedData + prevFeedback,
+        planSystem + expandSystem + outlineText + verifiedData + retourDePasse,
       );
       const expandResult = await expandOutlineChunked({
         jobId: input.jobId,
@@ -349,7 +355,7 @@ ${isFirst ? "Ce sont les PREMIÈRES sections de l'article." : "Suite de l'articl
 ${chunkText}
 
 ${verifiedData}
-${externalLinksCtx.markdownSection}${feedbackSection}
+${externalLinksCtx.markdownSection}${feedbackSection}${glossaireGuide}${blocContenuUtileGuide("corps")}
 ## Output attendu (JSON)
 { bodyHtml }  (UNIQUEMENT les <h2> de CES sections, rien d'autre — chiffres issus UNIQUEMENT du bloc « DONNÉES VÉRIFIÉES »)`,
       });

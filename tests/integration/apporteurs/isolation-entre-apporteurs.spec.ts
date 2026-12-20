@@ -122,6 +122,7 @@ vi.mock("@/lib/client-ip", () => ({
 vi.mock("@/lib/security/ip-hash", () => ({ hashIp: () => "hash-fixe" }));
 vi.mock("next/cache", () => ({ revalidatePath: () => undefined, revalidateTag: () => undefined }));
 vi.mock("next/navigation", () => ({
+  RedirectType: { push: "push", replace: "replace" },
   // Comme Next : l'erreur porte un `digest` (les actions la relancent telle quelle).
   redirect: (url: string) => {
     throw Object.assign(new Error(`NEXT_REDIRECT:${url}`), { digest: `NEXT_REDIRECT;${url}` });
@@ -184,6 +185,7 @@ import { PrismaClient } from "../../../prisma/generated/client";
 import { encryptPii } from "../../../src/lib/pii-crypto";
 import { hashEmailForLookup } from "../../../src/lib/security/email-hash";
 import { prisma as prismaApp } from "../../../src/lib/prisma";
+import { viderCacheInterrupteursEquipe } from "../../../src/server/equipe/interrupteurs";
 import { jetonDossier } from "../../../src/features/apporteurs-reseau/jeton";
 import { PIECES_POUR_SIGNER } from "../../../src/features/apporteurs-reseau/regles-dossier";
 import {
@@ -228,8 +230,9 @@ const INTERRUPTEURS = [
 const CLES_EQUIPE_ALLUMEES = [
   "equipe.ma_page_v2",
   "equipe.fenetre_rappel",
-  "equipe.indisponibilites",
   "equipe.acces_demandes_contact",
+  "equipe.accord_provisoire_signature",
+  "equipe.avenant_appel",
 ] as const;
 
 /** Instant figé des cas d'expiration : 70 jours après le dernier envoi (1er octobre 2026). */
@@ -321,6 +324,8 @@ function siretValide(siren: string, nic: string): string {
 }
 const SIREN_ESSAI = "123456782";
 const SIRET_ESSAI = siretValide(SIREN_ESSAI, "0001");
+// SIREN fictif valide et DIFFÉRENT de celui des entreprises présentées : un apporteur ne présente pas sa propre entreprise.
+const SIREN_APPORTEUR = "987654324";
 
 /**
  * Les champs d'une déclaration d'entreprise VALIDE, contrôlés par la règle réelle du produit
@@ -390,7 +395,7 @@ async function semer(court: string, o: OptionsSemis = {}): Promise<Apporteur> {
       ...(complet
         ? {
             telephone: encryptPii("0102030405")!,
-            siren: SIREN_ESSAI,
+            siren: SIREN_APPORTEUR,
             denomination: `${PREFIXE_SOCIETE}${court}-${randomUUID()}`,
             adresse: "1 rue de l'Essai, 75001 Paris",
             statutJuridique: "micro_entrepreneur",
@@ -544,7 +549,7 @@ async function semer(court: string, o: OptionsSemis = {}): Promise<Apporteur> {
     const avenantPage = await prisma.teamPageAvenant.create({
       data: {
         apporteurId: a.id,
-        version: "1",
+        version: "demandes-page-v1",
         texte: texteAvenantPage,
         texteSha256: sha256(texteAvenantPage),
         statut: "propose",
@@ -1212,12 +1217,6 @@ const PAGES: PageDef[] = [
     neutre: "404",
   },
   {
-    nom: "absences",
-    charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/absences/page") as never,
-    temoin: "rend",
-    neutre: "404",
-  },
-  {
     nom: "outils",
     charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/outils/page") as never,
     temoin: "rend",
@@ -1245,6 +1244,12 @@ const PAGES: PageDef[] = [
   {
     nom: "avenant",
     charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/avenant/page") as never,
+    temoin: "rend",
+    neutre: "404",
+  },
+  {
+    nom: "avenant-appel",
+    charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/avenant-appel/page") as never,
     temoin: "rend",
     neutre: "404",
   },
@@ -1328,6 +1333,12 @@ const PAGES: PageDef[] = [
       import("@/app/apporteur/dossier/[id]/[jeton]/ma-page/demandes-contact/page") as never,
     temoin: "rend",
     neutre: "404",
+  },
+  {
+    nom: "ma-page/sur-le-site",
+    charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/ma-page/sur-le-site/page") as never,
+    temoin: "rend",
+    neutre: "invalide",
   },
 ];
 
@@ -1502,12 +1513,19 @@ describe("isolation A/B : clic de garde, interrupteur « garde_demandes » ALLUM
         data: { key: CLE, value: { actif: true, depuis: "2026-01-01T00:00:00.000Z" } },
       });
     }
+    // Verdict n° 4 (point 3) : `interrupteurs.ts` garde l'état « éteint » en cache ; sans ce vidage, `gardeActive()` reste faux.
+    viderCacheInterrupteursEquipe();
     const dA = await demandesDe(A.id);
     const dB = await demandesDe(B.id);
     const limite = new Date(Date.now() + 3 * 3_600_000);
     await prisma.teamMemberDemande.updateMany({
       where: { id: { in: [dA.id, dB.id] } },
-      data: { regime: "garde_v3", gardeJusquAt: limite },
+      data: {
+        regime: "garde_v3",
+        gardeJusquAt: limite,
+        // Une vraie offre porte sa promesse client ; sans elle, la ligne est un doublon (clic refusé).
+        promesseClientAt: new Date(limite.getTime() + 3_600_000),
+      },
     });
     try {
       const { formulaireGarde } = await import(`${D}/demandes/garde-actions`);
@@ -1515,7 +1533,7 @@ describe("isolation A/B : clic de garde, interrupteur « garde_demandes » ALLUM
       const avantLigneB = await demandesDe(B.id);
 
       await formulaireGarde(
-        formulaire({ id: A.id, jeton: A.jeton, demandeId: dB.id, choix: "joint" }),
+        formulaire({ id: A.id, jeton: A.jeton, demandeId: dB.id, choix: "acceptee" }),
       );
       expect(await instantane(B.id)).toEqual(avantB);
       expect(await demandesDe(B.id)).toEqual(avantLigneB);
@@ -1523,16 +1541,53 @@ describe("isolation A/B : clic de garde, interrupteur « garde_demandes » ALLUM
 
       // Témoin : avec SA demande, le clic écrit (sinon la preuve ci-dessus serait creuse).
       await formulaireGarde(
-        formulaire({ id: A.id, jeton: A.jeton, demandeId: dA.id, choix: "joint" }),
+        formulaire({ id: A.id, jeton: A.jeton, demandeId: dA.id, choix: "acceptee" }),
       );
       expect((await demandesDe(A.id)).rappelPersonneAt).not.toBeNull();
     } finally {
       await prisma.teamMemberDemande.updateMany({
         where: { id: { in: [dA.id, dB.id] } },
-        data: { regime: dA.regime, gardeJusquAt: null, rappelPersonneAt: null },
+        data: {
+          regime: dA.regime,
+          gardeJusquAt: null,
+          promesseClientAt: null,
+          rappelPersonneAt: null,
+        },
       });
       if (poseIci) await prisma.siteSetting.delete({ where: { key: CLE } });
+      // Le cache de 30 s garderait « allumé » pour le test suivant.
+      viderCacheInterrupteursEquipe();
     }
+  });
+});
+
+describe("isolation A/B : lien valide de A + demandeId de B (rappel et essai)", () => {
+  const demandesDe = (apporteurId: string) =>
+    prisma.teamMemberDemande.findFirstOrThrow({ where: { apporteurId } });
+
+  it("« J'ai parlé » et « J'ai essayé » : refus neutre, rien ne bouge chez B ; témoin sur la demande de A", async () => {
+    const dA = await demandesDe(A.id);
+    const dB = await demandesDe(B.id);
+    const { indiquerEssaiPersonneAction, indiquerRappelPersonneAction } = await import(
+      `${D}/demandes/actions`
+    );
+    const avantB = await instantane(B.id);
+    const avantLigneB = await demandesDe(B.id);
+
+    for (const action of [indiquerRappelPersonneAction, indiquerEssaiPersonneAction]) {
+      const r = await action(formulaire({ id: A.id, jeton: A.jeton, demandeId: dB.id }));
+      expect(r.ok).toBe(false);
+      expect(await instantane(B.id)).toEqual(avantB);
+      expect(await demandesDe(B.id)).toEqual(avantLigneB);
+    }
+
+    // Témoin : avec SA demande, l'essai écrit (sinon la preuve ci-dessus serait creuse).
+    const avantA = await instantane(A.id);
+    const t = await indiquerEssaiPersonneAction(
+      formulaire({ id: A.id, jeton: A.jeton, demandeId: dA.id }),
+    );
+    expect(t).toEqual({ ok: true });
+    expect(await instantane(A.id)).not.toEqual(avantA);
   });
 });
 
@@ -1869,6 +1924,36 @@ const ACTIONS: Action[] = [
     attendu: (i) => expect(i).toBe('OK:{"ok":true}'),
     ecrit: true,
   },
+  // ── avenant-appel/actions.ts (table `team_page_avenants`, version option-appel-v1) ─────
+  {
+    nom: "accepterAvenantAppelAction",
+    famille: "signe",
+    appel: async (c) => {
+      const { accepterAvenantAppelAction } = await import(`${D}/avenant-appel/actions`);
+      return accepterAvenantAppelAction(
+        formulaire({ id: c.id, jeton: c.jeton, empreinteLue: "0".repeat(64) }),
+      );
+    },
+    // Le lien passe ; aucune proposition de l'avenant d'appel n'existe : refus PRÉCIS, rien n'est écrit.
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/avenant-appel?refus=rien_a_accepter",
+      ),
+    ecrit: false,
+  },
+  {
+    nom: "refuserAvenantAppelAction",
+    famille: "signe",
+    appel: async (c) => {
+      const { refuserAvenantAppelAction } = await import(`${D}/avenant-appel/actions`);
+      return refuserAvenantAppelAction(formulaire({ id: c.id, jeton: c.jeton }));
+    },
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/avenant-appel?refus=rien_a_accepter",
+      ),
+    ecrit: false,
+  },
   // ── avenant-page/actions.ts (table `team_page_avenants`) ───────────────────
   {
     nom: "accepterAvenantPageAction",
@@ -1931,6 +2016,31 @@ const ACTIONS: Action[] = [
     attendu: (i) => expect(i).toBe("undefined"),
     ecrit: true,
   },
+  // « J'ai essayé, pas de réponse » : n'écrit qu'un événement de journal (table enfant de la fiche, couverte par l'instantané).
+  {
+    nom: "indiquerEssaiPersonneAction",
+    famille: "signe",
+    appel: async (c, donnees) => {
+      const { indiquerEssaiPersonneAction } = await import(`${D}/demandes/actions`);
+      return indiquerEssaiPersonneAction(
+        formulaire({ id: c.id, jeton: c.jeton, demandeId: donnees.demandeId! }),
+      );
+    },
+    attendu: (i) => expect(i).toBe('OK:{"ok":true}'),
+    ecrit: true,
+  },
+  {
+    nom: "formulaireEssaiPersonne",
+    famille: "signe-propre",
+    appel: async (c, donnees) => {
+      const { formulaireEssaiPersonne } = await import(`${D}/demandes/actions`);
+      return formulaireEssaiPersonne(
+        formulaire({ id: c.id, jeton: c.jeton, demandeId: donnees.demandeId! }),
+      );
+    },
+    attendu: (i) => expect(i).toBe("undefined"),
+    ecrit: true,
+  },
   // Régime garde (lot L3) : interrupteur éteint dans ce test, donc refus neutre et aucune écriture.
   {
     nom: "indiquerClicGardeAction",
@@ -1938,7 +2048,7 @@ const ACTIONS: Action[] = [
     appel: async (c, donnees) => {
       const { indiquerClicGardeAction } = await import(`${D}/demandes/actions`);
       return indiquerClicGardeAction(
-        formulaire({ id: c.id, jeton: c.jeton, demandeId: donnees.demandeId!, issue: "joint" }),
+        formulaire({ id: c.id, jeton: c.jeton, demandeId: donnees.demandeId!, issue: "acceptee" }),
       );
     },
     attendu: (i) =>
@@ -1951,13 +2061,13 @@ const ACTIONS: Action[] = [
     appel: async (c, donnees) => {
       const { formulaireClicGarde } = await import(`${D}/demandes/actions`);
       return formulaireClicGarde(
-        formulaire({ id: c.id, jeton: c.jeton, demandeId: donnees.demandeId!, issue: "joint" }),
+        formulaire({ id: c.id, jeton: c.jeton, demandeId: donnees.demandeId!, issue: "acceptee" }),
       );
     },
     attendu: (i) => expect(i).toBe("undefined"),
     ecrit: false,
   },
-  // ── demandes/garde-actions.ts et absences/actions.ts (lot L6) ──────────────
+  // ── demandes/garde-actions.ts (lot L6) ──────────────
   {
     // Régime « garde » éteint dans ce banc : le témoin passe le contrôle du lien, rien n'est écrit.
     nom: "formulaireGarde",
@@ -1965,36 +2075,106 @@ const ACTIONS: Action[] = [
     appel: async (c, donnees) => {
       const { formulaireGarde } = await import(`${D}/demandes/garde-actions`);
       return formulaireGarde(
-        formulaire({ id: c.id, jeton: c.jeton, demandeId: donnees.demandeId!, choix: "joint" }),
+        formulaire({ id: c.id, jeton: c.jeton, demandeId: donnees.demandeId!, choix: "acceptee" }),
       );
+    },
+    // Le lien passe ; la demande du sujet neuf n'est pas une offre posée : le moteur refuse (code « refus »), la
+    // carte l'affiche, rien n'est écrit. Le refus NEUTRE (lien ou demande étrangers) reste silencieux : voir 1499.
+    attendu: (i, sujet) =>
+      expect(i).toBe(
+        `LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/demandes?refus=refus&demande=${sujet.demandeId}#demande-${sujet.demandeId}`,
+      ),
+    ecrit: false,
+  },
+  {
+    // Écrit (choix de rappel de l'apporteur) quand le régime est allumé ; éteint dans ce banc : le témoin passe le
+    // contrôle du lien, rien n'est écrit, et le jeton de B ne peut rien écrire chez A (verdict n° 2, B5).
+    nom: "formulaireRappelGarde",
+    famille: "signe",
+    appel: async (c) => {
+      const { formulaireRappelGarde } = await import(`${D}/demandes/garde-actions`);
+      return formulaireRappelGarde(formulaire({ id: c.id, jeton: c.jeton, rappel: "1" }));
     },
     attendu: (i) => expect(i).toBe("undefined"),
     ecrit: false,
   },
   {
-    nom: "formulaireAbsence",
+    // Vrai moteur : cette demande n'est pas du régime « appel_v4 », il la refuse (non_prenable), rien n'est écrit ; le témoin franchit le contrôle du lien et de la demande.
+    nom: "prendreAppel",
     famille: "signe",
-    appel: async (c) => {
-      const { formulaireAbsence } = await import(`${D}/absences/actions`);
-      return formulaireAbsence(
-        formulaire({ id: c.id, jeton: c.jeton, debut: "2027-01-04", fin: "2027-01-15" }),
-      );
+    appel: async (c, donnees) => {
+      const { prendreAppel } = await import(`${D}/demandes/appel/appel-actions`);
+      return prendreAppel(formulaire({ id: c.id, jeton: c.jeton, demandeId: donnees.demandeId! }));
     },
-    // Succès : l'action renvoie vers la page, qui affiche « Absence enregistrée » (`?r=ok`).
-    attendu: (i) =>
-      expect(i).toBe("LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/absences?r=ok"),
-    ecrit: true,
+    attendu: (i, sujet) =>
+      expect(i).toBe(
+        `LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/demandes?refus=non_prenable&demande=${sujet.demandeId}`,
+      ),
+    ecrit: false,
   },
   {
-    nom: "formulaireAnnulerAbsence",
+    // Vrai moteur : cette demande n'est pas du régime « appel_v4 », il la refuse (non_prenable), rien n'est écrit ; le témoin franchit le contrôle du lien et de la demande.
+    nom: "noterEssaiAppel",
     famille: "signe",
-    appel: async (c) => {
-      const { formulaireAnnulerAbsence } = await import(`${D}/absences/actions`);
-      return formulaireAnnulerAbsence(
-        formulaire({ id: c.id, jeton: c.jeton, absenceId: randomUUID() }),
+    appel: async (c, donnees) => {
+      const { noterEssaiAppel } = await import(`${D}/demandes/appel/appel-actions`);
+      return noterEssaiAppel(
+        formulaire({
+          id: c.id,
+          jeton: c.jeton,
+          demandeId: donnees.demandeId!,
+          cleEnvoi: "22222222-2222-4222-8222-222222222222",
+          prolongationsVues: "0",
+          comment: "telephone",
+          quand: "maintenant",
+        }),
       );
     },
-    attendu: (i) => expect(i).toBe("undefined"),
+    attendu: (i, sujet) =>
+      expect(i).toBe(
+        `LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/demandes?refus=non_prenable&demande=${sujet.demandeId}`,
+      ),
+    ecrit: false,
+  },
+  {
+    // Vrai moteur : cette demande n'est pas du régime « appel_v4 », il la refuse (non_prenable), rien n'est écrit ; le témoin franchit le contrôle du lien et de la demande.
+    nom: "noterContactAppel",
+    famille: "signe",
+    appel: async (c, donnees) => {
+      const { noterContactAppel } = await import(`${D}/demandes/appel/appel-actions`);
+      return noterContactAppel(
+        formulaire({
+          id: c.id,
+          jeton: c.jeton,
+          demandeId: donnees.demandeId!,
+          cleEnvoi: "22222222-2222-4222-8222-222222222222",
+          comment: "telephone",
+          quand: "maintenant",
+          souhait: "rdv",
+          certifie: "oui",
+        }),
+      );
+    },
+    attendu: (i, sujet) =>
+      expect(i).toBe(
+        `LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/demandes?refus=non_prenable&demande=${sujet.demandeId}`,
+      ),
+    ecrit: false,
+  },
+  {
+    // Le geste est réel : une demande sans essai est « non_prenable », rien n'est écrit ; le témoin franchit le contrôle du lien et de la demande.
+    nom: "demanderMessageAppel",
+    famille: "signe",
+    appel: async (c, donnees) => {
+      const { demanderMessageAppel } = await import(`${D}/demandes/appel/appel-actions`);
+      return demanderMessageAppel(
+        formulaire({ id: c.id, jeton: c.jeton, demandeId: donnees.demandeId! }),
+      );
+    },
+    attendu: (i, sujet) =>
+      expect(i).toBe(
+        `LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/demandes?refus=non_prenable&demande=${sujet.demandeId}`,
+      ),
     ecrit: false,
   },
   // ── ma-page/actions.ts ─────────────────────────────────────────────────────
@@ -2080,6 +2260,30 @@ const ACTIONS: Action[] = [
     attendu: (i) =>
       expect(i).toBe("LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/ma-page?ok=retiree"),
     ecrit: true,
+  },
+  {
+    nom: "accorderSurLeSiteAction",
+    famille: "signe-propre",
+    appel: async (c) => {
+      const { accorderSurLeSiteAction } = await import(`${D}/ma-page/sur-le-site/actions`);
+      return accorderSurLeSiteAction(
+        formulaire({
+          id: c.id,
+          jeton: c.jeton,
+          pageProvisoire: "1",
+          provisoireDepartement: "38",
+        }),
+      );
+    },
+    // Seul le chemin `deja` est testé ici : chaque apporteur semé a déjà une fiche liée (l'accord n'est plus
+    // proposable, rien n'est écrit). L'écriture réelle exigerait de délier la fiche d'un apporteur partagé par
+    // tout le fichier, ce qui fausserait les autres cas ; l'id issu du lien (jamais du formulaire) est couvert
+    // par `sur-le-site.spec.tsx`.
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/ma-page/sur-le-site?e=deja",
+      ),
+    ecrit: false,
   },
   {
     nom: "refuserMaPageAction",

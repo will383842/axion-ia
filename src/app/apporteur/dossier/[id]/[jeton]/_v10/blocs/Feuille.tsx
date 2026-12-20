@@ -8,14 +8,23 @@ import { TEXTES_COMMUNS } from "../textes-v10/communs";
  * toujours visible et atteignable ; le fond semi-opaque (`::backdrop`) ferme au clic ; Échap ferme ;
  * le focus entre dans le panneau à l'ouverture (`autofocus` sur « Fermer ») et revient au bouton
  * d'origine à la fermeture : tout cela est fait par le navigateur. Serveur.
+ *
+ * `piege` (facultatif) : un petit îlot client posé DANS le panneau, pour une feuille qui porte un formulaire (clavier gardé
+ * dans la feuille, focus rendu au bouton d'ouverture). Sans lui, rien ne change : les autres feuilles restent sans JavaScript.
  */
 export function Feuille({
   titre,
   ouverture,
+  variante = "plein",
+  piege,
   children,
 }: {
   titre: string;
   ouverture: string;
+  /** « plein » (défaut) : bouton plein ; « large » : bouton plein sur toute la largeur ; « lien » : lien souligné de 48 px, pour une action secondaire. */
+  variante?: "plein" | "large" | "lien";
+  /** Îlot qui garde le clavier dans la feuille (voir ci-dessus) ; marque aussi la feuille comme modale pour les lecteurs d'écran. */
+  piege?: ReactNode;
   children: ReactNode;
 }) {
   const id = `feuille-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
@@ -25,7 +34,11 @@ export function Feuille({
         type="button"
         popoverTarget={id}
         popoverTargetAction="show"
-        className="bg-terracotta focus-visible:outline-terracotta inline-flex min-h-[48px] cursor-pointer items-center rounded-xl px-5 text-[19px] font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
+        className={
+          variante === "lien"
+            ? "text-terracotta-deep focus-visible:outline-mocha inline-flex min-h-[48px] cursor-pointer items-center text-[18px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
+            : `bg-terracotta focus-visible:outline-terracotta inline-flex ${variante === "large" ? "min-h-[56px] w-full justify-center" : "min-h-[48px]"} cursor-pointer items-center rounded-xl px-5 text-[19px] font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid`
+        }
       >
         {ouverture}
       </button>
@@ -33,8 +46,9 @@ export function Feuille({
         id={id}
         popover="auto"
         role="dialog"
+        {...(piege ? { "aria-modal": true } : {})}
         aria-labelledby={`${id}-titre`}
-        className="bg-paper border-border fixed inset-x-0 top-auto bottom-0 m-0 max-h-[85dvh] w-auto max-w-none overflow-y-auto rounded-t-2xl border p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-[0_-12px_32px_-12px_color-mix(in_srgb,var(--color-mocha)_30%,transparent)] backdrop:bg-[color-mix(in_srgb,var(--color-mocha)_45%,transparent)] md:inset-y-0 md:right-0 md:left-auto md:max-h-none md:w-[480px] md:rounded-none md:rounded-l-2xl md:pb-5"
+        className="bg-paper border-border fixed inset-x-0 top-auto bottom-0 m-0 max-h-[85dvh] w-auto max-w-none overflow-y-auto rounded-t-2xl border p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-[0_-12px_32px_-12px_color-mix(in_srgb,var(--color-mocha)_30%,transparent)] backdrop:bg-[color-mix(in_srgb,var(--color-mocha)_45%,transparent)] md:inset-y-0 md:right-0 md:left-auto md:h-dvh md:max-h-dvh md:w-[480px] md:rounded-none md:rounded-l-2xl md:pb-5"
       >
         <div className="bg-paper sticky top-[-1.25rem] z-10 -mx-5 -mt-5 mb-4 flex items-center justify-between gap-3 px-5 pt-5 pb-2">
           <h3 id={`${id}-titre`} className="text-fg text-[22px] font-extrabold">
@@ -51,6 +65,7 @@ export function Feuille({
           </button>
         </div>
         {children}
+        {piege}
       </div>
     </>
   );

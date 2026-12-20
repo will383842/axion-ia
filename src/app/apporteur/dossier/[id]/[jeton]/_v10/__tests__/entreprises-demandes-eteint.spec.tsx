@@ -49,6 +49,10 @@ vi.mock("../../demandes/actions", () => ({
     vi.fn(async () => {}),
     { $$FORM_ACTION: () => ({ action: "/__rappel" }) },
   ),
+  formulaireEssaiPersonne: Object.assign(
+    vi.fn(async () => {}),
+    { $$FORM_ACTION: () => ({ action: "/__essai" }) },
+  ),
 }));
 vi.mock("../../demandes/lecture", () => ({
   fenetreRappelAllumee: vi.fn(async () => true),

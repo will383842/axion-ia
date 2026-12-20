@@ -154,8 +154,12 @@ describe("la mini-demande du Tour", () => {
     expect(url.searchParams.get("utm_source")).toBe("facebook");
     expect(url.searchParams.get("utm_campaign")).toBe("tour-ia");
     expect(lireJetonDemande(url.searchParams.get("j"))).toEqual({ id: ID });
-    // Ni le nom ni l'adresse ne voyagent dans l'adresse.
-    expect(url.search).not.toMatch(/Claire|exemple|0612|06%2012/i);
+    // Ni le nom ni l'adresse ne voyagent dans l'adresse. Le jeton `j` est signé et aléatoire :
+    // il peut contenir par hasard « 0612 » ou « exemple » (faux positif en CI). On le retire
+    // avant le contrôle ; tous les autres paramètres restent contrôlés à l'identique.
+    const sansJeton = new URLSearchParams(url.searchParams);
+    sansJeton.delete("j");
+    expect(sansJeton.toString()).not.toMatch(/Claire|exemple|0612|06%2012/i);
   });
 
   it("un téléphone posté par une ancienne page est ignoré et n'est jamais transmis", async () => {

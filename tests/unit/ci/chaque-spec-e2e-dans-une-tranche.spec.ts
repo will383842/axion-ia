@@ -13,7 +13,7 @@ const CI = codeYaml(".github/workflows/ci.yml").replace(/\r/g, "");
 const GATE_B = corpsDuJob(CI, "gate-b") ?? "";
 const VERDICT = corpsDuJob(CI, "gate-b-verdict") ?? "";
 
-// La matrice vit dans `scripts/ci/gate-b-matrice.json` (lue par le job `portee`). `complet` = les six
+// La matrice vit dans `scripts/ci/gate-b-matrice.json` (lue par le job `portee`). `complet` = les quatre
 // tranches, partition des specs ; `pages` = sous-ensemble joué sur une PR « pages seulement ».
 const MATRICE = JSON.parse(
   readFileSync(path.join(process.cwd(), "scripts/ci/gate-b-matrice.json"), "utf8"),
@@ -40,9 +40,9 @@ const tranchesDe = (spec: string) =>
 const jouesEnGateB = (spec: string) => !/\/(pages-collaborateurs|e2e\/formateurs)\//.test(spec);
 
 describe("Gate B : la suite E2E est partagée entre les tranches sans trou ni doublon", () => {
-  it("lit trois tranches numérotées de 1 à 3, sans autre entrée dans la matrice", () => {
-    expect(NUMEROS).toEqual([1, 2, 3]);
-    expect(TRANCHES.every((t) => t.total === 3)).toBe(true);
+  it("lit quatre tranches numérotées de 1 à 4, sans autre entrée dans la matrice", () => {
+    expect(NUMEROS).toEqual([1, 2, 3, 4]);
+    expect(TRANCHES.every((t) => t.total === 4)).toBe(true);
     expect(GATE_B).toContain("include: ${{ fromJSON(needs.portee.outputs.matrice) }}");
     expect(GATE_B).not.toMatch(/^ {8}(exclude|tranche|shard):/m);
     expect(GATE_B).toMatch(
@@ -99,6 +99,13 @@ describe("Gate B : la suite E2E est partagée entre les tranches sans trou ni do
     expect(tranchesDe(neuf)).toEqual([1]);
   });
 
+  it("un spec refonte neuf, quelle que soit son initiale, tombe dans UNE seule tranche", () => {
+    for (const nom of ["a", "g", "h", "m", "z", "0", "_", "é"]) {
+      const neuf = `/home/runner/work/axion-ia/axion-ia/tests/e2e/refonte/${nom}-neuf.spec.ts`;
+      expect(tranchesDe(neuf), nom).toHaveLength(1);
+    }
+  });
+
   it("chaque tranche passe son filtre à Playwright, sans `--shard`", () => {
     expect(GATE_B).toMatch(/^ {10}FILTRE_TRANCHE: \$\{\{ matrix\.filtre \}\}$/m);
     expect(GATE_B).toMatch(/--grep-invert "@baseline\|@formateurs" "\$FILTRE_TRANCHE"$/m);
@@ -118,10 +125,10 @@ describe("Gate B : la suite E2E est partagée entre les tranches sans trou ni do
   });
 
   it("« Gate B · per-PR » exige la preuve de toutes les tranches", () => {
-    // Liste lue dans `portee.outputs.tranches` ; par défaut (sortie vide) : les trois.
+    // Liste lue dans `portee.outputs.tranches` ; par défaut (sortie vide) : les quatre.
     expect(VERDICT).toContain("TRANCHES: ${{ needs.portee.outputs.tranches }}");
     expect(VERDICT).toContain("for t in ${attendu}; do");
-    expect(VERDICT).toContain('attendu="1 2 3"');
+    expect(VERDICT).toContain('attendu="1 2 3 4"');
     expect(VERDICT).toContain('attendu="2 7"');
     expect(VERDICT).toContain("pattern: preuve-gate-b-${{ github.run_id }}-*");
     expect(VERDICT).toContain('if [ ! -s "preuves/tranche-${t}" ]; then');

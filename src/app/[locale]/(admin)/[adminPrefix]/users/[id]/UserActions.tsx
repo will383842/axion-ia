@@ -23,6 +23,8 @@ interface Props {
   currentStatus: string;
   twoFactorEnabled: boolean;
   isSuperAdmin: boolean;
+  cibleSuperAdmin: boolean;
+  dernierSuperAdmin: boolean;
 }
 
 export function UserActions({
@@ -32,12 +34,24 @@ export function UserActions({
   currentStatus,
   twoFactorEnabled,
   isSuperAdmin,
+  cibleSuperAdmin,
+  dernierSuperAdmin,
 }: Props) {
   const [uState, uAction, uPending] = useActionState(updateAdminUserAction, initU);
   const [resetState, resetAction, resetPending] = useActionState(reset2FACrossUserAction, init2FA);
   const [pwdState, pwdAction, pwdPending] = useActionState(resetPasswordCrossUserAction, initPwd);
   const [confirm2FA, setConfirm2FA] = useState(false);
   const [confirmPwd, setConfirmPwd] = useState(false);
+
+  // Seul un super-admin modifie un super-admin ; le dernier super-admin actif
+  // ne peut être ni suspendu ni rétrogradé (le serveur applique les mêmes règles).
+  const toutBloque = cibleSuperAdmin && !isSuperAdmin;
+  const rolePuisStatutBloques = toutBloque || dernierSuperAdmin;
+  const explication = toutBloque
+    ? "Seul un super-admin peut modifier le compte d'un super-admin."
+    : dernierSuperAdmin
+      ? "C'est le dernier super-admin actif : son rôle et son statut ne peuvent pas changer. Nommez d'abord un autre super-admin."
+      : null;
 
   return (
     <div className="admin-actions-stack">
@@ -55,7 +69,7 @@ export function UserActions({
               type="text"
               defaultValue={userName}
               className="admin-input"
-              disabled={uPending}
+              disabled={uPending || toutBloque}
             />
           </div>
           {isSuperAdmin && (
@@ -68,7 +82,7 @@ export function UserActions({
                 name="role"
                 defaultValue={currentRole}
                 className="admin-input"
-                disabled={uPending}
+                disabled={uPending || rolePuisStatutBloques}
               >
                 {/* 🔴 `D6-2-M1` — cf. `CreateUserForm`. Deux surfaces distinctes :
                     pouvoir créer un compte « secrétaire » sans pouvoir promouvoir
@@ -90,13 +104,14 @@ export function UserActions({
               name="status"
               defaultValue={currentStatus}
               className="admin-input"
-              disabled={uPending}
+              disabled={uPending || rolePuisStatutBloques}
             >
               <option value="active">Actif</option>
               <option value="suspended">Suspendu</option>
             </select>
           </div>
         </div>
+        {explication && <p className="admin-meta">{explication}</p>}
         {uState.ok ? (
           <p role="status" className="admin-alert admin-alert-success">
             Mise à jour enregistrée.
@@ -106,7 +121,7 @@ export function UserActions({
             {uState.error}
           </p>
         ) : null}
-        <button type="submit" disabled={uPending} className="admin-button">
+        <button type="submit" disabled={uPending || toutBloque} className="admin-button">
           {uPending ? "Enregistrement…" : "Mettre à jour"}
         </button>
       </form>

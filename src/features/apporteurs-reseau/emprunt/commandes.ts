@@ -25,6 +25,7 @@ import { adminPath } from "@/lib/admin-path";
 import { prisma } from "@/lib/prisma";
 
 import { adresseEspaceEmprunte, cheminCookieEmprunt } from "./jeton-emprunt";
+import { MOTIFS_EMPRUNT } from "./motifs-emprunt";
 import { adminCourant, empruntEnCours, poserCookieEmprunt, quitterEmprunt } from "./session-admin";
 import { tracerEmprunt } from "./verification";
 
@@ -68,6 +69,36 @@ export async function ouvrirEmpruntAction(fd: FormData): Promise<void> {
   redirect(adresseEspaceEmprunte(apporteurId, SOUS_CHEMIN.test(sousChemin) ? sousChemin : ""));
 }
 
+/**
+ * « Agir comme lui… » depuis la fiche (IMP-25) : ouvre l'emprunt DIRECTEMENT en mode `action`, avec
+ * un motif de la liste et la case « J'ai compris » cochées (sinon rien n'est posé : retour à la fiche).
+ * Mêmes gardes que « Voir son espace » : rôle `peutVoirLesEchanges`, apporteur existant ; le contrôle
+ * est refait ICI. La signature du contrat et des avenants reste interdite (`garde-acte`).
+ */
+export async function ouvrirEmpruntEnActionAction(fd: FormData): Promise<void> {
+  const apporteurId = texte(fd, "apporteurId").toLowerCase();
+  const admin = await adminCourant();
+  if (!admin || !peutVoirLesEchanges(admin.role)) redirect(NEUTRE);
+  if (!UUID.test(apporteurId)) redirect(adminPath("fr", "apporteurs"));
+  const fiche = adminPath("fr", `apporteurs/${apporteurId}`);
+  const motif = texte(fd, "motif", 80);
+  if (!(MOTIFS_EMPRUNT as readonly string[]).includes(motif) || fd.get("confirmation") !== "oui")
+    redirect(fiche);
+  const a = await prisma.apporteurReseau.findUnique({
+    where: { id: apporteurId },
+    select: { id: true },
+  });
+  if (!a) redirect(adminPath("fr", "apporteurs"));
+  const expireA = await poserCookieEmprunt(admin.id, apporteurId, "action");
+  await tracerEmprunt(admin.id, "apporteur_reseau.emprunt_ouvert", apporteurId, {
+    role: admin.role,
+    mode: "action",
+    motif,
+    expireA,
+  });
+  redirect(adresseEspaceEmprunte(apporteurId, ""));
+}
+
 /** Commande du bandeau : vérifie l'emprunt de l'admin connecté, sinon page neutre. */
 async function emprunt(fd: FormData) {
   const apporteurId = texte(fd, "apporteurId").toLowerCase();
@@ -84,6 +115,8 @@ export async function prolongerEmpruntAction(fd: FormData): Promise<void> {
     mode: s.mode,
     expireA,
   });
+  // IMP-25 : « Prolonger 30 min » depuis la fiche revient à la fiche (l'admin est déjà vérifié).
+  if (fd.get("versFiche") === "oui") redirect(adminPath("fr", `apporteurs/${s.apporteurId}`));
   redirect(retour(s.apporteurId, fd));
 }
 

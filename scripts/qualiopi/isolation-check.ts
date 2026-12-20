@@ -777,6 +777,10 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   //    est une propriété de la vraie base, un double ne prouverait rien. Même raison, même dossier
   //    que `versions-concurrentes.spec.ts` ci-dessus.
   "tests/integration/devis/signature-version-remplacee.spec.ts",
+  // ── Commande signée entre la réception d'une demande d'appel et la déclaration (Postgres réel). Le test
+  //    appelle la VRAIE `factureCommissionneeParApporteur` (garde de l'avoir) après le passage quotidien réel :
+  //    c'est elle qui doit voir la commission à venir. Même dossier que les tests ci-dessus, même raison.
+  "tests/integration/apporteurs/commande-reception-appel-postgres.spec.ts",
   // ── Banc @formateurs, scénarios d'ARGENT (vérification 1, équipe C,
   //    2026-10-14). L'exécuteur `tsx` du banc appelle le code serveur RÉEL du
   //    paiement des formateurs (passage par mission, autofacture, virements,

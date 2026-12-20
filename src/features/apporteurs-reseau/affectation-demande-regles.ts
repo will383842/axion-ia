@@ -5,18 +5,18 @@
  * Décisions de Will (D11 à D19 acceptées, D13 RÉVISÉE) :
  *  · D13 révisée : une demande SANS SIRET est réservée à la date de RÉCEPTION. Elle cède devant une réservation
  *    ANTÉRIEURE d'une autre personne et tombe si l'entreprise était déjà cliente ;
- *  · la priorité de la personne dure 4 HEURES OUVRÉES (`lib/heures-ouvrees`), JAMAIS une obligation ;
+ *  · la priorité de la personne se termine à l'heure limite de l'offre (`heureLimiteGarde` : 18 h le jour même pour une
+ *    demande reçue un jour ouvré de 9 h à 16 h ; 11 h le jour même si reçue avant 9 h un jour ouvré ; sinon 11 h le jour
+ *    ouvré suivant), JAMAIS une obligation ;
  *  · un premier geste (joint OU pas joint) garde l'entreprise ; un rappel seulement « prévu » ne la garde pas ;
  *  · alerte console si aucune suite 5 jours ouvrés après la date de rappel annoncée ;
  *  · note facultative de 280 caractères ; SIRET saisi par la personne, sinon complété en console ;
  *  · sans avenant v2 accepté : la règle actuelle s'applique (aucune affectation).
  */
-import { ajouterMinutesOuvrees } from "@/lib/heures-ouvrees";
-import { ajouterJoursOuvres } from "@/lib/jours-ouvres";
+import { heureLimiteGarde } from "@/lib/equipe/garde-demande";
+import { ajouterJoursOuvresDemandes } from "@/lib/equipe/jours-ouvres-demandes";
 import { checkSiretFormat, normalizeSiret } from "@/lib/siret";
 
-/** Priorité offerte à la personne : 4 heures ouvrées, jamais une obligation. */
-export const PRIORITE_MINUTES_OUVREES = 240;
 /** Alerte console : aucune suite 5 jours ouvrés après la date de rappel annoncée. */
 export const DELAI_ALERTE_SUITE_JOURS_OUVRES = 5;
 /** Longueur maximale de la note (caractères, pas octets). */
@@ -28,9 +28,9 @@ export type Affectation = (typeof AFFECTATIONS)[number];
 export const GESTES_SUIVI = ["joint", "pas_joint", "prevu"] as const;
 export type GesteSuivi = (typeof GESTES_SUIVI)[number];
 
-/** Fin de la priorité : 4 heures ouvrées après la réception (hors plage, le compteur attend l'ouverture). */
+/** Fin de la priorité : l'heure limite de l'offre (18 h ou 11 h selon l'heure de réception, voir `heureLimiteGarde`), jamais une obligation. Un seul calcul : `heureLimiteGarde`. */
 export function finPriorite(recueAt: Date): Date {
-  return ajouterMinutesOuvrees(recueAt, PRIORITE_MINUTES_OUVREES);
+  return heureLimiteGarde(recueAt);
 }
 
 /**
@@ -152,7 +152,7 @@ export function evaluerAffectation(c: ContexteAffectation): ResultatAffectation 
 
 /** Date d'alerte : 5 jours ouvrés après la date de rappel annoncée. */
 export function echeanceAlerteSuite(rappelPrevuAt: Date): Date {
-  return ajouterJoursOuvres(rappelPrevuAt, DELAI_ALERTE_SUITE_JOURS_OUVRES);
+  return ajouterJoursOuvresDemandes(rappelPrevuAt, DELAI_ALERTE_SUITE_JOURS_OUVRES);
 }
 
 export interface GesteSuiviComplet extends GesteDate {

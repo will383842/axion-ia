@@ -30,13 +30,12 @@ vi.mock("@/server/equipe/interrupteurs", async (importOriginal) => {
 import Page from "../page";
 
 describe("Réglages apporteurs (lecture seule)", () => {
-  it("liste les cinq interrupteurs et leur état, sans formulaire", async () => {
+  it("liste les quatre interrupteurs et leur état, sans formulaire", async () => {
     const html = renderToStaticMarkup(
       (await Page({ params: Promise.resolve({ adminPrefix: "x" }) })) as ReactElement,
     );
     for (const cle of [
       "equipe.garde_demandes",
-      "equipe.garde_temoin_client",
       "equipe.nouvel_arrivant",
       "equipe.provisoire_sur_carte",
       "equipe.accord_provisoire_signature",
