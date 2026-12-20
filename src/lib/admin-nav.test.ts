@@ -1,7 +1,9 @@
+import { readFileSync } from "node:fs";
 import { describe, it, expect } from "vitest";
 import { IMPRIMES } from "@/content/imprimes";
 import { QR_CATEGORIES } from "@/features/admin-qr-codes/categories";
 import {
+  ADMIN_ENTREE_GENERATEUR,
   ADMIN_LIENS_EPINGLES,
   ADMIN_LIENS_STUDIO,
   ID_TRAME_ECHANGE_APPORTEUR,
@@ -237,7 +239,8 @@ describe("buildAdminNav SSOT", () => {
     // +1 Backlinks : 200 + 1 = 201.
     // F155 (2026-12-20) : −37 entrées du générateur de contenu (groupe `content_gen`, hors
     // « Questionnaire Baromètre 2027 » passé dans `content`), +1 « Console contenus » : 201 − 37 + 1 = 165.
-    expect(items.length).toBe(165);
+    // Puis −1 : « Console contenus » devient l'entrée épinglée « Générateur de contenus » (hors groupes).
+    expect(items.length).toBe(164);
   });
 
   it("prefixes all INTERNAL hrefs with /fr/<adminPrefix>", () => {
@@ -806,10 +809,26 @@ describe("phase 2 structure — verrous", () => {
       .map((it) => it.href)
       .filter((h) => h.includes("/content-gen") && !h.endsWith("/content-gen/pilotage"));
     expect(hrefsGenerateur).toEqual([]);
-    const liens = items.filter((it) => it.href === `${base}/contenus`);
-    expect(liens).toHaveLength(1);
-    expect(liens[0]?.label).toBe("Console contenus");
-    expect(liens[0]?.group).toBe("content");
+    // Plus aucune entrée de groupe ne porte /contenus : l'accès est l'entrée épinglée.
+    expect(items.filter((it) => it.href === `${base}/contenus`)).toHaveLength(0);
+    expect(items.some((it) => it.label === "Console contenus")).toBe(false);
+  });
+
+  it("« Générateur de contenus » : entrée épinglée en tête, hors groupe, vers /contenus, une seule fois", () => {
+    expect(ADMIN_ENTREE_GENERATEUR.label).toBe("Générateur de contenus");
+    expect(ADMIN_ENTREE_GENERATEUR.href).toBe("/contenus");
+    expect(ADMIN_LIENS_EPINGLES.generateurContenus).toBe("/contenus");
+    // Hors groupes : absente de buildAdminNav, où aucune entrée ne porte ce libellé ni cette adresse.
+    expect(items.filter((it) => it.label === "Générateur de contenus")).toHaveLength(0);
+    expect(items.filter((it) => it.href.endsWith("/contenus"))).toHaveLength(0);
+    // Première du menu : rendue avant « Aujourd'hui » et tous les groupes.
+    const src = readFileSync("src/components/admin/ui/AdminSidebarNav.tsx", "utf8");
+    const iEntree = src.indexOf("ADMIN_LIENS_EPINGLES.generateurContenus");
+    expect(iEntree).toBeGreaterThan(0);
+    expect(iEntree).toBeLessThan(src.indexOf("Aujourd&apos;hui"));
+    expect(iEntree).toBeLessThan(src.indexOf("ADMIN_LIENS_EPINGLES.commandes"));
+    // Une seule fois dans tout le rendu de la barre.
+    expect(src.match(/ADMIN_LIENS_EPINGLES\.generateurContenus\}`\}/g)).toHaveLength(1);
   });
 });
 
@@ -1040,7 +1059,6 @@ describe("menu rangé par fréquence d'usage (2026-09-28)", () => {
       ...HREFS_AVANT_REFONTE.filter(
         (h) => !h.startsWith("/content-gen") || h === "/content-gen/pilotage",
       ).map(absolu),
-      `${BASE}/contenus`,
       ...IMPRIMES.map((i) => `${BASE}/imprimes/${i.id}`),
       ...QR_CATEGORIES.map((c) => `${BASE}/qr-codes/${c.route}`),
     ]);

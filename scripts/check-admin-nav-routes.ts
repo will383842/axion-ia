@@ -187,7 +187,11 @@ for (const item of externes) {
 // par la porte que la troisième venait d'ouvrir. Une destination n'est pas moins une
 // destination parce qu'elle est écrite dans un composant plutôt que dans le menu.
 for (const chemin of ADMIN_ROUTES_EPINGLEES) {
-  if (!routeExists(ADMIN_ROOT, segmentsEpingles(chemin))) {
+  // « Générateur de contenus » (/contenus) vit dans le groupe `(console-contenus)`, pas sous `(admin)`.
+  const racine = ROUTES_CONSOLE_CONTENUS.includes(chemin)
+    ? resolve(CONSOLE_CONTENUS_ROOT, "[adminPrefix]")
+    : ADMIN_ROOT;
+  if (!routeExists(racine, segmentsEpingles(chemin))) {
     missing.push(`(épinglé en pied de barre latérale) → ${chemin}`);
   }
 }

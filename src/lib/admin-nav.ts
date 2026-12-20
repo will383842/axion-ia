@@ -452,6 +452,17 @@ export const ADMIN_LIENS_EPINGLES = {
   // outils de travail du bloc « Studio ». Page INTERNE (pas d'`external`), donc rendue
   // par un `Link` de la barre, juste après « Calendrier éditorial ».
   commandes: "/commandes",
+  // « Générateur de contenus » (2026-12-20) : épinglé tout en haut du menu, hors groupes, à la
+  // demande de Will (il ne trouvait pas l'accès, noyé dans « Contenu du site »). Même cible que
+  // l'ancienne entrée « Console contenus » (retirée du groupe `content` : pas de doublon).
+  generateurContenus: "/contenus",
+} as const;
+
+/** L'entrée épinglée en tête du menu (hors groupes) : libellé et icône lucide du rendu. */
+export const ADMIN_ENTREE_GENERATEUR = {
+  href: ADMIN_LIENS_EPINGLES.generateurContenus,
+  label: "Générateur de contenus",
+  icon: "Rocket",
 } as const;
 
 /**
@@ -1046,16 +1057,7 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
       icon: "BookOpenText",
       group: "content",
     },
-    // ── Console contenus (F155, 2026-12-20) ──────────────────────────────────
-    //   Le générateur de contenu n'a plus d'entrées dans ce menu : un seul lien
-    //   mène à la console contenus. Les écrans du générateur (`content-gen/**`)
-    //   restent joignables par adresse directe : la console contenus les réutilise.
-    {
-      href: `${base}/contenus`,
-      label: "Console contenus",
-      icon: "Rocket",
-      group: "content",
-    },
+    // ── Console contenus (F155) : entrée ÉPINGLÉE en tête de menu, voir `ADMIN_ENTREE_GENERATEUR`.
     // Questionnaire du Baromètre 2027 : état de la collecte et export réservé à l'administrateur.
     {
       href: `${base}/barometre-questionnaire`,
