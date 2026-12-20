@@ -38,7 +38,9 @@ test.describe("console contenus — parcours en lecture seule", () => {
   test.beforeAll(async ({ browser }, testInfo) => {
     // Le crochet garde 30 s par défaut ; la connexion peut en demander davantage.
     test.setTimeout(300_000);
-    contexte = await browser.newContext({ baseURL: testInfo.project.use.baseURL });
+    contexte = await browser.newContext(
+      testInfo.project.use.baseURL ? { baseURL: testInfo.project.use.baseURL } : {},
+    );
     page = await contexte.newPage();
     try {
       await loginAsAdmin(page);
