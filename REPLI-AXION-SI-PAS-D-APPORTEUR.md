@@ -1,0 +1,16 @@
+# Repli vers Axion-IA.com quand il n'y a pas d'apporteur actif (Will, 20/12)
+
+Complément de PAGES-SANS-CONTACT-DIRECT.md (routine 453, branche `claude/pages-sans-contact-direct`) : on n'enlève le contact Axion-IA.com QUE sur la page d'un apporteur ACTIF. Dans tous les autres cas, l'entreprise doit pouvoir écrire à Axion-IA.com, jamais tomber dans le vide.
+
+Branche neuve `claude/repli-axion-sans-apporteur` partie de `origin/main`. PR en brouillon vers main. Ne touche PAS les fichiers de la routine 453 (`ActionsFiche.tsx`, `BlocsTransformation.tsx`, `ProfilCollaborateur.tsx`, `PageHubType.tsx`, `BlocAxionProvisoire.tsx`, la rubrique « Ma page ») ; si un changement y est indispensable, écris-le dans la PR comme « à faire après #453 » au lieu de le coder.
+
+1. Enquête (lecture), écrite en tête de la PR sous forme de tableau : pour chaque état d'un apporteur (actif, page provisoire, page retirée `retire`, déplacée, contrat résilié ou préavis fini, compte suspendu ou bloqué, SIREN radié, avenant refusé, tout autre état qui coupe la relation) : que voit l'entreprise sur l'adresse de la page, où part une demande envoyée par le formulaire, qui reçoit l'e-mail, ce qu'affiche la console.
+2. Pages génériques (liste `/equipe`, pages département et hubs, page Williams, pages Axion-IA.com) : le contact Axion-IA.com reste. Vérifie qu'aucune n'est touchée par la routine 453 (lecture de sa branche si elle existe).
+3. Apporteur parti, résilié, suspendu ou bloqué :
+   a. Page : garder le 404 actuel (décision B3, désindexation) mais la page 404 de `/equipe/[slug]` montre un message simple « Cette page n'est plus en ligne. Écrivez directement à Axion-IA.com » avec un bouton vers le formulaire de contact d'Axion-IA.com (`/contact?depuis=equipe`). `noindex` conservé. Aucun nom de l'apporteur, aucune raison du départ.
+   b. Si la page reste visible alors que l'apporteur ne peut plus recevoir de demandes (état suspendu ou bloqué), elle doit soit passer en 404 comme en a, soit afficher le contact Axion-IA.com à la place de « Écrire à {prénom} ». Choisis la solution la plus simple et la plus sûre, explique-la.
+   c. Formulaire : une demande envoyée au moment où l'apporteur n'est plus actif (page ouverte avant, envoi après) ne doit PAS être attribuée ni signalée à l'apporteur : elle arrive à Axion-IA.com seule (console, régime « reprise par Axion-IA.com »), l'entreprise reçoit le même accusé de réception neutre, aucune commission. L'apporteur ne reçoit aucun e-mail ni coordonnée.
+4. Tests unitaires pour chaque ligne du tableau (actif → apporteur + double ; parti/bloqué → Axion-IA.com seul ; page générique → Axion-IA.com). tsc, eslint, tests ciblés.
+
+NE TOUCHE PAS : `FicheWilliams.tsx`, `HeroCollaborateur.tsx`, « 2026 », « start-up », `src/components/**/v2027`, `src/lib/refonte`, `informer.ts` (sauf si 3c l'exige, alors uniquement le choix du destinataire, écrit dans la PR), blog/guides/actus, `_layout.tsx` des e-mails, workflows, Dockerfile, migrations (aucune migration : si une colonne manque, écris-le dans la PR et arrête-toi à l'enquête et aux parties sans migration). Aucun délai de rapport. « Axion-IA.com » toujours en entier. Aucun interrupteur allumé. Ne jamais dire à l'entreprise qu'on vérifie l'apporteur.
+Verdict sur `verdict/repli-axion-sans-apporteur` : `FAIT — PR #N, tête X` + le tableau en résumé + ce qui reste.
