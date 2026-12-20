@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { ContactFormDepuis } from "@/components/forms/ContactFormDepuis";
+import { FormulaireContactCourt } from "@/components/forms/FormulaireContactCourt";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { Faq } from "@/components/pages-2027/socle/Faq";
@@ -14,8 +14,9 @@ import { Icone, Pastille } from "./icones";
 import { jsonLdContact2027 } from "./jsonld-2027";
 
 /**
- * « Nous écrire » v2027. Composant serveur, aucun JavaScript client nouveau : le formulaire est `ContactFormDepuis`,
- * le MÊME composant que l'ancienne page (champs, Server Action, honeypot, Turnstile, `?depuis=` : inchangés).
+ * « Nous écrire » v2027. Composant serveur ; le formulaire est `FormulaireContactCourt` (3 champs, îlot client) : la
+ * MÊME Server Action que l'ancienne page (honeypot, limite de fréquence, Turnstile, `?depuis=` : inchangés). L'ancien
+ * formulaire complet (`ContactFormDepuis` / `UnifiedContactForm`) reste intact pour ses autres usages.
  */
 export function CorpsContact2027() {
   return (
@@ -32,7 +33,7 @@ export function CorpsContact2027() {
           </div>
           <div className="cr-carte" id="formulaire">
             <h2 className="cr-sr">{c.TITRE_FORMULAIRE}</h2>
-            <ContactFormDepuis />
+            <FormulaireContactCourt />
           </div>
           <div className="cr-suite">
             <p className="cr-bref" data-en-bref>
