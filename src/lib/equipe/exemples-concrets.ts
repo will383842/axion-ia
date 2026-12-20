@@ -451,6 +451,11 @@ export function listeExemples(slug: string, max = 3): string {
   return liste([...courts, ...longs].slice(0, max).map((x) => x.libelle));
 }
 
+/** Les libellés du tirage du slug, dans l'ordre du tirage : un seul est cité dans la réponse courte. */
+export function exemplesCandidats(slug: string): string[] {
+  return tirerExemples(slug).map((x) => x.libelle);
+}
+
 /** Réponse de la FAQ commune « que peut apporter Axion-IA.com à mon entreprise ? » (4 à 6 exemples). */
 export function reponseFaqExemples(slug: string): string {
   const ex = tirerExemples(slug);

@@ -7,12 +7,19 @@ import type { ReactNode } from "react";
  * décalage de mise en page. Un espace de la même hauteur clôt la page, pour qu'aucun contenu ne reste
  * caché derrière.
  */
-export function BarreContact({ children }: { children: ReactNode }) {
+export function BarreContact({
+  children,
+  libelle = "Contacter Axion-IA.com",
+}: {
+  children: ReactNode;
+  /** Nom accessible de la barre ; défaut : celui de la page du fondateur. */
+  libelle?: string;
+}) {
   return (
     <>
       <div aria-hidden="true" data-barre-espace="" className="barre-espace h-20 md:hidden" />
       <nav
-        aria-label="Contacter Axion-IA.com"
+        aria-label={libelle}
         data-fond="clair"
         className="barre-fiche barre-mobile border-border-strong bg-paper fixed inset-x-0 bottom-0 z-40 border-t md:hidden"
       >

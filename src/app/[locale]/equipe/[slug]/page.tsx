@@ -117,6 +117,8 @@ const promesseDuMembre = cache(async (slug: string): Promise<boolean> => {
 /** Fiche d'un membre publié : textes en vigueur et date de contresignature lus une fois (base stub ou erreur : réponses brutes). */
 const ficheDuMembre = cache(async (slug: string, membre: MembrePublic) => {
   if (membre.category !== "apporteur") return ficheDepuisMembre(membre);
+  // État du logo lu UNE fois : le héros et le JSON-LD portent la même adresse de photo.
+  const logoPhoto = await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto).catch(() => false);
   const promesse = await promesseDuMembre(slug);
   const v2 = membre.questionnaireVersion === "v2";
   try {
@@ -125,6 +127,7 @@ const ficheDuMembre = cache(async (slug: string, membre: MembrePublic) => {
     if (!v2) {
       return ficheDepuisMembre(membre, {
         promesse,
+        logoPhoto,
         ...(reperes?.arriveeLe ? { arriveeLe: reperes.arriveeLe } : {}),
       });
     }
@@ -132,11 +135,12 @@ const ficheDuMembre = cache(async (slug: string, membre: MembrePublic) => {
     const textes = Object.fromEntries(Object.entries(enVigueur).map(([id, t]) => [id, t.texte]));
     return ficheDepuisMembre(membre, {
       promesse,
+      logoPhoto,
       textes,
       ...(reperes?.arriveeLe ? { arriveeLe: reperes.arriveeLe } : {}),
     });
   } catch {
-    return ficheDepuisMembre(membre);
+    return ficheDepuisMembre(membre, { logoPhoto });
   }
 });
 
