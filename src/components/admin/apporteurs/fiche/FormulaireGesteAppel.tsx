@@ -11,18 +11,28 @@ import {
 
 const Retour = createContext<(e: EtatGesteAppel) => void>(() => undefined);
 
-export function ZoneGestesAppel({ children }: { children: ReactNode }) {
+export function ZoneGestesAppel({
+  className,
+  children,
+  ...donnees
+}: {
+  className?: string;
+  children: ReactNode;
+  "data-bloc-avenant-appel"?: boolean;
+}) {
   const [etat, poser] = useState<EtatGesteAppel>(ETAT_GESTE_INITIAL);
   return (
     <Retour.Provider value={poser}>
-      {children}
-      <p
-        role={etat.etat === "refus" ? "alert" : "status"}
-        className="font-semibold"
-        data-retour-avenant-appel={etat.etat}
-      >
-        {etat.etat === "initial" ? null : etat.message}
-      </p>
+      <div className={className} {...donnees}>
+        {children}
+        <p
+          role={etat.etat === "refus" ? "alert" : "status"}
+          className="font-semibold"
+          data-retour-avenant-appel={etat.etat}
+        >
+          {etat.etat === "initial" ? null : etat.message}
+        </p>
+      </div>
     </Retour.Provider>
   );
 }
