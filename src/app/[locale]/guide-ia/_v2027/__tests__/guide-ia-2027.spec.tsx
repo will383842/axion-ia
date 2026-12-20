@@ -107,9 +107,11 @@ describe("rendu du corps", () => {
     expect(t).toContain("Le Score IA");
   });
 
-  it("le premier échange est celui de offre.ts (aucune durée), le bouton d'appel vient du registre", () => {
+  it("le premier échange est celui de la maquette (aucune durée) : « gratuit et sans engagement »", () => {
     const t = texteDe(rendu()).replace(/\s+/g, " ").toLowerCase();
-    expect(t).toContain(PREMIER_CONTACT.toLowerCase());
+    expect(t).toContain("un échange, en visio ou par téléphone, gratuit et sans engagement");
+    expect(t).not.toMatch(/\d+\s?(?:min|minutes|h)\b/);
+    expect(PREMIER_CONTACT.length).toBeGreaterThan(10);
   });
 
   it("les deux formulaires et la barre du bas sont les îlots existants (mêmes attributs)", () => {
@@ -130,7 +132,7 @@ describe("rendu du corps", () => {
       expect(i, i).toMatch(/height="1019"/);
       expect(i, i).toMatch(/alt="/);
     }
-    expect(imgs.filter((i) => /alt=""/.test(i))).toHaveLength(1);
+    expect(imgs.filter((i) => /alt=""/.test(i))).toHaveLength(0);
   });
 
   it("chaque lien interne est une page sur disque ou une redirection de next.config.ts", () => {
@@ -164,9 +166,9 @@ describe("rendu du corps", () => {
     };
     const sansEspaces = (x: string) => x.replace(/\s+/g, "");
     expect(faq.mainEntity.map((q) => sansEspaces(q.name))).toEqual(visibles.map(sansEspaces));
-    const reponses = [
-      ...html.matchAll(/<p class="p27-rep" data-faq-a="[^"]*">([\s\S]*?)<\/p>/g),
-    ].map((m) => texteDe(m[1]!));
+    const reponses = [...html.matchAll(/<p data-faq-a="[^"]*">([\s\S]*?)<\/p>/g)].map((m) =>
+      texteDe(m[1]!),
+    );
     expect(reponses.map(sansEspaces)).toEqual(
       faq.mainEntity.map((q) => sansEspaces(q.acceptedAnswer.text)),
     );

@@ -94,7 +94,9 @@ describe("hub rendu", () => {
     const html = await rendreHub();
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
     const h1 = texteDe(html.match(/<h1[\s\S]*?<\/h1>/)![0]);
-    expect(h1.trim()).toBe("Un chatbot IA sur votre site web, qui répond avec vos contenus");
+    expect(h1.trim()).toBe(
+      "Sites web IA : votre site répond à vos clients, même le soir et le week-end",
+    );
     expect(html).toContain('data-refonte="2027"');
     expect(html).toContain('data-page="sites-web"');
     expect(html).not.toContain("<main");
@@ -161,7 +163,8 @@ describe.each(SLUGS_GABARIT)("gabarit : %s", (slug) => {
     expect(t).not.toMatch(/\bRAG\b|\bSaaS\b|garanti|\b\d+\s?%/i);
     const p = PAGES[slug];
     for (const q of p.faq) expect(t).toContain(q.q);
-    expect((html.match(/<details/g) ?? []).length).toBe(5);
+    // 5 questions + le repli « Toutes les questions » (maquette)
+    expect((html.match(/<details/g) ?? []).length).toBe(6);
     const ld = jsonLdPage2027(p);
     const faq = ld.find((n) => (n as { "@type"?: string })["@type"] === "FAQPage") as {
       mainEntity: { name: string; acceptedAnswer: { text: string } }[];

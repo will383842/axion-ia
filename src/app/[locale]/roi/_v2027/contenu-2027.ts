@@ -7,10 +7,21 @@
  * composant `SimulatorFlow` (conservé tel quel). Aucun prix, aucun délai chiffré, aucune durée promise.
  */
 import { PREMIER_CONTACT } from "@/content/offre";
-import { OUBLIS, REGLES_CALCUL } from "@/content/roi/calcul-complet";
 import { CAPACITY_GUARD_SHARE, ROI_MODEL_CONSTANTS } from "@/content/roi/model/types";
 import { AUTOMATABLE_TASKS } from "@/content/roi/model/tasks";
 import { dateRoute } from "@/lib/seo/fraicheur";
+
+/**
+ * Typographie française de la maquette : espace insécable avant « : » « % » « » » et les unités, fine (U+202F) seulement dans le titre et la phrase « limites », posée à la main.
+ * Posée ICI, à la définition, pour que le texte visible et le JSON-LD restent identiques.
+ */
+export function typo(t: string): string {
+  return t
+    .replace(/ ([?;!:%»])/g, "\u00a0$1")
+    .replace(/« /g, "«\u00a0")
+    .replace(/(\d) (?=\d{3}\b)/g, "$1\u00a0")
+    .replace(/(\d) (h|heures|jours)\b/g, "$1\u00a0$2");
+}
 
 export const CLE_PAGE = "simulateur" as const;
 export const CHEMIN = "/roi";
@@ -25,12 +36,13 @@ export const DATE_MAJ_ISO = dateRoute(CHEMIN);
 export const H1 = {
   avant: "Quelles tâches confier à l’IA en premier ",
   accent: "pour gagner le plus",
-  apres: " ?",
+  apres: "\u202f?",
 } as const;
 
-export const EN_BREF =
+export const EN_BREF = typo(
   "Le simulateur gratuit d’Axion-IA.com montre où votre entreprise récupère le plus de temps et d’argent avec l’IA. Une dizaine de questions sur vos " +
-  "volumes, un rapport sans inscription : temps et argent récupérables en fourchette, feuille de route, limites assumées.";
+    "volumes, un rapport sans inscription : temps et argent récupérables en fourchette, feuille de route, limites assumées.",
+);
 
 export const FIL = [
   { nom: "Accueil", href: "/" },
@@ -42,7 +54,7 @@ export const FIL = [
 export const FORMULE = [
   { nom: "Volume", detail: "Combien de fois, par an." },
   { nom: "Temps par tâche", detail: "Une fois, de référence." },
-  { nom: "Part supprimable", detail: "Jamais 100 %." },
+  { nom: "Part supprimable", detail: typo("Jamais 100 %.") },
   { nom: "Coût horaire chargé", detail: "Réglable." },
 ] as const;
 export const FORMULE_RESULTAT = {
@@ -63,39 +75,47 @@ export const RAPPORT = [
   { titre: "Ce qui ne s’automatise pas", texte: "Dit clairement, pour ne rien surestimer." },
 ] as const;
 
-/** Les quatre mentions qui tiennent l'estimation du côté de l'obligation de moyens (CGV) : NE PAS les retirer. */
-export const NON = [
-  { titre: "Pas une étude", texte: "Nous ne publions aucun panel d’entreprises mesurées." },
-  {
-    titre: "Pas un engagement de résultat",
-    texte: "Vos gains dépendent de votre adoption interne.",
-  },
-  { titre: "Pas un devis", texte: "Aucun prix n’est établi sans étude de votre contexte." },
-  { titre: "Pas un audit", texte: "Il repose sur ce que vous déclarez, pas sur des mesures." },
-] as const;
-
 export const COUTS = [
   { libelle: "Les abonnements et licences", picto: "cog" },
-  { libelle: "La relecture humaine", picto: "plume" },
+  { libelle: "La relecture humaine", picto: "pen" },
   { libelle: "L’entretien annuel", picto: "audit" },
-  { libelle: "La mise en place", picto: "mise" },
+  { libelle: "La mise en place", picto: "form" },
 ] as const;
 
-/** Pictos de la maquette pour les cinq cartes du rapport (même ordre que `RAPPORT`). */
-export const PICTOS_RAPPORT = ["drapeau", "calcul", "agenda", "equipe", "bouclier"] as const;
+/** Pictos de la maquette : quatre éléments de la formule, cinq cartes du rapport (même ordre que les listes). */
+export const PICTOS_FORMULE = ["chart", "clip", "spark", "euro"] as const;
+export const PICTOS_RAPPORT = ["flag", "calc", "cal", "people", "shield"] as const;
 
-/** Phrase de la bande « limites » de la maquette du 19/12 ; les quatre mentions CGV restent dessous. */
+/**
+ * Démonstration du premier écran (maquette) : la première question d'aperçu, jamais un calcul. Chaque choix ouvre
+ * l'outil réel (`#simulateur`). Aucun résultat chiffré ; la vignette du rapport montre des « x » à la place des valeurs.
+ */
+export const DEMO = {
+  progression: "Aperçu : 1 sur 3",
+  q: typo("Combien de factures émettez-vous par mois ?"),
+  aide: "Toutes les factures clients, quel que soit le montant.",
+  choix: ["Moins de 10", "10 à 30", "30 à 80", "80 à 200", "Plus de 200", "Je ne sais pas"],
+} as const;
+
+/** Vignette du rapport (décorative) : des « x », jamais une valeur. */
+export const VIGNETTE = {
+  titre: "Votre rapport",
+  mention: "nominatif",
+  lignes: [
+    ["Temps récupérable", "x h par an"],
+    ["Argent récupérable", "x € par an"],
+  ],
+  taches: [
+    ["1", "Votre 1re tâche"],
+    ["2", "Votre 2e tâche"],
+    ["3", "Votre 3e tâche"],
+  ],
+  vagues: ["Vague 1", "Vague 2", "Vague 3"],
+} as const;
+
+/** Phrase de la bande « limites » de la maquette. */
 export const PHRASE_LIMITES =
-  "Une estimation pour vous orienter ; la Journée IA mesure ensuite vos vrais chiffres.";
-
-/** Mises en garde sur les euros : lues dans `calcul-complet.ts` (ancienne page), jamais retapées. */
-export const REGLES = REGLES_CALCUL;
-export const A_AJOUTER_AUX_COUTS = OUBLIS;
-
-export const POUR_ALLER_PLUS_LOIN = [
-  { href: "/faq/roi-mesurer", libelle: "Comment mesurer le ROI d’un projet IA ?" },
-  { href: "/faq/cout-projet-ia-pme", libelle: "Combien coûte un projet IA ?" },
-] as const;
+  "Une estimation pour vous orienter\u202f; la Journée IA mesure ensuite vos vrais chiffres.";
 
 const TAUX_MAX = Math.round(Math.max(...AUTOMATABLE_TASKS.map((t) => t.automationRate)) * 100);
 const PLAFOND = Math.round(CAPACITY_GUARD_SHARE * 100);
@@ -139,7 +159,7 @@ export const HYPOTHESES = [
     q: `Plafond de vraisemblance : ${PLAFOND} %`,
     r: `Les tâches du référentiel ne peuvent jamais représenter plus de ${PLAFOND} % de la capacité de votre équipe. Au-delà, l’estimation est réduite : le reste de la journée part dans votre métier, les déplacements et les imprévus.`,
   },
-] as const;
+].map((h) => ({ q: typo(h.q), r: typo(h.r) }));
 
 export interface QuestionSimulateur {
   q: string;
@@ -149,7 +169,7 @@ export interface QuestionSimulateur {
 }
 
 /** Sept questions visibles = FAQPage. Le trio ne sert plus d'exemple ; aucune durée chiffrée de lecture. */
-export const FAQ: ReadonlyArray<QuestionSimulateur> = [
+const FAQ_BRUTE: ReadonlyArray<QuestionSimulateur> = [
   {
     q: "Quelles tâches faut-il automatiser en premier ?",
     r: "Celles qui combinent un volume élevé, un temps unitaire significatif et un faible effort de mise en œuvre. Le simulateur les classe pour votre entreprise selon vos volumes réels, en pondérant le gain par l’effort, pas par le gain brut : sinon il recommanderait toujours le chantier le plus lourd.",
@@ -181,6 +201,12 @@ export const FAQ: ReadonlyArray<QuestionSimulateur> = [
     lien: { href: "/politique-confidentialite", libelle: "Politique de confidentialité" },
   },
 ];
+export const FAQ: ReadonlyArray<QuestionSimulateur> = FAQ_BRUTE.map((x) => ({
+  ...x,
+  q: typo(x.q),
+  r: typo(x.r),
+}));
+/** Les trois premières restent visibles ; les autres s'ouvrent sous « Voir les 4 autres questions ». */
 export const FAQ_D_EMBLEE = 3;
 
 export const ENSUITE = [
