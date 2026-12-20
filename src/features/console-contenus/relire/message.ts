@@ -4,6 +4,12 @@ export const COOKIE_MESSAGE = "cc-relire-message";
 
 export const MESSAGE_ROLE_LECTURE = "Votre rôle permet de lire cette page, pas d'y décider.";
 
+export const MESSAGE_ECHEC = "L'action a échoué. Rechargez la page, puis réessayez.";
+
+/** Bornes de la consigne de « Demander des modifications » (10 : `requestEdits` ; 5 000 : son schéma). */
+export const CONSIGNE_MIN = 10;
+export const CONSIGNE_MAX = 5000;
+
 export interface MessageRelire {
   readonly ok: boolean;
   readonly message: string;

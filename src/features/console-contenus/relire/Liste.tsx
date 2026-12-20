@@ -6,7 +6,7 @@ import Link from "next/link";
 import { SubmitButton } from "@/components/admin/content-gen/SubmitButton";
 import { CLASSE_FAMILLE, LIBELLE_FAMILLE } from "../famille";
 import { cleFiche, lienFiche } from "../liens";
-import { approuverDepuisConsole } from "./actions";
+import { approuverDepuisConsole, demanderModifsDepuisConsole } from "./actions";
 import type { MessageRelire } from "./message";
 import { LIBELLE_NIVEAU, ecritIlYa, niveauNote, type FicheARelire } from "./donnees";
 
@@ -86,7 +86,7 @@ export function Liste({
             >
               Lire<span className="cc-sr"> « {f.titre} »</span>
             </Link>
-            {peutEcrire ? (
+            {peutEcrire && f.reviewId ? (
               <form action={approuverDepuisConsole}>
                 <input type="hidden" name="id" value={f.reviewId} />
                 {f.empreinte ? (
@@ -100,6 +100,33 @@ export function Liste({
                   Approuver
                 </SubmitButton>
               </form>
+            ) : null}
+            {peutEcrire && f.reviewId ? (
+              <details className="cc-relire-modifs">
+                <summary className="cc-btn cc-btn-n cc-sm cc-relire-btn">
+                  Demander des modifications
+                  <span className="cc-sr"> pour « {f.titre} »</span>
+                </summary>
+                <form action={demanderModifsDepuisConsole} className="cc-relire-ecarter">
+                  <input type="hidden" name="id" value={f.reviewId} />
+                  <label htmlFor={`consigne-${f.reviewId}`}>Consigne pour la réécriture</label>
+                  <textarea
+                    id={`consigne-${f.reviewId}`}
+                    name="consigne"
+                    required
+                    minLength={10}
+                    maxLength={5000}
+                    rows={3}
+                    className="cc-relire-motif"
+                  />
+                  <SubmitButton
+                    className="cc-btn cc-btn-s cc-sm cc-relire-btn"
+                    pendingLabel="Envoi…"
+                  >
+                    Envoyer la consigne
+                  </SubmitButton>
+                </form>
+              </details>
             ) : null}
           </div>
         </li>

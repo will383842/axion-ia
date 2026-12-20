@@ -2,23 +2,30 @@
 // Enveloppes minces de la page « À relire » (lot L2 de F156).
 //
 // Aucune logique nouvelle : tout le contrôle (refus sous le seuil, course entre deux relecteurs,
-// texte changé depuis l'affichage) reste dans `approveReview` / `rejectReview`. Ces enveloppes
-// lisent le formulaire, appellent l'action existante, rafraîchissent la page et les pastilles du
-// menu, et passent le message rendu TEL QUEL à la page par un petit cookie (20 s) : un formulaire
-// sans JavaScript ne reçoit pas de valeur de retour.
+// texte changé depuis l'affichage) reste dans `approveReview` / `rejectReview` / `requestEdits`.
+// Ces enveloppes lisent le formulaire, appellent l'action existante, rafraîchissent la page et les
+// pastilles du menu (`rafraichirCompteurs`), et passent le message rendu TEL QUEL à la page par un
+// petit cookie (20 s) : un formulaire sans JavaScript ne reçoit pas de valeur de retour.
+// Le cookie du coup précédent est effacé au début de chaque action.
 //
 // ⚠️ "use server" : seuls des exports `async` sont permis ici. Les constantes sont dans `message.ts`.
 
 import { cookies } from "next/headers";
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
 import { prefixeAdminAttendu } from "@/lib/prefixe-admin";
-import { EXPIRATION_IMMEDIATE } from "@/server/cache/expiration-immediate";
-import { approveReview, rejectReview } from "@/server/actions/content-gen/review";
+import { approveReview, rejectReview, requestEdits } from "@/server/actions/content-gen/review";
 import { peutEcrire } from "@/server/auth/habilitations";
-import { ETIQUETTE_COMPTEURS } from "../compteurs";
+import { rafraichirCompteurs } from "../contrat-serveur";
 import { lienConsole } from "../liens";
-import { COOKIE_MESSAGE, MESSAGE_ROLE_LECTURE, type MessageRelire } from "./message";
+import {
+  CONSIGNE_MAX,
+  CONSIGNE_MIN,
+  COOKIE_MESSAGE,
+  MESSAGE_ECHEC,
+  MESSAGE_ROLE_LECTURE,
+  type MessageRelire,
+} from "./message";
 
 function texte(formData: FormData, nom: string): string {
   const v = formData.get(nom);
@@ -35,10 +42,15 @@ async function poserMessage(m: MessageRelire): Promise<void> {
   });
 }
 
+/** Début de chaque action : le message du coup précédent ne survit pas. */
+async function effacerMessage(): Promise<void> {
+  (await cookies()).delete(COOKIE_MESSAGE);
+}
+
 function rafraichir(): void {
   const prefixe = prefixeAdminAttendu();
   if (prefixe) revalidatePath(lienConsole(prefixe, "relire"));
-  revalidateTag(ETIQUETTE_COMPTEURS, EXPIRATION_IMMEDIATE);
+  rafraichirCompteurs();
 }
 
 async function roleEcrit(): Promise<boolean> {
@@ -46,38 +58,57 @@ async function roleEcrit(): Promise<boolean> {
   return peutEcrire(session?.user?.role ?? null);
 }
 
+/**
+ * Exécute l'action existante et range son résultat. Une exception (réseau, base, validation)
+ * ne s'affiche jamais brute : message propre, détail dans les journaux de l'action elle-même.
+ */
+async function decider(
+  appel: () => Promise<{ ok: true; message?: string } | { ok: false; message: string }>,
+  succes: string,
+): Promise<void> {
+  let m: MessageRelire;
+  try {
+    const r = await appel();
+    m = r.ok ? { ok: true, message: r.message ?? succes } : { ok: false, message: r.message };
+  } catch {
+    m = { ok: false, message: MESSAGE_ECHEC };
+  }
+  await poserMessage(m);
+  rafraichir();
+}
+
 /** « Approuver » : l'empreinte du texte affiché part avec le formulaire (champ caché). */
 export async function approuverDepuisConsole(formData: FormData): Promise<void> {
-  if (!(await roleEcrit())) {
-    await poserMessage({ ok: false, message: MESSAGE_ROLE_LECTURE });
-    return;
-  }
+  await effacerMessage();
+  if (!(await roleEcrit())) return poserMessage({ ok: false, message: MESSAGE_ROLE_LECTURE });
   const id = texte(formData, "id");
   const empreinte = texte(formData, "empreinteTexte");
-  const r = await approveReview(id, undefined, empreinte || undefined);
-  await poserMessage(
-    r.ok
-      ? { ok: true, message: r.message ?? "Fiche approuvée." }
-      : { ok: false, message: r.message },
-  );
-  rafraichir();
+  await decider(() => approveReview(id, undefined, empreinte || undefined), "Fiche approuvée.");
 }
 
 /** « Écarter » : le motif est obligatoire (contrôlé aussi par `rejectReview`). */
 export async function ecarterDepuisConsole(formData: FormData): Promise<void> {
-  if (!(await roleEcrit())) {
-    await poserMessage({ ok: false, message: MESSAGE_ROLE_LECTURE });
-    return;
-  }
-  const id = texte(formData, "id");
+  await effacerMessage();
+  if (!(await roleEcrit())) return poserMessage({ ok: false, message: MESSAGE_ROLE_LECTURE });
   const motif = texte(formData, "motif").trim();
   if (motif.length < 5) {
-    await poserMessage({ ok: false, message: "Indiquez le motif (5 caractères au moins)." });
-    return;
+    return poserMessage({ ok: false, message: "Indiquez le motif (5 caractères au moins)." });
   }
-  const r = await rejectReview(id, motif);
-  await poserMessage(
-    r.ok ? { ok: true, message: r.message ?? "Fiche écartée." } : { ok: false, message: r.message },
-  );
-  rafraichir();
+  const id = texte(formData, "id");
+  await decider(() => rejectReview(id, motif), "Fiche écartée.");
+}
+
+/** « Demander des modifications » : consigne de 10 à 5 000 caractères, contrôlée ici aussi. */
+export async function demanderModifsDepuisConsole(formData: FormData): Promise<void> {
+  await effacerMessage();
+  if (!(await roleEcrit())) return poserMessage({ ok: false, message: MESSAGE_ROLE_LECTURE });
+  const consigne = texte(formData, "consigne").trim();
+  if (consigne.length < CONSIGNE_MIN || consigne.length > CONSIGNE_MAX) {
+    return poserMessage({
+      ok: false,
+      message: `La consigne doit faire entre ${CONSIGNE_MIN} et ${CONSIGNE_MAX} caractères.`,
+    });
+  }
+  const id = texte(formData, "id");
+  await decider(() => requestEdits(id, consigne), "Consigne envoyée : la fiche sera réécrite.");
 }

@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("../actions", () => ({
   approuverDepuisConsole: vi.fn(),
+  demanderModifsDepuisConsole: vi.fn(),
   ecarterDepuisConsole: vi.fn(),
 }));
 vi.mock("@/components/admin/content-gen/SubmitButton", () => ({
@@ -36,18 +37,16 @@ import { lireMessage } from "../message";
 const MAINTENANT = new Date("2026-12-20T12:00:00Z");
 
 function ligne(id: string, type: string, note: number | null, ville: string | null = null) {
-  const sortie = { title: `Titre ${id}`, bodyHtml: `<p>Corps ${id}</p>` };
   return {
-    id: `r${id}`,
-    jobId: `job${id}`,
+    id: `job${id}`,
     createdAt: new Date("2026-12-20T09:00:00Z"),
-    job: {
-      contentType: type,
-      anchorVilleSlug: ville,
-      qualityScore: note,
-      outputJsonRaw: sortie,
-      campaign: { name: `Camp ${id}` },
-    },
+    completedAt: null,
+    contentType: type,
+    anchorVilleSlug: ville,
+    qualityScore: note,
+    outputJsonRaw: { title: `Titre ${id}`, bodyHtml: `<p>Corps ${id}</p>` },
+    campaign: { name: `Camp ${id}` },
+    reviewQueue: { id: `r${id}`, status: "pending" },
   } as LigneBrute;
 }
 
@@ -68,6 +67,24 @@ describe("filtres", () => {
   it("valeur inconnue : tous", () => {
     expect(lireFiltre("nimporte")).toBe("tous");
     expect(lireFiltre(["guides"])).toBe("guides");
+  });
+});
+
+describe("sans relecture en attente", () => {
+  it("« Lire » seulement : ni Approuver, ni consigne, ni Écarter", () => {
+    const sans = ficheDepuisLigne({ ...ligne("9", "pillar_page", 40), reviewQueue: null });
+    expect(sans.reviewId).toBeNull();
+    const liste = renderToStaticMarkup(
+      <Liste adminPrefix="px" fiches={[sans]} seuil={60} maintenant={MAINTENANT} peutEcrire />,
+    );
+    expect(liste).toContain("Lire");
+    expect(liste).not.toContain("Approuver");
+    expect(liste).not.toContain("Demander des modifications");
+    const bloques = renderToStaticMarkup(
+      <Bloques adminPrefix="px" fiches={[sans]} seuil={60} maintenant={MAINTENANT} peutEcrire />,
+    );
+    expect(bloques).toContain("Voir pourquoi");
+    expect(bloques).not.toContain("Écarter");
   });
 });
 
@@ -104,6 +121,11 @@ describe("Liste", () => {
     expect(html).toContain("Camp 1");
   });
 
+  it("« Demander des modifications » : consigne obligatoire, caché sans peutEcrire", () => {
+    expect(rendu(true)).toMatch(/name="consigne"[^>]*required|required[^>]*name="consigne"/);
+    expect(rendu(false)).not.toContain("Demander des modifications");
+  });
+
   it("boutons « Approuver » cachés sans peutEcrire, « Lire » reste", () => {
     const html = rendu(false);
     expect(html).not.toContain("Approuver");
@@ -112,7 +134,7 @@ describe("Liste", () => {
 
   it("l'empreinte envoyée est celle du texte affiché", () => {
     const html = rendu(true);
-    const attendue = empreinteSortie(LIGNES[0]?.job.outputJsonRaw);
+    const attendue = empreinteSortie(LIGNES[0]?.outputJsonRaw);
     expect(attendue).toMatch(/^[0-9a-f]{64}$/);
     expect(html).toContain(`name="empreinteTexte" value="${attendue}"`);
     expect(html).toContain('name="id" value="r1"');

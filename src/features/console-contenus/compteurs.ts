@@ -1,27 +1,23 @@
-// Pastilles du menu : « À relire » (fiches en attente) et « Campagnes » (en cours).
+// Pastilles du menu : « À relire » (jobs `needs_review`) et « Campagnes » (en cours).
 // Mis en cache 30 s (même modèle que `getUnreadContactsCount` du layout de la console Axion-IA.com).
-// Les actions de la console invalident l'étiquette `console-contenus:compteurs`.
-// Tolère les bases factices du build (`.catch(() => 0)`).
+// Après une écriture : `rafraichirCompteurs()` (contrat-serveur.ts).
+// Aucune erreur n'est avalée : une panne de base remonte à `error.tsx` de la console.
 
+import "server-only";
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { ETIQUETTE_COMPTEURS, filtreARelire, type CompteursMenu } from "./compteurs-donnees";
 
-export const ETIQUETTE_COMPTEURS = "console-contenus:compteurs";
-
-export interface CompteursMenu {
-  readonly aRelire: number;
-  readonly campagnesEnCours: number;
+/** Nombre de contenus à relire (même définition que l'écran « À relire »). */
+export function compterARelire(): Promise<number> {
+  return prisma.contentGenJob.count({ where: filtreARelire() });
 }
-
-export const COMPTEURS_MENU_VIDES: CompteursMenu = { aRelire: 0, campagnesEnCours: 0 };
 
 export const compterMenu = unstable_cache(
   async (): Promise<CompteursMenu> => {
     const [aRelire, campagnesEnCours] = await Promise.all([
-      prisma.reviewQueue.count({ where: { status: "pending" } }).catch(() => 0),
-      prisma.coverageCampaign
-        .count({ where: { status: "running", archivedAt: null } })
-        .catch(() => 0),
+      compterARelire(),
+      prisma.coverageCampaign.count({ where: { status: "running", archivedAt: null } }),
     ]);
     return { aRelire, campagnesEnCours };
   },
