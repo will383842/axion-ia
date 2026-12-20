@@ -139,3 +139,23 @@ describe("enforceIntentRequirements — intents hors scope", () => {
     expect(r.bodyHtml).toBe(BODY_NO_LINKS);
   });
 });
+
+describe("enforceIntentRequirements — excludeUrls (F135)", () => {
+  const base = { intent: "informational" as const, bodyHtml: BODY_NO_LINKS, citations: [] };
+
+  it("sans excludeUrls, la sortie est inchangée", () => {
+    const a = enforceIntentRequirements(base);
+    const b = enforceIntentRequirements({ ...base, excludeUrls: [] });
+    expect(b).toEqual(a);
+  });
+
+  it("ne réinjecte pas une URL retirée par un relecteur", () => {
+    const a = enforceIntentRequirements(base);
+    expect(a.citations.length).toBeGreaterThan(0);
+    const retiree = a.citations[0]!.url;
+    const b = enforceIntentRequirements({ ...base, excludeUrls: [retiree] });
+    expect(b.bodyHtml).not.toContain(`href="${retiree}"`);
+    expect(b.citations.map((c) => c.url)).not.toContain(retiree);
+    expect(b.sourcesInjected).toBe(a.sourcesInjected);
+  });
+});

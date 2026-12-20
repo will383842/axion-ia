@@ -12,7 +12,7 @@ const usd = (n: number | null): string => (n === null ? "indisponible" : `${n.to
 const LIBELLE_ISSUE: Readonly<Record<string, string>> = {
   a_relire: "à relire par un humain",
   abandonne: "abandonné",
-  reporte: "reporté (plafond ou coupe-circuit)",
+  reporte: "reporté",
   en_attente: "en attente (source non évaluée)",
   a_trancher: "à trancher par un humain",
   repli_humain: "relecture humaine (chaîne non lancée)",
@@ -36,7 +36,8 @@ export function PanneauChaine({ donnees }: { donnees: PanneauJob }): React.React
       <p className="admin-meta-block">
         Voie {p.voie === "depot" ? "dépôt" : "API"} · issue :{" "}
         <strong>{LIBELLE_ISSUE[p.issue] ?? p.issue}</strong>
-        {p.code ? ` (${p.code})` : ""} · coût {usd(p.coutUsd)} · réécritures{" "}
+        {p.code ? ` (${p.code})` : ""}
+        {p.detail ? ` — ${p.detail}` : ""} · coût {usd(p.coutUsd)} · réécritures{" "}
         {p.reecritures ?? "indisponible"} · note de la porte {p.note ?? "indisponible"}
         {p.versionPorte ? ` (version ${p.versionPorte})` : ""}
       </p>

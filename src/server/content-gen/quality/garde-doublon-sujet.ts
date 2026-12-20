@@ -15,7 +15,16 @@
 
 import { levenshteinSimilarity } from "./dedup-guard";
 
+/**
+ * Seuil de similarité de titre (Levenshtein normalisé, 0..1) : à partir de là, deux titres sont
+ * traités comme le même sujet. Valeur reprise de `dedup-guard` (réglée sur des TITRES D'ARTICLES) ;
+ * elle n'a PAS été mesurée sur les questions de FAQ, plus courtes : un écart d'un mot y pèse plus.
+ * Tant qu'elle n'est pas recalée sur un échantillon de FAQ (décision de Will), elle reste ce
+ * réglage unique pour tous les genres, et ses deux côtés sont verrouillés par
+ * `quality/__tests__/seuil-titre-faq.spec.ts`.
+ */
 export const SEUIL_TITRE_PROCHE = 0.85;
+/** Jaccard des mots significatifs (cannibalisation) : même réserve, non calibré sur la FAQ. */
 export const SEUIL_MOTS_COMMUNS = 0.75;
 export const MOTS_SIGNIFICATIFS_MIN = 4;
 
@@ -23,6 +32,16 @@ export interface ContenuExistant {
   readonly titre: string;
   readonly slug: string;
   readonly source: "publie" | "en_file";
+  /**
+   * Nature de la page quand ce n'est pas un article du blog (FAQ, terme du glossaire, guide) :
+   * ne change que la phrase du détail ; le code reste `doublon_publie`.
+   */
+  readonly genre?: "faq" | "glossaire" | "guide";
+  /**
+   * Slug réel d'une page dont `slug` est volontairement vide (FAQ) : AFFICHAGE seulement, jamais lu
+   * par les règles 2 et 3 (le slug d'une FAQ contient les mots d'une question quelconque).
+   */
+  readonly slugReel?: string;
 }
 
 export interface SujetATester {
@@ -117,8 +136,18 @@ export function detecterDoublonSujet(
 
   for (const e of corpus) {
     const code = e.source === "publie" ? "doublon_publie" : "doublon_en_file";
-    const nom = e.slug ? `« ${e.titre} » (${e.slug})` : `« ${e.titre} »`;
-    const lieu = e.source === "publie" ? "article publié" : "contenu déjà en file";
+    const slugAffiche = e.slug || e.slugReel || "";
+    const nom = slugAffiche ? `« ${e.titre} » (${slugAffiche})` : `« ${e.titre} »`;
+    const lieu =
+      e.source !== "publie"
+        ? "contenu déjà en file"
+        : e.genre === "faq"
+          ? "question de la FAQ publiée"
+          : e.genre === "glossaire"
+            ? "terme du glossaire publié"
+            : e.genre === "guide"
+              ? "guide publié"
+              : "article publié";
 
     const sim = levenshteinSimilarity(sujet.titre, e.titre);
     if (sim >= SEUIL_TITRE_PROCHE || normaliserSujet(e.titre) === titreNorm) {
@@ -161,7 +190,37 @@ export function detecterDoublonSujet(
   return null;
 }
 
-/** Motif écrit sur le job écarté (`errorMessage`) : le préfixe `plan365_` le rend non repris. */
+/** Page citée par un doublon publié, relue plus tard pour savoir si elle l'est encore. */
+export type PageCitee = { readonly genre: "article" | "faq"; readonly slug: string };
+
+/** Page citée par le doublon : seulement un article ou une FAQ publiés, avec un slug. */
+export function pageCiteeDe(d: DoublonDetecte): PageCitee | null {
+  if (d.avec.source !== "publie") return null;
+  if (d.avec.genre === "glossaire" || d.avec.genre === "guide") return null;
+  if (d.avec.genre === "faq") {
+    return d.avec.slugReel ? { genre: "faq", slug: d.avec.slugReel } : null;
+  }
+  return d.avec.slug ? { genre: "article", slug: d.avec.slug } : null;
+}
+
+/** Repère terminal du motif : `""` sans page, sinon ` [page=genre:slug]`. */
+export function suffixePage(p: PageCitee | null): string {
+  return p ? ` [page=${p.genre}:${p.slug}]` : "";
+}
+
+const MOTIF_PAGE_CITEE = /\ \[page=(article|faq):([a-z0-9][a-z0-9-]{0,254})\]$/;
+
+/** Relit le repère écrit par `suffixePage`, ou `null`. */
+export function lirePageCitee(motif: string): PageCitee | null {
+  const m = MOTIF_PAGE_CITEE.exec(motif);
+  return m ? { genre: m[1] as PageCitee["genre"], slug: m[2]! } : null;
+}
+
+/**
+ * Motif écrit sur le job écarté (`errorMessage`) : le préfixe `plan365_` le rend non repris. Le
+ * repère de page citée est en fin de motif, jamais tronqué.
+ */
 export function motifEcarteDoublon(d: DoublonDetecte, etape: string): string {
-  return `plan365_${d.code}: ${etape} : ${d.detail}`.slice(0, 500);
+  const s = suffixePage(pageCiteeDe(d));
+  return `plan365_${d.code}: ${etape} : ${d.detail}`.slice(0, 500 - s.length) + s;
 }

@@ -69,7 +69,13 @@ import {
   FinDeVie,
   SoldeNegatifFiche,
 } from "@/components/admin/apporteurs/fiche/FinDeVieEtVigilance";
+import { CarteSonEspace } from "@/components/admin/apporteurs/espace/CarteSonEspace";
 import { lireMessagesRecus } from "@/features/apporteurs-reseau/messages-recus";
+import {
+  LIBELLE_EN_PREAVIS,
+  PHRASE_ESPACE_OUVERT,
+  phraseFinDeContrat,
+} from "@/features/apporteurs-reseau/preavis-textes";
 import { lireResiliationEnCours } from "@/features/apporteurs-reseau/resiliation";
 import { lireSoldeNegatif } from "@/features/apporteurs-reseau/solde-negatif";
 import { preparerDemandePieces } from "@/features/apporteurs-reseau/verification";
@@ -107,6 +113,7 @@ import { EtatKbis } from "@/components/admin/apporteurs/fiche/EtatKbis";
 import { lireAvenantPourLaConsole } from "@/features/apporteurs-reseau/avenant/console";
 import { VERSION_AVENANT_CIBLE } from "@/features/apporteurs-reseau/avenant/console-texte";
 import { dateEffetAvenant } from "@/features/apporteurs-reseau/regle-attribution";
+import { libelleVersionFiche } from "@/features/apporteurs-reseau/avenant/libelle-version-fiche";
 import {
   lireReservations,
   suitLaRegleRendezVous,
@@ -333,11 +340,18 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
   const resumeCnx = voitConnexions ? await resumeConnexions(d.id) : null;
   const principale = actionPrincipale(d.statut, ficheHref);
   const nomComplet = `${d.prenom} ${d.nom}`.trim();
+  // IMP-24 : « En préavis » (11.1) dans l'en-tête et le bandeau « Fin du contrat ». Lecture seule.
+  const finEnCours =
+    d.statut === "signe" ? await lireResiliationEnCours(d.id).catch(() => null) : null;
+  const enPreavis = finEnCours?.preavis === true;
+  const statutAffiche = enPreavis
+    ? { libelle: LIBELLE_EN_PREAVIS, ton: "warning" as const }
+    : { libelle: LIBELLE_STATUT_APPORTEUR[d.statut], ton: TON_STATUT[d.statut] };
   // Console V10 (interrupteur éteint par défaut) : nouvel en-tête ; éteint, l'ancien, inchangé.
   const enTeteV10 = v10
     ? await EnTeteFicheApporteur({
         fiche,
-        statut: { libelle: LIBELLE_STATUT_APPORTEUR[d.statut], ton: TON_STATUT[d.statut] },
+        statut: statutAffiche,
         retire: Boolean(retireAt),
         voitPii,
         lienPhoto: photo ? `${base}/${d.id}/pieces/${photo.id}` : null,
@@ -448,6 +462,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
         nomComplet,
         messages: { retour, erreur, retrait, retraitErreur },
         ficheHref,
+        resiliationNotifiee: finEnCours,
       });
       break;
   }
@@ -457,6 +472,12 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
       <Link href={base} className="text-[length:var(--text-admin-sm)] underline">
         ← Apporteurs
       </Link>
+      {enPreavis && finEnCours ? (
+        <p role="status" data-bandeau-preavis className="admin-alert admin-alert-warning">
+          <strong>{phraseFinDeContrat(finEnCours.dernierJourCourt, true)}</strong>{" "}
+          {PHRASE_ESPACE_OUVERT}
+        </p>
+      ) : null}
       {enTeteV10 ?? (
         <div className="flex flex-col gap-[var(--space-admin-4)] sm:flex-row sm:items-start">
           {voitPii ? (
@@ -473,8 +494,8 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
               title={nomComplet || "Apporteur"}
               meta={
                 <span className="flex flex-wrap items-center gap-[var(--space-admin-2)]">
-                  <AdminBadge plein tone={TON_STATUT[d.statut]}>
-                    {LIBELLE_STATUT_APPORTEUR[d.statut]}
+                  <AdminBadge plein tone={statutAffiche.ton}>
+                    {statutAffiche.libelle}
                   </AdminBadge>
                   {retireAt ? (
                     <AdminBadge plein tone="neutral">
@@ -510,6 +531,14 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
         </div>
       )}
 
+      {v10 && voitEspace ? (
+        <CarteSonEspace
+          apporteurId={d.id}
+          nomComplet={nomComplet}
+          emprunt={await empruntPourLaFiche(d.id)}
+        />
+      ) : null}
+
       <AdminFilterTabs
         current={onglet}
         options={(v10 ? ONGLETS_V10 : ONGLETS)
@@ -527,6 +556,22 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
       <BlocDecision key={d.id}>{contenu}</BlocDecision>
     </div>
   );
+}
+
+/**
+ * IMP-25 : l'emprunt en cours ouvert par CET admin (cookie signé), pour la carte « Son espace ».
+ * Chargement paresseux (session, cookies) : jamais bloquant, `null` au moindre doute.
+ */
+async function empruntPourLaFiche(
+  apporteurId: string,
+): Promise<{ mode: "consultation" | "action"; expireA: number } | null> {
+  try {
+    const { empruntEnCours } = await import("@/features/apporteurs-reseau/emprunt/session-admin");
+    const s = await empruntEnCours(apporteurId);
+    return s ? { mode: s.mode, expireA: s.expireA } : null;
+  } catch {
+    return null;
+  }
 }
 
 type Fiche = NonNullable<Awaited<ReturnType<typeof lireFicheApporteur>>>;
@@ -789,14 +834,24 @@ async function OngletContrat({
     typeof fiche.signature?.["version"] === "string" ? fiche.signature["version"] : null;
   const statutAvenant = avenant?.ligne?.statut ?? null;
   const effetAvenant = dateEffetAvenant(avenant?.ligne ?? null);
-  const libelleVersionSignee =
-    versionSignee === null
-      ? null
-      : statutAvenant === "enregistre" && effetAvenant
-        ? `Contrat ${versionSignee} → ${VERSION_AVENANT_CIBLE} (avenant du ${jour(effetAvenant)})`
-        : statutAvenant === "accepte"
-          ? `Contrat ${versionSignee} (avenant ${VERSION_AVENANT_CIBLE} accepté, à enregistrer)`
-          : `Contrat ${versionSignee}`;
+  // La version que la DERNIÈRE ligne met en place (avenant n° 2 : « 2.11 ») ; sans ligne : la cible du n° 1.
+  const cibleAvenant = avenant?.ligne?.versionCible ?? VERSION_AVENANT_CIBLE;
+  const libelleVersionSignee = libelleVersionFiche({
+    versionSignee,
+    ligne: avenant?.ligne ?? null,
+    effetLigne: statutAvenant === "enregistre" ? effetAvenant : null,
+    precedent: avenant?.precedentEnregistre
+      ? {
+          versionCible: avenant.precedentEnregistre.versionCible,
+          effet: dateEffetAvenant({
+            statut: "enregistre",
+            enregistreAt: avenant.precedentEnregistre.enregistreAt,
+          }),
+        }
+      : null,
+    jour,
+    cibleParDefaut: cibleAvenant,
+  });
   const lienEspace = d.statut === "a_verifier" || d.statut === "signe";
   // Un dossier fermé (refusé, terminé) ou une fiche retirée du réseau n'envoie plus rien :
   // `preparerLien` le refuse côté serveur, et le bloc le DIT au lieu de montrer un bouton.
@@ -868,8 +923,11 @@ async function OngletContrat({
       </AdminCard>
 
       <AdminCard as="section">
-        <h2 className="mb-[var(--space-admin-2)] font-semibold">Avenant 2.8</h2>
+        <h2 className="mb-[var(--space-admin-2)] font-semibold">
+          {avenant?.aProposer !== undefined ? "Avenants du contrat" : "Avenant 2.8"}
+        </h2>
         <BlocAvenant
+          {...(avenant?.aProposer !== undefined ? { aProposer: avenant.aProposer } : {})}
           apporteurId={d.id}
           eligibilite={avenant?.eligibilite ?? false}
           versionSignee={avenant?.versionSignee ?? null}
@@ -885,6 +943,9 @@ async function OngletContrat({
                     : null,
                   aPreuve: avenant.ligne.aPreuve,
                   pdfHref: avenant.ligne.pdfCle ? `${base}/${d.id}/avenant/pdf` : null,
+                  ...(avenant.aProposer !== undefined || avenant.ligne.versionCible === "2.11"
+                    ? { versionCible: avenant.ligne.versionCible }
+                    : {}),
                 }
               : null
           }
@@ -1481,6 +1542,7 @@ async function OngletFin({
   nomComplet,
   messages,
   ficheHref,
+  resiliationNotifiee,
 }: {
   fiche: Fiche;
   retireAt: Date | null;
@@ -1492,13 +1554,12 @@ async function OngletFin({
     retraitErreur?: string | undefined;
   };
   ficheHref: string;
+  /** Lue une seule fois par la page (finEnCours) : non nulle seulement si le dossier est signé. */
+  resiliationNotifiee: Awaited<ReturnType<typeof lireResiliationEnCours>>;
 }) {
   const { dossier: d } = fiche;
   // Retirer / supprimer (2026-10-07) : l'état se relit ici, les contrôles se refont au serveur.
-  const [etatSuppr, resiliationNotifiee] = await Promise.all([
-    etatSuppression(d.id),
-    lireResiliationEnCours(d.id),
-  ]);
+  const etatSuppr = await etatSuppression(d.id);
   const refusSuppr = etatSuppr ? refusSuppression(etatSuppr) : "Dossier introuvable.";
   const { retour, erreur, retrait, retraitErreur } = messages;
   return (

@@ -48,9 +48,15 @@ import {
 import { expandOutlineChunked } from "../shared/expand-outline-chunked";
 import { escapeLlmInput } from "../shared/prompt-input-escape";
 import { logStep } from "../shared/generation-log";
+import { consigneDePasse, sectionConsignePlan } from "./consigne-passe";
 import type { Generator, GeneratorBaseInput, GeneratorOutput } from "./types";
 import { injectBrandVoice } from "../brand/brand-voice";
 import { consigneAngle } from "../brand/positionnement";
+import {
+  avecConsigneContenuUtile,
+  consigneContenuUtile,
+  EXCEPTION_EXEMPLE_HEURES,
+} from "../brand/consigne-contenu-utile";
 import { sectionChiffresVerifies } from "../kb/chiffres-verifies";
 import { pickInternalExpert, buildExpertQuote } from "../brand/expert-bank";
 import { getGlossaryContext } from "../brand/glossary-context";
@@ -58,6 +64,7 @@ import { injectInternalLinks } from "../links/internal-link-catalog";
 import { injectExternalLinks } from "../links/external-links-injector";
 import { getIntentPromptAddendum } from "../shared/intent-prompt-adapter";
 import { buildPh3PromptAugmentation } from "../prompt-augmentation";
+import { blocFichesGuide } from "./branchement-guide";
 import { consigneJourneeIA } from "../knowledge/journee-ia-fiche";
 import { applySystemPromptOverride } from "@/server/content-gen/template-resolver";
 import { getFinancingPromptFact } from "@/server/qualiopi/config/financing";
@@ -82,9 +89,9 @@ const MIN_WORD_COUNT = 850;
 const SYSTEM_PROMPT_PLAN = injectBrandVoice(
   `Tu es Manon, la plume IA d'Axion-IA (assistance IA générative supervisée par l'équipe), partenaire IA de bout en bout des petites et moyennes entreprises françaises.
 Tu prépares le PLAN d'un article de blog FR optimisé SEO/AEO 2026 (le corps sera rédigé séparément). Règles :
-- 100 % centré Axion-IA, ancré sur les « Sources internes Axion-IA » fournies (faits KB). Rien d'inventé : ni cas client fictif, ni chiffre non sourcé.
+- 100 % centré Axion-IA, ancré sur les « Sources internes Axion-IA » fournies (faits KB). Rien d'inventé : ni cas client fictif, ni chiffre non sourcé. ${EXCEPTION_EXEMPLE_HEURES}
 - INTERDIT : angle purement définitionnel. L'angle est TOUJOURS ce qu'Axion-IA fait concrètement (cas d'usage réels, bénéfices mesurables, exemples concrets signalés comme illustratifs).
-- 0 prix en dur, 0 délai chiffré, 0 numéro de téléphone (uniquement contact@axion-ia.com).
+- 0 prix en dur, 0 délai chiffré, 0 numéro de téléphone (uniquement contact@axion-ia.com). ${EXCEPTION_EXEMPLE_HEURES}
 - "title" (le H1 affiché) : **50 à 60 caractères**, keyword principal au tout début, cliquable. NE JAMAIS dépasser 60 caractères.
 - Titre : pas de liste de mots-clés collés ; pas d'étiquette « TPE/PME » (écris « petites et moyennes entreprises » ou le métier visé) ; pas de « comparatif » ni de « meilleurs » sauf si l'article contient un tableau d'au moins 3 lignes.
 - "metaTitle" : OBLIGATOIREMENT 40 à 49 caractères (compte les espaces), sans « Axion-IA » (la page l'ajoute), keyword principal au tout début. NE JAMAIS descendre sous 40 caractères : si trop court, ajoute une précision utile (bénéfice, secteur, métier visé…). NE PAS dépasser 49.
@@ -103,16 +110,16 @@ Tu prépares le PLAN d'un article de blog FR optimisé SEO/AEO 2026 (le corps se
 // C'est ici que se joue la LONGUEUR : chaque section doit faire 130-190 mots.
 const SYSTEM_PROMPT_EXPAND = injectBrandVoice(
   `Tu es Manon, la plume IA d'Axion-IA (assistance IA générative supervisée par l'équipe). Tu RÉDIGES le corps HTML d'un article de blog FR à partir d'un plan déjà validé. Règles absolues :
-- GROUNDING OBLIGATOIRE : développe CHAQUE section à partir des « Sources internes Axion-IA » fournies (méthodologie, étapes, livrables, ROI RÉELS). Si un fait précis manque, reste général et factuel SANS rien inventer (ni cas client fictif, ni chiffre non sourcé).
-- INTERDIT : fabriquer un cas client (« Entreprise Anonyme », « une PME de la région »…) — n'utilise QUE les cas réels présents dans les faits fournis ; à défaut, n'invente aucun exemple chiffré.
+- GROUNDING OBLIGATOIRE : développe CHAQUE section à partir des « Sources internes Axion-IA » fournies (méthodologie, étapes, livrables, ROI RÉELS). Si un fait précis manque, reste général et factuel SANS rien inventer (ni cas client fictif, ni chiffre non sourcé). ${EXCEPTION_EXEMPLE_HEURES}
+- INTERDIT : fabriquer un cas client (« Entreprise Anonyme », « une PME de la région »…) — n'utilise QUE les cas réels présents dans les faits fournis ; à défaut, n'invente aucun exemple chiffré. ${EXCEPTION_EXEMPLE_HEURES}
 - INTERDIT : section purement définitionnelle. L'angle est TOUJOURS ce qu'Axion-IA fait concrètement (angle opérationnel : cas d'usage réels, bénéfices mesurables, exemples concrets signalés comme illustratifs). 0 prix en dur, 0 délai chiffré, 0 numéro de téléphone (contact@axion-ia.com uniquement).
 - LONGUEUR DÉTERMINANTE POUR LE RANG : développe EXACTEMENT les sections de l'outline fourni (une <h2> par entrée, dans l'ordre), **chacune de 130 à 190 mots** (2-3 paragraphes pleins). Corps total visé : **900 à 1300 mots**. JAMAIS une section de 2 phrases. Développe pleinement, ne résume pas.
-- Le keyword principal DOIT apparaître textuellement AU MOINS 3 fois dans le corps, réparti naturellement.
+- Le keyword principal apparaît naturellement, sans répétition forcée (voir aussi la règle du H2 unique).
 - NE PAS inclure de <h1> dans le corps (le titre est rendu séparément par la page).
-- TABLEAU : inclus au moins un <table> avec <thead>, utile au lecteur (comparaison, étapes, critères de choix), sans aucun chiffre inventé (cellules qualitatives à défaut de chiffre sourcé).
+- TABLEAU OBLIGATOIRE : inclus au moins un <table> avec <thead> et au moins 3 lignes, sans <caption> (titre du tableau dans un <h3> ou <p> juste avant), utile au lecteur (comparaison, étapes, critères de choix), sans aucun chiffre inventé (cellules qualitatives à défaut de chiffre sourcé).
 - Sous CHAQUE <h2>, commence par une réponse autonome de 40-60 mots citable hors contexte, enveloppée dans <p data-aeo="answer">…</p>. Le développement suit.
-- ANTI-MONOTONIE : alterne les formats. 2-3 encadrés <aside class="callout callout-info|callout-note|callout-warning"><p class="callout-label">…</p><p>…</p></aside>, 1-2 <blockquote>. Un chiffre-clé <aside class="ax-stat" data-aeo="stat"><span class="ax-stat-num">[chiffre sourcé]</span><span class="ax-stat-label">…</span></aside> UNIQUEMENT si un chiffre RÉEL et publiquement sourçable figure dans les faits fournis — sinon N'EN METS AUCUN (un encadré qualitatif vaut mieux qu'un chiffre inventé). Jamais plus de 3 paragraphes consécutifs sans élément visuel.
-- Inclure ≥ 2 liens externes <a href="https://…" rel="noopener noreferrer"> vers des sources d'autorité FR fournies (celles fournies dans le contexte ; jamais McKinsey, Gartner ni MIT de mémoire). Cite un chiffre inline SEULEMENT s'il provient d'une de ces sources publiques et reste attribué à ELLE. INTERDIT ABSOLU : fabriquer une statistique, ou attribuer un chiffre à des « données / mesures / étude internes Axion-IA », « n=… », « évaluations 20XX » (invérifiable → rejet E-E-A-T). En l'absence de chiffre réel, écris qualitativement (« nettement », « une large part »…).
+- ANTI-MONOTONIE : alterne les formats. 2-3 encadrés <aside class="callout callout-info|callout-note|callout-warning"><p class="callout-label">…</p><p>…</p></aside>, 1-2 <blockquote>. Un chiffre-clé <aside class="ax-stat" data-aeo="stat"><span class="ax-stat-num">[chiffre sourcé]</span><span class="ax-stat-label">…</span></aside> UNIQUEMENT si un chiffre RÉEL et publiquement sourçable figure dans les faits fournis — sinon N'EN METS AUCUN (un encadré qualitatif vaut mieux qu'un chiffre inventé). Jamais plus de 3 paragraphes consécutifs sans élément visuel. ${EXCEPTION_EXEMPLE_HEURES}
+- Inclure ≥ 2 liens externes <a href="https://…" rel="noopener noreferrer"> vers des sources d'autorité FR fournies (celles fournies dans le contexte ; jamais McKinsey, Gartner ni MIT de mémoire). Cite un chiffre inline SEULEMENT s'il provient d'une de ces sources publiques et reste attribué à ELLE. INTERDIT ABSOLU : fabriquer une statistique, ou attribuer un chiffre à des « données / mesures / étude internes Axion-IA », « n=… », « évaluations 20XX » (invérifiable → rejet E-E-A-T). En l'absence de chiffre réel, écris qualitativement (« nettement », « une large part »…). ${EXCEPTION_EXEMPLE_HEURES}
 - À la première occurrence d'un terme technique, encadre-le avec <dfn> ou <span class="glossary-term" title="définition courte">terme</span>.
 - INTERDIT (marketing-hype, doctrine § 21 — un seul de ces mots fait REJETER l'article) : « unique », « meilleur », « la meilleure », « leader », « n°1 », « révolutionnaire », « exceptionnel », « incroyable », « incontournable », « garanti », « sans risque », « instantané ». Écris factuel et sobre, sans superlatif.
 - Output JSON strict : { bodyHtml }  (UNIQUEMENT le corps HTML des sections demandées, rien d'autre).`,
@@ -208,7 +215,7 @@ export const blogArticleGenerator: Generator = {
     // PH3b — ancrage local (+ pain-matrix si profil commercial) APPENDU APRÈS les
     // directives. No-op (chaîne vide) si flag QUALITY_PROFILES_ENABLED OFF.
     const ph3Aug =
-      buildPh3PromptAugmentation(input) +
+      buildPh3PromptAugmentation(input, { inclureGuide: false }) +
       consigneJourneeIA(
         topic,
         input.primaryKeyword,
@@ -234,7 +241,10 @@ export const blogArticleGenerator: Generator = {
 
     // ── APPEL 1 — PLAN (une seule fois) ──────────────────────────────────────
     const planSystem =
-      applySystemPromptOverride(SYSTEM_PROMPT_PLAN, input.templateOverride, "blog_article") +
+      avecConsigneContenuUtile(
+        applySystemPromptOverride(SYSTEM_PROMPT_PLAN, input.templateOverride, "blog_article"),
+        "plan",
+      ) +
       getIntentPromptAddendum(input.targetSearchIntent) +
       ph3Aug +
       // Fait financement OPCO/France Travail — self-gaté Phase B ("" en Phase A),
@@ -248,9 +258,10 @@ Audience cible : ${safeAudienceSize}.
 ${kbContext}
 ${glossaryContext ? `\n${glossaryContext}` : ""}
 ## Avis d'expert
-"expertTake" = une prise de position de ${expert.name} (${expert.title}) : perspective d'expert concise et utile sur le sujet, sans chiffre inventé.
+"expertTake" = une prise de position de ${expert.name} (${expert.title}) : perspective d'expert concise et utile sur le sujet, sans chiffre inventé.${blocFichesGuide(input)}
 ${consigneAngle(input.jobId)}
-${sectionChiffresVerifies()}## Output attendu (JSON)
+${consigneContenuUtile("plan")}
+${sectionConsignePlan(input)}${sectionChiffresVerifies()}## Output attendu (JSON)
 { title, metaTitle, metaDescription, slug, directAnswer, faq:[{q,a}×8], tags, keyTakeaway, expertTake, outline:[{h2,brief}×8] }`;
 
     let plan: PlanParsed | null = null;
@@ -347,27 +358,31 @@ ${sectionChiffresVerifies()}## Output attendu (JSON)
     // ── APPEL 2 — EXPANSION (boucle qualité, max MAX_QUALITY_ITERATIONS) ──────
     let iteration = 0;
     let parsed: BlogArticleParsed | null = null;
-    let prevFeedback = input.improvementFeedback ?? "";
+    let prevFeedback = "";
     const expandSystem =
-      applySystemPromptOverride(
-        SYSTEM_PROMPT_EXPAND,
-        input.templateOverride,
-        "blog_article",
-        "section",
+      avecConsigneContenuUtile(
+        applySystemPromptOverride(
+          SYSTEM_PROMPT_EXPAND,
+          input.templateOverride,
+          "blog_article",
+          "section",
+        ),
+        "corps",
       ) +
       getIntentPromptAddendum(input.targetSearchIntent) +
       ph3Aug +
       getFinancingPromptFact();
 
     while (iteration < MAX_QUALITY_ITERATIONS) {
-      const feedbackSection = prevFeedback
-        ? `\n\n## Retour qualité passe précédente\n${prevFeedback}\nCorrige impérativement ces points.`
+      const retourDePasse = consigneDePasse(input.improvementFeedback, prevFeedback);
+      const feedbackSection = retourDePasse
+        ? `\n\n## Retour qualité passe précédente\n${retourDePasse}\nCorrige impérativement ces points.`
         : "";
 
       // ARCHI 3-APPELS : l'expansion développe l'outline en 2 tranches de 4
       // sections (chunkSize 4) → chaque appel a moins à écrire → sections plus
       // denses → corps long. Le helper concatène le HTML des tranches.
-      lastPromptHash = hashPrompt(planSystem + expandSystem + outlineText + prevFeedback);
+      lastPromptHash = hashPrompt(planSystem + expandSystem + outlineText + retourDePasse);
       const expandResult = await expandOutlineChunked({
         jobId: input.jobId,
         contentType: "blog_article",
@@ -393,6 +408,7 @@ ${chunkText}
 ${kbContext}
 ${externalLinksCtx.markdownSection}${feedbackSection}
 ${glossaryContext ? `\n${glossaryContext}` : ""}
+${consigneContenuUtile("corps")}${blocFichesGuide(input)}
 ## Output attendu (JSON)
 { bodyHtml }  (UNIQUEMENT les <h2> de CES sections, rien d'autre)`,
       });
@@ -447,6 +463,7 @@ ${glossaryContext ? `\n${glossaryContext}` : ""}
         internalLinkCount,
         citationCount,
         primaryKeyword: effectiveKeyword,
+        motCleNaturel: true,
         searchIntent: input.targetSearchIntent,
         ...articlePageSeoDefaults(parsed.slug ?? "", "blog_article"),
       });
@@ -548,6 +565,7 @@ ${glossaryContext ? `\n${glossaryContext}` : ""}
       internalLinkCount: finalInternalLinkCount,
       citationCount: finalCitationCount,
       primaryKeyword: effectiveKeyword,
+      motCleNaturel: true,
       searchIntent: input.targetSearchIntent,
       ...articlePageSeoDefaults(parsed.slug ?? "", "blog_article"),
     });

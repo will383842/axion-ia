@@ -1,0 +1,310 @@
+import type { ReactNode } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { ArticleSources, type ArticleSourceItem } from "@/components/content-gen/ArticleSources";
+import { ArticleTransparencyBlock } from "@/components/content-gen/ArticleTransparencyBlock";
+import { UnsplashCredit } from "@/components/media/UnsplashCredit";
+import {
+  estUrlPhotoUnsplash,
+  photoAffichable,
+  urlUnsplashLargeur,
+} from "@/lib/images/photo-unsplash";
+import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
+import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
+import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
+import { Section } from "@/components/pages-2027/socle/Section";
+import { Titre } from "@/components/pages-2027/socle/Titre";
+import {
+  AppelFinal2027,
+  Feuille2027,
+  GrilleArticles,
+  ImageRubrique,
+  dateLongue,
+  jourIso,
+  libelleRubrique,
+  teinteDe,
+  type CarteArticle2027,
+} from "./commun";
+import { itemListBlog2027 } from "./jsonld-2027";
+
+export interface PropsArticle2027 {
+  readonly titre: string;
+  readonly chapo: string;
+  readonly categorySlug: string | null;
+  /** Libellé de la catégorie tel que la page l'a chargé (repli si la rubrique n'est pas dans la surcouche). */
+  readonly categorie: string;
+  readonly publieLe: string;
+  readonly majLe: string | null;
+  readonly lecture: string;
+  /** Signature : Williams Jullin (décision du 02/12), fiche `/equipe/williams`. */
+  readonly auteur: { nom: string; href: string; role: string; avatarUrl: string };
+  /** Corps déjà assaini, ancres de titres posées (`buildToc`), liens internes préfixés. */
+  readonly html: string;
+  readonly sommaire: ReadonlyArray<{ anchor: string; title: string }>;
+  readonly essentiel: string | null;
+  /** FAQ rendue par le module existant `ArticleFaq` (réponses nettoyées, FAQPage unique, `dateModified`). */
+  readonly faqNode: ReactNode;
+  /** Photo de l'article quand il en a une (le BlogPosting la déclare) ; sinon l'illustration de rubrique. */
+  readonly photo: {
+    src: string;
+    alt: string;
+    /** Photographe Unsplash (F122) : requis pour afficher une photo Unsplash, sinon illustration. */
+    photographerName?: string | null;
+    photographerUrl?: string | null;
+  } | null;
+  readonly jsonLd: ReadonlyArray<Record<string, unknown>>;
+  readonly fil: ReadonlyArray<{ nom: string; href: string }>;
+  readonly sources: ReadonlyArray<ArticleSourceItem>;
+  readonly sourcesVerifiees: Date | null;
+  /** Adresses déjà complètes (avec `/fr`), telles que `loadAdjacentArticles` les rend. */
+  readonly voisins: {
+    prev: { title: string; href: string } | null;
+    next: { title: string; href: string } | null;
+  };
+  readonly lies: ReadonlyArray<CarteArticle2027>;
+  /** Alternative markdown pour les moteurs (articles indexables seulement), comme l'ancien rendu. */
+  readonly markdown: { href: string; title: string } | null;
+  /** Modules existants de la page, repris tels quels : infographies reçues, questions associées. */
+  readonly complements: ReactNode;
+  /** Modules existants de fin de page : encart vidéo, inscription à la lettre, liens commerciaux. */
+  readonly fin: ReactNode;
+}
+
+/**
+ * Article v2027 : ne lit que ce que la page a déjà chargé et calculé (mêmes champs que l'ancien rendu, mêmes JSON-LD).
+ * Corps serveur, aucun JavaScript client. Le texte de l'article est celui du générateur, jamais modifié ici.
+ */
+export function CorpsArticle2027(p: PropsArticle2027) {
+  const jPub = jourIso(p.publieLe);
+  const jMaj = jourIso(p.majLe);
+  // Fil : Accueil, Blog, [rubrique], article : la rubrique n'est liée que si elle est rendable.
+  const rubriqueLiee = p.fil.length > 3;
+  const rubriqueNom = libelleRubrique(p.categorySlug, p.categorie || "Blog");
+  const aUnSommaire = p.sommaire.length >= 3;
+  // F122 : une photo Unsplash n'est montrée qu'avec le crédit complet du photographe ; sinon
+  // l'illustration de rubrique. Une image locale garde son comportement.
+  const photoUnsplash = p.photo !== null && estUrlPhotoUnsplash(p.photo.src);
+  const photoRetenue =
+    p.photo &&
+    (!photoUnsplash ||
+      photoAffichable(p.photo.src, { nom: p.photo.photographerName, url: p.photo.photographerUrl }))
+      ? p.photo
+      : null;
+
+  return (
+    <CadrePage2027 cle="blog-article">
+      <Feuille2027 />
+      <JsonLd
+        graphe={[
+          ...p.jsonLd,
+          ...(p.lies.length > 0
+            ? [itemListBlog2027(p.fil[p.fil.length - 1]?.href ?? "/blog", "À lire aussi", p.lies)]
+            : []),
+        ]}
+      />
+      {p.markdown ? (
+        <link
+          rel="alternate"
+          type="text/markdown"
+          href={p.markdown.href}
+          title={p.markdown.title}
+        />
+      ) : null}
+      <article className="bl-art">
+        <header className="p27-sec bl-a-top" aria-labelledby="hero-heading">
+          <div className="p27-in">
+            <FilAriane
+              items={p.fil.map((it, i) =>
+                rubriqueLiee && i === 2 ? { ...it, nom: rubriqueNom } : it,
+              )}
+            />
+            <Link className="bl-retour" href="/fr/blog" prefetch={false}>
+              ‹ Le blog
+            </Link>
+            <p>
+              {rubriqueLiee && p.categorySlug ? (
+                <Link
+                  className={`bl-kick bl-tt--${teinteDe(p.categorySlug)}`}
+                  href={`/fr/blog/categorie/${p.categorySlug}`}
+                  prefetch={false}
+                >
+                  {rubriqueNom}
+                </Link>
+              ) : (
+                <span className={`bl-kick bl-tt--${teinteDe(p.categorySlug)}`}>{rubriqueNom}</span>
+              )}
+            </p>
+            <Titre niveau={1} texte={p.titre} id="hero-heading" large />
+            {p.chapo ? (
+              <p className="bl-a-chapo" data-en-bref>
+                {p.chapo}
+              </p>
+            ) : null}
+            <div className="bl-by">
+              <div className="bl-qui">
+                <Image
+                  className="bl-por"
+                  src={p.auteur.avatarUrl}
+                  width={104}
+                  height={104}
+                  sizes="52px"
+                  alt={`Portrait de ${p.auteur.nom}`}
+                />
+                <span>
+                  <b>
+                    <Link href={`/fr${p.auteur.href}`} rel="author" prefetch={false}>
+                      {p.auteur.nom}
+                    </Link>
+                  </b>
+                  <span className="bl-role">{p.auteur.role}</span>
+                </span>
+              </div>
+              <span className="bl-dates">
+                {jPub ? (
+                  <span>
+                    Publié le <time dateTime={jPub}>{dateLongue(jPub)}</time>
+                  </span>
+                ) : null}
+                {jMaj && jMaj !== jPub ? (
+                  <span>
+                    Mis à jour le <time dateTime={jMaj}>{dateLongue(jMaj)}</time>
+                  </span>
+                ) : null}
+                {p.lecture ? <span>{p.lecture} de lecture</span> : null}
+              </span>
+            </div>
+            <figure className="bl-fig">
+              {photoRetenue ? (
+                <>
+                  <div className="bl-photo">
+                    <Image
+                      className="bl-ph bl-ph--art"
+                      src={
+                        photoUnsplash
+                          ? urlUnsplashLargeur(photoRetenue.src, 1200)
+                          : photoRetenue.src
+                      }
+                      alt={photoRetenue.alt}
+                      fill
+                      priority
+                      unoptimized={photoUnsplash}
+                      sizes="(max-width: 1100px) 100vw, 1100px"
+                    />
+                  </div>
+                  {photoUnsplash ? (
+                    <figcaption>
+                      <UnsplashCredit
+                        photographerName={photoRetenue.photographerName}
+                        photographerUrl={photoRetenue.photographerUrl}
+                      />
+                    </figcaption>
+                  ) : null}
+                </>
+              ) : (
+                <>
+                  <ImageRubrique
+                    categorySlug={p.categorySlug}
+                    priorite
+                    decorative={false}
+                    classe="bl-ph bl-ph--art"
+                  />
+                  <figcaption>Illustration : Axion-IA.com.</figcaption>
+                </>
+              )}
+            </figure>
+          </div>
+        </header>
+
+        <div className="p27-sec bl-a-corps">
+          <div className="p27-in">
+            <div className="bl-a-grid">
+              {aUnSommaire ? (
+                <nav className="bl-som" aria-labelledby="t-som">
+                  <details open>
+                    <summary id="t-som">Dans cet article</summary>
+                    <ol>
+                      {p.sommaire.map((s) => (
+                        <li key={s.anchor}>
+                          <a href={`#${s.anchor}`}>{s.title}</a>
+                        </li>
+                      ))}
+                    </ol>
+                  </details>
+                </nav>
+              ) : null}
+              <div className="bl-a-main">
+                {p.essentiel ? (
+                  <section className="bl-ess" aria-labelledby="t-ess">
+                    <h2 id="t-ess">L’essentiel</h2>
+                    <p className="tldr-answer" data-aeo="tldr">
+                      {p.essentiel}
+                    </p>
+                  </section>
+                ) : null}
+                <div className="bl-prose" dangerouslySetInnerHTML={{ __html: p.html }} />
+                <p className="bl-ia">
+                  <strong>Rédaction.</strong> Article rédigé avec l’aide d’une IA générative, sous
+                  la direction de{" "}
+                  <Link href={`/fr${p.auteur.href}`} prefetch={false}>
+                    {p.auteur.nom}
+                  </Link>
+                  , puis relu avant publication.{" "}
+                  <Link href="/fr/transparence" prefetch={false}>
+                    Notre transparence sur l’IA
+                  </Link>
+                  .
+                </p>
+                {p.voisins.prev || p.voisins.next ? (
+                  <nav className="bl-pn" aria-label="Articles précédent et suivant">
+                    {p.voisins.prev ? (
+                      <Link href={p.voisins.prev.href} prefetch={false}>
+                        <small>Précédent</small>
+                        {p.voisins.prev.title}
+                      </Link>
+                    ) : (
+                      <span />
+                    )}
+                    {p.voisins.next ? (
+                      <Link href={p.voisins.next.href} prefetch={false}>
+                        <small>Suivant</small>
+                        {p.voisins.next.title}
+                      </Link>
+                    ) : null}
+                  </nav>
+                ) : null}
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      {p.faqNode}
+
+      <div className="bl-pied p27-in">
+        <ArticleSources
+          items={p.sources}
+          locale="fr"
+          lastVerified={p.sourcesVerifiees ? p.sourcesVerifiees.toISOString().slice(0, 10) : null}
+        />
+        <ArticleTransparencyBlock
+          lastVerified={p.sourcesVerifiees}
+          updateCycleDays={90}
+          locale="fr"
+        />
+      </div>
+
+      {p.complements}
+
+      {p.lies.length > 0 ? (
+        <Section fond="sable" id="lire-aussi" etiquette="t-la">
+          <Titre niveau={2} texte={{ avant: "À lire ", accent: "aussi" }} id="t-la" />
+          <GrilleArticles articles={p.lies} />
+        </Section>
+      ) : null}
+
+      {p.fin}
+
+      <AppelFinal2027 depuis="blog-article" />
+    </CadrePage2027>
+  );
+}

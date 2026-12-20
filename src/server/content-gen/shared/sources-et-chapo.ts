@@ -25,6 +25,19 @@ export function nomDeDomaine(url: string): string | null {
 }
 
 /**
+ * Titre de source lisible : marques Markdown retirées (`**`, `__`, `` ` ``, `*`
+ * d'emphase) ; titre vide ou adresse brute → nom de domaine de `url`.
+ */
+export function titreSourceLisible(titre: string | null | undefined, url: string): string {
+  const net = (titre ?? "")
+    .replace(/\*{1,3}|_{2,3}|`/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (net && !ADRESSE_BRUTE_RE.test(net)) return net;
+  return nomDeDomaine(url) ?? nomDeDomaine(net) ?? net;
+}
+
+/**
  * Garantit un seul bloc « Sources » à l'écran.
  *
  * - `aDesCitationsEnBase` : le bloc « Sources & méthodologie » les affiche déjà →
@@ -41,10 +54,10 @@ export function unSeulBlocSources(html: string, aDesCitationsEnBase: boolean): s
   return html.replace(SECTION_SOURCES_RE, (section) =>
     section.replace(ANCRE_RE, (tout, ouvrante: string, texte: string, fermante: string) => {
       const texteNu = texte.replace(/<[^>]*>/g, "").trim();
-      if (!ADRESSE_BRUTE_RE.test(texteNu)) return tout;
-      const href = HREF_RE.exec(ouvrante)?.[1];
-      const domaine = nomDeDomaine(href ?? texteNu) ?? nomDeDomaine(texteNu);
-      return domaine ? `${ouvrante}${domaine}${fermante}` : tout;
+      const href = HREF_RE.exec(ouvrante)?.[1] ?? texteNu;
+      const lisible = titreSourceLisible(texteNu, href);
+      if (!lisible || lisible === texteNu) return tout;
+      return `${ouvrante}${lisible.replace(/&(?![a-z]+;|#\d+;)/gi, "&amp;")}${fermante}`;
     }),
   );
 }

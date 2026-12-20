@@ -7,7 +7,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const { requireAdminMock, enqueueMock, readSnapshotMock, countRealMock } = vi.hoisted(() => ({
   requireAdminMock: vi.fn(async () => ({ id: "admin-1", role: "admin" })),
-  enqueueMock: vi.fn(async () => ({ jobId: "job-1" })),
+  enqueueMock: vi.fn(async () => ({ ok: true as const, jobId: "job-1", dejaLance: false })),
   readSnapshotMock: vi.fn<() => Promise<unknown>>(),
   countRealMock: vi.fn<() => Promise<number>>(),
 }));
@@ -69,5 +69,21 @@ describe("generateBarometerArticle — garde réel-vs-seed", () => {
     expect(enqueueMock).toHaveBeenCalledWith(
       expect.objectContaining({ contentType: "barometer_insight" }),
     );
+  });
+
+  it("renvoie la phrase du refus de lancement dans { ok:false, error }", async () => {
+    readSnapshotMock.mockResolvedValue(SEEDED_SNAPSHOT);
+    countRealMock.mockResolvedValue(5);
+    enqueueMock.mockResolvedValueOnce({
+      ok: false as never,
+      message: "La file de génération est injoignable. Rien n'a été lancé.",
+    } as never);
+
+    const res = await generateBarometerArticle();
+
+    expect(res).toEqual({
+      ok: false,
+      error: "La file de génération est injoignable. Rien n'a été lancé.",
+    });
   });
 });

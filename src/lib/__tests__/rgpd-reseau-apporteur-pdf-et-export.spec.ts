@@ -24,11 +24,14 @@ const h = vi.hoisted(() => ({
   changementFindMany: vi.fn(),
   changementFindFirst: vi.fn(),
   blocagesFindMany: vi.fn(),
+  absencesFindMany: vi.fn(),
   changementUpdateMany: vi.fn(),
 }));
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    teamMemberDemande: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
+    teamMemberDemandeAppel: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
     // SIRET de l'établissement (2026-10-08) : aucun dans ces scénarios.
     apporteurReseauSiret: { findUnique: async () => null },
     // Primes de challenge (lot I, #2464) : aucune dans ces scénarios.
@@ -46,6 +49,8 @@ vi.mock("@/lib/prisma", () => ({
     apporteurConnexion: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
     // Changements d'adresse e-mail (plan 2026-12-12) : aucun dans la plupart des scénarios.
     apporteurBlocageDeclaration: { findMany: (...a: unknown[]) => h.blocagesFindMany(...a) },
+    apporteurIndisponibilite: { findMany: (...a: unknown[]) => h.absencesFindMany(...a) },
+    siteSetting: { updateMany: async () => ({ count: 0 }), findUnique: async () => null },
     apporteurChangementEmail: {
       findMany: (...a: unknown[]) => h.changementFindMany(...a),
       findFirst: (...a: unknown[]) => h.changementFindFirst(...a),
@@ -78,6 +83,7 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 vi.mock("@/lib/security/email-hash", () => ({ hashEmailForLookup: () => "empreinte" }));
+vi.mock("@/lib/chiffrer-parole", () => ({ dechiffrerParoleOuNull: (v: string | null) => v }));
 vi.mock("@/lib/pii-crypto", () => ({
   decryptPii: (v: string | null) => (v ? v.replace(/^enc:/, "") : null),
 }));
@@ -101,6 +107,8 @@ beforeEach(() => {
   vi.clearAllMocks();
   h.blocagesFindMany.mockReset();
   h.blocagesFindMany.mockResolvedValue([]);
+  h.absencesFindMany.mockReset();
+  h.absencesFindMany.mockResolvedValue([]);
   h.presUpdateMany.mockResolvedValue({ count: 0 });
   h.presFindMany.mockResolvedValue([]);
   h.pieceFindMany.mockResolvedValue([]);
@@ -455,6 +463,35 @@ describe("export art. 15 : l'apporteur retrouve tout ce qui le concerne", () => 
     h.blocagesFindMany.mockRejectedValue(Object.assign(new Error("absente"), { code: "P2021" }));
     const r = await exporterReseauApporteurPour("claire@exemple.fr");
     expect(r.apporteur!.blocagesDeclaration).toEqual([]);
+  });
+
+  it("absences (RGPD C2) : dates et annulation exportées, filtrées sur l'apporteur", async () => {
+    h.absencesFindMany.mockResolvedValue([
+      {
+        debutJour: new Date("2027-01-04"),
+        finJour: new Date("2027-01-08"),
+        creeAt: new Date("2026-12-20T09:00:00Z"),
+        annuleeAt: new Date("2026-12-21T09:00:00Z"),
+        id: "ne-sort-pas",
+      },
+    ]);
+    const r = await exporterReseauApporteurPour("claire@exemple.fr");
+    expect(h.absencesFindMany.mock.calls[0]![0].where).toEqual({ apporteurId: ID });
+    expect(r.apporteur!.absences).toEqual([
+      {
+        debutJour: new Date("2027-01-04"),
+        finJour: new Date("2027-01-08"),
+        declareeLe: new Date("2026-12-20T09:00:00Z"),
+        annuleeLe: new Date("2026-12-21T09:00:00Z"),
+      },
+    ]);
+    expect(JSON.stringify(r)).not.toContain("ne-sort-pas");
+  });
+
+  it("absences (RGPD C2) : table absente (P2021) → liste vide, l'export aboutit", async () => {
+    h.absencesFindMany.mockRejectedValue(Object.assign(new Error("absente"), { code: "P2021" }));
+    const r = await exporterReseauApporteurPour("claire@exemple.fr");
+    expect(r.apporteur!.absences).toEqual([]);
   });
 
   it("messages reçus : table absente (P2021) → liste vide, l'export aboutit", async () => {

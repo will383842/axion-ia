@@ -14,7 +14,7 @@ const h = vi.hoisted(() => ({
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     apporteurReseau: { findUnique: h.apporteur },
-    teamMemberDemande: { updateMany: h.maj },
+    teamMemberDemande: { updateMany: h.maj, findUnique: async () => ({ regime: null }) },
     teamMemberEvent: { create: h.evenement },
   },
 }));
@@ -100,7 +100,13 @@ describe("informerCollaborateur : fenêtre de rappel [DEM-1f]", () => {
     });
     expect(reprises()).toHaveLength(1);
     expect(reprises()[0]![0]).toEqual({
-      where: { id: "demande-1", repriseAt: null, rappelPersonneAt: null, rappelAxionAt: null },
+      where: {
+        id: "demande-1",
+        repriseAt: null,
+        rappelPersonneAt: null,
+        rappelAxionAt: null,
+        AND: [{ OR: [{ regime: null }, { regime: { not: "appel_v4" } }] }],
+      },
       data: { repriseAt: MAINTENANT, repriseMotif: "sans_fenetre", reprisePar: "systeme" },
     });
   });

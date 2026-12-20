@@ -2396,7 +2396,7 @@ export const PLAN_365: ReadonlyArray<SujetPlan365> = [
     id: "C391",
     question:
       "Prospecter des propriétaires avec des courriers personnalisés par l'IA : qu'est-ce qui est permis ?",
-    motCle: "prospection de mandats et RGPD",
+    motCle: "prospection des propriétaires et RGPD",
     intention: "information",
     modele: "faq",
     cta: "diagnostic",
@@ -6877,7 +6877,7 @@ export const PLAN_365: ReadonlyArray<SujetPlan365> = [
     id: "C419",
     question:
       "Peut-on extraire automatiquement les données des lettres de voiture et des bons de livraison ?",
-    motCle: "lecture automatique des documents de transport",
+    motCle: "lecture automatique des lettres de voiture",
     intention: "information",
     modele: "guide",
     cta: "diagnostic",

@@ -22,7 +22,12 @@ const m = vi.hoisted(() => ({
 }));
 
 vi.mock("server-only", () => ({}));
-vi.mock("@/lib/prisma", () => ({ prisma: m.prisma }));
+vi.mock("@/lib/prisma", () => {
+  const prisma = m.prisma as Record<string, unknown>;
+  prisma["$queryRaw"] = async () => [];
+  prisma["$transaction"] = async (fn: (tx: unknown) => Promise<unknown>) => fn(prisma);
+  return { prisma };
+});
 vi.mock("@/server/equipe/interrupteurs", () => ({
   CLES_EQUIPE: { fenetreDeclarationPage: "equipe.fenetre_declaration_page" },
   interrupteurEquipeActif: m.interrupteur,
@@ -46,6 +51,7 @@ import {
   texteLisibleAvenantPage,
   type PartiesAvenantPage,
 } from "../texte";
+import { avenantPageAccepte, lireAvenantPageActif } from "../depot";
 import { avenantPageEligible } from "../eligibilite";
 import { proposerAvenantPage, retirerPropositionAvenantPage } from "../proposition";
 import { deciderAvenantPage } from "../acceptation";
@@ -296,7 +302,11 @@ describe("acceptation", () => {
     const r = await deciderAvenantPage(base);
     expect(r).toEqual({ ok: true, statut: "accepte" });
     const appel = m.prisma.teamPageAvenant.updateMany.mock.calls[0]![0];
-    expect(appel.where).toEqual({ id: "avenant-1", statut: "propose" });
+    expect(appel.where).toEqual({
+      id: "avenant-1",
+      statut: "propose",
+      version: "demandes-page-v1",
+    });
     expect(appel.data.statut).toBe("accepte");
     const preuve = appel.data.preuve;
     expect(preuve).toMatchObject({
@@ -368,5 +378,34 @@ describe("isolation de `apporteur_avenants` et de la règle d'attribution", () =
         /teamPageAvenant|team_page_avenants/,
       );
     }
+  });
+});
+
+describe("lectures de `team_page_avenants` : filtres de version et de fin", () => {
+  it("n°12 : `avenantPageAccepte` ne lit QUE `demandes-page-v1` accepté (l'option d'appel n'active jamais l'ancienne règle)", async () => {
+    m.prisma.teamPageAvenant.findFirst.mockResolvedValue({ id: "a" });
+    const date = new Date("2026-12-10T10:00:00Z");
+    await avenantPageAccepte(ID, date);
+    const { where } = m.prisma.teamPageAvenant.findFirst.mock.calls.at(-1)![0];
+    expect(where).toEqual({
+      apporteurId: ID,
+      version: VERSION_AVENANT_PAGE,
+      statut: "accepte",
+      accepteAt: { lte: date },
+    });
+  });
+
+  it("n°2 : `lireAvenantPageActif` compte une ligne `retire` dont la fin est postérieure à l'instant", async () => {
+    m.prisma.teamPageAvenant.findFirst.mockResolvedValue(null);
+    const maintenant = new Date("2026-12-10T10:00:00Z");
+    await lireAvenantPageActif(ID, maintenant);
+    const { where } = m.prisma.teamPageAvenant.findFirst.mock.calls.at(-1)![0];
+    expect(where).toEqual({
+      apporteurId: ID,
+      OR: [
+        { statut: { in: ["propose", "accepte"] } },
+        { statut: "retire", retireAt: { gt: maintenant } },
+      ],
+    });
   });
 });

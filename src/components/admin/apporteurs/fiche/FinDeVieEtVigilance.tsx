@@ -72,6 +72,9 @@ export function FinDeVie({
     | {
         notifieeLe: string;
         effetLe: string;
+        /** IMP-24 : dernier jour du contrat (JJ/MM/AAAA) et préavis de 30 jours (11.1). */
+        dernierJourCourt?: string;
+        preavis?: boolean;
         emailNotifEnvoye?: boolean;
         emailNotifEnAttente?: boolean;
       }
@@ -200,7 +203,7 @@ export function FinDeVie({
             <label className="flex flex-col gap-1">
               Qui résilie ?
               <select name="initiative" required defaultValue="societe" className="admin-select">
-                <option value="societe">Axion IA</option>
+                <option value="societe">Axion-IA.com</option>
                 <option value="apporteur">L&apos;apporteur, par écrit</option>
               </select>
             </label>

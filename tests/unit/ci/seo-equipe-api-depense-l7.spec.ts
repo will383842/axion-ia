@@ -47,6 +47,16 @@ describe("seo-equipe-api.yml : réserver (jeton) AVANT le passage, solder (jeton
     expect(passage).not.toContain("depense.sh");
   });
 
+  it("le CLI est lancé sous `env -u` du jeton et des jetons GitHub (second niveau, en plus de l'env: du Passage)", () => {
+    const ligne = passage.split("\n").find((l) => l.includes("claude -p")) ?? "";
+    const env =
+      passage.split("\n").find((l) => /\benv -u\b/.test(l) && l.includes("ANTHROPIC_API_KEY")) ??
+      "";
+    expect(ligne).not.toBe("");
+    for (const v of ["SEO_EQUIPE_JETON", "GH_TOKEN", "GITHUB_TOKEN"])
+      expect(env).toContain(`-u ${v}`);
+  });
+
   it("le Passage ne tourne que si TOUTES les réservations ont abouti (échec de Réserver = aucun CLI)", () => {
     expect(passage).toMatch(
       /if: steps\.cles\.outputs\.etat == 'ok' && steps\.reserver\.outcome == 'success'\n/,
@@ -610,7 +620,9 @@ describe("seo-equipe-api.yml : aucun montant ni plafond dans le journal public",
         !/verifier-cles\.sh alerte/.test(l),
     );
     for (const l of affichees)
-      expect(l).not.toMatch(/\$\{?(cumul|budget|accorde|depense|cout|COUT|PLAFOND_[A-Z_]+)\b/);
+      expect(l.slice(l.search(/\becho\b/))).not.toMatch(
+        /\$\{?(cumul|budget|budget_resa|accorde|depense|cout|COUT|reste|plafond|demande|PLAFOND_[A-Z_]+)\b/,
+      );
   });
   it("le résumé du CLI n'affiche pas son coût", () => {
     const l = YAML.split("\n").find((x) => x.includes('"Résumé : ')) ?? "";

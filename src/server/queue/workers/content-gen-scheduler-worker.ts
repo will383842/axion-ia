@@ -33,17 +33,24 @@ async function processJob(): Promise<void> {
     return;
   }
 
+  let activated = 0;
   for (const campaign of toActivate) {
-    await prisma.coverageCampaign.update({
-      where: { id: campaign.id },
+    // Écriture conditionnelle : une campagne annulée ou lancée à la main entre la lecture
+    // et l'écriture n'est plus « scheduled », donc rien n'est modifié (count 0).
+    const { count } = await prisma.coverageCampaign.updateMany({
+      where: { id: campaign.id, status: "scheduled", startDate: { lte: now } },
       data: { status: "running", startedAt: now },
     });
+    if (count === 0) continue;
+    activated += count;
     console.log(
       `[content-gen-scheduler] campaign=${campaign.id} (${campaign.name}) scheduled → running at ${now.toISOString()}`,
     );
   }
 
-  console.log(`[content-gen-scheduler] activated ${toActivate.length} campaign(s)`);
+  if (activated > 0) {
+    console.log(`[content-gen-scheduler] activated ${activated} campaign(s)`);
+  }
 }
 
 let workerInstance: Worker | null = null;

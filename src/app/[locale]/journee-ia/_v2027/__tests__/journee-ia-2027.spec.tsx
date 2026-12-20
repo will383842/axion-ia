@@ -141,6 +141,14 @@ describe("rendu du corps", () => {
     }
   });
 
+  it("le Bras droit IA est dans la première moitié de la page (2e bande, sous le héros)", async () => {
+    const html = await rendu();
+    const bras = html.indexOf('id="bras-droit"');
+    expect(bras).toBeGreaterThan(html.indexOf('id="journee-ia"'));
+    expect(bras).toBeLessThan(html.indexOf('id="gains"'));
+    expect(bras / html.length).toBeLessThan(0.5);
+  });
+
   it("deux boutons d'appel dans le corps + un dans le héros, tous vers /fr/appel avec depuis", async () => {
     const html = await rendu();
     const appels = [...html.matchAll(/href="(\/fr\/appel[^"]*)"/g)].map((m) => m[1]);
@@ -173,7 +181,7 @@ describe("rendu du corps", () => {
     const sansEspaces = (x: string) => x.replace(/\s+/g, "");
     expect(faq.mainEntity.map((q) => sansEspaces(q.name))).toEqual(visibles.map(sansEspaces));
     const reponses = [
-      ...html.matchAll(/<div class="jia-rep" data-faq-a="[^"]*">([\s\S]*?)<\/div>/g),
+      ...html.matchAll(/<div class="reponse" data-faq-a="[^"]*">([\s\S]*?)<\/div>/g),
     ].map((m) => texteDe(m[1]!));
     expect(reponses.map(sansEspaces)).toEqual(
       faq.mainEntity.map((q) => sansEspaces(q.acceptedAnswer.text)),
@@ -221,9 +229,9 @@ describe("rendu du corps", () => {
 describe("classes et carte", () => {
   it("classes composées bien séparées ; carte sans outre-mer et avec appel daté", async () => {
     const html = await rendu();
-    expect(html).toContain("jia-chap jia-inv");
-    expect(html).toContain("jia-nd jia-sg");
-    expect(html).not.toMatch(/jia-chapjia|jia-ndjia/);
+    expect(html).toContain("chap inv");
+    expect(html).toContain("nd sg");
+    expect(html).not.toMatch(/chapinv|ndsg/);
     const src = lire("Corps.tsx");
     expect(src).toContain("outreMer={false}");
     expect(src).toContain("depuis=journee-ia-carte");

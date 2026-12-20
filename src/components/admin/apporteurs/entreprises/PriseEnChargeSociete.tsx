@@ -10,13 +10,17 @@ import { useActionState, useState } from "react";
 import { prendreEnChargeAction } from "@/features/apporteurs-reseau/actions-prise-en-charge-societe";
 import type { EtatAction } from "@/features/apporteurs-reseau/actions-presentations";
 
+import { useAnnonceDuResultat } from "./ConfirmationReponse";
+
 const INITIAL: EtatAction = { etat: "initial" };
 
 export function PriseEnChargeSociete() {
   const [etat, prendre, enCours] = useActionState(prendreEnChargeAction, INITIAL);
   const [ouvert, setOuvert] = useState(false);
+  const annonce = useAnnonceDuResultat(etat);
 
   if (etat.etat === "ok") {
+    if (annonce) return null;
     return (
       <p
         role="status"

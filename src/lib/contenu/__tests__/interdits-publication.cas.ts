@@ -61,6 +61,7 @@ export const CAS_BLOQUANTS: ReadonlyArray<readonly [CodeInterdit, string]> = [
   ["etiquette-tpe-pme", "Un guide pour les TPE/PME qui débutent."],
   ["etiquette-tpe-pme", "Des offres pensées pour les TPE / PME."],
   ["etiquette-tpe-pme", "Le marché des TPE-PME progresse."],
+  ["etiquette-tpe-pme", "Nous suivons quatre TPE-PME cette année."],
   ["slogan-recopie", "Vous entendez parler de l'IA partout."],
   ["slogan-recopie", "Par où commencer ? Nous, si."],
   ["frais-deplacement", "Les frais de déplacement sont offerts."],
@@ -91,6 +92,8 @@ export const CAS_BLOQUANTS: ReadonlyArray<readonly [CodeInterdit, string]> = [
 
 /** Phrases saines qui doivent passer (liste minimale du plan, section 4.3 et plus). */
 export const CAS_SAINS: ReadonlyArray<string> = [
+  "Source : Baromètre France Num 2026 : quatre TPE-PME sur dix utilisent désormais l'IA.",
+  "Source : https://www.exemple.fr/barometre-2026-quatre-tpe-pme-sur-dix-utilisent-l-ia",
   "garantir la conformité RGPD de vos données",
   "Le « registre des traitements » doit être tenu par le responsable du traitement.",
   "Le terme « IA générative » parle à tout dirigeant.",
