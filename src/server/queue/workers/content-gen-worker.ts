@@ -42,6 +42,7 @@ import {
   replierEnRelectureHumaine,
 } from "@/server/content-gen/chaine/branchement/repli-depot-io";
 import { PREFIXE_INTERROMPU_FIGE } from "@/server/content-gen/plan-365/reprise";
+import { modeleDuPayload } from "@/server/content-gen/plan-365/type-du-titre";
 import { CREATEUR_DEPOT } from "@/server/content-gen/depot/depot";
 import {
   consigneEstDemandeHumaine,
@@ -1631,11 +1632,13 @@ async function processJobInterne(
       }
       return avecVersions(await generateArticleInitial(feedbackRenvoi));
     };
+    const modeleTitre = modeleDuPayload(inputPayload);
     const generateArticleInitial = async (feedbackRenvoi?: string) => {
       return generator.generate({
         jobId: contentGenJobId,
         contentType,
         targetSearchIntent,
+        ...(modeleTitre ? { modeleTitre } : {}),
         ...(dossierPreuves ? { dossierPreuves } : {}),
         ...(templateOverride ? { templateOverride } : {}),
         ...(dbJob.anchorVilleSlug ? { anchorVilleSlug: dbJob.anchorVilleSlug } : {}),
