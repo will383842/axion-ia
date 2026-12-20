@@ -109,6 +109,53 @@ describe("chargerCorpusActus", () => {
     expect(encore?.every((c) => c.emb !== null)).toBe(true);
   });
 
+  it("exclut de la requête les jobs annulés pour « Doublon de sujet »", async () => {
+    findManyMock.mockResolvedValue([]);
+    await chargerCorpusActus(new Date(0));
+    expect(findManyMock.mock.calls[0]?.[0].where.NOT).toEqual({
+      status: "cancelled",
+      errorMessage: { startsWith: "Doublon de sujet" },
+    });
+  });
+
+  it("saturation : A publié + B annulé comme doublon → un 3e article distinct est ACCEPTÉ", async () => {
+    // Le filtre base écarte B ; le corpus ne contient que A (+ un autre article du même acteur).
+    findManyMock.mockResolvedValue([
+      ligne("a", "published", "Acme lance son assistant IA pour les PME"),
+    ]);
+    const corpus = (await chargerCorpusActus(new Date(0))) ?? [];
+    expect(corpus.map((c) => c.id)).toEqual(["a"]);
+    const titre = "Acme ouvre un centre de données en Bretagne";
+    const d = detecterMemeSujet(
+      {
+        titreSource: titre,
+        entites: extraireEntites(titre, ""),
+        entitesTitre: ["acme"],
+        emb: null,
+      },
+      corpus,
+    );
+    expect(d?.regle).not.toBe("saturation_acteur");
+  });
+
+  it("budget de temps épuisé → plus aucun calcul de vecteur", async () => {
+    findManyMock.mockResolvedValue(
+      Array.from({ length: 5 }, (_, i) => ligne(`t${i}`, "queued", `Story ${i}`)),
+    );
+    const corpus = await chargerCorpusActus(new Date(0), { budgetMsVecteurs: 0 });
+    expect(embedMock).not.toHaveBeenCalled();
+    expect(corpus?.every((c) => c.emb === null)).toBe(true);
+  });
+
+  it("plafondVecteurs : 5 calculs au plus, le reste sans vecteur", async () => {
+    findManyMock.mockResolvedValue(
+      Array.from({ length: 12 }, (_, i) => ligne(`p${i}`, "queued", `Story ${i}`)),
+    );
+    const corpus = await chargerCorpusActus(new Date(0), { plafondVecteurs: 5 });
+    expect(embedMock).toHaveBeenCalledTimes(5);
+    expect(corpus?.filter((c) => c.emb === null)).toHaveLength(7);
+  });
+
   it("réutilise sujetCle.emb d'un job récent sans rappeler Voyage", async () => {
     findManyMock.mockResolvedValue([
       ligne("n", "queued", "Neuf", {

@@ -26,6 +26,8 @@ export const CLE_JOURNAL_ECARTES = "rss_doublons_ecartes";
 export const MAX_JOURNAL_ECARTES = 200;
 export const DELAI_VECTEUR_MS = 5_000;
 export const MAX_VECTEURS_ANCIENS_PAR_PASSAGE = 20;
+/** Budget de temps par défaut pour les vecteurs des anciens jobs (même logique que le passage RSS). */
+export const BUDGET_MS_VECTEURS_ANCIENS = 60_000;
 const TTL_CACHE_VECTEUR_S = 15 * 86_400;
 const TAKE_CORPUS = 200;
 
@@ -142,6 +144,8 @@ export async function chargerCorpusActus(
     readonly exclureJobId?: string;
     readonly avantLe?: Date;
     readonly plafondVecteurs?: number;
+    /** Budget de temps (ms) pour calculer les vecteurs manquants ; au-delà, comparaison sans vecteur. */
+    readonly budgetMsVecteurs?: number;
   } = {},
 ): Promise<SujetActu[] | null> {
   let lignes: ReadonlyArray<{
@@ -159,6 +163,8 @@ export async function chargerCorpusActus(
           ...(options.avantLe ? { lt: options.avantLe } : {}),
         },
         ...(options.exclureJobId ? { id: { not: options.exclureJobId } } : {}),
+        // Un doublon écarté n'est pas un article : il ne doit pas compter dans la saturation (R4).
+        NOT: { status: "cancelled", errorMessage: { startsWith: "Doublon de sujet" } },
       },
       select: { id: true, status: true, inputPayload: true, outputJsonRaw: true },
       orderBy: { createdAt: "desc" },
@@ -170,6 +176,7 @@ export async function chargerCorpusActus(
   if (!Array.isArray(lignes)) return null;
 
   let reste = options.plafondVecteurs ?? MAX_VECTEURS_ANCIENS_PAR_PASSAGE;
+  const finBudget = Date.now() + (options.budgetMsVecteurs ?? BUDGET_MS_VECTEURS_ANCIENS);
   const sortie: SujetActu[] = [];
   for (const l of lignes) {
     const payload = (l.inputPayload ?? {}) as Record<string, unknown>;
@@ -181,7 +188,7 @@ export async function chargerCorpusActus(
 
     let emb = cle ? decoderEmb(cle["emb"]) : null;
     if (!emb) emb = await vecteurEnCache(l.id);
-    if (!emb && reste > 0) {
+    if (!emb && reste > 0 && Date.now() < finBudget) {
       reste--;
       const v = await vecteurSujet(textePourVecteur(titre, resume), l.id);
       if (v) {
@@ -255,6 +262,7 @@ export async function journaliserEcartes(entrees: ReadonlyArray<EcarteJournal>):
 export async function chercherDoublonActualite(
   inputPayload: Record<string, unknown>,
   job: { readonly id: string; readonly creeLe: Date },
+  options: { readonly plafondVecteurs?: number } = {},
 ): Promise<DoublonSujet | null> {
   try {
     const titre = chaine(inputPayload["rssTitle"]);
@@ -263,6 +271,9 @@ export async function chercherDoublonActualite(
     const corpus = await chargerCorpusActus(debutFenetreSujets(), {
       exclureJobId: job.id,
       avantLe: job.creeLe,
+      ...(options.plafondVecteurs !== undefined
+        ? { plafondVecteurs: options.plafondVecteurs }
+        : {}),
     });
     if (!corpus || corpus.length === 0) return null;
     const cle = (inputPayload["sujetCle"] ?? null) as Record<string, unknown> | null;

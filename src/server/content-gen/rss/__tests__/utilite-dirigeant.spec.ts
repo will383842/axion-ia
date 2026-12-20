@@ -74,9 +74,9 @@ describe("budgetPassage", () => {
 });
 
 describe("plafondActualitesSemaineEffectif", () => {
-  it("défaut 2, bornes 0 à 7, entier", () => {
-    expect(plafondActualitesSemaineEffectif(undefined)).toBe(2);
-    expect(plafondActualitesSemaineEffectif("x")).toBe(2);
+  it("défaut 5, bornes 0 à 7, entier", () => {
+    expect(plafondActualitesSemaineEffectif(undefined)).toBe(5);
+    expect(plafondActualitesSemaineEffectif("x")).toBe(5);
     expect(plafondActualitesSemaineEffectif(0)).toBe(0);
     expect(plafondActualitesSemaineEffectif(3.9)).toBe(3);
     expect(plafondActualitesSemaineEffectif(50)).toBe(7);

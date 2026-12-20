@@ -20,7 +20,7 @@ export const ACTUALITES_MAX_PAR_JOUR = 1;
 export const FENETRE_SEMAINE_JOURS = 7;
 
 /** Réglage hebdomadaire par défaut (`policies.rssMaxPerWeek` absent). */
-export const ACTUALITES_MAX_PAR_SEMAINE_DEFAUT = 2;
+export const ACTUALITES_MAX_PAR_SEMAINE_DEFAUT = 5;
 
 interface Critere {
   readonly nom: string;

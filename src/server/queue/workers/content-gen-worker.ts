@@ -955,10 +955,11 @@ async function processJobInterne(
         contentType === "blog_from_rss" &&
         typeof (dbJob.outputJsonRaw as Record<string, unknown> | null)?.["judgeIssues"] !== "string"
       ) {
-        const jumeau = await chercherDoublonActualite(inputPayload, {
-          id: contentGenJobId,
-          creeLe: dbJob.createdAt,
-        });
+        const jumeau = await chercherDoublonActualite(
+          inputPayload,
+          { id: contentGenJobId, creeLe: dbJob.createdAt },
+          { plafondVecteurs: 5 },
+        );
         if (jumeau) {
           const motif = motifDoublonActualite(jumeau);
           await logStep(contentGenJobId, "dedup_check", motif, {

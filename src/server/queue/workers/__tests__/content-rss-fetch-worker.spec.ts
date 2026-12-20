@@ -436,9 +436,9 @@ describe("content-rss-fetch-worker — R1 actualités par semaine", () => {
     redisDelMock.mockResolvedValue(1);
   });
 
-  it("2 jobs déjà créés sur 7 jours (défaut 2/semaine) → 0 créé", async () => {
+  it("5 jobs déjà créés sur 7 jours (défaut 5/semaine) → 0 créé", async () => {
     configurer({});
-    compter(0, 2);
+    compter(0, 5);
     parseFeedMock.mockReturnValue([item("a", "IA : facture électronique obligatoire PME", 1 * H)]);
     await (
       await getProcessor()
