@@ -1,10 +1,14 @@
 # Verdict : recette finale du lot « appel réel » (PR #4186)
 
 - **Tête relue** : `07280b072c9c40b5d02f1b097dcbc7430b5403cc` (`claude/appel-assemblage`).
-- **Corrections** : branche `claude/appel-recette-finale`, commit `900669e9`, à fusionner dans `claude/appel-assemblage`.
-- **Version** : 1 (fin de A et B). Les parties C (parcours Playwright) et D (œil novice) suivent.
+- **Corrections** : branche `claude/appel-recette-finale` (tête `2c6fd790`), PR #4204 en brouillon, base `claude/appel-assemblage`.
+- **Version** : 2 (A, B, C, D).
 
-## Verdict provisoire : À CORRIGER, puis BON AVEC RÉSERVES une fois `claude/appel-recette-finale` reprise
+## Verdict : À CORRIGER sur la tête relue ; BON AVEC RÉSERVES une fois #4204 reprise
+
+La tête relue porte un défaut bloquant (point 1) et 21 tests Postgres rouges. Avec #4204, il reste deux défauts
+importants non corrigés (5 et 5 bis, même cause : l'état « attribuée ») et des réserves à trancher avant la fusion
+(6, 7, 8).
 
 Sur la tête relue, un défaut bloquant et trois défauts importants. Ils sont corrigés sur `claude/appel-recette-finale`,
 chacun avec un test qui rougit sans le correctif (vérifié en retirant le correctif puis en le remettant).
@@ -45,8 +49,14 @@ chacun avec un test qui rougit sans le correctif (vérifié en retirant le corre
 
 5. **Demande attribuée au même apporteur : l'espace dit « Axion-IA.com s'en occupe ».** L'attribution pose l'état
    `attribuee`, que `construire-appel.ts` ne connaît pas (état « inconnu »). L'e-mail dit au contraire « retrouvez-la
-   dans votre espace ». Fichier tenu par l'autre routine, défaut non bloquant (interrupteur de l'affectation forcée
-   éteint) : à traiter là-bas (état « attribuée » avec coordonnées selon l'accord, ou e-mail reformulé).
+   dans votre espace ». **Vu à l'écran** (essai Playwright, option prise puis attribution à ce même apporteur) : la
+   carte dit « Axion-IA.com s'occupe de cette demande ». Fichier tenu par l'autre routine, défaut non bloquant
+   (interrupteur de l'affectation forcée éteint) : à traiter là-bas (état « attribuée » avec coordonnées selon
+   l'accord, ou e-mail reformulé).
+5 bis. **La même demande attribuée reste « à appeler » pour l'équipe.** `etat-rappel.ts` ne connaît pas non plus
+   `attribuee` : sans reprise, la ligne passe « Axion-IA.com doit appeler maintenant », puis en alerte (constaté dans
+   l'essai : l'entreprise reste dans la file d'appels après l'attribution). Même famille que le point 1 ; non corrigé
+   ici car la règle voulue (terminée, ou « chez un apporteur ») est à décider avec le point 5.
 6. **Les effets nouveaux de l'examen dépendent du même interrupteur que l'examen de `main`** (`equipe.console_appels`) :
    courrier à l'apporteur, présentation démentie, annulation ou reprise de commission. Interrupteur éteint : rien ne
    part (point A3 tenu). Mais s'il est déjà allumé en production, ces effets partent dès la fusion, y compris le rejeu
@@ -94,12 +104,46 @@ Imports morts : aucun (ESLint). Effets pendant une transaction : aucun envoi, al
 | `tests/unit/ci` + a11y, limites, délai e2e | 2 293 passés, 11 sautés |
 | tsc (crochet de commit) | vert |
 | ESLint `--max-warnings=0`, Prettier (154 fichiers) | verts |
-| Poids (`bundle:check`, `bundle:apporteur`) | en cours (version 2) |
+| Construction (`next build --webpack`, comme Gate B) | verte |
+| Poids (`bundle:check`, `bundle:apporteur`) | verts : shell 129,5 / 139 kB, `/appel` 14,07 / 110 kB, espace apporteur 105,14 / 110 kB, somme publique 259,66 / 302 kB ; toutes les pages de l'espace sous leur plafond |
 
 Tests Postgres qu'aucune étape de `ci.yml` ne lance : tous ceux de `tests/integration/apporteurs/` sauf
 `isolation-entre-apporteurs.spec.ts` (19 fichiers), et les 5 de `tests/integration/equipe/` (dont 3 opt-in par
 variable : `appel-equipe-simultane`, `examen-appel-simultane`, `a-relancer`).
 
-## C. Parcours Playwright — à venir (version 2)
+## C. Parcours par l'interface (Playwright, Chromium, application construite, base locale migrée et semée comme Gate B)
 
-## D. Œil novice — à venir (version 2)
+| Parcours | Résultat |
+| --- | --- |
+| 05 commissions, en entier | 6 passés, 2 sautés (pas de stockage de fichiers, comme en CI) |
+| 27, 28 (360 et 1280 px), 29 | 37 passés, 1 marqué « à faire » dans le fichier (le formulaire seul ne crée pas d'offre : avenant non en vigueur) |
+| 29 (k), ajouté : un autre apporteur réserve pendant l'option | passé : espace « plus disponible », passage planifié sans reprise, absent de la file d'appels, « Terminé · entreprise réservée par un autre apporteur » dans la file de rappel |
+| 00, 06 à 10, 12 à 15, 18 à 20 | 86 passés, aucun échec ; sautés : 00 (pas de Mailpit), 14-roles et 15 (stockage de fichiers), 18 (une étape) |
+| 19 et 20, second serveur avec supports et kit (comme la CI) | 10 passés |
+| 23 à 26, serveur avec l'espace V10 allumé | 29 passés, 6 sautés, **13 rouges qui existent à l'identique sur `main`** (55978a96, construit et joué de la même façon : mêmes 13 cas, 23.*.a taille du menu, 24.*.a et 24.*.c, 25.*.b et 25.*.c). Hors lot. |
+
+Scénarios demandés, interrupteurs allumés dans la base de test seulement :
+
+| Scénario | Où | Résultat |
+| --- | --- | --- |
+| prise puis contact | 28, 29 (a) | OK |
+| essai puis prolongation | 28, 29 (c) | OK |
+| délai dépassé | 27 (d), 29 (b), (h4) | OK |
+| offre en pause | 29 (e), (e2) | OK |
+| attribution forcée par l'équipe | essai non versé (option prise, puis attribution au même apporteur, puis à un autre) | à un autre : refus clair « Un autre apporteur suit cette demande jusqu'au … » ; au même : écrite, journal de la fiche à jour, **mais défauts 5 et 5 bis** |
+| déclaration par un autre pendant l'option | 29 (k), ajouté | OK avec #4204 (sur la tête relue, la demande serait restée « à appeler » : point 1, prouvé par le test unitaire rouge) |
+| mobile 360 px et clavier seul | 28 (360 px), 29 (h5), 27 (i) | OK |
+
+Non joué : 29 (k) contre une construction SANS le correctif (une construction de plus) ; la preuve rouge/vert du point 1
+est faite par le test unitaire. Le scénario d'attribution n'est pas versé (il constate des défauts non corrigés).
+
+## D. Œil novice
+
+- Espace apporteur : un seul bouton plein par carte (vérifié par les parcours), aucun mot technique (vérifié par
+  `sansMotTechnique`), un bandeau après chaque geste. Écart : défaut 5 (« Axion-IA.com s'en occupe » alors que
+  l'e-mail dit le contraire), c'est la seule promesse fausse trouvée.
+- Console, examen : le formulaire dit ce que « Ne pas retenir » fait, montre « Ce que l'apporteur lira », met le
+  focus sur le résultat. Mots du métier (présentation, commission) attendus pour l'équipe.
+- Console, attribution : après l'envoi, la section disparaît et la ligne « Attribuée par affectation le … » apparaît
+  au journal : le résultat se voit, mais sans message de confirmation à l'endroit du clic (mineur).
+- Console, demande close par un autre : avant #4204, « demande rendue à l'équipe », faux ; corrigé.
