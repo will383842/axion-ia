@@ -180,9 +180,12 @@ describe("[DEM-1e] le bloc « rappel » selon l'état", () => {
     const phrase =
       "Axion-IA.com rappelle ce client. Vous pouvez toujours le joindre si vous le souhaitez : indiquez-le ici pour éviter un double appel.";
     expect(texte(rendu([demande()], apres))).toContain(phrase);
-    expect(
-      texte(rendu([demande({ ligne: ligne({ repriseAt: MATIN, repriseMotif: "will" }) })], MATIN)),
-    ).toContain(phrase);
+    // Reprise : « s'occupe », jamais « vous pouvez toujours le joindre ».
+    const repris = texte(
+      rendu([demande({ ligne: ligne({ repriseAt: MATIN, repriseMotif: "will" }) })], MATIN),
+    );
+    expect(repris).toContain("Axion-IA.com s'occupe de cette demande.");
+    expect(repris).not.toContain("Vous pouvez toujours le joindre");
     expect(texte(rendu([demande({ emailNonRemis: true })], MATIN))).toContain(phrase);
   });
 
@@ -299,12 +302,16 @@ describe("« J'ai essayé, pas de réponse » : vue, hiérarchie, régime garde"
     expect(resume![1]).toContain("bg-terracotta");
   });
 
-  it("demande reprise : « J'ai essayé » masqué (le serveur le refuse), « J'ai parlé » reste", () => {
+  it("demande reprise : ni « J'ai essayé », ni « J'ai parlé », ni coordonnées ; seul le nom reste", () => {
     const t = texte(
       rendu([demande({ ligne: ligne({ repriseAt: new Date("2026-12-07T13:10:00Z") }) })], MATIN),
     );
     expect(t).not.toContain("J'ai essayé");
-    expect(t).toContain("J'ai parlé au client");
+    expect(t).not.toContain("J'ai parlé au client");
+    expect(t).toContain("Axion-IA.com s'occupe de cette demande.");
+    const d = demande();
+    for (const v of [d.contactNom, d.telephone, d.email]) if (v) expect(t).not.toContain(v);
+    expect(t).toContain(d.entreprise ?? "");
   });
 });
 

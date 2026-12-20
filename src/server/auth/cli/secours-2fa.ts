@@ -48,7 +48,8 @@ async function main(): Promise<number> {
   }
 
   const prisma = new PrismaClient({ log: [] });
-  const db: Pick<PrismaClient, "adminUser" | "activityLog" | "$transaction"> = prisma;
+  const db: Pick<PrismaClient, "adminUser" | "activityLog" | "adminCodeSecours" | "$transaction"> =
+    prisma;
   try {
     let r: Resultat;
     if (args.etat) r = await etat(db);

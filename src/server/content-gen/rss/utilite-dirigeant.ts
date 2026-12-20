@@ -4,7 +4,8 @@
  * Fonction PURE et GRATUITE : aucun appel réseau, aucun appel IA. Elle lit le titre et le résumé
  * d'un article de flux (anglais ou français) et rend un entier. Les points s'ajoutent par
  * critère (un critère compte une seule fois, quel que soit le nombre de mots trouvés), les
- * critères « bruit » retirent des points.
+ * critères « bruit » retirent des points (finance, recherche, puces, rumeurs, et le vocabulaire
+ * réservé aux développeurs : SDK, API, Bedrock, Docker…).
  *
  * Le seuil sert à écarter ce qui n'intéresse pas un dirigeant : sous le seuil, l'article est
  * marqué vu et aucune génération n'est lancée. Le tri retient d'abord le score, puis la date.
@@ -20,7 +21,7 @@ export const ACTUALITES_MAX_PAR_JOUR = 1;
 export const FENETRE_SEMAINE_JOURS = 7;
 
 /** Réglage hebdomadaire par défaut (`policies.rssMaxPerWeek` absent). */
-export const ACTUALITES_MAX_PAR_SEMAINE_DEFAUT = 2;
+export const ACTUALITES_MAX_PAR_SEMAINE_DEFAUT = 5;
 
 interface Critere {
   readonly nom: string;
@@ -112,6 +113,13 @@ const CRITERES: ReadonlyArray<Critere> = [
     points: -3,
     motif:
       /\b(bourse|boursier|cac ?40|nasdaq|wall street|stock market|stock exchange|stock prices?|(ai|tech|chip|software|growth) stocks|stocks? (fall|falls|drop|drops|surge|surges|rally|rallies|slide|slides|tumble|tumbles|jump|jumps|plunge|plunges)|shares|actions? en bourse|earnings|resultats trimestriels|market cap|capitalisation boursiere)\b/,
+  },
+  {
+    // Sources écrites pour des développeurs (F144) : un patron de TPE/PME n'en tire rien.
+    nom: "reserve-developpeurs",
+    points: -3,
+    motif:
+      /\b(sdks?|apis?|endpoints?|inference profiles?|profils? d'inference|model cards?|fine-?tun\w*|open-?weights?|weights|latency|latence|tokens? (par|per) seconde?|context window|cli|kubernetes|docker|terraform|github|pull requests?|repository|devops|mlops|vertex ai|bedrock|sagemaker|azure ai foundry|hugging ?face|llama\.cpp|quantiz\w*|rag|vector databases?|embeddings?|python|typescript|javascript)\b/,
   },
   {
     nom: "rumeur",

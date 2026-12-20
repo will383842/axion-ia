@@ -139,6 +139,15 @@ const TOUT = {
   ville: "Villefictive",
   message: "Mon message",
 };
+// Après une reprise : plus aucune coordonnée, mais le nom de l'entreprise reste (comme la carte).
+const REPRISE = {
+  entreprise: "Atelier Démo",
+  contact: null,
+  telephone: null,
+  email: null,
+  ville: null,
+  message: null,
+};
 const RIEN = {
   entreprise: null,
   contact: null,
@@ -230,7 +239,7 @@ describe("lecture : la carte appel", () => {
     h.lignes = [ligne({ appelPrisAt: PRIS, repriseAt: PRIS })];
     const d = await lire();
     expect(d.appel).toMatchObject({ etat: "reprise_equipe", coordonnees: null });
-    expect(plats(d)).toEqual(RIEN);
+    expect(plats(d)).toEqual(REPRISE);
   });
   it("5. demande d'un autre apporteur : jamais lue", async () => {
     h.lignes = [ligne({ appelPrisAt: PRIS, apporteurId: "a2" })];
@@ -276,7 +285,7 @@ describe("lecture : la carte appel", () => {
     h.lignes = [ligne({ appelPrisAt: PRIS, appelContactId: "c1", repriseAt: PRIS })];
     const d = await lire();
     expect(d.appel).toMatchObject({ etat: "contact", coordonnees: null });
-    expect(plats(d)).toEqual(RIEN);
+    expect(plats(d)).toEqual(REPRISE);
   });
   it("6 quater. heure limite passée sans contact : masqué", async () => {
     h.lignes = [ligne({ appelPrisAt: PRIS, appelJusquAt: new Date("2026-12-18T11:00:00Z") })];
