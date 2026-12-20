@@ -12,6 +12,7 @@ import { contexteDuBrouillon } from "../queue/contexte-brouillon";
 import { linkPhraseOutsideAnchors } from "../links/anchor-safe-link";
 import type { ApportMarque, TypeApport } from "./apports";
 import { verifierApport } from "./criteres/apport";
+import { META_MAX, META_MIN } from "./criteres/habillage";
 import { cheminInterne, compterMots, liens, nettoyer, texteDe, titres } from "./html";
 import { REGLAGES_PAR_DEFAUT } from "./reglages";
 
@@ -186,4 +187,24 @@ export function bornerReponseDirecte(reponse: string): string {
     return compterMots(court) >= REGLAGES_PAR_DEFAUT.motsMinReponseDirecte ? court : reponse;
   }
   return reponse;
+}
+
+/**
+ * Méta-description trop longue : ramenée à la dernière coupe PROPRE qui tient dans les bornes de B11
+ * (fin de phrase, sinon virgule suivie d'un mot de liaison). Aucune coupe propre : texte inchangé, la
+ * porte le retient comme avant.
+ */
+export function bornerMetaDescription(meta: string): string {
+  const entier = meta.trim();
+  if (entier.length <= META_MAX) return meta;
+  const tient = (t: string): boolean => t.length >= META_MIN && t.length <= META_MAX;
+  const phrases = [...entier.matchAll(/[.!?](?=\s+[\p{Lu}«])/gu)]
+    .map((m) => entier.slice(0, m.index + 1))
+    .filter(tient);
+  const propositions = [
+    ...entier.matchAll(/,(?=\s+(?:et|mais|puis|ou|avec|sans|pour|afin)(?!\p{L}))/gu),
+  ]
+    .map((m) => `${entier.slice(0, m.index).trimEnd()}.`)
+    .filter(tient);
+  return phrases.at(-1) ?? propositions.at(-1) ?? meta;
 }

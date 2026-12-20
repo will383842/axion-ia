@@ -49,6 +49,7 @@ import {
 import {
   completerSortiePourPorte,
   estArticleDeBlog,
+  bornerMetaDescription,
   garantirLiensInternes,
   motClePourPorte,
 } from "@/server/content-gen/porte-qualite/preparer-sortie";
@@ -802,6 +803,9 @@ async function executePublishPipeline(
       // `output`, pour que le texte jugé par la porte soit exactement le texte publié.
       if (estArticleDeBlog(cgJob.contentType) && typeof output.bodyHtml === "string") {
         output.bodyHtml = garantirLiensInternes(output.bodyHtml, getCatalogue());
+      }
+      if (estArticleDeBlog(cgJob.contentType) && typeof output.metaDescription === "string") {
+        output.metaDescription = bornerMetaDescription(output.metaDescription);
       }
       sortiePorte = completerSortiePourPorte(output, entreeJob);
       const motClePorte = motClePourPorte(output, entreeJob);
