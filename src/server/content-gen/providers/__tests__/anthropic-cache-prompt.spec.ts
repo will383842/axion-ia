@@ -11,10 +11,16 @@ const openaiCreate = vi.fn();
 const trackCost = vi.fn();
 let configModel = "claude-sonnet-5-5";
 
-// Le plafond de coût par job lit la base : hors sujet ici (testé dans plafond-cout-job.spec.ts).
+// Le plafond de coût par job lit la base : hors sujet ici (testés dans plafond-cout-job.spec.ts).
 vi.mock("../plafond-job", async (orig) => ({
   ...(await orig<typeof import("../plafond-job")>()),
-  verifierPlafondCoutJob: vi.fn(async () => undefined),
+  exigerReservationSiPlafonne: vi.fn(async () => undefined),
+  avecReservationJob: async (
+    _j: unknown,
+    _p: unknown,
+    _e: unknown,
+    appel: () => Promise<unknown>,
+  ) => appel(),
 }));
 vi.mock("@anthropic-ai/sdk", () => {
   class APIError extends Error {

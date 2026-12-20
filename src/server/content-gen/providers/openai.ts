@@ -30,7 +30,7 @@ import {
   reserveCostCap,
   trackCost,
 } from "../lib/cost-tracker";
-import { verifierPlafondCoutJob } from "./plafond-job";
+import { ESTIMATION_APPEL_JOB_USD, avecReservationJob } from "./plafond-job";
 import { readProviderConfig } from "../lib/config-reader";
 import { isOpenAiQuotaError } from "@/server/notifications/openai-quota-error";
 
@@ -180,7 +180,7 @@ function getClient(): OpenAI {
   return new OpenAI({ apiKey, timeout: DEFAULT_TIMEOUT_MS, fetch: globalThis.fetch });
 }
 
-export const openaiProvider: IProvider = {
+const openaiBase: IProvider = {
   key: "openai",
   supportedRoles: ["text", "image", "rerank"],
 
@@ -217,7 +217,6 @@ export const openaiProvider: IProvider = {
     const client = getClient();
 
     // Estimation cost : ~10 cents par job text typique (V1 — affinée Day 5).
-    await verifierPlafondCoutJob(req.jobId, "openai");
     await assertCostCapAvailable("openai", 0.1);
     // Réservation ATOMIQUE de cette estimation (constat 6) : soldée au coût réel du
     // 1er essai suivi, rendue si aucun flux n'a été ouvert.
@@ -404,4 +403,16 @@ export const openaiProvider: IProvider = {
       return false;
     }
   },
+};
+
+/**
+ * Fournisseur exposé : chaque appel payant d'un job qui porte un plafond (`plafondJobUsd`) passe par
+ * une réservation atomique (`avecReservationJob`) ; un job sans plafond passe tel quel.
+ */
+export const openaiProvider: IProvider = {
+  ...openaiBase,
+  generate: (req) =>
+    avecReservationJob(req.jobId, "openai", ESTIMATION_APPEL_JOB_USD["openai"] ?? 0.5, () =>
+      openaiBase.generate(req),
+    ),
 };

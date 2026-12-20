@@ -12,7 +12,7 @@ import {
   COUT_MAX_PAR_CONTENU_USD,
   refusBudget,
   reservationJourUsd,
-  rythmeTotalDuPlan,
+  rythmeSimultaneDuPlan,
   debutParDefaut,
   lireEntrees,
   planifierNouvelle,
@@ -457,27 +457,41 @@ describe("F159 — budget : une formule pour le blocage et l'alerte", () => {
     }
     expect(refusBudget({ dejaUtiliseJour: 0, budgetJour: null }, 1)).toContain("non réglé");
   });
-  it("Guides + Villes au rythme 1 : la somme des rythmes du plan est 2", () => {
+  it("Guides puis Villes à la suite (rythme 1) : rythme simultané 1, pas la somme", () => {
     const p = planifierNouvelle(
       entrees({ familles: ["guides", "villes"], region: "bretagne" }),
       ctx(),
     );
     if (!p.ok) throw new Error();
-    expect(rythmeTotalDuPlan(p.campagnes)).toBe(2);
-    expect(reservationJourUsd({ dejaUtiliseJour: 1 }, 2)).toBe(9);
+    expect(p.campagnes.map((c) => c.rythme)).toEqual([1, 1]);
+    expect(rythmeSimultaneDuPlan(p.campagnes)).toBe(1);
+    expect(reservationJourUsd({ dejaUtiliseJour: 1 }, 1)).toBe(6);
+  });
+  it("en parallèle (rythmes 2 et 3) : les rythmes s'additionnent", () => {
+    for (const rythme of [2, 3] as const) {
+      const p = planifierNouvelle(
+        entrees({ familles: ["guides", "villes"], region: "bretagne", rythme }),
+        ctx(),
+      );
+      if (!p.ok) throw new Error();
+      expect(rythmeSimultaneDuPlan(p.campagnes)).toBe(rythme);
+    }
+  });
+  it("rythmeSimultaneDuPlan : chevauchement partiel compté jour par jour", () => {
+    const camps = [
+      { rythme: 2, debutJour: "2027-01-01", dureeJours: 5 },
+      { rythme: 1, debutJour: "2027-01-04", dureeJours: 5 },
+      { rythme: 4, debutJour: "2027-01-06", dureeJours: 1 },
+    ];
+    expect(rythmeSimultaneDuPlan(camps)).toBe(5); // le 06 : 1 + 4 (la 1re est finie)
+    expect(rythmeSimultaneDuPlan([])).toBe(0);
   });
   it("lancer : refusé au-dessus du budget ; brouillon : plan accepté avec la MÊME phrase en alerte", () => {
     const c = ctx({ budgetJour: budget(5) });
-    const lancer = planifierNouvelle(
-      entrees({ familles: ["guides", "villes"], region: "bretagne" }),
-      c,
-      { lancer: true },
-    );
+    const e = entrees({ familles: ["guides", "villes"], region: "bretagne", rythme: 2 });
+    const lancer = planifierNouvelle(e, c, { lancer: true }); // 2 × 3 = 6 $ > 5 $
     expect(lancer).toMatchObject({ ok: false });
-    const brouillon = planifierNouvelle(
-      entrees({ familles: ["guides", "villes"], region: "bretagne" }),
-      c,
-    );
+    const brouillon = planifierNouvelle(e, c);
     if (!brouillon.ok) throw new Error();
     if (!lancer.ok) expect(brouillon.recap.alertes.join(" ")).toContain(lancer.message);
   });
