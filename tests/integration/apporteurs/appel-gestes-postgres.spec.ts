@@ -117,6 +117,26 @@ describe.skipIf(!jetable)("gestes d'appel sur Postgres réel", () => {
     });
   }
 
+  /** Une ligne de l'avenant d'appel (acceptée à T0 − 1 j) ; `retireAt` la termine (article 15.4). */
+  async function semerAvenant(
+    apporteurId: string,
+    o: { statut: "accepte" | "retire"; retireAt?: Date | null },
+  ) {
+    await prisma.teamPageAvenant.create({
+      data: {
+        id: randomUUID(),
+        apporteurId,
+        version: "option-appel-v1",
+        texte: TAG,
+        texteSha256: "0".repeat(64),
+        statut: o.statut,
+        accepteAt: new Date("2026-12-20T10:00:00.000Z"),
+        retireAt: o.retireAt ?? null,
+        preuve: { version: "option-appel-v1" },
+      },
+    });
+  }
+
   const lire = (id: string) => prisma.teamMemberDemande.findUniqueOrThrow({ where: { id } });
   const journal = (id: string) =>
     prisma.teamMemberDemandeAppel.findMany({
@@ -178,6 +198,7 @@ describe.skipIf(!jetable)("gestes d'appel sur Postgres réel", () => {
     await prisma.presentationEtablissement.deleteMany({ where: { presentationId: { in: ids } } });
     await prisma.presentationEntreprise.deleteMany({ where: { id: { in: ids } } });
     await prisma.teamMemberDemande.deleteMany({ where: { informe: TAG } });
+    await prisma.teamPageAvenant.deleteMany({ where: { apporteurId: { in: apporteurs } } });
     await prisma.teamMemberReglage.deleteMany({ where: { memberId: { in: pages } } });
     await prisma.apporteurReseauRetrait.deleteMany({ where: { apporteurId: { in: apporteurs } } });
     await prisma.apporteurReseau.deleteMany({ where: { id: { in: apporteurs } } });
@@ -230,6 +251,48 @@ describe.skipIf(!jetable)("gestes d'appel sur Postgres réel", () => {
     expect(JSON.stringify(ko)).not.toMatch(new RegExp(`${a1}|${a2}`));
     const etats = [(await lire(d1)).appelEtat, (await lire(d2)).appelEtat].sort();
     expect(etats).toEqual([null, "option"]);
+  });
+
+  it("prise : l'avenant d'appel a pris fin (art. 15.4) → refusée, rien d'écrit ; encore vivant ou préavis en cours → permise", async () => {
+    const fini = await semerApporteur();
+    await semerAvenant(fini, { statut: "retire", retireAt: new Date("2026-12-21T09:00:00Z") });
+    const s1 = nouveauSiren();
+    const d1 = await semerDemande({ apporteurId: fini, siren: s1, siret: `${s1}00011` });
+    expect(await moteur(T0).prendre({ demandeId: d1, apporteurId: fini })).toEqual({
+      ok: false,
+      code: "non_prenable",
+    });
+    const l1 = await lire(d1);
+    expect(l1.appelEtat).toBeNull();
+    expect(l1.appelPrisAt).toBeNull();
+
+    // Préavis de la Société encore en cours (fin dans le futur) : l'avenant vit, la prise passe.
+    const preavis = await semerApporteur();
+    await semerAvenant(preavis, { statut: "retire", retireAt: new Date("2027-01-20T10:00:00Z") });
+    const s2 = nouveauSiren();
+    const d2 = await semerDemande({ apporteurId: preavis, siren: s2, siret: `${s2}00011` });
+    expect((await moteur(T0).prendre({ demandeId: d2, apporteurId: preavis })).ok).toBe(true);
+
+    // Avenant accepté, jamais fini : la prise passe.
+    const vivant = await semerApporteur();
+    await semerAvenant(vivant, { statut: "accepte" });
+    const s3 = nouveauSiren();
+    const d3 = await semerDemande({ apporteurId: vivant, siren: s3, siret: `${s3}00011` });
+    expect((await moteur(T0).prendre({ demandeId: d3, apporteurId: vivant })).ok).toBe(true);
+  });
+
+  it("prise : une option déjà PRISE avant la fin de l'avenant se poursuit (essai noté, rejeu de la prise)", async () => {
+    const app = await semerApporteur();
+    const s = nouveauSiren();
+    const id = await semerOption(app, s, `${s}00011`);
+    await semerAvenant(app, { statut: "retire", retireAt: new Date("2026-12-21T10:10:00Z") });
+    expect(await moteur(T0).prendre({ demandeId: id, apporteurId: app })).toEqual({
+      ok: true,
+      fait: "pris",
+      deja: true,
+    });
+    const r = await moteur(new Date("2026-12-21T10:40:00Z")).noterEssai(essai(id, app));
+    expect(r.ok).toBe(true);
   });
 
   it("prise : propre entreprise (même SIREN) refusée ; deux SIREN vides ne sont jamais égaux", async () => {

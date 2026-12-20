@@ -34,6 +34,7 @@ import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
 import { prolongationApresEssai } from "@/lib/equipe/garde-demande";
 import { prisma } from "@/lib/prisma";
 
+import { avenantAppelFini } from "./avenant-appel-fini";
 import { occupeeParUnAutre } from "./garde-occupation";
 import { preparerParoleAppel } from "./parole-appel";
 import { apporteurAutorise, controlerEtReserverContact } from "./controles-contact";
@@ -339,6 +340,18 @@ export async function prendreAppel(
         });
         if (reglage?.information === "pause") return refus("non_prenable");
       }
+
+      // Article 15.4 : l'avenant de l'option d'appel a pris fin. Une offre ouverte mais NON prise ne peut plus l'être ;
+      // elle revient à l'équipe par le chemin existant (l'échéance reprend l'offre à son heure limite). Une option
+      // déjà prise est sortie plus haut (rejeu) et se poursuit. Relu ici, sous verrou, avec `tx`.
+      if (await avenantAppelFini(e.apporteurId, maintenant, tx))
+        return refuserAvecTrace(
+          apres,
+          d.memberId,
+          d.id,
+          "demande.appel_prise_refusee",
+          "non_prenable",
+        );
 
       const sirenDemande = sirenNet(d.siren);
       if (!(await apporteurAutorise(tx, e.apporteurId, sirenDemande, true)))

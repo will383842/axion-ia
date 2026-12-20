@@ -16,6 +16,10 @@ import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import { rappelGardeActif } from "@/server/equipe/demandes/rappel-garde";
 
+import {
+  EncartAvenantAppel,
+  lireEtatEncartAvenantAppel,
+} from "../avenant-appel/EncartAvenantAppel";
 import { VueDemandesV10 } from "../_v10/VueDemandesV10";
 import { Coquille, EcranEtat } from "../Coquille";
 import { EspaceCadre } from "../EspaceCadre";
@@ -102,6 +106,7 @@ export default async function DemandesPage({
       />
     ); // V10 : interrupteur éteint = ce fichier tel quel
 
+  const encartAppel = await lireEtatEncartAvenantAppel(dossier.id);
   return (
     <EspaceCadre
       actif="mapage"
@@ -111,6 +116,7 @@ export default async function DemandesPage({
       prenom={dossier.prenom}
       titre={TEXTES_DEMANDES.titre}
     >
+      <EncartAvenantAppel etat={encartAppel} base={base} />
       <div className="mt-4">
         {demandes === null ? (
           <p className="bg-paper border-border rounded-2xl border p-4 text-[17px]">
