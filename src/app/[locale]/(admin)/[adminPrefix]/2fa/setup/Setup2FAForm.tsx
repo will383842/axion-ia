@@ -3,6 +3,7 @@
 
 import { useActionState, useEffect, useRef } from "react";
 import { setup2FAConfirmAction, type Setup2FAConfirmState } from "@/features/admin-auth/actions";
+import { CodesSecours } from "./CodesSecours";
 
 const initialState: Setup2FAConfirmState = { ok: false, error: "" };
 
@@ -35,9 +36,12 @@ export function Setup2FAForm() {
         />
       </div>
       {state.ok ? (
-        <p role="status" className="admin-alert admin-alert-success">
-          2FA activée avec succès. Vous serez requis(e) à chaque login.
-        </p>
+        <>
+          <p role="status" aria-live="polite" className="admin-alert admin-alert-success">
+            2FA activée avec succès. Vous serez requis(e) à chaque connexion.
+          </p>
+          <CodesSecours codes={state.codes} />
+        </>
       ) : state.error ? (
         <p
           id="code-erreur"
@@ -52,7 +56,11 @@ export function Setup2FAForm() {
       {/* Cf. LoginForm : `.admin-button` s'ajuste à son contenu depuis la
           refonte UI 2026-08-01, la pleine largeur est ici voulue. Modificateur
           maison et non `w-full`, inopérant face aux classes hors couche. */}
-      <button type="submit" disabled={pending} className="admin-button admin-button-block">
+      <button
+        type="submit"
+        disabled={pending || state.ok}
+        className="admin-button admin-button-block"
+      >
         {pending ? "Vérification…" : "Activer 2FA"}
       </button>
     </form>

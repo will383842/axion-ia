@@ -15,7 +15,6 @@
 import {
   DELAI_DEDUCTION_JOURS,
   CONDITIONS_DEDUCTION_COURT,
-  DELAI_RAPPORT_JOURS_OUVRES,
   EXEMPLE_TYPE,
   REGLE_REMBOURSEMENT,
   SEUIL_REMBOURSEMENT_EUR,
@@ -56,7 +55,7 @@ export const BANDEAU_JOUR: readonly { titre: string; texte: string; suite?: stri
   {
     titre: "Le soir",
     texte: "vous savez déjà où vous gagnez.",
-    suite: `Puis votre rapport chiffré, sous ${DELAI_RAPPORT_JOURS_OUVRES}${NB}jours ouvrés.`,
+    suite: `Puis votre rapport chiffré, en heures et en euros.`,
   },
 ];
 
@@ -130,7 +129,7 @@ export const GAINS_RECTO: readonly {
   },
   {
     titre: "Votre rapport de gains",
-    texte: `Vos gains en heures et en euros, sous ${DELAI_RAPPORT_JOURS_OUVRES}${NB}jours ouvrés.`,
+    texte: `Vos gains en heures et en euros, dans votre rapport.`,
     val: { haut: "le plan sur", grand: `90${NB}jours` },
   },
   {
@@ -216,7 +215,7 @@ export const ETAPES_VERSO: readonly { titre: string; texte: string }[] = [
   },
   {
     titre: "Le rapport.",
-    texte: `Sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, avec le plan sur 90${NB}jours.`,
+    texte: `Votre rapport, avec le plan sur 90${NB}jours.`,
   },
 ];
 

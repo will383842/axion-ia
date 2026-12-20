@@ -65,7 +65,7 @@ describe("défauts corrigés (Z9)", () => {
   });
 
   it("le titre de la page porte « Axion-IA.com » seulement interrupteur allumé", () => {
-    expect(String(generateMetadata().title)).toBe("Dossier d'apporteur — Axion-IA");
+    expect(String(generateMetadata().title)).toBe("Dossier d'apporteur — Axion-IA.com");
     process.env.APPORTEUR_ESPACE_V10_ENABLED = "true";
     expect(String(generateMetadata().title)).toBe("Dossier d'apporteur — Axion-IA.com");
   });

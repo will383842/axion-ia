@@ -60,6 +60,7 @@ import { consigneAngle } from "../brand/positionnement";
 import { REGLE_CHIFFRES_SOURCES, sectionChiffresVerifies } from "../kb/chiffres-verifies";
 import { pickInternalExpert, buildExpertQuote } from "../brand/expert-bank";
 import { getGlossaryContext } from "../brand/glossary-context";
+import { blocContenuUtileGuide, blocFichesGuide } from "./branchement-guide";
 import { injectInternalLinks } from "../links/internal-link-catalog";
 import { injectExternalLinks } from "../links/external-links-injector";
 import { getIntentPromptAddendum } from "../shared/intent-prompt-adapter";
@@ -223,7 +224,7 @@ ${glossaryContext ? `\n${glossaryContext}` : ""}
 ## Angle d'entrée
 ${consigneAngle(input.jobId)}
 ## Avis d'expert
-"expertTake" = le point de vue d'Axion-IA (voix collective de l'entreprise, jamais celle d'une personne nommée, ni « je » d'un témoin) : perspective concise et utile, sans chiffre inventé.
+"expertTake" = le point de vue d'Axion-IA (voix collective de l'entreprise, jamais celle d'une personne nommée, ni « je » d'un témoin) : perspective concise et utile, sans chiffre inventé.${blocFichesGuide(input)}${blocContenuUtileGuide("plan")}
 ${sectionConsignePlan(input)}${sectionChiffresVerifies()}## Output attendu (JSON)
 { title, metaTitle, metaDescription, slug, directAnswer, faq:[{q,a}×8], tags, keyTakeaway, expertTake, outline:[{h2,brief}×8] }`;
 
@@ -349,7 +350,7 @@ ${chunkText}
 ## Sources internes Axion-IA (grounding obligatoire)
 ${kbContext}
 ${externalLinksCtx.markdownSection}${feedbackSection}
-${glossaryContext ? `\n${glossaryContext}` : ""}
+${glossaryContext ? `\n${glossaryContext}` : ""}${blocContenuUtileGuide("corps")}
 ## Output attendu (JSON)
 { bodyHtml }  (UNIQUEMENT les <h2> de CES sections, rien d'autre)`,
       });

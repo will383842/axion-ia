@@ -530,8 +530,12 @@ describe.skipIf(!jetable)("gestes d'appel sur Postgres réel", () => {
     const vrai = prisma.$transaction.bind(prisma);
     let appels = 0;
     vi.spyOn(prisma, "$transaction").mockImplementation(((...a: unknown[]) => {
-      appels += 1;
-      if (appels === 1)
+      // Seules les transactions du geste (Serializable) comptent : une offre posée garde ses e-mails, dont la mise en
+      // file ouvre sa propre transaction de journal, hors du sujet de ce cas.
+      const duGeste =
+        (a[1] as { isolationLevel?: string } | undefined)?.isolationLevel === "Serializable";
+      if (duGeste) appels += 1;
+      if (duGeste && appels === 1)
         return Promise.reject(
           Object.assign(new Error("deadlock"), { code: "P2010", meta: { code: "40P01" } }),
         );

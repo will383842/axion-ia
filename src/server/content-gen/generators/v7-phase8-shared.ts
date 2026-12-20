@@ -43,9 +43,10 @@ import { generateAvecRelance } from "../shared/relance-sortie";
 import { escapeLlmInput } from "../shared/prompt-input-escape";
 import { getBrandVoiceForContentType } from "../brand/brand-voice";
 import { consigneLisibiliteV2 } from "../brand/consigne-lisibilite";
-import { avecConsigneConviction } from "../brand/guide-conviction";
+import { avecConsigneConviction, guideConvictionActif } from "../brand/guide-conviction";
 import { consigneAngle } from "../brand/positionnement";
 import { avecConsigneContenuUtile, consigneContenuUtile } from "../brand/consigne-contenu-utile";
+import { blocFichesGuide, blocGlossaireGuide } from "./branchement-guide";
 import { REGLE_CHIFFRES_SOURCES, sectionChiffresVerifies } from "../kb/chiffres-verifies";
 import { pickInternalExpert, buildExpertQuote } from "../brand/expert-bank";
 import { computeReadabilityFr, readabilityFitScore } from "../quality/readability";
@@ -150,6 +151,8 @@ export interface V7Phase8GeneratorConfig {
    * (types exclus avec leur raison dans `consigne-contenu-utile-registre.spec.ts`).
    */
   readonly consigneContenuUtile?: "corps" | "questions";
+  /** F147 : portée appliquée seulement guide allumé (types sans consigne historique). */
+  readonly consigneContenuUtileGuide?: "corps" | "questions";
 }
 
 interface ParsedOutput {
@@ -240,14 +243,21 @@ export async function runV7Phase8Pipeline(
   const systemPromptBase = composerSystemPromptPhase8(
     config.systemPromptOverride,
     config.contentTypeSlug,
-    `${buildPh3PromptAugmentation(input)}${consigneJourneeIA(input.primaryKeyword, ...(input.secondaryKeywords ?? []), input.rssItemTitle, input.rssItemSummary)}`,
+    `${buildPh3PromptAugmentation(input, { inclureGuide: false })}${consigneJourneeIA(input.primaryKeyword, ...(input.secondaryKeywords ?? []), input.rssItemTitle, input.rssItemSummary)}`,
   );
-  const systemPromptWithBrandVoice = config.consigneContenuUtile
-    ? avecConsigneContenuUtile(systemPromptBase, config.consigneContenuUtile)
+  // F147 — les types sans consigne « contenu utile » historique la reçoivent seulement si le guide
+  // est allumé (`consigneContenuUtileGuide`) ; éteint, prompt identique à l'existant.
+  const porteeContenuUtile =
+    config.consigneContenuUtile ??
+    (guideConvictionActif() ? config.consigneContenuUtileGuide : undefined);
+  const systemPromptWithBrandVoice = porteeContenuUtile
+    ? avecConsigneContenuUtile(systemPromptBase, porteeContenuUtile)
     : systemPromptBase;
-  const blocContenuUtile = config.consigneContenuUtile
-    ? `${consigneContenuUtile(config.consigneContenuUtile)}\n\n`
+  const blocContenuUtile = porteeContenuUtile
+    ? `${consigneContenuUtile(porteeContenuUtile)}\n\n`
     : "";
+  // F147 — fiches public/secteur et glossaire dans le MESSAGE UTILISATEUR, guide allumé seulement.
+  const blocsGuideUtilisateur = `${blocGlossaireGuide([input.primaryKeyword, ...(input.secondaryKeywords ?? [])])}${blocFichesGuide(input)}`;
 
   let bestParsed: ParsedOutput | null = null;
   let bestScore = -1;
@@ -313,7 +323,7 @@ label : ${config.recommendedCtaLabel}
 - "keyTakeaway": 1 à 2 phrases = LE point clé à retenir (synthèse autonome, citable telle quelle par une IA).
 - "expertTake": 1 à 2 phrases = prise de position d'expert (perspective/insight concret), SANS statistique inventée, signée par l'expert nommé ci-dessus.
 
-${consigneAngle(input.jobId)}
+${consigneAngle(input.jobId)}${blocsGuideUtilisateur}
 ${sectionChiffresVerifies()}${blocContenuUtile}## Output attendu (JSON strict, sans balise markdown)
 { title, metaTitle, metaDescription, slug, directAnswer, bodyHtml, faq:[{q,a}×6-8], tags:[string×4-8], keyTakeaway, expertTake }`;
 

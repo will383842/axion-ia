@@ -67,7 +67,13 @@ function rendre(m: MembrePublic) {
   const { fiche, contenu } = ficheDepuisMembre(m, { arriveeLe: new Date("2026-12-14T10:00:00Z") });
   const publique = fichePublique(fiche);
   if (!publique) throw new Error("fiche refusée");
-  const r = render(<HeroCollaborateur fiche={publique} contenu={contenu} />);
+  const r = render(
+    <HeroCollaborateur
+      fiche={publique}
+      contenu={contenu}
+      contact={{ href: `/equipe/${publique.slug}/contact`, libelle: `Écrire à ${publique.nom}` }}
+    />,
+  );
   return { ...r, publique, contenu };
 }
 
@@ -254,7 +260,7 @@ describe("GAB-2 : haut de page v2", () => {
     expect(a[0]?.getAttribute("data-cta")).toBe(`equipe-${publique.slug}-hero-contact`);
     // Seule la phrase vraie « … peut en être informé(e) » est permise ; aucune promesse de transmission.
     const sansPhrase = (container.textContent ?? "").replaceAll(
-      "Votre message arrive chez Axion-IA.com, qui vous répond. Vous pouvez aussi réserver une visio.",
+      "Votre message arrive chez Axion-IA.com, qui vous répond.",
       "",
     );
     expect(sansPhrase).not.toMatch(/transmise|informé/);
@@ -265,10 +271,9 @@ describe("GAB-2 : haut de page v2", () => {
     const m = membre(CAMILLE_V2);
     const { fiche, contenu } = ficheDepuisMembre(m);
     const publique = fichePublique(fiche)!;
+    // Page de contact éteinte : aucun bouton, jamais de repli vers Axion-IA.com.
     const bas = render(<ActionsFiche fiche={publique} contenu={contenu} emplacement="cta" />);
-    expect(bas.container.querySelector("a")?.getAttribute("data-cta")).toBe(
-      `equipe-${publique.slug}-cta-contact`,
-    );
+    expect(bas.container.querySelector("a")).toBeNull();
     const avec = render(
       <ActionsFiche
         fiche={publique}
@@ -300,7 +305,7 @@ describe("GAB-2 : haut de page v2", () => {
       <ActionsFiche fiche={publique} contenu={contenu} emplacement="hero" v4 />,
     );
     expect(sansContact.container.querySelector(".mini")).toBeNull();
-    expect(sansContact.container.querySelectorAll("a")).toHaveLength(1);
+    expect(sansContact.container.querySelectorAll("a")).toHaveLength(0);
     expect(a?.getAttribute("href")).toBe(`/equipe/${publique.slug}/contact`);
   });
 });

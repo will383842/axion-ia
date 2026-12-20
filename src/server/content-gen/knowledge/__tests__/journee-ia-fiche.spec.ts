@@ -1,11 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-  DELAI_RAPPORT_JOURS_OUVRES,
-  REGLE_REMBOURSEMENT,
-  seuilGarantieEur,
-} from "@/content/journee-ia-commun";
+import { REGLE_REMBOURSEMENT, seuilGarantieEur } from "@/content/journee-ia-commun";
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 import {
   INTERDITS_JOURNEE_IA,
@@ -29,8 +25,8 @@ describe("fiche Journée IA", () => {
     expect(fiche).not.toContain("{{PRIX}}");
   });
 
-  it("porte le délai et la règle de remboursement, issus du fichier commun", () => {
-    expect(fiche).toContain(`${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés`);
+  it("porte la règle de remboursement, issue du fichier commun, et aucun délai de rapport", () => {
+    expect(fiche).not.toMatch(/jours ouvrés/);
     expect(fiche).toContain(REGLE_REMBOURSEMENT.phrase);
     expect(fiche).not.toMatch(/\d fois le prix/);
     expect(fiche).toContain("gains identifiés");
@@ -99,12 +95,11 @@ describe("fiche Journée IA", () => {
     vi.resetModules();
     vi.doMock("@/content/journee-ia-commun", async (orig) => ({
       ...(await orig<typeof import("@/content/journee-ia-commun")>()),
-      DELAI_RAPPORT_JOURS_OUVRES: 7,
-      DELAI_DEMANDE_REMBOURSEMENT_JOURS: 31,
+      CONDITION_GARANTIE: "Condition de test.",
     }));
     const mod = await import("../journee-ia-fiche");
     const autre = mod.construireFicheJourneeIA();
-    expect(autre).toContain("7 jours ouvrés");
+    expect(autre).toContain("Condition de test.");
     expect(autre).not.toBe(fiche);
   });
 

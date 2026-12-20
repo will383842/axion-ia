@@ -198,15 +198,16 @@ export function ProfilCollaborateur({
   const citation = v2 && !fiche.estDirigeantPrincipal ? citationEncart(v2.regionAime) : null;
   const lieuCitation = lieuApres(fiche);
   const hrefContact = `/contact?depuis=${depuisEquipe(fiche.slug)}`;
-  // Collaborateur : l'entreprise n'écrit qu'à lui. Page de contact éteinte (`equipe.contact_page`) : le bouton
-  // mène au formulaire du site, rattaché à la page de la personne, jamais à une page qui répondrait 404.
+  // Collaborateur : l'entreprise n'écrit qu'à lui. Page de contact éteinte : aucun bouton (jamais de repli
+  // vers Axion-IA.com ni de lien vers une page qui répondrait 404).
+  const sansContactDirect = !fiche.estDirigeantPrincipal;
   const contactPerso: { contact?: { href: string; libelle: string; photo?: boolean } } =
-    !fiche.estDirigeantPrincipal
+    !fiche.estDirigeantPrincipal && contactPage
       ? {
           contact: {
-            href: contactPage ? `/equipe/${fiche.slug}/contact` : hrefContact,
+            href: `/equipe/${fiche.slug}/contact`,
             libelle: `Écrire à ${fiche.nom}`,
-            photo: contactPage,
+            photo: true,
           },
         }
       : {};
@@ -237,13 +238,15 @@ export function ProfilCollaborateur({
                     </span>
                     <div>
                       <b>Une autre question ?</b>
-                      <Link
-                        href={(contactPerso.contact?.href ?? hrefContact) as never}
-                        className="lt"
-                      >
-                        {contactPerso.contact?.libelle ?? "Nous poser la question"}
-                        <Fleche />
-                      </Link>
+                      {sansContactDirect && !contactPerso.contact ? null : (
+                        <Link
+                          href={(contactPerso.contact?.href ?? hrefContact) as never}
+                          className="lt"
+                        >
+                          {contactPerso.contact?.libelle ?? "Nous poser la question"}
+                          <Fleche />
+                        </Link>
+                      )}
                     </div>
                   </aside>
                 ),
@@ -351,6 +354,7 @@ export function ProfilCollaborateur({
           {...(contenu.porteEntree.moments ? { moments: contenu.porteEntree.moments } : {})}
           {...(contenu.porteEntree.chiffres ? { chiffres: contenu.porteEntree.chiffres } : {})}
           {...contactPerso}
+          {...(sansContactDirect && !contactPerso.contact ? { sansAction: true } : {})}
         />
       ) : null}
       {v2 ? (
@@ -525,7 +529,7 @@ export function ProfilCollaborateur({
                   : undefined,
               sansRecrutement: true,
               miseAJour: contenu.dateMiseAJour,
-              hrefRetrait: contactPerso.contact?.href ?? hrefContact,
+              hrefRetrait: sansContactDirect ? contactPerso.contact?.href : hrefContact,
               ...(fiche.estDirigeantPrincipal ? {} : { sansContactDirect: true }),
               ...(fiche.estDirigeantPrincipal ? { fondateur: true } : {}),
             }}
