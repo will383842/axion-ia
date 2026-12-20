@@ -4,9 +4,9 @@
  * Source : maquette `33-methodo-transparence/maquette-charte-editoriale.html` + `FICHE-SEO.md` + `A-REPORTER-DANS-LE-CODE.md`
  * (dépôt des plans), reprise mot pour mot. Typographie de la maquette : U+202F avant ? ! ; ; U+00A0 avant : et » et après «.
  * Ce fichier ne lit PAS l'ancien `../page.tsx`.
- * Retiré ou changé par rapport à la maquette : l'icône de chaque carte (décor), le repli « Voir les infos de la page »
- * (la pastille est visible), les icônes du trio ; `dateModified` du JSON-LD = date de la mention de production (16/12/2026),
- * la maquette portait 2026-12-19 dans le JSON-LD et 16 décembre dans la mention (FICHE-SEO : les deux doivent être égales).
+ * Changé par rapport à la maquette : le repli « Voir les infos de la page » (la pastille est visible) ; `dateModified` du JSON-LD =
+ * date de la mention de production (16/12/2026), la maquette portait 2026-12-19 dans le JSON-LD et 16 décembre dans la mention
+ * (FICHE-SEO : les deux doivent être égales). Les icônes (cartes, trio, étapes) et le cachet sont du décor (`aria-hidden`).
  * ⚠️ Aucun délai de réponse ou de correction : volontairement ABSENT (décision de conformité du 17/12).
  */
 import type { QuestionFaq } from "@/components/pages-2027/socle/Faq";
@@ -44,7 +44,11 @@ export const TRIO = [
   { nom: "Corrections", href: "/fr/corrections", courant: false },
 ] as const;
 
-export const ALT_SCEAU = "Charte éditoriale : trois règles cochées, sceau de la charte.";
+export const ALT_SCEAU =
+  "La charte éditoriale : une feuille avec trois règles cochées, un panneau « euro » barré pour dire aucun contenu sponsorisé, et un sceau entouré d’une flèche qui se renouvelle.";
+
+/** Cachet jaune du héros (décor, maquette). */
+export const CACHET = { haut: "Charte", bas: "publique" } as const;
 
 // ── Sections ────────────────────────────────────────────────────────────────────────────────────────────────────────
 

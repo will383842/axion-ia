@@ -56,10 +56,14 @@ export function Heros2027({
         <div className="cx-hero-g">
           <div className="cx-tx">
             <p className="cx-chip">
+              {/* Le séparateur « · » reste collé à la fin de la ligne qui précède, jamais en début de ligne. */}
               {pastille.map((m, i) => (
                 <Fragment key={m}>
                   {i > 0 ? " " : null}
-                  <span className="cx-nw">{m}</span>
+                  <span className="cx-nw">
+                    {m.replace(/^·\s*/, "")}
+                    {pastille[i + 1]?.startsWith("·") ? " ·" : null}
+                  </span>
                 </Fragment>
               ))}
             </p>

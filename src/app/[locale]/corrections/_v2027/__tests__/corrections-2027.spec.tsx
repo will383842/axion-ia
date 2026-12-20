@@ -147,7 +147,7 @@ describe("rendu du corps", () => {
 
   it("la barre des trois pages de confiance : la page courante n'est pas un lien", () => {
     const html = rendu();
-    expect(html).toContain('aria-current="page">Corrections</span>');
+    expect(html).toMatch(/<span aria-current="page">(?:<svg[\s\S]*?<\/svg>)?Corrections<\/span>/);
     expect(html).not.toContain('href="/fr/corrections"');
     for (const h of ["/fr/charte-editoriale", "/fr/transparence", "/fr/corrections"]) {
       if (h !== "/fr/corrections") expect(html, h).toContain(`href="${h}"`);

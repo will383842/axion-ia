@@ -564,3 +564,18 @@
     align-content: start;
   }
 }
+
+/* Bandes « Votre page web » et « Votre espace » tant que leur capture n'est pas posée (aucune image provisoire) :
+   un titre et une phrase, sans le vide d'une bande pleine. */
+.p27 #page-web:not(:has(.lap-duo)),
+.p27 #espace:not(:has(.lap-duo)) {
+  padding-block: var(--s-4);
+}
+.p27 #page-web:not(:has(.lap-duo)) .p27-h,
+.p27 #espace:not(:has(.lap-duo)) .p27-h {
+  margin-bottom: var(--s-1);
+}
+.p27 #page-web:not(:has(.lap-duo)) .lap-lead2,
+.p27 #espace:not(:has(.lap-duo)) .lap-lead2 {
+  margin-bottom: 0;
+}

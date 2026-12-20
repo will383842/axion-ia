@@ -702,10 +702,6 @@
 }
 @media (max-width: 767px) {
   .p27 .ai-hero--hub .ai-intro {
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
     font-size: 1rem;
   }
   .p27 .ai-hero--hub .ai-vis {

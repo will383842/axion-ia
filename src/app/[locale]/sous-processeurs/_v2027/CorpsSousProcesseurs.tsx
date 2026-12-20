@@ -8,7 +8,7 @@
  *
  * Serveur seulement, sans JavaScript client.
  */
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
@@ -80,6 +80,15 @@ export interface PropsCorpsSousProcesseurs {
   titreEnBref: string;
   libelleAllerA: string;
   libelleSommaire: string;
+}
+
+/** Le texte de la page garde ses `retours` en code : rendus en <code> (jamais les accents graves à l'écran). */
+function AvecCode({ texte }: { texte: string }): ReactNode {
+  return texte
+    .split("`")
+    .map((morceau, i) =>
+      i % 2 === 1 ? <code key={i}>{morceau}</code> : <Fragment key={i}>{morceau}</Fragment>,
+    );
 }
 
 function Pastille({ b }: { b: BadgeVue }) {
@@ -190,19 +199,27 @@ export function CorpsSousProcesseurs2027(p: PropsCorpsSousProcesseurs): ReactNod
                   <dl className="t-champs">
                     <div className="t-large-c">
                       <dt>{isFr ? "Finalité" : "Purpose"}</dt>
-                      <dd>{s.purpose}</dd>
+                      <dd>
+                        <AvecCode texte={s.purpose} />
+                      </dd>
                     </div>
                     <div className="t-large-c">
                       <dt>{isFr ? "Données traitées" : "Data processed"}</dt>
-                      <dd>{s.data}</dd>
+                      <dd>
+                        <AvecCode texte={s.data} />
+                      </dd>
                     </div>
                     <div>
                       <dt>{isFr ? "Serveurs" : "Servers"}</dt>
-                      <dd>{s.servers}</dd>
+                      <dd>
+                        <AvecCode texte={s.servers} />
+                      </dd>
                     </div>
                     <div>
                       <dt>{isFr ? "Base légale" : "Legal basis"}</dt>
-                      <dd>{s.legalBasis}</dd>
+                      <dd>
+                        <AvecCode texte={s.legalBasis} />
+                      </dd>
                     </div>
                   </dl>
                   {s.documentationUrl ? (
@@ -214,8 +231,8 @@ export function CorpsSousProcesseurs2027(p: PropsCorpsSousProcesseurs): ReactNod
                         rel="noopener noreferrer"
                       >
                         {isFr
-                          ? "Documentation & DPA du prestataire →"
-                          : "Provider documentation & DPA →"}
+                          ? "Documentation & DPA du prestataire\u00a0→"
+                          : "Provider documentation & DPA\u00a0→"}
                       </a>
                     </p>
                   ) : null}

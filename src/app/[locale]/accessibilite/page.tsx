@@ -41,8 +41,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         : "Accessibility statement · Axion-IA.com",
     description:
       locale === "fr"
-        ? "Déclaration de conformité WCAG 2.2 AA, audits, voies de recours."
-        : "WCAG 2.2 AA conformance statement, audits, redress mechanisms.",
+        ? "Déclaration d'accessibilité d'Axion-IA.com : objectif WCAG 2.2 AA et RGAA 4.1, audit de conformité à venir, contenus connus et voies de recours."
+        : "Axion-IA.com accessibility statement: WCAG 2.2 AA and RGAA 4.1 target, conformance audit planned, known gaps and how to report a problem.",
     alternates: { fr: "/accessibilite", en: "/accessibility" },
   });
   // Refonte 2027 : mêmes métadonnées ; noindex seulement en aperçu admin.

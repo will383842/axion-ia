@@ -66,7 +66,7 @@ describe("/fr/sous-processeurs v2027", () => {
     expect(html.match(/<article class="t-carte"/g)?.length).toBe(SUBPROCESSORS.length);
     for (const s of SUBPROCESSORS) {
       for (const x of [s.name, s.location, s.purposeFr, s.dataCategoriesFr, s.serversLocation])
-        expect(t, `${s.name} : ${x}`).toContain(norm(x));
+        expect(t, `${s.name} : ${x}`).toContain(norm(x.replace(/`/g, ""))); // accents graves rendus en <code>
       if (s.documentationUrl)
         expect(html).toContain(`href="${s.documentationUrl.replace(/&/g, "&amp;")}"`);
     }

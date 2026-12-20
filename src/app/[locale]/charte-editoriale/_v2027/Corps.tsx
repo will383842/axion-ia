@@ -13,11 +13,13 @@ import { Faq } from "@/components/pages-2027/socle/Faq";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
+import { PictoTrait, type NomPictoTrait } from "@/components/pages-2027/socle/PictoTrait";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 
 import {
   ALT_SCEAU,
+  CACHET,
   CLE_PAGE,
   DATEE,
   DATE_MAJ_ISO,
@@ -37,9 +39,25 @@ import {
   TRIO,
 } from "./contenu-2027";
 import { jsonLdCharte2027 } from "./jsonld-2027";
-import { Coche, PiedProduction, Sceau } from "./visuels";
+import { PiedProduction, Sceau } from "./visuels";
 
 const PORTRAIT = "/refonte/pages/a-propos/williams-jullin-visage";
+
+/** Pictogramme de chaque carte, dans l'ordre du contenu (décor, repris de la maquette). */
+const PIC_MISSION: ReadonlyArray<NomPictoTrait> = ["equipe", "cible", "coche"];
+const PIC_ETAPES: ReadonlyArray<NomPictoTrait> = [
+  "boussole",
+  "recherche",
+  "etincelle",
+  "bouclier",
+  "coche",
+];
+const PIC_SOURCES: ReadonlyArray<NomPictoTrait> = ["bouclier", "courbe", "livre", "porteVoix"];
+const PIC_TRIO: Readonly<Record<string, NomPictoTrait>> = {
+  "/fr/charte-editoriale": "stylo",
+  "/fr/transparence": "oeil",
+  "/fr/corrections": "drapeau",
+};
 
 export function CorpsCharte2027() {
   return (
@@ -49,11 +67,10 @@ export function CorpsCharte2027() {
       <JsonLd graphe={jsonLdCharte2027()} />
 
       {/* 1. Héros : titre, phrase citable, barre des trois pages de confiance, feuille « Charte » */}
-      <section className="mt-hero" aria-labelledby="hero-heading">
-        <div className="p27-in mt-hero-in">
-          <div className="mt-tx">
+      <section className="mt-hero cc-hero cc-hero--h1c" aria-labelledby="hero-heading">
+        <div className="p27-in mt-hero-in cc-hero-in">
+          <div className="mt-tx cc-tx">
             <FilAriane items={FIL} />
-            <p className="mt-chip">{PUCE}</p>
             <Titre niveau={1} id="hero-heading" texte={H1} />
             <p className="mt-intro" data-en-bref>
               {EN_BREF}
@@ -62,17 +79,31 @@ export function CorpsCharte2027() {
               {TRIO.map((t) =>
                 t.courant ? (
                   <span key={t.href} aria-current="page">
+                    <PictoTrait nom={PIC_TRIO[t.href]!} />
                     {t.nom}
                   </span>
                 ) : (
                   <Link key={t.href} href={t.href} prefetch={false}>
+                    <PictoTrait nom={PIC_TRIO[t.href]!} />
                     {t.nom}
                   </Link>
                 ),
               )}
             </nav>
+            <p className="cc-puce">
+              {PUCE.split(" · ").map((m, i, tous) => (
+                <span key={m}>
+                  {m}
+                  {i < tous.length - 1 ? <i> ·</i> : null}{" "}
+                </span>
+              ))}
+            </p>
           </div>
-          <figure className="mt-vis" role="img" aria-label={ALT_SCEAU}>
+          <figure className="mt-vis cc-vis" role="img" aria-label={ALT_SCEAU}>
+            <p className="cc-cachet" aria-hidden="true">
+              <span>{CACHET.haut}</span>
+              <small>{CACHET.bas}</small>
+            </p>
             <Sceau />
           </figure>
         </div>
@@ -82,8 +113,9 @@ export function CorpsCharte2027() {
       <Section id="mission" etiquette="t-mission">
         <Titre niveau={2} id="t-mission" texte={MISSION.titre} />
         <ul className="cc-cartes cc-cartes--trois">
-          {MISSION.cartes.map((c) => (
+          {MISSION.cartes.map((c, i) => (
             <li key={c.titre}>
+              <PictoTrait nom={PIC_MISSION[i]!} />
               <h3>{c.titre}</h3>
               <p>{c.texte}</p>
             </li>
@@ -95,8 +127,11 @@ export function CorpsCharte2027() {
       <Section fond="sable" id="production" etiquette="t-prod">
         <Titre niveau={2} id="t-prod" large texte={PRODUCTION.titre} />
         <ol className="cc-flux" aria-label={PRODUCTION.etiquette}>
-          {PRODUCTION.etapes.map((e) => (
+          {PRODUCTION.etapes.map((e, i) => (
             <li key={e}>
+              <span className="cc-pt">
+                <PictoTrait nom={PIC_ETAPES[i]!} />
+              </span>
               <h3>{e}</h3>
             </li>
           ))}
@@ -107,8 +142,9 @@ export function CorpsCharte2027() {
       <Section id="sources" etiquette="t-src">
         <Titre niveau={2} id="t-src" texte={SOURCES.titre} />
         <ul className="cc-cartes cc-cartes--quatre">
-          {SOURCES.lignes.map((l) => (
+          {SOURCES.lignes.map((l, i) => (
             <li key={l.titre}>
+              <PictoTrait nom={PIC_SOURCES[i]!} />
               <h3>{l.titre}</h3>
               <p>{l.texte}</p>
             </li>
@@ -122,7 +158,9 @@ export function CorpsCharte2027() {
         <ul className="cc-non">
           {INDEPENDANCE.lignes.map((l) => (
             <li key={l}>
-              <Coche />
+              <b>
+                <PictoTrait nom="coche" />
+              </b>
               <span>{l}</span>
             </li>
           ))}
@@ -132,41 +170,49 @@ export function CorpsCharte2027() {
       {/* 6. Qui répond des contenus */}
       <Section fond="mocha" id="signature" etiquette="t-sig">
         <div className="cc-sign">
-          <Image
-            className="cc-portrait"
-            src={`${PORTRAIT}-600.webp`}
-            width={600}
-            height={760}
-            sizes="260px"
-            alt={SIGNATURE.alt}
-            loading="lazy"
-          />
+          <figure className="cc-ph">
+            <Image
+              className="cc-portrait"
+              src={`${PORTRAIT}-600.webp`}
+              width={600}
+              height={760}
+              sizes="260px"
+              alt={SIGNATURE.alt}
+              loading="lazy"
+            />
+          </figure>
           <div className="cc-sign-tx">
             <Titre niveau={2} id="t-sig" texte={SIGNATURE.titre} />
             <p>{SIGNATURE.texte}</p>
-            <ul aria-label={SIGNATURE.etiquette}>
-              <li>
-                <Coche />
-                <span>{SIGNATURE.point}</span>
-              </li>
-            </ul>
           </div>
+          <ul className="cc-sign-l" aria-label={SIGNATURE.etiquette}>
+            <li>
+              <PictoTrait nom="oeil" />
+              <span>{SIGNATURE.point}</span>
+            </li>
+          </ul>
         </div>
       </Section>
 
       {/* 7. Une charte datée */}
       <Section id="revision" etiquette="t-rev">
-        <Titre niveau={2} id="t-rev" large texte={DATEE.titre} />
-        <p className="cc-carte">
-          <Coche />
-          <span>{DATEE.texte}</span>
-        </p>
+        <div className="cc-date-g">
+          <Titre niveau={2} id="t-rev" large texte={DATEE.titre} />
+          <p className="cc-carte">
+            <PictoTrait nom="calendrier" />
+            <span>{DATEE.texte}</span>
+          </p>
+        </div>
       </Section>
 
       {/* 8. Questions (texte visible = FAQPage) */}
-      <Section fond="sable" id="questions" etiquette="t-faq">
-        <Titre niveau={2} id="t-faq" large texte={TITRE_FAQ} />
-        <Faq id="faq-charte" questions={FAQ} premiereOuverte />
+      <Section id="questions" etiquette="t-faq">
+        <div className="cc-faq-g">
+          <Titre niveau={2} id="t-faq" texte={TITRE_FAQ} />
+          <div className="cc-faq-l">
+            <Faq id="faq-charte" questions={FAQ} premiereOuverte />
+          </div>
+        </div>
       </Section>
 
       {/* 9. Dernier écran */}

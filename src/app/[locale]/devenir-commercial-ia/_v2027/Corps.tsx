@@ -197,6 +197,7 @@ export function CorpsLandingApporteurs2027() {
             </li>
           ))}
         </ul>
+        <p className="lap-detail">{PRIMES.prudence}</p>
         <p className="lap-regle">
           <svg className="lap-coche" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <circle cx="12" cy="12" r="9" />

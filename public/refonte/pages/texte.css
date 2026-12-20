@@ -185,6 +185,8 @@
   line-height: 1.2;
   border-left: 6px solid var(--color-terracotta);
   padding-left: var(--s-2);
+  padding-right: var(--s-1);
+  overflow-wrap: anywhere;
 }
 .p27 .t-cat h2 span {
   font-size: var(--fs-small);
@@ -305,4 +307,25 @@
   .p27 .t-aller {
     display: none !important;
   }
+}
+
+/* Mots techniques entre accents graves dans les textes des fiches : rendus en code, jamais les accents à l'écran */
+.p27 .t-carte code {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--color-sand);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+
+/* Pastille d'ouverture : respiration sous le fil d'Ariane (elle lui collait) */
+.p27 .t-seul .l-chip {
+  margin-top: var(--s-3);
+}
+
+/* Rubriques de texte (accessibilité) : cartes à la largeur de lecture des paragraphes (66 caractères),
+   au lieu de 62 rem où la moitié droite restait vide à 1440 px. */
+.p27 .l-1c:has(.l-secs) {
+  max-width: 50rem;
 }

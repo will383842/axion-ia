@@ -55,7 +55,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       : "Subprocessors & GDPR data sub-processing",
     description: isFr
       ? "Qui accède aux données traitées par Axion-IA.com : liste des sous-traitants, avec finalité, pays, accord de traitement (DPA) et cadre de transfert."
-      : "Exhaustive, up-to-date list of subprocessors with access to data handled by Axion-IA.com: purpose, location, DPA status and transfer framework (GDPR art. 28).",
+      : "Up-to-date list of subprocessors with access to data handled by Axion-IA.com: purpose, location, DPA status and transfer framework (GDPR art. 28).",
     alternates: { fr: PATH_FR, en: PATH_EN },
   });
   // Refonte 2027 : mêmes métadonnées ; noindex seulement en aperçu admin.
@@ -417,8 +417,8 @@ export default async function SubprocessorsPage({ params }: Props) {
       ? "Sous-traitants & sous-processeurs RGPD d'Axion-IA.com"
       : "Axion-IA.com subprocessors & GDPR sub-processing",
     description: isFr
-      ? "Liste exhaustive et tenue à jour des sous-traitants ayant accès aux données traitées par Axion-IA.com (RGPD art. 28)."
-      : "Exhaustive, up-to-date list of subprocessors with access to data handled by Axion-IA.com (GDPR art. 28).",
+      ? "Liste des sous-traitants tenue à jour ayant accès aux données traitées par Axion-IA.com (RGPD art. 28)."
+      : "Up-to-date list of subprocessors with access to data handled by Axion-IA.com (GDPR art. 28).",
     dateModified: SUBPROCESSORS_LAST_UPDATED,
     lastReviewed: SUBPROCESSORS_LAST_UPDATED,
     reviewedBy: { type: "Organization", name: "Axion-IA.com", url: SITE_URL },
@@ -469,8 +469,8 @@ export default async function SubprocessorsPage({ params }: Props) {
         titleEm={isFr ? "RGPD" : "GDPR sub-processing"}
         intro={
           isFr
-            ? "La liste exhaustive et tenue à jour des sous-traitants ayant accès aux données traitées par Axion-IA.com dans le cadre de ses prestations — finalité, localisation, statut DPA et cadre de transfert."
-            : "The exhaustive, up-to-date list of subprocessors with access to data handled by Axion-IA.com as part of its services — purpose, location, DPA status and transfer framework."
+            ? "La liste tenue à jour des sous-traitants ayant accès aux données traitées par Axion-IA.com dans le cadre de ses prestations — finalité, localisation, statut DPA et cadre de transfert."
+            : "The up-to-date list of subprocessors with access to data handled by Axion-IA.com as part of its services — purpose, location, DPA status and transfer framework."
         }
         nomFil={isFr ? "Sous-traitants" : "Subprocessors"}
         chemin={isFr ? PATH_FR : PATH_EN}
@@ -658,8 +658,8 @@ export default async function SubprocessorsPage({ params }: Props) {
         titleEm={isFr ? "RGPD" : "GDPR sub-processing"}
         description={
           isFr
-            ? "La liste exhaustive et tenue à jour des sous-traitants ayant accès aux données traitées par Axion-IA.com dans le cadre de ses prestations — finalité, localisation, statut DPA et cadre de transfert."
-            : "The exhaustive, up-to-date list of subprocessors with access to data handled by Axion-IA.com as part of its services — purpose, location, DPA status and transfer framework."
+            ? "La liste tenue à jour des sous-traitants ayant accès aux données traitées par Axion-IA.com dans le cadre de ses prestations — finalité, localisation, statut DPA et cadre de transfert."
+            : "The up-to-date list of subprocessors with access to data handled by Axion-IA.com as part of its services — purpose, location, DPA status and transfer framework."
         }
       >
         <p className="text-fg-muted text-sm">

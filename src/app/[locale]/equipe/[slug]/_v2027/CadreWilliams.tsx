@@ -13,10 +13,12 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
+import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 
 export function CadreWilliams2027({ nom, children }: { nom: string; children: ReactNode }) {
   return (
     <CadrePage2027 cle="equipe-williams">
+      <FeuillePage2027 cle="williams" />
       <div className="p27-in" style={{ paddingBlock: "var(--s-2)" }}>
         <nav className="p27-fil" aria-label="Fil d'Ariane">
           <ol>
