@@ -222,6 +222,17 @@ export async function ecrireSousVerrouDeLAppel(
   }, OPTIONS_READ_COMMITTED);
 }
 
+/**
+ * La lecture de l'état de l'examen d'un appel est impossible (panne autre qu'une table ou colonne absente). Ne concerne
+ * que la présentation lue : l'étape des commissions la met en attente (rien n'est versé ni créé pour elle) et continue.
+ */
+export class LectureExamenImpossible extends Error {
+  constructor(cause: unknown) {
+    super("lecture de l'examen impossible", { cause });
+    this.name = "LectureExamenImpossible";
+  }
+}
+
 /** Sous le verrou du SIREN : verrou des demandes, puis l'appel est-il non retenu, ou la présentation démentie ? */
 async function presentationEcarteeSousVerrou(
   tx: Pick<
@@ -236,8 +247,13 @@ async function presentationEcarteeSousVerrou(
   examen: boolean,
 ): Promise<boolean> {
   if (examen) {
-    await verrouillerDemandes(tx, [presentationId]);
-    const e = await etatExamenDansTransaction(tx, [presentationId]);
+    let e: Awaited<ReturnType<typeof etatExamenDansTransaction>>;
+    try {
+      await verrouillerDemandes(tx, [presentationId]);
+      e = await etatExamenDansTransaction(tx, [presentationId]);
+    } catch (err) {
+      throw new LectureExamenImpossible(err);
+    }
     if (e.nonRetenues.has(presentationId)) return true;
   }
   const rel = await tx.presentationEntreprise.findUnique({
@@ -1400,6 +1416,19 @@ async function alerterPropreEntreprise(factureId: string, maintenant: Date) {
   });
 }
 
+/** Une seule alerte par jour : des commissions attendent parce que l'état de l'examen n'a pas pu être lu. Aucune donnée de personne. */
+async function alerterLectureExamen(nombre: number, maintenant: Date) {
+  await alerteInterne({
+    jobId: `apporteur-commissions-examen-illisible-${maintenant.toISOString().slice(0, 10)}`,
+    code: "apporteur_commissions_examen_illisible",
+    titre: "Commissions en attente : l'état de l'examen des appels n'a pas pu être lu",
+    message: `${nombre} présentation(s) née(s) d'un appel attendent : l'état de l'examen est illisible, aucune commission n'a été créée ni versée pour elles. Les autres commissions ont suivi leur cours. Le prochain passage réessaie.`,
+    cibleType: "PresentationEntreprise",
+    cibleId: "examen",
+    maintenant,
+  });
+}
+
 async function alerterDeuxApporteurs(factureId: string, siren: string, maintenant: Date) {
   await alerteInterne({
     jobId: `apporteur-commande-deux-apporteurs-${factureId}`,
@@ -1536,7 +1565,17 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
   if (presentations.length === 0) return;
   // Les tables de l'examen sont-elles en base ? Sondé UNE fois, hors transaction (une erreur SQL annulerait la
   // transaction d'écriture). Une panne autre qu'une absence arrête l'étape : rien ne naît sur une lecture impossible.
-  const examenOk = await examenDisponible();
+  // Une panne de lecture n'arrête PLUS toute l'étape : seules les présentations nées d'un appel (les seules dont un examen
+  // peut retenir la commission) attendent, rien n'est créé pour elles, une alerte part ; les autres suivent leur cours.
+  let examenOk = false;
+  let examenEnPanne = false;
+  try {
+    examenOk = await examenDisponible();
+  } catch (err) {
+    examenEnPanne = true;
+    signalerErreurReseau("sonde de l'examen (commissions)", err);
+  }
+  const enAttenteExamen = new Set<string>();
   const index = parSiren(presentations);
   // Une commande signée avant la plus ancienne déclaration ne peut être couverte par aucune.
   // `appel_v4` : la borne descend à la réception de la demande d'où une présentation est née (`debutDeLIntervalle`).
@@ -2115,6 +2154,11 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
         maintenant,
       });
     }
+    // Lecture de l'examen en panne : la commission d'une présentation née d'un appel attend (ni créée ni versée par défaut).
+    if (examenEnPanne && p.receptionDemandeAppel) {
+      enAttenteExamen.add(p.id);
+      continue;
+    }
     if (!deja.has(f.id, p.apporteurId, false, commande)) {
       // Dernier contrôle JUSTE avant l'écriture, sur le chemin direct comme sous le verrou (relu là avec `tx`).
       if (!controles) {
@@ -2202,6 +2246,7 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
             }, OPTIONS_READ_COMMITTED);
           } catch (err) {
             if (estDoublon(err)) throw err;
+            if (err instanceof LectureExamenImpossible) enAttenteExamen.add(presentation.id);
             signalerErreurReseau("contrôle Société première de la commission (lecture)", err);
             continue;
           }
@@ -2232,6 +2277,12 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
         bilan.commissionsCreees += 1;
         filleulCreeCeTour = true;
       } catch (err) {
+        if (err instanceof LectureExamenImpossible) {
+          // Chemin direct : la lecture de l'examen a échoué sous le verrou, rien n'est écrit pour cette présentation.
+          enAttenteExamen.add(p.id);
+          signalerErreurReseau("lecture de l'examen avant la commission", err);
+          continue;
+        }
         if (!estDoublon(err)) throw err;
       }
     }
@@ -2305,9 +2356,15 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
       }
       bilan.partsParrainage += 1;
     } catch (err) {
+      if (err instanceof LectureExamenImpossible) {
+        enAttenteExamen.add(p.id);
+        signalerErreurReseau("lecture de l'examen avant la part du parrain", err);
+        continue;
+      }
       if (!estDoublon(err)) throw err;
     }
   }
+  if (enAttenteExamen.size > 0) await alerterLectureExamen(enAttenteExamen.size, maintenant);
 }
 
 // (d) ─────────────────────────────────────────────────────────────────────
