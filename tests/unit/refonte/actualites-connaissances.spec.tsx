@@ -181,7 +181,12 @@ describe("rendu serveur : liste des actualités", () => {
   it("un h1, la brève à la une, toutes les brèves liées, flux RSS, FAQ visible = FAQPage, ItemList", async () => {
     const { CorpsActualites2027 } = await import(`@/app/[locale]/actualites/_v2027/Corps`);
     const html = renderToStaticMarkup(await CorpsActualites2027());
-    expect(h1(html)).toEqual(["Actualités IA pour dirigeants"]);
+    expect(h1(html)).toEqual(["Actualités IA pour dirigeants : ce qui sert vos résultats"]);
+    expect(html).toContain("Lire les analyses du blog");
+    expect(html).toContain(
+      "Pour commencer : un échange, en visio ou par téléphone, gratuit, sans engagement.",
+    );
+    expect((html.match(/Réserver un appel/g) ?? []).length).toBe(1);
     expect(html).toContain('data-refonte="2027"');
     expect(html).toContain("/refonte/pages/actualites-connaissances.css");
     expect(html).toContain('href="/fr/actualites/feed.xml"');
@@ -257,7 +262,8 @@ describe("rendu serveur : brève", () => {
     expect(html).toContain('href="/fr/actualites/autre-breve"');
     expect(html).toContain('href="/fr/actualites/precedente"');
     expect(html).not.toContain("/fr/fr/");
-    expect(html).toContain('href="/fr/actualites/question-liee"');
+    // Maquette : pas de bloc « Questions associées » dans le corps.
+    expect(html).not.toContain("Questions associées");
     expect(html).toContain("Citation d’expert");
     expect(html).toContain('"@type":"ItemList"');
     expect(html).toContain('rel="alternate" type="text/markdown"');
@@ -281,7 +287,7 @@ describe("rendu serveur : connaissances", () => {
     const html = renderToStaticMarkup(
       <CorpsConnaissances2027 page={1} totalPages={3} parPage={48} items={items} />,
     );
-    expect(h1(html)).toEqual(["Base de connaissances IA"]);
+    expect(h1(html)).toEqual(["Base de connaissances IA : des repères pour décider"]);
     for (const f of items) expect(html).toContain(`href="/fr/connaissances/${f.slug}"`);
     expect(html).toContain('rel="next" href="/fr/connaissances/page/2"');
     expect(html).not.toContain('rel="prev"');
@@ -290,6 +296,12 @@ describe("rendu serveur : connaissances", () => {
     expect(html).toContain('class="ac-tuile ac-tuile--brique"');
     expect((html.match(/"@type":"Question"/g) ?? []).length).toBe(4);
     expect(html).toContain('"position":1,');
+    // Héros de la maquette : champ de recherche, chiffre Insee, « Mis à jour le », bouton « Voir toutes les fiches ».
+    expect(html).toContain("Rechercher une fiche");
+    expect(html).toContain('action="/fr/recherche"');
+    expect(html).toContain("Insee, 2025");
+    expect(html).toContain("Mis à jour le");
+    expect(html).toContain("Voir toutes les fiches");
   });
   it("page 3 : précédent, pas de suivant, pas de FAQ, positions à partir de 97", async () => {
     const { CorpsConnaissances2027 } = await import(
@@ -298,7 +310,7 @@ describe("rendu serveur : connaissances", () => {
     const html = renderToStaticMarkup(
       <CorpsConnaissances2027 page={3} totalPages={3} parPage={48} items={items} />,
     );
-    expect(h1(html)).toEqual(["Base de connaissances IA"]);
+    expect(h1(html)).toEqual(["Base de connaissances IA : des repères pour décider"]);
     expect(html).toContain('rel="prev" href="/fr/connaissances/page/2"');
     expect(html).not.toContain('rel="next"');
     expect(html).toContain('"position":97,');
@@ -332,6 +344,9 @@ describe("rendu serveur : connaissances", () => {
     expect(html).not.toContain('"@type":"FAQPage"');
     expect(html).toContain('href="/fr/connaissances/fiche-a"');
     expect(html).toContain("Fiche rédigée avec l’aide d’une IA générative");
+    // Maquette : ni « À lire aussi » ni second appel commercial « Aller plus loin ».
+    expect(html).not.toContain("À lire aussi");
+    expect(html).not.toContain("Aller plus loin");
     expect(html).toContain('rel="alternate" type="text/markdown"');
   });
 });

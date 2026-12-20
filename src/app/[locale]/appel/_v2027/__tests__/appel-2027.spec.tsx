@@ -112,8 +112,8 @@ describe("écran 1 : deux portes, mention, aiguillage, créneaux", () => {
         " ",
       ),
     );
-    expect(html.indexOf("rd-reserve")).toBeLessThan(html.indexOf("rd-portes"));
-    expect(html.indexOf("rd-aiguillage")).toBeLessThan(html.indexOf("rd-portes"));
+    expect(html.indexOf('class="mention"')).toBeLessThan(html.indexOf('class="portes"'));
+    expect(html.indexOf('class="aig"')).toBeLessThan(html.indexOf('class="portes"'));
     for (const a of contenu.AIGUILLAGE) expect(html).toContain(`href="${a.href}"`);
     expect(t).not.toMatch(/apporteur d.affaires/i);
   });
@@ -131,7 +131,7 @@ describe("écran 1 : deux portes, mention, aiguillage, créneaux", () => {
 
   it("chaque créneau est un lien vers NOTRE formulaire, avec choix et porte ; aucune iframe, aucun script, aucun Calendly", () => {
     const html = corps("demande-diagnostic");
-    const liens = [...html.matchAll(/class="rd-creneau" href="([^"]+)"/g)].map((m) =>
+    const liens = [...html.matchAll(/class="hre" href="([^"]+)"/g)].map((m) =>
       m[1]!.replace(/&amp;/g, "&"),
     );
     expect(liens).toHaveLength(12);
@@ -156,7 +156,7 @@ describe("écran 1 : deux portes, mention, aiguillage, créneaux", () => {
     const html = corps("rendez-vous");
     expect(html).toContain("<details");
     expect(html).toContain("Jours suivants");
-    expect(html.match(/class="rd-jour"/g)).toHaveLength(6);
+    expect(html.match(/class="jour"/g)).toHaveLength(6);
   });
 
   it("sans créneau : « Écrivez-nous », jamais une iframe seule ni un calendrier vide", () => {
@@ -164,7 +164,7 @@ describe("écran 1 : deux portes, mention, aiguillage, créneaux", () => {
       const html = corps("rendez-vous", j as never);
       expect(texteDe(html)).toContain(contenu.INDISPONIBLE.titre);
       expect(html).toContain(`href="${contenu.INDISPONIBLE.href}"`);
-      expect(html).not.toContain('class="rd-creneau"');
+      expect(html).not.toContain('class="hre"');
       expect(html).not.toContain("<iframe");
     }
   });
@@ -226,6 +226,49 @@ describe("écran 1 : deux portes, mention, aiguillage, créneaux", () => {
         expect(lienResolu(chemin.replace(/^\/fr(?=\/|$)/, "") || "/"), h).toBe(true);
       }
     }
+  });
+});
+
+describe("conformité à la maquette du 19/12 : héros, pictos, textes", () => {
+  it("héros : texte de la maquette, illustration, mention illustrée, aiguillage à pictos", () => {
+    const html = corps("rendez-vous");
+    expect(texteDe(html)).toContain(
+      "Un échange, en visio ou par téléphone, gratuit et sans engagement, pour voir où votre entreprise peut gagner du temps et de la marge.",
+    );
+    expect(html).toContain('href="#scene-rdv"');
+    expect(html).toContain('href="#i-entreprise"');
+    for (const p of ["i-emploi", "i-presse", "i-lien", "i-stylo"])
+      expect(html).toContain(`href="#${p}"`);
+    expect(texteDe(html)).toContain("Gratuit et sans engagement");
+    expect(texteDe(html)).not.toMatch(/gratuit, sans engagement/);
+  });
+  it("« Ce qui va se passer » illustré, équipe, FAQ, mise à jour au 19 décembre", () => {
+    const html = corps("rendez-vous");
+    for (const p of ["il-mail", "il-cloche", "il-echange", "equipe-av"])
+      expect(html).toContain(`href="#${p}"`);
+    expect(texteDe(html)).toContain("Vous recevez un e-mail de confirmation");
+    expect(texteDe(html)).toContain("Vous échangez avec l’équipe");
+    expect(texteDe(html)).toContain("Page mise à jour le 19 décembre 2026.");
+    expect(html.match(/<symbol id="il-mail"/g)).toHaveLength(1);
+  });
+  it("coordonnées : ticket de créneau, pictos de champs, titre de la porte 2", () => {
+    const html = formulaire("demande-diagnostic");
+    expect(html).toContain('class="recap ticket"');
+    for (const p of [
+      "i-pers",
+      "i-entreprise",
+      "i-mail",
+      "i-tel",
+      "i-note",
+      "i-cadenas",
+      "scene-form",
+    ])
+      expect(html).toContain(`href="#${p}"`);
+    expect(texteDe(html)).toContain("Votre besoin et vos coordonnées");
+    expect(texteDe(html)).toContain("Un échange gratuit et sans engagement");
+    expect(texteDe(html)).toContain(
+      "Vos coordonnées servent à organiser cet échange et à vous recontacter.",
+    );
   });
 });
 
@@ -459,7 +502,9 @@ describe("gardes de source", () => {
       resolve(__dirname, "../../../../../../public/refonte/pages/appel.css"),
       "utf8",
     );
+    // Aucune couleur en dur : tout passe par les jetons de la charte (`var(--color-*)`, `color-mix`).
     expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(/);
+    expect(css).not.toMatch(/gradient\([^)]*\b(?:blue|bleu)\b/i);
     expect(css).not.toMatch(/menthe/i);
     for (const sel of css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/^([^{}@\s][^{}]*)\{/gm)) {
       for (const s of sel[1]!.split(",")) expect(s.trim(), s).toMatch(/^\.p27\b/);

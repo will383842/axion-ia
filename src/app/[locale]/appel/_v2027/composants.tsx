@@ -15,110 +15,184 @@ import {
   ETAPES_AVANT,
   ETAPES_FIL,
   MENTION_RESERVE,
+  PICTO_ETAPE_3,
   PORTES,
-  SIGNATURE_EQUIPE,
   SIGNATURE_EQUIPE_APPUI,
   type Porte,
 } from "./contenu-2027";
+import { SPRITE_RDV_2027 } from "./sprite-2027";
+
+/** Pictos et illustrations de la maquette : sprite SVG statique, rendu UNE fois par page (ids uniques). */
+export function Sprite() {
+  return (
+    <svg
+      width="0"
+      height="0"
+      style={{ position: "absolute" }}
+      aria-hidden="true"
+      focusable="false"
+      dangerouslySetInnerHTML={{ __html: SPRITE_RDV_2027 }}
+    />
+  );
+}
+
+/** Un symbole du sprite. `viewBox` : 24 pour les pictos `i-*`, 64 pour les illustrations `il-*`. */
+export function Ico({
+  nom,
+  vue = 24,
+  className,
+}: {
+  nom: string;
+  vue?: number | string;
+  className?: string;
+}) {
+  return (
+    <svg
+      viewBox={typeof vue === "number" ? `0 0 ${vue} ${vue}` : vue}
+      className={className}
+      aria-hidden="true"
+      focusable="false"
+    >
+      <use href={`#${nom}`} />
+    </svg>
+  );
+}
+
+/** Soulignement tracé à la main sous le mot d'accent du titre (identique à la maquette). */
+export function Soulignement() {
+  return (
+    <svg viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true">
+      <path
+        d="M2 8 C 40 1, 70 12, 110 6 S 190 2, 230 8 S 280 4, 298 6"
+        fill="none"
+        stroke="var(--color-pep-safran)"
+        strokeWidth="5"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+/** Titre de l'écran : un seul H1, mot d'accent en italique souligné. */
+export function TitreRdv({
+  texte,
+  id,
+  court = false,
+}: {
+  texte: { readonly avant: string; readonly accent: string; readonly apres: string };
+  id: string;
+  court?: boolean;
+}) {
+  return (
+    <h1 className={court ? "h1 m" : "h1"} id={id} data-focus tabIndex={-1}>
+      {texte.avant}
+      <span className="soul">
+        <em className="acc">{texte.accent}</em>
+        <Soulignement />
+      </span>
+      {texte.apres}
+    </h1>
+  );
+}
 
 /** Fil en trois temps : le visiteur sait combien d'écrans le séparent de la fin. */
-export function FilEtapes({ courante }: { courante: 1 | 2 | 3 }) {
+export function FilEtapes({
+  courante,
+  termine = false,
+}: {
+  courante: 1 | 2 | 3;
+  termine?: boolean;
+}) {
   return (
-    <ol className="rd-etapes" aria-label="Étapes du rendez-vous">
-      {ETAPES_FIL.map((nom, i) => (
-        <li
-          key={nom}
-          aria-current={i + 1 === courante ? "step" : undefined}
-          data-fait={i + 1 < courante}
-        >
-          <span className="rd-etapes-n" aria-hidden="true">
-            {i + 1}
-          </span>
-          {nom}
-        </li>
-      ))}
+    <ol
+      className="steps"
+      aria-label={termine ? "Avancement : terminé" : `Avancement : étape ${courante} sur 3`}
+    >
+      {ETAPES_FIL.map((nom, i) => {
+        const n = i + 1;
+        const fait = termine || n < courante;
+        const classe = [
+          fait ? "done" : n === courante ? "cur" : "",
+          termine && n === 3 ? "fin" : "",
+        ]
+          .filter(Boolean)
+          .join(" ");
+        return (
+          <li
+            key={nom}
+            className={classe || undefined}
+            aria-current={!termine && n === courante ? "step" : undefined}
+          >
+            <i>{fait ? <Ico nom="i-coche" /> : n}</i>
+            <span>{nom}</span>
+          </li>
+        );
+      })}
     </ol>
   );
 }
 
-/** La mention d'accès et l'aiguillage : en haut, avant les portes (décision de Williams, 16/12). */
-export function MentionEtAiguillage() {
+/** La mention d'accès (avec son picto) : en haut, avant les portes (décision de Williams, 16/12). */
+export function Mention() {
   return (
-    <>
-      <p className="rd-reserve">{MENTION_RESERVE}</p>
-      <ul className="rd-aiguillage" aria-label="Autres demandes">
-        {AIGUILLAGE.map((a) => (
-          <li key={a.href}>
-            <span>{a.question}</span>{" "}
-            <Link href={a.href} prefetch={false}>
-              {a.lien}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </>
+    <p className="mention">
+      <Ico nom="i-entreprise" />
+      <span>{MENTION_RESERVE}</span>
+    </p>
   );
 }
 
-function Picto({ porte }: { porte: Porte }) {
-  return porte === "rendez-vous" ? (
-    <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false">
-      <rect
-        x="3.5"
-        y="5"
-        width="17"
-        height="15"
-        rx="3"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-      />
-      <path
-        d="M3.5 10h17M8 3v4M16 3v4"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-      />
-    </svg>
-  ) : (
-    <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false">
-      <circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" strokeWidth="1.8" />
-      <path
-        d="m15 15 5 5"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-      />
-    </svg>
+/** L'aiguillage vers les autres demandes : une ligne, un picto par lien (libellé court au téléphone). */
+export function Aiguillage() {
+  return (
+    <nav className="aig" aria-label="Vous cherchez autre chose ?">
+      {AIGUILLAGE.map((a) => (
+        <Link key={a.href} href={a.href} prefetch={false}>
+          <Ico nom={a.picto} />
+          <span className="q-l">{a.question}</span>
+          <span className="q-c" aria-hidden="true">
+            {a.court}
+          </span>{" "}
+          <b>{a.lien}</b>
+        </Link>
+      ))}
+    </nav>
   );
 }
 
-/** Les deux portes : se distinguent au premier coup d'œil (titre, phrase, picto). Adresses : `/appel` et sa variante. */
+/** Les deux portes : se distinguent au premier coup d'œil (picto, titre, phrase). Adresses : `/appel` et sa variante. */
 export function Portes({ courante, suite }: { courante: Porte; suite: string }) {
   const hrefs: Record<Porte, string> = {
     "rendez-vous": `/fr${CHEMIN_APPEL}${suite}`,
     "demande-diagnostic": `/fr${CHEMIN_PORTE_DIAGNOSTIC}${suite}`,
   };
+  const pictos: Record<Porte, string> = {
+    "rendez-vous": "i-agenda",
+    "demande-diagnostic": "i-loupe",
+  };
   return (
-    <nav className="rd-portes" aria-label="Choisir le type d’échange">
+    <nav className="portes" aria-label="Choisissez comment commencer">
       {(["rendez-vous", "demande-diagnostic"] as const).map((p) => (
         <Link
           key={p}
           href={hrefs[p]}
           prefetch={false}
-          className="rd-porte"
+          className={p === "rendez-vous" ? "porte p1" : "porte p2"}
           data-porte={p}
           aria-current={p === courante ? "page" : undefined}
         >
-          <span className="rd-porte-ico">
-            <Picto porte={p} />
+          <span className="ico">
+            <Ico nom={pictos[p]} />
           </span>
-          <span className="rd-porte-etiquette">{PORTES[p].carteEtiquette}</span>
-          <span className="rd-porte-titre">{PORTES[p].carte}</span>
-          <span className="rd-porte-texte">{PORTES[p].carteTexte}</span>
-          <span className="rd-porte-micro">{PORTES[p].carteMicro}</span>
+          <b>{PORTES[p].carte}</b>
+          <span className="t t-l">{PORTES[p].carteTexte}</span>
+          <span className="t t-c">{PORTES[p].carteCourt}</span>
+          <span className="tag">
+            <Ico nom="i-coche" /> {PORTES[p].carteMicro}
+          </span>
+          <span className="ok">
+            <Ico nom="i-coche" />
+          </span>
         </Link>
       ))}
     </nav>
@@ -127,15 +201,22 @@ export function Portes({ courante, suite }: { courante: Porte; suite: string }) 
 
 const FUSEAU = "Europe/Paris";
 
-function jourLisible(dateKey: string): string {
+/** « Jeudi 17 décembre » en trois morceaux : le numéro du jour est mis en avant (maquette). */
+function jourEnParties(dateKey: string): { semaine: string; jour: string; mois: string } {
   const [y, m, d] = dateKey.split("-").map(Number);
-  const t = new Intl.DateTimeFormat("fr-FR", {
+  const parties = new Intl.DateTimeFormat("fr-FR", {
     weekday: "long",
     day: "numeric",
     month: "long",
     timeZone: "UTC",
-  }).format(new Date(Date.UTC(y ?? 1970, (m ?? 1) - 1, d ?? 1)));
-  return t.charAt(0).toUpperCase() + t.slice(1);
+  }).formatToParts(new Date(Date.UTC(y ?? 1970, (m ?? 1) - 1, d ?? 1)));
+  const de = (t: string): string => parties.find((p) => p.type === t)?.value ?? "";
+  const semaine = de("weekday");
+  return {
+    semaine: semaine.charAt(0).toUpperCase() + semaine.slice(1),
+    jour: de("day"),
+    mois: de("month"),
+  };
 }
 
 /** « 09 h 30 », heure de Paris (jamais l'heure du serveur, qui tourne en UTC). */
@@ -176,58 +257,79 @@ export function Creneaux({
   locale: string;
 }) {
   const bloc = (liste: readonly CalendlyAvailabilityDay[]): ReactNode =>
-    liste.map((j) => (
-      <section key={j.dateKey} className="rd-jour" aria-labelledby={`j-${j.dateKey}`}>
-        <h3 id={`j-${j.dateKey}`}>{jourLisible(j.dateKey)}</h3>
-        <ul>
-          {j.slots.map((s) => (
-            <li key={s.startIso}>
+    liste.map((j) => {
+      const t = jourEnParties(j.dateKey);
+      return (
+        <section key={j.dateKey} className="jour" aria-labelledby={`j-${j.dateKey}`}>
+          <h3 id={`j-${j.dateKey}`}>
+            {t.semaine} <b className="jn">{t.jour}</b> {t.mois}
+          </h3>
+          <div className="hres">
+            {j.slots.map((s) => (
               <a
-                className="rd-creneau"
+                key={s.startIso}
+                className="hre"
                 href={urlDuFormulaire(locale, s.startIso, parametres)}
                 rel="nofollow"
               >
                 {heureLisible(s.startIso)}
               </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-    ));
+            ))}
+          </div>
+        </section>
+      );
+    });
   const visibles = jours.slice(0, JOURS_VISIBLES);
   const suivants = jours.slice(JOURS_VISIBLES);
   return (
-    <div className="rd-jours">
-      {bloc(visibles)}
+    <>
+      <div className="jours">{bloc(visibles)}</div>
       {suivants.length > 0 ? (
-        <details className="rd-suivants">
-          <summary>Jours suivants</summary>
-          <div className="rd-jours">{bloc(suivants)}</div>
+        <details className="suivants">
+          <summary className="plus">
+            Jours suivants <Ico nom="i-fl" />
+          </summary>
+          <div className="jours">{bloc(suivants)}</div>
         </details>
       ) : null}
-    </div>
+    </>
   );
 }
 
-/** « Ce qui va se passer » : trois étapes, sans durée ni heure. */
+/** « Ce qui va se passer » : trois étapes illustrées (libellé court au téléphone), sans durée ni heure. */
 export function CeQuiVaSePasser({ porte }: { porte: Porte }) {
-  const etapes = [...ETAPES_AVANT, PORTES[porte].etape3];
+  const etapes = [...ETAPES_AVANT, { ...PORTES[porte].etape3, picto: PICTO_ETAPE_3 }];
   return (
     <>
-      <ol className="rd-passe">
-        {etapes.map((e, i) => (
+      <ol className="how" aria-label="Ce qui va se passer">
+        {etapes.map((e) => (
           <li key={e.titre}>
-            <span className="rd-passe-n" aria-hidden="true">
-              {i + 1}
+            <span className="pic">
+              <Ico nom={e.picto} vue={64} />
             </span>
-            <strong>{e.titre}</strong>
-            <span>{e.texte}</span>
+            <span>
+              <b>
+                <span className="d-l">{e.titre}</span>
+                <span className="d-c">{e.court}</span>
+              </b>
+              <span className="d d-l">{e.texte}</span>
+            </span>
           </li>
         ))}
       </ol>
-      <p className="rd-signature">
-        <strong>{SIGNATURE_EQUIPE}</strong> {SIGNATURE_EQUIPE_APPUI}
-      </p>
     </>
+  );
+}
+
+/** La carte de l'équipe (avatars de la maquette) : sous « Ce qui va se passer ». */
+export function CarteEquipe() {
+  return (
+    <div className="equipe">
+      <Ico nom="equipe-av" vue="0 0 100 46" />
+      <p>
+        Un membre de l’équipe <span className="nb">Axion-IA.com</span> vous répond.
+        <span>{SIGNATURE_EQUIPE_APPUI}</span>
+      </p>
+    </div>
   );
 }

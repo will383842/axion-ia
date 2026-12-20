@@ -109,6 +109,29 @@ describe("source du texte (sans commentaires)", () => {
   });
 });
 
+const html0 = (t: string) => !t.includes("en " + contenu.NB_MOTS_PITCH + " mots");
+
+describe("salle de presse : maquette (19/12)", () => {
+  it("parutions FormaVerse de la maquette, final et communiqué de lancement, sans section pitch", async () => {
+    const html = await salle();
+    const t = texteDe(html).replace(/\s+/g, " ");
+    expect(t).toContain("Ce que la presse a publié sur Axion-IA.com");
+    expect(html).toContain(
+      "https://formaverse.fr/article/domaines/data-ia-cybersecurite/ia-et-masse-salariale",
+    );
+    expect(html).toContain(
+      "https://formaverse.fr/article/domaines/data-ia-cybersecurite/ia-et-resultat-des-entreprises",
+    );
+    expect(t).toContain("Le communiqué de lancement");
+    expect(t).toContain("Voir le kit média");
+    expect(t).toMatch(/Une question \? Nous écrire \./);
+    expect(t).toContain("Williams Jullin répond lui-même aux journalistes.");
+    expect(t).toContain("Écrire au porte-parole");
+    expect(html).not.toContain('id="pitch"');
+    expect(t).not.toMatch(/Grenoble/);
+  });
+});
+
 describe("salle de presse : rendu", () => {
   it("un seul H1 (fiche SEO), marqueur data-refonte, feuille de la page, aucun « main » imbriqué", async () => {
     const html = await salle();
@@ -130,12 +153,13 @@ describe("salle de presse : rendu", () => {
     );
   });
 
-  it("le pitch : mots comptés, prix lu de pricing.ts, 3e personne, remboursement hors du texte à citer", async () => {
+  it("le pitch : prix lu, prix lu de pricing.ts, 3e personne, remboursement hors du texte à citer", async () => {
     const t = texteDe(await salle()).replace(/\s+/g, " ");
     const prix = formatTierPrice(JOURNEE_IA_TIER, "fr").replace(/\s+/g, " ");
     expect(t).toContain(prix);
     expect(contenu.NB_MOTS_PITCH).toBe(mots(contenu.PITCH));
-    expect(t).toContain(`Axion-IA.com en ${contenu.NB_MOTS_PITCH} mots`);
+    expect(t).toContain("Prix : " + prix + " (conditions : CGV).");
+    expect(html0(t)).toBe(true);
     expect(contenu.PITCH).not.toMatch(/rembours|10 000/);
     expect(contenu.PITCH).not.toMatch(/\b(?:nous|notre|nos|vous)\b/i);
   });
@@ -150,9 +174,9 @@ describe("salle de presse : rendu", () => {
       expect(prix.startsWith(m) || m === "10 000 €", `montant inattendu : ${m}`).toBe(true);
     }
     expect(t).toMatch(
-      /Au moins 10 000 € HT de gains identifiés par an, sinon la journée est remboursée\. Conditions :\s+CGV/,
+      /Au moins 10 000 € HT de gains identifiés par an\. Sinon, la journée est remboursée intégralement\. Condition : le décideur et les personnes prévues sont présents pendant l’audit\.\s+CGV art\. 47/,
     );
-    expect(html).toContain('href="/fr/conditions-generales"');
+    expect(html).toContain('href="/fr/conditions-generales#article-47"');
     expect(t).not.toMatch(
       /TTC|prix ferme|garanti|tout compris|satisfait ou remboursé|intégralement remboursée/i,
     );

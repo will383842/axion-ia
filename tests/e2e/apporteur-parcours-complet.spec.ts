@@ -21,6 +21,7 @@ import { expect, test, type Page } from "@playwright/test";
 import Redis from "ioredis";
 import sharp from "sharp";
 import { ADMIN_PREFIX, loginAsAdmin } from "./fixtures/admin-auth";
+import { sirenUnique } from "./apporteurs-ui/outillage/aides";
 
 const DOSSIER_CAPTURES = join(
   fileURLToPath(new URL(".", import.meta.url)),
@@ -262,7 +263,7 @@ test.describe("@apporteur parcours complet", () => {
       await page
         .getByLabel("Numéro SIRET de l'établissement", { exact: false })
         .first()
-        .fill(siretDe("987654325"));
+        .fill(siretDe(sirenUnique()));
       await page
         .getByLabel("Nom de l'entreprise", { exact: false })
         .first()

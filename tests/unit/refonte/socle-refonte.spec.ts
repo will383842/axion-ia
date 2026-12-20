@@ -88,7 +88,7 @@ describe("interrupteur", () => {
     const allumes = ["accueil", "tarifs", "journee-ia", "appel"];
     expect(REFONTE.header).toBe("nouvelle");
     expect(REFONTE.footer).toBe("nouvelle");
-    expect(Object.keys(REFONTE.pages)).toHaveLength(58);
+    expect(Object.keys(REFONTE.pages)).toHaveLength(65);
     for (const [cle, valeur] of Object.entries(REFONTE.pages))
       expect([cle, valeur]).toEqual([cle, allumes.includes(cle) ? "nouvelle" : "ancienne"]);
   });

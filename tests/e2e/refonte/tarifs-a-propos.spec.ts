@@ -1,6 +1,13 @@
 import { test, expect } from "@playwright/test";
 
-import { activerApercu, axeSansErreur, eteindreApercu, verifierLiensDuMain } from "./outils";
+import {
+  activerApercu,
+  axeSansErreur,
+  eteindreApercu,
+  pageAllumee,
+  robotsAttendu,
+  verifierLiensDuMain,
+} from "./outils";
 
 // CI : chaque page vérifie axe et tous les liens de <main> ; 30 s ne suffisent pas sur un runner chargé (audit du 17/12).
 test.describe.configure({ timeout: 90_000 });
@@ -16,14 +23,14 @@ const PAGES = [
     url: "/fr/tarifs",
     h1: "Tarifs IA entreprise",
     feuille: "tarifs.css",
-    allumee: true,
+    allumee: pageAllumee("tarifs"),
   },
   {
     cle: "a-propos",
     url: "/fr/a-propos",
     h1: "start-up française de l’IA",
     feuille: "a-propos.css",
-    allumee: false,
+    allumee: pageAllumee("a-propos"),
   },
 ] as const;
 
@@ -40,9 +47,9 @@ for (const p of PAGES) {
         if (p.allumee) {
           expect(html).toContain(`data-page="${p.cle}"`);
           expect(html).toContain(`/refonte/pages/${p.feuille}`);
-          await expect(page.locator('meta[name="robots"]')).not.toHaveAttribute(
+          await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
             "content",
-            /noindex/,
+            robotsAttendu(p.cle),
           );
         } else {
           expect(html).not.toContain(`data-page="${p.cle}"`);
@@ -83,7 +90,7 @@ for (const p of PAGES) {
         await expect(page.locator("h1")).toContainText(p.h1);
         await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
           "content",
-          p.allumee ? /^index, follow/ : /noindex/,
+          robotsAttendu(p.cle),
         );
         await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
           "href",

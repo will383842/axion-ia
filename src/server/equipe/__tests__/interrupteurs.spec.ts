@@ -144,6 +144,11 @@ describe("écriture", () => {
     expect("targetId" in d).toBe(false);
     expect(d.changes).toEqual({ cle: K });
   });
+  it("tracer: false ⇒ aucune ligne activityLog (l'appelant journalise lui-même)", async () => {
+    await ecrireInterrupteurEquipe(K, true, null, t0, { tracer: false });
+    expect(h.logCreate).not.toHaveBeenCalled();
+    expect(valeur()).toEqual({ actif: true, depuis: t0.toISOString() });
+  });
   it("journal en échec ⇒ ignoré", async () => {
     h.logCreate.mockRejectedValue(new Error("journal HS"));
     await expect(ecrireInterrupteurEquipe(K, true, null, t0)).resolves.toBeUndefined();
