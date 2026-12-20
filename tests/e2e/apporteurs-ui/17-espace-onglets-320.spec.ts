@@ -8,12 +8,13 @@ import { sauterSansBacASable } from "./outillage/bac-a-sable";
 import { refuserCookies } from "./outillage/aides";
 import { apporteurMonde, monde, type ApporteurMonde } from "./outillage/campagne";
 
+const PREFIXE_E2E = "[e2e-17-espace-onglets-320]";
 test.describe.configure({ timeout: 300_000 });
 sauterSansBacASable();
 
 let ap: ApporteurMonde;
 test.beforeAll(() => {
-  monde("purger-challenges");
+  monde("purger-challenges", { prefixe: PREFIXE_E2E });
   ap = apporteurMonde("onglets-320");
 });
 

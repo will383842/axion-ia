@@ -68,7 +68,8 @@ test.describe("Parcours de rendez-vous v2027, aperçu éteint", () => {
     const html = await page.content();
     expect(html).not.toContain('data-refonte="2027"');
     expect(html).not.toContain("/refonte/pages/appel.css");
-    expect(html).not.toContain("/refonte/socle-2027.css");
+    // Une balise `preload` peut apparaître après hydratation (préchargement des liens vers les pages allumées) : seule une feuille APPLIQUÉE compte.
+    expect(html).not.toMatch(/<link[^>]*rel="stylesheet"[^>]*socle-2027\.css/);
   });
 
   test("/fr/appel/demande-diagnostic : 404 tant que la nouvelle version n'est pas rendue", async ({

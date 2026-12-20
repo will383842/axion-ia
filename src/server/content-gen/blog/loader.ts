@@ -393,6 +393,27 @@ export async function chargerTypeContenu(
 }
 
 /**
+ * Type de contenu ET charge utile du job d'origine, pour `gabaritPourJob` (F145).
+ * Même garde que `chargerTypeContenu` ; à n'appeler que si `gabaritsV2Actifs()`.
+ */
+export async function chargerJobGabarit(
+  view: Pick<BlogArticleView, "generatedByJobId">,
+): Promise<{ contentType: ContentType; inputPayload: unknown } | null> {
+  const jobId = view.generatedByJobId;
+  if (!jobId) return null;
+  if (process.env.DATABASE_URL?.includes("stub.invalid")) return null;
+  try {
+    const job = await prisma.contentGenJob.findUnique({
+      where: { id: jobId },
+      select: { contentType: true, inputPayload: true },
+    });
+    return job ? { contentType: job.contentType, inputPayload: job.inputPayload } : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Liste les articles publiés, fusion DB + FS, dédupliqués par slug
  * (DB prioritaire si conflit). Tri par publishedAt DESC.
  */

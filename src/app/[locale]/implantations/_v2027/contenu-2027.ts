@@ -5,7 +5,6 @@
  * formule « sur demande » de `journee-ia-locale` la remplace. Aucune FAQ n'est inventée pour une ville ou une région :
  * `journee-ia-locale` fournit les textes déjà testés (longueurs, unicité, mots interdits).
  */
-import { DELAI_RAPPORT_JOURS_OUVRES } from "@/content/journee-ia-commun";
 
 export const CHEMIN_IMPLANTATIONS = "/implantations";
 
@@ -36,7 +35,7 @@ export const MOMENTS = [
   { quand: "Le soir", titre: "Le point avec le dirigeant" },
 ] as const;
 
-export const ENSUITE = `Ensuite : un rapport chiffré, en heures et en euros, sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés.`;
+export const ENSUITE = `Ensuite : un rapport chiffré, en heures et en euros.`;
 
 export const FAQ_HUB: ReadonlyArray<{ q: string; r: string }> = [
   {
@@ -77,7 +76,7 @@ export const MOMENTS_VILLE = [
   {
     quand: "Ensuite",
     titre: "Le rapport chiffré",
-    texte: `Vos gains en heures et en euros, sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés.`,
+    texte: `Vos gains en heures et en euros.`,
   },
 ] as const;
 

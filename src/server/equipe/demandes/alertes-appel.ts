@@ -34,6 +34,14 @@
  * prise en charge a été refusée. Sans `server-only` : tourne dans le worker.
  */
 import { alerterUrgent, type StatutUrgent } from "@/features/apporteurs-reseau/alerte-telegram";
+import {
+  ETAT_APPEL_ATTRIBUEE,
+  ETAT_APPEL_FORCEE,
+} from "@/features/apporteurs-reseau/attribution-appel";
+import {
+  ETAT_APPEL_CLOSE_AUTRE,
+  MOTIF_REPRISE_AUTRE_DECLARATION,
+} from "@/features/apporteurs-reseau/cloture-autre-declaration";
 import { REGIME_APPEL_V4 } from "@/features/apporteurs-reseau/option-appel";
 import { adminPath } from "@/lib/admin-path";
 import { destinataireAlertesClients } from "@/lib/destinataires-internes";
@@ -120,6 +128,7 @@ const SELECTION = {
   repriseMotif: true,
   promesseClientAt: true,
   appelJusquAt: true,
+  appelEtat: true,
 } as const;
 
 /** Ce qui arrête toute alerte : rappel posé, issue close, rendez-vous pris. Pas de reprise nécessaire pour U4. */
@@ -129,6 +138,30 @@ const OUVERTE = {
   rappelAxionAt: null,
   calendlyEventId: null,
 } as const;
+
+/**
+ * Demandes closes ailleurs : l'entreprise est réservée par un autre apporteur (`close_autre` / `autre_declaration`),
+ * ou la demande est attribuée par la console (`attribuee`, `forcee`). Un client déjà suivi ne se rappelle plus :
+ * aucune alerte des étapes u1 à u3 ne les invite à le faire. Écarté dans la requête ET relu sur la ligne.
+ */
+const ETATS_CLOS_AILLEURS: string[] = [
+  ETAT_APPEL_CLOSE_AUTRE,
+  ETAT_APPEL_ATTRIBUEE,
+  ETAT_APPEL_FORCEE,
+];
+const SANS_CLOTURE_AILLEURS = {
+  AND: [
+    { OR: [{ repriseMotif: null }, { repriseMotif: { not: MOTIF_REPRISE_AUTRE_DECLARATION } }] },
+    { OR: [{ appelEtat: null }, { appelEtat: { notIn: ETATS_CLOS_AILLEURS } }] },
+  ],
+};
+
+function closeAilleurs(l: { repriseMotif: string | null; appelEtat: string | null }): boolean {
+  return (
+    l.repriseMotif === MOTIF_REPRISE_AUTRE_DECLARATION ||
+    (l.appelEtat !== null && ETATS_CLOS_AILLEURS.includes(l.appelEtat))
+  );
+}
 
 function codeAbsent(e: unknown): boolean {
   const code = (e as { code?: unknown } | null)?.code;
@@ -151,16 +184,18 @@ async function lireCandidates(maintenant: Date, db: Db): Promise<Candidate[]> {
     where: object,
     du: (l: LigneLue) => Date | null,
     tri: "repriseAt" | "appelJusquAt" = "repriseAt",
+    ecarteCloses = true,
   ): Promise<Candidate[]> => {
     try {
       const lignes = (await db.teamMemberDemande.findMany({
-        where: { ...OUVERTE, ...where },
+        where: { ...OUVERTE, ...where, ...(ecarteCloses ? SANS_CLOTURE_AILLEURS : {}) },
         select: SELECTION,
         orderBy: { [tri]: "asc" },
         take: LOT_PAR_ETAPE,
       })) as LigneLue[];
       const rendu: Candidate[] = [];
       for (const l of lignes) {
+        if (ecarteCloses && closeAilleurs(l)) continue;
         const moment = du(l);
         if (!moment || moment.getTime() > t || moment.getTime() < depuis.getTime()) continue;
         rendu.push({
@@ -210,6 +245,8 @@ async function lireCandidates(maintenant: Date, db: Db): Promise<Candidate[]> {
       },
       (l) => (l.appelJusquAt ? new Date(l.appelJusquAt.getTime() + RETARD_U4_MS) : null),
       "appelJusquAt",
+      // U4 surveille la panne de l'échéance, pas le rappel d'un client : elle ne dépend pas de ces clôtures.
+      false,
     ),
   ]);
   return [...u1, ...u2, ...u3, ...u4].sort(
@@ -219,6 +256,7 @@ async function lireCandidates(maintenant: Date, db: Db): Promise<Candidate[]> {
 }
 
 interface LigneLue {
+  appelEtat: string | null;
   id: string;
   memberId: string;
   submissionId: string;

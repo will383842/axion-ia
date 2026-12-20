@@ -53,7 +53,7 @@ export const SCHWEIGHOUSE_SUR_MODER_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA à Schweighouse-sur-Moder  ?",
-      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les TPE et PME de Schweighouse-sur-Moder souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré sous 10 jours.",
+      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les TPE et PME de Schweighouse-sur-Moder souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré.",
     },
     {
       q: "Accompagnez-vous les PME industrielles à Schweighouse-sur-Moder ?",

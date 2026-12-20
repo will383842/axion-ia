@@ -32,6 +32,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const TOTAL = 4;
+/** Octets d'un morceau = somme des (longueur du chemin + 3) ; la spec garde 110000, on vise 100000. */
+export const OCTETS_PAR_FICHIER = 3;
+export const LIMITE_OCTETS = 100000;
 const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 // `.jsonc` et non `.json` : le fichier liste des chemins de tests, dont certains portent le nom de gabarits
 // d'e-mail en sommeil ; la garde `aucun-e-mail-ne-parle-de-financement-tiers` lit tout `scripts/**/*.json`
@@ -69,7 +72,7 @@ export function fichiersDeTest(cwd = RACINE) {
  */
 export function repartir(existants, repartition) {
   const presents = new Set(existants);
-  const morceaux = Array.from({ length: TOTAL }, () => ({ charge: 0, fichiers: [] }));
+  const morceaux = Array.from({ length: TOTAL }, () => ({ charge: 0, octets: 0, fichiers: [] }));
   const vus = new Set();
   const durees = [];
   (repartition.morceaux ?? []).slice(0, TOTAL).forEach((m, i) => {
@@ -78,6 +81,7 @@ export function repartir(existants, repartition) {
       vus.add(f);
       morceaux[i].fichiers.push(f);
       morceaux[i].charge += d;
+      morceaux[i].octets += f.length + OCTETS_PAR_FICHIER;
       durees.push(d);
     }
   });
@@ -87,9 +91,17 @@ export function repartir(existants, repartition) {
   for (const f of existants) {
     if (vus.has(f)) continue;
     vus.add(f);
-    const cible = morceaux.reduce((a, b, i) => (b.charge < morceaux[a].charge ? i : a), 0);
+    // Le moins chargé en durée PARMI ceux qui restent sous la limite d'octets après ajout ; si aucun,
+    // le plus court en octets (la ligne de commande d'un morceau est un seul argument : E2BIG).
+    const cout = f.length + OCTETS_PAR_FICHIER;
+    const indices = morceaux.map((_, i) => i);
+    const sous = indices.filter((i) => morceaux[i].octets + cout < LIMITE_OCTETS);
+    const cible = sous.length
+      ? sous.reduce((a, i) => (morceaux[i].charge < morceaux[a].charge ? i : a))
+      : indices.reduce((a, i) => (morceaux[i].octets < morceaux[a].octets ? i : a));
     morceaux[cible].fichiers.push(f);
     morceaux[cible].charge += mediane;
+    morceaux[cible].octets += cout;
   }
   return morceaux.map((m) => m.fichiers.sort());
 }

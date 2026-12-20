@@ -373,8 +373,14 @@ async function main(): Promise<void> {
       break;
     }
     case "purger-challenges": {
-      // Base de test LOCALE : les challenges des exécutions précédentes bloqueraient la période.
-      sortie = await prisma.challengeApporteur.deleteMany({});
+      // Base de test LOCALE : ne purge que les challenges de la spec appelante (titre commençant par `prefixe`),
+      // jamais ceux des autres specs qui tournent en parallèle sur la même base.
+      const prefixe = String(a["prefixe"] ?? "");
+      if (prefixe.length < 4)
+        throw new Error("purger-challenges : `prefixe` propre à la spec requis");
+      sortie = await prisma.challengeApporteur.deleteMany({
+        where: { titre: { startsWith: prefixe } },
+      });
       break;
     }
     case "releve": {
@@ -702,11 +708,25 @@ async function main(): Promise<void> {
     case "passage-horaire":
       sortie = await passerFacturationApporteurs(new Date());
       break;
-    case "passage-quotidien":
-      sortie = await passerReseauApporteurs(
+    case "passage-quotidien": {
+      // Le passage traite TOUTE la base (les données des autres specs en parallèle aussi) et son bilan ne porte
+      // qu'un compteur d'erreurs global. `erreursSpec` ne retient que celles de la donnée de la spec : une erreur
+      // sur une ligne n'écrit rien pour elle (elle « revient au passage suivant »), donc une présentation de la
+      // spec (`presentationId`) restée « reservee » après le passage est la trace d'une erreur qui la concerne.
+      const bilan = await passerReseauApporteurs(
         new Date(a["maintenant"] ? String(a["maintenant"]) : Date.now()),
       );
+      let erreursSpec = 0;
+      if (a["presentationId"] && bilan.erreurs > 0) {
+        const reste = await prisma.presentationEntreprise.findFirst({
+          where: { id: String(a["presentationId"]), statut: "reservee" },
+          select: { id: true },
+        });
+        erreursSpec = reste ? bilan.erreurs : 0;
+      }
+      sortie = { ...bilan, erreursSpec };
       break;
+    }
     case "reculer-reservation": {
       // Horloge simulée : on recule d'autant la saisie et les bornes de la réservation.
       const jours = Number(a["jours"]);
