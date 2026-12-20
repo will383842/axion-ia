@@ -72,6 +72,11 @@ vi.mock("@/lib/equipe/depuis-membre", () => ({
 vi.mock("@/lib/equipe/regles", () => ({ fichePublique: h.fichePublique }));
 
 import { CRM_FORM_TYPES } from "@/server/crm-sync/types";
+// Apporteur actif : la page rattache la demande (le repli Axion-IA.com est testé dans contact-equipe.spec.ts).
+vi.mock("@/server/reviews/collaborateur-actif", () => ({
+  collaborateurSollicitable: async () => true,
+}));
+
 import { submitContactEquipeAction } from "../actions-equipe";
 import { submitUnifiedContactAction } from "../actions";
 

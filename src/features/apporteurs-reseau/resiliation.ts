@@ -36,6 +36,7 @@ import { dejaEnvoye } from "./commissions";
 import { envoyer } from "./envois";
 import { euros, ajouterMois } from "./regles";
 import { retirerPageEquipeDeLApporteur } from "./page-equipe-retrait";
+import { revaliderCheminsDepuisLeWorker } from "@/lib/equipe/revalider-distant";
 import { lireReservations, tableAbsente } from "./reservation-presentation";
 import { argentEnJeu } from "./retrait";
 import { signalerErreurReseau } from "./signaler";
@@ -353,6 +354,9 @@ export async function executerResiliation(
     dateEffet: effetLe,
     maintenant,
   }).catch(() => undefined);
+
+  // Bascule directe : la fiche et la liste sont revalidées tout de suite, sans attendre l'ISR. Jamais bloquant.
+  await revaliderFicheApresResiliation(apporteurId);
 
   // E-mail de prise d'effet : après la transaction, jamais bloquant pour elle.
   await envoyerEmailPriseEffet(apporteurId, effetLe, maintenant);
@@ -934,4 +938,18 @@ export async function enregistrerReprise(e: {
     ...(repriseId ? { repriseId } : {}),
     message: `Reprise de ${euros(e.demandeeCents)} enregistrée : elle sera déduite de la prochaine autofacture de cet apporteur.`,
   };
+}
+
+/** Revalide `/fr/equipe/<slug>` et `/fr/equipe` après la transaction de résiliation. Ne lève jamais. */
+async function revaliderFicheApresResiliation(apporteurId: string): Promise<void> {
+  try {
+    const m = await prisma.teamMember.findUnique({
+      where: { apporteurReseauId: apporteurId },
+      select: { slug: true },
+    });
+    if (!m?.slug) return;
+    await revaliderCheminsDepuisLeWorker([`/fr/equipe/${m.slug}`, "/fr/equipe"]);
+  } catch (err) {
+    signalerErreurReseau("résiliation : revalidation de la fiche", err);
+  }
 }
