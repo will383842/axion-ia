@@ -128,7 +128,7 @@ function rendre(m: MembrePublic, { indexable = true } = {}) {
   racine.innerHTML = renderToStaticMarkup(
     <FicheAvecPalette palette={paletteDe(m.categoryAnswers)}>
       <main>
-        <ProfilCollaborateur fiche={publique} contenu={contenu} indexable={indexable} />
+        <ProfilCollaborateur fiche={publique} contenu={contenu} indexable={indexable} contactPage />
       </main>
     </FicheAvecPalette>,
   );
@@ -292,18 +292,16 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
     }
   });
 
-  it("4 · boutons : 2 × « Écrire à Axion-IA.com » et 2 × « Réserver un appel avec Axion-IA.com » (haut, bas)", () => {
-    const depuis = "equipe-camille-lyon";
-    const ecrire = camille.liens.filter((a) => a.textContent?.trim() === "Écrire à Axion-IA.com");
-    const reserver = camille.liens.filter(
-      (a) => a.textContent?.trim() === "Réserver un appel avec Axion-IA.com",
-    );
-    expect(ecrire.map((a) => a.getAttribute("href"))).toEqual(
-      Array(2).fill(`/fr/contact?depuis=${depuis}`),
-    );
-    expect(reserver.map((a) => a.getAttribute("href"))).toEqual(
-      Array(2).fill(`/fr/appel?depuis=${depuis}`),
-    );
+  it("4 · boutons : « Écrire à Camille » (haut, bas, Journée IA, FAQ), aucun lien vers Axion-IA.com ni visio", () => {
+    const ecrire = camille.liens.filter((a) => /^Écrire à /.test(a.textContent?.trim() ?? ""));
+    expect(ecrire.length).toBeGreaterThanOrEqual(2);
+    for (const a of ecrire) expect(a.getAttribute("href")).toBe("/fr/equipe/camille-lyon/contact");
+    expect(
+      camille.liens.some((a) =>
+        /^\/fr\/(appel|contact)(\/|\?|#|$)/.test(a.getAttribute("href") ?? ""),
+      ),
+    ).toBe(false);
+    expect(camille.texte).not.toContain("Réserver un appel");
     expect(camille.texte).not.toMatch(/transmis|transmettons|nous transmettons|transmission/i);
   });
 
@@ -331,7 +329,10 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
           continue;
         }
         expect(href.startsWith("/fr"), `href interne hors /fr : ${href}`).toBe(true);
-        const chemin = href.slice(3).replace(/[?#].*$/, "");
+        const chemin = href
+          .slice(3)
+          .replace(/[?#].*$/, "")
+          .replace(/^\/equipe\/[^/]+\/contact$/, "/equipe/[slug]/contact");
         expect(routeFr(chemin), `aucune route pour ${href}`).toBe(true);
       }
       expect([...new Set(externes)].sort()).toEqual(
@@ -424,7 +425,8 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
   });
 
   it("11 · photo : <picture> AVIF + WebP ; img 1024 × 1280 ; alt = légende", () => {
-    const picture = camille.racine.querySelector("picture");
+    // La petite photo du bouton (28 px, décorative) est aussi une <picture> : on prend celle du héros.
+    const picture = camille.racine.querySelector("header picture:not(.mini picture)");
     expect(picture).not.toBeNull();
     const types = Array.from(picture?.querySelectorAll("source") ?? []).map((s) => s.type);
     expect(types).toEqual(expect.arrayContaining(["image/avif", "image/webp"]));
@@ -553,12 +555,10 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
       expect(CSS_FICHE_V4).toContain("max-width:62ch");
       expect(main.querySelector(".fv4")).not.toBeNull();
       // Liens-boutons de contact : cible tactile ≥ 44 px.
-      const boutons = c.liens.filter((a) =>
-        /^(Écrire à Axion-IA\.com|Réserver un appel avec Axion-IA\.com)$/.test(
-          a.textContent?.trim() ?? "",
-        ),
+      const boutons = c.liens.filter(
+        (a) => /^Écrire à /.test(a.textContent?.trim() ?? "") && a.hasAttribute("data-cta"),
       );
-      expect(boutons.length).toBe(4);
+      expect(boutons.length).toBeGreaterThanOrEqual(2);
       for (const b of boutons) {
         expect(b.getAttribute("class") ?? "", b.textContent ?? "").toMatch(
           /\bbtn\b|min-h-(11|12|14)|h-1[1-9]/,

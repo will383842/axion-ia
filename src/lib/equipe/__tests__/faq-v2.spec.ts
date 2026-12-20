@@ -89,7 +89,7 @@ describe("FAQ v2 (GAB-8)", () => {
       "commun",
     ]);
     expect(contenu.faq.filter((q) => q.origine !== "client")[6]!.answer).toBe(
-      "Écrivez à Axion-IA.com depuis cette page ou réservez un appel avec Axion-IA.com. Axion-IA.com vous répond et organise la suite.",
+      "Écrivez à Camille depuis cette page : votre message arrive aussi chez Axion-IA.com, qui vous répond.",
     );
   });
 
