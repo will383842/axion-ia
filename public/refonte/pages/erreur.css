@@ -171,3 +171,29 @@
     font-size: 4rem;
   }
 }
+
+.p27 .err-vis {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+}
+.p27 .err-vis-fond {
+  fill: var(--color-pep-peche);
+}
+.p27 .err-vis-manche {
+  fill: var(--color-terracotta-deep);
+}
+.p27 .err-vis-tete {
+  fill: var(--color-terracotta);
+}
+.p27 .err-vis-pt {
+  fill: var(--color-pep-safran);
+}
+.p27 .err-vis-ctr {
+  fill: var(--color-paper);
+}
+.p27 .err-fl {
+  margin-left: 0.5em;
+  flex: none;
+}

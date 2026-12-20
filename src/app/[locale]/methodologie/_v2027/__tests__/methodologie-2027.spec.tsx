@@ -103,7 +103,10 @@ describe("faits lus du code, jamais retapés", () => {
   it("l'intervenant est « un spécialiste de l'équipe », jamais le fondateur", () => {
     const t = texteDe(rendu());
     expect(t).toContain("Un spécialiste de l’équipe Axion-IA.com");
-    expect(t).not.toMatch(/Williams|Jullin/);
+    // Le pied de production de la maquette nomme le responsable de la page (pas l'intervenant) : on l'écarte.
+    const sansPied = t.replace(/Rédigé par l’équipe[\s\S]*?Qui est derrière/, "");
+    expect(sansPied).not.toMatch(/Williams|Jullin/);
+    expect(t).toContain("sous la responsabilité de Williams Jullin");
   });
 });
 
@@ -128,9 +131,9 @@ describe("rendu du corps", () => {
     expect(h2.slice(0, 5)).toEqual([
       "Les 4 temps de la méthode",
       "Chaque gain se calcule",
-      "Le Bras droit IA, dès que vous êtes client",
+      "Le Bras droit IA, votre assistant intelligent",
       "Notre façon de travailler",
-      "Questions fréquentes",
+      "Questions sur la méthode",
     ]);
   });
 

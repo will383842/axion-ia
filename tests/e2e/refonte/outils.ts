@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
 import { loginAsAdmin } from "../fixtures/admin-auth";
@@ -56,3 +59,37 @@ export async function axeSansErreur(page: Page): Promise<void> {
   const graves = violations.filter((v) => v.impact === "serious" || v.impact === "critical");
   expect(graves.map((v) => v.id)).toEqual([]);
 }
+
+/**
+ * ÉTAT DE L'INTERRUPTEUR d'une page (`src/lib/refonte/pages.ts`), lu dans le fichier : un test e2e n'importe pas `src/`.
+ * Les tests « aperçu éteint » / « aperçu allumé » dépendent de cet état : une page à « nouvelle » est servie au public
+ * (marqueur, feuille, `index, follow`), une page à « ancienne » ne l'est qu'en aperçu admin (`noindex, nofollow`).
+ * Ils lisent donc l'état au lieu de le supposer : l'allumage d'une page ne demande plus de toucher aux tests.
+ */
+export type ChoixPage = "ancienne" | "nouvelle";
+
+export function interrupteurPage(cle: string): ChoixPage {
+  const src = readFileSync(resolve(process.cwd(), "src/lib/refonte/pages.ts"), "utf8");
+  const sansCommentaires = src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+  const m = new RegExp(
+    `^\\s*"?${cle.replace(/[-]/g, "\\-")}"?:\\s*"(ancienne|nouvelle)"`,
+    "m",
+  ).exec(sansCommentaires);
+  if (!m) throw new Error(`clé « ${cle} » absente de src/lib/refonte/pages.ts`);
+  return m[1] as ChoixPage;
+}
+
+export const pageAllumee = (cle: string): boolean => interrupteurPage(cle) === "nouvelle";
+
+/**
+ * `<meta name="robots">` attendu sur la version v2027 : indexable si la page est allumée, `noindex` sinon (aperçu).
+ * `dependDesDonnees` : listes dont la règle anti soft-404 (inchangée depuis l'ancienne version) pose `noindex, follow`
+ * tant qu'aucun contenu n'est publié (base E2E semée sans brève, sans article ni rubrique garnie). Allumée, elles
+ * acceptent donc `index, follow` (contenu publié) ou `noindex, follow` (liste vide) : jamais `nofollow`.
+ */
+export const robotsAttendu = (cle: string, opts: { dependDesDonnees?: boolean } = {}): RegExp =>
+  pageAllumee(cle)
+    ? opts.dependDesDonnees
+      ? /^(?:no)?index, follow/
+      : /^index, follow/
+    : /noindex/;

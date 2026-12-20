@@ -180,7 +180,7 @@ describe("surcouche contenu-2027/blog (test d'écart, PC-D14)", () => {
     const r = RUBRIQUES_BLOG_2027.find((x) => x.slug === "blog-implementations-ia");
     expect(r?.libelle).toBe("Mise en place de l’IA");
     expect(`${r?.h1.avant}${r?.h1.accent}${r?.h1.apres}`).toBe(
-      "Mettre l’IA en pratique : les articles",
+      "Gagner du temps avec l’IA : les articles pratiques",
     );
   });
   it("la FAQ ne parle jamais de plume ni de « Manon » : l'auteur est Williams Jullin, rédigé avec l'aide d'une IA", () => {
@@ -231,7 +231,7 @@ describe("rendu serveur du hub et des rubriques", () => {
   it("rubrique : un seul h1 (celui de la fiche SEO), articles de la rubrique seulement, FAQ = FAQPage", async () => {
     const { CorpsRubrique2027 } = await import("@/app/[locale]/blog/_v2027/CorpsRubrique");
     const html = renderToStaticMarkup(await CorpsRubrique2027({ slug: "blog-implementations-ia" }));
-    expect(h1(html)).toEqual(["Mettre l’IA en pratique : les articles"]);
+    expect(h1(html)).toEqual(["Gagner du temps avec l’IA : les articles pratiques"]);
     expect(html).toContain('href="/fr/blog/repondre-appel-offres-avec-ia"');
     expect(html).not.toContain("ia-moins-de-10-salaries");
     expect(html).toContain('href="/fr/implementation"');
@@ -276,7 +276,7 @@ describe("rendu serveur des facettes et de l'article", () => {
         ]}
       />,
     );
-    expect(h1(html)).toEqual(["Articles sur l’IA : Industrie"]);
+    expect(h1(html)).toEqual(["IA dans l’industrie : les articles pour gagner du temps"]);
     expect(html).toMatch(
       /class="bl-chip bl-on"[^>]*aria-current="page"|aria-current="page"[^>]*class="bl-chip bl-on"/,
     );

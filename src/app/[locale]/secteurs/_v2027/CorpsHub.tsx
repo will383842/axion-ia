@@ -12,16 +12,7 @@ import { Titre } from "@/components/pages-2027/socle/Titre";
 import { RDV } from "@/components/nav/v2027/nav-registre";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 
-import {
-  AppelFinal,
-  CarteTache,
-  Credits,
-  Feuille,
-  LienFleche,
-  MiseAJour,
-  Photo,
-  adresse,
-} from "./commun";
+import { AppelFinal, CarteTache, Feuille, LienFleche, MiseAJour, Photo, adresse } from "./commun";
 import { HUB, SECTEURS_2027, secteurParSlug } from "./contenu-2027";
 import { Fleche, Icone } from "./icones";
 import { jsonLdHub } from "./jsonld-2027";
@@ -174,7 +165,7 @@ export function CorpsHub2027() {
           </div>
         </Section>
 
-        <Section fond="mocha" id="faq" etiquette="t-f">
+        <Section fond="peche" id="faq" etiquette="t-f">
           <Titre niveau={2} id="t-f" texte={{ avant: "Vos ", accent: "questions" }} />
           <div className="sc-faq">
             <Faq id="faq-secteurs" questions={HUB.faq} />
@@ -186,11 +177,10 @@ export function CorpsHub2027() {
               Toutes les questions sur l’IA par secteur
             </LienFleche>
           </p>
-          <MiseAJour />
+          <MiseAJour avecStatut />
         </Section>
 
         <AppelFinal depuis="secteurs-hub-final" />
-        <Credits secteurs={SECTEURS_2027} />
       </div>
       <JsonLd graphe={jsonLdHub()} />
     </CadrePage2027>

@@ -74,6 +74,37 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+.p27 .ac-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.p27 .ac-rech {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1);
+  margin: var(--s-2) 0 0;
+}
+.p27 .ac-rech input {
+  flex: 1 1 14rem;
+  min-height: 56px;
+  padding: 0 var(--s-2);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font: inherit;
+}
+.p27 .ac-rech .p27-btn {
+  border: 0;
+  cursor: pointer;
+}
+.p27 .ac-plus-fiches {
+  margin: var(--s-4) 0 0;
+}
 .p27 .ac-maj {
   margin: var(--s-1) 0 0;
   font-size: var(--fs-small);

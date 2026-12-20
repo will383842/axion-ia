@@ -32,7 +32,6 @@ export interface Secteur2027 {
   /** Trois questions propres au secteur (FAQPage = texte visible). */
   readonly faq: readonly { readonly q: string; readonly r: string }[];
   readonly alt: string;
-  readonly credit: { readonly nom: string; readonly href: string };
 }
 
 export const SECTEURS_2027: readonly Secteur2027[] = [
@@ -106,11 +105,7 @@ export const SECTEURS_2027: readonly Secteur2027[] = [
         r: "Non. La Journée IA part des outils que vous utilisez déjà et indique ce qui peut s’y brancher simplement, sans changer vos habitudes de travail.",
       },
     ],
-    alt: "Mains sur un carnet à spirale près d’un ordinateur portable, lunettes posées sur un bureau clair",
-    credit: {
-      nom: "Marissa Grootes",
-      href: "https://unsplash.com/@marissacristina?utm_source=axion-ia&utm_medium=referral",
-    },
+    alt: "Bureau d’un cabinet comptable : une comptable travaille à son bureau, une collègue apporte un dossier, le petit robot orange range les justificatifs, classeurs colorés et graphique en hausse au mur.",
   },
   {
     slug: "btp_immobilier",
@@ -182,11 +177,7 @@ export const SECTEURS_2027: readonly Secteur2027[] = [
         r: "Oui. La journée se déroule chez vous, avec vous et vos équipes, que vous soyez trois ou cinquante. Les tâches examinées sont les vôtres : plannings, pièces d’appel d’offres, suivi des échéances.",
       },
     ],
-    alt: "Vue aérienne d’un chantier avec une équipe en gilets de couleur sur une dalle",
-    credit: {
-      nom: "Scott Blake",
-      href: "https://unsplash.com/@sunburned_surveyor?utm_source=axion-ia&utm_medium=referral",
-    },
+    alt: "Bureau de chantier : deux personnes en casque étudient un plan sur la table, planning coloré au mur, grue et immeuble en construction par la fenêtre, cônes et petit robot orange qui apporte un dossier.",
   },
   {
     slug: "restauration_hotellerie",
@@ -258,11 +249,7 @@ export const SECTEURS_2027: readonly Secteur2027[] = [
         r: "Non. Le déroulé est organisé avec vous pour respecter vos horaires de service et vos périodes de forte activité.",
       },
     ],
-    alt: "Un cuisinier prépare des plats dans une cuisine professionnelle",
-    credit: {
-      nom: "Pylyp Sukhenko",
-      href: "https://unsplash.com/@novokayn?utm_source=axion-ia&utm_medium=referral",
-    },
+    alt: "Cuisine de restaurant : un chef en toque dresse les assiettes au passe, une serveuse emporte un plat, casseroles suspendues, ardoise au mur et petit robot orange avec une tablette de réservations.",
   },
   {
     slug: "sante_medecine",
@@ -334,11 +321,7 @@ export const SECTEURS_2027: readonly Secteur2027[] = [
         r: "Oui. Un cabinet de quelques personnes a les mêmes tâches administratives qu’une clinique : rendez-vous, courriers, planning. La journée se déroule chez vous.",
       },
     ],
-    alt: "Équipe soignante en tenue de bloc réunie autour d’un plan de travail",
-    credit: {
-      nom: "Piron Guillaume",
-      href: "https://unsplash.com/@gpiron?utm_source=axion-ia&utm_medium=referral",
-    },
+    alt: "Cabinet médical : une médecin en blouse avec stéthoscope derrière son bureau, agenda à l’écran, patiente assise, croix verte au mur et petit robot orange qui tend un compte rendu.",
   },
   {
     slug: "juridique",
@@ -410,11 +393,7 @@ export const SECTEURS_2027: readonly Secteur2027[] = [
         r: "Oui. La journée part de vos tâches répétitives, quelle que soit la taille de l’équipe, et reste chez vous, avec vos collaborateurs.",
       },
     ],
-    alt: "Vieux livres reliés dans une bibliothèque en bois éclairée",
-    credit: {
-      nom: "Clarisse Meyer",
-      href: "https://unsplash.com/@clarissemeyer?utm_source=axion-ia&utm_medium=referral",
-    },
+    alt: "Cabinet d’avocats : une avocate en robe derrière son bureau, un client assis face à elle, balance de la justice et acte scellé, grande bibliothèque et petit robot orange avec des documents.",
   },
   {
     slug: "commerce_retail",
@@ -486,11 +465,7 @@ export const SECTEURS_2027: readonly Secteur2027[] = [
         r: "Oui. Fiches, avis, commandes : les tâches sont les mêmes pour une boutique que pour une enseigne. La journée se déroule dans votre magasin ou vos bureaux.",
       },
     ],
-    alt: "Une vendeuse et une cliente autour d’un terminal de paiement en boutique",
-    credit: {
-      nom: "Blake Wisz",
-      href: "https://unsplash.com/@blakewisz?utm_source=axion-ia&utm_medium=referral",
-    },
+    alt: "Boutique : une commerçante derrière son comptoir avec terminal de paiement, une cliente et son sac, étagères de produits, vitrine à store rayé et petit robot orange qui suit le stock.",
   },
   {
     slug: "industrie_logistique",
@@ -562,11 +537,7 @@ export const SECTEURS_2027: readonly Secteur2027[] = [
         r: "La journée se déroule dans vos locaux, avec les équipes concernées. Le déroulé est adapté à vos horaires de production.",
       },
     ],
-    alt: "Une personne marche dans une allée d’entrepôt entre de hauts rayonnages",
-    credit: {
-      nom: "Sikai Gu",
-      href: "https://unsplash.com/@gentle_kay?utm_source=axion-ia&utm_medium=referral",
-    },
+    alt: "Entrepôt : un cariste en casque et gilet consulte une tablette, rayonnages chargés de cartons, palette et transpalette, marquage au sol et petit robot orange qui pousse un chariot.",
   },
   {
     slug: "artisanat_services",
@@ -638,11 +609,7 @@ export const SECTEURS_2027: readonly Secteur2027[] = [
         r: "La journée est organisée avec vous, à la date qui vous convient, pour ne pas bloquer vos interventions. Un échange gratuit permet d’en parler avant de décider.",
       },
     ],
-    alt: "Mains d’artisan dessinant sur un établi parmi des pièces colorées",
-    credit: {
-      nom: "Annie Spratt",
-      href: "https://unsplash.com/@anniespratt?utm_source=axion-ia&utm_medium=referral",
-    },
+    alt: "Atelier d’artisan : une artisane en tablier à son établi, outils rangés sur un panneau perforé, planche de bois et tablette, une cliente et le petit robot orange qui apporte un document.",
   },
   {
     slug: "rh_recrutement",
@@ -714,11 +681,7 @@ export const SECTEURS_2027: readonly Secteur2027[] = [
         r: "Elle prépare un brouillon depuis votre fiche de poste ; vous relisez, ajustez et publiez vous-même. Rien n’est diffusé sans votre accord.",
       },
     ],
-    alt: "Trois femmes en réunion autour d’une table dans une salle lumineuse",
-    credit: {
-      nom: "Christina @ wocintechchat.com",
-      href: "https://unsplash.com/@wocintechchat?utm_source=axion-ia&utm_medium=referral",
-    },
+    alt: "Entretien de recrutement : un recruteur et une candidate assis autour d’une table ronde, tableau de suivi coloré au mur et petit robot orange qui présente des fiches de candidature.",
   },
   {
     slug: "collectivites_public",
@@ -790,11 +753,7 @@ export const SECTEURS_2027: readonly Secteur2027[] = [
         r: "Oui, la formation de l’après-midi accueille jusqu’à 15 personnes, y compris de services différents, sur leurs propres tâches.",
       },
     ],
-    alt: "Grande salle de lecture voûtée d’une bibliothèque publique aux longues tables",
-    credit: {
-      nom: "Robert Bye",
-      href: "https://unsplash.com/@robertbye?utm_source=axion-ia&utm_medium=referral",
-    },
+    alt: "Accueil de mairie : une agente au guichet, un habitant et son enfant, panneau d’affichage, grandes fenêtres en arche et petit robot orange qui apporte le courrier.",
   },
 ];
 export const ACTIVITES_2027 = [
@@ -846,8 +805,8 @@ export const HUB_2027 = {
 } as const;
 
 /** Date de mise à jour affichée (maquettes) : une date fixe, relue à chaque révision du contenu. */
-export const DATE_MAJ_ISO = "2026-12-16";
-export const DATE_MAJ_LISIBLE = "16 décembre 2026";
+export const DATE_MAJ_ISO = "2026-12-19";
+export const DATE_MAJ_LISIBLE = "19 décembre 2026";
 
 export const CHEMIN_SECTEURS = "/secteurs";
 

@@ -460,3 +460,35 @@
   font-size: 1rem;
   line-height: 1.5;
 }
+
+/* Maquette du 19/12 : pictos, vignette du rapport, flèche des liens « Et ensuite ». */
+.p27 .sm-ic {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+.p27 .sm-ic svg {
+  width: 24px;
+  height: 24px;
+}
+.p27 .sm-rap article .sm-ic {
+  margin-bottom: 8px;
+}
+.p27 .sm-couts li .sm-ic {
+  margin-right: 8px;
+  vertical-align: middle;
+}
+.p27 .sm-lies a {
+  justify-content: space-between;
+  gap: 12px;
+}
+.p27 .sm-lies a > svg {
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
