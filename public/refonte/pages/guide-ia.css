@@ -520,3 +520,18 @@
     margin-bottom: 8px;
   }
 }
+
+/* Téléphone : la phrase « en bref » du héros reste dans la page (lecteurs d'écran, moteurs) mais n'occupe plus l'écran :
+   le champ et le bouton du formulaire restent dans le premier écran (375 × 667). */
+@media (max-width: 767px) {
+  .p27 .g-hero .k-bref {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    margin: 0;
+    padding: 0;
+  }
+}

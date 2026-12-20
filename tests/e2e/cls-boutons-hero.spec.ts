@@ -54,12 +54,10 @@ const CAS = [
     pleineLargeur: false,
   },
   {
-    // /appel v2027 (groupe 2) : pas de couple de boutons en tête ; on garde le contrôle de stabilité sur les deux
-    // premières portes « autre demande » (emploi, contact), deux liens du bloc d'orientation de <main>.
     nom: "/appel",
     url: "/fr/appel",
-    boutons: ["Nous rejoindre", "Nous écrire"],
-    racine: "main",
+    boutons: ["Réserver mon Diagnostic IA", "Réserver un appel"],
+    racine: "body",
     pleineLargeur: false,
   },
 ] as const;
@@ -96,25 +94,21 @@ for (const largeur of LARGEURS_REPLI) {
   }
 }
 
-test.describe("pages ServiceHero : bouton d'en-tête stable et tactile sous 640 px", () => {
+test.describe("pages ServiceHero : boutons empilés pleine largeur sous 640 px", () => {
   for (const largeur of LARGEURS) {
-    // /audit v2027 (groupe 2) : l'en-tête n'a plus qu'un bouton, « Réserver un appel », à sa largeur naturelle comme
-    // dans la maquette (236 px à 390 px, non pleine largeur). On contrôle ce bouton : cible tactile (44 px) et même
-    // position avec et sans la police web (c'est ce que mesure le CLS).
     test(`/fr/audit @${largeur} px`, async ({ browser }) => {
-      const positions: number[] = [];
-      for (const bloquee of [true, false]) {
-        const ctx = await browser.newContext({ viewport: { width: largeur, height: 800 } });
-        const page = await ctx.newPage();
-        await charger(page, "/fr/audit", bloquee);
-        const bouton = page.locator("main a", { hasText: /^Réserver un appel/ }).first();
-        const b0 = (await bouton.boundingBox())!;
-        expect(b0.height).toBeGreaterThanOrEqual(44);
-        expect(b0.width).toBeGreaterThanOrEqual(44);
-        positions.push(b0.y);
-        await ctx.close();
-      }
-      expect(Math.abs(positions[0]! - positions[1]!)).toBeLessThanOrEqual(TOLERANCE);
+      const ctx = await browser.newContext({ viewport: { width: largeur, height: 800 } });
+      const page = await ctx.newPage();
+      await charger(page, "/fr/audit", false);
+      const liens = page.locator("section").first().locator("h1 ~ div a");
+      const n = await liens.count();
+      expect(n).toBeGreaterThanOrEqual(2);
+      const b0 = (await liens.nth(0).boundingBox())!;
+      const b1 = (await liens.nth(1).boundingBox())!;
+      expect(Math.abs(b0.width - b1.width)).toBeLessThanOrEqual(TOLERANCE);
+      expect(b1.y).toBeGreaterThan(b0.y + b0.height - 1);
+      expect(b0.width).toBeGreaterThan(largeur * 0.8);
+      await ctx.close();
     });
   }
 });

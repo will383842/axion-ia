@@ -201,7 +201,7 @@ export function deductionHub() {
     titre: `Vos ${prix}, déduits`,
     jours: `${DELAI_DEDUCTION_JOURS} jours`,
     phrase: `Vous nous confiez une automatisation ou une intégration dans les ${DELAI_DEDUCTION_JOURS} jours ? Vos ${prix} sont déduits.`,
-    condition: `Condition : devis recommandé dans le rapport, d’au moins ${formatAmount(SEUIL_DEVIS_DEDUCTION_EUR, "fr", { compact: true })} HT hors abonnements, hébergement et maintenance. Une seule fois.`,
+    condition: `Condition : devis de mise en place d’une automatisation ou d’une intégration recommandée dans le rapport, signé sous ${DELAI_DEDUCTION_JOURS} jours, d’au moins ${formatAmount(SEUIL_DEVIS_DEDUCTION_EUR, "fr", { compact: true })} HT (hors abonnements, hébergement, maintenance). Une seule fois.`,
     exclusions:
       "La déduction ne vaut ni pour les formations ni pour les audits, ni si la journée a été remboursée.",
     lienCgv: { href: "/fr/conditions-generales#article-47", libelle: "CGV, art. 47.7" },
