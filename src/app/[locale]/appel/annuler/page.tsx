@@ -35,6 +35,7 @@ import { notFound } from "next/navigation";
 import { CalendarX, CalendarOff, Clock, AlertTriangle } from "lucide-react";
 
 import { routing } from "@/i18n/routing";
+import { pageNouvelle } from "@/lib/refonte/choix";
 import { Container } from "@/components/layout/Container";
 import { Link } from "@/i18n/navigation";
 import { TeteDeParcours, SortiesDeParcours } from "@/components/booking/parcours-ui";
@@ -99,6 +100,17 @@ export default async function AnnulerPage({ params, searchParams }: Props) {
   // plus rien à autoriser. Reposter le jeton dans l'URL de retour l'exposerait
   // dans l'historique pour rien.
   // Le parcours d'origine (`?rdv=apporteur`) : un segment de liste blanche, rien de personnel.
+  // Refonte 2027 : même logique, autre habillage (`_v2027/EcransAnnuler.tsx`). L'ancien rendu suit, inchangé.
+  const v27 = await pageNouvelle("appel-annuler", locale);
+  if (v27 && (fait || deja)) {
+    const { EcranAnnulerAccompli } = await import("../_v2027/EcransAnnuler");
+    return (
+      <EcranAnnulerAccompli
+        deja={deja}
+        hrefReprise={adresseDeReprise(routePriveeDuSegment(sp[PARAM_PARCOURS]))}
+      />
+    );
+  }
   if (fait || deja) {
     return (
       <Accompli locale={locale} deja={deja} route={routePriveeDuSegment(sp[PARAM_PARCOURS])} />
@@ -106,7 +118,13 @@ export default async function AnnulerPage({ params, searchParams }: Props) {
   }
 
   const lecture = await lireLeLien(jeton, "cancel");
-  if (!lecture.ok) return <LienRefuse locale={locale} raison={lecture.raison} />;
+  if (!lecture.ok) {
+    if (v27) {
+      const { EcranAnnulerRefuse } = await import("../_v2027/EcransAnnuler");
+      return <EcranAnnulerRefuse raison={lecture.raison} />;
+    }
+    return <LienRefuse locale={locale} raison={lecture.raison} />;
+  }
 
   const rdv = await prisma.calendlyEvent.findUnique({
     where: { id: lecture.rendezVousId },
@@ -124,12 +142,24 @@ export default async function AnnulerPage({ params, searchParams }: Props) {
   // Un jeton valide dont la ligne a disparu : effacement RGPD, purge, ou
   // identifiant d'un autre environnement. On ne dit pas « lien invalide », qui
   // serait faux — le lien est bon, c'est le rendez-vous qui n'existe plus.
-  if (!rdv) return <Introuvable locale={locale} />;
+  if (!rdv) {
+    if (v27) {
+      const { EcranAnnulerIntrouvable } = await import("../_v2027/EcransAnnuler");
+      return <EcranAnnulerIntrouvable />;
+    }
+    return <Introuvable locale={locale} />;
+  }
 
   // Déjà annulé côté Calendly, découvert par le cron : on l'affiche comme un
   // fait accompli plutôt que de proposer un bouton qui ne ferait rien.
   const route = routePriveeDuType(rdv.typeRendezVous);
-  if (rdv.status === "canceled") return <Accompli locale={locale} deja route={route} />;
+  if (rdv.status === "canceled") {
+    if (v27) {
+      const { EcranAnnulerAccompli } = await import("../_v2027/EcransAnnuler");
+      return <EcranAnnulerAccompli deja hrefReprise={adresseDeReprise(route)} />;
+    }
+    return <Accompli locale={locale} deja route={route} />;
+  }
 
   // Un rendez-vous à lien privé (apporteur…) se déplace par SON lien de report,
   // comme dans l'e-mail ; un client garde la réservation publique, inchangée.
@@ -144,6 +174,24 @@ export default async function AnnulerPage({ params, searchParams }: Props) {
       : null;
 
   const format = canalDuRendezVous(rdv.location, rdv.rawPayload);
+
+  if (v27) {
+    const { EcranAnnulerConfirmer } = await import("../_v2027/EcransAnnuler");
+    return (
+      <EcranAnnulerConfirmer
+        debut={rdv.startTime}
+        format={
+          format === "visio" || format === "telephone" || format === "sur_place" ? format : null
+        }
+        libelleAutre={rdv.eventTypeName ?? undefined}
+        echec={echec}
+        jeton={jeton}
+        locale={locale}
+        lienDeplacer={lienDeplacer}
+        hrefReprise={adresseDeReprise(route)}
+      />
+    );
+  }
 
   return (
     <div className="bg-canvas min-h-screen pt-8 pb-20 sm:pt-14">
