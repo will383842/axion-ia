@@ -23,7 +23,6 @@ vi.mock("@/features/console-contenus/contrat-serveur", () => ({
   Cadre: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   rafraichirCompteurs,
 }));
-vi.mock("../../contrat-serveur", () => ({ rafraichirCompteurs }));
 vi.mock("next/navigation", () => ({
   redirect: (url: string) => {
     throw new Error(`REDIRECT:${url}`);

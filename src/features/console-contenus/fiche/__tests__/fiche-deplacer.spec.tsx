@@ -90,7 +90,7 @@ describe("fiche : « Changer la date »", () => {
 
   it("s- déplacé : rappelle la date d'origine", async () => {
     const h = await rendre("s-C035", { ...SUJET, jourOrigine: "2026-12-30" });
-    expect(h).toContain("date d&#x27;origine : 2026-12-30");
+    expect(h).toContain("date d&#x27;origine : 30 décembre 2026");
   });
 
   it("j- et a- : jamais de formulaire de date", async () => {
