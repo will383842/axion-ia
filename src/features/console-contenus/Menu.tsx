@@ -4,7 +4,7 @@
 
 import Link from "next/link";
 import { lienConsole, lienConsoleAxion, type PageConsole } from "./liens";
-import type { CompteursMenu } from "./compteurs";
+import type { CompteursMenu } from "./compteurs-donnees";
 
 interface EntreeMenu {
   readonly page: PageConsole;
