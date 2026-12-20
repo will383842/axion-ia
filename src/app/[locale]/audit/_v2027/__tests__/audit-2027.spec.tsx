@@ -322,3 +322,23 @@ describe("interrupteur dans les cinq page.tsx", () => {
     expect(src).not.toContain("_v2027");
   });
 });
+
+describe("niveaux : reprise de la maquette du 19/12", () => {
+  it("héros illustré, appel final illustré, « Nous écrire », mise à jour au 19 décembre, H2 de la maquette", async () => {
+    for (const c of ORDRE_NIVEAUX) {
+      const html = await niveau(c);
+      const t = texteDe(html);
+      expect(html, c).toContain("/refonte/pages/audit/carte-audit.svg");
+      expect(html, c).toContain("/refonte/pages/audit/nuit-d.svg");
+      expect(t, c).toContain("Nous écrire");
+      expect(t, c).toContain("gratuit et sans engagement");
+      expect(t, c).toContain("19 décembre 2026");
+      expect(t, c).toContain("Trois étapes vers");
+      expect(t, c).not.toMatch(/sponsor/i);
+    }
+    const cible = texteDe(await niveau("cible"));
+    expect(cible).toContain("Un niveau d’audit pour chaque enjeu");
+    expect(cible).toContain("Un service plus productif");
+    expect(cible).toContain("chiffres en main");
+  });
+});

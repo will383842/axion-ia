@@ -104,6 +104,7 @@ import {
   type MessageZoho,
 } from "@/server/zoho-mail/client";
 import { nomErreurNeutre } from "@/features/apporteurs-reseau/nom-erreur-neutre";
+import { tracerIssueEmission } from "@/server/equipe/demandes/trace-emission";
 import { INTERRUPTEUR_CONTACTS } from "@/features/commercial-application/reponse-laissee-aux-contacts";
 // Constante seulement (lecture) : le gabarit de l'invitation apporteur, pour savoir si le relevé des
 // apporteurs rattachera ce message. Rien n'y est modifié.
@@ -884,11 +885,24 @@ async function prevenirApporteurDeLaReponse(
 ): Promise<void> {
   try {
     const { emettreReponseClient } = await import("@/server/equipe/demandes/emetteurs-appel");
-    await emettreReponseClient(submissionId, idReponse);
+    const issue = await emettreReponseClient(submissionId, idReponse);
+    // Le résultat est lu : un refus ou un « indisponible » laisse une ligne de fiche (avec l'identifiant de la réponse).
+    await tracerIssueEmission({
+      submissionId,
+      gabarit: "demande-appel-reponse",
+      issue,
+      replyId: idReponse,
+    });
   } catch (e) {
     console.warn(
       `[reponses-contacts] e-mail à l'apporteur non mis en file (${nomErreurNeutre(e)}).`,
     );
+    await tracerIssueEmission({
+      submissionId,
+      gabarit: "demande-appel-reponse",
+      issue: "echec",
+      replyId: idReponse,
+    });
   }
 }
 

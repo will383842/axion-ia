@@ -9,7 +9,7 @@ import {
 } from "@/content/observatoire/study";
 import { BAROMETER_QUESTIONS } from "@/content/observatoire/questions";
 
-export const MAJ_OBSERVATOIRE_2027 = "2026-12-16";
+export const MAJ_OBSERVATOIRE_2027 = "2026-12-19";
 export const NB_QUESTIONS = BAROMETER_QUESTIONS.length;
 
 export const TITRE_OBSERVATOIRE_2027 = "Observatoire de l’IA en entreprise · Axion-IA.com";

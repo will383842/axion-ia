@@ -694,9 +694,13 @@ export async function traiterContactUnifie(
     console.error(
       `[unified-contact] échec persistance Submission (${typeof code === "string" ? code.slice(0, 16) : "sans-code"})`,
     );
-    Sentry.captureException(err, {
-      tags: { action: "submitUnifiedContactAction", step: "persist", type: data.type, locale },
-    });
+    // Jamais l'erreur brute : elle peut reprendre les valeurs écrites (message, ville, entreprise).
+    Sentry.captureException(
+      new Error(
+        `persistance Submission : ${err instanceof Error ? err.name : "erreur"} (${typeof code === "string" ? code.slice(0, 16) : "sans-code"})`,
+      ),
+      { tags: { action: "submitUnifiedContactAction", step: "persist", type: data.type, locale } },
+    );
     return {
       ok: false,
       error: "Une erreur est survenue. Réessayez ou écrivez à contact@axion-ia.com.",

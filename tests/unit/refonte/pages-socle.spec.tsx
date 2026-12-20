@@ -7,7 +7,7 @@
  * - feuille statique : aucun hex, aucun rgba, toutes les règles sous `.p27` ;
  * - garde commune des valeurs interdites.
  */
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
@@ -29,11 +29,19 @@ const pagesApp = fichiersSous(resolve(RACINE, "src/app"), (f) => /[\\/]page\.tsx
 const socleFichiers = fichiersSous(SOCLE, (f) => /\.(tsx?)$/.test(f));
 
 describe("interrupteur des pages", () => {
+<<<<<<< HEAD
   it("pages.ts : aucune importation, 58 clés, seules accueil, tarifs, journee-ia et contact à « nouvelle »", () => {
     const src = sansCommentaires(lire("src/lib/refonte/pages.ts"));
     expect(src).not.toMatch(/^\s*import\s/m);
     expect(Object.keys(REFONTE.pages)).toHaveLength(58);
     const allumees = ["accueil", "tarifs", "journee-ia", "contact"];
+=======
+  it("pages.ts : aucune importation, 65 clés, seules accueil, tarifs et journee-ia à « nouvelle »", () => {
+    const src = sansCommentaires(lire("src/lib/refonte/pages.ts"));
+    expect(src).not.toMatch(/^\s*import\s/m);
+    expect(Object.keys(REFONTE.pages)).toHaveLength(65);
+    const allumees = ["accueil", "tarifs", "journee-ia"];
+>>>>>>> origin/main
     for (const [cle, valeur] of Object.entries(REFONTE.pages))
       expect([cle, valeur]).toEqual([cle, allumees.includes(cle) ? "nouvelle" : "ancienne"]);
   });
@@ -94,7 +102,10 @@ describe("aucun JavaScript client ajouté", () => {
     }
     const fautes: string[] = [];
     for (const [route, fichiers] of parRoute) {
-      const page = join(route, "page.tsx");
+      // Une route sans page (gestionnaire de route, ex. `/qr/<slug>`) : son point d'entrée est `route.ts`.
+      const page = existsSync(join(route, "page.tsx"))
+        ? join(route, "page.tsx")
+        : join(route, "route.ts");
       const dejaPresents = new Set(
         [...atteints(RACINE, [page], (f) => /[\\/]_v2027[\\/]/.test(f))].filter(estClient),
       );
@@ -144,7 +155,8 @@ describe("feuille statique du socle", () => {
       .map((m) => (m[1] ?? "").trim())
       .filter(Boolean);
     const hors = selecteurs
-      .filter((s) => !/^(?:from|to|\d+%|media\b.*)$/.test(s))
+      // `@font-face` ne se place pas sous un sélecteur ; sa famille « Manrope 2027 » est propre aux pages v2027.
+      .filter((s) => !/^(?:from|to|\d+%|media\b.*|font-face)$/.test(s))
       .flatMap((s) => s.split(","))
       .map((s) => s.trim())
       .filter((s) => s && !s.startsWith(".p27"));

@@ -2,7 +2,7 @@
  * Sites web IA, corps v2027 (hub + gabarit des 13 pages) : composants SERVEUR, aucun JavaScript client.
  * Rendus seulement si `pageNouvelle("sites-web" | "sites-web-gabarit", locale)` (aperçu admin, ou clé à « nouvelle »).
  *
- * Carte « Partout en France » : le composant existant `CarteHub` (non modifié), alimenté par `lireCarteCollaborateurs()`.
+ * Carte « Partout en France » : `CarteFranceUnique`, alimenté par `lireCarteCollaborateurs()`.
  * Formulaires : aucun (le lien « Nous écrire » mène au formulaire de contact existant, inchangé).
  * CSS : `public/refonte/pages/sites-web.css` (fichier statique, sous `.p27`), lié par `FeuillePage2027`.
  */
@@ -10,8 +10,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { CarteHub } from "@/components/equipe/hub-maquette/CarteHub";
-import { HubShell } from "@/components/equipe/hub-maquette/HubShell";
+import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
@@ -425,17 +424,7 @@ export async function CorpsHub2027() {
         <div className="sw-fr">
           {fiches.length > 0 ? (
             <div className="sw-fr-carte">
-              <HubShell>
-                <CarteHub
-                  fiches={fiches}
-                  taille="moyenne"
-                  avecListe={false}
-                  jsonLd={false}
-                  idListe="carte-sites-web"
-                  outreMer={false}
-                  appelHref="/fr/appel?depuis=sites-web-carte"
-                />
-              </HubShell>
+              <CarteFranceUnique usage="collaborateurs" fiches={fiches} />
             </div>
           ) : null}
           <div>

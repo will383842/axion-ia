@@ -11,8 +11,8 @@ import { EFFECTIF_MAX, EFFECTIF_MIN, EFFECTIF_SEMINAIRE_MAX } from "@/content/fo
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 import { getFormationsV2ByCategorie } from "@/content/formations/catalog-v2";
 
-export const DATE_MAJ_2027 = "2026-12-16";
-export const DATE_MAJ_2027_LISIBLE = "16 décembre 2026";
+export const DATE_MAJ_2027 = "2026-12-19";
+export const DATE_MAJ_2027_LISIBLE = "19 décembre 2026";
 
 export const NB_GENERALES = getFormationsV2ByCategorie("generale").length;
 export const NB_METIERS = getFormationsV2ByCategorie("metier").length;
@@ -22,8 +22,13 @@ export const NB_FORMATIONS = NB_GENERALES + NB_METIERS + NB_SECTEURS;
 const PRIX_JOURNEE = formatTierPrice(JOURNEE_IA_TIER, "fr");
 
 export const HUB = {
-  titre: { avant: "Formation IA en entreprise, sur ", accent: "vos", apres: " dossiers." },
-  h1Texte: "Formation IA en entreprise, sur vos dossiers.",
+  titre: {
+    avant: "Formation IA en entreprise : des équipes plus ",
+    accent: "productives",
+    apres: ".",
+  },
+  h1Texte: "Formation IA en entreprise : des équipes plus productives.",
+  appui: "Sur leurs propres dossiers, par métier ou par secteur.",
   titreMeta: "Formation IA en entreprise, sur vos dossiers · Axion-IA.com",
   description: `Formation IA en entreprise : ${NB_GENERALES} formations générales, ${NB_METIERS} par métier, ${NB_SECTEURS} par secteur. Sur site ou à distance, par groupe, sur devis.`,
   enBref: `Axion-IA.com forme vos équipes à l’IA sur leurs propres dossiers : ${NB_FORMATIONS} formations, générales, par métier ou par secteur, pour ${EFFECTIF_MIN} à ${EFFECTIF_MAX} personnes, sur site partout en France ou à distance, sur devis.`,
@@ -89,8 +94,14 @@ export const HUB_SECTIONS = {
   metiers: { avant: "Une formation IA par ", accent: "métier" },
   secteurs: { avant: "Une formation IA par ", accent: "secteur" },
   regulier: { avant: "Séminaire et rendez-vous ", accent: "réguliers" },
-  faq: { avant: "Avant de ", accent: "réserver" },
-  fin: { avant: "Votre première formation, ", accent: "ensemble" },
+  faq: { avant: "Vos questions sur les ", accent: "Formations IA" },
+  fin: { avant: "Des équipes plus ", accent: "productives", apres: " ?" },
+} as const;
+
+/** Appel final illustré (maquette 19/12) : sous-titre, lien d'écriture et liens d'approfondissement. */
+export const FIN_HUB = {
+  appui: "Parlons-en. Un échange, en visio ou par téléphone, gratuit et sans engagement.",
+  ecrire: { href: "/fr/contact", libelle: "Une question ? Nous écrire" },
 } as const;
 
 export const SEMINAIRE_APPUI = "Toute l’entreprise réunie, en présentiel. Sur devis.";
@@ -121,7 +132,7 @@ export const FAQ_HUB: ReadonlyArray<{ q: string; r: string }> = [
   },
   {
     q: "En quoi est-ce différent d’un organisme de formation classique ?",
-    r: "Une formation Axion-IA.com se fait sur les dossiers de vos équipes, pas sur un cours théorique : la méthode AXION est démontrée en direct, puis chacun l’applique à ses propres tâches. Vos collaborateurs repartent avec des usages à installer dès la fin de la formation, pas avec un cours à relire.",
+    r: "Une formation Axion-IA.com se fait sur les dossiers de vos équipes, pas sur un cours théorique : la méthode Axion est démontrée en direct, puis chacun l’applique à ses propres tâches. Vos collaborateurs repartent avec des usages à installer dès la fin de la formation, pas avec un cours à relire.",
   },
   {
     q: "Où ont lieu les formations ?",
