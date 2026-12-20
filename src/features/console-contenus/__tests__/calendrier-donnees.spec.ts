@@ -98,10 +98,10 @@ describe("construireCalendrier", () => {
 
   it("sujet avec job : à relire (j-<jobId>), en cours (prévu), publié (rien de plus), échec (rien)", () => {
     const jobs = new Map<string, JobSujetVue>([
-      ["A", { id: "job-a", status: "needs_review" }],
-      ["B", { id: "job-b", status: "generating_text" }],
-      ["C", { id: "job-c", status: "published" }],
-      ["D", { id: "job-d", status: "failed" }],
+      ["A", { id: "job-a", status: "needs_review", reviewStatus: "pending" }],
+      ["B", { id: "job-b", status: "generating_text", reviewStatus: null }],
+      ["C", { id: "job-c", status: "published", reviewStatus: null }],
+      ["D", { id: "job-d", status: "failed", reviewStatus: null }],
     ]);
     const cal = construireCalendrier({
       debut: "2027-01-05",

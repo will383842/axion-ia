@@ -6,14 +6,14 @@ import { describe, expect, it } from "vitest";
 import { estARelire, filtreARelire } from "../compteurs-donnees";
 
 describe("estARelire (règle pure)", () => {
-  it("job needs_review sans ligne de relecture : à relire", () => {
-    expect(estARelire({ jobStatus: "needs_review", reviewStatus: null })).toBe(true);
+  it("job needs_review sans ligne de relecture : pas à relire (aucune action possible)", () => {
+    expect(estARelire({ jobStatus: "needs_review", reviewStatus: null })).toBe(false);
   });
   it("job needs_review, relecture en attente : à relire", () => {
     expect(estARelire({ jobStatus: "needs_review", reviewStatus: "pending" })).toBe(true);
   });
-  it("réécriture demandée : revient à relire ensuite", () => {
-    expect(estARelire({ jobStatus: "needs_review", reviewStatus: "needs_edits" })).toBe(true);
+  it("réécriture demandée : pas à relire (les actions exigent « pending »)", () => {
+    expect(estARelire({ jobStatus: "needs_review", reviewStatus: "needs_edits" })).toBe(false);
   });
   it("CAS DU DÉFAUT : job encore needs_review mais relecture approuvée : plus à relire", () => {
     expect(estARelire({ jobStatus: "needs_review", reviewStatus: "approved" })).toBe(false);
@@ -29,13 +29,10 @@ describe("estARelire (règle pure)", () => {
 });
 
 describe("filtreARelire (même règle, côté base)", () => {
-  it("exclut les jobs dont la relecture est approuvée, rejetée ou promue", () => {
+  it("ne retient que les jobs needs_review dont la relecture est pending", () => {
     expect(filtreARelire()).toEqual({
       status: "needs_review",
-      OR: [
-        { reviewQueue: { is: null } },
-        { reviewQueue: { is: { status: { notIn: ["approved", "rejected", "promoted_t1"] } } } },
-      ],
+      reviewQueue: { is: { status: "pending" } },
     });
   });
 });

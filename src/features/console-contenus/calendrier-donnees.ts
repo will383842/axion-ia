@@ -9,6 +9,7 @@
 import { dayKeyInParis } from "@/lib/calendar-grid";
 import type { SujetPlan365 } from "@/server/content-gen/plan-365/types";
 import { cleFiche } from "./liens";
+import { estARelire } from "./compteurs-donnees";
 import { familleDe, type Famille } from "./famille";
 
 export type EtatElement = "publie" | "a_relire" | "prevu";
@@ -40,6 +41,8 @@ export interface ArticlePublieVue {
 export interface JobSujetVue {
   readonly id: string;
   readonly status: string;
+  /** Statut de la relecture (`reviewQueue`), `null` s'il n'y en a pas. */
+  readonly reviewStatus: string | null;
 }
 
 const STATUTS_EN_COURS: ReadonlySet<string> = new Set([
@@ -99,7 +102,7 @@ export function construireCalendrier(e: {
     const famille = familleDuSujet(s);
     if (!job) {
       liste.push({ cle: cleFiche("s", s.id), titre: s.question, famille, etat: "prevu" });
-    } else if (job.status === "needs_review") {
+    } else if (estARelire({ jobStatus: job.status, reviewStatus: job.reviewStatus })) {
       liste.push({ cle: cleFiche("j", job.id), titre: s.question, famille, etat: "a_relire" });
     } else if (STATUTS_EN_COURS.has(job.status)) {
       liste.push({ cle: cleFiche("s", s.id), titre: s.question, famille, etat: "prevu" });
