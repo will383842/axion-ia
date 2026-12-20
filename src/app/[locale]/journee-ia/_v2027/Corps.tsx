@@ -143,7 +143,7 @@ export async function CorpsJourneeIA2027() {
 
   return (
     <CadrePage2027 cle={CLE_PAGE}>
-      <FeuillePage2027 cle={CLE_PAGE} />
+      <FeuillePage2027 cle={CLE_PAGE} enLigne={false} />
       <JsonLd graphe={jsonLdJourneeIa2027()} />
 
       {/* 1. Premier écran : titre, quatre piliers, prix, tampon, bouton, « En bref » */}

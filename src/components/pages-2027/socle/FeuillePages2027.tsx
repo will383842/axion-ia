@@ -17,6 +17,8 @@ export function FeuillePages2027() {
 }
 
 /** Feuille propre à une page ou famille : `public/refonte/pages/<cle>.css`. */
-export function FeuillePage2027({ cle }: { cle: string }) {
+export function FeuillePage2027({ cle, enLigne = true }: { cle: string; enLigne?: boolean }) {
+  // `enLigne={false}` : balise <link> d'origine, pour une page longue dont l'ordre du balisage est gardé (journee-ia).
+  if (!enLigne) return <link rel="stylesheet" href={feuillePage2027(cle)} precedence="default" />;
   return <FeuilleEnLigne chemin={`/refonte/pages/${cle}.css`} versionnee={feuillePage2027(cle)} />;
 }
