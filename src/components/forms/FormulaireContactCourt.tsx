@@ -45,6 +45,7 @@ const MSG = {
   email: "Indiquez une adresse e-mail valide.",
   message: `Écrivez au moins ${MIN_MESSAGE} caractères pour que nous puissions répondre.`,
   telephone: "Indiquez un numéro lisible, par exemple 06 12 34 56 78.",
+  telephoneRappel: "Indiquez votre téléphone pour être rappelé(e).",
   serveur: "Une erreur est survenue. Réessayez ou écrivez à contact@axion-ia.com.",
   expire:
     "Cette page a expiré suite à une mise à jour du site. Rechargez la page puis renvoyez votre message.",
@@ -87,6 +88,7 @@ function valider(fd: FormData): Partial<Record<Champ, string>> {
   if (String(fd.get("message") ?? "").trim().length < MIN_MESSAGE) erreurs.message = MSG.message;
   const tel = String(fd.get("telephone") ?? "").trim();
   if (tel !== "" && !telephoneEstLisible(tel)) erreurs.telephone = MSG.telephone;
+  else if (tel === "" && fd.get("rappel")) erreurs.telephone = MSG.telephoneRappel;
   return erreurs;
 }
 
@@ -99,6 +101,7 @@ export function FormulaireContactCourt() {
   const [detailsOuverts, setDetailsOuverts] = React.useState(false);
   const messageRef = React.useRef<HTMLTextAreaElement>(null);
   const resumeRef = React.useRef<HTMLDivElement>(null);
+  const [refus, setRefus] = React.useState(0);
   const recuRef = React.useRef<HTMLHeadingElement>(null);
 
   const {
@@ -118,7 +121,8 @@ export function FormulaireContactCourt() {
   React.useEffect(() => {
     if (etat === "erreur") resumeRef.current?.focus();
     if (etat === "envoye") recuRef.current?.focus();
-  }, [etat]);
+    // `refus` : chaque envoi refusé redonne le focus au résumé, même quand l'état reste « erreur ».
+  }, [etat, refus]);
 
   async function envoyer(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -133,6 +137,7 @@ export function FormulaireContactCourt() {
       // Le téléphone vit dans un bloc replié : on l'ouvre pour que son erreur soit visible.
       if (trouvees.telephone) setDetailsOuverts(true);
       setEtat("erreur");
+      setRefus((n) => n + 1);
       return;
     }
     setEtat("envoi");
@@ -157,8 +162,16 @@ export function FormulaireContactCourt() {
       const resultat = await submitUnifiedContactAction({ ok: false, error: "" }, fd);
       if (!resultat.ok) {
         resetTurnstile();
-        setErreurServeur(resultat.error || MSG.serveur);
+        const champ = resultat.champ;
+        if (champ) {
+          // Le refus désigne le champ fautif : message sur le champ, résumé avec lien vers lui.
+          setErreurs({ [champ]: resultat.error || MSG[champ] });
+          if (champ === "telephone") setDetailsOuverts(true);
+        } else {
+          setErreurServeur(resultat.error || MSG.serveur);
+        }
         setEtat("erreur");
+        setRefus((n) => n + 1);
         return;
       }
       setReference(resultat.submissionId || null);
@@ -216,6 +229,7 @@ export function FormulaireContactCourt() {
               id="f-nom"
               name="nom"
               type="text"
+              maxLength={80}
               autoComplete="name"
               required
               aria-required="true"

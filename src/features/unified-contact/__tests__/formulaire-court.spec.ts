@@ -77,3 +77,29 @@ describe("branchement dans traiter.ts", () => {
     }
   });
 });
+
+describe("rappel souhaité [ALLUMAGE-2]", () => {
+  const src = readFileSync(resolve(__dirname, "../traiter.ts"), "utf8");
+  it("le serveur refuse « rappel » sans téléphone, en désignant le champ, AVANT d'écrire en base", () => {
+    const i = src.indexOf('champ: "telephone"');
+    expect(i).toBeGreaterThan(-1);
+    expect(i).toBeLessThan(src.indexOf("prisma.submission.create"));
+  });
+  it("le rappel va dans `details` ET dans l'alerte Telegram", () => {
+    expect(src).toContain("...(rappelCoche ? { rappelSouhaite: true } : {})");
+    expect(src).toContain("...(rappelCoche || rappelSouhaite ? { rappelSouhaite: true } : {})");
+  });
+  it("un refus du schéma désigne le champ fautif", () => {
+    expect(src).toContain("parsed.error.issues[0]");
+  });
+  it("la fiche du message de la console affiche le rappel", () => {
+    const fiche = readFileSync(
+      resolve(
+        __dirname,
+        "../../../app/[locale]/(admin)/[adminPrefix]/submissions/_v2/SubmissionDetailContent.tsx",
+      ),
+      "utf8",
+    );
+    expect(fiche).toContain("rappel-souhaite");
+  });
+});
