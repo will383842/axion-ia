@@ -32,7 +32,7 @@ import {
   WIZARD_SEARCH_INTENTS,
 } from "@/server/actions/content-gen/campaign-wizard-constants";
 import { contentTypeLabelFr } from "@/server/content-gen/shared/admin-labels";
-import { perimetreCampagneLabelFr } from "@/server/content-gen/shared/campaign-labels";
+import { perimetreCampagneAvecVillesLabelFr } from "@/server/content-gen/shared/campaign-labels";
 import { SERVICE_SECTOR_LABELS } from "@/server/content-gen/shared/editorial-mix-rules";
 
 type ServiceSector = keyof typeof SERVICE_SECTOR_LABELS;
@@ -66,6 +66,9 @@ interface CampaignData {
   // Axes multi-axes (2026-06-21)
   serviceSectorWeights?: Record<string, number> | null;
   targetSecteurWeights?: Record<string, number> | null;
+  villeScopeMode?: string;
+  nbVillesChoisies?: number;
+  nbVillesAncrees?: number;
   villeSurroundingMode?: string | null;
   villeSurroundingRadiusKm?: number | null;
   durationMode?: string | null;
@@ -241,11 +244,18 @@ export function CoverageDetailV2({ campaign, adminPrefix }: Props): React.ReactE
   const progressPct = Math.min(100, pctBrut);
   const depassement = Math.max(0, campaign.generatedCount - campaign.totalTargetCount);
 
+  const perimetre = perimetreCampagneAvecVillesLabelFr({
+    scope: campaign.scope,
+    villeScopeMode: campaign.villeScopeMode ?? "global_queue",
+    nbVillesChoisies: campaign.nbVillesChoisies ?? 0,
+    nbVillesAncrees: campaign.nbVillesAncrees ?? campaign.anchorVilleSlugs.length,
+  });
+
   return (
     <AdminPageShell>
       <AdminPageHeader
         title={campaign.name}
-        description={`${perimetreCampagneLabelFr(campaign.scope)} · cible ${campaign.totalTargetCount} · statut ${STATUS_LABELS_FR[campaign.status] ?? campaign.status} · créée ${formatDateFrShort(campaign.createdAt)}`}
+        description={`${perimetre} · cible ${campaign.totalTargetCount} · statut ${STATUS_LABELS_FR[campaign.status] ?? campaign.status} · créée ${formatDateFrShort(campaign.createdAt)}`}
         actions={
           <div className="flex flex-wrap gap-[var(--space-admin-3)]">
             {campaign.status === "draft" ? (
@@ -387,7 +397,7 @@ export function CoverageDetailV2({ campaign, adminPrefix }: Props): React.ReactE
           {/* 2026-09-02 — une campagne nationale n'a pas d'ancres par
               construction : trois tirets sans le mot « national » se lisaient
               comme un périmètre vide. */}
-          <li>Périmètre : {perimetreCampagneLabelFr(campaign.scope)}</li>
+          <li>Périmètre : {perimetre}</li>
           {campaign.scope !== "national" ? (
             <>
               <li>Villes : {campaign.anchorVilleSlugs.join(", ") || "—"}</li>

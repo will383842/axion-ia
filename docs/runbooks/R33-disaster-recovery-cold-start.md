@@ -271,6 +271,10 @@ Restaurer un snapshot compromis ré-installe la porte dérobée. Procédure :
 3. **Rotation de TOUS les secrets** avant de remonter : `BACKUP_ENCRYPTION_PASSPHRASE`, `AUTH_SECRET`,
    mots de passe Postgres, clés API (Anthropic/OpenAI/Cloudflare/Hetzner/R2/Docuseal…), `GH_DISPATCH_TOKEN`,
    `PII_ENCRYPTION_KEY`. Consigner dans `_AUDIT/SECRETS-ROTATION-LOG.md`.
+   ⚠️ Changer `AUTH_SECRET` rend inutilisables **tous les codes de secours 2FA** (leur empreinte dépend
+   de ce secret). Après la remontée : chaque administrateur se connecte avec son téléphone puis
+   régénère ses codes (« Régénérer mes codes ») ; s'il a perdu son téléphone, un autre `super_admin`
+   réinitialise sa 2FA, ou on utilise le script de secours.
 4. **Restaurer uniquement les DONNÉES** (pas le système) depuis un backup **antérieur à l'intrusion** :
    suivre Voie B étapes 2-4 en choisissant un dump daté d'avant la compromission.
 5. Rebuild l'image applicative depuis un commit Git vérifié (revue du diff récent).

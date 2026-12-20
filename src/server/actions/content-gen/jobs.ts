@@ -8,6 +8,7 @@
 
 "use server";
 
+import { CREATEUR_DEPOT } from "@/server/content-gen/depot/depot";
 import { estJobEssaiClaude } from "@/server/content-gen/essai-claude";
 import { estJobPorteur } from "@/server/content-gen/providers/job-porteur";
 import * as Sentry from "@sentry/nextjs";
@@ -23,6 +24,7 @@ import type {
 } from "../../../../prisma/generated/client";
 import { periodeVersBornes } from "@/server/content-gen/shared/jobs-period";
 import { logActivity } from "@/server/content-gen/shared/activity-log";
+import { rendreFicheSansEchec } from "@/server/content-gen/quality/demande-humaine-io";
 // Fix 2026-08-15 (audit e2e) — options par défaut partagées : sans elles, les
 // files ad-hoc créées ici héritaient du défaut BullMQ (1 seule tentative).
 import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options";
@@ -324,7 +326,8 @@ export async function retryJob(id: string): Promise<ResultatAction> {
     if (!enfile) {
       return {
         ok: false,
-        message: "Cette génération est déjà en cours : rien n'a été modifié.",
+        message:
+          "Relance impossible : la génération est déjà en cours, ou son état n'a pas pu être relu. La relance n'a pas eu lieu (le brouillon a pu être effacé), réessayez.",
       };
     }
     revalidatePath(adminBase());
@@ -351,8 +354,10 @@ export async function cancelJob(id: string): Promise<ResultatAction> {
     // terminal : annuler un job `published` écrasait son statut en `cancelled`
     // alors que le contenu reste en ligne (état menteur). `updateMany` filtré
     // = atomique, pas de fenêtre entre lecture et écriture.
+    // Un job `failed` reste annulable : sans cela, le drain des échecs relançables pouvait le
+    // réveiller et il ne s'arrêtait plus.
     const res = await prisma.contentGenJob.updateMany({
-      where: { id, status: { notIn: ["published", "cancelled", "failed"] } },
+      where: { id, status: { notIn: ["published", "cancelled"] } },
       data: {
         status: "cancelled",
         errorMessage: "Annulé manuellement par admin",
@@ -363,9 +368,11 @@ export async function cancelJob(id: string): Promise<ResultatAction> {
       return {
         ok: false,
         message:
-          "Cette génération est introuvable ou déjà terminée (publiée, annulée ou en échec) : rien n'a été modifié.",
+          "Cette génération est introuvable ou déjà terminée (publiée ou annulée) : rien n'a été modifié.",
       };
     }
+    // Un texte à corriger ne reste pas bloqué en `needs_edits` derrière un job annulé.
+    await rendreFicheSansEchec(id);
     // Best-effort : si un job BullMQ est encore waiting/delayed, on le purge.
     const queue = getContentGenQueue();
     if (queue) {
@@ -535,6 +542,26 @@ const DELETABLE_JOB_STATUSES: ReadonlyArray<ContentGenJobStatus> = [
 ];
 
 /**
+ * Filtre commun du compteur et de la suppression (F130). Sont EXCLUS : les jobs du dépôt manuel
+ * (texte humain) et ceux dont l'id est le `generatedByJobId` d'un article : les supprimer ferait
+ * perdre à l'article la preuve de son origine (il deviendrait « origine inconnue », non régénérable).
+ */
+async function filtreJobsSupprimables() {
+  const lies = await prisma.article.findMany({
+    where: { generatedByJobId: { not: null } },
+    select: { generatedByJobId: true },
+    distinct: ["generatedByJobId"],
+  });
+  const idsLies = lies.map((a) => a.generatedByJobId).filter((v): v is string => !!v);
+  return {
+    status: { in: [...DELETABLE_JOB_STATUSES] },
+    // `not` seul écarterait aussi les `createdBy` NULL en SQL : on les garde explicitement.
+    OR: [{ createdBy: null }, { createdBy: { not: CREATEUR_DEPOT } }],
+    ...(idsLies.length > 0 ? { id: { notIn: idsLies } } : {}),
+  };
+}
+
+/**
  * Compte les jobs que `deleteFailedJobs` supprimerait. Fix 2026-08-15 (E3) —
  * sert à afficher le nombre exact dans l'UI de confirmation : l'admin doit le
  * retaper pour que la suppression soit acceptée.
@@ -542,9 +569,7 @@ const DELETABLE_JOB_STATUSES: ReadonlyArray<ContentGenJobStatus> = [
 export async function countDeletableFailedJobs(): Promise<number> {
   // Fix 2026-08-15 (audit e2e, E5) — endpoint POST public sans garde sinon.
   await requireAdmin();
-  return prisma.contentGenJob.count({
-    where: { status: { in: [...DELETABLE_JOB_STATUSES] } },
-  });
+  return prisma.contentGenJob.count({ where: await filtreJobsSupprimables() });
 }
 
 /**
@@ -574,7 +599,7 @@ export async function deleteFailedJobs(confirmationCount: number): Promise<Resul
   z.number().int().min(0).max(1_000_000).parse(confirmationCount);
   try {
     const rows = await prisma.contentGenJob.findMany({
-      where: { status: { in: [...DELETABLE_JOB_STATUSES] } },
+      where: await filtreJobsSupprimables(),
       select: { id: true },
     });
     if (rows.length !== confirmationCount) {

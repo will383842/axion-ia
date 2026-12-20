@@ -12,12 +12,15 @@ const {
   workerCtorMock,
   capturedProcessor,
   articleCreateMock,
+  traductionCreateMock,
   cgUpdateMock,
   enqueueIndexingMock,
   txJobUpdateMany,
   ficheUpdateMany,
   cgUpdateManyMock,
   planAllumeMock,
+  intentionLire,
+  intentionMaj,
 } = vi.hoisted(() => {
   const captured: { fn: ((job: Job) => Promise<void>) | null } = { fn: null };
   return {
@@ -29,12 +32,15 @@ const {
     }),
     capturedProcessor: captured,
     articleCreateMock: vi.fn(),
+    traductionCreateMock: vi.fn(),
     cgUpdateMock: vi.fn().mockResolvedValue(undefined),
     enqueueIndexingMock: vi.fn(),
     txJobUpdateMany: vi.fn(),
     ficheUpdateMany: vi.fn(),
     cgUpdateManyMock: vi.fn(),
     planAllumeMock: vi.fn(),
+    intentionLire: vi.fn(),
+    intentionMaj: vi.fn(),
   };
 });
 
@@ -68,7 +74,7 @@ vi.mock("@/lib/prisma", () => {
     articleTag: { upsert: vi.fn().mockResolvedValue({ id: "tag-1" }) },
     articleTranslation: {
       update: vi.fn().mockResolvedValue({}),
-      create: vi.fn().mockResolvedValue({}),
+      create: traductionCreateMock,
     },
     contentGenJob: {
       update: vi.fn().mockResolvedValue({}),
@@ -84,6 +90,7 @@ vi.mock("@/lib/prisma", () => {
     },
     contentGenJob: { update: cgUpdateMock, updateMany: cgUpdateManyMock },
     articleTranslation: { findFirst: vi.fn().mockResolvedValue(null) },
+    contentIntention: { findUnique: intentionLire, updateMany: intentionMaj },
     articleSlugHistory: { findFirst: vi.fn().mockResolvedValue(null) },
     $transaction: vi.fn(async (fn: (t: unknown) => unknown) => fn(tx)),
   };
@@ -188,10 +195,12 @@ function revue(opts: {
   };
 }
 
-async function lancer() {
+async function lancer(
+  porteMock = vi.fn().mockResolvedValue({ action: "publier", verdict: publiable }),
+) {
   vi.resetModules();
   vi.doMock("@/server/content-gen/porte-qualite-point-final-io", () => ({
-    appliquerPointFinalPorte: vi.fn().mockResolvedValue({ action: "publier", verdict: publiable }),
+    appliquerPointFinalPorte: porteMock,
   }));
   capturedProcessor.fn = null;
   process.env.REDIS_URL = "redis://test:6379";
@@ -210,6 +219,8 @@ describe("publication d'un job annulé", { timeout: 30_000 }, () => {
     vi.setSystemTime(new Date("2026-12-02T09:00:00.000Z"));
     reviewFindMock.mockReset();
     articleCreateMock.mockReset();
+    traductionCreateMock.mockReset();
+    traductionCreateMock.mockResolvedValue({});
     articleCreateMock.mockImplementation(async (a: { data: { indexationTier?: string } }) => ({
       id: "art-1",
       slug: "titre",
@@ -401,5 +412,80 @@ describe("publication d'un job annulé", { timeout: 30_000 }, () => {
     );
     await lancer().catch(() => undefined);
     expect(articleCreateMock).toHaveBeenCalledTimes(1);
+  });
+
+  describe("porte qualité allumée : intention déclarée puis rendue", () => {
+    const CLE = "titre";
+    const RESERVATION = { requeteNormalisee: CLE, etat: "reservee", source: "porte:cg-1" };
+    beforeEach(() => {
+      vi.stubEnv("CONTENT_PORTE_QUALITE", "true");
+      vi.stubEnv("DATABASE_URL", "postgresql://test:test@localhost:5432/test");
+      intentionLire.mockReset();
+      intentionLire.mockResolvedValue({
+        requeteNormalisee: CLE,
+        etat: "libre",
+        pageProprietaire: null,
+        source: null,
+      });
+      intentionMaj.mockReset();
+      intentionMaj.mockResolvedValue({ count: 1 });
+      reviewFindMock.mockResolvedValue(
+        revue({ statutJob: "approved", reviewedBy: "relecteur-test" }),
+      );
+    });
+    afterEach(() => {
+      vi.unstubAllEnvs();
+    });
+
+    it("retenu : réservée pour ce job, sortie complétée en mémoire, puis réservation rendue", async () => {
+      const porte = vi
+        .fn()
+        .mockResolvedValue({ action: "retenir", code: "porte_b13", raison: "r" });
+      await lancer(porte);
+      expect((porte.mock.calls[0] as unknown[])[2]).toMatchObject({ primaryKeyword: "Titre" });
+      expect(intentionMaj).toHaveBeenNthCalledWith(1, {
+        where: { requeteNormalisee: CLE, etat: "libre" },
+        data: { etat: "reservee", source: "porte:cg-1" },
+      });
+      expect(intentionMaj).toHaveBeenNthCalledWith(2, {
+        where: RESERVATION,
+        data: { etat: "libre" },
+      });
+      expect(articleCreateMock).not.toHaveBeenCalled();
+      expect(JSON.stringify(cgUpdateManyMock.mock.calls)).not.toContain("primaryKeyword");
+    });
+
+    it("liens internes absents : complétés avant la porte, et le texte jugé est le texte publié", async () => {
+      const porte = vi.fn().mockResolvedValue({ action: "publier", verdict: publiable });
+      await lancer(porte);
+      const juge = (porte.mock.calls[0] as unknown[])[2] as { bodyHtml: string };
+      const liens = new Set([...juge.bodyHtml.matchAll(/href="(\/[^"]*)"/g)].map((m) => m[1]));
+      expect(liens.size).toBeGreaterThanOrEqual(3);
+      const publie = (traductionCreateMock.mock.calls[0] as [{ data: { body: string } }])[0].data
+        .body;
+      for (const lien of liens) expect(publie).toContain(`href="${lien}"`);
+    });
+
+    it("publié : la réservation est gardée", async () => {
+      await lancer();
+      expect(articleCreateMock).toHaveBeenCalledTimes(1);
+      expect(intentionMaj).toHaveBeenCalledTimes(1);
+    });
+
+    it("réservée par un autre contenu : rien n'est écrit ni rendu", async () => {
+      intentionLire.mockResolvedValue({ ...RESERVATION, source: "porte:autre" });
+      await lancer(vi.fn().mockResolvedValue({ action: "retenir", code: "b05", raison: "r" }));
+      expect(intentionMaj).not.toHaveBeenCalled();
+    });
+
+    it("porte éteinte : registre jamais lu, sortie transmise telle quelle", async () => {
+      vi.stubEnv("CONTENT_PORTE_QUALITE", "false");
+      const porte = vi.fn().mockResolvedValue({ action: "publier", verdict: publiable });
+      await lancer(porte);
+      expect(intentionLire).not.toHaveBeenCalled();
+      expect((porte.mock.calls[0] as unknown[])[2]).not.toHaveProperty("primaryKeyword");
+      const transmis = (porte.mock.calls[0] as unknown[])[2] as { bodyHtml: string };
+      expect(transmis.bodyHtml).not.toContain("href=");
+    });
   });
 });

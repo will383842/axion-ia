@@ -1849,6 +1849,7 @@ model AdminUser {
   emailsManuelsEcrits         EmailManuel[]         @relation("EmailManuelEcritPar")
   reservationsInterditesCreees  InterdictionReservation[] @relation("InterdictionReservationCreePar")
   reservationsInterditesLevees  InterdictionReservation[] @relation("InterdictionReservationLevePar")
+  codesSecours                  AdminCodeSecours[]
 
   @@index([role])
   @@index([status])
@@ -4719,6 +4720,19 @@ enum AdminInboxEntity {
   podcast_request
 
   @@map("admin_inbox_entity")
+}
+
+/// rgpd: technique — empreintes de codes de secours d'un compte d'administration ; aucune donnée d'un client ni d'un stagiaire ; supprimées avec le compte (cascade)
+model AdminCodeSecours {
+  id          String    @id @default(uuid()) @db.Uuid
+  adminUserId String    @map("admin_user_id") @db.Uuid
+  adminUser   AdminUser @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+  codeHash    String    @map("code_hash") @db.VarChar(255)
+  createdAt   DateTime  @default(now()) @map("created_at")
+  usedAt      DateTime? @map("used_at")
+
+  @@unique([adminUserId, codeHash])
+  @@map("admin_codes_secours")
 }
 
 model AdminInboxRead {
@@ -16824,8 +16838,9 @@ model ApporteurReseauSiret {
 }
 
 /// Avenant 2.8 proposé à un apporteur déjà signé en 2.6 (#2512, lot S1). Table séparée SANS clé étrangère,
-/// comme `ApporteurReseauSiret` (fenêtre app/worker). Une seule ligne active par apporteur : index unique
-/// partiel SQL (statut IN propose, accepte, enregistre), non exprimable dans ce schéma.
+/// comme `ApporteurReseauSiret` (fenêtre app/worker). Deux index uniques partiels SQL, non exprimables dans ce
+/// schéma (migration 20261219230000) : une seule ligne EN COURS (statut IN propose, accepte) par apporteur, et une
+/// seule ligne `enregistre` par apporteur ET par `versionCible` (l'avenant n° 1 enregistré n'empêche plus le n° 2).
 /// `statut` : chaîne contrôlée par CHECK (propose | accepte | enregistre | decline | retire), pas d'enum Postgres.
 /// `enregistreAt` = date d'effet de l'avenant, fixée une seule fois.
 /// rgpd: dossier-client

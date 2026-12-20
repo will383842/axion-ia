@@ -42,13 +42,31 @@ import {
   replierEnRelectureHumaine,
 } from "@/server/content-gen/chaine/branchement/repli-depot-io";
 import { PREFIXE_INTERROMPU_FIGE } from "@/server/content-gen/plan-365/reprise";
+import { modeleDuPayload } from "@/server/content-gen/plan-365/type-du-titre";
 import { CREATEUR_DEPOT } from "@/server/content-gen/depot/depot";
-import { consigneEstDemandeHumaine } from "@/server/content-gen/quality/demande-humaine";
+import {
+  consigneEstDemandeHumaine,
+  relectureHumaineExigee,
+} from "@/server/content-gen/quality/demande-humaine";
+import {
+  CorrectionImpossibleError,
+  corrigerArticle,
+} from "@/server/content-gen/correction/corriger-article";
+import {
+  sortieCorrigeable,
+  versionsPourSortie,
+} from "@/server/content-gen/correction/correction-ciblee";
+import { generateAvecRelance } from "@/server/content-gen/shared/relance-sortie";
 import {
   rendreFicheALaRelecture,
+  rendreFicheSansEchec,
   statutSortieSelonFiche,
 } from "@/server/content-gen/quality/demande-humaine-io";
 import { chaineDoitTraiter } from "@/server/content-gen/chaine/branchement/selection";
+import {
+  chercherDoublonActualite,
+  motifDoublonActualite,
+} from "@/server/content-gen/rss/sujet-actualite-io";
 import {
   chaineTraiteCeJob,
   produireParChaine,
@@ -114,6 +132,7 @@ import { CLE_AFFIRMATIONS_VERIFIEES } from "@/server/content-gen/fact-check/couv
 import { coutCumuleJobUsd } from "@/server/content-gen/providers/blog-claude-ledger";
 import {
   BudgetJobEpuiseError,
+  CLE_CONTEXTE_GENERATION,
   contexteDuBrouillon,
   creerFicheRelecture,
   erreurNonRelancableOpenAI,
@@ -124,6 +143,13 @@ import {
   type ContexteGeneration,
   verifierBudgetJob,
 } from "@/server/content-gen/queue/reprise-et-budget";
+import {
+  clesPhotoDuBrouillon,
+  photoDeLaSortie,
+  resoudrePhoto,
+  resoudreSujet,
+  type PhotoEntete,
+} from "@/server/content-gen/queue/reecriture-fidele";
 import { PLAFOND_COUT_ARTICLE_USD } from "@/server/content-gen/equipe/redacteur-en-chef";
 import { enqueuePublish } from "@/server/content-gen/publication/enfiler-publication";
 import { reporterPourCoupeCircuit } from "./lib-pause-coupe-circuit";
@@ -170,6 +196,13 @@ import { readContentGenConfig } from "@/server/actions/content-gen/_settings";
 // (readContentGenConfig avale l'erreur et rend {active:false}).
 import { readKillSwitchFailSafe } from "@/server/content-gen/config-store";
 import { observerJobPorte } from "@/server/content-gen/porte-qualite-io";
+import {
+  bornerReponseDirecte,
+  estArticleDeBlog,
+  garantirLiensInternes,
+  reponseDirecteTropLongue,
+} from "@/server/content-gen/porte-qualite/preparer-sortie";
+import { getCatalogue } from "@/server/content-gen/links/internal-link-catalog";
 // Fix 2026-08-15 (audit e2e, C2) — politique de retries partagée pour les files
 // créées à la volée (sans elle : attempts=1, un throw kill-switch tuait le job).
 import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options";
@@ -192,7 +225,8 @@ import {
   validateKeywordInTitle,
 } from "@/server/content-gen/keyword-selector";
 // B.6 P1.5 P0-4 — Assignment hero image depuis image-bank (read-only).
-import { selectHeroImage } from "@/server/content-gen/images/select-hero-image";
+import { selectHeroImage, type SelectedHero } from "@/server/content-gen/images/select-hero-image";
+import { altImagePourLocale } from "@/lib/image-alt-fr";
 import { altImageDescriptif } from "@/server/content-gen/chaine/branchement/alt-image-io";
 // B.7 P1.5 P0-6 — Outline SimHash dedup (couche A.3 post-IA).
 import { checkOutlineDedup } from "@/server/content-gen/quality/dedup-guard";
@@ -212,6 +246,22 @@ import {
   KEYWORD_LOCK_TTL_SEC,
 } from "@/server/content-gen/lib/keyword-lock";
 import { slugSujetDejaPris } from "@/server/content-gen/lib/sujet-deja-publie";
+import { articleRegenerable } from "@/server/content-gen/lib/article-regenerable";
+import {
+  conditionsHorsRefresh,
+  exclusionRefreshDe,
+  refreshArticleIdDe,
+  type ExclusionRefresh,
+} from "@/server/content-gen/lib/refresh";
+import {
+  chargerMotsClesDejaVises,
+  motCleSaisiDejaVise,
+} from "@/server/content-gen/lib/mot-cle-deja-vise";
+import {
+  MESSAGE_REFRESH_SANS_SUJET,
+  refreshSansSujet,
+} from "@/server/content-gen/lib/refresh-sans-sujet";
+import { MESSAGE_VIVIER_EPUISE, evaluerVivierEpuise } from "@/server/content-gen/lib/vivier-epuise";
 import { inscrirePlafondJob } from "@/server/content-gen/providers/plafond-job";
 import {
   JobAnnuleError,
@@ -300,11 +350,17 @@ const PLAGIARISM_THRESHOLD_RSS_DEFAULT = 0.1;
  *
  * Doctrine § 10.1 master prompt — anti-plagiat 3 couches.
  */
-async function loadPlagiarismCorpus(size = PLAGIARISM_CORPUS_SIZE): Promise<Map<string, string>> {
+async function loadPlagiarismCorpus(
+  size = PLAGIARISM_CORPUS_SIZE,
+  exclusionRefresh?: ExclusionRefresh | null,
+): Promise<Map<string, string>> {
+  const horsRefresh = conditionsHorsRefresh(exclusionRefresh);
   const rows = await prisma.article.findMany({
     where: {
       status: "published",
       indexationTier: { in: ["tier_1_indexable", "tier_2_noindex_follow"] },
+      // F130 — un refresh ne se compare pas à sa propre version en ligne.
+      ...(horsRefresh.length > 0 ? { NOT: horsRefresh } : {}),
     },
     orderBy: { publishedAt: "desc" },
     take: Math.max(1, Math.min(1000, size)),
@@ -487,6 +543,8 @@ export async function enregistrerEchecStalled(
       },
     });
     if (count === 0) return false;
+    // Un texte à corriger ne reste pas bloqué en `needs_edits` derrière un job `failed`.
+    await rendreFicheSansEchec(contentGenJobId);
     await logStepError(contentGenJobId, "error", motif, { error_name: "JobStalledError" });
     return true;
   } catch (e) {
@@ -509,21 +567,34 @@ async function processJob(job: Job<ContentGenJobPayload>, token?: string): Promi
   if (job.name === NOM_TACHE_RELECTURE) return processJobInterne(job, token);
   const { contentGenJobId } = job.data;
   const delaiMs = delaiJobMs();
+  // Jeton d'exécution de CETTE exécution : une exécution ancienne, dépassée après une relance,
+  // ne doit pas écraser la nouvelle. Inconnu (job pas encore lu) : aucune écriture.
+  const porteur: { jeton?: Date | null } = {};
   return executerAvecDelai(
     contentGenJobId,
     delaiMs,
-    () => processJobInterne(job, token),
+    () => processJobInterne(job, token, porteur),
     async () => {
+      if (porteur.jeton === undefined) return;
       const message = new DelaiJobDepasseError(delaiMs).message;
-      // Seuls les statuts « en cours de génération » sont basculés : un job déjà
-      // publié, approuvé, en publication ou annulé n'est jamais écrasé.
-      await prisma.contentGenJob.updateMany({
+      const cout = await coutAEnregistrerPourEchec(contentGenJobId, coutCumuleJobUsd);
+      // Seuls les statuts « en cours de génération » de CETTE exécution sont basculés : un job
+      // déjà publié, approuvé, en publication, annulé ou relancé n'est jamais écrasé.
+      const { count } = await prisma.contentGenJob.updateMany({
         where: {
           id: contentGenJobId,
+          startedAt: porteur.jeton,
           status: { in: [...STATUTS_JOB_EN_COURS] },
         },
-        data: { status: "failed", errorMessage: message, completedAt: new Date() },
+        data: {
+          status: "failed",
+          errorMessage: message,
+          completedAt: new Date(),
+          ...(cout !== undefined ? { costUsd: cout } : {}),
+        },
       });
+      if (count === 0) return;
+      await rendreFicheSansEchec(contentGenJobId);
       await logStepError(contentGenJobId, "error", message, { error_name: "DelaiJobDepasseError" });
     },
   );
@@ -544,7 +615,32 @@ async function balayerFichesManquantes(): Promise<void> {
   }
 }
 
-async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string): Promise<void> {
+/**
+ * Job annulé pendant l'exécution : le coût déjà payé (registre) est inscrit sur la ligne, seulement
+ * si elle est encore `cancelled` ET porte le jeton de CETTE exécution. Au mieux, ne lève jamais.
+ */
+export async function inscrireCoutJobAnnule(
+  contentGenJobId: string,
+  jeton: Date | null,
+): Promise<void> {
+  const cout = await coutAEnregistrerPourEchec(contentGenJobId, coutCumuleJobUsd).catch(
+    () => undefined,
+  );
+  if (cout === undefined) return;
+  await prisma.contentGenJob
+    .updateMany({
+      where: { id: contentGenJobId, startedAt: jeton, status: "cancelled" },
+      data: { costUsd: cout },
+    })
+    .catch(() => undefined);
+}
+
+async function processJobInterne(
+  job: Job<ContentGenJobPayload>,
+  token?: string,
+  /** Jeton d'exécution rendu à l'enveloppe de délai (rempli à la lecture, puis à la prise). */
+  porteur?: { jeton?: Date | null },
+): Promise<void> {
   const { contentGenJobId, contentType, inputPayload } = job.data;
   // Intent EFFECTIF du job — réassignable. Le garde-fou (plus bas, après la
   // sélection du mot-clé) peut le remplacer par l'intent NATIF du mot-clé si la
@@ -589,6 +685,7 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
     // sans backoff inutile.
     throw new UnrecoverableError(`ContentGenJob ${contentGenJobId} not found`);
   }
+  if (porteur) porteur.jeton = dbJob.startedAt;
   // Brouillon d'essai : jamais régénéré ni publié par le worker (même si un rejeu l'a enfilé).
   if (
     estJobEssaiClaude({ idempotencyKey: dbJob.idempotencyKey, inputPayload: dbJob.inputPayload })
@@ -624,6 +721,31 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
     );
     return;
   }
+  // F130 — Refresh : l'article ne doit pas être écrit à la main, ni déjà en cours de régénération.
+  // Placé APRÈS la sortie des jobs déjà sortis de la génération (un job published/needs_review ne
+  // repasse jamais en failed), et AVANT la KB, la réservation de plafond et tout appel payant. Le job passe `failed`
+  // (sinon il resterait `queued` et bloquerait l'article), puis erreur non rejouée par BullMQ.
+  const idArticleARefaire =
+    refreshArticleIdDe(inputPayload) ?? refreshArticleIdDe(dbJob.inputPayload);
+  if (idArticleARefaire) {
+    const verdict = await articleRegenerable(idArticleARefaire, {
+      id: dbJob.id,
+      createdAt: dbJob.createdAt,
+    });
+    if (!verdict.ok) {
+      // `startedAt` : si le job a été relancé entre-temps, ce refus ne l'écrase pas. La fiche est
+      // rendue à la file « À valider », sinon elle resterait bloquée en `needs_edits`.
+      const ecrit = await prisma.contentGenJob.updateMany({
+        where: { id: contentGenJobId, startedAt: dbJob.startedAt, status: { not: "cancelled" } },
+        data: { status: "failed", errorMessage: verdict.message, completedAt: new Date() },
+      });
+      if (ecrit.count === 0) return;
+      await rendreFicheSansEchec(contentGenJobId);
+      throw new UnrecoverableError(
+        `ContentGenJob ${contentGenJobId} : régénération refusée (${verdict.motif}) : ${verdict.message}`,
+      );
+    }
+  }
   // Sprint A-suite P6 — Item 3. Log correlationId pour traçabilité end-to-end.
   if (dbJob.correlationId) {
     console.log("[gen] correlationId=", dbJob.correlationId, "jobId=", contentGenJobId);
@@ -646,6 +768,7 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
       });
       // Annulé ou relancé entre-temps : on s'arrête sans alerte.
       if (ecrit.count === 0) return;
+      await rendreFicheSansEchec(contentGenJobId);
       // P1-17 fix audit opérationnel : alerte Telegram KB pas prête.
       // Champs minChunks/canonicalRatio approximatifs (audit/log précis dans
       // generationLog). Throttle implicite côté Telegram (rate-limit BullMQ).
@@ -683,13 +806,16 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
         issue: "plafond_jour",
         motif: verdictJour.motif,
       });
-      return reporterBorne(job, {
+      // Lève quand il reporte ; s'il revient, le job est arrêté : son coût déjà payé est inscrit.
+      await reporterBorne(job, {
         contentGenJobId,
         contentType,
         campaignId: dbJob.campaignId,
         motif: "plafond_jour",
         jeton: dbJob.startedAt,
       });
+      await inscrireCoutJobAnnule(contentGenJobId, dbJob.startedAt);
+      return;
     }
   }
 
@@ -703,6 +829,7 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
   // R3 — ce que le catch doit pouvoir sauver quand un plafond Claude tombe en cours d'article.
   let sortieEcrite: GeneratorOutput | undefined;
   let contexteBrouillon: ContexteGeneration | undefined;
+  let photoBrouillon: PhotoEntete | null = null;
   let relacherVerrouMotCle: (() => Promise<void>) | undefined;
   // Mot-clé verrouillé avant que `relacherVerrouMotCle` soit assigné : le catch doit pouvoir le rendre.
   let motCleVerrouille: string | undefined;
@@ -716,11 +843,26 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
   // qualité, une seule fois (`depenseRepriseComptee`).
   let depenseRepriseComptee = false;
   let compterDepenseRepriseAnnulation: (() => Promise<void>) | undefined;
+  // Arrêt d'une régénération (annulée ou échouée) : la dépense de CETTE exécution compte pour le
+  // plafond mensuel de la boucle qualité, une seule fois (`depenseRepriseComptee`).
+  const compterDepenseArret = async (): Promise<void> => {
+    await compterDepenseRepriseAnnulation?.().catch(() => undefined);
+    // Régénération hors équipe (ou arrêtée avant la construction de l'équipe) : la dépense de CETTE
+    // exécution (registre − registre au début), une seule fois, jamais le cumul du job.
+    if (!depenseRepriseComptee && debutRegistreReprise !== undefined) {
+      depenseRepriseComptee = true;
+      const apres = await coutCumuleJobUsd(contentGenJobId).catch(() => undefined);
+      if (apres !== undefined) {
+        await addQualityLoopSpend(Math.max(0, apres - debutRegistreReprise), contentGenJobId);
+      }
+    }
+  };
   try {
     // 3. Status → running + dedup pre-IA
     const debut = new Date();
     await ecrireSiProprietaire(contentGenJobId, jeton, { status: "running", startedAt: debut });
     jeton = debut;
+    if (porteur) porteur.jeton = debut;
     // Garde par job, inscrite dès la prise : l'annulation est vérifiée avant chaque appel du
     // routeur ; le plafond de l'équipe (s'il existe) est composé plus bas.
     cleanupPlafondJob = inscrirePlafondJob(contentGenJobId, () =>
@@ -729,7 +871,16 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
 
     // 2026-09-02 — `rssTitle` compris : les news RSS échappaient au contrôle.
     const title = titleOfPayload(inputPayload);
-    if (title) {
+    // F130 — Un refresh recopie le titre du job source : le comparer aux contenus publiés le
+    // ferait « doublonner » avec l'article qu'il remplace et annulerait la régénération.
+    if (title && refreshArticleIdDe(inputPayload)) {
+      await logStep(
+        contentGenJobId,
+        "dedup_check",
+        "Dedup ignoré : régénération en place (refreshArticleId)",
+      );
+    }
+    if (title && !refreshArticleIdDe(inputPayload)) {
       const dedup = await checkDedup({
         title,
         excludeJobId: contentGenJobId,
@@ -758,6 +909,8 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
           errorMessage: `Dedup pre-IA: ${dedup.reason ?? "unknown"}`,
           completedAt: new Date(),
         });
+        // Un texte à corriger ne reste pas bloqué en `needs_edits` derrière un job annulé.
+        await rendreFicheSansEchec(contentGenJobId);
         return;
       }
       await logStep(contentGenJobId, "dedup_check", "Dedup passed");
@@ -790,6 +943,41 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
             errorMessage: motif,
             completedAt: new Date(),
           });
+          // Un texte à corriger ne reste pas bloqué en `needs_edits` derrière un job annulé.
+          await rendreFicheSansEchec(contentGenJobId);
+          return;
+        }
+      }
+
+      // F143 — Actualité RSS : seconde garde de SUJET avant la rédaction payante. Une autre source
+      // peut avoir repris la même annonce entre la veille et ce traitement. On ne compare qu'aux jobs
+      // créés AVANT celui-ci (tous statuts) ; une réécriture qualité garde son sujet.
+      if (
+        contentType === "blog_from_rss" &&
+        typeof (dbJob.outputJsonRaw as Record<string, unknown> | null)?.["judgeIssues"] !== "string"
+      ) {
+        const jumeau = await chercherDoublonActualite(
+          inputPayload,
+          { id: contentGenJobId, creeLe: dbJob.createdAt },
+          { plafondVecteurs: 5 },
+        );
+        if (jumeau) {
+          const motif = motifDoublonActualite(jumeau);
+          await logStep(contentGenJobId, "dedup_check", motif, {
+            regle: jumeau.regle,
+            score: jumeau.score,
+            avecJobId: jumeau.avec.id,
+            degrade: jumeau.degrade,
+          });
+          leverSiDelaiDepasse(contentGenJobId);
+          await leverSiAnnule(contentGenJobId, jeton);
+          // Aucun coût à inscrire : rien n'a été dépensé, donc le quota d'actualités n'est pas consommé.
+          await ecrireSiProprietaire(contentGenJobId, jeton, {
+            status: "cancelled",
+            errorMessage: motif,
+            completedAt: new Date(),
+          });
+          await rendreFicheSansEchec(contentGenJobId);
           return;
         }
       }
@@ -814,63 +1002,101 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
       reprendreBrouillon(prevOutput, improvementFeedback) !== null
         ? contexteDuBrouillon(prevOutput)
         : null;
-    let resolvedKeyword: string | undefined =
-      contexteRepris?.resolvedKeyword ??
-      (typeof inputPayload["primaryKeyword"] === "string"
-        ? inputPayload["primaryKeyword"]
-        : undefined);
-    if (contexteRepris?.targetSearchIntent) {
-      targetSearchIntent = contexteRepris.targetSearchIntent as SearchIntent;
-    }
-    if (!contexteRepris && !resolvedKeyword && contentType !== "blog_from_rss") {
-      // P1 2026-06-13 — Fix bug : le vertical était lu sur un champ INEXISTANT
-      // (`dbJob.campaignSector` via cast) → toujours "transversal", donc les
-      // pools par vertical (audits/formations/…) n'étaient jamais ciblés. On le
-      // dérive désormais du `serviceSector` de la campagne (CoverageCampaign).
-      let campaignSector = "transversal";
-      // Multi-axes (2026-06-21) — l'activité peut être échantillonnée PAR JOB
-      // (axe 2) et portée par inputPayload.vertical. On la préfère au singleton
-      // serviceSector de la campagne (qui reste le fallback rétro-compat).
-      if (typeof inputPayload["vertical"] === "string") {
-        campaignSector = inputPayload["vertical"];
-      } else if (dbJob.campaignId) {
-        const campaign = await prisma.coverageCampaign.findUnique({
-          where: { id: dbJob.campaignId },
-          select: { serviceSector: true },
+    // F129 — Réécriture (« Demander des modifications », boucle qualité) : le texte est neuf mais le
+    // SUJET reste celui de l'article. `reprendreBrouillon` rend null ici, donc sans ceci un job de
+    // campagne (sans `primaryKeyword`) tirerait un nouveau mot-clé. On reprend le mot-clé du job,
+    // l'intention du contexte rangé, et à défaut le titre ; le sélecteur n'est jamais appelé.
+    const reecriture = improvementFeedback !== undefined;
+    // Le « vertical » et l'erreur de base du sélecteur sont remplis PAR le port `selectionner`,
+    // lu ensuite pour le journal et la sonde du vivier.
+    let campaignSector = "transversal";
+    // F117b — erreur de base avalée par le sélecteur, gardée pour la sonde ci-dessous.
+    let erreurBaseSelecteur: unknown;
+    let erreurBaseSignalee = false;
+    // F129 — sujet résolu dans un module sans file ni base (`resoudreSujet`) : réécriture, reprise et
+    // refresh ne tirent jamais de mot-clé ; seul un job sans sujet à sa première génération sélectionne.
+    const sujet = await resoudreSujet({
+      contentType,
+      inputPayload,
+      prevOutput,
+      reecriture,
+      contexteRepris,
+      estRefreshSansSujet: (motCle) => refreshSansSujet(contentType, inputPayload, motCle),
+      selectionner: async () => {
+        // P1 2026-06-13 — Fix bug : le vertical était lu sur un champ INEXISTANT
+        // (`dbJob.campaignSector` via cast) → toujours "transversal", donc les
+        // pools par vertical (audits/formations/…) n'étaient jamais ciblés. On le
+        // dérive désormais du `serviceSector` de la campagne (CoverageCampaign).
+        // Multi-axes (2026-06-21) — l'activité peut être échantillonnée PAR JOB
+        // (axe 2) et portée par inputPayload.vertical. On la préfère au singleton
+        // serviceSector de la campagne (qui reste le fallback rétro-compat).
+        if (typeof inputPayload["vertical"] === "string") {
+          campaignSector = inputPayload["vertical"];
+        } else if (dbJob.campaignId) {
+          const campaign = await prisma.coverageCampaign.findUnique({
+            where: { id: dbJob.campaignId },
+            select: { serviceSector: true },
+          });
+          if (campaign?.serviceSector) campaignSector = campaign.serviceSector;
+        }
+        // P1-3 (audit content-gen 2026-06-15) — Mode géo du keyword-selector.
+        // Si le job est ancré sur une ville (campagne ville-anchored,
+        // `anchorVilleSlug`), on fournit un CityRef au selector → il génère un
+        // keyword GÉO ("<vertical> IA <ville/région>") via keyword-templates au
+        // lieu d'un keyword transversal. Avant, `anchorVilleSlug` n'était JAMAIS
+        // passé à selectKeyword → le mode géo (pourtant implémenté) restait inerte.
+        const anchorVille = dbJob.anchorVilleSlug ? getVilleCore(dbJob.anchorVilleSlug) : undefined;
+        const cityRef = anchorVille
+          ? {
+              name: anchorVille.nameFr,
+              regionName:
+                getRegionByDepartement(anchorVille.departement)?.nameFr ?? anchorVille.region,
+              departmentName: anchorVille.departementLabel ?? anchorVille.departement,
+              inseeCode: anchorVille.inseeCode,
+            }
+          : undefined;
+        // P1-8 — Passer campaignId pour log structuré keyword_select_exhausted
+        // et préparer l'isolation future des pools par campagne.
+        // Note: spread conditionnel requis (exactOptionalPropertyTypes: true).
+        // 2026-08-15 — `rotationSeed` : graine stable pour la rotation des
+        // gabarits géo de REPLI. Le `slotIndex` du job est croissant et
+        // reproductible, là où le compteur en mémoire du worker repartait de zéro
+        // à chaque redémarrage (chaque ville reprenait alors au même gabarit).
+        const slotSeed = inputPayload["slotIndex"];
+        return selectKeywordRich({
+          surErreurBase: (e) => {
+            erreurBaseSignalee = true;
+            erreurBaseSelecteur = e;
+          },
+          vertical: campaignSector,
+          contentType,
+          jobId: dbJob.id,
+          ...(cityRef ? { city: cityRef } : {}),
+          ...(dbJob.campaignId ? { campaignId: dbJob.campaignId } : {}),
+          ...(typeof slotSeed === "number" ? { rotationSeed: slotSeed } : {}),
         });
-        if (campaign?.serviceSector) campaignSector = campaign.serviceSector;
-      }
-      // P1-3 (audit content-gen 2026-06-15) — Mode géo du keyword-selector.
-      // Si le job est ancré sur une ville (campagne ville-anchored,
-      // `anchorVilleSlug`), on fournit un CityRef au selector → il génère un
-      // keyword GÉO ("<vertical> IA <ville/région>") via keyword-templates au
-      // lieu d'un keyword transversal. Avant, `anchorVilleSlug` n'était JAMAIS
-      // passé à selectKeyword → le mode géo (pourtant implémenté) restait inerte.
-      const anchorVille = dbJob.anchorVilleSlug ? getVilleCore(dbJob.anchorVilleSlug) : undefined;
-      const cityRef = anchorVille
-        ? {
-            name: anchorVille.nameFr,
-            regionName:
-              getRegionByDepartement(anchorVille.departement)?.nameFr ?? anchorVille.region,
-            departmentName: anchorVille.departementLabel ?? anchorVille.departement,
-            inseeCode: anchorVille.inseeCode,
-          }
-        : undefined;
-      // P1-8 — Passer campaignId pour log structuré keyword_select_exhausted
-      // et préparer l'isolation future des pools par campagne.
-      // Note: spread conditionnel requis (exactOptionalPropertyTypes: true).
-      // 2026-08-15 — `rotationSeed` : graine stable pour la rotation des
-      // gabarits géo de REPLI. Le `slotIndex` du job est croissant et
-      // reproductible, là où le compteur en mémoire du worker repartait de zéro
-      // à chaque redémarrage (chaque ville reprenait alors au même gabarit).
-      const slotSeed = inputPayload["slotIndex"];
-      const selected = await selectKeywordRich({
-        vertical: campaignSector,
-        contentType,
-        ...(cityRef ? { city: cityRef } : {}),
-        ...(dbJob.campaignId ? { campaignId: dbJob.campaignId } : {}),
-        ...(typeof slotSeed === "number" ? { rotationSeed: slotSeed } : {}),
+      },
+    });
+    let resolvedKeyword: string | undefined = sujet.resolvedKeyword;
+    if (sujet.intentRepris) {
+      targetSearchIntent = sujet.intentRepris as SearchIntent;
+    }
+    if (sujet.refreshSansSujet) {
+      // Défense : un refresh d'article sans mot-clé ne tire JAMAIS un nouveau sujet. Échec net,
+      // avant le sélecteur et tout appel IA ; `return` (pas de throw) = aucune relance BullMQ.
+      await logStep(contentGenJobId, "keyword_select", MESSAGE_REFRESH_SANS_SUJET, {
+        reason: "refresh_sans_sujet",
       });
+      await ecrireSiProprietaire(contentGenJobId, jeton, {
+        status: "failed",
+        errorMessage: MESSAGE_REFRESH_SANS_SUJET,
+        completedAt: new Date(),
+      });
+      await rendreFicheSansEchec(contentGenJobId);
+      return;
+    }
+    if (sujet.selectionne) {
+      const selected = sujet.selected;
       if (selected) {
         resolvedKeyword = selected.term;
         // Garde-fou intent (2026-06-25) : si la campagne n'a PAS forcé d'intent
@@ -894,6 +1120,40 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
           ...(selected.searchIntent ? { keywordIntent: selected.searchIntent } : {}),
           ...(intentOverridden ? { intentOverriddenTo: effectiveIntent } : {}),
         });
+      }
+      // F117 — vivier épuisé : plus aucun mot-clé et aucun sujet fourni. On arrête AVANT
+      // l'appel IA (le générateur inventerait son mot-clé, sujet peut-être déjà traité).
+      // Une panne de base ne passe pas pour un vivier vide : la sonde lève, reprise BullMQ.
+      const verdictVivier = await evaluerVivierEpuise({
+        contentType,
+        inputPayload,
+        motCleSelectionne: selected?.term ?? null,
+        regenerationQualite: improvementFeedback !== undefined,
+        sondeBase: async () => {
+          // F117b : la base a échoué pendant la sélection → on relance cette erreur
+          // (reprise BullMQ) même si la sonde, elle, répondrait maintenant.
+          if (erreurBaseSignalee) throw erreurBaseSelecteur;
+          return prisma.$queryRaw`SELECT 1`;
+        },
+      });
+      if (verdictVivier === "arreter") {
+        await logStep(
+          contentGenJobId,
+          "keyword_select",
+          "Plus de mot-clé disponible : arrêt avant génération, aucune dépense",
+          { vertical: campaignSector, exhausted: true },
+        );
+        if (motCleVerrouille) {
+          await releaseKeywordLock(motCleVerrouille, contentGenJobId).catch(() => undefined);
+        }
+        await ecrireSiProprietaire(contentGenJobId, jeton, {
+          status: "cancelled",
+          errorMessage: MESSAGE_VIVIER_EPUISE,
+          completedAt: new Date(),
+        });
+        // Un texte à corriger ne reste pas bloqué en `needs_edits` derrière un job annulé.
+        await rendreFicheSansEchec(contentGenJobId);
+        return;
       }
     }
 
@@ -939,6 +1199,8 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
           errorMessage: `Keyword lock held by another worker (concurrent campaign): ${resolvedKeyword}`,
           completedAt: new Date(),
         });
+        // Un texte à corriger ne reste pas bloqué en `needs_edits` derrière un job annulé.
+        await rendreFicheSansEchec(contentGenJobId);
         return;
       }
       motCleVerrouille = resolvedKeyword;
@@ -980,6 +1242,40 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
           errorMessage: `Sujet déjà couvert (slug déjà publié) : ${slugPris}`,
           completedAt: new Date(),
         });
+        // Un texte à corriger ne reste pas bloqué en `needs_edits` derrière un job annulé.
+        await rendreFicheSansEchec(contentGenJobId);
+        return;
+      }
+    }
+
+    // Mot-clé saisi à la main déjà visé par un autre contenu : arrêt AVANT l'appel IA, sans
+    // dépense. Comparaison exacte (jamais les titres). Lecture en échec : on laisse passer.
+    if (resolvedKeyword && typeof inputPayload["primaryKeyword"] === "string") {
+      let motCleVise: string | null = null;
+      try {
+        motCleVise = motCleSaisiDejaVise({
+          contentType,
+          inputPayload,
+          reprise: contexteRepris !== null || improvementFeedback !== undefined,
+          vises: await chargerMotsClesDejaVises(contentGenJobId, dbJob.createdAt),
+        });
+      } catch {
+        motCleVise = null;
+      }
+      if (motCleVise) {
+        await logStep(
+          contentGenJobId,
+          "dedup_check",
+          `Sujet déjà couvert : le mot-clé « ${motCleVise} » est déjà visé par un autre contenu — arrêt avant génération`,
+          { keyword: motCleVise, duplicate: true },
+        );
+        await releaseKeywordLock(resolvedKeyword, contentGenJobId).catch(() => undefined);
+        await ecrireSiProprietaire(contentGenJobId, jeton, {
+          status: "cancelled",
+          errorMessage: `Sujet déjà couvert : le mot-clé « ${motCleVise} » est déjà visé par un autre contenu — arrêt avant génération`,
+          completedAt: new Date(),
+        });
+        await rendreFicheSansEchec(contentGenJobId);
         return;
       }
     }
@@ -1020,7 +1316,11 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
     // `isActive`), pour que « Tester » teste bien le template affiché. Sinon
     // (campagnes, quick actions) → résolution par contentType+isActive (inchangé).
     const targetTemplateId =
-      explicitTemplateId ?? contexteRepris?.templateId ?? dbJob.templateId ?? undefined;
+      explicitTemplateId ??
+      contexteRepris?.templateId ??
+      sujet.templateId ??
+      dbJob.templateId ??
+      undefined;
     const templateOverride = targetTemplateId
       ? await resolveTemplateById(targetTemplateId, contentType)
       : await resolveTemplateOverride(contentType);
@@ -1162,7 +1462,11 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
     // Fin sans écriture (annulé ou relancé pendant la chaîne). Annulé : le verrou du mot-clé est
     // libéré. Relancé : sa clé est le `jobId`, il appartient à la nouvelle exécution, on n'y touche pas.
     const sortirSansEcriture = async (): Promise<void> => {
-      if ((await etatExecution(contentGenJobId, jeton)) === "annule") await libererVerrouMotCle();
+      if ((await etatExecution(contentGenJobId, jeton)) === "annule") {
+        await libererVerrouMotCle();
+        // L'argent déjà payé reste visible sur le job annulé (comme à l'annulation en cours de route).
+        await inscrireCoutJobAnnule(contentGenJobId, jeton);
+      }
     };
     // Reprise de la boucle qualité : brief et angle du gardien déjà arbitrés, relus dans le journal.
     const equipePrecedente = prevOutput?.["equipe"] as
@@ -1173,9 +1477,13 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
         : undefined;
     // `outputJsonRaw` d'un arrêt : en reprise, l'article est gardé et le journal conserve le brief
     // et l'angle (sinon la reprise suivante les perdrait).
+    // Un texte déjà écrit (`bodyHtml`) n'est JAMAIS écrasé par `{ equipe }` seul, reprise ou non :
+    // l'article et ses `versionsPrecedentes` restent (demande humaine arrêtée en route).
+    const prevPorteUnTexte =
+      typeof prevOutput?.["bodyHtml"] === "string" && prevOutput["bodyHtml"].trim() !== "";
     const sortieArret = (journal: JournalEquipe) =>
       ({
-        ...(reprise ? (prevOutput ?? {}) : {}),
+        ...(reprise || prevPorteUnTexte ? (prevOutput ?? {}) : {}),
         equipe: {
           ...journal,
           ...(reprise && equipePrecedente?.brief ? { brief: equipePrecedente.brief } : {}),
@@ -1296,12 +1604,78 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
     }
 
     const startedAt = Date.now();
-    const genererArticle = async (feedbackRenvoi?: string) => {
+    // F135 — colonnes du job qui décrivent le texte d'avant : elles suivent sa version.
+    const nombreOuNull = (v: unknown): number | null =>
+      v === null || v === undefined || !Number.isFinite(Number(v)) ? null : Number(v);
+    const colonnesVersion = {
+      qualityScore: nombreOuNull(dbJob.qualityScore),
+      seoScore: nombreOuNull(dbJob.seoScore),
+      readabilityScore: nombreOuNull(dbJob.readabilityScore),
+      plagiarismScore: nombreOuNull(dbJob.plagiarismScore),
+      doctrineCheckPassed: dbJob.doctrineCheckPassed ?? null,
+      factCheckScore: nombreOuNull(dbJob.factCheckScore),
+      editorialScore: nombreOuNull(dbJob.editorialScore),
+    };
+    const demandeHumaine = consigneEstDemandeHumaine(improvementFeedback);
+    // Le texte d'avant est porté par l'objet `output` AVANT tout ce qui peut sauver un brouillon
+    // (plafond Claude en aval) : sinon `sauvegarderBrouillon` l'écraserait sans copie.
+    const avecVersions = (sortie: GeneratorOutput): GeneratorOutput => {
+      const versions = versionsPourSortie(prevOutput, colonnesVersion, {
+        ajouter: demandeHumaine,
+        maintenant: new Date(),
+      });
+      const retirees =
+        sortie.sourcesRetirees === undefined && Array.isArray(prevOutput?.["sourcesRetirees"])
+          ? (prevOutput["sourcesRetirees"] as unknown[]).filter(
+              (u): u is string => typeof u === "string",
+            )
+          : [];
+      return {
+        ...sortie,
+        ...(versions.length > 0 ? { versionsPrecedentes: versions } : {}),
+        ...(retirees.length > 0 ? { sourcesRetirees: retirees } : {}),
+      };
+    };
+    const genererArticle = async (feedbackRenvoi?: string): Promise<GeneratorOutput> => {
       await leverSiAnnule(contentGenJobId, jeton);
+      // Demande humaine sur un type corrigeable : correction ciblée, tous les contrôles en aval
+      // rejouent sur le texte corrigé. Tout autre cas : `generator.generate`, arguments inchangés.
+      if (
+        demandeHumaine &&
+        feedbackRenvoi === undefined &&
+        prevOutput !== null &&
+        improvementFeedback !== undefined &&
+        sortieCorrigeable(contentType, prevOutput)
+      ) {
+        return avecVersions(
+          await corrigerArticle(
+            {
+              jobId: contentGenJobId,
+              contentType,
+              consigne: improvementFeedback,
+              prev: prevOutput,
+              ...(resolvedKeyword ? { primaryKeyword: resolvedKeyword } : {}),
+              targetSearchIntent,
+            },
+            {
+              generer: (requete) =>
+                generateAvecRelance(routerGenerate, requete, {
+                  coutDejaEngageUsd: 0,
+                }),
+              checkDoctrine: (texte) => checkDoctrine(texte),
+            },
+          ),
+        );
+      }
+      return avecVersions(await generateArticleInitial(feedbackRenvoi));
+    };
+    const modeleTitre = modeleDuPayload(inputPayload);
+    const generateArticleInitial = async (feedbackRenvoi?: string) => {
       return generator.generate({
         jobId: contentGenJobId,
         contentType,
         targetSearchIntent,
+        ...(modeleTitre ? { modeleTitre } : {}),
         ...(dossierPreuves ? { dossierPreuves } : {}),
         ...(templateOverride ? { templateOverride } : {}),
         ...(dbJob.anchorVilleSlug ? { anchorVilleSlug: dbJob.anchorVilleSlug } : {}),
@@ -1329,6 +1703,15 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
           ? { targetAudienceOrganisation: dbJob.targetAudienceOrganisation }
           : {}),
         ...(resolvedKeyword ? { primaryKeyword: resolvedKeyword } : {}),
+        // F132 — réécriture seulement : le plan garde le titre et le metaTitle actuels.
+        ...(reecriture && typeof prevOutput?.["title"] === "string" && prevOutput["title"].trim()
+          ? { ancienTitre: prevOutput["title"].trim() }
+          : {}),
+        ...(reecriture &&
+        typeof prevOutput?.["metaTitle"] === "string" &&
+        prevOutput["metaTitle"].trim()
+          ? { ancienMetaTitle: prevOutput["metaTitle"].trim() }
+          : {}),
         ...(improvementFeedback || feedbackRenvoi || angleGardien
           ? {
               improvementFeedback: [
@@ -1420,6 +1803,7 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
           completedAt: new Date(),
           outputJsonRaw: sortieArret(journal),
         });
+        await inscrireCoutJobAnnule(contentGenJobId, jeton);
         await compterDepenseReprise();
         if (reprise) {
           if (!(await rendreFicheALaRelecture(contentGenJobId).catch(() => false))) {
@@ -1472,6 +1856,7 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
             errorMessage: err.message.slice(0, 1000),
             completedAt: new Date(),
           });
+          await inscrireCoutJobAnnule(contentGenJobId, jeton);
           if (reprise) {
             if (!(await rendreFicheALaRelecture(contentGenJobId).catch(() => false))) {
               await creerFicheRelecture(
@@ -1499,6 +1884,8 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
     leverSiDelaiDepasse(contentGenJobId);
     await leverSiAnnule(contentGenJobId, jeton);
     sortieEcrite = output;
+    // Photo déjà posée (réécriture ou reprise) : gardée pour un brouillon sauvé avant sa résolution.
+    if (reecriture || contexteRepris !== null) photoBrouillon = photoDeLaSortie(prevOutput);
     contexteBrouillon = {
       ...(resolvedKeyword ? { resolvedKeyword } : {}),
       targetSearchIntent,
@@ -1508,11 +1895,17 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
     // Constat 2 — sortie payée sauvegardée (après le contrôle du délai, par `updateMany` limité
     // aux statuts « en cours » : un job clos entre-temps n'est jamais écrasé).
     if (brouillonASauvegarder) {
-      await sauvegarderBrouillon(prisma, contentGenJobId, output, {
-        ...(resolvedKeyword ? { resolvedKeyword } : {}),
-        targetSearchIntent,
-        ...(templateOverride ? { templateId: templateOverride.templateId } : {}),
-      });
+      await sauvegarderBrouillon(
+        prisma,
+        contentGenJobId,
+        output,
+        {
+          ...(resolvedKeyword ? { resolvedKeyword } : {}),
+          targetSearchIntent,
+          ...(templateOverride ? { templateId: templateOverride.templateId } : {}),
+        },
+        jeton,
+      );
     }
 
     // B.5 — Validation keyword dans le titre (warning si absent, pas de blocage).
@@ -1556,28 +1949,62 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
       resolvedKeyword ??
       (contentType === "blog_from_rss" ? (rssItemTitle ?? output.title ?? undefined) : undefined);
     await leverSiAnnule(contentGenJobId, jeton);
-    const hero =
-      heroFromRss || !heroKeyword
-        ? null
-        : await selectHeroImage({
-            jobId: contentGenJobId,
-            contentType,
-            ...(campaignSectorForHero ? { vertical: campaignSectorForHero } : {}),
-            primaryKeyword: heroKeyword,
-            ...(dbJob.anchorVilleSlug ? { anchorVilleSlug: dbJob.anchorVilleSlug } : {}),
-            ...(dbJob.anchorRegionSlug ? { anchorRegionSlug: dbJob.anchorRegionSlug } : {}),
-          });
-    // Lot 10D : alt descriptif en français (éteint par défaut ; repli sur l'alt du fournisseur).
-    const heroAlt = hero
-      ? await altImageDescriptif({
-          altActuel: hero.alt,
-          ...(output.title ? { titre: output.title } : {}),
+    // F129 — photo d'en-tête COMPLÈTE déjà posée (sortie précédente d'une réécriture, ou article ciblé
+    // d'une régénération) : reprise telle quelle, sans recherche, réservation ni téléchargement.
+    // Photo : `resoudrePhoto` (module sans file ni base) reprend la photo de la sortie précédente
+    // (réécriture ou reprise de brouillon) ou celle de l'article ciblé ; la recherche n'a lieu
+    // qu'en première génération.
+    const { reprise: photoReprise, hero } = await resoudrePhoto<SelectedHero>({
+      heroFromRss,
+      reecriture,
+      reprise: contexteRepris !== null,
+      prevOutput,
+      refreshArticleId: inputPayload["refreshArticleId"],
+      heroKeyword,
+      titre: output.title || resolvedKeyword || "",
+      lireArticle: (id) =>
+        prisma.article.findUnique({
+          where: { id },
+          select: {
+            featuredImage: true,
+            featuredImageAltFr: true,
+            featuredImagePhotographerName: true,
+            featuredImagePhotographerUrl: true,
+          },
+        }),
+      chercher: () =>
+        selectHeroImage({
           jobId: contentGenJobId,
           contentType,
-        })
-      : null;
+          ...(campaignSectorForHero ? { vertical: campaignSectorForHero } : {}),
+          primaryKeyword: heroKeyword ?? "",
+          ...(dbJob.anchorVilleSlug ? { anchorVilleSlug: dbJob.anchorVilleSlug } : {}),
+          ...(dbJob.anchorRegionSlug ? { anchorRegionSlug: dbJob.anchorRegionSlug } : {}),
+        }),
+    });
+    // Photo reprise ou tout juste trouvée (déjà réservée) : rangée dans le brouillon qu'un plafond
+    // Claude sauverait plus loin, sinon la reprise la refuserait comme « déjà utilisée ».
+    photoBrouillon = hero;
+    // Lot 10D : alt descriptif en français (éteint par défaut ; repli sur l'alt du fournisseur).
+    // F122 : actif PAR DÉFAUT quand l'alt du fournisseur est en anglais ; repli français sinon.
+    const heroAlt = photoReprise
+      ? photoReprise.alt
+      : hero
+        ? altImagePourLocale(
+            await altImageDescriptif({
+              altActuel: hero.alt,
+              ...(output.title ? { titre: output.title } : {}),
+              jobId: contentGenJobId,
+              contentType,
+            }),
+            output.title || hero.alt,
+            "fr",
+          )
+        : null;
+    if (hero && heroAlt) photoBrouillon = { ...hero, alt: heroAlt };
     if (hero) {
       await logStep(contentGenJobId, "hero_image_assigned", `Hero image (${hero.source})`, {
+        ...(photoReprise ? { reprise: true } : {}),
         source: hero.source,
         asset_id: hero.assetId,
         photographer: hero.photographerName,
@@ -1586,7 +2013,7 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
       await logStep(
         contentGenJobId,
         "hero_image_pending",
-        "Pas de photo (charte v3.4) — Article.featuredImage reste vide, la page affiche l'illustration de sa rubrique",
+        "Pas de photo (aucune photo pertinente, ou photos coupées) — Article.featuredImage reste vide, la page affiche l'illustration de sa rubrique",
         { vertical: campaignSectorForHero ?? null },
       );
     }
@@ -1612,9 +2039,28 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
       // ré-génère UNIQUEMENT le directAnswer sous plancher via un appel LLM court.
       // Fail-open & non-régressif (cf. ensure-direct-answer.ts) : aucune altération
       // si déjà conforme, jamais plus court que l'original.
+      // Trop longue pour la porte qualité : on retire d'abord la dernière phrase ; si cela ne suffit
+      // pas, on la fait réécrire (le texte d'origine est gardé si la réécriture n'est pas conforme).
+      // Texte corrigé à la demande d'un relecteur : jamais de réécriture, la coupe est journalisée.
+      const corrigeParHumain = output.correctionHumaine !== undefined;
+      if (estArticleDeBlog(contentType) && output.directAnswer) {
+        const bornee = bornerReponseDirecte(output.directAnswer);
+        if (bornee !== output.directAnswer) {
+          output = { ...output, directAnswer: bornee };
+          await logStep(
+            contentGenJobId,
+            "direct_answer_repair",
+            "Réponse directe ramenée à 60 mots au plus (dernières phrases retirées)",
+          );
+        }
+      }
+      const aRaccourcir =
+        estArticleDeBlog(contentType) &&
+        !corrigeParHumain &&
+        reponseDirecteTropLongue(output.directAnswer ?? "");
       try {
         const daRepair = await ensureDirectAnswer({
-          current: output.directAnswer,
+          current: aRaccourcir ? "" : output.directAnswer,
           title: output.title || resolvedKeyword || rssItemTitle || "",
           bodyText: output.bodyText,
           generate: async (req) => {
@@ -1631,7 +2077,9 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
             return { output: r.output, costUsd: r.costUsd };
           },
         });
-        if (daRepair.repaired) {
+        if (aRaccourcir && reponseDirecteTropLongue(daRepair.directAnswer)) {
+          output = { ...output, totalCostUsd: output.totalCostUsd + daRepair.costUsd };
+        } else if (daRepair.repaired) {
           output = {
             ...output,
             directAnswer: daRepair.directAnswer,
@@ -1660,8 +2108,12 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
           intent: targetSearchIntent,
           bodyHtml: output.bodyHtml,
           citations: output.citations,
+          sujet: [output.title, resolvedKeyword].filter(Boolean).join(" "),
           ...(output.selectedExternalLinkIds
             ? { excludeLinkIds: output.selectedExternalLinkIds }
+            : {}),
+          ...(output.sourcesRetirees && output.sourcesRetirees.length > 0
+            ? { excludeUrls: output.sourcesRetirees }
             : {}),
           ...(dbJob.anchorVilleSlug ? { anchorVilleSlug: dbJob.anchorVilleSlug } : {}),
           ...(dbJob.anchorRegionSlug ? { anchorRegionSlug: dbJob.anchorRegionSlug } : {}),
@@ -1683,6 +2135,18 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
         await logStep(contentGenJobId, "intent_enforcement", "Enforcement skipped (fail-open)", {
           error: err instanceof Error ? err.message : String(err),
         });
+      }
+      // Trois pages internes liées au moins (exigence de la porte qualité).
+      if (estArticleDeBlog(contentType)) {
+        const avecLiens = garantirLiensInternes(output.bodyHtml, getCatalogue());
+        if (avecLiens !== output.bodyHtml) {
+          output = { ...output, bodyHtml: avecLiens };
+          await logStep(
+            contentGenJobId,
+            "intent_enforcement",
+            "Liens internes complétés (3 pages)",
+          );
+        }
       }
       return output;
     };
@@ -1790,6 +2254,12 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
           const reecrire = renvois.some((r) =>
             ["redacteur", "architecte", "verificateur"].includes(r.role),
           );
+          if (o.correctionHumaine !== undefined) {
+            // F135 — texte issu d'une correction ciblée : un renvoi régénérerait tout l'article.
+            throw new Error(
+              "Renvoi sans réécriture possible (texte corrigé à la demande d'un relecteur) : relecture humaine",
+            );
+          }
           if (!reecrire) {
             // Mailleur / éditeur SEO seuls : rien à réécrire, un nouveau tour payerait pour le même texte.
             throw new Error(
@@ -1846,8 +2316,12 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
       contentType === "blog_from_rss"
         ? (policies.plagiarismJaccardRss ?? PLAGIARISM_THRESHOLD_RSS_DEFAULT)
         : (policies.plagiarismJaccardInternal ?? PLAGIARISM_THRESHOLD_DEFAULT);
+    // F130 — refresh : l'article remplacé sort des trois corpus (plagiat,
+    // plan, sujet). Hors refresh : `null`, aucun changement.
+    const exclusionRefresh = exclusionRefreshDe(inputPayload);
     const corpus = await loadPlagiarismCorpus(
       policies.plagiarismCorpusSize ?? PLAGIARISM_CORPUS_SIZE,
+      exclusionRefresh,
     );
     const plagiarism = checkPlagiarism(output.bodyText, corpus, plagiarismThreshold);
     await logStep(
@@ -1914,7 +2388,10 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
     // Compare outline (sequence h2/h3) vs corpus 1000 derniers publies sur 365j.
     // Verdict duplicate_template (Hamming <= 4) → flag pour review humain
     // (downgrade tier_3 + status pending). Similar (5-8) → publish OK + log warn.
-    const outlineDedup = await checkOutlineDedup({ bodyHtml: output.bodyHtml });
+    const outlineDedup = await checkOutlineDedup({
+      bodyHtml: output.bodyHtml,
+      ...(exclusionRefresh ? { exclusionRefresh } : {}),
+    });
     await logStep(
       contentGenJobId,
       "dedup_check",
@@ -2008,12 +2485,16 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
     // poids. Une anomalie envoie en relecture avec le motif (libellé + détail de la barrière, donc
     // journal et file de relecture) ; jamais de refus. Seulement quand une hero était attendue
     // (mot-clé de recherche d'image), jamais sur les contenus déjà en ligne.
-    // Plus de photo posée par le générateur (charte v3.4) : l'absence d'image n'est plus un défaut.
-    // Si une hero existe quand même (circuit de retour arrière), elle est contrôlée.
+    // F122 : une photo Unsplash créditée est admise ; sans crédit, barrière. L'absence de photo
+    // n'est pas un défaut (illustration de rubrique).
     if (controleImageHeroActif() && hero) {
       try {
         const barriereImage = barriereImageHero(
-          await controlerImageHero({ image: hero?.url ?? null, origine: SITE_URL }),
+          await controlerImageHero({
+            image: hero?.url ?? null,
+            origine: SITE_URL,
+            credit: { nom: hero?.photographerName ?? null, url: hero?.photographerUrl ?? null },
+          }),
         );
         if (barriereImage) barrieresRelecture.push(barriereImage);
       } catch (e) {
@@ -2223,7 +2704,11 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
         where: {
           status: "published",
           topicFingerprint: { not: null },
-          NOT: { generatedByJobId: contentGenJobId },
+          // `NOT (generatedByJobId = X)` exclurait aussi les NULL en SQL : OR explicite.
+          AND: [
+            { OR: [{ generatedByJobId: null }, { generatedByJobId: { not: contentGenJobId } }] },
+          ],
+          NOT: conditionsHorsRefresh(exclusionRefresh),
         },
         orderBy: { publishedAt: "desc" },
         take: 50_000,
@@ -2388,6 +2873,11 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
     // « ContentGenJob has no outputJsonRaw » en prod.
     const persistedOutput = {
       ...output,
+      // F129 — le contexte (mot-clé, intention, gabarit) survit à la passe : la réécriture suivante
+      // le relit au lieu de resélectionner.
+      ...(contexteBrouillon && Object.keys(contexteBrouillon).length > 0
+        ? { [CLE_CONTEXTE_GENERATION]: contexteBrouillon }
+        : {}),
       // PH1/PH2 dormant : présents UNIQUEMENT si flag(s) ON (sinon clés ABSENTES
       // ⇒ persistedOutput bit-à-bit identique à l'actuel). `qualityProfile` et le
       // calcul benefit sont résolus plus haut (avant blockingFail).
@@ -2561,12 +3051,15 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
     else if (eligibleQualityLoop) nextStatus = "quality_improving";
     else if (fullAutoPublishRequested || plan365AutoRequested) nextStatus = "approved";
     // Fiche `needs_edits` (demande d'un relecteur) ou illisible : ni nouvelle boucle ni publication.
-    nextStatus = await statutSortieSelonFiche(nextStatus, contentGenJobId);
+    nextStatus = await statutSortieSelonFiche(nextStatus, contentGenJobId, debut);
     // Même règle portée par la consigne BRUTE de cette exécution : après un essai échoué la fiche
     // est repassée `pending` (catch), mais la sortie précédente garde la demande du relecteur.
     // Relecture humaine, quel que soit l'état de la fiche. Le marqueur disparaît avec la sortie
     // précédente dès que cette exécution écrit la sienne.
     if (consigneEstDemandeHumaine(improvementFeedback)) nextStatus = "needs_review";
+    // Annulé par un humain puis relancé sans fiche : la marque est lue en BASE (jamais dans
+    // `job.data`, que la relance ne porte pas toujours) et impose la relecture humaine.
+    if (relectureHumaineExigee(dbJob.inputPayload)) nextStatus = "needs_review";
 
     // Dépense de CETTE exécution (coût du job + boucle qualité). Équipe allumée, le registre est
     // cumulatif sur toutes les passes du job : on prend max(somme déclarée par cette exécution,
@@ -2695,6 +3188,19 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
           data: { status: "pending", reviewedBy: null, reviewedAt: null },
         })
         .catch(() => undefined);
+      // Fiche approuvée (ou promue) AVANT cette exécution : elle porte l'ANCIEN texte, qu'une
+      // publication différée pourrait encore publier. Une approbation donnée pendant l'exécution
+      // (reviewedAt ≥ début) n'est pas touchée. Second updateMany, séparé du précédent.
+      await prisma.reviewQueue
+        .updateMany({
+          where: {
+            jobId: contentGenJobId,
+            status: { in: ["approved", "promoted_t1"] },
+            reviewedAt: { lt: debut },
+          },
+          data: { status: "pending", reviewedBy: null, reviewedAt: null },
+        })
+        .catch(() => undefined);
     }
 
     if (nextStatus === "approved") {
@@ -2770,7 +3276,11 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
     if (err instanceof Error && err.name === "DelayedError") throw err;
     // Délai dépassé : l'enveloppe a déjà écrit `failed` et le journal. Ne rien réécrire : une
     // relance réutilise le même job et ne doit pas être écrasée par ce travail abandonné.
-    if (messageDelaiDepasse(contentGenJobId)) throw err;
+    if (messageDelaiDepasse(contentGenJobId)) {
+      // La dépense de cette exécution compte quand même (le drapeau interne évite tout double compte).
+      await compterDepenseArret().catch(() => undefined);
+      throw err;
+    }
     // Annulation ou relance pendant l'exécution : cette exécution s'arrête, quelle que soit l'erreur
     // levée (fournisseur, plafond, `JobAnnuleError`). Le `return` clôt l'entrée BullMQ : ni nouvel
     // essai, ni `failed`, ni Sentry. `errorMessage` n'est pas touché (`reprise.ts` s'en sert pour
@@ -2782,27 +3292,8 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
       return;
     }
     if (etat === "annule") {
-      const cout = await coutAEnregistrerPourEchec(contentGenJobId, coutCumuleJobUsd).catch(
-        () => undefined,
-      );
-      if (cout !== undefined) {
-        await prisma.contentGenJob
-          .updateMany({
-            where: { id: contentGenJobId, startedAt: jeton, status: "cancelled" },
-            data: { costUsd: cout },
-          })
-          .catch(() => undefined);
-      }
-      await compterDepenseRepriseAnnulation?.().catch(() => undefined);
-      // Régénération hors équipe (ou arrêtée avant la construction de l'équipe) : la dépense de CETTE
-      // exécution (registre − registre au début), une seule fois, jamais le cumul du job.
-      if (!depenseRepriseComptee && debutRegistreReprise !== undefined) {
-        depenseRepriseComptee = true;
-        const apres = await coutCumuleJobUsd(contentGenJobId).catch(() => undefined);
-        if (apres !== undefined) {
-          await addQualityLoopSpend(Math.max(0, apres - debutRegistreReprise), contentGenJobId);
-        }
-      }
+      await inscrireCoutJobAnnule(contentGenJobId, jeton);
+      await compterDepenseArret().catch(() => undefined);
       if (relacherVerrouMotCle) await relacherVerrouMotCle().catch(() => undefined);
       else if (motCleVerrouille) {
         await releaseKeywordLock(motCleVerrouille, contentGenJobId).catch(() => undefined);
@@ -2822,12 +3313,21 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
         (err as { code?: unknown }).code === "plafond_mois")
     ) {
       if (sortieEcrite !== undefined) {
-        await sauvegarderBrouillon(prisma, contentGenJobId, sortieEcrite, contexteBrouillon ?? {});
+        await sauvegarderBrouillon(
+          prisma,
+          contentGenJobId,
+          sortieEcrite,
+          contexteBrouillon ?? {},
+          jeton,
+          clesPhotoDuBrouillon(photoBrouillon),
+        );
       }
       await logStep(contentGenJobId, "validation", `${err.message} — report, brouillon conservé`, {
         issue: (err as { code?: string }).code ?? "plafond_claude",
       }).catch(() => undefined);
-      return reporterBorne(job, {
+      // Dépense de cette exécution comptée avant le report (une seule fois : drapeau interne).
+      await compterDepenseArret().catch(() => undefined);
+      await reporterBorne(job, {
         contentGenJobId,
         contentType,
         campaignId: dbJob.campaignId,
@@ -2835,6 +3335,35 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
         jeton,
         ...(relacherVerrouMotCle ? { apresArret: relacherVerrouMotCle } : {}),
       });
+      await inscrireCoutJobAnnule(contentGenJobId, jeton);
+      return;
+    }
+    // F135 — correction ciblée impossible : l'ancien texte reste intact (sans le retour du juge), la
+    // fiche revient à la relecture, aucune relance BullMQ (donc aucun second paiement).
+    if (err instanceof CorrectionImpossibleError) {
+      await logStepError(contentGenJobId, "error", err.message, { error_name: err.name });
+      const coutCorrectionUsd = await coutAEnregistrerPourEchec(contentGenJobId, coutCumuleJobUsd);
+      const sortieAvant = dbJob.outputJsonRaw;
+      const { judgeIssues: _retire, ...ancienTexte } =
+        sortieAvant !== null && typeof sortieAvant === "object" && !Array.isArray(sortieAvant)
+          ? (sortieAvant as Record<string, unknown>)
+          : {};
+      void _retire;
+      try {
+        await ecrireSiProprietaire(contentGenJobId, jeton, {
+          status: "needs_review",
+          errorMessage: err.message.slice(0, 1000),
+          completedAt: new Date(),
+          ...(coutCorrectionUsd !== undefined ? { costUsd: coutCorrectionUsd } : {}),
+          outputJsonRaw: ancienTexte,
+        });
+      } catch (e) {
+        if (e instanceof JobAnnuleError) return;
+        throw e;
+      }
+      await rendreFicheALaRelecture(contentGenJobId).catch(() => undefined);
+      await compterDepenseArret().catch(() => undefined);
+      return;
     }
     const errMsg = err instanceof Error ? err.message : String(err);
     await logStepError(contentGenJobId, "error", errMsg, {
@@ -2859,6 +3388,9 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
     // Régénération demandée par un humain qui échoue : la fiche ne reste pas bloquée en needs_edits.
     // Seulement si l'écriture d'échec a réussi (le job est bien le nôtre).
     await rendreFicheALaRelecture(contentGenJobId).catch(() => undefined);
+    // Réécriture échouée : la dépense de cette exécution compte pour le plafond mensuel, comme
+    // pour une annulation (une seule fois).
+    await compterDepenseArret().catch(() => undefined);
     // P1-17 — alerte batch fail : si 5 jobs failed consécutifs sur même type
     // (5 dernières heures), trigger Telegram pour pause manuelle Will.
     try {

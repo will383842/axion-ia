@@ -57,7 +57,7 @@ const ligne = (p: Record<string, unknown>) => ({
   relance2At: null,
   relancesMotif: null,
   calendlyEventId: null,
-  issue: null,
+  issue: "en_cours",
   rappelSouhaite: true,
   regime: "garde_v3",
   rappelPersonneIssue: null,
@@ -70,10 +70,10 @@ beforeEach(() => {
 
 describe("lecture des demandes : masque des coordonnées du régime", () => {
   it("coordonneesMasquees : régime sans acceptation = masqué ; accepté ou hors régime = non", () => {
-    expect(coordonneesMasquees("garde_v3", null)).toBe(true);
-    expect(coordonneesMasquees("garde_v3", "autre")).toBe(true);
-    expect(coordonneesMasquees("garde_v3", "acceptee")).toBe(false);
-    expect(coordonneesMasquees(null, null)).toBe(false);
+    expect(coordonneesMasquees("garde_v3", null, {}, NOW)).toBe(true);
+    expect(coordonneesMasquees("garde_v3", "autre", {}, NOW)).toBe(true);
+    expect(coordonneesMasquees("garde_v3", "acceptee", {}, NOW)).toBe(false);
+    expect(coordonneesMasquees(null, null, {}, NOW)).toBe(false);
   });
 
   it("offre en cours, INTERRUPTEUR ÉTEINT : ni nom, ni téléphone, ni e-mail, ni message", async () => {
@@ -82,7 +82,7 @@ describe("lecture des demandes : masque des coordonnées du régime", () => {
     expect([d!.contactNom, d!.telephone, d!.email, d!.message]).toEqual([null, null, null, null]);
     expect(d!.entreprise).toBeNull();
     expect(JSON.stringify(d)).not.toMatch(/Atelier Démo|12345678900012|siret/i);
-    expect(d!.ville).toBe("Villefictive");
+    expect(d!.ville).toBeNull();
   });
 
   it("offre caduque, interrupteur éteint : toujours aucune coordonnée", async () => {
@@ -106,6 +106,37 @@ describe("lecture des demandes : masque des coordonnées du régime", () => {
     expect(d!.telephone).toBe("0600000000");
     expect(d!.email).toBe("camille@exemple.invalid");
     expect(d!.message).toBe("Mon numéro : 0600000000");
+  });
+
+  it("demande terminée, sans reprise : la page ne reçoit aucune coordonnée, le nom reste", async () => {
+    for (const p of [{ issue: "gagnee" }, { calendlyEventId: "ev1" }, { relancesMotif: "visio" }]) {
+      h.lignes = [ligne({ regime: null, ...p })];
+      const [d] = await lireDemandesPourEspace("a1", NOW);
+      expect([d!.contactNom, d!.telephone, d!.email, d!.message, d!.ville]).toEqual([
+        null,
+        null,
+        null,
+        null,
+        null,
+      ]);
+      expect(d!.entreprise).toBe("Atelier Démo");
+      expect(JSON.stringify(d)).not.toMatch(/Camille|0600000000|camille@/);
+    }
+  });
+
+  it("demande reprise : aucune coordonnée, le nom de l'entreprise reste", async () => {
+    h.lignes = [ligne({ regime: null, repriseAt: NOW, repriseMotif: "garde_echue" })];
+    const [d] = await lireDemandesPourEspace("a1", NOW);
+    expect([d!.contactNom, d!.telephone, d!.email, d!.message]).toEqual([null, null, null, null]);
+    expect(d!.entreprise).toBe("Atelier Démo");
+  });
+
+  it("« Voir en tant que » : même lecture, donc même masque (demande terminée)", async () => {
+    // La vue d'un collaborateur passe par `lireDemandesPourEspace` avec l'identifiant de l'apporteur observé.
+    h.lignes = [ligne({ regime: null, issue: "gagnee" })];
+    const [d] = await lireDemandesPourEspace("apporteur-observe", NOW);
+    expect(d!.telephone).toBeNull();
+    expect(d!.email).toBeNull();
   });
 
   it("hors régime : parcours habituel, coordonnées lues comme avant", async () => {

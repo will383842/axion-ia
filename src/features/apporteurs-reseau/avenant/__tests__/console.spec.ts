@@ -32,6 +32,7 @@ vi.mock("../depot", () => {
   return {
     AvenantErreur,
     STATUTS_ACTIFS: ["propose", "accepte", "enregistre"],
+    STATUTS_EN_COURS: ["propose", "accepte"],
     avenantActif: (...a: unknown[]) => h.avenantActif(...a),
     creerProposition: (...a: unknown[]) => h.creerProposition(...a),
   };
@@ -546,5 +547,26 @@ describe("lectures de la console", () => {
     const r = await lireAvenantsDesApporteurs(["A1", "A2"], new Date("2026-11-20T00:00:00Z"));
     expect(r["A1"]).toEqual({ statut: "propose", relancePossible: true });
     expect(r["A2"]).toEqual({ statut: "enregistre", relancePossible: false });
+  });
+
+  it("lireAvenantsDesApporteurs : deux lignes, la ligne en cours l'emporte quel que soit l'ordre de lecture", async () => {
+    const deja = {
+      apporteurId: "A1",
+      proposeAt: new Date("2026-11-01T00:00:00Z"),
+      relanceAt: null,
+    };
+    const un = { ...deja, statut: "enregistre" };
+    const deux = { ...deja, statut: "propose" };
+    for (const ordre of [
+      [un, deux],
+      [deux, un],
+    ]) {
+      h.findManyAvenant.mockResolvedValue(ordre);
+      const r = await lireAvenantsDesApporteurs(["A1"], new Date("2026-11-20T00:00:00Z"));
+      expect(r["A1"]).toEqual({ statut: "propose", relancePossible: true });
+    }
+    expect(h.findManyAvenant.mock.calls.at(-1)?.[0]).toMatchObject({
+      orderBy: { numero: "desc" },
+    });
   });
 });

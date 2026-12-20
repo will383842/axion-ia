@@ -4409,7 +4409,7 @@ export const LINKS_AUTO_SEEDED: ReadonlyArray<ExternalLink> = [
   {
     id: "auto-natfr-7-196",
     url: "https://www.francecompetences.fr/recherche/rncp/",
-    title: '**Recherche RNCP "Intelligence artificielle"**',
+    title: 'Recherche RNCP "Intelligence artificielle"',
     organization: "FRANCECOMPETENCES",
     category: "gov_fr",
     scope: "national",
@@ -4430,7 +4430,7 @@ export const LINKS_AUTO_SEEDED: ReadonlyArray<ExternalLink> = [
   {
     id: "auto-natfr-7-197",
     url: "https://www.francecompetences.fr/actualites/",
-    title: "**Le fil d'actualités FC**",
+    title: "Le fil d'actualités FC",
     organization: "FRANCECOMPETENCES",
     category: "gov_fr",
     scope: "national",

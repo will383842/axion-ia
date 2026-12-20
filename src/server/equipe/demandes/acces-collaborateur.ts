@@ -10,13 +10,26 @@
  * ni, tant que le masque du régime de l'offre tient (`coordonneesMasquees`), le nom, les coordonnées et l'entreprise du client.
  * Interrupteur : `equipe.acces_demandes_contact` (éteint par défaut), relu par les appelants.
  */
+import { demandeTerminee } from "@/lib/equipe/demande-terminee";
+import { coordonneesMasquees } from "@/lib/equipe/masque-coordonnees";
 import { decryptPii } from "@/lib/pii-crypto";
+import { lireTelephone } from "@/server/equipe/demandes/telephone-lisible";
 import { prisma } from "@/lib/prisma";
-import { coordonneesMasquees } from "@/lib/equipe/coordonnees-masquees";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { ecarterPourDemandeEffacement } from "@/server/rgpd/ecarter-au-lieu-d-effacer";
 
 const MAX = 200;
+
+/** Un champ illisible rend `null` (la ligne reste visible), jamais une liste entière en erreur. */
+function lireChampLisible(v: string | null | undefined): string | null {
+  if (!v) return null;
+  try {
+    return decryptPii(v);
+  } catch {
+    console.error("[acces-collaborateur] champ de contact illisible sur une ligne");
+    return null;
+  }
+}
 
 export async function accesDemandesContactAllume(): Promise<boolean> {
   try {
@@ -74,9 +87,25 @@ export async function lireAccesDemandesContact(
       creeAt: true,
       informe: true,
       rappelSouhaite: true,
-      regime: true,
       rappelPersonneAt: true,
       rappelPersonneIssue: true,
+      regime: true,
+      repriseAt: true,
+      repriseMotif: true,
+      transmiseAt: true,
+      fenetreRappelFinAt: true,
+      rappelAxionAt: true,
+      rappelAxionIssue: true,
+      relance1At: true,
+      relance2At: true,
+      relancesMotif: true,
+      calendlyEventId: true,
+      issue: true,
+      appelEtat: true,
+      gardeJusquAt: true,
+      appelPrisAt: true,
+      appelJusquAt: true,
+      appelContactId: true,
       secondEssaiAt: true,
       secondEssaiIssue: true,
     },
@@ -100,17 +129,33 @@ export async function lireAccesDemandesContact(
     const avecCoordonnees = l.informe === "avec_coordonnees";
     const s = avecCoordonnees ? parId.get(l.submissionId) : undefined;
     const d = (s?.details ?? {}) as Record<string, unknown>;
-    // Régime de l'offre : nom de l'entreprise, nom, téléphone, e-mail et message ne sortent (écran et export) qu'après acceptation,
-    // comme dans l'espace « Demandes » : même filtre.
-    const masque = coordonneesMasquees(l.regime, l.rappelPersonneIssue);
+    // Même masque que l'espace : un régime non prouvé pris, ou inconnu, ne livre aucune coordonnée du client (nom, entreprise, e-mail, téléphone, message).
+    const masque = coordonneesMasquees(
+      l.regime,
+      l.rappelPersonneIssue,
+      {
+        appelPrisAt: l.appelPrisAt,
+        repriseAt: l.repriseAt,
+        appelJusquAt: l.appelJusquAt,
+        appelContactId: l.appelContactId,
+        // Même règle que l'espace : une demande terminée ne livre plus de coordonnées.
+        terminee: demandeTerminee(l, maintenant),
+      },
+      maintenant,
+    );
     return {
       recueLe: l.creeAt.toISOString(),
       avecCoordonnees,
       masquee: masque,
       entreprise: s && !masque ? txt(s.companyName) : null,
-      contact: s && !masque ? txt(decryptPii(s.contactName)) : null,
-      telephone: !masque && s?.contactPhone ? txt(decryptPii(s.contactPhone)) : null,
-      email: s && !masque ? txt(decryptPii(s.contactEmail)) : null,
+      contact: s && !masque ? txt(lireChampLisible(s.contactName)) : null,
+      // Régime appel : le numéro n'est montré que si le client a accepté d'être rappelé (même règle que la carte d'appel).
+      // Anciennes demandes (sans régime, `garde_v3`) : l'accord n'y est pas une condition de leur écran, comportement gardé.
+      telephone:
+        !masque && s?.contactPhone && (l.regime !== "appel_v4" || l.rappelSouhaite === true)
+          ? txt(lireTelephone(s.contactPhone, "acces-collaborateur").telephone)
+          : null,
+      email: s && !masque ? txt(lireChampLisible(s.contactEmail)) : null,
       // Texte libre du client : ni affichée ni exportée avant la prise, comme le reste.
       ville: masque ? null : txt(d.ville),
       message: masque ? null : txt(d.message),

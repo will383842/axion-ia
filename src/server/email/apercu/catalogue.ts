@@ -759,6 +759,83 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     // Plus émis : dormant (seul son libellé de console reste, exempté dans `aucun-gabarit-orphelin.spec.ts`).
     source: null,
   },
+  "demande-appel-offre": {
+    categorie: "recrutement",
+    quand:
+      "Une entreprise écrit et accepte d'être rappelée : offre jusqu'à l'heure limite (A1) — émis seulement sous la règle « appel réel » : interrupteur éteint, rien ne part",
+    destinataire: "le collaborateur concerné",
+    source: "server/equipe/demandes/emetteurs-appel.ts",
+  },
+  "demande-appel-rappel-offre": {
+    categorie: "recrutement",
+    quand:
+      "Rappel avant la fin de l'offre (A2) — règle « appel réel », aucun émetteur : rien ne part",
+    destinataire: "le collaborateur concerné",
+    source: null,
+  },
+  "demande-appel-coordonnees": {
+    categorie: "recrutement",
+    quand:
+      "Le collaborateur a pris la demande : ses coordonnées sont dans son espace (A3) — émis seulement sous la règle « appel réel » : interrupteur éteint, rien ne part",
+    destinataire: "le collaborateur concerné",
+    source: "server/equipe/demandes/emetteurs-appel.ts",
+  },
+  "demande-appel-rappeler": {
+    categorie: "recrutement",
+    quand:
+      "Un essai sans réponse est noté : il peut rappeler jusqu'à l'heure limite (A5) — émis seulement sous la règle « appel réel » : interrupteur éteint, rien ne part",
+    destinataire: "le collaborateur concerné",
+    source: "server/equipe/demandes/emetteurs-appel.ts",
+  },
+  "demande-appel-delai-fini": {
+    categorie: "recrutement",
+    quand:
+      "Le délai est terminé : Axion-IA.com s'occupe de la demande (A6) — émis seulement sous la règle « appel réel » : interrupteur éteint, rien ne part",
+    destinataire: "le collaborateur concerné",
+    source: "server/equipe/demandes/emetteurs-appel.ts",
+  },
+  "demande-appel-reservee": {
+    categorie: "recrutement",
+    quand:
+      "L'appel est noté : l'entreprise est réservée (A7) — émis seulement sous la règle « appel réel » : interrupteur éteint, rien ne part",
+    destinataire: "le collaborateur concerné",
+    source: "server/equipe/demandes/emetteurs-appel.ts",
+  },
+  "demande-appel-reponse": {
+    categorie: "recrutement",
+    quand:
+      "L'entreprise a répondu au message (A8) — émis seulement sous la règle « appel réel » : interrupteur éteint, rien ne part",
+    destinataire: "le collaborateur concerné",
+    source: "server/equipe/demandes/emetteurs-appel.ts",
+  },
+  "demande-appel-attribuee": {
+    categorie: "recrutement",
+    quand:
+      "Axion-IA.com attribue l'entreprise au collaborateur (A9) — émis seulement sous la règle « appel réel » : interrupteur éteint, rien ne part",
+    destinataire: "le collaborateur concerné",
+    source: "server/equipe/demandes/emetteurs-appel.ts",
+  },
+  "demande-appel-question-declaration": {
+    categorie: "recrutement",
+    quand:
+      "Une question de l'équipe sur une déclaration d'appel (A10a) — règle « appel réel », aucun émetteur : rien ne part",
+    destinataire: "le collaborateur concerné",
+    source: null,
+  },
+  "demande-appel-decision-declaration": {
+    categorie: "recrutement",
+    quand:
+      "La décision de l'équipe sur une déclaration d'appel (A10b) — règle « appel réel », aucun émetteur : rien ne part",
+    destinataire: "le collaborateur concerné",
+    source: null,
+  },
+  "demande-appel-client-essai": {
+    categorie: "recrutement",
+    quand:
+      "Le collaborateur a essayé de joindre le client (C2) — émis seulement sous la règle « appel réel » : interrupteur éteint, rien ne part",
+    destinataire: "le client",
+    source: "server/equipe/demandes/emetteurs-appel.ts",
+  },
   "entreprise-demande-page-relance": {
     categorie: "commerce",
     quand:
@@ -867,6 +944,13 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     destinataire: "l'apporteur qui a présenté l'entreprise",
     source: "features/apporteurs-reseau/envois.ts",
   },
+  "apporteur-examen-appel-non-retenu": {
+    categorie: "recrutement",
+    quand:
+      "Un examen d'appel est clos « non retenu » dans la console (faits relus avant l'envoi, droit de contester par écrit) ; envoi éteint tant que equipe.console_appels n'est pas allumé",
+    destinataire: "l'apporteur dont la demande a fait l'objet de l'examen",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
   "apporteur-proposition-ecartee": {
     categorie: "recrutement",
     quand:
@@ -947,6 +1031,13 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     quand:
       "À l'enregistrement de l'acceptation de l'avenant par la console (date d'effet), avec l'avenant, le contrat 2.8 et la preuve d'acceptation en pièces jointes",
     destinataire: "l'apporteur qui a accepté l'avenant",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "apporteur-avenant-appel-enregistre": {
+    categorie: "recrutement",
+    quand:
+      "Après l'acceptation de l'avenant « option d'appel » depuis l'espace de l'apporteur, avec la copie de l'avenant dans le message",
+    destinataire: "l'apporteur qui a accepté l'avenant « option d'appel »",
     source: "features/apporteurs-reseau/envois.ts",
   },
   "apporteur-virement-fait": {

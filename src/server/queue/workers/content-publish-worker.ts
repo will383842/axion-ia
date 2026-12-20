@@ -30,6 +30,7 @@
 // in active state » (cf. bullmq/dist/esm/classes/worker.js : DelayedError est
 // intercepté et n'émet PAS l'event `failed`).
 import type { ContentGenJobStatus } from "../../../../prisma/generated/client";
+import { motCleDuJob } from "@/server/content-gen/queue/mot-cle-du-job";
 import { CLE_FORCAGE_SOUS_SEUIL } from "@/server/content-gen/quality/forcage-sous-seuil";
 import {
   doubleConditionPlan365Verifiee,
@@ -40,6 +41,19 @@ import {
 import { planAllumePourPublicationIo } from "@/server/content-gen/plan-365/plan-365-io";
 import { doubleConditionArticleVerifiee } from "@/server/content-gen/quality/double-condition-article";
 import { appliquerPointFinalPorte } from "@/server/content-gen/porte-qualite-point-final-io";
+import {
+  declarerIntentionReelle,
+  libelleDeclaration,
+  libererIntentionReelle,
+} from "@/server/content-gen/porte-qualite-contexte-reel-io";
+import {
+  completerSortiePourPorte,
+  estArticleDeBlog,
+  bornerMetaDescription,
+  garantirLiensInternes,
+  motClePourPorte,
+} from "@/server/content-gen/porte-qualite/preparer-sortie";
+import { getCatalogue } from "@/server/content-gen/links/internal-link-catalog";
 import { appliquerSeoAvantPublication } from "@/server/content-gen/quality/seo-avant-publication-io";
 import { appliquerFaitsAvantPublication } from "@/server/content-gen/quality/faits-avant-publication-io";
 import {
@@ -93,6 +107,7 @@ import { trackExternalLinksUsage, detectHallucinations } from "@/data/external-l
 import { persistArticleCitations } from "@/server/content-gen/links/persist-citations";
 // Chantier perfection 2026-06-22 — gate de complétude qualité avant publication.
 import { validateDataQuality } from "@/server/content-gen/quality/data-quality-gate";
+import { compterSourcesCitees } from "@/server/content-gen/quality/compter-sources";
 // Audit 24/10/2026 (lot L2) — doctrine de surface rejouée à la publication +
 // garde fact-check à trois états (passer / non vérifié / quarantaine).
 import {
@@ -105,8 +120,14 @@ import {
   preparerMetas,
   titreEnMetaTitre,
 } from "@/server/content-gen/quality/metas-publication";
+import { articleRegenerable } from "@/server/content-gen/lib/article-regenerable";
+import { refreshArticleIdDe } from "@/server/content-gen/lib/refresh";
 import { lireMetasPrises } from "@/server/content-gen/quality/metas-publication-io";
 import { financementPublicAutoriseAujourdhui } from "@/server/content-gen/quality/doctrine-check";
+// F122 — photos Unsplash intercalées dans le corps (best-effort, crédit photographe).
+import { injectBodyImages } from "@/server/content-gen/images/inject-body-images";
+import { reinsererPhotosAnciennes } from "@/server/content-gen/images/reinserer-photos-refresh";
+import { heroPhotosActif } from "@/server/content-gen/images/interrupteur-photos";
 // Refonte 2026-06-22 — liens internes profonds article->article (best-effort).
 import { injectDeepArticleLinks } from "@/server/content-gen/links/inject-deep-links";
 // Sprint Final P1-14 — Release global keyword lock Redis (Fl-08 multi-campagnes).
@@ -244,6 +265,12 @@ interface PublishState {
   published: boolean;
 }
 
+/** Fiche approuvée par une personne (`reviewedBy` posé par la console) et toujours approuvée. */
+async function estApprouveeParUnHumain(reviewQueueId: string): Promise<boolean> {
+  const fiche = await prisma.reviewQueue.findUnique({ where: { id: reviewQueueId } });
+  return !!fiche?.reviewedBy && (fiche.status === "approved" || fiche.status === "promoted_t1");
+}
+
 async function runPublishPipeline(job: Job<PublishJobPayload>): Promise<void> {
   const { reviewQueueId } = job.data;
 
@@ -259,8 +286,11 @@ async function runPublishPipeline(job: Job<PublishJobPayload>): Promise<void> {
 
   // P1.5 QW-2 — Drip window check (8h-22h CET, Europe/Paris).
   // Hors fenêtre → job retardé au prochain 8h CET. Signal publication humain.
+  // F137 (décision de Will du 19/12/2026) : un article approuvé par une personne part tout de suite,
+  // de jour comme de nuit. Le plafond du jour et la porte qualité s'appliquent toujours.
   const cetHour = getCetHour();
-  if (cetHour < DRIP_HOUR_START_CET || cetHour >= DRIP_HOUR_END_CET) {
+  const horsFenetre = cetHour < DRIP_HOUR_START_CET || cetHour >= DRIP_HOUR_END_CET;
+  if (horsFenetre && !(await estApprouveeParUnHumain(reviewQueueId))) {
     const nextWindowTs = msUntilDripStart();
     console.log(
       JSON.stringify({
@@ -763,12 +793,48 @@ async function executePublishPipeline(
   let doubleConditionVerifiee = false;
   let doubleConditionArticle = false;
   if (!existingArticle) {
+    // Les générateurs habituels n'écrivent ni le mot-clé principal ni les apports, et ne déclarent
+    // pas l'intention : complétés ici, en mémoire. Les critères et les seuils restent les mêmes.
+    let sortiePorte: typeof output = output;
+    // Intention réservée par CETTE tentative : rendue si le contenu n'est pas publié.
+    let intentionReservee: string | null = null;
+    if (process.env.CONTENT_PORTE_QUALITE === "true") {
+      const entreeJob = cgJob.inputPayload as Record<string, unknown> | null;
+      // Textes écrits avant la garantie des liens internes à la génération : complétés ici, dans
+      // `output`, pour que le texte jugé par la porte soit exactement le texte publié.
+      if (estArticleDeBlog(cgJob.contentType) && typeof output.bodyHtml === "string") {
+        output.bodyHtml = garantirLiensInternes(output.bodyHtml, getCatalogue());
+      }
+      if (estArticleDeBlog(cgJob.contentType) && typeof output.metaDescription === "string") {
+        output.metaDescription = bornerMetaDescription(output.metaDescription);
+      }
+      sortiePorte = completerSortiePourPorte(output, entreeJob);
+      const motClePorte = motClePourPorte(output, entreeJob);
+      if (motClePorte) {
+        const declaration = await declarerIntentionReelle(cgJob.id, motClePorte);
+        if (declaration.issue === "declaree") intentionReservee = declaration.cle;
+        console.log(
+          JSON.stringify({
+            event: "publish_porte_intention",
+            jobId: cgJob.id,
+            declaration: libelleDeclaration(declaration),
+          }),
+        );
+      }
+    }
     const porte = await appliquerPointFinalPorte(
       cgJob.id,
       cgJob.contentType,
-      output,
+      sortiePorte,
       review.reviewedBy,
     );
+    const retenuParPorte =
+      porte.action === "reporter" ||
+      porte.action === "retenir" ||
+      (autoPlan365 && !verifierPorteSansTolerance(porte).autorise);
+    if (intentionReservee && retenuParPorte) {
+      await libererIntentionReelle(cgJob.id, intentionReservee);
+    }
     doubleConditionVerifiee =
       autoPlan365 &&
       doubleConditionPlan365Verifiee({
@@ -861,8 +927,8 @@ async function executePublishPipeline(
   // Audit SEO/GEO P5 : coupe à la limite de mot, mot-clé du metaTitle et unicité (corrections sûres
   // seulement, le reste est journalisé). Lecture seule des autres articles ; jamais bloquant.
   const inputPayloadMetas = cgJob.inputPayload as Record<string, unknown> | null;
-  const motCleMetas =
-    typeof inputPayloadMetas?.primaryKeyword === "string" ? inputPayloadMetas.primaryKeyword : null;
+  // Campagne : pas de primaryKeyword en entrée ; repli sur le mot-clé recopié dans la sortie.
+  const motCleMetas = motCleDuJob(cgJob.contentType, inputPayloadMetas, output);
   const metasBrutes = {
     title: typeof output.title === "string" ? output.title : "Sans titre",
     metaTitle: typeof output.metaTitle === "string" ? output.metaTitle : "",
@@ -872,14 +938,17 @@ async function executePublishPipeline(
   };
   const metasPrises = existingArticle
     ? undefined
-    : await lireMetasPrises({
-        titres: [metasBrutes.title],
-        metaTitres: [metasBrutes.metaTitle, titreEnMetaTitre(metasBrutes.title)],
-        metaDescriptions: [
-          metasBrutes.metaDescription,
-          couperMetaDescription(metasBrutes.directAnswer ?? "", 160),
-        ],
-      }).catch(() => undefined);
+    : await lireMetasPrises(
+        {
+          titres: [metasBrutes.title],
+          metaTitres: [metasBrutes.metaTitle, titreEnMetaTitre(metasBrutes.title)],
+          metaDescriptions: [
+            metasBrutes.metaDescription,
+            couperMetaDescription(metasBrutes.directAnswer ?? "", 160),
+          ],
+        },
+        refreshArticleIdDe(cgJob.inputPayload),
+      ).catch(() => undefined);
   const metas = preparerMetas(
     metasBrutes,
     metasPrises ?? { titres: new Set(), metaTitres: new Set(), metaDescriptions: new Set() },
@@ -936,8 +1005,7 @@ async function executePublishPipeline(
 
   // P1-3 P4 Sprint — Vérifier que metaTitle contient le keyword principal.
   const inputPayloadRaw = cgJob.inputPayload as Record<string, unknown> | null;
-  const primaryKeyword =
-    typeof inputPayloadRaw?.primaryKeyword === "string" ? inputPayloadRaw.primaryKeyword : null;
+  const primaryKeyword = motCleDuJob(cgJob.contentType, inputPayloadRaw, output);
   if (primaryKeyword && !metaTitle.toLowerCase().includes(primaryKeyword.toLowerCase())) {
     await logStep(
       cgJob.id,
@@ -997,10 +1065,10 @@ async function executePublishPipeline(
   //   - CONTENT_QUALITY_GATE_ENABLED !== "true" → on LOG seulement (zéro
   //     changement de comportement au deploy : observabilité du taux de rejet) ;
   //   - === "true" → refus de publication (status `failed` + errorMessage) + stop.
-  // citationCount dérivé de detectHallucinations(bodyHtml).valid (fonction pure,
-  // recalculée plus bas pour le tracking — sans effet de bord ici).
+  // citationCount : liens du catalogue, plus les sites officiels quand une personne a approuvé
+  // (fonction pure, voir compter-sources.ts).
   {
-    const gateCitationCount = detectHallucinations(bodyHtml).valid.length;
+    const gateCitationCount = compterSourcesCitees(bodyHtml, !!review.reviewedBy);
     const gate = validateDataQuality({
       contentType: cgJob.contentType,
       keyTakeaway,
@@ -1045,21 +1113,49 @@ async function executePublishPipeline(
   let refreshPreservedSlug: string | null = null;
   let refreshExcerptExistant = false;
   let refreshNoteStockee: number | null = null;
+  let refreshAncienCorps: string | null = null;
+  let refreshImageEnTete: string | null = null;
   if (refreshArticleId) {
+    // F130 : un article écrit à la main (ou d'origine inconnue) n'est jamais réécrit ; refus avant
+    // toute écriture. Sans jobCourant ni contrôle de type : un refresh déjà publié reste republiable
+    // (generatedByJobId vaut alors ce job).
+    const verdictRefresh = await articleRegenerable(refreshArticleId);
+    if (!verdictRefresh.ok) {
+      await logStepError(cgJob.id, "validation", verdictRefresh.message, {
+        motif: verdictRefresh.motif,
+        article_id: refreshArticleId,
+      });
+      await markPublishJobFailed(reviewQueueId, verdictRefresh.message);
+      await retirerFicheApprouvee(
+        reviewQueueId,
+        "pending",
+        `[refresh refusé] ${verdictRefresh.message}`,
+        ["approved", "promoted_t1"],
+      );
+      return;
+    }
     const articleStocke = await prisma.article.findUnique({
       where: { id: refreshArticleId },
       select: { qualityScore: true },
     });
+    // F130 — image d'en-tête actuelle (jamais reprise dans le corps) : lecture à part pour garder
+    // intacte la lecture de la note stockée ci-dessus.
+    const enTeteStocke = await prisma.article.findUnique({
+      where: { id: refreshArticleId },
+      select: { featuredImage: true },
+    });
+    refreshImageEnTete = enTeteStocke?.featuredImage ?? null;
     refreshNoteStockee = articleStocke?.qualityScore ?? null;
     const existingTr = await prisma.articleTranslation.findFirst({
       where: { articleId: refreshArticleId, locale: "fr" },
-      select: { id: true, slug: true, excerpt: true, metaDescription: true },
+      select: { id: true, slug: true, excerpt: true, metaDescription: true, body: true },
     });
     if (!existingTr) {
       // La cible de régénération n'a plus de traduction FR : on refuse plutôt
       // que de créer un doublon (il n'y a plus d'URL à préserver).
       throw new Error(`refresh target article ${refreshArticleId} has no fr translation — abort`);
     }
+    refreshAncienCorps = existingTr.body ?? null;
     refreshTranslationId = existingTr.id;
     refreshPreservedSlug = existingTr.slug;
     // Un chapô écrit à la main n'est jamais écrasé ; celui posé par ce worker (égal à
@@ -1697,10 +1793,29 @@ async function executePublishPipeline(
         .slice(0, 8)
     : [];
 
-  // Charte v3.4 (15/12/2026) : fin des photos Unsplash, plus aucune photo dans le corps des
-  // nouveaux articles (l'illustration de rubrique est posée en en-tête par la page). Le corps
-  // part tel quel ; `injectBodyImages` n'est plus appelé.
-  const bodyHtmlWithImages = bodyHtml;
+  // F122 (19/12/2026) : les nouveaux articles reprennent des photos Unsplash (décision de la
+  // direction, elle remplace la règle v3.4). 2 photos au plus dans le corps, jamais celle de
+  // l'en-tête, même interrupteur que l'en-tête (`HERO_PHOTOS_LEGACY=false` les coupe).
+  // Calculé APRÈS la détection des liens et des citations (qui tourne sur `bodyHtml` brut : les
+  // liens de crédit Unsplash ne sont jamais comptés comme des citations). Best-effort : corps
+  // inchangé si Unsplash est indisponible ; un corps qui porte déjà des photos (rejeu) n'en reçoit
+  // pas d'autres. Un rafraîchissement ne cherche pas de photo : il reprend celles de l'ancien corps (F130).
+  const bodyHtmlWithImages =
+    heroPhotosActif() && !refreshArticleId
+      ? await injectBodyImages(bodyHtml, {
+          jobId: cgJob.id,
+          contentType: cgJob.contentType,
+          topicHint: primaryKeyword ?? title,
+          maxImages: 2,
+          ...(heroImageFilePath ? { heroImageUrl: heroImageFilePath } : {}),
+        }).catch(() => bodyHtml)
+      : // F130 — refresh : le corps neuf n'a pas de photos ; on reprend celles de l'ancien corps
+        // (au plus 2, alt et crédit intacts), sans nouvelle recherche. Échec = corps inchangé.
+        refreshArticleId
+        ? reinsererPhotosAnciennes(bodyHtml, refreshAncienCorps, {
+            heroImageUrls: [heroImageFilePath, refreshImageEnTete],
+          })
+        : bodyHtml;
   // Liens internes profonds vers d'autres articles tier-1 (maillage thématique),
   // après les images. Best-effort, sur la même chaîne persistée. Internal links
   // → n'affecte pas la détection de citations (qui tourne sur `bodyHtml` brut).

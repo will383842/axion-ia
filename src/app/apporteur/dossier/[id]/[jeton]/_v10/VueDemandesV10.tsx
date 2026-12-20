@@ -7,7 +7,10 @@
 import type { DossierVue } from "@/features/apporteurs-reseau/donnees";
 import { etatRappel, type EtatRappel } from "@/lib/equipe/etat-rappel";
 
+import { enteteAppel } from "../demandes/appel/appel-vue";
+import type { ResultatLu } from "../demandes/appel/lecture-resultat";
 import { BoutonRappel } from "../demandes/BoutonRappel";
+import { CarteAppelEspace } from "../demandes/CarteAppelEspace";
 import { CarteGarde } from "../demandes/CarteGarde";
 import { CaseRappelGarde } from "../demandes/CaseRappelGarde";
 import { TEXTES_GARDE as G } from "../demandes/textes-garde";
@@ -63,13 +66,31 @@ function CarteDemande({
   dossierId,
   contexte,
   refus,
+  resultat = null,
+  messageDisponible = true,
 }: {
   d: DemandeEspace;
   maintenant: Date;
   dossierId: string;
   contexte: ContexteEspace;
   refus?: { demandeId: string; code: string } | null;
+  resultat?: ResultatLu | null;
+  messageDisponible?: boolean;
 }) {
+  if (d.appel) {
+    // Régime « appel » : la carte d'appel remplace l'ancien bloc ; en console, lecture seule (aucun formulaire).
+    return (
+      <li>
+        <CarteAppelEspace
+          d={d}
+          maintenant={maintenant}
+          dossier={contexte.mode === "apporteur" ? { id: dossierId, jeton: contexte.jeton } : null}
+          resultat={resultat}
+          messageDisponible={messageDisponible}
+        />
+      </li>
+    );
+  }
   if (!d.avecCoordonnees) {
     return (
       <li>
@@ -112,7 +133,9 @@ function CarteDemande({
     d.ligne.rappelPersonneAt === null &&
     d.ligne.rappelAxionAt === null &&
     etat.phase !== "termine" &&
-    !d.regimeOffre;
+    !d.regimeOffre &&
+    // Régime appel ou inconnu : ni « J'ai parlé » ni « J'ai essayé » (l'action les refuse aussi).
+    !d.ligne.regime;
   return (
     <li id={`demande-${d.id}`}>
       <Carte>
@@ -211,6 +234,8 @@ export function VueDemandesV10({
   rappelCoche = false,
   avecCaseRappel = true,
   refus = null,
+  resultat = null,
+  messageDisponible = true,
 }: {
   dossier: DossierVue;
   /** `null` : la lecture a échoué (état d'erreur avec « Réessayer »). */
@@ -223,6 +248,10 @@ export function VueDemandesV10({
   avecCaseRappel?: boolean;
   /** Dernier refus du serveur (code de l'adresse de retour) : affiché dans la carte de CETTE demande. */
   refus?: { demandeId: string; code: string } | null;
+  /** Ce que la carte « appel réel » vient de faire (?fait= ou ?refus=, plus ?demande=). */
+  resultat?: ResultatLu | null;
+  /** Réception « appel » allumée (sinon « demander le message » n'est pas proposé). */
+  messageDisponible?: boolean;
 }): React.JSX.Element {
   return (
     <EspaceCadre
@@ -245,8 +274,18 @@ export function VueDemandesV10({
         ) : (
           <div className="text-[18px] leading-relaxed">
             <p>{D.enteteRecue}</p>
-            <p className="mt-2">{D.enteteFenetre}</p>
-            <p className="mt-2">{D.entetePasObligation}</p>
+            {demandes && enteteAppel(demandes, maintenant) === "aucun" ? null : (
+              <p className="mt-2">
+                {demandes && enteteAppel(demandes, maintenant) === "actif"
+                  ? D.enteteAppel
+                  : D.enteteFenetre}
+              </p>
+            )}
+            <p className="mt-2">
+              {demandes && enteteAppel(demandes, maintenant) === "actif"
+                ? D.entetePasObligationAppel
+                : D.entetePasObligation}
+            </p>
           </div>
         )}
         {demandes === null ? (
@@ -263,6 +302,8 @@ export function VueDemandesV10({
                 dossierId={dossier.id}
                 contexte={contexte}
                 refus={refus}
+                resultat={resultat}
+                messageDisponible={messageDisponible}
               />
             ))}
           </ul>
