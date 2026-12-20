@@ -28,7 +28,7 @@ vi.mock("../assign-hero-image", () => ({
   assignHeroImage: (input: unknown) => assignHeroImageMock(input),
 }));
 
-import { selectHeroImage, __testInternals } from "../select-hero-image";
+import { heroPhotosActif, selectHeroImage, __testInternals } from "../select-hero-image";
 
 const BANK_HIT = {
   assetId: "asset-1",
@@ -66,7 +66,6 @@ const ORIGINAL_FALLBACK = process.env.HERO_IMAGE_BANK_FALLBACK;
 
 beforeEach(() => {
   process.env.CONTENT_IMAGES_QUALITE = "false";
-  process.env.HERO_PHOTOS_LEGACY = "true"; // circuit photo rallumé : ces tests couvrent le retour arrière
   generateMock.mockReset();
   assignHeroImageMock.mockReset();
   // Défaut « Unsplash uniquement » : fallback OFF sauf opt-in explicite par test.
@@ -206,19 +205,56 @@ describe("buildUnsplashQuery — nettoyage requête", () => {
   });
 });
 
-describe("charte v3.4 : fin des photos Unsplash (défaut)", () => {
-  it("sans HERO_PHOTOS_LEGACY, aucune photo : null, même avec une clé Unsplash et le repli banque", async () => {
+describe("F122 : photos Unsplash actives par défaut, interrupteur HERO_PHOTOS_LEGACY", () => {
+  const entree = {
+    jobId: "job-1",
+    contentType: "blog_article",
+    vertical: "audits",
+    primaryKeyword: "audit IA",
+  };
+
+  it("sans interrupteur posé, la photo est posée par défaut", async () => {
     delete process.env.HERO_PHOTOS_LEGACY;
     process.env.UNSPLASH_ACCESS_KEY = "test-key";
-    process.env.HERO_IMAGE_BANK_FALLBACK = "true";
-    const res = await selectHeroImage({
-      jobId: "job-1",
-      contentType: "blog_article",
-      vertical: "audits",
-      primaryKeyword: "audit IA",
+    generateMock.mockResolvedValueOnce({ output: unsplashOutput() });
+    const res = await selectHeroImage(entree);
+    expect(res?.source).toBe("unsplash");
+    expect(res?.photographerName).toBe("Jane Doe");
+    expect(heroPhotosActif({ NODE_ENV: "test" })).toBe(true);
+  });
+
+  it.each(["false", "0", "off", "non", " FALSE "])(
+    "HERO_PHOTOS_LEGACY=%j coupe les photos : null, aucun appel Unsplash ni repli banque",
+    async (valeur) => {
+      process.env.HERO_PHOTOS_LEGACY = valeur;
+      process.env.UNSPLASH_ACCESS_KEY = "test-key";
+      process.env.HERO_IMAGE_BANK_FALLBACK = "true";
+      const res = await selectHeroImage(entree);
+      expect(res).toBeNull();
+      expect(generateMock).not.toHaveBeenCalled();
+      expect(assignHeroImageMock).not.toHaveBeenCalled();
+    },
+  );
+
+  it("« true » (ancien retour arrière) laisse les photos actives", () => {
+    expect(heroPhotosActif({ HERO_PHOTOS_LEGACY: "true", NODE_ENV: "test" })).toBe(true);
+  });
+
+  it("aucune photo pertinente : null (illustration), jamais de requête générique de dernier recours", async () => {
+    process.env.UNSPLASH_ACCESS_KEY = "test-key";
+    generateMock.mockResolvedValue({
+      output: JSON.stringify({ hotlinkUrl: "", attribution: null }),
     });
+    const res = await selectHeroImage(entree);
     expect(res).toBeNull();
-    expect(generateMock).not.toHaveBeenCalled();
-    expect(assignHeroImageMock).not.toHaveBeenCalled();
+    for (const [req] of generateMock.mock.calls) {
+      expect(JSON.stringify(req)).not.toContain("artificial intelligence business");
+    }
+  });
+
+  it("échec du fournisseur : null, sans lever", async () => {
+    process.env.UNSPLASH_ACCESS_KEY = "test-key";
+    generateMock.mockRejectedValue(new Error("rate limit"));
+    await expect(selectHeroImage(entree)).resolves.toBeNull();
   });
 });

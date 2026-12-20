@@ -86,7 +86,52 @@ describe("decisionInformation [E2]", () => {
       }).motif,
     ).toBe("non_envoye_opposition");
   });
-  it("ne produit jamais non_envoye_erreur", () => {
+  it("dossier plus actif ou entreprise du collaborateur : rien n'est transmis, quel que soit le reste", () => {
+    expect(decisionInformation(avec({ dossierActif: false }))).toEqual({
+      motif: "non_envoye_dossier_inactif",
+      avecCoordonnees: false,
+    });
+    expect(decisionInformation(avec({ dossierActif: true, memeEntreprise: true }))).toEqual({
+      motif: "non_envoye_meme_entreprise",
+      avecCoordonnees: false,
+    });
+    // Sans SIRET, ou entreprise déjà suivie : le contrôle passe avant.
+    expect(decisionInformation(avec({ siret: null, dossierActif: false })).motif).toBe(
+      "non_envoye_dossier_inactif",
+    );
+    expect(decisionInformation(avec({ entrepriseLibre: false, memeEntreprise: true })).motif).toBe(
+      "non_envoye_meme_entreprise",
+    );
+    // Le dossier plus actif l'emporte ; l'interrupteur et la page provisoire restent premiers.
+    expect(decisionInformation(avec({ dossierActif: false, memeEntreprise: true })).motif).toBe(
+      "non_envoye_dossier_inactif",
+    );
+    expect(
+      decisionInformation(avec({ interrupteurInformer: false, dossierActif: false })).motif,
+    ).toBe("non_envoye_interrupteur");
+    expect(decisionInformation(avec({ pageProvisoire: true, memeEntreprise: true })).motif).toBe(
+      "non_envoye_page_provisoire",
+    );
+    // Contrôles passés : rien ne change.
+    expect(decisionInformation(avec({ dossierActif: true, memeEntreprise: false }))).toEqual({
+      motif: "avec_coordonnees",
+      avecCoordonnees: true,
+    });
+  });
+  it("lecture du dossier en échec : échec fermé (non_envoye_erreur), jamais de coordonnées", () => {
+    for (const sur of [
+      { dossierActif: null },
+      { memeEntreprise: null },
+      { dossierActif: true, memeEntreprise: null },
+      { dossierActif: null, memeEntreprise: false },
+    ] satisfies Partial<EntreeDecision>[]) {
+      expect(decisionInformation(avec(sur))).toEqual({
+        motif: "non_envoye_erreur",
+        avecCoordonnees: false,
+      });
+    }
+  });
+  it("sans contrôle du dossier (entrées absentes), ne produit jamais non_envoye_erreur", () => {
     for (const interrupteurInformer of [true, false])
       for (const reglage of ["active", "pause"] as const)
         for (const accordV2 of [true, false])

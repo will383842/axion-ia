@@ -322,6 +322,13 @@ export const APPEL = {
   sans: "Échange gratuit, sans engagement.",
 } as const;
 
+/** La bande d'appel en VERSION CLIENT (sans apporteur) : ni prénom, ni téléphone, ni QR, ni verbe « appelez ». */
+export const APPEL_CLIENT = {
+  titre: "Parlons-en : ",
+  suite: "réservez votre Diagnostic IA.",
+  adresse: "Axion-IA.com · axion-ia.com",
+} as const;
+
 /** Les couleurs de l'affiche : celles de la page web v4 de la personne (palette = `presenteeComme`, jamais le prénom). */
 export interface CouleursAffiche {
   /** Or (elle), anis (lui) ou safran (sans palette) : chiffres, badges, cachet, bouton sur fond sombre. */
@@ -378,6 +385,8 @@ export interface ModeleAffiche {
   urlQr: string;
   legendeQr: string;
   couleurs: CouleursAffiche;
+  /** Version client : la bande d'appel ne porte aucune personne (ni nom, ni photo, ni téléphone, ni QR). */
+  sansApporteur: boolean;
 }
 
 function propre(v: string | null | undefined, max: number): string {
@@ -406,5 +415,21 @@ export function modeleAffiche(d: DonneesAffiche): ModeleAffiche {
         ? `Scannez : la page de ${prenom}`
         : "Scannez pour en savoir plus",
     couleurs: couleursAffiche(d.palette),
+    sansApporteur: false,
+  };
+}
+
+/** Le modèle de l'affiche en VERSION CLIENT : aucune personne, palette neutre, aucun QR (`urlQr` vide). */
+export function modeleAfficheClient(): ModeleAffiche {
+  return {
+    nomComplet: "",
+    prenom: "",
+    initiales: "",
+    telephone: null,
+    photo: null,
+    urlQr: "",
+    legendeQr: "",
+    couleurs: couleursAffiche(null),
+    sansApporteur: true,
   };
 }

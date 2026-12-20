@@ -10,6 +10,7 @@
  * Seuils configurables via ContentGenConfig.key="news_lifecycle".
  */
 
+import { MAX_DEMARRAGES_CRON } from "@/server/queue/lib/max-demarrages-cron";
 import { Worker, type Job } from "bullmq";
 // Fix 2026-08-15 (D7 audit e2e) — `revalidatePath` de next/cache est un no-op
 // SILENCIEUX dans un worker BullMQ (aucun request context) : les pages
@@ -165,6 +166,10 @@ export function startNewsLifecycleWorker(): Worker {
     connection: { url: redisUrl },
     concurrency: 1,
     lockDuration: 120_000,
+    // Un job répétable (cron) dont le verrou expire échappe à maxStalledCount et est rejoué
+    // sans fin (BullMQ, moveStalledJobsToWait). maxStartedAttempts le fait échouer AVANT
+    // d'appeler le traitement après 3 démarrages. File en `attempts: 1` : 3 suffit.
+    maxStartedAttempts: MAX_DEMARRAGES_CRON,
   });
   workerInstance.on("failed", (job, err) => {
     console.error(`[news-lifecycle] job ${job?.id} failed:`, err);

@@ -227,7 +227,7 @@ export function CitiesOrderV3({ initialRows, initialTotal }: Props): React.React
     <AdminPageShell>
       <AdminPageHeader
         title="Ordre des villes"
-        description={`File globale partagée par toutes les campagnes en mode « file globale » (${initialTotal} villes). Drag-and-drop pour réordonner, épinglez les villes prioritaires en tête.`}
+        description={`Cet ordre n'a plus d'effet sur la génération : aucune campagne ne lit plus cette file (${initialTotal} villes). Les villes à traiter se choisissent dans chaque campagne.`}
       />
 
       <div className="mb-[var(--space-admin-6,16px)] grid grid-cols-2 gap-[var(--space-admin-4,8px)] sm:grid-cols-4">
@@ -344,11 +344,11 @@ export function CitiesOrderV3({ initialRows, initialTotal }: Props): React.React
                       onTogglePin={handleTogglePin}
                       style={{
                         position: "absolute",
-                        top: 0,
+                        // Position par `top` : `SortableRow` réserve `transform` au glisser-déposer.
+                        top: `${virtualRow.start}px`,
                         left: 0,
                         width: "100%",
                         height: `${virtualRow.size}px`,
-                        transform: `translateY(${virtualRow.start}px)`,
                       }}
                     />
                   );

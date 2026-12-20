@@ -141,6 +141,7 @@ const TITLES: Record<NotificationCategory, string> = {
   DATA_INCIDENT_ALERT: "Délai CNIL de 72 h",
   REPONSE_NON_REMISE: "Une réponse n'est pas arrivée",
   CONTACT_REPLIED: "Nouvelle réponse d'une personne",
+  PIECE_A_CONTRESIGNER: "Pièce à contresigner",
 };
 
 /**
@@ -1018,6 +1019,8 @@ function formatBody(event: NotificationEvent): string {
       return lignesReponseNonRemise(event.payload)
         .map((l) => escapeMarkdownV2(l))
         .join("\n");
+    case "PIECE_A_CONTRESIGNER":
+      return escapeMarkdownV2(`${event.payload.texte} A contresigner dans la console.`);
     case "CONTACT_REPLIED":
       return lignesContactReplied(event.payload)
         .map((l) => escapeMarkdownV2(l))
@@ -1090,9 +1093,15 @@ export function lignesContactReplied(
 ): string[] {
   const recue = dateValide(p.recueLe);
   const reponse = dateValide(p.receivedAt);
+  const avant = p.pasRappelerAvant ? dateValide(p.pasRappelerAvant) : null;
   return [
     `Demande : ${p.typeDemande ?? "non précisée"}${recue ? `, reçue le ${jourMoisParis(recue)}` : ""}`,
     p.etat === "client" ? "Client" : "Prospect",
+    ...(avant
+      ? [
+          `Une option d'appel est en cours : ne pas rappeler avant le ${jourMoisParis(avant)} à ${heureParis(avant)}.`,
+        ]
+      : []),
     reponse
       ? `Réponse reçue le ${jourMoisParis(reponse)} à ${heureParis(reponse)}`
       : "Réponse reçue",

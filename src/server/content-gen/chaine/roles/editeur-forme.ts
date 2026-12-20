@@ -26,6 +26,7 @@ import {
   type CompteurCout,
   type Correction,
 } from "./commun";
+import { avecConsignes } from "./consignes-editoriales";
 import { nombresDe } from "./nombres";
 import { normaliserTitre } from "./structure-hn";
 import { hrefInterdit, hrefsDe } from "./commun";
@@ -129,7 +130,7 @@ export async function editerForme(
   const { article } = e;
   const avant = analyserArticle(e, article);
   const reponse = await appelerRole(appel, compteur, "editeur", {
-    system: SYSTEM,
+    system: avecConsignes(SYSTEM, e.consignes),
     user: [
       encadrerDonnees("reponse-directe", article.directAnswer),
       encadrerDonnees("article", article.bodyHtml),

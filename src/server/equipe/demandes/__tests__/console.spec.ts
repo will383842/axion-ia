@@ -45,6 +45,12 @@ describe("états mot pour mot [E3]", () => {
     expect(non("non_envoye_interrupteur")).toBe("non envoyé : information éteinte");
     expect(non("non_envoye_opposition")).toBe("non envoyé : opposition");
     expect(non("non_envoye_erreur")).toBe("non envoyé : erreur");
+    expect(non("non_envoye_meme_entreprise")).toBe(
+      "non envoyé : entreprise du collaborateur lui-même, Axion-IA.com répond seule",
+    );
+    expect(non("non_envoye_dossier_inactif")).toBe(
+      "non envoyé : dossier plus actif, Axion-IA.com répond seule",
+    );
   });
   it("e-mail à l'entreprise", () => {
     expect(etatEmailEntreprise({ status: "sent", bouncedAt: null })).toBe("parti");
@@ -94,6 +100,13 @@ describe("pastille #12 [E3]", () => {
     expect(jourOuvreDe(paris("2026-12-04T17:00"))).toBe("2026-12-04");
     expect(jourOuvreDe(paris("2026-12-04T19:00"))).toBe("2026-12-07");
     expect(jourOuvreDe(paris("2026-12-05T11:00"))).toBe("2026-12-07");
+  });
+  it("lundi de Pentecôte : travaillé", () => {
+    expect(jourOuvreDe(paris("2027-05-17T10:00"))).toBe("2027-05-17");
+  });
+  it("24 décembre après-midi : non travaillé, jour ouvré suivant", () => {
+    expect(jourOuvreDe(paris("2026-12-24T11:00"))).toBe("2026-12-24");
+    expect(jourOuvreDe(paris("2026-12-24T14:00"))).toBe("2026-12-28");
   });
   it("s'allume à 18 h 01 le jour même, pas à 17 h 59", () => {
     const recue = paris("2026-12-08T10:00");
@@ -312,5 +325,358 @@ describe("« Avant de rappeler » [E3, relecture]", () => {
     expect(f?.anterieures.map((a) => a.texte)).toEqual(["Société Un"]);
     // [E10b] Le SIRET de la demande sort, pour pré-remplir le formulaire d'affectation.
     expect(f?.siret).toBe("12345678900011");
+  });
+
+  it("la fiche est lue par son identifiant : la liste du membre (300 au plus) n'est pas relue", async () => {
+    const recherches: unknown[] = [];
+    const demandeLue = {
+      id: "d300",
+      submissionId: "s300",
+      memberId: "m1",
+      apporteurId: null,
+      rappelSouhaite: true,
+      informe: "avec_coordonnees",
+      transmiseAt: null,
+      rappelAxionAt: null,
+      rappelAxionPar: null,
+      rappelAxionIssue: null,
+      calendlyEventId: null,
+      presentationId: null,
+      declareeAt: null,
+      issue: "en_cours",
+      creeAt: new Date("2025-01-01T10:00:00Z"),
+      siren: null,
+      siret: null,
+      relance1At: null,
+      relance2At: null,
+      relancesArreteesAt: null,
+      relancesMotif: null,
+      fenetreFinAt: null,
+      fenetreRetireeAt: null,
+      issueAt: null,
+    };
+    const db = {
+      teamMemberDemande: {
+        findUnique: async (a: unknown) => (recherches.push(a), demandeLue),
+        findMany: async (a: unknown) => (recherches.push(a), []),
+      },
+      submission: {
+        findUnique: async () => ({ details: {}, contactEmailHash: null }),
+        findMany: async () => [{ id: "s300", companyName: "Société Ancienne", submittedAt: null }],
+      },
+      teamMember: {
+        findMany: async () => [
+          { id: "m1", slug: "m", firstName: "Marie", locationLabel: null, status: "publie" },
+        ],
+      },
+      emailLog: { findMany: async () => [] },
+      calendlyEvent: { findMany: async () => [] },
+    };
+    const f = await lireDemande("d300", new Date("2026-12-07T10:00:00Z"), db as never);
+    expect(f?.ligne.id).toBe("d300");
+    expect(f?.ligne.entreprise).toBe("Société Ancienne");
+    expect(f?.ligne.pageDe).toContain("Marie");
+    // Aucune lecture de liste par membre : seule la demande est lue, par son identifiant.
+    expect(recherches.filter((r) => (r as { take?: number }).take === 300)).toEqual([]);
+  });
+
+  it("une demande inconnue : rien, sans erreur", async () => {
+    const db = { teamMemberDemande: { findUnique: async () => null } };
+    expect(await lireDemande("absente", new Date(), db as never)).toBeNull();
+  });
+});
+
+describe("fiche d'une demande : offre de priorité", () => {
+  const creeAt = new Date("2026-12-16T10:00:00Z");
+  const base = {
+    id: "d9",
+    submissionId: "s9",
+    memberId: "m1",
+    apporteurId: "a1",
+    rappelSouhaite: true,
+    informe: "avec_coordonnees",
+    transmiseAt: creeAt,
+    rappelAxionAt: null,
+    rappelAxionPar: null,
+    rappelAxionIssue: null,
+    calendlyEventId: null,
+    presentationId: null,
+    declareeAt: null,
+    issue: "en_cours",
+    creeAt,
+    siren: null,
+    siret: null,
+    relance1At: null,
+    relance2At: null,
+    relancesArreteesAt: null,
+    relancesMotif: null,
+    fenetreFinAt: null,
+    fenetreRetireeAt: null,
+    issueAt: null,
+    regime: "garde_v3" as string | null,
+    gardeJusquAt: new Date("2026-12-16T17:00:00Z"),
+    promesseClientAt: new Date("2026-12-16T17:00:00Z"),
+    rappelPersonneAt: null as Date | null,
+    rappelPersonneIssue: null as string | null,
+    repriseAt: null as Date | null,
+    repriseMotif: null as string | null,
+  };
+  const dbDe = (demande: typeof base, evenements: unknown[] = []) =>
+    ({
+      teamMemberDemande: { findUnique: async () => demande, findMany: async () => [demande] },
+      submission: {
+        findUnique: async () => ({ details: {}, contactEmailHash: null }),
+        findMany: async () => [{ id: "s9", companyName: "Atelier", submittedAt: creeAt }],
+      },
+      teamMember: {
+        findMany: async () => [
+          { id: "m1", slug: "m", firstName: "Marie", locationLabel: null, status: "publie" },
+        ],
+      },
+      emailLog: { findMany: async () => [] },
+      calendlyEvent: { findMany: async () => [] },
+      apporteurReseau: { findUnique: async () => ({ prenom: "Dominique" }) },
+      teamMemberEvent: { findMany: async () => evenements },
+    }) as never;
+  const textes = (f: Awaited<ReturnType<typeof lireDemande>>) =>
+    f?.journal.map((j) => j.texte) ?? [];
+  const maintenant = new Date("2026-12-16T11:00:00Z");
+
+  it("offre en cours : heure limite, et rappel noté exactement (envoyé / non envoyé)", async () => {
+    const f = await lireDemande(
+      "d9",
+      maintenant,
+      dbDe(base, [
+        {
+          createdAt: new Date("2026-12-16T16:00:00Z"),
+          details: { demandeId: "d9", statut: "envoye" },
+        },
+      ]),
+    );
+    expect(textes(f)).toContain("Offre de priorité en cours, heure limite : 18 h 00");
+    expect(textes(f)).toContain("Rappel d'une heure avant l'échéance : e-mail envoyé");
+    const g = await lireDemande(
+      "d9",
+      maintenant,
+      dbDe(base, [
+        { createdAt: new Date("2026-12-16T16:00:00Z"), details: { statut: "non_envoye_retenu" } },
+      ]),
+    );
+    expect(textes(g).join("|")).toContain("NON envoyé (adresse retenue)");
+    expect(textes(g).join("|")).not.toContain("e-mail envoyé");
+    const h = await lireDemande(
+      "d9",
+      maintenant,
+      dbDe(base, [
+        {
+          createdAt: new Date("2026-12-16T16:00:00Z"),
+          details: { statut: "non_envoye_sans_adresse" },
+        },
+      ]),
+    );
+    expect(textes(h).join("|")).toContain("NON envoyé (aucune adresse)");
+    expect(textes(h).join("|")).not.toContain("e-mail envoyé");
+  });
+
+  it("offre acceptée : dit qui l'a prise (prénom seulement)", async () => {
+    const f = await lireDemande(
+      "d9",
+      maintenant,
+      dbDe({
+        ...base,
+        rappelPersonneAt: new Date("2026-12-16T12:00:00Z"),
+        rappelPersonneIssue: "acceptee",
+      }),
+    );
+    expect(textes(f)).toContain("Offre acceptée par Dominique");
+  });
+
+  it("offre caduque / doublon fermé / hors régime", async () => {
+    const caduque = await lireDemande(
+      "d9",
+      maintenant,
+      dbDe({ ...base, repriseAt: base.gardeJusquAt, repriseMotif: "garde_echue" }),
+    );
+    expect(textes(caduque)).toContain("Offre caduque : demande prise en charge par la Société");
+    const doublon = await lireDemande(
+      "d9",
+      maintenant,
+      dbDe({ ...base, repriseAt: base.gardeJusquAt, repriseMotif: "garde_doublon_clos" }),
+    );
+    expect(textes(doublon)).toContain("Doublon : offre fermée sans prise en charge");
+    const hors = await lireDemande("d9", maintenant, dbDe({ ...base, regime: null }));
+    expect(textes(hors).join("|")).not.toContain("Offre");
+  });
+
+  it("lecture de l'offre en erreur : la fiche reste affichée", async () => {
+    const db = dbDe(base) as unknown as { teamMemberEvent: { findMany: () => Promise<never> } };
+    db.teamMemberEvent.findMany = async () => {
+      throw new Error("base");
+    };
+    const f = await lireDemande("d9", maintenant, db as never);
+    expect(f).not.toBeNull();
+  });
+});
+
+describe("fiche d'une demande : offre de priorité", () => {
+  const creeAt = new Date("2026-12-16T10:00:00Z");
+  const base = {
+    id: "d9",
+    submissionId: "s9",
+    memberId: "m1",
+    apporteurId: "a1",
+    rappelSouhaite: true,
+    informe: "avec_coordonnees",
+    transmiseAt: creeAt,
+    rappelAxionAt: null,
+    rappelAxionPar: null,
+    rappelAxionIssue: null,
+    calendlyEventId: null,
+    presentationId: null,
+    declareeAt: null,
+    issue: "en_cours",
+    creeAt,
+    siren: null,
+    siret: null,
+    relance1At: null,
+    relance2At: null,
+    relancesArreteesAt: null,
+    relancesMotif: null,
+    fenetreFinAt: null,
+    fenetreRetireeAt: null,
+    issueAt: null,
+    regime: "garde_v3" as string | null,
+    gardeJusquAt: new Date("2026-12-16T17:00:00Z") as Date | null,
+    promesseClientAt: new Date("2026-12-16T17:00:00Z") as Date | null,
+    rappelPersonneAt: null as Date | null,
+    rappelPersonneIssue: null as string | null,
+    repriseAt: null as Date | null,
+    repriseMotif: null as string | null,
+  };
+  const dbDe = (demande: typeof base, evenements: unknown[] = []) =>
+    ({
+      teamMemberDemande: { findUnique: async () => demande, findMany: async () => [demande] },
+      submission: {
+        findUnique: async () => ({ details: {}, contactEmailHash: null }),
+        findMany: async () => [{ id: "s9", companyName: "Atelier", submittedAt: creeAt }],
+      },
+      teamMember: {
+        findMany: async () => [
+          { id: "m1", slug: "m", firstName: "Marie", locationLabel: null, status: "publie" },
+        ],
+      },
+      emailLog: { findMany: async () => [] },
+      calendlyEvent: { findMany: async () => [] },
+      apporteurReseau: { findUnique: async () => ({ prenom: "Dominique" }) },
+      teamMemberEvent: { findMany: async () => evenements },
+    }) as never;
+  const textes = (f: Awaited<ReturnType<typeof lireDemande>>) =>
+    f?.journal.map((j) => j.texte) ?? [];
+  const maintenant = new Date("2026-12-16T11:00:00Z");
+
+  it("offre en cours : heure limite, et rappel noté exactement (envoyé / non envoyé)", async () => {
+    const f = await lireDemande(
+      "d9",
+      maintenant,
+      dbDe(base, [
+        {
+          createdAt: new Date("2026-12-16T16:00:00Z"),
+          details: { demandeId: "d9", statut: "envoye" },
+        },
+      ]),
+    );
+    expect(textes(f)).toContain("Offre de priorité en cours, heure limite : 18 h 00");
+    expect(textes(f)).toContain("Rappel d'une heure avant l'échéance : e-mail envoyé");
+    const g = await lireDemande(
+      "d9",
+      maintenant,
+      dbDe(base, [
+        { createdAt: new Date("2026-12-16T16:00:00Z"), details: { statut: "non_envoye_retenu" } },
+      ]),
+    );
+    expect(textes(g).join("|")).toContain("NON envoyé (adresse retenue)");
+    expect(textes(g).join("|")).not.toContain("e-mail envoyé");
+    const h = await lireDemande(
+      "d9",
+      maintenant,
+      dbDe(base, [
+        {
+          createdAt: new Date("2026-12-16T16:00:00Z"),
+          details: { statut: "non_envoye_sans_adresse" },
+        },
+      ]),
+    );
+    expect(textes(h).join("|")).toContain("NON envoyé (aucune adresse)");
+    expect(textes(h).join("|")).not.toContain("e-mail envoyé");
+  });
+
+  it("ligne appel_v4 : dit l'offre d'appel et le rendu à l'équipe, jamais « offre de priorité »", async () => {
+    const f = await lireDemande("d9", maintenant, dbDe({ ...base, regime: "appel_v4" }));
+    expect(textes(f)).toContain("Offre d'appel posée, heure limite : 18 h 00");
+    expect(textes(f).join("|")).not.toContain("priorité");
+    const g = await lireDemande(
+      "d9",
+      maintenant,
+      dbDe({ ...base, regime: "appel_v4", repriseAt: new Date("2026-12-16T17:00:00Z") }),
+    );
+    expect(textes(g)).toContain("Offre d'appel non prise : demande rendue à l'équipe");
+    const h = await lireDemande(
+      "d9",
+      maintenant,
+      dbDe({
+        ...base,
+        regime: "appel_v4",
+        gardeJusquAt: null,
+        promesseClientAt: null,
+        repriseAt: new Date("2026-12-16T11:00:00Z"),
+        repriseMotif: "occupee_a_reception",
+      }),
+    );
+    expect(textes(h)).toContain("Entreprise déjà suivie : demande rendue à l'équipe");
+    const i = await lireDemande(
+      "d9",
+      maintenant,
+      dbDe({ ...base, regime: "appel_v4", promesseClientAt: null }),
+    );
+    expect(textes(i).join("|")).toContain("Doublon rattaché à une offre d'appel en cours");
+  });
+
+  it("offre acceptée : dit qui l'a prise (prénom seulement)", async () => {
+    const f = await lireDemande(
+      "d9",
+      maintenant,
+      dbDe({
+        ...base,
+        rappelPersonneAt: new Date("2026-12-16T12:00:00Z"),
+        rappelPersonneIssue: "acceptee",
+      }),
+    );
+    expect(textes(f)).toContain("Offre acceptée par Dominique");
+  });
+
+  it("offre caduque / doublon fermé / hors régime", async () => {
+    const caduque = await lireDemande(
+      "d9",
+      maintenant,
+      dbDe({ ...base, repriseAt: base.gardeJusquAt, repriseMotif: "garde_echue" }),
+    );
+    expect(textes(caduque)).toContain("Offre caduque : demande prise en charge par la Société");
+    const doublon = await lireDemande(
+      "d9",
+      maintenant,
+      dbDe({ ...base, repriseAt: base.gardeJusquAt, repriseMotif: "garde_doublon_clos" }),
+    );
+    expect(textes(doublon)).toContain("Doublon : offre fermée sans prise en charge");
+    const hors = await lireDemande("d9", maintenant, dbDe({ ...base, regime: null }));
+    expect(textes(hors).join("|")).not.toContain("Offre");
+  });
+
+  it("lecture de l'offre en erreur : la fiche reste affichée", async () => {
+    const db = dbDe(base) as unknown as { teamMemberEvent: { findMany: () => Promise<never> } };
+    db.teamMemberEvent.findMany = async () => {
+      throw new Error("base");
+    };
+    const f = await lireDemande("d9", maintenant, db as never);
+    expect(f).not.toBeNull();
   });
 });

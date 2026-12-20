@@ -3,7 +3,8 @@
  *
  * `"ancienne"` = le site actuel, seul visible du public. `"nouvelle"` = la version v2027.
  * Basculer = une PR d'une ligne (+ le délai d'une mise en ligne) ; revenir = la PR inverse.
- * Décision de Will tant que le « oui » écrit de Williams n'est pas donné : tout reste à `"ancienne"`.
+ * Allumage groupe 1 (PR en brouillon) : header, footer, accueil, tarifs et journee-ia sont à `"nouvelle"` ;
+ * toutes les autres clés restent à `"ancienne"` jusqu'aux groupes suivants.
  *
  * `pages` : une clé par page ou famille de pages refaites, TOUTES posées dès le socle (aucune PR de famille
  * n'a à toucher ce fichier). Lu par `choix.ts` (`pageNouvelle`).
@@ -12,11 +13,11 @@
  * L'aperçu admin passe par `draftMode()` (cf. `apercu.ts`).
  */
 export const REFONTE = {
-  header: "ancienne",
-  footer: "ancienne",
+  header: "nouvelle",
+  footer: "nouvelle",
   pages: {
-    accueil: "ancienne",
-    "journee-ia": "ancienne",
+    accueil: "nouvelle",
+    "journee-ia": "nouvelle",
     appel: "ancienne",
     audit: "ancienne",
     "audit-niveau": "ancienne",
@@ -29,7 +30,7 @@ export const REFONTE = {
     "mise-en-place-fonction": "ancienne",
     "sites-web": "ancienne",
     "sites-web-gabarit": "ancienne",
-    tarifs: "ancienne",
+    tarifs: "nouvelle",
     "a-propos": "ancienne",
     faq: "ancienne",
     "faq-thematique": "ancienne",
@@ -81,3 +82,12 @@ export type ChoixRefonte = "ancienne" | "nouvelle";
 
 /** Clé d'une page (ou famille de pages) refaite. */
 export type PageRefonte = keyof typeof REFONTE.pages;
+
+/**
+ * Vrai dès qu'une page est à « nouvelle » : la maquette est un site entier, une page v2027 ne s'affiche donc
+ * jamais sous l'ancien en-tête ni l'ancien pied (menu, boutons et pied différents de la maquette). Tout à
+ * « ancienne » : faux, rien ne change pour le public. Lu par `app/[locale]/layout.tsx`.
+ */
+export const UNE_PAGE_NOUVELLE: boolean = (Object.values(REFONTE.pages) as string[]).includes(
+  "nouvelle",
+);

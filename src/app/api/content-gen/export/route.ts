@@ -20,6 +20,10 @@ import type {
   IndexationTier,
   PublishStatus,
 } from "../../../../../prisma/generated/client";
+import {
+  listerContenusARattraper,
+  PLAFOND_RATTRAPAGE,
+} from "@/server/content-gen/publication/rattrapage-publication";
 import { requireAdmin } from "@/server/actions/content-gen/_auth";
 
 const MAX_ROWS = 10_000;
@@ -164,15 +168,34 @@ async function exportArticles(searchParams: URLSearchParams): Promise<Response> 
   });
 }
 
+/** Lecture seule : les contenus du tableau « Sera publié par le rattrapage » (même sélection), en JSON. */
+async function exportRattrapage(): Promise<Response> {
+  const contenus = await listerContenusARattraper(prisma, PLAFOND_RATTRAPAGE);
+  return Response.json(
+    contenus.map((c) => ({
+      id: c.id,
+      titre: c.titre,
+      type: c.type,
+      date: c.date.toISOString(),
+      texte: c.texte,
+    })),
+    { headers: { "Cache-Control": "no-store" } },
+  );
+}
+
 export async function GET(req: NextRequest): Promise<Response> {
   try {
     await requireAdmin();
-  } catch {
-    return new Response("unauthorized", { status: 401 });
+  } catch (e) {
+    const forbidden = e instanceof Error && e.message === "forbidden";
+    return new Response(forbidden ? "forbidden" : "unauthorized", {
+      status: forbidden ? 403 : 401,
+    });
   }
   const { searchParams } = new URL(req.url);
   const type = searchParams.get("type") ?? "jobs";
   if (type === "jobs") return exportJobs(searchParams);
   if (type === "articles") return exportArticles(searchParams);
-  return new Response("invalid type — accepted: jobs | articles", { status: 400 });
+  if (type === "rattrapage") return exportRattrapage();
+  return new Response("invalid type — accepted: jobs | articles | rattrapage", { status: 400 });
 }

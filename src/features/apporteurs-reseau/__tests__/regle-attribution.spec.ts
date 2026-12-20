@@ -708,14 +708,21 @@ describe("durcissements mineurs (relecture du 25/11)", () => {
 describe("verrous du lot 2 : module pur, aucun branchement", () => {
   const DOSSIER = join(process.cwd(), "src/features/apporteurs-reseau");
 
-  it("regle-attribution.ts n'importe que le contrat 2.8 (empreinte et version) et ./regles", () => {
+  it("regle-attribution.ts n'importe que le contrat 2.8 (empreinte et version), l'interrupteur 2.11 et ./regles", () => {
     const source = readFileSync(join(DOSSIER, "regle-attribution.ts"), "utf8");
     const imports = [...source.matchAll(/\bfrom\s+"([^"]+)"|\bimport\s+"([^"]+)"|import\(/g)].map(
       (m) => m[1] ?? m[2] ?? "import()",
     );
     // L'empreinte du contrat joint (art. 13.5) vient de `console-texte.ts` : la liste est figée là-bas.
     // `CONTRAT_VERSION` sert au verrou « la règle ne s'applique jamais à un contrat qui ne la contient pas ».
-    expect(imports).toEqual(["./avenant/console-texte", "./contrat-v2", "./regles"]);
+    // `contrat2_11Actif` (avenant n° 2) : la règle de la réservation a une base contractuelle quand le contrat 2.11
+    // est allumé (un avenant n° 2 enregistré n'existe que dans ce cas). Lecture d'interrupteur seulement.
+    expect(imports).toEqual([
+      "./avenant/console-texte",
+      "./contrat-v2",
+      "./interrupteur-contrat-2-11",
+      "./regles",
+    ]);
     expect(source).not.toMatch(/process\.env|require\(/);
   });
 });

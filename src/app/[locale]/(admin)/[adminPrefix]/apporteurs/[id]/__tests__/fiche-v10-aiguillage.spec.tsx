@@ -325,7 +325,10 @@ async function rendre(onglet?: string): Promise<string> {
 }
 
 /** Le contenu de l'onglet : tout ce qui suit le fournisseur `BlocDecision`. */
-const contenuOnglet = (h: string): string => h.slice(h.indexOf("<div data-bloc-decision"));
+// IMP-25 : la carte « Son espace » porte des formulaires d'action serveur : React ajoute alors un script
+// de relecture des soumissions en fin de page. Il n'est pas du contenu de l'onglet.
+const contenuOnglet = (h: string): string =>
+  h.slice(h.indexOf("<div data-bloc-decision")).replace(/<script>[\s\S]*?<\/script>/g, "");
 const hrefsOnglets = (h: string): string[] => [
   ...new Set([...h.matchAll(/href="([^"]*\?onglet=[a-z]+)"/g)].map((m) => m[1] as string)),
 ];

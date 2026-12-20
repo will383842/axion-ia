@@ -67,6 +67,8 @@ export interface BarometerFilter {
   companySize?: string | null;
   sector?: string | null;
   region?: string | null;
+  /** Écarte les réponses de démonstration (`visitor_id` commençant par `seed:`). */
+  sansSeed?: boolean;
 }
 
 /** Champs single-choice : id de question (clé payload) → colonne SQL. */
@@ -207,6 +209,7 @@ function whereConds(f: BarometerFilter): Prisma.Sql[] {
   if (f.companySize) c.push(Prisma.sql`company_size = ${f.companySize}::"CompanySize"`);
   if (f.sector) c.push(Prisma.sql`sector = ${f.sector}`);
   if (f.region) c.push(Prisma.sql`region = ${f.region}`);
+  if (f.sansSeed) c.push(Prisma.sql`(visitor_id IS NULL OR visitor_id NOT LIKE 'seed:%')`);
   return c;
 }
 

@@ -72,6 +72,8 @@ export const REGLAGES_PAR_DEFAUT: ReglagesPorte = Object.freeze({
   motsMinPointCle: 5,
   liensInternesMin: 3,
   apportsMin: 2,
+  // Seuils calibrés sur les articles. Les voisins de type FAQ ne sont qu'en ALERTE (jamais
+  // blocage ni pénalité) tant que non calibrés : voir TYPES_VOISINS_EN_ALERTE_SEULE (unicite.ts).
   cosinusBloque: 0.85,
   cosinusAlerte: 0.8,
   cosinusProximiteMin: 0.7,

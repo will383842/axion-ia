@@ -8,6 +8,7 @@
  * `presentations.ts` (console, espace) ré-exporte ces noms : ses appelants ne changent pas.
  */
 
+import { MESSAGE_VAUT_ECHANGE, presentationNeeDUneAcceptation } from "./offre-acceptee";
 import { prisma } from "@/lib/prisma";
 import { decryptPii } from "@/lib/pii-crypto";
 import type { StatutPresentation } from "../../../prisma/generated/client";
@@ -25,7 +26,13 @@ import { fenetreOuverteParUnAutre, mettreEnAttente } from "./file-attente";
 import { avoirEuUneFinDOccupationDepuisLEcartement } from "./file-attente-rang-suivant";
 import { ordreDeFile } from "./file-attente-regles";
 import { lireFenetrePage, type DbFenetre } from "./fenetre-page";
-import { lireAutresOccupants, priseEnChargeSocieteOccupe, type DbSociete } from "./occupation";
+import {
+  clientEtablissements,
+  lireAutresOccupants,
+  priseEnChargeSocieteOccupe,
+  type DbSociete,
+} from "./occupation";
+import { optionAppelOccupe, type DbOptionAppel } from "./option-appel";
 import {
   finReservation,
   optionsFenetre,
@@ -153,7 +160,7 @@ function ligneRecoupePerimetre(l: LigneFileAttente, p: Etablissement): boolean {
  * ligne n'est pas encore `informee` : sans ce contrôle, un « Bien reçu » d'un tiers passerait
  * devant le premier rang, qui ne serait jamais prévenu.
  */
-async function premierRangEnAttenteQuiSeraitInforme(
+export async function premierRangEnAttenteQuiSeraitInforme(
   db: Pick<typeof prisma, "presentationEntreprise" | "declarationEnAttente">,
   p: { siren: string; apporteurId: string },
   perimetre: Etablissement,
@@ -192,7 +199,7 @@ async function premierRangEnAttenteQuiSeraitInforme(
  * SIREN) ne passent pas tous les deux.
  */
 export async function refusBienRecu(
-  db: Pick<typeof prisma, "presentationEntreprise" | "declarationEnAttente">,
+  db: Pick<typeof prisma, "presentationEntreprise" | "declarationEnAttente" | "teamMemberDemande">,
   presentationId: string,
   maintenant: Date,
 ): Promise<string | null> {
@@ -209,7 +216,9 @@ export async function refusBienRecu(
   if (dejaAttribueeAUnAutre(autres, p.apporteurId)) return MESSAGE_DEJA_ATTRIBUEE;
   // G (art. 3.5) : une prise en charge VIVANTE de la Société occupe le périmètre ; « Bien reçu »
   // laisserait l'apporteur et la Société sur la même entreprise.
-  const perimetre = (await lireEtablissements([presentationId])).get(presentationId)!;
+  const perimetre = (await lireEtablissements([presentationId], clientEtablissements(db))).get(
+    presentationId,
+  )!;
   // E9b : ce que la Société a enregistré après la transmission de la demande n'est pas opposable.
   const fenetre = await lireFenetrePage(presentationId, db as unknown as DbFenetre);
   const optionsPage = optionsFenetre(fenetre, p.recueAt);
@@ -235,6 +244,17 @@ export async function refusBienRecu(
     )
   )
     return MESSAGE_SOCIETE_PREMIERE;
+  // Une option d'appel d'un autre apporteur (même échue, tant qu'elle n'est pas reprise) occupe aussi le périmètre :
+  // refus neutre, le texte existant, jamais l'autre apporteur nommé.
+  if (
+    await optionAppelOccupe(db as unknown as DbOptionAppel, {
+      siren: p.siren,
+      siret: perimetre.entreprise ? null : perimetre.siret,
+      saufApporteurId: p.apporteurId,
+      maintenant,
+    })
+  )
+    return MESSAGE_DEJA_ATTRIBUEE;
   // Contrat 2.8 (art. 3.2 / 3.5) : une présentation `terminee` encore dans ses 30 jours de repos
   // occupe toujours l'entreprise (même garde que la saisie : `presentationOccupe`).
   const terminees = autres.filter((a) => a.statut === "terminee");
@@ -460,6 +480,11 @@ export async function appliquerReponse(
 ): Promise<{ ok: true; message: string } | { ok: false; message: string }> {
   const d = await chargerDonneesEnvoi(id);
   if (!d) return { ok: false, message: "Présentation introuvable." };
+  // Verdict n° 2 : « Bien reçu » envoie l'e-mail 7.2 à l'entreprise. Une présentation née de l'acceptation d'une offre de
+  // priorité (avenant [X].3 et [X].7) n'en reçoit aucun : même fermeture que le démenti.
+  if (reponse === "bien_recu" && (await presentationNeeDUneAcceptation(id))) {
+    return { ok: false, message: MESSAGE_VAUT_ECHANGE };
+  }
   if (!d.presentation.personneEmail && reponse === "bien_recu") {
     return { ok: false, message: "La personne présentée n'a pas d'adresse e-mail lisible." };
   }

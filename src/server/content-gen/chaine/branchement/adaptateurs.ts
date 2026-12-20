@@ -11,8 +11,8 @@
  * d'un chiffre inventé.
  */
 
-import { slugify } from "@/lib/slug";
 import type { GeneratorOutput } from "../../generators/types";
+import { tacheDuSujet } from "../../plan-365/plan-365";
 import type { SujetPlan365 } from "../../plan-365/types";
 import {
   appendSourcesSection,
@@ -27,6 +27,7 @@ import { apportsAConserver } from "../../porte-qualite/apports";
 import type { Besoin, ContenuARelire } from "../orchestrateur";
 import { hrefInterdit, type RoleChaine } from "../roles/commun";
 import { PREFIXE_REFERENCE_PLAN365, type ContextePlan365 } from "../roles/strateg-brief";
+import { slugSeo } from "./slug-seo";
 
 /** Marqueur du fact-check Claude en aval : la chaîne ne le pose JAMAIS (conception § 3.5). */
 export const MARQUEUR_FACT_CHECK_CLAUDE = "factCheckClaudePasse";
@@ -71,6 +72,7 @@ export function contextePlanDepuisSujet(sujet: SujetPlan365): ContextePlan365 {
     longueurCible: typeof sujet.longueurCible === "number" ? sujet.longueurCible : null,
     liensInternes: liensInternesDuPlan(sujet),
     sourcesOfficielles: [...(sujet.sourcesOfficielles ?? [])],
+    ...(sujet.motCle?.trim() ? { motCle: sujet.motCle.trim() } : {}),
   };
 }
 
@@ -82,6 +84,7 @@ export function contextePlanDepuisSujet(sujet: SujetPlan365): ContextePlan365 {
  *  - l'angle, la longueur, les liens et les sources du plan passent en DONNÉES (`contextePlan`).
  */
 export function besoinDepuisSujetPlan365(sujet: SujetPlan365, contenuId: string): Besoin {
+  const tacheSujet = tacheDuSujet(sujet);
   return {
     contenuId,
     strateg: {
@@ -96,6 +99,8 @@ export function besoinDepuisSujetPlan365(sujet: SujetPlan365, contenuId: string)
       contextePlan: contextePlanDepuisSujet(sujet),
     },
     sujetSensible: sujetPlan365Sensible(sujet),
+    ...(sujet.secteurSlug ? { secteurSlug: sujet.secteurSlug } : {}),
+    ...(tacheSujet !== null ? { tacheSujet } : {}),
   };
 }
 
@@ -182,7 +187,7 @@ export function metaTitleDepuisQuestion(question: string): string {
 /**
  * Sortie du worker de génération pour un contenu que la chaîne a relu.
  *  - `title` = la question du plan (titre imposé), même si le H1 du brief diffère : l'écart est écrit
- *    au journal ; `slug` = `slugify(motCle)` ; `metaTitle` borné à 49 caractères ;
+ *    au journal ; `slug` = `slugSeo(motCle)` ; `metaTitle` borné à 49 caractères ;
  *  - HTML assaini (`sanitizeContentGenHtmlSansH1`), liens interdits retirés, section Sources posée
  *    d'après les faits du dossier ; scores par les mêmes fonctions que le dépôt ;
  *  - ne pose JAMAIS `factCheckClaudePasse` : ce marqueur reste réservé au fact-check Claude, en
@@ -199,7 +204,7 @@ export function sortieDepuisContenu(
     journal.push("titre_du_brief_remplace_par_la_question_du_plan");
   }
 
-  const slug = slugify(sujet.motCle);
+  const slug = slugSeo(sujet.motCle);
   const metaTitle = metaTitleDepuisQuestion(titre);
 
   // B07 : l'assainissement retire les commentaires, donc les marqueurs d'apport. On relève les

@@ -54,6 +54,7 @@ import { parseLlmJson } from "../shared/parse-llm-json";
 import { generateAvecRelance } from "../shared/relance-sortie";
 import { escapeLlmInput } from "../shared/prompt-input-escape";
 import { logStep } from "../shared/generation-log";
+import { consigneDePasse, regleTitreActuel } from "./consigne-passe";
 import type { Generator, GeneratorBaseInput, GeneratorOutput } from "./types";
 import { getBrandVoiceForContentType } from "../brand/brand-voice";
 import { consigneLisibiliteV2 } from "../brand/consigne-lisibilite";
@@ -63,6 +64,11 @@ import { consigneJourneeIA } from "../knowledge/journee-ia-fiche";
 import { REGLE_CHIFFRES_SOURCES, sectionChiffresVerifies } from "../kb/chiffres-verifies";
 import { pickInternalExpert, buildExpertQuote } from "../brand/expert-bank";
 import { getGlossaryContext } from "../brand/glossary-context";
+import {
+  blocContenuUtileGuide,
+  blocFichesGuide,
+  blocNeutraliteActualite,
+} from "./branchement-guide";
 import { injectInternalLinks } from "../links/internal-link-catalog";
 import { injectExternalLinks } from "../links/external-links-injector";
 import { getIntentPromptAddendum } from "../shared/intent-prompt-adapter";
@@ -73,14 +79,57 @@ const QUALITY_THRESHOLD = 55;
 const MAX_QUALITY_ITERATIONS = 2;
 const BUDGET_CAP_USD = 0.1;
 
+/** Les deux H2 fixes de toute actualité (R1). Leur absence passe par la boucle qualité. */
+export const H2_CE_QUE_CA_CHANGE = "Ce que ça change pour vous";
+export const H2_NOTRE_RECOMMANDATION = "Notre recommandation";
+
+function normaliserIntitule(t: string): string {
+  return t
+    .replace(/<[^>]+>/g, " ")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[\u2019\u2018]/g, "'")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+}
+
+/** Vrai si le nom de la source RSS apparaît dans le texte (interdit : la source ne se nomme pas). */
+export function sourceNommeeDansTexte(
+  bodyText: string,
+  rssSourceName: string | null | undefined,
+): boolean {
+  const nom = (rssSourceName ?? "").trim();
+  return nom !== "" && bodyText.toLowerCase().includes(nom.toLowerCase());
+}
+
+/** Intitulés H2 obligatoires absents du corps (liste vide = conforme). Pure, sans appel IA. */
+export function h2ObligatoiresManquants(bodyHtml: string): string[] {
+  const presents = new Set(
+    Array.from((bodyHtml ?? "").matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/gi), (m) =>
+      normaliserIntitule(m[1] ?? ""),
+    ),
+  );
+  return [H2_CE_QUE_CA_CHANGE, H2_NOTRE_RECOMMANDATION].filter((h) => {
+    // « cela » et « ça » sont tous deux acceptés (la consigne de lisibilité dit « cela »).
+    const variantes = [h, h.replace("ça", "cela")];
+    return !variantes.some((v) => presents.has(normaliserIntitule(v)));
+  });
+}
+
 export const SYSTEM_PROMPT_BASE = `Tu es un journaliste expert en IA produisant un article d'actualité en français optimisé SEO/AEO 2026.
 Règles absolues :
 - Introduction : commence par l'information elle-même, pas par "Chez Axion-IA" — l'intro est centrée sur l'actu.
 - Style journalistique : réactif, factuel, contextuel. Explique l'info, donne le contexte marché, puis impact concret pour les entreprises françaises de toutes tailles, en nuançant selon la taille quand c'est pertinent.
 - INTERDICTION DE CITER LA SOURCE : ne mentionne JAMAIS dans le body visible le nom du média/site/source d'origine ni d'expressions du type "Selon X", "d'après Y", "le média Z rapporte". Présente l'information comme un constat factuel ré-analysé sous le prisme Axion-IA. (Traçabilité préservée côté machine via JSON-LD \`isBasedOn\` au publish — AI Act art. 50.)
 - Ré-écriture TOTALE obligatoire (garde-fou anti-régurgitation Jaccard 5-gram BLOQUANT à 0.10 — échec = article NON indexé) : n'emprunte AUCUNE tournure du résumé source. Change l'ANGLE (pars de l'impact opérationnel pour les entreprises françaises, jamais du fil chronologique de la source), l'ORDRE des idées, le vocabulaire et la structure de phrases. Aucune séquence de 5 mots consécutifs ne doit être identique à la source. Traite le résumé comme une matière première factuelle à ré-analyser, jamais comme un texte à paraphraser.
-- Structure : 3 à 6 sous-titres <h2> (section Axion-IA finale incluse), article scannable, aucun <h2> vide.
-- Section Axion-IA : UNE section H2 en fin d'article ("Ce que cela signifie pour les entreprises françaises") — angle conseil, en distinguant si utile les petites structures et les grands comptes.
+- Public : un dirigeant d'entreprise, pressé, qui veut savoir quoi faire. Pas de jargon sans explication.
+- Le lecteur est un patron de petite entreprise qui n'est PAS informaticien. Écris comme pour lui expliquer de vive voix.
+- Au plus 3 termes techniques dans tout l'article, chacun expliqué en mots de tous les jours à sa première apparition (une comparaison concrète est bienvenue).
+- Interdit : les détails de mise en œuvre pour développeurs (noms d'API, de SDK, d'endpoints, profils d'inférence, régions cloud, architecture ou poids du modèle, nombre de paramètres, commandes). À la place : ce que l'entreprise peut en faire et qui, chez elle, devrait regarder le sujet (le prestataire informatique, par exemple).
+- Un même mot technique (ex. « agent ») ne revient pas plus de 3 fois ; varie avec des mots simples (« assistant qui agit seul »).
+- Les noms de produits pour développeurs ne vont ni dans le titre ni dans le chapeau.
+- Structure : 3 à 6 sous-titres <h2>, article scannable, aucun <h2> vide. DEUX <h2> sont obligatoires, avec exactement ces intitulés et dans cet ordre, en fin d'article : « ${H2_CE_QUE_CA_CHANGE} » (l'effet concret sur une petite entreprise) puis « ${H2_NOTRE_RECOMMANDATION} » (notre avis, net : ce qu'il faut faire, ou ne pas faire, et dans quel ordre).
 - CTA discret en fin d'article uniquement : "Axion-IA accompagne les entreprises dans leur transformation IA — contact@axion-ia.com."
 - Le keyword principal DOIT apparaître textuellement dans le H1.
 - 0 délai chiffré, 0 prix en dur.
@@ -203,15 +252,16 @@ export const blogFromRssGenerator: Generator = {
     let lastTokensInput = 0;
     let lastTokensOutput = 0;
     let lastCitations: ReadonlyArray<{ url: string; title: string; publishedAt?: string }> = [];
-    let prevFeedback = input.improvementFeedback ?? "";
+    let prevFeedback = "";
     let lastPromptHash = ""; // P0-3 AI Act art. 50
     const glossaryContext = getGlossaryContext(
       [input.primaryKeyword ?? topic].filter((k): k is string => !!k),
     );
 
     while (iteration < MAX_QUALITY_ITERATIONS) {
-      const feedbackSection = prevFeedback
-        ? `\n\n## Retour qualité passe précédente\n${prevFeedback}\nCorrige impérativement ces points.`
+      const retourDePasse = consigneDePasse(input.improvementFeedback, prevFeedback);
+      const feedbackSection = retourDePasse
+        ? `\n\n## Retour qualité passe précédente\n${retourDePasse}\nCorrige impérativement ces points.${regleTitreActuel(input)}`
         : "";
 
       const userPrompt = `Génère un article d'actualité Axion-IA sur le sujet : "${safeTopic}".
@@ -225,7 +275,7 @@ ${glossaryContext ? `\n${glossaryContext}` : ""}
 Pour le paragraphe final sur l'impact uniquement, ${consigneAngle(input.jobId)}
 L'introduction reste centrée sur l'information elle-même.
 ${consigneJourneeIA(topic, input.primaryKeyword, ...(input.secondaryKeywords ?? []), input.rssItemTitle, input.rssItemSummary)}
-${sectionChiffresVerifies()}
+${sectionChiffresVerifies()}${blocNeutraliteActualite()}${blocFichesGuide(input)}${blocContenuUtileGuide("questions")}
 ## Avis d'expert
 "expertTake" = une prise de position de ${expert.name} (${expert.title}) : perspective d'expert concise et utile sur le sujet, sans chiffre inventé.
 ## Output attendu (JSON)
@@ -346,7 +396,16 @@ ${sectionChiffresVerifies()}
         ? checkRssSimilarity(bodyText, input.rssItemSummary, 0.1)
         : { similarity: 0, threshold: 0.1, passed: true };
 
-      if (qualityScore >= QUALITY_THRESHOLD && rssSim.passed) {
+      const h2Manquants = h2ObligatoiresManquants(parsed.bodyHtml ?? "");
+
+      const sourceNommee = sourceNommeeDansTexte(bodyText, input.rssSourceName);
+
+      if (
+        qualityScore >= QUALITY_THRESHOLD &&
+        rssSim.passed &&
+        h2Manquants.length === 0 &&
+        !sourceNommee
+      ) {
         await logStep(
           input.jobId,
           "quality_loop_pass",
@@ -381,6 +440,11 @@ ${sectionChiffresVerifies()}
         const violations = doctrine.blockingViolations.map((v) => v.pattern).join(", ");
         issues.push(`violations doctrine : ${violations}`);
       }
+      if (h2Manquants.length > 0) {
+        issues.push(
+          `sous-titres <h2> obligatoires absents : ${h2Manquants.map((h) => `« ${h} »`).join(", ")} (intitulés exacts, en fin d'article)`,
+        );
+      }
       if (wordCount < 400) issues.push(`contenu trop court (${wordCount} mots, minimum 400)`);
       // Longueur titre/meta hors cible = points SEO perdus (scoreTitle 50-60,
       // scoreMetaDescription 140-160). Feedback pour correction à l'itération suivante.
@@ -393,10 +457,7 @@ ${sectionChiffresVerifies()}
       // V-06 P0a (Sprint Correctif 2026-05-22) — gate INVERSÉ : si la source RSS
       // est mentionnée dans le body, c'est un fail (directive Will "ne pas dire
       // la source"). Traçabilité source via JSON-LD NewsArticle.isBasedOn.
-      if (
-        input.rssSourceName &&
-        bodyText.toLowerCase().includes(input.rssSourceName.toLowerCase())
-      ) {
+      if (sourceNommee && input.rssSourceName) {
         issues.push(
           `mention de la source "${input.rssSourceName}" détectée dans le body — interdit (la source ne doit jamais apparaître visiblement, traçabilité via JSON-LD isBasedOn)`,
         );
@@ -420,6 +481,12 @@ ${sectionChiffresVerifies()}
     }
 
     parsed = { ...parsed, bodyHtml: sanitizeContentGenHtmlSansH1(parsed.bodyHtml ?? "") };
+    // Mesuré AVANT l'ajout des sources d'autorité et des liens internes : leurs libellés peuvent
+    // porter le nom du flux (« Google », « OpenAI ») sans que l'article cite sa source.
+    const sourceNommeeFinale = sourceNommeeDansTexte(
+      parsed.bodyHtml.replace(/<[^>]+>/g, " ").replace(/\s+/g, " "),
+      input.rssSourceName,
+    );
     // Citations déterministes (2026-06-25) : sécurise l'intent informational
     // (≥3 citations) même si le LLM n'intègre aucun lien d'autorité. Idempotent.
     parsed = {
@@ -471,6 +538,19 @@ ${sectionChiffresVerifies()}
 
     const qualityScore = qualityFromScores(seo.score, readability.score, doctrine.passed);
 
+    // Revérification finale (la dernière passe n'est jamais acceptée par la boucle) : une
+    // source nommée ou un H2 obligatoire absent ne part jamais en tier_1 ; passage tier_3.
+    const h2ManquantsFinal = h2ObligatoiresManquants(parsed.bodyHtml);
+    const defautEditorial = h2ManquantsFinal.length > 0 || sourceNommeeFinale;
+    if (defautEditorial) {
+      await logStep(
+        input.jobId,
+        "rss_similarity_block",
+        `Défaut après quality loop (H2 absents : ${h2ManquantsFinal.join(", ") || "aucun"} ; source nommée : ${sourceNommeeFinale ? "oui" : "non"}) — tier_3 forcé`,
+        { h2Manquants: h2ManquantsFinal, sourceNommee: sourceNommeeFinale },
+      );
+    }
+
     const soft404 = evaluateSoft404({
       wordCount,
       hasFullLocalBusinessJsonLd: false,
@@ -500,11 +580,12 @@ ${sectionChiffresVerifies()}
     // l'interrupteur `policies.newsAutoPublish` côté worker (OFF → review queue),
     // pas par un plafond de tier ici. Reste tier_3 si soft-404, doctrine KO, ou
     // régurgitation de la source RSS non résolue (V-06 P0b) — anti-plagiat/HCU.
-    const indexationTier: GeneratorOutput["indexationTier"] = soft404.isSoft404
-      ? "tier_3_noindex_nofollow"
-      : doctrine.passed && qualityScore >= 55 && finalRssSim.passed
-        ? "tier_1_indexable"
-        : "tier_3_noindex_nofollow";
+    const indexationTier: GeneratorOutput["indexationTier"] =
+      soft404.isSoft404 || defautEditorial
+        ? "tier_3_noindex_nofollow"
+        : doctrine.passed && qualityScore >= 55 && finalRssSim.passed
+          ? "tier_1_indexable"
+          : "tier_3_noindex_nofollow";
 
     const expertQuote = buildExpertQuote(expert, parsed.expertTake);
 
