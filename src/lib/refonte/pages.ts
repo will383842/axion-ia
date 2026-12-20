@@ -18,7 +18,7 @@ export const REFONTE = {
   pages: {
     accueil: "nouvelle",
     "journee-ia": "nouvelle",
-    appel: "ancienne",
+    appel: "nouvelle",
     audit: "ancienne",
     "audit-niveau": "ancienne",
     "audit-demande": "ancienne",

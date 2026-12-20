@@ -4,8 +4,8 @@
  * ⚠️ MÊME CONTRAT SERVEUR que l'ancien formulaire (`reserver/actions.ts` inchangée) : mêmes noms de champs (`CHAMPS`),
  * même leurre (`CHAMP_LEURRE`), même POST-redirect-GET. Les trois champs du contrat de la PR 3893 (`entreprise`, `un_mot`,
  * `porte`) sont FACULTATIFS côté serveur : le formulaire rend `entreprise` obligatoire (décision de Williams, 16/12) et
- * `un_mot` facultatif ; le serveur les valide mais NE LES STOCKE PAS encore (migration en attente) : tant que le stockage
- * n'est pas en ligne, ce formulaire ne doit pas être basculé (voir la PR).
+ * `un_mot` facultatif ; le serveur les valide et les STOCKE après la réservation (`server/calendly/demande-ecriture.ts`,
+ * table `rendez_vous_demandes`, texte chiffré), puis la console les montre sur la fiche de l'appel.
  *
  * 🔒 Données personnelles : aucune valeur saisie n'est écrite dans l'URL ; le « mot » est refusé au-delà de 500
  * caractères, jamais tronqué ; une aide dit de n'y mettre aucune information sensible ; le lien vers la politique de
