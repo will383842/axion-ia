@@ -1,0 +1,3 @@
+# Dernière correction de la PR #4235 (branche `claude/corr-croisements-lot1`, push normal)
+Verdict : `git show origin/verdict/relecture-4235-global:VERDICT.md` point 4.
+Le test d'architecture `purge-rgpd-neutralisee.spec.ts` (vers les lignes 402-414) ne regarde que les imports directs : un fichier qui importe la purge par un intermédiaire (ré-export, index) passerait. Fais-le suivre les imports de façon transitive dans `src/` (parcours simple des `import ... from` relatifs et alias `@/`), garde la même liste blanche, et prouve-le : ajoute un faux intermédiaire en mémoire ou un cas de test qui doit rougir, puis retire-le. Rien d'autre. Tests ciblés, tsc, ESLint. Rapport : `verdict/corr-4235b:RAPPORT.md` ; si refusé, ton compte rendu final suffit.
