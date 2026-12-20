@@ -6,11 +6,11 @@
  * échouer : le rendez-vous est pris, c'est le plus important ; une écriture manquée se tait (table pas encore
  * migrée pendant la fenêtre app/worker, base indisponible).
  *
- * 🔑 L'entreprise et le mot sont CHIFFRÉS (`encryptPii`, comme les paroles d'une personne ailleurs dans le
- * dépôt). La porte est une liste fermée, sans donnée sur la personne : en clair.
+ * 🔑 L'entreprise et le mot sont CHIFFRÉS par `chiffrer-parole` (le module des paroles d'une personne : il LÈVE
+ * sans clé au lieu d'écrire du clair, et la réservation n'échoue pas pour autant : l'écriture est avalée). La porte est une liste fermée, sans donnée sur la personne : en clair.
  * Rien n'est écrit quand les trois champs sont absents (ancien formulaire).
  */
-import { encryptPii } from "@/lib/pii-crypto";
+import { chiffrerParole } from "@/lib/chiffrer-parole";
 
 export interface PrismaDemande {
   rendezVousDemande: {
@@ -47,8 +47,8 @@ export async function enregistrerDemande(
       where: { eventUri },
       create: {
         eventUri,
-        entrepriseChiffree: entreprise ? encryptPii(entreprise.slice(0, 120)) : null,
-        unMotChiffre: unMot ? encryptPii(unMot.slice(0, 500)) : null,
+        entrepriseChiffree: entreprise ? chiffrerParole(entreprise.slice(0, 120)) : null,
+        unMotChiffre: unMot ? chiffrerParole(unMot.slice(0, 500)) : null,
         porte: porte ? porte.slice(0, 24) : null,
       },
       // Premier enregistrement : une ligne existante n'est jamais réécrite.

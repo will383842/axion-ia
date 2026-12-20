@@ -1,13 +1,13 @@
 // Lecture de ce que le visiteur a écrit dans le formulaire de rendez-vous (entreprise, « un mot », porte).
 // Read-only, appelée depuis la fiche d'un appel — l'appelant a déjà passé `gardeLectureAppels`.
 //
-// Les deux textes sont CHIFFRÉS en base (`encryptPii`) : ils sont déchiffrés ici, et nulle part ailleurs
+// Les deux textes sont CHIFFRÉS en base (`chiffrer-parole`) : ils sont déchiffrés ici, et nulle part ailleurs
 // côté console. Une valeur illisible (clé absente, texte altéré) rend `null` pour ce champ : la fiche ne
 // tombe jamais pour si peu. Table pas encore migrée (fenêtre app/worker) ou base indisponible : `null`.
 // Build-safety (ADR 0026) : au build, `prisma` est un Proxy stub qui renvoie null.
 
 import { prisma } from "@/lib/prisma";
-import { decryptPii, PII_DECRYPT_PLACEHOLDER } from "@/lib/pii-crypto";
+import { dechiffrerParoleOuNull } from "@/lib/chiffrer-parole";
 
 export const LIBELLE_PORTE: Readonly<Record<string, string>> = {
   rendez_vous: "Prendre rendez-vous",
@@ -25,8 +25,8 @@ export interface DemandeRendezVous {
 function dechiffrer(v: string | null): string | null {
   if (!v) return null;
   try {
-    const clair = decryptPii(v);
-    return clair === PII_DECRYPT_PLACEHOLDER || clair === "" ? null : clair;
+    const clair = dechiffrerParoleOuNull(v);
+    return clair === "" ? null : clair;
   } catch {
     return null;
   }

@@ -417,7 +417,7 @@ describe("garde de bascule (données personnelles)", () => {
     // Les deux textes sont chiffrés, l'écriture est branchée sur l'action de réservation.
     expect(schema).toMatch(/entrepriseChiffree\s+String\?/);
     expect(schema).toMatch(/unMotChiffre\s+String\?/);
-    expect(sansCommentaires(ecriture)).toMatch(/encryptPii\(/);
+    expect(sansCommentaires(ecriture)).toMatch(/chiffrerParole\(/);
     expect(sansCommentaires(action)).toMatch(/enregistrerDemande\(/);
   });
 

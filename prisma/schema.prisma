@@ -16685,7 +16685,7 @@ enum RegimeTvaApporteur {
 }
 
 /// Un apporteur du réseau (démarrage manuel). Nom, e-mail, téléphone et IBAN
-/// sont CHIFFRÉS (`encryptPii`) ; l'e-mail porte en plus son empreinte de recherche.
+/// sont CHIFFRÉS (`chiffrer-parole`) ; l'e-mail porte en plus son empreinte de recherche.
 /// rgpd: dossier-client
 model ApporteurReseau {
   id                            String                @id @default(uuid()) @db.Uuid
@@ -21073,7 +21073,7 @@ model RendezVousArrivee {
 
 /// Ce que le visiteur a écrit dans le formulaire de rendez-vous (contrat du 16/12/2026) : son entreprise, « un mot »
 /// sur sa demande et la porte par laquelle il est venu. Écrite par l'action de réservation APRÈS le succès chez Calendly,
-/// une ligne par rendez-vous. L'entreprise et le mot sont CHIFFRÉS (`encryptPii`) ; la porte est une liste fermée.
+/// une ligne par rendez-vous. L'entreprise et le mot sont CHIFFRÉS (`chiffrer-parole`) ; la porte est une liste fermée.
 /// Rattachée à la personne par `event_uri` (celui de `calendly_events`) : exportée (art. 15, `rgpd-dossier-client.ts`) et
 /// vidée avec elle (art. 17, `rgpd-erase.ts`). Aucune suppression automatique (ordre de Will) ; la ligne n'est jamais supprimée.
 /// rgpd: dossier-client
@@ -21081,9 +21081,9 @@ model RendezVousDemande {
   id                 String   @id @default(cuid())
   /// URI de l'événement Calendly réservé (clé d'unicité : un rendez-vous, une demande).
   eventUri           String   @unique @map("event_uri") @db.VarChar(255)
-  /// Entreprise ou organisation (≤ 120 caractères avant chiffrement), chiffrée par `encryptPii`.
+  /// Entreprise ou organisation (≤ 120 caractères avant chiffrement), chiffrée par `chiffrer-parole`.
   entrepriseChiffree String?  @map("entreprise_chiffree") @db.Text
-  /// « Un mot sur votre demande » (≤ 500 caractères avant chiffrement), chiffré par `encryptPii`.
+  /// « Un mot sur votre demande » (≤ 500 caractères avant chiffrement), chiffré par `chiffrer-parole`.
   unMotChiffre       String?  @map("un_mot_chiffre") @db.Text
   /// `rendez-vous` | `demande-diagnostic` ; NULL = formulaire d'avant les deux portes.
   porte              String?  @db.VarChar(24)

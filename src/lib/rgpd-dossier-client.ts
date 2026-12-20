@@ -39,7 +39,6 @@ import {
 } from "@/features/questionnaire-preaudit/portee-rgpd";
 import { dechiffrerParole, dechiffrerParoleOuNull } from "@/lib/chiffrer-parole";
 import { prisma } from "@/lib/prisma";
-import { decryptPii } from "@/lib/pii-crypto";
 import { lireExtraitChiffre } from "@/features/admin-emails/zoho-envoyes/extrait";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 
@@ -982,7 +981,7 @@ export async function exporterDemandesRendezVousPour(email: string): Promise<Rea
     });
     const lire = (v: string | null): string | null => {
       try {
-        return decryptPii(v);
+        return dechiffrerParoleOuNull(v);
       } catch {
         return null;
       }

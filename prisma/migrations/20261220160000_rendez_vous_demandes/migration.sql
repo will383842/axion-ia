@@ -1,6 +1,6 @@
 -- Demande saisie dans le formulaire de rendez-vous (entreprise, « un mot », porte). Additive : une table, un index unique.
 -- Aucune ligne existante n'est lue ni modifiée ; aucune clé étrangère (fenêtre app/worker, sur le modèle de rendez_vous_arrivees).
--- entreprise_chiffree et un_mot_chiffre sont chiffrés par l'application (encryptPii) : jamais de clair attendu en production.
+-- entreprise_chiffree et un_mot_chiffre sont chiffrés par l'application (chiffrer-parole) : jamais de clair attendu en production.
 CREATE TABLE IF NOT EXISTS "rendez_vous_demandes" (
     "id" TEXT NOT NULL,
     "event_uri" VARCHAR(255) NOT NULL,
