@@ -4,12 +4,12 @@
 
 ## Têtes relues
 
-| PR                                                             | Branche                          | Tête         |
-| -------------------------------------------------------------- | -------------------------------- | ------------ |
-| #4202 — feat(db): plusieurs avenants enregistrés par apporteur | `claude/avenants-index-en-cours` | `4ffbd3f367` |
-| #4205 — feat(apporteurs): parcours de l'avenant n° 2, éteint   | `claude/avenant-2-11-parcours`   | `b4a6cf6a4f` |
+| PR                                                             | Branche                          | Tête                                                                                                    |
+| -------------------------------------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| #4202 — feat(db): plusieurs avenants enregistrés par apporteur | `claude/avenants-index-en-cours` | `4ffbd3f367` (relue) ; tête actuelle `e673e38fc6` = fusion de `main` faite par le propriétaire du dépôt |
+| #4205 — feat(apporteurs): parcours de l'avenant n° 2, éteint   | `claude/avenant-2-11-parcours`   | `b4a6cf6a4f`                                                                                            |
 
-Les deux PR sont en brouillon. Aucune n'est fusionnée, aucun interrupteur n'est allumé, aucun e-mail n'est parti.
+La PR #4205 est en brouillon. La PR #4202 a été ouverte en brouillon ; le propriétaire du dépôt l'a lui-même passée en « prête » et a activé la fusion automatique (2026-12-20, 00:00 UTC), puis y a fusionné `main`. Ce ne sont pas des gestes de cette session. Le contenu relu de la migration est celui de `4ffbd3f367` ; la fusion de `main` n'y touche pas. Aucun interrupteur n'est allumé, aucun e-mail n'est parti.
 
 La PR 2 part de `claude/contrat-2-11-corrections` (deux commits de texte, sans PR à ce jour). Elle contient la PR 1, fusionnée par `git merge`. Sa base sur GitHub est `main`, donc son diff montre aussi ces deux commits de texte et la migration.
 
