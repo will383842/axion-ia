@@ -6,9 +6,9 @@
  * exister UNE fois, sinon la construction lève une erreur (comme `inserer` dans `contrat-v2-9.ts`).
  * `CONTRAT_V2_MARKDOWN` (2.8) reste FIGÉ : son empreinte sert aux avenants.
  *
- * ⛔ Rien n'est proposé aux apporteurs : aucun chemin d'envoi ni de signature ne lit ce texte. Il est
- * derrière l'interrupteur ÉTEINT `APPORTEURS_CONTRAT_2_11` (valeur exacte « true ») et non branché
- * à `gabaritDuContrat`. Articles 2.2 et « aucune obligation… ni d'accomplir aucune démarche » (3.2) : mot
+ * ⛔ Derrière l'interrupteur ÉTEINT `APPORTEURS_CONTRAT_2_11` (valeur exacte « true »), non branché à
+ * `gabaritDuContrat`. Allumé seulement : l'avenant n° 2 le cite, et un NOUVEL apporteur le signe directement
+ * (`version-a-signer.ts`, seule règle du choix de version). Articles 2.2 et « aucune obligation… ni d'accomplir aucune démarche » (3.2) : mot
  * pour mot inchangés (verrouillé par test).
  */
 import { CONTRAT_V2_9_MARKDOWN } from "./contrat-v2-9";

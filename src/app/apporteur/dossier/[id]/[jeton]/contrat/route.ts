@@ -17,6 +17,7 @@ import { rendreContratPdf, texteDuContrat } from "@/features/apporteurs-reseau/c
 import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
 import { etatDeLaPage, valeursDuContrat } from "@/features/apporteurs-reseau/signature";
 import { lireContratPdf } from "@/features/apporteurs-reseau/verification";
+import { lireVersionASigner } from "@/features/apporteurs-reseau/version-a-signer-lecture";
 
 export const dynamic = "force-dynamic";
 
@@ -75,8 +76,14 @@ export async function GET(
   }
   if (etatDeLaPage(dossier.statut) !== "modifiable") return introuvable();
 
+  // La version que la page fait signer (même fonction que la signature) ; éteint, comme avant.
+  const choix = await lireVersionASigner(dossier.id);
+  const valeurs = valeursDuContrat(dossier, new Date());
   const pdf = await rendreContratPdf({
-    texte: texteDuContrat(valeursDuContrat(dossier, new Date())),
+    ...(choix.gabarit ? { version: choix.version } : {}),
+    texte: choix.gabarit
+      ? texteDuContrat(valeurs, choix.version, choix.gabarit)
+      : texteDuContrat(valeurs),
     apporteur: null,
     societe: null,
   });
