@@ -461,12 +461,18 @@ async function envoyerEmailAvenant(
   return envoyer(preparerEmailAvenant(a, gabarit, extra, jobId, attachments, versions));
 }
 
-/** Les versions d'une ligne lue, pour la charge de l'e-mail : seulement contrat 2.11 allumé. */
+/**
+ * Les versions d'une ligne lue, pour la charge de l'e-mail : lues SUR LA LIGNE, sans condition
+ * d'interrupteur. Une ligne n° 1 (cible 2.8) garde exactement la charge d'avant.
+ */
 function versionsDeLaLigne(ligne: { versionDepart: string; versionCible: string }) {
-  return contrat2_11Actif()
-    ? { depart: ligne.versionDepart, cible: ligne.versionCible }
-    : undefined;
+  return ligne.versionCible === "2.8"
+    ? undefined
+    : { depart: ligne.versionDepart, cible: ligne.versionCible };
 }
+
+const MESSAGE_RELANCE_2_11_ETEINT =
+  "La relance de l'avenant n° 2 (contrat 2.11) n'est pas possible tant que ce contrat n'est pas ouvert.";
 
 export type GesteAvenant = "proposer" | "relancer" | "retirer";
 
@@ -543,6 +549,8 @@ export async function apercuAvenant(
       ],
     };
   }
+  if (ligne.versionCible === "2.11" && !contrat2_11Actif())
+    return { ok: false, message: MESSAGE_RELANCE_2_11_ETEINT };
   if (!relancePossible(ligne.proposeAt, ligne.relanceAt, maintenant)) {
     return {
       ok: false,
@@ -709,6 +717,8 @@ export async function relancerAvenant(
   const ligne = await avenantActif(apporteurId);
   if (!ligne || ligne.statut !== "propose")
     return { ok: false, message: "Aucun avenant à relancer." };
+  if (ligne.versionCible === "2.11" && !contrat2_11Actif())
+    return { ok: false, message: MESSAGE_RELANCE_2_11_ETEINT };
   if (!relancePossible(ligne.proposeAt, ligne.relanceAt, maintenant)) {
     return {
       ok: false,

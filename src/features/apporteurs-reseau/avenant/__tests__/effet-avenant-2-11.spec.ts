@@ -67,10 +67,45 @@ describe("validation au rendez-vous RÉSERVÉ : seulement après la date d'effet
     expect(juger(new Date("2027-03-15T10:00:00Z"), { version: "2.6" }, [n1])).toBe("tenu");
   });
 
-  it("contrat 2.11 éteint, ou « la réservation suffit » éteint : toujours tenu (comme avant)", () => {
+  it("contrat 2.11 éteint : le n° 2 ENREGISTRÉ produit quand même son effet (les trois lignes de la relecture)", () => {
     h.allume = false;
-    expect(juger(new Date("2027-03-15T10:00:00Z"))).toBe("tenu");
+    const apres = new Date("2027-03-15T10:00:00Z");
+    for (const regleLigne of ["rendez_vous", "reservation"]) {
+      expect(
+        modeDeValidation({
+          regleLigne,
+          signature: { version: "2.9" },
+          avenant: [n2],
+          prisAt: apres,
+          reservationSuffit: true,
+        }),
+      ).toBe("reservation");
+    }
+    // Avant la date d'effet : rien de rétroactif.
+    expect(juger(new Date(EFFET_N2.getTime() - 1), { version: "2.9" }, [n2])).toBe("tenu");
+    // Contrat signé en 2.11 : même principe.
+    expect(juger(apres, { version: "2.11" }, [])).toBe("reservation");
+  });
+
+  it("contrat 2.11 éteint, sans n° 2 enregistré ni contrat 2.11 signé : toujours tenu (comme avant)", () => {
+    h.allume = false;
+    const apres = new Date("2027-03-15T10:00:00Z");
+    expect(juger(apres, { version: "2.9" }, [])).toBe("tenu");
+    expect(juger(apres, { version: "2.6" }, [n1])).toBe("tenu");
+    expect(
+      modeDeValidation({
+        regleLigne: "reservation",
+        signature: { version: "2.9" },
+        avenant: [n1],
+        prisAt: apres,
+        reservationSuffit: true,
+      }),
+    ).toBe("tenu");
     h.allume = true;
+  });
+
+  it("« la réservation suffit » éteint : toujours tenu, même avec le n° 2 enregistré", () => {
+    h.allume = false;
     expect(
       modeDeValidation({
         regleLigne: "rendez_vous",
@@ -91,8 +126,15 @@ describe("validation au rendez-vous RÉSERVÉ : seulement après la date d'effet
       "rendez_vous",
     );
     h.allume = false;
+    // Le n° 2 enregistré garde son effet interrupteur éteint ; sans lui, rien ne change.
     expect(regleDe({ version: "2.6" }, true, [n1, n2], new Date("2027-03-02T10:00:00Z"), opt)).toBe(
+      "reservation",
+    );
+    expect(regleDe({ version: "2.9" }, true, [], new Date("2027-03-02T10:00:00Z"), opt)).toBe(
       "rendez_vous",
+    );
+    expect(regleDe({ version: "2.11" }, true, [], new Date("2027-03-02T10:00:00Z"), opt)).toBe(
+      "reservation",
     );
   });
 });
