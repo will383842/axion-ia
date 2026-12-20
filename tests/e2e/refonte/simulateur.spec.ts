@@ -8,6 +8,8 @@ import {
   eteindreApercu,
   verifierLiensDuMain,
   feuilleAppliquee,
+  pageAllumee,
+  robotsAttendu,
 } from "./outils";
 
 // CI : chaque page vérifie axe et tous les liens de <main> ; 30 s ne suffisent pas sur un runner chargé (audit du 17/12).
@@ -44,19 +46,31 @@ async function servirFeuillesRefonte(page: Page): Promise<void> {
 const FEUILLE = "/refonte/pages/simulateur.css";
 
 test.describe("Simulateur de gains v2027, aperçu éteint", () => {
-  test("le public reçoit l'ancienne page : aucun marqueur ni feuille de la refonte", async ({
-    page,
-  }) => {
-    const r = await page.goto("/fr/roi");
-    expect(r?.ok()).toBe(true);
-    const html = await page.content();
-    expect(html).not.toContain('data-refonte="2027"');
-    expect(html).not.toContain(FEUILLE);
-    // Une balise `preload` peut apparaître après hydratation (préchargement des liens vers les pages allumées) : seule une feuille APPLIQUÉE compte.
-    expect(html).not.toMatch(/<link[^>]*rel="stylesheet"[^>]*socle-2027\.css/);
-    expect(html).not.toMatch(/<style[^>]*data-href="[^"]*socle-2027\.css/);
-    expect(html).not.toMatch(/<style[^>]*data-href="[^"]*socle-2027\.css/);
-  });
+  test(
+    pageAllumee("simulateur")
+      ? "le public reçoit la nouvelle page : marqueur, feuille, index,follow"
+      : "le public reçoit l'ancienne page : aucun marqueur ni feuille de la refonte",
+    async ({ page }) => {
+      const r = await page.goto("/fr/roi");
+      expect(r?.ok()).toBe(true);
+      const html = await page.content();
+      if (pageAllumee("simulateur")) {
+        expect(html).toContain('data-refonte="2027"');
+        expect(html).toContain('data-page="simulateur"');
+        expect(html).toContain(FEUILLE);
+        await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+          "content",
+          robotsAttendu("simulateur"),
+        );
+      } else {
+        expect(html).not.toContain('data-refonte="2027"');
+        expect(html).not.toContain(FEUILLE);
+        // Une balise `preload` peut apparaître après hydratation (préchargement des liens vers les pages allumées) : seule une feuille APPLIQUÉE compte.
+        expect(html).not.toMatch(/<link[^>]*rel="stylesheet"[^>]*socle-2027\.css/);
+        expect(html).not.toMatch(/<style[^>]*data-href="[^"]*socle-2027\.css/);
+      }
+    },
+  );
 });
 
 test.describe("Simulateur de gains v2027, aperçu allumé", () => {
@@ -71,7 +85,7 @@ test.describe("Simulateur de gains v2027, aperçu allumé", () => {
   ] as const;
 
   for (const t of TAILLES) {
-    test(`${t.nom} : H1, noindex, 0 erreur console, axe, pas de débordement, texte ≥ 16 px, images sans déformation`, async ({
+    test(`${t.nom} : H1, robots, 0 erreur console, axe, pas de débordement, texte ≥ 16 px, images sans déformation`, async ({
       page,
     }) => {
       const erreurs: string[] = [];
@@ -89,8 +103,11 @@ test.describe("Simulateur de gains v2027, aperçu allumé", () => {
 
       await expect(page.locator('[data-refonte="2027"][data-page="simulateur"]')).toHaveCount(1);
       await expect(page.locator("h1")).toHaveCount(1);
-      await expect(page.locator("h1")).toContainText("Quelles tâches votre entreprise");
-      await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+      await expect(page.locator("h1")).toContainText("Quelles tâches confier à l’IA en premier");
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+        "content",
+        robotsAttendu("simulateur"),
+      );
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/fr\/roi$/);
 
       const deborde = await page.evaluate(

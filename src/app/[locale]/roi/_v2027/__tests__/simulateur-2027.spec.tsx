@@ -119,7 +119,7 @@ describe("rendu du corps", () => {
     const h1 = texteDe(html.match(/<h1[\s\S]*?<\/h1>/)![0])
       .replace(/\s+/g, " ")
       .trim();
-    expect(h1).toBe("Quelles tâches votre entreprise doit automatiser en premier ?");
+    expect(h1).toBe("Quelles tâches confier à l’IA en premier pour gagner le plus ?");
     expect(html).toContain('data-refonte="2027"');
     expect(html).toContain('data-page="simulateur"');
     expect(html).not.toContain("<main");

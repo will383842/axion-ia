@@ -78,7 +78,7 @@ describe("rendu", () => {
     const h1 = texteDe(html.match(/<h1[\s\S]*?<\/h1>/)![0])
       .replace(/\s+/g, " ")
       .trim();
-    expect(h1).toBe("Contactez l’ équipe Axion-IA.com");
+    expect(h1).toBe("Écrivez à l’ équipe Axion-IA.com");
     expect(html).toContain('data-refonte="2027"');
     expect(html).toContain('data-page="contact"');
     expect(html).toContain('data-test="formulaire-reel"');

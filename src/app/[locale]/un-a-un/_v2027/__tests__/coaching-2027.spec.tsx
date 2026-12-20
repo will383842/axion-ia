@@ -77,8 +77,13 @@ describe("rendu du corps", () => {
     const html = await rendu();
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
     const h1 = texteDe(html.match(/<h1[\s\S]*?<\/h1>/)![0]).replace(/\s+/g, " ");
-    expect(h1.replace(/\s+/g, " ").trim()).toBe(contenu.H1_TEXTE);
-    expect(html).toContain("Coaching IA\u00a0: une");
+    expect(
+      h1
+        .replace(/\s+/g, " ")
+        .trim()
+        .replace(/\s+\.$/, "."),
+    ).toBe(contenu.H1_TEXTE);
+    expect(html).toContain("Coaching IA\u00a0: en une journée");
     expect(html).toContain('data-refonte="2027"');
     expect(html).toContain('data-page="coaching"');
     expect(html).not.toContain("<main");
@@ -184,21 +189,30 @@ describe("rendu du corps", () => {
     expect(contenu.EN_BREF.split(/\s+/).length).toBeLessThanOrEqual(40);
   });
 
-  it("image du héros : dimensions réservées, texte alternatif", async () => {
+  it("héros : carte-coaching-ia.svg (décor), dimensions réservées ; fin illustrée, « Nous écrire », FAQ entière", async () => {
     const html = await rendu();
-    const img = [...html.matchAll(/<img [^>]*>/g)].map((m) => m[0]).find((i) => i.includes("duo"));
+    const img = [...html.matchAll(/<img [^>]*>/g)]
+      .map((m) => m[0])
+      .find((i) => i.includes("carte-coaching-ia"));
     expect(img).toBeDefined();
-    expect(img).toMatch(/width="560"/);
-    expect(img).toMatch(/height="400"/);
-    expect(img).not.toMatch(/alt=""/);
+    expect(img).toMatch(/width="480"/);
+    expect(img).toMatch(/height="320"/);
+    expect(img).toMatch(/alt=""/);
+    expect(html).not.toContain("duo.svg");
+    expect(html).not.toContain("Un expert, vous");
+    expect(html).toContain("/refonte/pages/coaching/nuit-d.svg");
+    expect(html).toContain("/refonte/pages/coaching/nuit-m.svg");
+    expect(html).toContain("Plus de questions");
+    expect(html.match(/<details name="faq-coaching"/g)).toHaveLength(8);
+    expect(html).not.toMatch(/<details[^>]*\sopen/);
+    expect(html).toContain("Vos questions sur le Coaching");
+    expect(html).toContain('dateTime="2026-12-19"');
   });
 
-  it("carte : le composant existant, sans outre-mer, avec appel daté", () => {
+  it("carte : la carte partagée au style apporteurs, alimentée par les fiches publiées", () => {
     const src = lire("Corps.tsx");
-    expect(src).toContain("<CarteHub");
-    expect(src).toContain('taille="vignette"');
-    expect(src).toContain("outreMer={false}");
-    expect(src).toContain("depuis=coaching-carte");
+    expect(src).toContain('<CarteFranceUnique usage="collaborateurs" fiches={fiches} />');
+    expect(src).not.toContain("<CarteHub");
   });
 });
 

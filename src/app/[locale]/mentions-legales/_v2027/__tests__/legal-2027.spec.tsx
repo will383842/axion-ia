@@ -106,7 +106,7 @@ describe("règle d'or : aucun mot juridique changé", () => {
       expect(idsNouveau).toEqual(idsAncien);
       expect(idsNouveau).toEqual(ancres(c.sections));
       expect(html.match(/<h1[\s>]/g)?.length).toBe(1);
-      expect((html.match(/<h2[\s>]/g) ?? []).length).toBe(c.sections.length);
+      expect((html.match(/<h2[\s>]/g) ?? []).length).toBe(c.sections.length + 1); // + le titre de l'appel final
       // La feuille de la page est écrite dans le HTML (`<style>`) : seul le balisage est contrôlé ici.
       expect(html.replace(/<style[\s\S]*?<\/style>/g, "")).not.toMatch(/display:\s*none/);
     });
@@ -114,7 +114,9 @@ describe("règle d'or : aucun mot juridique changé", () => {
 
   it("les rubriques sont toutes dans le HTML, ouvertes (indexées, lisibles sans script)", () => {
     const { c, html } = rendre("conditions-generales");
-    expect((html.match(/<details open/g) ?? []).length).toBe(c.sections.length + 1); // + le sommaire
+    // Repliées au téléphone (comme la maquette), dépliées par la feuille dès 768 px : texte entier dans le HTML.
+    expect((html.match(/<details>/g) ?? []).length).toBe(c.sections.length + 1); // + le sommaire
+    expect(html).not.toMatch(/<details open/);
     expect(html).toContain('aria-label="Sommaire de la page"');
   });
 });

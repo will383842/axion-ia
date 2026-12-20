@@ -36,6 +36,8 @@ import {
   FORMULE,
   FORMULE_RESULTAT,
   GRANDS_NOMBRES,
+  PHRASE_LIMITES,
+  PICTOS_RAPPORT,
   H1,
   HYPOTHESES,
   NON,
@@ -45,6 +47,7 @@ import {
   type QuestionSimulateur,
 } from "./contenu-2027";
 import { jsonLdSimulateur2027 } from "./jsonld-2027";
+import { Picto } from "./pictos-2027";
 
 type ParamsRecherche = Record<string, string | string[] | undefined>;
 
@@ -154,9 +157,12 @@ export async function CorpsSimulateur2027({
           texte={{ avant: "Ce que contient votre ", accent: "rapport" }}
         />
         <ul className="sm-rap" tabIndex={0} aria-label="Contenu du rapport">
-          {RAPPORT.map((r) => (
+          {RAPPORT.map((r, i) => (
             <li key={r.titre}>
               <article>
+                <span className="sm-ic">
+                  <Picto nom={PICTOS_RAPPORT[i] ?? "drapeau"} />
+                </span>
                 <h3>{r.titre}</h3>
                 <p>{r.texte}</p>
               </article>
@@ -171,11 +177,7 @@ export async function CorpsSimulateur2027({
 
       {/* 4. Ce que ce simulateur n'est pas : les quatre mentions qui bornent la promesse */}
       <Section fond="mocha" id="limites" etiquette="t-no">
-        <Titre
-          niveau={2}
-          id="t-no"
-          texte={{ avant: "Ce que ce simulateur ", accent: "n’est pas" }}
-        />
+        <Titre niveau={2} id="t-no" texte={PHRASE_LIMITES} />
         <ul className="sm-non">
           {NON.map((n) => (
             <li key={n.titre}>
@@ -200,7 +202,12 @@ export async function CorpsSimulateur2027({
           </span>
           <ul className="sm-couts">
             {COUTS.map((c) => (
-              <li key={c}>{c}</li>
+              <li key={c.libelle}>
+                <span className="sm-ic">
+                  <Picto nom={c.picto} />
+                </span>
+                {c.libelle}
+              </li>
             ))}
           </ul>
           <span className="sm-op" aria-hidden="true">
@@ -291,6 +298,7 @@ export async function CorpsSimulateur2027({
                   {e.titre}
                   <small>{e.detail}</small>
                 </span>
+                <Picto nom="fleche" />
               </Link>
             </li>
           ))}

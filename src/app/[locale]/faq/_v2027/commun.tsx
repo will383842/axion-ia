@@ -54,14 +54,24 @@ export function LienFleche({
 }
 
 /** Dernier écran : appel (premier contact lu de `PREMIER_CONTACT`) et lien « Nous écrire ». */
+export const FINALE_FAQ: TexteAccent = {
+  avant: "Des heures rendues ",
+  accent: "chaque semaine",
+  apres: " ? Parlons-en.",
+};
+const IMG = "/refonte/pages/faq";
+
 export function AppelFinal({
   depuis,
-  titre,
-  appui,
+  titre = FINALE_FAQ,
+  appui = "Un échange, en visio ou par téléphone, gratuit et sans engagement.",
+  visuel = true,
 }: {
   depuis: string;
-  titre: TexteAccent;
-  appui: string;
+  titre?: TexteAccent;
+  appui?: string;
+  /** Image de nuit sous le bloc (maquette 24-faq) ; absente de la page AI Act. */
+  visuel?: boolean;
 }) {
   return (
     <Section fond="mocha" id="appel-final" etiquette="titre-final">
@@ -77,6 +87,19 @@ export function AppelFinal({
           </Link>
         </div>
       </div>
+      {visuel ? (
+        <picture className="fq-nuit">
+          <source media="(max-width:767px)" srcSet={`${IMG}/nuit-m.svg`} width="390" height="180" />
+          <img
+            src={`${IMG}/nuit-d.svg`}
+            alt=""
+            width="1440"
+            height="300"
+            loading="lazy"
+            decoding="async"
+          />
+        </picture>
+      ) : null}
     </Section>
   );
 }

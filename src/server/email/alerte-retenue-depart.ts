@@ -8,6 +8,7 @@
  * seule alerte même pour plusieurs envois. Ne lève jamais.
  */
 import { prisma } from "@/lib/prisma";
+import { redactEmail } from "@/lib/pii-redaction";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { cibleIdAlerteDepuisTexte } from "@/lib/alertes/cible-id";
 import { cibleIdAlerteDepuisEmpreinte } from "@/server/rgpd/constantes";
@@ -16,7 +17,9 @@ export async function signalerRetenueRebondAuDepart(
   adresse: string,
   template: string,
 ): Promise<void> {
-  console.error(`[email-suppression] envoi « ${template} » RETENU vers ${adresse} : rebond_dur.`);
+  console.error(
+    `[email-suppression] envoi « ${template} » RETENU vers ${redactEmail(adresse)} : rebond_dur.`,
+  );
   if (process.env["DATABASE_URL"]?.includes("stub.invalid") === true) return;
   try {
     const code = "email_retenu_rebond_dur";
@@ -35,7 +38,7 @@ export async function signalerRetenueRebondAuDepart(
         niveau: "important",
         titre: "Un envoi a été retenu : l'adresse a déjà rebondi définitivement",
         message:
-          `« ${template} » n'est pas parti vers ${adresse} : le serveur destinataire a déjà refusé ` +
+          `« ${template} » n'est pas parti vers ${redactEmail(adresse)} : le serveur destinataire a déjà refusé ` +
           `cette adresse pour de bon. Corriger l'adresse dans la fiche concernée (client, stagiaire, ` +
           `candidat), puis ré-émettre l'envoi depuis son écran d'origine ; si l'adresse est correcte, ` +
           `lever le blocage depuis « E-mails envoyés ». Tant que rien n'est fait, cette personne ne ` +
