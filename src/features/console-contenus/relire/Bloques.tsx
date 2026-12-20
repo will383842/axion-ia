@@ -33,7 +33,7 @@ export function Bloques({
       ) : (
         <ul className="cc-liste cc-relire-liste">
           {fiches.map((f) => (
-            <li key={f.reviewId} className="cc-ligne">
+            <li key={f.jobId} className="cc-ligne">
               <Note note={f.note} seuil={seuil} />
               <div>
                 <h3>{f.titre}</h3>
@@ -46,7 +46,7 @@ export function Bloques({
                 >
                   Voir pourquoi<span className="cc-sr"> « {f.titre} »</span>
                 </Link>
-                {peutEcrire ? (
+                {peutEcrire && f.reviewId ? (
                   <form action={ecarterDepuisConsole} className="cc-relire-ecarter">
                     <input type="hidden" name="id" value={f.reviewId} />
                     <label htmlFor={`motif-${f.reviewId}`} className="cc-sr">

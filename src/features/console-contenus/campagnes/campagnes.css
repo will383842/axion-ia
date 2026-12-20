@@ -26,3 +26,16 @@
   color: var(--cc-fg2);
   margin: 0 0 28px;
 }
+.cc-app .cc-camp-erreur {
+  background: var(--cc-framb-doux);
+  color: var(--cc-framboise);
+  border: 2px solid var(--cc-framboise);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin: 0 0 20px;
+}
+.cc-app .cc-camp-note {
+  color: var(--cc-fg2);
+  font-size: 14px;
+  margin: 0 0 12px;
+}

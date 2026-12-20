@@ -17,10 +17,17 @@ vi.mock("@/lib/prisma", () => ({ prisma }));
 vi.mock("next/cache", () => ({
   unstable_cache: (f: unknown) => f,
   revalidatePath: vi.fn(),
-  revalidateTag: vi.fn(),
 }));
-vi.mock("@/features/console-contenus/Cadre", () => ({
+const rafraichirCompteurs = vi.hoisted(() => vi.fn());
+vi.mock("@/features/console-contenus/contrat-serveur", () => ({
   Cadre: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  rafraichirCompteurs,
+}));
+vi.mock("../../contrat-serveur", () => ({ rafraichirCompteurs }));
+vi.mock("next/navigation", () => ({
+  redirect: (url: string) => {
+    throw new Error(`REDIRECT:${url}`);
+  },
 }));
 vi.mock("@/features/console-contenus/reglages/reglages.css", () => ({}));
 vi.mock("@/server/actions/content-gen/kill-switch", () => ({
@@ -44,9 +51,12 @@ import { lienTuile } from "../Tuiles";
 
 const P = "pfx-essai";
 
-async function rendre(role: string) {
+async function rendre(role: string, erreur?: string) {
   auth.mockResolvedValue({ user: { role } });
-  const ui = await PageReglages({ params: Promise.resolve({ adminPrefix: P }) });
+  const ui = await PageReglages({
+    params: Promise.resolve({ adminPrefix: P }),
+    searchParams: Promise.resolve({ erreur }),
+  });
   return render(ui);
 }
 
@@ -54,6 +64,7 @@ beforeEach(() => {
   auth.mockReset();
   getKillSwitch.mockReset().mockResolvedValue({ active: false });
   activate.mockReset().mockResolvedValue({ ok: true });
+  rafraichirCompteurs.mockReset();
   deactivate.mockReset().mockResolvedValue({ ok: true });
   prisma.keyword.count.mockReset().mockResolvedValue(40);
   prisma.imageAsset.count.mockReset().mockResolvedValue(1500);
@@ -130,18 +141,38 @@ describe("réglages de la console contenus", () => {
     expect(lienTuile(P, "rss")).toBe(`/fr/${P}/content-gen/rss`);
   });
 
-  it("actions : motif vide ignoré, motif rogné passé à l'action existante", async () => {
-    const vide = new FormData();
-    vide.set("motif", "   ");
-    await mettreEnPause(vide);
-    expect(activate).not.toHaveBeenCalled();
-
+  it("actions : motif rogné passé à l'action existante, puis rafraîchissement", async () => {
     const plein = new FormData();
     plein.set("motif", "  Contrôle  ");
     await mettreEnPause(plein);
     expect(activate).toHaveBeenCalledWith("Contrôle");
+    expect(rafraichirCompteurs).toHaveBeenCalledTimes(1);
 
     await reprendre();
     expect(deactivate).toHaveBeenCalledTimes(1);
+    expect(rafraichirCompteurs).toHaveBeenCalledTimes(2);
+  });
+
+  it("motif vide : pas d'appel, retour avec ?erreur=", async () => {
+    const vide = new FormData();
+    vide.set("motif", "   ");
+    await expect(mettreEnPause(vide)).rejects.toThrow(/REDIRECT:.*\/reglages\?erreur=/);
+    expect(activate).not.toHaveBeenCalled();
+    expect(rafraichirCompteurs).not.toHaveBeenCalled();
+  });
+
+  it("refus ok:false : message en ?erreur=, aucun rafraîchissement", async () => {
+    activate.mockResolvedValue({ ok: false, message: "Réservé aux administrateurs." });
+    deactivate.mockResolvedValue({ ok: false, message: "Réservé aux administrateurs." });
+    const f = new FormData();
+    f.set("motif", "Essai");
+    await expect(mettreEnPause(f)).rejects.toThrow(/erreur=R%C3%A9serv%C3%A9/);
+    await expect(reprendre()).rejects.toThrow(/erreur=R%C3%A9serv%C3%A9/);
+    expect(rafraichirCompteurs).not.toHaveBeenCalled();
+  });
+
+  it("la page affiche le message d'erreur reçu", async () => {
+    await rendre("admin", "Réservé aux administrateurs.");
+    expect(screen.getByRole("alert").textContent).toBe("Réservé aux administrateurs.");
   });
 });

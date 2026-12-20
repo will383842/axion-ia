@@ -91,3 +91,13 @@ export function lireCleFicheUrl(brute: string): CleFiche | null {
     return null;
   }
 }
+
+/** Fiche d'une campagne dans la console Axion-IA.com : `/fr/<adminPrefix>/content-gen/coverage/<id>`. */
+export function lienCampagneAxion(adminPrefix: string, id: string): string {
+  return `/fr/${adminPrefix}/content-gen/coverage/${encodeURIComponent(id)}`;
+}
+
+/** Assistant de création d'une campagne (console Axion-IA.com) : `/fr/<adminPrefix>/content-gen/campaigns/new`. */
+export function lienNouvelleCampagneAxion(adminPrefix: string): string {
+  return `/fr/${adminPrefix}/content-gen/campaigns/new`;
+}

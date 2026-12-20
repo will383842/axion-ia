@@ -3,7 +3,7 @@
 // notamment les bases factices du build.
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
-import { Cadre } from "@/features/console-contenus/Cadre";
+import { Cadre } from "@/features/console-contenus/contrat-serveur";
 import { Pause, type EtatPause } from "@/features/console-contenus/reglages/Pause";
 import { Tuiles } from "@/features/console-contenus/reglages/Tuiles";
 import "@/features/console-contenus/reglages/reglages.css";
@@ -14,16 +14,21 @@ import { listBannedPhrases } from "@/server/actions/content-gen/banned-phrases";
 
 export const dynamic = "force-dynamic";
 
-/** Mêmes rôles que les actions du coupe-circuit : tout rôle de la console sauf « editor » et lecteur. */
+/**
+ * Rôles pour qui l'on AFFICHE les boutons. L'interface ne remplace pas le contrôle de
+ * `requireAdmin` / `refusEditeur` : c'est l'action serveur qui décide, toujours.
+ */
 const ROLES_PAUSE = ["super_admin", "admin"];
 
 export default async function PageReglages({
   params,
+  searchParams,
 }: {
   params: Promise<{ adminPrefix: string }>;
   searchParams?: Promise<{ erreur?: string | undefined }>;
 }) {
   const { adminPrefix } = await params;
+  const erreur = (await searchParams)?.erreur?.slice(0, 200) ?? null;
   const session = (await auth().catch(() => null)) as { user?: { role?: string | null } } | null;
   const peutAgir = ROLES_PAUSE.includes(session?.user?.role ?? "");
 
@@ -48,7 +53,7 @@ export default async function PageReglages({
       <div className="cc-tete">
         <h1>Réglages</h1>
       </div>
-      <Pause etat={etat} peutAgir={peutAgir} />
+      <Pause etat={etat} peutAgir={peutAgir} erreur={erreur} />
       <Tuiles
         adminPrefix={adminPrefix}
         chiffres={{ rythme, motsCles, sources, photos, connaissances, phrases }}

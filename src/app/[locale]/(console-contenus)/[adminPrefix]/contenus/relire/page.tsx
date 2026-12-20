@@ -11,7 +11,8 @@ import { prisma } from "@/lib/prisma";
 import { readContentGenConfigDirect } from "@/server/content-gen/config-store";
 import { seuilMinDepuisReglage } from "@/server/content-gen/quality/reglages-boucle-defauts";
 import { peutEcrire } from "@/server/auth/habilitations";
-import { Cadre } from "@/features/console-contenus/Cadre";
+import { Cadre, compterARelire } from "@/features/console-contenus/contrat-serveur";
+import { filtreARelire } from "@/features/console-contenus/compteurs-donnees";
 import { lienConsole } from "@/features/console-contenus/liens";
 import { Bloques } from "@/features/console-contenus/relire/Bloques";
 import { BandeauMessage, Liste } from "@/features/console-contenus/relire/Liste";
@@ -28,32 +29,29 @@ import { COOKIE_MESSAGE, lireMessage } from "@/features/console-contenus/relire/
 
 export const dynamic = "force-dynamic";
 
-/** Garde-fou de lecture : la file n'a jamais approché ce volume (200 était l'ancien plafond). */
+/** Garde-fou de lecture : la file n'a jamais approché ce volume. Le total, lui, vient d'un `count`. */
 const MAX_FICHES = 500;
 
+// Aucune erreur n'est avalée : une panne de base remonte à `error.tsx` de la console.
+// Même définition de « à relire » que la pastille du menu : `filtreARelire()`.
 async function lireFiches(): Promise<ReadonlyArray<FicheARelire>> {
-  const lignes = await prisma.reviewQueue
-    .findMany({
-      where: { status: "pending" },
-      orderBy: { createdAt: "desc" },
-      take: MAX_FICHES,
-      select: {
-        id: true,
-        jobId: true,
-        createdAt: true,
-        job: {
-          select: {
-            contentType: true,
-            anchorVilleSlug: true,
-            qualityScore: true,
-            outputJsonRaw: true,
-            campaign: { select: { name: true } },
-          },
-        },
-      },
-    })
-    .catch(() => []);
-  return lignes.map(ficheDepuisLigne);
+  const jobs = await prisma.contentGenJob.findMany({
+    where: filtreARelire(),
+    orderBy: { createdAt: "desc" },
+    take: MAX_FICHES,
+    select: {
+      id: true,
+      createdAt: true,
+      completedAt: true,
+      contentType: true,
+      anchorVilleSlug: true,
+      qualityScore: true,
+      outputJsonRaw: true,
+      campaign: { select: { name: true } },
+      reviewQueue: { select: { id: true, status: true } },
+    },
+  });
+  return jobs.map(ficheDepuisLigne);
 }
 
 export default async function PageARelire({
@@ -74,8 +72,8 @@ export default async function PageARelire({
   const reglage = await readContentGenConfigDirect<unknown>("quality_loop", {}).catch(() => ({}));
   const seuil = seuilMinDepuisReglage(reglage);
 
-  const toutes = await lireFiches();
-  const comptes = compterParFamille(toutes);
+  const [toutes, total] = await Promise.all([lireFiches(), compterARelire()]);
+  const comptes = { ...compterParFamille(toutes), tous: total };
   const visibles = filtrer(toutes, filtre);
   const bloquees = visibles.filter((f) => estSousSeuil(f.note, seuil));
   const aRelire = visibles.filter((f) => !estSousSeuil(f.note, seuil));
@@ -86,9 +84,9 @@ export default async function PageARelire({
     <Cadre adminPrefix={adminPrefix} actif="relire">
       <h1>À relire</h1>
       <p className="cc-date">
-        {comptes.tous === 0
+        {total === 0
           ? "Aucune fiche n'attend de décision."
-          : `${comptes.tous} fiche${comptes.tous > 1 ? "s" : ""} en attente de votre décision.`}
+          : `${total} fiche${total > 1 ? "s" : ""} en attente de votre décision.`}
       </p>
 
       {message ? <BandeauMessage message={message} /> : null}

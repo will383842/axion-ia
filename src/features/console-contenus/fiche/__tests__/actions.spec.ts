@@ -125,8 +125,8 @@ describe("actions de la fiche", () => {
     expect(m).toContain(encodeURIComponent("Aucune relecture en attente"));
   });
 
-  it("consigne contrôlée côté serveur : 10 à 2 000 caractères", async () => {
-    for (const consigne of ["court", "   court   ", "x".repeat(2001)]) {
+  it("consigne contrôlée côté serveur : 10 à 5 000 caractères", async () => {
+    for (const consigne of ["court", "   court   ", "x".repeat(5001)]) {
       const m = await redirige(demanderModificationsDepuisFiche(form({ ...BASE, consigne })));
       expect(m).toContain("?erreur=");
     }

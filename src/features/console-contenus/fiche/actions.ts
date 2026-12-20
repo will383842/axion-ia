@@ -39,7 +39,7 @@ async function contexte(formData: FormData): Promise<Contexte> {
 
 const MESSAGE_PANNE = "Action non aboutie : rien n'est publié, réessayez.";
 const CONSIGNE_MIN = 10;
-const CONSIGNE_MAX = 2000;
+const CONSIGNE_MAX = 5000;
 
 function versErreur(retour: string, message: string): never {
   redirect(`${retour}?erreur=${encodeURIComponent(message)}`);

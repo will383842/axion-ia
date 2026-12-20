@@ -4,6 +4,7 @@
 import type { CampaignRow } from "@/server/actions/content-gen/coverage";
 import { SubmitButton } from "@/components/admin/content-gen/SubmitButton";
 import { mettreEnPause, reprendre } from "./actions";
+import { lienCampagneAxion } from "../liens";
 import "./campagnes.css";
 
 export type Campagne = Pick<
@@ -102,7 +103,7 @@ function Carte({
   ecriture: boolean;
 }) {
   const pct = pourcentage(c);
-  const fiche = `/fr/${adminPrefix}/content-gen/coverage/${encodeURIComponent(c.id)}`;
+  const fiche = lienCampagneAxion(adminPrefix, c.id);
   return (
     <li className="cc-carte" data-statut={c.status}>
       <span className={`cc-tag ${CLASSE_STATUT[c.status] ?? "cc-sable"}`}>
@@ -133,7 +134,6 @@ function Carte({
         {ecriture && c.status === "running" ? (
           <form action={mettreEnPause}>
             <input type="hidden" name="id" value={c.id} />
-            <input type="hidden" name="adminPrefix" value={adminPrefix} />
             <SubmitButton
               className="cc-btn cc-btn-s cc-sm"
               pendingLabel="Mise en pause…"
@@ -146,7 +146,6 @@ function Carte({
         {ecriture && c.status === "paused" ? (
           <form action={reprendre}>
             <input type="hidden" name="id" value={c.id} />
-            <input type="hidden" name="adminPrefix" value={adminPrefix} />
             <SubmitButton
               className="cc-btn cc-btn-p cc-sm"
               pendingLabel="Reprise…"
@@ -180,6 +179,12 @@ export function Cartes({
           <h2 id={`camp-${g}`}>
             {TITRE_GROUPE[g]} ({groupes[g].length})
           </h2>
+          {g === "en_cours" ? (
+            <p className="cc-camp-note">
+              Ce groupe réunit les campagnes en cours, en pause et programmées dont la date est
+              passée. La pastille du menu ne compte que les campagnes en cours d&apos;exécution.
+            </p>
+          ) : null}
           {groupes[g].length === 0 ? (
             <p className="cc-camp-vide">Aucune campagne.</p>
           ) : (

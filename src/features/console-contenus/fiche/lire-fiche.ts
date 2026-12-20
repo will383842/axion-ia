@@ -2,7 +2,7 @@
 //   a-<id>  article publié          → vue du site (`loadBlogArticleForView`)
 //   j-<id>  écrit, à relire         → vue construite depuis la sortie du job (`vueDepuisJob`)
 //   s-<id>  sujet prévu, pas écrit  → sujet du plan (`PLAN_COMPLET`)
-// Une lecture qui échoue REMONTE (error.tsx) : jamais transformée en « introuvable ».
+// Une panne de lecture REMONTE (error.tsx), elle ne devient jamais `null` : `null` veut dire « introuvable » (clé inconnue, article absent).
 
 import { prisma } from "@/lib/prisma";
 import { PLAN_COMPLET } from "@/server/content-gen/plan-365/plan-complet";

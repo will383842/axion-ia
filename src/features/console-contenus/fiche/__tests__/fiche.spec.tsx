@@ -145,7 +145,7 @@ describe("fiche d'un contenu", () => {
     const h = await rendre("s-E01", FICHE_S);
     expect(h).toContain("Comment former mon équipe ?");
     expect(h).toContain("formation ia");
-    expect(h).toContain("2027-01-05");
+    expect(h).toContain("5 janvier 2027");
     expect(h).toContain("Un angle");
     expect(h).not.toMatch(/Changer la date|Approuver/);
     expect(h.match(/<h1/g)).toHaveLength(1);

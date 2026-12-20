@@ -25,8 +25,11 @@ function dateFr(iso: string | undefined): string | null {
 export function Pause({
   etat,
   peutAgir,
+  erreur = null,
 }: {
   etat: EtatPause | null;
+  /** Message de refus renvoyé par l'action (`?erreur=`). */
+  erreur?: string | null;
   /** Rôle autorisé à agir (administrateurs) : sinon les boutons sont masqués. */
   peutAgir: boolean;
 }) {
@@ -34,6 +37,11 @@ export function Pause({
   return (
     <section className="cc-carte cc-reg-pause" aria-labelledby="reg-pause-titre">
       <h2 id="reg-pause-titre">Publication automatique</h2>
+      {erreur ? (
+        <p role="alert" className="cc-tag cc-framb">
+          {erreur}
+        </p>
+      ) : null}
       {etat === null ? (
         <p>
           <span className="cc-tag cc-sable">État inconnu</span> L’état n’a pas pu être lu. Réessayez

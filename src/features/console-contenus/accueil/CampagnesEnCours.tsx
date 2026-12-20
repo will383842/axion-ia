@@ -1,7 +1,7 @@
 // Cartes des campagnes en cours (trois au plus). Barre = publiés / cibles. Server Component.
 
 import Link from "next/link";
-import type { CampaignRow } from "@/server/actions/content-gen/coverage";
+import type { CampagneVue } from "./lire-accueil";
 import { lienConsole } from "../liens";
 
 const FORMAT_FIN = new Intl.DateTimeFormat("fr-FR", {
@@ -20,7 +20,7 @@ export function CampagnesEnCours({
   campagnes,
 }: {
   adminPrefix: string;
-  campagnes: ReadonlyArray<CampaignRow>;
+  campagnes: ReadonlyArray<CampagneVue>;
 }) {
   if (campagnes.length === 0) {
     return (

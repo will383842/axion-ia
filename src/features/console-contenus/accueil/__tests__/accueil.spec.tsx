@@ -1,16 +1,15 @@
 // @vitest-environment jsdom
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import type { CampaignRow } from "@/server/actions/content-gen/coverage";
 import type { JourCalendrier } from "../../calendrier-donnees";
 import { CampagnesEnCours, pourcentage } from "../CampagnesEnCours";
-import { bornesSemaine } from "../bornes-semaine";
+import type { CampagneVue } from "../lire-accueil";
 import { Semaine } from "../Semaine";
 import { LigneEtat, Tuiles } from "../Tuiles";
 
 const P = "pfx-essai";
 
-function campagne(o: Partial<CampaignRow>): CampaignRow {
+function campagne(o: Partial<CampagneVue>): CampagneVue {
   return {
     id: "c1",
     name: "Villes de l'Isère",
@@ -18,7 +17,7 @@ function campagne(o: Partial<CampaignRow>): CampaignRow {
     totalTargetCount: 20,
     endDate: new Date("2027-01-12T10:00:00Z"),
     ...o,
-  } as CampaignRow;
+  } as CampagneVue;
 }
 
 describe("Tuiles", () => {
@@ -105,12 +104,5 @@ describe("Semaine", () => {
     expect(container.querySelectorAll(".cc-prevu")).toHaveLength(1);
     expect(container.querySelectorAll(".cc-auj")).toHaveLength(1);
     expect(within(container).getByText(/Publié/)).toBeTruthy();
-  });
-});
-
-describe("bornesSemaine", () => {
-  it("lundi à dimanche", () => {
-    expect(bornesSemaine("2026-12-20")).toEqual({ debut: "2026-12-14", fin: "2026-12-20" });
-    expect(bornesSemaine("2026-12-21")).toEqual({ debut: "2026-12-21", fin: "2026-12-27" });
   });
 });

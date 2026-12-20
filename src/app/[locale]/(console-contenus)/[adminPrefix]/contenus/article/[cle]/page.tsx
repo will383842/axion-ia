@@ -90,7 +90,7 @@ function Actions({
         <input type="hidden" name="adminPrefix" value={adminPrefix} />
         <input type="hidden" name="cle" value={cle} />
         <label htmlFor="consigne">Demander des modifications (10 caractères au moins)</label>
-        <textarea id="consigne" name="consigne" required minLength={10} maxLength={2000} />
+        <textarea id="consigne" name="consigne" required minLength={10} maxLength={5000} />
         <SubmitButton className="cc-btn cc-btn-s" pendingLabel="Envoi…">
           Demander des modifications
         </SubmitButton>
@@ -112,7 +112,7 @@ function FicheSujet({ fiche }: { fiche: Extract<Fiche, { genre: "s" }> }) {
         <dt>Mot-clé</dt>
         <dd>{sujet.motCle}</dd>
         <dt>Date prévue</dt>
-        <dd>{sujet.jourCible}</dd>
+        <dd>{dateEnFrancais(sujet.jourCible)}</dd>
         <dt>Famille</dt>
         <dd>{LIBELLE_FAMILLE[famille]}</dd>
         {sujet.angle ? (
@@ -124,6 +124,28 @@ function FicheSujet({ fiche }: { fiche: Extract<Fiche, { genre: "s" }> }) {
       </dl>
     </>
   );
+}
+
+const MOIS_FR = [
+  "janvier",
+  "février",
+  "mars",
+  "avril",
+  "mai",
+  "juin",
+  "juillet",
+  "août",
+  "septembre",
+  "octobre",
+  "novembre",
+  "décembre",
+];
+
+/** « 2027-01-05 » → « 5 janvier 2027 » ; une valeur inattendue est rendue telle quelle. */
+function dateEnFrancais(jour: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(jour);
+  const mois = m ? MOIS_FR[Number(m[2]) - 1] : undefined;
+  return m && mois ? `${Number(m[3])} ${mois} ${m[1]}` : jour;
 }
 
 export default async function PageFiche({
