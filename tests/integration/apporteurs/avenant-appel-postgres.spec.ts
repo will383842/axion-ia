@@ -165,6 +165,8 @@ describe.skipIf(!jetable)("avenant d'appel sur Postgres réel", () => {
   afterAll(async () => {
     if (!prisma) return;
     await prisma.teamPageAvenant.deleteMany({ where: { apporteurId: { in: apporteurs } } });
+    await prisma.apporteurReseauRetrait.deleteMany({ where: { apporteurId: { in: apporteurs } } });
+    await prisma.apporteurResiliation.deleteMany({ where: { apporteurId: { in: apporteurs } } });
     await prisma.apporteurAvenant.deleteMany({ where: { apporteurId: { in: apporteurs } } });
     await prisma.emailLog.deleteMany({ where: { recipient: `${TAG}@example.test` } });
     await prisma.emailOutbox.deleteMany({ where: { recipient: `${TAG}@example.test` } });
@@ -682,6 +684,114 @@ describe.skipIf(!jetable)("avenant d'appel sur Postgres réel", () => {
       expect(await statutDe(ligneId)).toBe("propose");
       expect(sortie.envois).toHaveLength(0);
     }
+  });
+
+  /**
+   * Pose `pendant` APRÈS les contrôles d'avant la transaction et AVANT sa première requête (le verrou) : sous
+   * Serializable la vue de la transaction naît à cette première requête, donc seule la relecture faite avec `tx`
+   * peut voir ce qui est posé là. (Posé pendant l'attente d'un verrou déjà tenu, il serait après la vue : l'acceptation
+   * le précède, c'est le cas du test précédent.)
+   */
+  async function accepterAvecPoseAvantLeVerrou(
+    a: string,
+    empreinte: string,
+    pendant: () => Promise<unknown>,
+  ) {
+    const original = prisma.$transaction.bind(prisma);
+    const espion = vi
+      .spyOn(prisma, "$transaction")
+      .mockImplementationOnce(((...args: unknown[]) =>
+        pendant().then(() => (original as (...x: unknown[]) => unknown)(...args))) as never);
+    try {
+      return await decider(a, empreinte);
+    } finally {
+      espion.mockRestore();
+    }
+  }
+
+  /** Tient la ligne verrouillée, lance l'acceptation, attend qu'elle soit bloquée sur le verrou, attend `ms`, libère. */
+  async function accepterApresAttenteDuVerrou(
+    a: string,
+    ligneId: string,
+    empreinte: string,
+    ms: number,
+  ) {
+    let liberer!: () => void;
+    const tenu = new Promise<void>((r) => (liberer = r));
+    let verrouPris!: () => void;
+    const pris = new Promise<void>((r) => (verrouPris = r));
+    const detenteur = prisma.$transaction(
+      async (tx) => {
+        await tx.$queryRaw`SELECT "id" FROM "team_page_avenants" WHERE "id" = ${ligneId}::uuid FOR UPDATE`;
+        verrouPris();
+        await tenu;
+      },
+      { timeout: 30_000 },
+    );
+    await pris;
+    const decision = decider(a, empreinte);
+    await new Promise((r) => setTimeout(r, ms));
+    liberer();
+    await detenteur;
+    return decision;
+  }
+
+  async function verifierRefusNonEligible(r: Awaited<ReturnType<typeof decider>>, ligneId: string) {
+    expect(r).toMatchObject({
+      ok: false,
+      raison: "refus",
+      message: acceptation.LIBELLE_REFUS_AVENANT_APPEL.non_eligible,
+    });
+    expect(await statutDe(ligneId)).toBe("propose");
+    expect(sortie.envois).toHaveLength(0);
+    expect(sortie.alertes).toHaveLength(0);
+    const l = await prisma.teamPageAvenant.findUnique({
+      where: { id: ligneId },
+      select: { accepteAt: true },
+    });
+    expect(l!.accepteAt).toBeNull();
+  }
+
+  it("A4 · retrait posé entre les contrôles et le verrou de la ligne : refus « non éligible », ligne restée `propose`, aucune notification", async () => {
+    const { a, ligneId, empreinte } = await propositionAAccepter();
+    const r = await accepterAvecPoseAvantLeVerrou(a, empreinte, () =>
+      prisma.apporteurReseauRetrait.create({ data: { apporteurId: a, motif: TAG } }),
+    );
+    await verifierRefusNonEligible(r, ligneId);
+  });
+
+  it("A4 · résiliation en cours posée entre les contrôles et le verrou de la ligne : refus « non éligible », ligne restée `propose`, aucune notification", async () => {
+    const { a, ligneId, empreinte } = await propositionAAccepter();
+    const r = await accepterAvecPoseAvantLeVerrou(a, empreinte, () =>
+      prisma.apporteurResiliation.create({
+        data: {
+          apporteurId: a,
+          initiative: "societe",
+          fondement: "11.1",
+          notifieeLe: new Date(),
+          effetLe: new Date(Date.now() + 30 * 86_400_000),
+          parId: TAG,
+        },
+      }),
+    );
+    await verifierRefusNonEligible(r, ligneId);
+  });
+
+  it("A4 · une seule heure pour la preuve, le texte rempli et la colonne `accepteAt`, même après l'attente du verrou", async () => {
+    const { a, ligneId, empreinte } = await propositionAAccepter();
+    const r = await accepterApresAttenteDuVerrou(a, ligneId, empreinte, 1_200);
+    expect(r).toEqual({ ok: true, statut: "accepte" });
+    const l = await prisma.teamPageAvenant.findUnique({
+      where: { id: ligneId },
+      select: { accepteAt: true, preuve: true },
+    });
+    const preuve = l!.preuve as { accepteAt: string; texteRempli: string };
+    expect(l!.accepteAt).not.toBeNull();
+    expect(preuve.accepteAt).toBe(l!.accepteAt!.toISOString());
+    const dateTexte = (
+      await import("@/features/apporteurs-reseau/signature-regles")
+    ).dateHeureParis(l!.accepteAt!);
+    expect(preuve.texteRempli).toContain(dateTexte);
   });
 
   it("A4 · deux acceptations simultanées : une seule acceptation, une seule notification, « ok » pour les deux", async () => {

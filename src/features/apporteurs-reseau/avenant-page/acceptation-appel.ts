@@ -209,33 +209,12 @@ export async function deciderAvenantAppel(e: {
     }
     return { ok: false, raison: "refus", message: LIBELLE_REFUS_AVENANT_APPEL.contrat_change };
   }
-  const signataire = valeursDuContrat(dossier, maintenant).identite;
-  let texteRempli: string;
-  try {
-    texteRempli = remplirAcceptationAppel(ligne.texte, {
-      apporteurSignataire: signataire,
-      dateAcceptation: dateHeureParis(maintenant),
-      texteSha256: ligne.texteSha256,
-    });
-  } catch {
-    return { ok: false, raison: "panne", message: LIBELLE_REFUS_AVENANT_APPEL.texte_modifie };
-  }
-  const preuve: PreuveAvenantAppel = {
-    cases: cochees,
-    ipHash: e.ipHash,
-    navigateur: resumerNavigateur(e.userAgent),
-    accepteAt: maintenant.toISOString(),
-    texteSha256: ligne.texteSha256,
-    texteRempli,
-    texteRempliSha256: sha256TexteAppel(texteRempli),
-    version: VERSION_AVENANT_APPEL,
-    contrat: courant,
-  };
   // Le contrôle de la version et de l'empreinte du contrat est RELU dans la transaction d'écriture : verrou de la
   // ligne en première requête, lectures avec `tx`, heure prise dans la fonction relancée. Un avenant de contrat
   // validé avant le verrou est donc vu (rien n'est écrit) ; validé après, l'acceptation le précède (Serializable) et le résultat reste cohérent.
   const contratChange = Symbol("contrat-change");
   const nonEligibleTx = Symbol("non-eligible");
+  const texteImpossible = Symbol("texte-impossible");
   try {
     await avecRelanceSerialisation(() =>
       prisma.$transaction(async (tx) => {
@@ -289,6 +268,29 @@ export async function deciderAvenantAppel(e: {
           courantTx.version === courant.version &&
           courantTx.sha256 === courant.sha256;
         if (!identique) throw contratChange;
+        // Une seule heure pour la preuve, le texte rempli et la colonne `accepteAt` : celle de la transaction.
+        const signataire = valeursDuContrat(dossier, maintenantTx).identite;
+        let texteRempli: string;
+        try {
+          texteRempli = remplirAcceptationAppel(ligne.texte, {
+            apporteurSignataire: signataire,
+            dateAcceptation: dateHeureParis(maintenantTx),
+            texteSha256: ligne.texteSha256,
+          });
+        } catch {
+          throw texteImpossible;
+        }
+        const preuve: PreuveAvenantAppel = {
+          cases: cochees,
+          ipHash: e.ipHash,
+          navigateur: resumerNavigateur(e.userAgent),
+          accepteAt: maintenantTx.toISOString(),
+          texteSha256: ligne.texteSha256,
+          texteRempli,
+          texteRempliSha256: sha256TexteAppel(texteRempli),
+          version: VERSION_AVENANT_APPEL,
+          contrat: courant,
+        };
         await changerStatutPage(ligne.id, "propose", "accepte", {
           preuve,
           maintenant: maintenantTx,
@@ -300,6 +302,9 @@ export async function deciderAvenantAppel(e: {
   } catch (err) {
     if (err === nonEligibleTx) {
       return { ok: false, raison: "refus", message: LIBELLE_REFUS_AVENANT_APPEL.non_eligible };
+    }
+    if (err === texteImpossible) {
+      return { ok: false, raison: "panne", message: LIBELLE_REFUS_AVENANT_APPEL.texte_modifie };
     }
     if (err === contratChange) {
       // Alerte APRÈS la transaction ; le refus reste même si elle se perd.
