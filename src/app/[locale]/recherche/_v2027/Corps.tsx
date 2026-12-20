@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { BandeauNuit } from "@/components/pages-2027/socle/BandeauNuit";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
@@ -190,21 +191,14 @@ export async function CorpsRecherche2027({ q }: { q?: string | undefined }) {
         </details>
       </Section>
 
-      <Section fond="mocha" etiquette="t-final">
-        <div className="cr-final">
-          <Titre niveau={2} texte={c.FINAL.titre} id="t-final" />
-          <p className="cr-appui">{c.FINAL.appui}</p>
-          <div className="cr-actions">
-            <Link className="p27-btn" href={c.FINAL.contact} prefetch={false}>
-              {c.FINAL.bouton}
-              <Icone nom="fleche" className="cr-go" />
-            </Link>
-            <Link className="cr-lien" href={c.FINAL.appel.href} prefetch={false}>
-              {c.FINAL.appel.nom}
-            </Link>
-          </div>
-        </div>
-      </Section>
+      <BandeauNuit id="pas-trouve" titre={c.FINAL.titre} appui={c.FINAL.appui}>
+        <Link className="p27-btn" href={c.FINAL.contact} prefetch={false}>
+          {c.FINAL.bouton}
+        </Link>
+        <Link className="cr-lien" href={c.FINAL.appel.href} prefetch={false}>
+          {c.FINAL.appel.nom}
+        </Link>
+      </BandeauNuit>
     </CadrePage2027>
   );
 }

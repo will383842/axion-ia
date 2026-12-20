@@ -121,6 +121,7 @@
 @media (min-width: 1000px) {
   .p27 .cr-grille {
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    grid-template-rows: auto 1fr;
     column-gap: var(--s-6);
     align-items: start;
   }
@@ -472,4 +473,47 @@
 .p27 .cr-recherche .p27-h--1 {
   max-width: none;
   font-size: clamp(2rem, 6.5vw, 4.25rem);
+}
+
+/* Recherche : héros centré et bandeau « Pas trouvé ? » centré (maquette 30) */
+@media (min-width: 768px) {
+  .p27 .cr-recherche {
+    max-width: none;
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .p27 .cr-recherche .p27-h--1 {
+    margin-inline: auto;
+  }
+  .p27 .cr-recherche .cr-sform {
+    width: 100%;
+    max-width: 760px;
+  }
+  .p27 .cr-sugg {
+    width: 100%;
+    max-width: 760px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .p27 .cr-sugg ul {
+    justify-content: center;
+  }
+}
+.p27 #pas-trouve .p27-nuit-in {
+  justify-items: center;
+}
+.p27 #pas-trouve .p27-nuit-t {
+  align-items: center;
+  text-align: center;
+}
+.p27 #pas-trouve .p27-nuit-act {
+  flex-direction: column;
+  justify-content: center;
+}
+.p27 #pas-trouve .p27-nuit-st {
+  max-width: none;
 }

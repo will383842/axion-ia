@@ -53,7 +53,6 @@ export function CorpsConfirmation2027({ type }: { type?: string | undefined }) {
             <div className="cr-presse">
               <Link className="p27-btn" href={c.PRESSE.href} prefetch={false}>
                 {c.PRESSE.bouton}
-                <Icone nom="fleche" className="cr-go" />
               </Link>
               <p className="p27-micro">{c.PRESSE.micro}</p>
             </div>
