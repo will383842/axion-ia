@@ -4,7 +4,7 @@
 
 import Link from "next/link";
 import { SubmitButton } from "@/components/admin/content-gen/SubmitButton";
-import { CLASSE_FAMILLE, LIBELLE_FAMILLE } from "../famille";
+import { LIBELLE_FAMILLE, TAG_FAMILLE } from "../famille";
 import { cleFiche, lienFiche } from "../liens";
 import { approuverDepuisConsole, demanderModifsDepuisConsole } from "./actions";
 import type { MessageRelire } from "./message";
@@ -32,25 +32,31 @@ export function Note({ note, seuil }: { note: number | null; seuil: number }) {
 
 export function Meta({
   fiche,
-  seuil,
   maintenant,
+  bloque = false,
+  motif,
 }: {
   fiche: FicheARelire;
-  seuil: number;
   maintenant: Date;
+  /** Fiche bloquée : pastille « Bloqué » à la place de celle de la famille. */
+  bloque?: boolean;
+  /** Raison courte d'un blocage (ligne de la section « Bloqués »). */
+  motif?: string;
 }) {
-  const niveau = niveauNote(fiche.note, seuil);
   return (
-    <p className="cc-meta">
-      <span className={CLASSE_FAMILLE[fiche.famille]}>{LIBELLE_FAMILLE[fiche.famille]}</span>
-      {" · "}
-      <span aria-hidden="true">{SYMBOLE_NIVEAU[niveau]} </span>
-      {fiche.note === null ? "Note inconnue" : `Note ${fiche.note}/100 (${LIBELLE_NIVEAU[niveau]})`}
-      {" · "}
-      {fiche.campagne ?? "Sans campagne"}
-      {" · "}
-      Écrit {ecritIlYa(fiche.creeLe, maintenant)}
-    </p>
+    <div className="cc-meta cc-une-ligne">
+      {bloque ? (
+        <span className="cc-tag cc-framb">Bloqué</span>
+      ) : (
+        <span className={`cc-tag ${TAG_FAMILLE[fiche.famille]}`}>
+          {LIBELLE_FAMILLE[fiche.famille]}
+        </span>
+      )}
+      {motif
+        ? ` · ${motif}`
+        : ` · ${fiche.campagne ? `campagne ${fiche.campagne}` : "sans campagne"}`}
+      {" · "}écrit {ecritIlYa(fiche.creeLe, maintenant)}
+    </div>
   );
 }
 
@@ -68,7 +74,14 @@ export function Liste({
   peutEcrire: boolean;
 }) {
   if (fiches.length === 0) {
-    return <p className="cc-info">Rien à relire dans cette famille pour le moment.</p>;
+    return (
+      <div className="cc-vide-carte">
+        <span className="cc-vide-ico" aria-hidden="true">
+          ✓
+        </span>
+        <span className="cc-vide-txt">Rien à relire dans cette famille pour le moment</span>
+      </div>
+    );
   }
   return (
     <ul className="cc-liste cc-relire-liste">
@@ -76,8 +89,10 @@ export function Liste({
         <li key={f.jobId} className="cc-ligne">
           <Note note={f.note} seuil={seuil} />
           <div>
-            <h3>{f.titre}</h3>
-            <Meta fiche={f} seuil={seuil} maintenant={maintenant} />
+            <h3 className="cc-une-ligne" title={f.titre}>
+              {f.titre}
+            </h3>
+            <Meta fiche={f} maintenant={maintenant} />
           </div>
           <div className="cc-act">
             <Link
@@ -102,10 +117,13 @@ export function Liste({
               </form>
             ) : null}
             {peutEcrire && f.reviewId ? (
-              <details className="cc-relire-modifs">
-                <summary className="cc-btn cc-btn-n cc-sm cc-relire-btn">
-                  Demander des modifications
-                  <span className="cc-sr"> pour « {f.titre} »</span>
+              <details className="cc-menu-plus cc-relire-modifs">
+                <summary
+                  className="cc-btn cc-btn-n cc-sm cc-relire-btn"
+                  title="Demander des modifications"
+                >
+                  <span aria-hidden="true">…</span>
+                  <span className="cc-sr">Demander des modifications pour « {f.titre} »</span>
                 </summary>
                 <form action={demanderModifsDepuisConsole} className="cc-relire-ecarter">
                   <input type="hidden" name="id" value={f.reviewId} />

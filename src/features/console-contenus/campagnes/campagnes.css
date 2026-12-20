@@ -7,13 +7,26 @@
   margin-top: 4px;
 }
 .cc-app .cc-camp-actions .cc-btn {
-  min-height: 44px;
-  min-width: 44px;
   justify-content: center;
+}
+.cc-app .cc-camp-actions {
+  margin-top: 0;
+}
+.cc-app .cc-camp-grille > li {
+  min-width: 0;
+}
+@media (max-width: 900px) {
+  .cc-app .cc-camp-grille {
+    grid-template-columns: 1fr;
+  }
+  .cc-app .cc-camp-actions .cc-btn {
+    min-height: 44px;
+    min-width: 44px;
+  }
 }
 .cc-app .cc-camp-grille {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(3, 1fr);
   gap: 14px;
   margin: 0 0 28px;
   padding: 0;

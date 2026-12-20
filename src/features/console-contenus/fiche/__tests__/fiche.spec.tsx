@@ -60,6 +60,7 @@ const FICHE_J = {
   jobId: "j1",
   ...BASE,
   statutRelecture: "pending",
+  aRelire: true,
   empreinte: "e".repeat(64),
 };
 const FICHE_S = {
@@ -102,11 +103,15 @@ describe("fiche d'un contenu", () => {
   });
 
   it("libellés de relecture : absente, réécriture demandée, approuvée", async () => {
-    const absente = await rendre("j-j1", { ...FICHE_J, statutRelecture: null });
+    const absente = await rendre("j-j1", { ...FICHE_J, statutRelecture: null, aRelire: false });
     expect(absente).toContain("Pas encore soumis à relecture");
-    const reecrit = await rendre("j-j1", { ...FICHE_J, statutRelecture: "needs_edits" });
+    const reecrit = await rendre("j-j1", {
+      ...FICHE_J,
+      statutRelecture: "needs_edits",
+      aRelire: false,
+    });
     expect(reecrit).toContain("Réécriture demandée : il revient à relire ensuite");
-    const ok = await rendre("j-j1", { ...FICHE_J, statutRelecture: "approved" });
+    const ok = await rendre("j-j1", { ...FICHE_J, statutRelecture: "approved", aRelire: false });
     expect(ok).toContain("Approuvé : mise en ligne en cours ou faite");
   });
 
@@ -137,8 +142,18 @@ describe("fiche d'un contenu", () => {
   it("j- : boutons masqués pour un rôle sans écriture, ou si la relecture n'est plus en attente", async () => {
     const lecteur = await rendre("j-j1", FICHE_J, "lecteur");
     expect(lecteur).not.toContain("Approuver");
-    const fait = await rendre("j-j1", { ...FICHE_J, statutRelecture: "approved" });
+    const fait = await rendre("j-j1", { ...FICHE_J, statutRelecture: "approved", aRelire: false });
     expect(fait).not.toContain("Approuver");
+  });
+
+  it("j- : les boutons suivent fiche.aRelire (règle partagée), pas le statut brut", async () => {
+    const oui = await rendre("j-j1", { ...FICHE_J, aRelire: true });
+    expect(oui).toContain("Approuver");
+    expect(oui).toContain("Demander des modifications");
+    // Même statut brut « pending », mais la règle partagée dit non (ex. job plus en needs_review).
+    const non = await rendre("j-j1", { ...FICHE_J, statutRelecture: "pending", aRelire: false });
+    expect(non).not.toContain("Approuver");
+    expect(non).not.toContain("Demander des modifications");
   });
 
   it("s- prévu : sujet, mot-clé, date, angle ; aucun bouton « Changer la date »", async () => {

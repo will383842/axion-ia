@@ -1,10 +1,12 @@
 // Cartes des campagnes, en trois groupes : En cours / À venir / Terminées (lot L4 de F156).
 // Composant serveur : formulaires `<form action>` seulement, aucun JavaScript propre.
 
+import type { ReactNode } from "react";
 import type { CampaignRow } from "@/server/actions/content-gen/coverage";
 import { SubmitButton } from "@/components/admin/content-gen/SubmitButton";
 import { mettreEnPause, reprendre } from "./actions";
-import { lienCampagneAxion } from "../liens";
+import { familleDeCampagne, TAG_FAMILLE, type Famille } from "../famille";
+import { lienCampagneAxion, lienConsole, lienNouvelleCampagneAxion } from "../liens";
 import "./campagnes.css";
 
 export type Campagne = Pick<
@@ -34,15 +36,11 @@ const LIBELLE_STATUT: Readonly<Record<string, string>> = {
   cancelled: "Annulée",
 };
 
-const CLASSE_STATUT: Readonly<Record<string, string>> = {
-  running: "cc-vert",
-  paused: "cc-safran",
-  failed: "cc-framb",
-  completed: "cc-sable",
-  cancelled: "cc-sable",
-  scheduled: "cc-prune",
-  draft: "cc-sable",
-  queued: "cc-ocre",
+/** Pastille d'état : classe `cc-tag` et couleur de la barre (maquettes v2). */
+const STYLE_FAMILLE: Readonly<Record<Famille, { tag: string; barre: string }>> = {
+  ville: { tag: "cc-vert", barre: "var(--cc-vert)" },
+  guide: { tag: "cc-safran", barre: "var(--cc-or)" },
+  actualite: { tag: TAG_FAMILLE.actualite, barre: "var(--cc-framboise)" },
 };
 
 /** Groupe d'une campagne : terminée > à venir (date de début future) > en cours. */
@@ -69,23 +67,64 @@ export function trierEnGroupes(
   return sortie;
 }
 
-function jour(d: Date | null): string | null {
-  if (d === null) return null;
-  return new Intl.DateTimeFormat("fr-FR", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "Europe/Paris",
-  }).format(d);
+const FORMAT_COURT = new Intl.DateTimeFormat("fr-FR", {
+  day: "numeric",
+  month: "short",
+  timeZone: "Europe/Paris",
+});
+
+function court(d: Date | null): string | null {
+  return d === null ? null : FORMAT_COURT.format(d);
 }
 
-function dates(c: Campagne): string {
-  const debut = jour(c.startDate);
-  const fin = jour(c.endDate);
-  if (debut && fin) return `Du ${debut} au ${fin}`;
-  if (debut) return `À partir du ${debut}`;
-  if (fin) return `Jusqu'au ${fin}`;
-  return "Dates non fixées";
+/** Pastille d'état : texte, classe de couleur et couleur de la barre. */
+function pastilleEtat(
+  c: Campagne,
+  groupe: GroupeCampagnes,
+): { texte: string; classe: string; barre: string } {
+  const famille = STYLE_FAMILLE[familleDeCampagne(c.name)];
+  if (groupe === "terminees") {
+    return {
+      texte: LIBELLE_STATUT[c.status] ?? "Terminée",
+      classe: "cc-sable",
+      barre: "var(--cc-fg2)",
+    };
+  }
+  if (groupe === "a_venir") {
+    const prune = familleDeCampagne(c.name) !== "ville";
+    return {
+      texte: `Démarre le ${court(c.startDate) ?? "bientôt"}`,
+      classe: prune ? "cc-prune" : "cc-ocre",
+      barre: prune ? "var(--cc-prune)" : "var(--cc-ocre-f)",
+    };
+  }
+  if (c.status === "running") {
+    return {
+      texte: familleDeCampagne(c.name) === "actualite" ? "Actualités" : "En cours",
+      classe: famille.tag,
+      barre: famille.barre,
+    };
+  }
+  return {
+    texte: LIBELLE_STATUT[c.status] ?? c.status,
+    classe: c.status === "failed" ? "cc-framb" : "cc-sable",
+    barre: famille.barre,
+  };
+}
+
+/** Ligne d'information : « 32 / 50 articles » à gauche, la date utile à droite. */
+function droite(c: Campagne, groupe: GroupeCampagnes): string {
+  if (groupe === "terminees") {
+    const fin = court(c.endDate);
+    return fin ? `finie le ${fin}` : "terminée";
+  }
+  if (groupe === "a_venir") {
+    const d = court(c.startDate);
+    const f = court(c.endDate);
+    return d && f ? `${d} → ${f}` : (d ?? "dates non fixées");
+  }
+  const fin = court(c.endDate);
+  return fin ? `fin le ${fin}` : "sans date de fin";
 }
 
 function pourcentage(c: Campagne): number {
@@ -95,21 +134,24 @@ function pourcentage(c: Campagne): number {
 
 function Carte({
   c,
+  groupe,
   adminPrefix,
   ecriture,
 }: {
   c: Campagne;
+  groupe: GroupeCampagnes;
   adminPrefix: string;
   ecriture: boolean;
 }) {
   const pct = pourcentage(c);
   const fiche = lienCampagneAxion(adminPrefix, c.id);
+  const etat = pastilleEtat(c, groupe);
   return (
     <li className="cc-carte" data-statut={c.status}>
-      <span className={`cc-tag ${CLASSE_STATUT[c.status] ?? "cc-sable"}`}>
-        {LIBELLE_STATUT[c.status] ?? c.status}
-      </span>
-      <h3>{c.name}</h3>
+      <span className={`cc-tag ${etat.classe}`}>{etat.texte}</span>
+      <h3 className="cc-une-ligne" title={c.name}>
+        {c.name}
+      </h3>
       <div
         className="cc-barre"
         role="progressbar"
@@ -118,24 +160,30 @@ function Carte({
         aria-valuemax={Math.max(c.totalTargetCount, 0)}
         aria-valuenow={Math.min(c.publishedCount, Math.max(c.totalTargetCount, 0))}
       >
-        <i style={{ width: `${pct}%`, background: "var(--cc-brique)" }} />
+        <i style={{ width: `${pct}%`, background: etat.barre }} />
       </div>
       <div className="cc-info">
         <span>
-          {c.publishedCount} / {c.totalTargetCount} publiés
+          {c.publishedCount} / {c.totalTargetCount} articles
         </span>
-        <span>{pct} %</span>
+        <span>{droite(c, groupe)}</span>
       </div>
-      <p className="cc-date">{dates(c)}</p>
       <div className="cc-camp-actions">
-        <a className="cc-btn cc-btn-n cc-sm" href={fiche}>
-          Ouvrir<span className="cc-sr"> la campagne {c.name}</span>
-        </a>
+        {groupe === "terminees" ? (
+          <a className="cc-btn cc-btn-n cc-sm" href={lienConsole(adminPrefix, "publies")}>
+            Voir les résultats<span className="cc-sr"> de la campagne {c.name}</span>
+          </a>
+        ) : (
+          <a className="cc-btn cc-btn-s cc-sm" href={fiche}>
+            {groupe === "a_venir" ? "Modifier" : "Ouvrir"}
+            <span className="cc-sr"> la campagne {c.name}</span>
+          </a>
+        )}
         {ecriture && c.status === "running" ? (
           <form action={mettreEnPause}>
             <input type="hidden" name="id" value={c.id} />
             <SubmitButton
-              className="cc-btn cc-btn-s cc-sm"
+              className="cc-btn cc-btn-n cc-sm"
               pendingLabel="Mise en pause…"
               ariaLabel={`Mettre en pause ${c.name}`}
             >
@@ -160,6 +208,26 @@ function Carte({
   );
 }
 
+const TITRE: Readonly<Record<GroupeCampagnes, ReactNode>> = {
+  en_cours: (
+    <>
+      En <em>cours</em>
+    </>
+  ),
+  a_venir: (
+    <>
+      À <em>venir</em>
+    </>
+  ),
+  terminees: "Terminées",
+};
+
+const VIDE: Readonly<Record<GroupeCampagnes, string>> = {
+  en_cours: "Aucune campagne en cours",
+  a_venir: "Aucune campagne programmée",
+  terminees: "Aucune campagne terminée",
+};
+
 export function Cartes({
   campagnes,
   adminPrefix,
@@ -176,21 +244,23 @@ export function Cartes({
     <>
       {(Object.keys(TITRE_GROUPE) as GroupeCampagnes[]).map((g) => (
         <section key={g} aria-labelledby={`camp-${g}`}>
-          <h2 id={`camp-${g}`}>
-            {TITRE_GROUPE[g]} ({groupes[g].length})
-          </h2>
-          {g === "en_cours" ? (
-            <p className="cc-camp-note">
-              Ce groupe réunit les campagnes en cours, en pause et programmées dont la date est
-              passée. La pastille du menu ne compte que les campagnes en cours d&apos;exécution.
-            </p>
-          ) : null}
+          <h2 id={`camp-${g}`}>{TITRE[g]}</h2>
           {groupes[g].length === 0 ? (
-            <p className="cc-camp-vide">Aucune campagne.</p>
+            <div className="cc-vide-carte">
+              <span className="cc-vide-ico" aria-hidden="true">
+                {g === "terminees" ? "✓" : "▶"}
+              </span>
+              <span className="cc-vide-txt">{VIDE[g]}</span>
+              {g !== "terminees" ? (
+                <a className="cc-btn cc-btn-p" href={lienNouvelleCampagneAxion(adminPrefix)}>
+                  + Nouvelle campagne
+                </a>
+              ) : null}
+            </div>
           ) : (
             <ul className="cc-camp-grille">
               {groupes[g].map((c) => (
-                <Carte key={c.id} c={c} adminPrefix={adminPrefix} ecriture={ecriture} />
+                <Carte key={c.id} c={c} groupe={g} adminPrefix={adminPrefix} ecriture={ecriture} />
               ))}
             </ul>
           )}

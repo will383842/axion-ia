@@ -22,8 +22,8 @@ export function Tuiles({
     {
       classe: "cc-t1",
       n: aRelire,
-      libelle: "à relire",
-      action: "Relire →",
+      libelle: aRelire > 1 ? "articles à relire" : "article à relire",
+      action: "Relire maintenant →",
       href: lienConsole(adminPrefix, "relire"),
     },
     {
@@ -43,8 +43,8 @@ export function Tuiles({
     {
       classe: "cc-t4",
       n: bloques,
-      libelle: bloques > 1 ? "bloqués" : "bloqué",
-      action: "Voir →",
+      libelle: bloques > 1 ? "bloqués, à regarder" : "bloqué, à regarder",
+      action: "Comprendre →",
       href: lienConsole(adminPrefix, "relire", undefined, "bloques"),
     },
   ];
@@ -68,15 +68,15 @@ export function Tuiles({
   );
 }
 
-/** Ligne d'état : l'information est dans le texte et le signe, pas dans la couleur. */
+/** Fin de la ligne de date : l'information est dans le texte, pas dans la couleur. */
 export function LigneEtat({ enPause }: { enPause: boolean }) {
   return enPause ? (
-    <span className="cc-tag cc-framb" role="status">
-      ⏸ En pause
+    <span className="cc-etat-txt cc-pause" role="status">
+      ⏸ en pause
     </span>
   ) : (
-    <span className="cc-tag cc-vert" role="status">
-      ● Tout tourne normalement
+    <span className="cc-etat-txt" role="status">
+      tout tourne normalement
     </span>
   );
 }
