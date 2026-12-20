@@ -5,6 +5,10 @@
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("../../kb/chiffres-verifies", async (orig) => ({
+  ...(await orig<typeof import("../../kb/chiffres-verifies")>()),
+  sectionChiffresVerifies: () => "\n## CHIFFRES VÉRIFIÉS (test)\n- 12 % : exemple (Insee)\n",
+}));
 vi.mock("@/lib/prisma", () => ({
   prisma: { bannedPhrase: { findMany: vi.fn(async () => []) } },
 }));
@@ -74,7 +78,8 @@ describe("ville-hub-copy × chiffres vérifiés", () => {
     } as unknown as Parameters<typeof buildUserPrompt>[0];
     const prompt = buildUserPrompt(ville, "KB", "", "");
     const section = sectionChiffresVerifies();
-    if (section) expect(prompt).toContain(section);
+    expect(section.trim().length).toBeGreaterThan(0);
+    expect(prompt).toContain(section);
     expect(prompt).toContain("## Tarifs Axion-IA");
   });
 });

@@ -27,6 +27,7 @@ vi.mock("@/server/observatoire/snapshot", () => ({
 
 import { blogFromKeywordsGenerator } from "../blog-from-keywords";
 import { blogFromRssGenerator } from "../blog-from-rss";
+import { blogArticleGenerator } from "../blog-article";
 import { comparisonGenerator } from "../comparison";
 import { faqStandaloneGenerator } from "../faq-standalone";
 import { qaDerivedGenerator } from "../qa-derived";
@@ -49,6 +50,13 @@ import {
 import { getPublic } from "../../kb/publics";
 import { MARQUEUR_CONTENU_UTILE } from "../../brand/consigne-contenu-utile";
 import { BLOC_POSITIONNEMENT } from "../../brand/positionnement";
+import {
+  blocContenuUtileGuide,
+  blocFichesGuide,
+  blocGlossaireGuide,
+  blocNeutraliteActualite,
+} from "../branchement-guide";
+import { guideConvictionActif } from "../../brand/guide-conviction";
 import type { Generator, GeneratorBaseInput } from "../types";
 
 const MOTS = "RAG LLM";
@@ -282,5 +290,82 @@ describe("blog_from_rss : actualité neutre", () => {
     expect(p).not.toContain("TABLEAU OBLIGATOIRE");
     expect(p).toContain("sans inciter à acheter ni à réserver");
     expect(p).toContain(MARQUEUR_CONTENU_UTILE);
+  });
+});
+
+const compte = (texte: string, motif: string) => texte.split(motif).length - 1;
+
+describe("blog_article : mêmes consignes que les autres générateurs", () => {
+  it("allumé : reçoit les fiches public et secteur (voulu)", async () => {
+    process.env.CONTENU_GUIDE_CONVICTION_V1 = "true";
+    const p = await prompts(blogArticleGenerator, fabrique("blog_article", CIBLAGE));
+    for (const f of FICHES) expect(p).toContain(f);
+  });
+
+  it("éteint : aucune fiche", async () => {
+    const p = await prompts(blogArticleGenerator, fabrique("blog_article", CIBLAGE));
+    expect(p.length).toBeGreaterThan(0);
+    for (const f of FICHES) expect(p).not.toContain(f);
+  });
+});
+
+describe('interrupteur éteint : les blocs rendent ""', () => {
+  const entree = {
+    contentType: "blog_from_title",
+    targetSearchIntent: "informational",
+    ...CIBLAGE,
+  };
+
+  it("blocs vides quand guideConvictionActif() est faux", () => {
+    process.env.CONTENU_GUIDE_CONVICTION_V1 = "false";
+    expect(guideConvictionActif()).toBe(false);
+    expect(blocFichesGuide(entree as never)).toBe("");
+    expect(blocContenuUtileGuide("article" as never)).toBe("");
+    expect(blocGlossaireGuide([MOTS])).toBe("");
+    expect(blocNeutraliteActualite()).toBe("");
+  });
+
+  it("garde-fou : les mêmes blocs ne sont pas vides allumé", () => {
+    process.env.CONTENU_GUIDE_CONVICTION_V1 = "true";
+    expect(blocFichesGuide(entree as never)).toContain("=== PUBLIC VISÉ");
+    expect(blocNeutraliteActualite()).not.toBe("");
+    expect(blocGlossaireGuide([MOTS])).toContain(GLOSSAIRE);
+  });
+
+  it.each([
+    ["vs_comparator", vsComparatorGenerator, undefined],
+    ["glossary_term", glossaryTermGenerator, undefined],
+    ["blog_from_rss", blogFromRssGenerator, { rssItemTitle: "Une actualité" }],
+  ] as const)("%s éteint : aucun marqueur ajouté par la PR", async (type, gen, extra) => {
+    process.env.CONTENU_GUIDE_CONVICTION_V1 = "false";
+    const p = await prompts(gen as Generator, fabrique(type, { ...extra, ...CIBLAGE }));
+    expect(p.length).toBeGreaterThan(0);
+    expect(p).not.toContain("=== PUBLIC VISÉ");
+    expect(p).not.toContain("=== SECTEUR VISÉ");
+    expect(p).not.toContain(MARQUEUR_CONTENU_UTILE);
+    if (type !== "blog_from_rss") expect(p).not.toContain(GLOSSAIRE); // rss l'avait déjà avant la PR
+    expect(p).not.toContain("sans inciter à acheter ni à réserver");
+  });
+});
+
+describe("pas de doublon avec QUALITY_PROFILES_ENABLED et le guide allumés", () => {
+  const sauveQ = process.env.QUALITY_PROFILES_ENABLED;
+  afterEach(() => {
+    if (sauveQ === undefined) delete process.env.QUALITY_PROFILES_ENABLED;
+    else process.env.QUALITY_PROFILES_ENABLED = sauveQ;
+  });
+
+  it.each([
+    ["vs_comparator", vsComparatorGenerator],
+    ["glossary_term", glossaryTermGenerator],
+    ["blog_article", blogArticleGenerator],
+  ] as const)("%s : « === PUBLIC VISÉ » une seule fois par appel", async (type, gen) => {
+    process.env.QUALITY_PROFILES_ENABLED = "true";
+    process.env.CONTENU_GUIDE_CONVICTION_V1 = "true";
+    const p = await prompts(gen as Generator, fabrique(type, CIBLAGE));
+    const appels = p.split("\n<<APPEL>>\n");
+    expect(compte(p, "=== PUBLIC VISÉ")).toBeGreaterThan(0);
+    for (const a of appels) expect(compte(a, "=== PUBLIC VISÉ")).toBeLessThanOrEqual(1);
+    expect(compte(appels[0]!, "=== PUBLIC VISÉ")).toBe(1);
   });
 });
