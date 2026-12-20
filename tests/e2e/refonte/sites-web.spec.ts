@@ -8,10 +8,21 @@ import { activerApercu, axeSansErreur, eteindreApercu, verifierLiensDuMain } fro
  * Largeurs 390, 768, 1440 + iPhone SE et Galaxy S (viewport, agent et densité de l'appareil, moteur Chromium).
  */
 const PAGES = [
-  { chemin: "/fr/sites-web-augmentes", cle: "sites-web", h1: "chatbot IA" },
-  { chemin: "/fr/sites-web-augmentes/wordpress", cle: "sites-web-gabarit", h1: "WordPress" },
-  { chemin: "/fr/sites-web-augmentes/chatbot-rag", cle: "sites-web-gabarit", h1: "documents" },
+  { allumee: true, chemin: "/fr/sites-web-augmentes", cle: "sites-web", h1: "chatbot IA" },
   {
+    allumee: false,
+    chemin: "/fr/sites-web-augmentes/wordpress",
+    cle: "sites-web-gabarit",
+    h1: "WordPress",
+  },
+  {
+    allumee: false,
+    chemin: "/fr/sites-web-augmentes/chatbot-rag",
+    cle: "sites-web-gabarit",
+    h1: "documents",
+  },
+  {
+    allumee: false,
     chemin: "/fr/sites-web-augmentes/plateforme-native",
     cle: "sites-web-gabarit",
     h1: "sur mesure",
@@ -35,7 +46,9 @@ async function verifier(page: Page, p: (typeof PAGES)[number]) {
   await expect(page.locator(`[data-refonte="2027"][data-page="${p.cle}"]`)).toHaveCount(1);
   await expect(page.locator("h1")).toHaveCount(1);
   await expect(page.locator("h1")).toContainText(p.h1);
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  if (p.allumee)
+    await expect(page.locator('meta[name="robots"]')).not.toHaveAttribute("content", /noindex/);
+  else await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     "href",
     new RegExp(`${p.chemin}$`),
@@ -90,12 +103,20 @@ async function verifier(page: Page, p: (typeof PAGES)[number]) {
   expect(erreurs).toEqual([]);
 }
 
-test.describe("Sites web IA v2027, aperçu éteint", () => {
+test.describe("Sites web IA v2027, public (hub en ligne ; gabarit éteint)", () => {
   for (const p of PAGES) {
-    test(`${p.chemin} : le public reçoit l'ancienne page`, async ({ page }) => {
+    test(`${p.chemin} : le public reçoit ${p.allumee ? "la nouvelle" : "l'ancienne"} page`, async ({
+      page,
+    }) => {
       const r = await page.goto(p.chemin);
       expect(r?.ok()).toBe(true);
       const html = await page.content();
+      if (p.allumee) {
+        expect(html).toContain('data-refonte="2027"');
+        expect(html).toContain("/refonte/pages/sites-web.css");
+        await expect(page.locator('meta[name="robots"]')).not.toHaveAttribute("content", /noindex/);
+        return;
+      }
       expect(html).not.toContain('data-refonte="2027"');
       expect(html).not.toContain("/refonte/pages/sites-web.css");
       // Une balise `preload` peut apparaître après hydratation (préchargement des liens vers les pages allumées) : seule une feuille APPLIQUÉE compte.

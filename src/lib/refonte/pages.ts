@@ -3,7 +3,7 @@
  *
  * `"ancienne"` = le site actuel, seul visible du public. `"nouvelle"` = la version v2027.
  * Basculer = une PR d'une ligne (+ le délai d'une mise en ligne) ; revenir = la PR inverse.
- * Allumage groupe 1 (PR en brouillon) : header, footer, accueil, tarifs et journee-ia sont à `"nouvelle"` ;
+ * Allumage groupe 1 : header, footer, accueil, tarifs et journee-ia ; allumage prestations : audit, audit-demande, prix-audit-ia, mise-en-place et sites-web, à `"nouvelle"` ;
  * toutes les autres clés restent à `"ancienne"` jusqu'aux groupes suivants.
  *
  * `pages` : une clé par page ou famille de pages refaites, TOUTES posées dès le socle (aucune PR de famille
@@ -19,16 +19,16 @@ export const REFONTE = {
     accueil: "nouvelle",
     "journee-ia": "nouvelle",
     appel: "ancienne",
-    audit: "ancienne",
+    audit: "nouvelle",
     "audit-niveau": "ancienne",
-    "audit-demande": "ancienne",
-    "prix-audit-ia": "ancienne",
+    "audit-demande": "nouvelle",
+    "prix-audit-ia": "nouvelle",
     formations: "ancienne",
     "formation-fiche": "ancienne",
     coaching: "ancienne",
-    "mise-en-place": "ancienne",
+    "mise-en-place": "nouvelle",
     "mise-en-place-fonction": "ancienne",
-    "sites-web": "ancienne",
+    "sites-web": "nouvelle",
     "sites-web-gabarit": "ancienne",
     tarifs: "nouvelle",
     "a-propos": "ancienne",
