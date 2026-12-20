@@ -6,10 +6,10 @@ import type { Secteur } from "../content-gen/kb/sector-pain-matrix";
 import type { RealisationConcrete } from "./types";
 
 export type Taille = "TPE" | "PME" | "ETI" | "GRANDE_ENTREPRISE";
-const TOUTES_TAILLES: ReadonlyArray<Taille> = ["TPE", "PME", "ETI", "GRANDE_ENTREPRISE"];
 
 export interface IndexFiche {
   readonly secteurs: ReadonlyArray<Secteur>;
+  /** Tailles explicitement indiquées par la fiche ; vide si elle n'en indique aucune. */
   readonly tailles: ReadonlyArray<Taille>;
   readonly organisationsCollectives: boolean;
 }
@@ -22,11 +22,14 @@ export function normaliser(texte: string): string {
 }
 
 const MOTS_SECTEURS: ReadonlyArray<readonly [Secteur, ReadonlyArray<string>]> = [
-  ["btp_immobilier", ["batiment", "chantier", "second oeuvre", "second \u0153uvre", "travaux"]],
+  [
+    "btp_immobilier",
+    ["batiment", "chantier", "second oeuvre", "second \u0153uvre", "travaux", "immobilier"],
+  ],
   ["restauration_hotellerie", ["restaurant", "hotel", "cafe"]],
   ["comptabilite_finance", ["cabinet comptable", "expert-comptable", "expert comptable"]],
   ["juridique", ["avocat", "notaire", "juridique"]],
-  ["sante_medecine", ["sante", "cabinet medical", "pharmacie", "infirm"]],
+  ["sante_medecine", ["sante", "cabinet medical", "pharmacie", "infirmier", "infirmerie"]],
   ["commerce_retail", ["commerce", "boutique", "magasin"]],
   ["industrie_logistique", ["industrie", "usine", "transport", "logistique", "negoce"]],
   ["collectivites_public", ["collectivite", "mairie", "etablissement public"]],
@@ -34,15 +37,40 @@ const MOTS_SECTEURS: ReadonlyArray<readonly [Secteur, ReadonlyArray<string>]> = 
   ["artisanat_services", ["artisan", "services a la personne", "agence"]],
 ];
 
+/** Mot court (6 lettres ou moins, sans espace) : cherché en mot entier, pluriel en « s » admis. */
+const estMotCourt = (mot: string) => mot.length <= 6 && !/[^a-z0-9]/.test(mot);
+
 const motEntier = (texte: string, mot: string) =>
   new RegExp(`(?<![a-z0-9])${mot}(?![a-z0-9])`).test(texte);
 
-/** Secteurs, tailles et public collectif d'une fiche, d'après « Pour qui » et la section. */
-export function indexer(fiche: RealisationConcrete): IndexFiche {
+type TestMot = (texte: string) => boolean;
+function testeurDeMot(motBrut: string): TestMot {
+  const mot = normaliser(motBrut);
+  if (!estMotCourt(mot)) return (t) => t.includes(mot);
+  const re = new RegExp(`(?<![a-z0-9])${mot}s?(?![a-z0-9])`);
+  return (t) => re.test(t);
+}
+
+/** Motifs de secteur compilés une seule fois, au premier appel. */
+let secteursCompiles: ReadonlyArray<readonly [Secteur, ReadonlyArray<TestMot>]> | undefined;
+const motifsSecteurs = () =>
+  (secteursCompiles ??= MOTS_SECTEURS.map(
+    ([secteur, mots]) => [secteur, mots.map(testeurDeMot)] as const,
+  ));
+
+interface EntreeIndex {
+  readonly idx: IndexFiche;
+  /** Titre et vécu normalisés, pour la recherche des mots du sujet. */
+  readonly texteSujet: string;
+}
+/** Index mémorisé par fiche : calculé au premier usage, jamais deux fois pour la même fiche. */
+const MEMO = new WeakMap<RealisationConcrete, EntreeIndex>();
+
+function calculerIndex(fiche: RealisationConcrete): IndexFiche {
   const t = normaliser(`${fiche.pourQui} ${fiche.section}`);
   const secteurs = new Set<Secteur>();
-  for (const [secteur, mots] of MOTS_SECTEURS) {
-    if (mots.some((m) => t.includes(normaliser(m)))) secteurs.add(secteur);
+  for (const [secteur, tests] of motifsSecteurs()) {
+    if (tests.some((test) => test(t))) secteurs.add(secteur);
   }
   if (motEntier(t, "rh")) secteurs.add("rh_recrutement");
 
@@ -57,9 +85,23 @@ export function indexer(fiche: RealisationConcrete): IndexFiche {
   }
   return {
     secteurs: [...secteurs],
-    tailles: tailles.size > 0 ? [...tailles] : TOUTES_TAILLES,
+    tailles: [...tailles],
     organisationsCollectives: fiche.lot === "lot-10",
   };
+}
+
+function entree(fiche: RealisationConcrete): EntreeIndex {
+  let e = MEMO.get(fiche);
+  if (!e) {
+    e = { idx: calculerIndex(fiche), texteSujet: normaliser(`${fiche.titre} ${fiche.vecu}`) };
+    MEMO.set(fiche, e);
+  }
+  return e;
+}
+
+/** Secteurs, tailles et public collectif d'une fiche, d'après « Pour qui » et la section. */
+export function indexer(fiche: RealisationConcrete): IndexFiche {
+  return entree(fiche).idx;
 }
 
 export interface CritereSituations {
@@ -156,8 +198,15 @@ function secteurDeOrganisation(organisation: string | undefined): Secteur | null
 
 const NB_MAX_PAR_LOT = 2;
 const PLAFOND_MOTS = 3;
+const POINTS_TAILLE_OU_ORGANISATION = 2;
+/** Strictement supérieur au maximum des autres points : le secteur demandé passe toujours devant. */
+const POINTS_SECTEUR = POINTS_TAILLE_OU_ORGANISATION + PLAFOND_MOTS + 1;
 
-/** Choisit au plus `n` fiches (au plus 2 d'un même lot), sans aléa : même entrée, même sortie. */
+/**
+ * Choisit au plus `n` fiches, sans aléa : même entrée, même sortie. Au plus 2 d'un même lot, puis,
+ * si le compte n'est pas atteint, les suivantes sans plafond de lot. Quand un secteur est demandé
+ * et que le catalogue a des fiches de ce secteur, une fiche d'un autre secteur n'est jamais retenue.
+ */
 export function choisirSituations(
   catalogue: ReadonlyArray<RealisationConcrete>,
   critere: CritereSituations,
@@ -165,21 +214,25 @@ export function choisirSituations(
 ): RealisationConcrete[] {
   const mots = motsDuSujet(critere.sujet);
   const secteurOrg = secteurDeOrganisation(critere.organisation);
-  const notes = catalogue.map((fiche) => {
-    const idx = indexer(fiche);
+  const secteur = critere.secteur ?? null;
+  const secteurPresent =
+    !!secteur && catalogue.some((f) => entree(f).idx.secteurs.includes(secteur));
+  const notes = catalogue.flatMap((fiche) => {
+    const { idx, texteSujet } = entree(fiche);
+    const sectorise = !!secteur && idx.secteurs.includes(secteur);
+    if (secteurPresent && !sectorise && idx.secteurs.length > 0) return [];
     let score = 0;
-    if (critere.secteur && idx.secteurs.includes(critere.secteur)) score += 3;
+    if (sectorise) score += POINTS_SECTEUR;
     const tailleOk =
       !!critere.taille && (idx.tailles as ReadonlyArray<string>).includes(critere.taille);
     const orgOk =
       (critere.organisation === "association" && idx.organisationsCollectives) ||
       (!!secteurOrg && idx.secteurs.includes(secteurOrg));
-    if (tailleOk || orgOk) score += 2;
+    if (tailleOk || orgOk) score += POINTS_TAILLE_OU_ORGANISATION;
     if (mots.length > 0) {
-      const t = normaliser(`${fiche.titre} ${fiche.vecu}`);
-      score += Math.min(PLAFOND_MOTS, mots.filter((m) => t.includes(m)).length);
+      score += Math.min(PLAFOND_MOTS, mots.filter((m) => texteSujet.includes(m)).length);
     }
-    return { fiche, score, tri: fnv1a(`${critere.graine}${fiche.id}`) };
+    return [{ fiche, score, tri: fnv1a(`${critere.graine}${fiche.id}`) }];
   });
   const ordre = (a: (typeof notes)[number], b: (typeof notes)[number]) =>
     b.score - a.score || a.tri - b.tri || (a.fiche.id < b.fiche.id ? -1 : 1);
@@ -191,11 +244,20 @@ export function choisirSituations(
   }
   const parLot = new Map<string, number>();
   const choisies: RealisationConcrete[] = [];
+  const ecartees: RealisationConcrete[] = [];
   for (const { fiche } of retenues) {
     if (choisies.length >= n) break;
     const deja = parLot.get(fiche.lot) ?? 0;
-    if (deja >= NB_MAX_PAR_LOT) continue;
+    if (deja >= NB_MAX_PAR_LOT) {
+      ecartees.push(fiche);
+      continue;
+    }
     parLot.set(fiche.lot, deja + 1);
+    choisies.push(fiche);
+  }
+  // Complément : le plafond par lot ne doit pas laisser le bloc sous le compte demandé.
+  for (const fiche of ecartees) {
+    if (choisies.length >= n) break;
     choisies.push(fiche);
   }
   return choisies;
@@ -210,9 +272,17 @@ const CHAMP_MAX = 400;
 const tronquer = (t: string) =>
   t.length <= CHAMP_MAX ? t : `${t.slice(0, CHAMP_MAX - 1).trimEnd()}…`;
 
-/** Bloc de prompt. Jamais « Pour qui » ni la ligne de devis. `""` si aucune fiche. */
+/** Plafond de caractères du bloc injecté (en-tête, règles et fiches). */
+export const PLAFOND_CARACTERES_BLOC = 3000;
+
+/**
+ * Bloc de prompt. Jamais « Pour qui » ni la ligne de devis. `""` si aucune fiche. Les fiches sont
+ * ajoutées dans l'ordre tant que le bloc tient sous `PLAFOND_CARACTERES_BLOC` ; une fiche qui ne
+ * tient pas arrête la liste (jamais de fiche coupée au milieu).
+ */
 export function serialiserSituations(fiches: ReadonlyArray<RealisationConcrete>): string {
   if (fiches.length === 0) return "";
+  const entete = [MARQUEUR_SITUATIONS, REGLES_SITUATIONS];
   const blocs = fiches.map((f) =>
     [
       `- ${tronquer(f.titre)}`,
@@ -223,5 +293,14 @@ export function serialiserSituations(fiches: ReadonlyArray<RealisationConcrete>)
       `  Qui valide : ${tronquer(f.validation)}`,
     ].join("\n"),
   );
-  return [MARQUEUR_SITUATIONS, REGLES_SITUATIONS, ...blocs].join("\n");
+  const gardes: string[] = [];
+  let longueur = entete.join("\n").length;
+  for (const bloc of blocs) {
+    const ajout = bloc.length + 1;
+    if (longueur + ajout > PLAFOND_CARACTERES_BLOC) break;
+    gardes.push(bloc);
+    longueur += ajout;
+  }
+  if (gardes.length === 0) return "";
+  return [...entete, ...gardes].join("\n");
 }

@@ -21,6 +21,7 @@ import type {
 import { REALISATIONS } from "../realisations-concretes/donnees.generated";
 import { choisirSituations, serialiserSituations } from "../realisations-concretes/selection";
 import { guideConvictionActif } from "./brand/guide-conviction";
+import { MATRICE } from "./source-centrale";
 import { secteurDePage } from "./kb/correspondance-secteurs";
 import { escapeLlmInput } from "./shared/prompt-input-escape";
 import { getPublic, serialiserFichePublic } from "./kb/publics";
@@ -153,13 +154,6 @@ export function blocGuideConviction(input: Ph3AugmentationInput): string[] {
   return parts;
 }
 
-/** Types dont le contenu ne reçoit jamais de situations (actus neutres, sans KB, gelé). */
-const TYPES_SANS_SITUATIONS: ReadonlyArray<ContentType> = [
-  "blog_from_rss",
-  "barometer_insight",
-  "landing_ville",
-];
-
 /**
  * F149 — exemples types de situations concrètes (catalogue Axion-IA.com), choisis sans aléa selon
  * le secteur, la taille, l'organisation et le sujet. `""` si `CONTENU_SITUATIONS_V1` n'est pas
@@ -167,7 +161,7 @@ const TYPES_SANS_SITUATIONS: ReadonlyArray<ContentType> = [
  */
 export function blocSituations(input: Ph3AugmentationInput): string {
   if (process.env.CONTENU_SITUATIONS_V1 !== "true") return "";
-  if (TYPES_SANS_SITUATIONS.includes(input.contentType)) return "";
+  if (!MATRICE[input.contentType]?.situations) return "";
   const sujet = [input.primaryKeyword, ...(input.secondaryKeywords ?? [])]
     .filter(Boolean)
     .join(" ");

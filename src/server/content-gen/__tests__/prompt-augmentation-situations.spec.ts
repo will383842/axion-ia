@@ -6,6 +6,8 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { buildPh3PromptAugmentation, type Ph3AugmentationInput } from "../prompt-augmentation";
 import { MARQUEUR_SITUATIONS } from "../../realisations-concretes/selection";
+import { MATRICE } from "../source-centrale";
+import { blocFichesGuide } from "../generators/branchement-guide";
 
 const BASE: Ph3AugmentationInput = {
   contentType: "pain_point_solution",
@@ -66,4 +68,17 @@ describe("situations types (F149)", () => {
       );
     },
   );
+  it("la MATRICE ne donne pas de situations à blog_from_rss, barometer_insight, landing_ville", () => {
+    for (const t of ["blog_from_rss", "barometer_insight", "landing_ville"] as const)
+      expect(MATRICE[t].situations).toBe(false);
+  });
+  it("profils de qualité éteints, situations allumées : blocFichesGuide porte le bloc", () => {
+    process.env.CONTENU_GUIDE_CONVICTION_V1 = "true";
+    process.env.CONTENU_SITUATIONS_V1 = "true";
+    process.env.QUALITY_PROFILES_ENABLED = "false";
+    expect(compte(blocFichesGuide(AVEC_CHAMPS))).toBe(1);
+    expect(compte(buildPh3PromptAugmentation(AVEC_CHAMPS))).toBe(1);
+    // Le type sans situations n'en reçoit pas, même profils éteints.
+    expect(compte(blocFichesGuide({ ...AVEC_CHAMPS, contentType: "blog_from_rss" }))).toBe(0);
+  });
 });

@@ -6,7 +6,7 @@ describe("catalogue de situations (donnees.generated.ts)", () => {
   it("est valide", () => {
     expect(validerRealisations(REALISATIONS)).toEqual([]);
   });
-  // ROUGE volontaire tant que le pilote n'a pas généré les vraies données (fixture : 3 fiches).
+  // Garde-fou : le catalogue réel compte plus de 600 fiches (628 à ce jour).
   it("compte au moins 600 fiches", () => {
     expect(REALISATIONS.length).toBeGreaterThanOrEqual(600);
   });
