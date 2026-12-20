@@ -9,7 +9,9 @@ import type { CliquetFamille } from "./index";
 
 export const CLIQUET_APPORTEURS: CliquetFamille = {
   dettes: {
-    poids: [],
+    // avenant « option d'appel » : l'e-mail porte la COPIE ENTIÈRE du texte contractuel accepté (article 15.1), environ
+    // 62 Ko, sous l'alarme de 90 Ko : le poids vient du texte figé, pas de l'habillage.
+    poids: ["apporteur-avenant-appel-enregistre"],
     texteBrutInfidele: [],
     texteBrutCommenceParLeLogo: [],
     images: [],

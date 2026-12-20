@@ -297,6 +297,8 @@ export const LIBELLE_TEMPLATE_EMAIL: Record<string, string> = {
   "apporteur-avenant-relance":
     "Apporteur : rappel unique de la mise à jour de son contrat (avenant 2.8)",
   "apporteur-avenant-enregistre": "Apporteur : son acceptation de l'avenant 2.8 est enregistrée",
+  "apporteur-avenant-appel-enregistre":
+    "Apporteur : son acceptation de l'avenant « option d'appel » est enregistrée, avec la copie de l'avenant",
   "apporteur-challenge-annonce": "Annonce d'une prime exceptionnelle",
   "apporteur-declaration-accuse":
     "Apporteur : accusé de déclaration (entreprise réservée jusqu'au…)",

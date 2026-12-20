@@ -6,49 +6,21 @@
  * exister UNE fois, sinon la construction lève une erreur (comme `inserer` dans `contrat-v2-9.ts`).
  * `CONTRAT_V2_MARKDOWN` (2.8) reste FIGÉ : son empreinte sert aux avenants.
  *
- * ⛔ Rien n'est proposé aux apporteurs : aucun chemin d'envoi ni de signature ne lit ce texte. Il est
- * derrière l'interrupteur ÉTEINT `APPORTEURS_CONTRAT_2_11` (valeur exacte « true ») et non branché
- * à `gabaritDuContrat`. Articles 2.2 et « aucune obligation… ni d'accomplir aucune démarche » (3.2) : mot
+ * ⛔ Derrière l'interrupteur ÉTEINT `APPORTEURS_CONTRAT_2_11` (valeur exacte « true »), non branché à
+ * `gabaritDuContrat`. Allumé seulement : l'avenant n° 2 le cite, et un NOUVEL apporteur le signe directement
+ * (`version-a-signer.ts`, seule règle du choix de version). Articles 2.2 et « aucune obligation… ni d'accomplir aucune démarche » (3.2) : mot
  * pour mot inchangés (verrouillé par test).
  */
-import { LEGAL_PAGES } from "@/content/legal";
-
 import { CONTRAT_V2_9_MARKDOWN } from "./contrat-v2-9";
+import {
+  contrat2_11Actif,
+  corpsRubriquePersonnesPresentees,
+  noticePorteTroisAns,
+} from "./interrupteur-contrat-2-11";
+
+export { contrat2_11Actif, corpsRubriquePersonnesPresentees, noticePorteTroisAns };
 
 export const CONTRAT_VERSION_2_11 = "2.11";
-
-const ANCRE_RUBRIQUE_PERSONNES_PRESENTEES = "personnes-presentees-par-un-apporteur";
-const DUREE_ECRITE_DANS_LA_RUBRIQUE = "trois ans à compter de";
-
-/** Corps de la rubrique publique « personnes présentées par un apporteur » (la première rencontrée est la française). */
-export function corpsRubriquePersonnesPresentees(): string {
-  const trouves: string[] = [];
-  const parcourir = (n: unknown): void => {
-    if (Array.isArray(n)) n.forEach(parcourir);
-    else if (n && typeof n === "object") {
-      const o = n as Record<string, unknown>;
-      if (o.anchor === ANCRE_RUBRIQUE_PERSONNES_PRESENTEES && typeof o.body === "string")
-        trouves.push(o.body);
-      Object.values(o).forEach(parcourir);
-    }
-  };
-  parcourir(LEGAL_PAGES);
-  return trouves[0] ?? "";
-}
-
-/** Vrai si la rubrique publique des personnes présentées annonce la durée de la 2.11 (article 7.2). */
-export function noticePorteTroisAns(): boolean {
-  return corpsRubriquePersonnesPresentees().includes(DUREE_ECRITE_DANS_LA_RUBRIQUE);
-}
-
-/**
- * Interrupteur du contrat 2.11 : allumé SEULEMENT par la valeur exacte « true » ET si la notice publique des
- * personnes présentées annonce déjà la durée de trois ans (la garde est dans le code : en production la variable
- * se pose hors dépôt, aucun test de fichier ne la voit).
- */
-export function contrat2_11Actif(env: Record<string, string | undefined> = process.env): boolean {
-  return env.APPORTEURS_CONTRAT_2_11 === "true" && noticePorteTroisAns();
-}
 
 /** Remplace `ancre` (présente UNE fois) par `nouveau` ; lève une erreur sinon. */
 function remplacer(base: string, ancre: string, nouveau: string): string {
@@ -84,7 +56,7 @@ const REMPLACEMENTS: readonly (readonly [string, string])[] = [
   // ~l.177 : plus de « rendez-vous annulé… ne valide pas » ; la réservation faite par l'Apporteur ne vaut pas
   [
     " Un rendez-vous annulé sans être reporté, ou auquel l'entreprise ne s'est pas présentée, n'a pas eu lieu ; un rendez-vous annulé, manqué ou reporté par l'entreprise ne valide pas l'attribution tant qu'il n'a pas eu lieu.",
-    " **Ne vaut pas réservation celle que l'Apporteur, ou une personne agissant pour son compte, effectue lui-même.**",
+    " **Ne vaut pas réservation celle que l'Apporteur, ou une personne agissant pour son compte, effectue lui-même.** Si l'entretien a néanmoins lieu avec l'entreprise, il est réputé réservé le jour où il a lieu.",
   ],
   // ~l.179 : plus de « réputé avoir eu lieu »
   [
@@ -112,12 +84,12 @@ const REMPLACEMENTS: readonly (readonly [string, string])[] = [
   // Après l'alinéa « aucune obligation… » (inchangé) : lien de réservation, délai restant, lissage
   [
     "**L'Apporteur est informé que ses prénom et nom sont communiqués",
-    "**Lien de réservation et modèles de message.** La Société met à la disposition de l'Apporteur, s'il le souhaite, un lien de réservation personnel et des modèles de message ; leur usage est libre (article 2.3) et sans conséquence (article 2.7).\n\n**Délai restant.** La Société indique à l'Apporteur, dans son espace en ligne, le nombre de jours restants de la réservation provisoire. Lorsqu'aucun rendez-vous n'a été réservé à 10 jours du terme, elle lui adresse un message d'information qui ne contient ni instruction ni relance et ne crée aucune obligation (article 2.2).\n\n**Lissage des envois.** Les messages que la Société adresse aux personnes déclarées (article 7.2) sont envoyés au rythme de 10 par jour et par Apporteur au plus ; les suivants partent les jours suivants, dans l'ordre des déclarations. Ce lissage ne retire rien aux droits de l'Apporteur : la réservation provisoire court dès l'enregistrement de la déclaration.\n\n**L'Apporteur est informé que ses prénom et nom sont communiqués",
+    "**Lien de réservation et modèles de message.** La Société met à la disposition de l'Apporteur, s'il le souhaite, un lien de réservation personnel et des modèles de message ; leur usage est libre (article 2.3) et sans conséquence (article 2.7).\n\n**Délai restant.** La Société indique à l'Apporteur, dans son espace en ligne, le nombre de jours restants de la réservation provisoire. Lorsqu'aucun rendez-vous n'a été réservé à 10 jours du terme, elle lui adresse un message d'information qui ne contient ni instruction ni relance et ne crée aucune obligation (article 2.2).\n\n**Lissage des envois.** Les messages que la Société adresse aux personnes déclarées (article 7.2) sont envoyés au rythme de 10 par jour et par Apporteur au plus ; les suivants partent les jours suivants, dans l'ordre des déclarations, sans dépasser le délai d'un mois de l'article 7.2. Ce lissage ne retire rien aux droits de l'Apporteur : la réservation provisoire court dès l'enregistrement de la déclaration.\n\n**L'Apporteur est informé que ses prénom et nom sont communiqués",
   ],
   // 3.3 bis — l'Apporteur ne déclare ni sa propre société ni son employeur
   [
     "(d) une personne inscrite au registre d'opposition au démarchage tenu par la Société. Le refus",
-    "(d) une personne inscrite au registre d'opposition au démarchage tenu par la Société ; (e) la propre société de l'Apporteur ou son employeur. Le refus",
+    "(d) une personne inscrite au registre d'opposition au démarchage tenu par la Société ; (e) la propre entreprise de l'Apporteur, au sens de l'article 4.5 ter, ou son employeur. Le refus",
   ],
   // 3.4 — les 6 mois partent du jour de la RÉSERVATION
   [
@@ -154,7 +126,7 @@ const REMPLACEMENTS: readonly (readonly [string, string])[] = [
   // 4.5 ter — aucune commission sur la commande de l'Apporteur ou de sa propre entreprise (même SIREN)
   [
     "**4.6 — Parrainage.**",
-    "**4.5 ter — Commande de l'Apporteur ou de sa propre entreprise.** Aucune commission n'est due sur une commande passée par l'Apporteur ou par sa propre entreprise, c'est-à-dire une entreprise portant le même numéro SIREN que lui, y compris lorsque la demande a été faite depuis sa page (article 22 ter). Ce cas n'est pas un manquement et n'a aucune autre conséquence pour l'Apporteur ; une commission versée par erreur est corrigée selon l'article 5.7.\n\n**4.6 — Parrainage.**",
+    "**4.5 ter — Commande de l'Apporteur ou de sa propre entreprise.** Aucune commission n'est due sur une commande passée par l'Apporteur ou par sa propre entreprise, c'est-à-dire une entreprise portant le même numéro SIREN que lui, y compris lorsque la demande a été faite depuis sa page ou son lien personnel. Ce cas n'est pas un manquement et n'a aucune autre conséquence pour l'Apporteur ; une commission versée à ce titre fait l'objet d'une reprise par avoir d'autofacture, selon les modalités de l'article 4.5, dans les vingt-quatre mois de son versement, par exception à la dernière phrase de l'article 5.7. Pour l'application de l'article 12.4, la commission ainsi versée est comprise dans la limite prévue à cet article.\n\n**4.6 — Parrainage.**",
   ],
   // 12.1 — réserve en tête, puis 12.1 bis (résiliation par la Société : réservations et attributions maintenues)
   [
@@ -168,11 +140,33 @@ const REMPLACEMENTS: readonly (readonly [string, string])[] = [
   ],
   ["**12.2** **Les autofactures", ARTICLE_12_1_BIS_2_11 + "\n\n**12.2** **Les autofactures"],
   // 21 — survie explicite des articles qui régissent l'attribution maintenue par 12.1 bis
-  ["Les articles 3.3, 3.5, 4, 5", "Les articles 3.3, 3.4, 3.4 bis, 3.5, 3.7, 4, 5"],
+  ["Les articles 3.3, 3.5, 4, 5", "Les articles 3.1, 3.2, 3.3, 3.4, 3.4 bis, 3.5, 3.6, 3.7, 4, 5"],
+  // Corrections ultérieures : renvois et précisions
+  ["sont traitées selon l'article 12.1.", "sont traitées selon les articles 12.1 et 12.1 bis."],
+  [
+    "les seules commissions restant à acquérir au titre de l'article 12.3 et les reprises",
+    "les seules commissions restant à acquérir au titre des articles 12.1 bis et 12.3 et les reprises",
+  ],
+  [
+    "(déclaration non sincère)",
+    "(déclaration non sincère, ou réservation faite ou provoquée sans l'accord de l'entreprise)",
+  ],
+  [
+    "(article 12), dans la limite de cinq ans après la fin du contrat",
+    "(article 12), dans la limite de cinq ans à compter du dernier versement de commission relatif à l'entreprise concernée ou, à défaut, de la fin de la réservation ou de l'attribution ou, si aucune n'est née, de l'enregistrement de la déclaration",
+  ],
+  [
+    "d'y remédier restée sans effet pendant quinze jours.",
+    "d'y remédier restée sans effet pendant quinze jours. La mise en demeure mentionne expressément la présente clause.",
+  ],
+  [
+    "Sont commissionnées toutes les commandes de l'entreprise attribuée",
+    "Sous réserve de l'article 4.5 ter, sont commissionnées toutes les commandes de l'entreprise attribuée",
+  ],
   // 13.5 — la clause de passage ne parle plus de la « règle du premier rendez-vous tenu »
   [
     "Par exception, les présentations encore en attente d'attribution le jour où l'Apporteur accepte la présente version passent à la règle du premier rendez-vous tenu (article 3.2) ; l'Apporteur dispose d'au moins trente jours à compter de ce jour pour obtenir ce rendez-vous.",
-    "Par exception : (a) pour une déclaration enregistrée avant la prise d'effet et dont la réservation provisoire ou l'attente est encore en cours, un rendez-vous **réservé à compter de la prise d'effet** est régi par l'article 3.2 de la présente version ; (b) un rendez-vous réservé avant la prise d'effet reste régi par la règle antérieure (versions antérieures à la 2.8 : confirmation habituelle ; versions 2.8 et 2.9 : rendez-vous pris et tenu) ; (c) les commandes et les commissions déjà nées restent régies, grille comprise, par la version sous laquelle elles sont nées.",
+    "Par exception : (a) pour une déclaration enregistrée avant la prise d'effet et dont la réservation provisoire ou l'attente est encore en cours, un rendez-vous **réservé à compter de la prise d'effet** est régi, avec l'attribution qui en naît, par les articles 3.2, 3.4, 3.7 et 4.5 bis de la présente version ; (b) un rendez-vous réservé avant la prise d'effet reste régi par la règle antérieure (versions antérieures à la 2.8 : confirmation habituelle ; versions 2.8 et 2.9 : rendez-vous pris et tenu) ; (c) les commandes et les commissions déjà nées restent régies, grille comprise, par la version sous laquelle elles sont nées ; (d) l'article 12.1 bis s'applique aussi aux réservations provisoires et aux attributions nées de déclarations enregistrées avant la prise d'effet.",
   ],
 ];
 

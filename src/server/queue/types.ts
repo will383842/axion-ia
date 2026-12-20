@@ -277,6 +277,7 @@ export type EmailJobName =
   | "apporteur-avenant-propose"
   | "apporteur-avenant-relance"
   | "apporteur-avenant-enregistre"
+  | "apporteur-avenant-appel-enregistre"
   // Lot L4 2026-08-14 — information RGPD au stock de candidatures avant
   // intégration au vivier (lien d'opposition, fenêtre de 30 jours).
   | "vivier-information"

@@ -55,6 +55,8 @@ import {
 } from "@/features/apporteurs-reseau/serialisation";
 import { prisma } from "@/lib/prisma";
 
+import { apresReprise as apresRepriseAppel } from "./messages-gestes-appel";
+
 export const MOTIF_APPEL_ECHU = "appel_echu";
 /** Colonne `reprise_motif` : VARCHAR(20). */
 export const MOTIF_APPEL_SANS_OFFRE = "appel_sans_offre";
@@ -87,11 +89,14 @@ export interface DependancesEcheance {
   /** L'heure RELUE dans la transaction (injectable : les tests la placent à la milliseconde). */
   heure: () => Date | Promise<Date>;
   priseEnCharge: typeof prendreEnChargeDansTx;
+  /** Après la transaction d'une reprise « appel échu » : e-mail « délai fini » à l'apporteur. Absent : rien. */
+  apresReprise?: (demandeId: string) => Promise<void>;
 }
 
 export const DEPENDANCES_ECHEANCE: DependancesEcheance = {
   heure: () => new Date(),
   priseEnCharge: prendreEnChargeDansTx,
+  apresReprise: apresRepriseAppel,
 };
 
 export interface ResultatEcheanceAppel {
@@ -275,6 +280,10 @@ async function echoir(
     demandeId: pre.id,
     motif: fait.motif,
   }).catch(() => undefined);
+  if (fait.motif === MOTIF_APPEL_ECHU && dep.apresReprise) {
+    // Jamais bloquant : le message part après la reprise, une erreur d'envoi ne la défait pas.
+    await dep.apresReprise(pre.id).catch(() => undefined);
+  }
   return fait.motif === MOTIF_APPEL_SANS_OFFRE ? "sans_offre" : "ecrite";
 }
 

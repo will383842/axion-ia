@@ -16,7 +16,11 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/auth", () => ({ auth: m.auth }));
 vi.mock("@/lib/admin-path", () => ({ adminPath: (_l: string, s: string) => `/fr/console/${s}` }));
 vi.mock("@/lib/prisma", () => ({
-  prisma: { $transaction: m.transaction, adminUser: { findUnique: m.admin } },
+  prisma: {
+    $transaction: m.transaction,
+    adminUser: { findUnique: m.admin },
+    teamMemberDemande: { findUnique: vi.fn(async () => null) },
+  },
 }));
 vi.mock("@/server/equipe/interrupteurs", () => ({
   CLES_EQUIPE: { consoleAppels: "equipe.console_appels" },

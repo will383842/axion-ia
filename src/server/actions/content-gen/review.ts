@@ -516,7 +516,7 @@ async function retirerMarqueDerogation(
  *
  * Le marqueur `derogationReserves` est écrit dans la sortie du job (JSON existant, aucune migration) en
  * même temps que l'approbation ; la preuve `factCheckClaudePasse` n'est JAMAIS posée. Le worker de
- * publication rejoue TOUTES les autres gardes (coupe-circuit, fenêtre horaire, plafond du jour, porte
+ * publication rejoue TOUTES les autres gardes (coupe-circuit, plafond du jour, porte
  * qualité et ses contrôles écrits) : cette action ne publie rien elle-même. La mention IA de l'article
  * publié n'est pas concernée.
  */

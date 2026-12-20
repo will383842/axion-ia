@@ -1026,6 +1026,13 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     destinataire: "l'apporteur qui a accepté l'avenant",
     source: "features/apporteurs-reseau/envois.ts",
   },
+  "apporteur-avenant-appel-enregistre": {
+    categorie: "recrutement",
+    quand:
+      "Après l'acceptation de l'avenant « option d'appel » depuis l'espace de l'apporteur, avec la copie de l'avenant dans le message",
+    destinataire: "l'apporteur qui a accepté l'avenant « option d'appel »",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
   "apporteur-virement-fait": {
     categorie: "recrutement",
     quand: "Console : bouton « Virement fait » sur une autofacture",

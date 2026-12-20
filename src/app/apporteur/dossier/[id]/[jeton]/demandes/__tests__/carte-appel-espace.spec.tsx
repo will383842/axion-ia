@@ -83,6 +83,7 @@ function demande(etat: Etat, regime: string | null = "appel_v4"): DemandeEspace 
       appelContactId: null,
       repriseAt: null,
       test: false,
+      rappelSouhaite: true, // le téléphone n'est montré qu'avec l'accord du client
       coordonnees: COORD,
       faits: etat === "offre" ? FAITS : null,
     },
@@ -174,12 +175,12 @@ describe.each(VUES)("carte appel dans la vue %s", (_nom, rendre) => {
     expect(h).toContain("pas de réponse");
     expect(h).toContain('name="prolongationsVues" value="0"');
   });
-  it("essai : coordonnées toujours là, aucun bouton « écrire au client » (le moteur n'a pas ce geste), un seul bouton plein", () => {
+  it("essai : coordonnées toujours là, « écrire au client » proposé (le moteur a ce geste), un seul bouton plein", () => {
     // Sans limite initiale lisible (ici aucune heure de réception ni limite posée), pas de second « J'ai essayé » : le serveur le refuserait aussi.
     const h = rendre(demande("essai"));
     expect(h).toContain(COORD.telephone);
-    expect(h).not.toContain("Écrire au client");
-    expect(h).not.toContain("/__message");
+    expect(h).toContain("Écrire au client");
+    expect(h).toContain("/__message");
     expect(h).not.toContain('name="prolongationsVues"');
     expect(plein(h)).toBe(1);
   });
@@ -290,5 +291,38 @@ describe("en-tête de la rubrique avec une carte appel", () => {
   });
   it("sans carte appel : l'en-tête habituel reste", () => {
     expect(ancienne(demande("pris", null))).toContain(ANCIEN);
+  });
+});
+
+describe("« demander le message » suit la réception du régime appel", () => {
+  const vue = (messageDisponible: boolean) => [
+    renderToStaticMarkup(
+      <VueDemandes
+        demandes={[demande("essai")]}
+        maintenant={NOW}
+        id={ID}
+        jeton={JETON}
+        base={BASE}
+        messageDisponible={messageDisponible}
+      />,
+    ),
+    renderToStaticMarkup(
+      <VueDemandesV10
+        dossier={{ id: ID, prenom: "Camille" } as never}
+        demandes={[demande("essai")]}
+        maintenant={NOW}
+        contexte={CONTEXTE}
+        messageDisponible={messageDisponible}
+      />,
+    ),
+  ];
+  it("réception allumée : le bouton est proposé (ancienne vue et V10)", () => {
+    for (const h of vue(true)) expect(h).toContain("/__message");
+  });
+  it("réception éteinte : le bouton disparaît, le reste de la carte est là", () => {
+    for (const h of vue(false)) {
+      expect(h).not.toContain("/__message");
+      expect(h).toContain(COORD.telephone);
+    }
   });
 });

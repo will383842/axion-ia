@@ -285,3 +285,20 @@ export function avenant28Affiche(
     contratEnVigueur: effet ? { date: effet, version: avenant.versionCible } : null,
   };
 }
+
+/**
+ * Contrat 2.11 allumé : ce que « Mes documents » montre d'UNE ligne d'avenant, quel que soit son numéro. L'avenant
+ * n° 1 (2.8) garde exactement `avenant28Affiche` ; l'avenant n° 2 (2.11) a ses propres titres (jamais « 2.8 »).
+ */
+export function avenantAffiche(
+  avenant: VueAvenant28,
+  e: { readonly espace: string; readonly lienPdf: string | null },
+): Avenant28Affiche | null {
+  const vue = avenant28Affiche(avenant, e);
+  if (vue === null || avenant.versionCible !== "2.11" || vue.statut === "propose") return vue;
+  return {
+    ...vue,
+    titre: `Avenant n° 2, version 2.11 (accepté le ${dateFrancaise(avenant.accepteAt as Date)})`,
+    description: "La version 2.11 de votre contrat, avec la preuve de votre acceptation.",
+  };
+}

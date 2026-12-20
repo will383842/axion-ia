@@ -16,7 +16,7 @@ import { auth } from "@/auth";
 import { adminPath } from "@/lib/admin-path";
 import { peutEngager } from "@/server/auth/habilitations";
 
-import { affecterDeForce } from "./affectation-forcee";
+import { affecterDeForce, type CodeRefusAffectation } from "./affectation-forcee";
 import type { EtatAction } from "./actions-presentations";
 import { erreurNeutre } from "./nom-erreur-neutre";
 
@@ -29,8 +29,7 @@ function champ(fd: FormData, nom: string, max: number): string {
 
 /** Même forme que `EtatAction`, avec le code du refus quand le formulaire doit réagir. */
 export type EtatAffectation =
-  | EtatAction
-  | { etat: "erreur"; message: string; code: "confirmation_meme_entreprise" | "siret_different" };
+  EtatAction | { etat: "erreur"; message: string; code: CodeRefusAffectation };
 
 export async function affecterDeForceAction(
   _prev: EtatAffectation,
