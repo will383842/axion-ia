@@ -2,7 +2,8 @@
 // Trois regards sur chaque scénario : le client (formulaire de la page du collaborateur, écran après envoi),
 // l'apporteur (son espace, à 390 px) et l'équipe (console). Le moteur est le vrai ; seules les heures sont écrites en base
 // (jamais d'attente réelle) : `outillage/monde-parcours-appel.ts`. Les interrupteurs ne sont allumés QUE dans la base
-// du bac à sable, puis remis comme ils étaient. Aucun e-mail réel : la file reste dans le Redis local.
+// du bac à sable, puis remis comme ils étaient. La réception « appel » n'est en service que si DEUX interrupteurs sont
+// allumés ensemble (`garde_demandes` et `appel_reception`) : sans l'un des deux, la demande est reprise sans offre. Aucun e-mail réel : la file reste dans le Redis local.
 //
 // Limite connue du bac à sable : l'avenant de l'option d'appel n'est pas en vigueur dans le code actuel
 // (`src/server/equipe/demandes/garde.ts`, fonction `avenantAppelEnVigueur`), donc un envoi du formulaire ne crée
@@ -40,7 +41,7 @@ const INTERRUPTEURS = {
   contact_page: true,
   informer_collaborateur: true,
   fenetre_rappel: true,
-  garde_demandes: false,
+  garde_demandes: true,
   appel_reception: true,
   console_appels: true,
 } as const;

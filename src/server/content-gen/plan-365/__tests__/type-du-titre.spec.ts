@@ -1,0 +1,75 @@
+import { describe, expect, it } from "vitest";
+import {
+  consigneFormeCorps,
+  consigneFormePlan,
+  GABARIT_PAR_MODELE,
+  MODELES_TITRE,
+  modeleDuPayload,
+} from "../type-du-titre";
+
+const payload = (plan365: Record<string, unknown>) => ({ plan365 });
+
+describe("modeleDuPayload", () => {
+  it("sans repère → null", () => {
+    expect(modeleDuPayload(payload({ modele: "faq" }))).toBeNull();
+    expect(modeleDuPayload(payload({ modele: "faq", typeDuTitre: 0 }))).toBeNull();
+    expect(modeleDuPayload({})).toBeNull();
+    expect(modeleDuPayload(null)).toBeNull();
+    expect(modeleDuPayload("x")).toBeNull();
+  });
+  it("modèle inconnu → null", () => {
+    expect(modeleDuPayload(payload({ modele: "poeme", typeDuTitre: 1 }))).toBeNull();
+    expect(modeleDuPayload(payload({ typeDuTitre: 1 }))).toBeNull();
+  });
+  it("les 9 modèles", () => {
+    const attendu = {
+      guide: "guide",
+      "guide-pilier": "guide",
+      analyse: "analyse",
+      comparatif: "comparatif",
+      faq: "faq",
+      definition: "definition",
+      chiffres: "chiffres",
+      selection: "selection",
+      actualite: "analyse",
+    };
+    expect(MODELES_TITRE).toHaveLength(9);
+    for (const m of MODELES_TITRE) {
+      expect(modeleDuPayload(payload({ modele: m, typeDuTitre: 1 }))).toBe(m);
+      expect(GABARIT_PAR_MODELE[m]).toBe(attendu[m]);
+    }
+  });
+});
+
+describe("consignes de forme", () => {
+  it.each(MODELES_TITRE)("%s : non vide, prime sur les 8 sections, rappelle les interdits", (m) => {
+    for (const c of [consigneFormePlan(m), consigneFormeCorps(m)]) {
+      expect(c.length).toBeGreaterThan(0);
+      expect(c).toContain("PRIME sur la progression en 8 sections");
+      expect(c).toMatch(/hype/);
+      expect(c).toMatch(/prix en dur/);
+      expect(c).toMatch(/invention/);
+      expect(c).toMatch(/chiffre sans source/);
+    }
+  });
+  it("comparatif impose un <table>, guide un <ol>", () => {
+    expect(consigneFormePlan("comparatif")).toContain("<table");
+    expect(consigneFormeCorps("comparatif")).toContain("<thead>");
+    expect(consigneFormePlan("guide")).toContain("<ol");
+    expect(consigneFormeCorps("guide")).toContain("<ol");
+  });
+});
+
+describe("consigneFormeCorps par tranche", () => {
+  it("un seul appel = consigne complète ; sans tranche idem", () => {
+    expect(consigneFormeCorps("comparatif", { isFirst: true, isLast: true })).toBe(
+      consigneFormeCorps("comparatif"),
+    );
+  });
+  it("tranche sans l'élément principal : version courte", () => {
+    expect(consigneFormeCorps("comparatif", { isFirst: true, isLast: false })).not.toContain(
+      "<table",
+    );
+    expect(consigneFormeCorps("guide", { isFirst: false, isLast: true })).not.toContain("<ol");
+  });
+});

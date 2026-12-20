@@ -31,7 +31,7 @@ import {
 import { JOURNEE_IA_TIER, formatAmount, formatTierPrice } from "@/content/pricing";
 
 /** Le littéral attendu : le rapport, puis la règle de l'affiche Journée IA (10 000 € HT de gains par an), « intégralement » défini et renvoi à l'art. 47.10 (relecture #3576, A5). */
-const GARANTIE_ACTUELLE = `Sous 10 jours ouvrés après la journée, vous recevez votre rapport complet : vos gains chiffrés, les tâches à automatiser classées par rentabilité, et votre plan d’action sur 90 jours. Si les gains identifiés dans votre rapport n’atteignent pas ${formatAmount(10000, "fr", { compact: true })} HT par an, la journée vous est remboursée intégralement (hors heures de dépassement ; conditions : CGV art. 47.10), sur demande écrite.`;
+const GARANTIE_ACTUELLE = `Vous recevez ensuite votre rapport complet : vos gains chiffrés, les tâches à automatiser classées par rentabilité, et votre plan d’action sur 90 jours. Si les gains identifiés dans votre rapport n’atteignent pas ${formatAmount(10000, "fr", { compact: true })} HT par an, la journée vous est remboursée intégralement (hors heures de dépassement ; conditions : CGV art. 47.10), sur demande écrite.`;
 
 /** Les deux textes qui portent la règle de remboursement : leur seul montant est le seuil. */
 const TEXTES_DE_LA_REGLE = ["GARANTIE", "GARANTIE_PHRASE"];
@@ -147,9 +147,9 @@ describe("la garantie", () => {
     }
   });
 
-  it("GARANTIE annonce le rapport sous 10 jours ouvrés et le remboursement sur demande écrite", () => {
-    expect(DELAI_RAPPORT_JOURS_OUVRES).toBe(10);
-    expect(GARANTIE).toContain("10 jours ouvrés");
+  it("GARANTIE annonce le rapport sans délai et le remboursement sur demande écrite", () => {
+    expect(DELAI_RAPPORT_JOURS_OUVRES).toBe(10); // valeur contractuelle (CGV 47.1 c), jamais écrite en public
+    expect(GARANTIE).not.toMatch(/jours ouvrés/);
     expect(GARANTIE_PHRASE).toContain("dans votre rapport n’atteignent pas");
     expect(GARANTIE_PHRASE).toContain("sur demande écrite");
     for (const t of [GARANTIE, GARANTIE_PHRASE]) {
@@ -167,11 +167,8 @@ describe("la garantie", () => {
     expect(CONDITION_GARANTIE).toBe(
       "Condition : le décideur et les personnes prévues sont présents pendant l’audit.",
     );
-    expect(
-      RAPPORT_COMPLET.startsWith(
-        `Sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés après la journée`,
-      ),
-    ).toBe(true);
+    expect(RAPPORT_COMPLET.startsWith("Vous recevez ensuite votre rapport complet")).toBe(true);
+    expect(RAPPORT_COMPLET).not.toMatch(/jours ouvrés/);
   });
 });
 

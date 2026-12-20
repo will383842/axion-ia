@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 
 import { JOURNEE_IA_TIER } from "@/content/pricing";
-import { DELAI_RAPPORT_JOURS_OUVRES, GARANTIE_PHRASE } from "@/content/journee-ia-commun";
+import { GARANTIE_PHRASE } from "@/content/journee-ia-commun";
 import { SEUIL_VIGILANCE_CENTS } from "@/lib/vigilance";
 
 import { formulesInterdites } from "../challenge-textes-interdits";
@@ -65,7 +65,8 @@ describe("textes des fiches", () => {
     expect(T).toContain(prix);
     expect(T).toContain(`${euros(FORFAIT_JOURNEE_IA_CENTS)} HT par Journée IA payée`);
     expect(T).toContain(GARANTIE_PHRASE);
-    expect(T).toContain(`Un rapport sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés`);
+    expect(T).toContain("Un rapport écrit");
+    expect(T).not.toMatch(/rapport[^.]{0,60}jours ouvrés/i);
     expect(T).toContain(`réservée ${RESERVATION_PROVISOIRE_JOURS} jours`);
     expect(T).toContain(`pendant ${PROTECTION_MOIS} mois`);
     expect(T).toContain(

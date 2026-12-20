@@ -21,6 +21,10 @@ const h = vi.hoisted(() => ({
   prisma: {
     adminUser: { findUnique: vi.fn(), update: vi.fn(), updateMany: vi.fn() },
     activityLog: { create: vi.fn() },
+    adminCodeSecours: {
+      updateMany: vi.fn(async () => ({ count: 0 })),
+      createMany: vi.fn(async () => ({ count: 10 })),
+    },
     $transaction: vi.fn(),
   },
 }));
@@ -47,6 +51,14 @@ vi.mock("@/lib/rate-limit", () => ({
   enregistrerTentative: vi.fn(),
 }));
 vi.mock("@/lib/client-ip", () => ({ getClientIp: vi.fn(async () => "203.0.113.1") }));
+vi.mock("@/lib/redis", () => {
+  const vus = new Set<string>();
+  return {
+    redis: {
+      set: vi.fn(async (cle: string) => (vus.has(cle) ? null : (vus.add(cle), "OK"))),
+    },
+  };
+});
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 
 const CLE = "a".repeat(64);
@@ -85,6 +97,7 @@ function ecrituresActivation(): Array<Record<string, unknown>> {
 }
 
 beforeEach(() => {
+  vi.stubEnv("AUTH_SECRET", "secret de test pour les codes de secours 0123456789");
   poserCle(CLE);
   vi.clearAllMocks();
   h.prisma.adminUser.update.mockImplementation(async (a: unknown) => a);
@@ -134,13 +147,14 @@ describe("confirmation de l'activation", () => {
       status: "active",
     });
     const { setup2FAConfirmAction } = await import("../actions");
-    return setup2FAConfirmAction({ ok: true }, formulaire(code));
+    return setup2FAConfirmAction({ ok: false, error: "" }, formulaire(code));
   }
 
   it("ancien secret en clair : accepté, puis réécrit chiffré", async () => {
     const { secret } = generate2FASecret("admin@example.com");
     const res = await confirmer(secret, current2FACode(secret));
-    expect(res).toEqual({ ok: true });
+    expect(res).toMatchObject({ ok: true });
+    expect(res.ok && res.codes).toHaveLength(10);
     const reecrit = ecrituresActivation()[0]?.["twoFactorSecret"] as string;
     expect(isEncryptedPii(reecrit)).toBe(true);
     expect(verifierCode2FAStocke(ID, current2FACode(secret), reecrit).valide).toBe(true);
@@ -149,7 +163,8 @@ describe("confirmation de l'activation", () => {
   it("secret chiffré : accepté, sans réécriture", async () => {
     const { secret } = generate2FASecret("admin@example.com");
     const res = await confirmer(chiffrerSecret2FA(ID, secret), current2FACode(secret));
-    expect(res).toEqual({ ok: true });
+    expect(res).toMatchObject({ ok: true });
+    expect(res.ok && res.codes).toHaveLength(10);
     expect(ecrituresActivation()[0]).not.toHaveProperty("twoFactorSecret");
   });
 

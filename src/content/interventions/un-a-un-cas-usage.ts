@@ -55,8 +55,8 @@ const CAS_USAGE: Record<UnAUnCasUsageSlug, ReadonlyArray<UnAUnCasUsage>> = {
       },
     },
     {
-      texteFr: "Repartir avec une note de cadrage stratégique sous 7 jours",
-      texteEn: "Leave with a strategic framing note within 7 days",
+      texteFr: "Repartir avec une note de cadrage stratégique",
+      texteEn: "Leave with a strategic framing note",
       imageSrc: "/illustrations/interventions/un-a-un/dirigeant-vision-strategique/cas-4.webp",
       imageCredit: {
         name: "Mediamodifier",

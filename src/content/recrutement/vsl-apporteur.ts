@@ -219,8 +219,8 @@ export function faqVsl(commissionParJournee: string | null): readonly {
       // R7 (08/11/2026) — `null` : aucun chiffre au public (`commission-publique.ts`).
       answer:
         commissionParJournee === null
-          ? "Une commission sur chaque mission signée et payée, détaillée dans votre contrat. Cela dépend des entreprises que vous présentez et de celles qui signent : nous ne garantissons aucun gain."
-          : `À titre indicatif, ${commissionParJournee}\u00a0HT par journée de formation facturée et encaissée, selon le contrat. Cela dépend des entreprises que vous présentez et de celles qui signent : nous ne garantissons aucun gain.`,
+          ? "Une commission sur chaque mission signée et payée, détaillée dans votre contrat. Cela dépend des entreprises que vous présentez et de celles qui signent."
+          : `À titre indicatif, ${commissionParJournee}\u00a0HT par journée de formation facturée et encaissée, selon le contrat. Cela dépend des entreprises que vous présentez et de celles qui signent.`,
     },
     {
       id: "negocier",

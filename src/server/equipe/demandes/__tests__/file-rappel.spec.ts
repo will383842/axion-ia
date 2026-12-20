@@ -196,6 +196,7 @@ describe("lecture [DEM-1i]", () => {
         findMany: async () => [{ id: "m1", firstName: "Marie", locationLabel: "Lyon" }],
       },
       emailLog: { findMany: async () => [] },
+      apporteurAffectationForcee: { findMany: async () => [] },
     } as never;
     const r = await lireFileRappel(MAINT, db);
     expect(r.tuiles).toEqual({ maintenant: 0, nonRecontactes: 0, fenetres: 1 });

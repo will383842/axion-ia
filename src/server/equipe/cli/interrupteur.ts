@@ -18,7 +18,9 @@ import {
   autoriserForcage,
   CLES_EQUIPE,
   ecrireInterrupteurEquipe,
+  PHRASE_DEPENDANCE_RECEPTION_APPEL,
   lireInterrupteursEquipe,
+  refusPrerequisAllumage,
   REGLAGES_EQUIPE,
   type CleEquipe,
   type CleReglageEquipe,
@@ -172,8 +174,19 @@ export async function lancer(
     return 0;
   }
   const cleEquipe = cle as CleEquipe | CleReglageEquipe;
+  if (actif) {
+    const refus = await refusPrerequisAllumage(cleEquipe, (c) => lireInterrupteursEquipe(c));
+    if (refus) {
+      sortie(refus);
+      return 1;
+    }
+  }
   const avant = (await lireInterrupteursEquipe([cleEquipe]))[cleEquipe];
   sortie(`${cle} : actuellement ${avant.actif ? "allumé" : "éteint"}.`);
+  // Une phrase claire : la réception « appel » demande les deux interrupteurs (voir `reception-en-service.ts`).
+  if (cleEquipe === CLES_EQUIPE.appelReception || cleEquipe === CLES_EQUIPE.gardeDemandes) {
+    sortie(PHRASE_DEPENDANCE_RECEPTION_APPEL);
+  }
   if (!appliquer) {
     sortie(
       `Essai à blanc : ${actif ? "allumerait" : "éteindrait"} ${cle}. Ajouter --appliquer pour écrire.`,

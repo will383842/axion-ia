@@ -439,16 +439,10 @@ export const VARIANTES_EXEMPLE: Readonly<
   "apporteur-attribution-confirmee": {
     prolongee: { variante: "prolongee" },
   },
-  // E4a : #17 (sans coordonnées) ; la variante par défaut est #7 (avec coordonnées, valeurs fictives).
+  // E4a : aucune coordonnée du client dans l'e-mail ; variante par défaut = demande avec suite dans l'espace, l'autre = sans suite.
   "apporteur-demande-via-page": {
-    "avec-coordonnees": {
+    "avec-espace": {
       entreprise: "Entreprise Exemple",
-      siret: "000 000 000 00000",
-      contactNom: "Alex Exemple",
-      contactTelephone: "00 00 00 00 00",
-      contactEmail: "contact@exemple.invalid",
-      ville: "Lyon",
-      message: "Bonjour, nous aimerions parler d'un projet.",
       rappelSouhaite: true,
       fenetreFin: "15/12",
     },

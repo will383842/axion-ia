@@ -232,7 +232,7 @@ export const COMPIEGNE_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une intervention Axion-IA.com à Compiègne ?",
-      a: "Williams intervient à Compiègne sous 5 à 10 jours ouvrés après validation de la mission. Pour un Audit sur place, le rapport est livré sous 5 jours ouvrés après la visite sur site.",
+      a: "Williams intervient à Compiègne sous 5 à 10 jours ouvrés après validation de la mission. Pour un Audit sur place, le rapport est livré après la visite sur site.",
     },
     {
       q: "Intervenez-vous dans les communes proches de Compiègne ?",

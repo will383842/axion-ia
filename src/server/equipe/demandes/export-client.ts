@@ -11,6 +11,7 @@ import {
   estTableOuColonneAbsente,
 } from "@/lib/commercial-application/reponse-entrante";
 import { prisma } from "@/lib/prisma";
+import { REGIME_APPEL_V4 } from "@/features/apporteurs-reseau/option-appel";
 
 export interface DemandeGardeExportee {
   readonly submissionId: string;
@@ -104,7 +105,7 @@ export async function exporterAppelsPour(
   if (submissionIds.length === 0) return [];
   try {
     const demandes = await prisma.teamMemberDemande.findMany({
-      where: { submissionId: { in: [...submissionIds] }, regime: "appel" },
+      where: { submissionId: { in: [...submissionIds] }, regime: REGIME_APPEL_V4 },
       select: {
         id: true,
         submissionId: true,

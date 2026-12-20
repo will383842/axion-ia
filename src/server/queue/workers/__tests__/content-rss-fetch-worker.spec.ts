@@ -262,8 +262,8 @@ describe("content-rss-fetch-worker — Sprint S+5 P2-10 sub-agent C", () => {
     const H = 60 * 60 * 1000;
     parseFeedMock.mockReturnValue([
       item("g1", "IA — obligation PME plus récente", 1 * H),
-      item("g2", "IA — obligation PME récente", 5 * H),
-      item("g3", "IA — obligation PME moins récente", 20 * H),
+      item("g2", "IA — obligation PME : formation des salariés", 5 * H),
+      item("g3", "IA — obligation PME dans le bâtiment", 20 * H),
       item("g4", "IA — obligation PME périmée", 10 * 24 * H),
     ]);
     let n = 0;
@@ -436,9 +436,9 @@ describe("content-rss-fetch-worker — R1 actualités par semaine", () => {
     redisDelMock.mockResolvedValue(1);
   });
 
-  it("2 jobs déjà créés sur 7 jours (défaut 2/semaine) → 0 créé", async () => {
+  it("5 jobs déjà créés sur 7 jours (défaut 5/semaine) → 0 créé", async () => {
     configurer({});
-    compter(0, 2);
+    compter(0, 5);
     parseFeedMock.mockReturnValue([item("a", "IA : facture électronique obligatoire PME", 1 * H)]);
     await (
       await getProcessor()

@@ -12,7 +12,38 @@
 
 import { randomUUID } from "node:crypto";
 
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+
+// Ce qui sort du périmètre de la base : la page (lien et jeton), l'alerte de l'équipe et la mise en file de l'e-mail.
+// Tout le reste (verrou, transaction Serializable, écritures, relectures) tourne sur le vrai Postgres.
+const sortie = vi.hoisted(() => ({
+  dossier: null as Record<string, unknown> | null,
+  alertes: [] as string[],
+  envois: [] as string[],
+}));
+vi.mock("server-only", () => ({}));
+vi.mock("@/features/apporteurs-reseau/donnees", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/apporteurs-reseau/donnees")>()),
+  lireDossierParLien: async () => sortie.dossier,
+}));
+vi.mock("@/features/apporteurs-reseau/alerte-telegram", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/apporteurs-reseau/alerte-telegram")>()),
+  alerterAvenantAppelContratChange: async (e: { apporteurId: string }) => {
+    sortie.alertes.push(e.apporteurId);
+    return "envoye";
+  },
+}));
+vi.mock("@/features/apporteurs-reseau/envois", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/apporteurs-reseau/envois")>()),
+  envoyer: async (e: { gabarit: string; entityId: string }) => {
+    sortie.envois.push(`${e.gabarit}:${e.entityId}`);
+    return "envoye";
+  },
+}));
+vi.mock("@/lib/pii-crypto", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/pii-crypto")>()),
+  decryptPii: (v: string | null) => v,
+}));
 
 const url = process.env["DATABASE_URL"];
 const jetable = (() => {
@@ -36,11 +67,13 @@ describe.skipIf(!jetable)("avenant d'appel sur Postgres réel", () => {
   let depot: typeof import("@/features/apporteurs-reseau/avenant-page/depot");
   let notif: typeof import("@/features/apporteurs-reseau/avenant-page/notification-appel");
   let prop: typeof import("@/features/apporteurs-reseau/avenant-page/proposition-appel");
+  let acceptation: typeof import("@/features/apporteurs-reseau/avenant-page/acceptation-appel");
+  let texteAppel: typeof import("@/features/apporteurs-reseau/avenant-page/texte-option-appel");
 
   const TAG = "test-avenant-appel";
   /** Le gabarit PROPRE à l'avenant d'appel : seul un envoi à ce nom compte comme notification. */
   const GABARIT = "apporteur-avenant-appel-enregistre";
-  const CLES = ["equipe.avenant_appel", "equipe.appel_reception"];
+  const CLES = ["equipe.avenant_appel", "equipe.appel_reception", "equipe.garde_demandes"];
   const apporteurs: string[] = [];
   const ACCEPTE = new Date("2026-12-01T09:00:00.000Z");
   const NOTIFIE = new Date("2026-12-01T09:05:00.000Z");
@@ -119,15 +152,20 @@ describe.skipIf(!jetable)("avenant d'appel sur Postgres réel", () => {
     depot = await import("@/features/apporteurs-reseau/avenant-page/depot");
     notif = await import("@/features/apporteurs-reseau/avenant-page/notification-appel");
     prop = await import("@/features/apporteurs-reseau/avenant-page/proposition-appel");
+    acceptation = await import("@/features/apporteurs-reseau/avenant-page/acceptation-appel");
+    texteAppel = await import("@/features/apporteurs-reseau/avenant-page/texte-option-appel");
   });
 
   beforeEach(async () => {
     await interrupteurs(true);
+    sortie.alertes.length = 0;
+    sortie.envois.length = 0;
   });
 
   afterAll(async () => {
     if (!prisma) return;
     await prisma.teamPageAvenant.deleteMany({ where: { apporteurId: { in: apporteurs } } });
+    await prisma.apporteurAvenant.deleteMany({ where: { apporteurId: { in: apporteurs } } });
     await prisma.emailLog.deleteMany({ where: { recipient: `${TAG}@example.test` } });
     await prisma.emailOutbox.deleteMany({ where: { recipient: `${TAG}@example.test` } });
     await prisma.apporteurReseau.deleteMany({ where: { id: { in: apporteurs } } });
@@ -317,6 +355,18 @@ describe.skipIf(!jetable)("avenant d'appel sur Postgres réel", () => {
     expect(await g.regimeDemande(a, new Date("2026-12-10"), prisma)).toBeNull();
   });
 
+  it("réception : sans `equipe.garde_demandes`, aucune offre ne naît (les e-mails seraient retenus)", async () => {
+    const a = await apporteur();
+    await ligne(a, { preuve: { notifieAt: NOTIFIE.toISOString() } });
+    expect(await g.regimeDemande(a, new Date("2026-12-10"), prisma)).toBe("appel_v4");
+    await prisma.siteSetting.update({
+      where: { key: "equipe.garde_demandes" },
+      data: { value: { actif: false, depuis: null } },
+    });
+    (await import("@/server/equipe/interrupteurs")).viderCacheInterrupteursEquipe();
+    expect(await g.regimeDemande(a, new Date("2026-12-10"), prisma)).toBeNull();
+  });
+
   it("n°5 : un envoi réussi sous l'ANCIEN nom de gabarit (texte de l'avenant 2.8) ne compte jamais comme notification", async () => {
     const a = await apporteur();
     const id = await ligne(a);
@@ -448,6 +498,206 @@ describe.skipIf(!jetable)("avenant d'appel sur Postgres réel", () => {
       } else {
         expect(l!.retireAt).not.toBeNull();
       }
+    }
+  });
+
+  // ---------------------------------------------------------------------------------------------------------
+  // A4 : l'acceptation (`deciderAvenantAppel`) en vraie base : verrou, avenant de contrat pendant l'acceptation,
+  // deux acceptations simultanées.
+  // ---------------------------------------------------------------------------------------------------------
+  const SHA_CONTRAT = "c".repeat(64);
+
+  /** Une proposition réelle (texte rempli, empreinte juste, contrat 2.9 rangé) et le dossier que la page lirait. */
+  async function propositionAAccepter(): Promise<{
+    a: string;
+    ligneId: string;
+    empreinte: string;
+  }> {
+    const a = await apporteur();
+    const texte = texteAppel.remplirPropositionAppel({
+      societeIdentite: "Société d'essai",
+      apporteurPartie: "Prénom NOM",
+      apporteurStatut: "entrepreneur individuel",
+      apporteurSiren: "100 000 009",
+      apporteurEtablissement: "dont le siège est 1 rue d'essai",
+      apporteurRepresentant: ", agissant en son nom propre",
+      versionSignee: "2.9",
+      dateContresignature: "1 novembre 2026",
+      contratSigneSha256: SHA_CONTRAT,
+    });
+    const empreinte = texteAppel.sha256TexteAppel(texte);
+    const { id } = await depot.creerPropositionPage({
+      apporteurId: a,
+      texte,
+      texteSha256: empreinte,
+      version: "option-appel-v1",
+      preuve: { contrat: { version: "2.9", sha256: SHA_CONTRAT } },
+    });
+    sortie.dossier = {
+      id: a,
+      restreint: false,
+      statut: "signe",
+      prenom: "Prénom",
+      nom: "Nom",
+      statutJuridique: "entrepreneur_individuel",
+      siren: "100000009",
+      adresse: "1 rue d'essai",
+      contratSigneSha256: SHA_CONTRAT,
+    };
+    return { a, ligneId: id, empreinte };
+  }
+
+  const decider = (a: string, empreinte: string) =>
+    acceptation.deciderAvenantAppel({
+      apporteurId: a,
+      jeton: "jeton-essai",
+      decision: "accepte",
+      cases: texteAppel.CASES_AVENANT_APPEL.map((c) => c.cle),
+      ipHash: null,
+      userAgent: null,
+      empreinteLue: empreinte,
+    });
+
+  const statutDe = async (id: string) =>
+    (await prisma.teamPageAvenant.findUnique({ where: { id }, select: { statut: true } }))!.statut;
+
+  /** Un avenant de CONTRAT enregistré et déjà en vigueur (version 2.11, autre empreinte) : le contrat a changé. */
+  async function enregistrerAvenantDeContrat(apporteurId: string, db: typeof prisma = prisma) {
+    await db.apporteurAvenant.create({
+      data: {
+        apporteurId,
+        numero: 1,
+        versionCible: "2.11",
+        versionDepart: "2.9",
+        texteAvenant: TAG,
+        texteAvenantSha256: "a".repeat(64),
+        texteContratSha256: "e".repeat(64),
+        statut: "enregistre",
+        enregistreAt: new Date(Date.now() - 3 * 86_400_000),
+      },
+    });
+  }
+
+  it("A4 · verrou : l'acceptation attend la ligne verrouillée (`FOR UPDATE … ::uuid`), puis passe une fois libérée", async () => {
+    const { a, ligneId, empreinte } = await propositionAAccepter();
+    let liberer!: () => void;
+    const tenu = new Promise<void>((r) => (liberer = r));
+    let verrouPris!: () => void;
+    const pris = new Promise<void>((r) => (verrouPris = r));
+    const detenteur = prisma.$transaction(
+      async (tx) => {
+        await tx.$queryRaw`SELECT "id" FROM "team_page_avenants" WHERE "id" = ${ligneId}::uuid FOR UPDATE`;
+        verrouPris();
+        await tenu;
+      },
+      { timeout: 30_000 },
+    );
+    await pris;
+
+    let fini = false;
+    const decision = decider(a, empreinte).then((r) => {
+      fini = true;
+      return r;
+    });
+    // La transaction de l'acceptation est bloquée sur le verrou : rien n'est rendu, rien n'est écrit. Ce qui attend est
+    // bien la requête de verrou posée en PREMIER (et non l'écriture qui suit) : lu dans l'activité de la base.
+    let enAttente = 0;
+    for (let i = 0; i < 30 && enAttente === 0; i++) {
+      await new Promise((r) => setTimeout(r, 100));
+      const l = await prisma.$queryRaw<{ n: bigint }[]>`
+        SELECT count(*)::bigint AS n FROM pg_stat_activity
+        WHERE wait_event_type = 'Lock' AND query LIKE '%FOR UPDATE%' AND query LIKE '%team_page_avenants%'`;
+      enAttente = Number(l[0]?.n ?? 0);
+    }
+    expect(enAttente).toBeGreaterThanOrEqual(1);
+    expect(fini).toBe(false);
+    expect(await statutDe(ligneId)).toBe("propose");
+
+    liberer();
+    await detenteur;
+    expect(await decision).toEqual({ ok: true, statut: "accepte" });
+    expect(await statutDe(ligneId)).toBe("accepte");
+    expect(sortie.envois).toHaveLength(1);
+  });
+
+  it("A4 · avenant de contrat enregistré pendant l'acceptation : refus `contrat_change`, rien d'écrit, une alerte, aucune notification", async () => {
+    const { a, ligneId, empreinte } = await propositionAAccepter();
+    // L'avenant de contrat est validé APRÈS les contrôles d'avant la transaction et AVANT son verrou : seule la
+    // relecture dans la transaction peut le voir.
+    const original = prisma.$transaction.bind(prisma);
+    const espion = vi
+      .spyOn(prisma, "$transaction")
+      .mockImplementationOnce(((...args: unknown[]) =>
+        enregistrerAvenantDeContrat(a).then(() =>
+          (original as (...x: unknown[]) => unknown)(...args),
+        )) as never);
+    try {
+      const r = await decider(a, empreinte);
+      expect(r).toMatchObject({
+        ok: false,
+        raison: "refus",
+        message: acceptation.LIBELLE_REFUS_AVENANT_APPEL.contrat_change,
+      });
+    } finally {
+      espion.mockRestore();
+    }
+    expect(await statutDe(ligneId)).toBe("propose");
+    expect(sortie.alertes).toEqual([a]);
+    expect(sortie.envois).toHaveLength(0);
+    const l = await prisma.teamPageAvenant.findUnique({
+      where: { id: ligneId },
+      select: { accepteAt: true },
+    });
+    expect(l!.accepteAt).toBeNull();
+  });
+
+  it("A4 · avenant de contrat validé pendant que la ligne est verrouillée (après la prise de vue) : l'acceptation le précède, résultat cohérent", async () => {
+    const { a, ligneId, empreinte } = await propositionAAccepter();
+    let liberer!: () => void;
+    const tenu = new Promise<void>((r) => (liberer = r));
+    let verrouPris!: () => void;
+    const pris = new Promise<void>((r) => (verrouPris = r));
+    const detenteur = prisma.$transaction(
+      async (tx) => {
+        await tx.$queryRaw`SELECT "id" FROM "team_page_avenants" WHERE "id" = ${ligneId}::uuid FOR UPDATE`;
+        verrouPris();
+        await tenu;
+      },
+      { timeout: 30_000 },
+    );
+    await pris;
+    const decision = decider(a, empreinte);
+    await new Promise((r) => setTimeout(r, 1_000));
+    await enregistrerAvenantDeContrat(a); // validé pendant l'attente du verrou
+    liberer();
+    await detenteur;
+    // Le contrôle de la transaction a pris sa vue avant l'avenant : l'acceptation le précède. Dans tous les cas le
+    // résultat est cohérent : soit acceptée (et notifiée une fois), soit refusée sans rien écrire.
+    const r = await decision;
+    if (r.ok) {
+      expect(await statutDe(ligneId)).toBe("accepte");
+      expect(sortie.envois).toHaveLength(1);
+    } else {
+      expect(r.message).toBe(acceptation.LIBELLE_REFUS_AVENANT_APPEL.contrat_change);
+      expect(await statutDe(ligneId)).toBe("propose");
+      expect(sortie.envois).toHaveLength(0);
+    }
+  });
+
+  it("A4 · deux acceptations simultanées : une seule acceptation, une seule notification, « ok » pour les deux", async () => {
+    for (let i = 0; i < 3; i++) {
+      sortie.envois.length = 0;
+      const { a, ligneId, empreinte } = await propositionAAccepter();
+      const [r1, r2] = await Promise.all([decider(a, empreinte), decider(a, empreinte)]);
+      expect(r1).toEqual({ ok: true, statut: "accepte" });
+      expect(r2).toEqual({ ok: true, statut: "accepte" });
+      expect(await statutDe(ligneId)).toBe("accepte");
+      expect(
+        await prisma.teamPageAvenant.count({
+          where: { apporteurId: a, version: "option-appel-v1", statut: "accepte" },
+        }),
+      ).toBe(1);
+      expect(sortie.envois).toEqual([`apporteur-avenant-appel-enregistre:${a}`]);
     }
   });
 });

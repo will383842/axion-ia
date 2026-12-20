@@ -104,9 +104,9 @@ const DIRIGEANT_VISION_BENEFITS: ReadonlyArray<DetailBenefit> = [
     titleFr: "Plan stratégique en surface, pas un audit",
     titleEn: "Surface strategic plan, not a full audit",
     bodyFr:
-      "À l'issue : note de cadrage stratégique sous 7 jours, avec priorités identifiées et orientations. Pas un audit complet (plus long, plus profond) — un point de départ clair pour vos décisions.",
+      "À l'issue : note de cadrage stratégique, avec priorités identifiées et orientations. Pas un audit complet (plus long, plus profond) — un point de départ clair pour vos décisions.",
     bodyEn:
-      "By the end: strategic framing note within 7 days, with identified priorities and orientations. Not a full audit (longer, deeper) — a clear starting point for your decisions.",
+      "By the end: strategic framing note, with identified priorities and orientations. Not a full audit (longer, deeper) — a clear starting point for your decisions.",
   },
 ];
 
@@ -168,8 +168,8 @@ const DIRIGEANT_VISION_SCHEDULE: ReadonlyArray<DetailScheduleItem> = [
   },
   {
     time: "17 h 00",
-    titleFr: "Synthèse + note de cadrage stratégique sous 7 jours",
-    titleEn: "Synthesis + strategic framing note within 7 days",
+    titleFr: "Synthèse + note de cadrage stratégique",
+    titleEn: "Synthesis + strategic framing note",
   },
 ];
 
@@ -189,8 +189,8 @@ const DIRIGEANT_VISION_FAQ: ReadonlyArray<DetailFaq> = [
   {
     qFr: "Et après la journée, si je veux approfondir ?",
     qEn: "What if I want to dig deeper after the day?",
-    aFr: "La note de cadrage sous 7 jours identifie les priorités. Si vous voulez un audit complet, on bascule vers le module Audit IA (sur devis selon profondeur). Si vous voulez former vos équipes, vers le module Interventions équipe.",
-    aEn: "The framing note within 7 days identifies priorities. If you want a full audit, we move to the AI Audit module (on request based on depth). If you want to train your teams, to the Team Interventions module.",
+    aFr: "La note de cadrage identifie les priorités. Si vous voulez un audit complet, on bascule vers le module Audit IA (sur devis selon profondeur). Si vous voulez former vos équipes, vers le module Interventions équipe.",
+    aEn: "The framing note identifies priorities. If you want a full audit, we move to the AI Audit module (on request based on depth). If you want to train your teams, to the Team Interventions module.",
   },
 ];
 
@@ -214,12 +214,8 @@ export const INTERVENTION_DETAIL_CONFIGS: Record<InterventionDetailSlug, Interve
         "Une journée 1-to-1 pour ouvrir les yeux du dirigeant sur ce que l'IA change DANS SON SECTEUR. Panorama des opportunités stratégiques, ce que font vraiment vos concurrents, comment penser différemment votre entreprise, quels leviers stratégiques activer. Pas un audit — un déclic stratégique.",
       promiseEn:
         "A 1-on-1 day to open the executive's eyes to what AI changes IN THEIR SECTOR. Strategic opportunity panorama, what competitors actually do, how to think your company differently, which strategic levers to activate. Not an audit — a strategic shift.",
-      chipsFr: [
-        "Panorama sectoriel ciblé",
-        "5-10 leviers hiérarchisés",
-        "Note de cadrage sous 7 jours",
-      ],
-      chipsEn: ["Targeted sector panorama", "5-10 quantified levers", "Framing note within 7 days"],
+      chipsFr: ["Panorama sectoriel ciblé", "5-10 leviers hiérarchisés", "Note de cadrage"],
+      chipsEn: ["Targeted sector panorama", "5-10 quantified levers", "Framing note"],
       benefits: DIRIGEANT_VISION_BENEFITS,
       schedule: DIRIGEANT_VISION_SCHEDULE,
       faq: DIRIGEANT_VISION_FAQ,

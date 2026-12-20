@@ -236,7 +236,7 @@ export const LES_LILAS_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour démarrer une mission IA aux Lilas ?",
-      a: "Williams intervient aux Lilas dans les 5 jours ouvrés après signature du devis. L'Audit sur place débouche sur un rendu écrit sous 7 jours ouvrés.",
+      a: "Williams intervient aux Lilas dans les 5 jours ouvrés après signature du devis. L'Audit sur place débouche sur un rendu écrit.",
     },
     {
       q: "Comment Axion-IA.com gère-t-elle le RGPD et l'AI Act aux Lilas ?",
