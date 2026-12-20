@@ -21,6 +21,7 @@
  * (`relecture-au-depart.ts`) relisent l'état au moment de l'envoi.
  */
 import { prisma } from "@/lib/prisma";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { decryptPii } from "@/lib/pii-crypto";
 import { envoyer } from "@/features/apporteurs-reseau/envois";
 import { jobIdSansDeuxPoints, resultatDeLEnfilage } from "@/server/email/envoi-monde";
@@ -328,6 +329,15 @@ export const jobIdClientEssai = (demandeId: string): string =>
 
 // ── A7 — l'entreprise est réservée ───────────────────────────────────────────────────────────────────────────────
 
+/** Vrai seulement si la réception du régime appel est allumée : clé absente, mal formée ou illisible = éteint. Ne lève jamais. */
+async function receptionAppelAllumee(): Promise<boolean> {
+  try {
+    return await interrupteurEquipeActif(CLES_EQUIPE.appelReception);
+  } catch {
+    return false;
+  }
+}
+
 /** `finReservationAt` : fin de la réservation, décidée par l'appelant (geste « j'ai parlé au client »). */
 export async function emettreReservee(
   demandeId: string,
@@ -363,6 +373,8 @@ export async function emettreAttribuee(
   apporteurId: string,
 ): Promise<ResultatEmission> {
   if (!UUID.test(apporteurId)) return "ignore";
+  // Même interrupteur que les autres envois du régime appel (`equipe.appel_reception`) : éteint, rien ne part.
+  if (!(await receptionAppelAllumee())) return "ignore";
   const l = await lireLigne(demandeId);
   if (!l) return "ignore";
   const destinataire = await adresseApporteur(apporteurId);

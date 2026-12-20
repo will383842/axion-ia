@@ -134,8 +134,10 @@ export async function lireAccesDemandesContact(
       masquee: masque,
       entreprise: s && !masque ? txt(s.companyName) : null,
       contact: s && !masque ? txt(lireChampLisible(s.contactName)) : null,
+      // Régime appel : le numéro n'est montré que si le client a accepté d'être rappelé (même règle que la carte d'appel).
+      // Anciennes demandes (sans régime, `garde_v3`) : l'accord n'y est pas une condition de leur écran, comportement gardé.
       telephone:
-        !masque && s?.contactPhone
+        !masque && s?.contactPhone && (l.regime !== "appel_v4" || l.rappelSouhaite === true)
           ? txt(lireTelephone(s.contactPhone, "acces-collaborateur").telephone)
           : null,
       email: s && !masque ? txt(lireChampLisible(s.contactEmail)) : null,

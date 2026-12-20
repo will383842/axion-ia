@@ -36,6 +36,22 @@ vi.mock("@/features/apporteurs-reseau/annuaire", () => ({
   lireEtablissementParSiret: async () => ({ ok: false }),
 }));
 
+// Bascule d'essai : la clôture échoue comme si une demande avait changé pendant la déclaration.
+const bascule = vi.hoisted(() => ({ perdue: false }));
+vi.mock("@/features/apporteurs-reseau/cloture-autre-declaration", async (importOriginal) => {
+  const o =
+    await importOriginal<typeof import("@/features/apporteurs-reseau/cloture-autre-declaration")>();
+  return {
+    ...o,
+    cloreDemandesPourAutreDeclaration: (
+      ...a: Parameters<typeof o.cloreDemandesPourAutreDeclaration>
+    ) =>
+      bascule.perdue
+        ? Promise.reject(new o.ClotureAppelPerdue())
+        : o.cloreDemandesPourAutreDeclaration(...a),
+  };
+});
+
 describe.skipIf(!jetable)("déclaration d'un autre apporteur pendant une demande appel_v4", () => {
   let prisma: typeof import("@/lib/prisma").prisma;
   let p: typeof import("@/features/apporteurs-reseau/presentations");
@@ -273,6 +289,39 @@ describe.skipIf(!jetable)("déclaration d'un autre apporteur pendant une demande
     expect(res.echecs).toEqual([]);
     expect(await pecs(s)).toBe(0);
     await attendClose(id);
+  });
+
+  it("option posée sur un SIRET SANS SIREN : close aussi (SIREN = 9 premiers chiffres du SIRET)", async () => {
+    const s = frais();
+    const siret = etab(s, "0001");
+    const titulaire = await apporteur();
+    const autre = await apporteur();
+    const id = await option(titulaire, s, siret);
+    await prisma.teamMemberDemande.update({ where: { id }, data: { siren: null } });
+    // Un SIRET invalide sans SIREN ne place rien dans le périmètre.
+    const faux = await option(titulaire, s, `${s}9999`.slice(0, 14));
+    await prisma.teamMemberDemande.update({ where: { id: faux }, data: { siren: null } });
+    const r = await declarer(autre, siret);
+    expect(r.ok).toBe(true);
+    await attendClose(id);
+    expect((await ligne(faux)).appelEtat).not.toBe(c.ETAT_APPEL_CLOSE_AUTRE);
+  });
+
+  it("clôture qui n'a pas pris : message clair, rien n'est écrit (ni déclaration, ni clôture)", async () => {
+    const s = frais();
+    const siret = etab(s, "0001");
+    const titulaire = await apporteur();
+    const autre = await apporteur();
+    const id = await option(titulaire, s, siret);
+    bascule.perdue = true;
+    try {
+      const r = await declarer(autre, siret);
+      expect(r).toEqual({ ok: false, message: c.MESSAGE_CLOTURE_PERDUE });
+    } finally {
+      bascule.perdue = false;
+    }
+    await attendOuverte(id, "option");
+    expect(await prisma.presentationEntreprise.count({ where: { apporteurId: autre } })).toBe(0);
   });
 
   it("autre apporteur pendant la PROPOSITION : la proposition est close", async () => {

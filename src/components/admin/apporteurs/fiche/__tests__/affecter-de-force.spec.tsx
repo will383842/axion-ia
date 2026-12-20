@@ -25,6 +25,7 @@ describe("formulaire « Attribuer à un collaborateur »", () => {
       "Son e-mail",
       "Attribuer l&#x27;entreprise",
       "0 / 15",
+      "Assurez-vous que le client a été appelé, ou qu&#x27;il le sera.",
     ])
       expect(sansDemande).toContain(t);
   });

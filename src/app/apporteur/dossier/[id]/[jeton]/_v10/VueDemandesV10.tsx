@@ -67,6 +67,7 @@ function CarteDemande({
   contexte,
   refus,
   resultat = null,
+  messageDisponible = true,
 }: {
   d: DemandeEspace;
   maintenant: Date;
@@ -74,6 +75,7 @@ function CarteDemande({
   contexte: ContexteEspace;
   refus?: { demandeId: string; code: string } | null;
   resultat?: ResultatLu | null;
+  messageDisponible?: boolean;
 }) {
   if (d.appel) {
     // Régime « appel » : la carte d'appel remplace l'ancien bloc ; en console, lecture seule (aucun formulaire).
@@ -84,6 +86,7 @@ function CarteDemande({
           maintenant={maintenant}
           dossier={contexte.mode === "apporteur" ? { id: dossierId, jeton: contexte.jeton } : null}
           resultat={resultat}
+          messageDisponible={messageDisponible}
         />
       </li>
     );
@@ -232,6 +235,7 @@ export function VueDemandesV10({
   avecCaseRappel = true,
   refus = null,
   resultat = null,
+  messageDisponible = true,
 }: {
   dossier: DossierVue;
   /** `null` : la lecture a échoué (état d'erreur avec « Réessayer »). */
@@ -246,6 +250,8 @@ export function VueDemandesV10({
   refus?: { demandeId: string; code: string } | null;
   /** Ce que la carte « appel réel » vient de faire (?fait= ou ?refus=, plus ?demande=). */
   resultat?: ResultatLu | null;
+  /** Réception « appel » allumée (sinon « demander le message » n'est pas proposé). */
+  messageDisponible?: boolean;
 }): React.JSX.Element {
   return (
     <EspaceCadre
@@ -297,6 +303,7 @@ export function VueDemandesV10({
                 contexte={contexte}
                 refus={refus}
                 resultat={resultat}
+                messageDisponible={messageDisponible}
               />
             ))}
           </ul>
