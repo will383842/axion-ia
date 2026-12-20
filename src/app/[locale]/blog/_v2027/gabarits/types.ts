@@ -20,6 +20,10 @@ export interface SortieGabarit2027 {
   jsonLdEnPlus: ReadonlyArray<Record<string, unknown>>;
   /** Clé de la feuille de `public/refonte/pages/`, ex. « blog-gabarit-selection ». */
   feuille: string | null;
+  /**
+   * Position de l'encart, comptée en BLOCS de `blocs` (0 = avant le premier), pas en sections
+   * `<h2>`. À raccorder au rendu en C17. Ne jamais séparer `num-section` de son `<h2>`.
+   */
   pointEncart?: number;
   systemeInterdit?: boolean;
   sansSommaire?: boolean;

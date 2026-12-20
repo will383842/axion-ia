@@ -36,6 +36,20 @@ describe("gabarits v2027", () => {
     expect(tout).toContain("01 / 05");
   });
 
+  it("pas de trio hors de Notre lecture", () => {
+    const html =
+      h2("a", "Le constat") +
+      "<ul><li>un</li><li>deux</li><li>trois</li></ul>" +
+      h2("c", "Notre lecture") +
+      "<p>Pas de liste ici.</p>" +
+      h2("d", "Annexe") +
+      "<ul><li>un</li><li>deux</li><li>trois</li></ul>";
+    const tout = preparerAnalyse2027(entree(html))
+      .blocs.map((b) => (b.type === "html" ? b.html : ""))
+      .join("");
+    expect(tout).not.toContain("g-trio");
+  });
+
   it("corps sans H2 : un seul bloc, rien de perdu", () => {
     const s = preparerAnalyse2027(entree("<p>Seul.</p>"));
     expect(s.blocs).toEqual([{ type: "html", html: "<p>Seul.</p>" }]);
