@@ -443,12 +443,6 @@ export const VARIANTES_EXEMPLE: Readonly<
   "apporteur-demande-via-page": {
     "avec-coordonnees": {
       entreprise: "Entreprise Exemple",
-      siret: "000 000 000 00000",
-      contactNom: "Alex Exemple",
-      contactTelephone: "00 00 00 00 00",
-      contactEmail: "contact@exemple.invalid",
-      ville: "Lyon",
-      message: "Bonjour, nous aimerions parler d'un projet.",
       rappelSouhaite: true,
       fenetreFin: "15/12",
     },

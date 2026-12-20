@@ -867,6 +867,26 @@ const relireClientEssai: LecteurAuDepart = async (job) => {
   return motifApporteurInactif(d.apporteurId!);
 };
 
+/**
+ * Annonce d'une demande reçue par la page d'un collaborateur et rappel de garde : retenus si Axion-IA.com a repris la
+ * demande entre la mise en file et l'envoi (réessai, e-mail garé). Une charge sans identifiant de demande part comme avant.
+ * `annonce` : l'annonce qui est PRÉVUE pour partir après la reprise (sans régime, ou « informé sans boutons »)
+ * n'est jamais retenue ; seule l'offre de garde (`gardeJusqu`) l'est.
+ */
+function lecteurReprise(options: { annonce: boolean }): LecteurAuDepart {
+  return async (job) => {
+    const p = (job.payload ?? {}) as Record<string, unknown>;
+    if (options.annonce && typeof p["gardeJusqu"] !== "string") return null;
+    const id = p["demandeId"];
+    if (typeof id !== "string" || !UUID_APPEL.test(id)) return null;
+    const d = await prisma.teamMemberDemande.findUnique({
+      where: { id },
+      select: { repriseAt: true },
+    });
+    return d?.repriseAt ? "la demande a été reprise par Axion-IA.com" : null;
+  };
+}
+
 /** Le registre : gabarit → lecteur d'état. */
 export const RELECTURES_AU_DEPART: ReadonlyMap<string, LecteurAuDepart> = new Map<
   string,
@@ -910,4 +930,6 @@ export const RELECTURES_AU_DEPART: ReadonlyMap<string, LecteurAuDepart> = new Ma
   ],
   [NOM_APPEL_QUESTION_DECLARATION, relireQuestionDeclaration],
   [NOM_APPEL_CLIENT_ESSAI, relireClientEssai],
+  ["apporteur-demande-via-page", lecteurReprise({ annonce: true })],
+  ["garde-collaborateur-rappel", lecteurReprise({ annonce: false })],
 ]);
