@@ -25,7 +25,11 @@ export function horodatage(s: number): string {
 export function AppelFinal2027({ depuis }: { depuis: string }) {
   return (
     <Section fond="mocha" etiquette="t-appel">
-      <Titre niveau={2} texte={{ avant: "Parlons de votre ", accent: "projet" }} id="t-appel" />
+      <Titre
+        niveau={2}
+        texte={{ avant: "Du temps rendu à ", accent: "vos équipes", apres: " ? Parlons-en." }}
+        id="t-appel"
+      />
       <p>Un échange, en visio ou par téléphone, gratuit et sans engagement.</p>
       <BoutonAppel depuis={depuis} />
     </Section>

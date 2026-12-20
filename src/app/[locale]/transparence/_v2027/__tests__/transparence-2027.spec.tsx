@@ -93,14 +93,16 @@ describe("rendu du corps", () => {
 
   it("les H2 de la FICHE-SEO, dans l'ordre (l'étiquette du héros en tête)", () => {
     const h2 = [...rendu().matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map((m) =>
-      texteDe(m[1]!).replace(/\s+/g, " ").trim(),
+      texteDe(m[1]!.replace(/<\/?em[^>]*>/g, ""))
+        .replace(/\s+/g, " ")
+        .trim(),
     );
     expect(h2.slice(0, 5)).toEqual([
       "Étiquette de transparence",
-      "Qui fait quoi",
+      "Qui fait quoi : l’IA ou l’équipe",
       "Vos données et vos droits",
-      "Ce que nous ne faisons pas",
-      "Questions sur l’IA et vos données",
+      "Nos engagements sur l’IA",
+      "Questions sur l’IA",
     ]);
   });
 
@@ -109,25 +111,35 @@ describe("rendu du corps", () => {
   });
 
   it("jamais « conforme à l'AI Act », aucun nom de modèle ou d'éditeur, aucun jargon interne, fondateur non signé", () => {
-    const t = texteDe(rendu());
+    const brut = texteDe(rendu());
+    // Le pied de production de la maquette nomme le responsable de la page : le contenu éditorial reste non signé.
+    const t = brut.replace(/Rédigé par l’équipe[\s\S]*?Qui est derrière/, "");
+    expect(brut).toContain("sous la responsabilité de Williams Jullin");
     expect(t).not.toMatch(
-      /conforme à|OpenAI|GPT|Perplexity|Sonar|Hetzner|SSOT|ADR|system prompt|générateurs/i,
+      /conforme à|OpenAI|GPT|Perplexity|Sonar|Hetzner|SSOT|\bADR\b|system prompt|générateurs/i,
     );
     expect(t).not.toMatch(/article\s*(?:26|52|53)|FRIA|downstream/i);
     expect(t).not.toMatch(/Williams|Jullin/);
     expect(t).toContain("article 50");
   });
 
-  it("la relecture humaine est dite non systématique, deux fois (note et FAQ)", () => {
+  it("la relecture humaine est dite non systématique (FAQ)", () => {
     const t = texteDe(rendu()).replace(/\s+/g, " ");
     expect(t).toContain("n’est pas systématique");
-    expect(t).toContain("Pas systématiquement.");
   });
 
   it("les phrases sur les données personnelles viennent de textesPagesIa (suivent l'annonce des rendez-vous)", () => {
     const t = texteDe(rendu()).replace(/\s+/g, " ");
-    expect(t).toContain(apo(textesPagesIa("fr").trDroitsIa));
-    expect(t).toContain(apo(textesPagesIa("fr").trFaqLlm));
+    // Avant l'annonce : phrases de la maquette ; après : celles de `textesPagesIa`, qui basculent sans retoucher la page.
+    const actif = textesPagesIa("fr").trFaqLlm !== textesPagesIa("fr", false).trFaqLlm;
+    if (actif) {
+      expect(t).toContain(apo(textesPagesIa("fr").trDroitsIa));
+      expect(t).toContain(apo(textesPagesIa("fr").trFaqLlm));
+    } else {
+      expect(t).toContain(
+        "Les consignes envoyées aux modèles ne contiennent aucune donnée personnelle de visiteur",
+      );
+    }
   });
 
   it("les six droits RGPD, la CNIL, « Mes données »", () => {
@@ -135,11 +147,11 @@ describe("rendu du corps", () => {
     const t = texteDe(html);
     for (const d of [
       "Accès",
-      "Rectification",
-      "Effacement",
-      "Opposition",
-      "Portabilité",
-      "Limitation",
+      "rectification",
+      "effacement",
+      "opposition",
+      "portabilité",
+      "limitation",
     ]) {
       expect(t, d).toContain(d);
     }
@@ -171,18 +183,18 @@ describe("rendu du corps", () => {
     }
   });
 
-  it("la barre des trois pages de confiance : la page courante n'est pas un lien", () => {
+  it("la barre des trois pages de confiance : la page courante porte aria-current (maquette)", () => {
     const html = rendu();
-    expect(html).toContain('aria-current="page">Transparence IA</span>');
-    expect(html).not.toContain('href="/fr/transparence"');
+    expect(html).toMatch(/<a [^>]*aria-current="page"[^>]*aria-label="Transparence IA"/);
+    expect(html).toContain('<span class="ct" aria-hidden="true">Transparence</span>');
   });
 
-  it("la FAQ visible est exactement le FAQPage (5 questions, même texte)", () => {
+  it("la FAQ visible est exactement le FAQPage (4 questions, même texte)", () => {
     const html = rendu();
     const visibles = [...html.matchAll(/<summary data-faq-q="[^"]*">([\s\S]*?)<\/summary>/g)].map(
       (m) => texteDe(m[1]!).replace(/\s+/g, " ").trim(),
     );
-    expect(visibles).toHaveLength(5);
+    expect(visibles).toHaveLength(4);
     const faq = [
       ...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g),
     ]
@@ -193,9 +205,9 @@ describe("rendu du corps", () => {
     };
     expect(faq.mainEntity.map((q) => q.name)).toEqual(contenu.FAQ.map((x) => x.q));
     expect(faq.mainEntity.map((q) => q.acceptedAnswer.text)).toEqual(contenu.FAQ.map((x) => x.r));
-    const reponses = [
-      ...html.matchAll(/<p class="p27-rep" data-faq-a="[^"]*">([\s\S]*?)<\/p>/g),
-    ].map((m) => texteDe(m[1]!).replace(/\s+/g, " ").trim());
+    const reponses = [...html.matchAll(/<p data-faq-a="[^"]*">([\s\S]*?)<\/p>/g)].map((m) =>
+      texteDe(m[1]!).replace(/\s+/g, " ").trim(),
+    );
     expect(reponses.map(apo)).toEqual(contenu.FAQ.map((x) => apo(x.r)));
   });
 
@@ -226,5 +238,13 @@ describe("interrupteur et poids", () => {
     expect(src).toContain("export default async function TransparencePage");
     expect(src).toContain("export const revalidate = 86400");
     expect(src).toContain('alternates: { fr: "/transparence", en: "/transparency" }');
+  });
+});
+
+describe("étiquette : relecture humaine", () => {
+  it("dit « sur signalement » (maquette) ; la FAQ précise « quand un contrôle bloque »", () => {
+    const l = contenu.ETIQUETTE.lignes.map((x) => x.texte).join(" | ");
+    expect(l).toContain("Relecture humaine sur signalement");
+    expect(contenu.FAQ.map((x) => x.r).join(" ")).toContain("quand un contrôle bloque");
   });
 });

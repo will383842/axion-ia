@@ -106,14 +106,17 @@ describe("règle d'or : aucun mot juridique changé", () => {
       expect(idsNouveau).toEqual(idsAncien);
       expect(idsNouveau).toEqual(ancres(c.sections));
       expect(html.match(/<h1[\s>]/g)?.length).toBe(1);
-      expect((html.match(/<h2[\s>]/g) ?? []).length).toBe(c.sections.length);
+      const voirAussi = html.includes('class="l-voir-t"') ? 1 : 0; // titre « Voir aussi » (h2 de la maquette)
+      expect((html.match(/<h2[\s>]/g) ?? []).length).toBe(c.sections.length + 1 + voirAussi); // + l'appel final
       expect(html).not.toMatch(/display:\s*none/);
     });
   }
 
   it("les rubriques sont toutes dans le HTML, ouvertes (indexées, lisibles sans script)", () => {
     const { c, html } = rendre("conditions-generales");
-    expect((html.match(/<details open/g) ?? []).length).toBe(c.sections.length + 1); // + le sommaire
+    // Repliées au téléphone (comme la maquette), dépliées par la feuille dès 768 px : texte entier dans le HTML.
+    expect((html.match(/<details>/g) ?? []).length).toBe(c.sections.length + 1); // + le sommaire
+    expect(html).not.toMatch(/<details open/);
     expect(html).toContain('aria-label="Sommaire de la page"');
   });
 });
@@ -148,6 +151,20 @@ describe("sources", () => {
   it("aucun « use client », aucun prix ni valeur interdite dans le nouveau corps", () => {
     expect(corps).not.toMatch(/["']use client["']/);
     expect(trouverInterdits(sansCommentaires(corps).replace(/<[^>]+>/g, " "))).toEqual([]);
+  });
+
+  it("legal.css : le dépliage forcé en écran large est gardé par @supports (::details-content)", () => {
+    const css = readFileSync(resolve(RACINE, "public/refonte/pages/legal.css"), "utf8");
+    const garde = css.indexOf("@supports selector(::details-content)");
+    expect(garde).toBeGreaterThan(-1);
+    for (const m of css.matchAll(/::details-content/g)) {
+      if (m.index! < garde) {
+        // seule mention avant la garde : le commentaire d'explication
+        expect(css.lastIndexOf("/*", m.index!)).toBeGreaterThan(css.lastIndexOf("*/", m.index!));
+      }
+    }
+    // le « − » (rubrique dépliée) n'est forcé que dans la même garde
+    expect(css.slice(garde)).toMatch(/\.pl\s*\{/);
   });
 
   it("la feuille legal.css : tout sous .p27, aucun hex, aucun rgba", () => {

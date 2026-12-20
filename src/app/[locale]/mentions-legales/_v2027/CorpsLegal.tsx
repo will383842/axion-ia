@@ -6,7 +6,7 @@
  * rubrique arrivent tels quels de `legal.ts` (par la page) ; seule la mise en page change. Les ancres sont calculées
  * par le MÊME algorithme que l'ancien gabarit (titre « slugifié », dédoublonné) : tout lien profond existant reste valable.
  *
- * Serveur seulement, sans JavaScript client. Rubriques en `<details open>` : tout le texte reste dans le HTML et
+ * Serveur seulement, sans JavaScript client. Rubriques en `<details>` : tout le texte reste dans le HTML et
  * lisible sans script ; l'impression ouvre tout (feuille `legal.css`).
  */
 import type { ReactNode } from "react";
@@ -16,6 +16,7 @@ import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
+import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import { SITE_URL, buildWebPageJsonLd } from "@/lib/seo";
 import type { Locale } from "@/i18n/routing";
@@ -180,15 +181,26 @@ export function CorpsLegal2027({
             <FilAriane
               items={[
                 { nom: "Accueil", href: "/" },
-                { nom: title, href: canonicalPath ?? cheminFil ?? "/" },
+                { nom: nomPage, href: canonicalPath ?? cheminFil ?? "/" },
               ]}
             />
-            <p className="l-chip">{isFr ? "Légal" : "Legal"}</p>
-            <Titre
-              id="l-h1"
-              niveau={1}
-              texte={titleEm ? { avant: `${title} `, accent: titleEm } : title}
-            />
+            <p className="l-chip">
+              <span className="l-chip-ic" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" focusable="false">
+                  <path
+                    d="M6 3v18M6 4h11l-2 4 2 4H6"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </span>
+              {isFr ? "Légal" : "Legal"}
+            </p>
+            {/* Titre d'un seul tenant, sans mot d'accent : c'est la maquette (38-legal-aide). */}
+            <Titre id="l-h1" niveau={1} texte={nomPage} />
             <p className="l-intro" data-en-bref>
               {intro}
             </p>
@@ -212,6 +224,16 @@ export function CorpsLegal2027({
                 <span>de lecture</span>
               </li>
             </ul>
+            {/* « Tout replier » sans JavaScript : case à cocher stylée en bouton (feuille legal.css). « Imprimer ou
+                enregistrer en PDF » de la maquette exige window.print() (JavaScript client) : écart assumé, pages v2027 sans
+                JS ; le navigateur imprime par Ctrl/Cmd + P et la feuille déplie tout. */}
+            <div className="l-act">
+              <input type="checkbox" id="tout-replier" className="l-replier-c" />
+              <label htmlFor="tout-replier" className="l-bt">
+                <span className="l-bt-a">{isFr ? "Tout replier" : "Collapse all"}</span>
+                <span className="l-bt-b">{isFr ? "Tout déplier" : "Expand all"}</span>
+              </label>
+            </div>
           </div>
           <div className="l-vis">
             <Illustration />
@@ -225,7 +247,7 @@ export function CorpsLegal2027({
         <div className={`p27-in ${sommaire ? "l-2c" : "l-1c"}`}>
           {sommaire ? (
             <aside className="l-toc">
-              <details open>
+              <details>
                 <summary>
                   <span>{isFr ? "Sommaire" : "Contents"}</span>
                   <span className="pl" aria-hidden="true" />
@@ -245,7 +267,7 @@ export function CorpsLegal2027({
           <div className="l-secs">
             {sections.map((s, i) => (
               <section className="l-sec" id={ids[i]} key={ids[i]}>
-                <details open>
+                <details>
                   <summary>
                     <span className="nb" aria-hidden="true">
                       {i + 1}
@@ -269,37 +291,68 @@ export function CorpsLegal2027({
         </div>
       </section>
 
-      <section className="l-voir" aria-label={isFr ? "Une question" : "A question"}>
-        <div className="p27-in l-voir-g">
-          <div>
-            <p className="l-voir-t">
-              {isFr ? "Une question sur ce document ?" : "A question about this page?"}
-            </p>
-            <p>
-              {isFr
-                ? "Notre équipe répond à toute demande relative à nos conditions, à vos données ou à nos engagements légaux."
-                : "Our team answers any request about our terms, your data or our legal commitments."}
-            </p>
-            <Link className="p27-btn" href="/fr/contact" prefetch={false}>
-              {isFr ? "Nous écrire" : "Contact us"}
-            </Link>
+      {relatedLinks && relatedLinks.length > 0 ? (
+        <section className="l-voir" aria-label={isFr ? "Voir aussi" : "See also"}>
+          <div className="p27-in l-voir-g">
+            <h2 className="l-voir-t">{isFr ? "Voir aussi" : "See also"}</h2>
+            <ul className="l-lies">
+              {relatedLinks.map((l) => (
+                <li key={l.href}>
+                  <Link href={`/fr${l.href}`} prefetch={false}>
+                    <span>{l.label}</span>
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="20"
+                      height="20"
+                      aria-hidden="true"
+                      focusable="false"
+                    >
+                      <path
+                        d="M5 12h14m-6-6 6 6-6 6"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
-          {relatedLinks && relatedLinks.length > 0 ? (
-            <nav aria-label={isFr ? "Voir aussi" : "See also"}>
-              <p className="l-voir-t">{isFr ? "Voir aussi" : "See also"}</p>
-              <ul className="l-lies">
-                {relatedLinks.map((l) => (
-                  <li key={l.href}>
-                    <Link href={`/fr${l.href}`} prefetch={false}>
-                      {l.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          ) : null}
+        </section>
+      ) : null}
+
+      <Section fond="mocha" etiquette="t-final">
+        <div className="l-final">
+          <Titre
+            niveau={2}
+            id="t-final"
+            texte={
+              isFr
+                ? { avant: "Une question sur ce ", accent: "texte", apres: " ?" }
+                : "A question about this text?"
+            }
+          />
+          <p>
+            {isFr ? "Une personne de l’équipe vous répond." : "A person on the team answers you."}
+          </p>
+          <Link className="p27-btn" href="/fr/contact" prefetch={false}>
+            {isFr ? "Nous écrire" : "Contact us"}
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+              <path
+                d="M5 12h14m-6-6 6 6-6 6"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </Link>
         </div>
-      </section>
+      </Section>
     </CadrePage2027>
   );
 }
