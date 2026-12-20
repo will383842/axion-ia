@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  ACTUALITES_MAX_PAR_SEMAINE_DEFAUT,
   budgetPassage,
   comparerParUtilite,
   estUtileDirigeant,
@@ -75,7 +76,7 @@ describe("budgetPassage", () => {
 
 describe("plafondActualitesSemaineEffectif", () => {
   it("défaut 5, bornes 0 à 7, entier", () => {
-    expect(plafondActualitesSemaineEffectif(undefined)).toBe(5);
+    expect(plafondActualitesSemaineEffectif(undefined)).toBe(ACTUALITES_MAX_PAR_SEMAINE_DEFAUT);
     expect(plafondActualitesSemaineEffectif("x")).toBe(5);
     expect(plafondActualitesSemaineEffectif(0)).toBe(0);
     expect(plafondActualitesSemaineEffectif(3.9)).toBe(3);
