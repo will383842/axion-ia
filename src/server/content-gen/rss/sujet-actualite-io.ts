@@ -14,8 +14,10 @@ import {
   decoderEmb,
   encoderEmb,
   extraireEntites,
+  detecterMemeSujet,
   extraireEntitesTitre,
   SEUILS_SUJET_ACTU,
+  type DoublonSujet,
   type RegleSujet,
   type SujetActu,
 } from "./sujet-actualite";
@@ -243,4 +245,50 @@ export async function journaliserEcartes(entrees: ReadonlyArray<EcarteJournal>):
       err instanceof Error ? err.message : String(err),
     );
   }
+}
+
+/**
+ * Seconde garde, juste AVANT la rédaction payante : l'actualité est-elle le même sujet qu'un job
+ * créé AVANT elle ? Réutilise la clé de sujet de son `inputPayload` (aucun nouvel appel Voyage).
+ * `null` si pas de titre source, corpus illisible ou aucun jumeau. Ne lève jamais.
+ */
+export async function chercherDoublonActualite(
+  inputPayload: Record<string, unknown>,
+  job: { readonly id: string; readonly creeLe: Date },
+): Promise<DoublonSujet | null> {
+  try {
+    const titre = chaine(inputPayload["rssTitle"]);
+    if (!titre) return null;
+    const resume = chaine(inputPayload["rssDescription"])?.slice(0, 600) ?? "";
+    const corpus = await chargerCorpusActus(debutFenetreSujets(), {
+      exclureJobId: job.id,
+      avantLe: job.creeLe,
+    });
+    if (!corpus || corpus.length === 0) return null;
+    const cle = (inputPayload["sujetCle"] ?? null) as Record<string, unknown> | null;
+    return detecterMemeSujet(
+      {
+        titreSource: titre,
+        entites: (cle && listeChaines(cle["entites"])) || extraireEntites(titre, resume),
+        entitesTitre:
+          (cle && listeChaines(cle["entitesTitre"])) || extraireEntitesTitre(titre, resume),
+        emb: cle ? decoderEmb(cle["emb"]) : null,
+      },
+      corpus,
+    );
+  } catch {
+    return null;
+  }
+}
+
+/** Phrase lisible du motif d'écart, pour la console et le journal de l'étape. */
+export function motifDoublonActualite(d: DoublonSujet): string {
+  const pct = `${Math.round(d.score * 100)} %`;
+  const regle: Record<DoublonSujet["regle"], string> = {
+    meme_annonce: "même annonce",
+    meme_acteur: "même acteur, même annonce",
+    secours_lexical: "titres très proches (sans analyse sémantique)",
+    saturation_acteur: "déjà assez d'actualités sur ce sujet récemment",
+  };
+  return `Doublon de sujet (avant rédaction) : même sujet que « ${d.avec.titreSource} » (${regle[d.regle]}, ${pct})`;
 }
