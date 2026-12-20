@@ -1,0 +1,6 @@
+# Audit Opus sécurité de la PR #4220 (2FA PR 5, codes de secours, branche `claude/2fa-codes-secours`, tête `f670a97c0` ou suivante)
+
+Tu ne pousses RIEN sur la branche. Lis `git show origin/verdict/audit-2fa-pr4:VERDICT.md`, `git show origin/verdict/2fa-pr5:VERDICT.md`, `git show origin/verdict/corr-2fa-pr5:VERDICT.md`, puis le diff complet contre `origin/main` (la table de la PR 4 #4217 est déjà fusionnée).
+Angles : génération des codes (aléa cryptographique, entropie, format), empreinte HMAC à clé dérivée (HKDF, séparation de domaine, aucune fuite du secret, rotation du secret serveur = codes invalides : est-ce documenté ?), usage unique atomique, limitation des essais et verrouillage, temps constant, journalisation sans le code, régénération qui invalide les anciens, affichage une seule fois, accès réservé à l'admin concerné, rien d'activé tant que les interrupteurs sont éteints, rien d'imposé (Will ne veut PAS de 2FA obligatoire).
+Joue tsc, eslint, tests touchés, et le test d'intégration sur vraie base s'il est jouable.
+Verdict dans `VERDICT.md` sur la branche neuve `verdict/audit-2fa-pr5` : `BON`, `BON AVEC RÉSERVES` ou `À CORRIGER` + tête ; « bloque la fusion » / « avant activation » / « détail ». Dépôt PUBLIC : aucun détail exploitable de faille, aucune valeur de secret.
