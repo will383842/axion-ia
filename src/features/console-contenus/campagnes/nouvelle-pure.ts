@@ -23,6 +23,7 @@ import {
   minuitParisEnUtc,
 } from "../dates-paris";
 import type { CampaignWizardInput } from "@/server/actions/content-gen/campaign-wizard";
+import { RESERVATION_PAR_CONTENU_USD } from "@/server/content-gen/chaine/journee";
 
 // ─── Bornes et défauts ───────────────────────────────────────────────────────
 
@@ -33,8 +34,8 @@ export const RYTHMES = [1, 2, 3] as const;
 export type Rythme = (typeof RYTHMES)[number];
 export const RYTHME_DEFAUT: Rythme = 1;
 export const JOURS_MAX_AVANT_DEBUT = 365;
-/** Réservation maximale par contenu (même valeur que `PLAFOND_COUT_CONTENU_USD` : 3 $). */
-export const COUT_MAX_PAR_CONTENU_USD = 3;
+/** Réservation maximale par contenu : la constante de la chaîne (3 $), jamais recopiée. */
+export const COUT_MAX_PAR_CONTENU_USD = RESERVATION_PAR_CONTENU_USD;
 /** Part des villes quand les deux familles sont cochées. */
 export const PART_VILLES = 0.25;
 
@@ -160,6 +161,10 @@ export interface ChampsBruts {
   readonly nombre?: string | undefined;
   readonly rythme?: string | undefined;
   readonly debut?: string | undefined;
+  /** Rythme affiché au récapitulatif (champ caché de contrôle). */
+  readonly rythmeAffiche?: string | undefined;
+  /** Jeton à usage unique du récapitulatif. */
+  readonly jeton?: string | undefined;
 }
 
 export interface EntreesNouvelle {
@@ -216,6 +221,8 @@ export function champsDepuisPaires(paires: Iterable<readonly [string, unknown]>)
     nombre: un["nombre"],
     rythme: un["rythme"],
     debut: un["debut"],
+    rythmeAffiche: un["rythmeAffiche"],
+    jeton: un["jeton"],
   };
 }
 
@@ -225,7 +232,7 @@ export type LectureEntrees =
 
 /**
  * Valide les 5 champs (chaînes de l'URL ou du formulaire). Une valeur forgée est REFUSÉE, jamais
- * corrigée en silence. Défauts : Guides, 20 articles, 1 par jour, lundi prochain ; le thème n'en a pas.
+ * corrigée en silence. Défauts : 20 articles, 1 par jour, lundi prochain ; le thème n'en a pas.
  */
 export function lireEntrees(brut: ChampsBruts, maintenant: Date): LectureEntrees {
   const erreurs: string[] = [];
@@ -238,7 +245,7 @@ export function lireEntrees(brut: ChampsBruts, maintenant: Date): LectureEntrees
   const regionBrute = (brut.region ?? "").trim();
   const candidat = {
     theme: brut.theme ?? "",
-    familles: famillesBrutes.length === 0 ? ["guides"] : [...new Set(famillesBrutes)],
+    familles: [...new Set(famillesBrutes)],
     region: regionBrute === "" || regionBrute === "toute" ? null : regionBrute,
     nombre: nombreEntier(brut.nombre, NOMBRE_DEFAUT),
     rythme: nombreEntier(brut.rythme, RYTHME_DEFAUT),
@@ -249,7 +256,6 @@ export function lireEntrees(brut: ChampsBruts, maintenant: Date): LectureEntrees
     ...candidat,
     familles: candidat.familles.filter((f) => f !== "actus" && f !== "actualites"),
   };
-  if (erreurs.length > 0 && sansActus.familles.length === 0) sansActus.familles = ["guides"];
   const r = SCHEMA_ENTREES.safeParse(sansActus);
   if (!r.success) {
     for (const i of r.error.issues) erreurs.push(i.message);
@@ -318,9 +324,9 @@ export interface Recapitulatif {
   readonly dejaUtiliseJour: number;
   readonly plafondGenerationJour: number;
   readonly debutJour: string;
-  /** Jour où la dernière production est attendue (début + durée). */
+  /** Jour où la dernière production est attendue (dernier jour de production). */
   readonly finEstimeeJour: string;
-  /** Vrai si le rythme réel est inférieur au rythme demandé, ou si les villes sont parcourues une à une. */
+  /** Vrai si le rythme réel est inférieur au rythme demandé. */
   readonly finAuPlusTot: boolean;
   readonly relectureObligatoire: boolean;
   readonly alertes: ReadonlyArray<string>;
@@ -398,6 +404,7 @@ function construire(
     villeSurroundingMode: "none",
     durationMode: "fixed",
     totalTargetCount: n,
+    estimatedCostUsd: coutAfficheUsd(n),
   } as EntreeCampagne;
   return {
     famille,
@@ -412,13 +419,70 @@ function construire(
   };
 }
 
+/** Plus grand nombre d'articles (Guides + Villes) dont la part de villes tient dans `libres` villes. */
+function nombreMaxAvecGuides(libres: number): number {
+  for (let n = NOMBRE_MAX; n >= 2; n -= 1) {
+    if (Math.max(1, Math.round(n * PART_VILLES)) <= libres) return n;
+  }
+  return 0;
+}
+
+/**
+ * Refus de budget : le rythme réel, ajouté à ce que les autres campagnes engagent déjà, ne doit pas
+ * réserver (3 $ par contenu) plus que le budget du jour. `null` = rien à refuser.
+ */
+export function refusBudget(
+  ctx: Pick<ContexteNouvelle, "budgetJour" | "dejaUtiliseJour">,
+  rythme: number,
+): string | null {
+  const budget = ctx.budgetJour?.valeur;
+  if (budget == null) return null;
+  const reserve = (ctx.dejaUtiliseJour + rythme) * COUT_MAX_PAR_CONTENU_USD;
+  if (reserve <= budget) return null;
+  return `Budget du jour : ${ctx.dejaUtiliseJour + rythme} par jour (autres campagnes comprises) réserve jusqu'à ${USD(reserve)}, au-dessus du budget de ${USD(budget)} (fixé par ${ctx.budgetJour?.brideur ?? "le serveur"}). Baissez le rythme ou gardez la campagne en brouillon.`;
+}
+
+const LONGUEUR_MAX_RETOUR = 60;
+
+/**
+ * Valeurs recopiées dans l'URL de retour (et relues pour préremplir) : bornées à 60 caractères,
+ * 2 familles au plus, chaque champ revalidé par liste blanche. Ce qui n'y est pas est laissé vide.
+ */
+export function assainirChamps(c: ChampsBruts): ChampsBruts {
+  const court = (v: string | undefined): string | undefined =>
+    v === undefined ? undefined : v.slice(0, LONGUEUR_MAX_RETOUR);
+  const theme = court(c.theme);
+  const region = court(c.region);
+  const nombre = court(c.nombre);
+  const rythme = court(c.rythme);
+  const debut = court(c.debut);
+  const familles = [...new Set(c.famille ?? [])]
+    .filter((f) => f === "guides" || f === "villes")
+    .slice(0, 2);
+  return {
+    theme: theme !== undefined && THEME_PAR_ID.has(theme) ? theme : undefined,
+    famille: familles,
+    region:
+      region !== undefined && (region === "toute" || REGIONS.some((r) => r.slug === region))
+        ? region
+        : undefined,
+    nombre: nombre !== undefined && /^\d{1,3}$/.test(nombre) ? nombre : undefined,
+    rythme: rythme !== undefined && /^[123]$/.test(rythme) ? rythme : undefined,
+    debut: debut !== undefined && /^\d{4}-\d{2}-\d{2}$/.test(debut) ? debut : undefined,
+  };
+}
+
 const USD = (v: number): string => `${Number.isInteger(v) ? v : v.toFixed(2).replace(".", ",")} $`;
 
 /**
  * Plan complet : 1 ou 2 entrées pour `createCampaignFromWizard` et le récapitulatif.
  * Refus renvoyés (jamais levés) avec une phrase pour l'écran.
  */
-export function planifierNouvelle(entrees: EntreesNouvelle, ctx: ContexteNouvelle): Plan {
+export function planifierNouvelle(
+  entrees: EntreesNouvelle,
+  ctx: ContexteNouvelle,
+  options: { readonly lancer?: boolean } = {},
+): Plan {
   const theme = THEME_PAR_ID.get(entrees.theme);
   if (!theme) return { ok: false, message: "Choisissez un thème." };
   const guides = entrees.familles.includes("guides");
@@ -433,37 +497,38 @@ export function planifierNouvelle(entrees: EntreesNouvelle, ctx: ContexteNouvell
   if (guides && villesCochees && n < 2) {
     return { ok: false, message: "Pour deux familles, il faut au moins 2 articles." };
   }
-  if (!guides && villesCochees && n > disponibles.length) {
+  // « Un article par ville, jamais deux fois » : seules les villes sans article comptent.
+  const libres = disponibles.filter((v) => v.articles === 0).length;
+  const regionTxt = entrees.region === null ? "" : " dans cette région";
+  if (villesCochees && libres === 0) {
     return {
       ok: false,
-      message: `Seulement ${disponibles.length} ville${disponibles.length > 1 ? "s" : ""} disponible${disponibles.length > 1 ? "s" : ""} : un article par ville, jamais deux fois la même. Baissez le nombre ou cochez aussi Guides.`,
+      message: `Toutes les villes${regionTxt} ont déjà un article : un article par ville, jamais deux fois. Choisissez une autre région ou décochez Villes.`,
+    };
+  }
+  if (!guides && villesCochees && n > libres) {
+    return {
+      ok: false,
+      message: `Seulement ${libres} ville${libres > 1 ? "s" : ""} sans article${regionTxt} : un article par ville, jamais deux fois. Le maximum possible est ${libres} article${libres > 1 ? "s" : ""} ; baissez le nombre ou cochez aussi Guides.`,
+    };
+  }
+  if (guides && villesCochees && Math.max(1, Math.round(n * PART_VILLES)) > libres) {
+    const max = nombreMaxAvecGuides(libres);
+    return {
+      ok: false,
+      message: `Seulement ${libres} ville${libres > 1 ? "s" : ""} sans article${regionTxt} : un article par ville, jamais deux fois. Le maximum possible avec Guides et Villes est ${max} article${max > 1 ? "s" : ""} ; baissez le nombre.`,
     };
   }
 
-  const nVille = !villesCochees
-    ? 0
-    : guides
-      ? Math.min(Math.max(1, Math.round(n * PART_VILLES)), disponibles.length)
-      : n;
+  const nVille = !villesCochees ? 0 : guides ? Math.max(1, Math.round(n * PART_VILLES)) : n;
   const nGuide = n - nVille;
-  if (guides && villesCochees && Math.max(1, Math.round(n * PART_VILLES)) > disponibles.length) {
-    alertes.push(
-      `Seulement ${disponibles.length} ville${disponibles.length > 1 ? "s" : ""} disponible${disponibles.length > 1 ? "s" : ""} : le surplus passe en Guides.`,
-    );
-  }
 
   // Rythme réel : jamais au-dessus de ce qui reste du plafond commun, au moins 1.
   const reste = ctx.plafondGenerationJour - ctx.dejaUtiliseJour;
   const rythmeReel = Math.max(1, Math.min(entrees.rythme, reste));
 
+  // Sans article d'abord (tri de `choisirVilles`) : les `nVille` premières sont toutes sans article.
   const villesRetenues = disponibles.slice(0, nVille);
-  const sansArticle = villesRetenues.filter((v) => v.articles === 0).length;
-  if (villesCochees && sansArticle < villesRetenues.length) {
-    alertes.push(
-      `${villesRetenues.length - sansArticle} ville${villesRetenues.length - sansArticle > 1 ? "s" : ""} retenue${villesRetenues.length - sansArticle > 1 ? "s ont" : " a"} déjà un article : les villes sans article ne suffisent pas.`,
-    );
-  }
-
   const campagnes: CampagnePlanifiee[] = [];
   let dureeTotale: number;
   if (guides && villesCochees) {
@@ -498,22 +563,19 @@ export function planifierNouvelle(entrees: EntreesNouvelle, ctx: ContexteNouvell
   }
 
   const coutMaxUsd = n * COUT_MAX_PAR_CONTENU_USD;
-  if (
-    ctx.budgetJour?.valeur != null &&
-    rythmeReel * COUT_MAX_PAR_CONTENU_USD > ctx.budgetJour.valeur
-  ) {
+  if (options.lancer) {
+    const refus = refusBudget(ctx, rythmeReel);
+    if (refus !== null) return { ok: false, message: refus };
+  }
+  const reserveJour = (ctx.dejaUtiliseJour + rythmeReel) * COUT_MAX_PAR_CONTENU_USD;
+  if (ctx.budgetJour?.valeur != null && reserveJour > ctx.budgetJour.valeur) {
     alertes.push(
-      `Budget du jour : ${rythmeReel} par jour réserve jusqu'à ${USD(rythmeReel * COUT_MAX_PAR_CONTENU_USD)}, au-dessus du budget de ${USD(ctx.budgetJour.valeur)} (fixé par ${ctx.budgetJour.brideur}). Les articles en trop sont reportés.`,
+      `Budget du jour : ${ctx.dejaUtiliseJour + rythmeReel} par jour (autres campagnes comprises) réserve jusqu'à ${USD(reserveJour)}, au-dessus du budget de ${USD(ctx.budgetJour.valeur)} (fixé par ${ctx.budgetJour.brideur}). Les articles en trop sont reportés.`,
     );
   }
   if (rythmeReel < entrees.rythme) {
     alertes.push(
       `Rythme réduit à ${rythmeReel} par jour : le plafond commun est de ${ctx.plafondGenerationJour} par jour et ${ctx.dejaUtiliseJour} sont déjà utilisés par les autres campagnes.`,
-    );
-  }
-  if (villesCochees) {
-    alertes.push(
-      "Les villes sont écrites l'une après l'autre : le rythme réel peut être plus lent.",
     );
   }
 
@@ -536,8 +598,8 @@ export function planifierNouvelle(entrees: EntreesNouvelle, ctx: ContexteNouvell
       dejaUtiliseJour: ctx.dejaUtiliseJour,
       plafondGenerationJour: ctx.plafondGenerationJour,
       debutJour: entrees.debut,
-      finEstimeeJour: ajouteJours(entrees.debut, dureeTotale),
-      finAuPlusTot: rythmeReel < entrees.rythme || villesCochees,
+      finEstimeeJour: ajouteJours(entrees.debut, dureeTotale - 1),
+      finAuPlusTot: rythmeReel < entrees.rythme,
       relectureObligatoire: ctx.relectureObligatoire,
       alertes,
     },

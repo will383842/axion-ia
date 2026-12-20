@@ -7,6 +7,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
+import { prisma } from "@/lib/prisma";
+import { redis } from "@/lib/redis";
 import { prefixeAdminAttendu } from "@/lib/prefixe-admin";
 import { peutEcrire } from "@/server/auth/habilitations";
 import {
@@ -20,9 +22,11 @@ import { rafraichirCompteurs } from "../contrat-serveur";
 import { lienCampagneAxion, lienConsole } from "../liens";
 import { lireContexteNouvelle } from "./lire-nouvelle";
 import {
+  assainirChamps,
   champsDepuisPaires,
   lireEntrees,
   planifierNouvelle,
+  refusBudget,
   type ChampsBruts,
 } from "./nouvelle-pure";
 
@@ -71,25 +75,57 @@ export async function reprendre(formData: FormData): Promise<void> {
 
 type ModeNouvelle = "lancer" | "brouillon" | "affiner";
 
-function paramsRetour(c: ChampsBruts): Record<string, string | undefined> {
-  return {
-    nouvelle: "1",
-    theme: c.theme,
-    famille: undefined,
-    region: c.region,
-    nombre: c.nombre,
-    rythme: c.rythme,
-    debut: c.debut,
-  };
+const DUREE_JETON_S = 600;
+const FENETRE_DOUBLON_MS = 10 * 60_000;
+
+/**
+ * Consomme le jeton du récapitulatif (Redis SET NX, 10 min) : un second envoi du même récapitulatif
+ * (double clic, rechargement, « Affiner » répété) est refusé. Redis en panne : on laisse passer,
+ * le contrôle de doublon en base reste là.
+ */
+async function consommerJeton(jeton: string | undefined): Promise<"ok" | "absent" | "deja"> {
+  if (jeton === undefined || !/^[A-Za-z0-9-]{16,64}$/.test(jeton)) return "absent";
+  try {
+    const r = await redis.set(`f159:jeton:${jeton}`, "1", "EX", DUREE_JETON_S, "NX");
+    return r === "OK" ? "ok" : "deja";
+  } catch {
+    return "ok";
+  }
 }
 
-/** Retour sur le formulaire, rempli comme avant, avec le message d'erreur. */
-function versFormulaire(prefixe: string, c: ChampsBruts, erreur: string): never {
-  const q = new URLSearchParams();
-  for (const [k, v] of Object.entries(paramsRetour(c))) if (v) q.set(k, v);
-  for (const f of c.famille ?? []) q.append("famille", f);
+function versFormulaire(prefixe: string, c: ChampsBruts, erreur: string, recap = false): never {
+  // Valeurs recopiées dans l'URL : bornées et revalidées par liste blanche (jamais le brut).
+  const sur = assainirChamps(c);
+  const q = new URLSearchParams({ nouvelle: "1" });
+  if (recap) q.set("recap", "1");
+  for (const k of ["theme", "region", "nombre", "rythme", "debut"] as const) {
+    const v = sur[k];
+    if (v) q.set(k, v);
+  }
+  for (const f of sur.famille ?? []) q.append("famille", f);
   q.set("erreur", erreur.slice(0, 300));
   redirect(`${lienConsole(prefixe, "campagnes")}?${q.toString()}#nouvelle`);
+}
+
+/** Vrai si une campagne de même nom et même début, brouillon/programmée/en cours, date de moins de 10 min. */
+async function campagneDejaCreee(
+  inputs: ReadonlyArray<{ name: string; startDate?: string | undefined }>,
+  maintenant: Date,
+): Promise<boolean> {
+  const depuis = new Date(maintenant.getTime() - FENETRE_DOUBLON_MS);
+  for (const i of inputs) {
+    const trouvee = await prisma.coverageCampaign.findFirst({
+      where: {
+        name: i.name,
+        ...(i.startDate ? { startDate: new Date(i.startDate) } : {}),
+        status: { in: ["draft", "scheduled", "running"] },
+        createdAt: { gte: depuis },
+      },
+      select: { id: true },
+    });
+    if (trouvee) return true;
+  }
+  return false;
 }
 
 async function creerNouvelle(formData: FormData, mode: ModeNouvelle): Promise<void> {
@@ -110,10 +146,30 @@ async function creerNouvelle(formData: FormData, mode: ModeNouvelle): Promise<vo
   let erreur: string | undefined;
   let message: string | undefined;
   let ouvrir: string | undefined;
+  let revoirRecap = false;
   try {
-    const plan = planifierNouvelle(entrees, await lireContexteNouvelle(maintenant));
+    const plan = planifierNouvelle(entrees, await lireContexteNouvelle(maintenant), {
+      lancer: mode === "lancer",
+    });
     if (!plan.ok) {
       erreur = plan.message;
+    } else if (
+      champs.rythmeAffiche !== undefined &&
+      champs.rythmeAffiche !== String(plan.recap.rythmeReel)
+    ) {
+      erreur = "Les chiffres ont changé, vérifiez le récapitulatif.";
+      revoirRecap = true;
+    } else if ((await consommerJeton(champs.jeton)) !== "ok") {
+      erreur =
+        "Ce récapitulatif a déjà été envoyé (ou a expiré) : rien n'a été recréé. Vérifiez la liste des campagnes, ou recommencez depuis le formulaire.";
+    } else if (
+      await campagneDejaCreee(
+        plan.campagnes.map((c) => c.input),
+        maintenant,
+      )
+    ) {
+      erreur =
+        "Une campagne du même nom et de la même date de début vient d'être créée : rien n'a été recréé. Vérifiez la liste des campagnes.";
     } else {
       const ids: string[] = [];
       for (const c of plan.campagnes) {
@@ -131,13 +187,41 @@ async function creerNouvelle(formData: FormData, mode: ModeNouvelle): Promise<vo
       }
       if (erreur === undefined) {
         if (mode === "lancer") {
-          let lancees = 0;
-          for (const id of ids) {
+          const lancees: string[] = [];
+          for (const [i, id] of ids.entries()) {
             try {
+              // Juste avant chaque lancement : le budget est relu (une autre campagne a pu partir).
+              const refus = refusBudget(
+                await lireContexteNouvelle(new Date()),
+                plan.campagnes[i]!.rythme,
+              );
+              if (refus !== null) throw new Error(refus);
               await launchCampaign(id, "draft");
-              lancees += 1;
+              lancees.push(id);
             } catch (e) {
-              erreur = `${lancees} campagne${lancees > 1 ? "s" : ""} sur ${ids.length} lancée${lancees > 1 ? "s" : ""} : ${traduireErreurAction(e)} Le reste est en brouillon, dans Campagnes.`;
+              const raison =
+                e instanceof Error && e.message.startsWith("Budget du jour")
+                  ? e.message
+                  : traduireErreurAction(e);
+              // Lancement partiel : ce qui est parti est remis en pause, et on le dit.
+              const pausees: string[] = [];
+              for (const dejaLance of lancees) {
+                try {
+                  const p = await pauseCampaign(dejaLance);
+                  if (p.ok) pausees.push(dejaLance);
+                } catch {
+                  /* signalé plus bas */
+                }
+              }
+              const reste = lancees.length - pausees.length;
+              erreur =
+                lancees.length === 0
+                  ? `Aucune campagne lancée : ${raison} Les brouillons sont dans Campagnes.`
+                  : `Une seule des deux campagnes avait démarré : ${raison} ${
+                      reste === 0
+                        ? "Elle a été remise en pause"
+                        : "Elle n'a PAS pu être remise en pause : mettez-la en pause à la main"
+                    }, l'autre reste en brouillon, dans Campagnes.`;
               break;
             }
           }
@@ -156,7 +240,7 @@ async function creerNouvelle(formData: FormData, mode: ModeNouvelle): Promise<vo
   }
   revalidatePath(lienConsole(prefixe, "campagnes"));
   rafraichirCompteurs();
-  if (erreur) versFormulaire(prefixe, champs, erreur);
+  if (erreur) versFormulaire(prefixe, champs, erreur, revoirRecap);
   redirect(ouvrir ?? lienConsole(prefixe, "campagnes", { fait: message }));
 }
 

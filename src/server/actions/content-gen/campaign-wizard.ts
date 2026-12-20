@@ -102,6 +102,8 @@ const WizardInputSchema = z
     dailyArticles: z.number().int().min(1).max(1000),
     // Cible totale de la campagne. Absente : `dailyArticles × 30` (comportement historique).
     totalTargetCount: z.number().int().min(1).max(10_000).optional(),
+    // Coût estimé affiché au récapitulatif (facultatif ; enregistré tel quel sur la campagne).
+    estimatedCostUsd: z.number().min(0).max(100_000).optional(),
     targetPerCity: z.number().int().min(1).max(200),
     villeScopeMode: z.enum(["global_queue", "custom_subset"]),
     customVilleSlugs: z.array(z.string().min(1).max(120)).max(2200),
@@ -236,6 +238,9 @@ export async function createCampaignFromWizard(rawInput: unknown): Promise<Campa
         typeDistribution: typeDistribution as never,
         audienceMix: audienceMix as never,
         dailyArticles: input.dailyArticles,
+        ...(input.estimatedCostUsd !== undefined
+          ? { estimatedCostUsd: input.estimatedCostUsd }
+          : {}),
         villeScopeMode: input.villeScopeMode,
         customVilleSlugs: input.customVilleSlugs,
         mixMode: input.mixMode,

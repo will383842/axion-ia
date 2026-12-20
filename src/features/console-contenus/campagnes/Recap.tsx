@@ -8,6 +8,7 @@ import {
   lancerNouvelleCampagne,
 } from "./actions";
 import type { EntreesNouvelle, Plan } from "./nouvelle-pure";
+import { randomUUID } from "node:crypto";
 import { lienConsole } from "../liens";
 
 const FR_JOUR = new Intl.DateTimeFormat("fr-FR", {
@@ -20,7 +21,15 @@ const FR_JOUR = new Intl.DateTimeFormat("fr-FR", {
 const jourFr = (jour: string): string => FR_JOUR.format(new Date(`${jour}T12:00:00.000Z`));
 const usd = (v: number): string => `${Number.isInteger(v) ? v : v.toFixed(2).replace(".", ",")} $`;
 
-function Caches({ e }: { e: EntreesNouvelle }) {
+function Caches({
+  e,
+  rythmeAffiche,
+  jeton,
+}: {
+  e: EntreesNouvelle;
+  rythmeAffiche: number;
+  jeton: string;
+}) {
   return (
     <>
       <input type="hidden" name="theme" value={e.theme} />
@@ -31,6 +40,8 @@ function Caches({ e }: { e: EntreesNouvelle }) {
       <input type="hidden" name="nombre" value={e.nombre} />
       <input type="hidden" name="rythme" value={e.rythme} />
       <input type="hidden" name="debut" value={e.debut} />
+      <input type="hidden" name="rythmeAffiche" value={rythmeAffiche} />
+      <input type="hidden" name="jeton" value={jeton} />
     </>
   );
 }
@@ -57,6 +68,7 @@ export function Recap({
     );
   }
   const r = plan.recap;
+  const jeton = randomUUID();
   const q = new URLSearchParams({ nouvelle: "1", theme: entrees.theme });
   for (const f of entrees.familles) q.append("famille", f);
   if (entrees.region) q.set("region", entrees.region);
@@ -95,7 +107,14 @@ export function Recap({
         campagnes). Début : {jourFr(r.debutJour)}. Fin estimée{" "}
         {r.finAuPlusTot ? "au plus tôt " : ""}: {jourFr(r.finEstimeeJour)}.
       </p>
-      {r.relectureObligatoire ? <p>Rien n&apos;est publié sans votre approbation.</p> : null}
+      {r.relectureObligatoire ? (
+        <p>Rien n&apos;est publié sans votre approbation.</p>
+      ) : (
+        <p role="alert" className="cc-nv-alerte">
+          <strong>Attention.</strong> Publication automatique possible : la relecture n&apos;est pas
+          obligatoire, des articles peuvent être publiés sans votre approbation.
+        </p>
+      )}
       {r.alertes.map((a) => (
         <p key={a} role="note" className="cc-nv-alerte">
           <strong>À savoir.</strong> {a}
@@ -104,13 +123,13 @@ export function Recap({
       {ecriture ? (
         <div className="cc-camp-actions">
           <form action={lancerNouvelleCampagne}>
-            <Caches e={entrees} />
+            <Caches e={entrees} rythmeAffiche={r.rythmeReel} jeton={jeton} />
             <SubmitButton className="cc-btn cc-btn-p" pendingLabel="Lancement…">
               Lancer la campagne
             </SubmitButton>
           </form>
           <form action={brouillonNouvelleCampagne}>
-            <Caches e={entrees} />
+            <Caches e={entrees} rythmeAffiche={r.rythmeReel} jeton={jeton} />
             <SubmitButton className="cc-btn cc-btn-s" pendingLabel="Création…">
               Garder en brouillon
             </SubmitButton>
@@ -124,7 +143,7 @@ export function Recap({
       )}
       {ecriture ? (
         <form action={affinerNouvelleCampagne} className="cc-nv-affiner">
-          <Caches e={entrees} />
+          <Caches e={entrees} rythmeAffiche={r.rythmeReel} jeton={jeton} />
           <SubmitButton className="cc-nv-lien" pendingLabel="Création…">
             Affiner dans l&apos;assistant complet →
           </SubmitButton>

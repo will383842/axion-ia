@@ -11,6 +11,7 @@ import {
   regionsAvecVilles,
 } from "@/features/console-contenus/campagnes/lire-nouvelle";
 import {
+  assainirChamps,
   champsDepuisPaires,
   debutParDefaut,
   lireEntrees,
@@ -42,13 +43,15 @@ async function preparerNouvelle(requete: Requete, maintenant: Date) {
     ),
   );
   const envoye = requete["recap"] !== undefined;
+  // Préremplissage : valeurs de l'URL revalidées par liste blanche (jamais recopiées brutes).
+  const sures = assainirChamps(champs);
   const valeurs: ValeursFormulaire = {
-    theme: champs.theme ?? "",
-    familles: champs.famille ?? [],
-    region: champs.region ?? "",
-    nombre: champs.nombre ?? "",
-    rythme: champs.rythme ?? "",
-    debut: champs.debut || debutParDefaut(maintenant),
+    theme: sures.theme ?? "",
+    familles: sures.famille ?? [],
+    region: sures.region ?? "",
+    nombre: sures.nombre ?? "",
+    rythme: sures.rythme ?? "",
+    debut: sures.debut || debutParDefaut(maintenant),
   };
   if (!envoye) return { valeurs, erreurs: [] as string[], entrees: null, plan: null };
   const lecture = lireEntrees(champs, maintenant);

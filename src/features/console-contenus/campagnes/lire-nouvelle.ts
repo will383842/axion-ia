@@ -79,7 +79,8 @@ export async function lireContexteNouvelle(maintenant: Date): Promise<ContexteNo
     publieBase: null,
     budgetBase,
     politiques,
-    env: { ...process.env },
+    // Seule variable lue par `appliqueBudget` : jamais tout `process.env`.
+    env: { CONTENT_GEN_PLAFOND_JOUR_USD: process.env["CONTENT_GEN_PLAFOND_JOUR_USD"] },
   };
   return {
     maintenant,

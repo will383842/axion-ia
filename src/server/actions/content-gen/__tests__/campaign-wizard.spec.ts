@@ -74,6 +74,14 @@ describe("createCampaignFromWizard — lot C", () => {
     expect(donnees().startedAt).toBeUndefined();
   });
 
+  it("estimatedCostUsd fourni : écrit sur la campagne ; absent : rien n'est écrit", async () => {
+    await createCampaignFromWizard({ ...BASE, estimatedCostUsd: 30 });
+    expect(donnees().estimatedCostUsd).toBe(30);
+    campaignCreateMock.mockClear();
+    await createCampaignFromWizard({ ...BASE });
+    expect(donnees()).not.toHaveProperty("estimatedCostUsd");
+  });
+
   it("lancement sans date : running avec startedAt (non-régression)", async () => {
     const r = await createCampaignFromWizard({ ...BASE });
     expect(r).toEqual({ ok: true, campaignId: "campaign-new", status: "running" });

@@ -1,12 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { CAMPAIGN_EXCLUDED_CONTENT_TYPES } from "@/server/content-gen/generators/registered-types";
 import { buildWeightedSequence } from "@/server/content-gen/scheduler/type-sequence";
+import { RESERVATION_PAR_CONTENU_USD } from "@/server/content-gen/chaine/journee";
 import { WIZARD_CONTENT_TYPES } from "@/server/actions/content-gen/campaign-wizard-constants";
 import {
   THEMES,
   POIDS_GUIDES,
   POIDS_VILLES,
+  assainirChamps,
   choisirVilles,
+  COUT_MAX_PAR_CONTENU_USD,
+  refusBudget,
   debutParDefaut,
   lireEntrees,
   planifierNouvelle,
@@ -97,10 +101,10 @@ describe("thèmes", () => {
 });
 
 describe("lireEntrees", () => {
-  it("défauts : Guides, 20, 1 par jour, lundi prochain ; thème vide refusé", () => {
+  it("défauts : 20, 1 par jour, lundi prochain ; thème vide refusé", () => {
     const r = lireEntrees({}, MAINTENANT);
     expect(r.ok).toBe(false);
-    const ok = lireEntrees({ theme: "secteur:juridique" }, MAINTENANT);
+    const ok = lireEntrees({ theme: "secteur:juridique", famille: ["guides"] }, MAINTENANT);
     expect(ok).toMatchObject({
       ok: true,
       entrees: { familles: ["guides"], nombre: 20, rythme: 1, debut: "2026-12-21", region: null },
@@ -111,7 +115,7 @@ describe("lireEntrees", () => {
     expect(debutParDefaut(new Date("2026-12-21T09:00:00Z"))).toBe("2026-12-28");
   });
   it("bornes du nombre : 1 à 60", () => {
-    const base = { theme: "activite:audits" };
+    const base = { theme: "activite:audits", famille: ["guides"] };
     expect(lireEntrees({ ...base, nombre: "1" }, MAINTENANT).ok).toBe(true);
     expect(lireEntrees({ ...base, nombre: "60" }, MAINTENANT).ok).toBe(true);
     for (const n of ["0", "61", "-3", "abc", "1.5"]) {
@@ -119,14 +123,14 @@ describe("lireEntrees", () => {
     }
   });
   it("rythme de 1 à 3 seulement", () => {
-    const base = { theme: "activite:audits" };
+    const base = { theme: "activite:audits", famille: ["guides"] };
     for (const r of ["1", "2", "3"])
       expect(lireEntrees({ ...base, rythme: r }, MAINTENANT).ok).toBe(true);
     for (const r of ["0", "4", "x"])
       expect(lireEntrees({ ...base, rythme: r }, MAINTENANT).ok).toBe(false);
   });
   it("début : d'aujourd'hui à +365 jours, date réelle", () => {
-    const base = { theme: "activite:audits" };
+    const base = { theme: "activite:audits", famille: ["guides"] };
     expect(lireEntrees({ ...base, debut: "2026-12-20" }, MAINTENANT).ok).toBe(true);
     expect(lireEntrees({ ...base, debut: "2027-12-20" }, MAINTENANT).ok).toBe(true);
     expect(lireEntrees({ ...base, debut: "2026-12-19" }, MAINTENANT).ok).toBe(false);
@@ -144,10 +148,16 @@ describe("lireEntrees", () => {
     expect(m.ok).toBe(false);
   });
   it("région inconnue refusée ; « toute » = null", () => {
-    expect(lireEntrees({ theme: "activite:audits", region: "atlantide" }, MAINTENANT).ok).toBe(
-      false,
+    expect(
+      lireEntrees(
+        { theme: "activite:audits", famille: ["guides"], region: "atlantide" },
+        MAINTENANT,
+      ).ok,
+    ).toBe(false);
+    const r = lireEntrees(
+      { theme: "activite:audits", famille: ["guides"], region: "toute" },
+      MAINTENANT,
     );
-    const r = lireEntrees({ theme: "activite:audits", region: "toute" }, MAINTENANT);
     expect(r).toMatchObject({ ok: true, entrees: { region: null } });
   });
 });
@@ -220,9 +230,9 @@ describe("planifierNouvelle — Guides seul", () => {
       nombre: 6,
     });
   });
-  it("durée et fin estimée : 20 jours après le début, mention relecture", () => {
+  it("durée et fin estimée : dernier jour = début + 19 jours, mention relecture", () => {
     if (!p.ok) throw new Error();
-    expect(p.recap.finEstimeeJour).toBe("2027-01-17");
+    expect(p.recap.finEstimeeJour).toBe("2027-01-16");
     expect(p.recap.relectureObligatoire).toBe(true);
     expect(p.recap.finAuPlusTot).toBe(false);
   });
@@ -240,7 +250,8 @@ describe("planifierNouvelle — Villes", () => {
     expect(c.input.customVilleSlugs).toEqual(["rennes", "brest", "quimper", "lorient", "vannes"]);
     expect(c.input.customVilleSlugs.length).toBe(c.nombre);
     expect(c.input.contentTypeWeights).toEqual(POIDS_VILLES);
-    expect(p.recap.finAuPlusTot).toBe(true);
+    expect(p.recap.finAuPlusTot).toBe(false);
+    expect(p.recap.alertes.join(" ")).not.toContain("l'une après l'autre");
   });
   it("Villes seul au-delà des villes disponibles : refus clair", () => {
     const p = planifierNouvelle(
@@ -248,7 +259,8 @@ describe("planifierNouvelle — Villes", () => {
       ctx(),
     );
     expect(p).toMatchObject({ ok: false });
-    if (!p.ok) expect(p.message).toContain("6 villes");
+    if (!p.ok) expect(p.message).toContain("Seulement 5 villes sans article");
+    if (!p.ok) expect(p.message).toContain("maximum possible est 5");
   });
   it("région sans ville : refus", () => {
     const p = planifierNouvelle(entrees({ familles: ["villes"], region: "corse" }), ctx());
@@ -272,7 +284,7 @@ describe("planifierNouvelle — Guides et Villes : deux campagnes", () => {
     expect(g!.input.villeScopeMode).toBe("global_queue");
     expect(v!.debutJour).toBe("2027-01-12");
     expect(v!.input.startDate).toBe("2027-01-11T23:00:00.000Z");
-    expect(p.recap.finEstimeeJour).toBe("2027-01-17");
+    expect(p.recap.finEstimeeJour).toBe("2027-01-16");
     expect(p.recap.resume).toBe("20 articles · 15 guides + 5 villes (2 campagnes)");
     expect(p.recap.coutEstimeUsd).toBe(30);
   });
@@ -285,7 +297,7 @@ describe("planifierNouvelle — Guides et Villes : deux campagnes", () => {
     const [g, v] = p.campagnes;
     expect([g!.rythme, v!.rythme]).toEqual([1, 1]);
     expect(v!.debutJour).toBe(g!.debutJour);
-    expect(p.recap.finEstimeeJour).toBe("2027-01-12"); // max(15, 5) jours
+    expect(p.recap.finEstimeeJour).toBe("2027-01-11"); // max(15, 5) jours, dernier jour inclus
   });
   it("rythme 3 : Guides 2 et Villes 1", () => {
     const p = planifierNouvelle(entrees({ familles: ["guides", "villes"], rythme: 3 }), ctx());
@@ -293,15 +305,33 @@ describe("planifierNouvelle — Guides et Villes : deux campagnes", () => {
     expect(p.campagnes.map((c) => c.rythme)).toEqual([2, 1]);
     expect(p.campagnes[0]!.dureeJours).toBe(8);
   });
-  it("la part des villes ne dépasse jamais les villes disponibles : le surplus passe en Guides", () => {
-    const peu = VILLES.filter((v) => v.region === "ile-de-france"); // 1 ville
+  it("villes déjà couvertes en trop : refus avec le maximum possible, pas une simple alerte", () => {
+    const peu = VILLES.filter((v) => v.region === "ile-de-france"); // 1 ville sans article
     const p = planifierNouvelle(
       entrees({ familles: ["guides", "villes"], nombre: 20 }),
       ctx({ villes: peu }),
     );
-    if (!p.ok) throw new Error();
-    expect(p.campagnes.map((c) => c.nombre)).toEqual([19, 1]);
-    expect(p.recap.alertes.join(" ")).toContain("surplus passe en Guides");
+    expect(p.ok).toBe(false);
+    if (!p.ok) expect(p.message).toContain("maximum possible avec Guides et Villes est 5 articles");
+    const ok = planifierNouvelle(
+      entrees({ familles: ["guides", "villes"], nombre: 5 }),
+      ctx({ villes: peu }),
+    );
+    expect(ok.ok).toBe(true);
+  });
+  it("Villes seul : toutes déjà couvertes, ou trop peu de libres : refus", () => {
+    const couvertes = VILLES.map((v) => ({ ...v, articles: 1 }));
+    const p = planifierNouvelle(
+      entrees({ familles: ["villes"], nombre: 3 }),
+      ctx({ villes: couvertes }),
+    );
+    expect(p.ok).toBe(false);
+    if (!p.ok) expect(p.message).toContain("ont déjà un article");
+    const bretagne = planifierNouvelle(
+      entrees({ familles: ["villes"], region: "bretagne", nombre: 6 }),
+      ctx(),
+    );
+    expect(bretagne.ok).toBe(false); // saint-malo a déjà 2 articles : 5 villes libres seulement
   });
   it("1 article pour deux familles : refus", () => {
     expect(
@@ -309,8 +339,8 @@ describe("planifierNouvelle — Guides et Villes : deux campagnes", () => {
     ).toMatchObject({ ok: false });
   });
   it("jamais deux fois la même ville", () => {
-    const p = planifierNouvelle(entrees({ familles: ["guides", "villes"], nombre: 60 }), ctx());
-    if (!p.ok) throw new Error();
+    const p = planifierNouvelle(entrees({ familles: ["guides", "villes"], nombre: 28 }), ctx());
+    if (!p.ok) throw new Error(p.message);
     const slugs = p.campagnes[1]!.input.customVilleSlugs;
     expect(new Set(slugs).size).toBe(slugs.length);
   });
@@ -342,5 +372,71 @@ describe("planifierNouvelle — plafonds, budget, relecture", () => {
     const p = planifierNouvelle(entrees(), ctx({ relectureObligatoire: false }));
     if (!p.ok) throw new Error();
     expect(p.recap.relectureObligatoire).toBe(false);
+  });
+});
+
+describe("lireEntrees — aucune famille", () => {
+  it("liste vide : refusée par le schéma, jamais remplacée par « guides »", () => {
+    const r = lireEntrees({ theme: "activite:audits", famille: [] }, MAINTENANT);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.erreurs.join(" ")).toContain("Cochez au moins une famille");
+    expect(lireEntrees({ theme: "activite:audits" }, MAINTENANT).ok).toBe(false);
+  });
+});
+
+describe("planifierNouvelle — budget en mode lancer", () => {
+  const budget = (valeur: number) => ({ valeur, brideur: "votre réglage de la console" });
+  it("refuse de lancer si (déjà engagé + rythme) × 3 $ dépasse le budget du jour", () => {
+    const c = ctx({ budgetJour: budget(6), plafondGenerationJour: 5 });
+    const p = planifierNouvelle(entrees({ rythme: 3 }), c, { lancer: true });
+    expect(p.ok).toBe(false);
+    if (!p.ok) expect(p.message).toContain("Budget du jour");
+    expect(planifierNouvelle(entrees({ rythme: 3 }), c).ok).toBe(true); // brouillon : alerte seulement
+  });
+  it("compte ce que les autres campagnes engagent déjà", () => {
+    const c = ctx({ budgetJour: budget(6), dejaUtiliseJour: 2, plafondGenerationJour: 5 });
+    expect(planifierNouvelle(entrees({ rythme: 1 }), c, { lancer: true }).ok).toBe(false);
+    expect(refusBudget(c, 1)).toContain("Budget du jour");
+    expect(refusBudget({ ...c, dejaUtiliseJour: 1 }, 1)).toBeNull();
+  });
+  it("alerte (brouillon) : (déjà utilisé + rythme) × 3 $ contre le budget", () => {
+    const p = planifierNouvelle(
+      entrees({ rythme: 1 }),
+      ctx({ budgetJour: budget(6), dejaUtiliseJour: 2, plafondGenerationJour: 5 }),
+    );
+    if (!p.ok) throw new Error();
+    expect(p.recap.alertes.join(" ")).toContain("Budget du jour");
+  });
+  it("le plafond par contenu est la constante de la chaîne", () => {
+    expect(COUT_MAX_PAR_CONTENU_USD).toBe(RESERVATION_PAR_CONTENU_USD);
+  });
+});
+
+describe("estimatedCostUsd et URL de retour", () => {
+  it("chaque entrée envoyée porte estimatedCostUsd = N × 1,5 $", () => {
+    const p = planifierNouvelle(entrees({ familles: ["guides", "villes"], nombre: 8 }), ctx());
+    if (!p.ok) throw new Error(p.message);
+    for (const c of p.campagnes) {
+      expect((c.input as { estimatedCostUsd?: number }).estimatedCostUsd).toBe(c.coutEstimeUsd);
+    }
+  });
+  it("assainirChamps : bornes, liste blanche et 2 familles au plus", () => {
+    const s = assainirChamps({
+      theme: "x".repeat(500),
+      famille: ["guides", "villes", "guides", "pirate", "a", "b"],
+      region: "<script>",
+      nombre: "9".repeat(200),
+      rythme: "7",
+      debut: "pas une date",
+    });
+    expect(s.theme).toBeUndefined();
+    expect(s.famille).toEqual(["guides", "villes"]);
+    expect(s.region).toBeUndefined();
+    expect(s.nombre).toBeUndefined();
+    expect(s.rythme).toBeUndefined();
+    expect(s.debut).toBeUndefined();
+    expect(
+      assainirChamps({ theme: "activite:audits", rythme: "2", nombre: "12", debut: "2027-01-05" }),
+    ).toMatchObject({ theme: "activite:audits", rythme: "2", nombre: "12", debut: "2027-01-05" });
   });
 });

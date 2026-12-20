@@ -25,6 +25,8 @@ vi.mock("next/cache", () => ({
   revalidatePath: (...a: unknown[]) => revalidatePath(...a),
   unstable_cache: (f: unknown) => f,
 }));
+vi.mock("@/lib/redis", () => ({ redis: { set: async () => "OK" } }));
+vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 vi.mock("../lire-nouvelle", () => ({
   regionsAvecVilles: () => [{ slug: "bretagne", nom: "Bretagne", villes: 5 }],
   lireContexteNouvelle: async () => ({
@@ -271,7 +273,18 @@ describe("page", () => {
     expect(screen.getByText(/20 articles · 20 guides \(1 campagne\)/)).toBeTruthy();
     expect(screen.getByText(/environ 30 \$ \(au plus 60 \$\)/)).toBeTruthy();
     expect(screen.getByText(/Rien n'est publié sans votre approbation/)).toBeTruthy();
+    expect(screen.queryByText(/Publication automatique possible/)).toBeNull();
     expect(screen.getByRole("button", { name: "Lancer la campagne" })).toBeTruthy();
+    // Champs de contrôle : rythme affiché et jeton à usage unique, dans chaque formulaire.
+    const rythmes = document.querySelectorAll('input[name="rythmeAffiche"]');
+    expect(rythmes.length).toBe(3);
+    expect(rythmes[0]!.getAttribute("value")).toBe("1");
+    const jetons = [...document.querySelectorAll('input[name="jeton"]')].map((i) =>
+      i.getAttribute("value"),
+    );
+    expect(jetons.length).toBe(3);
+    expect(new Set(jetons).size).toBe(1);
+    expect(jetons[0]!.length).toBeGreaterThanOrEqual(16);
     expect(screen.getByRole("button", { name: "Garder en brouillon" })).toBeTruthy();
     const modifier = screen.getByRole("link", { name: "Modifier" }).getAttribute("href") ?? "";
     expect(modifier).toContain("nouvelle=1");
@@ -295,6 +308,11 @@ describe("page", () => {
       }),
     );
     expect(screen.queryByText(/Rien n'est publié sans votre approbation/)).toBeNull();
+    // Relecture non obligatoire : l'alerte visible « publication automatique possible ».
+    expect(screen.getByText(/Publication automatique possible/)).toBeTruthy();
+    expect(
+      screen.getAllByRole("alert").some((a) => a.textContent?.includes("Publication automatique")),
+    ).toBe(true);
     relecture.mockReturnValue(true);
   });
 
