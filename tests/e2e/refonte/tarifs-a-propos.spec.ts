@@ -47,6 +47,7 @@ for (const p of PAGES) {
         } else {
           expect(html).not.toContain(`data-page="${p.cle}"`);
           expect(html).not.toContain(`/refonte/pages/${p.feuille}`);
+          expect(html).not.toMatch(/<link[^>]*rel="stylesheet"[^>]*socle-2027\.css/);
         }
       },
     );
