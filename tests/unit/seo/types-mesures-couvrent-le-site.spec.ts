@@ -14,6 +14,7 @@ const RACINE = join(process.cwd(), "src/app");
 /** Segments volontairement non mesurés, chacun avec son motif. */
 const EXCLUS: Readonly<Record<string, string>> = {
   "(admin)": "console d'administration, jamais publique",
+  "(console-contenus)": "console contenus, jamais publique (noindex)",
   "[...catchall]": "page 404, pas une section",
   __tests__: "dossier de tests, pas une route",
   _accueil: "composants de l'accueil, pas une route",
