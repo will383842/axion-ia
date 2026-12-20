@@ -20,6 +20,11 @@ export interface SortieGabarit2027 {
   jsonLdEnPlus: ReadonlyArray<Record<string, unknown>>;
   /** Clé de la feuille de `public/refonte/pages/`, ex. « blog-gabarit-selection ». */
   feuille: string | null;
+  /**
+   * Indice dans `blocs` AVANT lequel s'insère l'encart du milieu (en blocs, pas en sections).
+   * À raccorder en C17. La coupe tombe toujours avant un `num-section` : ne jamais séparer
+   * un `num-section` de son `<h2>`.
+   */
   pointEncart?: number;
   systemeInterdit?: boolean;
   sansSommaire?: boolean;

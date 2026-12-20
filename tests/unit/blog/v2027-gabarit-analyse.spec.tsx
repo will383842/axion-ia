@@ -40,4 +40,12 @@ describe("gabarits v2027", () => {
     const s = preparerAnalyse2027(entree("<p>Seul.</p>"));
     expect(s.blocs).toEqual([{ type: "html", html: "<p>Seul.</p>" }]);
   });
+
+  it("pas de trio hors de « Notre lecture »", () => {
+    const trois = "<ul><li>un</li><li>deux</li><li>trois</li></ul>";
+    const html = h2("a", "Le constat") + trois + h2("b", "Notre lecture") + "<p>sans liste</p>";
+    const s = preparerAnalyse2027(entree(html));
+    const tout = s.blocs.map((b) => (b.type === "html" ? b.html : "")).join("");
+    expect(tout).not.toContain("g-trio");
+  });
 });

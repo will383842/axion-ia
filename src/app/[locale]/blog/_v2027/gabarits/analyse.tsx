@@ -6,7 +6,7 @@ export const FEUILLE_ANALYSE_2027 = "blog-gabarit-analyse";
 const ANCRE_SOMMAIRE = "sommaire";
 const RE_CITATION = /<blockquote(?![^>]*\bclass=)/g;
 const RE_SECTION_LECTURE =
-  /(<h2\b[^>]*>\s*Notre lecture\s*<\/h2>[\s\S]*?)<ul>((?:\s*<li>[\s\S]*?<\/li>){3}\s*)<\/ul>/;
+  /(<h2\b[^>]*>\s*Notre lecture\s*<\/h2>(?:(?!<h2\b)[\s\S])*?)<ul>((?:\s*<li>[\s\S]*?<\/li>){3}\s*)<\/ul>/;
 
 /**
  * Gabarit « Analyse » : le texte du générateur n'est jamais réécrit, seulement découpé et
@@ -23,7 +23,7 @@ export const preparerAnalyse2027: PreparerGabarit2027 = ({ html }) => {
     h
       .replace(RE_CITATION, '<blockquote class="bl-cit"')
       .replace(RE_SECTION_LECTURE, (_m, tete: string, items: string) => {
-        return `${tete}<ul class="g-trio" aria-label="Notre lecture en trois points">${items}</ul>`;
+        return `${tete}<ul class="g-trio" role="list" aria-label="Notre lecture en trois points">${items}</ul>`;
       });
   // La coupe tombe avant un titre : aucun trio ne la chevauche, chaque part s'habille seule.
   const blocs: { type: "html"; html: string }[] = [{ type: "html", html: habille(avant) }];
