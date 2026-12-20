@@ -102,7 +102,27 @@ export function AppelFinal({
 }
 
 /** Mention « contenu rédigé avec l'aide de l'IA » (article 50 du règlement européen), lien vers la Transparence IA. */
-export function MentionIA({ quiSommesNous = false }: { quiSommesNous?: boolean }) {
+export function MentionIA({
+  quiSommesNous = false,
+  repliable = false,
+}: {
+  quiSommesNous?: boolean;
+  /** Fiche FAQ : repliée au téléphone (`<details>` fermé), affichée de force dès 768 px (CSS). */
+  repliable?: boolean;
+}) {
+  if (repliable) {
+    return (
+      <details className="fq-repli fq-ia fq-ia--rep">
+        <summary>
+          <strong>Contenu rédigé avec l’aide de l’IA</strong>
+        </summary>
+        {MENTION_IA}{" "}
+        <Link href={adresse("/transparence")} prefetch={false}>
+          Transparence IA
+        </Link>
+      </details>
+    );
+  }
   return (
     <p className={quiSommesNous ? "fq-k-ia" : "fq-ia"}>
       <strong>Contenu rédigé avec l’aide de l’IA</strong>

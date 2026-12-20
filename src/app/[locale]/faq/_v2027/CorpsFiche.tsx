@@ -13,7 +13,7 @@ import { Titre } from "@/components/pages-2027/socle/Titre";
 
 import { BarreAppel } from "./BarreAppel";
 import { PointsDefilement } from "./PointsDefilement";
-import { AppelFinal, DateMaj, Feuille, MentionIA, adresse } from "./commun";
+import { AppelFinal, DateMaj, Feuille, Fleche, MentionIA, adresse } from "./commun";
 import { DATE_MAJ_ISO, DATE_MAJ_LISIBLE, TEINTE_THEME } from "./contenu-2027";
 import {
   decouperReponse,
@@ -84,12 +84,17 @@ export function CorpsFiche2027({ id }: { id: string }) {
             <p className="fq-lead" data-en-bref data-faq-q>
               <span data-faq-a>{court}</span>
             </p>
-            <div className="fq-corps">
-              {suite.map((p) => (
-                <p key={p}>{p}</p>
-              ))}
-            </div>
-            <MentionIA />
+            {suite.length > 0 ? (
+              <details className="fq-repli fq-more">
+                <summary aria-label="La suite de la réponse" />
+                <div className="fq-corps">
+                  {suite.map((p) => (
+                    <p key={p}>{p}</p>
+                  ))}
+                </div>
+              </details>
+            ) : null}
+            <MentionIA repliable />
           </div>
           {q.points.length > 0 ? (
             <aside className="fq-kp" aria-labelledby="titre-points">
@@ -110,7 +115,7 @@ export function CorpsFiche2027({ id }: { id: string }) {
 
       {q.chiffres.length > 0 ? (
         <Section fond="safran" id="chiffres" etiquette="titre-chiffres">
-          <h2 id="titre-chiffres" className="p27-h p27-h--2 p27-h--large">
+          <h2 id="titre-chiffres" className="fq-sr">
             Les chiffres à retenir
           </h2>
           <dl
@@ -140,8 +145,12 @@ export function CorpsFiche2027({ id }: { id: string }) {
           <ol className="fq-chem fq-mcar" tabIndex={0} role="region" aria-label="Les étapes">
             {q.etapes.map((e) => (
               <li key={e.titre}>
-                <h3>{e.titre}</h3>
-                <p>{e.detail}</p>
+                <details className="fq-repli fq-cd">
+                  <summary>
+                    <h3>{e.titre}</h3>
+                  </summary>
+                  <p>{e.detail}</p>
+                </details>
               </li>
             ))}
           </ol>
@@ -155,8 +164,12 @@ export function CorpsFiche2027({ id }: { id: string }) {
           <ul className="fq-nu fq-mcar" tabIndex={0} role="region" aria-label="Ne pas confondre">
             {q.nuances.map((n) => (
               <li key={n.titre}>
-                <h3>{n.titre}</h3>
-                <p>{n.detail}</p>
+                <details className="fq-repli fq-cd">
+                  <summary>
+                    <h3>{n.titre}</h3>
+                  </summary>
+                  <p>{n.detail}</p>
+                </details>
               </li>
             ))}
           </ul>
@@ -171,6 +184,7 @@ export function CorpsFiche2027({ id }: { id: string }) {
             <li key={l.id}>
               <Link href={adresse(`/faq/${l.id}`)} prefetch={false}>
                 <span>{l.q}</span>
+                <Fleche />
               </Link>
             </li>
           ))}

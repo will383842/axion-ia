@@ -100,21 +100,21 @@ export function CorpsFiche2027({ slug }: { slug: string }) {
             <span className="gr-pt">
               <Picto2027 nom="cog" />
             </span>
-            <h3>Comment ça marche</h3>
+            <h2>Comment ça marche</h2>
             <p>{term.fonctionnement}</p>
           </li>
           <li className="gr-ex">
             <span className="gr-pt">
               <Picto2027 nom="dossier" />
             </span>
-            <h3>Un exemple en entreprise</h3>
+            <h2>Un exemple en entreprise</h2>
             <p>{term.exemple}</p>
           </li>
           <li className="gr-lim">
             <span className="gr-pt">
               <Picto2027 nom="bouclier" />
             </span>
-            <h3>Erreur fréquente ou limite</h3>
+            <h2>Erreur fréquente ou limite</h2>
             <p>{term.limite}</p>
           </li>
         </ul>
@@ -123,9 +123,9 @@ export function CorpsFiche2027({ slug }: { slug: string }) {
         </span>
         {term.aliases.length > 0 ? (
           <>
-            <h3 className="gr-h3" id="t-al">
+            <h2 className="gr-h3" id="t-al">
               Aussi appelé
-            </h3>
+            </h2>
             <ul className="gr-chips">
               {term.aliases.map((a) => (
                 <li key={a}>{a}</li>

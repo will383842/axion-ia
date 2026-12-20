@@ -325,7 +325,7 @@
 .p27[data-page="glossaire-fiche"] .gr-pt{display:grid;place-items:center;width:48px;height:48px;border-radius:16px;background:var(--color-terracotta);color:var(--color-paper)}
 .p27[data-page="glossaire-fiche"] .gr-ex .gr-pt,.p27[data-page="glossaire-fiche"] .gr-lim .gr-pt{background:var(--color-pep-safran);color:var(--color-ink)}
 .p27[data-page="glossaire-fiche"] .gr-pt svg{width:26px;height:26px}
-.p27[data-page="glossaire-fiche"] .gr-trio h3{font:800 1.375rem/1.2 var(--font-sans);letter-spacing:-.02em}
+.p27[data-page="glossaire-fiche"] .gr-trio h2{font:800 1.375rem/1.2 var(--font-sans);letter-spacing:-.02em}
 .p27[data-page="glossaire-fiche"] .gr-trio p{font:400 1.0625rem/1.6 var(--font-sans)}
 .p27[data-page="glossaire-fiche"] .gr-lim p{color:var(--color-hm-ivoire-doux)}
 .p27[data-page="glossaire-fiche"] .gr-vue{display:none}
@@ -360,7 +360,7 @@
 .p27[data-page="glossaire-fiche"] .gr-lies{margin-top:24px}
 .p27[data-page="glossaire-fiche"] .gr-trio::-webkit-scrollbar,.p27[data-page="glossaire-fiche"] .gr-lies::-webkit-scrollbar{display:none}
 .p27[data-page="glossaire-fiche"] .gr-trio li{flex:0 0 min(84%,320px);scroll-snap-align:start;padding:20px}
-.p27[data-page="glossaire-fiche"] .gr-trio h3{font-size:1.25rem}
+.p27[data-page="glossaire-fiche"] .gr-trio h2{font-size:1.25rem}
 .p27[data-page="glossaire-fiche"] .gr-trio p{font-size:1rem;line-height:1.5}
 .p27[data-page="glossaire-fiche"] .gr-lies li{flex:0 0 min(74%,270px);scroll-snap-align:start}
 .p27[data-page="glossaire-fiche"] .gr-lies li>span{display:none}

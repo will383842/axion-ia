@@ -33,7 +33,23 @@ describe("interrupteur des pages", () => {
     const src = sansCommentaires(lire("src/lib/refonte/pages.ts"));
     expect(src).not.toMatch(/^\s*import\s/m);
     expect(Object.keys(REFONTE.pages)).toHaveLength(65);
-    const allumees = ["accueil", "tarifs", "journee-ia", "contact"];
+    const allumees = [
+      "accueil",
+      "tarifs",
+      "journee-ia",
+      "contact",
+      "faq",
+      "faq-thematique",
+      "faq-fiche",
+      "ai-act",
+      "secteurs",
+      "secteur",
+      "blog",
+      "blog-article",
+      "glossaire",
+      "glossaire-fiche",
+      "ressources",
+    ];
     for (const [cle, valeur] of Object.entries(REFONTE.pages))
       expect([cle, valeur]).toEqual([cle, allumees.includes(cle) ? "nouvelle" : "ancienne"]);
   });

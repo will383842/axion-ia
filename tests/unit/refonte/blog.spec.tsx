@@ -110,9 +110,10 @@ const jsonLd = (html: string): Array<Record<string, unknown>> =>
   );
 
 describe("interrupteur", () => {
-  it("les quatre clés de la famille valent « ancienne » sur main", () => {
+  it("hub et article sont « nouvelle » ; rubrique et facette restent « ancienne » (écarts à la maquette, facettes en 301)", () => {
     for (const cle of CLES) {
-      expect((REFONTE.pages as Record<string, string>)[cle], cle).toBe("ancienne");
+      const attendue = cle === "blog" || cle === "blog-article" ? "nouvelle" : "ancienne";
+      expect((REFONTE.pages as Record<string, string>)[cle], cle).toBe(attendue);
     }
   });
   it("chaque route porte pageNouvelle(<clé>) et n'importe _v2027 qu'à la demande", () => {

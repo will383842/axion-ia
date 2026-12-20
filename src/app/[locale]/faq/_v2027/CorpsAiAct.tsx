@@ -233,7 +233,7 @@ export function CorpsAiAct2027() {
   const premieres = AI_ACT.faq.slice(0, 3);
   const autres = AI_ACT.faq.slice(3);
   const reponse = (f: (typeof AI_ACT.faq)[number]) => (
-    <details key={f.q} {...(f === AI_ACT.faq[0] ? { open: true, "data-m": "" } : {})}>
+    <details key={f.q}>
       <summary>
         <span>
           <TexteMarque texte={f.q} />

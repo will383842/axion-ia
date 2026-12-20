@@ -308,9 +308,9 @@ describe("conformité à la maquette du 19/12", () => {
 });
 
 describe("interrupteur et poids", () => {
-  it("les trois clés de la famille valent « ancienne » sur main", () => {
-    for (const k of ["secteurs", "secteur", "secteur-activite"] as const)
-      expect(REFONTE.pages[k]).toBe("ancienne");
+  it("secteurs et secteur sont « nouvelle » ; secteur-activite (pages en 301 vers le pilier) reste « ancienne »", () => {
+    for (const k of ["secteurs", "secteur"] as const) expect(REFONTE.pages[k]).toBe("nouvelle");
+    expect(REFONTE.pages["secteur-activite"]).toBe("ancienne");
   });
 
   it("aucun « use client », aucun import statique de _v2027 dans les pages, nouveau corps chargé à la demande", () => {

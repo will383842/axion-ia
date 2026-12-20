@@ -43,7 +43,7 @@ export function CorpsThematique2027({ slug }: { slug: string }) {
       <Feuille />
       <JsonLd graphe={jsonLdThematique(slug)} />
 
-      <section className="fq-hero fq-hero--brique" aria-labelledby="hero-heading">
+      <section className="fq-hero fq-hero--brique fq-hero--them" aria-labelledby="hero-heading">
         <div className="p27-in">
           <FilAriane
             items={[
@@ -105,8 +105,8 @@ export function CorpsThematique2027({ slug }: { slug: string }) {
             </ol>
           </nav>
           <div className="fq-qr">
-            {questions.map((q, i) => (
-              <details key={q.id} name="faq-theme" id={`q-${q.id}`} open={i === 0 || undefined}>
+            {questions.map((q) => (
+              <details key={q.id} name="faq-theme" id={`q-${q.id}`}>
                 <summary data-faq-q>
                   <span className="fq-qi" aria-hidden="true">
                     <Pic nom={icone} />

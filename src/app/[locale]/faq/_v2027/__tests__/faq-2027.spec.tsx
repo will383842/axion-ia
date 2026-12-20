@@ -321,9 +321,9 @@ describe("feuille de style", () => {
 });
 
 describe("interrupteur", () => {
-  it("les quatre clés de la famille valent « ancienne » sur cette branche", () => {
+  it("les quatre clés de la famille valent « nouvelle » (comparées aux maquettes le 2026-12-20)", () => {
     for (const cle of ["faq", "faq-thematique", "faq-fiche", "ai-act"] as const)
-      expect(REFONTE.pages[cle]).toBe("ancienne");
+      expect(REFONTE.pages[cle]).toBe("nouvelle");
   });
   it("les trois page.tsx : import dynamique seulement, jamais d'import statique de _v2027", () => {
     for (const f of ["page.tsx", "[slug]/page.tsx", "par-thematique/[categorie]/page.tsx"]) {
