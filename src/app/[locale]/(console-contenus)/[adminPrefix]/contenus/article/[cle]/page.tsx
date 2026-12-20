@@ -125,7 +125,9 @@ function FicheSujet({
         <dt>Date prévue</dt>
         <dd>
           {dateEnFrancais(sujet.jourCible)}
-          {fiche.jourOrigine ? <> (date d&apos;origine : {dateEnFrancais(fiche.jourOrigine)})</> : null}
+          {fiche.jourOrigine ? (
+            <> (date d&apos;origine : {dateEnFrancais(fiche.jourOrigine)})</>
+          ) : null}
         </dd>
         <dt>Famille</dt>
         <dd>{LIBELLE_FAMILLE[famille]}</dd>
