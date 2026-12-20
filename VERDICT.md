@@ -118,7 +118,7 @@ variable : `appel-equipe-simultane`, `examen-appel-simultane`, `a-relancer`).
 | 05 commissions, en entier | 6 passés, 2 sautés (pas de stockage de fichiers, comme en CI) |
 | 27, 28 (360 et 1280 px), 29 | 37 passés, 1 marqué « à faire » dans le fichier (le formulaire seul ne crée pas d'offre : avenant non en vigueur) |
 | 29 (k), ajouté : un autre apporteur réserve pendant l'option | passé : espace « plus disponible », passage planifié sans reprise, absent de la file d'appels, « Terminé · entreprise réservée par un autre apporteur » dans la file de rappel |
-| 00, 06 à 10, 12 à 15, 18 à 20 | 86 passés, aucun échec ; sautés : 00 (pas de Mailpit), 14-roles et 15 (stockage de fichiers), 18 (une étape) |
+| 00, 06 à 10, 12 à 15, 18 à 20, 23 à 26 (premier serveur) | 86 passés, aucun échec, 71 sautés : 19, 20 et 23 à 26 faute d'interrupteur sur ce serveur (rejoués ci-dessous), 00 (pas de Mailpit), quelques cas de 14, 15, 18 et 20-déclaration (stockage de fichiers ou motif écrit dans le fichier) |
 | 19 et 20, second serveur avec supports et kit (comme la CI) | 10 passés |
 | 23 à 26, serveur avec l'espace V10 allumé | 29 passés, 6 sautés, **13 rouges qui existent à l'identique sur `main`** (55978a96, construit et joué de la même façon : mêmes 13 cas, 23.*.a taille du menu, 24.*.a et 24.*.c, 25.*.b et 25.*.c). Hors lot. |
 
