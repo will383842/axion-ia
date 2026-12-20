@@ -4,8 +4,14 @@
 // Les lots L1 à L7 se codent en parallèle : chacun ne crée que ses fichiers sous
 // `src/app/[locale]/(console-contenus)/[adminPrefix]/contenus/<sa page>` (noté C/) et
 // `src/features/console-contenus/<son dossier>` (noté F/). Tout ce dont ils ont besoin en
-// commun est exporté d'ICI. Ne pas modifier ce fichier dans un lot L1-L7 : une évolution
+// commun est exporté d'ICI (pur) ou de `contrat-serveur.ts` (base de données). Ne pas modifier ce fichier dans un lot L1-L7 : une évolution
 // du contrat passe par une PR à part, qui prévient les autres lots.
+//
+// ── 0. Deux entrées ─────────────────────────────────────────────────────────────────────
+//   composants CLIENT           → `contrat.ts` : modules PURS seulement (aucun prisma, server-only,
+//                                  PLAN_COMPLET ; `contrat-pur.spec.ts` le vérifie).
+//   pages et actions SERVEUR    → `contrat-serveur.ts` : lireCalendrier, compterMenu, compterARelire,
+//                                  Cadre, rafraichirCompteurs.
 //
 // ── 1. Adresses ─────────────────────────────────────────────────────────────────────────
 //   Le préfixe d'administration n'est JAMAIS écrit en dur : il vient de `params.adminPrefix`
@@ -27,18 +33,19 @@
 //   Classes CSS : CLASSE_FAMILLE (cc-g, cc-v, cc-ac). Libellés : LIBELLE_FAMILLE.
 //
 // ── 4. Calendrier ───────────────────────────────────────────────────────────────────────
-//   lireCalendrier(debut, fin, maintenant) → JourCalendrier[]  (jours « AAAA-MM-JJ » de Paris, bornes incluses)
+//   lireCalendrier(debut, fin) → JourCalendrier[]  (contrat-serveur ; jours « AAAA-MM-JJ » de Paris, bornes incluses)
 //     JourCalendrier  = { jour, elements: ElementCalendrier[] }
 //     ElementCalendrier = { cle, titre, famille, etat: "publie" | "a_relire" | "prevu" }
-//   Sert à L1 (7 jours) et L3 (mois). Fournir `maintenant` = UN instant figé par requête.
+//   Sert à L1 (7 jours) et L3 (mois). Dates de Paris (contrat.ts) : aujourdhuiParis(maintenant) avec UN
+//   instant figé par requête, bornesMois(annee, mois), debutSemaineLundi(jour).
 //
 // ── 5. Cadre fourni par le layout (rien à refaire dans une page) ────────────────────────
 //   Garde d'accès (préfixe, langue, session, rôle), noindex, titre, coquille publique masquée,
 //   menu à gauche. La page rend son contenu seulement, sous un seul <h1>, SANS <main>
 //   (le cadre en pose déjà un). Chaque page passe son entrée au menu en rendant
-//   <Cadre actif="relire" adminPrefix={…}> (voir `Cadre.tsx`).
+//   <Cadre actif="relire" adminPrefix={…}> (import depuis `contrat-serveur.ts`).
 //   Écritures : actions serveur existantes (`src/server/actions/content-gen/*`) uniquement ;
-//   après une écriture : revalidateTag(ETIQUETTE_COMPTEURS) pour rafraîchir les pastilles.
+//   après une écriture : rafraichirCompteurs() (contrat-serveur) pour rafraîchir les pastilles.
 //
 // ── 6. Interdits (vérifiés par `boutons-interdits.spec.ts` sur C/ et F/) ────────────────
 //   Trois boutons n'existent pas dans cette console (liste au § 0 du plan F156). Aucun lot n'importe
@@ -54,6 +61,7 @@ export {
   lienConsoleAxion,
   lienFiche,
   lireCleFiche,
+  lireCleFicheUrl,
   racineConsole,
   type CleFiche,
   type GenreCle,
@@ -78,14 +86,13 @@ export {
   type JourCalendrier,
 } from "./calendrier-donnees";
 
-export { lireCalendrier } from "./calendrier-io";
+export { aujourdhuiParis, bornesMois, debutSemaineLundi } from "./dates-paris";
 
 export {
   COMPTEURS_MENU_VIDES,
   ETIQUETTE_COMPTEURS,
-  compterMenu,
+  filtreARelire,
   type CompteursMenu,
-} from "./compteurs";
+} from "./compteurs-donnees";
 
-export { Cadre } from "./Cadre";
 export { ENTREES_MENU, Menu } from "./Menu";

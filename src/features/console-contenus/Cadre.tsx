@@ -2,9 +2,10 @@
 // Chaque page le rend avec SON entrée active (le layout ne connaît pas l'adresse courante).
 // Le layout pose déjà le <main> de la coquille publique ; la zone de contenu est donc un <div>.
 
+import "server-only";
 import type { ReactNode } from "react";
 import { Menu } from "./Menu";
-import { compterMenu, COMPTEURS_MENU_VIDES } from "./compteurs";
+import { compterMenu } from "./compteurs";
 import type { PageConsole } from "./liens";
 
 export async function Cadre({
@@ -16,7 +17,7 @@ export async function Cadre({
   actif: PageConsole;
   children: ReactNode;
 }) {
-  const compteurs = await compterMenu().catch(() => COMPTEURS_MENU_VIDES);
+  const compteurs = await compterMenu();
   return (
     <>
       <Menu adminPrefix={adminPrefix} actif={actif} compteurs={compteurs} />

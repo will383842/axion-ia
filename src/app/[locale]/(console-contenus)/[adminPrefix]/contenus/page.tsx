@@ -1,12 +1,15 @@
 // Accueil de la console contenus (lot L1 de F156) : quatre tuiles, campagnes en cours,
 // ce qui sort cette semaine. Server Component, lectures seules, aucune écriture.
+// Une panne de base remonte à `error.tsx` : jamais de faux « Tout est à jour ».
 import Link from "next/link";
-import { Cadre } from "@/features/console-contenus/Cadre";
 import { CampagnesEnCours } from "@/features/console-contenus/accueil/CampagnesEnCours";
 import { lireAccueil } from "@/features/console-contenus/accueil/lire-accueil";
 import { Semaine } from "@/features/console-contenus/accueil/Semaine";
 import { LigneEtat, Tuiles } from "@/features/console-contenus/accueil/Tuiles";
+import { Cadre } from "@/features/console-contenus/contrat-serveur";
 import { lienConsole } from "@/features/console-contenus/liens";
+
+export const dynamic = "force-dynamic";
 
 export default async function PageAccueil({
   params,

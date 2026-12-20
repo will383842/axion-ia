@@ -24,7 +24,7 @@ import { prefixeAdminAttendu } from "@/lib/prefixe-admin";
 import { ID_BANNIERE_CONSENTEMENT } from "@/lib/analytics/surface-console";
 import { metadataConsole } from "@/lib/titre-console";
 import { peutConsulter } from "@/server/auth/habilitations";
-import { lienConsoleAxion, racineConsole } from "@/features/console-contenus/liens";
+import { racineConsole } from "@/features/console-contenus/liens";
 import "@/app/admin.css"; // jetons de l'écran « accès refusé » (AccesRefuse)
 import "@/features/console-contenus/contenus.css";
 
@@ -81,7 +81,7 @@ export default async function LayoutConsoleContenus({ children, params }: Props)
           "Votre compte n'a pas de rôle reconnu pour la console. " +
           "Demandez à un administrateur de vous en attribuer un."
         }
-        retourHref={lienConsoleAxion(attendu)}
+        retourHref={`/${locale}/${attendu}/login`}
       />
     );
   }
