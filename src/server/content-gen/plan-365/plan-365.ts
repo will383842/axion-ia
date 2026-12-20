@@ -16,6 +16,7 @@ import {
   type PageCitee,
 } from "../quality/garde-doublon-sujet";
 import { evaluerSujetCible } from "../sujet-cible";
+import { normaliserRequete } from "../strategie/carte-requetes";
 import {
   budgetPermetUnArticle,
   jobsAReprendre,
@@ -138,25 +139,35 @@ export function sujetsDus(
   dejaEnfiles: ReadonlySet<string>,
   remisEnJeu: ReadonlySet<string> = new Set(),
   avanceJours = 0,
+  volumes?: ReadonlyMap<string, number>,
 ): ReadonlyArray<SujetPlan365> {
   const horizon = avanceJours > 0 ? plusJours(aujourdhui, avanceJours) : aujourdhui;
   return plan
     .filter((s) => s.jourCible <= horizon && !dejaEnfiles.has(s.id))
     .filter((s) => remisEnJeu.has(s.id) || !estPerime(s, aujourdhui))
     .slice()
-    .sort(comparerSujets);
+    .sort(comparerSujets(volumes));
 }
 
 /**
  * Liste prioritaire (titres 2027) AVANT le plan 365, dans l'ordre de la liste ; puis le plan par
  * jour cible. Aucune limite n'est relevée : les deux listes partagent les mêmes places du jour.
  */
-function comparerSujets(a: SujetPlan365, b: SujetPlan365): number {
-  const pa = a.prioritaire === true;
-  const pb = b.prioritaire === true;
-  if (pa !== pb) return pa ? -1 : 1;
-  if (pa) return a.n - b.n;
-  return a.jourCible === b.jourCible ? a.n - b.n : a.jourCible < b.jourCible ? -1 : 1;
+function comparerSujets(
+  volumes?: ReadonlyMap<string, number>,
+): (a: SujetPlan365, b: SujetPlan365) => number {
+  // F158 : à jour cible égal, le mot-clé le plus cherché d'abord (absent = -1), puis `n`.
+  const vol = (s: SujetPlan365): number =>
+    volumes && volumes.size > 0 ? (volumes.get(normaliserRequete(s.motCle)) ?? -1) : -1;
+  return (a, b) => {
+    const pa = a.prioritaire === true;
+    const pb = b.prioritaire === true;
+    if (pa !== pb) return pa ? -1 : 1;
+    if (pa) return a.n - b.n;
+    if (a.jourCible !== b.jourCible) return a.jourCible < b.jourCible ? -1 : 1;
+    const d = vol(b) - vol(a);
+    return d !== 0 ? d : a.n - b.n;
+  };
 }
 
 /** Sujets au titre daté périmé, jamais enfilés, pas remis en jeu : à montrer en console. */
@@ -349,6 +360,8 @@ export interface PortsPlan365 {
   readonly compterFileRelectureTotale: () => Promise<number>;
   readonly compterPlanCreesDepuis: (debut: Date) => Promise<number>;
   readonly identifiantsDejaEnfiles: () => Promise<ReadonlySet<string>>;
+  /** F158 : volume indice par mot-clé normalisé (facultatif ; absent ou en erreur = ordre d'avant). */
+  readonly volumesMotsCles?: () => Promise<ReadonlyMap<string, number>>;
   /** Prend UNE des places du jour (compteur atomique, au plus `maxParJour`). */
   readonly prendreVerrouJour: (jour: string, maxParJour: number) => Promise<boolean>;
   readonly articlesPublies: () => Promise<ReadonlyArray<{ titre: string; slug: string }>>;
@@ -609,13 +622,16 @@ async function tickInterne(
   if ((await ports.compterPlanCreesDepuis(debutJourParis(maintenant))) >= parJour) {
     return { issue: "deja_fait_aujourdhui", placesConsommees: 0 };
   }
-  const [jobs, enfiles, remis] = await Promise.all([
+  const [jobs, enfiles, remis, volumes] = await Promise.all([
     ports.jobsPlanTermines(),
     ports.identifiantsDejaEnfiles(),
     ports.remisEnJeu(),
+    ports.volumesMotsCles
+      ? ports.volumesMotsCles().catch((): ReadonlyMap<string, number> => new Map())
+      : Promise.resolve<ReadonlyMap<string, number>>(new Map()),
   ]);
   const aReprendre = jobsAReprendre(jobs, plan);
-  const dus = sujetsDus(plan, jourParis(maintenant), enfiles, remis, avanceJours);
+  const dus = sujetsDus(plan, jourParis(maintenant), enfiles, remis, avanceJours, volumes);
   if (aReprendre.length === 0 && dus.length === 0) {
     return { issue: "rien_a_faire", placesConsommees: 0 };
   }

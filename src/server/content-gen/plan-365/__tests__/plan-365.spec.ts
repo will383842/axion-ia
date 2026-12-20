@@ -337,6 +337,35 @@ describe("debutJourParis", () => {
   });
 });
 
+describe("sujetsDus : volumes de recherche (F158)", () => {
+  const a = sujet(1, "2026-12-01", { motCle: "alpha" });
+  const b = sujet(2, "2026-12-01", { motCle: "beta" });
+  const c = sujet(3, "2026-12-02", { motCle: "gamma" });
+  const ids = (l: ReadonlyArray<SujetPlan365>) => l.map((x) => x.id);
+  it("sans volumes ou carte vide : ordre d'avant (jour cible puis n)", () => {
+    const plan = [c, b, a];
+    const ref = ["C001", "C002", "C003"];
+    expect(ids(sujetsDus(plan, "2026-12-10", new Set()))).toEqual(ref);
+    expect(ids(sujetsDus(plan, "2026-12-10", new Set(), new Set(), 0, new Map()))).toEqual(ref);
+  });
+  it("départage seulement dans le même jour ; un sujet du lendemain ne passe jamais devant", () => {
+    const v = new Map([
+      ["beta", 50],
+      ["gamma", 99_999],
+    ]);
+    expect(ids(sujetsDus([c, b, a], "2026-12-10", new Set(), new Set(), 0, v))).toEqual([
+      "C002",
+      "C001",
+      "C003",
+    ]);
+  });
+  it("la liste prioritaire 2027 reste devant", () => {
+    const p = sujet(9, "2026-12-05", { motCle: "prio", prioritaire: true });
+    const v = new Map([["beta", 500]]);
+    expect(ids(sujetsDus([b, p, a], "2026-12-10", new Set(), new Set(), 0, v))[0]).toBe("C009");
+  });
+});
+
 describe("sujetsDus", () => {
   it("titre daté : sauté à 15 jours de retard, pris à 14", () => {
     const s = sujet(1, "2026-12-01", { titreDate: true });

@@ -154,6 +154,8 @@ export type TacheInjectee = (deps: {
 export interface TachesInjectees {
   readonly propositions?: TacheInjectee;
   readonly mesureEffets?: TacheInjectee;
+  /** F158 : volumes de recherche, étape de `bing-releve` (éteinte par `BING_VOLUMES_ENABLED`). */
+  readonly volumesMotsCles?: TacheInjectee;
   /** Lot 22 : source « opportunités » de la file maj-articles (propositions seulement). */
   readonly propositionsMaj?: TacheInjectee;
   /** Maillage par lots tournants (R9) : plan, lecture de page, stockage d'état. Absent : « non branché ». */
@@ -334,8 +336,20 @@ export async function runSeoPilotageJob(
       // Deux interrupteurs : `CONTENT_PILOTAGE_SEO` (déjà vérifié) et `BING_RELEVE_ENABLED`, lu dans
       // la tâche AVANT la clé. Clé absente du conteneur worker : saut, motif fixe, sans appel.
       if (!lirePagesBing) return { issue: "saute", motif: "lecture_bing_non_branchee" };
-      const { tacheBingReleve } = await import("@/server/seo-pilotage/bing");
+      const { tacheBingReleve, MOTIF_CLE_ABSENTE } = await import("@/server/seo-pilotage/bing");
       const b = await tacheBingReleve({ prisma, lirePages: lirePagesBing });
+      // F158 : étape « volumes » après le relevé, sauf clé absente. Une erreur ici ne change pas
+      // l'issue du relevé ; motif fixe au journal, jamais l'erreur brute (la clé est dans l'URL).
+      if (autres?.volumesMotsCles && !(b.issue === "saute" && b.motif === MOTIF_CLE_ABSENTE)) {
+        try {
+          const v = await autres.volumesMotsCles({ prisma });
+          if (v.issue === "saute") {
+            console.log(`[seo-pilotage-worker] volumes-mots-cles sauté : ${v.motif}`);
+          }
+        } catch {
+          console.error("[seo-pilotage-worker] volumes-mots-cles : échec de l'étape");
+        }
+      }
       // Des nombres et des motifs fixes seulement : jamais la clé, jamais une URL.
       if (b.issue === "saute") {
         console.log(`[seo-pilotage-worker] bing-releve sauté : ${b.motif}`);
