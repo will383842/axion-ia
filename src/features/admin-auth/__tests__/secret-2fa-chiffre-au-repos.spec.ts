@@ -97,6 +97,7 @@ function ecrituresActivation(): Array<Record<string, unknown>> {
 }
 
 beforeEach(() => {
+  vi.stubEnv("AUTH_SECRET", "secret de test pour les codes de secours 0123456789");
   poserCle(CLE);
   vi.clearAllMocks();
   h.prisma.adminUser.update.mockImplementation(async (a: unknown) => a);

@@ -4,7 +4,13 @@
 //   seule fois à l'activation, jamais stockés en clair : seule l'empreinte
 //   HMAC-SHA256 de « identifiant du compte + code » est écrite, avec une clé
 //   dérivée (HKDF) du secret serveur des sessions : déterministe (l'index
-//   unique sert), mais inutilisable sans ce secret.
+//   unique sert), mais inutilisable sans ce secret. Le contrôle se fait dans la
+//   base, par recherche exacte sur cette empreinte à clé secrète.
+// - ⚠️ Changer le secret serveur (AUTH_SECRET) invalide TOUS les codes de
+//   secours existants (même clé dérivée = mêmes empreintes). Marche à suivre :
+//   chaque administrateur se connecte avec son téléphone puis régénère ses
+//   codes ; s'il a perdu son téléphone, un autre super_admin réinitialise sa
+//   2FA, ou le script de secours. Voir le runbook R33 (reprise après sinistre).
 // - Usage unique : l'usage est une écriture conditionnelle (`usedAt: null`
 //   dans la condition) qui doit toucher exactement une ligne.
 // - « Effacer » les codes d'un compte = les marquer utilisés : le dépôt
@@ -13,7 +19,7 @@
 // ⚠️ La connexion par code TOTP ne lit JAMAIS ce module : le site doit
 //    fonctionner même si la table n'existe pas (migration en échec).
 
-import { createHmac, hkdfSync, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHmac, hkdfSync, randomBytes } from "node:crypto";
 
 import { avecRelanceSerialisation } from "@/features/apporteurs-reseau/serialisation";
 
@@ -90,13 +96,6 @@ export function empreinteCodeSecours(adminUserId: string, codeNormalise: string)
   return createHmac("sha256", cleEmpreinte())
     .update(`${adminUserId}\u0000${codeNormalise}`)
     .digest("hex");
-}
-
-/** Comparaison en mémoire de deux empreintes, à temps constant. */
-export function empreintesEgales(a: string, b: string): boolean {
-  const x = Buffer.from(a, "utf8");
-  const y = Buffer.from(b, "utf8");
-  return x.length === y.length && timingSafeEqual(x, y);
 }
 
 /**

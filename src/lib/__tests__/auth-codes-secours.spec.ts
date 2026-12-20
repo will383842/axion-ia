@@ -3,7 +3,6 @@ import { beforeEach, describe, expect, it } from "vitest";
 import {
   NOMBRE_CODES_SECOURS,
   empreinteCodeSecours,
-  empreintesEgales,
   formaterCodeSecours,
   genererCodesSecours,
   MOTIF_CODE_SECOURS,
@@ -51,12 +50,5 @@ describe("codes de secours", () => {
   it("sans secret serveur, aucune empreinte", () => {
     delete process.env["AUTH_SECRET"];
     expect(() => empreinteCodeSecours("compte-a", "ABCDEFGH23456723")).toThrow();
-  });
-
-  it("comparaison à temps constant", () => {
-    const e = empreinteCodeSecours("compte-a", "ABCDEFGH23456723");
-    expect(empreintesEgales(e, e)).toBe(true);
-    expect(empreintesEgales(e, e.slice(1) + "0")).toBe(false);
-    expect(empreintesEgales(e, "court")).toBe(false);
   });
 });

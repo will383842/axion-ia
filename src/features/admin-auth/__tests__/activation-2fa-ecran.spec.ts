@@ -39,9 +39,18 @@ vi.mock("@/lib/rate-limit", () => ({
   enregistrerTentative: vi.fn(),
 }));
 vi.mock("@/lib/client-ip", () => ({ getClientIp: vi.fn(async () => "203.0.113.1") }));
+vi.mock("@/lib/redis", () => {
+  const vus = new Set<string>();
+  return {
+    redis: {
+      set: vi.fn(async (cle: string) => (vus.has(cle) ? null : (vus.add(cle), "OK"))),
+    },
+  };
+});
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 
 beforeEach(() => {
+  vi.stubEnv("AUTH_SECRET", "secret de test pour les codes de secours 0123456789");
   process.env["PII_ENCRYPTION_KEY"] = "a".repeat(64);
   vi.clearAllMocks();
   h.base.secret = null;

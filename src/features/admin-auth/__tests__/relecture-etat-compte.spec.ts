@@ -16,6 +16,7 @@ const h = vi.hoisted(() => ({
     activityLog: { create: vi.fn() },
     $transaction: vi.fn(),
   },
+  vus: new Set<string>(),
 }));
 
 vi.mock("@/lib/prisma", () => ({ prisma: h.prisma }));
@@ -31,11 +32,19 @@ vi.mock("@/lib/rate-limit", () => ({
   enregistrerTentative: vi.fn(),
 }));
 vi.mock("@/lib/client-ip", () => ({ getClientIp: vi.fn(async () => "203.0.113.1") }));
+vi.mock("@/lib/redis", () => {
+  return {
+    redis: {
+      set: vi.fn(async (cle: string) => (h.vus.has(cle) ? null : (h.vus.add(cle), "OK"))),
+    },
+  };
+});
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 
 beforeEach(() => {
   process.env["PII_ENCRYPTION_KEY"] = "a".repeat(64);
   vi.clearAllMocks();
+  h.vus.clear();
   h.prisma.adminUser.updateMany.mockResolvedValue({ count: 1 });
   h.prisma.activityLog.create.mockResolvedValue({});
   h.prisma.adminCodeSecours.updateMany.mockResolvedValue({ count: 1 });

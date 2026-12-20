@@ -13,6 +13,7 @@ import QRCode from "qrcode";
 import { generate2FASecret, otpauthUri } from "@/lib/auth-2fa";
 import { chiffrerSecret2FA, lireSecret2FA, verifierCode2FAStocke } from "@/lib/auth-2fa-secret";
 import { verifyPasswordSafe } from "@/lib/auth-password";
+import { reserverCodeTotp } from "@/lib/auth-anti-rejeu-totp";
 import { checkRateLimit, consulterRateLimit, enregistrerTentative } from "@/lib/rate-limit";
 import {
   LIMITE_CONNEXION_COMPTE,
@@ -434,7 +435,11 @@ async function codeAccepte(
   v: Extract<Verifie, { ok: true }>,
 ): Promise<boolean> {
   if (/^\d{6}$/.test(v.code)) {
-    return verifierCode2FAStocke(v.adminUserId, v.code, v.compte.twoFactorSecret).valide;
+    if (!verifierCode2FAStocke(v.adminUserId, v.code, v.compte.twoFactorSecret).valide) {
+      return false;
+    }
+    // Anti-rejeu, comme à la connexion : le même code TOTP ne sert qu'une fois.
+    return reserverCodeTotp(v.adminUserId, v.code);
   }
   const normalise = normaliserCodeSecours(v.code);
   if (!MOTIF_CODE_SECOURS.test(normalise)) return false;
@@ -506,7 +511,20 @@ export async function regenererCodesSecoursAction(
       prisma.$transaction(
         async (tx) => {
           if (!(await codeAccepte(tx, v))) return false;
-          await remplacerCodesSecours(tx, v.adminUserId, codes, new Date());
+          const maintenant = new Date();
+          // Écriture conditionnelle sur l'état : une réinitialisation
+          // concurrente (2FA éteinte) ne laisse pas de codes neufs.
+          const etat = await tx.adminUser.updateMany({
+            where: {
+              id: v.adminUserId,
+              status: "active",
+              twoFactorEnabled: true,
+              twoFactorSecret: v.compte.twoFactorSecret,
+            },
+            data: { twoFactorEnabled: true },
+          });
+          if (etat.count === 0) return false;
+          await remplacerCodesSecours(tx, v.adminUserId, codes, maintenant);
           return true;
         },
         { isolationLevel: "Serializable" },

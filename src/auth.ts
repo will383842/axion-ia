@@ -18,8 +18,7 @@ import { verifierCode2FAStocke } from "./lib/auth-2fa-secret";
 import { verifyPasswordSafe } from "./lib/auth-password";
 import { connecterParCodeSecours } from "./lib/auth-codes-secours";
 import { ipDepuisEntetes } from "./lib/client-ip-core";
-import { redis } from "./lib/redis";
-import { createHash } from "node:crypto";
+import { reserverCodeTotp } from "./lib/auth-anti-rejeu-totp";
 import { checkRateLimit } from "./lib/rate-limit";
 import {
   LIMITE_CONNEXION_COMPTE,
@@ -48,29 +47,6 @@ declare module "next-auth" {
 // allow first-login bootstrap. To re-enforce, restore in the requires2FA
 // expression below: `|| _ROLES_REQUIRING_2FA.has(user.role)`.
 const _ROLES_REQUIRING_2FA: ReadonlySet<AdminRole> = new Set(["super_admin", "admin"]);
-
-/** Durée de mémoire d'un code TOTP déjà accepté (SET NX EX). */
-const DUREE_ANTI_REJEU_TOTP_S = 120;
-
-/**
- * Réserve un code TOTP pour ce compte : vrai la première fois, faux si le même
- * code a déjà servi. La clé ne contient qu'une empreinte du code.
- */
-async function reserverCodeTotp(adminUserId: string, code: string): Promise<boolean> {
-  try {
-    const empreinte = createHash("sha256").update(code).digest("hex");
-    const r = await redis.set(
-      `auth:totp-utilise:${adminUserId}:${empreinte}`,
-      "1",
-      "EX",
-      DUREE_ANTI_REJEU_TOTP_S,
-      "NX",
-    );
-    return r === "OK";
-  } catch {
-    return false;
-  }
-}
 
 async function journaliserEchec2FA(adminUserId: string, ip: string, reason: string) {
   await prisma.activityLog.create({
