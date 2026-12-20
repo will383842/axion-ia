@@ -1,7 +1,7 @@
 // Tests Zod schemas auth (Sprint 15 step 2 / fix audit Phase 1).
 
 import { describe, it, expect } from "vitest";
-import { signInSchema, setup2FASchema, disable2FASchema } from "@/lib/schemas/auth";
+import { signInSchema, setup2FASchema, secondFacteurSchema } from "@/lib/schemas/auth";
 
 describe("signInSchema", () => {
   const valid = {
@@ -49,18 +49,27 @@ describe("setup2FASchema", () => {
   });
 });
 
-describe("disable2FASchema", () => {
+describe("secondFacteurSchema", () => {
   const valid = { password: "MyPassword123", code: "123456" };
 
   it("accepts password + 6-digit code", () => {
-    expect(disable2FASchema.safeParse(valid).success).toBe(true);
+    expect(secondFacteurSchema.safeParse(valid).success).toBe(true);
   });
 
   it("rejects password under 8 chars", () => {
-    expect(disable2FASchema.safeParse({ ...valid, password: "short" }).success).toBe(false);
+    expect(secondFacteurSchema.safeParse({ ...valid, password: "short" }).success).toBe(false);
   });
 
   it("rejects malformed code", () => {
-    expect(disable2FASchema.safeParse({ ...valid, code: "12345x" }).success).toBe(false);
+    expect(secondFacteurSchema.safeParse({ ...valid, code: "12345x" }).success).toBe(false);
+  });
+
+  it("accepts a backup code, with or without dashes", () => {
+    expect(secondFacteurSchema.safeParse({ ...valid, code: "ABCD-EFGH-2345-6723" }).success).toBe(
+      true,
+    );
+    expect(secondFacteurSchema.safeParse({ ...valid, code: "abcdefgh23456723" }).success).toBe(
+      true,
+    );
   });
 });

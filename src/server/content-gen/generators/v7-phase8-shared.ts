@@ -43,8 +43,10 @@ import { generateAvecRelance } from "../shared/relance-sortie";
 import { escapeLlmInput } from "../shared/prompt-input-escape";
 import { getBrandVoiceForContentType } from "../brand/brand-voice";
 import { consigneLisibiliteV2 } from "../brand/consigne-lisibilite";
-import { avecConsigneConviction } from "../brand/guide-conviction";
+import { avecConsigneConviction, guideConvictionActif } from "../brand/guide-conviction";
 import { consigneAngle } from "../brand/positionnement";
+import { avecConsigneContenuUtile, consigneContenuUtile } from "../brand/consigne-contenu-utile";
+import { blocFichesGuide, blocGlossaireGuide } from "./branchement-guide";
 import { REGLE_CHIFFRES_SOURCES, sectionChiffresVerifies } from "../kb/chiffres-verifies";
 import { pickInternalExpert, buildExpertQuote } from "../brand/expert-bank";
 import { computeReadabilityFr, readabilityFitScore } from "../quality/readability";
@@ -63,6 +65,7 @@ import {
   type JudgeResult,
 } from "../quality";
 import type { ContentType } from "../../../../prisma/generated/client";
+import { consigneDePasse, regleTitreActuel } from "./consigne-passe";
 import type { GeneratorBaseInput, GeneratorOutput } from "./types";
 import { getVilleCore } from "@/content/villes/core";
 import { getVilleEconomicData } from "@/content/villes/economic-data";
@@ -142,6 +145,14 @@ export interface V7Phase8GeneratorConfig {
   /** CTA href recommandé. */
   readonly recommendedCtaHref: string;
   readonly recommendedCtaLabel: string;
+  /**
+   * Consigne « contenu utile » : « corps » (questions de dirigeants, tableau, calcul en heures,
+   * prix par le jeton) pour un long article ; « questions » pour un format court ; absent = aucune
+   * (types exclus avec leur raison dans `consigne-contenu-utile-registre.spec.ts`).
+   */
+  readonly consigneContenuUtile?: "corps" | "questions";
+  /** F147 : portée appliquée seulement guide allumé (types sans consigne historique). */
+  readonly consigneContenuUtileGuide?: "corps" | "questions";
 }
 
 interface ParsedOutput {
@@ -229,11 +240,24 @@ export async function runV7Phase8Pipeline(
 
   // PH3b — augmentation pain-matrix + ancrage local APPENDUE APRÈS la brand-voice
   // (jamais en remplacement). No-op (chaîne vide) si flag QUALITY_PROFILES_ENABLED OFF.
-  const systemPromptWithBrandVoice = composerSystemPromptPhase8(
+  const systemPromptBase = composerSystemPromptPhase8(
     config.systemPromptOverride,
     config.contentTypeSlug,
-    `${buildPh3PromptAugmentation(input)}${consigneJourneeIA(input.primaryKeyword, ...(input.secondaryKeywords ?? []), input.rssItemTitle, input.rssItemSummary)}`,
+    `${buildPh3PromptAugmentation(input, { inclureGuide: false })}${consigneJourneeIA(input.primaryKeyword, ...(input.secondaryKeywords ?? []), input.rssItemTitle, input.rssItemSummary)}`,
   );
+  // F147 — les types sans consigne « contenu utile » historique la reçoivent seulement si le guide
+  // est allumé (`consigneContenuUtileGuide`) ; éteint, prompt identique à l'existant.
+  const porteeContenuUtile =
+    config.consigneContenuUtile ??
+    (guideConvictionActif() ? config.consigneContenuUtileGuide : undefined);
+  const systemPromptWithBrandVoice = porteeContenuUtile
+    ? avecConsigneContenuUtile(systemPromptBase, porteeContenuUtile)
+    : systemPromptBase;
+  const blocContenuUtile = porteeContenuUtile
+    ? `${consigneContenuUtile(porteeContenuUtile)}\n\n`
+    : "";
+  // F147 — fiches public/secteur et glossaire dans le MESSAGE UTILISATEUR, guide allumé seulement.
+  const blocsGuideUtilisateur = `${blocGlossaireGuide([input.primaryKeyword, ...(input.secondaryKeywords ?? [])])}${blocFichesGuide(input)}`;
 
   let bestParsed: ParsedOutput | null = null;
   let bestScore = -1;
@@ -255,8 +279,9 @@ export async function runV7Phase8Pipeline(
   let iteration = 0;
 
   while (iteration < MAX_QUALITY_ITERATIONS) {
-    const feedbackSection = prevFeedback
-      ? `\n\n## Retour qualité passe précédente — corrige impérativement\n${prevFeedback}`
+    const retourDePasse = consigneDePasse(input.improvementFeedback, prevFeedback);
+    const feedbackSection = retourDePasse
+      ? `\n\n## Retour qualité passe précédente — corrige impérativement\n${retourDePasse}${regleTitreActuel(input)}`
       : "";
 
     const userPrompt = `Génère un contenu Axion-IA de type "${config.contentTypeSlug}" (${config.humanLabel}).
@@ -298,8 +323,8 @@ label : ${config.recommendedCtaLabel}
 - "keyTakeaway": 1 à 2 phrases = LE point clé à retenir (synthèse autonome, citable telle quelle par une IA).
 - "expertTake": 1 à 2 phrases = prise de position d'expert (perspective/insight concret), SANS statistique inventée, signée par l'expert nommé ci-dessus.
 
-${consigneAngle(input.jobId)}
-${sectionChiffresVerifies()}## Output attendu (JSON strict, sans balise markdown)
+${consigneAngle(input.jobId)}${blocsGuideUtilisateur}
+${sectionChiffresVerifies()}${blocContenuUtile}## Output attendu (JSON strict, sans balise markdown)
 { title, metaTitle, metaDescription, slug, directAnswer, bodyHtml, faq:[{q,a}×6-8], tags:[string×4-8], keyTakeaway, expertTake }`;
 
     lastPromptHash = hashPrompt(systemPromptWithBrandVoice + userPrompt);

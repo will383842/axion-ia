@@ -84,12 +84,13 @@ describe("route d'aperçu de la refonte", () => {
 });
 
 describe("interrupteur", () => {
-  it("REFONTE vaut 'ancienne' partout (header, footer et chaque clé de pages)", () => {
-    expect(REFONTE.header).toBe("ancienne");
-    expect(REFONTE.footer).toBe("ancienne");
+  it("REFONTE : seuls header, footer, accueil, tarifs et journee-ia sont allumés (groupe 1)", () => {
+    const allumes = ["accueil", "tarifs", "journee-ia"];
+    expect(REFONTE.header).toBe("nouvelle");
+    expect(REFONTE.footer).toBe("nouvelle");
     expect(Object.keys(REFONTE.pages)).toHaveLength(58);
     for (const [cle, valeur] of Object.entries(REFONTE.pages))
-      expect([cle, valeur]).toEqual([cle, "ancienne"]);
+      expect([cle, valeur]).toEqual([cle, allumes.includes(cle) ? "nouvelle" : "ancienne"]);
   });
 });
 

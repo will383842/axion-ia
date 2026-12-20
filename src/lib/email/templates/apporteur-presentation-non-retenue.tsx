@@ -12,13 +12,15 @@ import { salutation } from "../salutation";
 import { EmailLayout, emailStyles } from "./_layout";
 import type { Locale } from "../../../../prisma/generated/client";
 
-export type MotifNonRetenue = "deja-connue" | "hors-champ" | "non-confirmee";
+export type MotifNonRetenue = "deja-connue" | "hors-champ" | "non-confirmee" | "appel-non-retenu";
 
 interface Payload {
   /** « Claire Durand » : seul le prénom est dit. */
   contactName?: string;
   entreprise?: string;
   motif?: MotifNonRetenue;
+  /** Motif « appel-non-retenu » : les faits, écrits pour l'apporteur et relus par l'équipe avant l'envoi. */
+  faits?: string;
 }
 
 interface Props {
@@ -43,21 +45,58 @@ export const COPY_NON_RETENUE = {
     "non-confirmee": "Cette mise en relation n'a finalement pas pu aboutir.",
   },
   fin: "Cette information ne demande aucune démarche de votre part.",
+  // Appel déclaré que l'équipe ne retient pas : les faits, le droit de contester, le délai de réponse.
+  appel: {
+    title: "Votre appel n'a pas pu être retenu",
+    preview: "Nous ne retenons pas l'appel que vous avez déclaré.",
+    corps: (e: string) =>
+      `Nous avons relu l'appel que vous avez déclaré pour ${e || "cette entreprise"}. Nous ne pouvons pas le retenir.`,
+    faits: "Voici les faits sur lesquels repose cette décision :",
+    contestation:
+      "Vous pouvez contester cette décision par écrit, en nous répondant. Nous vous répondrons sous trente jours.",
+  },
 } as const;
 
-function lireMotif(v: unknown): MotifNonRetenue {
+function lireMotif(v: unknown): Exclude<MotifNonRetenue, "appel-non-retenu"> {
   return v === "deja-connue" || v === "hors-champ" ? v : "non-confirmee";
 }
 
 export const apporteurPresentationNonRetenueSubject = (
   _locale: Locale,
   payload: Record<string, unknown> = {},
-): string => COPY_NON_RETENUE.subject(texte((payload as Payload).entreprise));
+): string =>
+  (payload as Payload).motif === "appel-non-retenu"
+    ? COPY_NON_RETENUE.appel.title
+    : COPY_NON_RETENUE.subject(texte((payload as Payload).entreprise));
 
 export function ApporteurPresentationNonRetenueEmail({ locale, payload }: Props) {
   const p = payload as Payload;
   const e = texte(p.entreprise);
   const prenom = texte(p.contactName).split(/\s+/)[0] ?? "";
+  if (p.motif === "appel-non-retenu") {
+    const faits = texte(p.faits);
+    return (
+      <EmailLayout
+        famille="B"
+        preview={COPY_NON_RETENUE.appel.preview}
+        title={COPY_NON_RETENUE.appel.title}
+        locale={locale === "fr" ? "fr" : "en"}
+        sansReseauxSociaux
+        signature="fondateur-court"
+      >
+        <Text style={emailStyles.paragraphStyle}>
+          {salutation({ prenom }, locale)} {COPY_NON_RETENUE.appel.corps(e)}
+        </Text>
+        {faits ? (
+          <>
+            <Text style={emailStyles.paragraphStyle}>{COPY_NON_RETENUE.appel.faits}</Text>
+            <Text style={{ ...emailStyles.paragraphStyle, whiteSpace: "pre-line" }}>{faits}</Text>
+          </>
+        ) : null}
+        <Text style={emailStyles.paragraphStyle}>{COPY_NON_RETENUE.appel.contestation}</Text>
+      </EmailLayout>
+    );
+  }
   return (
     <EmailLayout
       famille="B"

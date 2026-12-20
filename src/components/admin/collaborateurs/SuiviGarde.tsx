@@ -1,6 +1,6 @@
 /**
- * Lot L7 : écran « Suivi des gardes ». Composant SERVEUR, zéro JavaScript client : onglets et filtres sont des liens,
- * les gestes sont des formulaires, le motif s'ouvre dans un <details> (clavier : Entrée ou Espace sur le résumé).
+ * Écran « Suivi des offres de priorité ». Composant SERVEUR, zéro JavaScript client : onglets et filtres sont des
+ * liens, le seul geste (« Nous l'avons appelé ») est un formulaire.
  * Couleur ET forme ET mot : jamais la couleur seule. La jauge est en CSS, avec son texte équivalent.
  */
 import Link from "next/link";
@@ -8,7 +8,6 @@ import { AlertTriangle } from "lucide-react";
 
 import { AdminBadge } from "@/components/admin/ui/AdminBadge";
 import { AdminCard } from "@/components/admin/ui/AdminCard";
-import { gesteSuiviForm } from "@/server/actions/equipe/suivi-demandes";
 import { noterRappelForm } from "@/server/actions/equipe/demandes";
 import { hhMm, jjmm } from "@/server/equipe/demandes/console";
 import {
@@ -27,187 +26,55 @@ import {
 
 export type Onglet = "en-cours" | "a-venir";
 
-const TON_CATEGORIE: Record<FiltreEnCours, "destructive" | "warning" | "neutral" | "success"> = {
-  a_appeler: "destructive",
-  a_verifier: "warning",
-  essayons: "warning",
-  gardee: "neutral",
-  reservee_jour: "success",
+const TON_CATEGORIE: Record<FiltreEnCours, "warning" | "neutral" | "success"> = {
+  prise_en_charge: "warning",
+  offre: "neutral",
+  acceptee_jour: "success",
 };
 
 const LIBELLE_ETAT: Record<FiltreEnCours, string> = {
-  a_appeler: "À appeler par nous",
-  a_verifier: "À vérifier",
-  essayons: "Nous essayons aussi",
-  gardee: "Gardée",
-  reservee_jour: "Réservée",
+  prise_en_charge: "Prise en charge par la Société",
+  offre: "Offre en cours",
+  acceptee_jour: "Prise par l'apporteur, traitée par la Société",
 };
 
 const QUAND_TON: Record<FiltreAVenir, "neutral" | "warning" | "info"> = {
   rappel_1h: "neutral",
   heure_limite: "warning",
-  second_essai: "warning",
   reservation_expire: "info",
-  blocage_fin: "info",
-  absence: "neutral",
 };
 
 const LIBELLE_TYPE: Record<FiltreAVenir, string> = {
   rappel_1h: "Rappel 1 h avant",
-  heure_limite: "Heure limite",
-  second_essai: "2e essai attendu",
+  heure_limite: "Heure limite de l'offre",
   reservation_expire: "Réservation qui expire",
-  blocage_fin: "Blocage qui se termine",
-  absence: "Absence",
 };
 
 interface Props {
   onglet: Onglet;
   filtre: string | null;
   base: string;
-  /** Adresse de cette page, sans paramètre (retour des gestes). */
+  /** Adresse de cette page, sans paramètre (liens des onglets et des filtres). */
   retour: string;
-  superAdmin: boolean;
-  resultat: "ok" | "refus" | null;
   enCours: SuiviEnCours | null;
   aVenir: SuiviAVenir | null;
   maintenant: Date;
 }
 
-function Motif({
-  demandeId,
-  geste,
-  retour,
-  libelle,
-  bouton,
-}: {
-  demandeId: string;
-  geste: "deroger" | "rien" | "fausse" | "lever";
-  retour: string;
-  libelle: string;
-  bouton: string;
-}) {
-  const champ = `motif-${geste}-${demandeId}`;
+function Actions({ l }: { l: LigneEnCours }) {
+  if (l.categorie !== "prise_en_charge") return <span className="text-sm">aucune action</span>;
   return (
-    <details className="inline-block align-top">
-      <summary className="min-h-11 cursor-pointer content-center rounded border px-3 font-medium focus-visible:outline-2">
-        {libelle}
-      </summary>
-      <form action={gesteSuiviForm} className="mt-2 max-w-xs space-y-2">
-        <input type="hidden" name="demandeId" value={demandeId} />
-        <input type="hidden" name="geste" value={geste} />
-        <input type="hidden" name="retour" value={retour} />
-        <label htmlFor={champ} className="block text-sm">
-          Motif (15 caractères au moins, sans nom ni coordonnée)
-        </label>
-        <textarea
-          id={champ}
-          name="motif"
-          required
-          minLength={15}
-          maxLength={500}
-          rows={3}
-          className="w-full rounded border px-2 py-1"
-        />
-        <button type="submit" className="min-h-11 rounded border px-4 font-semibold">
-          {bouton}
-        </button>
-      </form>
-    </details>
+    <form action={noterRappelForm}>
+      <input type="hidden" name="demandeId" value={l.id} />
+      <input type="hidden" name="issue" value="joint" />
+      <button type="submit" className="min-h-11 rounded border px-3 font-semibold">
+        Nous l&apos;avons appelé
+      </button>
+    </form>
   );
 }
 
-function Actions({
-  l,
-  retour,
-  superAdmin,
-}: {
-  l: LigneEnCours;
-  retour: string;
-  superAdmin: boolean;
-}) {
-  const gestes: React.ReactNode[] = [];
-  if (l.categorie === "a_appeler") {
-    gestes.push(
-      <form action={noterRappelForm} key="appele">
-        <input type="hidden" name="demandeId" value={l.id} />
-        <input type="hidden" name="issue" value="joint" />
-        <button type="submit" className="min-h-11 rounded border px-3 font-semibold">
-          Nous l&apos;avons appelé
-        </button>
-      </form>,
-    );
-    if (superAdmin) {
-      gestes.push(
-        <Motif
-          key="deroger"
-          demandeId={l.id}
-          geste="deroger"
-          retour={retour}
-          libelle="Rendre à l'apporteur"
-          bouton="Accorder la dérogation"
-        />,
-      );
-    }
-  }
-  if (l.categorie === "essayons") {
-    gestes.push(
-      <form action={noterRappelForm} key="appele">
-        <input type="hidden" name="demandeId" value={l.id} />
-        <input type="hidden" name="issue" value="joint" />
-        <button type="submit" className="min-h-11 rounded border px-3 font-semibold">
-          Nous l&apos;avons appelé
-        </button>
-      </form>,
-    );
-  }
-  if (superAdmin && l.categorie === "a_verifier") {
-    gestes.push(
-      <Motif
-        key="rien"
-        demandeId={l.id}
-        geste="rien"
-        retour={retour}
-        libelle="Rien à signaler"
-        bouton="Confirmer : rien à signaler"
-      />,
-      <Motif
-        key="fausse"
-        demandeId={l.id}
-        geste="fausse"
-        retour={retour}
-        libelle="Fausse déclaration"
-        bouton="Annuler la réservation"
-      />,
-    );
-  }
-  if (superAdmin && l.bloquee) {
-    gestes.push(
-      <Motif
-        key="lever"
-        demandeId={l.id}
-        geste="lever"
-        retour={retour}
-        libelle="Lever le blocage"
-        bouton="Lever le blocage"
-      />,
-    );
-  }
-  if (gestes.length === 0) return <span className="text-sm">aucune action</span>;
-  return <div className="flex flex-wrap items-start gap-2">{gestes}</div>;
-}
-
-function LigneEnCoursVue({
-  l,
-  retour,
-  superAdmin,
-  base,
-}: {
-  l: LigneEnCours;
-  retour: string;
-  superAdmin: boolean;
-  base: string;
-}) {
+function LigneEnCoursVue({ l, base }: { l: LigneEnCours; base: string }) {
   return (
     <tr className="border-t align-top">
       <td className="p-2">
@@ -232,14 +99,11 @@ function LigneEnCoursVue({
       </td>
       <td className="p-2">{l.entreprise}</td>
       <td className="p-2">
-        <AdminBadge tone={TON_CATEGORIE[l.categorie]} plein={l.categorie === "a_appeler"}>
-          {l.categorie === "a_appeler" ? <AlertTriangle aria-hidden className="size-4" /> : null}
-          {LIBELLE_ETAT[l.categorie]}
-        </AdminBadge>
+        <AdminBadge tone={TON_CATEGORIE[l.categorie]}>{LIBELLE_ETAT[l.categorie]}</AdminBadge>
       </td>
       <td className="p-2">{l.promesse ? `${jjmm(l.promesse)} à ${hhMm(l.promesse)}` : "aucun"}</td>
       <td className="p-2">
-        <Actions l={l} retour={retour} superAdmin={superAdmin} />
+        <Actions l={l} />
       </td>
     </tr>
   );
@@ -284,28 +148,17 @@ export function SuiviGarde(p: Props) {
   const filtreActif = p.filtre && filtres.includes(p.filtre) ? p.filtre : null;
   const lien = (onglet: Onglet, filtre?: string) =>
     `${p.retour}?onglet=${onglet}${filtre ? `&filtre=${filtre}` : ""}`;
-  const aAppeler = p.enCours?.compteurs.a_appeler ?? 0;
+  const priseEnCharge = p.enCours?.compteurs.prise_en_charge ?? 0;
 
   return (
     <>
-      {aAppeler > 0 ? (
+      {priseEnCharge > 0 ? (
         <div role="alert" className="mb-4 rounded border-2 border-current p-3 font-semibold">
           <AlertTriangle aria-hidden className="mr-2 inline size-5 align-text-bottom" />
-          {aAppeler === 1
-            ? "1 demande est à appeler par nous maintenant."
-            : `${aAppeler} demandes sont à appeler par nous maintenant.`}
+          {priseEnCharge === 1
+            ? "1 demande prise en charge par la Société attend notre appel."
+            : `${priseEnCharge} demandes prises en charge par la Société attendent notre appel.`}
         </div>
-      ) : null}
-      {p.resultat === "ok" ? (
-        <p role="status" className="mb-3 font-medium">
-          C&apos;est fait.
-        </p>
-      ) : p.resultat === "refus" ? (
-        <p role="alert" className="mb-3 font-medium">
-          Geste refusé. Vérifiez l&apos;état de la demande et le motif (15 caractères au moins, sans
-          nom ni coordonnée), puis recommencez. Seul le super administrateur peut accorder une
-          dérogation, trancher une vérification ou lever un blocage.
-        </p>
       ) : null}
 
       <nav aria-label="Onglets du suivi" className="mb-3 flex gap-2 border-b-2">
@@ -373,11 +226,11 @@ export function SuiviGarde(p: Props) {
                 className="overflow-x-auto"
                 tabIndex={0}
                 role="region"
-                aria-label="Demandes en cours"
+                aria-label="Offres et prises en charge en cours"
               >
                 <table className="w-full text-left text-sm">
                   <caption className="sr-only">
-                    Demandes en cours, les plus urgentes en haut
+                    Offres en cours et demandes prises en charge, les plus urgentes en haut
                   </caption>
                   <thead>
                     <tr>
@@ -403,13 +256,7 @@ export function SuiviGarde(p: Props) {
                   </thead>
                   <tbody>
                     {lignes.map((l) => (
-                      <LigneEnCoursVue
-                        key={l.id}
-                        l={l}
-                        retour={p.retour}
-                        superAdmin={p.superAdmin}
-                        base={p.base}
-                      />
+                      <LigneEnCoursVue key={l.id} l={l} base={p.base} />
                     ))}
                   </tbody>
                 </table>

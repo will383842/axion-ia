@@ -1,6 +1,9 @@
 import { test, expect, type Page } from "@playwright/test";
 
-import { activerApercu, axeSansErreur, eteindreApercu, liensDuMain } from "./outils";
+import { activerApercu, axeSansErreur, eteindreApercu, verifierLiensDuMain } from "./outils";
+
+// CI : chaque page vérifie axe et tous les liens de <main> ; 30 s ne suffisent pas sur un runner chargé (audit du 17/12).
+test.describe.configure({ timeout: 90_000 });
 
 /**
  * Audit IA v2027 (hub, trois niveaux, demande, prix) : aperçu admin (cookie d'aperçu, projet `chromium` seulement :
@@ -71,7 +74,8 @@ test.describe("Audit IA v2027, aperçu éteint", () => {
       const html = await page.content();
       expect(html).not.toContain('data-refonte="2027"');
       expect(html).not.toContain("/refonte/pages/audit.css");
-      expect(html).not.toContain("/refonte/socle-2027.css");
+      // Une balise `preload` peut apparaître après hydratation (préchargement des liens vers les pages allumées) : seule une feuille APPLIQUÉE compte.
+      expect(html).not.toMatch(/<link[^>]*rel="stylesheet"[^>]*socle-2027\.css/);
     });
   }
 
@@ -122,10 +126,8 @@ test.describe("Audit IA v2027, aperçu allumé", () => {
 
         if (l === 390 || l === 1440) {
           await axeSansErreur(page);
-          for (const href of await liensDuMain(page)) {
-            const rep = await page.request.get(href, { maxRedirects: 5 });
-            expect(rep.status(), href).toBeLessThan(400);
-          }
+          // Les liens ne dépendent pas de la largeur : contrôle une seule fois (390).
+          if (l === 390) await verifierLiensDuMain(page);
         }
         expect(erreurs).toEqual([]);
       });

@@ -66,6 +66,7 @@ import {
 } from "@/features/commercial-application/identite-reservation-vsl";
 import { champVilleDuTour, identiteDuJetonTour } from "@/features/tour-de-france/identite-visio";
 import { identiteDuJetonReservation } from "@/server/qualiopi/formateurs-independants/identite-reservation";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 
 /**
  * Rendu à chaque requête.
@@ -76,10 +77,24 @@ import { identiteDuJetonReservation } from "@/server/qualiopi/formateurs-indepen
  */
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+const metadataAncienne: Metadata = {
   title: { absolute: "Confirmer votre rendez-vous · Axion-IA.com" },
   robots: { index: false, follow: false },
 };
+
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
+  const { locale } = await params;
+  const sp = await searchParams;
+  // Mêmes conditions que le corps : rendez-vous public, sans jeton de préremplissage (apporteur, formateur, tour).
+  const rdv = lireChoixRendezVous(sp[PARAM_RDV]);
+  const publicSansJeton =
+    sp[PARAM_JETON_VSL] === undefined && (!rdv || rdv === "projet" || rdv === "diagnostic");
+  if (publicSansJeton && (await pageNouvelle("appel", locale))) {
+    const { metaReserver2027 } = await import("../_v2027/meta-2027");
+    return avecApercu("appel", metaReserver2027);
+  }
+  return metadataAncienne;
+}
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -189,6 +204,40 @@ export default async function ReserverPage({ params, searchParams }: Props) {
     (!reprise && choix === "formateur"
       ? await identiteDuJetonReservation(sp[PARAM_JETON_VSL])
       : null);
+
+  // Refonte 2027 : le nouveau formulaire remplace SEUL le rendu ci-dessous, pour les rendez-vous publics (même action,
+  // mêmes champs). Interrupteur éteint : jamais atteint. Les formulaires préremplis par jeton (apporteur, formateur,
+  // tour) ne changent pas.
+  if (
+    (choix === "projet" || choix === "diagnostic") &&
+    !identiteTour &&
+    !prerempli &&
+    (await pageNouvelle("appel", locale))
+  ) {
+    const { adresseDeLaPorte, porteDuFormulaire, rendreReserver2027 } =
+      await import("../_v2027/rendre-reserver");
+    const porte = porteDuFormulaire(sp["porte"], reprise?.valeurs[CHAMPS.porte]);
+    const champsDuSuivi = suiviSelonAccord(suivi, await provenanceAccepteeDuVisiteur(suivi));
+    return rendreReserver2027({
+      debut,
+      porte,
+      questions: et.questions,
+      formats: formatsProposes(choix, et.lieux?.formats),
+      ...(reprise
+        ? { erreurs: reprise.erreurs, valeurs: reprise.valeurs, abandonnes: reprise.abandonnes }
+        : {}),
+      action: soumettreLaReservation,
+      locale,
+      champLocale: CHAMP_LOCALE,
+      champLeurre: CHAMP_LEURRE,
+      retourAuCalendrier: adresseDeLaPorte(locale, porte, depuis, suivi),
+      champsCaches: {
+        ...(choixExplicite ? { [CHAMP_RDV]: choixExplicite } : {}),
+        ...(depuis ? { [CHAMP_DEPUIS]: depuis } : {}),
+        ...champsDuSuivi,
+      },
+    });
+  }
 
   return (
     <div className="bg-canvas min-h-screen pt-6 pb-16 sm:pt-10">

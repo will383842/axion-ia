@@ -330,10 +330,10 @@ peine. Les marqueurs de cette PR (`FENETRE_CONTACT_SUR_PLACE_JOURS`,
 
 **La cause : les deux conteneurs ne se bâtissent pas de la même façon.**
 
-| Conteneur           | Ce qu'il exécute                 | Comment il est bâti                | Délai après fusion |
-| ------------------- | -------------------------------- | ---------------------------------- | ------------------ |
-| **app** `mqbmlz…`   | `server.js` (Next standalone)    | image GHCR, GitHub Actions         | **47-56 min**      |
-| **worker** `oqj5u…` | `tsx src/server/queue/worker.ts` | Coolify, depuis les SOURCES **TS** | **~3 min**         |
+| Conteneur           | Ce qu'il exécute                               | Comment il est bâti                | Délai après fusion |
+| ------------------- | ---------------------------------------------- | ---------------------------------- | ------------------ |
+| **app** `mqbmlz…`   | `server.js` (Next standalone)                  | image GHCR, GitHub Actions         | **47-56 min**      |
+| **worker** `oqj5u…` | `node --import tsx src/server/queue/worker.ts` | Coolify, depuis les SOURCES **TS** | **~3 min**         |
 
 Le worker n'a **pas de build** : il interprète le TypeScript. Coolify le reconstruit
 en quelques minutes depuis le dépôt, sans attendre le SSG des 17 629 routes.

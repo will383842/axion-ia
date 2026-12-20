@@ -11,18 +11,34 @@ import { buildVoyageEmbeddingText } from "./dedup/texte-a-vectoriser";
 import { texteDe, nettoyer } from "./porte-qualite/html";
 import { contenuDepuisSortie } from "./porte-qualite/observation";
 import { vecteursDeLaFile } from "./vecteurs-file";
-import { cosinus } from "./porte-qualite/semantique";
+import { cosinus, voisinsLesPlusProches } from "./porte-qualite/semantique";
 import { chargerCarteRequetes } from "./strategie/carte-requetes-source";
-import { completerContexteReel, type PortsContexteReel } from "./porte-qualite/contexte-reel";
+import {
+  completerContexteReel,
+  prefixeReservation,
+  type PortsContexteReel,
+} from "./porte-qualite/contexte-reel";
 import {
   declarerIntention,
   type IssueDeclaration,
   type PortsDeclaration,
 } from "./porte-qualite/declarer-intention";
 import { testerLienSite, type FetchLien } from "./porte-qualite/test-lien";
+import { ID_FAQ_NON_COMPAREE } from "./porte-qualite/criteres/unicite";
 import type { ContenuPorte, ContextePorte, VoisinSemantique } from "./porte-qualite/types";
 
 const VOISINS_RETENUS = 5;
+
+/**
+ * Interrupteur de la comparaison avec la FAQ publiée. ABSENT (ou toute valeur autre que « true ») =
+ * comportement actuel : la FAQ est comparée. Exactement « true » = FAQ NON comparée : aucun appel
+ * d'embeddings pour elle, aucun voisin de type faq.
+ */
+export const VARIABLE_FAQ_DESACTIVEE = "CONTENT_PORTE_B06_FAQ_DESACTIVEE";
+
+export function faqDesactivee(env: Readonly<Record<string, string | undefined>> = process.env) {
+  return env[VARIABLE_FAQ_DESACTIVEE] === "true";
+}
 
 function urlSite(): string {
   return process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://axion-ia.com";
@@ -88,7 +104,85 @@ async function voisinsReels(
     etat: "publie" as const,
     cosinus: Number(l.similarity),
   }));
-  return [...publies, ...(await voisinsEnFile(jobId, vecteur))];
+  // La FAQ n'est qu'une ALERTE (jamais bloquante) : son échec (au-delà de FAQ_MAX, lot Voyage raté)
+  // ne neutralise pas B06 pour les articles et la file. On le journalise et on le dit en preuve.
+  let faq: ReadonlyArray<VoisinSemantique>;
+  try {
+    if (faqDesactivee()) {
+      // Interrupteur actif : faq=[] est voulu, mais jamais silencieux (le journal dit pourquoi la FAQ manque).
+      console.warn(
+        JSON.stringify({
+          event: "porte_qualite.b06_faq_desactivee",
+          variable: VARIABLE_FAQ_DESACTIVEE,
+        }),
+      );
+      faq = [];
+    } else {
+      faq = await voisinsFaq(vecteur);
+    }
+  } catch (e) {
+    console.warn(
+      JSON.stringify({
+        event: "porte_qualite.b06_faq_non_comparee",
+        erreur: e instanceof Error ? e.message : String(e),
+      }),
+    );
+    faq = [{ id: ID_FAQ_NON_COMPAREE, type: "faq", url: null, etat: "publie", cosinus: 0 }];
+  }
+  return [...publies, ...faq, ...(await voisinsEnFile(jobId, vecteur))];
+}
+
+/** Questions de la FAQ publiée comparées au maximum (les plus récentes d'abord). */
+export const FAQ_MAX = 3000;
+
+/**
+ * Voisins = questions de la FAQ PUBLIÉE (leur vecteur n'est pas en base : colonne absente, pas de
+ * migration). Texte = question + réponse, vectorisé PAR LOTS avec le cache par empreinte de
+ * `vecteursDeLaFile` : une question inchangée n'est jamais renvoyée à Voyage tant que le processus
+ * vit. Un lot en échec, un vecteur manquant ou plus de `FAQ_MAX` questions LÈVE ; `voisinsReels` rattrape
+ * cette levée (la FAQ n'est qu'une alerte) et la remplace par une preuve « FAQ non comparée ».
+ *
+ * Après un redémarrage du processus, le cache est vide : tous les vecteurs de la FAQ sont
+ * recalculés (par lots de TAILLE_LOT) au premier contrôle, puis servis par le cache, dans la limite
+ * de `EMBEDDINGS_MAX_PAR_DEMARRAGE` textes par démarrage (au-delà : la FAQ est « non comparée »).
+ * Pas de persistance (pas de migration). `CACHE_MAX` doit rester ≥ 2 × (FAQ_MAX + FILE_MAX).
+ */
+async function voisinsFaq(
+  vecteur: ReadonlyArray<number>,
+): Promise<ReadonlyArray<VoisinSemantique>> {
+  const lignes = await prisma.fAQ.findMany({
+    where: { status: "published" },
+    select: { id: true, slug: true, questionFr: true, answerFr: true },
+    orderBy: { updatedAt: "desc" },
+    take: FAQ_MAX + 1,
+  });
+  if (lignes.length > FAQ_MAX) {
+    // Jamais tronquer en silence : B06 rendrait « ok » sans avoir tout comparé.
+    throw new Error(`FAQ publiée au-delà de ${FAQ_MAX} questions : comparaison incomplète`);
+  }
+  if (lignes.length === 0) return [];
+  const vecteurs = await vecteursDeLaFile(
+    lignes.map((l) =>
+      buildVoyageEmbeddingText({
+        title: l.questionFr,
+        metaDescription: null,
+        bodyText: texteDe(nettoyer(l.answerFr)),
+      }),
+    ),
+    { plafonne: true },
+  );
+  // Les plus proches seulement (comme les articles) ; un vecteur illisible reste en tête (NaN).
+  return voisinsLesPlusProches(
+    vecteur,
+    lignes.map((l, i) => ({
+      id: l.id,
+      type: "faq",
+      url: `/fr/faq/${l.slug}`,
+      etat: "publie" as const,
+      embedding: vecteurs[i]!,
+    })),
+    VOISINS_RETENUS,
+  );
 }
 
 const STATUTS_EN_FILE = [
@@ -255,6 +349,28 @@ export async function declarerIntentionReelle(
     return { issue: "non_declarable", raison: "base factice (build)" };
   }
   return declarerIntention(portsDeclarationReels(), { jobId, motCle });
+}
+
+/**
+ * B05 : rend une intention réservée par CE job quand il n'est pas publié. Sans cela, un contenu
+ * retenu puis rejeté bloquerait le mot-clé sans fin. Une nouvelle tentative la déclare de nouveau.
+ * Ne lève jamais ; ne touche ni la réservation d'un autre job, ni une intention couverte.
+ */
+export async function libererIntentionReelle(jobId: string, cle: string): Promise<void> {
+  try {
+    await prisma.contentIntention.updateMany({
+      where: { requeteNormalisee: cle, etat: "reservee", source: prefixeReservation(jobId) },
+      data: { etat: "libre" },
+    });
+  } catch (e) {
+    console.warn(
+      JSON.stringify({
+        event: "porte_qualite.liberation_echouee",
+        jobId,
+        erreur: e instanceof Error ? e.message.slice(0, 160) : "inconnue",
+      }),
+    );
+  }
 }
 
 /** Phrase lisible pour le rapport d'un dépôt ou d'une réparation. */

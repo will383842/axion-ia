@@ -22,6 +22,7 @@ import { Fleche, Marque, ROLE_DE, ROLES_ORDRE, Visage, type RoleCle } from "./ro
 import { JsonLdGraph } from "@/components/marketing/JsonLdGraph";
 import { filtrerFichesCarte, type FiltreCarte } from "@/lib/equipe/carte-filtre";
 import { buildCarteItemListJsonLd } from "@/lib/seo/equipe-hub-jsonld";
+import { MENTION_NOUVEL_ARRIVANT } from "@/lib/equipe/nouvel-arrivant";
 import { HUB_TYPE_APPEL_BOUTON, HUB_TYPE_PERSONNE_PRES } from "@/content/equipe/hub-type";
 
 const LIBELLE_ROLE_PLURIEL: Readonly<Record<RoleCle, string>> = {
@@ -63,6 +64,12 @@ function Fiche({
         <Marque role={role} />
         <span>{libelleRole(f)}</span>
       </span>
+      {f.nouvelArrivant ? (
+        <p className="nv-txt">
+          <span className="nv-m" aria-hidden="true" />
+          {MENTION_NOUVEL_ARRIVANT}
+        </p>
+      ) : null}
       {f.ligneCarte ? <p className="ligne">{f.ligneCarte}</p> : null}
       <a className="voir" href={href}>
         Voir la page de {f.nom} <span aria-hidden="true">→</span>
@@ -96,7 +103,9 @@ function Point({
 }) {
   const role = ROLE_DE[f.categorie];
   const lieu = amas.lieux[f.slug] ?? amas.libelle;
-  const nom = `${f.nom}, ${CATEGORIES[f.categorie].libelleSingulier}, ${lieu}`;
+  const nom = `${f.nom}, ${CATEGORIES[f.categorie].libelleSingulier}, ${lieu}${
+    f.nouvelArrivant ? `. ${MENTION_NOUVEL_ARRIVANT}` : ""
+  }`;
   const px = (x / LARGEUR_CARTE) * 100;
   const py = (y / HAUTEUR_CARTE) * 100;
   const cote = px > 50 ? "g" : "d";
@@ -122,6 +131,7 @@ function Point({
         aria-describedby={miniFiches ? `mf-${f.slug}` : undefined}
       >
         <Marque role={role} />
+        {f.nouvelArrivant ? <span className="nv-pt" aria-hidden="true" /> : null}
       </a>
       {miniFiches ? (
         <>
@@ -129,6 +139,7 @@ function Point({
           <label htmlFor={`mf-r-${f.slug}`} className={`dot tact c-${role}`}>
             <span className="sr-only">{nom}</span>
             <Marque role={role} />
+            {f.nouvelArrivant ? <span className="nv-pt" aria-hidden="true" /> : null}
           </label>
         </>
       ) : null}
@@ -260,6 +271,7 @@ function CarteTracee({
   const initial =
     filtreInitial !== "tous" && rolesPresents.includes(filtreInitial) ? filtreInitial : "tous";
   const rangDe = new Map(d.amas.flatMap((a) => a.personnes).map((f, i) => [f.slug, i] as const));
+  const nbNouveaux = d.amas.flatMap((a) => a.personnes).filter((f) => f.nouvelArrivant).length;
 
   return (
     <>
@@ -410,6 +422,13 @@ function CarteTracee({
                   <span className="nb2">{compteRole(r)}</span>
                 </li>
               ))}
+              {nbNouveaux > 0 ? (
+                <li className="nv-leg">
+                  <span className="nv-m" aria-hidden="true" />
+                  <span className="lb">{MENTION_NOUVEL_ARRIVANT}</span>
+                  <span className="nb2">{nbNouveaux}</span>
+                </li>
+              ) : null}
             </ul>
             <p className="regle">
               Sur une carte de personne, le fond dit collaboratrice ou collaborateur&nbsp;; la forme
@@ -604,6 +623,12 @@ export function ListeParRegion({
                           <span key={f.slug}>
                             {i > 0 ? ", " : ""}
                             <a href={hrefFiche(f.slug)}>{f.nom}</a>
+                            {f.nouvelArrivant ? (
+                              <span className="nv-l">
+                                <span className="nv-m" aria-hidden="true" />
+                                {MENTION_NOUVEL_ARRIVANT}
+                              </span>
+                            ) : null}
                           </span>
                         ))}
                       </span>

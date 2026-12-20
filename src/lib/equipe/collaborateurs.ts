@@ -13,6 +13,7 @@ import { photoEnAttenteDeValidation } from "./photo-publique";
 import { lireSimilarites } from "@/server/equipe/textes/similarites";
 import { estSlugRedirige } from "./redirections";
 import { lireFicheProvisoire, type FicheProvisoirePublique } from "./provisoire-lecture";
+import { debutFenetreNouvelArrivant, estNouvelArrivant } from "./nouvel-arrivant";
 import { STATUTS_PARCOURS_PROVISOIRE } from "@/features/apporteurs-reseau/page-provisoire-regles";
 
 export type { MembrePublic } from "./depuis-membre";
@@ -265,6 +266,49 @@ export function lireArriveesParSlug(slugs: readonly string[]): Promise<Map<strin
       const d = m.apporteurReseauId ? dateDe.get(m.apporteurReseauId) : undefined;
       if (d) sortie.set(m.slug, d);
     }
+    return sortie;
+  });
+}
+
+/**
+ * Slugs des collaborateurs « nouveaux arrivants » (règle unique : `nouvel-arrivant.ts`), parmi ceux demandés.
+ * Contresigné (statut `signe`) depuis moins de 60 jours ; résilié ou effacé : jamais. Deux lectures au plus,
+ * quel que soit le nombre de fiches. Seuls des slugs sortent d'ici, jamais une date.
+ */
+export function lireNouveauxArrivants(
+  slugs: readonly string[],
+  maintenant: Date = new Date(),
+): Promise<Set<string>> {
+  return ouVide<Set<string>>(new Set(), async () => {
+    const sortie = new Set<string>();
+    if (slugs.length === 0) return sortie;
+    const membres = await prisma.teamMember.findMany({
+      where: {
+        slug: { in: [...slugs] },
+        apporteurReseauId: { not: null },
+        // Fiches publiées ET fiches à page provisoire (public de l'accord « page sur le site »).
+        status: { in: ["publie", ...STATUTS_PARCOURS_PROVISOIRE] },
+        erasureRequestedAt: null,
+      },
+      select: { slug: true, apporteurReseauId: true },
+    });
+    const ids = membres.flatMap((m) => (m.apporteurReseauId ? [m.apporteurReseauId] : []));
+    if (ids.length === 0) return sortie;
+    const accords = await prisma.apporteurReseau.findMany({
+      where: {
+        id: { in: ids },
+        statut: "signe",
+        resilieAt: null,
+        effaceLe: null,
+        signeParSocieteAt: { gt: debutFenetreNouvelArrivant(maintenant) },
+      },
+      select: { id: true, signeParSocieteAt: true },
+    });
+    const recents = new Set(
+      accords.filter((a) => estNouvelArrivant(a.signeParSocieteAt, maintenant)).map((a) => a.id),
+    );
+    for (const m of membres)
+      if (m.apporteurReseauId && recents.has(m.apporteurReseauId)) sortie.add(m.slug);
     return sortie;
   });
 }

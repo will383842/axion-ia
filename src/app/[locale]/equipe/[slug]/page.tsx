@@ -60,6 +60,7 @@ import { LIBELLE_PLUME_IA, SLUG_PLUME_IA } from "@/lib/seo/plume-ia";
 import { cache } from "react";
 import {
   lireReperesFiche,
+  lireNouveauxArrivants,
   resoudreFicheEquipe as resoudreSansCache,
 } from "@/lib/equipe/collaborateurs";
 import { ficheDepuisMembre, type MembrePublic } from "@/lib/equipe/depuis-membre";
@@ -71,7 +72,7 @@ import {
 import { PageHubType } from "@/components/equipe/hub-type/PageHubType";
 import { buildHubTypeJsonLd } from "@/lib/seo/hub-type-jsonld";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
-import { promesseQuatreHeures } from "@/server/equipe/demandes/promesse";
+import { promesseInformation } from "@/server/equipe/demandes/promesse";
 import { PageFondateur } from "@/components/equipe/fondateur/PageFondateur";
 import { chargerPageFondateurV2 as chargerFondateurSansCache } from "@/lib/equipe/fondateur/page-v2";
 import { buildGrapheFondateur } from "@/lib/seo/fondateur-jsonld";
@@ -96,11 +97,11 @@ const chargerPageFondateurV2 = cache(() =>
   }),
 );
 
-/** La promesse des 4 heures peut-elle être faite (mêmes conditions serveur que l'information : interrupteurs, pause, accord, opposition) ? Faux au moindre doute. */
+/** L'information de la personne peut-elle être promise (mêmes conditions serveur que l'information : interrupteurs, pause, accord, opposition) ? Faux au moindre doute. */
 const promesseDuMembre = cache(async (slug: string): Promise<boolean> => {
   try {
     const reperes = await lireReperesFiche(slug);
-    return await promesseQuatreHeures(reperes?.memberId);
+    return await promesseInformation(reperes?.memberId);
   } catch {
     return false;
   }
@@ -132,6 +133,19 @@ const ficheDuMembre = cache(async (slug: string, membre: MembrePublic) => {
   }
 });
 
+/**
+ * Contrat contresigné depuis moins de 60 jours, ni résilié ni effacé (règle unique : `nouvel-arrivant.ts`).
+ * Interrupteur `equipe.nouvel_arrivant` éteint ou erreur : faux.
+ */
+const membreNouvelArrivant = cache(async (slug: string): Promise<boolean> => {
+  try {
+    if (!(await interrupteurEquipeActif(CLES_EQUIPE.nouvelArrivant))) return false;
+    return (await lireNouveauxArrivants([slug])).has(slug);
+  } catch {
+    return false;
+  }
+});
+
 /** Points réels de la carte de France d'une fiche (même lecture que le hub) ; base stub ou erreur : `undefined`. */
 const carteDesMembres = cache(async (): Promise<DonneesCarte | undefined> => {
   try {
@@ -144,7 +158,7 @@ const carteDesMembres = cache(async (): Promise<DonneesCarte | undefined> => {
   }
 });
 
-// ISR 1 h (était 24 h) : la fiche calcule la promesse des 4 heures au rendu. La pause d'une personne
+// ISR 1 h (était 24 h) : la fiche calcule la promesse d'information au rendu. La pause d'une personne
 // revalide la fiche aussitôt (`basculerInformationAction`) ; les interrupteurs, eux, ne s'écrivent que par la
 // commande du pilote (hors requête, pas de `revalidatePath`) : ils se voient au plus tard 1 h plus tard.
 // `force-dynamic` reste exclu (audit Web Vitals 2026-05-15 — annulait silencieusement le cache).
@@ -450,6 +464,7 @@ export default async function PublicAuthorPage({ params }: Props) {
     const publique = fichePublique(fiche);
     if (!publique || publique.slug !== fiche.slug) notFound();
     const carteFrance = await carteDesMembres();
+    const nouvelArrivant = await membreNouvelArrivant(slug);
     const contactPage = await interrupteurEquipeActif(CLES_EQUIPE.contactPage);
     // Hub du type, seulement indexable (N ≥ 2) : fil d'Ariane à 4 niveaux. Sinon `undefined` : 3 niveaux, inchangé.
     const hubType = await hubDuMembre(resolu.membre.category);
@@ -466,7 +481,7 @@ export default async function PublicAuthorPage({ params }: Props) {
             filAriane
             contactPage={contactPage}
             promesse={await promesseDuMembre(slug)}
-            fiche={publique}
+            fiche={nouvelArrivant ? { ...publique, nouvelArrivant: true } : publique}
             contenu={contenu}
             indexable
             {...(hub ? { hub } : {})}

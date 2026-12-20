@@ -8,7 +8,11 @@ import { getSignedUrlR2, isR2Configured } from "@/lib/r2-storage";
 
 import { avenantActif } from "@/features/apporteurs-reseau/avenant/depot";
 import { lireLivret } from "@/features/apporteurs-reseau/documents-prives";
-import { avenant28Affiche, documentsRemis } from "@/features/apporteurs-reseau/documents-remis";
+import {
+  avenant28Affiche,
+  avenantAffiche,
+  documentsRemis,
+} from "@/features/apporteurs-reseau/documents-remis";
 import { carteVisiteActive } from "@/features/apporteurs-reseau/interrupteur-carte-visite";
 import { depotAutorise } from "@/features/apporteurs-reseau/dossier-ferme";
 import type { PieceVue } from "@/features/apporteurs-reseau/donnees";
@@ -16,31 +20,30 @@ import { AIDE_PIECE, LIBELLE_PIECE, PIECES_VIGILANCE } from "@/features/apporteu
 import { DUREE_COMPTABLE_ANS } from "@/features/apporteurs-reseau/purge-rgpd-regles";
 import { dateFrancaise, libelleMotif } from "@/features/apporteurs-reseau/signature-regles";
 
+import { lireVueEmail } from "../changement-email-lecture";
 import { DepotPiece } from "../DepotPiece";
+import { MonAdresseEmail } from "../MonAdresseEmail";
 import { MonCompteBancaire } from "../MonCompteBancaire";
 import { CompteEtat } from "../_vues/CompteEtat";
 import { estConsole, type ContexteEspace } from "../_vues/contexte";
 import { LienInerte } from "../_vues/LienInerte";
 import { PieceEtat } from "../_vues/PieceEtat";
 import { Carte } from "./blocs/Carte";
-import {
-  CarteAffichage,
-  CarteBientot,
-  CarteCompte,
-  CarteSecurite,
-  LIEN,
-} from "./compte/CartesCompte";
+import { CarteAffichage, CarteCompte, CarteSecurite, LIEN } from "./compte/CartesCompte";
 import { lireCompteV10 } from "./compte/lireCompteV10";
 import { TEXTES_COMPTE_V10 as T } from "./textes-v10/compte";
 
 const VALIDITE_LIEN_AVENANT_S = 15 * 60;
 
 /** Lien signé (15 min) vers le PDF de l'avenant accepté, émis après la vérification du lien du dossier. */
-async function lienPdfAvenant(pdfCle: string | null): Promise<string | null> {
+async function lienPdfAvenant(
+  pdfCle: string | null,
+  nom = "Avenant-2.8-Axion-IA.com.pdf",
+): Promise<string | null> {
   if (!pdfCle || !isR2Configured()) return null;
   try {
     return await getSignedUrlR2(pdfCle, VALIDITE_LIEN_AVENANT_S, {
-      fichier: { nom: "Avenant-2.8-Axion-IA.com.pdf", disposition: CONSULTATION },
+      fichier: { nom, disposition: CONSULTATION },
     });
   } catch {
     return null;
@@ -53,6 +56,8 @@ export interface PropsVueMonCompteV10 {
   readonly statut: string;
   readonly aContratSigne: boolean;
   readonly pieces: readonly PieceVue[];
+  /** La valeur de `?email=` (non fiable : seul un code connu affiche un texte). */
+  readonly codeEmail?: string;
 }
 
 export async function VueMonCompteV10({
@@ -61,13 +66,17 @@ export async function VueMonCompteV10({
   statut,
   aContratSigne,
   pieces,
+  codeEmail,
 }: PropsVueMonCompteV10): Promise<React.JSX.Element> {
   const enConsole = estConsole(ctx);
   const espace = ctx.base;
+  // `avenantActif` : contrat 2.11 allumé, la ligne EN COURS d'abord, sinon le dernier avenant enregistré (jamais
+  // la première ligne trouvée). Apparence inchangée : seuls la ligne lue et, pour l'avenant n° 2, son libellé.
   const avenant = await avenantActif(dossierId);
   const accepte = avenant?.statut === "accepte" || avenant?.statut === "enregistre";
+  const deux = avenant?.versionCible === "2.11";
   const vueAvenant = avenant
-    ? avenant28Affiche(
+    ? (deux ? avenantAffiche : avenant28Affiche)(
         {
           statut: avenant.statut,
           accepteAt: avenant.accepteAt,
@@ -76,10 +85,19 @@ export async function VueMonCompteV10({
           versionCible: avenant.versionCible,
           preuve: avenant.preuve,
         },
-        { espace, lienPdf: accepte && !enConsole ? await lienPdfAvenant(avenant.pdfCle) : null },
+        {
+          espace,
+          lienPdf:
+            accepte && !enConsole
+              ? deux
+                ? await lienPdfAvenant(avenant.pdfCle, "Avenant-2.11-Axion-IA.com.pdf")
+                : await lienPdfAvenant(avenant.pdfCle)
+              : null,
+        },
       )
     : null;
   const compte = await lireCompteV10(dossierId);
+  const vueEmail = await lireVueEmail(dossierId);
   const documents = documentsRemis({
     espace,
     sousContrat: true,
@@ -208,6 +226,18 @@ export async function VueMonCompteV10({
         )}
       </div>
 
+      {vueEmail ? (
+        <Carte className="[&>section]:mt-0">
+          <MonAdresseEmail
+            id={ctx.id}
+            jeton={enConsole ? null : ctx.jeton}
+            vue={vueEmail}
+            {...(codeEmail !== undefined ? { code: codeEmail } : {})}
+            console={enConsole}
+          />
+        </Carte>
+      ) : null}
+
       <CarteCompte icone="photo" titre={T.photo.titre} phrase={T.photo.phrase}>
         {lien(`${espace}/ma-page`, T.photo.action)}
       </CarteCompte>
@@ -217,9 +247,6 @@ export async function VueMonCompteV10({
 
       {enConsole ? null : <CarteAffichage />}
       {enConsole ? null : <CarteSecurite id={ctx.id} jeton={ctx.jeton} />}
-
-      <CarteBientot titre={T.telephone.titre} phrase={T.telephone.phrase} />
-      <CarteBientot titre={T.emails.titre} phrase={T.emails.phrase} />
 
       <CarteCompte icone="fiche" titre={T.donnees.titre} phrase={T.donnees.phrase}>
         <div data-rgpd="acces" className="grid gap-1">

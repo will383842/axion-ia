@@ -34,6 +34,7 @@ import { lirePourDemarrer } from "@/features/apporteurs-reseau/pour-demarrer/eta
 import { BlocPourDemarrer } from "../_communs/BlocPourDemarrer";
 import { lireAccueilDemandes } from "../demandes/lecture";
 import { TEXTES_DEMANDES } from "../demandes/textes-demandes";
+import { TEXTES_GARDE } from "../demandes/textes-garde";
 import { DepotPiece } from "../DepotPiece";
 import { EspaceCadre } from "../EspaceCadre";
 import { MonCompteBancaire, type VueCompte } from "../MonCompteBancaire";
@@ -46,6 +47,7 @@ import { TEXTES_ESPACE } from "../textes-espace";
 import { texteEtat } from "../textes-declaration";
 import { AccueilPremierJour } from "./accueil/AccueilPremierJour";
 import { ActiviteEnBref, type ChiffreVersement } from "./accueil/ActiviteEnBref";
+import { EtatPageWeb } from "./accueil/EtatPageWeb";
 import { EntreprisesEnCours } from "./accueil/EntreprisesEnCours";
 import { dernieresEnCours } from "./accueil/entreprises-en-cours";
 import { Nouveautes } from "./accueil/Nouveautes";
@@ -251,6 +253,15 @@ export async function VueAccueilV10({
         {pourDemarrer ? <BlocPourDemarrer etapes={pourDemarrer} /> : null}
 
         {/* DEM-1e : un encart neutre quand une fenêtre de rappel est ouverte. Aucun nombre. */}
+        {demandes && demandes.offresEnCours > 0 && !enConsole ? (
+          <p className="bg-paper border-border mt-4 rounded-2xl border p-4 text-[18px]">
+            {TEXTES_GARDE.accueilOffres(demandes.offresEnCours, demandes.offreLimite)}{" "}
+            <a href={`${base}/demandes`} className={LIEN_LIGNE}>
+              {TEXTES_GARDE.accueilOffresLien}
+            </a>
+          </p>
+        ) : null}
+
         {demandes?.fenetreOuverte && !enConsole ? (
           <p className="bg-paper border-border mt-4 rounded-2xl border p-4 text-[18px]">
             {TEXTES_DEMANDES.accueilEncart}{" "}
@@ -286,6 +297,8 @@ export async function VueAccueilV10({
             </Carte>
           </section>
         ) : null}
+
+        <EtatPageWeb etat={page.etat} href={lienDocument(contexte, "/ma-page")} />
 
         {premierJour ? (
           <AccueilPremierJour

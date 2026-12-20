@@ -73,6 +73,17 @@ const trois = () => [
 ];
 
 describe("collecterFaits (R3)", () => {
+  it("le prompt écrit « Axion-IA.com » et jamais « Axion-IA » seul", async () => {
+    let system = "";
+    const appel: AppelModele = async (requete) => {
+      system = requete.system;
+      return reponse(trois())(requete);
+    };
+    await collecterFaits(entree, appel, new CompteurCout());
+    expect(system).toContain("Axion-IA.com");
+    expect(system).not.toMatch(/Axion-IA(?!\.com)/);
+  });
+
   it("rend un dossier complet quand 3 sources distinctes, datées, à extrait exact", async () => {
     const r = await collecterFaits(entree, reponse(trois()), new CompteurCout());
     expect(r.verdict).toBe("dossier_complet");

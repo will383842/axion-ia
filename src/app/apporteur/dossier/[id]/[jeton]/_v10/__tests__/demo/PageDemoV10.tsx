@@ -22,7 +22,7 @@ export function PageDemoV10() {
         etiquette="Sections de démonstration"
         onglets={[
           { href: "#a", libelle: "Mes déclarations", actif: true },
-          { href: "#b", libelle: "Demandes de rappel" },
+          { href: "#b", libelle: "Demandes reçues" },
           { href: "#c", libelle: "Un onglet de plus" },
           { href: "#d", libelle: "Encore un onglet" },
         ]}

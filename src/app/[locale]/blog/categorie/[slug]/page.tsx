@@ -27,6 +27,7 @@ import {
   getCategoryCta,
 } from "@/server/content-gen/lib/category-hub-content";
 import { buildCategoryJsonLd } from "@/server/content-gen/blog/category-jsonld";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { buildProductMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
@@ -51,6 +52,8 @@ interface CategoryItem {
   readonly route: "blog" | "actualites" | "guides";
   readonly featuredImage: string | null;
   readonly featuredImageAlt: string | null;
+  readonly photographerName?: string | null;
+  readonly photographerUrl?: string | null;
 }
 
 export async function generateStaticParams() {
@@ -92,6 +95,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!hasLocale(routing.locales, locale)) return {};
   const label = await resolveLabel(slug, locale as Locale);
   if (!label) return {};
+  if (await pageNouvelle("blog-rubrique", locale)) {
+    const { metaRubrique2027 } = await import("../../_v2027/meta-2027");
+    const { articlesDeRubrique } = await import("../../_v2027/CorpsRubrique");
+    const auBuildStub = process.env.DATABASE_URL?.includes("stub.invalid") ?? false;
+    const vide = !auBuildStub && (await articlesDeRubrique(slug)).length === 0;
+    return avecApercu("blog-rubrique", await metaRubrique2027(slug, vide));
+  }
   const isFr = locale === "fr";
   // Description éditoriale riche (110-140 car., SSOT partagé avec le hub) plutôt
   // qu'une meta thin/générique identique sur 5 pages (audit SEO 2026-06-24).
@@ -132,6 +142,10 @@ export default async function BlogCategoryPage({ params }: Props) {
   const label = await resolveLabel(slug, loc);
   if (!label) notFound();
   setRequestLocale(locale);
+  if (await pageNouvelle("blog-rubrique", locale)) {
+    const { CorpsRubrique2027 } = await import("../../_v2027/CorpsRubrique");
+    return <CorpsRubrique2027 slug={slug} />;
+  }
   const isFr = loc === "fr";
   const posts = await loadItems(slug, loc);
   const hub = getCategoryHubContent(slug, loc);
@@ -294,6 +308,8 @@ export default async function BlogCategoryPage({ params }: Props) {
                   author={featured.author}
                   imageUrl={featured.featuredImage}
                   imageAlt={featured.featuredImageAlt}
+                  photographerName={featured.photographerName ?? null}
+                  photographerUrl={featured.photographerUrl ?? null}
                   locale={loc}
                   priority
                   featured
@@ -324,6 +340,8 @@ export default async function BlogCategoryPage({ params }: Props) {
                   route: p.route,
                   featuredImage: p.featuredImage,
                   featuredImageAlt: p.featuredImageAlt,
+                  photographerName: p.photographerName ?? null,
+                  photographerUrl: p.photographerUrl ?? null,
                 }))}
               />
             ) : (

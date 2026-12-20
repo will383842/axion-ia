@@ -61,6 +61,7 @@ import {
   SITE_URL,
 } from "@/lib/seo";
 import { buildServiceAreasServed } from "@/lib/service-coverage";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { SERVICE_BY_ID, serviceOfficial } from "@/content/services";
 import { ServiceJourneyBand } from "@/components/services/ServiceJourneyBand";
 
@@ -75,6 +76,11 @@ export const revalidate = 3600;
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  // Refonte 2027 : version nouvelle seulement si la clé vaut « nouvelle », ou en aperçu admin (noindex).
+  if (await pageNouvelle("sites-web", locale)) {
+    const { metaHub2027 } = await import("./_v2027/meta-2027");
+    return avecApercu("sites-web", await metaHub2027());
+  }
   const isFr = locale === "fr";
   return buildProductMetadata({
     locale,
@@ -93,6 +99,11 @@ export default async function SitesWebAugmentesHub({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  // Refonte 2027 : nouveau corps (serveur seulement) si la clé vaut « nouvelle » ou en aperçu admin. L'ancien code suit, inchangé.
+  if (await pageNouvelle("sites-web", locale)) {
+    const { CorpsHub2027 } = await import("./_v2027/Corps");
+    return <CorpsHub2027 />;
+  }
   const loc = locale as Locale;
   const isFr = loc === "fr";
 

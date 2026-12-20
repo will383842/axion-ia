@@ -75,6 +75,16 @@ export const IDENTITE_LEGALE = {
 } as const;
 
 /**
+ * Identifiant Wikidata de l'entité Axion-IA.com (élément créé et vérifié).
+ *
+ * Littéral unique : le build GitHub Actions ne voit pas les variables Coolify,
+ * donc `WIKIDATA_QNUMBER_AXIONIA` seule laissait le `sameAs` vide dans le HTML
+ * pré-rendu. La variable d'environnement peut toujours le surcharger
+ * (voir `seo/wikidata-sameas.ts`).
+ */
+export const WIKIDATA_QNUMBER_AXIONIA_DEFAUT = "Q142257889";
+
+/**
  * Coordonnées de contact PUBLIQUES — littéraux uniques (audit du 2026-11-11).
  *
  * Ce ne sont pas des valeurs de registre, mais elles posent le même problème

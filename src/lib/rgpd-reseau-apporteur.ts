@@ -1,8 +1,13 @@
 // Export art. 15 du réseau d'apporteurs : module à part de `rgpd-dossier-client.ts`, car
 // ses colonnes sont chiffrées par `encryptPii` (formulaire), pas par `chiffrer-parole`.
 
-import { estTableAbsente } from "@/lib/commercial-application/reponse-entrante";
+import {
+  estTableAbsente,
+  estTableOuColonneAbsente,
+} from "@/lib/commercial-application/reponse-entrante";
+import { dechiffrerParoleOuNull } from "@/lib/chiffrer-parole";
 import { decryptPii } from "@/lib/pii-crypto";
+import { rappelGardeActif } from "@/server/equipe/demandes/rappel-garde";
 import { prisma } from "@/lib/prisma";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 
@@ -43,6 +48,8 @@ export interface ExportReseauApporteur {
     readonly adresse: string | null;
     readonly statut: string;
     readonly regimeTva: string | null;
+    /** Son choix « rappel une heure avant la fin d'une offre » (décoché par défaut). */
+    readonly rappelAvantFinOffre: boolean;
     readonly signeLe: Date | null;
     readonly contresigneLe: Date | null;
     readonly pieces: ReadonlyArray<{
@@ -87,6 +94,21 @@ export interface ExportReseauApporteur {
       readonly objet: string;
       readonly extrait: string | null;
     }>;
+    /**
+     * Ses déclarations d'appel (essai, contact) : SES seules lignes du journal. Le nom du client et la personne jointe
+     * sont MASQUÉS (données d'un tiers) ; sa propre note est déchiffrée.
+     */
+    readonly appelsDeclares?: ReadonlyArray<{
+      readonly nature: string;
+      readonly faitLe: Date;
+      readonly declareLe: Date;
+      readonly moyen: string;
+      readonly suite: string | null;
+      readonly motifSansSuite: string | null;
+      readonly note: string | null;
+      readonly client: string;
+      readonly personneJointe: string;
+    }>;
     /** Appels de relance (« À appeler ») : date, joint ou non, notes déchiffrées, décision, date de rappel. */
     readonly appelsRelance?: ReadonlyArray<{
       readonly le: Date;
@@ -127,6 +149,13 @@ export interface ExportReseauApporteur {
       readonly finLe: Date;
       readonly sixMoisLe: Date | null;
       readonly leveLe: Date | null;
+    }>;
+    /** Ses jours d'absence déclarés (RGPD C2) : dates seulement, aucun motif ; les absences annulées restent. */
+    readonly absences?: ReadonlyArray<{
+      readonly debutJour: Date;
+      readonly finJour: Date;
+      readonly declareeLe: Date;
+      readonly annuleeLe: Date | null;
     }>;
     /** Historique des connexions à son espace (date, événement, appareil…). Jamais l'empreinte d'IP. */
     readonly connexions?: ReadonlyArray<{
@@ -199,6 +228,9 @@ const SELECTION_FICHE = {
   signeParApporteurAt: true,
   signeParSocieteAt: true,
 } as const;
+
+const MASQUE_CLIENT = "[masqué]";
+const MASQUE_PERSONNE_JOINTE = "[masquée]";
 
 export async function exporterReseauApporteurPour(email: string): Promise<ExportReseauApporteur> {
   const empreinte = hashEmailForLookup(email);
@@ -306,6 +338,28 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
         throw e;
       })
     : [];
+  // Journal des déclarations d'appel : SES lignes seulement (jamais celles d'un autre apporteur). Ni le client, ni la
+  // personne jointe, ni `saisi_par`, ni le contrôle ne sont lus. Table ou colonne pas encore migrée : liste vide.
+  const appelsDeclares = a
+    ? await Promise.resolve(
+        prisma.teamMemberDemandeAppel.findMany({
+          where: { apporteurId: a.id, saisiPar: null },
+          orderBy: { faitAt: "desc" },
+          select: {
+            nature: true,
+            faitAt: true,
+            declareAt: true,
+            moyen: true,
+            suite: true,
+            motifSansSuite: true,
+            note: true,
+          },
+        }),
+      ).catch((e: unknown) => {
+        if (estTableOuColonneAbsente(e)) return [];
+        throw e;
+      })
+    : [];
   // Photos d'équipe (A0-01) : filtrées par SON identifiant d'apporteur (jamais une autre personne), métadonnées seulement.
   // Table pas encore migrée (fenêtre app/worker) : liste vide.
   // `apporteurId` est nullable (photo de « reprise » portée par sa seule fiche) : on lit aussi les photos de SES fiches.
@@ -365,6 +419,19 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
           where: { apporteurId: a.id },
           orderBy: { debutAt: "asc" },
           select: { motif: true, debutAt: true, finAt: true, sixMoisAt: true, leveAt: true },
+        }),
+      ).catch((e: unknown) => {
+        if (estTableAbsente(e)) return [];
+        throw e;
+      })
+    : [];
+  // Absences déclarées (RGPD C2, art. 15) : dates seulement. Table pas encore migrée : liste vide.
+  const absences = a
+    ? await Promise.resolve(
+        prisma.apporteurIndisponibilite.findMany({
+          where: { apporteurId: a.id },
+          orderBy: { debutJour: "asc" },
+          select: { debutJour: true, finJour: true, creeAt: true, annuleeAt: true },
         }),
       ).catch((e: unknown) => {
         if (estTableAbsente(e)) return [];
@@ -462,6 +529,12 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
             sixMoisLe: b.sixMoisAt,
             leveLe: b.leveAt,
           })),
+          absences: absences.map((x) => ({
+            debutJour: x.debutJour,
+            finJour: x.finJour,
+            declareeLe: x.creeAt,
+            annuleeLe: x.annuleeAt,
+          })),
           annoncesChallenge: annonces.map((x) => ({ issue: x.issue, creeLe: x.creeAt })),
           primesChallenge: primes.map((p) => ({
             statut: p.statut,
@@ -501,6 +574,7 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
           adresse: a.adresse,
           statut: a.statut,
           regimeTva: a.regimeTva,
+          rappelAvantFinOffre: await rappelGardeActif(a.id),
           signeLe: a.signeParApporteurAt,
           contresigneLe: a.signeParSocieteAt,
           pieces: pieces.map((p) => ({ type: p.type, statut: p.statut, deposeeLe: p.deposeeAt })),
@@ -509,6 +583,17 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
             source: m.source,
             objet: m.subject,
             extrait: decryptPii(m.excerpt),
+          })),
+          appelsDeclares: appelsDeclares.map((x) => ({
+            nature: x.nature,
+            faitLe: x.faitAt,
+            declareLe: x.declareAt,
+            moyen: x.moyen,
+            suite: x.suite,
+            motifSansSuite: x.motifSansSuite,
+            note: dechiffrerParoleOuNull(x.note),
+            client: MASQUE_CLIENT,
+            personneJointe: MASQUE_PERSONNE_JOINTE,
           })),
           appelsRelance: appels.map((x) => ({
             le: x.appeleAt,
