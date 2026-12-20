@@ -24,10 +24,7 @@ const h = vi.hoisted(() => ({
 vi.mock("../pieces", () => ({ piecesDeLAvenantEnregistre: vi.fn() }));
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string | null) => v }));
 vi.mock("@/lib/r2-storage", () => ({ getObjectBufferR2: vi.fn() }));
-vi.mock("../../contrat-v2-11", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../../contrat-v2-11")>()),
-  contrat2_11Actif: () => h.allume,
-}));
+vi.mock("../../interrupteur-contrat-2-11", () => ({ contrat2_11Actif: () => h.allume }));
 vi.mock("../depot", () => {
   class AvenantErreur extends Error {
     code: string;

@@ -20,7 +20,7 @@ import { envoyer, type EnvoiApporteur } from "../envois";
 
 type PieceJointe = NonNullable<EnvoiApporteur["attachments"]>[number];
 import { urlDossier } from "../jeton";
-import { contrat2_11Actif } from "../contrat-v2-11";
+import { contrat2_11Actif } from "../interrupteur-contrat-2-11";
 import { versionAuMoins, versionNormalisee } from "../regle-attribution";
 import {
   AvenantErreur,

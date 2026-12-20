@@ -29,7 +29,8 @@ import { uploadToR2 } from "@/lib/r2-storage";
 import { STATUTS_JURIDIQUES } from "@/lib/statut-juridique";
 
 import { CONTRAT_V2_MARKDOWN } from "../contrat-v2";
-import { CONTRAT_V2_11_MARKDOWN, CONTRAT_VERSION_2_11, contrat2_11Actif } from "../contrat-v2-11";
+import { CONTRAT_V2_11_MARKDOWN, CONTRAT_VERSION_2_11 } from "../contrat-v2-11";
+import { contrat2_11Actif } from "../interrupteur-contrat-2-11";
 import { empreinte } from "../contrat-pdf";
 import { lireDossierParLien } from "../donnees";
 import { JETON_EMPRUNT } from "../emprunt/jeton-emprunt";

@@ -41,10 +41,7 @@ vi.mock("@/lib/prisma", () => ({
     },
   },
 }));
-vi.mock("../../contrat-v2-11", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../../contrat-v2-11")>()),
-  contrat2_11Actif: () => h.allume,
-}));
+vi.mock("../../interrupteur-contrat-2-11", () => ({ contrat2_11Actif: () => h.allume }));
 vi.mock("../depot", () => ({
   changerStatut: (...a: unknown[]) => h.changerStatut(...a),
   AvenantErreur: h.AvenantErreur,

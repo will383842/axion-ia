@@ -10,10 +10,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({ allume: true }));
-vi.mock("../../contrat-v2-11", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../../contrat-v2-11")>()),
-  contrat2_11Actif: () => h.allume,
-}));
+vi.mock("../../interrupteur-contrat-2-11", () => ({ contrat2_11Actif: () => h.allume }));
 
 import { dateEffetAvenant, modeDeValidation, regleDe } from "../../regle-attribution";
 import {

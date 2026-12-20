@@ -13,7 +13,7 @@ import { getSignedUrlR2, isR2Configured } from "@/lib/r2-storage";
 import { avenantActif, avenantsAcceptes } from "@/features/apporteurs-reseau/avenant/depot";
 import { nomsDesPieces } from "@/features/apporteurs-reseau/avenant/noms-pieces";
 import { cleContratAvenant } from "@/features/apporteurs-reseau/avenant/pieces";
-import { contrat2_11Actif } from "@/features/apporteurs-reseau/contrat-v2-11";
+import { contrat2_11Actif } from "@/features/apporteurs-reseau/interrupteur-contrat-2-11";
 import {
   avenant28Affiche,
   avenantAffiche,

@@ -11,7 +11,7 @@
  */
 
 import { prisma } from "@/lib/prisma";
-import { contrat2_11Actif } from "../contrat-v2-11";
+import { contrat2_11Actif } from "../interrupteur-contrat-2-11";
 import { tableAbsente } from "../reservation-presentation";
 
 export const STATUTS_AVENANT = ["propose", "accepte", "enregistre", "decline", "retire"] as const;

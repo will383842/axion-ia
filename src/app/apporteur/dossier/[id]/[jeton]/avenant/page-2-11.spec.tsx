@@ -24,8 +24,7 @@ vi.mock("@/features/apporteurs-reseau/donnees", () => ({
   etatLienDossier: vi.fn(async () => "invalide"),
   lireDossierParLien: vi.fn(async () => h.dossier),
 }));
-vi.mock("@/features/apporteurs-reseau/contrat-v2-11", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/features/apporteurs-reseau/contrat-v2-11")>()),
+vi.mock("@/features/apporteurs-reseau/interrupteur-contrat-2-11", () => ({
   contrat2_11Actif: () => h.allume,
 }));
 vi.mock("./AcceptationAvenant", () => ({

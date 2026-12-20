@@ -10,7 +10,7 @@ import Link from "next/link";
 
 import { NouvelApporteurForm } from "@/components/admin/apporteurs/fiche/BlocsFiche";
 import { ProposerAvenantATous } from "@/components/admin/apporteurs/fiche/ProposerAvenantATous";
-import { contrat2_11Actif } from "@/features/apporteurs-reseau/contrat-v2-11";
+import { contrat2_11Actif } from "@/features/apporteurs-reseau/interrupteur-contrat-2-11";
 import { AdminBadge, AdminButton, AdminEmptyState, AdminPageShell } from "@/components/admin/ui";
 import { AdminFilterTabs } from "@/components/admin/ui/AdminFilterTabs";
 import { AdminPagination } from "@/components/admin/ui/AdminPagination";

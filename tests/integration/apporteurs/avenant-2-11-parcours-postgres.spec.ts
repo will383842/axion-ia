@@ -17,8 +17,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({ allume: true, dossier: null as Record<string, unknown> | null }));
 
 vi.mock("server-only", () => ({}));
-vi.mock("@/features/apporteurs-reseau/contrat-v2-11", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/features/apporteurs-reseau/contrat-v2-11")>()),
+vi.mock("@/features/apporteurs-reseau/interrupteur-contrat-2-11", () => ({
   contrat2_11Actif: () => h.allume,
 }));
 vi.mock("@/features/apporteurs-reseau/donnees", () => ({

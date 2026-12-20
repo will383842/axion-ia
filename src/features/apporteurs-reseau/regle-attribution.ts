@@ -16,7 +16,7 @@
 
 import { EMPREINTES_CONTRAT_2_8_AVEC_CLAUSE_TRANSITOIRE } from "./avenant/console-texte";
 import { CONTRAT_VERSION } from "./contrat-v2";
-import { contrat2_11Actif } from "./contrat-v2-11";
+import { contrat2_11Actif } from "./interrupteur-contrat-2-11";
 import { PROTECTION_MOIS, ajouterMois, finDuNiemeJourParis } from "./regles";
 
 /** Durée de la réservation provisoire, à compter de la saisie (`recueAt`). */

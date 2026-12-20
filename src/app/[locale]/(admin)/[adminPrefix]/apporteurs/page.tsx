@@ -17,7 +17,7 @@ import { AdminPagination } from "@/components/admin/ui/AdminPagination";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { NouvelApporteurForm } from "@/components/admin/apporteurs/fiche/BlocsFiche";
 import { ProposerAvenantATous } from "@/components/admin/apporteurs/fiche/ProposerAvenantATous";
-import { contrat2_11Actif } from "@/features/apporteurs-reseau/contrat-v2-11";
+import { contrat2_11Actif } from "@/features/apporteurs-reseau/interrupteur-contrat-2-11";
 import {
   LIBELLE_STATUT_APPORTEUR,
   PAR_PAGE,

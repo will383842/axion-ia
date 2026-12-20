@@ -36,8 +36,8 @@ import { remplirAvenantAccepte } from "@/features/apporteurs-reseau/avenant/acce
 import {
   CONTRAT_V2_11_MARKDOWN,
   CONTRAT_VERSION_2_11,
-  contrat2_11Actif,
 } from "@/features/apporteurs-reseau/contrat-v2-11";
+import { contrat2_11Actif } from "@/features/apporteurs-reseau/interrupteur-contrat-2-11";
 import { AcceptationAvenant } from "./AcceptationAvenant";
 
 export const dynamic = "force-dynamic";
