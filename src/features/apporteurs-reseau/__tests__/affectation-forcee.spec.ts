@@ -693,7 +693,7 @@ describe("affecterDeForce : propre entreprise du collaborateur (refus net)", () 
 
   it("même SIREN, MÊME avec la case de confirmation : refus identique, aucune écriture", async () => {
     h.sirenApporteur.valeur = SIREN;
-    const r = await affecterDeForce({ ...BASE, confirmeMemeEntreprise: true });
+    const r = await affecterDeForce({ ...BASE });
     expect(r).toEqual({
       ok: false,
       message: "Cette entreprise ne peut pas être attribuée à ce collaborateur.",
@@ -733,7 +733,7 @@ describe("affecterDeForce : propre entreprise du collaborateur (refus net)", () 
       ],
       reservations: new Map(),
     });
-    const r = await affecterDeForce({ ...BASE, confirmeMemeEntreprise: true });
+    const r = await affecterDeForce({ ...BASE });
     expect(r).toEqual({
       ok: false,
       message: "Entreprise déjà suivie par Éloïse : la commande lui revient",

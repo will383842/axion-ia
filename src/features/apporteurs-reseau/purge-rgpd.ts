@@ -168,7 +168,7 @@ export async function purgerDonneesApporteurs(
     }
   }
 
-  await rendreCompte(maintenant, bilan);
+  if (mode === "essai") await rendreCompte(maintenant, bilan);
   return bilan;
 }
 

@@ -117,8 +117,6 @@ export interface EntreeAffectation {
   personneNom?: string;
   personneEmail?: string;
   personneTelephone?: string;
-  /** Sans effet : la propre entreprise du collaborateur est refusée sans confirmation possible. */
-  confirmeMemeEntreprise?: boolean;
   maintenant?: Date;
 }
 
