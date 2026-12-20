@@ -13,9 +13,6 @@ vi.mock("@/features/console-contenus/contrat-serveur", () => ({
   Cadre: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   rafraichirCompteurs: () => rafraichirCompteurs(),
 }));
-vi.mock("../../contrat-serveur", () => ({
-  rafraichirCompteurs: () => rafraichirCompteurs(),
-}));
 vi.mock("@/lib/prefixe-admin", () => ({ prefixeAdminAttendu: () => "pfx-essai" }));
 vi.mock("next/navigation", () => ({
   redirect: (url: string) => {
