@@ -242,6 +242,7 @@ export async function selectKeywordRich(
         ORDER BY c.cluster_last ASC NULLS FIRST,
                  CASE WHEN k.term ~* ${MOTIF_QUESTION_DIRIGEANT_SQL} THEN 0 ELSE 1 END,
                  k.last_used_at ASC NULLS FIRST,
+                 k.search_volume DESC NULLS LAST,
                  k.usage_count ASC,
                  k.term ASC
         FOR UPDATE OF k SKIP LOCKED
