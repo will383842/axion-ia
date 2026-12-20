@@ -1,5 +1,6 @@
 import type { GabaritArticle } from "@/server/content-gen/blog/gabarits";
 import { preparerAnalyse2027 } from "./analyse";
+import { preparerFaq2027 } from "./faq";
 import type { PreparerGabarit2027 } from "./types";
 
 /**
@@ -13,6 +14,6 @@ export const GABARITS_2027: Record<GabaritArticle, PreparerGabarit2027> = {
   selection: preparerAnalyse2027,
   cas: preparerAnalyse2027,
   definition: preparerAnalyse2027,
-  faq: preparerAnalyse2027,
+  faq: preparerFaq2027,
   chiffres: preparerAnalyse2027,
 };
