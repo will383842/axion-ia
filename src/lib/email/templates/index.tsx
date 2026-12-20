@@ -232,6 +232,8 @@ import {
 } from "./apporteur-releve-mensuel";
 import { ApporteurFileAttenteEmail, apporteurFileAttenteSubject } from "./apporteur-file-attente";
 import {
+  ApporteurAvenantAppelEnregistreEmail,
+  apporteurAvenantAppelEnregistreSubject,
   ApporteurAvenantEnregistreEmail,
   ApporteurAvenantProposeEmail,
   ApporteurAvenantRelanceEmail,
@@ -1061,6 +1063,11 @@ const TEMPLATES: TemplateMap = {
   "apporteur-avenant-enregistre": {
     subject: apporteurAvenantEnregistreSubject,
     component: ApporteurAvenantEnregistreEmail,
+  },
+  // Avenant « option d'appel » : gabarit propre (la copie de l'avenant), émis SANS `gabaritRepli`.
+  "apporteur-avenant-appel-enregistre": {
+    subject: apporteurAvenantAppelEnregistreSubject,
+    component: ApporteurAvenantAppelEnregistreEmail,
   },
   "apporteur-lien-espace": {
     subject: apporteurLienEspaceSubject,

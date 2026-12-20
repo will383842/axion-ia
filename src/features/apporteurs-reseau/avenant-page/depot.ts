@@ -13,6 +13,7 @@
  */
 
 import { prisma } from "@/lib/prisma";
+import { avecRelanceSerialisation, OPTIONS_SERIALIZABLE } from "../serialisation";
 import { tableAbsente } from "../reservation-presentation";
 import { VERSION_AVENANT_PAGE } from "./texte";
 import { VERSION_AVENANT_APPEL } from "./texte-option-appel";
@@ -88,14 +89,31 @@ export async function lireAvenantPage(
   }
 }
 
+/** Le client des lectures et écritures : le global, ou la transaction (`tx`). */
+export type ClientAvenantPage = Pick<typeof prisma, "teamPageAvenant">;
+
 /**
- * La ligne ACTIVE (`propose` ou `accepte`) de l'apporteur, quelle que soit sa version, ou `null`. Sert à
- * expliquer le refus de l'index unique partiel (une seule ligne active par apporteur).
+ * La ligne ACTIVE de l'apporteur, quelle que soit sa version, ou `null`. Sert à expliquer le refus de l'index
+ * unique partiel (une seule ligne active par apporteur) ET à refuser une seconde proposition pendant un préavis :
+ * une ligne `propose` ou `accepte` est active ; une ligne `retire` dont `retire_at` est POSTÉRIEUR à `maintenant`
+ * l'est aussi (l'avenant vaut encore, l'index ne la compte plus). Les appelants : `proposerAvenantAppel` et
+ * `lireAvenantAppelConsole` (`proposition-appel.ts`), `proposerAvenantPage` (`proposition.ts`) ; aucun autre.
+ * `maintenant` se lit DANS la transaction qui écrit ensuite.
  */
-export async function lireAvenantPageActif(apporteurId: string): Promise<LigneAvenantPage | null> {
+export async function lireAvenantPageActif(
+  apporteurId: string,
+  maintenant: Date = new Date(),
+  db: ClientAvenantPage = prisma,
+): Promise<LigneAvenantPage | null> {
   try {
-    const l = await prisma.teamPageAvenant.findFirst({
-      where: { apporteurId, statut: { in: [...STATUTS_ACTIFS_PAGE] } },
+    const l = await db.teamPageAvenant.findFirst({
+      where: {
+        apporteurId,
+        OR: [
+          { statut: { in: [...STATUTS_ACTIFS_PAGE] } },
+          { statut: "retire", retireAt: { gt: maintenant } },
+        ],
+      },
       orderBy: { proposeAt: "desc" },
     });
     return (l as LigneAvenantPage | null) ?? null;
@@ -103,6 +121,26 @@ export async function lireAvenantPageActif(apporteurId: string): Promise<LigneAv
     if (tableAbsente(err)) return null;
     throw err;
   }
+}
+
+/**
+ * Exécute `faire` dans UNE transaction Serializable, rejouée sur conflit, dont la première requête verrouille la
+ * fiche de l'apporteur. `maintenant` est lu dans la fonction rejouée (jamais avant la transaction).
+ */
+export async function sousVerrouApporteur<T>(
+  apporteurId: string,
+  faire: (
+    tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0],
+    maintenant: Date,
+  ) => Promise<T>,
+  maintenantImpose?: Date,
+): Promise<T> {
+  return avecRelanceSerialisation(() =>
+    prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM apporteurs_reseau WHERE id = ${apporteurId}::uuid FOR UPDATE`;
+      return faire(tx, maintenantImpose ?? new Date());
+    }, OPTIONS_SERIALIZABLE),
+  );
 }
 
 /**
@@ -138,15 +176,20 @@ export async function creerPropositionPage(e: {
   proposeAt?: Date;
   /** `demandes-page-v1` par défaut. */
   version?: VersionAvenantPage;
+  /** Contenu JSON de la proposition (version et empreinte du contrat utilisées au remplissage). */
+  preuve?: object;
+  /** La transaction qui écrit (par défaut le client global). */
+  db?: ClientAvenantPage;
 }): Promise<{ id: string }> {
   try {
-    return await prisma.teamPageAvenant.create({
+    return await (e.db ?? prisma).teamPageAvenant.create({
       data: {
         apporteurId: e.apporteurId,
         version: e.version ?? VERSION_AVENANT_PAGE,
         texte: e.texte,
         texteSha256: e.texteSha256,
         statut: "propose",
+        ...(e.preuve ? { preuve: e.preuve } : {}),
         ...(e.proposeAt ? { proposeAt: e.proposeAt } : {}),
       },
       select: { id: true },

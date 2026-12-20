@@ -136,17 +136,11 @@ export function BlocAvenantAppel({
       {l?.statut === "accepte" ? (
         <form action={enregistrerFinAvenantAppelAction} className="grid gap-2">
           <input type="hidden" name="apporteurId" value={apporteurId} />
-          <fieldset className="grid gap-1">
-            <legend className="font-semibold">Enregistrer la fin demandée (article 15.4)</legend>
-            <label className="flex items-center gap-2">
-              <input type="radio" name="initiative" value="apporteur" required /> L&apos;apporteur
-              met fin (effet immédiat)
-            </label>
-            <label className="flex items-center gap-2">
-              <input type="radio" name="initiative" value="societe" required /> La Société met fin
-              (effet dans trente jours)
-            </label>
-          </fieldset>
+          <input type="hidden" name="initiative" value="apporteur" />
+          <p className="font-semibold">
+            Enregistrer la fin demandée par l&apos;apporteur (article 15.4)
+          </p>
+          <p className="text-fg-soft">Effet immédiat.</p>
           <label className="grid gap-1">
             <span>Motif</span>
             <textarea

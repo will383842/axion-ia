@@ -16,18 +16,19 @@
 
 import { prisma } from "@/lib/prisma";
 
-/** Gabarit EXISTANT réutilisé (aucun nom nouveau : un worker plus ancien le connaît déjà). */
-export const GABARIT_NOTIFICATION_APPEL = "apporteur-avenant-enregistre" as const;
-
-/** Variante du gabarit qui rend le texte de l'avenant d'appel (champ `avenant` de la charge). */
-export const VARIANTE_NOTIFICATION_APPEL = "option-appel-v1" as const;
+/**
+ * Gabarit PROPRE à l'avenant d'appel : il porte la copie de l'avenant accepté. Seule une ligne du journal à CE nom
+ * compte comme notification : un worker qui ne le connaît pas échoue (aucun « envoyé »), il ne rend jamais le texte
+ * d'un autre avenant. Émis sans `gabaritRepli`.
+ */
+export const GABARIT_NOTIFICATION_APPEL = "apporteur-avenant-appel-enregistre" as const;
 
 /** Préfixe de toutes les clés d'envoi de la notification d'une ligne. */
 export function prefixeNotificationAppel(ligneId: string): string {
   return `avenant-appel-notif-${ligneId}-`;
 }
 
-/** Clé d'envoi d'une tentative (la première : `1` ; un renvoi : l'heure du geste). */
+/** Clé d'envoi d'une tentative (la première : `1` ; un renvoi : la minute du geste). */
 export function cleNotificationAppel(ligneId: string, tentative: string): string {
   return `${prefixeNotificationAppel(ligneId)}${tentative}`;
 }

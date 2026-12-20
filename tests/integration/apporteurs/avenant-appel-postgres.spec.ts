@@ -38,6 +38,8 @@ describe.skipIf(!jetable)("avenant d'appel sur Postgres réel", () => {
   let prop: typeof import("@/features/apporteurs-reseau/avenant-page/proposition-appel");
 
   const TAG = "test-avenant-appel";
+  /** Le gabarit PROPRE à l'avenant d'appel : seul un envoi à ce nom compte comme notification. */
+  const GABARIT = "apporteur-avenant-appel-enregistre";
   const CLES = ["equipe.avenant_appel", "equipe.appel_reception"];
   const apporteurs: string[] = [];
   const ACCEPTE = new Date("2026-12-01T09:00:00.000Z");
@@ -101,7 +103,7 @@ describe.skipIf(!jetable)("avenant d'appel sur Postgres réel", () => {
   ) {
     await prisma.emailLog.create({
       data: {
-        template: "apporteur-avenant-enregistre",
+        template: GABARIT,
         recipient: `${TAG}@example.test`,
         status,
         jobId: notif.cleNotificationAppel(ligneId, String(Math.random()).slice(2, 10)),
@@ -185,7 +187,7 @@ describe.skipIf(!jetable)("avenant d'appel sur Postgres réel", () => {
     await prisma.emailOutbox.create({
       data: {
         id,
-        template: "apporteur-avenant-enregistre",
+        template: GABARIT,
         recipient: `${TAG}@example.test`,
         payload: {},
         sujet: TAG,
@@ -199,7 +201,7 @@ describe.skipIf(!jetable)("avenant d'appel sur Postgres réel", () => {
     outboxId: string,
     status: "sent" | "failed" | "pending",
     sentAt: Date | null,
-    template = "apporteur-avenant-enregistre",
+    template = GABARIT,
   ) {
     await prisma.emailLog.create({
       data: {
@@ -313,5 +315,138 @@ describe.skipIf(!jetable)("avenant d'appel sur Postgres réel", () => {
     });
     (await import("@/server/equipe/interrupteurs")).viderCacheInterrupteursEquipe();
     expect(await g.regimeDemande(a, new Date("2026-12-10"), prisma)).toBeNull();
+  });
+
+  it("n°5 : un envoi réussi sous l'ANCIEN nom de gabarit (texte de l'avenant 2.8) ne compte jamais comme notification", async () => {
+    const a = await apporteur();
+    const id = await ligne(a);
+    await prisma.emailLog.create({
+      data: {
+        template: "apporteur-avenant-enregistre",
+        recipient: `${TAG}@example.test`,
+        status: "sent",
+        jobId: notif.cleNotificationAppel(id, "1"),
+        entityType: "ApporteurReseau",
+        sentAt: NOTIFIE,
+      },
+    });
+    expect(await notif.envoiReussiDansLeJournal(id)).toBeNull();
+    expect(await g.avenantAppelEnVigueur(a, new Date("2026-12-10"), prisma)).toBe(false);
+    expect((await notif.etatNotificationAppel(id, { version: "option-appel-v1" })).etat).toBe(
+      "echec",
+    );
+    // Sous le nom propre de la variante : la notification est faite.
+    await envoi(id, "sent", NOTIFIE);
+    expect(await g.avenantAppelEnVigueur(a, new Date("2026-12-10"), prisma)).toBe(true);
+  });
+
+  it("n°2 : une ligne `retire` dont la fin est dans le futur reste active ; échue, elle ne l'est plus", async () => {
+    const a = await apporteur();
+    const maintenant = new Date("2026-12-10T10:00:00Z");
+    const id = await ligne(a, { statut: "retire" });
+    await prisma.teamPageAvenant.update({
+      where: { id },
+      data: { retireAt: new Date("2026-12-20T00:00:00Z") },
+    });
+    expect((await depot.lireAvenantPageActif(a, maintenant))?.id).toBe(id);
+    // Lu dans la transaction qui écrit (verrou de la fiche en première requête).
+    const dansTx = await depot.sousVerrouApporteur(
+      a,
+      async (tx, instant) => (await depot.lireAvenantPageActif(a, instant, tx))?.id ?? null,
+      maintenant,
+    );
+    expect(dansTx).toBe(id);
+    expect(await depot.lireAvenantPageActif(a, new Date("2026-12-21T00:00:00Z"))).toBeNull();
+    // Sans le filtre « fin future », une seconde proposition passerait l'index unique partiel.
+    await expect(
+      depot.creerPropositionPage({
+        apporteurId: a,
+        texte: TAG,
+        texteSha256: "0".repeat(64),
+        version: "demandes-page-v1",
+      }),
+    ).resolves.toBeDefined();
+  });
+
+  it("n°4 : version et empreinte du contrat rangées dans la proposition, relues à l'acceptation", async () => {
+    const a = await apporteur();
+    const { id } = await depot.creerPropositionPage({
+      apporteurId: a,
+      texte: TAG,
+      texteSha256: "0".repeat(64),
+      version: "option-appel-v1",
+      preuve: { contrat: { version: "2.9", sha256: "c".repeat(64) } },
+    });
+    const l = await prisma.teamPageAvenant.findUnique({ where: { id }, select: { preuve: true } });
+    expect(l!.preuve).toEqual({ contrat: { version: "2.9", sha256: "c".repeat(64) } });
+    const courant = await prop.contratEnVigueurPourAppel(
+      { id: a, signatureApporteur: { version: "2.9" } },
+      "c".repeat(64),
+      new Date("2026-12-10"),
+    );
+    expect(courant).toEqual({ version: "2.9", sha256: "c".repeat(64) });
+    // Le contrat change (empreinte archivée différente) : la valeur courante n'est plus celle du remplissage.
+    const change = await prop.contratEnVigueurPourAppel(
+      { id: a, signatureApporteur: { version: "2.9" } },
+      "d".repeat(64),
+      new Date("2026-12-10"),
+    );
+    expect(change?.sha256).not.toBe("c".repeat(64));
+    // Sans empreinte archivée : rien (la proposition est refusée).
+    expect(
+      await prop.contratEnVigueurPourAppel(
+        { id: a, signatureApporteur: { version: "2.9" } },
+        null,
+        new Date("2026-12-10"),
+      ),
+    ).toBeNull();
+  });
+
+  it("n°6 : la fin du CONTRAT arrête la prise d'une offre non prise, comme la fin de l'avenant", async () => {
+    const fini = await import("@/server/equipe/demandes/avenant-appel-fini");
+    const a = await apporteur();
+    await ligne(a, { preuve: { version: "option-appel-v1", notifieAt: NOTIFIE.toISOString() } });
+    const date = new Date("2026-12-10T10:00:00Z");
+    expect(await fini.avenantAppelFini(a, date, prisma)).toBe(false);
+    // Préavis de résiliation encore en cours : l'avenant continue.
+    await prisma.apporteurReseau.update({
+      where: { id: a },
+      data: { resilieAt: new Date("2026-12-20T00:00:00Z") },
+    });
+    expect(await fini.avenantAppelFini(a, date, prisma)).toBe(false);
+    // Contrat terminé : fini, la prise est refusée.
+    await prisma.apporteurReseau.update({
+      where: { id: a },
+      data: { resilieAt: new Date("2026-12-09T00:00:00Z") },
+    });
+    expect(await fini.avenantAppelFini(a, date, prisma)).toBe(true);
+    // Un apporteur qui n'a jamais accepté l'avenant n'est pas concerné.
+    const b = await apporteur();
+    await prisma.apporteurReseau.update({
+      where: { id: b },
+      data: { resilieAt: new Date("2026-12-09T00:00:00Z") },
+    });
+    expect(await fini.avenantAppelFini(b, date, prisma)).toBe(false);
+  });
+
+  it("n°12 : course « acceptation contre retrait » : une seule écriture passe, jamais les deux", async () => {
+    for (let i = 0; i < 5; i++) {
+      const a = await apporteur();
+      const id = await ligne(a, { statut: "propose", accepteAt: null, preuve: null });
+      const r = await Promise.allSettled([
+        depot.changerStatutPage(id, "propose", "accepte", { version: "option-appel-v1" }),
+        depot.changerStatutPage(id, "propose", "retire", { version: "option-appel-v1" }),
+      ]);
+      expect(r.filter((x) => x.status === "fulfilled")).toHaveLength(1);
+      const l = await prisma.teamPageAvenant.findUnique({ where: { id } });
+      expect(["accepte", "retire"]).toContain(l!.statut);
+      // Le statut final est celui de la seule écriture réussie, avec SA date et pas l'autre.
+      if (l!.statut === "accepte") {
+        expect(l!.accepteAt).not.toBeNull();
+        expect(l!.retireAt).toBeNull();
+      } else {
+        expect(l!.retireAt).not.toBeNull();
+      }
+    }
   });
 });
