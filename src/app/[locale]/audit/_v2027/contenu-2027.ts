@@ -19,8 +19,8 @@ export const PRIX_HT: string = formatTierPrice(JOURNEE_IA_TIER, "fr");
 /** Première lettre en capitale : « Un échange, en visio ou par téléphone, gratuit, sans engagement. » */
 export const PREMIER_ECHANGE = `${PREMIER_CONTACT.charAt(0).toUpperCase()}${PREMIER_CONTACT.slice(1)}.`;
 
-export const DATE_MAJ_ISO = "2026-12-16";
-export const DATE_MAJ_LISIBLE = "16 décembre 2026";
+export const DATE_MAJ_ISO = "2026-12-19";
+export const DATE_MAJ_LISIBLE = "19 décembre 2026";
 
 export const CLE_HUB = "audit" as const;
 export const CLE_NIVEAU = "audit-niveau" as const;
@@ -57,7 +57,7 @@ export const HUB = {
       "Exemple de fiche d’opportunité : tâche, gain estimé, complexité, outil pressenti, cadre RGPD",
   },
   portes: {
-    titre: { avant: "Deux portes ", accent: "d’entrée" },
+    titre: { avant: "Deux façons de ", accent: "commencer", apres: " à gagner" },
     journee: {
       titre: "La Journée IA",
       texte: "Audit et formation, chez vous.",
@@ -67,7 +67,7 @@ export const HUB = {
     sur_devis: "Sur devis",
   },
   methode: {
-    titre: { avant: "Repérer, classer, ", accent: "chiffrer" },
+    titre: { avant: "Vos gains, ", accent: "repérés et chiffrés" },
     lead: "Trois gestes, dans cet ordre.",
     gestes: ["Service par service", "Par rentabilité", "En heures et en euros"],
     legendeSchema:
@@ -79,11 +79,11 @@ export const HUB = {
     ],
   },
   niveaux: {
-    titre: { avant: "Trois niveaux, selon ", accent: "l’ampleur" },
+    titre: { avant: "Un audit à la mesure de ", accent: "vos enjeux" },
     cartes: [
       {
         pill: "Un service",
-        nom: "Audit Ciblé",
+        nom: "Audit ciblé",
         texte: "Un service passé au crible.",
         href: "/fr/audit/cible",
         hauteur: 1,
@@ -98,7 +98,7 @@ export const HUB = {
       {
         pill: "Toute l’organisation",
         nom: "Audit ETI et grands groupes",
-        texte: "Plusieurs sites, une gouvernance.",
+        texte: "Plusieurs sites, des règles communes.",
         href: "/fr/audit/strategique-eti",
         hauteur: 3,
       },
@@ -109,9 +109,9 @@ export const HUB = {
     pieces: ["La carte des tâches", "Le classement", "Le plan chiffré"],
   },
   deroule: {
-    titre: { avant: "Comment ça se ", accent: "passe" },
+    titre: { avant: "Du premier échange à ", accent: "votre plan chiffré" },
     etapes: ["Un échange", "Un devis écrit", "L’audit, puis le plan"],
-    note: "Rien ne se paie en ligne.",
+    note: "Vous réglez sur devis écrit.",
   },
   france: {
     titre: { avant: "Partout en ", accent: "France" },
@@ -134,7 +134,7 @@ export const HUB = {
     },
     {
       q: "Audit IA approfondi ou Journée IA : lequel choisir ?",
-      r: `Pour la plupart des organisations, commencez par la Journée IA : l’audit du matin fixe vos priorités, la formation de l’après-midi met vos équipes au travail. Un audit approfondi convient quand un service, plusieurs services ou plusieurs sites demandent une analyse plus poussée. Pour trancher, réservez un appel : ${PREMIER_CONTACT}.`,
+      r: `Pour la plupart des organisations, commencez par la Journée IA : l’audit du matin fixe vos priorités, la formation de l’après-midi met vos équipes au travail. Un audit approfondi convient quand un service, plusieurs services ou plusieurs sites demandent une analyse plus poussée. Un échange gratuit aide à trancher.`,
     },
     {
       q: "Un audit IA se fait-il sur site ou à distance ?",
@@ -142,19 +142,18 @@ export const HUB = {
     },
     {
       q: "Quelles informations faut-il fournir pour commencer ?",
-      r: "Très peu : la taille de l’organisation, le secteur, les outils utilisés et le périmètre souhaité, pour établir le devis. Aucun accès à vos systèmes de production n’est demandé avant la signature. Les données sont hébergées dans l’Union européenne, dans le respect du RGPD.",
+      r: "Très peu : la taille de l’organisation, le secteur, les outils utilisés et le périmètre souhaité, pour établir le devis. Nous demandons l’accès à vos systèmes de production après la signature. Les données sont hébergées dans l’Union européenne, dans le respect du RGPD.",
     },
     {
       q: "Que se passe-t-il après l’audit ?",
-      r: "Vous repartez avec un plan d’action chiffré et classé par priorité. Sa mise en place par Axion-IA.com se chiffre sur devis écrit. Rien ne vous oblige à continuer.",
+      r: "Vous repartez avec un plan d’action chiffré et classé par priorité. Sa mise en place par Axion-IA.com se chiffre sur devis écrit. La suite, c’est vous qui la décidez.",
     },
   ] satisfies QR[],
   fin: {
-    titre: { avant: "Voyons où l’IA vous ", accent: "fait gagner" },
+    titre: { avant: "Du temps rendu, des coûts ", accent: "mieux pilotés", apres: "\u202f?" },
     liens: [
       { nom: "La Journée IA", href: "/fr/journee-ia" },
       { nom: "Le prix d’un audit", href: "/fr/prix-audit-ia" },
-      { nom: "Les formations", href: "/fr/formations" },
       { nom: "La mise en place de l’IA", href: "/fr/implementation" },
       { nom: "Demander un audit", href: "/fr/audit/demande" },
     ],
@@ -207,10 +206,10 @@ export const NIVEAUX: Record<CleNiveau, Niveau> = {
     cle: "cible",
     chemin: "/audit/cible",
     hrefDemande: "/fr/audit/demande?objet=audit-cible",
-    nomCourt: "Audit Ciblé",
+    nomCourt: "Audit ciblé",
     titreMeta: "Audit IA d’un service : plan chiffré en main",
     descriptionMeta:
-      "Un service de votre entreprise passé au crible : nous repérons les tâches que l’IA peut prendre et remettons un plan chiffré. Sur site ou à distance.",
+      "Un service croule sous les tâches répétitives ? L’audit IA repère ce que l’IA peut prendre, compare et chiffre le plan pour votre budget. Sur devis écrit.",
     ogAlt: "Audit IA d’un service : un plan chiffré en main, sur devis.",
     h1: { avant: "Audit IA d’un service : un plan ", accent: "chiffré", apres: " en main." },
     appui: "Un service passé au crible, un plan chiffré à la clé.",
@@ -497,9 +496,9 @@ export const NIVEAU_COMMUN = {
 // ── Demande : /fr/audit/demande ─────────────────────────────────────────────────────────────────────────────────────
 
 export const DEMANDE = {
-  titreMeta: "Demander un audit IA : 6 questions",
+  titreMeta: "Demander un audit IA : six questions",
   descriptionMeta:
-    "Demandez un audit IA : six questions sur votre organisation, un spécialiste d’Axion-IA.com vous répond avec un devis écrit, sans engagement de votre part.",
+    "Demandez un audit IA : six questions sur votre organisation. Un spécialiste d’Axion-IA.com vous répond et propose le niveau adapté. Sur devis écrit.",
   ogAlt: "Demander un audit IA : six questions, un devis écrit en retour.",
   h1: { avant: "Votre audit IA : ", accent: "dites-nous ce que vous voulez gagner" },
   appui: "Six questions, et un spécialiste vous répond.",
