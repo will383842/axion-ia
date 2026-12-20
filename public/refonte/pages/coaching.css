@@ -663,6 +663,18 @@
     grid-template-columns: 0.8fr 1.2fr;
     gap: var(--s-6);
   }
+  /* Maquette ordinateur : les 8 questions, toutes fermées ; le groupe « Plus de questions » est ouvert et sans titre. */
+  .p27 .cch-autres > summary {
+    display: none;
+  }
+  .p27 .cch-autres::details-content {
+    content-visibility: visible;
+    display: grid;
+    gap: var(--s-1);
+  }
+  .p27 .cch-autres > details {
+    margin-top: 0;
+  }
 }
 
 /* 9. Appel final */

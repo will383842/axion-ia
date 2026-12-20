@@ -373,8 +373,8 @@ export async function CorpsCoaching2027() {
             </p>
           </div>
           <div className="cch-qs">
-            {premieres.map((q, i) => (
-              <QuestionFaq key={q.q} q={q} ouverte={i === 0} />
+            {premieres.map((q) => (
+              <QuestionFaq key={q.q} q={q} />
             ))}
             <details className="cch-autres" id="plus-de-questions">
               <summary>Plus de questions</summary>
