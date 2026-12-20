@@ -129,10 +129,13 @@ describe("interrupteur", () => {
     expect(lire("src/components/blog/BlogPagination.tsx")).toContain("`/blog/page/${page}`");
     expect(lire(`${B}/_v2027/Corps.tsx`)).toContain('"/fr/blog/page/2"');
   });
-  it("l'ancien rendu des articles de fichier et le hub paginé ne bougent pas", () => {
+  it("l'ancien rendu des articles de fichier ne bouge pas ; le hub paginé garde l'ancienne vue en repli (lot C3)", () => {
     const art = lire(`${B}/[slug]/page.tsx`);
     expect(art).toContain("dbBodyHtml !== null && (await pageNouvelle(");
-    expect(lire(`${B}/page/[num]/page.tsx`)).not.toContain("pageNouvelle");
+    const pagine = sansCommentaires(lire(`${B}/page/[num]/page.tsx`));
+    expect(pagine).toContain('pageNouvelle("blog"');
+    expect(pagine).toContain("<BlogListingView");
+    expect(pagine).not.toMatch(/^import .*_v2027/m);
   });
 });
 

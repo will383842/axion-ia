@@ -211,11 +211,20 @@ function comparatif(e: EntreeGabarit2027): SortieGabarit2027 {
           elements: [{ nom: duel.a }, { nom: duel.b }],
         })
       : null;
+  // Le titre du tableau resté seul dans le corps (le tableau est remonté) est retiré, avec son entrée de sommaire.
+  let reste = extrait ? extrait.reste : e.html;
+  let sommaireCorps = e.sommaire;
+  const orphelin = /<h2\b([^>]*)>\s*tableau[^<]*<\/h2>\s*(?=<h2\b|$)/i.exec(reste);
+  if (extrait && orphelin) {
+    reste = reste.replace(orphelin[0], "");
+    const id = /\bid\s*=\s*"([^"]+)"/i.exec(orphelin[1] ?? "")?.[1];
+    if (id) sommaireCorps = sommaireCorps.filter((i) => i.anchor !== id);
+  }
   return {
     ...sansEntree(e),
-    html: extrait ? extrait.reste : e.html,
+    html: reste,
     sommaire: extrait
-      ? [{ anchor: ancre, title: "Tableau récapitulatif" }, ...e.sommaire]
+      ? [{ anchor: ancre, title: "Tableau récapitulatif" }, ...sommaireCorps]
       : e.sommaire,
     jsonLd: (extrait ? ajouterNoeud(e.jsonLd, liste) : e.jsonLd) as SortieGabarit2027["jsonLd"],
     ouverture: (

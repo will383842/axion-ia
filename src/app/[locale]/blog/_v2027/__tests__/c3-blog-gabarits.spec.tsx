@@ -177,6 +177,22 @@ describe("C3 : les sept gabarits", () => {
     expect(s.sommaire[0]?.title).toBe("Tableau récapitulatif");
   });
 
+  it("comparatif : le titre du tableau resté seul dans le corps est retiré avec son entrée de sommaire", () => {
+    const s = adapterGabarit2027(
+      entree({
+        code: "comparatif",
+        titre: "Outil A ou Outil B",
+        html: '<h2 id="tableau-recapitulatif">Tableau récapitulatif</h2><table><tbody><tr><td>Oui</td></tr></tbody></table><h2 id="quand">Quand choisir</h2><p>x</p>',
+        sommaire: [
+          { anchor: "tableau-recapitulatif", title: "Tableau récapitulatif" },
+          { anchor: "quand", title: "Quand choisir" },
+        ],
+      }),
+    );
+    expect(s.html).not.toContain("Tableau récapitulatif");
+    expect(s.sommaire.map((i) => i.title)).toEqual(["Tableau récapitulatif", "Quand choisir"]);
+  });
+
   it("définition : sommaire masqué sous quatre entrées", () => {
     const court = adapterGabarit2027(
       entree({ code: "definition", sommaire: [{ anchor: "a", title: "A" }] }),
