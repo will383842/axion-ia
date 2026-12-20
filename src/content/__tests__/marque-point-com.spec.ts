@@ -43,7 +43,5 @@ describe("marque « Axion-IA.com » (charte § 0)", () => {
   it("le gabarit de titre et le nom d'affichage portent .com", () => {
     const layout = readFileSync(join(RACINE, "src/app/[locale]/layout.tsx"), "utf8");
     expect(layout).toContain('template: "%s · Axion-IA.com"');
-    const seo = readFileSync(join(RACINE, "src/lib/seo.ts"), "utf8");
-    expect(seo).toContain('TITLE_BRAND_SUFFIX = " · Axion-IA.com"');
   });
 });

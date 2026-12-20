@@ -308,11 +308,8 @@ function porteLaMarque(t: string): boolean {
   return /Axion[-\s\u00a0\u202f]IA/i.test(t);
 }
 
-const TITLE_BRAND_SUFFIX = " · Axion-IA.com";
 /** En dessous, le metaTitle est considéré absent/cassé → fallback sur le title. */
 const META_TITLE_MISSING_BELOW = 30;
-/** En dessous (mais ≥ MISSING), on suffixe la marque tant que ≤ 60 car. */
-const META_TITLE_SUFFIX_BELOW = 45;
 const META_TITLE_MAX = 60;
 /** En dessous, la metaDescription est considérée trop courte → fallback. */
 const META_DESCRIPTION_MIN = 80;
@@ -320,29 +317,26 @@ const META_DESCRIPTION_MIN = 80;
 /**
  * Garde-fou metaTitle au rendu (articles). Pur/déterministe.
  * - metaTitle absent ou < 30 car → on prend le `title` de l'article.
- * - titre retenu < 45 car → on suffixe «  · Axion-IA.com » SI ça reste ≤ 60 car
- *   (sinon on laisse tel quel : mieux vaut un titre court qu'un titre tronqué).
- * Ne touche jamais un metaTitle déjà ≥ 45 car (cas nominal).
+ * - sinon le metaTitle est rendu tel quel.
+ *
+ * F148 (D8) : plus aucun suffixe de marque ajouté aux articles. Avant, la marque
+ * « · Axion-IA.com » était posée sur les titres de 44 caractères ou moins et absente des
+ * autres : sur dix articles contrôlés, quatre l'avaient et six non, selon la seule longueur.
+ * Règle unique : le titre d'un article est rendu seul (`buildProductMetadata` le sert en
+ * `absolute`, sans le gabarit du layout) ; la marque reste dans `og:site_name` et le JSON-LD.
  */
 export function ensureArticleMetaTitle(
   metaTitle: string | null | undefined,
   title: string,
 ): string {
   const mt = (metaTitle ?? "").trim();
-  const base = mt.length >= META_TITLE_MISSING_BELOW ? mt : title.trim();
-  if (base.length >= META_TITLE_SUFFIX_BELOW) return base;
-  // GEO-057 — `endsWith` laissait passer « … Axion-IA.com … » et fabriquait un
-  // deuxième « · Axion-IA.com ». La marque ne doit apparaître qu'UNE fois, où
-  // qu'elle soit déjà.
-  if (porteLaMarque(base)) return base;
-  const suffixed = `${base}${TITLE_BRAND_SUFFIX}`;
-  return suffixed.length <= META_TITLE_MAX ? suffixed : base;
+  return mt.length >= META_TITLE_MISSING_BELOW ? mt : title.trim();
 }
 
 /**
  * Titre d'un guide : « <titre> · Guide Axion-IA.com » seulement si le total reste ≤ 60
  * caractères ; sinon le titre seul (`buildProductMetadata` applique ensuite la règle des
- * articles : marque ajoutée par le gabarit, ou titre seul si elle ferait déborder).
+ * articles : titre rendu seul).
  */
 export function titreGuideAvecLibelle(titre: string): string {
   const avecLibelle = `${titre} · Guide Axion-IA.com`;
@@ -485,17 +479,13 @@ export async function buildProductMetadata({
   // par ` · Axion-IA.com` contient « Axion-IA.com », donc le comportement existant est
   // conservé au bit près. Aucun titre ne perd sa marque : on cesse seulement de
   // l'écrire deux fois.
-  // P0 qualité 2026-06-25 — filet de sécurité longueur titre pour les ARTICLES
-  // uniquement (ogType="article"). Si le titre fourni est court (< 45 car), on le
-  // suffixe «  · Axion-IA.com » sans dépasser 60 car. Déterministe, ne touche que les
-  // titres courts ; les pages services (ogType="website") restent inchangées.
+  // F148 (D8) — titre des ARTICLES : toujours rendu seul, en `absolute` (le gabarit du layout
+  // n'y ajoute pas « · Axion-IA.com »). Une seule règle, indépendante de la longueur du titre.
   const effectiveTitle = ogType === "article" ? ensureArticleMetaTitle(title, title) : title;
-  // Titre affiché des ARTICLES : si le suffixe du gabarit le ferait dépasser
-  // 60 caractères, on rend le titre seul (sans la marque).
-  const suffixeDeborde =
-    ogType === "article" && effectiveTitle.length + TITLE_BRAND_SUFFIX.length > META_TITLE_MAX;
   const resolvedTitle: NonNullable<Metadata["title"]> =
-    porteLaMarque(effectiveTitle) || suffixeDeborde ? { absolute: effectiveTitle } : effectiveTitle;
+    ogType === "article" || porteLaMarque(effectiveTitle)
+      ? { absolute: effectiveTitle }
+      : effectiveTitle;
   // Sprint Web Vitals fix 2026-05-17 — normalize canonical (strip trailing
   // slash sauf root pour éviter Lighthouse `canonical` audit fail).
   // Next.js 16 defaults trailingSlash=false : `/fr/` doit pointer canonical
