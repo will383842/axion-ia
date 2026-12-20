@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { DELAI_RAPPORT_JOURS_OUVRES } from "@/content/journee-ia-commun";
+
 import type { Chiffres } from "./chiffres";
 import {
   EN_BREF_APPORTEURS_CORPS,
@@ -262,8 +262,8 @@ export function SectionsPrincipale({ p, faq }: { p: Chiffres; faq?: ReactNode })
                       </svg>
                     </span>
                     <span className="t">
-                      <b>Dans leurs locaux, partout en France.</b> Rapport et plan d’action sur 90
-                      jours sous {DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés.
+                      <b>Dans leurs locaux, partout en France.</b> Rapport chiffré et plan d’action
+                      sur 90 jours.
                     </span>
                   </li>
                 </ul>

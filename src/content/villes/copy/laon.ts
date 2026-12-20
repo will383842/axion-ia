@@ -242,7 +242,7 @@ export const LAON_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une intervention à Laon ?",
-      a: "Audit sur place livré sous 5 jours ouvrés. Interventions sur site planifiables sous 2 à 3 semaines (déplacement sur site). Implémentations 4 à 8 semaines selon périmètre.",
+      a: "L'audit sur place donne lieu à un rapport écrit. Interventions sur site planifiables sous 2 à 3 semaines (déplacement sur site). Implémentations 4 à 8 semaines selon périmètre.",
     },
     {
       q: "Quels secteurs locaux accompagnez-vous à Laon ?",

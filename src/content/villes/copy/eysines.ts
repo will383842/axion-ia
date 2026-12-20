@@ -36,8 +36,8 @@ export const EYSINES_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit sur place 4 h à Eysines dès {{price:audit-flash|flat}} : cartographie des processus automatisables côté maraîchage, artisanat ou commerce, livré sous 5 jours ouvrés.",
-      en: "Audit sur place 4 h à Eysines dès {{price:audit-flash|flat}} : cartographie des processus automatisables côté maraîchage, artisanat ou commerce, livré sous 5 jours ouvrés.",
+      fr: "Audit sur place 4 h à Eysines dès {{price:audit-flash|flat}} : cartographie des processus automatisables côté maraîchage, artisanat ou commerce.",
+      en: "Audit sur place 4 h à Eysines dès {{price:audit-flash|flat}} : cartographie des processus automatisables côté maraîchage, artisanat ou commerce.",
     },
     interventions: {
       fr: "Formation 4 h dès {{price:intervention-4h|flat}} à Eysines pour automatiser devis, suivi clients et planning équipes — code custom, pas de no-code.",
