@@ -84,6 +84,14 @@ export const REFONTE = {
     "landing-qr": "ancienne",
     "porte-formateur": "ancienne",
     "porte-apporteur": "ancienne",
+    // Formulaires et pages isolées (B2, toutes éteintes) :
+    diagnostic: "ancienne",
+    "demande-devis": "ancienne",
+    podcast: "ancienne",
+    "memo-isere": "ancienne",
+    "visibilite-entreprise": "ancienne",
+    "confirmation-newsletter": "ancienne",
+    "questionnaire-barometre": "ancienne",
   },
 } as const;
 
