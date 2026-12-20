@@ -14,24 +14,27 @@ const LARGEURS = [360, 412] as const;
 const LARGEURS_REPLI = [340, 360, 390, 412] as const;
 const TOLERANCE = 1;
 
-async function mesurer(page: Page, selecteurs: string[]) {
-  return page.evaluate((sels) => {
-    const decalage = window.scrollY;
-    const boites = sels.map((s) => {
-      const el = [...document.querySelectorAll("a")].find((a) =>
-        new RegExp(s).test(a.textContent ?? ""),
-      );
-      if (!el) throw new Error(`bouton introuvable : ${s}`);
-      const r = el.getBoundingClientRect();
-      return {
-        top: r.top + decalage,
-        bottom: r.bottom + decalage,
-        height: r.height,
-        width: r.width,
-      };
-    });
-    return { boites, ecart: boites[1]!.top - boites[0]!.bottom };
-  }, selecteurs);
+async function mesurer(page: Page, selecteurs: string[], racine = "body") {
+  return page.evaluate(
+    ([sels, rac]) => {
+      const decalage = window.scrollY;
+      const boites = sels.map((s) => {
+        const el = [...document.querySelectorAll(`${rac} a`)].find((a) =>
+          new RegExp(s).test(a.textContent ?? ""),
+        );
+        if (!el) throw new Error(`bouton introuvable : ${s}`);
+        const r = el.getBoundingClientRect();
+        return {
+          top: r.top + decalage,
+          bottom: r.bottom + decalage,
+          height: r.height,
+          width: r.width,
+        };
+      });
+      return { boites, ecart: boites[1]!.top - boites[0]!.bottom };
+    },
+    [selecteurs, racine] as const,
+  );
 }
 
 async function charger(page: Page, url: string, policeBloquee: boolean) {
@@ -43,15 +46,18 @@ async function charger(page: Page, url: string, policeBloquee: boolean) {
 
 const CAS = [
   {
+    // Accueil v2027 (groupe 1 allumé) : le lien « Pour commencer : la Journée IA » puis « Réserver un appel » (dans <main>, pas l'en-tête).
     nom: "accueil",
     url: "/fr",
-    boutons: ["réserve un appel", "Découvrir la Journée IA"],
+    boutons: ["Pour commencer.{1,4}la.Jou", "Réserver un appel"],
+    racine: "main",
     pleineLargeur: false,
   },
   {
     nom: "/appel",
     url: "/fr/appel",
     boutons: ["Réserver mon Diagnostic IA", "Réserver un appel"],
+    racine: "body",
     pleineLargeur: false,
   },
 ] as const;
@@ -66,7 +72,7 @@ for (const largeur of LARGEURS_REPLI) {
         const ctx = await browser.newContext({ viewport: { width: largeur, height: 800 } });
         const page = await ctx.newPage();
         await charger(page, cas.url, bloquee);
-        resultats.push(await mesurer(page, [...cas.boutons]));
+        resultats.push(await mesurer(page, [...cas.boutons], cas.racine));
         await ctx.close();
       }
       const [sans, avec] = resultats as [

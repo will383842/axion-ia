@@ -46,6 +46,8 @@ export const LIBELLES_MOTIF_ARRET = {
   rappele: "client rappelé",
   close: "demande close",
   retenu: "adresse retenue",
+  attribuee: "demande attribuée",
+  autre_apporteur: "entreprise réservée par un autre apporteur",
 } as const;
 
 export type MotifArret = keyof typeof LIBELLES_MOTIF_ARRET;

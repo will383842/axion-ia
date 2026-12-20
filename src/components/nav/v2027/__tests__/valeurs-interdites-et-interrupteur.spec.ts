@@ -35,9 +35,9 @@ const INTERDITS: ReadonlyArray<[string, RegExp]> = [
 ];
 
 describe("interrupteur de la refonte", () => {
-  it("🔴 le public reste sur l'ancien en-tête et l'ancien pied (rien de visible)", () => {
-    expect(REFONTE.header).toBe("ancienne");
-    expect(REFONTE.footer).toBe("ancienne");
+  it("🔴 groupe 1 : le public voit le nouvel en-tête et le nouveau pied (clés à « nouvelle »)", () => {
+    expect(REFONTE.header).toBe("nouvelle");
+    expect(REFONTE.footer).toBe("nouvelle");
   });
 
   it("le layout ne choisit que par REFONTE ou l'aperçu admin, sans cookie ni en-tête de requête", () => {

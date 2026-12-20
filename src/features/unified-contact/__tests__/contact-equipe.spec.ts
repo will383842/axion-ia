@@ -22,6 +22,7 @@ const h = vi.hoisted(() => ({
   resoudre: vi.fn(),
   membreFind: vi.fn(),
   fichePublique: vi.fn(),
+  sollicitable: vi.fn(),
 }));
 
 vi.mock("next/headers", () => ({
@@ -71,6 +72,9 @@ vi.mock("@/lib/equipe/depuis-membre", () => ({
   ficheDepuisMembre: () => ({ fiche: { slug: "marie-lyon" } }),
 }));
 vi.mock("@/lib/equipe/regles", () => ({ fichePublique: h.fichePublique }));
+vi.mock("@/server/reviews/collaborateur-actif", () => ({
+  collaborateurSollicitable: h.sollicitable,
+}));
 
 import { submitContactEquipeAction } from "../actions-equipe";
 import { submitUnifiedContactAction } from "../actions";
@@ -112,6 +116,7 @@ beforeEach(() => {
   h.syncCrm.mockResolvedValue(undefined);
   h.interrupteur.mockResolvedValue(true);
   h.fichePublique.mockReturnValue({ slug: "marie-lyon" });
+  h.sollicitable.mockResolvedValue(true);
   h.resoudre.mockResolvedValue({ type: "membre", membre: { slug: "marie-lyon" } });
   h.membreFind.mockResolvedValue({
     id: "m-1",
@@ -162,18 +167,29 @@ describe("formulaire « Écrire à » : FormData sans ville ni civilité", () =>
 });
 
 describe("contact depuis la page d'un collaborateur", () => {
-  it("(1) slug inconnu : refus, aucune Submission", async () => {
+  /** Le repli : la demande arrive à Axion-IA.com seule, sans rattachement à une personne. */
+  function verifierRepli(r: Awaited<ReturnType<typeof submitContactEquipeAction>>) {
+    expect(r).toEqual({ ok: true, submissionId: "sub-1" });
+    expect(h.submissionCreate).toHaveBeenCalledTimes(1);
+    const d = h.submissionCreate.mock.calls[0]![0].data.details;
+    expect(d.source).toBe("relais-equipe");
+    expect(d).not.toHaveProperty("equipe");
+    expect(JSON.stringify(d)).not.toMatch(/marie-lyon|a-1|m-1/);
+    // Accusé neutre : le gabarit du type, jamais « contact-confirmed » de la page, aucune charge « equipe ».
+    const charge = h.enqueueEmail.mock.calls[0]?.[3] as Record<string, unknown> | undefined;
+    expect(h.enqueueEmail.mock.calls[0]?.[0]).not.toBe("contact-confirmed");
+    expect(charge).not.toHaveProperty("equipe");
+  }
+
+  it("(1) slug inconnu : repli Axion-IA.com, demande enregistrée", async () => {
     h.resoudre.mockResolvedValue(null);
-    const r = await submitContactEquipeAction("inconnu", ETAT, formulaire());
-    expect(r.ok).toBe(false);
-    expect(h.submissionCreate).not.toHaveBeenCalled();
+    verifierRepli(await submitContactEquipeAction("inconnu", ETAT, formulaire()));
   });
 
-  it("(2) fiche retirée : refus, aucune Submission", async () => {
+  it("(2) page retirée après ouverture (aucune ligne publiée) : repli, jamais attribuée", async () => {
     h.membreFind.mockResolvedValue(null);
     const r = await submitContactEquipeAction("marie-lyon", ETAT, formulaire());
-    expect(r.ok).toBe(false);
-    expect(h.submissionCreate).not.toHaveBeenCalled();
+    verifierRepli(r);
     expect(h.membreFind.mock.calls[0]![0].where).toMatchObject({
       slug: "marie-lyon",
       status: "publie",
@@ -181,11 +197,45 @@ describe("contact depuis la page d'un collaborateur", () => {
     });
   });
 
-  it("(2 bis) fiche que la page publique refuse (fichePublique null ou slug réécrit) : refus", async () => {
+  it("(2 retirée) la résolution rend « retire » ou « déplacé » : repli", async () => {
+    h.resoudre.mockResolvedValue({ type: "retire" });
+    verifierRepli(await submitContactEquipeAction("marie-lyon", ETAT, formulaire()));
+    h.submissionCreate.mockClear();
+    h.enqueueEmail.mockClear();
+    h.resoudre.mockResolvedValue({ type: "deplace", slug: "marie-paris" });
+    verifierRepli(await submitContactEquipeAction("marie-lyon", ETAT, formulaire()));
+  });
+
+  it("(2 bis) fiche que la page publique refuse (fichePublique null ou slug réécrit) : repli", async () => {
     h.fichePublique.mockReturnValue(null);
-    expect((await submitContactEquipeAction("marie-lyon", ETAT, formulaire())).ok).toBe(false);
+    verifierRepli(await submitContactEquipeAction("marie-lyon", ETAT, formulaire()));
+    h.submissionCreate.mockClear();
+    h.enqueueEmail.mockClear();
     h.fichePublique.mockReturnValue({ slug: "autre" });
-    expect((await submitContactEquipeAction("marie-lyon", ETAT, formulaire())).ok).toBe(false);
+    verifierRepli(await submitContactEquipeAction("marie-lyon", ETAT, formulaire()));
+  });
+
+  it("(2 ter) contrat résilié (préavis), retrait du réseau, compte bloqué ou lecture en échec : repli", async () => {
+    h.sollicitable.mockResolvedValue(false);
+    verifierRepli(await submitContactEquipeAction("marie-lyon", ETAT, formulaire()));
+    h.submissionCreate.mockClear();
+    h.enqueueEmail.mockClear();
+    h.sollicitable.mockRejectedValue(new Error("lecture"));
+    verifierRepli(await submitContactEquipeAction("marie-lyon", ETAT, formulaire()));
+  });
+
+  it("(2 quater) repli : mêmes champs que la page, SIRET et rappel ignorés, entreprise toujours obligatoire", async () => {
+    h.resoudre.mockResolvedValue(null);
+    const r = await submitContactEquipeAction(
+      "inconnu",
+      ETAT,
+      formulaire({ siret: siretDeTest(), rappelSouhaite: "on" }),
+    );
+    verifierRepli(r);
+    const fd = formulaire();
+    fd.set("companyName", "");
+    h.submissionCreate.mockClear();
+    expect((await submitContactEquipeAction("inconnu", ETAT, fd)).ok).toBe(false);
     expect(h.submissionCreate).not.toHaveBeenCalled();
   });
 
@@ -224,14 +274,15 @@ describe("contact depuis la page d'un collaborateur", () => {
     expect(d2.equipe).not.toHaveProperty("siret");
   });
 
-  it("(5) interrupteur éteint : refus", async () => {
+  it("(5) interrupteur éteint : repli vers Axion-IA.com, la demande n'est pas perdue", async () => {
     h.interrupteur.mockResolvedValue(false);
-    const r = await submitContactEquipeAction("marie-lyon", ETAT, formulaire());
-    expect(r).toEqual({
-      ok: false,
-      error: "Ce formulaire n'est pas disponible. Écrivez-nous depuis la page Contact.",
-    });
+    verifierRepli(await submitContactEquipeAction("marie-lyon", ETAT, formulaire()));
     expect(h.interrupteur).toHaveBeenCalledWith("equipe.contact_page");
+  });
+
+  it("(5 bis) slug mal formé : échec sobre, aucune demande enregistrée", async () => {
+    const r = await submitContactEquipeAction("Pas Un Slug", ETAT, formulaire());
+    expect(r).toEqual({ ok: false, error: "L'envoi a échoué. Réessayez dans un instant." });
     expect(h.submissionCreate).not.toHaveBeenCalled();
   });
 

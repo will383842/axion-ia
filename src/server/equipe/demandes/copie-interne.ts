@@ -19,6 +19,7 @@ import { prisma } from "@/lib/prisma";
 import { formatParisDateTime } from "@/server/notifications/format";
 import { lienConsole } from "@/server/notifications/personne";
 import { resoudreFicheEquipe } from "@/lib/equipe/collaborateurs";
+import { collaborateurSollicitable } from "@/server/reviews/collaborateur-actif";
 import { enqueueEmail } from "@/server/queue/queues";
 
 export interface ArgsCopieInterne {
@@ -59,7 +60,10 @@ export async function resoudreMembreDepuisSource(
       where: { slug: m[1]!, apporteurReseauId: { not: null } },
       select: { apporteurReseauId: true },
     });
-    return ligne?.apporteurReseauId ? { slug: m[1]!, apporteurId: ligne.apporteurReseauId } : null;
+    if (!ligne?.apporteurReseauId) return null;
+    // Échec fermé : apporteur parti ou lecture en échec → pas de rattachement (la demande reste enregistrée).
+    if (!(await collaborateurSollicitable(ligne.apporteurReseauId))) return null;
+    return { slug: m[1]!, apporteurId: ligne.apporteurReseauId };
   } catch {
     return null;
   }

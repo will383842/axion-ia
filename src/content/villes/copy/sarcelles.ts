@@ -36,8 +36,8 @@ export const SARCELLES_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit sur place 4 h à Sarcelles dès {{price:audit-flash|flat}} : cartographie des processus automatisables côté commerce, santé, enseignement ou services, livré sous 5 jours ouvrés.",
-      en: "Audit sur place 4 h à Sarcelles dès {{price:audit-flash|flat}} : cartographie des processus automatisables côté commerce, santé, enseignement ou services, livré sous 5 jours ouvrés.",
+      fr: "Audit sur place 4 h à Sarcelles dès {{price:audit-flash|flat}} : cartographie des processus automatisables côté commerce, santé, enseignement ou services.",
+      en: "Audit sur place 4 h à Sarcelles dès {{price:audit-flash|flat}} : cartographie des processus automatisables côté commerce, santé, enseignement ou services.",
     },
     interventions: {
       fr: "Formation 4 h dès {{price:intervention-4h|flat}} à Sarcelles pour automatiser devis, relances clients et suivi administratif — code custom, pas de no-code.",

@@ -27,7 +27,7 @@ export const COACHING_PAGES_CANONIQUES_VERS_REFERENCE = [
 
 /** Définition citable : première phrase autonome de la page (aucun chiffre client, aucun prix). */
 export const COACHING_DEFINITION_FR =
-  "Le coaching IA individuel d’Axion-IA.com est une journée de travail en tête-à-tête avec une seule personne, dirigeant ou collaborateur, sur ses vraies tâches, qui débouche sur un livrable écrit et personnel remis sous 7 jours.";
+  "Le coaching IA individuel d’Axion-IA.com est une journée de travail en tête-à-tête avec une seule personne, dirigeant ou collaborateur, sur ses vraies tâches, qui débouche sur un livrable écrit et personnel.";
 
 export const COACHING_TITRES_FR = {
   deroule: "Le déroulé du coaching individuel",
@@ -78,7 +78,7 @@ export function comparaisonCoachingFr() {
       titre: "Le coaching individuel",
       lien: null,
       texte:
-        "Une seule personne, son poste et ses tâches. Une journée en tête-à-tête, un livrable écrit et nominatif sous 7 jours. Prestation sur devis.",
+        "Une seule personne, son poste et ses tâches. Une journée en tête-à-tête, un livrable écrit et nominatif. Prestation sur devis.",
     },
     {
       id: "journee-ia",

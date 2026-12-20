@@ -22,7 +22,6 @@ import { SURCHARGES_META } from "./surcharges-meta";
 import {
   CHEMIN_JOURNEE_IA,
   CONDITION_GARANTIE,
-  DELAI_RAPPORT_JOURS_OUVRES,
   GARANTIE_PHRASE,
   lienDiagnostic,
   RAPPORT_COMPLET,
@@ -180,7 +179,7 @@ export function descriptionVille(v: VilleLocale): string {
   const a = aVille(v.nameFr);
   const dep = nomDepartement(v);
   const code = codeDepartement(v);
-  const suite = `une journée dans vos locaux, comme partout en France. Gains chiffrés sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés. ${phrasePrix(estOutreMer(v.region))}`;
+  const suite = `une journée dans vos locaux, comme partout en France. Gains chiffrés en heures et en euros. ${phrasePrix(estOutreMer(v.region))}`;
   return premierQuiTient(
     [
       `Formation IA en entreprise ${a} (${dep}) : ${suite}`,
@@ -225,13 +224,13 @@ export function titreRegion(r: RegionLocale): string {
 export function descriptionRegion(r: RegionLocale): string {
   const en = enRegion(r);
   const { communes, departements } = faitsRegion(r);
-  const rapport = `Rapport chiffré sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés. ${phrasePrix(estOutreMer(r.slug))}`;
+  const rapport = `Rapport chiffré en heures et en euros. ${phrasePrix(estOutreMer(r.slug))}`;
   if (communes === 0) {
     return premierQuiTient(
       [
-        `Formation IA en entreprise ${en} : une journée dans vos locaux, où que vous soyez. Gains chiffrés sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés. ${phrasePrix(estOutreMer(r.slug))}`,
-        `Formation IA ${en} : une journée dans vos locaux. Gains chiffrés sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés. ${phrasePrix(estOutreMer(r.slug))}`,
-        `Journée IA ${en}, dans vos locaux. Rapport sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés. ${phrasePrix(estOutreMer(r.slug))}`,
+        `Formation IA en entreprise ${en} : une journée dans vos locaux, où que vous soyez. Gains chiffrés en heures et en euros. ${phrasePrix(estOutreMer(r.slug))}`,
+        `Formation IA ${en} : une journée dans vos locaux. Gains chiffrés en heures et en euros. ${phrasePrix(estOutreMer(r.slug))}`,
+        `Journée IA ${en}, dans vos locaux. Rapport chiffré. ${phrasePrix(estOutreMer(r.slug))}`,
       ].map(remplacerJetons),
       DESCRIPTION_MAX,
     );
@@ -252,7 +251,7 @@ export const TITRE_HUB = `La Journée IA partout en France, chez vous${MARQUE}`;
 /** Meta description du hub. */
 export function descriptionHub(): string {
   return remplacerJetons(
-    `La Journée IA se tient dans vos locaux, partout en France : audit, vos équipes formées l’après-midi, rapport sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés. {{PRIX}}.`,
+    `La Journée IA se tient dans vos locaux, partout en France : audit, vos équipes formées l’après-midi, rapport chiffré. {{PRIX}}.`,
   );
 }
 
@@ -276,16 +275,16 @@ export function paragrapheHeroVille(
 ): string {
   const texteMain = v.slug ? SURCHARGES_META[v.slug] : undefined;
   if (texteMain) return texteMain.paragrapheHero;
-  return `La Journée IA se tient dans vos locaux ${aVille(v.nameFr)}, avec vos équipes, comme partout en France. Le matin, nous regardons comment votre entreprise travaille vraiment et repérons vos plus gros gains ; l’après-midi, nous formons vos équipes sur leurs vrais dossiers. Le rapport, sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, chiffre vos gains en heures et en euros.`;
+  return `La Journée IA se tient dans vos locaux ${aVille(v.nameFr)}, avec vos équipes, comme partout en France. Le matin, nous regardons comment votre entreprise travaille vraiment et repérons vos plus gros gains ; l’après-midi, nous formons vos équipes sur leurs vrais dossiers. Vous recevez ensuite un rapport chiffré, en heures et en euros.`;
 }
 
 /** Premier paragraphe visible d'une page région (aucune ville n'y est nommée). */
 export function paragrapheHeroRegion(r: RegionLocale): string {
   const { communes, departements } = faitsRegion(r);
-  const fin = `Le matin, nous repérons vos plus gros gains ; l’après-midi, nous formons vos équipes sur leurs vrais dossiers. Le rapport, sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, chiffre vos gains en heures et en euros.`;
+  const fin = `Le matin, nous repérons vos plus gros gains ; l’après-midi, nous formons vos équipes sur leurs vrais dossiers. Vous recevez ensuite un rapport chiffré, en heures et en euros.`;
   if (communes === 0) {
     // Texte validé (F-V2b §1.3 : E n° 1) : la même suite que le gabarit ville.
-    return `La Journée IA se tient dans vos locaux ${enRegion(r)}, avec vos équipes, comme partout en France. Le matin, nous regardons comment votre entreprise travaille vraiment et repérons vos plus gros gains ; l’après-midi, nous formons vos équipes sur leurs vrais dossiers. Le rapport, sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, chiffre vos gains en heures et en euros.`;
+    return `La Journée IA se tient dans vos locaux ${enRegion(r)}, avec vos équipes, comme partout en France. Le matin, nous regardons comment votre entreprise travaille vraiment et repérons vos plus gros gains ; l’après-midi, nous formons vos équipes sur leurs vrais dossiers. Vous recevez ensuite un rapport chiffré, en heures et en euros.`;
   }
   const en = enRegion(r);
   const En = en.charAt(0).toUpperCase() + en.slice(1);
@@ -346,7 +345,7 @@ export function enBrefVille(
     `Nous n’avons pas de bureau ${a} : nous venons dans votre entreprise, à la date fixée avec vous.`,
   );
   return [
-    `La Journée IA est une journée d’audit et de formation à l’IA que nous menons dans les locaux de votre entreprise ${a}, comme partout en France. Le matin, l’audit cartographie votre entreprise et repère vos plus gros gains, classés par priorité ; le rapport, sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, les chiffre en heures et en euros. L’après-midi, vos équipes sont formées sur leurs propres tâches, avec une attestation par participant.`,
+    `La Journée IA est une journée d’audit et de formation à l’IA que nous menons dans les locaux de votre entreprise ${a}, comme partout en France. Le matin, l’audit cartographie votre entreprise et repère vos plus gros gains, classés par priorité ; le rapport les chiffre en heures et en euros. L’après-midi, vos équipes sont formées sur leurs propres tâches, avec une attestation par participant.`,
     local.join(" "),
     remplacerJetons(
       estOutreMer(v.region)
@@ -374,7 +373,7 @@ export function faqVille(v: VilleLocale): ReadonlyArray<{ q: string; a: string }
     },
     {
       q: "Comment se déroule la journée ?",
-      a: `Le matin, l’audit cartographie votre entreprise et repère vos plus gros gains, classés par priorité ; le rapport, sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, les chiffre en heures et en euros. L’après-midi, vos équipes sont formées sur leurs propres tâches, avec une attestation par participant.`,
+      a: `Le matin, l’audit cartographie votre entreprise et repère vos plus gros gains, classés par priorité ; le rapport les chiffre en heures et en euros. L’après-midi, vos équipes sont formées sur leurs propres tâches, avec une attestation par participant.`,
     },
     {
       q: "Quand recevons-nous le rapport ?",

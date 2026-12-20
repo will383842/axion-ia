@@ -16,6 +16,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { BlocBrasDroit } from "@/components/pages-2027/socle/BlocBrasDroit";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
@@ -214,6 +215,8 @@ export function CorpsTarifs2027() {
           </p>
         </div>
       </section>
+
+      <BlocBrasDroit />
 
       {/* 3. Du premier échange à la mise en route : trois étapes sur une feuille, aucun délai */}
       <section className="band peche" id="devis-etapes" aria-labelledby="t-etapes">

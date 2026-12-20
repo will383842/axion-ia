@@ -16,10 +16,7 @@
 import { BRAND, FOUNDER } from "@/lib/brand";
 import { CATEGORIES } from "@/lib/equipe/categories";
 import { EFFECTIF_MAX } from "@/content/formations/effectif";
-import {
-  DELAI_RAPPORT_JOURS_OUVRES,
-  NUMERO_DECLARATION_ACTIVITE,
-} from "@/content/journee-ia-commun";
+import { NUMERO_DECLARATION_ACTIVITE } from "@/content/journee-ia-commun";
 import { PREMIER_CONTACT } from "@/content/offre";
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 import type { QuestionFaq } from "@/components/pages-2027/socle/Faq";
@@ -144,7 +141,7 @@ export const OFFRES: ReadonlyArray<Offre> = [
     href: "/journee-ia",
     phrase: "Audit et formation, chez vous.",
     prix: PRIX_HT,
-    detail: `Le matin, l’audit de vos tâches ; l’après-midi, la formation de vos équipes (jusqu’à ${EFFECTIF_MAX}, une attestation par personne), dans vos locaux, partout en France. Rapport chiffré sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés. ${PRIX_HT} la journée.`,
+    detail: `Le matin, l’audit de vos tâches ; l’après-midi, la formation de vos équipes (jusqu’à ${EFFECTIF_MAX}, une attestation par personne), dans vos locaux, partout en France. Rapport chiffré, en heures et en euros. ${PRIX_HT} la journée.`,
   },
   {
     nom: "Audit IA",

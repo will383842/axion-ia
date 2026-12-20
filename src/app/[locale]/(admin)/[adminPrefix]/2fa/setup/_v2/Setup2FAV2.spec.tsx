@@ -2,6 +2,10 @@ import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
 vi.mock("../Setup2FAForm", () => ({ Setup2FAForm: () => <form data-testid="formulaire" /> }));
+vi.mock("../ChangerAppareilForm", () => ({
+  ChangerTelephoneForm: () => <form data-testid="changer-telephone" />,
+  RegenererCodesForm: () => <form data-testid="regenerer-codes" />,
+}));
 vi.mock("@/components/admin/ui", () => ({
   AdminPageShell: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   AdminPageHeader: ({ title }: { title: string }) => <h1>{title}</h1>,
@@ -33,5 +37,14 @@ describe("Setup2FAV2", () => {
     expect(html).toContain('role="alert"');
     expect(html).toContain("2FA déjà activée.");
     expect(html).not.toContain("formulaire");
+  });
+
+  it("compte déjà protégé : changement de téléphone et régénération des codes, sans QR", () => {
+    const html = renderToStaticMarkup(
+      <Setup2FAV2 start={{ ok: false, error: "2FA déjà activée.", dejaActive: true }} />,
+    );
+    expect(html).toContain("changer-telephone");
+    expect(html).toContain("regenerer-codes");
+    expect(html).not.toContain("<img");
   });
 });

@@ -15,6 +15,7 @@
 import { lireResiliationEnCours } from "@/features/apporteurs-reseau/resiliation";
 
 import { empreinte, texteDuContrat } from "@/features/apporteurs-reseau/contrat-pdf";
+import { lireVersionASigner } from "@/features/apporteurs-reseau/version-a-signer-lecture";
 import { lireDeclarationsDe } from "@/features/apporteurs-reseau/declaration-entreprise";
 import { vigilanceDemandeeA, type DossierVue } from "@/features/apporteurs-reseau/donnees";
 import { lireEspaceCommissions } from "@/features/apporteurs-reseau/espace-commissions";
@@ -1007,7 +1008,12 @@ export async function VueAccueil({
           ? 3
           : 4;
 
-  const texte = texteDuContrat(valeursDuContrat(dossier, new Date()));
+  // LA version à signer (même fonction que la signature serveur) : éteint, la version en service comme avant.
+  const choix = await lireVersionASigner(dossier.id);
+  const valeurs = valeursDuContrat(dossier, new Date());
+  const texte = choix.gabarit
+    ? texteDuContrat(valeurs, choix.version, choix.gabarit)
+    : texteDuContrat(valeurs);
   // Empreinte du texte AFFICHÉ, renvoyée à la signature : si le contrat change entre-temps,
   // le serveur refuse au lieu de faire signer un texte que la personne n'a pas lu.
   const empreinteLue = empreinte(texte);
@@ -1024,8 +1030,15 @@ export async function VueAccueil({
         {...(departementsPageProvisoire ? { departementsPageProvisoire } : {})}
         dossier={publicDossier}
         etapeInitiale={etapeInitiale}
-        contrat={<ContratLisible texte={texte} />}
+        contrat={
+          choix.gabarit ? (
+            <ContratLisible texte={texte} tableauxAuClavier />
+          ) : (
+            <ContratLisible texte={texte} />
+          )
+        }
         empreinteLue={empreinteLue}
+        {...(choix.gabarit ? { versionContrat: choix.version } : {})}
         urlPdf={`/apporteur/dossier/${dossier.id}/${jeton}/contrat`}
       />
     </Coquille>

@@ -57,7 +57,7 @@ export const LUXEUIL_LES_BAINS_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA à Luxeuil-les-Bains  ?",
-      a: "L'Audit sur place commence à {{price:audit-flash|flat}}, adapté aux TPE et PME tourisme, hôtellerie et commerce. Diagnostic complet des opportunités IA avec ROI chiffré, livrable sous 5 jours. Tarifs publics sur notre site.",
+      a: "L'Audit sur place commence à {{price:audit-flash|flat}}, adapté aux TPE et PME tourisme, hôtellerie et commerce. Diagnostic complet des opportunités IA avec ROI chiffré. Tarifs publics sur notre site.",
     },
     {
       q: "Accompagnez-vous les hôteliers et restaurateurs de Luxeuil ?",

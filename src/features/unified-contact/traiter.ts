@@ -204,7 +204,15 @@ function safeHashIp(ip: string | null | undefined): string | null {
 
 export async function traiterContactUnifie(
   formData: FormData,
-  options?: { equipe?: EquipeResolue },
+  options?: {
+    equipe?: EquipeResolue;
+    /**
+     * Demande arrivée par la page d'un collaborateur qui n'est plus actif : mêmes champs que le formulaire de la
+     * page, mais AUCUN rattachement à une personne (ni ligne de demande, ni e-mail, ni commission). Elle arrive à
+     * Axion-IA.com seule, avec l'accusé de réception neutre.
+     */
+    repliAxion?: boolean;
+  },
 ): Promise<UnifiedContactState> {
   const equipe = options?.equipe;
   const ip = await getClientIp();
@@ -251,8 +259,9 @@ export async function traiterContactUnifie(
     subType: formData.get("subType") || undefined,
     consent: formData.get("consent") === "true" || formData.get("consent") === "on",
   };
+  const schema = equipe || options?.repliAxion ? unifiedContactSchemaEquipe : unifiedContactSchema;
   const parsed = nouveau
-    ? (equipe ? unifiedContactSchemaEquipe : unifiedContactSchema).safeParse({
+    ? schema.safeParse({
         ...communs,
         civilite: formData.get("civilite") || undefined,
         prenom: formData.get("prenom"),
