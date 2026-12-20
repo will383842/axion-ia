@@ -64,6 +64,9 @@ export interface PropsArticle2027 {
     /** Photographe Unsplash (F122) : requis pour afficher une photo Unsplash, sinon illustration. */
     photographerName?: string | null;
     photographerUrl?: string | null;
+    /** F148 (D5) : dimensions d'origine MESURÉES de la photo ; sans elles, `fill` dans le cadre 16/9. */
+    largeur?: number | null;
+    hauteur?: number | null;
   } | null;
   readonly jsonLd: ReadonlyArray<Record<string, unknown>>;
   readonly fil: ReadonlyArray<{ nom: string; href: string }>;
@@ -117,6 +120,9 @@ export function sectionner(html: string): string {
 export function CorpsArticle2027(p: PropsArticle2027) {
   const jPub = jourIso(p.publieLe);
   const jMaj = jourIso(p.majLe);
+  // « Mis à jour » dès que la mise à jour est postérieure à la publication (à l'heure près, même jour).
+  const majPosterieure = !!p.majLe && (!p.publieLe || Date.parse(p.majLe) > Date.parse(p.publieLe));
+  // Fil : Accueil, Blog, [rubrique], article : la rubrique n'est liée que si elle est rendable.
   const rubriqueLiee = p.fil.length > 3;
   const rubriqueNom = libelleRubrique(p.categorySlug, p.categorie || "Blog");
   const sommaire = p.sommaire.filter((s) => !/^\s*À vérifier/i.test(s.title));
@@ -138,6 +144,20 @@ export function CorpsArticle2027(p: PropsArticle2027) {
   const dernier = p.fil[p.fil.length - 1];
   const filNav = p.fil.map((it, i) => (rubriqueLiee && i === 2 ? { ...it, nom: rubriqueNom } : it));
   const faq = (p.faqItems ?? []).map((x) => ({ q: x.question, r: x.answer }));
+
+  const dimensionsPhoto =
+    photoRetenue &&
+    typeof photoRetenue.largeur === "number" &&
+    typeof photoRetenue.hauteur === "number" &&
+    photoRetenue.largeur > 0 &&
+    photoRetenue.hauteur > 0
+      ? photoUnsplash
+        ? {
+            width: 1200,
+            height: Math.round((1200 * photoRetenue.hauteur) / photoRetenue.largeur),
+          }
+        : { width: photoRetenue.largeur, height: photoRetenue.hauteur }
+      : null;
 
   return (
     <CadrePage2027 cle="blog-article">
@@ -226,7 +246,7 @@ export function CorpsArticle2027(p: PropsArticle2027) {
                       Publié le <time dateTime={jPub}>{dateLongue(jPub)}</time>
                     </span>
                   ) : null}
-                  {jMaj && jMaj !== jPub ? (
+                  {jMaj && majPosterieure ? (
                     <span>
                       Mis à jour le <time dateTime={jMaj}>{dateLongue(jMaj)}</time>
                     </span>
@@ -250,7 +270,11 @@ export function CorpsArticle2027(p: PropsArticle2027) {
                             : photoRetenue.src
                         }
                         alt={photoRetenue.alt}
-                        fill
+                        {...(dimensionsPhoto ?? { fill: true })}
+                        // Cadre 16/9 réservé quelle que soit la photo : recadrage `cover`, aucun CLS.
+                        {...(dimensionsPhoto
+                          ? { style: { aspectRatio: "16 / 9", objectFit: "cover" as const } }
+                          : {})}
                         priority
                         unoptimized={photoUnsplash}
                         sizes="(max-width: 1100px) 100vw, 1100px"
