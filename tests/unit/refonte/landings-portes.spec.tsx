@@ -175,10 +175,11 @@ describe("textes", () => {
     expect(f).toContain('data-test="formateur"');
     expect(texteDe(f)).toContain("invalide ou a expiré");
     const sans = renderToStaticMarkup(PorteFormateur2027({}));
-    expect(sans).not.toContain("lp-alerte");
+    // La feuille est écrite dans le HTML (`<style>`) : seul le balisage est contrôlé.
+    expect(sans.replace(/<style[\s\S]*?<\/style>/g, "")).not.toContain("lp-alerte");
     const a = renderToStaticMarkup(PorteApporteur2027({ deconnecte: false }));
     expect(a).toContain('data-test="apporteur"');
-    expect(a).not.toContain("lp-alerte");
+    expect(a.replace(/<style[\s\S]*?<\/style>/g, "")).not.toContain("lp-alerte");
   });
 });
 
