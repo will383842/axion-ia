@@ -272,3 +272,53 @@ export async function bingWmtGetLinkCounts(): Promise<ReadonlyArray<BingWmtLienE
     return null;
   }
 }
+
+// ─── F158 : volume de recherche d'un mot-clé (marché Bing) ───────────────────
+// Méthode `GetKeywordStats` (country=fr, language=fr-FR). Champs de réponse NON confirmés par
+// Microsoft : lecture défensive, toute forme inattendue rend `null`. L'URL porte la clé : jamais
+// journalisée, ni le message brut d'une erreur réseau (seulement le statut ou le nom d'erreur).
+
+export const MOTIF_QUOTA_BING = "quota_bing";
+
+export interface BingWmtKeywordLigne {
+  readonly semaine: Date;
+  readonly impressions: number;
+}
+
+export type LectureKw =
+  { readonly lignes: ReadonlyArray<BingWmtKeywordLigne> } | { readonly quota: true } | null;
+
+/** Impressions hebdomadaires Bing d'une requête. `null` si clé absente, erreur ou forme inconnue. */
+export async function bingWmtGetKeywordStats(q: string): Promise<LectureKw> {
+  const apiKey = process.env["BING_WMT_API_KEY"];
+  if (!apiKey) return null;
+  const url = `${BING_WMT_API}/GetKeywordStats?apikey=${encodeURIComponent(apiKey)}&q=${encodeURIComponent(q)}&country=fr&language=fr-FR`;
+  try {
+    const res = await fetch(url, { method: "GET", signal: AbortSignal.timeout(15_000) });
+    if (res.status === 429) {
+      console.error("[bing-wmt-client] GetKeywordStats 429");
+      return { quota: true };
+    }
+    if (!res.ok) {
+      console.error(`[bing-wmt-client] GetKeywordStats ${res.status}`);
+      return null;
+    }
+    const data = (await res.json()) as { d?: unknown };
+    if (!Array.isArray(data.d)) return null;
+    const lignes: BingWmtKeywordLigne[] = [];
+    for (const r of data.d as Array<Record<string, unknown>>) {
+      if (!r || typeof r !== "object") continue;
+      const m =
+        typeof r["Date"] === "string"
+          ? /^\/Date\((-?\d{1,15})(?:[+-]\d{4})?\)\/$/.exec(r["Date"])
+          : null;
+      const imp = r["Impressions"];
+      if (!m?.[1] || typeof imp !== "number" || !Number.isFinite(imp)) continue;
+      lignes.push({ semaine: new Date(Number(m[1])), impressions: imp });
+    }
+    return { lignes };
+  } catch (err) {
+    console.error(`[bing-wmt-client] GetKeywordStats error: ${errName(err)}`);
+    return null;
+  }
+}
