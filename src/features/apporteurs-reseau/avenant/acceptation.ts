@@ -99,6 +99,12 @@ export function remplirAvenantAccepte(
     versionCible?: string;
   },
   maintenant: Date,
+  /**
+   * Lecture seulement (écran de l'avenant n° 2) : ce qui tient lieu de date d'acceptation avant le clic, par exemple
+   * « date de votre acceptation ». Absent : la date de `maintenant`, comme toujours. Le texte figé dans la preuve
+   * est rempli SANS ce paramètre, au clic ; le modèle stocké et son empreinte ne bougent pas.
+   */
+  dateAcceptationAffichee?: string,
 ): { texte: string; sha256: string } {
   const v = valeursDuContrat(dossier, maintenant);
   const identite = v.identite;
@@ -119,7 +125,7 @@ export function remplirAvenantAccepte(
     apporteurSignataire: v.denomination
       ? `${v.denomination}, représentée par ${identite}`
       : identite,
-    dateAcceptation: dateFrancaise(maintenant),
+    dateAcceptation: dateAcceptationAffichee ?? dateFrancaise(maintenant),
     contrat2_8Sha256: avenant.texteContratSha256,
   };
   // On remplit le texte STOCKÉ (le modèle de la proposition), pas un modèle global : le texte

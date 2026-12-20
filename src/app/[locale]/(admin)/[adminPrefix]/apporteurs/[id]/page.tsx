@@ -113,6 +113,7 @@ import { EtatKbis } from "@/components/admin/apporteurs/fiche/EtatKbis";
 import { lireAvenantPourLaConsole } from "@/features/apporteurs-reseau/avenant/console";
 import { VERSION_AVENANT_CIBLE } from "@/features/apporteurs-reseau/avenant/console-texte";
 import { dateEffetAvenant } from "@/features/apporteurs-reseau/regle-attribution";
+import { libelleVersionFiche } from "@/features/apporteurs-reseau/avenant/libelle-version-fiche";
 import {
   lireReservations,
   suitLaRegleRendezVous,
@@ -835,14 +836,22 @@ async function OngletContrat({
   const effetAvenant = dateEffetAvenant(avenant?.ligne ?? null);
   // La version que la DERNIÈRE ligne met en place (avenant n° 2 : « 2.11 ») ; sans ligne : la cible du n° 1.
   const cibleAvenant = avenant?.ligne?.versionCible ?? VERSION_AVENANT_CIBLE;
-  const libelleVersionSignee =
-    versionSignee === null
-      ? null
-      : statutAvenant === "enregistre" && effetAvenant
-        ? `Contrat ${versionSignee} → ${cibleAvenant} (avenant du ${jour(effetAvenant)})`
-        : statutAvenant === "accepte"
-          ? `Contrat ${versionSignee} (avenant ${cibleAvenant} accepté, à enregistrer)`
-          : `Contrat ${versionSignee}`;
+  const libelleVersionSignee = libelleVersionFiche({
+    versionSignee,
+    ligne: avenant?.ligne ?? null,
+    effetLigne: statutAvenant === "enregistre" ? effetAvenant : null,
+    precedent: avenant?.precedentEnregistre
+      ? {
+          versionCible: avenant.precedentEnregistre.versionCible,
+          effet: dateEffetAvenant({
+            statut: "enregistre",
+            enregistreAt: avenant.precedentEnregistre.enregistreAt,
+          }),
+        }
+      : null,
+    jour,
+    cibleParDefaut: cibleAvenant,
+  });
   const lienEspace = d.statut === "a_verifier" || d.statut === "signe";
   // Un dossier fermé (refusé, terminé) ou une fiche retirée du réseau n'envoie plus rien :
   // `preparerLien` le refuse côté serveur, et le bloc le DIT au lieu de montrer un bouton.

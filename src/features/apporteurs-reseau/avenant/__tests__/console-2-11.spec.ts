@@ -198,6 +198,48 @@ describe("allumé : l'avenant suit la version en vigueur", () => {
     });
     expect((await lireAvenantPourLaConsole(ID_26_N1))?.aProposer).toBeNull();
   });
+
+  it("n° 1 enregistré et n° 2 proposé : la fiche rend aussi le n° 1 enregistré (version en vigueur réelle)", async () => {
+    const propose = {
+      id: "L2",
+      statut: "propose",
+      versionCible: "2.11",
+      proposeAt: new Date(),
+      relanceAt: null,
+      accepteAt: null,
+      enregistreAt: null,
+      preuve: null,
+      pdfCle: null,
+    };
+    const enregistreAt = new Date("2026-11-05T09:00:00Z");
+    h.findFirstAvenant
+      .mockResolvedValueOnce(propose)
+      .mockResolvedValueOnce({ id: "L1", statut: "enregistre", versionCible: "2.8", enregistreAt });
+    const v = await lireAvenantPourLaConsole(ID_26_N1);
+    expect(v?.ligne?.versionCible).toBe("2.11");
+    expect(v?.precedentEnregistre).toEqual({ versionCible: "2.8", enregistreAt });
+    // La lecture du précédent exclut la ligne la plus récente et ne prend que les enregistrées.
+    expect(h.findFirstAvenant.mock.calls[1]?.[0]).toMatchObject({
+      where: { apporteurId: ID_26_N1, statut: "enregistre", NOT: { id: "L2" } },
+    });
+  });
+
+  it("ligne la plus récente enregistrée (ou aucune ligne) : pas de précédent à lire", async () => {
+    h.findFirstAvenant.mockResolvedValueOnce({
+      id: "L1",
+      statut: "enregistre",
+      versionCible: "2.8",
+      proposeAt: new Date(),
+      relanceAt: null,
+      accepteAt: null,
+      enregistreAt: new Date(),
+      preuve: null,
+      pdfCle: null,
+    });
+    const v = await lireAvenantPourLaConsole(ID_26_N1);
+    expect(v?.precedentEnregistre).toBeNull();
+    expect(h.findFirstAvenant).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe("allumé : « Proposer à tous » ne mélange jamais les deux avenants", () => {
@@ -261,6 +303,22 @@ describe("éteint : le chemin d'avant, sans lecture ni champ nouveau", () => {
   it("la fiche n'a pas de champ `aProposer`", async () => {
     const v = await lireAvenantPourLaConsole(ID_26);
     expect(v).not.toHaveProperty("aProposer");
+    expect(v).not.toHaveProperty("precedentEnregistre");
+  });
+  it("une ligne en cours : une seule lecture d'avenant, comme avant", async () => {
+    h.findFirstAvenant.mockResolvedValue({
+      id: "L2",
+      statut: "propose",
+      versionCible: "2.8",
+      proposeAt: new Date(),
+      relanceAt: null,
+      accepteAt: null,
+      enregistreAt: null,
+      preuve: null,
+      pdfCle: null,
+    });
+    await lireAvenantPourLaConsole(ID_26);
+    expect(h.findFirstAvenant).toHaveBeenCalledTimes(1);
   });
   it("« Proposer à tous » : la lecture d'avant, le numéro ignoré", async () => {
     expect((await lireEligiblesAvenant(2)).map((e) => e.id)).toEqual([ID_26, ID_26_N1]);

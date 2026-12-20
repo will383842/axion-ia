@@ -110,6 +110,21 @@ describe("page de l'avenant n° 2", () => {
     expect(html).toContain("Code qui identifie ce texte");
   });
 
+  it("page ouverte un jour : la date d'acceptation n'est pas celle du jour, elle est annoncée « date de votre acceptation »", async () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date("2027-02-03T10:00:00Z"));
+      const html = await rendre();
+      expect(html).toContain("acceptation électronique du date de votre acceptation");
+      expect(html).not.toContain("3 février 2027");
+      // Le lendemain, le même écran dit la même chose : rien à corriger, aucune date ne dérive.
+      vi.setSystemTime(new Date("2027-02-04T10:00:00Z"));
+      expect(await rendre()).toBe(html);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("contrat 2.11 éteint : rien ne s'accepte", async () => {
     h.allume = false;
     const html = await rendre();

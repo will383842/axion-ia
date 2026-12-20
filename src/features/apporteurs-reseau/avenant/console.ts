@@ -198,6 +198,11 @@ export interface AvenantConsoleVue {
    * Absent (éteint) : la fiche garde ses libellés d'avant.
    */
   aProposer?: AvenantAProposer | null;
+  /**
+   * Contrat 2.11 allumé seulement : le dernier avenant ENREGISTRÉ, quand ce n'est pas la ligne la plus récente (un
+   * n° 1 enregistré puis un n° 2 en cours). Absent (éteint, ou rien d'enregistré avant la ligne) : libellés d'avant.
+   */
+  precedentEnregistre?: { versionCible: string; enregistreAt: Date } | null;
 }
 
 /** L'état de l'avenant d'un apporteur, pour le bloc « Avenant 2.8 » de la fiche. */
@@ -216,9 +221,24 @@ export async function lireAvenantPourLaConsole(
   const allume = contrat2_11Actif();
   const cible = allume ? await eligibiliteAllumee(a, maintenant) : null;
   const enCours = (st: string) => (STATUTS_EN_COURS as readonly string[]).includes(st);
+  // Allumé : la version réellement en vigueur est celle du dernier avenant enregistré, que la ligne la plus récente
+  // (un n° 2 proposé) ne doit pas masquer.
+  const precedent =
+    allume && ligne !== null && ligne.statut !== "enregistre"
+      ? await prisma.apporteurAvenant.findFirst({
+          where: { apporteurId, statut: "enregistre", NOT: { id: ligne.id } },
+          orderBy: { numero: "desc" },
+        })
+      : null;
   return {
     ...(allume
-      ? { aProposer: ligne !== null && enCours(ligne.statut) ? null : (cible?.avenant ?? null) }
+      ? {
+          aProposer: ligne !== null && enCours(ligne.statut) ? null : (cible?.avenant ?? null),
+          precedentEnregistre:
+            precedent?.enregistreAt != null
+              ? { versionCible: precedent.versionCible, enregistreAt: precedent.enregistreAt }
+              : null,
+        }
       : {}),
     eligibilite: allume ? cible !== null : estEligibleAvenant(a),
     versionSignee: versionSignee(a.signatureApporteur),

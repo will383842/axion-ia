@@ -128,7 +128,8 @@ export default async function AvenantPage({ params }: PageProps) {
   const texteContrat = deux
     ? contrat2_11Actif()
       ? texteDuContrat(
-          valeursDuContrat(dossier, new Date()),
+          // Même règle que l'avenant : la date de la grille est celle de l'acceptation, pas celle du jour de lecture.
+          { ...valeursDuContrat(dossier, new Date()), grilleDate: DATE_ACCEPTATION_AVANT_CLIC },
           avenant.versionCible,
           CONTRAT_V2_11_MARKDOWN,
         )
@@ -151,8 +152,10 @@ export default async function AvenantPage({ params }: PageProps) {
   const resume = resumeCeQuiChange(avenant.versionCible);
   const titreContrat = AVENANT.contratComplet(avenant.versionCible);
   const empreinteLue = empreinte(avenant.texteAvenant);
-  // Avenant n° 2 : l'avenant se lit REMPLI au nom de l'apporteur (date du jour comme date d'acceptation) ; le modèle
-  // reste celui dont l'empreinte est vérifiée à l'acceptation. Un champ du dossier manquant : le modèle seul.
+  // Avenant n° 2 : l'avenant se lit REMPLI au nom de l'apporteur ; la date d'acceptation n'est pas encore connue
+  // (page ouverte un jour, acceptée le lendemain) : elle se lit « date de votre acceptation » jusqu'au clic, puis le
+  // texte figé dans la preuve porte la vraie date. Le modèle reste celui dont l'empreinte est vérifiée à
+  // l'acceptation. Un champ du dossier manquant : le modèle seul.
   const texteAvenantLu = deux ? avenantRempliOuModele(dossier, avenant) : avenant.texteAvenant;
 
   return (
@@ -241,12 +244,15 @@ export default async function AvenantPage({ params }: PageProps) {
 }
 
 /** Le texte de l'avenant n° 2 rempli pour la lecture ; le modèle si un champ du dossier manque (rien n'est inventé). */
+/** Ce qui tient lieu de date d'acceptation à l'écran tant que le clic n'est pas fait. */
+const DATE_ACCEPTATION_AVANT_CLIC = "date de votre acceptation";
+
 function avenantRempliOuModele(
   dossier: Parameters<typeof remplirAvenantAccepte>[0],
   avenant: Parameters<typeof remplirAvenantAccepte>[1],
 ): string {
   try {
-    return remplirAvenantAccepte(dossier, avenant, new Date()).texte;
+    return remplirAvenantAccepte(dossier, avenant, new Date(), DATE_ACCEPTATION_AVANT_CLIC).texte;
   } catch {
     return avenant.texteAvenant;
   }
