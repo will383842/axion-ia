@@ -218,7 +218,7 @@ export default async function AvenantPage({ params }: PageProps) {
           {AVENANT.changements}
         </h2>
         <div className="bg-paper border-border mt-3 rounded-2xl border p-4">
-          <ContratLisible texte={texteAvenantLu} />
+          <ContratLisible texte={texteAvenantLu} tableauxAuClavier={deux} />
         </div>
       </section>
 
@@ -233,7 +233,7 @@ export default async function AvenantPage({ params }: PageProps) {
             aria-label={titreContrat}
             className="bg-paper border-border focus-visible:outline-terracotta mt-3 max-h-[55vh] overflow-y-auto rounded-2xl border p-4 focus-visible:outline-2"
           >
-            <ContratLisible texte={texteContrat} />
+            <ContratLisible texte={texteContrat} tableauxAuClavier={deux} />
           </div>
         </section>
       ) : null}

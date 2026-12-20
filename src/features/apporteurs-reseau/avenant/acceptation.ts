@@ -51,7 +51,11 @@ import {
   obligatoiresCochees,
   type PreuveAvenant,
 } from "./acceptation-regles";
-import { CASES_AVENANT_2_11, remplirTexteAvenant2_11 } from "./texte-avenant-2-11";
+import {
+  CASES_AVENANT_2_11,
+  VERSIONS_SIGNEES_AVENANT_2_11,
+  remplirTexteAvenant2_11,
+} from "./texte-avenant-2-11";
 
 export type DecisionAvenant = "accepte" | "decline";
 
@@ -148,12 +152,19 @@ export function remplirAvenantAccepte(
   // figé dans la preuve reste exactement celui que l'apporteur a lu.
   if (avenant.versionCible === CONTRAT_VERSION_2_11) {
     const { contrat2_8Sha256, ...reste } = valeurs;
+    if (portee) {
+      // La phrase de la version signée n'est pas une version : le contrôle des versions admises porte sur la version
+      // EN VIGUEUR (même contrôle que `remplirTexteAvenant2_11`), et le modèle se remplit par le même moteur.
+      if (!VERSIONS_SIGNEES_AVENANT_2_11.includes(avenant.versionDepart))
+        throw new Error("Avenant n° 2 réservé aux contrats en version 2.8 ou 2.9");
+      const texteP = remplirTexteAvenant2_8(
+        valeurs,
+        avenant.texteAvenant.replace("{{CONTRAT_JOINT_SHA256}}", "{{CONTRAT_2_8_SHA256}}"),
+      );
+      return { texte: texteP, sha256: sha256Texte(texteP) };
+    }
     const texte2 = remplirTexteAvenant2_11(
-      {
-        ...reste,
-        contrat2_11Sha256: contrat2_8Sha256,
-        ...(portee ? { versionEnVigueur: avenant.versionDepart } : {}),
-      },
+      { ...reste, contrat2_11Sha256: contrat2_8Sha256 },
       avenant.texteAvenant,
     );
     return { texte: texte2, sha256: sha256Texte(texte2) };
@@ -327,12 +338,17 @@ export async function deciderAvenant(e: {
 
     // Le contrat 2.8 accepté est conservé tout de suite : une correction déployée plus tard ne
     // doit pas rendre l'enregistrement en console impossible.
-    await poserContratAccepte(
-      dossier.id,
-      avenant.texteContratSha256,
-      avenant.versionCible,
-      contratRempli ?? undefined,
-    );
+    // Sans contrat rempli (avenant n° 1) : l'appel d'avant, à trois arguments.
+    if (contratRempli) {
+      await poserContratAccepte(
+        dossier.id,
+        avenant.texteContratSha256,
+        avenant.versionCible,
+        contratRempli,
+      );
+    } else {
+      await poserContratAccepte(dossier.id, avenant.texteContratSha256, avenant.versionCible);
+    }
 
     try {
       await changerStatut(avenant.id, "accepte", { preuve, accepteAt: maintenant, pdfCle });
