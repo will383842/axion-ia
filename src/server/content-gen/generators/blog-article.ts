@@ -48,6 +48,7 @@ import {
 import { expandOutlineChunked } from "../shared/expand-outline-chunked";
 import { escapeLlmInput } from "../shared/prompt-input-escape";
 import { logStep } from "../shared/generation-log";
+import { consigneDePasse, sectionConsignePlan } from "./consigne-passe";
 import type { Generator, GeneratorBaseInput, GeneratorOutput } from "./types";
 import { injectBrandVoice } from "../brand/brand-voice";
 import { consigneAngle } from "../brand/positionnement";
@@ -259,7 +260,7 @@ ${glossaryContext ? `\n${glossaryContext}` : ""}
 "expertTake" = une prise de position de ${expert.name} (${expert.title}) : perspective d'expert concise et utile sur le sujet, sans chiffre inventé.
 ${consigneAngle(input.jobId)}
 ${consigneContenuUtile("plan")}
-${sectionChiffresVerifies()}## Output attendu (JSON)
+${sectionConsignePlan(input)}${sectionChiffresVerifies()}## Output attendu (JSON)
 { title, metaTitle, metaDescription, slug, directAnswer, faq:[{q,a}×8], tags, keyTakeaway, expertTake, outline:[{h2,brief}×8] }`;
 
     let plan: PlanParsed | null = null;
@@ -356,7 +357,7 @@ ${sectionChiffresVerifies()}## Output attendu (JSON)
     // ── APPEL 2 — EXPANSION (boucle qualité, max MAX_QUALITY_ITERATIONS) ──────
     let iteration = 0;
     let parsed: BlogArticleParsed | null = null;
-    let prevFeedback = input.improvementFeedback ?? "";
+    let prevFeedback = "";
     const expandSystem =
       avecConsigneContenuUtile(
         applySystemPromptOverride(
@@ -372,14 +373,15 @@ ${sectionChiffresVerifies()}## Output attendu (JSON)
       getFinancingPromptFact();
 
     while (iteration < MAX_QUALITY_ITERATIONS) {
-      const feedbackSection = prevFeedback
-        ? `\n\n## Retour qualité passe précédente\n${prevFeedback}\nCorrige impérativement ces points.`
+      const retourDePasse = consigneDePasse(input.improvementFeedback, prevFeedback);
+      const feedbackSection = retourDePasse
+        ? `\n\n## Retour qualité passe précédente\n${retourDePasse}\nCorrige impérativement ces points.`
         : "";
 
       // ARCHI 3-APPELS : l'expansion développe l'outline en 2 tranches de 4
       // sections (chunkSize 4) → chaque appel a moins à écrire → sections plus
       // denses → corps long. Le helper concatène le HTML des tranches.
-      lastPromptHash = hashPrompt(planSystem + expandSystem + outlineText + prevFeedback);
+      lastPromptHash = hashPrompt(planSystem + expandSystem + outlineText + retourDePasse);
       const expandResult = await expandOutlineChunked({
         jobId: input.jobId,
         contentType: "blog_article",

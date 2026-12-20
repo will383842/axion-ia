@@ -13,7 +13,7 @@ const h = vi.hoisted(() => ({
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     apporteurReseau: { findUnique: h.apporteur },
-    teamMemberDemande: { updateMany: h.maj },
+    teamMemberDemande: { updateMany: h.maj, findUnique: async () => ({ regime: null }) },
     teamMemberEvent: { create: h.evenement },
   },
 }));

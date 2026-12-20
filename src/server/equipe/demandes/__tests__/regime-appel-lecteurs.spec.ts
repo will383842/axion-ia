@@ -33,6 +33,7 @@ vi.mock("../suivi-garde", () => ({ compterGardesAFaire: async () => ({ aAppeler:
 vi.mock("@/features/apporteurs-reseau/signaler", () => ({ signalerErreurReseau: vi.fn() }));
 vi.mock("@/features/apporteurs-reseau/alerte-telegram", () => ({
   alerterDemandeNonRappelee: vi.fn(),
+  alerterRegistreApporteurInconnu: vi.fn(async () => "envoye"),
 }));
 vi.mock("../emails-garde", () => ({ envoyerEmailApporteurGarde: vi.fn() }));
 
@@ -446,9 +447,12 @@ describe("filet des régimes inconnus (6)", () => {
   function dbG(lignes: L[], evenements: L[] = [], soumissions: L[] = []) {
     return {
       teamMemberDemande: {
-        findMany: async (a: { where: { regime?: unknown } }) =>
+        findMany: async (a: { where: { regime?: unknown; appelEtat?: unknown } }) =>
           // le filtre est aussi tenu côté code : on rend tout ce qui a une heure passée, à lui de trier
-          a.where.regime && typeof a.where.regime === "object" ? lignes : [],
+          // (la requête des orphelines porte `appelEtat` : elle ne rend rien ici)
+          a.where.regime && typeof a.where.regime === "object" && !("appelEtat" in a.where)
+            ? lignes
+            : [],
         updateMany: async (a: { where: { id: string }; data: L }) => {
           const l = lignes.find((x) => x["id"] === a.where.id && x["repriseAt"] === null);
           if (!l) return { count: 0 };

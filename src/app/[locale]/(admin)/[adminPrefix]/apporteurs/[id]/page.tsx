@@ -113,6 +113,7 @@ import { EtatKbis } from "@/components/admin/apporteurs/fiche/EtatKbis";
 import { lireAvenantPourLaConsole } from "@/features/apporteurs-reseau/avenant/console";
 import { VERSION_AVENANT_CIBLE } from "@/features/apporteurs-reseau/avenant/console-texte";
 import { dateEffetAvenant } from "@/features/apporteurs-reseau/regle-attribution";
+import { libelleVersionFiche } from "@/features/apporteurs-reseau/avenant/libelle-version-fiche";
 import {
   lireReservations,
   suitLaRegleRendezVous,
@@ -833,14 +834,24 @@ async function OngletContrat({
     typeof fiche.signature?.["version"] === "string" ? fiche.signature["version"] : null;
   const statutAvenant = avenant?.ligne?.statut ?? null;
   const effetAvenant = dateEffetAvenant(avenant?.ligne ?? null);
-  const libelleVersionSignee =
-    versionSignee === null
-      ? null
-      : statutAvenant === "enregistre" && effetAvenant
-        ? `Contrat ${versionSignee} → ${VERSION_AVENANT_CIBLE} (avenant du ${jour(effetAvenant)})`
-        : statutAvenant === "accepte"
-          ? `Contrat ${versionSignee} (avenant ${VERSION_AVENANT_CIBLE} accepté, à enregistrer)`
-          : `Contrat ${versionSignee}`;
+  // La version que la DERNIÈRE ligne met en place (avenant n° 2 : « 2.11 ») ; sans ligne : la cible du n° 1.
+  const cibleAvenant = avenant?.ligne?.versionCible ?? VERSION_AVENANT_CIBLE;
+  const libelleVersionSignee = libelleVersionFiche({
+    versionSignee,
+    ligne: avenant?.ligne ?? null,
+    effetLigne: statutAvenant === "enregistre" ? effetAvenant : null,
+    precedent: avenant?.precedentEnregistre
+      ? {
+          versionCible: avenant.precedentEnregistre.versionCible,
+          effet: dateEffetAvenant({
+            statut: "enregistre",
+            enregistreAt: avenant.precedentEnregistre.enregistreAt,
+          }),
+        }
+      : null,
+    jour,
+    cibleParDefaut: cibleAvenant,
+  });
   const lienEspace = d.statut === "a_verifier" || d.statut === "signe";
   // Un dossier fermé (refusé, terminé) ou une fiche retirée du réseau n'envoie plus rien :
   // `preparerLien` le refuse côté serveur, et le bloc le DIT au lieu de montrer un bouton.
@@ -912,8 +923,11 @@ async function OngletContrat({
       </AdminCard>
 
       <AdminCard as="section">
-        <h2 className="mb-[var(--space-admin-2)] font-semibold">Avenant 2.8</h2>
+        <h2 className="mb-[var(--space-admin-2)] font-semibold">
+          {avenant?.aProposer !== undefined ? "Avenants du contrat" : "Avenant 2.8"}
+        </h2>
         <BlocAvenant
+          {...(avenant?.aProposer !== undefined ? { aProposer: avenant.aProposer } : {})}
           apporteurId={d.id}
           eligibilite={avenant?.eligibilite ?? false}
           versionSignee={avenant?.versionSignee ?? null}
@@ -929,6 +943,9 @@ async function OngletContrat({
                     : null,
                   aPreuve: avenant.ligne.aPreuve,
                   pdfHref: avenant.ligne.pdfCle ? `${base}/${d.id}/avenant/pdf` : null,
+                  ...(avenant.aProposer !== undefined || avenant.ligne.versionCible === "2.11"
+                    ? { versionCible: avenant.ligne.versionCible }
+                    : {}),
                 }
               : null
           }

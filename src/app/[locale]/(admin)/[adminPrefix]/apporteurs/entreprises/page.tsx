@@ -12,6 +12,10 @@ import { SuiteDeLaListe } from "@/components/admin/ui/SuiteDeLaListe";
 import { demanderPageConsole } from "@/lib/admin/curseur-console";
 import { EmailsEnvoyesDeLaFiche } from "@/components/admin/emails/EmailsEnvoyesDeLaFiche";
 import { ActionsPresentation } from "@/components/admin/apporteurs/entreprises/ActionsPresentation";
+import {
+  FournisseurConfirmation,
+  ZoneConfirmation,
+} from "@/components/admin/apporteurs/entreprises/ConfirmationReponse";
 import { ConfirmerAttribution } from "@/components/admin/apporteurs/entreprises/ConfirmerAttribution";
 import {
   ActionsProposition,
@@ -31,6 +35,7 @@ import {
   type EmailsDEntite,
 } from "@/features/admin-emails/emails-des-entites";
 import { lireFenetrePage } from "@/features/apporteurs-reseau/fenetre-page";
+import { lireReceptionAppel } from "@/features/apporteurs-reseau/reception-appel";
 import { libelleGabaritApporteur } from "@/features/apporteurs-reseau/libelle-gabarit";
 import {
   compterParOnglet,
@@ -159,6 +164,8 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
         .map(async (p) => {
           // E9b : devis et factures émis après la transmission de la demande sont signalés inopposables.
           const fenetre = await lireFenetrePage(p.id);
+          // Née d'un contact `appel_v4` déclaré à temps : ce qui suit la réception est montré à part, daté.
+          const reception = await lireReceptionAppel(p.id);
           return [
             p.id,
             (
@@ -168,6 +175,7 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
                 p.id,
                 p.etablissement,
                 fenetre ?? undefined,
+                reception ? { recueAt: reception } : undefined,
               )
             ).map(libelleSignalement),
           ] as const;
@@ -176,7 +184,7 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
   );
 
   return (
-    <div className="flex flex-col gap-[var(--space-admin-5)]">
+    <FournisseurConfirmation onglet={onglet} className="flex flex-col gap-[var(--space-admin-5)]">
       {consoleV10Active() ? (
         <EnteteEntreprisesV10
           base={base}
@@ -249,6 +257,8 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
         />
       ) : null}
 
+      <ZoneConfirmation />
+
       <AdminFilterTabs
         current={onglet}
         options={ONGLETS.map((o) => ({
@@ -301,7 +311,7 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
           hrefDebut={sp.curseur ? `${base}?onglet=${onglet}` : undefined}
         />
       ) : null}
-    </div>
+    </FournisseurConfirmation>
   );
 }
 
@@ -473,11 +483,13 @@ function Carte({
               <TiroirRepondreV10
                 id={p.id}
                 nomFamilleSuggere={p.personneNomFamille ?? nomFamilleDe(p.personneNom)}
+                entreprise={p.denomination}
               />
             ) : (
               <ReponsePresentation
                 id={p.id}
                 nomFamilleSuggere={p.personneNomFamille ?? nomFamilleDe(p.personneNom)}
+                entreprise={p.denomination}
               />
             )
           ) : null}

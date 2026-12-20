@@ -8,12 +8,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { AnnonceGestes, GesteExclusion } from "@/components/admin/collaborateurs/GestesDemande";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { AdminButton } from "@/components/admin/ui/AdminButton";
 import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 import { AdminPageShell } from "@/components/admin/ui/AdminPageShell";
 import { AdminPagination } from "@/components/admin/ui/AdminPagination";
 import { gardeLectureEchanges } from "@/features/dossier-client/acces";
+import { neplusRelancer } from "@/server/actions/equipe/gestes-equipe";
 import {
   ANCIENNETES,
   LIBELLES_ANCIENNETE,
@@ -26,6 +28,11 @@ import {
   noticeEstDatee,
   type PageRelance,
 } from "@/server/equipe/demandes/a-relancer";
+import {
+  libelleRappelAnnonce,
+  lireRappelsSansSuite,
+  type PageRappelsSansSuite,
+} from "@/server/equipe/demandes/rappels-sans-suite";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 
 export const dynamic = "force-dynamic";
@@ -66,6 +73,17 @@ export default async function ARelancerPage({
     } catch {
       resultat = null;
     }
+  }
+  // Section voisine, lecture seule : indépendante de la liste et de ses filtres. Une panne de lecture le dit, rien de plus.
+  let rappels: PageRappelsSansSuite | null = null;
+  try {
+    rappels = await lireRappelsSansSuite(maintenant, { tests: filtres.tests === true });
+  } catch {
+    // Code fixe, aucune donnée de la demande.
+    console.error("[a-relancer] lecture des rappels sans suite impossible", {
+      code: "rappels_lecture",
+    });
+    rappels = null;
   }
   const avecFiltre = Object.keys(filtres).filter((k) => k !== "tests").length > 0;
   const lienListe = `${base}/collaborateurs/demandes/a-relancer`;
@@ -141,6 +159,9 @@ export default async function ARelancerPage({
         </button>
       </form>
 
+      {/* Toujours monté : le résultat de « Ne plus relancer » reste annoncé quand la carte quitte la liste. */}
+      <AnnonceGestes />
+
       {!noticeDatee ? (
         <p role="status">
           La liste s&apos;ouvrira quand la date de la notice d&apos;information sera posée.
@@ -204,6 +225,14 @@ export default async function ARelancerPage({
                 >
                   Noter l&apos;appel
                 </AdminButton>
+                <div className="mt-3">
+                  <GesteExclusion
+                    demandeId={c.demandeId}
+                    action={neplusRelancer}
+                    nom={c.entreprise}
+                    annonce
+                  />
+                </div>
               </li>
             ))}
           </ul>
@@ -221,6 +250,59 @@ export default async function ARelancerPage({
           />
         </>
       )}
+
+      <section aria-labelledby="rappels-sans-nouvelles" className="mt-10">
+        <h2 id="rappels-sans-nouvelles" className="mb-2 text-lg font-semibold">
+          Rappels annoncés, sans nouvelles
+        </h2>
+        <p className="mb-3 text-sm">
+          Demandes où un rappel du client était annoncé, sans nouvelles depuis plus de cinq jours
+          ouvrés. Plus ancien d&apos;abord.
+        </p>
+        {rappels !== null && rappels.ecarteesCommeTest > 0 ? (
+          <p role="status" className="mb-3 text-sm">
+            {rappels.ecarteesCommeTest === 1
+              ? "1 demande qui ressemble à un essai n'est pas affichée. "
+              : `${rappels.ecarteesCommeTest} demandes qui ressemblent à un essai ne sont pas affichées. `}
+            <Link className="underline" href={lienTests(true)}>
+              Les afficher.
+            </Link>
+          </p>
+        ) : null}
+        {rappels === null ? (
+          <p role="alert">Cette liste n&apos;a pas pu être lue. Rechargez la page.</p>
+        ) : rappels.lignes.length === 0 ? (
+          <p>Aucun rappel en attente.</p>
+        ) : (
+          <>
+            <ul className="grid gap-3">
+              {rappels.lignes.map((r) => (
+                <li key={r.demandeId} className="rounded border p-4">
+                  <p className="text-base font-semibold break-words">
+                    {r.entreprise}
+                    {r.testProbable ? (
+                      <span className="ml-2 rounded border px-2 text-sm font-medium">Test ?</span>
+                    ) : null}
+                  </p>
+                  <p className="mb-2 text-sm">{libelleRappelAnnonce(r)}</p>
+                  <Link
+                    className="inline-block py-2 underline"
+                    href={`${base}/collaborateurs/demandes/${r.demandeId}`}
+                    aria-label={`Ouvrir la fiche, ${r.entreprise}`}
+                  >
+                    Ouvrir la fiche
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            {rappels.plus ? (
+              <p role="status" className="mt-3 text-sm">
+                D&apos;autres rappels attendent : seuls les plus anciens sont affichés.
+              </p>
+            ) : null}
+          </>
+        )}
+      </section>
     </AdminPageShell>
   );
 }

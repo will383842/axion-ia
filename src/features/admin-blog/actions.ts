@@ -21,6 +21,7 @@ import { pingIndexNow } from "@/lib/indexnow";
 import { enqueueIndexingForUrls } from "@/server/content-gen/indexing/enqueue";
 import { controlerMiseAJourPorte } from "@/server/content-gen/porte-qualite-mise-a-jour-io";
 import { depuisSaisieParis } from "./date-paris";
+import { decidePhotoCouverture } from "./photo-couverture";
 import { classerTraductionEn, MESSAGE_EN_PARTIEL } from "./traduction-en";
 import type { Locale, PublishStatus } from "../../../prisma/generated/client";
 
@@ -305,10 +306,29 @@ export async function upsertArticleAction(
     };
   }
 
+  // F131 — photo, crédit et alt voyagent ensemble ; URL inchangée = rien ne bouge.
+  const texteForm = (cle: string) => {
+    const v = formData.get(cle);
+    return typeof v === "string" ? v : "";
+  };
+  const photoEnBase = parsed.data.id
+    ? await prisma.article.findUnique({
+        where: { id: parsed.data.id },
+        select: { featuredImage: true },
+      })
+    : null;
+  const photo = decidePhotoCouverture(photoEnBase ? { url: photoEnBase.featuredImage } : null, {
+    url: parsed.data.featuredImage ?? "",
+    photographe: texteForm("featuredImagePhotographerName"),
+    lienPhotographe: texteForm("featuredImagePhotographerUrl"),
+    alt: texteForm("featuredImageAltFr"),
+  });
+  if (!photo.ok) return { ok: false, error: photo.error };
+
   const articleData = {
     authorId: parsed.data.authorId ?? null,
     categoryId: parsed.data.categoryId ?? null,
-    featuredImage: parsed.data.featuredImage || null,
+    ...(photo.ecrire ?? {}),
     status: parsed.data.status as PublishStatus,
     publishedAt: datePublication,
     readingTime: parsed.data.readingTime ?? null,

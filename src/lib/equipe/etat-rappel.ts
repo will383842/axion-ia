@@ -25,9 +25,13 @@ export type MotifReprise =
   | "fausse_declaration"
   // Doublon clos par la garde (`MOTIF_DOUBLON_CLOS`, garde-repository.ts).
   | "garde_doublon_clos"
+  // Régime appel : entreprise déjà occupée à la réception, demande rendue à l'équipe (`MOTIF_OCCUPEE_A_LA_RECEPTION`).
+  | "occupee_a_reception"
   // Régime appel (échéance-appel.ts) : offre ou option échue ; ligne sans promesse client rendue sans prise en charge.
   | "appel_echu"
-  | "appel_sans_offre";
+  | "appel_sans_offre"
+  // Régime appel (cloture-autre-declaration.ts) : un autre apporteur a réservé l'entreprise pendant la proposition ou l'option.
+  | "autre_declaration";
 
 /**
  * Motifs d'arrêt des relances (`relancesMotif`) : la seule liste de référence. Colonne texte libre,
@@ -90,7 +94,8 @@ export interface EtatRappel {
   minutesOuvreesTourAxion: number | null;
   rappelePar: "personne" | "axion" | null;
   sousEtat: "j2_prevue" | "j2_envoyee" | "j7_envoyee" | null;
-  motifFin: "visio" | "issue" | "relances_finies" | "arret" | null;
+  motifFin:
+    "visio" | "issue" | "relances_finies" | "arret" | "autre_apporteur" | "attribuee" | null;
 }
 
 const ARRETS = ["archivee", "opposition", "repondu_ailleurs"];
@@ -109,10 +114,28 @@ function vide(): Omit<EtatRappel, "phase" | "rang"> {
 
 function motifDeFin(l: LigneRappel): EtatRappel["motifFin"] {
   if (l.issue !== "en_cours") return "issue";
+  // Régime appel : demande close parce qu'un AUTRE apporteur a réservé l'entreprise (`cloture-autre-declaration.ts`).
+  // Terminée : aucune prise en charge par l'équipe, aucune relance du client.
+  if (
+    l.appelEtat === "close_autre" ||
+    (l.regime === "appel_v4" && l.repriseMotif === "autre_declaration")
+  )
+    return "autre_apporteur";
+  // Régime appel : demande attribuée à un apporteur par la console (même apporteur : `attribuee`, autre : `forcee`).
+  // Terminée pour l'équipe : ni file « à appeler », ni alerte. L'appel du client a pu ne pas être noté : voir `clientAppeleNote`.
+  if (l.regime === "appel_v4" && (l.appelEtat === "attribuee" || l.appelEtat === "forcee"))
+    return "attribuee";
   if (l.calendlyEventId || l.relancesMotif === "visio") return "visio";
   if (l.relancesMotif && ARRETS.includes(l.relancesMotif)) return "arret";
   if (l.relance2At && (l.rappelAxionAt || l.rappelPersonneAt)) return "relances_finies";
   return null;
+}
+
+/** Un échange avec le client est noté : contact de la personne, ou client joint par l'équipe. */
+export function clientAppeleNote(
+  l: Pick<LigneRappel, "rappelPersonneAt" | "rappelAxionIssue">,
+): boolean {
+  return l.rappelAxionIssue === "joint" || l.rappelPersonneAt !== null;
 }
 
 /** Début du tour d'Axion-IA.com : reprise inscrite, sinon fin de fenêtre, sinon réception. */

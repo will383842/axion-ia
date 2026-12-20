@@ -7,6 +7,7 @@ import {
   CODES_SORTIE,
   aBlanc,
   appliquer,
+  codeErreur,
   etat,
   etatCompte,
   lireArguments,
@@ -156,6 +157,31 @@ describe("secours-2fa — logique", () => {
     expect(r.code).toBe(CODES_SORTIE.echecBase);
     expect(f.comptes[0]!.twoFactorEnabled).toBe(true);
     expect(f.comptes[0]!.twoFactorSecret).toBe("SECRET");
+  });
+
+  it("échec du journal : seul le code de l'erreur est affiché, jamais son message", async () => {
+    const f = faux({ journalEchoue: true });
+    const r = await appliquer(f.db, "a@example.test", "a@example.test");
+    const texte = r.lignes.join("\n");
+    expect(texte).not.toContain("journal indisponible");
+    expect(texte).toContain("Détail : inconnu");
+  });
+
+  it("le vrai code de l'erreur est lu, sous `code` comme sous `errorCode`", () => {
+    expect(codeErreur(Object.assign(new Error("message long"), { code: "P2002" }))).toBe("P2002");
+    expect(codeErreur(Object.assign(new Error("message long"), { errorCode: "P1001" }))).toBe(
+      "P1001",
+    );
+    expect(codeErreur(new Error("message long"))).toBe("inconnu");
+    expect(codeErreur(null)).toBe("inconnu");
+  });
+
+  it("la commande n'écrit jamais l'erreur elle-même : client sans journal, code seul", async () => {
+    const { readFileSync } = await import("node:fs");
+    const src = readFileSync(new URL("../secours-2fa.ts", import.meta.url), "utf8");
+    expect(src).toContain("new PrismaClient({ log: [] })");
+    expect(src).not.toMatch(/err instanceof Error \? err\.message/);
+    expect(src.match(/codeErreur\(err\)/g)?.length).toBeGreaterThanOrEqual(2);
   });
 
   it("lecture des arguments", () => {

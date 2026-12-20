@@ -27,6 +27,11 @@
  * console ouvrirait une page reelle au nom de quelqu'un.
  */
 
+import {
+  remplirAcceptationAppel,
+  remplirPropositionAppel,
+  sha256TexteAppel,
+} from "@/features/apporteurs-reseau/avenant-page/texte-option-appel";
 import { phrasesDeLEncart } from "@/features/apporteurs-reseau/challenge-regles";
 import { euros } from "@/features/apporteurs-reseau/regles";
 import { SEUIL_VIGILANCE_LIBELLE } from "@/lib/vigilance";
@@ -42,6 +47,26 @@ const ENCART_EXEMPLE = phrasesDeLEncart({
   finLe: "2027-01-31",
   paiementJusquAu: "2027-03-31",
 });
+
+/** Copie fictive de l'avenant d'appel accepté : le modèle figé, rempli de valeurs d'exemple. */
+export function texteAvenantExemple(): string {
+  const propose = remplirPropositionAppel({
+    societeIdentite: "société par actions simplifiée (exemple)",
+    apporteurPartie: "Camille Exemple",
+    apporteurStatut: "Entrepreneur individuel",
+    apporteurSiren: "123 456 782",
+    apporteurEtablissement: "dont le siège est 1 rue de l'Exemple, 69000 Lyon",
+    apporteurRepresentant: ", agissant en son nom propre",
+    versionSignee: "2.9",
+    dateContresignature: "1 décembre 2026",
+    contratSigneSha256: "a".repeat(64),
+  });
+  return remplirAcceptationAppel(propose, {
+    apporteurSignataire: "Camille EXEMPLE",
+    dateAcceptation: "10 décembre 2026 à 11 h 00 (heure de Paris)",
+    texteSha256: sha256TexteAppel(propose),
+  });
+}
 
 export const PAYLOAD_EXEMPLE: Readonly<Record<string, unknown>> = {
   // `apporteur-page-en-ligne` (F1a) : adresse de la page de démonstration, sur le site (le gabarit refuse un autre hôte).
@@ -193,6 +218,8 @@ export const PAYLOAD_EXEMPLE: Readonly<Record<string, unknown>> = {
   // `apporteur-avenant-*` (lot S4, sans émetteur) : exemple FICTIF.
   versionSignee: "2.6",
   dateEffet: "15 décembre 2026",
+  // `apporteur-avenant-appel-enregistre` : la copie de l'avenant accepté (texte fictif rempli).
+  texteAvenant: texteAvenantExemple(),
   // `apporteur-releve-mensuel` (gabarit dormant) : exemple FICTIF, tout est facultatif.
   mois: "octobre 2026",
   totalMois: "1 450,00 €",

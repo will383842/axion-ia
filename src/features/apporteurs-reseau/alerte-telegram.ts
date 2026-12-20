@@ -72,6 +72,56 @@ async function alerter(
 }
 
 /**
+ * Une demande `appel_v4` vient d'être proposée à un apporteur dont l'état au registre public n'est pas connu (aucun
+ * contrôle enregistré, ou un contrôle « introuvable ») : l'équipe vérifie. Salon « Apporteurs » ; une alerte par
+ * apporteur pour la durée de la déduplication. 🔴 Aucune donnée personnelle : le lien de la console seulement.
+ */
+export function alerterRegistreApporteurInconnu(e: {
+  apporteurId: string;
+  lienConsole: string;
+}): Promise<Statut> {
+  return alerter(
+    `appel-registre-inconnu-${e.apporteurId}`,
+    `🔎 Une demande a été proposée à un apporteur dont l'état au registre public n'est pas connu : à vérifier. ${e.lienConsole}`,
+    "appel-registre-inconnu",
+    "apporteurs",
+  );
+}
+
+/**
+ * L'acceptation de l'avenant « option d'appel » a été refusée parce que le contrat en vigueur n'est plus celui du
+ * texte proposé : la console doit refaire la proposition. Salon « Apporteurs » ; 🔴 aucune donnée personnelle : le
+ * lien de la console seulement. Une alerte par apporteur pour la durée de la déduplication.
+ */
+export function alerterAvenantAppelContratChange(e: {
+  apporteurId: string;
+  lienConsole: string;
+}): Promise<Statut> {
+  return alerter(
+    `avenant-appel-contrat-change-${e.apporteurId}`,
+    `📄 Une personne a voulu accepter l'avenant « option d'appel », mais son contrat a changé depuis la proposition : refaites la proposition. ${e.lienConsole}`,
+    "avenant-appel-contrat-change",
+    "apporteurs",
+  );
+}
+
+/**
+ * La première mise en file de la confirmation de l'avenant « option d'appel » a échoué : l'avenant ne prend pas
+ * effet tant qu'elle n'est pas partie. Salon « 🔧 Technique » (groupe `system`) ; 🔴 le lien de la console seulement.
+ */
+export function alerterAvenantAppelMiseEnFileEchouee(e: {
+  ligneId: string;
+  lienConsole: string;
+}): Promise<Statut> {
+  return alerter(
+    `avenant-appel-mise-en-file-${e.ligneId}`,
+    `⚠️ La confirmation de l'avenant « option d'appel » n'a pas pu être mise en file : l'avenant ne prend pas effet. Console, fiche de l'apporteur, « Renvoyer la confirmation ». ${e.lienConsole}`,
+    "avenant-appel-mise-en-file",
+    "system",
+  );
+}
+
+/**
  * Une demande venue de la page d'un collaborateur est en base (Submission) mais sa ligne
  * `team_member_demandes` n'a pas pu être écrite : à rattraper à la main.
  * Salon « Incidents » ; 🔴 aucune donnée personnelle, l'identifiant de la Submission seulement.

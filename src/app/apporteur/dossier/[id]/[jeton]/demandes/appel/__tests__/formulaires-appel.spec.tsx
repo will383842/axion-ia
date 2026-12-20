@@ -114,20 +114,20 @@ describe("formulaire contact", () => {
     expect(OBLIGATOIRES(h, "comment")).toBe(true);
     expect(valeurs(h, "quand")).toEqual(["maintenant", "autre"]);
   });
-  it("UN seul groupe radio « souhait », obligatoire, avec « Rien pour l'instant »", () => {
+  it("« Rien pour l'instant » est un vrai choix du groupe « souhait » ; les motifs sont à part, cachés tant qu'il n'est pas choisi", () => {
     const h = contact();
     expect(valeurs(h, "souhait")).toEqual([
       "rdv",
       "rappel",
       "documentation",
       "ne_plus_contacter",
-      "rien:budget",
-      "rien:moment",
-      "rien:equipe",
-      "rien:interet",
-      "rien:autre",
+      "rien",
     ]);
     expect(OBLIGATOIRES(h, "souhait")).toBe(true);
+    expect(valeurs(h, "motif")).toEqual(["budget", "moment", "equipe", "interet", "autre"]);
+    // CSS seul : cachés par défaut, affichés quand « rien » est coché ; jamais `required` côté serveur (l'îlot le pose)
+    expect(h).toContain("hidden group-has-[input[name=souhait][value=rien]:checked]/s:grid");
+    expect(champ(h, "motif", "budget")).not.toContain("required");
     for (const t of [
       "Que souhaite le client ?",
       "Un rendez-vous avec Axion-IA.com",
@@ -135,6 +135,7 @@ describe("formulaire contact", () => {
       "Recevoir de la documentation",
       "Ne plus être contacté",
       "Rien pour l'instant",
+      "Pourquoi ?",
       "Pas le budget",
       "Pas le moment",
       "Déjà équipé",
@@ -143,6 +144,30 @@ describe("formulaire contact", () => {
     ])
       expect(h).toContain(t);
   });
+  it("« Enregistrer » est collé en bas de la feuille", () => {
+    const h = contact();
+    const i = h.indexOf("Enregistrer");
+    expect(h.lastIndexOf("sticky bottom-0", i)).toBeGreaterThan(h.indexOf('name="certifie"'));
+  });
+  it("chaque question obligatoire porte son message en français, caché, relié par l'îlot", () => {
+    const h = contact();
+    expect(balises(h, /data-champ="/g).length).toBeGreaterThanOrEqual(5);
+    expect(h).toContain("Choisissez une réponse.");
+    expect(h).toContain("Cochez la case pour continuer.");
+    expect(balises(h, /<p id="err-[^"]*" hidden="" role="alert"/g).length).toBe(
+      balises(h, /data-champ="/g).length,
+    );
+  });
+  it("les trois feuilles gardent le clavier (îlot + aria-modal) ; une autre feuille reste sans JavaScript", () => {
+    for (const h of [essai(), contact(), message()]) expect(h).toContain('aria-modal="true"');
+    expect(
+      html(
+        <Feuille titre="T" ouverture="O">
+          x
+        </Feuille>,
+      ),
+    ).not.toContain("aria-modal");
+  });
   it("facultatifs repliés dans « Ajouter un détail » ; l'essentiel avant", () => {
     const h = contact("Camille Exemple");
     const det = h.indexOf("<details");
@@ -150,7 +175,7 @@ describe("formulaire contact", () => {
     expect(h.indexOf("Ajouter un détail")).toBeGreaterThan(det);
     const dedans = h.slice(det, h.indexOf("</details>"));
     for (const n of ["avecQui", "datePrevue", "note"]) expect(dedans).toContain(`name="${n}"`);
-    for (const n of ["comment", "quand", "souhait", "certifie"])
+    for (const n of ["comment", "quand", "souhait", "motif", "certifie"])
       expect(dedans).not.toContain(`name="${n}"`);
     expect(dedans).toContain('value="Camille Exemple"');
     expect(dedans).toContain('maxLength="500"');
@@ -161,7 +186,8 @@ describe("formulaire contact", () => {
     const h = contact();
     expect(champ(h, "certifie", "oui")).toContain('type="checkbox"');
     expect(champ(h, "certifie", "oui")).toContain("required");
-    expect(h).toContain("Je confirme que j'ai bien parlé à ce client.");
+    expect(h).toContain("Je confirme que ce contact a bien eu lieu.");
+    expect(h).not.toContain("bien parlé");
     expect(h.indexOf('name="certifie"')).toBeGreaterThan(h.indexOf("</details>"));
     expect(h).toContain("Enregistrer");
     expect(balises(h, /type="submit"/g).length).toBe(1);
@@ -210,10 +236,12 @@ describe("formulaires : règles de la carte", () => {
       expect(src, f).not.toMatch(/>\s*[A-ZÀ-Ý][a-zà-ÿ' ]{6,}\s*</);
     }
   });
-  it("les composants de formulaire et la carte ne sont pas des composants client", () => {
+  it("les composants de formulaire et la carte ne sont pas des composants client : seulement deux îlots (la carte, la feuille)", () => {
     for (const f of readdirSync(join(__dirname, "..")).filter((n) => n.endsWith(".tsx"))) {
       const src = readFileSync(join(__dirname, "..", f), "utf8");
-      expect(src.startsWith('"use client"'), f).toBe(f === "IlotAppel.tsx");
+      expect(src.startsWith('"use client"'), f).toBe(
+        f === "IlotAppel.tsx" || f === "PiegeFeuille.tsx",
+      );
     }
   });
 });

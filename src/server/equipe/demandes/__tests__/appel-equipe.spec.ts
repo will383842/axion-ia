@@ -60,6 +60,8 @@ interface Opts {
   issue?: string;
   /** Une ligne « opposition » existe dans le journal (vrai par défaut). */
   ligneOpposition?: boolean;
+  /** La ligne de contact de la demande (`appelContactId`), et son état de contrôle. */
+  contact?: { id: string; controle: string };
 }
 
 function monter(o: Opts = {}) {
@@ -82,6 +84,7 @@ function monter(o: Opts = {}) {
               issue: o.issue ?? "en_cours",
               campagneExclueAt: o.exclusMotif ? MAINTENANT : null,
               campagneExclueMotif: o.exclusMotif ?? null,
+              appelContactId: o.contact?.id ?? null,
             },
       ),
       updateMany: vi.fn(async (a: { data: Record<string, unknown> }) => {
@@ -96,12 +99,14 @@ function monter(o: Opts = {}) {
         if ("remplaceId" in a.where) return o.dejaRemplacee ? { id: "x" } : null;
         return o.cleDejaVue ? { id: "x" } : null;
       }),
-      findUnique: vi.fn(async () =>
-        o.ancienne === undefined
-          ? { id: L1, demandeId: D, controle: "coherent", auteur: "societe" }
-          : o.ancienne === null
-            ? null
-            : { id: L1, auteur: "societe", ...o.ancienne },
+      findUnique: vi.fn(async (a: { where: { id: string } }) =>
+        o.contact && a.where.id === o.contact.id
+          ? { id: o.contact.id, demandeId: D, controle: o.contact.controle, auteur: "societe" }
+          : o.ancienne === undefined
+            ? { id: L1, demandeId: D, controle: "coherent", auteur: "societe" }
+            : o.ancienne === null
+              ? null
+              : { id: L1, auteur: "societe", ...o.ancienne },
       ),
       create: vi.fn(async (a: { data: Record<string, unknown> }) => {
         if (o.createErreur) throw o.createErreur;
@@ -446,6 +451,19 @@ describe("opposition", () => {
 describe("opposition : demande déjà écartée pour un autre motif", () => {
   const opp = () => parle({ souhait: "opposition", confirmeOpposition: true });
 
+  it("écartée par l'équipe (motif « equipe ») : l'opposition prime et devient le motif, date et auteur gardés", async () => {
+    const m = monter({ exclusMotif: "equipe" });
+    const r = await enregistrerAppel(opp(), m.deps, chemin);
+    expect(r).toMatchObject({ ok: true });
+    expect(m.opposer).toHaveBeenCalledWith("client@example.test");
+    const maj = m.ecritures.filter((e) => "campagneExclueMotif" in e.data);
+    expect(maj).toHaveLength(1);
+    expect(maj[0]!.data).toEqual({ campagneExclueMotif: "opposition" });
+    expect(m.tx.teamMemberDemande.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { id: D, campagneExclueMotif: "equipe" } }),
+    );
+  });
+
   it("l'opposition est posée quand même, l'ancien motif est gardé et nommé en code fermé dans la trace", async () => {
     const m = monter({ exclusMotif: "motif-libre-inconnu" });
     const r = await enregistrerAppel(opp(), m.deps, chemin);
@@ -634,6 +652,19 @@ describe("corrigerLigne", () => {
       code: "examen_en_cours",
     });
     expect(m.ecritures).toEqual([]);
+  });
+
+  it("examen_en_cours : la ligne de contact de la demande est en examen, aucune autre correction n'est écrite", async () => {
+    const m = monter({ contact: { id: "contact-1", controle: CONTROLE_EN_EXAMEN } });
+    expect(await corrigerLigne(L1, parle(), m.deps, chemin)).toMatchObject({
+      code: "examen_en_cours",
+    });
+    expect(m.ecritures).toEqual([]);
+  });
+
+  it("la ligne de contact n'est pas en examen : la correction d'une autre ligne passe", async () => {
+    const m = monter({ contact: { id: "contact-1", controle: "coherent" } });
+    expect(await corrigerLigne(L1, parle(), m.deps, chemin)).toMatchObject({ ok: true });
   });
 
   it.each([

@@ -39,6 +39,11 @@ export function sirenNormalise(v: string | null | undefined): string {
   return chiffres.length >= 9 ? chiffres.slice(0, 9) : "";
 }
 
+/** Deux SIREN (ou SIRET) désignent-ils la même entreprise ? Deux valeurs vides ou invalides ne sont jamais égales. */
+export function memeSiren(a: string | null | undefined, b: string | null | undefined): boolean {
+  return memeValeur(sirenNormalise(a), sirenNormalise(b));
+}
+
 function memeValeur(a: string | null | undefined, b: string | null | undefined): boolean {
   return !!a && !!b && a === b;
 }
@@ -55,8 +60,7 @@ export function recouperApporteur(e: {
     memeValeur(telephoneNormalise(e.apporteur.telephone), telephoneNormalise(e.presentee.telephone))
   )
     certain.push("meme-telephone");
-  if (memeValeur(sirenNormalise(e.apporteur.siren), sirenNormalise(e.presentee.siren)))
-    certain.push("meme-siren");
+  if (memeSiren(e.apporteur.siren, e.presentee.siren)) certain.push("meme-siren");
   if (e.signalTechnique === true) aExaminer.push("signal-technique");
   return { certain, aExaminer };
 }

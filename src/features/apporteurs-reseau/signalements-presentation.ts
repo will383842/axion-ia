@@ -29,9 +29,26 @@ export type Signalement =
       statut: "reservee" | "confirmee";
       jusquAu: Date | null;
     }
-  | { type: "facture_recente"; nombre: number; posterieureA?: Date }
-  | { type: "devis_recent"; nombre: number; posterieurA?: Date }
-  | { type: "devis_signe_non_facture"; nombre: number };
+  | { type: "facture_recente"; nombre: number; posterieureA?: Date; demandeRecueLe?: Date }
+  | { type: "devis_recent"; nombre: number; posterieurA?: Date; demandeRecueLe?: Date }
+  | { type: "devis_signe_non_facture"; nombre: number; demandeRecueLe?: Date };
+
+/**
+ * Un signalement qui fait de l'entreprise une entreprise « déjà connue » : tout élément, SAUF ceux postérieurs à la
+ * transmission d'une page (E9b, inopposables) ou à la réception d'une demande `appel_v4` (l'équipe juge).
+ */
+export function signalementDejaConnue(s: Signalement): boolean {
+  switch (s.type) {
+    case "deja_presentee":
+      return false;
+    case "facture_recente":
+      return s.posterieureA === undefined && s.demandeRecueLe === undefined;
+    case "devis_recent":
+      return s.posterieurA === undefined && s.demandeRecueLe === undefined;
+    case "devis_signe_non_facture":
+      return s.demandeRecueLe === undefined;
+  }
+}
 
 /** Un devis signé est-il entièrement facturé ? (factures hors avoirs, brouillons et annulées) */
 export function devisSigneNonFacture(d: {
@@ -53,6 +70,13 @@ export async function lireSignalements(
   etablissement: Etablissement = { siret: null, entreprise: false, exclus: [] },
   /** E9b : demande venue d'une page ; les devis et factures émis APRÈS cette date sont signalés inopposables. */
   fenetre?: { ouverteAt: Date },
+  /**
+   * Présentation née d'un contact `appel_v4` déclaré à temps (`lireReceptionAppel`) : les devis, commandes signées
+   * et factures POSTÉRIEURS à la réception de la demande sont rendus à part, avec cette date, pour que l'équipe
+   * juge ; ils ne font pas de l'entreprise une entreprise « déjà connue ». Ignoré si `fenetre` est donnée (E9b
+   * inchangé). Absent : comportement inchangé.
+   */
+  receptionAppel?: { recueAt: Date },
 ): Promise<Signalement[]> {
   const out: Signalement[] = [];
   const enGrace = await lireIdsEnGrace(maintenant);
@@ -108,6 +132,12 @@ export async function lireSignalements(
   const clientId = { in: clients.map((c) => c.id) };
   if (clients.length === 0) return out;
   const ouverteAt = fenetre?.ouverteAt;
+  const recueAt =
+    !ouverteAt && receptionAppel && Number.isFinite(receptionAppel.recueAt.getTime())
+      ? receptionAppel.recueAt
+      : undefined;
+  // Une seule date de coupure : la transmission (E9b) ou, à défaut, la réception de la demande `appel_v4`.
+  const coupure = ouverteAt ?? recueAt;
   const [factures, devisRecents, facturesPosterieures, devisPosterieurs, devisSignes] =
     await Promise.all([
       prisma.factureFormation.count({
@@ -128,28 +158,29 @@ export async function lireSignalements(
           ],
         },
       }),
-      ouverteAt
+      coupure
         ? prisma.factureFormation.count({
             where: {
               clientId,
               avoirDeId: null,
               statut: { in: [...STATUTS_FACTURE_EMISE] },
-              emiseAt: { gt: ouverteAt },
+              emiseAt: { gt: coupure },
             },
           })
         : Promise.resolve(0),
-      ouverteAt
+      coupure
         ? prisma.devis.count({
             where: {
               clientId,
               statut: { not: "brouillon" },
-              OR: [{ sentAt: { gt: ouverteAt } }, { sentAt: null, createdAt: { gt: ouverteAt } }],
+              OR: [{ sentAt: { gt: coupure } }, { sentAt: null, createdAt: { gt: coupure } }],
             },
           })
         : Promise.resolve(0),
       prisma.devis.findMany({
         where: { clientId, acceptedAt: { not: null } },
         select: {
+          acceptedAt: true,
           montantTotalHtCents: true,
           facturesFormation: {
             where: { avoirDeId: null, statut: { notIn: ["brouillon", "annulee"] } },
@@ -167,12 +198,27 @@ export async function lireSignalements(
     out.push({ type: "facture_recente", nombre: facturesPosterieures, posterieureA: ouverteAt });
   if (ouverteAt && devisPosterieurs > 0)
     out.push({ type: "devis_recent", nombre: devisPosterieurs, posterieurA: ouverteAt });
+  if (recueAt && facturesPosterieures > 0)
+    out.push({ type: "facture_recente", nombre: facturesPosterieures, demandeRecueLe: recueAt });
+  if (recueAt && devisPosterieurs > 0)
+    out.push({ type: "devis_recent", nombre: devisPosterieurs, demandeRecueLe: recueAt });
   const nonFactures = devisSignes.filter((d) =>
     devisSigneNonFacture({
       montantTotalHtCents: d.montantTotalHtCents,
       facturesHtCents: d.facturesFormation.map((f) => f.montantHtCents),
     }),
-  ).length;
-  if (nonFactures > 0) out.push({ type: "devis_signe_non_facture", nombre: nonFactures });
+  );
+  // Réception `appel_v4` : une commande signée APRÈS la réception est rendue à part. Date de signature illisible :
+  // comptée avant (échec prudent, comme aujourd'hui).
+  const signeeApres = (d: { acceptedAt: Date | null }) =>
+    !!recueAt &&
+    d.acceptedAt instanceof Date &&
+    Number.isFinite(d.acceptedAt.getTime()) &&
+    d.acceptedAt.getTime() > recueAt.getTime();
+  const signesAvant = nonFactures.filter((d) => !signeeApres(d)).length;
+  const signesApres = nonFactures.length - signesAvant;
+  if (signesAvant > 0) out.push({ type: "devis_signe_non_facture", nombre: signesAvant });
+  if (recueAt && signesApres > 0)
+    out.push({ type: "devis_signe_non_facture", nombre: signesApres, demandeRecueLe: recueAt });
   return out;
 }

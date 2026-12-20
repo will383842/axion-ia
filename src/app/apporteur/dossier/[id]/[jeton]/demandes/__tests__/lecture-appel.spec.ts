@@ -7,6 +7,15 @@ const h = vi.hoisted(() => ({
   lignes: [] as Array<Record<string, unknown>>,
   entreprises: [] as Array<Record<string, unknown>>,
   entreprisesPanne: false,
+  details: {} as Record<string, unknown>,
+  journal: [] as Array<Record<string, unknown>>,
+  pauses: [] as Array<{ memberId: string }>,
+  pausesPanne: null as null | { code?: string },
+  presentations: [] as Array<{ id: string }>,
+  reservations: [] as Array<{ presentationId: string; reserveeJusquAt: Date }>,
+  reservationsPanne: false,
+  appelsReservation: 0,
+  appelsPause: 0,
 }));
 
 vi.mock("server-only", () => ({}));
@@ -30,11 +39,27 @@ vi.mock("@/lib/prisma", () => ({
           contactName: "Camille Démo",
           contactPhone: "0600000000",
           contactEmail: "camille@exemple.invalid",
-          details: { ville: "Villefictive", message: "Mon message" },
+          details: { ville: "Villefictive", message: "Mon message", ...h.details },
         },
       ],
     },
     emailLog: { findMany: async () => [] },
+    teamMemberReglage: {
+      findMany: async () => {
+        h.appelsPause++;
+        if (h.pausesPanne) throw Object.assign(new Error("panne"), h.pausesPanne);
+        return h.pauses;
+      },
+    },
+    presentationEntreprise: {
+      findMany: async () => {
+        h.appelsReservation++;
+        if (h.reservationsPanne) throw new Error("panne");
+        return h.presentations;
+      },
+    },
+    presentationReservation: { findMany: async () => h.reservations },
+    teamMemberDemandeAppel: { findMany: async () => h.journal },
     prospectionCompany: {
       findMany: async () => {
         if (h.entreprisesPanne) throw new Error("panne");
@@ -55,6 +80,8 @@ const SIREN = "123456782";
 const ligne = (p: Record<string, unknown>) => ({
   id: "d1",
   submissionId: "s1",
+  memberId: "m1",
+  presentationId: null,
   apporteurId: "a1",
   creeAt: new Date("2026-12-18T09:00:00Z"),
   informe: "avec_coordonnees",
@@ -81,6 +108,7 @@ const ligne = (p: Record<string, unknown>) => ({
   siretOrigine: null,
   siren: SIREN,
   gardeJusquAt: AVANT,
+  promesseClientAt: new Date("2026-12-18T09:01:00Z"),
   ...p,
 });
 const entreprise = (p: Record<string, unknown> = {}) => ({
@@ -124,6 +152,15 @@ beforeEach(() => {
   h.lignes = [];
   h.entreprises = [];
   h.entreprisesPanne = false;
+  h.details = {};
+  h.journal = [];
+  h.pauses = [];
+  h.pausesPanne = null;
+  h.presentations = [];
+  h.reservations = [];
+  h.reservationsPanne = false;
+  h.appelsReservation = 0;
+  h.appelsPause = 0;
 });
 
 describe("lecture : la carte appel", () => {
@@ -137,6 +174,44 @@ describe("lecture : la carte appel", () => {
       prolongations: 0,
     });
     expect(plats(d)).toEqual(RIEN);
+  });
+  it("1 bis. demande neuve (état vide, comme l'écrit le moteur) : « offre » jusqu'à l'heure limite de garde", async () => {
+    h.lignes = [ligne({ appelEtat: null, appelJusquAt: null, appelProlongations: null })];
+    const d = await lire();
+    expect(d.appel).toMatchObject({
+      etat: "offre",
+      coordonnees: null,
+      fin: AVANT,
+      prolongations: 0,
+    });
+    expect(plats(d)).toEqual(RIEN);
+    // sans heure limite lisible : texte neutre, jamais un bouton
+    h.lignes = [
+      ligne({ appelEtat: null, appelJusquAt: null, appelProlongations: null, gardeJusquAt: null }),
+    ];
+    expect((await lire()).appel!.etat).toBe("inconnu");
+  });
+  it("1 ter. demande neuve sans promesse client lisible (doublon jamais offert) : texte neutre, jamais « offre »", async () => {
+    h.lignes = [
+      ligne({
+        appelEtat: null,
+        appelJusquAt: null,
+        appelProlongations: null,
+        promesseClientAt: null,
+      }),
+    ];
+    const d = await lire();
+    expect(d.appel).toMatchObject({ etat: "inconnu", coordonnees: null });
+    expect(plats(d)).toEqual(RIEN);
+    h.lignes = [
+      ligne({
+        appelEtat: null,
+        appelJusquAt: null,
+        appelProlongations: null,
+        promesseClientAt: new Date("pas une date"),
+      }),
+    ];
+    expect((await lire()).appel!.etat).toBe("inconnu");
   });
   it("2. pris avant l'heure limite : coordonnées, identiques aux champs à plat", async () => {
     h.lignes = [ligne({ appelPrisAt: PRIS })];
@@ -162,10 +237,51 @@ describe("lecture : la carte appel", () => {
     expect(await lireDemandesPourEspace("a1", NOW)).toEqual([]);
     expect((await lireDemandesPourEspace("a2", NOW))[0]!.appel!.coordonnees).toEqual(TOUT);
   });
-  it("6. contact déjà noté : « inconnu », rien (carte ET champs à plat)", async () => {
+  it("6. contact déjà noté, journal muet : « inconnu », rien (carte ET champs à plat)", async () => {
     h.lignes = [ligne({ appelPrisAt: PRIS, appelContactId: "c1" })];
     const d = await lire();
     expect(d.appel).toMatchObject({ etat: "inconnu", coordonnees: null });
+    expect(plats(d)).toEqual(RIEN);
+  });
+  it("6 bis. contact noté et lu au journal : « contact », coordonnées visibles même après l'heure limite (règle unique)", async () => {
+    const CONTACT_AT = new Date("2026-12-18T11:00:00Z");
+    h.journal = [
+      {
+        id: "j1",
+        demandeId: "d1",
+        nature: "contact",
+        faitAt: CONTACT_AT,
+        remplaceId: null,
+        controle: null,
+      },
+    ];
+    for (const appelJusquAt of [AVANT, PILE, new Date("2026-12-18T11:30:00Z")]) {
+      h.lignes = [ligne({ appelPrisAt: PRIS, appelContactId: "c1", appelJusquAt })];
+      const d = await lire();
+      expect(d.appel, String(appelJusquAt)).toMatchObject({ etat: "contact", coordonnees: TOUT });
+      expect(plats(d)).toEqual(TOUT);
+    }
+  });
+  it("6 ter. contact noté mais reprise par l'équipe : masqué (reprise)", async () => {
+    h.journal = [
+      {
+        id: "j1",
+        demandeId: "d1",
+        nature: "contact",
+        faitAt: PRIS,
+        remplaceId: null,
+        controle: null,
+      },
+    ];
+    h.lignes = [ligne({ appelPrisAt: PRIS, appelContactId: "c1", repriseAt: PRIS })];
+    const d = await lire();
+    expect(d.appel).toMatchObject({ etat: "contact", coordonnees: null });
+    expect(plats(d)).toEqual(RIEN);
+  });
+  it("6 quater. heure limite passée sans contact : masqué", async () => {
+    h.lignes = [ligne({ appelPrisAt: PRIS, appelJusquAt: new Date("2026-12-18T11:00:00Z") })];
+    const d = await lire();
+    expect(d.appel!.coordonnees).toBeNull();
     expect(plats(d)).toEqual(RIEN);
   });
   it("7. état hors option/essai (ou vide) : « inconnu »", async () => {
@@ -244,12 +360,14 @@ describe("lecture : la carte appel", () => {
     h.entreprisesPanne = true;
     expect((await lire()).appel!.faits).toEqual(vide);
   });
-  it("13. faits : jamais le besoin du client, ni le nom de l'entreprise avant la prise", async () => {
+  it("13. faits : jamais le message du client, ni le nom de l'entreprise avant la prise", async () => {
     h.entreprises = [entreprise()];
+    h.details = { unifiedType: "formation", subType: "texte libre secret" };
     h.lignes = [ligne({ siretOrigine: "suggestion" })];
     const d = await lire();
     const texte = JSON.stringify(d);
-    expect(d.appel!.faits.besoin).toBeNull();
+    expect(d.appel!.faits.besoin).toBe("Formation IA");
+    expect(texte).not.toContain("texte libre secret");
     for (const m of [
       "Atelier Démo",
       "Camille",
@@ -260,11 +378,123 @@ describe("lecture : la carte appel", () => {
     ])
       expect(texte).not.toContain(m);
   });
+  it("13 bis. besoin : lu sans faits d'entreprise, et malgré une entreprise opposée ; après la prise, plus de besoin à la carte", async () => {
+    h.details = { unifiedType: "audit" };
+    h.lignes = [ligne({ siretOrigine: null })];
+    expect((await lire()).appel!.faits).toEqual({
+      secteur: null,
+      effectif: null,
+      departement: null,
+      besoin: "Audit IA",
+    });
+    h.entreprises = [entreprise({ oppositionProspectionRNE: true })];
+    h.lignes = [ligne({ siretOrigine: "suggestion" })];
+    expect((await lire()).appel!.faits).toEqual({
+      secteur: null,
+      effectif: null,
+      departement: null,
+      besoin: "Audit IA",
+    });
+    h.entreprises = [entreprise()];
+    expect((await lire()).appel!.faits).toMatchObject({
+      secteur: "Bâtiment",
+      besoin: "Audit IA",
+    });
+    h.lignes = [ligne({ appelPrisAt: PRIS })];
+    expect((await lire()).appel!.faits.besoin).toBeNull();
+  });
+  it("13 ter. besoin : valeur hostile, inconnue ou hors besoin client : aucun besoin", async () => {
+    h.lignes = [ligne({})];
+    for (const unifiedType of [
+      "presse",
+      "recrutement",
+      "partenariat",
+      "investisseur",
+      "speaker",
+      "support_client",
+      "autre",
+      "inconnu",
+      "__proto__",
+      "constructor",
+      "toString",
+      "",
+      42,
+      ["audit"],
+      { audit: 1 },
+      null,
+    ]) {
+      h.details = { unifiedType };
+      expect((await lire()).appel!.faits.besoin, JSON.stringify(unifiedType)).toBeNull();
+    }
+  });
   it("14. la lecture de la garde qui échoue retire aussi les coordonnées de la carte", async () => {
     h.lignes = [ligne({ appelPrisAt: PRIS })];
     const d = sansCoordonneesClient(await lire());
     expect(d.appel!.coordonnees).toBeNull();
     expect(d.contactNom).toBeNull();
     expect(d.telephone).toBeNull();
+  });
+
+  // ── fin de la réservation après le contact, pause posée après l'offre ──
+  const contactNote = (id: string) => ({
+    id: `j-${id}`,
+    demandeId: id,
+    nature: "contact",
+    faitAt: new Date("2026-12-18T11:00:00Z"),
+    remplaceId: null,
+    controle: null,
+  });
+  const PRES = "00000000-0000-4000-8000-000000000001";
+  const FIN = new Date("2027-02-16T11:00:00Z");
+
+  it("13. contact noté : la fin réelle de la réservation est lue, en UN lot pour toutes les demandes", async () => {
+    h.journal = [contactNote("d1"), contactNote("d2")];
+    h.presentations = [{ id: PRES }];
+    h.reservations = [{ presentationId: PRES, reserveeJusquAt: FIN }];
+    h.lignes = [
+      ligne({ appelPrisAt: PRIS, appelContactId: "c1", presentationId: PRES }),
+      ligne({ id: "d2", appelPrisAt: PRIS, appelContactId: "c2", presentationId: PRES }),
+    ];
+    const ds = await lireDemandesPourEspace("a1", NOW);
+    for (const d of ds)
+      expect(d.appel!.contact).toMatchObject({ suite: "reservee", reserveeJusqua: FIN });
+    expect(h.appelsReservation).toBe(1);
+  });
+  it("14. réservation introuvable, échue, ou lecture en erreur : texte prudent d'aujourd'hui", async () => {
+    h.journal = [contactNote("d1")];
+    h.lignes = [ligne({ appelPrisAt: PRIS, appelContactId: "c1", presentationId: PRES })];
+    expect((await lire()).appel!.contact).toMatchObject({ suite: "a_trancher" });
+    h.presentations = [{ id: PRES }];
+    h.reservations = [{ presentationId: PRES, reserveeJusquAt: new Date("2026-12-18T11:59:59Z") }];
+    expect((await lire()).appel!.contact).toMatchObject({ suite: "a_trancher" });
+    h.reservationsPanne = true;
+    expect((await lire()).appel!.contact).toMatchObject({ suite: "a_trancher" });
+    // Présentation qui n'est pas la sienne : ignorée.
+    h.reservationsPanne = false;
+    h.presentations = [];
+    h.reservations = [{ presentationId: PRES, reserveeJusquAt: FIN }];
+    expect((await lire()).appel!.contact).toMatchObject({ suite: "a_trancher" });
+  });
+  it("15. aucune demande avec contact et présentation : aucune lecture de réservation", async () => {
+    h.lignes = [ligne({})];
+    await lire();
+    expect(h.appelsReservation).toBe(0);
+  });
+  it("16. pause posée après l'offre, avant la prise : état « pause », aucune coordonnée ; déjà prise : continue", async () => {
+    h.lignes = [ligne({ appelEtat: null, appelJusquAt: null })];
+    h.pauses = [{ memberId: "m1" }];
+    const d = await lire();
+    expect(d.appel).toMatchObject({ etat: "pause", coordonnees: null });
+    expect(plats(d)).toEqual(RIEN);
+    expect(h.appelsPause).toBe(1);
+    h.lignes = [ligne({ appelPrisAt: PRIS, appelEtat: "option", appelProlongations: 0 })];
+    expect((await lire()).appel).toMatchObject({ etat: "pris", coordonnees: TOUT });
+  });
+  it("17. pause : lecture en erreur = pause (dans le doute) ; table absente = active", async () => {
+    h.lignes = [ligne({ appelEtat: null, appelJusquAt: null })];
+    h.pausesPanne = {};
+    expect((await lire()).appel!.etat).toBe("pause");
+    h.pausesPanne = { code: "P2021" };
+    expect((await lire()).appel!.etat).toBe("offre");
   });
 });

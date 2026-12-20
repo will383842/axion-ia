@@ -28,6 +28,13 @@ import { CLE_PAGES_EXEMPLE, lienPageExemple } from "@/lib/equipe/page-exemple";
 import { SITE_URL } from "@/lib/site-url";
 
 export type GabaritApporteur =
+  | "demande-appel-offre"
+  | "demande-appel-coordonnees"
+  | "demande-appel-rappeler"
+  | "demande-appel-delai-fini"
+  | "demande-appel-reservee"
+  | "demande-appel-reponse"
+  | "demande-appel-attribuee"
   | "apporteur-dossier-lien"
   | "apporteur-dossier-a-completer"
   | "apporteur-pieces-a-renvoyer"
@@ -80,6 +87,7 @@ export type GabaritApporteur =
   | "apporteur-avenant-propose"
   | "apporteur-avenant-relance"
   | "apporteur-avenant-enregistre"
+  | "apporteur-avenant-appel-enregistre"
   | "apporteur-compte-a-confirmer"
   | "apporteur-compte-demande-bloquee"
   | "apporteur-compte-change"
@@ -166,6 +174,7 @@ export const GABARITS_APPORTEUR: readonly GabaritApporteur[] = [
   "apporteur-avenant-propose",
   "apporteur-avenant-relance",
   "apporteur-avenant-enregistre",
+  "apporteur-avenant-appel-enregistre",
   "apporteur-lien-espace",
   // Chantier Avis (L8) : demande d'avis à un collaborateur ; le service L8 enfile directement.
   "apporteur-demande-avis",
@@ -258,6 +267,7 @@ const GABARITS_VERS_L_APPORTEUR: ReadonlySet<string> = new Set([
   "apporteur-avenant-propose",
   "apporteur-avenant-relance",
   "apporteur-avenant-enregistre",
+  "apporteur-avenant-appel-enregistre",
   // Chantier Avis (L8) : sollicitation d'un collaborateur du réseau, jamais d'une fiche retirée.
   "apporteur-demande-avis",
   // Pages des collaborateurs, bloc c, E4a : livré au worker avant son émetteur E4b.
@@ -275,6 +285,14 @@ const GABARITS_VERS_L_APPORTEUR: ReadonlySet<string> = new Set([
   "garde-collaborateur-creneau",
   "garde-collaborateur-derogation",
   "garde-collaborateur-annulee",
+  // Règle « appel réel » : information à l'apporteur sous contrat, jamais à une fiche retirée.
+  "demande-appel-offre",
+  "demande-appel-coordonnees",
+  "demande-appel-rappeler",
+  "demande-appel-delai-fini",
+  "demande-appel-reservee",
+  "demande-appel-reponse",
+  "demande-appel-attribuee",
   // « apporteur-lien-espace » n'y est PAS (2026-10-09) : envoyé à SA demande depuis
   // « Retrouver mon espace », qui décide lui-même qui le reçoit (fiche retirée comprise,
   // pour qu'elle puisse encore déposer ses attestations).

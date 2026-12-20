@@ -232,6 +232,7 @@ const CLES_EQUIPE_ALLUMEES = [
   "equipe.fenetre_rappel",
   "equipe.acces_demandes_contact",
   "equipe.accord_provisoire_signature",
+  "equipe.avenant_appel",
 ] as const;
 
 /** Instant figé des cas d'expiration : 70 jours après le dernier envoi (1er octobre 2026). */
@@ -548,7 +549,7 @@ async function semer(court: string, o: OptionsSemis = {}): Promise<Apporteur> {
     const avenantPage = await prisma.teamPageAvenant.create({
       data: {
         apporteurId: a.id,
-        version: "1",
+        version: "demandes-page-v1",
         texte: texteAvenantPage,
         texteSha256: sha256(texteAvenantPage),
         statut: "propose",
@@ -1247,6 +1248,12 @@ const PAGES: PageDef[] = [
     neutre: "404",
   },
   {
+    nom: "avenant-appel",
+    charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/avenant-appel/page") as never,
+    temoin: "rend",
+    neutre: "404",
+  },
+  {
     nom: "avenant-page",
     charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/avenant-page/page") as never,
     temoin: "rend",
@@ -1917,6 +1924,36 @@ const ACTIONS: Action[] = [
     attendu: (i) => expect(i).toBe('OK:{"ok":true}'),
     ecrit: true,
   },
+  // ── avenant-appel/actions.ts (table `team_page_avenants`, version option-appel-v1) ─────
+  {
+    nom: "accepterAvenantAppelAction",
+    famille: "signe",
+    appel: async (c) => {
+      const { accepterAvenantAppelAction } = await import(`${D}/avenant-appel/actions`);
+      return accepterAvenantAppelAction(
+        formulaire({ id: c.id, jeton: c.jeton, empreinteLue: "0".repeat(64) }),
+      );
+    },
+    // Le lien passe ; aucune proposition de l'avenant d'appel n'existe : refus PRÉCIS, rien n'est écrit.
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/avenant-appel?refus=rien_a_accepter",
+      ),
+    ecrit: false,
+  },
+  {
+    nom: "refuserAvenantAppelAction",
+    famille: "signe",
+    appel: async (c) => {
+      const { refuserAvenantAppelAction } = await import(`${D}/avenant-appel/actions`);
+      return refuserAvenantAppelAction(formulaire({ id: c.id, jeton: c.jeton }));
+    },
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/avenant-appel?refus=rien_a_accepter",
+      ),
+    ecrit: false,
+  },
   // ── avenant-page/actions.ts (table `team_page_avenants`) ───────────────────
   {
     nom: "accepterAvenantPageAction",
@@ -2062,7 +2099,7 @@ const ACTIONS: Action[] = [
     ecrit: false,
   },
   {
-    // Moteur par défaut : « indisponible », rien n'est écrit ; le témoin franchit le contrôle du lien et de la demande.
+    // Vrai moteur : cette demande n'est pas du régime « appel_v4 », il la refuse (non_prenable), rien n'est écrit ; le témoin franchit le contrôle du lien et de la demande.
     nom: "prendreAppel",
     famille: "signe",
     appel: async (c, donnees) => {
@@ -2071,12 +2108,12 @@ const ACTIONS: Action[] = [
     },
     attendu: (i, sujet) =>
       expect(i).toBe(
-        `LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/demandes?refus=indisponible&demande=${sujet.demandeId}`,
+        `LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/demandes?refus=non_prenable&demande=${sujet.demandeId}`,
       ),
     ecrit: false,
   },
   {
-    // Moteur par défaut : « indisponible », rien n'est écrit ; le témoin franchit le contrôle du lien et de la demande.
+    // Vrai moteur : cette demande n'est pas du régime « appel_v4 », il la refuse (non_prenable), rien n'est écrit ; le témoin franchit le contrôle du lien et de la demande.
     nom: "noterEssaiAppel",
     famille: "signe",
     appel: async (c, donnees) => {
@@ -2095,12 +2132,12 @@ const ACTIONS: Action[] = [
     },
     attendu: (i, sujet) =>
       expect(i).toBe(
-        `LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/demandes?refus=indisponible&demande=${sujet.demandeId}`,
+        `LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/demandes?refus=non_prenable&demande=${sujet.demandeId}`,
       ),
     ecrit: false,
   },
   {
-    // Moteur par défaut : « indisponible », rien n'est écrit ; le témoin franchit le contrôle du lien et de la demande.
+    // Vrai moteur : cette demande n'est pas du régime « appel_v4 », il la refuse (non_prenable), rien n'est écrit ; le témoin franchit le contrôle du lien et de la demande.
     nom: "noterContactAppel",
     famille: "signe",
     appel: async (c, donnees) => {
@@ -2120,12 +2157,12 @@ const ACTIONS: Action[] = [
     },
     attendu: (i, sujet) =>
       expect(i).toBe(
-        `LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/demandes?refus=indisponible&demande=${sujet.demandeId}`,
+        `LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/demandes?refus=non_prenable&demande=${sujet.demandeId}`,
       ),
     ecrit: false,
   },
   {
-    // Moteur par défaut : « indisponible », rien n'est écrit ; le témoin franchit le contrôle du lien et de la demande.
+    // Le geste est réel : une demande sans essai est « non_prenable », rien n'est écrit ; le témoin franchit le contrôle du lien et de la demande.
     nom: "demanderMessageAppel",
     famille: "signe",
     appel: async (c, donnees) => {
@@ -2136,7 +2173,7 @@ const ACTIONS: Action[] = [
     },
     attendu: (i, sujet) =>
       expect(i).toBe(
-        `LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/demandes?refus=indisponible&demande=${sujet.demandeId}`,
+        `LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/demandes?refus=non_prenable&demande=${sujet.demandeId}`,
       ),
     ecrit: false,
   },

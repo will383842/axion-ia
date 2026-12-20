@@ -34,6 +34,11 @@ const ANNONCES_DECLAREES: ReadonlyArray<{ extrait: string; gabarit: string }> = 
     gabarit: "apporteur-avenant-enregistre",
   },
   {
+    // Avenant n° 2 : même e-mail, même émetteur (pièces jointes vérifiées plus bas), version lue dans la charge.
+    extrait: "Vous trouvez ci-joint l'avenant, le contrat ${cible}",
+    gabarit: "apporteur-avenant-enregistre",
+  },
+  {
     extrait: "Votre contrat signé des deux parties est en pièce jointe",
     gabarit: "apporteur-contrat-signe",
   },

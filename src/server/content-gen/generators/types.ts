@@ -6,6 +6,7 @@
  * Cf. _AUDIT/PROMPT-CONTENT-GENERATOR-MASTER-2026.md § 6.
  */
 
+import type { VersionPrecedente } from "../correction/versions";
 import type {
   CompanySize,
   ContentType,
@@ -49,6 +50,12 @@ export interface GeneratorBaseInput {
    * re-génération. Absent = première génération (pas de boucle improve).
    */
   readonly improvementFeedback?: string;
+  /**
+   * F132 — Titre et metaTitle de l'article réécrit, lus dans la sortie précédente. Renseignés par le
+   * worker seulement en réécriture ; le plan garde le titre actuel sauf si la consigne le change.
+   */
+  readonly ancienTitre?: string;
+  readonly ancienMetaTitle?: string;
   /**
    * Dossier de preuves de la phase A du vérificateur (équipe éditoriale, PR 6). Facultatif :
    * absent = pas de dossier. Lu seulement quand `CONTENT_EQUIPE_EDITORIALE` vaut « true ».
@@ -173,6 +180,15 @@ export interface GeneratorOutput {
    * publication automatique. Absent = aucune coupure.
    */
   readonly sortieTronquee?: boolean;
+  /** F135 — Textes d'avant une demande de modifications, le plus récent en premier. */
+  readonly versionsPrecedentes?: ReadonlyArray<VersionPrecedente>;
+  /** F135 — URL retirées à la demande d'un relecteur : jamais réinjectées ensuite. */
+  readonly sourcesRetirees?: ReadonlyArray<string>;
+  /** F135 — Bilan de la dernière correction ciblée demandée par un relecteur. */
+  readonly correctionHumaine?: {
+    readonly pointsNonTraites: ReadonlyArray<string>;
+    readonly appliques: number;
+  };
 }
 
 export interface Generator<TInput extends GeneratorBaseInput = GeneratorBaseInput> {

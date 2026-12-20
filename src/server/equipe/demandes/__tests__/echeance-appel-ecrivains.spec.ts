@@ -22,6 +22,16 @@ const CLASSES: Record<string, RegExp> = {
     /REGIME_LIBRE_OU_POSE[\s\S]*notIn: \[\.\.\.REGIMES_CONNUS\]/,
   // L'écrivain de l'échéance : il sort appel_etat de option/essai DANS la même écriture.
   "src/server/equipe/demandes/echeance-appel.ts": /appelEtat: ETAT_APPEL_ECHUE/,
+  // La reprise par l'équipe : régime appel_v4 seulement, et elle sort appel_etat de option/essai dans la même écriture.
+  "src/server/equipe/demandes/gestes-equipe.ts": /appelEtat: ETAT_APPEL_ECHUE/,
+  // L'attribution par la console : CHAQUE écriture passe par `conditionnelle` (régime appel_v4 dans son where) et pose
+  // un état hors option/essai dans la même écriture (contrôlé écriture par écriture ci-dessous).
+  "src/features/apporteurs-reseau/attribution-appel.ts":
+    /function conditionnelle[\s\S]*?updateMany\(\{\s*where: \{\s*id: l\.id,\s*regime: REGIME_APPEL_V4,/,
+  // La clôture par la déclaration d'un autre apporteur : régime appel_v4 dans le where, état terminal dans la même
+  // écriture (contrôlé écriture par écriture ci-dessous).
+  "src/features/apporteurs-reseau/cloture-autre-declaration.ts":
+    /updateMany\(\{\s*where: \{\s*id: d\.id,\s*regime: REGIME_APPEL_V4,[\s\S]*?data: \{\s*appelEtat: ETAT_APPEL_CLOSE_AUTRE,/,
 };
 
 function sources(): string[] {
@@ -57,6 +67,31 @@ describe("écrivains de repriseAt et régime appel_v4", () => {
       const debut = src.lastIndexOf("updateMany(", pos);
       expect(debut).toBeGreaterThanOrEqual(0);
       expect(src.slice(debut, pos)).toMatch(/\.\.\.HORS_REGIME_APPEL/);
+    }
+  });
+
+  // Les écrivains `appel_v4` : CHAQUE objet de données qui pose `reprisePar:` pose aussi `appelEtat:` à une constante
+  // dont la VALEUR (lue dans le module, pas devinée) n'est pas un état occupant. Une écriture qui oublierait l'état, ou
+  // qui le poserait à `option`/`essai`, garderait la place de l'index unique partiel : ce test rougit.
+  it.each([
+    "src/features/apporteurs-reseau/attribution-appel.ts",
+    "src/features/apporteurs-reseau/cloture-autre-declaration.ts",
+  ])("%s : chaque écriture de reprisePar sort appel_etat de option/essai", async (f) => {
+    const { APPEL_ETATS_OCCUPANT } = await import("@/features/apporteurs-reseau/option-appel");
+    const mod = (await import(`@/${f.replace(/^src\//, "").replace(/\.ts$/, "")}`)) as Record<
+      string,
+      unknown
+    >;
+    const src = readFileSync(join(RACINE, f), "utf8");
+    const positions = [...src.matchAll(/\breprisePar\s*:/g)].map((m) => m.index!);
+    expect(positions.length).toBeGreaterThan(0);
+    for (const pos of positions) {
+      const objet = src.slice(src.lastIndexOf("{", pos), pos);
+      const etat = /\bappelEtat:\s*(ETAT_APPEL_\w+)/.exec(objet);
+      expect(etat, `${f} @${pos}`).not.toBeNull();
+      const valeur = mod[etat![1]!];
+      expect(typeof valeur).toBe("string");
+      expect([...APPEL_ETATS_OCCUPANT] as string[]).not.toContain(valeur);
     }
   });
 });

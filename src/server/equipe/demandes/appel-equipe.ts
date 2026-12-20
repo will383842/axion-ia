@@ -1,8 +1,8 @@
 /**
  * L'équipe note un appel au client : écriture d'UNE ligne du journal des appels (`team_member_demande_appels`).
  *
- * Fichier NON BRANCHÉ à une page. Ordre fixe, tenu par `enregistrerAppel` et `corrigerLigne` :
- *   1. session et rôle (administrateur) ; 2. interrupteur relu (éteint par défaut, injecté) ; 3. validation ;
+ * Branché sur la fiche de la demande en console (bloc « Appel »), derrière l'interrupteur `equipe.console_appels`. Ordre fixe, tenu par `enregistrerAppel` et `corrigerLigne` :
+ *   1. session et rôle (administrateur) ; 2. interrupteur relu (`equipe.console_appels`, éteint par défaut, injecté) ; 3. validation ;
  *   4. transaction (verrou de la demande, conflit, double envoi, écriture) ; 5. trace sans donnée personnelle ;
  *   6. opposition (APRÈS la transaction) ; 7. rafraîchissement (injecté).
  *
@@ -16,6 +16,7 @@ import { randomUUID } from "node:crypto";
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { enregistrerOppositionPourAdresse } from "@/server/email/opposition";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { ParoleAppelTropLongue, preparerParolesAppel } from "./parole-appel";
 
 export const MAX_RESUME = 500;
@@ -63,7 +64,8 @@ export const MESSAGES_REFUS: Readonly<Record<CodeRefus | "erreur", string>> = {
   confirmation_manquante: "Cochez la case pour confirmer que la personne ne sera plus contactée.",
   introuvable: "Cette demande est introuvable.",
   deja_corrige: "Cet appel a déjà été corrigé.",
-  examen_en_cours: "Cet appel est en cours d'examen : il ne peut pas être corrigé maintenant.",
+  examen_en_cours:
+    "Un appel de cette demande est en cours d'examen : la correction attendra la fin de l'examen.",
   examen_clos: "Cet appel a été examiné : il ne se corrige plus.",
   colonne_absente:
     "L'enregistrement des appels n'est pas encore disponible. Rien n'a été écrit : réessayez plus tard.",
@@ -152,6 +154,8 @@ interface DemandeLue {
   issue: string;
   campagneExclueAt: Date | null;
   campagneExclueMotif: string | null;
+  /** La ligne que la demande retient comme contact : celle qu'un examen peut viser. */
+  appelContactId?: string | null;
 }
 interface LigneLue {
   id: string;
@@ -163,7 +167,7 @@ interface LigneLue {
 
 export interface Deps {
   readonly session: () => Promise<Session | null>;
-  /** Éteint par défaut : `equipe.console_appels` n'existe pas encore dans la base de code. */
+  /** `equipe.console_appels` : éteint par défaut, et éteint aussi si la lecture échoue. */
   readonly interrupteur: () => Promise<boolean>;
   readonly db: DbAppel;
   readonly opposer: (adresse: string) => Promise<{ ok: boolean }>;
@@ -173,11 +177,20 @@ export interface Deps {
 
 export const interrupteurEteint = async (): Promise<boolean> => false;
 
+/** Lit l'interrupteur de la console des appels ; une erreur de lecture vaut « éteint ». */
+export const interrupteurConsoleAppels = async (): Promise<boolean> => {
+  try {
+    return (await interrupteurEquipeActif(CLES_EQUIPE.consoleAppels)) === true;
+  } catch {
+    return false;
+  }
+};
+
 export function depsParDefaut(
   extra: Pick<Deps, "session" | "revalider"> & Partial<Pick<Deps, "interrupteur">>,
 ): Deps {
   return {
-    interrupteur: interrupteurEteint,
+    interrupteur: interrupteurConsoleAppels,
     db: prisma as unknown as DbAppel,
     opposer: (a) => enregistrerOppositionPourAdresse(a),
     maintenant: () => new Date(),
@@ -364,6 +377,7 @@ async function verrouiller(tx: TxAppel, demandeId: string): Promise<DemandeLue> 
       issue: true,
       campagneExclueAt: true,
       campagneExclueMotif: true,
+      appelContactId: true,
     },
   });
   if (!dem) throw new Refus("introuvable");
@@ -477,6 +491,12 @@ export async function enregistrerAppel(
               campagneExcluePar: a.s.userId,
             },
           });
+        } else if (dem.campagneExclueMotif === "equipe") {
+          // Écartée par un geste de l'équipe : l'opposition prime et devient le motif (date et auteur gardés).
+          await tx.teamMemberDemande.updateMany({
+            where: { id: e.demandeId, campagneExclueMotif: "equipe" },
+            data: { campagneExclueMotif: "opposition" },
+          });
         } else {
           // Déjà écartée pour un autre motif : on le garde tel quel (jamais écrasé) et la trace le nomme.
           motifAncien = motifFerme(dem.campagneExclueMotif);
@@ -561,6 +581,15 @@ export async function corrigerLigne(
       if (!ancienne || ancienne.demandeId !== e.demandeId) throw new Refus("introuvable");
       if (ancienne.auteur !== "societe") throw new Refus("ligne_non_corrigeable");
       if (ancienne.controle === CONTROLE_EN_EXAMEN) throw new Refus("examen_en_cours");
+      // La ligne de contact de la demande est en examen : aucune correction n'est écrite pendant ce temps, quelle que
+      // soit la ligne visée (relue sous le verrou de la demande).
+      if (dem.appelContactId && dem.appelContactId !== idLigne.data) {
+        const contact = await tx.teamMemberDemandeAppel.findUnique({
+          where: { id: dem.appelContactId },
+          select: { id: true, demandeId: true, controle: true, controleAt: true, auteur: true },
+        });
+        if (contact?.controle === CONTROLE_EN_EXAMEN) throw new Refus("examen_en_cours");
+      }
       // Une ligne déjà examinée (non retenue, ou maintenue après examen) ne se corrige plus.
       if (ancienne.controle !== "coherent" || ancienne.controleAt != null)
         throw new Refus("examen_clos");

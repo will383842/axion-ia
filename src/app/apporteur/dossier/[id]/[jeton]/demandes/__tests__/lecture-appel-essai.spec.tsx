@@ -141,7 +141,7 @@ describe("après un premier essai : la carte dit jusqu'à quand, et le second es
   it("avant la limite initiale : phrase du délai repoussé + date du second essai, pas de lien « J'ai essayé »", async () => {
     const { html } = await carte(AVANT_LIMITE);
     expect(html).toContain("Essai noté. Vous avez jusqu'à");
-    expect(html).toContain("lundi 11 h");
+    expect(html).toContain("lundi 11 h");
     expect(html).toContain("Vous pourrez noter un autre essai à partir de");
     expect(html).not.toContain(SLOT_ESSAI);
   });
@@ -159,13 +159,16 @@ describe("après un premier essai : la carte dit jusqu'à quand, et le second es
     const { html, appel } = await carte(APRES_LIMITE);
     expect(appel.finInitiale).toBeNull();
     expect(html).toContain("Essai noté. Vous avez jusqu'à");
-    expect(html).not.toContain("un autre essai");
+    // phrase de repli fixe : jamais de date inventée, jamais une carte muette
+    expect(html).toContain("Vous pourrez noter un autre essai plus tard.");
+    expect(html).not.toContain("à partir de");
     expect(html).not.toContain(SLOT_ESSAI);
   });
   it("limite absente en base : même prudence, la page ne casse pas", async () => {
     h.lignes = [ligne({ gardeJusquAt: null })];
     const { html } = await carte(APRES_LIMITE);
     expect(html).toContain("Essai noté. Vous avez jusqu'à");
+    expect(html).toContain("Vous pourrez noter un autre essai plus tard.");
     expect(html).not.toContain(SLOT_ESSAI);
   });
   it("premier essai daté APRÈS la limite initiale (incohérent) : lien fermé", async () => {
@@ -241,14 +244,25 @@ describe("après un premier essai : la carte dit jusqu'à quand, et le second es
 });
 
 describe("contact déjà noté", () => {
-  it("lu dans le journal : état « contact », aucune coordonnée", async () => {
+  it("lu dans le journal : état « contact », coordonnées visibles (règle unique), masquées après une reprise", async () => {
     h.lignes = [ligne({ appelContactId: "c1", appelEtat: "option", appelProlongations: null })];
     h.journal = [rangee({ id: "c1", nature: "contact", faitAt: PRIS })];
     const { html, appel } = await carte(AVANT_LIMITE);
     expect(appel.etat).toBe("contact");
     expect(html).toContain("Client appelé");
-    expect(html).not.toContain("Atelier Démo");
-    expect(html).not.toContain("06 00 00 00 00");
+    expect(html).toContain("Atelier Démo");
+    expect(html).toContain("06 00 00 00 00");
+    h.lignes = [
+      ligne({
+        appelContactId: "c1",
+        appelEtat: "option",
+        appelProlongations: null,
+        repriseAt: PRIS,
+      }),
+    ];
+    const reprise = await carte(AVANT_LIMITE);
+    expect(reprise.html).not.toContain("Atelier Démo");
+    expect(reprise.html).not.toContain("06 00 00 00 00");
   });
   it("journal muet : texte neutre, jamais celui de la reprise par l'équipe", async () => {
     h.lignes = [ligne({ appelContactId: "c1", appelEtat: "option", appelProlongations: null })];

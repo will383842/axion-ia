@@ -2,17 +2,23 @@
 // base, aucune horloge (`maintenant` est un paramètre), pas de server-only. Le seul régime lu est « appel_v4 » ; ailleurs, `null`.
 //
 // Règles, dans l'ordre :
-//  · coordonnées du client : SEULEMENT à l'état « pris » ou « essai », et si `coordonneesMasquees` (la règle unique, aussi
+//  · coordonnées du client : SEULEMENT à l'état « pris », « essai » ou « contact », et si `coordonneesMasquees` (la règle unique, aussi
 //    appelée par l'export) ne les masque pas : appel pris, pas de reprise, et (contact posé OU `maintenant` strictement avant
 //    l'heure limite). À l'heure pile : elles disparaissent ;
 //  · contact déjà noté : état « contact » si le journal le dit, sinon « inconnu » (texte neutre) ; état hors « option » / « essai », nombre de prolongations hors 1 ou 2 à l'état « essai » : « inconnu » ;
+//  · close par la déclaration d'un autre apporteur : « plus_disponible » ;
 //  · reprise par l'équipe : « reprise_equipe » ;
-//  · faits d'avant la prise : voir `faitsDepuisEntreprise`.
+//  · faits d'avant la prise : voir `faitsDepuisEntreprise` (registre) et `besoinDepuisDetails` (sujet choisi par le client).
+import { ETAT_APPEL_CLOSE_AUTRE } from "@/features/apporteurs-reseau/cloture-autre-declaration";
 import { heureLimiteGarde } from "@/lib/equipe/garde-demande";
 import { coordonneesMasquees, REGIME_APPEL_LECTURE } from "@/lib/equipe/masque-coordonnees";
+import { TYPE_GROUPS, unifiedTypeLabel } from "@/lib/schemas/unified-contact-schema";
 
 import type { AppelEspace, CoordonneesAppel, FaitsAppel } from "./contrat-appel";
 import type { JournalDemande } from "./journal-appel";
+
+/** Valeur de `appel_etat` posée par l'attribution depuis la console (copie : ce module reste pur, sans import serveur). */
+const ETAT_APPEL_ATTRIBUEE = "attribuee";
 
 export interface EntreeAppel {
   regime: string | null;
@@ -27,12 +33,22 @@ export interface EntreeAppel {
   /** Coordonnées déjà lues (le masque est ré-appliqué ici : jamais de confiance à l'appelant). */
   coordonnees: CoordonneesAppel;
   faits: FaitsAppel | null;
+  /** Sujet choisi par le client (libellé déjà fermé, `besoinDepuisDetails`) ; il ne dépend pas des faits de l'entreprise. */
+  besoin?: string | null;
   /** Heure de réception de la demande (la limite initiale s'en déduit). */
   creeAt?: Date | null;
   /** Limite posée à la réception : sert à vérifier la limite déduite. */
   gardeJusquAt?: Date | null;
+  /** Promesse faite au client : sans elle lisible, la demande n'a jamais été offerte (doublon) : texte neutre. */
+  promesseClientAt?: Date | null;
   /** Journal lu pour cette demande ; `null` : non lu (erreur de lecture, ou demande absente du journal). */
   journal?: JournalDemande | null;
+  /** Fin réelle de la réservation du client (ligne de réservation de la présentation liée) ; `null` : introuvable ou erreur de lecture. */
+  reserveeJusqua?: Date | null;
+  /** La page du collaborateur est en pause (ou sa lecture a échoué) : une offre pas encore prise ne se prend plus. */
+  pause?: boolean;
+  /** Accord de l'entreprise pour le téléphone ; inconnu = absent. */
+  rappelSouhaite?: boolean;
 }
 
 /**
@@ -62,11 +78,37 @@ export function limiteInitiale(
 
 const AUCUN_FAIT: FaitsAppel = { secteur: null, effectif: null, departement: null, besoin: null };
 
+/**
+ * Libellés du sujet choisi par le client : ceux du formulaire (`unifiedTypeLabel`), pour les seuls types « projet IA ».
+ * Presse, recrutement, partenariat, investisseur, conférence, support et « autre » n'y sont pas : `null`.
+ */
+const BESOINS: ReadonlyMap<string, string> = new Map(
+  TYPE_GROUPS.projet.map((t) => [t, unifiedTypeLabel(t, "fr")] as const),
+);
+
+/**
+ * Sujet choisi par le client, lu dans `details.unifiedType` d'une soumission. Seule cette valeur fermée est lue : jamais le
+ * message, ni le sous-type libre, ni un autre champ. Absent, inconnu ou mal typé : `null`.
+ */
+export function besoinDepuisDetails(details: unknown): string | null {
+  if (typeof details !== "object" || details === null || Array.isArray(details)) return null;
+  if (!Object.hasOwn(details, "unifiedType")) return null;
+  const type = (details as Record<string, unknown>).unifiedType;
+  return typeof type === "string" ? (BESOINS.get(type) ?? null) : null;
+}
+
+/** Faits montrés avant la prise : ceux du registre, plus le sujet du client (qui reste même sans fait d'entreprise). */
+function faitsOffre(e: EntreeAppel): FaitsAppel {
+  const besoin = typeof e.besoin === "string" && e.besoin.trim() !== "" ? e.besoin : null;
+  return { ...(e.faits ?? AUCUN_FAIT), besoin };
+}
+
 export function construireAppel(e: EntreeAppel, maintenant: Date): AppelEspace | null {
   if (e.regime !== REGIME_APPEL_LECTURE) return null;
   const fin = e.appelJusquAt;
   const base = {
     test: e.test,
+    rappelSouhaite: e.rappelSouhaite === true,
     finInitiale: null as Date | null,
     fin,
     prolongations: 0 as 0 | 1 | 2,
@@ -78,24 +120,55 @@ export function construireAppel(e: EntreeAppel, maintenant: Date): AppelEspace |
   };
   const inconnu = (): AppelEspace => ({ ...base, etat: "inconnu" });
   if (e.appelContactId) {
-    // Contact déjà noté : lu dans le journal (état « contact », coordonnées jamais montrées : la fin de réservation n'est pas
-    // lue ici). Journal absent ou muet : texte neutre, jamais celui de la reprise par l'équipe.
+    // Contact déjà noté : lu dans le journal (état « contact » ; coordonnées selon la règle unique : visibles tant que la
+    // reprise par l'équipe n'a pas eu lieu). Journal absent ou muet : texte neutre, jamais celui de la reprise par l'équipe.
     const at = e.journal?.contactAt ?? null;
     if (at && !Number.isNaN(at.getTime())) {
+      const jusqua = e.reserveeJusqua;
+      const reservee = jusqua instanceof Date && !Number.isNaN(jusqua.getTime());
       return {
         ...base,
         etat: "contact",
-        contact: { faitAt: at, reserveeJusqua: null, suite: "a_trancher" },
+        coordonnees: visibles(e, maintenant),
+        contact: reservee
+          ? { faitAt: at, reserveeJusqua: jusqua, suite: "reservee" }
+          : { faitAt: at, reserveeJusqua: null, suite: "a_trancher" },
       };
     }
     return { ...inconnu(), contactNote: true };
   }
+  // Close par la déclaration d'un autre apporteur : « plus disponible », sans nom ni cause (jamais « Axion-IA.com s'en occupe »).
+  if (e.repriseAt && e.appelEtat === ETAT_APPEL_CLOSE_AUTRE)
+    return { ...base, etat: "plus_disponible" };
   if (e.repriseAt) return { ...base, etat: "reprise_equipe" };
+
+  // Demande confiée à CETTE personne par Axion-IA.com (état « attribuee », aucune reprise posée) : elle est à elle.
+  // Coordonnées : la règle unique ci-dessous, sans exception (le masque est le même pour l'export).
+  if (e.appelEtat === ETAT_APPEL_ATTRIBUEE)
+    return { ...base, etat: "attribuee", coordonnees: visibles(e, maintenant) };
+
+  // Demande neuve : le moteur ne pose l'état « option » qu'à la prise. Tant que rien n'est écrit (état vide, ni prise ni
+  // contact), la demande est à prendre jusqu'à son heure limite de garde ; sans heure limite lisible : texte neutre.
+  if (e.appelEtat === null && !e.appelPrisAt && e.appelProlongations === null) {
+    const garde = e.gardeJusquAt;
+    if (!(garde instanceof Date) || Number.isNaN(garde.getTime())) return inconnu();
+    const promesse = e.promesseClientAt;
+    if (!(promesse instanceof Date) || Number.isNaN(promesse.getTime())) return inconnu();
+    // Pause posée après l'arrivée de l'offre, avant la prise : état « pause », sans bouton ni coordonnées. L'heure limite
+    // passée, la carte reprend son chemin habituel (« trop tard »).
+    if (e.pause === true && garde.getTime() > maintenant.getTime())
+      return { ...base, etat: "pause" };
+    return { ...base, etat: "offre", fin: garde, finInitiale: garde, faits: faitsOffre(e) };
+  }
 
   const p = e.appelProlongations ?? 0;
   if (e.appelEtat === "option") {
     if (p !== 0) return inconnu();
-    if (!e.appelPrisAt) return { ...base, etat: "offre", faits: e.faits ?? AUCUN_FAIT };
+    if (!e.appelPrisAt) {
+      if (e.pause === true && fin instanceof Date && fin.getTime() > maintenant.getTime())
+        return { ...base, etat: "pause" };
+      return { ...base, etat: "offre", faits: faitsOffre(e) };
+    }
     return { ...base, etat: "pris", coordonnees: visibles(e, maintenant) };
   }
   if (e.appelEtat === "essai") {
@@ -168,7 +241,8 @@ export interface EntrepriseFaits {
 /**
  * Faits d'avant la prise, lus dans la base d'entreprises par le SIREN. Seulement si l'origine du SIRET est « suggestion » ou
  * « equipe » (jamais une saisie libre), l'entreprise est diffusible, sans opposition ni désinscription. Valeurs fermées
- * seulement : toute autre valeur donne `null`. Le besoin du client n'est jamais montré avant la prise : toujours `null`.
+ * seulement : toute autre valeur donne `null`. Le besoin n'est pas un fait du registre : il vient du client
+ * (`besoinDepuisDetails`) et se joint à part, ici toujours `null`.
  */
 export function faitsDepuisEntreprise(
   siretOrigine: string | null,

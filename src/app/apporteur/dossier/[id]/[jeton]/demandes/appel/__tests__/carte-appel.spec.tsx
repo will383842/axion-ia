@@ -55,7 +55,7 @@ const FERMES: string[] = [
 describe("carte appel : chaque état", () => {
   it("titre avec jour et heure de Paris, ancre, jamais entreprise/ville/message avant la prise", () => {
     const h = rendu(CAS_APPEL.offre);
-    expect(h).toContain("Demande reçue le 19/12 à 10 h 05");
+    expect(h).toContain("Demande reçue le 19/12 à 10 h 05");
     expect(h).toContain('id="demande-d1"');
     for (const m of [
       MARQUEURS.entreprise,
@@ -69,11 +69,12 @@ describe("carte appel : chaque état", () => {
 
   it("offre : phrases, faits, délai, un bouton plein « prendre »", () => {
     const h = rendu(CAS_APPEL.offre);
-    expect(h).toContain("Une entreprise attend un appel.");
-    expect(h).toContain("Bâtiment · 10 à 49 · Département 38 · Site web");
+    expect(h).toContain("Une entreprise a fait une demande sur votre page.");
+    expect(h).toContain("Bâtiment · 10 à 49 · Département 38");
+    expect(h).toContain("Sujet choisi par le client : Formation IA");
     expect(h).toContain("D'après les informations reçues. À vérifier avec le client.");
-    expect(h).toContain("Jusqu'à aujourd'hui 18 h");
-    expect(h).toContain("dans 8 h 10");
+    expect(h).toContain("Jusqu'à aujourd'hui 18 h");
+    expect(h).toContain("dans 8 h 10");
     expect(h).toContain("Sans réponse de votre part, Axion-IA.com l'appelle.");
     expect(h).toContain("PRENDRE-X");
     expect(h).not.toContain("CONTACT-X");
@@ -88,15 +89,15 @@ describe("carte appel : chaque état", () => {
 
   it("délai : aujourd'hui, demain, jour de semaine", () => {
     const nuit = (iso: string) => avec({ fin: new Date(iso) });
-    expect(rendu(nuit("2026-12-20T10:00:00Z"))).toContain("Jusqu'à demain 11 h");
-    expect(rendu(nuit("2026-12-21T10:00:00Z"))).toContain("Jusqu'à lundi 11 h");
+    expect(rendu(nuit("2026-12-20T10:00:00Z"))).toContain("Jusqu'à demain 11 h");
+    expect(rendu(nuit("2026-12-21T10:00:00Z"))).toContain("Jusqu'à lundi 11 h");
   });
 
   it("pris : coordonnées, phrase, principal contact, lien Appeler, lien essai", () => {
     const h = rendu(CAS_APPEL.pris);
     expect(h).toContain(MARQUEURS.entreprise);
     expect(h).toContain(MARQUEURS.email);
-    expect(h).toContain("C'est à vous. Appelez le client.");
+    expect(h).toContain("C'est à vous. Vous pouvez contacter le client.");
     expect(h).toContain("CONTACT-X");
     expect(h).toContain("ESSAI-X");
     expect(h).not.toContain("PRENDRE-X");
@@ -106,10 +107,44 @@ describe("carte appel : chaque état", () => {
     expect(plein(h)).toBe(1);
   });
 
+  it("sans accord pour le téléphone (ou accord inconnu) : ni lien ni bouton Appeler, « Écrire », phrase, geste « J'ai parlé » gardé", () => {
+    for (const accord of [false, undefined]) {
+      const appel = { ...CAS_APPEL.pris, rappelSouhaite: accord } as AppelEspace;
+      const h = rendu(appel);
+      expect(h).not.toContain("tel:");
+      expect(h).not.toContain("Appeler");
+      expect(h).not.toContain(MARQUEURS.telephone);
+      expect(h).toContain(`href="mailto:${MARQUEURS.email}"`);
+      expect(h).toContain("Écrire");
+      expect(h).toContain("Cette entreprise n'a pas demandé à être rappelée par téléphone.");
+      expect(h).toContain("CONTACT-X");
+      expect(plein(h)).toBe(1);
+    }
+  });
+
+  it("sans accord et sans e-mail : pas d'Écrire, la phrase reste", () => {
+    const appel = {
+      ...CAS_APPEL.pris,
+      rappelSouhaite: false,
+      coordonnees: { ...CAS_APPEL.pris.coordonnees, email: null },
+    } as AppelEspace;
+    const h = rendu(appel);
+    expect(h).not.toContain("mailto:");
+    expect(h).not.toContain("tel:");
+    expect(h).toContain("Cette entreprise n'a pas demandé à être rappelée par téléphone.");
+  });
+
+  it("avec accord : « Appeler » et aucun « Écrire »", () => {
+    const h = rendu(CAS_APPEL.pris);
+    expect(h).toContain('href="tel:0600000000"');
+    expect(h).not.toContain("mailto:");
+    expect(h).not.toContain("n'a pas demandé à être rappelée");
+  });
+
   it("essai 1 avant la fin initiale : deux phrases, pas de lien essai, message", () => {
     const h = rendu(CAS_APPEL.essai_1_avant);
-    expect(h).toContain("Essai noté. Vous avez jusqu'à demain 10 h.");
-    expect(h).toContain("Vous pourrez noter un autre essai à partir de 14 h.");
+    expect(h).toContain("Essai noté. Vous avez jusqu'à demain 10 h.");
+    expect(h).toContain("Vous pourrez noter un autre essai à partir de 14 h.");
     expect(h).not.toContain("ESSAI-X");
     expect(h).toContain("CONTACT-X");
     expect(h).toContain("MESSAGE-X");
@@ -118,7 +153,7 @@ describe("carte appel : chaque état", () => {
 
   it("essai 1 après la fin initiale : première phrase seule, lien essai présent", () => {
     const h = rendu(CAS_APPEL.essai_1_apres);
-    expect(h).toContain("Essai noté. Vous avez jusqu'à 15 h.");
+    expect(h).toContain("Essai noté. Vous avez jusqu'à 15 h.");
     expect(h).not.toContain("Vous pourrez noter un autre essai");
     expect(h).toContain("ESSAI-X");
   });
@@ -126,7 +161,7 @@ describe("carte appel : chaque état", () => {
   it("essai 2 : phrase finale, pas de lien essai ; message déjà envoyé : date au lieu du lien", () => {
     const h = rendu(CAS_APPEL.essai_2);
     expect(h).toContain(
-      "Deuxième essai noté. Vous avez jusqu'à 15 h. Ensuite, Axion-IA.com appelle le client.",
+      "Deuxième essai noté. Vous avez jusqu'à 15 h. Ensuite, Axion-IA.com appelle le client.",
     );
     expect(h).not.toContain("ESSAI-X");
     const e = rendu({ ...CAS_APPEL.essai_2, messageClientAt: new Date("2026-12-18T10:00:00Z") });
@@ -137,7 +172,7 @@ describe("carte appel : chaque état", () => {
   it("rendez-vous pris par le client", () => {
     const h = rendu({ ...CAS_APPEL.pris, rendezVousAt: new Date("2026-12-21T13:30:00Z") });
     expect(h).toContain(
-      "Le client a pris rendez-vous avec Axion-IA.com le 21/12 à 14 h 30. Si vous lui avez parlé, notez-le ici.",
+      "Le client a pris rendez-vous avec Axion-IA.com le 21/12 à 14 h 30. Si vous lui avez parlé, notez-le ici.",
     );
     const e = rendu({ ...CAS_APPEL.essai_2, rendezVousAt: new Date("2026-12-21T13:30:00Z") });
     expect(e).toContain("Le client a pris rendez-vous");
@@ -221,9 +256,9 @@ describe("carte appel : l'heure (1 ms avant, pile, après)", () => {
       expect(plein(rendu(appel, { maintenant: ms(fin, -1) }))).toBe(1);
     });
   }
-  it("délai : 1 ms avant la fin affiche « dans 1 min »", () => {
+  it("délai : 1 ms avant la fin affiche « dans 1 min »", () => {
     const fin = new Date("2026-12-19T17:00:00Z");
-    expect(rendu(avec({ fin }), { maintenant: ms(fin, -1) })).toContain("dans 1 min");
+    expect(rendu(avec({ fin }), { maintenant: ms(fin, -1) })).toContain("dans 1 min");
   });
   it("fin absente ou invalide : aucun bouton", () => {
     for (const fin of [null, new Date("x")]) {
@@ -271,9 +306,8 @@ describe("carte appel : coordonnées masquées", () => {
     for (const k of CLES_CAS) {
       const h = rendu(CAS_APPEL[k]);
       const etat = ETAT_DE_CAS[k];
-      // Contact : coordonnées seulement tant qu'une réservation lisible court (sans fin lisible : masquées).
-      const visibles =
-        etat === "pris" || etat === "essai" || (etat === "contact" && k === "contact_reservee");
+      // Contact : la carte montre ce que la construction lui donne (règle unique `coordonneesMasquees`).
+      const visibles = etat === "pris" || etat === "essai" || etat === "contact";
       expect(vueCarteAppel(CAS_APPEL[k], MAINTENANT, true).coordonnees !== null, `vue ${k}`).toBe(
         visibles,
       );
@@ -324,18 +358,20 @@ describe("carte appel : bandeau de résultat", () => {
     expect(h).toContain('tabindex="-1"');
     expect(h).toContain("C'est à vous. Voici les coordonnées du client.");
     expect(rendu(CAS_APPEL.essai_1_avant, r({ fait: "essai" }))).toContain(
-      "Essai noté. Vous avez jusqu'à demain 10 h.",
+      "Essai noté. Vous avez jusqu'à demain 10 h.",
     );
     expect(rendu(CAS_APPEL.contact_fiche, r({ fait: "contact" }))).toContain("C'est noté, merci.");
-    expect(rendu(CAS_APPEL.essai_2, r({ fait: "message" }))).toContain("Message envoyé au client.");
+    expect(rendu(CAS_APPEL.essai_2, r({ fait: "message" }))).toContain(
+      "Message demandé au client.",
+    );
     expect(rendu(CAS_APPEL.pris, r({ fait: "deja" }))).toContain("Déjà enregistré.");
   });
   it("refus : role=alert et textes", () => {
     const h = rendu(CAS_APPEL.essai_1_avant, r({ refus: "essai_trop_tot" }));
     expect(h).toContain('role="alert"');
-    expect(h).toContain("Vous pourrez noter un autre essai à partir de 14 h.");
+    expect(h).toContain("Vous pourrez noter un autre essai à partir de 14 h.");
     expect(rendu(CAS_APPEL.essai_2, r({ refus: "essais_epuises" }))).toContain(
-      "Vos deux essais sont notés. Axion-IA.com appelle le client après 15 h.",
+      "Vos deux essais sont notés. Axion-IA.com appelle le client après 15 h.",
     );
     expect(rendu(CAS_APPEL.pris, r({ refus: "saisie" }))).toContain(
       "Il manque une réponse. Répondez à toutes les questions, puis envoyez.",
@@ -385,7 +421,7 @@ describe("carte appel : textes et mise en page", () => {
     const visite = (v: unknown): void => {
       if (typeof v === "string") sortie.push(v);
       else if (typeof v === "function")
-        sortie.push(String((v as (...a: string[]) => unknown)("lundi 11 h", "14 h", "17/02/2027")));
+        sortie.push(String((v as (...a: string[]) => unknown)("lundi 11 h", "14 h", "17/02/2027")));
       else if (v && typeof v === "object") Object.values(v).forEach(visite);
     };
     visite(TEXTES_APPEL);
@@ -424,26 +460,26 @@ describe("carte appel : textes et mise en page", () => {
 });
 
 describe("carte appel : fuseau Paris et changement d'heure", () => {
-  it("passage à l'heure d'été (28/03/2027) : 11 h Paris avant et après", () => {
+  it("passage à l'heure d'été (28/03/2027) : 11 h Paris avant et après", () => {
     const vend = (iso: string) => ({ maintenant: new Date(iso) });
     const vue = (maintenant: Date, fin: Date) =>
       vueCarteAppel(avec({ fin }), maintenant, true).delai;
     // Samedi 27/03 12 h Paris (UTC+1) ; fin dimanche 28/03 11 h Paris (UTC+2) = 09:00Z.
     const d = vue(new Date("2027-03-27T11:00:00Z"), new Date("2027-03-28T09:00:00Z"));
-    expect(d?.jusqua).toBe("demain 11 h");
-    expect(d?.dans).toBe("22 h 00");
+    expect(d?.jusqua).toBe("demain 11 h");
+    expect(d?.dans).toBe("22 h");
     void vend;
   });
-  it("passage à l'heure d'hiver (31/10/2027) : 23 h UTC la veille = minuit Paris", () => {
+  it("passage à l'heure d'hiver (31/10/2027) : 23 h UTC la veille = minuit Paris", () => {
     const d = vueCarteAppel(
       avec({ fin: new Date("2027-10-31T10:00:00Z") }),
       new Date("2027-10-30T21:30:00Z"),
       true,
     ).delai;
-    expect(d?.jusqua).toBe("demain 11 h");
-    expect(d?.dans).toBe("12 h 30");
+    expect(d?.jusqua).toBe("demain 11 h");
+    expect(d?.dans).toBe("12 h 30");
   });
-  it("titre : 23 h 30 UTC le 19/12 est déjà le 20/12 à Paris", () => {
+  it("titre : 23 h 30 UTC le 19/12 est déjà le 20/12 à Paris", () => {
     const h = renderToStaticMarkup(
       <CarteAppel
         appel={CAS_APPEL.reprise_equipe}
@@ -454,7 +490,7 @@ describe("carte appel : fuseau Paris et changement d'heure", () => {
         lienEcrire="/ecrire"
       />,
     );
-    expect(h).toContain("Demande reçue le 20/12 à 0 h 30".replace("0 h 30", "00 h 30"));
+    expect(h).toContain("Demande reçue le 20/12 à 0 h 30".replace("0 h 30", "00 h 30"));
   });
   it("même jour civil de Paris malgré le décalage UTC", () => {
     // 22 h 30 UTC le 19/12 = 23 h 30 Paris ; fin 23 h 50 Paris = 22:50Z, même jour.
@@ -463,12 +499,12 @@ describe("carte appel : fuseau Paris et changement d'heure", () => {
       new Date("2026-12-19T22:30:00Z"),
       true,
     ).delai;
-    expect(d?.jusqua).toBe("aujourd'hui 23 h 50");
+    expect(d?.jusqua).toBe("aujourd'hui 23 h 50");
   });
 });
 
 describe("carte appel : corrections de relecture", () => {
-  it("C2 : tout code de refus valide affiche un bandeau sur chacun des dix états", () => {
+  it("C2 : tout code de refus valide affiche un bandeau sur chacun des onze états", () => {
     for (const k of CLES_CAS) {
       for (const refus of CODES_REFUS) {
         const h = rendu(CAS_APPEL[k], { resultat: { refus } });
@@ -476,7 +512,28 @@ describe("carte appel : corrections de relecture", () => {
         expect(h, `${k}/${refus}`).toContain('id="resultat-demande-d1"');
       }
     }
-    expect(new Set(CLES_CAS.map((k) => ETAT_DE_CAS[k])).size).toBe(10);
+    expect(new Set(CLES_CAS.map((k) => ETAT_DE_CAS[k])).size).toBe(11);
+  });
+  it("plus disponible : la phrase seule, sans nom, sans cause, sans bouton ni coordonnées", () => {
+    const h = rendu(CAS_APPEL.plus_disponible);
+    expect(h).toContain("Cette demande n'est plus disponible.");
+    expect(h).not.toContain("Axion-IA.com");
+    expect(h).not.toContain("Je prends");
+    const v = vueCarteAppel(CAS_APPEL.plus_disponible, MAINTENANT, true);
+    expect(v.actif).toBe(false);
+    expect(v.coordonnees ?? null).toBeNull();
+    // Un geste refusé « reprise_equipe » sur cette carte dit la même phrase.
+    expect(bandeauResultat({ refus: "reprise_equipe" }, v)?.texte).toBe(
+      "Cette demande n'est plus disponible.",
+    );
+  });
+
+  it("C2 bis : le refus « debit » (trop de clics) affiche son propre texte sur chaque état", () => {
+    for (const k of CLES_CAS) {
+      const h = rendu(CAS_APPEL[k], { resultat: { refus: "debit" } });
+      expect(h, k).toContain('role="alert"');
+      expect(h, k).toContain("Beaucoup de clics en peu de temps. Réessayez dans quelques minutes.");
+    }
   });
 
   it("C1 : délai et gestes des états offre, pris et essai sont dans l'îlot Echeance ; pas aux états fermés", () => {
@@ -512,34 +569,12 @@ describe("carte appel : corrections de relecture", () => {
     expect(src).toMatch(/lienEcrire: string;/);
   });
 
-  it("C5 : à l'état contact, les coordonnées partent à l'heure pile de reserveeJusqua", () => {
-    const fin = new Date("2027-02-17T10:00:00Z");
-    const cas = (suite: "reservee" | "fiche_a_completer") => ({
-      ...CAS_APPEL.contact_reservee,
-      contact: { faitAt: CAS_APPEL.contact_reservee.contact!.faitAt, reserveeJusqua: fin, suite },
-    });
-    const avant = rendu(cas("reservee"), { maintenant: ms(fin, -1) });
-    expect(avant).toContain(MARQUEURS.entreprise);
-    for (const delta of [0, 1, 3_600_000]) {
-      const h = rendu(cas("reservee"), { maintenant: ms(fin, delta) });
-      expect(h, `+${delta}`).not.toContain(MARQUEURS.entreprise);
-      expect(h, `+${delta}`).not.toContain(MARQUEURS.email);
-      expect(rendu(cas("fiche_a_completer"), { maintenant: ms(fin, delta) })).not.toContain(
-        MARQUEURS.entreprise,
-      );
-    }
-  });
-
-  it("C5 bis : à l'état contact, fin de réservation absente ou invalide : coordonnées masquées", () => {
-    const base = CAS_APPEL.contact_reservee;
-    const faitAt = base.contact!.faitAt;
-    for (const reserveeJusqua of [null, new Date("pas une date")]) {
-      for (const suite of ["reservee", "fiche_a_completer", "a_trancher"] as const) {
-        const h = rendu({ ...base, contact: { faitAt, reserveeJusqua, suite } });
-        expect(h, `${suite}`).not.toContain(MARQUEURS.entreprise);
-        expect(h, `${suite}`).not.toContain(MARQUEURS.email);
-      }
-    }
+  it("C5 : à l'état contact, la carte montre les coordonnées qu'on lui donne (la règle unique est appliquée à la construction), jamais d'autres", () => {
+    const avec = rendu(CAS_APPEL.contact_fiche);
+    expect(avec).toContain(MARQUEURS.entreprise);
+    const sans = rendu({ ...CAS_APPEL.contact_fiche, coordonnees: null });
+    expect(sans).not.toContain(MARQUEURS.entreprise);
+    expect(sans).not.toContain(MARQUEURS.email);
   });
 
   it("C4 : chaque a, button, summary et label de la carte et des trois feuilles porte une hauteur minimale d'au moins 48 px (min-h-[48px])", () => {

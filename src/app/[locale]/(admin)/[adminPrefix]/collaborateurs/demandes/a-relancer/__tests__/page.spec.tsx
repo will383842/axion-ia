@@ -10,6 +10,7 @@ const garde = vi.hoisted(() => vi.fn());
 const interrupteur = vi.hoisted(() => vi.fn());
 const lecture = vi.hoisted(() => vi.fn());
 const datee = vi.hoisted(() => vi.fn());
+const rappels = vi.hoisted(() => vi.fn());
 const introuvable = vi.hoisted(() =>
   vi.fn(() => {
     throw new Error("NEXT_NOT_FOUND");
@@ -17,7 +18,11 @@ const introuvable = vi.hoisted(() =>
 );
 
 vi.mock("@/features/dossier-client/acces", () => ({ gardeLectureEchanges: garde }));
-vi.mock("next/navigation", () => ({ notFound: introuvable }));
+vi.mock("next/navigation", () => ({
+  notFound: introuvable,
+  useRouter: () => ({ refresh: vi.fn() }),
+}));
+vi.mock("@/server/actions/equipe/gestes-equipe", () => ({ neplusRelancer: vi.fn() }));
 vi.mock("@/server/equipe/interrupteurs", () => ({
   CLES_EQUIPE: { consoleAppels: "equipe.console_appels" },
   interrupteurEquipeActif: interrupteur,
@@ -26,6 +31,11 @@ vi.mock("@/server/equipe/demandes/a-relancer", async (original) => ({
   ...(await original<typeof import("@/server/equipe/demandes/a-relancer")>()),
   lireARelancer: lecture,
   noticeEstDatee: datee,
+}));
+
+vi.mock("@/server/equipe/demandes/rappels-sans-suite", async (original) => ({
+  ...(await original<typeof import("@/server/equipe/demandes/rappels-sans-suite")>()),
+  lireRappelsSansSuite: rappels,
 }));
 
 import ARelancerPage from "../page";
@@ -59,6 +69,7 @@ describe("écran « À relancer »", () => {
     interrupteur.mockResolvedValue(true);
     lecture.mockResolvedValue(VIDE);
     datee.mockReturnValue(true);
+    rappels.mockResolvedValue({ lignes: [], plus: false, ecarteesCommeTest: 0 });
   });
 
   it("interrupteur éteint : page introuvable, aucune lecture", async () => {
@@ -160,6 +171,9 @@ describe("écran « À relancer »", () => {
     expect(h).toContain('href="/fr/admin/collaborateurs/demandes/d1#appel"');
     expect(h.match(/>Noter l&#x27;appel</g)).toHaveLength(1);
     expect(h.match(/admin-button"/g) ?? []).toHaveLength(1);
+    // « Ne plus relancer » : un bouton cerclé (jamais un second bouton plein), nommé avec l'entreprise.
+    expect(h.match(/>Ne plus relancer</g)).toHaveLength(1);
+    expect(h).toContain("Ne plus relancer, Boulangerie Dupont");
   });
 
   it("carte sans date de rappel : dernier échange", async () => {
@@ -186,5 +200,85 @@ describe("écran « À relancer »", () => {
     expect(h).not.toMatch(/télécharg|export|download|\.csv|<main/i);
     const src = readFileSync(join(__dirname, "..", "page.tsx"), "utf8");
     expect(src).not.toMatch(/<main\b|download|export (const|async) function (GET|POST)/i);
+  });
+
+  describe("section « Rappels annoncés, sans nouvelles »", () => {
+    const RAPPEL = {
+      demandeId: "d9",
+      entreprise: "Atelier Martin",
+      rappelAnnonceLe: new Date("2026-11-19T10:00:00Z"),
+      testProbable: false,
+    };
+
+    it("vide : une phrase, un titre, aucune carte", async () => {
+      const h = await rendre();
+      expect(h).toContain("Rappels annoncés, sans nouvelles");
+      expect(h).toContain("Aucun rappel en attente.");
+    });
+
+    it("une ligne : entreprise, date annoncée en mots, lien vers la fiche, rien d'autre", async () => {
+      rappels.mockResolvedValue({ lignes: [RAPPEL], plus: false, ecarteesCommeTest: 0 });
+      const h = await rendre();
+      expect(h).toContain("Atelier Martin");
+      expect(h).toContain("Rappel annoncé pour le 19 novembre");
+      expect(h).toMatch(/href="[^"]*\/collaborateurs\/demandes\/d9"/);
+      expect(h).not.toContain("Noter l&#x27;appel, Atelier Martin");
+      expect(h).not.toMatch(/apporteur|total|classement/i);
+    });
+
+    it("texte « sans nouvelles depuis », nom qui se coupe, lien assez haut", async () => {
+      rappels.mockResolvedValue({ lignes: [RAPPEL], plus: false, ecarteesCommeTest: 0 });
+      const h = await rendre();
+      expect(h).toContain("sans nouvelles depuis plus de cinq");
+      expect(h).not.toContain("sans nouvelle ligne");
+      expect(h).toContain("break-words");
+      expect(h).toMatch(/class="inline-block py-2 underline"/);
+    });
+
+    it("demandes d'essai : la lecture reçoit tests, le nombre est dit, l'étiquette « Test ? » s'affiche", async () => {
+      rappels.mockResolvedValue({ lignes: [], plus: false, ecarteesCommeTest: 2 });
+      const h = await rendre({ ville: "Lyon" });
+      expect(rappels.mock.calls[0]![1]).toEqual({ tests: false });
+      expect(h).toContain("2 demandes qui ressemblent à un essai ne sont pas affichées.");
+      rappels.mockResolvedValue({
+        lignes: [{ ...RAPPEL, testProbable: true }],
+        plus: false,
+        ecarteesCommeTest: 0,
+      });
+      const h2 = await rendre({ tests: "1" });
+      expect(rappels.mock.calls[1]![1]).toEqual({ tests: true });
+      expect(h2).toContain("Test ?");
+    });
+
+    it("au-delà de la limite : le dit", async () => {
+      rappels.mockResolvedValue({ lignes: [RAPPEL], plus: true, ecarteesCommeTest: 0 });
+      expect(await rendre()).toContain("seuls les plus anciens sont affichés");
+    });
+
+    it("panne de lecture : message, la liste « À relancer » reste affichée", async () => {
+      const trace = vi.spyOn(console, "error").mockImplementation(() => undefined);
+      rappels.mockRejectedValue(new Error("panne secrète Atelier"));
+      lecture.mockResolvedValue({ ...VIDE, cartes: [CARTE], total: 1 });
+      const h = await rendre();
+      expect(h).toContain("Cette liste n&#x27;a pas pu être lue.");
+      expect(h).toContain("Boulangerie Dupont");
+      // Une trace serveur, code fixe, aucune donnée de la demande ni message d'erreur.
+      expect(trace).toHaveBeenCalledTimes(1);
+      expect(JSON.stringify(trace.mock.calls[0])).toContain("rappels_lecture");
+      expect(JSON.stringify(trace.mock.calls[0])).not.toMatch(/secrète|Atelier/);
+      trace.mockRestore();
+    });
+
+    it("interrupteur éteint : aucune lecture des rappels", async () => {
+      interrupteur.mockResolvedValue(false);
+      await expect(rendre()).rejects.toThrow("NEXT_NOT_FOUND");
+      expect(rappels).not.toHaveBeenCalled();
+    });
+
+    it("la section n'emploie aucune classe .admin-* combinée à un utilitaire qu'elle neutralise", () => {
+      const src = readFileSync(join(__dirname, "..", "page.tsx"), "utf8");
+      const section = src.slice(src.indexOf('aria-labelledby="rappels-sans-nouvelles"'));
+      expect(section).not.toMatch(/admin-/);
+    });
   });
 });

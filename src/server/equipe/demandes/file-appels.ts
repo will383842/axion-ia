@@ -20,6 +20,7 @@ import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { hhMm, jjmm } from "@/server/equipe/demandes/console";
 import { JOB_ID_DEMANDE_VIA_PAGE } from "@/server/equipe/demandes/reprise";
+import { lireTelephone } from "@/server/equipe/demandes/telephone-lisible";
 
 type Db = Pick<
   typeof prisma,
@@ -72,6 +73,8 @@ export interface CarteAppel {
   chez: string | null;
   essais: number;
   telephone: string | null;
+  /** Numéro présent mais illisible : « Téléphone illisible », sans lien d'appel. */
+  telephoneIllisible: boolean;
   /** Demande de test : visible, marquée « Test », hors compteurs. */
   test: boolean;
   /** Demandes de la même entreprise rassemblées sur cette carte (1 = une seule). */
@@ -96,6 +99,7 @@ export interface EntreeAppel {
   siren: string | null;
   recueAt: Date;
   telephone: string | null;
+  telephoneIllisible?: boolean;
   test: boolean;
   prenom: string;
   /** Prénom du collaborateur qui suit déjà l'entreprise (cause « Déjà suivie par … »). */
@@ -164,6 +168,10 @@ export function causeAppel(e: EntreeAppel, maintenant: Date): string {
   if (motif === "will") return "Reprise par l'équipe.";
   if (e.informe === "non_envoye_pause") return `${e.prenom} est en pause : c'est à nous d'appeler.`;
   if (e.informe === "sans_coordonnees_sans_siret") return "Numéro SIRET à trouver.";
+  if (e.informe === "non_envoye_dossier_inactif")
+    return `Le dossier de ${e.prenom} n'est plus actif : c'est à nous d'appeler.`;
+  if (e.informe === "non_envoye_meme_entreprise")
+    return `Entreprise de ${e.prenom} : rien ne lui a été transmis, c'est à nous d'appeler.`;
   if (e.informe === "sans_coordonnees_deja_suivie" && e.prenomAutre) {
     return `Déjà suivie par ${e.prenomAutre} : prévenez-le avant d'appeler.`;
   }
@@ -237,6 +245,7 @@ function enCarte(e: EntreeAppel, maintenant: Date): CarteTravail | null {
         : null,
     essais: e.essais,
     telephone: section === "a_appeler" ? e.telephone : null,
+    telephoneIllisible: section === "a_appeler" && !e.telephone && e.telephoneIllisible === true,
     test: e.test,
     demandes: 1,
   };
@@ -426,6 +435,7 @@ export async function lireFileAppels(maintenant: Date, db: Db = prisma): Promise
   const entrees: EntreeAppel[] = demandes.map((d) => {
     const s = parSub.get(d.submissionId);
     const details = (s?.details ?? {}) as Record<string, unknown>;
+    const tel = lireTelephone(s?.contactPhone, "file-appels");
     const ligne: LigneRappel = {
       informe: d.informe,
       creeAt: d.creeAt,
@@ -453,7 +463,8 @@ export async function lireFileAppels(maintenant: Date, db: Db = prisma): Promise
       ville: texteCourt(details["ville"]) ?? texteCourt(details["city"]),
       siren: d.siren ?? null,
       recueAt: s?.submittedAt ?? d.creeAt,
-      telephone: s?.contactPhone ? clair(s.contactPhone) : null,
+      telephone: tel.telephone,
+      telephoneIllisible: tel.illisible,
       test: s ? estSoumissionDeTest(s) : false,
       prenom: parMembre.get(d.memberId)?.firstName ?? "la personne",
       prenomAutre: prenomsAutres.get(d.id) ?? null,

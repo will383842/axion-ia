@@ -25,6 +25,14 @@ import { prisma } from "@/lib/prisma";
 /** Valeurs de `controle` sur la ligne d'appel. */
 export const CONTROLE_EN_EXAMEN = "doute";
 export const CONTROLE_NON_RETENU = "non_retenue";
+/** Valeur d'une ligne contrôlée et maintenue : n'a de sens après examen que si `controleAt` est posé. */
+export const CONTROLE_MAINTENU = "coherent";
+
+/**
+ * Trace (table des événements, aucune migration) posée quand un examen sans décision a atteint sa borne : le virement
+ * redevient « à faire ». Une trace par présentation (`details.presentationId`). Jamais d'écriture sur la commission.
+ */
+export const ACTION_EXAMEN_VIREMENT_LIBERE = "demande.examen_virement_libere";
 
 /** Message à l'équipe quand un virement attend l'examen d'un appel. */
 export const MESSAGE_VERSEMENT_EN_ATTENTE =
@@ -37,7 +45,26 @@ export interface EtatExamen {
   readonly nonRetenues: ReadonlySet<string>;
 }
 
-const VIDE: EtatExamen = { enExamen: new Set(), nonRetenues: new Set() };
+/**
+ * L'état plus la lecture pour l'AFFICHAGE (jamais pour l'argent) : les présentations dont l'examen est clos et
+ * maintenu, et la demande qui porte chaque présentation (lien de l'équipe).
+ */
+export interface EtatExamenDetail extends EtatExamen {
+  /** Examen clos, appel maintenu (rempli seulement quand la lecture étendue est demandée). */
+  readonly maintenues: ReadonlySet<string>;
+  /** Présentation → demande qui la porte (lien de l'équipe, jamais montré à l'apporteur). */
+  readonly demandeDe: ReadonlyMap<string, string>;
+  /** Présentation → jour d'ouverture de l'examen (`controleAt` de la ligne en examen) ; sert à la date de réponse. */
+  readonly ouvertLe: ReadonlyMap<string, Date>;
+}
+
+const VIDE: EtatExamenDetail = {
+  enExamen: new Set(),
+  nonRetenues: new Set(),
+  maintenues: new Set(),
+  demandeDe: new Map(),
+  ouvertLe: new Map(),
+};
 
 /** Le sous-ensemble du client Prisma lu ici (le client lui-même ou celui d'une transaction). */
 export type DbExamen = Pick<
@@ -46,7 +73,10 @@ export type DbExamen = Pick<
   | "teamMemberDemandeAppel"
   | "presentationEntreprise"
   | "apporteurAffectationForcee"
->;
+> & {
+  /** Facultatif : la trace de libération n'est lue que par les appelants qui portent la table des événements. */
+  teamMemberEvent?: Pick<typeof prisma.teamMemberEvent, "findMany">;
+};
 
 /** Table ou colonne absente (migration pas encore passée). */
 function estAbsence(err: unknown): boolean {
@@ -54,7 +84,11 @@ function estAbsence(err: unknown): boolean {
   return code === "P2021" || code === "P2022";
 }
 
-async function lire(db: DbExamen, ids: readonly string[] | undefined): Promise<EtatExamen> {
+async function lire(
+  db: DbExamen,
+  ids: readonly string[] | undefined,
+  etendu = false,
+): Promise<EtatExamenDetail> {
   if (ids && ids.length === 0) return VIDE;
   const demandes = await db.teamMemberDemande.findMany({
     where: {
@@ -68,9 +102,17 @@ async function lire(db: DbExamen, ids: readonly string[] | undefined): Promise<E
   const lignes = await db.teamMemberDemandeAppel.findMany({
     where: {
       id: { in: demandes.map((d) => d.appelContactId!) },
-      controle: { in: [CONTROLE_EN_EXAMEN, CONTROLE_NON_RETENU] },
+      // Lecture étendue (affichage seul) : en plus, les examens clos et maintenus. Sans elle, la requête d'avant.
+      ...(etendu
+        ? {
+            OR: [
+              { controle: { in: [CONTROLE_EN_EXAMEN, CONTROLE_NON_RETENU] } },
+              { controle: CONTROLE_MAINTENU, controleAt: { not: null } },
+            ],
+          }
+        : { controle: { in: [CONTROLE_EN_EXAMEN, CONTROLE_NON_RETENU] } }),
     },
-    select: { id: true, demandeId: true, declareAt: true, controle: true },
+    select: { id: true, demandeId: true, declareAt: true, controle: true, controleAt: true },
   });
   if (lignes.length === 0) return VIDE;
   const presentationIds = [...new Set(demandes.map((d) => d.presentationId!))];
@@ -89,6 +131,9 @@ async function lire(db: DbExamen, ids: readonly string[] | undefined): Promise<E
   const ligne = new Map(lignes.map((l) => [l.id, l]));
   const enExamen = new Set<string>();
   const nonRetenues = new Set<string>();
+  const maintenues = new Set<string>();
+  const demandeDe = new Map<string, string>();
+  const ouvertLe = new Map<string, Date>();
   for (const d of demandes) {
     const l = ligne.get(d.appelContactId!);
     const pid = d.presentationId!;
@@ -97,11 +142,44 @@ async function lire(db: DbExamen, ids: readonly string[] | undefined): Promise<E
     if (forcee.has(pid)) continue;
     if (recueAt.get(pid) !== l.declareAt.getTime()) continue;
     if (l.controle === CONTROLE_NON_RETENU) nonRetenues.add(pid);
+    else if (l.controle === CONTROLE_MAINTENU) maintenues.add(pid);
     else enExamen.add(pid);
+    if (l.controle !== CONTROLE_MAINTENU) demandeDe.set(pid, d.id);
+    if (l.controle === CONTROLE_EN_EXAMEN && l.controleAt) ouvertLe.set(pid, l.controleAt);
   }
   // Un appel non retenu l'emporte sur un examen ouvert ailleurs : jamais dans les deux ensembles.
-  return { enExamen: new Set([...enExamen].filter((pid) => !nonRetenues.has(pid))), nonRetenues };
+  const sansNonRetenues = [...enExamen].filter((pid) => !nonRetenues.has(pid));
+  // Un examen sans décision à sa borne (15e jour ou échéance du virement) ne retient plus le virement : la trace posée par
+  // le passage des bornes le dit. Lecture seule ; rien n'est lu quand aucun examen n'est ouvert.
+  const liberees = new Set<string>();
+  if (sansNonRetenues.length > 0 && db.teamMemberEvent) {
+    const traces = await db.teamMemberEvent.findMany({
+      where: { action: ACTION_EXAMEN_VIREMENT_LIBERE },
+      select: { details: true },
+    });
+    for (const t of traces) {
+      const pid = (t.details as { presentationId?: unknown } | null)?.presentationId;
+      if (typeof pid === "string") liberees.add(pid);
+    }
+  }
+  const ouverts = new Set(sansNonRetenues.filter((pid) => !liberees.has(pid)));
+  return {
+    enExamen: ouverts,
+    nonRetenues,
+    // Un examen ouvert ou un appel non retenu l'emporte sur un examen clos ailleurs.
+    maintenues: new Set(
+      [...maintenues].filter((pid) => !ouverts.has(pid) && !nonRetenues.has(pid)),
+    ),
+    demandeDe,
+    ouvertLe,
+  };
 }
+
+/** L'état d'avant, sans les champs d'affichage : les appelants d'argent reçoivent exactement ce qu'ils recevaient. */
+const reduit = (d: EtatExamenDetail): EtatExamen => ({
+  enExamen: d.enExamen,
+  nonRetenues: d.nonRetenues,
+});
 
 /**
  * Les présentations en examen et non retenues (toutes, ou parmi `ids`). Hors transaction : une table
@@ -112,7 +190,23 @@ export async function etatExamenPresentations(
   ids?: readonly string[],
 ): Promise<EtatExamen> {
   try {
-    return await lire(db, ids);
+    return reduit(await lire(db, ids));
+  } catch (err) {
+    if (estAbsence(err)) return reduit(VIDE);
+    throw err;
+  }
+}
+
+/**
+ * LA MÊME règle de lien, lue pour l'AFFICHAGE : en plus, les examens clos et maintenus et la demande de chaque
+ * présentation. Aucune règle d'argent n'en dépend. Mêmes pannes qu'au-dessus (absence = vide, le reste relancé).
+ */
+export async function detailExamenPresentations(
+  db: DbExamen,
+  ids?: readonly string[],
+): Promise<EtatExamenDetail> {
+  try {
+    return await lire(db, ids, true);
   } catch (err) {
     if (estAbsence(err)) return VIDE;
     throw err;
@@ -127,7 +221,7 @@ export async function etatExamenDansTransaction(
   tx: DbExamen,
   ids?: readonly string[],
 ): Promise<EtatExamen> {
-  return lire(tx, ids);
+  return reduit(await lire(tx, ids));
 }
 
 /**
