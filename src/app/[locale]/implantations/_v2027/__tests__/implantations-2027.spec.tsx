@@ -48,6 +48,7 @@ const IMPL = resolve(DOSSIER, "..");
 const lire = (f: string) => readFileSync(resolve(DOSSIER, f), "utf8");
 const texteDe = (html: string) =>
   html
+    .replace(/<style[\s\S]*?<\/style>/g, " ")
     .replace(/<script[\s\S]*?<\/script>/g, " ")
     .replace(/<[^>]+>/g, " ")
     .replace(/&#x27;|&#39;/g, "’")

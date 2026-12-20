@@ -273,17 +273,17 @@ test.describe.serial("@apporteur parcours 27 — demandes depuis la page d'un co
     await page.goto(`/fr/equipe/${enPause.slug}/contact`, { waitUntil: "networkidle" });
     await expect(page).toHaveURL(RENVOI);
     await expect(page.locator("#ecrire-message")).toHaveCount(0);
-    await page.locator('input[type="radio"][value="audit"]').check();
-    await page.locator("#unified-prenom").fill("Essai");
-    await page.locator("#unified-nom-famille").fill(dH.nom);
-    await page.locator("#unified-email").fill(dH.email);
-    await page.locator("#unified-telephone").fill(dH.telephone);
-    await page.locator("#unified-ville").fill("Lyon");
-    await page.locator("#unified-companyName").fill(dH.entreprise);
-    await page.locator("#unified-message").fill(dH.message);
-    await page.locator("#unified-consent").check();
+    // Formulaire court de /contact (v2027) : nom, e-mail, message ; téléphone et entreprise dans le bloc replié.
+    await page.locator("#f-nom").fill(`Essai ${dH.nom}`);
+    await page.locator("#f-mail").fill(dH.email);
+    await page.locator("#f-msg").fill(dH.message);
+    await page.locator("details.cr-opt summary").click();
+    await page.locator("#f-tel").fill(dH.telephone);
+    await page.locator("#f-ent").fill(dH.entreprise);
     await page.getByRole("button", { name: "Envoyer ma demande" }).click();
-    await expect(page.getByText("Demande reçue.")).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByText("Merci, votre demande est bien arrivée.")).toBeVisible({
+      timeout: 60_000,
+    });
     await page.waitForTimeout(3000); // laisser une écriture éventuelle arriver avant de relire l'état
 
     // Rien n'est transmis à l'apporteur : aucune ligne en base, aucune coordonnée dans son espace.

@@ -4,9 +4,10 @@ import {
   activerApercu,
   axeSansErreur,
   eteindreApercu,
+  verifierLiensDuMain,
+  feuilleAppliquee,
   pageAllumee,
   robotsAttendu,
-  verifierLiensDuMain,
 } from "./outils";
 
 // CI : chaque page vérifie axe et tous les liens de <main> ; 30 s ne suffisent pas sur un runner chargé (audit du 17/12).
@@ -55,6 +56,8 @@ for (const p of PAGES) {
           expect(html).not.toContain(`data-page="${p.cle}"`);
           expect(html).not.toContain(`/refonte/pages/${p.feuille}`);
           expect(html).not.toMatch(/<link[^>]*rel="stylesheet"[^>]*socle-2027\.css/);
+          expect(html).not.toMatch(/<style[^>]*data-href="[^"]*socle-2027\.css/);
+          expect(html).not.toMatch(/<style[^>]*data-href="[^"]*socle-2027\.css/);
         }
       },
     );
@@ -134,19 +137,7 @@ for (const p of PAGES) {
         expect(deformees).toEqual([]);
 
         // La feuille de la page est réellement chargée.
-        const feuille = await page.evaluate(
-          (f) =>
-            [...document.styleSheets].some((s) => {
-              if (!(s.href ?? "").includes(f)) return false;
-              try {
-                return s.cssRules.length > 0;
-              } catch {
-                // Feuille d'une autre origine : illisible, mais bien présente.
-                return true;
-              }
-            }),
-          p.feuille,
-        );
+        const feuille = await feuilleAppliquee(page, p.feuille);
         expect(feuille).toBe(true);
 
         // Cibles tactiles : les liens et boutons visibles de <main> font 44 px de haut au moins au téléphone.

@@ -26,6 +26,7 @@ const RACINE = resolve(__dirname, "../../../../../..");
 const DOSSIER = resolve(__dirname, "..");
 const texte = (html: string) =>
   html
+    .replace(/<style[\s\S]*?<\/style>/g, " ")
     .replace(/<script[\s\S]*?<\/script>/g, " ")
     .replace(/<\/(?:li|p|h\d|dt|dd|summary|div)>/g, ".")
     .replace(/<[^>]+>/g, " ")

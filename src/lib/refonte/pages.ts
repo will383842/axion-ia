@@ -49,7 +49,7 @@ export const REFONTE = {
     "glossaire-fiche": "ancienne",
     ressources: "ancienne",
     barometre: "ancienne",
-    contact: "ancienne",
+    contact: "nouvelle",
     confirmation: "ancienne",
     recherche: "ancienne",
     "ils-parlent-de-nous": "ancienne",

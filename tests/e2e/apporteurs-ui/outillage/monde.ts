@@ -8,6 +8,8 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { hashPassword } from "@/lib/auth-password";
+import { chiffrerSecret2FA } from "@/lib/auth-2fa-secret";
+import { ADMIN_DEV_TOTP_SECRET } from "../../../../prisma/seeds/identifiants-admin-dev";
 import { createHash } from "node:crypto";
 import { uploadToR2 } from "@/lib/r2-storage";
 import { chiffrerContenuPiece } from "@/features/apporteurs-reseau/pieces-chiffrement";
@@ -319,23 +321,24 @@ async function main(): Promise<void> {
       sortie = await commande_();
       break;
     case "admin-role": {
-      // Compte d'administration FICTIF du rôle demandé (mot de passe connu, sans 2FA) : sert aux specs
+      // Compte d'administration FICTIF du rôle demandé (mot de passe connu, 2FA active, secret fictif) : sert aux specs
       // qui vérifient ce que chaque rôle voit et peut faire. Base locale seulement (gardes ci-dessus).
       const role = String(a["role"]) as
         "super_admin" | "admin" | "responsable_qualite" | "secretaire" | "editor" | "reader";
       const email = `role-${role}-e2e@exemple.invalid`;
       const motDePasse = "RoleE2e!2026-fictif";
       const passwordHash = await hashPassword(motDePasse);
-      await prisma.adminUser.upsert({
+      const compte = await prisma.adminUser.upsert({
         where: { email },
-        update: { passwordHash, role, status: "active", twoFactorEnabled: false },
-        create: {
-          name: `Test ${role}`,
-          email,
-          passwordHash,
-          role,
-          status: "active",
-          twoFactorEnabled: false,
+        update: { passwordHash, role, status: "active" },
+        create: { name: `Test ${role}`, email, passwordHash, role, status: "active" },
+      });
+      await prisma.adminUser.update({
+        where: { id: compte.id },
+        data: {
+          twoFactorEnabled: true,
+          twoFactorVerified: true,
+          twoFactorSecret: chiffrerSecret2FA(compte.id, ADMIN_DEV_TOTP_SECRET),
         },
       });
       sortie = { email, motDePasse, role };
