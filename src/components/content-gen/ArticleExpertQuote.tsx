@@ -1,8 +1,6 @@
 import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
 import type { Locale } from "@/i18n/routing";
-import { JsonLd } from "@/components/marketing/JsonLd";
-import { SITE_URL } from "@/lib/seo";
 import { detecterInterdits } from "@/lib/contenu/interdits-publication";
 import { SIGNATURE_AVIS } from "@/server/content-gen/brand/expert-bank";
 
@@ -32,8 +30,9 @@ interface ArticleExpertQuoteProps {
  * Le contrôle est volontairement strict : financement public non autorisé,
  * pas de dérogation « actualité ».
  *
- * Données structurées : un nœud `Organization` (jamais `Person`), qui pointe sur
- * l'organisation du site (`/#organization`).
+ * Données structurées : aucune. F148 (D7) : le bloc émettait un second nœud `Organization`
+ * (même `@id` que celui du layout, avec seulement un nom) ; l'`Organization` du site, émise
+ * une seule fois par le layout, reste l'unique nœud de la page.
  *
  * HTML sémantique `<figure><blockquote><figcaption>`. Server component, 0 JS,
  * CLS = 0. `data-aeo` = extraction par bloc autonome.
@@ -46,13 +45,6 @@ export function ArticleExpertQuote({ quote, locale }: ArticleExpertQuoteProps) {
     return null;
   }
   const isFr = locale === "fr";
-
-  const organisationJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    "@id": `${SITE_URL}/#organization`,
-    name: SIGNATURE_AVIS.name,
-  };
 
   return (
     <Section spacing="compact">
@@ -69,7 +61,6 @@ export function ArticleExpertQuote({ quote, locale }: ArticleExpertQuoteProps) {
             — <span className="text-fg font-semibold">{SIGNATURE_AVIS.title}</span>
           </figcaption>
         </figure>
-        <JsonLd data={organisationJsonLd} />
       </Container>
     </Section>
   );
