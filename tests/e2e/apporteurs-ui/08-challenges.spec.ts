@@ -7,6 +7,7 @@ import { ADMIN_PREFIX, loginAsAdmin } from "../fixtures/admin-auth";
 import { aujourdhuiParis, refuserCookies } from "./outillage/aides";
 import { apporteurMonde, capturer, monde, type ApporteurMonde } from "./outillage/campagne";
 
+const PREFIXE_E2E = "[e2e-08-challenges]";
 test.describe.configure({ timeout: 300_000 });
 sauterSansBacASable();
 test.use({ viewport: { width: 1280, height: 900 } });
@@ -43,14 +44,17 @@ async function remplir(
 }
 
 let ap: ApporteurMonde;
-const TITRE_A = `Challenge du mois fictif ${Date.now()}`;
-const TITRE_B = `Challenge concurrent fictif ${Date.now()}`;
+const TITRE_A = `${PREFIXE_E2E} Challenge du mois fictif ${Date.now()}`;
+const TITRE_B = `${PREFIXE_E2E} Challenge concurrent fictif ${Date.now()}`;
 let urlA = "";
 
 test.describe.serial("@apporteur parcours 8 — challenges", () => {
   test.beforeAll(() => {
     ap = apporteurMonde("chal");
-    monde("purger-challenges");
+    monde("purger-challenges", { prefixe: PREFIXE_E2E });
+  });
+  test.afterAll(() => {
+    monde("purger-challenges", { prefixe: PREFIXE_E2E });
   });
 
   test("8.1 console : un brouillon se crée ; l'espace n'en montre rien", async ({ page }) => {

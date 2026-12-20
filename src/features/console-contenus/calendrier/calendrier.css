@@ -1,0 +1,43 @@
+/* Calendrier du mois (lot L3). Complète `contenus.css` sans le modifier.
+   L'état est écrit dans le texte (✓ / ◷) : on coupe donc les symboles ajoutés par la feuille commune. */
+.cc-app .cc-cal .cc-art::before {
+  content: none;
+}
+.cc-app .cc-cal a.cc-art {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.cc-app .cc-cal a.cc-art:hover {
+  text-decoration: underline;
+}
+.cc-app .cc-cal .cc-rang {
+  display: contents;
+}
+.cc-app .cc-cal .cc-entete {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--cc-fg2);
+  text-align: center;
+  padding: 4px 0;
+}
+.cc-app .cc-cal .cc-nav {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.cc-app .cc-cal .cc-btn {
+  min-height: 44px;
+}
+.cc-app .cc-cal .cc-mois {
+  overflow-x: auto;
+  min-width: 0;
+}
+@media (max-width: 900px) {
+  .cc-app .cc-cal .cc-mois {
+    grid-template-columns: repeat(7, minmax(120px, 1fr));
+  }
+}

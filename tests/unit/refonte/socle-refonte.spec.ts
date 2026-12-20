@@ -84,15 +84,19 @@ describe("route d'aperçu de la refonte", () => {
 });
 
 describe("interrupteur", () => {
-  it("REFONTE : seuls header, footer, accueil, tarifs et journee-ia sont allumés (groupe 1)", () => {
+  it("REFONTE : header, footer, accueil, tarifs, journee-ia, formations, formation-fiche, coaching, mise en place, sites web et contact sont allumés (allumage page par page)", () => {
     const allumes = [
       "accueil",
       "tarifs",
       "journee-ia",
+      "formations",
+      "formation-fiche",
+      "coaching",
       "mise-en-place",
       "mise-en-place-fonction",
       "sites-web",
       "sites-web-gabarit",
+      "contact",
     ];
     expect(REFONTE.header).toBe("nouvelle");
     expect(REFONTE.footer).toBe("nouvelle");

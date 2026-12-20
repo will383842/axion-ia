@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({
   role: "super_admin" as string | null,
   ecrire: vi.fn(),
+  /** Clés dont la ligne `SiteSetting` dit « allumé » (lecture réelle de `refusPrerequisAllumage`). */
+  allumees: [] as string[],
   autoriser: vi.fn(async () => ["cible-1"]),
   revaliderDistant: vi.fn(async (_c: readonly string[]) => true),
   provisoires: [] as Array<{
@@ -38,7 +40,12 @@ vi.mock("../../interrupteurs", async (orig) => {
     ecrireInterrupteurEquipe: h.ecrire,
     autoriserForcage: h.autoriser,
     lireInterrupteursEquipe: async (cles: readonly string[]) =>
-      Object.fromEntries(cles.map((c) => [c, m.ETEINT])),
+      Object.fromEntries(
+        cles.map((c) => [
+          c,
+          h.allumees.includes(c) ? { ...m.ETEINT, actif: true, depuis: new Date() } : m.ETEINT,
+        ]),
+      ),
   };
 });
 
@@ -55,6 +62,7 @@ const run = (...a: string[]) => lancer(a, (l) => sortie.push(l));
 beforeEach(() => {
   h.role = "super_admin";
   h.ecrire.mockReset();
+  h.allumees = [];
   h.autoriser.mockClear();
   h.revaliderDistant.mockClear();
   h.provisoires = [];
@@ -157,6 +165,7 @@ describe("commande interrupteur", () => {
     expect(h.ecrire).toHaveBeenCalledWith("equipe.examen_pages", true, "admin-1");
   });
   it("--reglage : le sous-réglage vision est accepté, une clé de la liste ne l'est pas", async () => {
+    h.allumees = ["equipe.examen_pages"];
     expect(
       await run(
         "equipe.examen_pages.vision",
@@ -174,6 +183,42 @@ describe("commande interrupteur", () => {
     expect(
       await run("equipe.examen_pages.vision", "allumer", "--par", "a@exemple.test", "--appliquer"),
     ).toBe(1);
+  });
+  it("prérequis : un enfant dont le parent est éteint est refusé, rien n'est écrit", async () => {
+    expect(
+      await run(
+        "equipe.examen_pages.vision",
+        "allumer",
+        "--reglage",
+        "--par",
+        "a@exemple.test",
+        "--appliquer",
+      ),
+    ).toBe(1);
+    expect(
+      await run("equipe.provisoire_sur_carte", "allumer", "--par", "a@exemple.test", "--appliquer"),
+    ).toBe(1);
+    expect(sortie.join("\n")).toMatch(/equipe\.page_provisoire est éteint/);
+    expect(h.ecrire).not.toHaveBeenCalled();
+  });
+  it("prérequis : parent allumé ⇒ l'enfant s'allume ; éteindre un enfant n'est jamais refusé", async () => {
+    h.allumees = ["equipe.page_provisoire"];
+    expect(
+      await run("equipe.provisoire_sur_carte", "allumer", "--par", "a@exemple.test", "--appliquer"),
+    ).toBe(0);
+    expect(h.ecrire).toHaveBeenCalledWith("equipe.provisoire_sur_carte", true, "admin-1");
+    h.allumees = [];
+    h.ecrire.mockClear();
+    expect(
+      await run(
+        "equipe.provisoire_sur_carte",
+        "eteindre",
+        "--par",
+        "a@exemple.test",
+        "--appliquer",
+      ),
+    ).toBe(0);
+    expect(h.ecrire).toHaveBeenCalledWith("equipe.provisoire_sur_carte", false, "admin-1");
   });
   it("--autoriser-forcage sans --appliquer : rien n'est écrit", async () => {
     expect(await run("--autoriser-forcage", "cible@exemple.test", "--par", "a@exemple.test")).toBe(

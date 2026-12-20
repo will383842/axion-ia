@@ -38,6 +38,7 @@ async function rendu(): Promise<string> {
 }
 const texteDe = (html: string) =>
   html
+    .replace(/<style[\s\S]*?<\/style>/g, " ")
     .replace(/<script[\s\S]*?<\/script>/g, " ")
     .replace(/<[^>]+>/g, " ")
     .replace(/&#x27;|&#39;/g, "’")
@@ -142,7 +143,8 @@ describe("rendu du corps", () => {
   });
 
   it("le Bras droit IA est dans la première moitié de la page (2e bande, sous le héros)", async () => {
-    const html = await rendu();
+    // La feuille de la page est écrite dans le HTML (`<style>`, en tête) : la position se mesure sur le balisage.
+    const html = (await rendu()).replace(/<style[\s\S]*?<\/style>/g, "");
     const bras = html.indexOf('id="bras-droit"');
     expect(bras).toBeGreaterThan(html.indexOf('id="journee-ia"'));
     expect(bras).toBeLessThan(html.indexOf('id="gains"'));
