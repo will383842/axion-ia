@@ -60,6 +60,7 @@ const FICHE_J = {
   jobId: "j1",
   ...BASE,
   statutRelecture: "pending",
+  aRelire: true,
   empreinte: "e".repeat(64),
 };
 const FICHE_S = {

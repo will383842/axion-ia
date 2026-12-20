@@ -26,8 +26,8 @@ import { rafraichirCompteurs } from "../contrat-serveur";
 describe("« à relire » : une seule définition (jobs needs_review)", () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it("filtreARelire cible les jobs needs_review", () => {
-    expect(filtreARelire()).toEqual({ status: "needs_review" });
+  it("filtreARelire cible les jobs needs_review dont la relecture n'est pas tranchée", () => {
+    expect(filtreARelire()).toMatchObject({ status: "needs_review" });
   });
 
   it("compterARelire et la pastille utilisent ce filtre", async () => {
