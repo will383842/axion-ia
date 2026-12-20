@@ -73,6 +73,7 @@ async function collab(): Promise<unknown> {
       signeParApporteurAt: new Date(maintenant.getTime() - 20 * JOUR),
       signeParSocieteAt: new Date(maintenant.getTime() - 19 * JOUR),
       signatureApporteur: { version: "2.8", nom: `Test ${court}` },
+      contratSigneSha256: "0".repeat(64),
     },
     select: { id: true, versionLien: true },
   });
