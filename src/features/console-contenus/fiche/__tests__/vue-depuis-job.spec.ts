@@ -23,18 +23,21 @@ describe("vueDepuisJob : chaîne de l'aperçu", () => {
     expect(html).toContain("Texte");
   });
 
-  it("assainit aussi le titre, la FAQ et le point clé (texte jamais rendu tel quel en HTML)", () => {
-    const { view } = vueDepuisJob(
+  it("garde titre, point clé et réponse directe en texte brut (React les échappe au rendu)", () => {
+    const { view, titre, tldr } = vueDepuisJob(
       {
-        title: "Titre",
+        title: "A < B & C",
         bodyHtml: "<p>ok</p>",
         faq: [{ question: "Q ?", answer: "R" }],
         keyTakeaway: "Point",
+        directAnswer: "Réponse",
       },
       JOB,
     );
     expect(view.faqItems).toEqual([{ question: "Q ?", answer: "R" }]);
+    expect(titre).toBe("A < B & C");
     expect(view.keyTakeaway).toBe("Point");
+    expect(tldr).toBe("Réponse");
   });
 
   it("résout les jetons de prix", () => {
