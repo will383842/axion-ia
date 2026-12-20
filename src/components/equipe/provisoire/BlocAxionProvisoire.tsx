@@ -7,7 +7,7 @@
  */
 import { Link } from "@/i18n/navigation";
 import { PRESTATIONS_NAV } from "@/components/nav/prestations-nav";
-import { CHEMIN_JOURNEE_IA, DELAI_RAPPORT_JOURS_OUVRES } from "@/content/journee-ia-commun";
+import { CHEMIN_JOURNEE_IA } from "@/content/journee-ia-commun";
 
 const IDS_AFFICHES = ["audit", "formations", "implementation", "unAUn"] as const;
 
@@ -64,8 +64,8 @@ export function BlocAxionProvisoire() {
         ))}
       </ul>
       <p className="text-fg-soft mt-6 text-base leading-relaxed">
-        Tout commence par la Journée IA : une journée dans votre entreprise, un rapport chiffré sous{" "}
-        {DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés.{" "}
+        Tout commence par la Journée IA : une journée dans votre entreprise, puis un rapport
+        chiffré.{" "}
         <Link
           href={CHEMIN_JOURNEE_IA as never}
           className="text-terracotta-deep inline-flex min-h-11 items-center underline underline-offset-2"

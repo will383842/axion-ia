@@ -32,6 +32,7 @@ describe("ProfilProvisoire : bloc Axion-IA.com", () => {
     const t = container.textContent ?? "";
     expect(t).not.toMatch(/Zoé|Lyon/);
     expect(t).not.toMatch(/Grenoble|Aucun gain garanti|€/);
+    expect(t).not.toMatch(/jours? ouvrés/);
     expect(container.querySelector("img, svg")).toBeNull();
   });
 
