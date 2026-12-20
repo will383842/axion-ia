@@ -7,6 +7,7 @@
 //     ces demandes-là s'affichent ;
 //   · le lien d'EXEMPLE de l'aperçu de la console → l'écran d'exemple, jamais un 404.
 
+import { messagesAppelAllumes } from "@/server/equipe/demandes/messages-gestes-appel";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -84,6 +85,7 @@ export default async function DemandesPage({
     demandes = demandes === null ? null : duRegime;
   }
 
+  const messageDisponible = await messagesAppelAllumes();
   const avecOffres = demandes?.some((d) => d.garde) ?? false;
   // La case de rappel suit l'interrupteur : éteint, aucun rappel ne part.
   const rappelCoche = avecOffres && gardeEstAllumee ? await rappelGardeActif(dossier.id) : false;
@@ -99,6 +101,7 @@ export default async function DemandesPage({
         avecCaseRappel={gardeEstAllumee}
         refus={refus}
         resultat={resultat}
+        messageDisponible={messageDisponible}
       />
     ); // V10 : interrupteur éteint = ce fichier tel quel
 
@@ -124,6 +127,7 @@ export default async function DemandesPage({
             jeton={jeton}
             base={base}
             resultat={resultat}
+            messageDisponible={messageDisponible}
           />
         )}
         {avecOffres && gardeEstAllumee ? (

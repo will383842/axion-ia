@@ -21,7 +21,8 @@
  *    processus qui meurt au milieu consomme un essai, il n'en envoie pas deux. La mise en file, elle, vient après.
  *  - Avant toute mise en file, la règle de retenue partagée avec le worker d'e-mails (`motifRetenueAppel`) est appliquée
  *    à la ligne : on ne remet pas en file un e-mail que le worker clorait « annulé ».
- *  - Interrupteur `equipe.garde_demandes` éteint : aucun rattrapage (comme le worker, qui retiendrait l'envoi).
+ *  - Interrupteur `equipe.garde_demandes` éteint : aucun rattrapage (comme le worker, qui retiendrait l'envoi). Même
+ *    chose si `equipe.appel_reception` est éteint : les envois du régime appel suivent tous cet interrupteur.
  *  - Coût borné par ce qui reste à faire : les candidats sont lus par pages de `LOT` (le plus récent d'abord, jusqu'à
  *    `PAGES_MAX` pages par gabarit, fenêtre de 2 jours) ; pour chaque page, le journal et la corbeille sont lus EN UN
  *    SEUL LOT pour tous les identifiants, et seules les demandes dont l'e-mail est absent ouvrent une transaction. Un
@@ -482,6 +483,8 @@ export async function passerRattrapageEmailsAppel(
     interrompu: false,
   };
   if (!(await interrupteurEquipeActif(CLES_EQUIPE.gardeDemandes))) return res;
+  // Même interrupteur que les envois eux-mêmes (`equipe.appel_reception`) : éteint, aucun courrier n'est remis en file.
+  if (!(await interrupteurEquipeActif(CLES_EQUIPE.appelReception))) return res;
 
   const horloge = options.horloge ?? Date.now;
   const debut = horloge();
