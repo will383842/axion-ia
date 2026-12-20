@@ -67,7 +67,11 @@ describe("🔴 la feuille de style n'est émise que si v2027 est rendu", () => {
       expect(code, f).not.toMatch(/import\s+["'][^"']+\.css["']/);
     }
     const feuille = lire("src/components/nav/v2027/FeuilleNav2027.tsx");
-    expect(feuille).toContain('precedence="default"');
+    // Écrite dans le HTML (`<style href precedence>`, repli `<link precedence>`) par FeuilleEnLigne.
+    expect(lire("src/components/pages-2027/socle/feuille-en-ligne.tsx")).toContain(
+      'precedence="default"',
+    );
+    expect(feuille).toContain("FeuilleEnLigne");
     expect(feuille).toContain("/refonte/nav-2027.css");
     expect(existsSync("public/refonte/nav-2027.css")).toBe(true);
     expect(existsSync("src/components/nav/v2027/nav-2027.css")).toBe(false);

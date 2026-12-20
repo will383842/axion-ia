@@ -4,7 +4,7 @@
  *
  * Module pur : aucune entrée-sortie, aucun JavaScript client.
  */
-import { altImagePourLocale } from "@/lib/image-alt-fr";
+import { altImageArticle } from "@/lib/image-alt-fr";
 import { estUrlPhotoUnsplash, photoAffichable } from "@/lib/images/photo-unsplash";
 
 export const URL_LICENCE_UNSPLASH = "https://unsplash.com/license";
@@ -45,7 +45,7 @@ export function champsImageJsonLd(entree: {
   const nom = (entree.photographerName ?? "").trim();
   return {
     imageUrl,
-    imageAlt: altImagePourLocale(entree.alt, entree.titre, entree.locale),
+    imageAlt: altImageArticle(entree.alt, entree.titre, entree.locale),
     ...(unsplash && nom
       ? { imageCreditText: `Photo : ${nom} / Unsplash`, imageLicenseUrl: URL_LICENCE_UNSPLASH }
       : {}),

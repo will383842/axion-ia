@@ -4,9 +4,10 @@ import {
   activerApercu,
   axeSansErreur,
   eteindreApercu,
+  verifierLiensDuMain,
+  feuilleAppliquee,
   pageAllumee,
   robotsAttendu,
-  verifierLiensDuMain,
 } from "./outils";
 
 /**
@@ -94,6 +95,7 @@ test.describe("Parcours de rendez-vous v2027, aperçu éteint", () => {
         expect(html).not.toContain("/refonte/pages/appel.css");
         // Une balise `preload` peut apparaître après hydratation (préchargement des liens vers les pages allumées) : seule une feuille APPLIQUÉE compte.
         expect(html).not.toMatch(/<link[^>]*rel="stylesheet"[^>]*socle-2027\.css/);
+        expect(html).not.toMatch(/<style[^>]*data-href="[^"]*socle-2027\.css/);
       }
     },
   );
@@ -166,11 +168,7 @@ test.describe("Parcours de rendez-vous v2027, aperçu allumé", () => {
         await expect(page.locator("a.porte")).toHaveCount(2);
         await controles(page);
 
-        const feuille = await page.evaluate(() =>
-          [...document.styleSheets].some(
-            (s) => (s.href ?? "").includes("/appel.css") && s.cssRules.length > 0,
-          ),
-        );
+        const feuille = await feuilleAppliquee(page, "/appel.css");
         expect(feuille).toBe(true);
 
         if (l === 390 || l === 1440) {
