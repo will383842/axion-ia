@@ -79,3 +79,15 @@ export function lienFiche(adminPrefix: string, cle: string): string {
 export function lienConsoleAxion(adminPrefix: string): string {
   return `/fr/${adminPrefix}`;
 }
+
+/**
+ * Lit la clé telle qu'elle arrive dans l'adresse. Un « % » mal formé lève une URIError à
+ * `decodeURIComponent` : ici, c'est une clé invalide (`null`), jamais une exception.
+ */
+export function lireCleFicheUrl(brute: string): CleFiche | null {
+  try {
+    return lireCleFiche(decodeURIComponent(brute));
+  } catch {
+    return null;
+  }
+}
