@@ -71,6 +71,11 @@ import { getIntentPromptAddendum } from "../shared/intent-prompt-adapter";
 import { applySystemPromptOverride } from "@/server/content-gen/template-resolver";
 import { extractMentionedCitiesFromText } from "@/lib/geo/extract-mentioned-cities";
 import { keywordPresentInText } from "@/server/content-gen/shared/keyword-match";
+import {
+  consigneFormeCorps,
+  consigneFormePlan,
+  estModeleTitre,
+} from "@/server/content-gen/plan-365/type-du-titre";
 
 // ARCHITECTURE 2-APPELS (2026-06-25) — voir audit content-gen profond.
 // Le mono-appel JSON faisait écrire le modèle court (~400 mots, finish_reason
@@ -226,6 +231,9 @@ export const blogFromTitleGenerator: Generator = {
         applySystemPromptOverride(SYSTEM_PROMPT_PLAN, input.templateOverride, "blog_from_title"),
         "plan",
       ) + getIntentPromptAddendum(input.targetSearchIntent);
+    const modeleTitre = estModeleTitre(input.modeleTitre) ? input.modeleTitre : null;
+    const formePlan = modeleTitre ? consigneFormePlan(modeleTitre) : "";
+    const formeCorps = modeleTitre ? consigneFormeCorps(modeleTitre) : "";
     const planUserPrompt = `Prépare le PLAN d'un article de blog Axion-IA.
 ${
   reecritureAvecConsigne
@@ -245,7 +253,7 @@ ${consigneContenuUtile("plan")}
 ${consigneJourneeIA(mandatoryTitle)}${blocGuideConviction(input)
       .map((b) => `\n\n${b}`)
       .join("")}
-${sectionConsignePlan(input)}${sectionChiffresVerifies()}${equipeEditorialeActive() ? CONSIGNE_PLAN_EQUIPE : ""}## Output attendu (JSON)
+${sectionConsignePlan(input)}${sectionChiffresVerifies()}${equipeEditorialeActive() ? CONSIGNE_PLAN_EQUIPE : ""}${formePlan}## Output attendu (JSON)
 { title, metaTitle, metaDescription, slug, directAnswer, faq:[{q,a}×8], tags, keyTakeaway, expertTake, outline:[{h2,brief}×8] }`;
 
     let plan: PlanParsed | null = null;
@@ -393,7 +401,7 @@ ${kbContext}
 ${externalLinksCtx.markdownSection}${feedbackSection}
 ${glossaryContext ? `\n${glossaryContext}` : ""}${consigneRedactionEquipe({ plan: { sections: plan.outline ?? [] }, dossier: input.dossierPreuves })}
 ${consigneContenuUtile("corps")}
-## Output attendu (JSON)
+${formeCorps}## Output attendu (JSON)
 { bodyHtml }  (UNIQUEMENT les <h2> de CES sections, rien d'autre)`,
       });
 
