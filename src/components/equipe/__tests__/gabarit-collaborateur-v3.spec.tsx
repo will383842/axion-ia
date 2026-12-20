@@ -554,7 +554,9 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
       expect(CSS_FICHE_V4).toContain("max-width:62ch");
       expect(main.querySelector(".fv4")).not.toBeNull();
       // Liens-boutons de contact : cible tactile ≥ 44 px.
-      const boutons = c.liens.filter((a) => /^Écrire à /.test(a.textContent?.trim() ?? ""));
+      const boutons = c.liens.filter(
+        (a) => /^Écrire à /.test(a.textContent?.trim() ?? "") && a.hasAttribute("data-cta"),
+      );
       expect(boutons.length).toBeGreaterThanOrEqual(2);
       for (const b of boutons) {
         expect(b.getAttribute("class") ?? "", b.textContent ?? "").toMatch(

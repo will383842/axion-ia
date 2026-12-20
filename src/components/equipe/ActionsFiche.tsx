@@ -41,8 +41,8 @@ export function ActionsFiche({
   const classes = classeBouton ? `${anneau} ${classeBouton}` : anneau;
   const { actions, bouton, boutonSecondaire } = contenu.appelFinal;
   const suivi = (suffixe: string) => `equipe-${fiche.slug}-${emplacement}-${suffixe}`;
-  if (!fiche.estDirigeantPrincipal) {
-    // Collaborateur du réseau : l'entreprise n'écrit qu'à lui. Un seul bouton, vers le formulaire de sa page
+  if (contenu.v2 && !fiche.estDirigeantPrincipal) {
+    // Collaborateur du réseau (fiche v2) : l'entreprise n'écrit qu'à lui. Un seul bouton, vers le formulaire de sa page
     // (qui alimente aussi Axion-IA.com en coulisses) ; ni réservation de visio, ni lien vers `/contact` ou `/appel`.
     const cible = contact ?? {
       href: `/equipe/${fiche.slug}/contact`,
