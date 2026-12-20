@@ -124,6 +124,17 @@ describe("page Publiés", () => {
     expect(screen.queryByText("Articles en ligne")).toBeNull();
   });
 
+  it("la panne de contentGenJob.findMany remonte : indisponible", async () => {
+    brancher([ART("a1", { generatedByJobId: "job1" })]);
+    mocks.jobs.mockRejectedValue(new Error("panne jobs"));
+    const erreur = vi.spyOn(console, "error").mockImplementation(() => {});
+    const d = await lirePublies("tout", 1, new Date());
+    expect(d.indisponible).toBe(true);
+    expect(d.lignes).toEqual([]);
+    expect(erreur).toHaveBeenCalled();
+    erreur.mockRestore();
+  });
+
   it("filtre : message quand la fenêtre de 1 000 est pleine", async () => {
     brancher(Array.from({ length: 1000 }, (_, i) => ART(`x${i}`, { isNews: true })));
     await rendre({ filtre: "actualite" });
