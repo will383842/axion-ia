@@ -14,6 +14,7 @@ import {
   REGIME_OFFRE_LECTURE,
 } from "@/lib/equipe/masque-coordonnees";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
+import { avenantAppelFini } from "@/server/equipe/demandes/avenant-appel-fini";
 import { libelleLimite } from "@/server/equipe/demandes/garde-libelles";
 import { soumissionsDeTest } from "@/server/equipe/demandes/garde-test";
 import { JOB_ID_DEMANDE_VIA_PAGE } from "@/server/equipe/demandes/reprise";
@@ -219,6 +220,18 @@ async function lireJournalAppel(lignes: LigneAppelLue[]): Promise<Map<string, Jo
   }
 }
 
+/**
+ * Fin de l'avenant d'appel ou du contrat, pour masquer « Je prends » (le serveur refuse de toute façon la prise, sous
+ * verrou). Une lecture en échec laisse la carte comme elle est : la décision reste celle du serveur.
+ */
+async function avenantAppelFiniLecture(apporteurId: string, maintenant: Date): Promise<boolean> {
+  try {
+    return await avenantAppelFini(apporteurId, maintenant, prisma);
+  } catch {
+    return false;
+  }
+}
+
 export async function fenetreRappelAllumee(): Promise<boolean> {
   try {
     return await interrupteurEquipeActif(CLES_EQUIPE.fenetreRappel);
@@ -337,6 +350,8 @@ export async function lireDemandesPourEspace(
   const journalAppel = await lireJournalAppel(appels);
   const pausesAppel = await lirePausesAppel(appels);
   const reservationsAppel = await lireReservationsAppel(appels, apporteurId, maintenant);
+  const offreEteinte =
+    appels.length > 0 && (await avenantAppelFiniLecture(apporteurId, maintenant));
 
   const avec = lignes.filter((l) => l.informe === "avec_coordonnees");
   const submissions = avec.length
@@ -465,6 +480,7 @@ export async function lireDemandesPourEspace(
         reserveeJusqua: reservationsAppel.get(l.id) ?? null,
         rappelSouhaite: avecCoordonnees && l.rappelSouhaite === true,
         pause: pausesAppel === "toutes" ? true : l.memberId !== null && pausesAppel.has(l.memberId),
+        offreEteinte,
       },
       maintenant,
     );

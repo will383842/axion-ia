@@ -30,6 +30,8 @@ export function AffecterDeForce({
   personneNom,
   personneEmail,
   titre = "Attribuer à un collaborateur",
+  enTete,
+  dejaAttribuee = false,
 }: {
   collaborateurs: CollaborateurChoix[];
   /** Pré-choisi, modifiable. */
@@ -41,6 +43,14 @@ export function AffecterDeForce({
   personneNom?: string;
   personneEmail?: string;
   titre?: string;
+  /** Titre de section : le composant porte alors sa propre `<section>` (voir `dejaAttribuee`). */
+  enTete?: string;
+  /**
+   * Une attribution existe déjà (la fiche s'est rafraîchie après l'envoi) : le formulaire n'est plus proposé, mais le
+   * composant reste monté pour que le résultat de l'envoi reste lu à l'écran et garde le focus. Chargée telle quelle,
+   * sans envoi dans cette page, la section ne montre rien.
+   */
+  dejaAttribuee?: boolean;
 }) {
   const [etat, envoyer, enCours] = useActionState(
     (prec: EtatAffectation, fd: FormData) => affecterDeForceAction(prec, fd),
@@ -62,11 +72,27 @@ export function AffecterDeForce({
   // Le résultat est annoncé et reçoit le focus : l'envoi ne laisse pas la personne devant un écran muet.
   useEffect(() => {
     if (etat.etat !== "initial") resultat.current?.focus();
-  }, [etat]);
+    // `dejaAttribuee` : la fiche rafraîchie remplace le formulaire par le seul résultat, qui reprend le focus.
+  }, [etat, dejaAttribuee]);
   const longueurMotif = Math.min(motif.trim().length, MOTIF_MIN);
   const demandeConfirmation =
     etat.etat === "erreur" && "code" in etat && etat.code === "confirmation_meme_entreprise";
-  return (
+  if (dejaAttribuee) {
+    if (etat.etat !== "ok") return null;
+    return (
+      <section className="mb-6">
+        {enTete ? <h2 className="mb-2 text-lg font-semibold">{enTete}</h2> : null}
+        <div
+          ref={resultat}
+          tabIndex={-1}
+          className="rounded-[var(--radius-admin-md)] focus:ring-2 focus:ring-[color:var(--color-admin-ring)] focus:outline-none"
+        >
+          <p role="status">{etat.message}</p>
+        </div>
+      </section>
+    );
+  }
+  const formulaire = (
     <details className="mt-[var(--space-admin-2)] text-[length:var(--text-admin-sm)]">
       <summary className="admin-button-secondary cursor-pointer">{titre}</summary>
       <form
@@ -178,7 +204,12 @@ export function AffecterDeForce({
           Assurez-vous que le client a été appelé, ou qu&apos;il le sera.
         </p>
         <div>
-          <button type="submit" disabled={enCours} className="admin-button-cta min-h-11">
+          <button
+            type="submit"
+            disabled={enCours}
+            className="admin-button-cta"
+            style={{ minHeight: "44px" }}
+          >
             {enCours ? "Un instant…" : "Attribuer l'entreprise"}
           </button>
         </div>
@@ -196,5 +227,13 @@ export function AffecterDeForce({
         </div>
       </form>
     </details>
+  );
+  return enTete ? (
+    <section className="mb-6">
+      <h2 className="mb-2 text-lg font-semibold">{enTete}</h2>
+      {formulaire}
+    </section>
+  ) : (
+    formulaire
   );
 }

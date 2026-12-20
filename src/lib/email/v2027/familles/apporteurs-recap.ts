@@ -110,6 +110,7 @@ const RUBRIQUES: Readonly<Record<string, readonly string[]>> = {
     "apporteur-presentation-recue-rendez-vous",
     "apporteur-presentation-refusee",
     "apporteur-presentation-non-retenue",
+    "apporteur-examen-appel-non-retenu",
     "apporteur-proposition-ecartee",
     "apporteur-declaration-accuse",
     "apporteur-reservation-j10",

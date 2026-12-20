@@ -1007,6 +1007,11 @@ const TEMPLATES: TemplateMap = {
     subject: apporteurPresentationNonRetenueSubject,
     component: ApporteurPresentationNonRetenueEmail,
   },
+  // Examen d'appel clos « non retenu » : MÊME composant, nom propre, émis SANS `gabaritRepli`.
+  "apporteur-examen-appel-non-retenu": {
+    subject: apporteurPresentationNonRetenueSubject,
+    component: ApporteurPresentationNonRetenueEmail,
+  },
   "apporteur-presentation-recue-rendez-vous": {
     subject: apporteurPresentationRecueRendezVousSubject,
     component: ApporteurPresentationRecueRendezVousEmail,
