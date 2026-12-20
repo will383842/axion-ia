@@ -3,6 +3,7 @@ import { mentionneJourneeIA } from "../../quality/relecture-journee-ia";
 import { evaluerB07 } from "../criteres/apport";
 import { compterMots } from "../html";
 import {
+  bornerMetaDescription,
   bornerReponseDirecte,
   completerSortiePourPorte,
   detecterApports,
@@ -137,5 +138,28 @@ describe("bornerReponseDirecte", () => {
     expect(bornerReponseDirecte(phrase(50))).toBe(phrase(50));
     const abrege = `Mot ${"mot ".repeat(44)}M. Dupont ${"mot ".repeat(20)}fin.`;
     expect(bornerReponseDirecte(abrege)).toBe(abrege);
+  });
+});
+
+describe("bornerMetaDescription", () => {
+  const debut =
+    "Vous tapez vos devis le soir après les visites ? Découvrez comment l'IA prépare un premier jet à partir de vos notes vocales";
+
+  it("coupe à la virgule de liaison quand la suite dépasse 160 caractères", () => {
+    const longue = `${debut}, et pourquoi l'usage passe avant l'outil.`;
+    expect(longue.length).toBeGreaterThan(160);
+    expect(bornerMetaDescription(longue)).toBe(`${debut}.`);
+  });
+
+  it("préfère la dernière fin de phrase qui tient", () => {
+    expect(bornerMetaDescription(`${debut}. Un guide concret pour les artisans du bâtiment.`)).toBe(
+      `${debut}.`,
+    );
+  });
+
+  it("laisse le texte conforme, et le texte sans coupe propre, inchangés", () => {
+    expect(bornerMetaDescription(`${debut}.`)).toBe(`${debut}.`);
+    const sansCoupe = "mot ".repeat(50).trim();
+    expect(bornerMetaDescription(sansCoupe)).toBe(sansCoupe);
   });
 });

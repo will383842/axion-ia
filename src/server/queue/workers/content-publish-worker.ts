@@ -48,8 +48,12 @@ import {
 } from "@/server/content-gen/porte-qualite-contexte-reel-io";
 import {
   completerSortiePourPorte,
+  estArticleDeBlog,
+  bornerMetaDescription,
+  garantirLiensInternes,
   motClePourPorte,
 } from "@/server/content-gen/porte-qualite/preparer-sortie";
+import { getCatalogue } from "@/server/content-gen/links/internal-link-catalog";
 import { appliquerSeoAvantPublication } from "@/server/content-gen/quality/seo-avant-publication-io";
 import { appliquerFaitsAvantPublication } from "@/server/content-gen/quality/faits-avant-publication-io";
 import {
@@ -795,6 +799,14 @@ async function executePublishPipeline(
     let intentionReservee: string | null = null;
     if (process.env.CONTENT_PORTE_QUALITE === "true") {
       const entreeJob = cgJob.inputPayload as Record<string, unknown> | null;
+      // Textes écrits avant la garantie des liens internes à la génération : complétés ici, dans
+      // `output`, pour que le texte jugé par la porte soit exactement le texte publié.
+      if (estArticleDeBlog(cgJob.contentType) && typeof output.bodyHtml === "string") {
+        output.bodyHtml = garantirLiensInternes(output.bodyHtml, getCatalogue());
+      }
+      if (estArticleDeBlog(cgJob.contentType) && typeof output.metaDescription === "string") {
+        output.metaDescription = bornerMetaDescription(output.metaDescription);
+      }
       sortiePorte = completerSortiePourPorte(output, entreeJob);
       const motClePorte = motClePourPorte(output, entreeJob);
       if (motClePorte) {
