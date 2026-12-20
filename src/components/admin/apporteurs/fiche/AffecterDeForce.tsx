@@ -126,6 +126,9 @@ export function AffecterDeForce({
             ))}
           </select>
         </label>
+        {demandeId && collaborateurId && collab === collaborateurId ? (
+          <p>Ses coordonnées redeviendront visibles pour ce collaborateur.</p>
+        ) : null}
         <label className="flex flex-col gap-1">
           SIRET
           <input

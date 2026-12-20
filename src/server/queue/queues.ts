@@ -1172,13 +1172,13 @@ async function signalerCorbeilleIndisponible(template: EmailJobName, to: string)
       niveau: "critique",
       titre: "Un email à relire n'a pas pu être mis en attente — il n'est PAS parti",
       message:
-        `« ${template} » vers ${to} devait passer par la corbeille de validation, et la base n'a pas ` +
+        `« ${template} » vers ${redactEmail(to)} devait passer par la corbeille de validation, et la base n'a pas ` +
         `pu l'y écrire. Il n'a été ni envoyé, ni gardé : le renvoyer depuis son écran d'origine une ` +
         `fois Postgres rétabli. Tant que cette alerte est ouverte, aucun devis, convention ou facture ` +
         `n'est parti sans relecture — c'est voulu.`,
       // `cible_id` est un UUID : pas de clé texte ici (elle est dans le message et metadata).
       cibleType: "EmailOutbox",
-      metadata: { template, destinataire: to },
+      metadata: { template, destinataire: redactEmail(to) },
     });
   } catch (e) {
     console.error(
@@ -1482,7 +1482,7 @@ export async function enqueueEmail(
         return { enqueued: false, garePourValidation: true, outboxId };
       }
       console.error(
-        `[bullmq] corbeille de validation INDISPONIBLE pour ${template} → ${to} : ` +
+        `[bullmq] corbeille de validation INDISPONIBLE pour ${template} → ${redactEmail(to)} : ` +
           `l'email n'est PAS parti (il devait être relu). Vérifier Postgres, puis ré-émettre depuis l'écran d'origine.`,
       );
       await signalerCorbeilleIndisponible(template, to);
