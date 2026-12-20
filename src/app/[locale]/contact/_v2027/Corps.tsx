@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { LIGNE_REPLI } from "@/lib/equipe/repli-fiche-regles";
 import { ContactFormDepuis } from "@/components/forms/ContactFormDepuis";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
@@ -30,8 +31,10 @@ export function CorpsContact2027() {
             <Titre niveau={1} texte={c.H1} id="hero-heading" />
             <p className="cr-appui">{c.APPUI}</p>
           </div>
-          <div className="cr-carte" id="formulaire">
+          <div className="cr-carte group scroll-mt-24" id="formulaire">
             <h2 className="cr-sr">{c.TITRE_FORMULAIRE}</h2>
+            {/* Visible seulement à l'arrivée par `#formulaire` (renvoi d'une fiche) : CSS `:target`, aucun JavaScript. */}
+            <p className="text-fg-muted mb-3 hidden text-sm group-target:block">{LIGNE_REPLI}</p>
             <ContactFormDepuis />
           </div>
           <div className="cr-suite">

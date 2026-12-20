@@ -49,6 +49,12 @@ vi.mock("next/navigation", () => ({
     throw new Error("NEXT_NOT_FOUND");
   },
   permanentRedirect: m.redirect,
+  redirect: m.redirect,
+}));
+vi.mock("@/lib/equipe/repli-fiche", () => ({
+  allerAuRepli: async () => m.redirect("/fr/contact?depuis=relais-equipe#formulaire"),
+  apporteurDeLaFiche: vi.fn(async () => null),
+  ficheApporteurSollicitable: vi.fn(async () => true),
 }));
 vi.mock("@/lib/seo", async (orig) => ({
   ...(await orig<typeof import("@/lib/seo")>()),
@@ -149,8 +155,10 @@ describe("page d'un hub par type", () => {
     );
   });
 
-  it("interrupteur éteint ou hub absent (lecteur `null`) : résolution d'avant → 404", async () => {
-    await expect(Page({ params: params("mise-en-relation") })).rejects.toThrow("NEXT_NOT_FOUND");
+  it("interrupteur éteint ou hub absent (lecteur `null`) : résolution d'avant → renvoi vers le contact", async () => {
+    await expect(Page({ params: params("mise-en-relation") })).rejects.toThrow(
+      "NEXT_REDIRECT /fr/contact?depuis=relais-equipe#formulaire",
+    );
     expect(m.fiche).toHaveBeenCalledWith("mise-en-relation");
   });
 });

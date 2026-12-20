@@ -11,6 +11,9 @@ vi.mock("next/navigation", () => ({
   notFound: () => {
     throw new Error("NEXT_NOT_FOUND");
   },
+  redirect: (cible: string) => {
+    throw new Error(`NEXT_REDIRECT ${cible}`);
+  },
 }));
 vi.mock("@/server/equipe/textes/lecture", () => ({ lireTextesEnVigueur: vi.fn(async () => ({})) }));
 vi.mock("@/lib/seo", () => ({ buildProductMetadata: vi.fn(async () => ({ description: "d" })) }));
@@ -56,14 +59,18 @@ describe("aperçu signé /fr/equipe/<slug>?apercu=", () => {
     ["falsifié", () => `${creerJetonApercu("m1")!.slice(0, -2)}00`],
     ["d'une autre fiche", () => creerJetonApercu("autre")!],
     ["expiré", () => creerJetonApercu("m1", Date.now() - DUREE_JETON_APERCU_MS - 5000)!],
-  ])("jeton %s : 404 et métadonnées noindex", async (_n, fabriquer) => {
+  ])("jeton %s : renvoi 307 vers la fiche et métadonnées noindex", async (_n, fabriquer) => {
     const t = fabriquer();
-    await expect(Page({ params, searchParams: q(t) })).rejects.toThrow("NEXT_NOT_FOUND");
+    await expect(Page({ params, searchParams: q(t) })).rejects.toThrow(
+      "NEXT_REDIRECT /fr/equipe/julie",
+    );
     expect((await generateMetadata({ params, searchParams: q(t) })).robots).toEqual(NOINDEX);
   });
-  it("sans secret : 404 même avec un jeton", async () => {
+  it("sans secret : renvoi vers la fiche même avec un jeton", async () => {
     const t = creerJetonApercu("m1")!;
     vi.stubEnv("AUTH_SECRET", "");
-    await expect(Page({ params, searchParams: q(t) })).rejects.toThrow("NEXT_NOT_FOUND");
+    await expect(Page({ params, searchParams: q(t) })).rejects.toThrow(
+      "NEXT_REDIRECT /fr/equipe/julie",
+    );
   });
 });

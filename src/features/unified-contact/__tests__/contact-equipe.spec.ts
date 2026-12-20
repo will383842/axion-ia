@@ -172,7 +172,7 @@ describe("contact depuis la page d'un collaborateur", () => {
     expect(r).toEqual({ ok: true, submissionId: "sub-1" });
     expect(h.submissionCreate).toHaveBeenCalledTimes(1);
     const d = h.submissionCreate.mock.calls[0]![0].data.details;
-    expect(d.source).toBe("/contact");
+    expect(d.source).toBe("relais-equipe");
     expect(d).not.toHaveProperty("equipe");
     expect(JSON.stringify(d)).not.toMatch(/marie-lyon|a-1|m-1/);
     // Accusé neutre : le gabarit du type, jamais « contact-confirmed » de la page, aucune charge « equipe ».
@@ -274,14 +274,15 @@ describe("contact depuis la page d'un collaborateur", () => {
     expect(d2.equipe).not.toHaveProperty("siret");
   });
 
-  it("(5) interrupteur éteint : refus", async () => {
+  it("(5) interrupteur éteint : repli vers Axion-IA.com, la demande n'est pas perdue", async () => {
     h.interrupteur.mockResolvedValue(false);
-    const r = await submitContactEquipeAction("marie-lyon", ETAT, formulaire());
-    expect(r).toEqual({
-      ok: false,
-      error: "Ce formulaire n'est pas disponible. Écrivez-nous depuis la page Contact.",
-    });
+    verifierRepli(await submitContactEquipeAction("marie-lyon", ETAT, formulaire()));
     expect(h.interrupteur).toHaveBeenCalledWith("equipe.contact_page");
+  });
+
+  it("(5 bis) slug mal formé : échec sobre, aucune demande enregistrée", async () => {
+    const r = await submitContactEquipeAction("Pas Un Slug", ETAT, formulaire());
+    expect(r).toEqual({ ok: false, error: "L'envoi a échoué. Réessayez dans un instant." });
     expect(h.submissionCreate).not.toHaveBeenCalled();
   });
 

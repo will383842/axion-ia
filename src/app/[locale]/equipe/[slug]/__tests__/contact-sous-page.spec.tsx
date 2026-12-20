@@ -20,7 +20,18 @@ vi.mock("next/navigation", () => ({
   notFound: () => {
     throw new Error("NEXT_NOT_FOUND");
   },
+  redirect: (cible: string) => {
+    throw new Error(`NEXT_REDIRECT ${cible}`);
+  },
+  permanentRedirect: () => {
+    throw new Error("PERMANENT_INTERDIT");
+  },
   usePathname: () => "/fr/equipe/marie-lyon/contact",
+}));
+const { sollicitable } = vi.hoisted(() => ({ sollicitable: vi.fn() }));
+vi.mock("@/lib/equipe/repli-fiche", () => ({
+  apporteurDeLaFiche: vi.fn(async () => "app-1"),
+  ficheApporteurSollicitable: sollicitable,
 }));
 vi.mock("@/i18n/routing", () => ({ routing: { locales: ["fr", "en"], pathnames: {} } }));
 vi.mock("@/i18n/navigation", () => ({
@@ -78,23 +89,42 @@ const params = (slug = "marie-lyon", locale = "fr") => Promise.resolve({ locale,
 beforeEach(() => {
   vi.clearAllMocks();
   actif.mockResolvedValue(true);
+  sollicitable.mockResolvedValue(true);
   resoudre.mockResolvedValue({ type: "membre", membre: membre() });
 });
 
 describe("sous-page de contact [E1b]", () => {
-  it("(1) interrupteur éteint → notFound", async () => {
+  const REPLI = "NEXT_REDIRECT /fr/contact?depuis=relais-equipe#formulaire";
+
+  it("(1) interrupteur éteint, page active → 307 vers le formulaire rattaché à la page", async () => {
     actif.mockResolvedValue(false);
-    await expect(SousPage({ params: params() })).rejects.toThrow("NEXT_NOT_FOUND");
+    await expect(SousPage({ params: params() })).rejects.toThrow(
+      "NEXT_REDIRECT /fr/contact?depuis=equipe-marie-lyon#formulaire",
+    );
   });
 
-  it("(1) locale en, ou fiche absente, ou non collaborateur du réseau → notFound", async () => {
+  it("(1) locale en : seul cas en 404 ; fiche absente, retirée ou hors réseau → 307 vers Axion-IA.com", async () => {
     await expect(SousPage({ params: params("marie-lyon", "en") })).rejects.toThrow(
       "NEXT_NOT_FOUND",
     );
     resoudre.mockResolvedValue(null);
-    await expect(SousPage({ params: params() })).rejects.toThrow("NEXT_NOT_FOUND");
+    await expect(SousPage({ params: params() })).rejects.toThrow(REPLI);
+    resoudre.mockResolvedValue({ type: "retire" });
+    await expect(SousPage({ params: params() })).rejects.toThrow(REPLI);
     resoudre.mockResolvedValue({ type: "membre", membre: membre({ category: "developpeur" }) });
-    await expect(SousPage({ params: params() })).rejects.toThrow("NEXT_NOT_FOUND");
+    await expect(SousPage({ params: params() })).rejects.toThrow(REPLI);
+  });
+
+  it("(1) adresse changée → 307 vers la sous-page de la nouvelle adresse", async () => {
+    resoudre.mockResolvedValue({ type: "deplace", slug: "marie-paris" });
+    await expect(SousPage({ params: params() })).rejects.toThrow(
+      "NEXT_REDIRECT /fr/equipe/marie-paris/contact",
+    );
+  });
+
+  it("(1) apporteur dont le contrat a pris fin → 307 vers Axion-IA.com, jamais 308", async () => {
+    sollicitable.mockResolvedValue(false);
+    await expect(SousPage({ params: params() })).rejects.toThrow(REPLI);
   });
 
   it("(2) robots noindex, titre absolu mot pour mot", async () => {
