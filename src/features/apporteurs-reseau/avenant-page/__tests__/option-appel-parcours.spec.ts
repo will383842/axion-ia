@@ -63,6 +63,9 @@ vi.mock("@/lib/prisma", () => {
     apporteurReseau: {
       findUnique: vi.fn(async () => m.apporteur),
     },
+    // Relus avec `tx` à l'acceptation : ni retrait ni résiliation par défaut.
+    apporteurReseauRetrait: { findUnique: vi.fn(async () => null) },
+    apporteurResiliation: { findUnique: vi.fn(async () => null) },
     teamPageAvenant: {
       findFirst: vi.fn(async ({ where }: { where: Record<string, unknown> }) => {
         const l = m.lignes

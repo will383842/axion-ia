@@ -193,6 +193,18 @@ describe.skipIf(!jetable)("émetteurs appel_v4 sur Postgres réel", () => {
       }
     });
 
+    it("reprise sans offre, réception éteinte, attribution par l'équipe : aucun e-mail « attribuée »", async () => {
+      const a = await apporteur();
+      // Demande reprise sans offre ; l'attribution de la console écrit seulement l'état `attribuee` ou `forcee`.
+      for (const etat of ["attribuee", "forcee"]) {
+        mises.length = 0;
+        const d = await demande({ apporteurId: a, repriseAt: new Date(), appelEtat: etat });
+        await interrupteurAppel(false);
+        expect(await e.emettreAttribuee(d.id, a), etat).toBe("ignore");
+        expect(mises, etat).toHaveLength(0);
+      }
+    });
+
     it("tout éteint depuis toujours, aucune offre posée : rien ne part", async () => {
       await interrupteurGarde(false);
       await interrupteurAppel(false);

@@ -39,16 +39,29 @@ export async function receptionAppelEnService(
   return lire(CLES_EQUIPE.appelReception);
 }
 
+// États d'appel nés d'une vraie offre. `attribuee` et `forcee` (écrits par l'attribution de l'équipe) n'en sont pas :
+// l'attribution d'une demande reprise sans offre ne pose pas d'offre.
+const ETATS_NES_D_UNE_OFFRE: ReadonlySet<string> = new Set([
+  "option",
+  "essai",
+  "contact",
+  "echue",
+  "close_autre",
+]);
+
 /**
- * Une offre est RÉELLEMENT posée sur la demande : l'état d'appel ou la garde est écrit. Une demande seulement reprise
- * (`repriseAt`) sans offre, par exemple parce que la réception était hors service à la pose, n'en est pas une.
+ * Une offre est RÉELLEMENT posée sur la demande : la garde est écrite, ou l'état d'appel est un état né d'une offre.
+ * Une demande seulement reprise (`repriseAt`) sans offre, par exemple parce que la réception était hors service à la
+ * pose, n'en est pas une ; une simple attribution par l'équipe (`attribuee`, `forcee`) non plus.
  */
 export function offreDejaPosee(d: {
   appelEtat: string | null;
   gardeJusquAt: Date | null;
   repriseAt?: Date | null;
 }): boolean {
-  return d.appelEtat !== null || d.gardeJusquAt !== null;
+  return (
+    d.gardeJusquAt !== null || (d.appelEtat !== null && ETATS_NES_D_UNE_OFFRE.has(d.appelEtat))
+  );
 }
 
 type DbDemande = DbReglage & {
