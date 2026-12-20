@@ -48,8 +48,12 @@ import {
 } from "@/server/content-gen/porte-qualite-contexte-reel-io";
 import {
   completerSortiePourPorte,
+  estArticleDeBlog,
+  bornerMetaDescription,
+  garantirLiensInternes,
   motClePourPorte,
 } from "@/server/content-gen/porte-qualite/preparer-sortie";
+import { getCatalogue } from "@/server/content-gen/links/internal-link-catalog";
 import { appliquerSeoAvantPublication } from "@/server/content-gen/quality/seo-avant-publication-io";
 import { appliquerFaitsAvantPublication } from "@/server/content-gen/quality/faits-avant-publication-io";
 import {
@@ -103,6 +107,7 @@ import { trackExternalLinksUsage, detectHallucinations } from "@/data/external-l
 import { persistArticleCitations } from "@/server/content-gen/links/persist-citations";
 // Chantier perfection 2026-06-22 — gate de complétude qualité avant publication.
 import { validateDataQuality } from "@/server/content-gen/quality/data-quality-gate";
+import { compterSourcesCitees } from "@/server/content-gen/quality/compter-sources";
 // Audit 24/10/2026 (lot L2) — doctrine de surface rejouée à la publication +
 // garde fact-check à trois états (passer / non vérifié / quarantaine).
 import {
@@ -795,6 +800,14 @@ async function executePublishPipeline(
     let intentionReservee: string | null = null;
     if (process.env.CONTENT_PORTE_QUALITE === "true") {
       const entreeJob = cgJob.inputPayload as Record<string, unknown> | null;
+      // Textes écrits avant la garantie des liens internes à la génération : complétés ici, dans
+      // `output`, pour que le texte jugé par la porte soit exactement le texte publié.
+      if (estArticleDeBlog(cgJob.contentType) && typeof output.bodyHtml === "string") {
+        output.bodyHtml = garantirLiensInternes(output.bodyHtml, getCatalogue());
+      }
+      if (estArticleDeBlog(cgJob.contentType) && typeof output.metaDescription === "string") {
+        output.metaDescription = bornerMetaDescription(output.metaDescription);
+      }
       sortiePorte = completerSortiePourPorte(output, entreeJob);
       const motClePorte = motClePourPorte(output, entreeJob);
       if (motClePorte) {
@@ -1052,10 +1065,10 @@ async function executePublishPipeline(
   //   - CONTENT_QUALITY_GATE_ENABLED !== "true" → on LOG seulement (zéro
   //     changement de comportement au deploy : observabilité du taux de rejet) ;
   //   - === "true" → refus de publication (status `failed` + errorMessage) + stop.
-  // citationCount dérivé de detectHallucinations(bodyHtml).valid (fonction pure,
-  // recalculée plus bas pour le tracking — sans effet de bord ici).
+  // citationCount : liens du catalogue, plus les sites officiels quand une personne a approuvé
+  // (fonction pure, voir compter-sources.ts).
   {
-    const gateCitationCount = detectHallucinations(bodyHtml).valid.length;
+    const gateCitationCount = compterSourcesCitees(bodyHtml, !!review.reviewedBy);
     const gate = validateDataQuality({
       contentType: cgJob.contentType,
       keyTakeaway,
