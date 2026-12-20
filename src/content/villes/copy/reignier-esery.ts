@@ -57,7 +57,7 @@ export const REIGNIER_ESERY_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA pour une TPE à Reignier-Ésery ?",
-      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}, adapté aux TPE et PME de Reignier-Ésery. Diagnostic complet des opportunités IA dans votre activité (services, BTP, agriculture, commerce), ROI chiffré sous 5 jours ouvrés.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}, adapté aux TPE et PME de Reignier-Ésery. Diagnostic complet des opportunités IA dans votre activité (services, BTP, agriculture, commerce), ROI chiffré.",
     },
     {
       q: "Accompagnez-vous les artisans BTP à Reignier-Ésery ?",

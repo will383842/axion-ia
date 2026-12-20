@@ -602,9 +602,8 @@ export const BOOKING_CATALOG: ReadonlyArray<BookingCategory> = [
         priceEn: auditSub("audit-flash", "audit-flash-onsite").en,
         scheduleHintFr: "Journée · 9 h – 17 h · sur site",
         scheduleHintEn: "Day · 9 a.m. – 5 p.m. · on site",
-        previewFr:
-          "1 journée sur site · cartographie 1 zone d'usage · démos live · rapport sous 48 h",
-        previewEn: "1 day on site · map 1 use area · live demos · report within 48 h",
+        previewFr: "1 journée sur site · cartographie 1 zone d'usage · démos live · rapport écrit",
+        previewEn: "1 day on site · map 1 use area · live demos · written report",
       },
       {
         slug: "audit-cible",

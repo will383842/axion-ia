@@ -313,6 +313,8 @@ export function chargeUtilePlan365(s: SujetPlan365): {
       readonly motCle: string;
       readonly cta: string;
       readonly modele: string;
+      /** F145 : repère lu par `modeleDuPayload` ; absent = job d'avant, forme inchangée. */
+      readonly typeDuTitre: 1;
     };
   };
 } {
@@ -332,6 +334,7 @@ export function chargeUtilePlan365(s: SujetPlan365): {
         motCle: s.motCle,
         cta: s.cta,
         modele: s.modele,
+        typeDuTitre: 1,
       },
     },
   };

@@ -7,6 +7,7 @@ import { useFormStatus } from "react-dom";
 
 import {
   ETAT_GESTE_INITIAL,
+  TEXTES_GESTE_APPEL,
   type EtatGesteAppel,
 } from "@/features/apporteurs-reseau/avenant-page/retour-geste-appel";
 
@@ -26,12 +27,16 @@ export function ZoneGestesAppel({
     <Retour.Provider value={poser}>
       <div className={className} {...donnees}>
         {children}
+        {/* Deux zones fixes, toujours montées : le rôle ne change jamais avec le contenu. */}
+        <p role="status" className="font-semibold" data-retour-avenant-appel={etat.etat}>
+          {etat.etat === "ok" ? etat.message : null}
+        </p>
         <p
-          role={etat.etat === "refus" ? "alert" : "status"}
+          role="alert"
           className="font-semibold"
-          data-retour-avenant-appel={etat.etat}
+          data-retour-avenant-appel-refus={etat.etat === "refus"}
         >
-          {etat.etat === "initial" ? null : etat.message}
+          {etat.etat === "refus" ? etat.message : null}
         </p>
       </div>
     </Retour.Provider>
@@ -66,7 +71,12 @@ export function FormulaireGesteAppel({
     <form
       className={className}
       action={async (fd) => {
-        poser(await action(ETAT_GESTE_INITIAL, fd));
+        try {
+          poser(await action(ETAT_GESTE_INITIAL, fd));
+        } catch {
+          // Coupure réseau ou panne : le message prévu, sans page d'erreur.
+          poser({ etat: "refus", message: TEXTES_GESTE_APPEL.panne });
+        }
       }}
     >
       <ContenuEnvoi>{children}</ContenuEnvoi>

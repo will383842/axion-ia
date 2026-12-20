@@ -42,6 +42,7 @@ import {
   replierEnRelectureHumaine,
 } from "@/server/content-gen/chaine/branchement/repli-depot-io";
 import { PREFIXE_INTERROMPU_FIGE } from "@/server/content-gen/plan-365/reprise";
+import { modeleDuPayload } from "@/server/content-gen/plan-365/type-du-titre";
 import { CREATEUR_DEPOT } from "@/server/content-gen/depot/depot";
 import {
   consigneEstDemandeHumaine,
@@ -62,6 +63,10 @@ import {
   statutSortieSelonFiche,
 } from "@/server/content-gen/quality/demande-humaine-io";
 import { chaineDoitTraiter } from "@/server/content-gen/chaine/branchement/selection";
+import {
+  chercherDoublonActualite,
+  motifDoublonActualite,
+} from "@/server/content-gen/rss/sujet-actualite-io";
 import {
   chaineTraiteCeJob,
   produireParChaine,
@@ -943,6 +948,39 @@ async function processJobInterne(
           return;
         }
       }
+
+      // F143 — Actualité RSS : seconde garde de SUJET avant la rédaction payante. Une autre source
+      // peut avoir repris la même annonce entre la veille et ce traitement. On ne compare qu'aux jobs
+      // créés AVANT celui-ci (tous statuts) ; une réécriture qualité garde son sujet.
+      if (
+        contentType === "blog_from_rss" &&
+        typeof (dbJob.outputJsonRaw as Record<string, unknown> | null)?.["judgeIssues"] !== "string"
+      ) {
+        const jumeau = await chercherDoublonActualite(
+          inputPayload,
+          { id: contentGenJobId, creeLe: dbJob.createdAt },
+          { plafondVecteurs: 5 },
+        );
+        if (jumeau) {
+          const motif = motifDoublonActualite(jumeau);
+          await logStep(contentGenJobId, "dedup_check", motif, {
+            regle: jumeau.regle,
+            score: jumeau.score,
+            avecJobId: jumeau.avec.id,
+            degrade: jumeau.degrade,
+          });
+          leverSiDelaiDepasse(contentGenJobId);
+          await leverSiAnnule(contentGenJobId, jeton);
+          // Aucun coût à inscrire : rien n'a été dépensé, donc le quota d'actualités n'est pas consommé.
+          await ecrireSiProprietaire(contentGenJobId, jeton, {
+            status: "cancelled",
+            errorMessage: motif,
+            completedAt: new Date(),
+          });
+          await rendreFicheSansEchec(contentGenJobId);
+          return;
+        }
+      }
     }
 
     // 4. Resolve generator + generate
@@ -1631,11 +1669,13 @@ async function processJobInterne(
       }
       return avecVersions(await generateArticleInitial(feedbackRenvoi));
     };
+    const modeleTitre = modeleDuPayload(inputPayload);
     const generateArticleInitial = async (feedbackRenvoi?: string) => {
       return generator.generate({
         jobId: contentGenJobId,
         contentType,
         targetSearchIntent,
+        ...(modeleTitre ? { modeleTitre } : {}),
         ...(dossierPreuves ? { dossierPreuves } : {}),
         ...(templateOverride ? { templateOverride } : {}),
         ...(dbJob.anchorVilleSlug ? { anchorVilleSlug: dbJob.anchorVilleSlug } : {}),

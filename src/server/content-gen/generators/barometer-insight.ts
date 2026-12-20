@@ -47,6 +47,7 @@ import { consigneDePasse, sectionConsignePlan } from "./consigne-passe";
 import type { Generator, GeneratorBaseInput, GeneratorOutput } from "./types";
 import { injectBrandVoice } from "../brand/brand-voice";
 import { consigneAngle } from "../brand/positionnement";
+import { blocContenuUtileGuide, blocFichesGuide, blocGlossaireGuide } from "./branchement-guide";
 import { sectionChiffresVerifies } from "../kb/chiffres-verifies";
 import { pickInternalExpert, buildExpertQuote } from "../brand/expert-bank";
 import { injectInternalLinks } from "../links/internal-link-catalog";
@@ -218,6 +219,9 @@ export const barometerInsightGenerator: Generator = {
     let lastCitations: ReadonlyArray<{ url: string; title: string; publishedAt?: string }> = [];
     let lastPromptHash = ""; // P0-3 AI Act art. 50
 
+    // F147 — glossaire (guide allumé seulement ; éteint : chaîne vide, prompt inchangé).
+    const glossaireGuide = blocGlossaireGuide([safeTopic]);
+
     // ── APPEL 1 — PLAN (une seule fois) ──────────────────────────────────────
     const planSystem = SYSTEM_PROMPT_PLAN + getIntentPromptAddendum(input.targetSearchIntent);
     const planUserPrompt = `Prépare le PLAN d'un article d'analyse Axion-IA commentant l'Observatoire de l'IA 2026 — angle : "${safeTopic}".
@@ -227,7 +231,7 @@ ${externalLinksCtx.markdownSection}
 ## Angle d'entrée
 ${consigneAngle(input.jobId)}
 ## Avis d'expert
-"expertTake" = le point de vue d'Axion-IA (voix collective de l'entreprise, jamais celle d'une personne nommée, ni « je » d'un témoin) : perspective concise et utile sur le sujet, sans chiffre inventé.
+"expertTake" = le point de vue d'Axion-IA (voix collective de l'entreprise, jamais celle d'une personne nommée, ni « je » d'un témoin) : perspective concise et utile sur le sujet, sans chiffre inventé.${blocFichesGuide(input)}${blocContenuUtileGuide("plan")}${glossaireGuide}
 ${sectionConsignePlan(input)}${sectionChiffresVerifies()}## Output attendu (JSON)
 { title, metaTitle, metaDescription, slug, directAnswer, faq:[{q,a}×8], tags, keyTakeaway, expertTake, outline:[{h2,brief}×8] }`;
 
@@ -351,7 +355,7 @@ ${isFirst ? "Ce sont les PREMIÈRES sections de l'article." : "Suite de l'articl
 ${chunkText}
 
 ${verifiedData}
-${externalLinksCtx.markdownSection}${feedbackSection}
+${externalLinksCtx.markdownSection}${feedbackSection}${glossaireGuide}${blocContenuUtileGuide("corps")}
 ## Output attendu (JSON)
 { bodyHtml }  (UNIQUEMENT les <h2> de CES sections, rien d'autre — chiffres issus UNIQUEMENT du bloc « DONNÉES VÉRIFIÉES »)`,
       });

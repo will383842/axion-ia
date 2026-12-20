@@ -39,8 +39,18 @@ interface Payload {
   lienAvenant?: string;
   /** Acceptation enregistrée : date d'effet, déjà en toutes lettres. */
   dateEffet?: string;
+  /**
+   * Version que l'avenant met en place (avenant n° 2 : « 2.11 »). Absente (charges d'avant) : « 2.8 », texte
+   * inchangé. Seule une version lisible est rendue.
+   */
+  versionCible?: string;
   /** Gabarit `apporteur-avenant-appel-enregistre` seulement : le texte REMPLI de l'avenant accepté (copie). */
   texteAvenant?: string;
+}
+
+/** La version proposée : celle de la charge si elle est lisible, sinon « 2.8 » (comme avant). */
+function cibleDe(p: Partial<Payload>): string {
+  return versionSure(p.versionCible) || "2.8";
 }
 
 /** Taille maximale de la copie rendue (caractères) ; au-delà, le rendu échoue. */
@@ -77,10 +87,10 @@ export const COPY_AVENANT = {
     pourMemoire: "Ceci est un simple rappel de notre message précédent.",
   },
   commun: {
-    miseAJour: (version: string) =>
+    miseAJour: (version: string, cible = "2.8") =>
       version
-        ? `Une mise à jour de votre contrat d'apporteur vous est proposée : vous avez signé la version ${version}, et nous vous proposons la version 2.8.`
-        : "Une mise à jour de votre contrat d'apporteur vous est proposée : nous vous proposons la version 2.8.",
+        ? `Une mise à jour de votre contrat d'apporteur vous est proposée : vous avez signé la version ${version}, et nous vous proposons la version ${cible}.`
+        : `Une mise à jour de votre contrat d'apporteur vous est proposée : nous vous proposons la version ${cible}.`,
     lien: "Vous la trouverez sur votre lien personnel, avec le texte complet.",
     rien: "Il n'y a rien d'autre à faire.",
     garder:
@@ -101,12 +111,16 @@ export const COPY_AVENANT = {
     subject: "Votre acceptation est enregistrée",
     title: "Votre acceptation est enregistrée",
     preview: "La version 2.8 de votre contrat s'applique à partir de la date indiquée.",
+    previewVersion: (cible: string) =>
+      `La version ${cible} de votre contrat s'applique à partir de la date indiquée.`,
     merci: "Nous avons bien enregistré votre acceptation de la mise à jour de votre contrat.",
-    effet: (date: string) =>
+    effet: (date: string, cible = "2.8") =>
       date
-        ? `La version 2.8 s'applique à partir du ${date}.`
-        : "La version 2.8 s'applique à partir de la date d'effet indiquée dans l'avenant.",
+        ? `La version ${cible} s'applique à partir du ${date}.`
+        : `La version ${cible} s'applique à partir de la date d'effet indiquée dans l'avenant.`,
     documents: "Vous trouvez ci-joint l'avenant, le contrat 2.8 et la preuve de votre acceptation.",
+    documentsVersion: (cible: string) =>
+      `Vous trouvez ci-joint l'avenant, le contrat ${cible} et la preuve de votre acceptation.`,
     retrouver: "Vous les retrouvez aussi à tout moment dans « Mes documents », sur votre espace.",
   },
 } as const;
@@ -169,7 +183,7 @@ function Proposition({
     >
       <Text style={emailStyles.paragraphStyle}>
         {salutation({ prenom }, locale)}{" "}
-        {COPY_AVENANT.commun.miseAJour(versionSure(p.versionSignee))}
+        {COPY_AVENANT.commun.miseAJour(versionSure(p.versionSignee), cibleDe(p))}
       </Text>
       {relance ? (
         <Text style={emailStyles.paragraphStyle}>{COPY_AVENANT.relance.pourMemoire}</Text>
@@ -222,10 +236,11 @@ export function ApporteurAvenantEnregistreEmail({ locale, payload }: Props) {
   const p = payload as Partial<Payload>;
   const prenom = texte(p.prenom);
   const c = COPY_AVENANT.enregistre;
+  const cible = cibleDe(p);
   return (
     <EmailLayout
       famille="B"
-      preview={c.preview}
+      preview={cible === "2.8" ? c.preview : c.previewVersion(cible)}
       title={c.title}
       locale={locale === "fr" ? "fr" : "en"}
       sansReseauxSociaux
@@ -234,9 +249,9 @@ export function ApporteurAvenantEnregistreEmail({ locale, payload }: Props) {
       <Text style={emailStyles.paragraphStyle}>
         {salutation({ prenom }, locale)} {c.merci}
       </Text>
-      <Text style={emailStyles.paragraphStyle}>{c.effet(texte(p.dateEffet))}</Text>
+      <Text style={emailStyles.paragraphStyle}>{c.effet(texte(p.dateEffet), cible)}</Text>
       <Text style={emailStyles.paragraphStyle}>
-        {c.documents} {c.retrouver}
+        {cible === "2.8" ? c.documents : c.documentsVersion(cible)} {c.retrouver}
       </Text>
     </EmailLayout>
   );

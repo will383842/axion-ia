@@ -1849,6 +1849,7 @@ model AdminUser {
   emailsManuelsEcrits         EmailManuel[]         @relation("EmailManuelEcritPar")
   reservationsInterditesCreees  InterdictionReservation[] @relation("InterdictionReservationCreePar")
   reservationsInterditesLevees  InterdictionReservation[] @relation("InterdictionReservationLevePar")
+  codesSecours                  AdminCodeSecours[]
 
   @@index([role])
   @@index([status])
@@ -4719,6 +4720,19 @@ enum AdminInboxEntity {
   podcast_request
 
   @@map("admin_inbox_entity")
+}
+
+/// rgpd: technique — empreintes de codes de secours d'un compte d'administration ; aucune donnée d'un client ni d'un stagiaire ; supprimées avec le compte (cascade)
+model AdminCodeSecours {
+  id          String    @id @default(uuid()) @db.Uuid
+  adminUserId String    @map("admin_user_id") @db.Uuid
+  adminUser   AdminUser @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+  codeHash    String    @map("code_hash") @db.VarChar(255)
+  createdAt   DateTime  @default(now()) @map("created_at")
+  usedAt      DateTime? @map("used_at")
+
+  @@unique([adminUserId, codeHash])
+  @@map("admin_codes_secours")
 }
 
 model AdminInboxRead {

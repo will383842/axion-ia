@@ -57,7 +57,7 @@ const ligne = (p: Record<string, unknown>) => ({
   relance2At: null,
   relancesMotif: null,
   calendlyEventId: null,
-  issue: null,
+  issue: "en_cours",
   rappelSouhaite: true,
   regime: "garde_v3",
   rappelPersonneIssue: null,
@@ -106,6 +106,37 @@ describe("lecture des demandes : masque des coordonnées du régime", () => {
     expect(d!.telephone).toBe("0600000000");
     expect(d!.email).toBe("camille@exemple.invalid");
     expect(d!.message).toBe("Mon numéro : 0600000000");
+  });
+
+  it("demande terminée, sans reprise : la page ne reçoit aucune coordonnée, le nom reste", async () => {
+    for (const p of [{ issue: "gagnee" }, { calendlyEventId: "ev1" }, { relancesMotif: "visio" }]) {
+      h.lignes = [ligne({ regime: null, ...p })];
+      const [d] = await lireDemandesPourEspace("a1", NOW);
+      expect([d!.contactNom, d!.telephone, d!.email, d!.message, d!.ville]).toEqual([
+        null,
+        null,
+        null,
+        null,
+        null,
+      ]);
+      expect(d!.entreprise).toBe("Atelier Démo");
+      expect(JSON.stringify(d)).not.toMatch(/Camille|0600000000|camille@/);
+    }
+  });
+
+  it("demande reprise : aucune coordonnée, le nom de l'entreprise reste", async () => {
+    h.lignes = [ligne({ regime: null, repriseAt: NOW, repriseMotif: "garde_echue" })];
+    const [d] = await lireDemandesPourEspace("a1", NOW);
+    expect([d!.contactNom, d!.telephone, d!.email, d!.message]).toEqual([null, null, null, null]);
+    expect(d!.entreprise).toBe("Atelier Démo");
+  });
+
+  it("« Voir en tant que » : même lecture, donc même masque (demande terminée)", async () => {
+    // La vue d'un collaborateur passe par `lireDemandesPourEspace` avec l'identifiant de l'apporteur observé.
+    h.lignes = [ligne({ regime: null, issue: "gagnee" })];
+    const [d] = await lireDemandesPourEspace("apporteur-observe", NOW);
+    expect(d!.telephone).toBeNull();
+    expect(d!.email).toBeNull();
   });
 
   it("hors régime : parcours habituel, coordonnées lues comme avant", async () => {

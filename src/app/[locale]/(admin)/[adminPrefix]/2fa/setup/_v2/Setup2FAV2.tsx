@@ -6,10 +6,12 @@
 
 import { AdminPageShell, AdminPageHeader, AdminCard } from "@/components/admin/ui";
 import { Setup2FAForm } from "../Setup2FAForm";
+import { ChangerTelephoneForm, RegenererCodesForm } from "../ChangerAppareilForm";
 
 interface StartResult {
   ok: boolean;
   error?: string;
+  dejaActive?: boolean;
   secret?: string;
   otpauthUrl?: string;
   qrSvg?: string;
@@ -30,7 +32,23 @@ export function Setup2FAV2({ start }: Props): React.ReactElement {
         description="Trois étapes, environ une minute."
       />
 
-      {!start.ok ? (
+      {!start.ok && start.dejaActive ? (
+        <>
+          <AdminCard className="mb-[var(--space-admin-5)]">
+            <h2 className="admin-card-label">Changer de téléphone</h2>
+            <p className="admin-meta-small">
+              Vous serez déconnecté(e). Reconnectez-vous, puis activez la double authentification
+              sur le nouveau téléphone.
+            </p>
+            <ChangerTelephoneForm />
+          </AdminCard>
+          <AdminCard>
+            <h2 className="admin-card-label">Régénérer mes codes de secours</h2>
+            <p className="admin-meta-small">Les anciens codes ne serviront plus.</p>
+            <RegenererCodesForm />
+          </AdminCard>
+        </>
+      ) : !start.ok ? (
         <AdminCard className="border-l-4 border-l-[color:var(--color-admin-destructive)]">
           <p role="alert" className="admin-meta-block">
             {start.error}

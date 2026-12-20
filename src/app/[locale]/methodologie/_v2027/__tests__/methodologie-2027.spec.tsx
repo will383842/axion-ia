@@ -15,11 +15,7 @@ import {
   trouverInterdits,
 } from "../../../../../../tests/unit/refonte/outils/garde-valeurs";
 import { BRAS_DROIT_IA } from "@/content/bras-droit-ia";
-import {
-  DELAI_RAPPORT_JOURS_OUVRES,
-  REGLE_REMBOURSEMENT,
-  SEUIL_REMBOURSEMENT_EUR,
-} from "@/content/journee-ia-commun";
+import { REGLE_REMBOURSEMENT, SEUIL_REMBOURSEMENT_EUR } from "@/content/journee-ia-commun";
 
 import * as contenu from "../contenu-2027";
 import { jsonLdMethodologie2027 } from "../jsonld-2027";
@@ -89,8 +85,8 @@ describe("source du texte (sans commentaires)", () => {
 });
 
 describe("faits lus du code, jamais retapés", () => {
-  it("délai du rapport : celui de journee-ia-commun ; seuil : celui de la règle de remboursement", () => {
-    expect(contenu.TEMPS[1].detail).toContain(`${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés`);
+  it("rapport : aucun délai annoncé ; seuil : celui de la règle de remboursement", () => {
+    expect(contenu.TEMPS[1].detail).not.toMatch(/jours ouvrés/);
     expect(SEUIL_REMBOURSEMENT_EUR).toBe(10000);
     expect(contenu.REGLE.phrase).toMatch(
       /^Au moins 10[\s\u00a0\u202f]000 €\u00a0HT de gains identifiés par an\.$/,

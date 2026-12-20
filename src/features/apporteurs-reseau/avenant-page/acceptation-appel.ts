@@ -235,6 +235,7 @@ export async function deciderAvenantAppel(e: {
   // ligne en première requête, lectures avec `tx`, heure prise dans la fonction relancée. Un avenant de contrat
   // validé avant le verrou est donc vu (rien n'est écrit) ; validé après, l'acceptation le précède (Serializable) et le résultat reste cohérent.
   const contratChange = Symbol("contrat-change");
+  const nonEligibleTx = Symbol("non-eligible");
   try {
     await avecRelanceSerialisation(() =>
       prisma.$transaction(async (tx) => {
@@ -242,8 +243,35 @@ export async function deciderAvenantAppel(e: {
         await tx.$queryRaw`SELECT "id" FROM "team_page_avenants" WHERE "id" = ${ligne.id}::uuid FOR UPDATE`;
         const apporteurTx = await tx.apporteurReseau.findUnique({
           where: { id: dossier.id },
-          select: { id: true, signatureApporteur: true },
+          select: {
+            id: true,
+            statut: true,
+            siren: true,
+            signatureApporteur: true,
+            signeParSocieteAt: true,
+          },
         });
+        // Éligibilité relue avec `tx`, sous le verrou : statut, SIREN, retrait, résiliation (la version du contrat
+        // est relue plus bas).
+        if (
+          !apporteurTx ||
+          apporteurTx.statut !== "signe" ||
+          !apporteurTx.signeParSocieteAt ||
+          !apporteurTx.siren ||
+          !/^\d{9}$/.test(apporteurTx.siren)
+        ) {
+          throw nonEligibleTx;
+        }
+        const retraitTx = await tx.apporteurReseauRetrait.findUnique({
+          where: { apporteurId: dossier.id },
+          select: { remisLe: true },
+        });
+        if (retraitTx && !retraitTx.remisLe) throw nonEligibleTx;
+        const resiliationTx = await tx.apporteurResiliation.findUnique({
+          where: { apporteurId: dossier.id },
+          select: { executeeAt: true },
+        });
+        if (resiliationTx && !resiliationTx.executeeAt) throw nonEligibleTx;
         const courantTx = apporteurTx
           ? await contratEnVigueurPourAppel(
               apporteurTx,
@@ -263,13 +291,16 @@ export async function deciderAvenantAppel(e: {
         if (!identique) throw contratChange;
         await changerStatutPage(ligne.id, "propose", "accepte", {
           preuve,
-          maintenant,
+          maintenant: maintenantTx,
           version: VERSION_AVENANT_APPEL,
           db: tx,
         });
       }, OPTIONS_SERIALIZABLE),
     );
   } catch (err) {
+    if (err === nonEligibleTx) {
+      return { ok: false, raison: "refus", message: LIBELLE_REFUS_AVENANT_APPEL.non_eligible };
+    }
     if (err === contratChange) {
       // Alerte APRÈS la transaction ; le refus reste même si elle se perd.
       try {

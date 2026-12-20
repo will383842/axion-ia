@@ -5,7 +5,7 @@ import { activerApercu, axeSansErreur, eteindreApercu, verifierLiensDuMain } fro
 test.describe.configure({ timeout: 90_000 });
 
 /**
- * Accueil v2027, en APERÇU ADMIN (clé `accueil` à « ancienne » : le public ne voit que l'ancien).
+ * Accueil v2027, en APERÇU ADMIN (clé `accueil` à « nouvelle » depuis le groupe 1 : le public voit aussi la nouvelle).
  * Projet `chromium` seulement (cookie d'aperçu `Secure`). Aperçu allumé : H1, noindex, 0 erreur console, axe sans
  * erreur grave ni critique, aucun débordement horizontal, chaque lien de <main> en 200 (ou redirection attendue).
  * Aperçu éteint : aucun marqueur `data-refonte="2027"`.
@@ -33,7 +33,7 @@ const TAILLES = [
 ] as const;
 
 for (const t of TAILLES) {
-  test(`aperçu allumé, ${t.nom} : H1, noindex, console, axe, débordement`, async ({ page }) => {
+  test(`en ligne, ${t.nom} : H1, index, console, axe, débordement`, async ({ page }) => {
     const erreurs: string[] = [];
     page.on("console", (m) => {
       if (m.type() === "error") erreurs.push(m.text());
@@ -47,7 +47,7 @@ for (const t of TAILLES) {
     await expect(page.locator('[data-refonte="2027"][data-page="accueil"]')).toHaveCount(1);
     await expect(page.locator("h1")).toHaveCount(1);
     await expect(page.locator("h1")).toContainText("Mettez l’IA au travail");
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /^index, follow/);
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
@@ -67,7 +67,7 @@ test("aperçu allumé : chaque lien interne de <main> répond 200 (redirections 
   expect(await verifierLiensDuMain(page)).toBeGreaterThan(30);
 });
 
-test("aperçu éteint : l'accueil public ne porte aucune trace de la nouvelle version", async ({
+test("aperçu éteint : l'accueil public reçoit la nouvelle version (groupe 1 allumé), sans noindex", async ({
   page,
 }) => {
   await activerApercu(page);
@@ -75,8 +75,9 @@ test("aperçu éteint : l'accueil public ne porte aucune trace de la nouvelle ve
   await eteindreApercu(page);
   await page.goto("/fr");
   const html = await page.content();
-  expect(html).not.toContain('data-refonte="2027"');
-  expect(html).not.toContain("/refonte/pages/accueil.css");
+  expect(html).toContain('data-refonte="2027"');
+  expect(html).toContain("/refonte/pages/accueil.css");
+  await expect(page.locator('meta[name="robots"]')).not.toHaveAttribute("content", /noindex/);
 });
 
 test("aperçu allumé : un clic sur un onglet des 40 tâches change de panneau (après hydratation)", async ({

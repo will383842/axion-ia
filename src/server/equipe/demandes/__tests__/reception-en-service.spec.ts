@@ -94,6 +94,18 @@ describe("offreDejaPosee", () => {
   it("une demande seulement reprise (réception hors service, entreprise occupée) n'est PAS une offre posée", () => {
     expect(offreDejaPosee({ appelEtat: null, gardeJusquAt: null, repriseAt: NOW })).toBe(false);
   });
+  it.each(["attribuee", "forcee", "autre"])(
+    "l'état « %s » seul (attribution de l'équipe) n'est PAS une offre posée",
+    (appelEtat) => {
+      expect(offreDejaPosee({ appelEtat, gardeJusquAt: null, repriseAt: NOW })).toBe(false);
+    },
+  );
+  it.each(["option", "essai", "contact", "echue", "close_autre"])(
+    "l'état « %s » né d'une offre : offre posée",
+    (appelEtat) => {
+      expect(offreDejaPosee({ appelEtat, gardeJusquAt: null, repriseAt: null })).toBe(true);
+    },
+  );
   it.each([
     { appelEtat: "option", gardeJusquAt: null, repriseAt: null },
     { appelEtat: null, gardeJusquAt: NOW, repriseAt: null },

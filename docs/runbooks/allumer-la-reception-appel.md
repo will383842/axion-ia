@@ -22,7 +22,11 @@
    naît. Une offre déjà posée garde TOUS ses e-mails (gestes, attribution, rattrapage) si l'un des deux est éteint
    ensuite : une seule règle, « réception en service OU offre réellement posée ». Aucune nouvelle offre n'est posée
    réception éteinte (la demande est alors reprise « sans offre »). Tout éteint depuis toujours : rien ne part.
-4. `equipe.console_appels` : l'écran « À appeler maintenant », l'examen et la note d'appel.
+4. `equipe.console_appels` : l'écran « À appeler maintenant », l'examen et la note d'appel. **Avant de l'allumer**,
+   vérifier le worker par son CONTENU (pas par l'étiquette d'image) : le gabarit
+   `apporteur-examen-appel-non-retenu` est émis sans gabarit de repli, un worker plus ancien reporte le job jusqu'à
+   90 min puis l'échoue (« gabarit inconnu de ce worker »). Lire le contenu du conteneur worker (`docker exec <worker>
+grep -rl "apporteur-examen-appel-non-retenu" /app/src`), comme le décrit `AGENTS.md`.
 
 Pour éteindre, l'ordre inverse. Éteint, un interrupteur ne retire rien de ce qui est déjà posé. Avenant : interrupteur
 éteint, la fin demandée et le renvoi de l'exemplaire restent possibles pour qui a un avenant accepté (le renvoi peut

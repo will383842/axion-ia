@@ -656,3 +656,28 @@ describe("charge inconnue ou ancienne : échec franc, pas de repli", () => {
     );
   });
 });
+
+describe("annonce et rappel de garde : retenus après une reprise", () => {
+  const lire = (g: string, payload: Record<string, unknown>, repriseAt: Date | null) => {
+    etat.demande = { ...(etat.demande ?? {}), repriseAt };
+    return lancer({ template: g, entityType: "ApporteurReseau", entityId: APPORTEUR, payload });
+  };
+  it("rappel de garde : retenu si reprise, part sinon", async () => {
+    const p = { demandeId: DEMANDE };
+    expect(await lire("garde-collaborateur-rappel", p, new Date())).toMatch(/reprise/);
+    expect(await lire("garde-collaborateur-rappel", p, null)).toBeNull();
+  });
+  it("offre de garde (gardeJusqu) : retenue si reprise", async () => {
+    const p = { demandeId: DEMANDE, gardeJusqu: "18 h 00" };
+    expect(await lire("apporteur-demande-via-page", p, new Date())).toMatch(/reprise/);
+    expect(await lire("apporteur-demande-via-page", p, null)).toBeNull();
+  });
+  it("annonce sans régime ou « sans boutons » : conçue pour partir après la reprise", async () => {
+    expect(await lire("apporteur-demande-via-page", { demandeId: DEMANDE }, new Date())).toBeNull();
+    const sansBoutons = { demandeId: DEMANDE, repriseGarde: true, repriseMotif: "occupee" };
+    expect(await lire("apporteur-demande-via-page", sansBoutons, new Date())).toBeNull();
+  });
+  it("charge sans identifiant de demande : part comme avant", async () => {
+    expect(await lire("garde-collaborateur-rappel", {}, new Date())).toBeNull();
+  });
+});

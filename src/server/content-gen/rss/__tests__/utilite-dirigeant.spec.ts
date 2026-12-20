@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  ACTUALITES_MAX_PAR_SEMAINE_DEFAUT,
   budgetPassage,
   comparerParUtilite,
   estUtileDirigeant,
@@ -74,9 +75,9 @@ describe("budgetPassage", () => {
 });
 
 describe("plafondActualitesSemaineEffectif", () => {
-  it("défaut 2, bornes 0 à 7, entier", () => {
-    expect(plafondActualitesSemaineEffectif(undefined)).toBe(2);
-    expect(plafondActualitesSemaineEffectif("x")).toBe(2);
+  it("défaut 5, bornes 0 à 7, entier", () => {
+    expect(plafondActualitesSemaineEffectif(undefined)).toBe(ACTUALITES_MAX_PAR_SEMAINE_DEFAUT);
+    expect(plafondActualitesSemaineEffectif("x")).toBe(5);
     expect(plafondActualitesSemaineEffectif(0)).toBe(0);
     expect(plafondActualitesSemaineEffectif(3.9)).toBe(3);
     expect(plafondActualitesSemaineEffectif(50)).toBe(7);
@@ -87,5 +88,36 @@ describe("plafondActualitesSemaineEffectif", () => {
     expect(plafondActualitesSemaineEffectif(7)).toBe(7);
     expect(plafondActualitesSemaineEffectif(8)).toBe(7);
     expect(plafondActualitesSemaineEffectif(8)).not.toBe(8);
+  });
+});
+
+describe("critère « reserve-developpeurs » (F144)", () => {
+  it("un article pour développeurs (GLM sur Bedrock) passe sous le seuil", () => {
+    const score = scoreUtiliteDirigeant(
+      "Introducing GLM 5.4 on Amazon Bedrock: API access and inference profiles",
+    );
+    expect(estUtileDirigeant(score)).toBe(false);
+    expect(score).toBeLessThan(0);
+  });
+  it("une obligation pour les TPE reste au-dessus du seuil", () => {
+    expect(
+      estUtileDirigeant(
+        scoreUtiliteDirigeant("Une nouvelle obligation pour les TPE sur la facture électronique"),
+      ),
+    ).toBe(true);
+  });
+  it("« API » seul retire 3 points, un fort score métier/coût reste au-dessus", () => {
+    const sans = scoreUtiliteDirigeant(
+      "Facture électronique : la réglementation et le prix pour les PME",
+    );
+    const avec = scoreUtiliteDirigeant(
+      "Facture électronique : la réglementation et le prix pour les PME, API",
+    );
+    expect(sans - avec).toBe(3);
+    expect(estUtileDirigeant(avec)).toBe(true);
+  });
+  it("compte une seule fois, malgré plusieurs mots", () => {
+    const un = scoreUtiliteDirigeant("API");
+    expect(scoreUtiliteDirigeant("API SDK docker github python")).toBe(un);
   });
 });

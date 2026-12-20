@@ -114,7 +114,7 @@ describe("BlocAvenantAppel", () => {
     );
     expect(html).toContain("en vigueur depuis");
     expect(html).not.toContain("Renvoyer la confirmation");
-    expect(html).not.toContain('role="alert"');
+    expect(html).not.toContain("n&#x27;a PAS pris effet");
   });
 });
 
@@ -166,5 +166,6 @@ describe("BlocAvenantAppel — retour des gestes", () => {
     );
     expect(html).toContain("data-retour-avenant-appel");
     expect(html).toContain('role="status"');
+    expect(html).toContain('role="alert"'); // deux zones fixes, jamais un rôle qui change
   });
 });
