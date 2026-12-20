@@ -3,8 +3,11 @@
  *
  * `basculerInterrupteurEquipeAction` allume ou éteint UN interrupteur `equipe.*` de la liste fermée.
  * Le mécanisme d'écriture est l'existant (`ecrireInterrupteurEquipe`) ; la trace (qui, quand, ancien et
- * nouvel état) passe par le journal existant (`journaliser`, `exiger: true`).
+ * nouvel état) passe par le journal existant (`journaliser`, `exiger: true`) : c'est la SEULE trace de la
+ * bascule (l'écriture est appelée avec `tracer: false`, sinon la commande et l'écran doubleraient la ligne).
  * Les variables `APPORTEUR_*` ne se changent PAS ici : elles vivent dans Coolify.
+ *
+ * Refus d'allumer un interrupteur dont le « parent » est éteint (`PREREQUIS_ALLUMAGE`) ; éteindre est toujours permis.
  *
  * Garde : super administrateur seul (acte `piloter_interrupteurs_apporteurs`), vérifiée ICI, pas seulement
  * par l'écran. Second temps de confirmation vérifié ici aussi ; un interrupteur sensible demande en plus
@@ -28,6 +31,7 @@ import { MOTIF_REFUS, peutEngager } from "@/server/auth/habilitations";
 import {
   ecrireInterrupteurEquipe,
   lireInterrupteursEquipe,
+  refusPrerequisAllumage,
   viderCacheInterrupteursEquipe,
 } from "@/server/equipe/interrupteurs";
 import { journaliser } from "@/server/journal/journaliser";
@@ -85,6 +89,10 @@ export async function basculerInterrupteurEquipeAction(input: {
     viderCacheInterrupteursEquipe();
     const avant = (await lireInterrupteursEquipe([cle]))[cle].actif;
     if (avant === actif) return { ok: true, actif, message: "Aucun changement." };
+    if (actif) {
+      const refus = await refusPrerequisAllumage(cle, (c) => lireInterrupteursEquipe(c));
+      if (refus) return { ok: false, error: refus };
+    }
     // Trace d'abord : un échec du journal ne laisse jamais une bascule sans trace.
     await journaliser(
       prisma,
@@ -96,7 +104,7 @@ export async function basculerInterrupteurEquipeAction(input: {
       },
       { exiger: true },
     );
-    await ecrireInterrupteurEquipe(cle, actif, session.userId);
+    await ecrireInterrupteurEquipe(cle, actif, session.userId, new Date(), { tracer: false });
     revalidatePath(adminPath("fr", "apporteurs/interrupteurs"));
     return {
       ok: true,

@@ -10,6 +10,7 @@ import { refuserCookies } from "./outillage/aides";
 import { apporteurMonde, monde, type ApporteurMonde } from "./outillage/campagne";
 import { capturerEcran } from "./outillage/captures-v10";
 
+const PREFIXE_E2E = "[e2e-24-mon-compte-aide-v10]";
 test.describe.configure({ timeout: 300_000 });
 sauterSansBacASable();
 test.skip(
@@ -21,7 +22,7 @@ const IBAN = "FR7630006000011234567890189";
 
 let ap: ApporteurMonde;
 test.beforeAll(() => {
-  monde("purger-challenges");
+  monde("purger-challenges", { prefixe: PREFIXE_E2E });
   ap = apporteurMonde("compte-v10", { iban: IBAN, telephone: "06 00 00 00 00" });
 });
 

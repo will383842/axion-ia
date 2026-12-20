@@ -4,7 +4,7 @@
 
 import "server-only";
 import { prisma } from "@/lib/prisma";
-import { PLAN_COMPLET } from "@/server/content-gen/plan-365/plan-complet";
+import { lirePlanEffectif } from "@/server/content-gen/plan-365/jours-deplaces-io";
 import { PREFIXE_CLE_PLAN_365 } from "@/server/content-gen/plan-365/plan-365";
 import {
   construireCalendrier,
@@ -29,7 +29,10 @@ export async function lireCalendrier(
   debut: string,
   fin: string,
 ): Promise<ReadonlyArray<JourCalendrier>> {
-  const sujets = PLAN_COMPLET.filter((s) => s.jourCible >= debut && s.jourCible <= fin);
+  // Plan effectif : la date déplacée depuis la console, la même que celle que lit le worker.
+  const sujets = (await lirePlanEffectif()).filter(
+    (s) => s.jourCible >= debut && s.jourCible <= fin,
+  );
   const ids = sujets.map((s) => `${PREFIXE_CLE_PLAN_365}${s.id}`);
 
   const [articlesBruts, jobs] = await Promise.all([

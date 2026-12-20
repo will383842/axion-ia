@@ -1,0 +1,182 @@
+// @vitest-environment jsdom
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("../actions", () => ({
+  approuverDepuisConsole: vi.fn(),
+  demanderModifsDepuisConsole: vi.fn(),
+  ecarterDepuisConsole: vi.fn(),
+}));
+vi.mock("@/components/admin/content-gen/SubmitButton", () => ({
+  SubmitButton: ({ children }: { children: React.ReactNode }) => (
+    <button type="submit">{children}</button>
+  ),
+}));
+vi.mock("@/components/admin/ui/ConfirmSubmitButton", () => ({
+  ConfirmSubmitButton: ({ children }: { children: React.ReactNode }) => (
+    <button type="submit">{children}</button>
+  ),
+}));
+
+import { empreinteSortie } from "@/server/content-gen/porte-qualite/empreinte";
+import { MESSAGE_FICHE_DEJA_TRAITEE } from "@/server/actions/content-gen/review-errors";
+import { Bloques } from "../Bloques";
+import { BandeauMessage, Liste } from "../Liste";
+import {
+  compterParFamille,
+  ecritIlYa,
+  estSousSeuil,
+  ficheDepuisLigne,
+  filtrer,
+  lireFiltre,
+  niveauNote,
+  type LigneBrute,
+} from "../donnees";
+import { lireMessage } from "../message";
+
+const MAINTENANT = new Date("2026-12-20T12:00:00Z");
+
+function ligne(id: string, type: string, note: number | null, ville: string | null = null) {
+  return {
+    id: `job${id}`,
+    createdAt: new Date("2026-12-20T09:00:00Z"),
+    completedAt: null,
+    contentType: type,
+    anchorVilleSlug: ville,
+    qualityScore: note,
+    outputJsonRaw: { title: `Titre ${id}`, bodyHtml: `<p>Corps ${id}</p>` },
+    campaign: { name: `Camp ${id}` },
+    reviewQueue: { id: `r${id}`, status: "pending" },
+  } as LigneBrute;
+}
+
+const LIGNES = [
+  ligne("1", "pillar_page", 90),
+  ligne("2", "landing_ville", 75, "lyon"),
+  ligne("3", "blog_from_rss", 50),
+];
+const FICHES = LIGNES.map(ficheDepuisLigne);
+
+describe("filtres", () => {
+  it("compte et filtre par famille", () => {
+    expect(compterParFamille(FICHES)).toEqual({ tous: 3, guides: 1, villes: 1, actualites: 1 });
+    expect(filtrer(FICHES, "villes").map((f) => f.jobId)).toEqual(["job2"]);
+    expect(filtrer(FICHES, "actualites").map((f) => f.jobId)).toEqual(["job3"]);
+    expect(filtrer(FICHES, "tous")).toHaveLength(3);
+  });
+  it("valeur inconnue : tous", () => {
+    expect(lireFiltre("nimporte")).toBe("tous");
+    expect(lireFiltre(["guides"])).toBe("guides");
+  });
+});
+
+describe("sans relecture en attente", () => {
+  it("« Lire » seulement : ni Approuver, ni consigne, ni Écarter", () => {
+    const sans = ficheDepuisLigne({ ...ligne("9", "pillar_page", 40), reviewQueue: null });
+    expect(sans.reviewId).toBeNull();
+    const liste = renderToStaticMarkup(
+      <Liste adminPrefix="px" fiches={[sans]} seuil={60} maintenant={MAINTENANT} peutEcrire />,
+    );
+    expect(liste).toContain("Lire");
+    expect(liste).not.toContain("Approuver");
+    expect(liste).not.toContain("Demander des modifications");
+    const bloques = renderToStaticMarkup(
+      <Bloques adminPrefix="px" fiches={[sans]} seuil={60} maintenant={MAINTENANT} peutEcrire />,
+    );
+    expect(bloques).toContain("Voir pourquoi");
+    expect(bloques).not.toContain("Écarter");
+  });
+});
+
+describe("seuil et note", () => {
+  it("sous le seuil = strictement inférieur ; note inconnue = pas bloquée", () => {
+    expect(estSousSeuil(69, 70)).toBe(true);
+    expect(estSousSeuil(70, 70)).toBe(false);
+    expect(estSousSeuil(null, 70)).toBe(false);
+    expect(niveauNote(85, 70)).toBe("ok");
+    expect(niveauNote(75, 70)).toBe("moy");
+  });
+  it("« écrit il y a… »", () => {
+    expect(ecritIlYa(new Date("2026-12-20T09:00:00Z"), MAINTENANT)).toBe("il y a 3 h");
+  });
+});
+
+describe("Liste", () => {
+  const rendu = (peut: boolean) =>
+    renderToStaticMarkup(
+      <Liste
+        adminPrefix="px"
+        fiches={FICHES}
+        seuil={60}
+        maintenant={MAINTENANT}
+        peutEcrire={peut}
+      />,
+    );
+
+  it("une ligne par fiche, lien « Lire » vers la fiche j-<jobId>, note en chiffres", () => {
+    const html = rendu(true);
+    expect(html.match(/<li /g)).toHaveLength(3);
+    expect(html).toContain('href="/fr/px/contenus/article/j-job1"');
+    expect(html).toContain("Note 90/100");
+    expect(html).toContain("Camp 1");
+  });
+
+  it("« Demander des modifications » : consigne obligatoire, caché sans peutEcrire", () => {
+    expect(rendu(true)).toMatch(/name="consigne"[^>]*required|required[^>]*name="consigne"/);
+    expect(rendu(false)).not.toContain("Demander des modifications");
+  });
+
+  it("boutons « Approuver » cachés sans peutEcrire, « Lire » reste", () => {
+    const html = rendu(false);
+    expect(html).not.toContain("Approuver");
+    expect(html).toContain("Lire");
+  });
+
+  it("l'empreinte envoyée est celle du texte affiché", () => {
+    const html = rendu(true);
+    const attendue = empreinteSortie(LIGNES[0]?.outputJsonRaw);
+    expect(attendue).toMatch(/^[0-9a-f]{64}$/);
+    expect(html).toContain(`name="empreinteTexte" value="${attendue}"`);
+    expect(html).toContain('name="id" value="r1"');
+  });
+});
+
+describe("Bloques", () => {
+  const rendu = (peut: boolean) =>
+    renderToStaticMarkup(
+      <Bloques
+        adminPrefix="px"
+        fiches={[FICHES[2]!]}
+        seuil={60}
+        maintenant={MAINTENANT}
+        peutEcrire={peut}
+      />,
+    );
+  it("section #bloques, « Voir pourquoi », « Écarter » avec motif obligatoire", () => {
+    const html = rendu(true);
+    expect(html).toContain('id="bloques"');
+    expect(html).toContain("Voir pourquoi");
+    expect(html).toContain("Écarter");
+    expect(html).toMatch(/name="motif"[^>]*required|required[^>]*name="motif"/);
+    expect(html).not.toContain("Approuver");
+  });
+  it("« Écarter » caché sans peutEcrire", () => {
+    const html = rendu(false);
+    expect(html).not.toContain("Écarter");
+    expect(html).toContain("Voir pourquoi");
+  });
+});
+
+describe("message de retour", () => {
+  it("rend tel quel le message « fiche déjà traitée »", () => {
+    const m = lireMessage(JSON.stringify({ ok: false, message: MESSAGE_FICHE_DEJA_TRAITEE }));
+    expect(m).toEqual({ ok: false, message: MESSAGE_FICHE_DEJA_TRAITEE });
+    const html = renderToStaticMarkup(<BandeauMessage message={m!} />);
+    expect(html).toContain(MESSAGE_FICHE_DEJA_TRAITEE);
+    expect(html).toContain('role="alert"');
+  });
+  it("cookie illisible : ignoré", () => {
+    expect(lireMessage("{pas du json")).toBeNull();
+    expect(lireMessage(undefined)).toBeNull();
+  });
+});

@@ -1,0 +1,42 @@
+/* CSS du lot L6 (Publiés) : préfixe cc-pub-. */
+.cc-app .cc-pub-filtres,
+.cc-app .cc-pub-pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 16px 0;
+}
+.cc-app .cc-pub-filtres a[aria-current] {
+  background: var(--cc-peche);
+  text-decoration: underline;
+}
+.cc-app .cc-pub-tableau {
+  width: 100%;
+  border-collapse: collapse;
+}
+.cc-app .cc-pub-tableau caption {
+  text-align: left;
+  color: var(--cc-fg2);
+  padding-bottom: 8px;
+}
+.cc-app .cc-pub-tableau th,
+.cc-app .cc-pub-tableau td {
+  text-align: left;
+  padding: 8px;
+  border-bottom: 2px solid var(--cc-sable);
+}
+.cc-app .cc-pub-voir {
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.cc-app .cc-pub-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
