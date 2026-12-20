@@ -29,11 +29,11 @@ const pagesApp = fichiersSous(resolve(RACINE, "src/app"), (f) => /[\\/]page\.tsx
 const socleFichiers = fichiersSous(SOCLE, (f) => /\.(tsx?)$/.test(f));
 
 describe("interrupteur des pages", () => {
-  it("pages.ts : aucune importation, 65 clés, seules accueil, tarifs, journee-ia et appel à « nouvelle »", () => {
+  it("pages.ts : aucune importation, 65 clés, seules accueil, tarifs, journee-ia, contact et appel à « nouvelle »", () => {
     const src = sansCommentaires(lire("src/lib/refonte/pages.ts"));
     expect(src).not.toMatch(/^\s*import\s/m);
     expect(Object.keys(REFONTE.pages)).toHaveLength(65);
-    const allumees = ["accueil", "tarifs", "journee-ia", "appel"];
+    const allumees = ["accueil", "tarifs", "journee-ia", "contact", "appel"];
     for (const [cle, valeur] of Object.entries(REFONTE.pages))
       expect([cle, valeur]).toEqual([cle, allumees.includes(cle) ? "nouvelle" : "ancienne"]);
   });
@@ -102,6 +102,9 @@ describe("aucun JavaScript client ajouté", () => {
         [...atteints(RACINE, [page], (f) => /[\\/]_v2027[\\/]/.test(f))].filter(estClient),
       );
       for (const c of [...atteints(RACINE, fichiers)].filter(estClient)) {
+        // Exception voulue (allumage de /contact) : le formulaire court à 3 champs est un îlot client NOUVEAU ;
+        // l'ancien formulaire complet reste intact pour l'ancienne page et ses autres usages.
+        if (/[\\/]FormulaireContactCourt\.tsx$/.test(c)) continue;
         if (!dejaPresents.has(c)) fautes.push(`${route} : ${c}`);
       }
     }
@@ -155,8 +158,12 @@ describe("feuille statique du socle", () => {
   it("n'est lue que par un <link precedence> : aucun import CSS dans le socle", () => {
     for (const f of socleFichiers)
       expect(readFileSync(f, "utf8"), f).not.toMatch(/import\s+["'][^"']+\.css["']/);
-    expect(lire("src/components/pages-2027/socle/FeuillePages2027.tsx")).toContain(
+    // La feuille est écrite dans le HTML (`<style href precedence>`, repli `<link precedence>`) : jamais importée.
+    expect(lire("src/components/pages-2027/socle/feuille-en-ligne.tsx")).toContain(
       'precedence="default"',
+    );
+    expect(lire("src/components/pages-2027/socle/FeuillePages2027.tsx")).toContain(
+      "FeuilleEnLigne",
     );
   });
 });
