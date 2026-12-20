@@ -89,3 +89,34 @@ describe("plafondActualitesSemaineEffectif", () => {
     expect(plafondActualitesSemaineEffectif(8)).not.toBe(8);
   });
 });
+
+describe("critère « reserve-developpeurs » (F144)", () => {
+  it("un article pour développeurs (GLM sur Bedrock) passe sous le seuil", () => {
+    const score = scoreUtiliteDirigeant(
+      "Introducing GLM 5.4 on Amazon Bedrock: API access and inference profiles",
+    );
+    expect(estUtileDirigeant(score)).toBe(false);
+    expect(score).toBeLessThan(0);
+  });
+  it("une obligation pour les TPE reste au-dessus du seuil", () => {
+    expect(
+      estUtileDirigeant(
+        scoreUtiliteDirigeant("Une nouvelle obligation pour les TPE sur la facture électronique"),
+      ),
+    ).toBe(true);
+  });
+  it("« API » seul retire 3 points, un fort score métier/coût reste au-dessus", () => {
+    const sans = scoreUtiliteDirigeant(
+      "Facture électronique : la réglementation et le prix pour les PME",
+    );
+    const avec = scoreUtiliteDirigeant(
+      "Facture électronique : la réglementation et le prix pour les PME, API",
+    );
+    expect(sans - avec).toBe(3);
+    expect(estUtileDirigeant(avec)).toBe(true);
+  });
+  it("compte une seule fois, malgré plusieurs mots", () => {
+    const un = scoreUtiliteDirigeant("API");
+    expect(scoreUtiliteDirigeant("API SDK docker github python")).toBe(un);
+  });
+});
