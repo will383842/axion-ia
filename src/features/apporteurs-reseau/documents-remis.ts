@@ -66,7 +66,7 @@ export const DOCUMENTS_REMIS: readonly DocumentRemis[] = [
   {
     cle: "contrat",
     titre: "Mon contrat signé",
-    description: "Votre contrat d'apporteur d'affaires, signé par vous et par Axion-IA.",
+    description: "Votre contrat d'apporteur d'affaires, signé par vous et par Axion-IA.com.",
     action: "Télécharger mon contrat (PDF)",
     chemin: (espace) => `${espace}/contrat?dl=1`,
     visible: (c) => c.sousContrat && c.contratSigneDisponible,
@@ -136,7 +136,7 @@ export interface DocumentAffiche {
 
 /** La phrase du contrat signé d'origine, version citée quand un avenant l'a remplacée. */
 export function descriptionContratSigne(versionSignee?: string | null): string {
-  const base = "Votre contrat d'apporteur d'affaires, signé par vous et par Axion-IA.";
+  const base = "Votre contrat d'apporteur d'affaires, signé par vous et par Axion-IA.com.";
   const version = versionSignee?.trim();
   return version ? `${base} Contrat signé, version ${version}.` : base;
 }

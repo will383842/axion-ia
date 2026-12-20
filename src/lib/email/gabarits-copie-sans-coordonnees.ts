@@ -8,4 +8,6 @@
  */
 export const GABARITS_COPIE_SANS_COORDONNEES: ReadonlySet<string> = new Set([
   "apporteur-demande-via-page",
+  // Copie interne d'une demande : l'objet est gardé, le contenu reste dans la demande.
+  "alerte-demande-client",
 ]);
