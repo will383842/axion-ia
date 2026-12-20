@@ -133,7 +133,7 @@ describe("rendu du corps", () => {
     expect(html).toContain("Aperçu : 1 sur 3");
     // chaque choix de l'aperçu est un lien vers l'outil : aucun bouton factice, aucune valeur calculée
     expect(html).toContain('<a href="#simulateur">Moins de 10</a>');
-    expect(html).not.toMatch(/data-ch=|aria-pressed=/);
+    expect(html.replace(/<style[\s\S]*?<\/style>/g, "")).not.toMatch(/data-ch=|aria-pressed=/);
     // mention sous l'aperçu + écran de fin de la maquette (masqué en CSS)
     expect(html).toContain("Une estimation : ni étude, ni engagement, ni devis.");
     expect(html).toContain("Une estimation de vos gains, à confirmer par un audit.");
@@ -145,7 +145,7 @@ describe("rendu du corps", () => {
       <NextIntlClientProvider locale="fr" messages={{}}>
         {corps}
       </NextIntlClientProvider>,
-    );
+    ).replace(/<style[\s\S]*?<\/style>/g, "");
     // « zz » n'est pas décodable : repli sur l'aperçu ; la classe d'ouverture n'apparaît que pour des réponses valides
     expect(html).not.toContain("sm-outil--ouvert");
   });
