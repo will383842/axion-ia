@@ -18,11 +18,14 @@ export function ProfilProvisoire({
   prenom,
   initiales,
   gabarit,
+  contactPage = true,
 }: {
   slug: string;
   prenom: string;
   initiales: string;
   gabarit: GabaritProvisoire;
+  /** `equipe.contact_page` : éteinte, la sous-page répond 404, donc aucun bouton. */
+  contactPage?: boolean;
 }) {
   return (
     <Container className="max-w-2xl py-10 sm:py-14">
@@ -54,11 +57,13 @@ export function ProfilProvisoire({
         ))}
       </ul>
       <BlocAxionProvisoire />
-      <p className="mt-10">
-        <Cta href={`/equipe/${slug}/contact`} size="lg" variant="terracotta">
-          Écrire à {prenom}
-        </Cta>
-      </p>
+      {contactPage ? (
+        <p className="mt-10">
+          <Cta href={`/equipe/${slug}/contact`} size="lg" variant="terracotta">
+            Écrire à {prenom}
+          </Cta>
+        </p>
+      ) : null}
     </Container>
   );
 }
