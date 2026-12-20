@@ -142,12 +142,10 @@ describe("sections propres — collaborateur", () => {
         "Comment rejoindre l'équipe d'Axion-IA.com ?",
       ]),
     );
-    expect(r.boutons.map((b) => b.texte)).toEqual(
-      expect.arrayContaining([
-        "Réserver un Diagnostic IA avec Axion-IA.com",
-        "Devenir collaborateur",
-      ]),
-    );
+    expect(r.boutons.map((b) => b.texte)).toEqual(expect.arrayContaining(["Écrire à Camille"]));
+    expect(
+      r.container.querySelector('a[href="/appel"], a[href^="/appel?"], a[href="/contact"]'),
+    ).toBeNull();
     expect(r.boutons.some((b) => /avec Camille/.test(b.texte))).toBe(false);
     expect(r.container.querySelector('a[href="/devenir-commercial-ia"]')).not.toBeNull();
     verifierPlan(r.container);

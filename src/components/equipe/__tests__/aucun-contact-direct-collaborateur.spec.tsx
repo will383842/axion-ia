@@ -82,6 +82,7 @@ describe("page d'un collaborateur : l'entreprise n'écrit qu'à lui", () => {
       expect(hrefs(container).filter((h) => DIRECT.test(h))).toEqual([]);
       expect(container.textContent).not.toContain("Réserver un appel");
       expect(container.textContent).not.toContain("Écrire à Axion-IA.com");
+      expect(container.textContent).not.toMatch(/visio|réservez un appel/i);
       const boutons = container.querySelectorAll('a[data-cta$="-contact"]');
       expect(boutons.length).toBeGreaterThan(0);
       for (const b of Array.from(boutons)) {
