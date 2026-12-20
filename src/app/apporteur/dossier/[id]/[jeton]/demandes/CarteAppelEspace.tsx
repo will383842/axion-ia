@@ -27,12 +27,15 @@ export function CarteAppelEspace({
   maintenant,
   dossier,
   resultat = null,
+  messageDisponible = true,
 }: {
   d: DemandeEspace;
   maintenant: Date;
   /** Le dossier et son lien personnel ; `null` en console (lecture seule). */
   dossier: { id: string; jeton: string } | null;
   resultat?: ResultatLu | null;
+  /** Réception « appel » allumée : éteinte, « demander le message » ne mène qu'à un refus, donc il n'est pas proposé. */
+  messageDisponible?: boolean;
 }) {
   const appel = d.appel;
   if (!appel) return null;
@@ -40,7 +43,7 @@ export function CarteAppelEspace({
   const vue = vueCarteAppel(appel, maintenant, peutAgir);
   const champs = dossier ? { dossier } : {};
   // Pas de bouton qui mène à un refus certain : « demander le message » n'est proposé que si le serveur sait le faire.
-  const peutDemanderMessage = peutAgir && capacitesGestes().demanderMessage;
+  const peutDemanderMessage = peutAgir && messageDisponible && capacitesGestes().demanderMessage;
   return (
     <CarteAppel
       appel={appel}
@@ -50,6 +53,9 @@ export function CarteAppelEspace({
       peutAgir={peutAgir}
       resultat={resultatPourCarte(resultat, d.id, vue)}
       lienEcrire={`mailto:${ADRESSE_CONTACT}`}
+      {...(dossier
+        ? { lienSuite: `/apporteur/dossier/${dossier.id}/${dossier.jeton}/entreprises` }
+        : {})}
       gestePrendre={
         peutAgir ? (
           <form action={prendreAppel} className="grid gap-3">

@@ -10,6 +10,8 @@ import { encryptPii } from "@/lib/pii-crypto";
 
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 vi.mock("@/server/email/opposition", () => ({ enregistrerOppositionPourAdresse: vi.fn() }));
+const controler = vi.hoisted(() => vi.fn());
+vi.mock("../controles-contact", () => ({ controlerEtReserverContact: controler }));
 
 import { CONTROLE_EN_EXAMEN as DEPUIS_APPEL } from "../appel-equipe";
 import {
@@ -52,14 +54,23 @@ interface Opts {
   autreDemande?: boolean;
   remplacee?: boolean;
   comptes?: number;
+  /** La demande a une présentation née de cet appel. */
+  nee?: boolean;
+  /** La demande porte un SIRET, un contact d'apporteur (la ligne examinée), ni présentation ni reprise. */
+  siret?: boolean;
 }
 
 function monter(o: Opts = {}) {
   const ecritures: { data: Record<string, unknown>; where: Record<string, unknown> }[] = [];
   const requetes: string[] = [];
   const traces: Record<string, unknown>[] = [];
+  const traceesTx: Record<string, unknown>[] = [];
   const revalider = vi.fn();
   const tx = {
+    $executeRaw: vi.fn(async () => {
+      requetes.push("verrou");
+      return 0;
+    }),
     $queryRaw: vi.fn(async () => {
       requetes.push("verrou");
       return [];
@@ -67,15 +78,51 @@ function monter(o: Opts = {}) {
     teamMemberDemande: {
       findUnique: vi.fn(async () => {
         requetes.push("demande");
-        return o.demande === false ? null : { memberId: "m1" };
+        return o.demande === false
+          ? null
+          : o.nee
+            ? { memberId: "m1", regime: "appel_v4", presentationId: "p1", appelContactId: L1 }
+            : o.siret
+              ? {
+                  memberId: "m1",
+                  regime: "appel_v4",
+                  presentationId: null,
+                  appelContactId: L1,
+                  siren: "123456789",
+                  siret: "12345678900011",
+                  apporteurId: "a1",
+                  submissionId: "s1",
+                  repriseAt: null,
+                }
+              : { memberId: "m1" };
+      }),
+      updateMany: vi.fn(
+        async (a: { data: Record<string, unknown>; where: Record<string, unknown> }) => {
+          ecritures.push(a);
+          return { count: 1 };
+        },
+      ),
+    },
+    presentationEntreprise: {
+      findUnique: vi.fn(async () => ({ recueAt: OUVERT_LE })),
+      updateMany: vi.fn(async () => ({ count: 1 })),
+    },
+    teamMemberEvent: {
+      create: vi.fn(async (a: { data: Record<string, unknown> }) => {
+        traceesTx.push(a.data);
+        return {};
       }),
     },
+    apporteurAffectationForcee: { findFirst: vi.fn(async () => null) },
     teamMemberDemandeAppel: {
       findUnique: vi.fn(async () =>
         o.ligne === false
           ? null
           : {
               id: L1,
+              auteur: "apporteur",
+              nature: "contact",
+              declareAt: OUVERT_LE,
               demandeId: o.autreDemande ? "99999999-9999-4999-8999-999999999999" : D,
               controle: o.controle ?? "coherent",
               controleAt: o.controleAt ?? null,
@@ -99,6 +146,9 @@ function monter(o: Opts = {}) {
       o.role === null ? null : { userId: "admin-1", role: o.role ?? "super_admin" },
     interrupteur: async () => o.interrupteur ?? true,
     db: {
+      teamMemberDemande: {
+        findUnique: vi.fn(async () => (o.siret ? { siren: "123456789", siret: null } : null)),
+      },
       $transaction: vi.fn(async (fn) => fn(tx as never)),
       adminUser: {
         findUnique: vi.fn(async () =>
@@ -116,7 +166,7 @@ function monter(o: Opts = {}) {
     revalider,
     maintenant: () => MAINTENANT,
   };
-  return { deps, tx, ecritures, traces, revalider, requetes };
+  return { deps, tx, ecritures, traces, traceesTx, revalider, requetes };
 }
 
 const ouverture = (extra: Record<string, unknown> = {}) => ({
@@ -126,8 +176,14 @@ const ouverture = (extra: Record<string, unknown> = {}) => ({
   motif: MOTIF,
   ...extra,
 });
+const FAITS = "L'appel déclaré ne correspond à aucun échange avec le client.";
 const cloture = (extra: Record<string, unknown> = {}) =>
-  ouverture({ decision: "maintenir", motif: "Vérifié auprès de l'équipe, appel réel", ...extra });
+  ouverture({
+    decision: "maintenir",
+    motif: "Vérifié auprès de l'équipe, appel réel",
+    faits: FAITS,
+    ...extra,
+  });
 const OUVERT_LE = new Date("2026-12-10T08:00:00Z");
 const enExamen = (o: Opts = {}): Opts => ({
   controle: "doute",
@@ -194,13 +250,17 @@ describe("ouvrirExamen", () => {
     expect(m.ecritures).toEqual([]);
   });
 
-  it("le verrou FOR UPDATE est la première requête SQL, sur la demande", async () => {
-    const m = monter();
+  it("verrous : consultatifs (SIREN puis demande) d'abord, puis la ligne en FOR UPDATE, avant toute lecture", async () => {
+    const m = monter({ siret: true });
     await ouvrirExamen(ouverture(), m.deps, chemin);
+    const cles = m.tx.$executeRaw.mock.calls.map((c) => String((c as unknown[])[1]));
+    expect(cles).toEqual(["apporteurs-siren:123456789", `apporteurs-demande:${D}`]);
     const [gabarit] = m.tx.$queryRaw.mock.calls[0] as unknown as [TemplateStringsArray];
     const sql = gabarit.join("?");
     expect(sql).toContain("FOR UPDATE");
     expect(sql).toContain("team_member_demandes");
+    const dernierConsultatif = Math.max(...m.tx.$executeRaw.mock.invocationCallOrder);
+    expect(dernierConsultatif).toBeLessThan(m.tx.$queryRaw.mock.invocationCallOrder[0]!);
     expect(m.tx.$queryRaw.mock.invocationCallOrder[0]).toBeLessThan(
       Math.min(
         ...m.tx.teamMemberDemande.findUnique.mock.invocationCallOrder,
@@ -209,11 +269,101 @@ describe("ouvrirExamen", () => {
     );
   });
 
-  it("clôture : le même verrou FOR UPDATE part en premier", async () => {
+  it("clôture : les mêmes verrous partent en premier", async () => {
     const m = monter(enExamen());
     await cloreExamen(cloture(), m.deps, chemin);
+    expect(m.tx.$executeRaw).toHaveBeenCalled();
     const [gabarit] = m.tx.$queryRaw.mock.calls[0] as unknown as [TemplateStringsArray];
     expect(gabarit.join("?")).toContain("FOR UPDATE");
+    expect(m.tx.$executeRaw.mock.invocationCallOrder[0]).toBeLessThan(
+      m.tx.$queryRaw.mock.invocationCallOrder[0]!,
+    );
+  });
+
+  describe("clôture « maintenir » : réservation rejouée", () => {
+    beforeEach(() => controler.mockReset());
+    const reservee = {
+      presentationId: "p9",
+      affectation: "gardee",
+      motif: null,
+      creee: true,
+    };
+
+    it("SIRET + contact d'apporteur, sans présentation : contrôles rejoués, présentation liée, e-mail « réservée » une fois", async () => {
+      controler.mockResolvedValue(reservee);
+      const m = monter({ ...enExamen(), siret: true });
+      const apres = vi.fn(async () => undefined);
+      const r = await cloreExamen(cloture(), { ...m.deps, apresReservation: apres }, chemin);
+      expect(r.ok).toBe(true);
+      expect(controler).toHaveBeenCalledTimes(1);
+      expect(controler.mock.calls[0]![1]).toMatchObject({
+        apporteurId: "a1",
+        siren: "123456789",
+        siret: "12345678900011",
+        declareAt: OUVERT_LE,
+        controle: "coherent",
+      });
+      expect(m.tx.teamMemberDemande.updateMany).toHaveBeenCalledTimes(1);
+      expect(m.ecritures.at(-1)!.data).toMatchObject({
+        presentationId: "p9",
+        affectation: "gardee",
+      });
+      expect(apres).toHaveBeenCalledTimes(1);
+      expect(apres).toHaveBeenCalledWith({
+        demandeId: D,
+        presentationId: "p9",
+        contactAt: OUVERT_LE,
+      });
+    });
+
+    it("réservation impossible : demande « à trancher », alerte équipe APRÈS la transaction, aucun e-mail", async () => {
+      controler.mockResolvedValue({
+        presentationId: null,
+        affectation: "a_trancher",
+        motif: "occupee",
+        creee: false,
+      });
+      const m = monter({ ...enExamen(), siret: true });
+      const apres = vi.fn();
+      const alerte = vi.fn(async () => true);
+      const r = await cloreExamen(
+        cloture(),
+        { ...m.deps, apresReservation: apres, alerterReservationImpossible: alerte },
+        chemin,
+      );
+      expect(r.ok).toBe(true);
+      expect(m.ecritures.at(-1)!.data).toMatchObject({ affectation: "a_trancher" });
+      expect(alerte).toHaveBeenCalledWith(D, "occupee");
+      expect(apres).not.toHaveBeenCalled();
+      expect(alerte.mock.invocationCallOrder[0]).toBeGreaterThan(
+        m.tx.teamMemberDemande.updateMany.mock.invocationCallOrder[0]!,
+      );
+    });
+
+    it("sans SIRET (cas ordinaire) ou « ne pas retenir » : rien n'est rejoué", async () => {
+      const m = monter(enExamen());
+      await cloreExamen(cloture(), m.deps, chemin);
+      expect(controler).not.toHaveBeenCalled();
+      const n = monter({ ...enExamen(), siret: true });
+      await cloreExamen(cloture({ decision: "ne_pas_retenir" }), n.deps, chemin);
+      expect(controler).not.toHaveBeenCalled();
+    });
+
+    it("une panne de l'e-mail ne défait pas la clôture", async () => {
+      controler.mockResolvedValue(reservee);
+      const m = monter({ ...enExamen(), siret: true });
+      const r = await cloreExamen(
+        cloture(),
+        {
+          ...m.deps,
+          apresReservation: async () => {
+            throw new Error("file en panne");
+          },
+        },
+        chemin,
+      );
+      expect(r.ok).toBe(true);
+    });
   });
 
   it("un motif de deux lettres séparées par treize espaces est refusé", async () => {
@@ -329,6 +479,147 @@ describe("ouvrirExamen", () => {
   });
 });
 
+describe("suites sur la commission : ce qui s'est réellement passé", () => {
+  const avecSuites = (m: ReturnType<typeof monter>, suites: DepsExamen["suites"]) => {
+    m.deps = { ...m.deps, suites } as DepsExamen;
+    return m;
+  };
+
+  it("la suite réussit : le message nomme la commission annulée", async () => {
+    const m = avecSuites(monter(enExamen({ nee: true })), {
+      apresNonRetenu: async () => ({ applique: true, annulees: 1 }),
+    });
+    const r = await cloreExamen(cloture({ decision: "ne_pas_retenir" }), m.deps, chemin);
+    expect(r.ok && r.message).toBe(
+      "Appel non retenu. La présentation liée à cet appel est terminée. La commission non facturée est annulée.",
+    );
+    expect(r).not.toHaveProperty("suiteEchouee");
+  });
+
+  it("commission déjà versée : laissée telle quelle, dit à l'écran", async () => {
+    const m = avecSuites(monter(enExamen({ nee: true })), {
+      apresNonRetenu: async () => ({ applique: true, dejaVersees: 1, alerte: true }),
+    });
+    const r = await cloreExamen(cloture({ decision: "ne_pas_retenir" }), m.deps, chemin);
+    expect(r.ok && r.message).toContain("laissée telle quelle, l'équipe est prévenue");
+  });
+
+  it("commission déjà versée, alerte non partie : l'écran n'affirme jamais que l'équipe est prévenue", async () => {
+    const m = avecSuites(monter(enExamen({ nee: true })), {
+      apresNonRetenu: async () => ({ applique: true, dejaVersees: 1, alerte: false }),
+    });
+    const r = await cloreExamen(cloture({ decision: "ne_pas_retenir" }), m.deps, chemin);
+    expect(r.ok && r.message).toContain("à examiner dans Apporteurs › Commissions");
+    expect(r.ok && r.message).not.toContain("prévenue");
+  });
+
+  it("la suite échoue : alerte interne (code et identifiant seulement), dite à l'écran, examen écrit", async () => {
+    const alerter = vi.fn(async () => true);
+    const m = avecSuites(monter(enExamen({ nee: true })), {
+      apresNonRetenu: async () => {
+        throw Object.assign(new Error("secret client@example.test"), { code: "P2034" });
+      },
+      alerterEchec: alerter,
+    });
+    const spy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const r = await cloreExamen(cloture({ decision: "ne_pas_retenir" }), m.deps, chemin);
+    expect(r).toMatchObject({ ok: true, suiteEchouee: true });
+    expect(r.ok && r.message).toContain("l'équipe est prévenue");
+    expect(alerter).toHaveBeenCalledWith("p1", "P2034", "cloture");
+    expect(JSON.stringify([...alerter.mock.calls, ...spy.mock.calls])).not.toContain("client@");
+    expect(m.ecritures).toHaveLength(1);
+    spy.mockRestore();
+  });
+
+  it("la suite ET l'alerte échouent : l'examen reste écrit, l'écran le dit", async () => {
+    const m = avecSuites(monter(enExamen({ nee: true })), {
+      apresNonRetenu: async () => {
+        throw new Error("panne");
+      },
+      alerterEchec: async () => {
+        throw new Error("panne aussi");
+      },
+    });
+    const spy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const r = await cloreExamen(cloture({ decision: "ne_pas_retenir" }), m.deps, chemin);
+    expect(r).toMatchObject({ ok: true, suiteEchouee: true });
+    expect(r.ok && r.message).not.toContain("l'équipe est prévenue");
+    expect(r.ok && r.message).toContain("n'a pas pu être prévenue");
+    expect(m.ecritures).toHaveLength(1);
+    spy.mockRestore();
+  });
+
+  it("la suite échoue et l'alerte d'échec n'est pas partie (faux) : l'écran ne dit pas « prévenue »", async () => {
+    const m = avecSuites(monter(enExamen({ nee: true })), {
+      apresNonRetenu: async () => {
+        throw new Error("panne");
+      },
+      alerterEchec: async () => false,
+    });
+    const spy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const r = await cloreExamen(cloture({ decision: "ne_pas_retenir" }), m.deps, chemin);
+    expect(r.ok && r.message).not.toContain("l'équipe est prévenue");
+    spy.mockRestore();
+  });
+
+  it("ouverture : la suite échoue, l'équipe est prévenue et l'écran le dit", async () => {
+    const alerter = vi.fn(async () => true);
+    const m = avecSuites(monter({ nee: true }), {
+      apresOuverture: async () => {
+        throw new Error("panne");
+      },
+      alerterEchec: alerter,
+    });
+    const spy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const r = await ouvrirExamen(ouverture(), m.deps, chemin);
+    expect(r).toMatchObject({ ok: true, suiteEchouee: true });
+    expect(r.ok && r.message).toContain("Examen ouvert.");
+    expect(alerter).toHaveBeenCalledTimes(1);
+    expect(alerter).toHaveBeenCalledWith("p1", expect.any(String), "ouverture");
+    spy.mockRestore();
+  });
+
+  it("ouverture : « erreur » rendu par l'alerte « déjà versée » = échec de la suite, examen écrit", async () => {
+    const alerter = vi.fn(async () => true);
+    const m = avecSuites(monter({ nee: true }), {
+      apresOuverture: async () => "erreur",
+      alerterEchec: alerter,
+    });
+    const spy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const r = await ouvrirExamen(ouverture(), m.deps, chemin);
+    expect(r).toMatchObject({ ok: true, suiteEchouee: true });
+    expect(m.ecritures.length).toBeGreaterThan(0);
+    expect(alerter).toHaveBeenCalledTimes(1);
+    spy.mockRestore();
+    for (const etat of ["envoyee", "rien"]) {
+      const n = avecSuites(monter({ nee: true }), { apresOuverture: async () => etat });
+      expect(await ouvrirExamen(ouverture(), n.deps, chemin)).toEqual({
+        ok: true,
+        message: "Examen ouvert.",
+        ligneId: expect.any(String),
+      });
+    }
+  });
+
+  it("le texte d'alerte d'échec diffère : ouverture = à la main, clôture = rejouée", async () => {
+    const envoyes: string[] = [];
+    vi.doMock("@/features/apporteurs-reseau/alerte-interne", () => ({
+      alerteInterne: async (a: { message: string }) => {
+        envoyes.push(a.message);
+        return true;
+      },
+    }));
+    const { depsExamenParDefaut } = await import("../examen-appel");
+    const d = depsExamenParDefaut({ session: async () => null, revalider: () => undefined });
+    await d.suites?.alerterEchec?.("p1", "X", "ouverture");
+    await d.suites?.alerterEchec?.("p1", "X", "cloture");
+    vi.doUnmock("@/features/apporteurs-reseau/alerte-interne");
+    expect(envoyes[0]).toContain("à la main");
+    expect(envoyes[0]).not.toContain("rejouée");
+    expect(envoyes[1]).toContain("rejouée au passage quotidien");
+  });
+});
+
 describe("cloreExamen", () => {
   it("maintenir : doute → coherent ; le motif de clôture s'ajoute au texte chiffré d'ouverture", async () => {
     const m = monter(enExamen());
@@ -349,7 +640,8 @@ describe("cloreExamen", () => {
   it("ne pas retenir : doute → non_retenue", async () => {
     const m = monter(enExamen());
     const r = await cloreExamen(cloture({ decision: "ne_pas_retenir" }), m.deps, chemin);
-    expect(r).toMatchObject({ ok: true, message: "Appel non retenu." });
+    expect(r).toMatchObject({ ok: true });
+    expect(r.ok && r.message).toContain("Aucune présentation n'était liée à cet appel");
     expect(m.ecritures[0]!.data["controle"]).toBe("non_retenue");
     expect(dechiffrerParole(m.ecritures[0]!.data["controleMotif"] as string)).toContain(
       "Clôture (non retenu) : ",
@@ -433,5 +725,85 @@ describe("délai de 15 jours, heure de Paris", () => {
     expect(delaiDepasse(d, new Date("2027-01-19T22:00:00Z"))).toBe(false); // 19 janvier, 23 h à Paris
     expect(delaiDepasse(d, new Date("2027-01-19T23:30:00Z"))).toBe(true); // 20 janvier à Paris
     expect(delaiDepasse(d, new Date("2027-02-01T09:00:00Z"))).toBe(true);
+  });
+});
+
+describe("courrier à l'apporteur après une clôture « non retenu »", () => {
+  const courrier = () => vi.fn(async () => "envoye" as const);
+
+  it("défavorable → un courrier, APRÈS la transaction, avec les faits seuls (jamais le motif interne)", async () => {
+    const m = monter(enExamen());
+    const envoi = courrier();
+    let apresTransaction = false;
+    const base = m.deps.db.$transaction;
+    m.deps.db.$transaction = (async (fn: never, o: never) => {
+      const r = await (base as never as (f: never, o: never) => Promise<unknown>)(fn, o);
+      apresTransaction = true;
+      return r;
+    }) as never;
+    envoi.mockImplementation((async () => {
+      expect(apresTransaction).toBe(true);
+      return "envoye";
+    }) as never);
+    const r = await cloreExamen(
+      cloture({ decision: "ne_pas_retenir", motif: "Motif interne confidentiel ici" }),
+      { ...m.deps, courrierNonRetenu: envoi },
+      chemin,
+    );
+    expect(r).toMatchObject({ ok: true });
+    expect(envoi).toHaveBeenCalledTimes(1);
+    expect(envoi).toHaveBeenCalledWith({ demandeId: D, ligneId: L1, faits: FAITS });
+    expect(JSON.stringify(envoi.mock.calls)).not.toContain("Motif interne");
+    // Les faits sont gardés chiffrés dans la transaction (rejeu possible), jamais en clair.
+    expect(m.traceesTx).toHaveLength(1);
+    expect(m.traceesTx[0]).toMatchObject({ action: "demande.appel_examen_courrier" });
+    expect(JSON.stringify(m.traceesTx)).not.toContain("ne correspond à aucun");
+  });
+
+  it("favorable → aucun courrier, aucune trace de faits, faits non exigés", async () => {
+    const m = monter(enExamen());
+    const envoi = courrier();
+    const r = await cloreExamen(
+      cloture({ faits: null }),
+      { ...m.deps, courrierNonRetenu: envoi },
+      chemin,
+    );
+    expect(r).toMatchObject({ ok: true });
+    expect(envoi).not.toHaveBeenCalled();
+    expect(m.traceesTx).toHaveLength(0);
+  });
+
+  it.each([null, "", "   ", "trop court"])(
+    "faits %j → clôture refusée, rien n'est écrit",
+    async (faits) => {
+      const m = monter(enExamen());
+      const envoi = courrier();
+      const r = await cloreExamen(
+        cloture({ decision: "ne_pas_retenir", faits }),
+        { ...m.deps, courrierNonRetenu: envoi },
+        chemin,
+      );
+      expect(r).toMatchObject({ ok: false, code: "faits_manquants" });
+      expect(m.deps.db.$transaction).not.toHaveBeenCalled();
+      expect(envoi).not.toHaveBeenCalled();
+    },
+  );
+
+  it("échec du courrier → clôture gardée, équipe prévenue, message honnête ; le rejeu est dans le module d'envoi", async () => {
+    const m = monter(enExamen());
+    const alerte = vi.fn(async () => true);
+    const r = await cloreExamen(
+      cloture({ decision: "ne_pas_retenir" }),
+      {
+        ...m.deps,
+        courrierNonRetenu: vi.fn(async () => "echec" as const),
+        alerterCourrierNonParti: alerte,
+      },
+      chemin,
+    );
+    expect(r).toMatchObject({ ok: true, courrierNonParti: true });
+    expect((r as { message: string }).message).toContain("n'est pas parti");
+    expect(alerte).toHaveBeenCalledWith(D, L1);
+    expect(m.traceesTx).toHaveLength(1);
   });
 });

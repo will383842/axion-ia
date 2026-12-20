@@ -34,6 +34,19 @@ const monter = (
   );
 
 describe("FormulaireExamen", () => {
+  it("ouvert : une phrase dit, avant l'envoi, ce que « Ne pas retenir » arrête ; absente avant l'ouverture", () => {
+    monter("2027-01-05T09:00:00Z");
+    const phrase = screen.getByText(/met fin à la présentation liée à cet appel/);
+    expect(phrase.textContent).toContain("à sa commission si elle n'est pas encore versée");
+    expect(phrase.textContent).toContain("Une commission déjà versée n'est pas modifiée");
+    expect(document.querySelectorAll("#examen-effet-non-retenu")).toHaveLength(1);
+    const bouton = screen.getByRole("button", { name: "Ne pas retenir" });
+    expect(bouton.getAttribute("aria-describedby")).toBe(phrase.id);
+    cleanup();
+    monter(null);
+    expect(screen.queryByText(/met fin à la présentation/)).toBeNull();
+  });
+
   it("à ouvrir : rappel, un seul bouton plein « Ouvrir un examen », motif obligatoire, champs de 44 px", () => {
     const { container } = monter(null);
     expect(screen.getByText("Ne demandez jamais au client de confirmer l'appel.")).toBeTruthy();

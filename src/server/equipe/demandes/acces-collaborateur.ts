@@ -12,11 +12,23 @@
  */
 import { coordonneesMasquees } from "@/lib/equipe/masque-coordonnees";
 import { decryptPii } from "@/lib/pii-crypto";
+import { lireTelephone } from "@/server/equipe/demandes/telephone-lisible";
 import { prisma } from "@/lib/prisma";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { ecarterPourDemandeEffacement } from "@/server/rgpd/ecarter-au-lieu-d-effacer";
 
 const MAX = 200;
+
+/** Un champ illisible rend `null` (la ligne reste visible), jamais une liste entière en erreur. */
+function lireChampLisible(v: string | null | undefined): string | null {
+  if (!v) return null;
+  try {
+    return decryptPii(v);
+  } catch {
+    console.error("[acces-collaborateur] champ de contact illisible sur une ligne");
+    return null;
+  }
+}
 
 export async function accesDemandesContactAllume(): Promise<boolean> {
   try {
@@ -121,9 +133,14 @@ export async function lireAccesDemandesContact(
       avecCoordonnees,
       masquee: masque,
       entreprise: s && !masque ? txt(s.companyName) : null,
-      contact: s && !masque ? txt(decryptPii(s.contactName)) : null,
-      telephone: !masque && s?.contactPhone ? txt(decryptPii(s.contactPhone)) : null,
-      email: s && !masque ? txt(decryptPii(s.contactEmail)) : null,
+      contact: s && !masque ? txt(lireChampLisible(s.contactName)) : null,
+      // Régime appel : le numéro n'est montré que si le client a accepté d'être rappelé (même règle que la carte d'appel).
+      // Anciennes demandes (sans régime, `garde_v3`) : l'accord n'y est pas une condition de leur écran, comportement gardé.
+      telephone:
+        !masque && s?.contactPhone && (l.regime !== "appel_v4" || l.rappelSouhaite === true)
+          ? txt(lireTelephone(s.contactPhone, "acces-collaborateur").telephone)
+          : null,
+      email: s && !masque ? txt(lireChampLisible(s.contactEmail)) : null,
       // Texte libre du client : ni affichée ni exportée avant la prise, comme le reste.
       ville: masque ? null : txt(d.ville),
       message: masque ? null : txt(d.message),

@@ -56,6 +56,12 @@ vi.mock("@/server/content-gen/scheduler/anti-burst", async () => {
     msSinceStartOfDay: vi.fn(() => 43_200_000),
   };
 });
+// Le plafond quotidien global lit, lui, l'heure de PARIS : sans ce mock, « plus d'un article » était
+// faux chaque nuit de minuit à 8 h (plafond 3 étalé sur 24 h → un seul article permis).
+vi.mock("@/server/content-gen/plan-365/jour", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/server/content-gen/plan-365/jour")>()),
+  msDepuisDebutJourParis: vi.fn(() => 43_200_000),
+}));
 
 // Reprise du retard (2026-08-15) — hors sujet ici : neutralisée.
 vi.mock("@/server/content-gen/recovery/backlog-recovery", async (importOriginal) => ({

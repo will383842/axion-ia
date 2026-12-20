@@ -4,6 +4,7 @@
 // celles d'Axion-IA.com (reste de la fenêtre offerte, durée de son tour). Aucun envoi, aucune
 // alerte hors console.
 import {
+  clientAppeleNote,
   etatRappel,
   LIBELLES_MOTIF_ARRET,
   type LigneRappel,
@@ -12,10 +13,10 @@ import {
 import { libelleDureeOuvree } from "@/lib/equipe/libelles-duree";
 import { minutesOuvreesEntre } from "@/lib/heures-ouvrees";
 import { ajouterJoursOuvresDemandes, calendrierDemandes } from "@/lib/equipe/jours-ouvres-demandes";
-import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { hhMm, jjmm, LIBELLES_ISSUE, type IssueDemande } from "@/server/equipe/demandes/console";
 import { JOB_ID_DEMANDE_VIA_PAGE } from "@/server/equipe/demandes/reprise";
+import { lireTelephone } from "@/server/equipe/demandes/telephone-lisible";
 
 type Db = Pick<typeof prisma, "teamMemberDemande" | "submission" | "teamMember" | "emailLog">;
 
@@ -32,6 +33,8 @@ export interface EntreeCarte {
   recueAt: Date;
   rappelSouhaite: boolean;
   telephone: string | null;
+  /** Le numéro existe mais n'a pas pu être lu : « Téléphone illisible », sans lien d'appel. */
+  telephoneIllisible?: boolean;
   emailNonRemis: boolean;
   ligne: LigneRappel;
 }
@@ -51,6 +54,7 @@ export interface CarteRappel {
   recueLe: string;
   rappelSouhaite: boolean;
   telephone: string | null;
+  telephoneIllisible: boolean;
   gestes: { reprendre: boolean; joint: boolean; pasJoint: boolean };
   tri: number;
   creeAt: Date;
@@ -167,6 +171,12 @@ export function construireCarte(e: EntreeCarte, maintenant: Date): CarteRappel {
         const i = LIBELLES_ISSUE[l.issue as IssueDemande] ?? l.issue;
         etiquette = `Terminé · ${i}`;
       } else if (s.motifFin === "relances_finies") etiquette = "Terminé · relances finies";
+      else if (s.motifFin === "attribuee")
+        etiquette = clientAppeleNote(l)
+          ? "Attribuée à un apporteur"
+          : "Attribuée à un apporteur · Appel du client non noté";
+      else if (s.motifFin === "autre_apporteur")
+        etiquette = "Terminé · entreprise réservée par un autre apporteur";
       else {
         const m =
           (LIBELLES_MOTIF_ARRET as Record<string, string>)[l.relancesMotif ?? ""] ??
@@ -190,6 +200,7 @@ export function construireCarte(e: EntreeCarte, maintenant: Date): CarteRappel {
     recueLe: `${jjmm(e.recueAt)} à ${hhMm(e.recueAt)}`,
     rappelSouhaite: e.rappelSouhaite,
     telephone: e.telephone,
+    telephoneIllisible: e.telephoneIllisible === true && !e.telephone,
     gestes,
     tri,
     creeAt: l.creeAt,
@@ -270,6 +281,7 @@ export async function lireFileRappel(maintenant: Date, db: Db = prisma): Promise
     const cartes = demandes.map((d) => {
       const s = parSub.get(d.submissionId);
       const m = parMembre.get(d.memberId);
+      const tel = lireTelephone(s?.contactPhone, "file-rappel");
       const ligne: LigneRappel = {
         informe: d.informe,
         creeAt: d.creeAt,
@@ -299,7 +311,8 @@ export async function lireFileRappel(maintenant: Date, db: Db = prisma): Promise
           lieu: m?.locationLabel ?? null,
           recueAt: s?.submittedAt ?? d.creeAt,
           rappelSouhaite: d.rappelSouhaite,
-          telephone: s?.contactPhone ? decryptPii(s.contactPhone) : null,
+          telephone: tel.telephone,
+          telephoneIllisible: tel.illisible,
           emailNonRemis: nonRemis.has(`${JOB_ID_DEMANDE_VIA_PAGE}${d.id}`),
           ligne,
         },

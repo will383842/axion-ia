@@ -7,7 +7,7 @@ export type VerificationVue = { phase: "en_cours"; avantLe: Date | null } | { ph
 
 export const TEXTES_VERIFICATION = {
   enCoursAvecDate: (date: string) =>
-    `En cours de vérification. Nous vous répondons avant le ${date}.`,
+    `Votre virement attend la fin d'un examen, au plus tard le ${date}.`,
   enCoursSansDate: "En cours de vérification. Nous revenons vers vous.",
   terminee: "Vérification terminée. Votre commission suit son cours.",
 } as const;

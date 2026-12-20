@@ -17,7 +17,7 @@
 import { EMPREINTES_CONTRAT_2_8_AVEC_CLAUSE_TRANSITOIRE } from "./avenant/console-texte";
 import { CONTRAT_VERSION } from "./contrat-v2";
 import { contrat2_11Actif } from "./interrupteur-contrat-2-11";
-import { PROTECTION_MOIS, ajouterMois, finDuNiemeJourParis } from "./regles";
+import { PROTECTION_MOIS, ajouterMois, debutDeLIntervalle, finDuNiemeJourParis } from "./regles";
 
 /** Durée de la réservation provisoire, à compter de la saisie (`recueAt`). */
 export const RESERVATION_PROVISOIRE_JOURS = 60;
@@ -531,11 +531,18 @@ export function rendezVousRecevable(e: {
    * Absent : comportement inchangé.
    */
   modeReservation?: boolean;
+  /**
+   * Réception de la demande `appel_v4` d'où est NÉE cette présentation, par un contact déclaré à temps
+   * (`lireReceptionsAppel`). Ne change QUE la borne basse de la prise : un rendez-vous pris à partir de la
+   * réception compte comme pris pendant la réservation. Absente ou illisible : comportement inchangé.
+   */
+  receptionDemandeAppel?: Date | null;
   maintenant: Date;
 }): { ok: true } | { ok: false; motif: MotifRendezVousRefuse } {
   const pris = e.prisAt.getTime();
+  const debut = debutDeLIntervalle(e.recueAt, e.receptionDemandeAppel);
   if (e.modeReservation === true) {
-    if (!(pris >= e.recueAt.getTime())) {
+    if (!(pris >= debut)) {
       // Même levée que E9b : saisie ET prise dans la fenêtre de page. La réservation suffit alors
       // (contrat 2.11), sans condition de tenue.
       const f = e.fenetrePage;
@@ -553,7 +560,7 @@ export function rendezVousRecevable(e: {
       return { ok: false, motif: "pris_apres_reservation" };
     return { ok: true };
   }
-  if (!(pris >= e.recueAt.getTime())) {
+  if (!(pris >= debut)) {
     const f = e.fenetrePage;
     const recue = e.recueAt.getTime();
     if (

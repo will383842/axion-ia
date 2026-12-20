@@ -12,6 +12,8 @@ import {
 } from "@/features/apporteurs-reseau/actions-etablissement";
 import type { EtatAction } from "@/features/apporteurs-reseau/actions-presentations";
 
+import { useAnnonceDuResultat } from "./ConfirmationReponse";
+
 const INITIAL: EtatAction = { etat: "initial" };
 
 export function EtendreALEntreprise({ id }: { id: string }) {
@@ -20,6 +22,7 @@ export function EtendreALEntreprise({ id }: { id: string }) {
   const [apercu, setApercu] = useState<Array<{ siret: string; raison: string }> | null>(null);
   const [erreurApercu, setErreurApercu] = useState<string | null>(null);
   const [lecture, lire] = useTransition();
+  const annonce = useAnnonceDuResultat(etat);
   // Avant de valider, la liste de ce qui sera EXCLU (art. 3.3, relecture de a1).
   const demander = () =>
     lire(async () => {
@@ -31,6 +34,7 @@ export function EtendreALEntreprise({ id }: { id: string }) {
       } else setErreurApercu(r.message);
     });
   if (etat.etat === "ok") {
+    if (annonce) return null;
     return (
       <p
         role="status"

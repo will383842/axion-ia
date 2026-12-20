@@ -16,6 +16,13 @@ const bd = vi.hoisted(() => ({
   validations: [] as Ligne[],
   ecritures: 0,
   lecturesPresentations: 0,
+  /** Réception de la demande `appel_v4` d'où est née une présentation (`lireReceptionsAppel`). */
+  receptions: new Map<string, Date>(),
+}));
+
+vi.mock("../reception-appel", () => ({
+  lireReceptionsAppel: async (ids: readonly string[]) =>
+    new Map([...bd.receptions].filter(([id]) => ids.includes(id))),
 }));
 
 vi.mock("@/lib/security/email-hash", () => ({
@@ -30,14 +37,22 @@ vi.mock("@/lib/prisma", () => ({
       findMany: async ({
         where,
       }: {
-        where: { id: { in: string[] }; statut: string; recueAt: { lte: Date } };
+        where: {
+          id: { in: string[] };
+          statut: string;
+          recueAt?: { lte: Date };
+          OR?: [{ recueAt: { lte: Date } }, { id: { in: string[] } }];
+        };
       }) => {
         bd.lecturesPresentations += where.id.in.length;
+        const avant = (p: Ligne, lte: Date) => (p.recueAt as Date).getTime() <= lte.getTime();
         return bd.presentations.filter(
           (p) =>
             where.id.in.includes(p.id as string) &&
             p.statut === where.statut &&
-            (p.recueAt as Date).getTime() <= where.recueAt.lte.getTime(),
+            (where.OR
+              ? avant(p, where.OR[0].recueAt.lte) || where.OR[1].id.in.includes(p.id as string)
+              : avant(p, where.recueAt!.lte)),
         );
       },
     },
@@ -227,6 +242,7 @@ beforeEach(() => {
     if (Array.isArray(bd[k])) (bd[k] as unknown[]).length = 0;
   bd.ecritures = 0;
   bd.lecturesPresentations = 0;
+  bd.receptions.clear();
   vi.stubEnv("APPORTEURS_VALIDATION_RDV", "true");
   // Lot 5b : éteint par défaut dans chaque test (les stubs précédents persistent).
   delete process.env.APPORTEURS_RESERVATION_SUFFIT;
@@ -239,6 +255,34 @@ describe("proposerPourRendezVous", () => {
     presentation("p1");
     evenement("e1", "dirigeant@acme-industrie.fr", { status: "canceled" });
     expect(await proposerPourRendezVous({ calendlyEventId: "e1" })).toBe(1);
+  });
+
+  describe("présentation née d'un contact appel_v4 déclaré à temps", () => {
+    // Déclarée APRÈS la prise du rendez-vous (PRIS), mais la demande a été reçue avant.
+    const DECLAREE = new Date("2026-11-06T10:00:00Z");
+
+    it("rendez-vous pris après la réception de la demande : proposé", async () => {
+      presentation("p1", { recueAt: DECLAREE });
+      bd.receptions.set("p1", new Date("2026-11-04T10:00:00Z"));
+      evenement("e1", "dirigeant@acme-industrie.fr");
+      expect(await proposerPourRendezVous({ calendlyEventId: "e1" })).toBe(1);
+      expect(bd.propositions[0]).toMatchObject({ presentationId: "p1", motif: "email_exact" });
+    });
+
+    it("rendez-vous pris avant la réception de la demande : rien", async () => {
+      presentation("p1", { recueAt: DECLAREE });
+      bd.receptions.set("p1", new Date("2026-11-05T10:00:01Z"));
+      evenement("e1", "dirigeant@acme-industrie.fr");
+      expect(await proposerPourRendezVous({ calendlyEventId: "e1" })).toBe(0);
+      expect(bd.propositions).toHaveLength(0);
+    });
+
+    it("déclaration tardive ou absente (aucune réception lue) : rien, comme avant", async () => {
+      presentation("p1", { recueAt: DECLAREE });
+      evenement("e1", "dirigeant@acme-industrie.fr");
+      expect(await proposerPourRendezVous({ calendlyEventId: "e1" })).toBe(0);
+      expect(bd.propositions).toHaveLength(0);
+    });
   });
 
   it("Calendly « no_show » : rien n'est proposé", async () => {

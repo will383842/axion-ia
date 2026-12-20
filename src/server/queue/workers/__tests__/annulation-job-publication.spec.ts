@@ -12,6 +12,7 @@ const {
   workerCtorMock,
   capturedProcessor,
   articleCreateMock,
+  traductionCreateMock,
   cgUpdateMock,
   enqueueIndexingMock,
   txJobUpdateMany,
@@ -31,6 +32,7 @@ const {
     }),
     capturedProcessor: captured,
     articleCreateMock: vi.fn(),
+    traductionCreateMock: vi.fn(),
     cgUpdateMock: vi.fn().mockResolvedValue(undefined),
     enqueueIndexingMock: vi.fn(),
     txJobUpdateMany: vi.fn(),
@@ -72,7 +74,7 @@ vi.mock("@/lib/prisma", () => {
     articleTag: { upsert: vi.fn().mockResolvedValue({ id: "tag-1" }) },
     articleTranslation: {
       update: vi.fn().mockResolvedValue({}),
-      create: vi.fn().mockResolvedValue({}),
+      create: traductionCreateMock,
     },
     contentGenJob: {
       update: vi.fn().mockResolvedValue({}),
@@ -217,6 +219,8 @@ describe("publication d'un job annulé", { timeout: 30_000 }, () => {
     vi.setSystemTime(new Date("2026-12-02T09:00:00.000Z"));
     reviewFindMock.mockReset();
     articleCreateMock.mockReset();
+    traductionCreateMock.mockReset();
+    traductionCreateMock.mockResolvedValue({});
     articleCreateMock.mockImplementation(async (a: { data: { indexationTier?: string } }) => ({
       id: "art-1",
       slug: "titre",
@@ -451,6 +455,17 @@ describe("publication d'un job annulé", { timeout: 30_000 }, () => {
       expect(JSON.stringify(cgUpdateManyMock.mock.calls)).not.toContain("primaryKeyword");
     });
 
+    it("liens internes absents : complétés avant la porte, et le texte jugé est le texte publié", async () => {
+      const porte = vi.fn().mockResolvedValue({ action: "publier", verdict: publiable });
+      await lancer(porte);
+      const juge = (porte.mock.calls[0] as unknown[])[2] as { bodyHtml: string };
+      const liens = new Set([...juge.bodyHtml.matchAll(/href="(\/[^"]*)"/g)].map((m) => m[1]));
+      expect(liens.size).toBeGreaterThanOrEqual(3);
+      const publie = (traductionCreateMock.mock.calls[0] as [{ data: { body: string } }])[0].data
+        .body;
+      for (const lien of liens) expect(publie).toContain(`href="${lien}"`);
+    });
+
     it("publié : la réservation est gardée", async () => {
       await lancer();
       expect(articleCreateMock).toHaveBeenCalledTimes(1);
@@ -469,6 +484,8 @@ describe("publication d'un job annulé", { timeout: 30_000 }, () => {
       await lancer(porte);
       expect(intentionLire).not.toHaveBeenCalled();
       expect((porte.mock.calls[0] as unknown[])[2]).not.toHaveProperty("primaryKeyword");
+      const transmis = (porte.mock.calls[0] as unknown[])[2] as { bodyHtml: string };
+      expect(transmis.bodyHtml).not.toContain("href=");
     });
   });
 });

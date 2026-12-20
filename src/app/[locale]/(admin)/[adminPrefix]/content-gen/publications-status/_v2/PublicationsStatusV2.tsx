@@ -160,7 +160,7 @@ export async function PublicationsStatusV2({ adminPrefix }: Props): Promise<Reac
             <form action={doRattrapage}>
               <ConfirmSubmitButton
                 className="admin-button-ghost"
-                confirmMessage={`Publier maintenant ${aRattraper.nombre}${aRattraper.plafonne ? " (ou plus)" : ""} contenu${aRattraper.nombre > 1 ? "s" : ""} approuvé${aRattraper.nombre > 1 ? "s" : ""} jamais publié${aRattraper.nombre > 1 ? "s" : ""} (liste ci-dessous) ? Les actualités de plus de ${AGE_MAX_ACTUALITE_JOURS} jours sont exclues et restent intactes. Celles dont la publication est déjà en file sont ignorées ; la mise en ligne reste soumise aux gardes habituelles (fenêtre horaire, plafond du jour, porte qualité). 200 fiches au plus par passage.`}
+                confirmMessage={`Publier maintenant ${aRattraper.nombre}${aRattraper.plafonne ? " (ou plus)" : ""} contenu${aRattraper.nombre > 1 ? "s" : ""} approuvé${aRattraper.nombre > 1 ? "s" : ""} jamais publié${aRattraper.nombre > 1 ? "s" : ""} (liste ci-dessous) ? Les actualités de plus de ${AGE_MAX_ACTUALITE_JOURS} jours sont exclues et restent intactes. Celles dont la publication est déjà en file sont ignorées ; la mise en ligne reste soumise aux gardes habituelles (plafond du jour, porte qualité). 200 fiches au plus par passage.`}
               >
                 Rattraper {aRattraper.nombre}
                 {aRattraper.plafonne ? "+" : ""} publication{aRattraper.nombre > 1 ? "s" : ""}{" "}

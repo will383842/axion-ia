@@ -4,6 +4,7 @@
 import { useActionState, useEffect, useState } from "react";
 
 import type { EtatExamen } from "@/server/actions/equipe/examen-appel";
+import { FAITS_MAX, FAITS_MIN } from "@/server/equipe/demandes/courrier-examen-defavorable-pur";
 import {
   delaiDepasse,
   MOTIF_EXAMEN_MAX,
@@ -39,19 +40,26 @@ export function FormulaireExamen({
   const ouvert = ouvertAt !== null;
   const [etat, envoyer, enCours] = useActionState(ouvert ? clore : ouvrir, null);
   const [motif, setMotif] = useState("");
+  const [faits, setFaits] = useState("");
   const [derniere, setDerniere] = useState(derniereLigneId);
   const [vu, setVu] = useState<unknown>(null);
   // Succès : saisie vidée. Refus : saisie gardée ; sur un conflit, la vraie dernière ligne.
   if (etat && etat !== vu) {
     setVu(etat);
-    if (etat.ok) setMotif("");
-    else if (etat.derniereLigneId !== undefined) setDerniere(etat.derniereLigneId ?? "");
+    if (etat.ok) {
+      setMotif("");
+      setFaits("");
+    } else if (etat.derniereLigneId !== undefined) setDerniere(etat.derniereLigneId ?? "");
   }
   const code = etat && !etat.ok ? etat.code : "";
   const surMotif = code === "motif_court";
+  const surFaits = code === "faits_manquants";
   useEffect(() => {
-    if (code) document.getElementById(surMotif ? "examen-motif" : "examen-erreur")?.focus();
-  }, [etat, code, surMotif]);
+    if (code)
+      document
+        .getElementById(surMotif ? "examen-motif" : surFaits ? "examen-faits" : "examen-erreur")
+        ?.focus();
+  }, [etat, code, surMotif, surFaits]);
   const date = ouvertAt ? new Date(ouvertAt) : null;
 
   return (
@@ -64,6 +72,12 @@ export function FormulaireExamen({
         <p>
           {texteDelaiExamen(date)}
           {delaiDepasse(date, new Date()) && <strong> {TEXTE_DELAI_DEPASSE}</strong>}
+        </p>
+      )}
+      {ouvert && (
+        <p id="examen-effet-non-retenu">
+          « Ne pas retenir » met fin à la présentation liée à cet appel, et à sa commission si elle
+          n&apos;est pas encore versée. Une commission déjà versée n&apos;est pas modifiée.
         </p>
       )}
       <label className="block">
@@ -83,6 +97,36 @@ export function FormulaireExamen({
           onChange={(e) => setMotif(e.target.value)}
         />
       </label>
+      {ouvert && (
+        <div className="space-y-2">
+          <label className="block">
+            Faits communiqués à l&apos;apporteur ({FAITS_MIN} caractères au moins, obligatoires pour
+            « Ne pas retenir »)
+            <textarea
+              id="examen-faits"
+              name="faits"
+              rows={4}
+              maxLength={FAITS_MAX}
+              aria-invalid={surFaits}
+              aria-describedby={surFaits ? "examen-erreur examen-faits-aide" : "examen-faits-aide"}
+              className={CHAMP}
+              value={faits}
+              onChange={(e) => setFaits(e.target.value)}
+            />
+          </label>
+          <p id="examen-faits-aide" className="text-sm">
+            Ce texte part tel quel par e-mail à l&apos;apporteur, avec son droit de contester par
+            écrit et notre réponse sous trente jours. Il ne part jamais à l&apos;entreprise. Le
+            motif ci-dessus reste interne : il n&apos;est jamais envoyé.
+          </p>
+          {faits.trim() !== "" && (
+            <div className="rounded border border-current/30 px-3 py-2" aria-live="polite">
+              <p className="text-sm font-semibold">Ce que l&apos;apporteur lira :</p>
+              <p className="whitespace-pre-line">{faits.trim()}</p>
+            </div>
+          )}
+        </div>
+      )}
       <div className="flex flex-wrap gap-3">
         {ouvert ? (
           <>
@@ -100,6 +144,7 @@ export function FormulaireExamen({
               name="decision"
               value="ne_pas_retenir"
               disabled={enCours}
+              aria-describedby="examen-effet-non-retenu"
               className={BORD}
             >
               Ne pas retenir

@@ -32,9 +32,25 @@ import { decryptPii, encryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { recouperApporteur, sirenNormalise } from "@/server/equipe/demandes/recoupement-apporteur";
+import { adminPath } from "@/lib/admin-path";
+import { SITE_URL } from "@/lib/site-url";
+import { emettreAttribuee } from "@/server/equipe/demandes/emetteurs-appel";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 
 import { lireEtablissementParSiret } from "./annuaire";
+import { alerterUrgent } from "./alerte-telegram";
+import {
+  CODE_CONFLIT,
+  CODE_OPTION_AUTRE_EN_COURS,
+  CODE_DEJA_SUIVIE,
+  EcritureAppelPerdue,
+  controlerAppel,
+  ecrireAppel,
+  estAppelV4,
+  lireDemandeAppel,
+  type ControleAppel,
+  type TxAppel,
+} from "./attribution-appel";
 import { annoncerAttribution } from "./attribution-annonce";
 import { lireAvenantEnregistre } from "./avenant/depot";
 import {
@@ -47,6 +63,7 @@ import {
 import { validationParRendezVousActive } from "./interrupteur-rendez-vous";
 import { ordreDeFile } from "./file-attente-regles";
 import { lireAutresOccupants } from "./occupation";
+import { verrouillerDemande } from "./option-appel";
 import {
   finDeProtectionRendezVous,
   finReservation,
@@ -77,6 +94,9 @@ export const AVERTISSEMENT_AUTRE_ETABLISSEMENT =
   "Ce SIRET n'est pas celui de la demande, mais c'est la même entreprise.";
 export const CODE_CONFIRMATION_MEME_ENTREPRISE = "confirmation_meme_entreprise";
 export const CODE_SIRET_DIFFERENT = "siret_different";
+/** Codes des demandes `appel_v4` seulement (les refus de `garde_v3` restent sans code). */
+export const CODE_MOTIF_COURT = "motif_court";
+export const CODE_APPORTEUR_NON_ELIGIBLE = "apporteur_non_eligible";
 /** Console seulement : ne nomme jamais le collaborateur en attente. */
 export const MESSAGE_PREMIER_RANG_EN_ATTENTE =
   "Un autre collaborateur est en attente au premier rang sur cet établissement et dispose de son délai de quinze jours : l'affectation n'est pas possible tant que ce délai court.";
@@ -104,7 +124,13 @@ export interface EntreeAffectation {
 }
 
 export type CodeRefusAffectation =
-  typeof CODE_CONFIRMATION_MEME_ENTREPRISE | typeof CODE_SIRET_DIFFERENT;
+  | typeof CODE_CONFIRMATION_MEME_ENTREPRISE
+  | typeof CODE_SIRET_DIFFERENT
+  | typeof CODE_MOTIF_COURT
+  | typeof CODE_APPORTEUR_NON_ELIGIBLE
+  | typeof CODE_DEJA_SUIVIE
+  | typeof CODE_OPTION_AUTRE_EN_COURS
+  | typeof CODE_CONFLIT;
 
 export type ResultatAffectation =
   | {
@@ -115,6 +141,8 @@ export type ResultatAffectation =
       /** Prénom du collaborateur, pour le message de la console seulement. */
       prenom?: string;
       avertissement?: string;
+      /** Demande `appel_v4` concernée et état final posé (jamais pour `garde_v3`). */
+      appel?: { demandeId: string; etat: string };
     }
   | { ok: false; message: string; code?: CodeRefusAffectation };
 
@@ -214,10 +242,26 @@ async function premierRangDUnAutre(
 }
 
 export async function affecterDeForce(e: EntreeAffectation): Promise<ResultatAffectation> {
-  const maintenant = e.maintenant ?? new Date();
   const motif = e.motif.trim();
+  // Lecture d'orientation (hors transaction) : le régime de la demande, pour le jeu de codes et les verrous.
+  let demandeV4 = false;
+  if (e.demandeId) {
+    try {
+      const o = await prisma.teamMemberDemande.findUnique({
+        where: { id: e.demandeId },
+        select: { regime: true },
+      });
+      demandeV4 = estAppelV4(o?.regime);
+    } catch {
+      demandeV4 = false;
+    }
+  }
+  const codeV4 = (code: CodeRefusAffectation, v4 = demandeV4) => (v4 ? code : undefined);
   if (motif.length < MOTIF_AFFECTATION_MIN)
-    return refus(`Le motif est obligatoire (${MOTIF_AFFECTATION_MIN} caractères au moins).`);
+    return refus(
+      `Le motif est obligatoire (${MOTIF_AFFECTATION_MIN} caractères au moins).`,
+      codeV4(CODE_MOTIF_COURT),
+    );
   const siret = e.siret.replace(/\s+/g, "");
   if (!siretValide(siret)) return refus("Numéro SIRET invalide : vérifiez les 14 chiffres.");
   const siren = siret.slice(0, 9);
@@ -253,18 +297,33 @@ export async function affecterDeForce(e: EntreeAffectation): Promise<ResultatAff
 
   const fait = await avecRelanceSerialisation(() =>
     prisma.$transaction(async (tx) => {
+      // L'heure est prise DANS la fonction relancée : une relance ne rejoue jamais une heure périmée.
+      const maintenant = e.maintenant ?? new Date();
       // MÊME verrou que `creerPresentation` et `prendreEnCharge`, en première requête ; un verrou par
       // SIREN (celui de l'entreprise, puis celui de la fiche du collaborateur), toujours dans l'ordre trié.
       const aVerrouiller = [...new Set([siren, sirenApporteurLu].filter((x) => x !== ""))].sort();
-      for (const v of aVerrouiller)
-        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`apporteurs-siren:${v}`}))`;
+      if (demandeV4 && e.demandeId) {
+        // `appel_v4` : SIREN triés, puis le verrou de la demande (même ordre que la prise et l'échéance).
+        await verrouillerDemande(tx, {
+          siren: aVerrouiller,
+          demandeId: e.demandeId,
+          avecDemande: true,
+        });
+      } else {
+        for (const v of aVerrouiller)
+          await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`apporteurs-siren:${v}`}))`;
+      }
 
       // Le collaborateur est relu et contrôlé ICI, sous les verrous.
       const collaborateur = await collaborateurAffectable(tx, e.apporteurId, maintenant);
-      if (!collaborateur) return refus(MESSAGE_COLLABORATEUR_NON_AFFECTABLE);
+      if (!collaborateur)
+        return refus(MESSAGE_COLLABORATEUR_NON_AFFECTABLE, codeV4(CODE_APPORTEUR_NON_ELIGIBLE));
       const sirenApporteur = sirenNormalise(collaborateur.siren);
       if (sirenApporteur !== sirenApporteurLu)
-        return refus("La fiche de ce collaborateur vient de changer : réessayez.");
+        return refus(
+          "La fiche de ce collaborateur vient de changer : réessayez.",
+          codeV4(CODE_CONFLIT),
+        );
       const regle = regleDe(
         collaborateur.signature,
         validationParRendezVousActive(),
@@ -310,6 +369,26 @@ export async function affecterDeForce(e: EntreeAffectation): Promise<ResultatAff
           return refus(MESSAGE_DEJA_SUIVIE_PAR_LUI);
       }
 
+      // `appel_v4` : la demande est relue ICI (sous les verrous) ; son régime ne doit pas avoir changé.
+      let ligneAppel = null;
+      if (demandeV4 && e.demandeId) {
+        ligneAppel = await lireDemandeAppel(tx as unknown as TxAppel, e.demandeId);
+        if (!ligneAppel || !estAppelV4(ligneAppel.regime))
+          return refus("La demande vient de changer : réessayez.", CODE_CONFLIT);
+      }
+      // Options, réservations et prises en charge d'Axion-IA.com du périmètre (lecture seule, `tx`).
+      // Une demande `garde_v3` ne change pas, mais les options et réservations `appel_v4` du périmètre
+      // suivent les mêmes règles (`ligneAppel` vide : l'option ouverte du périmètre est cherchée).
+      const controle: ControleAppel = await controlerAppel(tx as unknown as TxAppel, {
+        demande: ligneAppel,
+        siren,
+        siret,
+        apporteurId: e.apporteurId,
+        maintenant,
+      });
+      const v4 = !controle.ok || controle.reference !== null;
+      const viaGarde = !!e.demandeId && !demandeV4;
+
       // Aucun AUTRE collaborateur ne doit avoir de réservation ou d'attribution en cours (art. 3.1, 3.5).
       const { autres, reservations } = await lireAutresOccupants(tx, {
         siren,
@@ -338,15 +417,21 @@ export async function affecterDeForce(e: EntreeAffectation): Promise<ResultatAff
           select: { prenom: true },
         });
         const prenom = (o?.prenom ? decryptPii(o.prenom) : "").trim() || "un autre collaborateur";
-        return refus(`Entreprise déjà suivie par ${prenom} : la commande lui revient`);
+        return refus(
+          `Entreprise déjà suivie par ${prenom} : la commande lui revient`,
+          codeV4(CODE_DEJA_SUIVIE, v4),
+        );
       }
       if (await premierRangDUnAutre(tx, siren, e.apporteurId, moi, maintenant))
         return refus(MESSAGE_PREMIER_RANG_EN_ATTENTE);
+      // Réservation d'un autre (contact déjà noté) : refus qui ne se confirme jamais.
+      if (!controle.ok && controle.code === CODE_DEJA_SUIVIE)
+        return refus(controle.message, CODE_DEJA_SUIVIE);
 
       // La personne et l'entreprise : celles de la demande, sinon celles du formulaire.
       let personne: Personne;
       let demandeALier: string | null = null;
-      let avertissement: string | undefined;
+      const avertissements: string[] = [];
       if (e.demandeId) {
         const d = await tx.teamMemberDemande.findFirst({
           where: { id: e.demandeId },
@@ -379,7 +464,7 @@ export async function affecterDeForce(e: EntreeAffectation): Promise<ResultatAff
         if (sirenDemande && sirenDemande !== siren)
           return refus(MESSAGE_SIRET_DIFFERENT, CODE_SIRET_DIFFERENT);
         if (sirenDemande && d.siret && d.siret !== siret)
-          avertissement = AVERTISSEMENT_AUTRE_ETABLISSEMENT;
+          avertissements.push(AVERTISSEMENT_AUTRE_ETABLISSEMENT);
         personne = {
           denomination: (s.companyName ?? "").trim(),
           nom,
@@ -393,7 +478,9 @@ export async function affecterDeForce(e: EntreeAffectation): Promise<ResultatAff
         }
         // Le lien ne vaut que pour la page de CE collaborateur : sinon la fenêtre d'une autre page
         // serait lue pour cette présentation.
-        if (d.apporteurId === e.apporteurId && d.presentationId === null) demandeALier = d.id;
+        // `appel_v4` : le lien est posé par `ecrireAppel`, en même temps que l'état de la demande.
+        if (d.apporteurId === e.apporteurId && d.presentationId === null && (!v4 || viaGarde))
+          demandeALier = d.id;
       } else {
         personne = {
           denomination: denominationRegistre,
@@ -411,6 +498,9 @@ export async function affecterDeForce(e: EntreeAffectation): Promise<ResultatAff
       }).certain.includes("meme-siren");
       if (memeEntreprise && e.confirmeMemeEntreprise !== true)
         return refus(MESSAGE_MEME_ENTREPRISE, CODE_CONFIRMATION_MEME_ENTREPRISE);
+      // Option d'un autre collaborateur, encore à l'heure : refus jusqu'à son heure limite, AVANT toute écriture.
+      if (!controle.ok) return refus(controle.message, controle.code);
+      const avertissement = avertissements.length > 0 ? avertissements.join(" ") : undefined;
 
       const c = await tx.presentationEntreprise.create({
         data: {
@@ -457,6 +547,17 @@ export async function affecterDeForce(e: EntreeAffectation): Promise<ResultatAff
           autreOccupantConfirmeAt: null,
         },
       });
+      // `appel_v4` : prises en charge terminées, options fermées ou passées à `forcee`, demande attribuée.
+      const appel =
+        controle.ok && controle.reference
+          ? await ecrireAppel(tx as unknown as TxAppel, {
+              controle,
+              apporteurId: e.apporteurId,
+              presentationId: c.id,
+              parId: e.parId,
+              maintenant,
+            })
+          : null;
       if (demandeALier)
         await tx.teamMemberDemande.updateMany({
           where: { id: demandeALier, apporteurId: e.apporteurId, presentationId: null },
@@ -476,6 +577,15 @@ export async function affecterDeForce(e: EntreeAffectation): Promise<ResultatAff
             ...(e.evenementId ? { evenementId: e.evenementId } : {}),
             // Code seul : la confirmation « même entreprise que l'apporteur » est tracée.
             ...(memeEntreprise ? { confirmation: CODE_CONFIRMATION_MEME_ENTREPRISE } : {}),
+            // Codes seuls : l'état posé sur la demande, jamais un nom ni un texte libre.
+            ...(appel
+              ? {
+                  demandeId: appel.demandeId,
+                  appelEtat: appel.etat,
+                  ...(appel.etatAvant ? { appelEtatAvant: appel.etatAvant } : {}),
+                  ...(appel.repriseEffacee ? { repriseEffacee: true } : {}),
+                }
+              : {}),
           },
         },
       });
@@ -483,18 +593,43 @@ export async function affecterDeForce(e: EntreeAffectation): Promise<ResultatAff
         ok: true as const,
         presentationId: c.id,
         prenom: prenomCollaborateur,
+        denomination: personne.denomination,
         ...(avertissement ? { avertissement } : {}),
+        // Demande `garde_v3` : aucun état d'appel n'est rendu, c'est l'annonce d'avant qui part.
+        ...(appel && !viaGarde ? { appel: { demandeId: appel.demandeId, etat: appel.etat } } : {}),
       };
     }, OPTIONS_SERIALIZABLE),
   ).catch((err: unknown) => {
-    if (err instanceof ConflitSerialisationError) return refus(MESSAGE_CONFLIT_SERIALISATION);
+    if (err instanceof ConflitSerialisationError || err instanceof EcritureAppelPerdue)
+      return refus(MESSAGE_CONFLIT_SERIALISATION, codeV4(CODE_CONFLIT, true));
     throw err;
   });
   if (!fait.ok) return fait;
   if ("dejaFait" in fait && fait.dejaFait) return fait;
-  const resultat = fait;
+  const { denomination, ...resultat } = fait as typeof fait & { denomination?: string };
 
   // Hors transaction : l'écriture est faite, rien de ce qui suit ne la défait.
+  if (resultat.appel) {
+    // `appel_v4` : UN seul e-mail (`demande-appel-attribuee`) remplace l'annonce d'attribution.
+    try {
+      await emettreAttribuee(resultat.appel.demandeId, e.apporteurId);
+    } catch {
+      // Fail-soft : l'attribution est écrite.
+    }
+    try {
+      const prenom = resultat.prenom?.trim() || "un collaborateur";
+      await alerterUrgent({
+        cle: `appel-info-attribution-${resultat.appel.demandeId}`,
+        texte: `📌 ${denomination?.trim() || "Une entreprise"} est attribuée à ${prenom} depuis la console. Motif dans la fiche. ${SITE_URL}${adminPath("fr", `collaborateurs/demandes/${resultat.appel.demandeId}`)}`,
+        etape: "attribution-appel-info",
+        groupe: "clients",
+        silencieux: true,
+      });
+    } catch {
+      // Fail-soft : `alerterUrgent` ne lève pas.
+    }
+    return resultat;
+  }
   try {
     await annoncerAttribution(fait.presentationId, "confirmee");
   } catch {
