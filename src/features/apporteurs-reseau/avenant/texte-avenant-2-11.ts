@@ -192,6 +192,12 @@ export const VERSIONS_SIGNEES_AVENANT_2_11: readonly string[] = ["2.8", "2.9"];
 /** Les valeurs d'un avenant n° 2 : celles de l'avenant n° 1, sauf l'empreinte du contrat joint. */
 export type ValeursAvenant2_11 = Omit<ValeursAvenant2_8, "contrat2_8Sha256"> & {
   contrat2_11Sha256: string;
+  /**
+   * La version EN VIGUEUR (2.8 ou 2.9), quand `versionSignee` est une phrase qui nomme la version signée puis celle
+   * en vigueur (signé en 2.6, porté en 2.8 par l'avenant n° 1). Le contrôle des versions admises porte sur elle.
+   * Absent : `versionSignee` est la version en vigueur, comme avant.
+   */
+  versionEnVigueur?: string;
 };
 
 /** Remplit le modèle pour UN apporteur (même contrôle qu'à l'avenant n° 1 : un champ resté vide lève). */
@@ -199,8 +205,8 @@ export function remplirTexteAvenant2_11(
   valeurs: ValeursAvenant2_11,
   modele: string = TEXTE_AVENANT_2_11,
 ): string {
-  const { contrat2_11Sha256, ...reste } = valeurs;
-  if (!VERSIONS_SIGNEES_AVENANT_2_11.includes(reste.versionSignee))
+  const { contrat2_11Sha256, versionEnVigueur, ...reste } = valeurs;
+  if (!VERSIONS_SIGNEES_AVENANT_2_11.includes(versionEnVigueur ?? reste.versionSignee))
     throw new Error("Avenant n° 2 réservé aux contrats en version 2.8 ou 2.9");
   if (typeof contrat2_11Sha256 !== "string" || contrat2_11Sha256.length === 0)
     throw new Error("Champ d'avenant vide : CONTRAT_JOINT_SHA256");

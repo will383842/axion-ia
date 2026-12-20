@@ -268,21 +268,18 @@ export async function lireAvenantsDesApporteurs(
   maintenant: Date = new Date(),
 ): Promise<Record<string, { statut: StatutAvenant; relancePossible: boolean }>> {
   if (ids.length === 0) return {};
-  const allume = contrat2_11Actif();
   const lignes = await prisma.apporteurAvenant.findMany({
     where: { apporteurId: { in: [...ids] }, statut: { in: [...STATUTS_ACTIFS] } },
     select: { apporteurId: true, statut: true, proposeAt: true, relanceAt: true },
-    // Contrat 2.11 allumé : deux lignes possibles par apporteur (n° 1 enregistré, n° 2 en cours). La ligne EN COURS
-    // l'emporte, puis la plus récente : lues dans cet ordre, la première vue par apporteur est gardée.
-    ...(allume ? { orderBy: { numero: "desc" as const } } : {}),
+    // Deux lignes possibles par apporteur (n° 1 enregistré, n° 2 en cours), même interrupteur éteint. La ligne EN
+    // COURS l'emporte, puis la plus récente : lues dans cet ordre, la première vue par apporteur est gardée.
+    orderBy: { numero: "desc" as const },
   });
-  if (allume) {
-    const rang = (st: string) => ((STATUTS_EN_COURS as readonly string[]).includes(st) ? 0 : 1);
-    lignes.sort((x, y) => rang(x.statut) - rang(y.statut));
-  }
+  const rang = (st: string) => ((STATUTS_EN_COURS as readonly string[]).includes(st) ? 0 : 1);
+  lignes.sort((x, y) => rang(x.statut) - rang(y.statut));
   const sortie: Record<string, { statut: StatutAvenant; relancePossible: boolean }> = {};
   for (const l of lignes) {
-    if (allume && sortie[l.apporteurId]) continue;
+    if (sortie[l.apporteurId]) continue;
     sortie[l.apporteurId] = {
       statut: l.statut as StatutAvenant,
       relancePossible:
@@ -381,6 +378,15 @@ async function lireEligiblesAllume(
     select: { apporteurId: true },
   });
   const aExclure = new Set(enCours.map((l) => l.apporteurId));
+  // Avenant n° 2 : « Proposer à tous » n'inclut pas un apporteur qui a décliné ce même avenant (l'équipe peut encore
+  // le lui proposer un par un). Avenant n° 1 : inchangé.
+  if (numero === 2) {
+    const declines = await prisma.apporteurAvenant.findMany({
+      where: { apporteurId: { in: ids }, statut: "decline", versionCible: "2.11" },
+      select: { apporteurId: true },
+    });
+    for (const d of declines) aExclure.add(d.apporteurId);
+  }
   const enregistres = await lireAvenantsEnregistres(ids);
   const sorties: Array<{ id: string; nom: string; versionSignee: string }> = [];
   for (const l of lignes) {

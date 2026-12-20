@@ -32,7 +32,10 @@ import {
   VERSIONS_TEXTE_COMPLET_AFFICHABLE,
 } from "@/features/apporteurs-reseau/avenant/resume-changements";
 import { CASES_AVENANT_2_11 } from "@/features/apporteurs-reseau/avenant/texte-avenant-2-11";
-import { remplirAvenantAccepte } from "@/features/apporteurs-reseau/avenant/acceptation";
+import {
+  lireAvenantUnEnVigueur,
+  remplirAvenantAccepte,
+} from "@/features/apporteurs-reseau/avenant/acceptation";
 import {
   CONTRAT_V2_11_MARKDOWN,
   CONTRAT_VERSION_2_11,
@@ -156,7 +159,12 @@ export default async function AvenantPage({ params }: PageProps) {
   // (page ouverte un jour, acceptée le lendemain) : elle se lit « date de votre acceptation » jusqu'au clic, puis le
   // texte figé dans la preuve porte la vraie date. Le modèle reste celui dont l'empreinte est vérifiée à
   // l'acceptation. Un champ du dossier manquant : le modèle seul.
-  const texteAvenantLu = deux ? avenantRempliOuModele(dossier, avenant) : avenant.texteAvenant;
+  const texteAvenantLu = deux
+    ? avenantRempliOuModele(dossier, {
+        ...avenant,
+        avenantUn: await lireAvenantUnEnVigueur(dossier.id),
+      })
+    : avenant.texteAvenant;
 
   return (
     <Coquille titre={titre}>

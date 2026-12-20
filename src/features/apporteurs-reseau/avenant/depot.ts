@@ -60,18 +60,11 @@ export type EntreeProposition = {
 };
 
 /**
- * La ligne active de l'apporteur, ou `null`.
- *
- * Contrat 2.11 éteint : la requête d'avant, inchangée (une seule ligne active possible). Allumé : un apporteur peut
- * porter deux lignes (n° 1 enregistré, n° 2 en cours) ; on rend d'abord la ligne EN COURS, sinon la dernière
- * ENREGISTRÉE (plus grand `numero`) : jamais « la première trouvée ».
+ * La ligne active de l'apporteur, ou `null`. Un apporteur peut porter deux lignes (n° 1 enregistré, n° 2 en cours),
+ * même interrupteur éteint (allumé puis éteint) : on rend d'abord la ligne EN COURS, sinon la dernière ENREGISTRÉE
+ * (plus grand `numero`) : jamais « la première trouvée ». Avec une seule ligne, le résultat est celui d'avant.
  */
 export async function avenantActif(apporteurId: string) {
-  if (!contrat2_11Actif()) {
-    return prisma.apporteurAvenant.findFirst({
-      where: { apporteurId, statut: { in: [...STATUTS_ACTIFS] } },
-    });
-  }
   return (
     (await avenantEnCours(apporteurId)) ??
     prisma.apporteurAvenant.findFirst({

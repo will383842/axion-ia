@@ -113,7 +113,13 @@ export interface PreuveAvenant {
 }
 
 export type RefusAvenant =
-  "non_signe" | "rien_a_accepter" | "cases" | "cases_2_11" | "texte_modifie" | "statut_final";
+  | "non_signe"
+  | "rien_a_accepter"
+  | "cases"
+  | "cases_2_11"
+  | "texte_modifie"
+  | "statut_final"
+  | "dossier_incomplet";
 
 export const LIBELLE_REFUS_AVENANT: Readonly<Record<RefusAvenant, string>> = {
   non_signe: "Cette page est réservée aux apporteurs dont le contrat est signé.",
@@ -123,6 +129,7 @@ export const LIBELLE_REFUS_AVENANT: Readonly<Record<RefusAvenant, string>> = {
   texte_modifie:
     "Le texte de l'avenant ou du contrat a été mis à jour depuis l'affichage de cette page. Rechargez la page, relisez-le, puis acceptez.",
   statut_final: "Vous avez déjà répondu à cette mise à jour de contrat.",
+  dossier_incomplet: "Votre dossier est incomplet, écrivez-nous.",
 };
 
 /** Clé R2 du PDF de l'avenant accepté (comme `cleContratApporteur`, avec l'horodatage pour qu'une course n'écrase pas la bonne preuve). */

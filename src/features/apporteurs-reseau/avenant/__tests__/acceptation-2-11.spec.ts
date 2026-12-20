@@ -17,6 +17,7 @@ const h = vi.hoisted(() => ({
   changerStatut: vi.fn(),
   rendreAvenantPdf: vi.fn(),
   uploadToR2: vi.fn(),
+  signaler: vi.fn(),
   poserContrat: vi.fn(async (..._a: unknown[]) => undefined),
   AvenantErreur: class AvenantErreur extends Error {
     constructor(
@@ -52,6 +53,7 @@ vi.mock("../acceptation-pdf", () => ({
 vi.mock("../pieces", () => ({
   poserContratAccepte: (...a: unknown[]) => h.poserContrat(...a),
 }));
+vi.mock("../../signaler", () => ({ signalerErreurReseau: (...a: unknown[]) => h.signaler(...a) }));
 vi.mock("@/lib/r2-storage", () => ({
   uploadToR2: (...a: unknown[]) => h.uploadToR2(...a),
 }));
@@ -245,5 +247,58 @@ describe("avenant n° 2 : refus, double clic, interrupteur", () => {
       message: "Aucune mise à jour de contrat ne vous est actuellement proposée.",
     });
     expect(h.changerStatut).not.toHaveBeenCalled();
+  });
+});
+
+describe("avenant n° 2 : dossier incomplet au clic", () => {
+  it("un champ du dossier manque : refus clair, rien d'écrit, équipe prévenue", async () => {
+    // Remplissage impossible : la ligne porte une version de départ que l'avenant n° 2 n'admet pas.
+    h.findFirst.mockResolvedValue(ligne({ versionDepart: "2.6" }));
+    expect(await accepter(OBLIGATOIRES)).toEqual({
+      ok: false,
+      raison: "refus",
+      message: "Votre dossier est incomplet, écrivez-nous.",
+    });
+    expect(h.changerStatut).not.toHaveBeenCalled();
+    expect(h.uploadToR2).not.toHaveBeenCalled();
+    expect(h.rendreAvenantPdf).not.toHaveBeenCalled();
+    expect(h.poserContrat).not.toHaveBeenCalled();
+    expect(h.signaler).toHaveBeenCalledTimes(1);
+  });
+  it("dossier complet : aucune alerte", async () => {
+    await accepter(OBLIGATOIRES);
+    expect(h.signaler).not.toHaveBeenCalled();
+  });
+});
+
+describe("avenant n° 2 : signé avant la 2.8, avenant n° 1 en vigueur", () => {
+  it("le texte figé dit la version signée, portée à la version en vigueur ; empreintes inchangées", async () => {
+    h.findFirst.mockImplementation(async ({ where }: { where: Record<string, unknown> }) =>
+      where["versionCible"] === "2.8"
+        ? { versionDepart: "2.6", enregistreAt: new Date("2026-12-20T09:00:00Z") }
+        : ligne(),
+    );
+    expect(await accepter(OBLIGATOIRES)).toEqual({ ok: true, statut: "accepte" });
+    const p = preuveEcrite();
+    expect(p.texteRempli).toContain(
+      "en version 2.6, portée à la version 2.8 par l'avenant n° 1 ayant pris effet le 20 décembre 2026**",
+    );
+    expect(p.texteRempli).toContain("`" + "c".repeat(64) + "`");
+    expect(p.texteAvenantSha256).toBe(TEXTE_AVENANT_2_11_SHA256);
+    expect(p.texteContratSha256).toBe(TEXTE_CONTRAT_2_11_SHA256);
+    expect(p.texteRempliSha256).toBe(
+      createHash("sha256")
+        .update(p.texteRempli ?? "")
+        .digest("hex"),
+    );
+    // Le PDF joint est rendu avec ce même texte.
+    expect(h.rendreAvenantPdf.mock.calls[0]?.[0].texteAvenant).toBe(p.texteRempli);
+  });
+  it("sans avenant n° 1 : la version en vigueur seule, comme avant", async () => {
+    h.findFirst.mockImplementation(async ({ where }: { where: Record<string, unknown> }) =>
+      where["versionCible"] === "2.8" ? null : ligne(),
+    );
+    await accepter(OBLIGATOIRES);
+    expect(preuveEcrite().texteRempli).toContain("en version 2.8**, conclu le");
   });
 });

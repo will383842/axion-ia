@@ -38,6 +38,7 @@ import { MESSAGE_SIGNATURE_EMPRUNT } from "../emprunt/message-signature";
 import { dateFrancaise, etatDeLaPage, valeursDuContrat } from "../signature-regles";
 import { AvenantErreur, changerStatut } from "./depot";
 import { rendreAvenantPdf } from "./acceptation-pdf";
+import { signalerErreurReseau } from "../signaler";
 import { poserContratAccepte } from "./pieces";
 import { remplirTexteAvenant2_8, sha256Texte, type ValeursAvenant2_8 } from "./console-texte";
 import {
@@ -97,6 +98,11 @@ export function remplirAvenantAccepte(
     texteContratSha256: string;
     /** « 2.11 » : avenant n° 2 (`remplirTexteAvenant2_11`). Absent ou autre : avenant n° 1, comme avant. */
     versionCible?: string;
+    /**
+     * Avenant n° 2 d'un apporteur dont l'avenant n° 1 est en vigueur : sa ligne enregistrée (version signée d'alors, date
+     * d'enregistrement). Absent : l'avenant n° 1 n'est pas en vigueur, rendu inchangé.
+     */
+    avenantUn?: { versionDepart: string; enregistreAt: Date } | null;
   },
   maintenant: Date,
   /**
@@ -108,6 +114,12 @@ export function remplirAvenantAccepte(
 ): { texte: string; sha256: string } {
   const v = valeursDuContrat(dossier, maintenant);
   const identite = v.identite;
+  const portee =
+    avenant.versionCible === CONTRAT_VERSION_2_11 &&
+    avenant.avenantUn &&
+    avenant.avenantUn.versionDepart !== avenant.versionDepart
+      ? avenant.avenantUn
+      : null;
   const valeurs: ValeursAvenant2_8 = {
     apporteurPartie: v.denomination ?? identite,
     apporteurStatut: libelleStatut(v.statutJuridique),
@@ -117,7 +129,11 @@ export function remplirAvenantAccepte(
       : `dont l'adresse est ${v.siege}`,
     // Un entrepreneur individuel est partie en son nom propre : pas de représentant.
     apporteurRepresentant: v.denomination ? `, représentée par ${identite}` : "",
-    versionSignee: avenant.versionDepart,
+    // Signé avant la 2.8 puis porté à la version en vigueur par l'avenant n° 1 : le texte dit les deux, avec la date
+    // d'effet du n° 1 ; la date de contresignature et l'empreinte restent celles du contrat SIGNÉ.
+    versionSignee: portee
+      ? `${portee.versionDepart}, portée à la version ${avenant.versionDepart} par l'avenant n° 1 ayant pris effet le ${dateFrancaise(portee.enregistreAt)}`
+      : avenant.versionDepart,
     dateContresignature: dateFrancaise(dossier.signeParSocieteAt ?? maintenant),
     // La preuve cite l'empreinte du contrat signé. Un dossier sans contresignature archivée
     // (donnée ancienne) garde une mention explicite plutôt qu'un champ vide.
@@ -133,13 +149,29 @@ export function remplirAvenantAccepte(
   if (avenant.versionCible === CONTRAT_VERSION_2_11) {
     const { contrat2_8Sha256, ...reste } = valeurs;
     const texte2 = remplirTexteAvenant2_11(
-      { ...reste, contrat2_11Sha256: contrat2_8Sha256 },
+      {
+        ...reste,
+        contrat2_11Sha256: contrat2_8Sha256,
+        ...(portee ? { versionEnVigueur: avenant.versionDepart } : {}),
+      },
       avenant.texteAvenant,
     );
     return { texte: texte2, sha256: sha256Texte(texte2) };
   }
   const texte = remplirTexteAvenant2_8(valeurs, avenant.texteAvenant);
   return { texte, sha256: sha256Texte(texte) };
+}
+
+/** La ligne de l'avenant n° 1 ENREGISTRÉ de l'apporteur (en vigueur), ou `null` : sa version de départ et sa date. */
+export async function lireAvenantUnEnVigueur(apporteurId: string) {
+  const ligne = await prisma.apporteurAvenant.findFirst({
+    where: { apporteurId, versionCible: "2.8", statut: "enregistre" },
+    orderBy: { numero: "desc" },
+    select: { versionDepart: true, enregistreAt: true },
+  });
+  return ligne?.enregistreAt
+    ? { versionDepart: ligne.versionDepart, enregistreAt: ligne.enregistreAt }
+    : null;
 }
 
 export async function deciderAvenant(e: {
@@ -232,7 +264,19 @@ export async function deciderAvenant(e: {
 
     // Le texte ACCEPTÉ est le texte rempli (date du clic comprise) : on le fige dans la
     // preuve JSON, à côté de l'empreinte du modèle déjà stockée en base.
-    const rempli = remplirAvenantAccepte(dossier, avenant, maintenant);
+    let rempli: { texte: string; sha256: string };
+    try {
+      rempli = remplirAvenantAccepte(
+        dossier,
+        deux ? { ...avenant, avenantUn: await lireAvenantUnEnVigueur(dossier.id) } : avenant,
+        maintenant,
+      );
+    } catch (err) {
+      // Dossier incomplet (champ manquant) : refus clair, rien n'est écrit, l'équipe est prévenue (même moyen que
+      // les pièces de l'e-mail d'enregistrement). Le message de l'erreur ne porte que le nom d'un champ.
+      signalerErreurReseau("avenant : texte rempli au clic", err);
+      return { ok: false, raison: "refus", message: LIBELLE_REFUS_AVENANT.dossier_incomplet };
+    }
     const preuve: PreuveAvenant = {
       cases,
       ...(deux ? { casesDetail: detailDesCases(CASES_AVENANT_2_11, cases) } : {}),

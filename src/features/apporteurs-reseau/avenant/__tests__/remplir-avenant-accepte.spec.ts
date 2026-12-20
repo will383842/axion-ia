@@ -56,3 +56,43 @@ describe("date d'acceptation du texte de l'avenant n° 2", () => {
     expect(avenant.texteAvenant).toBe(TEXTE_AVENANT_2_11);
   });
 });
+
+describe("avenant n° 2 d'un apporteur signé avant la 2.8, avenant n° 1 en vigueur", () => {
+  const clic = new Date("2027-02-04T10:00:00Z");
+  const avenantUn = {
+    versionDepart: "2.6",
+    enregistreAt: new Date("2026-11-05T09:00:00Z"),
+  };
+
+  it("la version dite est celle signée, portée à la version en vigueur, avec la date d'effet du n° 1", () => {
+    const { texte } = remplirAvenantAccepte(dossier, { ...avenant, avenantUn }, clic);
+    expect(texte).toContain(
+      "contrat d'apporteur d'affaires en version 2.6, portée à la version 2.8 par l'avenant n° 1 ayant pris effet le 5 novembre 2026**, conclu le 1 juin 2026",
+    );
+    // La date de contresignature et l'empreinte restent celles du contrat SIGNÉ.
+    expect(texte).toContain("`" + "c".repeat(64) + "`");
+    expect(texte).not.toContain("{{");
+  });
+
+  it("sans avenant n° 1 : rendu identique à celui d'avant", () => {
+    const sans = remplirAvenantAccepte(dossier, avenant, clic).texte;
+    expect(sans).toContain("en version 2.8**, conclu le");
+    expect(sans).not.toContain("portée à la version");
+    expect(remplirAvenantAccepte(dossier, { ...avenant, avenantUn: null }, clic).texte).toBe(sans);
+  });
+
+  it("l'écran (date annoncée) et le texte figé disent la même phrase", () => {
+    const lu = remplirAvenantAccepte(dossier, { ...avenant, avenantUn }, clic, "XX").texte;
+    const fige = remplirAvenantAccepte(dossier, { ...avenant, avenantUn }, clic).texte;
+    expect(lu.replace("XX", "4 février 2027")).toBe(fige);
+  });
+
+  it("le contrôle des versions admises porte sur la version EN VIGUEUR", () => {
+    expect(() =>
+      remplirAvenantAccepte(dossier, { ...avenant, versionDepart: "2.6", avenantUn }, clic),
+    ).toThrow();
+    expect(() =>
+      remplirAvenantAccepte(dossier, { ...avenant, versionDepart: "2.9", avenantUn }, clic),
+    ).not.toThrow();
+  });
+});

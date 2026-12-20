@@ -13,6 +13,7 @@ const h = vi.hoisted(() => ({
   apporteurs: [] as Record<string, unknown>[],
   enregistres: new Map<string, unknown[]>(),
   enCours: [] as { apporteurId: string }[],
+  declines: [] as { apporteurId: string }[],
   creerProposition: vi.fn(),
   avenantActif: vi.fn(),
   lireAvenantsEnregistres: vi.fn(),
@@ -124,7 +125,10 @@ beforeEach(() => {
     for (const id of ids) if (h.enregistres.has(id)) m.set(id, h.enregistres.get(id) ?? []);
     return m;
   });
-  h.findManyAvenant.mockImplementation(async () => h.enCours);
+  h.declines = [];
+  h.findManyAvenant.mockImplementation(async (a: { where?: { statut?: unknown } }) =>
+    a?.where?.statut === "decline" ? h.declines : h.enCours,
+  );
   h.findFirstAvenant.mockResolvedValue(null);
   h.creerProposition.mockResolvedValue({ id: "L", statut: "propose" });
   h.envoyer.mockResolvedValue("envoye");
@@ -259,6 +263,22 @@ describe("allumé : « Proposer à tous » ne mélange jamais les deux avenants"
   it("une ligne en cours exclut ; une ligne enregistrée n'exclut plus", async () => {
     h.enCours = [{ apporteurId: ID_29 }];
     expect((await lireEligiblesAvenant(2)).map((e) => e.id)).toEqual([ID_26_N1]);
+  });
+
+  it("un apporteur qui a décliné le n° 2 n'est pas dans « Proposer à tous » ; l'équipe peut le lui proposer seule", async () => {
+    h.declines = [{ apporteurId: ID_29 }];
+    expect((await lireEligiblesAvenant(2)).map((e) => e.id)).toEqual([ID_26_N1]);
+    const r = await proposerAvenantATous(2);
+    expect(r).toMatchObject({ ok: true, proposes: 1 });
+    expect(h.creerProposition.mock.calls.map(([e]) => e.apporteurId)).toEqual([ID_26_N1]);
+    // un par un : toujours possible
+    expect(await proposerAvenant(ID_29, 2)).toMatchObject({ ok: true });
+  });
+
+  it("le refus du n° 1 n'exclut pas du n° 2 ; « Proposer à tous » du n° 1 est inchangé", async () => {
+    // un refus ne porte jamais sur autre chose que sa propre cible (la requête filtre sur 2.11)
+    await lireEligiblesAvenant(1);
+    expect(h.findManyAvenant.mock.calls.some(([a]) => a?.where?.statut === "decline")).toBe(false);
   });
 
   it("proposer à tous le n° 2 : seuls des n° 2 sont écrits", async () => {
