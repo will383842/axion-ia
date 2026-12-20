@@ -34,11 +34,11 @@ export function BlocAxionProvisoire() {
       >
         Ce qu&apos;Axion-IA.com fait pour les entreprises
       </h2>
-      <ol className="mt-6 grid gap-3 sm:grid-cols-3" aria-label="Le chemin">
+      <ol className="mt-6 grid gap-3" aria-label="Le chemin">
         {ETAPES.map((e) => (
           <li
             key={e.n}
-            className="bg-terracotta-soft text-fg flex items-center gap-3 rounded-xl p-4 text-base"
+            className="bg-terracotta-soft text-fg flex items-center gap-4 rounded-xl p-4 text-base"
           >
             <span
               aria-hidden="true"

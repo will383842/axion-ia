@@ -34,4 +34,20 @@ describe("ProfilProvisoire : bloc Axion-IA.com", () => {
     expect(t).not.toMatch(/Grenoble|Aucun gain garanti|€/);
     expect(container.querySelector("img, svg")).toBeNull();
   });
+
+  it("bouton principal en orange brique, jamais en bleu", () => {
+    const { container } = render(
+      <ProfilProvisoire slug="zoe-lyon" prenom="Zoé" initiales="Z" gabarit={gabarit} />,
+    );
+    const bouton = container.querySelector('a[href="/equipe/zoe-lyon/contact"]');
+    expect(bouton?.className).toContain("bg-terracotta");
+    expect(bouton?.className).not.toContain("bg-primary");
+  });
+
+  it("trois étapes en colonne, une par ligne, sans colonnes à partir d'une largeur", () => {
+    const { container } = render(<BlocAxionProvisoire />);
+    const liste = container.querySelector('ol[aria-label="Le chemin"]');
+    expect(liste?.querySelectorAll("li")).toHaveLength(3);
+    expect(liste?.className).not.toMatch(/grid-cols/);
+  });
 });

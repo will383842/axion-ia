@@ -55,7 +55,7 @@ export function ProfilProvisoire({
       </ul>
       <BlocAxionProvisoire />
       <p className="mt-10">
-        <Cta href={`/equipe/${slug}/contact`} size="lg">
+        <Cta href={`/equipe/${slug}/contact`} size="lg" variant="terracotta">
           Écrire à {prenom}
         </Cta>
       </p>
