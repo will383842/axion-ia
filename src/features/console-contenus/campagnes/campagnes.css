@@ -1,0 +1,41 @@
+/* Campagnes (lot L4 de F156) : compléments aux classes de contenus.css, préfixés `cc-`. */
+.cc-app .cc-camp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-top: 4px;
+}
+.cc-app .cc-camp-actions .cc-btn {
+  min-height: 44px;
+  min-width: 44px;
+  justify-content: center;
+}
+.cc-app .cc-camp-grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+  margin: 0 0 28px;
+  padding: 0;
+  list-style: none;
+}
+.cc-app .cc-camp-nouvelle {
+  margin: 0 0 20px;
+}
+.cc-app .cc-camp-vide {
+  color: var(--cc-fg2);
+  margin: 0 0 28px;
+}
+.cc-app .cc-camp-erreur {
+  background: var(--cc-framb-doux);
+  color: var(--cc-framboise);
+  border: 2px solid var(--cc-framboise);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin: 0 0 20px;
+}
+.cc-app .cc-camp-note {
+  color: var(--cc-fg2);
+  font-size: 14px;
+  margin: 0 0 12px;
+}
