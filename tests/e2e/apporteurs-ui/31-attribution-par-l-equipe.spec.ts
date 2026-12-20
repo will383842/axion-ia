@@ -41,6 +41,8 @@ test.use({ viewport: { width: 1280, height: 900 } });
 const CONSOLE = `/fr/${ADMIN_PREFIX}/collaborateurs/demandes`;
 const INTERRUPTEURS = {
   ...PARCOURS_ALLUME,
+  // La réception n'est « en service » (donc l'offre d'appel posée) que si les DEUX interrupteurs sont allumés.
+  garde_demandes: true,
   appel_reception: true,
   console_appels: false, // la file de rappel porte l'étiquette « Attribuée à un apporteur »
   affectation_forcee: true,
