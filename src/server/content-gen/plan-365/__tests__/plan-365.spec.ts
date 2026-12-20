@@ -487,3 +487,57 @@ describe("debutMoisParisPlan365", () => {
     );
   });
 });
+
+describe("F156 L8 : port joursDeplaces", () => {
+  const AUJOURDHUI = "2026-12-10T10:00:00Z"; // PLAN: C001..C012 = 2026-12-01..12
+
+  it("port absent : mêmes issues qu'avant", async () => {
+    const a = ports({ now: AUJOURDHUI });
+    const b = ports({ now: AUJOURDHUI, joursDeplaces: async () => new Map() });
+    const ra = await tickPlan365(a.p, PLAN, 3);
+    const rb = await tickPlan365(b.p, PLAN, 3);
+    expect(rb).toEqual(ra);
+    expect(b.enfiles).toEqual(a.enfiles);
+  });
+
+  it("port présent : le sujet déplacé plus tard n'est pas enfilé avant sa date", async () => {
+    const deplaces = new Map([["C001", "2026-12-20"]]);
+    const { p, enfiles } = ports({ now: AUJOURDHUI, joursDeplaces: async () => deplaces });
+    await tickPlan365(p, PLAN, 3);
+    expect(enfiles).not.toContain("C001");
+    expect(enfiles).toEqual(["C002"]);
+  });
+
+  it("port présent : sujet déplacé plus tôt, enfilé à la nouvelle date", async () => {
+    const deplaces = new Map([["C012", "2026-12-05"]]);
+    const { p, enfiles } = ports({
+      now: AUJOURDHUI,
+      faits: ["C001", "C002", "C003", "C004", "C005", "C006", "C007", "C008", "C009"],
+      joursDeplaces: async () => deplaces,
+    });
+    await tickPlan365(p, PLAN, 3);
+    // C010 est dû le 10, C012 déplacé au 5 passe avant lui (plus ancien d'abord).
+    expect(enfiles).toEqual(["C012"]);
+  });
+
+  it("port qui lève : issue « erreur » mémorisée, enfiler jamais appelé", async () => {
+    const enregistrerIssue = vi.fn(async () => undefined);
+    const { p, enfiles } = ports({
+      now: AUJOURDHUI,
+      enregistrerIssue,
+      joursDeplaces: async () => {
+        throw new Error("base illisible");
+      },
+    });
+    await expect(tickPlan365(p, PLAN, 3)).rejects.toThrow("base illisible");
+    expect(enfiles).toEqual([]);
+    expect(enregistrerIssue.mock.calls[0]?.[0]).toMatchObject({ issue: "erreur" });
+  });
+
+  it("plan éteint : le port n'est jamais appelé", async () => {
+    const joursDeplaces = vi.fn(async () => new Map<string, string>());
+    const { p } = ports({ env: {}, joursDeplaces });
+    expect(await tickPlan365(p, PLAN, 3)).toEqual({ issue: "eteint", placesConsommees: 0 });
+    expect(joursDeplaces).not.toHaveBeenCalled();
+  });
+});
