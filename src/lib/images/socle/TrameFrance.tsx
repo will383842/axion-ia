@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 
 // Contour de la France métropolitaine (IGN, Licence Ouverte) : fichier généré, sans aucun import.
-import { FOND_FRANCE_PATH } from "../../../components/equipe/fond-france";
+import { CONTOUR_FRANCE_PATH } from "@/lib/carte-france/trace-contour";
 
 import { flex } from "./style";
 
@@ -37,7 +37,7 @@ export function TrameFrance({
     <div style={flex({ width: l, height: h })}>
       <svg width={String(l)} height={String(h)} viewBox={`0 0 ${L} ${H}`}>
         <path
-          d={FOND_FRANCE_PATH}
+          d={CONTOUR_FRANCE_PATH}
           fill={couleurFond}
           stroke={couleurTrait}
           strokeWidth="6"

@@ -30,7 +30,7 @@ import { ServicesEtDirection } from "./ServicesEtDirection";
 import { CSS_FICHE_V4 } from "./fiche-v4-css";
 import { CSS_FICHE_V4_MOBILE } from "./fiche-v4-mobile-css";
 import { CSS_WILLIAMS } from "./fiche-williams-css";
-import { FOND_FRANCE_PATH } from "./fond-france";
+import { CONTOUR_FRANCE_PATH } from "@/lib/carte-france/trace-contour";
 import { SPRITE_FICHE_SVG } from "./sprite-fiche";
 import { iconeDe } from "./visuels/icones";
 import { SectionFiche } from "./visuels/SectionFiche";
@@ -267,7 +267,7 @@ export function FicheWilliams({ fiche, contenu }: { fiche: FichePublique; conten
             <desc id="carte-w-desc">
               Partout en France. Le siège d’Axion-IA.com est à Grenoble.
             </desc>
-            <path d={FOND_FRANCE_PATH} className="fz" />
+            <path d={CONTOUR_FRANCE_PATH} className="fz" />
             {GRENOBLE ? <circle cx={GRENOBLE.x} cy={GRENOBLE.y} r="16" className="fp" /> : null}
           </svg>
           <span className="pl" aria-hidden="true">

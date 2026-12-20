@@ -7,7 +7,7 @@ import type { PointCarte } from "@/lib/equipe/geo";
 import type { DonneesCarte } from "./carte-donnees";
 import { jetonsDe, varCss } from "./couleurs-categorie";
 import { FormeCategorie } from "./FormeCategorie";
-import { FOND_FRANCE_PATH } from "./fond-france";
+import { CONTOUR_FRANCE_PATH } from "@/lib/carte-france/trace-contour";
 import { Fleche, SectionPersonne } from "./SectionPersonne";
 
 /**
@@ -99,8 +99,8 @@ export function ReseauFiche({
                 <circle cx="7" cy="7" r="2.2" className="frd" />
               </pattern>
             </defs>
-            <path d={FOND_FRANCE_PATH} className="frl" />
-            <path d={FOND_FRANCE_PATH} fill="url(#fiche-pts)" />
+            <path d={CONTOUR_FRANCE_PATH} className="frl" />
+            <path d={CONTOUR_FRANCE_PATH} fill="url(#fiche-pts)" />
             {avecMembres
               ? null
               : villes.map((v) =>

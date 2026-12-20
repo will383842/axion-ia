@@ -13,7 +13,7 @@ describe("anti-chevauchement des étiquettes de villes", () => {
   });
 
   it("pour tout département et toute ville principale : la principale est lisible et aucune paire étiquetée ne se chevauche", async () => {
-    const { CONTOURS_DEPARTEMENTS } = await import("../contours-departements");
+    const { CONTOURS_DEPARTEMENTS } = await import("@/lib/carte-france/zoom-departement");
     for (const code of Object.keys(CONTOURS_DEPARTEMENTS)) {
       const w = CONTOURS_DEPARTEMENTS[code]!.w + 16;
       const { getVillesCoreByDepartement } = await import("@/content/villes/core");

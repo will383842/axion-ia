@@ -1,8 +1,8 @@
 // Carte « Qui est dans votre région ? » (Server Component, zéro JavaScript client).
 // Contour = fond de France existant ; un repère par région au chef-lieu ; plein = déjà présent,
 // anneau = place libre. Les comptes viennent des fiches réelles (voir `presence-par-region.ts`).
-// Le rendu est celui de la carte commune `CarteStyleApporteurs` (aussi utilisée par la refonte 2027).
-import { CarteStyleApporteurs } from "@/components/carte-france/CarteStyleApporteurs";
+// Le rendu est celui de la carte commune `CarteSocle` (aussi utilisée par la refonte 2027).
+import { CarteSocle } from "@/components/carte-france/CarteSocle";
 import type { PresenceRegion } from "@/lib/equipe/presence-par-region";
 import { regionsPresentes } from "@/lib/equipe/presence-par-region";
 
@@ -13,7 +13,7 @@ function libelleRegion(r: PresenceRegion): string {
 export function CarteRegions({ presence }: { presence: ReadonlyArray<PresenceRegion> }) {
   const presentes = regionsPresentes(presence);
   return (
-    <CarteStyleApporteurs
+    <CarteSocle
       ariaLabel={`Carte de France : ${presentes} région${presentes > 1 ? "s" : ""} avec un collaborateur déjà présent`}
       reperes={presence.flatMap((r) =>
         r.x === null || r.y === null

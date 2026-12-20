@@ -5,12 +5,12 @@ import { libellePastille, segmenterReponse, titreFiche } from "@/lib/equipe/repo
 import { PastilleCategorie } from "./PastilleCategorie";
 import { PortraitCollaborateur } from "./PortraitCollaborateur";
 import { HAUTEUR_CARTE, LARGEUR_CARTE, projeter } from "@/lib/equipe/geo";
-import { FOND_FRANCE_PATH } from "./fond-france";
+import { CONTOUR_FRANCE_PATH } from "@/lib/carte-france/trace-contour";
 
 /** Siège d'Axion-IA.com (Grenoble) sur la carte du héros de la page du fondateur. */
 const SIEGE = projeter(45.1885, 5.7245);
 import { aUnContour, villesDuDepartement } from "./CarteDepartement";
-import { CONTOURS_DEPARTEMENTS } from "./contours-departements";
+import { CONTOURS_DEPARTEMENTS } from "@/lib/carte-france/zoom-departement";
 import { Link } from "@/i18n/navigation";
 import { avecMarque } from "./marque";
 import { anneesDeMetier } from "./RepereCollaborateur";
@@ -233,7 +233,7 @@ export function HeroCollaborateur({
                     aria-hidden="true"
                     focusable="false"
                   >
-                    <path d={FOND_FRANCE_PATH} className="fs" />
+                    <path d={CONTOUR_FRANCE_PATH} className="fs" />
                     {SIEGE ? (
                       <>
                         <circle cx={SIEGE.x} cy={SIEGE.y} r="60" className="ft" />

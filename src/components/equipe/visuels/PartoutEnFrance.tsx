@@ -1,7 +1,7 @@
 import { Link } from "@/i18n/navigation";
 import { NOMBRE_VILLES_PHARES } from "@/lib/equipe/villes-phares";
 import { Container } from "@/components/layout/Container";
-import { FOND_FRANCE_PATH } from "../fond-france";
+import { CONTOUR_FRANCE_PATH } from "@/lib/carte-france/trace-contour";
 import { HAUTEUR_CARTE, LARGEUR_CARTE } from "@/lib/equipe/geo";
 
 /**
@@ -77,7 +77,7 @@ export function PartoutEnFrance({
             focusable="false"
           >
             <path
-              d={FOND_FRANCE_PATH}
+              d={CONTOUR_FRANCE_PATH}
               className="fill-paper stroke-border-strong"
               strokeWidth="3"
             />

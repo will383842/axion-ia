@@ -5,7 +5,7 @@ import type { FichePublique } from "@/lib/equipe";
 import { HAUTEUR_CARTE, LARGEUR_CARTE, projeter } from "@/lib/equipe";
 import { CarteFrance } from "../CarteFrance";
 import { preparerCarte } from "../carte-donnees";
-import { FOND_FRANCE_PATH } from "../fond-france";
+import { CONTOUR_FRANCE_PATH } from "@/lib/carte-france/trace-contour";
 
 const fiche = (p: Partial<FichePublique> & { slug: string }): FichePublique => ({
   categorie: "specialiste-ia",
@@ -44,9 +44,9 @@ describe("projection : villes de référence dans le cadre", () => {
 
 describe("fond de carte", () => {
   it("un seul tracé, ≤ 6 Ko brut et ≤ 2,5 Ko gzip", () => {
-    expect(FOND_FRANCE_PATH.startsWith("M")).toBe(true);
-    expect(Buffer.byteLength(FOND_FRANCE_PATH)).toBeLessThanOrEqual(6144);
-    expect(gzipSync(FOND_FRANCE_PATH).length).toBeLessThanOrEqual(2560);
+    expect(CONTOUR_FRANCE_PATH.startsWith("M")).toBe(true);
+    expect(Buffer.byteLength(CONTOUR_FRANCE_PATH)).toBeLessThanOrEqual(6144);
+    expect(gzipSync(CONTOUR_FRANCE_PATH).length).toBeLessThanOrEqual(2560);
   });
 });
 

@@ -1,4 +1,4 @@
-import { pointDansContour } from "@/components/equipe/contours-departements";
+import { pointDansContour } from "@/lib/carte-france/zoom-departement";
 import type { PersonneKit } from "../../types";
 
 /** Deux personnes FICTIVES. Aucune donnée réelle, aucun visage. */

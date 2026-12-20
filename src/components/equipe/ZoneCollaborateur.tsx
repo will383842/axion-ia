@@ -9,7 +9,7 @@ import { titreDeSection } from "@/lib/equipe/sections-page";
 import { zoneIntervention } from "@/lib/equipe/zone-intervention";
 import type { Accord } from "@/lib/equipe/types";
 import { aUnContour, villesDuDepartement, type VilleDeCarte } from "./CarteDepartement";
-import { CONTOURS_DEPARTEMENTS } from "./contours-departements";
+import { CONTOURS_DEPARTEMENTS } from "@/lib/carte-france/zoom-departement";
 import { avecMarque } from "./marque";
 import { Fleche, SectionPersonne } from "./SectionPersonne";
 

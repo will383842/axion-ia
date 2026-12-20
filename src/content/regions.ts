@@ -17,26 +17,14 @@
 // villes principales, écosystème). Pages villes = data ville-spécifique
 // (population, distances, FAQ géolocalisée, cas concrets proches Haversine).
 
-export interface Region {
-  /** FR-canonical slug (kebab-case ASCII, jamais accentué). */
+import { REGIONS_REF, type RegionRef } from "@/lib/carte-france/referentiel";
+
+/** Champs éditoriaux ; le reste (codes, noms, rattachements, préfecture) vient du référentiel unique. */
+interface RegionEditoriale {
+  /** FR-canonical slug (kebab-case ASCII, jamais accentué) : clé de jointure avec le référentiel. */
   slug: string;
-  nameFr: string;
-  nameEn: string;
-  /** Préfecture / chef-lieu. */
-  prefecture: string;
-  /** Code INSEE région (2 ou 3 chiffres). */
-  inseeCode: string;
-  /** Codes département inclus dans la région (numériques ou alphanum Corse 2A/2B). */
-  departements: ReadonlyArray<string>;
   /** Population légale (recensement INSEE 2024). */
   population: number;
-  /** Coordonnées du chef-lieu (lat/lon WGS84). */
-  geo: { lat: number; lon: number };
-  /**
-   * Type juridique. Seul `metropole` est utilisé V1 (DROM exclus 2026-05-08).
-   * L'union conserve `drom` pour faciliter une éventuelle ré-extension future.
-   */
-  type: "metropole" | "drom";
   /** PIB régional (Md€, Eurostat 2023). Optionnel — métropoles surtout. */
   pibBillionsEur?: number;
   /** Phase de publication (1 = top 50 + métropoles, 2 = +200, 3 = exhaustif). */
@@ -84,21 +72,29 @@ export interface Region {
   };
 }
 
+export interface Region extends RegionEditoriale {
+  nameFr: string;
+  nameEn: string;
+  /** Préfecture / chef-lieu. */
+  prefecture: string;
+  /** Code INSEE région (2 ou 3 chiffres). */
+  inseeCode: string;
+  /** Codes département inclus dans la région (numériques ou alphanum Corse 2A/2B). */
+  departements: ReadonlyArray<string>;
+  /** Coordonnées du chef-lieu (lat/lon WGS84). */
+  geo: { lat: number; lon: number };
+  /** `metropole` ou `drom`. */
+  type: RegionRef["type"];
+}
+
 // Phase 1 = chefs-lieux indexable immédiatement après dépôt sitemap.
 // Phase 2/3 = restent `noindex: true` jusqu'à lever flag dans cette table
 // (1 commit config + build 60s, cf. mémoire monitoring).
-export const REGIONS: ReadonlyArray<Region> = [
+const REGIONS_EDITORIALES: ReadonlyArray<RegionEditoriale> = [
   // === Métropole (13) ===
   {
     slug: "ile-de-france",
-    nameFr: "Île-de-France",
-    nameEn: "Île-de-France",
-    prefecture: "Paris",
-    inseeCode: "11",
-    departements: ["75", "77", "78", "91", "92", "93", "94", "95"],
     population: 12317279,
-    geo: { lat: 48.8566, lon: 2.3522 },
-    type: "metropole",
     pibBillionsEur: 838,
     publicationPhase: 1,
     noindex: false,
@@ -119,14 +115,7 @@ export const REGIONS: ReadonlyArray<Region> = [
   },
   {
     slug: "auvergne-rhone-alpes",
-    nameFr: "Auvergne-Rhône-Alpes",
-    nameEn: "Auvergne-Rhône-Alpes",
-    prefecture: "Lyon",
-    inseeCode: "84",
-    departements: ["01", "03", "07", "15", "26", "38", "42", "43", "63", "69", "73", "74"],
     population: 8197000,
-    geo: { lat: 45.764, lon: 4.8357 },
-    type: "metropole",
     pibBillionsEur: 274,
     publicationPhase: 1,
     noindex: false,
@@ -147,14 +136,7 @@ export const REGIONS: ReadonlyArray<Region> = [
   },
   {
     slug: "provence-alpes-cote-d-azur",
-    nameFr: "Provence-Alpes-Côte d'Azur",
-    nameEn: "Provence-Alpes-Côte d'Azur",
-    prefecture: "Marseille",
-    inseeCode: "93",
-    departements: ["04", "05", "06", "13", "83", "84"],
     population: 5089000,
-    geo: { lat: 43.2965, lon: 5.3698 },
-    type: "metropole",
     pibBillionsEur: 173,
     publicationPhase: 1,
     noindex: false,
@@ -175,14 +157,7 @@ export const REGIONS: ReadonlyArray<Region> = [
   },
   {
     slug: "occitanie",
-    nameFr: "Occitanie",
-    nameEn: "Occitanie",
-    prefecture: "Toulouse",
-    inseeCode: "76",
-    departements: ["09", "11", "12", "30", "31", "32", "34", "46", "48", "65", "66", "81", "82"],
     population: 6049000,
-    geo: { lat: 43.6047, lon: 1.4442 },
-    type: "metropole",
     pibBillionsEur: 178,
     publicationPhase: 1,
     noindex: false,
@@ -198,14 +173,7 @@ export const REGIONS: ReadonlyArray<Region> = [
   },
   {
     slug: "nouvelle-aquitaine",
-    nameFr: "Nouvelle-Aquitaine",
-    nameEn: "Nouvelle-Aquitaine",
-    prefecture: "Bordeaux",
-    inseeCode: "75",
-    departements: ["16", "17", "19", "23", "24", "33", "40", "47", "64", "79", "86", "87"],
     population: 6042000,
-    geo: { lat: 44.8378, lon: -0.5792 },
-    type: "metropole",
     pibBillionsEur: 178,
     publicationPhase: 1,
     noindex: false,
@@ -221,14 +189,7 @@ export const REGIONS: ReadonlyArray<Region> = [
   },
   {
     slug: "hauts-de-france",
-    nameFr: "Hauts-de-France",
-    nameEn: "Hauts-de-France",
-    prefecture: "Lille",
-    inseeCode: "32",
-    departements: ["02", "59", "60", "62", "80"],
     population: 5963000,
-    geo: { lat: 50.6292, lon: 3.0573 },
-    type: "metropole",
     pibBillionsEur: 167,
     publicationPhase: 1,
     noindex: false,
@@ -244,14 +205,7 @@ export const REGIONS: ReadonlyArray<Region> = [
   },
   {
     slug: "grand-est",
-    nameFr: "Grand Est",
-    nameEn: "Grand Est",
-    prefecture: "Strasbourg",
-    inseeCode: "44",
-    departements: ["08", "10", "51", "52", "54", "55", "57", "67", "68", "88"],
     population: 5546000,
-    geo: { lat: 48.5734, lon: 7.7521 },
-    type: "metropole",
     pibBillionsEur: 165,
     publicationPhase: 1,
     noindex: false,
@@ -267,14 +221,7 @@ export const REGIONS: ReadonlyArray<Region> = [
   },
   {
     slug: "pays-de-la-loire",
-    nameFr: "Pays de la Loire",
-    nameEn: "Pays de la Loire",
-    prefecture: "Nantes",
-    inseeCode: "52",
-    departements: ["44", "49", "53", "72", "85"],
     population: 3870000,
-    geo: { lat: 47.2184, lon: -1.5536 },
-    type: "metropole",
     pibBillionsEur: 122,
     publicationPhase: 1,
     noindex: false,
@@ -290,14 +237,7 @@ export const REGIONS: ReadonlyArray<Region> = [
   },
   {
     slug: "bretagne",
-    nameFr: "Bretagne",
-    nameEn: "Brittany",
-    prefecture: "Rennes",
-    inseeCode: "53",
-    departements: ["22", "29", "35", "56"],
     population: 3393000,
-    geo: { lat: 48.1173, lon: -1.6778 },
-    type: "metropole",
     pibBillionsEur: 102,
     publicationPhase: 1,
     noindex: false,
@@ -313,14 +253,7 @@ export const REGIONS: ReadonlyArray<Region> = [
   },
   {
     slug: "normandie",
-    nameFr: "Normandie",
-    nameEn: "Normandy",
-    prefecture: "Rouen",
-    inseeCode: "28",
-    departements: ["14", "27", "50", "61", "76"],
     population: 3303000,
-    geo: { lat: 49.4432, lon: 1.0993 },
-    type: "metropole",
     pibBillionsEur: 95,
     publicationPhase: 1,
     noindex: false,
@@ -336,14 +269,7 @@ export const REGIONS: ReadonlyArray<Region> = [
   },
   {
     slug: "bourgogne-franche-comte",
-    nameFr: "Bourgogne-Franche-Comté",
-    nameEn: "Bourgogne-Franche-Comté",
-    prefecture: "Dijon",
-    inseeCode: "27",
-    departements: ["21", "25", "39", "58", "70", "71", "89", "90"],
     population: 2796000,
-    geo: { lat: 47.322, lon: 5.0415 },
-    type: "metropole",
     pibBillionsEur: 81,
     publicationPhase: 1,
     noindex: false,
@@ -359,14 +285,7 @@ export const REGIONS: ReadonlyArray<Region> = [
   },
   {
     slug: "centre-val-de-loire",
-    nameFr: "Centre-Val de Loire",
-    nameEn: "Centre-Val de Loire",
-    prefecture: "Orléans",
-    inseeCode: "24",
-    departements: ["18", "28", "36", "37", "41", "45"],
     population: 2566000,
-    geo: { lat: 47.9027, lon: 1.9094 },
-    type: "metropole",
     pibBillionsEur: 76,
     publicationPhase: 1,
     noindex: false,
@@ -382,14 +301,7 @@ export const REGIONS: ReadonlyArray<Region> = [
   },
   {
     slug: "corse",
-    nameFr: "Corse",
-    nameEn: "Corsica",
-    prefecture: "Ajaccio",
-    inseeCode: "94",
-    departements: ["2A", "2B"],
     population: 348000,
-    geo: { lat: 41.9192, lon: 8.7386 },
-    type: "metropole",
     pibBillionsEur: 10,
     publicationPhase: 1,
     noindex: false,
@@ -413,14 +325,7 @@ export const REGIONS: ReadonlyArray<Region> = [
   // (pas de page SEO dédiée V1).
   {
     slug: "guadeloupe",
-    nameFr: "Guadeloupe",
-    nameEn: "Guadeloupe",
-    prefecture: "Basse-Terre",
-    inseeCode: "01",
-    departements: ["971"],
     population: 378561,
-    geo: { lat: 16.265, lon: -61.551 },
-    type: "drom",
     pibBillionsEur: 9,
     publicationPhase: 1,
     noindex: false,
@@ -438,14 +343,7 @@ export const REGIONS: ReadonlyArray<Region> = [
   },
   {
     slug: "martinique",
-    nameFr: "Martinique",
-    nameEn: "Martinique",
-    prefecture: "Fort-de-France",
-    inseeCode: "02",
-    departements: ["972"],
     population: 360749,
-    geo: { lat: 14.6415, lon: -61.0242 },
-    type: "drom",
     pibBillionsEur: 9,
     publicationPhase: 1,
     noindex: false,
@@ -463,14 +361,7 @@ export const REGIONS: ReadonlyArray<Region> = [
   },
   {
     slug: "guyane",
-    nameFr: "Guyane",
-    nameEn: "French Guiana",
-    prefecture: "Cayenne",
-    inseeCode: "03",
-    departements: ["973"],
     population: 290691,
-    geo: { lat: 4.9333, lon: -52.3333 },
-    type: "drom",
     pibBillionsEur: 4,
     publicationPhase: 1,
     noindex: false,
@@ -488,14 +379,7 @@ export const REGIONS: ReadonlyArray<Region> = [
   },
   {
     slug: "la-reunion",
-    nameFr: "La Réunion",
-    nameEn: "Réunion",
-    prefecture: "Saint-Denis",
-    inseeCode: "04",
-    departements: ["974"],
     population: 862814,
-    geo: { lat: -21.1151, lon: 55.5364 },
-    type: "drom",
     pibBillionsEur: 21,
     publicationPhase: 1,
     noindex: false,
@@ -513,14 +397,7 @@ export const REGIONS: ReadonlyArray<Region> = [
   },
   {
     slug: "mayotte",
-    nameFr: "Mayotte",
-    nameEn: "Mayotte",
-    prefecture: "Mamoudzou",
-    inseeCode: "06",
-    departements: ["976"],
     population: 320901,
-    geo: { lat: -12.7864, lon: 45.275 },
-    type: "drom",
     pibBillionsEur: 2.7,
     publicationPhase: 1,
     noindex: false,
@@ -537,6 +414,22 @@ export const REGIONS: ReadonlyArray<Region> = [
       "Intervenir à Mayotte se cadre autour de l'aéroport de Dzaoudzi-Pamandzi (Petite-Terre), accessible depuis Mamoudzou via la barge maritime (~30 min). La Journée IA se tient dans vos locaux, à la date fixée avec vous.",
   },
 ];
+
+/** Régions : textes éditoriaux de ce fichier + identité et rattachements du référentiel unique. */
+export const REGIONS: ReadonlyArray<Region> = REGIONS_EDITORIALES.map((e) => {
+  const r = REGIONS_REF.find((x) => x.slug === e.slug);
+  if (!r) throw new Error(`Région absente du référentiel : ${e.slug}`);
+  return {
+    ...e,
+    nameFr: r.nom,
+    nameEn: r.nomEn,
+    prefecture: r.prefecture,
+    inseeCode: r.code,
+    departements: r.departements,
+    geo: { lat: r.chefLieu.lat, lon: r.chefLieu.lon },
+    type: r.type,
+  };
+});
 
 const SLUG_INDEX = new Map(REGIONS.map((r) => [r.slug, r] as const));
 

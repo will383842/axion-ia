@@ -8,7 +8,7 @@
  */
 import type { CSSProperties, ReactElement, ReactNode } from "react";
 import satori from "satori";
-import { CONTOURS_DEPARTEMENTS } from "@/components/equipe/contours-departements";
+import { CONTOURS_DEPARTEMENTS } from "@/lib/carte-france/zoom-departement";
 import { OFFRE_MARQUE, SOCLE_MARQUE, accrocheDe } from "../textes/accroche";
 import { couleursAffiche } from "../../affiche-journee-ia";
 import type { PersonneKit } from "../types";

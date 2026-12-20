@@ -3,7 +3,7 @@ import type { FichePublique } from "@/lib/equipe";
 import type { VilleConnue } from "@/lib/equipe";
 import { ENCART, ENCART_HAUT, preparerCarte, type Amas } from "./carte-donnees";
 import { jetonsDe, varCss } from "./couleurs-categorie";
-import { FOND_FRANCE_PATH } from "./fond-france";
+import { CONTOUR_FRANCE_PATH } from "@/lib/carte-france/trace-contour";
 import { FormeCategorie } from "./FormeCategorie";
 import { MENTION_NOUVEL_ARRIVANT } from "@/lib/equipe/nouvel-arrivant";
 import { libelleRole } from "./libelle-role";
@@ -289,7 +289,7 @@ export function CarteFrance({
         xmlns="http://www.w3.org/2000/svg"
       >
         <path
-          d={FOND_FRANCE_PATH}
+          d={CONTOUR_FRANCE_PATH}
           fill={pointsEnLiens ? "var(--color-terracotta-soft)" : "var(--color-pep-creme-abricot)"}
           stroke={pointsEnLiens ? "var(--color-fg-soft)" : "var(--color-border)"}
           strokeWidth="1.5"

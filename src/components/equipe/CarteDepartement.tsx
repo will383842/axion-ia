@@ -1,5 +1,5 @@
 import { getVillesCoreByDepartement } from "@/content/villes/core";
-import { CONTOURS_DEPARTEMENTS, pointDansContour } from "./contours-departements";
+import { CONTOURS_DEPARTEMENTS, pointDansContour } from "@/lib/carte-france/zoom-departement";
 
 /** Distance minimale (repère du contour, cadre de 200) entre deux étiquettes de ville. */
 const DISTANCE_ETIQUETTE = 40;

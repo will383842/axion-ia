@@ -9,7 +9,7 @@
  */
 import { CATEGORIES, HAUTEUR_CARTE, LARGEUR_CARTE } from "@/lib/equipe";
 import type { FichePublique, VilleConnue } from "@/lib/equipe";
-import { FOND_FRANCE_PATH } from "../fond-france";
+import { CONTOUR_FRANCE_PATH } from "@/lib/carte-france/trace-contour";
 import { RAYON_COURONNE, preparerCarte, type Amas, type DonneesCarte } from "../carte-donnees";
 import {
   COLLECTIVITES_OUTRE_MER,
@@ -323,7 +323,7 @@ function CarteTracee({
                     <stop offset="1" style={{ stopColor: "var(--color-hm-france-bas)" }} />
                   </linearGradient>
                 </defs>
-                <path className="fr-p" d={FOND_FRANCE_PATH} />
+                <path className="fr-p" d={CONTOUR_FRANCE_PATH} />
               </svg>
               {metropole.map((a) => {
                 const multi = a.personnes.length > 1;

@@ -1,65 +1,64 @@
 /**
  * LA carte de France de la refonte 2027, au style de la page apporteurs d'affaires (section « Qui est dans votre
  * région ? ») : fond clair, terre abricot, repères en anneau (plein terracotta = une personne présente), pastilles
- * à droite (dessous sur mobile). Rendu partagé : `CarteStyleApporteurs`, aussi utilisé par `CarteRegions`.
+ * à droite (dessous sur mobile). Rendu partagé : `CarteSocle` (interface de calques), aussi utilisé par `CarteRegions`.
  * - `usage="regions"` : les pastilles sont les liens vers les treize régions ; aucune notion de présence ni de place
  *   libre, aucune légende (rien d'affirmé sur une présence) ; cinq territoires d'outre-mer en liens ;
  * - `usage="collaborateurs"` : présence tirée des fiches publiées (jamais écrite ici) ; aucune légende ni « place libre »
  *   (pages tournées vers les clients : une région sans fiche reste neutre) ; les personnes en pastilles.
  * Composant SERVEUR, aucun JavaScript client, aucune feuille dédiée. Pastilles et liens ≥ 44 px, texte ≥ 16 px.
  */
-import { REGIONS } from "@/content/regions";
 import { estPlacable } from "@/components/equipe/carte-donnees";
-import { TERRITOIRES_DROM } from "@/components/equipe/outre-mer-donnees";
-import { projeter } from "@/lib/equipe/geo";
+import {
+  REGIONS_DROM_REF,
+  REGIONS_METROPOLE_REF,
+  regionDuDepartement,
+} from "@/lib/carte-france/referentiel";
 import { codeDepartementConnu } from "@/lib/equipe/presence";
 import type { FichePublique } from "@/lib/equipe";
 
 import {
-  CarteStyleApporteurs,
+  CarteSocle,
+  type EncartOutreMer,
   type Pastille,
   type PersonnePastille,
   type Repere,
-  type TerritoireCarte,
-} from "./CarteStyleApporteurs";
+} from "./CarteSocle";
 
 const adresse = (href: string): string => `/fr${href}`;
-const METROPOLE = REGIONS.filter((r) => r.type === "metropole");
+const METROPOLE = REGIONS_METROPOLE_REF;
 
-function positionRegion(lat: number, lon: number): { x: number; y: number } | null {
-  const p = projeter(lat, lon);
-  return p ? { x: p.x, y: p.y } : null;
-}
-
-function territoires(presents: ReadonlySet<string>, avecEtat: boolean): TerritoireCarte[] {
-  return TERRITOIRES_DROM.map((t) => ({
-    code: t.code,
-    nom: t.nom,
-    silhouette: t.silhouette,
-    href: adresse(`/implantations/${t.region}`),
-    present: avecEtat && presents.has(t.code),
-  }));
+function territoires(presents: ReadonlySet<string>, avecEtat: boolean): EncartOutreMer[] {
+  return REGIONS_DROM_REF.flatMap((r) =>
+    r.departements.map((code) => ({
+      code,
+      href: adresse(`/implantations/${r.slug}`),
+      present: avecEtat && presents.has(code),
+    })),
+  );
 }
 
 function Regions() {
-  const reperes: Repere[] = METROPOLE.flatMap((r) => {
-    const p = positionRegion(r.geo.lat, r.geo.lon);
-    return p ? [{ slug: r.slug, ...p, present: false, libelle: r.nameFr }] : [];
-  });
+  const reperes: Repere[] = METROPOLE.map((r) => ({
+    slug: r.slug,
+    zone: r.slug,
+    present: false,
+    libelle: r.nom,
+  }));
   const pastilles: Pastille[] = METROPOLE.map((r) => ({
     slug: r.slug,
-    nom: r.nameFr,
+    nom: r.nom,
     etat: "neutre",
     href: adresse(`/implantations/${r.slug}`),
   }));
   return (
-    <CarteStyleApporteurs
+    <CarteSocle
       grande
       ariaLabel="Carte de France : les treize régions"
       reperes={reperes}
       pastilles={pastilles}
       personnes={[]}
-      territoires={territoires(new Set(), false)}
+      outreMer={territoires(new Set(), false)}
       libelleListe="Régions"
     />
   );
@@ -77,30 +76,26 @@ function Collaborateurs({
   for (const f of fiches.filter((x) => estPlacable(x))) {
     const code = codeDepartementConnu(f.departement);
     if (!code) continue;
-    const region = METROPOLE.find((r) => r.departements.includes(code));
-    if (region) parRegion.set(region.slug, [...(parRegion.get(region.slug) ?? []), f]);
-    else if (TERRITOIRES_DROM.some((t) => t.code === code)) drom.add(code);
+    const region = regionDuDepartement(code);
+    if (region?.type === "metropole")
+      parRegion.set(region.slug, [...(parRegion.get(region.slug) ?? []), f]);
+    else if (region) drom.add(code);
   }
   const presentes = METROPOLE.filter((r) => parRegion.has(r.slug)).length;
-  const reperes: Repere[] = METROPOLE.flatMap((r) => {
-    const p = positionRegion(r.geo.lat, r.geo.lon);
+  const reperes: Repere[] = METROPOLE.map((r) => {
     const present = parRegion.has(r.slug);
-    return p
-      ? [
-          {
-            slug: r.slug,
-            ...p,
-            present,
-            libelle: present ? `${r.nameFr} : déjà présent` : r.nameFr,
-          },
-        ]
-      : [];
+    return {
+      slug: r.slug,
+      zone: r.slug,
+      present,
+      libelle: present ? `${r.nom} : déjà présent` : r.nom,
+    };
   });
   const pastilles: Pastille[] = METROPOLE.map((r) => {
     const present = parRegion.has(r.slug);
     return {
       slug: r.slug,
-      nom: r.nameFr,
+      nom: r.nom,
       etat: present ? "present" : "neutre",
       ...(present ? { precision: " : déjà présent" } : {}),
     };
@@ -113,13 +108,13 @@ function Collaborateurs({
     })),
   );
   return (
-    <CarteStyleApporteurs
+    <CarteSocle
       grande
       ariaLabel={`Carte de France : ${presentes} région${presentes > 1 ? "s" : ""} avec un collaborateur déjà présent`}
       reperes={reperes}
       pastilles={pastilles}
       personnes={personnes}
-      territoires={territoires(drom, true)}
+      outreMer={territoires(drom, true)}
       libelleListe="Régions"
     />
   );
