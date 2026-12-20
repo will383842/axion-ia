@@ -170,7 +170,7 @@ export async function CorpsObservatoire2027({
         />
         {aDesDonnees && phares.length > 0 ? (
           <>
-            <ul className="cx-phares">
+            <ul className="cx-phares" tabIndex={0} aria-label="Les constats phares">
               {phares.map((f) => (
                 <li key={f.k} className="cx-phare">
                   <p className="cx-val">

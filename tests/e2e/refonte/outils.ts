@@ -81,6 +81,15 @@ export function interrupteurPage(cle: string): ChoixPage {
 
 export const pageAllumee = (cle: string): boolean => interrupteurPage(cle) === "nouvelle";
 
-/** `<meta name="robots">` attendu sur la version v2027 : indexable si la page est allumée, `noindex` sinon (aperçu). */
-export const robotsAttendu = (cle: string): RegExp =>
-  pageAllumee(cle) ? /^index, follow/ : /noindex/;
+/**
+ * `<meta name="robots">` attendu sur la version v2027 : indexable si la page est allumée, `noindex` sinon (aperçu).
+ * `dependDesDonnees` : listes dont la règle anti soft-404 (inchangée depuis l'ancienne version) pose `noindex, follow`
+ * tant qu'aucun contenu n'est publié (base E2E semée sans brève, sans article ni rubrique garnie). Allumée, elles
+ * acceptent donc `index, follow` (contenu publié) ou `noindex, follow` (liste vide) : jamais `nofollow`.
+ */
+export const robotsAttendu = (cle: string, opts: { dependDesDonnees?: boolean } = {}): RegExp =>
+  pageAllumee(cle)
+    ? opts.dependDesDonnees
+      ? /^(?:no)?index, follow/
+      : /^index, follow/
+    : /noindex/;

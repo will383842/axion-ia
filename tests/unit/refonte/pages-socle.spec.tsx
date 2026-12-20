@@ -144,7 +144,8 @@ describe("feuille statique du socle", () => {
       .map((m) => (m[1] ?? "").trim())
       .filter(Boolean);
     const hors = selecteurs
-      .filter((s) => !/^(?:from|to|\d+%|media\b.*)$/.test(s))
+      // `@font-face` ne se place pas sous un sélecteur ; sa famille « Manrope 2027 » est propre aux pages v2027.
+      .filter((s) => !/^(?:from|to|\d+%|media\b.*|font-face)$/.test(s))
       .flatMap((s) => s.split(","))
       .map((s) => s.trim())
       .filter((s) => s && !s.startsWith(".p27"));

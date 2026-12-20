@@ -39,7 +39,10 @@ async function controlesCommuns(
 ) {
   await expect(page.locator("[data-refonte='2027']")).toHaveCount(1);
   await expect(page.locator("h1")).toHaveCount(1);
-  await expect(page.locator("meta[name='robots']")).toHaveAttribute("content", robotsAttendu(cle));
+  await expect(page.locator("meta[name='robots']")).toHaveAttribute(
+    "content",
+    robotsAttendu(cle, { dependDesDonnees: cle !== "blog" }),
+  );
 
   const debord = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -102,7 +105,7 @@ test.describe("aperçu éteint", () => {
           expect(html).toContain("/refonte/pages/blog.css");
           await expect(page.locator("meta[name='robots']")).toHaveAttribute(
             "content",
-            robotsAttendu(p.cle),
+            robotsAttendu(p.cle, { dependDesDonnees: p.cle !== "blog" }),
           );
         } else {
           expect(html).not.toContain('data-refonte="2027"');
