@@ -33,6 +33,7 @@ import {
 } from "@/lib/schemas/unified-contact-schema";
 import { unifiedContactSchemaHerite } from "./schema-herite";
 import { unifiedContactSchemaEquipe } from "./schema-equipe";
+import { unifiedContactSchemaCourt } from "./schema-court";
 import { siretNet, siretValide } from "@/features/apporteurs-reseau/etablissement-presentation";
 import { enregistrerDemandePage } from "@/server/equipe/demandes/enregistrer";
 import { lireQuiAppelleDeLaDemande } from "@/server/equipe/demandes/qui-appelle-ligne";
@@ -251,14 +252,18 @@ export async function traiterContactUnifie(
     subType: formData.get("subType") || undefined,
     consent: formData.get("consent") === "true" || formData.get("consent") === "on",
   };
-  const parsed = nouveau
-    ? (equipe ? unifiedContactSchemaEquipe : unifiedContactSchema).safeParse({
-        ...communs,
-        civilite: formData.get("civilite") || undefined,
-        prenom: formData.get("prenom"),
-        nomFamille: formData.get("nomFamille"),
-      })
-    : unifiedContactSchemaHerite.safeParse({ ...communs, nom: formData.get("nom") });
+  // Formulaire court de /contact (3 champs) : il se déclare par `forme=court` et envoie `nom` (jamais prénom/nom de famille).
+  const court = !nouveau && formData.get("forme") === "court";
+  const parsed = court
+    ? unifiedContactSchemaCourt.safeParse({ ...communs, nom: formData.get("nom") })
+    : nouveau
+      ? (equipe ? unifiedContactSchemaEquipe : unifiedContactSchema).safeParse({
+          ...communs,
+          civilite: formData.get("civilite") || undefined,
+          prenom: formData.get("prenom"),
+          nomFamille: formData.get("nomFamille"),
+        })
+      : unifiedContactSchemaHerite.safeParse({ ...communs, nom: formData.get("nom") });
   if (!parsed.success) {
     return { ok: false, error: "Champs invalides." };
   }
@@ -345,6 +350,10 @@ export async function traiterContactUnifie(
           timingWeeks: data.timingWeeks,
           source: data.source,
           consentVersion: CONSENT_VERSION,
+          // Formulaire court : la case « Je préfère être rappelé(e) » n'a pas de colonne ; elle voyage dans `details`.
+          ...(court && ["on", "true", "oui"].includes(String(formData.get("rappel") ?? ""))
+            ? { rappelSouhaite: true }
+            : {}),
           ...(identite ? { [CLE_IDENTITE]: identitePourDetails(identite) } : {}),
           // Turnstile soft-fail : trace si le captcha n'a pas validé (audit abus).
           ...(turnstilePassed ? {} : { turnstilePassed: false }),

@@ -29,11 +29,11 @@ const pagesApp = fichiersSous(resolve(RACINE, "src/app"), (f) => /[\\/]page\.tsx
 const socleFichiers = fichiersSous(SOCLE, (f) => /\.(tsx?)$/.test(f));
 
 describe("interrupteur des pages", () => {
-  it("pages.ts : aucune importation, 58 clés, seules accueil, tarifs et journee-ia à « nouvelle »", () => {
+  it("pages.ts : aucune importation, 58 clés, seules accueil, tarifs, journee-ia et contact à « nouvelle »", () => {
     const src = sansCommentaires(lire("src/lib/refonte/pages.ts"));
     expect(src).not.toMatch(/^\s*import\s/m);
     expect(Object.keys(REFONTE.pages)).toHaveLength(58);
-    const allumees = ["accueil", "tarifs", "journee-ia"];
+    const allumees = ["accueil", "tarifs", "journee-ia", "contact"];
     for (const [cle, valeur] of Object.entries(REFONTE.pages))
       expect([cle, valeur]).toEqual([cle, allumees.includes(cle) ? "nouvelle" : "ancienne"]);
   });
@@ -99,6 +99,9 @@ describe("aucun JavaScript client ajouté", () => {
         [...atteints(RACINE, [page], (f) => /[\\/]_v2027[\\/]/.test(f))].filter(estClient),
       );
       for (const c of [...atteints(RACINE, fichiers)].filter(estClient)) {
+        // Exception voulue (allumage de /contact) : le formulaire court à 3 champs est un îlot client NOUVEAU ;
+        // l'ancien formulaire complet reste intact pour l'ancienne page et ses autres usages.
+        if (/[\\/]FormulaireContactCourt\.tsx$/.test(c)) continue;
         if (!dejaPresents.has(c)) fautes.push(`${route} : ${c}`);
       }
     }
