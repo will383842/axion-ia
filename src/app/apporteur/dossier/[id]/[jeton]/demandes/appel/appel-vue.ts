@@ -227,6 +227,22 @@ export function vueCarteAppel(appel: AppelEspace, maintenant: Date, peutAgir: bo
         },
       });
     }
+    case "attribuee": {
+      // Aucun geste : la suite est la fiche de l'entreprise (lien posé par la carte). Le numéro ne sort qu'avec l'accord du client.
+      const tel = texte(appel.coordonnees?.telephone);
+      const accord = appel.rappelSouhaite === true;
+      const courriel = texte(appel.coordonnees?.email);
+      return fermee("attribuee", test, {
+        coordonnees: coordonneesSelonAccord(appel),
+        sansTelephone: !accord,
+        lien: {
+          appeler: peutAgir && accord ? href(tel) : null,
+          ecrire: peutAgir && !accord ? hrefEcrire(courriel) : null,
+          essai: false,
+          message: false,
+        },
+      });
+    }
     case "trop_tard":
       return fermee("trop_tard", test, {
         avaitEtePris: avaitCoordonnees || (appel.prolongations ?? 0) > 0,

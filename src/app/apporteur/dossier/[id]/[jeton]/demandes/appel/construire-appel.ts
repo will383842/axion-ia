@@ -16,6 +16,9 @@ import { coordonneesMasquees, REGIME_APPEL_LECTURE } from "@/lib/equipe/masque-c
 import type { AppelEspace, CoordonneesAppel, FaitsAppel } from "./contrat-appel";
 import type { JournalDemande } from "./journal-appel";
 
+/** Valeur de `appel_etat` posée par l'attribution depuis la console (copie : ce module reste pur, sans import serveur). */
+const ETAT_APPEL_ATTRIBUEE = "attribuee";
+
 export interface EntreeAppel {
   regime: string | null;
   appelEtat: string | null;
@@ -110,6 +113,11 @@ export function construireAppel(e: EntreeAppel, maintenant: Date): AppelEspace |
   if (e.repriseAt && e.appelEtat === ETAT_APPEL_CLOSE_AUTRE)
     return { ...base, etat: "plus_disponible" };
   if (e.repriseAt) return { ...base, etat: "reprise_equipe" };
+
+  // Demande confiée à CETTE personne par Axion-IA.com (état « attribuee », aucune reprise posée) : elle est à elle.
+  // Coordonnées : la règle unique ci-dessous, sans exception (le masque est le même pour l'export).
+  if (e.appelEtat === ETAT_APPEL_ATTRIBUEE)
+    return { ...base, etat: "attribuee", coordonnees: visibles(e, maintenant) };
 
   // Demande neuve : le moteur ne pose l'état « option » qu'à la prise. Tant que rien n'est écrit (état vide, ni prise ni
   // contact), la demande est à prendre jusqu'à son heure limite de garde ; sans heure limite lisible : texte neutre.

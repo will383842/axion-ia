@@ -29,6 +29,7 @@ const ICONES: Record<VueAppel["etat"], string> = {
   inconnu: "•",
   non_prenable: "•",
   plus_disponible: "•",
+  attribuee: "✓",
 };
 
 function Coordonnees({ v }: { v: VueAppel }) {
@@ -109,6 +110,7 @@ export function CarteAppel({
   gesteEssai,
   gesteMessage,
   lienEcrire,
+  lienSuite,
 }: {
   appel: AppelEspace;
   creeAt: Date;
@@ -123,6 +125,8 @@ export function CarteAppel({
   gesteMessage?: ReactNode;
   /** Adresse du lien « Écrivez-nous » : obligatoire. Vide : la phrase « Écrivez-nous » n'est pas affichée. */
   lienEcrire: string;
+  /** Adresse de la suite d'une demande attribuée (fiche de l'entreprise) ; absent en console. */
+  lienSuite?: string;
 }) {
   const v = vueCarteAppel(appel, maintenant, peutAgir);
   const bandeau = bandeauResultat(resultat, v);
@@ -279,6 +283,24 @@ export function CarteAppel({
         <p className="text-fg font-bold">
           {v.etat === "inconnu" && appel.contactNote ? T.contactNeutre : T.repriseEquipe}
         </p>
+      ) : null}
+      {v.etat === "attribuee" ? (
+        <>
+          <p className="text-fg font-bold">{T.attribuee}</p>
+          <Coordonnees v={v} />
+          {v.sansTelephone ? <p>{T.sansTelephone}</p> : null}
+          {liens}
+          {peutAgir && lienSuite ? (
+            <div data-action-principale="">
+              <a
+                href={lienSuite}
+                className={`bg-terracotta text-paper inline-flex min-h-[48px] items-center rounded-full px-6 font-bold ${FOCUS}`}
+              >
+                {T.attribueeSuite}
+              </a>
+            </div>
+          ) : null}
+        </>
       ) : null}
       {v.etat === "deja_prise" ? <p className="text-fg font-bold">{T.dejaPrise}</p> : null}
       {v.etat === "pause" ? <p className="text-fg font-bold">{T.pause}</p> : null}

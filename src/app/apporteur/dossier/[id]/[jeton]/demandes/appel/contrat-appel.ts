@@ -12,7 +12,8 @@ export type EtatAppel =
   | "pause"
   | "inconnu"
   | "non_prenable"
-  | "plus_disponible";
+  | "plus_disponible"
+  | "attribuee";
 
 export const ETATS_APPEL: readonly EtatAppel[] = [
   "offre",
@@ -26,6 +27,7 @@ export const ETATS_APPEL: readonly EtatAppel[] = [
   "inconnu",
   "non_prenable",
   "plus_disponible",
+  "attribuee",
 ];
 
 export interface FaitsAppel {
