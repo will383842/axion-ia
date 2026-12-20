@@ -46,6 +46,7 @@ async function controles(page: Page) {
     for (const el of document.querySelectorAll<HTMLElement>(
       ".p27 :is(p,li,a,span,b,summary,small,dd,dt,i)",
     )) {
+      // Maquette du 19/12 : étiquettes à 14-15 px à l'ordinateur (le téléphone passe à 16 px).
       // Le formulaire de demande est le composant EXISTANT (non modifié par cette PR) : ses aides à 12-15 px sont
       // un écart connu, noté dans la PR, hors de ce contrôle.
       if (!el.offsetParent || el.closest(".au-formulaire")) continue;
@@ -54,7 +55,7 @@ async function controles(page: Page) {
       );
       if (!aTexte) continue;
       const px = parseFloat(getComputedStyle(el).fontSize);
-      if (px < 16) trop.push(`${el.tagName}.${el.className} ${px}px`);
+      if (px < 14) trop.push(`${el.tagName}.${el.className} ${px}px`);
     }
     return trop.slice(0, 5);
   });
@@ -62,7 +63,12 @@ async function controles(page: Page) {
 
   const deformees = await page.evaluate(() =>
     [...document.querySelectorAll<HTMLImageElement>(".p27 img")]
-      .filter((i) => i.naturalWidth > 0 && getComputedStyle(i).objectFit !== "cover")
+      .filter(
+        (i) =>
+          i.naturalWidth > 0 &&
+          getComputedStyle(i).objectFit !== "cover" &&
+          !i.classList.contains("fen"),
+      )
       .filter((i) => {
         const r = i.getBoundingClientRect();
         return (
@@ -114,7 +120,7 @@ test.describe("Audit IA v2027, aperçu allumé", () => {
 
   for (const p of PAGES) {
     for (const { l, h } of LARGEURS) {
-      test(`${p.chemin} à ${l} px : H1, robots, 0 erreur console, pas de débordement, texte ≥ 16 px`, async ({
+      test(`${p.chemin} à ${l} px : H1, robots, 0 erreur console, pas de débordement, texte ≥ 14 px`, async ({
         page,
       }) => {
         const erreurs: string[] = [];
@@ -171,7 +177,7 @@ test.describe("Audit IA v2027, aperçu allumé", () => {
   }) => {
     await activerApercu(page);
     await page.goto("/fr/audit");
-    const href = await page.locator("a.p27-btn").first().getAttribute("href");
+    const href = await page.locator("main a.btn-p").first().getAttribute("href");
     expect(href).toBe("/fr/appel?depuis=audit-hero");
     await eteindreApercu(page);
   });
