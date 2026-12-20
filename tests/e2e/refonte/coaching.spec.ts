@@ -1,6 +1,13 @@
 import { test, expect } from "@playwright/test";
 
-import { activerApercu, axeSansErreur, eteindreApercu, verifierLiensDuMain } from "./outils";
+import {
+  activerApercu,
+  axeSansErreur,
+  eteindreApercu,
+  pageAllumee,
+  robotsAttendu,
+  verifierLiensDuMain,
+} from "./outils";
 
 // CI : chaque page vérifie axe et tous les liens de <main> ; 30 s ne suffisent pas sur un runner chargé (audit du 17/12).
 test.describe.configure({ timeout: 90_000 });
@@ -11,17 +18,29 @@ test.describe.configure({ timeout: 90_000 });
  * Largeurs : 390, 768, 1440 + petits écrans (iPhone SE 375, Galaxy S 360).
  */
 test.describe("Coaching IA v2027, aperçu éteint", () => {
-  test("le public reçoit l'ancienne page : aucun marqueur ni feuille de la refonte", async ({
-    page,
-  }) => {
-    const r = await page.goto("/fr/un-a-un");
-    expect(r?.ok()).toBe(true);
-    const html = await page.content();
-    expect(html).not.toContain('data-refonte="2027"');
-    expect(html).not.toContain("/refonte/pages/coaching.css");
-    // Une balise `preload` peut apparaître après hydratation (préchargement des liens vers les pages allumées) : seule une feuille APPLIQUÉE compte.
-    expect(html).not.toMatch(/<link[^>]*rel="stylesheet"[^>]*socle-2027\.css/);
-  });
+  test(
+    pageAllumee("coaching")
+      ? "le public reçoit la nouvelle page : marqueur, feuille, index,follow"
+      : "le public reçoit l'ancienne page : aucun marqueur ni feuille de la refonte",
+    async ({ page }) => {
+      const r = await page.goto("/fr/un-a-un");
+      expect(r?.ok()).toBe(true);
+      const html = await page.content();
+      if (pageAllumee("coaching")) {
+        expect(html).toContain('data-page="coaching"');
+        expect(html).toContain("/refonte/pages/coaching.css");
+        await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+          "content",
+          robotsAttendu("coaching"),
+        );
+      } else {
+        expect(html).not.toContain('data-refonte="2027"');
+        expect(html).not.toContain("/refonte/pages/coaching.css");
+        // Une balise `preload` peut apparaître après hydratation (préchargement des liens vers les pages allumées) : seule une feuille APPLIQUÉE compte.
+        expect(html).not.toMatch(/<link[^>]*rel="stylesheet"[^>]*socle-2027\.css/);
+      }
+    },
+  );
 });
 
 const LARGEURS = [
@@ -36,7 +55,7 @@ test.describe("Coaching IA v2027, aperçu allumé", () => {
   test.skip(({ browserName }) => browserName !== "chromium", "cookie d'aperçu Secure : chromium");
 
   for (const { nom, largeur, hauteur } of LARGEURS) {
-    test(`${nom} (${largeur} px) : H1, noindex, 0 erreur console, axe, liens, rien ne déborde, images non déformées`, async ({
+    test(`${nom} (${largeur} px) : H1, robots, 0 erreur console, axe, liens, rien ne déborde, images non déformées`, async ({
       page,
     }) => {
       const erreurs: string[] = [];
@@ -54,7 +73,10 @@ test.describe("Coaching IA v2027, aperçu allumé", () => {
       await expect(page.locator('[data-refonte="2027"][data-page="coaching"]')).toHaveCount(1);
       await expect(page.locator("h1")).toHaveCount(1);
       await expect(page.locator("h1")).toContainText("Coaching IA");
-      await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+        "content",
+        robotsAttendu("coaching"),
+      );
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/fr\/un-a-un$/);
 
       const deborde = await page.evaluate(

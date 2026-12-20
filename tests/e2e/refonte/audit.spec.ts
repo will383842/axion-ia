@@ -1,6 +1,13 @@
 import { test, expect, type Page } from "@playwright/test";
 
-import { activerApercu, axeSansErreur, eteindreApercu, verifierLiensDuMain } from "./outils";
+import {
+  activerApercu,
+  axeSansErreur,
+  eteindreApercu,
+  pageAllumee,
+  robotsAttendu,
+  verifierLiensDuMain,
+} from "./outils";
 
 // CI : chaque page vérifie axe et tous les liens de <main> ; 30 s ne suffisent pas sur un runner chargé (audit du 17/12).
 test.describe.configure({ timeout: 90_000 });
@@ -68,15 +75,29 @@ async function controles(page: Page) {
 
 test.describe("Audit IA v2027, aperçu éteint", () => {
   for (const p of PAGES) {
-    test(`${p.chemin} : le public reçoit l'ancienne page`, async ({ page }) => {
-      const r = await page.goto(p.chemin);
-      expect(r?.ok()).toBe(true);
-      const html = await page.content();
-      expect(html).not.toContain('data-refonte="2027"');
-      expect(html).not.toContain("/refonte/pages/audit.css");
-      // Une balise `preload` peut apparaître après hydratation (préchargement des liens vers les pages allumées) : seule une feuille APPLIQUÉE compte.
-      expect(html).not.toMatch(/<link[^>]*rel="stylesheet"[^>]*socle-2027\.css/);
-    });
+    test(
+      pageAllumee(p.cle)
+        ? `${p.chemin} : le public reçoit la nouvelle page : marqueur, feuille, index,follow`
+        : `${p.chemin} : le public reçoit l'ancienne page`,
+      async ({ page }) => {
+        const r = await page.goto(p.chemin);
+        expect(r?.ok()).toBe(true);
+        const html = await page.content();
+        if (pageAllumee(p.cle)) {
+          expect(html).toContain(`data-page="${p.cle}"`);
+          expect(html).toContain("/refonte/pages/audit.css");
+          await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+            "content",
+            robotsAttendu(p.cle),
+          );
+        } else {
+          expect(html).not.toContain('data-refonte="2027"');
+          expect(html).not.toContain("/refonte/pages/audit.css");
+          // Une balise `preload` peut apparaître après hydratation (préchargement des liens vers les pages allumées) : seule une feuille APPLIQUÉE compte.
+          expect(html).not.toMatch(/<link[^>]*rel="stylesheet"[^>]*socle-2027\.css/);
+        }
+      },
+    );
   }
 
   test("/fr/audit/tpe-1-jour renvoie toujours vers /fr/journee-ia", async ({ page }) => {
@@ -91,7 +112,7 @@ test.describe("Audit IA v2027, aperçu allumé", () => {
 
   for (const p of PAGES) {
     for (const { l, h } of LARGEURS) {
-      test(`${p.chemin} à ${l} px : H1, noindex, 0 erreur console, pas de débordement, texte ≥ 16 px`, async ({
+      test(`${p.chemin} à ${l} px : H1, robots, 0 erreur console, pas de débordement, texte ≥ 16 px`, async ({
         page,
       }) => {
         const erreurs: string[] = [];
@@ -109,7 +130,10 @@ test.describe("Audit IA v2027, aperçu allumé", () => {
         await expect(page.locator(`[data-refonte="2027"][data-page="${p.cle}"]`)).toHaveCount(1);
         await expect(page.locator("h1")).toHaveCount(1);
         await expect(page.locator("h1")).toContainText(p.h1);
-        await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+        await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+          "content",
+          robotsAttendu(p.cle),
+        );
         await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
           "href",
           new RegExp(`${p.chemin}$`),

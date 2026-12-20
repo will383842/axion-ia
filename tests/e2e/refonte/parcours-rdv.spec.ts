@@ -1,6 +1,13 @@
 import { test, expect, type Page } from "@playwright/test";
 
-import { activerApercu, axeSansErreur, eteindreApercu, verifierLiensDuMain } from "./outils";
+import {
+  activerApercu,
+  axeSansErreur,
+  eteindreApercu,
+  pageAllumee,
+  robotsAttendu,
+  verifierLiensDuMain,
+} from "./outils";
 
 /**
  * Parcours de rendez-vous v2027 (écran 1 et porte 2) : aperçu admin (cookie d'aperçu, projet `chromium` seulement :
@@ -18,10 +25,18 @@ const LARGEURS = [
   { l: 1440, h: 900 },
 ] as const;
 
+// Écran 1 : indexable une fois la clé « appel » allumée. Porte 2 : `noindex,follow` dans ses métadonnées v2027 elles-mêmes
+// (`meta-2027.ts`), donc `noindex` aussi page allumée.
 const PAGES = [
-  { chemin: "/fr/appel", h1: "Réserver un appel" },
-  { chemin: "/fr/appel/demande-diagnostic", h1: "Décrivez d’abord votre besoin" },
+  { chemin: "/fr/appel", h1: "Réserver un appel", robots: robotsAttendu("appel") },
+  {
+    chemin: "/fr/appel/demande-diagnostic",
+    h1: "Décrivez d’abord votre besoin",
+    robots: /noindex/,
+  },
 ] as const;
+
+const APPEL_ALLUME = pageAllumee("appel");
 
 async function controles(page: Page) {
   const deborde = await page.evaluate(
@@ -58,28 +73,67 @@ async function controles(page: Page) {
 }
 
 test.describe("Parcours de rendez-vous v2027, aperçu éteint", () => {
-  test("/fr/appel : le public reçoit l'ancienne page", async ({ page }) => {
-    const r = await page.goto("/fr/appel");
-    expect(r?.ok()).toBe(true);
-    const html = await page.content();
-    expect(html).not.toContain('data-refonte="2027"');
-    expect(html).not.toContain("/refonte/pages/appel.css");
-    // Une balise `preload` peut apparaître après hydratation (préchargement des liens vers les pages allumées) : seule une feuille APPLIQUÉE compte.
-    expect(html).not.toMatch(/<link[^>]*rel="stylesheet"[^>]*socle-2027\.css/);
-  });
+  test(
+    APPEL_ALLUME
+      ? "/fr/appel : le public reçoit la nouvelle page : marqueur, feuille, index,follow"
+      : "/fr/appel : le public reçoit l'ancienne page",
+    async ({ page }) => {
+      const r = await page.goto("/fr/appel");
+      expect(r?.ok()).toBe(true);
+      const html = await page.content();
+      if (APPEL_ALLUME) {
+        expect(html).toContain('data-refonte="2027"');
+        expect(html).toContain('data-page="appel"');
+        expect(html).toContain("/refonte/pages/appel.css");
+        await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+          "content",
+          robotsAttendu("appel"),
+        );
+      } else {
+        expect(html).not.toContain('data-refonte="2027"');
+        expect(html).not.toContain("/refonte/pages/appel.css");
+        // Une balise `preload` peut apparaître après hydratation (préchargement des liens vers les pages allumées) : seule une feuille APPLIQUÉE compte.
+        expect(html).not.toMatch(/<link[^>]*rel="stylesheet"[^>]*socle-2027\.css/);
+      }
+    },
+  );
 
-  test("/fr/appel/demande-diagnostic : 404 tant que la nouvelle version n'est pas rendue", async ({
-    page,
-  }) => {
-    const r = await page.goto("/fr/appel/demande-diagnostic");
-    expect(r?.status()).toBe(404);
-  });
+  test(
+    APPEL_ALLUME
+      ? "/fr/appel/demande-diagnostic : le public reçoit la porte 2 (200, marqueur, feuille, noindex,follow)"
+      : "/fr/appel/demande-diagnostic : 404 tant que la nouvelle version n'est pas rendue",
+    async ({ page }) => {
+      const r = await page.goto("/fr/appel/demande-diagnostic");
+      if (APPEL_ALLUME) {
+        expect(r?.status()).toBe(200);
+        const html = await page.content();
+        expect(html).toContain('data-refonte="2027"');
+        expect(html).toContain('data-page="appel"');
+        expect(html).toContain("/refonte/pages/appel.css");
+        await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+      } else {
+        expect(r?.status()).toBe(404);
+      }
+    },
+  );
 
-  test("/fr/appel?rdv=demande-diagnostic reste l'ancienne page", async ({ page }) => {
-    const r = await page.goto("/fr/appel?rdv=demande-diagnostic");
-    expect(r?.ok()).toBe(true);
-    expect(await page.content()).not.toContain('data-refonte="2027"');
-  });
+  test(
+    APPEL_ALLUME
+      ? "/fr/appel?rdv=demande-diagnostic : le public reçoit la porte 2 de la nouvelle page"
+      : "/fr/appel?rdv=demande-diagnostic reste l'ancienne page",
+    async ({ page }) => {
+      const r = await page.goto("/fr/appel?rdv=demande-diagnostic");
+      expect(r?.ok()).toBe(true);
+      const html = await page.content();
+      if (APPEL_ALLUME) {
+        expect(html).toContain('data-refonte="2027"');
+        expect(html).toContain('data-page="appel"');
+        await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+      } else {
+        expect(html).not.toContain('data-refonte="2027"');
+      }
+    },
+  );
 });
 
 test.describe("Parcours de rendez-vous v2027, aperçu allumé", () => {
@@ -87,7 +141,7 @@ test.describe("Parcours de rendez-vous v2027, aperçu allumé", () => {
 
   for (const p of PAGES) {
     for (const { l, h } of LARGEURS) {
-      test(`${p.chemin} à ${l} px : H1, noindex, 0 erreur console, pas de débordement, texte ≥ 16 px, cibles ≥ 44 px`, async ({
+      test(`${p.chemin} à ${l} px : H1, robots, 0 erreur console, pas de débordement, texte ≥ 16 px, cibles ≥ 44 px`, async ({
         page,
       }) => {
         const erreurs: string[] = [];
@@ -105,7 +159,7 @@ test.describe("Parcours de rendez-vous v2027, aperçu allumé", () => {
         await expect(page.locator('[data-refonte="2027"][data-page="appel"]')).toHaveCount(1);
         await expect(page.locator("h1")).toHaveCount(1);
         await expect(page.locator("h1")).toContainText(p.h1);
-        await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+        await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", p.robots);
         // Aiguillage et deux portes visibles.
         for (const lien of ["Nous rejoindre", "Contact presse", "Votre espace", "Nous écrire"])
           await expect(page.getByRole("link", { name: lien }).first()).toBeVisible();

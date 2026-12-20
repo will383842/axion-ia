@@ -1,5 +1,12 @@
 import { test, expect, type Page } from "@playwright/test";
-import { activerApercu, axeSansErreur, eteindreApercu, verifierLiensDuMain } from "./outils";
+import {
+  activerApercu,
+  axeSansErreur,
+  eteindreApercu,
+  pageAllumee,
+  robotsAttendu,
+  verifierLiensDuMain,
+} from "./outils";
 
 // CI : chaque page vérifie axe et tous les liens de <main> ; 30 s ne suffisent pas sur un runner chargé (audit du 17/12).
 test.describe.configure({ timeout: 90_000 });
@@ -9,13 +16,19 @@ test.describe.configure({ timeout: 90_000 });
  * Projet `chromium` seulement (cookie d'aperçu `Secure`). Aucun formulaire dans ces pages : aucun envoi.
  */
 const PAGES = [
-  { chemin: "/fr/implementation", h1: /Mise en place de l’IA : la même équipe produit plus/ },
+  {
+    chemin: "/fr/implementation",
+    cle: "mise-en-place",
+    h1: /Mise en place de l’IA : la même équipe produit plus/,
+  },
   {
     chemin: "/fr/implementation/par-fonction/service-client",
+    cle: "mise-en-place-fonction",
     h1: /Service client et IA : la même équipe répond plus vite/,
   },
   {
     chemin: "/fr/implementation/par-fonction/ventes-prospection",
+    cle: "mise-en-place-fonction",
     h1: /Ventes et IA : la même équipe relance plus tôt/,
   },
 ] as const;
@@ -63,7 +76,7 @@ test.describe("aperçu allumé", () => {
   });
 
   for (const p of PAGES) {
-    test(`${p.chemin} : H1, noindex, marqueur, axe, liens`, async ({ page }) => {
+    test(`${p.chemin} : H1, robots, marqueur, axe, liens`, async ({ page }) => {
       const erreurs: string[] = [];
       page.on("console", (m) => {
         if (m.type() === "error") erreurs.push(m.text());
@@ -76,7 +89,7 @@ test.describe("aperçu allumé", () => {
       await expect(page.locator('.p27[data-refonte="2027"]')).toHaveCount(1);
       await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute(
         "content",
-        /noindex/,
+        robotsAttendu(p.cle),
       );
       await axeSansErreur(page);
       await verifierLiensDuMain(page);
@@ -123,15 +136,33 @@ test.describe("aperçu allumé", () => {
   });
 });
 
-test("aperçu éteint : aucune trace de la v2027 sur les pages publiques", async ({ page }) => {
-  await eteindreApercu(page);
-  for (const chemin of ["/fr/implementation", "/fr/implementation/par-fonction/service-client"]) {
-    const r = await page.goto(chemin);
-    expect(r?.ok()).toBe(true);
-    const html = await page.content();
-    expect(html).not.toContain('data-refonte="2027"');
-    expect(html).not.toContain("/refonte/pages/mise-en-place.css");
-    // Une balise `preload` peut apparaître après hydratation (préchargement des liens vers les pages allumées) : seule une feuille APPLIQUÉE compte.
-    expect(html).not.toMatch(/<link[^>]*rel="stylesheet"[^>]*socle-2027\.css/);
-  }
-});
+test(
+  pageAllumee("mise-en-place") || pageAllumee("mise-en-place-fonction")
+    ? "aperçu éteint : le public reçoit la nouvelle page là où l'interrupteur est allumé (marqueur, feuille, index,follow), l'ancienne ailleurs"
+    : "aperçu éteint : aucune trace de la v2027 sur les pages publiques",
+  async ({ page }) => {
+    await eteindreApercu(page);
+    for (const [chemin, cle] of [
+      ["/fr/implementation", "mise-en-place"],
+      ["/fr/implementation/par-fonction/service-client", "mise-en-place-fonction"],
+    ] as const) {
+      const r = await page.goto(chemin);
+      expect(r?.ok()).toBe(true);
+      const html = await page.content();
+      if (pageAllumee(cle)) {
+        expect(html).toContain('data-refonte="2027"');
+        expect(html).toContain(`data-page="${cle}"`);
+        expect(html).toContain("/refonte/pages/mise-en-place.css");
+        await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute(
+          "content",
+          robotsAttendu(cle),
+        );
+      } else {
+        expect(html).not.toContain('data-refonte="2027"');
+        expect(html).not.toContain("/refonte/pages/mise-en-place.css");
+        // Une balise `preload` peut apparaître après hydratation (préchargement des liens vers les pages allumées) : seule une feuille APPLIQUÉE compte.
+        expect(html).not.toMatch(/<link[^>]*rel="stylesheet"[^>]*socle-2027\.css/);
+      }
+    }
+  },
+);
