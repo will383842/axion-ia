@@ -83,6 +83,9 @@ function Carte({ p }: { p: Passage }) {
       {fiche ? (
         <Link className="p27-btn" href={`/fr/ils-parlent-de-nous/${fiche}`} prefetch={false}>
           Voir la fiche : moments clés
+          {"transcription" in p && p.transcription && p.transcriptionAutorisee
+            ? " et transcription"
+            : ""}
         </Link>
       ) : (
         <a
@@ -92,7 +95,7 @@ function Carte({ p }: { p: Passage }) {
           rel={relLien(p)}
           aria-label={`${verbe} chez ${p.media} (nouvel onglet)`}
         >
-          {verbe}
+          {verbe} chez {p.media}
         </a>
       )}
     </article>
@@ -116,6 +119,7 @@ export function CorpsIlsParlentDeNous2027({ passages }: { passages: readonly Pas
             { nom: "Ils parlent de nous", href: "/ils-parlent-de-nous" },
           ]}
         />
+        <p>Presse · vidéos · podcasts · sites et blogs</p>
         <Titre
           niveau={1}
           texte={{ avant: "Ils ", accent: "parlent", apres: " de nous." }}
@@ -124,11 +128,19 @@ export function CorpsIlsParlentDeNous2027({ passages }: { passages: readonly Pas
         />
         <p data-en-bref>
           Articles, vidéos et podcasts qui parlent d’Axion-IA.com. Chaque passage est daté et relié
-          à sa source ; nous le résumons avec nos mots et ne recopions jamais un article.
+          à sa source ; nous le résumons avec nos mots et ne recopions jamais un article en entier.
         </p>
+        <p>Ce qui se dit d’Axion-IA.com, avec la source.</p>
       </Section>
-      <nav className="ip-filtres p27-in" aria-label="Aller à un type de passage">
+      <nav id="top" className="ip-filtres p27-in" aria-label="Aller à un type de passage">
         <ul>
+          {groupes.length ? (
+            <li>
+              <a href="#top">
+                Tout <b>{passages.length}</b>
+              </a>
+            </li>
+          ) : null}
           {groupes.map((g) => (
             <li key={g.t}>
               <a href={`#${LIBELLES_TYPES[g.t].ancre}`}>

@@ -109,13 +109,38 @@ describe("source du texte (sans commentaires)", () => {
   });
 });
 
+const html0 = (t: string) => !t.includes("en " + contenu.NB_MOTS_PITCH + " mots");
+
+describe("salle de presse : maquette (19/12)", () => {
+  it("parutions FormaVerse de la maquette, final et communiqué de lancement, sans section pitch", async () => {
+    const html = await salle();
+    const t = texteDe(html).replace(/\s+/g, " ");
+    expect(t).toContain("Ce que la presse a publié sur Axion-IA.com");
+    expect(html).toContain(
+      "https://formaverse.fr/article/domaines/data-ia-cybersecurite/ia-et-masse-salariale",
+    );
+    expect(html).toContain(
+      "https://formaverse.fr/article/domaines/data-ia-cybersecurite/ia-et-resultat-des-entreprises",
+    );
+    expect(t).toContain("Le communiqué de lancement");
+    expect(t).toContain("Voir le kit média");
+    expect(t).toMatch(/Une question \? Nous écrire \./);
+    expect(t).toContain("Williams Jullin répond lui-même aux journalistes.");
+    expect(t).toContain("Écrire au porte-parole");
+    expect(html).not.toContain('id="pitch"');
+    expect(t).not.toMatch(/Grenoble/);
+  });
+});
+
 describe("salle de presse : rendu", () => {
   it("un seul H1 (fiche SEO), marqueur data-refonte, feuille de la page, aucun « main » imbriqué", async () => {
     const html = await salle();
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
-    expect(texteDe(html.match(/<h1[\s\S]*?<\/h1>/)![0]).replace(/\s+/g, " ")).toContain(
-      "Salle de presse Axion-IA.com.",
-    );
+    expect(
+      texteDe(html.match(/<h1[\s\S]*?<\/h1>/)![0])
+        .replace(/\s+/g, " ")
+        .replace(/ \./g, "."),
+    ).toContain("Salle de presse Axion-IA.com.");
     expect(html).toContain('data-refonte="2027"');
     expect(html).toContain('data-page="presse"');
     expect(html).not.toContain("<main");
@@ -130,12 +155,13 @@ describe("salle de presse : rendu", () => {
     );
   });
 
-  it("le pitch : mots comptés, prix lu de pricing.ts, 3e personne, remboursement hors du texte à citer", async () => {
+  it("le pitch : prix lu, prix lu de pricing.ts, 3e personne, remboursement hors du texte à citer", async () => {
     const t = texteDe(await salle()).replace(/\s+/g, " ");
     const prix = formatTierPrice(JOURNEE_IA_TIER, "fr").replace(/\s+/g, " ");
     expect(t).toContain(prix);
     expect(contenu.NB_MOTS_PITCH).toBe(mots(contenu.PITCH));
-    expect(t).toContain(`Axion-IA.com en ${contenu.NB_MOTS_PITCH} mots`);
+    expect(t).toContain("Prix : " + prix + " (conditions : CGV).");
+    expect(html0(t)).toBe(true);
     expect(contenu.PITCH).not.toMatch(/rembours|10 000/);
     expect(contenu.PITCH).not.toMatch(/\b(?:nous|notre|nos|vous)\b/i);
   });
@@ -150,9 +176,9 @@ describe("salle de presse : rendu", () => {
       expect(prix.startsWith(m) || m === "10 000 €", `montant inattendu : ${m}`).toBe(true);
     }
     expect(t).toMatch(
-      /Au moins 10 000 € HT de gains identifiés par an, sinon la journée est remboursée\. Conditions :\s+CGV/,
+      /Au moins 10 000 € HT de gains identifiés par an\. Sinon, la journée est remboursée intégralement\. Condition : le décideur et les personnes prévues sont présents pendant l’audit\.\s+CGV art\. 47/,
     );
-    expect(html).toContain('href="/fr/conditions-generales"');
+    expect(html).toContain('href="/fr/conditions-generales#article-47"');
     expect(t).not.toMatch(
       /TTC|prix ferme|garanti|tout compris|satisfait ou remboursé|intégralement remboursée/i,
     );
@@ -170,7 +196,7 @@ describe("salle de presse : rendu", () => {
     expect(t).not.toMatch(
       new RegExp(`${FOUNDER.fullName}[^.]{0,40}(?:anime|vient|dirige la journée)`, "i"),
     );
-    expect(t).toContain("Fondateur et dirigeant d’Axion-IA.com");
+    expect(t).toMatch(/Fondateur & CEO d’\s?Axion-IA\.com/);
   });
 
   it("communiqués : ceux de la console, datés, liés à /fr/presse/<slug> ; le lien « Ils parlent de nous » n'existe pas encore", async () => {
@@ -181,10 +207,10 @@ describe("salle de presse : rendu", () => {
     expect(html).not.toContain("ils-parlent-de-nous");
   });
 
-  it("FAQ : cinq questions, première ouverte, accordéon exclusif, réponses de 35 à 65 mots, aucune FAQPage", async () => {
+  it("FAQ : quatre questions, première ouverte, accordéon exclusif, réponses de 35 à 65 mots, aucune FAQPage", async () => {
     const html = await salle();
-    expect(contenu.FAQ).toHaveLength(5);
-    expect([...html.matchAll(/<summary data-faq-q[^>]*>/g)]).toHaveLength(5);
+    expect(contenu.FAQ).toHaveLength(4);
+    expect([...html.matchAll(/<summary data-faq-q[^>]*>/g)]).toHaveLength(4);
     expect(html.match(/<details name="faq-presse"( open="")?/g)![0]).toContain("open");
     for (const q of contenu.FAQ) {
       const r = q.r.map((m) => (typeof m === "string" ? m : m.texte)).join("");
@@ -226,7 +252,7 @@ describe("kit média : rendu", () => {
     const html = await kit();
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
     expect(texteDe(html.match(/<h1[\s\S]*?<\/h1>/)![0]).replace(/\s+/g, " ")).toContain(
-      "Kit média et contact presse.",
+      "Kit média et contact presse Axion-IA.com",
     );
     for (const f of [
       "/images/axion-ia-logo-vectoriel-couleur.svg",
@@ -239,9 +265,9 @@ describe("kit média : rendu", () => {
     expect(html).toContain("data-formulaire-presse");
   });
 
-  it("palette de la charte : huit couleurs, jamais de bleu, hex en minuscules affichés", async () => {
+  it("palette de la charte : six couleurs, jamais de bleu, hex en minuscules affichés", async () => {
     const t = texteDe(await kit());
-    expect(contenu.TEINTES).toHaveLength(8);
+    expect(contenu.TEINTES).toHaveLength(6);
     for (const c of contenu.TEINTES) expect(t).toContain(c.hex);
     expect(t).toContain("Le bleu n’est pas une couleur de la marque");
     expect(t).not.toMatch(/1a4dd9|sauge|c24a1b/i);
@@ -250,8 +276,10 @@ describe("kit média : rendu", () => {
   it("textes à copier : sans prix en dur ni règle de remboursement, avec renvoi aux CGV ; aucune valeur interdite", async () => {
     const t = texteDe(await kit()).replace(/\s+/g, " ");
     expect(sansPrixEnDur(trouverInterdits(t))).toEqual([]);
-    expect(t).toMatch(
-      /La règle de remboursement a des conditions : voir les conditions générales ?\./,
+    expect(t).toContain(
+      "Prix : " +
+        formatTierPrice(JOURNEE_IA_TIER, "fr").replace(/\s+/g, " ") +
+        " (conditions : CGV).",
     );
     expect(t).not.toMatch(/ressaisie|relances? et devis|45\s?min|Bras droit/i);
   });
@@ -268,6 +296,7 @@ describe("liens finaux", () => {
   it("tous les liens internes des deux corps existent sur disque ou dans les redirections", async () => {
     const hrefs = [...((await salle()) + (await kit())).matchAll(/href="(\/[^"#]*)"/g)]
       .map((m) => m[1]!)
+      .filter((h) => !h.startsWith("/api/"))
       .filter((h) => !h.startsWith("/refonte/") && !h.startsWith("/images/") && h !== "/fr");
     expect(hrefs.length).toBeGreaterThan(10);
     for (const h of new Set(hrefs))
@@ -280,7 +309,7 @@ describe("liens finaux", () => {
       "/fr/presse/kit-media",
       "/fr/presse/lancement-plateforme-axion-ia-2026",
       "/fr/equipe/williams",
-      "/fr/conditions-generales",
+      "/fr/conditions-generales#article-47",
       "/fr/mentions-legales",
       "/fr/galerie",
       "/fr/corrections",
@@ -309,5 +338,16 @@ describe("interrupteur et poids", () => {
     expect(src).toContain('pageNouvelle("presse", locale)');
     expect(src).toContain("notFound()");
     expect(src).not.toMatch(/^import[^;]*_v2027/m);
+  });
+});
+
+describe("méta : rien n'annonce une section retirée", () => {
+  it("ni « en N mots » ni « communiqués » dans le titre, la description, l'alt OG et le JSON-LD", () => {
+    const meta = [contenu.TITRE_META, contenu.DESCRIPTION_META, contenu.OG_IMAGE_ALT].join(" ");
+    expect(meta).not.toMatch(/en \d+ mots/);
+    expect(meta).not.toMatch(/communiqu/i);
+    const ld = JSON.stringify(jsonLdPresse2027([]));
+    expect(ld).not.toMatch(/en \d+ mots/);
+    expect(ld).not.toMatch(/communiqués datés/);
   });
 });

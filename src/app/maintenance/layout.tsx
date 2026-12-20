@@ -11,7 +11,26 @@
 
 import type { Metadata } from "next";
 import { SITE_URL } from "@/lib/seo";
+import localFont from "next/font/local";
+import { REFONTE, type ChoixRefonte } from "@/lib/refonte/pages";
 import "../globals.css";
+
+// Polices de la refonte (mêmes fichiers que le site) : posées seulement quand la page 2027 est allumée,
+// l'ancienne page reste octet pour octet ce qu'elle était.
+const manrope = localFont({
+  src: [
+    { path: "../../fonts/manrope-latin-var.woff2", weight: "400", style: "normal" },
+    { path: "../../fonts/manrope-latin-var.woff2", weight: "600", style: "normal" },
+  ],
+  variable: "--font-manrope",
+  display: "swap",
+});
+const fraunces = localFont({
+  src: [{ path: "../../fonts/fraunces-latin-var.woff2", weight: "500", style: "normal" }],
+  variable: "--font-fraunces",
+  display: "swap",
+  adjustFontFallback: "Times New Roman",
+});
 
 // `metadataBase` explicite — même raison que `src/app/not-found.tsx` (cf. le
 // commentaire détaillé là-bas). Ce fichier est hors `[locale]/layout.tsx`, donc
@@ -35,7 +54,12 @@ export const metadata: Metadata = {
 
 export default function MaintenanceLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr">
+    <html
+      lang="fr"
+      {...((REFONTE.pages.erreur as ChoixRefonte) === "nouvelle"
+        ? { className: `${manrope.variable} ${fraunces.variable}` }
+        : {})}
+    >
       <body>{children}</body>
     </html>
   );

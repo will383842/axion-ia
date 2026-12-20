@@ -1,33 +1,44 @@
 /**
  * Secteur × activité v2027 (`/fr/secteurs/<slug>/<activité>`) : gabarit livré `noindex, follow`, contenu volontairement
- * différent de la fiche secteur (tâches 2 à 5). FICHE-SEO : recommandation = garder le 301 actuel (next.config.ts, zone
- * interdite) ; ce corps ne devient visible que le jour où la redirection est levée. Aucun JSON-LD de contenu :
- * le fil d'Ariane seulement.
+ * différent de la fiche secteur (tâches 2 à 5, exemple propre, questions dans l'ordre inverse). FICHE-SEO :
+ * recommandation = garder le 301 actuel (next.config.ts, zone interdite) ; ce corps ne devient visible que le jour
+ * où la redirection est levée. Aucun JSON-LD de contenu : le fil d'Ariane seulement.
  */
-import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
-import { Faq } from "@/components/pages-2027/socle/Faq";
-import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
-import { Section } from "@/components/pages-2027/socle/Section";
-import { Titre } from "@/components/pages-2027/socle/Titre";
-
-import {
-  ActionsHeros,
-  AppelFinal,
-  CarteTache,
-  Credits,
-  Feuille,
-  Lexique,
-  OffreJournee,
-  Photo,
-  LienFleche,
-  adresse,
-} from "./commun";
-import { ACTIVITES_2027, secteurParSlug, activiteParSlug } from "./contenu-2027";
-import { Icone } from "./icones";
 import Link from "next/link";
 
-/** Première phrase de la réponse directe du secteur. */
-const premierePhrase = (t: string): string => t.split(/(?<=\.)\s/)[0] ?? t;
+import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
+
+import {
+  AppelFinal,
+  AvantApres,
+  Bande,
+  BarreCollee,
+  BoutonAppel,
+  CarteTache,
+  Credits,
+  FaqSc,
+  Feuille,
+  Fil,
+  H2,
+  Lexique,
+  LienFl,
+  MiseAJour,
+  Micro,
+  OffreJournee,
+  Photo,
+  ScriptSecteurs,
+  TEINTES_CARTES,
+  Typo,
+  adresse,
+} from "./commun";
+import { ACTIVITES_2027, activiteParSlug, secteurParSlug, titreActivite } from "./contenu-2027";
+import { Icone } from "./icones";
+
+/** Met en minuscules sauf les sigles (« BTP & immobilier », « RH & recrutement »). */
+export const minusculeSauSigles = (t: string): string =>
+  t.replace(/[\p{L}\p{N}'’-]+/gu, (m) =>
+    m.length > 1 && m === m.toUpperCase() ? m : m.toLowerCase(),
+  );
 
 export function CorpsActivite2027({ secteur, activite }: { secteur: string; activite: string }) {
   const s = secteurParSlug(secteur);
@@ -40,107 +51,130 @@ export function CorpsActivite2027({ secteur, activite }: { secteur: string; acti
     { nom: s.label, href: `/secteurs/${s.slug}` },
     { nom: a.nom, href: `/secteurs/${s.slug}/${a.slug}` },
   ];
+  const faq = [3, 2, 1, 0].flatMap((i) => (s.faq[i] ? [s.faq[i]] : []));
   return (
     <CadrePage2027 cle="secteur-activite">
       <Feuille />
       <div className="sc-pg">
-        <Section fond="mocha" etiquette="hero-heading">
-          <div className="sc-hero sombre">
-            <div>
-              <FilAriane items={fil} />
-              <span className="sc-pastille">
-                <span className="pp">
-                  <Icone id={a.pic} />
-                </span>
-                {s.label} · {a.nom}
+        <Bande fond="peche" extra="sc-hero" etiquette="hero-heading">
+          <div>
+            <Fil items={fil} />
+            <span className="sc-pastille">
+              <span className="pp">
+                <Icone id={a.pic} />
               </span>
-              <Titre niveau={1} id="hero-heading" texte={`${a.nom} : ${s.label}`} />
-              <p className="sc-bref" data-en-bref>
-                {a.appui} {premierePhrase(s.reponse)}
+              Pour le secteur <Typo t={s.mid} />
+            </span>
+            <h1 className="sc-h1 long" id="hero-heading">
+              <Typo t={titreActivite(a.nom, s.dans)} />
+            </h1>
+            <div className="sc-bref">
+              <p data-en-bref>
+                <span className="nw">Axion-IA.com</span> propose cette solution aux professionnels
+                du secteur <Typo t={s.mid} />, dans vos locaux, partout en France.{" "}
+                <Typo t={a.appui} /> Les exemples partent de vos tâches.
               </p>
-              <ActionsHeros
-                depuis={`secteur-${s.slug}-${a.slug}`}
-                lien={{ href: a.href, texte: a.voir }}
-              />
             </div>
-            <figure className="sc-ph">
-              <Photo slug={s.slug} taille={1200} alt={s.alt} priorite />
-              <figcaption>
-                Photo d’illustration :{" "}
-                <a href={s.credit.href} rel="nofollow noopener" target="_blank">
-                  {s.credit.nom}, Unsplash
-                </a>
-              </figcaption>
-            </figure>
+            <div className="sc-act">
+              <BoutonAppel depuis={`secteur-${s.slug}-${a.slug}`} />
+              <Link className="lien-fl" href={adresse(a.href)} prefetch={false}>
+                Voir la page <Typo t={a.nom} />
+              </Link>
+            </div>
+            <Micro />
           </div>
-        </Section>
+          <figure className="sc-ph">
+            <Photo
+              slug={s.slug}
+              taille={1200}
+              alt={s.alt}
+              sizes="(max-width:899px) 100vw, 560px"
+              priorite
+            />
+            <figcaption>
+              Photo d’illustration :{" "}
+              <a href={s.credit.url} rel="nofollow noopener" target="_blank">
+                {s.credit.nom}, Unsplash
+              </a>
+            </figcaption>
+          </figure>
+        </Bande>
 
-        <Section id="taches" etiquette="t-t">
-          <Titre
-            niveau={2}
+        <Bande id="taches" etiquette="t-t">
+          <H2
             id="t-t"
-            texte={{ avant: "Ce que l’on aborde pour ", accent: "votre secteur" }}
+            titre={{ avant: "Ce que vos équipes sauront ", accent: "faire", apres: "" }}
           />
-          <p className="sc-nul">Et tout ce que vous voulez automatiser ou confier à l’IA.</p>
-          <ul tabIndex={0} className="sc-tk sc-car" aria-label="Exemples de tâches">
-            {s.taches.slice(1).map((t) => (
+          <ul className="sc-tk q4 sc-car" aria-label="Exemples de tâches">
+            {s.taches.slice(1, 5).map((t, k) => (
               <CarteTache
                 key={t.titre}
                 icone={t.icone}
-                surtitre={s.label}
                 titre={t.titre}
                 avant={t.avant}
                 apres={t.apres}
+                numero={k + 1}
+                etiquetteNumero="Exemple"
+                teinte={TEINTES_CARTES[(k + 2) % 5]!}
               />
             ))}
           </ul>
           <div className="m-v" aria-hidden="true">
             Faites défiler →
           </div>
-        </Section>
+        </Bande>
 
-        <Section fond="sable" id="lexique" etiquette="t-l">
-          <Titre niveau={2} id="t-l" texte={{ avant: "Vos mots, ", accent: "pas du jargon" }} />
+        <Bande fond="sable" id="avant-apres" etiquette="t-ap">
+          <H2 id="t-ap" titre={{ avant: "Un exemple, avant et ", accent: "après", apres: "" }} />
+          <p className="sc-nul">Exemple type, pour illustrer : aucune donnée réelle.</p>
+          <AvantApres avant={s.exempleAvant} apres={s.exempleApres} />
+        </Bande>
+
+        <Bande extra="sc-2c" id="lexique" etiquette="t-l">
+          <H2 id="t-l" titre={{ avant: "Vos mots, pas du ", accent: "jargon", apres: "" }} />
+          <p className="sc-lexp">Le vocabulaire de votre métier, repris tel quel.</p>
           <Lexique mots={s.lexique} />
-        </Section>
+        </Bande>
 
-        <Section fond="mocha" id="faq" etiquette="t-f">
-          <Titre niveau={2} id="t-f" texte={{ avant: "Vos ", accent: "questions" }} />
-          <div className="sc-faq">
-            <Faq
-              id={`faq-${s.slug}-${a.slug}`}
-              questions={[1, 2, 0].flatMap((i) =>
-                s.faq[i] ? [{ q: s.faq[i].q, r: s.faq[i].r }] : [],
-              )}
-              jsonLd={false}
-            />
-          </div>
-        </Section>
+        <Bande fond="mocha" extra="sc-2c" id="faq" etiquette="t-f">
+          <H2 id="t-f" titre={s.titreFaq} />
+          <FaqSc questions={faq} jsonLd={false} />
+        </Bande>
 
         <OffreJournee />
 
-        <Section fond="sable" id="autres" etiquette="t-a">
-          <Titre niveau={2} id="t-a" texte={{ avant: "Les autres ", accent: "solutions" }} />
-          <ul className="sc-pills">
-            {autres.map((x) => (
-              <li key={x.slug}>
-                <Link href={adresse(x.href)} prefetch={false}>
-                  <span className="pp-i">
-                    <Icone id={x.pic} />
-                  </span>
-                  <span>{x.nom}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <p className="sc-nul">
-            <LienFleche href={`/secteurs/${s.slug}`}>← {s.label}</LienFleche>
-          </p>
-        </Section>
+        <Bande fond="sable" extra="serre sc-2c" id="autres" etiquette="t-a">
+          <H2
+            id="t-a"
+            titre={{ avant: "Les autres ", accent: "solutions", apres: ` pour ${s.dans}` }}
+          />
+          <div className="sc-r">
+            <ul className="sc-pills">
+              {autres.map((x) => (
+                <li key={x.slug}>
+                  <Link href={adresse(x.href)} prefetch={false}>
+                    <span className="pp-i">
+                      <Icone id={x.pic} />
+                    </span>
+                    <span>
+                      <Typo t={x.nom} />
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <p className="sc-nul">
+              <LienFl href={`/secteurs/${s.slug}`}>← {s.label}</LienFl>
+            </p>
+            <MiseAJour />
+            <Credits secteurs={[s]} />
+          </div>
+        </Bande>
 
         <AppelFinal depuis={`secteur-${s.slug}-${a.slug}-final`} />
-        <Credits secteurs={[s]} />
+        <BarreCollee depuis={`secteur-${s.slug}-${a.slug}-collee`} />
       </div>
+      <ScriptSecteurs />
     </CadrePage2027>
   );
 }

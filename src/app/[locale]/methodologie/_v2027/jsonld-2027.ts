@@ -1,12 +1,11 @@
 /**
- * Données structurées de la Méthodologie v2027 : WebPage (speakable) et HowTo (les 4 temps visibles, SANS durée ni coût :
- * registre, aucun délai chiffré de mise en place). `Article` conservé comme l'ancienne page (E-E-A-T). Le BreadcrumbList
- * vient de `FilAriane`, la FAQPage de `Faq` (même liste que le texte visible). Pas de `Organization` redéclarée.
- * ⚠️ HowTo conservé sans durée ni coût : accord de PC 3 demandé à la bascule (FICHE-SEO, « NON VÉRIFIÉ »).
+ * Données structurées de la Méthodologie v2027 : WebPage (speakable). `Article` conservé comme l'ancienne page (E-E-A-T).
+ * Le HowTo est RETIRÉ (A-REPORTER-DANS-LE-CODE § 1.4 : accord de PC 3 non obtenu, aucun nouveau HowTo). Le BreadcrumbList
+ * vient de `FilAriane`, la FAQPage du corps (même liste que le texte visible). Pas de `Organization` redéclarée.
  */
-import { SITE_URL, buildArticleJsonLd, buildHowToJsonLd, buildWebPageJsonLd } from "@/lib/seo";
+import { SITE_URL, buildArticleJsonLd, buildWebPageJsonLd } from "@/lib/seo";
 
-import { CHEMIN, DATE_MAJ_ISO, DESCRIPTION_META, TEMPS, TITRE_META } from "./contenu-2027";
+import { CHEMIN, DATE_MAJ_ISO, DESCRIPTION_META, TITRE_META } from "./contenu-2027";
 
 const URL_PAGE = `${SITE_URL}/fr${CHEMIN}`;
 
@@ -30,16 +29,5 @@ export function jsonLdMethodologie2027() {
     articleSection: "Méthodologie",
     keywords: ["méthodologie IA", "audit IA", "mise en place IA", "gains IA"],
   });
-  const howTo = buildHowToJsonLd({
-    locale: "fr",
-    path: CHEMIN,
-    name: "Les 4 temps de la méthode d’Axion-IA.com",
-    description: DESCRIPTION_META,
-    steps: TEMPS.map((t, i) => ({
-      name: t.nom,
-      text: `${t.appui} ${t.detail}`,
-      url: `${URL_PAGE}#temps-${i + 1}`,
-    })),
-  });
-  return [page, article, howTo] as const;
+  return [page, article] as const;
 }
