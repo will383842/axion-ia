@@ -162,6 +162,8 @@ describe("V-13 persona Manon — contraintes AI Act art. 50", () => {
       const hasAttribution =
         block.includes("L'équipe Axion-IA") ||
         block.includes("Axion-IA accompagne") ||
+        // Actualités (F151) : plus de phrase commerciale ; l'attribution est l'identité de la plume.
+        block.includes("la plume IA d'Axion-IA") ||
         block.includes("Axion-IA est incluse") ||
         block.includes("cabinet de conseil en IA");
       expect(hasAttribution, `${t} → attribution Axion-IA manquante`).toBe(true);

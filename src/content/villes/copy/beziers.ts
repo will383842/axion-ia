@@ -231,7 +231,7 @@ export const BEZIERS_COPY: VilleCopy = {
     },
     {
       q: "Quels sont les délais pour une intervention à Béziers ?",
-      a: "Williams intervient à Béziers sous 5 à 7 jours ouvrés après validation du brief. L'Audit sur place est livré en 4 heures sur site, les implémentations entre 2 et 6 semaines selon le périmètre.",
+      a: "Williams intervient à Béziers sous 5 à 7 jours ouvrés après validation du brief. L'audit sur place donne lieu à un rapport écrit, les implémentations entre 2 et 6 semaines selon le périmètre.",
     },
     {
       q: "Axion-IA.com intervient-elle dans les communes autour de Béziers ?",

@@ -30,6 +30,7 @@ vi.mock("@/server/content-gen/config-store", () => ({
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 
+import { ACTUALITES_MAX_PAR_SEMAINE_DEFAUT } from "@/server/content-gen/rss/utilite-dirigeant";
 import { getPolicies, updatePolicies } from "../policies";
 
 beforeEach(() => {
@@ -53,5 +54,14 @@ describe("updatePolicies — rssMaxPerWeek (R1, 0 à 7)", () => {
     const r = await avec(v);
     expect(r.ok).toBe(false);
     expect(h.writes).toEqual([]);
+  });
+});
+
+describe("réglage par défaut de rssMaxPerWeek (aucune config stockée)", () => {
+  it("vaut ACTUALITES_MAX_PAR_SEMAINE_DEFAUT (jusqu'à 5 par semaine)", async () => {
+    // POLICIES_DEFAULTS n'est pas exportable (fichier "use server") : on le lit via getPolicies().
+    const p = await getPolicies();
+    expect(p.rssMaxPerWeek).toBe(ACTUALITES_MAX_PAR_SEMAINE_DEFAUT);
+    expect(p.rssMaxPerWeek).toBe(5);
   });
 });

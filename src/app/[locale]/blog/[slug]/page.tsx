@@ -46,7 +46,7 @@ import {
   loadBlogArticleForView,
   loadAdjacentArticles,
   loadPeopleAlsoAsk,
-  chargerTypeContenu,
+  chargerJobGabarit,
 } from "@/server/content-gen/blog/loader";
 import { casAMasquer } from "@/server/content-gen/quality/controle-cas-io";
 import { isRenderableBlogCategorySlug } from "@/server/content-gen/blog/category-loader";
@@ -54,7 +54,7 @@ import { ArticlePrevNext } from "@/components/content-gen/ArticlePrevNext";
 import { ArticlePeopleAlsoAsk } from "@/components/content-gen/ArticlePeopleAlsoAsk";
 import { ArticleNewsletterInline } from "@/components/content-gen/ArticleNewsletterInline";
 import { gabaritsV2Actifs } from "@/lib/blog/gabarits-v2";
-import { gabaritPourType } from "@/server/content-gen/blog/gabarits";
+import { gabaritPourJob } from "@/server/content-gen/blog/gabarits";
 import { ArticleGabarit } from "@/components/article-v2/ArticleGabarit";
 import { findArticleTombstone } from "@/server/content-gen/tombstone";
 import { Tombstone } from "@/components/content-gen/Tombstone";
@@ -723,10 +723,10 @@ export default async function BlogArticle({ params }: Props) {
   // n'est jamais exécuté (aucune requête ; les modules V2, sans effet de bord, restent importés) et le JSX
   // ci-dessous reste celui d'avant, à l'octet près.
   if (gabaritsV2Actifs()) {
-    const type = await chargerTypeContenu(view);
+    const jobGabarit = await chargerJobGabarit(view);
     return (
       <ArticleGabarit
-        gabarit={gabaritPourType(type, dbBodyHtml ?? view.body)}
+        gabarit={gabaritPourJob(jobGabarit, dbBodyHtml ?? view.body)}
         view={{
           ...view,
           faqItems: faqItemsAffiches,

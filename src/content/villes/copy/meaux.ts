@@ -36,8 +36,8 @@ export const MEAUX_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit sur place 4 h à Meaux dès {{price:audit-flash|flat}} : cartographie des processus automatisables côté agroalimentaire, commerce ou services, livré sous 5 jours ouvrés.",
-      en: "Audit sur place 4 h à Meaux dès {{price:audit-flash|flat}} : cartographie des processus automatisables côté agroalimentaire, commerce ou services, livré sous 5 jours ouvrés.",
+      fr: "Audit sur place 4 h à Meaux dès {{price:audit-flash|flat}} : cartographie des processus automatisables côté agroalimentaire, commerce ou services.",
+      en: "Audit sur place 4 h à Meaux dès {{price:audit-flash|flat}} : cartographie des processus automatisables côté agroalimentaire, commerce ou services.",
     },
     interventions: {
       fr: "Formation 4 h dès {{price:intervention-4h|flat}} à Meaux pour automatiser devis, relances clients et suivi production — code custom, pas de no-code.",

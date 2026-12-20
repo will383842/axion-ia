@@ -7,7 +7,7 @@
  * et renvoyer la confirmation : droit « contresigner » (`peutEngager`), comme l'avenant de la page. Les règles
  * (interrupteur, éligibilité, ligne active, transitions) sont refaites côté serveur dans `proposition-appel.ts`.
  * Trace au journal d'activité : le geste, la version et l'initiative de fin, jamais un nom, un e-mail ni le motif.
- * Formulaires HTML sans JavaScript : les actions ne renvoient rien, la fiche se rafraîchit et dit l'état.
+ * Chaque geste rend une phrase d'écran (réussite ou refus) que le bloc affiche à côté du bouton.
  */
 
 import { revalidatePath } from "next/cache";
@@ -24,6 +24,7 @@ import {
   renvoyerConfirmationAvenantAppel,
   retirerPropositionAvenantAppel,
 } from "./proposition-appel";
+import { messagePourEcran, TEXTES_GESTE_APPEL, type EtatGesteAppel } from "./retour-geste-appel";
 import { VERSION_AVENANT_APPEL } from "./texte-option-appel";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -76,39 +77,52 @@ async function geste(
   fd: FormData,
   niveau: Niveau,
   nom: "proposer" | "retirer" | "renvoyer" | "finir",
-  faire: (id: string) => Promise<{ ok: boolean; initiative?: string }>,
-): Promise<void> {
+  faire: (id: string) => Promise<{ ok: boolean; message: string; initiative?: string }>,
+): Promise<EtatGesteAppel> {
   const id = identifiant(fd);
-  if (!id) return;
+  if (!id) return { etat: "refus", message: TEXTES_GESTE_APPEL.demande };
   const s = await session(niveau);
-  if (!s) return;
+  if (!s) return { etat: "refus", message: TEXTES_GESTE_APPEL.droit };
   try {
     const r = await faire(id);
-    if (r.ok) {
-      await tracer(s.adminId, id, nom, r.initiative ? { initiative: r.initiative } : {});
-      rafraichir(id);
-    }
+    if (!r.ok) return { etat: "refus", message: messagePourEcran(r.message) };
+    await tracer(s.adminId, id, nom, r.initiative ? { initiative: r.initiative } : {});
+    rafraichir(id);
+    return { etat: "ok", message: messagePourEcran(r.message) };
   } catch (err) {
     Sentry.captureException(erreurNeutre(err, "apporteurs"), {
       tags: { action: `apporteurs-avenant-appel-${nom}` },
     });
+    return { etat: "refus", message: TEXTES_GESTE_APPEL.panne };
   }
 }
 
-export async function proposerAvenantAppelAction(fd: FormData): Promise<void> {
-  await geste(fd, "super_admin", "proposer", (id) => proposerAvenantAppel(id));
+export async function proposerAvenantAppelAction(
+  _etat: EtatGesteAppel,
+  fd: FormData,
+): Promise<EtatGesteAppel> {
+  return geste(fd, "super_admin", "proposer", (id) => proposerAvenantAppel(id));
 }
 
-export async function retirerPropositionAvenantAppelAction(fd: FormData): Promise<void> {
-  await geste(fd, "contresigner", "retirer", (id) => retirerPropositionAvenantAppel(id));
+export async function retirerPropositionAvenantAppelAction(
+  _etat: EtatGesteAppel,
+  fd: FormData,
+): Promise<EtatGesteAppel> {
+  return geste(fd, "contresigner", "retirer", (id) => retirerPropositionAvenantAppel(id));
 }
 
-export async function renvoyerConfirmationAvenantAppelAction(fd: FormData): Promise<void> {
-  await geste(fd, "contresigner", "renvoyer", (id) => renvoyerConfirmationAvenantAppel(id));
+export async function renvoyerConfirmationAvenantAppelAction(
+  _etat: EtatGesteAppel,
+  fd: FormData,
+): Promise<EtatGesteAppel> {
+  return geste(fd, "contresigner", "renvoyer", (id) => renvoyerConfirmationAvenantAppel(id));
 }
 
-export async function enregistrerFinAvenantAppelAction(fd: FormData): Promise<void> {
-  await geste(fd, "super_admin", "finir", (id) =>
+export async function enregistrerFinAvenantAppelAction(
+  _etat: EtatGesteAppel,
+  fd: FormData,
+): Promise<EtatGesteAppel> {
+  return geste(fd, "super_admin", "finir", (id) =>
     enregistrerFinAvenantAppel(id, {
       initiative: fd.get("initiative"),
       motif: typeof fd.get("motif") === "string" ? String(fd.get("motif")).slice(0, 2000) : "",

@@ -65,7 +65,7 @@ export const CAPBRETON_COPY: VilleCopy = {
     },
     {
       q: "Quel est le délai de démarrage d'une mission IA à Capbreton ?",
-      a: "Audit sur place livrable en 5 jours ouvrés après validation. Interventions sur site planifiées sous 2 semaines. Coaching 1-to-1 démarrage flexible. Adaptation au calendrier saisonnier des professionnels du tourisme.",
+      a: "L'audit sur place donne lieu à un rapport écrit après validation. Interventions sur site planifiées sous 2 semaines. Coaching 1-to-1 démarrage flexible. Adaptation au calendrier saisonnier des professionnels du tourisme.",
     },
   ],
 };
