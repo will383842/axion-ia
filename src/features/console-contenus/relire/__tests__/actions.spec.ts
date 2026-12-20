@@ -64,7 +64,7 @@ describe("enveloppes de la page « À relire »", () => {
     expect(h.approve).toHaveBeenCalledWith("r1", undefined, "abc");
     expect(h.rafraichir).toHaveBeenCalledTimes(1);
     expect(dernierMessage().ok).toBe(true);
-    expect(h.del).toHaveBeenCalledWith(COOKIE_MESSAGE);
+    expect(h.set).toHaveBeenCalledWith(COOKIE_MESSAGE, "", expect.objectContaining({ maxAge: 0 }));
   });
 
   it("approuver : refus rendu tel quel (fiche déjà traitée)", async () => {

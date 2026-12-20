@@ -44,7 +44,7 @@ async function poserMessage(m: MessageRelire): Promise<void> {
 
 /** Début de chaque action : le message du coup précédent ne survit pas. */
 async function effacerMessage(): Promise<void> {
-  (await cookies()).delete(COOKIE_MESSAGE);
+  (await cookies()).set(COOKIE_MESSAGE, "", { maxAge: 0, path: "/" });
 }
 
 function rafraichir(): void {
