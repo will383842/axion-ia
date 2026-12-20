@@ -187,7 +187,7 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
       [4, "Cheffe d'agence dans le négoce de matériaux, à Vénissieux"],
       [4, "Conseillère de vente au comptoir, à Lyon"],
       [3, "Collaboratrice d'Axion-IA.com depuis décembre 2026"],
-      [2, "Les secteurs que Camille connaît"],
+      [2, "Des exemples de secteurs que Camille connaît"],
       [3, "Artisans du bâtiment"],
       [3, "Négoce de matériaux"],
       [2, "Où Camille intervient habituellement"],
@@ -272,7 +272,8 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
       );
       expect(rejoindre).toHaveLength(1);
     }
-    expect(thomas.texte).toContain("secteurs qu'il connaît");
+    expect(thomas.texte).toContain("Tous les secteurs");
+    expect(thomas.texte).toContain("Axion-IA.com accompagne tous les secteurs");
   });
 
   // Contradiction levée par la maquette v4 : les trois étapes de la mise en relation n'écrivent plus
@@ -425,8 +426,7 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
   });
 
   it("11 · photo : <picture> AVIF + WebP ; img 1024 × 1280 ; alt = légende", () => {
-    // La petite photo du bouton (28 px, décorative) est aussi une <picture> : on prend celle du héros.
-    const picture = camille.racine.querySelector("header picture:not(.mini picture)");
+    const picture = camille.racine.querySelector(".arche picture");
     expect(picture).not.toBeNull();
     const types = Array.from(picture?.querySelectorAll("source") ?? []).map((s) => s.type);
     expect(types).toEqual(expect.arrayContaining(["image/avif", "image/webp"]));
@@ -532,12 +532,13 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
       .replace(/Grenoble/g, "Lyon")
       .replace(/Paul/g, "Camille")
       .replace(/de l'Isère/g, "du Rhône")
-      .replace(/l'Isère/g, "le Rhône");
+      .replace(/l'Isère/g, "le Rhône")
+      .replace(/Isère/g, "Rhône");
     expect(commeLyon).toBe(sansDepartement(lyon));
     expect(lyon.texte).not.toContain("Grenoble");
   });
 
-  it("17 · largeurs (rendu serveur) : aucune largeur fixe > 320 px, texte borné, boutons ≥ 44 px, boutons du héros fixes sur téléphone", () => {
+  it("17 · largeurs (rendu serveur) : aucune largeur fixe > 320 px, texte borné, boutons ≥ 44 px, bouton du héros dans le flux sur téléphone", () => {
     for (const c of [camille, thomas]) {
       const main = c.racine.querySelector("main") ?? c.racine;
       for (const e of Array.from(main.querySelectorAll("*"))) {
@@ -564,11 +565,9 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
           /\bbtn\b|min-h-(11|12|14)|h-1[1-9]/,
         );
       }
-      // Maquettes : sous 600 px, les boutons du héros forment la barre fixe (CSS seul, plus de seconde barre).
+      // Sous 600 px, le bouton du héros reste dans le flux ; la barre collante « Écrire à X » vient après (CSS seul).
       expect(c.racine.querySelector('nav[aria-label="Contacter Axion-IA.com"]')).toBeNull();
-      expect(CSS_FICHE_V4_AJOUTS).toContain(
-        "@media(max-width:599px){.fv4 .hero .actions{position:fixed;",
-      );
+      expect(CSS_FICHE_V4_AJOUTS).not.toContain(".fv4 .hero .actions{position:fixed;");
       const img = c.racine.querySelector("picture img");
       expect(`${img?.getAttribute("class") ?? ""} ${img?.getAttribute("style") ?? ""}`).toMatch(
         /max-w-full|max-width:\s*100%|w-full/,

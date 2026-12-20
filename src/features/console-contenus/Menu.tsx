@@ -50,7 +50,9 @@ export function Menu({
           <span className="cc-marque">
             Axion-IA<b>.com</b>
           </span>
-          <span className="cc-sous">Console contenus · Menu</span>
+          <span className="cc-sous">
+            Console contenus<span className="cc-sr"> : menu</span>
+          </span>
         </summary>
         <div className="cc-menu-liens">
           {ENTREES_MENU.map((e) => {

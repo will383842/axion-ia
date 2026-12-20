@@ -26,7 +26,7 @@ interface PhotoArticleProps {
 }
 
 /**
- * `figure.visuel > div.visuel__cadre` : ratio 16/10 réservé (CLS = 0), `loading="eager"` +
+ * `figure.visuel > div.visuel__cadre` : ratio 16/9 réservé (CLS = 0), `loading="eager"` +
  * `fetchPriority="high"` (élément LCP probable). Un ancien article garde sa photo (et son crédit
  * Unsplash) ; sans photo, c'est l'illustration de rubrique (PNG 1200 × 675 servi tel quel,
  * `unoptimized`), jamais une photo de repli.
@@ -52,10 +52,10 @@ export function PhotoArticle({
   const estIllustration = source.startsWith("/api/og/article/");
   // F122 : une photo Unsplash est servie DEPUIS Unsplash (URL de l'API, largeur adaptée au cadre
   // de 800 px à 2x), jamais resservie par /_next/image depuis notre domaine ; le LCP et le CLS
-  // restent tenus (cadre 16/10 réservé, `loading="eager"` + `fetchPriority="high"`).
+  // restent tenus (cadre 16/9 réservé, `loading="eager"` + `fetchPriority="high"`).
   const unsplash = estUrlPhotoUnsplash(source);
   // D5 : width/height déclarés quand les dimensions sont connues (rapport conservé, 1200 px de large
-  // pour une photo Unsplash servie à `w=1200`) ; sinon `fill` dans le cadre 16/10, comme avant.
+  // pour une photo Unsplash servie à `w=1200`) ; sinon `fill` dans le cadre 16/9, comme avant.
   const mesuree =
     !estIllustration &&
     typeof largeur === "number" &&

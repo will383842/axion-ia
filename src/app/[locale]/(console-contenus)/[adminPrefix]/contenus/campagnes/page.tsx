@@ -35,11 +35,16 @@ export default async function PageCampagnes({
   return (
     <Cadre adminPrefix={adminPrefix} actif="campagnes">
       <div className="cc-tete">
-        <h1>Campagnes</h1>
+        <h1>
+          Vos <em>campagnes</em>
+        </h1>
         <a id="nouvelle" className="cc-btn cc-btn-p" href={lienNouvelleCampagneAxion(adminPrefix)}>
           + Nouvelle campagne
         </a>
       </div>
+      <p className="cc-date">
+        Une campagne = une série d&apos;articles sur un thème, écrits et publiés au fil des jours.
+      </p>
       {erreur ? (
         <p role="alert" className="cc-camp-erreur">
           <strong>Action non faite.</strong> {erreur}

@@ -2,11 +2,19 @@
 
 import Link from "next/link";
 import type { CampagneVue } from "./lire-accueil";
+import { familleDeCampagne, TAG_FAMILLE, type Famille } from "../famille";
 import { lienConsole } from "../liens";
+
+/** Pastille et barre de chaque famille de campagne (maquettes v2). */
+const STYLE_CAMPAGNE: Readonly<Record<Famille, { tag: string; barre: string; etat: string }>> = {
+  ville: { tag: "cc-vert", barre: "var(--cc-vert)", etat: "En cours" },
+  guide: { tag: "cc-safran", barre: "var(--cc-or)", etat: "En cours" },
+  actualite: { tag: TAG_FAMILLE.actualite, barre: "var(--cc-framboise)", etat: "Actualités" },
+};
 
 const FORMAT_FIN = new Intl.DateTimeFormat("fr-FR", {
   day: "numeric",
-  month: "long",
+  month: "short",
   timeZone: "Europe/Paris",
 });
 
@@ -24,22 +32,31 @@ export function CampagnesEnCours({
 }) {
   if (campagnes.length === 0) {
     return (
-      <p className="cc-info">
-        Aucune campagne en cours.{" "}
-        <Link href={lienConsole(adminPrefix, "campagnes", undefined, "nouvelle")}>
-          Créer une campagne
+      <div className="cc-vide-carte">
+        <span className="cc-vide-ico" aria-hidden="true">
+          ▶
+        </span>
+        <span className="cc-vide-txt">Aucune campagne en cours</span>
+        <Link
+          href={lienConsole(adminPrefix, "campagnes", undefined, "nouvelle")}
+          className="cc-btn cc-btn-p"
+        >
+          + Nouvelle campagne
         </Link>
-      </p>
+      </div>
     );
   }
   return (
     <div className="cc-grille3">
       {campagnes.map((c) => {
         const pct = pourcentage(c.publishedCount, c.totalTargetCount);
+        const st = STYLE_CAMPAGNE[familleDeCampagne(c.name)];
         return (
           <article key={c.id} className="cc-carte">
-            <span className="cc-tag cc-vert">▶ En cours</span>
-            <h3 style={{ margin: 0, fontSize: 17 }}>{c.name}</h3>
+            <span className={`cc-tag ${st.tag}`}>{st.etat}</span>
+            <h3 className="cc-une-ligne" title={c.name}>
+              {c.name}
+            </h3>
             <div
               className="cc-barre"
               role="progressbar"
@@ -48,11 +65,11 @@ export function CampagnesEnCours({
               aria-valuemax={Math.max(c.totalTargetCount, 0)}
               aria-valuenow={c.publishedCount}
             >
-              <i style={{ width: `${pct}%`, background: "var(--cc-brique)" }} />
+              <i style={{ width: `${pct}%`, background: st.barre }} />
             </div>
             <div className="cc-info">
               <span>
-                {c.publishedCount} / {c.totalTargetCount} publiés
+                {c.publishedCount} / {c.totalTargetCount} articles
               </span>
               <span>
                 {c.endDate ? `fin le ${FORMAT_FIN.format(c.endDate)}` : "sans date de fin"}
