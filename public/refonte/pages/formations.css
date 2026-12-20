@@ -347,7 +347,7 @@
   .p27 .fm-bref details[data-ouvert-ordi] summary::after { content: "−"; }
 }
 /* Liens dans une phrase : soulignés comme dans la maquette (le socle retire le soulignement des liens). */
-.p27 :is(p, dd, li) > a:not([class]), .p27 .fm-maj a, .p27 .au-note a { text-decoration: underline; text-underline-offset: 3px; }
+.p27 p > a:not([class]), .p27 dd > a:not([class]), .p27 li > a:not([class]), .p27 .fm-maj a, .p27 .au-note a { text-decoration: underline; text-underline-offset: 3px; }
 /* Repli « téléphone » de la FAQ (la maquette le fait par script) : sous 600 px, « Plus de questions » ; au-delà, tout est visible. */
 .p27 details.tel-plus { margin-top: 8px; border: 0; background: none; box-shadow: none; padding: 0; }
 .p27 details.tel-plus > summary { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border: 2px solid currentColor; border-radius: 999px; font-weight: 800; cursor: pointer; list-style: none; }

@@ -92,8 +92,9 @@ describe("hub /fr/formations v2027", () => {
 
   it("FAQ : texte visible = FAQPage ; le prix de la Journée IA vient de pricing.ts", () => {
     for (const x of contenu.FAQ_HUB) {
-      expect(html).toContain(x.q);
-      expect(html).toContain(`"name":"${x.q.replace(/’/g, "’")}"`);
+      const q = x.q.replace(/ \?/g, "\u202f?");
+      expect(html).toContain(q);
+      expect(html).toContain(`"name":"${q}"`);
     }
     expect(texte(html)).toMatch(/1[\s\u00a0\u202f]490[\s\u00a0\u202f]€[\s\u00a0\u202f]HT/);
     expect(sansCommentaires(readFileSync(resolve(DOSSIER, "contenu-2027.ts"), "utf8"))).not.toMatch(
@@ -149,7 +150,7 @@ describe("gabarit de fiche v2027, sur les 22 fiches du catalogue", () => {
     const d = preparerFiche("ia-pour-les-rh");
     expect(d?.faq.length).toBeGreaterThanOrEqual(3);
     const html = renderToStaticMarkup(<CorpsFormationFiche2027 slug="ia-pour-les-rh" />);
-    const norme = (x: string) => x.replace(/[’']/g, "'");
+    const norme = (x: string) => x.replace(/[’']/g, "'").replace(/\u202f/g, " ");
     for (const x of d?.faq ?? []) {
       expect(html).toContain('"@type":"FAQPage"');
       expect(norme(texte(html))).toContain(norme(x.q));
