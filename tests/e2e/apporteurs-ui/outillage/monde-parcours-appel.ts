@@ -8,6 +8,11 @@
 // Garde : mêmes refus que `semer.ts` (APPORTEUR_BAC_A_SABLE=1, base locale, nom de base de test).
 import { heureLimiteGarde, promesseClient } from "@/lib/equipe/garde-demande";
 import { prisma } from "@/lib/prisma";
+import {
+  apresClotureAutreDeclaration,
+  cloreDemandesPourAutreDeclaration,
+  lireDemandesAppelOuvertes,
+} from "@/features/apporteurs-reseau/cloture-autre-declaration";
 import { passerEcheancesAppel } from "@/server/equipe/demandes/echeance-appel";
 import { poserGarde } from "@/server/equipe/demandes/garde";
 
@@ -179,7 +184,38 @@ async function resilier(): Promise<unknown> {
   return { ok: true };
 }
 
+/**
+ * Un AUTRE apporteur (fictif) déclare et réserve l'entreprise de la demande : les vrais outils de clôture, appelés comme
+ * `creerPresentation` les appelle (transaction Serializable, lecture puis clôture), puis la trace après la transaction.
+ */
+async function declarationAutre(): Promise<unknown> {
+  const id = String(a["demandeId"]);
+  const d = await prisma.teamMemberDemande.findUniqueOrThrow({
+    where: { id },
+    select: { siren: true, siret: true },
+  });
+  const maintenant = new Date();
+  const closes = await prisma.$transaction(
+    async (tx) => {
+      const ouvertes = await lireDemandesAppelOuvertes(tx, {
+        siren: String(d.siren),
+        siret: d.siret,
+        maintenant,
+      });
+      return cloreDemandesPourAutreDeclaration(tx, {
+        ouvertes,
+        apporteurId: "00000000-0000-4000-8000-0000000000e2",
+        recueAt: maintenant,
+      });
+    },
+    { isolationLevel: "Serializable" },
+  );
+  await apresClotureAutreDeclaration(closes);
+  return { closes: closes.length, ...(await etat(id)) };
+}
+
 const commandes: Record<string, () => Promise<unknown>> = {
+  declarationAutre,
   pause,
   resilier,
   promouvoir,

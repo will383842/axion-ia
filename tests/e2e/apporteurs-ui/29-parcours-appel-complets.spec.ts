@@ -16,6 +16,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { ADMIN_PREFIX, loginAsAdmin } from "../fixtures/admin-auth";
 import { capture, refuserCookies } from "./outillage/aides";
 import {
+  carteConsole,
   creerCollab,
   demandeNeuve,
   envoyerEtLire,
@@ -873,6 +874,69 @@ test.describe.serial("@apporteur parcours 29 — la demande d'appel de bout en b
     } finally {
       await contexte.close();
     }
+  });
+
+  test("(k) un autre apporteur réserve l'entreprise pendant l'option : demande close, terminée pour l'équipe", async ({
+    page,
+  }) => {
+    const c = creerCollab({ court: "p29-k" });
+    const d = demandeNeuve({ siret: siretFictif().siret });
+    const { id } = await clientEcrit(page, c, d, MARDI_10H, MARDI_10H05, "k");
+
+    // L'apporteur prend : l'option est à lui.
+    await page.goto(`${c.lien}/demandes`, { waitUntil: "networkidle" });
+    await refuserCookies(page);
+    const k = carte(page, "Demande reçue");
+    await k.getByRole("button", { name: "Je prends" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "C'est à vous" })).toBeVisible();
+    expect((await etat(id)).appelEtat).toBe("option");
+
+    // Un autre apporteur déclare et réserve l'entreprise.
+    const r = outil<Etat & { closes: number }>("monde-parcours-appel", "declarationAutre", {
+      demandeId: id,
+    });
+    expect(r.closes).toBe(1);
+    expect(r.appelEtat).toBe("close_autre");
+    expect(r.prisesEnCharge).toBe(0);
+
+    // Apporteur : plus disponible, sans coordonnées ni bouton.
+    await page.goto(`${c.lien}/demandes`, { waitUntil: "networkidle" });
+    const k2 = carte(page, "Demande reçue");
+    await expect(k2).toContainText("Cette demande n'est plus disponible.");
+    await expect(k2.getByRole("button")).toHaveCount(0);
+    await expect(page.locator("body")).not.toContainText(d.entreprise);
+    await sansMotTechnique(page, "espace, demande close");
+    await sansDebordement(page, "espace, demande close");
+    await capture(page, "29-k-espace-close");
+
+    // Le passage planifié ne la rend pas à l'équipe.
+    expect(passage().echecs).toBe(0);
+    const fin = await etat(id);
+    expect(fin.appelEtat).toBe("close_autre");
+    expect(fin.prisesEnCharge).toBe(0);
+
+    // Équipe, écran des appels : la demande n'est ni « à appeler » ni « chez un apporteur ».
+    await admin.goto(CONSOLE, { waitUntil: "networkidle" });
+    await expect(admin.getByRole("heading", { name: "À appeler maintenant" })).toBeVisible();
+    await expect(admin.locator("main, body").first()).not.toContainText(d.entreprise);
+    await capture(admin, "29-k-console-appels");
+    // Équipe, file de rappel (écran des appels éteint) : la demande est terminée, avec un libellé clair.
+    await poserInterrupteurs({ ...INTERRUPTEURS, console_appels: false });
+    try {
+      await admin.goto(CONSOLE, { waitUntil: "networkidle" });
+      const terminee = await carteConsole(admin, d.entreprise);
+      await expect(terminee).toContainText("Terminé · entreprise réservée par un autre apporteur");
+      await expect(terminee).not.toContainText("rendue à l'équipe");
+      await sansMotTechnique(admin, "console, file de rappel, demande close");
+      await capture(admin, "29-k-console-terminee");
+    } finally {
+      await poserInterrupteurs(INTERRUPTEURS);
+    }
+    await admin.goto(`${CONSOLE}/${id}`, { waitUntil: "networkidle" });
+    await expect(admin.locator("body")).toContainText(
+      "Demande close : un autre apporteur a réservé l'entreprise",
+    );
+    await expect(admin.locator("body")).not.toContainText("rendue à l'équipe");
   });
 
   test("(i) interrupteurs éteints : tout se comporte comme avant", async ({ page }) => {
