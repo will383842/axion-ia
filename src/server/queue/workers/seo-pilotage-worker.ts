@@ -338,9 +338,16 @@ export async function runSeoPilotageJob(
       if (!lirePagesBing) return { issue: "saute", motif: "lecture_bing_non_branchee" };
       const { tacheBingReleve, MOTIF_CLE_ABSENTE } = await import("@/server/seo-pilotage/bing");
       const b = await tacheBingReleve({ prisma, lirePages: lirePagesBing });
-      // F158 : étape « volumes » après le relevé, sauf clé absente. Une erreur ici ne change pas
+      // F158 : étape « volumes » après le relevé, sauf relevé éteint ou clé absente. Une erreur ici ne change pas
       // l'issue du relevé ; motif fixe au journal, jamais l'erreur brute (la clé est dans l'URL).
-      if (autres?.volumesMotsCles && !(b.issue === "saute" && b.motif === MOTIF_CLE_ABSENTE)) {
+      // Deux interrupteurs : l'étape ne tourne pas si le relevé est éteint (ni si la clé manque).
+      if (
+        autres?.volumesMotsCles &&
+        !(
+          b.issue === "saute" &&
+          (b.motif === MOTIF_CLE_ABSENTE || b.motif === "bing_releve_eteint")
+        )
+      ) {
         try {
           const v = await autres.volumesMotsCles({ prisma });
           if (v.issue === "saute") {

@@ -16,6 +16,7 @@ import {
   choisirLot,
   estPlace,
   fusionnerVolume,
+  JOURS_AVANT_REMESURE,
   normaliserRequete,
   volumeMensuelBing,
   type CarteVolumes,
@@ -26,6 +27,17 @@ export const LOT_MAX = 150;
 export const PAUSE_MS = 1200;
 export const BUDGET_MS = 6 * 60_000;
 export const ECRITURE_TOUS_LES = 25;
+/** Trois `null` consécutifs (hors 429) arrêtent le passage ; un seul n'arrête rien. */
+export const NULLS_DE_SUITE_MAX = 3;
+/** Délai avant de rejouer un terme : réponse vide, ou lecture en échec. */
+export const REJOUE_VIDE_JOURS = 14;
+export const REJOUE_ECHEC_JOURS = 14;
+
+/** Date `le` telle que le terme redevient candidat après `jours` jours (la remesure se fait à 90). */
+function dateRejouable(aujourdhui: string, jours: number): string {
+  const t = Date.parse(`${aujourdhui}T00:00:00Z`) - (JOURS_AVANT_REMESURE - jours) * 86_400_000;
+  return new Date(t).toISOString().slice(0, 10);
+}
 
 export type ArretVolumes = "fin" | "quota" | "echec" | "temps";
 
@@ -116,6 +128,8 @@ export async function tacheVolumesMotsCles(deps: DepsVolumes): Promise<IssueVolu
   let mesures = 0;
   let traites = 0;
   let arret: ArretVolumes = "fin";
+  let ecritureEnEchec = false;
+  let nullsDeSuite = 0;
   try {
     for (const c of lot) {
       if (deps.horloge().getTime() - debut.getTime() > BUDGET_MS) {
@@ -123,33 +137,58 @@ export async function tacheVolumesMotsCles(deps: DepsVolumes): Promise<IssueVolu
         break;
       }
       const r = await deps.lireKw(c.terme).catch(() => null);
-      if (r === null) {
-        arret = "echec";
-        break;
-      }
-      if ("quota" in r) {
+      if (r !== null && "quota" in r) {
         arret = "quota";
         break;
       }
-      const bing = volumeMensuelBing(r.lignes);
       const avant = carte[c.cle];
+      const bing = r === null ? null : volumeMensuelBing(r.lignes);
+      // `le` : mesure réussie = 90 jours ; réponse vide ou terme en échec = rejouable plus tôt,
+      // et le terme sort du lot courant.
+      const le =
+        bing !== null
+          ? aujourdhui
+          : dateRejouable(aujourdhui, r === null ? REJOUE_ECHEC_JOURS : REJOUE_VIDE_JOURS);
       carte[c.cle] = {
         v: null,
-        bing,
+        bing: bing ?? avant?.bing ?? null,
         gsc: avant?.gsc ?? 0,
         place: avant?.place ?? false,
         pos: avant?.pos ?? null,
-        le: aujourdhui,
+        le: bing !== null || !avant?.le ? le : avant.le > le ? avant.le : le,
         ex: avant?.ex ?? c.terme,
       };
       recalculer(c.cle);
-      if (bing !== null) mesures++;
       traites++;
+      if (r === null) {
+        // Un `null` isolé n'arrête pas le passage ; trois de suite, si.
+        nullsDeSuite++;
+        if (nullsDeSuite >= NULLS_DE_SUITE_MAX) {
+          arret = "echec";
+          break;
+        }
+      } else {
+        nullsDeSuite = 0;
+        if (bing !== null) mesures++;
+      }
       if (traites % ECRITURE_TOUS_LES === 0) await ecrireCarte(deps.prisma, carte);
       await deps.pause(PAUSE_MS);
     }
-    await ecrireCarte(deps.prisma, carte);
+  } catch {
+    ecritureEnEchec = true;
+  } finally {
+    // Les mesures déjà obtenues sont écrites même si une erreur est survenue en route.
+    try {
+      await ecrireCarte(deps.prisma, carte);
+    } catch {
+      ecritureEnEchec = true;
+    }
+  }
+  if (ecritureEnEchec) return { issue: "saute", motif: "ecriture_impossible" };
 
+  try {
+    // Un volume repassé à `null` n'efface PAS `keywords.search_volume` (choix voulu : on garde
+    // la dernière valeur connue plutôt que de perdre l'ordre).
     const aEcrire: Array<{ id: string; volume: number }> = [];
     for (const [cle, ids] of lus.idsParCle) {
       const v = carte[cle]?.v;
@@ -160,7 +199,7 @@ export async function tacheVolumesMotsCles(deps: DepsVolumes): Promise<IssueVolu
     }
     await ecrireSearchVolume(deps.prisma, aEcrire);
   } catch {
-    return { issue: "saute", motif: "stockage_indisponible" };
+    return { issue: "saute", motif: "ecriture_impossible" };
   }
 
   const restants = choisirLot(lus.candidats, carte, debut, Number.MAX_SAFE_INTEGER).length;

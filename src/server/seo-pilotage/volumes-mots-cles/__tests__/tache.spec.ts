@@ -129,7 +129,7 @@ describe("tacheVolumesMotsCles", () => {
     const m = monter({ mots: mots.slice(0, 30), ecritureEnErreurDepuis: 2 });
     expect(await tacheVolumesMotsCles(m.deps)).toEqual({
       issue: "saute",
-      motif: "stockage_indisponible",
+      motif: "ecriture_impossible",
     });
     const stockee = m.lireCarteStockee()!;
     expect(Object.values(stockee).filter((e) => e.le)).toHaveLength(25);
@@ -156,5 +156,65 @@ describe("tacheVolumesMotsCles", () => {
       motif: "stockage_indisponible",
     });
     expect(m.lireKw).not.toHaveBeenCalled();
+  });
+
+  it("un null isolé au milieu du lot n'arrête pas le passage ; le terme fautif sort du lot", async () => {
+    const m = monter({});
+    m.lireKw
+      .mockResolvedValueOnce(semaines(12))
+      .mockResolvedValueOnce(null)
+      .mockResolvedValue(semaines(12));
+    const r = await tacheVolumesMotsCles(m.deps);
+    expect(r).toMatchObject({ issue: "fait", mesures: 3, arret: "fin" });
+    expect(m.lireKw).toHaveBeenCalledTimes(4);
+    // Rejeu le jour même : le terme fautif a une date courte, il n'est pas relu.
+    m.lireKw.mockClear();
+    await tacheVolumesMotsCles(m.deps);
+    expect(m.lireKw).not.toHaveBeenCalled();
+    // 15 jours plus tard : il redevient candidat, seul.
+    const plusTard = monter({ carte: m.lireCarteStockee()! });
+    plusTard.deps = { ...plusTard.deps, horloge: () => new Date("2027-01-05T08:00:00Z") };
+    await tacheVolumesMotsCles(plusTard.deps);
+    expect(plusTard.lireKw).toHaveBeenCalledTimes(1);
+  });
+
+  it("trois null de suite arrêtent le passage (echec)", async () => {
+    const m = monter({
+      mots: ["alpha cloud", "bravo cloud", "charlie cloud", "delta cloud", "echo cloud"],
+    });
+    m.lireKw.mockResolvedValue(null);
+    const r = await tacheVolumesMotsCles(m.deps);
+    expect(r).toMatchObject({ issue: "fait", mesures: 0, arret: "echec" });
+    expect(m.lireKw).toHaveBeenCalledTimes(3);
+  });
+
+  it("le 429 reste un arrêt immédiat", async () => {
+    const m = monter({});
+    m.lireKw.mockResolvedValueOnce({ quota: true });
+    const r = await tacheVolumesMotsCles(m.deps);
+    expect(r).toMatchObject({ arret: "quota", mesures: 0 });
+    expect(m.lireKw).toHaveBeenCalledTimes(1);
+  });
+
+  it("réponse 200 vide : pas de date à 90 jours, rejouable à 14 jours", async () => {
+    const m = monter({ mots: ["alpha cloud"] });
+    m.lireKw.mockResolvedValue({ lignes: [] });
+    await tacheVolumesMotsCles(m.deps);
+    const e = Object.values(m.lireCarteStockee()!)[0]!;
+    expect(e.bing).toBeNull();
+    // 2026-12-21 − 76 jours : redevient candidat après 14 jours.
+    expect(e.le).toBe("2026-10-06");
+    m.lireKw.mockClear();
+    await tacheVolumesMotsCles(m.deps);
+    expect(m.lireKw).not.toHaveBeenCalled();
+  });
+
+  it("une erreur d'écriture intermédiaire n'empêche pas l'écriture finale des mesures obtenues", async () => {
+    const m = monter({ ecritureEnErreurDepuis: 1 });
+    expect(await tacheVolumesMotsCles(m.deps)).toEqual({
+      issue: "saute",
+      motif: "ecriture_impossible",
+    });
+    expect(m.prisma.contentGenConfig.upsert).toHaveBeenCalled();
   });
 });
