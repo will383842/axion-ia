@@ -55,6 +55,7 @@ for (const p of PAGES) {
           expect(html).not.toContain(`/refonte/pages/${p.feuille}`);
           expect(html).not.toMatch(/<link[^>]*rel="stylesheet"[^>]*socle-2027\.css/);
           expect(html).not.toMatch(/<style[^>]*data-href="[^"]*socle-2027\.css/);
+          expect(html).not.toMatch(/<style[^>]*data-href="[^"]*socle-2027\.css/);
         }
       },
     );
