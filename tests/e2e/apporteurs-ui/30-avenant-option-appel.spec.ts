@@ -87,7 +87,9 @@ test.describe.serial("@apporteur parcours 30 — avenant de l'option d'appel", (
     await c1.check();
     await c2.check();
     await page.getByRole("button", { name: "J'accepte" }).click();
-    await expect(page.getByText("Vous avez accepté l'avenant")).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole("heading", { name: "Vous avez accepté l'avenant" })).toBeVisible({
+      timeout: 30_000,
+    });
     await expect(page.getByText(/Il prendra effet quand nous vous aurons envoyé/)).toBeVisible();
     await capture(page, "30b-espace-accepte");
   });
@@ -100,6 +102,22 @@ test.describe.serial("@apporteur parcours 30 — avenant de l'option d'appel", (
     await expect(bloc.locator("[data-alerte-avenant-appel]")).toBeVisible();
     await expect(bloc.getByRole("button", { name: "Enregistrer la fin demandée" })).toBeVisible();
     await capture(page, "30c-console-acceptee");
+  });
+
+  test("(e) proposition refusée : le message s'affiche à côté du bouton", async () => {
+    const sans = creerCollab({ court: "avenant-sans-contrat", sansEmpreinte: true });
+    const page = admin;
+    await page.goto(`/fr/${ADMIN_PREFIX}/apporteurs/${sans.id}?onglet=contrat`, {
+      waitUntil: "networkidle",
+    });
+    const bloc = page.locator("[data-bloc-avenant-appel]");
+    await bloc.getByRole("button", { name: "Proposer l'option d'appel" }).click();
+    const refus = bloc.getByRole("alert").filter({ hasText: "Rien n'a été proposé" });
+    await expect(refus).toBeVisible({ timeout: 30_000 });
+    await expect(refus).not.toContainText(/empreinte/i);
+    await expect(bloc.locator("[data-etat-avenant-appel]")).toHaveText("non proposé");
+    expect(page.url()).not.toContain("Rien");
+    await capture(page, "30e-console-refus");
   });
 
   test("(d) interrupteur éteint : page de l'espace introuvable ; la fiche ne garde que la fin demandée et le renvoi", async ({

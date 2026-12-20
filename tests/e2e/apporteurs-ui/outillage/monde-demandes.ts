@@ -73,6 +73,8 @@ async function collab(): Promise<unknown> {
       signeParApporteurAt: new Date(maintenant.getTime() - 20 * JOUR),
       signeParSocieteAt: new Date(maintenant.getTime() - 19 * JOUR),
       signatureApporteur: { version: "2.8", nom: `Test ${court}` },
+      // `sansEmpreinte` : fiche sans contrat archivé, pour voir un refus de proposition à l'écran.
+      contratSigneSha256: a["sansEmpreinte"] === true ? null : "0".repeat(64),
     },
     select: { id: true, versionLien: true },
   });
@@ -162,7 +164,12 @@ async function interrRestaurer(): Promise<unknown> {
     if (valeur === null) {
       await prisma.siteSetting.deleteMany({ where: { key } });
     } else {
-      await prisma.siteSetting.update({ where: { key }, data: { value: valeur as object } });
+      const value = valeur as object;
+      await prisma.siteSetting.upsert({
+        where: { key },
+        create: { key, value, category: "general", description: "e2e demandes" },
+        update: { value },
+      });
     }
   }
   return { ok: true };

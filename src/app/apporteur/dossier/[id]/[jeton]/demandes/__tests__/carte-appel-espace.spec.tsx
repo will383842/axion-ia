@@ -293,3 +293,36 @@ describe("en-tête de la rubrique avec une carte appel", () => {
     expect(ancienne(demande("pris", null))).toContain(ANCIEN);
   });
 });
+
+describe("« demander le message » suit la réception du régime appel", () => {
+  const vue = (messageDisponible: boolean) => [
+    renderToStaticMarkup(
+      <VueDemandes
+        demandes={[demande("essai")]}
+        maintenant={NOW}
+        id={ID}
+        jeton={JETON}
+        base={BASE}
+        messageDisponible={messageDisponible}
+      />,
+    ),
+    renderToStaticMarkup(
+      <VueDemandesV10
+        dossier={{ id: ID, prenom: "Camille" } as never}
+        demandes={[demande("essai")]}
+        maintenant={NOW}
+        contexte={CONTEXTE}
+        messageDisponible={messageDisponible}
+      />,
+    ),
+  ];
+  it("réception allumée : le bouton est proposé (ancienne vue et V10)", () => {
+    for (const h of vue(true)) expect(h).toContain("/__message");
+  });
+  it("réception éteinte : le bouton disparaît, le reste de la carte est là", () => {
+    for (const h of vue(false)) {
+      expect(h).not.toContain("/__message");
+      expect(h).toContain(COORD.telephone);
+    }
+  });
+});

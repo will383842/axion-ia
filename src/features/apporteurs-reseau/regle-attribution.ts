@@ -16,7 +16,7 @@
 
 import { EMPREINTES_CONTRAT_2_8_AVEC_CLAUSE_TRANSITOIRE } from "./avenant/console-texte";
 import { CONTRAT_VERSION } from "./contrat-v2";
-import { PROTECTION_MOIS, ajouterMois, finDuNiemeJourParis } from "./regles";
+import { PROTECTION_MOIS, ajouterMois, debutDeLIntervalle, finDuNiemeJourParis } from "./regles";
 
 /** Durée de la réservation provisoire, à compter de la saisie (`recueAt`). */
 export const RESERVATION_PROVISOIRE_JOURS = 60;
@@ -453,16 +453,6 @@ export function optionsFenetre(
   return { ignorerEnregistreesApres: fenetre.ouverteAt };
 }
 
-/**
- * Borne basse de la prise d'un rendez-vous : la saisie, ou la réception de la demande `appel_v4` si elle est lisible
- * et ANTÉRIEURE (jamais une borne plus tardive que la saisie). Toute date illisible laisse la saisie.
- */
-function debutDePrise(recueAt: Date, reception: Date | null | undefined): number {
-  const saisie = recueAt.getTime();
-  const r = reception instanceof Date ? reception.getTime() : Number.NaN;
-  return Number.isFinite(r) && r < saisie ? r : saisie;
-}
-
 export type MotifRendezVousRefuse =
   | "pris_avant_saisie"
   | "pris_apres_reservation"
@@ -515,7 +505,7 @@ export function rendezVousRecevable(e: {
   maintenant: Date;
 }): { ok: true } | { ok: false; motif: MotifRendezVousRefuse } {
   const pris = e.prisAt.getTime();
-  const debut = debutDePrise(e.recueAt, e.receptionDemandeAppel);
+  const debut = debutDeLIntervalle(e.recueAt, e.receptionDemandeAppel);
   if (e.modeReservation === true) {
     if (!(pris >= debut)) {
       // Même levée que E9b : saisie ET prise dans la fenêtre de page. La réservation suffit alors

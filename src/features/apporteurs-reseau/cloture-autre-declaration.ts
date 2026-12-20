@@ -21,7 +21,7 @@
  */
 import type { Prisma } from "../../../prisma/generated/client";
 
-import { memePerimetre, type Etablissement } from "./etablissement-presentation";
+import { memePerimetre, siretValide, type Etablissement } from "./etablissement-presentation";
 import { APPEL_ETATS_OCCUPANT, REGIME_APPEL_V4 } from "./option-appel";
 
 /** État terminal d'une demande close par la déclaration d'un autre (colonne `appel_etat`, 16 caractères au plus). */
@@ -30,6 +30,10 @@ export const ETAT_APPEL_CLOSE_AUTRE = "close_autre";
 export const MOTIF_REPRISE_AUTRE_DECLARATION = "autre_declaration";
 /** Trace écrite après la transaction, pour chaque demande close. */
 export const ACTION_CLOSE_AUTRE_DECLARATION = "demande.appel_close_autre_declaration";
+
+/** Une clôture n'a pas pris (une demande a changé pendant la déclaration) : rien n'est écrit, on peut réessayer. */
+export const MESSAGE_CLOTURE_PERDUE =
+  "La situation de cette entreprise vient de changer : réessayez dans un instant.";
 
 /** Le refus du titulaire lui-même : il est renvoyé à sa demande. */
 export const MESSAGE_DEMANDE_EN_COURS =
@@ -93,32 +97,51 @@ export async function lireDemandesAppelOuvertes(
       regime: REGIME_APPEL_V4,
       repriseAt: null,
       appelContactId: null,
-      siren,
       ...(moi.siret !== null ? { siret: moi.siret } : {}),
-      OR: [
-        // Option ou essai : la place est tenue, même échue, tant que l'échéance ne l'a pas balayée.
-        { appelEtat: { in: [...APPEL_ETATS_OCCUPANT] } },
-        // Proposition (offre faite au client), ouverte ou échue mais pas encore balayée.
-        { appelEtat: null, promesseClientAt: { not: null }, rappelPersonneAt: null },
+      AND: [
+        {
+          OR: [
+            { siren },
+            // Une demande posée sur un SIRET sans SIREN : son SIREN est les 9 premiers chiffres de son SIRET (jugé plus bas).
+            { siren: null, siret: { startsWith: siren } },
+          ],
+        },
+        {
+          OR: [
+            // Option ou essai : la place est tenue, même échue, tant que l'échéance ne l'a pas balayée.
+            { appelEtat: { in: [...APPEL_ETATS_OCCUPANT] } },
+            // Proposition (offre faite au client), ouverte ou échue mais pas encore balayée.
+            { appelEtat: null, promesseClientAt: { not: null }, rappelPersonneAt: null },
+          ],
+        },
       ],
     },
-    select: SELECTION,
+    select: { ...SELECTION, siren: true },
     orderBy: { id: "asc" },
     take: 100,
   });
   const t = e.maintenant.getTime();
-  return lignes
-    .filter((l) => memePerimetre(moi, { siret: net(l.siret), entreprise: false, exclus: [] }))
-    .map((l) => ({
-      id: l.id,
-      memberId: l.memberId,
-      apporteurId: l.apporteurId,
-      siret: l.siret,
-      appelEtat: l.appelEtat,
-      appelJusquAt: l.appelJusquAt,
-      gardeJusquAt: l.gardeJusquAt,
-      bloquante: l.appelEtat !== null || (l.gardeJusquAt !== null && l.gardeJusquAt.getTime() > t),
-    }));
+  return (
+    lignes
+      // Sans SIREN, seul un SIRET valide, du bon SIREN, place la demande dans le périmètre.
+      .filter((l) => {
+        if (net(l.siren) !== null) return true;
+        const sr = net(l.siret);
+        return sr !== null && siretValide(sr) && sr.slice(0, 9) === siren;
+      })
+      .filter((l) => memePerimetre(moi, { siret: net(l.siret), entreprise: false, exclus: [] }))
+      .map((l) => ({
+        id: l.id,
+        memberId: l.memberId,
+        apporteurId: l.apporteurId,
+        siret: l.siret,
+        appelEtat: l.appelEtat,
+        appelJusquAt: l.appelJusquAt,
+        gardeJusquAt: l.gardeJusquAt,
+        bloquante:
+          l.appelEtat !== null || (l.gardeJusquAt !== null && l.gardeJusquAt.getTime() > t),
+      }))
+  );
 }
 
 /** La demande appartient-elle à cet apporteur ? Deux valeurs vides ne sont jamais « le même ». */

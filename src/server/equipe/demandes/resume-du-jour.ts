@@ -186,6 +186,9 @@ export async function lireDonneesResume(maintenant: Date, db: Db = prisma): Prom
       WHERE issue = 'en_cours' AND rappel_axion_at IS NULL AND calendly_event_id IS NULL
         -- Close parce qu'un autre apporteur a réservé l'entreprise : terminée, rien à appeler.
         AND appel_etat IS DISTINCT FROM 'close_autre'
+        -- Attribuée à un apporteur par la console : terminée pour l'équipe.
+        AND appel_etat IS DISTINCT FROM 'attribuee'
+        AND appel_etat IS DISTINCT FROM 'forcee'
     )
     SELECT
       (SELECT count(*) FROM o WHERE reprise_at IS NOT NULL) AS a_appeler,

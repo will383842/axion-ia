@@ -76,6 +76,7 @@ function Carte({
   jeton,
   base,
   resultat,
+  messageDisponible,
 }: {
   d: DemandeEspace;
   maintenant: Date;
@@ -83,6 +84,7 @@ function Carte({
   jeton: string;
   base: string;
   resultat: ResultatLu | null;
+  messageDisponible: boolean;
 }) {
   if (d.appel) {
     // Régime « appel » : la carte d'appel remplace l'ancien bloc. Sans demande de ce régime, rien ne change.
@@ -93,6 +95,7 @@ function Carte({
           maintenant={maintenant}
           dossier={{ id, jeton }}
           resultat={resultat}
+          messageDisponible={messageDisponible}
         />
       </li>
     );
@@ -164,6 +167,7 @@ export function VueDemandes({
   jeton,
   base,
   resultat = null,
+  messageDisponible = true,
 }: {
   demandes: DemandeEspace[];
   maintenant: Date;
@@ -171,6 +175,8 @@ export function VueDemandes({
   jeton: string;
   base: string;
   resultat?: ResultatLu | null;
+  /** Réception « appel » allumée (sinon « demander le message » n'est pas proposé). */
+  messageDisponible?: boolean;
 }) {
   return (
     <div>
@@ -202,6 +208,7 @@ export function VueDemandes({
               jeton={jeton}
               base={base}
               resultat={resultat}
+              messageDisponible={messageDisponible}
             />
           ))}
         </ul>

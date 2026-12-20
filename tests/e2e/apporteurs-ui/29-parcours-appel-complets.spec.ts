@@ -16,6 +16,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { ADMIN_PREFIX, loginAsAdmin } from "../fixtures/admin-auth";
 import { capture, refuserCookies } from "./outillage/aides";
 import {
+  DELAI_AVEC_VERROU_MS,
   carteConsole,
   creerCollab,
   demandeNeuve,
@@ -23,6 +24,7 @@ import {
   lireInterrupteurs,
   mondeDemandes,
   poserInterrupteurs,
+  prendreVerrouInterrupteurs,
   restaurerInterrupteurs,
   siretFictif,
   viderLimites,
@@ -133,9 +135,13 @@ async function unSeulBoutonPrincipal(zone: ReturnType<Page["locator"]>, ou: stri
 test.describe.serial("@apporteur parcours 29 — la demande d'appel de bout en bout", () => {
   let admin: Page;
   let avant: Record<string, unknown> = {};
+  let libererVerrou: (() => Promise<void>) | undefined;
 
   test.beforeAll(async ({ browser }) => {
-    test.setTimeout(240_000);
+    // Valeur écrite en clair : la garde des délais (delai-interne-sous-le-budget) ne lit qu'un nombre.
+    test.setTimeout(1_740_000); // au-dessus des 180 s de `loginAsAdmin` ; attente du verrou comprise
+    expect(DELAI_AVEC_VERROU_MS).toBeLessThanOrEqual(1_740_000);
+    libererVerrou = await prendreVerrouInterrupteurs();
     await viderLimites();
     avant = lireInterrupteurs(Object.keys(INTERRUPTEURS));
     await poserInterrupteurs(INTERRUPTEURS);
@@ -143,8 +149,12 @@ test.describe.serial("@apporteur parcours 29 — la demande d'appel de bout en b
     await loginAsAdmin(admin);
   });
   test.afterAll(async () => {
-    await admin?.close();
-    restaurerInterrupteurs(avant);
+    try {
+      await admin?.close();
+      restaurerInterrupteurs(avant);
+    } finally {
+      await libererVerrou?.();
+    }
   });
 
   /** Le client écrit par le vrai formulaire (390 px) : écran de succès lu, puis la demande est posée sous le régime d'appel. */

@@ -18,6 +18,7 @@ import {
   MOTIF_FIN_MAX,
   type AvenantAppelConsoleVue,
 } from "@/features/apporteurs-reseau/avenant-page/proposition-appel";
+import { FormulaireGesteAppel, ZoneGestesAppel } from "./FormulaireGesteAppel";
 
 const BOUTON =
   "border-border-strong bg-paper text-fg inline-flex min-h-11 items-center rounded-full border px-5 text-sm font-semibold disabled:cursor-not-allowed disabled:text-fg-muted";
@@ -87,7 +88,10 @@ export function BlocAvenantAppel({
   const n = vue.notification;
   const alerte = l?.statut === "accepte" && n && n.etat !== "notifiee" ? n.etat : null;
   return (
-    <div className="border-border mt-4 grid gap-3 border-t pt-4 text-sm" data-bloc-avenant-appel>
+    <ZoneGestesAppel
+      className="border-border mt-4 grid gap-3 border-t pt-4 text-sm"
+      data-bloc-avenant-appel
+    >
       <p className="font-semibold">Avenant — option d&apos;appel</p>
       <p>
         <span className="text-fg-soft">État : </span>
@@ -115,32 +119,32 @@ export function BlocAvenantAppel({
       ) : null}
       <div className="flex flex-wrap gap-3">
         {!ligneActive && vue.actif ? (
-          <form action={proposerAvenantAppelAction}>
+          <FormulaireGesteAppel action={proposerAvenantAppelAction}>
             <input type="hidden" name="apporteurId" value={apporteurId} />
             <button type="submit" className={BOUTON} disabled={!peutProposer}>
               Proposer l&apos;option d&apos;appel
             </button>
-          </form>
+          </FormulaireGesteAppel>
         ) : null}
         {l?.statut === "propose" && vue.actif ? (
-          <form action={retirerPropositionAvenantAppelAction}>
+          <FormulaireGesteAppel action={retirerPropositionAvenantAppelAction}>
             <input type="hidden" name="apporteurId" value={apporteurId} />
             <button type="submit" className={BOUTON}>
               Retirer la proposition
             </button>
-          </form>
+          </FormulaireGesteAppel>
         ) : null}
         {alerte === "echec" || alerte === "absente" ? (
-          <form action={renvoyerConfirmationAvenantAppelAction}>
+          <FormulaireGesteAppel action={renvoyerConfirmationAvenantAppelAction}>
             <input type="hidden" name="apporteurId" value={apporteurId} />
             <button type="submit" className={BOUTON}>
               Renvoyer la confirmation
             </button>
-          </form>
+          </FormulaireGesteAppel>
         ) : null}
       </div>
       {l?.statut === "accepte" ? (
-        <form action={enregistrerFinAvenantAppelAction} className="grid gap-2">
+        <FormulaireGesteAppel action={enregistrerFinAvenantAppelAction} className="grid gap-2">
           <input type="hidden" name="apporteurId" value={apporteurId} />
           <input type="hidden" name="initiative" value="apporteur" />
           <p className="font-semibold">
@@ -162,8 +166,8 @@ export function BlocAvenantAppel({
               Enregistrer la fin demandée
             </button>
           </div>
-        </form>
+        </FormulaireGesteAppel>
       ) : null}
-    </div>
+    </ZoneGestesAppel>
   );
 }

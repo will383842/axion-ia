@@ -12,10 +12,14 @@ import {
   type EtatAction,
 } from "@/features/apporteurs-reseau/actions-presentations";
 
+import { useAnnonceDuResultat } from "./ConfirmationReponse";
+
 const INITIAL: EtatAction = { etat: "initial" };
 
 function Retour({ etat }: { etat: EtatAction }) {
+  const annonce = useAnnonceDuResultat(etat);
   if (etat.etat === "initial") return null;
+  if (etat.etat === "ok" && annonce) return null;
   return (
     <span
       role={etat.etat === "ok" ? "status" : "alert"}

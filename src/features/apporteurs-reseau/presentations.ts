@@ -93,7 +93,9 @@ import { annoncerAttribution } from "./attribution-annonce";
 import { fenetreOuverteParUnAutre, mettreEnAttente } from "./file-attente";
 import {
   apresClotureAutreDeclaration,
+  ClotureAppelPerdue,
   cloreDemandesPourAutreDeclaration,
+  MESSAGE_CLOTURE_PERDUE,
   estDuTitulaire,
   lireDemandesAppelOuvertes,
   MESSAGE_DEMANDE_EN_COURS,
@@ -442,7 +444,7 @@ async function refusSousVerrou(e: {
 
 export async function creerPresentation(
   s: SaisiePresentation,
-  maintenant: Date = new Date(),
+  maintenantImpose?: Date,
   options: { refuserSiFerme?: boolean; fenetrePage?: FenetrePage | null } = {},
 ): Promise<
   | {
@@ -455,6 +457,7 @@ export async function creerPresentation(
     }
   | { ok: false; message: string; etatRegistre?: EtatRegistre; refus?: MotifRefusApporteur }
 > {
+  const maintenant = maintenantImpose ?? new Date();
   const siret = s.siret.replace(/\s+/g, "");
   if (!siretValide(siret))
     return { ok: false, message: "Numéro SIRET invalide : vérifiez les 14 chiffres." };
@@ -549,6 +552,9 @@ export async function creerPresentation(
       // pris à la première requête, avant l'attente du verrou) ; P2034 est rejoué. Art. 3.5 : une prise
       // en charge de la Société ne refuse plus la saisie, la file d'attente la prend.
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`apporteurs-siren:${siren}`}))`;
+      // Heure du jugement des demandes d'appel (offres et options échues ou non) : prise ICI, dans la fonction relancée,
+      // jamais avant la transaction (un rejeu après conflit juge à l'heure du rejeu). Heure imposée (tests) : gardée.
+      const jugeAt = maintenantImpose ?? new Date();
       // Contrôles de l'apporteur lui-même, SOUS le verrou : deux envois simultanés de la même
       // déclaration sont départagés par la sérialisation (Serializable + verrou) : celui qui lit un état
       // périmé échoue en P2034 et est REJOUÉ, et voit alors le premier. Ce n'est pas le verrou seul qui
@@ -560,7 +566,7 @@ export async function creerPresentation(
         moi,
         dateEchange: s.dateEchange,
         suitRegleRendezVous: regle !== null,
-        maintenant,
+        maintenant: jugeAt,
       });
       if (refus) return { refus: refus.refus, motif: refus.motif };
       // Régime « appel_v4 » : une proposition ou une option ouverte sur le périmètre refuse son TITULAIRE (il est renvoyé
@@ -569,7 +575,7 @@ export async function creerPresentation(
       const demandesAppel = await lireDemandesAppelOuvertes(tx, {
         siren,
         siret: moi.entreprise ? null : siret,
-        maintenant,
+        maintenant: jugeAt,
       });
       if (demandesAppel.some((d) => d.bloquante && estDuTitulaire(d, s.apporteurId)))
         return { refus: MESSAGE_DEMANDE_EN_COURS, motif: "demande_en_cours" };
@@ -625,7 +631,7 @@ export async function creerPresentation(
         !(await perimetreOccupeParPresentation(
           tx as unknown as Parameters<typeof perimetreOccupeParPresentation>[0],
           perimetre,
-          recueAt,
+          jugeAt,
           {
             saufApporteurId: s.apporteurId,
           },
@@ -633,7 +639,7 @@ export async function creerPresentation(
         !(await fenetreOuverteParUnAutre(
           { siren, apporteurId: s.apporteurId },
           moi,
-          recueAt,
+          jugeAt,
           tx as never,
         ));
       if (!reserve) return c;
@@ -646,9 +652,12 @@ export async function creerPresentation(
     }, OPTIONS_SERIALIZABLE),
   ).catch((e: unknown) => {
     if (e instanceof ConflitSerialisationError) return "conflit" as const;
+    // Une clôture d'une autre demande n'a pas pris : la transaction est annulée, rien n'est écrit.
+    if (e instanceof ClotureAppelPerdue) return "cloture_perdue" as const;
     throw e;
   });
   if (cree === "conflit") return { ok: false, message: MESSAGE_CONFLIT_SERIALISATION };
+  if (cree === "cloture_perdue") return { ok: false, message: MESSAGE_CLOTURE_PERDUE };
   if ("motif" in cree) {
     const r = cree as unknown as { refus: string; motif: MotifRefusApporteur };
     return { ok: false, message: r.refus, refus: r.motif };
