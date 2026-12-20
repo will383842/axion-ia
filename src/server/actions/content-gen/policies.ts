@@ -11,6 +11,7 @@
 "use server";
 
 import { QUALITY_LOOP_DEFAUTS } from "@/server/content-gen/quality/reglages-boucle-defauts";
+import { ACTUALITES_MAX_PAR_SEMAINE_DEFAUT } from "@/server/content-gen/rss/utilite-dirigeant";
 import * as Sentry from "@sentry/nextjs";
 
 import { revalidatePath } from "next/cache";
@@ -414,7 +415,7 @@ const POLICIES_DEFAULTS: ContentPolicies = {
   // persistée ; la valeur effective en prod est celle stockée (réglable dans la page
   // admin « Actualités / News RSS » /content-gen/news, champ « max/jour »).
   rssMaxPerDay: 5,
-  rssMaxPerWeek: 2,
+  rssMaxPerWeek: ACTUALITES_MAX_PAR_SEMAINE_DEFAUT,
   rssMaxAgeDays: 3,
   // 2026-07-01 — Auto-publication des news activée par défaut (aligné sur la
   // stratégie « veille IA → Google News »). Réversible depuis la page Actualités.

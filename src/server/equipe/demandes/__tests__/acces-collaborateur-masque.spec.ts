@@ -51,6 +51,8 @@ const ligne = (p: Record<string, unknown>) => ({
   appelPrisAt: null,
   appelJusquAt: null,
   appelContactId: null,
+  transmiseAt: new Date("2026-12-18T09:01:00Z"),
+  issue: "en_cours",
   ...p,
 });
 const NOMINATIF = [
@@ -106,6 +108,18 @@ describe("export de l'apporteur : masque par régime", () => {
     for (const v of NOMINATIF) expect(j).toContain(v);
     const r = await export_({ ...p, appelContactId: "c1", repriseAt: NOW });
     for (const v of NOMINATIF) expect(r).not.toContain(v);
+  });
+  it("demande terminée ou reprise : plus aucune coordonnée dans l'export, même sans régime", async () => {
+    for (const p of [
+      { issue: "gagnee" },
+      { calendlyEventId: "ev1" },
+      { relancesMotif: "visio" },
+      { relance2At: PRIS, rappelPersonneAt: PRIS },
+      { repriseAt: NOW, repriseMotif: "garde_echue" },
+    ]) {
+      const j = await export_(p);
+      for (const v of NOMINATIF) expect(j).not.toContain(v);
+    }
   });
   it("régime INCONNU : rien de nominatif, même appel pris et issue acceptée", async () => {
     const j = await export_({

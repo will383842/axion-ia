@@ -5,19 +5,17 @@
  */
 import { formatAmount } from "@/content/pricing";
 import {
-  DELAI_RAPPORT_JOURS_OUVRES,
   NUMERO_DECLARATION_ACTIVITE,
   SEUIL_REMBOURSEMENT_EUR,
   remplacerJetons,
 } from "@/content/journee-ia-commun";
 
-/** Résout les jetons `{{PRIX}}`, `{{SEUIL}}` (« 10 000 € »), `{{DELAI}}` (jours ouvrés du rapport). */
+/** Résout les jetons `{{PRIX}}`, `{{SEUIL}}` (« 10 000 € »). */
 export function resoudre(texte: string): string {
   return remplacerJetons(
     texte
       .replaceAll("{{SEUIL}}", formatAmount(SEUIL_REMBOURSEMENT_EUR, "fr", { compact: true }))
-      .replaceAll("{{NUMERO_OF}}", NUMERO_DECLARATION_ACTIVITE)
-      .replaceAll("{{DELAI}}", String(DELAI_RAPPORT_JOURS_OUVRES)),
+      .replaceAll("{{NUMERO_OF}}", NUMERO_DECLARATION_ACTIVITE),
   );
 }
 
@@ -61,7 +59,7 @@ const FAQ_BRUTE: ReadonlyArray<{ q: string; r: string }> = [
   },
   {
     q: "Quelle offre pour commencer avec Axion-IA.com\u202f?",
-    r: "Pour commencer, Axion-IA.com propose la Journée IA\u202f: un audit de vos tâches le matin, dans vos locaux, puis la formation de vos équipes l’après-midi, jusqu’à 15\u00a0personnes. Un rapport chiffre vos gains en heures et en euros sous {{DELAI}}\u00a0jours ouvrés. Elle coûte {{PRIX}}\u202f: au moins {{SEUIL}} HT de gains identifiés par an, sinon la journée est remboursée intégralement, sous conditions ([CGV, art. 47.10](/fr/conditions-generales#article-47)).",
+    r: "Pour commencer, Axion-IA.com propose la Journée IA\u202f: un audit de vos tâches le matin, dans vos locaux, puis la formation de vos équipes l’après-midi, jusqu’à 15\u00a0personnes. Vous recevez ensuite un rapport chiffré, en heures et en euros. Elle coûte {{PRIX}}\u202f: au moins {{SEUIL}} HT de gains identifiés par an, sinon la journée est remboursée intégralement, sous conditions ([CGV, art. 47.10](/fr/conditions-generales#article-47)).",
   },
   {
     q: "Quelles tâches l’IA peut-elle prendre en charge\u202f?",

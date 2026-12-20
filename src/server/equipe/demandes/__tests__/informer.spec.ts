@@ -50,7 +50,7 @@ beforeEach(() => {
 });
 
 describe("informerCollaborateur [E4b]", () => {
-  it("#7 : porte téléphone, SIRET et coordonnées ; jobId déterministe ; transmiseAt posé", async () => {
+  it("#7 : nom de l'entreprise seul, aucune coordonnée ; jobId déterministe ; transmiseAt posé", async () => {
     const maintenant = new Date("2026-12-05T13:11:00Z");
     const r = await informerCollaborateur(demande(), donnees(), maintenant);
     expect(r).toEqual({ informe: true, motif: "avec_coordonnees" });
@@ -67,13 +67,26 @@ describe("informerCollaborateur [E4b]", () => {
       demandeId: "demande-1",
       rappelSouhaite: true,
       entreprise: "Martin SARL",
-      siret: "73282932000074",
-      contactNom: "Paul Martin",
-      contactEmail: "paul@example.invalid",
-      contactTelephone: "0600000000",
-      ville: "Lyon",
-      message: "Bonjour, un projet.",
     });
+    const charge = JSON.stringify(e.payload);
+    for (const interdit of [
+      "73282932000074",
+      "Paul Martin",
+      "paul@example.invalid",
+      "0600000000",
+      "Lyon",
+      "Bonjour, un projet.",
+    ])
+      expect(charge).not.toContain(interdit);
+    for (const cle of [
+      "siret",
+      "contactNom",
+      "contactEmail",
+      "contactTelephone",
+      "ville",
+      "message",
+    ])
+      expect(e.payload).not.toHaveProperty(cle);
     expect(e.payload.recueLe).toBe("5 décembre 2026 à 14 h 10");
     expect(e.payload.lienDeclaration).toBeUndefined();
     expect(e.payload.fenetreFin).toBeUndefined();
@@ -118,9 +131,9 @@ describe("informerCollaborateur [E4b]", () => {
     ]);
   });
 
-  it("le message est tronqué à 1 000 caractères", async () => {
+  it("le message du client ne part jamais dans la charge", async () => {
     await informerCollaborateur(demande(), donnees({ message: "a".repeat(1500) }));
-    expect(h.envoyer.mock.calls[0]![0].payload.message).toHaveLength(1000);
+    expect(h.envoyer.mock.calls[0]![0].payload).not.toHaveProperty("message");
   });
 
   it("jamais de coordonnées dans l'événement de journal", async () => {
