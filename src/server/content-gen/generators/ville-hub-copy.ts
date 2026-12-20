@@ -505,7 +505,7 @@ Tu es un journaliste éditorial de Les Échos / La Tribune qui écrit sur un cab
   - "Le bassin industriel de [Ville] regroupe Bouygues, Renault et Sanofi"
   - "Axion-IA intervient à [Ville] pour mettre l'IA au travail sur des cas d'usage réels"
   - "Pour démarrer, la Journée IA (${JETON_PRIX_JOURNEE_IA}) réunit l'équipe une journée dans l'entreprise" (jeton prix — JAMAIS de montant en chiffres)
-  - "Williams se déplace sur site dans les 5 jours ouvrés"
+  - "Axion-IA se déplace dans les locaux de l'entreprise à [Ville]"
 
 ❌ INTERDIT — adjectifs élogieux + marketing-speak (pénalité -10 par occurrence) :
   - JAMAIS : "transformation digitale efficace", "gain de compétitivité", "solutions sur mesure"
@@ -590,7 +590,7 @@ ${guideConvictionActif() ? sectionChiffresVerifies() : ""}
 - distancesFr : 15-30 mots OBLIGATOIRE, 1 phrase factuelle avec NOMS précis tirés du KB (gares, aéroports, métro).
 - topSectorsNaf : 4-6 secteurs en libellés COURTS (max 5 mots) issus du KB.topSectorsNaf simplifiés.
 - servicesContext : 4 sections (audit/interventions/implementation/unAUn) — 22-40 mots OBLIGATOIRE chacune. Forme recommandée : "[Verbe d'action] à ${ville.nameFr} [contexte précis avec ≥ 1 nom KB] — [bénéfice concret]." Bannir : "transformation digitale efficace", "gain de compétitivité", "développement personnalisé".
-- faqGeolocalisee : 4-6 Q/R B2B local pertinentes (délais, méthode, RGPD, formats ; jamais de tarif ni de montant lié au trajet)
+- faqGeolocalisee : 4-6 Q/R B2B local pertinentes (déroulement, méthode, RGPD, formats ; jamais de tarif ni de montant lié au trajet ; jamais de délai annoncé : ni intervention, ni remise du rapport, ni rappel)
   - Q : 12-22 mots, question concrète d'un prospect ${ville.nameFr}
   - A : 35-65 mots OBLIGATOIRE, FACTUELLE. Pour les tarifs : « ${FORMULE_SUR_DEVIS} » (seule la Journée IA peut être chiffrée, via le jeton ${JETON_PRIX_JOURNEE_IA}). JAMAIS de montant en chiffres, JAMAIS "contactez-nous pour devis".
 ## INTERDICTIONS DURES — pénalité -10 par occurrence
