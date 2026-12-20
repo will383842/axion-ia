@@ -44,8 +44,6 @@ export interface ResultatInformer {
   motif: Informe;
 }
 
-const MESSAGE_MAX = 1000;
-
 /** « 5 décembre 2026 à 14 h 10 », heure de Paris. */
 function recueLe(d: Date): string {
   const parties = new Intl.DateTimeFormat("fr-FR", {
@@ -176,11 +174,10 @@ export async function informerCollaborateur(
   // Il apprend seulement qu'une demande est arrivée : ni nom, ni e-mail, ni téléphone, ni message du client.
   // Verdict n° 2 (R1) : « non_ecrit » (écriture de l'offre en échec) alors que le régime s'applique échoue FERMÉ : aucune
   // coordonnée ne part, comme pour une prise en charge. Seul « hors_regime » (ou l'absence d'issue) garde l'ancien envoi.
-  const regimeApplique = garde !== undefined && garde.statut !== "hors_regime";
   const sansCoordonnees = garde?.statut === "prise_en_charge" || garde?.statut === "non_ecrit";
   const avecDonnees = avec && !sansCoordonnees;
   // Verdict G4 / avenant [X].18 (b) : sous le régime, AUCUNE coordonnée du client (nom, e-mail, téléphone, message
-  // libre) avant l'acceptation. L'e-mail d'offre ne porte que l'entreprise, la ville et l'indication de rappel ;
+  // libre) avant l'acceptation. L'e-mail ne porte que le nom de l'entreprise et l'indication de rappel ;
   // les coordonnées ne viennent qu'après l'acceptation, dans l'espace.
   const recueAt = donnees.recueAt;
   if (!demande.apporteurId) return echec(demande, "non_envoye_erreur", recueAt, fenetre);
@@ -218,22 +215,8 @@ export async function informerCollaborateur(
         : {}),
     };
     if (avecDonnees) {
-      // Régime garde : ni nom, ni e-mail, ni téléphone, ni message (il contient souvent des coordonnées).
-      Object.assign(payload, {
-        entreprise: donnees.entreprise ?? undefined,
-        ville: donnees.ville ?? undefined,
-      });
-      if (!regimeApplique) {
-        // Minimisation : le SIRET n'a de finalité qu'hors régime (aucune donnée sans finalité).
-        payload.siret = demande.siret ?? undefined;
-        // Constat 12 de l'audit : hors régime, l'e-mail transmet les coordonnées comme avant (parcours inchangé).
-        Object.assign(payload, {
-          contactNom: donnees.contact.nom,
-          contactEmail: donnees.contact.email,
-          contactTelephone: donnees.contact.telephone ?? undefined,
-          message: donnees.message.slice(0, MESSAGE_MAX),
-        });
-      }
+      // Le nom de l'entreprise seul : téléphone, e-mail, nom du contact, message, ville et SIRET restent dans l'espace.
+      payload.entreprise = donnees.entreprise ?? undefined;
     }
 
     const r = await envoyer({

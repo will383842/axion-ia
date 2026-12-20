@@ -36,8 +36,8 @@ export const ATHIS_MONS_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit sur place 4 h à Athis-Mons dès {{price:audit-flash|flat}} : cartographie des processus automatisables côté commerce, logistique Orly ou services, livré sous 5 jours ouvrés.",
-      en: "Audit sur place 4 h à Athis-Mons dès {{price:audit-flash|flat}} : cartographie des processus automatisables côté commerce, logistique Orly ou services, livré sous 5 jours ouvrés.",
+      fr: "Audit sur place 4 h à Athis-Mons dès {{price:audit-flash|flat}} : cartographie des processus automatisables côté commerce, logistique Orly ou services.",
+      en: "Audit sur place 4 h à Athis-Mons dès {{price:audit-flash|flat}} : cartographie des processus automatisables côté commerce, logistique Orly ou services.",
     },
     interventions: {
       fr: "Formation 4 h dès {{price:intervention-4h|flat}} à Athis-Mons pour automatiser devis, relances clients et suivi terrain — code custom, pas de no-code.",

@@ -58,7 +58,9 @@ function membre(category: string, sur: Partial<MembrePublic> = {}): MembrePublic
 function rendre(m: MembrePublic) {
   const { fiche, contenu } = ficheDepuisMembre(m);
   const publique = fichePublique(fiche)!;
-  const vue = renderSansStyle(<ProfilCollaborateur fiche={publique} contenu={contenu} />);
+  const vue = renderSansStyle(
+    <ProfilCollaborateur fiche={publique} contenu={contenu} contactPage />,
+  );
   const h2 = Array.from(vue.container.querySelectorAll("h2")).map((h) =>
     (h.textContent ?? "").replace(/\s+/g, " ").trim(),
   );
@@ -142,12 +144,10 @@ describe("sections propres — collaborateur", () => {
         "Comment rejoindre l'équipe d'Axion-IA.com ?",
       ]),
     );
-    expect(r.boutons.map((b) => b.texte)).toEqual(
-      expect.arrayContaining([
-        "Réserver un Diagnostic IA avec Axion-IA.com",
-        "Devenir collaborateur",
-      ]),
-    );
+    expect(r.boutons.map((b) => b.texte)).toEqual(expect.arrayContaining(["Écrire à Camille"]));
+    expect(
+      r.container.querySelector('a[href="/appel"], a[href^="/appel?"], a[href="/contact"]'),
+    ).toBeNull();
     expect(r.boutons.some((b) => /avec Camille/.test(b.texte))).toBe(false);
     expect(r.container.querySelector('a[href="/devenir-commercial-ia"]')).not.toBeNull();
     verifierPlan(r.container);

@@ -90,6 +90,28 @@ describe("accueil v2027 : valeurs interdites", () => {
     }
   });
 
+  it("le bloc Bras droit IA est haut dans la page (3e bande, avant la Journée IA), texte de la source unique", async () => {
+    const html = await rendu();
+    const hero = html.indexOf('aria-labelledby="hero-heading"');
+    const offre = html.indexOf('id="offre"');
+    const bloc = html.indexOf('id="bras-droit"');
+    const suivante = html.indexOf('id="journee"');
+    expect(hero).toBeGreaterThan(-1);
+    expect(bloc).toBeGreaterThan(offre);
+    expect(offre).toBeGreaterThan(hero);
+    expect(suivante).toBeGreaterThan(bloc);
+    expect(html.slice(hero, bloc).match(/<section/g)?.length).toBe(2);
+    expect(html.match(/id="bras-droit"/g)).toHaveLength(1);
+    const t = texteVisible(html.slice(bloc, suivante)).replace(/\s+/g, " ");
+    expect(t).toContain("Le Bras droit IA, votre assistant intelligent");
+    expect(t).toContain(
+      "Mis à votre disposition dès que vous êtes client, il vous fait gagner des heures chaque semaine",
+    );
+    expect(t).toContain("Plus de productivité, plus de rentabilité");
+    const { INTERDITS_BRAS_DROIT_IA } = await import("@/content/bras-droit-ia");
+    for (const re of INTERDITS_BRAS_DROIT_IA) expect(t, String(re)).not.toMatch(re);
+  });
+
   it("le Bras droit IA n'est ni dans l'ItemList des prestations ni décrit par des fonctions", async () => {
     const { PRESTATIONS } = await import("../contenu-2027");
     expect(JSON.stringify(PRESTATIONS)).not.toMatch(/bras droit/i);
@@ -104,9 +126,9 @@ describe("accueil v2027 : structure et SEO", () => {
     expect(texteVisible(h1[0]?.[0] ?? "")).toMatch(/l’IA\s+au travail/);
   });
 
-  it("neuf H2 dans le HTML initial (FICHE-SEO N9)", async () => {
+  it("dix H2 dans le HTML initial (FICHE-SEO N9 + le bloc Bras droit IA)", async () => {
     const html = await rendu();
-    expect((html.match(/<h2[\s>]/g) ?? []).length).toBe(9);
+    expect((html.match(/<h2[\s>]/g) ?? []).length).toBe(10);
   });
 
   it("title, description et nom de page : ceux de la FICHE-SEO v4, description ≤ 160", async () => {

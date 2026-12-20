@@ -96,11 +96,14 @@ describe.skipIf(!jetable)("réception appel_v4 sur Postgres réel", () => {
 
   async function interrupteur(actif: boolean) {
     const value = { actif, depuis: actif ? "2026-12-01T00:00:00.000Z" : null };
-    await prisma.siteSetting.upsert({
-      where: { key: CLE },
-      create: { key: CLE, value },
-      update: { value },
-    });
+    // La réception n'est en service que si les DEUX interrupteurs sont allumés (`reception-en-service.ts`).
+    for (const key of [CLE, "equipe.garde_demandes"]) {
+      await prisma.siteSetting.upsert({
+        where: { key },
+        create: { key, value },
+        update: { value },
+      });
+    }
     // Le cache de 30 s des interrupteurs ne doit jamais masquer un changement fait par le test.
     (await import("@/server/equipe/interrupteurs")).viderCacheInterrupteursEquipe();
   }
@@ -223,7 +226,7 @@ describe.skipIf(!jetable)("réception appel_v4 sur Postgres réel", () => {
     await prisma.priseEnChargeSociete.deleteMany({
       where: { siren: { in: tousSirens } },
     });
-    await prisma.siteSetting.deleteMany({ where: { key: CLE } });
+    await prisma.siteSetting.deleteMany({ where: { key: { in: [CLE, "equipe.garde_demandes"] } } });
     await prisma.$disconnect();
   });
 

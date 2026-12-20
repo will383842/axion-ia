@@ -96,6 +96,7 @@ const echue = (id: string, extra: Record<string, unknown> = {}) =>
 function correspond(row: Record<string, unknown>, where: Record<string, unknown>): boolean {
   return Object.entries(where).every(([k, cond]) => {
     if (k === "AND") return (cond as Record<string, unknown>[]).every((w) => correspond(row, w));
+    if (k === "OR") return (cond as Record<string, unknown>[]).some((w) => correspond(row, w));
     const v = row[k];
     if (cond instanceof Date) return v instanceof Date && v.getTime() === cond.getTime();
     if (cond === null || typeof cond !== "object") return v === cond;
@@ -106,6 +107,7 @@ function correspond(row: Record<string, unknown>, where: Record<string, unknown>
     }
     const t = (x: unknown) => (x instanceof Date ? x.getTime() : x);
     if ("in" in c && !(c.in as unknown[]).includes(v)) return false;
+    if ("notIn" in c && (c.notIn as unknown[]).includes(v)) return false;
     if ("not" in c && (c.not === null ? v === null || v === undefined : v === c.not)) return false;
     if ("gte" in c && !(v != null && (t(v) as number) >= (t(c.gte) as number))) return false;
     if ("lte" in c && !(v != null && (t(v) as number) <= (t(c.lte) as number))) return false;
@@ -274,6 +276,37 @@ describe("alertes internes du régime appel", () => {
       expect(envoyes).toHaveLength(1);
     },
   );
+
+  it2("entreprise réservée par un autre apporteur : aucune alerte u1, u2 ni u3", async () => {
+    // Clôturée par la déclaration d'un autre : la demande reste « en cours » avec une heure promise passée.
+    ligne("x1", {
+      promesseClientAt: min(30),
+      repriseMotif: "autre_declaration",
+      appelEtat: "close_autre",
+    });
+    // Même motif sans l'état, et même état sans le motif : l'un ou l'autre suffit à l'écarter.
+    ligne("x2", { promesseClientAt: min(30), repriseMotif: "autre_declaration" });
+    ligne("x3", { promesseClientAt: min(30), appelEtat: "close_autre" });
+    await passerAlertesAppel(min(180), db(), dep());
+    expect(envoyes).toHaveLength(0);
+  });
+
+  it2(
+    "demande attribuée par la console : aucune alerte invitant à rappeler le client",
+    async () => {
+      ligne("y1", { promesseClientAt: min(30), repriseMotif: "will", appelEtat: "attribuee" });
+      ligne("y2", { promesseClientAt: min(30), repriseMotif: "will", appelEtat: "forcee" });
+      await passerAlertesAppel(min(180), db(), dep());
+      expect(envoyes).toHaveLength(0);
+    },
+  );
+
+  it2("témoin : une demande échue ordinaire reçoit toujours ses alertes", async () => {
+    ligne("z1", { promesseClientAt: min(30) });
+    ligne("x1", { promesseClientAt: min(30), repriseMotif: "autre_declaration" });
+    await passerAlertesAppel(min(180), db(), dep());
+    expect(envoyes).toHaveLength(3);
+  });
 
   it2("Redis coupé 30 minutes = une seule U1", async () => {
     ligne("d1");

@@ -3,6 +3,7 @@
  * (PLAN gabarits-articles §3). Fonctions pures, sans accès base.
  */
 import type { ContentType } from "../../../../prisma/generated/client";
+import { GABARIT_PAR_MODELE, modeleDuPayload } from "../plan-365/type-du-titre";
 
 export const GABARITS_ARTICLE = [
   "analyse",
@@ -90,4 +91,18 @@ export function gabaritPourType(
   const gabarit =
     type && Object.hasOwn(GABARIT_PAR_TYPE, type) ? GABARIT_PAR_TYPE[type] : undefined;
   return gabarit ?? gabaritDeRepli(html);
+}
+
+/**
+ * Gabarit d'un article généré : le modèle du titre (Plan 365, repère `typeDuTitre`)
+ * d'abord, sinon le type de contenu (`gabaritPourType`). Un job sans repère garde
+ * exactement le gabarit d'avant.
+ */
+export function gabaritPourJob(
+  job: { contentType?: ContentType | null; inputPayload?: unknown } | null | undefined,
+  html: string | null | undefined,
+): GabaritArticle {
+  const modele = modeleDuPayload(job?.inputPayload);
+  if (modele) return GABARIT_PAR_MODELE[modele];
+  return gabaritPourType(job?.contentType, html);
 }

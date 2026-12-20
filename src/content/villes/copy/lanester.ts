@@ -236,7 +236,7 @@ export const LANESTER_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour démarrer une mission à Lanester ?",
-      a: "Williams intervient à Lanester sous 5 jours ouvrés après confirmation. Audit sur place restitué sous 7 jours. Nous intervenons partout en France, dans vos locaux.",
+      a: "Williams intervient à Lanester sous 5 jours ouvrés après confirmation. Audit sur place restitué par écrit. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Comment garantissez-vous la conformité RGPD à Lanester ?",

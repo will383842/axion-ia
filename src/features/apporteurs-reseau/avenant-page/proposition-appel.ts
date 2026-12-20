@@ -137,6 +137,8 @@ export async function avenantAppelActif(): Promise<boolean> {
 }
 
 export interface AvenantAppelConsoleVue {
+  /** `equipe.avenant_appel` allumé. Éteint, seuls la fin demandée et le renvoi de l'exemplaire restent offerts. */
+  actif: boolean;
   eligible: boolean;
   motifNonEligible: string | null;
   /** La ligne `option-appel-v1` la plus récente (tout statut), ou `null`. */
@@ -147,14 +149,22 @@ export interface AvenantAppelConsoleVue {
   notification: EtatNotificationAppel | null;
 }
 
-/** La vue de la fiche ; `null` si l'interrupteur est éteint (la fiche ne montre alors rien de neuf). */
+/**
+ * La vue de la fiche. Interrupteur éteint : `null` (la fiche ne montre rien de neuf), SAUF pour qui a un avenant
+ * accepté : la vue est rendue avec `actif: false`, pour que la fin demandée et le renvoi de l'exemplaire restent
+ * possibles. L'interrupteur ne garde que « proposer » et « accepter ».
+ */
 export async function lireAvenantAppelConsole(
   apporteurId: string,
   maintenant: Date = new Date(),
 ): Promise<AvenantAppelConsoleVue | null> {
-  if (!(await avenantAppelActif())) return null;
+  const actif = await avenantAppelActif();
   const a = await lireApporteur(apporteurId);
   if (!a) return null;
+  if (!actif) {
+    const acceptee = await lireAvenantPage(apporteurId, VERSION_AVENANT_APPEL);
+    if (!acceptee || acceptee.statut !== "accepte") return null;
+  }
   const [raison, ligne, active] = await Promise.all([
     nonEligibiliteAvenantAppel(a, maintenant),
     lireAvenantPage(apporteurId, VERSION_AVENANT_APPEL),
@@ -173,6 +183,7 @@ export async function lireAvenantAppelConsole(
       ? (active.statut as "propose" | "accepte")
       : null;
   return {
+    actif,
     eligible: raison === null,
     motifNonEligible: raison ? LIBELLE_NON_ELIGIBLE[raison] : null,
     ligne,
@@ -314,8 +325,10 @@ export async function contratEnVigueurPourAppel(
   a: Pick<ApporteurLu, "id" | "signatureApporteur">,
   contratSigneSha256: string | null,
   maintenant: Date,
+  /** Client de la transaction quand la lecture en fait partie (l'acceptation la relit sous verrou). */
+  db?: Pick<typeof prisma, "apporteurAvenant">,
 ): Promise<{ version: string; sha256: string } | null> {
-  const avenants = await lireAvenantEnregistre(a.id);
+  const avenants = await lireAvenantEnregistre(a.id, db);
   const version = versionContratPourAvenantAppel(a.signatureApporteur, avenants, maintenant);
   if (!version) return null;
   const sha256 = empreinteDuContrat(version, a.signatureApporteur, avenants, contratSigneSha256);
@@ -423,7 +436,7 @@ export async function renvoyerConfirmationAvenantAppel(
   apporteurId: string,
   maintenant: Date = new Date(),
 ): Promise<RetourAvenantAppel> {
-  if (!(await avenantAppelActif())) return { ok: false, message: MESSAGES_AVENANT_APPEL.eteint };
+  // Pas de garde d'interrupteur : le renvoi de l'exemplaire reste possible pour qui a un avenant accepté.
   const ligne = await lireAvenantPage(apporteurId, VERSION_AVENANT_APPEL);
   if (!ligne || ligne.statut !== "accepte") {
     return { ok: false, message: MESSAGES_AVENANT_APPEL.rienARenvoyer };
@@ -458,7 +471,7 @@ export async function enregistrerFinAvenantAppel(
   e: { initiative: unknown; motif: unknown },
   maintenant: Date = new Date(),
 ): Promise<RetourAvenantAppel & { initiative?: InitiativeFin }> {
-  if (!(await avenantAppelActif())) return { ok: false, message: MESSAGES_AVENANT_APPEL.eteint };
+  // Pas de garde d'interrupteur : la fin demandée par l'apporteur reste possible pour qui a un avenant accepté.
   if (e.initiative !== "apporteur") {
     return { ok: false, message: MESSAGES_AVENANT_APPEL.initiative };
   }
