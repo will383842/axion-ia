@@ -348,7 +348,7 @@ export async function ecrireInterrupteurEquipe(
 }
 
 /**
- * Dépendance annoncée par l'écran et la commande des interrupteurs : la réception « appel » n'est en service que si
+ * Dépendance annoncée par la commande des interrupteurs (et par le libellé de `equipe.appel_reception` à l'écran) : la réception « appel » n'est en service que si
  * `equipe.garde_demandes` ET `equipe.appel_reception` sont allumés (`reception-en-service.ts`).
  */
 export const PHRASE_DEPENDANCE_RECEPTION_APPEL =

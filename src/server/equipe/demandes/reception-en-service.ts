@@ -3,7 +3,7 @@
 // annoncent). Une seule fonction, lue au même endroit par la naissance d'une offre (`garde.ts`) et par le contrôle
 // au départ des e-mails (`relecture-au-depart.ts`) : jamais d'offre posée dont l'apporteur ne serait pas averti.
 //
-// Une offre DÉJÀ POSÉE garde ses e-mails si l'un des deux interrupteurs est éteint ensuite : `offreDejaPosee`.
+// Une offre DÉJÀ POSÉE garde TOUS ses e-mails si l'un des deux interrupteurs est éteint ensuite : `emissionAppelPermise`.
 // Module sans `server-only` ni `next/*` : lu par l'app et par le worker.
 
 import { prisma } from "@/lib/prisma";
@@ -39,11 +39,41 @@ export async function receptionAppelEnService(
   return lire(CLES_EQUIPE.appelReception);
 }
 
-/** Une offre est déjà posée sur la demande : ses e-mails ne dépendent plus des interrupteurs. */
+/**
+ * Une offre est RÉELLEMENT posée sur la demande : l'état d'appel ou la garde est écrit. Une demande seulement reprise
+ * (`repriseAt`) sans offre, par exemple parce que la réception était hors service à la pose, n'en est pas une.
+ */
 export function offreDejaPosee(d: {
   appelEtat: string | null;
   gardeJusquAt: Date | null;
-  repriseAt: Date | null;
+  repriseAt?: Date | null;
 }): boolean {
-  return d.appelEtat !== null || d.gardeJusquAt !== null || d.repriseAt !== null;
+  return d.appelEtat !== null || d.gardeJusquAt !== null;
+}
+
+type DbDemande = DbReglage & {
+  teamMemberDemande: {
+    findUnique: (args: {
+      where: { id: string };
+      select: { appelEtat: true; gardeJusquAt: true };
+    }) => Promise<{ appelEtat: string | null; gardeJusquAt: Date | null } | null>;
+  };
+};
+
+/**
+ * LA règle des e-mails d'appel : la réception est en service (`receptionAppelEnService`) OU une offre est réellement
+ * posée sur la demande. Une offre déjà posée garde donc tous ses e-mails (gestes, attribution, rattrapage) même si un
+ * interrupteur est éteint ensuite ; aucune NOUVELLE offre n'est posée réception éteinte. Lève si la base est muette.
+ */
+export async function emissionAppelPermise(
+  db: DbDemande,
+  demandeId: string,
+  lire?: LireInterrupteur,
+): Promise<boolean> {
+  if (await receptionAppelEnService(db, lire)) return true;
+  const d = await db.teamMemberDemande.findUnique({
+    where: { id: demandeId },
+    select: { appelEtat: true, gardeJusquAt: true },
+  });
+  return d !== null && offreDejaPosee(d);
 }

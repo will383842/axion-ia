@@ -233,7 +233,7 @@ export async function deciderAvenantAppel(e: {
   };
   // Le contrôle de la version et de l'empreinte du contrat est RELU dans la transaction d'écriture : verrou de la
   // ligne en première requête, lectures avec `tx`, heure prise dans la fonction relancée. Un avenant de contrat
-  // enregistré entre le contrôle ci-dessus et l'écriture est donc vu (Serializable), et rien n'est écrit.
+  // validé avant le verrou est donc vu (rien n'est écrit) ; validé après, l'acceptation le précède (Serializable) et le résultat reste cohérent.
   const contratChange = Symbol("contrat-change");
   try {
     await avecRelanceSerialisation(() =>

@@ -19,10 +19,14 @@
 2. `equipe.garde_demandes` : les e-mails de la réception partent.
 3. `equipe.appel_reception` : les offres naissent. La réception n'est « en service » que si les deux
    interrupteurs `equipe.garde_demandes` et `equipe.appel_reception` sont allumés ; sans le premier, aucune offre ne
-   naît. Une offre déjà posée garde ses e-mails si l'un des deux est éteint ensuite.
+   naît. Une offre déjà posée garde TOUS ses e-mails (gestes, attribution, rattrapage) si l'un des deux est éteint
+   ensuite : une seule règle, « réception en service OU offre réellement posée ». Aucune nouvelle offre n'est posée
+   réception éteinte (la demande est alors reprise « sans offre »). Tout éteint depuis toujours : rien ne part.
 4. `equipe.console_appels` : l'écran « À appeler maintenant », l'examen et la note d'appel.
 
-Pour éteindre, l'ordre inverse. Éteint, un interrupteur ne retire rien de ce qui est déjà posé.
+Pour éteindre, l'ordre inverse. Éteint, un interrupteur ne retire rien de ce qui est déjà posé. Avenant : interrupteur
+éteint, la fin demandée et le renvoi de l'exemplaire restent possibles pour qui a un avenant accepté (le renvoi peut
+faire prendre effet un avenant accepté mais pas encore notifié) ; c'est voulu.
 
 ## Règle : pas de retour arrière
 

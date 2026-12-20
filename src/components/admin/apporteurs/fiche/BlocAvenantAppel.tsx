@@ -1,5 +1,5 @@
-// Fiche apporteur : le bloc « Avenant — option d'appel » (`option-appel-v1`). Composant SERVEUR, formulaires
-// HTML sans JavaScript. Rendu si `equipe.avenant_appel` est allumé ; éteint, la vue est `null` (la fiche reste comme avant)
+// Fiche apporteur : le bloc « Avenant — option d'appel » (`option-appel-v1`). Composant SERVEUR ; les formulaires
+// passent par une fonction client (`FormulaireGesteAppel`) et ne s'envoient qu'une fois la page hydratée. Rendu si `equipe.avenant_appel` est allumé ; éteint, la vue est `null` (la fiche reste comme avant)
 // sauf pour qui a un avenant accepté : fin demandée et renvoi de l'exemplaire restent possibles. Les règles sont refaites côté serveur ; ce bloc dit l'état et ce qui bloque.
 //
 // · Proposer : apporteur éligible, aucune ligne active (un « Demandes reçues par votre page » en attente doit

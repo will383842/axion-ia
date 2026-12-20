@@ -584,13 +584,16 @@ async function poserAppel(
       const siren = row.siren;
 
       let aLEquipe = false;
+      let motifReprise = MOTIF_OCCUPEE_A_LA_RECEPTION;
       try {
         // Relu SANS cache, dans la transaction : un interrupteur éteint est vu tout de suite (le cache dure 30 s).
         aLEquipe = !(await receptionAppelEnService(t as never));
       } catch {
         aLEquipe = true;
       }
-      let motifReprise = MOTIF_OCCUPEE_A_LA_RECEPTION;
+      // Réception hors service (ou illisible) à la pose : aucune entreprise n'est suivie, donc « sans offre », jamais
+      // « entreprise déjà suivie ».
+      if (aLEquipe) motifReprise = MOTIF_APPEL_SANS_OFFRE;
       let sirenApporteur: string | null | undefined;
       let registreInconnu = false;
       if (!aLEquipe) {
