@@ -3,7 +3,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { resoudre, actif } = vi.hoisted(() => ({ resoudre: vi.fn(), actif: vi.fn() }));
 vi.mock("@/lib/equipe/collaborateurs", () => ({ resoudreFicheEquipe: resoudre }));
-vi.mock("@/server/equipe/interrupteurs", () => ({ interrupteurEquipeActif: actif }));
+vi.mock("@/server/equipe/interrupteurs", () => ({
+  CLES_EQUIPE: { logoPhoto: "equipe.logo_photo" },
+  interrupteurEquipeActif: actif,
+}));
 vi.mock("@/features/unified-contact/actions-equipe", () => ({
   submitContactEquipeAction: vi.fn(),
 }));
