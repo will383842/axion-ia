@@ -60,6 +60,7 @@ export type CleBarre = "cadre" | "demo" | "atelier" | "controle";
 export interface FicheDonnees {
   slug: string;
   nom: string;
+  nomLong: string;
   axe: string | null;
   categorie: "generale" | "metier" | "secteur" | "seminaire";
   h1: { avant: string; accent?: string };
@@ -67,6 +68,7 @@ export interface FicheDonnees {
   metaTitre: string;
   metaDescription: string;
   enBref: string;
+  appui: string | null;
   pastilles: readonly [string, string, string];
   avantApres: { avant: string; apres: string } | null;
   situations: ReadonlyArray<{ titre: string; detail: string }>;
@@ -194,7 +196,7 @@ export function preparerFiche(slug: string): FicheDonnees | null {
   const voisins = FORMATIONS_V2.filter(
     (x) => x.id !== f.id && !x.seminaire && x.categorie === f.categorie,
   )
-    .slice(0, 3)
+    .slice(0, f.categorie === "metier" || f.categorie === "secteur" ? 12 : 3)
     .map((x) => ({
       nom: METIERS[x.slugFr]?.nom ?? SECTEURS[x.slugFr]?.nom ?? nomPublic(x),
       href: `/formations/${x.slugFr}`,
@@ -206,6 +208,7 @@ export function preparerFiche(slug: string): FicheDonnees | null {
   return {
     slug: f.slugFr,
     nom: nomCourt,
+    nomLong: nomPublic(f),
     axe: f.axeLabelFr ?? null,
     categorie,
     h1,
@@ -213,25 +216,28 @@ export function preparerFiche(slug: string): FicheDonnees | null {
     metaTitre,
     metaDescription: sur.metaDescription ?? sansDuree(f.metaDescriptionFr),
     enBref,
+    appui: sur.appui ?? null,
     pastilles: sur.pastilles ?? ["Sur site ou à distance", effectifPlage, "Sur devis"],
     avantApres,
-    situations: (f.casUsageFr ?? [])
-      .map((c) => titreSituation(c.texteFr))
-      .filter((x): x is { titre: string; detail: string } => x !== null),
+    situations:
+      sur.situations ??
+      (f.casUsageFr ?? [])
+        .map((c) => titreSituation(c.texteFr))
+        .filter((x): x is { titre: string; detail: string } => x !== null),
     modules: f.programme.map((s, i) => ({
       n: i + 1,
-      titre: titreModule(s.titreFr) || `Module ${i + 1}`,
+      titre: sur.modules?.[i] ?? (titreModule(s.titreFr) || `Module ${i + 1}`),
     })),
     barre: barreDe(f),
     publicVise: epurer(f.publicViseFr),
     objectifs: f.objectifsFr.filter(phraseOk),
-    benefice: epurer(f.beneficeDirigeantFr),
+    benefice: sur.benefice ?? epurer(f.beneficeDirigeantFr),
     pratique: {
       format:
         sur.format ??
         `Sur site, partout en France, ou à distance. De ${EFFECTIF_MIN} à ${EFFECTIF_MAX} stagiaires par session.`,
-      materiel: epurer(getFormationMateriel(f)),
-      evaluation: epurer(getFormationEvaluation(f)),
+      materiel: sur.materiel ?? epurer(getFormationMateriel(f)),
+      evaluation: sur.evaluation ?? epurer(getFormationEvaluation(f)),
     },
     faq: sur.faq ?? faqDe(f),
     voisines: voisins,

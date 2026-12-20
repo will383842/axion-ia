@@ -55,8 +55,8 @@ describe("hub /fr/formations v2027", () => {
 
   it("un seul H1, marqueur de bascule, feuille de la famille", () => {
     expect(html.match(/<h1/g)).toHaveLength(1);
-    expect(html).toContain("Formation IA en entreprise : des équipes plus <em");
-    expect(html).toContain("productives</em>.</h1>");
+    expect(html).toContain('Formation IA en entreprise : des équipes plus <span class="soul"><em');
+    expect(html).toMatch(/productives<\/em><svg[^>]*>.*<\/svg><\/span>\.<\/h1>/);
     expect(html).toContain('data-refonte="2027"');
     expect(html).toContain("/refonte/pages/formations.css");
   });
@@ -233,16 +233,17 @@ describe("sources de la famille", () => {
     const selecteurs = [...css.matchAll(/(?:^|})\s*([^{}@][^{}]*)\{/g)].map((m) => m[1] ?? "");
     for (const s of selecteurs.flatMap((x) => x.split(","))) {
       const sel = s.trim();
-      if (!sel || sel.startsWith("@") || /^(?:from|to|\d+%)$/.test(sel)) continue;
+      if (!sel || sel.startsWith("@") || sel.startsWith("(") || /^(?:from|to|\d+%)$/.test(sel))
+        continue;
       expect(sel.startsWith(".p27"), sel).toBe(true);
     }
   });
 
-  it("texte ≥ 16 px : aucune taille de police sous 1rem dans la feuille", () => {
+  it("texte ≥ 14 px : aucune taille de police sous 0,875 rem dans la feuille (la maquette en a, le téléphone passe à 16 px)", () => {
     const css = readFileSync(resolve(RACINE, "public/refonte/pages/formations.css"), "utf8");
     for (const m of css.matchAll(/font-size:\s*([\d.]+)(rem|px)/g)) {
       const v = Number(m[1]);
-      expect(m[2] === "rem" ? v : v / 16, m[0]).toBeGreaterThanOrEqual(1);
+      expect(m[2] === "rem" ? v : v / 16, m[0]).toBeGreaterThanOrEqual(0.875);
     }
   });
 });

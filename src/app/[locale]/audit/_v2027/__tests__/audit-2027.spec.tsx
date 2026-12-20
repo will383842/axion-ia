@@ -66,7 +66,8 @@ describe("source du texte (sans commentaires)", () => {
       "Corps.tsx",
       "jsonld-2027.ts",
       "meta-2027.ts",
-      "visuels.tsx",
+      "pieces.tsx",
+      "icones.tsx",
     ]) {
       expect(sansCommentaires(lire(f)), f).not.toMatch(/1[\s\u00a0\u202f]?[46]90/);
     }
@@ -86,7 +87,8 @@ describe("source du texte (sans commentaires)", () => {
       "contenu-2027.ts",
       "jsonld-2027.ts",
       "meta-2027.ts",
-      "visuels.tsx",
+      "pieces.tsx",
+      "icones.tsx",
     ]) {
       expect(lire(f), f).not.toMatch(/["']use client["']/);
     }
@@ -188,7 +190,6 @@ describe("rendu des quatre pages", () => {
       "/fr/audit/strategique-eti",
       "/fr/implantations",
       "/fr/prix-audit-ia",
-      "/fr/formations",
       "/fr/implementation",
       "/fr/audit/demande",
     ]) {

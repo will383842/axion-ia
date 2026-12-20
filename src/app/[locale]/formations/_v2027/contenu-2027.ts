@@ -89,7 +89,7 @@ export const SECTEURS: Readonly<Record<string, { nom: string; icone: string }>> 
 export const SEMINAIRE_SLUG = "seminaire-ia-toute-l-entreprise-1j";
 
 export const HUB_SECTIONS = {
-  commencer: { avant: "Par où ", accent: "commencer", apres: " ?" },
+  commencer: { avant: "Par où ", accent: "commencer", apres: "\u202f?" },
   generales: { avant: "Quatre formations pour ", accent: "tous" },
   metiers: { avant: "Une formation IA par ", accent: "métier" },
   secteurs: { avant: "Une formation IA par ", accent: "secteur" },
@@ -145,7 +145,7 @@ export const FICHE = {
   pastilles: (effectif: string) => ["Sur site ou à distance", effectif, "Sur devis"] as const,
   avantApres: { avant: "Avant", apres: "Après" },
   renvoi: {
-    titre: { avant: "Pas encore ", accent: "commencé", apres: " ?" },
+    titre: { avant: "Pas encore ", accent: "commencé", apres: "\u202f?" },
     cle: "Le bon point de départ",
     carte: "La Journée IA",
     appui: "Audit le matin, formation l’après-midi.",
@@ -175,7 +175,14 @@ export const SURCOUCHE_FICHES: Readonly<
       titreSituations?: { avant: string; accent: string };
       titreAvantApres?: { avant: string; accent: string };
       titreFaq?: { avant: string; accent: string };
-      titreFin?: { avant: string; accent: string };
+      titreFin?: { avant: string; accent: string; apres?: string };
+      appui?: string;
+      materiel?: string;
+      benefice?: string;
+      evaluation?: string;
+      situations?: ReadonlyArray<{ titre: string; detail: string }>;
+      modules?: ReadonlyArray<string>;
+      titreModules?: { avant: string; accent: string };
     }
   >
 > = {
@@ -221,6 +228,52 @@ export const SURCOUCHE_FICHES: Readonly<
     titreAvantApres: { avant: "Des RH ", accent: "allégées" },
     titreSituations: { avant: "Six situations du quotidien ", accent: "RH" },
     titreFaq: { avant: "Questions sur la formation IA ", accent: "RH" },
-    titreFin: { avant: "Formez vos RH, ", accent: "sur leurs dossiers" },
+    titreFin: { avant: "Des RH qui gagnent du ", accent: "temps", apres: "\u202f?" },
+    appui: "Offres, candidatures, réponses : plus vite, sur vos vrais dossiers.",
+    metaDescription:
+      "Formation IA RH : offres d’emploi, réponses aux candidats préparées (le tri reste humain), communication interne. Usages concrets pour vos équipes. Sur devis.",
+    benefice:
+      "Un temps RH redirigé vers les entretiens et l’échange avec les équipes : les tâches répétitives sont largement allégées, la fonction se recentre sur l’humain.",
+    materiel:
+      "Un smartphone ou un ordinateur, et l’accès aux outils d’IA (comptes préparés en amont avec vous si besoin).",
+    evaluation: "Grille d’évaluation individuelle, renseignée et commentée en salle.",
+    pastilles: [
+      "Sur site ou à distance",
+      `${EFFECTIF_MIN} à ${EFFECTIF_MAX} personnes`,
+      "Sur devis",
+    ],
+    titreModules: { avant: "Quatre modules pour ", accent: "gagner du temps" },
+    modules: [
+      "Le cadre avant les CV",
+      "Les écrits RH sans donnée personnelle : offres, fiches de poste, communication interne",
+      "Candidatures et entretiens",
+      "Droit social, fiabilité, ancrage",
+    ],
+    situations: [
+      {
+        titre: "L’offre d’emploi qu’on repousse",
+        detail: "De la fiche de poste à l’annonce publiable.",
+      },
+      {
+        titre: "La pile de candidatures",
+        detail: "Une synthèse par dossier, sans classement ni score.",
+      },
+      {
+        titre: "Les candidats jamais recontactés",
+        detail: "Une réponse relue plutôt qu’un silence.",
+      },
+      {
+        titre: "La question de droit social",
+        detail: "On cite la source ouverte, jamais l’outil.",
+      },
+      {
+        titre: "L’entretien, l’arrivée d’un collaborateur",
+        detail: "Trame et support d’accueil, relus à la grille.",
+      },
+      {
+        titre: "Le dossier à pouvoir montrer",
+        detail: "Le dossier de poste et son journal de relecture.",
+      },
+    ],
   },
 };

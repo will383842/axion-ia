@@ -1,136 +1,22 @@
 /**
- * Le Coaching IA, corps v2027 : composant SERVEUR, aucun JavaScript client (aucun « use client » ici ni en dessous).
- * Rendu seulement si `pageNouvelle("coaching", locale)` (aperçu admin, ou clé à « nouvelle »).
- *
- * La carte de France est la carte partagée `CarteFranceUnique`, alimenté par la source unique
- * `lireCarteCollaborateurs()` : membres publiés seulement, jamais un prénom ni une ville écrits ici.
- * CSS : `public/refonte/pages/coaching.css` (fichier statique, sous `.p27`), lié par `FeuillePage2027`.
- * Au téléphone : cartes qui défilent (scroll-snap, CSS seul). FAQ : les huit questions dans le HTML, trois visibles puis « Plus de questions » au téléphone (maquette du 19/12).
+ * Coaching IA v2027 (/fr/un-a-un) : composant SERVEUR, aucun JavaScript client. Balisage et feuille de la MAQUETTE
+ * (`21-coaching/maquette-coaching.html`, décision de Will du 19/12/2026), feuille `coaching.css` sous `.p27`.
+ * La carte de France est la carte partagée `CarteFranceUnique` (membres publiés seulement) ; sans fiche publiée,
+ * l'image de la maquette tient sa place.
  */
-import Image from "next/image";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { CSSProperties } from "react";
 
 import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
-import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
-import { PliTel, QUESTIONS_VISIBLES_TEL } from "@/components/pages-2027/offres/PliTel";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
-import { Section } from "@/components/pages-2027/socle/Section";
-import { Titre } from "@/components/pages-2027/socle/Titre";
-import { getIndexableRegions } from "@/content/regions";
 import { lireCarteCollaborateurs } from "@/lib/equipe/carte-source";
 
-import {
-  APPEL_FINAL,
-  CHOIX,
-  CLE_PAGE,
-  DATE_MAJ_ISO,
-  DATE_MAJ_LISIBLE,
-  DEROULE,
-  EN_BREF,
-  FAQ_TITRE,
-  FAQ_VISIBLES,
-  FIL,
-  H1,
-  LIVRABLES,
-  PARTOUT,
-  PROFILS,
-  REGULIER,
-  type QuestionCoaching,
-} from "./contenu-2027";
+import { ECHANGE_GRATUIT, FaqMq } from "../../audit/_v2027/pieces";
+import { CLE_PAGE, FAQ_VISIBLES, FIL, PRIX_JOURNEE_HT } from "./contenu-2027";
 import { jsonLdCoaching2027 } from "./jsonld-2027";
-
-const BASE = "/refonte/pages/coaching";
-
-function Fleche() {
-  return (
-    <svg className="cch-fl" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path
-        d="M5 12h13m-5-6 6 6-6 6"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function Coche() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path
-        d="M5 12.5l4.5 4.5L19 7"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="3.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-/** Silhouette d'une personne (décor : le nombre est dit en texte à côté). */
-function Personnes({ n, classe }: { n: number; classe: string }) {
-  return (
-    <span className={`cch-pts ${classe}`} aria-hidden="true">
-      {Array.from({ length: n }, (_, i) => (
-        <svg key={i} viewBox="0 0 20 28" focusable="false">
-          <circle cx="10" cy="7" r="6" />
-          <path d="M1 28c0-9 4-13 9-13s9 4 9 13z" />
-        </svg>
-      ))}
-    </span>
-  );
-}
-
-function Agenda({ cases }: { cases: ReadonlyArray<string> }) {
-  return (
-    <div className="cch-ag" aria-hidden="true">
-      {PROFILS.jours.map((j, i) => (
-        <span key={i}>{j}</span>
-      ))}
-      {cases.map((c, i) => (
-        <i key={i} className={`cch-a cch-a-${c}`} />
-      ))}
-    </div>
-  );
-}
-
-/** Réponse de FAQ : le texte brut (JSON-LD) dont les fragments `liens` deviennent des liens. */
-function Reponse({ q }: { q: QuestionCoaching }) {
-  let morceaux: ReactNode[] = [q.r];
-  for (const l of q.liens ?? []) {
-    morceaux = morceaux.flatMap((m, i): ReactNode[] => {
-      if (typeof m !== "string" || !m.includes(l.texte)) return [m];
-      const [avant, ...reste] = m.split(l.texte);
-      return [
-        avant,
-        <Link key={`${l.texte}-${i}`} href={l.href} prefetch={false}>
-          {l.texte}
-        </Link>,
-        reste.join(l.texte),
-      ];
-    });
-  }
-  return <p>{morceaux}</p>;
-}
-
-function QuestionFaq({ q }: { q: QuestionCoaching }) {
-  return (
-    <details name="faq-coaching">
-      <summary data-faq-q>{q.q}</summary>
-      <div className="cch-rep" data-faq-a>
-        <Reponse q={q} />
-      </div>
-    </details>
-  );
-}
 
 export async function CorpsCoaching2027() {
   const { fiches } = await lireCarteCollaborateurs();
@@ -138,257 +24,579 @@ export async function CorpsCoaching2027() {
   return (
     <CadrePage2027 cle={CLE_PAGE}>
       <FeuillePage2027 cle={CLE_PAGE} />
-      <JsonLd graphe={jsonLdCoaching2027()} />
-
-      {/* 1. Premier écran */}
-      <section className="cch-hero" id="coaching-ia" aria-labelledby="hero-heading">
-        <div className="p27-in cch-hero-in">
-          <div className="cch-hero-t">
-            <div className="cch-fil">
-              <FilAriane items={FIL} />
+      <section className="hero c-hero" aria-labelledby="hero-heading">
+        <div className="in c-grid">
+          <div className="c-txt">
+            <FilAriane items={FIL} classe="fil" />
+            <h1 className="h1 c-h1" id="hero-heading">
+              {"Coaching IA\u00a0: en une journée, vos tâches"}{" "}
+              <span className="soul">
+                <em className="acc">allégées</em>
+                <svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true">
+                  <path
+                    d="M3 9C30 3 60 12 100 6S170 4 197 8"
+                    fill="none"
+                    stroke="var(--color-pep-braise)"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                </svg>
+              </span>
+              .
+            </h1>
+            <div className="hero-act">
+              <Link
+                href="/fr/appel?depuis=coaching-hero"
+                className="btn-p plausible-event-name=Appel+clic"
+                prefetch={false}
+              >
+                Réserver un appel{" "}
+                <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+                  <path
+                    d="M5 12h14M13 6l6 6-6 6"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </Link>
+              <p className="micro">{ECHANGE_GRATUIT}</p>
             </div>
-            <Titre niveau={1} id="hero-heading" texte={H1} />
-            <div className="cch-act">
-              <BoutonAppel depuis="coaching-heros" micro />
-            </div>
-            <details className="cch-bref">
-              <summary>En bref</summary>
-              <p data-en-bref>{EN_BREF}</p>
+            <details className="plie pl-bref">
+              <summary className="s-bt">En bref</summary>
+              <p className="bref reponse" data-en-bref="">
+                Le Coaching IA d’Axion-IA.com est une journée de travail en tête-à-tête avec un
+                expert, pour un dirigeant ou un collaborateur, sur ses vraies tâches, chez vous ou à
+                distance. Elle donne un livrable écrit à son nom. Sur devis.
+              </p>
             </details>
           </div>
-          <figure className="cch-vis" aria-hidden="true">
-            <Image
-              src={`${BASE}/carte-coaching-ia.svg`}
-              width={480}
-              height={320}
+          <figure className="c-vis h2l-vis" aria-hidden="true">
+            <img
+              src="/refonte/pages/coaching/carte-coaching-ia.svg"
               alt=""
-              unoptimized
-              priority
+              width="480"
+              height="320"
+              decoding="async"
+              fetchPriority="high"
             />
           </figure>
         </div>
       </section>
-
-      {/* 2. Deux profils */}
-      <Section fond="mocha" id="profils" etiquette="t-profils">
-        <Titre niveau={2} id="t-profils" texte={PROFILS.titre} />
-        <div className="cch-duo">
-          <article className="cch-pf cch-pf-d">
-            <h3>{PROFILS.dirigeant.titre}</h3>
-            <Agenda cases={PROFILS.agendaDirigeant} />
-            <p className="cch-pf-l">{PROFILS.dirigeant.phrase}</p>
-          </article>
-          <article className="cch-pf cch-pf-c">
-            <h3>{PROFILS.collaborateur.titre}</h3>
-            <Agenda cases={PROFILS.agendaCollaborateur} />
-            <p className="cch-pf-l">{PROFILS.collaborateur.phrase}</p>
-            <Link className="cch-lien" href={PROFILS.collaborateur.lien.href} prefetch={false}>
-              {PROFILS.collaborateur.lien.libelle} <Fleche />
-            </Link>
-          </article>
-        </div>
-        <p className="cch-legende" aria-hidden="true">
-          <i className="cch-a cch-a-ia" /> {PROFILS.legende}
-        </p>
-      </Section>
-
-      {/* 3. Quatre temps */}
-      <Section id="deroule" etiquette="t-deroule">
-        <Titre niveau={2} id="t-deroule" texte={DEROULE.titre} />
-        <ol className="cch-etapes" aria-label="Les quatre temps du Coaching IA" tabIndex={0}>
-          {DEROULE.etapes.map((e, i) => (
-            <li key={e.titre} className={i === 3 ? "cch-etape cch-dern" : "cch-etape"}>
-              <span className="cch-jal" aria-hidden="true">
-                {i === 3 ? <Coche /> : i + 1}
-              </span>
-              <h3>{e.titre}</h3>
-              <p>{e.texte}</p>
-            </li>
-          ))}
-        </ol>
-      </Section>
-
-      {/* 4. Ce que le coaching remet */}
-      <Section fond="peche" id="livrable" etiquette="t-livrable">
-        <Titre niveau={2} id="t-livrable" texte={LIVRABLES.titre} />
-        <div className="cch-docs">
-          <figure className="cch-doc cch-d1">
-            <figcaption>
-              <span className="cch-tag">{LIVRABLES.dirigeant.tag}</span>
-              <b>{LIVRABLES.dirigeant.titre}</b>
-            </figcaption>
-            <ul className="cch-bars" aria-label={LIVRABLES.dirigeant.alt}>
-              {LIVRABLES.dirigeant.leviers.map((l) => (
-                <li key={l.nom} style={{ width: `${l.largeur}%` }}>
-                  {l.nom}
-                </li>
-              ))}
-            </ul>
-            <p className="cch-lg">{LIVRABLES.dirigeant.legende}</p>
-          </figure>
-          <figure className="cch-doc cch-d2">
-            <figcaption>
-              <span className="cch-tag">{LIVRABLES.collaborateur.tag}</span>
-              <b>{LIVRABLES.collaborateur.titre}</b>
-            </figcaption>
-            <ul className="cch-coches">
-              {LIVRABLES.collaborateur.methodes.map((m) => (
-                <li key={m}>
-                  <span>{m}</span>
-                </li>
-              ))}
-            </ul>
-            <p className="cch-lg">{LIVRABLES.collaborateur.legende}</p>
-          </figure>
-        </div>
-      </Section>
-
-      {/* 5. Une personne, ou toute l'équipe ? */}
-      <Section fond="sable" id="choix" etiquette="t-choix">
-        <Titre niveau={2} id="t-choix" texte={CHOIX.titre} />
-        <div className="cch-cmp">
-          {CHOIX.cartes.map((c, i) => (
-            <article key={c.id} className={i === 0 ? "cch-cm cch-ici-c" : "cch-cm"}>
-              {i === 0 ? <span className="cch-ici">{CHOIX.ici}</span> : null}
-              <Personnes n={c.personnes} classe={`cch-${c.id}`} />
-              <h3>{c.titre}</h3>
-              <p className="cch-qui">{c.qui}</p>
-              <p className="cch-pr">{c.prix}</p>
-              {c.lien ? (
-                <Link className="cch-lien" href={c.lien.href} prefetch={false}>
-                  {c.lien.libelle} <Fleche />
-                </Link>
-              ) : null}
+      <section className="band mocha profils" id="profils" aria-labelledby="t-profils">
+        <div className="in">
+          <div className="tete">
+            <h2 className="h2" id="t-profils">
+              {"Dirigeant ou collaborateur\u00a0:"} <em className="acc">du temps rendu</em>
+            </h2>
+          </div>
+          <div className="duo-cartes">
+            <article className="pf pf-d" data-anime="">
+              <h3>Le dirigeant</h3>
+              <div className="ag" aria-hidden="true">
+                <span>L</span>
+                <span>M</span>
+                <span>M</span>
+                <span>J</span>
+                <span>V</span>
+                <i className="a m" />
+                <i className="a r" />
+                <i className="a m" />
+                <i className="a ia" />
+                <i className="a r" />
+                <i className="a r" />
+                <i className="a ia" />
+                <i className="a m" />
+                <i className="a m" />
+                <i className="a ia" />
+              </div>
+              <p className="pf-l">Il repart avec une note de cadrage.</p>
             </article>
-          ))}
+            <article className="pf pf-c" data-anime="">
+              <h3>Le collaborateur clé</h3>
+              <div className="ag" aria-hidden="true">
+                <span>L</span>
+                <span>M</span>
+                <span>M</span>
+                <span>J</span>
+                <span>V</span>
+                <i className="a t" />
+                <i className="a ia" />
+                <i className="a t" />
+                <i className="a ia" />
+                <i className="a t" />
+                <i className="a ia" />
+                <i className="a t" />
+                <i className="a ia" />
+                <i className="a ia" />
+                <i className="a t" />
+              </div>
+              <p className="pf-l">Il repart avec un cahier de consignes.</p>
+              <Link
+                href="/fr/interventions/coaching-decouverte"
+                className="lien-fl"
+                prefetch={false}
+              >
+                Le format collaborateur{" "}
+                <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+                  <path
+                    d="M5 12h14M13 6l6 6-6 6"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </Link>
+            </article>
+          </div>
+          <p className="legende-ag" aria-hidden="true">
+            <i className="a ia" /> tâche préparée par l’IA
+          </p>
         </div>
-      </Section>
-
-      {/* 6. Le coaching régulier */}
-      <Section fond="brique" id="regulier" etiquette="t-regulier">
-        <div className="cch-reg">
+      </section>
+      <section className="band deroule" id="deroule" aria-labelledby="t-deroule">
+        <div className="in">
+          <div className="tete">
+            <h2 className="h2" id="t-deroule">
+              Quatre temps pour <em className="acc">reprendre la main</em>
+            </h2>
+          </div>
+          <ol className="tel-c etapes" data-anime="" tabIndex={0}>
+            <li className="etape" style={{ "--k": "0" } as CSSProperties}>
+              <span className="jal" aria-hidden="true">
+                1
+              </span>
+              <h3>On prépare</h3>
+              <p>Votre poste, vos outils.</p>
+            </li>
+            <li className="etape" style={{ "--k": "1" } as CSSProperties}>
+              <span className="jal" aria-hidden="true">
+                2
+              </span>
+              <h3>On choisit</h3>
+              <p>Un échange, en visio ou par téléphone, pour choisir les dossiers.</p>
+            </li>
+            <li className="etape" style={{ "--k": "2" } as CSSProperties}>
+              <span className="jal" aria-hidden="true">
+                3
+              </span>
+              <h3>On travaille</h3>
+              <p>Une journée à deux, sur du réel.</p>
+            </li>
+            <li className="etape dern" style={{ "--k": "3" } as CSSProperties}>
+              <span className="jal" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path
+                    d="M5 12.5l4.5 4.5L19 7"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="3.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </span>
+              <h3>Vous recevez</h3>
+              <p>Un livrable écrit.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+      <section className="band peche recoit" id="livrable" aria-labelledby="t-livrable">
+        <div className="in">
+          <div className="tete">
+            <h2 className="h2" id="t-livrable">
+              Ce que le Coaching IA vous <em className="acc">remet</em>
+            </h2>
+          </div>
+          <div className="docs">
+            <figure className="doc d1" data-anime="">
+              <figcaption>
+                <span className="tag">Dirigeant</span>
+                <b>Note de cadrage</b>
+              </figcaption>
+              <div
+                className="bars"
+                role="img"
+                aria-label="Exemple : cinq leviers classés du plus fort au plus faible impact"
+              >
+                <i style={{ "--w": "96%" } as CSSProperties}>
+                  <span>Veille</span>
+                </i>
+                <i style={{ "--w": "78%" } as CSSProperties}>
+                  <span>Appels d’offres</span>
+                </i>
+                <i style={{ "--w": "61%" } as CSSProperties}>
+                  <span>Planning</span>
+                </i>
+                <i style={{ "--w": "46%" } as CSSProperties}>
+                  <span>Stocks</span>
+                </i>
+                <i style={{ "--w": "34%" } as CSSProperties}>
+                  <span>E-mails</span>
+                </i>
+              </div>
+              <p className="lg">Exemple de leviers, classés.</p>
+            </figure>
+            <figure className="doc d2" data-anime="">
+              <figcaption>
+                <span className="tag">Collaborateur</span>
+                <b>Cahier de consignes</b>
+              </figcaption>
+              <ul className="coches">
+                <li>
+                  <span>Trier les e-mails</span>
+                </li>
+                <li>
+                  <span>Préparer les réunions</span>
+                </li>
+                <li>
+                  <span>Suivre les commandes</span>
+                </li>
+              </ul>
+              <p className="lg">Exemple de méthodes, testées sur vos dossiers.</p>
+            </figure>
+          </div>
+        </div>
+      </section>
+      <section className="band sable choix" id="choix" aria-labelledby="t-choix">
+        <div className="in">
+          <div className="tete">
+            <h2 className="h2" id="t-choix">
+              Une personne, ou toute l’<em className="acc">équipe</em> ?
+            </h2>
+          </div>
+          <div className="tel-c cmp" tabIndex={0}>
+            <article className="cm cm-ici">
+              <span className="ici">Cette page</span>
+              <span className="pts un" aria-hidden="true">
+                <svg viewBox="0 0 20 28" aria-hidden="true" focusable="false">
+                  <circle cx="10" cy="7" r="6" />
+                  <path d="M1 28c0-9 4-13 9-13s9 4 9 13z" />
+                </svg>
+              </span>
+              <h3>Coaching IA</h3>
+              <p className="qui">1 personne</p>
+              <p className="pr">Sur devis</p>
+            </article>
+            <article className="cm">
+              <span className="ici vide">{"\u00a0"}</span>
+              <span className="pts quinze" aria-hidden="true">
+                <svg viewBox="0 0 20 28" aria-hidden="true" focusable="false">
+                  <circle cx="10" cy="7" r="6" />
+                  <path d="M1 28c0-9 4-13 9-13s9 4 9 13z" />
+                </svg>
+                <svg viewBox="0 0 20 28" aria-hidden="true" focusable="false">
+                  <circle cx="10" cy="7" r="6" />
+                  <path d="M1 28c0-9 4-13 9-13s9 4 9 13z" />
+                </svg>
+                <svg viewBox="0 0 20 28" aria-hidden="true" focusable="false">
+                  <circle cx="10" cy="7" r="6" />
+                  <path d="M1 28c0-9 4-13 9-13s9 4 9 13z" />
+                </svg>
+                <svg viewBox="0 0 20 28" aria-hidden="true" focusable="false">
+                  <circle cx="10" cy="7" r="6" />
+                  <path d="M1 28c0-9 4-13 9-13s9 4 9 13z" />
+                </svg>
+                <svg viewBox="0 0 20 28" aria-hidden="true" focusable="false">
+                  <circle cx="10" cy="7" r="6" />
+                  <path d="M1 28c0-9 4-13 9-13s9 4 9 13z" />
+                </svg>
+                <svg viewBox="0 0 20 28" aria-hidden="true" focusable="false">
+                  <circle cx="10" cy="7" r="6" />
+                  <path d="M1 28c0-9 4-13 9-13s9 4 9 13z" />
+                </svg>
+                <svg viewBox="0 0 20 28" aria-hidden="true" focusable="false">
+                  <circle cx="10" cy="7" r="6" />
+                  <path d="M1 28c0-9 4-13 9-13s9 4 9 13z" />
+                </svg>
+                <svg viewBox="0 0 20 28" aria-hidden="true" focusable="false">
+                  <circle cx="10" cy="7" r="6" />
+                  <path d="M1 28c0-9 4-13 9-13s9 4 9 13z" />
+                </svg>
+                <svg viewBox="0 0 20 28" aria-hidden="true" focusable="false">
+                  <circle cx="10" cy="7" r="6" />
+                  <path d="M1 28c0-9 4-13 9-13s9 4 9 13z" />
+                </svg>
+                <svg viewBox="0 0 20 28" aria-hidden="true" focusable="false">
+                  <circle cx="10" cy="7" r="6" />
+                  <path d="M1 28c0-9 4-13 9-13s9 4 9 13z" />
+                </svg>
+                <svg viewBox="0 0 20 28" aria-hidden="true" focusable="false">
+                  <circle cx="10" cy="7" r="6" />
+                  <path d="M1 28c0-9 4-13 9-13s9 4 9 13z" />
+                </svg>
+                <svg viewBox="0 0 20 28" aria-hidden="true" focusable="false">
+                  <circle cx="10" cy="7" r="6" />
+                  <path d="M1 28c0-9 4-13 9-13s9 4 9 13z" />
+                </svg>
+                <svg viewBox="0 0 20 28" aria-hidden="true" focusable="false">
+                  <circle cx="10" cy="7" r="6" />
+                  <path d="M1 28c0-9 4-13 9-13s9 4 9 13z" />
+                </svg>
+                <svg viewBox="0 0 20 28" aria-hidden="true" focusable="false">
+                  <circle cx="10" cy="7" r="6" />
+                  <path d="M1 28c0-9 4-13 9-13s9 4 9 13z" />
+                </svg>
+                <svg viewBox="0 0 20 28" aria-hidden="true" focusable="false">
+                  <circle cx="10" cy="7" r="6" />
+                  <path d="M1 28c0-9 4-13 9-13s9 4 9 13z" />
+                </svg>
+              </span>
+              <h3>La Journée IA</h3>
+              <p className="qui">Jusqu’à 15 personnes</p>
+              <p className="pr">{PRIX_JOURNEE_HT}</p>
+              <Link href="/fr/journee-ia" className="lien-fl" prefetch={false}>
+                Voir la Journée IA{" "}
+                <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+                  <path
+                    d="M5 12h14M13 6l6 6-6 6"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </Link>
+            </article>
+            <article className="cm">
+              <span className="ici vide">{"\u00a0"}</span>
+              <span className="pts groupe" aria-hidden="true">
+                <svg viewBox="0 0 20 28" aria-hidden="true" focusable="false">
+                  <circle cx="10" cy="7" r="6" />
+                  <path d="M1 28c0-9 4-13 9-13s9 4 9 13z" />
+                </svg>
+                <svg viewBox="0 0 20 28" aria-hidden="true" focusable="false">
+                  <circle cx="10" cy="7" r="6" />
+                  <path d="M1 28c0-9 4-13 9-13s9 4 9 13z" />
+                </svg>
+                <svg viewBox="0 0 20 28" aria-hidden="true" focusable="false">
+                  <circle cx="10" cy="7" r="6" />
+                  <path d="M1 28c0-9 4-13 9-13s9 4 9 13z" />
+                </svg>
+                <svg viewBox="0 0 20 28" aria-hidden="true" focusable="false">
+                  <circle cx="10" cy="7" r="6" />
+                  <path d="M1 28c0-9 4-13 9-13s9 4 9 13z" />
+                </svg>
+                <svg viewBox="0 0 20 28" aria-hidden="true" focusable="false">
+                  <circle cx="10" cy="7" r="6" />
+                  <path d="M1 28c0-9 4-13 9-13s9 4 9 13z" />
+                </svg>
+                <svg viewBox="0 0 20 28" aria-hidden="true" focusable="false">
+                  <circle cx="10" cy="7" r="6" />
+                  <path d="M1 28c0-9 4-13 9-13s9 4 9 13z" />
+                </svg>
+                <svg viewBox="0 0 20 28" aria-hidden="true" focusable="false">
+                  <circle cx="10" cy="7" r="6" />
+                  <path d="M1 28c0-9 4-13 9-13s9 4 9 13z" />
+                </svg>
+                <svg viewBox="0 0 20 28" aria-hidden="true" focusable="false">
+                  <circle cx="10" cy="7" r="6" />
+                  <path d="M1 28c0-9 4-13 9-13s9 4 9 13z" />
+                </svg>
+              </span>
+              <h3>La formation</h3>
+              <p className="qui">Un groupe</p>
+              <p className="pr">Sur devis</p>
+              <Link href="/fr/formations" className="lien-fl" prefetch={false}>
+                Voir les formations{" "}
+                <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+                  <path
+                    d="M5 12h14M13 6l6 6-6 6"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </Link>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section className="band brique regulier" id="regulier" aria-labelledby="t-regulier">
+        <div className="in c-flex">
           <div>
-            <Titre niveau={2} id="t-regulier" texte={REGULIER.titre} />
-            <p className="cch-appui">{REGULIER.appui}</p>
-            <Link className="cch-lien-f" href={REGULIER.lien.href} prefetch={false}>
-              {REGULIER.lien.libelle}
+            <h2 className="h2" id="t-regulier">
+              {"Pour durer\u00a0: le Coaching IA"} <em className="acc">régulier</em>
+            </h2>
+            <p className="st">Un rendez-vous qui revient, sur devis.</p>
+            <Link
+              href="/fr/contact"
+              className="lien-f"
+              style={{
+                color: "inherit",
+                display: "inline-flex",
+                alignItems: "center",
+                minHeight: "44px",
+              }}
+              prefetch={false}
+            >
+              Nous écrire
             </Link>
           </div>
-          <div className="cch-calw" aria-hidden="true">
-            <div className="cch-cal">
-              {REGULIER.jours.map((j, i) => (
-                <b key={i}>{j}</b>
-              ))}
-              {Array.from({ length: 28 }, (_, k) => (
-                <i
-                  key={k}
-                  className={
-                    (REGULIER.rendezVous as ReadonlyArray<number>).includes(k) ? "on" : undefined
-                  }
-                />
-              ))}
+          <div className="calw">
+            <div className="cal" aria-hidden="true">
+              <b>L</b>
+              <b>M</b>
+              <b>M</b>
+              <b>J</b>
+              <b>V</b>
+              <b>S</b>
+              <b>D</b>
+              <i className="" />
+              <i className="" />
+              <i className="on" />
+              <i className="" />
+              <i className="" />
+              <i className="" />
+              <i className="" />
+              <i className="" />
+              <i className="" />
+              <i className="on" />
+              <i className="" />
+              <i className="" />
+              <i className="" />
+              <i className="" />
+              <i className="" />
+              <i className="" />
+              <i className="on" />
+              <i className="" />
+              <i className="" />
+              <i className="" />
+              <i className="" />
+              <i className="" />
+              <i className="" />
+              <i className="on" />
+              <i className="" />
+              <i className="" />
+              <i className="" />
+              <i className="" />
             </div>
-            <p className="cch-cal-l">
-              <i /> {REGULIER.legende}
+            <p className="cal-l" aria-hidden="true">
+              <i className="on" /> un rendez-vous
             </p>
           </div>
         </div>
-      </Section>
-
-      {/* 7. Partout en France : la carte du site (membres publiés), aucune personne écrite ici */}
-      <Section id="partout" etiquette="t-partout">
-        <div className="cch-par">
-          <div className="cch-par-t">
-            <Titre niveau={2} id="t-partout" texte={PARTOUT.titre} />
-            <p className="cch-appui">{PARTOUT.appui}</p>
-            <p>
-              <Link className="cch-lien" href={PARTOUT.lien.href} prefetch={false}>
-                {PARTOUT.lien.libelle} <Fleche />
-              </Link>
-            </p>
-            <nav aria-label={PARTOUT.regions}>
-              <ul className="cch-regions">
-                {getIndexableRegions()
-                  .filter((r) => r.type === "metropole")
-                  .map((r) => (
-                    <li key={r.slug}>
-                      <Link href={`/fr/implantations/${r.slug}`} prefetch={false}>
-                        {r.nameFr}
-                      </Link>
-                    </li>
-                  ))}
-              </ul>
-            </nav>
-          </div>
-          {fiches.length > 0 ? (
-            <div className="cch-carte">
+      </section>
+      <section className="band partout" id="partout" aria-labelledby="t-partout">
+        <div className="in c-flex r">
+          <div className="carte-c">
+            {fiches.length > 0 ? (
               <CarteFranceUnique usage="collaborateurs" fiches={fiches} />
-            </div>
-          ) : null}
-        </div>
-      </Section>
-
-      {/* 8. Questions fréquentes */}
-      <Section fond="sable" id="faq" etiquette="t-faq">
-        <div className="cch-faq-g">
+            ) : (
+              <img
+                src="/refonte/pages/coaching/carte-unique-axion.svg"
+                alt="Carte de France des personnes d’Axion-IA.com"
+                width="1000"
+                height="1215"
+                loading="lazy"
+                decoding="async"
+              />
+            )}
+          </div>
           <div>
-            <Titre niveau={2} id="t-faq" large texte={FAQ_TITRE} />
-            <p className="cch-maj">
-              Mise à jour le <time dateTime={DATE_MAJ_ISO}>{DATE_MAJ_LISIBLE}</time>
+            <h2 className="h2" id="t-partout">
+              Partout en France, ou à <em className="acc">distance</em>
+            </h2>
+            <p className="st2">Chez vous ou en visio.</p>
+            <Link href="/fr/implantations" className="lien-fl" prefetch={false}>
+              Toutes nos régions{" "}
+              <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+                <path
+                  d="M5 12h14M13 6l6 6-6 6"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </Link>
+          </div>
+        </div>
+      </section>
+      <section className="band faq" id="faq" aria-labelledby="t-faq">
+        <div className="in b12-g">
+          <div className="b12-t">
+            <h2 className="h2 large" id="t-faq">
+              Vos questions sur le Coaching <em className="acc">IA</em>
+            </h2>
+            <p className="maj">
+              Mise à jour le <time dateTime="2026-12-19">19 décembre 2026</time>
             </p>
           </div>
-          <div className="cch-qs">
-            {FAQ_VISIBLES.slice(0, QUESTIONS_VISIBLES_TEL).map((q) => (
-              <QuestionFaq key={q.q} q={q} />
-            ))}
-            <PliTel>
-              {FAQ_VISIBLES.slice(QUESTIONS_VISIBLES_TEL).map((q) => (
-                <QuestionFaq key={q.q} q={q} />
-              ))}
-            </PliTel>
+          <div className="b12-l">
+            <FaqMq plie jsonLd={false} variante="qs" questions={FAQ_VISIBLES} />
           </div>
         </div>
-      </Section>
-
-      {/* 9. Appel final */}
-      <section className="cch-nuit" id="appel-final" aria-labelledby="t-final">
-        <div className="p27-in cch-fin">
-          <div className="cch-fin-t">
-            <Titre niveau={2} id="t-final" texte={APPEL_FINAL.titre} />
-            <div className="cch-actions">
-              <BoutonAppel depuis="coaching-fin" />
-              <Link className="cch-lien-f" href={APPEL_FINAL.ecrire.href} prefetch={false}>
-                {APPEL_FINAL.ecrire.libelle}
+      </section>
+      <section className="nuit fin-c" id="appel-final" aria-labelledby="t-final">
+        <div className="in c-flex" data-anime="">
+          <div className="fc-t">
+            <h2 className="h2" id="t-final">
+              Quelle tâche allégeons-nous en <em className="acc">premier</em> ?
+            </h2>
+            <div className="actions">
+              <Link href="/fr/appel?depuis=coaching-fin" className="btn-p" prefetch={false}>
+                Réserver un appel{" "}
+                <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+                  <path
+                    d="M5 12h14M13 6l6 6-6 6"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </Link>
+              <Link href="/fr/contact" className="l lien-f" prefetch={false}>
+                Nous écrire
               </Link>
             </div>
           </div>
-          <ul className="cch-taches" aria-hidden="true">
-            {APPEL_FINAL.taches.map((t, i) => (
-              <li key={t}>
-                <i className={i === 0 ? "on" : undefined} />
-                <span>{t}</span>
-              </li>
-            ))}
-          </ul>
+          <div className="taches" aria-hidden="true">
+            <p>
+              <i className="ck on" />
+              <span>Factures</span>
+            </p>
+            <p>
+              <i className="ck" />
+              <span>Planning</span>
+            </p>
+            <p>
+              <i className="ck" />
+              <span>Veille</span>
+            </p>
+          </div>
         </div>
         <picture>
           <source
             media="(max-width:767px)"
-            srcSet={`${BASE}/nuit-m.svg`}
-            width={390}
-            height={200}
+            srcSet="/refonte/pages/coaching/nuit-m.svg"
+            width="390"
+            height="200"
           />
           <img
-            className="cch-nuit-fen"
-            src={`${BASE}/nuit-d.svg`}
+            className="fen"
+            src="/refonte/pages/coaching/nuit-d.svg"
             alt=""
-            width={1440}
-            height={300}
+            width="1440"
+            height="300"
             loading="lazy"
             decoding="async"
           />
         </picture>
       </section>
+      <JsonLd graphe={jsonLdCoaching2027()} />
     </CadrePage2027>
   );
 }

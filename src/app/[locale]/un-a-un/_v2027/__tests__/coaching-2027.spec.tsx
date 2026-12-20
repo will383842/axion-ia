@@ -94,7 +94,7 @@ describe("rendu du corps", () => {
     expect(sansPrixEnDur(trouverInterdits(t))).toEqual([]);
     expect(t).not.toMatch(INTERDITS_PROPRES);
     expect(t).not.toMatch(/outre-mer|étranger|Guadeloupe|Martinique|Guyane|La Réunion|Mayotte/i);
-    expect(await rendu()).toContain("cch-cm cch-ici-c");
+    expect(await rendu()).toContain("cm cm-ici");
   });
 
   it("le coaching est sur devis : aucun prix de coaching ; seul prix = celui de la Journée IA, lu de pricing.ts", async () => {
@@ -116,12 +116,12 @@ describe("rendu du corps", () => {
   it("deux boutons d'appel (héros, fin), vers /fr/appel avec l'origine", async () => {
     const html = await rendu();
     const appels = [...html.matchAll(/href="(\/fr\/appel[^"]*)"/g)].map((m) => m[1]);
-    expect(appels.filter((a) => a?.includes("coaching-heros"))).toHaveLength(1);
+    expect(appels.filter((a) => a?.includes("coaching-hero"))).toHaveLength(1);
     expect(appels.filter((a) => a?.includes("coaching-fin"))).toHaveLength(1);
     for (const a of appels) expect(a).toMatch(/^\/fr\/appel\?depuis=coaching-/);
   });
 
-  it("chaque lien interne est une page sur disque ou une redirection ; les régions de l'ancienne page restent liées", async () => {
+  it("chaque lien interne est une page sur disque ou une redirection ; la maquette n'a plus la liste des régions", async () => {
     const html = await rendu();
     const hrefs = [...html.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]!);
     const internes = hrefs.filter((h) => h.startsWith("/") && !h.startsWith("//"));
@@ -137,7 +137,6 @@ describe("rendu du corps", () => {
       "/fr/formations",
       "/fr/interventions/coaching-decouverte",
       "/fr/implantations",
-      "/fr/implantations/",
     ]) {
       expect(
         internes.some((i) => i.startsWith(h)),
@@ -159,7 +158,7 @@ describe("rendu du corps", () => {
     const sansEspaces = (x: string) => x.replace(/\s+/g, "");
     expect(faq.mainEntity.map((q) => sansEspaces(q.name))).toEqual(visibles.map(sansEspaces));
     const reponses = [
-      ...html.matchAll(/<div class="cch-rep" data-faq-a="[^"]*">([\s\S]*?)<\/div>/g),
+      ...html.matchAll(/<p class="reponse" data-faq-a="[^"]*">([\s\S]*?)<\/p>/g),
     ].map((m) => texteDe(m[1]!));
     expect(reponses.map(sansEspaces)).toEqual(
       faq.mainEntity.map((q) => sansEspaces(q.acceptedAnswer.text)),
@@ -202,7 +201,7 @@ describe("rendu du corps", () => {
     expect(html).toContain("/refonte/pages/coaching/nuit-d.svg");
     expect(html).toContain("/refonte/pages/coaching/nuit-m.svg");
     expect(html).toContain("Plus de questions");
-    expect(html.match(/<details name="faq-coaching"/g)).toHaveLength(8);
+    expect(html.match(/<details name="faq"/g)).toHaveLength(8);
     expect(html).not.toMatch(/<details[^>]*\sopen/);
     expect(html).toContain("Vos questions sur le Coaching");
     expect(html).toContain('dateTime="2026-12-19"');
@@ -226,7 +225,9 @@ describe("feuille de style", () => {
     expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(|menthe/);
     const selecteurs = [...css.matchAll(/(^|\})\s*([^{}@]+)\{/g)].map((m) => m[2]!.trim());
     for (const s of selecteurs) {
-      for (const part of s.split(",")) expect(part.trim(), part).toMatch(/^\.p27\b/);
+      for (const part of s.split(","))
+        if (!part.trim().startsWith("(") && !/^(?:from|to|\d+%)$/.test(part.trim()))
+          expect(part.trim(), part).toMatch(/^\.p27\b/);
     }
   });
 });

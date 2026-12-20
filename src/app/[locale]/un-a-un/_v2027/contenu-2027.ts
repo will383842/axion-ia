@@ -98,7 +98,7 @@ export const LIVRABLES = {
 export const PERSONNES_JOURNEE = 15;
 
 export const CHOIX = {
-  titre: { avant: "Une personne, ou toute l’", accent: "équipe", apres: " ?" },
+  titre: { avant: "Une personne, ou toute l’", accent: "équipe", apres: "\u202f?" },
   ici: "Cette page",
   cartes: [
     {
@@ -185,7 +185,7 @@ export const FAQ_VISIBLES: ReadonlyArray<QuestionCoaching> = [
   },
   {
     q: "Combien coûte le Coaching IA ?",
-    r: `Le Coaching IA est sur devis : le montant dépend du profil, du format et du lieu. Le seul prix affiché par Axion-IA.com est celui de la Journée IA, ${PRIX_JOURNEE_HT}. Pour un coaching, ${PREMIER_CONTACT_ET}, permet de cadrer votre besoin avant tout devis.`,
+    r: `Le Coaching IA est sur devis : le montant dépend du profil, du format et du lieu. Le seul prix public d’Axion-IA.com est celui de la Journée IA, ${PRIX_JOURNEE_HT}. Pour un coaching, ${PREMIER_CONTACT_ET}, permet de cadrer votre besoin avant tout devis.`,
   },
   {
     q: "Peut-on compter sur un résultat chiffré ?",
