@@ -2,8 +2,6 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { LIGNE_REPLI } from "@/lib/equipe/repli-fiche-regles";
-
 const RACINE = process.cwd();
 const REFUSES =
   /n'est plus en ligne|plus en ligne|introuvable|\b404\b|supprim|n'existe plus|plus disponible|n'est pas disponible/i;
@@ -36,24 +34,15 @@ describe("renvoi d'une fiche : aucun texte qui dit que la page a disparu", () =>
     const fautifs = textes(readFileSync(chemin!, "utf8")).filter((t) => REFUSES.test(t));
     expect(fautifs).toEqual([]);
   });
-
-  it("la ligne affichée au client", () => {
-    expect(LIGNE_REPLI).toContain("Axion-IA.com");
-    expect(LIGNE_REPLI).not.toMatch(REFUSES);
-    expect(LIGNE_REPLI).not.toMatch(/retir|résili|suspendu|bloqu|parti/i);
-  });
 });
 
-describe("la ligne discrète de /contact", () => {
+describe("/contact : aucune ligne ajoutée par le renvoi (CLS = 0)", () => {
   it.each(["src/app/[locale]/contact/page.tsx", "src/app/[locale]/contact/_v2027/Corps.tsx"])(
-    "%s : masquée par défaut, affichée par :target, sans JavaScript",
+    "%s : aucun bloc masqué puis révélé par :target",
     (f) => {
       const s = readFileSync(join(RACINE, f), "utf8");
-      expect(s).toContain("hidden text-sm group-target:block");
-      expect(s).toContain("{LIGNE_REPLI}");
-      expect(s).toContain('id="formulaire"');
-      expect(s).toMatch(/className="[^"]*\bgroup\b/);
-      expect(s).not.toMatch(/"use client"/);
+      expect(s).not.toContain("group-target");
+      expect(s).not.toContain("LIGNE_REPLI");
     },
   );
 });

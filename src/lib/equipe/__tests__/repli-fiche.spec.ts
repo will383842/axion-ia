@@ -21,44 +21,13 @@ vi.mock("next/navigation", () => ({
   permanentRedirect: m.permanentRedirect,
 }));
 
-import { allerAuRepli, ficheApporteurSollicitable, lireNatureRepli } from "../repli-fiche";
+import { allerAuRepli, ficheApporteurSollicitable } from "../repli-fiche";
 import { CIBLE_REPLI } from "../repli-fiche-regles";
 
 beforeEach(() => {
   vi.clearAllMocks();
   vi.unstubAllEnvs();
   m.empreinte.mockResolvedValue(false);
-});
-
-describe("lireNatureRepli", () => {
-  it("lit aussi l'ancienne adresse (previousSlugs) : même nature que l'adresse actuelle", async () => {
-    m.findFirst.mockResolvedValue({
-      status: "retire",
-      withdrawnBy: "fin_contrat",
-      erasureRequestedAt: null,
-    });
-    expect(await lireNatureRepli("ancienne-adresse")).toBe("definitif");
-    expect(m.findFirst.mock.calls[0]![0].where).toEqual({
-      OR: [{ slug: "ancienne-adresse" }, { previousSlugs: { has: "ancienne-adresse" } }],
-    });
-  });
-
-  it("base stub du build : temporaire, sans appel Prisma", async () => {
-    vi.stubEnv("DATABASE_URL", "postgresql://stub:stub@stub.invalid:5432/stub");
-    expect(await lireNatureRepli("marie-lyon")).toBe("temporaire");
-    expect(m.findFirst).not.toHaveBeenCalled();
-  });
-
-  it("erreur de lecture : temporaire, ne lève jamais", async () => {
-    m.findFirst.mockRejectedValue(new Error("x"));
-    expect(await lireNatureRepli("marie-lyon")).toBe("temporaire");
-  });
-
-  it("aucune ligne mais empreinte : définitif", async () => {
-    m.findFirst.mockResolvedValue(null);
-    m.empreinte.mockResolvedValue(true);
-    expect(await lireNatureRepli("marie-lyon")).toBe("definitif");
-  });
 });
 
 describe("ficheApporteurSollicitable", () => {
@@ -81,18 +50,10 @@ describe("ficheApporteurSollicitable", () => {
 });
 
 describe("allerAuRepli", () => {
-  it("fin certaine → 308 ; sinon 307", async () => {
-    m.findFirst.mockResolvedValue({
-      status: "retire",
-      withdrawnBy: "demission",
-      erasureRequestedAt: null,
-    });
-    await expect(allerAuRepli("marie-lyon")).rejects.toThrow(`PERMANENT ${CIBLE_REPLI}`);
-    m.findFirst.mockResolvedValue({
-      status: "retire",
-      withdrawnBy: "personne",
-      erasureRequestedAt: null,
-    });
-    await expect(allerAuRepli("marie-lyon")).rejects.toThrow(`TEMPORAIRE ${CIBLE_REPLI}`);
+  it("toujours 307, jamais 308, sans aucune lecture de la base", () => {
+    expect(() => allerAuRepli()).toThrow(`TEMPORAIRE ${CIBLE_REPLI}`);
+    expect(m.permanentRedirect).not.toHaveBeenCalled();
+    expect(m.findFirst).not.toHaveBeenCalled();
+    expect(m.empreinte).not.toHaveBeenCalled();
   });
 });

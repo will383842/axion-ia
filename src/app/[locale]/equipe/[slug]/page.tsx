@@ -460,9 +460,8 @@ export default async function PublicAuthorPage({ params }: Props) {
 
   const resolu = await resoudreFicheEquipe(slug);
   if (resolu?.type === "deplace") permanentRedirect(`/fr/equipe/${resolu.slug}`);
-  // Décision du 20/12 : jamais de 404 sur une fiche. Fin certaine (fin de contrat, démission, purge,
-  // effacement) → 308 vers le formulaire d'Axion-IA.com ; tout le reste → 307.
-  if (!resolu || resolu.type === "retire") return allerAuRepli(slug);
+  // Décision du 20/12 : jamais de 404 sur une fiche, et un seul code (307) vers le formulaire d'Axion-IA.com.
+  if (!resolu || resolu.type === "retire") return allerAuRepli();
 
   // ── Collaborateur publié en base ───────────────────────────────────────
   if (resolu.type === "membre") {

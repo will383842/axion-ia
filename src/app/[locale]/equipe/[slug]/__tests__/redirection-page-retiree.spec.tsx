@@ -61,7 +61,6 @@ import { CIBLE_REPLI } from "@/lib/equipe/repli-fiche-regles";
 import PublicAuthorPage, { generateMetadata } from "../page";
 
 const params = (slug: string) => Promise.resolve({ locale: "fr", slug });
-const DEFINITIF = `PERMANENT ${CIBLE_REPLI}`;
 const TEMPORAIRE = `TEMPORAIRE ${CIBLE_REPLI}`;
 
 function ligne(status: string, withdrawnBy: string | null, erasureRequestedAt: Date | null = null) {
@@ -76,34 +75,32 @@ beforeEach(() => {
 });
 
 describe("fiche retirée, jamais servie ou inconnue : renvoi vers le formulaire d'Axion-IA.com", () => {
-  it.each(["fin_contrat", "demission", "purge"])("retrait « %s » : 308", async (motif) => {
+  it.each([
+    "fin_contrat",
+    "demission",
+    "purge",
+    "personne",
+    "blocage",
+    "admin",
+    "retrait_reseau",
+    "",
+    "inconnu",
+  ])("retrait « %s » : 307, jamais 308 (le code ne dit rien de l'état)", async (motif) => {
     m.resoudre.mockResolvedValue({ type: "retire" });
-    ligne("retire", motif);
-    await expect(PublicAuthorPage({ params: params("marie-lyon") })).rejects.toThrow(DEFINITIF);
-    expect(m.redirect).not.toHaveBeenCalled();
+    ligne("retire", motif === "" ? null : motif);
+    await expect(PublicAuthorPage({ params: params("marie-lyon") })).rejects.toThrow(TEMPORAIRE);
+    expect(m.permanentRedirect).not.toHaveBeenCalled();
   });
 
-  it("effacement demandé : 308", async () => {
+  it("effacement demandé ou empreinte d'adresse retirée : 307 aussi", async () => {
     m.resoudre.mockResolvedValue({ type: "retire" });
     ligne("publie", null, new Date());
-    await expect(PublicAuthorPage({ params: params("marie-lyon") })).rejects.toThrow(DEFINITIF);
-  });
-
-  it("aucune ligne mais empreinte d'adresse retirée : 308", async () => {
-    m.resoudre.mockResolvedValue({ type: "retire" });
+    await expect(PublicAuthorPage({ params: params("marie-lyon") })).rejects.toThrow(TEMPORAIRE);
+    m.ligne.mockResolvedValue(null);
     m.empreinte.mockResolvedValue(true);
-    await expect(PublicAuthorPage({ params: params("marie-lyon") })).rejects.toThrow(DEFINITIF);
+    await expect(PublicAuthorPage({ params: params("marie-lyon") })).rejects.toThrow(TEMPORAIRE);
+    expect(m.permanentRedirect).not.toHaveBeenCalled();
   });
-
-  it.each(["personne", "blocage", "admin", "retrait_reseau", "", "inconnu"])(
-    "retrait « %s » : 307 (la page peut revenir)",
-    async (motif) => {
-      m.resoudre.mockResolvedValue({ type: "retire" });
-      ligne("retire", motif === "" ? null : motif);
-      await expect(PublicAuthorPage({ params: params("marie-lyon") })).rejects.toThrow(TEMPORAIRE);
-      expect(m.permanentRedirect).not.toHaveBeenCalled();
-    },
-  );
 
   it("jamais publiée, slug inconnu ou faute de frappe : 307", async () => {
     m.resoudre.mockResolvedValue(null);

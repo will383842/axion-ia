@@ -2,9 +2,8 @@ import { expect, test } from "@playwright/test";
 
 /**
  * Une adresse de collaborateur qui n'existe pas (ou plus) renvoie, côté serveur, vers le formulaire
- * d'Axion-IA.com : jamais de 404. La ligne discrète ne s'affiche qu'à l'arrivée par `#formulaire`.
+ * d'Axion-IA.com : jamais de 404. Aucune ligne n'est ajoutée à /contact : la page ne bouge pas.
  */
-const LIGNE = "Votre message arrive directement chez Axion-IA.com, qui vous répond.";
 
 test("une adresse inconnue renvoie en 307 vers le formulaire (en-tête HTTP)", async ({
   request,
@@ -14,12 +13,7 @@ test("une adresse inconnue renvoie en 307 vers le formulaire (en-tête HTTP)", a
   expect(r.headers()["location"] ?? "").toContain("/fr/contact?depuis=relais-equipe#formulaire");
 });
 
-test("la ligne est visible par `#formulaire`, absente sinon, sans décalage de mise en page", async ({
-  page,
-}) => {
-  await page.goto("/fr/contact", { waitUntil: "domcontentloaded" });
-  await expect(page.getByText(LIGNE)).toBeHidden();
-
+test("l'arrivée par `#formulaire` ne décale pas la page (CLS = 0)", async ({ page }) => {
   await page.addInitScript(() => {
     (window as unknown as { __cls: number }).__cls = 0;
     new PerformanceObserver((l) => {
@@ -35,7 +29,6 @@ test("la ligne est visible par `#formulaire`, absente sinon, sans décalage de m
     await page.goto("/fr/contact?depuis=relais-equipe#formulaire", {
       waitUntil: "domcontentloaded",
     });
-    await expect(page.getByText(LIGNE)).toBeVisible();
     await page.waitForTimeout(500);
     expect(await page.evaluate(() => (window as unknown as { __cls: number }).__cls)).toBe(0);
   }
