@@ -8,8 +8,12 @@
  * Aucune durée de formation, aucun délai chiffré (décision du 16/12).
  */
 import { EFFECTIF_MAX, EFFECTIF_MIN, EFFECTIF_SEMINAIRE_MAX } from "@/content/formations/effectif";
+import { PREMIER_CONTACT } from "@/content/offre";
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 import { getFormationsV2ByCategorie } from "@/content/formations/catalog-v2";
+
+/** « Parlons-en. » + la phrase officielle du premier contact (`offre.ts`), jamais retapée. */
+export const APPUI_FIN = `Parlons-en. ${PREMIER_CONTACT.charAt(0).toUpperCase()}${PREMIER_CONTACT.slice(1)}.`;
 
 export const DATE_MAJ_2027 = "2026-12-19";
 export const DATE_MAJ_2027_LISIBLE = "19 décembre 2026";
@@ -22,6 +26,7 @@ export const NB_FORMATIONS = NB_GENERALES + NB_METIERS + NB_SECTEURS;
 const PRIX_JOURNEE = formatTierPrice(JOURNEE_IA_TIER, "fr");
 
 export const HUB = {
+  /** H1 de la maquette (19/12) : « des équipes plus productives » ; la balise <title> garde « sur vos dossiers » (FICHE-SEO). */
   titre: {
     avant: "Formation IA en entreprise : des équipes plus ",
     accent: "productives",
@@ -98,12 +103,6 @@ export const HUB_SECTIONS = {
   fin: { avant: "Des équipes plus ", accent: "productives", apres: " ?" },
 } as const;
 
-/** Appel final illustré (maquette 19/12) : sous-titre, lien d'écriture et liens d'approfondissement. */
-export const FIN_HUB = {
-  appui: "Parlons-en. Un échange, en visio ou par téléphone, gratuit et sans engagement.",
-  ecrire: { href: "/fr/contact", libelle: "Une question ? Nous écrire" },
-} as const;
-
 export const SEMINAIRE_APPUI = "Toute l’entreprise réunie, en présentiel. Sur devis.";
 export const REGULIER_APPUI =
   "Un rendez-vous à rythme régulier, choisi avec vous, pour garder le cap. Sur devis.";
@@ -132,7 +131,7 @@ export const FAQ_HUB: ReadonlyArray<{ q: string; r: string }> = [
   },
   {
     q: "En quoi est-ce différent d’un organisme de formation classique ?",
-    r: "Une formation Axion-IA.com se fait sur les dossiers de vos équipes, pas sur un cours théorique : la méthode Axion est démontrée en direct, puis chacun l’applique à ses propres tâches. Vos collaborateurs repartent avec des usages à installer dès la fin de la formation, pas avec un cours à relire.",
+    r: "Une formation Axion-IA.com se fait sur les dossiers de vos équipes, pas sur un cours théorique : la méthode AXION est démontrée en direct, puis chacun l’applique à ses propres tâches. Vos collaborateurs repartent avec des usages à installer dès la fin de la formation, pas avec un cours à relire.",
   },
   {
     q: "Où ont lieu les formations ?",
@@ -153,6 +152,9 @@ export const FICHE = {
   programmeTitre: { avant: "Quatre ", accent: "modules", apres: ", du cadre à la pratique" },
   barre: "Où passe le temps : la plus grande part est consacrée à l’atelier de pratique.",
   prixTexte: "Sur devis écrit, hors taxes, par groupe, jamais par personne.",
+  accessibilite:
+    "Formation accessible aux personnes en situation de handicap : le référent handicap d’Axion-IA.com étudie avec vous toute demande d’adaptation.",
+  finAppui: APPUI_FIN,
   fin: { liens: "Pour aller plus loin" },
 } as const;
 
@@ -164,6 +166,12 @@ export const SURCOUCHE_FICHES: Readonly<
     string,
     {
       enBref?: string;
+      appui?: string;
+      icones?: ReadonlyArray<string>;
+      /** Situations et modules écrits dans la maquette de la fiche exemple (sinon : lus dans le catalogue). */
+      situations?: ReadonlyArray<{ titre: string; detail: string }>;
+      modules?: ReadonlyArray<string>;
+      titreModules?: { avant: string; accent: string; apres?: string };
       metaTitre?: string;
       faq?: ReadonlyArray<{ q: string; r: string }>;
       pastilles?: readonly [string, string, string];
@@ -175,7 +183,7 @@ export const SURCOUCHE_FICHES: Readonly<
       titreSituations?: { avant: string; accent: string };
       titreAvantApres?: { avant: string; accent: string };
       titreFaq?: { avant: string; accent: string };
-      titreFin?: { avant: string; accent: string };
+      titreFin?: { avant: string; accent: string; apres?: string };
     }
   >
 > = {
@@ -215,12 +223,47 @@ export const SURCOUCHE_FICHES: Readonly<
       },
     ],
     enBref: `Axion-IA.com forme vos équipes RH à l’IA, de ${EFFECTIF_MIN} à ${EFFECTIF_MAX} personnes, sur site partout en France ou à distance : rédiger une offre d’emploi, présynthétiser des candidatures sans classement ni score, répondre plus vite. L’IA prépare, l’humain décide. Sur devis.`,
+    appui: "Offres, candidatures, réponses : plus vite, sur vos vrais dossiers.",
+    icones: ["crayon", "dossier", "courrier", "contrat", "equipe", "bouclier"],
+    situations: [
+      {
+        titre: "L’offre d’emploi qu’on repousse",
+        detail: "De la fiche de poste à l’annonce publiable.",
+      },
+      {
+        titre: "La pile de candidatures",
+        detail: "Une synthèse par dossier, sans classement ni score.",
+      },
+      {
+        titre: "Les candidats jamais recontactés",
+        detail: "Une réponse relue plutôt qu’un silence.",
+      },
+      {
+        titre: "La question de droit social",
+        detail: "On cite la source ouverte, jamais l’outil.",
+      },
+      {
+        titre: "L’entretien, l’arrivée d’un collaborateur",
+        detail: "Trame et support d’accueil, relus à la grille.",
+      },
+      {
+        titre: "Le dossier à pouvoir montrer",
+        detail: "Le dossier de poste et son journal de relecture.",
+      },
+    ],
+    modules: [
+      "Le cadre avant les CV",
+      "Les écrits RH sans donnée personnelle : offres, fiches de poste, communication interne",
+      "Candidatures et entretiens",
+      "Droit social, fiabilité, ancrage",
+    ],
+    titreModules: { avant: "Quatre modules pour ", accent: "gagner du temps" },
     avant: "Une pile de candidatures à lire.",
     apres: "Une synthèse par dossier, relue.",
     titreAccent: "répétitives",
     titreAvantApres: { avant: "Des RH ", accent: "allégées" },
     titreSituations: { avant: "Six situations du quotidien ", accent: "RH" },
     titreFaq: { avant: "Questions sur la formation IA ", accent: "RH" },
-    titreFin: { avant: "Formez vos RH, ", accent: "sur leurs dossiers" },
+    titreFin: { avant: "Des RH qui gagnent du ", accent: "temps", apres: " ?" },
   },
 };

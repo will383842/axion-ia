@@ -333,6 +333,20 @@ describe("selectKeywordRich — mots-clés déjà visés (R2)", () => {
     expect(sql.sql).not.toContain("prix");
   });
 
+  it("F158 : le volume départage après la rotation, avant l'usage", async () => {
+    queryRawMock.mockResolvedValueOnce([{ term: "x", search_intent: null, cluster_id: null }]);
+    await selectKeywordRich({ vertical: "audits" });
+    const sql = (queryRawMock.mock.calls[0]![0] as { sql: string }).sql;
+    const i1 = sql.indexOf("c.cluster_last ASC");
+    const i2 = sql.indexOf("k.last_used_at ASC NULLS FIRST");
+    const i3 = sql.indexOf("k.search_volume DESC NULLS LAST");
+    const i4 = sql.indexOf("k.usage_count ASC");
+    expect(i1).toBeGreaterThan(-1);
+    expect(i2).toBeGreaterThan(i1);
+    expect(i3).toBeGreaterThan(i2);
+    expect(i4).toBeGreaterThan(i3);
+  });
+
   it("estQuestionDirigeant reconnaît prix, coût, comment, par où commencer", async () => {
     const { estQuestionDirigeant } = await import("../questions-dirigeants");
     expect(estQuestionDirigeant("prix formation IA")).toBe(true);
