@@ -26,6 +26,8 @@ import {
   teinteDe,
   type CarteArticle2027,
 } from "./commun";
+import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
+import type { SortieGabarit2027 } from "./gabarits-2027";
 import { itemListBlog2027 } from "./jsonld-2027";
 
 function Coche() {
@@ -89,13 +91,20 @@ export interface PropsArticle2027 {
   readonly complements: ReactNode;
   /** Non affiché en v2027 (absent de la maquette : vidéo, lettre, liens commerciaux). Conservé pour la page. */
   readonly fin: ReactNode;
+  /** Gabarit propre (sélection, cas, comparatif, définition, FAQ, chiffres), calculé par la page ; absent = analyse. */
+  readonly gabarit?: SortieGabarit2027 | undefined;
 }
 
 /**
  * Article v2027 : ne lit que ce que la page a déjà chargé et calculé (mêmes champs que l'ancien rendu, mêmes JSON-LD).
  * Corps serveur, aucun JavaScript client. Le texte de l'article est celui du générateur, jamais modifié ici.
  */
-export function CorpsArticle2027(p: PropsArticle2027) {
+export function CorpsArticle2027(propsBrutes: PropsArticle2027) {
+  const g = propsBrutes.gabarit;
+  const p: PropsArticle2027 = g
+    ? { ...propsBrutes, html: g.html, sommaire: g.sommaire, jsonLd: g.jsonLd as never }
+    : propsBrutes;
+  const avecGabarit = g !== undefined && g.code !== "analyse";
   const jPub = jourIso(p.publieLe);
   const jMaj = jourIso(p.majLe);
   // Fil : Accueil, Blog, [rubrique], article : la rubrique n'est liée que si elle est rendable.
@@ -122,6 +131,7 @@ export function CorpsArticle2027(p: PropsArticle2027) {
   return (
     <CadrePage2027 cle="blog-article">
       <Feuille2027 />
+      {avecGabarit ? <FeuillePage2027 cle="blog-gabarits" /> : null}
       <JsonLd
         graphe={[
           ...p.jsonLd,
@@ -138,7 +148,7 @@ export function CorpsArticle2027(p: PropsArticle2027) {
           title={p.markdown.title}
         />
       ) : null}
-      <article className="bl-art">
+      <article className={avecGabarit ? `bl-art bl-g bl-g--${g?.code}` : "bl-art"}>
         <header className="p27-sec bl-a-top" aria-labelledby="hero-heading">
           <div className="p27-in">
             <FilAriane
@@ -260,7 +270,10 @@ export function CorpsArticle2027(p: PropsArticle2027) {
                   </details>
                 </nav>
               ) : null}
-              <div className="bl-a-main">
+              <div
+                className={g && g.total > 0 ? "bl-a-main g-options" : "bl-a-main"}
+                style={g && g.total > 0 ? ({ "--total-options": g.total } as never) : undefined}
+              >
                 {p.essentiel ? (
                   <section className="bl-ess" aria-labelledby="t-ess">
                     <h2 id="t-ess">L’essentiel</h2>
@@ -283,11 +296,13 @@ export function CorpsArticle2027(p: PropsArticle2027) {
                     </a>
                   </section>
                 ) : null}
+                {g?.ouverture}
                 <div
                   className="bl-prose"
                   id="corps-article"
                   dangerouslySetInnerHTML={{ __html: p.html }}
                 />
+                {g?.apresCorps}
                 <p className="bl-ia">
                   <strong>Rédaction.</strong> Article rédigé avec l’aide d’une IA générative, sous
                   la direction de{" "}
@@ -324,7 +339,7 @@ export function CorpsArticle2027(p: PropsArticle2027) {
         </div>
       </article>
 
-      {p.faqNode}
+      {g?.faq !== undefined ? g.faq : p.faqNode}
 
       <div className="bl-pied p27-in">
         <ArticleSources

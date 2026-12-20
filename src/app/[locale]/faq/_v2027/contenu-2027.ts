@@ -186,3 +186,14 @@ export const AI_ACT = {
   ],
   finale: { avant: "Un doute sur votre ", accent: "situation", apres: " ?" },
 } as const;
+
+/** Page /faq/par-thematique (vue d'ensemble des sujets) : même corpus, aucune question en doublon. */
+export const THEMATIQUES = {
+  titreMeta: "La FAQ par sujet : audit, formations, tarifs",
+  descriptionMeta:
+    "Les questions des dirigeants sur l’IA, rangées par sujet : audit, formations, mise en place, tarifs, méthode, sites web et coaching. Réponses courtes.",
+  h1: { avant: "La FAQ de l’IA en entreprise, ", accent: "par sujet" },
+  enBref:
+    "Cette page range les questions fréquentes sur l’IA en entreprise par sujet : formations, mise en place, audit, tarifs, méthode, sites web et coaching. Choisissez un sujet pour lire des réponses courtes, une par une.",
+  sujets: { avant: "Les ", accent: "sujets", apres: " de la FAQ" },
+} as const;

@@ -632,7 +632,33 @@ export default async function BlogArticle({ params }: Props) {
   // Les articles de fichier gardent l'ancien rendu. Mêmes données, mêmes JSON-LD que le rendu d'avant.
   if (dbBodyHtml !== null && (await pageNouvelle("blog-article", locale))) {
     const { CorpsArticle2027 } = await import("../_v2027/CorpsArticle");
+    const { adapterGabarit2027, gabarit2027 } = await import("../_v2027/gabarits-2027");
     const byline = bylineAuteurArticle(loc);
+    // Gabarit de l'article (sélection, cas, comparatif, définition, FAQ, chiffres) : mêmes règles que l'ancien rendu.
+    const codeGabarit = gabarit2027(gabaritPourType(await chargerTypeContenu(view), dbBodyHtml));
+    const releve =
+      codeGabarit === "chiffres"
+        ? await (
+            await import("@/server/content-gen/blog/charger-releve")
+          ).chargerReleve(view.generatedByJobId ?? null)
+        : null;
+    const gabaritSortie = adapterGabarit2027({
+      code: codeGabarit,
+      html: dbBodyHtml,
+      sommaire: tocItems.map((t) => ({ anchor: t.anchor, title: t.title })),
+      jsonLd: [articleJsonLd, ...(faqCorpsJsonLd ? [faqCorpsJsonLd] : [])] as ReadonlyArray<
+        Record<string, unknown>
+      >,
+      titre: view.title,
+      pageUrl,
+      categorie: view.category,
+      tags: view.tags ?? [],
+      ville: anchorVille?.copy ? anchorVille.nameFr : null,
+      releve,
+      faqItems: faqItemsAffiches,
+      faqJsonLdParLaPage,
+      dateMaj: view.updatedAt ?? view.publishedAt,
+    });
     return (
       <CorpsArticle2027
         titre={view.title}
@@ -649,6 +675,7 @@ export default async function BlogArticle({ params }: Props) {
           avatarUrl: byline.avatarUrl,
         }}
         html={dbBodyHtml}
+        gabarit={gabaritSortie}
         sommaire={tocItems.map((t) => ({ anchor: t.anchor, title: t.title }))}
         essentiel={tldrText}
         faqNode={
