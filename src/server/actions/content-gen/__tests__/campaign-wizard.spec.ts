@@ -74,6 +74,14 @@ describe("createCampaignFromWizard — lot C", () => {
     expect(donnees().startedAt).toBeUndefined();
   });
 
+  it("estimatedCostUsd fourni : écrit sur la campagne ; absent : rien n'est écrit", async () => {
+    await createCampaignFromWizard({ ...BASE, estimatedCostUsd: 30 });
+    expect(donnees().estimatedCostUsd).toBe(30);
+    campaignCreateMock.mockClear();
+    await createCampaignFromWizard({ ...BASE });
+    expect(donnees()).not.toHaveProperty("estimatedCostUsd");
+  });
+
   it("lancement sans date : running avec startedAt (non-régression)", async () => {
     const r = await createCampaignFromWizard({ ...BASE });
     expect(r).toEqual({ ok: true, campaignId: "campaign-new", status: "running" });
@@ -150,5 +158,27 @@ describe("createCampaignFromWizard — lot C", () => {
       mixMode: "percentage",
     });
     expect(r).toMatchObject({ ok: true });
+  });
+});
+
+describe("createCampaignFromWizard — cible totale (F159)", () => {
+  it("avec totalTargetCount : la valeur est écrite telle quelle", async () => {
+    await createCampaignFromWizard({ ...BASE, action: "draft", totalTargetCount: 20 });
+    expect(donnees().totalTargetCount).toBe(20);
+  });
+
+  it("sans totalTargetCount : dailyArticles × 30 (rétrocompatible)", async () => {
+    await createCampaignFromWizard({ ...BASE, action: "draft" });
+    expect(donnees().totalTargetCount).toBe(150);
+  });
+
+  it("totalTargetCount hors bornes : refusé", async () => {
+    await expect(
+      createCampaignFromWizard({ ...BASE, action: "draft", totalTargetCount: 0 }),
+    ).rejects.toThrow();
+    await expect(
+      createCampaignFromWizard({ ...BASE, action: "draft", totalTargetCount: 10_001 }),
+    ).rejects.toThrow();
+    expect(campaignCreateMock).not.toHaveBeenCalled();
   });
 });
