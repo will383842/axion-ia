@@ -115,7 +115,7 @@ describe("C1 : textes de la fiche", () => {
     const r = await rendre({ ...base, appel: APPEL });
     expect(r.subject).toBe("Votre demande est bien arrivée");
     expect(plat(r.text)).toContain(
-      "Votre demande est bien arrivée. Dominique, collaborateur indépendant d'Axion-IA.com, ou notre équipe vous contacte d'ici demain 12 h. Vous pouvez aussi répondre à cet e-mail.",
+      "Votre demande est bien arrivée. Dominique, collaborateur d'Axion-IA.com, ou notre équipe vous contacte d'ici demain 12 h. Vous pouvez aussi répondre à cet e-mail.",
     );
   });
 
@@ -164,7 +164,7 @@ describe("C1 : textes de la fiche", () => {
     });
     expect(r.html).not.toContain("<img src=x");
     expect(r.html).toContain("&lt;img");
-    expect(plat(r.text)).toMatch(/collaborateur indépendant d'Axion-IA\.com/);
+    expect(plat(r.text)).toMatch(/collaborateur d'Axion-IA\.com/);
   });
 
   it("`appel` prime sur le régime garde (une seule promesse dans l'e-mail)", async () => {

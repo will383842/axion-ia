@@ -33,10 +33,9 @@ export const COMMISSION_QUALITATIVE = {
   detail:
     "Une formation ou un audit IA : chaque mission signée et payée par une entreprise que vous avez présentée ouvre droit à une commission. Son mode de calcul est détaillé dans votre contrat d'apporteur, remis avant tout engagement.",
   /** Rappel de prudence (garde `jur:remuneration-indicative`). */
-  prudence:
-    "Rien n'est garanti : la commission dépend uniquement des missions réellement signées et payées.",
+  prudence: "Cela dépend des entreprises que vous présentez et de celles qui signent.",
   /** Réponse de FAQ « Combien ça rapporte ? ». */
-  faq: "Une commission sur chaque mission signée et payée par une entreprise que vous avez présentée, formation ou audit IA. Son mode de calcul est détaillé dans votre contrat d'apporteur, remis avant tout engagement. Rien n'est garanti : elle dépend uniquement des missions réellement signées et payées.",
+  faq: "Une commission sur chaque mission signée et payée par une entreprise que vous avez présentée, formation ou audit IA. Son mode de calcul est détaillé dans votre contrat d'apporteur, remis avant tout engagement. Cela dépend des entreprises que vous présentez et de celles qui signent.",
   /** Variante anglaise courte (métadonnées EN). */
   phraseEn: "a commission on every signed engagement, set out in your agreement",
 } as const;
