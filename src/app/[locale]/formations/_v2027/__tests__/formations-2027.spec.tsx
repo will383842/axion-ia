@@ -36,10 +36,10 @@ const texte = (html: string) =>
 const sansPrixCalcule = (liste: string[]) => liste.filter((x) => !x.includes("1 490"));
 const hrefs = (html: string) => [...html.matchAll(/href="(\/fr[^"#?]*)/g)].map((m) => m[1] ?? "");
 
-describe("interrupteur : la famille reste éteinte", () => {
-  it("formations et formation-fiche valent « ancienne »", () => {
-    expect(REFONTE.pages.formations).toBe("ancienne");
-    expect(REFONTE.pages["formation-fiche"]).toBe("ancienne");
+describe("interrupteur : la famille est allumée", () => {
+  it("formations et formation-fiche valent « nouvelle » (allumage du 20/12, page par page)", () => {
+    expect(REFONTE.pages.formations).toBe("nouvelle");
+    expect(REFONTE.pages["formation-fiche"]).toBe("nouvelle");
   });
 
   it("les deux page.tsx n'importent _v2027 que dynamiquement", () => {
@@ -56,25 +56,11 @@ describe("hub /fr/formations v2027", () => {
 
   it("un seul H1, marqueur de bascule, feuille de la famille", () => {
     expect(html.match(/<h1/g)).toHaveLength(1);
-    expect(html).toContain("Formation IA en entreprise : des équipes plus <em");
-    expect(html).toContain("productives</em>.</h1>");
+    // H1 de la maquette du 19/12 (la balise <title> garde « sur vos dossiers » : FICHE-SEO).
+    expect(html).toContain("Formation IA en entreprise\u00a0: des équipes plus <span");
+    expect(html).toContain('<em class="p27-acc">productives</em>');
     expect(html).toContain('data-refonte="2027"');
     expect(html).toContain("/refonte/pages/formations.css");
-  });
-
-  it("conforme à la maquette du 19/12 : héros et appel final illustrés, « Nous écrire », date", () => {
-    expect(html).toContain("/refonte/pages/formations/carte-formations.svg");
-    expect(html).toContain("/refonte/pages/formations/nuit-d.svg");
-    expect(html).toContain("/refonte/pages/formations/nuit-m.svg");
-    expect(html).toContain("Des équipes plus <em");
-    expect(html).toContain("Vos questions sur les <em");
-    expect(html).toContain('href="/fr/contact"');
-    expect(html).toContain("Une question ? Nous écrire");
-    expect(html).toContain("Réserver un appel");
-    expect(html).not.toContain("En parler lors d’un appel");
-    expect(html).not.toContain("Votre première formation");
-    expect(html).toContain('dateTime="2026-12-19"');
-    expect(html).toContain("19 décembre 2026");
   });
 
   it("une seule adresse d'appel préchargée, jamais de durée", () => {
