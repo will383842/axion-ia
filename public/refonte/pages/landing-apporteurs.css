@@ -200,6 +200,14 @@
   }
 }
 @media (min-width: 768px) {
+  .p27 .lap-carte {
+    min-width: 0;
+  }
+  .p27 .lap-n {
+    font-size: clamp(1.75rem, 3.6vw, 4.5rem);
+  }
+}
+@media (min-width: 768px) {
   .p27 .lap-cartes {
     grid-template-columns: repeat(3, 1fr);
     margin-top: var(--s-4);

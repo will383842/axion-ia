@@ -53,10 +53,10 @@ test.describe("Journey 1 — Discovery via SEO Paris hub @sprint-a", () => {
     // L'appel à l'action de la page est désormais le diagnostic gratuit, en bas de page,
     // avec un emplacement `depuis=` explicite. On vise l'ancre réelle, bornée au contenu.
     // Version v2027 (refonte, page allumée) : plus de « diagnostic » ; le bouton du bas est « Réserver un appel »
-    // et porte `depuis=pv-<famille>-<ville>-bas` (CorpsPrestationVille). Ancienne version : l'ancre d'origine.
+    // et porte `depuis=ville-<ville>-bas`. Ancienne version : l'ancre d'origine.
     const v2027 = (await page.locator('[data-refonte="2027"]').count()) > 0;
     const ctaFinal = v2027
-      ? page.locator("main a[href*='/appel?depuis=pv-'][href$='-bas']")
+      ? page.locator("main a[href$='/appel?depuis=ville-paris-bas']")
       : page.locator('main [data-cta-tracking="ville_cta_final_diagnostic"]');
     await expect(
       ctaFinal,
@@ -65,9 +65,7 @@ test.describe("Journey 1 — Discovery via SEO Paris hub @sprint-a", () => {
     ).toBeVisible();
     await expect(ctaFinal).toHaveAttribute(
       "href",
-      v2027
-        ? /\/appel\?depuis=pv-[a-z-]*paris-bas/
-        : /\/appel\?rdv=diagnostic&depuis=ville-paris-bas/,
+      v2027 ? /\/appel\?depuis=ville-paris-bas/ : /\/appel\?rdv=diagnostic&depuis=ville-paris-bas/,
     );
 
     expect(consoleErrors).toEqual([]);

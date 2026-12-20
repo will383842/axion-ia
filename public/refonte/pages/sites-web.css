@@ -386,3 +386,6 @@
 .p27 .sw-fr-carte {
   max-width: none;
 }
+
+/* Contraste : les territoires d'outre-mer de la carte (composant partagé, texte `text-fg`) sont posés sur la bande brique. */
+.p27 .sw-fr-carte a.text-fg { color: var(--color-paper); }
