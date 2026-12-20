@@ -6,7 +6,7 @@
 - **Mise à jour de la branche relue pendant la recette** : elle est passée à `ce7ff740`. Elle a repris le premier
   commit de #4204 (`900669e9`, points 1 à 4), et l'autre routine a ajouté « le sujet choisi par le client avant la
   prise » (`6fa6af68`), qui n'a **pas** été relu ici. Sur `ce7ff740`, les tests de l'espace, de `src/lib/equipe` et du
-  point 1 passent (111 fichiers, 1 577 tests). Il reste dans #4204 le parcours 29 (k), qui se fusionne sans conflit.
+  point 1 passent (111 fichiers, 1 577 tests). #4204 a été fusionnée (`fa1300c9`) et le parcours 29 (k) a été repris ensuite (`abdb0eb2`) : toutes les corrections de cette recette sont dans `claude/appel-assemblage` (tête `e4fe1c8a` au moment de cette mise à jour).
 
 ## Verdict : À CORRIGER sur la tête relue ; BON AVEC RÉSERVES une fois #4204 reprise
 
