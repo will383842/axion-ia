@@ -104,8 +104,16 @@ export interface PreuveAvenant {
   texteRempli: string;
   /** SHA-256 du `texteRempli` ci-dessus, distinct de l'empreinte du modèle. */
   texteRempliSha256: string;
-  /** SHA-256 du texte de la version du contrat acceptée (2.8). */
+  /** SHA-256 du texte de la version du contrat acceptée (2.8), ou du MODÈLE 2.11 pour l'avenant n° 2. */
   texteContratSha256: string;
+  /**
+   * Avenant n° 2 seulement : le contrat 2.11 REMPLI au nom de l'apporteur (sans champ `{{…}}`, date du clic comprise),
+   * figé au clic à côté de l'empreinte du modèle. Absent (preuves d'avant, avenant n° 1) : le PDF joint est celui
+   * d'avant.
+   */
+  contratRempli?: string;
+  /** SHA-256 de `contratRempli`. */
+  contratRempliSha256?: string;
   /** Version que l'apporteur quitte (celle qu'il a signée). */
   versionDepart: string;
   /** Version qu'il accepte. */
@@ -113,7 +121,13 @@ export interface PreuveAvenant {
 }
 
 export type RefusAvenant =
-  "non_signe" | "rien_a_accepter" | "cases" | "cases_2_11" | "texte_modifie" | "statut_final";
+  | "non_signe"
+  | "rien_a_accepter"
+  | "cases"
+  | "cases_2_11"
+  | "texte_modifie"
+  | "statut_final"
+  | "dossier_incomplet";
 
 export const LIBELLE_REFUS_AVENANT: Readonly<Record<RefusAvenant, string>> = {
   non_signe: "Cette page est réservée aux apporteurs dont le contrat est signé.",
@@ -123,6 +137,7 @@ export const LIBELLE_REFUS_AVENANT: Readonly<Record<RefusAvenant, string>> = {
   texte_modifie:
     "Le texte de l'avenant ou du contrat a été mis à jour depuis l'affichage de cette page. Rechargez la page, relisez-le, puis acceptez.",
   statut_final: "Vous avez déjà répondu à cette mise à jour de contrat.",
+  dossier_incomplet: "Votre dossier est incomplet, écrivez-nous.",
 };
 
 /** Clé R2 du PDF de l'avenant accepté (comme `cleContratApporteur`, avec l'horodatage pour qu'une course n'écrase pas la bonne preuve). */

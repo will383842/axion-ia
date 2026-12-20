@@ -102,6 +102,12 @@ describe("page de l'avenant n° 2", () => {
     expect(html).toContain('data-version="2.11"');
   });
 
+  it("les tableaux du contrat sont atteignables au clavier (région nommée)", async () => {
+    const html = await rendre();
+    expect(html).toContain('aria-label="Tableau du contrat, défilement horizontal"');
+    expect(html).toContain('tabindex="0" role="region"');
+  });
+
   it("l'avenant se lit rempli au nom de l'apporteur ; aucun « SHA-256 » à l'écran", async () => {
     const html = await rendre();
     expect(html).not.toMatch(/\{\{[A-Z_0-9]+\}\}/);

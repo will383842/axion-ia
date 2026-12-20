@@ -11,7 +11,10 @@ import { CONSULTATION } from "@/lib/content-disposition";
 import { getSignedUrlR2, isR2Configured } from "@/lib/r2-storage";
 
 import { avenantActif, avenantsAcceptes } from "@/features/apporteurs-reseau/avenant/depot";
-import { cleContratAvenant, nomsDesPieces } from "@/features/apporteurs-reseau/avenant/noms-pieces";
+import {
+  cleContratDeLaLigne,
+  nomsDesPieces,
+} from "@/features/apporteurs-reseau/avenant/noms-pieces";
 import { contrat2_11Actif } from "@/features/apporteurs-reseau/interrupteur-contrat-2-11";
 import {
   avenant28Affiche,
@@ -131,7 +134,7 @@ async function avenantsRemis(
     if (!vue) continue;
     const lienContrat = await lienPieceDeLaLigne(
       ctx,
-      cleContratAvenant(dossierId, l.texteContratSha256, l.versionCible),
+      cleContratDeLaLigne(dossierId, l),
       l.id,
       "contrat",
       noms.contrat,

@@ -42,6 +42,25 @@ function regleReservationEnService(): boolean {
   return versionAtteint(CONTRAT_VERSION, VERSION_REGLE_RESERVATION) || contrat2_11Actif();
 }
 
+/**
+ * Deux questions distinctes. « Peut-on PROPOSER le n° 2 ? » reste sous `contrat2_11Actif()`. « Le n° 2 ENREGISTRÉ, ou
+ * le contrat 2.11 SIGNÉ, produit-il son effet ? » se lit sur le dossier lui-même : contrat signé en 2.11, ou avenant
+ * en vigueur à la date jugée qui vise la 2.11 — quels que soient l'interrupteur et la notice publique.
+ */
+function reservationPorteeParLeDossier(
+  signature: unknown,
+  avenant: unknown,
+  date: unknown,
+): boolean {
+  if (versionAtteint(versionDeLaSignature(signature), VERSION_REGLE_RESERVATION)) return true;
+  if (!(date instanceof Date) || !Number.isFinite(date.getTime())) return false;
+  const enVigueur = avenantEnVigueur(avenant, date);
+  return (
+    enVigueur !== null &&
+    versionAtteint(versionCibleUnAvenant(enVigueur), VERSION_REGLE_RESERVATION)
+  );
+}
+
 /** Forme canonique : 1 à 4 composantes de 1 à 4 chiffres, sans zéro de tête (« 2.08 » : refusé). */
 const VERSION_CANONIQUE = /^(0|[1-9]\d{0,3})(\.(0|[1-9]\d{0,3})){0,3}$/;
 
@@ -216,7 +235,9 @@ export function regleDe(
   // à la confirmation par le silence plutôt que d'appliquer une règle sans base contractuelle.
   if (!versionAtteint(CONTRAT_VERSION, VERSION_REGLE_RENDEZ_VOUS)) return null;
   // Lot 5b : la réservation suffit, seulement interrupteur 5b allumé ET contrat 2.11 en service.
-  const reservationPossible = reservationSuffit && regleReservationEnService();
+  const reservationPossible =
+    reservationSuffit &&
+    (regleReservationEnService() || reservationPorteeParLeDossier(signature, avenant, recueAt));
   if (versionAuMoins(signature, VERSION_REGLE_RENDEZ_VOUS)) {
     if (!reservationPossible) return "rendez_vous";
     if (versionAuMoins(signature, VERSION_REGLE_RESERVATION)) return "reservation";
@@ -260,7 +281,11 @@ export function modeDeValidation(e: {
   reservationSuffit: boolean;
 }): "reservation" | "tenu" {
   if (e.reservationSuffit !== true) return "tenu";
-  if (!regleReservationEnService()) return "tenu";
+  if (
+    !regleReservationEnService() &&
+    !reservationPorteeParLeDossier(e.signature, e.avenant, e.prisAt)
+  )
+    return "tenu";
   if (e.regleLigne === "reservation") return "reservation";
   if (versionAuMoins(e.signature, VERSION_REGLE_RESERVATION)) return "reservation";
   if (!(e.prisAt instanceof Date) || !Number.isFinite(e.prisAt.getTime())) return "tenu";

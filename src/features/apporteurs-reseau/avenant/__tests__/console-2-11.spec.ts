@@ -13,6 +13,7 @@ const h = vi.hoisted(() => ({
   apporteurs: [] as Record<string, unknown>[],
   enregistres: new Map<string, unknown[]>(),
   enCours: [] as { apporteurId: string }[],
+  declines: [] as { apporteurId: string }[],
   creerProposition: vi.fn(),
   avenantActif: vi.fn(),
   lireAvenantsEnregistres: vi.fn(),
@@ -60,11 +61,15 @@ vi.mock("@/lib/prisma", () => ({
 }));
 
 import {
+  enregistrerAcceptationAvenant,
+  relancerAvenant,
   lireAvenantPourLaConsole,
   lireEligiblesAvenant,
   proposerAvenant,
   proposerAvenantATous,
 } from "../console";
+import { piecesDeLAvenantEnregistre } from "../pieces";
+import { prisma } from "@/lib/prisma";
 import { TEXTE_AVENANT_2_8, TEXTE_AVENANT_SHA256, TEXTE_CONTRAT_SHA256 } from "../console-texte";
 import {
   TEXTE_AVENANT_2_11,
@@ -120,7 +125,10 @@ beforeEach(() => {
     for (const id of ids) if (h.enregistres.has(id)) m.set(id, h.enregistres.get(id) ?? []);
     return m;
   });
-  h.findManyAvenant.mockImplementation(async () => h.enCours);
+  h.declines = [];
+  h.findManyAvenant.mockImplementation(async (a: { where?: { statut?: unknown } }) =>
+    a?.where?.statut === "decline" ? h.declines : h.enCours,
+  );
   h.findFirstAvenant.mockResolvedValue(null);
   h.creerProposition.mockResolvedValue({ id: "L", statut: "propose" });
   h.envoyer.mockResolvedValue("envoye");
@@ -257,6 +265,22 @@ describe("allumé : « Proposer à tous » ne mélange jamais les deux avenants"
     expect((await lireEligiblesAvenant(2)).map((e) => e.id)).toEqual([ID_26_N1]);
   });
 
+  it("un apporteur qui a décliné le n° 2 n'est pas dans « Proposer à tous » ; l'équipe peut le lui proposer seule", async () => {
+    h.declines = [{ apporteurId: ID_29 }];
+    expect((await lireEligiblesAvenant(2)).map((e) => e.id)).toEqual([ID_26_N1]);
+    const r = await proposerAvenantATous(2);
+    expect(r).toMatchObject({ ok: true, proposes: 1 });
+    expect(h.creerProposition.mock.calls.map(([e]) => e.apporteurId)).toEqual([ID_26_N1]);
+    // un par un : toujours possible
+    expect(await proposerAvenant(ID_29, 2)).toMatchObject({ ok: true });
+  });
+
+  it("le refus du n° 1 n'exclut pas du n° 2 ; « Proposer à tous » du n° 1 est inchangé", async () => {
+    // un refus ne porte jamais sur autre chose que sa propre cible (la requête filtre sur 2.11)
+    await lireEligiblesAvenant(1);
+    expect(h.findManyAvenant.mock.calls.some(([a]) => a?.where?.statut === "decline")).toBe(false);
+  });
+
   it("proposer à tous le n° 2 : seuls des n° 2 sont écrits", async () => {
     const r = await proposerAvenantATous(2);
     expect(r).toMatchObject({ ok: true, proposes: 2, enEchec: 0 });
@@ -322,5 +346,57 @@ describe("éteint : le chemin d'avant, sans lecture ni champ nouveau", () => {
   });
   it("« Proposer à tous » : la lecture d'avant, le numéro ignoré", async () => {
     expect((await lireEligiblesAvenant(2)).map((e) => e.id)).toEqual([ID_26, ID_26_N1]);
+  });
+
+  describe("une ligne 2.11 déjà écrite, interrupteur éteint", () => {
+    const ligne = (statut: string, extra: Record<string, unknown> = {}) => ({
+      id: "L9",
+      statut,
+      versionDepart: "2.9",
+      versionCible: "2.11",
+      proposeAt: new Date("2026-01-01T00:00:00Z"),
+      relanceAt: null,
+      accepteAt: null,
+      enregistreAt: null,
+      pdfCle: "cle.pdf",
+      ...extra,
+    });
+    it("enregistrer un n° 2 accepté : l'e-mail porte la version 2.11, pas 2.8", async () => {
+      h.avenantActif.mockResolvedValue(ligne("accepte"));
+      vi.mocked(piecesDeLAvenantEnregistre).mockResolvedValue({ ok: true, pieces: [] } as never);
+      vi.mocked(prisma.apporteurAvenant.updateMany).mockResolvedValue({ count: 1 } as never);
+      expect(await enregistrerAcceptationAvenant(ID_29)).toMatchObject({ ok: true });
+      expect(h.envoyer.mock.calls[0]?.[0].payload).toMatchObject({
+        versionCible: "2.11",
+        versionSignee: "2.9",
+      });
+    });
+    it("une ligne n° 1 garde exactement sa charge d'avant (aucune version)", async () => {
+      h.avenantActif.mockResolvedValue(
+        ligne("accepte", { versionDepart: "2.6", versionCible: "2.8" }),
+      );
+      vi.mocked(piecesDeLAvenantEnregistre).mockResolvedValue({ ok: true, pieces: [] } as never);
+      vi.mocked(prisma.apporteurAvenant.updateMany).mockResolvedValue({ count: 1 } as never);
+      await enregistrerAcceptationAvenant(ID_26);
+      expect(h.envoyer.mock.calls[0]?.[0].payload).not.toHaveProperty("versionCible");
+    });
+    it("relancer un n° 2 proposé : refus clair, rien n'est écrit, rien ne part", async () => {
+      h.avenantActif.mockResolvedValue(ligne("propose"));
+      const r = await relancerAvenant(ID_29, new Date("2026-03-01T00:00:00Z"));
+      expect(r).toMatchObject({ ok: false });
+      expect(r.message).toMatch(/2\.11/);
+      expect(prisma.apporteurAvenant.updateMany).not.toHaveBeenCalled();
+      expect(h.envoyer).not.toHaveBeenCalled();
+    });
+    it("relancer un n° 1 proposé : comme avant", async () => {
+      h.avenantActif.mockResolvedValue(
+        ligne("propose", { versionDepart: "2.6", versionCible: "2.8" }),
+      );
+      vi.mocked(prisma.apporteurAvenant.updateMany).mockResolvedValue({ count: 1 } as never);
+      expect(await relancerAvenant(ID_26, new Date("2026-03-01T00:00:00Z"))).toMatchObject({
+        ok: true,
+      });
+      expect(h.envoyer.mock.calls[0]?.[0].payload).not.toHaveProperty("versionCible");
+    });
   });
 });

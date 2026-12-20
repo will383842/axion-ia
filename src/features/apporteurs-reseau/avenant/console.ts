@@ -44,7 +44,7 @@ import {
 } from "./texte-avenant-2-11";
 import { avenantPourVersion, versionEnVigueur, type AvenantAProposer } from "./cible";
 import type { PieceAvenant } from "./noms-pieces";
-import { cleContratAvenant, clePreuveAvenant, piecesDeLAvenantEnregistre } from "./pieces";
+import { cleContratDeLaLigne, clePreuveAvenant, piecesDeLAvenantEnregistre } from "./pieces";
 
 // ── Éligibilité ──────────────────────────────────────────────────────────
 
@@ -268,21 +268,18 @@ export async function lireAvenantsDesApporteurs(
   maintenant: Date = new Date(),
 ): Promise<Record<string, { statut: StatutAvenant; relancePossible: boolean }>> {
   if (ids.length === 0) return {};
-  const allume = contrat2_11Actif();
   const lignes = await prisma.apporteurAvenant.findMany({
     where: { apporteurId: { in: [...ids] }, statut: { in: [...STATUTS_ACTIFS] } },
     select: { apporteurId: true, statut: true, proposeAt: true, relanceAt: true },
-    // Contrat 2.11 allumé : deux lignes possibles par apporteur (n° 1 enregistré, n° 2 en cours). La ligne EN COURS
-    // l'emporte, puis la plus récente : lues dans cet ordre, la première vue par apporteur est gardée.
-    ...(allume ? { orderBy: { numero: "desc" as const } } : {}),
+    // Deux lignes possibles par apporteur (n° 1 enregistré, n° 2 en cours), même interrupteur éteint. La ligne EN
+    // COURS l'emporte, puis la plus récente : lues dans cet ordre, la première vue par apporteur est gardée.
+    orderBy: { numero: "desc" as const },
   });
-  if (allume) {
-    const rang = (st: string) => ((STATUTS_EN_COURS as readonly string[]).includes(st) ? 0 : 1);
-    lignes.sort((x, y) => rang(x.statut) - rang(y.statut));
-  }
+  const rang = (st: string) => ((STATUTS_EN_COURS as readonly string[]).includes(st) ? 0 : 1);
+  lignes.sort((x, y) => rang(x.statut) - rang(y.statut));
   const sortie: Record<string, { statut: StatutAvenant; relancePossible: boolean }> = {};
   for (const l of lignes) {
-    if (allume && sortie[l.apporteurId]) continue;
+    if (sortie[l.apporteurId]) continue;
     sortie[l.apporteurId] = {
       statut: l.statut as StatutAvenant,
       relancePossible:
@@ -354,10 +351,7 @@ export async function lirePdfAvenant(
       : await avenantActif(apporteurId);
   if (!ligne) return null;
   if (quel === "avenant") return ligne.pdfCle ? getObjectBufferR2(ligne.pdfCle) : null;
-  if (quel === "contrat")
-    return getObjectBufferR2(
-      cleContratAvenant(apporteurId, ligne.texteContratSha256, ligne.versionCible),
-    );
+  if (quel === "contrat") return getObjectBufferR2(cleContratDeLaLigne(apporteurId, ligne));
   const sha = (ligne.preuve as { texteRempliSha256?: unknown } | null)?.texteRempliSha256;
   if (typeof sha !== "string") return null;
   return getObjectBufferR2(clePreuveAvenant(apporteurId, ligne.id, sha));
@@ -381,6 +375,15 @@ async function lireEligiblesAllume(
     select: { apporteurId: true },
   });
   const aExclure = new Set(enCours.map((l) => l.apporteurId));
+  // Avenant n° 2 : « Proposer à tous » n'inclut pas un apporteur qui a décliné ce même avenant (l'équipe peut encore
+  // le lui proposer un par un). Avenant n° 1 : inchangé.
+  if (numero === 2) {
+    const declines = await prisma.apporteurAvenant.findMany({
+      where: { apporteurId: { in: ids }, statut: "decline", versionCible: "2.11" },
+      select: { apporteurId: true },
+    });
+    for (const d of declines) aExclure.add(d.apporteurId);
+  }
   const enregistres = await lireAvenantsEnregistres(ids);
   const sorties: Array<{ id: string; nom: string; versionSignee: string }> = [];
   for (const l of lignes) {
@@ -461,12 +464,18 @@ async function envoyerEmailAvenant(
   return envoyer(preparerEmailAvenant(a, gabarit, extra, jobId, attachments, versions));
 }
 
-/** Les versions d'une ligne lue, pour la charge de l'e-mail : seulement contrat 2.11 allumé. */
+/**
+ * Les versions d'une ligne lue, pour la charge de l'e-mail : lues SUR LA LIGNE, sans condition
+ * d'interrupteur. Une ligne n° 1 (cible 2.8) garde exactement la charge d'avant.
+ */
 function versionsDeLaLigne(ligne: { versionDepart: string; versionCible: string }) {
-  return contrat2_11Actif()
-    ? { depart: ligne.versionDepart, cible: ligne.versionCible }
-    : undefined;
+  return ligne.versionCible === "2.8"
+    ? undefined
+    : { depart: ligne.versionDepart, cible: ligne.versionCible };
 }
+
+const MESSAGE_RELANCE_2_11_ETEINT =
+  "La relance de l'avenant n° 2 (contrat 2.11) n'est pas possible tant que ce contrat n'est pas ouvert.";
 
 export type GesteAvenant = "proposer" | "relancer" | "retirer";
 
@@ -543,6 +552,8 @@ export async function apercuAvenant(
       ],
     };
   }
+  if (ligne.versionCible === "2.11" && !contrat2_11Actif())
+    return { ok: false, message: MESSAGE_RELANCE_2_11_ETEINT };
   if (!relancePossible(ligne.proposeAt, ligne.relanceAt, maintenant)) {
     return {
       ok: false,
@@ -709,6 +720,8 @@ export async function relancerAvenant(
   const ligne = await avenantActif(apporteurId);
   if (!ligne || ligne.statut !== "propose")
     return { ok: false, message: "Aucun avenant à relancer." };
+  if (ligne.versionCible === "2.11" && !contrat2_11Actif())
+    return { ok: false, message: MESSAGE_RELANCE_2_11_ETEINT };
   if (!relancePossible(ligne.proposeAt, ligne.relanceAt, maintenant)) {
     return {
       ok: false,

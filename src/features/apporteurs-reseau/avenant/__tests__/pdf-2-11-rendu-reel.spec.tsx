@@ -87,6 +87,9 @@ describe("avenant n° 2 : rendu réel des trois PDF", () => {
     const t = lire(b);
     if (t === null) return;
     expect(t).toContain("Avenant n° 2");
+    // Le titre `# …` est un titre : jamais un dièse imprimé.
+    expect(t).not.toContain("# Avenant");
+    expect(t).not.toMatch(/(^|\s)# /);
     expect(t).toContain("Martin Dupont");
     expect(t).toContain("Certificat de preuve d'acceptation");
     expect(t).toContain("de la version 2.9 vers la version 2.11");
@@ -131,6 +134,38 @@ describe("avenant n° 2 : rendu réel des trois PDF", () => {
     if (t === null) return;
     expect(t).toContain("version 2.11");
     expect(t).toContain(empreinte(CONTRAT_V2_11_MARKDOWN).slice(0, 16));
+  });
+
+  it("le contrat 2.11 rempli : lisible, sans champ, pied avec les deux empreintes nommées", async () => {
+    const texte = CONTRAT_V2_11_MARKDOWN.replace(/\{\{[A-Z_0-9]+\}\}/g, "Valeur remplie");
+    const b = await rendreContratAvenantPdf({
+      texte,
+      version: "2.11",
+      empreinteModele: TEXTE_CONTRAT_2_11_SHA256,
+    });
+    expect(b.subarray(0, 4).toString()).toBe("%PDF");
+    const t = lire(b);
+    if (t === null) return;
+    expect(t).not.toContain("{{");
+    expect(t).toContain("empreinte du modèle : " + TEXTE_CONTRAT_2_11_SHA256.slice(0, 16));
+    expect(t).toContain("empreinte du contrat rempli : " + empreinte(texte).slice(0, 16));
+  });
+
+  it("la preuve d'un contrat rempli nomme son empreinte, à côté de celle du modèle", async () => {
+    const b = await rendrePreuveAvenantPdf({
+      versionDepart: "2.9",
+      versionCible: "2.11",
+      preuve: {
+        ...preuve(CLES_OBLIGATOIRES),
+        contratRempli: "x",
+        contratRempliSha256: "e".repeat(64),
+      },
+    });
+    const t = lire(b);
+    if (t === null) return;
+    expect(t).toContain("rempli au nom de l'Apporteur");
+    expect(t).toContain("e".repeat(64));
+    expect(t).toContain(aplatir(TEXTE_CONTRAT_2_11_SHA256));
   });
 
   it("un avenant n° 1 (sans détail de cases) garde le certificat de l'article 7", async () => {

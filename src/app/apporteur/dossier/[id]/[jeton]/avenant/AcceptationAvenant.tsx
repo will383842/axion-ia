@@ -2,7 +2,7 @@
 // use-client: les 2 cases de l'article 7 de l'avenant, et les deux boutons « J'accepte » /
 // « Je préfère garder ma version actuelle ». Le serveur revérifie tout.
 
-import { useState, useTransition } from "react";
+import { useState, useSyncExternalStore, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
 import {
@@ -15,6 +15,26 @@ import {
 } from "@/features/apporteurs-reseau/avenant/acceptation-regles";
 
 import { accepterAvenantAction, declinerAvenantAction, type Resultat } from "./actions";
+
+/** Identifiant de la liste de cases de l'avenant n° 2 : sert à relire l'état réel des cases au montage. */
+const ID_CASES_AVENANT = "cases-avenant-liste";
+
+/**
+ * Les cases DÉJÀ cochées dans la page rendue par le serveur, avant que React ne reprenne la main (réseau lent : la
+ * personne a pu cocher avant l'hydratation). Lu pendant le premier rendu, avant que React ne remette les cases à leur
+ * état initial. Côté serveur, ou sans la liste dans la page (navigation côté client) : aucune.
+ */
+function casesDejaCochees(): string[] {
+  if (typeof document === "undefined") return [];
+  const liste = document.getElementById(ID_CASES_AVENANT);
+  if (!liste) return [];
+  return Array.from(liste.querySelectorAll<HTMLInputElement>('input[type="checkbox"]:checked')).map(
+    (c) => c.value,
+  );
+}
+
+/** Abonnement sans objet : `useSyncExternalStore` ne sert ici qu'à distinguer le rendu serveur du montage. */
+const sAbonnerSansRien = () => () => undefined;
 
 const carte = "bg-paper shadow-card rounded-2xl p-4 sm:p-5";
 const boutonPrincipal =
@@ -54,7 +74,16 @@ export function AcceptationAvenant({
   cases?: readonly CaseAvenantListe[];
 }) {
   const router = useRouter();
-  const [cases, setCases] = useState<string[]>([]);
+  // Le premier rendu reste celui du serveur (aucune case) : pas d'écart d'hydratation. L'état réel des cases est relu
+  // pendant ce premier rendu, puis repris dès le montage, avant toute peinture.
+  const [dejaCochees] = useState<string[]>(() => (liste ? casesDejaCochees() : []));
+  const monte = useSyncExternalStore(
+    sAbonnerSansRien,
+    () => true,
+    () => false,
+  );
+  const [choix, setChoix] = useState<string[] | null>(null);
+  const cases = choix ?? (monte ? dejaCochees : []);
   const [enCours, demarrer] = useTransition();
   const [erreur, setErreur] = useState<string | null>(null);
   const [fini, setFini] = useState<"accepte" | "decline" | null>(null);
@@ -65,7 +94,10 @@ export function AcceptationAvenant({
 
   function basculer(cle: string) {
     setErreur(null);
-    setCases((c) => (c.includes(cle) ? c.filter((x) => x !== cle) : [...c, cle]));
+    setChoix((c) => {
+      const base = c ?? dejaCochees;
+      return base.includes(cle) ? base.filter((x) => x !== cle) : [...base, cle];
+    });
   }
 
   function envoyer(action: (fd: FormData) => Promise<Resultat>, decision: "accepte" | "decline") {
@@ -135,7 +167,7 @@ export function AcceptationAvenant({
   }
 
   const casesListe = liste ? (
-    <fieldset className="mt-1">
+    <fieldset id={ID_CASES_AVENANT} className="mt-1">
       <legend className="text-fg-soft text-[15px]">
         Les trois premières cases sont obligatoires pour accepter. La quatrième est facultative : si
         vous ne la cochez pas, cela ne change rien à la mise à jour.

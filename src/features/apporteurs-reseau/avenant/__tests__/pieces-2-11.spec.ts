@@ -177,3 +177,71 @@ describe("pièces de l'e-mail d'enregistrement d'un avenant n° 2", () => {
     expect(r.ok).toBe(false);
   });
 });
+
+describe("pièces d'un avenant n° 2 dont la preuve porte le contrat rempli", () => {
+  const contratRempli = "# Contrat 2.11\n\nContrat rempli pour Camille Essai, sans champ.";
+  const avecRempli = (surcharge: Record<string, unknown> = {}) => {
+    const base = ligne();
+    return {
+      ...base,
+      preuve: {
+        ...base.preuve,
+        contratRempli,
+        contratRempliSha256: sha256Texte(contratRempli),
+        ...surcharge,
+      },
+    };
+  };
+
+  it("le PDF joint est rendu avec le texte rempli de la preuve et les deux empreintes ; clé propre", async () => {
+    const r = await piecesDeLAvenantEnregistre(ID, avecRempli());
+    if (!r.ok) throw new Error("pièces attendues");
+    const contrat = h.rendus.find((x) => x.quoi === "contrat")?.arg as {
+      texte: string;
+      empreinteModele?: string;
+    };
+    expect(contrat.texte).toBe(contratRempli);
+    expect(contrat.empreinteModele).toBe(TEXTE_CONTRAT_2_11_SHA256);
+    expect(r.pieces[1]?.r2Key).toBe(
+      `apporteurs/${ID}/contrat-2.11-rempli-${sha256Texte(contratRempli).slice(0, 16)}.pdf`,
+    );
+    expect(r.pieces[1]?.filename).toBe(NOM_CONTRAT_2_11_JOINT);
+  });
+
+  it("le texte rempli vient de la preuve : un contrat déployé retouché depuis ne bloque rien", async () => {
+    const r = await piecesDeLAvenantEnregistre(
+      ID,
+      avecRempli({ texteContratSha256: "f".repeat(64) }) as never,
+    );
+    // l'empreinte du modèle ne correspond plus à la ligne : refus d'empreinte, pas d'« introuvable »
+    expect(r.ok).toBe(false);
+    const ok = await piecesDeLAvenantEnregistre(ID, {
+      ...avecRempli({ texteContratSha256: "f".repeat(64) }),
+      texteContratSha256: "f".repeat(64),
+    });
+    expect(ok.ok).toBe(true);
+  });
+
+  it("texte rempli altéré (empreinte différente) : refus, rien n'est rendu, équipe alertée", async () => {
+    const r = await piecesDeLAvenantEnregistre(
+      ID,
+      avecRempli({ contratRempli: contratRempli + "!" }),
+    );
+    expect(r.ok).toBe(false);
+    expect(h.alertes.length).toBeGreaterThan(0);
+    expect(h.rendus.some((x) => x.quoi === "contrat")).toBe(false);
+  });
+
+  it("un seul des deux champs : preuve illisible, refus", async () => {
+    const r = await piecesDeLAvenantEnregistre(ID, avecRempli({ contratRempliSha256: undefined }));
+    expect(r.ok).toBe(false);
+  });
+
+  it("preuve sans contrat rempli : comportement d'avant (modèle, clé d'avant)", async () => {
+    const r = await piecesDeLAvenantEnregistre(ID, ligne());
+    if (!r.ok) throw new Error("pièces attendues");
+    expect(r.pieces[1]?.r2Key).not.toContain("rempli");
+    const contrat = h.rendus.find((x) => x.quoi === "contrat")?.arg as { empreinteModele?: string };
+    expect(contrat.empreinteModele).toBeUndefined();
+  });
+});

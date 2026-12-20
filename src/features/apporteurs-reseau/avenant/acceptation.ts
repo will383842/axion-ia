@@ -31,13 +31,14 @@ import { STATUTS_JURIDIQUES } from "@/lib/statut-juridique";
 import { CONTRAT_V2_MARKDOWN } from "../contrat-v2";
 import { CONTRAT_V2_11_MARKDOWN, CONTRAT_VERSION_2_11 } from "../contrat-v2-11";
 import { contrat2_11Actif } from "../interrupteur-contrat-2-11";
-import { empreinte } from "../contrat-pdf";
+import { empreinte, texteDuContrat } from "../contrat-pdf";
 import { lireDossierParLien } from "../donnees";
 import { JETON_EMPRUNT } from "../emprunt/jeton-emprunt";
 import { MESSAGE_SIGNATURE_EMPRUNT } from "../emprunt/message-signature";
 import { dateFrancaise, etatDeLaPage, valeursDuContrat } from "../signature-regles";
 import { AvenantErreur, changerStatut } from "./depot";
 import { rendreAvenantPdf } from "./acceptation-pdf";
+import { signalerErreurReseau } from "../signaler";
 import { poserContratAccepte } from "./pieces";
 import { remplirTexteAvenant2_8, sha256Texte, type ValeursAvenant2_8 } from "./console-texte";
 import {
@@ -50,7 +51,11 @@ import {
   obligatoiresCochees,
   type PreuveAvenant,
 } from "./acceptation-regles";
-import { CASES_AVENANT_2_11, remplirTexteAvenant2_11 } from "./texte-avenant-2-11";
+import {
+  CASES_AVENANT_2_11,
+  VERSIONS_SIGNEES_AVENANT_2_11,
+  remplirTexteAvenant2_11,
+} from "./texte-avenant-2-11";
 
 export type DecisionAvenant = "accepte" | "decline";
 
@@ -97,6 +102,11 @@ export function remplirAvenantAccepte(
     texteContratSha256: string;
     /** « 2.11 » : avenant n° 2 (`remplirTexteAvenant2_11`). Absent ou autre : avenant n° 1, comme avant. */
     versionCible?: string;
+    /**
+     * Avenant n° 2 d'un apporteur dont l'avenant n° 1 est en vigueur : sa ligne enregistrée (version signée d'alors, date
+     * d'enregistrement). Absent : l'avenant n° 1 n'est pas en vigueur, rendu inchangé.
+     */
+    avenantUn?: { versionDepart: string; enregistreAt: Date } | null;
   },
   maintenant: Date,
   /**
@@ -108,6 +118,12 @@ export function remplirAvenantAccepte(
 ): { texte: string; sha256: string } {
   const v = valeursDuContrat(dossier, maintenant);
   const identite = v.identite;
+  const portee =
+    avenant.versionCible === CONTRAT_VERSION_2_11 &&
+    avenant.avenantUn &&
+    avenant.avenantUn.versionDepart !== avenant.versionDepart
+      ? avenant.avenantUn
+      : null;
   const valeurs: ValeursAvenant2_8 = {
     apporteurPartie: v.denomination ?? identite,
     apporteurStatut: libelleStatut(v.statutJuridique),
@@ -117,7 +133,11 @@ export function remplirAvenantAccepte(
       : `dont l'adresse est ${v.siege}`,
     // Un entrepreneur individuel est partie en son nom propre : pas de représentant.
     apporteurRepresentant: v.denomination ? `, représentée par ${identite}` : "",
-    versionSignee: avenant.versionDepart,
+    // Signé avant la 2.8 puis porté à la version en vigueur par l'avenant n° 1 : le texte dit les deux, avec la date
+    // d'effet du n° 1 ; la date de contresignature et l'empreinte restent celles du contrat SIGNÉ.
+    versionSignee: portee
+      ? `${portee.versionDepart}, portée à la version ${avenant.versionDepart} par l'avenant n° 1 ayant pris effet le ${dateFrancaise(portee.enregistreAt)}`
+      : avenant.versionDepart,
     dateContresignature: dateFrancaise(dossier.signeParSocieteAt ?? maintenant),
     // La preuve cite l'empreinte du contrat signé. Un dossier sans contresignature archivée
     // (donnée ancienne) garde une mention explicite plutôt qu'un champ vide.
@@ -132,6 +152,17 @@ export function remplirAvenantAccepte(
   // figé dans la preuve reste exactement celui que l'apporteur a lu.
   if (avenant.versionCible === CONTRAT_VERSION_2_11) {
     const { contrat2_8Sha256, ...reste } = valeurs;
+    if (portee) {
+      // La phrase de la version signée n'est pas une version : le contrôle des versions admises porte sur la version
+      // EN VIGUEUR (même contrôle que `remplirTexteAvenant2_11`), et le modèle se remplit par le même moteur.
+      if (!VERSIONS_SIGNEES_AVENANT_2_11.includes(avenant.versionDepart))
+        throw new Error("Avenant n° 2 réservé aux contrats en version 2.8 ou 2.9");
+      const texteP = remplirTexteAvenant2_8(
+        valeurs,
+        avenant.texteAvenant.replace("{{CONTRAT_JOINT_SHA256}}", "{{CONTRAT_2_8_SHA256}}"),
+      );
+      return { texte: texteP, sha256: sha256Texte(texteP) };
+    }
     const texte2 = remplirTexteAvenant2_11(
       { ...reste, contrat2_11Sha256: contrat2_8Sha256 },
       avenant.texteAvenant,
@@ -140,6 +171,18 @@ export function remplirAvenantAccepte(
   }
   const texte = remplirTexteAvenant2_8(valeurs, avenant.texteAvenant);
   return { texte, sha256: sha256Texte(texte) };
+}
+
+/** La ligne de l'avenant n° 1 ENREGISTRÉ de l'apporteur (en vigueur), ou `null` : sa version de départ et sa date. */
+export async function lireAvenantUnEnVigueur(apporteurId: string) {
+  const ligne = await prisma.apporteurAvenant.findFirst({
+    where: { apporteurId, versionCible: "2.8", statut: "enregistre" },
+    orderBy: { numero: "desc" },
+    select: { versionDepart: true, enregistreAt: true },
+  });
+  return ligne?.enregistreAt
+    ? { versionDepart: ligne.versionDepart, enregistreAt: ligne.enregistreAt }
+    : null;
 }
 
 export async function deciderAvenant(e: {
@@ -232,7 +275,31 @@ export async function deciderAvenant(e: {
 
     // Le texte ACCEPTÉ est le texte rempli (date du clic comprise) : on le fige dans la
     // preuve JSON, à côté de l'empreinte du modèle déjà stockée en base.
-    const rempli = remplirAvenantAccepte(dossier, avenant, maintenant);
+    let rempli: { texte: string; sha256: string };
+    let contratRempli: { texte: string; sha256: string } | null = null;
+    try {
+      rempli = remplirAvenantAccepte(
+        dossier,
+        deux ? { ...avenant, avenantUn: await lireAvenantUnEnVigueur(dossier.id) } : avenant,
+        maintenant,
+      );
+      // Avenant n° 2 : le contrat 2.11 joint est LISIBLE (sans champ `{{…}}`) ; son texte rempli est figé dans la
+      // preuve, à côté de l'empreinte du modèle (celle que la personne a vue et que l'on vérifie plus haut).
+      if (deux) {
+        const texte = texteDuContrat(
+          valeursDuContrat(dossier, maintenant),
+          avenant.versionCible,
+          CONTRAT_V2_11_MARKDOWN,
+        );
+        if (texte.includes("{{")) throw new Error("Contrat 2.11 : champ non rempli");
+        contratRempli = { texte, sha256: sha256Texte(texte) };
+      }
+    } catch (err) {
+      // Dossier incomplet (champ manquant) : refus clair, rien n'est écrit, l'équipe est prévenue (même moyen que
+      // les pièces de l'e-mail d'enregistrement). Le message de l'erreur ne porte que le nom d'un champ.
+      signalerErreurReseau("avenant : texte rempli au clic", err);
+      return { ok: false, raison: "refus", message: LIBELLE_REFUS_AVENANT.dossier_incomplet };
+    }
     const preuve: PreuveAvenant = {
       cases,
       ...(deux ? { casesDetail: detailDesCases(CASES_AVENANT_2_11, cases) } : {}),
@@ -243,6 +310,9 @@ export async function deciderAvenant(e: {
       texteRempli: rempli.texte,
       texteRempliSha256: rempli.sha256,
       texteContratSha256: avenant.texteContratSha256,
+      ...(contratRempli
+        ? { contratRempli: contratRempli.texte, contratRempliSha256: contratRempli.sha256 }
+        : {}),
       versionDepart: avenant.versionDepart,
       versionCible: avenant.versionCible,
     };
@@ -268,7 +338,17 @@ export async function deciderAvenant(e: {
 
     // Le contrat 2.8 accepté est conservé tout de suite : une correction déployée plus tard ne
     // doit pas rendre l'enregistrement en console impossible.
-    await poserContratAccepte(dossier.id, avenant.texteContratSha256, avenant.versionCible);
+    // Sans contrat rempli (avenant n° 1) : l'appel d'avant, à trois arguments.
+    if (contratRempli) {
+      await poserContratAccepte(
+        dossier.id,
+        avenant.texteContratSha256,
+        avenant.versionCible,
+        contratRempli,
+      );
+    } else {
+      await poserContratAccepte(dossier.id, avenant.texteContratSha256, avenant.versionCible);
+    }
 
     try {
       await changerStatut(avenant.id, "accepte", { preuve, accepteAt: maintenant, pdfCle });
