@@ -8,8 +8,8 @@
  */
 
 /** Bornes de GARDE (pas les plafonds réels). */
-export const BORNE_JOUR_USD = 20;
-export const BORNE_MOIS_USD = 300;
+export const BORNE_JOUR_USD = 100;
+export const BORNE_MOIS_USD = 1000;
 /** Borne de garde du nombre de relectures par jour. */
 export const BORNE_JUGE_MAX_JOUR = 500;
 

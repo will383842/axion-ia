@@ -22,6 +22,12 @@ vi.mock("../lib/mot-cle-deja-vise", async (orig) => ({
   chargerMotsClesDejaVises: async () => ({ requetes: new Set(), titres: [], complet: true }),
 }));
 
+// C31 : l'anti-doublon de campagne est testé dans keyword-selector-doublon-campagne.spec.ts ; ici neutre.
+vi.mock("../lib/garde-doublon-campagne", () => ({
+  chargerCorpusCampagne: async () => [],
+  doublonDeCampagne: () => null,
+}));
+
 import { selectKeywordRich, __resetInMemoryCounters } from "../keyword-selector";
 import { evaluerSujetCible } from "../sujet-cible";
 

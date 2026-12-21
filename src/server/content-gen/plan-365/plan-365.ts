@@ -419,6 +419,11 @@ export interface PortsPlan365 {
    */
   readonly reglagesConsole?: () => Promise<ReglagesPlan2027>;
   /**
+   * Taille de la file de relecture réglée dans `chaine_editoriale.fileRelectureMax` (C31).
+   * Absent, ou lecture qui échoue = `FILE_RELECTURE_MAX_PLAN` (10).
+   */
+  readonly fileRelectureMax?: () => Promise<number>;
+  /**
    * Jours déplacés depuis la console (F156 L8) : `id → AAAA-MM-JJ`. Absent = plan tel quel.
    * Une lecture qui échoue lève : issue « erreur », rien n'est enfilé (échec fermé).
    */
@@ -558,7 +563,15 @@ async function tickInterne(
   }
   if (!(placesDuJour >= 1)) return { issue: "pas_de_place", placesConsommees: 0 };
 
-  if ((await ports.compterEnAttenteRelecture()) >= FILE_RELECTURE_MAX_PLAN) {
+  let fileMax = FILE_RELECTURE_MAX_PLAN;
+  if (ports.fileRelectureMax) {
+    try {
+      fileMax = await ports.fileRelectureMax();
+    } catch {
+      fileMax = FILE_RELECTURE_MAX_PLAN;
+    }
+  }
+  if ((await ports.compterEnAttenteRelecture()) >= fileMax) {
     return { issue: "file_relecture_pleine", placesConsommees: 0 };
   }
   const cadence = cadencePlan365(ports.env);

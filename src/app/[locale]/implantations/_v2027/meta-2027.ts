@@ -9,23 +9,23 @@ import { getRegion } from "@/content/regions";
 import { isVilleIndexable } from "@/content/villes";
 import {
   TITRE_HUB,
-  descriptionHub,
   descriptionRegion,
   descriptionVille,
   titreRegion,
   titreVille,
 } from "@/content/villes/journee-ia-locale";
 import type { Ville } from "@/content/villes";
+import { remplacerJetons } from "@/content/journee-ia-commun";
 import { buildProductMetadata } from "@/lib/seo";
 
-import { CHEMIN_IMPLANTATIONS } from "./contenu-2027";
+import { CHEMIN_IMPLANTATIONS, HUB } from "./contenu-2027";
 
 export async function metaHub(): Promise<Metadata> {
   return buildProductMetadata({
     locale: "fr",
     path: CHEMIN_IMPLANTATIONS,
     title: TITRE_HUB,
-    description: descriptionHub(),
+    description: remplacerJetons(HUB.descriptionMeta),
     alternates: { fr: CHEMIN_IMPLANTATIONS, en: "/locations" },
   });
 }

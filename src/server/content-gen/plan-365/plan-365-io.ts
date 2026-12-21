@@ -36,6 +36,7 @@ import {
 } from "./reglages-console";
 import {
   capaciteVoieApiPlan365,
+  fileRelectureMaxReglee,
   compterReportesVoieApiPlan365,
   noterJobReprisPlan365,
   placesPrisesHorsPlanAujourdhui,
@@ -288,6 +289,7 @@ export function creerPortsPlan365(queue: Queue | null): PortsPlan365 {
     },
     budget: () => lireBudgetPlan365(),
     capaciteVoieApi: () => capaciteVoieApiPlan365(),
+    fileRelectureMax: () => fileRelectureMaxReglee(),
     compterReportesVoieApi: compterReportesVoieApiPlan365,
     placesPrisesHorsPlanAujourdhui: (debutJour) => placesPrisesHorsPlanAujourdhui(debutJour),
     enregistrerIssue: enregistrerDerniereIssuePlan365,

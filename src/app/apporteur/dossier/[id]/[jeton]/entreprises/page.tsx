@@ -73,8 +73,13 @@ export default async function EntreprisesPage({
   // Appelée comme une fonction (et non montée en JSX) : la page rend l'arbre déjà résolu.
   return await VueEntreprises({
     dossier,
-    declaration: (lignesComment) => (
-      <DeclarationEntreprise id={dossier.id} jeton={jeton} lignesComment={lignesComment} />
+    declaration: (lignesComment, { replie }) => (
+      <DeclarationEntreprise
+        id={dossier.id}
+        jeton={jeton}
+        lignesComment={lignesComment}
+        replie={replie}
+      />
     ),
     // Lien personnel : interrupteur éteint = aucun appel, aucun code écrit. Allumé : seulement les déclarations
     // de CET apporteur (la liste vient de `lireDeclarationsDe(dossier.id)`) encore réservées.
