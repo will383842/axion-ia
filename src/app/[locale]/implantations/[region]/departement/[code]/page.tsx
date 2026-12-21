@@ -24,6 +24,8 @@ import {
 } from "@/content/villes/core";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
+import { FicheDepartement } from "@/components/equipe/fiche-departement/FicheDepartement";
+import { lireFicheDepartementAffichee } from "@/lib/equipe/fiche-departement-lecture";
 import { lireProvisoiresDuDepartement } from "@/lib/equipe/carte-source";
 import { listPublishedMembers } from "@/lib/equipe/collaborateurs";
 import {
@@ -102,10 +104,11 @@ export default async function DepartementPage({ params }: Props) {
   setRequestLocale(locale);
 
   const { code, region } = r;
-  const [membres, arrives] = await Promise.all([
+  const [membres, arrives, ficheLocale] = await Promise.all([
     lireMembres(),
     // D3 : pages provisoires visibles (interrupteurs allumés seulement), hors JSON-LD (elles sont en `noindex`).
     lireProvisoiresDuDepartement(code),
+    lireFicheDepartementAffichee(code),
   ]);
   const zone = collaborateursDuDepartement(membres, code);
   // `resoudre` a déjà validé le code : `zone` ne peut pas être nul ici. Une rupture de cet
@@ -231,6 +234,8 @@ export default async function DepartementPage({ params }: Props) {
           ) : null}
         </Container>
       </section>
+
+      {ficheLocale ? <FicheDepartement fiche={ficheLocale} /> : null}
 
       <nav aria-label="Autour de ce département" className="bg-sand py-10">
         <Container>

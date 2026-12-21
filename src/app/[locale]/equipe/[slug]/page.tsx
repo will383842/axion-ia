@@ -63,6 +63,8 @@ import {
   lireNouveauxArrivants,
   resoudreFicheEquipe as resoudreSansCache,
 } from "@/lib/equipe/collaborateurs";
+import { lireFicheDepartementAffichee } from "@/lib/equipe/fiche-departement-lecture";
+import { nomDepartementAffiche } from "@/lib/equipe/zone-departement";
 import { ficheDepuisMembre, type MembrePublic } from "@/lib/equipe/depuis-membre";
 import { lireTextesEnVigueur } from "@/server/equipe/textes/lecture";
 import {
@@ -468,6 +470,12 @@ export default async function PublicAuthorPage({ params }: Props) {
     const contactPage = await interrupteurEquipeActif(CLES_EQUIPE.contactPage);
     // Hub du type, seulement indexable (N ≥ 2) : fil d'Ariane à 4 niveaux. Sinon `undefined` : 3 niveaux, inchangé.
     const hubType = await hubDuMembre(resolu.membre.category);
+    const ficheLocale = await lireFicheDepartementAffichee(resolu.membre.departmentCode);
+    // Import paresseux : le bloc n'est chargé que si la fiche locale est affichée (interrupteur, fiche publiée).
+    const FicheLocale = ficheLocale
+      ? (await import("@/components/equipe/fiche-departement/FicheDepartement"))
+          .FicheDepartementResume
+      : null;
     // Le dirigeant principal n'est dans aucun hub par type : ni fil à 4 niveaux, ni lien, ni JSON-LD de hub.
     const hub =
       hubType && !publique.estDirigeantPrincipal
@@ -488,6 +496,12 @@ export default async function PublicAuthorPage({ params }: Props) {
             {...(carteFrance ? { carteFrance } : {})}
           />
         </FicheAvecPalette>
+        {ficheLocale && FicheLocale ? (
+          <FicheLocale
+            fiche={ficheLocale}
+            nomDepartement={nomDepartementAffiche(ficheLocale.code)}
+          />
+        ) : null}
       </>
     );
   }
