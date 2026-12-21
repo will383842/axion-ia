@@ -122,6 +122,8 @@ export interface EntreePublicationAuto {
   readonly sujetSensible: boolean;
   /** Tirage uniforme [0, 1) pour l'échantillon de relecture avant publication. */
   readonly tirage: number;
+  /** Article test du plan 2027 (marque `essaiPlan2027`) : jamais automatique (C24). */
+  readonly essai?: boolean;
 }
 
 export interface ResultatPublicationAuto {
@@ -137,6 +139,11 @@ export interface ResultatPublicationAuto {
  */
 export function evaluerPublicationAuto(e: EntreePublicationAuto): ResultatPublicationAuto {
   const raisons: string[] = [];
+
+  // Garde C24 : l'article test reste un brouillon, quels que soient l'accord, le tirage et les interrupteurs.
+  if (e.essai === true) {
+    return { auto: false, raisons: ["article test du plan 2027 : brouillon, jamais automatique"] };
+  }
 
   if (!Number.isFinite(e.relusHumains) || e.relusHumains < MIN_RELUS_HUMAINS) {
     raisons.push(`moins de ${MIN_RELUS_HUMAINS} contenus relus par un humain (${e.relusHumains})`);

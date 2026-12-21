@@ -45,6 +45,9 @@ vi.mock("../depot", () => {
 });
 vi.mock("../../envois", () => ({ envoyer: (...a: unknown[]) => h.envoyer(...a) }));
 vi.mock("../../jeton", () => ({ urlDossier: () => "https://exemple.test/apporteur/dossier/x/J" }));
+vi.mock("../../registre-apporteur-actif", () => ({
+  entrepriseApporteurBloquee: async () => false,
+}));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     apporteurReseau: {

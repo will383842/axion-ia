@@ -965,7 +965,7 @@ const PAGES_BRUTES: readonly PagePour[] = [
       apres: "",
     },
     enjeuxIntro:
-      "Une administration a ses contraintes : continuité du service, égalité des usagers, règles d’achat, protection des données. L’IA doit s’y plier, et la décision reste toujours à l’agent.",
+      "Une administration a ses contraintes : continuité du service, égalité des usagers, règles d’achat, protection des données. L’IA doit s’y plier, et la décision reste à l’agent.",
     enjeux: [
       {
         titre: "L’agent décide",
@@ -991,7 +991,7 @@ const PAGES_BRUTES: readonly PagePour[] = [
     faq: [
       {
         q: "L’IA prend-elle des décisions à la place des agents ?",
-        r: "Non, jamais. L’IA prépare des projets de courriers, des résumés de dossiers et des grilles d’analyse. L’agent les relit, les corrige si besoin et décide. Les usages proposés sont choisis pour que la responsabilité reste clairement humaine, comme l’attend aussi l’AI Act pour les usages publics.",
+        r: "Non. L’IA prépare des projets de courriers, des résumés de dossiers et des grilles d’analyse. L’agent les relit, les corrige si besoin et décide. Les usages proposés sont choisis pour que la responsabilité reste clairement humaine, comme l’attend aussi l’AI Act pour les usages publics.",
       },
       {
         q: "Comment sont protégées les données des usagers ?",
@@ -1145,7 +1145,7 @@ const PAGES_BRUTES: readonly PagePour[] = [
     faq: [
       {
         q: "L’IA peut-elle répondre seule à nos adhérents ?",
-        r: "Elle prépare les réponses, vos équipes les valident. Pour les questions courantes, la réponse s’appuie sur vos guides et vos positions publiées. Tout sujet sensible ou nouveau passe par le service juridique ou par le bureau. Ce qui engage la fédération reste toujours signé par une personne.",
+        r: "Elle prépare les réponses, vos équipes les valident. Pour les questions courantes, la réponse s’appuie sur vos guides et vos positions publiées. Tout sujet sensible ou nouveau passe par le service juridique ou par le bureau. Ce qui engage la fédération reste signé par une personne.",
       },
       {
         q: "Pouvez-vous intervenir auprès de nos adhérents ?",

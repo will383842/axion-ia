@@ -29,6 +29,8 @@ const EXCLUS: Readonly<Record<string, string>> = {
   "vivier-opposition": "lien personnel (noindex)",
   demande: "page signée du client pour sa demande (lien personnel, noindex)",
   "questionnaire-barometre-ia-2027": "questionnaire (noindex)",
+  "plan-du-site":
+    "refonte 2027 : page fermée (404) tant que la clé est éteinte ; type à poser à l'allumage",
   // Sitemaps techniques : ce ne sont pas des sections du site.
   index: "sitemap d'index",
   "images-blog": "sitemap d'images",

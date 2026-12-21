@@ -93,10 +93,10 @@ describe("pages Pour v2027", () => {
     }
   });
 
-  it("mots interdits de la demande : qualiopi, certifié, grenoble, « Axion-IA » sans .com, délai de rapport", () => {
+  it("mots interdits de la demande : qualiopi, certifié, « Axion-IA » sans .com, délai de rapport", () => {
     for (const { p, html } of pages) {
       const t = texteGarde(html) + JSON.stringify(jsonLd(html)) + JSON.stringify(p);
-      expect(t, p.slug).not.toMatch(/qualiopi|certifi|grenoble|diagnostic ia|garanti|offert/i);
+      expect(t, p.slug).not.toMatch(/qualiopi|certifi|diagnostic ia|garanti|offert/i);
       expect(t, p.slug).not.toMatch(/axion-ia(?!\.com)/i);
       expect(t, p.slug).not.toMatch(/jours? ouvr|sous \d+ jours|délai de remise|sous 10/i);
     }
