@@ -1,0 +1,137 @@
+/*
+ * Préférences cookies v2027 : complément de `legal.css` (héros, « voir aussi »), FICHIER STATIQUE lié seulement si la
+ * nouvelle version est rendue. Toutes les règles sous `.p27`. Aucun hex, aucun rgba : jetons de globals.css.
+ * Texte ≥ 16 px, cibles ≥ 44 px, aucune largeur fixe.
+ */
+.p27 .x-tuiles,
+.p27 .x-outils {
+  list-style: none;
+  margin: var(--s-4) 0 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+@media (min-width: 900px) {
+  .p27 .x-tuiles,
+  .p27 .x-outils {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+.p27 .x-tuile {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 14px;
+  row-gap: 4px;
+  align-items: start;
+  padding: 20px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-sand-deep);
+  background: var(--color-paper);
+}
+.p27 .x-tuile .ic {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  background: var(--color-sand);
+  color: var(--color-terracotta-deep);
+}
+.p27 .x-tuile--vert .ic {
+  background: var(--color-pep-vert-soft);
+}
+.p27 .x-tuile--peche .ic {
+  background: var(--color-pep-peche);
+}
+.p27 .x-tuile b {
+  font-size: 1.1875rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.p27 .x-tuile .d {
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--color-fg-soft);
+}
+.p27 .x-outil {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 22px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-sand-deep);
+  background: var(--color-paper);
+}
+.p27 .x-outil .k {
+  align-self: flex-start;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--color-terracotta-soft);
+  color: var(--color-terracotta-deep);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+.p27 .x-outil b {
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.p27 .x-outil p {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--color-fg-soft);
+  overflow-wrap: anywhere;
+}
+.p27 .x-outil code {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--color-sand);
+  color: var(--color-fg);
+  font-size: 0.9375em;
+}
+.p27 .x-choix-texte {
+  margin: var(--s-2) 0 0;
+  max-width: 62ch;
+  font-weight: 500;
+  color: var(--color-fg-soft);
+}
+.p27 .x-choix {
+  margin-top: var(--s-4);
+  max-width: 46rem;
+  border-radius: var(--radius-card);
+  border: 2px solid var(--color-mocha);
+  background: var(--color-paper);
+  padding: 4px;
+}
+.p27 .x-choix > div {
+  border: 0;
+  background: transparent;
+}
+.p27 .x-choix button {
+  min-height: 44px;
+  font-size: 1rem;
+}
+.p27 .x-choix p {
+  font-size: 1rem;
+}
+.p27 .x-droits {
+  margin: var(--s-4) 0 0;
+  max-width: 62ch;
+  font-weight: 500;
+  color: var(--color-fg-soft);
+}
+.p27 .x-droits a {
+  color: var(--color-terracotta-deep);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}

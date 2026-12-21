@@ -20,7 +20,7 @@ import {
   REGLES_MARQUE_PROMPT,
   appelerRole,
   encadrerDonnees,
-  lireJson,
+  lireJsonAvecUneCorrection,
   verifierReglesMarque,
   type AppelModele,
   type CompteurCout,
@@ -60,6 +60,9 @@ export type ResultatEdition =
       readonly avertissements: ReadonlyArray<string>;
     }
   | { readonly verdict: "illisible"; readonly raison: string };
+
+/** Plafond de sortie de l'appel du rôle, repris tel quel par son éventuelle correction JSON. */
+const MAX_TOKENS_EDITEUR = 9000;
 
 const sortieSchema = z
   .object({
@@ -141,9 +144,16 @@ export async function editerForme(
       `Plan à respecter : ${e.structure.planHn.map((p) => p.intitule).join(" / ")}`,
       `Liens internes permis : ${e.structure.liensInternes.join(", ") || "(aucun)"}`,
     ].join("\n\n"),
-    maxTokens: 9000,
+    maxTokens: MAX_TOKENS_EDITEUR,
   });
-  const lu = lireJson(reponse.texte, sortieSchema);
+  const lu = await lireJsonAvecUneCorrection(
+    appel,
+    compteur,
+    "editeur",
+    reponse,
+    sortieSchema,
+    MAX_TOKENS_EDITEUR,
+  );
   if (!lu.ok) return { verdict: "illisible", raison: `Édition illisible (${lu.raison})` };
 
   const h1 = /<h1[\s>]/i.test(lu.valeur.bodyHtml);

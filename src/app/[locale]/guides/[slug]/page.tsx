@@ -41,6 +41,7 @@ import { buildProductMetadata, SITE_URL, titreGuideAvecLibelle } from "@/lib/seo
 import { buildArticleJsonLd, buildHowToJsonLd } from "@/lib/seo-content-gen-factories";
 import { auteurArticleJsonLd } from "@/lib/blog/auteur-article";
 import { bylineAuteurArticle } from "@/lib/blog/auteur-article-byline";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { loadGuideForView } from "@/server/content-gen/guides/loader";
 import { loadPeopleAlsoAsk, loadAdjacentArticlesByType } from "@/server/content-gen/blog/loader";
 import { ArticlePeopleAlsoAsk } from "@/components/content-gen/ArticlePeopleAlsoAsk";
@@ -94,13 +95,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 
   // Anti-doorway HCU : robots dérivé du tier (Sprint 14.10 pattern).
-  if (guide.tier === "tier_2_noindex_follow") {
-    return { ...meta, robots: { index: false, follow: true } };
-  }
-  if (guide.tier === "tier_3_noindex_nofollow") {
-    return { ...meta, robots: { index: false, follow: false } };
-  }
-  return meta;
+  const robotsTier =
+    guide.tier === "tier_2_noindex_follow"
+      ? { ...meta, robots: { index: false, follow: true } }
+      : guide.tier === "tier_3_noindex_nofollow"
+        ? { ...meta, robots: { index: false, follow: false } }
+        : meta;
+  // Version v2027 : mêmes métadonnées (title, description, tier) ; en aperçu seulement, jamais indexée.
+  return (await pageNouvelle("guide", locale)) ? avecApercu("guide", robotsTier) : robotsTier;
 }
 
 export default async function GuidePiliersPage({ params }: Props) {
@@ -126,6 +128,10 @@ export default async function GuidePiliersPage({ params }: Props) {
     notFound();
   }
   setRequestLocale(locale);
+  if (await pageNouvelle("guide", locale)) {
+    const { CorpsGuide2027 } = await import("./_v2027/Corps");
+    return <CorpsGuide2027 guide={guide} slug={slug} />;
+  }
 
   // JSON-LD : HowTo si steps fiables (≥ 2 extraites), sinon Article fallback.
   // Méta-cert 2026-05-15 AGENT 20 P0 — le fallback Article passe désormais par

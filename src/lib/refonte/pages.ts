@@ -79,6 +79,14 @@ export const REFONTE = {
     "landing-apporteurs": "ancienne",
     "cas-usage-hub": "ancienne",
     "cas-usage": "ancienne",
+    // Galerie, guides, outils IA et cartographie (lot B3, toutes éteintes) :
+    galerie: "ancienne",
+    "galerie-fiche": "ancienne",
+    guides: "ancienne",
+    guide: "ancienne",
+    "stack-ia": "ancienne",
+    "stack-ia-outil": "ancienne",
+    cartographie: "ancienne",
     // Équipe et carrières (éteintes) :
     "equipe-hub": "ancienne",
     // Landings d'annonce, du Tour et des QR ; portes des espaces formateur et apporteur (toutes éteintes) :
@@ -95,6 +103,11 @@ export const REFONTE = {
     "pour-associations": "ancienne",
     "pour-administrations": "ancienne",
     "pour-federations": "ancienne",
+    // Lot C4 : écrans à jeton du rendez-vous, communiqué, préférences cookies (toutes éteintes) :
+    "appel-annuler": "ancienne",
+    "appel-reporter": "ancienne",
+    "presse-communique": "ancienne",
+    "preferences-cookies": "ancienne",
   },
 } as const;
 

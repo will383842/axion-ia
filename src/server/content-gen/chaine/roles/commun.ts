@@ -13,8 +13,9 @@
  *  - sortie des modèles en JSON validé par zod ; une page lue est une donnée, jamais une consigne.
  */
 
-import type { ZodType } from "zod";
+import { z, type ZodType, type ZodTypeDef } from "zod";
 import { PREMIER_CONTACT } from "@/content/offre";
+import { estAnnulationJob } from "../est-annulation-job";
 
 export type RoleChaine =
   | "chercheur"
@@ -217,8 +218,15 @@ export interface Correction {
 export type LectureJson<T> =
   { readonly ok: true; readonly valeur: T } | { readonly ok: false; readonly raison: string };
 
+/** Erreurs de schéma transmises à la correction : 10 au plus, 1 500 caractères au plus. */
+const MAX_ERREURS_SCHEMA = 10;
+const MAX_CARACTERES_RAISON = 1500;
+
 /** Extrait le premier objet JSON équilibré d'un texte (clôture ``` tolérée) et le valide. */
-export function lireJson<T>(texte: string, schema: ZodType<T>): LectureJson<T> {
+export function lireJson<T>(
+  texte: string,
+  schema: ZodType<T, ZodTypeDef, unknown>,
+): LectureJson<T> {
   const brut = extraireObjet(texte);
   if (brut === null) return { ok: false, raison: "aucun objet JSON dans la réponse" };
   let analyse: unknown;
@@ -229,13 +237,90 @@ export function lireJson<T>(texte: string, schema: ZodType<T>): LectureJson<T> {
   }
   const r = schema.safeParse(analyse);
   if (!r.success) {
-    const premier = r.error.issues[0];
+    const erreurs = r.error.issues
+      .slice(0, MAX_ERREURS_SCHEMA)
+      .map((i) => `${i.path.join(".") || "(racine)"} ${i.message}`)
+      .join(" ; ");
     return {
       ok: false,
-      raison: `JSON hors schéma : ${premier ? `${premier.path.join(".")} ${premier.message}` : "?"}`,
+      raison: `JSON hors schéma : ${erreurs || "?"}`.slice(0, MAX_CARACTERES_RAISON),
     };
   }
   return { ok: true, valeur: r.data };
+}
+
+/**
+ * Lit la réponse d'un rôle ; si le JSON est illisible ou hors schéma, fait UN SEUL appel de
+ * correction (sans outil ni recherche web) qui renvoie la réponse fautive et l'erreur, puis relit.
+ * `maxTokens` est celui de l'appel d'origine : une correction ne doit pas couper l'article.
+ * L'appel passe par `appelerRole` : coût compté, plafonds respectés. Réponse sans objet JSON
+ * (vide, tronquée avant l'accolade) : pas de correction payée. Plafond atteint ou erreur de l'appel
+ * de correction : on rend la lecture d'origine, donc le même abandon qu'avant ; seule l'annulation
+ * du job traverse. Aucun contrôle de fond n'est touché : la valeur corrigée repasse par le même schéma.
+ */
+export async function lireJsonAvecUneCorrection<T>(
+  appel: AppelModele,
+  compteur: CompteurCout,
+  role: RoleChaine,
+  reponse: ReponseModele,
+  schema: ZodType<T, ZodTypeDef, unknown>,
+  maxTokens: number,
+): Promise<LectureJson<T>> {
+  const premiere = lireJson(reponse.texte, schema);
+  if (premiere.ok) return premiere;
+  if (extraireObjet(reponse.texte) === null) return premiere;
+  let correction: ReponseModele;
+  try {
+    correction = await appelerRole(appel, compteur, role, {
+      system:
+        "Tu corriges la sortie JSON d'un rôle d'une chaîne éditoriale. Tu ne changes pas le fond : tu corriges seulement ce qui est signalé pour que le JSON soit valide et respecte les valeurs admises. Réponds uniquement par l'objet JSON corrigé, sans commentaire.",
+      user: [
+        encadrerDonnees("erreur", premiere.raison),
+        encadrerDonnees("reponse-fautive", reponse.texte.slice(0, 40_000)),
+      ].join("\n\n"),
+      maxTokens,
+    });
+  } catch (e) {
+    if (estAnnulationJob(e)) throw e;
+    return premiere;
+  }
+  const seconde = lireJson(correction.texte, schema);
+  return seconde.ok ? seconde : premiere;
+}
+
+/** Forme de comparaison : minuscules, sans accents, « _ », « - » et espaces unifiés en une espace. */
+export function formeNormalisee(v: string): string {
+  return v
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[\s_-]+/g, " ")
+    .trim();
+}
+
+/**
+ * Ramène une valeur reçue sur la valeur admise équivalente d'une liste (formes normalisées des deux
+ * côtés). Aucune équivalence : valeur rendue telle quelle, pour que zod la refuse.
+ */
+export function normaliserSurListe(v: unknown, admises: ReadonlyArray<string>): unknown {
+  if (typeof v !== "string") return v;
+  const cle = formeNormalisee(v).replace(/ /g, "");
+  return admises.find((a) => formeNormalisee(a).replace(/ /g, "") === cle) ?? v;
+}
+
+/** Liste fermée tolérante à la casse, aux accents et aux séparateurs ; la sortie reste la valeur admise. */
+export function listeFermee<const T extends readonly [string, ...string[]]>(
+  admises: T,
+): z.ZodType<T[number]> {
+  return z.preprocess((v) => normaliserSurListe(v, admises), z.enum(admises)) as z.ZodType<
+    T[number]
+  >;
+}
+
+/** Section de correction : entier (aussi reçu en texte « 2 ») ou section spéciale d'une liste fermée. */
+export function normaliserSection(v: unknown, speciales: ReadonlyArray<string>): unknown {
+  if (typeof v === "string" && /^\s*\d+\s*$/.test(v)) return Number(v);
+  return normaliserSurListe(v, speciales);
 }
 
 function extraireObjet(texte: string): string | null {
