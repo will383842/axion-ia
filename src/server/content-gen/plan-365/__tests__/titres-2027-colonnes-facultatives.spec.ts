@@ -32,7 +32,13 @@ describe("titres-2027-vers-ts : colonnes facultatives", () => {
     const sujets = construire(csvActuel);
     expect(sujets.some((s: { metaTitre?: string }) => s.metaTitre !== undefined)).toBe(true);
     expect(sujets.some((s: object) => "realisationIds" in s)).toBe(true);
-    expect(JSON.stringify(sujets)).not.toContain("1-200");
+    // La colonne `statut` ne sort jamais du module : ses valeurs de travail n'apparaissent nulle part.
+    const lu = lireCsv(csvActuel.replace(/^﻿/, ""));
+    const colStatut = lu[0]!.indexOf("statut");
+    const statuts = new Set(lu.slice(1).map((l) => l[colStatut]));
+    expect([...statuts].sort()).toEqual(["GARDE", "HORS CATALOGUE", "NOUVEAU"]);
+    const json = JSON.stringify(sujets);
+    for (const v of statuts) expect(json).not.toContain(`"${v}"`);
   });
 
   it("meta_titre valide : écrit dans metaTitre ; realisation_ids dans realisationIds ; statut ignoré", () => {

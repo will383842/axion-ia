@@ -125,13 +125,14 @@ export function construire(texteCsv) {
       throw new Error(`ligne ${i + 2} : identifiant invalide « ${id} »`);
     if (ids.has(id)) throw new Error(`identifiant en double : ${id}`);
     ids.add(id);
-    // V2 : « problème » et « solution » (titres N01-N100) se rangent sur les trois intentions du plan.
+    // V2 : « problème » et « solution » (titres N01-N100) sont des « comment faire » : `information`.
+    // `décision` est réservé aux titres en « Faut-il… ? » (intention portée telle quelle par le CSV).
     const INTENTIONS = {
       information: "information",
       décision: "décision",
       comparaison: "comparaison",
       problème: "information",
-      solution: "décision",
+      solution: "information",
     };
     if (!Object.hasOwn(INTENTIONS, intention))
       throw new Error(`${id} : intention inconnue « ${intention} »`);
@@ -141,6 +142,8 @@ export function construire(texteCsv) {
     const n = Number(ordre);
     if (!Number.isInteger(n) || n < 1 || ordres.has(n)) throw new Error(`${id} : ordre invalide`);
     ordres.add(n);
+    // Angle obligatoire, sauf pour les titres N01-N100 (V2), dont l'angle peut rester vide.
+    if (!angle.trim() && !/^N\d+$/.test(id)) throw new Error(`${id} : angle vide`);
     if (!motCle.trim()) throw new Error(`${id} : motCle vide`);
     if (motCle.trim().toLowerCase() === titre.trim().toLowerCase())
       throw new Error(`${id} : motCle identique au titre`);
