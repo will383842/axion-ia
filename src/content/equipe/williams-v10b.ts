@@ -14,7 +14,7 @@ export const RUBAN_LIEUX = [
   "Partout en France",
   "Données dans l’UE",
   "Start-up française",
-  "TPE et PME",
+  "TPE, PME, ETI, associations",
   "Tous métiers",
 ] as const;
 

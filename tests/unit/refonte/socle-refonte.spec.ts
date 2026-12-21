@@ -84,7 +84,7 @@ describe("route d'aperçu de la refonte", () => {
 });
 
 describe("interrupteur", () => {
-  it("REFONTE : header, footer, accueil, tarifs, journee-ia, audit, prix-audit-ia, formations, formation-fiche, coaching, mise en place, sites web et contact sont allumés (allumage page par page)", () => {
+  it("REFONTE : header, footer, accueil, tarifs, journee-ia, audit, prix-audit-ia, formations, formation-fiche, coaching, mise en place, sites web, contact et appel sont allumés (allumage page par page)", () => {
     const allumes = [
       "accueil",
       "tarifs",
@@ -99,6 +99,7 @@ describe("interrupteur", () => {
       "sites-web",
       "sites-web-gabarit",
       "contact",
+      "appel",
       "faq",
       "faq-thematique",
       "faq-fiche",
