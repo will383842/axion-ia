@@ -236,7 +236,7 @@ export default async function AvenantPage({ params }: PageProps) {
             tabIndex={0}
             role="region"
             aria-label={titreContrat}
-            className="bg-paper border-border focus-visible:outline-terracotta mt-3 max-h-[55vh] overflow-y-auto rounded-2xl border p-4 focus-visible:outline-2"
+            className="bg-paper border-border focus-visible:outline-terracotta mt-3 max-h-[max(55vh,24rem)] overflow-y-auto rounded-2xl border p-4 focus-visible:outline-2"
           >
             <ContratLisible texte={texteContrat} tableauxAuClavier={deux} />
           </div>

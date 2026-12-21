@@ -174,7 +174,7 @@ export async function avecCarteDuHub<H extends { fiches: ReadonlyArray<{ slug: s
  * collaborateur publié apparaît à la publication (étiquette expirée) ou au plus tard 1 h après.
  * Base indisponible ou stub : `[]` (la section ne rend rien).
  */
-async function lireEquipeAccueilBrute(): Promise<FichePublique[]> {
+async function lireEquipeAccueilBrute(): Promise<CarteEnCache> {
   const [membres, points, provisoires] = await Promise.all([
     listPublishedMembers(),
     listMapPoints(),
@@ -196,20 +196,28 @@ async function lireEquipeAccueilBrute(): Promise<FichePublique[]> {
     [],
     logoPhoto,
   );
-  return avecNouveauxArrivants([...publiees, ...provisoiresFiches]);
+  const echeances: Record<string, string> = {};
+  for (const p of provisoires) {
+    if (p.provisoireJusquau && !dejaLa.has(p.slug)) echeances[p.slug] = p.provisoireJusquau;
+  }
+  return {
+    fiches: await avecNouveauxArrivants([...publiees, ...provisoiresFiches]),
+    echeances,
+  };
 }
 
 export async function lireEquipeAccueil(): Promise<FichePublique[]> {
   try {
     const lecture = unstable_cache(
       async () => JSON.stringify(await lireEquipeAccueilBrute()),
-      ["equipe-accueil", "v2"],
+      ["equipe-accueil", "v3"],
       { tags: [ETIQUETTE_CARTE_COLLABORATEURS], revalidate: REVALIDATE_CARTE_S },
     );
-    return JSON.parse(await lecture()) as FichePublique[];
+    // La fin des 90 jours est relue à chaque lecture ; `provisoireJusquau` ne sort jamais d'ici.
+    return sansProvisoiresEchues(JSON.parse(await lecture()) as CarteEnCache, new Date());
   } catch {
     try {
-      return await lireEquipeAccueilBrute();
+      return (await lireEquipeAccueilBrute()).fiches;
     } catch {
       return [];
     }

@@ -14,7 +14,9 @@ export const TEXTES_MA_PAGE_V2 = {
       "Votre page sera retirée du site tout de suite, et votre photo publiée effacée. Vous pourrez en demander une nouvelle plus tard. Ce retrait n'a aucun effet sur votre contrat ni sur vos commissions. Les demandes déjà reçues par votre page restent dans votre espace.",
     /** Page PROVISOIRE : ni photo publiée, ni demandes reçues dans l'espace. */
     texteProvisoire:
-      "Votre page sera retirée du site tout de suite. Vous pourrez donner de nouveau votre accord plus tard. Ce retrait n'a aucun effet sur votre contrat ni sur vos commissions.",
+      "Votre page sera retirée du site tout de suite. Ce retrait n'a aucun effet sur votre contrat ni sur vos commissions.",
+    /** Page provisoire en ligne ET demande de vraie page en cours : le même geste annule les deux. */
+    demandeAnnulee: "Votre demande de page en cours sera aussi annulée.",
     oui: "Oui, retirer ma page web",
     non: "Non, garder ma page web",
     oui_demande: "Oui, retirer ma demande",
