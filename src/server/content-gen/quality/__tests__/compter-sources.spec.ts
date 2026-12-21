@@ -46,6 +46,8 @@ describe("compterSourcesCitees", () => {
       join(process.cwd(), "src/server/queue/workers/content-publish-worker.ts"),
       "utf8",
     );
-    expect(src).toMatch(/compterSourcesCitees\(bodyHtml, !!review\.reviewedBy\)/);
+    expect(src).toMatch(
+      /compterSourcesPourPorte\(\s*output\.sourceActualiteAbsente === true,\s*bodyHtml,\s*!!review\.reviewedBy,?\s*\)/,
+    );
   });
 });

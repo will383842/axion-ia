@@ -87,8 +87,7 @@ import { FORMATIONS_V2 } from "@/content/formations/catalog-v2";
 import { CLIENT_SECTORS } from "@/content/sectors";
 import { barometreEstPublic } from "@/content/barometre-2027/donnees";
 import { communiqueIndexable } from "@/server/press/indexabilite";
-import { REFONTE } from "@/lib/refonte/pages";
-import { communiqueRetire } from "@/app/[locale]/presse/_v2027/communique-2027";
+import { communiqueRetire } from "@/lib/presse/communiques-retires";
 import { WILLIAMS_REVISION_DATE } from "@/content/equipe/williams";
 import { lastmodPageFondateur } from "@/lib/equipe/fondateur/page-v2";
 import { hubGuidesEstIndexable } from "@/server/content-gen/guides/hub-indexable";
@@ -1562,9 +1561,9 @@ async function buildPresseSitemap(_now: Date, strict = false): Promise<MetadataR
     // teste `pdfUrl`, dérivé de `pdfStoragePath` (src/server/press/queries.ts).
     const pdfUrl = row.pdfStoragePath;
     if (!communiqueIndexable({ pdfUrl, body: fr.body })) continue;
-    // Refonte 2027 : un communiqué retiré (formes interdites) répond 404 → hors plan du site.
+    // Communiqué retiré (formes interdites) : l'adresse redirige (301) → hors plan du site, quelle que
+    // soit la version de la page (ancienne ou nouvelle).
     if (
-      (REFONTE.pages["presse-communique"] as string) === "nouvelle" &&
       communiqueRetire({
         slug: fr.slug,
         title: fr.title,

@@ -244,7 +244,7 @@ export function sortieDepuisContenu(
     vus.add(f.url);
     sources.push({ url: f.url, title: echapperHtml(f.editeur ?? hoteDe(f.url)) });
   }
-  const bodyHtml = appendSourcesSection(sansInterdits.html, sources);
+  const bodyHtml = appendSourcesSection(sansInterdits.html, sources, null, { toutesLues: true });
   const bodyText = texteBrut(bodyHtml);
   const wordCount = bodyText.split(/\s+/).filter(Boolean).length;
 

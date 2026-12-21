@@ -1932,24 +1932,58 @@ body:has(.portail-layout) footer.pd-pied {
   }
 }
 
-/* Bandeau cookies (refonte 2027) : compact au téléphone. Posé par `CookieConsent refonte` (data-cookies-2027) ;
-   cette feuille n'est chargée qu'avec l'en-tête v2027, le public actuel ne change pas. Cible : ≤ 25 % de l'écran à 390 px. */
+/* Bandeau cookies (refonte 2027) : compact et non bloquant au téléphone. Posé par `CookieConsent refonte` (data-cookies-2027) ;
+   cette feuille n'est chargée qu'avec l'en-tête v2027, le public actuel ne change pas. Cible : ≤ 20 % de l'écran à 390 px.
+   Uniquement de la mise en page : texte, boutons, ordre de lecture et logique de consentement restent ceux du composant.
+   Une seule rangée de trois cibles de 44 px : « Personnaliser » (discret), « Refuser » et « Accepter » (même gabarit). */
 @media (max-width: 639px) {
+  [data-cookies-2027] {
+    /* Jamais plus de la moitié de l'écran, même avec « Personnaliser » ouvert : le reste défile. */
+    max-height: 50vh;
+    max-height: 50svh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
   [data-cookies-2027] .cc-in {
+    display: grid;
+    grid-template-columns: auto 1fr 1fr;
+    align-items: stretch;
     gap: 0.5rem;
     padding-block: 0.5rem;
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  }
+  /* Le bloc texte et le bloc boutons s'effacent : leurs enfants deviennent les cases de la grille. */
+  [data-cookies-2027] .cc-in > div:first-child,
+  [data-cookies-2027] .cc-btns {
+    display: contents;
   }
   /* Pas de réduction de taille : le texte légal reste à sa taille actuelle (charte § 14 : 14 px pour une mention). */
   [data-cookies-2027] #cookie-consent-body {
+    grid-column: 1 / -1;
+    order: 1;
     line-height: 1.3;
   }
-  [data-cookies-2027] .cc-in > div:first-child {
-    gap: 0.25rem;
+  [data-cookies-2027] #cookie-consent-perso {
+    grid-column: 1 / -1;
+    order: 2;
   }
-  [data-cookies-2027] .cc-btns {
-    gap: 0.5rem;
+  [data-cookies-2027] [aria-controls="cookie-consent-perso"] {
+    order: 3;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding-inline: 0.25rem;
+  }
+  [data-cookies-2027] .cc-btns button[data-consent="declined"] {
+    order: 4;
+  }
+  [data-cookies-2027] .cc-btns button[data-consent="accepted"] {
+    order: 5;
   }
   [data-cookies-2027] .cc-btns button {
     height: 44px;
+    min-width: 0;
+    padding-inline: 0.5rem;
   }
 }

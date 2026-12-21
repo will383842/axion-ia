@@ -19,9 +19,9 @@ export function PageDonnees2027({ cle, children }: { cle: PageRefonte; children:
     <CadrePage2027 cle={cle}>
       <FeuillePage2027 cle="legal" />
       <FeuillePage2027 cle="donnees-privees" />
-      <main id="contenu" className="x-pg">
+      <div id="contenu" className="x-pg">
         {children}
-      </main>
+      </div>
     </CadrePage2027>
   );
 }

@@ -34,6 +34,7 @@ import {
   estCheminEmprunt,
 } from "./features/apporteurs-reseau/emprunt/methode-requete";
 import { isEnLocaleDisabled, mapEnToFr } from "./lib/i18n/en-to-fr-redirect";
+import { redirectionCommuniqueRetire } from "./lib/presse/communiques-retires";
 import { resolveLegacyRedirect } from "./lib/legacy-redirects";
 import { cheminRedirectionGalerie } from "./lib/galerie/redirections-g9-3";
 import { cibleRedirectionPaginationBlog } from "./lib/blog/redirection-pagination";
@@ -173,6 +174,17 @@ const handleI18nRouting = createIntlMiddleware(routing);
 const { auth } = NextAuth(authConfig);
 
 const authPipeline = auth(async (req) => {
+  // 0-presse. Communiqués retirés (16/12) : 301 vers la salle de presse de la même langue, jamais de 404.
+  //   Placé AVANT la règle 0 : en EN désactivé, `/en/press/<slug>` va droit à `/fr/presse` (un seul saut).
+  //   Vaut pour l'interrupteur `presse-communique` sur ancienne comme sur nouvelle (aucune lecture de REFONTE).
+  {
+    const destPresse = redirectionCommuniqueRetire(req.nextUrl.pathname);
+    if (destPresse) {
+      const cible = isEnLocaleDisabled() ? mapEnToFr(destPresse) : destPresse;
+      return NextResponse.redirect(new URL(cible, req.url), 301);
+    }
+  }
+
   // 0. EN locale disabled (2026-05-16) — 301 redirect /en/* → /fr/équivalent.
   //    Toggle via Coolify env var `EN_LOCALE_ENABLED=true` pour réactiver.
   //    Voir AGENTS.md « EN re-enable procedure ».

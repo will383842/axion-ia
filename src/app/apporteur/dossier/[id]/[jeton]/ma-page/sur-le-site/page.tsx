@@ -5,6 +5,7 @@
 // dossier non signé, mode restreint ou résilié → la page neutre (jamais un 404). Serveur, jamais indexée.
 
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
@@ -57,12 +58,7 @@ export default async function SurLeSite({ params, searchParams }: PageProps) {
   const q = (await searchParams) ?? {};
   const dossier =
     id.toLowerCase() === ID_DOSSIER_EXEMPLE ? null : await lireDossierOuAccueil(id, jeton);
-  if (
-    !dossier ||
-    etatDeLaPage(dossier.statut) !== "signe" ||
-    dossier.restreint ||
-    !(await interrupteurEquipeActif(CLES_EQUIPE.accordProvisoireSignature))
-  ) {
+  if (!dossier || etatDeLaPage(dossier.statut) !== "signe" || dossier.restreint) {
     return (
       <Coquille>
         <EcranInvalide />
@@ -70,6 +66,8 @@ export default async function SurLeSite({ params, searchParams }: PageProps) {
     );
   }
   const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
+  // Interrupteur éteint : l'adresse directe ne montre rien, elle renvoie vers l'accueil de l'espace.
+  if (!(await interrupteurEquipeActif(CLES_EQUIPE.accordProvisoireSignature))) redirect(base);
   const ok = premier(q["ok"]);
   const erreur = MESSAGES_ERREUR[premier(q["e"])];
   const proposable = await surLeSiteProposable(dossier.id);

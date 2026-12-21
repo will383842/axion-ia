@@ -98,7 +98,7 @@ export default async function ARelancerPage({
   return (
     <AdminPageShell width="wide">
       <AdminPageHeader
-        title="À relancer"
+        title="Clients à relancer"
         description="Les clients dont le dernier appel noté demande une relance."
       />
       <p className="mb-4">
