@@ -1332,6 +1332,16 @@ export async function eraseCalendlyEventsForEmail(email: string): Promise<EraseC
     });
   }
 
+  // Ce que la personne a écrit dans le formulaire de rendez-vous (`rendez_vous_demandes`, `rgpd: dossier-client`) :
+  // l'entreprise et « un mot » (chiffrés) sont vidés AVANT l'anonymisation ci-dessous. NEUTRALISÉE, pas supprimée
+  // (cliquet « les suppressions ne font que baisser ») : la ligne reste, la porte (liste fermée) ne dit rien de la personne.
+  if (urisArrivee.length > 0) {
+    await prisma.rendezVousDemande.updateMany({
+      where: { eventUri: { in: urisArrivee } },
+      data: { entrepriseChiffree: null, unMotChiffre: null },
+    });
+  }
+
   // UNE SEULE instruction, donc atomique : la ligne perd ses coordonnées ET
   // sort de la fenêtre du cron au même instant. En deux temps, un passage de
   // `refresh` glissé entre les deux réécrirait la charge brute.
