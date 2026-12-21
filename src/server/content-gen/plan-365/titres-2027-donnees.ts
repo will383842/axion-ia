@@ -525,7 +525,7 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
     angle: "",
     liensInternes: ["/fr/implementation/documents"],
     metaTitre: "Maison d'édition : manuscrits triés plus vite",
-    realisationIds: ["SP-65", "SP-66", "SP-67"],
+    realisationIds: ["SP-65", "SP-66"],
   },
   {
     n: 25,
@@ -601,7 +601,7 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
     angle: "",
     liensInternes: ["/fr/implementation/documents"],
     metaTitre: "Certification HAS : les preuves réunies vite",
-    realisationIds: ["SA-19", "SA-20", "SA-21"],
+    realisationIds: ["SA-19"],
   },
   {
     n: 29,
@@ -640,7 +640,7 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
     angle: "",
     liensInternes: ["/fr/implementation/documents"],
     metaTitre: "Tiers payant : encaisser chaque acte facturé",
-    realisationIds: ["SA-26", "SA-27", "SA-23"],
+    realisationIds: ["SA-27"],
   },
   {
     n: 31,
@@ -817,7 +817,7 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
     n: 40,
     jourCible: "2026-12-01",
     id: "N25",
-    question: "Appel d'offres perdu ? Comprendre pourquoi pour gagner le suivant",
+    question: "Appel d'offres perdu ? Comprendre pourquoi pour mieux répondre",
     motCle: "appel d'offres perdu",
     intention: "information",
     modele: "guide",
@@ -829,7 +829,7 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
     prioritaire: true,
     angle: "",
     liensInternes: ["/fr/implementation/par-fonction/administratif"],
-    metaTitre: "Appel d'offres perdu : gagner le suivant",
+    metaTitre: "Appel d'offres perdu : comprendre pourquoi",
     realisationIds: ["AO-12", "AO-13", "AO-52"],
   },
   {
@@ -963,7 +963,7 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
     angle: "",
     liensInternes: ["/fr/implementation/par-fonction/ventes-prospection"],
     metaTitre: "Renouvellement des lunettes au bon moment",
-    realisationIds: ["MC-40", "MC-39", "SA-31"],
+    realisationIds: ["MC-40", "SA-31"],
   },
   {
     n: 48,
@@ -982,7 +982,7 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
     angle: "",
     liensInternes: ["/fr/implementation/par-fonction/ventes-prospection"],
     metaTitre: "Devis dentaire mieux compris, mieux accepté",
-    realisationIds: ["SA-06", "SA-07"],
+    realisationIds: ["SA-06"],
   },
   {
     n: 49,
@@ -1154,7 +1154,7 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
     angle: "",
     liensInternes: ["/fr/implementation/par-fonction/ventes-prospection"],
     metaTitre: "Analyser ses ventes pour voir ce qui rapporte",
-    realisationIds: ["PI-37", "PI-35", "PI-38"],
+    realisationIds: ["PI-37"],
   },
   {
     n: 58,
@@ -1341,7 +1341,7 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
       "/fr/secteurs/artisanat_services",
     ],
     metaTitre: "Stock de salon de coiffure : moins de pertes",
-    realisationIds: ["MC-06", "MC-05"],
+    realisationIds: ["MC-06"],
   },
   {
     n: 66,
@@ -3175,7 +3175,7 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
     angle: "",
     liensInternes: ["/fr/implementation/par-fonction/ventes-prospection"],
     metaTitre: "Simulateur de prix en ligne pour le devis",
-    realisationIds: ["CV-50", "CV-53", "CV-54"],
+    realisationIds: ["CV-50"],
   },
   {
     n: 144,
@@ -3328,7 +3328,7 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
     angle: "",
     liensInternes: ["/fr/implementation/par-fonction/ventes-prospection"],
     metaTitre: "Questionnaire RSE client : garder le marché",
-    realisationIds: ["G-15", "G-16", "G-17"],
+    realisationIds: ["G-17"],
   },
   {
     n: 152,
@@ -3347,7 +3347,7 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
     angle: "",
     liensInternes: ["/fr/implementation/par-fonction/ressources-humaines"],
     metaTitre: "Seuil de 50 salariés : les obligations",
-    realisationIds: ["G-30", "AO-55", "AO-56"],
+    realisationIds: ["G-30", "AO-55"],
   },
   {
     n: 153,
@@ -3385,7 +3385,7 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
     angle: "",
     liensInternes: ["/fr/implementation/par-fonction/ventes-prospection"],
     metaTitre: "Prévisions de ventes pour ajuster à temps",
-    realisationIds: ["G-27", "G-24", "G-25"],
+    realisationIds: ["G-27"],
   },
   {
     n: 155,
@@ -3423,7 +3423,7 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
     angle: "",
     liensInternes: ["/fr/implementation/par-fonction/service-client"],
     metaTitre: "Reçu fiscal de don émis vite et sans erreur",
-    realisationIds: ["OR-20", "OR-21"],
+    realisationIds: ["OR-20"],
   },
   {
     n: 157,
@@ -3442,7 +3442,7 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
     angle: "",
     liensInternes: ["/fr/implementation/par-fonction/administratif"],
     metaTitre: "Délibérations municipales rédigées plus vite",
-    realisationIds: ["OR-22", "OR-24", "OR-25"],
+    realisationIds: ["OR-22"],
   },
   {
     n: 158,
@@ -3500,7 +3500,7 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
     angle: "",
     liensInternes: ["/fr/implementation/documents"],
     metaTitre: "Pacte d'associés : éviter les conflits",
-    realisationIds: ["MV-24", "MV-25"],
+    realisationIds: ["MV-24"],
   },
   {
     n: 161,
@@ -3519,7 +3519,7 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
     angle: "",
     liensInternes: ["/fr/implementation/par-fonction/ressources-humaines"],
     metaTitre: "Emploi des travailleurs handicapés et coût",
-    realisationIds: ["MV-31", "MV-30"],
+    realisationIds: ["MV-31"],
   },
   {
     n: 162,
@@ -3576,7 +3576,7 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
     angle: "",
     liensInternes: ["/fr/implementation/par-fonction/marketing-communication"],
     metaTitre: "Répondre aux messages des réseaux sociaux",
-    realisationIds: ["CV-46", "CV-47"],
+    realisationIds: ["CV-46"],
   },
   {
     n: 165,
@@ -3633,7 +3633,7 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
     angle: "",
     liensInternes: ["/fr/implementation/par-fonction/administratif"],
     metaTitre: "Fuite de données : réagir et éviter l'amende",
-    realisationIds: ["IS-21", "IS-20"],
+    realisationIds: ["IS-21"],
   },
   {
     n: 168,
@@ -3652,7 +3652,7 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
     angle: "",
     liensInternes: ["/fr/implementation/par-fonction/administratif"],
     metaTitre: "Cyberassurance : être couvert après attaque",
-    realisationIds: ["IS-33", "IS-28", "IS-29"],
+    realisationIds: ["IS-33"],
   },
   {
     n: 169,
@@ -3690,7 +3690,7 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
     angle: "",
     liensInternes: ["/fr/implementation/par-fonction/marketing-communication"],
     metaTitre: "Baisse de trafic : retrouver ses clients",
-    realisationIds: ["OC-48", "OC-49", "OC-50"],
+    realisationIds: ["OC-48"],
   },
   {
     n: 171,
@@ -3728,7 +3728,7 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
     angle: "",
     liensInternes: ["/fr/implementation/par-fonction/service-client"],
     metaTitre: "Espace client en ligne, moins d'appels",
-    realisationIds: ["TR-02", "TR-01", "TR-03"],
+    realisationIds: ["TR-02"],
   },
   {
     n: 173,
@@ -3766,7 +3766,7 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
     angle: "",
     liensInternes: ["/fr/implementation/par-fonction/ventes-prospection"],
     metaTitre: "Perte d'un gros client : réagir à temps",
-    realisationIds: ["MV-17", "MV-18"],
+    realisationIds: ["MV-17"],
   },
   {
     n: 175,
@@ -3804,7 +3804,7 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
     angle: "",
     liensInternes: ["/fr/implementation/par-fonction/administratif"],
     metaTitre: "Ouvrir un deuxième site, garder la main",
-    realisationIds: ["MV-05", "MV-06", "G-09"],
+    realisationIds: ["MV-05", "MV-06"],
   },
   {
     n: 177,
@@ -3842,7 +3842,7 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
     angle: "",
     liensInternes: ["/fr/implementation/par-fonction/administratif"],
     metaTitre: "Cotisations des adhérents encaissées vite",
-    realisationIds: ["OR-02", "OR-01", "OR-12"],
+    realisationIds: ["OR-02", "OR-01"],
   },
   {
     n: 179,
