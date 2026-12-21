@@ -22,7 +22,9 @@ describe("textes 2.11", () => {
   it("sans le drapeau 2.11, les textes anciens sont inchangés", () => {
     expect(lignesComment(null, 6, 60)).toEqual(comment(6));
     expect(lignesComment("rendez_vous", 6, 60)).toEqual(commentRendezVous(60, 6));
-    expect(lignesComment("reservation", 6, 60, false)).toEqual(comment(6));
+    // « reservation » sans la 2.11 : le texte « rendez-vous », jamais celui de la 2.6.
+    expect(lignesComment("reservation", 6, 60, false)).toEqual(commentRendezVous(60, 6));
+    expect(lignesComment("reservation", 6, 60)).not.toEqual(comment(6));
     expect(commentRendezVous(60, 6)[2]).toBe(
       "Elle est validée à votre nom dès qu'un premier rendez-vous avec Axion-IA.com a eu lieu, s'il a été pris pendant ces 60 jours. Les 6 mois pendant lesquels elle vous est rattachée partent alors du jour de ce rendez-vous.",
     );

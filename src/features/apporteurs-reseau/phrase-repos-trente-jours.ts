@@ -1,6 +1,6 @@
 /**
- * La phrase des trente jours de repos, UNE seule fois : l'espace (« Comment ça se passe ») et l'e-mail de fin
- * de réservation la rendent à l'identique. Module PUR (importé par le worker : aucun import).
+ * La phrase des trente jours de repos, UNE seule fois, pour les deux textes « Comment ça se passe » de l'espace
+ * (rendez-vous et réservation). L'e-mail de fin de réservation a sa propre formulation. Module PUR (aucun import).
  * Clause : contrat, article 3.2, « Fin de la réservation provisoire » (30 jours sans validation, personne d'autre
  * ne peut déclarer l'entreprise ; nouvelle déclaration possible dans les conditions de l'article 3.4 bis).
  */

@@ -32,13 +32,12 @@ export async function VueEntreprises({
   contexte: ContexteEspace;
   /**
    * Le formulaire de déclaration (composant client), construit par la PAGE de l'apporteur à
-   * partir des lignes « comment ça marche » : cette vue n'importe aucun composant client, donc
-   * la page console (lecture seule) n'en embarque aucun. Ignoré en console.
+   * partir des lignes « comment ça marche » : cette vue n'importe pas ce composant, donc la page
+   * console (lecture seule) n'embarque pas le formulaire. Ignoré en console. (Elle importe en revanche
+   * `ListeDeclarations`, composant client, qui porte le bloc du lien de réservation : repliée tant
+   * qu'aucun lien n'est passé, la liste reste du texte.)
    */
-  declaration?: (
-    lignes: ReturnType<typeof lignesComment>,
-    options: { replie: boolean },
-  ) => React.ReactNode;
+  declaration?: (lignes: ReturnType<typeof lignesComment>) => React.ReactNode;
   /**
    * Lien personnel de réservation par déclaration (id → adresse), calculé côté serveur par la PAGE de l'apporteur,
    * seulement si `lienReservationActif()`. Absent = rendu identique à celui d'avant ; jamais passé en console.
@@ -50,9 +49,12 @@ export async function VueEntreprises({
   const declarations = await lireDeclarationsDe(dossier.id);
   const liens = liensReservation ? await liensReservation(declarations) : undefined;
   // Contrat signé en 2.11 ET « la réservation suffit » en service (et règle en vigueur) : textes de la 2.11.
+  // `regleAttribution` est lu par `lireDossier` SANS l'option « la réservation suffit » : il vaut « rendez_vous » (ou
+  // null), jamais « reservation ». On ne teste donc que sa présence (règle par rendez-vous en vigueur) ; c'est le
+  // contrat signé en 2.11 et l'interrupteur qui décident du texte.
   const reservation2_11 =
     dossier.contratSigne2_11 === true &&
-    dossier.regleAttribution === "reservation" &&
+    dossier.regleAttribution != null &&
     reservationSuffitActive();
   const liste = (
     <ListeDeclarations
@@ -64,8 +66,6 @@ export async function VueEntreprises({
       prenomApporteur={dossier.prenom}
     />
   );
-  // Mobile : l'état des déclarations d'abord quand il y en a ; sans déclaration, le formulaire d'abord.
-  const listeEnPremier = declarations.length > 0;
 
   return (
     <EspaceCadre
@@ -76,7 +76,6 @@ export async function VueEntreprises({
       prenom={dossier.prenom}
       titre={TITRE}
     >
-      {listeEnPremier ? liste : null}
       <section id="declarer" className="mt-4">
         {contexte.mode === "apporteur" && declaration ? (
           declaration(
@@ -86,14 +85,13 @@ export async function VueEntreprises({
               RESERVATION_PROVISOIRE_JOURS,
               reservation2_11,
             ),
-            { replie: listeEnPremier },
           )
         ) : (
           <ActionReservee libelle={TEXTES_VUES_CONSOLE.declarer} />
         )}
       </section>
 
-      {listeEnPremier ? null : liste}
+      {liste}
     </EspaceCadre>
   );
 }

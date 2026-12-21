@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/components/marketing/Cta", () => ({
-  Cta: ({ children }: { children: React.ReactNode }) => <a href="/appel">{children}</a>,
+  Cta: ({ children }: { children: React.ReactNode }) => <span>{children}</span>,
 }));
 
 import { EcranEnvoyeEcrireA } from "../EcranEnvoyeEcrireA";
@@ -22,7 +22,7 @@ const rendre = (rappelSouhaite?: boolean) =>
 describe("écran de succès « Écrire à »", () => {
   it("rappel coché : confirmé, sans délai ni heure", () => {
     const t = rendre(true);
-    expect(t).toContain("rappelé(e)");
+    expect(t).toContain("Vous acceptez d'être rappelé(e) : c'est noté.");
     expect(t).not.toMatch(/\d+\s*(h|heure|minute|jour)|bientôt|rapidement|sous /i);
   });
   it("rappel non coché : rien de plus", () => {

@@ -151,7 +151,7 @@ export function FormulaireEcrireA({
         return;
       }
       setIssue(r.equipe ?? null);
-      setRappel(donnees.get("rappel") === "on");
+      setRappel(donnees.get("rappel") === "on" && valeurs.telephone.trim() !== "");
       setEnvoye(true);
     } catch (err) {
       reset();

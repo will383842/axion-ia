@@ -88,39 +88,43 @@ export function ListeDeclarations({
       ) : (
         <ul className="mt-2 grid gap-2">
           {declarations.map((d) => (
-            <li key={d.id} className="bg-paper border-border min-w-0 rounded-2xl border p-4">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="text-[17px] font-bold break-words">{d.denomination}</p>
-                  <p className="text-fg-soft text-[15px]">{date(d.recueAt)}</p>
-                  {d.prestation && !contratDepuis2_8 ? (
-                    <p className="text-fg-soft text-[15px]">
-                      {d.prestation.etat === "realisee"
-                        ? T.prestationRealisee(date(d.prestation.le))
-                        : T.prestationEnAttente}
-                    </p>
-                  ) : null}
-                  {d.horsGrille ? <p className="text-fg-soft text-[15px]">{T.horsGrille}</p> : null}
-                </div>
-                <span
-                  className={`${pastille(d.etat, d.joursRestants)} rounded-full px-3 py-1 text-[18px] font-bold`}
-                >
-                  {texteEtatAvecReste(d.etat, d.jusquAu, d.joursRestants, dateCourte)}
-                </span>
+            <li
+              key={d.id}
+              className={`bg-paper border-border flex min-w-0 items-start justify-between gap-3 rounded-2xl border p-4${d.lienReservation ? "flex-wrap" : ""}`}
+            >
+              <div className="min-w-0">
+                <p className="text-[17px] font-bold break-words">{d.denomination}</p>
+                <p className="text-fg-soft text-[15px]">{date(d.recueAt)}</p>
+                {d.prestation && !contratDepuis2_8 ? (
+                  <p className="text-fg-soft text-[15px]">
+                    {d.prestation.etat === "realisee"
+                      ? T.prestationRealisee(date(d.prestation.le))
+                      : T.prestationEnAttente}
+                  </p>
+                ) : null}
+                {d.horsGrille ? <p className="text-fg-soft text-[15px]">{T.horsGrille}</p> : null}
               </div>
+              <span
+                className={`${pastille(d.etat, d.joursRestants)} rounded-full px-3 py-1 text-[18px] font-bold`}
+              >
+                {texteEtatAvecReste(d.etat, d.jusquAu, d.joursRestants, dateCourte)}
+              </span>
               {d.lienReservation ? (
-                <details className="mt-3">
-                  <summary className="text-terracotta-deep min-h-[44px] cursor-pointer text-[18px] font-bold">
-                    Lien de réservation pour cette entreprise
-                  </summary>
-                  <BlocLienReservation
-                    uid={d.id}
-                    prenom=""
-                    entreprise={d.denomination}
-                    lien={d.lienReservation}
-                    prenomApporteur={prenomApporteur}
-                  />
-                </details>
+                <div className="w-full basis-full">
+                  <details className="mt-1">
+                    <summary className="text-terracotta-deep min-h-[44px] cursor-pointer text-[18px] font-bold">
+                      Lien de réservation pour cette entreprise
+                      <span className="sr-only"> : {d.denomination}</span>
+                    </summary>
+                    <BlocLienReservation
+                      uid={d.id}
+                      prenom=""
+                      entreprise={d.denomination}
+                      lien={d.lienReservation}
+                      prenomApporteur={prenomApporteur}
+                    />
+                  </details>
+                </div>
               ) : null}
             </li>
           ))}

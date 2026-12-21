@@ -225,14 +225,15 @@ describe("e-mails de réservation à l'apporteur", () => {
   });
 });
 
-describe("e-mail de fin de réservation : trente jours de repos, phrase de l'espace", () => {
-  it("l'e-mail porte la même phrase que « Comment ça se passe »", async () => {
-    const { PHRASE_REPOS_TRENTE_JOURS } = await import("../phrase-repos-trente-jours");
-    const { commentRendezVous } =
-      await import("../../../app/apporteur/dossier/[id]/[jeton]/textes-comment");
+describe("e-mail de fin de réservation : trente jours de repos, dits une seule fois", () => {
+  it("le texte dit les 30 jours une fois, sans « Si elle n'est pas validée »", async () => {
     const { COPY_RESERVATION: C } = await import("@/lib/email/templates/apporteur-reservation");
-    expect(C.terminee.repos).toBe(PHRASE_REPOS_TRENTE_JOURS);
-    expect(commentRendezVous(60, 6)).toContain(PHRASE_REPOS_TRENTE_JOURS);
-    expect(PHRASE_REPOS_TRENTE_JOURS).toContain("trente jours au repos");
+    const t = C.terminee.corps("Société X", "24 janvier 2027");
+    expect(t).not.toContain("Si elle n'est pas validée");
+    expect(t.match(/30 jours/g)).toHaveLength(1);
+    expect(t).not.toMatch(/trente jours/);
+    expect(t).toContain("personne d'autre ne peut la déclarer");
+    expect(t).toContain("daté après le 24 janvier 2027");
+    expect(C.terminee).not.toHaveProperty("repos");
   });
 });

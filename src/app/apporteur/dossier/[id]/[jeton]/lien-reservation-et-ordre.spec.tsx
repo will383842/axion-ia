@@ -1,12 +1,44 @@
-// « Mes entreprises » : lien personnel de réservation (interrupteur), ordre liste/formulaire, encadré replié.
+// « Mes entreprises » : lien personnel de réservation (interrupteur) ; textes 2.11 avec le VRAI `regleDe`
+// (via le VRAI `lireDossier`, prisma seul est simulé).
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 const h = vi.hoisted(() => ({
-  dossier: {} as Record<string, unknown>,
+  signature: { version: "2.11" } as unknown,
   declarations: [] as Array<Record<string, unknown>>,
-  assurer: vi.fn(async (id: string) => `code-${id}`),
+  assurer: vi.fn(async (id: string) => `code-${id}` as string | null),
+  codes: vi.fn(async (_ids: readonly string[]) => new Map<string, string>()),
+}));
+vi.mock("@/lib/prisma", () => ({
+  prisma: {
+    apporteurReseau: {
+      findUnique: vi.fn(async () => ({
+        id: "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b",
+        statut: "signe",
+        versionLien: 1,
+        prenom: "Marie",
+        nom: "Durand",
+        email: "m@example.test",
+        telephone: null,
+        iban: null,
+        declarations: {},
+        signatureApporteur: h.signature,
+        pieces: [],
+      })),
+    },
+  },
+}));
+vi.mock("@/features/apporteurs-reseau/avenant/depot", () => ({
+  lireAvenantEnregistre: vi.fn(async () => null),
+}));
+vi.mock("@/features/apporteurs-reseau/siret-apporteur", () => ({
+  siretDe: vi.fn(async () => null),
+  enregistrerSiret: vi.fn(),
+}));
+vi.mock("@/lib/pii-crypto", () => ({
+  decryptPii: (v: unknown) => (typeof v === "string" ? v : null),
+  encryptPii: (v: unknown) => v,
 }));
 vi.mock("next/navigation", () => ({
   useParams: () => ({}),
@@ -15,10 +47,12 @@ vi.mock("next/navigation", () => ({
     throw new Error("NEXT_NOT_FOUND");
   },
 }));
-vi.mock("@/features/apporteurs-reseau/donnees", () => ({
-  etatLienDossier: vi.fn(async () => "invalide"),
-  lireDossierParLien: vi.fn(async () => h.dossier),
-}));
+vi.mock("./lire-dossier-ou-accueil", async () => {
+  const { lireDossier } = await import("@/features/apporteurs-reseau/donnees");
+  return {
+    lireDossierOuAccueil: vi.fn(async () => lireDossier("6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b")),
+  };
+});
 vi.mock("./actions-deconnexion", () => ({ seDeconnecterAction: async () => {} }));
 vi.mock("./actions-declaration", () => ({
   declarerEntrepriseAction: vi.fn(),
@@ -29,6 +63,7 @@ vi.mock("@/features/apporteurs-reseau/declaration-entreprise", () => ({
 }));
 vi.mock("@/features/apporteurs-reseau/code-reservation-base", () => ({
   assurerCodeReservation: h.assurer,
+  lireCodesReservation: h.codes,
 }));
 
 import Page from "./entreprises/page";
@@ -45,26 +80,26 @@ const decl = (id: string, etat: string) => ({
   horsGrille: false,
 });
 const rendre = async () =>
-  renderToStaticMarkup(await Page({ params: Promise.resolve({ id: ID, jeton: "j" }) }));
+  renderToStaticMarkup(await Page({ params: Promise.resolve({ id: ID, jeton: "j" }) })).replace(
+    /&#x27;/g,
+    "'",
+  );
 
 beforeEach(() => {
   vi.unstubAllEnvs();
-  h.assurer.mockClear();
-  h.dossier = {
-    id: ID,
-    statut: "signe",
-    prenom: "Marie",
-    restreint: false,
-    regleAttribution: null,
-    contratDepuis2_8: true,
-  };
+  h.assurer.mockReset();
+  h.assurer.mockImplementation(async (id: string) => `code-${id}`);
+  h.codes.mockReset();
+  h.codes.mockImplementation(async () => new Map<string, string>());
+  h.signature = { version: "2.11" };
   h.declarations = [decl("a", "reservee"), decl("b", "terminee")];
 });
 
 describe("lien personnel de réservation", () => {
-  it("interrupteur éteint : aucun code écrit, aucun bloc", async () => {
+  it("interrupteur éteint : aucun code lu ni écrit, aucun bloc", async () => {
     const html = await rendre();
     expect(h.assurer).not.toHaveBeenCalled();
+    expect(h.codes).not.toHaveBeenCalled();
     expect(html).not.toContain("réserver une visio");
     expect(html).not.toContain("/rdv/");
   });
@@ -72,24 +107,65 @@ describe("lien personnel de réservation", () => {
   it("interrupteur allumé : un <details> replié, pour les seules déclarations réservées", async () => {
     vi.stubEnv("APPORTEURS_LIEN_RESERVATION_ENABLED", "true");
     const html = await rendre();
-    expect(h.assurer).toHaveBeenCalledTimes(1);
+    expect(h.codes).toHaveBeenCalledTimes(1);
+    expect(h.codes).toHaveBeenCalledWith(["a"]);
     expect(h.assurer).toHaveBeenCalledWith("a");
+    expect(h.assurer).toHaveBeenCalledTimes(1);
     expect(html).toContain("/rdv/code-a");
     expect(html).not.toContain("/rdv/code-b");
     expect(html).toMatch(/<details(?![^>]*\sopen)[^>]*>\s*<summary[^>]*>[^<]*lien/i);
   });
-});
 
-describe("ordre sur mobile", () => {
-  it("avec déclaration : la liste d'abord, puis le formulaire ; l'encadré est replié", async () => {
+  it("le <summary> porte la dénomination en sr-only", async () => {
+    vi.stubEnv("APPORTEURS_LIEN_RESERVATION_ENABLED", "true");
     const html = await rendre();
-    expect(html.indexOf('id="liste-declarations"')).toBeLessThan(html.indexOf('id="declarer"'));
-    expect(html).toMatch(/<details(?![^>]*\sopen)[^>]*>\s*<summary[^>]*>Comment ça se passe/);
+    expect(html).toMatch(/<summary[^>]*>[^<]*lien[^<]*<span class="sr-only"> : Société a<\/span>/i);
   });
 
-  it("sans déclaration : le formulaire d'abord", async () => {
-    h.declarations = [];
+  it("un code déjà posé : une seule requête, aucun appel à assurerCodeReservation", async () => {
+    vi.stubEnv("APPORTEURS_LIEN_RESERVATION_ENABLED", "true");
+    h.codes.mockImplementation(async () => new Map([["a", "deja-la"]]));
     const html = await rendre();
-    expect(html.indexOf('id="declarer"')).toBeLessThan(html.indexOf('id="liste-declarations"'));
+    expect(html).toContain("/rdv/deja-la");
+    expect(h.assurer).not.toHaveBeenCalled();
+  });
+
+  it("une erreur sur un lien ne fait jamais tomber la page", async () => {
+    vi.stubEnv("APPORTEURS_LIEN_RESERVATION_ENABLED", "true");
+    h.declarations = [decl("a", "reservee"), decl("c", "reservee")];
+    h.assurer.mockImplementation(async (id: string) => {
+      if (id === "a") throw new Error("base indisponible");
+      return `code-${id}`;
+    });
+    const html = await rendre();
+    expect(html).toContain("Société a");
+    expect(html).not.toContain("/rdv/code-a");
+    expect(html).toContain("/rdv/code-c");
+    // La lecture groupée elle-même en échec : la page se rend, sans lien.
+    h.codes.mockRejectedValue(new Error("lecture impossible"));
+    expect(await rendre()).toContain("Société a");
+  });
+});
+
+describe("textes « Comment ça se passe » : contrat 2.11 + interrupteurs", () => {
+  const RESERVE = "réservé pendant ces 60 jours";
+  it("signature 2.11, deux interrupteurs allumés : le texte de la réservation", async () => {
+    vi.stubEnv("APPORTEURS_VALIDATION_RDV", "true");
+    vi.stubEnv("APPORTEURS_RESERVATION_SUFFIT", "true");
+    expect(await rendre()).toContain(RESERVE);
+  });
+  it("signature 2.8 : jamais le texte de la 2.11", async () => {
+    h.signature = { version: "2.8" };
+    vi.stubEnv("APPORTEURS_VALIDATION_RDV", "true");
+    vi.stubEnv("APPORTEURS_RESERVATION_SUFFIT", "true");
+    const html = await rendre();
+    expect(html).not.toContain(RESERVE);
+    expect(html).toContain("a eu lieu");
+  });
+  it("interrupteur « la réservation suffit » éteint : le texte « rendez-vous »", async () => {
+    vi.stubEnv("APPORTEURS_VALIDATION_RDV", "true");
+    const html = await rendre();
+    expect(html).not.toContain(RESERVE);
+    expect(html).toContain("a eu lieu");
   });
 });

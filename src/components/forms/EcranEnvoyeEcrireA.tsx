@@ -14,7 +14,7 @@ export function EcranEnvoyeEcrireA({
   depuisAppel,
   rappelSouhaite = false,
 }: {
-  /** La case « Je souhaite être rappelé(e) » était cochée : l'écran le confirme, sans promettre de délai. */
+  /** La case de rappel était cochée ET un numéro a été saisi (décidé par le formulaire) : l'écran le confirme, sans délai. */
   rappelSouhaite?: boolean;
   prenom: string;
   accord: AccordPersonne;
@@ -45,7 +45,7 @@ export function EcranEnvoyeEcrireA({
       </p>
       {rappelSouhaite ? (
         <p className="text-fg-soft mt-2 text-base leading-relaxed">
-          Vous avez demandé à être rappelé(e) : nous en avons bien pris note.
+          Vous acceptez d&apos;être rappelé(e) : c&apos;est noté.
         </p>
       ) : null}
       <p className="text-fg-soft mt-2 text-base leading-relaxed">

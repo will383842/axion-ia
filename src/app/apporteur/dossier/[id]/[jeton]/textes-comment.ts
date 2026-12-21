@@ -62,7 +62,8 @@ export function lignesComment(
   reservation2_11 = false,
 ): readonly string[] {
   if (reservation2_11) return commentReservation(reservationJours, protectionMois);
-  return regle === "rendez_vous"
+  // « reservation » sans la 2.11 (interrupteur éteint ou signataire d'avant) : le texte « rendez-vous », jamais celui de la 2.6.
+  return regle === "rendez_vous" || regle === "reservation"
     ? commentRendezVous(reservationJours, protectionMois)
     : comment(protectionMois);
 }
