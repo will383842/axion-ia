@@ -3,6 +3,7 @@ import { preparerAnalyse2027 } from "./analyse";
 import { preparerGuide2027 } from "./guide";
 import { preparerSelection2027 } from "./selection";
 import { preparerComparatif2027 } from "./comparatif";
+import { preparerDefinition2027 } from "./definition";
 import type { PreparerGabarit2027 } from "./types";
 
 /**
@@ -18,7 +19,7 @@ export const GABARITS_2027: Record<GabaritArticle, PreparerGabarit2027> = {
   comparatif: preparerComparatif2027,
   selection: preparerAnalyse2027,
   cas: preparerAnalyse2027,
-  definition: preparerAnalyse2027,
+  definition: preparerDefinition2027,
   faq: preparerAnalyse2027,
   chiffres: preparerAnalyse2027,
 };
