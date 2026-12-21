@@ -118,12 +118,6 @@ describe("interrupteur", () => {
       "stack-ia",
       "stack-ia-outil",
       "cartographie",
-      "espace-ressources",
-      "verifier-attestation",
-      "questionnaire-client",
-      "desabonnement",
-      "mes-donnees",
-      "vivier-opposition",
       "pour-tpe",
       "pour-pme",
       "pour-eti",
@@ -131,14 +125,20 @@ describe("interrupteur", () => {
       "pour-associations",
       "pour-administrations",
       "pour-federations",
-      "appel-annuler",
-      "appel-reporter",
-      "presse-communique",
       "preferences-cookies",
     ];
     expect(REFONTE.header).toBe("nouvelle");
     expect(REFONTE.footer).toBe("nouvelle");
     expect(Object.keys(REFONTE.pages).length).toBeGreaterThanOrEqual(65);
+    // Les clés « ancienne » ne sont pas figées ici : elles se dérivent de pages.ts (toute clé hors liste).
+    const cles = Object.keys(REFONTE.pages);
+    expect(
+      cles.filter(
+        (c) =>
+          !allumes.includes(c) && REFONTE.pages[c as keyof typeof REFONTE.pages] !== "ancienne",
+      ),
+    ).toEqual([]);
+    expect(allumes.filter((c) => !cles.includes(c))).toEqual([]);
     for (const [cle, valeur] of Object.entries(REFONTE.pages))
       expect([cle, valeur]).toEqual([cle, allumes.includes(cle) ? "nouvelle" : "ancienne"]);
   });

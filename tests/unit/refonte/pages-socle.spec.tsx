@@ -66,12 +66,6 @@ describe("interrupteur des pages", () => {
       "stack-ia",
       "stack-ia-outil",
       "cartographie",
-      "espace-ressources",
-      "verifier-attestation",
-      "questionnaire-client",
-      "desabonnement",
-      "mes-donnees",
-      "vivier-opposition",
       "pour-tpe",
       "pour-pme",
       "pour-eti",
@@ -79,11 +73,17 @@ describe("interrupteur des pages", () => {
       "pour-associations",
       "pour-administrations",
       "pour-federations",
-      "appel-annuler",
-      "appel-reporter",
-      "presse-communique",
       "preferences-cookies",
     ];
+    // Les clés « ancienne » ne sont pas figées ici : elles se dérivent de pages.ts (toute clé hors liste).
+    const cles = Object.keys(REFONTE.pages);
+    expect(
+      cles.filter(
+        (c) =>
+          !allumees.includes(c) && REFONTE.pages[c as keyof typeof REFONTE.pages] !== "ancienne",
+      ),
+    ).toEqual([]);
+    expect(allumees.filter((c) => !cles.includes(c))).toEqual([]);
     for (const [cle, valeur] of Object.entries(REFONTE.pages))
       expect([cle, valeur]).toEqual([cle, allumees.includes(cle) ? "nouvelle" : "ancienne"]);
   });
