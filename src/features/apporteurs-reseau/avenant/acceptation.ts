@@ -267,6 +267,7 @@ export async function deciderAvenant(e: {
       entrepriseBloquee = await entrepriseApporteurBloquee(prisma, dossier.id, maintenant);
     } catch (err) {
       signalerErreurReseau("avenant : lecture du registre de l'entreprise", err);
+      return { ok: false, raison: "panne", message: LIBELLE_REFUS_AVENANT.entreprise_inactive };
     }
     if (entrepriseBloquee) {
       return { ok: false, raison: "refus", message: LIBELLE_REFUS_AVENANT.entreprise_inactive };

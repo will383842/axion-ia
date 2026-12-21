@@ -367,7 +367,7 @@ describe("entreprise fermée au registre public", () => {
     const r = await accepter(OBLIGATOIRES);
     expect(r).toMatchObject({
       ok: false,
-      raison: "refus",
+      raison: "panne",
       message: LIBELLE_REFUS_AVENANT.entreprise_inactive,
     });
     expect(h.changerStatut).not.toHaveBeenCalled();

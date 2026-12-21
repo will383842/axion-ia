@@ -47,6 +47,20 @@ describe("entrepriseApporteurBloquee", () => {
     const { db } = faux("fermee", [piece({ verifieeAt: il_y_a(91) })]);
     expect(await entrepriseApporteurBloquee(db, "A1", MAINTENANT)).toBe(true);
   });
+  it("fermée + justificatif de 90 jours pile : non bloqué", async () => {
+    const { db } = faux("fermee", [piece({ verifieeAt: il_y_a(90) })]);
+    expect(await entrepriseApporteurBloquee(db, "A1", MAINTENANT)).toBe(false);
+  });
+  it("fermée + justificatif de 90 jours + 1 ms : bloqué", async () => {
+    const v = new Date(MAINTENANT.getTime() - 90 * JOUR - 1);
+    const { db } = faux("fermee", [piece({ verifieeAt: v })]);
+    expect(await entrepriseApporteurBloquee(db, "A1", MAINTENANT)).toBe(true);
+  });
+  it("fermée + justificatif jugé dans le futur : bloqué", async () => {
+    const v = new Date(MAINTENANT.getTime() + 1);
+    const { db } = faux("fermee", [piece({ verifieeAt: v })]);
+    expect(await entrepriseApporteurBloquee(db, "A1", MAINTENANT)).toBe(true);
+  });
   it("fermée + pièce remplacée : bloqué", async () => {
     const { db } = faux("fermee", [piece({ remplaceeAt: il_y_a(1) })]);
     expect(await entrepriseApporteurBloquee(db, "A1", MAINTENANT)).toBe(true);
