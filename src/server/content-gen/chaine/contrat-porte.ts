@@ -41,7 +41,7 @@ export const PLAFOND_COUT_USD = 1.5;
  * C44 : critères bloquants dont l'échec est du FOND (doctrine et marque, faits, prix, sources
  * réglementaires, texte caché). Tout autre critère est de FORME : avertissement, jamais un refus.
  */
-export const CRITERES_FOND: ReadonlyArray<CritereBloquant> = ["B01", "B02", "B03", "B04", "B15"];
+export const CRITERES_FOND: ReadonlyArray<CritereBloquant> = ["B01", "B02", "B03", "B04", "B06", "B15"];
 export const estCritereFond = (id: CritereBloquant): boolean => CRITERES_FOND.includes(id);
 
 export const VERDICTS_PORTE = ["publiable", "a_corriger", "bloque"] as const;

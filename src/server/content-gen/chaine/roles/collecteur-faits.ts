@@ -22,6 +22,7 @@ import {
   appelerRole,
   encadrerDonnees,
   diagnosticDe,
+  lireJson,
   lireJsonAvecUneCorrection,
   PlafondAtteintError,
   listeFermee,
@@ -175,9 +176,15 @@ function hoteDe(url: string): string {
 
 export async function collecterFaits(
   entree: EntreeCollecte,
-  appel: AppelModele,
+  appelBrut: AppelModele,
   compteur: CompteurCout,
 ): Promise<ResultatCollecte> {
+  // C44 : au plus UNE relance payante pour tout le rôle (correction du JSON OU relance du dossier).
+  let appelsFaits = 0;
+  const appel: AppelModele = (requete) => {
+    appelsFaits += 1;
+    return appelBrut(requete);
+  };
   const reponse = await appelerRole(appel, compteur, "collecteur", {
     system: SYSTEM_COLLECTEUR,
     user: construireUser(entree),
@@ -242,7 +249,7 @@ export async function collecterFaits(
   let raisonDossier = verifierDossier(faits, entree);
   // UNE relance bornée si les règles ne sont pas tenues : on rappelle ce qui manque et les faits déjà
   // retenus ; les nouveaux faits passent par exactement les mêmes contrôles du code.
-  if (raisonDossier !== null) {
+  if (raisonDossier !== null && appelsFaits < 2) {
     try {
       const relance = await appelerRole(appel, compteur, "collecteur", {
         system: SYSTEM_COLLECTEUR,
@@ -261,14 +268,8 @@ export async function collecterFaits(
         maxLectures: MAX_LECTURES_COLLECTE,
       });
       noterPages(relance);
-      const lue = await lireJsonAvecUneCorrection(
-        appel,
-        compteur,
-        "collecteur",
-        relance,
-        sortieSchema,
-        MAX_TOKENS_COLLECTEUR,
-      );
+      // C44 : la relance n'a pas de seconde correction de JSON (une relance au plus).
+      const lue = lireJson(relance.texte, sortieSchema);
       if (lue.ok) retenir(lue.valeur.faits);
     } catch (e) {
       // Plafond de coût atteint : on garde le dossier de la 1re passe. Tout le reste remonte.
