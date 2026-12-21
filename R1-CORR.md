@@ -24,3 +24,9 @@ vitest ciblé : la spec ci-dessus, `passage-commissions*.spec.ts`, `passage-rend
 
 ## Livraison
 Écris `VERDICT.md` (fait, tests réellement lancés, réserves) sur une branche `verdict/r1-corr` et pousse-la.
+
+## Ajout (relecture Opus, 05 h 30) : à faire dans la même correction
+A. `src/features/apporteurs-reseau/controle-registre.ts` ~l.155-156 : le texte de l'alerte hebdomadaire dit qu'aucune action automatique n'a lieu ; c'est faux désormais. Dire que les nouvelles commissions et l'acceptation des avenants sont suspendues tant que l'entreprise est fermée au registre sans justificatif récent.
+B. `passage-quotidien.ts` : remonter la garde registre (apporteur direct) AVANT les alertes `apporteur_grille_inconnue` et `apporteur_commande_bloquee` (juste après `calc.statut === "aucune"`), pour ne pas envoyer d'alerte trompeuse quand rien ne sera créé. Garder l'ordre « même SIREN » avant registre si c'est le cas aujourd'hui ; les tests existants doivent rester verts.
+C. `avenant/acceptation.ts` : en cas de PANNE de lecture du registre, renvoyer `raison: "panne"` (même libellé neutre), pas `"refus"`.
+D. Tests de bornes dans `registre-apporteur-actif.spec.ts` : 90 jours pile non bloqué, 90 jours + 1 ms bloqué, `verifieeAt` dans le futur bloqué.
