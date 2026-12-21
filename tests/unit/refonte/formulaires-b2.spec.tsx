@@ -245,6 +245,7 @@ describe("textes sensibles", () => {
     expect(html).toContain('id="postuler"');
     expect(texteDe(html)).not.toMatch(/\d[\s\u00a0]?€|Grenoble|Lyon/);
     expect(html).toContain("depuis=memo-isere");
+    expect(html).toContain("/devenir-commercial-ia/candidature?depuis=memo-isere");
   });
   it("visibilité : rien n'est publié sans accord écrit, aucun logo ni avis", () => {
     const t = texteDe(rendre(<CorpsVisibilite2027 />));

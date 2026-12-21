@@ -3,6 +3,8 @@
  * valeurs interdites. « Isère » = le lieu de l'annonce, jamais une zone d'intervention ni une grande ville (règle r01).
  * Aucun montant : la commission est renvoyée au contrat (la maquette n'en affiche aucune), aucun revenu n'est promis.
  */
+import { DOSSIER_COMPLET_PATH } from "@/lib/commercial-application/lead-apporteur";
+
 export const CHEMIN = "/memo-isere";
 export const LANDING_MESURE = "apporteur-memo-isere";
 export const DATE_MAJ_ISO = "2026-12-19";
@@ -19,7 +21,7 @@ export const APPUI = "Nous faisons le reste.";
 export const EN_BREF =
   "Vous avez lu notre annonce dans Le Mémo de l’Isère : Axion-IA.com recherche des apporteurs d’affaires. Vous présentez la Journée IA aux dirigeants que vous connaissez ; Axion-IA.com prend le relais, anime la journée dans leurs locaux, et vous touchez une commission sur chaque journée payée. Un dossier de 3 minutes, sans CV.";
 export const BOUTON = "Compléter mon dossier";
-export const HREF_DOSSIER = "/fr/completer-ma-candidature?depuis=memo-isere";
+export const HREF_DOSSIER = `/fr${DOSSIER_COMPLET_PATH}?depuis=memo-isere`;
 export const MICRO = "Sans CV · sans exclusivité · 3 minutes";
 
 export const JOURNAL = {
