@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const etat = vi.hoisted(() => ({
   registre: null as string | null,
+  registreParId: new Map<string, string>(),
   pannesRegistre: false,
   piecesImmat: [] as Array<Record<string, unknown>>,
   confirmees: [] as unknown[],
@@ -234,9 +235,10 @@ vi.mock("@/lib/prisma", () => {
       },
       apporteurAvenant: { findMany: vi.fn(async () => []) },
       apporteurControleRegistre: {
-        findUnique: vi.fn(async () => {
+        findUnique: vi.fn(async (a: { where: { apporteurId: string } }) => {
           if (etat.pannesRegistre) throw new Error("lecture impossible");
-          return etat.registre ? { etat: etat.registre } : null;
+          const e = etat.registreParId.get(a.where.apporteurId) ?? etat.registre;
+          return e ? { etat: e } : null;
         }),
       },
       pieceApporteur: { findMany: vi.fn(async () => etat.piecesImmat) },
@@ -338,6 +340,7 @@ const alertes = () => etat.alertes.filter((a) => a.code === CODE);
 
 beforeEach(() => {
   etat.registre = null;
+  etat.registreParId = new Map();
   etat.pannesRegistre = false;
   etat.piecesImmat = [];
   etat.confirmees = [];
@@ -437,5 +440,91 @@ describe("entreprise fermée au registre public : aucune commission", () => {
     await passerReseauApporteurs(MAINTENANT);
     expect(etat.crees).toEqual([]);
     expect(alertes()).toEqual([]);
+  });
+});
+
+describe("la part du parrain suit la même garde registre", () => {
+  const PARRAIN_ID = "PAR1";
+  const CODE_PARRAIN = "apporteur-commission-registre-ferme-parrain-F1-PAR1";
+  const filleulParraine = {
+    ...apporteur,
+    parrainId: PARRAIN_ID,
+    signeParSocieteAt: new Date("2026-01-10T00:00:00Z"),
+  };
+  const parrainee = { ...confirmee, apporteur: filleulParraine };
+  const alertesParrain = () => etat.alertes.filter((a) => a.jobId.includes("-parrain-"));
+  const parts = () => etat.crees.filter((c) => c.parrainage === true);
+  const directes = () => etat.crees.filter((c) => c.parrainage !== true);
+
+  function parrainFerme() {
+    unePayee();
+    etat.confirmees = [parrainee];
+    etat.reservees = [];
+    etat.sirens.set("APP1", AUTRE_SIREN);
+    etat.sirens.set(PARRAIN_ID, "552100554");
+    etat.registreParId.set("APP1", "active");
+    etat.registreParId.set(PARRAIN_ID, "fermee");
+  }
+
+  it("parrain fermé, filleul actif : part directe créée, pas de part du parrain, une alerte", async () => {
+    parrainFerme();
+    await passerReseauApporteurs(MAINTENANT);
+    expect(directes()).toHaveLength(1);
+    expect(parts()).toEqual([]);
+    expect(alertesParrain()).toHaveLength(1);
+    expect(alertesParrain()[0]!.jobId).toBe(CODE_PARRAIN);
+    expect(alertesParrain()[0]!.message).not.toContain("Acme");
+  });
+
+  it("reprise : fermée au passage 1, active au passage 2, sans doublon ni alerte rejouée", async () => {
+    parrainFerme();
+    await passerReseauApporteurs(MAINTENANT);
+    expect(parts()).toEqual([]);
+    expect(alertesParrain()).toHaveLength(1);
+    etat.registreParId.set(PARRAIN_ID, "active");
+    await passerReseauApporteurs(MAINTENANT);
+    expect(parts()).toHaveLength(1);
+    expect(directes()).toHaveLength(1);
+    expect(alertesParrain()).toHaveLength(1);
+    await passerReseauApporteurs(MAINTENANT);
+    expect(parts()).toHaveLength(1);
+  });
+
+  it("commissions déjà nées puis entreprise du parrain fermée : rien n'est touché", async () => {
+    parrainFerme();
+    etat.registreParId.set(PARRAIN_ID, "active");
+    await passerReseauApporteurs(MAINTENANT);
+    expect(parts()).toHaveLength(1);
+    etat.registreParId.set(PARRAIN_ID, "fermee");
+    etat.registreParId.set("APP1", "fermee");
+    const avant = etat.crees.length;
+    await passerReseauApporteurs(MAINTENANT);
+    expect(etat.crees).toHaveLength(avant);
+    expect(etat.commissions).toHaveLength(2);
+  });
+
+  it("parrain fermé et même SIREN que le client : l'alerte « propre entreprise » l'emporte", async () => {
+    parrainFerme();
+    etat.sirens.set(PARRAIN_ID, SIREN);
+    await passerReseauApporteurs(MAINTENANT);
+    expect(parts()).toEqual([]);
+    expect(alertesParrain()).toEqual([]);
+  });
+
+  it("deux commandes dans le même passage : l'une bloquée, l'autre non", async () => {
+    parrainFerme();
+    const l1 = uneLigne();
+    const l2 = uneLigne({ id: "F2", devisId: "D2" });
+    etat.payees = [
+      { id: "F1", devisId: "D1" },
+      { id: "F2", devisId: "D2" },
+    ];
+    etat.lignes = [l1, l2];
+    etat.confirmees = [parrainee, { ...parrainee, id: "P2", siren: "356000000" }];
+    etat.registreParId.set(PARRAIN_ID, "fermee");
+    await passerReseauApporteurs(MAINTENANT);
+    expect(parts()).toEqual([]);
+    expect(alertesParrain().length).toBeGreaterThanOrEqual(1);
+    expect(directes().length).toBeGreaterThanOrEqual(1);
   });
 });

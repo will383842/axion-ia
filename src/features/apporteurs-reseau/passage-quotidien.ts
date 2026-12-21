@@ -2183,7 +2183,7 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
         signalerErreurReseau("contrôle du registre de l'apporteur avant écriture (lecture)", err);
         continue;
       }
-      // Dernier contrôle JUSTE avant l'écriture, sur le chemin direct comme sous le verrou (relu là avec `tx`).
+      // Contrôle du SIREN JUSTE avant l'écriture, sur le chemin direct comme sous le verrou (relu là avec `tx`). La garde registre ci-dessus est lue juste avant, hors transaction.
       if (!controles) {
         try {
           if (
@@ -2330,6 +2330,28 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
         continue;
     } catch (err) {
       signalerErreurReseau("contrôle du SIREN du parrain (lecture)", err);
+      continue;
+    }
+    // Même garde registre que pour l'apporteur direct : pas de part de parrain si l'entreprise du
+    // PARRAIN est fermée au registre sans justificatif récent. Rien n'est écrit ni marqué : la part
+    // naîtra au passage suivant (`deja` reste faux). Lecture en panne : on passe, sans alerte.
+    try {
+      if (await entrepriseApporteurBloquee(prisma, parrainId, maintenant)) {
+        await alerteInterne({
+          jobId: `apporteur-commission-registre-ferme-parrain-${commande.factureCleId}-${parrainId}`,
+          code: "apporteur_commission_registre_ferme",
+          titre:
+            "Part de parrainage en attente : l'entreprise du parrain n'est plus active au registre",
+          message:
+            "Une commande payée porte une part de parrainage dont le parrain a une entreprise fermée au registre public, sans justificatif d'immatriculation récent. Aucune part n'a été créée. Elle naîtra au prochain passage si l'entreprise redevient active ou si un justificatif conforme est jugé.",
+          cibleType: "FactureFormation",
+          cibleId: commande.factureCleId,
+          maintenant,
+        });
+        continue;
+      }
+    } catch (err) {
+      signalerErreurReseau("contrôle du registre du parrain avant écriture (lecture)", err);
       continue;
     }
     try {
