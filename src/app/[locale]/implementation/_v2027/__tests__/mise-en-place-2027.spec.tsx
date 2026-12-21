@@ -162,7 +162,7 @@ describe("rendu", () => {
     expect(texteRendu(html)).toContain("Vos questions sur la mise en");
     expect(texteRendu(html)).toContain("Exclusions");
     expect(texteRendu(html)).toContain("Exemple fictif");
-    expect(texteRendu(html)).toContain("Une question ? Nous écrire");
+    expect(texteRendu(html)).toContain("Une question\u00a0? Nous écrire");
     expect(texteRendu(html)).toContain("avec l’aide d’une IA");
     expect(html).toContain("19 décembre 2026");
     const briques = html.match(/<nav class="tel-c tel-c2 mp-briques"[\s\S]*?<\/nav>/)?.[0] ?? "";
@@ -178,7 +178,7 @@ describe("rendu", () => {
     for (const [nom, html] of pages.slice(1)) {
       expect(html, nom).toContain("Exemple fictif");
       expect(html, nom).toContain("/refonte/pages/mise-en-place/nuit-d.svg");
-      expect(html, nom).toContain("Une question ? Nous écrire");
+      expect(html, nom).toContain("Une question\u00a0? Nous écrire");
       expect(html, nom).toContain("avec l’aide d’une IA");
       expect(html, nom).toContain("/fr/demande-devis");
       expect(html.match(/Réserver un appel/g), nom).toHaveLength(2);
@@ -218,7 +218,7 @@ describe("SEO", () => {
       expect(descriptionFonction(f).length, f.slug).toBeLessThanOrEqual(155);
       expect(descriptionFonction(f).length, f.slug).toBeGreaterThanOrEqual(80);
       expect(`${f.h1.avant}${f.h1.accent}${f.h1.apres}`, f.slug).toMatch(
-        /^.+ et IA : la même équipe .+\.$/,
+        /^.+ et IA\s:\sla même équipe .+\.$/,
       );
       expect(f.enBref.split(/\s+/).length, f.slug).toBeLessThanOrEqual(45);
       expect(f.faq, f.slug).toHaveLength(4);
