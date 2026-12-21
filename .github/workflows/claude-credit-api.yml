@@ -170,6 +170,9 @@ jobs:
           fi
           echo "Compte retenu : $choisi"
           echo "compte=$choisi" >> "$GITHUB_OUTPUT"
+          valides=""; for n in $ordre; do v="CODE_$n"; if [ "${!v:-}" = "200" ]; then valides="$valides $n"; fi; done
+          echo "Comptes qui répondent 200 :${valides:- aucun}"
+          echo "valides=${valides# }" >> "$GITHUB_OUTPUT"
 
       - name: Claude (premier compte)
         id: run1
@@ -215,12 +218,19 @@ jobs:
           CLE_B_PRESENTE: ${{ secrets.ANTHROPIC_API_KEY_COMPTE_B != '' }}
           CLE_C_PRESENTE: ${{ secrets.ANTHROPIC_API_KEY_COMPTE_C != '' }}
           AUTORISES: ${{ vars.COMPTES_ROBOT_AUTORISES || 'A' }}
+          # 21/12/2026 : la bascule prend d'abord un compte qui a répondu 200 au test de départ (avant : elle repartait sur un compte vide, ex. B vide → A vide au lieu de C).
+          VALIDES: ${{ steps.choix.outputs.valides }}
         run: |
           suivant=""
           if [ -n "$FICHIER" ] && [ -f "$FICHIER" ] && jq -e '
                any(.[]; .type == "result" and .is_error == true
                         and ((.result // "") | test("credit balance|usage limit|spend limit"; "i")))' "$FICHIER" >/dev/null 2>&1; then
-            for n in $AUTORISES; do
+            for n in $VALIDES; do
+              [ "$n" = "$COMPTE" ] && continue
+              presente="CLE_${n}_PRESENTE"
+              if [ "${!presente}" = "true" ]; then suivant="$n"; break; fi
+            done
+            [ -z "$suivant" ] && [ -z "$VALIDES" ] && for n in $AUTORISES; do
               [ "$n" = "$COMPTE" ] && continue
               presente="CLE_${n}_PRESENTE"
               if [ "${!presente}" = "true" ]; then suivant="$n"; break; fi

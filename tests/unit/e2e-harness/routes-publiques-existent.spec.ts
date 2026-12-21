@@ -120,6 +120,9 @@ const HORS_AUDIT = [
   // Refonte 2027 : route fermée (404) tant que la clé « plan-du-site » vaut « ancienne » ; l'audit E2E exige un 200.
   // À inscrire dans routes-publiques.json le jour de l'allumage.
   "/plan-du-site",
+  // Refonte 2027 : page d'ensemble et cas d'usage fermés (404) tant que les clés « cas-usage-hub » et « cas-usage »
+  // valent « ancienne » ; l'audit E2E exige un 200. À inscrire dans routes-publiques.json le jour de l'allumage.
+  "/ce-que-l-ia-fait",
   // Questionnaire du Baromètre 2027 : noindex, collecte temporaire.
   "/questionnaire-barometre-ia-2027",
 ];

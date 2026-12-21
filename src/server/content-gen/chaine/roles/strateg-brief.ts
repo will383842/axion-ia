@@ -18,6 +18,7 @@
 
 import { z } from "zod";
 import { META_TITLE_RULE } from "../../shared/titre-unique";
+import { H2_MAX, H2_MIN } from "../../quality/seo-avant-publication";
 import { slugify } from "@/lib/slug";
 import { ORIGINES_QUESTION, briefSchema, type Brief, type Question } from "../../equipe/brief";
 import type { CodeRefus } from "../codes-refus";
@@ -70,6 +71,8 @@ export const NOTE_TERRAIN_MIN_CARACTERES = 40;
 /** Préfixe de la référence d'un besoin né du plan 365 (clé d'idempotence `plan365:v1:<id>`). */
 export const PREFIXE_REFERENCE_PLAN365 = "plan365:v1:";
 export const QUESTIONS_FAQ_MIN = 6;
+/** Liens internes attendus par la porte qualité (critère B13). */
+const LIENS_INTERNES_ATTENDUS = 3;
 
 export const INTENTIONS_RECHERCHE = [
   "informational",
@@ -891,7 +894,75 @@ export async function strategeBrief(
       });
     }
   }
-  return avec(valider(e, s, intention, reponse.sources ?? []));
+  const premier = valider(e, s, intention, reponse.sources ?? []);
+  // Brief incomplet ou refusé par le schéma : UNE seule redemande au stratège, avec la liste des
+  // problèmes, sous les plafonds de coût (un plafond atteint ou une erreur d'appel garde le refus).
+  if (
+    premier.verdict === "brief_invalide" &&
+    premier.problemes.some(
+      (p) => p === "champs_manquants" || p === "brief_schema" || p === "h2_nombre",
+    )
+  ) {
+    const relu = await redemanderBrief(
+      e,
+      systemComplet,
+      sansNotePlan,
+      schemaLecture,
+      premier.problemes,
+      reponse.texte,
+      appel,
+      compteur,
+    );
+    if (relu !== null && relu.ok && relu.valeur.verdict === "brief") {
+      const intentionRelue = relu.valeur.intention ?? intention;
+      if (intentionRelue === "informational" || intentionRelue === "commercial_investigation") {
+        diagnostic += `\nbrief redemandé une fois (problèmes : ${premier.problemes.join(", ")})`;
+        return avec(valider(e, relu.valeur, intentionRelue, reponse.sources ?? []));
+      }
+    }
+    diagnostic += `\nbrief redemandé une fois sans résultat utilisable (problèmes : ${premier.problemes.join(", ")})`;
+  }
+  return avec(premier);
+}
+
+export const CONSIGNE_REDEMANDE_BRIEF =
+  "REDEMANDE : ton brief précédent a été refusé par le code pour une raison de FORME (liste dans le bloc problemes-du-code). Rends le brief COMPLET et conforme au schéma, en gardant le même fond. Tu n'as plus d'outil web.";
+
+/** UNE redemande bornée : mêmes plafonds de coût que tout rôle, jamais d'outil web. */
+async function redemanderBrief(
+  e: EntreeStrateg,
+  system: string,
+  sansNote: boolean,
+  schema: ReturnType<typeof creerSortieSchema>,
+  problemes: ReadonlyArray<string>,
+  texteAvant: string,
+  appel: AppelModele,
+  compteur: CompteurCout,
+): Promise<LectureJson<Sortie> | null> {
+  try {
+    const reponse = await appelerRole(appel, compteur, "strateg", {
+      system: `${system}\n\n${CONSIGNE_REDEMANDE_BRIEF}`,
+      user: [
+        construireUser(e, sansNote),
+        encadrerDonnees(
+          "problemes-du-code",
+          problemes
+            .map((p) =>
+              p === "h2_nombre"
+                ? `h2_nombre (le plan doit avoir entre ${H2_MIN} et ${H2_MAX} H2)`
+                : p,
+            )
+            .join(", "),
+        ),
+        encadrerDonnees("reponse-precedente", texteAvant.slice(0, PAGE_RELANCE_MAX_CARACTERES)),
+      ].join("\n\n"),
+      maxTokens: MAX_TOKENS_STRATEG,
+    });
+    return lireJson(reponse.texte, schema, { preparer: normaliserFormeSortie });
+  } catch (err) {
+    if (estAnnulationJob(err)) throw err;
+    return null;
+  }
 }
 
 /** Bilan séparé des lectures de pages d'une réponse : jamais une seule raison fourre-tout. */
@@ -1042,7 +1113,8 @@ function valider(
     problemes.push("champs_manquants");
     return invalide("Brief incomplet : champs obligatoires absents.");
   }
-  const gabarit = e.contextePlan?.gabaritImpose ?? (s.gabaritCible as Gabarit);
+  const gabaritImpose = e.contextePlan?.gabaritImpose;
+  let gabarit: Gabarit = gabaritImpose ?? (s.gabaritCible as Gabarit);
   // Mot-clé du plan : imposé par le code. Les règles SEO qui en découlent sont des AVERTISSEMENTS :
   // un brief refusé = un contenu payé abandonné.
   const motCleImpose = e.contextePlan?.motCle?.trim() || null;
@@ -1051,11 +1123,20 @@ function valider(
   const h1 = s.h1 as string;
   const plan = s.planHn!;
 
-  // Règles de marque, par le code.
-  if ((s.liensInternes ?? []).some((l) => !/^\/fr(\/|$)/.test(l) || hrefInterdit(l))) {
-    problemes.push("lien_interne_invalide");
-    return invalide("Lien interne invalide : chemin /fr/… attendu, jamais /appel.");
+  // FORME : un lien interne fautif (hors /fr/…, ou vers /appel ou une réservation) est RETIRÉ avec un
+  // avertissement ; un lien vers /appel ou une réservation n'est jamais gardé.
+  if (s.liensInternes !== undefined) {
+    const gardesLiens = s.liensInternes.filter((l) => /^\/fr(\/|$)/.test(l) && !hrefInterdit(l));
+    if (gardesLiens.length < s.liensInternes.length) {
+      avertissements.push("lien_interne_invalide");
+      if (gardesLiens.length < LIENS_INTERNES_ATTENDUS)
+        avertissements.push(
+          `liens_internes_sous_le_minimum (${gardesLiens.length} gardé(s) sur ${LIENS_INTERNES_ATTENDUS} attendus)`,
+        );
+      s = { ...s, liensInternes: gardesLiens };
+    }
   }
+  // FOND : règles de marque, par le code.
   const marque = verifierReglesMarque(texteCompletDe(s));
   if (marque.length > 0) {
     problemes.push(...marque.map((m) => `marque_${m}`));
@@ -1075,10 +1156,6 @@ function valider(
   pagesLues.sort((a, b) => Number(b.mots > 0) - Number(a.mots > 0));
   if (pagesLues.length > 5) pagesLues.length = 5;
   const dominant = formatDominant(pagesLues);
-  const regles = GABARITS_REGLES[gabarit];
-  const compatible =
-    dominant === "mixte" || (regles.formatsCompatibles as ReadonlyArray<string>).includes(dominant);
-  if (!compatible && !s.ecartFormat) problemes.push("ecart_format_non_justifie");
 
   // Questions : jamais sans origine réelle.
   const questionsEcartees: Array<{ question: string; motif: string }> = [];
@@ -1118,13 +1195,28 @@ function valider(
       principale = gardees.length - 1;
     }
   }
+  // Inatteignable (la question du besoin est rattachée plus haut) ; gardé comme garde-fou de FOND.
   if (gardees.length === 0 || principale < 0) problemes.push("question_principale_absente");
 
   // Plan : réindexation, titres, couverture (L-4).
+  // FORME : une référence de H2 inconnue passe à null (avertissement).
+  // FOND de la porte de publication : un nombre de H2 hors de ses bornes ferait retenir l'article payé.
+  // Refus (ou redemande unique) ; jamais de coupe automatique du plan.
+  const nbH2HorsBornes = plan.length < H2_MIN || plan.length > H2_MAX;
+  if (nbH2HorsBornes) problemes.push("h2_nombre");
   const planRemappe = plan.map((p) => ({
     ...p,
     question: p.question === null ? null : (ancienVersNouveau.get(p.question) ?? null),
   }));
+  for (const p of plan) {
+    if (
+      p.question !== null &&
+      !ancienVersNouveau.has(p.question) &&
+      p.question >= (s.questions ?? []).length
+    ) {
+      avertissements.push("question_inconnue");
+    }
+  }
   const faqPrevue = (s.faqPrevue ?? [])
     .map((i) => ancienVersNouveau.get(i))
     .filter((i): i is number => i !== undefined);
@@ -1132,24 +1224,41 @@ function valider(
     ...planRemappe.map((p) => p.question).filter((q): q is number => q !== null),
     ...faqPrevue,
   ]);
+  // FORME : une question non couverte est ajoutée à la FAQ prévue (avertissement).
   gardees.forEach((_, i) => {
-    if (i !== principale && !couvertes.has(i)) problemes.push("question_non_couverte");
+    if (i !== principale && !couvertes.has(i)) {
+      faqPrevue.push(i);
+      avertissements.push("question_non_couverte");
+    }
   });
-  for (const p of planRemappe) {
-    if (p.question !== null && p.question >= gardees.length) problemes.push("question_inconnue");
-  }
+  // FORME : FAQ trop courte. Gabarit libre : bascule sur « guide » ; gabarit imposé : avertissement.
   if (gabarit === "faq" && gardees.length - 1 < QUESTIONS_FAQ_MIN) {
-    problemes.push("faq_questions_insuffisantes");
+    // Bascule permise seulement si le plan a déjà le minimum de H2 de la porte (sinon h2_nombre).
+    if (gabaritImpose === undefined && plan.length >= H2_MIN) gabarit = "guide";
+    avertissements.push("faq_questions_insuffisantes");
   }
 
+  // FORME : format des pages lues différent de celui du gabarit. Avertissement ; la justification du
+  // modèle est gardée, sinon le code en écrit une.
+  const regles = GABARITS_REGLES[gabarit];
+  const compatible =
+    dominant === "mixte" || (regles.formatsCompatibles as ReadonlyArray<string>).includes(dominant);
+  let ecartFormat: string | null = s.ecartFormat ?? null;
+  if (!compatible && !ecartFormat) {
+    avertissements.push("ecart_format_non_justifie");
+    ecartFormat =
+      gabaritImpose !== undefined
+        ? `Format du gabarit imposé par le plan ; pages lues au format ${dominant}`
+        : `Gabarit « ${gabarit} » retenu ; pages lues au format ${dominant}`;
+  }
+
+  // Titres : « Axion-IA » seul ou « | » dans le H1 est une règle de MARQUE (bloquante). Les autres
+  // problèmes avertissent ; h2_nombre n'avertit ici que dans les bornes de la porte (préférence du gabarit).
   const titres: ProblemeTitre[] = verifierTitres({ h1, motCle, plan: planRemappe, gabarit });
-  if (motCleImpose === null) problemes.push(...titres);
-  else {
-    // Mot-clé imposé : ces deux règles n'ont plus de fautif côté modèle, elles avertissent.
-    for (const t of titres) {
-      if (t === "h1_sans_mot_cle" || t === "motcle_exact_trop_present") avertissements.push(t);
-      else problemes.push(t);
-    }
+  for (const t of titres) {
+    if (t === "h1_marque_ou_separateur") problemes.push(t);
+    else if (t !== "h2_nombre" || (plan.length >= H2_MIN && plan.length <= H2_MAX))
+      avertissements.push(t);
   }
   const motsCle = new Set(motsSignificatifs(motCle));
   if (
@@ -1190,16 +1299,29 @@ function valider(
   const appelAction = s.appelAction ?? "diagnostic";
 
   // Longueur.
-  const fourchette = calculerFourchetteMots({
+  const calculee = calculerFourchetteMots({
     gabarit,
     pagesLues,
     nbH2: planRemappe.length,
     nbQuestions: gardees.length - 1,
   });
-  if (!fourchette.ok) problemes.push(fourchette.raison);
+  // Fourchette impossible (plan trop long pour le gabarit) : jamais de repli, dont le maximum pourrait
+  // passer sous le plancher du plan. Trop de H2 = h2_nombre (déjà levé) ; sinon refus.
+  if (!calculee.ok) {
+    problemes.push(nbH2HorsBornes ? "h2_nombre" : "fourchette_impossible");
+    return invalide(
+      nbH2HorsBornes
+        ? `Brief refusé par le code : le plan doit avoir entre ${H2_MIN} et ${H2_MAX} H2 (${plan.length} reçus).`
+        : `Brief refusé par le code : ${calculee.raison}.`,
+    );
+  }
+  const fourchette = calculee;
 
-  if (problemes.length > 0 || !fourchette.ok) {
-    return invalide(`Brief refusé par le code : ${[...new Set(problemes)].join(", ")}.`);
+  if (problemes.length > 0) {
+    const h2 = problemes.includes("h2_nombre")
+      ? ` Le plan doit avoir entre ${H2_MIN} et ${H2_MAX} H2 (${plan.length} reçus).`
+      : "";
+    return invalide(`Brief refusé par le code : ${[...new Set(problemes)].join(", ")}.${h2}`);
   }
 
   const intentionBrief: Brief["intention"] =
@@ -1240,7 +1362,7 @@ function valider(
     lacunesConcurrents: s.lacunesConcurrents ?? [],
     pagesLues,
     formatDominant: dominant,
-    ecartFormat: s.ecartFormat ?? null,
+    ecartFormat,
     questionPrincipale: principale,
     questionsEcartees,
     faitsACollecter: s.faitsACollecter ?? [],

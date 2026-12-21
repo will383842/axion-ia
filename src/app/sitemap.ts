@@ -90,6 +90,11 @@ import { communiqueIndexable } from "@/server/press/indexabilite";
 import { REFONTE } from "@/lib/refonte/pages";
 import { clePourOuNull } from "@/app/[locale]/pour/[public]/cles";
 import {
+  CAS_USAGE,
+  CHEMIN_HUB as CHEMIN_CAS_USAGE,
+  DATE_MAJ_ISO as DATE_MAJ_CAS_USAGE,
+} from "@/app/[locale]/ce-que-l-ia-fait/_v2027/donnees";
+import {
   CHEMIN_POUR,
   DATE_MAJ_ISO as DATE_MAJ_POUR,
   PAGES_POUR,
@@ -912,6 +917,27 @@ export function pourEntries(): MetadataRoute.Sitemap {
   });
 }
 
+/**
+ * Pages « Ce que l'IA fait pour vous » (refonte 2027) : le hub si `cas-usage-hub` vaut « nouvelle », chaque cas si
+ * `cas-usage` vaut « nouvelle » (éteinte, la page répond 404 : jamais au plan). Jamais d'URL EN. `lastModified` = la date
+ * que les pages montrent (`<time>`).
+ */
+export function casUsageEntries(): MetadataRoute.Sitemap {
+  const entree = (chemin: string): MetadataRoute.Sitemap[number] => ({
+    url: `${SITE_URL}/fr${chemin}`,
+    lastModified: new Date(DATE_MAJ_CAS_USAGE),
+    changeFrequency: "monthly" as const,
+    priority: 0.6,
+  });
+  const hub =
+    (REFONTE.pages["cas-usage-hub"] as string) === "nouvelle" ? [entree(CHEMIN_CAS_USAGE)] : [];
+  const cas =
+    (REFONTE.pages["cas-usage"] as string) === "nouvelle"
+      ? CAS_USAGE.map((c) => entree(`${CHEMIN_CAS_USAGE}/${c.slug}`))
+      : [];
+  return [...hub, ...cas];
+}
+
 function buildPagesSitemap(
   now: Date,
   hubGuidesIndexable = true,
@@ -1005,6 +1031,7 @@ function buildPagesSitemap(
     priority: 0.8,
   });
   entries.push(...pourEntries());
+  entries.push(...casUsageEntries());
   // L'auteur des articles est Williams Jullin : la cible du `@id` d'auteur est sa fiche, déjà
   // déclarée plus haut (`/fr/equipe/williams`).
   // Fiches des collaborateurs publiés : toutes (jamais cachées des moteurs). Base stub : liste vide.
