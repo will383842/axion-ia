@@ -120,7 +120,8 @@ export const SYSTEM_COLLECTEUR = [
   "Aucun fait sans extrait exact. En cas de doute, n'écris pas le fait. Jamais de résultat chiffré attribué à Axion-IA.com.",
   `Valeurs admises de confiance (copie-les exactement) : ${CONFIANCES_FAIT.join(", ")}.`,
   CONSIGNE_DONNEES,
-  'Réponds uniquement par un objet JSON : {"faits":[...]}.',
+  `Longueurs : enonce 1000 caractères au plus, valeur 100, url 1000, editeur 200 ; ${MAX_FAITS} faits au plus.`,
+  'Réponds uniquement par un objet JSON : {"faits":[...]}. Exemple : {"faits":[{"enonce":"Le délai maximal de paiement est de 60 jours.","valeur":"60 jours","extrait":"Le délai convenu entre les parties ne peut dépasser soixante jours.","url":"https://exemple.gouv.fr/page","editeur":"Administration","datePublication":"2026-03-01","confiance":"haute","texteReference":false}]}.',
 ].join("\n");
 
 function construireUser(e: EntreeCollecte): string {

@@ -17,6 +17,7 @@ import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { routing, type Locale } from "@/i18n/routing";
 import { textesPagesIa } from "@/content/visio-annonce-textes";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
@@ -46,17 +47,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
   const isFr = locale === "fr";
-  return buildProductMetadata({
+  const meta = await buildProductMetadata({
     locale,
     path: isFr ? PATH_FR : PATH_EN,
     title: isFr
       ? "Sous-traitants et sous-processeurs RGPD"
       : "Subprocessors & GDPR data sub-processing",
     description: isFr
-      ? "Qui accède aux données traitées par Axion-IA : liste des sous-traitants, avec finalité, pays, accord de traitement (DPA) et cadre de transfert."
-      : "Exhaustive, up-to-date list of subprocessors with access to data handled by Axion-IA: purpose, location, DPA status and transfer framework (GDPR art. 28).",
+      ? "Qui accède aux données traitées par Axion-IA.com : liste des sous-traitants, avec finalité, pays, accord de traitement (DPA) et cadre de transfert."
+      : "Up-to-date list of subprocessors with access to data handled by Axion-IA.com: purpose, location, DPA status and transfer framework (GDPR art. 28).",
     alternates: { fr: PATH_FR, en: PATH_EN },
   });
+  // Refonte 2027 : mêmes métadonnées ; noindex seulement en aperçu admin.
+  return (await pageNouvelle("sous-processeurs", locale))
+    ? avecApercu("sous-processeurs", meta)
+    : meta;
 }
 
 // ─────────────────────────────────────────── libellés localisés (SSOT-driven)
@@ -305,7 +310,7 @@ export default async function SubprocessorsPage({ params }: Props) {
         {
           question: "Qu'est-ce qu'un sous-traitant (ou sous-processeur) au sens du RGPD ?",
           answer:
-            "Un sous-traitant est un tiers qui traite des données pour le compte d'Axion-IA (art. 28 RGPD). Cette page recense l'intégralité des tiers ayant accès à des données personnelles, techniques ou éditoriales de l'application, avec leur finalité, leur localisation, leur statut DPA et leur cadre de transfert.",
+            "Un sous-traitant est un tiers qui traite des données pour le compte d'Axion-IA.com (art. 28 RGPD). Cette page recense l'intégralité des tiers ayant accès à des données personnelles, techniques ou éditoriales de l'application, avec leur finalité, leur localisation, leur statut DPA et leur cadre de transfert.",
         },
         {
           question: "Comment suis-je informé d'un changement de sous-traitant ?",
@@ -315,7 +320,7 @@ export default async function SubprocessorsPage({ params }: Props) {
         {
           question: "Mes données de carte bancaire sont-elles transmises à un sous-traitant ?",
           answer:
-            "Non. Les numéros de carte sont hébergés directement par Stripe (Stripe-hosted) : Axion-IA ne les voit jamais et ne les stocke jamais. Seuls l'email, le nom, les montants et les métadonnées de réservation transitent.",
+            "Non. Les numéros de carte sont hébergés directement par Stripe (Stripe-hosted) : Axion-IA.com ne les voit jamais et ne les stocke jamais. Seuls l'email, le nom, les montants et les métadonnées de réservation transitent.",
         },
         {
           question: "Mes données quittent-elles l'Union européenne ?",
@@ -336,7 +341,7 @@ export default async function SubprocessorsPage({ params }: Props) {
         {
           question: "What is a subprocessor under the GDPR?",
           answer:
-            "A subprocessor is a third party processing data on behalf of Axion-IA (GDPR art. 28). This page lists every third party with access to personal, technical or editorial data of the application, with its purpose, location, DPA status and transfer framework.",
+            "A subprocessor is a third party processing data on behalf of Axion-IA.com (GDPR art. 28). This page lists every third party with access to personal, technical or editorial data of the application, with its purpose, location, DPA status and transfer framework.",
         },
         {
           question: "How am I informed of a change of subprocessor?",
@@ -346,7 +351,7 @@ export default async function SubprocessorsPage({ params }: Props) {
         {
           question: "Is my card data shared with a subprocessor?",
           answer:
-            "No. Card numbers are hosted directly by Stripe (Stripe-hosted): Axion-IA never sees or stores them. Only email, name, amounts and booking metadata are transmitted.",
+            "No. Card numbers are hosted directly by Stripe (Stripe-hosted): Axion-IA.com never sees or stores them. Only email, name, amounts and booking metadata are transmitted.",
         },
         {
           question: "Does my data leave the European Union?",
@@ -385,7 +390,7 @@ export default async function SubprocessorsPage({ params }: Props) {
     "@context": "https://schema.org",
     "@type": "ItemList",
     "@id": listId,
-    name: isFr ? "Sous-traitants d'Axion-IA" : "Axion-IA subprocessors",
+    name: isFr ? "Sous-traitants d'Axion-IA.com" : "Axion-IA.com subprocessors",
     url: pageUrl,
     numberOfItems: SUBPROCESSORS.length,
     itemListElement: SUBPROCESSORS.map((s, i) => {
@@ -409,14 +414,14 @@ export default async function SubprocessorsPage({ params }: Props) {
     locale: loc,
     path: isFr ? PATH_FR : PATH_EN,
     name: isFr
-      ? "Sous-traitants & sous-processeurs RGPD d'Axion-IA"
-      : "Axion-IA subprocessors & GDPR sub-processing",
+      ? "Sous-traitants & sous-processeurs RGPD d'Axion-IA.com"
+      : "Axion-IA.com subprocessors & GDPR sub-processing",
     description: isFr
-      ? "Liste exhaustive et tenue à jour des sous-traitants ayant accès aux données traitées par Axion-IA (RGPD art. 28)."
-      : "Exhaustive, up-to-date list of subprocessors with access to data handled by Axion-IA (GDPR art. 28).",
+      ? "Liste des sous-traitants tenue à jour ayant accès aux données traitées par Axion-IA.com (RGPD art. 28)."
+      : "Up-to-date list of subprocessors with access to data handled by Axion-IA.com (GDPR art. 28).",
     dateModified: SUBPROCESSORS_LAST_UPDATED,
     lastReviewed: SUBPROCESSORS_LAST_UPDATED,
-    reviewedBy: { type: "Organization", name: "Axion-IA", url: SITE_URL },
+    reviewedBy: { type: "Organization", name: "Axion-IA.com", url: SITE_URL },
     mainEntity: { "@id": listId },
     breadcrumb: { "@id": breadcrumbId },
     about: {
@@ -432,6 +437,203 @@ export default async function SubprocessorsPage({ params }: Props) {
     items: faqItems,
     dateModified: SUBPROCESSORS_LAST_UPDATED,
   });
+
+  // Refonte 2027 : mêmes données, mêmes textes, même JSON-LD (le fil d'Ariane porte le `BreadcrumbList` de même `@id`),
+  // dans le cadre des pages de texte. L'ancien rendu suit, inchangé.
+  if (await pageNouvelle("sous-processeurs", locale)) {
+    const { CorpsSousProcesseurs2027 } = await import("./_v2027/CorpsSousProcesseurs");
+    const ton = (c: string): "ok" | "info" | "attente" | "neutre" =>
+      c.includes("sage")
+        ? "ok"
+        : c.includes("primary")
+          ? "info"
+          : c.includes("terracotta")
+            ? "attente"
+            : "neutre";
+    const vueBadge = (b: Badge) => ({ label: b.label, ton: ton(b.className) });
+    const comptePar = (items: ReadonlyArray<Subprocessor>) =>
+      items.filter((i) => i.sansSousTraitant !== true).length;
+    const libelleCompte = (n: number) =>
+      isFr
+        ? n > 1
+          ? "sous-traitants"
+          : "sous-traitant"
+        : n > 1
+          ? "subprocessors"
+          : "subprocessor";
+    return (
+      <CorpsSousProcesseurs2027
+        isFr={isFr}
+        chip={isFr ? "Transparence RGPD · art. 28" : "GDPR transparency · art. 28"}
+        title={isFr ? "Sous-traitants & sous-processeurs" : "Subprocessors &"}
+        titleEm={isFr ? "RGPD" : "GDPR sub-processing"}
+        intro={
+          isFr
+            ? "La liste tenue à jour des sous-traitants ayant accès aux données traitées par Axion-IA.com dans le cadre de ses prestations — finalité, localisation, statut DPA et cadre de transfert."
+            : "The up-to-date list of subprocessors with access to data handled by Axion-IA.com as part of its services — purpose, location, DPA status and transfer framework."
+        }
+        nomFil={isFr ? "Sous-traitants" : "Subprocessors"}
+        chemin={isFr ? PATH_FR : PATH_EN}
+        libelleMaj={isFr ? "Dernière mise à jour" : "Last updated"}
+        dateIso={SUBPROCESSORS_LAST_UPDATED}
+        dateAffichee={lastUpdatedDisplay}
+        titreEnBref={isFr ? "En bref" : "At a glance"}
+        enBref={
+          isFr
+            ? `Axion-IA.com fait appel à ${total} sous-traitants pour héberger, sécuriser et exploiter son application. ${activeCount} sont actifs en production aujourd'hui et ${pendingCount} restent en attente d'activation (DPA non signé ou clé API absente)${historicalCount > 0 ? ` et ${historicalCount} ne figure${historicalCount > 1 ? "nt" : ""} plus qu'à titre historique (données anciennes conservées, plus aucun envoi)` : ""}. ${textesPagesIa("fr").spEnBrefIa}`
+            : `Axion-IA.com relies on ${total} subprocessors to host, secure and run its application. ${activeCount} are active in production today and ${pendingCount} remain pending activation (unsigned DPA or missing API key)${historicalCount > 0 ? ` and ${historicalCount} ${historicalCount > 1 ? "are" : "is"} listed for history only (old data kept, nothing sent any more)` : ""}. ${textesPagesIa("en").spEnBrefIa}`
+        }
+        stats={[
+          {
+            valeur: String(total),
+            libelle: isFr ? "sous-traitants référencés" : "subprocessors listed",
+          },
+          {
+            valeur: String(activeCount),
+            libelle: isFr ? "actifs en production" : "active in production",
+          },
+          {
+            valeur: String(pendingCount),
+            libelle: isFr ? "en attente d'activation" : "pending activation",
+          },
+          {
+            valeur: String(euNoTransfer),
+            libelle: isFr ? "hébergés en UE, sans transfert" : "EU-hosted, no transfer",
+          },
+        ]}
+        libelleSommaire={isFr ? "Sommaire" : "Table of contents"}
+        libelleAllerA={isFr ? "Aller à" : "Jump to"}
+        sommaire={[
+          ...grouped.map((g) => ({ href: `#sp-${g.category}`, label: lbCategory[g.category] })),
+          {
+            href: "#cadre-reglementaire",
+            label: isFr ? "Cadre réglementaire" : "Regulatory framework",
+          },
+          { href: "#faq", label: isFr ? "Questions fréquentes" : "FAQ" },
+        ]}
+        lecture={{
+          titre: isFr ? "Comment lire cette liste" : "How to read this list",
+          description: isFr
+            ? "Chaque sous-traitant est qualifié par trois repères de conformité, signalés par des badges color-codés."
+            : "Each subprocessor is qualified by three compliance markers, shown as colour-coded badges.",
+          cartes: [
+            {
+              titre: isFr ? "Base légale" : "Legal basis",
+              texte: isFr
+                ? "Le fondement du traitement au titre de l'article 6 du RGPD : exécution du contrat, intérêt légitime ou consentement."
+                : "The lawful ground for processing under GDPR art. 6: contract performance, legitimate interest or consent.",
+            },
+            {
+              titre: isFr ? "Statut DPA" : "DPA status",
+              texte: isFr
+                ? "L'état de l'accord de traitement (Data Processing Agreement). Les outils auto-hébergés n'en requièrent pas — Axion-IA.com en est seule responsable."
+                : "The status of the Data Processing Agreement. Self-hosted tools need none — Axion-IA.com is solely responsible.",
+              badges: [
+                { label: isFr ? "Signé" : "Signed", ton: "ok" },
+                { label: isFr ? "En cours" : "Pending", ton: "attente" },
+              ],
+            },
+            {
+              titre: isFr ? "Cadre de transfert" : "Transfer framework",
+              texte: isFr
+                ? "Le mécanisme qui sécurise un éventuel transfert hors UE : intra-UE (aucun transfert), SCC ou décision d'adéquation."
+                : "The mechanism securing any non-EU transfer: intra-EU (no transfer), SCC or adequacy decision.",
+              badges: [
+                { label: isFr ? "Intra-UE" : "Intra-EU", ton: "ok" },
+                { label: "SCC", ton: "neutre" },
+                { label: isFr ? "Adéquation" : "Adequacy", ton: "info" },
+              ],
+            },
+          ],
+        }}
+        groupes={grouped.map((g) => ({
+          id: g.category,
+          titre: lbCategory[g.category],
+          intro: lbCatIntro[g.category],
+          compte: comptePar(g.items),
+          libelleCompte: libelleCompte(comptePar(g.items)),
+          fiches: g.items.map((s) => ({
+            name: s.name,
+            location: s.location,
+            statut:
+              s.activationStatus === "pending_activation"
+                ? ("attente" as const)
+                : s.activationStatus === "historique"
+                  ? ("historique" as const)
+                  : ("actif" as const),
+            titreAttente: isFr
+              ? "Déclaré avant toute mise en service : aucune donnée ne lui est transmise aujourd'hui. Activation conditionnée à la signature du DPA et, pour les intégrations techniques, à l'ajout de la clé API en environnement."
+              : "Declared before any go-live: no data is sent to it today. Activation pending DPA signature and, for technical integrations, the API key addition to env.",
+            dpa: vueBadge(dpaBadge(s, isFr)),
+            transfert: vueBadge(transferBadge(s, isFr)),
+            purpose: isFr ? s.purposeFr : s.purposeEn,
+            data: isFr ? s.dataCategoriesFr : s.dataCategoriesEn,
+            servers: s.serversLocation,
+            legalBasis: lbLegal[s.legalBasis],
+            ...(s.documentationUrl ? { documentationUrl: s.documentationUrl } : {}),
+          })),
+        }))}
+        cadre={{
+          titre: isFr ? "Le cadre réglementaire" : "The regulatory framework",
+          description: isFr
+            ? "Cette page matérialise plusieurs obligations du Règlement général sur la protection des données (RGPD)."
+            : "This page fulfils several obligations under the General Data Protection Regulation (GDPR).",
+          cartes: [
+            {
+              titre: isFr ? "Article 28 — sous-traitance" : "Article 28 — processing",
+              texte: isFr
+                ? "Le recours à un sous-traitant est encadré par un contrat de traitement (DPA). Chaque sous-traitant ci-dessus présente des garanties suffisantes au regard du RGPD."
+                : "Engaging a subprocessor is governed by a data processing agreement (DPA). Each subprocessor above offers sufficient guarantees under the GDPR.",
+            },
+            {
+              titre: isFr ? "Article 13 — information" : "Article 13 — information",
+              texte: isFr
+                ? "Les destinataires des données personnelles doivent être communiqués de façon transparente. La date de dernière mise à jour figure en tête de page."
+                : "Recipients of personal data must be communicated transparently. The last-updated date is shown at the top of the page.",
+            },
+            {
+              titre: isFr ? "Transferts hors UE" : "Non-EU transfers",
+              texte: isFr
+                ? "Tout transfert hors de l'Union européenne s'appuie sur l'un des mécanismes prévus au chapitre V du RGPD :"
+                : "Any transfer outside the European Union relies on one of the mechanisms in GDPR chapter V:",
+              sous: [
+                {
+                  titre: isFr
+                    ? "Clauses contractuelles types (SCC)"
+                    : "Standard Contractual Clauses (SCC)",
+                  texte: isFr
+                    ? "Clauses validées par la Commission européenne, signées avec le prestataire."
+                    : "Clauses approved by the European Commission, signed with the provider.",
+                },
+                {
+                  titre: isFr ? "Décision d'adéquation" : "Adequacy decision",
+                  texte: isFr
+                    ? "Pays reconnu par l'UE comme offrant un niveau de protection adéquat (ex. Canada, Royaume-Uni)."
+                    : "A country recognised by the EU as offering an adequate level of protection (e.g. Canada, United Kingdom).",
+                },
+              ],
+            },
+          ],
+        }}
+        titreFaq={isFr ? "Questions fréquentes" : "Frequently asked questions"}
+        faq={faqItems}
+        voirAussi={[
+          {
+            href: "/politique-confidentialite",
+            label: isFr ? "Politique de confidentialité" : "Privacy policy",
+          },
+          {
+            href: "/preferences-cookies",
+            label: isFr ? "Préférences cookies" : "Cookie preferences",
+          },
+          { href: "/transparence", label: isFr ? "Transparence IA" : "AI transparency" },
+          { href: "/mes-donnees", label: isFr ? "Exercer mes droits" : "Exercise my rights" },
+          { href: "/contact", label: "Contact" },
+        ]}
+        jsonLd={[collectionPageJsonLd, itemListJsonLd, faqJsonLd]}
+      />
+    );
+  }
 
   return (
     <>
@@ -456,8 +658,8 @@ export default async function SubprocessorsPage({ params }: Props) {
         titleEm={isFr ? "RGPD" : "GDPR sub-processing"}
         description={
           isFr
-            ? "La liste exhaustive et tenue à jour des sous-traitants ayant accès aux données traitées par Axion-IA dans le cadre de ses prestations — finalité, localisation, statut DPA et cadre de transfert."
-            : "The exhaustive, up-to-date list of subprocessors with access to data handled by Axion-IA as part of its services — purpose, location, DPA status and transfer framework."
+            ? "La liste tenue à jour des sous-traitants ayant accès aux données traitées par Axion-IA.com dans le cadre de ses prestations — finalité, localisation, statut DPA et cadre de transfert."
+            : "The up-to-date list of subprocessors with access to data handled by Axion-IA.com as part of its services — purpose, location, DPA status and transfer framework."
         }
       >
         <p className="text-fg-muted text-sm">
@@ -472,8 +674,8 @@ export default async function SubprocessorsPage({ params }: Props) {
       <Section tone="paper" titleAs="h2" title={isFr ? "En bref" : "At a glance"}>
         <p className="text-fg-soft -mt-6 mb-10 max-w-2xl text-base leading-relaxed" data-answer>
           {isFr
-            ? `Axion-IA fait appel à ${total} sous-traitants pour héberger, sécuriser et exploiter son application. ${activeCount} sont actifs en production aujourd'hui et ${pendingCount} restent en attente d'activation (DPA non signé ou clé API absente)${historicalCount > 0 ? ` et ${historicalCount} ne figure${historicalCount > 1 ? "nt" : ""} plus qu'à titre historique (données anciennes conservées, plus aucun envoi)` : ""}. ${textesPagesIa("fr").spEnBrefIa}`
-            : `Axion-IA relies on ${total} subprocessors to host, secure and run its application. ${activeCount} are active in production today and ${pendingCount} remain pending activation (unsigned DPA or missing API key)${historicalCount > 0 ? ` and ${historicalCount} ${historicalCount > 1 ? "are" : "is"} listed for history only (old data kept, nothing sent any more)` : ""}. ${textesPagesIa("en").spEnBrefIa}`}
+            ? `Axion-IA.com fait appel à ${total} sous-traitants pour héberger, sécuriser et exploiter son application. ${activeCount} sont actifs en production aujourd'hui et ${pendingCount} restent en attente d'activation (DPA non signé ou clé API absente)${historicalCount > 0 ? ` et ${historicalCount} ne figure${historicalCount > 1 ? "nt" : ""} plus qu'à titre historique (données anciennes conservées, plus aucun envoi)` : ""}. ${textesPagesIa("fr").spEnBrefIa}`
+            : `Axion-IA.com relies on ${total} subprocessors to host, secure and run its application. ${activeCount} are active in production today and ${pendingCount} remain pending activation (unsigned DPA or missing API key)${historicalCount > 0 ? ` and ${historicalCount} ${historicalCount > 1 ? "are" : "is"} listed for history only (old data kept, nothing sent any more)` : ""}. ${textesPagesIa("en").spEnBrefIa}`}
         </p>
         <dl className="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
           <StatCard
@@ -549,8 +751,8 @@ export default async function SubprocessorsPage({ params }: Props) {
             </h3>
             <p className="text-fg-soft mt-2 text-sm leading-relaxed">
               {isFr
-                ? "L'état de l'accord de traitement (Data Processing Agreement). Les outils auto-hébergés n'en requièrent pas — Axion-IA en est seule responsable."
-                : "The status of the Data Processing Agreement. Self-hosted tools need none — Axion-IA is solely responsible."}
+                ? "L'état de l'accord de traitement (Data Processing Agreement). Les outils auto-hébergés n'en requièrent pas — Axion-IA.com en est seule responsable."
+                : "The status of the Data Processing Agreement. Self-hosted tools need none — Axion-IA.com is solely responsible."}
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               <Pill

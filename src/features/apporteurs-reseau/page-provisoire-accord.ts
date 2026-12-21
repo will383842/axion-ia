@@ -142,21 +142,42 @@ export async function enregistrerAccordProvisoire(e: {
     afficherVille: e.lieu.afficherVille,
     retireAt: null,
   };
-  await prisma.apporteurPageProvisoireAccord.upsert({
-    where: { apporteurId: e.apporteurId },
-    create: { apporteurId: e.apporteurId, ...donnees },
-    update: donnees,
-  });
-  await prisma.consentEvent.create({
-    data: {
-      personKey: await clePersonne(e.apporteurId),
-      formRef: FORM_REF_ACCORD_PROVISOIRE,
-      consentVersion: VERSION_ACCORD_PROVISOIRE,
-      action: "optin",
-      occurredAt: maintenant,
-      ipHash: e.ipHash,
-      userAgent: null,
-    },
+  const personKey = await clePersonne(e.apporteurId);
+  // Une seule transaction : accord, ligne de preuve, levée du refus et trace. Si l'un échoue, rien n'est écrit et
+  // l'erreur remonte : l'appelant la signale, l'écran ne promet pas la page.
+  await prisma.$transaction(async (tx) => {
+    await tx.apporteurPageProvisoireAccord.upsert({
+      where: { apporteurId: e.apporteurId },
+      create: { apporteurId: e.apporteurId, ...donnees },
+      update: donnees,
+    });
+    await tx.consentEvent.create({
+      data: {
+        personKey,
+        formRef: FORM_REF_ACCORD_PROVISOIRE,
+        consentVersion: VERSION_ACCORD_PROVISOIRE,
+        action: "optin",
+        occurredAt: maintenant,
+        ipHash: e.ipHash,
+        userAgent: null,
+      },
+    });
+    // Un NOUVEL accord explicite lève l'ancien « Je ne souhaite pas de page » : sans cela l'accord serait écrit
+    // pour une page que `creerPageProvisoire` refuse (motif `exclu`). La ligne du refus reste (`annuleAt` posée :
+    // preuve du « non » puis du changement d'avis) et une ligne du journal d'activité la date.
+    const l = await tx.teamPageRefus.updateMany({
+      where: { apporteurId: e.apporteurId, annuleAt: null },
+      data: { annuleAt: maintenant },
+    });
+    if (l.count === 0) return;
+    await tx.activityLog.create({
+      data: {
+        action: "apporteur.page_refus_leve_par_accord",
+        targetType: "apporteur_reseau",
+        targetId: e.apporteurId,
+        changes: { leveLe: maintenant.toISOString(), par: "nouvel_accord_provisoire" } as object,
+      },
+    });
   });
 }
 

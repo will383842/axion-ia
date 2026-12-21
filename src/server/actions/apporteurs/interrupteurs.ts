@@ -29,11 +29,13 @@ import {
 import { requireAdminRead } from "@/server/actions/knowledge/_guards";
 import { MOTIF_REFUS, peutEngager } from "@/server/auth/habilitations";
 import {
+  CLES_EQUIPE,
   ecrireInterrupteurEquipe,
   lireInterrupteursEquipe,
   refusPrerequisAllumage,
   viderCacheInterrupteursEquipe,
 } from "@/server/equipe/interrupteurs";
+import { revaliderPagesProvisoiresDansNext } from "@/server/equipe/revalider-pages-provisoires";
 import { journaliser } from "@/server/journal/journaliser";
 
 // Même garde que `requireHabilitation` du domaine qualiopi, recopiée ici pour ne pas importer ce domaine
@@ -54,6 +56,21 @@ const schema = z.object({
   confirmer: z.boolean().optional(),
   accuseRisque: z.boolean().optional(),
 });
+
+/**
+ * Ces deux interrupteurs décident si une page provisoire figure sur la carte (accueil, hub, départements) et si
+ * sa page existe : carte, accueil, `/fr/equipe`, pages provisoires et zones sont revalidés et purgés de
+ * Cloudflare tout de suite (module partagé avec la commande du pilote). Un échec ne défait jamais la bascule
+ * déjà écrite et tracée ; il est journalisé.
+ */
+async function expirerCarteSiProvisoire(cle: string): Promise<void> {
+  if (cle !== CLES_EQUIPE.pageProvisoire && cle !== CLES_EQUIPE.provisoireSurCarte) return;
+  try {
+    await revaliderPagesProvisoiresDansNext();
+  } catch {
+    // Le filet est l'expiration horaire de la carte.
+  }
+}
 
 export async function basculerInterrupteurEquipeAction(input: {
   cle: string;
@@ -106,6 +123,7 @@ export async function basculerInterrupteurEquipeAction(input: {
     );
     await ecrireInterrupteurEquipe(cle, actif, session.userId, new Date(), { tracer: false });
     revalidatePath(adminPath("fr", "apporteurs/interrupteurs"));
+    await expirerCarteSiProvisoire(cle);
     return {
       ok: true,
       actif,

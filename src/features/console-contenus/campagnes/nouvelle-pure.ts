@@ -29,8 +29,9 @@ import { RESERVATION_PAR_CONTENU_USD } from "@/server/content-gen/chaine/journee
 
 export const NOMBRE_DEFAUT = 20;
 export const NOMBRE_MIN = 1;
-export const NOMBRE_MAX = 60;
-export const RYTHMES = [1, 2, 3] as const;
+/** 450 = 30 jours × 15 par jour : la plus grosse campagne que le formulaire accepte. */
+export const NOMBRE_MAX = 450;
+export const RYTHMES = [1, 2, 3, 5, 10, 15] as const;
 export type Rythme = (typeof RYTHMES)[number];
 export const RYTHME_DEFAUT: Rythme = 1;
 export const JOURS_MAX_AVANT_DEBUT = 365;
@@ -46,7 +47,7 @@ export type ServiceSector =
 
 type ChampsTheme = Pick<
   CampaignWizardInput,
-  "serviceSector" | "targetSecteurWeights" | "audienceMix"
+  "serviceSector" | "serviceSectorWeights" | "targetSecteurWeights" | "audienceMix"
 >;
 
 interface Theme {
@@ -79,6 +80,18 @@ const PUBLICS: ReadonlyArray<
 ];
 
 export const THEMES: ReadonlyArray<Theme> = [
+  // Toutes les activités à poids égal : l'orchestrateur tire l'activité par article (axe 2).
+  {
+    id: "activite:toutes",
+    groupe: "activite",
+    label: "Toutes les activités",
+    champs: {
+      serviceSector: ACTIVITE_PAR_DEFAUT,
+      serviceSectorWeights: Object.fromEntries(ACTIVITES.map(([v]) => [v, 20])) as NonNullable<
+        ChampsTheme["serviceSectorWeights"]
+      >,
+    },
+  },
   ...ACTIVITES.map(([valeur, label]): Theme => ({
     id: `activite:${valeur}`,
     groupe: "activite",
@@ -188,9 +201,14 @@ const SCHEMA_ENTREES = z
       .int("Le nombre d'articles doit être entier.")
       .min(NOMBRE_MIN, `Au moins ${NOMBRE_MIN} article.`)
       .max(NOMBRE_MAX, `Au plus ${NOMBRE_MAX} articles ; au-delà, utilisez l'assistant complet.`),
-    rythme: z.union([z.literal(1), z.literal(2), z.literal(3)], {
-      message: "Le rythme est de 1, 2 ou 3 par jour.",
-    }),
+    rythme: z.union(
+      RYTHMES.map((r) => z.literal(r)) as unknown as [
+        z.ZodLiteral<1>,
+        z.ZodLiteral<2>,
+        ...z.ZodLiteral<number>[],
+      ],
+      { message: `Le rythme est de ${RYTHMES.join(", ")} par jour au plus.` },
+    ),
     debut: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Indiquez une date de début."),
   })
   .strict();
@@ -379,7 +397,10 @@ export function nomCampagne(theme: Theme, famille: FamilleCampagne, debutJour: s
 function repartirRythme(r: number): { guides: number; villes: number; suite: boolean } {
   if (r <= 1) return { guides: 1, villes: 1, suite: true };
   if (r === 2) return { guides: 1, villes: 1, suite: false };
-  return { guides: 2, villes: 1, suite: false };
+  if (r === 3) return { guides: 2, villes: 1, suite: false };
+  // Au-delà : la part des villes suit PART_VILLES, le reste va aux guides (somme = r).
+  const villes = Math.max(1, Math.round(r * PART_VILLES));
+  return { guides: r - villes, villes, suite: false };
 }
 
 function construire(
@@ -503,7 +524,7 @@ export function assainirChamps(c: ChampsBruts): ChampsBruts {
         ? region
         : undefined,
     nombre: nombre !== undefined && /^\d{1,3}$/.test(nombre) ? nombre : undefined,
-    rythme: rythme !== undefined && /^[123]$/.test(rythme) ? rythme : undefined,
+    rythme: rythme !== undefined && /^(1|2|3|5|10|15)$/.test(rythme) ? rythme : undefined,
     debut: debut !== undefined && /^\d{4}-\d{2}-\d{2}$/.test(debut) ? debut : undefined,
   };
 }
@@ -613,6 +634,12 @@ export function planifierNouvelle(
   if (reste < 1) {
     alertes.push(
       `Le plafond commun de ${ctx.plafondGenerationJour} par jour est déjà épuisé : le lancement serait refusé.`,
+    );
+  }
+  // Lecture seule du plafond global (`daily_generation_cap`, déjà lu dans le contexte).
+  if (entrees.rythme > ctx.plafondGenerationJour) {
+    alertes.push(
+      `Attention : ${entrees.rythme} par jour dépasse le plafond global de génération (${ctx.plafondGenerationJour} par jour, réglage daily_generation_cap) : la production sera bridée tant qu'il n'est pas relevé dans les réglages.`,
     );
   }
   if (rythmeReel < entrees.rythme) {

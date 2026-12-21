@@ -1036,6 +1036,8 @@ async function processJobInterne(
     // F117b — erreur de base avalée par le sélecteur, gardée pour la sonde ci-dessous.
     let erreurBaseSelecteur: unknown;
     let erreurBaseSignalee = false;
+    // C31 — sujets de campagne sautés par l'anti-doublon pendant ce tirage (diagnostic).
+    let sujetsSautesDoublon = 0;
     // F129 — sujet résolu dans un module sans file ni base (`resoudreSujet`) : réécriture, reprise et
     // refresh ne tirent jamais de mot-clé ; seul un job sans sujet à sa première génération sélectionne.
     const sujet = await resoudreSujet({
@@ -1093,6 +1095,9 @@ async function processJobInterne(
           },
           vertical: campaignSector,
           contentType,
+          surSujetsSautes: (n) => {
+            sujetsSautesDoublon = n;
+          },
           jobId: dbJob.id,
           ...(cityRef ? { city: cityRef } : {}),
           ...(dbJob.campaignId ? { campaignId: dbJob.campaignId } : {}),
@@ -1142,6 +1147,7 @@ async function processJobInterne(
           ...(selected.clusterId ? { clusterId: selected.clusterId } : {}),
           ...(selected.searchIntent ? { keywordIntent: selected.searchIntent } : {}),
           ...(intentOverridden ? { intentOverriddenTo: effectiveIntent } : {}),
+          ...(sujetsSautesDoublon > 0 ? { sujetsSautesDoublon } : {}),
         });
       }
       // F117 — vivier épuisé : plus aucun mot-clé et aucun sujet fourni. On arrête AVANT
