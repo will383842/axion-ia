@@ -9,7 +9,13 @@ import { prisma } from "@/lib/prisma";
 import { redis } from "@/lib/redis";
 import { PREFIXE_CLE_PLAN_365, jourParis } from "./plan-365";
 import { readContentGenConfigDirect } from "../config-store";
-import { CLE_REGLAGE_CHAINE, contenusApiParJour, lireReglageChaine } from "../chaine/journee";
+import {
+  CLE_REGLAGE_CHAINE,
+  FILE_RELECTURE_BORNES,
+  contenusApiParJour,
+  fileRelectureMax,
+  lireReglageChaine,
+} from "../chaine/journee";
 import { chaineDoitTraiter } from "../chaine/branchement/selection";
 
 /**
@@ -29,6 +35,17 @@ export async function capaciteVoieApiPlan365(
     return reglage.actif ? contenusApiParJour(reglage) : null;
   } catch {
     return null;
+  }
+}
+
+/** Taille réglée de la file de relecture (C31) ; illisible = 10, jamais un blocage. */
+export async function fileRelectureMaxReglee(): Promise<number> {
+  try {
+    return fileRelectureMax(
+      lireReglageChaine(await readContentGenConfigDirect<unknown>(CLE_REGLAGE_CHAINE, null)),
+    );
+  } catch {
+    return FILE_RELECTURE_BORNES.defaut;
   }
 }
 
