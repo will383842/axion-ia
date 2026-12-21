@@ -278,6 +278,7 @@ export function ContactConfirmedEmail({
       }}
       locale={locale}
     >
+      <Text style={emailStyles.paragraphStyle}>{salutation(p, locale)}</Text>
       <Text style={emailStyles.paragraphStyle}>
         {equipe
           ? equipe.informe
@@ -297,11 +298,7 @@ export function ContactConfirmedEmail({
         {t.refRow(p.submissionId)}
       </Text>
       <Text style={emailStyles.paragraphStyle}>{t.indesirables}</Text>
-      <Text style={emailStyles.paragraphStyle}>
-        {salutation(p, locale)}
-        <br />
-        {equipe ? EQUIPE_FR.question : t.next}
-      </Text>
+      <Text style={emailStyles.paragraphStyle}>{equipe ? EQUIPE_FR.question : t.next}</Text>
       <Text style={{ ...emailStyles.paragraphStyle, color: emailStyles.COLORS.textMuted }}>
         {t.pasVous}
       </Text>

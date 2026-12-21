@@ -244,6 +244,9 @@ export type IssueContenu =
       readonly coutUsd: number;
     };
 
+/** Borne de la preuve gardée à l'abandon : erreur de schéma + 2 000 caractères de réponse brute + libellés. */
+const PREUVE_MAX = 4500;
+
 class Abandon extends Error {
   constructor(
     readonly code: CodeRefus,
@@ -251,6 +254,8 @@ class Abandon extends Error {
     readonly role: LigneRefusChaine["role"],
     /** Le refus est déjà écrit (lignes de la porte) : ne pas le compter une seconde fois. */
     readonly dejaEnregistre = false,
+    /** Diagnostic (erreur de schéma de la 1re lecture + extrait borné) : colonne `preuve` du refus. */
+    readonly preuve?: string,
   ) {
     super(raison);
   }
@@ -420,6 +425,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
     role: LigneRefusChaine["role"],
     code: CodeRefus,
     raison: string,
+    preuve?: string,
   ): Promise<void> =>
     ecrire(() =>
       ports.enregistrerRefus({
@@ -427,6 +433,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         role,
         code,
         raison,
+        ...(preuve !== undefined && preuve !== "" ? { preuve: preuve.slice(0, PREUVE_MAX) } : {}),
         tentative: reecritures + 1,
         coutUsd: total(),
       }),
@@ -475,13 +482,34 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         compteur,
       );
       if (resultat.verdict === "pas_de_matiere" || resultat.verdict === "pas_d_angle") {
+        throw new Abandon(
+          resultat.codeRefus,
+          resultat.raison,
+          "strateg",
+          false,
+          resultat.diagnostic,
+        );
+      }
+      if (resultat.verdict === "deja_couvert") {
         throw new Abandon(resultat.codeRefus, resultat.raison, "strateg");
       }
-      if (resultat.verdict === "deja_couvert" || resultat.verdict === "intention_hors_article") {
-        throw new Abandon(resultat.codeRefus, resultat.raison, "strateg");
+      if (resultat.verdict === "intention_hors_article") {
+        throw new Abandon(
+          resultat.codeRefus,
+          resultat.raison,
+          "strateg",
+          false,
+          resultat.diagnostic,
+        );
       }
       if (resultat.verdict !== "brief_pret") {
-        throw new Abandon("autre", `Brief inutilisable : ${resultat.raison}`, "strateg");
+        throw new Abandon(
+          "autre",
+          `Brief inutilisable : ${resultat.raison}`,
+          "strateg",
+          false,
+          resultat.diagnostic,
+        );
       }
       brief = resultat;
       if (ports.memoriserBrief !== undefined) {
@@ -521,6 +549,8 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           "dossier_insuffisant",
           collecte.raison ?? "Dossier de preuves insuffisant",
           "collecteur",
+          false,
+          collecte.diagnostic,
         );
       }
       faits = collecte.faits;
@@ -578,7 +608,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       await aller("redige");
       const premiere = await redigerArticle(entreeRedaction, ports.appel, compteur);
       if (premiere.verdict !== "redige") {
-        throw new Abandon("autre", premiere.raison, "redacteur");
+        throw new Abandon("autre", premiere.raison, "redacteur", false, premiere.diagnostic);
       }
       article = premiere.article;
       aCorriger = premiere.problemes;
@@ -631,7 +661,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
             await reculerSeo("réécriture en échec");
             continue;
           }
-          throw new Abandon("autre", r.raison, "redacteur");
+          throw new Abandon("autre", r.raison, "redacteur", false, r.diagnostic);
         }
         article = r.article;
         aCorriger = r.problemes;
@@ -668,7 +698,8 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         if (critique.verdict !== "illisible" && critique.notes.q7 !== undefined) {
           await journal("critique", `verdict ${critique.verdict}, q7 ${critique.notes.q7}`);
         }
-        if (critique.verdict === "illisible") throw new Abandon("autre", critique.raison, "expert");
+        if (critique.verdict === "illisible")
+          throw new Abandon("autre", critique.raison, "expert", false, critique.diagnostic);
         if (critique.verdict === "abandonner") {
           throw new Abandon(
             critique.codeRefus ?? "autre",
@@ -705,7 +736,8 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           ports.appel,
           compteur,
         );
-        if (verif.verdict === "illisible") throw new Abandon("autre", verif.raison, "verificateur");
+        if (verif.verdict === "illisible")
+          throw new Abandon("autre", verif.raison, "verificateur", false, verif.diagnostic);
         if (verif.verdict === "a_corriger") {
           aCorriger = verif.corrections;
           demandeur = "verificateur";
@@ -722,7 +754,8 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         // édition de forme
         await aller("edite");
         const edition = await editerForme({ ...entreeRedaction, article }, ports.appel, compteur);
-        if (edition.verdict === "illisible") throw new Abandon("autre", edition.raison, "editeur");
+        if (edition.verdict === "illisible")
+          throw new Abandon("autre", edition.raison, "editeur", false, edition.diagnostic);
         article = articleMarqueNormalisee(edition.article);
         const renvoi = [...edition.renvoiR4, ...edition.problemesResiduels];
         // SEO : les corrections rejoignent la MÊME passe de réécriture ; seule une liste vide
@@ -948,7 +981,9 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
             );
     const etatAtteint = etat;
     // Le plafond de coût est le dernier filet : un total au plafond ou au-delà = abandon motivé.
-    if (!abandon.dejaEnregistre) await refuser(abandon.role, abandon.code, abandon.raison);
+    if (!abandon.dejaEnregistre) {
+      await refuser(abandon.role, abandon.code, abandon.raison, abandon.preuve);
+    }
     await journal("abandonne", `${abandon.code} : ${abandon.raison}`);
     return {
       issue: "abandonne",
@@ -1099,13 +1134,19 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
     etat = e;
     await journal(e, detail);
   };
-  const refuser = (role: LigneRefusChaine["role"], code: CodeRefus, raison: string) =>
+  const refuser = (
+    role: LigneRefusChaine["role"],
+    code: CodeRefus,
+    raison: string,
+    preuve?: string,
+  ) =>
     ecrire(() =>
       ports.enregistrerRefus({
         contenuId: d.contenuId,
         role,
         code,
         raison,
+        ...(preuve !== undefined && preuve !== "" ? { preuve: preuve.slice(0, PREUVE_MAX) } : {}),
         tentative: reecritures + 1,
         coutUsd: total(),
       }),
@@ -1148,6 +1189,8 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
           "dossier_insuffisant",
           collecte.raison ?? "Dossier de preuves insuffisant",
           "collecteur",
+          false,
+          collecte.diagnostic,
         );
       }
       faits = collecte.faits;
@@ -1199,7 +1242,8 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
           ports.appel,
           compteur,
         );
-        if (r.verdict !== "redige") throw new Abandon("autre", r.raison, "redacteur");
+        if (r.verdict !== "redige")
+          throw new Abandon("autre", r.raison, "redacteur", false, r.diagnostic);
         article = r.article;
         aCorriger = r.problemes;
         demandeur = "redacteur";
@@ -1226,7 +1270,8 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
       if (critique.verdict !== "illisible" && critique.notes.q7 !== undefined) {
         await journal("critique", `verdict ${critique.verdict}, q7 ${critique.notes.q7}`);
       }
-      if (critique.verdict === "illisible") throw new Abandon("autre", critique.raison, "expert");
+      if (critique.verdict === "illisible")
+        throw new Abandon("autre", critique.raison, "expert", false, critique.diagnostic);
       if (critique.verdict === "abandonner") {
         throw new Abandon(
           critique.codeRefus ?? "autre",
@@ -1261,7 +1306,8 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
         ports.appel,
         compteur,
       );
-      if (verif.verdict === "illisible") throw new Abandon("autre", verif.raison, "verificateur");
+      if (verif.verdict === "illisible")
+        throw new Abandon("autre", verif.raison, "verificateur", false, verif.diagnostic);
       if (verif.verdict === "a_corriger") {
         if (verif.corrections.length === 0) {
           throw new Abandon(
@@ -1276,7 +1322,8 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
       // édition de forme (R7)
       await aller("edite");
       const edition = await editerForme({ ...entreeRedaction, article }, ports.appel, compteur);
-      if (edition.verdict === "illisible") throw new Abandon("autre", edition.raison, "editeur");
+      if (edition.verdict === "illisible")
+        throw new Abandon("autre", edition.raison, "editeur", false, edition.diagnostic);
       // Le texte de l'auteur n'est jamais modifié en silence : l'écart de marque est signalé.
       article = edition.article;
       const renvoi = [...edition.renvoiR4, ...edition.problemesResiduels];
@@ -1482,7 +1529,9 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
               "orchestrateur",
             );
     const etatAtteint = etat;
-    if (!abandon.dejaEnregistre) await refuser(abandon.role, abandon.code, abandon.raison);
+    if (!abandon.dejaEnregistre) {
+      await refuser(abandon.role, abandon.code, abandon.raison, abandon.preuve);
+    }
     await journal("abandonne", `${abandon.code} : ${abandon.raison}`);
     return {
       issue: "abandonne",

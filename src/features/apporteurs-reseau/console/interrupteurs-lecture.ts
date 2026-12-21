@@ -13,6 +13,7 @@ import {
 
 import {
   NON_BRANCHES,
+  VARIABLES_NON_BRANCHEES,
   RISQUES_EQUIPE,
   SOUS_REGLAGES,
   THEME_EQUIPE,
@@ -43,6 +44,8 @@ export interface LigneVariable {
   libelle: string;
   effet: string;
   actif: boolean;
+  /** Aucun lecteur dans le code : l'allumer ne change rien. */
+  nonBranche: boolean;
   risque: NatureRisque | null;
 }
 
@@ -79,6 +82,7 @@ export function lireVariables(
     libelle: v.libelle,
     effet: v.effet,
     actif: env[v.nom] === "true",
+    nonBranche: VARIABLES_NON_BRANCHEES.has(v.nom),
     risque: v.risque ?? null,
   }));
 }

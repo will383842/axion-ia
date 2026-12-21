@@ -17,7 +17,7 @@ import { gardePage } from "@/server/auth/garde-page";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "À traiter | Axion-IA Admin",
+  title: "À traiter | Axion-IA.com Admin",
   robots: { index: false, follow: false },
 };
 

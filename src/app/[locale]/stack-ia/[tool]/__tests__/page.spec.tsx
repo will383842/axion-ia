@@ -25,6 +25,12 @@ vi.mock("next-intl/server", () => ({
   getRequestConfig: vi.fn(),
 }));
 
+// Interrupteur de la refonte : `pageNouvelle` charge `next-auth` ; ici, version ancienne seulement.
+vi.mock("@/lib/refonte/choix", () => ({
+  pageNouvelle: async () => false,
+  avecApercu: (_: string, meta: unknown) => meta,
+}));
+
 // Mock next/navigation pour rendre `notFound` testable.
 vi.mock("next/navigation", () => ({
   notFound: vi.fn(() => {
