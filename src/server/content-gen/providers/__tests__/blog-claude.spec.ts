@@ -230,7 +230,7 @@ describe("plafonds invalides = refus avant tout appel", () => {
     ["-1", -1],
     ["0", 0],
     ["absent", undefined],
-    ["au-dessus de la borne dure (21)", 21],
+    ["au-dessus de la borne dure (100,01)", 100.01],
   ])("plafond du jour %s", async (_n, v) => {
     reg.config = configOk({ blog_claude_daily_cap_usd: v });
     await expect(genererTexteBlogClaude(REQ, "ecriture")).rejects.toMatchObject({
@@ -239,7 +239,7 @@ describe("plafonds invalides = refus avant tout appel", () => {
     expect(sdk).not.toHaveBeenCalled();
     expect(reg.lignes).toHaveLength(0);
   });
-  it.each(["5", "abc", null, Infinity, -1, 0, 301])("plafond du mois blog %j", async (v) => {
+  it.each(["5", "abc", null, Infinity, -1, 0, 1000.01])("plafond du mois blog %j", async (v) => {
     reg.config = configOk({ blog_claude_monthly_cap_usd: v });
     await expect(genererTexteBlogClaude(REQ, "ecriture")).rejects.toMatchObject({
       code: "config_invalide",
