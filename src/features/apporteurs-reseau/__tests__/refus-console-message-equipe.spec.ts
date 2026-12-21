@@ -41,7 +41,7 @@ describe("console : refus « propre entreprise » / « propres coordonnées »",
       };
       const r = await creerPresentationAction({ etat: "initial" } as never, fd());
       expect(r).toEqual({ etat: "erreur", message: messageEquipe });
-      expect(r.message).not.toBe(MESSAGE_COORDONNEES_APPORTEUR);
+      expect(r).not.toEqual({ etat: "erreur", message: MESSAGE_COORDONNEES_APPORTEUR });
     }
   });
   it("sans motif d'équipe : le message du refus est rendu tel quel", async () => {
