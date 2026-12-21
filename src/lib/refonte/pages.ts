@@ -84,13 +84,13 @@ export const REFONTE = {
     "cas-usage-hub": "ancienne",
     "cas-usage": "ancienne",
     // Galerie, guides, outils IA et cartographie (lot B3, toutes éteintes) :
-    galerie: "ancienne",
-    "galerie-fiche": "ancienne",
-    guides: "ancienne",
-    guide: "ancienne",
-    "stack-ia": "ancienne",
-    "stack-ia-outil": "ancienne",
-    cartographie: "ancienne",
+    galerie: "nouvelle",
+    "galerie-fiche": "nouvelle",
+    guides: "nouvelle",
+    guide: "nouvelle",
+    "stack-ia": "nouvelle",
+    "stack-ia-outil": "nouvelle",
+    cartographie: "nouvelle",
     // Équipe et carrières (éteintes) :
     "equipe-hub": "ancienne",
     // Qualité F (pages de confiance et de texte, toutes éteintes) :
@@ -116,6 +116,9 @@ export const REFONTE = {
     "confirmation-newsletter": "ancienne",
     "questionnaire-barometre": "ancienne",
     // Espaces connectés et données personnelles (B4, toutes éteintes ; pages privées, noindex) :
+    // PR à part (#4349 n'allume que 15 clés) : pages à jeton ou à données personnelles, laissées à « ancienne » :
+    //   portail, espace-ressources, verifier-attestation, questionnaire-client, desabonnement, mes-donnees,
+    //   vivier-opposition, appel-annuler, appel-reporter ; et presse-communique (404 des communiqués retirés, décision de Will).
     portail: "ancienne",
     "espace-ressources": "ancienne",
     "verifier-attestation": "ancienne",
@@ -124,18 +127,18 @@ export const REFONTE = {
     "mes-donnees": "ancienne",
     "vivier-opposition": "ancienne",
     // Pages « L'IA pour <public> » (/fr/pour/<public>), éteintes (une clé par page) :
-    "pour-tpe": "ancienne",
-    "pour-pme": "ancienne",
-    "pour-eti": "ancienne",
-    "pour-grands-groupes": "ancienne",
-    "pour-associations": "ancienne",
-    "pour-administrations": "ancienne",
-    "pour-federations": "ancienne",
+    "pour-tpe": "nouvelle",
+    "pour-pme": "nouvelle",
+    "pour-eti": "nouvelle",
+    "pour-grands-groupes": "nouvelle",
+    "pour-associations": "nouvelle",
+    "pour-administrations": "nouvelle",
+    "pour-federations": "nouvelle",
     // Lot C4 : écrans à jeton du rendez-vous, communiqué, préférences cookies (toutes éteintes) :
     "appel-annuler": "ancienne",
     "appel-reporter": "ancienne",
     "presse-communique": "ancienne",
-    "preferences-cookies": "ancienne",
+    "preferences-cookies": "nouvelle",
   },
 } as const;
 

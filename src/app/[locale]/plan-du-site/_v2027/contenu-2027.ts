@@ -4,6 +4,10 @@
  * posés comme dans la maquette, dans le texte visible ET dans le JSON-LD.
  */
 import type { TexteAccent } from "@/components/pages-2027/socle/texte";
+import { REFONTE } from "@/lib/refonte/pages";
+
+import { PAGES_POUR } from "../../pour/[public]/_v2027/contenu-2027";
+import { clePourOuNull } from "../../pour/[public]/cles";
 
 export const CHEMIN = "/plan-du-site";
 export const TITRE_META = "Plan du site : les pages principales · Axion-IA.com";
@@ -42,6 +46,12 @@ export interface Rubrique {
   liens: ReadonlyArray<LienPlan>;
 }
 
+/** Les pages « L'IA pour <public> » : listées seulement si leur clé est à « nouvelle » (éteinte, la page répond 404). */
+const LIENS_POUR: ReadonlyArray<LienPlan> = PAGES_POUR.filter((p) => {
+  const cle = clePourOuNull(p.slug);
+  return cle !== null && (REFONTE.pages[cle] as string) === "nouvelle";
+}).map((p) => ({ href: `/fr/pour/${p.slug}`, nom: p.pastille }));
+
 export const RUBRIQUES: ReadonlyArray<Rubrique> = [
   {
     nom: "Prestations",
@@ -54,6 +64,7 @@ export const RUBRIQUES: ReadonlyArray<Rubrique> = [
       { href: "/fr/un-a-un", nom: "Coaching IA" },
       { href: "/fr/sites-web-augmentes", nom: "Sites web IA" },
       { href: "/fr/tarifs", nom: "Tarifs" },
+      ...LIENS_POUR,
     ],
   },
   {
