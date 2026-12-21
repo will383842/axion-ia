@@ -10,7 +10,12 @@
 //    jamais un nom de personne, un e-mail ou un identifiant ;
 //  - l'en-tête `anthropic-organization-id` est relu sur CHAQUE réponse : s'il n'est pas celui du compte A,
 //    l'appel s'arrête, le résultat est jeté, erreur `compte_inattendu` ;
-//  - les pages lues sont conservées sur TOUTES les reprises (`pause_turn`, 3 au plus), délai total 240 s.
+//  - les pages lues sont conservées sur TOUTES les reprises (`pause_turn`, 3 au plus), délai total 240 s ;
+//  - le budget de recherches et de lectures vaut pour l'appel ENTIER, reprises comprises (un outil épuisé n'est
+//    plus proposé) ; le coût réel déjà atteint est comparé au plafond par appel avant chaque reprise ;
+//  - dépense : `facturable` vaut vrai dès qu'une demande est partie et n'a pas été refusée par l'API (4xx).
+//    Seul un refus 4xx, ou rien d'envoyé, permet de libérer la réservation ; une demande coupée (délai, erreur
+//    inconnue, compte inattendu, 5xx) laisse la réservation AU MAXIMUM (`coupure` = vrai : ne pas solder).
 //
 // Sans `temperature` (Sonnet 5.5 la refuse). Pas de `server-only`, pas de `next/*`.
 
@@ -38,7 +43,12 @@ export class ErreurRecherche extends Error {
     readonly code: string,
     /** Vrai si au moins une réponse 200 a été reçue (donc de l'argent peut avoir été dépensé). */
     readonly facturable: boolean = false,
-    readonly usage: UsageCumule = { jetonsEntree: 0, jetonsSortie: 0, recherches: 0 },
+    readonly usage: UsageCumule = { jetonsEntree: 0, jetonsSortie: 0, recherches: 0, lectures: 0 },
+    /**
+     * Vrai si la dernière demande est partie sans réponse exploitable (coupée) : l'usage est alors incomplet,
+     * la réservation reste au maximum et ne doit pas être soldée sur cet usage.
+     */
+    readonly coupure: boolean = false,
   ) {
     super(code);
     this.name = "ErreurRecherche";
@@ -49,6 +59,8 @@ export interface UsageCumule {
   jetonsEntree: number;
   jetonsSortie: number;
   recherches: number;
+  /** Pages demandées à `web_fetch` (comptées pour le budget total de lectures). */
+  lectures: number;
 }
 
 export interface ResultatRecherche {
@@ -168,27 +180,36 @@ export interface ParametresCorps {
   mode: ModeSortie;
   /** Tours précédents (reprise après `pause_turn`) : contenu de l'assistant à rejouer. */
   suite?: ReadonlyArray<unknown>;
+  /** Budget restant sur l'appel entier ; un outil à zéro n'est plus proposé. Défaut : budget complet. */
+  restant?: { recherches: number; lectures: number };
 }
 
 /** Corps de la requête, sans aucune donnée autre que le département. Exporté pour être comparé en test. */
 export function construireCorps(p: ParametresCorps): Record<string, unknown> {
-  const outils: Array<Record<string, unknown>> = [
-    {
+  const restant = p.restant ?? { recherches: MAX_RECHERCHES, lectures: MAX_LECTURES };
+  // Les sous-domaines exclus (`DOMAINES_EXCLUS`) ne sont PAS envoyés en `blocked_domains` : l'API n'accepte
+  // `blocked_domains` qu'à la place de `allowed_domains`, pas avec. La liste autorisée est donc la protection
+  // côté outil, et `domaineAutorise` (appelé par le contrôle) refuse de toute façon une preuve sur un domaine exclu.
+  const outils: Array<Record<string, unknown>> = [];
+  if (restant.recherches > 0) {
+    outils.push({
       type: OUTIL_RECHERCHE,
       name: "web_search",
-      max_uses: MAX_RECHERCHES,
+      max_uses: restant.recherches,
       allowed_domains: [...DOMAINES_AUTORISES],
       allowed_callers: ["direct"],
-    },
-    {
+    });
+  }
+  if (restant.lectures > 0) {
+    outils.push({
       type: OUTIL_LECTURE,
       name: "web_fetch",
-      max_uses: MAX_LECTURES,
+      max_uses: restant.lectures,
       max_content_tokens: JETONS_PAR_LECTURE,
       allowed_domains: [...DOMAINES_AUTORISES],
       allowed_callers: ["direct"],
-    },
-  ];
+    });
+  }
   const corps: Record<string, unknown> = {
     model: MODELE_FICHE,
     max_tokens: MAX_TOKENS,
@@ -199,7 +220,7 @@ export function construireCorps(p: ParametresCorps): Record<string, unknown> {
     ],
   };
   if (p.mode === "format") {
-    corps.tools = outils;
+    if (outils.length > 0) corps.tools = outils;
     corps.output_config = { format: { type: "json_schema", schema: FORME_SORTIE } };
   } else {
     corps.tools = [
@@ -259,10 +280,21 @@ function recherches(r: ReponseApi): number {
     .length;
 }
 
+function lectures(r: ReponseApi): number {
+  const blocs = r.content ?? [];
+  const demandees = blocs.filter(
+    (b) => b.type === "server_tool_use" && b.name === "web_fetch",
+  ).length;
+  const rendues = blocs.filter((b) => b.type === "web_fetch_tool_result").length;
+  return Math.max(demandees, rendues);
+}
+
 export interface DependancesAppel {
   fetch?: typeof fetch | undefined;
   env?: Readonly<Record<string, string | undefined>> | undefined;
   maintenant?: (() => number) | undefined;
+  /** Coût réel (USD) d'un usage cumulé. Défaut : `coutReelUsd` de `plafonds.ts` (chargé à l'usage). */
+  coutReel?: ((u: UsageCumule) => number) | undefined;
 }
 
 function corpsErreurCredit(texte: string): boolean {
@@ -290,7 +322,10 @@ async function appelerUneFois(
     });
     const org = rep.headers.get(EN_TETE_ORGANISATION);
     // Le compte est contrôlé AVANT de lire le corps, y compris sur une erreur.
-    if (!organisationEstCompteA(org, deps.env)) throw new ErreurRecherche("compte_inattendu");
+    // Une réponse est revenue : la demande est partie, donc facturable dans le doute.
+    if (!organisationEstCompteA(org, deps.env)) {
+      throw new ErreurRecherche("compte_inattendu", true, undefined, true);
+    }
     if (!rep.ok) {
       let code = `http_${rep.status}`;
       if (rep.status === 402) code = "credit_epuise";
@@ -299,13 +334,17 @@ async function appelerUneFois(
         const t = await rep.text().catch(() => "");
         code = corpsErreurCredit(t) ? "credit_epuise" : "http_400";
       }
-      throw new ErreurRecherche(code);
+      // 4xx : l'API a refusé la demande, rien n'est facturé. 5xx : on ne sait pas, donc facturable.
+      throw new ErreurRecherche(code, rep.status >= 500, undefined, rep.status >= 500);
     }
     return { json: (await rep.json()) as ReponseApi, org };
   } catch (e) {
     if (e instanceof ErreurRecherche) throw e;
-    if (e instanceof Error && e.name === "AbortError") throw new ErreurRecherche("delai");
-    throw new ErreurRecherche("inconnue");
+    // Coupée (délai) ou panne inconnue APRÈS l'envoi : on ne sait pas ce qui a été consommé.
+    if (e instanceof Error && e.name === "AbortError") {
+      throw new ErreurRecherche("delai", true, undefined, true);
+    }
+    throw new ErreurRecherche("inconnue", true, undefined, true);
   } finally {
     clearTimeout(minuteur);
   }
@@ -318,22 +357,45 @@ function sortieDe(r: ReponseApi, mode: ModeSortie): unknown {
     if (!b || b.input === undefined) throw new ErreurRecherche("reponse_invalide");
     return b.input;
   }
-  const texte = blocs
+  const textes = blocs
     .filter((b) => b.type === "text" && typeof b.text === "string")
-    .map((b) => b.text as string)
-    .join("");
-  try {
-    return JSON.parse(texte);
-  } catch {
-    throw new ErreurRecherche("reponse_invalide");
+    .map((b) => b.text as string);
+  // D'abord le DERNIER bloc de texte (le résultat), puis l'ensemble : les blocs qui précèdent peuvent être du
+  // commentaire entre deux outils.
+  const essais = [textes.at(-1) ?? "", textes.join("")];
+  for (const t of essais) {
+    try {
+      return JSON.parse(t);
+    } catch {
+      // essai suivant
+    }
   }
+  throw new ErreurRecherche("reponse_invalide");
+}
+
+async function coutParDefaut(): Promise<(u: UsageCumule) => number> {
+  const { coutReelUsd } = await import("./plafonds");
+  return (u) =>
+    coutReelUsd({
+      modele: MODELE_FICHE,
+      jetonsEntree: u.jetonsEntree,
+      jetonsSortie: u.jetonsSortie,
+      recherches: u.recherches,
+    });
 }
 
 /**
  * Lance la recherche. `cle` doit être celle du compte A (voir `cle-compte-a.ts`). Ne tente JAMAIS une autre clé.
  */
 export async function rechercherFicheDepartement(
-  p: { code: string; nomDepartement: string; cle: string; urls?: readonly string[] },
+  p: {
+    code: string;
+    nomDepartement: string;
+    cle: string;
+    urls?: readonly string[];
+    /** Plafond par appel (USD), celui de `lirePlafondsFiches` : atteint avant une reprise = arrêt propre. */
+    plafondParAppelUsd: number;
+  },
   deps: DependancesAppel = {},
 ): Promise<ResultatRecherche> {
   const d = { fetch: deps.fetch ?? fetch, env: deps.env ?? process.env };
@@ -341,7 +403,7 @@ export async function rechercherFicheDepartement(
   const debut = maintenant();
   const urls = p.urls ?? urlsDepart(p.code);
 
-  const usage: UsageCumule = { jetonsEntree: 0, jetonsSortie: 0, recherches: 0 };
+  const usage: UsageCumule = { jetonsEntree: 0, jetonsSortie: 0, recherches: 0, lectures: 0 };
   const pages: PageLue[] = [];
   let mode: ModeSortie = "format";
   let suite: unknown[] = [];
@@ -350,11 +412,28 @@ export async function rechercherFicheDepartement(
   for (let tour = 0; tour <= MAX_REPRISES; tour++) {
     const restant = DELAI_TOTAL_MS - (maintenant() - debut);
     if (restant <= 0) throw new ErreurRecherche("delai", facturable, usage);
+    if (tour > 0 || suite.length > 0) {
+      // Reprise : le coût réel déjà atteint est comparé au plafond par appel AVANT de repartir.
+      const cout = deps.coutReel ?? (await coutParDefaut());
+      if (!(p.plafondParAppelUsd > 0) || cout(usage) >= p.plafondParAppelUsd) {
+        throw new ErreurRecherche("plafond_appel", true, usage);
+      }
+    }
     let json: ReponseApi;
     try {
       ({ json } = await appelerUneFois(
         p.cle,
-        construireCorps({ code: p.code, nomDepartement: p.nomDepartement, urls, mode, suite }),
+        construireCorps({
+          code: p.code,
+          nomDepartement: p.nomDepartement,
+          urls,
+          mode,
+          suite,
+          restant: {
+            recherches: Math.max(0, MAX_RECHERCHES - usage.recherches),
+            lectures: Math.max(0, MAX_LECTURES - usage.lectures),
+          },
+        }),
         d,
         restant,
       ));
@@ -370,7 +449,10 @@ export async function rechercherFicheDepartement(
         tour = -1;
         continue;
       }
-      if (e instanceof ErreurRecherche) throw new ErreurRecherche(e.code, facturable, usage);
+      if (e instanceof ErreurRecherche) {
+        // Coupure : l'usage de cette demande est inconnu ; le cumul précédent est conservé pour le journal.
+        throw new ErreurRecherche(e.code, facturable || e.facturable, usage, e.coupure);
+      }
       throw e;
     }
     facturable = true;
@@ -381,6 +463,7 @@ export async function rechercherFicheDepartement(
       (u.cache_creation_input_tokens ?? 0);
     usage.jetonsSortie += u.output_tokens ?? 0;
     usage.recherches += recherches(json);
+    usage.lectures += lectures(json);
     pages.push(...pagesDeLaReponse(json.content ?? []));
 
     if (json.stop_reason === "refusal") throw new ErreurRecherche("refus", true, usage);

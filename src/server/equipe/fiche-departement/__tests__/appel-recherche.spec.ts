@@ -10,6 +10,7 @@ import {
   pagesDeLaReponse,
   urlsDepart,
   rechercherFicheDepartement,
+  type UsageCumule,
 } from "../appel-recherche";
 import { DOMAINES_AUTORISES } from "../domaines";
 
@@ -34,10 +35,20 @@ const fin = (extra: Record<string, unknown> = {}) => ({
   ...extra,
 });
 
-const lancer = (f: typeof fetch, maintenant?: () => number) =>
+const lancer = (
+  f: typeof fetch,
+  maintenant?: () => number,
+  extra: { plafondParAppelUsd?: number; coutReel?: (u: UsageCumule) => number } = {},
+) =>
   rechercherFicheDepartement(
-    { code: "01", nomDepartement: "Ain", cle: "cle-a", urls: URLS },
-    { fetch: f, env: ENV, maintenant },
+    {
+      code: "01",
+      nomDepartement: "Ain",
+      cle: "cle-a",
+      urls: URLS,
+      plafondParAppelUsd: extra.plafondParAppelUsd ?? 1,
+    },
+    { fetch: f, env: ENV, maintenant, coutReel: extra.coutReel ?? (() => 0) },
   );
 
 describe("charge envoyée", () => {
@@ -130,7 +141,7 @@ describe("rechercherFicheDepartement", () => {
     const r = await lancer(f);
     expect(r.brut).toEqual(SORTIE);
     expect(r.pages).toEqual([{ url: URLS[0], texte: "texte de la page" }]);
-    expect(r.usage).toEqual({ jetonsEntree: 1000, jetonsSortie: 200, recherches: 2 });
+    expect(r.usage).toEqual({ jetonsEntree: 1000, jetonsSortie: 200, recherches: 2, lectures: 1 });
   });
   it("un PDF (base64) revient avec un texte nul", () => {
     const pdf = {
@@ -204,18 +215,20 @@ describe("rechercherFicheDepartement", () => {
     [401, "http_401"],
     [403, "http_403"],
     [429, "http_429"],
-    [500, "http_500"],
     [402, "credit_epuise"],
-  ])("HTTP %s = échec propre %s, sans essai d'une autre clé", async (statut, code) => {
-    const f = vi.fn(async () =>
-      reponse({ error: { type: "x" } }, { statut }),
-    ) as unknown as typeof fetch;
-    await expect(lancer(f)).rejects.toMatchObject({ code, facturable: false });
-    expect((f as unknown as ReturnType<typeof vi.fn>).mock.calls).toHaveLength(1);
-    for (const [, init] of (f as unknown as ReturnType<typeof vi.fn>).mock.calls) {
-      expect((init.headers as Record<string, string>)["x-api-key"]).toBe("cle-a");
-    }
-  });
+  ])(
+    "HTTP %s = échec propre %s, non facturable, sans essai d'une autre clé",
+    async (statut, code) => {
+      const f = vi.fn(async () =>
+        reponse({ error: { type: "x" } }, { statut }),
+      ) as unknown as typeof fetch;
+      await expect(lancer(f)).rejects.toMatchObject({ code, facturable: false });
+      expect((f as unknown as ReturnType<typeof vi.fn>).mock.calls).toHaveLength(1);
+      for (const [, init] of (f as unknown as ReturnType<typeof vi.fn>).mock.calls) {
+        expect((init.headers as Record<string, string>)["x-api-key"]).toBe("cle-a");
+      }
+    },
+  );
   it("400 « credit balance is too low » = credit_epuise", async () => {
     const f = (async () =>
       reponse(
@@ -277,5 +290,138 @@ describe("rechercherFicheDepartement", () => {
     expect(e).toBeInstanceOf(ErreurRecherche);
     const erreur = e as ErreurRecherche;
     expect(JSON.stringify([erreur.message, erreur.code])).not.toContain("cle-a");
+  });
+});
+
+describe("dépense : une demande coupée reste facturable (point 1)", () => {
+  it("délai de la demande en vol = facturable, réservation au maximum", async () => {
+    const f = (async () => {
+      const e = new Error("coupé");
+      e.name = "AbortError";
+      throw e;
+    }) as unknown as typeof fetch;
+    await expect(lancer(f)).rejects.toMatchObject({
+      code: "delai",
+      facturable: true,
+      coupure: true,
+    });
+  });
+  it("erreur réseau inconnue après envoi = facturable", async () => {
+    const f = (async () => {
+      throw new Error("réseau");
+    }) as unknown as typeof fetch;
+    await expect(lancer(f)).rejects.toMatchObject({ code: "inconnue", facturable: true });
+  });
+  it("compte inattendu = facturable (la demande est partie)", async () => {
+    const f = (async () => reponse(fin(), { org: "bbbbbbbb-2222" })) as unknown as typeof fetch;
+    await expect(lancer(f)).rejects.toMatchObject({ code: "compte_inattendu", facturable: true });
+  });
+  it("5xx = facturable ; 4xx = refus de l'API, non facturable", async () => {
+    await expect(
+      lancer((async () => reponse({}, { statut: 500 })) as unknown as typeof fetch),
+    ).rejects.toMatchObject({ code: "http_500", facturable: true });
+    await expect(
+      lancer((async () => reponse({}, { statut: 429 })) as unknown as typeof fetch),
+    ).rejects.toMatchObject({ code: "http_429", facturable: false });
+  });
+  it("coupure à la reprise : le cumul déjà payé reste dans l'erreur et la réservation au maximum", async () => {
+    const reponses = [reponse(fin({ stop_reason: "pause_turn" }))];
+    const f = vi.fn(async () => {
+      const r = reponses.shift();
+      if (r) return r;
+      throw new Error("réseau");
+    }) as unknown as typeof fetch;
+    const e = (await lancer(f).catch((x: unknown) => x)) as ErreurRecherche;
+    expect(e).toMatchObject({ code: "inconnue", facturable: true, coupure: true });
+    expect(e.usage.jetonsEntree).toBe(1000);
+  });
+});
+
+describe("budget total de recherches et de lectures (point 2)", () => {
+  it("le budget restant diminue à chaque reprise ; à zéro, l'outil n'est plus proposé", async () => {
+    const utilise = (n: number, m: number) => ({
+      content: [
+        ...Array.from({ length: m }, () => ({ type: "server_tool_use", name: "web_fetch" })),
+      ],
+      stop_reason: "pause_turn",
+      usage: { input_tokens: 1, output_tokens: 1, server_tool_use: { web_search_requests: n } },
+    });
+    const reponses = [
+      reponse(utilise(4, 2)),
+      reponse(utilise(2, 4)),
+      reponse(fin({ usage: { input_tokens: 1, output_tokens: 1 } })),
+    ];
+    const f = vi.fn(async () => reponses.shift()!) as unknown as typeof fetch;
+    await lancer(f);
+    const appels = (f as unknown as ReturnType<typeof vi.fn>).mock.calls.map(([, init]) =>
+      JSON.parse(String(init.body)),
+    );
+    const max = (c: { tools?: Array<{ name: string; max_uses: number }> }, nom: string) =>
+      c.tools?.find((t) => t.name === nom)?.max_uses;
+    expect(max(appels[0], "web_search")).toBe(6);
+    expect(max(appels[1], "web_search")).toBe(2);
+    expect(max(appels[1], "web_fetch")).toBe(4);
+    expect(max(appels[2], "web_search")).toBeUndefined();
+    expect(max(appels[2], "web_fetch")).toBeUndefined();
+  });
+  it("construireCorps sans recherche ni lecture restantes : aucun outil de recherche", () => {
+    const c = construireCorps({
+      code: "01",
+      nomDepartement: "Ain",
+      urls: URLS,
+      mode: "format",
+      restant: { recherches: 0, lectures: 0 },
+    });
+    expect(c.tools).toBeUndefined();
+  });
+});
+
+describe("plafond par appel avant chaque reprise (point 3)", () => {
+  it("coût réel atteint = arrêt propre, usage rendu pour solder, plus aucune demande", async () => {
+    const f = vi.fn(async () =>
+      reponse(fin({ stop_reason: "pause_turn" })),
+    ) as unknown as typeof fetch;
+    const e = (await lancer(f, undefined, {
+      plafondParAppelUsd: 0.5,
+      coutReel: () => 0.5,
+    }).catch((x: unknown) => x)) as ErreurRecherche;
+    expect(e).toMatchObject({ code: "plafond_appel", facturable: true, coupure: false });
+    expect(e.usage.jetonsEntree).toBe(1000);
+    expect((f as unknown as ReturnType<typeof vi.fn>).mock.calls).toHaveLength(1);
+  });
+  it("coût sous le plafond : la reprise a lieu", async () => {
+    const reponses = [reponse(fin({ stop_reason: "pause_turn" })), reponse(fin())];
+    const f = vi.fn(async () => reponses.shift()!) as unknown as typeof fetch;
+    await expect(
+      lancer(f, undefined, { plafondParAppelUsd: 0.5, coutReel: () => 0.1 }),
+    ).resolves.toBeDefined();
+  });
+});
+
+describe("mode format : lecture de la sortie (point 4)", () => {
+  it("le dernier bloc de texte est lu d'abord, même si un commentaire le précède", async () => {
+    const f = (async () =>
+      reponse(
+        fin({
+          content: [
+            { type: "text", text: "Je cherche les chiffres." },
+            { type: "text", text: JSON.stringify(SORTIE) },
+          ],
+        }),
+      )) as unknown as typeof fetch;
+    expect((await lancer(f)).brut).toEqual(SORTIE);
+  });
+  it("à défaut, l'ensemble des blocs mis bout à bout", async () => {
+    const t = JSON.stringify(SORTIE);
+    const f = (async () =>
+      reponse(
+        fin({
+          content: [
+            { type: "text", text: t.slice(0, 10) },
+            { type: "text", text: t.slice(10) },
+          ],
+        }),
+      )) as unknown as typeof fetch;
+    expect((await lancer(f)).brut).toEqual(SORTIE);
   });
 });
