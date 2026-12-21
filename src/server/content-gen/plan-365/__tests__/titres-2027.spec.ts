@@ -21,6 +21,10 @@ import { TITRES_2027_PRIORITE } from "../titres-2027-donnees";
 import { construireVuePlan365 } from "../vue-console";
 import type { SujetPlan365 } from "../types";
 
+/** Promesses de résultat refusées par la charte (angle, titre et meta_titre). « garantie » au sens juridique (retenue de garantie, sous garantie) reste permis. */
+const PROMESSE =
+  /\b(garanti(?:t|r|ssons|ssez)?|résultats? garantis?|sans risque|doubl\w+ (?:votre|vos)|multipli\w+|x ?\d|\d+ ?%|taux de réussite|en quelques secondes|vendre plus|et les gagner)\b|(?<!retenue de |sous )\bgarantie\b|\d+ ?(?:€|euros?|k€)/i;
+
 const racine = join(__dirname, "../../../../..");
 const csv = readFileSync(join(racine, "docs/contenu/titres-2027-priorite.csv"), "utf8");
 
@@ -31,8 +35,7 @@ describe("liste prioritaire 2027 — données de cadrage (lot 5)", () => {
   it("motCle : 2 à 6 mots, 60 caractères au plus, jamais égal au titre", () => {
     for (const s of sujets) {
       const mots = s.motCle.trim().split(/\s+/).length;
-      // V2 : les titres N01-N100 portent parfois un mot-clé d'un seul mot (« CRM »).
-      expect(mots, `${s.id} « ${s.motCle} »`).toBeGreaterThanOrEqual(/^N\d+$/.test(s.id) ? 1 : 2);
+      expect(mots, `${s.id} « ${s.motCle} »`).toBeGreaterThanOrEqual(2);
       expect(mots, `${s.id} « ${s.motCle} »`).toBeLessThanOrEqual(6);
       expect(s.motCle.length, s.id).toBeLessThanOrEqual(60);
       expect(s.motCle.trim().toLowerCase(), s.id).not.toBe(s.question.trim().toLowerCase());
@@ -93,20 +96,18 @@ describe("liste prioritaire 2027 — données de cadrage (lot 5)", () => {
     expect(pageExiste("/fr/glossaire/terme-qui-n-existe-pas")).toBe(false);
   });
 
-  it("secteur : C645, C646, C684, C685 en santé ; C688, C547, C625 renseignés", () => {
-    const par = (id: string) => sujets.find((x) => x.id === id)?.secteurSlug;
-    // V2 : la liste a été renouvelée ; on ne contrôle que les identifiants encore présents.
+  it("secteur : C645 et C684 en santé ; C688, C547 renseignés (identifiants attendus figés à la V2)", () => {
     const attendus: Array<[string, string]> = [
       ["C645", "sante_medecine"],
-      ["C646", "sante_medecine"],
       ["C684", "sante_medecine"],
-      ["C685", "sante_medecine"],
       ["C688", "artisanat_services"],
       ["C547", "restauration_hotellerie"],
-      ["C625", "industrie_logistique"],
     ];
-    for (const [id, secteur] of attendus)
-      if (sujets.some((x) => x.id === id)) expect(par(id), id).toBe(secteur);
+    for (const [id, secteur] of attendus) {
+      const s = sujets.find((x) => x.id === id);
+      expect(s, `${id} a disparu de la liste V2`).toBeDefined();
+      expect(s?.secteurSlug, id).toBe(secteur);
+    }
   });
 
   it("secteur : tout lien /fr/secteurs/X a X égal au secteur du sujet ; sujet sans secteur = aucun lien de secteur", () => {
@@ -125,11 +126,11 @@ describe("liste prioritaire 2027 — données de cadrage (lot 5)", () => {
     }
   });
 
-  it("liens : 2 à 4 chemins /fr/…, jamais /appel, /en ni le blog, vers une page du code", () => {
+  it("liens : 2 à 4 chemins /fr/… (1 au moins pour les N), jamais /appel, /en ni le blog, vers une page du code", () => {
     for (const s of sujets) {
       const liens = s.liensInternes ?? [];
-      // N01-N100 : liens acceptés vides (V2) ; les C restent à 2 au moins.
-      expect(liens.length, s.id).toBeGreaterThanOrEqual(/^N\d+$/.test(s.id) ? 0 : 2);
+      // N01-N100 : au moins 1 lien interne (page de solution ou de fonction) ; les C restent à 2 au moins.
+      expect(liens.length, s.id).toBeGreaterThanOrEqual(/^N\d+$/.test(s.id) ? 1 : 2);
       expect(liens.length, s.id).toBeLessThanOrEqual(4);
       expect(new Set(liens).size, `${s.id} : doublon`).toBe(liens.length);
       for (const l of liens) {
@@ -141,8 +142,7 @@ describe("liste prioritaire 2027 — données de cadrage (lot 5)", () => {
   });
 
   it("angle : une phrase, au vouvoiement, sans promesse de résultat ni montant", () => {
-    const promesse =
-      /\b(garanti(?:t|r|ssons|ssez)|résultats? garantis?|sans risque|doubl\w+ (?:votre|vos)|multipli\w+|x ?\d|\d+ ?%|taux de réussite)\b|\d+ ?(?:€|euros?|k€)/i;
+    const promesse = PROMESSE;
     for (const s of sujets) {
       const a = s.angle ?? "";
       if (/^N\d+$/.test(s.id) && a.trim() === "") continue; // angle vide accepté pour N01-N100 (V2)
@@ -159,6 +159,24 @@ describe("liste prioritaire 2027 — données de cadrage (lot 5)", () => {
       expect(apresException, s.id).not.toMatch(promesse);
       expect(apresException, s.id).not.toMatch(/\bgagn\w+/i);
     }
+  });
+
+  it("titre et meta_titre : aucune promesse de résultat (sans risque, garanti, en quelques secondes, vendre plus…)", () => {
+    for (const s of sujets) {
+      expect(s.question, `${s.id} titre`).not.toMatch(PROMESSE);
+      expect(s.metaTitre ?? "", `${s.id} meta_titre`).not.toMatch(PROMESSE);
+    }
+    // Le filtre rougit bien : il attrape les anciennes formulations, et laisse le sens juridique.
+    for (const faute of [
+      "Ouvrir un deuxième établissement sans risque",
+      "Un tarif garanti",
+      "Retrouver un document en quelques secondes",
+      "Répondre vite pour vendre plus",
+      "Trouver des appels d'offres, et les gagner",
+    ])
+      expect(faute).toMatch(PROMESSE);
+    expect("Lever les réserves vite pour toucher la retenue de garantie").not.toMatch(PROMESSE);
+    expect("Réparations sous garantie au garage : aucun dossier oublié").not.toMatch(PROMESSE);
   });
 
   it("C496 et C497 : informer, jamais gagner ni taux de réussite ; sources BOAMP et profils d'acheteur", () => {
@@ -191,11 +209,11 @@ describe("liste prioritaire 2027 — données de cadrage (lot 5)", () => {
     }
   });
 
-  it("le titre ne bouge pas : empreinte figée des 200 « id;titre » (identiques à main)", () => {
+  it("le titre ne bouge pas : empreinte figée des 200 « id;titre » (figée à la V2, corrigée après relecture)", () => {
     expect(sujets.map((s) => s.question)).toEqual(construire(csv).map((s) => s.question));
     const idTitre = sujets.map((s) => `${s.id};${s.question}`).join("\n");
     expect(createHash("sha256").update(idTitre, "utf8").digest("hex")).toBe(
-      "e684d3769ececa5f5dafe65d8de842fbe383c7ff23b89b8be87863f26753412b",
+      "b9a2a19918ba9483a68b530c2d141a1d8656f0fe20ebeea087b214cd8b694dca",
     );
   });
 });
