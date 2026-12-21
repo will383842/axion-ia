@@ -201,7 +201,26 @@ describe("Ma page v2", () => {
     expect(html).toContain("Il manque quelque chose avant de préparer votre page");
     expect(html).toContain('href="#q-presentation"');
     expect(html).toContain('href="#groupe-accord"');
-    expect(html).toMatch(/Encore \d+ caractères : quelques phrases de plus suffisent/);
+    // Recette lot 5, D-11 : le message nomme le champ et la longueur attendue, à côté du champ.
+    expect(html).toMatch(/Votre présentation : au moins 300 caractères, il en manque \d+\./);
+  });
+
+  it("(d2) D-11 : le champ fautif est relié à son message (aria-invalid, aria-describedby) pour un lecteur d'écran", async () => {
+    h.vueV2 = {
+      ...base,
+      etat: "brouillon",
+      brouillon: {
+        reponses: { presentation: "Trop court." },
+        afficherVille: false,
+        aUnePhoto: true,
+        photoAvertissement: null,
+        majAt: new Date("2026-12-05T10:00:00Z"),
+      },
+    };
+    const html = await rendre({ e: "presentation" });
+    expect(html).toMatch(/<textarea[^>]*id="q-presentation"[^>]*aria-invalid="true"/);
+    expect(html).toMatch(/<textarea[^>]*aria-describedby="q-presentation-erreur"/);
+    expect(html).toMatch(/<p id="q-presentation-erreur" role="alert"/);
   });
 
   it("(e3) le formulaire porte noValidate et aucun minLength ni required (seul aria-required du champ « Autre »)", async () => {

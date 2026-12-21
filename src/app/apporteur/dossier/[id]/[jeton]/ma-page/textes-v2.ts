@@ -159,8 +159,10 @@ export const TEXTES_MA_PAGE_V2 = {
     secteur_autre: "Précisez votre secteur.",
     secteurs_nombre: "Cochez de 2 à 5 secteurs.",
     secteur: "Pour publier la page, cochez de 2 à 5 secteurs et écrivez une phrase sur le premier.",
-    chemin_ia: "Pour publier la page, cette réponse doit faire au moins 120 caractères.",
-    pourquoi_axion: "Pour publier la page, cette réponse doit faire au moins 80 caractères.",
+    chemin_ia:
+      "Pour publier la page, « Ce qui vous a amené à l'IA » doit faire au moins 120 caractères.",
+    pourquoi_axion:
+      "Pour publier la page, « Votre choix de travailler avec Axion-IA.com » doit faire au moins 80 caractères.",
     photo_manque: "Ajoutez votre photo : elle est nécessaire pour publier votre page.",
     photo_format: "Cette photo n'a pas pu être lue. Choisissez une photo JPEG, PNG ou WebP.",
     photo_petite:
@@ -176,9 +178,15 @@ export const TEXTES_MA_PAGE_V2 = {
     indisponible:
       "Cette demande n'est pas disponible pour le moment. Si vous pensez qu'il s'agit d'une erreur, écrivez-nous depuis votre espace.",
   } as Record<string, string>,
-  /** Sous un champ trop court : « Encore N caractères ». */
-  encore: (n: number) =>
-    `Encore ${n} caractère${n > 1 ? "s" : ""} : quelques phrases de plus suffisent.`,
+  /** Le nom court d'un champ à longueur minimale, pour le dire dans son message (recette lot 5, D-11). */
+  nomsChamps: {
+    presentation: "Votre présentation",
+    chemin_ia: "Ce qui vous a amené à l'IA",
+    pourquoi_axion: "Votre choix de travailler avec Axion-IA.com",
+  } as Record<string, string>,
+  /** Sous un champ trop court : le champ, la longueur attendue et ce qu'il manque. */
+  encore: (nom: string, min: number, n: number) =>
+    `${nom} : au moins ${min} caractères, il en manque ${n}.`,
   preparationTitre: "Nous préparons votre page web",
   preparationTexte:
     "Nous mettons vos réponses en forme, sans en changer le sens. Cela prend en général moins d'une minute. Cette page se met à jour toute seule.",
