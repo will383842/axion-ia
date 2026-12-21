@@ -242,8 +242,8 @@ const entreeExpert = (): EntreeExpert => ({
   gabarit: "analyse",
 });
 describe("forme tolérée : expert critique (R5)", () => {
-  it("verdict « Réécrire », 14 corrections, texte long, clé en trop : lu en un seul appel", async () => {
-    const corr = Array.from({ length: 14 }, (_, i) => ({
+  it("verdict « Réécrire », 10 corrections, texte long, clé en trop : lu en un seul appel", async () => {
+    const corr = Array.from({ length: 10 }, (_, i) => ({
       section: String(i % 4),
       probleme: "long ".repeat(100),
       attendu: "précis",
@@ -259,6 +259,22 @@ describe("forme tolérée : expert critique (R5)", () => {
     expect(appel).toHaveBeenCalledTimes(1);
     expect(r.verdict).toBe("reecrire");
     if (r.verdict !== "illisible") expect(r.corrections.length).toBeLessThanOrEqual(10);
+  });
+  it("corrections de l'expert au-delà du maximum : NON coupées, refusées et relancées", async () => {
+    const corr = Array.from({ length: 14 }, (_, i) => ({
+      section: String(i % 4),
+      probleme: "court",
+      attendu: "précis",
+    }));
+    const appel = unAppel({
+      verdict: "Réécrire",
+      notes: { q1: 4, q2: 4, q3: 4, q4: 4, q5: 2, q6: 4, q8: 3 },
+      corrections: corr,
+      synthese: "x",
+    });
+    const r = await critiquerArticle(entreeExpert(), appel, new CompteurCout());
+    expect(appel).toHaveBeenCalledTimes(2);
+    expect(r.verdict).toBe("illisible");
   });
   it("RESTE STRICT : une note sous le seuil refuse même si le modèle dit « approuvé »", async () => {
     const r = await critiquerArticle(
@@ -347,11 +363,11 @@ const faqLongue = Array.from({ length: 24 }, (_, i) => ({
 }));
 
 describe("forme tolérée : rédacteur (R4) et éditeur de forme (R7)", () => {
-  it("rédacteur : clé en trop et FAQ de 24 entrées : article rendu en un seul appel", async () => {
+  it("rédacteur : clé en trop et FAQ de 20 entrées : article rendu en un seul appel", async () => {
     const appel = unAppel({
       directAnswer: direct,
       bodyHtml: corps(),
-      faq: faqLongue,
+      faq: faqLongue.slice(0, 20),
       titre: "en trop",
       meta: "x",
     });
@@ -366,7 +382,7 @@ describe("forme tolérée : rédacteur (R4) et éditeur de forme (R7)", () => {
     expect(r.verdict).toBe("redige");
     if (r.verdict === "redige") expect(r.article.faq.length).toBeLessThanOrEqual(20);
   });
-  it("éditeur de forme : clé en trop et FAQ de 24 entrées : lu sans illisible", async () => {
+  it("éditeur de forme : clé en trop et FAQ de 20 entrées : lu sans illisible", async () => {
     const e = {
       brief: { questions: [], motCle: "automatiser notes de frais" },
       structure,
@@ -377,12 +393,38 @@ describe("forme tolérée : rédacteur (R4) et éditeur de forme (R7)", () => {
     const appel = unAppel({
       directAnswer: direct,
       bodyHtml: corps(),
-      faq: faqLongue,
+      faq: faqLongue.slice(0, 20),
       remarque: "x",
     });
     const r = await editerForme(e, appel, new CompteurCout());
     expect(appel).toHaveBeenCalledTimes(1);
     expect(r.verdict).not.toBe("illisible");
+  });
+  // Contenu rédigé : jamais coupé en silence. Rougit si `tableauxIntacts: ["faq"]` est retiré.
+  it("rédacteur : FAQ de 24 entrées NON coupée, refusée par le schéma et relancée (2 appels, illisible)", async () => {
+    const appel = unAppel({ directAnswer: direct, bodyHtml: corps(), faq: faqLongue });
+    const e: EntreeRedaction = {
+      brief,
+      structure,
+      faits: [faitSource],
+      maintenant: new Date("2026-11-27T10:00:00Z"),
+    };
+    const r = await redigerArticle(e, appel, new CompteurCout());
+    expect(appel).toHaveBeenCalledTimes(2);
+    expect(r.verdict).toBe("illisible");
+  });
+  it("éditeur de forme : FAQ de 24 entrées NON coupée, refusée par le schéma et relancée", async () => {
+    const e = {
+      brief: { questions: [], motCle: "automatiser notes de frais" },
+      structure,
+      faits: [faitSource],
+      maintenant: new Date("2026-11-27T10:00:00Z"),
+      article: { directAnswer: direct, bodyHtml: corps(), faq: [], h1DansSortieBrute: false },
+    } as unknown as EntreeEdition;
+    const appel = unAppel({ directAnswer: direct, bodyHtml: corps(), faq: faqLongue });
+    const r = await editerForme(e, appel, new CompteurCout());
+    expect(appel).toHaveBeenCalledTimes(2);
+    expect(r.verdict).toBe("illisible");
   });
 });
 

@@ -221,7 +221,7 @@ export async function critiquerArticle(
     sortieSchema,
     MAX_TOKENS_EXPERT,
     // La correction JSON ne change jamais le verdict de l'expert (ok / réécrire / abandonner).
-    { champsIntangibles: ["verdict"] },
+    { champsIntangibles: ["verdict"], tableauxIntacts: ["corrections"] },
   );
   if (!lu.ok)
     return {

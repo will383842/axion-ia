@@ -220,15 +220,15 @@ const estObjet = (v: unknown): v is Record<string, unknown> =>
  *    (une question introuvable est ignorée).
  */
 /**
- * Trace (diagnostic) des questions de `faqPrevue` ignorées faute de correspondance. Alimentée pendant
- * la lecture (synchrone) ; `strategeBrief` la vide avant de lire et la verse au diagnostic.
+ * `trace` (facultative) : tableau propre à UN appel de `strategeBrief`, où sont versées les questions de
+ * `faqPrevue` ignorées faute de correspondance (diagnostic). Aucun état global : deux appels en
+ * parallèle ne se mélangent pas.
  */
-const traceFaqIgnorees: string[] = [];
-export function faqIgnoreesRelevees(): string[] {
-  return [...traceFaqIgnorees];
-}
-
-export function normaliserFormeSortie(v: unknown): unknown {
+export function normaliserFormeSortie(
+  v: unknown,
+  trace?: string[],
+  traceMetier?: string[],
+): unknown {
   if (!estObjet(v)) return v;
   const o: Record<string, unknown> = { ...v };
   const couper = (cle: string, max: number) => {
@@ -255,7 +255,12 @@ export function normaliserFormeSortie(v: unknown): unknown {
     const metier = [lecteur["metier"], secteur, description].find(
       (x): x is string => typeof x === "string" && x.trim() !== "",
     );
-    if (metier !== undefined) o["lecteur"] = { ...reste, metier: tronquerProprement(metier, 200) };
+    if (metier !== undefined) {
+      o["lecteur"] = { ...reste, metier: tronquerProprement(metier, 200) };
+      if (!(typeof lecteur["metier"] === "string" && lecteur["metier"].trim() !== "")) {
+        traceMetier?.push("lecteur.metier : rempli depuis lecteur.secteur ou lecteur.description");
+      }
+    }
   }
   if (Array.isArray(o["planHn"])) {
     o["planHn"] = o["planHn"].map((p) =>
@@ -295,7 +300,7 @@ export function normaliserFormeSortie(v: unknown): unknown {
       if (i >= 0) index.push(i);
       else ignorees.push(el);
     }
-    traceFaqIgnorees.push(...ignorees);
+    trace?.push(...ignorees);
     o["faqPrevue"] = [...new Set(index)];
   }
   return o;
@@ -306,9 +311,9 @@ export function normaliserFormeSortie(v: unknown): unknown {
  * vide sur un brief ; l'absence est alors une erreur de schéma, signalée dans l'UNIQUE correction JSON
  * déjà prévue (aucun appel payé en plus).
  */
-function creerSortieSchema(exigerFaits: boolean) {
+function creerSortieSchema(exigerFaits: boolean, trace?: string[], traceMetier?: string[]) {
   return z.preprocess(
-    (v) => normaliserFormeSortie(v),
+    (v) => normaliserFormeSortie(v, trace, traceMetier),
     sortieObjet.superRefine((o, ctx) => {
       // Schéma et prompt alignés : un verdict d'abandon sans raison est une réponse incomplète
       // (la correction JSON la complète ; sinon la lecture est refusée, jamais un texte par défaut).
@@ -332,8 +337,6 @@ function creerSortieSchema(exigerFaits: boolean) {
 }
 
 const sortieSchema = creerSortieSchema(false);
-/** Titre du plan sans note : `faitsACollecter` vide devient une erreur de schéma. */
-const sortieSchemaFaitsRequis = creerSortieSchema(true);
 
 type Sortie = z.infer<typeof sortieSchema>;
 
@@ -753,17 +756,24 @@ export async function strategeBrief(
     maxRecherches: 5,
     maxLectures: 5,
   });
-  traceFaqIgnorees.length = 0;
+  // Trace propre à cet appel, passée par fermeture aux schémas (aucun état global).
+  const traceFaqIgnorees: string[] = [];
+  const traceMetier: string[] = [];
+  const schemaLecture = creerSortieSchema(sansNotePlan, traceFaqIgnorees, traceMetier);
+  const schemaRepli = creerSortieSchema(false, traceFaqIgnorees, traceMetier);
   let lu = await lireJsonAvecUneCorrection(
     appel,
     compteur,
     "strateg",
     reponse,
     // Titre du plan sans note : `faitsACollecter` vide est signalé à l'UNIQUE correction JSON.
-    sansNotePlan ? sortieSchemaFaitsRequis : sortieSchema,
+    schemaLecture,
     MAX_TOKENS_STRATEG,
     // La correction JSON ne change jamais un verdict déjà lisible dans la 1re réponse.
-    { champsIntangibles: ["verdict"], preparer: normaliserFormeSortie },
+    {
+      champsIntangibles: ["verdict"],
+      preparer: (v) => normaliserFormeSortie(v, traceFaqIgnorees, traceMetier),
+    },
   );
   // Dernier recours (aucun appel de plus) : si seul `faitsACollecter` vide a fait échouer la lecture,
   // le brief est relu sans cette exigence, d'abord dans la 1re réponse puis dans la réponse de la
@@ -775,7 +785,9 @@ export async function strategeBrief(
       ...(lu.texteCorrection !== undefined ? [lu.texteCorrection] : []),
     ];
     for (const texteRelu of textes) {
-      const repli = lireJson(texteRelu, sortieSchema, { preparer: normaliserFormeSortie });
+      const repli = lireJson(texteRelu, schemaRepli, {
+        preparer: (v) => normaliserFormeSortie(v, traceFaqIgnorees, traceMetier),
+      });
       if (!repli.ok) continue;
       lu = lu.diagnostic
         ? { ok: true, valeur: repli.valeur, diagnostic: lu.diagnostic }
@@ -794,14 +806,17 @@ export async function strategeBrief(
     }),
     lectures: libelleBilan(bilan),
   });
-  const faqIgnoreesLues = faqIgnoreesRelevees();
+  // Dédoublonnage : le repli et la correction JSON rejouent la normalisation.
+  const faqIgnoreesLues = [...new Set(traceFaqIgnorees)];
   if (faqIgnoreesLues.length > 0) {
     diagnostic += `\nfaqPrevue : ${faqIgnoreesLues.length} question(s) ignorée(s) faute de correspondance : ${faqIgnoreesLues
       .map((q) => q.slice(0, 80))
       .join(" | ")}`;
   }
-  if (lu.ok && lu.formeCorrigee && lu.formeCorrigee.length > 0) {
-    diagnostic += `\nforme corrigée par le code (aucun abandon) : ${lu.formeCorrigee.join(" | ")}`;
+  // Le métier du lecteur rempli depuis secteur / description est noté comme les autres corrections de forme.
+  const formeNotee = lu.ok ? [...new Set([...(lu.formeCorrigee ?? []), ...traceMetier])] : [];
+  if (formeNotee.length > 0) {
+    diagnostic += `\nforme corrigée par le code (aucun abandon) : ${formeNotee.join(" | ")}`;
   }
   const avec = <R extends ResultatStrateg>(r: R): R =>
     r.verdict === "brief_pret" ? r : { ...r, diagnostic };

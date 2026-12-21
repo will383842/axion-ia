@@ -448,6 +448,8 @@ export async function redigerArticle(
     reponse,
     sortieSchema,
     MAX_TOKENS_REDACTION,
+    // Jamais de FAQ rédigée coupée en silence : au-delà de 20, zod refuse et la correction JSON relance.
+    { tableauxIntacts: ["faq"] },
   );
   if (!lu.ok)
     return {
@@ -524,6 +526,7 @@ export async function reecrireSections(
     reponse,
     sortieReecritureSchema,
     MAX_TOKENS_REECRITURE,
+    { tableauxIntacts: ["faq"] },
   );
   if (!lu.ok)
     return {

@@ -1582,6 +1582,33 @@ describe("C27quater : réponse de la forme réelle vue en production", () => {
     }
   });
 
+  it("trace des questions ignorées : deux strategeBrief en parallèle ne se mélangent pas", async () => {
+    const repondre = (ignoree: string) =>
+      sequence([sortie({ verdict: "pas_d_angle", raison: "r", faqPrevue: [ignoree] })]).appel;
+    const [a, b] = await Promise.all([
+      strategeBrief(entree(), repondre("Question ignorée AAAAAAAAAA ?"), new CompteurCout()),
+      strategeBrief(entree(), repondre("Question ignorée BBBBBBBBBB ?"), new CompteurCout()),
+    ]);
+    const diag = (r: { diagnostic?: string }) => r.diagnostic ?? "";
+    expect(diag(a)).toContain("AAAAAAAAAA");
+    expect(diag(a)).not.toContain("BBBBBBBBBB");
+    expect(diag(b)).toContain("BBBBBBBBBB");
+    expect(diag(b)).not.toContain("AAAAAAAAAA");
+  });
+
+  it("trace des questions ignorées : une question n'apparaît qu'une fois même si la lecture est rejouée", async () => {
+    // Titre du plan sans note, faits vides : lecture, correction puis repli rejouent la normalisation.
+    const { appel } = sequence([
+      sortie({ faitsACollecter: [], faqPrevue: ["Question ignorée CCCCCCCCCC ?"] }),
+    ]);
+    const r = await strategeBrief(entreePlan(), appel, new CompteurCout());
+    const diag = (r as { diagnostic?: string }).diagnostic ?? "";
+    // L'extrait brut de la réponse peut citer la question : on ne compte que la ligne de trace.
+    const ligne = diag.split("\n").find((l) => l.startsWith("faqPrevue :")) ?? "";
+    expect(ligne).toContain("1 question(s) ignorée(s)");
+    expect(ligne.split("CCCCCCCCCC")).toHaveLength(2);
+  });
+
   it("l'exemple JSON de la consigne passe le schéma et la consigne le contient", () => {
     expect(schemaSortieStrateg.safeParse(EXEMPLE_JSON_STRATEG).success).toBe(true);
     expect(SYSTEM_STRATEG).toContain(JSON.stringify(EXEMPLE_JSON_STRATEG));
@@ -1696,5 +1723,19 @@ describe("C27sexies : les 3 refus vus en production sur le stratège", () => {
     expect(r.verdict).toBe("pas_de_matiere");
     const r2 = await strategeBrief(entree({ noteTerrain: null }), appelant(), new CompteurCout());
     expect(r2.verdict).toBe("pas_de_matiere");
+  });
+});
+
+describe("normaliserFormeSortie : trace du métier du lecteur rempli", () => {
+  it("note la correction quand metier vient de secteur ou description, et pas sinon", () => {
+    const trace: string[] = [];
+    const sortie = normaliserFormeSortie({ lecteur: { secteur: "BTP" } }, undefined, trace) as {
+      lecteur: { metier: string };
+    };
+    expect(sortie.lecteur.metier).toBe("BTP");
+    expect(trace).toHaveLength(1);
+    const autre: string[] = [];
+    normaliserFormeSortie({ lecteur: { metier: "Dirigeant", secteur: "BTP" } }, undefined, autre);
+    expect(autre).toHaveLength(0);
   });
 });
