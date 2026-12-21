@@ -35,6 +35,16 @@ export interface SnapshotComparaison {
   readonly parSecteur: Readonly<Record<string, SegmentComparaison>>;
 }
 
+export interface SortieScore {
+  readonly titre: string;
+  readonly texte: string;
+}
+export interface SortiesScore {
+  readonly roi: SortieScore;
+  readonly journee: SortieScore;
+  readonly appel: SortieScore;
+}
+
 export interface ScoreFlowProps {
   readonly questions: readonly QuestionProps[];
   readonly libellesTaille: Readonly<Record<string, string>>;
@@ -42,6 +52,8 @@ export interface ScoreFlowProps {
   readonly encadre: readonly string[];
   readonly hrefConfidentialite: string;
   readonly prixJournee: string;
+  /** Textes des trois sorties du résultat ; absent = ceux d'`ECRANS` (ancienne page). La page v2027 fournit les siens. */
+  readonly sorties?: SortiesScore;
 }
 
 type Reponse = string | string[];
@@ -81,6 +93,7 @@ export function ScoreFlow({
   encadre,
   hrefConfidentialite,
   prixJournee,
+  sorties = ECRANS.sorties,
 }: ScoreFlowProps) {
   // -1 = accueil (bouton « Commencer »), 0..N-1 = questions, N = résultat.
   const [etape, setEtape] = React.useState(-1);
@@ -306,6 +319,7 @@ export function ScoreFlow({
       encadre={encadre}
       hrefConfidentialite={hrefConfidentialite}
       prixJournee={prixJournee}
+      sorties={sorties}
       debut={debut}
       titreRef={resultatRef}
       onModifier={() => aller(0)}
@@ -329,6 +343,7 @@ function Resultat({
   encadre,
   hrefConfidentialite,
   prixJournee,
+  sorties = ECRANS.sorties,
   debut,
   titreRef,
   onModifier,
@@ -447,23 +462,23 @@ function Resultat({
         <ul className="mt-2 grid gap-3 sm:grid-cols-3">
           <li className="border-ink/15 rounded-lg border bg-white p-4 text-sm">
             <Link href="/roi" className="font-semibold underline">
-              {ECRANS.sorties.roi.titre}
+              {sorties.roi.titre}
             </Link>
-            <p className="mt-1">{ECRANS.sorties.roi.texte}</p>
+            <p className="mt-1">{sorties.roi.texte}</p>
           </li>
           <li className="border-ink/15 rounded-lg border bg-white p-4 text-sm">
             <Link href="/journee-ia" className="font-semibold underline">
-              {ECRANS.sorties.journee.titre}
+              {sorties.journee.titre}
             </Link>
             <p className="mt-1">
-              {ECRANS.sorties.journee.texte} {prixJournee}
+              {sorties.journee.texte} {prixJournee}
             </p>
           </li>
           <li className="border-ink/15 rounded-lg border bg-white p-4 text-sm">
             <Link prefetch={false} href="/appel" className="font-semibold underline">
-              {ECRANS.sorties.appel.titre}
+              {sorties.appel.titre}
             </Link>
-            <p className="mt-1">{ECRANS.sorties.appel.texte}</p>
+            <p className="mt-1">{sorties.appel.texte}</p>
           </li>
         </ul>
         <div className="mt-4 flex flex-wrap gap-3">

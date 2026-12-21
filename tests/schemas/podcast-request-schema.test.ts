@@ -4,6 +4,7 @@
 import { describe, it, expect } from "vitest";
 import {
   podcastRequestSchema,
+  podcastRequestCourtSchema,
   PODCAST_ACTIVITY_MIN,
   PODCAST_ACTIVITY_MAX,
 } from "@/lib/schemas/podcast-request-schema";
@@ -82,5 +83,29 @@ describe("podcastRequestSchema", () => {
 
   it("refuse une raison sociale vide", () => {
     expect(podcastRequestSchema.safeParse({ ...validInput, companyName: "" }).success).toBe(false);
+  });
+});
+
+describe("podcastRequestCourtSchema (formulaire v2027)", () => {
+  const court = {
+    companyName: "Boulangerie Martin",
+    leaderName: "Anne Martin",
+    email: "anne@martin.fr",
+    city: "Grenoble",
+    phone: "",
+    postalCode: "",
+    activity: "",
+  };
+  it("accepte téléphone, code postal et activité vides", () => {
+    expect(podcastRequestCourtSchema.safeParse(court).success).toBe(true);
+  });
+  it("refuse un téléphone ou une activité renseignés mais invalides", () => {
+    expect(podcastRequestCourtSchema.safeParse({ ...court, phone: "06 12" }).success).toBe(false);
+    expect(podcastRequestCourtSchema.safeParse({ ...court, activity: "court" }).success).toBe(
+      false,
+    );
+  });
+  it("le schéma complet reste strict", () => {
+    expect(podcastRequestSchema.safeParse(court).success).toBe(false);
   });
 });

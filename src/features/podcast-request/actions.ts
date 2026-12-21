@@ -25,7 +25,10 @@ import { parseLocale } from "@/lib/schemas/locale";
 import { notify } from "@/server/notifications";
 import { enqueueEmail } from "@/server/queue/queues";
 import { adminPath } from "@/lib/admin-path";
-import { podcastRequestSchema } from "@/lib/schemas/podcast-request-schema";
+import {
+  podcastRequestCourtSchema,
+  podcastRequestSchema,
+} from "@/lib/schemas/podcast-request-schema";
 import { signalerHoneypot } from "@/lib/security/honeypot-observable";
 
 const CONSENT_VERSION = "podcast-v1-2026-07-21";
@@ -72,14 +75,18 @@ export async function submitPodcastRequestAction(
   if (!consent) return { ok: false, error: "Le consentement RGPD est requis." };
 
   // 5. Zod
-  const parsed = podcastRequestSchema.safeParse({
+  // `forme=court` (formulaire v2027) : téléphone, activité et code postal facultatifs (absents = chaîne vide).
+  const court = formData.get("forme") === "court";
+  const brut = (k: string): FormDataEntryValue | null =>
+    court ? String(formData.get(k) ?? "") : formData.get(k);
+  const parsed = (court ? podcastRequestCourtSchema : podcastRequestSchema).safeParse({
     companyName: formData.get("companyName"),
     leaderName: formData.get("leaderName"),
     email: formData.get("email"),
-    phone: formData.get("phone"),
+    phone: brut("phone"),
     city: formData.get("city"),
-    postalCode: formData.get("postalCode"),
-    activity: formData.get("activity"),
+    postalCode: brut("postalCode"),
+    activity: brut("activity"),
   });
   if (!parsed.success) {
     return { ok: false, error: "Champs invalides — vérifiez le formulaire." };
@@ -107,7 +114,7 @@ export async function submitPodcastRequestAction(
         // « succes ». Ecrite ICI, a la creation, sinon la colonne reste vide et
         // le correctif est decoratif.
         emailHash: hashEmailForLookup(d.email),
-        phone: encryptPii(d.phone),
+        phone: d.phone ? encryptPii(d.phone) : "",
         city: d.city,
         postalCode: d.postalCode,
         activity: d.activity,
@@ -124,8 +131,17 @@ export async function submitPodcastRequestAction(
       subjectRef: `site:podcast_request:${created.id}`,
       formType: "podcast",
       sourceSlug: "site-formulaire-podcast",
-      person: { email: d.email, fullName: d.leaderName, phone: d.phone },
-      company: { name: d.companyName, postcode: d.postalCode, city: d.city, sector: d.activity },
+      person: {
+        email: d.email,
+        fullName: d.leaderName,
+        ...(d.phone ? { phone: d.phone } : {}),
+      },
+      company: {
+        name: d.companyName,
+        ...(d.postalCode ? { postcode: d.postalCode } : {}),
+        city: d.city,
+        ...(d.activity ? { sector: d.activity } : {}),
+      },
       consent: { version: CONSENT_VERSION, textRef: "podcast-form" },
       payload: { source },
     });

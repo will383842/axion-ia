@@ -137,7 +137,7 @@ export const METHODE = {
     "Les poids et les niveaux sont fixés par Axion-IA.com, par convention, avec des niveaux de largeur égale. Ils seront revus, dans une nouvelle version publiée, quand assez de réponses permettront de les vérifier. Toute modification crée une nouvelle version et est signalée ici : jamais de changement silencieux.",
   taille:
     "La comparaison se fait à taille égale : le score ne récompense pas simplement la taille de l'entreprise.",
-  echantillon: `Les statistiques viennent uniquement des réponses données ici, avec la case cochée. Un groupe n'est comparé qu'à partir de ${N_MIN_COMPARAISON} répondants, et aucune statistique n'est publiée en dessous de ${N_MIN_STATISTIQUE}. L'échantillon est volontaire et non pondéré : il ne représente pas l'ensemble des entreprises.`,
+  echantillon: `Les statistiques viennent uniquement des réponses données ici, avec la case cochée. Un groupe n'est comparé que s'il compte au moins ${N_MIN_COMPARAISON} répondants, et aucune statistique n'est publiée en dessous de ${N_MIN_STATISTIQUE}. L'échantillon est volontaire et non pondéré : il ne représente pas l'ensemble des entreprises.`,
   officielles:
     "Pour des chiffres officiels, consultez directement les enquêtes de l'Insee et d'Eurostat sur l'usage de l'IA par les entreprises. Leur question et leur champ sont différents des nôtres : les résultats ne se comparent pas directement.",
   liens: [

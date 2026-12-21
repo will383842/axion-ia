@@ -1,0 +1,88 @@
+/*
+ * Podcast dirigeants v2027 (maquette 39). Complète contact-recherche.css (formulaire, carte, FAQ). Fichier statique,
+ * tout sous .p27, jetons seulement ; texte ≥ 16 px, cibles ≥ 44 px, aucun JavaScript.
+ */
+.p27 .pc-titre-form {
+  margin: 0 0 var(--s-2);
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+.p27 .pc-champs2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0 var(--s-2);
+}
+@media (min-width: 640px) {
+  .p27 .pc-champs2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.p27 .pc-consent {
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.p27 .pc-compris {
+  list-style: none;
+  margin: var(--s-2) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-1);
+}
+.p27 .pc-compris li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  font-weight: 600;
+}
+.p27 .pc-pas {
+  list-style: none;
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-2);
+}
+.p27 .pc-pas li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-2);
+  padding: var(--s-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+}
+.p27 .pc-pas b {
+  display: block;
+}
+.p27 .pc-pas-s {
+  display: block;
+  font-size: 1rem;
+  color: var(--color-fg-soft);
+}
+@media (min-width: 768px) {
+  .p27 .pc-pas {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.p27 .pc-pourquoi {
+  max-width: 56ch;
+  margin: var(--s-2) 0 0;
+  font-size: 1.125rem;
+}
+.p27 .pc-plus {
+  max-width: 68ch;
+  margin-top: var(--s-2);
+}
+.p27 .pc-plus summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--color-terracotta-deep);
+  text-decoration: underline;
+}
+.p27 .pc-plus p {
+  margin: var(--s-1) 0 0;
+}

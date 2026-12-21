@@ -21,6 +21,8 @@ import { Container } from "@/components/layout/Container";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { SITE_URL, SITE_EDITORIAL_DATE } from "@/lib/seo";
+import type { PageRefonte } from "@/lib/refonte/pages";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { resolveLegalIdentity, LEGAL_IDENTITY_DEFAULTS } from "@/lib/legal-identity";
 import { prixJourneeIa } from "@/content/offre";
 import { lireSnapshotScore } from "@/server/observatoire/score-snapshot";
@@ -58,9 +60,18 @@ interface Props {
 
 export const revalidate = 3600;
 
+// Refonte 2027 : clé de l'interrupteur, ABSENTE de `src/lib/refonte/pages.ts` tant que la page est éteinte (sans clé,
+// `pageNouvelle` ne rend vrai qu'en aperçu admin). À l'allumage, ajouter dans `REFONTE.pages` : `diagnostic: "ancienne"`
+// puis la passer à « nouvelle » dans la PR d'allumage.
+const CLE = "diagnostic" as PageRefonte;
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  if (await pageNouvelle(CLE, locale)) {
+    const { metaDiagnostic2027 } = await import("./_v2027/meta-2027");
+    return avecApercu(CLE, metaDiagnostic2027());
+  }
   return {
     // `{ absolute }` : le titre porte DÉJÀ la marque (le gabarit racine ajouterait « · Axion-IA.com »).
     title: { absolute: TITRE_PAGE },
@@ -122,6 +133,10 @@ export default async function ScoreIaTpePmePage({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  if (await pageNouvelle(CLE, locale)) {
+    const { CorpsDiagnostic2027 } = await import("./_v2027/Corps");
+    return <CorpsDiagnostic2027 />;
+  }
 
   const [brut, identite] = await Promise.all([
     lireSnapshotScore().catch(() => null),

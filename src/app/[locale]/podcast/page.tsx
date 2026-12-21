@@ -21,6 +21,15 @@ import { JsonLd } from "@/components/marketing/JsonLd";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { PodcastRequestForm } from "@/components/forms/PodcastRequestForm";
 import { buildProductMetadata, buildWebPageJsonLd } from "@/lib/seo";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
+import type { PageRefonte } from "@/lib/refonte/pages";
+
+/**
+ * Refonte 2027, ÉTEINTE. La clé n'existe pas encore dans `src/lib/refonte/pages.ts` : sans elle `pageNouvelle` ne rend
+ * vrai qu'en aperçu admin (noindex). ALLUMAGE (PR à part) : ajouter `podcast: "ancienne"` à `REFONTE.pages`, puis
+ * `"nouvelle"` ; mettre à jour les tests du socle.
+ */
+const CLE = "podcast" as PageRefonte;
 
 const PAGE_PATH = "/podcast";
 
@@ -33,6 +42,10 @@ export const revalidate = 86400;
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  if (await pageNouvelle(CLE, locale)) {
+    const { metaPodcast2027 } = await import("./_v2027/meta-2027");
+    return avecApercu(CLE, await metaPodcast2027());
+  }
   const t = await getTranslations({ locale, namespace: "podcast" });
   return buildProductMetadata({
     locale: locale as Locale,
@@ -47,6 +60,10 @@ export default async function PodcastPage({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  if (await pageNouvelle(CLE, locale)) {
+    const { CorpsPodcast2027 } = await import("./_v2027/Corps");
+    return <CorpsPodcast2027 />;
+  }
   const t = await getTranslations({ locale, namespace: "podcast" });
 
   const webPageJsonLd = buildWebPageJsonLd({

@@ -54,3 +54,31 @@ export const podcastRequestSchema = z.object({
 });
 
 export type PodcastRequestInput = z.infer<typeof podcastRequestSchema>;
+
+/**
+ * Variante du formulaire v2027 (`forme=court`, maquette 39) : quatre champs (entreprise, dirigeant, e-mail, ville).
+ * Téléphone, activité et code postal deviennent FACULTATIFS (absents = chaîne vide, colonnes inchangées, aucune
+ * migration). Le schéma complet ci-dessus reste celui de l'ancien formulaire.
+ */
+export const podcastRequestCourtSchema = podcastRequestSchema.extend({
+  phone: z
+    .string()
+    .trim()
+    .max(30)
+    .regex(PHONE_CHARS_RE, { message: "téléphone invalide" })
+    .refine((v) => countDigits(v) >= PHONE_MIN_DIGITS, { message: "téléphone incomplet" })
+    .or(z.literal("")),
+  postalCode: z
+    .string()
+    .trim()
+    .max(10)
+    .regex(POSTAL_CODE_RE, { message: "code postal invalide" })
+    .or(z.literal("")),
+  activity: z
+    .string()
+    .trim()
+    .max(PODCAST_ACTIVITY_MAX)
+    .refine((v) => v === "" || v.length >= PODCAST_ACTIVITY_MIN, {
+      message: "activité trop courte",
+    }),
+});

@@ -1,0 +1,141 @@
+/*
+ * Score IA TPE-PME v2027 (maquette 39-isolees-erreurs-landings/maquette-score.html). Servie en fichier statique, liée
+ * seulement quand la nouvelle version est rendue ; complète `contact-recherche.css` (chip, « En bref », frise, FAQ).
+ * Toutes les règles sous `.p27` ; aucun hex, aucun rgba : jetons de globals.css. Texte ≥ 16 px ; cibles ≥ 44 px.
+ * Le questionnaire est le composant existant (classes utilitaires) : ses règles sont ramenées ici au cadre v2027.
+ */
+.p27 .dg-hero {
+  display: grid;
+  gap: var(--s-2);
+  max-width: 46rem;
+}
+.p27 .dg-hero .p27-h--1 {
+  max-width: 18ch;
+}
+.p27 .dg-hero .cr-chip {
+  display: flex;
+  width: fit-content;
+}
+.p27 .dg-chiffres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-weight: 600;
+}
+.p27 .dg-chiffres li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+}
+.p27 .dg-chiffres svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: var(--color-terracotta);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.p27 .dg-act {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+.p27 .dg-carte {
+  max-width: 48rem;
+  margin-inline: auto;
+  padding: var(--s-3) var(--s-2);
+  border: 1px solid var(--color-border);
+  border-top: 6px solid var(--color-pep-mandarine);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  scroll-margin-top: 96px;
+}
+@media (min-width: 768px) {
+  .p27 .dg-carte {
+    padding: var(--s-4);
+  }
+}
+/* Le composant du questionnaire garde ses classes utilitaires : texte et cibles ramenés au gabarit v2027. */
+.p27 .dg-carte .text-sm,
+.p27 .dg-carte .text-xs {
+  font-size: 1rem;
+}
+.p27 .dg-carte button,
+.p27 .dg-carte label:has(input) {
+  min-height: 44px;
+}
+.p27 .dg-carte :focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+.p27 .dg-plus {
+  margin-top: var(--s-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+}
+.p27 .dg-plus summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  padding: 0 var(--s-3);
+  cursor: pointer;
+  list-style: none;
+  font-weight: 700;
+}
+.p27 .dg-plus summary::-webkit-details-marker {
+  display: none;
+}
+.p27 .dg-plus summary::after {
+  content: "+" / "";
+  font-size: 1.4rem;
+  color: var(--color-terracotta);
+}
+.p27 .dg-plus[open] summary::after {
+  content: "−" / "";
+}
+.p27 .dg-plus-in {
+  padding: 0 var(--s-3) var(--s-3);
+  max-width: 68ch;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+.p27 .dg-plus-in h3 {
+  margin: var(--s-3) 0 var(--s-1);
+  font-size: var(--fs-h3);
+}
+.p27 .dg-plus-in a {
+  display: inline-block;
+  min-height: 44px;
+  line-height: 44px;
+  text-decoration: underline;
+}
+.p27 .dg-table {
+  overflow-x: auto;
+}
+.p27 .dg-table table {
+  width: 100%;
+  min-width: 30rem;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 1rem;
+}
+.p27 .dg-table th,
+.p27 .dg-table td {
+  padding: var(--s-1) var(--s-1) var(--s-1) 0;
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: top;
+}
+@media print {
+  .p27 .dg-hero,
+  .p27 .dg-plus {
+    display: none;
+  }
+}

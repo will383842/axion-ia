@@ -92,8 +92,37 @@ function valider(fd: FormData): Partial<Record<Champ, string>> {
   return erreurs;
 }
 
-export function FormulaireContactCourt() {
-  const source = useSyncExternalStore(sansAbonnement, lireSource, () => SOURCE_CONTACT_DEFAUT);
+/**
+ * Réglages facultatifs (tous absents = « Nous écrire », comportement inchangé). La page « Demande de devis » v2027
+ * réutilise ce formulaire : même Server Action, même ligne en base.
+ */
+export interface OptionsFormulaireCourt {
+  /** Objet de la demande envoyé au serveur (prioritaire sur `?type=`). */
+  typeParDefaut?: (typeof UNIFIED_CONTACT_TYPES)[number];
+  /** Source tracée fixe (remplace `?depuis=`). */
+  sourceFixe?: string;
+  /** Nom d'un paramètre d'adresse recopié dans le sous-type (ex. `intervention`). */
+  sousTypeParam?: string;
+  /** Champ « Entreprise » visible hors du bloc replié. */
+  entrepriseVisible?: boolean;
+  libelleMessage?: string;
+  placeholderMessage?: string;
+  titreSucces?: string;
+  texteSucces?: string;
+}
+
+export function FormulaireContactCourt({
+  typeParDefaut,
+  sourceFixe,
+  sousTypeParam,
+  entrepriseVisible = false,
+  libelleMessage = "Votre message",
+  placeholderMessage = "Dites-nous ce qui vous occupe.",
+  titreSucces = "Merci, votre demande est bien arrivée.",
+  texteSucces = "Un spécialiste de l’équipe Axion-IA.com vous répond par e-mail.",
+}: OptionsFormulaireCourt = {}) {
+  const sourceUrl = useSyncExternalStore(sansAbonnement, lireSource, () => SOURCE_CONTACT_DEFAUT);
+  const source = sourceFixe ?? sourceUrl;
   const [etat, setEtat] = React.useState<Etat>("repos");
   const [erreurs, setErreurs] = React.useState<Partial<Record<Champ, string>>>({});
   const [erreurServeur, setErreurServeur] = React.useState<string | null>(null);
@@ -152,9 +181,10 @@ export function FormulaireContactCourt() {
       // Objet de la demande et sous-type des liens profonds (`?type=`, `?subType=`), lus à l'envoi.
       const sp = new URLSearchParams(window.location.search);
       const typeUrl = sp.get("type");
-      if (typeUrl && (UNIFIED_CONTACT_TYPES as readonly string[]).includes(typeUrl))
+      if (typeParDefaut) fd.set("type", typeParDefaut);
+      else if (typeUrl && (UNIFIED_CONTACT_TYPES as readonly string[]).includes(typeUrl))
         fd.set("type", typeUrl);
-      const subType = sp.get("subType");
+      const subType = sp.get("subType") ?? (sousTypeParam ? sp.get(sousTypeParam) : null);
       if (subType && subType.length <= 80) fd.set("subType", subType);
       // Zéro friction : on n'empêche pas l'envoi sans jeton Turnstile (le serveur soft-fail ; leurre et limite
       // de fréquence protègent).
@@ -272,7 +302,7 @@ export function FormulaireContactCourt() {
           </div>
           <div className="cr-champ">
             <label htmlFor="f-msg">
-              Votre message{" "}
+              {libelleMessage}{" "}
               <span className="cr-ast" aria-hidden="true">
                 *
               </span>
@@ -285,7 +315,7 @@ export function FormulaireContactCourt() {
               required
               aria-required="true"
               maxLength={2000}
-              placeholder="Dites-nous ce qui vous occupe."
+              placeholder={placeholderMessage}
               aria-invalid={erreurs.message ? true : undefined}
               aria-describedby={erreurs.message ? "e-msg" : undefined}
             />
@@ -297,13 +327,29 @@ export function FormulaireContactCourt() {
             ) : null}
           </div>
 
+          {entrepriseVisible ? (
+            <div className="cr-champ">
+              <label htmlFor="f-ent">Entreprise ou organisation</label>
+              <input
+                id="f-ent"
+                name="companyName"
+                type="text"
+                maxLength={255}
+                autoComplete="organization"
+              />
+            </div>
+          ) : null}
+
           <details
             className="cr-opt"
             open={detailsOuverts}
             onToggle={(e) => setDetailsOuverts(e.currentTarget.open)}
           >
             <summary>
-              Ajouter un téléphone ou une entreprise <span className="cr-sr-tel">(facultatif)</span>
+              {entrepriseVisible
+                ? "Ajouter un téléphone"
+                : "Ajouter un téléphone ou une entreprise"}{" "}
+              <span className="cr-sr-tel">(facultatif)</span>
             </summary>
             <div>
               <div className="cr-champ">
@@ -325,10 +371,12 @@ export function FormulaireContactCourt() {
                   </p>
                 ) : null}
               </div>
-              <div className="cr-champ">
-                <label htmlFor="f-ent">Entreprise ou organisation</label>
-                <input id="f-ent" name="companyName" type="text" autoComplete="organization" />
-              </div>
+              {entrepriseVisible ? null : (
+                <div className="cr-champ">
+                  <label htmlFor="f-ent">Entreprise ou organisation</label>
+                  <input id="f-ent" name="companyName" type="text" autoComplete="organization" />
+                </div>
+              )}
               <label className="cr-cb">
                 <input type="checkbox" name="rappel" value="oui" /> Je préfère être rappelé(e)
               </label>
@@ -379,11 +427,9 @@ export function FormulaireContactCourt() {
             </svg>
           </span>
           <h2 className="cr-fok-t" tabIndex={-1} id="t-recu" ref={recuRef}>
-            Merci, votre demande est bien arrivée.
+            {titreSucces}
           </h2>
-          <p className="cr-fok-s">
-            Un spécialiste de l’équipe Axion-IA.com vous répond par e-mail.
-          </p>
+          <p className="cr-fok-s">{texteSucces}</p>
           {reference ? (
             <p className="cr-fok-ref">
               Référence : <span>{reference}</span>

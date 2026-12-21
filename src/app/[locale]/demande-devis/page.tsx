@@ -16,6 +16,14 @@ import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { UnifiedContactForm } from "@/components/forms/UnifiedContactForm";
 import { buildProductMetadata, SITE_URL } from "@/lib/seo";
 import { JsonLd } from "@/components/marketing/JsonLd";
+import type { PageRefonte } from "@/lib/refonte/pages";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
+
+/**
+ * Interrupteur de la refonte 2027. Clé ABSENTE de `pages.ts` : page éteinte pour le public, visible en aperçu admin.
+ * À l'allumage (PR à part) : ajouter `"demande-devis": "ancienne"` dans `REFONTE.pages` de `src/lib/refonte/pages.ts`.
+ */
+const CLE = "demande-devis" as unknown as PageRefonte;
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -42,6 +50,11 @@ const COPY = {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  // Refonte 2027 : version nouvelle seulement si la clé vaut « nouvelle », ou en aperçu admin (noindex).
+  if (await pageNouvelle(CLE, locale)) {
+    const { metaDemandeDevis2027 } = await import("./_v2027/meta-2027");
+    return avecApercu(CLE, await metaDemandeDevis2027());
+  }
   const isFr = locale === "fr";
   const path = isFr ? "/demande-devis" : "/request-quote";
   return buildProductMetadata({
@@ -61,6 +74,10 @@ export default async function DemandeDevisPage({ params, searchParams }: Props) 
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  if (await pageNouvelle(CLE, locale)) {
+    const { CorpsDemandeDevis2027 } = await import("./_v2027/Corps");
+    return <CorpsDemandeDevis2027 />;
+  }
   const isFr = locale === "fr";
   const t = COPY[locale === "fr" ? "fr" : "en"];
   const sp = await searchParams;
