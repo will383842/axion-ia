@@ -352,6 +352,12 @@ export interface ContextePlan365 {
   /** Angle proposé par le plan : une hypothèse éditoriale à vérifier dans les pages lues. */
   readonly angle: string | null;
   readonly longueurCible: number | null;
+  /**
+   * Gabarit du type du titre (`modele` du plan), quand il existe dans le catalogue des gabarits :
+   * IMPOSÉ par le code. La fourchette de longueur et les règles de plan viennent de lui, jamais du
+   * gabarit que le modèle aurait choisi (un comparatif ne se mesure pas avec la fourchette d'une analyse).
+   */
+  readonly gabaritImpose?: Gabarit;
   /** Chemins internes déjà préfixés par la langue (« /fr/… »), jamais /appel. */
   readonly liensInternes: ReadonlyArray<string>;
   /** Libellés de sources officielles à chercher (pas des pages lues). */
@@ -1036,7 +1042,7 @@ function valider(
     problemes.push("champs_manquants");
     return invalide("Brief incomplet : champs obligatoires absents.");
   }
-  const gabarit = s.gabaritCible as Gabarit;
+  const gabarit = e.contextePlan?.gabaritImpose ?? (s.gabaritCible as Gabarit);
   // Mot-clé du plan : imposé par le code. Les règles SEO qui en découlent sont des AVERTISSEMENTS :
   // un brief refusé = un contenu payé abandonné.
   const motCleImpose = e.contextePlan?.motCle?.trim() || null;

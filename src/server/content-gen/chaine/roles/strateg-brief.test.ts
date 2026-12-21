@@ -1,3 +1,4 @@
+import { GABARITS_REGLES } from "./structure-hn";
 import { describe, expect, it, vi } from "vitest";
 import { briefSchema } from "../../equipe/brief";
 import { CONSIGNE_EXEMPLES_RECENTS } from "./exemples-recents";
@@ -655,6 +656,43 @@ describe("strategeBrief (R2) : besoin du plan 365 sans note de terrain", () => {
     };
     return { appel, vus };
   };
+
+  it("type du titre : le gabarit du plan est imposé, la fourchette vient de ce gabarit et non du choix du modèle", async () => {
+    const lire = async (gabaritImpose?: "comparatif") => {
+      // Moins de 3 pages exploitables : la fourchette retombe sur le repli du gabarit.
+      const { appel } = espion({
+        gabaritCible: "analyse",
+        pagesLues: ["a.fr/1", "b.fr/2"].map((u) => ({ url: `https://${u}`, format: "analyse" })),
+      });
+      const r = await strategeBrief(
+        entreePlan({
+          contextePlan: {
+            angle: null,
+            longueurCible: null,
+            liensInternes: [],
+            sourcesOfficielles: [],
+            ...(gabaritImpose ? { gabaritImpose } : {}),
+          },
+        }),
+        appel,
+        new CompteurCout(),
+      );
+      if (r.verdict !== "brief_pret") throw new Error(r.verdict);
+      return r.structure;
+    };
+    const sans = await lire();
+    const avec = await lire("comparatif");
+    expect(sans.gabaritCible).toBe("analyse");
+    expect(avec.gabaritCible).toBe("comparatif");
+    expect(sans.fourchetteMots).toMatchObject({
+      min: GABARITS_REGLES.analyse.repliMin,
+      max: GABARITS_REGLES.analyse.repliMax,
+    });
+    expect(avec.fourchetteMots).toMatchObject({
+      min: GABARITS_REGLES.comparatif.repliMin,
+      max: GABARITS_REGLES.comparatif.repliMax,
+    });
+  });
 
   it("mot-clé du plan : imposé par le code, donné au prompt, et le mot-clé du modèle est ignoré", async () => {
     const { appel, vus } = espion({ motCle: "inventé par le modèle" });
