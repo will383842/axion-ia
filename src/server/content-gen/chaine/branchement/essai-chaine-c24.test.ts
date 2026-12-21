@@ -13,7 +13,12 @@ import { verifierConditionsAvantPorte } from "../../plan-365/publication-auto";
 import { evaluerPublicationAuto, routerPublicationAuto } from "../publication-auto";
 import { chaineDoitTraiter, type EnvChaine } from "./selection";
 import { contextePlanDepuisSujet } from "./adaptateurs";
-import { produireParChaine, sujetDepuisCharge, type DependancesFacade } from "./execution-io";
+import {
+  issueTerminaleEcrite,
+  produireParChaine,
+  sujetDepuisCharge,
+  type DependancesFacade,
+} from "./execution-io";
 
 const TOUT: EnvChaine = {
   CONTENT_CHAINE_EDITORIALE: "true",
@@ -170,5 +175,21 @@ describe("gardes de statut final et de publication (présence dans les workers)"
     expect(lire("src/server/queue/workers/content-gen-worker.ts")).toContain(
       "essai: estEssaiPlan2027(inputPayload)",
     );
+  });
+});
+
+describe("relance d'un essai abandonné par la chaîne", () => {
+  it("une sortie « abandonne » est lue comme déjà traitée : la relance doit donc la vider", () => {
+    expect(issueTerminaleEcrite({ chaine: { issue: "abandonne" } })).not.toBeNull();
+    expect(issueTerminaleEcrite(null)).toBeNull();
+  });
+  it("le updateMany de relance remet outputJsonRaw à vide (Prisma.DbNull)", () => {
+    const src = readFileSync(
+      join(process.cwd(), "src/server/content-gen/plan-365/reglages-console-io.ts"),
+      "utf8",
+    );
+    const bloc = src.slice(src.indexOf("if (aRelancer) {"));
+    const data = bloc.match(/data: \{ status: "queued"[^}]*\}/)?.[0] ?? "";
+    expect(data).toContain("outputJsonRaw: Prisma.DbNull");
   });
 });
