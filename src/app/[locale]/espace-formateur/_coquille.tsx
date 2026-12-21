@@ -41,6 +41,8 @@ import { getFormateurSessionLecture } from "@/server/formateur/guard";
 import { FORMATEUR_BASE_PATH } from "@/server/formateur/routes";
 import { FORMATEUR_SESSIONS_PATH } from "@/server/formateur/collectif-labels";
 import { prisma } from "@/lib/prisma";
+import { pageNouvelle } from "@/lib/refonte/choix";
+import { CoquilleFormateur2027 } from "./_coquille-2027";
 import { interrupteurAllume } from "@/server/qualiopi/formateurs-independants/interrupteur-allume";
 import { envoiAllume } from "@/server/qualiopi/formateurs-independants/interrupteurs-envoi";
 
@@ -218,6 +220,29 @@ export async function CoquilleFormateur({
     avecAccompagnements,
     independant === true,
   ).filter((n) => !lectureSeule || n.cle === "remuneration" || n.cle === "dossier");
+
+  // Refonte 2027 : même navigation, autre habillage, derrière la clé « espace-formateur » (éteinte = coquille actuelle).
+  if (await pageNouvelle("espace-formateur", "fr")) {
+    return (
+      <CoquilleFormateur2027
+        navigation={navigation}
+        sectionActive={section}
+        nom={nom}
+        actionSortie={<FormateurLogoutButton />}
+        note={
+          lectureSeule && session?.finCollaborationAt ? (
+            <p role="note" className="ef-note">
+              Notre collaboration a pris fin le {JOUR_FR.format(session.finCollaborationAt)}. Votre
+              espace reste ouvert en lecture : vos honoraires et votre dossier y sont consultables.
+              Pour toute question, répondez simplement à l&apos;un de nos e-mails.
+            </p>
+          ) : null
+        }
+      >
+        {children}
+      </CoquilleFormateur2027>
+    );
+  }
 
   return (
     <EspaceShell

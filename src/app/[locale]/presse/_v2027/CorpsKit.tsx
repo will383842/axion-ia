@@ -26,6 +26,7 @@ import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 
+import { PhotosFondateur2027 } from "./PhotosFondateur";
 import {
   ACTIONS_HERO_KIT,
   APPEL_FINAL_KIT,
@@ -212,6 +213,9 @@ export function CorpsKitMedia2027() {
           </div>
         </div>
       </Section>
+
+      {/* 4 bis. Autres photos du fondateur */}
+      <PhotosFondateur2027 />
 
       {/* 5. Textes à copier */}
       <Section id="textes" etiquette="t-txt">

@@ -4,7 +4,7 @@
  * Article d'analyse ANCRÉ sur les chiffres RÉELS du `BarometerSnapshot`. Le
  * snapshot est injecté comme bloc « DONNÉES VÉRIFIÉES — NE PAS MODIFIER »
  * (même doctrine que `local-anchor`) : le modèle ne cite QUE ces chiffres et
- * attribue « Observatoire Axion-IA 2026 ». Aucune invention de statistique.
+ * attribue « Observatoire Axion-IA.com 2026 ». Aucune invention de statistique.
  *
  * Si le snapshot est vide (aucune réponse réelle), la génération échoue
  * explicitement — on ne produit JAMAIS d'article à partir de chiffres absents.
@@ -14,6 +14,11 @@
  * pour que les chiffres viennent toujours des données fournies, jamais inventés.
  */
 
+import {
+  REGLE_TITRES_PROMPT,
+  consigneCorrectionTitres,
+  decrireDefautsTitres,
+} from "../shared/titre-unique";
 import { generate as routerGenerate } from "../providers/provider-router";
 import { coutErreurTronquee, estSortieJsonTronquee } from "../providers/IProvider";
 import { UnrecoverableError } from "bullmq";
@@ -23,7 +28,6 @@ import {
   articlePageSeoDefaults,
   qualityFromScores,
   appendSourcesSection,
-  clampTitle,
 } from "../quality/article-quality";
 import { computeSeoScore, buildAuxBodyText } from "../quality/seo-score";
 import { checkDoctrine } from "../quality/doctrine-check";
@@ -92,14 +96,13 @@ const INSIGHT_SENTENCE: Record<string, string> = {
 // PAS de bodyHtml ici. Le bloc « DONNÉES VÉRIFIÉES » est fourni dans le user
 // prompt → le plan ne s'appuie que sur les chiffres réels du baromètre.
 const SYSTEM_PROMPT_PLAN = injectBrandVoice(
-  `Tu es Manon, la plume IA d'Axion-IA (assistance IA générative supervisée par l'équipe). Tu prépares le PLAN d'un article d'ANALYSE en français, optimisé SEO/AEO 2026, qui commente les résultats de « ${STUDY_NAME_FR} » (le corps sera rédigé séparément). Règles absolues :
+  `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte). Tu prépares le PLAN d'un article d'ANALYSE en français, optimisé SEO/AEO 2026, qui commente les résultats de « ${STUDY_NAME_FR} » (le corps sera rédigé séparément). Règles absolues :
 - Tu ne cites QUE les chiffres présents dans le bloc « DONNÉES VÉRIFIÉES » fourni. Tu n'inventes AUCUN pourcentage, AUCUN effectif, AUCUNE donnée.
-- Chaque chiffre cité est attribué à « Observatoire Axion-IA 2026 ».
+- Chaque chiffre cité est attribué à « Observatoire Axion-IA.com 2026 ».
 - Si un angle n'est pas couvert par les données, tu restes qualitatif (pas de chiffre inventé).
 - Angle opérationnel : ce que ces chiffres impliquent concrètement pour le décideur du public visé (organisation française de son secteur).
 - 0 délai chiffré, 0 prix en dur, 0 numéro de téléphone (contact@axion-ia.com uniquement).
-- "title" (le H1 affiché) : **50 à 60 caractères**, mot-clé/angle au tout début, cliquable. NE JAMAIS dépasser 60 caractères.
-- "metaTitle" : OBLIGATOIREMENT 40 à 49 caractères (compte les espaces), sans « Axion-IA » (la page l'ajoute), mot-clé au tout début. NE JAMAIS descendre sous 40 caractères : si trop court, ajoute une précision utile (bénéfice, secteur, métier visé…). NE PAS dépasser 49.
+${REGLE_TITRES_PROMPT}
 - "metaDescription" : OBLIGATOIREMENT 140 à 160 caractères (compte les espaces), phrase complète avec bénéfice clair + mot-clé naturel. NE JAMAIS descendre sous 140 caractères : développe jusqu'à atteindre la fourchette. NE PAS dépasser 160.
 - "directAnswer" : OBLIGATOIREMENT **40 à 60 mots** (ni moins, ni plus), réponse autonome et complète à l'angle, citable seule par une IA (AI Overview / vocal). NE JAMAIS répondre en moins de 40 mots : ajoute le « comment » / « pourquoi » concret jusqu'au plancher.
 - "faq" : 8 questions People-Also-Ask réelles — chaque réponse answer-first : 1ʳᵉ phrase = réponse directe ≤ 25 mots, puis 1-2 phrases ; 40-55 mots au total.
@@ -116,14 +119,14 @@ const SYSTEM_PROMPT_PLAN = injectBrandVoice(
 // Le bloc « DONNÉES VÉRIFIÉES » est ré-injecté dans le user prompt de chaque
 // tranche → tous les chiffres rédigés proviennent du snapshot.
 const SYSTEM_PROMPT_EXPAND = injectBrandVoice(
-  `Tu es Manon, la plume IA d'Axion-IA (assistance IA générative supervisée par l'équipe). Tu RÉDIGES le corps HTML d'un article d'ANALYSE FR commentant « ${STUDY_NAME_FR} », à partir d'un plan déjà validé. Règles absolues :
-- Tu ne cites QUE les chiffres présents dans le bloc « DONNÉES VÉRIFIÉES » fourni. Tu n'inventes AUCUN pourcentage, AUCUN effectif, AUCUNE donnée. Chaque chiffre est attribué à « Observatoire Axion-IA 2026 ». Si un angle n'est pas couvert, reste qualitatif (pas de chiffre inventé).
+  `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte). Tu RÉDIGES le corps HTML d'un article d'ANALYSE FR commentant « ${STUDY_NAME_FR} », à partir d'un plan déjà validé. Règles absolues :
+- Tu ne cites QUE les chiffres présents dans le bloc « DONNÉES VÉRIFIÉES » fourni. Tu n'inventes AUCUN pourcentage, AUCUN effectif, AUCUNE donnée. Chaque chiffre est attribué à « Observatoire Axion-IA.com 2026 ». Si un angle n'est pas couvert, reste qualitatif (pas de chiffre inventé).
 - Angle opérationnel : ce que ces chiffres impliquent concrètement pour le décideur du public visé (organisation française de son secteur). 0 prix en dur, 0 délai chiffré, 0 numéro de téléphone (contact@axion-ia.com uniquement).
 - LONGUEUR DÉTERMINANTE POUR LE RANG : développe EXACTEMENT les sections de l'outline fourni (une <h2> par entrée, dans l'ordre), **chacune de 130 à 190 mots** (2-3 paragraphes pleins). Corps total visé : **1000 à 1800 mots**. JAMAIS une section de 2 phrases. Développe pleinement l'analyse, ne résume pas.
 - Chaque <h2> d'un constat chiffré commence par le chiffre, en phrase autoportante (ex. « [chiffre du bloc] % des entreprises… »).
 - NE PAS inclure de <h1> dans le corps (le titre est rendu séparément par la page).
 - Sous CHAQUE <h2>, commence par une réponse autonome de 40-60 mots citable hors contexte, enveloppée dans <p data-aeo="answer">…</p>. Le développement suit.
-- ANTI-MONOTONIE : alterne les formats — chaque constat chiffré majeur en bloc chiffre-clé <aside class="ax-stat" data-aeo="stat"><span class="ax-stat-num">[chiffre du bloc] %</span><span class="ax-stat-label">…</span></aside> (chiffre RÉEL « Observatoire Axion-IA 2026 »), + 1 à 2 encadrés <aside class="callout callout-note"><p class="callout-label">…</p><p>…</p></aside>. Jamais plus de 3 paragraphes consécutifs sans élément visuel.
+- ANTI-MONOTONIE : alterne les formats — chaque constat chiffré majeur en bloc chiffre-clé <aside class="ax-stat" data-aeo="stat"><span class="ax-stat-num">[chiffre du bloc] %</span><span class="ax-stat-label">…</span></aside> (chiffre RÉEL « Observatoire Axion-IA.com 2026 »), + 1 à 2 encadrés <aside class="callout callout-note"><p class="callout-label">…</p><p>…</p></aside>. Jamais plus de 3 paragraphes consécutifs sans élément visuel.
 - Inclure ≥ 2 liens externes <a href="https://…" rel="noopener noreferrer"> vers des sources d'autorité FR fournies (INSEE, France Num, BPI France, etc.).
 - À la première occurrence d'un terme technique, encadre-le avec <dfn> ou <span class="glossary-term" title="définition courte">terme</span>.
 - INTERDIT (marketing-hype, doctrine § 21 — un seul de ces mots fait REJETER l'article) : « unique », « meilleur », « la meilleure », « leader », « n°1 », « révolutionnaire », « exceptionnel », « incroyable », « incontournable », « garanti », « sans risque », « instantané ». Écris factuel et sobre, sans superlatif.
@@ -154,7 +157,7 @@ function buildVerifiedDataBlock(s: BarometerSnapshotPayload): string {
   addDist("annualBudget", "budget IA annuel");
   addDist("barriers", "principaux freins");
   return [
-    "=== DONNÉES VÉRIFIÉES — Observatoire Axion-IA 2026 (NE PAS MODIFIER, citer la source) ===",
+    "=== DONNÉES VÉRIFIÉES — Observatoire Axion-IA.com 2026 (NE PAS MODIFIER, citer la source) ===",
     ...lines,
     `Attribution obligatoire : « ${STUDY_ATTRIBUTION} ».`,
     "=== FIN DONNÉES VÉRIFIÉES ===",
@@ -237,6 +240,7 @@ ${sectionConsignePlan(input)}${sectionChiffresVerifies()}## Output attendu (JSON
 
     let plan: PlanParsed | null = null;
     let dernierPlanTronque = false;
+    let defautsTitres: string[] = [];
     for (let planAttempt = 0; planAttempt < 2 && !plan; planAttempt++) {
       let planResult: Awaited<ReturnType<typeof routerGenerate>>;
       try {
@@ -252,7 +256,7 @@ ${sectionConsignePlan(input)}${sectionChiffresVerifies()}## Output attendu (JSON
             userPrompt:
               planAttempt === 0
                 ? planUserPrompt
-                : `${planUserPrompt}\n\n## Correction\nLe "title" et le "metaTitle" DOIVENT couvrir l'angle "${safeTopic}" (title ≤ 60 caractères ; metaTitle de 40 à 49 caractères, sans « Axion-IA » ; « IA » accepté pour « intelligence artificielle »).`,
+                : `${planUserPrompt}\n\n## Correction\nLe "title" et le "metaTitle" DOIVENT couvrir l'angle "${safeTopic}" (title de 45 à 70 caractères ; metaTitle de 38 à 45 caractères, sans « Axion-IA » ; « IA » accepté pour « intelligence artificielle »).${consigneCorrectionTitres(defautsTitres)}`,
             maxTokens: jetonsDuSecondEssai(
               maxTokensChemin("barometer_insight", 2600, MAX_TOKENS_PLAN_CLAUDE),
               planAttempt > 0 && dernierPlanTronque,
@@ -286,12 +290,11 @@ ${sectionConsignePlan(input)}${sectionChiffresVerifies()}## Output attendu (JSON
       }
       // Gate title/metaTitle keyword (une réparation max — sinon on accepte tel
       // quel, le seoScore pénalisera). Matching robuste IA⇄intelligence artif.
-      const titleLen = (candidate.title ?? "").length;
-      const titleOk =
-        titleLen >= 30 && titleLen <= 64 && keywordPresentInText(topic, candidate.title ?? "");
+      const titleOk = keywordPresentInText(topic, candidate.title ?? "");
       const mt = (candidate.metaTitle ?? "").trim();
       const mtOk = mt.length >= 15 && keywordPresentInText(topic, mt);
-      if ((titleOk && mtOk) || planAttempt === 1) plan = candidate;
+      defautsTitres = decrireDefautsTitres(candidate, { motCle: topic });
+      if ((titleOk && mtOk && defautsTitres.length === 0) || planAttempt === 1) plan = candidate;
     }
     if (!plan) {
       // Chemin Claude : deux plans coupés et payés — un rejeu BullMQ en repayerait deux de plus.
@@ -302,8 +305,6 @@ ${sectionConsignePlan(input)}${sectionChiffresVerifies()}## Output attendu (JSON
       }
       throw new Error("barometer-insight: plan invalide après 2 tentatives");
     }
-    // Consigne ignorée au 2e essai : on borne quand même le méta-titre.
-    if (plan.metaTitle) plan.metaTitle = clampTitle(plan.metaTitle, 49);
     await logStep(
       input.jobId,
       "plan_generated",

@@ -3,6 +3,7 @@
 // rôle sans le droit « facturer » ; cartes et onglets sans doublon ; ligne gelée sans `opacity` ;
 // aucun ton bleu ; date « réalisée le » au jour de Paris.
 
+import { anneeDas2Permise } from "@/features/apporteurs-reseau/annees-das2";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -159,6 +160,10 @@ describe("page des commissions", () => {
   it("rôle super_admin : exports DAS2 et PDF d'autofacture présents", async () => {
     const html = await rendre("super_admin");
     expect(html).toMatch(/href="[^"]*\/commissions\/export\?annee=\d{4}"/);
+    // Jamais un lien vers une année que la route d'export refuse (« Année invalide. »).
+    for (const m of html.matchAll(/export\?annee=(\d{4})/g)) {
+      expect(anneeDas2Permise(Number(m[1]))).toBe(true);
+    }
     expect(html).toMatch(/href="[^"]*\/autofacture\?numero=AXI-APP-1"/);
     expect(html).toContain("Ouvrir le RIB à virer");
     expect(html).toContain("Virement fait");

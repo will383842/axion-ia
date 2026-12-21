@@ -5,11 +5,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const teamFindMany = vi.fn();
 const videoFindMany = vi.fn();
 const authorFindMany = vi.fn();
+const galleryFindMany = vi.fn();
 const indexables = vi.fn();
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     author: { findMany: (a: unknown) => authorFindMany(a) },
+    imageAssetTranslation: { findMany: (a: unknown) => galleryFindMany(a) },
     teamMember: { findMany: (a: unknown) => teamFindMany(a) },
     siteVideo: { findMany: (a: unknown) => videoFindMany(a) },
   },
@@ -22,6 +24,7 @@ vi.mock("@/lib/equipe/hub", () => ({
 import {
   dedoublonnerParChemin,
   enumAuthors,
+  enumGallery,
   enumTeamMembers,
   enumVideos,
 } from "../route-enumerator";
@@ -147,5 +150,37 @@ describe("dedoublonnerParChemin", () => {
       }) as never;
     const r = dedoublonnerParChemin([mk("/a", "s1"), mk("/b", "s2"), mk("/c", "s3")]);
     expect(r).toHaveLength(3);
+  });
+});
+
+describe("enumGallery : photos du fondateur hors Google", () => {
+  const image = (slug: string, tr: string[] = []) => ({
+    slug,
+    filePath: `/image-bank/${slug}/hd.webp`,
+    translations: tr.map((s) => ({ slug: s })),
+  });
+
+  it("énumère la fiche mais PAS /telecharger pour une photo du fondateur", async () => {
+    galleryFindMany.mockResolvedValue([
+      { slug: "williams-jullin-portrait", imageId: "a", image: image("williams-jullin-portrait") },
+      { slug: "atelier-audit", imageId: "b", image: image("atelier-audit") },
+    ]);
+    const chemins = (await enumGallery()).map((r) => r.pathRendered);
+    expect(chemins).toContain("/fr/galerie/williams-jullin-portrait");
+    expect(chemins).not.toContain("/fr/galerie/williams-jullin-portrait/telecharger");
+    expect(chemins).toContain("/fr/galerie/atelier-audit");
+    expect(chemins).toContain("/fr/galerie/atelier-audit/telecharger");
+  });
+
+  it("slug FR neutre mais slug EN préfixé : pas de /telecharger non plus", async () => {
+    galleryFindMany.mockResolvedValue([
+      {
+        slug: "portrait-atelier",
+        imageId: "c",
+        image: image("portrait-atelier", ["williams-jullin-portrait-en"]),
+      },
+    ]);
+    const chemins = (await enumGallery()).map((r) => r.pathRendered);
+    expect(chemins).toEqual(["/fr/galerie/portrait-atelier"]);
   });
 });

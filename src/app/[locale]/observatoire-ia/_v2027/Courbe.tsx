@@ -35,11 +35,16 @@ const dateCourte = (iso: string) =>
 
 export function Courbe({ points }: { points: ReadonlyArray<PointHistorique> }) {
   const L = 640;
-  const H = 260;
+  const H = 320;
   const px = 40;
   const py = 20;
   const x = (i: number) => px + (i * (L - 2 * px)) / Math.max(1, points.length - 1);
   const y = (v: number) => H - py - (Math.min(100, Math.max(0, v)) * (H - 2 * py)) / 100;
+  const milieu = points[Math.floor((points.length - 1) / 2)];
+  const reperes: ReadonlyArray<PointHistorique> =
+    points.length >= 3 && milieu && milieu !== points[0]
+      ? [points[0], milieu, points[points.length - 1]].filter((p): p is PointHistorique => !!p)
+      : [points[0], points[points.length - 1]].filter((p): p is PointHistorique => !!p);
   return (
     <div>
       <svg
@@ -49,25 +54,15 @@ export function Courbe({ points }: { points: ReadonlyArray<PointHistorique> }) {
         aria-label={`Évolution des quatre constats phares sur ${points.length} relevés datés, du ${dateCourte(points[0]?.computedAt ?? "")} au ${dateCourte(points[points.length - 1]?.computedAt ?? "")}`}
       >
         {[0, 50, 100].map((g) => (
-          <g key={g}>
-            <line
-              x1={px}
-              x2={L - px}
-              y1={y(g)}
-              y2={y(g)}
-              stroke="var(--color-sand-deep)"
-              strokeWidth="1"
-            />
-            <text
-              x={px - 8}
-              y={y(g) + 5}
-              textAnchor="end"
-              fontSize="16"
-              fill="var(--color-fg-soft)"
-            >
-              {g}
-            </text>
-          </g>
+          <line
+            key={g}
+            x1={px}
+            x2={L - px}
+            y1={y(g)}
+            y2={y(g)}
+            stroke="var(--color-sand-deep)"
+            strokeWidth="2"
+          />
         ))}
         {SERIES.map((s) => (
           <polyline
@@ -81,7 +76,26 @@ export function Courbe({ points }: { points: ReadonlyArray<PointHistorique> }) {
             points={points.map((p, i) => `${x(i)},${y(p.insights[s.cle] ?? 0)}`).join(" ")}
           />
         ))}
+        {SERIES.map((s) =>
+          points.map((p, i) => (
+            <circle
+              key={`${s.cle}-${p.computedAt}`}
+              cx={x(i)}
+              cy={y(p.insights[s.cle] ?? 0)}
+              r="6"
+              fill="var(--color-paper)"
+              stroke={s.couleur}
+              strokeWidth="3"
+            />
+          )),
+        )}
       </svg>
+      <div className="cx-axe" aria-hidden="true">
+        {reperes.map((p) => (
+          <span key={p.computedAt}>{dateCourte(p.computedAt)}</span>
+        ))}
+      </div>
+      <p className="cx-n">Part des répondants, de 0 à 100 %, à chaque relevé daté.</p>
       <ul className="cx-legende">
         {SERIES.map((s) => (
           <li key={s.cle}>

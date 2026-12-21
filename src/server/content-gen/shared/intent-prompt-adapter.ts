@@ -81,7 +81,7 @@ const COMMERCIAL_INVESTIGATION_ADDENDUM = `
 L'internaute COMPARE des solutions/prestataires avant de choisir. Règles :
 - Exposer les CRITÈRES DE CHOIX objectifs (méthodologie, périmètre, livrables, délais)
 - Tableau comparatif léger (3-5 lignes) si pertinent — facteurs de décision, pas de dénigrement concurrent
-- Preuves : cas concrets, métriques de résultat, méthode Axion-IA
+- Preuves : simulations chiffrées aux hypothèses visibles, sources publiques datées, méthode Axion-IA.com
 - CTA orienté évaluation (« Demander un audit », « Cadrer votre besoin »)
 - AUCUN tarif chiffré dans le corps (0 prix en dur) ; renvoyer vers la page tarifs / un devis via le CTA
 - Lever les objections (risque, réversibilité, montée en compétence interne)`;

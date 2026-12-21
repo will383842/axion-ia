@@ -31,6 +31,7 @@ import type { SeoScoreBreakdown } from "../types";
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
 import { FOUNDER, FOUNDER_PERSON_ID, founderUrl } from "@/lib/brand";
 import { cleanImageTitle } from "../utils/title";
+import { imageEstPhotoFondateurHorsGoogle } from "@/content/galerie/photos-fondateur-hors-google";
 import { imageEstUnLogo, MENTION_LOGO_DROITS_RESERVES } from "@/content/galerie/classement";
 import {
   estPhotoFondateur,
@@ -77,6 +78,8 @@ export type SourceLicence = {
   /** Slug canonique (celui de l'image, pas de sa traduction) : reconnaît une photo du fondateur. */
   slugCanonique?: string | null;
   module?: string | null;
+  /** Fichier de l'image : reconnaît une photo du fondateur cachée de Google. */
+  filePath?: string | null;
 };
 
 function buildCopyrightNotice(image: SourceLicence, date: Date, lang: ImageBankLocale): string {
@@ -109,6 +112,9 @@ export function proprietesLicence(args: {
   // Photo sous « tous droits réservés » (ex. photos du fondateur) : mêmes règles que le logo pour
   // la licence (aucune `license`, aucune `acquireLicensePage`), mais le crédit reste donné.
   const reservee = estSousDroitsReserves(image);
+  // Photo du fondateur cachée de Google : rien qui invite à la réutiliser (ni `license`, ni
+  // `acquireLicensePage`), quelle que soit la licence en base.
+  const horsGoogle = imageEstPhotoFondateurHorsGoogle(image);
   return {
     // Créateur : la Person « Williams Jullin » seulement si l'image porte son
     // portrait ; sinon l'Organization (même @id que le graphe).
@@ -131,12 +137,12 @@ export function proprietesLicence(args: {
     copyrightYear: referenceDate.getFullYear(),
     copyrightNotice: logo
       ? `© ${referenceDate.getFullYear()} ${creditHolder} — ${MENTION_LOGO_DROITS_RESERVES}`
-      : reservee
+      : reservee || horsGoogle
         ? mentionDroitsReserves(creditHolder, referenceDate.getFullYear(), args.locale)
         : buildCopyrightNotice(image, referenceDate, args.locale),
     ...(logo
       ? {}
-      : reservee
+      : reservee || horsGoogle
         ? { creditText: creditHolder }
         : {
             license: image.licenseUrl || DEFAULT_LICENSE_URL,
@@ -197,7 +203,14 @@ export class ImageSeoService {
       inLanguage: LOCALE_BCP47[lang],
       representativeOfPage: true,
       isFamilyFriendly: true,
-      isAccessibleForFree: true,
+      // Photo du fondateur cachée de Google : on n'annonce pas un fichier « gratuit » à réutiliser.
+      ...(imageEstPhotoFondateurHorsGoogle({
+        slug: translation.slug,
+        slugCanonique: image.slug,
+        filePath: image.filePath,
+      })
+        ? {}
+        : { isAccessibleForFree: true }),
       // WCAG 2.2 accessibility metadata (perfection accessibility 2026)
       accessibilityFeature: [...DEFAULT_ACCESSIBILITY_FEATURES],
       accessibilityHazard: DEFAULT_ACCESSIBILITY_HAZARD,

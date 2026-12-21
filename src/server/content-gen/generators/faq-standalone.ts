@@ -6,6 +6,7 @@
  * Sortie DB : bodyHtml pour la page dédiée /faq/[slug] + faq[] pour FAQPage JSON-LD.
  */
 
+import { REGLE_TITRES_PROMPT, decrireDefautsTitres } from "../shared/titre-unique";
 import { taillePourPrompt } from "@/server/content-gen/brand/positionnement";
 import { generate as routerGenerate } from "../providers/provider-router";
 import { maxTokensChemin } from "../providers/blog-claude-budgets";
@@ -44,7 +45,7 @@ const MAX_QUALITY_ITERATIONS = 2;
 const BUDGET_CAP_USD = 0.1;
 
 const SYSTEM_PROMPT = injectBrandVoice(
-  `Tu es Manon, la plume IA d'Axion-IA (assistance IA générative supervisée par l'équipe), partenaire IA de bout en bout des petites et moyennes entreprises françaises.
+  `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte), partenaire IA de bout en bout des petites et moyennes entreprises françaises.
 Produis une page FAQ complète en français optimisée AEO/SEO 2026. Règles absolues :
 - 10 à 15 questions réelles posées par des dirigeants PME sur l'IA en entreprise.
 - Chaque réponse : 3-6 phrases, directes, sans jargon inutile, ancrées sur Axion-IA.
@@ -56,7 +57,7 @@ Produis une page FAQ complète en français optimisée AEO/SEO 2026. Règles abs
 - ${REGLE_CHIFFRES_SOURCES}
 - À la première occurrence d'un terme technique, encadre-le avec <dfn> ou <span class="glossary-term" title="définition courte">terme</span>.
 - Quand c'est pertinent (1 à 2 max), utilise un encadré : <aside class="callout callout-warning"><p class="callout-label">Attention</p><p>…</p></aside>. Variantes de classe : callout-info, callout-note, callout-warning, callout-danger.
-- "metaTitle": "OBLIGATOIREMENT 40 à 49 caractères (compte les espaces), sans « Axion-IA » (la page l'ajoute), keyword principal au tout début. NE JAMAIS sous 40 caractères : si trop court, ajoute une précision utile (bénéfice, secteur). NE PAS dépasser 49."
+${REGLE_TITRES_PROMPT}
 - "metaDescription": "OBLIGATOIREMENT 140 à 160 caractères (compte les espaces), phrase complète avec bénéfice clair + keyword naturel. NE JAMAIS sous 140 caractères : développe jusqu'à la fourchette. NE PAS dépasser 160."
 - "directAnswer": "OBLIGATOIREMENT 40 à 60 mots (ni moins, ni plus), réponse directe autonome citable seule par une IA. NE JAMAIS sous 40 mots."
 - INTERDIT (marketing-hype, doctrine §21 — un seul de ces mots fait REJETER le contenu) : « unique », « meilleur », « la meilleure », « leader », « n°1 », « révolutionnaire », « exceptionnel », « incroyable », « incontournable », « garanti », « sans risque », « instantané ». Reste factuel et sobre.
@@ -229,10 +230,14 @@ ${consigneContenuUtile("questions")}
 
       // Gate metaTitle LENIENT — snippet SERP faible si metaTitle vide ou sans
       // mot-clé. Appliqué uniquement si primaryKeyword est défini.
-      if (input.primaryKeyword) {
+      {
         const mt = (parsed.metaTitle ?? "").trim();
-        if (mt.length < 15 || !mt.toLowerCase().includes(input.primaryKeyword.toLowerCase())) {
-          prevFeedback = `Le metaTitle "${mt || "(vide)"}" doit contenir le mot-clé "${input.primaryKeyword}" (40-49 caractères, sans « Axion-IA », mot-clé au début).`;
+        const mtSansMotCle = input.primaryKeyword
+          ? mt.length < 15 || !mt.toLowerCase().includes(input.primaryKeyword.toLowerCase())
+          : false;
+        const defautsTitres = decrireDefautsTitres(parsed, { motCle: input.primaryKeyword });
+        if (mtSansMotCle || defautsTitres.length > 0) {
+          prevFeedback = `Titres à corriger, sans rien couper (phrases entières) : metaTitle "${mt || "(vide)"}"${input.primaryKeyword ? ` doit contenir le mot-clé "${input.primaryKeyword}"` : ""} ; ${defautsTitres.join(" ; ") || "aucun autre défaut"}.`;
           if (accumulatedCostUsd >= BUDGET_CAP_USD || iteration >= MAX_QUALITY_ITERATIONS) break;
           continue;
         }

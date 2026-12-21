@@ -28,6 +28,7 @@ import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { buildProductMetadata } from "@/lib/seo";
 import { GUIDE_IA_CHEMIN, GUIDE_IA_PAGES } from "@/content/guide-ia";
 import { CADENCE_LETTRE } from "@/content/guide-ia-formulaire";
+import { pageNouvelle } from "@/lib/refonte/choix";
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -37,6 +38,11 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  // Refonte 2027 : version nouvelle seulement si la clé vaut « nouvelle », ou en aperçu admin (déjà noindex).
+  if (await pageNouvelle("confirmation-newsletter", locale)) {
+    const { metaConfirmationNewsletter2027 } = await import("./_v2027/meta-2027");
+    return metaConfirmationNewsletter2027();
+  }
   const meta = await buildProductMetadata({
     locale,
     path: "/confirmation/newsletter",
@@ -77,6 +83,11 @@ export default async function NewsletterConfirmPage({ params, searchParams }: Pr
   const isFr = loc === "fr";
 
   const { token, statut } = await searchParams;
+  // Refonte 2027 : nouveau corps (serveur seulement) si la clé vaut « nouvelle » ou en aperçu admin. L'ancien code suit, inchangé.
+  if (await pageNouvelle("confirmation-newsletter", locale)) {
+    const { CorpsConfirmationNewsletter2027 } = await import("./_v2027/Corps");
+    return <CorpsConfirmationNewsletter2027 token={token} statut={statut} />;
+  }
   const aConfirmer = typeof token === "string" && token.length > 0 && !statut;
   const reussi = statut === "ok" || statut === "deja";
   const erreur: CodeErreur | null =

@@ -37,3 +37,12 @@ export function provisoiresDuDepartement(
     }))
     .sort((a, b) => a.prenom.localeCompare(b.prenom, "fr") || a.slug.localeCompare(b.slug));
 }
+
+/** Vrai si la page provisoire d'un point est encore dans ses 90 jours (même borne stricte que `etatPublic`). */
+export function pointProvisoireEncoreValide(
+  p: { provisoireJusquau?: string | undefined },
+  maintenant: Date = new Date(),
+): boolean {
+  if (!p.provisoireJusquau) return true;
+  return maintenant.getTime() <= new Date(p.provisoireJusquau).getTime();
+}

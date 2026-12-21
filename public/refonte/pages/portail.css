@@ -1,0 +1,27 @@
+/*
+ * Portail v2027 : compléments à `espaces-connectes.css`. Sous `.esp`, aucun hex (jetons de globals.css).
+ * Le bouton de sortie et les formulaires existants (composants réutilisés tels quels) prennent la tenue des maquettes.
+ */
+.esp .quit-w button{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 10px;border:0;border-radius:var(--r-s);background:transparent;color:var(--mocha);font:700 .9375rem var(--font-sans);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.esp .quit-w button:hover{background:var(--sand)}
+.esp .quit-w button:focus-visible{outline:3px solid var(--mocha);outline-offset:2px}
+.esp .pastille{font-weight:800}
+.esp .card .formu{margin-top:14px}
+.esp .card :is(label,legend){color:var(--mocha)}
+.esp .card button[type=submit]{min-height:56px;border-radius:var(--r);background:var(--tc);border:2px solid var(--tc);color:var(--color-paper);font:800 1.0625rem var(--font-sans);padding:0 24px;cursor:pointer}
+.esp .card button[type=submit]:disabled{background:var(--sand-deep);border-color:var(--sand-deep);color:var(--color-border-on-mocha);cursor:not-allowed}
+.esp .card :is(input,select,textarea):not([type=radio],[type=checkbox]){width:100%;min-height:52px;border:2px solid var(--color-chart-6);border-radius:var(--r-s);background:var(--color-paper);color:var(--fg);font:500 1rem var(--font-sans);padding:12px 14px}
+.esp .card :is(input,select,textarea):focus-visible,.esp .card button:focus-visible{outline:3px solid var(--mocha);outline-offset:2px}
+.esp .sh-jeton .mn>.card{margin-top:0}
+.esp .etat .et-a .btn{width:100%;max-width:340px}
+/* Contrôle du portail (2026-12-21) : présentation seulement, sous `.esp` (l'ancienne page n'est pas touchée). */
+/* « Se déconnecter » ne se coupe plus en deux lignes à 390 px ; l'avatar décoratif (aria-hidden) laisse la place. */
+.esp .quit-w button{white-space:nowrap}
+@media (max-width:480px){.esp .hd-user .av{display:none}.esp .quit-w button{padding:0 6px;font-size:.875rem}}
+/* Notes de 1 à 5 (étoiles des deux formulaires de satisfaction) : cibles de 44 px. */
+.esp button[aria-label^="Note "][aria-label$=" sur 5"],.esp [role="group"]>button[aria-label$=" sur 5"]{min-width:44px;min-height:44px}
+/* Page « Mon compte » : boutons-liens et boutons de demande (aménagement, accès et suppression des données) à 44 px. */
+.esp button.underline{min-height:44px;display:inline-flex;align-items:center}
+.esp button.rounded-md.border-gray-300{min-height:44px}
+/* Émargement : « Valider ma signature » / « Signer » à 44 px de haut (CSS seulement, composant de signature intact). */
+.esp .reprise button[type="button"]:not([aria-label]){min-height:44px}

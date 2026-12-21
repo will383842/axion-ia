@@ -90,6 +90,9 @@ export const COPY_APPEL = {
     preview: "Sans suite de votre part, Axion-IA.com s'en occupe ; ce n'est pas une sanction.",
     accepte: (e: string, lieu: string) =>
       `${e}${lieu ? ` (${lieu})` : ""} a accepté d'être rappelée.`,
+    // Sans accord de rappel (case non cochée, ou charge sans le champ) : jamais « a accepté ».
+    sansAccord: (e: string, lieu: string) =>
+      `${e}${lieu ? ` (${lieu})` : ""} n'a pas demandé à être rappelée par téléphone.`,
     jusqua: (l: string) => `Vous pouvez prendre cette demande d'ici ${l}.`,
     reste: (n: number) => `Il vous reste environ ${n} h.`,
     sinon: "Si vous ne la prenez pas, Axion-IA.com s'en occupe ; ce n'est pas une sanction.",
@@ -122,7 +125,7 @@ export const COPY_APPEL = {
     titre: "Axion-IA.com s'occupe de la demande",
     preview: "Ce n'est pas une sanction ; vos autres entreprises ne sont pas touchées.",
     corps: (e: string) =>
-      `Le délai pour ${e} est terminé. Axion-IA.com s'occupe de la demande. Ce n'est pas une sanction, et vos autres entreprises ne sont pas touchées. Vous aviez parlé au client ? Répondez à cet e-mail dans les 7 jours.`,
+      `Le délai pour ${e} est terminé. Axion-IA.com s'occupe de la demande. Ce n'est pas une sanction, et vos autres entreprises ne sont pas touchées. Vous aviez parlé au client à temps ? Répondez à cet e-mail.`,
   },
   reservee: {
     objet: (e: string, d: string) => `${e} vous est réservée jusqu'au ${d}`,
@@ -231,7 +234,9 @@ export function DemandeAppelOffreEmail({ locale, payload }: Props) {
       titre={c.titre}
       bouton={href ? { label: c.bouton, href } : null}
     >
-      <Text style={para}>{c.accepte(e, lieu)}</Text>
+      <Text style={para}>
+        {payload["rappelSouhaite"] === true ? c.accepte(e, lieu) : c.sansAccord(e, lieu)}
+      </Text>
       <Text style={para}>
         {c.jusqua(limite)}
         {reste !== null ? ` ${c.reste(reste)}` : ""}

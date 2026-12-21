@@ -15,6 +15,7 @@ import { ficheSansPrix } from "@/lib/galerie/retirer-prix-affiches";
 import { sansGrenobleHorsSaFiche } from "@/lib/galerie/sans-grenoble";
 import { FOUNDER } from "@/lib/brand";
 import { imageEstUnLogo, MENTION_LOGO_DROITS_RESERVES } from "@/content/galerie/classement";
+import { imageEstPhotoFondateurHorsGoogle } from "@/content/galerie/photos-fondateur-hors-google";
 import { estSousDroitsReserves, mentionDroitsReserves } from "@/server/image-bank/droits-reserves";
 import { buildImageDetailGraph } from "@/server/image-bank/services/image-jsonld-graph.service";
 import { imageBankService } from "@/server/image-bank/services/image-bank.service";
@@ -36,6 +37,7 @@ import { GalleryGrid } from "@/components/galerie/GalleryGrid";
 import { CONTEXTE_MODULE_FR } from "../hub-contenu";
 import type { Module } from "@/server/image-bank/taxonomy";
 import { isEnLocaleDisabled } from "@/lib/i18n/en-to-fr-redirect";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { TRADUCTION_SANS_RETIREES } from "@/lib/galerie/images-retirees";
 
 export const revalidate = 3600;
@@ -108,7 +110,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     );
   }
 
-  return {
+  const meta: Metadata = {
     // G2 (D1) — `<title>` propre : ni doublon, ni suffixe de gabarit. `absolute`
     // évite le `template: "%s · Axion-IA.com"` du layout, qui rallongeait le titre
     // au-delà des ~60 signes utiles.
@@ -178,6 +180,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       "max-snippet": -1,
     },
   };
+  // Refonte 2027 : métadonnées de la fiche inchangées ; clé encore « ancienne » = aperçu admin, noindex.
+  if (await pageNouvelle("galerie-fiche", locale)) return avecApercu("galerie-fiche", meta);
+  return meta;
 }
 
 export default async function ImageDetailPublicPage({ params }: PageProps) {
@@ -196,6 +201,8 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
           include: {
             category: { include: { translations: true } },
             tags: { include: { tag: { include: { translations: true } } } },
+            // Slugs de toutes les langues : la règle « photo du fondateur » les lit tous.
+            translations: { where: { isPublished: true }, select: { slug: true } },
           },
         },
       },
@@ -356,7 +363,15 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
   const copyrightYear = (image.publishedAt ?? image.updatedAt ?? image.createdAt).getFullYear();
   // Logo d'Axion IA : tous droits réservés, ni licence ni crédit à reprendre.
   const logo = imageEstUnLogo({ slug: tr.slug, module: image.module });
-  const reservee = estSousDroitsReserves(image);
+  // Photo du fondateur cachée de Google (règle par préfixe, toutes langues) : ni téléchargement,
+  // ni invitation à la réutiliser ; la fiche se présente comme une image à droits réservés.
+  const horsGoogle = imageEstPhotoFondateurHorsGoogle({
+    slug: tr.slug,
+    slugCanonique: image.slug,
+    filePath: image.filePath,
+    translations: image.translations,
+  });
+  const reservee = estSousDroitsReserves(image) || horsGoogle;
   const attribution = logo
     ? MENTION_LOGO_DROITS_RESERVES
     : reservee
@@ -401,6 +416,100 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
     "focus-visible:ring-primary inline-flex min-h-11 flex-[1_1_12rem] items-center justify-center gap-2 rounded-full border px-5 py-2 text-center text-base font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2";
   const etiquette = "text-fg-soft mb-2 text-base font-semibold tracking-wide uppercase";
   const intituleBloc = "mb-4 font-serif text-2xl font-medium text-balance text-fg sm:text-3xl";
+
+  if (await pageNouvelle("galerie-fiche", locale)) {
+    const { CorpsFicheGalerie2027 } = await import("../_v2027/CorpsFiche");
+    const fondateur = imageShowsFounder({ slug: image.slug, licenseType: image.licenseType });
+    const details = [
+      ...(image.width && image.height
+        ? [{ nom: "Dimensions", valeur: `${image.width} × ${image.height} pixels` }]
+        : []),
+      { nom: "Orientation", valeur: orientation },
+      { nom: "Format", valeur: image.fileFormat?.toUpperCase() ?? "WebP" },
+      { nom: "Ratio", valeur: ratioStr },
+      { nom: "Crédit", valeur: creditHolder },
+      ...(image.photographerName ? [{ nom: "Photographe", valeur: image.photographerName }] : []),
+      ...(image.geoPlacename ? [{ nom: "Lieu", valeur: image.geoPlacename }] : []),
+    ];
+    const liens = [
+      ...(moduleCtx ? [{ href: moduleCtx.href, label: moduleCtx.label }] : []),
+      { href: `/${locale}/journee-ia`, label: "La Journée IA" },
+      { href: `/${locale}/contact`, label: "Nous contacter" },
+      ...liensFiche,
+    ].filter((c, i, tous) => tous.findIndex((d) => d.href === c.href) === i);
+    return (
+      <CorpsFicheGalerie2027
+        titre={pageTitle}
+        slug={tr.slug}
+        alt={tr.alt ?? tr.title ?? ""}
+        bref={tr.aiSummary ?? null}
+        legende={tr.caption ?? null}
+        description={tr.description ?? null}
+        texteImage={tr.embeddedText?.trim() ? tr.embeddedText : null}
+        src={contentUrl}
+        srcSet={heroSrcSet}
+        sizes={heroSrcSizes}
+        avifPath={avifPath}
+        largeur={heroWidth}
+        hauteur={heroHeight}
+        logo={logo}
+        reservee={reservee}
+        credit={
+          logo
+            ? MENTION_LOGO_DROITS_RESERVES
+            : reservee
+              ? mentionDroitsReserves(creditHolder, copyrightYear, "fr")
+              : `© ${copyrightYear} ${creditHolder} · Licence CC BY 4.0`
+        }
+        attribution={attribution}
+        licence={logo || reservee ? "Tous droits réservés" : `${licenseLabel}, avec crédit`}
+        licenceHref={
+          logo || reservee || horsGoogle
+            ? undefined
+            : "https://creativecommons.org/licenses/by/4.0/"
+        }
+        sansTelechargement={horsGoogle}
+        telechargerJpeg={dlJpeg}
+        telechargerWebp={dlWebp}
+        details={details}
+        sujets={secondaryKeywords}
+        etiquettes={image.tags.map(
+          ({ tag }) => tag.translations.find((t) => t.languageCode === locale)?.name ?? tag.slug,
+        )}
+        publieLe={image.publishedAt ?? null}
+        misAJourLe={image.updatedAt ?? null}
+        auteur={
+          fondateur
+            ? { nom: "Williams Jullin", href: `/${FOUNDER.pageLocale}${FOUNDER.pagePath}` }
+            : { nom: "Axion IA SAS", href: null }
+        }
+        rubrique={
+          moduleCtx
+            ? {
+                nom: moduleCtx.label,
+                blurb: moduleCtx.blurb,
+                href: moduleCtx.href,
+                cta: moduleCtx.cta,
+              }
+            : null
+        }
+        filRubrique={
+          moduleCtx
+            ? {
+                nom: moduleCtx.label,
+                href: moduleUrl.slice(siteUrl.length).replace(/^\/fr(?=\/)/, ""),
+              }
+            : null
+        }
+        faq={faqItems.map((f) => ({ q: f.question, r: f.answer }))}
+        liens={liens}
+        voisines={related.slice(0, 8)}
+        graphe={(pageGraph["@graph"] as Record<string, unknown>[]).filter(
+          (n) => n["@type"] !== "BreadcrumbList" && n["@type"] !== "FAQPage",
+        )}
+      />
+    );
+  }
 
   return (
     // GEO-123 (audit GEO/AEO 2026-08-14) — conteneur de mise en page, pas un
@@ -581,24 +690,28 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
               chemin. Les trois sont volontaires : un seul suffirait à un robot
               respectueux, les trois couvrent les autres. */}
           <div className="mt-4 flex flex-wrap gap-3">
-            <a
-              href={dlJpeg}
-              download
-              rel="nofollow"
-              className={`${bouton} bg-mocha text-mocha-fg border-mocha-fg hover:bg-mocha-soft`}
-            >
-              <DownloadIcon className="h-4 w-4" />
-              {isFr ? "Télécharger JPG" : "Download JPG"}
-            </a>
-            <a
-              href={dlWebp}
-              download
-              rel="nofollow"
-              className={`${bouton} bg-paper text-fg border-fg-muted hover:bg-sand`}
-            >
-              <DownloadIcon className="h-4 w-4" />
-              {isFr ? "Télécharger WebP" : "Download WebP"}
-            </a>
+            {!horsGoogle && (
+              <>
+                <a
+                  href={dlJpeg}
+                  download
+                  rel="nofollow"
+                  className={`${bouton} bg-mocha text-mocha-fg border-mocha-fg hover:bg-mocha-soft`}
+                >
+                  <DownloadIcon className="h-4 w-4" />
+                  {isFr ? "Télécharger JPG" : "Download JPG"}
+                </a>
+                <a
+                  href={dlWebp}
+                  download
+                  rel="nofollow"
+                  className={`${bouton} bg-paper text-fg border-fg-muted hover:bg-sand`}
+                >
+                  <DownloadIcon className="h-4 w-4" />
+                  {isFr ? "Télécharger WebP" : "Download WebP"}
+                </a>
+              </>
+            )}
             {!logo && (
               <a
                 href="#licence"
@@ -727,13 +840,17 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
         {/* Licence, détails, sujets, attribution. */}
         <section id="licence" aria-labelledby="lic" className="mx-auto max-w-6xl px-4 py-10">
           <h2 id="lic" className={intituleBloc}>
-            {logo
+            {horsGoogle
               ? isFr
-                ? "Droits et téléchargement"
-                : "Rights and download"
-              : isFr
-                ? "Licence et téléchargement"
-                : "License and download"}
+                ? "Droits"
+                : "Rights"
+              : logo
+                ? isFr
+                  ? "Droits et téléchargement"
+                  : "Rights and download"
+                : isFr
+                  ? "Licence et téléchargement"
+                  : "License and download"}
           </h2>
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-[2fr_1fr] lg:gap-14">
             {/* Attribution CC BY 4.0 — utilité réelle pour la réutilisation. */}

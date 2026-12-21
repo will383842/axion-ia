@@ -84,11 +84,69 @@ describe("route d'aperçu de la refonte", () => {
 });
 
 describe("interrupteur", () => {
-  it("REFONTE : seuls header, footer, accueil, tarifs et journee-ia sont allumés (groupe 1)", () => {
-    const allumes = ["accueil", "tarifs", "journee-ia"];
+  it("REFONTE : header, footer, accueil, tarifs, journee-ia, audit, prix-audit-ia, formations, formation-fiche, coaching, mise en place, sites web, contact et appel sont allumés (allumage page par page)", () => {
+    const allumes = [
+      "accueil",
+      "tarifs",
+      "journee-ia",
+      "audit",
+      "prix-audit-ia",
+      "formations",
+      "formation-fiche",
+      "coaching",
+      "mise-en-place",
+      "mise-en-place-fonction",
+      "sites-web",
+      "sites-web-gabarit",
+      "contact",
+      "appel",
+      "faq",
+      "faq-thematique",
+      "faq-fiche",
+      "ai-act",
+      "secteurs",
+      "secteur",
+      "blog",
+      "blog-article",
+      "glossaire",
+      "glossaire-fiche",
+      "ressources",
+      "galerie",
+      "galerie-fiche",
+      "guides",
+      "guide",
+      "stack-ia",
+      "stack-ia-outil",
+      "cartographie",
+      "pour-tpe",
+      "pour-pme",
+      "pour-eti",
+      "pour-grands-groupes",
+      "pour-associations",
+      "pour-administrations",
+      "pour-federations",
+      "preferences-cookies",
+      "espace-ressources",
+      "verifier-attestation",
+      "questionnaire-client",
+      "desabonnement",
+      "mes-donnees",
+      "vivier-opposition",
+      "appel-annuler",
+      "appel-reporter",
+    ];
     expect(REFONTE.header).toBe("nouvelle");
     expect(REFONTE.footer).toBe("nouvelle");
-    expect(Object.keys(REFONTE.pages)).toHaveLength(58);
+    expect(Object.keys(REFONTE.pages).length).toBeGreaterThanOrEqual(65);
+    // Les clés « ancienne » ne sont pas figées ici : elles se dérivent de pages.ts (toute clé hors liste).
+    const cles = Object.keys(REFONTE.pages);
+    expect(
+      cles.filter(
+        (c) =>
+          !allumes.includes(c) && REFONTE.pages[c as keyof typeof REFONTE.pages] !== "ancienne",
+      ),
+    ).toEqual([]);
+    expect(allumes.filter((c) => !cles.includes(c))).toEqual([]);
     for (const [cle, valeur] of Object.entries(REFONTE.pages))
       expect([cle, valeur]).toEqual([cle, allumes.includes(cle) ? "nouvelle" : "ancienne"]);
   });

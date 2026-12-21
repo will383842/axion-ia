@@ -68,6 +68,7 @@ import {
 } from "@/server/calendly/choix-rendez-vous";
 import { formatsProposes } from "@/server/calendly/types-reservables";
 import { enregistrerArrivee } from "@/server/calendly/arrivee-ecriture";
+import { enregistrerDemande } from "@/server/calendly/demande-ecriture";
 import { enregistrerPageOrigine } from "@/server/calendly/page-origine-ecriture";
 
 /**
@@ -350,6 +351,14 @@ export async function soumettreLaReservation(fd: FormData): Promise<void> {
     await enregistrerArrivee({
       eventUri: r.eventUri,
       arrivee: readArriveeCookie(jar.get(UTM_COOKIE_NAME)?.value),
+    });
+    // Ce que le visiteur a écrit (entreprise, « un mot », porte) : chiffré, jamais bloquant, silencieux
+    // si la table n'est pas encore migrée. Rien n'est écrit quand l'ancien formulaire n'envoie rien.
+    await enregistrerDemande({
+      eventUri: r.eventUri,
+      entreprise: validation.demande.entreprise,
+      unMot: validation.demande.unMot,
+      porte: validation.demande.porte,
     });
     if (!r.numeroTransmis) {
       // 🔴 LE CHAMP OBLIGATOIRE N'A SERVI À RIEN, ET C'EST LE GENRE DE PANNE

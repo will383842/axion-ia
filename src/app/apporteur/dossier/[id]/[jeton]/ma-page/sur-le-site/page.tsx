@@ -5,10 +5,14 @@
 // dossier non signé, mode restreint ou résilié → la page neutre (jamais un 404). Serveur, jamais indexée.
 
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
-import { surLeSiteProposable } from "@/features/apporteurs-reseau/page-provisoire-espace";
+import {
+  slugPageProvisoireEnLigne,
+  surLeSiteProposable,
+} from "@/features/apporteurs-reseau/page-provisoire-espace";
 import { departementsProposes } from "@/features/apporteurs-reseau/page-provisoire-regles";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
@@ -16,6 +20,7 @@ import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupte
 import { Coquille, EcranInvalide } from "../../Coquille";
 import { EspaceCadre } from "../../EspaceCadre";
 import { FormulaireSurLeSite } from "./FormulaireSurLeSite";
+import { MessageApresAccord } from "./MessageApresAccord";
 import { TEXTES_SUR_LE_SITE as T } from "./textes";
 
 export const dynamic = "force-dynamic";
@@ -53,12 +58,7 @@ export default async function SurLeSite({ params, searchParams }: PageProps) {
   const q = (await searchParams) ?? {};
   const dossier =
     id.toLowerCase() === ID_DOSSIER_EXEMPLE ? null : await lireDossierOuAccueil(id, jeton);
-  if (
-    !dossier ||
-    etatDeLaPage(dossier.statut) !== "signe" ||
-    dossier.restreint ||
-    !(await interrupteurEquipeActif(CLES_EQUIPE.accordProvisoireSignature))
-  ) {
+  if (!dossier || etatDeLaPage(dossier.statut) !== "signe" || dossier.restreint) {
     return (
       <Coquille>
         <EcranInvalide />
@@ -66,9 +66,13 @@ export default async function SurLeSite({ params, searchParams }: PageProps) {
     );
   }
   const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
+  // Interrupteur éteint : l'adresse directe ne montre rien, elle renvoie vers l'accueil de l'espace.
+  if (!(await interrupteurEquipeActif(CLES_EQUIPE.accordProvisoireSignature))) redirect(base);
   const ok = premier(q["ok"]);
   const erreur = MESSAGES_ERREUR[premier(q["e"])];
   const proposable = await surLeSiteProposable(dossier.id);
+  // Le lien n'est lu que pour le message de réussite, et seulement si la page est vraiment en ligne.
+  const slug = ok === "1" ? await slugPageProvisoireEnLigne(dossier.id) : null;
   return (
     <EspaceCadre
       actif="mapage"
@@ -79,11 +83,7 @@ export default async function SurLeSite({ params, searchParams }: PageProps) {
       titre={T.titre}
       sousTitre={T.sousTitre}
     >
-      {ok === "1" || ok === "2" ? (
-        <p role="status" className="mt-5 text-[17px] font-bold">
-          {ok === "1" ? T.ok : T.okSansPage}
-        </p>
-      ) : null}
+      <MessageApresAccord ok={ok} slug={slug} />
       {erreur ? (
         <p role="alert" className="text-terracotta-deep mt-5 text-[17px] font-bold">
           {erreur}

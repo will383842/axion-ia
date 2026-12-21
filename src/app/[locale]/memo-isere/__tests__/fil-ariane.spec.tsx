@@ -32,6 +32,12 @@ vi.mock("@/components/nav/Breadcrumbs", () => ({
   ),
 }));
 
+// Refonte 2027 : interrupteur éteint = ancienne page ; `choix.ts` charge l'aperçu admin (next-auth), absent de ce test.
+vi.mock("@/lib/refonte/choix", () => ({
+  pageNouvelle: async () => false,
+  avecApercu: (_id: string, meta: unknown) => meta,
+}));
+
 import Page from "../page";
 
 describe("memo-isere — fil d'Ariane", () => {

@@ -38,28 +38,26 @@ describe("injectExternalLinks — financement de formation", () => {
   });
 });
 
-describe("enforceIntentRequirements — financement de formation", () => {
+describe("enforceIntentRequirements — plus de lien externe inventé (C28)", () => {
+  // C28 a retiré le remplissage par selectExternalLinks : aucune source non lue n'est ajoutée.
+  // `autoriserFinancementFormation` n'a donc plus aucun effet dans ce chemin ; seul
+  // injectExternalLinks (ci-dessus) le transmet encore au sélecteur.
   const body = "<h1>Titre</h1><p>Une formation en passant.</p>";
-  it("article hors formation : option absente", () => {
-    enforceIntentRequirements({
+  const cas: Array<[string, string | undefined]> = [
+    ["article hors formation", "Automatiser ses devis avec l'IA"],
+    ["sans sujet", undefined],
+    ["financer une formation IA avec le CPF", "Financer une formation IA avec le CPF"],
+  ];
+  it.each(cas)("%s : aucun lien ajouté, sélecteur jamais appelé", (_nom, sujet) => {
+    const r = enforceIntentRequirements({
       intent: "informational",
       bodyHtml: body,
       citations: [],
-      sujet: "Automatiser ses devis avec l'IA",
+      ...(sujet !== undefined ? { sujet } : {}),
     });
-    expect(lastOpts()["autoriserFinancementFormation"]).toBeUndefined();
-  });
-  it("sans sujet, le mot formation dans le corps ne suffit pas", () => {
-    enforceIntentRequirements({ intent: "informational", bodyHtml: body, citations: [] });
-    expect(lastOpts()["autoriserFinancementFormation"]).toBeUndefined();
-  });
-  it("« financer une formation IA avec le CPF » : option vraie", () => {
-    enforceIntentRequirements({
-      intent: "informational",
-      bodyHtml: body,
-      citations: [],
-      sujet: "Financer une formation IA avec le CPF",
-    });
-    expect(lastOpts()["autoriserFinancementFormation"]).toBe(true);
+    expect(selectMock).not.toHaveBeenCalled();
+    expect(r.sourcesInjected).toBe(0);
+    expect(r.bodyHtml).toBe(body);
+    expect(r.changed).toBe(false);
   });
 });

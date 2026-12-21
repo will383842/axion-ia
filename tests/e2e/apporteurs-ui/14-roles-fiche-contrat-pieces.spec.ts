@@ -3,7 +3,7 @@
 // Règle 2 (Williams, 04/12/2026) : qualité et secrétariat LISENT le contrat et les pièces, n'écrivent
 // jamais ; `reader` et `editor` ne lisent aucune donnée personnelle.
 //
-// Pour chaque rôle, un compte FICTIF est créé en base locale (mot de passe connu, sans 2FA) et la
+// Pour chaque rôle, un compte FICTIF est créé en base locale (mot de passe connu, 2FA active avec un secret fictif) et la
 // connexion se fait par l'écran. Les refus sont vérifiés par leur EFFET (base et file d'e-mails
 // inchangées), jamais par le seul message. Aucun e-mail réel : les tâches restent dans la file BullMQ
 // du Redis local, sans worker.
@@ -87,16 +87,22 @@ test.describe.serial("@apporteur parcours 14 — rôles devant une fiche", () =>
         if (c.lit) {
           await expect(main).toContainText(ap.email);
           await expect(main).not.toContainText(MASQUE);
-          await expect(liensContrat).toHaveCount(2);
           expect(await liensPieces.count()).toBeGreaterThan(0);
         } else {
           // Ni l'e-mail, ni le téléphone, ni l'adresse postale : le masque à leur place.
           await expect(main).not.toContainText(ap.email);
           expect((await main.innerText()).split(MASQUE).length - 1).toBeGreaterThanOrEqual(3);
-          await expect(liensContrat).toHaveCount(0);
           await expect(liensPieces).toHaveCount(0);
         }
         await capturer(page, `14-${c.role}-lecture`);
+        // Les deux liens du contrat vivent dans l'onglet « Contrat » de la fiche, pas dans l'onglet
+        // ouvert par défaut : on l'ouvre (`?onglet=contrat`), puis on revient à la fiche pour la suite.
+        await page.goto(`${fiche()}?onglet=contrat`, { waitUntil: "domcontentloaded" });
+        await expect(main).toContainText(/Contrat/, { timeout: 120_000 });
+        if (c.lit) await expect(liensContrat).toHaveCount(2);
+        else await expect(liensContrat).toHaveCount(0);
+        await page.goto(fiche(), { waitUntil: "domcontentloaded" });
+        await expect(main).toContainText(/E-mail/, { timeout: 120_000 });
       });
 
       await test.step("routes du contrat et de la pièce", async () => {

@@ -7,9 +7,11 @@
 #
 # Règle : quand une PR devient prête, est ouverte prête, ou reçoit un push en étant prête
 # (chaque push relance la CI lourde), on compte les
-# tâches non terminées des AUTRES runs du dépôt. Au seuil ou au-delà, la PR repart en
+# jobs EN FILE D'ATTENTE (`queued`) des AUTRES runs du dépôt. Au seuil ou au-delà, la PR repart en
 # brouillon, sa CI lourde est annulée et un commentaire explique quoi faire.
-# Seuil : 34 sur 40 places (le garde local dit 36, mais ici on ne voit pas les autres dépôts).
+# 2026-12-20 (CI-LOT1) : on ne compte plus les jobs en cours (`in_progress`) : ils occupent une
+# machine, ils ne font pas la queue. Le goulot est l'attente, donc seuls les jobs `queued` comptent.
+# Seuil : 8 jobs en file d'attente (au lieu de 34 jobs non terminés).
 # Mesure impossible (API en erreur) : on laisse passer, comme le garde local.
 name: Garde de file (PR prête)
 
@@ -39,7 +41,7 @@ jobs:
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          SEUIL: '34'
+          SEUIL: '8'
         run: |
           set -uo pipefail
           taches=0
@@ -52,22 +54,22 @@ jobs:
             fi
             for id in $ids; do
               n=$(gh api "repos/$REPO/actions/runs/$id/jobs?per_page=100" \
-                  -q '[.jobs[] | select(.status != "completed")] | length' 2>/dev/null) || n=1
+                  -q '[.jobs[] | select(.status == "queued")] | length' 2>/dev/null) || n=1
               [[ "$n" =~ ^[0-9]+$ ]] || n=1
               taches=$((taches + n))
             done
           done
-          echo "Tâches non terminées des autres runs : $taches (seuil $SEUIL)."
+          echo "$taches jobs en file d'attente GitHub (seuil $SEUIL)."
           if [ "$taches" -lt "$SEUIL" ]; then
             echo "File libre : la PR reste prête."
             exit 0
           fi
 
-          echo "::warning::File chargée ($taches tâches) : la PR #$PR repart en brouillon."
+          echo "::warning::File chargée ($taches jobs en attente) : la PR #$PR repart en brouillon."
           gh pr ready "$PR" --undo -R "$REPO" || { echo "::error::Retour en brouillon impossible."; exit 1; }
           # Annule la CI lourde déjà lancée pour ce commit (événement pull_request).
           for run in $(gh api "repos/$REPO/actions/runs?head_sha=$HEAD_SHA&event=pull_request&per_page=50" \
                  -q '.workflow_runs[] | select(.status != "completed" and .name != "Garde de file (PR prête)") | .id'); do
             gh run cancel "$run" -R "$REPO" || true
           done
-          gh pr comment "$PR" -R "$REPO" --body "File GitHub chargée : $taches tâches en cours ou en attente (seuil $SEUIL sur 40 places). Cette PR est repassée en brouillon et sa CI lourde est annulée, pour ne pas embouteiller les autres. Repasse-la prête quand la file aura baissé (\`gh run list -s queued\`). Garde : .github/workflows/garde-file-pret.yml" || true
+          gh pr comment "$PR" -R "$REPO" --body "File GitHub chargée : $taches jobs en file d'attente GitHub (seuil $SEUIL). Cette PR est repassée en brouillon et sa CI lourde est annulée, pour ne pas embouteiller les autres. Repasse-la prête quand la file aura baissé (\`gh run list -s queued\`). Garde : .github/workflows/garde-file-pret.yml" || true

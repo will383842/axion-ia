@@ -88,7 +88,7 @@ describe("offre.ts — les faits de la source", () => {
     expect(OFFRE_JOURNEE_IA.garantie.delaiDemandeJours).toBe(30);
     expect(OFFRE_JOURNEE_IA.garantie.delaiReponseJours).toBe(15);
     expect(OFFRE_JOURNEE_IA.garantie.delaiVirementJours).toBe(30);
-    expect(OFFRE_JOURNEE_IA.deroule.rapportJoursOuvres).toBe(10);
+    expect(OFFRE_JOURNEE_IA.deroule).not.toHaveProperty("rapportJoursOuvres");
   });
 });
 

@@ -90,7 +90,7 @@ export const COPY_ISSUE_ECHANGE = {
       preview:
         "Merci pour notre échange : votre dossier à compléter et vos documents à jour, en un clic.",
       merci:
-        "Merci pour notre échange. Nous sommes ravis de vous accueillir dans le réseau d'apporteurs d'affaires indépendants d'Axion-IA.",
+        "Merci pour notre échange. Nous sommes ravis de vous accueillir dans le réseau d'apporteurs d'affaires indépendants d'Axion-IA.com.",
       fonctionnementTitre: "Comment ça marche",
       fonctionnement: [
         "Vous nous mettez en relation avec une entreprise qui a un besoin : formation à l'IA, audit ou intégration.",
@@ -150,7 +150,7 @@ export const COPY_ISSUE_ECHANGE = {
       title: "Merci pour notre échange",
       preview: "Merci pour le temps que vous nous avez accordé.",
       merci:
-        "Merci pour le temps que vous nous avez accordé lors de notre échange, et pour l'intérêt que vous portez à Axion-IA.",
+        "Merci pour le temps que vous nous avez accordé lors de notre échange, et pour l'intérêt que vous portez à Axion-IA.com.",
       decision:
         "Après réflexion, nous ne donnons pas suite pour le moment à votre candidature au réseau d'apporteurs d'affaires.",
       porte:
@@ -234,7 +234,7 @@ export const COPY_ISSUE_ECHANGE = {
       title: "Thank you for our call",
       preview: "Thank you for the time you gave us.",
       merci:
-        "Thank you for the time you gave us during our call, and for your interest in Axion-IA.",
+        "Thank you for the time you gave us during our call, and for your interest in Axion-IA.com.",
       decision:
         "After consideration, we are not taking your application to the business introducer network further for the time being.",
       porte: "If your situation changes, feel free to come back to us: our door remains open.",

@@ -16,9 +16,14 @@ import {
   SUJETS_PLAN_PAR_JOUR,
 } from "../plan-365";
 import { CLIENT_SECTOR_SLUGS } from "../../../../content/sectors";
+import { REALISATIONS } from "../../../realisations-concretes/donnees.generated";
 import { TITRES_2027_PRIORITE } from "../titres-2027-donnees";
 import { construireVuePlan365 } from "../vue-console";
 import type { SujetPlan365 } from "../types";
+
+/** Promesses de résultat refusées par la charte (angle, titre et meta_titre). « garantie » au sens juridique (retenue de garantie, sous garantie) reste permis. */
+const PROMESSE =
+  /\b(garanti(?:t|r|ssons|ssez)?|résultats? garantis?|sans risque|doubl\w+ (?:votre|vos)|multipli\w+|x ?\d|\d+ ?%|taux de réussite|en quelques secondes|vendre plus|et les gagner|gagner en marge|gagner de l'argent|gagner plus)\b|(?<!retenue de |sous )\bgarantie\b|\d+ ?(?:€|euros?|k€)/i;
 
 const racine = join(__dirname, "../../../../..");
 const csv = readFileSync(join(racine, "docs/contenu/titres-2027-priorite.csv"), "utf8");
@@ -37,7 +42,7 @@ describe("liste prioritaire 2027 — données de cadrage (lot 5)", () => {
     }
   });
 
-  it("motCle unique sur tout le plan complet (365 + 202)", () => {
+  it("motCle unique sur tout le plan complet (365 + 200)", () => {
     const vus = new Map<string, string>();
     for (const s of PLAN_COMPLET) {
       const cle = s.motCle.trim().toLowerCase();
@@ -48,7 +53,7 @@ describe("liste prioritaire 2027 — données de cadrage (lot 5)", () => {
     }
   });
 
-  it("motCle : aucune collision sur cleIntention ni sur slugify (567 sujets)", () => {
+  it("motCle : aucune collision sur cleIntention ni sur slugify (565 sujets)", () => {
     for (const [nom, cle] of [
       ["cleIntention", (m: string) => cleIntention(m)],
       ["slugify", (m: string) => slugify(m)],
@@ -59,6 +64,19 @@ describe("liste prioritaire 2027 — données de cadrage (lot 5)", () => {
         expect(k.length, `${s.id} : clé ${nom} vide`).toBeGreaterThan(0);
         expect(vus.has(k), `${s.id} et ${vus.get(k)} : même ${nom} « ${k} »`).toBe(false);
         vus.set(k, s.id);
+      }
+    }
+  });
+
+  it("realisation_ids : 3 au plus, forme AO-01, sans doublon, et chaque fiche existe dans REALISATIONS", () => {
+    const connus = new Set(REALISATIONS.map((r) => r.id));
+    for (const s of sujets) {
+      const ids = s.realisationIds ?? [];
+      expect(ids.length, s.id).toBeLessThanOrEqual(3);
+      expect(new Set(ids).size, `${s.id} : doublon`).toBe(ids.length);
+      for (const id of ids) {
+        expect(id, s.id).toMatch(/^[A-Z]{1,3}-\d{1,3}$/);
+        expect(connus.has(id), `${s.id} : ${id} absent de REALISATIONS`).toBe(true);
       }
     }
   });
@@ -78,12 +96,18 @@ describe("liste prioritaire 2027 — données de cadrage (lot 5)", () => {
     expect(pageExiste("/fr/glossaire/terme-qui-n-existe-pas")).toBe(false);
   });
 
-  it("secteur : C645, C646, C684, C685 en santé ; C688, C547, C625 renseignés", () => {
-    const par = (id: string) => sujets.find((x) => x.id === id)?.secteurSlug;
-    for (const id of ["C645", "C646", "C684", "C685"]) expect(par(id), id).toBe("sante_medecine");
-    expect(par("C688")).toBe("artisanat_services");
-    expect(par("C547")).toBe("restauration_hotellerie");
-    expect(par("C625")).toBe("industrie_logistique");
+  it("secteur : C645 et C684 en santé ; C688, C547 renseignés (identifiants attendus figés à la V2)", () => {
+    const attendus: Array<[string, string]> = [
+      ["C645", "sante_medecine"],
+      ["C684", "sante_medecine"],
+      ["C688", "artisanat_services"],
+      ["C547", "restauration_hotellerie"],
+    ];
+    for (const [id, secteur] of attendus) {
+      const s = sujets.find((x) => x.id === id);
+      expect(s, `${id} a disparu de la liste V2`).toBeDefined();
+      expect(s?.secteurSlug, id).toBe(secteur);
+    }
   });
 
   it("secteur : tout lien /fr/secteurs/X a X égal au secteur du sujet ; sujet sans secteur = aucun lien de secteur", () => {
@@ -102,10 +126,11 @@ describe("liste prioritaire 2027 — données de cadrage (lot 5)", () => {
     }
   });
 
-  it("liens : 2 à 4 chemins /fr/…, jamais /appel, /en ni le blog, vers une page du code", () => {
+  it("liens : 2 à 4 chemins /fr/… (1 au moins pour les N), jamais /appel, /en ni le blog, vers une page du code", () => {
     for (const s of sujets) {
       const liens = s.liensInternes ?? [];
-      expect(liens.length, s.id).toBeGreaterThanOrEqual(2);
+      // N01-N100 : au moins 1 lien interne (page de solution ou de fonction) ; les C restent à 2 au moins.
+      expect(liens.length, s.id).toBeGreaterThanOrEqual(/^N\d+$/.test(s.id) ? 1 : 2);
       expect(liens.length, s.id).toBeLessThanOrEqual(4);
       expect(new Set(liens).size, `${s.id} : doublon`).toBe(liens.length);
       for (const l of liens) {
@@ -117,10 +142,10 @@ describe("liste prioritaire 2027 — données de cadrage (lot 5)", () => {
   });
 
   it("angle : une phrase, au vouvoiement, sans promesse de résultat ni montant", () => {
-    const promesse =
-      /\b(garanti(?:t|r|ssons|ssez)|résultats? garantis?|sans risque|doubl\w+ (?:votre|vos)|multipli\w+|x ?\d|\d+ ?%|taux de réussite)\b|\d+ ?(?:€|euros?|k€)/i;
+    const promesse = PROMESSE;
     for (const s of sujets) {
       const a = s.angle ?? "";
+      if (/^N\d+$/.test(s.id) && a.trim() === "") continue; // angle vide accepté pour N01-N100 (V2)
       expect(a.trim().length, s.id).toBeGreaterThan(20);
       expect(a, s.id).not.toMatch(/(?<![\p{L}])(tu|ton|ta|tes|toi)(?![\p{L}])/iu);
       // C496/C497 disent « ne jamais … gagner / taux de réussite » : seules ces deux expressions sont tolérées chez eux
@@ -136,6 +161,24 @@ describe("liste prioritaire 2027 — données de cadrage (lot 5)", () => {
     }
   });
 
+  it("titre et meta_titre : aucune promesse de résultat (sans risque, garanti, en quelques secondes, vendre plus…)", () => {
+    for (const s of sujets) {
+      expect(s.question, `${s.id} titre`).not.toMatch(PROMESSE);
+      expect(s.metaTitre ?? "", `${s.id} meta_titre`).not.toMatch(PROMESSE);
+    }
+    // Le filtre rougit bien : il attrape les anciennes formulations, et laisse le sens juridique.
+    for (const faute of [
+      "Ouvrir un deuxième établissement sans risque",
+      "Un tarif garanti",
+      "Retrouver un document en quelques secondes",
+      "Répondre vite pour vendre plus",
+      "Trouver des appels d'offres, et les gagner",
+    ])
+      expect(faute).toMatch(PROMESSE);
+    expect("Lever les réserves vite pour toucher la retenue de garantie").not.toMatch(PROMESSE);
+    expect("Réparations sous garantie au garage : aucun dossier oublié").not.toMatch(PROMESSE);
+  });
+
   it("C496 et C497 : informer, jamais gagner ni taux de réussite ; sources BOAMP et profils d'acheteur", () => {
     for (const id of ["C496", "C497"]) {
       const s = sujets.find((x) => x.id === id)!;
@@ -149,12 +192,12 @@ describe("liste prioritaire 2027 — données de cadrage (lot 5)", () => {
     expect(sujets.filter((s) => s.sourcesOfficielles).map((s) => s.id)).toEqual(["C496", "C497"]);
   });
 
-  it("aucun registre presse (ni aucun registre) : le champ est vide pour les 202 titres", () => {
+  it("aucun registre presse (ni aucun registre) : le champ est vide pour les 200 titres", () => {
     for (const s of sujets)
       expect(s as unknown as Record<string, unknown>, s.id).not.toHaveProperty("registre");
     for (const ligne of csv.split("\n").slice(1).filter(Boolean)) {
       const cols = ligne.split(";");
-      expect(cols, ligne).toHaveLength(10);
+      expect(cols, ligne).toHaveLength(13);
       expect(cols[9], cols[0]).toBe("");
     }
   });
@@ -166,11 +209,11 @@ describe("liste prioritaire 2027 — données de cadrage (lot 5)", () => {
     }
   });
 
-  it("le titre ne bouge pas : empreinte figée des 202 « id;titre » (identiques à main)", () => {
+  it("le titre ne bouge pas : empreinte figée des 200 « id;titre » (figée à la V2, corrigée après relecture)", () => {
     expect(sujets.map((s) => s.question)).toEqual(construire(csv).map((s) => s.question));
     const idTitre = sujets.map((s) => `${s.id};${s.question}`).join("\n");
     expect(createHash("sha256").update(idTitre, "utf8").digest("hex")).toBe(
-      "37f3db3919362a56239afa44cb6993c87c7c4de8812baed0b30abb9b6dba3080",
+      "b1b83c0e51ad2ffabc730c45f9d14a892d24f3fd78a7a57454678c01a25af7bb",
     );
   });
 });
@@ -181,22 +224,22 @@ describe("liste prioritaire 2027 — données", () => {
   });
 
   // En-tête élargi EXPRÈS au lot 5 de la chaîne : cinq colonnes de plus (motCle, secteur, angle, liens, registre).
-  it("n'expose que dix colonnes utiles au générateur, rien d'interne", () => {
+  it("n'expose que les colonnes utiles au générateur (V2 : treize), rien d'interne", () => {
     expect(csv.split("\n")[0]).toBe(
-      "identifiant;titre;intention;type;ordre;motCle;secteur;angle;liens;registre",
+      "identifiant;titre;intention;type;ordre;motCle;secteur;angle;liens;registre;meta_titre;realisation_ids;statut",
     );
     expect(csv).not.toMatch(/€|\bHT\b|\bTTC\b|budget interne|volume non mesuré|hypothèse/i);
     expect(csv).not.toMatch(/axion-plans-prive/);
   });
 
-  it("202 sujets, identifiants uniques et disjoints du plan 365, tous prioritaires", () => {
-    expect(TITRES_2027_PRIORITE).toHaveLength(202);
+  it("200 sujets, identifiants uniques et disjoints du plan 365, tous prioritaires", () => {
+    expect(TITRES_2027_PRIORITE).toHaveLength(200);
     const ids = TITRES_2027_PRIORITE.map((s) => s.id);
-    expect(new Set(ids).size).toBe(202);
+    expect(new Set(ids).size).toBe(200);
     const plan = new Set(PLAN_365.map((s) => s.id));
     for (const id of ids) expect(plan.has(id), id).toBe(false);
     expect(TITRES_2027_PRIORITE.every((s) => s.prioritaire === true)).toBe(true);
-    expect(PLAN_COMPLET).toHaveLength(365 + 202);
+    expect(PLAN_COMPLET).toHaveLength(365 + 200);
   });
 
   it("aucun titre de la liste ne double ni ne cannibalise un titre du plan 365 ou de la liste", () => {

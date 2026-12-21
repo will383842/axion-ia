@@ -182,6 +182,11 @@ export interface GeneratorOutput {
    * publication automatique. Absent = aucune coupure.
    */
   readonly sortieTronquee?: boolean;
+  /**
+   * Actualité générée sans lien de la page source (`rssItemLink` absent) : aucune source réelle à
+   * citer. Le worker de publication la compte « 0 source » pour la porte de complétude.
+   */
+  readonly sourceActualiteAbsente?: boolean;
   /** F135 — Textes d'avant une demande de modifications, le plus récent en premier. */
   readonly versionsPrecedentes?: ReadonlyArray<VersionPrecedente>;
   /** F135 — URL retirées à la demande d'un relecteur : jamais réinjectées ensuite. */

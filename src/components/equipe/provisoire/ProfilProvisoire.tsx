@@ -10,6 +10,7 @@ import { AvatarInitiales } from "@/components/equipe/AvatarInitiales";
 import { Container } from "@/components/layout/Container";
 import { Link } from "@/i18n/navigation";
 import { Cta } from "@/components/marketing/Cta";
+import { BlocAxionProvisoire } from "./BlocAxionProvisoire";
 import type { GabaritProvisoire } from "@/features/apporteurs-reseau/page-provisoire-regles";
 
 export function ProfilProvisoire({
@@ -17,20 +18,23 @@ export function ProfilProvisoire({
   prenom,
   initiales,
   gabarit,
+  contactPage = true,
 }: {
   slug: string;
   prenom: string;
   initiales: string;
   gabarit: GabaritProvisoire;
+  /** `equipe.contact_page` : éteinte, la sous-page répond 404, donc aucun bouton. */
+  contactPage?: boolean;
 }) {
   return (
     <Container className="max-w-2xl py-10 sm:py-14">
-      <div className="flex items-center gap-5">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
         <span className="bg-paper block h-24 w-24 shrink-0 overflow-hidden rounded-t-[999px] rounded-b-2xl">
           <AvatarInitiales initiales={initiales} nom={prenom} categorie="apporteur" decoratif />
         </span>
         <h1
-          className="text-fg text-3xl leading-tight font-medium tracking-tight sm:text-4xl"
+          className="text-fg max-w-full min-w-0 text-3xl leading-tight font-medium tracking-tight [overflow-wrap:anywhere] sm:text-4xl"
           style={{ fontFamily: "var(--font-serif)" }}
         >
           {gabarit.h1}
@@ -52,11 +56,14 @@ export function ProfilProvisoire({
           </li>
         ))}
       </ul>
-      <p className="mt-10">
-        <Cta href={`/equipe/${slug}/contact`} size="lg">
-          Écrire à {prenom}
-        </Cta>
-      </p>
+      <BlocAxionProvisoire />
+      {contactPage ? (
+        <p className="mt-10">
+          <Cta href={`/equipe/${slug}/contact`} size="lg" variant="terracotta">
+            Écrire à {prenom}
+          </Cta>
+        </p>
+      ) : null}
     </Container>
   );
 }
