@@ -82,6 +82,14 @@ describe("normaliserMetaTitreActualite", () => {
 });
 
 describe("retirerResidusMarkdownCorps", () => {
+  it("un ** à cheval sur deux blocs n'est pas converti (jamais de HTML mal imbriqué)", () => {
+    expect(retirerResidusMarkdownCorps("<p>**début</p><p>fin**</p>")).toBe(
+      "<p>**début</p><p>fin**</p>",
+    );
+    expect(retirerResidusMarkdownCorps("<p>__début</p><p>fin__</p>")).toBe(
+      "<p>__début</p><p>fin__</p>",
+    );
+  });
   it("gras Markdown → <strong>, hors code", () => {
     expect(retirerResidusMarkdownCorps("<p>**x** et __y__</p>")).toBe(
       "<p><strong>x</strong> et <strong>y</strong></p>",

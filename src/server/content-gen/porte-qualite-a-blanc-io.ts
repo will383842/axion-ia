@@ -21,6 +21,9 @@ export type IssuePorteABlanc =
   | { readonly retenue: false }
   | { readonly retenue: true; readonly ids: ReadonlyArray<string>; readonly message: string };
 
+const MESSAGE_INEXPLOITABLE =
+  "Retenue par la porte qualité : sortie du générateur inexploitable (aucun corps lisible), aucune publication possible. Rien n'est approuvé.";
+
 const OUVERT: IssuePorteABlanc = { retenue: false };
 
 /** Porte à blanc pour une fiche : lit le job, n'écrit RIEN. */
@@ -59,7 +62,7 @@ export async function porteABlancPourFiche(reviewId: string): Promise<IssuePorte
       typeof job.inputPayload === "object" && job.inputPayload !== null
         ? (job.inputPayload as Record<string, unknown>)
         : null;
-    const { echecs } = evaluerTexteABlanc({
+    const { echecs, inexploitable } = evaluerTexteABlanc({
       contentType: job.contentType,
       sortie: sortie as Record<string, unknown>,
       entreeJob,
@@ -68,6 +71,9 @@ export async function porteABlancPourFiche(reviewId: string): Promise<IssuePorte
       maintenant: new Date(),
       env: process.env,
     });
+    if (inexploitable) {
+      return { retenue: true, ids: ["SORTIE_INEXPLOITABLE"], message: MESSAGE_INEXPLOITABLE };
+    }
     if (echecs.length === 0) return OUVERT;
     return {
       retenue: true,

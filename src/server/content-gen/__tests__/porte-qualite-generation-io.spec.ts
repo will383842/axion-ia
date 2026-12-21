@@ -34,8 +34,12 @@ describe("codePorteControleGeneration", () => {
 });
 
 describe("purgerMessagePorteObsolete", () => {
+  it("drapeau éteint : aucune écriture", async () => {
+    await purgerMessagePorteObsolete("job-1", {});
+    expect(updateMany).not.toHaveBeenCalled();
+  });
   it("ne remet à null que les messages porte_ de CE job", async () => {
-    await purgerMessagePorteObsolete("job-1");
+    await purgerMessagePorteObsolete("job-1", { CONTENT_PORTE_QUALITE: "true" });
     expect(updateMany).toHaveBeenCalledWith({
       where: { id: "job-1", errorMessage: { startsWith: "porte_" } },
       data: { errorMessage: null },
@@ -43,6 +47,8 @@ describe("purgerMessagePorteObsolete", () => {
   });
   it("jamais bloquant", async () => {
     updateMany.mockRejectedValue(new Error("base"));
-    await expect(purgerMessagePorteObsolete("job-1")).resolves.toBeUndefined();
+    await expect(
+      purgerMessagePorteObsolete("job-1", { CONTENT_PORTE_QUALITE: "true" }),
+    ).resolves.toBeUndefined();
   });
 });

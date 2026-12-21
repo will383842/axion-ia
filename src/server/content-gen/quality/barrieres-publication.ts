@@ -109,7 +109,8 @@ export interface EntreeBarrieres {
   /** Articles déjà publiés (slug → texte), tel que chargé par `loadPlagiarismCorpus`. */
   readonly corpus: ReadonlyMap<string, string>;
   /** Le job est ancré sur une ville (cas local), ce qui abaisse le seuil soft-404. */
-  readonly ancreVille: boolean; /** Porte qualité allumée (`CONTENT_PORTE_QUALITE === "true"`) et ses réglages. Absent = pas de contrôle. */
+  readonly ancreVille: boolean;
+  /** Porte qualité allumée (`CONTENT_PORTE_QUALITE === "true"`) et ses réglages. Absent = pas de contrôle. */
   readonly porte?: {
     readonly reglages: ReglagesPorte;
     readonly entreeJob: Record<string, unknown> | null;

@@ -80,6 +80,14 @@ describe("porteABlancPourFiche", () => {
     expect(intentionAny).not.toHaveBeenCalled();
   });
 
+  it("sortie inexploitable (aucun corps lisible) : retenue, comme le worker, sans écriture", async () => {
+    reviewFindUnique.mockResolvedValue(fiche({ title: "x" }));
+    const r = await porteABlancPourFiche("rev-1");
+    expect(r).toMatchObject({ retenue: true, ids: ["SORTIE_INEXPLOITABLE"] });
+    if (r.retenue) expect(r.message).toContain("inexploitable");
+    expect(verdictCreate).not.toHaveBeenCalled();
+  });
+
   it("réglages illisibles : retenue REGLAGES", async () => {
     configLue.mockResolvedValue({ h2Min: "pas un nombre" });
     const r = await porteABlancPourFiche("rev-1");

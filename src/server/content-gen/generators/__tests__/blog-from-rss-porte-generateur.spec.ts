@@ -2,7 +2,7 @@
  * blog_from_rss : la sortie passe la porte qualité À LA SOURCE (metaTitle, Markdown, réponse sous le H1,
  * apports). Le modèle est simulé ; tout le reste du générateur tourne pour de bon.
  */
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { routerGenerate } = vi.hoisted(() => ({ routerGenerate: vi.fn() }));
 
@@ -71,7 +71,27 @@ const base = {
 
 beforeEach(() => {
   delete process.env["CONTENT_GEN_BLOG_CLAUDE"];
+  process.env.CONTENT_PORTE_QUALITE = "true";
   routerGenerate.mockReset();
+});
+afterEach(() => {
+  delete process.env.CONTENT_PORTE_QUALITE;
+});
+
+describe("blog_from_rss : drapeau éteint = générateur d'avant", () => {
+  it("aucune consigne ajoutée, aucune retouche, pas de passe de plus faute d'apports", async () => {
+    delete process.env.CONTENT_PORTE_QUALITE;
+    const metaTitle = "**IA générative : ce que change la nouvelle règle européenne**";
+    routerGenerate.mockResolvedValue(
+      reponseModele({ metaTitle, bodyHtml: corps(`<p>${mots(30)}</p>`, "") }),
+    );
+    const sortie = await blogFromRssGenerator.generate(input);
+    expect(routerGenerate).toHaveBeenCalledTimes(1);
+    const req = routerGenerate.mock.calls[0]![0] as { userPrompt: string };
+    expect(req.userPrompt).not.toContain("## Apports originaux");
+    expect(req.userPrompt).not.toContain("Aucun Markdown");
+    expect(sortie.metaTitle).toBe(metaTitle);
+  });
 });
 
 describe("blog_from_rss : sortie conforme à la porte à la source", () => {

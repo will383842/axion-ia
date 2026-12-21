@@ -1548,6 +1548,9 @@ export async function promoteToTier1(id: string): Promise<ResultatAction> {
     if (sousSeuil) return { ok: false, message: sousSeuil };
     const enReecriture = await refusReecriture(id);
     if (enReecriture) return { ok: false, message: enReecriture };
+    // Le worker de publication rejoue la porte : une promotion qu'il retiendrait est refusée ici.
+    const porte = await porteABlancPourFiche(id);
+    if (porte.retenue) return { ok: false, message: porte.message };
     const seuilBoucle = await lireSeuilBoucle();
     const reviewedAt = new Date();
     // Fiche ET job dans UNE transaction : pas de fiche « promue » au job resté en relecture.

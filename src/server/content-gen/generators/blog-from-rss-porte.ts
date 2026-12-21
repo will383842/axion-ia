@@ -11,6 +11,13 @@ import { compterMots, nettoyer, texteDe, titres } from "../porte-qualite/html";
 import { detecterApports } from "../porte-qualite/preparer-sortie";
 import { REGLAGES_PAR_DEFAUT } from "../porte-qualite/reglages";
 
+/** Drapeau de la porte qualité : éteint, le générateur d'actualités reste ce qu'il était. */
+export function porteQualiteActive(
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): boolean {
+  return env.CONTENT_PORTE_QUALITE === "true";
+}
+
 const MARQUE_FINALE = /\s*[|–—-]\s*Axion[\s-]?IA(?:\.com)?\s*$/i;
 
 /** Retire le Markdown d'un titre ; espaces normalisés ; marque finale retirée. */
@@ -103,8 +110,8 @@ function nettoyerMorceau(morceau: string): string {
     return `\u0001${balises.length - 1}\u0002`;
   });
   const traite = abrite
-    .replace(/\*\*([^*\s][^*]*)\*\*/g, "<strong>$1</strong>")
-    .replace(/__([^_\s][^_]*)__/g, "<strong>$1</strong>")
+    .replace(/\*\*([^*\s\u0001][^*\u0001]*)\*\*/g, "<strong>$1</strong>")
+    .replace(/__([^_\s\u0001][^_\u0001]*)__/g, "<strong>$1</strong>")
     .replace(/(\u0001\d+\u0002)(\s*)#{1,6}[ \t]+(?=\S)/g, (m, b: string, esp: string) =>
       /^<(?:p|li|blockquote|td|th|div)\b/i.test(balises[Number(b.slice(1, -1))] ?? "")
         ? b + esp

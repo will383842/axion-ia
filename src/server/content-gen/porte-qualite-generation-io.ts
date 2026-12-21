@@ -19,7 +19,12 @@ export function codePorteControleGeneration(
 }
 
 /** Efface un `errorMessage` `porte_*` devenu faux. Fail-soft : ne lève jamais. */
-export async function purgerMessagePorteObsolete(jobId: string): Promise<void> {
+export async function purgerMessagePorteObsolete(
+  jobId: string,
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): Promise<void> {
+  // Drapeau éteint : aucune écriture de plus par génération.
+  if (env.CONTENT_PORTE_QUALITE !== "true") return;
   try {
     await prisma.contentGenJob.updateMany({
       where: { id: jobId, errorMessage: { startsWith: "porte_" } },

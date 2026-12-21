@@ -63,6 +63,7 @@ import {
   approveReviewMalgreReserves,
   approveReviewMalgreScore,
   bulkApproveReviews,
+  promoteToTier1,
 } from "../review";
 
 const RETENUE = {
@@ -138,6 +139,16 @@ describe("approveReviewMalgreReserves / approveReviewMalgreScore : porte à blan
   it("malgré le score : refus, aucune écriture", async () => {
     porteABlanc.mockResolvedValue(RETENUE);
     const r = await approveReviewMalgreScore("rev-1", MOTIF, true);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.message).toContain("Retenue par la porte qualité");
+    aucuneEcriture();
+  });
+});
+
+describe("promoteToTier1 : porte à blanc", () => {
+  it("porte retenue : refus lisible, aucune écriture, aucune publication enfilée", async () => {
+    porteABlanc.mockResolvedValue(RETENUE);
+    const r = await promoteToTier1("rev-1");
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.message).toContain("Retenue par la porte qualité");
     aucuneEcriture();

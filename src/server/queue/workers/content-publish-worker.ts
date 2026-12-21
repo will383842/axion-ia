@@ -2335,17 +2335,17 @@ async function retenirJobSiInchange(
   return false;
 }
 
+/** Une fiche repasse « à relire » : les pastilles de la console se recalculent (jamais bloquant). */
+function rafraichirPastillesConsole(): void {
+  void revalidateContent({ tags: [ETIQUETTE_COMPTEURS], purgeEdge: false }).catch(() => undefined);
+}
+
 /**
  * Constat 8 (audit CG 2026-12-16) — une sortie de publication qui ne publie pas
  * laissait la fiche « approved » : le rattrapage la ré-enfilait en boucle. On la
  * remet « pending » (ou « rejected » pour un doublon) avec la cause en note.
  * Garde `status: "approved"` : on n'écrase jamais une décision humaine plus récente.
  */
-/** Une fiche repasse « à relire » : les pastilles de la console se recalculent (jamais bloquant). */
-function rafraichirPastillesConsole(): void {
-  void revalidateContent({ tags: [ETIQUETTE_COMPTEURS], purgeEdge: false }).catch(() => undefined);
-}
-
 async function retirerFicheApprouvee(
   reviewQueueId: string,
   statut: "pending" | "rejected",
