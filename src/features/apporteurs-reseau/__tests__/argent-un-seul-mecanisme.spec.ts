@@ -155,6 +155,7 @@ vi.mock("@/lib/prisma", () => {
       update: vi.fn(async () => ({})),
       findMany: vi.fn(async () => []),
     },
+    apporteurControleRegistre: { findUnique: vi.fn(async () => null) },
     pieceApporteur: { findMany: vi.fn(async () => []) },
     devis: { findMany: vi.fn(async () => []) },
     $executeRaw: vi.fn(async () => 1),

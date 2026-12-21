@@ -201,11 +201,12 @@ describe("article test : clé distincte, hors voie API (constat 10)", () => {
     expect(cle.startsWith(PREFIXE_CLE_PLAN_365)).toBe(false);
     expect(PREFIXE_CLE_ESSAI_PLAN_2027.startsWith(PREFIXE_CLE_PLAN_365)).toBe(false);
   });
-  it("un sujet du plan prend la chaîne ; le même avec la marque d'essai ne la prend pas", () => {
+  it("C24 : un sujet du plan prend la chaîne ; le même avec la marque d'essai la prend aussi (allumée), et pas éteinte", () => {
+    const essai = { ...payloadPlan, [MARQUEUR_ESSAI_PLAN_2027]: true };
     expect(chaineDoitTraiter(payloadPlan, TOUT)).toBe(true);
-    expect(chaineDoitTraiter({ ...payloadPlan, [MARQUEUR_ESSAI_PLAN_2027]: true }, TOUT)).toBe(
-      false,
-    );
+    expect(chaineDoitTraiter(essai, TOUT)).toBe(true);
+    expect(chaineDoitTraiter(essai, {})).toBe(false);
+    expect(chaineDoitTraiter(essai, { ...TOUT, CONTENT_CHAINE_EDITORIALE: "false" })).toBe(false);
   });
 });
 

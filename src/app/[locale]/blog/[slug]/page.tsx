@@ -636,6 +636,7 @@ export default async function BlogArticle({ params }: Props) {
   // Les articles de fichier gardent l'ancien rendu. Mêmes données, mêmes JSON-LD que le rendu d'avant.
   if (dbBodyHtml !== null && (await pageNouvelle("blog-article", locale))) {
     const { CorpsArticle2027 } = await import("../_v2027/CorpsArticle");
+    const { hrefVilleComplement } = await import("../_v2027/href-ville");
     const byline = bylineAuteurArticle(loc);
     return (
       <CorpsArticle2027
@@ -702,28 +703,26 @@ export default async function BlogArticle({ params }: Props) {
             ? { href: `/api/markdown/blog/${slug}`, title: `${view.title} (markdown)` }
             : null
         }
-        complements={
-          <>
-            <ArticleKeyTakeaway text={view.keyTakeaway} locale={loc} />
-            <ArticleExpertQuote quote={view.expertQuote} locale={loc} />
-            {anchorVilleHref ? (
-              <p className="p27-in">
-                Cet article concerne{" "}
-                <Link href={anchorVilleHref as never}>l’IA à {anchorVille?.nameFr}</Link> : voir la
-                page locale.
-              </p>
-            ) : null}
-            <InfographiesDeLaPage chemin={`/fr/blog/${slug}`} locale={loc} />
-            <ArticlePeopleAlsoAsk items={peopleAlsoAsk} locale={loc} />
-          </>
-        }
+        complements={{
+          keyTakeaway: view.keyTakeaway,
+          citation: <ArticleExpertQuote quote={view.expertQuote} locale={loc} />,
+          ville:
+            anchorVilleHref && anchorVille
+              ? {
+                  href: hrefVilleComplement(anchorVille.region, anchorVille.slug),
+                  nom: anchorVille.nameFr,
+                }
+              : null,
+          infographies: <InfographiesDeLaPage chemin={`/fr/blog/${slug}`} locale={loc} />,
+          questions: <ArticlePeopleAlsoAsk items={peopleAlsoAsk} locale={loc} />,
+        }}
+        liensCommerciaux={<LiensCommerciaux contexte="article" slug={slug} depuis="article" />}
         fin={
           <>
             {themeEncart ? <EncartEnVideo theme={themeEncart} /> : null}
             <ArticleShareBar url={pageUrl} title={view.title} locale={loc} />
             <QualiopiContentBadge locale={loc} />
             <ArticleNewsletterInline locale={loc} source="blog-fin-article" />
-            <LiensCommerciaux contexte="article" slug={slug} depuis="article" />
           </>
         }
       />
