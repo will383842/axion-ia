@@ -151,9 +151,9 @@ function pages(): Array<[string, string]> {
 }
 
 describe("interrupteurs", () => {
-  it("les trois clés sont posées et éteintes", () => {
+  it("les trois clés sont posées et allumées (allumage des pages à jeton)", () => {
     for (const k of ["espace-ressources", "verifier-attestation", "questionnaire-client"] as const)
-      expect(REFONTE.pages[k]).toBe("ancienne");
+      expect(REFONTE.pages[k]).toBe("nouvelle");
   });
 
   it("chaque route branche le nouveau corps APRÈS pageNouvelle (ancien code gardé)", () => {

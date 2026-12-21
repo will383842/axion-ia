@@ -126,6 +126,14 @@ describe("interrupteur", () => {
       "pour-administrations",
       "pour-federations",
       "preferences-cookies",
+      "espace-ressources",
+      "verifier-attestation",
+      "questionnaire-client",
+      "desabonnement",
+      "mes-donnees",
+      "vivier-opposition",
+      "appel-annuler",
+      "appel-reporter",
     ];
     expect(REFONTE.header).toBe("nouvelle");
     expect(REFONTE.footer).toBe("nouvelle");

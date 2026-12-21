@@ -74,6 +74,14 @@ describe("interrupteur des pages", () => {
       "pour-administrations",
       "pour-federations",
       "preferences-cookies",
+      "espace-ressources",
+      "verifier-attestation",
+      "questionnaire-client",
+      "desabonnement",
+      "mes-donnees",
+      "vivier-opposition",
+      "appel-annuler",
+      "appel-reporter",
     ];
     // Les clés « ancienne » ne sont pas figées ici : elles se dérivent de pages.ts (toute clé hors liste).
     const cles = Object.keys(REFONTE.pages);
