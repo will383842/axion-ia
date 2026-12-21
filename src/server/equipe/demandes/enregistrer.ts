@@ -10,11 +10,18 @@
 import { prisma } from "@/lib/prisma";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { aAccordPublicationPourInformer } from "@/features/apporteurs-reseau/page-equipe-regles";
+import { VERSION_AVENANT_PAGE } from "@/features/apporteurs-reseau/avenant-page/texte";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { decisionInformation, type Informe } from "./decision";
 import { entrepriseLibre } from "./entreprise-libre";
 import { reprendreSansFenetre } from "./fenetre";
-import { poserGarde, type IssuePoseGarde } from "./garde";
+import { poserGarde, regimeDemande, type IssuePoseGarde } from "./garde";
+import {
+  memeEntrepriseQueLApporteur,
+  REGIME_APPEL_V4,
+} from "@/features/apporteurs-reseau/option-appel";
+import { collaborateurSollicitable } from "@/server/reviews/collaborateur-actif";
+import { REGIME_GARDE } from "./garde-repository";
 import { informerCollaborateur } from "./informer";
 import { collaborateurOppose } from "./opposition-collaborateur";
 import { lireInformation } from "./reglages";
@@ -53,13 +60,42 @@ async function avenantAccepte(apporteurId: string | null): Promise<string | null
   if (!apporteurId) return null;
   try {
     const a = await prisma.teamPageAvenant.findFirst({
-      where: { apporteurId, statut: "accepte" },
+      // Version filtrée : seul `demandes-page-v1` ouvre la fenêtre de dix jours et la transmission directe des
+      // coordonnées. Un signataire de l'avenant d'appel (`option-appel-v1`) ne l'active jamais.
+      where: { apporteurId, version: VERSION_AVENANT_PAGE, statut: "accepte" },
       select: { id: true },
     });
     return a?.id ?? null;
   } catch {
     // P2021 (table absente) ou toute autre erreur : aucun avenant.
     return null;
+  }
+}
+
+/**
+ * Le dossier du collaborateur, lu pour TOUS les régimes : encore actif (`collaborateurSollicitable` : contrat signé, non
+ * résilié, non effacé, non retiré) et, si le client a donné un SIRET, même entreprise que lui (`memeEntrepriseQueLApporteur`,
+ * deux valeurs vides ne sont jamais égales). Une lecture en échec rend `null` : échec FERMÉ dans `decisionInformation`.
+ * Sans apporteur rattaché : rien à contrôler ici (l'envoi échoue déjà, faute de destinataire).
+ */
+async function controlesDossier(
+  apporteurId: string | null,
+  siret: string | null,
+): Promise<{ dossierActif?: boolean | null; memeEntreprise?: boolean | null }> {
+  if (!apporteurId) return {};
+  try {
+    const [dossierActif, a] = await Promise.all([
+      collaborateurSollicitable(apporteurId),
+      siret
+        ? prisma.apporteurReseau.findUnique({ where: { id: apporteurId }, select: { siren: true } })
+        : null,
+    ]);
+    return {
+      dossierActif,
+      memeEntreprise: siret ? memeEntrepriseQueLApporteur(a?.siren, siret.slice(0, 9)) : false,
+    };
+  } catch {
+    return { dossierActif: null, memeEntreprise: null };
   }
 }
 
@@ -72,6 +108,7 @@ async function informer(
   avenantPageId: string | null,
   maintenant: Date,
   garde?: IssuePoseGarde,
+  regimeLigne: string | null = null,
 ): Promise<boolean> {
   if (
     motif !== "avec_coordonnees" &&
@@ -91,6 +128,7 @@ async function informer(
         siret: args.siret,
         informe: motif,
         avenantPageId,
+        regime: regimeLigne,
       },
       {
         contact: args.contact,
@@ -113,12 +151,32 @@ async function informer(
 
 /** Jamais bloquant : la demande est déjà écrite. */
 async function poserGardeSansBloquer(
-  ligne: { id: string; memberId: string; apporteurId: string | null; siren: string | null },
+  ligne: {
+    id: string;
+    memberId: string;
+    apporteurId: string | null;
+    siren: string | null;
+    siret?: string | null;
+    regime?: string | null;
+  },
   email: string,
   maintenant: Date,
 ): Promise<IssuePoseGarde> {
   try {
     return await poserGarde(ligne, maintenant, hashEmailForLookup(email) || null);
+  } catch {
+    return { statut: "non_ecrit" };
+  }
+}
+
+/** « hors_regime » : retire le régime écrit à la création. Rend « hors_regime » si fait, « non_ecrit » (fermé) sinon. */
+async function effacerRegime(id: string): Promise<IssuePoseGarde> {
+  try {
+    await prisma.teamMemberDemande.updateMany({
+      where: { id, regime: REGIME_GARDE, gardeJusquAt: null, repriseAt: null },
+      data: { regime: null },
+    });
+    return { statut: "hors_regime" };
   } catch {
     return { statut: "non_ecrit" };
   }
@@ -130,14 +188,15 @@ export async function enregistrerDemandePage(
 ): Promise<{ informe: boolean; avecCoordonnees: boolean }> {
   const { membre, submissionId, siret } = args;
 
-  const [interrupteurInformer, etat, opposeCollaborateur] = await Promise.all([
+  const [interrupteurInformer, etat, opposeCollaborateur, dossier] = await Promise.all([
     interrupteurEquipeActif(CLES_EQUIPE.informerCollaborateur),
     lireInformation(membre.id),
     collaborateurOppose(membre.apporteurReseauId),
+    controlesDossier(membre.apporteurReseauId, siret),
   ]);
   const libre = siret ? await entrepriseLibre(siret, maintenant) : null;
 
-  const { motif, avecCoordonnees } = decisionInformation({
+  const decision = decisionInformation({
     interrupteurInformer,
     pageProvisoire: membre.provisoire === true,
     reglage: etat.etat,
@@ -145,8 +204,44 @@ export async function enregistrerDemandePage(
     opposeCollaborateur,
     siret,
     entrepriseLibre: libre,
+    ...dossier,
   });
+  let { motif, avecCoordonnees } = decision;
+
+  // Régime « appel_v4 » (écrit seulement si l'interrupteur dédié est allumé : `regimeDemande` rend sinon `null`) : une
+  // demande SANS SIRET le suit aussi, et naît alors « avec coordonnées » (seul cas où l'absence de SIRET est levée ; toute
+  // autre cause d'exclusion de `decisionInformation` reste). En erreur de lecture : fermé, jamais « appel_v4 ».
+  let appelV4 = false;
+  if (motif === "sans_coordonnees_sans_siret" && siret === null && membre.apporteurReseauId) {
+    appelV4 = await regimeDemande(membre.apporteurReseauId, maintenant)
+      .then((r) => r === REGIME_APPEL_V4)
+      .catch(() => false);
+    if (appelV4) {
+      motif = "avec_coordonnees";
+      avecCoordonnees = true;
+    }
+  }
   const avenantPageId = avecCoordonnees ? await avenantAccepte(membre.apporteurReseauId) : null;
+
+  // Verdict n° 3 (C3) : une demande qui suit le régime naît AVEC son régime (même écriture), pour que la lecture de
+  // l'espace la masque même si la pose de l'offre échoue ensuite.
+  // Verdict n° 4 (point 1) : lecture du régime EN ERREUR = échec FERMÉ. On ne sait pas si le régime s'applique : on
+  // l'écrit (la lecture de l'espace masque, `passerOrphelines` reprend la ligne). Si `poserGarde` conclut ensuite
+  // « hors_regime », le régime est effacé (point 2). Jamais bloquant pour la demande.
+  // « garde_v3 » n'est jamais rendu aujourd'hui ; « appel_v4 » ne s'écrit que si `regimeDemande` le rend (interrupteur
+  // allumé, avenant signé avant la réception, apporteur actif).
+  let regimeEcrit: string | null = appelV4 ? REGIME_APPEL_V4 : null;
+  let suitLeRegime = false;
+  if (!appelV4 && motif === "avec_coordonnees" && siret !== null && membre.apporteurReseauId) {
+    const r = await regimeDemande(membre.apporteurReseauId, maintenant).catch(() => true as const);
+    if (r === REGIME_APPEL_V4) {
+      regimeEcrit = REGIME_APPEL_V4;
+      appelV4 = true;
+    } else if ((r as unknown) === true || r === "garde_v3") {
+      suitLeRegime = true;
+      regimeEcrit = REGIME_GARDE;
+    }
+  }
 
   try {
     const ligne = await prisma.teamMemberDemande.create({
@@ -159,6 +254,7 @@ export async function enregistrerDemandePage(
         rappelSouhaite: args.rappelSouhaite,
         informe: motif satisfies Informe,
         ...(avenantPageId ? { avenantPageId } : {}),
+        ...(regimeEcrit ? { regime: regimeEcrit } : {}),
       },
       select: { id: true },
     });
@@ -175,7 +271,7 @@ export async function enregistrerDemandePage(
       console.error("[equipe-demande] événement non écrit :", codeErreur(err) ?? "erreur");
     }
     // Régime garde (lot L3) : éteint ou sans avenant accepté = « hors_regime », rien n'est écrit, rien ne change.
-    const garde: IssuePoseGarde =
+    let garde: IssuePoseGarde =
       motif === "avec_coordonnees"
         ? await poserGardeSansBloquer(
             {
@@ -183,13 +279,29 @@ export async function enregistrerDemandePage(
               memberId: membre.id,
               apporteurId: membre.apporteurReseauId,
               siren: siret ? siret.slice(0, 9) : null,
+              ...(appelV4 ? { siret, regime: REGIME_APPEL_V4 } : {}),
             },
             args.contact.email,
             maintenant,
           )
         : { statut: "hors_regime" };
+    // Verdict n° 4 (point 2) : le régime n'est conservé que si `poserGarde` a abouti sous régime. « hors_regime » alors
+    // qu'il a été écrit (SIREN absent, régime relu faux) : on l'efface, sinon l'espace masquerait et `passerOrphelines`
+    // reprendrait une demande dont l'e-mail a promis la fenêtre habituelle. Effacement raté = échec fermé.
+    if (suitLeRegime && garde.statut === "hors_regime") {
+      garde = await effacerRegime(ligne.id);
+    }
     return {
-      informe: await informer(ligne.id, membre, args, motif, avenantPageId, maintenant, garde),
+      informe: await informer(
+        ligne.id,
+        membre,
+        args,
+        motif,
+        avenantPageId,
+        maintenant,
+        garde,
+        appelV4 ? REGIME_APPEL_V4 : null,
+      ),
       avecCoordonnees,
     };
   } catch (err) {

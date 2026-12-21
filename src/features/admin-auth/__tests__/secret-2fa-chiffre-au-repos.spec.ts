@@ -19,8 +19,12 @@ import { chiffrerSecret2FA, verifierCode2FAStocke } from "@/lib/auth-2fa-secret"
 const h = vi.hoisted(() => ({
   configNextAuth: null as null | { providers: Array<{ authorize: (raw: unknown) => unknown }> },
   prisma: {
-    adminUser: { findUnique: vi.fn(), update: vi.fn() },
+    adminUser: { findUnique: vi.fn(), update: vi.fn(), updateMany: vi.fn() },
     activityLog: { create: vi.fn() },
+    adminCodeSecours: {
+      updateMany: vi.fn(async () => ({ count: 0 })),
+      createMany: vi.fn(async () => ({ count: 10 })),
+    },
     $transaction: vi.fn(),
   },
 }));
@@ -42,11 +46,19 @@ vi.mock("@/auth.config", () => ({ authConfig: { callbacks: {} } }));
 vi.mock("@/lib/auth-jeton-admin", () => ({ rafraichirJetonAdmin: vi.fn() }));
 vi.mock("@/lib/auth-password", () => ({ verifyPasswordSafe: vi.fn(async () => true) }));
 vi.mock("@/lib/rate-limit", () => ({
-  checkRateLimit: vi.fn(async () => ({ allowed: true })),
+  checkRateLimit: vi.fn(async () => ({ allowed: true, panne: false })),
   consulterRateLimit: vi.fn(),
   enregistrerTentative: vi.fn(),
 }));
 vi.mock("@/lib/client-ip", () => ({ getClientIp: vi.fn(async () => "203.0.113.1") }));
+vi.mock("@/lib/redis", () => {
+  const vus = new Set<string>();
+  return {
+    redis: {
+      set: vi.fn(async (cle: string) => (vus.has(cle) ? null : (vus.add(cle), "OK"))),
+    },
+  };
+});
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 
 const CLE = "a".repeat(64);
@@ -77,10 +89,19 @@ function ecritures(): Array<Record<string, unknown>> {
   );
 }
 
+/** Données passées à `adminUser.updateMany` par la confirmation d'activation. */
+function ecrituresActivation(): Array<Record<string, unknown>> {
+  return h.prisma.adminUser.updateMany.mock.calls.map(
+    (c) => (c[0] as { data: Record<string, unknown> }).data,
+  );
+}
+
 beforeEach(() => {
+  vi.stubEnv("AUTH_SECRET", "secret de test pour les codes de secours 0123456789");
   poserCle(CLE);
   vi.clearAllMocks();
   h.prisma.adminUser.update.mockImplementation(async (a: unknown) => a);
+  h.prisma.adminUser.updateMany.mockImplementation(async (a: unknown) => ({ a, count: 1 }));
   h.prisma.activityLog.create.mockResolvedValue({});
   h.prisma.$transaction.mockImplementation(async (arg: unknown) =>
     typeof arg === "function"
@@ -92,16 +113,25 @@ afterEach(() => poserCle(CLE_INITIALE));
 
 describe("activation de la 2FA", () => {
   it("le secret enregistré n'est pas le secret en clair, et se déchiffre en lui", async () => {
-    h.prisma.adminUser.findUnique.mockResolvedValue({
+    let enBase: string | null = null;
+    h.prisma.adminUser.updateMany.mockImplementation(
+      async (a: { data: { twoFactorSecret: string } }) => {
+        enBase = a.data.twoFactorSecret;
+        return { count: 1 };
+      },
+    );
+    h.prisma.adminUser.findUnique.mockImplementation(async () => ({
       email: "admin@example.com",
+      status: "active",
       twoFactorEnabled: false,
-    });
+      twoFactorSecret: enBase,
+    }));
     const { setup2FAStartAction } = await import("../actions");
     const res = await setup2FAStartAction();
     expect(res.ok).toBe(true);
     if (!res.ok) return;
 
-    const stocke = ecritures()[0]?.["twoFactorSecret"] as string;
+    const stocke = enBase as unknown as string;
     expect(stocke).not.toBe(res.secret);
     expect(isEncryptedPii(stocke)).toBe(true);
     expect(stocke.length).toBeLessThanOrEqual(255); // colonne VarChar(255)
@@ -114,16 +144,18 @@ describe("confirmation de l'activation", () => {
     h.prisma.adminUser.findUnique.mockResolvedValue({
       twoFactorSecret: stocke,
       twoFactorEnabled: false,
+      status: "active",
     });
     const { setup2FAConfirmAction } = await import("../actions");
-    return setup2FAConfirmAction({ ok: true }, formulaire(code));
+    return setup2FAConfirmAction({ ok: false, error: "" }, formulaire(code));
   }
 
   it("ancien secret en clair : accepté, puis réécrit chiffré", async () => {
     const { secret } = generate2FASecret("admin@example.com");
     const res = await confirmer(secret, current2FACode(secret));
-    expect(res).toEqual({ ok: true });
-    const reecrit = ecritures()[0]?.["twoFactorSecret"] as string;
+    expect(res).toMatchObject({ ok: true });
+    expect(res.ok && res.codes).toHaveLength(10);
+    const reecrit = ecrituresActivation()[0]?.["twoFactorSecret"] as string;
     expect(isEncryptedPii(reecrit)).toBe(true);
     expect(verifierCode2FAStocke(ID, current2FACode(secret), reecrit).valide).toBe(true);
   });
@@ -131,8 +163,9 @@ describe("confirmation de l'activation", () => {
   it("secret chiffré : accepté, sans réécriture", async () => {
     const { secret } = generate2FASecret("admin@example.com");
     const res = await confirmer(chiffrerSecret2FA(ID, secret), current2FACode(secret));
-    expect(res).toEqual({ ok: true });
-    expect(ecritures()[0]).not.toHaveProperty("twoFactorSecret");
+    expect(res).toMatchObject({ ok: true });
+    expect(res.ok && res.codes).toHaveLength(10);
+    expect(ecrituresActivation()[0]).not.toHaveProperty("twoFactorSecret");
   });
 
   it.each([

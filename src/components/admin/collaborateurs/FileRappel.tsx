@@ -54,6 +54,11 @@ function Carte({ c, base }: { c: CarteRappel; base: string }) {
               <Phone aria-hidden className="size-4" />
               {c.telephone}
             </a>
+          ) : c.telephoneIllisible ? (
+            <span className="inline-flex min-h-11 items-center gap-2 px-3 text-sm">
+              <Phone aria-hidden className="size-4" />
+              Téléphone illisible
+            </span>
           ) : null}
           {c.gestes.joint ? (
             <form action={noterRappelForm}>

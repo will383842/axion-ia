@@ -15,6 +15,7 @@
 
 import { auteurAffichePourPorte } from "@/lib/blog/auteur-article";
 import { lireApportsConserves } from "./apports";
+import { empreinteTexte, texteFaq } from "./empreinte";
 import { enTeteDePage } from "./html";
 import { evaluerPorte } from "./porte";
 import { REGLAGES_PAR_DEFAUT, ReglagesPorteSchema, type ReglagesPorte } from "./reglages";
@@ -69,6 +70,7 @@ export function contenuDepuisSortie(
   return {
     contentType,
     titre,
+    motCle: texte(s.primaryKeyword) ?? undefined,
     metaDescription: texte(s.metaDescription),
     corpsHtml,
     // Le générateur interdit le H1 dans le corps : le gabarit de la page le rend (titre, chapô,
@@ -94,18 +96,10 @@ function champsSupplementaires(s: Record<string, unknown>): Record<string, strin
     if (t) out[k] = t;
   };
   poser("metaTitle", s.metaTitle);
+  poser("metaTitleRejet", s.metaTitleRejet);
   poser("slug", s.slug);
   poser("heroImageAlt", s.heroImageAlt);
-  if (Array.isArray(s.faq)) {
-    const f = s.faq
-      .map((q) => {
-        const o = (q ?? {}) as Record<string, unknown>;
-        return [texte(o.question), texte(o.answer)].filter(Boolean).join(" ");
-      })
-      .filter(Boolean)
-      .join("\n");
-    poser("faq", f);
-  }
+  poser("faq", texteFaq(s.faq));
   const eq = s.expertQuote as Record<string, unknown> | undefined;
   poser("expertQuote", eq?.text);
   if (Array.isArray(s.tags)) poser("tags", s.tags.filter((t) => typeof t === "string").join(" "));
@@ -171,6 +165,8 @@ export interface LigneVerdictEcrite {
   /** Enveloppe relue telle quelle par l'écran (titre, critères, motifs, critères absents). */
   readonly criteres: {
     readonly titre: string;
+    /** Empreinte sha256 du texte jugé (titre + corps) : voir `empreinte.ts`. */
+    readonly empreinte: string;
     readonly criteres: VerdictPorte["criteres"];
     readonly motifs: VerdictPorte["motifs"];
     readonly criteresAbsents: VerdictPorte["criteresAbsents"];
@@ -199,6 +195,13 @@ export function ligneDepuisVerdict(
     note: v.note,
     criteres: {
       titre: contenu.titre,
+      empreinte: empreinteTexte(contenu.titre, contenu.corpsHtml, {
+        metaDescription: contenu.metaDescription,
+        directAnswer: contenu.directAnswer,
+        keyTakeaway: contenu.keyTakeaway,
+        metaTitle: contenu.champsSupplementaires?.metaTitle,
+        faq: contenu.champsSupplementaires?.faq,
+      }),
       criteres: v.criteres,
       motifs: v.motifs,
       criteresAbsents: v.criteresAbsents,

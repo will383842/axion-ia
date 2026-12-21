@@ -84,12 +84,39 @@ describe("route d'aperçu de la refonte", () => {
 });
 
 describe("interrupteur", () => {
-  it("REFONTE vaut 'ancienne' partout (header, footer et chaque clé de pages)", () => {
-    expect(REFONTE.header).toBe("ancienne");
-    expect(REFONTE.footer).toBe("ancienne");
-    expect(Object.keys(REFONTE.pages)).toHaveLength(58);
+  it("REFONTE : header, footer, accueil, tarifs, journee-ia, audit, prix-audit-ia, formations, formation-fiche, coaching, mise en place, sites web, contact et appel sont allumés (allumage page par page)", () => {
+    const allumes = [
+      "accueil",
+      "tarifs",
+      "journee-ia",
+      "audit",
+      "prix-audit-ia",
+      "formations",
+      "formation-fiche",
+      "coaching",
+      "mise-en-place",
+      "mise-en-place-fonction",
+      "sites-web",
+      "sites-web-gabarit",
+      "contact",
+      "appel",
+      "faq",
+      "faq-thematique",
+      "faq-fiche",
+      "ai-act",
+      "secteurs",
+      "secteur",
+      "blog",
+      "blog-article",
+      "glossaire",
+      "glossaire-fiche",
+      "ressources",
+    ];
+    expect(REFONTE.header).toBe("nouvelle");
+    expect(REFONTE.footer).toBe("nouvelle");
+    expect(Object.keys(REFONTE.pages)).toHaveLength(65);
     for (const [cle, valeur] of Object.entries(REFONTE.pages))
-      expect([cle, valeur]).toEqual([cle, "ancienne"]);
+      expect([cle, valeur]).toEqual([cle, allumes.includes(cle) ? "nouvelle" : "ancienne"]);
   });
 });
 

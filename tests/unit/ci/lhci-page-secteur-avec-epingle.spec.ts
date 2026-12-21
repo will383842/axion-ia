@@ -13,7 +13,7 @@ import { CLIENT_SECTOR_SLUGS } from "@/content/sectors";
 import { estRouteAvecInfographies } from "@/server/epingles/routes-avec-infographies";
 
 const lire = (f: string) => readFileSync(path.join(process.cwd(), f), "utf8");
-const WORKFLOW = lire(".github/workflows/deploy-coolify.yml");
+const WORKFLOW = lire(".github/workflows/lighthouse-prod.yml");
 const desktop = JSON.parse(lire("lighthouserc.postdeploy.json")) as {
   ci: {
     assert: { assertMatrix: { matchingUrlPattern: string; assertions: Record<string, unknown> }[] };

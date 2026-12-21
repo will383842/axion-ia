@@ -32,6 +32,7 @@
  *
  * Marqueur de déploiement (`grep` dans le conteneur du worker) : `seo-pilotage-worker`.
  */
+import { MAX_DEMARRAGES_CRON } from "@/server/queue/lib/max-demarrages-cron";
 import { Worker, type Job } from "bullmq";
 
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
@@ -101,6 +102,8 @@ export const TACHES_SEO_PILOTAGE = [
   // V2-4 b : inspection hors liste (400 par jour, quota partagé), À LA FIN (un ancien worker l'ignore :
   // tâche inconnue). Éteinte par `SEO_INSPECTION_HORS_LISTE_ENABLED`.
   "inspection-hors-liste",
+  // P-dc-1 : validateur JSON-LD servi, À LA FIN (un ancien worker l'ignore). Éteint par `JSONLD_VALIDATEUR_ENABLED`.
+  "jsonld-validateur",
   // P-gsc-5 : étalonnage de la part marque (classement officiel), À LA FIN (un ancien worker l'ignore).
   // Éteint par `GSC_MARQUE_OFFICIELLE_ENABLED`.
   "etalonnage-marque",
@@ -151,6 +154,8 @@ export type TacheInjectee = (deps: {
 export interface TachesInjectees {
   readonly propositions?: TacheInjectee;
   readonly mesureEffets?: TacheInjectee;
+  /** F158 : volumes de recherche, étape de `bing-releve` (éteinte par `BING_VOLUMES_ENABLED`). */
+  readonly volumesMotsCles?: TacheInjectee;
   /** Lot 22 : source « opportunités » de la file maj-articles (propositions seulement). */
   readonly propositionsMaj?: TacheInjectee;
   /** Maillage par lots tournants (R9) : plan, lecture de page, stockage d'état. Absent : « non branché ». */
@@ -331,8 +336,27 @@ export async function runSeoPilotageJob(
       // Deux interrupteurs : `CONTENT_PILOTAGE_SEO` (déjà vérifié) et `BING_RELEVE_ENABLED`, lu dans
       // la tâche AVANT la clé. Clé absente du conteneur worker : saut, motif fixe, sans appel.
       if (!lirePagesBing) return { issue: "saute", motif: "lecture_bing_non_branchee" };
-      const { tacheBingReleve } = await import("@/server/seo-pilotage/bing");
+      const { tacheBingReleve, MOTIF_CLE_ABSENTE } = await import("@/server/seo-pilotage/bing");
       const b = await tacheBingReleve({ prisma, lirePages: lirePagesBing });
+      // F158 : étape « volumes » après le relevé, sauf relevé éteint ou clé absente. Une erreur ici ne change pas
+      // l'issue du relevé ; motif fixe au journal, jamais l'erreur brute (la clé est dans l'URL).
+      // Deux interrupteurs : l'étape ne tourne pas si le relevé est éteint (ni si la clé manque).
+      if (
+        autres?.volumesMotsCles &&
+        !(
+          b.issue === "saute" &&
+          (b.motif === MOTIF_CLE_ABSENTE || b.motif === "bing_releve_eteint")
+        )
+      ) {
+        try {
+          const v = await autres.volumesMotsCles({ prisma });
+          if (v.issue === "saute") {
+            console.log(`[seo-pilotage-worker] volumes-mots-cles sauté : ${v.motif}`);
+          }
+        } catch {
+          console.error("[seo-pilotage-worker] volumes-mots-cles : échec de l'étape");
+        }
+      }
       // Des nombres et des motifs fixes seulement : jamais la clé, jamais une URL.
       if (b.issue === "saute") {
         console.log(`[seo-pilotage-worker] bing-releve sauté : ${b.motif}`);
@@ -605,6 +629,21 @@ export async function runSeoPilotageJob(
       );
       return { issue: "fait", tache };
     }
+    if (tache === "jsonld-validateur") {
+      // Interrupteur propre `JSONLD_VALIDATEUR_ENABLED`, lu dans la tâche AVANT toute requête.
+      const { jsonldValidateurActif, tacheJsonldValidateur } =
+        await import("@/server/seo-pilotage/donnees-structurees");
+      if (!jsonldValidateurActif()) return { issue: "saute", motif: "eteint" };
+      const b = await tacheJsonldValidateur({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] jsonld-validateur sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      console.log(
+        `[seo-pilotage-worker] jsonld-validateur (${mode}) : ${b.gabarits} gabarit(s), ${b.erreurs} en erreur, ${b.pagesNonLues} non lue(s)`,
+      );
+      return { issue: "fait", tache };
+    }
     if (tache === "inventaire-urls") {
       // Interrupteur propre `SEO_INVENTAIRE_ENABLED`, lu dans la tâche AVANT toute lecture.
       const { inventaireActif, tacheInventaireUrls } =
@@ -798,6 +837,10 @@ export function startSeoPilotageWorker(
       // Un seul passage à la fois : l'ingestion et le rattrapage ne se chevauchent jamais.
       concurrency: 1,
       lockDuration: 600_000,
+      // Un job répétable (cron) dont le verrou expire échappe à maxStalledCount et est rejoué
+      // sans fin (BullMQ, moveStalledJobsToWait). maxStartedAttempts le fait échouer AVANT
+      // d'appeler le traitement après 3 démarrages. File en `attempts: 1` : 3 suffit.
+      maxStartedAttempts: MAX_DEMARRAGES_CRON,
       removeOnComplete: { count: 50 },
       removeOnFail: { count: 100 },
     },

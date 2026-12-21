@@ -8,6 +8,8 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { hashPassword } from "@/lib/auth-password";
+import { chiffrerSecret2FA } from "@/lib/auth-2fa-secret";
+import { ADMIN_DEV_TOTP_SECRET } from "../../../../prisma/seeds/identifiants-admin-dev";
 import { createHash } from "node:crypto";
 import { uploadToR2 } from "@/lib/r2-storage";
 import { chiffrerContenuPiece } from "@/features/apporteurs-reseau/pieces-chiffrement";
@@ -319,23 +321,24 @@ async function main(): Promise<void> {
       sortie = await commande_();
       break;
     case "admin-role": {
-      // Compte d'administration FICTIF du rôle demandé (mot de passe connu, sans 2FA) : sert aux specs
+      // Compte d'administration FICTIF du rôle demandé (mot de passe connu, 2FA active, secret fictif) : sert aux specs
       // qui vérifient ce que chaque rôle voit et peut faire. Base locale seulement (gardes ci-dessus).
       const role = String(a["role"]) as
         "super_admin" | "admin" | "responsable_qualite" | "secretaire" | "editor" | "reader";
       const email = `role-${role}-e2e@exemple.invalid`;
       const motDePasse = "RoleE2e!2026-fictif";
       const passwordHash = await hashPassword(motDePasse);
-      await prisma.adminUser.upsert({
+      const compte = await prisma.adminUser.upsert({
         where: { email },
-        update: { passwordHash, role, status: "active", twoFactorEnabled: false },
-        create: {
-          name: `Test ${role}`,
-          email,
-          passwordHash,
-          role,
-          status: "active",
-          twoFactorEnabled: false,
+        update: { passwordHash, role, status: "active" },
+        create: { name: `Test ${role}`, email, passwordHash, role, status: "active" },
+      });
+      await prisma.adminUser.update({
+        where: { id: compte.id },
+        data: {
+          twoFactorEnabled: true,
+          twoFactorVerified: true,
+          twoFactorSecret: chiffrerSecret2FA(compte.id, ADMIN_DEV_TOTP_SECRET),
         },
       });
       sortie = { email, motDePasse, role };
@@ -370,8 +373,14 @@ async function main(): Promise<void> {
       break;
     }
     case "purger-challenges": {
-      // Base de test LOCALE : les challenges des exécutions précédentes bloqueraient la période.
-      sortie = await prisma.challengeApporteur.deleteMany({});
+      // Base de test LOCALE : ne purge que les challenges de la spec appelante (titre commençant par `prefixe`),
+      // jamais ceux des autres specs qui tournent en parallèle sur la même base.
+      const prefixe = String(a["prefixe"] ?? "");
+      if (prefixe.length < 4)
+        throw new Error("purger-challenges : `prefixe` propre à la spec requis");
+      sortie = await prisma.challengeApporteur.deleteMany({
+        where: { titre: { startsWith: prefixe } },
+      });
       break;
     }
     case "releve": {
@@ -699,11 +708,25 @@ async function main(): Promise<void> {
     case "passage-horaire":
       sortie = await passerFacturationApporteurs(new Date());
       break;
-    case "passage-quotidien":
-      sortie = await passerReseauApporteurs(
+    case "passage-quotidien": {
+      // Le passage traite TOUTE la base (les données des autres specs en parallèle aussi) et son bilan ne porte
+      // qu'un compteur d'erreurs global. `erreursSpec` ne retient que celles de la donnée de la spec : une erreur
+      // sur une ligne n'écrit rien pour elle (elle « revient au passage suivant »), donc une présentation de la
+      // spec (`presentationId`) restée « reservee » après le passage est la trace d'une erreur qui la concerne.
+      const bilan = await passerReseauApporteurs(
         new Date(a["maintenant"] ? String(a["maintenant"]) : Date.now()),
       );
+      let erreursSpec = 0;
+      if (a["presentationId"] && bilan.erreurs > 0) {
+        const reste = await prisma.presentationEntreprise.findFirst({
+          where: { id: String(a["presentationId"]), statut: "reservee" },
+          select: { id: true },
+        });
+        erreursSpec = reste ? bilan.erreurs : 0;
+      }
+      sortie = { ...bilan, erreursSpec };
       break;
+    }
     case "reculer-reservation": {
       // Horloge simulée : on recule d'autant la saisie et les bornes de la réservation.
       const jours = Number(a["jours"]);

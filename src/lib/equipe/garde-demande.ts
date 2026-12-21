@@ -1,5 +1,9 @@
 /**
- * Calcul des heures de la règle des demandes (régime « garde », plan § 4, lot L1).
+ * Calcul des heures de l'offre de priorité des demandes (régime « garde », plan § 4, lot L1 ; offre depuis le 17/12/2026).
+ * L'heure limite est la durée de l'offre : 11 h le jour même si la demande arrive un jour ouvré avant 9 h, 18 h le jour même
+ * de 9 h à 16 h, sinon 11 h le jour ouvré suivant (heure de Paris). Calendrier : `jours-ouvres-demandes.ts` (lundi de
+ * Pentecôte travaillé ; 24/12 et 31/12 fermés dès 12 h, donc reçue ces jours-là dès 9 h : 11 h le jour ouvré suivant). Une offre peut ensuite être prolongée
+ * (`prolongationApresEssai`).
  *
  * Module pur : ni base, ni horloge (`maintenant` est toujours un paramètre), ni `server-only`.
  * Fuseau Europe/Paris, calendrier métropolitain (fériés d'Alsace-Moselle et d'outre-mer
@@ -7,33 +11,28 @@
  * instant UTC par `fromParisLocalInput`, donc justes au passage à l'heure d'été et d'hiver.
  */
 import { fromParisLocalInput } from "@/lib/calendar-grid";
-import { estJourOuvre } from "@/lib/jours-ouvres";
+import {
+  estJourOuvreDemandes,
+  estMomentFermeDemandes,
+  estVeilleFermeeAMidi,
+  jourOuvreApresDemandes,
+  jourSuivantOuHeureOuverte,
+} from "@/lib/equipe/jours-ouvres-demandes";
 
 /** Constantes de la règle : les changer est une décision de Will (figées par un test). */
 export const DEBUT_FENETRE = 9;
 export const FIN_FENETRE = 16;
 export const LIMITE_MEME_JOUR = 18;
-export const LIMITE_LENDEMAIN = 11;
+/** Limite du matin : 11 h le jour ouvré suivant, et 11 h le jour même pour une demande reçue un jour ouvré avant 9 h. */
+export const LIMITE_MATIN = 11;
 export const RAPPEL_AVANT_MIN = 60;
+/** Nombre maximum de prolongations accordées pour une même offre. */
+export const PROLONGATIONS_MAX = 2;
 
 /** Marge annoncée au client après l'heure limite. */
 const PROMESSE_APRES_LIMITE_MIN = 60;
 /** Une demi-journée fermée commence à midi. */
 const MIDI = 12;
-const FIN_SECOND_ESSAI_MATIN = 12;
-const FIN_SECOND_ESSAI_APRES_MIDI = 18;
-const NB_JOURS_CRENEAUX = 2;
-/** Garde contre une erreur de calendrier : jamais plus de 15 jours civils parcourus. */
-const JOURS_MAX = 15;
-
-export const CRENEAU_PEU_IMPORTE = "peu_importe";
-
-export type CreneauClient = {
-  /** Code fermé : `AAAA-MM-JJ_matin`, `AAAA-MM-JJ_apres_midi` ou `peu_importe`. */
-  code: string;
-  jour: string | null;
-  moment: "matin" | "apres_midi" | null;
-};
 
 const FORMAT_PARIS = new Intl.DateTimeFormat("en-CA", {
   timeZone: "Europe/Paris",
@@ -59,23 +58,10 @@ function partiesParis(d: Date): PartiesParis {
   };
 }
 
-function jourSuivant(jour: string): string {
-  return new Date(Date.parse(`${jour}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
-}
-
-/** Premier jour ouvré strictement après `jour`. */
-function jourOuvreApres(jour: string): string {
-  let x = jour;
-  for (let i = 0; i < JOURS_MAX; i += 1) {
-    x = jourSuivant(x);
-    if (estJourOuvre(x)) return x;
-  }
-  throw new Error(`aucun jour ouvré après ${jour}`);
-}
-
-function parisA(jour: string, heure: number): Date {
-  const d = fromParisLocalInput(`${jour}T${String(heure).padStart(2, "0")}:00`);
-  if (!d) throw new Error(`heure invalide : ${jour} ${heure}h`);
+function parisA(jour: string, heure: number, minute = 0): Date {
+  const hhmm = `${String(heure).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+  const d = fromParisLocalInput(`${jour}T${hhmm}`);
+  if (!d) throw new Error(`heure invalide : ${jour} ${hhmm}`);
   return d;
 }
 
@@ -92,21 +78,27 @@ function ajouterMinutesMurales(d: Date, minutes: number): Date {
 /**
  * Heure limite de la garde.
  * - Jour ouvré de Paris, 09:00:00.000 ≤ heure < 16:00:00.000 (16 h pile exclu) → même jour 18:00.
- * - Sinon → 11:00 du premier jour ouvré dont l'ouverture (09:00) est postérieure à la réception
- *   (une demande reçue un jour ouvré avant 9 h a donc jusqu'à 11 h le jour même).
+ * - Jour ouvré de Paris, avant 09:00:00.000 → même jour 11:00.
+ * - Sinon (16 h et après, soir, week-end, férié) → 11:00 du premier jour ouvré STRICTEMENT suivant.
  */
 export function heureLimiteGarde(recueAt: Date): Date {
   if (Number.isNaN(recueAt.getTime())) throw new Error("date de réception invalide");
   const p = partiesParis(recueAt);
   const msDuJour = ((p.heure * 60 + p.minute) * 60 + p.seconde) * 1000 + p.ms;
-  const ouvert = estJourOuvre(p.jour);
-  if (ouvert && msDuJour >= DEBUT_FENETRE * 3_600_000 && msDuJour < FIN_FENETRE * 3_600_000) {
+  const ouvert = estJourOuvreDemandes(p.jour);
+  if (ouvert && msDuJour < DEBUT_FENETRE * 3_600_000) {
+    return parisA(p.jour, LIMITE_MATIN);
+  }
+  // 24/12 et 31/12 : l'après-midi est fermé, la fenêtre de 18 h ne s'applique pas.
+  if (
+    ouvert &&
+    !estVeilleFermeeAMidi(p.jour) &&
+    msDuJour >= DEBUT_FENETRE * 3_600_000 &&
+    msDuJour < FIN_FENETRE * 3_600_000
+  ) {
     return parisA(p.jour, LIMITE_MEME_JOUR);
   }
-  if (ouvert && msDuJour < DEBUT_FENETRE * 3_600_000) {
-    return parisA(p.jour, LIMITE_LENDEMAIN);
-  }
-  return parisA(jourOuvreApres(p.jour), LIMITE_LENDEMAIN);
+  return parisA(jourOuvreApresDemandes(p.jour), LIMITE_MATIN);
 }
 
 /** Rappel à l'apporteur : 60 min avant la limite (heure murale). */
@@ -121,37 +113,45 @@ export function heureRappelAvant(limite: Date): Date {
 export function promesseClient(limite: Date, demiJourneesFermees: readonly string[] = []): Date {
   const p = partiesParis(limite);
   const apresMidi = p.heure >= MIDI;
-  if (apresMidi && demiJourneesFermees.includes(p.jour)) {
-    return parisA(jourOuvreApres(p.jour), MIDI);
+  const fermee = demiJourneesFermees.includes(p.jour) || estMomentFermeDemandes(p.jour, MIDI * 60);
+  if (apresMidi && fermee) {
+    return parisA(jourOuvreApresDemandes(p.jour), MIDI);
   }
   return ajouterMinutesMurales(limite, PROMESSE_APRES_LIMITE_MIN);
 }
 
-/** Matin et après-midi des 2 jours ouvrés qui suivent le clic, plus « peu importe ». */
-export function creneauxClient(clicAt: Date): CreneauClient[] {
-  let jour = partiesParis(clicAt).jour;
-  const liste: CreneauClient[] = [];
-  for (let i = 0; i < NB_JOURS_CRENEAUX; i += 1) {
-    jour = jourOuvreApres(jour);
-    liste.push({ code: `${jour}_matin`, jour, moment: "matin" });
-    liste.push({ code: `${jour}_apres_midi`, jour, moment: "apres_midi" });
-  }
-  liste.push({ code: CRENEAU_PEU_IMPORTE, jour: null, moment: null });
-  return liste;
-}
+/** Résultat d'une demande de prolongation : accordée avec la nouvelle fin, ou refusée avec un motif. */
+export type ProlongationResultat =
+  { accordee: true; nouvelleFin: Date } | { accordee: false; motif: "trop_tard" | "maximum" };
 
 /**
- * Fin du second essai : fin du créneau choisi par le client (matin 12:00, après-midi 18:00) ;
- * sinon (« peu importe », absent, ou code qui n'est pas proposé pour ce clic) 18:00 du jour
- * ouvré suivant le clic.
+ * Prolongation d'une offre.
+ * - La nouvelle fin est la MÊME heure murale de Paris, le premier jour ouvré STRICTEMENT suivant la fin ACTUELLE
+ *   (déjà prolongée le cas échéant) où cette heure n'est pas dans une demi-journée fermée (24/12 et 31/12 dès 12 h) :
+ *   jamais « + 24 h » en durée écoulée.
+ * - Demande à `finActuelle − 1 ms` : acceptée ; à la fin pile ou après : refusée (`trop_tard`).
+ * - Au-delà de `max` prolongations déjà accordées : refusée (`maximum`). Si les deux cas se cumulent, `trop_tard` l'emporte.
+ * - Date invalide ou nombre de prolongations invalide : lève une erreur.
  */
-export function finSecondEssai(clicAt: Date, creneau: string | null | undefined): Date {
-  const choisi = creneau ? creneauxClient(clicAt).find((c) => c.code === creneau) : undefined;
-  if (choisi?.jour && choisi.moment) {
-    return parisA(
-      choisi.jour,
-      choisi.moment === "matin" ? FIN_SECOND_ESSAI_MATIN : FIN_SECOND_ESSAI_APRES_MIDI,
-    );
+export function prolongationApresEssai(
+  finActuelle: Date,
+  prolongationsDejaAccordees: number,
+  maintenant: Date,
+  max: number = PROLONGATIONS_MAX,
+): ProlongationResultat {
+  if (Number.isNaN(finActuelle.getTime())) throw new Error("fin de l'offre invalide");
+  if (Number.isNaN(maintenant.getTime())) throw new Error("date de la demande invalide");
+  if (!Number.isInteger(prolongationsDejaAccordees) || prolongationsDejaAccordees < 0) {
+    throw new Error("nombre de prolongations invalide");
   }
-  return parisA(jourOuvreApres(partiesParis(clicAt).jour), FIN_SECOND_ESSAI_APRES_MIDI);
+  if (maintenant.getTime() >= finActuelle.getTime()) return { accordee: false, motif: "trop_tard" };
+  if (prolongationsDejaAccordees >= max) return { accordee: false, motif: "maximum" };
+  const p = partiesParis(finActuelle);
+  const base = parisA(
+    jourSuivantOuHeureOuverte(p.jour, p.heure * 60 + p.minute),
+    p.heure,
+    p.minute,
+  );
+  const nouvelleFin = new Date(base.getTime() + p.seconde * 1000 + p.ms);
+  return { accordee: true, nouvelleFin };
 }

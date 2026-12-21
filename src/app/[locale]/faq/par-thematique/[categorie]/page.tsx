@@ -27,6 +27,7 @@ import { getFaqCategory, getAllFaqCategorySlugs, FAQ_CATEGORIES } from "@/conten
 import { FAQ_CATEGORY_ICONS, FAQ_CATEGORY_ICON_FALLBACK } from "@/content/faq-category-icons";
 import { resolvePriceTokensDeep } from "@/content/pricing-tokens";
 import { neutraliserSelonInterrupteur } from "@/components/qualiopi/affirmations-en-base";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 
 interface Props {
   params: Promise<{ locale: string; categorie: string }>;
@@ -67,6 +68,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!hasLocale(routing.locales, locale)) return {};
   const cat = getFaqCategory(categorie);
   if (!cat) return {};
+  // Refonte 2027 : version nouvelle seulement si la clé vaut « nouvelle », ou en aperçu admin (noindex).
+  if (await pageNouvelle("faq-thematique", locale)) {
+    const { metaThematique } = await import("../../_v2027/meta-2027");
+    return avecApercu("faq-thematique", await metaThematique(categorie));
+  }
   const isFr = locale === "fr";
   const meta = await buildProductMetadata({
     locale,
@@ -89,6 +95,11 @@ export default async function FaqCategoryPage({ params }: Props) {
   const cat = getFaqCategory(categorie);
   if (!cat) notFound();
   setRequestLocale(locale);
+  // Refonte 2027 : nouveau corps (serveur seulement, corpus 2027). L'ancien code suit, inchangé.
+  if (await pageNouvelle("faq-thematique", locale)) {
+    const { CorpsThematique2027 } = await import("../../_v2027/CorpsThematique");
+    return <CorpsThematique2027 slug={categorie} />;
+  }
   const loc = locale as Locale;
   const isFr = loc === "fr";
   const catLabel = isFr ? cat.labelFr : cat.labelEn;

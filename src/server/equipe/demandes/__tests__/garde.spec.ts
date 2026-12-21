@@ -3,41 +3,41 @@
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+const sig = vi.hoisted(() => ({ signaler: vi.fn() }));
 const etat = vi.hoisted(() => ({
   allume: true,
-  indispo: false,
+  interrupteurErreur: false,
   occupee: false,
-  luiMeme: false,
-  luiMemeAppels: [] as Array<Record<string, unknown>>,
+  abonnes: ["a1"] as string[],
   identiteErreur: false,
+  sansEmail: false,
   dejaFirst: null as null | { id: string },
   demandesFirstWhere: [] as Array<Record<string, unknown>>,
-  submissionsEmpreinte: [] as Array<{ id: string }>,
+  demandesFirstOrdre: [] as unknown[],
+  submissionsEmpreinte: [] as Array<{ id: string; contactName?: string; contactEmail?: string }>,
 }));
 vi.mock("../garde-occupation", () => ({
   occupeeParUnAutre: async () => etat.occupee,
-  occupeeParLuiMeme: async (_db: unknown, e: Record<string, unknown>) => {
-    etat.luiMemeAppels.push(e);
-    return etat.luiMeme;
-  },
 }));
+vi.mock("../rappel-garde", () => ({ apporteursAvecRappel: async () => etat.abonnes }));
 vi.mock("@/server/equipe/interrupteurs", () => ({
-  CLES_EQUIPE: {
-    gardeDemandes: "equipe.garde_demandes",
-    indisponibilites: "equipe.indisponibilites",
+  CLES_EQUIPE: { gardeDemandes: "equipe.garde_demandes" },
+  interrupteurEquipeActif: async () => {
+    if (etat.interrupteurErreur) throw new Error("lecture en échec");
+    return etat.allume;
   },
-  interrupteurEquipeActif: async (cle: string) =>
-    cle === "equipe.garde_demandes" ? etat.allume : etat.indispo,
 }));
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
+vi.mock("@/features/apporteurs-reseau/signaler", () => ({ signalerErreurReseau: sig.signaler }));
 vi.mock("../emails-garde", () => ({ envoyerEmailApporteurGarde: vi.fn() }));
 vi.mock("@/features/apporteurs-reseau/alerte-telegram", () => ({
   alerterDemandeNonRappelee: vi.fn(),
+  alerterRegistreApporteurInconnu: vi.fn(async () => "envoye"),
 }));
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string) => v, encryptPii: (v: string) => v }));
 
-import { jourParis } from "../garde-libelles";
 import {
+  etatRegistreApporteur,
   libelleLimite,
   lireDemiJourneesFermees,
   passerGardes,
@@ -57,16 +57,17 @@ type Ligne = {
   promesseClientAt: Date | null;
   rappelGardeEnvoyeAt: Date | null;
   rappelPersonneAt: Date | null;
+  rappelAxionAt: Date | null;
   repriseAt: Date | null;
   repriseMotif: string | null;
   reprisePar: string | null;
   creeAt: Date;
+  appelEtat?: string | null;
 };
 
 const LIMITE = new Date("2026-12-16T17:00:00.000Z"); // 18 h 00 à Paris
 const h = {
   lignes: [] as Ligne[],
-  blocages: [] as Array<Record<string, unknown>>,
   evenements: [] as Array<Record<string, unknown>>,
   erreur: null as unknown,
 };
@@ -83,10 +84,12 @@ function ligne(p: Partial<Ligne> = {}): Ligne {
     promesseClientAt: new Date("2026-12-17T10:00:00.000Z"),
     rappelGardeEnvoyeAt: null,
     rappelPersonneAt: null,
+    rappelAxionAt: null,
     repriseAt: null,
     repriseMotif: null,
     reprisePar: null,
     creeAt: new Date("2026-12-16T10:00:00.000Z"),
+    appelEtat: null,
     ...p,
   };
 }
@@ -95,7 +98,8 @@ function colle(l: Ligne, where: Record<string, unknown>): boolean {
   return Object.entries(where).every(([k, v]) => {
     const x = (l as Record<string, unknown>)[k];
     if (v !== null && typeof v === "object" && !(v instanceof Date)) {
-      const o = v as { gt?: Date; lte?: Date; not?: unknown };
+      const o = v as { gt?: Date; lte?: Date; not?: unknown; in?: unknown[] };
+      if (o.in) return o.in.includes(x);
       if (o.gt) return x instanceof Date && x.getTime() > o.gt.getTime();
       if (o.lte) return x instanceof Date && x.getTime() <= o.lte.getTime();
       if ("not" in o) return x !== o.not;
@@ -111,8 +115,9 @@ function db() {
       findMany: async (a: { where: Record<string, unknown> }) => {
         if (h.erreur) throw h.erreur;
         const w = { ...a.where } as Record<string, unknown>;
-        const g = w.gardeJusquAt as { gt?: Date; lte?: Date } | undefined;
+        const g = w.gardeJusquAt as { gt?: Date; lte?: Date } | null | undefined;
         delete w.gardeJusquAt;
+        if (g === null) return h.lignes.filter((l) => l.gardeJusquAt === null && colle(l, w));
         return h.lignes.filter((l) => {
           if (!colle(l, w)) return false;
           if (!g || !l.gardeJusquAt) return !g;
@@ -126,8 +131,9 @@ function db() {
         for (const l of cible) Object.assign(l, a.data);
         return { count: cible.length };
       },
-      findFirst: async (a: { where: Record<string, unknown> }) => {
+      findFirst: async (a: { where: Record<string, unknown>; orderBy?: unknown }) => {
         etat.demandesFirstWhere.push(a.where);
+        etat.demandesFirstOrdre.push(a.orderBy);
         return etat.dejaFirst;
       },
     },
@@ -150,19 +156,11 @@ function db() {
     },
     teamMember: { findUnique: async () => ({ firstName: "Camille" }) },
     apporteurReseau: {
-      findUnique: async () => ({ prenom: "Dominique", email: "a@exemple.invalid" }),
+      findUnique: async () => ({
+        prenom: "Dominique",
+        email: etat.sansEmail ? null : "a@exemple.invalid",
+      }),
     },
-    apporteurBlocageDeclaration: {
-      create: async (a: { data: Record<string, unknown> }) => {
-        if (h.blocages.some((b) => b.demandeId === a.data.demandeId)) {
-          throw Object.assign(new Error("unique"), { code: "P2002" });
-        }
-        h.blocages.push(a.data);
-        return {};
-      },
-      findMany: async () => [],
-    },
-    apporteurIndisponibilite: { count: async () => 0 },
     siteSetting: { findUnique: async () => null },
   } as unknown as Parameters<typeof passerGardes>[1];
 }
@@ -171,43 +169,124 @@ function dep() {
   return {
     envoyer: vi.fn(async () => "envoye"),
     alerter: vi.fn(async () => "envoye"),
+    priseEnCharge: vi.fn(async () => ({ ok: true })),
   } as unknown as DependancesGardes & {
     envoyer: ReturnType<typeof vi.fn>;
     alerter: ReturnType<typeof vi.fn>;
+    priseEnCharge: ReturnType<typeof vi.fn>;
   };
 }
 
 beforeEach(() => {
+  sig.signaler.mockClear();
   etat.allume = true;
-  etat.indispo = false;
+  etat.interrupteurErreur = false;
   etat.occupee = false;
-  etat.luiMeme = false;
-  etat.luiMemeAppels = [];
+  etat.abonnes = ["a1"];
   etat.identiteErreur = false;
+  etat.sansEmail = false;
   etat.dejaFirst = null;
   etat.demandesFirstWhere = [];
+  etat.demandesFirstOrdre = [];
   etat.submissionsEmpreinte = [];
   h.lignes = [];
-  h.blocages = [];
   h.evenements = [];
   h.erreur = null;
 });
 
 describe("passerGardes : interrupteur éteint", () => {
-  it("n'écrit rien, n'envoie rien, n'alerte personne", async () => {
+  it("ferme quand même les offres échues, SANS e-mail à l'apporteur mais AVEC l'alerte interne (la demande revient à la Société)", async () => {
     etat.allume = false;
     h.lignes = [ligne({ gardeJusquAt: new Date("2026-12-16T09:00:00.000Z") })];
     const d = dep();
     const r = await passerGardes(new Date("2026-12-16T17:30:00.000Z"), db(), d);
+    expect(r).toEqual({ rappels: 0, reprises: 1 });
+    expect(h.lignes[0]!.repriseAt).toEqual(new Date("2026-12-16T09:00:00.000Z"));
+    expect(d.envoyer).not.toHaveBeenCalled();
+    expect(d.alerter).toHaveBeenCalledTimes(1);
+  });
+
+  it("reprend aussi une demande orpheline (sans heure limite, plus de 10 min), sans e-mail, avec l'alerte interne", async () => {
+    etat.allume = false;
+    h.lignes = [ligne({ gardeJusquAt: null, promesseClientAt: null })];
+    const d = dep();
+    const r = await passerGardes(new Date("2026-12-16T17:30:00.000Z"), db(), d);
+    expect(r.reprises).toBe(1);
+    expect(h.lignes[0]!.repriseAt).not.toBeNull();
+    expect(d.envoyer).not.toHaveBeenCalled();
+    expect(d.alerter).toHaveBeenCalledTimes(1);
+  });
+
+  it("décision A : offre posée, interrupteur coupé, acceptée avant l'heure limite → à l'échéance, AUCUNE prise en charge ni caducité", async () => {
+    etat.allume = false;
+    // L'acceptation a eu lieu interrupteur éteint (le clic n'est plus refusé pour cette raison, cf. garde-clic.spec).
+    h.lignes = [ligne({ rappelPersonneAt: new Date("2026-12-16T16:00:00.000Z") })];
+    const d = dep();
+    const r = await passerGardes(new Date("2026-12-16T17:30:00.000Z"), db(), d);
     expect(r).toEqual({ rappels: 0, reprises: 0 });
     expect(h.lignes[0]!.repriseAt).toBeNull();
-    expect(d.envoyer).not.toHaveBeenCalled();
+    expect(h.lignes[0]!.repriseMotif).toBeNull();
+    expect(d.priseEnCharge).not.toHaveBeenCalled();
     expect(d.alerter).not.toHaveBeenCalled();
-    expect(h.blocages).toHaveLength(0);
+  });
+
+  it("n'envoie aucun rappel, même à un apporteur abonné et pour une offre qui court encore", async () => {
+    etat.allume = false;
+    // L'apporteur a demandé le rappel et l'offre est dans sa fenêtre (limite 17 h 30, il est 17 h) : seul l'interrupteur
+    // empêche l'envoi. Sans abonné, `passerRappels` rendrait 0 avant toute lecture et le test ne prouverait rien.
+    etat.abonnes = ["a1"];
+    h.lignes = [ligne({ gardeJusquAt: new Date("2026-12-16T17:30:00.000Z") })];
+    const d = dep();
+    const r = await passerGardes(new Date("2026-12-16T17:00:00.000Z"), db(), d);
+    expect(r).toEqual({ rappels: 0, reprises: 0 });
+    expect(h.lignes[0]!.repriseAt).toBeNull();
+    expect(h.lignes[0]!.rappelGardeEnvoyeAt).toBeNull();
+    expect(d.envoyer).not.toHaveBeenCalled();
   });
 });
 
-describe("rappel une heure avant", () => {
+describe("l'alerte part toujours : aucune exemption fondée sur ce que saisit le client", () => {
+  const apres = new Date("2026-12-16T17:30:00.000Z");
+  it("une offre caduque alerte, même si le nom ou l'adresse saisis ressemblent à un essai", async () => {
+    etat.submissionsEmpreinte = [
+      { id: "s1", contactName: "Prénom Fictif", contactEmail: "prenom.fictif@axion-ia.com" },
+    ];
+    h.lignes = [ligne()];
+    const d = dep();
+    const r = await passerGardes(apres, db(), d);
+    expect(r.reprises).toBe(1);
+    expect(h.lignes[0]!.repriseAt).not.toBeNull();
+    expect(d.alerter).toHaveBeenCalledTimes(1);
+  });
+  it("une vraie demande alerte toujours", async () => {
+    etat.submissionsEmpreinte = [
+      { id: "s1", contactName: "Marie Durand", contactEmail: "marie@client.fr" },
+    ];
+    h.lignes = [ligne()];
+    const d = dep();
+    await passerGardes(apres, db(), d);
+    expect(d.alerter).toHaveBeenCalledTimes(1);
+  });
+  it("une orpheline alerte aussi, quel que soit le nom saisi", async () => {
+    etat.submissionsEmpreinte = [{ id: "s1", contactName: "test", contactEmail: "a@b.fr" }];
+    h.lignes = [ligne({ gardeJusquAt: null, promesseClientAt: null })];
+    const d = dep();
+    const r = await passerGardes(apres, db(), d);
+    expect(r.reprises).toBe(1);
+    expect(d.alerter).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("rappel une heure avant (choix de l'apporteur, non coché par défaut)", () => {
+  it("n'est jamais envoyé à un apporteur qui ne l'a pas demandé", async () => {
+    etat.abonnes = [];
+    h.lignes = [ligne()];
+    const d = dep();
+    expect((await passerGardes(new Date("2026-12-16T16:30:00.000Z"), db(), d)).rappels).toBe(0);
+    expect(d.envoyer).not.toHaveBeenCalled();
+    expect(h.lignes[0]!.rappelGardeEnvoyeAt).toBeNull();
+  });
+
   it("part une fois, 1 h avant l'heure limite, et pas avant", async () => {
     h.lignes = [ligne()];
     const d = dep();
@@ -225,7 +304,7 @@ describe("rappel une heure avant", () => {
     expect(d.envoyer).toHaveBeenCalledTimes(1);
   });
 
-  it("ne part pas si le collaborateur a déjà cliqué", async () => {
+  it("ne part pas si l'apporteur a déjà accepté", async () => {
     h.lignes = [ligne({ rappelPersonneAt: new Date("2026-12-16T11:00:00.000Z") })];
     const d = dep();
     await passerGardes(new Date("2026-12-16T16:30:00.000Z"), db(), d);
@@ -242,10 +321,72 @@ describe("rappel une heure avant", () => {
     expect(d.envoyer).toHaveBeenCalledTimes(2);
     expect(h.lignes[0]!.rappelGardeEnvoyeAt).not.toBeNull();
   });
+
+  it.each(["interrupteur-eteint", "donnees-manquantes", "", "indisponible"])(
+    "réponse « %s » : jamais notée « envoyé », la ligne est libérée",
+    async (reponse) => {
+      h.lignes = [ligne()];
+      const d = dep();
+      d.envoyer.mockResolvedValueOnce(reponse);
+      const r = await passerGardes(new Date("2026-12-16T16:10:00.000Z"), db(), d);
+      expect(r.rappels).toBe(0);
+      expect(h.lignes[0]!.rappelGardeEnvoyeAt).toBeNull();
+      expect(h.evenements.filter((e) => e["action"] === "demande.rappel_offre")).toEqual([]);
+    },
+  );
+
+  it.each(["retenu", "fiche-retiree"])(
+    "réponse « %s » : définitif, mais noté « non envoyé » et jamais compté comme envoyé",
+    async (reponse) => {
+      h.lignes = [ligne()];
+      const d = dep();
+      d.envoyer.mockResolvedValueOnce(reponse);
+      const r = await passerGardes(new Date("2026-12-16T16:10:00.000Z"), db(), d);
+      expect(r.rappels).toBe(0);
+      expect(h.lignes[0]!.rappelGardeEnvoyeAt).not.toBeNull();
+      expect(h.evenements.find((e) => e["action"] === "demande.rappel_offre")).toMatchObject({
+        details: { demandeId: "d1", statut: "non_envoye_retenu" },
+      });
+    },
+  );
+
+  it("l'envoi qui lève libère la ligne, sans rien noter", async () => {
+    h.lignes = [ligne()];
+    const d = dep();
+    d.envoyer.mockRejectedValueOnce(new Error("file"));
+    await passerGardes(new Date("2026-12-16T16:10:00.000Z"), db(), d);
+    expect(h.lignes[0]!.rappelGardeEnvoyeAt).toBeNull();
+    expect(h.evenements.filter((e) => e["action"] === "demande.rappel_offre")).toEqual([]);
+  });
+
+  it("aucune adresse : deux passages de suite, une seule note au journal, aucun envoi", async () => {
+    etat.sansEmail = true;
+    h.lignes = [ligne()];
+    const d = dep();
+    await passerGardes(new Date("2026-12-16T16:10:00.000Z"), db(), d);
+    await passerGardes(new Date("2026-12-16T16:15:00.000Z"), db(), d);
+    expect(d.envoyer).not.toHaveBeenCalled();
+    expect(h.lignes[0]!.rappelGardeEnvoyeAt).not.toBeNull();
+    const notes = h.evenements.filter((e) => e["action"] === "demande.rappel_offre");
+    expect(notes).toHaveLength(1);
+    expect(notes[0]).toMatchObject({
+      details: { demandeId: "d1", statut: "non_envoye_sans_adresse" },
+    });
+  });
+
+  it("mise en file réussie : noté « envoyé » une seule fois", async () => {
+    h.lignes = [ligne()];
+    const d = dep();
+    await passerGardes(new Date("2026-12-16T16:10:00.000Z"), db(), d);
+    await passerGardes(new Date("2026-12-16T16:15:00.000Z"), db(), d);
+    const notes = h.evenements.filter((e) => e["action"] === "demande.rappel_offre");
+    expect(notes).toHaveLength(1);
+    expect(notes[0]).toMatchObject({ details: { demandeId: "d1", statut: "envoye" } });
+  });
 });
 
-describe("bascule à l'heure limite", () => {
-  it("reprend à l'heure limite (pas à l'heure du passage), bloque, prévient, alerte", async () => {
+describe("offre caduque à l'heure limite", () => {
+  it("prend en charge à l'heure limite (pas à l'heure du passage) : prise en charge 3.5 datée de l'heure limite, aucun e-mail, une alerte interne", async () => {
     h.lignes = [ligne()];
     const d = dep();
     const r = await passerGardes(new Date("2026-12-16T17:05:00.000Z"), db(), d);
@@ -254,23 +395,15 @@ describe("bascule à l'heure limite", () => {
     expect(l.repriseAt?.toISOString()).toBe(LIMITE.toISOString());
     expect(l.repriseMotif).toBe("garde_echue");
     expect(l.reprisePar).toBe("systeme");
-    expect(h.blocages).toHaveLength(1);
-    expect(h.blocages[0]).toMatchObject({
-      apporteurId: "a1",
-      siren: "123456789",
-      motif: "sans_clic",
-    });
-    expect((h.blocages[0]!.finAt as Date).getTime()).toBeGreaterThan(
-      LIMITE.getTime() + 59 * 86_400_000,
-    );
-    expect(d.envoyer.mock.calls.at(-1)![0]).toMatchObject({
-      etape: "reprise",
-      limite: "18 h 00",
-    });
-    // Même jour que le refus « Déclarable à partir du JJ/MM » : le PREMIER jour déclarable, jamais le dernier bloqué.
-    const fin = h.blocages[0]!.finAt as Date;
-    expect(jourParis(fin)).toBe("2027-02-13");
-    expect(d.envoyer.mock.calls.at(-1)![0]).toMatchObject({ declarableDes: "14 février 2027" });
+    // Verdict G2 / T3 (b) : la caducité CRÉE la prise en charge de l'article 3.5, datée de l'heure limite (et non de
+    // l'heure du passage), pour l'entreprise de la demande ; elle ne vise personne (auteur « systeme »).
+    expect(d.priseEnCharge).toHaveBeenCalledTimes(1);
+    const [siren, siret, quand] = d.priseEnCharge.mock.calls[0]!;
+    expect(siren).toBe("123456789");
+    expect(siret ?? null).toBeNull();
+    expect((quand as Date).toISOString()).toBe(LIMITE.toISOString());
+    // Pas une pénalité : ni e-mail à l'apporteur ni écriture sur ses autres droits.
+    expect(d.envoyer).not.toHaveBeenCalled();
     expect(d.alerter).toHaveBeenCalledTimes(1);
     expect(d.alerter.mock.calls[0]![0]).toMatchObject({ etape: "reprise", motif: "garde_echue" });
     // RGPD C7 : l'alerte Telegram ne reçoit ni prénom ni entreprise.
@@ -279,48 +412,103 @@ describe("bascule à l'heure limite", () => {
     expect(h.evenements.some((e) => e.action === "demande.reprise")).toBe(true);
   });
 
-  it("est idempotent : un second passage ne refait ni blocage, ni e-mail, ni alerte", async () => {
+  it("est idempotent : un second passage ne refait ni écriture ni alerte", async () => {
     h.lignes = [ligne()];
     const d = dep();
     await passerGardes(new Date("2026-12-16T17:05:00.000Z"), db(), d);
     const r = await passerGardes(new Date("2026-12-16T17:10:00.000Z"), db(), d);
     expect(r.reprises).toBe(0);
-    expect(h.blocages).toHaveLength(1);
-    expect(d.envoyer).toHaveBeenCalledTimes(1);
+    expect(d.alerter).toHaveBeenCalledTimes(1);
+    expect(d.priseEnCharge).toHaveBeenCalledTimes(1);
+  });
+
+  it("acceptation et caducité ne se cumulent jamais : une demande acceptée ne crée AUCUNE prise en charge", async () => {
+    h.lignes = [ligne({ rappelPersonneAt: new Date("2026-12-16T16:59:59.000Z") })];
+    const d = dep();
+    await passerGardes(new Date("2026-12-16T17:05:00.000Z"), db(), d);
+    expect(d.priseEnCharge).not.toHaveBeenCalled();
+  });
+
+  it("sans SIREN : pas de prise en charge possible, la demande reste « à traiter » avec une trace pour la console", async () => {
+    h.lignes = [ligne({ siren: null })];
+    const d = dep();
+    expect((await passerGardes(new Date("2026-12-16T17:05:00.000Z"), db(), d)).reprises).toBe(1);
+    expect(d.priseEnCharge).not.toHaveBeenCalled();
+    expect(h.evenements.some((e) => e.action === "demande.prise_en_charge_sans_siren")).toBe(true);
+  });
+
+  it("si la prise en charge ne peut pas s'écrire : la caducité est défaite, le passage suivant réessaie (jamais une reprise sans blocage)", async () => {
+    h.lignes = [ligne()];
+    const d = dep();
+    d.priseEnCharge.mockRejectedValueOnce(new Error("panne"));
+    expect((await passerGardes(new Date("2026-12-16T17:05:00.000Z"), db(), d)).reprises).toBe(0);
+    expect(h.lignes[0]!.repriseAt).toBeNull();
+    expect((await passerGardes(new Date("2026-12-16T17:10:00.000Z"), db(), d)).reprises).toBe(1);
+    expect(d.priseEnCharge).toHaveBeenCalledTimes(2);
+  });
+
+  // Verdict n° 2 : une prise en charge qui échoue sans cesse n'est plus silencieuse (alerte dès le 2e échec).
+  it("alerte à partir du 2e échec de la prise en charge, pas au 1er, sans identité ; remise à zéro après un succès", async () => {
+    h.lignes = [ligne({ id: "dAlerte" })];
+    const d = dep();
+    d.priseEnCharge.mockRejectedValue(new Error("panne"));
+    await passerGardes(new Date("2026-12-16T17:05:00.000Z"), db(), d);
+    expect(sig.signaler).not.toHaveBeenCalled();
+    await passerGardes(new Date("2026-12-16T17:10:00.000Z"), db(), d);
+    expect(sig.signaler).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(sig.signaler.mock.calls[0])).not.toMatch(/Camille|exemple\.invalid/);
+    await passerGardes(new Date("2026-12-16T17:15:00.000Z"), db(), d);
+    expect(sig.signaler).toHaveBeenCalledTimes(2);
+    // Succès : la ligne passe, le compteur repart de zéro.
+    d.priseEnCharge.mockResolvedValue({ ok: true });
+    expect((await passerGardes(new Date("2026-12-16T17:20:00.000Z"), db(), d)).reprises).toBe(1);
+    h.lignes = [ligne({ id: "dAlerte" })];
+    d.priseEnCharge.mockRejectedValueOnce(new Error("panne"));
+    await passerGardes(new Date("2026-12-16T17:25:00.000Z"), db(), d);
+    expect(sig.signaler).toHaveBeenCalledTimes(2);
+  });
+
+  it("un refus autre que « occupee » (ex. fenetre_premier_rang) laisse une trace pour la console", async () => {
+    h.lignes = [ligne({ id: "dRefus" })];
+    const d = dep();
+    d.priseEnCharge.mockResolvedValue({ ok: false, motif: "fenetre_premier_rang" });
+    await passerGardes(new Date("2026-12-16T17:05:00.000Z"), db(), d);
+    expect(
+      h.evenements.some(
+        (e) =>
+          e.action === "demande.prise_en_charge_refusee" &&
+          (e.details as { motif?: string }).motif === "fenetre_premier_rang",
+      ),
+    ).toBe(true);
+  });
+
+  it("« occupee » : aucune trace de refus (la règle s'applique déjà)", async () => {
+    h.lignes = [ligne({ id: "dOccupee" })];
+    const d = dep();
+    d.priseEnCharge.mockResolvedValue({ ok: false, motif: "occupee" });
+    await passerGardes(new Date("2026-12-16T17:05:00.000Z"), db(), d);
+    expect(h.evenements.some((e) => e.action === "demande.prise_en_charge_refusee")).toBe(false);
+  });
+
+  it("ne dépend pas de l'identité : l'alerte part même si la fiche ne se lit pas", async () => {
+    etat.identiteErreur = true;
+    h.lignes = [ligne()];
+    const d = dep();
+    expect((await passerGardes(new Date("2026-12-16T17:05:00.000Z"), db(), d)).reprises).toBe(1);
     expect(d.alerter).toHaveBeenCalledTimes(1);
   });
 
-  it("ne reprend jamais une demande déjà cliquée", async () => {
+  it("ne reprend jamais une demande déjà acceptée", async () => {
     h.lignes = [ligne({ rappelPersonneAt: new Date("2026-12-16T16:59:59.000Z") })];
     const d = dep();
     expect((await passerGardes(new Date("2026-12-16T17:05:00.000Z"), db(), d)).reprises).toBe(0);
     expect(h.lignes[0]!.repriseAt).toBeNull();
-    expect(h.blocages).toHaveLength(0);
   });
 
   it("ne touche pas une demande hors du régime", async () => {
     h.lignes = [ligne({ regime: null })];
     const d = dep();
     expect((await passerGardes(new Date("2026-12-16T17:05:00.000Z"), db(), d)).reprises).toBe(0);
-  });
-
-  it("l'apporteur tenait déjà l'entreprise par une présentation née avant la réception : aucun blocage", async () => {
-    etat.luiMeme = true;
-    h.lignes = [ligne()];
-    await passerGardes(new Date("2026-12-16T17:05:00.000Z"), db(), dep());
-    expect(h.blocages).toHaveLength(0);
-    // La lecture porte sur l'instant de réception de la demande, pas sur l'heure du passage.
-    expect(etat.luiMemeAppels[0]).toMatchObject({
-      apporteurId: "a1",
-      siren: "123456789",
-      recuAt: new Date("2026-12-16T10:00:00.000Z"),
-    });
-  });
-
-  it("sans SIREN, bloque par l'empreinte de l'e-mail du client (jamais l'adresse)", async () => {
-    h.lignes = [ligne({ siren: null })];
-    await passerGardes(new Date("2026-12-16T17:05:00.000Z"), db(), dep());
-    expect(h.blocages[0]).toMatchObject({ siren: null, empreinteEmail: "h".repeat(64) });
   });
 
   it("tolère une colonne absente (P2022) : sortie silencieuse", async () => {
@@ -332,7 +520,7 @@ describe("bascule à l'heure limite", () => {
 
 describe("poserGarde et régime", () => {
   it("le régime ne vaut pour personne tant que l'avenant final (L8) n'existe pas", async () => {
-    expect(await regimeDemande("a1", new Date())).toBe(false);
+    expect(await regimeDemande("a1", new Date())).toBeNull();
     h.lignes = [ligne({ regime: null, gardeJusquAt: null })];
     const r = await poserGarde(
       { id: "d1", memberId: "m1", apporteurId: "a1", siren: "123456789" },
@@ -394,7 +582,8 @@ describe("correction 2 : doublons bornés, avec échéance, SIREN sinon empreint
     const w = etat.demandesFirstWhere[0] as { OR: Array<Record<string, { gt: Date }>> };
     expect(w.OR[0]!.gardeJusquAt!.gt.getTime()).toBe(RECUE.getTime());
     expect(w.OR[1]!.rappelPersonneAt!.gt.getTime()).toBe(RECUE.getTime() - 60 * 86_400_000);
-    expect(JSON.stringify(w)).not.toContain('"not":null');
+    // La BORNE porte sur le OU (« promesseClientAt not null » filtre l'origine, il ne débride rien).
+    expect(JSON.stringify(w.OR)).not.toContain('"not":null');
   });
 
   it("un doublon reçoit sa PROPRE échéance (sinon personne ne le reprend jamais)", async () => {
@@ -413,16 +602,40 @@ describe("correction 2 : doublons bornés, avec échéance, SIREN sinon empreint
     expect(h.lignes[0]!.gardeJusquAt!.getTime()).toBeGreaterThan(RECUE.getTime());
   });
 
-  it("l'échéance du doublon est vue par le passage : reprise SANS blocage si l'apporteur tient déjà l'entreprise", async () => {
-    h.lignes = [ligne()];
-    etat.dejaFirst = { id: "d0" };
-    const r = await passerGardes(new Date("2026-12-16T17:05:00.000Z"), db(), dep());
-    expect(r.reprises).toBe(1);
-    expect(h.lignes[0]!.repriseAt?.toISOString()).toBe(LIMITE.toISOString());
-    expect(h.blocages).toHaveLength(0);
+  it("un doublon se ferme à l'heure limite de l'offre d'origine quand elle court encore", async () => {
+    h.lignes = PAS_GARDEE();
+    // Reçu à 16 h 30 (Paris) : sa PROPRE limite serait le lendemain 11 h ; l'origine finit à 18 h le jour même.
+    const recueSoir = new Date("2026-12-16T15:30:00.000Z");
+    const origine = new Date("2026-12-16T17:00:00.000Z");
+    etat.dejaFirst = { id: "d0", gardeJusquAt: origine } as never;
+    await poserGarde(
+      { id: "d1", memberId: "m1", apporteurId: "a1", siren: "123456789" },
+      recueSoir,
+      null,
+      db(),
+      OUI,
+    );
+    expect(h.lignes[0]!.gardeJusquAt).toEqual(origine);
+    expect(h.lignes[0]!.gardeJusquAt).not.toEqual(new Date("2026-12-17T10:00:00.000Z"));
   });
 
-  it("suit un doublon de la réception à l'échéance : aucun rappel, aucun e-mail de reprise", async () => {
+  it("l'origine d'un doublon est DÉTERMINISTE : une vraie offre (promesse posée), l'heure limite la plus lointaine", async () => {
+    h.lignes = PAS_GARDEE();
+    await poserGarde(
+      { id: "d1", memberId: "m1", apporteurId: "a1", siren: "123456789" },
+      RECUE,
+      null,
+      db(),
+      OUI,
+    );
+    expect(etat.demandesFirstWhere[0]).toMatchObject({ promesseClientAt: { not: null } });
+    expect(etat.demandesFirstOrdre[0]).toEqual([
+      { gardeJusquAt: { sort: "desc", nulls: "last" } },
+      { id: "asc" },
+    ]);
+  });
+
+  it("suit un doublon de la réception à l'échéance : aucun rappel, aucun e-mail", async () => {
     h.lignes = PAS_GARDEE();
     etat.dejaFirst = { id: "d0" };
     const r = await poserGarde(
@@ -443,36 +656,44 @@ describe("correction 2 : doublons bornés, avec échéance, SIREN sinon empreint
     expect(h.lignes[0]!.rappelGardeEnvoyeAt).toBeNull();
     expect(d.envoyer).not.toHaveBeenCalled();
 
-    // À l'échéance : remis à « à appeler par nous », sans e-mail ni blocage.
+    // À l'échéance : fermé avec l'offre d'origine, SANS prise en charge, SANS alerte, sans e-mail.
     etat.dejaFirst = { id: "d0" };
     const apres = await passerGardes(new Date(limite.getTime() + 5 * 60_000), db(), d);
     expect(apres.rappels).toBe(0);
-    expect(apres.reprises).toBe(1);
+    expect(apres.reprises).toBe(0);
     expect(h.lignes[0]!.repriseAt?.getTime()).toBe(limite.getTime());
+    expect(h.lignes[0]!.repriseMotif).toBe("garde_doublon_clos");
+    expect(d.priseEnCharge).not.toHaveBeenCalled();
+    expect(d.alerter).not.toHaveBeenCalled();
     expect(d.envoyer).not.toHaveBeenCalled();
-    expect(h.blocages).toHaveLength(0);
   });
 
-  it("sans SIREN : le doublon se cherche par l'empreinte de l'e-mail", async () => {
-    h.lignes = PAS_GARDEE();
-    etat.submissionsEmpreinte = [{ id: "s0" }];
-    etat.dejaFirst = { id: "d0" };
-    const r = await poserGarde(
-      { id: "d1", memberId: "m1", apporteurId: "a1", siren: null },
-      RECUE,
-      "h".repeat(64),
-      db(),
-      OUI,
-    );
-    expect(r).toEqual({ statut: "doublon" });
-    expect(JSON.stringify(etat.demandesFirstWhere[0])).toContain('"submissionId":{"in":["s0"]}');
+  // Verdict n° 2, B1 : aucune offre sans SIREN (rien ne créerait la réservation promise après une acceptation).
+  it("B1 : sans SIREN, AUCUNE offre n'est posée (hors_regime, rien d'écrit), avec ou sans doublon ni empreinte", async () => {
+    for (const empreinte of [null, "h".repeat(64)]) {
+      for (const siren of [null, ""]) {
+        h.lignes = PAS_GARDEE();
+        etat.dejaFirst = { id: "d0" };
+        const avant = JSON.stringify(h.lignes);
+        const r = await poserGarde(
+          { id: "d1", memberId: "m1", apporteurId: "a1", siren },
+          RECUE,
+          empreinte,
+          db(),
+          OUI,
+        );
+        expect(r).toEqual({ statut: "hors_regime" });
+        expect(JSON.stringify(h.lignes)).toBe(avant);
+        expect(h.lignes[0]!.regime).toBeNull();
+        expect(h.lignes[0]!.gardeJusquAt).toBeNull();
+      }
+    }
   });
 
-  it("sans SIREN ni empreinte : pas de doublon, garde posée", async () => {
+  it("B1 : avec SIREN, l'offre est bien posée (le garde-fou ne ferme pas tout)", async () => {
     h.lignes = PAS_GARDEE();
-    etat.dejaFirst = { id: "d0" };
     const r = await poserGarde(
-      { id: "d1", memberId: "m1", apporteurId: "a1", siren: null },
+      { id: "d1", memberId: "m1", apporteurId: "a1", siren: "123456789" },
       RECUE,
       null,
       db(),
@@ -482,52 +703,119 @@ describe("correction 2 : doublons bornés, avec échéance, SIREN sinon empreint
   });
 });
 
-describe("correction 3 : l'alerte part même si l'identité ne se lit pas", () => {
-  it("lireIdentite lève : alerte envoyée avec les valeurs par défaut", async () => {
-    etat.identiteErreur = true;
-    h.lignes = [ligne({ siren: "123456789" })];
+describe("C3 : sous régime, l'interrupteur éteint ou illisible échoue FERMÉ (verdict n° 3)", () => {
+  const LIGNE = { id: "d1", memberId: "m1", apporteurId: "a1", siren: "123456789" };
+
+  for (const [nom, regler] of [
+    ["éteint", () => (etat.allume = false)],
+    ["illisible", () => (etat.interrupteurErreur = true)],
+  ] as const) {
+    it(`interrupteur ${nom} : la Société reprend, le régime est écrit sur la ligne, aucune offre`, async () => {
+      regler();
+      h.lignes = PAS_GARDEE();
+      const r = await poserGarde(LIGNE, RECUE, null, db(), OUI);
+      expect(r).toEqual({ statut: "prise_en_charge" });
+      expect(h.lignes[0]).toMatchObject({
+        regime: "garde_v3",
+        repriseAt: RECUE,
+        reprisePar: "systeme",
+        gardeJusquAt: null,
+      });
+    });
+  }
+
+  it("hors régime, l'interrupteur (éteint ou illisible) ne change rien : hors_regime, rien d'écrit", async () => {
+    etat.interrupteurErreur = true;
+    h.lignes = PAS_GARDEE();
+    const avant = JSON.stringify(h.lignes);
+    const r = await poserGarde(LIGNE, RECUE, null, db(), async () => false);
+    expect(r).toEqual({ statut: "hors_regime" });
+    expect(JSON.stringify(h.lignes)).toBe(avant);
+  });
+
+  it("une ligne née AVEC son régime (écrit à la création) reçoit quand même son offre", async () => {
+    h.lignes = [ligne({ gardeJusquAt: null, promesseClientAt: null })];
+    const r = await poserGarde(LIGNE, RECUE, null, db(), OUI);
+    expect(r.statut).toBe("garde");
+    expect(h.lignes[0]!.gardeJusquAt).not.toBeNull();
+  });
+
+  it("`non_ecrit` : la ligne née sous régime sans offre est reprise par la Société après 10 min, datée de la réception, avec alerte", async () => {
+    const creeAt = new Date("2026-12-16T09:30:00.000Z");
+    h.lignes = [ligne({ gardeJusquAt: null, promesseClientAt: null, creeAt })];
     const d = dep();
-    const r = await passerGardes(new Date("2026-12-16T17:05:00.000Z"), db(), d);
+    const apres = new Date(creeAt.getTime() + 11 * 60_000);
+    const r = await passerGardes(apres, db(), d);
     expect(r.reprises).toBe(1);
+    expect(h.lignes[0]).toMatchObject({ repriseAt: creeAt, reprisePar: "systeme" });
     expect(d.alerter).toHaveBeenCalledTimes(1);
-    // RGPD C7 : même illisible ou lisible, l'identité ne part plus dans l'alerte.
-    expect(d.alerter.mock.calls[0]![0]).toMatchObject({ motif: "garde_echue" });
-    expect(d.alerter.mock.calls[0]![0]).not.toHaveProperty("entreprise");
-    expect(d.alerter.mock.calls[0]![0]).not.toHaveProperty("prenomPersonne");
+    // Idempotent.
+    expect((await passerGardes(apres, db(), d)).reprises).toBe(0);
   });
 
-  it("e-mail de reprise « indisponible » : retenté (3 essais au plus), l'alerte part quand même", async () => {
-    h.lignes = [ligne()];
-    const d = dep();
-    d.envoyer.mockResolvedValueOnce("indisponible").mockResolvedValueOnce("envoye");
-    await passerGardes(new Date("2026-12-16T17:05:00.000Z"), db(), d);
-    expect(d.envoyer).toHaveBeenCalledTimes(2);
-    expect(d.alerter).toHaveBeenCalledTimes(1);
+  it("une ligne appel_v4 sans heure limite ni état n'est PAS reprise ici : l'échéance (appel_sans_offre) est seule à la reprendre", async () => {
+    for (const allume of [true, false]) {
+      etat.allume = allume;
+      h.lignes = [ligne({ regime: "appel_v4", gardeJusquAt: null, promesseClientAt: null })];
+      const d = dep();
+      const r = await passerGardes(new Date("2026-12-16T17:30:00.000Z"), db(), d);
+      expect(r.reprises).toBe(0);
+      expect(h.lignes[0]!.repriseAt).toBeNull();
+      expect(d.envoyer).not.toHaveBeenCalled();
+      expect(d.alerter).not.toHaveBeenCalled();
+    }
   });
 
-  it("e-mail de reprise qui lève : alerte envoyée", async () => {
-    h.lignes = [ligne()];
-    const d = dep();
-    d.envoyer.mockRejectedValue(new Error("file"));
-    await passerGardes(new Date("2026-12-16T17:05:00.000Z"), db(), d);
-    expect(d.alerter).toHaveBeenCalledTimes(1);
+  it("une ligne appel_v4 avec un état d'option n'est jamais prise pour une orpheline", async () => {
+    h.lignes = [
+      ligne({
+        regime: "appel_v4",
+        gardeJusquAt: null,
+        promesseClientAt: null,
+        appelEtat: "option",
+      }),
+    ];
+    const r = await passerGardes(new Date("2026-12-16T17:30:00.000Z"), db(), dep());
+    expect(r.reprises).toBe(0);
+    expect(h.lignes[0]!.repriseAt).toBeNull();
+  });
+
+  it("avant 10 minutes, la ligne sans offre n'est pas touchée (la pose suit la création)", async () => {
+    const creeAt = new Date("2026-12-16T09:30:00.000Z");
+    h.lignes = [ligne({ gardeJusquAt: null, promesseClientAt: null, creeAt })];
+    const r = await passerGardes(new Date(creeAt.getTime() + 5 * 60_000), db(), dep());
+    expect(r.reprises).toBe(0);
+    expect(h.lignes[0]!.repriseAt).toBeNull();
+  });
+
+  it("une ligne avec offre, ou acceptée, n'est jamais prise pour une orpheline", async () => {
+    const creeAt = new Date("2026-12-16T09:30:00.000Z");
+    h.lignes = [
+      ligne({ id: "a", gardeJusquAt: new Date("2026-12-16T17:00:00.000Z"), creeAt }),
+      ligne({ id: "b", gardeJusquAt: null, rappelPersonneAt: creeAt, creeAt }),
+    ];
+    const r = await passerGardes(new Date(creeAt.getTime() + 9 * 3_600_000), db(), dep());
+    expect(h.lignes.find((l) => l.id === "b")!.repriseAt).toBeNull();
+    expect(r.reprises).toBe(1); // « a » : offre échue à 17 h, c'est la caducité normale, pas l'orpheline
   });
 });
 
-describe("correction 4 : le conflit avec une autre personne est tranché à la réception", () => {
-  it("une autre personne occupe l'entreprise : reprise tout de suite, aucun blocage contre l'apporteur", async () => {
-    h.lignes = [{ ...ligne({ regime: null, gardeJusquAt: null }), rappelAxionAt: null } as Ligne];
-    etat.occupee = true;
-    const r = await poserGarde(
-      { id: "d1", memberId: "m1", apporteurId: "a1", siren: "123456789" },
-      RECUE,
-      null,
-      db(),
-      OUI,
-    );
-    expect(r).toEqual({ statut: "bloque" });
-    expect(h.lignes[0]!.repriseAt).toEqual(RECUE);
-    expect(h.lignes[0]!.gardeJusquAt).toBeNull();
-    expect(h.blocages).toHaveLength(0);
+describe("etatRegistreApporteur : l'état ENREGISTRÉ par le contrôle du registre, sans appel réseau", () => {
+  const client = (ligne: { etat: string } | null) => ({
+    apporteurControleRegistre: {
+      findUnique: vi.fn(async () => ligne),
+    } as never,
+  });
+
+  it("« fermee » : inactive connue ; « active » : active connue", async () => {
+    expect(await etatRegistreApporteur(client({ etat: "fermee" }), "a1")).toBe("fermee");
+    expect(await etatRegistreApporteur(client({ etat: "active" }), "a1")).toBe("active");
+  });
+
+  it("aucune ligne, « introuvable », valeur inattendue ou délégué absent : inconnu", async () => {
+    expect(await etatRegistreApporteur(client(null), "a1")).toBe("inconnu");
+    expect(await etatRegistreApporteur(client({ etat: "introuvable" }), "a1")).toBe("inconnu");
+    expect(await etatRegistreApporteur(client({ etat: "indisponible" }), "a1")).toBe("inconnu");
+    expect(await etatRegistreApporteur({}, "a1")).toBe("inconnu");
   });
 });

@@ -17,7 +17,6 @@ import {
   DEDUCTION_JOURNEE_IA,
   DELAI_DEDUCTION_JOURS,
   DELAI_DEMANDE_REMBOURSEMENT_JOURS,
-  DELAI_RAPPORT_JOURS_OUVRES,
   DELAI_REPONSE_REMBOURSEMENT_JOURS,
   EXEMPLE_TYPE,
   MAJORATION_PLANCHER_COUT_HORAIRE_PCT,
@@ -56,6 +55,11 @@ function plafondParPersonne(): string {
 
 /** La micro-ligne du premier échange (source : `PREMIER_CONTACT`), première lettre en capitale. */
 export const PREMIER_ECHANGE = `${PREMIER_CONTACT.charAt(0).toUpperCase()}${PREMIER_CONTACT.slice(1)}.`;
+/** La même micro-ligne, écrite comme la maquette : « … gratuit et sans engagement ». */
+export const PREMIER_ECHANGE_ET = PREMIER_ECHANGE.replace(
+  ", sans engagement",
+  " et sans engagement",
+);
 
 export const CLE_PAGE = "journee-ia" as const;
 export const CHEMIN = "/journee-ia";
@@ -81,7 +85,9 @@ export const FIL = [
 // ── Premier écran : titre, quatre piliers, prix, En bref ────────────────────────────────────────────────────────────
 
 export const H1 = {
-  avant: "Journée IA, chez vous : au moins ",
+  /** Première ligne du titre (maquette) : en petit, au-dessus de la promesse. */
+  pre: "Journée IA, chez vous\u00a0:",
+  avant: "au moins ",
   accent: SEUIL_EUR,
   apres: " HT de gains identifiés par an",
 } as const;
@@ -93,7 +99,7 @@ export const PILIERS = [
   {
     id: "p1",
     icone: "j-euro",
-    gros: `Au moins ${SEUIL_EUR}`,
+    gros: SEUIL_EUR,
     court: "HT de gains identifiés par an, sinon remboursée",
     long: null,
     conditions: true,
@@ -164,7 +170,7 @@ export const RECEVEZ = {
     {
       icone: "j-rapport",
       fort: "Un rapport en heures et en euros.",
-      detail: `Plan d’action priorisé, sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés.`,
+      detail: `Plan d’action priorisé, sur 90 jours.`,
     },
     {
       icone: "j-vitrine",
@@ -188,10 +194,10 @@ export const RECEVEZ = {
   parPersonne: plafondParPersonne(),
   perimetre: "Les autres prestations sont sur devis.",
   rembourse: {
-    fort: `Moins de ${SEUIL_HT} de gains identifiés par an dans votre rapport ? La journée vous est remboursée intégralement.`,
+    fort: `Au moins ${SEUIL_HT} de gains identifiés par an. Sinon, la journée est remboursée intégralement.`,
     detail: `Sur demande écrite, hors heures de dépassement (CGV art. 47.10). ${CONDITION_GARANTIE}`,
   },
-  gratuit: PREMIER_ECHANGE,
+  gratuit: PREMIER_ECHANGE_ET,
   note: {
     lien: "Conditions de remboursement et de la suite",
     suite: ` · devis de mise en place recommandée dans votre rapport, au moins ${eur(SEUIL_DEVIS_DEDUCTION_EUR)} HT hors abonnements, hébergement et maintenance, une seule fois ; ni les formations ni les audits ; pas si la journée est remboursée.`,
@@ -243,10 +249,10 @@ export const DEROULE = {
     {
       id: "rapport",
       scene: "scene-apres",
-      alt: "Un calendrier de dix jours ouvrés dont le dernier est coché, et la feuille du rapport sur le bureau.",
+      alt: "Un tableau de barres en hausse au mur, et la feuille du rapport sur le bureau.",
       titre: "Ensuite, votre rapport.",
       inverse: true,
-      geant: { avant: "", nombre: String(DELAI_RAPPORT_JOURS_OUVRES), apres: "jours ouvrés" },
+      geant: { avant: "", nombre: "90", apres: "jours : votre plan d’action" },
     },
   ],
 } as const;
@@ -282,7 +288,7 @@ function exempleCalcul(): string {
 export const CONDITIONS = {
   resume: "Conditions",
   paragraphes: [
-    `Dans votre rapport, remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés après la journée, nous chiffrons ce que votre entreprise peut gagner sur une année pleine en appliquant le plan : pour chaque tâche retenue, les heures gagnées par semaine × ${EXEMPLE_TYPE.semainesTravaillees} semaines × le coût horaire charges comprises que vous nous indiquez, les dépenses évitées, et les erreurs, retards et pénalités évités. Ce coût n’est jamais retenu en dessous du salaire minimum horaire brut majoré de ${MAJORATION_PLANCHER_COUT_HORAIRE_PCT} %, sauf pour les heures de bénévoles d’une association, comptées au coût que vous déclarez. Nous retirons seulement le coût des abonnements et licences des outils nécessaires.`,
+    `Dans votre rapport, nous chiffrons ce que votre entreprise peut gagner sur une année pleine en appliquant le plan : pour chaque tâche retenue, les heures gagnées par semaine × ${EXEMPLE_TYPE.semainesTravaillees} semaines × le coût horaire charges comprises que vous nous indiquez, les dépenses évitées, et les erreurs, retards et pénalités évités. Ce coût n’est jamais retenu en dessous du salaire minimum horaire brut majoré de ${MAJORATION_PLANCHER_COUT_HORAIRE_PCT} %, sauf pour les heures de bénévoles d’une association, comptées au coût que vous déclarez. Nous retirons seulement le coût des abonnements et licences des outils nécessaires.`,
     exempleCalcul(),
     "Nous n’annonçons jamais un gain à l’avance.",
   ],
@@ -350,7 +356,7 @@ const Q = "\u00a0?";
 export const FAQ_VISIBLES: ReadonlyArray<QuestionJournee> = [
   {
     q: `Qu’est-ce que la Journée IA${Q}`,
-    r: `La Journée IA est une journée d’Axion-IA.com dans vos locaux : l’audit de vos tâches le matin, la formation de jusqu’à ${PERSONNES_MAX} personnes l’après-midi, le point avec vous le soir, puis un rapport chiffré sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés. Elle s’adresse aux entreprises, associations, collectivités et administrations, partout en France. Pour votre métier : l’IA par secteur.`,
+    r: `La Journée IA est une journée d’Axion-IA.com dans vos locaux : l’audit de vos tâches le matin, la formation de jusqu’à ${PERSONNES_MAX} personnes l’après-midi, le point avec vous le soir, puis un rapport chiffré. Elle s’adresse aux entreprises, associations, collectivités et administrations, partout en France. Pour votre métier : l’IA par secteur.`,
     liens: [{ texte: "l’IA par secteur", href: "/fr/secteurs" }],
   },
   {
@@ -384,7 +390,7 @@ export const FAQ_VISIBLES: ReadonlyArray<QuestionJournee> = [
   },
   {
     q: `Que se passe-t-il après la Journée IA${Q}`,
-    r: `Après la Journée IA, vous recevez votre rapport sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, avec le plan d’action sur 90 jours. La suite, c’est vous qui la décidez. Pour le mettre en place, vous recevez un devis écrit : la mise en place de l’IA. Pour un audit plus poussé : l’audit IA.`,
+    r: `Après la Journée IA, vous recevez votre rapport, avec le plan d’action sur 90 jours. La suite, c’est vous qui la décidez. Pour le mettre en place, vous recevez un devis écrit : la mise en place de l’IA. Pour un audit plus poussé : l’audit IA.`,
     liens: [
       { texte: "la mise en place de l’IA", href: "/fr/implementation" },
       { texte: "l’audit IA", href: "/fr/audit" },
@@ -409,7 +415,7 @@ export const FAQ_PLUS = {
 // ── Appel final ─────────────────────────────────────────────────────────────────────────────────────────────────────
 
 export const APPEL_FINAL = {
-  titre: { avant: "Où partent vos heures ? ", accent: "Parlons-en." },
-  appui: PREMIER_ECHANGE,
+  titre: { avant: "Où partent vos heures\u00a0? ", accent: "Parlons-en." },
+  appui: PREMIER_ECHANGE_ET,
   decide: { href: "/fr/contact", libelle: "Déjà décidé ? Fixons la date ensemble" },
 } as const;

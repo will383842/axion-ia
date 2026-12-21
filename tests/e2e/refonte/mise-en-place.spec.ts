@@ -1,17 +1,36 @@
 import { test, expect, type Page } from "@playwright/test";
-import { activerApercu, axeSansErreur, eteindreApercu, liensDuMain } from "./outils";
+import {
+  activerApercu,
+  axeSansErreur,
+  eteindreApercu,
+  pageAllumee,
+  robotsAttendu,
+  verifierLiensDuMain,
+} from "./outils";
+
+// CI : chaque page vérifie axe et tous les liens de <main> ; 30 s ne suffisent pas sur un runner chargé (audit du 17/12).
+test.describe.configure({ timeout: 90_000 });
 
 /**
  * « Mise en place de l'IA » v2027 : hub et gabarit par fonction, en APERÇU ADMIN (la clé reste à « ancienne »).
  * Projet `chromium` seulement (cookie d'aperçu `Secure`). Aucun formulaire dans ces pages : aucun envoi.
  */
 const PAGES = [
-  { chemin: "/fr/implementation", h1: /Mise en place de l’IA/ },
+  {
+    chemin: "/fr/implementation",
+    cle: "mise-en-place",
+    h1: /Mise en place de l’IA[\s\u00a0\u202f]: la même équipe produit plus/,
+  },
   {
     chemin: "/fr/implementation/par-fonction/service-client",
-    h1: /Automatiser votre service client/,
+    cle: "mise-en-place-fonction",
+    h1: /Service client et IA[\s\u00a0\u202f]: la même équipe répond plus vite/,
   },
-  { chemin: "/fr/implementation/par-fonction/ventes-prospection", h1: /Automatiser vos ventes/ },
+  {
+    chemin: "/fr/implementation/par-fonction/ventes-prospection",
+    cle: "mise-en-place-fonction",
+    h1: /Ventes et IA[\s\u00a0\u202f]: la même équipe relance plus tôt/,
+  },
 ] as const;
 
 /** Largeurs de la consigne : 390, 768, 1440 + iPhone SE (375) et Galaxy S (360). */
@@ -57,7 +76,7 @@ test.describe("aperçu allumé", () => {
   });
 
   for (const p of PAGES) {
-    test(`${p.chemin} : H1, noindex, marqueur, axe, liens`, async ({ page }) => {
+    test(`${p.chemin} : H1, robots, marqueur, axe, liens`, async ({ page }) => {
       const erreurs: string[] = [];
       page.on("console", (m) => {
         if (m.type() === "error") erreurs.push(m.text());
@@ -70,13 +89,10 @@ test.describe("aperçu allumé", () => {
       await expect(page.locator('.p27[data-refonte="2027"]')).toHaveCount(1);
       await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute(
         "content",
-        /noindex/,
+        robotsAttendu(p.cle),
       );
       await axeSansErreur(page);
-      for (const href of await liensDuMain(page)) {
-        const rep = await page.request.get(href, { maxRedirects: 5 });
-        expect(rep.status(), href).toBeLessThan(400);
-      }
+      await verifierLiensDuMain(page);
       expect(erreurs).toEqual([]);
     });
 
@@ -105,27 +121,49 @@ test.describe("aperçu allumé", () => {
     }
   }
 
-  test("une tuile s'ouvre au clavier et l'accordéon est exclusif", async ({ page }) => {
+  test("une question de la FAQ s'ouvre au clavier et l'accordéon est exclusif", async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/fr/implementation/par-fonction/service-client");
-    const tuiles = page.locator("details.mp-tile");
-    await tuiles.nth(0).locator("summary").focus();
+    const questions = page.locator(".mp-faq details[name]");
+    await questions.nth(0).locator("summary").focus();
     await page.keyboard.press("Enter");
-    await expect(tuiles.nth(0)).toHaveAttribute("open", "");
-    await tuiles.nth(1).locator("summary").focus();
+    await expect(questions.nth(0)).toHaveAttribute("open", "");
+    await questions.nth(1).locator("summary").focus();
     await page.keyboard.press("Enter");
-    await expect(tuiles.nth(0)).not.toHaveAttribute("open", "");
+    await expect(questions.nth(0)).not.toHaveAttribute("open", "");
   });
 });
 
-test("aperçu éteint : aucune trace de la v2027 sur les pages publiques", async ({ page }) => {
-  await eteindreApercu(page);
-  for (const chemin of ["/fr/implementation", "/fr/implementation/par-fonction/service-client"]) {
-    const r = await page.goto(chemin);
-    expect(r?.ok()).toBe(true);
-    const html = await page.content();
-    expect(html).not.toContain('data-refonte="2027"');
-    expect(html).not.toContain("/refonte/pages/mise-en-place.css");
-    expect(html).not.toContain("/refonte/socle-2027.css");
-  }
-});
+test(
+  pageAllumee("mise-en-place") || pageAllumee("mise-en-place-fonction")
+    ? "aperçu éteint : le public reçoit la nouvelle page là où l'interrupteur est allumé (marqueur, feuille, index,follow), l'ancienne ailleurs"
+    : "aperçu éteint : aucune trace de la v2027 sur les pages publiques",
+  async ({ page }) => {
+    await eteindreApercu(page);
+    for (const [chemin, cle] of [
+      ["/fr/implementation", "mise-en-place"],
+      ["/fr/implementation/par-fonction/service-client", "mise-en-place-fonction"],
+    ] as const) {
+      const r = await page.goto(chemin);
+      expect(r?.ok()).toBe(true);
+      const html = await page.content();
+      if (pageAllumee(cle)) {
+        expect(html).toContain('data-refonte="2027"');
+        expect(html).toContain(`data-page="${cle}"`);
+        expect(html).toContain("/refonte/pages/mise-en-place.css");
+        await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute(
+          "content",
+          robotsAttendu(cle),
+        );
+      } else {
+        expect(html).not.toContain('data-refonte="2027"');
+        expect(html).not.toContain("/refonte/pages/mise-en-place.css");
+        // Une balise `preload` peut apparaître après hydratation (préchargement des liens vers les pages allumées) : seule une feuille APPLIQUÉE compte.
+        expect(html).not.toMatch(/<link[^>]*rel="stylesheet"[^>]*socle-2027\.css/);
+        expect(html).not.toMatch(/<style[^>]*data-href="[^"]*socle-2027\.css/);
+      }
+    }
+  },
+);

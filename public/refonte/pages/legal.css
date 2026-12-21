@@ -1,0 +1,339 @@
+/*
+ * Pages légales v2027 : feuille de la page, servie comme FICHIER STATIQUE, liée seulement si la nouvelle version est rendue.
+ * Toutes les règles sont sous `.p27`. Aucun hex, aucun rgba : jetons de globals.css.
+ * Mobile d'abord : texte ≥ 16 px, cibles tactiles ≥ 44 px, dimensions fixées (CLS = 0), aucune largeur fixe.
+ */
+.p27 .l-hero {
+  background: linear-gradient(180deg, var(--color-bg) 0%, var(--color-bg) 38%, var(--color-terracotta-soft) 100%);
+  box-shadow:
+    inset 0 -10px 0 var(--color-terracotta),
+    inset 0 -13px 0 var(--color-pep-mandarine);
+  padding-block: var(--s-2) var(--s-4);
+  overflow: hidden;
+}
+.p27 .l-hero-g {
+  display: grid;
+  gap: var(--s-3);
+  align-items: center;
+}
+@media (min-width: 900px) {
+  .p27 .l-hero-g {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    gap: var(--s-6);
+  }
+}
+.p27 .l-chip {
+  margin: 0;
+  font-weight: 800;
+  font-size: var(--fs-small);
+  letter-spacing: 0.02em;
+  color: var(--color-terracotta-deep);
+}
+.p27 .l-hero .p27-h--1 {
+  margin-top: var(--s-2);
+  max-width: 20ch;
+  overflow-wrap: anywhere;
+}
+.p27 .l-intro {
+  margin: var(--s-2) 0 0;
+  max-width: 58ch;
+  font-weight: 500;
+}
+.p27 .l-chiffres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3) var(--s-4);
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .l-chiffres li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.p27 .l-chiffres b {
+  font-size: clamp(1.5rem, 1.1rem + 2vw, 2.5rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--color-terracotta-deep);
+}
+.p27 .l-chiffres span {
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--color-fg-soft);
+}
+.p27 .l-vis {
+  justify-self: center;
+  width: 100%;
+  max-width: 300px;
+}
+.p27 .l-ill {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+@media (max-width: 767px) and (max-height: 900px) {
+  .p27 .l-vis {
+    display: none;
+  }
+}
+.p27 .l-avant {
+  padding-top: var(--s-2);
+}
+
+/* Corps */
+.p27 .l-corps {
+  padding-block: clamp(1.75rem, 4vw, 4.5rem);
+}
+.p27 .l-2c {
+  display: grid;
+  gap: var(--s-3);
+}
+.p27 .l-1c {
+  max-width: 62rem;
+}
+@media (min-width: 1000px) {
+  .p27 .l-2c {
+    grid-template-columns: minmax(260px, 3fr) minmax(0, 8fr);
+    gap: var(--s-6);
+    align-items: start;
+  }
+  .p27 .l-toc {
+    position: sticky;
+    top: 5.5rem;
+  }
+}
+.p27 .l-toc > details,
+.p27 .l-sec details {
+  background: var(--color-paper);
+  border: 1px solid var(--color-sand-deep);
+  border-radius: 22px;
+  overflow: hidden;
+}
+.p27 .l-toc summary,
+.p27 .l-sec summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 56px;
+  padding: 12px 20px;
+  font-weight: 800;
+}
+.p27 .l-toc summary::-webkit-details-marker,
+.p27 .l-sec summary::-webkit-details-marker {
+  display: none;
+}
+.p27 .l-toc summary span:first-child {
+  flex: 1;
+}
+.p27 .l-toc nav {
+  max-height: 60vh;
+  overflow: auto;
+  padding: 0 8px 12px;
+  overscroll-behavior: contain;
+}
+.p27 .l-toc ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.p27 .l-toc li a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+  color: var(--color-fg);
+}
+.p27 .l-toc li a:hover {
+  background: var(--color-terracotta-soft);
+  color: var(--color-terracotta-deep);
+}
+.p27 .l-secs {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.p27 .l-sec {
+  scroll-margin-top: 5.5rem;
+}
+.p27 .l-sec summary {
+  min-height: 64px;
+  padding: 14px 20px;
+}
+.p27 .l-sec summary h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: clamp(1.1875rem, 1rem + 0.8vw, 1.625rem);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.p27 .l-sec .nb {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-terracotta-soft);
+  color: var(--color-terracotta-deep);
+  font-size: var(--fs-small);
+  font-weight: 800;
+}
+.p27 .pl {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  background:
+    linear-gradient(var(--color-terracotta), var(--color-terracotta)) center / 100% 3px no-repeat,
+    linear-gradient(var(--color-terracotta), var(--color-terracotta)) center / 3px 100% no-repeat;
+}
+.p27 details[open] > summary .pl {
+  background: linear-gradient(var(--color-terracotta), var(--color-terracotta)) center / 100% 3px no-repeat;
+}
+.p27 .l-txt {
+  display: grid;
+  gap: 12px;
+  padding: 0 20px 22px;
+}
+/* Écran large : rubriques dépliées sans attribut `open` (le téléphone les garde repliées, texte dans le HTML). */
+@media (min-width: 768px) {
+  .p27 .l-sec details::details-content,
+  .p27 .l-toc > details::details-content {
+    content-visibility: visible;
+    display: block;
+  }
+  .p27 .l-sec details > summary .pl,
+  .p27 .l-toc > details > summary .pl {
+    background: linear-gradient(var(--color-terracotta), var(--color-terracotta)) center / 100% 3px no-repeat;
+  }
+}
+@media (min-width: 768px) {
+  .p27 .l-sec summary {
+    padding-inline: 28px;
+  }
+  .p27 .l-txt {
+    padding: 0 28px 28px;
+  }
+}
+.p27 .l-txt p {
+  margin: 0;
+  max-width: 66ch;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.p27 .l-txt .no {
+  font-weight: 800;
+  color: var(--color-terracotta-deep);
+}
+
+/* Question et voir aussi */
+.p27 .l-voir {
+  padding-block: clamp(1.75rem, 4vw, 4rem);
+  background: var(--color-sand);
+}
+.p27 .l-voir-g {
+  display: grid;
+  gap: var(--s-4);
+}
+@media (min-width: 900px) {
+  .p27 .l-voir-g {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.p27 .l-voir-t {
+  margin: 0 0 var(--s-1);
+  font-weight: 800;
+  font-size: 1.25rem;
+}
+.p27 .l-voir p {
+  margin: 0 0 var(--s-2);
+  max-width: 56ch;
+}
+.p27 .l-lies {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .l-lies a {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  padding: 12px 20px;
+  border-radius: 18px;
+  background: var(--color-paper);
+  border: 1px solid var(--color-sand-deep);
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--color-fg);
+}
+.p27 .l-lies a:hover {
+  border-color: var(--color-terracotta);
+  color: var(--color-terracotta-deep);
+}
+
+/* « Tout replier » sans JavaScript : case cachée à l'œil, pilotée par son libellé ; masque le texte de toutes les rubriques */
+.p27 .l-act { margin-top: var(--s-3); }
+.p27 .l-replier-c { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.p27 .l-bt {
+  display: inline-flex; align-items: center; justify-content: center; min-height: var(--btn-min-h, 48px); padding: 0 24px;
+  border-radius: var(--radius-pill); border: 2px solid var(--color-terracotta); background: var(--color-paper);
+  color: var(--color-terracotta-deep); font-weight: 700; cursor: pointer;
+}
+.p27 .l-bt:hover { background: var(--color-terracotta-soft); }
+.p27 .l-replier-c:focus-visible + .l-bt { outline: 3px solid var(--color-terracotta-deep); outline-offset: 3px; }
+.p27 .l-bt-b { display: none; }
+.p27:has(.l-replier-c:checked) .l-bt-a { display: none; }
+.p27:has(.l-replier-c:checked) .l-bt-b { display: inline; }
+.p27:has(.l-replier-c:checked) .l-sec .l-txt { display: none; }
+.p27:has(.l-replier-c:checked) .l-sec details > summary .pl {
+  background:
+    linear-gradient(var(--color-terracotta), var(--color-terracotta)) center / 100% 3px no-repeat,
+    linear-gradient(var(--color-terracotta), var(--color-terracotta)) center / 3px 100% no-repeat;
+}
+.p27 .l-final { text-align: center; }
+.p27 .l-final p { margin: var(--s-2) 0 var(--s-3); }
+
+/* Impression : tout ouvert, sans décor */
+@media print {
+  .p27 .l-vis,
+  .p27 .l-toc,
+  .p27 .l-voir,
+  .p27 [aria-labelledby="t-final"],
+  .p27 .l-act,
+  .p27 .p27-fil {
+    display: none !important;
+  }
+  .p27 .l-hero {
+    box-shadow: none;
+    background: none;
+  }
+  .p27 .l-sec details {
+    border: 0;
+    border-radius: 0;
+  }
+  .p27 .l-sec summary .pl {
+    display: none;
+  }
+  .p27 .l-txt {
+    padding: 0 0 12px;
+  }
+  .p27:has(.l-replier-c:checked) .l-sec .l-txt {
+    display: grid !important;
+  }
+  .p27 .l-sec details > :not(summary) {
+    display: grid !important;
+  }
+}

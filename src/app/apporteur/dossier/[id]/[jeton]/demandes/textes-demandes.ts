@@ -6,9 +6,18 @@ export const TEXTES_DEMANDES = {
   titre: "Demandes reçues",
   enteteRecue:
     "Quand une entreprise écrit depuis votre page, sa demande arrive ici et vous recevez un e-mail.",
+  // Ancien régime (equipe.fenetre_rappel seul) : aucun bouton « Je prends cette demande ».
   enteteFenetre:
-    "Si vous le souhaitez, vous pouvez rappeler le client vous-même dans les 4 heures ouvrées qui suivent (du lundi au vendredi, de 9 h à 19 h). Ensuite, Axion-IA.com le rappelle.",
+    "Vous pouvez rappeler le client vous-même jusqu'à l'heure indiquée sur la demande. Ensuite, Axion-IA.com s'en occupe.",
+  // Régime appel (carte « Je prends ») : remplace les deux autres, qui se contredisent avec le bouton.
+  enteteAppel: "Appuyez sur « Je prends », puis appelez le client avant l'heure indiquée.",
+  // Régime offre de priorité (equipe.garde_demandes) : le bouton existe.
+  enteteOffre:
+    "Vous avez jusqu'à l'heure indiquée sur chaque demande pour la prendre : touchez « Je prends cette demande » et elle est pour vous. Après cette heure, Axion-IA.com s'en occupe.",
   entetePasObligation: "C'est une possibilité, pas une obligation : rien ne vous est demandé.",
+  // Régime appel actif : remplace la ligne ci-dessus, qui se lit mal juste après « Appuyez sur « Je prends » ».
+  entetePasObligationAppel:
+    "Vous pouvez aussi ne rien faire : Axion-IA.com appelle le client à l'heure indiquée.",
   recue: (jour: string, heure: string) => `Message reçu le ${jour} à ${heure}`,
 
   fenetreDebut: "Si vous le souhaitez, vous pouvez rappeler ce client vous-même jusqu'à ",
@@ -16,15 +25,22 @@ export const TEXTES_DEMANDES = {
   encore: (duree: string) => `(encore ${duree})`,
   axionRappelle:
     "Axion-IA.com rappelle ce client. Vous pouvez toujours le joindre si vous le souhaitez : indiquez-le ici pour éviter un double appel.",
+  // Demande reprise : plus de coordonnées ni de bouton.
+  axionOccupe: "Axion-IA.com s'occupe de cette demande.",
   axionARappele: (jjmm: string) => `Axion-IA.com a rappelé ce client le ${jjmm}.`,
   personneARappele: (jjmm: string, heure: string) =>
     `Vous avez indiqué avoir rappelé ce client le ${jjmm} à ${heure}. Axion-IA.com ne le rappelle pas.`,
   suivie: "Axion-IA.com s'occupe de cette demande.",
 
-  bouton: "J'ai rappelé le client",
-  confirmer: (entreprise: string) => `Vous confirmez avoir rappelé ${entreprise} ?`,
-  confirmerOui: "Oui, je l'ai rappelé",
+  bouton: "J'ai parlé au client",
+  essai: "J'ai essayé, pas de réponse",
+  confirmer: (entreprise: string) =>
+    `Vous confirmez avoir parlé à ${entreprise} (pas seulement laissé un message) ?`,
+  confirmerOui: "Oui, je lui ai parlé",
   annuler: "Annuler",
+  pasDeReponse: "Pas de réponse ? Cliquez sur « J'ai essayé, pas de réponse », pas sur celui-ci.",
+  essaiNote: (jjmm: string, heure: string) =>
+    `Noté : vous avez essayé le ${jjmm} à ${heure}. Axion-IA.com rappellera le client.`,
   sousBouton:
     "Ce clic évite un double appel. Ce n'est pas une déclaration : pour que l'entreprise vous soit attribuée, déclarez-la depuis votre espace.",
 

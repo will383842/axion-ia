@@ -15,6 +15,7 @@
  *  - interrupteur général relu avant tout appel (éteint par défaut).
  */
 
+import { estAnnulationJob } from "./est-annulation-job";
 import type { CodeRefus } from "./codes-refus";
 import {
   actionApresVerdict,
@@ -36,8 +37,16 @@ import {
   type RoleChaine,
 } from "./roles/commun";
 import { collecterFaits, type FaitSource } from "./roles/collecteur-faits";
+import type { ConsignesRedaction } from "./roles/consignes-editoriales";
+import type { ExemplesRecents } from "./roles/exemples-recents";
 import { critiquerArticle } from "./roles/expert-critique";
 import { editerForme } from "./roles/editeur-forme";
+import {
+  controlerSeo,
+  normaliserMarque,
+  versCorrections,
+  type ConstatSeo,
+} from "./roles/seo-article";
 import {
   redigerArticle,
   reecrireSections,
@@ -75,6 +84,10 @@ export interface Besoin {
     Partial<Pick<EntreeStrateg, "urlSite">>;
   /** Sujet d'IA ou de réglementation : sources de moins de 18 mois. */
   readonly sujetSensible: boolean;
+  /** Secteur du sujet (plan 365), `null` ou absent : pas d'exemples récents. */
+  readonly secteurSlug?: string | null;
+  /** Tâche déjà imposée par le titre du sujet : jamais présentée comme « déjà utilisée ». */
+  readonly tacheSujet?: string | null;
 }
 
 export interface LigneRefusChaine {
@@ -101,6 +114,8 @@ export interface EvenementJournal {
 export interface ContenuARelire {
   readonly contenuId: string;
   readonly titre: string;
+  /** metaTitre rédigé par le stratège (38-45, sans la marque) ; absent = repli sur la question. */
+  readonly metaTitre?: string;
   readonly metaDescription: string;
   readonly article: ArticleRedige;
   readonly faits: ReadonlyArray<FaitSource>;
@@ -127,12 +142,27 @@ export type BriefPret = Extract<ResultatStrateg, { readonly verdict: "brief_pret
 
 export interface PortsChaine {
   readonly appel: AppelModele;
+  /** Consignes éditoriales (LOT 2), lues à chaque contenu par l'appelant ; absent = prompts inchangés. */
+  readonly consignes?: ConsignesRedaction;
+  /**
+   * Exemples récents du secteur (LOT 7), FACULTATIF : absent = comportement identique octet pour
+   * octet. La lecture se fait dans le port (jamais en base ici) ; un échec rend « aucun exemple »,
+   * il ne casse jamais la génération. Appelé UNE fois par contenu.
+   */
+  readonly exemplesRecents?: (secteurSlug: string) => Promise<ExemplesRecents | null>;
   readonly maintenant: () => Date;
   readonly urlSite: string;
   /** Coût maximal estimé d'un appel à la porte (défaut 0,5 $) : réservé avant l'appel. */
   readonly coutMaxPorteUsd?: number;
   readonly urlCouvrante: (requete: string) => string | null;
   readonly pageProprietaire: (requete: string) => string | null;
+  /**
+   * Lot 6, FACULTATIF : vraies pages du site proches du titre (≤ 40 chemins « /fr/… »). Absent ou
+   * vide, le stratège travaille comme avant.
+   */
+  readonly pagesReelles?: (titre: string) => ReadonlyArray<string>;
+  /** Hôtes du site acceptés en URL absolue (lot 6) ; absent = hôtes d'origine. */
+  readonly hotesSite?: ReadonlyArray<string>;
   readonly testerLien: (url: string) => Promise<ResultatLien>;
   /** Appel à la porte qualité ; une exception est traitée comme une erreur (échec fermé). */
   readonly appelerPorte: (entree: EntreePorte) => Promise<ResultatAppelPorte>;
@@ -179,6 +209,12 @@ export interface PortsChaine {
    * jour atteint, coupe-circuit B17 actif), sinon `null`. Non appelé quand un article est repris.
    */
   readonly verifierAvantEcriture?: () => Promise<string | null>;
+  /**
+   * SEO : interrupteur de la correction PAYANTE (réécriture ciblée). ÉTEINT par défaut (absent ou
+   * `false`) : les constats sont alors seulement journalisés (« non appliquée »), les
+   * avertissements restent actifs. Voie API seulement. Note : `liensInternesMin` n'est pas branché.
+   */
+  readonly seoCorrection?: boolean;
 }
 
 /** Ce qu'une reprise relit après l'écriture : l'article édité et, s'il existe, le verdict de la porte. */
@@ -198,7 +234,7 @@ export type IssueContenu =
       readonly coutUsd: number;
     }
   /** Plafond du jour ou coupe-circuit (B17) : le contenu attend, ni réécriture ni abandon. */
-  | { readonly issue: "reporte"; readonly coutUsd: number }
+  | { readonly issue: "reporte"; readonly coutUsd: number; readonly detail?: string }
   /** Porte injoignable ou critère non évalué : rien n'est publié, rien n'est détruit. */
   | { readonly issue: "en_attente"; readonly raison: string; readonly coutUsd: number }
   /** Dérogation ou fusion (B05, B06, B07) : un humain tranche. */
@@ -288,6 +324,24 @@ function corpsPourPorte(a: ArticleRedige): string {
   return `<p>${a.directAnswer}</p>${a.bodyHtml}${faq ? `<h2>Questions fréquentes</h2>${faq}` : ""}`;
 }
 
+/** Marque : « Axion IA » devient « Axion-IA.com » (nœuds texte seulement), sans réécriture payée. */
+function articleMarqueNormalisee(a: ArticleRedige): ArticleRedige {
+  return {
+    ...a,
+    directAnswer: normaliserMarque(a.directAnswer),
+    bodyHtml: normaliserMarque(a.bodyHtml),
+    faq: a.faq.map((f) => ({
+      ...f,
+      question: normaliserMarque(f.question),
+      answer: normaliserMarque(f.answer),
+    })),
+  };
+}
+
+/** Texte de journal d'un constat SEO ; préfixe « seo: » (lu tel quel dans la console). */
+const detailSeo = (c: ConstatSeo, suite = ""): string =>
+  `seo: ${c.code}${c.section !== null ? ` [${String(c.section)}]` : ""} — ${c.detail}${suite}`;
+
 function sansDoublonCorrections(cs: ReadonlyArray<Correction>): Correction[] {
   const vus = new Set<string>();
   return cs.filter((c) => {
@@ -296,6 +350,27 @@ function sansDoublonCorrections(cs: ReadonlyArray<Correction>): Correction[] {
     vus.add(cle);
     return true;
   });
+}
+
+/** Exemples récents du secteur du besoin ; `undefined` si rien à injecter. Ne lève jamais. */
+async function lireExemplesRecents(
+  besoin: Besoin,
+  ports: PortsChaine,
+): Promise<ExemplesRecents | undefined> {
+  const secteur = besoin.secteurSlug;
+  if (ports.exemplesRecents === undefined || typeof secteur !== "string" || secteur === "") {
+    return undefined;
+  }
+  try {
+    const lus = (await ports.exemplesRecents(secteur)) ?? undefined;
+    if (lus === undefined || typeof besoin.tacheSujet !== "string") return lus;
+    return {
+      ...lus,
+      tachesDejaUtilisees: lus.tachesDejaUtilisees.filter((t) => t !== besoin.tacheSujet),
+    };
+  } catch {
+    return undefined;
+  }
 }
 
 /**
@@ -311,6 +386,15 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
   /** Qui a demandé la réécriture en cours : les abandons lui sont imputés. */
   let demandeur: LigneRefusChaine["role"] = "redacteur";
   let etat: EtatContenu = "besoin";
+  /** SEO : une seule tentative de correction ; chaque constat n'est journalisé qu'une fois. */
+  let seoReecritureTentee = false;
+  let seoJournalises = new Set<string>();
+  /**
+   * Passe SEO SEULE (aucune autre correction en attente) : copie de l'article d'avant la passe et
+   * constats appliqués. Tant qu'elle est posée, un défaut SEO ne doit jamais coûter l'article.
+   */
+  let seoRepli: { article: ArticleRedige; constats: ReadonlyArray<ConstatSeo> } | null = null;
+  let seoPasseEnCours = false;
 
   const aller = async (e: EtatContenu, detail?: string) => {
     // Interrupteur général et interrupteur du rôle relus avant CHAQUE étape payante.
@@ -357,6 +441,10 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
     }
   };
 
+  // LOT 7 : exemples récents du secteur, lus UNE fois par contenu. Port absent, sujet sans secteur
+  // ou lecture en échec : aucun exemple, la génération continue comme avant.
+  const exemples = await lireExemplesRecents(besoin, ports);
+
   try {
     // ── brief ─────────────────────────────────────────────────────────────
     // Reprise : un brief déjà écrit est relu, R2 n'est pas rappelé (pas de second paiement).
@@ -371,12 +459,17 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       brief = briefRelu;
     } else {
       await aller("brief");
+      const pagesReelles = ports.pagesReelles?.(besoin.strateg.besoin.question) ?? [];
       const resultat = await strategeBrief(
         {
           ...besoin.strateg,
+          ...(pagesReelles.length > 0 ? { pagesReelles } : {}),
           urlSite: besoin.strateg.urlSite ?? ports.urlSite,
+          ...(ports.hotesSite !== undefined ? { hotesSite: ports.hotesSite } : {}),
           urlCouvrante: ports.urlCouvrante,
           pageProprietaire: ports.pageProprietaire,
+          ...(ports.consignes !== undefined ? { consignes: ports.consignes } : {}),
+          ...(exemples !== undefined ? { exemples } : {}),
         },
         ports.appel,
         compteur,
@@ -396,6 +489,9 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       }
     }
     const { structure } = brief;
+    if (brief.avertissements !== undefined && brief.avertissements.length > 0) {
+      await journal("brief", `avertissements SEO du brief : ${brief.avertissements.join(", ")}`);
+    }
 
     // ── faits ─────────────────────────────────────────────────────────────
     // Reprise : relus seulement avec le brief relu (le dossier répond aux questions de CE brief).
@@ -437,6 +533,8 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       structure,
       faits,
       maintenant: ports.maintenant(),
+      ...(ports.consignes !== undefined ? { consignes: ports.consignes } : {}),
+      ...(exemples !== undefined ? { exemples } : {}),
     };
 
     // ── reprise après écriture (R4) : relue seulement avec le brief ET les faits relus ──
@@ -487,8 +585,35 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
     }
     demandeur = "redacteur";
 
+    /** Revient à l'article d'avant la passe SEO seule et continue vers la porte (jamais d'abandon). */
+    const reculerSeo = async (motif: string): Promise<void> => {
+      const repli = seoRepli!;
+      article = repli.article;
+      aCorriger = [];
+      auPorte = true;
+      seoRepli = null;
+      seoPasseEnCours = false;
+      await journal("edite", `seo: correction annulée, ${motif}`);
+      for (const c of repli.constats) {
+        const cle = `${c.code}:${String(c.section)}`;
+        if (seoJournalises.has(cle)) continue;
+        await journal("edite", detailSeo(c, " (non appliquée)"));
+        seoJournalises.add(cle);
+      }
+    };
+
     for (;;) {
       if (aCorriger.length > 0) {
+        // Plafond atteint après une passe SEO seule : l'article d'avant la passe va à la porte.
+        if (
+          seoRepli !== null &&
+          !seoPasseEnCours &&
+          reecritures >= MAX_REECRITURES &&
+          aCorriger.every(peutSeReecrire)
+        ) {
+          await reculerSeo("plafond de réécritures atteint");
+          continue;
+        }
         exigerReecriture(aCorriger);
         reecritures += 1;
         await aller("redige", `réécriture ${reecritures}`);
@@ -499,13 +624,27 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           ports.appel,
           compteur,
         );
-        if (r.verdict !== "redige") throw new Abandon("autre", r.raison, "redacteur");
+        const passeSeo = seoPasseEnCours;
+        seoPasseEnCours = false;
+        if (r.verdict !== "redige") {
+          if (passeSeo && seoRepli !== null) {
+            await reculerSeo("réécriture en échec");
+            continue;
+          }
+          throw new Abandon("autre", r.raison, "redacteur");
+        }
         article = r.article;
         aCorriger = r.problemes;
         demandeur = "redacteur";
         // Les problèmes de contrat se corrigent avant tout autre appel : on ne paie pas l'expert
         // pour un texte que le code sait déjà non conforme.
-        if (aCorriger.length > 0) continue;
+        if (aCorriger.length > 0) {
+          if (passeSeo && seoRepli !== null) {
+            await reculerSeo("la réécriture a produit un texte non conforme");
+            continue;
+          }
+          continue;
+        }
       }
 
       if (!auPorte) {
@@ -521,10 +660,14 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
             faq: article.faq,
             types: structure.planHn.map((p) => p.type),
             gabarit: structure.gabaritCible,
+            ...(ports.consignes !== undefined ? { consignes: ports.consignes } : {}),
           },
           ports.appel,
           compteur,
         );
+        if (critique.verdict !== "illisible" && critique.notes.q7 !== undefined) {
+          await journal("critique", `verdict ${critique.verdict}, q7 ${critique.notes.q7}`);
+        }
         if (critique.verdict === "illisible") throw new Abandon("autre", critique.raison, "expert");
         if (critique.verdict === "abandonner") {
           throw new Abandon(
@@ -533,7 +676,14 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
             "expert",
           );
         }
-        if (critique.verdict === "reecrire") {
+        if (
+          critique.verdict === "reecrire" &&
+          critique.q7Seule === true &&
+          reecritures >= MAX_REECRITURES
+        ) {
+          // q7 seule cause et plafond atteint : jamais d'abandon pour elle, on continue.
+          await journal("critique", "avertissement q7_basse : plafond de réécritures atteint");
+        } else if (critique.verdict === "reecrire") {
           aCorriger = critique.corrections;
           demandeur = "expert";
           if (aCorriger.length === 0) {
@@ -573,13 +723,49 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         await aller("edite");
         const edition = await editerForme({ ...entreeRedaction, article }, ports.appel, compteur);
         if (edition.verdict === "illisible") throw new Abandon("autre", edition.raison, "editeur");
-        article = edition.article;
+        article = articleMarqueNormalisee(edition.article);
         const renvoi = [...edition.renvoiR4, ...edition.problemesResiduels];
-        if (renvoi.length > 0) {
-          aCorriger = renvoi;
+        // SEO : les corrections rejoignent la MÊME passe de réécriture ; seule une liste vide
+        // autorise une correction ciblée de plus (une fois, sous le plafond de réécritures).
+        const seo = controlerSeo({
+          article,
+          motCle: brief.brief.motCle,
+          requetesSecondaires: brief.brief.requetesSecondaires ?? [],
+          planH2: structure.planHn.map((p) => p.intitule),
+          faits,
+        });
+        const corrSeo = versCorrections(seo);
+        // Payant : interrupteur allumé, une seule tentative, et — passe SEO seule — il doit rester
+        // une réécriture AU-DELÀ de celle-ci pour qu'une étape suivante puisse en exiger une.
+        const seoPossible =
+          ports.seoCorrection === true &&
+          corrSeo.length > 0 &&
+          !seoReecritureTentee &&
+          (renvoi.length > 0 || reecritures + 1 < MAX_REECRITURES);
+        // Constats recalculés à chaque passage : ceux qui ont disparu sont oubliés.
+        const presents = new Set(seo.map((c) => `${c.code}:${String(c.section)}`));
+        seoJournalises = new Set([...seoJournalises].filter((k) => presents.has(k)));
+        for (const c of seo) {
+          const cle = `${c.code}:${String(c.section)}`;
+          if (seoJournalises.has(cle)) continue;
+          if (c.niveau === "avertir" || !seoPossible) {
+            await journal("edite", detailSeo(c, c.niveau === "corriger" ? " (non appliquée)" : ""));
+            seoJournalises.add(cle);
+          }
+        }
+        if (renvoi.length > 0 || seoPossible) {
+          if (seoPossible) {
+            seoReecritureTentee = true;
+            if (renvoi.length === 0) {
+              seoRepli = { article, constats: seo.filter((c) => c.niveau === "corriger") };
+              seoPasseEnCours = true;
+            }
+          }
+          aCorriger = [...renvoi, ...(seoPossible ? corrSeo : [])];
           demandeur = "editeur";
           continue;
         }
+        seoRepli = null;
       }
       auPorte = false;
 
@@ -593,6 +779,10 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       const entreePorte: EntreePorte = {
         contenuId: besoin.contenuId,
         titre: structure.h1,
+        ...(besoin.strateg.contextePlan?.metaTitreImpose
+          ? { metaTitreImpose: besoin.strateg.contextePlan.metaTitreImpose }
+          : {}),
+        ...(structure.metaTitre ? { metaTitreBrief: structure.metaTitre } : {}),
         metaDescription: metaDescriptionDepuis(article.directAnswer),
         corps: corpsPourPorte(article),
         dossierPreuves: faits.map((f) => ({
@@ -626,6 +816,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         try {
           appelPorte = await ports.appelerPorte(entreePorte);
         } catch (e) {
+          if (estAnnulationJob(e)) throw e;
           appelPorte = { etat: "erreur", message: e instanceof Error ? e.message : "erreur" };
         }
       }
@@ -679,6 +870,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           const contenu: ContenuARelire = {
             contenuId: besoin.contenuId,
             titre: structure.h1,
+            ...(structure.metaTitre ? { metaTitre: structure.metaTitre } : {}),
             metaDescription: entreePorte.metaDescription,
             article,
             faits,
@@ -737,11 +929,12 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       }
     }
   } catch (e) {
-    if (e instanceof PanneEcriture) throw e;
+    // Annulé ou relancé : ni abandon, ni refus écrit (le brief reste valide, aucune dépense refaite).
+    if (e instanceof PanneEcriture || estAnnulationJob(e)) throw e;
     if (e instanceof ChaineEteinteError) {
       // Éteinte en cours de route : le contenu attend, aucune dépense de plus, aucun abandon.
-      await journal(etat, "chaîne éteinte en cours de route");
-      return { issue: "reporte", coutUsd: total() };
+      await journal(etat, `chaîne éteinte en cours de route : ${e.message}`);
+      return { issue: "reporte", coutUsd: total(), detail: e.message };
     }
     const abandon =
       e instanceof Abandon
@@ -883,6 +1076,9 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
   let demandeur: LigneRefusChaine["role"] = "redacteur";
   let etat: EtatContenu = "besoin";
   const signalees: CorrectionARelire[] = [];
+  /** Corrections SEO du dernier passage seulement (recalculées à chaque passage). */
+  let seoSignalees: CorrectionARelire[] = [];
+  let seoJournalises = new Set<string>();
 
   const journal = (e: EtatContenu, detail?: string) =>
     ecrire(() =>
@@ -964,6 +1160,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
       structure,
       faits,
       maintenant: ports.maintenant(),
+      ...(ports.consignes !== undefined ? { consignes: ports.consignes } : {}),
     };
 
     let article: ArticleRedige = d.article;
@@ -1021,10 +1218,14 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
           faq: article.faq,
           types: structure.planHn.map((p) => p.type),
           gabarit: structure.gabaritCible,
+          ...(ports.consignes !== undefined ? { consignes: ports.consignes } : {}),
         },
         ports.appel,
         compteur,
       );
+      if (critique.verdict !== "illisible" && critique.notes.q7 !== undefined) {
+        await journal("critique", `verdict ${critique.verdict}, q7 ${critique.notes.q7}`);
+      }
       if (critique.verdict === "illisible") throw new Abandon("autre", critique.raison, "expert");
       if (critique.verdict === "abandonner") {
         throw new Abandon(
@@ -1033,7 +1234,14 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
           "expert",
         );
       }
-      if (critique.verdict === "reecrire") {
+      if (
+        critique.verdict === "reecrire" &&
+        critique.q7Seule === true &&
+        reecritures >= MAX_REECRITURES
+      ) {
+        // q7 seule cause et plafond atteint : jamais d'abandon pour elle, on continue.
+        await journal("critique", "avertissement q7_basse : plafond de réécritures atteint");
+      } else if (critique.verdict === "reecrire") {
         if (critique.corrections.length === 0) {
           throw new Abandon("autre", "Réécriture demandée sans correction localisée", "expert");
         }
@@ -1069,8 +1277,39 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
       await aller("edite");
       const edition = await editerForme({ ...entreeRedaction, article }, ports.appel, compteur);
       if (edition.verdict === "illisible") throw new Abandon("autre", edition.raison, "editeur");
+      // Le texte de l'auteur n'est jamais modifié en silence : l'écart de marque est signalé.
       article = edition.article;
       const renvoi = [...edition.renvoiR4, ...edition.problemesResiduels];
+      if (JSON.stringify(articleMarqueNormalisee(article)) !== JSON.stringify(article)) {
+        const marque: CorrectionARelire = {
+          section: "global",
+          probleme: "marque_non_normalisee",
+          attendu:
+            "Écrire « Axion-IA.com » à la place de « Axion IA » / « Axion-IA » (texte non modifié)",
+          demandeePar: "editeur",
+        };
+        if (!signalees.some((s) => s.probleme === marque.probleme)) signalees.push(marque);
+      }
+      // SEO (voie dépôt) : rien n'est appliqué, tout est signalé à la relecture humaine.
+      const constatsSeo = controlerSeo({
+        article,
+        motCle: brief.motCle,
+        requetesSecondaires: brief.requetesSecondaires,
+        planH2: structure.planHn.map((p) => p.intitule),
+        faits,
+      });
+      // Constats recalculés à chaque passage : ceux qui ont disparu sont retirés.
+      const presents = new Set(constatsSeo.map((c) => `${c.code}:${String(c.section)}`));
+      seoJournalises = new Set([...seoJournalises].filter((k) => presents.has(k)));
+      for (const c of constatsSeo) {
+        const cle = `${c.code}:${String(c.section)}`;
+        if (seoJournalises.has(cle)) continue;
+        seoJournalises.add(cle);
+        if (c.niveau === "avertir") {
+          await journal("edite", detailSeo(c));
+        }
+      }
+      seoSignalees = versCorrections(constatsSeo).map((c) => ({ ...c, demandeePar: "editeur" }));
       if (renvoi.length > 0 && demander(renvoi, "editeur")) continue;
 
       // ── porte (échec fermé) ───────────────────────────────────────────
@@ -1103,6 +1342,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
       try {
         appelPorte = await ports.appelerPorte(entreePorte);
       } catch (e) {
+        if (estAnnulationJob(e)) throw e;
         appelPorte = { etat: "erreur", message: e instanceof Error ? e.message : "erreur" };
       }
       if (typeof appelPorte.coutUsd === "number") compteur.ajouterExterne(appelPorte.coutUsd);
@@ -1157,7 +1397,17 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
           coutUsd: total(),
           // Un article déposé est relu par un humain, quoi que dise la porte.
           relectureObligatoire: true,
-          ...(signalees.length > 0 ? { correctionsARelire: [...signalees] } : {}),
+          ...(signalees.length + seoSignalees.length > 0
+            ? {
+                correctionsARelire: [
+                  ...signalees,
+                  ...seoSignalees.filter(
+                    (c) =>
+                      !signalees.some((s) => s.section === c.section && s.probleme === c.probleme),
+                  ),
+                ],
+              }
+            : {}),
         };
         await ecrire(() => ports.deposerEnRelecture(contenu));
         await journal("a_relire");
@@ -1215,10 +1465,11 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
       }
     }
   } catch (e) {
-    if (e instanceof PanneEcriture) throw e;
+    // Annulé ou relancé : ni abandon, ni refus écrit (le brief reste valide, aucune dépense refaite).
+    if (e instanceof PanneEcriture || estAnnulationJob(e)) throw e;
     if (e instanceof ChaineEteinteError) {
-      await journal(etat, "chaîne éteinte en cours de route");
-      return { issue: "reporte", coutUsd: total() };
+      await journal(etat, `chaîne éteinte en cours de route : ${e.message}`);
+      return { issue: "reporte", coutUsd: total(), detail: e.message };
     }
     const abandon =
       e instanceof Abandon

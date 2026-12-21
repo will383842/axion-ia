@@ -1,0 +1,39 @@
+/* Blog 2027 : gabarit Sélection (neutralité, options « n sur N », synthèse). Jetons seulement. */
+.bl-prose .g-neutre {
+  margin: var(--s-4, 16px) 0;
+  padding: 14px 18px;
+  border-radius: 16px;
+  border: 1.5px solid var(--color-sand-deep, #e6dcc4);
+  background: var(--color-paper, #fff);
+  font: 500 1rem/1.5 var(--font-sans);
+}
+.bl-prose h2[data-option] {
+  counter-increment: option;
+  margin-top: var(--s-6, 40px);
+  padding-top: 20px;
+  border-top: 4px solid var(--color-terracotta, #c24a1b);
+}
+.bl-prose h2[data-option="auto"]::before {
+  content: counter(option) " " attr(data-sur);
+  content: counter(option) " " attr(data-sur) / "";
+  display: block;
+  margin-bottom: 8px;
+  color: var(--color-terracotta-deep, #8f2f0e);
+  font: 700 0.9375rem/1 var(--font-mono);
+  letter-spacing: 0.04em;
+}
+.g-synthese {
+  margin-top: var(--s-6, 40px);
+}
+.g-synthese .g-tab {
+  margin-top: var(--s-4, 16px);
+  border: 1px solid var(--color-sand-deep, #e6dcc4);
+  border-radius: 20px;
+  background: var(--color-paper, #fff);
+  overflow-x: auto;
+}
+@media (forced-colors: active) {
+  .bl-prose .g-neutre {
+    border-color: CanvasText;
+  }
+}

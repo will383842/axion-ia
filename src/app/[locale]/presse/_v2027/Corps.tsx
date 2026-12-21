@@ -1,0 +1,313 @@
+/**
+ * Salle de presse, corps v2027 : composant SERVEUR, aucun JavaScript client (le bouton « Copier » de la maquette n'est
+ * pas repris : le texte à citer est sélectionnable d'un geste). Rendu seulement si `pageNouvelle("presse", locale)`.
+ *
+ * Preuves réelles seulement : un communiqué par ligne publiée en console (jamais d'exemple), la citation du fondateur,
+ * le vrai portrait. Aucun client, avis, cas ni logo de média. Le lien « Ils parlent de nous » n'est PAS rendu tant que
+ * la page n'existe pas (décision D5) : à la bascule, une petite PR de liens croisés l'ajoute.
+ * CSS : `public/refonte/pages/presse.css` (statique, sous `.p27`).
+ */
+import {
+  ArrowRight,
+  Building2,
+  ExternalLink,
+  Euro,
+  FileText,
+  LayoutGrid,
+  Mic,
+  Newspaper,
+  PenLine,
+  ShieldCheck,
+  User,
+  Video,
+  Languages,
+} from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import type { ReactNode } from "react";
+
+import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
+import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
+import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
+import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
+import { Section } from "@/components/pages-2027/socle/Section";
+import { Titre } from "@/components/pages-2027/socle/Titre";
+import { fmtDate } from "@/lib/intl";
+import { getPublishedPressReleases } from "@/server/press/queries";
+
+import {
+  ACTIONS_HERO_SALLE,
+  ACTIONS_PORTE_PAROLE,
+  APPEL_FINAL_SALLE,
+  CHEMIN,
+  CHEMIN_KIT,
+  CLE_PAGE,
+  COMMUNIQUES_SUITE,
+  COMMUNIQUES_VIDE,
+  DATE_MAJ_ISO,
+  DATE_MAJ_LISIBLE,
+  FAITS,
+  FAQ,
+  FIL,
+  H1,
+  HERO_NOTE,
+  HERO_PITCH_DEBUT,
+  HERO_PITCH_SUITE,
+  LEGENDE_PREUVES,
+  LIRE_COMMUNIQUE,
+  LOGOS,
+  LOGO_HAUTEUR,
+  LOGO_LARGEUR,
+  ALT_LOGO_PREUVE,
+  PARUTIONS,
+  PIED_PRODUCTION,
+  PREUVES,
+  PORTE_PAROLE,
+  SURTITRE,
+  TITRE_COMMUNIQUES,
+  TITRE_FAITS,
+  TITRE_FAQ,
+  TITRE_PARUTIONS,
+  TITRE_PORTE_PAROLE,
+  mailto,
+  type IconeFait,
+} from "./contenu-2027";
+import { jsonLdPresse2027 } from "./jsonld-2027";
+import { Morceaux } from "./Morceaux";
+
+const BASE = "/refonte/pages/presse";
+
+const ICONES: Record<IconeFait, ReactNode> = {
+  societe: <Building2 aria-hidden="true" focusable="false" />,
+  personne: <User aria-hidden="true" focusable="false" />,
+  prestations: <LayoutGrid aria-hidden="true" focusable="false" />,
+  prix: <Euro aria-hidden="true" focusable="false" />,
+  remboursement: <ShieldCheck aria-hidden="true" focusable="false" />,
+  immatriculation: <FileText aria-hidden="true" focusable="false" />,
+};
+
+const FORMATS: ReactNode[] = [
+  <Languages key="l" aria-hidden="true" focusable="false" />,
+  <PenLine key="e" aria-hidden="true" focusable="false" />,
+  <Mic key="m" aria-hidden="true" focusable="false" />,
+  <Video key="v" aria-hidden="true" focusable="false" />,
+];
+
+function Fleche() {
+  return <ArrowRight className="pr-chev" aria-hidden="true" focusable="false" />;
+}
+
+export async function CorpsPresse2027() {
+  const communiques = await getPublishedPressReleases("fr");
+  return (
+    <CadrePage2027 cle={CLE_PAGE}>
+      <FeuillePage2027 cle={CLE_PAGE} />
+      <JsonLd graphe={[jsonLdPresse2027(communiques)]} />
+
+      {/* 1. Héros (maquette) : texte de reprise, « Voir le kit média », note, puis les quatre preuves réelles.
+          Le bouton « Copier ce texte » de la maquette exige du JavaScript client : non repris, le texte est sélectionnable. */}
+      <Section etiquette="hero-heading">
+        <div className="pr-hero">
+          <div>
+            <FilAriane items={[...FIL]} />
+            <p className="pr-surtitre">{SURTITRE}</p>
+            <Titre niveau={1} id="hero-heading" large texte={H1} />
+            <div className="pr-cit hero-pitch">
+              <p id="press-pitch" data-en-bref>
+                {HERO_PITCH_DEBUT}
+                {HERO_PITCH_SUITE}
+              </p>
+            </div>
+            <div className="pr-act">
+              <Link className="p27-btn" href={`/fr${CHEMIN_KIT}`} prefetch={false}>
+                {ACTIONS_HERO_SALLE.kit} <Fleche />
+              </Link>
+            </div>
+            <details className="pr-pli pr-note" open>
+              <summary>{HERO_NOTE.titre}</summary>
+              <p className="pr-cond">{HERO_NOTE.texte}</p>
+            </details>
+          </div>
+          <figure className="pr-preuves" aria-label={LEGENDE_PREUVES}>
+            <a className="pv pv-portrait" href="#porte-parole">
+              <Image
+                src={`${BASE}/williams-jullin-visage-600.webp`}
+                width={600}
+                height={760}
+                sizes="(min-width: 900px) 320px, 92vw"
+                alt={PORTE_PAROLE.alt}
+                priority
+              />
+              <figcaption>
+                <b>{PORTE_PAROLE.nom}</b>
+              </figcaption>
+            </a>
+            <Link className="pv pv-logo" href={`/fr${CHEMIN_KIT}`} prefetch={false}>
+              <Image
+                src={LOGOS[0]!.fichier}
+                width={LOGO_LARGEUR}
+                height={LOGO_HAUTEUR}
+                alt={ALT_LOGO_PREUVE}
+              />
+            </Link>
+            <a className="pv pv-com" href="#communiques">
+              <span className="pv-k">{PREUVES.communique.cle}</span>
+              <b>{PREUVES.communique.valeur}</b>
+            </a>
+            <a className="pv pv-parus" href="#parutions">
+              <span className="pv-k">{PREUVES.parutions.cle}</span>
+              <b>{PREUVES.parutions.valeur}</b>
+            </a>
+          </figure>
+        </div>
+      </Section>
+
+      {/* 2. Les faits */}
+      <Section id="faits" etiquette="t-faits">
+        <Titre niveau={2} id="t-faits" texte={TITRE_FAITS} />
+        <ul className="pr-faits" aria-label="Faits clés">
+          {FAITS.map((f) => (
+            <li key={f.icone} className={f.fort ? "pr-fait fort" : "pr-fait"}>
+              <span className="ic">{ICONES[f.icone]}</span>
+              <b>{f.valeur}</b>
+              <span className="t">
+                {f.texte}
+                {f.lien ? (
+                  <>
+                    <br />
+                    <Link href={`/fr${f.lien.href}`} prefetch={false}>
+                      {f.lien.libelle}
+                    </Link>
+                  </>
+                ) : null}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      {/* 4. Communiqués : ceux publiés en console, du plus récent au plus ancien */}
+      <Section fond="sable" id="communiques" etiquette="t-com">
+        <Titre niveau={2} id="t-com" texte={TITRE_COMMUNIQUES} />
+        {[...communiques]
+          .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+          .map((c) => {
+            const d = new Date(`${c.publishedAt}T12:00:00Z`);
+            return (
+              <article key={c.slug} className="pr-com" aria-labelledby={`com-${c.slug}`}>
+                <div className="date">
+                  <span className="jour">{d.getUTCDate()}</span>
+                  <span className="mois">{fmtDate(d, "fr").replace(/^\d+(?:er)?\s/, "")}</span>
+                </div>
+                <div className="corps">
+                  <h3 id={`com-${c.slug}`}>{c.title}</h3>
+                  {c.dek ? <p>{c.dek}</p> : null}
+                  <Link className="p27-btn" href={`/fr${CHEMIN}/${c.slug}`} prefetch={false}>
+                    {LIRE_COMMUNIQUE} <Fleche />
+                  </Link>
+                </div>
+              </article>
+            );
+          })}
+        <p className="pr-cond">
+          Mis à jour le <time dateTime={DATE_MAJ_ISO}>{DATE_MAJ_LISIBLE}</time>.
+        </p>
+        <p className="pr-vide">
+          <Newspaper aria-hidden="true" focusable="false" />
+          <span>{communiques.length === 0 ? COMMUNIQUES_VIDE : COMMUNIQUES_SUITE}</span>
+        </p>
+      </Section>
+
+      {/* 5. Porte-parole */}
+      <Section fond="mocha" id="porte-parole" etiquette="t-pp">
+        <Titre niveau={2} id="t-pp" texte={TITRE_PORTE_PAROLE} />
+        <div className="pr-pp">
+          <div className="pr-arche">
+            <Image
+              src={`${BASE}/williams-jullin-visage-600.webp`}
+              width={600}
+              height={760}
+              sizes="(min-width: 900px) 280px, 70vw"
+              alt={PORTE_PAROLE.alt}
+              loading="lazy"
+            />
+          </div>
+          <div>
+            <p className="pr-nom">{PORTE_PAROLE.nom}</p>
+            <p className="pr-role">{PORTE_PAROLE.role}</p>
+            <blockquote>
+              <p>« {PORTE_PAROLE.citation} »</p>
+            </blockquote>
+            <ul className="pr-puces">
+              {PORTE_PAROLE.formats.map((f, i) => (
+                <li key={f}>
+                  {FORMATS[i]}
+                  {f}
+                </li>
+              ))}
+            </ul>
+            <div className="pr-act">
+              <a className="p27-btn" href={mailto("Demande d’interview")}>
+                {ACTIONS_PORTE_PAROLE.interview} <Fleche />
+              </a>
+              <Link className="pr-btn2" href="/fr/equipe/williams" prefetch={false}>
+                {ACTIONS_PORTE_PAROLE.fiche}
+              </Link>
+            </div>
+          </div>
+        </div>
+      </Section>
+
+      {/* 5b. Ce que la presse a publié : les deux parutions de la maquette, liens externes */}
+      <Section id="parutions" etiquette="t-ip">
+        <Titre niveau={2} id="t-ip" texte={TITRE_PARUTIONS} />
+        <ul className="pr-parus" role="list">
+          {PARUTIONS.map((x) => (
+            <li key={x.href} className="pr-paru">
+              <h3 className="pr-sujet">{x.sujet}</h3>
+              <a className="pr-dl sec" href={x.href} rel="noopener" aria-label={x.aria}>
+                {x.libelle} <ExternalLink aria-hidden="true" focusable="false" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      {/* 6. Questions des journalistes (texte visible ; pas de FAQPage, décision de la fiche SEO) */}
+      <Section fond="sable" id="faq" etiquette="t-faq">
+        <Titre niveau={2} id="t-faq" texte={TITRE_FAQ} />
+        <div className="p27-faq pr-faq-w">
+          {FAQ.map((x, i) => (
+            <details key={x.q} name="faq-presse" open={i === 0}>
+              <summary data-faq-q>{x.q}</summary>
+              <p className="p27-rep" data-faq-a>
+                <Morceaux liste={x.r} />
+              </p>
+            </details>
+          ))}
+        </div>
+      </Section>
+
+      {/* 7. Appel final (maquette) : une question, une seule action */}
+      <Section fond="mocha" id="appel-final" etiquette="t-final">
+        <div className="pr-final">
+          <Titre niveau={2} id="t-final" texte={APPEL_FINAL_SALLE.titre} />
+          <p>{APPEL_FINAL_SALLE.appui}</p>
+          <div className="pr-act">
+            <a className="p27-btn" href={mailto(APPEL_FINAL_SALLE.objet)}>
+              {APPEL_FINAL_SALLE.bouton} <Fleche />
+            </a>
+          </div>
+          <p className="pr-cond pr-micro">{APPEL_FINAL_SALLE.micro}</p>
+          <p className="pr-cond pr-prod">
+            {PIED_PRODUCTION.avant}
+            <time dateTime={DATE_MAJ_ISO}>{DATE_MAJ_LISIBLE}</time>.{" "}
+            <Link href={`/fr${PIED_PRODUCTION.lien.href}`} prefetch={false}>
+              {PIED_PRODUCTION.lien.texte}
+            </Link>
+          </p>
+        </div>
+      </Section>
+    </CadrePage2027>
+  );
+}

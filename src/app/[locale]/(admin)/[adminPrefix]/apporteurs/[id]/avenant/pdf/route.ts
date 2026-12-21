@@ -43,7 +43,13 @@ export async function GET(
   if (!UUID.test(id)) return refus(404, "Avenant introuvable.");
   const demande = new URL(req.url).searchParams.get("quel");
   const quel: PieceAvenant = demande === "contrat" || demande === "preuve" ? demande : "avenant";
-  const pdf = await lirePdfAvenant(id.toLowerCase(), quel);
+  // `?ligne=<uuid>` (contrat 2.11 allumé, « Mes documents » liste chaque avenant) : une ligne précise de CET
+  // apporteur ; `lirePdfAvenant` l'ignore interrupteur éteint. Toute autre valeur : ignorée.
+  const ligne = new URL(req.url).searchParams.get("ligne");
+  const ligneId = ligne && UUID.test(ligne) ? ligne.toLowerCase() : null;
+  const pdf = ligneId
+    ? await lirePdfAvenant(id.toLowerCase(), quel, ligneId)
+    : await lirePdfAvenant(id.toLowerCase(), quel);
   if (!pdf) return refus(404, "Avenant introuvable.");
   return new NextResponse(pdf as unknown as BodyInit, {
     status: 200,

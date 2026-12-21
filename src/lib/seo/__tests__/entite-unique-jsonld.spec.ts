@@ -38,6 +38,7 @@ const SOURCES = fichiersSource(join(RACINE, "src")).map((f) => ({
 const TIERS_AUTORISES = new Set([
   "src/app/[locale]/sous-processeurs/page.tsx",
   "src/app/[locale]/stack-ia/page.tsx",
+  "src/app/[locale]/ils-parlent-de-nous/_v2027/jsonld-2027.ts", // éditeur du média qui parle d'Axion-IA (tiers)
   "src/server/image-bank/services/image-seo.service.ts",
   "src/server/reviews/jsonld.ts", // `ItemReviewed.type` (libellé de type, pas un nœud)
 ]);

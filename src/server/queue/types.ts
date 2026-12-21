@@ -236,6 +236,18 @@ export type EmailJobName =
   | "garde-collaborateur-annulee"
   | "garde-client-temoin"
   | "garde-client-message"
+  // Règle « appel réel » (lot S3) : DORMANTS, livrés au worker AVANT leurs émetteurs ; aucun repli sûr (charge `v: 1` exigée).
+  | "demande-appel-offre"
+  | "demande-appel-rappel-offre"
+  | "demande-appel-coordonnees"
+  | "demande-appel-rappeler"
+  | "demande-appel-delai-fini"
+  | "demande-appel-reservee"
+  | "demande-appel-reponse"
+  | "demande-appel-attribuee"
+  | "demande-appel-question-declaration"
+  | "demande-appel-decision-declaration"
+  | "demande-appel-client-essai"
   | "entreprise-demande-page-relance"
   // Pages collaborateurs, B3a1 : livré au worker AVANT son émetteur (B3a2).
   | "apporteur-page-invitation"
@@ -265,6 +277,9 @@ export type EmailJobName =
   | "apporteur-avenant-propose"
   | "apporteur-avenant-relance"
   | "apporteur-avenant-enregistre"
+  | "apporteur-avenant-appel-enregistre"
+  // Examen d'appel « non retenu » : nom propre, SANS `gabaritRepli` (un worker plus ancien ne rend jamais le texte générique).
+  | "apporteur-examen-appel-non-retenu"
   // Lot L4 2026-08-14 — information RGPD au stock de candidatures avant
   // intégration au vivier (lien d'opposition, fenêtre de 30 jours).
   | "vivier-information"

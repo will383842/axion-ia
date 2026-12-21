@@ -14,6 +14,7 @@
  *   - qualityFromScores       : la formule (lisibilité en bande B2B + doctrine).
  */
 import { readabilityFitScore } from "./readability";
+import { titreSourceLisible } from "../shared/sources-et-chapo";
 import type { SeoScoreInput } from "./seo-score";
 import { seoContentKind } from "../generators/seo-content-kind";
 
@@ -62,6 +63,9 @@ export function articlePageSeoDefaults(
  * (« Aix-en-Provence », « Saint-Étienne ») doivent garder leurs majuscules ; la
  * sentence case et l'absence d'année en dur sont pilotées par le prompt PLAN.
  * SOURCE UNIQUE, à appeler après le parse du plan dans chaque générateur.
+ *
+ * Interdit pour un metaTitle ou un H1 neuf (règle titre unique, 21/12) : il sert
+ * au contenu ancien et aux pages ville. Un titre neuf n'est jamais coupé.
  */
 export function clampTitle(title: string, max = 60): string {
   const t = (title ?? "").trim();
@@ -75,7 +79,7 @@ export function clampTitle(title: string, max = 60): string {
 }
 
 /** Mots-outils qu'on ne laisse jamais pendre en fin de début de titre. */
-const MOTS_OUTILS = new Set([
+export const MOTS_OUTILS: ReadonlySet<string> = new Set([
   "de",
   "du",
   "des",
@@ -187,7 +191,8 @@ export function appendSourcesSection(
   const items = links
     .slice(0, 6)
     .map(
-      (l) => `<li><a href="${l.url}" target="_blank" rel="noopener noreferrer">${l.title}</a></li>`,
+      (l) =>
+        `<li><a href="${l.url}" target="_blank" rel="noopener noreferrer">${titreSourceLisible(l.title, l.url)}</a></li>`,
     )
     .join("");
   return `${bodyHtml}\n<section id="sources-axion"><h2>Sources</h2><ul>${items}</ul></section>`;

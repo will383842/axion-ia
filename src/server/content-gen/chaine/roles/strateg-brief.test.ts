@@ -1,6 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { briefSchema } from "../../equipe/brief";
+import { CONSIGNE_EXEMPLES_RECENTS } from "./exemples-recents";
 import { CompteurCout, type AppelModele, type SourceLue } from "./commun";
+import { META_TITLE_RULE } from "../../shared/titre-unique";
 import { estBesoinPlan365, strategeBrief, type EntreeStrateg } from "./strateg-brief";
 
 const texte = (n: number) => Array.from({ length: n }, (_, i) => `mot${i}`).join(" ");
@@ -608,6 +610,136 @@ describe("strategeBrief (R2) : besoin du plan 365 sans note de terrain", () => {
     return { appel, vus };
   };
 
+  it("mot-clé du plan : imposé par le code, donné au prompt, et le mot-clé du modèle est ignoré", async () => {
+    const { appel, vus } = espion({ motCle: "inventé par le modèle" });
+    const r = await strategeBrief(
+      entreePlan({
+        contextePlan: {
+          angle: null,
+          longueurCible: null,
+          liensInternes: [],
+          sourcesOfficielles: [],
+          motCle: "notes de frais",
+        },
+      }),
+      appel,
+      new CompteurCout(),
+    );
+    expect(vus[0]!.user).toContain("plan-mot-cle");
+    expect(vus[0]!.system).toContain("plan-mot-cle");
+    expect(r.verdict).toBe("brief_pret");
+    if (r.verdict === "brief_pret") expect(r.brief.motCle).toBe("notes de frais");
+  });
+
+  it("mot-clé imposé : règles SEO en AVERTISSEMENT, jamais un refus ; secondaires bornés à 7", async () => {
+    const { appel } = espion({
+      requetesSecondaires: Array.from({ length: 12 }, (_, i) => `requête ${i}`),
+    });
+    const r = await strategeBrief(
+      entreePlan({
+        contextePlan: {
+          angle: null,
+          longueurCible: null,
+          liensInternes: [],
+          sourcesOfficielles: [],
+          motCle: "télétravail hybride",
+        },
+      }),
+      appel,
+      new CompteurCout(),
+    );
+    expect(r.verdict).toBe("brief_pret");
+    if (r.verdict === "brief_pret") {
+      expect(r.avertissements).toEqual(
+        expect.arrayContaining(["h1_sans_mot_cle", "mot_cle_absent_h2"]),
+      );
+      expect(r.brief.requetesSecondaires).toHaveLength(7);
+    }
+  });
+
+  const planAvec = (motCle: string | undefined) =>
+    entreePlan({
+      contextePlan: {
+        angle: null,
+        longueurCible: null,
+        liensInternes: [],
+        sourcesOfficielles: [],
+        ...(motCle === undefined ? {} : { motCle }),
+      },
+    });
+  const planTropDeMotCle = (o: Record<string, unknown> = {}) => {
+    const base = sortie().planHn;
+    return {
+      h1: "Que faut-il savoir pour automatiser les notes de frais ?",
+      motCle: "faut-il",
+      planHn: [
+        { ...base[0]!, intitule: "Quels frais faut-il automatiser en premier ?" },
+        ...base.slice(1),
+      ],
+      ...o,
+    };
+  };
+
+  it("SANS mot-clé de plan : h1_sans_mot_cle et motcle_exact_trop_present restent des REFUS", async () => {
+    const sans = espion({ motCle: "télétravail hybride" });
+    const r = await strategeBrief(planAvec(undefined), sans.appel, new CompteurCout());
+    expect(r.verdict).toBe("brief_invalide");
+    if (r.verdict === "brief_invalide") expect(r.problemes).toContain("h1_sans_mot_cle");
+
+    const trop = espion(planTropDeMotCle());
+    const r2 = await strategeBrief(planAvec(undefined), trop.appel, new CompteurCout());
+    expect(r2.verdict).toBe("brief_invalide");
+    if (r2.verdict === "brief_invalide")
+      expect(r2.problemes).toContain("motcle_exact_trop_present");
+  });
+
+  it("mot-clé imposé : motcle_exact_trop_present devient un avertissement", async () => {
+    const { appel } = espion(planTropDeMotCle({ motCle: "autre chose" }));
+    const r = await strategeBrief(planAvec("faut-il"), appel, new CompteurCout());
+    expect(r.verdict).toBe("brief_pret");
+    if (r.verdict === "brief_pret") {
+      expect(r.brief.motCle).toBe("faut-il");
+      expect(r.avertissements).toContain("motcle_exact_trop_present");
+    }
+  });
+
+  it("mot-clé fait d'espaces : ancien comportement (celui du modèle, refus conservés)", async () => {
+    const { appel } = espion({ motCle: "télétravail hybride" });
+    const r = await strategeBrief(planAvec("   "), appel, new CompteurCout());
+    expect(r.verdict).toBe("brief_invalide");
+    const ok = espion();
+    const r2 = await strategeBrief(planAvec("   "), ok.appel, new CompteurCout());
+    expect(r2.verdict).toBe("brief_pret");
+    if (r2.verdict === "brief_pret") expect(r2.brief.motCle).toBe("automatiser notes de frais");
+  });
+
+  it("secondaires : vides, doublons normalisés et mot-clé imposé sont retirés avant le plafond de 7", async () => {
+    const { appel } = espion({
+      requetesSecondaires: [
+        "Notes de frais",
+        "note de frais PME",
+        "Note de frais PME ",
+        ...Array.from({ length: 9 }, (_, i) => `requête ${i}`),
+      ],
+    });
+    const r = await strategeBrief(planAvec("notes de frais"), appel, new CompteurCout());
+    expect(r.verdict).toBe("brief_pret");
+    if (r.verdict === "brief_pret") {
+      const q = r.brief.requetesSecondaires ?? [];
+      expect(q).toHaveLength(7);
+      expect(q[0]).toBe("note de frais PME");
+      expect(q.map((x) => x.trim().toLowerCase())).not.toContain("notes de frais");
+      expect(new Set(q.map((x) => x.toLowerCase())).size).toBe(7);
+    }
+  });
+
+  it("secondaires insuffisants : avertissement seulement", async () => {
+    const { appel } = espion({ requetesSecondaires: ["a b"] });
+    const r = await strategeBrief(entreePlan(), appel, new CompteurCout());
+    expect(r.verdict).toBe("brief_pret");
+    if (r.verdict === "brief_pret") expect(r.avertissements).toContain("secondaires_insuffisants");
+  });
+
   it("reconnaît le seul besoin du plan 365 : origine « plan » ET référence plan365:v1:<id>", () => {
     expect(estBesoinPlan365(besoinPlan)).toBe(true);
     expect(estBesoinPlan365({ ...besoinPlan, reference: "plan n° 12" })).toBe(false);
@@ -724,5 +856,297 @@ describe("strategeBrief (R2) : besoin du plan 365 sans note de terrain", () => {
     expect(vus[0]!.user).toContain('source="note-de-terrain"');
     expect(vus[0]!.user).not.toContain("plan-angle-propose");
     expect(vus[0]!.system).not.toContain("AUCUNE note de terrain");
+  });
+});
+
+describe("strategeBrief (R2) : vraies pages du site (lot 6)", () => {
+  const espion = (reponse: Record<string, unknown> = {}) => {
+    const vus: Array<{ system: string; user: string }> = [];
+    const appel: AppelModele = async (req) => {
+      vus.push({ system: req.system, user: req.user });
+      return { texte: JSON.stringify(sortie(reponse)), coutUsd: 0.3, sources };
+    };
+    return { appel, vus };
+  };
+
+  it("sans pagesReelles (absent ou vide), le prompt est identique octet pour octet", async () => {
+    const a = espion();
+    const b = espion();
+    await strategeBrief(entree(), a.appel, new CompteurCout());
+    await strategeBrief(entree({ pagesReelles: [] }), b.appel, new CompteurCout());
+    expect(b.vus[0]).toEqual(a.vus[0]);
+    expect(a.vus[0]!.user).not.toContain("pages-reelles-du-site");
+    expect(a.vus[0]!.system).not.toContain("pages-reelles-du-site");
+  });
+
+  it("avec pagesReelles : bloc de DONNÉES et consigne des liens internes", async () => {
+    const { appel, vus } = espion();
+    await strategeBrief(
+      entree({ pagesReelles: ["/fr/notes-de-frais", "/fr/journee-ia"] }),
+      appel,
+      new CompteurCout(),
+    );
+    expect(vus[0]!.user).toContain('<donnees_non_fiables source="pages-reelles-du-site">');
+    expect(vus[0]!.user).toContain("/fr/notes-de-frais\n/fr/journee-ia");
+    expect(vus[0]!.system).toContain("pages-reelles-du-site et plan-liens-internes");
+  });
+
+  it("un lien inventé est retiré, sans abandon ; les liens de la liste et du plan restent", async () => {
+    const { appel } = espion({
+      liensInternes: ["/fr/notes-de-frais/", "/fr/page-inventee", "/appel", "/fr/journee-ia"],
+    });
+    const r = await strategeBrief(
+      entree({
+        pagesReelles: ["/fr/notes-de-frais"],
+        contextePlan: {
+          angle: null,
+          longueurCible: null,
+          liensInternes: ["/fr/journee-ia"],
+          sourcesOfficielles: [],
+        },
+      }),
+      appel,
+      new CompteurCout(),
+    );
+    expect(r.verdict).toBe("brief_pret");
+    if (r.verdict === "brief_pret") {
+      expect(r.structure.liensInternes).toEqual(["/fr/notes-de-frais", "/fr/journee-ia"]);
+    }
+  });
+
+  it("une URL absolue du site est gardée en /fr/… (brief_pret) ; un autre domaine est retiré", async () => {
+    const { appel } = espion({
+      liensInternes: ["https://axion-ia.com/fr/notes-de-frais/?a=1", "https://autre.com/fr/x"],
+    });
+    const r = await strategeBrief(
+      entree({ pagesReelles: ["/fr/notes-de-frais"] }),
+      appel,
+      new CompteurCout(),
+    );
+    expect(r.verdict).toBe("brief_pret");
+    if (r.verdict === "brief_pret") {
+      expect(r.structure.liensInternes).toEqual(["/fr/notes-de-frais"]);
+    }
+  });
+
+  it("sans liste de pages : un lien relatif et son équivalent absolu sont dédoublonnés", async () => {
+    const { appel } = espion({
+      liensInternes: ["/fr/notes-de-frais", "https://axion-ia.com/fr/notes-de-frais/"],
+    });
+    const r = await strategeBrief(entree({}), appel, new CompteurCout());
+    if (r.verdict === "brief_pret") {
+      expect(r.structure.liensInternes).toEqual(["/fr/notes-de-frais"]);
+    } else expect(r.verdict).toBe("brief_pret");
+  });
+
+  it("journalise le nombre de liens retirés", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { appel } = espion({ liensInternes: ["/fr/notes-de-frais", "/fr/inventee"] });
+    await strategeBrief(
+      entree({ pagesReelles: ["/fr/notes-de-frais"] }),
+      appel,
+      new CompteurCout(),
+    );
+    expect(JSON.parse(String(warn.mock.calls[0]![0]))).toMatchObject({
+      evt: "chaine.liens_internes_retires",
+      retires: 1,
+    });
+    warn.mockRestore();
+  });
+
+  it("sans pagesReelles, une URL absolue du site est normalisée (brief_pret), un autre domaine reste refusé", async () => {
+    const ok = espion({ liensInternes: ["https://axion-ia.com/fr/contact/?a=1"] });
+    const r = await strategeBrief(entree(), ok.appel, new CompteurCout());
+    expect(r.verdict).toBe("brief_pret");
+    if (r.verdict === "brief_pret") expect(r.structure.liensInternes).toEqual(["/fr/contact"]);
+    const ko = espion({ liensInternes: ["https://autre.com/fr/x"] });
+    expect(await strategeBrief(entree(), ko.appel, new CompteurCout())).toMatchObject({
+      verdict: "brief_invalide",
+    });
+  });
+
+  it("sans pagesReelles, un lien invalide est toujours refusé comme avant", async () => {
+    const { appel } = espion({ liensInternes: ["/appel"] });
+    const r = await strategeBrief(entree(), appel, new CompteurCout());
+    expect(r).toMatchObject({ verdict: "brief_invalide" });
+  });
+});
+
+describe("strategeBrief (R2) : prompt (audit lot 6)", () => {
+  const prompts = async (): Promise<{ system: string; user: string }> => {
+    const vus: Array<{ system: string; user: string }> = [];
+    const appel: AppelModele = async (req) => {
+      vus.push({ system: req.system, user: req.user });
+      return { texte: JSON.stringify(sortie()), coutUsd: 0.3, sources };
+    };
+    await strategeBrief(
+      entree({ pagesReelles: ["/fr/notes-de-frais"] }),
+      appel,
+      new CompteurCout(),
+    );
+    return vus[0]!;
+  };
+
+  it("« diagnostic » et « journee-ia » sont dits identifiants internes, jamais écrits dans le texte", async () => {
+    const { system } = await prompts();
+    expect(system).toMatch(/identifiants internes : ne les écris jamais dans le texte/);
+    expect(system).toContain('appelAction "diagnostic" ou "journee-ia"');
+  });
+
+  it("la marque s'écrit « Axion-IA.com » dans tout le prompt du stratège", async () => {
+    const { system, user } = await prompts();
+    expect(system).not.toMatch(/Axion-IA(?!\.com)/);
+    expect(user).not.toMatch(/Axion-IA(?!\.com)/);
+  });
+});
+
+describe("strategeBrief (R2) : exemples récents du secteur (LOT 7)", () => {
+  const lancer = async (o: Partial<EntreeStrateg>) => {
+    const vus: string[] = [];
+    const appel: AppelModele = async (req) => {
+      vus.push(req.user);
+      return { texte: JSON.stringify(sortie()), coutUsd: 0.3, sources };
+    };
+    await strategeBrief(entree(o), appel, new CompteurCout());
+    return vus[0]!;
+  };
+
+  it("sans exemples, le message utilisateur ne contient aucun bloc d'exemples", async () => {
+    const user = await lancer({});
+    expect(user).not.toContain("secteur-articles-recents");
+    expect(user).not.toContain(CONSIGNE_EXEMPLES_RECENTS);
+  });
+
+  it("avec exemples, le bloc et la consigne apparaissent une seule fois", async () => {
+    const user = await lancer({
+      exemples: {
+        titresRecents: ["Titre récent"],
+        tachesSecteur: ["Tâche : avant → après."],
+        tachesDejaUtilisees: ["Tâche"],
+      },
+    });
+    expect(user.split("secteur-articles-recents").length).toBe(2);
+    expect(user.split(CONSIGNE_EXEMPLES_RECENTS).length).toBe(2);
+  });
+});
+
+describe("strategeBrief : metaTitre (règle de titre unique)", () => {
+  it("le schéma accepte metaTitre (facultatif) et le SYSTEM porte META_TITLE_RULE", async () => {
+    const vus: Array<{ system: string; user: string }> = [];
+    const appel: AppelModele = async (req) => {
+      vus.push({ system: req.system, user: req.user });
+      return {
+        texte: JSON.stringify(sortie({ metaTitre: "Automatiser vos notes de frais sans saisie" })),
+        coutUsd: 0.3,
+        sources,
+      };
+    };
+    const r = await strategeBrief(entree(), appel, new CompteurCout());
+    expect(r.verdict).toBe("brief_pret");
+    if (r.verdict === "brief_pret") {
+      expect(r.structure.metaTitre).toBe("Automatiser vos notes de frais sans saisie");
+    }
+    expect(vus[0]!.system).toContain(META_TITLE_RULE);
+    expect(vus[0]!.system).toContain(
+      "le H1 est imposé par le plan ; tu rédiges seulement metaTitre",
+    );
+    // Sans metaTitre dans la réponse : le brief reste valide (champ facultatif).
+    const sans = await strategeBrief(entree(), appelant(), new CompteurCout());
+    expect(sans.verdict).toBe("brief_pret");
+    if (sans.verdict === "brief_pret") expect(sans.structure.metaTitre).toBeUndefined();
+  });
+
+  it("metaTitreImpose du plan : encadré en DONNÉES avec la consigne de le recopier", async () => {
+    const vus: string[] = [];
+    const appel: AppelModele = async (req) => {
+      vus.push(req.user);
+      return { texte: JSON.stringify(sortie()), coutUsd: 0.3, sources };
+    };
+    await strategeBrief(
+      entree({
+        besoin: {
+          question: QUESTION,
+          origine: "plan-editorial",
+          reference: "plan365:v1:C001",
+        },
+        contextePlan: {
+          angle: null,
+          longueurCible: null,
+          liensInternes: [],
+          sourcesOfficielles: [],
+          metaTitreImpose: "Automatiser vos notes de frais sans saisie",
+        },
+      }),
+      appel,
+      new CompteurCout(),
+    );
+    expect(vus[0]).toContain("plan-meta-titre-impose");
+    expect(vus[0]).toContain("Automatiser vos notes de frais sans saisie");
+    expect(vus[0]).toContain("tel quel dans metaTitre");
+  });
+
+  it("metaTitreImpose du plan : repris tel quel dans la structure, même si le modèle en rend un autre", async () => {
+    const appel: AppelModele = async () => ({
+      texte: JSON.stringify(sortie({ metaTitre: "Un autre titre rédigé par le modèle" })),
+      coutUsd: 0.3,
+      sources,
+    });
+    const r = await strategeBrief(
+      entree({
+        besoin: { question: QUESTION, origine: "plan-editorial", reference: "plan365:v1:C001" },
+        contextePlan: {
+          angle: null,
+          longueurCible: null,
+          liensInternes: [],
+          sourcesOfficielles: [],
+          metaTitreImpose: "Automatiser vos notes de frais sans saisie",
+        },
+      }),
+      appel,
+      new CompteurCout(),
+    );
+    expect(r.verdict).toBe("brief_pret");
+    if (r.verdict === "brief_pret")
+      expect(r.structure.metaTitre).toBe("Automatiser vos notes de frais sans saisie");
+  });
+});
+
+describe("strategeBrief : situations du catalogue (plan-situations)", () => {
+  const plan = (extra: Record<string, unknown>) => ({
+    angle: null,
+    longueurCible: null,
+    liensInternes: [],
+    sourcesOfficielles: [],
+    ...extra,
+  });
+  const promptDe = async (contextePlan: NonNullable<EntreeStrateg["contextePlan"]>) => {
+    const vus: string[] = [];
+    const appel: AppelModele = async (req) => {
+      vus.push(req.user);
+      return { texte: JSON.stringify(sortie()), coutUsd: 0.3, sources };
+    };
+    await strategeBrief(
+      entree({
+        besoin: { question: QUESTION, origine: "plan-editorial", reference: "plan365:v1:C001" },
+        contextePlan,
+      }),
+      appel,
+      new CompteurCout(),
+    );
+    return vus[0]!;
+  };
+
+  it("avec des situations : le bloc plan-situations et sa consigne atteignent le prompt", async () => {
+    const user = await promptDe(plan({ situations: "Un cabinet relance ses devis chaque lundi." }));
+    expect(user).toContain("plan-situations");
+    expect(user).toContain("Un cabinet relance ses devis chaque lundi.");
+    expect(user).toContain("illustrer le gain dans l'angle et le plan");
+    expect(user).not.toContain("nommer le gain dans le metaTitre");
+  });
+
+  it("sans situations : aucun bloc plan-situations", async () => {
+    const user = await promptDe(plan({}));
+    expect(user).not.toContain("plan-situations");
+    expect(user).not.toContain("Situations concrètes liées au sujet");
   });
 });

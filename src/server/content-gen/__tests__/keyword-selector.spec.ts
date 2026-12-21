@@ -21,6 +21,16 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 
+const visesMock = vi.hoisted(() => ({ charger: vi.fn() }));
+vi.mock("../lib/mot-cle-deja-vise", async (orig) => ({
+  ...(await orig<typeof import("../lib/mot-cle-deja-vise")>()),
+  chargerMotsClesDejaVises: (jobId?: string) => visesMock.charger(jobId),
+}));
+
+import { normaliserRequete } from "../strategie/carte-requetes";
+import type { MotsClesDejaVises } from "../lib/mot-cle-deja-vise";
+import { ALL_KEYWORD_SEEDS } from "@/content/keywords/master";
+import { generateGeoKeywords } from "../keyword-templates";
 import {
   selectKeyword,
   selectKeywordRich,
@@ -30,9 +40,15 @@ import {
   __resetInMemoryCounters,
 } from "../keyword-selector";
 
+function vises(...termes: string[]): MotsClesDejaVises {
+  return { requetes: new Set(termes.map(normaliserRequete)), titres: [], complet: true };
+}
+
 beforeEach(() => {
   queryRawMock.mockReset();
   __resetInMemoryCounters();
+  visesMock.charger.mockReset();
+  visesMock.charger.mockResolvedValue(vises());
 });
 
 describe("selectKeyword — DB mode", () => {
@@ -248,5 +264,145 @@ describe("validateKeywordInTitle", () => {
         "Audit IA pour PME industrielle",
       ),
     ).toBe(true);
+  });
+});
+
+// ── R2 : un mot-clé principal par page, jamais deux pages sur la même requête ──
+
+describe("selectKeywordRich — mots-clés déjà visés (R2)", () => {
+  beforeEach(() => {
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  });
+
+  it("voie base : « formation IA comptable » publié écarte « formations comptable IA »", async () => {
+    visesMock.charger.mockResolvedValue(vises("formation IA comptable"));
+    queryRawMock
+      .mockResolvedValueOnce([
+        { term: "formations comptable IA", search_intent: null, cluster_id: null },
+      ])
+      .mockResolvedValueOnce([
+        { term: "audit IA cabinet comptable", search_intent: null, cluster_id: null },
+      ]);
+    const r = await selectKeywordRich({ vertical: "audits" });
+    expect(r?.term).toBe("audit IA cabinet comptable");
+    expect(queryRawMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("voie repli géographique : écarte le gabarit déjà visé", async () => {
+    const ville = { name: "Lyon", regionName: "Auvergne-Rhône-Alpes" };
+    const geo = generateGeoKeywords("audits", ville);
+    expect(geo.length).toBeGreaterThan(1);
+    queryRawMock.mockResolvedValue([]);
+    visesMock.charger.mockResolvedValue(vises(geo[0]!));
+    const r = await selectKeywordRich({ vertical: "audits", city: ville, rotationSeed: 0 });
+    expect(r?.term).not.toBeNull();
+    expect(normaliserRequete(r!.term)).not.toBe(normaliserRequete(geo[0]!));
+  });
+
+  it("voie mémoire : écarte une graine déjà visée sous une autre forme", async () => {
+    queryRawMock.mockRejectedValue(new Error("DB unavailable"));
+    const premier = await selectKeywordRich({ vertical: "audits" });
+    __resetInMemoryCounters();
+    const variante = premier!.term.split(" ").reverse().join(" ");
+    visesMock.charger.mockResolvedValue(vises(variante));
+    const r = await selectKeywordRich({ vertical: "audits" });
+    expect(r?.term).not.toBeNull();
+    expect(normaliserRequete(r!.term)).not.toBe(normaliserRequete(premier!.term));
+  });
+
+  it("tout le vivier épuisé : renvoie null", async () => {
+    queryRawMock.mockResolvedValue([]);
+    visesMock.charger.mockResolvedValue(vises(...ALL_KEYWORD_SEEDS.map((s) => s.keyword)));
+    expect(await selectKeywordRich({ vertical: "audits" })).toBeNull();
+  });
+
+  it("question de prix : le tri SQL la place avant un terme neutre du même groupe", async () => {
+    queryRawMock.mockResolvedValueOnce([
+      { term: "prix formation IA", search_intent: null, cluster_id: null },
+    ]);
+    await selectKeywordRich({ vertical: "audits" });
+    const sql = queryRawMock.mock.calls[0]![0] as { sql: string; values: unknown[] };
+    const iCluster = sql.sql.indexOf("c.cluster_last ASC");
+    const iPrio = sql.sql.indexOf("~*");
+    const iRotation = sql.sql.indexOf("k.last_used_at ASC");
+    expect(iCluster).toBeGreaterThan(-1);
+    expect(iPrio).toBeGreaterThan(iCluster);
+    expect(iRotation).toBeGreaterThan(iPrio);
+    // Motif transmis en paramètre, jamais concaténé.
+    expect(sql.values.some((v) => typeof v === "string" && v.includes("prix"))).toBe(true);
+    expect(sql.sql).not.toContain("prix");
+  });
+
+  it("F158 : le volume départage après la rotation, avant l'usage", async () => {
+    queryRawMock.mockResolvedValueOnce([{ term: "x", search_intent: null, cluster_id: null }]);
+    await selectKeywordRich({ vertical: "audits" });
+    const sql = (queryRawMock.mock.calls[0]![0] as { sql: string }).sql;
+    const i1 = sql.indexOf("c.cluster_last ASC");
+    const i2 = sql.indexOf("k.last_used_at ASC NULLS FIRST");
+    const i3 = sql.indexOf("k.search_volume DESC NULLS LAST");
+    const i4 = sql.indexOf("k.usage_count ASC");
+    expect(i1).toBeGreaterThan(-1);
+    expect(i2).toBeGreaterThan(i1);
+    expect(i3).toBeGreaterThan(i2);
+    expect(i4).toBeGreaterThan(i3);
+  });
+
+  it("estQuestionDirigeant reconnaît prix, coût, comment, par où commencer", async () => {
+    const { estQuestionDirigeant } = await import("../questions-dirigeants");
+    expect(estQuestionDirigeant("prix formation IA")).toBe(true);
+    expect(estQuestionDirigeant("Combien coûte un audit IA")).toBe(true);
+    expect(estQuestionDirigeant("par où commencer avec l'IA")).toBe(true);
+    expect(estQuestionDirigeant("formation IA comptable")).toBe(false);
+  });
+
+  it("transmet l'id du job à la lecture des déjà-visés (exclusion du job courant)", async () => {
+    queryRawMock.mockResolvedValueOnce([{ term: "audit IA RGPD" }]);
+    await selectKeywordRich({ vertical: "audits", jobId: "job-42" });
+    expect(visesMock.charger).toHaveBeenCalledWith("job-42");
+  });
+
+  it("base en erreur (lecture des déjà-visés) : comportement historique conservé", async () => {
+    visesMock.charger.mockResolvedValue({ requetes: new Set(), titres: [], complet: false });
+    queryRawMock.mockResolvedValueOnce([{ term: "audit IA RGPD" }]);
+    const r = await selectKeywordRich({ vertical: "audits" });
+    expect(r?.term).toBe("audit IA RGPD");
+  });
+});
+
+describe("selectKeywordRich — surErreurBase (F117b)", () => {
+  it("signale l'erreur de base à l'appelant, et le repli mémoire s'applique toujours", async () => {
+    const panne = new Error("ECONNREFUSED");
+    queryRawMock.mockRejectedValue(panne);
+    const surErreurBase = vi.fn();
+    const r = await selectKeywordRich({ vertical: "audits", surErreurBase });
+    expect(surErreurBase).toHaveBeenCalledTimes(1);
+    expect(surErreurBase).toHaveBeenCalledWith(panne);
+    expect(r).not.toBeNull();
+  });
+
+  it("ne signale rien quand la base répond, même avec un vivier vide", async () => {
+    queryRawMock.mockResolvedValue([]);
+    const surErreurBase = vi.fn();
+    await selectKeywordRich({ vertical: "audits", surErreurBase });
+    expect(surErreurBase).not.toHaveBeenCalled();
+  });
+
+  it("ne signale rien quand un mot-clé est rendu par la base", async () => {
+    queryRawMock.mockResolvedValueOnce([{ term: "audit IA conformite RGPD" }]);
+    const surErreurBase = vi.fn();
+    const r = await selectKeywordRich({ vertical: "audits", surErreurBase });
+    expect(r?.term).toBe("audit IA conformite RGPD");
+    expect(surErreurBase).not.toHaveBeenCalled();
+  });
+
+  it("un signal qui lève ne casse pas la sélection", async () => {
+    queryRawMock.mockRejectedValue(new Error("x"));
+    const r = await selectKeywordRich({
+      vertical: "audits",
+      surErreurBase: () => {
+        throw new Error("signal défaillant");
+      },
+    });
+    expect(r).not.toBeNull();
   });
 });

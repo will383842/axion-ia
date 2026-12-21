@@ -10,10 +10,10 @@
 //
 // Stub-aware : skip si DATABASE_URL contient "stub.invalid".
 
+import { MAX_DEMARRAGES_CRON } from "@/server/queue/lib/max-demarrages-cron";
 import { Worker } from "bullmq";
 import { getBullConnectionOrThrow } from "../connection";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
-import { runSiteRouteDiscovery } from "@/server/site-explorer/discovery-runner";
 import type { SiteRouteDiscoveryJobData } from "../types";
 
 function isStubBuild(): boolean {
@@ -28,6 +28,10 @@ export function startSiteRouteDiscoveryWorker() {
         console.log("[site-route-discovery] stub build detected, skipping.");
         return;
       }
+      // Import dynamique : le runner atteint les textes des villes (~24 Mo) ; on ne les
+      // charge qu'au passage quotidien, pas au démarrage du worker. Un échec de chargement
+      // rejette ici et remonte comme un échec de job normal.
+      const { runSiteRouteDiscovery } = await import("@/server/site-explorer/discovery-runner");
       const res = await runSiteRouteDiscovery();
       console.log(
         `[site-route-discovery] done: ${res.enumerated} enumerated, ${res.upserted} upserted, ${res.tombstoned} tombstoned.`,
@@ -37,6 +41,10 @@ export function startSiteRouteDiscoveryWorker() {
       connection: getBullConnectionOrThrow(),
       concurrency: 1,
       lockDuration: 600_000,
+      // Un job répétable (cron) dont le verrou expire échappe à maxStalledCount et est rejoué
+      // sans fin (BullMQ, moveStalledJobsToWait). maxStartedAttempts le fait échouer AVANT
+      // d'appeler le traitement après 3 démarrages. File en `attempts: 1` : 3 suffit.
+      maxStartedAttempts: MAX_DEMARRAGES_CRON,
       removeOnComplete: { count: 50 },
       removeOnFail: { count: 200 },
     },

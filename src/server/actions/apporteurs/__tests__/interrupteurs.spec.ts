@@ -40,7 +40,7 @@ beforeEach(() => {
 describe("basculerInterrupteurEquipeAction", () => {
   it("refuse tout rôle non habilité, sans rien écrire", async () => {
     requireAdminRead.mockResolvedValue({ ...SUPER, role: "admin" });
-    const r = await bascule({ cle: "equipe.indisponibilites", actif: true, confirmer: true });
+    const r = await bascule({ cle: "equipe.acces_demandes_contact", actif: true, confirmer: true });
     expect(r).toEqual({ ok: false, error: MOTIF_REFUS.piloter_interrupteurs_apporteurs });
     expect(requireAdminRead).toHaveBeenCalled();
     expect(ecrire).not.toHaveBeenCalled();
@@ -54,7 +54,7 @@ describe("basculerInterrupteurEquipeAction", () => {
   });
 
   it("refuse sans le second temps de confirmation", async () => {
-    const r = await bascule({ cle: "equipe.indisponibilites", actif: true });
+    const r = await bascule({ cle: "equipe.acces_demandes_contact", actif: true });
     expect(r.ok).toBe(false);
     expect(ecrire).not.toHaveBeenCalled();
   });
@@ -73,21 +73,64 @@ describe("basculerInterrupteurEquipeAction", () => {
   });
 
   it("allume par l'écriture existante et trace qui, ancien et nouvel état", async () => {
-    const r = await bascule({ cle: "equipe.indisponibilites", actif: true, confirmer: true });
+    const r = await bascule({ cle: "equipe.acces_demandes_contact", actif: true, confirmer: true });
     expect(r).toMatchObject({ ok: true, actif: true });
-    expect(ecrire).toHaveBeenCalledWith("equipe.indisponibilites", true, SUPER.userId);
+    // Une seule trace : celle de l'action (exigée, avant/après) ; l'écriture ne double pas la ligne.
+    expect(ecrire).toHaveBeenCalledWith(
+      "equipe.acces_demandes_contact",
+      true,
+      SUPER.userId,
+      expect.any(Date),
+      { tracer: false },
+    );
     expect(journaliser).toHaveBeenCalledTimes(1);
     const [, entree, options] = journaliser.mock.calls[0]!;
     expect(entree).toMatchObject({
       action: "apporteurs.interrupteur_bascule",
-      changes: { cle: "equipe.indisponibilites", avant: false, apres: true },
+      changes: { cle: "equipe.acces_demandes_contact", avant: false, apres: true },
       session: { userId: SUPER.userId },
     });
     expect(options).toEqual({ exiger: true });
   });
 
+  it("refuse d'allumer un enfant dont le parent est éteint, sans écrire ni journaliser", async () => {
+    const r = await bascule({ cle: "equipe.provisoire_sur_carte", actif: true, confirmer: true });
+    expect(r.ok).toBe(false);
+    expect(r).toMatchObject({ error: expect.stringContaining("equipe.page_provisoire") });
+    expect(ecrire).not.toHaveBeenCalled();
+    expect(journaliser).not.toHaveBeenCalled();
+  });
+
+  it("allume l'enfant quand le parent est allumé ; éteindre l'enfant n'est jamais refusé", async () => {
+    lire.mockImplementation(async (cles: string[]) =>
+      Object.fromEntries(
+        cles.map((c) => [
+          c,
+          { actif: c === "equipe.page_provisoire" || c === "equipe.provisoire_sur_carte" },
+        ]),
+      ),
+    );
+    // Parent allumé, enfant allumé ⇒ éteindre passe.
+    const off = await bascule({
+      cle: "equipe.provisoire_sur_carte",
+      actif: false,
+      confirmer: true,
+    });
+    expect(off).toMatchObject({ ok: true, actif: false });
+    // Parent allumé, enfant éteint ⇒ allumer passe.
+    lire.mockImplementation(async (cles: string[]) =>
+      Object.fromEntries(cles.map((c) => [c, { actif: c === "equipe.page_provisoire" }])),
+    );
+    const on = await bascule({ cle: "equipe.provisoire_sur_carte", actif: true, confirmer: true });
+    expect(on).toMatchObject({ ok: true, actif: true });
+  });
+
   it("ne change rien et ne journalise pas si l'état est déjà celui demandé", async () => {
-    const r = await bascule({ cle: "equipe.indisponibilites", actif: false, confirmer: true });
+    const r = await bascule({
+      cle: "equipe.acces_demandes_contact",
+      actif: false,
+      confirmer: true,
+    });
     expect(r).toMatchObject({ ok: true, message: "Aucun changement." });
     expect(ecrire).not.toHaveBeenCalled();
     expect(journaliser).not.toHaveBeenCalled();
@@ -95,7 +138,7 @@ describe("basculerInterrupteurEquipeAction", () => {
 
   it("dit l'échec si la trace ne peut pas être écrite", async () => {
     journaliser.mockRejectedValue(new Error("db"));
-    const r = await bascule({ cle: "equipe.indisponibilites", actif: true, confirmer: true });
+    const r = await bascule({ cle: "equipe.acces_demandes_contact", actif: true, confirmer: true });
     expect(r.ok).toBe(false);
     expect(ecrire).not.toHaveBeenCalled();
   });

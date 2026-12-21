@@ -32,8 +32,8 @@ export const MONTIGNY_LES_CORMEILLES_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA sur site à Montigny-lès-Cormeilles pour les TPE et PME du Val Parisis — Audit sur place dès {{price:audit-flash|flat}}, livré sous 5 jours ouvrés.",
-      en: "Audit IA sur site à Montigny-lès-Cormeilles pour les TPE et PME du Val Parisis — Audit sur place dès {{price:audit-flash|flat}}, livré sous 5 jours ouvrés.",
+      fr: "Audit IA sur site à Montigny-lès-Cormeilles pour les TPE et PME du Val Parisis — Audit sur place dès {{price:audit-flash|flat}}.",
+      en: "Audit IA sur site à Montigny-lès-Cormeilles pour les TPE et PME du Val Parisis — Audit sur place dès {{price:audit-flash|flat}}.",
     },
     interventions: {
       fr: "Interventions à Montigny-lès-Cormeilles pour automatiser les tâches répétitives des TPE et PME (relances, devis, planning) en code custom — dès {{price:intervention-4h|flat}}.",

@@ -17,7 +17,8 @@ import { contexteValide, corpsValide, LIENS_SAINS, REPONSE_DIRECTE } from "./fix
 // Sortie réaliste du générateur : le corps n'a pas de <h1> (le gabarit le rend), et la
 // méta-description sert de chapô sous le H1 (B11c : 20 mots au moins).
 const sortie = {
-  title: "Comment démarrer avec l'IA dans une PME",
+  title: "Démarrer avec l'IA dans une PME : les 4 premières étapes",
+  metaTitle: "Démarrer avec l'IA dans une PME en 4 étapes",
   metaDescription:
     "Les premières étapes concrètes pour un dirigeant de PME qui veut démarrer avec l'IA sans se tromper, choisir un premier usage utile et mesurer le gain.",
   bodyHtml: corpsValide().replace(/<h1>.*?<\/h1>\s*/, ""),
@@ -395,7 +396,7 @@ describe("dérogation humaine : seuls les critères JAMAIS ÉCRITS sont toléré
   it("le worker transmet reviewedBy au point final", () => {
     const s = readFileSync("src/server/queue/workers/content-publish-worker.ts", "utf8");
     expect(s).toMatch(
-      /appliquerPointFinalPorte\(\s*cgJob\.id,\s*cgJob\.contentType,\s*output,\s*review\.reviewedBy,?\s*\)/,
+      /appliquerPointFinalPorte\(\s*cgJob\.id,\s*cgJob\.contentType,\s*sortiePorte,\s*review\.reviewedBy,?\s*\)/,
     );
   });
 });

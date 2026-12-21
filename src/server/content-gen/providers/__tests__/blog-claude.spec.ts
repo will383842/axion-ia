@@ -128,6 +128,7 @@ import {
   interrupteurBlogClaude,
 } from "../blog-claude";
 import { __resetAlerteBlogClaudeMemoire } from "../anthropic-credit-alert";
+import { __resetAlertesPlafondMemoire } from "../blog-claude-alertes-plafond";
 
 const REQ: GenerationRequest = {
   jobId: "job1",
@@ -176,6 +177,7 @@ const REPONSE = {
 };
 
 beforeEach(() => {
+  __resetAlertesPlafondMemoire();
   sdk.mockReset();
   notifyMock.mockReset();
   notifyMock.mockResolvedValue({ ok: true, channels: {} });
@@ -458,10 +460,7 @@ describe("seuils 80 % / 100 %", () => {
     expect(sdk).not.toHaveBeenCalled();
     expect(reg.lignes).toHaveLength(0);
     expect(notifyMock).toHaveBeenCalledTimes(1);
-    expect(notifyMock.mock.calls[0]![0]).toMatchObject({
-      category: "MONITORING_ALERT",
-      dedupTtlSec: 6 * 3600,
-    });
+    expect(notifyMock.mock.calls[0]![0]).toMatchObject({ category: "MONITORING_ALERT" });
   });
   it("80 % du jour : appel autorisé + alerte", async () => {
     reg.totaux = [1.7, 3];

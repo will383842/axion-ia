@@ -2,7 +2,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { PointCarteMembre } from "../collaborateurs";
 
-const lecture = vi.hoisted(() => ({ points: [] as unknown[] }));
+const lecture = vi.hoisted(() => ({
+  points: [] as unknown[],
+  recents: new Set<string>(),
+  echecRecents: false,
+  nouvelArrivantAllume: true,
+  lus: 0,
+}));
 
 vi.mock("next/cache", () => ({
   // Passe-plat : exécute la lecture, comme un cache vide.
@@ -13,6 +19,18 @@ vi.mock("next/cache", () => ({
 vi.mock("../collaborateurs", () => ({
   listPublishedMembers: async () => [],
   listMapPoints: async () => lecture.points,
+  lireNouveauxArrivants: async () => {
+    lecture.lus += 1;
+    if (lecture.echecRecents) throw new Error("base indisponible");
+    return lecture.recents;
+  },
+}));
+
+vi.mock("@/server/equipe/interrupteurs", () => ({
+  CLES_EQUIPE: { nouvelArrivant: "equipe.nouvel_arrivant" },
+  // Seul `equipe.nouvel_arrivant` est piloté ici ; tout autre interrupteur reste éteint.
+  interrupteurEquipeActif: async (cle: string) =>
+    cle === "equipe.nouvel_arrivant" && lecture.nouvelArrivantAllume,
 }));
 
 import { preparerCarte } from "@/components/equipe/carte-donnees";
@@ -33,6 +51,10 @@ const point = (p: Partial<PointCarteMembre> & { slug: string }): PointCarteMembr
 
 describe("lireCarteCollaborateurs : source unique de la carte", () => {
   beforeEach(() => {
+    lecture.recents = new Set();
+    lecture.echecRecents = false;
+    lecture.nouvelArrivantAllume = true;
+    lecture.lus = 0;
     lecture.points = [
       point({
         slug: "alice",
@@ -87,5 +109,29 @@ describe("lireCarteCollaborateurs : source unique de la carte", () => {
     // Deux villes différentes masquées : un seul lieu, celui du département (jamais deux positions de ville).
     expect(carte.amas).toHaveLength(1);
     expect(carte.amas[0]!.libelle).toMatch(/38/);
+  });
+
+  it("nouvel arrivant : le booléen est posé sur la seule fiche concernée, sans date", async () => {
+    lecture.recents = new Set(["alice"]);
+    const { fiches } = await lireCarteCollaborateurs();
+    expect(fiches.find((f) => f.slug === "alice")?.nouvelArrivant).toBe(true);
+    expect(fiches.find((f) => f.slug === "bruno")?.nouvelArrivant).toBeUndefined();
+    expect(JSON.stringify(fiches)).not.toMatch(/signe|contresign|Z"/);
+  });
+
+  it("interrupteur equipe.nouvel_arrivant éteint : aucune mention, aucune lecture", async () => {
+    lecture.recents = new Set(["alice"]);
+    lecture.nouvelArrivantAllume = false;
+    const { fiches } = await lireCarteCollaborateurs();
+    expect(fiches.length).toBeGreaterThan(0);
+    expect(fiches.some((f) => f.nouvelArrivant)).toBe(false);
+    expect(lecture.lus).toBe(0);
+  });
+
+  it("lecture des nouveaux arrivants en échec : la carte reste, sans mention", async () => {
+    lecture.echecRecents = true;
+    const { fiches } = await lireCarteCollaborateurs();
+    expect(fiches.length).toBeGreaterThan(0);
+    expect(fiches.some((f) => f.nouvelArrivant)).toBe(false);
   });
 });

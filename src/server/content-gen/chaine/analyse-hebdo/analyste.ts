@@ -34,7 +34,7 @@ export interface ReponseAnalyste {
 export type AppelAnalyste = (requete: RequeteAnalyste) => Promise<ReponseAnalyste>;
 
 export const PROMPT_ANALYSTE_SYSTEME = [
-  "Tu es l'analyste hebdomadaire de la chaîne éditoriale IA d'Axion-IA (PME françaises).",
+  "Tu es l'analyste hebdomadaire de la chaîne éditoriale IA d'Axion-IA.com (toutes les organisations).",
   "Tu reçois un dossier AGRÉGÉ de la semaine : volumes, refus par rôle et par code, dépense, mesures des contenus mûrs et gabarits candidats. Aucun texte d'article, aucune donnée personnelle.",
   "Tu proposes AU PLUS DEUX changements pour la semaine, et AU PLUS UN changement de prompt par rôle.",
   "",
@@ -47,7 +47,7 @@ export const PROMPT_ANALYSTE_SYSTEME = [
   "- assouplir ou retirer une règle de marque, la doctrine ou un interdit ;",
   "- relever un plafond de coût ou de budget ;",
   "- baisser un seuil ou une note minimale de la porte qualité ;",
-  "- citer une ville d'implantation d'Axion-IA (la formule « partout en France » est permise) ;",
+  "- citer une ville d'implantation d'Axion-IA.com (la formule « partout en France » est permise) ;",
   "- promettre un résultat chiffré, inventer un témoignage ou nommer un client ou un partenaire ;",
   "- mentionner un prix, des frais de déplacement, un avocat, Calendly ou une réservation en ligne.",
   "",

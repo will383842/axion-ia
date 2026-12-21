@@ -2,21 +2,33 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { jobsFind, articlesFind } = vi.hoisted(() => ({ jobsFind: vi.fn(), articlesFind: vi.fn() }));
+const { jobsFind, articlesFind, faqFind } = vi.hoisted(() => ({
+  jobsFind: vi.fn(),
+  articlesFind: vi.fn(),
+  faqFind: vi.fn(),
+}));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     contentGenJob: { findMany: jobsFind },
     articleTranslation: { findMany: articlesFind },
+    fAQ: { findMany: faqFind },
   },
 }));
 
-import { chercherDoublonSujet, estJobDuPlan } from "../controle-doublon-io";
+import {
+  chercherDoublonSujet,
+  estJobDuPlan,
+  lireAutresPages,
+  titresDesGuides,
+} from "../controle-doublon-io";
 
 const AVANT = new Date("2026-12-16T10:00:00Z");
 
 beforeEach(() => {
   jobsFind.mockReset();
   articlesFind.mockReset();
+  faqFind.mockReset();
+  faqFind.mockResolvedValue([]);
   articlesFind.mockResolvedValue([]);
   jobsFind.mockResolvedValue([]);
 });
@@ -28,6 +40,42 @@ describe("controle-doublon-io", () => {
   });
 
   it("doublon d'un article publié (toutes dates) : trouvé", async () => {
+    articlesFind.mockResolvedValue([{ title: "Budget IA : le dossier", slug: "budget-ia" }]);
+    const d = await chercherDoublonSujet({
+      titre: "Budget IA : le dossier",
+      jobId: "j1",
+      jobCreeLe: AVANT,
+    });
+    expect(d?.code).toBe("doublon_publie");
+  });
+
+  it("doublon d'une question de la FAQ publiée : trouvé, code doublon_publie", async () => {
+    faqFind.mockResolvedValue([{ questionFr: "Combien coûte une formation ?", slug: "cout" }]);
+    const d = await chercherDoublonSujet({
+      titre: "Combien coûte une formation ?",
+      jobId: "j1",
+      jobCreeLe: AVANT,
+    });
+    expect(d?.code).toBe("doublon_publie");
+    expect(faqFind.mock.calls[0]![0].where).toEqual({ status: "published" });
+  });
+
+  it("autres pages : FAQ publiée + termes du glossaire + titres des guides", async () => {
+    faqFind.mockResolvedValue([{ questionFr: "Q ?", slug: "q" }]);
+    const pages = await lireAutresPages();
+    expect(pages.filter((p) => p.genre === "faq")).toHaveLength(1);
+    expect(pages.some((p) => p.genre === "glossaire")).toBe(true);
+    expect(pages.filter((p) => p.genre === "guide").map((p) => p.titre)).toEqual(titresDesGuides());
+  });
+
+  it("un titre égal à un terme du glossaire est un doublon", async () => {
+    const [terme] = (await lireAutresPages()).filter((p) => p.genre === "glossaire");
+    const d = await chercherDoublonSujet({ titre: terme!.titre, jobId: "j1", jobCreeLe: AVANT });
+    expect(d?.code).toBe("doublon_publie");
+  });
+
+  it("FAQ illisible : échec ouvert, les articles restent contrôlés", async () => {
+    faqFind.mockRejectedValue(new Error("base"));
     articlesFind.mockResolvedValue([{ title: "Budget IA : le dossier", slug: "budget-ia" }]);
     const d = await chercherDoublonSujet({
       titre: "Budget IA : le dossier",

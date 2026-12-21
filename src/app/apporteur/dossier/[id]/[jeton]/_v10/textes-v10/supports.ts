@@ -6,7 +6,12 @@
 export const TEXTES_SUPPORTS = {
   titre: "Pour mes clients",
   intro: "Ce que vous imprimez ou envoyez à un client.",
-  ancres: { fiches: "Les fiches", carte: "Ma carte de visite", imprimer: "Bien imprimer" },
+  ancres: {
+    fiches: "Les fiches",
+    carte: "Ma carte de visite",
+    imprimer: "Bien imprimer",
+    outils: "Mes outils de communication",
+  },
   recherche: { libelle: "Chercher une fiche", exemple: "journée, formation, audit…", bouton: "OK" },
   vedette: {
     titre: "La fiche la plus remise",
@@ -43,7 +48,7 @@ export const TEXTES_SUPPORTS = {
     mentionVerrou: "Votre mention suit celle de votre page.",
     telecharger: "Télécharger ma carte",
     pdfAide:
-      "Une seule carte de 85 × 55 mm, avec 3 mm de fond perdu, en haute qualité d'impression.",
+      "Une seule carte de 85 × 55 mm, avec 1,5 mm de fond perdu, en haute qualité d'impression.",
     recto_pdf: "Recto",
     verso_pdf: "Verso",
     complet_pdf: "Recto et verso",

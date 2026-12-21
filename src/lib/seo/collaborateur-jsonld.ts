@@ -335,7 +335,8 @@ export function buildProfilePageCollaborateurJsonLd(
     ...(fiche.photo ? { primaryImageOfPage: { "@id": `${url}#portrait` } } : {}),
     breadcrumb: { "@id": `${url}#breadcrumb` },
     publisher: ORGANISATION,
-    speakable: buildSpeakableSpecification(),
+    // Seulement des sélecteurs présents dans le DOM de la fiche : le `<h1>` et la réponse du héros (`.speakable`).
+    speakable: buildSpeakableSpecification({ selectors: ["h1", ".speakable"] }),
   };
 }
 
