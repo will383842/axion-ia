@@ -95,6 +95,20 @@ describe("lireCarteCollaborateurs : source unique de la carte", () => {
     expect(preparerCarte(dep.fiches).total).toBe(1);
   });
 
+  it("une page provisoire dont les 90 jours passent pendant que la carte est en cache disparaît à la lecture", async () => {
+    const echeance = new Date("2027-03-16T09:00:00.000Z");
+    lecture.provisoires = [point({ slug: "prov", provisoireJusquau: echeance.toISOString() })];
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date(echeance.getTime() - 1000));
+      expect((await lireCarteCollaborateurs()).fiches.map((f) => f.slug)).toContain("prov");
+      vi.setSystemTime(new Date(echeance.getTime() + 1000));
+      expect((await lireCarteCollaborateurs()).fiches.map((f) => f.slug)).not.toContain("prov");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("une fiche sans département est absente de toutes les variantes", async () => {
     for (const filtre of [{}, { region: "auvergne-rhone-alpes" }, { departement: "38" }]) {
       const r = await lireCarteCollaborateurs(filtre);

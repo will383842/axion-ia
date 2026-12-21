@@ -163,6 +163,8 @@ export interface PointCarteMembre {
   departmentCode: string | null;
   latitude: number | null;
   longitude: number | null;
+  /** Page provisoire seulement : fin des 90 jours (ISO). Relue à chaque lecture du cache, jamais seulement à son remplissage. */
+  provisoireJusquau?: string;
 }
 
 export function listMapPoints(): Promise<PointCarteMembre[]> {

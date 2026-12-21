@@ -10,6 +10,7 @@ import { prisma } from "@/lib/prisma";
 import {
   demissionNotifiee,
   etatPublic,
+  finMaxProvisoire,
   STATUTS_PARCOURS_PROVISOIRE,
 } from "@/features/apporteurs-reseau/page-provisoire-regles";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
@@ -229,6 +230,7 @@ export async function listPointsProvisoires(
           departmentCode: accord?.departementCode ?? m.departmentCode,
           latitude: villeEcartee ? null : m.latitude,
           longitude: villeEcartee ? null : m.longitude,
+          provisoireJusquau: finMaxProvisoire(m.provisoireEnLigneAt!).toISOString(),
         };
       });
   } catch (e) {
