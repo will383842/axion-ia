@@ -808,3 +808,39 @@ describe("réécriture ciblée", () => {
     );
   });
 });
+
+describe("chiffres d'un exemple de calcul étiqueté « hypothèses »", () => {
+  const hypotheses =
+    "<p><strong>Hypothèses de calcul :</strong></p><ul><li>20 salariés</li><li>37 € de l'heure</li></ul>";
+  const problemes = async (html: string) => {
+    const r = await redigerArticle(
+      entree(),
+      appelant({ bodyHtml: corpsValide() + html }),
+      new CompteurCout(),
+    );
+    if (r.verdict !== "redige") throw new Error();
+    return r.problemes.map((p) => p.probleme);
+  };
+
+  it("exempte les chiffres du bloc étiqueté, et eux seuls", async () => {
+    expect(await problemes(hypotheses)).not.toContain("chiffre_hors_dossier");
+    expect(
+      await problemes(`<p>Exemple de calcul : 20 salariés à 37 € de l'heure.</p>`),
+    ).not.toContain("chiffre_hors_dossier");
+  });
+
+  it("un chiffre factuel hors dossier reste refusé, même juste après le bloc", async () => {
+    expect(await problemes(hypotheses + `<p>Le marché pèse 37 % de croissance.</p>`)).toContain(
+      "chiffre_hors_dossier",
+    );
+    expect(await problemes(`<p>Le marché pèse 37 % de croissance.</p>`)).toContain(
+      "chiffre_hors_dossier",
+    );
+  });
+
+  it("sans étiquette, une liste de chiffres reste refusée", async () => {
+    expect(
+      await problemes("<p>Voici ce qu'on constate :</p><ul><li>20 salariés</li><li>37 €</li></ul>"),
+    ).toContain("chiffre_hors_dossier");
+  });
+});

@@ -30,7 +30,7 @@ import {
   type Correction,
   hrefsDe,
 } from "./commun";
-import { nombresDe } from "./nombres";
+import { marquerBlocsHypotheses, nombresDe } from "./nombres";
 import { decouperSections } from "./redacteur";
 import { normaliserTitre } from "./structure-hn";
 
@@ -157,20 +157,37 @@ interface Phrase {
   readonly section: Correction["section"];
 }
 
-function phrasesVerifiables(e: EntreeVerification): Phrase[] {
+const segmenterHtml = (html: string): string[] =>
+  html.split(/(?=<(?:p|li|td|h2|h3)[\s>])/i).filter((x) => x.trim() !== "");
+
+/**
+ * Phrases vérifiables de l'article. Un exemple de calcul étiqueté « hypothèses » en est exclu
+ * (ses chiffres sont posés, pas sourcés) ; `hypotheses` les rend pour écarter aussi les lignes
+ * que le modèle aurait écrites sur elles. Hors de ce bloc, rien ne change.
+ */
+function lirePhrases(e: EntreeVerification): { verifiables: Phrase[]; hypotheses: string[] } {
   const sortie: Phrase[] = [];
+  const hypotheses: string[] = [];
   const ajouter = (t: string, s: Correction["section"]) => {
     for (const p of phrases(t)) if (estVerifiable(p)) sortie.push({ texte: p, section: s });
   };
+  const ajouterHtml = (html: string, s: Correction["section"]) => {
+    const segs = segmenterHtml(html);
+    const hyp = marquerBlocsHypotheses(segs);
+    ajouter(sansBalises(segs.filter((_, k) => !hyp[k]).join("")), s);
+    for (const seg of segs.filter((_, k) => hyp[k])) hypotheses.push(...phrases(sansBalises(seg)));
+  };
   ajouter(e.directAnswer, "directAnswer");
   const positions = [...e.bodyHtml.matchAll(/<h2[\s>]/gi)].map((m) => m.index ?? 0);
-  ajouter(sansBalises(e.bodyHtml.slice(0, positions[0] ?? e.bodyHtml.length)), "global");
+  ajouterHtml(e.bodyHtml.slice(0, positions[0] ?? e.bodyHtml.length), "global");
   positions.forEach((d, i) =>
-    ajouter(sansBalises(e.bodyHtml.slice(d, positions[i + 1] ?? e.bodyHtml.length)), i),
+    ajouterHtml(e.bodyHtml.slice(d, positions[i + 1] ?? e.bodyHtml.length), i),
   );
   for (const f of e.faq) ajouter(`${f.question} ${f.answer}`, "faq");
-  return sortie;
+  return { verifiables: sortie, hypotheses };
 }
+
+const phrasesVerifiables = (e: EntreeVerification): Phrase[] => lirePhrases(e).verifiables;
 
 const correspond = (phrase: string, affirmation: string) => {
   const a = normaliserTitre(phrase);
@@ -262,7 +279,11 @@ export async function verifierFaits(
       ),
     );
 
-  const tableau: LigneVerification[] = lu.valeur.affirmations.map((a) => {
+  const { hypotheses } = lirePhrases(e);
+  const estHypothese = (affirmation: string) => hypotheses.some((h) => correspond(h, affirmation));
+  const tableau: LigneVerification[] = lu.valeur.affirmations
+    .filter((a) => !estHypothese(a.affirmation))
+    .map((a) => {
     let verdict: VerdictAffirmation = a.verdict;
     let motif: MotifVerif | null = a.verdict === "confirme" ? null : "jugement_modele";
     if (a.verdict === "confirme") {
@@ -291,17 +312,25 @@ export async function verifierFaits(
         ) {
           verdict = "a_retirer";
           motif = "extrait_introuvable";
+        } else {
+          // Chaque chiffre et chaque année de l'affirmation doit figurer dans l'extrait confirmé.
+          const dansExtrait = new Set(nombresDe(a.extrait).map((n) => n.cle));
+          if (
+            nombresDe(a.affirmation).some((n) => (n.notable || n.annee) && !dansExtrait.has(n.cle))
+          ) {
+            verdict = "a_retirer";
+            motif = "extrait_introuvable";
+          }
         }
       }
-    }
-    return {
-      affirmation: a.affirmation,
-      section: a.section,
-      verdict,
-      sourceUrl: a.sourceUrl ?? null,
-      motif,
-    };
-  });
+      return {
+        affirmation: a.affirmation,
+        section: a.section,
+        verdict,
+        sourceUrl: a.sourceUrl ?? null,
+        motif,
+      };
+    });
 
   // Fail-closed : toute phrase vérifiable que le modèle n'a pas examinée est à retirer.
   for (const p of phrasesVerifiables(e)) {
