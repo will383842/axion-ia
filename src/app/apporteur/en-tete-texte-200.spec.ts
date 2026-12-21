@@ -18,6 +18,12 @@ describe("espace apporteur : en-tête du téléphone à 200 %", () => {
     expect(css).toMatch(/:last-child\s*\{[^}]*margin-left:\s*auto/);
   });
 
+  it("sous 375 px, marges latérales réduites à 8 px (la barre garde 56 px à taille normale à 360 px)", () => {
+    expect(css).toMatch(
+      /@media\s*\(max-width:\s*374px\)\s*\{\s*header\.h-14\[class\*="bg-mocha"\]\s*\{[^}]*padding-inline:\s*8px/,
+    );
+  });
+
   it("la marque n'est jamais rognée", () => {
     expect(css).not.toMatch(/overflow\s*:\s*hidden/);
     expect(css).not.toMatch(/text-overflow/);

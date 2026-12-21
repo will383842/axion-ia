@@ -16,3 +16,15 @@ header.h-14[class*="bg-mocha"] {
 header.h-14[class*="bg-mocha"] > :last-child {
   margin-left: auto;
 }
+
+/*
+ * Texte à taille normale, 320 et 360 px (correctifs E3, point C) : avec les marges de 16 px, la barre passait sur
+ * deux lignes (75 px au lieu de 56). Marges latérales ramenées à 8 px sous 375 px. Mesuré dans Chromium (menu
+ * complet, police système de remplacement) : à 360 px la barre revient à 56 px ; à 320 px elle reste à 75 px
+ * (menu complet) et le menu simplifié reste à 74 px à 320 et 360 px (voir RESTE du commentaire de la PR).
+ */
+@media (max-width: 374px) {
+  header.h-14[class*="bg-mocha"] {
+    padding-inline: 8px;
+  }
+}
