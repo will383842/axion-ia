@@ -16,19 +16,22 @@
 
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 
 import { adminPath } from "@/lib/admin-path";
+import { ETIQUETTE_CARTE_COLLABORATEURS } from "@/lib/equipe/carte-etiquette";
 import { prisma } from "@/lib/prisma";
 import { CLES_EQUIPE_ECRAN } from "@/features/apporteurs-reseau/console/interrupteurs-lecture";
 import {
   RISQUES_EQUIPE,
   type EtatBasculeInterrupteur,
 } from "@/features/apporteurs-reseau/console/interrupteurs-registre";
+import { EXPIRATION_IMMEDIATE } from "@/server/cache/expiration-immediate";
 import { requireAdminRead } from "@/server/actions/knowledge/_guards";
 import { MOTIF_REFUS, peutEngager } from "@/server/auth/habilitations";
 import {
+  CLES_EQUIPE,
   ecrireInterrupteurEquipe,
   lireInterrupteursEquipe,
   refusPrerequisAllumage,
@@ -54,6 +57,22 @@ const schema = z.object({
   confirmer: z.boolean().optional(),
   accuseRisque: z.boolean().optional(),
 });
+
+/**
+ * Ces deux interrupteurs décident si une page provisoire figure sur la carte (accueil, hub, départements) : on
+ * expire l'étiquette de la carte et les pages qui la lisent tout de suite, sans attendre l'heure du cache.
+ * Un échec ici ne défait jamais la bascule déjà écrite et tracée.
+ */
+function expirerCarteSiProvisoire(cle: string): void {
+  if (cle !== CLES_EQUIPE.pageProvisoire && cle !== CLES_EQUIPE.provisoireSurCarte) return;
+  try {
+    revalidateTag(ETIQUETTE_CARTE_COLLABORATEURS, EXPIRATION_IMMEDIATE);
+    revalidatePath("/fr");
+    revalidatePath("/fr/equipe");
+  } catch {
+    // Le filet est l'expiration horaire de la carte.
+  }
+}
 
 export async function basculerInterrupteurEquipeAction(input: {
   cle: string;
@@ -106,6 +125,7 @@ export async function basculerInterrupteurEquipeAction(input: {
     );
     await ecrireInterrupteurEquipe(cle, actif, session.userId, new Date(), { tracer: false });
     revalidatePath(adminPath("fr", "apporteurs/interrupteurs"));
+    expirerCarteSiProvisoire(cle);
     return {
       ok: true,
       actif,

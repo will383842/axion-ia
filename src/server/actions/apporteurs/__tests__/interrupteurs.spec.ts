@@ -5,8 +5,13 @@ const requireAdminRead = vi.fn();
 const ecrire = vi.fn();
 const lire = vi.fn();
 const journaliser = vi.fn();
+const revalidateTag = vi.fn();
+const revalidatePath = vi.fn();
 
-vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("next/cache", () => ({
+  revalidatePath: (...a: unknown[]) => revalidatePath(...a),
+  revalidateTag: (...a: unknown[]) => revalidateTag(...a),
+}));
 vi.mock("@/lib/prisma", () => ({ prisma: { __client: true } }));
 vi.mock("@/server/actions/knowledge/_guards", () => ({
   requireAdminRead: () => requireAdminRead(),
@@ -141,5 +146,27 @@ describe("basculerInterrupteurEquipeAction", () => {
     const r = await bascule({ cle: "equipe.acces_demandes_contact", actif: true, confirmer: true });
     expect(r.ok).toBe(false);
     expect(ecrire).not.toHaveBeenCalled();
+  });
+});
+
+describe("basculerInterrupteurEquipeAction : carte des pages provisoires (recette LOT-6)", () => {
+  it.each(["equipe.page_provisoire", "equipe.provisoire_sur_carte"])(
+    "éteindre %s expire l'étiquette de la carte, l'accueil et le hub",
+    async (cle) => {
+      lire.mockImplementation(async (cles: string[]) =>
+        Object.fromEntries(cles.map((c) => [c, { actif: true }])),
+      );
+      const r = await bascule({ cle, actif: false, confirmer: true, accuseRisque: true });
+      expect(r.ok).toBe(true);
+      expect(revalidateTag).toHaveBeenCalledWith("carte-collaborateurs", { expire: 0 });
+      const chemins = revalidatePath.mock.calls.map((c) => c[0]);
+      expect(chemins).toContain("/fr");
+      expect(chemins).toContain("/fr/equipe");
+    },
+  );
+
+  it("un autre interrupteur n'expire pas la carte", async () => {
+    await bascule({ cle: "equipe.acces_demandes_contact", actif: true, confirmer: true });
+    expect(revalidateTag).not.toHaveBeenCalled();
   });
 });
