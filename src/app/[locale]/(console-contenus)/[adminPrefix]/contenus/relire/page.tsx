@@ -49,6 +49,7 @@ async function lireFiches(): Promise<ReadonlyArray<FicheARelire>> {
       outputJsonRaw: true,
       campaign: { select: { name: true } },
       reviewQueue: { select: { id: true, status: true } },
+      errorMessage: true,
     },
   });
   return jobs.map(ficheDepuisLigne);

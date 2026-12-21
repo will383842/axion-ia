@@ -1,5 +1,6 @@
 // Lecture et calculs purs de la page « À relire » (lot L2 de F156).
 
+import { libelleRetenuePorte } from "@/server/content-gen/porte-qualite/libelles";
 import { empreinteSortie } from "@/server/content-gen/porte-qualite/empreinte";
 import { extractJobTitle } from "@/server/content-gen/shared/admin-labels";
 import { familleDe, type Famille } from "../famille";
@@ -37,6 +38,8 @@ export interface FicheARelire {
   readonly creeLe: Date;
   /** Empreinte du texte affiché ; `null` si la sortie n'a pas de corps exploitable. */
   readonly empreinte: string | null;
+  /** « Retenu par la porte qualité : … » ; `null` si la porte n'a rien retenu. */
+  readonly retenuePorte: string | null;
 }
 
 /** Un job `needs_review` tel que la page le lit (voir `filtreARelire()`). */
@@ -50,6 +53,8 @@ export interface LigneBrute {
   readonly outputJsonRaw: unknown;
   readonly campaign: { readonly name: string } | null;
   readonly reviewQueue: { readonly id: string; readonly status: string } | null;
+  /** Message du job (`porte_…` quand la porte a retenu la fiche). Absent chez un appelant ancien. */
+  readonly errorMessage?: string | null;
 }
 
 export function ficheDepuisLigne(l: LigneBrute): FicheARelire {
@@ -62,6 +67,7 @@ export function ficheDepuisLigne(l: LigneBrute): FicheARelire {
     campagne: l.campaign?.name ?? null,
     creeLe: l.completedAt ?? l.createdAt,
     empreinte: empreinteSortie(l.outputJsonRaw),
+    retenuePorte: libelleRetenuePorte(l.errorMessage),
   };
 }
 
