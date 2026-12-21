@@ -187,7 +187,7 @@ export const SECTEURS_2027: readonly Secteur2027[] = [
       },
       {
         q: "Les équipes sur les chantiers sont-elles concernées ?",
-        r: "Oui, les équipes de chantier peuvent participer à la Journée IA. Photos de chantier, comptes rendus et réserves sont des tâches de terrain que l’IA peut aider à classer et à rédiger. La journée se déroule chez vous : conducteurs de travaux, assistants et chefs d’équipe peuvent y participer, jusqu’à 15 personnes.",
+        r: "Oui, les équipes de chantier peuvent participer à la Journée IA. Photos de chantier, comptes rendus et réserves sont des tâches de terrain que l’IA peut aider à classer et à rédiger. La journée se déroule chez vous : conducteurs de travaux, assistants et chefs d’équipe peuvent y participer ; la formation de l’après-midi accueille jusqu’à 15 personnes.",
       },
     ],
     alt: "Vue aérienne d’un chantier avec une équipe en gilets de couleur sur une dalle",
@@ -705,7 +705,7 @@ export const SECTEURS_2027: readonly Secteur2027[] = [
       },
       {
         q: "Cela convient-il à un cabinet ou à un service RH ?",
-        r: "Oui, la Journée IA convient à un cabinet comme à un service RH : ils ont des tâches répétitives, comme les comptes rendus d’entretien et les réponses aux candidats. La journée se déroule chez vous, sur vos propres tâches, avec les personnes que vous choisissez, jusqu’à 15. Vous repartez avec des priorités classées.",
+        r: "Oui, la Journée IA convient à un cabinet comme à un service RH : ils ont des tâches répétitives, comme les comptes rendus d’entretien et les réponses aux candidats. La journée se déroule chez vous, sur vos propres tâches, avec les personnes que vous choisissez ; la formation de l’après-midi accueille jusqu’à 15 personnes. Vous repartez avec des priorités classées.",
       },
     ],
     alt: "Trois femmes en réunion autour d’une table dans une salle lumineuse",
@@ -771,7 +771,7 @@ export const SECTEURS_2027: readonly Secteur2027[] = [
       },
       {
         q: "Peut-on former des agents de plusieurs services ?",
-        r: "Oui, on peut former des agents de plusieurs services : jusqu’à 15 personnes pendant la journée, sur leurs propres tâches. Le matin, les tâches de chaque service sont passées en revue ; l’après-midi, chaque agent travaille sur les siennes avec les mots de son métier.",
+        r: "Oui, on peut former des agents de plusieurs services : la formation de l’après-midi accueille jusqu’à 15 personnes, sur leurs propres tâches. Le matin, les tâches de chaque service sont passées en revue ; l’après-midi, chaque agent travaille sur les siennes avec les mots de son métier.",
       },
       {
         q: "Les données des administrés restent-elles protégées ?",
