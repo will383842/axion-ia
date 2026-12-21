@@ -4,14 +4,14 @@ import { Titre } from "@/components/pages-2027/socle/Titre";
 import { buildWebPageJsonLd } from "@/lib/seo";
 import { AppelFinalAvis, Bouton, CadreAvis, HeroAvis, VoirAussi } from "./commun";
 import { REGLES } from "./contenu-2027";
-import { RUBRIQUES } from "./charte-rubriques";
+import { RUBRIQUES } from "@/lib/reviews/charte-rubriques";
 import { DESCRIPTION_CHARTE, TITRE_CHARTE } from "./meta-2027";
 
 const ancre = (i: number) => `rubrique-${i + 1}`;
 
 /**
  * Charte des avis v2027 : page STATIQUE (aucune lecture de la base), toujours en ligne. Les dix rubriques sont
- * reprises MOT POUR MOT (`charte-rubriques.ts`, source unique avec la page actuelle). Repliées au téléphone,
+ * reprises MOT POUR MOT (`src/lib/reviews/charte-rubriques.ts`, source unique avec la page actuelle). Repliées au téléphone,
  * toutes ouvertes à l'ordinateur (CSS) ; leur texte est dans le HTML dans tous les cas.
  */
 export function CorpsCharte2027() {

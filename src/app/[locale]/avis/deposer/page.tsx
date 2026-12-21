@@ -62,7 +62,7 @@ export default async function DeposerAvisPage({ params }: Props) {
   // Les liens vers le hub /avis ne s'affichent que s'il existe (≥ 1 avis publié).
   const hubAvisOuvert = await avisPublies();
   if (await pageNouvelle("avis-deposer", locale)) {
-    const { CorpsDeposer2027 } = await import("../_v2027/CorpsDeposer");
+    const { CorpsDeposer2027 } = await import("./_v2027/CorpsDeposer");
     return <CorpsDeposer2027 hubOuvert={hubAvisOuvert} />;
   }
 

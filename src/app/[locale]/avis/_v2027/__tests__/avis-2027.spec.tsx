@@ -14,22 +14,18 @@ import {
 import { REFONTE } from "@/lib/refonte/pages";
 import type { PublicReview } from "@/server/reviews/queries";
 
-vi.mock("@/components/forms/ReviewSubmissionForm", () => ({
-  ReviewSubmissionForm: () => <form data-formulaire-avis />,
-}));
 vi.mock("@/components/reviews/ReviewQrCta", () => ({ ReviewQrCta: () => <div data-qr /> }));
 vi.mock("@/components/reviews/ReviewFilters", () => ({
   ReviewFilters: () => <form data-filtres />,
 }));
 
 import { CorpsCharte2027 } from "../CorpsCharte";
-import { CorpsDeposer2027 } from "../CorpsDeposer";
 import { CorpsEtatJeton2027 } from "../CorpsDonner";
 import { CorpsFacette2027 } from "../CorpsFacette";
 import { CorpsFiche2027 } from "../CorpsFiche";
 import { CorpsHub2027 } from "../CorpsHub";
 import { CorpsJeton2027 } from "../CorpsJeton";
-import { RUBRIQUES } from "../charte-rubriques";
+import { RUBRIQUES } from "@/lib/reviews/charte-rubriques";
 import { META_PAGE_A_JETON } from "../meta-2027";
 
 const DOSSIER = resolve(__dirname, "..");
@@ -158,7 +154,7 @@ describe("facette et fiche", () => {
   });
 });
 
-describe("charte et déposer", () => {
+describe("charte", () => {
   it("charte : les dix rubriques, mot pour mot, dans le HTML", () => {
     expect(RUBRIQUES).toHaveLength(10);
     const html = renderToStaticMarkup(<CorpsCharte2027 />).replace(/&#x27;/g, "'");
@@ -166,14 +162,6 @@ describe("charte et déposer", () => {
       expect(html).toContain(r.titre);
       for (const p of r.corps) expect(html.replace(/&amp;/g, "&")).toContain(p);
     }
-  });
-  it("déposer : le formulaire actuel est présent, lien vers le hub seulement s'il existe", () => {
-    const ouvert = renderToStaticMarkup(<CorpsDeposer2027 hubOuvert />);
-    const ferme = renderToStaticMarkup(<CorpsDeposer2027 hubOuvert={false} />);
-    expect(ouvert).toContain("data-formulaire-avis");
-    expect(ferme).toContain("data-formulaire-avis");
-    expect(ouvert).toContain('href="/fr/avis"');
-    expect(ferme).not.toContain('href="/fr/avis"');
   });
 });
 
@@ -218,9 +206,13 @@ describe("pages à jeton : aucune fuite", () => {
 });
 
 describe("garde-fous", () => {
-  const sources = readdirSync(DOSSIER)
-    .filter((f) => /\.(tsx?|ts)$/.test(f))
-    .map((f) => ({ f, src: readFileSync(resolve(DOSSIER, f), "utf8") }));
+  // Le corps de « déposer » vit dans le `_v2027/` de sa propre route (il porte le formulaire client).
+  const DOSSIER_DEPOSER = resolve(PAGES, "deposer/_v2027");
+  const sources = [DOSSIER, DOSSIER_DEPOSER].flatMap((d) =>
+    readdirSync(d)
+      .filter((f) => /\.(tsx?|ts)$/.test(f))
+      .map((f) => ({ f, src: readFileSync(resolve(d, f), "utf8") })),
+  );
 
   it("aucun JavaScript client dans les composants de la version 2027", () => {
     for (const { f, src } of sources) expect(src, f).not.toMatch(/["']use client["']/);

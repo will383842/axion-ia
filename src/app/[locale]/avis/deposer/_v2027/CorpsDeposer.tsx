@@ -5,9 +5,9 @@ import { Titre } from "@/components/pages-2027/socle/Titre";
 import { ReviewSubmissionForm } from "@/components/forms/ReviewSubmissionForm";
 import { ReviewQrCta } from "@/components/reviews/ReviewQrCta";
 import { buildWebPageJsonLd } from "@/lib/seo";
-import { CadreAvis, HeroAvis, VoirAussi } from "./commun";
-import { ETAPES } from "./contenu-2027";
-import { DESCRIPTION_DEPOSER, TITRE_DEPOSER } from "./meta-2027";
+import { CadreAvis, HeroAvis, VoirAussi } from "../../_v2027/commun";
+import { ETAPES } from "../../_v2027/contenu-2027";
+import { DESCRIPTION_DEPOSER, TITRE_DEPOSER } from "../../_v2027/meta-2027";
 
 /**
  * « Déposer un avis » v2027. Le formulaire est le composant actuel, INCHANGÉ (mêmes champs, mêmes libellés,

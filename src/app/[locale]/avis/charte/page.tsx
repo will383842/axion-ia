@@ -19,7 +19,7 @@ import { JsonLd } from "@/components/marketing/JsonLd";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { Link } from "@/i18n/navigation";
 import { buildProductMetadata, buildWebPageJsonLd } from "@/lib/seo";
-import { RUBRIQUES } from "../_v2027/charte-rubriques";
+import { RUBRIQUES } from "@/lib/reviews/charte-rubriques";
 
 interface Props {
   params: Promise<{ locale: string }>;
