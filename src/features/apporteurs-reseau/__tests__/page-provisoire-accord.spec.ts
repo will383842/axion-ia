@@ -11,17 +11,20 @@ const h = vi.hoisted(() => ({
   updMany: vi.fn(),
   refusMaj: vi.fn(),
   journal: vi.fn(),
+  transaction: vi.fn(),
 }));
-vi.mock("@/lib/prisma", () => ({
-  prisma: {
+vi.mock("@/lib/prisma", () => {
+  const prisma: Record<string, unknown> = {
     communeGeo: { findMany: h.communes },
     apporteurPageProvisoireAccord: { upsert: h.upsert, updateMany: h.updMany },
     consentEvent: { create: h.event },
     apporteurReseau: { findUnique: h.app },
     teamPageRefus: { updateMany: h.refusMaj },
     activityLog: { create: h.journal },
-  },
-}));
+    $transaction: (f: (tx: unknown) => Promise<unknown>) => h.transaction(f, prisma),
+  };
+  return { prisma };
+});
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string) => v }));
 vi.mock("@/lib/security/email-hash", () => ({ hashEmailForLookup: (e: string) => `hash:${e}` }));
 
@@ -43,6 +46,7 @@ beforeEach(() => {
   h.event.mockResolvedValue({});
   h.refusMaj.mockResolvedValue({ count: 0 });
   h.journal.mockResolvedValue({});
+  h.transaction.mockImplementation((f: (tx: unknown) => Promise<unknown>, tx: unknown) => f(tx));
 });
 
 describe("lieu choisi à la signature", () => {
@@ -216,12 +220,19 @@ describe("un nouvel accord lève l'ancien refus de page", () => {
     await enregistrerAccordProvisoire({ apporteurId: "a1", lieu, ipHash: null, userAgent: null });
     expect(h.journal).not.toHaveBeenCalled();
   });
-  it("table du refus absente ou panne : l'accord reste écrit, sans lever", async () => {
+  it("accord, preuve, levée du refus et trace : une seule transaction", async () => {
+    h.refusMaj.mockResolvedValue({ count: 1 });
+    await enregistrerAccordProvisoire({ apporteurId: "a1", lieu, ipHash: null, userAgent: null });
+    expect(h.transaction).toHaveBeenCalledTimes(1);
+    expect(h.upsert).toHaveBeenCalledTimes(1);
+    expect(h.event).toHaveBeenCalledTimes(1);
+    expect(h.journal).toHaveBeenCalledTimes(1);
+  });
+  it("levée du refus en panne : l'erreur remonte (l'appelant la signale, l'écran ne promet rien)", async () => {
     h.refusMaj.mockRejectedValue(Object.assign(new Error("x"), { code: "P2021" }));
     await expect(
       enregistrerAccordProvisoire({ apporteurId: "a1", lieu, ipHash: null, userAgent: null }),
-    ).resolves.toBeUndefined();
-    expect(h.upsert).toHaveBeenCalled();
+    ).rejects.toThrow();
   });
   it("retirer l'accord ne touche jamais au refus", async () => {
     h.updMany.mockResolvedValue({ count: 1 });
