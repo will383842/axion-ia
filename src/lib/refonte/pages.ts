@@ -81,6 +81,8 @@ export const REFONTE = {
     connaissances: "ancienne",
     landing: "ancienne",
     "landing-apporteurs": "ancienne",
+    // ⚠ Ces deux clés DOIVENT avoir la même valeur : le hub lie les trois cas et chaque cas lie le hub. L'une allumée et
+    // l'autre éteinte donnerait des liens internes en 404 (test : tests/unit/refonte/cas-usage-sitemap-plan.spec.ts).
     "cas-usage-hub": "ancienne",
     "cas-usage": "ancienne",
     // Avis (lot 46) : une clé par famille de pages, toutes éteintes.
