@@ -199,7 +199,7 @@ describe.each([false, true])("règles communes (duo = %s)", (duo) => {
         .filter((a) => /href="https:\/\/(app\.finom|systeme|exemple)/.test(a));
       if (nom !== "barre") expect(liens.length, nom).toBeGreaterThan(0);
       for (const a of liens) {
-        expect(a, nom).toContain('rel="sponsored noopener"');
+        expect(a, nom).toContain('rel="sponsored nofollow noopener"');
         expect(a, nom).toContain('target="_blank"');
       }
       if (nom !== "barre") {
@@ -207,6 +207,18 @@ describe.each([false, true])("règles communes (duo = %s)", (duo) => {
         expect(h, nom).toMatch(/Publicité · lien (de parrainage|d’affiliation)/);
       }
       expect(compte(h, /<aside /g), nom).toBe(compte(h, /<aside [^>]*data-nosnippet/g));
+    }
+  });
+
+  it("le rel des encarts Finom/BoursoBank et Systeme.io est exactement « sponsored nofollow noopener »", () => {
+    etat.duo = duo;
+    const h = formes();
+    for (const nom of ["encart", "fin", "systeme"]) {
+      const rels = [
+        ...(h[nom] ?? "").matchAll(/<a [^>]*href="https:\/\/(?:app\.finom|systeme)[^>]*>/g),
+      ].map((m) => m[0].match(/\brel="([^"]*)"/)?.[1]);
+      expect(rels.length, nom).toBeGreaterThan(0);
+      for (const r of rels) expect(r, nom).toBe("sponsored nofollow noopener");
     }
   });
 
