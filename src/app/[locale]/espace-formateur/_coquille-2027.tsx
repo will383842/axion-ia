@@ -80,12 +80,12 @@ export function CoquilleFormateur2027({
           <nav className="ef-nav-d" aria-label="Espace formateur">
             {liens(false, "")}
           </nav>
-          <main id="main" className="ef-mn" tabIndex={-1}>
+          <div id="contenu-formateur" className="ef-mn">
             <div className="ef-mn-in">
               {note}
               {children}
             </div>
-          </main>
+          </div>
           <nav className="ef-tabs" aria-label="Espace formateur">
             {liens(true, "ef-tb")}
           </nav>
