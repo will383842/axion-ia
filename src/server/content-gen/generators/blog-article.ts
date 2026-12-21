@@ -326,7 +326,7 @@ ${sectionConsignePlan(input)}${sectionChiffresVerifies()}## Output attendu (JSON
       const mtOk =
         !input.primaryKeyword ||
         (mt.length >= 15 && keywordPresentInText(input.primaryKeyword, mt));
-      defautsTitres = decrireDefautsTitres(candidate, { motCle: input.primaryKeyword });
+      defautsTitres = decrireDefautsTitres(candidate, { motCle: effectiveKeyword });
       if ((titleOk && mtOk && defautsTitres.length === 0) || planAttempt === 1) plan = candidate;
     }
     if (!plan) {

@@ -58,6 +58,8 @@ export interface EntreeSeoAvantPublication {
   readonly metaDescription: string;
   readonly bodyHtml: string;
   readonly motCle: string | null;
+  /** Rafraîchissement d'un article en ligne : il garde son titre (exempté du 38-45, comme `miseAJour` de la porte). */
+  readonly miseAJour?: boolean | undefined;
 }
 
 const norme = (s: string): string =>
@@ -106,7 +108,11 @@ export function controlerSeoAvantPublication(
     e.contentType as (typeof TYPES_TITRE_UNIQUE)[number],
   );
   const mt = e.metaTitle.trim();
-  if (titreUnique && (mt.length < META_TITRE_MIN || mt.length > META_TITRE_MAX))
+  if (
+    titreUnique &&
+    e.miseAJour !== true &&
+    (mt.length < META_TITRE_MIN || mt.length > META_TITRE_MAX)
+  )
     ecarts.push({
       code: "meta-titre-longueur",
       detail: `metaTitle de ${mt.length} caractères (${META_TITRE_MIN}-${META_TITRE_MAX})`,

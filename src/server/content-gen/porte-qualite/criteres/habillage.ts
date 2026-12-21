@@ -7,6 +7,7 @@
  * Ni l'unicité du titre ni celle de la méta ne sont mesurables ici (elles demandent le corpus).
  */
 
+import { TYPES_MOT_CLE_EN_SORTIE } from "../../queue/mot-cle-du-job";
 import { nettoyer } from "../html";
 import { META_LENGTH } from "../../shared/meta-length";
 import {
@@ -91,7 +92,13 @@ export function controlerHabillage(c: ContenuPorte): string[] {
     // Le `<title>` est `metaTitle` : longueur, marque et fin de phrase se jugent là, pas sur le H1.
     // Le mot-clé n'est contrôlé que s'il a été fourni par le générateur (jamais le repli sur le titre).
     const metaTitle = (c.champsSupplementaires.metaTitle ?? "").trim();
-    const motCle = c.motCle && c.motCle.trim() !== titre ? c.motCle : undefined;
+    // Seuls les types dont la sortie porte un VRAI mot-clé (TYPES_MOT_CLE_EN_SORTIE) sont jugés :
+    // ailleurs `primaryKeyword` est la question, le sujet ou le titre imposé, et le générateur ne
+    // l'a jamais visé dans le metaTitle.
+    const motCle =
+      c.motCle && c.motCle.trim() !== titre && TYPES_MOT_CLE_EN_SORTIE.has(c.contentType)
+        ? c.motCle
+        : undefined;
     for (const d of verifierMetaTitre(metaTitle, { motCle })) {
       raisons.push(motifMetaTitre(d, metaTitle));
     }

@@ -10,15 +10,10 @@
 import { MOTS_VIDES } from "../chaine/branchement/slug-seo";
 import { REGISTERED_CONTENT_TYPE_NAMES } from "../generators/registered-types";
 import { MOTS_OUTILS } from "../quality/article-quality";
+import { LONGUEUR_TITRE, refuserH1Impose } from "./titre-longueurs";
+import { canonicalizeForKeywordMatch } from "./keyword-match";
 
-export const LONGUEUR_TITRE = {
-  /** metaTitle, sans la marque. */
-  metaTitle: { min: 38, max: 45 },
-  /** H1 (« title »). */
-  h1: { min: 45, max: 70 },
-  /** Titre affiché en SERP, marque comprise. */
-  titleAffiche: { max: 60 },
-} as const;
+export { LONGUEUR_TITRE, refuserH1Impose };
 
 /** Même chaîne que `TITLE_BRAND_SUFFIX` de `src/lib/seo.ts` (non exportée) : un test les compare. */
 export const MARQUE_SUFFIXE = " · Axion-IA.com";
@@ -35,7 +30,10 @@ export const TYPES_TITRE_UNIQUE = REGISTERED_CONTENT_TYPE_NAMES;
 /** Types locaux (la ville n'est permise que pour eux). Figée ici, testée. */
 export const TYPES_LOCAUX = ["case_study_local"] as const;
 
-export const META_TITLE_RULE = `"metaTitle" : titre de la page dans Google, de 38 à 45 caractères espaces compris, SANS la marque (la page ajoute « · Axion-IA.com »). Phrase entière et autonome : jamais un début de phrase coupé, jamais de points de suspension, jamais un mot-outil en dernier mot (de, des, du, la, le, les, pour, avec, en, et, ou, à, au, aux, sur, dans, par). Le mot-clé principal figure dans les 3 premiers mots ; « IA » n'est pas obligatoire en tête. Nomme le gain concret pour l'organisation (temps rendu, erreurs évitées, coûts maîtrisés, clients mieux servis), sans jargon ni calque anglais (« Best … for … », « Top 10 … in … », « Pain point → solution » interdits). Ville seulement si la page est locale. Pas de question si le H1 en est déjà une. Ce n'est PAS le H1 recopié : reformule plus court.`;
+/** Mots-outils interdits en fin, dérivés de `MOTS_OUTILS_FIN` (aucune liste écrite à la main). */
+const LISTE_MOTS_OUTILS_FIN = [...MOTS_OUTILS_FIN].join(", ");
+
+export const META_TITLE_RULE = `"metaTitle" : titre de la page dans Google, de 38 à 45 caractères espaces compris, SANS la marque (la page ajoute « · Axion-IA.com »). Phrase entière et autonome : jamais un début de phrase coupé, jamais de points de suspension, jamais un mot-outil en dernier mot (${LISTE_MOTS_OUTILS_FIN}). Le mot-clé principal figure dans les 3 premiers mots ; « IA » n'est pas obligatoire en tête. Nomme le gain concret pour l'organisation (temps rendu, erreurs évitées, coûts maîtrisés, clients mieux servis), sans jargon ni calque anglais (« Best … for … », « Top 10 … in … », « Pain point → solution » interdits). Ville seulement si la page est locale. Pas de question si le H1 en est déjà une. Ce n'est PAS le H1 recopié : reformule plus court.`;
 
 export const H1_RULE = `"title" (H1) : de 45 à 70 caractères, une phrase entière, vouvoiement, mot-clé dans les 3 premiers mots, gain nommé ; ville seulement si la page est locale. Au plus 4 titres sur 10 sont des questions : préfère l'affirmation quand le sujet le permet.`;
 
@@ -48,14 +46,12 @@ export type DefautMetaTitre =
 const RE_MARQUE = /Axion[-\s\u00a0\u202f]?IA/i;
 const RE_POINTS = /(…|\.\.\.)\s*$/u;
 
-function normaliser(s: string): string {
-  return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-}
-
-function mots(s: string): string[] {
-  return normaliser(s)
-    .split(/[^a-z0-9]+/)
-    .filter(Boolean);
+/** Mots significatifs : « intelligence artificielle » = « IA », mots vides et élisions (d', l') retirés, pluriel en « s » replié. */
+function motsSignificatifs(s: string): string[] {
+  return canonicalizeForKeywordMatch(s)
+    .split(" ")
+    .filter((m) => m.length > 0 && !MOTS_VIDES.has(m))
+    .map((m) => (m.length > 3 && m.endsWith("s") ? m.slice(0, -1) : m));
 }
 
 function dernierMot(t: string): string {
@@ -82,8 +78,9 @@ export function verifierMetaTitre(
   if (dernier && MOTS_OUTILS_FIN.has(dernier)) d.push("fin_mot_outil");
   const motCle = opts?.motCle?.trim();
   if (motCle) {
-    const significatif = mots(motCle).find((m) => !MOTS_VIDES.has(m));
-    if (significatif && !mots(t).slice(0, 3).includes(significatif)) d.push("mot_cle_loin");
+    const significatif = motsSignificatifs(motCle).find((m) => m.length > 1);
+    if (significatif && !motsSignificatifs(t).slice(0, 3).includes(significatif))
+      d.push("mot_cle_loin");
   }
   return d;
 }
@@ -99,24 +96,65 @@ export function verifierH1(
   return d;
 }
 
-function estUnite(t: string): boolean {
+function estUnite(t: string, motCle?: string | null): boolean {
   const { min, max } = LONGUEUR_TITRE.metaTitle;
-  return t.length >= min && t.length <= max && verifierMetaTitre(t).length === 0;
+  return t.length >= min && t.length <= max && verifierMetaTitre(t, { motCle }).length === 0;
 }
 
 /**
  * Rend le texte entier ou le préfixe EXACT qui s'arrête à un séparateur (« : », « — », « – »),
  * s'il forme un metaTitle valide ; sinon `null`. Ne coupe jamais.
  */
-export function extraireUniteEntiere(texte: string | null | undefined): string | null {
+export function extraireUniteEntiere(
+  texte: string | null | undefined,
+  motCle?: string | null,
+): string | null {
   const t = (texte ?? "").trim();
   if (!t) return null;
   const i = t.search(/:|—|–/u);
   if (i > 0) {
     const avant = t.slice(0, i).trim();
-    if (estUnite(avant)) return avant;
+    if (estUnite(avant, motCle)) return avant;
   }
-  return estUnite(t) ? t : null;
+  return estUnite(t, motCle) ? t : null;
+}
+
+export type SourceMetaTitre = "csv" | "brief" | "question" | "aucune";
+
+/**
+ * Choix du metaTitle, dans l'ordre : celui du plan (CSV), celui du stratège (brief), l'unité entière
+ * de la question, sinon `null`. Un candidat sans défaut est retenu tel quel ; chaque candidat écarté
+ * est rendu dans `ecartes` (« meta_titre_ecarte:<source>:<défauts> ») pour le journal.
+ */
+export function choisirMetaTitre(e: {
+  impose?: string | null | undefined;
+  brief?: string | null | undefined;
+  question: string;
+  motCle: string;
+}): {
+  metaTitle: string | null;
+  source: SourceMetaTitre;
+  defauts: DefautMetaTitre[];
+  ecartes: string[];
+} {
+  const ecartes: string[] = [];
+  const defautsRetenus: DefautMetaTitre[] = [];
+  const essais: Array<[SourceMetaTitre, string | null | undefined]> = [
+    ["csv", e.impose],
+    ["brief", e.brief],
+  ];
+  for (const [source, brut] of essais) {
+    const mt = brut?.trim();
+    if (!mt) continue;
+    const defauts = verifierMetaTitre(mt, { motCle: e.motCle });
+    if (defauts.length === 0) return { metaTitle: mt, source, defauts: [], ecartes };
+    ecartes.push(`meta_titre_ecarte:${source}:${defauts.join(",")}`);
+    defautsRetenus.push(...defauts);
+  }
+  const depuisQuestion = extraireUniteEntiere(e.question, e.motCle);
+  if (depuisQuestion)
+    return { metaTitle: depuisQuestion, source: "question", defauts: [], ecartes };
+  return { metaTitle: null, source: "aucune", defauts: [...new Set(defautsRetenus)], ecartes };
 }
 
 /** Part (0-1) de titres en forme de question dans un lot. */

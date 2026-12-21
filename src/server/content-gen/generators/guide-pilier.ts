@@ -37,7 +37,6 @@
  * repéré par le détecteur de texte d'administration).
  */
 
-import { REGLE_TITRES_PROMPT } from "../shared/titre-unique";
 import { generate as routerGenerate } from "../providers/provider-router";
 import { maxTokensChemin } from "../providers/blog-claude-budgets";
 import { hashPrompt } from "../provenance/provenance-logger";
@@ -57,6 +56,11 @@ import { regleTitreActuel } from "./consigne-passe";
 import type { Generator, GeneratorBaseInput, GeneratorOutput } from "./types";
 import { ECONOMIC_DATA_BY_SLUG } from "@/content/villes/economic-data";
 import { injectBrandVoice } from "../brand/brand-voice";
+import {
+  REGLE_TITRES_PROMPT,
+  consigneCorrectionTitres,
+  decrireDefautsTitres,
+} from "../shared/titre-unique";
 import { consigneAngle } from "../brand/positionnement";
 import { appliquerEchecsSections } from "./echecs-sections";
 import { REGLE_CHIFFRES_SOURCES, sectionChiffresVerifies } from "../kb/chiffres-verifies";
@@ -293,11 +297,52 @@ Rappel : 8-15 sections, output JSON strict (cf. system prompt) incluant keyTakea
       throw new Error(`guide-pilier STEP 1 outline parse failed: ${String(err)}`);
     }
 
+    // Règle de titre unique : une seule passe de correction du plan si le H1 ou le metaTitle a un
+    // défaut. Jamais d'exception ni de coupe : si la passe échoue, le plan d'origine part tel quel
+    // et la porte qualité (B11) le retient avec un motif lisible.
+    const defautsTitres = decrireDefautsTitres(outline, {
+      motCle: input.primaryKeyword,
+      h1Impose: false,
+    });
+    let correctionTokens = 0;
+    let correctionCost = 0;
+    if (defautsTitres.length > 0) {
+      try {
+        const correction = await routerGenerate({
+          jobId: input.jobId,
+          contentType: "guide_pilier",
+          role: "text",
+          blogClaudeRole: "ecriture",
+          systemPrompt: avecConsigneContenuUtile(
+            SYSTEM_PROMPT_OUTLINE + getIntentPromptAddendum(input.targetSearchIntent),
+            "plan",
+          ),
+          userPrompt: `${outlineUserPrompt}${consigneCorrectionTitres(defautsTitres)}`,
+          maxTokens: maxTokensChemin("guide_pilier", 2048, 6_000),
+          temperature: 0.4,
+          responseFormatJson: true,
+        });
+        correctionTokens = correction.tokensInput + correction.tokensOutput;
+        correctionCost = correction.costUsd;
+        const corrige = parseLlmJson<ParsedOutline>(correction.output);
+        if (
+          (corrige.sections ?? []).length > 0 &&
+          decrireDefautsTitres(corrige, { motCle: input.primaryKeyword }).length <
+            defautsTitres.length
+        ) {
+          outline = corrige;
+        }
+      } catch {
+        // Plan d'origine conservé.
+      }
+    }
+
     const sections = clampSections(outline.sections ?? []);
 
     // ─── STEP 2 : Per-section LLM calls (séquentiel V1) ──────────────────
-    let cumulativeTokens = outlineResult.tokensInput + outlineResult.tokensOutput;
-    let cumulativeCost = outlineResult.costUsd;
+    let cumulativeTokens =
+      outlineResult.tokensInput + outlineResult.tokensOutput + correctionTokens;
+    let cumulativeCost = outlineResult.costUsd + correctionCost;
     let sectionFailures = 0;
     const sectionBodies: string[] = [];
 

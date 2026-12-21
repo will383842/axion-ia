@@ -2030,7 +2030,7 @@ async function executePublishPipeline(
           // Rafraîchissement : un bodyText vide écrase l'ancien (sinon le rattrapage
           // vectoriserait l'ancien texte alors que la publication a vu le nouveau HTML).
           bodyText: bodyText || null,
-          metaTitle,
+          metaTitle: metaTitle || null,
           ...(metaDescription ? { metaDescription } : {}),
           // Chapô : rempli depuis la meta-description si vide (audit B, 2026-11-26).
           ...(metaDescription && !isNews && !refreshExcerptExistant
@@ -2047,7 +2047,7 @@ async function executePublishPipeline(
           slug: slugCandidate,
           body: bodyHtmlForPersist,
           ...(bodyText ? { bodyText } : {}),
-          metaTitle,
+          metaTitle: metaTitle || null,
           ...(metaDescription ? { metaDescription } : {}),
           // Chapô : sans lui la page n'affiche aucun résumé sous le titre. On part de la
           // meta-description (pas de la réponse directe, déjà dans « Réponse rapide »).

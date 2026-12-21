@@ -779,6 +779,10 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       const entreePorte: EntreePorte = {
         contenuId: besoin.contenuId,
         titre: structure.h1,
+        ...(besoin.strateg.contextePlan?.metaTitreImpose
+          ? { metaTitreImpose: besoin.strateg.contextePlan.metaTitreImpose }
+          : {}),
+        ...(structure.metaTitre ? { metaTitreBrief: structure.metaTitre } : {}),
         metaDescription: metaDescriptionDepuis(article.directAnswer),
         corps: corpsPourPorte(article),
         dossierPreuves: faits.map((f) => ({

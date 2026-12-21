@@ -405,16 +405,10 @@ ${sectionChiffresVerifies()}${blocContenuUtile}## Output attendu (JSON strict, s
       }
     }
 
-    // Règle de titre unique : H1 45-70 et metaTitle 38-45, jamais coupés. Un défaut qui reste
-    // après la correction part tel quel ; la porte qualité (B11) le retient avec un motif lisible.
-    {
-      const defautsTitres = decrireDefautsTitres(parsed, { motCle: input.primaryKeyword });
-      if (defautsTitres.length > 0) {
-        prevFeedback = `Titres à corriger, sans rien couper (phrases entières) : ${defautsTitres.join(" ; ")}.`;
-        if (accumulatedCostUsd >= BUDGET_CAP_USD) break;
-        continue;
-      }
-    }
+    // Règle de titre unique : H1 45-70 et metaTitle 38-45, jamais coupés. Un défaut ne rend jamais
+    // la sortie impossible : il est rendu au modèle à la passe suivante (s'il en reste une), et la
+    // meilleure sortie part telle quelle ; la porte qualité (B11) la retient avec un motif lisible.
+    const defautsTitres = decrireDefautsTitres(parsed, { motCle: input.primaryKeyword });
 
     parsed.bodyHtml = sanitizeContentGenHtml(parsed.bodyHtml);
     // Round 4 — section Sources d'autorité déterministe (citations garanties).
@@ -476,7 +470,13 @@ ${sectionChiffresVerifies()}${blocContenuUtile}## Output attendu (JSON strict, s
     // Démarche concrète : les problèmes du contrôle des cas (témoignage, chiffre sans source, sources) sont rendus au modèle.
     const problemesCas = analyserArticleCas(parsed.bodyHtml, config.contentTypeSlug).problemes;
     const minMots = minMotsPourType(config.contentTypeSlug);
-    if (score >= QUALITY_THRESHOLD && wordCount >= minMots && problemesCas.length === 0) break;
+    if (
+      score >= QUALITY_THRESHOLD &&
+      wordCount >= minMots &&
+      problemesCas.length === 0 &&
+      defautsTitres.length === 0
+    )
+      break;
     if (accumulatedCostUsd >= BUDGET_CAP_USD) break;
 
     const issues: string[] = [];
@@ -500,6 +500,10 @@ ${sectionChiffresVerifies()}${blocContenuUtile}## Output attendu (JSON strict, s
         `internal_links ${internalLinkCount} < 3 — lier /audit, /formations, /implementation`,
       );
     issues.push(...problemesCas);
+    if (defautsTitres.length > 0)
+      issues.push(
+        `titres à corriger, sans rien couper (phrases entières) : ${defautsTitres.join(" ; ")}`,
+      );
     prevFeedback = `Score ${score}/100 insuffisant. À corriger : ${issues.join(" ; ")}.`;
   }
 

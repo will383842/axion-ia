@@ -27,9 +27,9 @@ import type { Besoin, ContenuARelire } from "../orchestrateur";
 import { hrefInterdit, type RoleChaine } from "../roles/commun";
 import { PREFIXE_REFERENCE_PLAN365, type ContextePlan365 } from "../roles/strateg-brief";
 import {
+  choisirMetaTitre,
   extraireUniteEntiere,
-  verifierMetaTitre,
-  type DefautMetaTitre,
+  type SourceMetaTitre,
 } from "../../shared/titre-unique";
 import { slugSeo } from "./slug-seo";
 
@@ -177,47 +177,12 @@ function hoteDe(url: string): string {
  * « : », « — » ou « – », s'il fait de 38 à 45 caractères et passe `verifierMetaTitre`. Sinon `null` :
  * on ne coupe JAMAIS (règle titre unique), la porte B11 retient alors l'article avec un motif lisible.
  */
-export function metaTitleDepuisQuestion(question: string): string | null {
-  return extraireUniteEntiere(question);
+export function metaTitleDepuisQuestion(question: string, motCle?: string | null): string | null {
+  return extraireUniteEntiere(question, motCle);
 }
 
-export type SourceMetaTitre = "csv" | "brief" | "question" | "aucune";
-
-/**
- * Choix du metaTitle, dans l'ordre : celui du plan (CSV), celui du stratège (brief), l'unité entière
- * de la question, sinon `null`. Un candidat sans défaut est retenu tel quel ; chaque candidat écarté
- * est rendu dans `ecartes` (« meta_titre_ecarte:<source>:<défauts> ») pour le journal.
- */
-export function choisirMetaTitre(e: {
-  impose?: string | null | undefined;
-  brief?: string | null | undefined;
-  question: string;
-  motCle: string;
-}): {
-  metaTitle: string | null;
-  source: SourceMetaTitre;
-  defauts: DefautMetaTitre[];
-  ecartes: string[];
-} {
-  const ecartes: string[] = [];
-  const defautsRetenus: DefautMetaTitre[] = [];
-  const essais: Array<[SourceMetaTitre, string | null | undefined]> = [
-    ["csv", e.impose],
-    ["brief", e.brief],
-  ];
-  for (const [source, brut] of essais) {
-    const mt = brut?.trim();
-    if (!mt) continue;
-    const defauts = verifierMetaTitre(mt, { motCle: e.motCle });
-    if (defauts.length === 0) return { metaTitle: mt, source, defauts: [], ecartes };
-    ecartes.push(`meta_titre_ecarte:${source}:${defauts.join(",")}`);
-    defautsRetenus.push(...defauts);
-  }
-  const depuisQuestion = metaTitleDepuisQuestion(e.question);
-  if (depuisQuestion)
-    return { metaTitle: depuisQuestion, source: "question", defauts: [], ecartes };
-  return { metaTitle: null, source: "aucune", defauts: [...new Set(defautsRetenus)], ecartes };
-}
+export { choisirMetaTitre };
+export type { SourceMetaTitre };
 
 /**
  * Sortie du worker de génération pour un contenu que la chaîne a relu.

@@ -21,7 +21,7 @@ export function titrePageAvecVille(args: {
   title: string;
   nomVille: string | null | undefined;
 }): string {
-  const base = args.metaTitle ?? args.title;
+  const base = args.metaTitle?.trim() || args.title;
   const ville = args.nomVille?.trim();
   if (!ville || nomme(base, ville)) return base;
   // Règle de titre unique : d'abord une forme entière de 45 caractères au plus (la page ajoute la

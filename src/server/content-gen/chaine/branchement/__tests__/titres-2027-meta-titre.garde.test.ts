@@ -13,6 +13,7 @@ import { ensureArticleMetaTitle } from "@/lib/seo";
 import { TITRES_2027_PRIORITE } from "../../../plan-365/titres-2027-donnees";
 import {
   MOTS_OUTILS_FIN,
+  extraireUniteEntiere,
   PART_MAX_QUESTIONS,
   partDeQuestions,
   verifierH1,
@@ -26,6 +27,9 @@ function titreRendu(mt: string): string {
   return /Axion[-\s]IA/i.test(e) ? e : e.length + 15 <= 60 ? `${e} · Axion-IA.com` : e;
 }
 
+/** Part minimale de questions qui donnent une unité entière. Mesuré le 21/12 : 1 sur 101 (≈ 1 %) ; seuil à 0,5 % = au moins 1 : une régression à zéro rougit au lieu de passer en silence. */
+const PART_MIN_NON_NULLS = 0.005;
+
 const sujets = TITRES_2027_PRIORITE;
 const csvV2 = sujets.some((s) => s.metaTitre !== undefined);
 
@@ -34,11 +38,30 @@ describe("liste prioritaire 2027 : metaTitle jamais coupé", () => {
     expect(sujets.length).toBeGreaterThan(0);
   });
 
+  it("une part minimale de questions donne une unité entière (le contrôle ci-dessous n'est pas vide)", () => {
+    const nonNuls = sujets.filter((s) => metaTitleDepuisQuestion(s.question) !== null).length;
+    expect(nonNuls / sujets.length).toBeGreaterThanOrEqual(PART_MIN_NON_NULLS);
+  });
+
+  it("3 questions connues : 2 unités entières, 1 null (trop courte)", () => {
+    expect(
+      metaTitleDepuisQuestion("Réduire vos délais de paiement clients : méthode en 5 étapes"),
+    ).toBe("Réduire vos délais de paiement clients");
+    expect(metaTitleDepuisQuestion("Réduire les erreurs de facturation avec l'IA")).toBe(
+      "Réduire les erreurs de facturation avec l'IA",
+    );
+    expect(metaTitleDepuisQuestion("Comment former vos équipes ?")).toBeNull();
+  });
+
   it.each(sujets.map((s) => [s.id, s] as const))(
     "%s : metaTitleDepuisQuestion = null ou unité entière de 38 à 45",
     (_id, s) => {
       const r = metaTitleDepuisQuestion(s.question);
-      if (r === null) return;
+      if (r === null) {
+        // Un null n'est accepté que si la question n'a vraiment aucune unité valide.
+        expect(extraireUniteEntiere(s.question)).toBeNull();
+        return;
+      }
       expect(r.length).toBeGreaterThanOrEqual(38);
       expect(r.length).toBeLessThanOrEqual(45);
       expect(s.question.startsWith(r)).toBe(true);

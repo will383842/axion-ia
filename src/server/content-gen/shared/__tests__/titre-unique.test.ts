@@ -3,12 +3,14 @@ import { describe, expect, it } from "vitest";
 import { REGISTERED_CONTENT_TYPE_NAMES } from "../../generators/registered-types";
 import {
   LONGUEUR_TITRE,
+  META_TITLE_RULE,
   MARQUE_SUFFIXE,
   MOTS_OUTILS_FIN,
   TYPES_LOCAUX,
   TYPES_TITRE_UNIQUE,
   extraireUniteEntiere,
   partDeQuestions,
+  refuserH1Impose,
   verifierH1,
   verifierMetaTitre,
 } from "../titre-unique";
@@ -44,8 +46,40 @@ describe("verifierMetaTitre", () => {
   });
   it("mot-clé au 4e mot", () => {
     const t = "Gagnez du temps avec la facturation auto";
-    expect(verifierMetaTitre(t, { motCle: "facturation" })).toContain("mot_cle_loin");
+    // « du », « avec », « la » sont des mots vides : « facturation » est le 3e mot significatif.
+    expect(verifierMetaTitre(t, { motCle: "facturation" })).not.toContain("mot_cle_loin");
+    expect(verifierMetaTitre(t, { motCle: "auto" })).toContain("mot_cle_loin");
     expect(verifierMetaTitre(t, { motCle: "temps" })).not.toContain("mot_cle_loin");
+  });
+  it("« IA » vaut « intelligence artificielle » (dans les deux sens)", () => {
+    expect(
+      verifierMetaTitre("IA et formation : réussir vos équipes", {
+        motCle: "intelligence artificielle formation",
+      }),
+    ).not.toContain("mot_cle_loin");
+    expect(
+      verifierMetaTitre("Intelligence artificielle : former vos équipes", { motCle: "IA" }),
+    ).not.toContain("mot_cle_loin");
+  });
+  it("élisions et pluriel tolérés", () => {
+    expect(
+      verifierMetaTitre("Les devis automatisés pour vos équipes", { motCle: "devis" }),
+    ).not.toContain("mot_cle_loin");
+    expect(
+      verifierMetaTitre("L'audit des processus de vos équipes", { motCle: "audits" }),
+    ).not.toContain("mot_cle_loin");
+    expect(
+      verifierMetaTitre("D'abord former vos équipes au quotidien", { motCle: "former" }),
+    ).not.toContain("mot_cle_loin");
+  });
+  it("la règle du prompt liste les mots-outils de MOTS_OUTILS_FIN", () => {
+    for (const m of MOTS_OUTILS_FIN) expect(META_TITLE_RULE).toContain(m);
+  });
+  it("refuserH1Impose : seulement blog_from_title, hors 45-70", () => {
+    expect(refuserH1Impose("blog_from_title", "Trop court")).toMatch(/45 à 70/);
+    expect(refuserH1Impose("blog_from_title", "x".repeat(71))).toMatch(/71 caractères/);
+    expect(refuserH1Impose("blog_from_title", "x".repeat(50))).toBeNull();
+    expect(refuserH1Impose("blog_article", "court")).toBeNull();
   });
   it("mots-outils exigés présents", () => {
     for (const m of "de des du la le les pour avec en et ou à au aux sur dans par".split(" ")) {

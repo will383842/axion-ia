@@ -11,6 +11,7 @@
  * simplement écarté (la chaîne exige B01 à B17 présents et « ok » pour autoriser quoi que ce soit).
  */
 
+import { choisirMetaTitre } from "../../shared/titre-unique";
 import { contenuDepuisSortie } from "../../porte-qualite/observation";
 import type { ContenuPorte, VerdictPorte as VerdictReel } from "../../porte-qualite/types";
 import {
@@ -59,6 +60,14 @@ export function contenuPorteDepuisEntree(
     {
       title: entree.titre,
       metaDescription: entree.metaDescription,
+      // Aucun candidat valide : `""`, B11 retient (« metaTitle à rédiger »). Jamais de coupe.
+      metaTitle:
+        choisirMetaTitre({
+          impose: entree.metaTitreImpose,
+          brief: entree.metaTitreBrief,
+          question: entree.titre,
+          motCle: entree.brief.requetePrincipale,
+        }).metaTitle ?? "",
       bodyHtml: entree.corps,
       directAnswer: reponseDirecteDe(entree.corps),
       primaryKeyword: entree.brief.requetePrincipale,
