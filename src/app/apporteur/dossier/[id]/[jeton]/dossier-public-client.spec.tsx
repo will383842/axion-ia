@@ -238,9 +238,13 @@ describe("contrat 2.5 : deux cases, nom affiché, PDF dans un nouvel onglet", ()
 
   it("le PDF du contrat s'ouvre dans un nouvel onglet", () => {
     rendre(dossier(), 4);
-    const lien = screen.getByRole("link", { name: new RegExp(TEXTES.telecharger) });
-    expect(lien.getAttribute("target")).toBe("_blank");
-    expect(lien.getAttribute("rel")).toContain("noopener");
+    // Deux liens (au-dessus et au-dessous du cadre du contrat) : les deux s'ouvrent dans un nouvel onglet.
+    const liens = screen.getAllByRole("link", { name: new RegExp(TEXTES.telecharger) });
+    expect(liens).toHaveLength(2);
+    for (const lien of liens) {
+      expect(lien.getAttribute("target")).toBe("_blank");
+      expect(lien.getAttribute("rel")).toContain("noopener");
+    }
   });
 });
 

@@ -93,6 +93,7 @@ export const TEXTES = {
   // Étape 4
   contratTitre: "Votre contrat, rempli",
   telecharger: "Télécharger en PDF",
+  versionContrat: (v: string) => `Version ${v}`,
   apercuDe: (piece: string) => `Aperçu : ${piece}`,
   voirLePdf: "Voir le fichier envoyé (PDF)",
   caseCertifie: "Je certifie que :",

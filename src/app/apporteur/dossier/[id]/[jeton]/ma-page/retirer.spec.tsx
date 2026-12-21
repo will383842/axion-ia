@@ -104,6 +104,20 @@ describe("la page de confirmation", () => {
     expect(html).toContain(`href="/apporteur/dossier/${ID}/jeton-valide/ma-page"`);
   });
 
+  it("page provisoire seule : ni photo effacée ni demandes reçues dans l'espace ; la vraie page garde son texte", async () => {
+    h.etat = "aucune";
+    h.provisoire = true;
+    const html = renderToStaticMarkup(await RetirerMaPage({ params }));
+    expect(html).toContain("Votre page sera retirée du site tout de suite");
+    expect(html).not.toContain("photo");
+    expect(html).not.toContain("demandes");
+    h.etat = "en_ligne";
+    h.provisoire = false;
+    const vraie = renderToStaticMarkup(await RetirerMaPage({ params }));
+    expect(vraie).toContain("votre photo publiée effacée");
+    expect(vraie).toContain("Les demandes déjà reçues");
+  });
+
   it("page provisoire et dossier restreint ou lien faux : l'écran neutre, aucun formulaire", async () => {
     h.etat = "aucune";
     h.provisoire = true;

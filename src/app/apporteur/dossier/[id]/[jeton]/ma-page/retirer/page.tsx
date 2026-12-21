@@ -65,6 +65,8 @@ export default async function RetirerMaPage({ params }: PageProps) {
     );
   }
   const R = T.retrait;
+  // Page provisoire seule (pas de vraie page en ligne) : pas de photo effacée, pas de demandes dans l'espace.
+  const texte = provisoire && vue.etat !== "en_ligne" ? R.texteProvisoire : R.texte;
   const demande = !provisoire && vue.etat !== "en_ligne";
   return (
     <EspaceCadre
@@ -75,7 +77,7 @@ export default async function RetirerMaPage({ params }: PageProps) {
       prenom={dossier.prenom}
       titre={R.titre}
     >
-      <p className="mt-5 text-[17px] leading-relaxed">{R.texte}</p>
+      <p className="mt-5 text-[17px] leading-relaxed">{texte}</p>
       <form action={retirerMaPageAction} className="mt-6">
         <input type="hidden" name="id" value={dossier.id} />
         <input type="hidden" name="jeton" value={jeton} />
