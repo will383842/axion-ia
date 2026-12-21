@@ -295,6 +295,8 @@ export function CarteFranceGenerique({
   decoratif = false,
   enPlus,
   attributs,
+  couche,
+  feuille,
 }: PropsCarteGenerique) {
   const id = useId();
   const avecListes = Boolean(listes && listes.some((l) => l.items.length > 0));
@@ -312,10 +314,15 @@ export function CarteFranceGenerique({
       : "";
   return (
     <figure
-      className={`@container m-0 mx-auto w-full max-w-6xl ${panneau}`}
+      className={`@container m-0 mx-auto w-full max-w-6xl ${panneau}${couche ? "cpers" : ""}`}
       data-carte-france-unique=""
       {...attributs}
     >
+      {feuille ? (
+        <style href={feuille.href} precedence="carte-personnes">
+          {feuille.css}
+        </style>
+      ) : null}
       <div
         className={
           avecColonne
@@ -339,6 +346,7 @@ export function CarteFranceGenerique({
               ))}
               {ici ? <Epingle x={ici.x} y={ici.y} t={68} /> : null}
             </svg>
+            {couche ? <div className="couche">{couche}</div> : null}
             {ici?.etiquette ? (
               <span
                 aria-hidden="true"
@@ -356,7 +364,7 @@ export function CarteFranceGenerique({
           </div>
           {outreMer && outreMer.length > 0 ? (
             <ul
-              className={`m-0 mx-auto mt-4 grid w-full list-none grid-cols-3 gap-2 p-0 sm:grid-cols-5 ${LARGEURS[taille]}`}
+              className={`${couche ? "cpers-om" : ""}m-0 mx-auto mt-4 grid w-full list-none grid-cols-3 gap-2 p-0 sm:grid-cols-5 ${LARGEURS[taille]}`}
               aria-label="Outre-mer"
             >
               {outreMer.map((d) => {
@@ -382,7 +390,15 @@ export function CarteFranceGenerique({
                   </>
                 );
                 return (
-                  <li key={d.code} className="list-none">
+                  <li
+                    key={d.code}
+                    className="list-none"
+                    style={
+                      d.centres
+                        ? ({ "--pc3": d.centres.c3, "--pc5": d.centres.c5 } as CSSProperties)
+                        : undefined
+                    }
+                  >
                     {d.href ? (
                       <a
                         href={d.href}
@@ -395,6 +411,7 @@ export function CarteFranceGenerique({
                         {dessin}
                       </div>
                     )}
+                    {d.points}
                   </li>
                 );
               })}
@@ -499,6 +516,7 @@ export type PropsCarteFranceUnique = PropsCarteGenerique | PropsUsage;
  * (les données viennent alors de `./usages`).
  */
 export function CarteFranceUnique(props: PropsCarteFranceUnique) {
-  if (estUsage(props)) return <CarteFranceGenerique {...proprietesUsage(props)} />;
+  const id = nettoyer(useId());
+  if (estUsage(props)) return <CarteFranceGenerique {...proprietesUsage(props, id)} />;
   return <CarteFranceGenerique {...props} />;
 }

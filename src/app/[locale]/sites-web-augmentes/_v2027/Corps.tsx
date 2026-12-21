@@ -18,6 +18,7 @@ import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import type { SitesWebSlug } from "@/content/sites-web";
 import { lireCarteCollaborateurs } from "@/lib/equipe/carte-source";
+import { lireMiniFichesCarte } from "@/lib/equipe/mini-fiche-carte";
 
 import {
   CHAT_ARIA,
@@ -306,6 +307,7 @@ function BandeauFin({
 
 export async function CorpsHub2027() {
   const { fiches } = await lireCarteCollaborateurs();
+  const miniFiches = await lireMiniFichesCarte();
   const faq = faqHub();
 
   return (
@@ -479,7 +481,7 @@ export async function CorpsHub2027() {
         <div className={fiches.length > 0 ? "in sw-fr" : "in sw-fr sw-fr--seule"}>
           {fiches.length > 0 ? (
             <div className="sw-fr-carte">
-              <CarteFranceUnique usage="collaborateurs" fiches={fiches} />
+              <CarteFranceUnique usage="collaborateurs" fiches={fiches} miniFiches={miniFiches} />
             </div>
           ) : null}
           <div>

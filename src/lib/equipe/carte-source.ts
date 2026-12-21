@@ -95,7 +95,9 @@ async function lireToutesLesFiches(): Promise<CarteEnCache> {
   for (const p of provisoires) {
     if (p.provisoireJusquau && !dejaPresents.has(p.slug)) echeances[p.slug] = p.provisoireJusquau;
   }
-  return { fiches: await avecNouveauxArrivants(fiches), echeances };
+  // La forme des données change : chaque fiche de page provisoire porte `provisoire: true` (clé de cache v3).
+  const marquees = fiches.map((f) => (f.slug in echeances ? { ...f, provisoire: true } : f));
+  return { fiches: await avecNouveauxArrivants(marquees), echeances };
 }
 
 /** Retire d'une carte en cache les pages provisoires dont les 90 jours sont passés depuis son remplissage. */
@@ -112,7 +114,7 @@ async function lireFichesEnCache(): Promise<FichePublique[]> {
   try {
     const lecture = unstable_cache(
       async () => JSON.stringify(await lireToutesLesFiches()),
-      ["carte-collaborateurs", "v2"],
+      ["carte-collaborateurs", "v3"],
       { tags: [ETIQUETTE_CARTE_COLLABORATEURS], revalidate: REVALIDATE_CARTE_S },
     );
     return sansProvisoiresEchues(JSON.parse(await lecture()) as CarteEnCache, new Date());
@@ -146,7 +148,7 @@ export async function lireProvisoiresDuDepartement(
   try {
     const lecture = unstable_cache(
       async () => JSON.stringify(await listPointsProvisoires()),
-      ["provisoires-carte", "v1"],
+      ["provisoires-carte", "v2"],
       { tags: [ETIQUETTE_CARTE_COLLABORATEURS], revalidate: REVALIDATE_CARTE_S },
     );
     points = JSON.parse(await lecture()) as typeof points;
@@ -208,7 +210,10 @@ async function lireEquipeAccueilBrute(): Promise<CarteEnCache> {
     if (p.provisoireJusquau && !dejaLa.has(p.slug)) echeances[p.slug] = p.provisoireJusquau;
   }
   return {
-    fiches: await avecNouveauxArrivants([...publiees, ...provisoiresFiches]),
+    fiches: await avecNouveauxArrivants([
+      ...publiees,
+      ...provisoiresFiches.map((f) => ({ ...f, provisoire: true })),
+    ]),
     echeances,
   };
 }
@@ -217,7 +222,7 @@ export async function lireEquipeAccueil(): Promise<FichePublique[]> {
   try {
     const lecture = unstable_cache(
       async () => JSON.stringify(await lireEquipeAccueilBrute()),
-      ["equipe-accueil", "v3"],
+      ["equipe-accueil", "v4"],
       { tags: [ETIQUETTE_CARTE_COLLABORATEURS], revalidate: REVALIDATE_CARTE_S },
     );
     // La fin des 90 jours est relue à chaque lecture ; `provisoireJusquau` ne sort jamais d'ici.

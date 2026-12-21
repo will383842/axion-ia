@@ -22,6 +22,7 @@ import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import { lireCarteCollaborateurs } from "@/lib/equipe/carte-source";
+import { lireMiniFichesCarte } from "@/lib/equipe/mini-fiche-carte";
 
 import {
   APPEL_FINAL,
@@ -101,6 +102,7 @@ function Fleche() {
 
 export async function CorpsAPropos2027() {
   const { fiches } = await lireCarteCollaborateurs();
+  const miniFiches = await lireMiniFichesCarte();
   return (
     <CadrePage2027 cle={CLE_PAGE}>
       <FeuillePage2027 cle={CLE_PAGE} />
@@ -154,7 +156,7 @@ export async function CorpsAPropos2027() {
         <div className="apr-carte-g">
           {fiches.length > 0 ? (
             <div className="apr-carte">
-              <CarteFranceUnique usage="collaborateurs" fiches={fiches} />
+              <CarteFranceUnique usage="collaborateurs" fiches={fiches} miniFiches={miniFiches} />
             </div>
           ) : null}
           <div className="apr-carte-t">

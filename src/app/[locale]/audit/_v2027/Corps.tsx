@@ -16,6 +16,7 @@ import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { lireCarteCollaborateurs } from "@/lib/equipe/carte-source";
+import { lireMiniFichesCarte } from "@/lib/equipe/mini-fiche-carte";
 
 import {
   CLE_HUB,
@@ -46,6 +47,7 @@ const PRIX_MONTANT = PRIX_HT.replace(/\s+HT$/, "");
 
 export async function CorpsAuditHub2027() {
   const { fiches } = await lireCarteCollaborateurs();
+  const miniFiches = await lireMiniFichesCarte();
   return (
     <CadrePage2027 cle={CLE_HUB}>
       <FeuillePage2027 cle={FEUILLE} />
@@ -614,7 +616,7 @@ export async function CorpsAuditHub2027() {
         <div className="in fm-france">
           {fiches.length > 0 ? (
             <div className="au-carte-fr">
-              <CarteFranceUnique usage="collaborateurs" fiches={fiches} />
+              <CarteFranceUnique usage="collaborateurs" fiches={fiches} miniFiches={miniFiches} />
             </div>
           ) : (
             <img

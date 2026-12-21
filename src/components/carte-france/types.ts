@@ -52,6 +52,10 @@ export interface EncartOutreMer {
   silhouette: string;
   href?: string;
   present?: boolean;
+  /** Points des personnes de ce territoire (rendus sous la silhouette, avec leur petite fiche). */
+  points?: ReactNode;
+  /** Position horizontale du territoire dans sa rangée (pour cent), à 3 puis à 5 colonnes : cadre la petite fiche. */
+  centres?: { c3: number; c5: number };
 }
 
 export interface ItemListeCarte {
@@ -84,6 +88,10 @@ export interface PropsCarteGenerique {
   fond?: "panneau" | "transparent";
   /** Dessin purement décoratif (la page porte déjà le texte à côté) : `aria-hidden`, aucun équivalent texte ajouté. */
   decoratif?: boolean;
+  /** Couche posée par-dessus le dessin, dans son cadre (points de personnes et leurs petites fiches). */
+  couche?: ReactNode;
+  /** Feuille à rendre avec la carte (dédoublonnée par `href` quand deux cartes sont sur la page). */
+  feuille?: { href: string; css: string };
   /** Contenu libre dans la colonne de droite (un lien, par exemple). */
   enPlus?: ReactNode;
   attributs?: Record<string, string>;
