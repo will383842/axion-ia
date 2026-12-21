@@ -24,6 +24,10 @@ import type { FichePublique } from "./types";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 
 import { ETIQUETTE_CARTE_COLLABORATEURS } from "./carte-etiquette";
+// [refonte/carte-siege] AJOUT MINIMAL dans ce fichier (une autre session y travaille) : lecture des types de
+// collaborateur pour les rôles ouverts de la carte. Ne touche ni le cache ni les signatures exportées.
+import { lireTypesCollaborateur } from "./types-collaborateur";
+import { rolesOuverts } from "./role-ouvert";
 
 export { ETIQUETTE_CARTE_COLLABORATEURS };
 /** Filet de sécurité : l'étiquette est expirée à chaque publication ; ceci n'est que le plafond. */
@@ -57,10 +61,13 @@ async function lireToutesLesFiches(): Promise<FichePublique[]> {
   ]);
   const dejaPresents = new Set(points.map((p) => p.slug));
   const logoPhoto = await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto).catch(() => false);
+  // Types créés en console : leur couleur, leur forme et leur légende (jamais d'exception, repli = aucun rôle ouvert).
+  const roles = rolesOuverts(await lireTypesCollaborateur().catch(() => []));
   const fiches = construireHubEquipe(
     membres,
     [...points, ...provisoires.filter((p) => !dejaPresents.has(p.slug))],
     logoPhoto,
+    roles,
   ).fichesCarte;
   return avecNouveauxArrivants(fiches);
 }
