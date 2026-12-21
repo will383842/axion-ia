@@ -5,6 +5,7 @@ import {
   eteindreApercu,
   liensDuMain,
   pageAllumee,
+  pageStable,
   robotsAttendu,
 } from "./outils";
 
@@ -73,6 +74,7 @@ test.describe("aperçu allumé", () => {
           "content",
           robotsAttendu(p.cle),
         );
+        await pageStable(page, "glossaire-ressources.css");
 
         // Rien ne déborde à droite.
         const debord = await page.evaluate(

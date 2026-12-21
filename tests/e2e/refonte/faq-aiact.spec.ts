@@ -6,6 +6,7 @@ import {
   eteindreApercu,
   verifierLiensDuMain,
   feuilleAppliquee,
+  pageStable,
   pageAllumee,
   robotsAttendu,
 } from "./outils";
@@ -106,6 +107,8 @@ test.describe("FAQ et AI Act v2027, aperçu allumé", () => {
           "href",
           new RegExp(`${route.chemin}$`),
         );
+
+        await pageStable(page, "faq.css");
 
         const deborde = await page.evaluate(
           () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
