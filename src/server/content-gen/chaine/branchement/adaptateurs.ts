@@ -189,8 +189,8 @@ export type SourceMetaTitre = "csv" | "brief" | "question" | "aucune";
  * est rendu dans `ecartes` (« meta_titre_ecarte:<source>:<défauts> ») pour le journal.
  */
 export function choisirMetaTitre(e: {
-  impose?: string | null;
-  brief?: string | null;
+  impose?: string | null | undefined;
+  brief?: string | null | undefined;
   question: string;
   motCle: string;
 }): {
