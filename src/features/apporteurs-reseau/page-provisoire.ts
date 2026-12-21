@@ -342,10 +342,12 @@ async function reprendreRevalidations(revalider: Revalidateur): Promise<void> {
     take: 50,
   });
   for (const e of aFaire) {
+    const memberId = e.memberId;
+    if (!memberId) continue;
     try {
       const fait = await prisma.teamMemberEvent.findFirst({
         where: {
-          memberId: e.memberId,
+          memberId,
           action: ACTION_REVALIDATION_FAITE,
           createdAt: { gte: e.createdAt },
         },
@@ -353,7 +355,7 @@ async function reprendreRevalidations(revalider: Revalidateur): Promise<void> {
       });
       if (fait) continue;
       const m = await prisma.teamMember.findUnique({
-        where: { id: e.memberId },
+        where: { id: memberId },
         select: { slug: true, departmentCode: true, citySlug: true, afficherVille: true },
       });
       if (!m) continue;
@@ -367,7 +369,7 @@ async function reprendreRevalidations(revalider: Revalidateur): Promise<void> {
       );
       await prisma.teamMemberEvent.create({
         data: {
-          memberId: e.memberId,
+          memberId,
           action: ACTION_REVALIDATION_FAITE,
           actor: "systeme",
           details: {},
