@@ -763,7 +763,7 @@ export async function strategeBrief(
     sansNotePlan ? sortieSchemaFaitsRequis : sortieSchema,
     MAX_TOKENS_STRATEG,
     // La correction JSON ne change jamais un verdict déjà lisible dans la 1re réponse.
-    { champsIntangibles: ["verdict"] },
+    { champsIntangibles: ["verdict"], preparer: normaliserFormeSortie },
   );
   // Dernier recours (aucun appel de plus) : si seul `faitsACollecter` vide a fait échouer la lecture,
   // le brief est relu sans cette exigence, d'abord dans la 1re réponse puis dans la réponse de la
@@ -775,7 +775,7 @@ export async function strategeBrief(
       ...(lu.texteCorrection !== undefined ? [lu.texteCorrection] : []),
     ];
     for (const texteRelu of textes) {
-      const repli = lireJson(texteRelu, sortieSchema);
+      const repli = lireJson(texteRelu, sortieSchema, { preparer: normaliserFormeSortie });
       if (!repli.ok) continue;
       lu = lu.diagnostic
         ? { ok: true, valeur: repli.valeur, diagnostic: lu.diagnostic }
@@ -799,6 +799,9 @@ export async function strategeBrief(
     diagnostic += `\nfaqPrevue : ${faqIgnoreesLues.length} question(s) ignorée(s) faute de correspondance : ${faqIgnoreesLues
       .map((q) => q.slice(0, 80))
       .join(" | ")}`;
+  }
+  if (lu.ok && lu.formeCorrigee && lu.formeCorrigee.length > 0) {
+    diagnostic += `\nforme corrigée par le code (aucun abandon) : ${lu.formeCorrigee.join(" | ")}`;
   }
   const avec = <R extends ResultatStrateg>(r: R): R =>
     r.verdict === "brief_pret" ? r : { ...r, diagnostic };
@@ -943,7 +946,7 @@ async function relancerAngle(
     if (err instanceof PlafondAtteintError) return null;
     return null;
   }
-  return lireJson(reponse.texte, sortieSchema);
+  return lireJson(reponse.texte, sortieSchema, { preparer: normaliserFormeSortie });
 }
 
 function valider(

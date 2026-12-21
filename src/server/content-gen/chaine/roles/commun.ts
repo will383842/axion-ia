@@ -247,6 +247,8 @@ export type LectureJson<T> =
       readonly valeur: T;
       /** Présent seulement quand la 1re lecture a échoué et qu'une correction a rendu la valeur. */
       readonly diagnostic?: DiagnosticLecture;
+      /** Bornes de FORME corrigées par le code (clé en trop, liste ou texte coupés) : au diagnostic, jamais un abandon. */
+      readonly formeCorrigee?: ReadonlyArray<string>;
     }
   | {
       readonly ok: false;
@@ -294,10 +296,111 @@ export function formaterDiagnostic(d: DiagnosticLecture): string {
 export const MAX_ERREURS_SCHEMA = 30;
 const MAX_CARACTERES_RAISON = 1500;
 
+/**
+ * Noms de champs que la normalisation de FORME ne coupe JAMAIS : une URL, un extrait exact ou une valeur
+ * chiffrée coupés changeraient le fond (source, preuve, chiffre) ; trop longs, ils restent refusés par le schéma.
+ */
+const CHAMPS_JAMAIS_COUPES: ReadonlySet<string> = new Set([
+  "url",
+  "sourceUrl",
+  "extrait",
+  "valeur",
+  "pageProprietaire",
+]);
+
+/** Options de lecture : préparation propre au rôle, tableaux à ne jamais raccourcir. */
+export interface OptionsLecture {
+  /** Normalisation propre au rôle, appliquée AVANT la normalisation générique (ex. renommer une clé). */
+  readonly preparer?: (v: unknown) => unknown;
+  /** Noms de champs tableau que le code ne raccourcit pas (ex. les affirmations à vérifier). */
+  readonly tableauxIntacts?: ReadonlyArray<string>;
+}
+
+const estObjetPlat = (v: unknown): v is Record<string, unknown> =>
+  typeof v === "object" && v !== null && !Array.isArray(v);
+
+type DefZod = Record<string, unknown> & { readonly typeName?: string };
+const defDe = (schema: unknown): DefZod => ((schema as { _def?: DefZod })._def ?? {}) as DefZod;
+
+/**
+ * Normalisation GÉNÉRIQUE de FORME, avant zod, guidée par le schéma lui-même : sur les objets
+ * `.strict()`, retire les clés inconnues ; sur les tableaux bornés (`.max`), garde les premiers
+ * éléments ; sur les textes bornés (`.max`), coupe proprement (`tronquerProprement`). Chaque
+ * correction est notée dans `notes`. Ne touche JAMAIS au fond : valeurs de listes fermées, nombres,
+ * champs manquants, champs de preuve (url, extrait, valeur) restent tels quels pour que zod les juge.
+ */
+export function normaliserFormeSelonSchema(
+  valeur: unknown,
+  schema: unknown,
+  notes: string[],
+  options: OptionsLecture = {},
+  chemin = "",
+  nom = "",
+): unknown {
+  const def = defDe(schema);
+  const suite = (v: unknown, sch: unknown, ch = chemin, n = nom) =>
+    normaliserFormeSelonSchema(v, sch, notes, options, ch, n);
+  switch (def.typeName) {
+    case "ZodOptional":
+    case "ZodNullable":
+    case "ZodDefault":
+      return suite(valeur, def["innerType"]);
+    case "ZodEffects":
+      return suite(valeur, def["schema"]);
+    case "ZodPipeline":
+      return suite(valeur, def["out"]);
+    case "ZodString": {
+      if (typeof valeur !== "string" || CHAMPS_JAMAIS_COUPES.has(nom)) return valeur;
+      const checks = (def["checks"] as ReadonlyArray<{ kind: string; value?: number }>) ?? [];
+      const max = checks.find((c) => c.kind === "max")?.value;
+      const longueur = valeur.trim().length;
+      if (max === undefined || longueur <= max) return valeur;
+      notes.push(`${chemin || "(texte)"} : texte de ${longueur} caractères coupé à ${max}`);
+      return tronquerProprement(valeur, max);
+    }
+    case "ZodArray": {
+      if (!Array.isArray(valeur)) return valeur;
+      const maxLen = (def["maxLength"] as { value: number } | null | undefined)?.value;
+      let liste: unknown[] = valeur;
+      if (
+        maxLen !== undefined &&
+        liste.length > maxLen &&
+        !options.tableauxIntacts?.includes(nom)
+      ) {
+        notes.push(`${chemin || "(liste)"} : liste de ${liste.length} éléments coupée à ${maxLen}`);
+        liste = liste.slice(0, maxLen);
+      }
+      return liste.map((x, i) => suite(x, def["type"], `${chemin}[${i}]`));
+    }
+    case "ZodObject": {
+      if (!estObjetPlat(valeur)) return valeur;
+      const brute = def["shape"];
+      const forme = (typeof brute === "function" ? (brute as () => unknown)() : brute) as Record<
+        string,
+        unknown
+      >;
+      const sortie: Record<string, unknown> = {};
+      for (const [cle, v] of Object.entries(valeur)) {
+        if (!(cle in forme)) {
+          if (def["unknownKeys"] === "strict") {
+            notes.push(`${chemin ? `${chemin}.` : ""}${cle} : clé en trop retirée`);
+          } else sortie[cle] = v;
+          continue;
+        }
+        sortie[cle] = suite(v, forme[cle], chemin ? `${chemin}.${cle}` : cle, cle);
+      }
+      return sortie;
+    }
+    default:
+      return valeur;
+  }
+}
+
 /** Extrait le premier objet JSON équilibré d'un texte (clôture ``` tolérée) et le valide. */
 export function lireJson<T>(
   texte: string,
   schema: ZodType<T, ZodTypeDef, unknown>,
+  options: OptionsLecture = {},
 ): LectureJson<T> {
   const brut = extraireObjet(texte);
   const diag = (erreurSchema: string): DiagnosticLecture => ({
@@ -314,6 +417,17 @@ export function lireJson<T>(
   } catch {
     return { ok: false, raison: "JSON illisible", diagnostic: diag("JSON illisible") };
   }
+  // Forme seulement : préparation du rôle, puis clés en trop / listes / textes trop longs (notés).
+  const formeCorrigee: string[] = [];
+  const origine = analyse;
+  try {
+    if (options.preparer) analyse = options.preparer(analyse);
+    analyse = normaliserFormeSelonSchema(analyse, schema, formeCorrigee, options);
+  } catch {
+    // La normalisation ne doit jamais faire échouer la lecture : zod juge la valeur d'origine.
+    analyse = origine;
+    formeCorrigee.length = 0;
+  }
   const r = schema.safeParse(analyse);
   if (!r.success) {
     const erreurs = r.error.issues
@@ -323,7 +437,9 @@ export function lireJson<T>(
     const raison = `JSON hors schéma : ${erreurs || "?"}`.slice(0, MAX_CARACTERES_RAISON);
     return { ok: false, raison, diagnostic: diag(raison) };
   }
-  return { ok: true, valeur: r.data };
+  return formeCorrigee.length > 0
+    ? { ok: true, valeur: r.data, formeCorrigee }
+    : { ok: true, valeur: r.data };
 }
 
 /**
@@ -348,7 +464,7 @@ function champsBruts(texte: string, champs: ReadonlyArray<string>): Map<string, 
   return sortie;
 }
 
-export interface OptionsCorrectionJson {
+export interface OptionsCorrectionJson extends OptionsLecture {
   /**
    * Champs textuels (ex. `verdict`) que la correction n'a PAS le droit de changer : si la 1re réponse
    * en porte un de lisible, la valeur corrigée doit porter le même, sinon la correction est REJETÉE
@@ -375,8 +491,8 @@ export async function lireJsonAvecUneCorrection<T>(
   maxTokens: number,
   options: OptionsCorrectionJson = {},
 ): Promise<LectureJson<T>> {
-  const lecture = lireJson(reponse.texte, schema);
-  if (lecture.ok) return lecture;
+  const lecture = lireJson(reponse.texte, schema, options);
+  if (lecture.ok) return noterForme(role, lecture);
   // Le stop_reason de la 1re réponse entre au diagnostic (max_tokens = réponse tronquée).
   const premiere: LectureJson<T> & { ok: false } = lecture.diagnostic
     ? {
@@ -403,7 +519,7 @@ export async function lireJsonAvecUneCorrection<T>(
     if (estAnnulationJob(e)) throw e;
     return premiere;
   }
-  const seconde = lireJson(correction.texte, schema);
+  const seconde = lireJson(correction.texte, schema, options);
   if (!seconde.ok) return { ...premiere, texteCorrection: correction.texte };
   // Garde-fou par le code : la correction ne change pas un verdict déjà lisible dans la 1re réponse.
   const intangibles = options.champsIntangibles ?? [];
@@ -424,9 +540,31 @@ export async function lireJsonAvecUneCorrection<T>(
       }
     }
   }
-  return premiere.diagnostic
-    ? { ok: true, valeur: seconde.valeur, diagnostic: premiere.diagnostic }
-    : seconde;
+  return noterForme(
+    role,
+    premiere.diagnostic
+      ? {
+          ok: true,
+          valeur: seconde.valeur,
+          diagnostic: premiere.diagnostic,
+          ...(seconde.formeCorrigee ? { formeCorrigee: seconde.formeCorrigee } : {}),
+        }
+      : seconde,
+  );
+}
+
+/** Journal des bornes de forme corrigées par le code (jamais un abandon). */
+function noterForme<T>(role: RoleChaine, lecture: LectureJson<T>): LectureJson<T> {
+  if (lecture.ok && lecture.formeCorrigee && lecture.formeCorrigee.length > 0) {
+    console.warn(
+      JSON.stringify({
+        evt: "chaine.forme_corrigee",
+        role,
+        corrections: lecture.formeCorrigee.slice(0, 20),
+      }),
+    );
+  }
+  return lecture;
 }
 
 /**
@@ -469,10 +607,18 @@ export function normaliserSurListe(v: unknown, admises: ReadonlyArray<string>): 
 /** Liste fermée tolérante à la casse, aux accents et aux séparateurs ; la sortie reste la valeur admise. */
 export function listeFermee<const T extends readonly [string, ...string[]]>(
   admises: T,
+  synonymes: Readonly<Record<string, T[number]>> = {},
 ): z.ZodType<T[number]> {
-  return z.preprocess((v) => normaliserSurListe(v, admises), z.enum(admises)) as z.ZodType<
-    T[number]
-  >;
+  const table = new Map(
+    Object.entries(synonymes).map(([k, v]) => [formeNormalisee(k).replace(/ /g, ""), v] as const),
+  );
+  return z.preprocess((v) => {
+    if (typeof v === "string") {
+      const direct = table.get(formeNormalisee(v).replace(/ /g, ""));
+      if (direct !== undefined) return direct;
+    }
+    return normaliserSurListe(v, admises);
+  }, z.enum(admises)) as z.ZodType<T[number]>;
 }
 
 /** Section de correction : entier (aussi reçu en texte « 2 ») ou section spéciale d'une liste fermée. */

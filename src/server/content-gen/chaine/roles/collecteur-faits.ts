@@ -73,7 +73,15 @@ const faitBrutSchema = z
     url: z.string().trim().min(1).max(1000),
     editeur: z.string().trim().min(1).max(200).nullish(),
     datePublication: z.string().trim().nullish(),
-    confiance: listeFermee(CONFIANCES_FAIT),
+    confiance: listeFermee(CONFIANCES_FAIT, {
+      elevee: "haute",
+      forte: "haute",
+      high: "haute",
+      moyen: "moyenne",
+      medium: "moyenne",
+      faible: "basse",
+      low: "basse",
+    }),
     texteReference: z.boolean().optional(),
   })
   .strict();

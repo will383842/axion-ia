@@ -106,7 +106,17 @@ const MAX_TOKENS_EXPERT = 3000;
 
 const sortieSchema = z
   .object({
-    verdict: listeFermee(VERDICTS_EXPERT),
+    verdict: listeFermee(VERDICTS_EXPERT, {
+      approuve: "ok",
+      valide: "ok",
+      accepte: "ok",
+      reecriture: "reecrire",
+      "a reecrire": "reecrire",
+      corriger: "reecrire",
+      "a corriger": "reecrire",
+      abandon: "abandonner",
+      abandonne: "abandonner",
+    }),
     notes: z
       .object({ q1: note, q2: note, q3: note, q4: note, q5: note, q6: note, q7: note.optional() })
       .strict(),

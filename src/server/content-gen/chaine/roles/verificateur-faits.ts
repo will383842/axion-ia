@@ -106,7 +106,18 @@ const sortieSchema = z
                 z.literal("global"),
               ]),
             ) as z.ZodType<number | (typeof SECTIONS_SPECIALES_VERIF)[number]>,
-            verdict: listeFermee(VERDICTS_AFFIRMATION),
+            verdict: listeFermee(VERDICTS_AFFIRMATION, {
+              confirmee: "confirme",
+              valide: "confirme",
+              exact: "confirme",
+              verifie: "confirme",
+              retirer: "a_retirer",
+              supprimer: "a_retirer",
+              "a supprimer": "a_retirer",
+              nuancer: "a_nuancer",
+              nuance: "a_nuancer",
+              "a nuancer": "a_nuancer",
+            }),
             sourceUrl: z.string().nullable().optional(),
             extrait: z.string().nullable().optional(),
           })
@@ -222,6 +233,8 @@ export async function verifierFaits(
     reponse,
     sortieSchema,
     MAX_TOKENS_VERIFICATEUR,
+    // Jamais de raccourci des affirmations à vérifier : couper la fin laisserait passer un chiffre non vérifié.
+    { tableauxIntacts: ["affirmations"] },
   );
   if (!lu.ok)
     return {
