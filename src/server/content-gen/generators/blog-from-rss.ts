@@ -545,7 +545,9 @@ ${sectionChiffresVerifies()}${blocNeutraliteActualite()}${blocFichesGuide(input)
       input.rssSourceName,
     );
     // Actualité sans lien source : rien de réel à citer. On le trace et on marque la sortie pour
-    // que la porte de complétude la retienne (jamais d'actualité publiée sans lien source).
+    // que la porte de complétude la compte à 0 source : elle ne la RETIENT que si
+    // CONTENT_QUALITY_GATE_ENABLED === "true" ; sinon elle journalise seulement. Dans tous les cas
+    // l'actualité part en tier_3 (non indexée).
     const sourceActualiteAbsente = !input.rssItemLink?.trim();
     if (sourceActualiteAbsente) {
       console.warn(
@@ -554,7 +556,7 @@ ${sectionChiffresVerifies()}${blocNeutraliteActualite()}${blocFichesGuide(input)
       await logStep(
         input.jobId,
         "validation",
-        "Actualité sans lien source (rssItemLink absent) — retenue par la porte de complétude, tier_3 forcé",
+        "Actualité sans lien source : classée tier_3, non indexée ; retenue seulement si la porte qualité est allumée",
         { source_actualite_absente: true },
       );
     }

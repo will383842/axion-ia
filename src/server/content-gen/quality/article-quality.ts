@@ -174,44 +174,24 @@ export function qualityFromScores(
   return doctrinePassed ? base : Math.max(0, base - 30);
 }
 
-/** Paramètres qui identifient la page elle-même (`?p=12`, `?id=3`, `?article=x`…). */
-const PARAMETRES_IDENTIFIANTS = new Set([
-  "p",
-  "id",
-  "article",
-  "page_id",
-  "post",
-  "pid",
-  "story",
-  "newsid",
-  "item",
-  "docid",
-  "doc",
-]);
+/** Paramètres de suivi connus : seuls ignorés ; tout autre paramètre peut désigner la page. */
+const PARAMETRES_DE_SUIVI = /^(utm_|fbclid$|gclid$|mc_cid$|mc_eid$|ref_src$)/i;
 
 /**
- * Adresse comparable : sans `www.`, ancre, barre finale ni entité `&amp;`. La requête est perdue
- * (suivis `utm_*`…) SAUF quand elle désigne la page : chemin vide ou « / », ou paramètre identifiant
- * (`p`, `id`, `article`…). `site.fr/?p=1` et `site.fr/?p=2` sont deux pages.
+ * Adresse comparable : sans `www.`, ancre, barre finale ni entité `&amp;`. Seuls les paramètres de
+ * suivi connus (`utm_*`, `fbclid`, `gclid`, `mc_cid`, `mc_eid`, `ref_src`) sont ignorés ; tous les
+ * autres sont gardés : `/a?slug=x` et `/a?slug=y` sont deux pages.
  */
 export function cleUrl(url: string): string {
   try {
     const u = new URL(url.trim().replace(/&amp;/gi, "&"));
     const chemin = u.pathname.replace(/\/+$/, "");
     const base = `${u.hostname.replace(/^www\./i, "").toLowerCase()}${chemin}`;
-    const identifiants = [...u.searchParams.entries()]
-      .filter(([k]) => PARAMETRES_IDENTIFIANTS.has(k.toLowerCase()))
+    const gardes = [...u.searchParams.entries()]
+      .filter(([k]) => !PARAMETRES_DE_SUIVI.test(k))
       .map(([k, v]) => `${k.toLowerCase()}=${v}`)
       .sort();
-    if (identifiants.length > 0) return `${base}?${identifiants.join("&")}`;
-    if (chemin === "" && u.search !== "") {
-      const toutes = [...u.searchParams.entries()]
-        .filter(([k]) => !/^(utm_|fbclid$|gclid$)/i.test(k))
-        .map(([k, v]) => `${k}=${v}`)
-        .sort();
-      if (toutes.length > 0) return `${base}?${toutes.join("&")}`;
-    }
-    return base;
+    return gardes.length > 0 ? `${base}?${gardes.join("&")}` : base;
   } catch {
     return url.trim().toLowerCase();
   }

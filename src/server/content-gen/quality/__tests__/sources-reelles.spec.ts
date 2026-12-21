@@ -93,4 +93,14 @@ describe("cleUrl : la requête qui désigne la page est gardée", () => {
     expect(cleUrl("https://site.fr/a?id=1")).not.toBe(cleUrl("https://site.fr/a?id=2"));
     expect(cleUrl("https://site.fr/a?utm_source=x")).toBe(cleUrl("https://site.fr/a/"));
   });
+  it("paramètre quelconque gardé, suivis connus ignorés", () => {
+    expect(cleUrl("https://site.fr/a?slug=x")).not.toBe(cleUrl("https://site.fr/a?slug=y"));
+    expect(cleUrl("https://site.fr/a?utm_source=z")).toBe(cleUrl("https://site.fr/a"));
+    expect(cleUrl("https://site.fr/a?fbclid=1&gclid=2&mc_cid=3&mc_eid=4&ref_src=5")).toBe(
+      cleUrl("https://site.fr/a"),
+    );
+    expect(cleUrl("https://site.fr/a?slug=x&utm_medium=m")).toBe(
+      cleUrl("https://site.fr/a?slug=x"),
+    );
+  });
 });
