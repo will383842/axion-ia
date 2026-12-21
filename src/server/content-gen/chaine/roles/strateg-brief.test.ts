@@ -1,4 +1,5 @@
 import { GABARITS_REGLES } from "./structure-hn";
+import { H2_MAX, H2_MIN } from "../../quality/seo-avant-publication";
 import { describe, expect, it, vi } from "vitest";
 import { briefSchema } from "../../equipe/brief";
 import { CONSIGNE_EXEMPLES_RECENTS } from "./exemples-recents";
@@ -1900,26 +1901,149 @@ describe("strategeBrief (C43) : forme assouplie, fond strict", () => {
     expect(impose.avertissements).toContain("faq_questions_insuffisantes");
   });
 
-  it("fourchette impossible : fourchette par défaut du gabarit, avec avertissement", async () => {
-    const h2 = Array.from({ length: 14 }, (_, i) => ({
+  const gabaritImposeDe = (g: string) => ({
+    contextePlan: {
+      angle: null,
+      longueurCible: null,
+      liensInternes: [],
+      sourcesOfficielles: [],
+      gabaritImpose: g as never,
+    },
+  });
+  const h2 = (n: number) =>
+    Array.from({ length: n }, (_, i) => ({
       type: "informatif",
       intitule: `Quelle étape numéro ${i + 1} faut-il prévoir ?`,
       question: null,
       blocAttendu: null,
     }));
+
+  it.each([2, 12])(
+    "gabarit imposé « guide » avec %i H2 : UNE redemande, puis refus si le plan reste hors bornes",
+    async (n) => {
+      const { appel, requetes } = sequence([sortie({ planHn: h2(n) })]);
+      const r = await strategeBrief(entree(gabaritImposeDe("guide")), appel, new CompteurCout());
+      expect(requetes).toHaveLength(2);
+      expect(requetes[1]!.user).toContain(`entre ${H2_MIN} et ${H2_MAX} H2`);
+      expect(r.verdict).toBe("brief_invalide");
+      if (r.verdict === "brief_invalide") expect(r.problemes).toContain("h2_nombre");
+    },
+  );
+
+  it("redemande qui rend 5 H2 : brief_pret, sans coupe automatique", async () => {
+    const { appel, requetes } = sequence([sortie({ planHn: h2(12) }), sortie({ planHn: h2(5) })]);
+    const r = pret(
+      await strategeBrief(entree(gabaritImposeDe("guide")), appel, new CompteurCout()),
+    );
+    expect(requetes).toHaveLength(2);
+    expect(r.structure.planHn).toHaveLength(5);
+  });
+
+  it("bascule faq → guide avec 1 H2 : pas de brief_pret sans redemande", async () => {
+    const { appel, requetes } = sequence([sortie({ gabaritCible: "faq", planHn: h2(1) })]);
+    const r = await strategeBrief(entree(), appel, new CompteurCout());
+    expect(requetes).toHaveLength(2);
+    expect(r.verdict).toBe("brief_invalide");
+    const ok = sequence([
+      sortie({ gabaritCible: "faq", planHn: h2(1) }),
+      sortie({ gabaritCible: "faq", planHn: h2(4) }),
+    ]);
+    const r2 = pret(await strategeBrief(entree(), ok.appel, new CompteurCout()));
+    expect(r2.structure.gabaritCible).toBe("guide");
+  });
+
+  it("dans les bornes de la porte mais hors du gabarit : simple avertissement h2_nombre", async () => {
+    // « definition » prévoit 3 à 6 H2 : 8 H2 sont dans la porte (3-8), hors de la préférence du gabarit.
     const r = pret(
       await strategeBrief(
         entree(),
-        appelant({ planHn: h2, gabaritCible: "definition" }),
+        appelant({ planHn: h2(8), gabaritCible: "definition" }),
         new CompteurCout(),
       ),
     );
-    expect(r.avertissements).toContain("plan_trop_long_pour_le_gabarit");
-    expect(r.structure.fourchetteMots).toMatchObject({
-      min: GABARITS_REGLES.definition.repliMin,
-      max: GABARITS_REGLES.definition.repliMax,
-      methode: "repli-gabarit",
-    });
+    expect(r.avertissements).toContain("h2_nombre");
+  });
+
+  it("aucune fourchette rendue n'a un maximum sous 60 + 100 × nbH2", async () => {
+    for (const g of ["analyse", "guide", "definition", "cas", "chiffres"]) {
+      for (let n = 0; n <= 14; n++) {
+        const r = await strategeBrief(
+          entree(),
+          appelant({ planHn: h2(n), gabaritCible: g }),
+          new CompteurCout(),
+        );
+        if (r.verdict === "brief_pret")
+          expect(r.structure.fourchetteMots.max).toBeGreaterThanOrEqual(60 + 100 * n);
+      }
+    }
+  });
+
+  it("h1 avec « | » ou « Axion-IA » : refusé (règle de marque), sans redemande", async () => {
+    for (const h1 of [
+      "Automatiser les notes de frais | Axion-IA pour les PME",
+      "Automatiser les notes de frais avec Axion-IA dans une PME",
+    ]) {
+      const { appel, requetes } = sequence([sortie({ h1 })]);
+      const r = await strategeBrief(entree(), appel, new CompteurCout());
+      expect(r.verdict).toBe("brief_invalide");
+      expect(requetes).toHaveLength(1);
+    }
+  });
+
+  it("avec pagesReelles : un lien /fr/appel ou calendly n'est jamais gardé", async () => {
+    const r = pret(
+      await strategeBrief(
+        entree({ pagesReelles: ["/fr/notes-de-frais", "/fr/appel"] }),
+        appelant({
+          liensInternes: ["/fr/appel", "https://calendly.com/x/30min", "/fr/notes-de-frais"],
+        }),
+        new CompteurCout(),
+      ),
+    );
+    for (const l of r.structure.liensInternes) {
+      expect(l).not.toMatch(/appel|calendly/);
+    }
+  });
+
+  it("un retrait qui laisse moins de 3 liens est dit dans l'avertissement", async () => {
+    const r = pret(
+      await strategeBrief(
+        entree(),
+        appelant({ liensInternes: ["/appel", "/fr/contact"] }),
+        new CompteurCout(),
+      ),
+    );
+    expect(r.avertissements).toContain("lien_interne_invalide");
+    expect(
+      (r.avertissements ?? []).some((a) => a.startsWith("liens_internes_sous_le_minimum")),
+    ).toBe(true);
+  });
+
+  it("question_non_couverte : l'index exact de la question est ajouté à faqPrevue", async () => {
+    const base = sortie().planHn;
+    const r = pret(
+      await strategeBrief(
+        entree(),
+        appelant({
+          planHn: base.map((p) => ({ ...p, question: p.question === 2 ? null : p.question })),
+        }),
+        new CompteurCout(),
+      ),
+    );
+    expect(r.avertissements).toContain("question_non_couverte");
+    expect(r.structure.faqPrevue).toEqual([2]);
+  });
+
+  it("brief_schema déclenche la redemande unique", async () => {
+    const { appel, requetes } = sequence([sortie()]);
+    const r = await strategeBrief(
+      entree({ urlSite: "http://axion-ia.com" }),
+      appel,
+      new CompteurCout(),
+    );
+    expect(requetes).toHaveLength(2);
+    expect(requetes[1]!.user).toContain("brief_schema");
+    expect(r.verdict).toBe("brief_invalide");
   });
 
   it("FOND : une règle de marque ou l'absence de matière bloquent toujours", async () => {

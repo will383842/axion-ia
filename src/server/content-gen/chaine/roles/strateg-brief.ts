@@ -18,6 +18,7 @@
 
 import { z } from "zod";
 import { META_TITLE_RULE } from "../../shared/titre-unique";
+import { H2_MAX, H2_MIN } from "../../quality/seo-avant-publication";
 import { slugify } from "@/lib/slug";
 import { ORIGINES_QUESTION, briefSchema, type Brief, type Question } from "../../equipe/brief";
 import type { CodeRefus } from "../codes-refus";
@@ -70,6 +71,8 @@ export const NOTE_TERRAIN_MIN_CARACTERES = 40;
 /** Préfixe de la référence d'un besoin né du plan 365 (clé d'idempotence `plan365:v1:<id>`). */
 export const PREFIXE_REFERENCE_PLAN365 = "plan365:v1:";
 export const QUESTIONS_FAQ_MIN = 6;
+/** Liens internes attendus par la porte qualité (critère B13). */
+const LIENS_INTERNES_ATTENDUS = 3;
 
 export const INTENTIONS_RECHERCHE = [
   "informational",
@@ -896,7 +899,9 @@ export async function strategeBrief(
   // problèmes, sous les plafonds de coût (un plafond atteint ou une erreur d'appel garde le refus).
   if (
     premier.verdict === "brief_invalide" &&
-    premier.problemes.some((p) => p === "champs_manquants" || p === "brief_schema")
+    premier.problemes.some(
+      (p) => p === "champs_manquants" || p === "brief_schema" || p === "h2_nombre",
+    )
   ) {
     const relu = await redemanderBrief(
       e,
@@ -939,7 +944,16 @@ async function redemanderBrief(
       system: `${system}\n\n${CONSIGNE_REDEMANDE_BRIEF}`,
       user: [
         construireUser(e, sansNote),
-        encadrerDonnees("problemes-du-code", problemes.join(", ")),
+        encadrerDonnees(
+          "problemes-du-code",
+          problemes
+            .map((p) =>
+              p === "h2_nombre"
+                ? `h2_nombre (le plan doit avoir entre ${H2_MIN} et ${H2_MAX} H2)`
+                : p,
+            )
+            .join(", "),
+        ),
         encadrerDonnees("reponse-precedente", texteAvant.slice(0, PAGE_RELANCE_MAX_CARACTERES)),
       ].join("\n\n"),
       maxTokens: MAX_TOKENS_STRATEG,
@@ -1115,6 +1129,10 @@ function valider(
     const gardesLiens = s.liensInternes.filter((l) => /^\/fr(\/|$)/.test(l) && !hrefInterdit(l));
     if (gardesLiens.length < s.liensInternes.length) {
       avertissements.push("lien_interne_invalide");
+      if (gardesLiens.length < LIENS_INTERNES_ATTENDUS)
+        avertissements.push(
+          `liens_internes_sous_le_minimum (${gardesLiens.length} gardé(s) sur ${LIENS_INTERNES_ATTENDUS} attendus)`,
+        );
       s = { ...s, liensInternes: gardesLiens };
     }
   }
@@ -1182,6 +1200,10 @@ function valider(
 
   // Plan : réindexation, titres, couverture (L-4).
   // FORME : une référence de H2 inconnue passe à null (avertissement).
+  // FOND de la porte de publication : un nombre de H2 hors de ses bornes ferait retenir l'article payé.
+  // Refus (ou redemande unique) ; jamais de coupe automatique du plan.
+  const nbH2HorsBornes = plan.length < H2_MIN || plan.length > H2_MAX;
+  if (nbH2HorsBornes) problemes.push("h2_nombre");
   const planRemappe = plan.map((p) => ({
     ...p,
     question: p.question === null ? null : (ancienVersNouveau.get(p.question) ?? null),
@@ -1211,7 +1233,8 @@ function valider(
   });
   // FORME : FAQ trop courte. Gabarit libre : bascule sur « guide » ; gabarit imposé : avertissement.
   if (gabarit === "faq" && gardees.length - 1 < QUESTIONS_FAQ_MIN) {
-    if (gabaritImpose === undefined) gabarit = "guide";
+    // Bascule permise seulement si le plan a déjà le minimum de H2 de la porte (sinon h2_nombre).
+    if (gabaritImpose === undefined && plan.length >= H2_MIN) gabarit = "guide";
     avertissements.push("faq_questions_insuffisantes");
   }
 
@@ -1229,10 +1252,14 @@ function valider(
         : `Gabarit « ${gabarit} » retenu ; pages lues au format ${dominant}`;
   }
 
-  // FORME : tout problème de titre avertit (le H1 vient du plan, la rédaction et la porte contrôlent la
-  // forme finale) ; aucun ne jette le brief.
+  // Titres : « Axion-IA » seul ou « | » dans le H1 est une règle de MARQUE (bloquante). Les autres
+  // problèmes avertissent ; h2_nombre n'avertit ici que dans les bornes de la porte (préférence du gabarit).
   const titres: ProblemeTitre[] = verifierTitres({ h1, motCle, plan: planRemappe, gabarit });
-  avertissements.push(...titres);
+  for (const t of titres) {
+    if (t === "h1_marque_ou_separateur") problemes.push(t);
+    else if (t !== "h2_nombre" || (plan.length >= H2_MIN && plan.length <= H2_MAX))
+      avertissements.push(t);
+  }
   const motsCle = new Set(motsSignificatifs(motCle));
   if (
     motsCle.size > 0 &&
@@ -1278,24 +1305,23 @@ function valider(
     nbH2: planRemappe.length,
     nbQuestions: gardees.length - 1,
   });
-  // FORME : fourchette impossible (plan trop long) : fourchette par défaut du gabarit.
-  let fourchette: Extract<typeof calculee, { ok: true }>;
-  if (calculee.ok) fourchette = calculee;
-  else {
-    avertissements.push(calculee.raison);
-    const r = GABARITS_REGLES[gabarit];
-    fourchette = {
-      ok: true,
-      min: r.repliMin,
-      max: r.repliMax,
-      methode: "repli-gabarit",
-      mediane: null,
-      pagesRetenues: 0,
-    };
+  // Fourchette impossible (plan trop long pour le gabarit) : jamais de repli, dont le maximum pourrait
+  // passer sous le plancher du plan. Trop de H2 = h2_nombre (déjà levé) ; sinon refus.
+  if (!calculee.ok) {
+    problemes.push(nbH2HorsBornes ? "h2_nombre" : "fourchette_impossible");
+    return invalide(
+      nbH2HorsBornes
+        ? `Brief refusé par le code : le plan doit avoir entre ${H2_MIN} et ${H2_MAX} H2 (${plan.length} reçus).`
+        : `Brief refusé par le code : ${calculee.raison}.`,
+    );
   }
+  const fourchette = calculee;
 
   if (problemes.length > 0) {
-    return invalide(`Brief refusé par le code : ${[...new Set(problemes)].join(", ")}.`);
+    const h2 = problemes.includes("h2_nombre")
+      ? ` Le plan doit avoir entre ${H2_MIN} et ${H2_MAX} H2 (${plan.length} reçus).`
+      : "";
+    return invalide(`Brief refusé par le code : ${[...new Set(problemes)].join(", ")}.${h2}`);
   }
 
   const intentionBrief: Brief["intention"] =
