@@ -49,7 +49,7 @@ const locale = (pageUrl: string) =>
 
 /** Phrase-réponse de 40 à 60 mots, tirée du seul relevé : date, effectif, puis les constats qui tiennent. */
 function phraseReponse(r: Releve, lisible: string): string {
-  const debut = `Relevé de l’Observatoire Axion-IA 2026 arrêté au ${lisible}, sur ${r.total} répondants.`;
+  const debut = `Relevé de l’Observatoire Axion-IA.com 2026 arrêté au ${lisible}, sur ${r.total} répondants.`;
   const fin =
     "Ces valeurs décrivent les entreprises françaises ayant répondu à cette date, pas toutes les entreprises : chaque chiffre se lit avec son champ, sa période et son échantillon, détaillés plus bas dans cette page.";
   const constats = r.constats.map((k) => {
@@ -142,7 +142,7 @@ function datasetDuReleve(r: Releve, pageUrl: string): Record<string, unknown> | 
   return {
     "@type": "Dataset",
     "@id": `${pageUrl}#releve`,
-    name: "Relevé de l’Observatoire Axion-IA 2026",
+    name: "Relevé de l’Observatoire Axion-IA.com 2026",
     dateModified: r.dateIso,
     distribution: distribution.map((d) => ({
       "@type": "DataDownload",

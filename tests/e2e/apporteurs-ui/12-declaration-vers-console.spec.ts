@@ -109,7 +109,10 @@ test.describe.serial("@apporteur parcours 12 — déclaration → console", () =
     await remplir(page, SIRET, NOM);
     await envoyer(page);
     await expect(page.getByText("Déclaration reçue")).toBeVisible({ timeout: 60_000 });
-    await expect(page.getByText("Merci. Elle apparaît ci-dessous.")).toBeVisible();
+    // Dès la première déclaration, la liste passe AU-DESSUS du formulaire (liste en haut) : la confirmation le dit.
+    await expect(
+      page.getByText("Merci. Elle apparaît dans « Vos déclarations », plus haut, avec son état."),
+    ).toBeVisible();
     const lignes = sql(
       `select statut, coalesce(contact_envoye_at::text,'-'), siren, personne_nom, personne_email, coalesce(personne_telephone,'') from presentations_entreprise where apporteur_id='${a.id}'`,
     );

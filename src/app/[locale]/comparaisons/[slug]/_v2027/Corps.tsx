@@ -94,6 +94,9 @@ export function CorpsFiche2027({ slug }: { slug: string }) {
         />
         <div className="cx-opts">
           <Carte o={f.optionA} cote="a" pic={pics[0]} />
+          <span className="cx-ou" aria-hidden="true">
+            ou
+          </span>
           <Carte o={f.optionB} cote="b" pic={pics[1]} />
         </div>
       </Section>
@@ -200,13 +203,15 @@ export function CorpsFiche2027({ slug }: { slug: string }) {
       </Section>
 
       <Section id="faq" etiquette="t-faq">
-        <Titre
-          niveau={2}
-          texte={{ avant: "Vos questions sur ce ", accent: "choix" }}
-          id="t-faq"
-          large
-        />
-        <Faq id={`faq-${slug}`} questions={f.faq} />
+        <div className="cx-faq-g">
+          <Titre
+            niveau={2}
+            texte={{ avant: "Vos questions sur ce ", accent: "choix" }}
+            id="t-faq"
+            large
+          />
+          <Faq id={`faq-${slug}`} questions={f.faq} premiereOuverte />
+        </div>
       </Section>
 
       <Section fond="sable" id="autres" etiquette="t-autres">

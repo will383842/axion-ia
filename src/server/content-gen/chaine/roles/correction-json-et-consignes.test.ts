@@ -214,9 +214,9 @@ describe("lireJsonAvecUneCorrection", () => {
     expect(appel).not.toHaveBeenCalled();
   });
 
-  it("la raison transmise liste jusqu'à 10 erreurs, bornée à 1 500 caractères", async () => {
+  it("la raison transmise liste jusqu'à 30 erreurs, bornée à 1 500 caractères", async () => {
     const large = z.object(
-      Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`c${i}`, z.number()])),
+      Object.fromEntries(Array.from({ length: 34 }, (_, i) => [`c${i}`, z.number()])),
     );
     const appel = vi.fn<AppelModele>(async () => ({ texte: "x", coutUsd: 0 }));
     await lireJsonAvecUneCorrection(
@@ -228,8 +228,8 @@ describe("lireJsonAvecUneCorrection", () => {
       9000,
     );
     const user = appel.mock.calls[0]![0].user;
-    expect(user).toContain("c9 ");
-    expect(user).not.toContain("c10 ");
+    expect(user).toContain("c29 ");
+    expect(user).not.toContain("c30 ");
     const raison = /source="erreur">\n([\s\S]*?)\n<\/donnees/.exec(user)![1]!;
     expect(raison.length).toBeLessThanOrEqual(1500);
   });
