@@ -150,7 +150,7 @@ export const HUB_PAR_MODULE_FR: Readonly<Record<Module, ContenuHub>> = {
     titre: "Audit IA en images pour les organisations, licence CC BY",
     meta: "Où votre équipe perd-elle du temps ? Parcourez les visuels sur l'audit IA d'Axion-IA.com, utiles à toute entreprise, à créditer, hors images à droits réservés.",
     intro:
-      "Vos journées filent entre les devis, les relances et les papiers, sans savoir quoi alléger d'abord ? Les visuels de cette rubrique expliquent la démarche d'un audit IA. On regarde comment votre équipe travaille, tâche par tâche. On repère ensuite les pistes où l'IA peut l'aider, puis on les classe par priorité. Le rapport estime ce que chaque piste peut vous faire gagner, d'après votre entreprise. Rien de technique à préparer : vous racontez votre quotidien, avec vos mots. Réutilisez ces images pour présenter la démarche à vos associés ou à votre équipe, en citant l'auteur. Les images à droits réservés font exception.",
+      "Vos journées filent entre les dossiers, les relances et les papiers, sans savoir quoi alléger d'abord ? Les visuels de cette rubrique expliquent la démarche d'un audit IA. On regarde comment votre équipe travaille, tâche par tâche. On repère ensuite les pistes où l'IA peut l'aider, puis on les classe par priorité. Le rapport estime ce que chaque piste peut vous faire gagner, d'après votre entreprise. Rien de technique à préparer : vous racontez votre quotidien, avec vos mots. Réutilisez ces images pour présenter la démarche à vos associés ou à votre équipe, en citant l'auteur. Les images à droits réservés font exception.",
     faq: [
       {
         question: "Que regarde un audit IA ?",

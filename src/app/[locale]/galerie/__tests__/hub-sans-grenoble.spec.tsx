@@ -27,6 +27,11 @@ import GalleryIndexPage from "../page";
 import { exclureGrenobleDuHub } from "@/lib/galerie/sans-grenoble";
 import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
 
+vi.mock("@/lib/refonte/choix", () => ({
+  pageNouvelle: async () => false,
+  avecApercu: (_: string, meta: unknown) => meta,
+}));
+
 describe("hub : Grenoble exclu", () => {
   it("la requête de la liste et du total porte l'exclusion", async () => {
     findMany.mockClear();

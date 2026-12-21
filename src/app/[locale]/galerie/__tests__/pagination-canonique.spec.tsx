@@ -54,6 +54,11 @@ vi.mock("@/components/galerie/GalleryGrid", () => ({
 
 import GalleryIndexPage, { generateMetadata } from "../page";
 
+vi.mock("@/lib/refonte/choix", () => ({
+  pageNouvelle: async () => false,
+  avecApercu: (_: string, meta: unknown) => meta,
+}));
+
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
 const PARAMS_FR = Promise.resolve({ locale: "fr" as const });
 
