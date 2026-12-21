@@ -1,5 +1,11 @@
 import { test, expect, type Page } from "@playwright/test";
-import { activerApercu, axeSansErreur, eteindreApercu, verifierLiensDuMain } from "./outils";
+import {
+  activerApercu,
+  axeSansErreur,
+  eteindreApercu,
+  verifierLiensDuMain,
+  exigerForme,
+} from "./outils";
 
 // CI : chaque page vérifie axe et tous les liens de <main> ; 30 s ne suffisent pas sur un runner chargé (audit du 17/12).
 test.describe.configure({ timeout: 90_000 });
@@ -48,11 +54,7 @@ for (const t of TAILLES) {
     await expect(page.locator("h1")).toHaveCount(1);
     await expect(page.locator("h1")).toContainText("Mettez l’IA au travail");
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /^index, follow/);
-    expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
-      ),
-    ).toBe(true);
+    await exigerForme(page);
     await axeSansErreur(page);
     expect(erreurs).toEqual([]);
   });
