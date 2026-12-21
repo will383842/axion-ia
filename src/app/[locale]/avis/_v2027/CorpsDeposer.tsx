@@ -72,7 +72,7 @@ export function CorpsDeposer2027({ hubOuvert }: { hubOuvert: boolean }) {
             <ReviewQrCta context="form" />
           </aside>
           <div className="av-formulaire">
-            <ReviewSubmissionForm />
+            <ReviewSubmissionForm replie />
           </div>
         </div>
       </Section>

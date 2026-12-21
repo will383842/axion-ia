@@ -113,6 +113,7 @@ export default async function DonnerAvisParLienPage({ params, searchParams }: Pr
       <HoneypotField />
       <ChampsAvisClient
         avecEmail={false}
+        replie={nouvelle}
         valeurs={{
           offre: inv.offre,
           mois: date ? date.getUTCMonth() + 1 : null,
