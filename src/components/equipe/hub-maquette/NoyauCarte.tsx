@@ -115,6 +115,8 @@ export function PointSiege({
       className={`pt siege ${py > 55 ? "up" : "dn"} ${px > 45 ? "g" : "d"}`}
       data-role="all"
       data-siege=""
+      data-x={pos.x}
+      data-y={pos.y}
       style={{
         left: pct(pos.x, LARGEUR_CARTE),
         top: pct(pos.y, HAUTEUR_CARTE),

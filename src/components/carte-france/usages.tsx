@@ -20,6 +20,7 @@ import { projeter } from "@/lib/equipe/geo";
 import { codeDepartementConnu } from "@/lib/equipe/presence";
 import type { FichePublique } from "@/lib/equipe";
 
+import type { PointZoom } from "./zoom-logique";
 import type { EncartOutreMer, ItemListeCarte, PropsCarteGenerique, RepereCarte } from "./types";
 
 export type PropsUsage =
@@ -196,6 +197,12 @@ function collaborateurs(
       ) : null}
     </>
   );
+  // Points zoomables : la métropole, à la position de leur ville (jamais décalée en couronne).
+  const zoom: PointZoom[] = d.amas
+    .filter((a) => a.outreMer === null)
+    .flatMap((a) =>
+      a.personnes.map((f) => ({ id: f.slug, x: a.centre.x, y: a.centre.y, lieu: a.libelle })),
+    );
   const nbRegions = parRegion.size;
   return {
     titre: `Carte de France : ${d.total} personne${d.total > 1 ? "s" : ""} d'Axion-IA.com, dans ${nbRegions} région${nbRegions > 1 ? "s" : ""}, chacune à sa ville`,
@@ -211,6 +218,7 @@ function collaborateurs(
         fichesSiege={fiches}
       />
     ),
+    zoom,
     feuille: { href: "carte-personnes-v1", css: CSS_CARTE_PERSONNES },
     outreMer: encarts,
     attributs: { "data-carte-regions": "", "data-carte-personnes": "" },
