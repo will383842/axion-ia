@@ -47,15 +47,50 @@ describe("1. chaîne 2027 : la porte reçoit le metaTitle", () => {
   it("metaTitle absent : B11 retient « à rédiger »", () => {
     expect(raisonsMeta(undefined).join(" ")).toMatch(/à rédiger/);
   });
-  it("metaTitle fort ou promesse du brief : retenu (doctrine), tel quel", () => {
+  it("metaTitle de brief avec promesse : refusé, source ≠ brief, motif de doctrine présent", () => {
     for (const mt of [
-      "Facturation : 3 heures rendues chaque semaine",
-      "Devis plus rapides, clients mieux servis",
+      "Facturation : résultat garanti en 3 semaines",
+      "Devis plus rapides, sans risque pour vous",
     ]) {
       const c = choisirMetaTitre({ brief: mt, question: H1, motCle: "facturation devis" });
-      if (c.defauts.length === 0 && c.metaTitle) expect(c.metaTitle).toBe(mt);
-      else expect(c.source).not.toBe("brief");
+      expect(c.source).not.toBe("brief");
+      expect(c.metaTitle).not.toBe(mt);
+      expect(c.defauts).toContain("doctrine");
+      expect(c.ecartes.join(" ")).toMatch(/meta_titre_ecarte:brief:.*doctrine/);
+      expect(c.motifRejet).toMatch(/doctrine/);
     }
+  });
+  it("B11 affiche le vrai motif du refus, pas « à rédiger »", () => {
+    const e = {
+      ...entree(undefined),
+      metaTitreBrief: "Réduire vos délais de paiement : résultat garanti",
+    };
+    const c = contenuPorteDepuisEntree(e, "blog_article", new Date(0))!;
+    expect(c.champsSupplementaires.metaTitle).toBeUndefined();
+    const r = controlerHabillage(c).join(" ");
+    expect(r).toMatch(/doctrine/);
+    expect(r).not.toMatch(/à rédiger/);
+  });
+  it("chemin CSV : metaTitreImpose valide → porte → B11 ok ; avec promesse → refusé", () => {
+    const impose = "Réduire vos délais de paiement clients";
+    const ok = contenuPorteDepuisEntree(
+      { ...entree(undefined), metaTitreImpose: impose },
+      "blog_article",
+      new Date(0),
+    )!;
+    expect(ok.champsSupplementaires.metaTitle).toBe(impose);
+    expect(controlerHabillage(ok).filter((r) => /titre de la page|metaTitle/i.test(r))).toEqual([]);
+    const choix = choisirMetaTitre({ impose, question: H1, motCle: "délais de paiement" });
+    expect(choix).toMatchObject({ source: "csv", metaTitle: impose });
+    const promesse = choisirMetaTitre({
+      impose: "Réduire vos délais de paiement, sans risque",
+      question: H1,
+      motCle: "délais de paiement",
+    });
+    expect(promesse.source).not.toBe("csv");
+    expect(promesse.defauts).toContain("doctrine");
+  });
+  it("metaTitle de brief valide : retenu tel quel", () => {
     const ok = choisirMetaTitre({
       brief: "Réduire vos délais de paiement clients",
       question: H1,

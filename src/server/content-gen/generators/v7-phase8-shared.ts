@@ -381,34 +381,32 @@ ${sectionChiffresVerifies()}${blocContenuUtile}## Output attendu (JSON strict, s
       (f) => !gardePromesse || !contientPromesseOutilFutur(`${f?.q ?? ""} ${f?.a ?? ""}`),
     );
 
-    // keyword-in-H1 hard-gate (parité blog_from_keywords, 2026-06-22) — le H1
-    // rendu de la page = `parsed.title` (le sanitizer interdit un <h1> dans le
-    // body). Si le primary keyword n'apparaît pas textuellement dans le titre,
-    // on rejette et on re-génère (au lieu d'un simple soft-score non bloquant).
+    // keyword-in-H1 (parité blog_from_keywords, 2026-06-22) : le H1 rendu = `parsed.title`.
+    // Matching robuste par tokens (IA⇄intelligence artificielle). Depuis la règle de titre unique,
+    // un défaut ne lève plus jamais « aucun output valide » : il est rendu au modèle à la passe
+    // suivante (s'il en reste une) et la meilleure sortie part telle quelle ; B11 la retient.
+    const defautsMotCle: string[] = [];
     if (input.primaryKeyword) {
-      // Matching robuste par tokens (IA⇄intelligence artificielle) — un titre SEO
-      // de longueur raisonnable ne peut pas contenir verbatim un mot-clé long ; l'ancien
-      // `.includes(kw)` faisait échouer le gate à CHAQUE passe pour les mots-clés
-      // longs (« aucun output valide après 3 itérations »). 2026-06-25.
       if (!keywordPresentInText(input.primaryKeyword, parsed.title ?? "")) {
-        prevFeedback = `Le titre "${parsed.title ?? "(absent)"}" (= H1 de la page) doit couvrir le mot-clé "${input.primaryKeyword}" (chaque mot significatif ; « IA » accepté pour « intelligence artificielle »).`;
-        if (accumulatedCostUsd >= BUDGET_CAP_USD) break;
-        continue;
+        defautsMotCle.push(
+          `le titre "${parsed.title ?? "(absent)"}" (= H1 de la page) doit couvrir le mot-clé "${input.primaryKeyword}" (chaque mot significatif ; « IA » accepté pour « intelligence artificielle »)`,
+        );
       }
-      // metaTitle gate (2026-06-22) — le metaTitle ne doit pas être vide et doit
-      // couvrir le mot-clé (snippet SERP/AEO). Matching par tokens.
       const mt = (parsed.metaTitle ?? "").trim();
       if (mt.length < 15 || !keywordPresentInText(input.primaryKeyword, mt)) {
-        prevFeedback = `Le metaTitle "${mt || "(vide)"}" doit couvrir le mot-clé "${input.primaryKeyword}" (38-45 caractères, sans « Axion-IA », mot-clé dans les 3 premiers mots).`;
-        if (accumulatedCostUsd >= BUDGET_CAP_USD) break;
-        continue;
+        defautsMotCle.push(
+          `le metaTitle "${mt || "(vide)"}" doit couvrir le mot-clé "${input.primaryKeyword}" (38-45 caractères, sans « Axion-IA », mot-clé dans les 3 premiers mots)`,
+        );
       }
     }
 
     // Règle de titre unique : H1 45-70 et metaTitle 38-45, jamais coupés. Un défaut ne rend jamais
     // la sortie impossible : il est rendu au modèle à la passe suivante (s'il en reste une), et la
     // meilleure sortie part telle quelle ; la porte qualité (B11) la retient avec un motif lisible.
-    const defautsTitres = decrireDefautsTitres(parsed, { motCle: input.primaryKeyword });
+    const defautsTitres = [
+      ...defautsMotCle,
+      ...decrireDefautsTitres(parsed, { motCle: input.primaryKeyword }),
+    ];
 
     parsed.bodyHtml = sanitizeContentGenHtml(parsed.bodyHtml);
     // Round 4 — section Sources d'autorité déterministe (citations garanties).

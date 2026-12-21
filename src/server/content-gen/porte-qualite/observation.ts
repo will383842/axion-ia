@@ -96,6 +96,7 @@ function champsSupplementaires(s: Record<string, unknown>): Record<string, strin
     if (t) out[k] = t;
   };
   poser("metaTitle", s.metaTitle);
+  poser("metaTitleRejet", s.metaTitleRejet);
   poser("slug", s.slug);
   poser("heroImageAlt", s.heroImageAlt);
   poser("faq", texteFaq(s.faq));

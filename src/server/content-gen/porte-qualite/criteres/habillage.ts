@@ -14,6 +14,7 @@ import {
   LONGUEUR_TITRE,
   TYPES_TITRE_UNIQUE,
   verifierH1,
+  codesDoctrineTitre,
   verifierMetaTitre,
   type DefautMetaTitre,
 } from "../../shared/titre-unique";
@@ -67,6 +68,8 @@ function motifMetaTitre(d: DefautMetaTitre, metaTitle: string): string {
     }
     case "mot_cle_loin":
       return "Le mot-clé principal n'est pas dans les 3 premiers mots du titre de la page.";
+    case "doctrine":
+      return "Le titre de la page enfreint la doctrine (promesse de résultat ou mot fort).";
   }
 }
 
@@ -99,8 +102,16 @@ export function controlerHabillage(c: ContenuPorte): string[] {
       c.motCle && c.motCle.trim() !== titre && TYPES_MOT_CLE_EN_SORTIE.has(c.contentType)
         ? c.motCle
         : undefined;
-    for (const d of verifierMetaTitre(metaTitle, { motCle })) {
-      raisons.push(motifMetaTitre(d, metaTitle));
+    const rejet = (c.champsSupplementaires.metaTitleRejet ?? "").trim();
+    if (!metaTitle && rejet) {
+      // Aucun candidat retenu : le vrai motif du refus, pas « à rédiger ».
+      raisons.push(rejet);
+    } else {
+      for (const d of verifierMetaTitre(metaTitle, { motCle })) {
+        raisons.push(motifMetaTitre(d, metaTitle));
+      }
+      if (metaTitle && codesDoctrineTitre(metaTitle).length > 0)
+        raisons.push(motifMetaTitre("doctrine", metaTitle));
     }
   }
 

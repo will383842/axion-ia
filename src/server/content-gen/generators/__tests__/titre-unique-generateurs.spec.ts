@@ -139,3 +139,30 @@ describe.each(AVEC_PLAN)("%s : correction", (_nom, g, type, extra) => {
     expect(c[1]?.userPrompt).toContain("metaTitle hors de 38-45 caractères (47 actuellement)");
   });
 });
+
+describe.each([
+  ["faq_geo", faqGeoGenerator, "faq_geo"],
+  ["what_is_x", whatIsXGenerator, "what_is_x"],
+] as const)("%s : mot-clé absent du H1 et du metaTitle", (_nom, g, type) => {
+  it("trois essais sans le mot-clé : la dernière sortie est rendue, aucune exception", async () => {
+    const SANS = {
+      ...BON,
+      title: "Un titre sans rapport avec le sujet demandé aujourd'hui",
+      metaTitle: "Un autre titre sans rapport avec le sujet",
+    };
+    routerGenerate.mockResolvedValue({
+      output: JSON.stringify(SANS),
+      costUsd: 0,
+      tokensInput: 1,
+      tokensOutput: 1,
+    });
+    const r = await g.generate({
+      ...base,
+      contentType: type,
+    } as unknown as GeneratorBaseInput);
+    expect(r.title).toBe(SANS.title);
+    expect(routerGenerate.mock.calls.length).toBeGreaterThan(1);
+    const dernier = routerGenerate.mock.calls.at(-1)?.[0] as { userPrompt: string };
+    expect(dernier.userPrompt).toMatch(/couvrir le mot-clé/);
+  });
+});

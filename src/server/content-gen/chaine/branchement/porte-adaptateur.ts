@@ -55,19 +55,20 @@ export function contenuPorteDepuisEntree(
   contentType: string,
   maintenant: Date,
 ): ContenuPorte | null {
+  const choix = choisirMetaTitre({
+    impose: entree.metaTitreImpose,
+    brief: entree.metaTitreBrief,
+    question: entree.titre,
+    motCle: entree.brief.requetePrincipale,
+  });
   return contenuDepuisSortie(
     contentType,
     {
       title: entree.titre,
       metaDescription: entree.metaDescription,
-      // Aucun candidat valide : `""`, B11 retient (« metaTitle à rédiger »). Jamais de coupe.
-      metaTitle:
-        choisirMetaTitre({
-          impose: entree.metaTitreImpose,
-          brief: entree.metaTitreBrief,
-          question: entree.titre,
-          motCle: entree.brief.requetePrincipale,
-        }).metaTitle ?? "",
+      // Aucun candidat valide : `""`, B11 retient avec le vrai motif du refus. Jamais de coupe.
+      metaTitle: choix.metaTitle ?? "",
+      ...(choix.metaTitle === null && choix.motifRejet ? { metaTitleRejet: choix.motifRejet } : {}),
       bodyHtml: entree.corps,
       directAnswer: reponseDirecteDe(entree.corps),
       primaryKeyword: entree.brief.requetePrincipale,

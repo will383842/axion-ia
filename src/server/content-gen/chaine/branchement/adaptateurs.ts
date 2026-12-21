@@ -127,6 +127,8 @@ export type SortieGeneratorChaine = GeneratorOutput & {
   readonly chaine: SortieChaine;
   /** Mot-clé principal : la porte (B04, B05) le relit à la publication. */
   readonly primaryKeyword: string;
+  /** Motif du refus des candidats au metaTitle (B11 l'affiche au lieu de « à rédiger »). */
+  readonly metaTitleRejet?: string;
   /** B07 : apports relevés avant l'assainissement (jamais dans le HTML publié). */
   readonly apportsMarques: ReadonlyArray<{ readonly type: string; readonly html: string }>;
 };
@@ -263,6 +265,7 @@ export function sortieDepuisContenu(
   return {
     title: titre,
     metaTitle,
+    ...(!metaTitle && choix.motifRejet ? { metaTitleRejet: choix.motifRejet } : {}),
     metaDescription: contenu.metaDescription,
     slug,
     directAnswer: contenu.article.directAnswer,

@@ -7,6 +7,7 @@
  * part tel quel ; la porte qualité (B11) le retient avec un motif lisible.
  */
 
+import { detecterInterdits } from "@/lib/contenu/interdits-publication";
 import { MOTS_VIDES } from "../chaine/branchement/slug-seo";
 import { REGISTERED_CONTENT_TYPE_NAMES } from "../generators/registered-types";
 import { MOTS_OUTILS } from "../quality/article-quality";
@@ -41,7 +42,13 @@ export const H1_RULE = `"title" (H1) : de 45 à 70 caractères, une phrase enti�
 export const REGLE_TITRES_PROMPT = `${H1_RULE}\n${META_TITLE_RULE}`;
 
 export type DefautMetaTitre =
-  "vide" | "longueur" | "marque" | "points_suspension" | "fin_mot_outil" | "mot_cle_loin";
+  | "vide"
+  | "longueur"
+  | "marque"
+  | "points_suspension"
+  | "fin_mot_outil"
+  | "mot_cle_loin"
+  | "doctrine";
 
 const RE_MARQUE = /Axion[-\s\u00a0\u202f]?IA/i;
 const RE_POINTS = /(…|\.\.\.)\s*$/u;
@@ -119,6 +126,29 @@ export function extraireUniteEntiere(
   return estUnite(t, motCle) ? t : null;
 }
 
+/**
+ * Codes de doctrine (promesse de résultat, mot fort, stat inventée…) relevés dans un titre.
+ * Le financement public est jugé interdit ici : un titre n'a aucune raison d'en parler.
+ */
+export function codesDoctrineTitre(t: string): string[] {
+  return detecterInterdits(t, { actualite: false, financementPublicAutorise: false }).map(
+    (d) => d.code,
+  );
+}
+
+/** Motif lisible d'un rejet (sans citer le candidat ni le mot fautif : B01 relit ce texte). */
+export function motifRejetMetaTitre(
+  source: string,
+  defauts: readonly DefautMetaTitre[],
+  codes: readonly string[],
+): string {
+  const lib = defauts
+    .filter((d) => d !== "doctrine")
+    .map((d) => LIBELLE_DEFAUT_META[d])
+    .concat(codes.length ? [`doctrine (${codes.join(", ")})`] : []);
+  return `Le titre de la page proposé (${source}) est refusé : ${lib.join(" ; ")}.`;
+}
+
 export type SourceMetaTitre = "csv" | "brief" | "question" | "aucune";
 
 /**
@@ -136,9 +166,12 @@ export function choisirMetaTitre(e: {
   source: SourceMetaTitre;
   defauts: DefautMetaTitre[];
   ecartes: string[];
+  /** Pourquoi le candidat le plus prioritaire a été refusé ; `null` si rien n'a été refusé. */
+  motifRejet: string | null;
 } {
   const ecartes: string[] = [];
   const defautsRetenus: DefautMetaTitre[] = [];
+  const motifs: string[] = [];
   const essais: Array<[SourceMetaTitre, string | null | undefined]> = [
     ["csv", e.impose],
     ["brief", e.brief],
@@ -147,14 +180,35 @@ export function choisirMetaTitre(e: {
     const mt = brut?.trim();
     if (!mt) continue;
     const defauts = verifierMetaTitre(mt, { motCle: e.motCle });
-    if (defauts.length === 0) return { metaTitle: mt, source, defauts: [], ecartes };
+    const codes = codesDoctrineTitre(mt);
+    if (codes.length > 0) defauts.push("doctrine");
+    if (defauts.length === 0)
+      return { metaTitle: mt, source, defauts: [], ecartes, motifRejet: motifs[0] ?? null };
     ecartes.push(`meta_titre_ecarte:${source}:${defauts.join(",")}`);
     defautsRetenus.push(...defauts);
+    motifs.push(motifRejetMetaTitre(source, defauts, codes));
   }
   const depuisQuestion = extraireUniteEntiere(e.question, e.motCle);
-  if (depuisQuestion)
-    return { metaTitle: depuisQuestion, source: "question", defauts: [], ecartes };
-  return { metaTitle: null, source: "aucune", defauts: [...new Set(defautsRetenus)], ecartes };
+  if (depuisQuestion && codesDoctrineTitre(depuisQuestion).length === 0)
+    return {
+      metaTitle: depuisQuestion,
+      source: "question",
+      defauts: [],
+      ecartes,
+      motifRejet: motifs[0] ?? null,
+    };
+  if (depuisQuestion) {
+    defautsRetenus.push("doctrine");
+    ecartes.push("meta_titre_ecarte:question:doctrine");
+    motifs.push(motifRejetMetaTitre("question", ["doctrine"], codesDoctrineTitre(depuisQuestion)));
+  }
+  return {
+    metaTitle: null,
+    source: "aucune",
+    defauts: [...new Set(defautsRetenus)],
+    ecartes,
+    motifRejet: motifs[0] ?? null,
+  };
 }
 
 /** Part (0-1) de titres en forme de question dans un lot. */
@@ -171,6 +225,7 @@ const LIBELLE_DEFAUT_META: Record<DefautMetaTitre, string> = {
   points_suspension: "metaTitle terminé par des points de suspension",
   fin_mot_outil: "metaTitle terminé par un mot-outil",
   mot_cle_loin: "mot-clé absent des 3 premiers mots du metaTitle",
+  doctrine: "metaTitle contraire à la doctrine (promesse de résultat, mot fort)",
 };
 
 /**
