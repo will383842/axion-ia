@@ -593,3 +593,132 @@
   width: 20px;
   height: 20px;
 }
+
+/* ───── Hub : alignement sur la maquette maquette-aide-hub (20/12/2026) ───── */
+.p27 .ai-hero--hub .p27-h--1 {
+  margin-top: var(--s-3);
+  max-width: 18ch;
+  font: 800 clamp(2rem, 1rem + 4.6vw, 4.25rem) / 1.02 var(--font-sans);
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+  overflow-wrap: normal;
+}
+.p27 .ai-hero--hub .p27-acc {
+  font-size: 1.04em;
+}
+.p27 .ai-hero--hub .ai-intro {
+  margin-top: var(--s-3);
+  max-width: 58ch;
+  font-size: clamp(1.0625rem, 0.98rem + 0.35vw, 1.25rem);
+  line-height: 1.5;
+}
+.p27 .ai-hero--hub .ai-chiffres {
+  gap: var(--s-3) var(--s-6);
+  margin-top: var(--s-4);
+}
+.p27 .ai-hero--hub .ai-chiffres li {
+  gap: 2px;
+}
+.p27 .ai-hero--hub .ai-chiffres b {
+  font-size: clamp(1.75rem, 1.2rem + 2.4vw, 3rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--color-terracotta-deep);
+}
+.p27 .ai-hero--hub .ai-rech {
+  margin-top: var(--s-4);
+}
+.p27 .ai-hero--hub .ai-vis {
+  max-width: 340px;
+}
+@media (min-width: 900px) {
+  .p27 .ai-hero--hub {
+    padding-block: var(--s-3) var(--s-6);
+  }
+  .p27 .ai-hero--hub .ai-hero-g {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    gap: var(--s-8);
+  }
+}
+/* tuiles de thèmes : la teinte du thème l'emporte sur le fond générique des cartes */
+.p27 a.tt-safran {
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+}
+.p27 a.tt-peche {
+  background: var(--color-terracotta-soft);
+  color: var(--color-fg);
+}
+.p27 a.tt-mocha {
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 a.tt-brique {
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+}
+.p27 a.tt-sable {
+  background: var(--color-sand-deep);
+  color: var(--color-fg);
+}
+.p27 a.tt-encre {
+  background: var(--color-ink);
+  color: var(--color-mocha-fg);
+}
+.p27 .ai-tuiles a.tt-mocha .ai-ic,
+.p27 .ai-tuiles a.tt-encre .ai-ic,
+.p27 .ai-tuiles a.tt-brique .ai-ic {
+  background: color-mix(in srgb, var(--color-paper) 18%, transparent);
+  color: var(--color-mocha-fg);
+}
+.p27 .ai-btn {
+  background: var(--color-paper);
+  color: var(--color-terracotta-deep);
+  box-shadow: 0 10px 24px -12px var(--color-ink);
+}
+.p27 .ai-btn:hover {
+  background: var(--color-mocha-fg);
+}
+.p27 .ai-tuiles a .ai-tx,
+.p27 .ai-tuiles a b {
+  color: inherit;
+}
+/* Hub, téléphone : deux colonnes de thèmes, introduction sur trois lignes, petite illustration (maquette) */
+@media (max-width: 899px) {
+  .p27 .ai-tuiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .p27 .ai-tuiles a {
+    min-height: 150px;
+    padding: 18px;
+  }
+}
+@media (min-width: 900px) {
+  .p27 .ai-tuiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+@media (max-width: 767px) {
+  .p27 .ai-hero--hub .ai-intro {
+    font-size: 1rem;
+  }
+  .p27 .ai-hero--hub .ai-vis {
+    display: block;
+    max-width: 150px;
+  }
+}
+.p27 .ai-hero--hub ~ .ai-sec .p27-h--2 {
+  font: 800 clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem) / 1.1 var(--font-sans);
+  letter-spacing: -0.03em;
+  margin-bottom: var(--s-3);
+}
+@media (max-width: 767px) {
+  .p27 #a-liste .ai-ex {
+    display: none;
+  }
+  .p27 #a-liste a {
+    min-height: 64px;
+  }
+}

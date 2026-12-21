@@ -51,7 +51,7 @@ export const HUB_AIDE = {
   intro:
     "Des réponses courtes pour avancer vite vers plus de temps, de productivité et de rentabilité : préparer la journée, comprendre l’audit, la mise en place, la facturation, la sécurité des données et la suite après la mise en service.",
   pourAllerPlusLoin: [
-    { href: "/faq", libelle: "Questions fréquentes" },
+    { href: "/faq", libelle: "Toutes les questions fréquentes" },
     { href: "/journee-ia", libelle: "La Journée IA" },
     { href: "/mentions-legales", libelle: "Mentions légales" },
     { href: "/conditions-generales", libelle: "Conditions générales" },

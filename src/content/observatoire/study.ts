@@ -29,7 +29,7 @@ export const STUDY_PUBLISHER_URL = "https://axion-ia.com";
 /** Licence ouverte CC BY 4.0 — invite la citation avec attribution. */
 export const STUDY_LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/";
 export const STUDY_LICENSE_LABEL = "CC BY 4.0";
-export const STUDY_ATTRIBUTION = "Source : Observatoire Axion-IA 2026 — axion-ia.com";
+export const STUDY_ATTRIBUTION = "Source : Observatoire Axion-IA.com 2026 — axion-ia.com";
 
 /**
  * Période de terrain — collecte CONTINUE (l'observatoire ne se clôt pas).

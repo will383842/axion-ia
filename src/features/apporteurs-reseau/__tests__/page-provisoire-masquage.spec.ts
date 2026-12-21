@@ -10,12 +10,14 @@ const h = vi.hoisted(() => ({
   maj: vi.fn(),
   dossiers: vi.fn(),
   accords: vi.fn(),
+  resiliations: vi.fn(),
 }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     teamMember: { findMany: h.membres, update: h.maj },
     apporteurReseau: { findMany: h.dossiers },
     apporteurPageProvisoireAccord: { findMany: h.accords },
+    apporteurResiliation: { findMany: h.resiliations },
   },
 }));
 vi.mock("@/server/equipe/interrupteurs", () => ({
@@ -43,6 +45,7 @@ const fiche = (id: string, apporteur: string, enLigne: Date) => ({
 beforeEach(() => {
   vi.clearAllMocks();
   h.maj.mockResolvedValue({});
+  h.resiliations.mockResolvedValue([]);
 });
 
 describe("masquerPagesProvisoiresInvisibles", () => {
@@ -88,5 +91,20 @@ describe("masquerPagesProvisoiresInvisibles", () => {
       masquees: 0,
     });
     expect(h.maj).not.toHaveBeenCalled();
+  });
+});
+
+describe("masquerPagesProvisoiresInvisibles : démission notifiée", () => {
+  it("retire le point d'une démission notifiée non exécutée, même dossier encore signé (retrait immédiat en échec)", async () => {
+    h.membres.mockResolvedValue([fiche("demiss", "a1", jours(5))]);
+    h.dossiers.mockResolvedValue([{ id: "a1", statut: "signe", resilieAt: null, effaceLe: null }]);
+    h.accords.mockResolvedValue([{ apporteurId: "a1", retireAt: null }]);
+    h.resiliations.mockResolvedValue([
+      { apporteurId: "a1", initiative: "apporteur", executeeAt: null },
+    ]);
+    const revalider = vi.fn(async () => undefined);
+    const r = await masquerPagesProvisoiresInvisibles(T, revalider);
+    expect(r).toEqual({ examines: 1, masquees: 1 });
+    expect(h.maj).toHaveBeenCalledWith({ where: { id: "demiss" }, data: { showOnMap: false } });
   });
 });

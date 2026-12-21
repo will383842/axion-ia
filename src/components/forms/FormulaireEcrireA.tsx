@@ -258,8 +258,14 @@ export function FormulaireEcrireA({
           className="accent-terracotta mt-1 h-5 w-5 shrink-0"
         />
         <span>
-          J&apos;accepte d&apos;être rappelé(e) par {prenom} ou par Axion-IA.com au sujet de cette
-          demande.
+          {provisoire ? (
+            <>J&apos;accepte d&apos;être rappelé(e) par Axion-IA.com au sujet de cette demande.</>
+          ) : (
+            <>
+              J&apos;accepte d&apos;être rappelé(e) par {prenom} ou par Axion-IA.com au sujet de
+              cette demande.
+            </>
+          )}
         </span>
       </label>
       <Champ id="ecrire-message" label="Votre message" requis erreur={erreurs.message}>
