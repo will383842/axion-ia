@@ -247,6 +247,8 @@ export type LectureJson<T> =
       readonly valeur: T;
       /** Présent seulement quand la 1re lecture a échoué et qu'une correction a rendu la valeur. */
       readonly diagnostic?: DiagnosticLecture;
+      /** Bornes de FORME corrigées par le code (clé en trop, liste ou texte coupés) : au diagnostic, jamais un abandon. */
+      readonly formeCorrigee?: ReadonlyArray<string>;
     }
   | {
       readonly ok: false;
@@ -264,7 +266,7 @@ export function diagnosticDe(lu: { readonly diagnostic?: DiagnosticLecture }): {
 }
 
 /** Taille maximale de l'extrait de réponse brute gardé à l'abandon. */
-export const EXTRAIT_BRUT_MAX = 2000;
+export const EXTRAIT_BRUT_MAX = 8000;
 
 // Jamais de clé ni de secret dans un extrait : motifs usuels masqués AVANT de tronquer.
 const MOTIFS_SECRETS: ReadonlyArray<RegExp> = [
@@ -294,10 +296,111 @@ export function formaterDiagnostic(d: DiagnosticLecture): string {
 export const MAX_ERREURS_SCHEMA = 30;
 const MAX_CARACTERES_RAISON = 1500;
 
+/**
+ * Noms de champs que la normalisation de FORME ne coupe JAMAIS : une URL, un extrait exact ou une valeur
+ * chiffrée coupés changeraient le fond (source, preuve, chiffre) ; trop longs, ils restent refusés par le schéma.
+ */
+const CHAMPS_JAMAIS_COUPES: ReadonlySet<string> = new Set([
+  "url",
+  "sourceUrl",
+  "extrait",
+  "valeur",
+  "pageProprietaire",
+]);
+
+/** Options de lecture : préparation propre au rôle, tableaux à ne jamais raccourcir. */
+export interface OptionsLecture {
+  /** Normalisation propre au rôle, appliquée AVANT la normalisation générique (ex. renommer une clé). */
+  readonly preparer?: (v: unknown) => unknown;
+  /** Noms de champs tableau que le code ne raccourcit pas (ex. les affirmations à vérifier). */
+  readonly tableauxIntacts?: ReadonlyArray<string>;
+}
+
+const estObjetPlat = (v: unknown): v is Record<string, unknown> =>
+  typeof v === "object" && v !== null && !Array.isArray(v);
+
+type DefZod = Record<string, unknown> & { readonly typeName?: string };
+const defDe = (schema: unknown): DefZod => ((schema as { _def?: DefZod })._def ?? {}) as DefZod;
+
+/**
+ * Normalisation GÉNÉRIQUE de FORME, avant zod, guidée par le schéma lui-même : sur les objets
+ * `.strict()`, retire les clés inconnues ; sur les tableaux bornés (`.max`), garde les premiers
+ * éléments ; sur les textes bornés (`.max`), coupe proprement (`tronquerProprement`). Chaque
+ * correction est notée dans `notes`. Ne touche JAMAIS au fond : valeurs de listes fermées, nombres,
+ * champs manquants, champs de preuve (url, extrait, valeur) restent tels quels pour que zod les juge.
+ */
+export function normaliserFormeSelonSchema(
+  valeur: unknown,
+  schema: unknown,
+  notes: string[],
+  options: OptionsLecture = {},
+  chemin = "",
+  nom = "",
+): unknown {
+  const def = defDe(schema);
+  const suite = (v: unknown, sch: unknown, ch = chemin, n = nom) =>
+    normaliserFormeSelonSchema(v, sch, notes, options, ch, n);
+  switch (def.typeName) {
+    case "ZodOptional":
+    case "ZodNullable":
+    case "ZodDefault":
+      return suite(valeur, def["innerType"]);
+    case "ZodEffects":
+      return suite(valeur, def["schema"]);
+    case "ZodPipeline":
+      return suite(valeur, def["out"]);
+    case "ZodString": {
+      if (typeof valeur !== "string" || CHAMPS_JAMAIS_COUPES.has(nom)) return valeur;
+      const checks = (def["checks"] as ReadonlyArray<{ kind: string; value?: number }>) ?? [];
+      const max = checks.find((c) => c.kind === "max")?.value;
+      const longueur = valeur.trim().length;
+      if (max === undefined || longueur <= max) return valeur;
+      notes.push(`${chemin || "(texte)"} : texte de ${longueur} caractères coupé à ${max}`);
+      return tronquerProprement(valeur, max);
+    }
+    case "ZodArray": {
+      if (!Array.isArray(valeur)) return valeur;
+      const maxLen = (def["maxLength"] as { value: number } | null | undefined)?.value;
+      let liste: unknown[] = valeur;
+      if (
+        maxLen !== undefined &&
+        liste.length > maxLen &&
+        !options.tableauxIntacts?.includes(nom)
+      ) {
+        notes.push(`${chemin || "(liste)"} : liste de ${liste.length} éléments coupée à ${maxLen}`);
+        liste = liste.slice(0, maxLen);
+      }
+      return liste.map((x, i) => suite(x, def["type"], `${chemin}[${i}]`));
+    }
+    case "ZodObject": {
+      if (!estObjetPlat(valeur)) return valeur;
+      const brute = def["shape"];
+      const forme = (typeof brute === "function" ? (brute as () => unknown)() : brute) as Record<
+        string,
+        unknown
+      >;
+      const sortie: Record<string, unknown> = {};
+      for (const [cle, v] of Object.entries(valeur)) {
+        if (!(cle in forme)) {
+          if (def["unknownKeys"] === "strict") {
+            notes.push(`${chemin ? `${chemin}.` : ""}${cle} : clé en trop retirée`);
+          } else sortie[cle] = v;
+          continue;
+        }
+        sortie[cle] = suite(v, forme[cle], chemin ? `${chemin}.${cle}` : cle, cle);
+      }
+      return sortie;
+    }
+    default:
+      return valeur;
+  }
+}
+
 /** Extrait le premier objet JSON équilibré d'un texte (clôture ``` tolérée) et le valide. */
 export function lireJson<T>(
   texte: string,
   schema: ZodType<T, ZodTypeDef, unknown>,
+  options: OptionsLecture = {},
 ): LectureJson<T> {
   const brut = extraireObjet(texte);
   const diag = (erreurSchema: string): DiagnosticLecture => ({
@@ -314,6 +417,17 @@ export function lireJson<T>(
   } catch {
     return { ok: false, raison: "JSON illisible", diagnostic: diag("JSON illisible") };
   }
+  // Forme seulement : préparation du rôle, puis clés en trop / listes / textes trop longs (notés).
+  const formeCorrigee: string[] = [];
+  const origine = analyse;
+  try {
+    if (options.preparer) analyse = options.preparer(analyse);
+    analyse = normaliserFormeSelonSchema(analyse, schema, formeCorrigee, options);
+  } catch {
+    // La normalisation ne doit jamais faire échouer la lecture : zod juge la valeur d'origine.
+    analyse = origine;
+    formeCorrigee.length = 0;
+  }
   const r = schema.safeParse(analyse);
   if (!r.success) {
     const erreurs = r.error.issues
@@ -323,7 +437,9 @@ export function lireJson<T>(
     const raison = `JSON hors schéma : ${erreurs || "?"}`.slice(0, MAX_CARACTERES_RAISON);
     return { ok: false, raison, diagnostic: diag(raison) };
   }
-  return { ok: true, valeur: r.data };
+  return formeCorrigee.length > 0
+    ? { ok: true, valeur: r.data, formeCorrigee }
+    : { ok: true, valeur: r.data };
 }
 
 /**
@@ -333,7 +449,15 @@ export function lireJson<T>(
 function champsBruts(texte: string, champs: ReadonlyArray<string>): Map<string, string> {
   const sortie = new Map<string, string>();
   const brut = extraireObjet(texte);
-  if (brut === null) return sortie;
+  if (brut === null) {
+    // Réponse coupée : le champ est lu tel quel dans le texte (« "verdict": "brief" »).
+    for (const c of champs) {
+      const m = new RegExp(`"${c}"\\s*:\\s*"([^"\\\\]*)"`).exec(texte);
+      if (m?.[1] !== undefined && m[1].trim() !== "")
+        sortie.set(c, formeNormalisee(m[1]).replace(/ /g, ""));
+    }
+    return sortie;
+  }
   try {
     const o: unknown = JSON.parse(brut);
     if (o === null || typeof o !== "object" || Array.isArray(o)) return sortie;
@@ -348,7 +472,14 @@ function champsBruts(texte: string, champs: ReadonlyArray<string>): Map<string, 
   return sortie;
 }
 
-export interface OptionsCorrectionJson {
+/** Réponse coupée : arrêt `max_tokens`, ou une accolade ouverte qui ne se ferme jamais. */
+function estReponseTronquee(reponse: ReponseModele): boolean {
+  // Un objet complet (même hors schéma) n'est pas tronqué : la correction normale suffit.
+  if (!reponse.texte.includes("{")) return false;
+  return extraireObjet(reponse.texte) === null;
+}
+
+export interface OptionsCorrectionJson extends OptionsLecture {
   /**
    * Champs textuels (ex. `verdict`) que la correction n'a PAS le droit de changer : si la 1re réponse
    * en porte un de lisible, la valeur corrigée doit porter le même, sinon la correction est REJETÉE
@@ -375,8 +506,8 @@ export async function lireJsonAvecUneCorrection<T>(
   maxTokens: number,
   options: OptionsCorrectionJson = {},
 ): Promise<LectureJson<T>> {
-  const lecture = lireJson(reponse.texte, schema);
-  if (lecture.ok) return lecture;
+  const lecture = lireJson(reponse.texte, schema, options);
+  if (lecture.ok) return noterForme(role, lecture);
   // Le stop_reason de la 1re réponse entre au diagnostic (max_tokens = réponse tronquée).
   const premiere: LectureJson<T> & { ok: false } = lecture.diagnostic
     ? {
@@ -387,11 +518,18 @@ export async function lireJsonAvecUneCorrection<T>(
         },
       }
     : lecture;
-  if (extraireObjet(reponse.texte) === null) return premiere;
+  // C37b : réponse COUPÉE (stop_reason max_tokens, ou accolade jamais fermée) : une seule relance bornée
+  // qui demande la même réponse, plus courte et complète. Sans accolade du tout (vide, prose) : rien à
+  // réparer, pas de relance payée.
+  const tronquee = estReponseTronquee(reponse);
+  if (extraireObjet(reponse.texte) === null && !tronquee) return premiere;
   let correction: ReponseModele;
   try {
     correction = await appelerRole(appel, compteur, role, {
       system:
+        (tronquee
+          ? "La réponse fautive ci-dessous a été COUPÉE avant la fin (limite de sortie atteinte) : le JSON est incomplet. Réécris la réponse en entier, PLUS COURTE (textes plus concis, listes réduites au nécessaire), avec toutes les accolades fermées. Tu ne changes aucune décision déjà prise (verdict, valeurs choisies). "
+          : "") +
         "Tu corriges la sortie JSON d'un rôle d'une chaîne éditoriale. Tu ne changes pas le fond : tu corriges seulement ce qui est signalé pour que le JSON soit valide et respecte les valeurs admises. Tu ne changes JAMAIS la valeur du champ « verdict » ni aucune décision de la réponse fautive ; un champ obligatoire manquant se complète avec ce que la réponse dit déjà. Réponds uniquement par l'objet JSON corrigé, sans commentaire.",
       user: [
         encadrerDonnees("erreur", premiere.raison),
@@ -403,7 +541,7 @@ export async function lireJsonAvecUneCorrection<T>(
     if (estAnnulationJob(e)) throw e;
     return premiere;
   }
-  const seconde = lireJson(correction.texte, schema);
+  const seconde = lireJson(correction.texte, schema, options);
   if (!seconde.ok) return { ...premiere, texteCorrection: correction.texte };
   // Garde-fou par le code : la correction ne change pas un verdict déjà lisible dans la 1re réponse.
   const intangibles = options.champsIntangibles ?? [];
@@ -424,9 +562,31 @@ export async function lireJsonAvecUneCorrection<T>(
       }
     }
   }
-  return premiere.diagnostic
-    ? { ok: true, valeur: seconde.valeur, diagnostic: premiere.diagnostic }
-    : seconde;
+  return noterForme(
+    role,
+    premiere.diagnostic
+      ? {
+          ok: true,
+          valeur: seconde.valeur,
+          diagnostic: premiere.diagnostic,
+          ...(seconde.formeCorrigee ? { formeCorrigee: seconde.formeCorrigee } : {}),
+        }
+      : seconde,
+  );
+}
+
+/** Journal des bornes de forme corrigées par le code (jamais un abandon). */
+function noterForme<T>(role: RoleChaine, lecture: LectureJson<T>): LectureJson<T> {
+  if (lecture.ok && lecture.formeCorrigee && lecture.formeCorrigee.length > 0) {
+    console.warn(
+      JSON.stringify({
+        evt: "chaine.forme_corrigee",
+        role,
+        corrections: lecture.formeCorrigee.slice(0, 20),
+      }),
+    );
+  }
+  return lecture;
 }
 
 /**
@@ -469,10 +629,18 @@ export function normaliserSurListe(v: unknown, admises: ReadonlyArray<string>): 
 /** Liste fermée tolérante à la casse, aux accents et aux séparateurs ; la sortie reste la valeur admise. */
 export function listeFermee<const T extends readonly [string, ...string[]]>(
   admises: T,
+  synonymes: Readonly<Record<string, T[number]>> = {},
 ): z.ZodType<T[number]> {
-  return z.preprocess((v) => normaliserSurListe(v, admises), z.enum(admises)) as z.ZodType<
-    T[number]
-  >;
+  const table = new Map(
+    Object.entries(synonymes).map(([k, v]) => [formeNormalisee(k).replace(/ /g, ""), v] as const),
+  );
+  return z.preprocess((v) => {
+    if (typeof v === "string") {
+      const direct = table.get(formeNormalisee(v).replace(/ /g, ""));
+      if (direct !== undefined) return direct;
+    }
+    return normaliserSurListe(v, admises);
+  }, z.enum(admises)) as z.ZodType<T[number]>;
 }
 
 /** Section de correction : entier (aussi reçu en texte « 2 ») ou section spéciale d'une liste fermée. */
@@ -666,5 +834,97 @@ export function hrefsDe(html: string): string[] {
  * n'est pas réécrivable : l'orchestration abandonne tout de suite au lieu de brûler les réécritures.
  */
 export function peutSeReecrire(c: Correction): boolean {
-  return c.section !== "global";
+  return c.section !== "global" || estGlobaleReecrivable(c);
+}
+
+/**
+ * C37b : deux défauts « global » SONT réécrivables, car le rédacteur sait les corriger en reprenant les
+ * sections du corps : la longueur hors fourchette (étoffer ou resserrer) et l'appel à l'action multiple
+ * (retirer les appels en trop). Les autres (ordre du plan…) restent à relire par un humain.
+ */
+export function estGlobaleReecrivable(c: Correction): boolean {
+  if (c.section !== "global") return false;
+  return (
+    c.probleme === "longueur_hors_fourchette" || (c.probleme === "regle_de_marque" && estCtaSeul(c))
+  );
+}
+
+/**
+ * Défauts GRAVES : jamais relâchés (chiffre ou fait non sourcé, prix ou promesse inventés, HTML interdit,
+ * texte caché, lien inventé, « relu par » sans relecture, question inventée). Ils gardent le refus.
+ */
+const PROBLEMES_GRAVES: ReadonlySet<string> = new Set([
+  "texte_cache",
+  "html_interdit",
+  "relu_sans_relecture",
+  "etiquette_diagnostic",
+  "chiffre_hors_dossier",
+  "chiffre_sans_source",
+  "lien_non_autorise",
+  "faq_question_inventee",
+]);
+
+/** `regle_de_marque` : seul « cta_multiple » (un appel à l'action en trop) est un défaut de style non grave. */
+function estCtaSeul(c: Correction): boolean {
+  return /^Retirer : cta_multiple(?![\w,])/.test(c.attendu);
+}
+
+/**
+ * C37e : vrai si l'article ne porte d'appel à l'action ni dans une section (à partir du premier H2), ni dans
+ * la réponse directe, ni dans la FAQ : le seul appel éventuel est dans l'introduction, que la réécriture
+ * ciblée ne vise pas.
+ */
+export function ctaSeulementDansIntroduction(a: {
+  readonly directAnswer: string;
+  readonly bodyHtml: string;
+  readonly faq: ReadonlyArray<{ readonly answer: string }>;
+}): boolean {
+  const i = a.bodyHtml.search(/<h2[\s>]/i);
+  const sections = i < 0 ? "" : a.bodyHtml.slice(i);
+  return (
+    compterAppelsAction(sections) === 0 &&
+    compterAppelsAction(a.directAnswer) === 0 &&
+    a.faq.every((f) => compterAppelsAction(f.answer) === 0)
+  );
+}
+
+export function estCorrectionGrave(c: Correction, demandeur?: string): boolean {
+  if (demandeur === "verificateur") return true;
+  if (c.probleme === "regle_de_marque") return !estCtaSeul(c);
+  return PROBLEMES_GRAVES.has(c.probleme);
+}
+
+/**
+ * Tri des corrections avant une réécriture ciblée (lot porte) :
+ *  - une correction grave reste « à appliquer » (inchangé : refus si globale ou plafond atteint) ;
+ *  - une correction non grave GLOBALE (longueur hors fourchette, ordre du plan, appel à l'action…)
+ *    n'est pas réécrivable par section : elle devient un avertissement, listé pour la relecture ;
+ *  - une correction non grave, plafond de réécritures atteint : idem, jamais un abandon.
+ */
+export function trierCorrections(
+  corrections: ReadonlyArray<Correction>,
+  options: {
+    readonly plafondAtteint: boolean;
+    readonly demandeur?: string;
+    /** C37e : l'appel à l'action n'est que dans l'introduction (aucune section, réponse directe, FAQ). */
+    readonly ctaSeulementIntro?: boolean;
+  },
+): { aAppliquer: Correction[]; aRelire: Correction[] } {
+  const aAppliquer: Correction[] = [];
+  const aRelire: Correction[] = [];
+  const unGrave = corrections.some((c) => estCorrectionGrave(c, options.demandeur));
+  for (const c of corrections) {
+    if (estCorrectionGrave(c, options.demandeur)) aAppliquer.push(c);
+    // Avec un défaut grave, on ne réécrit que lui : longueur et appel multiple vont à la relecture.
+    else if (
+      !peutSeReecrire(c) ||
+      options.plafondAtteint ||
+      (unGrave && estGlobaleReecrivable(c)) ||
+      // C37e : un appel à l'action seulement dans l'introduction ne se réécrit pas : relecture, sans compter.
+      (options.ctaSeulementIntro === true && estCtaSeul(c))
+    )
+      aRelire.push(c);
+    else aAppliquer.push(c);
+  }
+  return { aAppliquer, aRelire };
 }
