@@ -922,6 +922,24 @@ function lireFiches() {
   throw new Error(`fiches introuvables (cherché : ${cheminsFiches().join(", ")})`);
 }
 
+// Lot « transformation » (24 visuels carrés, 2026-12) : même contrat, même fonction de semis.
+// Lu À PART de `lireFiches` (dont le test attend les 7 fiches Williams) ; absent = lot vide.
+// Le workflow `image-bank-seed.yml` copie le fichier à côté du script sous le nom ci-dessous.
+// Garde : `src/server/image-bank/__tests__/seed-images-fiches-banque-transfo-2026-12.spec.ts`.
+const NOM_FICHIER_FICHES_TRANSFO = "fiches-transfo-24.json";
+
+function lireFichesTransfo() {
+  const chemins = [
+    process.env.SEED_FICHES_TRANSFO_FILE,
+    path.join(__dirname, NOM_FICHIER_FICHES_TRANSFO), // conteneur : à côté du script (/tmp)
+    path.join(__dirname, "..", "docs", "image-bank", "banque-transfo-2026-12", "fiches.json"), // dépôt
+  ].filter(Boolean);
+  for (const chemin of chemins) {
+    if (fs.existsSync(chemin)) return JSON.parse(fs.readFileSync(chemin, "utf8"));
+  }
+  return [];
+}
+
 function pgcd(a, b) {
   return b === 0 ? a : pgcd(b, a % b);
 }
@@ -1199,7 +1217,7 @@ async function seed(prisma, portee = "toutes") {
   console.log(`\n── Récap : ${upserted} upserted, ${errors} erreurs ──`);
 
   console.log("\n🌱 Lot « Mise en situation » (création seule)");
-  const bilan = await semerFiches(prisma, lireFiches());
+  const bilan = await semerFiches(prisma, [...lireFiches(), ...lireFichesTransfo()]);
   console.log(
     `── Lot : ${bilan.crees} créées, ${bilan.ignores} déjà présentes, ${bilan.attente} en attente, ${bilan.erreurs} erreurs ──`,
   );
@@ -1207,7 +1225,7 @@ async function seed(prisma, portee = "toutes") {
   if (errors > 0) process.exit(1);
 }
 
-module.exports = { geometrie, semerFiches, lireFiches, lirePortee, seed };
+module.exports = { geometrie, semerFiches, lireFiches, lireFichesTransfo, lirePortee, seed };
 
 if (require.main === module) {
   main().catch((e) => {

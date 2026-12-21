@@ -1,0 +1,1202 @@
+[
+  {
+    "slug": "axion-ia-chute-charges-de-personnel-ia-carre",
+    "lot": "banque-transfo-2026-12",
+    "module": "proposition",
+    "villeSlug": null,
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Charges de personnel : alléger la saisie d'un transporteur",
+      "alt": "Visuel Axion-IA.com : titre « Chute de vos charges de personnel », mot « charges » en jaune italique, flèche jaune en zigzag qui descend sur fond brique",
+      "caption": "Les tâches répétitives d'une société de transport passent à l'outil, les équipes gardent le contact client et la décision.",
+      "description": "Combien d'heures de votre équipe partent dans des gestes qui se répètent à l'identique chaque jour ? Sur fond brique, le titre « Chute de vos charges de personnel » s'écrit en blanc et en jaune, avec une flèche en zigzag qui descend vers le bas à droite. Le visuel dit une direction ; ce qui compte, c'est le chemin qui y mène. Prenons une société de transport routier de marchandises. Chaque soir, des bons de livraison signés reviennent en photo, et une personne les ressaisit dans le logiciel de facturation, puis prévient le client d'un retard. Ce travail est sérieux, mais il ne demande ni jugement ni relation humaine. Nos équipes commencent par regarder avec vous qui fait quoi dans la semaine, pendant l'audit. Elles repèrent les gestes qui se répètent à l'identique, puis proposent de les confier à un outil que vos collaborateurs savent surveiller. La mise en place sur mesure relie la lecture du bon, la facture et le message au client. Les salariés concernés sont formés pour contrôler le résultat, et reprennent la main dès qu'un cas sort de l'ordinaire. Point de vigilance : un bon de livraison raturé ou une signature contestée ne se règle pas par un outil. Nous prévoyons donc, dès le départ, qui reprend le dossier et dans quel délai, pour que le client ne subisse jamais un doute de l'outil. Axion-IA.com vous répond par la page de contact : décrivez-nous votre situation.",
+      "aiSummary": "Axion-IA.com aide une PME à repérer, par un audit, les tâches répétitives de ses équipes qu'un outil peut absorber, puis à les mettre en place avec formation.",
+      "metaTitle": "Charges de personnel et IA : les gestes répétitifs d'abord",
+      "metaDescription": "Une société de transport, ses bons de livraison ressaisis chaque soir : comment Axion-IA.com repère les tâches à confier à l'IA, sans toucher au métier.",
+      "ogTitle": "Charges de personnel : alléger la saisie d'un transporteur",
+      "ogDescription": "Les tâches répétitives d'une société de transport passent à l'outil, les équipes gardent le contact client et la décision.",
+      "embedTitle": "Charges de personnel : alléger la saisie d'un transporteur",
+      "keywordsPrimary": "charges de personnel IA",
+      "keywordsSecondary": [
+        "alléger le travail répétitif",
+        "IA transport logistique",
+        "audit des tâches",
+        "formation des équipes",
+        "mise en place sur mesure"
+      ],
+      "liens": ["/fr/audit", "/fr/implementation", "/fr/contact"],
+      "faq": [
+        {
+          "question": "Une baisse des charges de personnel passe-t-elle forcément par des départs ?",
+          "reponse": "Non. Notre démarche cherche d'abord à reprendre du temps sur les tâches répétitives, pas à supprimer des postes. Ce temps peut servir à absorber de l'activité sans recruter, ou à mieux suivre vos clients. La décision d'organisation vous appartient."
+        },
+        {
+          "question": "Comment savez-vous quelles tâches un outil peut reprendre ?",
+          "reponse": "Pendant l'audit, nous suivons une semaine type avec ceux qui la vivent : documents reçus, saisies, relances. Une tâche se prête à l'outil quand ses étapes sont toujours les mêmes et que l'erreur se repère vite."
+        },
+        {
+          "question": "Mes chauffeurs et mes exploitants devront-ils apprendre un nouveau logiciel ?",
+          "reponse": "Le moins possible. Nous partons des outils que vous utilisez déjà et nous les relions entre eux. Une courte formation apprend à vérifier le résultat et à corriger un cas particulier."
+        },
+        {
+          "question": "Que se passe-t-il quand un bon de livraison est illisible ?",
+          "reponse": "L'outil le met de côté et prévient une personne, au lieu de deviner. C'est un choix de conception : un cas douteux revient à vos équipes, jamais directement au client."
+        }
+      ]
+    },
+    "width": 1080,
+    "height": 1080,
+    "texteImage": "Axion-IA.com. Chute de vos charges de personnel. L'IA et l'automatisation absorbent les tâches répétitives."
+  },
+  {
+    "slug": "axion-ia-explosion-marge-ia-carre",
+    "lot": "banque-transfo-2026-12",
+    "module": "proposition",
+    "villeSlug": null,
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Marge : chiffrer plus juste dans un atelier de menuiserie",
+      "alt": "Visuel Axion-IA.com : titre « Explosion de votre marge », mot « marge » en jaune italique, cinq barres qui montent dont la dernière est jaune, sur fond noir",
+      "caption": "Une menuiserie qui chiffre ses devis avec plus de rigueur protège sa marge sans toucher à ses conditions de vente.",
+      "description": "Votre marge se joue-t-elle surtout au moment du devis ou au moment de la facture ? Sur fond noir, cinq barres grimpent de gauche à droite et la dernière, jaune, domine les autres, sous le titre « Explosion de votre marge ». Le message du visuel : produire la même chose en dépensant moins. Imaginons un atelier de menuiserie qui fabrique des escaliers et des cuisines sur mesure. Les devis sont chiffrés à la main, à partir de plans, de listes de bois et de quincaillerie. Un oubli de fourniture ou un temps de pose sous-estimé se découvre en fin de chantier, quand il ne reste plus qu'à l'absorber. Williams Jullin et ses collaborateurs commencent par relire avec vous trois ou quatre anciens chantiers, du devis à la facture finale, pour voir où l'écart se creuse. La mise en place sur mesure prépare ensuite un chiffrage assisté : l'outil rapproche les plans, la liste des fournitures et vos temps passés, puis signale ce qui manque. Le menuisier valide, ajuste et signe. L'IA prépare, elle ne fixe jamais le montant à votre place. Point de vigilance : le chiffrage assisté ne remplace pas la visite sur place. Un mur porteur ou une cave humide changent tout, et seul l'artisan les voit. L'outil ne sert qu'à ne rien oublier de ce qui est déjà connu. Axion-IA.com vous répond par la page de contact : décrivez-nous votre situation.",
+      "aiSummary": "Axion-IA.com met en place, pour un artisan, un chiffrage de devis assisté par l'IA qui signale les oublis de fournitures et de temps, la validation restant humaine.",
+      "metaTitle": "Marge d'un atelier de menuiserie : mieux chiffrer",
+      "metaDescription": "Un atelier de menuiserie et ses devis chiffrés à la main : comment Axion-IA.com met en place un chiffrage assisté qui protège la marge.",
+      "ogTitle": "Marge : chiffrer plus juste dans un atelier de menuiserie",
+      "ogDescription": "Une menuiserie qui chiffre ses devis avec plus de rigueur protège sa marge sans toucher à ses conditions de vente.",
+      "embedTitle": "Marge : chiffrer plus juste dans un atelier de menuiserie",
+      "keywordsPrimary": "marge devis IA",
+      "keywordsSecondary": [
+        "chiffrage de devis",
+        "IA artisan menuisier",
+        "écart devis facture",
+        "fournitures oubliées",
+        "mise en place sur mesure"
+      ],
+      "liens": ["/fr/implementation", "/fr/audit", "/fr/contact"],
+      "faq": [
+        {
+          "question": "Comment l'IA peut-elle améliorer ma marge sans que je change mes conditions de vente ?",
+          "reponse": "Elle agit sur l'écart entre ce que vous avez chiffré et ce que le chantier a coûté. En signalant les oublis et en rapprochant vos anciens chantiers, elle réduit les mauvaises surprises. Vos conditions de vente restent votre décision."
+        },
+        {
+          "question": "Faut-il que mes anciens devis soient bien rangés pour commencer ?",
+          "reponse": "Pas parfaitement. Nous travaillons avec ce que vous avez, même éparpillé entre un tableur, des mails et des carnets. Le tri d'un petit nombre de chantiers suffit pour dégager les premiers écarts."
+        },
+        {
+          "question": "L'outil connaît-il le coût de mes fournitures ?",
+          "reponse": "Il lit les montants de vos fournisseurs que vous lui donnez, et il les remet à jour avec vous. Il n'invente jamais un chiffre : s'il manque une information, il vous le dit."
+        },
+        {
+          "question": "Mon équipe d'atelier doit-elle suivre une formation ?",
+          "reponse": "Une séance courte suffit pour ceux qui préparent les devis. Elle apprend à relire une proposition de l'outil, à repérer un oubli et à corriger. Les poseurs n'ont rien de nouveau à apprendre."
+        }
+      ]
+    },
+    "width": 1080,
+    "height": 1080,
+    "texteImage": "Axion-IA.com. Explosion de votre marge. Produisez la même chose avec moins de coûts."
+  },
+  {
+    "slug": "axion-ia-explosion-rentabilite-ia-carre",
+    "lot": "banque-transfo-2026-12",
+    "module": "proposition",
+    "villeSlug": null,
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Rentabilité : chaque tâche utile chez un traiteur",
+      "alt": "Visuel Axion-IA.com : titre « Explosion de votre rentabilité », mot « rentabilité » en prune italique, grande flèche ocre vers le haut sur fond jaune, bandeau violet en bas",
+      "caption": "Chez un traiteur, la rentabilité se construit tâche après tâche, de la fiche de production à la livraison.",
+      "description": "Savez-vous quelles tâches de votre entreprise travaillent vraiment pour votre résultat, et lesquelles l'alourdissent ? Une grande flèche ocre monte sur fond jaune derrière le mot « rentabilité », et un bandeau violet rappelle que chaque tâche confiée à l'outil doit servir le résultat. Prenons un traiteur d'événements. Entre la commande d'un mariage, les allergies à signaler, les quantités à commander et la fiche de production pour la cuisine, une même information est retapée quatre fois. Un seul chiffre erroné, et c'est un plat de trop ou de moins le jour de la fête. Pendant l'audit, nos équipes suivent le trajet d'une commande, de la demande du client à la livraison, et notent chaque ressaisie. Elles proposent ensuite d'écrire l'information une seule fois : la fiche de production, la liste d'achats et les mentions d'allergènes en découlent. Le chef et la responsable de salle sont formés à relire ces documents avant qu'ils partent. Chaque tâche supprimée est une tâche de moins à payer, sans toucher à la cuisine. Point de vigilance : une tâche supprimée n'est utile que si le temps libéré trouve un emploi. Nous en parlons avec le dirigeant avant la mise en place, car un temps libéré sans projet se perd aussitôt dans le quotidien. Axion-IA.com vous répond par la page de contact : décrivez-nous votre situation.",
+      "aiSummary": "Axion-IA.com aide un traiteur à écrire une commande une seule fois et à en tirer fiches de production, achats et allergènes, avec relecture humaine.",
+      "metaTitle": "Rentabilité d'un traiteur : écrire une fois, servir partout",
+      "metaDescription": "Un traiteur retape la même commande quatre fois : voici comment Axion-IA.com repère les tâches inutiles et les confie à l'IA avec contrôle.",
+      "ogTitle": "Rentabilité : chaque tâche utile chez un traiteur",
+      "ogDescription": "Chez un traiteur, la rentabilité se construit tâche après tâche, de la fiche de production à la livraison.",
+      "embedTitle": "Rentabilité : chaque tâche utile chez un traiteur",
+      "keywordsPrimary": "rentabilité IA",
+      "keywordsSecondary": [
+        "IA traiteur",
+        "commande événementielle",
+        "fiche de production",
+        "allergènes",
+        "audit des tâches"
+      ],
+      "liens": ["/fr/audit", "/fr/implementation", "/fr/journee-ia"],
+      "faq": [
+        {
+          "question": "Qu'est-ce qui rend une tâche rentable à confier à l'IA ?",
+          "reponse": "Une tâche qui revient souvent, qui suit toujours les mêmes étapes et dont l'erreur coûte cher. Les ressaisies de commandes en sont un bon exemple. Nous les repérons avec vous avant de proposer quoi que ce soit."
+        },
+        {
+          "question": "Les allergènes peuvent-ils être confiés à un outil ?",
+          "reponse": "L'outil prépare la liste à partir de vos recettes, mais une personne la relit avant chaque événement. Sur un sujet de sécurité alimentaire, la décision finale reste humaine, et nous le mettons par écrit dans la procédure."
+        },
+        {
+          "question": "Cela change-t-il la façon de cuisiner ?",
+          "reponse": "Non. La mise en place concerne le bureau et la préparation des documents, pas le geste en cuisine. Vos équipes cuisinent comme avant, avec des fiches plus fiables."
+        },
+        {
+          "question": "Faut-il racheter un logiciel complet ?",
+          "reponse": "Pas par principe. Nous regardons d'abord ce que vous utilisez déjà, tableur, messagerie ou logiciel de caisse, et nous les faisons communiquer. Un nouvel outil n'est proposé que s'il apporte quelque chose de clair."
+        }
+      ]
+    },
+    "width": 1080,
+    "height": 1080,
+    "texteImage": "Axion-IA.com. Explosion de votre rentabilité. Chaque tâche automatisée travaille pour votre résultat."
+  },
+  {
+    "slug": "axion-ia-explosion-chiffre-d-affaires-ia-carre",
+    "lot": "banque-transfo-2026-12",
+    "module": "proposition",
+    "villeSlug": null,
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Chiffre d'affaires : ne plus laisser dormir les acquéreurs",
+      "alt": "Visuel Axion-IA.com : titre « Explosion de votre chiffre d'affaires », courbe brique en flèche qui monte vers la droite sur fond ivoire",
+      "caption": "Une agence immobilière qui relance chaque acquéreur au bon moment transforme plus de visites en rendez-vous.",
+      "description": "Combien de personnes ont visité un bien chez vous le mois dernier, puis n'ont plus jamais entendu parler de vous ? Sur fond ivoire, une courbe brique grimpe vers la droite sous le titre « Explosion de votre chiffre d'affaires », avec la phrase « Plus de prospects, plus de rendez-vous, plus de ventes ». Imaginons une agence immobilière de quelques négociateurs. Après une visite, le compte rendu est rédigé le soir, parfois le lendemain, et la relance part quand on y pense. Les acquéreurs hésitants se tournent alors vers l'agence qui les a rappelés la première. Williams Jullin et ses collaborateurs étudient avec l'agence le parcours d'un acquéreur, de la première prise de contact à la signature. La mise en place sur mesure prépare un compte rendu de visite à partir de notes dictées, puis un message de relance personnalisé, que le négociateur relit et envoie. Il choisit aussi quels contacts rappeler en priorité. Le temps gagné sur l'écriture sert à ce que l'IA ne fait pas : écouter, conseiller, négocier. Point de vigilance : relancer davantage n'est pas relancer plus fort. Un acquéreur qui reçoit trop de messages se détourne. Le rythme des relances est donc fixé avec l'agence, contact par contact, et s'ajuste selon les réponses reçues. Axion-IA.com vous répond par la page de contact : décrivez-nous votre situation.",
+      "aiSummary": "Axion-IA.com met en place pour une agence immobilière des comptes rendus de visite et des relances préparés par l'IA, relus et envoyés par le négociateur.",
+      "metaTitle": "Chiffre d'affaires : relancer chaque acquéreur à temps",
+      "metaDescription": "Une agence immobilière et ses visites sans suite : comment Axion-IA.com prépare comptes rendus et relances pour que plus de contacts débouchent.",
+      "ogTitle": "Chiffre d'affaires : ne plus laisser dormir les acquéreurs",
+      "ogDescription": "Une agence immobilière qui relance chaque acquéreur au bon moment transforme plus de visites en rendez-vous.",
+      "embedTitle": "Chiffre d'affaires : ne plus laisser dormir les acquéreurs",
+      "keywordsPrimary": "chiffre d'affaires IA",
+      "keywordsSecondary": [
+        "relance des acquéreurs",
+        "IA agence immobilière",
+        "compte rendu de visite",
+        "suivi des prospects",
+        "ventes"
+      ],
+      "liens": ["/fr/implementation", "/fr/formations", "/fr/contact"],
+      "faq": [
+        {
+          "question": "L'IA peut-elle faire grimper mon chiffre d'affaires à elle seule ?",
+          "reponse": "Non, et nous ne le promettons pas. Elle supprime des délais et des oublis dans le suivi de vos contacts. Ce qui transforme un contact en vente reste la qualité de votre conseil."
+        },
+        {
+          "question": "Les messages de relance sembleront-ils automatiques à mes acquéreurs ?",
+          "reponse": "Ils partent de notes prises pendant la visite, donc ils reprennent ce que la personne a dit. Le négociateur relit et corrige avant l'envoi. Un message trop général est écarté."
+        },
+        {
+          "question": "Où sont conservées les informations sur mes acquéreurs ?",
+          "reponse": "Dans les outils que vous utilisez déjà. Nous vérifions avec vous les règles de protection des données personnelles avant de relier quoi que ce soit, et nous écrivons ce qui est fait de chaque donnée."
+        },
+        {
+          "question": "Mes négociateurs vont-ils perdre le contact avec les clients ?",
+          "reponse": "L'inverse est visé : moins de temps passé à écrire, plus de temps au téléphone et en visite. La relation reste entre deux personnes."
+        }
+      ]
+    },
+    "width": 1080,
+    "height": 1080,
+    "texteImage": "Axion-IA.com. Explosion de votre chiffre d'affaires. Plus de prospects, plus de rendez-vous, plus de ventes."
+  },
+  {
+    "slug": "axion-ia-productivite-decolle-ia-carre",
+    "lot": "banque-transfo-2026-12",
+    "module": "proposition",
+    "villeSlug": null,
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Productivité : le compte rendu de chantier d'un bureau d'architecte",
+      "alt": "Visuel Axion-IA.com : titre « Votre productivité décolle », mot « décolle » en jaune italique, flèche jaune en zigzag montante sur fond prune",
+      "caption": "Un bureau d'architecte qui dicte ses comptes rendus de chantier garde ses soirées pour la conception.",
+      "description": "À quoi consacrent-ils leurs soirées, vos collaborateurs les plus qualifiés ? Sur fond prune, une flèche jaune en zigzag monte vers la droite, sous le titre « Votre productivité décolle » et la phrase « Vos équipes se concentrent sur ce qui rapporte ». Prenons un bureau d'architecte qui suit plusieurs chantiers à la fois. Après chaque réunion de chantier, l'architecte rédige un compte rendu, relève les réserves, relance les entreprises en retard. Ce travail utile prend les soirées de la personne la plus qualifiée pour concevoir. Nos équipes assistent à la manière dont le compte rendu se fabrique aujourd'hui, puis proposent un enchaînement simple : l'architecte dicte ses notes en sortant du chantier, l'IA les met en forme selon votre trame, et prépare la liste des réserves par entreprise. La relance part sous votre nom, après votre relecture. La formation porte sur la façon de dicter clairement et de vérifier un texte produit par l'outil. Point de vigilance : une dictée n'est pas un document final. L'architecte garde l'habitude de relire chaque compte rendu avant son envoi, surtout pour les réserves et les délais, qui engagent les entreprises et l'agence. Axion-IA.com vous répond par la page de contact : décrivez-nous votre situation.",
+      "aiSummary": "Axion-IA.com forme et accompagne un bureau d'architecte pour préparer comptes rendus de chantier et relances à partir de notes dictées, relus par l'architecte.",
+      "metaTitle": "Productivité d'un bureau d'architecte : les comptes rendus",
+      "metaDescription": "Un architecte rédige ses comptes rendus de chantier le soir : comment Axion-IA.com les prépare à partir de notes dictées, avec relecture.",
+      "ogTitle": "Productivité : le compte rendu de chantier d'un bureau d'architecte",
+      "ogDescription": "Un bureau d'architecte qui dicte ses comptes rendus de chantier garde ses soirées pour la conception.",
+      "embedTitle": "Productivité : le compte rendu de chantier d'un bureau d'architecte",
+      "keywordsPrimary": "productivité IA",
+      "keywordsSecondary": [
+        "compte rendu de chantier",
+        "IA architecte",
+        "notes dictées",
+        "réserves de chantier",
+        "formation IA"
+      ],
+      "liens": ["/fr/formations", "/fr/implementation", "/fr/journee-ia"],
+      "faq": [
+        {
+          "question": "Que veut dire gagner en productivité, concrètement, dans mon bureau ?",
+          "reponse": "Reprendre du temps sur la rédaction pour le consacrer à la conception ou aux clients. Nous mesurons avec vous le temps passé avant la mise en place, afin de comparer sur du réel et non sur une promesse."
+        },
+        {
+          "question": "La dictée fonctionne-t-elle sur un chantier bruyant ?",
+          "reponse": "Nous testons avec vos conditions réelles. Si le bruit gêne, une dictée en voiture ou au bureau juste après la réunion donne un résultat aussi utile. Les cas difficiles sont signalés."
+        },
+        {
+          "question": "Le compte rendu engage ma responsabilité : puis-je me fier à l'outil ?",
+          "reponse": "Vous ne devez pas vous y fier sans relecture, et nous l'écrivons dans la procédure. L'outil met en forme ce que vous avez dit. Vous relisez, vous corrigez, vous signez."
+        },
+        {
+          "question": "Comment former mes collaborateurs sans arrêter les chantiers ?",
+          "reponse": "Par une séance courte, dans vos locaux ou à distance, avec vos propres documents. Chacun repart avec un exemple qui lui sert dès la semaine suivante."
+        }
+      ]
+    },
+    "width": 1080,
+    "height": 1080,
+    "texteImage": "Axion-IA.com. Votre productivité décolle. Vos équipes se concentrent sur ce qui rapporte."
+  },
+  {
+    "slug": "axion-ia-couts-plongent-ia-carre",
+    "lot": "banque-transfo-2026-12",
+    "module": "proposition",
+    "villeSlug": null,
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Coûts : réduire les reprises dans une imprimerie",
+      "alt": "Visuel Axion-IA.com : titre « Vos coûts plongent », mot « plongent » en saumon italique, cinq barres décroissantes dont la première est saumon, sur fond brun",
+      "caption": "Dans une imprimerie, chaque reprise évitée est du papier, de l'encre et des heures de machine épargnés.",
+      "description": "Quel est le coût d'un travail qu'il faut refaire parce qu'une erreur s'est glissée en amont ? Sur fond brun, cinq barres décroissantes descendent de gauche à droite sous le titre « Vos coûts plongent », avec la phrase « Moins de saisie, moins d'erreurs, moins de reprises ». Imaginons une imprimerie de taille moyenne qui reçoit des fichiers de clients par mail. Une police manquante, une image trop petite ou un format mal indiqué se découvre une fois les plaques faites. Il faut alors réimprimer, rappeler le client, réorganiser le planning des machines. Avec nos équipes, l'imprimerie dresse la liste des erreurs qui ont causé des reprises sur les derniers mois. L'audit montre où elles naissent. La mise en place sur mesure ajoute un contrôle automatique à l'arrivée du fichier : format, résolution, polices, marges. Le client est prévenu tout de suite, avec une explication claire. Le prépresse garde la décision de lancer ou non la production. Point de vigilance : un contrôle trop sévère bloque des fichiers parfaitement imprimables et agace les clients. Nous réglons les seuils avec le prépresse, à partir de cas réels, et nous les revoyons après quelques semaines d'usage. Axion-IA.com vous répond par la page de contact : décrivez-nous votre situation.",
+      "aiSummary": "Axion-IA.com installe pour une imprimerie un contrôle des fichiers clients dès leur arrivée afin d'éviter des reprises coûteuses, le prépresse restant décisionnaire.",
+      "metaTitle": "Coûts d'une imprimerie : stopper les reprises en amont",
+      "metaDescription": "Une imprimerie et ses fichiers mal préparés découverts trop tard : comment Axion-IA.com met en place un contrôle à l'arrivée pour éviter les reprises.",
+      "ogTitle": "Coûts : réduire les reprises dans une imprimerie",
+      "ogDescription": "Dans une imprimerie, chaque reprise évitée est du papier, de l'encre et des heures de machine épargnés.",
+      "embedTitle": "Coûts : réduire les reprises dans une imprimerie",
+      "keywordsPrimary": "réduire les coûts IA",
+      "keywordsSecondary": [
+        "reprises en imprimerie",
+        "contrôle de fichiers",
+        "erreurs évitables",
+        "IA industrie graphique",
+        "audit IA"
+      ],
+      "liens": ["/fr/audit", "/fr/implementation", "/fr/contact"],
+      "faq": [
+        {
+          "question": "Comment un outil peut-il faire baisser mes coûts sans supprimer de service ?",
+          "reponse": "En attrapant l'erreur plus tôt, quand elle ne coûte presque rien à corriger. Un fichier contrôlé à l'arrivée évite du papier, de l'encre et du temps machine perdus plus tard."
+        },
+        {
+          "question": "Vos contrôles remplacent-ils mon opérateur de prépresse ?",
+          "reponse": "Non. Ils lui épargnent les vérifications répétitives et lui signalent les cas à examiner. Son expérience reste indispensable pour juger un fichier limite."
+        },
+        {
+          "question": "Mes clients devront-ils changer leur façon d'envoyer les fichiers ?",
+          "reponse": "Ils continuent comme avant. Ce qui change, c'est qu'ils reçoivent une réponse précise le jour même au lieu de découvrir un problème au moment de la livraison."
+        },
+        {
+          "question": "Peut-on appliquer la même idée à d'autres métiers que l'imprimerie ?",
+          "reponse": "Oui, partout où une erreur d'entrée provoque un coût plus loin dans la chaîne : commandes, dossiers administratifs, devis. Nous cherchons l'endroit où l'erreur naît, pas seulement celui où elle se voit."
+        }
+      ]
+    },
+    "width": 1080,
+    "height": 1080,
+    "texteImage": "Axion-IA.com. Vos coûts plongent. Moins de saisie, moins d'erreurs, moins de reprises."
+  },
+  {
+    "slug": "axion-ia-masse-salariale-allegee-ia-carre",
+    "lot": "banque-transfo-2026-12",
+    "module": "proposition",
+    "villeSlug": null,
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Masse salariale : grandir sans recruter, cas d'une boutique en ligne",
+      "alt": "Visuel Axion-IA.com : titre « Votre masse salariale allégée », mot « allégée » en jaune italique, grande flèche vers le bas, sur fond brique avec bandeau jaune pâle",
+      "caption": "Une boutique en ligne qui absorbe ses pics de commandes avec des réponses préparées recrute moins dans l'urgence.",
+      "description": "Faut-il embaucher chaque fois que l'activité monte ? Sur fond brique, une grande flèche descend derrière le mot « allégée », et un bandeau jaune pâle ajoute : « Grandissez sans recruter à chaque hausse d'activité ». Prenons une boutique en ligne qui vend du matériel de sport. Avant les fêtes ou les soldes, les messages affluent : où est mon colis, puis-je échanger, quelle taille choisir. Deux personnes y répondent à la main, et on pense déjà à embaucher des saisonniers. Williams Jullin et ses collaborateurs analysent d'abord les messages reçus pendant une période chargée, pour distinguer ceux qui reviennent toujours de ceux qui demandent du discernement. L'IA prépare une réponse aux premiers, avec les informations de la commande déjà insérées. Votre équipe relit les cas sensibles et traite les demandes délicates. Elle est formée à corriger la réponse proposée, pas à tout écrire. Point de vigilance : un client mécontent n'a pas besoin d'une réponse préparée, mais d'une personne. Nous définissons avec la boutique les signaux qui font basculer une conversation vers un humain, par exemple un mot de colère ou un litige de paiement. Axion-IA.com vous répond par la page de contact : décrivez-nous votre situation.",
+      "aiSummary": "Axion-IA.com met en place pour un site de vente en ligne des réponses préparées aux questions répétitives des clients, avec relecture et traitement humain des cas sensibles.",
+      "metaTitle": "Masse salariale : absorber les pics sans recruter",
+      "metaDescription": "Une boutique en ligne et ses pics de messages avant les fêtes : comment Axion-IA.com prépare les réponses pour grandir sans embauche dans l'urgence.",
+      "ogTitle": "Masse salariale : grandir sans recruter, cas d'une boutique en ligne",
+      "ogDescription": "Une boutique en ligne qui absorbe ses pics de commandes avec des réponses préparées recrute moins dans l'urgence.",
+      "embedTitle": "Masse salariale : grandir sans recruter, cas d'une boutique en ligne",
+      "keywordsPrimary": "masse salariale IA",
+      "keywordsSecondary": [
+        "pics d'activité",
+        "IA e-commerce",
+        "service client",
+        "grandir sans recruter",
+        "réponses préparées"
+      ],
+      "liens": ["/fr/implementation", "/fr/audit", "/fr/formations"],
+      "faq": [
+        {
+          "question": "Cela veut-il dire que je ne dois plus recruter ?",
+          "reponse": "Non. Nous visons à éviter les embauches faites dans l'urgence pour un pic passager. Si votre activité croît durablement, un recrutement reste la bonne décision, mieux préparé."
+        },
+        {
+          "question": "Mes clients se rendront-ils compte qu'ils parlent à une IA ?",
+          "reponse": "Les réponses sont préparées par l'outil, puis relues par votre équipe pour les cas sensibles. Nous vous conseillons d'être transparent sur ce point, et nous définissons avec vous le ton à employer."
+        },
+        {
+          "question": "Comment l'outil connaît-il l'état d'une commande ?",
+          "reponse": "Il lit les informations de votre logiciel de vente, avec les droits que vous lui donnez et rien de plus. Si une donnée manque, il passe la main à une personne."
+        },
+        {
+          "question": "Que devient la personne qui répondait aux messages ?",
+          "reponse": "Son rôle évolue vers la relecture, les cas délicats et l'amélioration des réponses. Elle sait mieux que quiconque ce que veulent vos clients, et c'est elle qui forme l'outil."
+        }
+      ]
+    },
+    "width": 1080,
+    "height": 1080,
+    "texteImage": "Axion-IA.com. Votre masse salariale allégée. Grandissez sans recruter à chaque hausse d'activité."
+  },
+  {
+    "slug": "axion-ia-resultat-grimpe-ia-carre",
+    "lot": "banque-transfo-2026-12",
+    "module": "proposition",
+    "villeSlug": null,
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Résultat : suivre le temps passé dans une agence de communication",
+      "alt": "Visuel Axion-IA.com : titre « Votre résultat grimpe », mot « grimpe » en jaune italique, flèche dorée en zigzag montante sur fond noir",
+      "caption": "Une agence de communication qui suit son temps réel par dossier voit où son résultat se perd.",
+      "description": "Votre compte de résultat dit ce qui s'est passé ; dit-il pourquoi ? Sur fond noir, une flèche dorée monte en zigzag sous le titre « Votre résultat grimpe » et la phrase « L'IA au service de votre compte de résultat ». Imaginons une agence de communication de quelques personnes. Chaque projet est vendu au forfait, mais le temps réel passé en réunions, corrections et allers-retours n'est relevé nulle part. À la fin de l'année, le résultat déçoit sans qu'on sache quels clients ont coûté plus qu'ils n'ont rapporté. Nos équipes commencent par un audit léger : où se trouve l'information sur le temps passé, dans les agendas, la messagerie, les outils de projet. L'IA les rapproche et prépare, par client, un tableau lisible du temps réel face au forfait vendu. La direction voit les écarts et décide : renégocier, mieux cadrer ou refuser un type de mission. Une formation courte apprend à lire ce tableau et à poser les bonnes questions. Point de vigilance : un tableau de bord ne dit pas quoi décider. Un client qui coûte cher peut aussi ouvrir des portes. Nous aidons la direction à lire les écarts sans conclure trop vite, ce qui demande un peu de recul. Axion-IA.com vous répond par la page de contact : décrivez-nous votre situation.",
+      "aiSummary": "Axion-IA.com aide une agence à rapprocher son temps réel par client de ses forfaits vendus, pour éclairer ses décisions sur son compte de résultat.",
+      "metaTitle": "Résultat d'une agence : comprendre où le temps se perd",
+      "metaDescription": "Une agence de communication vend au forfait sans suivre le temps réel : comment Axion-IA.com prépare un tableau par client pour éclairer le résultat.",
+      "ogTitle": "Résultat : suivre le temps passé dans une agence de communication",
+      "ogDescription": "Une agence de communication qui suit son temps réel par dossier voit où son résultat se perd.",
+      "embedTitle": "Résultat : suivre le temps passé dans une agence de communication",
+      "keywordsPrimary": "compte de résultat IA",
+      "keywordsSecondary": [
+        "suivi du temps passé",
+        "IA agence de communication",
+        "rentabilité par client",
+        "tableau de pilotage",
+        "audit IA"
+      ],
+      "liens": ["/fr/audit", "/fr/formations", "/fr/contact"],
+      "faq": [
+        {
+          "question": "L'IA peut-elle améliorer directement mon résultat ?",
+          "reponse": "Pas directement. Elle rend visible ce que vous ne voyiez pas, par exemple les clients qui coûtent plus qu'ils ne rapportent. C'est votre décision ensuite qui change le résultat."
+        },
+        {
+          "question": "Mes collaborateurs auront-ils l'impression d'être surveillés ?",
+          "reponse": "C'est un point que nous traitons avec vous dès le départ. Le suivi porte sur les dossiers, pas sur les personnes, et nous recommandons d'expliquer clairement à l'équipe ce qui est regardé et pourquoi."
+        },
+        {
+          "question": "Faut-il que tout le monde remplisse une feuille de temps ?",
+          "reponse": "Pas nécessairement. L'outil se sert de traces existantes comme les agendas et les messages. Une feuille de temps reste possible, mais elle n'est pas notre point de départ."
+        },
+        {
+          "question": "Que faire d'un client qui coûte plus qu'il ne rapporte ?",
+          "reponse": "C'est une décision commerciale qui vous revient. Le tableau vous donne des éléments pour discuter avec lui, réviser le cadrage ou fixer une limite, avec des faits en main."
+        }
+      ]
+    },
+    "width": 1080,
+    "height": 1080,
+    "texteImage": "Axion-IA.com. Votre résultat grimpe. L'IA au service de votre compte de résultat."
+  },
+  {
+    "slug": "axion-ia-ventes-s-envolent-ia-carre",
+    "lot": "banque-transfo-2026-12",
+    "module": "proposition",
+    "villeSlug": null,
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Ventes : une prospection continue pour un négociant en matériaux",
+      "alt": "Visuel Axion-IA.com : titre « Vos ventes s'envolent », mot « s'envolent » en prune italique, flèche prune en zigzag montante sur fond jaune",
+      "caption": "Un négociant en matériaux qui repère les chantiers à venir prospecte chaque semaine, pas seulement quand il a le temps.",
+      "description": "À quel rythme prospectez-vous réellement, quand le quotidien déborde ? Sur fond jaune, une flèche prune monte en zigzag sous le titre « Vos ventes s'envolent » et la phrase « La prospection tourne en continu ». Prenons un négociant en matériaux qui vend à des artisans et à des petites entreprises du bâtiment. Le commercial prospecte par vagues, quand le comptoir se calme. Entre deux vagues, des permis de construire accordés et des chantiers annoncés passent sans qu'on les voie. Pour la mise en place sur mesure, nos équipes dressent avec le négociant le profil des clients qui lui ressemblent : métier, taille, secteur géographique. L'IA parcourt les sources publiques, comme les permis de construire et les annonces d'entreprises, et prépare chaque semaine une courte liste de contacts à appeler, avec une phrase d'accroche adaptée. Le commercial choisit, appelle et conclut. Nous veillons à ce que la collecte respecte les règles sur les données personnelles. Point de vigilance : une liste de contacts n'a de valeur que si elle est à jour et licite. Nous vérifions les sources avec l'entreprise, nous datons chaque contact et nous retirons ceux qui ne souhaitent pas être sollicités. Axion-IA.com vous répond par la page de contact : décrivez-nous votre situation.",
+      "aiSummary": "Axion-IA.com met en place pour un négociant une veille de sources publiques qui prépare chaque semaine une liste de prospects, le commercial gardant l'appel et la décision.",
+      "metaTitle": "Ventes d'un négociant : une prospection chaque semaine",
+      "metaDescription": "Un négociant en matériaux prospecte par vagues : comment Axion-IA.com prépare une liste hebdomadaire de contacts à appeler à partir de sources publiques.",
+      "ogTitle": "Ventes : une prospection continue pour un négociant en matériaux",
+      "ogDescription": "Un négociant en matériaux qui repère les chantiers à venir prospecte chaque semaine, pas seulement quand il a le temps.",
+      "embedTitle": "Ventes : une prospection continue pour un négociant en matériaux",
+      "keywordsPrimary": "prospection IA",
+      "keywordsSecondary": [
+        "ventes BtoB",
+        "IA négoce matériaux",
+        "liste de prospects",
+        "veille de chantiers",
+        "mise en place sur mesure"
+      ],
+      "liens": ["/fr/implementation", "/fr/formations", "/fr/contact"],
+      "faq": [
+        {
+          "question": "Qu'appelez-vous une prospection continue ?",
+          "reponse": "Une préparation qui se fait toute seule chaque semaine : repérer, trier, proposer une accroche. L'appel et la relation restent du travail humain. Seule la recherche, souvent oubliée, devient régulière."
+        },
+        {
+          "question": "Les sources que l'outil consulte sont-elles autorisées ?",
+          "reponse": "Nous retenons uniquement des sources publiques dont les conditions d'usage le permettent. Nous écrivons avec vous la liste des sources et la règle suivie, pour que vous puissiez la montrer en cas de question."
+        },
+        {
+          "question": "Mon commercial sera-t-il noyé sous les contacts ?",
+          "reponse": "Non, la liste est volontairement courte et classée. Vous fixez le nombre de contacts utiles par semaine, et l'outil s'y tient."
+        },
+        {
+          "question": "Cela marche-t-il pour un métier très local ?",
+          "reponse": "Oui, si vos clients se trouvent dans une zone précise. Nous réglons la zone, le métier visé et la taille d'entreprise. Vous pouvez resserrer ou élargir à tout moment."
+        }
+      ]
+    },
+    "width": 1080,
+    "height": 1080,
+    "texteImage": "Axion-IA.com. Vos ventes s'envolent. La prospection tourne en continu."
+  },
+  {
+    "slug": "axion-ia-devis-partent-plus-vite-ia-carre",
+    "lot": "banque-transfo-2026-12",
+    "module": "proposition",
+    "villeSlug": null,
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Devis : répondre vite dans une entreprise de plomberie-chauffage",
+      "alt": "Visuel Axion-IA.com : titre « Vos devis partent plus vite », mots « plus vite » en brique italique, cinq barres qui montent dont la dernière est brique, sur fond ivoire",
+      "caption": "Un plombier-chauffagiste qui envoie son devis après la visite, et non trois jours plus tard, garde l'avantage.",
+      "description": "Qui obtient le chantier : celui qui chiffre le mieux, ou celui qui répond le premier ? Sur fond ivoire, cinq barres montent de gauche à droite sous le titre « Vos devis partent plus vite », et la phrase « Répondez avant vos concurrents ». Imaginons une entreprise de plomberie et de chauffage. Le technicien visite une maison le matin, prend des photos, note les références d'une chaudière. Le devis est rédigé en fin de semaine, au bureau. Pendant ce temps, le client a reçu une proposition d'un concurrent. Williams Jullin et ses collaborateurs relisent avec l'entreprise les devis des derniers mois, pour en extraire des modèles fiables : prestations types, fournitures usuelles, mentions légales. La mise en place sur mesure permet au technicien de dicter son relevé depuis la maison du client ; l'IA prépare un devis complet à partir de vos modèles, que la responsable relit et envoie le jour même. Le technicien est formé à dicter de façon claire. Point de vigilance : un devis rapide doit rester un devis juste. Nous testons d'abord les modèles sur d'anciens chantiers dont le coût réel est connu, afin de repérer les écarts avant qu'un client ne reçoive quoi que ce soit. Axion-IA.com vous répond par la page de contact : décrivez-nous votre situation.",
+      "aiSummary": "Axion-IA.com met en place, pour une entreprise de chauffage, un devis préparé à partir des notes dictées du technicien, relu puis envoyé le jour même.",
+      "metaTitle": "Devis plus rapides : le cas d'un plombier-chauffagiste",
+      "metaDescription": "Un technicien relève une chaudière le matin et le devis part en fin de semaine : comment Axion-IA.com raccourcit ce délai avec relecture humaine.",
+      "ogTitle": "Devis : répondre vite dans une entreprise de plomberie-chauffage",
+      "ogDescription": "Un plombier-chauffagiste qui envoie son devis après la visite, et non trois jours plus tard, garde l'avantage.",
+      "embedTitle": "Devis : répondre vite dans une entreprise de plomberie-chauffage",
+      "keywordsPrimary": "devis plus rapides IA",
+      "keywordsSecondary": [
+        "IA plombier chauffagiste",
+        "devis après visite",
+        "répondre avant la concurrence",
+        "notes dictées",
+        "modèles de devis"
+      ],
+      "liens": ["/fr/implementation", "/fr/formations", "/fr/contact"],
+      "faq": [
+        {
+          "question": "Un devis préparé par l'IA est-il fiable ?",
+          "reponse": "Il l'est autant que les modèles que vous lui donnez, d'où le travail de départ sur vos propres devis. Il est relu par une personne avant l'envoi, et il signale ce qu'il ne sait pas plutôt que de le deviner."
+        },
+        {
+          "question": "Comment gérez-vous un chantier atypique ?",
+          "reponse": "L'outil ne trouve pas de modèle correspondant et le dit. La personne qui relit prend la main et complète. Ces cas enrichissent ensuite votre bibliothèque."
+        },
+        {
+          "question": "Le client sera-t-il informé que le devis a été préparé avec un outil ?",
+          "reponse": "Le devis porte votre nom et votre responsabilité, comme toujours. Nous vous aidons à décider si vous l'indiquez, et sous quelle forme, selon votre clientèle."
+        },
+        {
+          "question": "Est-ce utile si je fais peu de devis par semaine ?",
+          "reponse": "Oui, surtout si chaque devis vous prend une soirée. La mise en place est proportionnée : un seul modèle bien soigné peut déjà suffire pour commencer."
+        }
+      ]
+    },
+    "width": 1080,
+    "height": 1080,
+    "texteImage": "Axion-IA.com. Vos devis partent plus vite. Répondez avant vos concurrents."
+  },
+  {
+    "slug": "axion-ia-frais-generaux-en-chute-ia-carre",
+    "lot": "banque-transfo-2026-12",
+    "module": "proposition",
+    "villeSlug": null,
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Frais généraux : alléger l'administratif d'un centre de formation",
+      "alt": "Visuel Axion-IA.com : titre « Vos frais généraux en chute », mots « en chute » en jaune italique, grande flèche vers le bas sur fond prune, bandeau jaune en bas",
+      "caption": "Un centre de formation dont l'administratif se prépare presque seul libère ses journées pour ses stagiaires.",
+      "description": "Quelle part de vos journées part dans des papiers qui n'apportent rien à vos clients ? Sur fond prune, une grande flèche descend derrière « en chute », et le bandeau jaune précise : « L'administratif se fait en grande partie tout seul ». Prenons un centre de formation professionnelle. Pour chaque session, il faut une convention, des convocations, des feuilles d'émargement, une attestation, un suivi de présence, une facture. La responsable administrative recopie les mêmes noms et les mêmes dates d'un document à l'autre. Nos équipes cartographient le parcours d'une session, du premier mail du client à la facture. L'audit repère chaque endroit où l'on retape la même information. Ensuite, la mise en place sur mesure fait en sorte que l'information soit saisie une seule fois, et que les documents s'en nourrissent. La responsable les relit avant envoi, et nous la formons à repérer les cas qui sortent du modèle. Les frais généraux baissent par moins de temps perdu, pas par moins de rigueur. Point de vigilance : l'administratif d'un organisme de formation est contrôlé. Nous conservons donc une trace claire de chaque document préparé et de sa relecture, afin que vous puissiez expliquer à un auditeur comment il a été établi. Axion-IA.com vous répond par la page de contact : décrivez-nous votre situation.",
+      "aiSummary": "Axion-IA.com aide un centre de formation à saisir une seule fois les données d'une session pour préparer ses documents administratifs, relus avant envoi.",
+      "metaTitle": "Frais généraux : l'administratif d'un centre de formation",
+      "metaDescription": "Convention, émargement, attestation, facture : comment Axion-IA.com fait saisir une seule fois les informations d'une session et alléger l'administratif.",
+      "ogTitle": "Frais généraux : alléger l'administratif d'un centre de formation",
+      "ogDescription": "Un centre de formation dont l'administratif se prépare presque seul libère ses journées pour ses stagiaires.",
+      "embedTitle": "Frais généraux : alléger l'administratif d'un centre de formation",
+      "keywordsPrimary": "frais généraux IA",
+      "keywordsSecondary": [
+        "administratif allégé",
+        "IA centre de formation",
+        "convention et émargement",
+        "ressaisie des données",
+        "audit des tâches"
+      ],
+      "liens": ["/fr/audit", "/fr/implementation", "/fr/contact"],
+      "faq": [
+        {
+          "question": "Que recouvrent les frais généraux sur lesquels vous agissez ?",
+          "reponse": "Surtout le temps passé en tâches de bureau : documents, relances, classement. Nous n'agissons ni sur vos loyers ni sur vos fournisseurs. Le gain visé est un temps libéré, que vous décidez d'utiliser."
+        },
+        {
+          "question": "Mes documents officiels restent-ils conformes ?",
+          "reponse": "Oui. Les modèles sont ceux que vous employez déjà, validés par vous. L'outil remplit des champs, il ne modifie pas le contenu juridique. Une relecture reste prévue avant chaque envoi."
+        },
+        {
+          "question": "Mon logiciel actuel peut-il rester en place ?",
+          "reponse": "Dans la plupart des cas, oui. Nous regardons d'abord ce qu'il sait faire et ce qui manque. Nous ne vous proposons de le changer que si cela s'impose."
+        },
+        {
+          "question": "Combien de temps faut-il pour mettre cela en place ?",
+          "reponse": "Cela dépend du nombre de documents et d'outils. Nous commençons par un seul parcours, celui qui vous fait perdre le plus de temps, puis nous étendons au reste si le premier convient."
+        }
+      ]
+    },
+    "width": 1080,
+    "height": 1080,
+    "texteImage": "Axion-IA.com. Vos frais généraux en chute. L'administratif se fait en grande partie tout seul."
+  },
+  {
+    "slug": "axion-ia-tresorerie-respire-ia-carre",
+    "lot": "banque-transfo-2026-12",
+    "module": "proposition",
+    "villeSlug": null,
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Trésorerie : des factures et relances à l'heure chez un paysagiste",
+      "alt": "Visuel Axion-IA.com : titre « Votre trésorerie respire », mot « respire » en saumon italique, flèche saumon en zigzag montante sur fond brun",
+      "caption": "Une entreprise de paysage qui facture dès la fin du chantier et relance à date fixe encaisse plus régulièrement.",
+      "description": "Combien de temps s'écoule entre la fin d'un chantier et l'envoi de votre facture ? Sur fond brun, une flèche saumon monte en zigzag sous le titre « Votre trésorerie respire » et la phrase « Devis, factures et relances sans retard ». Imaginons une entreprise de paysage qui travaille pour des particuliers et des copropriétés. L'activité est forte au printemps, et la facturation passe après les chantiers. Les factures partent avec des semaines de retard, et les relances ne partent qu'une fois par mois, quand quelqu'un y pense. Williams Jullin et ses collaborateurs commencent par regarder l'état des factures en attente avec la gérante, pour comprendre où le retard s'installe. La mise en place sur mesure prépare la facture dès que le chef d'équipe valide la fin du chantier, et programme des relances courtoises à des dates convenues. La gérante garde la main sur les cas délicats, comme une copropriété en litige. Un tableau simple montre ce qui est dû et depuis quand. Point de vigilance : une relance mal calibrée abîme une relation de plusieurs années. Les premières relances sont envoyées avec relecture, et l'envoi programmé n'est élargi qu'une fois le ton validé par la gérante. Axion-IA.com vous répond par la page de contact : décrivez-nous votre situation.",
+      "aiSummary": "Axion-IA.com met en place pour une entreprise de paysage une facturation préparée dès la fin du chantier et des relances à dates fixes, validées par la gérante.",
+      "metaTitle": "Trésorerie d'un paysagiste : facturer et relancer à temps",
+      "metaDescription": "Factures en retard et relances oubliées au printemps : comment Axion-IA.com prépare facturation et relances pour une trésorerie plus régulière.",
+      "ogTitle": "Trésorerie : des factures et relances à l'heure chez un paysagiste",
+      "ogDescription": "Une entreprise de paysage qui facture dès la fin du chantier et relance à date fixe encaisse plus régulièrement.",
+      "embedTitle": "Trésorerie : des factures et relances à l'heure chez un paysagiste",
+      "keywordsPrimary": "trésorerie IA",
+      "keywordsSecondary": [
+        "factures et relances",
+        "IA paysagiste",
+        "encaissement régulier",
+        "relance courtoise",
+        "tableau des impayés"
+      ],
+      "liens": ["/fr/implementation", "/fr/audit", "/fr/contact"],
+      "faq": [
+        {
+          "question": "L'IA peut-elle me faire encaisser plus vite ?",
+          "reponse": "Elle réduit les retards qui viennent de vous : facture partie tard, relance oubliée. Elle ne peut pas faire payer un client qui ne veut ou ne peut pas payer."
+        },
+        {
+          "question": "Les relances risquent-elles de froisser mes clients ?",
+          "reponse": "Nous écrivons avec vous le ton de chaque relance, du rappel aimable à la mise en demeure. Rien ne part sans règle claire, et vous pouvez suspendre une relance en un geste."
+        },
+        {
+          "question": "Que se passe-t-il pour un client en litige ?",
+          "reponse": "Vous le marquez comme tel et l'outil cesse de relancer. Le dossier revient à la gérante, qui le traite à sa façon. L'outil ne tranche jamais un désaccord."
+        },
+        {
+          "question": "Faut-il changer de logiciel de facturation ?",
+          "reponse": "Pas forcément. Beaucoup de logiciels existants peuvent être reliés à un outil de préparation. Nous vérifions d'abord ce que le vôtre permet avant toute proposition."
+        }
+      ]
+    },
+    "width": 1080,
+    "height": 1080,
+    "texteImage": "Axion-IA.com. Votre trésorerie respire. Devis, factures et relances sans retard."
+  },
+  {
+    "slug": "axion-ia-faire-plus-a-effectif-egal-ia-carre",
+    "lot": "banque-transfo-2026-12",
+    "module": "proposition",
+    "villeSlug": null,
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "À effectif égal : les commandes d'un producteur de vins",
+      "alt": "Visuel Axion-IA.com : titre « Faites bien plus à effectif égal », mots « à effectif égal » en jaune et blanc italique, flèche jaune en zigzag montante sur fond brique",
+      "caption": "Un producteur de vins qui traite ses commandes professionnelles plus vite peut suivre la saison avec la même équipe.",
+      "description": "Votre équipe actuelle pourrait-elle absorber plus d'activité si elle perdait moins de temps en route ? Sur fond brique, une flèche jaune monte en zigzag sous le titre « Faites bien plus à effectif égal » et la phrase « Une entreprise transformée par l'IA ». Prenons un producteur de vins et spiritueux qui vend à des cavistes, des restaurants et des particuliers. À l'approche des fêtes, les commandes arrivent par mail, par téléphone et par formulaire. Trois personnes les saisissent, vérifient les stocks, éditent les bons de préparation, et les erreurs de référence s'accumulent. Pour la mise en place sur mesure, nos équipes suivent d'abord une commande de bout en bout et notent chaque endroit où une personne recopie. L'IA lit alors les commandes reçues par mail et par formulaire, retrouve les références, vérifie les stocks et prépare le bon de préparation. Les personnes de l'équipe n'ont plus qu'à valider, et à traiter les demandes inhabituelles. Elles sont formées à lire ces propositions rapidement, avec un oeil sur les cas douteux. Point de vigilance : la saison est le pire moment pour changer de méthode. Nous recommandons de mettre en place hors période de pointe, d'essayer sur des commandes réelles puis de basculer progressivement, avant l'arrivée des fêtes. Axion-IA.com vous répond par la page de contact : décrivez-nous votre situation.",
+      "aiSummary": "Axion-IA.com aide un producteur de vins à traiter ses commandes avec la même équipe, l'IA préparant saisies et bons que les salariés valident.",
+      "metaTitle": "À effectif égal : le cas d'un producteur de vins",
+      "metaDescription": "Commandes par mail, téléphone et formulaire à la même équipe : comment Axion-IA.com prépare saisies et bons de préparation avec validation humaine.",
+      "ogTitle": "À effectif égal : les commandes d'un producteur de vins",
+      "ogDescription": "Un producteur de vins qui traite ses commandes professionnelles plus vite peut suivre la saison avec la même équipe.",
+      "embedTitle": "À effectif égal : les commandes d'un producteur de vins",
+      "keywordsPrimary": "effectif égal IA",
+      "keywordsSecondary": [
+        "traitement des commandes",
+        "IA producteur de vin",
+        "bons de préparation",
+        "pic de saison",
+        "validation humaine"
+      ],
+      "liens": ["/fr/implementation", "/fr/formations", "/fr/journee-ia"],
+      "faq": [
+        {
+          "question": "Faire plus avec la même équipe, est-ce une pression sur mes salariés ?",
+          "reponse": "Ce n'est pas l'objectif. Il s'agit de retirer le travail de recopie qui épuise sans valoriser. Nous préparons l'équipe à ce changement et nous l'associons dès le départ."
+        },
+        {
+          "question": "Que devient une commande mal formulée ?",
+          "reponse": "L'outil ne la traite pas seul. Il la signale et propose une question de clarification que votre équipe envoie ou non. Aucun envoi de marchandise ne repose sur une supposition."
+        },
+        {
+          "question": "Comment sécuriser les stocks ?",
+          "reponse": "L'outil lit votre stock, il ne le modifie jamais seul. Chaque décision de réserver ou de refuser une quantité reste prise par une personne."
+        },
+        {
+          "question": "Cela convient-il à une structure aussi petite que la mienne ?",
+          "reponse": "Oui, si vous êtes plusieurs à traiter les mêmes documents. Nous adaptons la mise en place à votre taille, en commençant par le flux qui prend le plus de temps."
+        }
+      ]
+    },
+    "width": 1080,
+    "height": 1080,
+    "texteImage": "Axion-IA.com. Faites bien plus à effectif égal. Une entreprise transformée par l'IA."
+  },
+  {
+    "slug": "axion-ia-taches-repetitives-c-est-fini-ia-carre",
+    "lot": "banque-transfo-2026-12",
+    "module": "proposition",
+    "villeSlug": null,
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Tâches répétitives : contrats et relevés d'une agence d'intérim",
+      "alt": "Visuel Axion-IA.com : titre « Les tâches répétitives c'est fini », mots « c'est fini » en jaune italique, cinq barres décroissantes dont la première est jaune, sur fond noir",
+      "caption": "Dans une agence d'intérim, les relevés d'heures et les contrats de mission se préparent de bout en bout avec contrôle.",
+      "description": "Quels gestes faites-vous chaque jour en sachant d'avance exactement comment ils vont se dérouler ? Sur fond noir, cinq barres décroissantes descendent sous le titre « Les tâches répétitives c'est fini », avec une phrase sur le traitement de bout en bout. Imaginons une agence d'intérim. Chaque semaine, des relevés d'heures arrivent sur papier, par photo ou par mail. Il faut les rapprocher des contrats de mission, repérer les écarts, préparer les paies et les factures. La même chaîne se répète pour chaque intérimaire et chaque entreprise cliente. Williams Jullin et ses collaborateurs étudient avec l'agence cette chaîne d'un bout à l'autre, car c'est là que se gagne le temps : traiter une étape isolée ne sert pas à grand-chose. La mise en place sur mesure lit les relevés, les rapproche du contrat, signale les écarts, puis prépare paie et facture. L'équipe n'examine que les exceptions. Une formation explique comment les repérer et quand intervenir. Point de vigilance : relier toute une chaîne la rend plus sensible à l'erreur initiale. Nous multiplions donc les contrôles en entrée et nous gardons un moyen simple, pour l'équipe, de reprendre la main à chaque étape. Axion-IA.com vous répond par la page de contact : décrivez-nous votre situation.",
+      "aiSummary": "Axion-IA.com relie de bout en bout les relevés d'heures, contrats, paies et factures d'une agence d'intérim, l'équipe ne traitant que les exceptions.",
+      "metaTitle": "Tâches répétitives : relevés d'heures d'une agence d'intérim",
+      "metaDescription": "Relevés d'heures, contrats, paies, factures : comment Axion-IA.com relie toute la chaîne pour une agence d'intérim, l'équipe traitant les exceptions.",
+      "ogTitle": "Tâches répétitives : contrats et relevés d'une agence d'intérim",
+      "ogDescription": "Dans une agence d'intérim, les relevés d'heures et les contrats de mission se préparent de bout en bout avec contrôle.",
+      "embedTitle": "Tâches répétitives : contrats et relevés d'une agence d'intérim",
+      "keywordsPrimary": "tâches répétitives IA",
+      "keywordsSecondary": [
+        "IA agence d'intérim",
+        "relevés d'heures",
+        "contrats de mission",
+        "chaîne de bout en bout",
+        "traitement des exceptions"
+      ],
+      "liens": ["/fr/implementation", "/fr/audit", "/fr/formations"],
+      "faq": [
+        {
+          "question": "Que veut dire traiter une tâche de bout en bout ?",
+          "reponse": "Relier toutes les étapes, de la réception d'un document à la sortie d'un résultat, plutôt que d'en améliorer une seule. C'est ce qui évite que le gain d'une étape se perde dans la suivante."
+        },
+        {
+          "question": "Toutes les tâches répétitives peuvent-elles disparaître ?",
+          "reponse": "Non, et ce serait un mauvais objectif. Certaines gagnent à rester manuelles, quand elles sont rares ou quand elles demandent un regard humain. L'audit sert à faire ce tri avec vous."
+        },
+        {
+          "question": "Qui répond en cas d'erreur sur une paie ?",
+          "reponse": "Vous, comme avant. C'est pourquoi les montants sont rapprochés et vérifiés par une personne avant leur envoi. Le journal de l'outil permet de retrouver l'origine d'un écart."
+        },
+        {
+          "question": "Comment votre équipe évite-t-elle de construire un outil inutilisable ?",
+          "reponse": "En construisant par petites étapes, avec ceux qui l'utiliseront chaque jour. Chaque étape est essayée sur des documents réels avant la suivante."
+        }
+      ]
+    },
+    "width": 1080,
+    "height": 1080,
+    "texteImage": "Axion-IA.com. Les tâches répétitives c'est fini. Automatisation de bout en bout."
+  },
+  {
+    "slug": "axion-ia-entreprise-change-de-dimension-ia-carre",
+    "lot": "banque-transfo-2026-12",
+    "module": "proposition",
+    "villeSlug": null,
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Changer de dimension : la maintenance industrielle en croissance",
+      "alt": "Visuel Axion-IA.com : titre « Votre entreprise change de dimension », grande flèche ocre vers le haut sur fond jaune, bandeau prune qui énumère les étapes de la démarche",
+      "caption": "Une PME de maintenance industrielle en croissance structure d'abord ses méthodes, puis ses outils, puis ses équipes.",
+      "description": "Votre organisation actuelle tiendrait-elle si l'activité doublait ? Une grande flèche ocre monte sur fond jaune derrière le titre « Votre entreprise change de dimension », et un bandeau prune énumère les étapes de notre démarche : audit, formation, raccordement des outils, mise en place sur mesure. Prenons une PME de maintenance industrielle qui vient de gagner un contrat important. Les interventions se planifient par téléphone, les rapports sont rédigés à la main, et les pièces se commandent au fil de l'eau. Ce qui tenait à dix techniciens devient fragile à vingt. Nos équipes ne commencent jamais par un outil. L'audit établit où l'organisation craquera la première, puis la formation donne à l'encadrement un langage commun sur ce que l'IA sait faire et ne sait pas faire. Vient ensuite le raccordement des outils que vous avez déjà, et enfin la mise en place sur mesure des tâches choisies. Chaque étape a son résultat vérifiable avant la suivante. Point de vigilance : croître ne se résume pas à des outils. Le recrutement, la place de chacun et la façon de décider changent aussi. Nous le disons dès l'audit, car les outils seuls ne règlent pas une organisation fragile. Axion-IA.com vous répond par la page de contact : décrivez-nous votre situation.",
+      "aiSummary": "Axion-IA.com accompagne une PME en croissance par un audit, une formation, le raccordement de ses outils et une mise en place sur mesure, dans cet ordre.",
+      "metaTitle": "Changer de dimension : une PME de maintenance industrielle",
+      "metaDescription": "Un contrat important, des méthodes artisanales : comment Axion-IA.com enchaîne audit, formation, raccordement et mise en place pour tenir la croissance.",
+      "ogTitle": "Changer de dimension : la maintenance industrielle en croissance",
+      "ogDescription": "Une PME de maintenance industrielle en croissance structure d'abord ses méthodes, puis ses outils, puis ses équipes.",
+      "embedTitle": "Changer de dimension : la maintenance industrielle en croissance",
+      "keywordsPrimary": "entreprise change de dimension",
+      "keywordsSecondary": [
+        "croissance PME IA",
+        "maintenance industrielle",
+        "audit puis formation",
+        "raccorder les outils",
+        "mise en place sur mesure"
+      ],
+      "liens": ["/fr/journee-ia", "/fr/audit", "/fr/formations", "/fr/implementation"],
+      "faq": [
+        {
+          "question": "Pourquoi commencer par un audit plutôt que par un outil ?",
+          "reponse": "Parce qu'un outil posé sur une organisation mal comprise ne sert pas. L'audit montre où l'effort a le plus de valeur. Il évite d'acheter ce qui ne vous manquait pas."
+        },
+        {
+          "question": "Dans quel ordre vos quatre étapes s'enchaînent-elles ?",
+          "reponse": "Audit, formation, raccordement des outils, mise en place sur mesure. Certaines entreprises n'ont besoin que des deux premières. Nous le décidons avec vous à la fin de chaque étape."
+        },
+        {
+          "question": "La Journée IA correspond-elle à ce parcours ?",
+          "reponse": "Elle en est la porte d'entrée : l'audit le matin, la formation de vos équipes l'après-midi, dans vos locaux. Elle sert à décider si la suite a du sens pour vous."
+        },
+        {
+          "question": "Qui, chez nous, doit s'impliquer pendant ce parcours ?",
+          "reponse": "Au moins un dirigeant, et les personnes qui connaissent vraiment le travail quotidien. Sans elles, nous construirions sur des hypothèses."
+        }
+      ]
+    },
+    "width": 1080,
+    "height": 1080,
+    "texteImage": "Axion-IA.com. Votre entreprise change de dimension. Audit, formation, intégration, automatisation."
+  },
+  {
+    "slug": "axion-ia-resultats-pas-gadgets-ia-carre",
+    "lot": "banque-transfo-2026-12",
+    "module": "proposition",
+    "villeSlug": null,
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Des résultats, pas des gadgets : le cas d'un hôtel-restaurant",
+      "alt": "Visuel Axion-IA.com : titre « L'IA qui rapporte », mot « rapporte » en brique italique, flèche brique en zigzag montante sur fond ivoire, avec la phrase « Des résultats, pas des gadgets »",
+      "caption": "Un hôtel-restaurant familial choisit un seul usage de l'IA qui sert sa clientèle, et écarte les outils séduisants mais inutiles.",
+      "description": "Combien d'outils d'IA avez-vous déjà essayés, puis laissés de côté après une semaine ? Sur fond ivoire, une flèche brique monte en zigzag sous le titre « L'IA qui rapporte », avec la phrase « Des résultats, pas des gadgets ». Imaginons un hôtel-restaurant familial. On lui propose un assistant vocal pour la réception, un générateur de menus, un outil de réponses aux avis et une application de planning. Tout semble utile, rien n'est relié à ce qui fait vraiment perdre du temps à la propriétaire. Avec nos équipes, la propriétaire commence par noter ses vraies pertes de temps sur deux semaines : réponses aux demandes de réservation, gestion des avis, commandes aux fournisseurs. L'audit classe ces tâches selon leur poids et leur facilité. Un seul sujet est retenu pour commencer, puis mesuré. Si l'essai ne sert pas, on le laisse, sans regret. C'est la logique inverse de l'outil acheté parce qu'il est à la mode. Point de vigilance : écarter un gadget n'est pas un échec. Nous considérons comme réussi un audit qui conclut qu'aucun outil n'est utile à ce stade. Une dépense évitée, avec ses raisons écrites, est aussi un résultat. Axion-IA.com vous répond par la page de contact : décrivez-nous votre situation.",
+      "aiSummary": "Axion-IA.com aide un hôtel-restaurant à identifier, par un audit, l'unique usage de l'IA qui corrige une vraie perte de temps avant d'en essayer d'autres.",
+      "metaTitle": "Une IA qui rapporte : choisir un usage plutôt qu'un gadget",
+      "metaDescription": "Un hôtel-restaurant face à quatre outils d'IA séduisants : comment Axion-IA.com l'aide à retenir celui qui sert vraiment, et à écarter le reste.",
+      "ogTitle": "Des résultats, pas des gadgets : le cas d'un hôtel-restaurant",
+      "ogDescription": "Un hôtel-restaurant familial choisit un seul usage de l'IA qui sert sa clientèle, et écarte les outils séduisants mais inutiles.",
+      "embedTitle": "Des résultats, pas des gadgets : le cas d'un hôtel-restaurant",
+      "keywordsPrimary": "IA utile pas gadget",
+      "keywordsSecondary": [
+        "choisir un outil IA",
+        "IA hôtellerie restauration",
+        "audit avant achat",
+        "éviter les gadgets",
+        "résultats mesurables"
+      ],
+      "liens": ["/fr/audit", "/fr/journee-ia", "/fr/contact"],
+      "faq": [
+        {
+          "question": "Comment reconnaître un gadget ?",
+          "reponse": "Un outil dont personne ne peut dire quelle tâche précise il remplace, ni combien de temps elle prenait. Si la question reste sans réponse, mieux vaut attendre."
+        },
+        {
+          "question": "Un résultat est-il assuré d'avance par votre démarche ?",
+          "reponse": "Non. Nous expliquons le mécanisme, nous essayons sur un cas réel et nous comparons avant et après avec vous. Si cela ne sert pas, vous le voyez vite, avant d'avoir engagé beaucoup."
+        },
+        {
+          "question": "Pourquoi un seul sujet au départ ?",
+          "reponse": "Parce que c'est le moyen de savoir ce qui a marché. Plusieurs essais en parallèle brouillent la lecture, et fatiguent vos équipes. Le deuxième sujet vient après le premier."
+        },
+        {
+          "question": "Peut-on garder un outil que j'ai déjà acheté ?",
+          "reponse": "Oui, si l'audit montre qu'il répond à un vrai besoin. Nous le replaçons dans un parcours clair, avec un usage défini et une personne responsable."
+        }
+      ]
+    },
+    "width": 1080,
+    "height": 1080,
+    "texteImage": "Axion-IA.com. L'IA qui rapporte. Des résultats, pas des gadgets."
+  },
+  {
+    "slug": "axion-ia-appels-d-offres-multiplies-ia-carre",
+    "lot": "banque-transfo-2026-12",
+    "module": "proposition",
+    "villeSlug": null,
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Appels d'offres : répondre à plus de marchés dans le bâtiment",
+      "alt": "Visuel Axion-IA.com : titre « Vos appels d'offres multipliés », mot « multipliés » en jaune italique, flèche jaune en zigzag montante sur fond prune",
+      "caption": "Une entreprise du bâtiment qui prépare ses dossiers de réponse plus vite peut candidater à davantage de marchés publics.",
+      "description": "Combien de marchés laissez-vous passer faute de temps pour monter le dossier ? Sur fond prune, une flèche jaune monte en zigzag sous le titre « Vos appels d'offres multipliés » et la phrase « Préparez des réponses bien plus vite ». Prenons une entreprise du bâtiment de taille moyenne qui répond à des marchés publics. Chaque dossier exige les mêmes pièces : attestations, références de chantiers, mémoire technique, bordereau de chiffrage. Le conducteur de travaux et la gérante y passent leurs soirées, et plusieurs marchés intéressants ne sont jamais chiffrés. Pour la mise en place sur mesure, Williams Jullin et ses collaborateurs construisent avec l'entreprise une bibliothèque de réponses : références classées par type de chantier, pièces administratives à jour, paragraphes du mémoire technique déjà validés. L'IA lit le règlement de consultation, repère ce qui est demandé et assemble une première version du dossier. La gérante adapte, complète et signe. La mise en place comprend aussi une veille des avis publiés dans votre zone. Point de vigilance : un dossier de marché public contient des engagements. Une phrase reprise d'un ancien mémoire peut ne plus convenir. Nous prévoyons donc une relecture de chaque paragraphe réutilisé, avant tout dépôt. Axion-IA.com vous répond par la page de contact : décrivez-nous votre situation.",
+      "aiSummary": "Axion-IA.com construit pour une entreprise du bâtiment une bibliothèque de réponses et une veille qui préparent une première version de ses dossiers de marchés publics.",
+      "metaTitle": "Appels d'offres : monter plus vite les dossiers du bâtiment",
+      "metaDescription": "Attestations, références, mémoire technique : comment Axion-IA.com prépare une première version de dossier d'appel d'offres pour une entreprise du bâtiment.",
+      "ogTitle": "Appels d'offres : répondre à plus de marchés dans le bâtiment",
+      "ogDescription": "Une entreprise du bâtiment qui prépare ses dossiers de réponse plus vite peut candidater à davantage de marchés publics.",
+      "embedTitle": "Appels d'offres : répondre à plus de marchés dans le bâtiment",
+      "keywordsPrimary": "appels d'offres IA",
+      "keywordsSecondary": [
+        "marchés publics bâtiment",
+        "mémoire technique",
+        "veille des appels d'offres",
+        "dossier de candidature",
+        "mise en place sur mesure"
+      ],
+      "liens": ["/fr/implementation", "/fr/audit", "/fr/contact"],
+      "faq": [
+        {
+          "question": "L'IA rédige-t-elle mon mémoire technique à ma place ?",
+          "reponse": "Elle assemble des éléments que vous avez déjà validés et propose une première version adaptée à la consultation. Le contenu technique et les engagements restent les vôtres."
+        },
+        {
+          "question": "Multiplier les réponses suffit-il à gagner plus de marchés ?",
+          "reponse": "Non. Candidater davantage augmente les occasions, mais seule la qualité de l'offre décide. Notre rôle est de vous libérer du temps pour soigner les dossiers qui comptent."
+        },
+        {
+          "question": "Comment éviter une erreur sur une pièce obligatoire ?",
+          "reponse": "L'outil dresse la liste des pièces exigées par chaque consultation et signale celles qui manquent ou qui sont périmées. Une personne vérifie la liste avant le dépôt."
+        },
+        {
+          "question": "Mes références de chantiers sont-elles protégées ?",
+          "reponse": "Elles restent dans vos outils. Nous définissons avec vous ce que l'IA peut lire, et nous écrivons les règles de conservation. Rien n'est partagé avec d'autres entreprises."
+        }
+      ]
+    },
+    "width": 1080,
+    "height": 1080,
+    "texteImage": "Axion-IA.com. Vos appels d'offres multipliés. Préparez des réponses bien plus vite."
+  },
+  {
+    "slug": "axion-ia-delais-fondent-ia-carre",
+    "lot": "banque-transfo-2026-12",
+    "module": "proposition",
+    "villeSlug": null,
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Délais : du signalement à la réponse dans un service après-vente",
+      "alt": "Visuel Axion-IA.com : titre « Vos délais fondent », mot « fondent » en saumon italique, cinq barres décroissantes dont la première est saumon, sur fond brun",
+      "caption": "Un service après-vente qui trie et oriente les demandes dès leur arrivée répond plus vite, sans bâcler.",
+      "description": "Combien de temps un client attend-il entre son message et une première réponse utile ? Sur fond brun, cinq barres décroissantes descendent sous le titre « Vos délais fondent », avec la phrase « De la demande à la réponse, sans attente ». Imaginons le service après-vente d'un fabricant d'équipements de cuisine professionnelle. Les demandes arrivent par mail, téléphone et formulaire. Une personne les lit toutes, décide à qui les confier, cherche le numéro de série, le contrat d'entretien, la pièce concernée. La première réponse tarde d'un à deux jours. Nos équipes passent d'abord une demi-journée dans le service pour voir comment une demande circule. La mise en place sur mesure lit chaque message à son arrivée, retrouve la machine et son historique, classe la demande par type et la confie au bon technicien avec un résumé. Le client reçoit un accusé de réception précis. Le responsable garde la main sur la priorité, et le technicien reste maître du diagnostic. Point de vigilance : un tri mal réglé peut envoyer une panne grave dans la file des demandes ordinaires. Nous définissons avec le service les mots et les situations qui déclenchent un traitement prioritaire, puis nous les testons. Axion-IA.com vous répond par la page de contact : décrivez-nous votre situation.",
+      "aiSummary": "Axion-IA.com met en place, pour un service après-vente, un tri qui retrouve la machine concernée et oriente chaque demande vers le bon technicien avec un résumé.",
+      "metaTitle": "Délais d'un SAV : de la demande à la réponse sans attente",
+      "metaDescription": "Mails, appels, formulaires : comment Axion-IA.com trie et oriente les demandes d'un service après-vente pour que la première réponse arrive plus tôt.",
+      "ogTitle": "Délais : du signalement à la réponse dans un service après-vente",
+      "ogDescription": "Un service après-vente qui trie et oriente les demandes dès leur arrivée répond plus vite, sans bâcler.",
+      "embedTitle": "Délais : du signalement à la réponse dans un service après-vente",
+      "keywordsPrimary": "délais de réponse IA",
+      "keywordsSecondary": [
+        "service après-vente IA",
+        "tri des demandes",
+        "historique machine",
+        "accusé de réception",
+        "orientation vers le technicien"
+      ],
+      "liens": ["/fr/implementation", "/fr/formations", "/fr/contact"],
+      "faq": [
+        {
+          "question": "Une réponse plus rapide est-elle forcément une réponse moins soignée ?",
+          "reponse": "Pas ici. Le gain se fait sur l'attente avant la lecture et sur la recherche d'informations, pas sur le diagnostic. Le technicien reçoit le dossier déjà préparé et peut consacrer son temps à bien répondre."
+        },
+        {
+          "question": "Que fait l'outil d'une demande qu'il ne comprend pas ?",
+          "reponse": "Il la place dans une file à part, lisible par une personne, avec la raison du doute. Elle n'est jamais jetée ni classée au hasard."
+        },
+        {
+          "question": "Peut-on relier l'outil à notre logiciel de gestion des machines ?",
+          "reponse": "Dans la plupart des cas, oui, selon ce que votre logiciel permet. Nous regardons cela pendant l'audit, avant de promettre quoi que ce soit."
+        },
+        {
+          "question": "Faut-il former tout le service ?",
+          "reponse": "Une séance pour le responsable et les techniciens suffit pour commencer. Elle explique comment lire le résumé préparé et comment corriger un classement erroné."
+        }
+      ]
+    },
+    "width": 1080,
+    "height": 1080,
+    "texteImage": "Axion-IA.com. Vos délais fondent. De la demande à la réponse, sans attente."
+  },
+  {
+    "slug": "axion-ia-erreurs-de-saisie-en-chute-ia-carre",
+    "lot": "banque-transfo-2026-12",
+    "module": "proposition",
+    "villeSlug": null,
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Erreurs de saisie : relier les outils d'un distributeur de pièces",
+      "alt": "Visuel Axion-IA.com : titre « Vos erreurs de saisie en chute », mots « en chute » en jaune italique, grande flèche vers le bas sur fond brique, bandeau jaune « Les données passent d'un outil à l'autre »",
+      "caption": "Chez un distributeur de pièces détachées, une information saisie une fois ne se recopie plus de la caisse à la comptabilité.",
+      "description": "Combien de fois une même référence est-elle retapée avant d'arriver en comptabilité ? Sur fond brique, une grande flèche descend derrière « en chute », et un bandeau jaune précise : « Les données passent d'un outil à l'autre ». Prenons un distributeur de pièces détachées pour machines agricoles. Une vente passe par le comptoir, puis par le logiciel de stock, puis par la facturation, puis par la comptabilité. À chaque passage, une personne ressaisit. Une erreur de quantité ou de référence se retrouve plus tard, au moment de l'inventaire. Nos équipes dessinent d'abord le trajet d'une vente et marquent chaque point où l'on ressaisit. Elles proposent ensuite de relier les outils existants pour que l'information soit saisie au comptoir et reprise partout. Une règle de contrôle repère les incohérences, comme une quantité absurde ou une référence inconnue, avant qu'elles ne se propagent. Les vendeurs sont formés aux nouveaux réflexes de saisie, très proches des anciens. Point de vigilance : relier des outils anciens est parfois fragile. Nous documentons chaque liaison, nous prévoyons une alerte quand elle s'interrompt, et nous gardons un moyen de revenir à la saisie manuelle sans perdre d'information. Axion-IA.com vous répond par la page de contact : décrivez-nous votre situation.",
+      "aiSummary": "Axion-IA.com relie les outils d'un distributeur de pièces pour qu'une vente saisie une fois alimente stock, facture et comptabilité, avec contrôle des incohérences.",
+      "metaTitle": "Erreurs de saisie : relier les outils d'un distributeur",
+      "metaDescription": "Comptoir, stock, facture, comptabilité : comment Axion-IA.com relie les outils d'un distributeur de pièces pour qu'une saisie ne se recopie plus.",
+      "ogTitle": "Erreurs de saisie : relier les outils d'un distributeur de pièces",
+      "ogDescription": "Chez un distributeur de pièces détachées, une information saisie une fois ne se recopie plus de la caisse à la comptabilité.",
+      "embedTitle": "Erreurs de saisie : relier les outils d'un distributeur de pièces",
+      "keywordsPrimary": "erreurs de saisie IA",
+      "keywordsSecondary": [
+        "relier les outils",
+        "IA distributeur pièces détachées",
+        "ressaisie",
+        "contrôle des incohérences",
+        "stock et comptabilité"
+      ],
+      "liens": ["/fr/implementation", "/fr/audit", "/fr/contact"],
+      "faq": [
+        {
+          "question": "Pourquoi les erreurs de saisie coûtent-elles si cher ?",
+          "reponse": "Parce qu'elles se découvrent tard, souvent chez un client ou à l'inventaire. Une correction à la source, au moment de la saisie, coûte presque rien. Une correction tardive mobilise plusieurs personnes."
+        },
+        {
+          "question": "Mes logiciels peuvent-ils vraiment communiquer entre eux ?",
+          "reponse": "Cela dépend de chacun. Nous vérifions ce que vos logiciels permettent avant toute décision, et nous vous disons honnêtement quand un raccordement n'est pas raisonnable."
+        },
+        {
+          "question": "Que se passe-t-il quand l'information est fausse dès le départ ?",
+          "reponse": "Une règle de contrôle la repère si elle est incohérente. Si elle est plausible mais fausse, elle passe, comme aujourd'hui. Aucun outil ne remplace le soin du vendeur."
+        },
+        {
+          "question": "Faut-il arrêter l'activité pendant la mise en place ?",
+          "reponse": "Non. Nous procédons par étape, en doublant d'abord l'ancien circuit par le nouveau, puis en basculant quand les résultats concordent. Le comptoir continue à servir."
+        }
+      ]
+    },
+    "width": 1080,
+    "height": 1080,
+    "texteImage": "Axion-IA.com. Vos erreurs de saisie en chute. Les données passent d'un outil à l'autre."
+  },
+  {
+    "slug": "axion-ia-concurrents-distances-ia-carre",
+    "lot": "banque-transfo-2026-12",
+    "module": "proposition",
+    "villeSlug": null,
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Prendre de l'avance : le tri des candidatures d'une agence de recrutement",
+      "alt": "Visuel Axion-IA.com : titre « Vos concurrents distancés », mot « distancés » en jaune italique, flèche dorée en zigzag montante sur fond noir, avec la phrase « Prenez de l'avance avec l'IA »",
+      "caption": "Une agence de recrutement qui présente une première sélection plus vite répond mieux à ses clients que ses concurrents.",
+      "description": "Qui prend de l'avance dans votre secteur : ceux qui expérimentent seuls ou ceux qui s'y préparent ? Sur fond noir, une flèche dorée monte en zigzag sous le titre « Vos concurrents distancés » et la phrase « Prenez de l'avance avec l'IA ». Imaginons une agence de recrutement spécialisée dans l'industrie. Pour chaque poste, des dizaines de candidatures arrivent. Une consultante les lit, les compare au besoin du client et prépare une présentation. Le client attend, et un concurrent présente ses candidats avant elle. Après un audit, Williams Jullin et ses collaborateurs commencent par écrire avec l'agence ce qu'elle regarde réellement dans un profil. L'IA lit ensuite les candidatures, relève les éléments qui correspondent au besoin et prépare une fiche de présentation. La consultante garde le contact avec les personnes, l'entretien et le jugement final. Nous veillons à ce que l'outil n'écarte aucun candidat sur un critère interdit par la loi, et à ce que chaque tri reste explicable. Point de vigilance : un tri de candidatures engage des personnes. Nous évitons tout critère qui ne relève pas des compétences, nous gardons les raisons de chaque tri et nous laissons toujours un humain décider de la suite. Axion-IA.com vous répond par la page de contact : décrivez-nous votre situation.",
+      "aiSummary": "Axion-IA.com aide une agence de recrutement à préparer plus vite une première présentation de candidats, avec des critères explicables et un jugement final humain.",
+      "metaTitle": "Prendre de l'avance : candidatures triées plus tôt",
+      "metaDescription": "Une agence de recrutement et ses dizaines de candidatures par poste : comment Axion-IA.com prépare une présentation plus tôt, avec des tris explicables.",
+      "ogTitle": "Prendre de l'avance : le tri des candidatures d'une agence de recrutement",
+      "ogDescription": "Une agence de recrutement qui présente une première sélection plus vite répond mieux à ses clients que ses concurrents.",
+      "embedTitle": "Prendre de l'avance : le tri des candidatures d'une agence de recrutement",
+      "keywordsPrimary": "avance concurrentielle IA",
+      "keywordsSecondary": [
+        "IA agence de recrutement",
+        "tri de candidatures",
+        "présentation de candidats",
+        "critères explicables",
+        "formation IA"
+      ],
+      "liens": ["/fr/formations", "/fr/audit", "/fr/journee-ia"],
+      "faq": [
+        {
+          "question": "Comment l'IA donne-t-elle de l'avance sans nuire aux candidats ?",
+          "reponse": "En préparant le travail de lecture, pas en décidant. Chaque candidat reste examiné par une personne, et les critères du tri sont écrits, vérifiables et contrôlés."
+        },
+        {
+          "question": "Quels risques y a-t-il à trier des profils avec une IA ?",
+          "reponse": "Le principal est l'écart de traitement entre personnes pour des raisons illégitimes. Nous l'abordons pendant la formation, nous limitons les critères aux compétences et nous gardons une trace de chaque tri."
+        },
+        {
+          "question": "Mes concurrents utilisent peut-être déjà ces outils : suis-je en retard ?",
+          "reponse": "Cela dépend de ce qu'ils en font. Un outil mal choisi ne donne pas d'avance. Un usage ciblé et maîtrisé, même modeste, vaut mieux qu'un empilement de nouveautés."
+        },
+        {
+          "question": "Cette approche vaut-elle pour d'autres secteurs ?",
+          "reponse": "Oui. L'idée d'une avance durable tient à une meilleure préparation du travail, pas à un outil précis. Nous cherchons où votre secteur perd du temps en lecture et en tri."
+        }
+      ]
+    },
+    "width": 1080,
+    "height": 1080,
+    "texteImage": "Axion-IA.com. Vos concurrents distancés. Prenez de l'avance avec l'IA."
+  },
+  {
+    "slug": "axion-ia-plus-de-clients-moins-de-charges-ia-carre",
+    "lot": "banque-transfo-2026-12",
+    "module": "proposition",
+    "villeSlug": null,
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Plus de clients, moins de charges : les rappels d'un garage",
+      "alt": "Visuel Axion-IA.com : titre « Plus de clients moins de charges », mots « moins de charges » en prune et noir italique, flèche prune en zigzag descendante sur fond jaune",
+      "caption": "Un garage qui rappelle chaque client au moment de l'entretien remplit son atelier sans y passer ses soirées au téléphone.",
+      "description": "Votre atelier est-il plein quand vous le voulez, ou quand les clients y pensent ? Sur fond jaune, une flèche prune descend en zigzag sous le titre « Plus de clients moins de charges », avec la phrase « Le même effort commercial, bien mieux outillé ». Prenons un garage automobile de quartier. Il a des centaines de clients dans son fichier, mais personne n'a le temps de les prévenir que leur contrôle ou leur révision approche. L'atelier connaît des creux au milieu de l'été, alors même que beaucoup de véhicules auraient besoin de passer. Pour la mise en place sur mesure, nos équipes aident le garagiste à nettoyer son fichier clients, avec le véhicule, la date du dernier passage et le kilométrage. L'IA prépare ensuite des rappels personnalisés, envoyés par SMS ou courriel selon la préférence de chacun, avec un lien pour prendre rendez-vous. Le garagiste fixe les périodes à remplir. Le même effort de relation commerciale touche plus de monde, sans coût de personnel supplémentaire. Point de vigilance : un rappel qui tombe mal agace. Nous évitons les envois en soirée ou le week-end, et nous écartons les clients qui ont déjà un rendez-vous. Un bon rappel est celui que le client estime utile. Axion-IA.com vous répond par la page de contact : décrivez-nous votre situation.",
+      "aiSummary": "Axion-IA.com met en place pour un garage des rappels d'entretien personnalisés issus de son fichier clients, pour remplir l'atelier avec le même effort commercial.",
+      "metaTitle": "Plus de clients, moins de charges : le cas d'un garage",
+      "metaDescription": "Un fichier clients riche mais jamais rappelé : comment Axion-IA.com prépare des rappels d'entretien personnalisés qui remplissent l'atelier sans charge en plus.",
+      "ogTitle": "Plus de clients, moins de charges : les rappels d'un garage",
+      "ogDescription": "Un garage qui rappelle chaque client au moment de l'entretien remplit son atelier sans y passer ses soirées au téléphone.",
+      "embedTitle": "Plus de clients, moins de charges : les rappels d'un garage",
+      "keywordsPrimary": "plus de clients moins de charges",
+      "keywordsSecondary": [
+        "rappels d'entretien",
+        "IA garage automobile",
+        "fichier clients",
+        "remplir l'atelier",
+        "relation client"
+      ],
+      "liens": ["/fr/implementation", "/fr/formations", "/fr/contact"],
+      "faq": [
+        {
+          "question": "Comment attirer plus de clients sans alourdir mes charges ?",
+          "reponse": "En vous appuyant sur ceux que vous avez déjà. Un client rappelé au bon moment revient plus souvent qu'un inconnu. Le coût du rappel est faible, comparé à celui d'une publicité."
+        },
+        {
+          "question": "Ai-je le droit de contacter mes anciens clients ainsi ?",
+          "reponse": "Sous conditions, selon la manière dont vous avez recueilli leurs coordonnées. Nous examinons avec vous les règles de consentement et nous prévoyons toujours une façon simple de ne plus recevoir de messages."
+        },
+        {
+          "question": "Mon fichier est en désordre : est-ce un obstacle ?",
+          "reponse": "C'est fréquent, et c'est la première étape du travail. L'outil aide à repérer les doublons et les informations périmées. Un fichier moyen mais corrigé suffit pour commencer."
+        },
+        {
+          "question": "Le garagiste garde-t-il la main sur les messages envoyés ?",
+          "reponse": "Oui. Il valide le modèle de message, la période et la fréquence. Il peut suspendre les envois à tout moment, par exemple en cas de forte charge à l'atelier."
+        }
+      ]
+    },
+    "width": 1080,
+    "height": 1080,
+    "texteImage": "Axion-IA.com. Plus de clients moins de charges. Le même effort commercial, bien mieux outillé."
+  },
+  {
+    "slug": "axion-ia-chaque-effort-rapporte-davantage-ia-carre",
+    "lot": "banque-transfo-2026-12",
+    "module": "proposition",
+    "villeSlug": null,
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Chaque dépense mieux employée : les achats d'une boulangerie",
+      "alt": "Visuel Axion-IA.com : titre « Chaque euro rapporte davantage », mots « rapporte davantage » en brique et noir italique, cinq barres qui montent dont la dernière est brique, sur fond ivoire",
+      "caption": "Une boulangerie artisanale qui ajuste ses achats et sa production à son historique de ventes jette moins et dépense mieux.",
+      "description": "Chaque dépense de votre entreprise a-t-elle un retour que vous pouvez expliquer ? Sur fond ivoire, cinq barres montent de gauche à droite sous le titre « Chaque euro rapporte davantage », avec la phrase « Coûts maîtrisés, marge renforcée ». Imaginons une boulangerie-pâtisserie artisanale avec deux points de vente. Chaque matin, le boulanger décide des quantités à cuire selon son expérience, la météo et les jours fériés. Les invendus finissent à la poubelle certains jours, et d'autres jours il manque du pain à midi. Après un audit, Williams Jullin et ses collaborateurs rassemblent avec la boulangerie l'historique de ses ventes par jour et par produit. L'IA y repère les régularités, comme le jour de marché ou la semaine de vacances, et propose chaque soir une quantité à produire pour le lendemain. Le boulanger accepte, change ou refuse. La même logique s'applique aux commandes de farine et d'emballages. Son savoir-faire et son intuition restent au centre. Point de vigilance : un historique de ventes ne dit pas tout. Une fermeture exceptionnelle ou un chantier devant la boutique fausse la prévision. Nous prévoyons un moyen simple de signaler ces événements, pour que l'outil n'en tire pas de fausses leçons. Axion-IA.com vous répond par la page de contact : décrivez-nous votre situation.",
+      "aiSummary": "Axion-IA.com aide une boulangerie à ajuster production et achats à son historique de ventes, le boulanger acceptant ou corrigeant chaque proposition.",
+      "metaTitle": "Chaque dépense mieux employée : le cas d'une boulangerie",
+      "metaDescription": "Quantités à cuire, farine, emballages : comment Axion-IA.com aide une boulangerie à jeter moins et à acheter mieux en s'appuyant sur ses ventes passées.",
+      "ogTitle": "Chaque dépense mieux employée : les achats d'une boulangerie",
+      "ogDescription": "Une boulangerie artisanale qui ajuste ses achats et sa production à son historique de ventes jette moins et dépense mieux.",
+      "embedTitle": "Chaque dépense mieux employée : les achats d'une boulangerie",
+      "keywordsPrimary": "achats et production IA",
+      "keywordsSecondary": [
+        "IA boulangerie",
+        "réduire les invendus",
+        "prévision de ventes",
+        "commandes fournisseurs",
+        "marge renforcée"
+      ],
+      "liens": ["/fr/audit", "/fr/implementation", "/fr/contact"],
+      "faq": [
+        {
+          "question": "Comment une prévision de ventes renforce-t-elle la marge ?",
+          "reponse": "En réduisant ce que vous jetez et ce que vous manquez de vendre. Ces deux pertes sont rarement chiffrées. L'outil aide à les voir, puis à les réduire progressivement."
+        },
+        {
+          "question": "La prévision est-elle fiable un jour exceptionnel ?",
+          "reponse": "Moins que les jours ordinaires, et l'outil le dit. Vous pouvez lui indiquer un événement local. Dans tous les cas, c'est le boulanger qui tranche."
+        },
+        {
+          "question": "Faut-il un logiciel de caisse récent ?",
+          "reponse": "Il faut surtout des ventes enregistrées par produit. Beaucoup de caisses le font déjà. Si la vôtre ne le permet pas, nous cherchons la solution la plus modeste pour l'obtenir."
+        },
+        {
+          "question": "Cela vaut-il pour un commerce très petit ?",
+          "reponse": "Oui, si les quantités se décident au jugé et si les pertes sont visibles. Plus l'activité est petite, plus un invendu pèse. Nous adaptons la démarche à votre taille."
+        }
+      ]
+    },
+    "width": 1080,
+    "height": 1080,
+    "texteImage": "Axion-IA.com. Chaque euro rapporte davantage. Coûts maîtrisés, marge renforcée."
+  },
+  {
+    "slug": "axion-ia-couts-en-marge-ia-carre",
+    "lot": "banque-transfo-2026-12",
+    "module": "proposition",
+    "villeSlug": null,
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Des coûts à la marge : planning et devis d'une société de propreté",
+      "alt": "Visuel Axion-IA.com : titre « Transformez vos coûts en marge », mots « vos coûts en marge » en jaune et blanc italique, grande flèche vers le haut sur fond prune, bandeau jaune « Tâche par tâche, service par service »",
+      "caption": "Une société de propreté qui améliore son planning et ses devis service par service transforme un coût subi en marge pilotée.",
+      "description": "Où se cache, dans votre entreprise, un coût que vous subissez au lieu de le piloter ? Sur fond prune, une grande flèche monte derrière le titre « Transformez vos coûts en marge », et un bandeau jaune ajoute : « Tâche par tâche, service par service ». Prenons une société de propreté qui intervient dans des bureaux et des copropriétés. Les plannings des agents se refont à la main à chaque absence, les trajets s'allongent, et les devis reposent sur des surfaces estimées. Une heure de déplacement mal prévue absorbe la marge d'un petit contrat. Dans la mise en place sur mesure, nos équipes prennent un service à la fois : d'abord le planning, puis les devis, puis le suivi des heures. Pour le planning, l'IA propose une affectation qui tient compte des trajets, des absences et des compétences, que la responsable valide. Pour les devis, elle compare surfaces, fréquences et temps réellement constatés. Chaque amélioration est essayée sur un site avant d'être étendue. Point de vigilance : un planning optimisé sur le papier peut déplaire aux équipes qui le vivent. Nous le présentons aux responsables de site avant sa diffusion et nous prenons en compte leurs contraintes, que l'outil ne connaît pas toujours. Axion-IA.com vous répond par la page de contact : décrivez-nous votre situation.",
+      "aiSummary": "Axion-IA.com améliore, service par service, le planning et les devis d'une société de propreté, la responsable validant chaque proposition de l'outil.",
+      "metaTitle": "Coûts en marge : planning et devis d'une société de propreté",
+      "metaDescription": "Plannings refaits à la main, trajets mal prévus : comment Axion-IA.com améliore service après service ceux d'une société de propreté.",
+      "ogTitle": "Des coûts à la marge : planning et devis d'une société de propreté",
+      "ogDescription": "Une société de propreté qui améliore son planning et ses devis service par service transforme un coût subi en marge pilotée.",
+      "embedTitle": "Des coûts à la marge : planning et devis d'une société de propreté",
+      "keywordsPrimary": "coûts en marge IA",
+      "keywordsSecondary": [
+        "planning d'agents",
+        "IA société de propreté",
+        "devis réalistes",
+        "trajets et absences",
+        "audit IA"
+      ],
+      "liens": ["/fr/audit", "/fr/implementation", "/fr/contact"],
+      "faq": [
+        {
+          "question": "Que signifie transformer ses coûts en marge ?",
+          "reponse": "Faire en sorte que ce qui est aujourd'hui dépensé sans y penser, comme un trajet ou une heure oubliée, soit prévu et chiffré. Ce qui était perdu devient visible, puis maîtrisé."
+        },
+        {
+          "question": "Pourquoi traiter un service à la fois ?",
+          "reponse": "Pour savoir ce qui a servi. Si tout change en même temps, on ne sait plus quoi a marché. Un service à la fois permet aussi à vos équipes d'absorber les changements."
+        },
+        {
+          "question": "Mes agents seront-ils concernés par ces outils ?",
+          "reponse": "Ils verront surtout un planning plus cohérent, et plus tôt. Nous recommandons de leur expliquer le changement avant sa mise en place, et de recueillir leurs remarques."
+        },
+        {
+          "question": "Les devis proposés par l'outil peuvent-ils être trop bas ?",
+          "reponse": "L'outil s'appuie sur vos temps réels. Si ceux-ci sont mal relevés, son estimation l'est aussi. C'est pourquoi la responsable valide chaque devis, et pourquoi nous améliorons le relevé en premier."
+        }
+      ]
+    },
+    "width": 1080,
+    "height": 1080,
+    "texteImage": "Axion-IA.com. Transformez vos coûts en marge. Tâche par tâche, service par service."
+  },
+  {
+    "slug": "axion-ia-entreprise-augmentee-ia-carre",
+    "lot": "banque-transfo-2026-12",
+    "module": "proposition",
+    "villeSlug": null,
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "L'entreprise augmentée : une coopérative agricole, partout en France",
+      "alt": "Visuel Axion-IA.com : titre « Passez à l'entreprise augmentée », mots « l'entreprise augmentée » en saumon et blanc italique, flèche saumon en zigzag montante sur fond brun, avec la phrase « Partout en France »",
+      "caption": "Une coopérative agricole qui outille ses équipes sur le terrain et au bureau devient plus réactive pour ses adhérents.",
+      "description": "Que deviendrait votre entreprise si chaque personne disposait d'un assistant pour préparer son travail ? Sur fond brun, une flèche saumon monte en zigzag sous le titre « Passez à l'entreprise augmentée », avec la phrase « Partout en France ». Imaginons une coopérative agricole présente dans plusieurs départements. Les conseillers rendent visite aux adhérents, rédigent des préconisations, suivent des commandes d'intrants. Les secrétaires de site saisissent, classent, répondent. Chacun travaille bien, mais personne n'a le temps de s'équiper. Williams Jullin et ses collaborateurs interviennent dans les locaux de la coopérative, où qu'ils soient en France, avec la Journée IA : l'audit le matin, la formation des équipes l'après-midi. Chacun repart avec un usage concret pour son métier : le conseiller dicte ses visites, la secrétaire prépare ses réponses. Ensuite, un coaching individuel ou une mise en place sur mesure prolonge ce qui a convaincu. Point de vigilance : une formation d'un jour ne transforme pas une organisation. Elle ouvre des usages, que chacun doit ensuite pratiquer. Nous proposons un suivi pour que les premiers essais tiennent dans la durée. Axion-IA.com vous répond par la page de contact : décrivez-nous votre situation.",
+      "aiSummary": "Axion-IA.com intervient partout en France, dans les locaux d'une coopérative, pour outiller chaque métier avec une Journée IA puis un accompagnement adapté.",
+      "metaTitle": "L'entreprise augmentée : cas d'une coopérative agricole",
+      "metaDescription": "Des conseillers sur le terrain, des secrétaires en site : comment Axion-IA.com outille chaque métier d'une coopérative, partout en France.",
+      "ogTitle": "L'entreprise augmentée : une coopérative agricole, partout en France",
+      "ogDescription": "Une coopérative agricole qui outille ses équipes sur le terrain et au bureau devient plus réactive pour ses adhérents.",
+      "embedTitle": "L'entreprise augmentée : une coopérative agricole, partout en France",
+      "keywordsPrimary": "entreprise augmentée IA",
+      "keywordsSecondary": [
+        "IA coopérative agricole",
+        "Journée IA",
+        "partout en France",
+        "formation des équipes",
+        "coaching individuel"
+      ],
+      "liens": ["/fr/journee-ia", "/fr/formations", "/fr/un-a-un", "/fr/implantations"],
+      "faq": [
+        {
+          "question": "Que veut dire entreprise augmentée ?",
+          "reponse": "Une entreprise dont chaque personne dispose d'outils pour préparer son travail, tout en gardant la décision et la relation humaine. L'IA aide, elle ne remplace pas le métier."
+        },
+        {
+          "question": "Intervenez-vous vraiment partout en France ?",
+          "reponse": "Oui, nos équipes se déplacent dans vos locaux. Pour connaître notre présence près de chez vous, la page des implantations vous donne le détail par région."
+        },
+        {
+          "question": "Comment se déroule la Journée IA dans une coopérative ?",
+          "reponse": "Le matin, un audit de votre fonctionnement repère où l'IA vous sert. L'après-midi, une formation de vos équipes porte sur ces cas, avec vos propres documents. Elle s'adresse aux entreprises de deux à deux cent cinquante salariés."
+        },
+        {
+          "question": "Et si seuls quelques collaborateurs veulent aller plus loin ?",
+          "reponse": "Un coaching individuel leur permet de s'exercer sur leurs propres tâches, à leur rythme. C'est souvent la suite naturelle après la formation collective."
+        }
+      ]
+    },
+    "width": 1080,
+    "height": 1080,
+    "texteImage": "Axion-IA.com. Passez à l'entreprise augmentée. Partout en France."
+  }
+]

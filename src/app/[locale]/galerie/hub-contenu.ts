@@ -66,6 +66,16 @@ export const INTROS_SECTIONS_FR: Readonly<Record<string, string>> = {
   "tableaux-de-bord-suivi": "Réunir les données et préparer un rapport chaque semaine.",
   infographies: "Des schémas clairs pour expliquer l'IA en réunion.",
   propositions: "Ce que propose Axion-IA.com aux dirigeants, présenté en images.",
+  "transformation-charges-couts":
+    "Des visuels sur les charges et les coûts : où l'on perd du temps, et comment le reprendre.",
+  "transformation-marge-rentabilite":
+    "Des visuels sur la marge et la rentabilité, tâche après tâche, service après service.",
+  "transformation-chiffre-affaires-ventes":
+    "Des visuels sur les ventes : prospecter, répondre vite, relancer, encaisser.",
+  "transformation-productivite":
+    "Des visuels sur la productivité : moins de gestes répétés, plus de temps pour le métier.",
+  "transformation-entreprise":
+    "Des visuels sur la transformation d'une entreprise : audit, formation, mise en place.",
   "logo-identite": "Le logo et l'identité d'Axion-IA.com, à télécharger avec leur crédit.",
   villes: "Les images liées à une ville, rangées par région. Nous intervenons partout en France.",
 };

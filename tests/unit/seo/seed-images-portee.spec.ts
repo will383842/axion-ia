@@ -12,6 +12,7 @@ const seed = createRequire(import.meta.url)(join(process.cwd(), "scripts", "seed
   seed: (db: unknown, portee?: string) => Promise<void>;
   lirePortee: (env?: Record<string, string>, argv?: string[]) => string;
   lireFiches: () => { slug: string }[];
+  lireFichesTransfo: () => { slug: string }[];
 };
 
 function fauxClient() {
@@ -47,9 +48,9 @@ describe("portée du semis", () => {
     await seed.seed(db, "nouvelles-seulement");
     expect(db.appels.filter((a) => /upsert|update/.test(a))).toEqual([]);
     expect(db.appels.filter((a) => a === "imageAsset.upsert")).toHaveLength(0);
-    // Seules les 8 nouvelles sont lues (findUnique) : jamais une ancienne.
+    // Seules les nouvelles (lot Williams + lot transformation) sont lues (findUnique) : jamais une ancienne.
     expect(db.appels.filter((a) => a === "imageAsset.findUnique")).toHaveLength(
-      seed.lireFiches().length,
+      seed.lireFiches().length + seed.lireFichesTransfo().length,
     );
   });
 
