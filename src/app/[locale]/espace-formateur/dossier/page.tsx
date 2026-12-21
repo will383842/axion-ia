@@ -97,7 +97,7 @@ export default async function MonDossierPage({
         )}
 
         {ndaAttendu && (
-          <section id="nda" className="mt-8 rounded-lg border p-4">
+          <section id="nda" className="efa-carte efa-esp mt-8 rounded-lg border p-4">
             <h2 className="font-semibold">Numéro de déclaration d&apos;activité</h2>
             <p className="mt-1 text-sm">
               Vous avez signé avec un numéro « en cours ». Dès que la préfecture vous l&apos;a
@@ -123,9 +123,9 @@ export default async function MonDossierPage({
           </section>
         )}
 
-        <ul className="mt-8 flex flex-col gap-4">
+        <ul className="efa-esp mt-8 flex flex-col gap-4">
           {(vue?.pieces ?? []).map((p) => (
-            <li key={p.type} id={p.type} className="rounded-lg border p-4">
+            <li key={p.type} id={p.type} className="efa-carte rounded-lg border p-4">
               <h2 className="font-semibold">{p.libelleType}</h2>
               <p className="mt-1 text-sm">{p.libelle}</p>
               {!session.lectureSeule && (
@@ -158,7 +158,7 @@ export default async function MonDossierPage({
         </ul>
 
         {changement !== null && (
-          <section className="mt-10">
+          <section className="efa-esp mt-10">
             <h2 className="text-lg font-semibold">Compte bancaire et adresse</h2>
             <p className="mt-2 text-sm opacity-80">
               Une modification est vérifiée par notre équipe avant d&apos;être prise en compte, au
@@ -167,7 +167,7 @@ export default async function MonDossierPage({
               compte. Un e-mail vous confirme chaque demande de changement de compte.
             </p>
             <div className="mt-4 flex flex-col gap-4">
-              <div className="rounded-lg border p-4">
+              <div className="efa-carte rounded-lg border p-4">
                 <h3 className="font-semibold">Compte bancaire</h3>
                 {enCours("iban") ? (
                   <p className="mt-1 text-sm">
@@ -209,7 +209,7 @@ export default async function MonDossierPage({
                   </form>
                 )}
               </div>
-              <div className="rounded-lg border p-4">
+              <div className="efa-carte rounded-lg border p-4">
                 <h3 className="font-semibold">Adresse professionnelle</h3>
                 {enCours("adresse") ? (
                   <p className="mt-1 text-sm">

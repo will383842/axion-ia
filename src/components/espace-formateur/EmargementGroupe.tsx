@@ -187,7 +187,7 @@ export function EmargementGroupe({
 
   if (demiJournees.length === 0) {
     return (
-      <p className="text-sm text-neutral-600">
+      <p className="efb-t text-sm text-neutral-600">
         Aucune demi-journée à émarger. Les journées de cette session doivent d&apos;abord être
         déclarées, avec leurs horaires réels.
       </p>
@@ -199,7 +199,7 @@ export function EmargementGroupe({
       {signaturePourStagiaireFermee !== null && (
         <p
           role="status"
-          className="rounded-md border border-neutral-300 bg-neutral-50 p-3 text-sm text-neutral-700"
+          className="efb-t rounded-md border border-neutral-300 bg-neutral-50 p-3 text-sm text-neutral-700"
         >
           {signaturePourStagiaireFermee}
         </p>
@@ -210,7 +210,7 @@ export function EmargementGroupe({
         const estOuverte = ouverte === d.cle;
 
         return (
-          <section key={d.cle} className="rounded-lg border border-neutral-300 bg-white">
+          <section key={d.cle} className="efb-carte rounded-lg border border-neutral-300 bg-white">
             <button
               type="button"
               onClick={() => {
@@ -224,12 +224,12 @@ export function EmargementGroupe({
                 <span className="font-medium text-neutral-900">
                   {d.jourLisible} — {d.demiJourneeLisible}
                 </span>
-                <span className="ml-2 text-sm text-neutral-600">
+                <span className="efb-t ml-2 text-sm text-neutral-600">
                   {d.horaires}
                   {d.formateurNom !== "" && ` · ${d.formateurNom}`}
                 </span>
               </span>
-              <span className="text-sm text-neutral-700">
+              <span className="efb-t text-sm text-neutral-700">
                 {signes}/{d.lignes.length} signé{signes > 1 ? "s" : ""}
                 {!d.commencee && " · pas encore commencé"}
                 {d.contresigneeParMoi && " · contresigné"}
@@ -246,23 +246,23 @@ export function EmargementGroupe({
                     <span className="text-neutral-900">
                       {l.stagiaireNom}
                       {l.statut === "abandon" && (
-                        <span className="ml-2 text-sm text-neutral-500">(abandon)</span>
+                        <span className="efb-t ml-2 text-sm text-neutral-500">(abandon)</span>
                       )}
                     </span>
 
                     {l.etat === "deja_signe" && (
-                      <span className="text-sm font-medium text-green-700">Signé</span>
+                      <span className="efb-t text-sm font-medium text-green-700">Signé</span>
                     )}
                     {l.etat === "pas_encore_commence" && (
-                      <span className="text-sm text-neutral-500">Pas encore commencé</span>
+                      <span className="efb-t text-sm text-neutral-500">Pas encore commencé</span>
                     )}
                     {l.etat === "signable" && signaturePourStagiaireFermee !== null && (
-                      <span className="text-sm text-neutral-500">Non signé</span>
+                      <span className="efb-t text-sm text-neutral-500">Non signé</span>
                     )}
                     {l.etat === "signable" &&
                       signaturePourStagiaireFermee === null &&
                       (signataire?.creneauId === l.creneauId ? (
-                        <span className="text-sm text-neutral-500">Signature en cours…</span>
+                        <span className="efb-t text-sm text-neutral-500">Signature en cours…</span>
                       ) : (
                         <button
                           type="button"
@@ -271,7 +271,7 @@ export function EmargementGroupe({
                             setSignataire(l);
                             setMentions(d.mentions);
                           }}
-                          className="rounded-md bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white"
+                          className="efb-t rounded-md bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white"
                         >
                           Faire signer
                         </button>
@@ -280,7 +280,7 @@ export function EmargementGroupe({
                 ))}
 
                 {restants === 0 && (
-                  <li className="px-4 py-3 text-sm text-neutral-600">
+                  <li className="efb-t px-4 py-3 text-sm text-neutral-600">
                     Tout le groupe a signé cette demi-journée.
                   </li>
                 )}
@@ -306,7 +306,7 @@ export function EmargementGroupe({
         <div
           role="dialog"
           aria-label={`Signature de ${signataire.stagiaireNom}`}
-          className="rounded-lg border border-neutral-900 bg-white p-4"
+          className="efb-carte rounded-lg border border-neutral-900 bg-white p-4"
         >
           <p className="mb-3 font-medium text-neutral-900">
             Passez l&apos;appareil à {signataire.stagiaireNom}
@@ -316,13 +316,13 @@ export function EmargementGroupe({
               enregistre `mentionVersion` : elle affirmait un texte que personne
               n'avait jamais vu. L'information RGPD (art. 13) est due au moment
               où l'on collecte le tracé et les empreintes d'IP et de navigateur. */}
-          <div className="mb-4 flex flex-col gap-2 text-xs text-neutral-700">
+          <div className="efb-tp mb-4 flex flex-col gap-2 text-xs text-neutral-700">
             {mentions.map((m) => (
               <p key={m.slice(0, 40)}>{m}</p>
             ))}
           </div>
 
-          <label className="mb-3 flex items-start gap-2 text-sm">
+          <label className="efb-t mb-3 flex items-start gap-2 text-sm">
             <input
               type="checkbox"
               checked={atteste}
@@ -333,7 +333,7 @@ export function EmargementGroupe({
           </label>
 
           {mode === "accessible" && (
-            <label className="flex flex-col gap-1 text-sm">
+            <label className="efb-t flex flex-col gap-1 text-sm">
               <span>{signataire.stagiaireNom} saisit ses prénom et nom</span>
               <input
                 type="text"
@@ -347,22 +347,22 @@ export function EmargementGroupe({
 
           {mode === "papier" && (
             <div className="flex flex-col gap-2">
-              <label className="flex flex-col gap-1 text-sm">
+              <label className="efb-t flex flex-col gap-1 text-sm">
                 <span>Photo de la feuille signée</span>
                 <input
                   type="file"
                   accept="image/png,image/jpeg"
                   capture="environment"
                   onChange={(e) => void chargerPhoto(e.target.files?.[0] ?? null)}
-                  className="text-sm"
+                  className="efb-t text-sm"
                 />
               </label>
-              <p className="text-xs text-neutral-600">
+              <p className="efb-tp text-xs text-neutral-600">
                 Cadrez la signature de {signataire.stagiaireNom}. Seule l&apos;image est conservée ;
                 elle est ré-encodée à l&apos;enregistrement, sans aucune métadonnée.
               </p>
               {image !== null && (
-                <p role="status" className="text-sm text-green-700">
+                <p role="status" className="efb-t text-sm text-green-700">
                   Photo prête à être enregistrée.
                 </p>
               )}
@@ -386,7 +386,7 @@ export function EmargementGroupe({
               jamais comme une obligation juridique. Mais sur un site client sans
               réseau, c'est le seul mode qui marche — et une salle qui sort sans
               feuille est un problème bien réel. */}
-          <div className="mt-3 flex flex-wrap gap-4 text-sm">
+          <div className="efb-t mt-3 flex flex-wrap gap-4 text-sm">
             {mode !== "trace" && (
               <button
                 type="button"
@@ -415,7 +415,7 @@ export function EmargementGroupe({
           </div>
 
           {erreur !== null && (
-            <p role="alert" className="mt-3 text-sm text-red-700">
+            <p role="alert" className="efb-t mt-3 text-sm text-red-700">
               {erreur}
             </p>
           )}
@@ -425,7 +425,7 @@ export function EmargementGroupe({
               type="button"
               onClick={envoyer}
               disabled={!pret || isPending}
-              className="rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+              className="efb-t rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
             >
               {isPending ? "Enregistrement…" : "Valider la signature"}
             </button>
@@ -433,7 +433,7 @@ export function EmargementGroupe({
               type="button"
               onClick={fermer}
               disabled={isPending}
-              className="text-sm underline underline-offset-4"
+              className="efb-t text-sm underline underline-offset-4"
             >
               Annuler
             </button>
@@ -473,7 +473,7 @@ function ContresignatureControl({
 
   if (demiJournee.contresigneeParMoi) {
     return (
-      <p role="status" className="text-sm font-medium text-green-700">
+      <p role="status" className="efb-t text-sm font-medium text-green-700">
         Vous avez contresigné cette demi-journée.
       </p>
     );
@@ -481,7 +481,7 @@ function ContresignatureControl({
 
   if (!demiJournee.commencee) {
     return (
-      <p className="text-sm text-neutral-500">
+      <p className="efb-t text-sm text-neutral-500">
         Vous pourrez contresigner cette demi-journée une fois qu&apos;elle aura commencé.
       </p>
     );
@@ -541,7 +541,7 @@ function ContresignatureControl({
       <button
         type="button"
         onClick={() => setOuvert(true)}
-        className="rounded-md border border-neutral-900 px-3 py-1.5 text-sm font-medium text-neutral-900"
+        className="efb-t rounded-md border border-neutral-900 px-3 py-1.5 text-sm font-medium text-neutral-900"
       >
         Contresigner cette demi-journée (formateur)
       </button>
@@ -552,20 +552,20 @@ function ContresignatureControl({
     <div
       role="dialog"
       aria-label={`Contresignature — ${demiJournee.jourLisible} ${demiJournee.demiJourneeLisible}`}
-      className="rounded-lg border border-neutral-900 bg-white p-4"
+      className="efb-carte rounded-lg border border-neutral-900 bg-white p-4"
     >
       <p className="mb-3 font-medium text-neutral-900">
         Votre contresignature — {demiJournee.jourLisible}{" "}
         {demiJournee.demiJourneeLisible.toLowerCase()}
       </p>
 
-      <div className="mb-4 flex flex-col gap-2 text-xs text-neutral-700">
+      <div className="efb-tp mb-4 flex flex-col gap-2 text-xs text-neutral-700">
         {demiJournee.mentions.map((m) => (
           <p key={m.slice(0, 40)}>{m}</p>
         ))}
       </div>
 
-      <label className="mb-3 flex items-start gap-2 text-sm">
+      <label className="efb-t mb-3 flex items-start gap-2 text-sm">
         <input
           type="checkbox"
           checked={atteste}
@@ -576,7 +576,7 @@ function ContresignatureControl({
       </label>
 
       {mode === "accessible" && (
-        <label className="flex flex-col gap-1 text-sm">
+        <label className="efb-t flex flex-col gap-1 text-sm">
           <span>Saisissez vos prénom et nom</span>
           <input
             type="text"
@@ -590,18 +590,18 @@ function ContresignatureControl({
 
       {mode === "papier" && (
         <div className="flex flex-col gap-2">
-          <label className="flex flex-col gap-1 text-sm">
+          <label className="efb-t flex flex-col gap-1 text-sm">
             <span>Photo de la feuille signée</span>
             <input
               type="file"
               accept="image/png,image/jpeg"
               capture="environment"
               onChange={(e) => void chargerPhoto(e.target.files?.[0] ?? null)}
-              className="text-sm"
+              className="efb-t text-sm"
             />
           </label>
           {image !== null && (
-            <p role="status" className="text-sm text-green-700">
+            <p role="status" className="efb-t text-sm text-green-700">
               Photo prête à être enregistrée.
             </p>
           )}
@@ -620,7 +620,7 @@ function ContresignatureControl({
         />
       )}
 
-      <div className="mt-3 flex flex-wrap gap-4 text-sm">
+      <div className="efb-t mt-3 flex flex-wrap gap-4 text-sm">
         {mode !== "trace" && (
           <button
             type="button"
@@ -649,7 +649,7 @@ function ContresignatureControl({
       </div>
 
       {erreur !== null && (
-        <p role="alert" className="mt-3 text-sm text-red-700">
+        <p role="alert" className="efb-t mt-3 text-sm text-red-700">
           {erreur}
         </p>
       )}
@@ -659,7 +659,7 @@ function ContresignatureControl({
           type="button"
           onClick={envoyer}
           disabled={!pret || isPending}
-          className="rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+          className="efb-t rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
         >
           {isPending ? "Enregistrement…" : "Valider ma contresignature"}
         </button>
@@ -667,7 +667,7 @@ function ContresignatureControl({
           type="button"
           onClick={reinit}
           disabled={isPending}
-          className="text-sm underline underline-offset-4"
+          className="efb-t text-sm underline underline-offset-4"
         >
           Annuler
         </button>

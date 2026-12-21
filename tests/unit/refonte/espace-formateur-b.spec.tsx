@@ -54,10 +54,8 @@ describe("espace formateur v2027, lot B", () => {
   });
 
   it("texte courant : 16 px au téléphone, 15 px au plus sur ordinateur", () => {
-    expect(css).toMatch(/\.text-sm\s*\{\s*font-size:\s*1rem/);
-    expect(css).toMatch(
-      /@media \(min-width: 900px\)[\s\S]*\.text-sm\s*\{\s*font-size:\s*0\.9375rem/,
-    );
+    expect(css).toMatch(/\.efb-t\s*\{\s*font-size:\s*1rem/);
+    expect(css).toMatch(/@media \(min-width: 900px\)[\s\S]*\.efb-t\s*\{\s*font-size:\s*0\.9375rem/);
   });
 
   it("les cinq pages posent la feuille, aucune n'ajoute de <main>", () => {

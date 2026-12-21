@@ -102,13 +102,16 @@ export default async function SeancePage({
       <HabillageFormateurB />
       <div className="space-y-5">
         <div>
-          <Link href={FORMATEUR_BASE_PATH} className="text-terracotta text-xs hover:underline">
+          <Link
+            href={FORMATEUR_BASE_PATH}
+            className="text-terracotta efb-tp efb-lien efb-lhaut text-xs hover:underline"
+          >
             ← Mes séances
           </Link>
           <h1 className="text-mocha mt-1 font-serif text-2xl font-semibold">
             {coachingInterventionLabel(s.interventionSlug)}
           </h1>
-          <p className="text-fg-muted text-sm">
+          <p className="text-fg-muted efb-t text-sm">
             {s.beneficiaireNom ?? "Bénéficiaire non renseigné"}
             {s.beneficiaireEntreprise ? ` · ${s.beneficiaireEntreprise}` : ""}
           </p>

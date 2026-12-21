@@ -73,23 +73,22 @@
   color: var(--color-fg-soft);
 }
 .p27 .efa dt,
-.p27 .efa .text-fg-muted {
+.p27 .efa .efa-att {
   color: var(--color-fg-muted);
 }
 
 /* cartes : toute pièce, bloc ou formulaire encadré */
-.p27 .efa li.rounded-lg,
-.p27 .efa section.rounded-lg,
-.p27 .efa div.rounded-lg,
-.p27 .efa dl.rounded-lg,
-.p27 .efa form.rounded-lg {
+.p27 .efa li.efa-carte,
+.p27 .efa section.efa-carte,
+.p27 .efa div.efa-carte,
+.p27 .efa dl.efa-carte,
+.p27 .efa form.efa-carte {
   background: var(--color-paper);
   border: 1px solid var(--color-sand-deep);
   border-radius: var(--radius-xl);
   padding: 18px;
 }
-.p27 .efa .mt-8,
-.p27 .efa .mt-10 {
+.p27 .efa .efa-esp {
   margin-top: 28px;
 }
 .p27 .efa > ul {
@@ -215,7 +214,7 @@
   cursor: not-allowed;
   opacity: 1;
 }
-.p27 .efa button.border-border,
+.p27 .efa button.efa-btn2,
 .p27 .efa button[aria-pressed="false"] {
   background: var(--color-paper);
   border-color: var(--color-mocha);
@@ -226,7 +225,7 @@
   border-color: var(--color-terracotta);
   color: var(--color-mocha);
 }
-.p27 .efa button.border-border:hover:not(:disabled) {
+.p27 .efa button.efa-btn2:hover:not(:disabled) {
   background: var(--color-sand);
   border-color: var(--color-mocha);
 }

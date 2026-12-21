@@ -72,7 +72,8 @@ describe("page de proposition (F23)", () => {
   it("clé éteinte : aucun habillage 2027 (ni conteneur, ni feuille, ni classe de plus)", async () => {
     const html = await rendu();
     expect(html).not.toContain("p27");
-    expect(html).not.toContain("efa");
+    // Les classes dédiées `efa-*` posées dans le JSX sont inertes sans la feuille : on vérifie conteneur et feuille.
+    expect(html).not.toMatch(/class="efa( |")|efa-m|espace-formateur-a\.css/);
     expect(html.startsWith('<div class="mx-auto max-w-2xl px-4 py-10">')).toBe(true);
   });
   it("clé allumée : habillage du lot A, même contenu, un seul <h1>, aucun <main>", async () => {
