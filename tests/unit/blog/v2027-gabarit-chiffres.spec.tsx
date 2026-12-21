@@ -118,12 +118,12 @@ describe("gabarit Chiffres v2027", () => {
       expect(h).toContain(`<dt>${dt}</dt>`);
   });
 
-  it("nom de la marque : « Observatoire Axion-IA 2026 », jamais « Axion-IA » seul", () => {
+  it("nom de la marque : « Observatoire Axion-IA.com 2026 », jamais « Axion-IA » seul", () => {
     const r = { ...releve, distribution: [{ contentUrl: "https://axion-ia.com/d.csv" }] };
     const s = preparerChiffres2027(entree(corps, r as Releve));
     const json = JSON.stringify(s.jsonLdEnPlus) + tout(s);
-    expect(json).toContain("Observatoire Axion-IA 2026");
-    expect(json).not.toMatch(/Observatoire Axion-IA(?! 2026)/);
+    expect(json).toContain("Observatoire Axion-IA.com 2026");
+    expect(json).not.toMatch(/Observatoire Axion-IA(?!\.com)/);
   });
 
   it("date mal formée : repli sur la date brute, aucune exception", () => {

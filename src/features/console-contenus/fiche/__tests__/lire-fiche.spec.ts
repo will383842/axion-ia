@@ -27,6 +27,7 @@ vi.mock("@/server/content-gen/blog/loader", () => ({
   chargerTypeContenu: async () => "blog_guide",
 }));
 
+import { gabaritPourType } from "@/server/content-gen/blog/gabarits";
 import { lireFiche } from "../lire-fiche";
 
 describe("lireFiche", () => {
@@ -65,5 +66,54 @@ describe("lireFiche", () => {
   it("une panne de la base remonte (jamais transformée en « introuvable »)", async () => {
     h.articleFindUnique.mockRejectedValue(new Error("base indisponible"));
     await expect(lireFiche({ genre: "a", id: "a1" })).rejects.toThrow("base indisponible");
+  });
+
+  describe("gabarit de l'aperçu = gabarit de la page publique", () => {
+    const jobA = (inputPayload: unknown) => ({
+      id: "j1",
+      status: "completed",
+      contentType: "blog_from_title",
+      anchorVilleSlug: null,
+      inputPayload,
+      createdAt: new Date("2026-12-01T00:00:00Z"),
+      outputJsonRaw: { title: "T", body: "<p>Corps</p>" },
+      reviewQueue: null,
+    });
+
+    it("job « à relire » avec modèle 2027 « faq » : gabarit faq", async () => {
+      h.jobFindUnique.mockResolvedValue(jobA({ plan365: { typeDuTitre: 1, modele: "faq" } }));
+      expect(await lireFiche({ genre: "j", id: "j1" })).toMatchObject({ gabarit: "faq" });
+    });
+
+    it("job sans modèle : gabarit du type, comme avant", async () => {
+      h.jobFindUnique.mockResolvedValue(jobA({}));
+      expect(await lireFiche({ genre: "j", id: "j1" })).toMatchObject({
+        gabarit: gabaritPourType("blog_from_title", "<p>Corps</p>"),
+      });
+    });
+
+    it("article publié : le modèle du job lié l'emporte", async () => {
+      h.articleFindUnique.mockResolvedValue({
+        id: "a1",
+        isNews: false,
+        templateVariant: null,
+        status: "published",
+        generatedByJobId: "job-m",
+        translations: [{ slug: "mon-article" }],
+      });
+      h.loadView.mockResolvedValue({
+        title: "T",
+        body: "<p>Corps</p>",
+        excerpt: "",
+        metaDescription: "",
+        directAnswer: null,
+      });
+      h.jobFindUnique.mockResolvedValue({
+        contentType: "blog_from_title",
+        anchorVilleSlug: null,
+        inputPayload: { plan365: { typeDuTitre: 1, modele: "faq" } },
+      });
+      expect(await lireFiche({ genre: "a", id: "a1" })).toMatchObject({ gabarit: "faq" });
+    });
   });
 });

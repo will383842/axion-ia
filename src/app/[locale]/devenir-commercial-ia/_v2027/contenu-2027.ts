@@ -93,6 +93,8 @@ export const PRIMES = {
       texte: "les mêmes paliers, chaque mois",
     },
   ],
+  /** Rappel posé sous les cartes de primes, au plus près des montants : même phrase que le premier écran. */
+  prudence: HERO.prudence,
   regle: "Journée IA apportée et payée",
   detail:
     "Une prime n’existe que pour une Journée IA apportée par vous et payée en entier par l’entreprise. Dans un même mois, seul le plus haut palier atteint est payé. Les conditions de chaque prime sont dans son règlement.",

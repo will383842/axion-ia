@@ -51,13 +51,25 @@ async function avecNouveauxArrivants(fiches: FichePublique[]): Promise<FichePubl
   return fiches.map((f) => (recents.has(f.slug) ? { ...f, nouvelArrivant: true } : f));
 }
 
+/** Points des pages provisoires ; `[]` si les interrupteurs sont éteints OU si la lecture échoue. */
+async function lirePointsProvisoiresSansEchec(): Promise<
+  Awaited<ReturnType<typeof listPointsProvisoires>>
+> {
+  try {
+    return await listPointsProvisoires();
+  } catch {
+    return [];
+  }
+}
+
 async function lireToutesLesFiches(): Promise<FichePublique[]> {
   const [membres, points, provisoires] = await Promise.all([
     listPublishedMembers(),
     listMapPoints(),
     // Pages provisoires visibles (interrupteurs `equipe.page_provisoire` ET `equipe.provisoire_sur_carte` ; sinon `[]`).
     // Points seulement : jamais dans les listes du hub, ni dans le plan du site (`membresIndexablesEquipe`).
-    listPointsProvisoires(),
+    // Une lecture en échec ne fait jamais disparaître les fiches publiées.
+    lirePointsProvisoiresSansEchec(),
   ]);
   const dejaPresents = new Set(points.map((p) => p.slug));
   const logoPhoto = await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto).catch(() => false);
@@ -143,24 +155,35 @@ export async function avecCarteDuHub<H extends { fiches: ReadonlyArray<{ slug: s
  * Base indisponible ou stub : `[]` (la section ne rend rien).
  */
 async function lireEquipeAccueilBrute(): Promise<FichePublique[]> {
-  const [membres, points] = await Promise.all([listPublishedMembers(), listMapPoints()]);
+  const [membres, points, provisoires] = await Promise.all([
+    listPublishedMembers(),
+    listMapPoints(),
+    // Pages provisoires visibles (`[]` tant que `equipe.page_provisoire` et `equipe.provisoire_sur_carte` sont éteints).
+    lirePointsProvisoiresSansEchec(),
+  ]);
   const indexables = membresIndexablesEquipe(membres);
   const slugs = new Set(indexables.map((m) => m.slug));
   const logoPhoto = await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto).catch(() => false);
-  return avecNouveauxArrivants(
-    fichesCarteDepuisPoints(
-      points.filter((p) => slugs.has(p.slug)),
-      indexables,
-      logoPhoto,
-    ),
+  const publiees = fichesCarteDepuisPoints(
+    points.filter((p) => slugs.has(p.slug)),
+    indexables,
+    logoPhoto,
   );
+  // Points seulement (prénom, lieu) : sans doublon avec une fiche publiée, filtre des fiches publiées inchangé.
+  const dejaLa = new Set([...points.map((p) => p.slug), ...publiees.map((f) => f.slug)]);
+  const provisoiresFiches = fichesCarteDepuisPoints(
+    provisoires.filter((p) => !dejaLa.has(p.slug)),
+    [],
+    logoPhoto,
+  );
+  return avecNouveauxArrivants([...publiees, ...provisoiresFiches]);
 }
 
 export async function lireEquipeAccueil(): Promise<FichePublique[]> {
   try {
     const lecture = unstable_cache(
       async () => JSON.stringify(await lireEquipeAccueilBrute()),
-      ["equipe-accueil", "v1"],
+      ["equipe-accueil", "v2"],
       { tags: [ETIQUETTE_CARTE_COLLABORATEURS], revalidate: REVALIDATE_CARTE_S },
     );
     return JSON.parse(await lecture()) as FichePublique[];

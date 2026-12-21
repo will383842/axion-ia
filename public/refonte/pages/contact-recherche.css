@@ -51,7 +51,7 @@
   color: var(--color-fg-soft);
 }
 
-/* Nous écrire : le formulaire passe AVANT « En bref » au téléphone (premier écran), à droite dès 1000 px */
+/* Nous écrire : « En bref » replié, puis le formulaire, puis la frise au téléphone ; formulaire à droite dès 1000 px */
 .p27 .cr-grille {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -67,14 +67,65 @@
   scroll-margin-top: 96px;
 }
 .p27 .cr-bref {
-  margin: 0 0 var(--s-3);
-  padding: var(--s-2) var(--s-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
-  background: var(--color-paper);
+  margin: 0;
+  padding: 0 var(--s-3) var(--s-2);
   font-size: 1rem;
   line-height: 1.5;
   max-width: 60ch;
+}
+.p27 .cr-bref-pl {
+  margin: 0 0 var(--s-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  text-align: left;
+}
+.p27 .cr-bref-pl summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  padding: 0 var(--s-3);
+  cursor: pointer;
+  list-style: none;
+  font-weight: 700;
+}
+.p27 .cr-bref-pl summary::-webkit-details-marker {
+  display: none;
+}
+.p27 .cr-bref-pl summary::after {
+  content: "+" / "";
+  font-size: 1.4rem;
+  color: var(--color-terracotta);
+}
+.p27 .cr-bref-pl[open] summary::after {
+  content: "−" / "";
+}
+/* Au téléphone : titre et appui centrés au-dessus du formulaire. */
+@media (max-width: 999px) {
+  .p27 .cr-titre {
+    text-align: center;
+  }
+  .p27 .cr-titre .p27-h--1 {
+    margin-inline: auto;
+  }
+}
+/* Cibles tactiles de 44 px : champs et case à cocher du formulaire. */
+.p27 .cr-carte input:not([type="checkbox"]):not([type="hidden"]),
+.p27 .cr-carte textarea,
+.p27 .cr-carte select {
+  min-height: 44px;
+}
+.p27 .cr-carte label:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+}
+.p27 .cr-carte input[type="checkbox"] {
+  width: 24px;
+  height: 24px;
+  flex: none;
 }
 .p27 .cr-frise,
 .p27 .cr-tuiles,
@@ -786,4 +837,15 @@ body:has(.p27[data-page="contact"]) .pd-pied {
 }
 .p27 .cr-faq-g .p27-faq details[open]:not(.p27-faq-autres) > summary::after {
   content: "\2212";
+}
+
+/* « En bref » ouvert à l'ordinateur sans JavaScript ; replié au téléphone. */
+@media (min-width: 1000px) {
+  .p27 .cr-bref-pl[data-ouvert-ordi]::details-content {
+    content-visibility: visible;
+    display: block;
+  }
+  .p27 .cr-bref-pl[data-ouvert-ordi] summary::after {
+    content: "−" / "";
+  }
 }

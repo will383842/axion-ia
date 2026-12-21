@@ -14,7 +14,6 @@ import { DESCRIPTION_SERVICE_JOURNEE_IA, remplacerJetons } from "@/content/journ
 import {
   FORMULE_TARIF_OUTRE_MER,
   TITRE_HUB,
-  descriptionHub,
   descriptionRegion,
   descriptionVille,
   enRegion,
@@ -26,17 +25,21 @@ import {
   type VilleLocale,
 } from "@/content/villes/journee-ia-locale";
 
-import { CHEMIN_IMPLANTATIONS, DATE_MAJ_ISO } from "./contenu-2027";
+import { CHEMIN_IMPLANTATIONS, DATE_MAJ_ISO, HUB } from "./contenu-2027";
 
 const PUBLIE_HUB = "2026-05-08";
 const PUBLIE_VILLES = "2026-05-26";
+
+/** Le hub n'écrit aucun délai de remise du rapport : la phrase du Service (texte partagé) est ramenée à « ensuite ». */
+const sansDelaiDeRemise = <T>(noeud: T): T =>
+  JSON.parse(JSON.stringify(noeud).replace(/remis sous \d+ jours ouvrés/g, "remis ensuite")) as T;
 
 export function jsonLdHub(regions: ReadonlyArray<RegionLocale>) {
   return [
     ...buildJourneeIaHubJsonLd({
       path: CHEMIN_IMPLANTATIONS,
       titre: TITRE_HUB,
-      description: descriptionHub(),
+      description: remplacerJetons(HUB.descriptionMeta),
       filAriane: [
         { name: "Accueil", href: "/" },
         { name: "Implantations", href: CHEMIN_IMPLANTATIONS },
@@ -44,7 +47,7 @@ export function jsonLdHub(regions: ReadonlyArray<RegionLocale>) {
       speakable: ["#hero-heading", "[data-en-bref]"],
       datePublished: PUBLIE_HUB,
       dateModified: DATE_MAJ_ISO,
-    }),
+    }).map(sansDelaiDeRemise),
     buildItemListJsonLd({
       locale: "fr",
       path: CHEMIN_IMPLANTATIONS,
