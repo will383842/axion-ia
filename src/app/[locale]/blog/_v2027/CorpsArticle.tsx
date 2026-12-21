@@ -34,6 +34,20 @@ import {
   sceneDe,
 } from "./nv";
 
+/** Compléments déclarés par la page : chaque nœud se rend seul (null ou composant vide = rien). */
+export interface ComplementsArticle2027 {
+  /** Point clé (`Article.keyTakeaway`), texte brut. */
+  readonly keyTakeaway?: string | null;
+  /** Citation d'expert (composant existant, signée « Point de vue d'Axion-IA.com »). */
+  readonly citation?: ReactNode;
+  /** Lien vers la page ville liée à l'article. */
+  readonly ville?: { href: string; nom: string } | null;
+  /** Infographies de la page (images avec texte alternatif français). */
+  readonly infographies?: ReactNode;
+  /** People Also Ask (questions d'autres articles ; aucun JSON-LD propre). */
+  readonly questions?: ReactNode;
+}
+
 export interface PropsArticle2027 {
   /** Adresse de l'article (choix de l'illustration). */
   readonly slug?: string;
@@ -80,8 +94,10 @@ export interface PropsArticle2027 {
   readonly lies: ReadonlyArray<CarteArticle2027>;
   /** Alternative markdown pour les moteurs (articles indexables seulement), comme l'ancien rendu. */
   readonly markdown: { href: string; title: string } | null;
-  /** Non affiché en v2027 (absent de la maquette : infographies, questions associées). Conservé pour la page. */
-  readonly complements: ReactNode;
+  /** Compléments de l'article, chacun rendu à sa place ; un complément absent ne rend rien. */
+  readonly complements: ComplementsArticle2027 | null;
+  /** Maillage vers les pages qui vendent, rendu juste avant l'appel final. */
+  readonly liensCommerciaux?: ReactNode;
   /** Non affiché en v2027 (absent de la maquette : vidéo, lettre, liens commerciaux). Conservé pour la page. */
   readonly fin: ReactNode;
 }
@@ -319,6 +335,12 @@ export function CorpsArticle2027(p: PropsArticle2027) {
                   </nav>
                 ) : null}
                 <div className="a-main">
+                  {p.complements?.keyTakeaway?.trim() ? (
+                    <aside className="a-ess" data-aeo="key-point" data-en-bref>
+                      <h2>Point clé</h2>
+                      <p>{p.complements.keyTakeaway.trim()}</p>
+                    </aside>
+                  ) : null}
                   {p.essentiel ? (
                     <section className="a-ess" aria-labelledby="t-ess">
                       <h2 id="t-ess">L’essentiel</h2>
@@ -342,6 +364,17 @@ export function CorpsArticle2027(p: PropsArticle2027) {
                     id="corps-article"
                     dangerouslySetInnerHTML={{ __html: sectionner(p.html) }}
                   />
+                  {p.complements?.citation}
+                  {p.complements?.ville ? (
+                    <p className="a-ia">
+                      Cet article concerne{" "}
+                      <Link href={p.complements.ville.href} prefetch={false}>
+                        l’IA à {p.complements.ville.nom}
+                      </Link>{" "}
+                      : voir la page locale.
+                    </p>
+                  ) : null}
+                  {p.complements?.infographies}
                   <p className="a-ia">
                     <strong>Rédaction.</strong> Article rédigé avec l’aide d’une IA générative, sous
                     la direction de{" "}
@@ -387,6 +420,8 @@ export function CorpsArticle2027(p: PropsArticle2027) {
           </section>
         ) : null}
 
+        {p.complements?.questions}
+
         {p.sources.length > 0 ? (
           <div className="bl-pied p27-in">
             <ArticleSources
@@ -407,6 +442,8 @@ export function CorpsArticle2027(p: PropsArticle2027) {
             </div>
           </section>
         ) : null}
+
+        {p.liensCommerciaux}
 
         <NuitB
           depuis="blog-article"
