@@ -106,9 +106,9 @@ export function ChassisJeton({
               )}
             </div>
           </header>
-          <main className="mn" id="contenu" tabIndex={-1}>
+          <div className="mn" id="contenu" tabIndex={-1}>
             {children}
-          </main>
+          </div>
           <Pied complet={false} />
         </div>
       </div>
@@ -188,9 +188,9 @@ export function ChassisStagiaire({
               </div>
             </div>
           </header>
-          <main className="mn" id="contenu" tabIndex={-1}>
+          <div className="mn" id="contenu" tabIndex={-1}>
             {children}
-          </main>
+          </div>
           <Pied complet />
           <nav className="tabs-m" aria-label="Mon espace">
             {navigation

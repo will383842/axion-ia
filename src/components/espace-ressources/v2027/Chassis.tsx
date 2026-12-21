@@ -99,9 +99,9 @@ export function Chassis({
               ) : null}
             </div>
           </header>
-          <main className="mn" id="contenu">
+          <div className="mn" id="contenu">
             {children}
-          </main>
+          </div>
           <footer className="ft">
             <div className="ft-in">
               {courrierSeulement ? (
