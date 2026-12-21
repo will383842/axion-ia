@@ -165,7 +165,7 @@
 
 /* Photos du fondateur à télécharger */
 .p27 .pr-photos { list-style: none; margin: 0 0 var(--s-3); padding: 0; display: grid; gap: var(--s-4); }
-@media (min-width: 700px) { .p27 .pr-photos { grid-template-columns: repeat(2, minmax(0, 280px)); } }
+@media (min-width: 700px) { .p27 .pr-photos { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); } }
 .p27 .pr-photos figure { margin: 0 0 var(--s-2); }
 .p27 .pr-photos img { display: block; width: 100%; height: auto; border-radius: var(--radius-card); }
 .p27 .pr-photos figcaption { margin-top: var(--s-1); }
