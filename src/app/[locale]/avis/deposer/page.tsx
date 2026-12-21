@@ -15,6 +15,7 @@ import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { ShieldCheck, Star, MessageSquareReply } from "lucide-react";
 import { routing } from "@/i18n/routing";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { Section } from "@/components/layout/Section";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
@@ -34,6 +35,14 @@ export const revalidate = 3600;
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  if (await pageNouvelle("avis-deposer", locale)) {
+    const { metaStatique2027, DESCRIPTION_DEPOSER, TITRE_DEPOSER } =
+      await import("../_v2027/meta-2027");
+    return avecApercu(
+      "avis-deposer",
+      await metaStatique2027("/avis/deposer", TITRE_DEPOSER, DESCRIPTION_DEPOSER),
+    );
+  }
   return buildProductMetadata({
     locale,
     path: "/avis/deposer",
@@ -52,6 +61,10 @@ export default async function DeposerAvisPage({ params }: Props) {
   setRequestLocale(locale);
   // Les liens vers le hub /avis ne s'affichent que s'il existe (≥ 1 avis publié).
   const hubAvisOuvert = await avisPublies();
+  if (await pageNouvelle("avis-deposer", locale)) {
+    const { CorpsDeposer2027 } = await import("../_v2027/CorpsDeposer");
+    return <CorpsDeposer2027 hubOuvert={hubAvisOuvert} />;
+  }
 
   const webPageJsonLd = buildWebPageJsonLd({
     locale,
