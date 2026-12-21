@@ -452,9 +452,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
         }
         attribution={attribution}
         licence={logo || reservee ? "Tous droits réservés" : `${licenseLabel}, avec crédit`}
-        licenceHref={
-          logo || reservee ? undefined : "https://creativecommons.org/licenses/by/4.0/"
-        }
+        licenceHref={logo || reservee ? undefined : "https://creativecommons.org/licenses/by/4.0/"}
         telechargerJpeg={dlJpeg}
         telechargerWebp={dlWebp}
         details={details}
