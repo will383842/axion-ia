@@ -107,6 +107,9 @@ describe("lien personnel de réservation", () => {
   it("interrupteur allumé : un <details> replié, pour les seules déclarations réservées", async () => {
     vi.stubEnv("APPORTEURS_LIEN_RESERVATION_ENABLED", "true");
     const html = await rendre();
+    // La carte garde sa marge et passe à la ligne : deux classes distinctes, jamais « p-4flex-wrap ».
+    expect(html).toContain("border flex-wrap p-4");
+    expect(html).not.toContain("p-4flex-wrap");
     expect(h.codes).toHaveBeenCalledTimes(1);
     expect(h.codes).toHaveBeenCalledWith(["a"]);
     expect(h.assurer).toHaveBeenCalledWith("a");

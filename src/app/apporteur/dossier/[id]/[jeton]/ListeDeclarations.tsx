@@ -90,7 +90,7 @@ export function ListeDeclarations({
           {declarations.map((d) => (
             <li
               key={d.id}
-              className={`bg-paper border-border flex min-w-0 items-start justify-between gap-3 rounded-2xl border p-4${d.lienReservation ? "flex-wrap" : ""}`}
+              className={`bg-paper border-border flex min-w-0 items-start justify-between gap-3 rounded-2xl border ${d.lienReservation ? "flex-wrap p-4" : "p-4"}`}
             >
               <div className="min-w-0">
                 <p className="text-[17px] font-bold break-words">{d.denomination}</p>

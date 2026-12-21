@@ -55,6 +55,11 @@ export function etapesApres(
   return etapesMiseEnRelation(prenom, accord, promesse).map((e) => `${e.titre}. ${e.texte}`);
 }
 
+/** Un rappel n'est annoncé que si la case est cochée ET qu'un numéro a été saisi. */
+export function rappelAnnonce(caseCochee: boolean, telephone: string): boolean {
+  return caseCochee && telephone.trim() !== "";
+}
+
 export type Erreurs = Partial<
   Record<"nom" | "entreprise" | "siret" | "email" | "telephone" | "message" | "consent", string>
 >;

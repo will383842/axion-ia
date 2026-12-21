@@ -34,8 +34,8 @@ export async function VueEntreprises({
    * Le formulaire de déclaration (composant client), construit par la PAGE de l'apporteur à
    * partir des lignes « comment ça marche » : cette vue n'importe pas ce composant, donc la page
    * console (lecture seule) n'embarque pas le formulaire. Ignoré en console. (Elle importe en revanche
-   * `ListeDeclarations`, composant client, qui porte le bloc du lien de réservation : repliée tant
-   * qu'aucun lien n'est passé, la liste reste du texte.)
+   * `ListeDeclarations`, composant serveur : dans le bloc du lien de réservation, seul le bouton
+   * « Copier » est un composant client.)
    */
   declaration?: (lignes: ReturnType<typeof lignesComment>) => React.ReactNode;
   /**

@@ -24,6 +24,7 @@ import { classeEvenementAppel } from "@/lib/appel/evenement-appel";
 import type { IssueEquipe } from "@/lib/equipe/reussite-client";
 import {
   mentionTransmission,
+  rappelAnnonce,
   scinderNom,
   validerEcrireA,
   type Erreurs,
@@ -151,7 +152,7 @@ export function FormulaireEcrireA({
         return;
       }
       setIssue(r.equipe ?? null);
-      setRappel(donnees.get("rappel") === "on" && valeurs.telephone.trim() !== "");
+      setRappel(rappelAnnonce(donnees.get("rappel") === "on", valeurs.telephone));
       setEnvoye(true);
     } catch (err) {
       reset();
