@@ -99,7 +99,7 @@ export function CorpsFiche2027({ id }: { id: string }) {
           {q.points.length > 0 ? (
             <aside className="fq-kp" aria-labelledby="titre-points">
               <h2 id="titre-points">À retenir</h2>
-              <ul className="fq-mcar" tabIndex={0} role="region" aria-label="À retenir">
+              <ul className="fq-mcar" tabIndex={0} aria-label="À retenir">
                 {q.points.map((p) => (
                   <li key={p}>
                     <Pic nom="check" className="fq-ok" />
@@ -121,7 +121,7 @@ export function CorpsFiche2027({ id }: { id: string }) {
           <dl
             className="fq-fait fq-mcar"
             tabIndex={0}
-            role="region"
+
             aria-label="Les chiffres à retenir"
           >
             {q.chiffres.map((c) => (
@@ -142,7 +142,7 @@ export function CorpsFiche2027({ id }: { id: string }) {
             texte={{ avant: "Comment ça se ", accent: "passe" }}
             id="titre-etapes"
           />
-          <ol className="fq-chem fq-mcar" tabIndex={0} role="region" aria-label="Les étapes">
+          <ol className="fq-chem fq-mcar" tabIndex={0} aria-label="Les étapes">
             {q.etapes.map((e) => (
               <li key={e.titre}>
                 <details className="fq-repli fq-cd">
@@ -161,7 +161,7 @@ export function CorpsFiche2027({ id }: { id: string }) {
       {q.nuances.length > 0 ? (
         <Section fond="mocha" id="nuances" etiquette="titre-nuances">
           <Titre niveau={2} texte={{ avant: "Ne pas ", accent: "confondre" }} id="titre-nuances" />
-          <ul className="fq-nu fq-mcar" tabIndex={0} role="region" aria-label="Ne pas confondre">
+          <ul className="fq-nu fq-mcar" tabIndex={0} aria-label="Ne pas confondre">
             {q.nuances.map((n) => (
               <li key={n.titre}>
                 <details className="fq-repli fq-cd">

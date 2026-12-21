@@ -376,3 +376,21 @@
 
 /* Sans JavaScript : la famille visée par une ancre (#famille-…, #mot) est ouverte */
 .p27 .gr-fam:has(:target):not([open])::details-content,.p27 .gr-fam:target:not([open])::details-content{content-visibility:visible;display:block;height:auto}
+
+/* Plancher de lisibilité (E2E-C2) : texte courant du glossaire à 16 px au moins, à toutes les largeurs. */
+.p27[data-page="glossaire"] .gr-rech output,
+.p27[data-page="glossaire-fiche"] .gr-rech output,
+.p27[data-page="glossaire"] .gr-tt small,
+.p27[data-page="glossaire"] .gr-fam > summary .gr-k,
+.p27[data-page="glossaire"] .gr-liens small,
+.p27[data-page="glossaire-fiche"] .gr-hero .gr-cap,
+.p27[data-page="glossaire-fiche"] .gr-def b,
+.p27[data-page="glossaire-fiche"] .gr-lies li > span,
+.p27[data-page="glossaire-fiche"] .gr-ia {
+  font-size: 1rem;
+}
+@media (max-width: 767px) {
+  .p27[data-page="glossaire-fiche"] .gr-vue {
+    font-size: 1rem;
+  }
+}

@@ -225,3 +225,11 @@
 .p27[data-page="ressources"] .gr-hero .rs-peche{fill:var(--color-pep-vert-light)}
 .p27[data-page="ressources"] .gr-rss .gr-lf{color:inherit;font:700 1rem/1;text-decoration:underline;text-underline-offset:4px}
 .p27[data-page="ressources"] .gr-rss .gr-lf svg{width:20px;height:20px}
+
+/* Plancher de lisibilité (E2E-C2) : texte courant des ressources à 16 px au moins, à toutes les largeurs. */
+.p27[data-page="ressources"] .gr-note,
+.p27[data-page="ressources"] .gr-toutes small,
+.p27[data-page="ressources"] .gr-flux .gr-meta,
+.p27[data-page="ressources"] .gr-flux p {
+  font-size: 1rem;
+}

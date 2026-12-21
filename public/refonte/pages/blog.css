@@ -980,3 +980,20 @@
 
 /* Sans JavaScript : accordéons repliés au téléphone (sauf le premier), déroulés à l'ordinateur */
 @media(min-width:768px){.p27 .bgp details[data-m]:not([open])::details-content{content-visibility:visible;display:block;height:auto}}
+
+/* Plancher de lisibilité (E2E-C2) : texte courant du blog (hub, rubriques, article) à 16 px au moins dès 768 px ; au téléphone les règles ci-dessus le tenaient déjà. */
+.p27 .bgp .b-fil,
+.p27 .bgp .b-meta,
+.p27 .bgp .b-rech output,
+.p27 .bgp .b-rech button.go,
+.p27 .bgp .b-chip,
+.p27 .bgp .b-rub small,
+.p27 .bgp .b-rub .go,
+.p27 .bgp .b-loin small,
+.p27 .bgp .b-pastille,
+.p27 .bgp .b-majv,
+.p27 .bgp .a-by,
+.p27 .bgp .a-by .dates,
+.p27 .bgp .a-som a {
+  font-size: 1rem;
+}

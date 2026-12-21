@@ -304,7 +304,7 @@ export function CorpsAiAct2027() {
           titre={{ avant: "Les dates à ", accent: "retenir" }}
           appui="Une application par étapes."
         >
-          <ol className="fq-frise fq-mcar" tabIndex={0} role="region" aria-label="Les dates clés">
+          <ol className="fq-frise fq-mcar" tabIndex={0} aria-label="Les dates clés">
             {AI_ACT.frise.map((f) => (
               <li key={f.date}>
                 <time>{f.date}</time>
@@ -328,7 +328,7 @@ export function CorpsAiAct2027() {
           <ul
             className="fq-art fq-mcar"
             tabIndex={0}
-            role="region"
+
             aria-label="Les articles du règlement"
           >
             {AI_ACT.articles.map((a) => (
@@ -387,7 +387,7 @@ export function CorpsAiAct2027() {
           <ol
             className="fq-ge fq-mcar"
             tabIndex={0}
-            role="region"
+
             aria-label="Les gestes pour commencer"
           >
             {AI_ACT.gestes.map((g) => (

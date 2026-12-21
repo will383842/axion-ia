@@ -3138,3 +3138,23 @@
     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   }
 }
+
+/* Plancher de lisibilité (E2E-C2) : tout texte courant de la FAQ et de l'AI Act reste à 16 px au moins, à toutes les largeurs.
+   Les tailles de 14 et 15 px venaient de la maquette pour le téléphone seulement ; le contrôle « texte ≥ 16 px » vaut partout. */
+.p27 .fq-hero--brique .fq-carte-bref b,
+.p27 .fq-hero--brique .fq-maj,
+.p27 .fq-hero--brique .p27-fil,
+.p27 .fq-tuiles small,
+.p27 .fq-offres a,
+.p27 .fq-idx .fq-k,
+.p27 .fq-cap,
+.p27 .fq-rech output,
+.p27 .fq-som h2,
+.p27 .fq-art details p,
+.p27 .fq-ai-src,
+.p27 .fq-k-bref,
+.p27 .fq-k-maj,
+.p27 .fq-k-ia,
+.p27 .fq-k-lies small {
+  font-size: 1rem;
+}

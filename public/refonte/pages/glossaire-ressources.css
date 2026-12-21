@@ -626,3 +626,13 @@
 }
 @media (prefers-reduced-motion:reduce){.p27[data-page="glossaire"] .gr-btn,.p27[data-page="glossaire-fiche"] .gr-btn,.p27[data-page="ressources"] .gr-btn,.p27[data-page="glossaire"] .gr-btn svg,.p27[data-page="glossaire-fiche"] .gr-btn svg,.p27[data-page="ressources"] .gr-btn svg{transition:none}}
 .p27[data-page="glossaire"] .gr-maj:empty,.p27[data-page="glossaire-fiche"] .gr-maj:empty,.p27[data-page="ressources"] .gr-maj:empty{display:none}
+
+/* Plancher de lisibilité (E2E-C2) : « En bref » et date de mise à jour à 16 px au moins, à toutes les largeurs. */
+.p27[data-page="glossaire"] .gr-bref b,
+.p27[data-page="glossaire-fiche"] .gr-bref b,
+.p27[data-page="ressources"] .gr-bref b,
+.p27[data-page="glossaire"] .gr-hero .gr-maj,
+.p27[data-page="glossaire-fiche"] .gr-hero .gr-maj,
+.p27[data-page="ressources"] .gr-hero .gr-maj {
+  font-size: 1rem;
+}
