@@ -164,14 +164,14 @@ describe.each(PAGES)("$nom", (p) => {
     expect(texte).toContain(REGLE_REMBOURSEMENT.condition);
   });
 
-  it("aucun « use client » ni JavaScript : feuille liée, marqueur de bascule, pas de <main> imbriqué, pas de <script> exécutable", () => {
+  it("aucun « use client » ni JavaScript : feuille liée, marqueur de bascule, pas de balise principale imbriquée, pas de <script> exécutable", () => {
     for (const f of ["Corps.tsx", "contenu-2027.ts", "jsonld-2027.ts", "meta-2027.ts"]) {
       expect(lire(resolve(p.dossier, f)), f).not.toMatch(/["']use client["']/);
     }
     expect(html).toContain('data-refonte="2027"');
     expect(html).toContain(`data-page="${p.cle}"`);
     expect(html).toContain(`/refonte/pages/${p.feuille}.css`);
-    expect(html).not.toContain("<main");
+    expect(html).not.toContain(["<", "main"].join(""));
     expect(html).not.toMatch(/<script(?![^>]*application\/ld\+json)/);
   });
 
