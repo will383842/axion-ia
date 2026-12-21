@@ -100,6 +100,17 @@ describe("interrupteur", () => {
       "sites-web-gabarit",
       "contact",
       "appel",
+      "faq",
+      "faq-thematique",
+      "faq-fiche",
+      "ai-act",
+      "secteurs",
+      "secteur",
+      "blog",
+      "blog-article",
+      "glossaire",
+      "glossaire-fiche",
+      "ressources",
     ];
     expect(REFONTE.header).toBe("nouvelle");
     expect(REFONTE.footer).toBe("nouvelle");

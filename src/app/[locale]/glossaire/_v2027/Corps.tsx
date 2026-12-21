@@ -9,7 +9,7 @@ import {
   getGlossaryTermBySlug,
   type GlossaryCategory,
 } from "@/content/glossary-extension";
-import { AppelFinal2027, FeuillesGlossaire2027, Heros2027, dateLisible } from "./commun";
+import { FeuillesGlossaire2027, Heros2027, NuitFinale2027, dateLisible } from "./commun";
 import { PICTO_FAMILLE, Picto2027, VisuelAZ } from "./Pictos";
 import { RechercheMots } from "./RechercheMots";
 import {
@@ -66,10 +66,10 @@ export function CorpsGlossaire2027() {
 
       <Section id="familles" etiquette="t-fam">
         <Titre niveau={2} texte={{ avant: "Choisissez une ", accent: "famille" }} id="t-fam" />
-        <ul className="gr-grille gr-grille--3">
+        <ul className="gr-th">
           {groupes.map((g) => (
             <li key={g.cat}>
-              <a className={`gr-carte ${TEINTES_FAMILLES[g.cat]}`} href={`#famille-${g.cat}`}>
+              <a className={`gr-tt ${TEINTES_FAMILLES[g.cat]}`} href={`#famille-${g.cat}`}>
                 <span className="gr-n" aria-hidden="true" data-n={g.termes.length} />
                 <span className="gr-ic">
                   <Picto2027 nom={PICTO_FAMILLE[g.cat]} />
@@ -89,28 +89,31 @@ export function CorpsGlossaire2027() {
 
       <Section fond="mocha" id="demarrer" etiquette="t-dep">
         <Titre niveau={2} texte={{ avant: "Six mots pour ", accent: "commencer" }} id="t-dep" />
-        <ul className="gr-grille gr-grille--3">
+        <ul className="gr-dep">
           {demarrer.map((t) => (
             <li key={t.slug}>
-              <div className="gr-carte">
-                <h3>{t.term}</h3>
-                <p>{t.definition}</p>
-                <Link
-                  href={`/fr/glossaire/${t.slug}`}
-                  prefetch={false}
-                  aria-label={`Lire la définition : ${t.term}`}
-                >
-                  Lire la définition
-                  <Picto2027 nom="fleche" />
-                </Link>
-              </div>
+              <h3>{t.term}</h3>
+              <p>{t.definition}</p>
+              <Link
+                className="gr-lf"
+                href={`/fr/glossaire/${t.slug}`}
+                prefetch={false}
+                aria-label={`Lire la définition : ${t.term}`}
+              >
+                Lire la définition
+                <Picto2027 nom="fleche" />
+              </Link>
             </li>
           ))}
         </ul>
       </Section>
 
       <Section id="lire" etiquette="t-lire">
-        <Titre niveau={2} texte="Comment lire ce glossaire" id="t-lire" />
+        <Titre
+          niveau={2}
+          texte={{ avant: "Comment ", accent: "lire", apres: " ce glossaire" }}
+          id="t-lire"
+        />
         <p>
           Chaque mot a sa propre page : une définition claire, un exemple concret et les limites à
           connaître. Cette page sert de sommaire, avec l’idée générale de chaque mot en une ligne.
@@ -129,7 +132,7 @@ export function CorpsGlossaire2027() {
         />
         <div className="gr-idx">
           {groupes.map((g) => (
-            <details key={g.cat} className="gr-fam" id={`famille-${g.cat}`} open>
+            <details key={g.cat} className="gr-fam" id={`famille-${g.cat}`}>
               <summary>
                 <span className={`gr-pt ${TEINTES_FAMILLES[g.cat]}`}>
                   <Picto2027 nom={PICTO_FAMILLE[g.cat]} />
@@ -156,10 +159,10 @@ export function CorpsGlossaire2027() {
 
       <Section id="suite" etiquette="t-suite">
         <Titre niveau={2} texte={{ avant: "Pour aller ", accent: "plus loin" }} id="t-suite" />
-        <ul className="gr-grille">
+        <ul className="gr-liens">
           {POUR_ALLER_PLUS_LOIN.map((l) => (
             <li key={l.href}>
-              <Link className="gr-carte gr-lien-carte" href={l.href} prefetch={false}>
+              <Link href={l.href} prefetch={false}>
                 <span>
                   <b>{l.titre}</b>
                   <small>{l.appui}</small>
@@ -171,13 +174,9 @@ export function CorpsGlossaire2027() {
         </ul>
       </Section>
 
-      <AppelFinal2027
-        titre={{
-          avant: "Du temps rendu à vos équipes, ",
-          accent: "chez vous",
-          apres: " ? Parlons-en.",
-        }}
+      <NuitFinale2027
         depuis="glossaire"
+        appui="Un échange, en visio ou par téléphone, gratuit et sans engagement."
       />
     </CadrePage2027>
   );

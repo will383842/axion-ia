@@ -1,6 +1,6 @@
 /**
- * Champ « Rechercher une question » du hub FAQ (maquette 24-faq). Serveur seulement, sans JavaScript client :
- * le formulaire envoie la recherche à la page de recherche du site ; l'index complet reste lisible en dessous.
+ * Champ « Rechercher une question » du hub FAQ (maquette 24-faq), sans JavaScript : le formulaire envoie la recherche à
+ * la page de recherche du site. L'index des questions reste lisible en entier dans la page.
  */
 import { Pic } from "./icones";
 

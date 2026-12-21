@@ -48,8 +48,8 @@ export const DELAI_VIREMENT_REMBOURSEMENT_JOURS = 30;
  */
 export const SEUIL_REMBOURSEMENT_EUR = 10000;
 
-/** Le seuil écrit « 10 000 € » (mise en forme de `formatAmount`, sans « HT » : la phrase l'ajoute). */
-function seuilEcrit(): string {
+/** Le seuil écrit « 10 000 € » (mise en forme de `formatAmount`, sans « HT » : la phrase l'ajoute). Lu aussi par les pages publiques. */
+export function seuilEcrit(): string {
   return formatAmount(SEUIL_REMBOURSEMENT_EUR, "fr", { compact: true });
 }
 

@@ -48,6 +48,17 @@ describe("interrupteur des pages", () => {
       "sites-web-gabarit",
       "contact",
       "appel",
+      "faq",
+      "faq-thematique",
+      "faq-fiche",
+      "ai-act",
+      "secteurs",
+      "secteur",
+      "blog",
+      "blog-article",
+      "glossaire",
+      "glossaire-fiche",
+      "ressources",
     ];
     for (const [cle, valeur] of Object.entries(REFONTE.pages))
       expect([cle, valeur]).toEqual([cle, allumees.includes(cle) ? "nouvelle" : "ancienne"]);

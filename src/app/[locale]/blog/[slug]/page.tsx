@@ -67,7 +67,7 @@ import {
   photoAffichable,
   urlUnsplashLargeur,
 } from "@/lib/images/photo-unsplash";
-import { ArticleFaq } from "@/components/content-gen/ArticleFaq";
+import { ArticleFaq, itemsPourJsonLd } from "@/components/content-gen/ArticleFaq";
 import { ArticleSources, aDesSourcesAffichables } from "@/components/content-gen/ArticleSources";
 import { ArticleKeyTakeaway } from "@/components/content-gen/ArticleKeyTakeaway";
 import { ArticleExpertQuote } from "@/components/content-gen/ArticleExpertQuote";
@@ -649,20 +649,15 @@ export default async function BlogArticle({ params }: Props) {
         auteur={{
           nom: byline.nom,
           href: byline.href,
-          role: byline.bio,
+          role: "Fondateur d’Axion-IA.com",
           avatarUrl: byline.avatarUrl,
         }}
         html={dbBodyHtml}
         sommaire={tocItems.map((t) => ({ anchor: t.anchor, title: t.title }))}
         essentiel={tldrText}
-        faqNode={
-          <ArticleFaq
-            items={faqItemsAffiches}
-            sansJsonLd={faqJsonLdParLaPage}
-            locale={loc}
-            dateModified={view.updatedAt ?? view.publishedAt}
-          />
-        }
+        slug={slug}
+        faqItems={itemsPourJsonLd(faqItemsAffiches)}
+        faqSansJsonLd={faqJsonLdParLaPage}
         photo={
           view.featuredImage
             ? {
@@ -683,7 +678,7 @@ export default async function BlogArticle({ params }: Props) {
         sources={view.citations}
         sourcesVerifiees={sourcesVerifiees}
         voisins={{ prev: adjacent.prev, next: adjacent.next }}
-        lies={related.map((r) => ({
+        lies={related.slice(0, 3).map((r) => ({
           slug: r.slug,
           titre: r.title,
           chapo: r.excerpt,

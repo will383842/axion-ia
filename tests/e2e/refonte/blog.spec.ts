@@ -61,13 +61,16 @@ async function controlesCommuns(
   );
   expect(petits).toEqual([]);
 
-  // Images : affichées à leur proportion (jamais déformées).
+  // Images : affichées à leur proportion (jamais déformées). Une image en
+  // `object-fit: cover` est recadrée, pas étirée : la maquette recadre la
+  // photo d'article en 2/1 dès 768 px (cadre ≠ proportion du fichier 16/9).
   const deformees = await page.evaluate(() =>
     [...document.querySelectorAll(".p27 img")]
       .filter((i) => {
         const im = i as HTMLImageElement;
         const b = im.getBoundingClientRect();
         if (!im.complete || !im.naturalWidth || b.width === 0) return false;
+        if (getComputedStyle(im).objectFit === "cover") return false;
         return Math.abs(b.width / b.height - im.naturalWidth / im.naturalHeight) > 0.12;
       })
       .map((i) => (i as HTMLImageElement).src)

@@ -95,6 +95,7 @@ export function jsonLdAiAct() {
       name: AI_ACT.h1Texte,
       description: AI_ACT.descriptionMeta,
       dateModified: DATE_MAJ_ISO,
+      extra: { author: { "@id": `${SITE_URL}/#organization` } },
       breadcrumb: { "@id": `${url(chemin)}#breadcrumb` },
       speakable: { selectors: SELECTEURS },
       about: { "@type": "Legislation", name: AI_ACT.sourceNom, url: AI_ACT.sourceUrl },
@@ -102,7 +103,7 @@ export function jsonLdAiAct() {
     buildFaqJsonLd({
       items: AI_ACT.faq.map((f) => ({ question: f.q, answer: f.r })),
       authorId: `${SITE_URL}/#organization`,
-      dateModified: DATE_MAJ_ISO,
+      dateModified: AI_ACT.majIso,
       speakable: false,
     }),
   ];
