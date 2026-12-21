@@ -48,7 +48,7 @@ const dossier: DossierPublic = {
 
 const ANCIEN_4_5 = ACCEPTATIONS.find((a) => a.cle === "art_4_5")!.texte;
 
-function rendre(versionContrat?: string) {
+function rendre(versionContrat?: string, versionAffichee?: string) {
   return render(
     <DossierEnLigne
       dossier={dossier}
@@ -58,6 +58,7 @@ function rendre(versionContrat?: string) {
       urlPdf="/pdf"
       departementsPageProvisoire={[{ code: "38", nom: "Isère" }]}
       {...(versionContrat ? { versionContrat } : {})}
+      {...(versionAffichee ? { versionAffichee } : {})}
     />,
   );
 }
@@ -67,6 +68,41 @@ beforeEach(() => {
   Element.prototype.scrollIntoView = vi.fn();
 });
 afterEach(cleanup);
+
+describe("écran de signature : version et lien PDF (recette lot 1, G1 et M1)", () => {
+  it("la version proposée est écrite au-dessus du contrat, telle que passée par le serveur", () => {
+    rendre("2.11", "2.11");
+    expect(screen.getByTestId("version-contrat").textContent).toBe("Version 2.11");
+    cleanup();
+    rendre(undefined, "2.9");
+    expect(screen.getByTestId("version-contrat").textContent).toBe("Version 2.9");
+  });
+
+  it("sans version passée : aucune ligne de version, rien d'écrit en dur", () => {
+    rendre();
+    expect(screen.queryByTestId("version-contrat")).toBeNull();
+  });
+
+  it("le lien « Télécharger en PDF » est AU-DESSUS et au-dessous du cadre du contrat, vers le même PDF", () => {
+    rendre();
+    const liens = screen.getAllByRole("link", { name: /Télécharger en PDF/ });
+    expect(liens).toHaveLength(2);
+    expect(liens.every((l) => l.getAttribute("href") === "/pdf")).toBe(true);
+    const cadre = document.querySelector<HTMLElement>("div[role=region]")!;
+    expect(
+      liens[0]!.compareDocumentPosition(cadre) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      liens[1]!.compareDocumentPosition(cadre) & Node.DOCUMENT_POSITION_PRECEDING,
+    ).toBeTruthy();
+  });
+
+  it("la hauteur du cadre suit l'écran, avec un plancher qui évite la fenêtre de 8 lignes", () => {
+    rendre();
+    const cadre = document.querySelector<HTMLElement>("div[role=region]")!;
+    expect(cadre.className).toContain("max-h-[max(55vh,24rem)]");
+  });
+});
 
 describe("écran de signature, contrat 2.11", () => {
   it("la case « art. 4.5 » dit ce que le texte 2.11 annonce (réservation d'un rendez-vous)", () => {
