@@ -55,7 +55,7 @@ import { ArticlePrevNext } from "@/components/content-gen/ArticlePrevNext";
 import { ArticlePeopleAlsoAsk } from "@/components/content-gen/ArticlePeopleAlsoAsk";
 import { ArticleNewsletterInline } from "@/components/content-gen/ArticleNewsletterInline";
 import { gabaritsV2Actifs } from "@/lib/blog/gabarits-v2";
-import { gabaritPourJob } from "@/server/content-gen/blog/gabarits";
+import { gabaritPourJob, type GabaritArticle } from "@/server/content-gen/blog/gabarits";
 import { ArticleGabarit } from "@/components/article-v2/ArticleGabarit";
 import { findArticleTombstone } from "@/server/content-gen/tombstone";
 import { Tombstone } from "@/components/content-gen/Tombstone";
@@ -638,8 +638,23 @@ export default async function BlogArticle({ params }: Props) {
     const { CorpsArticle2027 } = await import("../_v2027/CorpsArticle");
     const { hrefVilleComplement } = await import("../_v2027/href-ville");
     const byline = bylineAuteurArticle(loc);
+    // Gabarit (C30) : derrière le même drapeau que le bloc des gabarits ; éteint, aucune requête
+    // et rendu identique à avant.
+    let gabarit2027: GabaritArticle | undefined;
+    let jsonLdGabarit2027: Array<Record<string, unknown>> = [];
+    if (gabaritsV2Actifs()) {
+      const { jsonLdDuGabarit2027 } = await import("../_v2027/gabarit-presentation");
+      gabarit2027 = gabaritPourJob(await chargerJobGabarit(view), dbBodyHtml, view.title);
+      jsonLdGabarit2027 = jsonLdDuGabarit2027(gabarit2027, {
+        html: dbBodyHtml,
+        titre: view.title,
+        pageUrl,
+        categorySlug: view.categorySlug,
+      });
+    }
     return (
       <CorpsArticle2027
+        {...(gabarit2027 ? { gabarit: gabarit2027, jsonLdGabarit: jsonLdGabarit2027 } : {})}
         titre={view.title}
         chapo={chapo}
         categorySlug={view.categorySlug}
