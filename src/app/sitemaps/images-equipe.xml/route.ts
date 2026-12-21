@@ -21,6 +21,7 @@ import {
 } from "@/lib/seo/sitemap-erreur";
 import { SITEMAP_CACHE_HEADER } from "@/server/image-bank/constants";
 import { escapeXml } from "@/lib/xml";
+import { PHOTOS_PRESSE_FONDATEUR } from "@/content/presse-photos-fondateur";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -52,6 +53,13 @@ export async function GET(): Promise<Response> {
       `  <url>\n    <loc>${escapeXml(`${SITE_URL}/fr/equipe/${williams.slug}`)}</loc>\n    <lastmod>${escapeXml(lastmodFondateur)}</lastmod>\n    <image:image>\n      <image:loc>${escapeXml(`${SITE_URL}${williams.photo.src}`)}</image:loc>\n      <image:caption>${escapeXml(williams.photo.alt)}</image:caption>\n      <image:title>${escapeXml(williams.photo.alt)}</image:title>\n    </image:image>\n  </url>`,
     );
   }
+  // Photos de presse du fondateur (copies sous /images/presse/, non cachées de Google) : page kit média.
+  entrees.push(
+    `  <url>\n    <loc>${escapeXml(`${SITE_URL}/fr/presse/kit-media`)}</loc>\n    <lastmod>${escapeXml(lastmodFondateur)}</lastmod>\n${PHOTOS_PRESSE_FONDATEUR.map(
+      (ph) =>
+        `    <image:image>\n      <image:loc>${escapeXml(`${SITE_URL}${ph.src}`)}</image:loc>\n      <image:caption>${escapeXml(ph.alt)}</image:caption>\n      <image:title>${escapeXml(ph.alt)}</image:title>\n    </image:image>`,
+    ).join("\n")}\n  </url>`,
+  );
   for (const m of membres) {
     // Une photo non validée a déjà été retirée par `sansChampsDeValidation` : pas de photo, pas d'entrée.
     const fiche = ficheDepuisMembre(m, { logoPhoto }).fiche;
