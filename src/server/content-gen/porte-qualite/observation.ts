@@ -70,6 +70,7 @@ export function contenuDepuisSortie(
   return {
     contentType,
     titre,
+    ...(texte(s.primaryKeyword) ? { motCle: texte(s.primaryKeyword) } : {}),
     metaDescription: texte(s.metaDescription),
     corpsHtml,
     // Le générateur interdit le H1 dans le corps : le gabarit de la page le rend (titre, chapô,

@@ -1,25 +1,33 @@
 /**
  * Contrôles « avant publication » de l'audit AUDIT-PAGES-SEO-GEO (§ 6, lignes 1, 2, 5 et 7),
  * portés par B11 : titre, méta-description, réponse directe sans balise, résidus Markdown.
- * Déterministes, sans modèle ni réseau. Seuils alignés sur ceux que les générateurs demandent déjà
- * au modèle (titre 50-60, méta 140-160) avec un plancher plus bas : un article conforme passe.
+ * Déterministes, sans modèle ni réseau. Les titres (H1 de 45 à 70, metaTitle de 38 à 45) suivent la
+ * règle de titre unique (`shared/titre-unique.ts`) et se jugent sur les 21 types ; la méta-description
+ * (140-160, plancher plus bas) reste jugée sur les 7 types d'article.
  * Ni l'unicité du titre ni celle de la méta ne sont mesurables ici (elles demandent le corpus).
  */
 
 import { nettoyer } from "../html";
 import { META_LENGTH } from "../../shared/meta-length";
+import {
+  LONGUEUR_TITRE,
+  TYPES_TITRE_UNIQUE,
+  verifierH1,
+  verifierMetaTitre,
+  type DefautMetaTitre,
+} from "../../shared/titre-unique";
 import type { ContenuPorte } from "../types";
 
 /** `<title>` : fourchette canonique des générateurs (la page ajoute la marque ensuite). */
 export const META_TITLE_MIN = META_LENGTH.metaTitle.min;
 export const META_TITLE_MAX = META_LENGTH.metaTitle.max;
-/** H1 : bornes larges (guide pilier 60-90, actualité 45-70, question du plan jusqu'à ~140). */
-export const TITRE_MIN = 20;
-export const TITRE_MAX = 150;
+/** H1 : règle de titre unique, 45 à 70 caractères pour les 21 types. */
+export const TITRE_MIN = LONGUEUR_TITRE.h1.min;
+export const TITRE_MAX = LONGUEUR_TITRE.h1.max;
 export const META_MIN = 120;
 export const META_MAX = 160;
 
-/** Types dont le titre et la méta sont ceux d'un article (même liste que les générateurs d'articles). */
+/** Types dont la méta-description est celle d'un article (même liste que les générateurs d'articles). */
 const TYPES_ARTICLE: ReadonlySet<string> = new Set([
   "blog_article",
   "blog_from_keywords",
@@ -39,30 +47,58 @@ function sansCode(html: string): string {
   return nettoyer(html).replace(/<(pre|code)\b[\s\S]*?<\/\1\s*>/gi, " ");
 }
 
+function motifMetaTitre(d: DefautMetaTitre, metaTitle: string): string {
+  switch (d) {
+    case "vide":
+      return "metaTitle à rédiger (aucun titre de page fourni).";
+    case "longueur":
+      return `Le titre de la page (metaTitle) fait ${metaTitle.length} caractères : il en faut de ${META_TITLE_MIN} à ${META_TITLE_MAX}.`;
+    case "marque":
+      return "Le titre de la page répète la marque (la page l'ajoute déjà).";
+    case "points_suspension":
+      return "Le titre de la page se termine par des points de suspension : à reformuler.";
+    case "fin_mot_outil": {
+      const dernier =
+        metaTitle
+          .replace(/[\s.,;:!?…»)"'’]+$/u, "")
+          .split(/\s+/)
+          .pop() ?? "";
+      return `Le titre de la page se termine sur « ${dernier} » : à reformuler.`;
+    }
+    case "mot_cle_loin":
+      return "Le mot-clé principal n'est pas dans les 3 premiers mots du titre de la page.";
+  }
+}
+
 /** Raisons en français simple ; tableau vide = conforme. */
 export function controlerHabillage(c: ContenuPorte): string[] {
   const raisons: string[] = [];
 
-  if (TYPES_ARTICLE.has(c.contentType) && c.miseAJour !== true) {
+  // Titres : les 21 types. Un refresh (`miseAJour`) garde ses titres.
+  if (
+    TYPES_TITRE_UNIQUE.includes(c.contentType as (typeof TYPES_TITRE_UNIQUE)[number]) &&
+    c.miseAJour !== true
+  ) {
     const titre = c.titre.trim();
-    if (titre.length < TITRE_MIN || titre.length > TITRE_MAX) {
+    for (const d of verifierH1(titre)) {
       raisons.push(
-        `Le titre (H1) fait ${titre.length} caractères : il en faut de ${TITRE_MIN} à ${TITRE_MAX}.`,
+        d === "vide"
+          ? "Le titre (H1) est absent."
+          : d === "longueur"
+            ? `Le titre (H1) fait ${titre.length} caractères : il en faut de ${TITRE_MIN} à ${TITRE_MAX}.`
+            : "Le titre (H1) se termine par des points de suspension : à reformuler.",
       );
     }
-    // Le `<title>` est `metaTitle` : longueur et marque se jugent là, pas sur le H1.
+    // Le `<title>` est `metaTitle` : longueur, marque et fin de phrase se jugent là, pas sur le H1.
+    // Le mot-clé n'est contrôlé que s'il a été fourni par le générateur (jamais le repli sur le titre).
     const metaTitle = (c.champsSupplementaires.metaTitle ?? "").trim();
-    if (metaTitle.length > 0) {
-      if (metaTitle.length < META_TITLE_MIN || metaTitle.length > META_TITLE_MAX) {
-        raisons.push(
-          `Le titre de la page (metaTitle) fait ${metaTitle.length} caractères : il en faut de ${META_TITLE_MIN} à ${META_TITLE_MAX}.`,
-        );
-      }
-      if ((metaTitle.match(MARQUE) ?? []).length > 0) {
-        raisons.push("Le titre de la page répète la marque (la page l'ajoute déjà).");
-      }
+    const motCle = c.motCle && c.motCle.trim() !== titre ? c.motCle : undefined;
+    for (const d of verifierMetaTitre(metaTitle, { motCle })) {
+      raisons.push(motifMetaTitre(d, metaTitle));
     }
+  }
 
+  if (TYPES_ARTICLE.has(c.contentType) && c.miseAJour !== true) {
     const meta = (c.metaDescription ?? "").trim();
     if (meta.length === 0) {
       raisons.push("La méta-description est absente.");

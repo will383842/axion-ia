@@ -941,7 +941,9 @@ async function executePublishPipeline(
     : await lireMetasPrises(
         {
           titres: [metasBrutes.title],
-          metaTitres: [metasBrutes.metaTitle, titreEnMetaTitre(metasBrutes.title)],
+          metaTitres: [metasBrutes.metaTitle, titreEnMetaTitre(metasBrutes.title) ?? ""].filter(
+            (m) => m !== "",
+          ),
           metaDescriptions: [
             metasBrutes.metaDescription,
             couperMetaDescription(metasBrutes.directAnswer ?? "", 160),
@@ -954,7 +956,11 @@ async function executePublishPipeline(
     metasPrises ?? { titres: new Set(), metaTitres: new Set(), metaDescriptions: new Set() },
   );
   const { title, metaTitle, metaDescription } = metas;
-  if (metas.corrections.length > 0 || metas.restes.length > 0) {
+  if (
+    metas.corrections.length > 0 ||
+    metas.restes.length > 0 ||
+    metas.defautsMetaTitre.length > 0
+  ) {
     await logStep(
       cgJob.id,
       "validation",
@@ -962,6 +968,7 @@ async function executePublishPipeline(
       {
         metas_corrections: metas.corrections,
         metas_restes: metas.restes,
+        metas_defauts_meta_titre: metas.defautsMetaTitre,
       },
     );
   }
