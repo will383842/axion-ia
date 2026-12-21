@@ -24,7 +24,9 @@ import {
 import {
   approuverDepuisFiche,
   demanderModificationsDepuisFiche,
+  publierQuandMemeDepuisFiche,
 } from "@/features/console-contenus/fiche/actions";
+import { MOTIFS_FORME } from "@/features/console-contenus/relire/message";
 import { lireFiche, type Fiche } from "@/features/console-contenus/fiche/lire-fiche";
 import { DeplacerDate } from "@/features/console-contenus/fiche/DeplacerDate";
 import { jourParis } from "@/server/content-gen/plan-365/jour";
@@ -75,10 +77,12 @@ function Actions({
   adminPrefix,
   cle,
   empreinte,
+  retenueForme,
 }: {
   adminPrefix: string;
   cle: string;
   empreinte: string | null;
+  retenueForme?: ReadonlyArray<string>;
 }) {
   return (
     <div className="cc-fiche-actions">
@@ -91,6 +95,33 @@ function Actions({
         </SubmitButton>
         <span className="cc-meta">Publie tout de suite sur le site.</span>
       </form>
+      {retenueForme ? (
+        <details className="cc-menu-plus">
+          <summary className="cc-btn cc-btn-n">Publier quand même</summary>
+          <form action={publierQuandMemeDepuisFiche}>
+            <input type="hidden" name="adminPrefix" value={adminPrefix} />
+            <input type="hidden" name="cle" value={cle} />
+            {empreinte ? <input type="hidden" name="empreinteTexte" value={empreinte} /> : null}
+            <p className="cc-meta">
+              La porte qualité retient ce texte pour sa présentation, pas pour un fait ni un prix (
+              {retenueForme
+                .map((i) => MOTIFS_FORME[i])
+                .filter(Boolean)
+                .join(" ; ")}
+              ). Vous pouvez le publier tel quel : dites pourquoi. Si un fait, une source ou une
+              règle de la marque pose aussi problème, la publication sera refusée et le message dira
+              ce qui bloque.
+            </p>
+            <label htmlFor="motif-quand-meme">
+              Pourquoi publier tel quel (30 caractères au moins)
+            </label>
+            <textarea id="motif-quand-meme" name="motif" required minLength={30} maxLength={1000} />
+            <SubmitButton className="cc-btn cc-btn-s" pendingLabel="Publication…">
+              Publier quand même
+            </SubmitButton>
+          </form>
+        </details>
+      ) : null}
       <form action={demanderModificationsDepuisFiche}>
         <input type="hidden" name="adminPrefix" value={adminPrefix} />
         <input type="hidden" name="cle" value={cle} />
@@ -236,7 +267,12 @@ export default async function PageFiche({
           </div>
         ) : null}
         {peutDecider && fiche.genre === "j" ? (
-          <Actions adminPrefix={adminPrefix} cle={cleLue} empreinte={fiche.empreinte} />
+          <Actions
+            adminPrefix={adminPrefix}
+            cle={cleLue}
+            empreinte={fiche.empreinte}
+            {...(fiche.retenueForme ? { retenueForme: fiche.retenueForme } : {})}
+          />
         ) : null}
         {fiche.genre === "j" && !fiche.aRelire ? (
           <p className="cc-meta">{libelleRelecture(fiche.statutRelecture)}</p>

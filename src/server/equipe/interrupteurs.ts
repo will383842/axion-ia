@@ -447,7 +447,7 @@ export const LIBELLES_INTERRUPTEURS: Record<
   [CLES_EQUIPE.pageProvisoire]: {
     nom: "Page provisoire à la contresignature",
     allume:
-      "la contresignature crée la page provisoire (avatar, prénom, ville ou département) pour les personnes qui ont coché la case",
+      "la contresignature crée la page générique (avatar, prénom, département) de chaque personne contresignée, sauf refus ou retrait de sa part",
     eteint: "aucune page provisoire n'est créée ; les pages existantes ne bougent pas",
   },
   [CLES_EQUIPE.provisoireSurCarte]: {

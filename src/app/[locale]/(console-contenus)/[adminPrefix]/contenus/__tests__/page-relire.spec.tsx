@@ -22,6 +22,7 @@ vi.mock("@/features/console-contenus/relire/actions", () => ({
   approuverDepuisConsole: vi.fn(),
   ecarterDepuisConsole: vi.fn(),
   demanderModifsDepuisConsole: vi.fn(),
+  publierQuandMemeDepuisConsole: vi.fn(),
 }));
 vi.mock("@/components/admin/content-gen/SubmitButton", () => ({
   SubmitButton: ({ children }: { children: React.ReactNode }) => <button>{children}</button>,
@@ -71,6 +72,9 @@ describe("page « À relire »", () => {
       }),
     );
     expect(h.findMany.mock.calls[0]?.[0].select.errorMessage).toBe(true);
-    expect(html).toContain("Retenu par la porte qualité : B07 (apport original)");
+    expect(html).toContain("Retenue par la porte qualité.");
+    expect(html).toContain(
+      "B07 : l&#x27;article n&#x27;apporte pas assez d&#x27;éléments originaux",
+    );
   });
 });

@@ -3,7 +3,7 @@
  * portés par B11 : titre, méta-description, réponse directe sans balise, résidus Markdown.
  * Déterministes, sans modèle ni réseau. Les titres (H1 de 45 à 70, metaTitle de 38 à 45) suivent la
  * règle de titre unique (`shared/titre-unique.ts`) et se jugent sur les 21 types ; la méta-description
- * (140-160, plancher plus bas) reste jugée sur les 7 types d'article.
+ * (acceptée de 110 à 160 caractères, cible du générateur 140-160) reste jugée sur les 7 types d'article.
  * Ni l'unicité du titre ni celle de la méta ne sont mesurables ici (elles demandent le corpus).
  */
 
@@ -26,7 +26,8 @@ export const META_TITLE_MAX = META_LENGTH.metaTitle.max;
 /** H1 : règle de titre unique, 45 à 70 caractères pour les 21 types. */
 export const TITRE_MIN = LONGUEUR_TITRE.h1.min;
 export const TITRE_MAX = LONGUEUR_TITRE.h1.max;
-export const META_MIN = 120;
+/** Méta-description acceptée : 110 à 160 caractères, bornes incluses (la cible 140-160 reste celle du générateur). */
+export const META_MIN = 110;
 export const META_MAX = 160;
 
 /** Types dont la méta-description est celle d'un article (même liste que les générateurs d'articles). */
@@ -40,13 +41,16 @@ const TYPES_ARTICLE: ReadonlySet<string> = new Set([
   "barometer_insight",
 ]);
 
-const FIN_DE_PHRASE = /[.!?»)"”]$/;
+const FIN_DE_PHRASE = /[.!?…»)"”]$/;
 const MARKDOWN_TITRE_DEBUT = /^#{1,6}\s+\S/;
 const MARKDOWN_GRAS = /\*\*[^*\s][^*]*\*\*|__[^_\s][^_]*__/;
 
 function sansCode(html: string): string {
   return nettoyer(html).replace(/<(pre|code)\b[\s\S]*?<\/\1\s*>/gi, " ");
 }
+
+/** Fragment du motif « doctrine » du titre de page : B11 le classe en FOND (jamais dérogeable). */
+export const MARQUE_DOCTRINE_TITRE = "enfreint la doctrine";
 
 function motifMetaTitre(d: DefautMetaTitre, metaTitle: string): string {
   switch (d) {
@@ -69,7 +73,7 @@ function motifMetaTitre(d: DefautMetaTitre, metaTitle: string): string {
     case "mot_cle_loin":
       return "Le mot-clé principal n'est pas dans les 3 premiers mots du titre de la page.";
     case "doctrine":
-      return "Le titre de la page enfreint la doctrine (promesse de résultat ou mot fort).";
+      return `Le titre de la page ${MARQUE_DOCTRINE_TITRE} (promesse de résultat ou mot fort).`;
   }
 }
 

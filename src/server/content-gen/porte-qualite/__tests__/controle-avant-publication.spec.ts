@@ -99,7 +99,7 @@ describe("liste de contrôle avant publication (B11)", () => {
   it("méta-description coupée en cours de phrase : refus", () => {
     const coupee = `${META_OK.slice(0, 120)} et puis on s'arrête au milieu d`;
     expect(b11({ metaDescription: coupee }).raison).toMatch(/coup/i);
-    expect(b11({ metaDescription: `${META_OK.slice(0, 130)}…` }).raison).toMatch(/coup/i);
+    expect(b11({ metaDescription: `${META_OK.slice(0, 130)} et puis` }).raison).toMatch(/coup/i);
   });
 
   it("méta-description de 120 et de 160 caractères finie par un point : acceptée", () => {

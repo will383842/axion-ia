@@ -9,6 +9,7 @@ import {
   pageStable,
   pageAllumee,
   robotsAttendu,
+  exigerForme,
 } from "./outils";
 
 /**
@@ -110,64 +111,9 @@ test.describe("FAQ et AI Act v2027, aperçu allumé", () => {
 
         await pageStable(page, "faq.css");
 
-        const deborde = await page.evaluate(
-          () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
-        );
-        expect(deborde).toBe(false);
-
-        // Texte courant : jamais sous 16 px (hors décors masqués).
-        const petits = await page.evaluate(() => {
-          const trop: string[] = [];
-          for (const el of document.querySelectorAll<HTMLElement>(
-            ".p27 :is(p,li,a,span,b,summary,small)",
-          )) {
-            if (!el.childNodes.length || !el.offsetParent) continue;
-            const aTexte = [...el.childNodes].some(
-              (n) => n.nodeType === 3 && (n.textContent ?? "").trim().length > 0,
-            );
-            if (!aTexte) continue;
-            const px = parseFloat(getComputedStyle(el).fontSize);
-            if (px < 16) trop.push(`${el.tagName}.${el.className} ${px}px`);
-          }
-          return trop.slice(0, 5);
+        await exigerForme(page, {
+          exclureDebord: ".fq-frise, .fq-art, .fq-ge, .fq-dep, .fq-autres, .fq-mcar, .fq-offres",
         });
-        expect(petits).toEqual([]);
-
-        // Images : aucune déformée (ratio affiché = ratio naturel, à 2 % près).
-        const deformees = await page.evaluate(() =>
-          [...document.querySelectorAll<HTMLImageElement>(".p27 img")]
-            .filter((i) => i.naturalWidth > 0 && getComputedStyle(i).objectFit !== "cover")
-            .filter((i) => {
-              const b = i.getBoundingClientRect();
-              if (b.width === 0) return false;
-              return Math.abs(b.width / b.height - i.naturalWidth / i.naturalHeight) > 0.02;
-            })
-            .map((i) => i.getAttribute("src")),
-        );
-        expect(deformees).toEqual([]);
-
-        // Aucun élément visible ne dépasse la largeur de l'écran (hors défilement horizontal voulu).
-        const debordants = await page.evaluate(() => {
-          const w = document.documentElement.clientWidth;
-          return (
-            [...document.querySelectorAll<HTMLElement>(".p27 *")]
-              // `.fq-mcar` (carrousels « À retenir », chiffres, étapes, « Ne pas confondre ») et `.fq-offres` (puces des offres
-              // du hub) défilent à l'horizontale au téléphone, voulu par la maquette ; la page, elle, ne déborde pas (contrôlé plus haut).
-              .filter(
-                (e) =>
-                  !e.closest(
-                    ".fq-frise, .fq-art, .fq-ge, .fq-dep, .fq-autres, .fq-mcar, .fq-offres",
-                  ),
-              )
-              .filter((e) => {
-                const b = e.getBoundingClientRect();
-                return b.width > 0 && (b.right > w + 1 || b.left < -1);
-              })
-              .slice(0, 5)
-              .map((e) => `${e.tagName}.${e.className}`)
-          );
-        });
-        expect(debordants).toEqual([]);
 
         // La feuille de la page est réellement chargée.
         const feuille = await feuilleAppliquee(page, "faq.css");

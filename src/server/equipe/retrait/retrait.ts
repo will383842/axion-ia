@@ -485,13 +485,32 @@ export async function effacerDefinitivement(entree: {
       if (m.publishedAt !== null || m.provisoireEnLigneAt !== null) {
         await noterRedirection(tx, m.slug, "effacement");
       }
-      // L'accord facultatif de la page provisoire tombe avec la fiche : sans cela, le filet quotidien
-      // (`rattraperPagesProvisoires`) verrait un accord actif sans fiche et recréerait la page.
+      // L'accord éventuel de la page provisoire tombe avec la fiche : sans cela, le filet quotidien
+      // (`rattraperPagesProvisoires`) recréerait la page.
       if (m.apporteurReseauId) {
         await tx.apporteurPageProvisoireAccord.updateMany({
           where: { apporteurId: m.apporteurReseauId, retireAt: null },
           data: { retireAt: maintenant },
         });
+        // Sans accord enregistré, rien d'autre ne retiendrait le filet quotidien : la page générique est créée à la
+        // contresignature sans accord. L'effacement demandé vaut donc refus de page (réversible, sans donnée).
+        // Un refus déjà actif garde sa date et sa source (preuve du « non » de la personne) : jamais écrasé.
+        const refusActif = await tx.teamPageRefus.findFirst({
+          where: { apporteurId: m.apporteurReseauId, annuleAt: null },
+          select: { apporteurId: true },
+        });
+        if (!refusActif) {
+          await tx.teamPageRefus.upsert({
+            where: { apporteurId: m.apporteurReseauId },
+            create: {
+              apporteurId: m.apporteurReseauId,
+              refuseAt: maintenant,
+              annuleAt: null,
+              source: "espace",
+            },
+            update: { refuseAt: maintenant, annuleAt: null, source: "espace" },
+          });
+        }
       }
       await tx.teamMember.delete({ where: { id: m.id } });
       // Trace minimale : aucune référence à la personne (ni prénom, ni slug, ni e-mail, ni

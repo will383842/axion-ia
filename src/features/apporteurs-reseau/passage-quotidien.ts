@@ -583,7 +583,7 @@ async function passer(
         );
       },
     ],
-    // Page provisoire masquée (90 jours, préavis, accord retiré) : point de carte retiré, cache de la carte expiré.
+    // Page provisoire masquée (préavis, accord retiré, dossier plus contresigné) : point de carte retiré, cache de la carte expiré.
     [
       "pages-provisoires-masquees",
       async () => {

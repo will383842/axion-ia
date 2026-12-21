@@ -17,7 +17,7 @@ describe("buildExpertQuote — signature de marque", () => {
       const q = buildExpertQuote(expert, "Une prise de position utile pour un dirigeant.");
       expect(q).toBeDefined();
       expect(q?.name).toBe("Axion-IA");
-      expect(q?.title).toBe("Point de vue d'Axion-IA");
+      expect(q?.title).toBe("Point de vue d'Axion-IA.com");
     }
   });
 
@@ -40,7 +40,7 @@ describe("buildExpertQuote — signature de marque", () => {
 
   it("la constante de signature est celle que le rendu affiche", () => {
     expect(SIGNATURE_AVIS.name).toBe("Axion-IA");
-    expect(SIGNATURE_AVIS.title).toBe("Point de vue d'Axion-IA");
+    expect(SIGNATURE_AVIS.title).toBe("Point de vue d'Axion-IA.com");
   });
 });
 

@@ -63,7 +63,7 @@ export const REFONTE = {
     // Lots 4-5 (toutes éteintes) :
     methodologie: "ancienne",
     transparence: "ancienne",
-    presse: "ancienne",
+    presse: "nouvelle",
     comparatifs: "ancienne",
     "comparatif-fiche": "ancienne",
     observatoire: "ancienne",
@@ -83,6 +83,14 @@ export const REFONTE = {
     "landing-apporteurs": "ancienne",
     "cas-usage-hub": "ancienne",
     "cas-usage": "ancienne",
+    // Avis (lot 46) : une clé par famille de pages, toutes éteintes.
+    avis: "ancienne",
+    "avis-fiche": "ancienne",
+    "avis-facette": "ancienne",
+    "avis-charte": "ancienne",
+    "avis-deposer": "ancienne",
+    "avis-donner": "ancienne",
+    "avis-collaborateur": "ancienne",
     // Galerie, guides, outils IA et cartographie (lot B3, toutes éteintes) :
     galerie: "nouvelle",
     "galerie-fiche": "nouvelle",

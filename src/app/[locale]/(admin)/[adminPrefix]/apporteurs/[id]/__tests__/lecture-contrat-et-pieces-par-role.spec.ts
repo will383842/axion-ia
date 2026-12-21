@@ -8,6 +8,7 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 const m = vi.hoisted(() => ({
   session: null as unknown,
   deposer: vi.fn(),
+  appliquer: vi.fn(),
   fiche: vi.fn(),
   log: vi.fn(),
 }));
@@ -16,6 +17,7 @@ vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 vi.mock("@/server/auth/garde-route-console", () => ({ refuserSiHorsConsole: async () => null }));
 vi.mock("@/features/apporteurs-reseau/verification", () => ({
   lireContratPdf: async () => Buffer.from("%PDF"),
+  appliquerDecision: m.appliquer,
 }));
 vi.mock("@/features/apporteurs-reseau/requetes-console", () => ({
   lireOctetsPiece: async () => ({
@@ -38,6 +40,7 @@ vi.mock("@/features/apporteurs-reseau/donnees", () => ({ deposerPiece: m.deposer
 import { GET as contrat } from "../contrat/route";
 import { GET as piece } from "../pieces/[pieceId]/route";
 import {
+  appliquerDecisionAction,
   deposerPieceAdminAction,
   jugerPieceAction,
 } from "@/features/apporteurs-reseau/actions-apporteurs";
@@ -104,5 +107,50 @@ describe.each(["responsable_qualite", "secretaire"])("écriture — %s", (role) 
     });
     expect(r.ok).toBe(false);
     expect(m.fiche).not.toHaveBeenCalled();
+  });
+});
+
+// Refus SERVEUR de la décision (contresigner, à compléter, refuser) : la fiche ne montre plus les
+// boutons à qui ne peut pas engager, mais l'action reste appelable directement.
+describe.each([
+  ["responsable_qualite", "responsable_qualite"],
+  ["secretaire", "secretaire"],
+  ["rôle non autorisé (reader)", "reader"],
+  ["rôle non autorisé (editor)", "editor"],
+])("décision — %s", (_n, role) => {
+  beforeEach(() => {
+    m.session = { user: { id: U, role } };
+  });
+  it.each(["contresigner", "a_completer", "refuser"] as const)(
+    "appliquerDecisionAction(%s) refusée, rien n'est appliqué",
+    async (decision) => {
+      const r = await appliquerDecisionAction({ apporteurId: ID, decision, note: null });
+      expect(r.ok).toBe(false);
+      expect(m.appliquer).not.toHaveBeenCalled();
+    },
+  );
+});
+
+describe("décision — rôle autorisé et session absente", () => {
+  it("sans session : refusée", async () => {
+    m.session = null;
+    const r = await appliquerDecisionAction({
+      apporteurId: ID,
+      decision: "a_completer",
+      note: null,
+    });
+    expect(r.ok).toBe(false);
+    expect(m.appliquer).not.toHaveBeenCalled();
+  });
+  it("admin : la décision est bien appliquée (le refus ci-dessus vient de la garde)", async () => {
+    m.session = { user: { id: U, role: "admin" } };
+    m.appliquer.mockResolvedValue({ ok: true });
+    const r = await appliquerDecisionAction({
+      apporteurId: ID,
+      decision: "a_completer",
+      note: null,
+    });
+    expect(r.ok).toBe(true);
+    expect(m.appliquer).toHaveBeenCalledTimes(1);
   });
 });

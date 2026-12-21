@@ -51,6 +51,12 @@ export function modeleAutorise(modele: string): boolean {
 export const PLAFOND_COUT_CONTENU_USD = 3;
 /** Réécritures ciblées au plus par contenu (§ 4). */
 export const MAX_REECRITURES = 2;
+/**
+ * Réécritures de FORME au plus par contenu : plafond distinct de MAX_REECRITURES, pour qu'un lot
+ * de corrections non graves (réponse directe trop longue, longueur…) n'épuise pas les réécritures
+ * de fond. Atteint, une correction de forme va en relecture humaine : jamais d'abandon.
+ */
+export const MAX_REECRITURES_FORME = 2;
 
 /**
  * Plafond par rôle sur un contenu (réécritures comprises), calé sur les estimations du § 6.2
@@ -751,7 +757,7 @@ const CHEMINS_CTA = new Set([
 ]);
 const HOTES_SITE = new Set(["axion-ia.com", "www.axion-ia.com"]);
 
-function estLienAppelAction(href: string): boolean {
+export function estLienAppelAction(href: string): boolean {
   const h = href.trim().toLowerCase();
   if (/^(?:mailto|tel):/.test(h)) return true;
   const m = /^https?:\/\/([^/?#]*)/.exec(h);
@@ -894,6 +900,11 @@ export function estCorrectionGrave(c: Correction, demandeur?: string): boolean {
   return PROBLEMES_GRAVES.has(c.probleme);
 }
 
+/** Lot purement de forme : AUCUNE correction grave. C'est lui qui compte sur le plafond de forme. */
+export function estLotDeForme(corrections: ReadonlyArray<Correction>, demandeur?: string): boolean {
+  return corrections.length > 0 && corrections.every((c) => !estCorrectionGrave(c, demandeur));
+}
+
 /**
  * Tri des corrections avant une réécriture ciblée (lot porte) :
  *  - une correction grave reste « à appliquer » (inchangé : refus si globale ou plafond atteint) ;
@@ -905,6 +916,8 @@ export function trierCorrections(
   corrections: ReadonlyArray<Correction>,
   options: {
     readonly plafondAtteint: boolean;
+    /** Plafond de réécritures de FORME atteint : une correction non grave va en relecture. */
+    readonly plafondFormeAtteint?: boolean;
     readonly demandeur?: string;
     /** C37e : l'appel à l'action n'est que dans l'introduction (aucune section, réponse directe, FAQ). */
     readonly ctaSeulementIntro?: boolean;
@@ -919,6 +932,7 @@ export function trierCorrections(
     else if (
       !peutSeReecrire(c) ||
       options.plafondAtteint ||
+      options.plafondFormeAtteint === true ||
       (unGrave && estGlobaleReecrivable(c)) ||
       // C37e : un appel à l'action seulement dans l'introduction ne se réécrit pas : relecture, sans compter.
       (options.ctaSeulementIntro === true && estCtaSeul(c))

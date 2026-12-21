@@ -5,15 +5,19 @@ const h = vi.hoisted(() => ({
   approve: vi.fn(),
   reject: vi.fn(),
   edits: vi.fn(),
+  formeSeule: vi.fn(),
   set: vi.fn(),
   del: vi.fn(),
   rafraichir: vi.fn(),
   revalidatePath: vi.fn(),
+  redirect: vi.fn(),
 }));
 
 vi.mock("next/headers", () => ({
   cookies: async () => ({ set: h.set, delete: h.del }),
 }));
+vi.mock("next/navigation", () => ({ redirect: h.redirect }));
+vi.mock("@/lib/prefixe-admin", () => ({ prefixeAdminAttendu: () => "px" }));
 vi.mock("next/cache", () => ({ revalidatePath: h.revalidatePath }));
 vi.mock("@/auth", () => ({ auth: (...a: unknown[]) => h.auth(...a) }));
 vi.mock("../../contrat-serveur", () => ({ rafraichirCompteurs: h.rafraichir }));
@@ -21,6 +25,7 @@ vi.mock("@/server/actions/content-gen/review", () => ({
   approveReview: h.approve,
   rejectReview: h.reject,
   requestEdits: h.edits,
+  approveReviewFormeSeule: h.formeSeule,
 }));
 
 import { MESSAGE_FICHE_DEJA_TRAITEE } from "@/server/actions/content-gen/review-errors";
@@ -28,6 +33,7 @@ import {
   approuverDepuisConsole,
   demanderModifsDepuisConsole,
   ecarterDepuisConsole,
+  publierQuandMemeDepuisConsole,
 } from "../actions";
 import { COOKIE_MESSAGE, MESSAGE_ECHEC, MESSAGE_ROLE_LECTURE } from "../message";
 
@@ -54,7 +60,7 @@ describe("enveloppes de la page « À relire »", () => {
     h.auth.mockResolvedValue({ user: { role: "lecteur" } });
     await approuverDepuisConsole(form({ id: "r1" }));
     expect(h.approve).not.toHaveBeenCalled();
-    expect(dernierMessage()).toEqual({ ok: false, message: MESSAGE_ROLE_LECTURE });
+    expect(dernierMessage()).toEqual({ ok: false, message: MESSAGE_ROLE_LECTURE, id: "r1" });
     expect(h.rafraichir).not.toHaveBeenCalled();
   });
 
@@ -70,14 +76,14 @@ describe("enveloppes de la page « À relire »", () => {
   it("approuver : refus rendu tel quel (fiche déjà traitée)", async () => {
     h.approve.mockResolvedValue({ ok: false, message: MESSAGE_FICHE_DEJA_TRAITEE });
     await approuverDepuisConsole(form({ id: "r1" }));
-    expect(dernierMessage()).toEqual({ ok: false, message: MESSAGE_FICHE_DEJA_TRAITEE });
+    expect(dernierMessage()).toEqual({ ok: false, message: MESSAGE_FICHE_DEJA_TRAITEE, id: "r1" });
     expect(h.approve).toHaveBeenCalledWith("r1", undefined, undefined);
   });
 
   it("exception de l'action : message propre, jamais le texte de l'erreur", async () => {
     h.approve.mockRejectedValue(new Error("secret interne"));
     await approuverDepuisConsole(form({ id: "r1" }));
-    expect(dernierMessage()).toEqual({ ok: false, message: MESSAGE_ECHEC });
+    expect(dernierMessage()).toEqual({ ok: false, message: MESSAGE_ECHEC, id: "r1" });
   });
 
   it("écarter : motif trop court refusé avant tout appel", async () => {
@@ -103,5 +109,40 @@ describe("enveloppes de la page « À relire »", () => {
     );
     expect(h.edits).toHaveBeenCalledWith("r1", "Raccourcissez l'introduction.");
     expect(h.rafraichir).toHaveBeenCalledTimes(1);
+  });
+
+  it("publier quand même : rôle lecture refusé, action jamais appelée", async () => {
+    h.auth.mockResolvedValue({ user: { role: "lecteur" } });
+    await publierQuandMemeDepuisConsole(form({ id: "r1", motif: "x".repeat(40) }));
+    expect(h.formeSeule).not.toHaveBeenCalled();
+    expect(dernierMessage()).toEqual({ ok: false, message: MESSAGE_ROLE_LECTURE, id: "r1" });
+    expect(String(h.redirect.mock.calls.at(-1)?.[0])).toMatch(/#fiche-r1$/);
+  });
+
+  it("publier quand même : motif de moins de 30 caractères refusé avant tout appel", async () => {
+    await publierQuandMemeDepuisConsole(form({ id: "r1", motif: "trop court" }));
+    expect(h.formeSeule).not.toHaveBeenCalled();
+    expect(dernierMessage()).toMatchObject({ ok: false, id: "r1" });
+    expect(dernierMessage().message).toMatch(/30 et 1000/);
+    expect(String(h.redirect.mock.calls.at(-1)?.[0])).toMatch(/#fiche-r1$/);
+  });
+
+  it("publier quand même : motif et empreinte transmis, refus rendu sous la fiche", async () => {
+    const motif = "Relu à la main, la forme est fidèle au fond de l'article.";
+    h.formeSeule.mockResolvedValue({ ok: false, message: "Ce qui bloque : B03." });
+    await publierQuandMemeDepuisConsole(form({ id: "r1", motif, empreinteTexte: "abc" }));
+    expect(h.formeSeule).toHaveBeenCalledWith("r1", motif, "abc");
+    expect(dernierMessage()).toEqual({ ok: false, message: "Ce qui bloque : B03.", id: "r1" });
+  });
+
+  it("un refus redirige vers l'ancre de la fiche ; un succès non", async () => {
+    h.approve.mockResolvedValueOnce({ ok: false, message: "refus" });
+    await approuverDepuisConsole(form({ id: "r1" }));
+    expect(h.redirect).toHaveBeenCalledTimes(1);
+    expect(String(h.redirect.mock.calls[0]?.[0])).toMatch(/#fiche-r1$/);
+    h.redirect.mockClear();
+    h.approve.mockResolvedValueOnce({ ok: true });
+    await approuverDepuisConsole(form({ id: "r1" }));
+    expect(h.redirect).not.toHaveBeenCalled();
   });
 });

@@ -84,6 +84,7 @@ import { injectExternalLinks } from "../links/external-links-injector";
 import { getIntentPromptAddendum } from "../shared/intent-prompt-adapter";
 import { applySystemPromptOverride } from "@/server/content-gen/template-resolver";
 import { extractMentionedCitiesFromText } from "@/lib/geo/extract-mentioned-cities";
+import { ajusterMetaDescription } from "./ajuster-meta-description";
 
 const QUALITY_THRESHOLD = 55;
 const MAX_QUALITY_ITERATIONS = 2;
@@ -404,7 +405,7 @@ ${sectionChiffresVerifies()}${blocNeutraliteActualite()}${blocFichesGuide(input)
       const readability = computeReadabilityFr(bodyText);
       const seo = computeSeoScore({
         title: parsed.title ?? "",
-        metaDescription: parsed.metaDescription ?? "",
+        metaDescription: ajusterMetaDescription(parsed.metaDescription ?? ""),
         bodyHtml: parsed.bodyHtml ?? "",
         bodyText,
         auxBodyText: buildAuxBodyText({
@@ -603,7 +604,7 @@ ${sectionChiffresVerifies()}${blocNeutraliteActualite()}${blocFichesGuide(input)
     const doctrine = await checkDoctrine(bodyText, { actualite: true });
     const seo = computeSeoScore({
       title: parsed.title ?? "",
-      metaDescription: parsed.metaDescription ?? "",
+      metaDescription: ajusterMetaDescription(parsed.metaDescription ?? ""),
       bodyHtml: parsed.bodyHtml,
       bodyText,
       auxBodyText: buildAuxBodyText({
@@ -679,7 +680,7 @@ ${sectionChiffresVerifies()}${blocNeutraliteActualite()}${blocFichesGuide(input)
     return {
       title: parsed.title ?? "",
       metaTitle: parsed.metaTitle ?? "",
-      metaDescription: parsed.metaDescription ?? "",
+      metaDescription: ajusterMetaDescription(parsed.metaDescription ?? ""),
       slug: parsed.slug ?? "",
       directAnswer: parsed.directAnswer ?? "",
       bodyHtml: parsed.bodyHtml,
