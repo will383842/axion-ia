@@ -119,7 +119,10 @@ const h = vi.hoisted(() => {
     metaDescription: "Méta description",
     slug: "titre-de-test",
     directAnswer: "Réponse directe. ".repeat(12),
-    bodyHtml: "<h2>Un</h2><p>Corps de test.</p>",
+    // C28 : plus aucune source n'est ajoutée à la place du modèle ; l'article porte ses propres
+    // liens externes lus, sinon la garde d'intent le retient.
+    bodyHtml:
+      '<h2>Un</h2><p>Corps de test.</p><ul><li><a href="https://www.cnil.fr/fr/ia">CNIL</a></li><li><a href="https://www.legifrance.gouv.fr/">Légifrance</a></li><li><a href="https://www.economie.gouv.fr/">Économie</a></li><li><a href="https://www.service-public.fr/">Service-public</a></li></ul>',
     bodyText: "Corps de test.",
     faq: [],
     tags: [],

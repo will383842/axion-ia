@@ -1,6 +1,6 @@
 /**
  * Préférences cookies v2027 : mécanisme de consentement INCHANGÉ (même composant), faits de l'ancienne page conservés,
- * un seul H1, liens sur disque, marque « Axion-IA.com », valeurs interdites, interrupteur éteint.
+ * un seul H1, liens sur disque, marque « Axion-IA.com », valeurs interdites, interrupteur allumé.
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -109,8 +109,8 @@ describe("préférences cookies v2027", () => {
     expect(html).not.toMatch(/<script(?![^>]*application\/ld\+json)/);
   });
 
-  it("interrupteur : éteint, et la page garde l'ancien rendu", () => {
-    expect(REFONTE.pages["preferences-cookies"]).toBe("ancienne");
+  it("interrupteur : allumé (« nouvelle »), et la page garde le mécanisme de consentement", () => {
+    expect(REFONTE.pages["preferences-cookies"]).toBe("nouvelle");
     const page = readFileSync(resolve(DOSSIER, "../page.tsx"), "utf8");
     expect(page.match(/pageNouvelle\("preferences-cookies"/g)).toHaveLength(2);
     expect(page).toContain("<CookieConsentControl />");
