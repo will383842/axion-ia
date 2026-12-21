@@ -190,6 +190,10 @@
   -webkit-text-stroke: 2px color-mix(in srgb, var(--fq-texte, currentColor) 35%, transparent);
   pointer-events: none;
 }
+/* chiffre décoratif passé par `data-n` : du contenu CSS, jamais du texte du DOM (pas de contrôle de contraste) */
+.p27 .fq-tuiles .fq-n[data-n]::before {
+  content: attr(data-n);
+}
 @media (min-width: 768px) {
   .p27 .fq-tuiles {
     grid-template-columns: repeat(4, minmax(0, 1fr));

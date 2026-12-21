@@ -23,10 +23,16 @@ export function Feuille() {
 }
 
 /** Fil d'Ariane visible. Le BreadcrumbList est émis avec le reste du JSON-LD de la page (un seul exemplaire). */
-export function Fil({ items }: { items: ReadonlyArray<{ nom: string; href: string }> }) {
+export function Fil({
+  items,
+  classe = "p27-fil",
+}: {
+  items: ReadonlyArray<{ nom: string; href: string }>;
+  classe?: string;
+}) {
   const dernier = items.length - 1;
   return (
-    <nav className="p27-fil" aria-label="Fil d'Ariane">
+    <nav className={classe} aria-label="Fil d'Ariane">
       <ol>
         {items.map((it, i) => (
           <li key={it.href} aria-current={i === dernier ? "page" : undefined}>

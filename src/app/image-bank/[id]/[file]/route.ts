@@ -17,6 +17,10 @@ import { readFile, stat } from "node:fs/promises";
 import { basename, join } from "node:path";
 
 import {
+  slugEstPhotoFondateurHorsGoogle,
+  X_ROBOTS_FICHIER_PHOTO_FONDATEUR,
+} from "@/content/galerie/photos-fondateur-hors-google";
+import {
   getStorageBasePath,
   imageCacheControl,
   MARQUEUR_EPINGLE,
@@ -54,6 +58,20 @@ function introuvable(): Response {
     status: 404,
     headers: { "Cache-Control": "no-store" },
   });
+}
+
+/** Vrai si l'une des traductions de l'image porte un slug de photo du fondateur. */
+async function estPhotoFondateur(id: string): Promise<boolean> {
+  try {
+    const { prisma } = await import("@/lib/prisma");
+    const lignes = await prisma.imageAssetTranslation.findMany({
+      where: { imageId: id },
+      select: { slug: true },
+    });
+    return lignes.some((l) => slugEstPhotoFondateurHorsGoogle(l.slug));
+  } catch {
+    return false;
+  }
 }
 
 async function servir(
@@ -105,6 +123,10 @@ async function servir(
       return introuvable();
     }
   }
+  // Photo du fondateur cachée de Google : l'en-tête `noindex` part avec le fichier. Une seule
+  // lecture par fichier (traductions de l'image) ; base injoignable => fichier servi sans
+  // l'en-tête (jamais une 500 : l'image reste lisible, la fiche reste en `noindex`).
+  const photoFondateur = await estPhotoFondateur(id);
   if (parlant) {
     const [, , variante, ext] = parlant as unknown as [string, string, string, string];
     nomDisque =
@@ -126,6 +148,7 @@ async function servir(
       "Content-Length": String(octets.length),
       "Cache-Control": epingle ? CACHE_EPINGLE : imageCacheControl(request.url),
       "X-Content-Type-Options": "nosniff",
+      ...(photoFondateur ? { "X-Robots-Tag": X_ROBOTS_FICHIER_PHOTO_FONDATEUR } : {}),
     },
   });
 }

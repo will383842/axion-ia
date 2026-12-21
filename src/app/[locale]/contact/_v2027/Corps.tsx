@@ -39,15 +39,19 @@ export function CorpsContact2027() {
             <p className="cr-chip">{c.SURTITRE}</p>
             <Titre niveau={1} texte={c.H1} id="hero-heading" />
             <p className="cr-appui">{c.APPUI}</p>
+            {/* « En bref » : accordéon replié AVANT le formulaire au téléphone, ouvert dès 1000 px (maquette). */}
+            <details className="cr-bref-pl" data-ouvert-ordi="">
+              <summary>En bref</summary>
+              <p className="cr-bref" data-en-bref>
+                {c.EN_BREF}
+              </p>
+            </details>
           </div>
           <div className="cr-carte scroll-mt-24" id="formulaire">
             <h2 className="cr-sr">{c.TITRE_FORMULAIRE}</h2>
             <FormulaireContactCourt />
           </div>
           <div className="cr-suite">
-            <p className="cr-bref" data-en-bref>
-              {c.EN_BREF}
-            </p>
             <ol className="cr-frise" aria-label="Comment ça se passe">
               {c.FRISE.map((f) => (
                 <li key={f.titre}>

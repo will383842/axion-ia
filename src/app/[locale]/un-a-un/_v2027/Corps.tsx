@@ -24,6 +24,7 @@ import { Titre } from "@/components/pages-2027/socle/Titre";
 import { getIndexableRegions } from "@/content/regions";
 import { lireCarteCollaborateurs } from "@/lib/equipe/carte-source";
 
+import { BarreAppelPouce } from "./BarreAppelPouce";
 import {
   APPEL_FINAL,
   CHOIX,
@@ -410,6 +411,7 @@ export async function CorpsCoaching2027() {
           {APPEL_FINAL.ecrire.libelle}
         </Link>
       </BandeauNuit>
+      <BarreAppelPouce depuis="coaching-pouce" />
     </CadrePage2027>
   );
 }

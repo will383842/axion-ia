@@ -92,7 +92,7 @@ describe("page fondateur — sans aucun contenu fourni", () => {
     expect(c.querySelector(".tl.t2")?.textContent).toContain("CEO");
     expect(c.querySelector("svg.stamp")).not.toBeNull();
     const mots = Array.from(c.querySelectorAll(".rub li:not(.d)")).map((l) => l.textContent);
-    expect(mots).toContain("Diagnostic IA");
+    expect(mots).toContain("Audit IA");
     expect(mots).toContain("Données dans l’UE");
     const cartes = Array.from(c.querySelectorAll("ul.reperes > li .nv")).map((n) => n.textContent);
     expect(cartes).toEqual(["4offres", "3", "UE"]);
