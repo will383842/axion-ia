@@ -182,6 +182,8 @@ jobs:
           COMPTE_DEMANDE: ${{ steps.choix.outputs.compte }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
+          # 22/12/2026 : le robot tourne sur un runner (cloud) : .husky/pre-push laisse alors les tests liés à la CI (Gate A), comme prévu ; sans cela un outil absent du runner (pdftotext) faisait échouer le push et le travail était perdu.
+          CLAUDE_CODE_REMOTE: "true"
           MODELE: ${{ inputs.modele }}
           TOURS: ${{ inputs.tours_max }}
         run: |
@@ -252,6 +254,8 @@ jobs:
           COMPTE_DEMANDE: ${{ steps.bascule.outputs.suivant }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
+          # 22/12/2026 : le robot tourne sur un runner (cloud) : .husky/pre-push laisse alors les tests liés à la CI (Gate A), comme prévu ; sans cela un outil absent du runner (pdftotext) faisait échouer le push et le travail était perdu.
+          CLAUDE_CODE_REMOTE: "true"
           MODELE: ${{ inputs.modele }}
           TOURS: ${{ inputs.tours_max }}
         run: |
