@@ -56,8 +56,9 @@ const CAS = [
   {
     nom: "/appel",
     url: "/fr/appel",
-    boutons: ["Réserver mon Diagnostic IA", "Réserver un appel"],
-    racine: "body",
+    // Page v2027 (clé `appel` à « nouvelle ») : les deux boutons du haut sont les deux portes du parcours.
+    boutons: ["Réserver un appel", "Décrire d.abord mon besoin"],
+    racine: ".rd-portes",
     pleineLargeur: false,
   },
 ] as const;
