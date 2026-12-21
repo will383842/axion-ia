@@ -16,7 +16,13 @@ export interface EntreeGabarit2027 {
 export interface SortieGabarit2027 {
   /** Les blocs "html" sont rendus en `.bl-prose`. */
   blocs: ReadonlyArray<BlocCorps2027>;
-  /** ItemList, DefinedTerm, HowTo, Place… */
+  /**
+   * ItemList, DefinedTerm, HowTo, Place… Contrat de fusion (à tenir au raccordement C17/C18) :
+   * un nœud qui porte l'`@id` d'un nœud déjà présent dans le graphe (le `BlogPosting`
+   * `<pageUrl>#article` de Cas et de Chiffres) est un FRAGMENT à fusionner dans ce nœud par
+   * `@id`, jamais à ajouter tel quel (il ferait un second `BlogPosting`, sans `headline`).
+   * Les nœuds sans `@context` sont insérés dans le `@graph` de la page, qui le porte déjà.
+   */
   jsonLdEnPlus: ReadonlyArray<Record<string, unknown>>;
   /** Clé de la feuille de `public/refonte/pages/`, ex. « blog-gabarit-selection ». */
   feuille: string | null;

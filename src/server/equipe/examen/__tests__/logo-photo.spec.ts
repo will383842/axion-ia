@@ -69,12 +69,17 @@ beforeEach(() => {
 });
 
 describe("dossier d'examen : noms des fichiers de la photo", () => {
-  it("allumé : les noms portent `l2`", async () => {
+  it("allumé : les grandes variantes portent `l2`, la vignette 256 jamais (logo illisible en petit)", async () => {
     etat.logo = true;
     const r = await construireDossierPage(ID, db as never);
     const f = r!.dossier.photo.fichiers;
     expect(f.length).toBe(6);
-    expect(f.every((n) => /-axion-ia-[a-f0-9]{8}-l2-/.test(n))).toBe(true);
+    const vignettes = f.filter((n) => /-256\./.test(n));
+    const grandes = f.filter((n) => !/-256\./.test(n));
+    expect(vignettes.length).toBeGreaterThan(0);
+    expect(grandes.length).toBeGreaterThan(0);
+    expect(grandes.every((n) => /-axion-ia-[a-f0-9]{8}-l2-/.test(n))).toBe(true);
+    expect(vignettes.some((n) => n.includes("-l2-"))).toBe(false);
   });
   it("éteint : les noms d'avant, sans `l2`", async () => {
     const r = await construireDossierPage(ID, db as never);

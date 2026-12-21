@@ -306,7 +306,7 @@ describe("interrupteur ÉTEINT : comportement d'avant, l'adresse `l2` redirige e
     expect(Buffer.from(await r.arrayBuffer()).toString()).toBe("octets-webp");
   });
 
-  it("une adresse `l2` : 302 (jamais 301) vers l'ancienne, mêmes largeur et format", async () => {
+  it("une adresse `l2` : 302 vers l'ancienne (sauf la vignette 256 : 301, sans logo), mêmes largeur et format", async () => {
     m.findFirst.mockResolvedValue(ok);
     for (const [l, f] of [
       [1024, "webp"],
@@ -314,7 +314,7 @@ describe("interrupteur ÉTEINT : comportement d'avant, l'adresse `l2` redirige e
       [256, "webp"],
     ] as const) {
       const r = await appel(`${NOM_L2.replace("1024", String(l))}.${f}`);
-      expect(r.status).toBe(302);
+      expect(r.status).toBe(l === 256 ? 301 : 302);
       expect(r.headers.get("location")).toBe(
         `/equipe/photo/camille-lyon-collaboratrice-axion-ia-1a2b3c4d-${l}.${f}`,
       );

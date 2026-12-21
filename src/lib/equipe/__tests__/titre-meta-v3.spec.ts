@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   contientInterditV3,
+  META_BESOIN_MAX,
+  META_BESOIN_MIN,
   META_V3_MAX,
   META_V3_MIN,
   metaBesoinVilleV3,
@@ -148,7 +150,7 @@ describe("metaSeoV3", () => {
     expect(contientInterditV3("Un prix gratuit")).toBe(true);
     expect(contientInterditV3("Axion-IA")).toBe(false);
   });
-  it("la méta « besoin + ville » ne promet plus de prise en charge ; elle renvoie à la page de la personne", () => {
+  it("la méta « besoin + ville » ne promet plus de prise en charge ; elle cite la Journée IA, la formation et l'intégration", () => {
     const toutes: string[] = [];
     for (let i = 0; i < 40; i++) {
       for (const [ville, dep] of LIEUX) {
@@ -165,10 +167,10 @@ describe("metaSeoV3", () => {
     }
     for (const m of toutes) {
       expect(m).not.toContain("prend ensuite en charge");
-      expect(m.length).toBeGreaterThanOrEqual(META_V3_MIN);
-      expect(m.length).toBeLessThanOrEqual(META_V3_MAX);
+      expect(m.length).toBeGreaterThanOrEqual(META_BESOIN_MIN);
+      expect(m.length).toBeLessThanOrEqual(META_BESOIN_MAX);
     }
-    expect(toutes.some((m) => /depuis sa page/.test(m))).toBe(true);
+    expect(toutes.every((m) => /Journée IA/.test(m) && /intégration/.test(m))).toBe(true);
   });
   it("Grenoble n'apparaît jamais ; un métier interdit est écarté", () => {
     const g = {

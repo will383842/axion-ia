@@ -46,13 +46,8 @@ import {
   libelleDeclaration,
   libererIntentionReelle,
 } from "@/server/content-gen/porte-qualite-contexte-reel-io";
-import {
-  completerSortiePourPorte,
-  estArticleDeBlog,
-  bornerMetaDescription,
-  garantirLiensInternes,
-  motClePourPorte,
-} from "@/server/content-gen/porte-qualite/preparer-sortie";
+import { preparerSortiePourPorte } from "@/server/content-gen/porte-qualite/a-blanc";
+import { motClePourPorte } from "@/server/content-gen/porte-qualite/preparer-sortie";
 import { getCatalogue } from "@/server/content-gen/links/internal-link-catalog";
 import { appliquerSeoAvantPublication } from "@/server/content-gen/quality/seo-avant-publication-io";
 import { appliquerFaitsAvantPublication } from "@/server/content-gen/quality/faits-avant-publication-io";
@@ -73,6 +68,7 @@ import { JobAnnuleError } from "@/server/queue/lib/annulation-job";
 import { redis } from "@/lib/redis";
 import { slugify } from "@/lib/slug";
 import { enrichOutputWithNewsArticleJsonLd } from "@/server/content-gen/generators/blog-from-rss";
+import { ETIQUETTE_COMPTEURS } from "@/features/console-contenus/compteurs-donnees";
 import { revalidateContent } from "@/server/content-gen/shared/revalidate-content";
 import { refreshCityCoverageForSlug } from "@/server/content-gen/cities/city-universe-sync";
 import { enqueueIndexingForTier1 } from "@/server/content-gen/indexing/enqueue";
@@ -142,6 +138,7 @@ import {
   refreshRenommeLeSlug,
   resolveNewArticleSlug,
   slugAsciiArticle,
+  slugNouvelArticle,
 } from "@/server/content-gen/lib/new-article-slug";
 import { resolveCategoryIdForSector } from "@/server/content-gen/lib/category-mapper";
 // SSOT slug-history 2026-06-25 — toute mutation de slug (publish ET refresh)
@@ -558,6 +555,7 @@ async function executePublishPipeline(
         reviewNotes: "[fact-check Claude] non passé : relecture humaine requise",
       },
     });
+    rafraichirPastillesConsole();
     return;
   }
   // C2 (2026-11, « arrêter la publication faible ») : filet de dernière minute. Sans
@@ -603,6 +601,7 @@ async function executePublishPipeline(
         reviewNotes: "[plan 365] plan éteint : publication automatique arrêtée, relecture humaine",
       },
     });
+    rafraichirPastillesConsole();
     return;
   }
   if (!existingArticle && !review.reviewedBy && !autoPlan365) {
@@ -629,6 +628,7 @@ async function executePublishPipeline(
             "[relecture obligatoire] contenu généré : validation humaine avant publication",
         },
       });
+      rafraichirPastillesConsole();
       return;
     }
   }
@@ -660,6 +660,7 @@ async function executePublishPipeline(
         reviewNotes: "[plan 365] relecture humaine obligatoire avant publication",
       },
     });
+    rafraichirPastillesConsole();
     return;
   }
   // Offre « Journée IA » : filet de dernière minute pour tout chemin d'auto-approbation
@@ -698,6 +699,7 @@ async function executePublishPipeline(
           reviewNotes: "[Journée IA] relecture humaine obligatoire avant publication",
         },
       });
+      rafraichirPastillesConsole();
       return;
     }
   }
@@ -737,6 +739,7 @@ async function executePublishPipeline(
             .slice(0, 1000),
         },
       });
+      rafraichirPastillesConsole();
       return;
     }
   }
@@ -777,6 +780,7 @@ async function executePublishPipeline(
           .slice(0, 1000),
       },
     });
+    rafraichirPastillesConsole();
     console.log(
       JSON.stringify({ event: "publish_doctrine_hold", jobId: cgJob.id, faults: resume }),
     );
@@ -801,14 +805,16 @@ async function executePublishPipeline(
     if (process.env.CONTENT_PORTE_QUALITE === "true") {
       const entreeJob = cgJob.inputPayload as Record<string, unknown> | null;
       // Textes écrits avant la garantie des liens internes à la génération : complétés ici, dans
-      // `output`, pour que le texte jugé par la porte soit exactement le texte publié.
-      if (estArticleDeBlog(cgJob.contentType) && typeof output.bodyHtml === "string") {
-        output.bodyHtml = garantirLiensInternes(output.bodyHtml, getCatalogue());
+      // `output`, pour que le texte jugé par la porte soit exactement le texte publié. Le module pur
+      // `a-blanc` fait la même préparation pour l'écran d'approbation ; ici on réassigne le résultat.
+      const prepare = preparerSortiePourPorte(cgJob.contentType, output, entreeJob, getCatalogue());
+      if (typeof prepare.retouchee.bodyHtml === "string") {
+        output.bodyHtml = prepare.retouchee.bodyHtml;
       }
-      if (estArticleDeBlog(cgJob.contentType) && typeof output.metaDescription === "string") {
-        output.metaDescription = bornerMetaDescription(output.metaDescription);
+      if (typeof prepare.retouchee.metaDescription === "string") {
+        output.metaDescription = prepare.retouchee.metaDescription;
       }
-      sortiePorte = completerSortiePourPorte(output, entreeJob);
+      sortiePorte = prepare.jugee;
       const motClePorte = motClePourPorte(output, entreeJob);
       if (motClePorte) {
         const declaration = await declarerIntentionReelle(cgJob.id, motClePorte);
@@ -878,6 +884,7 @@ async function executePublishPipeline(
               "[plan 365] publication automatique refusée : la porte qualité n'a pas tout validé, relecture humaine",
           },
         });
+        rafraichirPastillesConsole();
         return;
       }
     }
@@ -915,6 +922,7 @@ async function executePublishPipeline(
             .slice(0, 1000),
         },
       });
+      rafraichirPastillesConsole();
       return;
     }
   }
@@ -941,7 +949,9 @@ async function executePublishPipeline(
     : await lireMetasPrises(
         {
           titres: [metasBrutes.title],
-          metaTitres: [metasBrutes.metaTitle, titreEnMetaTitre(metasBrutes.title)],
+          metaTitres: [metasBrutes.metaTitle, titreEnMetaTitre(metasBrutes.title) ?? ""].filter(
+            (m) => m !== "",
+          ),
           metaDescriptions: [
             metasBrutes.metaDescription,
             couperMetaDescription(metasBrutes.directAnswer ?? "", 160),
@@ -954,7 +964,11 @@ async function executePublishPipeline(
     metasPrises ?? { titres: new Set(), metaTitres: new Set(), metaDescriptions: new Set() },
   );
   const { title, metaTitle, metaDescription } = metas;
-  if (metas.corrections.length > 0 || metas.restes.length > 0) {
+  if (
+    metas.corrections.length > 0 ||
+    metas.restes.length > 0 ||
+    metas.defautsMetaTitre.length > 0
+  ) {
     await logStep(
       cgJob.id,
       "validation",
@@ -962,6 +976,7 @@ async function executePublishPipeline(
       {
         metas_corrections: metas.corrections,
         metas_restes: metas.restes,
+        metas_defauts_meta_titre: metas.defautsMetaTitre,
       },
     );
   }
@@ -1177,9 +1192,14 @@ async function executePublishPipeline(
   // celui préservé. Déterministe → calculé hors transaction pour que tout le
   // downstream (revalidate, IndexNow, logs) utilise le NOUVEAU slug.
   const refreshSlugChanged = refreshRenommeLeSlug(refreshPreservedSlug, regeneratedSlug);
-  const slugCandidate = refreshSlugChanged
-    ? regeneratedSlug
-    : (refreshPreservedSlug ?? regeneratedSlug);
+  // NOUVEL article seulement (ni refresh ni relance sur un article déjà créé) : slug du mot-clé
+  // (`slugSeo`), repli sur le slug du générateur. Le chemin refresh reste strictement inchangé.
+  const slugCandidate =
+    !refreshArticleId && !existingArticle
+      ? slugNouvelArticle(primaryKeyword, output.slug, title, `article-${cgJob.id.slice(0, 8)}`)
+      : refreshSlugChanged
+        ? regeneratedSlug
+        : (refreshPreservedSlug ?? regeneratedSlug);
   // Slug déjà pris (2026-09-26) — NOUVEL article uniquement : le sujet est déjà
   // couvert, on REFUSE de publier au lieu de suffixer -2, -3 (cf.
   // new-article-slug.ts : les suffixes publiaient de vrais doublons). Le chemin
@@ -2017,7 +2037,7 @@ async function executePublishPipeline(
           // Rafraîchissement : un bodyText vide écrase l'ancien (sinon le rattrapage
           // vectoriserait l'ancien texte alors que la publication a vu le nouveau HTML).
           bodyText: bodyText || null,
-          metaTitle,
+          metaTitle: metaTitle || null,
           ...(metaDescription ? { metaDescription } : {}),
           // Chapô : rempli depuis la meta-description si vide (audit B, 2026-11-26).
           ...(metaDescription && !isNews && !refreshExcerptExistant
@@ -2034,7 +2054,7 @@ async function executePublishPipeline(
           slug: slugCandidate,
           body: bodyHtmlForPersist,
           ...(bodyText ? { bodyText } : {}),
-          metaTitle,
+          metaTitle: metaTitle || null,
           ...(metaDescription ? { metaDescription } : {}),
           // Chapô : sans lui la page n'affiche aucun résumé sous le titre. On part de la
           // meta-description (pas de la réponse directe, déjà dans « Réponse rapide »).
@@ -2328,6 +2348,11 @@ async function retenirJobSiInchange(
   return false;
 }
 
+/** Une fiche repasse « à relire » : les pastilles de la console se recalculent (jamais bloquant). */
+function rafraichirPastillesConsole(): void {
+  void revalidateContent({ tags: [ETIQUETTE_COMPTEURS], purgeEdge: false }).catch(() => undefined);
+}
+
 /**
  * Constat 8 (audit CG 2026-12-16) — une sortie de publication qui ne publie pas
  * laissait la fiche « approved » : le rattrapage la ré-enfilait en boucle. On la
@@ -2346,7 +2371,10 @@ async function retirerFicheApprouvee(
       data: { status: statut, reviewNotes: cause.slice(0, 500) },
     });
     // « Publier malgré le score » : la fiche n'est pas publiée, la marque ne doit pas dire « forcé ».
-    if (remise?.count > 0) await retirerMarqueForcageSousSeuil(reviewQueueId);
+    if (remise?.count > 0) {
+      await retirerMarqueForcageSousSeuil(reviewQueueId);
+      if (statut === "pending") rafraichirPastillesConsole();
+    }
   } catch (e) {
     console.warn(
       `[publish] could not reset review ${reviewQueueId}:`,

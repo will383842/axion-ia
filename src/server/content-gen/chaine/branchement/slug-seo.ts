@@ -14,7 +14,8 @@ export const SLUG_SEO_LONGUEUR_MAX = 60;
 /** Jamais de slug vide : mot-clé sans lettre ni chiffre (ou vide) → ce repli (un doublon sera refusé en aval). */
 export const SLUG_SEO_REPLI = "article";
 
-const MOTS_VIDES: ReadonlySet<string> = new Set([
+/** Mots vides du slug (lecture seule, partagés avec la règle de titre unique). */
+export const MOTS_VIDES: ReadonlySet<string> = new Set([
   "le",
   "la",
   "les",
