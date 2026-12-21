@@ -234,7 +234,9 @@ describe("accord de publication", () => {
     // Retour du serveur (`?e=presentation`) : l'étape du champ s'ouvre, le message est sous le champ.
     const retour = rendre({ presentation: "court" }, ["presentation"]);
     expect(etapeVisible(retour.container)).toEqual(["presentation"]);
-    expect(screen.getByRole("alert").textContent).toMatch(/au moins \d+ caractères, il en manque \d+/);
+    expect(screen.getByRole("alert").textContent).toMatch(
+      /au moins \d+ caractères, il en manque \d+/,
+    );
   });
 
   it("Entrée dans un champ ne déclenche pas « Enregistrer et continuer plus tard »", () => {
