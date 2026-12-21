@@ -13,7 +13,8 @@
 //    jamais un nom de personne, un e-mail ou un identifiant ;
 //  - les pages lues sont conservées sur TOUTES les reprises (`pause_turn`, 3 au plus), délai total 240 s ;
 //  - le budget de recherches et de lectures vaut pour l'appel ENTIER, reprises comprises (un outil épuisé n'est
-//    plus proposé) ; le coût réel déjà atteint est comparé au plafond par appel avant chaque reprise ;
+//    plus proposé) ; avant chaque reprise, coût déjà atteint + PIRE coût du tour suivant doit tenir sous le
+//    plafond par appel (`pireCoutTour`) ;
 //  - dépense : `facturable` vaut vrai dès qu'une demande est partie et n'a pas été refusée par l'API (4xx).
 //    Seul un refus 4xx, ou rien d'envoyé, permet de libérer la réservation ; une demande coupée (délai, erreur
 //    inconnue, 5xx) laisse la réservation AU MAXIMUM (`coupure` = vrai : ne pas solder).
@@ -41,6 +42,24 @@ export const MAX_TOKENS = 4_000;
 const URL_API = "https://api.anthropic.com/v1/messages";
 const VERSION_API = "2023-06-01";
 
+/**
+ * Pire coût (USD) du prochain tour : la suite renvoyée en entrée (entrée et sortie du dernier tour) + toutes les
+ * lectures restantes à `JETONS_PAR_LECTURE`, la sortie maximale, et toutes les recherches restantes payées.
+ */
+export function pireCoutTour(
+  cout: (u: UsageCumule) => number,
+  dernier: { jetonsEntree: number; jetonsSortie: number },
+  restant: { recherches: number; lectures: number },
+): number {
+  return cout({
+    jetonsEntree:
+      dernier.jetonsEntree + dernier.jetonsSortie + restant.lectures * JETONS_PAR_LECTURE,
+    jetonsSortie: MAX_TOKENS,
+    recherches: restant.recherches,
+    lectures: 0,
+  });
+}
+
 /** Erreur d'appel : un code court, aucun contenu. */
 export class ErreurRecherche extends Error {
   constructor(
@@ -55,6 +74,11 @@ export class ErreurRecherche extends Error {
     readonly coupure: boolean = false,
     /** Statut HTTP d'origine (remis à la rotation des clés), s'il y en a un. */
     readonly statut?: number,
+    /**
+     * Sur coupure : coût déjà atteint + pire coût de la demande coupée. L'appelant écrit
+     * max(réservé, ce montant) : on compte trop, jamais trop peu.
+     */
+    readonly coutAuMoinsUsd?: number,
   ) {
     super(code);
     this.name = "ErreurRecherche";
@@ -459,14 +483,21 @@ export async function rechercherFicheDepartement(
   let mode: ModeSortie = "format";
   let suite: unknown[] = [];
   let facturable = false;
+  const cout = deps.coutReel ?? (await coutParDefaut());
+  const dernier = { jetonsEntree: 0, jetonsSortie: 0 };
 
   for (let tour = 0; tour <= MAX_REPRISES; tour++) {
     const restant = DELAI_TOTAL_MS - (maintenant() - debut);
     if (restant <= 0) throw new ErreurRecherche("delai", facturable, usage);
+    const restantOutils = {
+      recherches: Math.max(0, MAX_RECHERCHES - usage.recherches),
+      lectures: Math.max(0, MAX_LECTURES - usage.lectures),
+    };
+    // Borne du tour qui part : coût déjà atteint + pire coût de ce tour.
+    const coutAuMoins = cout(usage) + pireCoutTour(cout, dernier, restantOutils);
     if (tour > 0 || suite.length > 0) {
-      // Reprise : le coût réel déjà atteint est comparé au plafond par appel AVANT de repartir.
-      const cout = deps.coutReel ?? (await coutParDefaut());
-      if (!(p.plafondParAppelUsd > 0) || cout(usage) >= p.plafondParAppelUsd) {
+      // Reprise : le pire coût du tour doit tenir sous le plafond par appel AVANT de repartir.
+      if (!(p.plafondParAppelUsd > 0) || coutAuMoins > p.plafondParAppelUsd) {
         throw new ErreurRecherche("plafond_appel", true, usage);
       }
     }
@@ -479,10 +510,7 @@ export async function rechercherFicheDepartement(
           urls,
           mode,
           suite,
-          restant: {
-            recherches: Math.max(0, MAX_RECHERCHES - usage.recherches),
-            lectures: Math.max(0, MAX_LECTURES - usage.lectures),
-          },
+          restant: restantOutils,
         }),
         d,
         restant,
@@ -502,7 +530,14 @@ export async function rechercherFicheDepartement(
       }
       if (e instanceof ErreurRecherche) {
         // Coupure : l'usage de cette demande est inconnu ; le cumul précédent est conservé pour le journal.
-        throw new ErreurRecherche(e.code, facturable || e.facturable, usage, e.coupure);
+        throw new ErreurRecherche(
+          e.code,
+          facturable || e.facturable,
+          usage,
+          e.coupure,
+          undefined,
+          e.coupure ? coutAuMoins : undefined,
+        );
       }
       throw e;
     }
@@ -513,6 +548,11 @@ export async function rechercherFicheDepartement(
       (u.cache_read_input_tokens ?? 0) +
       (u.cache_creation_input_tokens ?? 0);
     usage.jetonsSortie += u.output_tokens ?? 0;
+    dernier.jetonsEntree =
+      (u.input_tokens ?? 0) +
+      (u.cache_read_input_tokens ?? 0) +
+      (u.cache_creation_input_tokens ?? 0);
+    dernier.jetonsSortie = u.output_tokens ?? 0;
     usage.recherches += recherches(json);
     usage.lectures += lectures(json);
     pages.push(...pagesDeLaReponse(json.content ?? []));

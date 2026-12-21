@@ -191,6 +191,28 @@ export async function solderCoutFiche(
   }
 }
 
+/**
+ * Coupure (délai, 5xx, erreur inconnue) : l'usage réel est inconnu, donc on écrit max(réservé, coût au moins)
+ * (`coutAuMoinsUsd` de l'erreur d'appel) : jamais moins que le réservé, jamais moins que le coût déjà atteint
+ * plus le pire coût du tour coupé. Ne lève pas : en cas d'échec la réservation reste au maximum.
+ */
+export async function solderCoupureFiche(
+  reservationId: string,
+  reserveUsd: number,
+  coutAuMoinsUsd: number | undefined,
+  db: DbMaj = prisma,
+): Promise<void> {
+  const montant = Math.max(
+    reserveUsd,
+    typeof coutAuMoinsUsd === "number" && Number.isFinite(coutAuMoinsUsd) ? coutAuMoinsUsd : 0,
+  );
+  try {
+    await db.costLedger.update({ where: { id: reservationId }, data: { costUsd: montant } });
+  } catch {
+    // Reste au maximum réservé.
+  }
+}
+
 /** Avant tout appel facturable (sonde en échec, clé absente) : la réservation passe à 0. */
 export async function libererCoutFiche(reservationId: string, db: DbMaj = prisma): Promise<void> {
   try {

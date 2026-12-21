@@ -8,6 +8,9 @@ import {
   construireCorps,
   construireMessage,
   pagesDeLaReponse,
+  pireCoutTour,
+  JETONS_PAR_LECTURE,
+  MAX_TOKENS,
   urlsDepart,
   rechercherFicheDepartement,
   type UsageCumule,
@@ -383,6 +386,58 @@ describe("plafond par appel avant chaque reprise (point 3)", () => {
     await expect(
       lancer(f, undefined, { plafondParAppelUsd: 0.5, coutReel: () => 0.1 }),
     ).resolves.toBeDefined();
+  });
+});
+
+describe("plafond par appel : borne sur le pire coût du tour suivant", () => {
+  // Coût fictif lisible : 1 USD par million de jetons d'entrée, 1 par million de sortie, 0,01 par recherche.
+  const cout = (u: UsageCumule) =>
+    u.jetonsEntree / 1e6 + u.jetonsSortie / 1e6 + u.recherches * 0.01;
+  it("pireCoutTour : suite + lectures restantes + sortie maximale + recherches restantes", () => {
+    const p = pireCoutTour(
+      cout,
+      { jetonsEntree: 10_000, jetonsSortie: 500 },
+      { recherches: 2, lectures: 3 },
+    );
+    expect(p).toBeCloseTo((10_500 + 3 * JETONS_PAR_LECTURE + MAX_TOKENS) / 1e6 + 0.02, 9);
+  });
+  it("coût atteint sous le plafond mais pire tour au-dessus : pas de reprise (arrêt propre)", async () => {
+    const f = vi.fn(async () =>
+      reponse(fin({ stop_reason: "pause_turn" })),
+    ) as unknown as typeof fetch;
+    // Atteint ≈ 0,0012 + 0,02 ; pire tour ≈ 0,0012 + 6×15 000/1e6 + 0,004 + 0,06 : dépasse 0,1.
+    const e = (await lancer(f, undefined, { plafondParAppelUsd: 0.1, coutReel: cout }).catch(
+      (x: unknown) => x,
+    )) as ErreurRecherche;
+    expect(e).toMatchObject({ code: "plafond_appel", facturable: true, coupure: false });
+    expect((f as unknown as ReturnType<typeof vi.fn>).mock.calls).toHaveLength(1);
+  });
+  it("coût atteint + pire tour sous le plafond : la reprise a lieu", async () => {
+    const reponses = [reponse(fin({ stop_reason: "pause_turn" })), reponse(fin())];
+    const f = vi.fn(async () => reponses.shift()!) as unknown as typeof fetch;
+    await expect(
+      lancer(f, undefined, { plafondParAppelUsd: 1, coutReel: cout }),
+    ).resolves.toBeDefined();
+  });
+  it("coupure pendant une reprise : l'erreur porte coût atteint + pire coût du tour coupé", async () => {
+    const reponses = [reponse(fin({ stop_reason: "pause_turn" }))];
+    const f = vi.fn(async () => {
+      const r = reponses.shift();
+      if (r) return r;
+      throw new Error("réseau");
+    }) as unknown as typeof fetch;
+    const e = (await lancer(f, undefined, { plafondParAppelUsd: 1, coutReel: cout }).catch(
+      (x: unknown) => x,
+    )) as ErreurRecherche;
+    expect(e).toMatchObject({ coupure: true, facturable: true });
+    const atteint = cout(e.usage);
+    const pire = pireCoutTour(
+      cout,
+      { jetonsEntree: 1000, jetonsSortie: 200 },
+      { recherches: 4, lectures: 6 },
+    );
+    expect(e.coutAuMoinsUsd).toBeCloseTo(atteint + pire, 9);
+    expect(e.coutAuMoinsUsd).toBeGreaterThan(atteint);
   });
 });
 

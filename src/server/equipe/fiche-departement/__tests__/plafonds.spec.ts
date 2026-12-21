@@ -12,6 +12,7 @@ import {
   plafondsDepuisValeur,
   reserverCoutFiche,
   solderCoutFiche,
+  solderCoupureFiche,
   type DbReservation,
 } from "../plafonds";
 
@@ -157,6 +158,22 @@ describe("solde et libération", () => {
     await solderCoutFiche(r.id, usage, tx as never);
     expect(coutReelUsd(usage)).toBeCloseTo(0.2 + 0.02 + 0.03, 6);
     expect(lignes[0]!.costUsd).toBeCloseTo(0.25, 6);
+  });
+  it("coupure pendant une reprise : jamais moins que le réservé", async () => {
+    const { db, tx, lignes } = fauxDb(VALEUR);
+    const r = await reserverCoutFiche("01", MAINTENANT, db);
+    if (!r.ok) throw new Error("réservation attendue");
+    await solderCoupureFiche(r.id, r.reserveUsd, r.reserveUsd / 4, tx as never);
+    expect(lignes[0]!.costUsd).toBe(r.reserveUsd);
+    await solderCoupureFiche(r.id, r.reserveUsd, undefined, tx as never);
+    expect(lignes[0]!.costUsd).toBe(r.reserveUsd);
+  });
+  it("coupure pendant une reprise : compte la dépense réelle au moins quand elle dépasse le réservé", async () => {
+    const { db, tx, lignes } = fauxDb(VALEUR);
+    const r = await reserverCoutFiche("01", MAINTENANT, db);
+    if (!r.ok) throw new Error("réservation attendue");
+    await solderCoupureFiche(r.id, r.reserveUsd, r.reserveUsd * 1.5, tx as never);
+    expect(lignes[0]!.costUsd).toBeCloseTo(r.reserveUsd * 1.5, 9);
   });
   it("libération avant tout appel facturable : coût 0", async () => {
     const { db, tx, lignes } = fauxDb(VALEUR);
