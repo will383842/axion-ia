@@ -158,6 +158,8 @@ export interface ContextePlan365 {
    * dans `metaTitre`. Absent = le stratège le rédige.
    */
   readonly metaTitreImpose?: string;
+  /** Bloc DÉJÀ sérialisé (`serialiserSituations`, filtre public F149) ; absent si l'interrupteur est éteint. */
+  readonly situations?: string;
 }
 
 /**
@@ -328,6 +330,12 @@ function blocsPlan(c: ContextePlan365): string[] {
     blocs.push(
       encadrerDonnees("plan-meta-titre-impose", c.metaTitreImpose.trim()),
       "Recopie le bloc plan-meta-titre-impose tel quel dans metaTitre.",
+    );
+  }
+  if (c.situations?.trim()) {
+    blocs.push(
+      "Situations concrètes liées au sujet : à utiliser pour illustrer le gain dans l'angle et le plan (au plus une) ; jamais de chiffre inventé.",
+      encadrerDonnees("plan-situations", c.situations.trim()),
     );
   }
   if (c.angle) blocs.push(encadrerDonnees("plan-angle-propose", c.angle));

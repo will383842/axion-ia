@@ -1110,3 +1110,43 @@ describe("strategeBrief : metaTitre (règle de titre unique)", () => {
       expect(r.structure.metaTitre).toBe("Automatiser vos notes de frais sans saisie");
   });
 });
+
+describe("strategeBrief : situations du catalogue (plan-situations)", () => {
+  const plan = (extra: Record<string, unknown>) => ({
+    angle: null,
+    longueurCible: null,
+    liensInternes: [],
+    sourcesOfficielles: [],
+    ...extra,
+  });
+  const promptDe = async (contextePlan: NonNullable<EntreeStrateg["contextePlan"]>) => {
+    const vus: string[] = [];
+    const appel: AppelModele = async (req) => {
+      vus.push(req.user);
+      return { texte: JSON.stringify(sortie()), coutUsd: 0.3, sources };
+    };
+    await strategeBrief(
+      entree({
+        besoin: { question: QUESTION, origine: "plan-editorial", reference: "plan365:v1:C001" },
+        contextePlan,
+      }),
+      appel,
+      new CompteurCout(),
+    );
+    return vus[0]!;
+  };
+
+  it("avec des situations : le bloc plan-situations et sa consigne atteignent le prompt", async () => {
+    const user = await promptDe(plan({ situations: "Un cabinet relance ses devis chaque lundi." }));
+    expect(user).toContain("plan-situations");
+    expect(user).toContain("Un cabinet relance ses devis chaque lundi.");
+    expect(user).toContain("illustrer le gain dans l'angle et le plan");
+    expect(user).not.toContain("nommer le gain dans le metaTitre");
+  });
+
+  it("sans situations : aucun bloc plan-situations", async () => {
+    const user = await promptDe(plan({}));
+    expect(user).not.toContain("plan-situations");
+    expect(user).not.toContain("Situations concrètes liées au sujet");
+  });
+});
