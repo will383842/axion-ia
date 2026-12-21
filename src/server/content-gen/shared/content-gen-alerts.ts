@@ -11,7 +11,7 @@
 
 import { sendTelegram } from "@/lib/telegram";
 
-function adminUrl(path: string): string {
+export function adminUrl(path: string): string {
   const site = process.env.NEXT_PUBLIC_SITE_URL ?? "";
   const prefix = process.env.ADMIN_URL_PREFIX ?? "admin";
   if (!site) return `(admin /${prefix}/content-gen${path})`;

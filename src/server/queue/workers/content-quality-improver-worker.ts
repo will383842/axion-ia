@@ -57,6 +57,7 @@ import type { ContentType, SearchIntent } from "../../../../prisma/generated/cli
 // P1-3 — Sentry capture pour observabilité prod (audit S+4-C).
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
 import { sendTelegram } from "@/lib/telegram";
+import { signalerBudget, signalerSiProche } from "@/server/content-gen/alertes-budget";
 
 const QUEUE_NAME = "content-quality-improver";
 
@@ -381,6 +382,13 @@ async function processJob(job: Job<QualityImproveJobPayload>): Promise<void> {
   // Si le cap mensuel est atteint, bascule needs_review au lieu de re-tenter.
   const monthSpentUsd = await getQualityLoopMonthSpent();
   if (monthSpentUsd >= settings.monthlyBudgetCapUsd) {
+    // C33 — jusqu'ici seul un log « warn » : une alerte par jour (Telegram + bandeau), sans effet sur la décision.
+    void signalerBudget({
+      budget: "boucle_qualite_mois",
+      niveau: "blocage",
+      depenseUsd: monthSpentUsd,
+      plafondUsd: settings.monthlyBudgetCapUsd,
+    });
     if (!(await ecrireBoucle({ status: "needs_review" }))) return;
     await ensurePendingReviewRow(contentGenJobId, debutPasse);
     await logGeneration({
@@ -391,6 +399,8 @@ async function processJob(job: Job<QualityImproveJobPayload>): Promise<void> {
     });
     return;
   }
+
+  void signalerSiProche("boucle_qualite_mois", monthSpentUsd, settings.monthlyBudgetCapUsd);
 
   // D2 (décision Will 2026-05-21) : 3 itérations pour guide_pilier + landing_ville,
   // 2 pour les autres types (cohérence coût/qualité).

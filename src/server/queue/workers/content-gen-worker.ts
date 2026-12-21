@@ -157,6 +157,10 @@ import { reporterPourCoupeCircuit } from "./lib-pause-coupe-circuit";
 import { reporterBorne } from "./lib-report-borne";
 import { plafondJourUsdEffectif } from "@/server/content-gen/queue/plafond-jour";
 import { reserverPlafondJour } from "@/server/content-gen/queue/reports-et-reservation";
+import {
+  alerterBlocageJour,
+  avertirSiJourProche,
+} from "@/server/content-gen/queue/alerte-plafond-jour";
 import { portReservationJourReel } from "@/server/content-gen/queue/reservation-jour-io";
 import { sweepNeedsReviewSansFiche } from "@/server/content-gen/recovery/backlog-recovery";
 import { equipeEnMarche } from "@/server/content-gen/equipe/pilotage";
@@ -805,15 +809,20 @@ async function processJobInterne(
   const portReservation = portReservationJourReel();
   let reservationJourPosee = false;
   if (!brouillonDejaPaye) {
+    const plafondJourEffectif = await plafondJourUsdEffectif(process.env);
     const verdictJour = await reserverPlafondJour(
       portReservation,
       contentGenJobId,
       PLAFOND_COUT_ARTICLE_USD,
-      await plafondJourUsdEffectif(process.env),
+      plafondJourEffectif,
     );
     if (verdictJour.reserve) {
       reservationJourPosee = true;
+      // C33 — 80 % du budget du jour : un avertissement par jour, sans rien changer à la décision.
+      void avertirSiJourProche({ plafondUsd: plafondJourEffectif });
     } else {
+      // C33 — le budget bloque : une alerte par jour et par budget (Telegram + bandeau), jamais par article.
+      void alerterBlocageJour({ motif: verdictJour.motif, plafondUsd: plafondJourEffectif });
       await logStep(contentGenJobId, "validation", verdictJour.message, {
         issue: "plafond_jour",
         motif: verdictJour.motif,

@@ -44,6 +44,7 @@ import {
   plafondJourUsdEffectif,
   verifierPlafondJour,
 } from "../../queue/plafond-jour";
+import { alerterBlocageJour } from "../../queue/alerte-plafond-jour";
 import { lireVueCoupeCircuitIo } from "../../porte-qualite-coupe-circuit-io";
 import type { FaitSource } from "../roles/collecteur-faits";
 import { hotePublic, type ResultatLien } from "../roles/verificateur-faits";
@@ -351,12 +352,13 @@ async function relireReprise(jobId: string): Promise<RepriseApresEcriture | null
 
 /** R4 — plafonds testés avant la première écriture : motif d'un report, sinon `null`. */
 async function verifierAvantEcriture(): Promise<string | null> {
-  const jour = await verifierPlafondJour(
-    () => depenseDuJourParisUsd(),
-    await plafondJourUsdEffectif(process.env),
-    false,
-  );
-  if (jour.retenu) return jour.message;
+  const plafondJour = await plafondJourUsdEffectif(process.env);
+  const jour = await verifierPlafondJour(() => depenseDuJourParisUsd(), plafondJour, false);
+  if (jour.retenu) {
+    // C33 — le budget du jour bloque : alerte unique par jour (ne change pas le report).
+    void alerterBlocageJour({ motif: jour.motif, plafondUsd: plafondJour });
+    return jour.message;
+  }
   try {
     const vue = await lireVueCoupeCircuitIo();
     if (vue.interrupteurActif && vue.etat.etat === "ok" && vue.etat.valeur.actif) {

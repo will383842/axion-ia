@@ -11,6 +11,11 @@ import Link from "next/link";
 import { ArrowRight, TriangleAlert } from "lucide-react";
 import { AdminButton } from "@/components/admin/ui/AdminButton";
 import { prisma } from "@/lib/prisma";
+import {
+  bandeauBudgetValable,
+  clesBandeauBudget,
+  type BandeauBudget,
+} from "@/server/content-gen/alertes-budget";
 
 /**
  * Les plafonds de coût sont libellés en dollars par les fournisseurs de
@@ -50,13 +55,19 @@ export default async function ContentGenLayout({ children, params }: ContentGenL
     cap_usd?: number;
   } | null;
   let costCapVal: CostCapVal = null;
+  // C33 — budgets qui bloquent (ou approchent) : un bandeau par budget, posé par `alertes-budget`.
+  const bandeauxBudget: BandeauBudget[] = [];
 
   try {
     const rows = await prisma.contentGenConfig.findMany({
-      where: { key: { in: [...ANOMALY_ALERT_KEYS, "cost_cap_80_active"] } },
+      where: { key: { in: [...ANOMALY_ALERT_KEYS, "cost_cap_80_active", ...clesBandeauBudget] } },
       select: { key: true, value: true },
     });
     for (const a of rows) {
+      if (clesBandeauBudget.includes(a.key)) {
+        if (bandeauBudgetValable(a.value)) bandeauxBudget.push(a.value);
+        continue;
+      }
       if (a.key === "cost_cap_80_active") {
         const v = a.value as CostCapVal;
         if (v?.active) costCapVal = v;
@@ -104,6 +115,37 @@ export default async function ContentGenLayout({ children, params }: ContentGenL
           + Nouvelle campagne
         </Link>
       </div>
+
+      {/* C33 — budget du jour / du mois qui bloque les articles : quoi, combien, quand ça repart, où régler. */}
+      {bandeauxBudget.map((b) => (
+        <div
+          key={b.budget}
+          role="alert"
+          className="border-b px-[var(--space-admin-6)] py-[var(--space-admin-2)] text-[length:var(--text-admin-xs)]"
+          style={
+            b.niveau === "blocage"
+              ? {
+                  backgroundColor: "var(--color-admin-destructive-soft)",
+                  borderColor: "var(--color-admin-destructive)",
+                  color: "var(--color-admin-destructive-fg)",
+                }
+              : {
+                  backgroundColor: "var(--color-admin-warning-soft)",
+                  borderColor: "var(--color-admin-warning)",
+                  color: "var(--color-admin-warning-fg)",
+                }
+          }
+        >
+          <strong className="inline-flex items-center gap-1">
+            <TriangleAlert size={13} aria-hidden="true" className="shrink-0" />
+            {b.niveau === "blocage" ? "Articles bloqués" : "Budget bientôt atteint"} :
+          </strong>{" "}
+          {b.message}{" "}
+          <AdminButton href={`${base}${b.ecran}`} variant="ghost" size="sm" iconAfter={ArrowRight}>
+            {b.libelleEcran}
+          </AdminButton>
+        </div>
+      ))}
 
       {/* Cost cap banner — orange (80 %+) or red (100 %) */}
       {costCapVal ? (

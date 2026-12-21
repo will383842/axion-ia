@@ -82,6 +82,19 @@ export function sujetsAutorises(e: EtatJournee): number {
   return Math.max(0, Math.min(parLimite, parFile, parBudget));
 }
 
+/** Le budget est-il (seul) ce qui retient les sujets ? Mêmes calculs que `sujetsAutorises`, sans le changer. */
+export function budgetEstLaCause(e: EtatJournee): boolean {
+  if (!e.reglage.actif) return false;
+  if (![e.lancesAujourdhui, e.enAttenteRelecture, e.budgetJourRestantUsd].every(Number.isFinite)) {
+    return false;
+  }
+  if (e.enAttenteRelecture >= FILE_RELECTURE_MAX) return false;
+  if (e.reglage.sujetsParJour - e.lancesAujourdhui < 1) return false;
+  return (
+    Math.floor((e.budgetJourRestantUsd - RESERVE_PILOTAGE_JOUR_USD) / PLAFOND_COUT_CONTENU_USD) < 1
+  );
+}
+
 export interface PortsJournee {
   readonly lireReglage: () => Promise<unknown>;
   readonly compterLancesAujourdhui: () => Promise<number>;
@@ -89,6 +102,11 @@ export interface PortsJournee {
   readonly budgetJourRestantUsd: () => Promise<number>;
   readonly prendreBesoins: (n: number) => Promise<ReadonlyArray<Besoin>>;
   readonly lancer: (besoin: Besoin) => Promise<IssueContenu>;
+  /**
+   * C33 — appelé quand le BUDGET du jour est la raison de l'arrêt (jamais pour la limite de sujets
+   * ni la file de relecture). Informatif : son résultat, ou son échec, ne change pas la décision.
+   */
+  readonly signalerBudgetEpuise?: (budgetRestantUsd: number) => Promise<void>;
 }
 
 export interface BilanJournee {
@@ -106,13 +124,21 @@ export async function lancerJournee(ports: PortsJournee): Promise<BilanJournee> 
   const maxPassage = reglage.sujetsParJour;
   for (let i = 0; i < maxPassage; i++) {
     // L'état est relu avant CHAQUE sujet : budget et file bougent pendant le passage.
-    const n = sujetsAutorises({
+    const etat: EtatJournee = {
       reglage,
       lancesAujourdhui: await ports.compterLancesAujourdhui(),
       enAttenteRelecture: await ports.compterEnAttenteRelecture(),
       budgetJourRestantUsd: await ports.budgetJourRestantUsd(),
-    });
-    if (n < 1) return { lances: issues.length, issues, raisonArret: "aucun_autorise" };
+    };
+    const n = sujetsAutorises(etat);
+    if (n < 1) {
+      if (budgetEstLaCause(etat)) {
+        await Promise.resolve(ports.signalerBudgetEpuise?.(etat.budgetJourRestantUsd)).catch(
+          () => undefined,
+        );
+      }
+      return { lances: issues.length, issues, raisonArret: "aucun_autorise" };
+    }
     const [besoin] = await ports.prendreBesoins(1);
     if (!besoin) break;
     issues.push(await ports.lancer(besoin));
