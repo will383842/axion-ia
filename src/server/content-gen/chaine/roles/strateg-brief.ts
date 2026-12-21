@@ -32,6 +32,9 @@ import {
   encadrerDonnees,
   hrefInterdit,
   lireJsonAvecUneCorrection,
+  formeNormalisee,
+  listeFermee,
+  normaliserSurListe,
   verifierReglesMarque,
   type AppelModele,
   type CompteurCout,
@@ -68,16 +71,6 @@ export const BESOINS_SOUS_INTENTION = ["comparaison", "decision"] as const;
 export const TYPES_APPORT = ["A", "B", "C", "D"] as const;
 export const APPELS_ACTION = ["diagnostic", "journee-ia"] as const;
 
-/** Clé de comparaison : minuscules, sans accents, espaces/tirets/« _ » ramenés à une seule espace. */
-function cleSynonyme(v: string): string {
-  return v
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[\s_-]+/g, " ")
-    .trim();
-}
-
 const SYNONYMES_INTENTION: Readonly<Record<string, (typeof INTENTIONS_RECHERCHE)[number]>> = {
   informationnelle: "informational",
   informationnel: "informational",
@@ -92,9 +85,7 @@ const SYNONYMES_INTENTION: Readonly<Record<string, (typeof INTENTIONS_RECHERCHE)
   locale: "local",
   local: "local",
   "investigation commerciale": "commercial_investigation",
-  commerciale: "commercial_investigation",
   "commercial investigation": "commercial_investigation",
-  commercial: "commercial_investigation",
 };
 
 const SYNONYMES_SOUS_INTENTION: Readonly<Record<string, (typeof BESOINS_SOUS_INTENTION)[number]>> =
@@ -106,12 +97,16 @@ const SYNONYMES_SOUS_INTENTION: Readonly<Record<string, (typeof BESOINS_SOUS_INT
 
 /** Ramène un synonyme sûr de l'intention à sa valeur admise ; toute valeur inconnue reste inchangée (donc refusée). */
 export function normaliserIntention(v: unknown): unknown {
-  return typeof v === "string" ? (SYNONYMES_INTENTION[cleSynonyme(v)] ?? v) : v;
+  if (typeof v !== "string") return v;
+  return SYNONYMES_INTENTION[formeNormalisee(v)] ?? normaliserSurListe(v, INTENTIONS_RECHERCHE);
 }
 
 /** Idem pour la sous-intention (comparaison / decision). */
 export function normaliserSousIntention(v: unknown): unknown {
-  return typeof v === "string" ? (SYNONYMES_SOUS_INTENTION[cleSynonyme(v)] ?? v) : v;
+  if (typeof v !== "string") return v;
+  return (
+    SYNONYMES_SOUS_INTENTION[formeNormalisee(v)] ?? normaliserSurListe(v, BESOINS_SOUS_INTENTION)
+  );
 }
 
 const intentionSchema = z.preprocess(
@@ -125,48 +120,57 @@ const sousIntentionSchema = z.preprocess(
 
 const texte = (max: number) => z.string().trim().min(1).max(max);
 
+/** Plafond de sortie de l'appel du rôle, repris tel quel par son éventuelle correction JSON. */
+const MAX_TOKENS_STRATEG = 6000;
+
+/** Un champ facultatif reçu à `null` vaut « absent » : le type de sortie reste `T | undefined`. */
+const versUndefined = <T>(v: T | null | undefined): T | undefined => v ?? undefined;
+
 const sortieSchema = z
   .object({
-    verdict: z.enum(["brief", "pas_d_angle", "intention_hors_article"]),
-    raison: texte(500).optional(),
-    intention: intentionSchema.optional(),
-    sousIntention: sousIntentionSchema.optional(),
+    verdict: listeFermee(["brief", "pas_d_angle", "intention_hors_article"] as const),
+    raison: texte(500).nullish().transform(versUndefined),
+    intention: intentionSchema.nullish().transform(versUndefined),
+    sousIntention: sousIntentionSchema.nullish().transform(versUndefined),
     /** Toléré mais IGNORÉ : la page propriétaire est lue par le code, jamais saisie par le modèle. */
-    pageProprietaire: z.string().optional(),
-    gabaritCible: z.enum(GABARITS).optional(),
-    ecartFormat: texte(300).optional(),
-    motCle: texte(200).optional(),
-    h1: texte(200).optional(),
-    metaTitre: texte(80).optional(),
+    pageProprietaire: z.string().nullish().transform(versUndefined),
+    gabaritCible: listeFermee(GABARITS).nullish().transform(versUndefined),
+    ecartFormat: texte(300).nullish().transform(versUndefined),
+    motCle: texte(200).nullish().transform(versUndefined),
+    h1: texte(200).nullish().transform(versUndefined),
+    metaTitre: texte(80).nullish().transform(versUndefined),
     lecteur: z
-      .object({ profil: z.enum(PROFILS_BESOIN), metier: texte(200) })
+      .object({ profil: listeFermee(PROFILS_BESOIN), metier: texte(200) })
       .strict()
-      .optional(),
-    angleUnique: texte(500).optional(),
-    lacunesConcurrents: z.array(texte(300)).max(10).optional(),
+      .nullish()
+      .transform(versUndefined),
+    angleUnique: texte(500).nullish().transform(versUndefined),
+    lacunesConcurrents: z.array(texte(300)).max(10).nullish().transform(versUndefined),
     pagesLues: z
       .array(z.object({ url: texte(1000), format: z.string() }).strict())
       .max(5)
-      .optional(),
+      .nullish()
+      .transform(versUndefined),
     questions: z
       .array(
         z
           .object({
             question: texte(300),
-            origine: z.enum(ORIGINES_QUESTION),
+            origine: listeFermee(ORIGINES_QUESTION),
             reference: texte(300),
-            principale: z.boolean().optional(),
+            principale: z.boolean().nullish().transform(versUndefined),
           })
           .strict(),
       )
       .max(20)
-      .optional(),
-    faitsACollecter: z.array(texte(300)).max(20).optional(),
+      .nullish()
+      .transform(versUndefined),
+    faitsACollecter: z.array(texte(300)).max(20).nullish().transform(versUndefined),
     planHn: z
       .array(
         z
           .object({
-            type: z.enum(TYPES_SECTION),
+            type: listeFermee(TYPES_SECTION),
             intitule: texte(200),
             question: z.number().int().min(0).nullable(),
             blocAttendu: texte(100).nullable(),
@@ -174,18 +178,20 @@ const sortieSchema = z
           .strict(),
       )
       .max(20)
-      .optional(),
-    faqPrevue: z.array(z.number().int().min(0)).max(20).optional(),
+      .nullish()
+      .transform(versUndefined),
+    faqPrevue: z.array(z.number().int().min(0)).max(20).nullish().transform(versUndefined),
     apportsReserves: z
-      .array(z.object({ type: z.enum(TYPES_APPORT), description: texte(300) }).strict())
+      .array(z.object({ type: listeFermee(TYPES_APPORT), description: texte(300) }).strict())
       .max(8)
-      .optional(),
-    appelAction: z.enum(APPELS_ACTION).optional(),
-    liensInternes: z.array(texte(300)).max(10).optional(),
-    cluster: texte(200).optional(),
-    requetesSecondaires: z.array(texte(200)).max(20).optional(),
-    champSemantique: z.array(texte(100)).max(40).optional(),
-    entites: z.array(texte(100)).max(30).optional(),
+      .nullish()
+      .transform(versUndefined),
+    appelAction: listeFermee(APPELS_ACTION).nullish().transform(versUndefined),
+    liensInternes: z.array(texte(300)).max(10).nullish().transform(versUndefined),
+    cluster: texte(200).nullish().transform(versUndefined),
+    requetesSecondaires: z.array(texte(200)).max(20).nullish().transform(versUndefined),
+    champSemantique: z.array(texte(100)).max(40).nullish().transform(versUndefined),
+    entites: z.array(texte(100)).max(30).nullish().transform(versUndefined),
   })
   .strict();
 
@@ -501,12 +507,19 @@ export async function strategeBrief(
       e.consignes,
     ),
     user: construireUser(e, sansNotePlan),
-    maxTokens: 6000,
+    maxTokens: MAX_TOKENS_STRATEG,
     outils: ["web_search", "web_fetch"],
     maxRecherches: 5,
     maxLectures: 5,
   });
-  const lu = await lireJsonAvecUneCorrection(appel, compteur, "strateg", reponse, sortieSchema);
+  const lu = await lireJsonAvecUneCorrection(
+    appel,
+    compteur,
+    "strateg",
+    reponse,
+    sortieSchema,
+    MAX_TOKENS_STRATEG,
+  );
   if (!lu.ok) return { verdict: "illisible", raison: `Brief illisible (${lu.raison})` };
   const s = lu.valeur;
 
@@ -818,3 +831,6 @@ function valider(
     ...(avertissements.length > 0 ? { avertissements: [...new Set(avertissements)] } : {}),
   };
 }
+
+/** Schéma de lecture de la sortie du rôle (exporté pour les tests de valeurs admises). */
+export { sortieSchema as schemaSortieStrateg };

@@ -22,6 +22,7 @@ import {
   appelerRole,
   encadrerDonnees,
   lireJsonAvecUneCorrection,
+  listeFermee,
   type AppelModele,
   type CompteurCout,
 } from "./commun";
@@ -71,10 +72,13 @@ const faitBrutSchema = z
     url: z.string().trim().min(1).max(1000),
     editeur: z.string().trim().min(1).max(200).nullish(),
     datePublication: z.string().trim().nullish(),
-    confiance: z.enum(CONFIANCES_FAIT),
+    confiance: listeFermee(CONFIANCES_FAIT),
     texteReference: z.boolean().optional(),
   })
   .strict();
+
+/** Plafond de sortie de l'appel du rôle, repris tel quel par son éventuelle correction JSON. */
+const MAX_TOKENS_COLLECTEUR = 6000;
 
 const sortieSchema = z.object({ faits: z.array(faitBrutSchema).max(MAX_FAITS) }).strict();
 
@@ -157,13 +161,20 @@ export async function collecterFaits(
   const reponse = await appelerRole(appel, compteur, "collecteur", {
     system: SYSTEM_COLLECTEUR,
     user: construireUser(entree),
-    maxTokens: 6000,
+    maxTokens: MAX_TOKENS_COLLECTEUR,
     outils: ["web_search", "web_fetch"],
     maxRecherches: PLAFOND_RECHERCHES_COLLECTE,
     maxLectures: MAX_LECTURES_COLLECTE,
   });
 
-  const lu = await lireJsonAvecUneCorrection(appel, compteur, "collecteur", reponse, sortieSchema);
+  const lu = await lireJsonAvecUneCorrection(
+    appel,
+    compteur,
+    "collecteur",
+    reponse,
+    sortieSchema,
+    MAX_TOKENS_COLLECTEUR,
+  );
   if (!lu.ok) {
     return {
       verdict: "dossier_insuffisant",
@@ -336,3 +347,6 @@ export function chiffresVerifiesDepuisFaits(faits: ReadonlyArray<FaitRelu>): Chi
   }
   return sortie;
 }
+
+/** Schéma de lecture de la sortie du rôle (exporté pour les tests de valeurs admises). */
+export { sortieSchema as schemaSortieCollecteur };

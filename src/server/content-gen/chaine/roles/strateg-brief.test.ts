@@ -194,6 +194,7 @@ describe("strategeBrief (R2)", () => {
       new CompteurCout(),
     );
     expect(r.verdict).toBe("brief_pret");
+    if (r.verdict === "brief_pret") expect(r.brief.intention).toBe("information"); // « informational » du schéma, converti en « information » pour le brief
   });
 
   it("C27bis : une intention inconnue reste refusée (après l'unique correction)", async () => {

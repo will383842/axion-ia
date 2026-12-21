@@ -24,6 +24,8 @@ import {
   appelerRole,
   encadrerDonnees,
   lireJsonAvecUneCorrection,
+  listeFermee,
+  normaliserSection,
   type AppelModele,
   type CompteurCout,
   type Correction,
@@ -93,9 +95,12 @@ export const VERDICTS_EXPERT = ["ok", "reecrire", "abandonner"] as const;
 export const SECTIONS_SPECIALES = ["directAnswer", "faq", "global"] as const;
 
 const note = z.number().int().min(1).max(5);
+/** Plafond de sortie de l'appel du rôle, repris tel quel par son éventuelle correction JSON. */
+const MAX_TOKENS_EXPERT = 3000;
+
 const sortieSchema = z
   .object({
-    verdict: z.enum(VERDICTS_EXPERT),
+    verdict: listeFermee(VERDICTS_EXPERT),
     notes: z
       .object({ q1: note, q2: note, q3: note, q4: note, q5: note, q6: note, q7: note.optional() })
       .strict(),
@@ -103,12 +108,15 @@ const sortieSchema = z
       .array(
         z
           .object({
-            section: z.union([
-              z.number().int().min(0),
-              z.literal("directAnswer"),
-              z.literal("faq"),
-              z.literal("global"),
-            ]),
+            section: z.preprocess(
+              (v) => normaliserSection(v, SECTIONS_SPECIALES),
+              z.union([
+                z.number().int().min(0),
+                z.literal("directAnswer"),
+                z.literal("faq"),
+                z.literal("global"),
+              ]),
+            ) as z.ZodType<number | (typeof SECTIONS_SPECIALES)[number]>,
             probleme: z.string().trim().min(1).max(300),
             attendu: z.string().trim().min(1).max(300),
           })
@@ -183,9 +191,16 @@ export async function critiquerArticle(
       e.consignes,
     ),
     user: userExpert(e, mesures),
-    maxTokens: 3000,
+    maxTokens: MAX_TOKENS_EXPERT,
   });
-  const lu = await lireJsonAvecUneCorrection(appel, compteur, "expert", reponse, sortieSchema);
+  const lu = await lireJsonAvecUneCorrection(
+    appel,
+    compteur,
+    "expert",
+    reponse,
+    sortieSchema,
+    MAX_TOKENS_EXPERT,
+  );
   if (!lu.ok) return { verdict: "illisible", raison: `Critique illisible (${lu.raison})` };
 
   const { q7: q7Brute, ...notesBase } = lu.valeur.notes;
@@ -268,3 +283,6 @@ export async function critiquerArticle(
     ...(q7Seule ? { q7Seule: true } : {}),
   };
 }
+
+/** Schéma de lecture de la sortie du rôle (exporté pour les tests de valeurs admises). */
+export { sortieSchema as schemaSortieExpert };

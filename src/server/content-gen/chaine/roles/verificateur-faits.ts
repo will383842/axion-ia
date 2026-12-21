@@ -22,6 +22,8 @@ import {
   appelerRole,
   encadrerDonnees,
   lireJsonAvecUneCorrection,
+  listeFermee,
+  normaliserSection,
   type AppelModele,
   type CompteurCout,
   type Correction,
@@ -84,6 +86,9 @@ export type ResultatVerification =
 export const VERDICTS_AFFIRMATION = ["confirme", "a_retirer", "a_nuancer"] as const;
 export const SECTIONS_SPECIALES_VERIF = ["directAnswer", "faq", "global"] as const;
 
+/** Plafond de sortie de l'appel du rôle, repris tel quel par son éventuelle correction JSON. */
+const MAX_TOKENS_VERIFICATEUR = 6000;
+
 const sortieSchema = z
   .object({
     affirmations: z
@@ -91,13 +96,16 @@ const sortieSchema = z
         z
           .object({
             affirmation: z.string().trim().min(1),
-            section: z.union([
-              z.number().int().min(0),
-              z.literal("directAnswer"),
-              z.literal("faq"),
-              z.literal("global"),
-            ]),
-            verdict: z.enum(VERDICTS_AFFIRMATION),
+            section: z.preprocess(
+              (v) => normaliserSection(v, SECTIONS_SPECIALES_VERIF),
+              z.union([
+                z.number().int().min(0),
+                z.literal("directAnswer"),
+                z.literal("faq"),
+                z.literal("global"),
+              ]),
+            ) as z.ZodType<number | (typeof SECTIONS_SPECIALES_VERIF)[number]>,
+            verdict: listeFermee(VERDICTS_AFFIRMATION),
             sourceUrl: z.string().nullable().optional(),
             extrait: z.string().nullable().optional(),
           })
@@ -201,7 +209,7 @@ export async function verifierFaits(
           "(aucun fait)",
       ),
     ].join("\n\n"),
-    maxTokens: 6000,
+    maxTokens: MAX_TOKENS_VERIFICATEUR,
     outils: ["web_search", "web_fetch"],
     maxRecherches: PLAFOND_RECHERCHES_VERIFICATION,
     maxLectures: MAX_LECTURES_VERIFICATION,
@@ -212,6 +220,7 @@ export async function verifierFaits(
     "verificateur",
     reponse,
     sortieSchema,
+    MAX_TOKENS_VERIFICATEUR,
   );
   if (!lu.ok) return { verdict: "illisible", raison: `Vérification illisible (${lu.raison})` };
 
@@ -366,3 +375,6 @@ export async function verifierFaits(
     codeRefus,
   };
 }
+
+/** Schéma de lecture de la sortie du rôle (exporté pour les tests de valeurs admises). */
+export { sortieSchema as schemaSortieVerificateur };

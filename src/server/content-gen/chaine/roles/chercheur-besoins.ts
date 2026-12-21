@@ -20,6 +20,7 @@ import {
   appelerRole,
   encadrerDonnees,
   lireJsonAvecUneCorrection,
+  listeFermee,
   verifierReglesMarque,
   type AppelModele,
   type CompteurCout,
@@ -85,6 +86,9 @@ export interface ResultatChercheur {
   readonly erreur: string | null;
 }
 
+/** Plafond de sortie de l'appel du rôle, repris tel quel par son éventuelle correction JSON. */
+const MAX_TOKENS_CHERCHEUR = 4000;
+
 const sortieSchema = z
   .object({
     besoins: z
@@ -92,10 +96,10 @@ const sortieSchema = z
         z
           .object({
             question: z.string().trim().min(1).max(300),
-            source: z.enum(SOURCES_BESOIN),
+            source: listeFermee(SOURCES_BESOIN),
             sourceRef: z.string().trim().min(1).max(500),
-            intention: z.enum(INTENTIONS_BESOIN),
-            profil: z.enum(PROFILS_BESOIN),
+            intention: listeFermee(INTENTIONS_BESOIN),
+            profil: listeFermee(PROFILS_BESOIN),
             force: z.number().min(1).max(5),
           })
           .strict(),
@@ -197,9 +201,16 @@ export async function chercherBesoins(
   const reponse = await appelerRole(appel, compteur, "chercheur", {
     system: SYSTEM_CHERCHEUR,
     user,
-    maxTokens: 4000,
+    maxTokens: MAX_TOKENS_CHERCHEUR,
   });
-  const lu = await lireJsonAvecUneCorrection(appel, compteur, "chercheur", reponse, sortieSchema);
+  const lu = await lireJsonAvecUneCorrection(
+    appel,
+    compteur,
+    "chercheur",
+    reponse,
+    sortieSchema,
+    MAX_TOKENS_CHERCHEUR,
+  );
   if (!lu.ok) {
     return {
       besoins: [],
@@ -276,3 +287,6 @@ export function selectionnerBesoins(
     choisis.length > 1 && parProfil.length > 1 && new Set(choisis.map((b) => b.profil)).size === 1;
   return { choisis: choisis.sort((a, b) => b.force - a.force), ecart };
 }
+
+/** Schéma de lecture de la sortie du rôle (exporté pour les tests de valeurs admises). */
+export { sortieSchema as schemaSortieChercheur };
