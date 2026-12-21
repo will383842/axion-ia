@@ -66,5 +66,17 @@ describe("/image-bank : photos du fondateur", () => {
     h.findMany.mockRejectedValue(new Error("down"));
     const r = await appel();
     expect(r.status).toBe(200);
+    expect(r.headers.get("x-robots-tag")).toBeNull();
+    expect(Buffer.from(await r.arrayBuffer()).toString()).toBe("contenu-image");
+  });
+
+  it("base injoignable (erreur levée avant toute promesse) : GET et HEAD servent le fichier", async () => {
+    h.findMany.mockImplementation(() => {
+      throw new Error("connexion refusée");
+    });
+    for (const m of [GET, HEAD]) {
+      const r = await appel(m);
+      expect(r.status).toBe(200);
+    }
   });
 });

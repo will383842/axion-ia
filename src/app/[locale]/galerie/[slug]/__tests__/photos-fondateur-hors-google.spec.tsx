@@ -14,6 +14,11 @@ const bd = vi.hoisted(() => ({
   telechargements: vi.fn(),
 }));
 
+// Interrupteur éteint : la fiche ancienne (l'interrupteur allumé est dans photos-fondateur-interrupteur.spec.tsx).
+vi.mock("@/lib/refonte/choix", () => ({
+  pageNouvelle: async () => false,
+  avecApercu: (_: string, meta: unknown) => meta,
+}));
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {

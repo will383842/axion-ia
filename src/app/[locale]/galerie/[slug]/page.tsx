@@ -37,6 +37,7 @@ import { GalleryGrid } from "@/components/galerie/GalleryGrid";
 import { CONTEXTE_MODULE_FR } from "../hub-contenu";
 import type { Module } from "@/server/image-bank/taxonomy";
 import { isEnLocaleDisabled } from "@/lib/i18n/en-to-fr-redirect";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { TRADUCTION_SANS_RETIREES } from "@/lib/galerie/images-retirees";
 
 export const revalidate = 3600;
@@ -109,7 +110,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     );
   }
 
-  return {
+  const meta: Metadata = {
     // G2 (D1) — `<title>` propre : ni doublon, ni suffixe de gabarit. `absolute`
     // évite le `template: "%s · Axion-IA.com"` du layout, qui rallongeait le titre
     // au-delà des ~60 signes utiles.
@@ -179,6 +180,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       "max-snippet": -1,
     },
   };
+  // Refonte 2027 : métadonnées de la fiche inchangées ; clé encore « ancienne » = aperçu admin, noindex.
+  if (await pageNouvelle("galerie-fiche", locale)) return avecApercu("galerie-fiche", meta);
+  return meta;
 }
 
 export default async function ImageDetailPublicPage({ params }: PageProps) {
@@ -412,6 +416,95 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
     "focus-visible:ring-primary inline-flex min-h-11 flex-[1_1_12rem] items-center justify-center gap-2 rounded-full border px-5 py-2 text-center text-base font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2";
   const etiquette = "text-fg-soft mb-2 text-base font-semibold tracking-wide uppercase";
   const intituleBloc = "mb-4 font-serif text-2xl font-medium text-balance text-fg sm:text-3xl";
+
+  if (await pageNouvelle("galerie-fiche", locale)) {
+    const { CorpsFicheGalerie2027 } = await import("../_v2027/CorpsFiche");
+    const fondateur = imageShowsFounder({ slug: image.slug, licenseType: image.licenseType });
+    const details = [
+      ...(image.width && image.height
+        ? [{ nom: "Dimensions", valeur: `${image.width} × ${image.height} pixels` }]
+        : []),
+      { nom: "Orientation", valeur: orientation },
+      { nom: "Format", valeur: image.fileFormat?.toUpperCase() ?? "WebP" },
+      { nom: "Ratio", valeur: ratioStr },
+      { nom: "Crédit", valeur: creditHolder },
+      ...(image.photographerName ? [{ nom: "Photographe", valeur: image.photographerName }] : []),
+      ...(image.geoPlacename ? [{ nom: "Lieu", valeur: image.geoPlacename }] : []),
+    ];
+    const liens = [
+      ...(moduleCtx ? [{ href: moduleCtx.href, label: moduleCtx.label }] : []),
+      { href: `/${locale}/journee-ia`, label: "La Journée IA" },
+      { href: `/${locale}/contact`, label: "Nous contacter" },
+      ...liensFiche,
+    ].filter((c, i, tous) => tous.findIndex((d) => d.href === c.href) === i);
+    return (
+      <CorpsFicheGalerie2027
+        titre={pageTitle}
+        slug={tr.slug}
+        alt={tr.alt ?? tr.title ?? ""}
+        bref={tr.aiSummary ?? null}
+        legende={tr.caption ?? null}
+        description={tr.description ?? null}
+        texteImage={tr.embeddedText?.trim() ? tr.embeddedText : null}
+        src={contentUrl}
+        srcSet={heroSrcSet}
+        sizes={heroSrcSizes}
+        avifPath={avifPath}
+        largeur={heroWidth}
+        hauteur={heroHeight}
+        logo={logo}
+        reservee={reservee}
+        credit={
+          logo
+            ? MENTION_LOGO_DROITS_RESERVES
+            : reservee
+              ? mentionDroitsReserves(creditHolder, copyrightYear, "fr")
+              : `© ${copyrightYear} ${creditHolder} · Licence CC BY 4.0`
+        }
+        attribution={attribution}
+        licence={logo || reservee ? "Tous droits réservés" : `${licenseLabel}, avec crédit`}
+        sansTelechargement={horsGoogle}
+        telechargerJpeg={dlJpeg}
+        telechargerWebp={dlWebp}
+        details={details}
+        sujets={secondaryKeywords}
+        etiquettes={image.tags.map(
+          ({ tag }) => tag.translations.find((t) => t.languageCode === locale)?.name ?? tag.slug,
+        )}
+        publieLe={image.publishedAt ?? null}
+        misAJourLe={image.updatedAt ?? null}
+        auteur={
+          fondateur
+            ? { nom: "Williams Jullin", href: `/${FOUNDER.pageLocale}${FOUNDER.pagePath}` }
+            : { nom: "Axion IA SAS", href: null }
+        }
+        rubrique={
+          moduleCtx
+            ? {
+                nom: moduleCtx.label,
+                blurb: moduleCtx.blurb,
+                href: moduleCtx.href,
+                cta: moduleCtx.cta,
+              }
+            : null
+        }
+        filRubrique={
+          moduleCtx
+            ? {
+                nom: moduleCtx.label,
+                href: moduleUrl.slice(siteUrl.length).replace(/^\/fr(?=\/)/, ""),
+              }
+            : null
+        }
+        faq={faqItems.map((f) => ({ q: f.question, r: f.answer }))}
+        liens={liens}
+        voisines={related.slice(0, 8)}
+        graphe={(pageGraph["@graph"] as Record<string, unknown>[]).filter(
+          (n) => n["@type"] !== "BreadcrumbList" && n["@type"] !== "FAQPage",
+        )}
+      />
+    );
+  }
 
   return (
     // GEO-123 (audit GEO/AEO 2026-08-14) — conteneur de mise en page, pas un

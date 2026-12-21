@@ -36,6 +36,11 @@ vi.mock("@/lib/i18n/en-to-fr-redirect", () => ({ isEnLocaleDisabled: () => true 
 
 import ImageDetailPublicPage from "../page";
 
+vi.mock("@/lib/refonte/choix", () => ({
+  pageNouvelle: async () => false,
+  avecApercu: (_: string, meta: unknown) => meta,
+}));
+
 // Slug sans préfixe « williams-jullin- » : ces fiches suivent la règle « hors Google » (21/12/2026).
 const SLUG = "portrait-atelier-presse";
 
