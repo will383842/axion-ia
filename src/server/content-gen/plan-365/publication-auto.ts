@@ -22,7 +22,9 @@ import {
   factCheckClaudeActif,
   factCheckClaudePasse,
 } from "../fact-check/fact-check-claude-drapeau";
+import { tousForme } from "../chaine/fond-forme";
 import type { IssuePointFinal } from "../porte-qualite/point-final";
+import type { VerdictPorte } from "../porte-qualite/types";
 import { relectureExigeeParOrigine } from "../quality/relecture-obligatoire";
 import { estEssaiPlan2027 } from "./marqueur-essai";
 
@@ -109,19 +111,43 @@ export function verifierConditionsAvantPorte(args: {
 }
 
 /**
- * Temps 2. La porte doit avoir RENDU « publier » en mode réel : drapeau éteint (« inerte »),
- * report, retenue = NON. Et aucun critère toléré : verdict « publiable », aucun motif, aucun
- * critère hors « ok ».
+ * Temps 2. La porte doit avoir RENDU un verdict en mode réel (drapeau éteint = « inerte », report = NON).
+ * C44 lot 2 : seul le FOND compte. Un critère de FORME non « ok » (ou une retenue dont tous les motifs
+ * sont de la FORME : verdict « a_corriger » ou « bloque » sans motif de fond) n'empêche plus la
+ * publication ; un critère de FOND non « ok », un critère de fond non évalué, ou une retenue qui
+ * n'est pas un verdict de la porte (preuve des faits manquante, erreur, réglages illisibles) refuse.
+ * Les avertissements sont lus par `avertissementsPorte`.
  */
 export function verifierPorteSansTolerance(porte: IssuePointFinal): DecisionPublicationAuto {
   if (porte.action === "inerte") return refuse("porte_eteinte");
-  if (porte.action !== "publier") return refuse("porte_non_publiable");
-  const v = porte.verdict;
-  if (v.verdict !== "publiable") return refuse("porte_non_publiable");
-  if (v.motifs.length > 0 || v.criteres.some((c) => c.statut !== "ok")) {
-    return refuse("porte_critere_tolere");
-  }
+  const v = verdictLisible(porte);
+  if (!v) return refuse("porte_non_publiable");
+  const ids = [
+    ...v.motifs.map((m) => m.id),
+    ...v.criteres.filter((c) => c.statut !== "ok").map((c) => c.id),
+  ];
+  if (!tousForme(ids)) return refuse("porte_critere_tolere");
   return OK;
+}
+
+/** Verdict exploitable : « publier », ou retenue par un verdict de la porte (pas une retenue de preuve). */
+function verdictLisible(porte: IssuePointFinal): VerdictPorte | null {
+  if (porte.action === "publier") return porte.verdict;
+  if (porte.action === "retenir" && porte.verdict && /^porte_(a_corriger|bloque):/.test(porte.code))
+    return porte.verdict;
+  return null;
+}
+
+/** Identifiants des critères de FORME non « ok » : à noter en avertissement quand la publication part. */
+export function avertissementsPorte(porte: IssuePointFinal): string[] {
+  const v = verdictLisible(porte);
+  if (!v) return [];
+  return [
+    ...new Set([
+      ...v.motifs.map((m) => m.id),
+      ...v.criteres.filter((c) => c.statut !== "ok").map((c) => c.id),
+    ]),
+  ];
 }
 
 /**
