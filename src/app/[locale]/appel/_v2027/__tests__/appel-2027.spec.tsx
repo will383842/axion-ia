@@ -45,6 +45,7 @@ const JOURS: CalendlyAvailabilityDay[] = Array.from({ length: 6 }, (_, i) => ({
 }));
 
 const SUIVI = {} as Parameters<typeof parametresDeLaPorte>[2];
+// La feuille de la page est écrite dans le HTML (`<style>`) : ses sélecteurs ne sont pas du balisage.
 const corps = (porte: contenu.Porte, jours: CalendlyAvailabilityDay[] | null = JOURS) =>
   renderToStaticMarkup(
     <>
@@ -57,8 +58,9 @@ const corps = (porte: contenu.Porte, jours: CalendlyAvailabilityDay[] | null = J
       })}
     </>,
   );
+const sansFeuille = (html: string) => html.replace(/<style[\s\S]*?<\/style>/g, "");
 const texteDe = (html: string) =>
-  html
+  sansFeuille(html)
     .replace(/<script[\s\S]*?<\/script>/g, " ")
     .replace(/<[^>]+>/g, " ")
     .replace(/&#x27;|&#39;/g, "’")
@@ -122,7 +124,7 @@ describe("écran 1 : deux portes, mention, aiguillage, créneaux", () => {
     const html = corps("demande-diagnostic");
     expect(html).toContain('href="/fr/appel?depuis=accueil"');
     expect(html).toContain('href="/fr/appel/demande-diagnostic?depuis=accueil"');
-    expect(html.match(/aria-current="page"/g)).toHaveLength(2); // une porte + la fin du fil d'Ariane
+    expect(sansFeuille(html).match(/aria-current="page"/g)).toHaveLength(2); // une porte + la fin du fil d'Ariane
     expect(html).toMatch(
       /data-porte="demande-diagnostic"[^>]*aria-current="page"|aria-current="page"[^>]*data-porte="demande-diagnostic"/,
     );
@@ -445,12 +447,23 @@ describe("écran 3 et métadonnées", () => {
 });
 
 describe("garde de bascule (données personnelles)", () => {
-  it("la clé `appel` reste « ancienne » tant que le stockage d'entreprise / un_mot n'existe pas (migration en attente)", () => {
-    const schema = readFileSync(resolve(ROUTE, "../../../../prisma/schema.prisma"), "utf8");
-    const pages = readFileSync(resolve(ROUTE, "../../../lib/refonte/pages.ts"), "utf8");
-    if (!/model RendezVousDemande\b/.test(schema)) {
-      expect(pages).toMatch(/\bappel:\s*"ancienne"/);
-    }
+  it("la clé `appel` est « nouvelle » parce que le stockage d'entreprise / un_mot / porte existe, chiffré et branché", () => {
+    const racine = resolve(ROUTE, "../../../../");
+    const schema = readFileSync(resolve(racine, "prisma/schema.prisma"), "utf8");
+    const pages = readFileSync(resolve(racine, "src/lib/refonte/pages.ts"), "utf8");
+    const action = readFileSync(resolve(ROUTE, "reserver/actions.ts"), "utf8");
+    const ecriture = readFileSync(
+      resolve(racine, "src/server/calendly/demande-ecriture.ts"),
+      "utf8",
+    );
+    // Sans le modèle, la clé ne peut PAS être « nouvelle » : un formulaire qui valide sans stocker.
+    expect(schema).toMatch(/model RendezVousDemande\b/);
+    expect(pages).toMatch(/\bappel:\s*"nouvelle"/);
+    // Les deux textes sont chiffrés, l'écriture est branchée sur l'action de réservation.
+    expect(schema).toMatch(/entrepriseChiffree\s+String\?/);
+    expect(schema).toMatch(/unMotChiffre\s+String\?/);
+    expect(sansCommentaires(ecriture)).toMatch(/chiffrerParole\(/);
+    expect(sansCommentaires(action)).toMatch(/enregistrerDemande\(/);
   });
 
   it("le champ `consent` n'est jamais persisté ni transmis (il n'est qu'un verrou d'entrée)", () => {

@@ -3,6 +3,9 @@
 // Liste PRIORITAIRE lue par le générateur comme le plan 365, consommée avant lui. Dix colonnes :
 // identifiant, titre, intention, type, ordre, motCle, secteur, angle, liens, registre (lot 5 de la chaîne ;
 // aucune note interne, aucun montant). `liens` : chemins « /fr/… » séparés par « | », vérifiés ici contre le code.
+// Colonnes facultatives, après les dix premières et dans n'importe quel ordre : `meta_titre` (38-45 caractères,
+// sans la marque ni « … » ; écrit dans `metaTitre`), `realisation_ids` (3 identifiants au plus, « | », forme AO-01 ; écrit dans `realisationIds`, omis si vide) et
+// `statut` (colonne de travail de la Tour, acceptée puis ignorée, jamais publiée). Toute autre colonne est une erreur.
 // Usage : pnpm contenu:titres-2027   (le test titres-2027.spec.ts rougit si le module est périmé).
 import fs from "node:fs";
 import path from "node:path";
@@ -27,6 +30,10 @@ const COLONNES = [
   "liens",
   "registre",
 ];
+
+const COLONNES_FACULTATIVES = ["meta_titre", "realisation_ids", "statut"];
+const META_TITRE_MIN = 38;
+const META_TITRE_MAX = 45;
 
 /** Sources officielles à rechercher (libellés) pour les deux sujets d'appels d'offres : information, jamais promesse. */
 export const SOURCES_OFFICIELLES_PAR_ID = {
@@ -93,20 +100,41 @@ export function verifierLien(id, lien) {
 
 export function construire(texteCsv) {
   const lignes = lireCsv(texteCsv.replace(/^﻿/, ""));
-  if (lignes.length === 0 || lignes[0].join(";") !== COLONNES.join(";")) {
+  const entete = lignes[0] ?? [];
+  const obligatoires = entete.slice(0, COLONNES.length);
+  if (lignes.length === 0 || obligatoires.join(";") !== COLONNES.join(";")) {
     throw new Error(`en-tête attendu : ${COLONNES.join(";")}`);
   }
+  const facultatives = entete.slice(COLONNES.length);
+  for (const nom of facultatives) {
+    if (!COLONNES_FACULTATIVES.includes(nom))
+      throw new Error(
+        `colonne inconnue « ${nom} » (facultatives acceptées : ${COLONNES_FACULTATIVES.join(", ")})`,
+      );
+  }
+  if (new Set(facultatives).size !== facultatives.length)
+    throw new Error("colonne facultative en double dans l'en-tête");
   const ids = new Set();
   const ordres = new Set();
   const secteurs = slugsSecteurs();
   return lignes.slice(1).map((c, i) => {
-    if (c.length !== COLONNES.length)
-      throw new Error(`ligne ${i + 2} : ${c.length} colonnes (${COLONNES.length} attendues)`);
+    if (c.length !== entete.length)
+      throw new Error(`ligne ${i + 2} : ${c.length} colonnes (${entete.length} attendues)`);
     const [id, titre, intention, type, ordre, motCle, secteur, angle, liens, registre] = c;
-    if (!/^C\d{3}$/.test(id)) throw new Error(`ligne ${i + 2} : identifiant invalide « ${id} »`);
+    if (!/^(C\d{3}|N\d{2,3})$/.test(id))
+      throw new Error(`ligne ${i + 2} : identifiant invalide « ${id} »`);
     if (ids.has(id)) throw new Error(`identifiant en double : ${id}`);
     ids.add(id);
-    if (!["information", "décision", "comparaison"].includes(intention))
+    // V2 : « problème » et « solution » (titres N01-N100) sont des « comment faire » : `information`.
+    // `décision` est réservé aux titres en « Faut-il… ? » (intention portée telle quelle par le CSV).
+    const INTENTIONS = {
+      information: "information",
+      décision: "décision",
+      comparaison: "comparaison",
+      problème: "information",
+      solution: "information",
+    };
+    if (!Object.hasOwn(INTENTIONS, intention))
       throw new Error(`${id} : intention inconnue « ${intention} »`);
     if (!titre.trim() || titre.length > 140)
       throw new Error(`${id} : titre vide ou > 140 caractères`);
@@ -114,24 +142,45 @@ export function construire(texteCsv) {
     const n = Number(ordre);
     if (!Number.isInteger(n) || n < 1 || ordres.has(n)) throw new Error(`${id} : ordre invalide`);
     ordres.add(n);
+    // Angle obligatoire, sauf pour les titres N01-N100 (V2), dont l'angle peut rester vide.
+    if (!angle.trim() && !/^N\d+$/.test(id)) throw new Error(`${id} : angle vide`);
     if (!motCle.trim()) throw new Error(`${id} : motCle vide`);
     if (motCle.trim().toLowerCase() === titre.trim().toLowerCase())
       throw new Error(`${id} : motCle identique au titre`);
     if (secteur && !secteurs.has(secteur))
       throw new Error(`${id} : secteur inconnu « ${secteur} »`);
-    if (!angle.trim()) throw new Error(`${id} : angle vide`);
     if (registre.trim())
       throw new Error(`${id} : registre non vide (aucun registre avant le lot 4)`);
     const liensInternes = listeDe(liens, "|");
     for (const l of liensInternes) verifierLien(id, l);
+    const realisationBrut = (c[entete.indexOf("realisation_ids")] ?? "")
+      .split("|")
+      .map((x) => x.trim())
+      .filter(Boolean);
+    const realisationIds = realisationBrut;
+    for (const r of realisationIds)
+      if (!/^[A-Z]{1,3}-\d{1,3}$/.test(r))
+        throw new Error(`${id} : realisation_ids invalide « ${r} »`);
+    if (new Set(realisationIds).size !== realisationIds.length)
+      throw new Error(`${id} : realisation_ids en double`);
+    if (realisationIds.length > 3) throw new Error(`${id} : realisation_ids : 3 au plus`);
     const sourcesOfficielles = SOURCES_OFFICIELLES_PAR_ID[id];
+    const metaTitre = (c[entete.indexOf("meta_titre")] ?? "").trim();
+    if (
+      metaTitre &&
+      (metaTitre.length < META_TITRE_MIN ||
+        metaTitre.length > META_TITRE_MAX ||
+        /Axion[-\s\u00a0\u202f]?IA/i.test(metaTitre) ||
+        /(…|\.\.\.)/.test(metaTitre))
+    )
+      throw new Error(`${id} : meta_titre hors règle`);
     return {
       n,
       jourCible: JOUR_CIBLE_PRIORITE,
       id,
       question: titre,
       motCle: motCle.trim(),
-      intention,
+      intention: INTENTIONS[intention],
       modele: type,
       cta: "diagnostic",
       cible: "PME",
@@ -142,6 +191,8 @@ export function construire(texteCsv) {
       angle: angle.trim(),
       ...(liensInternes.length > 0 ? { liensInternes } : {}),
       ...(sourcesOfficielles ? { sourcesOfficielles } : {}),
+      ...(metaTitre ? { metaTitre } : {}),
+      ...(realisationIds.length > 0 ? { realisationIds } : {}),
     };
   });
 }

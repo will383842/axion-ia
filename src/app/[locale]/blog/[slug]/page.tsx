@@ -12,7 +12,7 @@ import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage
 import Image from "next/image";
 import { routing, STATIC_LOCALES, type Locale } from "@/i18n/routing";
 import { Section } from "@/components/layout/Section";
-import { altImagePourLocale } from "@/lib/image-alt-fr";
+import { altImageArticle } from "@/lib/image-alt-fr";
 import {
   altIllustrationParCategorie,
   imagesJsonLdIllustration,
@@ -28,6 +28,7 @@ import { LiensCommerciaux } from "@/components/sections/LiensCommerciaux";
 import { QualiopiContentBadge } from "@/components/qualiopi/QualiopiContentBadge";
 import { neutraliserSelonInterrupteur } from "@/components/qualiopi/affirmations-en-base";
 import { AnswerCard } from "@/components/marketing/AnswerCard";
+import { reponseDejaDansCorps } from "@/lib/blog/reponse-directe-doublon";
 import { AiContentDisclaimer } from "@/components/marketing/AiContentDisclaimer";
 import { AuthorByline } from "@/components/knowledge/public/AuthorByline";
 import { resoudreImagePartageArticle } from "@/lib/seo/og-image-article";
@@ -46,7 +47,7 @@ import {
   loadBlogArticleForView,
   loadAdjacentArticles,
   loadPeopleAlsoAsk,
-  chargerTypeContenu,
+  chargerJobGabarit,
 } from "@/server/content-gen/blog/loader";
 import { casAMasquer } from "@/server/content-gen/quality/controle-cas-io";
 import { isRenderableBlogCategorySlug } from "@/server/content-gen/blog/category-loader";
@@ -54,7 +55,7 @@ import { ArticlePrevNext } from "@/components/content-gen/ArticlePrevNext";
 import { ArticlePeopleAlsoAsk } from "@/components/content-gen/ArticlePeopleAlsoAsk";
 import { ArticleNewsletterInline } from "@/components/content-gen/ArticleNewsletterInline";
 import { gabaritsV2Actifs } from "@/lib/blog/gabarits-v2";
-import { gabaritPourType } from "@/server/content-gen/blog/gabarits";
+import { gabaritPourJob } from "@/server/content-gen/blog/gabarits";
 import { ArticleGabarit } from "@/components/article-v2/ArticleGabarit";
 import { findArticleTombstone } from "@/server/content-gen/tombstone";
 import { Tombstone } from "@/components/content-gen/Tombstone";
@@ -66,7 +67,7 @@ import {
   photoAffichable,
   urlUnsplashLargeur,
 } from "@/lib/images/photo-unsplash";
-import { ArticleFaq } from "@/components/content-gen/ArticleFaq";
+import { ArticleFaq, itemsPourJsonLd } from "@/components/content-gen/ArticleFaq";
 import { ArticleSources, aDesSourcesAffichables } from "@/components/content-gen/ArticleSources";
 import { ArticleKeyTakeaway } from "@/components/content-gen/ArticleKeyTakeaway";
 import { ArticleExpertQuote } from "@/components/content-gen/ArticleExpertQuote";
@@ -586,6 +587,9 @@ export default async function BlogArticle({ params }: Props) {
     view.directAnswer ??
     deriveTldr(view.excerpt === view.metaDescription ? null : view.excerpt, view.body);
   const tldrText = rawTldr ? collapsePriceProseDuplicates(resolvePriceTokens(rawTldr, loc)) : null;
+  // La réponse directe est déjà le premier <p> du corps (garantirReponseSousH1) : pas de doublon.
+  // essentiel / tldr restent alimentés par tldrText ; seul AnswerCard est masqué.
+  const reponseDansCorps = isDbHtml && reponseDejaDansCorps(view.body, view.directAnswer, tldrText);
 
   // V-14 sprint UX 2026-05-22 — Articles connexes : DB+FS merge via helper.
   // Auparavant FS uniquement (3 articles hardcodés) → maintenant inclut articles
@@ -632,33 +636,8 @@ export default async function BlogArticle({ params }: Props) {
   // Les articles de fichier gardent l'ancien rendu. Mêmes données, mêmes JSON-LD que le rendu d'avant.
   if (dbBodyHtml !== null && (await pageNouvelle("blog-article", locale))) {
     const { CorpsArticle2027 } = await import("../_v2027/CorpsArticle");
-    const { adapterGabarit2027, gabarit2027 } = await import("../_v2027/gabarits-2027");
+    const { hrefVilleComplement } = await import("../_v2027/href-ville");
     const byline = bylineAuteurArticle(loc);
-    // Gabarit de l'article (sélection, cas, comparatif, définition, FAQ, chiffres) : mêmes règles que l'ancien rendu.
-    const codeGabarit = gabarit2027(gabaritPourType(await chargerTypeContenu(view), dbBodyHtml));
-    const releve =
-      codeGabarit === "chiffres"
-        ? await (
-            await import("@/server/content-gen/blog/charger-releve")
-          ).chargerReleve(view.generatedByJobId ?? null)
-        : null;
-    const gabaritSortie = adapterGabarit2027({
-      code: codeGabarit,
-      html: dbBodyHtml,
-      sommaire: tocItems.map((t) => ({ anchor: t.anchor, title: t.title })),
-      jsonLd: [articleJsonLd, ...(faqCorpsJsonLd ? [faqCorpsJsonLd] : [])] as ReadonlyArray<
-        Record<string, unknown>
-      >,
-      titre: view.title,
-      pageUrl,
-      categorie: view.category,
-      tags: view.tags ?? [],
-      ville: anchorVille?.copy ? anchorVille.nameFr : null,
-      releve,
-      faqItems: faqItemsAffiches,
-      faqJsonLdParLaPage,
-      dateMaj: view.updatedAt ?? view.publishedAt,
-    });
     return (
       <CorpsArticle2027
         titre={view.title}
@@ -671,28 +650,24 @@ export default async function BlogArticle({ params }: Props) {
         auteur={{
           nom: byline.nom,
           href: byline.href,
-          role: byline.bio,
+          role: "Fondateur d’Axion-IA.com",
           avatarUrl: byline.avatarUrl,
         }}
         html={dbBodyHtml}
-        gabarit={gabaritSortie}
         sommaire={tocItems.map((t) => ({ anchor: t.anchor, title: t.title }))}
         essentiel={tldrText}
-        faqNode={
-          <ArticleFaq
-            items={faqItemsAffiches}
-            sansJsonLd={faqJsonLdParLaPage}
-            locale={loc}
-            dateModified={view.updatedAt ?? view.publishedAt}
-          />
-        }
+        slug={slug}
+        faqItems={itemsPourJsonLd(faqItemsAffiches)}
+        faqSansJsonLd={faqJsonLdParLaPage}
         photo={
           view.featuredImage
             ? {
                 src: view.featuredImage,
-                alt: altImagePourLocale(view.featuredImageAlt, view.title, loc),
+                alt: altImageArticle(view.featuredImageAlt, view.title, loc),
                 photographerName: view.photographerName,
                 photographerUrl: view.photographerUrl,
+                largeur: view.featuredImageWidth,
+                hauteur: view.featuredImageHeight,
               }
             : null
         }
@@ -704,13 +679,23 @@ export default async function BlogArticle({ params }: Props) {
         sources={view.citations}
         sourcesVerifiees={sourcesVerifiees}
         voisins={{ prev: adjacent.prev, next: adjacent.next }}
-        lies={related.map((r) => ({
+        lies={related.slice(0, 3).map((r) => ({
           slug: r.slug,
           titre: r.title,
           chapo: r.excerpt,
           publieLe: r.publishedAt,
           lecture: r.readingTime,
-          categorySlug: null,
+          categorySlug: r.categorySlug ?? null,
+          // F148 (D3) : photo PROPRE à l'article lié (crédit complet exigé), sinon l'illustration de sa rubrique.
+          photo:
+            r.imageUrl &&
+            photoAffichable(r.imageUrl, { nom: r.photographerName, url: r.photographerUrl })
+              ? {
+                  src: r.imageUrl,
+                  alt: altImageArticle(r.imageAlt, r.title, "fr"),
+                  credit: (r.photographerName ?? "").trim(),
+                }
+              : undefined,
           route: segmentForArticleType(r.type ?? "blog") as "blog" | "actualites" | "guides",
         }))}
         markdown={
@@ -718,28 +703,26 @@ export default async function BlogArticle({ params }: Props) {
             ? { href: `/api/markdown/blog/${slug}`, title: `${view.title} (markdown)` }
             : null
         }
-        complements={
-          <>
-            <ArticleKeyTakeaway text={view.keyTakeaway} locale={loc} />
-            <ArticleExpertQuote quote={view.expertQuote} locale={loc} />
-            {anchorVilleHref ? (
-              <p className="p27-in">
-                Cet article concerne{" "}
-                <Link href={anchorVilleHref as never}>l’IA à {anchorVille?.nameFr}</Link> : voir la
-                page locale.
-              </p>
-            ) : null}
-            <InfographiesDeLaPage chemin={`/fr/blog/${slug}`} locale={loc} />
-            <ArticlePeopleAlsoAsk items={peopleAlsoAsk} locale={loc} />
-          </>
-        }
+        complements={{
+          keyTakeaway: view.keyTakeaway,
+          citation: <ArticleExpertQuote quote={view.expertQuote} locale={loc} />,
+          ville:
+            anchorVilleHref && anchorVille
+              ? {
+                  href: hrefVilleComplement(anchorVille.region, anchorVille.slug),
+                  nom: anchorVille.nameFr,
+                }
+              : null,
+          infographies: <InfographiesDeLaPage chemin={`/fr/blog/${slug}`} locale={loc} />,
+          questions: <ArticlePeopleAlsoAsk items={peopleAlsoAsk} locale={loc} />,
+        }}
+        liensCommerciaux={<LiensCommerciaux contexte="article" slug={slug} depuis="article" />}
         fin={
           <>
             {themeEncart ? <EncartEnVideo theme={themeEncart} /> : null}
             <ArticleShareBar url={pageUrl} title={view.title} locale={loc} />
             <QualiopiContentBadge locale={loc} />
             <ArticleNewsletterInline locale={loc} source="blog-fin-article" />
-            <LiensCommerciaux contexte="article" slug={slug} depuis="article" />
           </>
         }
       />
@@ -750,16 +733,16 @@ export default async function BlogArticle({ params }: Props) {
   // n'est jamais exécuté (aucune requête ; les modules V2, sans effet de bord, restent importés) et le JSX
   // ci-dessous reste celui d'avant, à l'octet près.
   if (gabaritsV2Actifs()) {
-    const type = await chargerTypeContenu(view);
+    const jobGabarit = await chargerJobGabarit(view);
     return (
       <ArticleGabarit
-        gabarit={gabaritPourType(type, dbBodyHtml ?? view.body)}
+        gabarit={gabaritPourJob(jobGabarit, dbBodyHtml ?? view.body)}
         view={{
           ...view,
           faqItems: faqItemsAffiches,
           // Sans photo (tous les nouveaux articles) : illustration de rubrique, alt en français.
           ...(view.featuredImage
-            ? { featuredImageAlt: altImagePourLocale(view.featuredImageAlt, view.title, loc) }
+            ? { featuredImageAlt: altImageArticle(view.featuredImageAlt, view.title, loc) }
             : {
                 featuredImage: urlIllustrationArticle(view.categorySlug),
                 featuredImageAlt: altIllustrationParCategorie(view.categorySlug),
@@ -791,6 +774,10 @@ export default async function BlogArticle({ params }: Props) {
           publishedAt: r.publishedAt,
           readingTime: r.readingTime,
           ...(r.imageUrl ? { imageUrl: r.imageUrl } : {}),
+          ...(r.imageAlt ? { imageAlt: r.imageAlt } : {}),
+          ...(r.photographerName ? { photographerName: r.photographerName } : {}),
+          ...(r.photographerUrl ? { photographerUrl: r.photographerUrl } : {}),
+          ...(r.categorySlug ? { categorySlug: r.categorySlug } : {}),
         }))}
         themeEncart={themeEncart}
         infographies={<InfographiesDeLaPage chemin={`/fr/blog/${slug}`} locale={loc} />}
@@ -831,7 +818,7 @@ export default async function BlogArticle({ params }: Props) {
           !photoHeroOk ? (
             // Nouvel article : illustration de rubrique (PNG 1200 × 675 déjà dimensionné, en cache).
             <figure className="m-0">
-              <div className="border-border/60 shadow-card relative aspect-[16/10] w-full overflow-hidden rounded-2xl border">
+              <div className="border-border/60 shadow-card relative aspect-[16/9] w-full overflow-hidden rounded-2xl border">
                 <Image
                   src={urlIllustrationArticle(view.categorySlug)}
                   alt={altIllustrationParCategorie(view.categorySlug)}
@@ -845,14 +832,14 @@ export default async function BlogArticle({ params }: Props) {
             </figure>
           ) : view.featuredImage ? (
             <figure className="m-0">
-              <div className="border-border/60 shadow-card relative aspect-[16/10] w-full overflow-hidden rounded-2xl border">
+              <div className="border-border/60 shadow-card relative aspect-[16/9] w-full overflow-hidden rounded-2xl border">
                 <Image
                   src={
                     estUrlPhotoUnsplash(view.featuredImage)
                       ? urlUnsplashLargeur(view.featuredImage as string, 1200)
                       : (view.featuredImage as string)
                   }
-                  alt={altImagePourLocale(view.featuredImageAlt, view.title, loc)}
+                  alt={altImageArticle(view.featuredImageAlt, view.title, loc)}
                   fill
                   priority
                   unoptimized={estUrlPhotoUnsplash(view.featuredImage)}
@@ -934,7 +921,7 @@ export default async function BlogArticle({ params }: Props) {
         </div>
 
         <div className="min-w-0 lg:col-start-2 lg:row-start-1">
-          {tldrText ? (
+          {tldrText && !reponseDansCorps ? (
             <Section spacing="compact">
               <Container className="max-w-3xl">
                 <AnswerCard locale={loc}>{tldrText}</AnswerCard>
@@ -1093,6 +1080,10 @@ export default async function BlogArticle({ params }: Props) {
           publishedAt: r.publishedAt,
           readingTime: r.readingTime,
           ...(r.imageUrl ? { imageUrl: r.imageUrl } : {}),
+          ...(r.imageAlt ? { imageAlt: r.imageAlt } : {}),
+          ...(r.photographerName ? { photographerName: r.photographerName } : {}),
+          ...(r.photographerUrl ? { photographerUrl: r.photographerUrl } : {}),
+          ...(r.categorySlug ? { categorySlug: r.categorySlug } : {}),
         }))}
         eyebrow={isFr ? "Articles connexes" : "Related articles"}
         title={isFr ? "À lire aussi" : "Read next"}

@@ -16,7 +16,8 @@ const MOTIF =
   "Relu à la main : les deux phrases non vérifiées sont des constats internes, sources vues.";
 
 const base = {
-  title: "Comment démarrer avec l'IA dans une PME",
+  title: "Démarrer avec l'IA dans une PME : les 4 premières étapes",
+  metaTitle: "Démarrer avec l'IA dans une PME en 4 étapes",
   metaDescription:
     "Les premières étapes concrètes pour un dirigeant de PME qui veut démarrer avec l'IA sans se tromper, choisir un premier usage utile et mesurer le gain.",
   bodyHtml: corpsValide().replace(/<h1>.*?<\/h1>\s*/, ""),

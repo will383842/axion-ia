@@ -84,9 +84,25 @@ function installerBase(): { lignes: Map<string, Record<string, unknown>> } {
 const ENQ = {
   contentType: "blog_from_title",
   targetSearchIntent: "informational",
-  title: "Sujet",
+  title: "Réduire vos délais de paiement clients grâce à l’automatisation",
 } as const;
-const ADHOC = { contentType: "blog_from_title", title: "Sujet" } as const;
+const ADHOC = {
+  contentType: "blog_from_title",
+  title: "Réduire vos délais de paiement clients grâce à l’automatisation",
+} as const;
+
+describe("blog_from_title : H1 imposé hors 45-70 caractères", () => {
+  it.each([
+    ["enqueueDirectGen", () => enqueueDirectGen({ ...ENQ, title: "Sujet" })],
+    ["dispatchAdHocJob", () => dispatchAdHocJob({ ...ADHOC, title: "Sujet" })],
+  ] as const)("%s refuse dès la mise en file", async (_nom, lancer) => {
+    const r = await lancer();
+    expect(r.ok).toBe(false);
+    expect(!r.ok && r.message).toMatch(/45 à 70/);
+    expect(createMock).not.toHaveBeenCalled();
+    expect(addMock).not.toHaveBeenCalled();
+  });
+});
 
 describe("lancements manuels", () => {
   beforeEach(() => {

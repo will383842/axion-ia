@@ -6,9 +6,10 @@ import {
   activerApercu,
   axeSansErreur,
   eteindreApercu,
+  verifierLiensDuMain,
+  feuilleAppliquee,
   pageAllumee,
   robotsAttendu,
-  verifierLiensDuMain,
 } from "./outils";
 
 // CI : chaque page vérifie axe et tous les liens de <main> ; 30 s ne suffisent pas sur un runner chargé (audit du 17/12).
@@ -66,6 +67,7 @@ test.describe("Guide IA entreprise v2027, aperçu éteint", () => {
         expect(html).not.toContain(FEUILLE);
         // Une balise `preload` peut apparaître après hydratation (préchargement des liens vers les pages allumées) : seule une feuille APPLIQUÉE compte.
         expect(html).not.toMatch(/<link[^>]*rel="stylesheet"[^>]*socle-2027\.css/);
+        expect(html).not.toMatch(/<style[^>]*data-href="[^"]*socle-2027\.css/);
       }
     },
   );
@@ -116,7 +118,9 @@ test.describe("Guide IA entreprise v2027, aperçu allumé", () => {
       );
       expect(deborde).toBe(false);
 
-      const petits = await page.evaluate(() => {
+      // Plancher : 16 px au téléphone (≤ 767 px, la feuille impose 1 rem) ; au-delà, légendes et mentions de la charte (14 px au moins).
+      const plancher = t.width <= 767 ? 16 : 14;
+      const petits = await page.evaluate((plancher) => {
         const trop: string[] = [];
         for (const el of document.querySelectorAll<HTMLElement>(
           ".p27 :is(p,li,a,span,b,summary,small,label,button,dt,dd,figcaption)",
@@ -128,10 +132,10 @@ test.describe("Guide IA entreprise v2027, aperçu allumé", () => {
           );
           if (!aTexte) continue;
           const px = parseFloat(getComputedStyle(el).fontSize);
-          if (px < 16) trop.push(`${el.tagName}.${el.className} ${px}px`);
+          if (px < plancher) trop.push(`${el.tagName}.${el.className} ${px}px`);
         }
         return trop.slice(0, 5);
-      });
+      }, plancher);
       expect(petits).toEqual([]);
 
       await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
@@ -150,13 +154,7 @@ test.describe("Guide IA entreprise v2027, aperçu allumé", () => {
       );
       expect(deformees).toEqual([]);
 
-      const feuille = await page.evaluate(
-        (f) =>
-          [...document.styleSheets].some(
-            (s) => (s.href ?? "").includes(f) && s.cssRules.length > 0,
-          ),
-        FEUILLE.split("/").pop()!.split("?")[0]!,
-      );
+      const feuille = await feuilleAppliquee(page, FEUILLE.split("/").pop()!.split("?")[0]!);
       expect(feuille).toBe(true);
 
       await axeSansErreur(page);

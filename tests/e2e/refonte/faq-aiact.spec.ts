@@ -4,9 +4,11 @@ import {
   activerApercu,
   axeSansErreur,
   eteindreApercu,
+  verifierLiensDuMain,
+  feuilleAppliquee,
+  pageStable,
   pageAllumee,
   robotsAttendu,
-  verifierLiensDuMain,
 } from "./outils";
 
 /**
@@ -29,7 +31,9 @@ const ROUTES = [
   {
     cle: "ai-act",
     chemin: "/fr/faq/ai-act-2026",
-    h1: "Ce que l’AI Act change pour votre entreprise",
+    // Titre de la page livrée (contenu-2027.ts, AI_ACT.h1 ; verrouillé par faq-2027.spec.tsx) : le titre
+    // « Ce que l’AI Act change pour votre entreprise » est celui de l'ancienne page, plus de la refonte.
+    h1: "quelles obligations pour une entreprise",
   },
 ] as const;
 
@@ -55,6 +59,7 @@ test.describe("FAQ et AI Act v2027, aperçu éteint", () => {
           expect(html).not.toContain("/refonte/pages/faq.css");
           // Une balise `preload` peut apparaître après hydratation (préchargement des liens vers les pages allumées) : seule une feuille APPLIQUÉE compte.
           expect(html).not.toMatch(/<link[^>]*rel="stylesheet"[^>]*socle-2027\.css/);
+          expect(html).not.toMatch(/<style[^>]*data-href="[^"]*socle-2027\.css/);
         }
       },
     );
@@ -103,6 +108,8 @@ test.describe("FAQ et AI Act v2027, aperçu allumé", () => {
           new RegExp(`${route.chemin}$`),
         );
 
+        await pageStable(page, "faq.css");
+
         const deborde = await page.evaluate(
           () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
         );
@@ -142,23 +149,28 @@ test.describe("FAQ et AI Act v2027, aperçu allumé", () => {
         // Aucun élément visible ne dépasse la largeur de l'écran (hors défilement horizontal voulu).
         const debordants = await page.evaluate(() => {
           const w = document.documentElement.clientWidth;
-          return [...document.querySelectorAll<HTMLElement>(".p27 *")]
-            .filter((e) => !e.closest(".fq-frise, .fq-art, .fq-ge, .fq-dep, .fq-autres"))
-            .filter((e) => {
-              const b = e.getBoundingClientRect();
-              return b.width > 0 && (b.right > w + 1 || b.left < -1);
-            })
-            .slice(0, 5)
-            .map((e) => `${e.tagName}.${e.className}`);
+          return (
+            [...document.querySelectorAll<HTMLElement>(".p27 *")]
+              // `.fq-mcar` (carrousels « À retenir », chiffres, étapes, « Ne pas confondre ») et `.fq-offres` (puces des offres
+              // du hub) défilent à l'horizontale au téléphone, voulu par la maquette ; la page, elle, ne déborde pas (contrôlé plus haut).
+              .filter(
+                (e) =>
+                  !e.closest(
+                    ".fq-frise, .fq-art, .fq-ge, .fq-dep, .fq-autres, .fq-mcar, .fq-offres",
+                  ),
+              )
+              .filter((e) => {
+                const b = e.getBoundingClientRect();
+                return b.width > 0 && (b.right > w + 1 || b.left < -1);
+              })
+              .slice(0, 5)
+              .map((e) => `${e.tagName}.${e.className}`)
+          );
         });
         expect(debordants).toEqual([]);
 
         // La feuille de la page est réellement chargée.
-        const feuille = await page.evaluate(() =>
-          [...document.styleSheets].some(
-            (s) => (s.href ?? "").includes("faq.css") && s.cssRules.length > 0,
-          ),
-        );
+        const feuille = await feuilleAppliquee(page, "faq.css");
         expect(feuille).toBe(true);
 
         // Cibles tactiles ≥ 44 px au téléphone.
@@ -193,7 +205,8 @@ test.describe("FAQ et AI Act v2027, aperçu allumé", () => {
   }) => {
     await activerApercu(page);
     await page.goto("/fr/faq");
-    const href = await page.locator("a.p27-btn").first().getAttribute("href");
+    // Le bouton du bloc final de la FAQ porte la classe `fq-btn` (BoutonAppel classe="fq-btn"), plus `p27-btn`.
+    const href = await page.locator("#appel-final a.fq-btn").first().getAttribute("href");
     expect(href).toBe("/fr/appel?depuis=faq-fin");
     await eteindreApercu(page);
   });

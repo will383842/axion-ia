@@ -14,17 +14,38 @@ export function resoudre(texte: string): string {
   return texte.replaceAll("{journee-ia}", formatTierPrice(JOURNEE_IA_TIER, "fr"));
 }
 
+/**
+ * Typographie française des maquettes : espace insécable avant « ? ! : ; » € % », après « « », dans les nombres
+ * (1 490 €), devant une unité (15 personnes) et après « art. » « p. » « n° ». Le JSON-LD garde le texte brut.
+ */
+export const typo = (t: string): string =>
+  t
+    .replace(/ ([?!:;»€%])/g, "\u00a0$1")
+    .replace(/« /g, "«\u00a0")
+    .replace(/(\d)[\u202f ](?=\d{3}\b)/g, "$1\u00a0")
+    .replace(
+      /(\d) (h|j|jours?|ans?|salariés|pages?|outils|heures?|questions?|mois|€|%)(?![\wÀ-ÿ])/g,
+      "$1\u00a0$2",
+    )
+    .replace(/\b(art\.|p\.|n°) (?=\d)/g, "$1\u00a0");
+
 // ───────────────────────── Hub `/fr/faq`
 export const HUB = {
   titreMeta: "Questions fréquentes sur l’IA en entreprise",
   descriptionMeta:
     "Combien ça coûte, où vont mes données, par où commencer ? 87 réponses courtes d’Axion-IA.com sur l’IA en entreprise, sans jargon.",
   h1: "Questions fréquentes sur l’IA en entreprise",
+  h1Accent: { avant: "Questions fréquentes sur l’IA en ", accent: "entreprise" },
   enBref:
     "Axion-IA.com répond aux questions fréquentes des dirigeants sur l’IA : coût, données, mise en place, formation. Choisissez un sujet ou cherchez votre question ; chaque réponse est courte et claire.",
   sujets: { accent: "sujet", avant: "Choisissez votre ", apres: "" },
   demarrer: { avant: "Trois questions pour ", accent: "démarrer" },
   toutes: { avant: "Toutes les ", accent: "questions" },
+  /** Texte de carte propre au hub (la Journée IA est la seule offre au prix affiché ; jeton résolu depuis `pricing.ts`). */
+  departTexte: {
+    "tarifs-publics-transparents":
+      "Sur devis, prestation par prestation. Seule la Journée IA a un prix affiché : {journee-ia}.",
+  } as Record<string, string>,
   /** Les trois questions de départ (identifiants du corpus). */
   depart: ["comment-commencer", "tarifs-publics-transparents", "securite-donnees-ia"],
   offres: [
@@ -55,11 +76,14 @@ export const MENTION_IA =
 export const SLUG_AI_ACT = "ai-act-2026";
 
 export const AI_ACT = {
-  titreMeta: "Ce que l’AI Act change pour votre entreprise",
+  titreMeta: "AI Act : obligations des entreprises, dates",
   descriptionMeta:
     "AI Act : ce que l’article 4 demande aux entreprises qui utilisent l’IA, les dates à retenir de 2025 à 2027 et par où commencer, sans jargon.",
-  h1: { avant: "Ce que l’AI Act change pour ", accent: "votre entreprise" },
-  h1Texte: "Ce que l’AI Act change pour votre entreprise",
+  h1: "AI Act : quelles obligations pour une entreprise ?",
+  h1Texte: "AI Act : quelles obligations pour une entreprise ?",
+  /** Date de relecture affichée sur la page (la page porte sa propre date). */
+  majIso: "2026-12-16",
+  majLisible: "16 décembre 2026",
   enBref:
     "Axion-IA.com résume l’AI Act, le règlement européen sur l’IA, appliqué par étapes. Pour une entreprise qui utilise l’IA, l’article 4 demande des mesures pour favoriser la maîtrise de l’IA du personnel, l’article 50 de la transparence, selon son rôle.",
   ogAlt: "AI Act : ce qui concerne une entreprise qui utilise l’IA",
@@ -82,7 +106,8 @@ export const AI_ACT = {
       ligne: "Prendre des mesures pour que vos équipes sachent utiliser l’IA.",
       detail:
         "Les mesures sont adaptées au contexte : la formation en est une, parmi d’autres. Depuis le 27 juillet 2026, l’article est assoupli par le règlement (UE) 2026/1744 : aucun niveau précis n’est imposé à chaque salarié.",
-      teinte: "safran",
+      teinte: "safran2",
+      icone: "form",
     },
     {
       n: "5",
@@ -90,6 +115,7 @@ export const AI_ACT = {
       ligne: "Ne pas recourir aux pratiques que le règlement interdit.",
       detail: "En vigueur depuis février 2025. La liste est fixée par le règlement lui-même.",
       teinte: "peche",
+      icone: "scale",
     },
     {
       n: "50",
@@ -98,13 +124,15 @@ export const AI_ACT = {
       detail:
         "Selon votre rôle (fournisseur ou déployeur) : informer de l’interaction avec une IA, signaler les hypertrucages et certains textes d’intérêt public générés. En principe depuis le 2 août 2026.",
       teinte: "mocha",
+      icone: "pen",
     },
     {
       n: "III",
       titre: "Annexe III : Haut risque",
       ligne: "Recrutement, suivi des salariés : plus tard.",
-      detail: "Les exigences « haut risque » (annexe III) sont reportées au 2 décembre 2027.",
+      detail: "Les obligations « haut risque » (annexe III) sont reportées au 2 décembre 2027.",
       teinte: "sable",
+      icone: "audit",
     },
   ],
   roles: [
@@ -117,13 +145,26 @@ export const AI_ACT = {
   precisionRole:
     "Utiliser un assistant du marché n’emporte pas les mêmes exigences que publier un système à haut risque.",
   gestes: [
-    { titre: "Listez vos usages", texte: "Quels outils d’IA, quelles équipes, quelles données." },
+    {
+      titre: "Listez vos usages",
+      texte: "Quels outils d’IA, quelles équipes, quelles données.",
+      icone: "clip",
+    },
     {
       titre: "Repérez votre rôle",
       texte: "Fournisseur ou déployeur : les exigences diffèrent.",
+      icone: "search",
     },
-    { titre: "Formez et informez", texte: "Des mesures adaptées à vos équipes et à vos usages." },
-    { titre: "Faites valider", texte: "Votre conseil juridique qualifie vos systèmes." },
+    {
+      titre: "Formez et informez",
+      texte: "Des mesures adaptées à vos équipes et à vos usages.",
+      icone: "people",
+    },
+    {
+      titre: "Faites valider",
+      texte: "Votre conseil juridique qualifie vos systèmes.",
+      icone: "contract",
+    },
   ],
   nousFaisons: [
     {
@@ -140,13 +181,13 @@ export const AI_ACT = {
     },
   ],
   nousNeFaisonsPas: [
-    { gras: "Pas de conseil juridique", suite: " : votre conseil analyse votre situation." },
+    { gras: "Pas de conseil juridique", suite: " : votre conseil analyse vos obligations." },
     { gras: "Pas de qualification", suite: " de vos systèmes d’IA." },
     { gras: "Ni label", suite: " ni certificat de conformité." },
   ],
   faq: [
     {
-      q: "Mon entreprise est-elle concernée si elle utilise seulement un assistant IA du marché ?",
+      q: "Mon entreprise est-elle concernée si elle utilise un assistant IA du marché\u202f?",
       r: "Oui, comme déployeur : vous utilisez un système d’IA dans votre activité. Les exigences ne sont pas celles d’un fournisseur qui publie un système. L’article 4 vous vise ; l’article 50 dépend de votre rôle. Votre conseil juridique qualifie votre situation.",
     },
     {
@@ -169,7 +210,7 @@ export const AI_ACT = {
     },
     {
       q: "Axion-IA.com peut-il dire si nous sommes en règle ?",
-      r: "Non : ce n’est pas une prestation juridique. Axion-IA.com forme vos équipes, vous aide à être en règle avec un kit conformité IA inclus dans la Journée IA, et met en place des dispositifs techniques. Votre conseil juridique analyse votre situation.",
+      r: "Non : ce n’est pas une prestation juridique. Axion-IA.com forme vos équipes, vous aide à être en règle avec un kit conformité IA inclus dans la Journée IA, et met en place des dispositifs techniques. Votre conseil juridique analyse vos obligations.",
       lien: { href: "/journee-ia", texte: "Voir la Journée IA" },
     },
   ],
@@ -184,7 +225,7 @@ export const AI_ACT = {
     },
     { href: "/guide-ia", titre: "Guide IA entreprise", appui: "L’AI Act en clair, p. 25" },
   ],
-  finale: { avant: "Un doute sur votre ", accent: "situation", apres: " ?" },
+  finale: { avant: "Des équipes ", accent: "à l’aise", apres: " avec l’IA\u202f? Parlons-en." },
 } as const;
 
 /** Page /faq/par-thematique (vue d'ensemble des sujets) : même corpus, aucune question en doublon. */

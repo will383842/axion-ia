@@ -14,9 +14,9 @@ import {
   trouverInterdits,
 } from "../../../../../../tests/unit/refonte/outils/garde-valeurs";
 import { BRAS_DROIT_IA } from "@/content/bras-droit-ia";
-import { REGLE_REMBOURSEMENT } from "@/content/journee-ia-commun";
+import { REGLE_REMBOURSEMENT, SEUIL_REMBOURSEMENT_EUR } from "@/content/journee-ia-commun";
 import { PREMIER_CONTACT } from "@/content/offre";
-import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
+import { JOURNEE_IA_TIER, formatAmount, formatTierPrice } from "@/content/pricing";
 import { CLIENT_SECTORS } from "@/content/sectors";
 import { REFONTE } from "@/lib/refonte/pages";
 
@@ -31,6 +31,7 @@ const SECTEURS = resolve(DOSSIER, "..");
 const lire = (f: string) => readFileSync(resolve(DOSSIER, f), "utf8");
 const texteDe = (html: string) =>
   html
+    .replace(/<style[\s\S]*?<\/style>/g, " ")
     .replace(/<script[\s\S]*?<\/script>/g, " ")
     .replace(/<[^>]+>/g, " ")
     .replace(/&#x27;|&#39;/g, "’")
@@ -97,21 +98,24 @@ describe("source du texte", () => {
     expect(contenu.SECTEURS_2027.map((s) => s.label)).toEqual(CLIENT_SECTORS.map((s) => s.labelFr));
   });
 
-  it("chaque secteur : cinq tâches variées, trois questions, titre ≤ 52 caractères, illustration (SVG) et texte alternatif", () => {
+  it("chaque secteur : cinq tâches variées, quatre questions, titre ≤ 52 caractères, photos (webp 96, 640, 1200) et texte alternatif", () => {
     for (const s of contenu.SECTEURS_2027) {
       expect(s.taches, s.slug).toHaveLength(5);
       expect(new Set(s.taches.map((t) => t.titre)).size, s.slug).toBe(5);
-      expect(s.faq, s.slug).toHaveLength(3);
+      expect(s.faq, s.slug).toHaveLength(4);
+      expect(s.lexique, s.slug).toHaveLength(5);
       expect(s.titreMeta.length, s.slug).toBeLessThanOrEqual(52 + " · Axion-IA.com".length);
       expect(s.titreMeta, s.slug).toMatch(/ · Axion-IA\.com$/);
       expect(s.alt.length, s.slug).toBeGreaterThan(10);
       for (const t of s.taches) expect(`${t.titre} ${t.avant} ${t.apres}`).not.toMatch(/\d/);
-      for (const v of ["hero", "hero-mobile", "vignette"])
+      for (const v of ["96", "640", "1200"])
         expect(
-          existsSync(
-            resolve(SECTEURS, `../../../../public/illustrations/secteurs/${s.slug}-${v}.svg`),
-          ),
+          existsSync(resolve(SECTEURS, `../../../../public/refonte/secteurs/${s.slug}-${v}.webp`)),
+          `${s.slug}-${v}`,
         ).toBe(true);
+      expect(
+        existsSync(resolve(SECTEURS, `../../../../public/refonte/secteurs/og/${s.slug}.jpg`)),
+      ).toBe(true);
     }
   });
 
@@ -139,7 +143,16 @@ describe("pages rendues", () => {
     for (const { s, html } of [...fiches, ...activites.slice(0, 5)]) {
       const t = norm(texteDe(html));
       expect(t, s.slug).toContain(prix);
-      expect(t, s.slug).toContain(norm(REGLE_REMBOURSEMENT.phrase));
+      // fiches : formule du registre des faits (11/12), telle que les maquettes ; activité : phrase de la source partagée
+      if (html.includes('class="nuit"')) {
+        expect(t, s.slug).toContain(
+          norm(
+            `Au moins ${formatAmount(SEUIL_REMBOURSEMENT_EUR, "fr", { compact: true })} HT de gains identifiés par an. Sinon, la journée est remboursée intégralement.`,
+          ),
+        );
+      } else {
+        expect(t, s.slug).toContain(norm(REGLE_REMBOURSEMENT.phrase));
+      }
       expect(t, s.slug).toContain(norm(REGLE_REMBOURSEMENT.condition));
     }
     expect(texteDe(hub)).not.toContain(prix);
@@ -154,7 +167,12 @@ describe("pages rendues", () => {
 
   it("le premier contact est lu de PREMIER_CONTACT, jamais une durée", () => {
     const attendu = norm(`${PREMIER_CONTACT.charAt(0).toUpperCase()}${PREMIER_CONTACT.slice(1)}.`);
-    for (const { nom, html } of toutes) expect(norm(texteDe(html)), nom).toContain(attendu);
+    // hub et fiches : formule des maquettes (registre : « gratuit et sans engagement »)
+    const maquette = norm("Un échange, en visio ou par téléphone, gratuit et sans engagement.");
+    for (const { nom, html } of toutes)
+      expect(norm(texteDe(html)), nom).toContain(
+        html.includes('class="nuit"') ? maquette : attendu,
+      );
   });
 
   it("chaque lien interne existe sur disque (ou est la source d'une redirection) et ne passe pas par /fr/fr", () => {
@@ -179,16 +197,26 @@ describe("pages rendues", () => {
     }
   });
 
-  it("FAQPage = texte visible (hub : 5 questions ; fiche : 3 ; activité : aucune)", () => {
+  it("FAQPage = texte visible (hub : 4 questions ; fiche : 4 ; activité : aucune)", () => {
     const faqHub = jsonLd(hub).filter((n) => n["@type"] === "FAQPage");
     expect(faqHub).toHaveLength(1);
     const q = (faqHub[0]!["mainEntity"] as Array<{ name: string }>).map((x) => x.name);
-    expect(q).toHaveLength(5);
-    for (const n of q) expect(texteDe(hub).replace(/\s+/g, " ")).toContain(n);
+    expect(q).toHaveLength(4);
+    // le texte visible porte des espaces autour des balises (mots insécables en <span>) : comparaison sans espaces
+    for (const n of q) expect(norm(texteDe(hub))).toContain(norm(n));
+    const reponses = (faqHub[0]!["mainEntity"] as Array<{ acceptedAnswer: { text: string } }>).map(
+      (x) => x.acceptedAnswer.text,
+    );
+    for (const r of reponses) expect(norm(texteDe(hub))).toContain(norm(r));
+    for (const { s, html } of fiches)
+      for (const x of s.faq) {
+        expect(norm(texteDe(html)), s.slug).toContain(norm(x.q));
+        expect(norm(texteDe(html)), s.slug).toContain(norm(x.r));
+      }
     for (const { s, html } of fiches) {
       const f = jsonLd(html).filter((n) => n["@type"] === "FAQPage");
       expect(f, s.slug).toHaveLength(1);
-      expect((f[0]!["mainEntity"] as unknown[]).length, s.slug).toBe(3);
+      expect((f[0]!["mainEntity"] as unknown[]).length, s.slug).toBe(4);
     }
     for (const { html } of activites)
       expect(jsonLd(html).some((n) => n["@type"] === "FAQPage")).toBe(false);
@@ -200,7 +228,7 @@ describe("pages rendues", () => {
       expect.arrayContaining(["CollectionPage", "ItemList", "FAQPage", "BreadcrumbList"]),
     );
     const liste = jsonLdHub().find((n) => n["@type"] === "ItemList");
-    expect(liste?.["numberOfItems"]).toBe(10);
+    expect((liste as Record<string, unknown> | undefined)?.["numberOfItems"]).toBe(10);
     for (const { s, html } of fiches) {
       expect(types(html), s.slug).toEqual(
         expect.arrayContaining(["Service", "WebPage", "ItemList", "FAQPage", "BreadcrumbList"]),
@@ -212,12 +240,14 @@ describe("pages rendues", () => {
   });
 
   it("fil d'Ariane visible ; photo de fiche avec texte alternatif, dimensions fixes ; rien de déformé", () => {
-    for (const { nom, html } of toutes) expect(html, nom).toContain('class="p27-fil"');
+    for (const { nom, html } of toutes)
+      expect(html, nom).toMatch(/class="(?:p27-fil|sc-fil(?: long)?)"/);
     for (const { s, html } of fiches) {
       expect(html, s.slug).toContain(`alt="${s.alt}"`);
       expect(html, s.slug).toMatch(/width="1200"[^>]*height="750"/);
-      expect(html, s.slug).not.toMatch(/unsplash/i);
-      expect(html, s.slug).toContain(`/illustrations/secteurs/${s.slug}-hero.svg`);
+      expect(html, s.slug).toContain(`/refonte/secteurs/${s.slug}-1200.webp`);
+      // crédit Unsplash rendu (CGU), lien en cible externe sécurisée
+      expect(html, s.slug).toContain(`href="${s.credit.url.replace(/&/g, "&amp;")}"`);
     }
     for (const img of hub.match(/<img[^>]*>/g) ?? []) {
       expect(img).toMatch(/width="\d+"/);
@@ -250,6 +280,12 @@ describe("conformité à la maquette du 19/12", () => {
       expect(texteGarde(html), s.slug).toMatch(
         /Le vocabulaire (?:du|de la|de l’|des) .*, tel quel/,
       );
+      // maquette BTP : prix puis Bras droit IA, puis FAQ, puis autres secteurs
+      const [o, bd, f, a] = ordre(html, ["offre", "bras-droit", "faq", "autres"]);
+      expect(o, s.slug).toBeGreaterThan(m!);
+      expect(bd, s.slug).toBeGreaterThan(o!);
+      expect(f, s.slug).toBeGreaterThan(bd!);
+      expect(a, s.slug).toBeGreaterThan(f!);
     }
   });
   it("fiche activité : « Un exemple, avant et après » entre tâches et lexique", () => {
@@ -265,15 +301,16 @@ describe("conformité à la maquette du 19/12", () => {
       expect(texteGarde(html), nom).toContain("Des heures rendues dans votre métier ? Parlons-en.");
       expect(texteGarde(html), nom).toContain("sous la responsabilité de Williams Jullin");
       expect(html, nom).toContain('href="/fr/equipe/williams"');
-      expect(html, nom).not.toMatch(/unsplash|Crédits photos/i);
+      if (html.includes('class="nuit"')) expect(html, nom).toMatch(/Crédits photos \(Unsplash\)/);
+      else expect(html, nom).not.toMatch(/unsplash|Crédits photos/i);
     }
   });
 });
 
 describe("interrupteur et poids", () => {
-  it("les trois clés de la famille valent « ancienne » sur main", () => {
-    for (const k of ["secteurs", "secteur", "secteur-activite"] as const)
-      expect(REFONTE.pages[k]).toBe("ancienne");
+  it("secteurs et secteur sont « nouvelle » ; secteur-activite (pages en 301 vers le pilier) reste « ancienne »", () => {
+    for (const k of ["secteurs", "secteur"] as const) expect(REFONTE.pages[k]).toBe("nouvelle");
+    expect(REFONTE.pages["secteur-activite"]).toBe("ancienne");
   });
 
   it("aucun « use client », aucun import statique de _v2027 dans les pages, nouveau corps chargé à la demande", () => {
@@ -300,7 +337,7 @@ describe("interrupteur et poids", () => {
     for (const sel of sansMedia.match(/(^|\})\s*[^{}@/]+(?=\{)/g) ?? [])
       for (const s of sel.replace(/^\}/, "").split(",")) {
         const t = s.trim();
-        if (t) expect(t.startsWith(".p27"), t).toBe(true);
+        if (t && !/^(?:from|to)$/.test(t)) expect(t.startsWith(".p27"), t).toBe(true);
       }
     // taille mini de chaque `font-size` / `font:` : 1 rem (16 px) ; un `clamp()` est lu par sa borne basse
     const tailles = [

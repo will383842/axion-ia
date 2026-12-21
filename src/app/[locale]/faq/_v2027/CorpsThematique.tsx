@@ -11,6 +11,7 @@ import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 
+import { BarreAppel } from "./BarreAppel";
 import { AppelFinal, Feuille, Fleche, LienFleche, adresse } from "./commun";
 import { DATE_MAJ_ISO, DATE_MAJ_LISIBLE, TEINTE_THEME } from "./contenu-2027";
 import { THEMES, questionsDuTheme, resumeReponse, themeParSlug } from "./donnees-2027";
@@ -42,7 +43,7 @@ export function CorpsThematique2027({ slug }: { slug: string }) {
       <Feuille />
       <JsonLd graphe={jsonLdThematique(slug)} />
 
-      <section className="fq-hero fq-hero--brique" aria-labelledby="hero-heading">
+      <section className="fq-hero fq-hero--brique fq-hero--them" aria-labelledby="hero-heading">
         <div className="p27-in">
           <FilAriane
             items={[
@@ -104,8 +105,8 @@ export function CorpsThematique2027({ slug }: { slug: string }) {
             </ol>
           </nav>
           <div className="fq-qr">
-            {questions.map((q, i) => (
-              <details key={q.id} name="faq-theme" id={`q-${q.id}`} open={i === 0 || undefined}>
+            {questions.map((q) => (
+              <details key={q.id} name="faq-theme" id={`q-${q.id}`}>
                 <summary data-faq-q>
                   <span className="fq-qi" aria-hidden="true">
                     <Pic nom={icone} />
@@ -146,6 +147,7 @@ export function CorpsThematique2027({ slug }: { slug: string }) {
       </Section>
 
       <AppelFinal depuis={`faq-${slug}-fin`} />
+      <BarreAppel depuis="faq-pouce" />
     </CadrePage2027>
   );
 }

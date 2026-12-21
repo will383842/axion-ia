@@ -65,6 +65,8 @@ export interface DonneesEquipe2027 {
   /** `CarteHub` déjà rendue par la page (composant existant), ou rien si aucun point n'est placé. */
   carte: ReactNode | null;
   indexables: ReadonlyArray<{ slug: string; estDirigeantPrincipal: boolean }>;
+  /** `AAAA-MM-JJ` : la plus récente des fiches listées (`dateMajHub`). */
+  dateMaj?: string;
 }
 
 /** Visage : photo consentie (variante carrée), sinon initiales sur fond de couleur. Dimensions fixes : aucun décalage. */
@@ -121,10 +123,10 @@ function CartePersonne({ fiche }: { fiche: FichePublique }) {
 }
 
 export function CorpsEquipe2027({ donnees }: { donnees: DonneesEquipe2027 }) {
-  const { groupes, nbCollaborateurs, nbVilles, carte, indexables } = donnees;
+  const { groupes, nbCollaborateurs, nbVilles, carte, indexables, dateMaj } = donnees;
   // Le fil d'Ariane (`FilAriane`) émet déjà le BreadcrumbList : jamais deux sur la même page.
   // Le FAQPage est construit par `Faq` depuis la liste v2027 (texte visible = JSON-LD) : celui de l'ancien hub est retiré.
-  const graphe = buildEquipeHubJsonLd(indexables).filter(
+  const graphe = buildEquipeHubJsonLd(indexables, dateMaj).filter(
     (g) => g["@type"] !== "BreadcrumbList" && g["@type"] !== "FAQPage",
   );
 

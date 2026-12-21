@@ -147,3 +147,74 @@ export function altImagePourLocale(
   if (locale === "fr" && altEstAnglais(a)) return `Illustration : ${titre}`;
   return a;
 }
+
+/** Mots vides qui ne prouvent aucun rapport de sujet entre un alt et un titre. */
+const MOTS_VIDES_ALT = new Set([
+  ...MOTS_FR,
+  ...MOTS_EN,
+  "ses",
+  "son",
+  "sa",
+  "qui",
+  "que",
+  "est",
+  "sont",
+  "mots",
+  "portant",
+  "lettres",
+  "brillent",
+  "lumiere",
+  "lumière",
+  "sous",
+  "entre",
+  "vers",
+  "plus",
+  "moins",
+  "comment",
+  "quelle",
+  "quel",
+  "quelles",
+  "quels",
+]);
+
+/** Radical grossier (5 lettres, sans accent) : « appels » et « appel » se rejoignent. */
+function radicalAlt(mot: string): string {
+  return mot
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .slice(0, 5);
+}
+
+function radicauxAlt(texte: string): Set<string> {
+  const mots = texte.toLowerCase().match(/[a-zà-ÿ]{4,}/g) ?? [];
+  return new Set(mots.filter((m) => !MOTS_VIDES_ALT.has(m)).map(radicalAlt));
+}
+
+/**
+ * Alt d'une image d'ARTICLE (hero, JSON-LD, cartes) : une description en français qui a un
+ * rapport avec le sujet de l'article.
+ *
+ * L'alt d'une photo vient de l'API de la banque d'images (description brute de l'image, parfois
+ * traduite) : « Panneau rouge portant les mots « téléphone public » » sur un article d'appels
+ * d'offres décrit la photo, pas l'article. Sans mot de contenu commun avec le titre, on ne le
+ * retient pas et l'alt devient « Illustration : <titre> » (même repli qu'un alt anglais ou vide).
+ * Le texte stocké en base n'est jamais modifié : tout se décide au rendu.
+ */
+export function altImageArticle(
+  alt: string | null | undefined,
+  titre: string,
+  locale: "fr" | "en",
+): string {
+  const retenu = altImagePourLocale(alt, titre, locale);
+  const a = (alt ?? "").trim();
+  if (!a || retenu !== a) return retenu;
+  if (locale !== "fr") return retenu;
+  const radicauxTitre = radicauxAlt(titre);
+  if (radicauxTitre.size === 0) return retenu;
+  // Un seul mot en commun ne prouve rien (« public » relie « téléphone public » à « appels d'offres
+  // publics ») : deux mots de contenu, ou un seul quand le titre n'en a que deux ou moins.
+  let communs = 0;
+  for (const r of radicauxAlt(a)) if (radicauxTitre.has(r)) communs++;
+  const requis = radicauxTitre.size <= 2 ? 1 : 2;
+  return communs >= requis ? retenu : `Illustration : ${titre}`;
+}

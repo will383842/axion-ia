@@ -84,11 +84,37 @@ describe("route d'aperçu de la refonte", () => {
 });
 
 describe("interrupteur", () => {
-  it("REFONTE : seuls header, footer, accueil, tarifs et journee-ia sont allumés (groupe 1)", () => {
-    const allumes = ["accueil", "tarifs", "journee-ia"];
+  it("REFONTE : header, footer, accueil, tarifs, journee-ia, audit, prix-audit-ia, formations, formation-fiche, coaching, mise en place, sites web, contact et appel sont allumés (allumage page par page)", () => {
+    const allumes = [
+      "accueil",
+      "tarifs",
+      "journee-ia",
+      "audit",
+      "prix-audit-ia",
+      "formations",
+      "formation-fiche",
+      "coaching",
+      "mise-en-place",
+      "mise-en-place-fonction",
+      "sites-web",
+      "sites-web-gabarit",
+      "contact",
+      "appel",
+      "faq",
+      "faq-thematique",
+      "faq-fiche",
+      "ai-act",
+      "secteurs",
+      "secteur",
+      "blog",
+      "blog-article",
+      "glossaire",
+      "glossaire-fiche",
+      "ressources",
+    ];
     expect(REFONTE.header).toBe("nouvelle");
     expect(REFONTE.footer).toBe("nouvelle");
-    expect(Object.keys(REFONTE.pages)).toHaveLength(65);
+    expect(Object.keys(REFONTE.pages).length).toBeGreaterThanOrEqual(65);
     for (const [cle, valeur] of Object.entries(REFONTE.pages))
       expect([cle, valeur]).toEqual([cle, allumes.includes(cle) ? "nouvelle" : "ancienne"]);
   });

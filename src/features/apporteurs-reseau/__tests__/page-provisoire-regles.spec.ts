@@ -145,7 +145,13 @@ describe("gabaritProvisoire", () => {
     const g = gabaritProvisoire(dep, { signeAt });
     expect(g.robots).toBe("noindex, follow");
     expect(g.gabarit).toBe("provisoire-v1");
-    expect(g.blocs[0]).toEqual({ id: "arrivee", texte: "Arrivé(e) en décembre 2026." });
+    expect(g.blocs[0]).toEqual({
+      id: "arrivee",
+      texte: "Dans l'équipe Axion-IA.com depuis décembre 2026.",
+    });
+    // Plus d'écriture à parenthèses, et la description dit à qui écrire.
+    expect(g.blocs[0]?.texte).not.toContain("(e)");
+    expect(g.description).toContain("Écrivez à Camille depuis cette page");
   });
   it("blocs facultatifs seulement s'ils reposent sur des données réelles", () => {
     expect(gabaritProvisoire(dep, { signeAt }).blocs.map((b) => b.id)).toEqual(["arrivee"]);

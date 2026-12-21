@@ -19,17 +19,17 @@ const PAGES = [
   {
     chemin: "/fr/implementation",
     cle: "mise-en-place",
-    h1: /Mise en place de l’IA : la même équipe produit plus/,
+    h1: /Mise en place de l’IA[\s\u00a0\u202f]: la même équipe produit plus/,
   },
   {
     chemin: "/fr/implementation/par-fonction/service-client",
     cle: "mise-en-place-fonction",
-    h1: /Service client et IA : la même équipe répond plus vite/,
+    h1: /Service client et IA[\s\u00a0\u202f]: la même équipe répond plus vite/,
   },
   {
     chemin: "/fr/implementation/par-fonction/ventes-prospection",
     cle: "mise-en-place-fonction",
-    h1: /Ventes et IA : la même équipe relance plus tôt/,
+    h1: /Ventes et IA[\s\u00a0\u202f]: la même équipe relance plus tôt/,
   },
 ] as const;
 
@@ -162,6 +162,7 @@ test(
         expect(html).not.toContain("/refonte/pages/mise-en-place.css");
         // Une balise `preload` peut apparaître après hydratation (préchargement des liens vers les pages allumées) : seule une feuille APPLIQUÉE compte.
         expect(html).not.toMatch(/<link[^>]*rel="stylesheet"[^>]*socle-2027\.css/);
+        expect(html).not.toMatch(/<style[^>]*data-href="[^"]*socle-2027\.css/);
       }
     }
   },

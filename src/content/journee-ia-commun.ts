@@ -25,7 +25,11 @@ const ZONE_EN = "across France; in French or English";
 /** Le jeton que les textes portent à la place du prix de la journée. */
 export const JETON_PRIX = "{{PRIX}}";
 
-/** Délai de remise du rapport, valeur par défaut de l'art. 47.1 (c) des CGV, décision du 25/11/2026. */
+/**
+ * Délai de remise du rapport, valeur par défaut de l'art. 47.1 (c) des CGV, décision du 25/11/2026.
+ * ⛔ Usage interne seulement (CGV, devis, console) : AUCUN texte public ne l'annonce (décision du
+ * dirigeant du 20/12/2026, contre-vendeur). `tests/unit/seo/aucun-delai-rapport-public.spec.ts` le garde.
+ */
 export const DELAI_RAPPORT_JOURS_OUVRES = 10;
 
 /** Délai, après la remise du rapport, pour demander le remboursement par écrit (CGV art. 47.10 f). */
@@ -44,8 +48,8 @@ export const DELAI_VIREMENT_REMBOURSEMENT_JOURS = 30;
  */
 export const SEUIL_REMBOURSEMENT_EUR = 10000;
 
-/** Le seuil écrit « 10 000 € » (mise en forme de `formatAmount`, sans « HT » : la phrase l'ajoute). */
-function seuilEcrit(): string {
+/** Le seuil écrit « 10 000 € » (mise en forme de `formatAmount`, sans « HT » : la phrase l'ajoute). Lu aussi par les pages publiques. */
+export function seuilEcrit(): string {
   return formatAmount(SEUIL_REMBOURSEMENT_EUR, "fr", { compact: true });
 }
 
@@ -74,8 +78,8 @@ export const GARANTIE_PHRASE = REGLE_REMBOURSEMENT.phrase;
 /** La condition du remboursement (alias de `REGLE_REMBOURSEMENT.condition`). */
 export const CONDITION_GARANTIE = REGLE_REMBOURSEMENT.condition;
 
-/** Le rapport, remis sous le délai de l'art. 47.1 (c) des CGV. */
-export const RAPPORT_COMPLET = `Sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés après la journée, vous recevez votre rapport complet : vos gains chiffrés, les tâches à automatiser classées par rentabilité, et votre plan d’action sur 90 jours.`;
+/** Le rapport, sans délai annoncé (le délai reste aux CGV, art. 47.1 c ; décision du dirigeant du 20/12/2026). */
+export const RAPPORT_COMPLET = `Vous recevez ensuite votre rapport complet : vos gains chiffrés, les tâches à automatiser classées par rentabilité, et votre plan d’action sur 90 jours.`;
 
 /** Le rapport puis la règle de remboursement, mot pour mot. */
 export const GARANTIE = `${RAPPORT_COMPLET} ${GARANTIE_PHRASE}`;
@@ -114,7 +118,7 @@ export const NUMERO_DECLARATION_ACTIVITE = "84381100438";
 export const MENTION_DECLARATION_OF = `Enregistré sous le numéro ${NUMERO_DECLARATION_ACTIVITE}. Cet enregistrement ne vaut pas agrément de l’État.`;
 
 /** Le bloc « En bref » de l'accueil (le prix est un jeton). */
-export const EN_BREF_ACCUEIL = `Axion-IA.com, partenaire IA des ${CIBLE_PUBLIQUE} fondé par Williams Jullin, intervient ${ZONE_LANGUES_JOURNEE_IA}. Sa Journée IA se déroule dans les locaux de l’entreprise pour {{PRIX}}. Le matin, l’audit cartographie l’entreprise et repère ses plus gros gains, classés par priorité. L’après-midi, les équipes sont formées sur leurs propres tâches, avec une attestation par participant. Le rapport, remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, chiffre ces gains en heures et en euros. Premier pas possible : un échange gratuit et sans engagement, en visio ou par téléphone.`;
+export const EN_BREF_ACCUEIL = `Axion-IA.com, partenaire IA des ${CIBLE_PUBLIQUE} fondé par Williams Jullin, intervient ${ZONE_LANGUES_JOURNEE_IA}. Sa Journée IA se déroule dans les locaux de l’entreprise pour {{PRIX}}. Le matin, l’audit cartographie l’entreprise et repère ses plus gros gains, classés par priorité. L’après-midi, les équipes sont formées sur leurs propres tâches, avec une attestation par participant. Le rapport chiffre ces gains en heures et en euros. Premier pas possible : un échange gratuit et sans engagement, en visio ou par téléphone.`;
 
 /**
  * La présentation officielle d'Axion-IA.com (décision du dirigeant, 20/11/2026). SOURCE UNIQUE :
@@ -146,7 +150,7 @@ export const DESCRIPTION_SITE_EN = `Axion-IA.com helps ${CIBLE_PUBLIC_EN} adopt 
 export const EN_BREF_JOURNEE_IA_PARAGRAPHES = [
   `La Journée IA est une journée d’audit et de formation à l’IA, menée par Axion-IA.com dans les locaux d’une entreprise, d’une association ou d’une collectivité, ${ZONE_LANGUES_JOURNEE_IA}.`,
   "Le matin, l’audit cartographie l’entreprise, fait le point avec le dirigeant sur ses priorités et repère ses plus gros gains, classés par priorité. L’après-midi, les équipes sont formées sur leurs propres tâches, avec une attestation par participant.",
-  `Gains chiffrés en heures et en euros dans le rapport, remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés. Prix\u202f: {{PRIX}}, remboursement écrit sous condition.`,
+  `Gains chiffrés en heures et en euros dans le rapport. Prix\u202f: {{PRIX}}, remboursement écrit sous condition.`,
 ] as const;
 
 /**
@@ -181,7 +185,7 @@ export function lienDiagnostic(depuis: string): string {
 export const EN_BREF_JOURNEE_IA = EN_BREF_JOURNEE_IA_PARAGRAPHES.join(" ");
 
 /** La description du nœud JSON-LD « Service » de la Journée IA (le prix est un jeton). */
-export const DESCRIPTION_SERVICE_JOURNEE_IA = `Audit IA et formation des équipes en une seule journée, dans une entreprise, une association ou une collectivité, ${ZONE_LANGUES_JOURNEE_IA}\u202f: le matin, un audit qui cartographie l’entreprise service par service, fait le point avec le dirigeant sur ses priorités et retient les 3 à 5 tâches au meilleur retour sur investissement\u202f; l’après-midi, la formation des équipes sur leurs propres tâches, qui s’inscrit dans l’article 4 du règlement européen sur l’IA, avec une attestation de formation par participant\u202f; rapport détaillé, gains chiffrés en heures et en euros et plan d’action sur 90 jours remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés. {{PRIX}}.`;
+export const DESCRIPTION_SERVICE_JOURNEE_IA = `Audit IA et formation des équipes en une seule journée, dans une entreprise, une association ou une collectivité, ${ZONE_LANGUES_JOURNEE_IA}\u202f: le matin, un audit qui cartographie l’entreprise service par service, fait le point avec le dirigeant sur ses priorités et retient les 3 à 5 tâches au meilleur retour sur investissement\u202f; l’après-midi, la formation des équipes sur leurs propres tâches, qui s’inscrit dans l’article 4 du règlement européen sur l’IA, avec une attestation de formation par participant\u202f; rapport détaillé, gains chiffrés en heures et en euros et plan d’action sur 90 jours remis ensuite. {{PRIX}}.`;
 
 /**
  * L'exemple chiffré montré sur la landing et l'accueil. Le gain est calculé :

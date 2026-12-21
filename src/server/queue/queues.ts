@@ -22,6 +22,8 @@ import {
   PATTERN_SEO_COHERENCE_PLAN,
   PATTERN_SEO_BATTEMENT,
   PATTERN_SEO_INSPECTION_HORS_LISTE,
+  PATTERN_SEO_MOTIFS_JOUR,
+  PATTERN_SEO_PROPOSITIONS_MOTIFS,
   PATTERN_SEO_INVENTAIRE,
   PATTERN_SEO_JSONLD_VALIDATEUR,
   PATTERN_SEO_PROPOSITIONS_MAJ,
@@ -1172,13 +1174,13 @@ async function signalerCorbeilleIndisponible(template: EmailJobName, to: string)
       niveau: "critique",
       titre: "Un email à relire n'a pas pu être mis en attente — il n'est PAS parti",
       message:
-        `« ${template} » vers ${to} devait passer par la corbeille de validation, et la base n'a pas ` +
+        `« ${template} » vers ${redactEmail(to)} devait passer par la corbeille de validation, et la base n'a pas ` +
         `pu l'y écrire. Il n'a été ni envoyé, ni gardé : le renvoyer depuis son écran d'origine une ` +
         `fois Postgres rétabli. Tant que cette alerte est ouverte, aucun devis, convention ou facture ` +
         `n'est parti sans relecture — c'est voulu.`,
       // `cible_id` est un UUID : pas de clé texte ici (elle est dans le message et metadata).
       cibleType: "EmailOutbox",
-      metadata: { template, destinataire: to },
+      metadata: { template, destinataire: redactEmail(to) },
     });
   } catch (e) {
     console.error(
@@ -1482,7 +1484,7 @@ export async function enqueueEmail(
         return { enqueued: false, garePourValidation: true, outboxId };
       }
       console.error(
-        `[bullmq] corbeille de validation INDISPONIBLE pour ${template} → ${to} : ` +
+        `[bullmq] corbeille de validation INDISPONIBLE pour ${template} → ${redactEmail(to)} : ` +
           `l'email n'est PAS parti (il devait être relu). Vérifier Postgres, puis ré-émettre depuis l'écran d'origine.`,
       );
       await signalerCorbeilleIndisponible(template, to);
@@ -2152,6 +2154,14 @@ export async function bootRepeatableJobs(): Promise<void> {
       {
         tache: "etalonnage-marque",
         pattern: PATTERN_SEO_ETALONNAGE_MARQUE,
+        tz: FUSEAU_SEO_PILOTAGE,
+      },
+      // V2-3 (K5) : à la FIN (un ancien worker ignore le nom). Éteints par `SEO_MOTIFS_JOUR_ENABLED`.
+      { tache: "motifs-jour", pattern: PATTERN_SEO_MOTIFS_JOUR, tz: FUSEAU_SEO_PILOTAGE },
+      // V2-8 (K10) : à la FIN (un ancien worker ignore le nom). Éteinte par `SEO_PROPOSITIONS_MOTIFS_ENABLED`.
+      {
+        tache: "propositions-motifs",
+        pattern: PATTERN_SEO_PROPOSITIONS_MOTIFS,
         tz: FUSEAU_SEO_PILOTAGE,
       },
     ] as const;

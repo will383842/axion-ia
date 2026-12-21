@@ -16,7 +16,6 @@ import { routing } from "@/i18n/routing";
 import { ArticleGabarit } from "@/components/article-v2/ArticleGabarit";
 import { gabaritsV2Actifs } from "@/lib/blog/gabarits-v2";
 import { GABARITS_ARTICLE, type GabaritArticle } from "@/server/content-gen/blog/gabarits";
-import { pageNouvelle } from "@/lib/refonte/choix";
 import { propsExempleArticle } from "./exemple-article";
 
 export const dynamic = "force-dynamic";
@@ -32,13 +31,6 @@ interface PageProps {
 
 export default async function ApercuGabaritPage({ params }: PageProps) {
   const { locale, gabarit } = await params;
-  // Refonte 2027 : même aperçu, version v2027 (aperçu admin, ou clé « nouvelle »). `noindex` plus haut.
-  if (await pageNouvelle("blog-article", locale)) {
-    if (!(GABARITS_ARTICLE as ReadonlyArray<string>).includes(gabarit)) notFound();
-    const { CorpsArticle2027 } = await import("../../_v2027/CorpsArticle");
-    const { exempleArticle2027 } = await import("../../_v2027/exemple-gabarit-2027");
-    return <CorpsArticle2027 {...exempleArticle2027(gabarit)} />;
-  }
   if (!gabaritsV2Actifs()) notFound();
   if (!hasLocale(routing.locales, locale)) notFound();
   if (!(GABARITS_ARTICLE as ReadonlyArray<string>).includes(gabarit)) notFound();

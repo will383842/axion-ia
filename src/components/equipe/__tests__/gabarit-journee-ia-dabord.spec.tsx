@@ -41,7 +41,8 @@ describe("gabarit « Journée IA d'abord » (lot B)", () => {
     const t = container.textContent ?? "";
     expect(container.querySelectorAll(".pj li")).toHaveLength(4);
     expect(t).toContain("Audit de vos tâches");
-    expect(t).toContain("Rapport chiffré sous 10 jours ouvrés");
+    expect(t).toContain("Rapport chiffré, en heures et en euros");
+    expect(t).not.toMatch(/jours ouvrés/);
     expect(t).toContain("attestation de formation nominative");
     expect(t).toContain("Bras droit IA");
     expect(t).toContain(GARANTIE_PHRASE);

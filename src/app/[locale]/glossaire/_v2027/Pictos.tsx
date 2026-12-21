@@ -91,3 +91,55 @@ export function VisuelAZ() {
     </div>
   );
 }
+
+/** Pastille ronde du héros de la fiche : pictogramme de la famille et nombre de mots de la famille (maquette 29). */
+export function VisuelFamille({ nom, n }: { nom: NomPicto; n: number }) {
+  return (
+    <div className="gr-vis">
+      <svg viewBox="0 0 400 400" role="presentation" aria-hidden="true" focusable="false">
+        <circle className="gr-vis-fond" cx="200" cy="200" r="184" />
+        <circle
+          className="gr-vis-anneau"
+          cx="200"
+          cy="200"
+          r="184"
+          strokeWidth="5"
+          strokeDasharray="2 16"
+          strokeLinecap="round"
+        />
+        <g
+          className="gr-vis-pic"
+          transform="translate(138 52) scale(5.2)"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d={TRACES[nom]} />
+        </g>
+        <text
+          className="gr-vis-nb"
+          x="200"
+          y="296"
+          textAnchor="middle"
+          fontWeight="800"
+          fontSize="92"
+          letterSpacing="-4"
+        >
+          {n}
+        </text>
+        <text
+          className="gr-vis-clair"
+          x="200"
+          y="338"
+          textAnchor="middle"
+          fontWeight="700"
+          fontSize="26"
+        >
+          mots
+        </text>
+      </svg>
+    </div>
+  );
+}

@@ -1,0 +1,157 @@
+/* Campagnes (lot L4 de F156) : compléments aux classes de contenus.css, préfixés `cc-`. */
+.cc-app .cc-camp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-top: 4px;
+}
+.cc-app .cc-camp-actions .cc-btn {
+  justify-content: center;
+}
+.cc-app .cc-camp-actions {
+  margin-top: 0;
+}
+.cc-app .cc-camp-grille > li {
+  min-width: 0;
+}
+@media (max-width: 900px) {
+  .cc-app .cc-camp-grille {
+    grid-template-columns: 1fr;
+  }
+  .cc-app .cc-camp-actions .cc-btn {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+.cc-app .cc-camp-grille {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin: 0 0 28px;
+  padding: 0;
+  list-style: none;
+}
+.cc-app .cc-camp-nouvelle {
+  margin: 0 0 20px;
+}
+.cc-app .cc-camp-vide {
+  color: var(--cc-fg2);
+  margin: 0 0 28px;
+}
+.cc-app .cc-camp-erreur {
+  background: var(--cc-framb-doux);
+  color: var(--cc-framboise);
+  border: 2px solid var(--cc-framboise);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin: 0 0 20px;
+}
+.cc-app .cc-camp-note {
+  color: var(--cc-fg2);
+  font-size: 14px;
+  margin: 0 0 12px;
+}
+
+/* Nouvelle campagne (F159) : panneau et récapitulatif. Serveur seul, aucun JS. */
+.cc-app .cc-nv,
+.cc-app .cc-nv-recap {
+  background: var(--cc-clair);
+  border: 2px solid var(--cc-sable-f);
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin: 0 0 20px;
+  font-size: 14px;
+}
+.cc-app .cc-nv-form {
+  display: grid;
+  gap: 16px;
+  max-width: 640px;
+}
+.cc-app .cc-nv-champ {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+.cc-app .cc-nv-champ legend,
+.cc-app .cc-nv-champ > label {
+  font-weight: 700;
+}
+.cc-app .cc-nv select,
+.cc-app .cc-nv input[type="number"],
+.cc-app .cc-nv input[type="date"] {
+  min-height: 44px;
+  font-size: 14px;
+  border: 2px solid var(--cc-gris-s);
+  border-radius: 8px;
+  padding: 6px 10px;
+  background: var(--cc-ivoire);
+  color: var(--cc-fg);
+  max-width: 100%;
+}
+.cc-app .cc-nv-choix {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-right: 18px;
+}
+.cc-app .cc-nv-choix input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--cc-brique);
+}
+/* Région : visible seulement si Villes est cochée (aucun JavaScript). */
+.cc-app .cc-nv-region {
+  display: none;
+  gap: 6px;
+}
+.cc-app .cc-nv-champ:has(#famille-ville:checked) .cc-nv-region {
+  display: grid;
+}
+.cc-app .cc-nv-liste {
+  margin: 0 0 12px;
+  padding-left: 20px;
+}
+.cc-app .cc-nv-alerte {
+  background: var(--cc-mand-doux);
+  border: 2px solid var(--cc-or);
+  border-radius: 10px;
+  padding: 8px 12px;
+  margin: 0 0 10px;
+}
+.cc-app .cc-nv-affiner {
+  margin-top: 12px;
+}
+.cc-app .cc-nv-lien {
+  background: none;
+  border: 0;
+  padding: 10px 0;
+  min-height: 44px;
+  color: var(--cc-brique-f);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.cc-app .cc-camp-ok {
+  background: var(--cc-lime);
+  color: var(--cc-vert);
+  border: 2px solid var(--cc-vert);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin: 0 0 20px;
+}
+.cc-app .cc-nv-couts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 14px;
+  margin: 0 0 10px;
+}
+.cc-app .cc-nv-couts dt {
+  font-weight: 700;
+}
+.cc-app .cc-nv-couts dd {
+  margin: 0;
+}

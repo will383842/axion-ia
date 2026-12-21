@@ -487,6 +487,15 @@ export async function createCampaign(input: CreateCampaignInput): Promise<string
 /** Statut que l'écran montrait au moment du clic : seuls ces deux-là peuvent être lancés. */
 export type StatutAfficheLancement = "draft" | "scheduled";
 
+/**
+ * LIMITE CONNUE (F159, relecture argent) : cette action ne prend PAS le verrou `f159-lancement`
+ * et n'applique PAS `refusBudget` (budget du jour, plafond commun). Seul le parcours « Nouvelle
+ * campagne » de la console contenus (`campagnes/actions.ts`) les tient. Les lancements et reprises
+ * faits depuis ici (écrans Couverture) restent donc non contrôlés par le budget du jour. Les prendre
+ * ici est risqué : `launchCampaign` est appelée DEPUIS la transaction qui détient déjà ce verrou
+ * (autre connexion : attente de soi-même, blocage), et le contrôle appartient à la couche
+ * `features/console-contenus`. À faire dans une PR dédiée (paramètre « déjà sous verrou »).
+ */
 export async function launchCampaign(
   id: string,
   statutAffiche: StatutAfficheLancement,
@@ -668,6 +677,15 @@ export async function pauseCampaign(id: string): Promise<ResultatAction> {
   return { ok: true };
 }
 
+/**
+ * LIMITE CONNUE (F159, relecture argent) : cette action ne prend PAS le verrou `f159-lancement`
+ * et n'applique PAS `refusBudget` (budget du jour, plafond commun). Seul le parcours « Nouvelle
+ * campagne » de la console contenus (`campagnes/actions.ts`) les tient. Les lancements et reprises
+ * faits depuis ici (écrans Couverture) restent donc non contrôlés par le budget du jour. Les prendre
+ * ici est risqué : `launchCampaign` (même cas pour la reprise) est appelée DEPUIS la transaction qui détient déjà ce verrou
+ * (autre connexion : attente de soi-même, blocage), et le contrôle appartient à la couche
+ * `features/console-contenus`. À faire dans une PR dédiée (paramètre « déjà sous verrou »).
+ */
 export async function resumeCampaign(id: string): Promise<ResultatAction> {
   const session = await requireAdmin();
   // Sprint Final P1-3 — Zod runtime validation.

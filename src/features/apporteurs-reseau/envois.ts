@@ -59,6 +59,7 @@ export type GabaritApporteur =
   | "apporteur-presentation-recue-rendez-vous"
   | "apporteur-presentation-refusee"
   | "apporteur-presentation-non-retenue"
+  | "apporteur-examen-appel-non-retenu"
   | "apporteur-proposition-ecartee"
   | "entreprise-prise-de-contact-apporteur"
   | "apporteur-vigilance"
@@ -160,6 +161,7 @@ export const GABARITS_APPORTEUR: readonly GabaritApporteur[] = [
   "apporteur-presentation-recue-rendez-vous",
   "apporteur-presentation-refusee",
   "apporteur-presentation-non-retenue",
+  "apporteur-examen-appel-non-retenu",
   "apporteur-proposition-ecartee",
   "entreprise-prise-de-contact-apporteur",
   "apporteur-vigilance",
@@ -254,6 +256,7 @@ const GABARITS_VERS_L_APPORTEUR: ReadonlySet<string> = new Set([
   "apporteur-presentation-recue-rendez-vous",
   "apporteur-presentation-refusee",
   "apporteur-presentation-non-retenue",
+  "apporteur-examen-appel-non-retenu",
   "apporteur-proposition-ecartee",
   "apporteur-vigilance",
   "apporteur-commande-signee",

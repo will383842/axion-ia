@@ -56,10 +56,12 @@ async function lireToutesLesFiches(): Promise<FichePublique[]> {
     listPointsProvisoires(),
   ]);
   const dejaPresents = new Set(points.map((p) => p.slug));
-  const fiches = construireHubEquipe(membres, [
-    ...points,
-    ...provisoires.filter((p) => !dejaPresents.has(p.slug)),
-  ]).fichesCarte;
+  const logoPhoto = await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto).catch(() => false);
+  const fiches = construireHubEquipe(
+    membres,
+    [...points, ...provisoires.filter((p) => !dejaPresents.has(p.slug))],
+    logoPhoto,
+  ).fichesCarte;
   return avecNouveauxArrivants(fiches);
 }
 
@@ -137,10 +139,12 @@ async function lireEquipeAccueilBrute(): Promise<FichePublique[]> {
   const [membres, points] = await Promise.all([listPublishedMembers(), listMapPoints()]);
   const indexables = membresIndexablesEquipe(membres);
   const slugs = new Set(indexables.map((m) => m.slug));
+  const logoPhoto = await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto).catch(() => false);
   return avecNouveauxArrivants(
     fichesCarteDepuisPoints(
       points.filter((p) => slugs.has(p.slug)),
       indexables,
+      logoPhoto,
     ),
   );
 }

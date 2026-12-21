@@ -14,8 +14,9 @@ import {
   isGlossaryTermIndexable,
 } from "@/content/glossary-extension";
 import { LIBELLES_FAQ_2027, offreFiche2027 } from "@/content/contenu-2027/glossaire-ressources";
-import { AppelFinal2027, FeuillesGlossaire2027, Heros2027, dateLisible } from "../../_v2027/commun";
-import { PICTO_FAMILLE, Picto2027 } from "../../_v2027/Pictos";
+import { FeuillesGlossaire2027, Heros2027, NuitFinale2027, dateLisible } from "../../_v2027/commun";
+import { PICTO_FAMILLE, Picto2027, VisuelFamille } from "../../_v2027/Pictos";
+import { QUESTIONS_FAQ } from "../../../faq/_v2027/contenu-faq-2027";
 import { jsonLdFiche2027 } from "./jsonld-2027";
 
 /**
@@ -35,14 +36,20 @@ export function CorpsFiche2027({ slug }: { slug: string }) {
   const related = getRelatedGlossaryTerms(slug, 5);
   const offre = offreFiche2027(term.offre);
   const categorie = GLOSSARY_CATEGORY_LABELS[term.category];
-  const rang = ALL_GLOSSARY_TERMS_EXTENDED.findIndex((t) => t.slug === slug);
-  const suivant = ALL_GLOSSARY_TERMS_EXTENDED[rang + 1];
-  const precedent = rang > 0 ? ALL_GLOSSARY_TERMS_EXTENDED[rang - 1] : undefined;
+  const famille = ALL_GLOSSARY_TERMS_EXTENDED.filter((t) => t.category === term.category);
+  const rang = famille.findIndex((t) => t.slug === slug);
+  const suivant = famille[rang + 1];
+  const precedent = rang > 0 ? famille[rang - 1] : undefined;
   const faqLiees = (GLOSSARY_FAQ_LINKS[slug] ?? [])
     .map((id) => FAQ_GLOBAL.find((f) => f.id === id))
     .filter((f): f is NonNullable<typeof f> => Boolean(f))
-    .map((f) => ({ id: f.id, question: LIBELLES_FAQ_2027[f.id] ?? f.fr.question }));
+    .map((f) => ({
+      id: f.id,
+      question:
+        LIBELLES_FAQ_2027[f.id] ?? QUESTIONS_FAQ.find((q) => q.id === f.id)?.q ?? f.fr.question,
+    }));
   const titre = titreFiche2027(term.term);
+  const nbFamille = ALL_GLOSSARY_TERMS_EXTENDED.filter((t) => t.category === term.category).length;
 
   return (
     <CadrePage2027 cle="glossaire-fiche">
@@ -71,6 +78,8 @@ export function CorpsFiche2027({ slug }: { slug: string }) {
           </p>
         }
         titre={titre}
+        classeBref="gr-def"
+        droite={<VisuelFamille nom={PICTO_FAMILLE[term.category]} n={nbFamille} />}
         brefAttrs={{ "data-aeo": "glossary-definition" }}
         etiquetteBref={`Qu’est-ce que « ${term.term} » ?`}
         bref={<p data-en-bref>{term.definition}</p>}
@@ -86,23 +95,37 @@ export function CorpsFiche2027({ slug }: { slug: string }) {
         <h2 id="t-comp" className="gr-sr">
           Comprendre en trois temps
         </h2>
-        <ul className="gr-trio">
+        <ul className="gr-trio" tabIndex={0} aria-label="Comprendre en trois temps">
           <li>
-            <h3>Comment ça marche</h3>
+            <span className="gr-pt">
+              <Picto2027 nom="cog" />
+            </span>
+            <h2>Comment ça marche</h2>
             <p>{term.fonctionnement}</p>
           </li>
           <li className="gr-ex">
-            <h3>Un exemple en entreprise</h3>
+            <span className="gr-pt">
+              <Picto2027 nom="dossier" />
+            </span>
+            <h2>Un exemple en entreprise</h2>
             <p>{term.exemple}</p>
           </li>
-          <li>
-            <h3>Erreur fréquente ou limite</h3>
+          <li className="gr-lim">
+            <span className="gr-pt">
+              <Picto2027 nom="bouclier" />
+            </span>
+            <h2>Erreur fréquente ou limite</h2>
             <p>{term.limite}</p>
           </li>
         </ul>
+        <span className="gr-vue" aria-hidden="true">
+          ● ○ ○
+        </span>
         {term.aliases.length > 0 ? (
           <>
-            <Titre niveau={3} texte="Aussi appelé" />
+            <h2 className="gr-h3" id="t-al">
+              Aussi appelé
+            </h2>
             <ul className="gr-chips">
               {term.aliases.map((a) => (
                 <li key={a}>{a}</li>
@@ -115,10 +138,10 @@ export function CorpsFiche2027({ slug }: { slug: string }) {
       {related.length > 0 ? (
         <Section fond="sable" id="lies" etiquette="t-li">
           <Titre niveau={2} texte={{ avant: "Termes ", accent: "liés" }} id="t-li" />
-          <ul className="gr-liste">
+          <ul className="gr-lies" tabIndex={0} aria-label="Termes liés">
             {related.map((r) => (
               <li key={r.slug}>
-                <Link className="gr-t" href={`/fr/glossaire/${r.slug}`} prefetch={false}>
+                <Link href={`/fr/glossaire/${r.slug}`} prefetch={false}>
                   {r.term}
                 </Link>
                 <span>{r.definition}</span>
@@ -131,11 +154,12 @@ export function CorpsFiche2027({ slug }: { slug: string }) {
       <Section id="suite" etiquette="t-suite">
         <Titre niveau={2} texte={{ avant: "Pour aller ", accent: "plus loin" }} id="t-suite" />
         {faqLiees.length > 0 ? (
-          <ul className="gr-liste">
+          <ul className="gr-faq">
             {faqLiees.map((f) => (
               <li key={f.id}>
-                <Link className="gr-t" href={`/fr/faq/${f.id}`} prefetch={false}>
-                  {f.question}
+                <Link href={`/fr/faq/${f.id}`} prefetch={false}>
+                  <span>{f.question}</span>
+                  <Picto2027 nom="fleche" />
                 </Link>
               </li>
             ))}
@@ -146,12 +170,11 @@ export function CorpsFiche2027({ slug }: { slug: string }) {
           <Link href={`/fr${offre.href}`} prefetch={false}>
             {offre.lien}
           </Link>
-          .
         </p>
         <div className="gr-pn">
           {precedent ? (
             <Link
-              className="gr-lien"
+              className="gr-lf"
               href={`/fr/glossaire/${precedent.slug}`}
               prefetch={false}
               aria-label={`Mot précédent : ${precedent.term}`}
@@ -163,7 +186,7 @@ export function CorpsFiche2027({ slug }: { slug: string }) {
           )}
           {suivant ? (
             <Link
-              className="gr-lien"
+              className="gr-lf"
               href={`/fr/glossaire/${suivant.slug}`}
               prefetch={false}
               aria-label={`Mot suivant : ${suivant.term}`}
@@ -182,13 +205,9 @@ export function CorpsFiche2027({ slug }: { slug: string }) {
         </p>
       </Section>
 
-      <AppelFinal2027
-        titre={{
-          avant: "Du temps rendu à vos équipes, ",
-          accent: "chez vous",
-          apres: " ? Parlons-en.",
-        }}
+      <NuitFinale2027
         depuis="glossaire-fiche"
+        appui="Un échange, en visio ou par téléphone, gratuit et sans engagement."
       />
     </CadrePage2027>
   );

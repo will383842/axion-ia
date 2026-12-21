@@ -7,6 +7,7 @@ const m = vi.hoisted(() => ({
   lire: vi.fn(),
   killSwitch: vi.fn(),
   jobFind: vi.fn(),
+  jobFindMany: vi.fn(),
   jobCreate: vi.fn(),
   jobUpdate: vi.fn(),
   jobDeleteMany: vi.fn(),
@@ -29,14 +30,14 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     contentGenJob: {
       findUnique: m.jobFind,
-      findMany: vi.fn(async () => []),
+      findMany: m.jobFindMany,
       create: m.jobCreate,
       update: m.jobUpdate,
       deleteMany: m.jobDeleteMany,
       updateMany: m.jobUpdateMany,
       count: m.count,
     },
-    contentGenConfig: { upsert: m.upsert },
+    contentGenConfig: { upsert: m.upsert, findUnique: vi.fn(async () => null) },
   },
 }));
 vi.mock("@/server/content-gen/config-store", () => ({
@@ -58,9 +59,15 @@ import {
   genererArticleTest2027Action,
 } from "../plan-2027-console";
 import {
+  choisirSujetArticleTest2027,
   genererArticleTest2027,
   lireEcranPlan2027,
 } from "@/server/content-gen/plan-365/reglages-console-io";
+import { PLAN_COMPLET } from "@/server/content-gen/plan-365/plan-complet";
+
+const PRIORITAIRES = PLAN_COMPLET.filter((s) => s.prioritaire === true);
+const PREMIER = PRIORITAIRES[0]!.id;
+const SECOND = PRIORITAIRES[1]!.id;
 
 const SA = { userId: "u1", email: "sa@example.test", role: "super_admin" };
 
@@ -80,6 +87,7 @@ beforeEach(() => {
   m.publies.mockResolvedValue([]);
   m.enFile.mockResolvedValue([]);
   m.jobFind.mockResolvedValue(null);
+  m.jobFindMany.mockResolvedValue([]);
   m.jobCreate.mockResolvedValue({ id: "j1" });
   m.add.mockResolvedValue(undefined);
   m.getJob.mockResolvedValue(null);
@@ -221,12 +229,12 @@ describe("interrupteur : journalisé (qui, quand)", () => {
   });
 });
 
-describe("article test C492", () => {
+describe("article test (premier titre prioritaire sans job)", () => {
   it("crée UN job brouillon marqué, par une clé DISTINCTE de celle du plan, sans rien publier", async () => {
     const r = await genererArticleTest2027Action(null);
     expect(r.ok).toBe(true);
     const data = (m.jobCreate.mock.calls[0]![0] as { data: Record<string, unknown> }).data;
-    expect(data["idempotencyKey"]).toBe("plan365-essai:v1:C492");
+    expect(data["idempotencyKey"]).toBe(`plan365-essai:v1:${PREMIER}`);
     // Hors du préfixe du plan : aucune place du jour du plan n'est consommée (constat 10).
     expect(String(data["idempotencyKey"]).startsWith("plan365:v1:")).toBe(false);
     expect(data["createdBy"]).toBe("plan-2027-essai");
@@ -235,7 +243,7 @@ describe("article test C492", () => {
   });
   it("refus si un test est déjà en cours", async () => {
     m.jobFind.mockImplementation(async (a: { where: { idempotencyKey: string } }) =>
-      a.where.idempotencyKey === "plan365-essai:v1:C492"
+      a.where.idempotencyKey === `plan365-essai:v1:${PREMIER}`
         ? { id: "x", status: "running", createdBy: "plan-2027-essai" }
         : null,
     );
@@ -248,7 +256,7 @@ describe("article test C492", () => {
     "essai %s : relancé (même ligne remise en queued, jamais supprimée)",
     async (statut) => {
       m.jobFind.mockImplementation(async (a: { where: { idempotencyKey: string } }) =>
-        a.where.idempotencyKey === "plan365-essai:v1:C492"
+        a.where.idempotencyKey === `plan365-essai:v1:${PREMIER}`
           ? { id: "x", status: statut, createdBy: "plan-2027-essai" }
           : null,
       );
@@ -266,7 +274,7 @@ describe("article test C492", () => {
   );
   it("essai échoué + budget insuffisant : la ligne n'est pas touchée", async () => {
     m.jobFind.mockImplementation(async (a: { where: { idempotencyKey: string } }) =>
-      a.where.idempotencyKey === "plan365-essai:v1:C492"
+      a.where.idempotencyKey === `plan365-essai:v1:${PREMIER}`
         ? { id: "x", status: "failed", createdBy: "plan-2027-essai" }
         : null,
     );
@@ -277,7 +285,7 @@ describe("article test C492", () => {
   });
   it("essai échoué + Redis absent : la ligne n'est pas touchée", async () => {
     m.jobFind.mockImplementation(async (a: { where: { idempotencyKey: string } }) =>
-      a.where.idempotencyKey === "plan365-essai:v1:C492"
+      a.where.idempotencyKey === `plan365-essai:v1:${PREMIER}`
         ? { id: "x", status: "failed", createdBy: "plan-2027-essai" }
         : null,
     );
@@ -288,7 +296,7 @@ describe("article test C492", () => {
     "essai %s : jamais relancé",
     async (statut) => {
       m.jobFind.mockImplementation(async (a: { where: { idempotencyKey: string } }) =>
-        a.where.idempotencyKey === "plan365-essai:v1:C492"
+        a.where.idempotencyKey === `plan365-essai:v1:${PREMIER}`
           ? { id: "x", status: statut, createdBy: "plan-2027-essai" }
           : null,
       );
@@ -297,18 +305,18 @@ describe("article test C492", () => {
       expect(m.jobCreate).not.toHaveBeenCalled();
     },
   );
-  it("refus si C492 a déjà un job", async () => {
+  it("refus si le titre a déjà un job", async () => {
     m.jobFind.mockImplementation(async (a: { where: { idempotencyKey: string } }) =>
-      a.where.idempotencyKey === "plan365-essai:v1:C492"
+      a.where.idempotencyKey === `plan365-essai:v1:${PREMIER}`
         ? { id: "x", status: "needs_review", createdBy: "plan-2027-essai" }
         : null,
     );
     expect((await genererArticleTest2027Action(null)).ok).toBe(false);
     expect(m.jobCreate).not.toHaveBeenCalled();
   });
-  it("refus si C492 est déjà dans le plan (clé du plan) : pas de doublon d'article", async () => {
+  it("refus si le titre est déjà dans le plan (clé du plan) : pas de doublon d'article", async () => {
     m.jobFind.mockImplementation(async (a: { where: { idempotencyKey: string } }) =>
-      a.where.idempotencyKey === "plan365:v1:C492" ? { id: "p", status: "queued" } : null,
+      a.where.idempotencyKey === `plan365:v1:${PREMIER}` ? { id: "p", status: "queued" } : null,
     );
     const r = await genererArticleTest2027Action(null);
     expect(r.ok).toBe(false);
@@ -323,6 +331,59 @@ describe("article test C492", () => {
     expect((await genererArticleTest2027Action(null)).ok).toBe(false);
     m.budget.mockResolvedValue("non_applicable");
     expect((await genererArticleTest2027(null)).ok).toBe(false);
+    expect(m.jobCreate).not.toHaveBeenCalled();
+  });
+});
+
+describe("choix du sujet de l'article test", () => {
+  const cles = (a: unknown) =>
+    (a as { where: { idempotencyKey: { in?: string[] } } }).where.idempotencyKey.in;
+  it("C492 déjà publié (job du plan) : un sujet encore sans job est choisi, jamais C492", async () => {
+    m.jobFindMany.mockImplementation(async (a: { where: { idempotencyKey: { in?: string[] } } }) =>
+      a.where.idempotencyKey.in
+        ? [{ idempotencyKey: "plan365:v1:C492" }, { idempotencyKey: `plan365:v1:${PREMIER}` }]
+        : [],
+    );
+    const r = await choisirSujetArticleTest2027();
+    expect(r).toMatchObject({ ok: true });
+    expect(r.ok && r.sujet.id).toBe(SECOND);
+    expect(r.ok && r.sujet.id).not.toBe("C492");
+  });
+  it("une seule requête sur les clés du plan", async () => {
+    await choisirSujetArticleTest2027();
+    const avecIn = m.jobFindMany.mock.calls.filter((c) => cles(c[0]) !== undefined);
+    expect(avecIn).toHaveLength(1);
+  });
+  it("un essai existant : son sujet est repris, même si un autre titre est libre", async () => {
+    m.jobFindMany.mockImplementation(async (a: { where: { idempotencyKey: { in?: string[] } } }) =>
+      a.where.idempotencyKey.in ? [] : [{ idempotencyKey: "plan365-essai:v1:C711" }],
+    );
+    const r = await choisirSujetArticleTest2027();
+    expect(r.ok && r.sujet.id).toBe("C711");
+  });
+  it("essai existant en cours : le refus « déjà en cours » s'applique sur ce même sujet", async () => {
+    m.jobFindMany.mockImplementation(async (a: { where: { idempotencyKey: { in?: string[] } } }) =>
+      a.where.idempotencyKey.in ? [] : [{ idempotencyKey: "plan365-essai:v1:C711" }],
+    );
+    m.jobFind.mockImplementation(async (a: { where: { idempotencyKey: string } }) =>
+      a.where.idempotencyKey === "plan365-essai:v1:C711"
+        ? { id: "x", status: "running", createdBy: "plan-2027-essai" }
+        : null,
+    );
+    const r = await genererArticleTest2027Action(null);
+    expect(r.ok).toBe(false);
+    expect(r.message).toMatch(/déjà en cours/);
+    expect(m.jobCreate).not.toHaveBeenCalled();
+  });
+  it("aucun candidat : refus avec un message clair, rien créé", async () => {
+    m.jobFindMany.mockImplementation(async (a: { where: { idempotencyKey: { in?: string[] } } }) =>
+      a.where.idempotencyKey.in
+        ? a.where.idempotencyKey.in.map((k) => ({ idempotencyKey: k }))
+        : [],
+    );
+    const r = await genererArticleTest2027Action(null);
+    expect(r.ok).toBe(false);
+    expect(r.message).toMatch(/Aucun titre prioritaire sans job/);
     expect(m.jobCreate).not.toHaveBeenCalled();
   });
 });

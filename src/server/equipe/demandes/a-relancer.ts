@@ -32,7 +32,8 @@ export const PLAFOND_LECTURE = 2000;
  * Début de l'effet de la notice d'information. Tant qu'aucune date n'est posée, aucune demande n'est jugée postérieure
  * à la notice : la liste reste vide (doute = exclu).
  */
-export const NOTICE_INFORMATION_DEPUIS: Date | null = null;
+// Notice (#4196) servie en production, vérifiée le 21/12/2026 à 03 h 52 UTC : date retenue au plus tard (doute = exclu).
+export const NOTICE_INFORMATION_DEPUIS: Date | null = new Date("2026-12-21T03:52:00Z");
 
 /** Faux tant que la date de la notice n'est pas posée : la liste est alors vide par construction, pas par absence de clients. */
 export function noticeEstDatee(): boolean {

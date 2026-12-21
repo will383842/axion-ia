@@ -32,6 +32,8 @@ import type { PropositionMaj } from "@/server/content-gen/quality/source-opportu
 import { Indexation, SitemapsSante } from "./Indexation";
 import { EquipeSeo } from "./EquipeSeo";
 import { ImportGsc } from "./ImportGsc";
+import { MotifsGoogle } from "./MotifsGoogle";
+import { CorrectionsIndexationVue } from "./CorrectionsIndexation";
 import { Aujourdhui } from "./Aujourdhui";
 import { AlertesSeoEtats, type LigneAlerteSeo } from "./AlertesSeoEtats";
 import { Exploration } from "./Exploration";
@@ -60,6 +62,8 @@ import { Depenses, type DonneesDepenses } from "./Depenses";
 import type { OpportunitePageValeur } from "@/server/seo-pilotage/lecture-unique/opportunites-valeur";
 import { ONGLETS, resoudreOnglet } from "./onglets";
 import type { VueAujourdhui } from "@/server/seo-pilotage/ecran/aujourdhui";
+import type { VueCorrections } from "@/server/seo-pilotage/propositions-motifs/lecture";
+import type { VueMotifs } from "@/server/seo-pilotage/lecture-unique/motifs";
 import type { IndexationEcran, SitemapsEcran } from "@/server/seo-pilotage/ecran/indexation";
 
 export { ONGLETS, ANCIENS_ONGLETS, resoudreOnglet } from "./onglets";
@@ -461,6 +465,12 @@ const RESULTATS: Readonly<Record<string, string>> = {
   annule: "Modification annulée : l'ancien texte est remis.",
   introuvable: "Proposition introuvable.",
   lecture_deposee: "Lecture mensuelle déposée.",
+  correction_validee:
+    "Correction validée : un chantier est ouvert pour l'équipe, rien n'a changé sur le site.",
+  correction_ecartee: "Correction écartée : rien n'a changé sur le site.",
+  correction_introuvable: "Correction introuvable ou déjà traitée.",
+  correction_indisponible:
+    "Correction non enregistrée : le stockage est indisponible, réessayer plus tard.",
   import_fait: "Export importé.",
   import_deja: "Cet export a déjà été importé : rien n'a changé.",
   import_refuse:
@@ -510,6 +520,10 @@ interface Props {
   /** Chargé seulement pour l'onglet « Équipe » (`null` = indisponible). */
   readonly decisions?: DecisionsEcran | null | undefined;
   readonly indexation?: IndexationEcran | null | undefined;
+  /** K5 : motifs d'exclusion par jour (onglet Google) ; `null` = indisponible. */
+  readonly motifs?: VueMotifs | null | undefined;
+  /** K10 : corrections d'indexation proposées (onglet Équipe) ; `null` = indisponible. */
+  readonly corrections?: VueCorrections | null | undefined;
   /** Lot 22 : mises à jour d'articles à valider (onglet Équipe). */
   readonly majArticles?:
     { readonly actif: boolean; readonly lignes: ReadonlyArray<PropositionMaj> } | null | undefined;
@@ -592,6 +606,8 @@ export function PilotageV2({
   decisions = null,
   majArticles = null,
   indexation = null,
+  motifs = null,
+  corrections = null,
   sitemaps = null,
   aujourdhui = null,
   verifications = [],
@@ -749,6 +765,7 @@ export function PilotageV2({
           </Section>
           <Section id="sec-trouvees" titre="Pages présentes dans Google">
             <Indexation donnees={indexation} />
+            <MotifsGoogle donnees={motifs} />
             {/* V2-5 : dépôt d'un export « Pages » ; le résultat s'affiche par `RESULTATS`. */}
             <ImportGsc autorise={prospectsAutorise} />
           </Section>
@@ -796,6 +813,7 @@ export function PilotageV2({
           <Section id="sec-avalider" titre="À valider">
             <Propositions lignes={decisions?.propositions ?? null} />
             <MajArticles donnees={majArticles} />
+            <CorrectionsIndexationVue donnees={corrections} autorise={prospectsAutorise} />
           </Section>
           <Section id="sec-publies" titre="Changements publiés">
             <EnMesure lignes={decisions?.enMesure ?? null} />
