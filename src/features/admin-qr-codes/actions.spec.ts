@@ -36,7 +36,12 @@ const form = (o: Record<string, string>) => {
   for (const [k, v] of Object.entries(o)) f.set(k, v);
   return f;
 };
-const valide = { slug: "mon-qr", destinationUrl: "https://axion-ia.com/", label: "Mon QR", category: "general" };
+const valide = {
+  slug: "mon-qr",
+  destinationUrl: "https://axion-ia.com/",
+  label: "Mon QR",
+  category: "general",
+};
 
 beforeEach(() => {
   vi.clearAllMocks();
