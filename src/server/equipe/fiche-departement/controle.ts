@@ -7,12 +7,18 @@
 // Un élément n'est gardé que si sa preuve :
 //  - est en https sur un domaine de la liste blanche ;
 //  - désigne une page réellement LUE (par `web_fetch`) pendant l'appel, dont le texte est exploitable ;
-//  - porte un extrait qui se retrouve dans le texte de cette page ;
-//  - parle du bon département (son nom dans la page, ou son code dans l'adresse).
-// Et selon l'élément : chiffre = valeur dans l'extrait, année dans la page et récente, périmètre départemental ;
-// métier = libellé dans l'extrait ; ville = du département (liste interne) ou preuve complète.
+//  - porte un extrait qui se retrouve dans le texte de cette page, sans donnée de personne ni de société ;
+//  - parle du bon département : son nom (ou son code entre parenthèses) DANS l'extrait, ou une page propre au
+//    département (code explicite dans l'adresse, ou sous-domaine à son nom) ; aucun AUTRE département nommé.
+// L'organisme se déduit du domaine de la page (table à nous) : le texte du modèle est ignoré.
+// Et selon l'élément : chiffre = valeur, année et mot-clé de l'indicateur DANS l'extrait (unité, bornes : table
+// fermée par `IdChiffre`) ; métier = liste fermée (`metiers.ts`) et présent dans l'extrait ; ville = uniquement
+// celles de `ctx.villesDuDepartement`.
 
-import { domaineAutorise } from "./domaines";
+import { nomDepartementSansArticle } from "@/lib/equipe/departements";
+import { tousLesCodesDepartement } from "@/lib/equipe/departements-limitrophes";
+import { organismeDepuisUrl } from "./domaines";
+import { metierConnu, metierDansTexte } from "./metiers";
 import {
   ChiffreSchema,
   IDS_CHIFFRES,
@@ -20,6 +26,7 @@ import {
   MAX_EXTRAIT,
   MAX_LIBELLE_METIER,
   MetierSchema,
+  REGLES_CHIFFRES,
   SecteurSchema,
   SEUILS_PUBLICATION,
   VERSION_FICHE,
@@ -40,8 +47,11 @@ export interface ContexteControle {
   code: string;
   /** Nom du département sans article (« Ain », « Hautes-Alpes »). */
   nomDepartement: string;
-  /** Communes du département connues du site (liste interne). */
-  villesDuDepartement: ReadonlyArray<{ nom: string; slug: string }>;
+  /**
+   * Communes du département connues du site : celles de la table `CommuneGeo` (nom ; le slug de la page ville
+   * est facultatif). Seules ces villes peuvent figurer dans la fiche.
+   */
+  villesDuDepartement: ReadonlyArray<{ nom: string; slug?: string | null }>;
   maintenant: Date;
   /** Nombre d'essais déjà faits avant celui-ci. */
   essais: number;
@@ -108,25 +118,117 @@ function motsDeNom(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-/** Le nom du département figure dans la page, comme mot entier (ni lettre ni tiret de chaque côté). */
-function pageCiteLeDepartement(texteNorm: string, nom: string): boolean {
-  const n = normaliser(nom);
-  if (n.length < 2) return false;
-  const re = new RegExp(`(?<![\\p{L}-])${motsDeNom(n)}(?![\\p{L}-])`, "u");
-  return re.test(texteNorm);
+function sansAccents(s: string): string {
+  return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 }
 
-/** L'adresse porte le code du département comme jeton à part (`/departement/38`, `?dep=38`, `dep-2a`). */
-function urlPorteLeCode(url: string, code: string): boolean {
+/**
+ * Noms de département qui ne suffisent PAS à désigner le département : ils sont une partie d'un autre nom
+ * (« Loire » dans « Pays de la Loire », « Marne » dans « Haute-Marne »), un point cardinal ou un mot courant
+ * (« Nord », « Somme », « Cher », « Lot »), un fleuve, une ville. Ils exigent le code ou une page propre.
+ */
+export const NOMS_AMBIGUS: ReadonlySet<string> = new Set([
+  "nord",
+  "loire",
+  "marne",
+  "vienne",
+  "seine",
+  "meuse",
+  "moselle",
+  "garonne",
+  "charente",
+  "savoie",
+  "manche",
+  "aube",
+  "cher",
+  "lot",
+  "var",
+  "allier",
+  "somme",
+  "creuse",
+  "orne",
+  "eure",
+  "indre",
+  "paris",
+  "jura",
+]);
+
+const MOT_ENTIER = (n: string, drapeaux = "u") =>
+  new RegExp(`(?<![\\p{L}\\d-])${motsDeNom(n)}(?![\\p{L}\\d-])`, drapeaux);
+
+/** Le nom propre du département (sans accents, en minuscules) est un mot entier de l'extrait. */
+function extraitCiteLeNom(extrait: string, nom: string): boolean {
+  const n = normaliser(sansAccents(nom));
+  if (n.length < 2 || NOMS_AMBIGUS.has(n)) return false;
+  return MOT_ENTIER(n).test(normaliser(sansAccents(extrait)));
+}
+
+/** Le code figure entre parenthèses : « (38) », « (2A) ». */
+function extraitCiteLeCode(extrait: string, code: string): boolean {
+  return new RegExp(`\\(\\s*${motsDeNom(code.toLowerCase())}\\s*\\)`).test(extrait.toLowerCase());
+}
+
+/**
+ * La page est propre au département : code comme jeton explicite du chemin ou des paramètres (`dep-38`,
+ * `departement/38`, `?dep=38`), ou sous-domaine à son nom (`isere.gouv.fr`). Un simple nombre égal au code
+ * (jour, numéro de page) ne suffit pas.
+ */
+function urlPropreAuDepartement(url: string, ctx: ContexteControle): boolean {
   let u: URL;
   try {
     u = new URL(url);
   } catch {
     return false;
   }
-  const c = code.toLowerCase();
-  const re = new RegExp(`(?<![a-z0-9])${motsDeNom(c)}(?![a-z0-9])`);
-  return re.test(`${u.pathname}${u.search}`.toLowerCase());
+  const c = motsDeNom(ctx.code.toLowerCase());
+  const chemin = `${u.pathname}${u.search}`.toLowerCase();
+  if (new RegExp(`(?<![a-z])(?:dep|departement|dpt)[-=/_]${c}(?![a-z0-9])`).test(chemin))
+    return true;
+  const etiquette = normaliser(sansAccents(ctx.nomDepartement)).replace(/[^a-z0-9]+/g, "-");
+  const hote = u.hostname.toLowerCase().split(".");
+  return etiquette.length > 1 && hote.slice(0, -2).includes(etiquette);
+}
+
+/** Noms (sans accents, avec leur casse) des AUTRES départements, calculés une fois. */
+const AUTRES_NOMS: ReadonlyArray<{ code: string; nom: string }> = tousLesCodesDepartement()
+  .map((code) => ({ code, nom: sansAccents(nomDepartementSansArticle(code) ?? "") }))
+  .filter((d) => d.nom.length >= 2);
+
+/**
+ * Un autre département est nommé dans l'extrait. Comparé avec la CASSE (un nom propre) pour ne pas confondre
+ * « Somme », « Cher » ou « Aube » avec un mot courant ; « Pays de la Loire » nomme « Loire ».
+ */
+function autreDepartementNomme(extrait: string, ctx: ContexteControle): boolean {
+  const texte = sansAccents(extrait.normalize("NFC"));
+  const propre = normaliser(sansAccents(ctx.nomDepartement));
+  for (const d of AUTRES_NOMS) {
+    if (d.code === ctx.code || normaliser(d.nom) === propre) continue;
+    if (MOT_ENTIER(d.nom).test(texte) || MOT_ENTIER(d.nom.toUpperCase()).test(texte)) return true;
+  }
+  return false;
+}
+
+/** Données de personne ou de société qu'un extrait n'a pas à contenir. */
+const MOTIF_CIVILITE =
+  /(?<![\p{L}\d])(?:monsieur|madame|mademoiselle|mme|mlle|mr|docteur|ma[iî]tre)\s+[\p{L}][\p{L}'’-]+/iu;
+// Abréviations : la majuscule du nom est exigée (« me » seul est un pronom).
+const MOTIF_CIVILITE_STRICT = /(?<![\p{L}\d])(?:M\.|MM\.|Dr\.?|Pr\.?|Me)\s+\p{Lu}[\p{L}'’-]+/u;
+const MOTIF_FORME_JURIDIQUE =
+  /(?<![\p{L}\d])(?:SASU?|SARL|EURL|SA|SCI|SNC|SCOP|SELARL|SELAS|SCM|S\.A\.S\.?|S\.A\.R\.L\.?|S\.A\.)(?![\p{L}\d])/u;
+const MOTIF_SIREN = /(?<!\d)\d{3}[\s.]?\d{3}[\s.]?\d{3}(?:[\s.]?\d{5})?(?!\d)|\bsiren\b|\bsiret\b/i;
+const MOTIF_EMAIL = /[^\s@]+@[^\s@]+\.[^\s@]+/;
+const MOTIF_TELEPHONE = /(?<!\d)(?:\+33|0033|0)\s?[1-9](?:[\s.-]?\d{2}){4}(?!\d)/;
+
+function extraitContientDonneesPersonnelles(extrait: string): boolean {
+  const t = extrait.normalize("NFC").replace(/[\u00a0\u202f\u2009\u2007]/g, " ");
+  return (
+    MOTIF_CIVILITE.test(t) ||
+    MOTIF_CIVILITE_STRICT.test(t) ||
+    MOTIF_FORME_JURIDIQUE.test(t) ||
+    MOTIF_SIREN.test(t) ||
+    MOTIF_EMAIL.test(t) ||
+    MOTIF_TELEPHONE.test(t)
+  );
 }
 
 interface VerifPreuve {
@@ -143,7 +245,9 @@ function verifierPreuve(
 ): VerifPreuve {
   if (brute === null || typeof brute !== "object") return { ok: false, motif: "preuve_absente" };
   const p = brute as PreuveBrute;
-  if (typeof p.url !== "string" || !domaineAutorise(p.url))
+  // Domaine de la liste blanche, hors exclusions (`data.gouv.fr`, annuaires) : l'organisme s'en déduit.
+  const organisme = typeof p.url === "string" ? organismeDepuisUrl(p.url) : null;
+  if (typeof p.url !== "string" || organisme === null)
     return { ok: false, motif: "url_hors_liste" };
   const url = sansFragment(p.url);
   if (!pages.has(url)) return { ok: false, motif: "page_non_lue" };
@@ -158,17 +262,20 @@ function verifierPreuve(
   if (extraitNorm.length < MIN_EXTRAIT) return { ok: false, motif: "extrait_invalide" };
   const pageNorm = normaliser(texte);
   if (!pageNorm.includes(extraitNorm)) return { ok: false, motif: "extrait_introuvable" };
-  if (!pageCiteLeDepartement(pageNorm, ctx.nomDepartement) && !urlPorteLeCode(url, ctx.code)) {
+  if (extraitContientDonneesPersonnelles(extrait)) {
+    return { ok: false, motif: "extrait_donnees_personnelles" };
+  }
+  // Lien au département : un AUTRE département nommé dans l'extrait refuse tout ; sinon le nom (ou le code
+  // entre parenthèses) doit être DANS l'extrait, ou la page doit être propre au département.
+  if (autreDepartementNomme(extrait, ctx)) return { ok: false, motif: "autre_departement_nomme" };
+  if (
+    !extraitCiteLeNom(extrait, ctx.nomDepartement) &&
+    !extraitCiteLeCode(extrait, ctx.code) &&
+    !urlPropreAuDepartement(url, ctx)
+  ) {
     return { ok: false, motif: "departement_non_cite" };
   }
-  if (
-    typeof p.organisme !== "string" ||
-    !LIBELLE_PERMIS.test(p.organisme) ||
-    p.organisme.length > 120
-  ) {
-    return { ok: false, motif: "organisme_invalide" };
-  }
-  if (!estGrenobleAutorise(ctx.code, `${extrait} ${p.organisme}`)) {
+  if (!estGrenobleAutorise(ctx.code, extrait)) {
     return { ok: false, motif: "grenoble_hors_38" };
   }
   return {
@@ -176,7 +283,7 @@ function verifierPreuve(
     pageNorm,
     preuve: {
       url,
-      organisme: p.organisme.trim(),
+      organisme,
       extrait,
       // Date de LECTURE, posée par nous : le modèle ne la choisit pas.
       consulteLe: ctx.maintenant.toISOString().slice(0, 10),
@@ -207,6 +314,36 @@ export function valeurDansExtrait(valeur: number, extrait: string): boolean {
 
 function anneeDansTexte(annee: number, texteNorm: string): boolean {
   return new RegExp(`(?<!\\d)${annee}(?!\\d)`).test(texteNorm);
+}
+
+/** Années (1990-2100) écrites dans un texte, sans doublon. */
+function anneesDuTexte(texteNorm: string): Set<number> {
+  const r = new Set<number>();
+  for (const m of texteNorm.matchAll(/(?<![\d.,])(19[9]\d|20\d{2}|2100)(?![\d])/g))
+    r.add(Number(m[1]));
+  return r;
+}
+
+/** Segments d'un extrait : phrase, ligne ou proposition (virgule suivie d'une espace ; pas « 6,2 »). */
+function segmentsDe(extrait: string): string[] {
+  return extrait
+    .split(/[\n\r;]+|(?<=[.!?])\s+|,\s+/)
+    .map((x) => normaliser(x))
+    .filter((x) => x.length > 0);
+}
+
+/**
+ * L'extrait relie la valeur à l'année. Une seule année dans l'extrait : elle suffit. Plusieurs années : la
+ * valeur et l'année doivent être dans le MÊME segment, et ce segment ne nomme aucune autre année.
+ */
+function valeurLieeAnnee(valeur: number, annee: number, extrait: string): boolean {
+  const norm = normaliser(extrait);
+  if (!anneeDansTexte(annee, norm)) return false;
+  if (anneesDuTexte(norm).size <= 1) return valeurDansExtrait(valeur, extrait);
+  return segmentsDe(extrait).some((seg) => {
+    if (!anneeDansTexte(annee, seg) || !valeurDansExtrait(valeur, seg)) return false;
+    return [...anneesDuTexte(seg)].every((a) => a === annee);
+  });
 }
 
 // ── Contrôle ──────────────────────────────────────────────────────────────────
@@ -266,7 +403,7 @@ export function controlerFiche(
     else refuser("secteur_forme_invalide");
   }
 
-  // Métiers : libellé court, présent dans l'extrait.
+  // Métiers : liste fermée (`metiers.ts`) ; le libellé affiché vient de la liste, la preuve reste exigée.
   const metiers: FicheDepartement["metiers"] = [];
   for (const e of tableau(brut, "metiers")) {
     const o = objet(e);
@@ -284,22 +421,29 @@ export function controlerFiche(
       refuser("grenoble_hors_38");
       continue;
     }
-    if (metiers.some((m) => normaliser(m.libelle) === normaliser(libelle))) continue;
+    const connu = metierConnu(libelle);
+    if (!connu) {
+      refuser("metier_hors_liste");
+      continue;
+    }
+    if (metiers.some((m) => m.libelle === connu.libelle)) continue;
     const v = verifierPreuve(o.preuve, pages, ctx);
     if (!v.ok || !v.preuve) {
       refuser(`metier_${v.motif}`);
       continue;
     }
-    if (!normaliser(v.preuve.extrait).includes(normaliser(libelle))) {
+    if (!metierDansTexte(connu, v.preuve.extrait)) {
       refuser("metier_absent_de_l_extrait");
       continue;
     }
-    const r = MetierSchema.safeParse({ libelle, preuve: v.preuve });
+    const r = MetierSchema.safeParse({ libelle: connu.libelle, preuve: v.preuve });
     if (r.success) metiers.push(r.data);
     else refuser("metier_forme_invalide");
   }
 
-  // Villes : du département (liste interne) ou preuve complète.
+  // Villes : UNIQUEMENT celles de `ctx.villesDuDepartement` (table `CommuneGeo`, notre référentiel
+  // géographique). Le nom et le slug viennent de NOTRE liste, jamais du modèle. `preuve: null` est normal : la
+  // source est ce référentiel, pas une page web ; toute autre ville est refusée.
   const villes: FicheDepartement["villes"] = [];
   for (const e of tableau(brut, "villes")) {
     const o = objet(e);
@@ -318,28 +462,18 @@ export function controlerFiche(
       continue;
     }
     const connue = ctx.villesDuDepartement.find((v) => cleVille(v.nom) === cleVille(nom));
-    if (villes.some((v) => cleVille(v.nom) === cleVille(connue?.nom ?? nom))) continue;
-    if (connue) {
-      // Ville connue du département : le nom et l'adresse viennent de NOTRE liste, pas du modèle.
-      const r = VilleSchema.safeParse({ nom: connue.nom, slug: connue.slug, preuve: null });
-      if (r.success) villes.push(r.data);
+    if (!connue) {
+      refuser("ville_hors_liste");
       continue;
     }
-    const v = verifierPreuve(o.preuve, pages, ctx);
-    if (!v.ok || !v.preuve) {
-      refuser(`ville_inconnue_${v.motif}`);
-      continue;
-    }
-    if (!normaliser(v.preuve.extrait).includes(normaliser(nom))) {
-      refuser("ville_absente_de_l_extrait");
-      continue;
-    }
-    const r = VilleSchema.safeParse({ nom, slug: null, preuve: v.preuve });
+    if (villes.some((v) => cleVille(v.nom) === cleVille(connue.nom))) continue;
+    const r = VilleSchema.safeParse({ nom: connue.nom, slug: connue.slug ?? null, preuve: null });
     if (r.success) villes.push(r.data);
     else refuser("ville_forme_invalide");
   }
 
-  // Chiffres : liste fermée, valeur dans l'extrait, année dans la page et récente, périmètre départemental.
+  // Chiffres : liste fermée ; valeur, année ET mot-clé de l'identifiant DANS l'extrait ; unité et bornes
+  // propres à l'identifiant (`REGLES_CHIFFRES`) ; périmètre départemental. L'unité ne vient pas du modèle.
   const chiffres: FicheDepartement["chiffres"] = [];
   const anneeMin = ctx.maintenant.getUTCFullYear() - ANNEES_MAX_CHIFFRE;
   const anneeMax = ctx.maintenant.getUTCFullYear();
@@ -369,34 +503,39 @@ export function controlerFiche(
       refuser("chiffre_annee_hors_fenetre");
       continue;
     }
-    const unite = typeof o.unite === "string" ? o.unite.trim() : "";
-    if (
-      unite.length === 0 ||
-      unite.length > 30 ||
-      !LIBELLE_PERMIS.test(unite) ||
-      MOTIF_HOSTILE.test(unite)
-    ) {
-      refuser("chiffre_unite_invalide");
+    const regle = REGLES_CHIFFRES[id];
+    if (valeur < regle.min || valeur > regle.max || (regle.entier && !Number.isInteger(valeur))) {
+      refuser("chiffre_valeur_invraisemblable");
       continue;
     }
     const v = verifierPreuve(o.preuve, pages, ctx);
-    if (!v.ok || !v.preuve || v.pageNorm === undefined) {
+    if (!v.ok || !v.preuve) {
       refuser(`chiffre_${v.motif}`);
       continue;
     }
-    if (!valeurDansExtrait(valeur, v.preuve.extrait)) {
+    const extrait = v.preuve.extrait;
+    if (!valeurDansExtrait(valeur, extrait)) {
       refuser("chiffre_absent_du_texte");
       continue;
     }
-    if (!anneeDansTexte(annee, v.pageNorm)) {
-      refuser("chiffre_annee_absente_de_la_page");
+    if (!anneeDansTexte(annee, normaliser(extrait))) {
+      refuser("chiffre_annee_absente_de_l_extrait");
+      continue;
+    }
+    const sans = normaliser(sansAccents(extrait));
+    if (!regle.mots.some((mot) => sans.includes(mot))) {
+      refuser("chiffre_indicateur_absent_de_l_extrait");
+      continue;
+    }
+    if (!valeurLieeAnnee(valeur, annee, extrait)) {
+      refuser("chiffre_valeur_hors_du_segment_de_l_annee");
       continue;
     }
     const r = ChiffreSchema.safeParse({
       id,
       libelle: LIBELLES_CHIFFRES[id],
       valeur,
-      unite,
+      unite: regle.unite,
       perimetre: "departement",
       annee,
       preuve: v.preuve,

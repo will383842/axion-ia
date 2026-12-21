@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { domaineAutorise } from "../domaines";
+import { DOMAINES_AUTORISES, domaineAutorise, organismeDepuisUrl } from "../domaines";
 import {
   CLES_SECTEURS,
   FicheDepartementSchema,
@@ -93,8 +93,8 @@ describe("liste blanche des domaines", () => {
   it.each([
     "https://www.insee.fr/fr/statistiques/1",
     "https://insee.fr/x",
-    "https://data.gouv.fr/x",
     "https://www.francetravail.org/x",
+    "https://www.isere.gouv.fr/Actualites",
     "https://cci.fr/",
   ])("accepte %s", (u) => expect(domaineAutorise(u)).toBe(true));
   it.each([
@@ -109,4 +109,37 @@ describe("liste blanche des domaines", () => {
     "",
     "pas une adresse",
   ])("refuse %s", (u) => expect(domaineAutorise(u)).toBe(false));
+});
+
+describe("sources exclues (point 8)", () => {
+  it.each([
+    "https://data.gouv.fr/fr/datasets/x",
+    "https://www.data.gouv.fr/fr/datasets/x",
+    "https://annuaire-entreprises.data.gouv.fr/entreprise/x",
+    "https://entreprise.data.gouv.fr/x",
+    "https://recherche-entreprises.api.gouv.fr/search",
+    "https://lannuaire.service-public.fr/x",
+    "https://www.societe.com/societe/x.html",
+    "https://www.pappers.fr/x",
+    "https://annuaire.insee.fr/x",
+  ])("refuse %s", (u) => {
+    expect(domaineAutorise(u)).toBe(false);
+    expect(organismeDepuisUrl(u)).toBeNull();
+  });
+  it("les outils web ne reçoivent que la liste autorisée : data.gouv.fr n'y est pas en clair", () => {
+    // `blocked_domains` ne se combine pas avec `allowed_domains` : le contrôle seul exclut ces sources.
+    expect(DOMAINES_AUTORISES).not.toContain("data.gouv.fr");
+  });
+});
+
+describe("organisme déduit du domaine (point 9)", () => {
+  it.each([
+    ["https://www.insee.fr/fr/statistiques/1", "Insee"],
+    ["https://statistiques.francetravail.org/x", "France Travail"],
+    ["https://www.urssaf.fr/x", "Urssaf"],
+    ["https://www.cci.fr/x", "CCI"],
+    ["https://www.artisanat.fr/x", "Chambre de métiers et de l'artisanat"],
+    ["https://www.banque-france.fr/x", "Banque de France"],
+    ["https://www.isere.gouv.fr/x", "Services de l'État"],
+  ])("%s → %s", (u, o) => expect(organismeDepuisUrl(u)).toBe(o));
 });

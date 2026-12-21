@@ -55,6 +55,49 @@ export const LIBELLES_CHIFFRES = {
 export type IdChiffre = keyof typeof LIBELLES_CHIFFRES;
 export const IDS_CHIFFRES = Object.keys(LIBELLES_CHIFFRES) as [IdChiffre, ...IdChiffre[]];
 
+/**
+ * Règles par identifiant (table fermée, écrite par nous) : l'unité affichée (jamais celle du modèle), les
+ * mots-clés dont UN doit figurer dans l'extrait (sans accents, minuscules) et les bornes de vraisemblance.
+ */
+export const REGLES_CHIFFRES: Readonly<
+  Record<
+    IdChiffre,
+    { unite: string; mots: readonly string[]; entier: boolean; min: number; max: number }
+  >
+> = {
+  population: {
+    unite: "habitants",
+    mots: ["population", "habitants"],
+    entier: true,
+    min: 1,
+    max: 5_000_000,
+  },
+  entreprises: { unite: "entreprises", mots: ["entreprise"], entier: true, min: 1, max: 2_000_000 },
+  etablissements: {
+    unite: "établissements",
+    mots: ["etablissement"],
+    entier: true,
+    min: 1,
+    max: 3_000_000,
+  },
+  emploi_salarie: {
+    unite: "emplois salariés",
+    mots: ["emploi", "salari"],
+    entier: true,
+    min: 1,
+    max: 3_000_000,
+  },
+  taux_chomage: { unite: "%", mots: ["chomage"], entier: false, min: 0, max: 100 },
+  creations_entreprises: {
+    unite: "créations",
+    mots: ["creation"],
+    entier: true,
+    min: 0,
+    max: 500_000,
+  },
+  offres_emploi: { unite: "offres", mots: ["offre"], entier: true, min: 0, max: 1_000_000 },
+};
+
 /** Codes de département connus (métropole, Corse, outre-mer), normalisés (« 2a » → « 2A »). */
 export function codeValide(code: unknown): code is string {
   if (typeof code !== "string") return false;

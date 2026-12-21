@@ -135,7 +135,7 @@ describe("controlerFiche : chaque règle doit faire rougir", () => {
     });
     const r = run(b, [...pages(), { url: AUTRE, texte }]);
     expect(r.fiche.chiffres).toHaveLength(0);
-    expect(r.motifs).toContain("chiffre_departement_non_cite");
+    expect(r.motifs).toContain("chiffre_autre_departement_nomme");
   });
   it("une adresse qui porte le code du département suffit à désigner le département", () => {
     const sansNom = pages({
@@ -161,7 +161,7 @@ describe("controlerFiche : chaque règle doit faire rougir", () => {
     const b = brutOk();
     (b.chiffres as Array<{ annee: number }>)[0]!.annee = 2022; // dans la fenêtre mais jamais écrite
     const r = run(b);
-    expect(r.motifs).toContain("chiffre_annee_absente_de_la_page");
+    expect(r.motifs).toContain("chiffre_annee_absente_de_l_extrait");
     expect(r.fiche.chiffres.map((c) => c.id)).not.toContain("population");
   });
   it("périmètre autre que le département", () => {
@@ -254,22 +254,38 @@ describe("controlerFiche : chaque règle doit faire rougir", () => {
   });
   it("métier absent de l'extrait", () => {
     const b = brutOk();
-    (b.metiers as unknown[])[0] = { libelle: "astronaute", preuve: p(URL2, E_METIER) };
+    (b.metiers as unknown[])[0] = { libelle: "boulanger", preuve: p(URL2, E_METIER) };
     expect(run(b).motifs).toContain("metier_absent_de_l_extrait");
+    (b.metiers as unknown[])[0] = { libelle: "astronaute", preuve: p(URL2, E_METIER) };
+    expect(run(b).motifs).toContain("metier_hors_liste");
   });
-  it("ville inconnue : preuve exigée, nom dans l'extrait, slug nul", () => {
-    const b = brutOk();
-    (b.villes as unknown[]).push({ nom: "Hautecourt", preuve: null });
-    expect(run(b).motifs).toContain("ville_inconnue_preuve_absente");
+  it("ville hors de la liste du département : refusée, même avec une preuve (point 13)", () => {
     const e = "Hautecourt-Romanèche est une commune de l'Ain";
     const texte = `Ain. ${e}.${REMPLISSAGE}`;
-    const c = brutOk();
-    c.villes = [
+    const b = brutOk();
+    b.villes = [
       { nom: "Hautecourt-Romanèche", preuve: p(URL1, e) },
       { nom: "Oyonnax", preuve: null },
     ];
-    const r = run(c, pages({ [URL1]: texte }));
-    expect(r.fiche.villes[0]).toMatchObject({ nom: "Hautecourt-Romanèche", slug: null });
+    const r = run(b, pages({ [URL1]: texte }));
+    expect(r.fiche.villes.map((v) => v.nom)).toEqual(["Oyonnax"]);
+    expect(r.motifs).toContain("ville_hors_liste");
+  });
+  it("ville de la liste : nom et slug de notre liste, slug facultatif (table CommuneGeo)", () => {
+    const ctx: ContexteControle = {
+      ...CTX,
+      villesDuDepartement: [{ nom: "Oyonnax" }, { nom: "Bourg-en-Bresse", slug: null }],
+    };
+    const b = brutOk();
+    b.villes = [
+      { nom: "OYONNAX", preuve: null },
+      { nom: "bourg-en-bresse", preuve: null },
+    ];
+    const r = run(b, pages(), ctx);
+    expect(r.fiche.villes).toEqual([
+      { nom: "Oyonnax", slug: null, preuve: null },
+      { nom: "Bourg-en-Bresse", slug: null, preuve: null },
+    ]);
   });
   it("sortie illisible : fiche vide, jamais d'exception", () => {
     for (const mauvais of [null, "texte", [], 12, { secteurs: "x" }]) {
@@ -304,4 +320,359 @@ describe("valeurDansExtrait", () => {
     [45, "taux de 4,5 %"],
     [1, "2024"],
   ])("%s absent de « %s »", (v, e) => expect(valeurDansExtrait(v, e)).toBe(false));
+});
+
+// ── LOCAL-1B : lien au département, chiffres, métiers, extraits (points 10 à 15) ──────────────────────
+
+const ctxDep = (code: string, nom: string): ContexteControle => ({
+  ...CTX,
+  code,
+  nomDepartement: nom,
+  villesDuDepartement: [],
+});
+const FILL = REMPLISSAGE;
+const U = (suffixe: string) => `https://www.insee.fr/fr/statistiques/${suffixe}`;
+
+/** Fiche à un seul chiffre sur une page et un extrait donnés : rend les chiffres gardés et les motifs. */
+function unChiffre(opts: {
+  url?: string;
+  extrait: string;
+  page?: string;
+  ctx?: ContexteControle;
+  id?: string;
+  valeur?: number;
+  annee?: number;
+}) {
+  const url = opts.url ?? U("1?geo=DEP-01");
+  const brut = {
+    secteurs: [],
+    metiers: [],
+    villes: [],
+    chiffres: [
+      {
+        id: opts.id ?? "population",
+        valeur: opts.valeur ?? 679000,
+        perimetre: "departement",
+        annee: opts.annee ?? 2024,
+        preuve: { url, extrait: opts.extrait },
+      },
+    ],
+  };
+  const r = controlerFiche(
+    brut,
+    [{ url, texte: `${opts.page ?? opts.extrait}.${FILL}` }],
+    opts.ctx ?? CTX,
+  );
+  return { gardes: r.fiche.chiffres.map((c) => c.id), motifs: r.motifs, fiche: r.fiche };
+}
+
+describe("point 10 : lien au département", () => {
+  const e = "Population en 2024 : 679 000 habitants";
+  it("le nom du département seulement dans la PAGE, pas dans l'extrait ni l'adresse : refusé", () => {
+    const r = unChiffre({
+      url: U("1"),
+      extrait: e,
+      page: `Ain. ${e}`,
+    });
+    expect(r.gardes).toEqual([]);
+    expect(r.motifs).toContain("chiffre_departement_non_cite");
+  });
+  it("le nom dans l'extrait suffit ; le code entre parenthèses aussi", () => {
+    expect(
+      unChiffre({ url: U("1"), extrait: "Population de l'Ain en 2024 : 679 000 habitants" }).gardes,
+    ).toEqual(["population"]);
+    expect(
+      unChiffre({ url: U("1"), extrait: "Population (01) en 2024 : 679 000 habitants" }).gardes,
+    ).toEqual(["population"]);
+  });
+  it.each([
+    ["https://www.insee.fr/fr/statistiques/1?geo=DEP-01", true],
+    ["https://www.insee.fr/fr/statistiques/1?geo=dep-01", true],
+    ["https://www.insee.fr/departement/01/chiffres", true],
+    ["https://www.insee.fr/x?dep=01", true],
+    ["https://www.ain.gouv.fr/Actualites", true],
+    // Un simple nombre égal au code ne suffit pas.
+    ["https://www.insee.fr/fr/statistiques/1?jour=01", false],
+    ["https://www.insee.fr/fr/statistiques/2011101?page=1", false],
+    ["https://www.insee.fr/fr/statistiques/01", false],
+    ["https://www.insee.fr/fr/statistiques/1?geo=DEP-010", false],
+  ])("page propre au département : %s → %s", (url, ok) => {
+    const r = unChiffre({ url, extrait: e });
+    expect(r.gardes).toEqual(ok ? ["population"] : []);
+  });
+  it("nom ambigu seul (« Nord », « Loire », « Marne ») : refusé sans le code ni page propre", () => {
+    const cas: Array<[string, string, string]> = [
+      ["59", "Nord", "Population du Nord en 2024 : 679 000 habitants"],
+      ["42", "Loire", "Population de la Loire en 2024 : 679 000 habitants"],
+      ["51", "Marne", "Population de la Marne en 2024 : 679 000 habitants"],
+    ];
+    for (const [code, nom, extrait] of cas) {
+      const ctx = ctxDep(code, nom);
+      expect(unChiffre({ url: U("1"), extrait, ctx }).gardes).toEqual([]);
+      expect(unChiffre({ url: U("1"), extrait: `${extrait} (${code})`, ctx }).gardes).toEqual([
+        "population",
+      ]);
+      expect(unChiffre({ url: U(`1?geo=DEP-${code}`), extrait, ctx }).gardes).toEqual([
+        "population",
+      ]);
+    }
+  });
+  it("« Loire » dans « Pays de la Loire » ou « Haute-Loire » ne désigne pas la Loire", () => {
+    const ctx = ctxDep("42", "Loire");
+    for (const extrait of [
+      "Population en 2024 en Pays de la Loire : 679 000 habitants",
+      "Population en 2024 en Haute-Loire : 679 000 habitants",
+    ]) {
+      expect(unChiffre({ url: U("1"), extrait, ctx }).gardes).toEqual([]);
+    }
+  });
+  it("« Marne » dans « Haute-Marne » ne désigne pas la Marne", () => {
+    const ctx = ctxDep("51", "Marne");
+    const r = unChiffre({
+      url: U("1"),
+      extrait: "Population de la Haute-Marne en 2024 : 679 000 habitants",
+      ctx,
+    });
+    expect(r.gardes).toEqual([]);
+  });
+  it("un AUTRE département nommé dans l'extrait refuse le chiffre, même avec le bon nom", () => {
+    const r = unChiffre({
+      url: U("1?geo=DEP-01"),
+      extrait: "Population de l'Ain en 2024 : 679 000 habitants, contre 1 800 000 dans le Rhône",
+    });
+    expect(r.gardes).toEqual([]);
+    expect(r.motifs).toContain("chiffre_autre_departement_nomme");
+  });
+});
+
+describe("point 11 : chiffre lié à l'indicateur, à l'année et à la valeur", () => {
+  const url = U("1?geo=DEP-01");
+  it("cas de la relecture : « 2 500 créations en 2021, 12 000 en 2022 » avec 12000 et 2021 = refusé", () => {
+    const e = "Dans l'Ain : 2 500 créations en 2021, 12 000 en 2022";
+    const r = unChiffre({
+      url,
+      extrait: e,
+      id: "creations_entreprises",
+      valeur: 12000,
+      annee: 2021,
+    });
+    expect(r.gardes).toEqual([]);
+    expect(r.motifs).toContain("chiffre_valeur_hors_du_segment_de_l_annee");
+    // Le bon rattachement passe.
+    expect(
+      unChiffre({ url, extrait: e, id: "creations_entreprises", valeur: 12000, annee: 2022 })
+        .gardes,
+    ).toEqual(["creations_entreprises"]);
+    expect(
+      unChiffre({ url, extrait: e, id: "creations_entreprises", valeur: 2500, annee: 2021 }).gardes,
+    ).toEqual(["creations_entreprises"]);
+  });
+  it("l'année doit figurer DANS l'extrait, pas seulement dans la page", () => {
+    const r = unChiffre({
+      url,
+      extrait: "Dans l'Ain : population de 679 000 habitants",
+      page: "Dans l'Ain : population de 679 000 habitants. Chiffres 2024",
+    });
+    expect(r.gardes).toEqual([]);
+    expect(r.motifs).toContain("chiffre_annee_absente_de_l_extrait");
+  });
+  it("le mot-clé de l'indicateur doit figurer dans l'extrait", () => {
+    const r = unChiffre({ url, extrait: "Dans l'Ain en 2024 : 679 000", id: "population" });
+    expect(r.gardes).toEqual([]);
+    expect(r.motifs).toContain("chiffre_indicateur_absent_de_l_extrait");
+    // Un chiffre de population présenté comme un taux de chômage : mauvais mot-clé.
+    const q = unChiffre({
+      url,
+      extrait: "Population de l'Ain en 2024 : 6,2 habitants",
+      id: "taux_chomage",
+      valeur: 6.2,
+    });
+    expect(q.gardes).toEqual([]);
+  });
+  it("l'unité vient de notre table, jamais du modèle", () => {
+    const e = "Taux de chômage dans l'Ain en 2024 : 6,2 %";
+    const brut = {
+      secteurs: [],
+      metiers: [],
+      villes: [],
+      chiffres: [
+        {
+          id: "taux_chomage",
+          valeur: 6.2,
+          unite: "<b>euros</b>",
+          perimetre: "departement",
+          annee: 2024,
+          preuve: { url, extrait: e },
+        },
+      ],
+    };
+    const r = controlerFiche(brut, [{ url, texte: `${e}.${FILL}` }], CTX);
+    expect(r.fiche.chiffres[0]).toMatchObject({ unite: "%", valeur: 6.2 });
+  });
+  it.each([
+    ["taux_chomage", 140, "Taux de chômage dans l'Ain en 2024 : 140 %"],
+    ["taux_chomage", -3, "Taux de chômage dans l'Ain en 2024 : -3 %"],
+    ["population", 679000.5, "Population de l'Ain en 2024 : 679 000,5 habitants"],
+    ["population", 0, "Population de l'Ain en 2024 : 0 habitants"],
+    ["population", 90000000, "Population de l'Ain en 2024 : 90 000 000 habitants"],
+  ])("bornes de vraisemblance : %s = %s refusé", (id, valeur, extrait) => {
+    const r = unChiffre({ url, extrait, id, valeur });
+    expect(r.gardes).toEqual([]);
+    expect(r.motifs).toContain("chiffre_valeur_invraisemblable");
+  });
+});
+
+describe("point 12 : métiers, liste fermée", () => {
+  const e = "Métiers recherchés dans l'Ain : infirmière, soudeurs et boulangères";
+  const run1 = (libelle: string, extrait = e) =>
+    controlerFiche(
+      { secteurs: [], metiers: [{ libelle, preuve: p(URL2, extrait) }], villes: [], chiffres: [] },
+      [{ url: URL2, texte: `${extrait}.${FILL}` }],
+      CTX,
+    );
+  it("le libellé affiché vient de la liste, quelle que soit l'écriture du modèle ou de la page", () => {
+    expect(run1("infirmière").fiche.metiers[0]!.libelle).toBe("Infirmier / infirmière");
+    // Le masculin proposé, l'extrait au féminin : même métier de la liste.
+    expect(run1("INFIRMIER").fiche.metiers[0]!.libelle).toBe("Infirmier / infirmière");
+    expect(run1("Soudeur").fiche.metiers[0]!.libelle).toBe("Soudeur / soudeuse");
+    expect(run1("boulanger").fiche.metiers[0]!.libelle).toBe("Boulanger / boulangère");
+  });
+  it("hors liste = refusé, même présent dans l'extrait", () => {
+    const r = run1("astronaute", "Métiers dans l'Ain : astronaute et soudeur");
+    expect(r.fiche.metiers).toHaveLength(0);
+    expect(r.motifs).toContain("metier_hors_liste");
+  });
+  it("la preuve reste exigée : métier de la liste absent de l'extrait", () => {
+    expect(run1("médecin").motifs).toContain("metier_absent_de_l_extrait");
+  });
+});
+
+describe("point 14 : extraits sans donnée de personne ni de société", () => {
+  const url = U("1?geo=DEP-01");
+  it.each([
+    ["civilité et nom", "Population de l'Ain en 2024 : 679 000 habitants, selon M. Dupont"],
+    ["civilité longue", "Population de l'Ain en 2024 : 679 000 habitants, dit Madame Martin"],
+    ["docteur", "Population de l'Ain en 2024 : 679 000 habitants (Dr Martin)"],
+    ["forme juridique", "Population de l'Ain en 2024 : 679 000 habitants, source SARL Exemple"],
+    ["forme juridique SAS", "Population de l'Ain en 2024 : 679 000 habitants, SAS Exemple"],
+    ["SIREN", "Population de l'Ain en 2024 : 679 000 habitants, SIREN 123 456 789"],
+    ["SIRET", "Population de l'Ain en 2024 : 679 000 habitants, 12345678900012"],
+    ["e-mail", "Population de l'Ain en 2024 : 679 000 habitants, contact jean@exemple.fr"],
+    ["téléphone", "Population de l'Ain en 2024 : 679 000 habitants, tél. 04 74 12 34 56"],
+    ["téléphone +33", "Population de l'Ain en 2024 : 679 000 habitants, +33 4 74 12 34 56"],
+  ])("refuse : %s", (_n, extrait) => {
+    const r = unChiffre({ url, extrait });
+    expect(r.gardes).toEqual([]);
+    expect(r.motifs).toContain("chiffre_extrait_donnees_personnelles");
+  });
+  it("le pronom « me » et un mot en minuscules ne sont pas une civilité", () => {
+    expect(
+      unChiffre({
+        url,
+        extrait: "Population de l'Ain en 2024 : 679 000 habitants, ce qui me semble sa croissance",
+      }).gardes,
+    ).toEqual(["population"]);
+  });
+});
+
+describe("point 15 : un contrôle strict mais utilisable (extraits réalistes type Insee)", () => {
+  const ctx38 = ctxDep("38", "Isère");
+  const url38 = (n: string) => `https://www.insee.fr/fr/statistiques/${n}?geo=DEP-38`;
+  it("« Taux de chômage en 2025 : 6,2 % » sur une page propre à l'Isère passe", () => {
+    const r = unChiffre({
+      url: url38("2011101"),
+      extrait: "Taux de chômage en 2025 : 6,2 %",
+      page: "Isère - Chiffres détaillés. Taux de chômage en 2025 : 6,2 %. Source Insee",
+      ctx: ctx38,
+      id: "taux_chomage",
+      valeur: 6.2,
+      annee: 2025,
+    });
+    expect(r.motifs).toEqual(expect.not.arrayContaining(["chiffre_departement_non_cite"]));
+    expect(r.gardes).toEqual(["taux_chomage"]);
+    expect(r.fiche.chiffres[0]).toMatchObject({ unite: "%", libelle: "Taux de chômage" });
+    expect(r.fiche.chiffres[0]!.preuve.organisme).toBe("Insee");
+  });
+  it("population et entreprises, avec le nom du département dans l'extrait, passent", () => {
+    const pop = unChiffre({
+      url: "https://www.insee.fr/fr/statistiques/1405599",
+      extrait: "Population municipale de l'Isère en 2022 : 1 280 000 habitants",
+      ctx: ctx38,
+      valeur: 1280000,
+      annee: 2022,
+    });
+    expect(pop.gardes).toEqual(["population"]);
+    const ent = unChiffre({
+      url: "https://www.insee.fr/fr/statistiques/2",
+      extrait: "Entreprises de l'Isère (38) au 31 décembre 2023 : 98 500 entreprises",
+      ctx: ctx38,
+      id: "entreprises",
+      valeur: 98500,
+      annee: 2023,
+    });
+    expect(ent.gardes).toEqual(["entreprises"]);
+  });
+  it("plusieurs années dans l'extrait : la bonne valeur, dans son segment, passe", () => {
+    const r = unChiffre({
+      url: url38("3"),
+      extrait: "Créations d'entreprises : 12 000 en 2022, 11 400 en 2021",
+      ctx: ctx38,
+      id: "creations_entreprises",
+      valeur: 12000,
+      annee: 2022,
+    });
+    expect(r.gardes).toEqual(["creations_entreprises"]);
+  });
+  it("une fiche complète d'un département (secteurs, métiers, villes, chiffres) est publiable", () => {
+    const ctx: ContexteControle = {
+      ...ctx38,
+      villesDuDepartement: [{ nom: "Grenoble" }, { nom: "Vienne" }],
+    };
+    const eM =
+      "Métiers en tension dans l'Isère : aide-soignant, soudeur, conducteur de poids lourd";
+    const eC = "Taux de chômage en 2025 : 6,2 %";
+    const eP = "Population de l'Isère en 2022 : 1 280 000 habitants";
+    const u1 = url38("2011101");
+    const u2 = "https://www.francetravail.org/statistiques/isere";
+    const pl: PageLue[] = [
+      { url: u1, texte: `Isère. ${eC}. ${eP}.${FILL}` },
+      { url: u2, texte: `Emploi en Isère. ${eM}.${FILL}` },
+    ];
+    const brut = {
+      secteurs: [0, 1, 2].map((i) => ({ cle: CLES_SECTEURS[i], preuve: p(u2, eM) })),
+      metiers: ["aide-soignant", "soudeur", "conducteur de poids lourd"].map((l) => ({
+        libelle: l,
+        preuve: p(u2, eM),
+      })),
+      villes: [
+        { nom: "Grenoble", preuve: null },
+        { nom: "Vienne", preuve: null },
+      ],
+      chiffres: [
+        {
+          id: "taux_chomage",
+          valeur: 6.2,
+          perimetre: "departement",
+          annee: 2025,
+          preuve: p(u1, eC),
+        },
+        {
+          id: "population",
+          valeur: 1280000,
+          perimetre: "departement",
+          annee: 2022,
+          preuve: p(u1, eP),
+        },
+      ],
+    };
+    const r = controlerFiche(brut, pl, ctx);
+    expect(r.motifs).toEqual([]);
+    expect(r.publiable).toBe(true);
+    expect(r.fiche.metiers.map((m) => m.libelle)).toEqual([
+      "Aide-soignant / aide-soignante",
+      "Soudeur / soudeuse",
+      "Conducteur de poids lourd / conductrice de poids lourd",
+    ]);
+    expect(r.fiche.secteurs[0]!.preuve.organisme).toBe("France Travail");
+  });
 });

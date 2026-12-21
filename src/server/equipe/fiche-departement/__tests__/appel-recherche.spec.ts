@@ -13,6 +13,7 @@ import {
   type UsageCumule,
 } from "../appel-recherche";
 import { DOMAINES_AUTORISES } from "../domaines";
+import { METIERS } from "../metiers";
 
 const PREFIXE = "aaaaaaaa-1111";
 const ENV = { ANTHROPIC_ORG_COMPTE_A: PREFIXE };
@@ -423,5 +424,32 @@ describe("mode format : lecture de la sortie (point 4)", () => {
         }),
       )) as unknown as typeof fetch;
     expect((await lancer(f)).brut).toEqual(SORTIE);
+  });
+});
+
+describe("demande adaptée aux règles du contrôle (point 15)", () => {
+  it("les métiers sont une liste fermée ; ni organisme ni unité ne sont demandés au modèle", () => {
+    const f = FORME_SORTIE as {
+      properties: {
+        metiers: { items: { properties: { libelle: { enum: string[] } } } };
+        chiffres: { items: { required: string[]; properties: Record<string, unknown> } };
+      };
+    };
+    expect(f.properties.metiers.items.properties.libelle.enum).toEqual(
+      METIERS.map((m) => m.libelle),
+    );
+    expect(f.properties.chiffres.items.required).not.toContain("unite");
+    expect(JSON.stringify(FORME_SORTIE)).not.toContain("organisme");
+  });
+  it("la consigne demande nom du département, année, valeur et indicateur dans l'extrait, et exclut data.gouv.fr", () => {
+    for (const mot of [
+      "doit nommer le département",
+      "son code entre parenthèses",
+      "la valeur, l'année",
+      "data.gouv.fr",
+      "e-mail",
+    ]) {
+      expect(CONSIGNE_SYSTEME).toContain(mot);
+    }
   });
 });
