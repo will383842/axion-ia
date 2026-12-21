@@ -20,11 +20,19 @@ const h = vi.hoisted(() => ({
   revalider: vi.fn(),
   accordEcrit: vi.fn(),
   evenementHorsTx: vi.fn(),
+  nonReliee: vi.fn(),
+  tmUpdate: vi.fn(),
+  refusTx: vi.fn(),
+  refusListe: vi.fn(),
+  dossierTx: vi.fn(),
+  preavisTx: vi.fn(),
+  dossiersListe: vi.fn(),
 }));
 
 vi.mock("@/lib/prisma", () => {
   const prisma = {
-    apporteurReseau: { findUnique: h.dossier },
+    apporteurReseau: { findUnique: h.dossier, findMany: h.dossiersListe },
+    teamPageRefus: { findMany: h.refusListe },
     apporteurPageProvisoireAccord: {
       findUnique: h.accord,
       findMany: vi.fn(async () => []),
@@ -37,8 +45,17 @@ vi.mock("@/lib/prisma", () => {
     city: { findFirst: h.ville },
     $transaction: async (fn: (tx: unknown) => unknown) =>
       fn({
-        teamMember: { findUnique: h.tmFind, findFirst: h.slugPris, create: h.tmCreate },
+        teamMember: {
+          findUnique: h.tmFind,
+          findFirst: (a: { where?: { contactEmailHash?: string } }) =>
+            a.where?.contactEmailHash ? h.nonReliee(a) : h.slugPris(a),
+          create: h.tmCreate,
+          updateMany: h.tmUpdate,
+        },
         teamMemberEvent: { create: h.evenement },
+        teamPageRefus: { findFirst: h.refusTx },
+        apporteurReseau: { findUnique: h.dossierTx },
+        apporteurResiliation: { findFirst: h.preavisTx },
         authorProfile: { findUnique: async () => null },
       }),
   };
@@ -91,6 +108,13 @@ beforeEach(() => {
   h.fiche.mockResolvedValue(null);
   h.exclusion.mockResolvedValue(null);
   h.tmFind.mockResolvedValue(null);
+  h.nonReliee.mockResolvedValue(null);
+  h.tmUpdate.mockResolvedValue({ count: 1 });
+  h.refusTx.mockResolvedValue(null);
+  h.refusListe.mockResolvedValue([]);
+  h.dossiersListe.mockResolvedValue([]);
+  h.preavisTx.mockResolvedValue(null);
+  h.dossierTx.mockResolvedValue({ statut: "signe", resilieAt: null, effaceLe: null });
   h.ville.mockResolvedValue(null);
   h.slugPris.mockResolvedValue(null);
   h.tmCreate.mockImplementation(async (a: { data: { slug: string } }) => ({
@@ -293,7 +317,13 @@ describe("creerPageProvisoire", () => {
 
   it("fiche existante (page retirée, essai, brouillon) sans accord : jamais recréée", async () => {
     h.accord.mockResolvedValue(null);
-    h.fiche.mockResolvedValue({ id: "retiree" });
+    h.fiche.mockResolvedValue({
+      id: "retiree",
+      status: "retire",
+      provisoireEnLigneAt: null,
+      publishedAt: null,
+      withdrawnAt: new Date(),
+    });
     expect(await creerPageProvisoire(ID, MAINTENANT)).toEqual({
       cree: false,
       motif: "fiche_existante",
@@ -377,7 +407,13 @@ describe("creerPageProvisoire", () => {
   });
 
   it("une fiche déjà liée n'est jamais recréée", async () => {
-    h.fiche.mockResolvedValue({ id: "deja" });
+    h.fiche.mockResolvedValue({
+      id: "deja",
+      status: "publie",
+      provisoireEnLigneAt: null,
+      publishedAt: new Date(),
+      withdrawnAt: null,
+    });
     expect(await creerPageProvisoire(ID, MAINTENANT)).toEqual({
       cree: false,
       motif: "fiche_existante",
@@ -517,5 +553,169 @@ describe("creerPageProvisoire", () => {
     const r = await creerPageProvisoire(ID, MAINTENANT);
     expect(r).toMatchObject({ cree: true, slug: "marie-isere" });
     expect(h.tmCreate.mock.calls[0]![0].data.afficherVille).toBe(false);
+  });
+});
+
+describe("CARTE-2B : doublon, fiche jamais publiée, retrait, essai, refus relu, revalidation", () => {
+  const FICHE_ATTENTE = {
+    id: "att1",
+    slug: "marie-dupont-grenoble",
+    status: "a_valider",
+    provisoireEnLigneAt: null,
+    publishedAt: null,
+    withdrawnAt: null,
+    apporteurReseauId: ID,
+    departmentCode: null,
+    latitude: null,
+    longitude: null,
+    locationLabel: null,
+  };
+  const DOSSIER_ADRESSE = {
+    id: ID,
+    statut: "signe",
+    prenom: "Marie",
+    nom: "Dupont",
+    email: "marie@example.invalid",
+    resilieAt: null,
+    effaceLe: null,
+    signeParSocieteAt: new Date("2026-12-10T09:00:00Z"),
+    contratSigneCle: "contrats/x.pdf",
+    siren: "000000000",
+    adresse: "1 rue A, 38000 Grenoble",
+  };
+
+  it("3 : fiche de même e-mail non reliée et PUBLIÉE : rien n'est créé (fiche_existante)", async () => {
+    h.nonReliee.mockResolvedValue({
+      ...FICHE_ATTENTE,
+      id: "pub",
+      status: "publie",
+      publishedAt: new Date(),
+      apporteurReseauId: null,
+    });
+    expect(await creerPageProvisoire(ID, MAINTENANT)).toEqual({
+      cree: false,
+      motif: "fiche_existante",
+    });
+    expect(h.tmCreate).not.toHaveBeenCalled();
+    expect(h.tmUpdate).not.toHaveBeenCalled();
+  });
+
+  it("B : fiche de même e-mail non reliée au statut retiré : rien n'est recréé, le retrait l'emporte", async () => {
+    h.nonReliee.mockResolvedValue({
+      ...FICHE_ATTENTE,
+      status: "retire",
+      withdrawnAt: new Date(),
+      apporteurReseauId: null,
+    });
+    expect(await creerPageProvisoire(ID, MAINTENANT)).toEqual({
+      cree: false,
+      motif: "fiche_existante",
+    });
+    expect(h.tmCreate).not.toHaveBeenCalled();
+    expect(h.tmUpdate).not.toHaveBeenCalled();
+  });
+
+  it("3 : fiche non publiée non reliée : reliée au dossier et rendue générique, jamais de seconde fiche", async () => {
+    h.nonReliee.mockResolvedValue({ ...FICHE_ATTENTE, apporteurReseauId: null });
+    h.dossier.mockResolvedValue(DOSSIER_ADRESSE);
+    const r = await creerPageProvisoire(ID, MAINTENANT);
+    expect(r).toMatchObject({ cree: true, memberId: "att1" });
+    expect(h.tmCreate).not.toHaveBeenCalled();
+    const { where, data } = h.tmUpdate.mock.calls[0]![0];
+    expect(where).toMatchObject({ id: "att1", apporteurReseauId: null, publishedAt: null });
+    expect(data).toMatchObject({ apporteurReseauId: ID, provisoireEnLigneAt: MAINTENANT });
+    // Statut, textes et photos jamais écrasés.
+    for (const k of ["status", "bioMd", "photoStoragePath", "photoKind", "firstName"])
+      expect(data).not.toHaveProperty(k);
+  });
+
+  it("A : fiche liée jamais publiée (a_valider) : cette ligne devient la page générique, adresse sans nom ni ville", async () => {
+    h.fiche.mockResolvedValue(FICHE_ATTENTE);
+    h.tmFind.mockResolvedValue(FICHE_ATTENTE);
+    h.dossier.mockResolvedValue(DOSSIER_ADRESSE);
+    const r = await creerPageProvisoire(ID, MAINTENANT);
+    expect(r).toMatchObject({ cree: true, slug: "marie-isere", memberId: "att1" });
+    expect(h.tmCreate).not.toHaveBeenCalled();
+    const { data } = h.tmUpdate.mock.calls[0]![0];
+    expect(data).toMatchObject({
+      slug: "marie-isere",
+      provisoireEnLigneAt: MAINTENANT,
+      showOnMap: true,
+      departmentCode: "38",
+    });
+    for (const k of ["status", "bioMd", "photoStoragePath", "jobTitle"])
+      expect(data).not.toHaveProperty(k);
+    expect(JSON.stringify(data)).not.toMatch(/Dupont|dupont|Grenoble/);
+    expect(h.evenement.mock.calls[0]![0].data.action).toBe("provisoire.generique_posee");
+  });
+
+  it.each([
+    ["publiée", { status: "publie", publishedAt: new Date() }],
+    ["retirée", { status: "retire", withdrawnAt: new Date() }],
+    ["déjà générique", { status: "provisoire", provisoireEnLigneAt: new Date() }],
+  ])("A : fiche liée %s : on n'y touche pas", async (_n, extra) => {
+    h.fiche.mockResolvedValue({ ...FICHE_ATTENTE, ...extra });
+    expect(await creerPageProvisoire(ID, MAINTENANT)).toEqual({
+      cree: false,
+      motif: "fiche_existante",
+    });
+    expect(h.tmUpdate).not.toHaveBeenCalled();
+    expect(h.tmCreate).not.toHaveBeenCalled();
+  });
+
+  it("C : dossier d'essai (SIREN de la Société) : ni page ni fiche", async () => {
+    h.dossier.mockResolvedValue({ ...DOSSIER_ADRESSE, siren: "108018631" });
+    h.dossiersListe.mockResolvedValue([
+      { id: ID, siren: "108018631", nom: "Dupont", email: "m@x.invalid", noteInterne: null },
+    ]);
+    expect(await creerPageProvisoire(ID, MAINTENANT)).toEqual({
+      cree: false,
+      motif: "dossier_essai",
+    });
+    expect(h.tmCreate).not.toHaveBeenCalled();
+  });
+
+  it("9 : refus posé pendant le calcul (relu dans la transaction) : rien n'est créé", async () => {
+    h.refusTx.mockResolvedValue({ apporteurId: ID });
+    expect(await creerPageProvisoire(ID, MAINTENANT)).toEqual({ cree: false, motif: "exclu" });
+    expect(h.tmCreate).not.toHaveBeenCalled();
+  });
+
+  it("9 : résiliation ouverte pendant le calcul (relue dans la transaction) : rien n'est créé", async () => {
+    h.preavisTx.mockResolvedValue({ apporteurId: ID });
+    expect(await creerPageProvisoire(ID, MAINTENANT)).toEqual({ cree: false, motif: "exclu" });
+    h.preavisTx.mockResolvedValue(null);
+    h.dossierTx.mockResolvedValue({ statut: "signe", resilieAt: new Date(), effaceLe: null });
+    expect(await creerPageProvisoire(ID, MAINTENANT)).toEqual({ cree: false, motif: "exclu" });
+    expect(h.tmCreate).not.toHaveBeenCalled();
+  });
+
+  it("4 : revalidation qui rend false (worker) : notée « à faire », jamais « faite »", async () => {
+    const r = await creerPageProvisoire(
+      ID,
+      MAINTENANT,
+      vi.fn(async () => false),
+    );
+    expect(r.cree).toBe(true);
+    const actions = h.evenementHorsTx.mock.calls.map((c) => c[0].data.action);
+    expect(actions).toEqual(["provisoire.revalidation_a_faire"]);
+  });
+
+  it("4 : revalidation réussie : aucune trace « à faire »", async () => {
+    await creerPageProvisoire(
+      ID,
+      MAINTENANT,
+      vi.fn(async () => true),
+    );
+    expect(h.evenementHorsTx).not.toHaveBeenCalled();
+  });
+
+  it("8 : « conflit » (adresse prise) n'est pas une erreur journalisée", async () => {
+    const { journaliserNonCreation } = await import("../page-provisoire");
+    const { signalerErreurReseau } = await import("../signaler");
+    journaliserNonCreation({ cree: false, motif: "conflit" }, "test");
+    expect(signalerErreurReseau).not.toHaveBeenCalled();
+    journaliserNonCreation({ cree: false, motif: "sans_departement" }, "test");
+    expect(signalerErreurReseau).toHaveBeenCalledTimes(1);
   });
 });

@@ -32,10 +32,30 @@ describe("departementDuCodePostal", () => {
 });
 
 describe("departementDepuisAdresse", () => {
-  it("lit le dernier code postal et ne rend que le département", () => {
+  it("lit le code postal et ne rend que le département", () => {
     expect(departementDepuisAdresse("12 rue des Lilas, 74000 Annecy")).toBe("74");
     expect(departementDepuisAdresse("BP 12345, 69003 Lyon")).toBe("69");
-    expect(departementDepuisAdresse("12 rue, 38000 Grenoble, 74000 Annecy")).toBe("74");
+    expect(departementDepuisAdresse("12 rue, 38000 Grenoble, 38100 Grenoble")).toBe("38");
+  });
+  it("écarte les boîtes postales : « 38000 Grenoble BP 20123 » donne l'Isère, pas la Corse", () => {
+    expect(departementDepuisAdresse("38000 Grenoble BP 20123")).toBe("38");
+    expect(departementDepuisAdresse("38000 Grenoble B.P. 20123")).toBe("38");
+    expect(departementDepuisAdresse("38000 Grenoble CS 20123")).toBe("38");
+    expect(departementDepuisAdresse("38000 Grenoble TSA 20123")).toBe("38");
+    expect(departementDepuisAdresse("38000 Grenoble boîte postale 20123")).toBe("38");
+    expect(departementDepuisAdresse("BP 20123 38000 Grenoble")).toBe("38");
+  });
+  it("« 38000 Grenoble CEDEX 9 » fonctionne", () => {
+    expect(departementDepuisAdresse("38000 Grenoble CEDEX 9")).toBe("38");
+    expect(departementDepuisAdresse("12 rue Haxo, 38000 Grenoble Cedex")).toBe("38");
+  });
+  it("un code en fin d'adresse est retenu ; un nombre au milieu d'un texte ne l'est pas", () => {
+    expect(departementDepuisAdresse("12 rue des Lilas 74000")).toBe("74");
+    expect(departementDepuisAdresse("Rue des Lilas, 74000, France")).toBe("74");
+    expect(departementDepuisAdresse("45000 12 rue de la Paix")).toBeNull();
+  });
+  it("deux codes de départements DIFFÉRENTS : null, jamais un département inventé", () => {
+    expect(departementDepuisAdresse("12 rue, 38000 Grenoble, 74000 Annecy")).toBeNull();
   });
   it("adresse sans code postal ou illisible : null", () => {
     expect(departementDepuisAdresse(null)).toBeNull();

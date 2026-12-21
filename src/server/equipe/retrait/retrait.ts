@@ -494,16 +494,23 @@ export async function effacerDefinitivement(entree: {
         });
         // Sans accord enregistré, rien d'autre ne retiendrait le filet quotidien : la page générique est créée à la
         // contresignature sans accord. L'effacement demandé vaut donc refus de page (réversible, sans donnée).
-        await tx.teamPageRefus.upsert({
-          where: { apporteurId: m.apporteurReseauId },
-          create: {
-            apporteurId: m.apporteurReseauId,
-            refuseAt: maintenant,
-            annuleAt: null,
-            source: "espace",
-          },
-          update: { refuseAt: maintenant, annuleAt: null, source: "espace" },
+        // Un refus déjà actif garde sa date et sa source (preuve du « non » de la personne) : jamais écrasé.
+        const refusActif = await tx.teamPageRefus.findFirst({
+          where: { apporteurId: m.apporteurReseauId, annuleAt: null },
+          select: { apporteurId: true },
         });
+        if (!refusActif) {
+          await tx.teamPageRefus.upsert({
+            where: { apporteurId: m.apporteurReseauId },
+            create: {
+              apporteurId: m.apporteurReseauId,
+              refuseAt: maintenant,
+              annuleAt: null,
+              source: "espace",
+            },
+            update: { refuseAt: maintenant, annuleAt: null, source: "espace" },
+          });
+        }
       }
       await tx.teamMember.delete({ where: { id: m.id } });
       // Trace minimale : aucune référence à la personne (ni prénom, ni slug, ni e-mail, ni

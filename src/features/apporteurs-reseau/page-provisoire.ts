@@ -36,6 +36,7 @@ import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupte
 import { slugEstUnHub } from "@/server/equipe/types/slugs-hubs";
 
 import { exclusionsCommunesPage } from "./page-equipe-eligibilite";
+import { exclusionsDePage } from "./page-provisoire-exclusions";
 import { prenomPourLaPage } from "./page-equipe-regles";
 import {
   GABARIT_PROVISOIRE,
@@ -55,7 +56,14 @@ export type ResultatCreationProvisoire =
   | { cree: true; slug: string; memberId: string }
   | {
       cree: false;
-      motif: MotifNonCreation | "prenom_refuse" | "exclu" | "dossier_introuvable" | "conflit";
+      motif:
+        | MotifNonCreation
+        | "prenom_refuse"
+        | "exclu"
+        | "dossier_introuvable"
+        | "conflit"
+        | "dossier_essai"
+        | "fiche_non_reliee";
     };
 
 /** Revalidation du cache public d'une fiche : `(slug, chemins de zone)`. Jamais bloquante pour l'appelant. */
@@ -110,10 +118,53 @@ function graineAvatar(slug: string): string {
   return createHash("sha256").update(`avatar:${slug}`).digest("hex").slice(0, 16);
 }
 
+type FicheCible = {
+  id: string;
+  slug: string;
+  status: string;
+  provisoireEnLigneAt: Date | null;
+  publishedAt: Date | null;
+  withdrawnAt: Date | null;
+  apporteurReseauId: string | null;
+  departmentCode: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  locationLabel: string | null;
+};
+
+const SELECTION_CIBLE = {
+  id: true,
+  slug: true,
+  status: true,
+  provisoireEnLigneAt: true,
+  publishedAt: true,
+  withdrawnAt: true,
+  apporteurReseauId: true,
+  departmentCode: true,
+  latitude: true,
+  longitude: true,
+  locationLabel: true,
+} as const;
+
+/**
+ * Où en est une fiche déjà là. « en_attente » : questionnaire ou « Ma page » déjà envoyés, jamais publiée ni
+ * retirée, aucune page générique encore : seule celle-là est rendue générique (CARTE-2B, A) ; les autres ne sont
+ * jamais touchées (publiée, retirée) ou n'ont rien à recevoir (déjà générique).
+ */
+export function etatFicheExistante(
+  f: Pick<FicheCible, "status" | "provisoireEnLigneAt" | "publishedAt" | "withdrawnAt">,
+): "retiree" | "publiee" | "generique" | "en_attente" {
+  if (f.status === "retire" || f.withdrawnAt) return "retiree";
+  if (f.status === "publie" || f.publishedAt) return "publiee";
+  if (f.provisoireEnLigneAt) return "generique";
+  return "en_attente";
+}
+
 /**
  * Crée la fiche provisoire d'un dossier contresigné. Idempotente : une fiche déjà liée au dossier n'est jamais
- * recréée ni modifiée (`fiche_existante`). Ne lève jamais pour un refus de règle ; une panne de base remonte à
- * l'appelant, qui l'attrape.
+ * recréée ni modifiée (`fiche_existante`), sauf celle qui n'a jamais été publiée ni retirée : elle devient la page
+ * générique (A). Une fiche non reliée de même e-mail est traitée de même (3, B). Ne lève jamais pour un refus de règle ;
+ * une panne de base remonte à l'appelant, qui l'attrape.
  */
 export async function creerPageProvisoire(
   apporteurId: string,
@@ -141,7 +192,7 @@ export async function creerPageProvisoire(
   });
   if (!dossier) return { cree: false, motif: "dossier_introuvable" };
 
-  const [accord, fiche, exclusion] = await Promise.all([
+  const [accord, fiche, exclusion, exclus] = await Promise.all([
     prisma.apporteurPageProvisoireAccord.findUnique({
       where: { apporteurId },
       select: {
@@ -154,10 +205,13 @@ export async function creerPageProvisoire(
     }),
     prisma.teamMember.findUnique({
       where: { apporteurReseauId: apporteurId },
-      select: { id: true },
+      select: SELECTION_CIBLE,
     }),
     exclusionsCommunesPage(apporteurId),
+    exclusionsDePage([apporteurId]),
   ]);
+  // Dossier d'essai : jamais de page (même fonction que les lecteurs).
+  if (exclus.essai.has(apporteurId)) return { cree: false, motif: "dossier_essai" };
 
   // Département : jamais lu quand un accord le porte. Déduit du code postal de l'adresse professionnelle sinon ;
   // l'adresse elle-même n'est ni gardée ni journalisée.
@@ -173,7 +227,8 @@ export async function creerPageProvisoire(
     dossierEfface: dossier.effaceLe !== null,
     departementDeduit,
     preavisOuvert: exclusion === "preavis" || dossier.resilieAt !== null,
-    ficheExistante: fiche !== null,
+    // Une fiche liée mais jamais publiée ne bloque plus : elle devient la page générique (A).
+    ficheExistante: fiche !== null && etatFicheExistante(fiche) !== "en_attente",
     interrupteurAllume,
     accord: accord
       ? {
@@ -220,30 +275,128 @@ export async function creerPageProvisoire(
 
   const email = decryptPii(dossier.email)?.trim() ?? "";
   const emailHash = email ? hashEmailForLookup(email) : null;
+  const prenomAffiche = prenomAvecMajuscule(prenom.prenom);
 
   try {
     const resultat = await prisma.$transaction(async (tx) => {
-      const t = tx as unknown as ClientSlug & Pick<typeof prisma, "teamMemberEvent">;
-      // Une seule fiche par dossier : relu dans la transaction (course avec « Ma page »).
-      const deja = await t.teamMember.findUnique({
+      const t = tx as unknown as ClientSlug &
+        Pick<
+          typeof prisma,
+          "teamMemberEvent" | "teamPageRefus" | "apporteurReseau" | "apporteurResiliation"
+        >;
+      // Refus, résiliation et dossier relus DANS la transaction : un refus posé pendant le calcul l'emporte.
+      const [refusTx, dossierTx, preavisTx] = await Promise.all([
+        t.teamPageRefus.findFirst({
+          where: { apporteurId, annuleAt: null },
+          select: { apporteurId: true },
+        }),
+        t.apporteurReseau.findUnique({
+          where: { id: apporteurId },
+          select: { statut: true, resilieAt: true, effaceLe: true },
+        }),
+        t.apporteurResiliation.findFirst({
+          where: { apporteurId, executeeAt: null },
+          select: { apporteurId: true },
+        }),
+      ]);
+      if (
+        refusTx ||
+        preavisTx ||
+        !dossierTx ||
+        dossierTx.statut !== "signe" ||
+        dossierTx.resilieAt ||
+        dossierTx.effaceLe
+      )
+        return "exclu" as const;
+      // Une seule fiche par dossier : relu dans la transaction (course avec « Ma page »). Sinon une fiche de même
+      // adresse e-mail non reliée au dossier (voir `page-equipe.ts`) : jamais de seconde fiche.
+      let cible: FicheCible | null = await t.teamMember.findUnique({
         where: { apporteurReseauId: apporteurId },
-        select: { id: true },
+        select: SELECTION_CIBLE,
       });
-      if (deja) return null;
+      if (!cible && emailHash) {
+        cible = await t.teamMember.findFirst({
+          where: { category: "apporteur", contactEmailHash: emailHash, apporteurReseauId: null },
+          select: SELECTION_CIBLE,
+        });
+      }
       const racine =
-        racineSlugPage(prenomAvecMajuscule(prenom.prenom), {
+        racineSlugPage(prenomAffiche, {
           ville: commune?.nom ?? null,
           codeDepartement: dep,
           afficherVille,
         }) ?? "collaborateur";
+
+      if (cible) {
+        // Publiée, retirée ou déjà générique : on n'y touche pas (le retrait l'emporte, B).
+        if (etatFicheExistante(cible) !== "en_attente") return "existante" as const;
+        // A : la ligne devient la page générique, sans toucher à son statut, ses textes ni ses photos. Jamais publique
+        // jusque-là : son adresse est recalculée (prénom seul, jamais le nom de famille ni la ville).
+        let slug: string | null = null;
+        for (const c of candidatsSlug(racine)) {
+          if (!slugSchema.safeParse(c).success) continue;
+          if (c === cible.slug || (await adresseLibre(t, c))) {
+            slug = c;
+            break;
+          }
+        }
+        if (slug === null) return "adresse" as const;
+        const sansLieu = !cible.departmentCode;
+        const maj = await t.teamMember.updateMany({
+          where: {
+            id: cible.id,
+            provisoireEnLigneAt: null,
+            publishedAt: null,
+            withdrawnAt: null,
+            status: cible.status,
+            apporteurReseauId: cible.apporteurReseauId,
+          },
+          data: {
+            slug,
+            apporteurReseauId: apporteurId,
+            provisoireEnLigneAt: maintenant,
+            provisoireGabarit: GABARIT_PROVISOIRE,
+            showOnMap: coord !== null || (cible.latitude !== null && cible.longitude !== null),
+            ...(sansLieu
+              ? {
+                  departmentCode: dep,
+                  locationLabel: nomDep ?? dep,
+                  latitude: coord?.lat ?? null,
+                  longitude: coord?.lon ?? null,
+                }
+              : {}),
+          },
+        });
+        if (maj.count !== 1) return "non_reliee" as const;
+        await t.teamMemberEvent.create({
+          data: {
+            memberId: cible.id,
+            action: "provisoire.generique_posee",
+            actor: "systeme",
+            details: {
+              gabarit: GABARIT_PROVISOIRE,
+              source: "fiche_existante",
+              reliee: cible.apporteurReseauId === null,
+            },
+          },
+        });
+        return {
+          id: cible.id,
+          slug,
+          dep: cible.departmentCode ?? dep,
+          citySlug: null,
+          afficherVille: false,
+        };
+      }
+
       const slug = await premiereAdresseLibre(t, racine);
-      if (slug === null) return "adresse";
+      if (slug === null) return "adresse" as const;
       const cree = await t.teamMember.create({
         data: {
           slug,
           category: "apporteur",
           status: STATUT_PROVISOIRE,
-          firstName: prenomAvecMajuscule(prenom.prenom),
+          firstName: prenomAffiche,
           // Champ obligatoire, jamais affiché par le gabarit de la page provisoire.
           jobTitle: "Collaborateur Axion-IA.com",
           departmentCode: dep,
@@ -278,24 +431,35 @@ export async function creerPageProvisoire(
           },
         },
       });
-      return cree;
+      return {
+        id: cree.id,
+        slug: cree.slug,
+        dep,
+        citySlug: ville?.slug ?? null,
+        afficherVille,
+      };
     });
-    if (resultat === null) return { cree: false, motif: "fiche_existante" };
+    if (resultat === "exclu") return { cree: false, motif: "exclu" };
+    if (resultat === "existante") return { cree: false, motif: "fiche_existante" };
     if (resultat === "adresse") return { cree: false, motif: "conflit" };
+    if (resultat === "non_reliee") return { cree: false, motif: "fiche_non_reliee" };
     // Cache : la carte et la fiche se mettent à jour d'un coup. Jamais bloquant, jamais d'IndexNow (D5).
+    // `false` (le worker ne rend pas d'exception) vaut échec : la revalidation est notée « à faire ».
+    let revalidee = false;
     try {
-      await revalider(
-        resultat.slug,
-        cheminsZoneCollaborateur({
-          departmentCode: dep,
-          citySlug: ville?.slug ?? null,
-          afficherVille,
-        }),
-      );
+      revalidee =
+        (await revalider(
+          resultat.slug,
+          cheminsZoneCollaborateur({
+            departmentCode: resultat.dep,
+            citySlug: resultat.citySlug,
+            afficherVille: resultat.afficherVille,
+          }),
+        )) !== false;
     } catch (err) {
       signalerErreurReseau("page provisoire : cache non revalidé", err);
-      await noterRevalidationAFaire(resultat.id);
     }
+    if (!revalidee) await noterRevalidationAFaire(resultat.id);
     return { cree: true, slug: resultat.slug, memberId: resultat.id };
   } catch (err) {
     // Course sur l'adresse ou sur la fiche liée (contrainte unique) : le filet quotidien reprend.
@@ -321,7 +485,8 @@ async function noterRevalidationAFaire(memberId: string): Promise<void> {
 
 /** Motifs qui sont une PANNE ou une anomalie (journal) : un refus de règle normal reste silencieux. */
 const MOTIFS_A_JOURNALISER: ReadonlySet<string> = new Set([
-  "conflit",
+  // `conflit` (adresse prise, course) est un cas NORMAL : jamais une erreur ; le filet réessaie.
+  "fiche_non_reliee",
   "prenom_refuse",
   "sans_departement",
   "dossier_introuvable",
@@ -333,50 +498,80 @@ export function journaliserNonCreation(r: ResultatCreationProvisoire, contexte: 
     signalerErreurReseau(`${contexte} : page non créée (${r.motif})`, new Error(r.motif));
 }
 
-/** Reprend les revalidations restées à faire (la page est créée, le cache public n'a pas été expiré). */
+/** Revalidations reprises par passage, et pages lues pour les trouver (les « faites » ne bloquent plus la file). */
+const LOT_REVALIDATIONS = 50;
+const PAGE_REVALIDATIONS = 200;
+const PAGES_REVALIDATIONS_MAX = 10;
+
+/**
+ * Reprend les revalidations restées à faire (la page est créée, le cache public n'a pas été expiré). Les événements
+ * déjà suivis d'une « faite » sont écartés AVANT la borne de 50 : les nouveaux sont atteints même derrière beaucoup d'anciens.
+ */
 async function reprendreRevalidations(revalider: Revalidateur): Promise<void> {
-  const aFaire = await prisma.teamMemberEvent.findMany({
-    where: { action: ACTION_REVALIDATION_A_FAIRE },
-    orderBy: { createdAt: "asc" },
-    select: { id: true, memberId: true, createdAt: true },
-    take: 50,
-  });
-  for (const e of aFaire) {
-    const memberId = e.memberId;
-    if (!memberId) continue;
-    try {
-      const fait = await prisma.teamMemberEvent.findFirst({
-        where: {
-          memberId,
-          action: ACTION_REVALIDATION_FAITE,
-          createdAt: { gte: e.createdAt },
-        },
-        select: { id: true },
-      });
-      if (fait) continue;
-      const m = await prisma.teamMember.findUnique({
-        where: { id: memberId },
-        select: { slug: true, departmentCode: true, citySlug: true, afficherVille: true },
-      });
-      if (!m) continue;
-      await revalider(
-        m.slug,
-        cheminsZoneCollaborateur({
-          departmentCode: m.departmentCode,
-          citySlug: m.citySlug,
-          afficherVille: m.afficherVille,
-        }),
-      );
-      await prisma.teamMemberEvent.create({
-        data: {
-          memberId,
-          action: ACTION_REVALIDATION_FAITE,
-          actor: "systeme",
-          details: {},
-        },
-      });
-    } catch (err) {
-      signalerErreurReseau("page provisoire : revalidation reprise", err);
+  let curseur: string | undefined;
+  let traitees = 0;
+  for (let page = 0; page < PAGES_REVALIDATIONS_MAX && traitees < LOT_REVALIDATIONS; page += 1) {
+    const aFaire = await prisma.teamMemberEvent.findMany({
+      where: { action: ACTION_REVALIDATION_A_FAIRE },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      select: { id: true, memberId: true, createdAt: true },
+      take: PAGE_REVALIDATIONS,
+      ...(curseur ? { cursor: { id: curseur }, skip: 1 } : {}),
+    });
+    if (aFaire.length === 0) return;
+    curseur = aFaire[aFaire.length - 1]!.id;
+    const ids = [...new Set(aFaire.flatMap((e) => (e.memberId ? [e.memberId] : [])))];
+    const faites = await prisma.teamMemberEvent.findMany({
+      where: { memberId: { in: ids }, action: ACTION_REVALIDATION_FAITE },
+      select: { memberId: true, createdAt: true },
+    });
+    const derniereFaite = new Map<string, Date>();
+    for (const f of faites) {
+      if (!f.memberId) continue;
+      const d = derniereFaite.get(f.memberId);
+      if (!d || f.createdAt > d) derniereFaite.set(f.memberId, f.createdAt);
+    }
+    for (const e of aFaire) {
+      if (traitees >= LOT_REVALIDATIONS) break;
+      const memberId = e.memberId;
+      if (!memberId) continue;
+      const faite = derniereFaite.get(memberId);
+      if (faite && faite >= e.createdAt) continue;
+      traitees += 1;
+      try {
+        const m = await prisma.teamMember.findUnique({
+          where: { id: memberId },
+          select: { slug: true, departmentCode: true, citySlug: true, afficherVille: true },
+        });
+        if (!m) continue;
+        const resultat = await revalider(
+          m.slug,
+          cheminsZoneCollaborateur({
+            departmentCode: m.departmentCode,
+            citySlug: m.citySlug,
+            afficherVille: m.afficherVille,
+          }),
+        );
+        // `false` = le cache n'a pas été expiré : on n'écrit pas « faite », le passage suivant réessaie.
+        if (resultat === false) {
+          signalerErreurReseau(
+            "page provisoire : revalidation reprise non faite",
+            new Error("revalidation_non_faite"),
+          );
+          continue;
+        }
+        await prisma.teamMemberEvent.create({
+          data: {
+            memberId,
+            action: ACTION_REVALIDATION_FAITE,
+            actor: "systeme",
+            details: {},
+          },
+        });
+        derniereFaite.set(memberId, new Date());
+      } catch (err) {
+        signalerErreurReseau("page provisoire : revalidation reprise", err);
+      }
     }
   }
 }
@@ -399,15 +594,32 @@ export async function rattraperPagesProvisoires(
   } catch (err) {
     signalerErreurReseau("page provisoire : revalidations à reprendre", err);
   }
+  // Refus actifs écartés en base ; chaînes vides écartées avec les valeurs nulles.
+  let refuses: string[] = [];
+  try {
+    refuses = (
+      await prisma.teamPageRefus.findMany({
+        where: { annuleAt: null },
+        select: { apporteurId: true },
+      })
+    ).map((r) => r.apporteurId);
+  } catch (err) {
+    if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
+  }
   // Pas de relation Prisma dossier → fiche : on écarte à part les dossiers qui ont déjà une fiche (même retirée).
   const candidats = await prisma.apporteurReseau.findMany({
     where: {
       statut: "signe",
       signeParSocieteAt: { not: null },
-      contratSigneCle: { not: null },
-      siren: { not: null },
+      AND: [
+        { contratSigneCle: { not: null } },
+        { contratSigneCle: { not: "" } },
+        { siren: { not: null } },
+        { siren: { not: "" } },
+      ],
       resilieAt: null,
       effaceLe: null,
+      ...(refuses.length > 0 ? { id: { notIn: refuses } } : {}),
     },
     select: { id: true },
     orderBy: { signeParSocieteAt: "asc" },
@@ -416,25 +628,58 @@ export async function rattraperPagesProvisoires(
   if (candidats.length === 0) return { examines: 0, crees: 0 };
   const liees = await prisma.teamMember.findMany({
     where: { apporteurReseauId: { in: candidats.map((c) => c.id) } },
-    select: { apporteurReseauId: true },
+    select: {
+      apporteurReseauId: true,
+      status: true,
+      provisoireEnLigneAt: true,
+      publishedAt: true,
+      withdrawnAt: true,
+    },
   });
-  const dejaFaits = new Set(liees.map((l) => l.apporteurReseauId));
-  // Un dossier qui ne peut pas avoir de page (sans département, exclu) reste en tête chaque jour : on borne donc les
-  // TENTATIVES (300) et les CRÉATIONS (50), pour qu'il ne bloque jamais les suivants.
-  const signes = candidats.filter((c) => !dejaFaits.has(c.id)).slice(0, TENTATIVES_FILET);
+  // Une fiche liée jamais publiée ni retirée et sans page générique reste candidate (elle devient la page générique, A).
+  const dejaFaits = new Set(
+    liees
+      .filter(
+        (l) =>
+          etatFicheExistante({
+            status: l.status,
+            provisoireEnLigneAt: l.provisoireEnLigneAt,
+            publishedAt: l.publishedAt,
+            withdrawnAt: l.withdrawnAt,
+          }) !== "en_attente",
+      )
+      .map((l) => l.apporteurReseauId),
+  );
+  const restants = candidats.filter((c) => !dejaFaits.has(c.id));
+  // Un dossier sans solution (sans département, prénom refusé) ne doit pas bloquer les suivants : on tourne selon le
+  // jour (rotation simple, sans état ni migration) puis on borne les TENTATIVES (300) et les CRÉATIONS (50).
+  const jour = Math.floor(maintenant.getTime() / 86_400_000);
+  const decalage = restants.length > 0 ? (jour * TENTATIVES_FILET) % restants.length : 0;
+  const signes = [...restants.slice(decalage), ...restants.slice(0, decalage)].slice(
+    0,
+    TENTATIVES_FILET,
+  );
   let crees = 0;
   let examines = 0;
-  for (const s of signes) {
+  // UN signal agrégé par motif et par passage (jamais un par dossier).
+  const parMotif = new Map<string, number>();
+  for (const sg of signes) {
     if (crees >= LOT_FILET) break;
     examines += 1;
     try {
-      const r = await creerPageProvisoire(s.id, maintenant, revalider);
+      const r = await creerPageProvisoire(sg.id, maintenant, revalider);
       if (r.cree) crees += 1;
-      else journaliserNonCreation(r, "page provisoire : filet quotidien");
+      else if (MOTIFS_A_JOURNALISER.has(r.motif))
+        parMotif.set(r.motif, (parMotif.get(r.motif) ?? 0) + 1);
     } catch (err) {
       signalerErreurReseau("page provisoire : filet quotidien", err);
     }
   }
+  for (const [motif, n] of parMotif)
+    signalerErreurReseau(
+      `page provisoire : filet quotidien, ${n} dossier(s) sans page (${motif})`,
+      new Error(motif),
+    );
   return { examines, crees };
 }
 
@@ -452,28 +697,37 @@ async function demissionsNotifieesDe(ids: string[]): Promise<Set<string>> {
   }
 }
 
+const ACTION_MASQUEE = "provisoire.masquee";
+const ACTION_REAFFICHEE = "provisoire.reaffichee";
+
 /**
- * Pages provisoires MASQUÉES par `etatPublic` (préavis ouvert, accord retiré, dossier plus signé) :
- * le point de carte est retiré (`showOnMap = false`) et le cache de la carte (`carte-collaborateurs`) est expiré par
- * la revalidation injectée. La fiche et l'accord restent (rien n'est effacé). Idempotent : seules les fiches encore
- * placées sur la carte sont reprises. Sans effet si aucune page provisoire n'est en ligne.
+ * Pages provisoires MASQUÉES par `etatPublic` (préavis ouvert, accord retiré, refus actif, dossier d'essai, dossier
+ * plus signé) : le point de carte est retiré (`showOnMap = false`, événement `provisoire.masquee`) et le cache de la
+ * carte est expiré par la revalidation injectée. La fiche et l'accord restent (rien n'est effacé). Inversement, une
+ * page que CE passage a masquée et dont la cause a cessé (refus annulé, préavis levé) retrouve son point : un
+ * masquage décidé par la console, un retrait ou un refus de la personne n'est jamais défait ici (F). Idempotent.
+ * `apporteurId` : un seul dossier, pour le geste de la personne (refus, annulation du refus).
  */
 export async function masquerPagesProvisoiresInvisibles(
   maintenant: Date = new Date(),
   revalider: Revalidateur = revalidateurApplication,
-): Promise<{ examines: number; masquees: number }> {
+  apporteurId?: string,
+): Promise<{ examines: number; masquees: number; reaffichees: number }> {
   const l = await prisma.teamMember.findMany({
     where: {
       category: "apporteur",
-      showOnMap: true,
       provisoireEnLigneAt: { not: null },
       status: { in: [...STATUTS_PARCOURS_PROVISOIRE] },
-      apporteurReseauId: { not: null },
+      apporteurReseauId: apporteurId ?? { not: null },
+      OR: [{ showOnMap: true }, { events: { some: { action: ACTION_MASQUEE } } }],
     },
     select: {
       id: true,
       slug: true,
       status: true,
+      showOnMap: true,
+      latitude: true,
+      longitude: true,
       provisoireEnLigneAt: true,
       erasureRequestedAt: true,
       apporteurReseauId: true,
@@ -483,7 +737,7 @@ export async function masquerPagesProvisoiresInvisibles(
     },
     take: 200,
   });
-  if (l.length === 0) return { examines: 0, masquees: 0 };
+  if (l.length === 0) return { examines: 0, masquees: 0, reaffichees: 0 };
   const ids = l.map((m) => m.apporteurReseauId!);
   const dossiers = new Map(
     (
@@ -509,7 +763,9 @@ export async function masquerPagesProvisoiresInvisibles(
     ).map((a) => [a.apporteurId, a.retireAt] as const),
   );
   const demissions = await demissionsNotifieesDe(ids);
+  const exclus = await exclusionsDePage(ids);
   let masquees = 0;
+  let reaffichees = 0;
   for (const m of l) {
     const d = dossiers.get(m.apporteurReseauId!);
     const etat = etatPublic(
@@ -524,12 +780,34 @@ export async function masquerPagesProvisoiresInvisibles(
         // Pas d'accord n'est pas un retrait : seul un `retireAt` posé masque la page.
         accordRetireAt: accords.get(m.apporteurReseauId!) ?? null,
         preavisOuvert: (d?.resilieAt ?? null) !== null || demissions.has(m.apporteurReseauId!),
+        refusActif: exclus.refus.has(m.apporteurReseauId!),
+        dossierEssai: exclus.essai.has(m.apporteurReseauId!),
       },
     );
-    if (etat !== "invisible") continue;
     try {
-      await prisma.teamMember.update({ where: { id: m.id }, data: { showOnMap: false } });
-      masquees += 1;
+      if (etat === "invisible" && m.showOnMap) {
+        await prisma.teamMember.update({ where: { id: m.id }, data: { showOnMap: false } });
+        await prisma.teamMemberEvent.create({
+          data: { memberId: m.id, action: ACTION_MASQUEE, actor: "systeme", details: {} },
+        });
+        masquees += 1;
+      } else if (etat === "provisoire" && !m.showOnMap && m.latitude !== null) {
+        // Seulement si le DERNIER geste sur ce point est un masquage de ce passage (pas un choix de la console).
+        const dernier = await prisma.teamMemberEvent.findFirst({
+          where: { memberId: m.id, action: { in: [ACTION_MASQUEE, ACTION_REAFFICHEE] } },
+          orderBy: { createdAt: "desc" },
+          select: { action: true },
+        });
+        if (dernier?.action !== ACTION_MASQUEE) continue;
+        await prisma.teamMember.update({ where: { id: m.id }, data: { showOnMap: true } });
+        await prisma.teamMemberEvent.create({
+          data: { memberId: m.id, action: ACTION_REAFFICHEE, actor: "systeme", details: {} },
+        });
+        reaffichees += 1;
+      } else {
+        // Page visible et point inchangé, ou déjà masquée : le geste de la personne rafraîchit tout de même le cache.
+        if (apporteurId === undefined) continue;
+      }
       await revalider(
         m.slug,
         cheminsZoneCollaborateur({
@@ -539,8 +817,8 @@ export async function masquerPagesProvisoiresInvisibles(
         }),
       );
     } catch (err) {
-      signalerErreurReseau("page provisoire : point de carte non retiré", err);
+      signalerErreurReseau("page provisoire : point de carte non mis à jour", err);
     }
   }
-  return { examines: l.length, masquees };
+  return { examines: l.length, masquees, reaffichees };
 }

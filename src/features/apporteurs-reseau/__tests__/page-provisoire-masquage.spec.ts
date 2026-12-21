@@ -11,6 +11,9 @@ const h = vi.hoisted(() => ({
   dossiers: vi.fn(),
   accords: vi.fn(),
   resiliations: vi.fn(),
+  refus: vi.fn(),
+  evenementDernier: vi.fn(),
+  evenementCree: vi.fn(),
 }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
@@ -18,6 +21,8 @@ vi.mock("@/lib/prisma", () => ({
     apporteurReseau: { findMany: h.dossiers },
     apporteurPageProvisoireAccord: { findMany: h.accords },
     apporteurResiliation: { findMany: h.resiliations },
+    teamPageRefus: { findMany: h.refus },
+    teamMemberEvent: { findFirst: h.evenementDernier, create: h.evenementCree },
   },
 }));
 vi.mock("@/server/equipe/interrupteurs", () => ({
@@ -36,6 +41,9 @@ const fiche = (id: string, apporteur: string, enLigne: Date) => ({
   status: "provisoire",
   provisoireEnLigneAt: enLigne,
   erasureRequestedAt: null,
+  showOnMap: true,
+  latitude: 45,
+  longitude: 5,
   apporteurReseauId: apporteur,
   departmentCode: "38",
   citySlug: null,
@@ -46,6 +54,9 @@ beforeEach(() => {
   vi.clearAllMocks();
   h.maj.mockResolvedValue({});
   h.resiliations.mockResolvedValue([]);
+  h.refus.mockResolvedValue([]);
+  h.evenementDernier.mockResolvedValue(null);
+  h.evenementCree.mockResolvedValue({});
 });
 
 describe("masquerPagesProvisoiresInvisibles", () => {
@@ -74,7 +85,7 @@ describe("masquerPagesProvisoiresInvisibles", () => {
     );
     const revalider = vi.fn(async () => undefined);
     const r = await masquerPagesProvisoiresInvisibles(T, revalider);
-    expect(r).toEqual({ examines: 4, masquees: 2 });
+    expect(r).toMatchObject({ examines: 4, masquees: 2 });
     expect(h.maj.mock.calls.map((c) => c[0])).toEqual([
       { where: { id: "preavis" }, data: { showOnMap: false } },
       { where: { id: "retiree" }, data: { showOnMap: false } },
@@ -98,12 +109,12 @@ describe("masquerPagesProvisoiresInvisibles", () => {
     ]);
     h.accords.mockResolvedValue([]);
     const r = await masquerPagesProvisoiresInvisibles(T, vi.fn());
-    expect(r).toEqual({ examines: 1, masquees: 0 });
+    expect(r).toMatchObject({ examines: 1, masquees: 0 });
     expect(h.maj).not.toHaveBeenCalled();
   });
   it("aucune page en ligne sur la carte : aucune écriture", async () => {
     h.membres.mockResolvedValue([]);
-    expect(await masquerPagesProvisoiresInvisibles(T, vi.fn())).toEqual({
+    expect(await masquerPagesProvisoiresInvisibles(T, vi.fn())).toMatchObject({
       examines: 0,
       masquees: 0,
     });
@@ -130,7 +141,77 @@ describe("masquerPagesProvisoiresInvisibles : démission notifiée", () => {
     ]);
     const revalider = vi.fn(async () => undefined);
     const r = await masquerPagesProvisoiresInvisibles(T, revalider);
-    expect(r).toEqual({ examines: 1, masquees: 1 });
+    expect(r).toMatchObject({ examines: 1, masquees: 1 });
     expect(h.maj).toHaveBeenCalledWith({ where: { id: "demiss" }, data: { showOnMap: false } });
+  });
+});
+
+describe("refus actif, dossier d'essai, réaffichage (CARTE-2B, 2, C, F)", () => {
+  const dossierSigne = (id: string, extra: object = {}) => ({
+    id,
+    statut: "signe",
+    resilieAt: null,
+    effaceLe: null,
+    contratSigneCle: "c",
+    siren: "000000000",
+    ...extra,
+  });
+  it("refus actif : le point est retiré, le cache expiré tout de suite (geste d'un seul dossier)", async () => {
+    h.membres.mockResolvedValue([fiche("f1", "a1", jours(5))]);
+    h.dossiers.mockResolvedValue([dossierSigne("a1")]);
+    h.accords.mockResolvedValue([]);
+    h.refus.mockResolvedValue([{ apporteurId: "a1" }]);
+    const revalider = vi.fn(async () => true);
+    const r = await masquerPagesProvisoiresInvisibles(T, revalider, "a1");
+    expect(r).toMatchObject({ masquees: 1 });
+    expect(h.maj).toHaveBeenCalledWith({ where: { id: "f1" }, data: { showOnMap: false } });
+    expect(revalider).toHaveBeenCalledTimes(1);
+    expect(h.membres.mock.calls[0]![0].where.apporteurReseauId).toBe("a1");
+  });
+  it("dossier d'essai : le point est retiré", async () => {
+    h.membres.mockResolvedValue([fiche("f1", "a1", jours(5))]);
+    h.dossiers.mockResolvedValue([dossierSigne("a1", { siren: "108018631" })]);
+    h.accords.mockResolvedValue([]);
+    const r = await masquerPagesProvisoiresInvisibles(
+      T,
+      vi.fn(async () => true),
+    );
+    expect(r).toMatchObject({ masquees: 1 });
+  });
+  it("refus annulé : le point masqué par ce passage revient", async () => {
+    h.membres.mockResolvedValue([{ ...fiche("f1", "a1", jours(5)), showOnMap: false }]);
+    h.dossiers.mockResolvedValue([dossierSigne("a1")]);
+    h.accords.mockResolvedValue([]);
+    h.evenementDernier.mockResolvedValue({ action: "provisoire.masquee" });
+    const revalider = vi.fn(async () => true);
+    const r = await masquerPagesProvisoiresInvisibles(T, revalider, "a1");
+    expect(r).toMatchObject({ masquees: 0, reaffichees: 1 });
+    expect(h.maj).toHaveBeenCalledWith({ where: { id: "f1" }, data: { showOnMap: true } });
+    expect(revalider).toHaveBeenCalledTimes(1);
+  });
+  it("point masqué par la console (aucun masquage de ce passage) : jamais remis", async () => {
+    h.membres.mockResolvedValue([{ ...fiche("f1", "a1", jours(5)), showOnMap: false }]);
+    h.dossiers.mockResolvedValue([dossierSigne("a1")]);
+    h.accords.mockResolvedValue([]);
+    h.evenementDernier.mockResolvedValue(null);
+    const r = await masquerPagesProvisoiresInvisibles(
+      T,
+      vi.fn(async () => true),
+    );
+    expect(r).toMatchObject({ reaffichees: 0 });
+    expect(h.maj).not.toHaveBeenCalled();
+  });
+  it("refus toujours actif : le point masqué ne revient pas", async () => {
+    h.membres.mockResolvedValue([{ ...fiche("f1", "a1", jours(5)), showOnMap: false }]);
+    h.dossiers.mockResolvedValue([dossierSigne("a1")]);
+    h.accords.mockResolvedValue([]);
+    h.refus.mockResolvedValue([{ apporteurId: "a1" }]);
+    h.evenementDernier.mockResolvedValue({ action: "provisoire.masquee" });
+    const r = await masquerPagesProvisoiresInvisibles(
+      T,
+      vi.fn(async () => true),
+    );
+    expect(r).toMatchObject({ reaffichees: 0 });
+    expect(h.maj).not.toHaveBeenCalled();
   });
 });

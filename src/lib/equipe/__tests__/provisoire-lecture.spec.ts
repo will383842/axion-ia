@@ -12,12 +12,14 @@ const h = vi.hoisted(() => ({
   accord: vi.fn(),
   accordMany: vi.fn(),
   resMany: vi.fn(),
+  refusMany: vi.fn(),
 }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     teamMember: { findFirst: h.tmFind, findMany: h.tmMany },
     apporteurReseau: { findUnique: h.app, findMany: h.appMany },
     apporteurPageProvisoireAccord: { findUnique: h.accord, findMany: h.accordMany },
+    teamPageRefus: { findMany: h.refusMany },
     apporteurResiliation: { findMany: h.resMany },
   },
 }));
@@ -54,6 +56,8 @@ beforeEach(() => {
     { apporteurId: "a1", retireAt: null, departementCode: "38", afficherVille: false },
   ]);
   h.resMany.mockResolvedValue([]);
+  h.appMany.mockResolvedValue([]);
+  h.refusMany.mockResolvedValue([]);
   h.tmFind.mockResolvedValue(LIGNE);
   h.app.mockResolvedValue({
     statut: "signe",
@@ -314,5 +318,50 @@ describe("listPointsProvisoires : accord retiré, préavis (D9)", () => {
   it("préavis ouvert : aucun point", async () => {
     h.appMany.mockResolvedValue([{ id: "a1", resilieAt: new Date("2026-12-19T08:00:00Z") }]);
     expect(await listPointsProvisoires(MAINTENANT)).toHaveLength(0);
+  });
+});
+
+describe("refus actif et dossier d'essai (CARTE-2B, 2 et C)", () => {
+  it("refus actif : la page est en 404 (null)", async () => {
+    h.refusMany.mockResolvedValue([{ apporteurId: "a1" }]);
+    expect(await lireFicheProvisoire("marie-isere", MAINTENANT)).toBeNull();
+  });
+  it("refus annulé par la personne : la page revient", async () => {
+    h.refusMany.mockResolvedValue([]);
+    expect(await lireFicheProvisoire("marie-isere", MAINTENANT)).toMatchObject({
+      slug: "marie-isere",
+    });
+  });
+  it("refus actif : aucun point sur la carte", async () => {
+    h.tmMany.mockResolvedValue([
+      { ...LIGNE, category: "apporteur", citySlug: null, latitude: 45, longitude: 5 },
+    ]);
+    h.appMany.mockResolvedValue([{ id: "a1", resilieAt: null }]);
+    expect(await listPointsProvisoires(MAINTENANT)).toHaveLength(1);
+    h.refusMany.mockResolvedValue([{ apporteurId: "a1" }]);
+    expect(await listPointsProvisoires(MAINTENANT)).toHaveLength(0);
+  });
+  it("dossier d'essai (SIREN de la Société ou note « ESSAI recette ») : ni page ni point", async () => {
+    h.tmMany.mockResolvedValue([
+      { ...LIGNE, category: "apporteur", citySlug: null, latitude: 45, longitude: 5 },
+    ]);
+    h.appMany.mockResolvedValue([{ id: "a1", resilieAt: null, siren: "108018631" }]);
+    expect(await lireFicheProvisoire("marie-isere", MAINTENANT)).toBeNull();
+    expect(await listPointsProvisoires(MAINTENANT)).toHaveLength(0);
+    h.appMany.mockResolvedValue([
+      {
+        id: "a1",
+        resilieAt: null,
+        siren: "000000000",
+        noteInterne: "ESSAI recette 10/12/2026 : x",
+      },
+    ]);
+    expect(await lireFicheProvisoire("marie-isere", MAINTENANT)).toBeNull();
+  });
+  it("majuscule au prénom saisi tout en minuscules, à l'affichage", async () => {
+    h.tmFind.mockResolvedValue({ ...LIGNE, firstName: "jean-marc" });
+    expect(await lireFicheProvisoire("marie-isere", MAINTENANT)).toMatchObject({
+      prenom: "Jean-Marc",
+    });
   });
 });

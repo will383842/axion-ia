@@ -46,6 +46,8 @@ export const STATUTS_PARCOURS_PROVISOIRE: ReadonlySet<string> = new Set([
   "en_apercu",
   "en_preparation",
   "a_valider",
+  // Renvoi en brouillon par la console : la page générique reste en ligne (`provisoireEnLigneAt` reste exigé).
+  "brouillon",
 ]);
 
 /** Version du texte de l'accord (figé : on ajoute une version, on ne modifie jamais). */
@@ -164,6 +166,10 @@ export function etatPublic(
     accordRetireAt?: Date | null;
     /** Préavis ouvert (démission) : retrait immédiat de la provisoire (D9). */
     preavisOuvert?: boolean;
+    /** Refus actif de la personne (« Je ne souhaite pas de page ») : 404, hors carte (CARTE-2B, 2). */
+    refusActif?: boolean;
+    /** Dossier d'essai : jamais de page ni de point (CARTE-2B, C). */
+    dossierEssai?: boolean;
   },
 ): EtatPublic {
   if (fiche.status === "publie") return "publie";
@@ -172,6 +178,7 @@ export function etatPublic(
   if (fiche.erasureRequestedAt) return "invisible";
   if (!contexte.dossierSigne) return "invisible";
   if (contexte.accordRetireAt || contexte.preavisOuvert) return "invisible";
+  if (contexte.refusActif || contexte.dossierEssai) return "invisible";
   return "provisoire";
 }
 

@@ -107,14 +107,19 @@ describe("etatPublic", () => {
     );
   });
   it("provisoire visible pendant tout le parcours de « Ma page »", () => {
-    for (const status of ["provisoire", "en_apercu", "en_preparation", "a_valider"])
+    for (const status of ["provisoire", "en_apercu", "en_preparation", "a_valider", "brouillon"])
       expect(etatPublic({ ...base, status }, ctx)).toBe("provisoire");
   });
-  it("invisible sans mise en ligne, brouillon, retire, effacement, dossier non signé", () => {
+  it("invisible sans mise en ligne, retire, effacement, dossier non signé", () => {
     expect(etatPublic({ ...base, provisoireEnLigneAt: null }, ctx)).toBe("invisible");
     expect(etatPublic(base, { ...ctx, accordRetireAt: ctx.maintenant })).toBe("invisible");
     expect(etatPublic(base, { ...ctx, preavisOuvert: true })).toBe("invisible");
-    expect(etatPublic({ ...base, status: "brouillon" }, ctx)).toBe("invisible");
+    // Brouillon : la page générique reste en ligne si `provisoireEnLigneAt` est posé (D), sinon invisible.
+    expect(etatPublic({ ...base, status: "brouillon", provisoireEnLigneAt: null }, ctx)).toBe(
+      "invisible",
+    );
+    expect(etatPublic(base, { ...ctx, refusActif: true })).toBe("invisible");
+    expect(etatPublic(base, { ...ctx, dossierEssai: true })).toBe("invisible");
     expect(etatPublic({ ...base, status: "retire" }, ctx)).toBe("invisible");
     expect(etatPublic({ ...base, erasureRequestedAt: MAINTENANT }, ctx)).toBe("invisible");
     expect(etatPublic(base, { ...ctx, dossierSigne: false })).toBe("invisible");

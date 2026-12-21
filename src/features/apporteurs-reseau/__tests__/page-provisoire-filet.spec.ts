@@ -18,6 +18,8 @@ const h = vi.hoisted(() => ({
   tmCreate: vi.fn(),
   evenementsAFaire: vi.fn(),
   signaler: vi.fn(),
+  refus: vi.fn(),
+  dossierTx: vi.fn(),
 }));
 
 vi.mock("@/lib/prisma", () => ({
@@ -25,6 +27,7 @@ vi.mock("@/lib/prisma", () => ({
     apporteurReseau: { findMany: h.candidats, findUnique: h.dossier },
     apporteurPageProvisoireAccord: { findUnique: h.accord, findMany: vi.fn(async () => []) },
     teamMember: { findMany: h.fiches, findUnique: h.fiche },
+    teamPageRefus: { findMany: h.refus },
     teamMemberEvent: { findMany: h.evenementsAFaire, findFirst: vi.fn(), create: vi.fn() },
     communeGeo: { findUnique: vi.fn() },
     city: { findFirst: vi.fn(async () => null) },
@@ -36,6 +39,9 @@ vi.mock("@/lib/prisma", () => ({
           create: h.tmCreate,
         },
         teamMemberEvent: { create: vi.fn() },
+        teamPageRefus: { findFirst: async () => null },
+        apporteurReseau: { findUnique: h.dossierTx },
+        apporteurResiliation: { findFirst: async () => null },
         authorProfile: { findUnique: async () => null },
       }),
   },
@@ -75,6 +81,8 @@ beforeEach(() => {
   vi.clearAllMocks();
   h.interrupteur.mockResolvedValue(true);
   h.fiches.mockResolvedValue([]);
+  h.refus.mockResolvedValue([]);
+  h.dossierTx.mockResolvedValue({ statut: "signe", resilieAt: null, effaceLe: null });
   h.accord.mockResolvedValue(null);
   h.fiche.mockResolvedValue(null);
   h.exclusion.mockResolvedValue(null);
@@ -112,16 +120,36 @@ describe("rattraperPagesProvisoires", () => {
     expect(h.candidats.mock.calls[0]![0].where).toEqual({
       statut: "signe",
       signeParSocieteAt: { not: null },
-      contratSigneCle: { not: null },
-      siren: { not: null },
+      // Valeurs nulles ET chaînes vides écartées en base (7).
+      AND: [
+        { contratSigneCle: { not: null } },
+        { contratSigneCle: { not: "" } },
+        { siren: { not: null } },
+        { siren: { not: "" } },
+      ],
       resilieAt: null,
       effaceLe: null,
     });
   });
 
+  it("les refus actifs sont exclus en base (la requête les écarte, ils ne consomment aucune tentative)", async () => {
+    h.refus.mockResolvedValue([{ apporteurId: "r1" }]);
+    h.candidats.mockResolvedValue([]);
+    await rattraperPagesProvisoires(T, vi.fn());
+    expect(h.candidats.mock.calls[0]![0].where.id).toEqual({ notIn: ["r1"] });
+  });
+
   it("une page déjà là (même retirée) n'est jamais recréée : le filet l'écarte", async () => {
     h.candidats.mockResolvedValue([{ id: "a1" }, { id: "a2" }]);
-    h.fiches.mockResolvedValue([{ apporteurReseauId: "a1" }]);
+    h.fiches.mockResolvedValue([
+      {
+        apporteurReseauId: "a1",
+        status: "provisoire",
+        provisoireEnLigneAt: new Date("2026-12-10T00:00:00Z"),
+        publishedAt: null,
+        withdrawnAt: null,
+      },
+    ]);
     h.dossier.mockResolvedValue(dossier("a2", "1 rue A, 38000 Grenoble"));
     const r = await rattraperPagesProvisoires(
       T,
