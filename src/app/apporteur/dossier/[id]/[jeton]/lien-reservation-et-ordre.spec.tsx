@@ -187,13 +187,19 @@ describe("« Mes entreprises » : la liste en haut dès qu'il y a une déclarati
     expect(formulaire).toBeLessThan(comment);
     expect(html).toMatch(/<details[^>]*>\s*<summary[^>]*>Comment ça se passe/);
     expect(html).toContain("min-h-[48px]");
+    // Bandeau fixe de 56 px sous 900 px : le titre du formulaire ne passe pas dessous.
+    expect(html).toContain("scroll-mt-[72px] min-[900px]:scroll-mt-4");
   });
   it("aucune déclaration : ni bouton, ni <details>, explication visible avant le formulaire", async () => {
     h.declarations = [];
     const html = await rendre();
     expect(html).not.toContain('href="#declarer"');
+    expect(html).not.toContain("scroll-mt-");
     expect(html).not.toMatch(/<details[^>]*>\s*<summary[^>]*>Comment ça se passe/);
     expect(place(html, "Comment ça se passe")).toBeGreaterThan(-1);
-    expect(place(html, "Comment ça se passe")).toBeLessThan(place(html, "<form"));
+    // Le premier <form> de la page est la déconnexion du cadre : on prend celui de la déclaration.
+    const formDeclaration = html.indexOf("<form", html.indexOf('id="declarer"'));
+    expect(formDeclaration).toBeGreaterThan(-1);
+    expect(place(html, "Comment ça se passe")).toBeLessThan(formDeclaration);
   });
 });
