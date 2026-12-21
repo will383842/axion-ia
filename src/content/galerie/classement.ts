@@ -359,6 +359,68 @@ export const MODULE_DES_VITRINES_HORS_GRAINE: Readonly<Record<string, string>> =
   [`${A}logo-horizontal-fond-blanc-bordure-orange`]: "logo",
 };
 
+/**
+ * Familles de classement des 32 visuels « transformation » et « architecte IA » (décembre 2026,
+ * lots banque-transfo-2026-12 et banque-archi-2026-12). Ces images sont du module `proposition` :
+ * leur famille est donc portée ici, à part de `THEME_DES_IMAGES` (réservé aux 82 images de la
+ * mise en place). DONNÉES SEULES, comme le reste du fichier : chaque image a été regardée avant
+ * d'être rangée (test : classement.familles-2027.spec.ts).
+ */
+export interface FamilleGalerie {
+  readonly cle: string;
+  readonly titre: string;
+}
+
+export const FAMILLES_TRANSFORMATION: ReadonlyArray<FamilleGalerie> = [
+  { cle: "charges-couts", titre: "Charges et coûts" },
+  { cle: "marge-rentabilite", titre: "Marge et rentabilité" },
+  { cle: "chiffre-affaires-ventes", titre: "Chiffre d'affaires et ventes" },
+  { cle: "productivite", titre: "Productivité" },
+  { cle: "transformation", titre: "Transformation" },
+  { cle: "architecture-ia", titre: "Architecture IA" },
+];
+
+export const FAMILLE_DES_IMAGES_2027: Readonly<Record<string, string>> = {
+  // — charges-couts (6) —
+  [`${A}charges-de-personnel-allegees-ia-carre`]: "charges-couts",
+  [`${A}couts-moins-de-saisie-d-erreurs-de-reprises-ia-carre`]: "charges-couts",
+  [`${A}masse-salariale-croissance-sans-recruter-ia-carre`]: "charges-couts",
+  [`${A}frais-generaux-administratif-allege-ia-carre`]: "charges-couts",
+  [`${A}erreurs-de-saisie-donnees-d-un-outil-a-l-autre-ia-carre`]: "charges-couts",
+  [`${A}plus-de-clients-moins-de-charges-ia-carre`]: "charges-couts",
+  // — marge-rentabilite (5) —
+  [`${A}marge-produire-autant-avec-moins-de-couts-ia-carre`]: "marge-rentabilite",
+  [`${A}rentabilite-taches-automatisees-ia-carre`]: "marge-rentabilite",
+  [`${A}resultat-compte-de-resultat-ia-carre`]: "marge-rentabilite",
+  [`${A}couts-maitrises-marge-renforcee-ia-carre`]: "marge-rentabilite",
+  [`${A}transformer-couts-en-marge-tache-par-tache-ia-carre`]: "marge-rentabilite",
+  // — chiffre-affaires-ventes (5) —
+  [`${A}chiffre-d-affaires-prospects-rendez-vous-ia-carre`]: "chiffre-affaires-ventes",
+  [`${A}ventes-prospection-en-continu-ia-carre`]: "chiffre-affaires-ventes",
+  [`${A}devis-envoyes-avant-vos-concurrents-ia-carre`]: "chiffre-affaires-ventes",
+  [`${A}appels-d-offres-reponses-preparees-plus-vite-ia-carre`]: "chiffre-affaires-ventes",
+  [`${A}tresorerie-devis-factures-relances-ia-carre`]: "chiffre-affaires-ventes",
+  // — productivite (4) —
+  [`${A}productivite-equipes-concentrees-sur-l-essentiel-ia-carre`]: "productivite",
+  [`${A}faire-plus-a-effectif-egal-ia-carre`]: "productivite",
+  [`${A}taches-repetitives-automatisation-de-bout-en-bout-ia-carre`]: "productivite",
+  [`${A}delais-de-la-demande-a-la-reponse-sans-attente-ia-carre`]: "productivite",
+  // — transformation (4) —
+  [`${A}entreprise-change-de-dimension-ia-carre`]: "transformation",
+  [`${A}des-resultats-pas-des-gadgets-ia-carre`]: "transformation",
+  [`${A}concurrents-distances-prendre-de-l-avance-ia-carre`]: "transformation",
+  [`${A}entreprise-augmentee-partout-en-france-ia-carre`]: "transformation",
+  // — architecture-ia (8) —
+  [`${A}architecte-ia-2027-structure-durable-carre`]: "architecture-ia",
+  [`${A}architecte-ia-gagner-plus-outils-choisis-carre`]: "architecture-ia",
+  [`${A}architecte-ia-proteger-la-marge-depenses-inutiles-carre`]: "architecture-ia",
+  [`${A}architecte-ia-voir-loin-des-2027-carre`]: "architecture-ia",
+  [`${A}architecte-ia-reduire-les-couts-bon-modele-carre`]: "architecture-ia",
+  [`${A}architecte-ia-equipes-produisent-plus-donnees-connectees-carre`]: "architecture-ia",
+  [`${A}architecte-ia-du-bricolage-au-solide-2027-carre`]: "architecture-ia",
+  [`${A}architecte-ia-cap-rentabilite-feuille-de-route-carre`]: "architecture-ia",
+};
+
 /** Phrase affichée à la place de toute licence sur un logo d'Axion IA (décision du propriétaire). */
 export const MENTION_LOGO_DROITS_RESERVES = "Logo Axion IA : tous droits réservés.";
 
