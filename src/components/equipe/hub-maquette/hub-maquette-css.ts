@@ -3749,7 +3749,8 @@ export const CSS_HUB = `.hubm {
   display: none;
 }
 @media (hover: none) {
-  .hubm .pt .dot.souris {
+  .hubm .pt .dot.souris,
+  .hubm .pt .siege-dot.souris {
     display: none;
   }
   .hubm .pt .tact {
@@ -4239,11 +4240,25 @@ export const CSS_HUB = `.hubm {
   --rc: var(--color-terracotta);
 }
 .hubm .siege-m {
+  position: relative;
+  display: grid;
+  place-items: center;
   width: 34px;
   height: 34px;
+  flex: none;
+  color: var(--rc);
+}
+.hubm .siege-m .mk {
+  width: 26px;
+  height: 26px;
+  color: var(--rc);
+}
+.hubm .siege-m::after {
+  content: "";
+  position: absolute;
+  inset: 0;
   border-radius: 50%;
   border: 2px dashed var(--rc);
-  flex: none;
 }
 .hubm .siege-dot {
   position: absolute;
@@ -4262,8 +4277,21 @@ export const CSS_HUB = `.hubm {
   height: 26px;
   filter: drop-shadow(0 2px 3px rgba(40, 20, 0, 0.45));
 }
+.hubm .siege-dot.tact {
+  cursor: pointer;
+}
 .hubm .siege-dot:focus-visible {
   outline: 3px solid var(--color-paper);
   outline-offset: 3px;
+}
+
+/* Points plus petits (consigne CARTE-1) : marque 26 px à l'ordinateur, 22 px sous 480 px. */
+.hubm .carte {
+  --sz: 26px;
+}
+@media (max-width: 479px) {
+  .hubm .carte {
+    --sz: 22px;
+  }
 }
 `;

@@ -20,6 +20,7 @@ import { CLIENT_SECTORS } from "@/content/sectors";
 import { termesPourOffre } from "@/content/maillage-glossaire";
 import { getVillesCitablesMaillage } from "@/content/villes/core";
 import { lireCarteCollaborateurs } from "@/lib/equipe/carte-source";
+import { lireMiniFichesCarte } from "@/lib/equipe/mini-fiche-carte";
 
 import {
   CLE_HUB,
@@ -50,6 +51,7 @@ const PRIX_MONTANT = PRIX_HT.replace(/\s+HT$/, "");
 
 export async function CorpsAuditHub2027() {
   const { fiches } = await lireCarteCollaborateurs();
+  const miniFiches = await lireMiniFichesCarte();
   return (
     <CadrePage2027 cle={CLE_HUB}>
       <FeuillePage2027 cle={FEUILLE} />
@@ -618,7 +620,7 @@ export async function CorpsAuditHub2027() {
         <div className="in fm-france">
           {fiches.length > 0 ? (
             <div className="au-carte-fr">
-              <CarteFranceUnique usage="collaborateurs" fiches={fiches} />
+              <CarteFranceUnique usage="collaborateurs" fiches={fiches} miniFiches={miniFiches} />
             </div>
           ) : (
             <img

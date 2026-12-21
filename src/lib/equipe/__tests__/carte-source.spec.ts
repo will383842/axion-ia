@@ -203,4 +203,12 @@ describe("lireCarteCollaborateurs : source unique de la carte", () => {
     const { fiches } = await lireCarteCollaborateurs();
     expect(fiches.map((f) => f.slug)).toEqual(expect.arrayContaining(["alice", "bruno", "chloe"]));
   });
+
+  it("page provisoire : marquée `provisoire` même sans date de fin, une page publiée ne l'est jamais", async () => {
+    lecture.points = [point({ slug: "pub" })];
+    lecture.provisoires = [point({ slug: "prov" })];
+    const { fiches } = await lireCarteCollaborateurs();
+    expect(fiches.find((f) => f.slug === "prov")?.provisoire).toBe(true);
+    expect(fiches.find((f) => f.slug === "pub")?.provisoire).toBeUndefined();
+  });
 });
