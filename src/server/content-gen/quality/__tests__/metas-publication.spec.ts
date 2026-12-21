@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { couperAuMot, couperMetaDescription, preparerMetas } from "../metas-publication";
-import { META_LENGTH } from "../../shared/meta-length";
 
 const vide = {
   titres: new Set<string>(),

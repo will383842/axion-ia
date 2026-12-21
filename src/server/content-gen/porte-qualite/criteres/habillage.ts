@@ -38,7 +38,6 @@ const TYPES_ARTICLE: ReadonlySet<string> = new Set([
   "barometer_insight",
 ]);
 
-const MARQUE = /axion[\s-]?ia(?:\.com)?/gi;
 const FIN_DE_PHRASE = /[.!?»)"”]$/;
 const MARKDOWN_TITRE_DEBUT = /^#{1,6}\s+\S/;
 const MARKDOWN_GRAS = /\*\*[^*\s][^*]*\*\*|__[^_\s][^_]*__/;
