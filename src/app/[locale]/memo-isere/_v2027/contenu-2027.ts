@@ -19,7 +19,7 @@ export const CANAL = "Vu dans Le Mémo de l’Isère · près de chez vous";
 export const H1 = { avant: "Présentez la Journée IA à vos ", accent: "contacts" } as const;
 export const APPUI = "Nous faisons le reste.";
 export const EN_BREF =
-  "Vous avez lu notre annonce dans Le Mémo de l’Isère : Axion-IA.com recherche des apporteurs d’affaires. Vous présentez la Journée IA aux dirigeants que vous connaissez ; Axion-IA.com prend le relais, anime la journée dans leurs locaux, et vous touchez une commission sur chaque journée payée. Un dossier de 3 minutes, sans CV.";
+  "Vous avez lu notre annonce dans Le Mémo de l’Isère : Axion-IA.com recherche des apporteurs d’affaires. Vous présentez la Journée IA aux dirigeants que vous connaissez ; Axion-IA.com prend le relais, anime la journée dans leurs locaux, avec une commission sur chaque journée payée. Un dossier de 3 minutes, sans CV.";
 export const BOUTON = "Compléter mon dossier";
 export const HREF_DOSSIER = `/fr${DOSSIER_COMPLET_PATH}?depuis=memo-isere`;
 export const MICRO = "Sans CV · sans exclusivité · 3 minutes";
@@ -69,7 +69,7 @@ export const FAQ: ReadonlyArray<{ q: string; r: string }> = [
   },
   {
     q: "Combien puis-je gagner ?",
-    r: "Vous touchez une commission sur chaque Journée IA payée par une entreprise que vous avez présentée. Le détail figure dans le contrat, à lire avant de signer. Aucun revenu n’est promis.",
+    r: "Une commission est prévue sur chaque Journée IA payée par une entreprise que vous avez présentée. Le détail figure dans le contrat, à lire avant de signer. Aucun revenu n’est promis.",
   },
 ];
 export const LIENS_FAQ = [
