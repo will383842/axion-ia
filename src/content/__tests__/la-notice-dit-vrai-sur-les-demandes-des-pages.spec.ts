@@ -24,7 +24,7 @@ const PHRASES_FR = [
   "Le collaborateur peut nous indiquer s'il a pu vous joindre, le nom de la personne qu'il a eue, quand et par quel moyen, la suite que vous souhaitez et sa date et, si vous ne souhaitez pas de suite, la raison que vous lui avez donnée. Il peut ajouter une courte note. Vous pouvez demander à lire ces informations.",
   "Nous utilisons ces informations pour répondre à votre demande, vous adresser des messages adaptés à votre situation et calculer la commission du collaborateur. Vous pouvez vous opposer à nos messages à tout moment, sans donner de raison.",
   "Si le collaborateur n'a pas réussi à vous joindre, nous pouvons vous envoyer un court message pour vous le dire.",
-  'Nous vous appelons, ou le collaborateur vous appelle, seulement si vous avez coché la case "être rappelé(e)" ou si vous le demandez ensuite. Cet accord vaut pour cette demande seulement.',
+  'Sous la nouvelle règle, nous vous appelons, ou le collaborateur vous appelle, seulement si vous avez coché la case "être rappelé(e)" ou si vous le demandez ensuite. Cet accord vaut pour cette demande seulement.',
   "Le collaborateur est indépendant : il n'est pas salarié d'Axion-IA.com. AXION IA SAS et lui sont chacun responsables de l'usage qu'ils font de vos données.",
   "Nous traitons votre demande pour répondre aux démarches que vous avez faites avant un éventuel contrat (RGPD, article 6.1.b). La transmission au collaborateur, l'adaptation de nos messages et le calcul de sa commission reposent sur notre intérêt légitime (article 6.1.f).",
 ];
@@ -190,7 +190,7 @@ describe("la notice dit vrai sur les demandes des pages de collaborateurs", () =
   it("la conservation est de trois ans, mise à l'écart, sans suppression automatique annoncée (FR et EN)", () => {
     const fr = section("fr")!.body;
     expect(fr).toContain(
-      "trois ans à compter de leur réception ou du dernier contact venu de la personne, puis nous les retirons de nos outils de prospection et ne les conservons que le temps nécessaire à la preuve des commissions, dans la limite de cinq ans",
+      "trois ans à compter de leur réception ou du dernier contact venu de vous, puis nous les retirons de nos outils de prospection et ne les conservons que le temps nécessaire à la preuve des commissions, dans la limite de cinq ans",
     );
     expect(fr).not.toContain("puis mise à l'écart");
     expect(fr).toContain("Elles ne sont pas supprimées automatiquement");
