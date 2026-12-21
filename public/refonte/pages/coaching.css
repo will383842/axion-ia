@@ -993,3 +993,31 @@
 .p27 .p27-sec--safran .p27-acc {
   color: var(--color-terracotta-deep);
 }
+
+/* FAQ : signe « + » (« − » ouverte) à l'ordinateur, comme la maquette ; « Plus de questions » n'en porte pas. */
+@media (min-width: 900px) {
+  .p27 .cch-qs details:not(.cch-autres) > summary {
+    list-style: none;
+    justify-content: space-between;
+    gap: var(--s-2);
+  }
+  .p27 .cch-qs details:not(.cch-autres) > summary::-webkit-details-marker {
+    display: none;
+  }
+  .p27 .cch-qs details:not(.cch-autres) > summary::after {
+    content: "+";
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border: 1.5px solid var(--color-terracotta-deep);
+    border-radius: 50%;
+    color: var(--color-terracotta-deep);
+    font-weight: 800;
+    line-height: 1;
+  }
+  .p27 .cch-qs details[open]:not(.cch-autres) > summary::after {
+    content: "\2212";
+  }
+}

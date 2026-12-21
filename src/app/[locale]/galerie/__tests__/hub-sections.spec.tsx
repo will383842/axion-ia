@@ -39,6 +39,11 @@ import GalleryIndexPage from "../page";
 import { buildQueryString } from "../filtres";
 import { HUB_GENERAL_FR, TITRES_SECTIONS } from "../hub-contenu";
 
+vi.mock("@/lib/refonte/choix", () => ({
+  pageNouvelle: async () => false,
+  avecApercu: (_: string, meta: unknown) => meta,
+}));
+
 const decoder = (html: string): string =>
   html
     .replace(/&#x27;/g, "'")

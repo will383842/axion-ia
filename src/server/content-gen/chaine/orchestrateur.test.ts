@@ -1485,3 +1485,54 @@ describe("SEO : voie dépôt", () => {
     expect(d.correctionsARelire.map((c) => c.probleme)).toContain("marque_non_normalisee");
   });
 });
+
+describe("lancerContenu : diagnostic gardé à l'abandon (colonne preuve)", () => {
+  it("pas_d_angle du stratège : la preuve (erreur de schéma + extrait borné) arrive au refus", async () => {
+    vi.mocked(strategeBrief).mockResolvedValue({
+      verdict: "pas_d_angle",
+      raison: "Aucun angle",
+      codeRefus: "pas_d_angle",
+      diagnostic: "erreur de schéma (1re lecture) : x\nextrait brut du rôle : {…}",
+    } as never);
+    const lignes: Array<{ code: string; preuve?: string | undefined }> = [];
+    const { p } = ports(async () => porteOk);
+    const r = await lancerContenu(besoin, {
+      ...p,
+      enregistrerRefus: async (l) => void lignes.push({ code: l.code, preuve: l.preuve }),
+    });
+    expect(r).toMatchObject({ issue: "abandonne", code: "pas_d_angle" });
+    expect(lignes).toEqual([
+      { code: "pas_d_angle", preuve: expect.stringContaining("extrait brut du rôle") },
+    ]);
+  });
+
+  it("brief illisible : abandon « autre » avec la preuve ; la preuve est bornée", async () => {
+    vi.mocked(strategeBrief).mockResolvedValue({
+      verdict: "illisible",
+      raison: "Brief illisible (JSON hors schéma)",
+      diagnostic: "z".repeat(20_000),
+    } as never);
+    const lignes: Array<{ preuve?: string | undefined }> = [];
+    const { p } = ports(async () => porteOk);
+    await lancerContenu(besoin, {
+      ...p,
+      enregistrerRefus: async (l) => void lignes.push({ preuve: l.preuve }),
+    });
+    expect(lignes[0]!.preuve!.length).toBeLessThanOrEqual(4500);
+  });
+
+  it("sans diagnostic : aucune preuve inventée", async () => {
+    vi.mocked(strategeBrief).mockResolvedValue({
+      verdict: "pas_de_matiere",
+      raison: "r",
+      codeRefus: "pas_de_matiere",
+    } as never);
+    const lignes: Array<Record<string, unknown>> = [];
+    const { p } = ports(async () => porteOk);
+    await lancerContenu(besoin, {
+      ...p,
+      enregistrerRefus: async (l) => void lignes.push(l as never),
+    });
+    expect(lignes[0]).not.toHaveProperty("preuve");
+  });
+});

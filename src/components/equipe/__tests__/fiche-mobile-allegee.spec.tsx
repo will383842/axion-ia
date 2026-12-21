@@ -214,8 +214,10 @@ describe("PC-MOBILE-2 · fiche allégée sur téléphone", () => {
   });
 
   it("carte de France : chiffres et légende restent visibles sur téléphone, étiquette gardée à 8 px des bords", () => {
-    expect(racine.querySelector("#partout-en-france .rn")?.classList.contains("dbl")).toBe(false);
-    for (const l of racine.querySelectorAll("#partout-en-france ul.leg"))
+    expect(racine.querySelector("#partout-en-france dl")?.classList.contains("dbl")).toBe(false);
+    for (const l of racine.querySelectorAll(
+      '#partout-en-france ul[aria-label="Légende de la carte"]',
+    ))
       expect(l.classList.contains("dbl")).toBe(false);
     const css = CSS_FICHE_V4_MOBILE;
     expect(css).toContain("--xn");

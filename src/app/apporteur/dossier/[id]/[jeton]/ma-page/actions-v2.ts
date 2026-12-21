@@ -62,6 +62,7 @@ const CODES_CONNUS = new Set([
   "intitule",
   "presentation",
   "etape",
+  "etape_courte",
   "secteur",
   "secteur_autre",
   "secteurs_nombre",
@@ -309,7 +310,13 @@ function codesDuSchema(reponses: Record<string, string>, avecPhoto: boolean): st
   if (!parse.success) {
     for (const issue of parse.error.issues) {
       const champ = String(issue.path[1] ?? issue.path[0] ?? "");
-      if (/^etape_/.test(champ)) ajouter("etape");
+      if (
+        /^etape_\d_texte$/.test(champ) &&
+        issue.code === "too_small" &&
+        (reponses[champ] ?? "").trim() !== ""
+      )
+        ajouter("etape_courte");
+      else if (/^etape_/.test(champ)) ajouter("etape");
       else if (/^secteur_/.test(champ)) ajouter("secteur");
       else if (CODES_CONNUS.has(champ)) ajouter(champ);
       else ajouter("erreur");

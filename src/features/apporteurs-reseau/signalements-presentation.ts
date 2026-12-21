@@ -31,7 +31,9 @@ export type Signalement =
     }
   | { type: "facture_recente"; nombre: number; posterieureA?: Date; demandeRecueLe?: Date }
   | { type: "devis_recent"; nombre: number; posterieurA?: Date; demandeRecueLe?: Date }
-  | { type: "devis_signe_non_facture"; nombre: number; demandeRecueLe?: Date };
+  | { type: "devis_signe_non_facture"; nombre: number; demandeRecueLe?: Date }
+  /** Fiche client ACTIVE de même SIREN (établissement compris), sans facture récente : indication console seule. */
+  | { type: "deja_cliente" };
 
 /**
  * Un signalement qui fait de l'entreprise une entreprise « déjà connue » : tout élément, SAUF ceux postérieurs à la
@@ -47,6 +49,10 @@ export function signalementDejaConnue(s: Signalement): boolean {
       return s.posterieurA === undefined && s.demandeRecueLe === undefined;
     case "devis_signe_non_facture":
       return s.demandeRecueLe === undefined;
+    case "deja_cliente":
+      // Indication pour l'équipe (recette lot 2, D2) : le contrat 3.3 ne fait pas d'un client actif sans facture,
+      // devis récent ni devis signé une entreprise « connue » ; la règle d'attribution ne change donc pas.
+      return false;
   }
 }
 
@@ -77,6 +83,12 @@ export async function lireSignalements(
    * inchangé). Absent : comportement inchangé.
    */
   receptionAppel?: { recueAt: Date },
+  /**
+   * Affichage console seulement : ajoute l'indication « déjà cliente » (client actif sans facture récente). ÉTEINT
+   * par défaut, car les décisions (`entrepriseLibre`, contact automatique) testent `signalements.length > 0` :
+   * cette indication ne doit changer aucune décision.
+   */
+  options: { avecDejaCliente?: boolean } = {},
 ): Promise<Signalement[]> {
   const out: Signalement[] = [];
   const enGrace = await lireIdsEnGrace(maintenant);
@@ -99,7 +111,7 @@ export async function lireSignalements(
         apporteur: { select: { prenom: true, nom: true } },
       },
     }),
-    prisma.client.findMany({ where: { siren }, select: { id: true, siret: true } }),
+    prisma.client.findMany({ where: { siren }, select: { id: true, siret: true, statut: true } }),
   ]);
   const etabs = await lireEtablissements(presentations.map((p) => p.id));
   // Art. 3.3 (2.6) : l'antériorité se juge par établissement. Une fiche client SANS SIRET compte
@@ -220,5 +232,13 @@ export async function lireSignalements(
   if (signesAvant > 0) out.push({ type: "devis_signe_non_facture", nombre: signesAvant });
   if (recueAt && signesApres > 0)
     out.push({ type: "devis_signe_non_facture", nombre: signesApres, demandeRecueLe: recueAt });
+  // Recette lot 2, D2 : un client actif sans facture récente est signalé à part (une facture récente porte déjà
+  // « Déjà cliente »). Rien n'est dit à l'apporteur ni à l'entreprise : ce signalement ne vit qu'en console.
+  if (
+    options.avecDejaCliente === true &&
+    clients.some((c) => c.statut === "client_actif") &&
+    !out.some((x) => x.type === "facture_recente")
+  )
+    out.push({ type: "deja_cliente" });
   return out;
 }
