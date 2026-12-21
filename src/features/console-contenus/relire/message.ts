@@ -43,7 +43,7 @@ const RE_PORTE = /^Retenue par la porte qualité : ([^.]*)\./;
 export function motifLisible(message: string): string {
   const m = RE_PORTE.exec(message);
   if (!m) return message;
-  const phrases = m[1]
+  const phrases = (m[1] ?? "")
     .split(",")
     .map((i) => i.trim())
     .filter((i) => MOTIFS_LISIBLES[i])
