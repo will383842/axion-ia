@@ -67,3 +67,11 @@ describe("rôles ouverts", () => {
     expect(g?.roleOuvert).toBeUndefined();
   });
 });
+
+describe("couleur d'un rôle ouvert", () => {
+  it("un jeton hors liste fermée retombe sur mocha (jamais injecté tel quel dans le CSS)", async () => {
+    const { couleurRoleOuvert } = await import("../role-ouvert");
+    expect(couleurRoleOuvert({ jeton: "sage" })).toBe("var(--color-sage)");
+    expect(couleurRoleOuvert({ jeton: "red);x:(" })).toBe("var(--color-mocha)");
+  });
+});

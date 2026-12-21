@@ -5,7 +5,7 @@
  * `jeton_couleur` et `forme`. Module pur (aucune base, aucun React).
  */
 import type { RoleOuvertCarte } from "./types";
-import type { TypeCollaborateur } from "./types-collaborateur";
+import { JETONS_TYPE, type TypeCollaborateur } from "./types-collaborateur";
 
 /** Slugs de base déjà rendus par les cinq rôles du code (`autres` prend le rôle partenaire). */
 export const SLUGS_ROLES_DU_CODE: ReadonlyArray<string> = [
@@ -37,4 +37,6 @@ export function rolesOuverts(types: ReadonlyArray<TypeCollaborateur>): Map<strin
 
 /** Couleur CSS d'un rôle ouvert : toujours un jeton de la charte, jamais un hex. */
 export const couleurRoleOuvert = (r: Pick<RoleOuvert, "jeton">): string =>
-  `var(--color-${r.jeton})`;
+  (JETONS_TYPE as ReadonlyArray<string>).includes(r.jeton)
+    ? `var(--color-${r.jeton})`
+    : "var(--color-mocha)";
