@@ -36,6 +36,7 @@ import {
   PlafondAtteintError,
   peutSeReecrire,
   trierCorrections,
+  ctaSeulementDansIntroduction,
   estCorrectionGrave,
   type AppelModele,
   type Correction,
@@ -665,6 +666,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         const tri = trierCorrections(aCorriger, {
           plafondAtteint: reecritures >= MAX_REECRITURES,
           demandeur,
+          ctaSeulementIntro: ctaSeulementDansIntroduction(article),
         });
         if (tri.aRelire.length > 0) {
           for (const c of tri.aRelire) {
@@ -701,6 +703,11 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         const echecSansGrave = reecritureSansGraveEnEchec(r, aCorriger, demandeur);
         if (echecSansGrave && !(passeSeo && seoRepli !== null)) {
           for (const c of aCorriger) {
+            if (!avertissements.some((a) => a.section === c.section && a.probleme === c.probleme)) {
+              avertissements.push({ ...c, demandeePar: demandeur });
+            }
+          }
+          for (const c of gravesPerdus(r)) {
             if (!avertissements.some((a) => a.section === c.section && a.probleme === c.probleme)) {
               avertissements.push({ ...c, demandeePar: demandeur });
             }
@@ -1386,6 +1393,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
         const tri = trierCorrections(aCorriger, {
           plafondAtteint: reecritures >= MAX_REECRITURES,
           demandeur,
+          ctaSeulementIntro: ctaSeulementDansIntroduction(article),
         });
         if (tri.aRelire.length > 0) {
           enAvertissement(tri.aRelire);
@@ -1412,6 +1420,8 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
         if (reecritureSansGraveEnEchec(r, aCorriger, demandeur)) {
           // C37c : article d'avant gardé, défauts non graves listés pour la relecture humaine.
           enAvertissement(aCorriger);
+          // C37e : un défaut GRAVE vu à l'analyse de la réécriture écartée n'est jamais jeté en silence.
+          enAvertissement(gravesPerdus(r));
           aCorriger = [];
           apresAbsenceDeCorrection();
         } else {
@@ -1643,6 +1653,41 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
         return { issue: "a_relire", contenu };
       };
 
+      // C37e : mêmes « tolérables » que la voie principale (lot porte) : défauts corrigeables seuls,
+      // note ≥ 85, plafond de coût tenu. Les défauts graves, durs ou dérogeables gardent le refus.
+      const tolerables =
+        noteValide(sortie.note) &&
+        sortie.note >= SEUIL_PUBLICATION_DEPART &&
+        total() < PLAFOND_COUT_USD
+          ? defautsCorrigeablesSeuls(sortie)
+          : null;
+      const noterAvertissements = (
+        defauts: ReadonlyArray<{ id: string; section?: string | undefined; raison: string }>,
+      ) => {
+        for (const t of defauts) {
+          const section = sectionDePorte(t.section ?? "global");
+          if (signalees.some((a) => a.section === section && a.probleme.startsWith(t.id))) {
+            continue;
+          }
+          signalees.push({
+            section,
+            probleme: `${t.id} : ${t.raison}`.slice(0, 300),
+            attendu: "Défaut non grave de la porte : à lire par la personne qui relit",
+            demandeePar: "porte",
+          });
+        }
+      };
+      if (
+        tolerables !== null &&
+        action.action === "abandonner" &&
+        action.code === "plafond_atteint" &&
+        reecritures >= MAX_REECRITURES
+      ) {
+        noterAvertissements(tolerables);
+        await journal("porte", "avertissement : plafond de réécritures atteint, à relire");
+        return await deposer();
+      }
+
       switch (action.action) {
         case "relecture_humaine":
           return await deposer();
@@ -1679,6 +1724,25 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
             // Rien n'est réécrit : le verdict de la porte est listé pour l'humain, qui tranche.
             demander(corrections, "porte");
             return await deposer();
+          }
+          if (sansSection && tolerables !== null) {
+            // Défaut de page entière non grave : avertissement, jamais un abandon.
+            noterAvertissements(
+              tolerables.filter((t) =>
+                action.corrections.some(
+                  (g) =>
+                    sectionDePorte(g.section) === "global" &&
+                    (t.id === g.critere || t.id.startsWith(g.critere)),
+                ),
+              ),
+            );
+            const ciblees = corrections.filter((c) => c.section !== "global");
+            if (ciblees.length === 0) {
+              await journal("porte", "avertissement : défaut de page entière, à relire");
+              return await deposer();
+            }
+            demander(ciblees, "porte");
+            continue;
           }
           if (sansSection) {
             throw new Abandon(
@@ -1723,6 +1787,17 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
       coutUsd: total(),
     };
   }
+}
+
+/** C37e : défauts graves que l'article gardé au repli portait déjà (jamais jetés en silence). */
+function gravesPerdus(r: Awaited<ReturnType<typeof reecrireSections>>): Correction[] {
+  if (r.verdict !== "redige") return [];
+  const avant = r.gravesAvant ?? [];
+  return r.problemes.filter(
+    (c) =>
+      estCorrectionGrave(c) &&
+      avant.some((a) => a.section === c.section && a.probleme === c.probleme),
+  );
 }
 
 /**

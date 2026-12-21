@@ -625,6 +625,38 @@ describe("réécriture ciblée", () => {
     ).toBe(false);
   });
 
+  it("C37e : appel à l'action ET marque grave dans l'introduction : la marque grave reste dans problemes", async () => {
+    const appel: AppelModele = async () => ({
+      texte: JSON.stringify({ sections: [{ index: 2, html: section(planHn[2]!.intitule) }] }),
+      coutUsd: 0.1,
+    });
+    const r = await reecrireSections(
+      entree(),
+      {
+        directAnswer: direct,
+        bodyHtml: `<p><a href="/fr/contact">Contact</a> Offre à prix barré, 99 € au lieu de 199 €.</p>${corpsValide()}`,
+        faq: [],
+        h1DansSortieBrute: false,
+      },
+      [
+        {
+          section: "global",
+          probleme: "regle_de_marque",
+          attendu: "Retirer : cta_multiple (un seul appel à l'action dans tout le contenu)",
+        },
+        { section: 2, probleme: "x", attendu: "y" },
+      ],
+      appel,
+      new CompteurCout(),
+    );
+    expect(r.verdict).toBe("redige");
+    if (r.verdict !== "redige") return;
+    expect(r.nonReecrites).toEqual([expect.objectContaining({ probleme: "regle_de_marque" })]);
+    const marques = r.problemes.filter((p) => p.probleme === "regle_de_marque");
+    expect(marques.length).toBeGreaterThan(0);
+    expect(marques.every((p) => !/^Retirer : cta_multiple(?![\w,])/.test(p.attendu))).toBe(true);
+  });
+
   it("C37d : aucune section dans le corps : illisible tout de suite, sans appel au modèle", async () => {
     let appels = 0;
     const appel: AppelModele = async () => {

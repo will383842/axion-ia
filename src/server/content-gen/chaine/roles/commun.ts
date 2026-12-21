@@ -869,6 +869,25 @@ function estCtaSeul(c: Correction): boolean {
   return /^Retirer : cta_multiple(?![\w,])/.test(c.attendu);
 }
 
+/**
+ * C37e : vrai si l'article ne porte d'appel à l'action ni dans une section (à partir du premier H2), ni dans
+ * la réponse directe, ni dans la FAQ : le seul appel éventuel est dans l'introduction, que la réécriture
+ * ciblée ne vise pas.
+ */
+export function ctaSeulementDansIntroduction(a: {
+  readonly directAnswer: string;
+  readonly bodyHtml: string;
+  readonly faq: ReadonlyArray<{ readonly answer: string }>;
+}): boolean {
+  const i = a.bodyHtml.search(/<h2[\s>]/i);
+  const sections = i < 0 ? "" : a.bodyHtml.slice(i);
+  return (
+    compterAppelsAction(sections) === 0 &&
+    compterAppelsAction(a.directAnswer) === 0 &&
+    a.faq.every((f) => compterAppelsAction(f.answer) === 0)
+  );
+}
+
 export function estCorrectionGrave(c: Correction, demandeur?: string): boolean {
   if (demandeur === "verificateur") return true;
   if (c.probleme === "regle_de_marque") return !estCtaSeul(c);
@@ -884,7 +903,12 @@ export function estCorrectionGrave(c: Correction, demandeur?: string): boolean {
  */
 export function trierCorrections(
   corrections: ReadonlyArray<Correction>,
-  options: { readonly plafondAtteint: boolean; readonly demandeur?: string },
+  options: {
+    readonly plafondAtteint: boolean;
+    readonly demandeur?: string;
+    /** C37e : l'appel à l'action n'est que dans l'introduction (aucune section, réponse directe, FAQ). */
+    readonly ctaSeulementIntro?: boolean;
+  },
 ): { aAppliquer: Correction[]; aRelire: Correction[] } {
   const aAppliquer: Correction[] = [];
   const aRelire: Correction[] = [];
@@ -892,7 +916,13 @@ export function trierCorrections(
   for (const c of corrections) {
     if (estCorrectionGrave(c, options.demandeur)) aAppliquer.push(c);
     // Avec un défaut grave, on ne réécrit que lui : longueur et appel multiple vont à la relecture.
-    else if (!peutSeReecrire(c) || options.plafondAtteint || (unGrave && estGlobaleReecrivable(c)))
+    else if (
+      !peutSeReecrire(c) ||
+      options.plafondAtteint ||
+      (unGrave && estGlobaleReecrivable(c)) ||
+      // C37e : un appel à l'action seulement dans l'introduction ne se réécrit pas : relecture, sans compter.
+      (options.ctaSeulementIntro === true && estCtaSeul(c))
+    )
       aRelire.push(c);
     else aAppliquer.push(c);
   }

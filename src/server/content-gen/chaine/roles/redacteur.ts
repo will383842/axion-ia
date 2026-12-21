@@ -21,6 +21,7 @@ import type { Brief } from "../../equipe/brief";
 import type { FaitSource } from "./collecteur-faits";
 import {
   compterAppelsAction,
+  estCorrectionGrave,
   estGlobaleReecrivable,
   CONSIGNE_DONNEES,
   REGLES_MARQUE_PROMPT,
@@ -75,6 +76,8 @@ export type ResultatRedaction =
       readonly problemes: ReadonlyArray<Correction>;
       /** Corrections que la réécriture ciblée ne sait pas viser (ex. appel à l'action dans l'introduction) : à relire par un humain. */
       readonly nonReecrites?: ReadonlyArray<Correction>;
+      /** C37e : défauts GRAVES déjà présents dans l'article d'AVANT la réécriture (pour ne rien jeter au repli). */
+      readonly gravesAvant?: ReadonlyArray<Correction>;
     }
   | { readonly verdict: "illisible"; readonly raison: string; readonly diagnostic?: string };
 
@@ -499,6 +502,7 @@ export async function reecrireSections(
   compteur: CompteurCout,
 ): Promise<ResultatRedaction> {
   const { avant, sections } = decouperSections(article.bodyHtml);
+  const gravesAvant = analyserArticle(e, article).filter((p) => estCorrectionGrave(p));
   // C37b : une correction globale réécrivable (longueur, appel à l'action multiple) est ramenée aux
   // sections du corps concernées : toutes pour la longueur ; celles qui portent un appel à l'action
   // (à défaut toutes) pour l'appel multiple. Le code reste juge : le texte réécrit repasse l'analyse.
@@ -626,7 +630,11 @@ export async function reecrireSections(
     bodyHtml: avant + nouvelles.join(""),
   };
   const problemes = analyserArticle(e, suivant).filter(
-    (p) => !nonReecrites.some((n) => n.section === p.section && n.probleme === p.probleme),
+    (p) =>
+      // C37e : seule l'entrée « appel à l'action seul » est effacée ; une marque grave (même section
+      // « global », même problème) produite par l'introduction doit rester signalée.
+      !nonReecrites.some((n) => n.section === p.section && n.probleme === p.probleme) ||
+      (p.probleme === "regle_de_marque" && estCorrectionGrave(p)),
   );
   if (refaq?.inventee) {
     problemes.push({
@@ -640,5 +648,6 @@ export async function reecrireSections(
     article: suivant,
     problemes,
     ...(nonReecrites.length > 0 ? { nonReecrites } : {}),
+    ...(gravesAvant.length > 0 ? { gravesAvant } : {}),
   };
 }
