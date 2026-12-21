@@ -4,7 +4,7 @@
 // `ModeleFiche` (pur). Reproduit les maquettes S02 / S03 validées par Will.
 // Qualité d'impression : tout est VECTORIEL (polices incorporées, logo en chemins, QR en rectangles), UNE page.
 // Deux sorties (SPEC-IMPRESSION-VISTAPRINT) : « imprimeur » = A4 + fond perdu de 1,5 mm sur les quatre côtés
-// (216 × 303 mm : fonds, bandes et halos vont jusqu'au bord de la page, le contenu reste à 8 mm du bord) ;
+// (213 × 300 mm : fonds, bandes et halos vont jusqu'au bord de la page, le contenu reste à 8 mm du bord) ;
 // « bureau » = A4 exact, 210 × 297 mm, sans fond perdu. Palette « impression » (oranges plus mats) : ce PDF
 // seulement. Limite connue : react-pdf sort du RVB ; la conversion en CMJN est faite par l'imprimeur.
 
