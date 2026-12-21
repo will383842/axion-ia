@@ -239,6 +239,17 @@ export async function mesurerForme(page: Page, options: OptionsForme = {}): Prom
         if (px < minimum - 0.01) petits.push(`${decrire(el)} ${px}px « ${t.slice(0, 30)} »`);
       }
 
+      // Champs de saisie : pas de nœud texte (valeur, placeholder), donc mesurés à part. Sous 16 px au téléphone, iOS zoome.
+      if (window.innerWidth < 768) {
+        for (const c of racine.querySelectorAll("input, textarea, select")) {
+          if (hors(c) || !visible(c)) continue;
+          if (c instanceof HTMLInputElement && /^(hidden|checkbox|radio|range|file)$/.test(c.type))
+            continue;
+          const px = parseFloat(getComputedStyle(c).fontSize);
+          if (px < 16 - 0.01) petits.push(`${decrire(c)} ${px}px (champ)`);
+        }
+      }
+
       const deformees: string[] = [];
       for (const i of racine.querySelectorAll<HTMLImageElement>("img")) {
         if (hors(i) || !i.complete || i.naturalWidth === 0 || i.naturalHeight === 0) continue;
@@ -254,8 +265,10 @@ export async function mesurerForme(page: Page, options: OptionsForme = {}): Prom
       const l = document.documentElement.clientWidth;
       const dansDefilementVoulu = (e: Element) => {
         for (let a = e.parentElement; a; a = a.parentElement) {
+          // On s'arrête AVANT la racine mesurée : `.p27` et `.rdm` portent `overflow-x: clip`, qui exempterait tout.
+          if (a === racine || a.contains(racine)) return false;
           const ox = getComputedStyle(a).overflowX;
-          // défilement voulu (auto, scroll) ou rognage (hidden, clip) : le contenu n'est pas du débordement de page
+          // défilement voulu (auto, scroll) ou rognage (hidden, clip) d'un conteneur INTERNE à la page
           if (ox !== "auto" && ox !== "scroll" && ox !== "hidden" && ox !== "clip") continue;
           const r = a.getBoundingClientRect();
           return r.right <= l + 1 && r.left >= -1; // le conteneur doit tenir dans l'écran
@@ -289,6 +302,8 @@ export async function mesurerForme(page: Page, options: OptionsForme = {}): Prom
 /** Les quatre contrôles de forme, une seule règle pour toutes les pages : aucun défaut attendu. */
 export async function exigerForme(page: Page, options: OptionsForme = {}): Promise<void> {
   const largeur = page.viewportSize()?.width ?? 1440;
+  // Images différées : défiler et attendre leur chargement, sinon `mesurerForme` les ignore (non chargées).
+  await pageStable(page);
   const d = await mesurerForme(page, options);
   expect(d.debordement, "la page défile en largeur").toBe(0);
   expect(d.petits, `texte sous ${tailleMinimaleTexte(largeur)} px`).toEqual([]);

@@ -104,6 +104,36 @@ test.describe("contrôle de forme unique", () => {
     expect(d.debordement + d.debordants.length).toBeGreaterThan(0);
   });
 
+  test("débordement : `.p27` en overflow-x:clip n'exempte pas ses enfants", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.setContent(
+      '<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0}.p27{overflow-x:clip}</style></head><body><div class="p27"><div style="width:600px;height:20px;background:#ccc"></div></div></body></html>',
+    );
+    expect((await mesurerForme(page)).debordants.length).toBeGreaterThan(0);
+    await expect(exigerForme(page)).rejects.toThrow();
+  });
+
+  test("débordement : un conteneur interne rogné qui tient dans l'écran reste accepté", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.setContent(
+      '<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0}.p27{overflow-x:clip}</style></head><body><div class="p27"><div style="overflow-x:hidden;width:300px"><div style="width:600px;height:20px;background:#ccc"></div></div></div></body></html>',
+    );
+    expect((await mesurerForme(page)).debordants).toEqual([]);
+  });
+
+  test("champs : 15 px rougit au téléphone, 16 px passe", async ({ page }) => {
+    await poser(page, 390, '<input style="font-size:15px">');
+    expect((await mesurerForme(page)).petits).toHaveLength(1);
+    await poser(
+      page,
+      390,
+      '<input style="font-size:16px"><select style="font-size:16px"></select>',
+    );
+    expect((await mesurerForme(page)).petits).toEqual([]);
+  });
+
   test("débordement : l'exclusion ciblée ne vaut que pour le contrôle hors écran", async ({
     page,
   }) => {
