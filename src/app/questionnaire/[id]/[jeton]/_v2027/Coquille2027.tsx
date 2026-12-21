@@ -18,9 +18,7 @@ export function Coquille2027({ children }: { children: ReactNode }) {
       courrierSeulement={ADRESSE_CONTACT}
       feuillesEnPlus={["ressources-attestation"]}
     >
-      <main id="contenu" className="overflow-x-clip">
-        {children}
-      </main>
+      <main className="overflow-x-clip">{children}</main>
     </Chassis>
   );
 }
