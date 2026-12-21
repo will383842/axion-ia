@@ -2,6 +2,7 @@
 // Server Component, sans JavaScript propre : `<form action>` ; le seul client est `SubmitButton`.
 // L'état (filtre) est dans l'adresse. « Approuver » renvoie l'empreinte du texte AFFICHÉ.
 
+import { RefusFocalise } from "./RefusFocalise";
 import Link from "next/link";
 import { SubmitButton } from "@/components/admin/content-gen/SubmitButton";
 import { LIBELLE_FAMILLE, TAG_FAMILLE } from "../famille";
@@ -138,8 +139,7 @@ export function Liste({
                   className="cc-btn cc-btn-n cc-sm cc-relire-btn"
                   title="Demander des modifications"
                 >
-                  <span aria-hidden="true">…</span>
-                  <span className="cc-sr">Demander des modifications pour « {f.titre} »</span>
+                  Plus d&apos;actions<span className="cc-sr"> pour « {f.titre} »</span>
                 </summary>
                 <form action={demanderModifsDepuisConsole} className="cc-relire-ecarter">
                   <input type="hidden" name="id" value={f.reviewId} />
@@ -229,7 +229,7 @@ export function RefusFiche({
   if (!message || message.ok || !reviewId || message.id !== reviewId) return null;
   const detail = detailRefus(message.message);
   return (
-    <div role="alert" tabIndex={-1} className="cc-relire-refus">
+    <RefusFocalise reviewId={reviewId}>
       <p>! {motifLisible(message.message)}</p>
       {detail ? (
         <details className="cc-relire-refus-detail">
@@ -237,7 +237,7 @@ export function RefusFiche({
           <p>{detail}</p>
         </details>
       ) : null}
-    </div>
+    </RefusFocalise>
   );
 }
 

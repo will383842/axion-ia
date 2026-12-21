@@ -26,6 +26,7 @@ import {
   demanderModificationsDepuisFiche,
   publierQuandMemeDepuisFiche,
 } from "@/features/console-contenus/fiche/actions";
+import { MOTIFS_FORME } from "@/features/console-contenus/relire/message";
 import { lireFiche, type Fiche } from "@/features/console-contenus/fiche/lire-fiche";
 import { DeplacerDate } from "@/features/console-contenus/fiche/DeplacerDate";
 import { jourParis } from "@/server/content-gen/plan-365/jour";
@@ -71,12 +72,6 @@ function Bandeau({ fait, erreur }: { fait: string; erreur: string }) {
 function Titre({ texte, h1 }: { texte: string; h1: boolean }) {
   return h1 ? <h1>{texte}</h1> : <p className="cc-fiche-titre">{texte}</p>;
 }
-
-const MOTIFS_FORME: Readonly<Record<string, string>> = {
-  B07: "l'article n'apporte pas assez d'éléments originaux",
-  B11: "la page est incomplète dans sa présentation (longueur, titres, description pour Google…)",
-  B11c: "la réponse doit venir juste sous le titre",
-};
 
 function Actions({
   adminPrefix,

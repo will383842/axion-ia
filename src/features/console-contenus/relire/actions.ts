@@ -151,10 +151,10 @@ export async function demanderModifsDepuisConsole(formData: FormData): Promise<v
 export async function publierQuandMemeDepuisConsole(formData: FormData): Promise<void> {
   await effacerMessage();
   const id = texte(formData, "id");
-  if (!(await roleEcrit())) return poserMessage({ ok: false, message: MESSAGE_ROLE_LECTURE, id });
+  if (!(await roleEcrit())) return refuser({ ok: false, message: MESSAGE_ROLE_LECTURE, id });
   const motif = texte(formData, "motif").trim();
   if (motif.length < MOTIF_FORME_MIN || motif.length > MOTIF_FORME_MAX) {
-    return poserMessage({
+    return refuser({
       ok: false,
       message: `Le motif est obligatoire : entre ${MOTIF_FORME_MIN} et ${MOTIF_FORME_MAX} caractères.`,
       id,

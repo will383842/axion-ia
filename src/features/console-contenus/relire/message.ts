@@ -17,6 +17,13 @@ export interface MessageRelire {
   readonly id?: string;
 }
 
+/** Motifs de FORME seule (dérogation « Publier quand même »), en phrases simples. */
+export const MOTIFS_FORME: Readonly<Record<string, string>> = {
+  B07: "l'article n'apporte pas assez d'éléments originaux",
+  B11: "la page est incomplète dans sa présentation (longueur, titres, description pour Google…)",
+  B11c: "la réponse doit venir juste sous le titre",
+};
+
 /** Phrases pour un non-technicien, par critère de la porte qualité. */
 export const MOTIFS_LISIBLES: Readonly<Record<string, string>> = {
   B01: "l'article enfreint une règle de la marque",
@@ -60,7 +67,7 @@ export function motifLisible(message: string): string {
   if (!m) return message;
   const phrases = phrasesDeCodes((m[1] ?? "").split(","));
   if (phrases.length === 0) return message;
-  return `Approbation refusée par la porte qualité. ${phrases.join(" ; ")}. Corrigez le texte (ouvrez le menu « … » de la fiche, puis choisissez « Demander des modifications »), puis approuvez de nouveau.`;
+  return `Approbation refusée par la porte qualité. ${phrases.join(" ; ")}. Corrigez le texte (bouton « Plus d'actions » de la fiche, puis « Demander des modifications »), puis approuvez de nouveau.`;
 }
 
 /**

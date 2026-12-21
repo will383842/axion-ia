@@ -116,6 +116,7 @@ describe("enveloppes de la page « À relire »", () => {
     await publierQuandMemeDepuisConsole(form({ id: "r1", motif: "x".repeat(40) }));
     expect(h.formeSeule).not.toHaveBeenCalled();
     expect(dernierMessage()).toEqual({ ok: false, message: MESSAGE_ROLE_LECTURE, id: "r1" });
+    expect(String(h.redirect.mock.calls.at(-1)?.[0])).toMatch(/#fiche-r1$/);
   });
 
   it("publier quand même : motif de moins de 30 caractères refusé avant tout appel", async () => {
@@ -123,6 +124,7 @@ describe("enveloppes de la page « À relire »", () => {
     expect(h.formeSeule).not.toHaveBeenCalled();
     expect(dernierMessage()).toMatchObject({ ok: false, id: "r1" });
     expect(dernierMessage().message).toMatch(/30 et 1000/);
+    expect(String(h.redirect.mock.calls.at(-1)?.[0])).toMatch(/#fiche-r1$/);
   });
 
   it("publier quand même : motif et empreinte transmis, refus rendu sous la fiche", async () => {

@@ -324,7 +324,8 @@ describe("refus lisible : codes inconnus, détail, un seul bandeau (C39r)", () =
     const t = motifLisible(brut);
     expect(t).toContain("B99");
     expect(t).toContain("B07 : l'article n'apporte pas assez d'éléments originaux");
-    expect(t).not.toContain("bouton «");
+    expect(t).not.toContain("menu «");
+    expect(t).toContain("Plus d'actions");
   });
   it("retenueLisible garde aussi les codes inconnus", () => {
     const t = retenueLisible("Retenu par la porte qualité : B07 (apport original), B99");
