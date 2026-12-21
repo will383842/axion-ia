@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
   cartes: true,
+  nouvelle: false,
   mission: {
     id: "m1",
     statut: "en_attente",
@@ -33,6 +34,7 @@ vi.mock("@/server/qualiopi/trainers/mission-formateur", () => ({
   MOTIF_REFUS_MIN: 10,
   refusLibrePour: async () => false,
 }));
+vi.mock("@/lib/refonte/choix", () => ({ pageNouvelle: async () => h.nouvelle }));
 vi.mock("@/server/qualiopi/formateurs-independants/interrupteur-allume", () => ({
   interrupteurAllume: async () => h.cartes,
 }));
@@ -65,6 +67,26 @@ async function rendu(): Promise<string> {
 describe("page de proposition (F23)", () => {
   beforeEach(() => {
     h.cartes = true;
+    h.nouvelle = false;
+  });
+  it("clé éteinte : aucun habillage 2027 (ni conteneur, ni feuille, ni classe de plus)", async () => {
+    const html = await rendu();
+    expect(html).not.toContain("p27");
+    // Les classes dédiées `efa-*` posées dans le JSX sont inertes sans la feuille : on vérifie conteneur et feuille.
+    expect(html).not.toMatch(/class="efa( |")|efa-m|espace-formateur-a\.css/);
+    expect(html.startsWith('<div class="mx-auto max-w-2xl px-4 py-10">')).toBe(true);
+  });
+  it("clé allumée : habillage du lot A, même contenu, un seul <h1>, aucune balise main", async () => {
+    const eteint = await rendu();
+    h.nouvelle = true;
+    const html = await rendu();
+    expect(html).toContain('class="p27"');
+    expect(html).toContain('class="efa efa-m"');
+    expect(html).toContain("espace-formateur-a.css");
+    expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+    expect(html).not.toMatch(new RegExp("<" + "main[\\s>]"));
+    expect(html).toContain("700 € HT");
+    expect(html).toContain(eteint.slice(0, eteint.length));
   });
   it("montre honoraires, échéance et liberté de refuser", async () => {
     const html = await rendu();
